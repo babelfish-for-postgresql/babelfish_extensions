@@ -714,3 +714,4 @@ alter-table-alter-column-collate
 babel_collation_latin1_general_bin_ks_ws
 uuidv7
 GROUPING_ID
+Persisted_Computed_Columns
