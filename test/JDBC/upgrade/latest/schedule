@@ -725,3 +725,5 @@ babel_collation_latin1_general_bin_ks_ws
 uuidv7
 GROUPING_ID
 sys-year-month-day
+fk_permissions
+Persisted_Computed_Columns
