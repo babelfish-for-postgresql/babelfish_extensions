@@ -9,6 +9,7 @@
 #include "postgres.h"
 
 #include "access/xact.h"
+#include "applock.h"
 #include "executor/spi.h"
 #include "fmgr.h"
 #include "miscadmin.h"
@@ -17,6 +18,7 @@
 #include "storage/lmgr.h"
 #include "storage/lock.h"
 #include "storage/lwlock.h"
+#include "storage/shmem.h"
 #include "utils/timestamp.h"
 #include "utils/builtins.h"
 #include "utils/guc.h"
@@ -36,15 +38,6 @@ PG_FUNCTION_INFO_V1(APPLOCK_TEST);
 static HTAB *appLockCacheLocal = NULL;
 static HTAB *appLockCacheGlobal = NULL;
 
-/* Max length of applock resource name string (including the ending '\0') */
-#define APPLOCK_MAX_RESOURCE_LENGTH 256
-
-/* Max length of other relevant applock argument strings (including the ending '\0') */
-#define APPLOCK_MAX_LOCKMODE_LENGTH 33
-#define APPLOCK_MAX_LOCKOWNER_LENGTH 33
-#define APPLOCK_MAX_LOCKTIMEOUT_LENGTH 33
-#define APPLOCK_MAX_DBPRINCIPAL_LENGTH 33
-
 /*
  * Max number of retries to search for usable key when hash collision happens.
  * The chance of multiple strings being hashed to the same key is roughly
@@ -54,20 +47,6 @@ static HTAB *appLockCacheGlobal = NULL;
  * APPLOCK_MAX_TRY_SEARCH_KEY is preferred too.
  */
 #define APPLOCK_MAX_TRY_SEARCH_KEY 5
-
-typedef struct applockcacheent
-{
-	int64		key;			/* (hashed) key integer of the lock */
-	char		resource[APPLOCK_MAX_RESOURCE_LENGTH + 1];	/* Resource name string
-															 * of the lock */
-	uint32_t	refcount;		/* Currently how many times this lock is being
-								 * held. Note the count may be different
-								 * locally/globally. */
-	slist_head	mode_head;		/* lock mode list, keeping track of all lock
-								 * modes currently being held with this lock
-								 * resource . Only used in local cache. */
-	bool		is_session;		/* If it's session lock or transaction lock */
-} AppLockCacheEnt;
 
 /* Linked-list struct for keeping track of the lockmodes one owns */
 typedef struct
@@ -354,16 +333,19 @@ initApplockCache(void)
 	appLockCacheLocal = hash_create("Applock Cache", 16,
 									&ctl, HASH_ELEM | HASH_BLOBS);
 
-	/* Global cache */
-	LWLockAcquire(AddinShmemInitLock, LW_EXCLUSIVE);
-	MemSet(&ctl, 0, sizeof(ctl));
-	ctl.keysize = sizeof(int64);
-	ctl.entrysize = sizeof(AppLockCacheEnt);
-	appLockCacheGlobal = (HTAB *) ShmemInitHash("Applock",
-												 /* table size */ 32,
-												&ctl,
-												HASH_ELEM | HASH_BLOBS);
-	LWLockRelease(AddinShmemInitLock);
+	if (appLockCacheGlobal == NULL)
+	{
+		HTAB	  **applock_hash_rv;
+
+		applock_hash_rv = (HTAB **) find_rendezvous_variable(APPLOCK_HASH_RENDEZVOUS);
+		appLockCacheGlobal = *applock_hash_rv;
+
+		if (appLockCacheGlobal == NULL)
+			ereport(ERROR,
+					(errcode(ERRCODE_OBJECT_NOT_IN_PREREQUISITE_STATE),
+					 errmsg("Babelfish applock shared hash is not available"),
+					 errhint("babelfishpg_tds must be loaded via shared_preload_libraries.")));
+	}
 
 	/*
 	 * Init this function handler to be called when PG implicitly release
