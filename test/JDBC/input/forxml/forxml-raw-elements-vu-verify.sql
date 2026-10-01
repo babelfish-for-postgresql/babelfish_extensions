@@ -771,6 +771,7 @@ GO
 SELECT e.emp_id, e.emp_name, d.dept_name
 FROM forxml_raw_elements_employees e
 LEFT JOIN forxml_raw_elements_departments d ON e.dept_id = d.dept_id
+ORDER BY e.emp_id
 FOR XML RAW, ELEMENTS;
 GO
 
@@ -778,6 +779,7 @@ GO
 SELECT e.emp_id, e.emp_name, d.dept_name, d.location
 FROM forxml_raw_elements_employees e
 LEFT JOIN forxml_raw_elements_departments d ON e.dept_id = d.dept_id
+ORDER BY e.emp_id
 FOR XML RAW, ELEMENTS XSINIL;
 GO
 
@@ -801,6 +803,7 @@ GO
 SELECT e.emp_id, e.emp_name, d.dept_name
 FROM forxml_raw_elements_employees e
 FULL OUTER JOIN forxml_raw_elements_departments d ON e.dept_id = d.dept_id
+ORDER BY CASE WHEN e.emp_id IS NULL THEN 1 ELSE 0 END, e.emp_id
 FOR XML RAW, ELEMENTS;
 GO
 
@@ -808,6 +811,7 @@ GO
 SELECT e.emp_id, e.emp_name, d.dept_name
 FROM forxml_raw_elements_employees e
 FULL OUTER JOIN forxml_raw_elements_departments d ON e.dept_id = d.dept_id
+ORDER BY CASE WHEN e.emp_id IS NULL THEN 1 ELSE 0 END, e.emp_id
 FOR XML RAW, ELEMENTS XSINIL;
 GO
 
@@ -815,6 +819,7 @@ GO
 SELECT e.emp_id, e.emp_name, m.emp_name AS manager_name
 FROM forxml_raw_elements_employees e
 LEFT JOIN forxml_raw_elements_employees m ON e.manager_id = m.emp_id
+ORDER BY e.emp_id
 FOR XML RAW, ELEMENTS;
 GO
 
@@ -822,6 +827,7 @@ GO
 SELECT e.emp_id, e.emp_name, m.emp_name AS manager_name
 FROM forxml_raw_elements_employees e
 LEFT JOIN forxml_raw_elements_employees m ON e.manager_id = m.emp_id
+ORDER BY e.emp_id
 FOR XML RAW, ELEMENTS XSINIL;
 GO
 

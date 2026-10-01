@@ -58,7 +58,7 @@ PIVOT (
     COUNT (ItemID)
     FOR StoreID IN ([2], [3], [4], [5], [6])
 ) AS pvt
-ORDER by EmployeeID
+ORDER by EmployeeID, ManufactureID
 GO
 
 -- whereclause test
