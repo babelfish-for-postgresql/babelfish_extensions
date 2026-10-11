@@ -268,9 +268,8 @@ Alter system set babelfishpg_tds.product_version = NULL;
 GO
 ~~ERROR (Code: 0)~~
 
-~~ERROR (Message: ERROR: syntax error at or near "NULL"
-  Position: 52
-    Server SQLState: 42601)~~
+~~ERROR (Message: ERROR: NULL is an invalid value for babelfishpg_tds.product_version
+    Server SQLState: 22023)~~
 
 
 Alter system set babelfishpg_tds.product_version = " ";
