@@ -241,7 +241,7 @@ GO
 text
 Index Only Scan using pg_class_relname_nsp_index on pg_class c
   Index Cond: (relname = 'babel_6814_t1'::name)
-  SubPlan 1
+  SubPlan expr_1
     ->  Index Scan using pg_namespace_oid_index on pg_namespace n
           Index Cond: (oid = ((c.relnamespace)::integer)::oid)
 ~~END~~
