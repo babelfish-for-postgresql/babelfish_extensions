@@ -89,6 +89,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Bitmap Heap Scan on test_like_index_vu_prepare_v_csas (actual rows=1.00 loops=1)
         Recheck Cond: ((test_like_index_vu_prepare_v_csas_col >= 'cs999'::"varchar" COLLATE bbf_unicode_cp1_cs_as) AND (test_like_index_vu_prepare_v_csas_col < 'cs999?'::"varchar" COLLATE bbf_unicode_cp1_cs_as))
         Filter: ((test_like_index_vu_prepare_v_csas_col)::text ~~ 'cs999%'::text COLLATE bbf_unicode_cp1_cs_as)
+        Worker 0:  Heap Blocks: exact=1
         ->  Bitmap Index Scan on test_like_index_vu_prepare_v_cs84732f1ac470066fb5b0b1aa0dc83304 (actual rows=1.00 loops=1)
               Index Cond: ((test_like_index_vu_prepare_v_csas_col >= 'cs999'::"varchar" COLLATE bbf_unicode_cp1_cs_as) AND (test_like_index_vu_prepare_v_csas_col < 'cs999?'::"varchar" COLLATE bbf_unicode_cp1_cs_as))
               Index Searches: 1
@@ -143,6 +144,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Bitmap Heap Scan on test_like_index_vu_prepare_v_csas (actual rows=1.00 loops=1)
         Recheck Cond: ((test_like_index_vu_prepare_v_csas_col >= 'cs999'::"varchar" COLLATE bbf_unicode_cp1_cs_as) AND (test_like_index_vu_prepare_v_csas_col < 'cs999?'::"varchar" COLLATE bbf_unicode_cp1_cs_as))
         Filter: ((test_like_index_vu_prepare_v_csas_col)::text ~~ 'cs999%'::text COLLATE bbf_unicode_cp1_cs_as)
+        Worker 0:  Heap Blocks: exact=1
         ->  Bitmap Index Scan on test_like_index_vu_prepare_v_cs84732f1ac470066fb5b0b1aa0dc83304 (actual rows=1.00 loops=1)
               Index Cond: ((test_like_index_vu_prepare_v_csas_col >= 'cs999'::"varchar" COLLATE bbf_unicode_cp1_cs_as) AND (test_like_index_vu_prepare_v_csas_col < 'cs999?'::"varchar" COLLATE bbf_unicode_cp1_cs_as))
               Index Searches: 1
@@ -174,7 +176,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Index Only Scan using test_like_index_vu_prepare_v_cs1be7daa864eef6c8c3e0c3048d8f7fef on test_like_index_vu_prepare_v_csas (actual rows=1.00 loops=1)
         Index Cond: ((test_like_index_vu_prepare_v_csas_col2 = 'cs1'::"varchar" COLLATE bbf_unicode_cp1_cs_as) AND (test_like_index_vu_prepare_v_csas_col3 = 'cs1'::"varchar" COLLATE bbf_unicode_cp1_cs_as))
         Filter: (((test_like_index_vu_prepare_v_csas_col2)::text ~~ 'cs1'::text COLLATE bbf_unicode_cp1_cs_as) AND ((test_like_index_vu_prepare_v_csas_col3)::text ~~ 'cs1'::text COLLATE bbf_unicode_cp1_cs_as))
-        Heap Fetches: 1
+        Heap Fetches: 0
         Index Searches: 1
 ~~END~~
 
@@ -231,7 +233,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Index Only Scan using test_like_index_vu_prepare_v_cs84732f1ac470066fb5b0b1aa0dc83304 on test_like_index_vu_prepare_v_csas (actual rows=1.00 loops=1)
         Index Cond: (test_like_index_vu_prepare_v_csas_col = 'cs1'::"varchar" COLLATE bbf_unicode_cp1_cs_as)
         Filter: ((test_like_index_vu_prepare_v_csas_col)::text ~~ 'cs1'::text COLLATE bbf_unicode_cp1_cs_as)
-        Heap Fetches: 1
+        Heap Fetches: 0
         Index Searches: 1
 ~~END~~
 
@@ -258,6 +260,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Bitmap Heap Scan on test_like_index_vu_prepare_v_csas (actual rows=1.00 loops=1)
         Recheck Cond: ((test_like_index_vu_prepare_v_csas_col >= 'cs999'::"varchar" COLLATE bbf_unicode_cp1_cs_as) AND (test_like_index_vu_prepare_v_csas_col < 'cs999?'::"varchar" COLLATE bbf_unicode_cp1_cs_as))
         Filter: ((test_like_index_vu_prepare_v_csas_col)::text ~~ 'cs999%'::text COLLATE bbf_unicode_cp1_cs_as)
+        Worker 0:  Heap Blocks: exact=1
         ->  Bitmap Index Scan on test_like_index_vu_prepare_v_cs84732f1ac470066fb5b0b1aa0dc83304 (actual rows=1.00 loops=1)
               Index Cond: ((test_like_index_vu_prepare_v_csas_col >= 'cs999'::"varchar" COLLATE bbf_unicode_cp1_cs_as) AND (test_like_index_vu_prepare_v_csas_col < 'cs999?'::"varchar" COLLATE bbf_unicode_cp1_cs_as))
               Index Searches: 1
@@ -312,6 +315,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Bitmap Heap Scan on test_like_index_vu_prepare_v_csas (actual rows=1.00 loops=1)
         Recheck Cond: ((test_like_index_vu_prepare_v_csas_col >= 'cs999'::"varchar" COLLATE bbf_unicode_cp1_cs_as) AND (test_like_index_vu_prepare_v_csas_col < 'cs999?'::"varchar" COLLATE bbf_unicode_cp1_cs_as))
         Filter: ((test_like_index_vu_prepare_v_csas_col)::text ~~ 'cs999%'::text COLLATE bbf_unicode_cp1_cs_as)
+        Worker 0:  Heap Blocks: exact=1
         ->  Bitmap Index Scan on test_like_index_vu_prepare_v_cs84732f1ac470066fb5b0b1aa0dc83304 (actual rows=1.00 loops=1)
               Index Cond: ((test_like_index_vu_prepare_v_csas_col >= 'cs999'::"varchar" COLLATE bbf_unicode_cp1_cs_as) AND (test_like_index_vu_prepare_v_csas_col < 'cs999?'::"varchar" COLLATE bbf_unicode_cp1_cs_as))
               Index Searches: 1
@@ -343,7 +347,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Index Only Scan using test_like_index_vu_prepare_v_cs1be7daa864eef6c8c3e0c3048d8f7fef on test_like_index_vu_prepare_v_csas (actual rows=1.00 loops=1)
         Index Cond: ((test_like_index_vu_prepare_v_csas_col2 = 'cs1'::"varchar" COLLATE bbf_unicode_cp1_cs_as) AND (test_like_index_vu_prepare_v_csas_col3 = 'cs1'::"varchar" COLLATE bbf_unicode_cp1_cs_as))
         Filter: (((test_like_index_vu_prepare_v_csas_col2)::text ~~ 'cs1'::text COLLATE bbf_unicode_cp1_cs_as) AND ((test_like_index_vu_prepare_v_csas_col3)::text ~~ 'cs1'::text COLLATE bbf_unicode_cp1_cs_as))
-        Heap Fetches: 1
+        Heap Fetches: 0
         Index Searches: 1
 ~~END~~
 
@@ -735,6 +739,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Bitmap Heap Scan on test_like_index_vu_prepare_v_cias (actual rows=1.00 loops=1)
         Recheck Cond: ((test_like_index_vu_prepare_v_cias_col >= 'ci999'::"varchar") AND (test_like_index_vu_prepare_v_cias_col < 'ci999?'::"varchar"))
         Filter: ((test_like_index_vu_prepare_v_cias_col)::text ~~* 'ci999%'::text COLLATE bbf_unicode_cp1_cs_as)
+        Worker 0:  Heap Blocks: exact=1
         ->  Bitmap Index Scan on test_like_index_vu_prepare_v_ci2d75c4ad76ed9b58a88ba0a93bab0133 (actual rows=1.00 loops=1)
               Index Cond: ((test_like_index_vu_prepare_v_cias_col >= 'ci999'::"varchar") AND (test_like_index_vu_prepare_v_cias_col < 'ci999?'::"varchar"))
               Index Searches: 1
@@ -789,6 +794,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Bitmap Heap Scan on test_like_index_vu_prepare_v_cias (actual rows=1.00 loops=1)
         Recheck Cond: ((test_like_index_vu_prepare_v_cias_col >= 'ci999'::"varchar") AND (test_like_index_vu_prepare_v_cias_col < 'ci999?'::"varchar"))
         Filter: ((test_like_index_vu_prepare_v_cias_col)::text ~~* 'ci999%'::text COLLATE bbf_unicode_cp1_cs_as)
+        Worker 0:  Heap Blocks: exact=1
         ->  Bitmap Index Scan on test_like_index_vu_prepare_v_ci2d75c4ad76ed9b58a88ba0a93bab0133 (actual rows=1.00 loops=1)
               Index Cond: ((test_like_index_vu_prepare_v_cias_col >= 'ci999'::"varchar") AND (test_like_index_vu_prepare_v_cias_col < 'ci999?'::"varchar"))
               Index Searches: 1
@@ -820,7 +826,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Index Only Scan using test_like_index_vu_prepare_v_ci06c213505bb54e5b30098481866856c0 on test_like_index_vu_prepare_v_cias (actual rows=1.00 loops=1)
         Index Cond: ((test_like_index_vu_prepare_v_cias_col2 = 'ci1'::"varchar") AND (test_like_index_vu_prepare_v_cias_col3 = 'ci1'::"varchar"))
         Filter: (((test_like_index_vu_prepare_v_cias_col2)::text ~~* 'ci1'::text COLLATE bbf_unicode_cp1_cs_as) AND ((test_like_index_vu_prepare_v_cias_col3)::text ~~* 'ci1'::text COLLATE bbf_unicode_cp1_cs_as))
-        Heap Fetches: 1
+        Heap Fetches: 0
         Index Searches: 1
 ~~END~~
 
@@ -877,7 +883,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Index Only Scan using test_like_index_vu_prepare_v_ci2d75c4ad76ed9b58a88ba0a93bab0133 on test_like_index_vu_prepare_v_cias (actual rows=1.00 loops=1)
         Index Cond: (test_like_index_vu_prepare_v_cias_col = 'ci1'::"varchar")
         Filter: ((test_like_index_vu_prepare_v_cias_col)::text ~~* 'ci1'::text COLLATE bbf_unicode_cp1_cs_as)
-        Heap Fetches: 1
+        Heap Fetches: 0
         Index Searches: 1
 ~~END~~
 
@@ -904,6 +910,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Bitmap Heap Scan on test_like_index_vu_prepare_v_cias (actual rows=1.00 loops=1)
         Recheck Cond: ((test_like_index_vu_prepare_v_cias_col >= 'ci999'::"varchar") AND (test_like_index_vu_prepare_v_cias_col < 'ci999?'::"varchar"))
         Filter: ((test_like_index_vu_prepare_v_cias_col)::text ~~* 'ci999%'::text COLLATE bbf_unicode_cp1_cs_as)
+        Worker 0:  Heap Blocks: exact=1
         ->  Bitmap Index Scan on test_like_index_vu_prepare_v_ci2d75c4ad76ed9b58a88ba0a93bab0133 (actual rows=1.00 loops=1)
               Index Cond: ((test_like_index_vu_prepare_v_cias_col >= 'ci999'::"varchar") AND (test_like_index_vu_prepare_v_cias_col < 'ci999?'::"varchar"))
               Index Searches: 1
@@ -958,6 +965,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Bitmap Heap Scan on test_like_index_vu_prepare_v_cias (actual rows=1.00 loops=1)
         Recheck Cond: ((test_like_index_vu_prepare_v_cias_col >= 'ci999'::"varchar") AND (test_like_index_vu_prepare_v_cias_col < 'ci999?'::"varchar"))
         Filter: ((test_like_index_vu_prepare_v_cias_col)::text ~~* 'ci999%'::text COLLATE bbf_unicode_cp1_cs_as)
+        Worker 0:  Heap Blocks: exact=1
         ->  Bitmap Index Scan on test_like_index_vu_prepare_v_ci2d75c4ad76ed9b58a88ba0a93bab0133 (actual rows=1.00 loops=1)
               Index Cond: ((test_like_index_vu_prepare_v_cias_col >= 'ci999'::"varchar") AND (test_like_index_vu_prepare_v_cias_col < 'ci999?'::"varchar"))
               Index Searches: 1
@@ -989,7 +997,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Index Only Scan using test_like_index_vu_prepare_v_ci06c213505bb54e5b30098481866856c0 on test_like_index_vu_prepare_v_cias (actual rows=1.00 loops=1)
         Index Cond: ((test_like_index_vu_prepare_v_cias_col2 = 'ci1'::"varchar") AND (test_like_index_vu_prepare_v_cias_col3 = 'ci1'::"varchar"))
         Filter: (((test_like_index_vu_prepare_v_cias_col2)::text ~~* 'ci1'::text COLLATE bbf_unicode_cp1_cs_as) AND ((test_like_index_vu_prepare_v_cias_col3)::text ~~* 'ci1'::text COLLATE bbf_unicode_cp1_cs_as))
-        Heap Fetches: 1
+        Heap Fetches: 0
         Index Searches: 1
 ~~END~~
 
@@ -1382,6 +1390,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Bitmap Heap Scan on test_like_index_vu_prepare_v_csai (actual rows=1.00 loops=1)
         Recheck Cond: ((remove_accents_internal((test_like_index_vu_prepare_v_csai_col)::text) >= 'csai999'::nvarchar COLLATE bbf_unicode_cp1_cs_ai) AND (remove_accents_internal((test_like_index_vu_prepare_v_csai_col)::text) < 'csai999?'::nvarchar COLLATE bbf_unicode_cp1_cs_ai))
         Filter: ((remove_accents_internal((test_like_index_vu_prepare_v_csai_col)::text))::text ~~ 'csai999%'::text COLLATE bbf_unicode_cp1_cs_as)
+        Worker 0:  Heap Blocks: exact=1
         ->  Bitmap Index Scan on test_like_index_vu_prepare_v_csai_idx (actual rows=1.00 loops=1)
               Index Cond: ((remove_accents_internal((test_like_index_vu_prepare_v_csai_col)::text) >= 'csai999'::nvarchar COLLATE bbf_unicode_cp1_cs_ai) AND (remove_accents_internal((test_like_index_vu_prepare_v_csai_col)::text) < 'csai999?'::nvarchar COLLATE bbf_unicode_cp1_cs_ai))
               Index Searches: 1
@@ -1436,6 +1445,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Bitmap Heap Scan on test_like_index_vu_prepare_v_csai (actual rows=1.00 loops=1)
         Recheck Cond: ((remove_accents_internal((test_like_index_vu_prepare_v_csai_col)::text) >= 'csai999'::nvarchar COLLATE bbf_unicode_cp1_cs_ai) AND (remove_accents_internal((test_like_index_vu_prepare_v_csai_col)::text) < 'csai999?'::nvarchar COLLATE bbf_unicode_cp1_cs_ai))
         Filter: ((remove_accents_internal((test_like_index_vu_prepare_v_csai_col)::text))::text ~~ 'csai999%'::text COLLATE bbf_unicode_cp1_cs_as)
+        Worker 0:  Heap Blocks: exact=1
         ->  Bitmap Index Scan on test_like_index_vu_prepare_v_csai_idx (actual rows=1.00 loops=1)
               Index Cond: ((remove_accents_internal((test_like_index_vu_prepare_v_csai_col)::text) >= 'csai999'::nvarchar COLLATE bbf_unicode_cp1_cs_ai) AND (remove_accents_internal((test_like_index_vu_prepare_v_csai_col)::text) < 'csai999?'::nvarchar COLLATE bbf_unicode_cp1_cs_ai))
               Index Searches: 1
@@ -1548,6 +1558,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Bitmap Heap Scan on test_like_index_vu_prepare_v_csai (actual rows=1.00 loops=1)
         Recheck Cond: ((remove_accents_internal((test_like_index_vu_prepare_v_csai_col)::text) >= 'csai999'::nvarchar COLLATE bbf_unicode_cp1_cs_ai) AND (remove_accents_internal((test_like_index_vu_prepare_v_csai_col)::text) < 'csai999?'::nvarchar COLLATE bbf_unicode_cp1_cs_ai))
         Filter: ((remove_accents_internal((test_like_index_vu_prepare_v_csai_col)::text))::text ~~ 'csai999%'::text COLLATE bbf_unicode_cp1_cs_as)
+        Worker 0:  Heap Blocks: exact=1
         ->  Bitmap Index Scan on test_like_index_vu_prepare_v_csai_idx (actual rows=1.00 loops=1)
               Index Cond: ((remove_accents_internal((test_like_index_vu_prepare_v_csai_col)::text) >= 'csai999'::nvarchar COLLATE bbf_unicode_cp1_cs_ai) AND (remove_accents_internal((test_like_index_vu_prepare_v_csai_col)::text) < 'csai999?'::nvarchar COLLATE bbf_unicode_cp1_cs_ai))
               Index Searches: 1
@@ -1602,6 +1613,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Bitmap Heap Scan on test_like_index_vu_prepare_v_csai (actual rows=1.00 loops=1)
         Recheck Cond: ((remove_accents_internal((test_like_index_vu_prepare_v_csai_col)::text) >= 'csai999'::nvarchar COLLATE bbf_unicode_cp1_cs_ai) AND (remove_accents_internal((test_like_index_vu_prepare_v_csai_col)::text) < 'csai999?'::nvarchar COLLATE bbf_unicode_cp1_cs_ai))
         Filter: ((remove_accents_internal((test_like_index_vu_prepare_v_csai_col)::text))::text ~~ 'csai999%'::text COLLATE bbf_unicode_cp1_cs_as)
+        Worker 0:  Heap Blocks: exact=1
         ->  Bitmap Index Scan on test_like_index_vu_prepare_v_csai_idx (actual rows=1.00 loops=1)
               Index Cond: ((remove_accents_internal((test_like_index_vu_prepare_v_csai_col)::text) >= 'csai999'::nvarchar COLLATE bbf_unicode_cp1_cs_ai) AND (remove_accents_internal((test_like_index_vu_prepare_v_csai_col)::text) < 'csai999?'::nvarchar COLLATE bbf_unicode_cp1_cs_ai))
               Index Searches: 1
@@ -2022,6 +2034,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Bitmap Heap Scan on test_like_index_vu_prepare_v_ciai (actual rows=1.00 loops=1)
         Recheck Cond: ((remove_accents_internal((test_like_index_vu_prepare_v_ciai_col)::text) >= 'ciai999'::nvarchar COLLATE bbf_unicode_cp1_ci_ai) AND (remove_accents_internal((test_like_index_vu_prepare_v_ciai_col)::text) < 'ciai999?'::nvarchar COLLATE bbf_unicode_cp1_ci_ai))
         Filter: ((remove_accents_internal((test_like_index_vu_prepare_v_ciai_col)::text))::text ~~* 'ciai999%'::text COLLATE bbf_unicode_cp1_cs_as)
+        Worker 0:  Heap Blocks: exact=1
         ->  Bitmap Index Scan on test_like_index_vu_prepare_v_ciai_idx (actual rows=1.00 loops=1)
               Index Cond: ((remove_accents_internal((test_like_index_vu_prepare_v_ciai_col)::text) >= 'ciai999'::nvarchar COLLATE bbf_unicode_cp1_ci_ai) AND (remove_accents_internal((test_like_index_vu_prepare_v_ciai_col)::text) < 'ciai999?'::nvarchar COLLATE bbf_unicode_cp1_ci_ai))
               Index Searches: 1
@@ -2076,6 +2089,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Bitmap Heap Scan on test_like_index_vu_prepare_v_ciai (actual rows=1.00 loops=1)
         Recheck Cond: ((remove_accents_internal((test_like_index_vu_prepare_v_ciai_col)::text) >= 'ciai999'::nvarchar COLLATE bbf_unicode_cp1_ci_ai) AND (remove_accents_internal((test_like_index_vu_prepare_v_ciai_col)::text) < 'ciai999?'::nvarchar COLLATE bbf_unicode_cp1_ci_ai))
         Filter: ((remove_accents_internal((test_like_index_vu_prepare_v_ciai_col)::text))::text ~~* 'ciai999%'::text COLLATE bbf_unicode_cp1_cs_as)
+        Worker 0:  Heap Blocks: exact=1
         ->  Bitmap Index Scan on test_like_index_vu_prepare_v_ciai_idx (actual rows=1.00 loops=1)
               Index Cond: ((remove_accents_internal((test_like_index_vu_prepare_v_ciai_col)::text) >= 'ciai999'::nvarchar COLLATE bbf_unicode_cp1_ci_ai) AND (remove_accents_internal((test_like_index_vu_prepare_v_ciai_col)::text) < 'ciai999?'::nvarchar COLLATE bbf_unicode_cp1_ci_ai))
               Index Searches: 1
@@ -2188,6 +2202,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Bitmap Heap Scan on test_like_index_vu_prepare_v_ciai (actual rows=1.00 loops=1)
         Recheck Cond: ((remove_accents_internal((test_like_index_vu_prepare_v_ciai_col)::text) >= 'ciai999'::nvarchar COLLATE bbf_unicode_cp1_ci_ai) AND (remove_accents_internal((test_like_index_vu_prepare_v_ciai_col)::text) < 'ciai999?'::nvarchar COLLATE bbf_unicode_cp1_ci_ai))
         Filter: ((remove_accents_internal((test_like_index_vu_prepare_v_ciai_col)::text))::text ~~* 'ciai999%'::text COLLATE bbf_unicode_cp1_cs_as)
+        Worker 0:  Heap Blocks: exact=1
         ->  Bitmap Index Scan on test_like_index_vu_prepare_v_ciai_idx (actual rows=1.00 loops=1)
               Index Cond: ((remove_accents_internal((test_like_index_vu_prepare_v_ciai_col)::text) >= 'ciai999'::nvarchar COLLATE bbf_unicode_cp1_ci_ai) AND (remove_accents_internal((test_like_index_vu_prepare_v_ciai_col)::text) < 'ciai999?'::nvarchar COLLATE bbf_unicode_cp1_ci_ai))
               Index Searches: 1
@@ -2242,6 +2257,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Bitmap Heap Scan on test_like_index_vu_prepare_v_ciai (actual rows=1.00 loops=1)
         Recheck Cond: ((remove_accents_internal((test_like_index_vu_prepare_v_ciai_col)::text) >= 'ciai999'::nvarchar COLLATE bbf_unicode_cp1_ci_ai) AND (remove_accents_internal((test_like_index_vu_prepare_v_ciai_col)::text) < 'ciai999?'::nvarchar COLLATE bbf_unicode_cp1_ci_ai))
         Filter: ((remove_accents_internal((test_like_index_vu_prepare_v_ciai_col)::text))::text ~~* 'ciai999%'::text COLLATE bbf_unicode_cp1_cs_as)
+        Worker 0:  Heap Blocks: exact=1
         ->  Bitmap Index Scan on test_like_index_vu_prepare_v_ciai_idx (actual rows=1.00 loops=1)
               Index Cond: ((remove_accents_internal((test_like_index_vu_prepare_v_ciai_col)::text) >= 'ciai999'::nvarchar COLLATE bbf_unicode_cp1_ci_ai) AND (remove_accents_internal((test_like_index_vu_prepare_v_ciai_col)::text) < 'ciai999?'::nvarchar COLLATE bbf_unicode_cp1_ci_ai))
               Index Searches: 1
@@ -2746,7 +2762,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Index Only Scan using test_like_index_vu_prepare_c_cs791a5fc798e23d1a51f5f87124680363 on test_like_index_vu_prepare_c_csas (actual rows=1.00 loops=1)
         Index Cond: ((test_like_index_vu_prepare_c_csas_col2 = 'cs1'::bpchar COLLATE bbf_unicode_cp1_cs_as) AND (test_like_index_vu_prepare_c_csas_col3 = 'cs1'::bpchar COLLATE bbf_unicode_cp1_cs_as))
         Filter: (((test_like_index_vu_prepare_c_csas_col2)::text ~~ 'cs1'::text COLLATE bbf_unicode_cp1_cs_as) AND ((test_like_index_vu_prepare_c_csas_col3)::text ~~ 'cs1'::text COLLATE bbf_unicode_cp1_cs_as))
-        Heap Fetches: 1
+        Heap Fetches: 0
         Index Searches: 1
 ~~END~~
 
@@ -2803,7 +2819,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Index Only Scan using test_like_index_vu_prepare_c_csc57b567326112a54a52b273738c78881 on test_like_index_vu_prepare_c_csas (actual rows=1.00 loops=1)
         Index Cond: (test_like_index_vu_prepare_c_csas_col = 'cs1'::bpchar COLLATE bbf_unicode_cp1_cs_as)
         Filter: ((test_like_index_vu_prepare_c_csas_col)::text ~~ 'cs1'::text COLLATE bbf_unicode_cp1_cs_as)
-        Heap Fetches: 1
+        Heap Fetches: 0
         Index Searches: 1
 ~~END~~
 
@@ -2912,7 +2928,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Index Only Scan using test_like_index_vu_prepare_c_cs791a5fc798e23d1a51f5f87124680363 on test_like_index_vu_prepare_c_csas (actual rows=1.00 loops=1)
         Index Cond: ((test_like_index_vu_prepare_c_csas_col2 = 'cs1'::bpchar COLLATE bbf_unicode_cp1_cs_as) AND (test_like_index_vu_prepare_c_csas_col3 = 'cs1'::bpchar COLLATE bbf_unicode_cp1_cs_as))
         Filter: (((test_like_index_vu_prepare_c_csas_col2)::text ~~ 'cs1'::text COLLATE bbf_unicode_cp1_cs_as) AND ((test_like_index_vu_prepare_c_csas_col3)::text ~~ 'cs1'::text COLLATE bbf_unicode_cp1_cs_as))
-        Heap Fetches: 1
+        Heap Fetches: 0
         Index Searches: 1
 ~~END~~
 
@@ -3449,7 +3465,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Index Only Scan using test_like_index_vu_prepare_c_ci31b79f3450a4c7378407c1b6e6ccd10e on test_like_index_vu_prepare_c_cias (actual rows=1.00 loops=1)
         Index Cond: ((test_like_index_vu_prepare_c_cias_col2 = 'ci1'::bpchar) AND (test_like_index_vu_prepare_c_cias_col3 = 'ci1'::bpchar))
         Filter: (((test_like_index_vu_prepare_c_cias_col2)::text ~~* 'ci1'::text COLLATE bbf_unicode_cp1_cs_as) AND ((test_like_index_vu_prepare_c_cias_col3)::text ~~* 'ci1'::text COLLATE bbf_unicode_cp1_cs_as))
-        Heap Fetches: 1
+        Heap Fetches: 0
         Index Searches: 1
 ~~END~~
 
@@ -3506,7 +3522,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Index Only Scan using test_like_index_vu_prepare_c_ci217f3585158e2dbe6ae3ecd7b6c05ffa on test_like_index_vu_prepare_c_cias (actual rows=1.00 loops=1)
         Index Cond: (test_like_index_vu_prepare_c_cias_col = 'ci1'::bpchar)
         Filter: ((test_like_index_vu_prepare_c_cias_col)::text ~~* 'ci1'::text COLLATE bbf_unicode_cp1_cs_as)
-        Heap Fetches: 1
+        Heap Fetches: 0
         Index Searches: 1
 ~~END~~
 
@@ -3615,7 +3631,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Index Only Scan using test_like_index_vu_prepare_c_ci31b79f3450a4c7378407c1b6e6ccd10e on test_like_index_vu_prepare_c_cias (actual rows=1.00 loops=1)
         Index Cond: ((test_like_index_vu_prepare_c_cias_col2 = 'ci1'::bpchar) AND (test_like_index_vu_prepare_c_cias_col3 = 'ci1'::bpchar))
         Filter: (((test_like_index_vu_prepare_c_cias_col2)::text ~~* 'ci1'::text COLLATE bbf_unicode_cp1_cs_as) AND ((test_like_index_vu_prepare_c_cias_col3)::text ~~* 'ci1'::text COLLATE bbf_unicode_cp1_cs_as))
-        Heap Fetches: 1
+        Heap Fetches: 0
         Index Searches: 1
 ~~END~~
 
@@ -5464,6 +5480,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Bitmap Heap Scan on test_like_index_vu_prepare_nv_csas (actual rows=1.00 loops=1)
         Recheck Cond: ((test_like_index_vu_prepare_nv_csas_col >= 'cs999'::nvarchar COLLATE bbf_unicode_cp1_cs_as) AND (test_like_index_vu_prepare_nv_csas_col < 'cs999?'::nvarchar COLLATE bbf_unicode_cp1_cs_as))
         Filter: ((test_like_index_vu_prepare_nv_csas_col)::text ~~ 'cs999%'::text COLLATE bbf_unicode_cp1_cs_as)
+        Worker 0:  Heap Blocks: exact=1
         ->  Bitmap Index Scan on test_like_index_vu_prepare_nv_ca8b74d26b39141ade7d5b3aae3285f48 (actual rows=1.00 loops=1)
               Index Cond: ((test_like_index_vu_prepare_nv_csas_col >= 'cs999'::nvarchar COLLATE bbf_unicode_cp1_cs_as) AND (test_like_index_vu_prepare_nv_csas_col < 'cs999?'::nvarchar COLLATE bbf_unicode_cp1_cs_as))
               Index Searches: 1
@@ -5518,6 +5535,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Bitmap Heap Scan on test_like_index_vu_prepare_nv_csas (actual rows=1.00 loops=1)
         Recheck Cond: ((test_like_index_vu_prepare_nv_csas_col >= 'cs999'::nvarchar COLLATE bbf_unicode_cp1_cs_as) AND (test_like_index_vu_prepare_nv_csas_col < 'cs999?'::nvarchar COLLATE bbf_unicode_cp1_cs_as))
         Filter: ((test_like_index_vu_prepare_nv_csas_col)::text ~~ 'cs999%'::text COLLATE bbf_unicode_cp1_cs_as)
+        Worker 0:  Heap Blocks: exact=1
         ->  Bitmap Index Scan on test_like_index_vu_prepare_nv_ca8b74d26b39141ade7d5b3aae3285f48 (actual rows=1.00 loops=1)
               Index Cond: ((test_like_index_vu_prepare_nv_csas_col >= 'cs999'::nvarchar COLLATE bbf_unicode_cp1_cs_as) AND (test_like_index_vu_prepare_nv_csas_col < 'cs999?'::nvarchar COLLATE bbf_unicode_cp1_cs_as))
               Index Searches: 1
@@ -5549,7 +5567,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Index Only Scan using test_like_index_vu_prepare_nv_c99e80581dc4bb40f645fc48f195d2c30 on test_like_index_vu_prepare_nv_csas (actual rows=1.00 loops=1)
         Index Cond: ((test_like_index_vu_prepare_nv_csas_col2 = 'cs1'::nvarchar COLLATE bbf_unicode_cp1_cs_as) AND (test_like_index_vu_prepare_nv_csas_col3 = 'cs1'::nvarchar COLLATE bbf_unicode_cp1_cs_as))
         Filter: (((test_like_index_vu_prepare_nv_csas_col2)::text ~~ 'cs1'::text COLLATE bbf_unicode_cp1_cs_as) AND ((test_like_index_vu_prepare_nv_csas_col3)::text ~~ 'cs1'::text COLLATE bbf_unicode_cp1_cs_as))
-        Heap Fetches: 1
+        Heap Fetches: 0
         Index Searches: 1
 ~~END~~
 
@@ -5606,7 +5624,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Index Only Scan using test_like_index_vu_prepare_nv_ca8b74d26b39141ade7d5b3aae3285f48 on test_like_index_vu_prepare_nv_csas (actual rows=1.00 loops=1)
         Index Cond: (test_like_index_vu_prepare_nv_csas_col = 'cs1'::nvarchar COLLATE bbf_unicode_cp1_cs_as)
         Filter: ((test_like_index_vu_prepare_nv_csas_col)::text ~~ 'cs1'::text COLLATE bbf_unicode_cp1_cs_as)
-        Heap Fetches: 1
+        Heap Fetches: 0
         Index Searches: 1
 ~~END~~
 
@@ -5633,6 +5651,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Bitmap Heap Scan on test_like_index_vu_prepare_nv_csas (actual rows=1.00 loops=1)
         Recheck Cond: ((test_like_index_vu_prepare_nv_csas_col >= 'cs999'::nvarchar COLLATE bbf_unicode_cp1_cs_as) AND (test_like_index_vu_prepare_nv_csas_col < 'cs999?'::nvarchar COLLATE bbf_unicode_cp1_cs_as))
         Filter: ((test_like_index_vu_prepare_nv_csas_col)::text ~~ 'cs999%'::text COLLATE bbf_unicode_cp1_cs_as)
+        Worker 0:  Heap Blocks: exact=1
         ->  Bitmap Index Scan on test_like_index_vu_prepare_nv_ca8b74d26b39141ade7d5b3aae3285f48 (actual rows=1.00 loops=1)
               Index Cond: ((test_like_index_vu_prepare_nv_csas_col >= 'cs999'::nvarchar COLLATE bbf_unicode_cp1_cs_as) AND (test_like_index_vu_prepare_nv_csas_col < 'cs999?'::nvarchar COLLATE bbf_unicode_cp1_cs_as))
               Index Searches: 1
@@ -5687,6 +5706,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Bitmap Heap Scan on test_like_index_vu_prepare_nv_csas (actual rows=1.00 loops=1)
         Recheck Cond: ((test_like_index_vu_prepare_nv_csas_col >= 'cs999'::nvarchar COLLATE bbf_unicode_cp1_cs_as) AND (test_like_index_vu_prepare_nv_csas_col < 'cs999?'::nvarchar COLLATE bbf_unicode_cp1_cs_as))
         Filter: ((test_like_index_vu_prepare_nv_csas_col)::text ~~ 'cs999%'::text COLLATE bbf_unicode_cp1_cs_as)
+        Worker 0:  Heap Blocks: exact=1
         ->  Bitmap Index Scan on test_like_index_vu_prepare_nv_ca8b74d26b39141ade7d5b3aae3285f48 (actual rows=1.00 loops=1)
               Index Cond: ((test_like_index_vu_prepare_nv_csas_col >= 'cs999'::nvarchar COLLATE bbf_unicode_cp1_cs_as) AND (test_like_index_vu_prepare_nv_csas_col < 'cs999?'::nvarchar COLLATE bbf_unicode_cp1_cs_as))
               Index Searches: 1
@@ -5718,7 +5738,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Index Only Scan using test_like_index_vu_prepare_nv_c99e80581dc4bb40f645fc48f195d2c30 on test_like_index_vu_prepare_nv_csas (actual rows=1.00 loops=1)
         Index Cond: ((test_like_index_vu_prepare_nv_csas_col2 = 'cs1'::nvarchar COLLATE bbf_unicode_cp1_cs_as) AND (test_like_index_vu_prepare_nv_csas_col3 = 'cs1'::nvarchar COLLATE bbf_unicode_cp1_cs_as))
         Filter: (((test_like_index_vu_prepare_nv_csas_col2)::text ~~ 'cs1'::text COLLATE bbf_unicode_cp1_cs_as) AND ((test_like_index_vu_prepare_nv_csas_col3)::text ~~ 'cs1'::text COLLATE bbf_unicode_cp1_cs_as))
-        Heap Fetches: 1
+        Heap Fetches: 0
         Index Searches: 1
 ~~END~~
 
@@ -6111,6 +6131,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Bitmap Heap Scan on test_like_index_vu_prepare_nv_cias (actual rows=1.00 loops=1)
         Recheck Cond: ((test_like_index_vu_prepare_nv_cias_col >= 'ci999'::nvarchar) AND (test_like_index_vu_prepare_nv_cias_col < 'ci999?'::nvarchar))
         Filter: ((test_like_index_vu_prepare_nv_cias_col)::text ~~* 'ci999%'::text COLLATE bbf_unicode_cp1_cs_as)
+        Worker 0:  Heap Blocks: exact=1
         ->  Bitmap Index Scan on test_like_index_vu_prepare_nv_cbf6b47879b13fa596ab94667e81ae9c9 (actual rows=1.00 loops=1)
               Index Cond: ((test_like_index_vu_prepare_nv_cias_col >= 'ci999'::nvarchar) AND (test_like_index_vu_prepare_nv_cias_col < 'ci999?'::nvarchar))
               Index Searches: 1
@@ -6165,6 +6186,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Bitmap Heap Scan on test_like_index_vu_prepare_nv_cias (actual rows=1.00 loops=1)
         Recheck Cond: ((test_like_index_vu_prepare_nv_cias_col >= 'ci999'::nvarchar) AND (test_like_index_vu_prepare_nv_cias_col < 'ci999?'::nvarchar))
         Filter: ((test_like_index_vu_prepare_nv_cias_col)::text ~~* 'ci999%'::text COLLATE bbf_unicode_cp1_cs_as)
+        Worker 0:  Heap Blocks: exact=1
         ->  Bitmap Index Scan on test_like_index_vu_prepare_nv_cbf6b47879b13fa596ab94667e81ae9c9 (actual rows=1.00 loops=1)
               Index Cond: ((test_like_index_vu_prepare_nv_cias_col >= 'ci999'::nvarchar) AND (test_like_index_vu_prepare_nv_cias_col < 'ci999?'::nvarchar))
               Index Searches: 1
@@ -6196,7 +6218,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Index Only Scan using test_like_index_vu_prepare_nv_c0e22aed5922b7184785c4615b7989383 on test_like_index_vu_prepare_nv_cias (actual rows=1.00 loops=1)
         Index Cond: ((test_like_index_vu_prepare_nv_cias_col2 = 'ci1'::nvarchar) AND (test_like_index_vu_prepare_nv_cias_col3 = 'ci1'::nvarchar))
         Filter: (((test_like_index_vu_prepare_nv_cias_col2)::text ~~* 'ci1'::text COLLATE bbf_unicode_cp1_cs_as) AND ((test_like_index_vu_prepare_nv_cias_col3)::text ~~* 'ci1'::text COLLATE bbf_unicode_cp1_cs_as))
-        Heap Fetches: 1
+        Heap Fetches: 0
         Index Searches: 1
 ~~END~~
 
@@ -6253,7 +6275,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Index Only Scan using test_like_index_vu_prepare_nv_cbf6b47879b13fa596ab94667e81ae9c9 on test_like_index_vu_prepare_nv_cias (actual rows=1.00 loops=1)
         Index Cond: (test_like_index_vu_prepare_nv_cias_col = 'ci1'::nvarchar)
         Filter: ((test_like_index_vu_prepare_nv_cias_col)::text ~~* 'ci1'::text COLLATE bbf_unicode_cp1_cs_as)
-        Heap Fetches: 1
+        Heap Fetches: 0
         Index Searches: 1
 ~~END~~
 
@@ -6280,6 +6302,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Bitmap Heap Scan on test_like_index_vu_prepare_nv_cias (actual rows=1.00 loops=1)
         Recheck Cond: ((test_like_index_vu_prepare_nv_cias_col >= 'ci999'::nvarchar) AND (test_like_index_vu_prepare_nv_cias_col < 'ci999?'::nvarchar))
         Filter: ((test_like_index_vu_prepare_nv_cias_col)::text ~~* 'ci999%'::text COLLATE bbf_unicode_cp1_cs_as)
+        Worker 0:  Heap Blocks: exact=1
         ->  Bitmap Index Scan on test_like_index_vu_prepare_nv_cbf6b47879b13fa596ab94667e81ae9c9 (actual rows=1.00 loops=1)
               Index Cond: ((test_like_index_vu_prepare_nv_cias_col >= 'ci999'::nvarchar) AND (test_like_index_vu_prepare_nv_cias_col < 'ci999?'::nvarchar))
               Index Searches: 1
@@ -6334,6 +6357,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Bitmap Heap Scan on test_like_index_vu_prepare_nv_cias (actual rows=1.00 loops=1)
         Recheck Cond: ((test_like_index_vu_prepare_nv_cias_col >= 'ci999'::nvarchar) AND (test_like_index_vu_prepare_nv_cias_col < 'ci999?'::nvarchar))
         Filter: ((test_like_index_vu_prepare_nv_cias_col)::text ~~* 'ci999%'::text COLLATE bbf_unicode_cp1_cs_as)
+        Worker 0:  Heap Blocks: exact=1
         ->  Bitmap Index Scan on test_like_index_vu_prepare_nv_cbf6b47879b13fa596ab94667e81ae9c9 (actual rows=1.00 loops=1)
               Index Cond: ((test_like_index_vu_prepare_nv_cias_col >= 'ci999'::nvarchar) AND (test_like_index_vu_prepare_nv_cias_col < 'ci999?'::nvarchar))
               Index Searches: 1
@@ -6365,7 +6389,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Index Only Scan using test_like_index_vu_prepare_nv_c0e22aed5922b7184785c4615b7989383 on test_like_index_vu_prepare_nv_cias (actual rows=1.00 loops=1)
         Index Cond: ((test_like_index_vu_prepare_nv_cias_col2 = 'ci1'::nvarchar) AND (test_like_index_vu_prepare_nv_cias_col3 = 'ci1'::nvarchar))
         Filter: (((test_like_index_vu_prepare_nv_cias_col2)::text ~~* 'ci1'::text COLLATE bbf_unicode_cp1_cs_as) AND ((test_like_index_vu_prepare_nv_cias_col3)::text ~~* 'ci1'::text COLLATE bbf_unicode_cp1_cs_as))
-        Heap Fetches: 1
+        Heap Fetches: 0
         Index Searches: 1
 ~~END~~
 
@@ -6758,6 +6782,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Bitmap Heap Scan on test_like_index_vu_prepare_nv_csai (actual rows=1.00 loops=1)
         Recheck Cond: ((remove_accents_internal((test_like_index_vu_prepare_nv_csai_col)::text) >= 'csai999'::nvarchar COLLATE bbf_unicode_cp1_cs_ai) AND (remove_accents_internal((test_like_index_vu_prepare_nv_csai_col)::text) < 'csai999?'::nvarchar COLLATE bbf_unicode_cp1_cs_ai))
         Filter: ((remove_accents_internal((test_like_index_vu_prepare_nv_csai_col)::text))::text ~~ 'csai999%'::text COLLATE bbf_unicode_cp1_cs_as)
+        Worker 0:  Heap Blocks: exact=1
         ->  Bitmap Index Scan on test_like_index_vu_prepare_nv_csai_idx (actual rows=1.00 loops=1)
               Index Cond: ((remove_accents_internal((test_like_index_vu_prepare_nv_csai_col)::text) >= 'csai999'::nvarchar COLLATE bbf_unicode_cp1_cs_ai) AND (remove_accents_internal((test_like_index_vu_prepare_nv_csai_col)::text) < 'csai999?'::nvarchar COLLATE bbf_unicode_cp1_cs_ai))
               Index Searches: 1
@@ -6812,6 +6837,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Bitmap Heap Scan on test_like_index_vu_prepare_nv_csai (actual rows=1.00 loops=1)
         Recheck Cond: ((remove_accents_internal((test_like_index_vu_prepare_nv_csai_col)::text) >= 'csai999'::nvarchar COLLATE bbf_unicode_cp1_cs_ai) AND (remove_accents_internal((test_like_index_vu_prepare_nv_csai_col)::text) < 'csai999?'::nvarchar COLLATE bbf_unicode_cp1_cs_ai))
         Filter: ((remove_accents_internal((test_like_index_vu_prepare_nv_csai_col)::text))::text ~~ 'csai999%'::text COLLATE bbf_unicode_cp1_cs_as)
+        Worker 0:  Heap Blocks: exact=1
         ->  Bitmap Index Scan on test_like_index_vu_prepare_nv_csai_idx (actual rows=1.00 loops=1)
               Index Cond: ((remove_accents_internal((test_like_index_vu_prepare_nv_csai_col)::text) >= 'csai999'::nvarchar COLLATE bbf_unicode_cp1_cs_ai) AND (remove_accents_internal((test_like_index_vu_prepare_nv_csai_col)::text) < 'csai999?'::nvarchar COLLATE bbf_unicode_cp1_cs_ai))
               Index Searches: 1
@@ -6924,6 +6950,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Bitmap Heap Scan on test_like_index_vu_prepare_nv_csai (actual rows=1.00 loops=1)
         Recheck Cond: ((remove_accents_internal((test_like_index_vu_prepare_nv_csai_col)::text) >= 'csai999'::nvarchar COLLATE bbf_unicode_cp1_cs_ai) AND (remove_accents_internal((test_like_index_vu_prepare_nv_csai_col)::text) < 'csai999?'::nvarchar COLLATE bbf_unicode_cp1_cs_ai))
         Filter: ((remove_accents_internal((test_like_index_vu_prepare_nv_csai_col)::text))::text ~~ 'csai999%'::text COLLATE bbf_unicode_cp1_cs_as)
+        Worker 0:  Heap Blocks: exact=1
         ->  Bitmap Index Scan on test_like_index_vu_prepare_nv_csai_idx (actual rows=1.00 loops=1)
               Index Cond: ((remove_accents_internal((test_like_index_vu_prepare_nv_csai_col)::text) >= 'csai999'::nvarchar COLLATE bbf_unicode_cp1_cs_ai) AND (remove_accents_internal((test_like_index_vu_prepare_nv_csai_col)::text) < 'csai999?'::nvarchar COLLATE bbf_unicode_cp1_cs_ai))
               Index Searches: 1
@@ -6978,6 +7005,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Bitmap Heap Scan on test_like_index_vu_prepare_nv_csai (actual rows=1.00 loops=1)
         Recheck Cond: ((remove_accents_internal((test_like_index_vu_prepare_nv_csai_col)::text) >= 'csai999'::nvarchar COLLATE bbf_unicode_cp1_cs_ai) AND (remove_accents_internal((test_like_index_vu_prepare_nv_csai_col)::text) < 'csai999?'::nvarchar COLLATE bbf_unicode_cp1_cs_ai))
         Filter: ((remove_accents_internal((test_like_index_vu_prepare_nv_csai_col)::text))::text ~~ 'csai999%'::text COLLATE bbf_unicode_cp1_cs_as)
+        Worker 0:  Heap Blocks: exact=1
         ->  Bitmap Index Scan on test_like_index_vu_prepare_nv_csai_idx (actual rows=1.00 loops=1)
               Index Cond: ((remove_accents_internal((test_like_index_vu_prepare_nv_csai_col)::text) >= 'csai999'::nvarchar COLLATE bbf_unicode_cp1_cs_ai) AND (remove_accents_internal((test_like_index_vu_prepare_nv_csai_col)::text) < 'csai999?'::nvarchar COLLATE bbf_unicode_cp1_cs_ai))
               Index Searches: 1
@@ -7398,6 +7426,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Bitmap Heap Scan on test_like_index_vu_prepare_nv_ciai (actual rows=1.00 loops=1)
         Recheck Cond: ((remove_accents_internal((test_like_index_vu_prepare_nv_ciai_col)::text) >= 'ciai999'::nvarchar COLLATE bbf_unicode_cp1_ci_ai) AND (remove_accents_internal((test_like_index_vu_prepare_nv_ciai_col)::text) < 'ciai999?'::nvarchar COLLATE bbf_unicode_cp1_ci_ai))
         Filter: ((remove_accents_internal((test_like_index_vu_prepare_nv_ciai_col)::text))::text ~~* 'ciai999%'::text COLLATE bbf_unicode_cp1_cs_as)
+        Worker 0:  Heap Blocks: exact=1
         ->  Bitmap Index Scan on test_like_index_vu_prepare_nv_ciai_idx (actual rows=1.00 loops=1)
               Index Cond: ((remove_accents_internal((test_like_index_vu_prepare_nv_ciai_col)::text) >= 'ciai999'::nvarchar COLLATE bbf_unicode_cp1_ci_ai) AND (remove_accents_internal((test_like_index_vu_prepare_nv_ciai_col)::text) < 'ciai999?'::nvarchar COLLATE bbf_unicode_cp1_ci_ai))
               Index Searches: 1
@@ -7452,6 +7481,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Bitmap Heap Scan on test_like_index_vu_prepare_nv_ciai (actual rows=1.00 loops=1)
         Recheck Cond: ((remove_accents_internal((test_like_index_vu_prepare_nv_ciai_col)::text) >= 'ciai999'::nvarchar COLLATE bbf_unicode_cp1_ci_ai) AND (remove_accents_internal((test_like_index_vu_prepare_nv_ciai_col)::text) < 'ciai999?'::nvarchar COLLATE bbf_unicode_cp1_ci_ai))
         Filter: ((remove_accents_internal((test_like_index_vu_prepare_nv_ciai_col)::text))::text ~~* 'ciai999%'::text COLLATE bbf_unicode_cp1_cs_as)
+        Worker 0:  Heap Blocks: exact=1
         ->  Bitmap Index Scan on test_like_index_vu_prepare_nv_ciai_idx (actual rows=1.00 loops=1)
               Index Cond: ((remove_accents_internal((test_like_index_vu_prepare_nv_ciai_col)::text) >= 'ciai999'::nvarchar COLLATE bbf_unicode_cp1_ci_ai) AND (remove_accents_internal((test_like_index_vu_prepare_nv_ciai_col)::text) < 'ciai999?'::nvarchar COLLATE bbf_unicode_cp1_ci_ai))
               Index Searches: 1
@@ -7564,6 +7594,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Bitmap Heap Scan on test_like_index_vu_prepare_nv_ciai (actual rows=1.00 loops=1)
         Recheck Cond: ((remove_accents_internal((test_like_index_vu_prepare_nv_ciai_col)::text) >= 'ciai999'::nvarchar COLLATE bbf_unicode_cp1_ci_ai) AND (remove_accents_internal((test_like_index_vu_prepare_nv_ciai_col)::text) < 'ciai999?'::nvarchar COLLATE bbf_unicode_cp1_ci_ai))
         Filter: ((remove_accents_internal((test_like_index_vu_prepare_nv_ciai_col)::text))::text ~~* 'ciai999%'::text COLLATE bbf_unicode_cp1_cs_as)
+        Worker 0:  Heap Blocks: exact=1
         ->  Bitmap Index Scan on test_like_index_vu_prepare_nv_ciai_idx (actual rows=1.00 loops=1)
               Index Cond: ((remove_accents_internal((test_like_index_vu_prepare_nv_ciai_col)::text) >= 'ciai999'::nvarchar COLLATE bbf_unicode_cp1_ci_ai) AND (remove_accents_internal((test_like_index_vu_prepare_nv_ciai_col)::text) < 'ciai999?'::nvarchar COLLATE bbf_unicode_cp1_ci_ai))
               Index Searches: 1
@@ -7618,6 +7649,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Bitmap Heap Scan on test_like_index_vu_prepare_nv_ciai (actual rows=1.00 loops=1)
         Recheck Cond: ((remove_accents_internal((test_like_index_vu_prepare_nv_ciai_col)::text) >= 'ciai999'::nvarchar COLLATE bbf_unicode_cp1_ci_ai) AND (remove_accents_internal((test_like_index_vu_prepare_nv_ciai_col)::text) < 'ciai999?'::nvarchar COLLATE bbf_unicode_cp1_ci_ai))
         Filter: ((remove_accents_internal((test_like_index_vu_prepare_nv_ciai_col)::text))::text ~~* 'ciai999%'::text COLLATE bbf_unicode_cp1_cs_as)
+        Worker 0:  Heap Blocks: exact=1
         ->  Bitmap Index Scan on test_like_index_vu_prepare_nv_ciai_idx (actual rows=1.00 loops=1)
               Index Cond: ((remove_accents_internal((test_like_index_vu_prepare_nv_ciai_col)::text) >= 'ciai999'::nvarchar COLLATE bbf_unicode_cp1_ci_ai) AND (remove_accents_internal((test_like_index_vu_prepare_nv_ciai_col)::text) < 'ciai999?'::nvarchar COLLATE bbf_unicode_cp1_ci_ai))
               Index Searches: 1
@@ -8122,7 +8154,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Index Only Scan using test_like_index_vu_prepare_t_csce712f1af9d7f9e1f899be47087d5a6f on test_like_index_vu_prepare_t_csas (actual rows=1.00 loops=1)
         Index Cond: ((test_like_index_vu_prepare_t_csas_col2 = 'cs1'::text COLLATE "default") AND (test_like_index_vu_prepare_t_csas_col2 = 'cs1'::text COLLATE bbf_unicode_cp1_cs_as) AND (test_like_index_vu_prepare_t_csas_col3 = 'cs1'::text COLLATE "default") AND (test_like_index_vu_prepare_t_csas_col3 = 'cs1'::text COLLATE bbf_unicode_cp1_cs_as))
         Filter: ((test_like_index_vu_prepare_t_csas_col2 ~~ 'cs1'::text COLLATE bbf_unicode_cp1_cs_as) AND (test_like_index_vu_prepare_t_csas_col3 ~~ 'cs1'::text COLLATE bbf_unicode_cp1_cs_as))
-        Heap Fetches: 1
+        Heap Fetches: 0
         Index Searches: 1
 ~~END~~
 
@@ -8179,7 +8211,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Index Only Scan using test_like_index_vu_prepare_t_cs4eed40d3bd890c30153d1932e03e043b on test_like_index_vu_prepare_t_csas (actual rows=1.00 loops=1)
         Index Cond: ((test_like_index_vu_prepare_t_csas_col = 'cs1'::text COLLATE "default") AND (test_like_index_vu_prepare_t_csas_col = 'cs1'::text COLLATE bbf_unicode_cp1_cs_as))
         Filter: (test_like_index_vu_prepare_t_csas_col ~~ 'cs1'::text COLLATE bbf_unicode_cp1_cs_as)
-        Heap Fetches: 1
+        Heap Fetches: 0
         Index Searches: 1
 ~~END~~
 
@@ -8288,7 +8320,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Index Only Scan using test_like_index_vu_prepare_t_csce712f1af9d7f9e1f899be47087d5a6f on test_like_index_vu_prepare_t_csas (actual rows=1.00 loops=1)
         Index Cond: ((test_like_index_vu_prepare_t_csas_col2 = 'cs1'::text COLLATE "default") AND (test_like_index_vu_prepare_t_csas_col2 = 'cs1'::text COLLATE bbf_unicode_cp1_cs_as) AND (test_like_index_vu_prepare_t_csas_col3 = 'cs1'::text COLLATE "default") AND (test_like_index_vu_prepare_t_csas_col3 = 'cs1'::text COLLATE bbf_unicode_cp1_cs_as))
         Filter: ((test_like_index_vu_prepare_t_csas_col2 ~~ 'cs1'::text COLLATE bbf_unicode_cp1_cs_as) AND (test_like_index_vu_prepare_t_csas_col3 ~~ 'cs1'::text COLLATE bbf_unicode_cp1_cs_as))
-        Heap Fetches: 1
+        Heap Fetches: 0
         Index Searches: 1
 ~~END~~
 
@@ -8757,7 +8789,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Index Only Scan using test_like_index_vu_prepare_t_ciaf182c036c48c240a6285e2fb3b90309 on test_like_index_vu_prepare_t_cias (actual rows=1.00 loops=1)
         Index Cond: ((test_like_index_vu_prepare_t_cias_col2 = 'ci1'::text) AND (test_like_index_vu_prepare_t_cias_col3 = 'ci1'::text))
         Filter: (((test_like_index_vu_prepare_t_cias_col2)::text ~~* 'ci1'::text COLLATE bbf_unicode_cp1_cs_as) AND ((test_like_index_vu_prepare_t_cias_col3)::text ~~* 'ci1'::text COLLATE bbf_unicode_cp1_cs_as))
-        Heap Fetches: 1
+        Heap Fetches: 0
         Index Searches: 1
 ~~END~~
 
@@ -8814,7 +8846,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Index Only Scan using test_like_index_vu_prepare_t_ci4396880db55c57e891a5445ee6b9f8f9 on test_like_index_vu_prepare_t_cias (actual rows=1.00 loops=1)
         Index Cond: (test_like_index_vu_prepare_t_cias_col = 'ci1'::text)
         Filter: ((test_like_index_vu_prepare_t_cias_col)::text ~~* 'ci1'::text COLLATE bbf_unicode_cp1_cs_as)
-        Heap Fetches: 1
+        Heap Fetches: 0
         Index Searches: 1
 ~~END~~
 
@@ -8923,7 +8955,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Index Only Scan using test_like_index_vu_prepare_t_ciaf182c036c48c240a6285e2fb3b90309 on test_like_index_vu_prepare_t_cias (actual rows=1.00 loops=1)
         Index Cond: ((test_like_index_vu_prepare_t_cias_col2 = 'ci1'::text) AND (test_like_index_vu_prepare_t_cias_col3 = 'ci1'::text))
         Filter: (((test_like_index_vu_prepare_t_cias_col2)::text ~~* 'ci1'::text COLLATE bbf_unicode_cp1_cs_as) AND ((test_like_index_vu_prepare_t_cias_col3)::text ~~* 'ci1'::text COLLATE bbf_unicode_cp1_cs_as))
-        Heap Fetches: 1
+        Heap Fetches: 0
         Index Searches: 1
 ~~END~~
 
@@ -8980,7 +9012,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Index Only Scan using test_like_index_vu_prepare_t_ci4396880db55c57e891a5445ee6b9f8f9 on test_like_index_vu_prepare_t_cias (actual rows=1.00 loops=1)
         Index Cond: (test_like_index_vu_prepare_t_cias_col = 'ci1'::text COLLATE "default")
         Filter: (((test_like_index_vu_prepare_t_cias_col)::text ~~ 'ci1'::text COLLATE bbf_unicode_cp1_cs_as) AND (test_like_index_vu_prepare_t_cias_col = 'ci1'::text COLLATE bbf_unicode_cp1_cs_as))
-        Heap Fetches: 1
+        Heap Fetches: 0
         Index Searches: 1
 ~~END~~
 
@@ -9314,6 +9346,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Bitmap Heap Scan on test_like_index_vu_prepare_t_csai (actual rows=1.00 loops=1)
         Recheck Cond: ((remove_accents_internal(test_like_index_vu_prepare_t_csai_col) >= 'csai999'::nvarchar COLLATE bbf_unicode_cp1_cs_ai) AND (remove_accents_internal(test_like_index_vu_prepare_t_csai_col) < 'csai999?'::nvarchar COLLATE bbf_unicode_cp1_cs_ai))
         Filter: ((remove_accents_internal(test_like_index_vu_prepare_t_csai_col))::text ~~ 'csai999%'::text COLLATE bbf_unicode_cp1_cs_as)
+        Worker 0:  Heap Blocks: exact=1
         ->  Bitmap Index Scan on test_like_index_vu_prepare_t_csai_idx (actual rows=1.00 loops=1)
               Index Cond: ((remove_accents_internal(test_like_index_vu_prepare_t_csai_col) >= 'csai999'::nvarchar COLLATE bbf_unicode_cp1_cs_ai) AND (remove_accents_internal(test_like_index_vu_prepare_t_csai_col) < 'csai999?'::nvarchar COLLATE bbf_unicode_cp1_cs_ai))
               Index Searches: 1
@@ -9368,6 +9401,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Bitmap Heap Scan on test_like_index_vu_prepare_t_csai (actual rows=1.00 loops=1)
         Recheck Cond: ((remove_accents_internal(test_like_index_vu_prepare_t_csai_col) >= 'csai999'::nvarchar COLLATE bbf_unicode_cp1_cs_ai) AND (remove_accents_internal(test_like_index_vu_prepare_t_csai_col) < 'csai999?'::nvarchar COLLATE bbf_unicode_cp1_cs_ai))
         Filter: ((remove_accents_internal(test_like_index_vu_prepare_t_csai_col))::text ~~ 'csai999%'::text COLLATE bbf_unicode_cp1_cs_as)
+        Worker 0:  Heap Blocks: exact=1
         ->  Bitmap Index Scan on test_like_index_vu_prepare_t_csai_idx (actual rows=1.00 loops=1)
               Index Cond: ((remove_accents_internal(test_like_index_vu_prepare_t_csai_col) >= 'csai999'::nvarchar COLLATE bbf_unicode_cp1_cs_ai) AND (remove_accents_internal(test_like_index_vu_prepare_t_csai_col) < 'csai999?'::nvarchar COLLATE bbf_unicode_cp1_cs_ai))
               Index Searches: 1
@@ -9480,6 +9514,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Bitmap Heap Scan on test_like_index_vu_prepare_t_csai (actual rows=1.00 loops=1)
         Recheck Cond: ((remove_accents_internal(test_like_index_vu_prepare_t_csai_col) >= 'csai999'::nvarchar COLLATE bbf_unicode_cp1_cs_ai) AND (remove_accents_internal(test_like_index_vu_prepare_t_csai_col) < 'csai999?'::nvarchar COLLATE bbf_unicode_cp1_cs_ai))
         Filter: ((remove_accents_internal(test_like_index_vu_prepare_t_csai_col))::text ~~ 'csai999%'::text COLLATE bbf_unicode_cp1_cs_as)
+        Worker 0:  Heap Blocks: exact=1
         ->  Bitmap Index Scan on test_like_index_vu_prepare_t_csai_idx (actual rows=1.00 loops=1)
               Index Cond: ((remove_accents_internal(test_like_index_vu_prepare_t_csai_col) >= 'csai999'::nvarchar COLLATE bbf_unicode_cp1_cs_ai) AND (remove_accents_internal(test_like_index_vu_prepare_t_csai_col) < 'csai999?'::nvarchar COLLATE bbf_unicode_cp1_cs_ai))
               Index Searches: 1
@@ -9534,6 +9569,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Bitmap Heap Scan on test_like_index_vu_prepare_t_csai (actual rows=1.00 loops=1)
         Recheck Cond: ((remove_accents_internal(test_like_index_vu_prepare_t_csai_col) >= 'csai999'::nvarchar COLLATE bbf_unicode_cp1_cs_ai) AND (remove_accents_internal(test_like_index_vu_prepare_t_csai_col) < 'csai999?'::nvarchar COLLATE bbf_unicode_cp1_cs_ai))
         Filter: ((remove_accents_internal(test_like_index_vu_prepare_t_csai_col))::text ~~ 'csai999%'::text COLLATE bbf_unicode_cp1_cs_as)
+        Worker 0:  Heap Blocks: exact=1
         ->  Bitmap Index Scan on test_like_index_vu_prepare_t_csai_idx (actual rows=1.00 loops=1)
               Index Cond: ((remove_accents_internal(test_like_index_vu_prepare_t_csai_col) >= 'csai999'::nvarchar COLLATE bbf_unicode_cp1_cs_ai) AND (remove_accents_internal(test_like_index_vu_prepare_t_csai_col) < 'csai999?'::nvarchar COLLATE bbf_unicode_cp1_cs_ai))
               Index Searches: 1
@@ -9954,6 +9990,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Bitmap Heap Scan on test_like_index_vu_prepare_t_ciai (actual rows=1.00 loops=1)
         Recheck Cond: ((remove_accents_internal(test_like_index_vu_prepare_t_ciai_col) >= 'ciai999'::nvarchar COLLATE bbf_unicode_cp1_ci_ai) AND (remove_accents_internal(test_like_index_vu_prepare_t_ciai_col) < 'ciai999?'::nvarchar COLLATE bbf_unicode_cp1_ci_ai))
         Filter: ((remove_accents_internal(test_like_index_vu_prepare_t_ciai_col))::text ~~* 'ciai999%'::text COLLATE bbf_unicode_cp1_cs_as)
+        Worker 0:  Heap Blocks: exact=1
         ->  Bitmap Index Scan on test_like_index_vu_prepare_t_ciai_idx (actual rows=1.00 loops=1)
               Index Cond: ((remove_accents_internal(test_like_index_vu_prepare_t_ciai_col) >= 'ciai999'::nvarchar COLLATE bbf_unicode_cp1_ci_ai) AND (remove_accents_internal(test_like_index_vu_prepare_t_ciai_col) < 'ciai999?'::nvarchar COLLATE bbf_unicode_cp1_ci_ai))
               Index Searches: 1
@@ -10008,6 +10045,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Bitmap Heap Scan on test_like_index_vu_prepare_t_ciai (actual rows=1.00 loops=1)
         Recheck Cond: ((remove_accents_internal(test_like_index_vu_prepare_t_ciai_col) >= 'ciai999'::nvarchar COLLATE bbf_unicode_cp1_ci_ai) AND (remove_accents_internal(test_like_index_vu_prepare_t_ciai_col) < 'ciai999?'::nvarchar COLLATE bbf_unicode_cp1_ci_ai))
         Filter: ((remove_accents_internal(test_like_index_vu_prepare_t_ciai_col))::text ~~* 'ciai999%'::text COLLATE bbf_unicode_cp1_cs_as)
+        Worker 0:  Heap Blocks: exact=1
         ->  Bitmap Index Scan on test_like_index_vu_prepare_t_ciai_idx (actual rows=1.00 loops=1)
               Index Cond: ((remove_accents_internal(test_like_index_vu_prepare_t_ciai_col) >= 'ciai999'::nvarchar COLLATE bbf_unicode_cp1_ci_ai) AND (remove_accents_internal(test_like_index_vu_prepare_t_ciai_col) < 'ciai999?'::nvarchar COLLATE bbf_unicode_cp1_ci_ai))
               Index Searches: 1
@@ -10120,6 +10158,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Bitmap Heap Scan on test_like_index_vu_prepare_t_ciai (actual rows=1.00 loops=1)
         Recheck Cond: ((remove_accents_internal(test_like_index_vu_prepare_t_ciai_col) >= 'ciai999'::nvarchar COLLATE bbf_unicode_cp1_ci_ai) AND (remove_accents_internal(test_like_index_vu_prepare_t_ciai_col) < 'ciai999?'::nvarchar COLLATE bbf_unicode_cp1_ci_ai))
         Filter: ((remove_accents_internal(test_like_index_vu_prepare_t_ciai_col))::text ~~* 'ciai999%'::text COLLATE bbf_unicode_cp1_cs_as)
+        Worker 0:  Heap Blocks: exact=1
         ->  Bitmap Index Scan on test_like_index_vu_prepare_t_ciai_idx (actual rows=1.00 loops=1)
               Index Cond: ((remove_accents_internal(test_like_index_vu_prepare_t_ciai_col) >= 'ciai999'::nvarchar COLLATE bbf_unicode_cp1_ci_ai) AND (remove_accents_internal(test_like_index_vu_prepare_t_ciai_col) < 'ciai999?'::nvarchar COLLATE bbf_unicode_cp1_ci_ai))
               Index Searches: 1
@@ -10174,6 +10213,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Bitmap Heap Scan on test_like_index_vu_prepare_t_ciai (actual rows=1.00 loops=1)
         Recheck Cond: ((remove_accents_internal(test_like_index_vu_prepare_t_ciai_col) >= 'ciai999'::nvarchar COLLATE bbf_unicode_cp1_ci_ai) AND (remove_accents_internal(test_like_index_vu_prepare_t_ciai_col) < 'ciai999?'::nvarchar COLLATE bbf_unicode_cp1_ci_ai))
         Filter: ((remove_accents_internal(test_like_index_vu_prepare_t_ciai_col))::text ~~* 'ciai999%'::text COLLATE bbf_unicode_cp1_cs_as)
+        Worker 0:  Heap Blocks: exact=1
         ->  Bitmap Index Scan on test_like_index_vu_prepare_t_ciai_idx (actual rows=1.00 loops=1)
               Index Cond: ((remove_accents_internal(test_like_index_vu_prepare_t_ciai_col) >= 'ciai999'::nvarchar COLLATE bbf_unicode_cp1_ci_ai) AND (remove_accents_internal(test_like_index_vu_prepare_t_ciai_col) < 'ciai999?'::nvarchar COLLATE bbf_unicode_cp1_ci_ai))
               Index Searches: 1

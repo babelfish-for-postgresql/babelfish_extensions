@@ -1663,7 +1663,7 @@ GO
 ~~START~~
 text
 Query Text: SELECT a FROM test_db_collation_vu_prepare_db121_columns ORDER BY a
-Index Only Scan using test_db_idx7test_db_collation_vdf57299c5d8d3338614dbfb1e48fc574 on test_db_collation_vu_prepare_db121_columns  (cost=0.14..12.27 rows=9 width=8)
+Index Only Scan using test_db_idx7test_db_collation_vdf57299c5d8d3338614dbfb1e48fc574 on test_db_collation_vu_prepare_db121_columns  (cost=0.14..8.27 rows=9 width=8)
 ~~END~~
 
 ~~START~~
@@ -1678,7 +1678,7 @@ GO
 ~~START~~
 text
 Query Text: SELECT b FROM test_db_collation_vu_prepare_db121_columns ORDER BY b
-Index Only Scan using test_db_idx2test_db_collation_vcdbea9e4134a0c2a226849d9903f40cb on test_db_collation_vu_prepare_db121_columns  (cost=0.14..12.27 rows=9 width=2)
+Index Only Scan using test_db_idx2test_db_collation_vcdbea9e4134a0c2a226849d9903f40cb on test_db_collation_vu_prepare_db121_columns  (cost=0.14..8.27 rows=9 width=2)
 ~~END~~
 
 ~~START~~
@@ -1693,7 +1693,7 @@ GO
 ~~START~~
 text
 Query Text: SELECT c FROM test_db_collation_vu_prepare_db121_columns ORDER BY c
-Index Only Scan using test_db_idx3test_db_collation_vfdc9e950ab834cd6256505337531c252 on test_db_collation_vu_prepare_db121_columns  (cost=0.14..12.27 rows=9 width=8)
+Index Only Scan using test_db_idx3test_db_collation_vfdc9e950ab834cd6256505337531c252 on test_db_collation_vu_prepare_db121_columns  (cost=0.14..8.27 rows=9 width=8)
 ~~END~~
 
 ~~START~~
@@ -1708,7 +1708,7 @@ GO
 ~~START~~
 text
 Query Text: SELECT a, b FROM test_db_collation_vu_prepare_db121_columns ORDER BY a
-Index Only Scan using test_db_idx7test_db_collation_vdf57299c5d8d3338614dbfb1e48fc574 on test_db_collation_vu_prepare_db121_columns  (cost=0.14..12.27 rows=9 width=10)
+Index Only Scan using test_db_idx7test_db_collation_vdf57299c5d8d3338614dbfb1e48fc574 on test_db_collation_vu_prepare_db121_columns  (cost=0.14..8.27 rows=9 width=10)
 ~~END~~
 
 ~~START~~
@@ -1723,7 +1723,7 @@ GO
 ~~START~~
 text
 Query Text: SELECT a, d FROM test_db_collation_vu_prepare_db121_columns ORDER BY a
-Index Scan using test_db_idx7test_db_collation_vdf57299c5d8d3338614dbfb1e48fc574 on test_db_collation_vu_prepare_db121_columns  (cost=0.14..12.27 rows=9 width=22)
+Index Scan using test_db_idx7test_db_collation_vdf57299c5d8d3338614dbfb1e48fc574 on test_db_collation_vu_prepare_db121_columns  (cost=0.14..8.27 rows=9 width=22)
 ~~END~~
 
 ~~START~~
@@ -1737,9 +1737,9 @@ GO
 ~~START~~
 text
 Query Text: SELECT d FROM test_db_collation_vu_prepare_db121_columns ORDER BY d
-Sort  (cost=12.41..12.44 rows=9 width=14)
+Sort  (cost=8.41..8.44 rows=9 width=14)
   Sort Key: d NULLS FIRST
-  ->  Index Only Scan using test_db_idx5test_db_collation_v146bb3e26277fc38bca661e10ef1ae1b on test_db_collation_vu_prepare_db121_columns  (cost=0.14..12.27 rows=9 width=14)
+  ->  Index Only Scan using test_db_idx5test_db_collation_v146bb3e26277fc38bca661e10ef1ae1b on test_db_collation_vu_prepare_db121_columns  (cost=0.14..8.27 rows=9 width=14)
 ~~END~~
 
 ~~START~~
@@ -1754,7 +1754,7 @@ GO
 ~~START~~
 text
 Query Text: SELECT b FROM test_db_collation_vu_prepare_db121_computed_columns ORDER BY b
-Index Only Scan using test_db_idx6test_db_collation_v21c2afe5b4ac1ecc3dfb725647b8c693 on test_db_collation_vu_prepare_db121_computed_columns  (cost=0.13..12.19 rows=4 width=9)
+Index Only Scan using test_db_idx6test_db_collation_v21c2afe5b4ac1ecc3dfb725647b8c693 on test_db_collation_vu_prepare_db121_computed_columns  (cost=0.13..8.19 rows=4 width=9)
 ~~END~~
 
 ~~START~~
@@ -1769,7 +1769,7 @@ GO
 ~~START~~
 text
 Query Text: SELECT a, b, c FROM test_db_collation_vu_prepare_db121_columns ORDER BY a
-Index Only Scan using test_db_idx7test_db_collation_vdf57299c5d8d3338614dbfb1e48fc574 on test_db_collation_vu_prepare_db121_columns  (cost=0.14..12.27 rows=9 width=18)
+Index Only Scan using test_db_idx7test_db_collation_vdf57299c5d8d3338614dbfb1e48fc574 on test_db_collation_vu_prepare_db121_columns  (cost=0.14..8.27 rows=9 width=18)
 ~~END~~
 
 ~~START~~
@@ -1784,9 +1784,9 @@ GO
 ~~START~~
 text
 Query Text: SELECT d FROM test_db_collation_vu_prepare_db121_columns ORDER BY d
-Sort  (cost=12.41..12.44 rows=9 width=14)
+Sort  (cost=8.41..8.44 rows=9 width=14)
   Sort Key: d NULLS FIRST
-  ->  Index Only Scan using test_db_idx5test_db_collation_v146bb3e26277fc38bca661e10ef1ae1b on test_db_collation_vu_prepare_db121_columns  (cost=0.14..12.27 rows=9 width=14)
+  ->  Index Only Scan using test_db_idx5test_db_collation_v146bb3e26277fc38bca661e10ef1ae1b on test_db_collation_vu_prepare_db121_columns  (cost=0.14..8.27 rows=9 width=14)
 ~~END~~
 
 ~~START~~
