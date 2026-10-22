@@ -156,6 +156,17 @@ tsql_json_value(PG_FUNCTION_ARGS)
 	/* check value is scalar */
 	if (result_jsonb && JB_ROOT_IS_SCALAR(result_jsonb))
 	{
+		JsonbValue	scalar;
+
+		/*
+		 * A JSON null is reported as SQL NULL, both for an explicit null and
+		 * for a missing path, which jsonpath fills with a jbvNull placeholder
+		 * in tsql dialect.
+		 */
+		if (JsonbExtractScalar(&result_jsonb->root, &scalar) &&
+			scalar.type == jbvNull)
+			PG_RETURN_NULL();
+
 		/* handle cases where value is greater than 4000 characters */
 		result_cstring = JsonbToCString(NULL, &result_jsonb->root, -1);
 		if (strlen(result_cstring) > 4000)
