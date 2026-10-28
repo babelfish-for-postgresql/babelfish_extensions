@@ -343,6 +343,7 @@ Gather (actual rows=1.00 loops=1)
         Recheck Cond: ((roid = 3) OR (roid = 2147483647))
         Filter: (((s_int)::integer)::bigint <> 32767)
         Rows Removed by Filter: 1
+        Worker 0:  Heap Blocks: exact=1
         ->  Bitmap Index Scan on cast_eliminate_pkey (actual rows=2.00 loops=1)
               Index Cond: (roid = ANY ('{3,2147483647}'::integer[]))
               Index Searches: 1
