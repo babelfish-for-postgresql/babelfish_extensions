@@ -26,14 +26,14 @@ off
 
 
 -- psql
-ANALYZE master_dbo.test_like_index_vu_prepare_t_common;
+VACUUM (FULL, ANALYZE) master_dbo.test_like_index_vu_prepare_t_common;
 GO
 
 
 -- psql
 -- VARCHAR
 -- CS_AS
-ANALYZE master_dbo.test_like_index_vu_prepare_v_csas;
+VACUUM (FULL, ANALYZE) master_dbo.test_like_index_vu_prepare_v_csas;
 GO
 
 -- tsql
@@ -156,7 +156,7 @@ AND test_like_index_vu_prepare_v_csas_col3 LIKE 'cs1'
 Index Only Scan using test_like_index_vu_prepare_v_cs1be7daa864eef6c8c3e0c3048d8f7fef on test_like_index_vu_prepare_v_csas (actual rows=1.00 loops=1)
   Index Cond: ((test_like_index_vu_prepare_v_csas_col2 = 'cs1'::"varchar" COLLATE bbf_unicode_cp1_cs_as) AND (test_like_index_vu_prepare_v_csas_col3 = 'cs1'::"varchar" COLLATE bbf_unicode_cp1_cs_as))
   Filter: (((test_like_index_vu_prepare_v_csas_col2)::text ~~ 'cs1'::text COLLATE bbf_unicode_cp1_cs_as) AND ((test_like_index_vu_prepare_v_csas_col3)::text ~~ 'cs1'::text COLLATE bbf_unicode_cp1_cs_as))
-  Heap Fetches: 0
+  Heap Fetches: 1
   Index Searches: 1
 ~~END~~
 
@@ -205,7 +205,7 @@ WHERE test_like_index_vu_prepare_v_csas_col LIKE 'cs1' COLLATE latin1_general_cs
 Index Only Scan using test_like_index_vu_prepare_v_cs84732f1ac470066fb5b0b1aa0dc83304 on test_like_index_vu_prepare_v_csas (actual rows=1.00 loops=1)
   Index Cond: (test_like_index_vu_prepare_v_csas_col = 'cs1'::"varchar" COLLATE bbf_unicode_cp1_cs_as)
   Filter: ((test_like_index_vu_prepare_v_csas_col)::text ~~ 'cs1'::text COLLATE bbf_unicode_cp1_cs_as)
-  Heap Fetches: 0
+  Heap Fetches: 1
   Index Searches: 1
 ~~END~~
 
@@ -303,7 +303,7 @@ AND test_like_index_vu_prepare_v_csas_col3 LIKE 'cs1' COLLATE latin1_general_cs_
 Index Only Scan using test_like_index_vu_prepare_v_cs1be7daa864eef6c8c3e0c3048d8f7fef on test_like_index_vu_prepare_v_csas (actual rows=1.00 loops=1)
   Index Cond: ((test_like_index_vu_prepare_v_csas_col2 = 'cs1'::"varchar" COLLATE bbf_unicode_cp1_cs_as) AND (test_like_index_vu_prepare_v_csas_col3 = 'cs1'::"varchar" COLLATE bbf_unicode_cp1_cs_as))
   Filter: (((test_like_index_vu_prepare_v_csas_col2)::text ~~ 'cs1'::text COLLATE bbf_unicode_cp1_cs_as) AND ((test_like_index_vu_prepare_v_csas_col3)::text ~~ 'cs1'::text COLLATE bbf_unicode_cp1_cs_as))
-  Heap Fetches: 0
+  Heap Fetches: 1
   Index Searches: 1
 ~~END~~
 
@@ -594,7 +594,7 @@ GO
 
 -- psql
 -- CI_AS
-ANALYZE master_dbo.test_like_index_vu_prepare_v_cias;
+VACUUM (FULL, ANALYZE) master_dbo.test_like_index_vu_prepare_v_cias;
 GO
 
 -- tsql
@@ -717,7 +717,7 @@ AND test_like_index_vu_prepare_v_cias_col3 LIKE 'ci1'
 Index Only Scan using test_like_index_vu_prepare_v_ci06c213505bb54e5b30098481866856c0 on test_like_index_vu_prepare_v_cias (actual rows=1.00 loops=1)
   Index Cond: ((test_like_index_vu_prepare_v_cias_col2 = 'ci1'::"varchar") AND (test_like_index_vu_prepare_v_cias_col3 = 'ci1'::"varchar"))
   Filter: (((test_like_index_vu_prepare_v_cias_col2)::text ~~* 'ci1'::text COLLATE bbf_unicode_cp1_cs_as) AND ((test_like_index_vu_prepare_v_cias_col3)::text ~~* 'ci1'::text COLLATE bbf_unicode_cp1_cs_as))
-  Heap Fetches: 0
+  Heap Fetches: 1
   Index Searches: 1
 ~~END~~
 
@@ -766,7 +766,7 @@ WHERE test_like_index_vu_prepare_v_cias_col LIKE 'ci1' COLLATE latin1_general_ci
 Index Only Scan using test_like_index_vu_prepare_v_ci2d75c4ad76ed9b58a88ba0a93bab0133 on test_like_index_vu_prepare_v_cias (actual rows=1.00 loops=1)
   Index Cond: (test_like_index_vu_prepare_v_cias_col = 'ci1'::"varchar")
   Filter: ((test_like_index_vu_prepare_v_cias_col)::text ~~* 'ci1'::text COLLATE bbf_unicode_cp1_cs_as)
-  Heap Fetches: 0
+  Heap Fetches: 1
   Index Searches: 1
 ~~END~~
 
@@ -864,7 +864,7 @@ AND test_like_index_vu_prepare_v_cias_col3 LIKE 'ci1' COLLATE latin1_general_ci_
 Index Only Scan using test_like_index_vu_prepare_v_ci06c213505bb54e5b30098481866856c0 on test_like_index_vu_prepare_v_cias (actual rows=1.00 loops=1)
   Index Cond: ((test_like_index_vu_prepare_v_cias_col2 = 'ci1'::"varchar") AND (test_like_index_vu_prepare_v_cias_col3 = 'ci1'::"varchar"))
   Filter: (((test_like_index_vu_prepare_v_cias_col2)::text ~~* 'ci1'::text COLLATE bbf_unicode_cp1_cs_as) AND ((test_like_index_vu_prepare_v_cias_col3)::text ~~* 'ci1'::text COLLATE bbf_unicode_cp1_cs_as))
-  Heap Fetches: 0
+  Heap Fetches: 1
   Index Searches: 1
 ~~END~~
 
@@ -1159,7 +1159,7 @@ GO
 
 -- psql
 -- CS_AI
-ANALYZE master_dbo.test_like_index_vu_prepare_v_csai;
+VACUUM (FULL, ANALYZE) master_dbo.test_like_index_vu_prepare_v_csai;
 GO
 
 -- tsql
@@ -1714,7 +1714,7 @@ GO
 
 -- psql
 -- CI_AI
-ANALYZE master_dbo.test_like_index_vu_prepare_v_ciai;
+VACUUM (FULL, ANALYZE) master_dbo.test_like_index_vu_prepare_v_ciai;
 GO
 
 -- tsql
@@ -2270,7 +2270,7 @@ GO
 -- psql
 -- CHAR
 -- CS_AS
-ANALYZE master_dbo.test_like_index_vu_prepare_c_csas;
+VACUUM (FULL, ANALYZE) master_dbo.test_like_index_vu_prepare_c_csas;
 GO
 
 -- tsql
@@ -2388,7 +2388,7 @@ AND test_like_index_vu_prepare_c_csas_col3 LIKE 'cs1'
 Index Only Scan using test_like_index_vu_prepare_c_cs791a5fc798e23d1a51f5f87124680363 on test_like_index_vu_prepare_c_csas (actual rows=1.00 loops=1)
   Index Cond: ((test_like_index_vu_prepare_c_csas_col2 = 'cs1'::bpchar COLLATE bbf_unicode_cp1_cs_as) AND (test_like_index_vu_prepare_c_csas_col3 = 'cs1'::bpchar COLLATE bbf_unicode_cp1_cs_as))
   Filter: (((test_like_index_vu_prepare_c_csas_col2)::text ~~ 'cs1'::text COLLATE bbf_unicode_cp1_cs_as) AND ((test_like_index_vu_prepare_c_csas_col3)::text ~~ 'cs1'::text COLLATE bbf_unicode_cp1_cs_as))
-  Heap Fetches: 0
+  Heap Fetches: 1
   Index Searches: 1
 ~~END~~
 
@@ -2437,7 +2437,7 @@ WHERE test_like_index_vu_prepare_c_csas_col LIKE 'cs1' COLLATE latin1_general_cs
 Index Only Scan using test_like_index_vu_prepare_c_csc57b567326112a54a52b273738c78881 on test_like_index_vu_prepare_c_csas (actual rows=1.00 loops=1)
   Index Cond: (test_like_index_vu_prepare_c_csas_col = 'cs1'::bpchar COLLATE bbf_unicode_cp1_cs_as)
   Filter: ((test_like_index_vu_prepare_c_csas_col)::text ~~ 'cs1'::text COLLATE bbf_unicode_cp1_cs_as)
-  Heap Fetches: 0
+  Heap Fetches: 1
   Index Searches: 1
 ~~END~~
 
@@ -2530,7 +2530,7 @@ AND test_like_index_vu_prepare_c_csas_col3 LIKE 'cs1' COLLATE latin1_general_cs_
 Index Only Scan using test_like_index_vu_prepare_c_cs791a5fc798e23d1a51f5f87124680363 on test_like_index_vu_prepare_c_csas (actual rows=1.00 loops=1)
   Index Cond: ((test_like_index_vu_prepare_c_csas_col2 = 'cs1'::bpchar COLLATE bbf_unicode_cp1_cs_as) AND (test_like_index_vu_prepare_c_csas_col3 = 'cs1'::bpchar COLLATE bbf_unicode_cp1_cs_as))
   Filter: (((test_like_index_vu_prepare_c_csas_col2)::text ~~ 'cs1'::text COLLATE bbf_unicode_cp1_cs_as) AND ((test_like_index_vu_prepare_c_csas_col3)::text ~~ 'cs1'::text COLLATE bbf_unicode_cp1_cs_as))
-  Heap Fetches: 0
+  Heap Fetches: 1
   Index Searches: 1
 ~~END~~
 
@@ -2875,7 +2875,7 @@ GO
 
 -- psql
 -- CI_AS
-ANALYZE master_dbo.test_like_index_vu_prepare_c_cias;
+VACUUM (FULL, ANALYZE) master_dbo.test_like_index_vu_prepare_c_cias;
 GO
 
 -- tsql
@@ -2993,7 +2993,7 @@ AND test_like_index_vu_prepare_c_cias_col3 LIKE 'ci1'
 Index Only Scan using test_like_index_vu_prepare_c_ci31b79f3450a4c7378407c1b6e6ccd10e on test_like_index_vu_prepare_c_cias (actual rows=1.00 loops=1)
   Index Cond: ((test_like_index_vu_prepare_c_cias_col2 = 'ci1'::bpchar) AND (test_like_index_vu_prepare_c_cias_col3 = 'ci1'::bpchar))
   Filter: (((test_like_index_vu_prepare_c_cias_col2)::text ~~* 'ci1'::text COLLATE bbf_unicode_cp1_cs_as) AND ((test_like_index_vu_prepare_c_cias_col3)::text ~~* 'ci1'::text COLLATE bbf_unicode_cp1_cs_as))
-  Heap Fetches: 0
+  Heap Fetches: 1
   Index Searches: 1
 ~~END~~
 
@@ -3042,7 +3042,7 @@ WHERE test_like_index_vu_prepare_c_cias_col LIKE 'ci1' COLLATE latin1_general_ci
 Index Only Scan using test_like_index_vu_prepare_c_ci217f3585158e2dbe6ae3ecd7b6c05ffa on test_like_index_vu_prepare_c_cias (actual rows=1.00 loops=1)
   Index Cond: (test_like_index_vu_prepare_c_cias_col = 'ci1'::bpchar)
   Filter: ((test_like_index_vu_prepare_c_cias_col)::text ~~* 'ci1'::text COLLATE bbf_unicode_cp1_cs_as)
-  Heap Fetches: 0
+  Heap Fetches: 1
   Index Searches: 1
 ~~END~~
 
@@ -3135,7 +3135,7 @@ AND test_like_index_vu_prepare_c_cias_col3 LIKE 'ci1' COLLATE latin1_general_ci_
 Index Only Scan using test_like_index_vu_prepare_c_ci31b79f3450a4c7378407c1b6e6ccd10e on test_like_index_vu_prepare_c_cias (actual rows=1.00 loops=1)
   Index Cond: ((test_like_index_vu_prepare_c_cias_col2 = 'ci1'::bpchar) AND (test_like_index_vu_prepare_c_cias_col3 = 'ci1'::bpchar))
   Filter: (((test_like_index_vu_prepare_c_cias_col2)::text ~~* 'ci1'::text COLLATE bbf_unicode_cp1_cs_as) AND ((test_like_index_vu_prepare_c_cias_col3)::text ~~* 'ci1'::text COLLATE bbf_unicode_cp1_cs_as))
-  Heap Fetches: 0
+  Heap Fetches: 1
   Index Searches: 1
 ~~END~~
 
@@ -3484,7 +3484,7 @@ GO
 
 -- psql
 -- CS_AI
-ANALYZE master_dbo.test_like_index_vu_prepare_c_csai;
+VACUUM (FULL, ANALYZE) master_dbo.test_like_index_vu_prepare_c_csai;
 GO
 
 -- tsql
@@ -4081,7 +4081,7 @@ GO
 
 -- psql
 -- CI_AI
-ANALYZE master_dbo.test_like_index_vu_prepare_c_ciai;
+VACUUM (FULL, ANALYZE) master_dbo.test_like_index_vu_prepare_c_ciai;
 GO
 
 -- tsql
@@ -4680,7 +4680,7 @@ GO
 -- psql
 -- NVARCHAR
 -- CS_AS
-ANALYZE master_dbo.test_like_index_vu_prepare_nv_csas;
+VACUUM (FULL, ANALYZE) master_dbo.test_like_index_vu_prepare_nv_csas;
 GO
 
 -- tsql
@@ -4803,7 +4803,7 @@ AND test_like_index_vu_prepare_nv_csas_col3 LIKE 'cs1'
 Index Only Scan using test_like_index_vu_prepare_nv_c99e80581dc4bb40f645fc48f195d2c30 on test_like_index_vu_prepare_nv_csas (actual rows=1.00 loops=1)
   Index Cond: ((test_like_index_vu_prepare_nv_csas_col2 = 'cs1'::nvarchar COLLATE bbf_unicode_cp1_cs_as) AND (test_like_index_vu_prepare_nv_csas_col3 = 'cs1'::nvarchar COLLATE bbf_unicode_cp1_cs_as))
   Filter: (((test_like_index_vu_prepare_nv_csas_col2)::text ~~ 'cs1'::text COLLATE bbf_unicode_cp1_cs_as) AND ((test_like_index_vu_prepare_nv_csas_col3)::text ~~ 'cs1'::text COLLATE bbf_unicode_cp1_cs_as))
-  Heap Fetches: 0
+  Heap Fetches: 1
   Index Searches: 1
 ~~END~~
 
@@ -4852,7 +4852,7 @@ WHERE test_like_index_vu_prepare_nv_csas_col LIKE 'cs1' COLLATE latin1_general_c
 Index Only Scan using test_like_index_vu_prepare_nv_ca8b74d26b39141ade7d5b3aae3285f48 on test_like_index_vu_prepare_nv_csas (actual rows=1.00 loops=1)
   Index Cond: (test_like_index_vu_prepare_nv_csas_col = 'cs1'::nvarchar COLLATE bbf_unicode_cp1_cs_as)
   Filter: ((test_like_index_vu_prepare_nv_csas_col)::text ~~ 'cs1'::text COLLATE bbf_unicode_cp1_cs_as)
-  Heap Fetches: 0
+  Heap Fetches: 1
   Index Searches: 1
 ~~END~~
 
@@ -4950,7 +4950,7 @@ AND test_like_index_vu_prepare_nv_csas_col3 LIKE 'cs1' COLLATE latin1_general_cs
 Index Only Scan using test_like_index_vu_prepare_nv_c99e80581dc4bb40f645fc48f195d2c30 on test_like_index_vu_prepare_nv_csas (actual rows=1.00 loops=1)
   Index Cond: ((test_like_index_vu_prepare_nv_csas_col2 = 'cs1'::nvarchar COLLATE bbf_unicode_cp1_cs_as) AND (test_like_index_vu_prepare_nv_csas_col3 = 'cs1'::nvarchar COLLATE bbf_unicode_cp1_cs_as))
   Filter: (((test_like_index_vu_prepare_nv_csas_col2)::text ~~ 'cs1'::text COLLATE bbf_unicode_cp1_cs_as) AND ((test_like_index_vu_prepare_nv_csas_col3)::text ~~ 'cs1'::text COLLATE bbf_unicode_cp1_cs_as))
-  Heap Fetches: 0
+  Heap Fetches: 1
   Index Searches: 1
 ~~END~~
 
@@ -5242,7 +5242,7 @@ GO
 
 -- psql
 -- CI_AS
-ANALYZE master_dbo.test_like_index_vu_prepare_nv_cias;
+VACUUM (FULL, ANALYZE) master_dbo.test_like_index_vu_prepare_nv_cias;
 GO
 
 -- tsql
@@ -5365,7 +5365,7 @@ AND test_like_index_vu_prepare_nv_cias_col3 LIKE 'ci1'
 Index Only Scan using test_like_index_vu_prepare_nv_c0e22aed5922b7184785c4615b7989383 on test_like_index_vu_prepare_nv_cias (actual rows=1.00 loops=1)
   Index Cond: ((test_like_index_vu_prepare_nv_cias_col2 = 'ci1'::nvarchar) AND (test_like_index_vu_prepare_nv_cias_col3 = 'ci1'::nvarchar))
   Filter: (((test_like_index_vu_prepare_nv_cias_col2)::text ~~* 'ci1'::text COLLATE bbf_unicode_cp1_cs_as) AND ((test_like_index_vu_prepare_nv_cias_col3)::text ~~* 'ci1'::text COLLATE bbf_unicode_cp1_cs_as))
-  Heap Fetches: 0
+  Heap Fetches: 1
   Index Searches: 1
 ~~END~~
 
@@ -5414,7 +5414,7 @@ WHERE test_like_index_vu_prepare_nv_cias_col LIKE 'ci1' COLLATE latin1_general_c
 Index Only Scan using test_like_index_vu_prepare_nv_cbf6b47879b13fa596ab94667e81ae9c9 on test_like_index_vu_prepare_nv_cias (actual rows=1.00 loops=1)
   Index Cond: (test_like_index_vu_prepare_nv_cias_col = 'ci1'::nvarchar)
   Filter: ((test_like_index_vu_prepare_nv_cias_col)::text ~~* 'ci1'::text COLLATE bbf_unicode_cp1_cs_as)
-  Heap Fetches: 0
+  Heap Fetches: 1
   Index Searches: 1
 ~~END~~
 
@@ -5512,7 +5512,7 @@ AND test_like_index_vu_prepare_nv_cias_col3 LIKE 'ci1' COLLATE latin1_general_ci
 Index Only Scan using test_like_index_vu_prepare_nv_c0e22aed5922b7184785c4615b7989383 on test_like_index_vu_prepare_nv_cias (actual rows=1.00 loops=1)
   Index Cond: ((test_like_index_vu_prepare_nv_cias_col2 = 'ci1'::nvarchar) AND (test_like_index_vu_prepare_nv_cias_col3 = 'ci1'::nvarchar))
   Filter: (((test_like_index_vu_prepare_nv_cias_col2)::text ~~* 'ci1'::text COLLATE bbf_unicode_cp1_cs_as) AND ((test_like_index_vu_prepare_nv_cias_col3)::text ~~* 'ci1'::text COLLATE bbf_unicode_cp1_cs_as))
-  Heap Fetches: 0
+  Heap Fetches: 1
   Index Searches: 1
 ~~END~~
 
@@ -5807,7 +5807,7 @@ GO
 
 -- psql
 -- CS_AI
-ANALYZE master_dbo.test_like_index_vu_prepare_nv_csai;
+VACUUM (FULL, ANALYZE) master_dbo.test_like_index_vu_prepare_nv_csai;
 GO
 
 -- tsql
@@ -6362,7 +6362,7 @@ GO
 
 -- psql
 -- CI_AI
-ANALYZE master_dbo.test_like_index_vu_prepare_nv_ciai;
+VACUUM (FULL, ANALYZE) master_dbo.test_like_index_vu_prepare_nv_ciai;
 GO
 
 -- tsql
@@ -6918,7 +6918,7 @@ GO
 -- psql
 -- TEXT
 -- CS_AS
-ANALYZE master_dbo.test_like_index_vu_prepare_t_csas;
+VACUUM (FULL, ANALYZE) master_dbo.test_like_index_vu_prepare_t_csas;
 GO
 
 -- tsql
@@ -7036,7 +7036,7 @@ AND test_like_index_vu_prepare_t_csas_col3 LIKE 'cs1'
 Index Only Scan using test_like_index_vu_prepare_t_csce712f1af9d7f9e1f899be47087d5a6f on test_like_index_vu_prepare_t_csas (actual rows=1.00 loops=1)
   Index Cond: ((test_like_index_vu_prepare_t_csas_col2 = 'cs1'::text COLLATE "default") AND (test_like_index_vu_prepare_t_csas_col2 = 'cs1'::text COLLATE bbf_unicode_cp1_cs_as) AND (test_like_index_vu_prepare_t_csas_col3 = 'cs1'::text COLLATE "default") AND (test_like_index_vu_prepare_t_csas_col3 = 'cs1'::text COLLATE bbf_unicode_cp1_cs_as))
   Filter: ((test_like_index_vu_prepare_t_csas_col2 ~~ 'cs1'::text COLLATE bbf_unicode_cp1_cs_as) AND (test_like_index_vu_prepare_t_csas_col3 ~~ 'cs1'::text COLLATE bbf_unicode_cp1_cs_as))
-  Heap Fetches: 0
+  Heap Fetches: 1
   Index Searches: 1
 ~~END~~
 
@@ -7085,7 +7085,7 @@ WHERE test_like_index_vu_prepare_t_csas_col LIKE 'cs1' COLLATE latin1_general_cs
 Index Only Scan using test_like_index_vu_prepare_t_cs4eed40d3bd890c30153d1932e03e043b on test_like_index_vu_prepare_t_csas (actual rows=1.00 loops=1)
   Index Cond: ((test_like_index_vu_prepare_t_csas_col = 'cs1'::text COLLATE "default") AND (test_like_index_vu_prepare_t_csas_col = 'cs1'::text COLLATE bbf_unicode_cp1_cs_as))
   Filter: (test_like_index_vu_prepare_t_csas_col ~~ 'cs1'::text COLLATE bbf_unicode_cp1_cs_as)
-  Heap Fetches: 0
+  Heap Fetches: 1
   Index Searches: 1
 ~~END~~
 
@@ -7178,7 +7178,7 @@ AND test_like_index_vu_prepare_t_csas_col3 LIKE 'cs1' COLLATE latin1_general_cs_
 Index Only Scan using test_like_index_vu_prepare_t_csce712f1af9d7f9e1f899be47087d5a6f on test_like_index_vu_prepare_t_csas (actual rows=1.00 loops=1)
   Index Cond: ((test_like_index_vu_prepare_t_csas_col2 = 'cs1'::text COLLATE "default") AND (test_like_index_vu_prepare_t_csas_col2 = 'cs1'::text COLLATE bbf_unicode_cp1_cs_as) AND (test_like_index_vu_prepare_t_csas_col3 = 'cs1'::text COLLATE "default") AND (test_like_index_vu_prepare_t_csas_col3 = 'cs1'::text COLLATE bbf_unicode_cp1_cs_as))
   Filter: ((test_like_index_vu_prepare_t_csas_col2 ~~ 'cs1'::text COLLATE bbf_unicode_cp1_cs_as) AND (test_like_index_vu_prepare_t_csas_col3 ~~ 'cs1'::text COLLATE bbf_unicode_cp1_cs_as))
-  Heap Fetches: 0
+  Heap Fetches: 1
   Index Searches: 1
 ~~END~~
 
@@ -7464,7 +7464,7 @@ GO
 
 -- psql
 -- CI_AS
-ANALYZE master_dbo.test_like_index_vu_prepare_t_cias;
+VACUUM (FULL, ANALYZE) master_dbo.test_like_index_vu_prepare_t_cias;
 GO
 
 -- tsql
@@ -7582,7 +7582,7 @@ AND test_like_index_vu_prepare_t_cias_col3 LIKE 'ci1'
 Index Only Scan using test_like_index_vu_prepare_t_ciaf182c036c48c240a6285e2fb3b90309 on test_like_index_vu_prepare_t_cias (actual rows=1.00 loops=1)
   Index Cond: ((test_like_index_vu_prepare_t_cias_col2 = 'ci1'::text) AND (test_like_index_vu_prepare_t_cias_col3 = 'ci1'::text))
   Filter: (((test_like_index_vu_prepare_t_cias_col2)::text ~~* 'ci1'::text COLLATE bbf_unicode_cp1_cs_as) AND ((test_like_index_vu_prepare_t_cias_col3)::text ~~* 'ci1'::text COLLATE bbf_unicode_cp1_cs_as))
-  Heap Fetches: 0
+  Heap Fetches: 1
   Index Searches: 1
 ~~END~~
 
@@ -7631,7 +7631,7 @@ WHERE test_like_index_vu_prepare_t_cias_col LIKE 'ci1' COLLATE latin1_general_ci
 Index Only Scan using test_like_index_vu_prepare_t_ci4396880db55c57e891a5445ee6b9f8f9 on test_like_index_vu_prepare_t_cias (actual rows=1.00 loops=1)
   Index Cond: (test_like_index_vu_prepare_t_cias_col = 'ci1'::text)
   Filter: ((test_like_index_vu_prepare_t_cias_col)::text ~~* 'ci1'::text COLLATE bbf_unicode_cp1_cs_as)
-  Heap Fetches: 0
+  Heap Fetches: 1
   Index Searches: 1
 ~~END~~
 
@@ -7724,7 +7724,7 @@ AND test_like_index_vu_prepare_t_cias_col3 LIKE 'ci1' COLLATE latin1_general_ci_
 Index Only Scan using test_like_index_vu_prepare_t_ciaf182c036c48c240a6285e2fb3b90309 on test_like_index_vu_prepare_t_cias (actual rows=1.00 loops=1)
   Index Cond: ((test_like_index_vu_prepare_t_cias_col2 = 'ci1'::text) AND (test_like_index_vu_prepare_t_cias_col3 = 'ci1'::text))
   Filter: (((test_like_index_vu_prepare_t_cias_col2)::text ~~* 'ci1'::text COLLATE bbf_unicode_cp1_cs_as) AND ((test_like_index_vu_prepare_t_cias_col3)::text ~~* 'ci1'::text COLLATE bbf_unicode_cp1_cs_as))
-  Heap Fetches: 0
+  Heap Fetches: 1
   Index Searches: 1
 ~~END~~
 
@@ -7773,7 +7773,7 @@ WHERE test_like_index_vu_prepare_t_cias_col COLLATE latin1_general_cs_as LIKE 'c
 Index Only Scan using test_like_index_vu_prepare_t_ci4396880db55c57e891a5445ee6b9f8f9 on test_like_index_vu_prepare_t_cias (actual rows=1.00 loops=1)
   Index Cond: (test_like_index_vu_prepare_t_cias_col = 'ci1'::text COLLATE "default")
   Filter: (((test_like_index_vu_prepare_t_cias_col)::text ~~ 'ci1'::text COLLATE bbf_unicode_cp1_cs_as) AND (test_like_index_vu_prepare_t_cias_col = 'ci1'::text COLLATE bbf_unicode_cp1_cs_as))
-  Heap Fetches: 0
+  Heap Fetches: 1
   Index Searches: 1
 ~~END~~
 
@@ -8016,7 +8016,7 @@ GO
 
 -- psql
 -- CS_AI
-ANALYZE master_dbo.test_like_index_vu_prepare_t_csai;
+VACUUM (FULL, ANALYZE) master_dbo.test_like_index_vu_prepare_t_csai;
 GO
 
 -- tsql
@@ -8571,7 +8571,7 @@ GO
 
 -- psql
 -- CI_AI
-ANALYZE master_dbo.test_like_index_vu_prepare_t_ciai;
+VACUUM (FULL, ANALYZE) master_dbo.test_like_index_vu_prepare_t_ciai;
 GO
 
 -- tsql

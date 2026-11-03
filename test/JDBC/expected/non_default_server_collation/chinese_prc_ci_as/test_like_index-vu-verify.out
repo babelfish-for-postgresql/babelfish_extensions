@@ -26,14 +26,14 @@ off
 
 
 -- psql
-ANALYZE master_dbo.test_like_index_vu_prepare_t_common;
+VACUUM (FULL, ANALYZE) master_dbo.test_like_index_vu_prepare_t_common;
 GO
 
 
 -- psql
 -- VARCHAR
 -- CS_AS
-ANALYZE master_dbo.test_like_index_vu_prepare_v_csas;
+VACUUM (FULL, ANALYZE) master_dbo.test_like_index_vu_prepare_v_csas;
 GO
 
 -- tsql
@@ -594,7 +594,7 @@ GO
 
 -- psql
 -- CI_AS
-ANALYZE master_dbo.test_like_index_vu_prepare_v_cias;
+VACUUM (FULL, ANALYZE) master_dbo.test_like_index_vu_prepare_v_cias;
 GO
 
 -- tsql
@@ -1155,7 +1155,7 @@ GO
 
 -- psql
 -- CS_AI
-ANALYZE master_dbo.test_like_index_vu_prepare_v_csai;
+VACUUM (FULL, ANALYZE) master_dbo.test_like_index_vu_prepare_v_csai;
 GO
 
 -- tsql
@@ -1710,7 +1710,7 @@ GO
 
 -- psql
 -- CI_AI
-ANALYZE master_dbo.test_like_index_vu_prepare_v_ciai;
+VACUUM (FULL, ANALYZE) master_dbo.test_like_index_vu_prepare_v_ciai;
 GO
 
 -- tsql
@@ -2266,7 +2266,7 @@ GO
 -- psql
 -- CHAR
 -- CS_AS
-ANALYZE master_dbo.test_like_index_vu_prepare_c_csas;
+VACUUM (FULL, ANALYZE) master_dbo.test_like_index_vu_prepare_c_csas;
 GO
 
 -- tsql
@@ -2871,7 +2871,7 @@ GO
 
 -- psql
 -- CI_AS
-ANALYZE master_dbo.test_like_index_vu_prepare_c_cias;
+VACUUM (FULL, ANALYZE) master_dbo.test_like_index_vu_prepare_c_cias;
 GO
 
 -- tsql
@@ -3476,7 +3476,7 @@ GO
 
 -- psql
 -- CS_AI
-ANALYZE master_dbo.test_like_index_vu_prepare_c_csai;
+VACUUM (FULL, ANALYZE) master_dbo.test_like_index_vu_prepare_c_csai;
 GO
 
 -- tsql
@@ -4073,7 +4073,7 @@ GO
 
 -- psql
 -- CI_AI
-ANALYZE master_dbo.test_like_index_vu_prepare_c_ciai;
+VACUUM (FULL, ANALYZE) master_dbo.test_like_index_vu_prepare_c_ciai;
 GO
 
 -- tsql
@@ -4672,7 +4672,7 @@ GO
 -- psql
 -- NVARCHAR
 -- CS_AS
-ANALYZE master_dbo.test_like_index_vu_prepare_nv_csas;
+VACUUM (FULL, ANALYZE) master_dbo.test_like_index_vu_prepare_nv_csas;
 GO
 
 -- tsql
@@ -5234,7 +5234,7 @@ GO
 
 -- psql
 -- CI_AS
-ANALYZE master_dbo.test_like_index_vu_prepare_nv_cias;
+VACUUM (FULL, ANALYZE) master_dbo.test_like_index_vu_prepare_nv_cias;
 GO
 
 -- tsql
@@ -5795,7 +5795,7 @@ GO
 
 -- psql
 -- CS_AI
-ANALYZE master_dbo.test_like_index_vu_prepare_nv_csai;
+VACUUM (FULL, ANALYZE) master_dbo.test_like_index_vu_prepare_nv_csai;
 GO
 
 -- tsql
@@ -6350,7 +6350,7 @@ GO
 
 -- psql
 -- CI_AI
-ANALYZE master_dbo.test_like_index_vu_prepare_nv_ciai;
+VACUUM (FULL, ANALYZE) master_dbo.test_like_index_vu_prepare_nv_ciai;
 GO
 
 -- tsql
@@ -6906,7 +6906,7 @@ GO
 -- psql
 -- TEXT
 -- CS_AS
-ANALYZE master_dbo.test_like_index_vu_prepare_t_csas;
+VACUUM (FULL, ANALYZE) master_dbo.test_like_index_vu_prepare_t_csas;
 GO
 
 -- tsql
@@ -7452,7 +7452,7 @@ GO
 
 -- psql
 -- CI_AS
-ANALYZE master_dbo.test_like_index_vu_prepare_t_cias;
+VACUUM (FULL, ANALYZE) master_dbo.test_like_index_vu_prepare_t_cias;
 GO
 
 -- tsql
@@ -8000,7 +8000,7 @@ GO
 
 -- psql
 -- CS_AI
-ANALYZE master_dbo.test_like_index_vu_prepare_t_csai;
+VACUUM (FULL, ANALYZE) master_dbo.test_like_index_vu_prepare_t_csai;
 GO
 
 -- tsql
@@ -8555,7 +8555,7 @@ GO
 
 -- psql
 -- CI_AI
-ANALYZE master_dbo.test_like_index_vu_prepare_t_ciai;
+VACUUM (FULL, ANALYZE) master_dbo.test_like_index_vu_prepare_t_ciai;
 GO
 
 -- tsql
