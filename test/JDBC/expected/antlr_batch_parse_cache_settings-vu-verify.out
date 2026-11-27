@@ -1,0 +1,586 @@
+-- tsql
+
+-- The batch parse cache key includes a signature of the session settings
+-- that change the ANTLR parse. Each cell must give the result a fresh parse
+-- gives; a settings change is a miss, a repeat with the same settings a hit.
+-- Text T1 below has a "v" (identifier when QUOTED_IDENTIFIER is ON, string
+-- when OFF) and a DATA_COMPRESSION clause (dropped under
+-- escape_hatch_storage_options = ignore, an error under strict).
+-- ============================================================================
+-- B1-B5: QUOTED_IDENTIFIER x escape_hatch_storage_options
+-- ============================================================================
+PRINT '=== B1-B4: first pass, 4 settings cells ===';
+GO
+SELECT sys.flush_antlr_batch_parse_cache();
+GO
+~~START~~
+bit
+0
+~~END~~
+
+SELECT set_config('babelfishpg_tsql.antlr_batch_parse_cache_min_entry_size', '0', false);
+GO
+~~START~~
+text
+0
+~~END~~
+
+-- B1: QI ON, ignore: miss + write, 'col'
+SET QUOTED_IDENTIFIER ON;
+GO
+SELECT set_config('babelfishpg_tsql.escape_hatch_storage_options', 'ignore', false);
+GO
+~~START~~
+text
+ignore
+~~END~~
+
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p1 INT', N'CREATE TABLE #babel_bpcs (a INT) WITH (DATA_COMPRESSION = PAGE); DROP TABLE #babel_bpcs; SELECT "v" AS r, @p1 AS p FROM (SELECT ''col'' AS v) t', @p1 = 1
+GO
+~~START~~
+varchar#!#int
+col#!#1
+~~END~~
+
+-- B2: QI OFF, ignore: miss + write, 'v'
+SET QUOTED_IDENTIFIER OFF;
+GO
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p1 INT', N'CREATE TABLE #babel_bpcs (a INT) WITH (DATA_COMPRESSION = PAGE); DROP TABLE #babel_bpcs; SELECT "v" AS r, @p1 AS p FROM (SELECT ''col'' AS v) t', @p1 = 2
+GO
+~~START~~
+varchar#!#int
+v#!#2
+~~END~~
+
+-- B3: QI OFF, strict: miss, DATA_COMPRESSION error, not written
+SELECT set_config('babelfishpg_tsql.escape_hatch_storage_options', 'strict', false);
+GO
+~~START~~
+text
+strict
+~~END~~
+
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p1 INT', N'CREATE TABLE #babel_bpcs (a INT) WITH (DATA_COMPRESSION = PAGE); DROP TABLE #babel_bpcs; SELECT "v" AS r, @p1 AS p FROM (SELECT ''col'' AS v) t', @p1 = 3
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: 'DATA_COMPRESSION' is not currently supported in Babelfish. please use babelfishpg_tsql.escape_hatch_storage_options to ignore)~~
+
+-- B4: QI ON, strict: miss, DATA_COMPRESSION error, not written
+SET QUOTED_IDENTIFIER ON;
+GO
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p1 INT', N'CREATE TABLE #babel_bpcs (a INT) WITH (DATA_COMPRESSION = PAGE); DROP TABLE #babel_bpcs; SELECT "v" AS r, @p1 AS p FROM (SELECT ''col'' AS v) t', @p1 = 4
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: 'DATA_COMPRESSION' is not currently supported in Babelfish. please use babelfishpg_tsql.escape_hatch_storage_options to ignore)~~
+
+-- Expect: hits=0, misses=4, writes=2, entries=2
+SELECT * FROM sys.antlr_batch_parse_cache_stats();
+GO
+~~START~~
+bigint#!#bigint#!#bigint#!#bigint#!#bigint#!#bigint
+0#!#4#!#2#!#0#!#0#!#2
+~~END~~
+
+
+PRINT '=== B5: second pass, same 4 cells ===';
+GO
+-- QI ON, strict: miss again, error
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p1 INT', N'CREATE TABLE #babel_bpcs (a INT) WITH (DATA_COMPRESSION = PAGE); DROP TABLE #babel_bpcs; SELECT "v" AS r, @p1 AS p FROM (SELECT ''col'' AS v) t', @p1 = 5
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: 'DATA_COMPRESSION' is not currently supported in Babelfish. please use babelfishpg_tsql.escape_hatch_storage_options to ignore)~~
+
+-- QI ON, ignore: hit, 'col'
+SELECT set_config('babelfishpg_tsql.escape_hatch_storage_options', 'ignore', false);
+GO
+~~START~~
+text
+ignore
+~~END~~
+
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p1 INT', N'CREATE TABLE #babel_bpcs (a INT) WITH (DATA_COMPRESSION = PAGE); DROP TABLE #babel_bpcs; SELECT "v" AS r, @p1 AS p FROM (SELECT ''col'' AS v) t', @p1 = 6
+GO
+~~START~~
+varchar#!#int
+col#!#6
+~~END~~
+
+-- QI OFF, ignore: hit, 'v'
+SET QUOTED_IDENTIFIER OFF;
+GO
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p1 INT', N'CREATE TABLE #babel_bpcs (a INT) WITH (DATA_COMPRESSION = PAGE); DROP TABLE #babel_bpcs; SELECT "v" AS r, @p1 AS p FROM (SELECT ''col'' AS v) t', @p1 = 7
+GO
+~~START~~
+varchar#!#int
+v#!#7
+~~END~~
+
+-- QI OFF, strict: miss again, error
+SELECT set_config('babelfishpg_tsql.escape_hatch_storage_options', 'strict', false);
+GO
+~~START~~
+text
+strict
+~~END~~
+
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p1 INT', N'CREATE TABLE #babel_bpcs (a INT) WITH (DATA_COMPRESSION = PAGE); DROP TABLE #babel_bpcs; SELECT "v" AS r, @p1 AS p FROM (SELECT ''col'' AS v) t', @p1 = 8
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: 'DATA_COMPRESSION' is not currently supported in Babelfish. please use babelfishpg_tsql.escape_hatch_storage_options to ignore)~~
+
+-- Expect: hits=2, misses=6, writes=2, entries=2
+SELECT * FROM sys.antlr_batch_parse_cache_stats();
+GO
+~~START~~
+bigint#!#bigint#!#bigint#!#bigint#!#bigint#!#bigint
+2#!#6#!#2#!#0#!#0#!#2
+~~END~~
+
+SET QUOTED_IDENTIFIER ON;
+GO
+SELECT set_config('babelfishpg_tsql.escape_hatch_storage_options', 'ignore', false);
+GO
+~~START~~
+text
+ignore
+~~END~~
+
+-- terminate-tsql-conn
+
+-- tsql
+-- ============================================================================
+-- B7: same settings from new connections share one entry
+-- ============================================================================
+PRINT '=== B7: same settings, new connections ===';
+GO
+SELECT set_config('babelfishpg_tsql.antlr_batch_parse_cache_min_entry_size', '0', false);
+GO
+~~START~~
+text
+0
+~~END~~
+
+-- QI ON, ignore (the connection defaults): hit on the B1 entry, 'col'
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p1 INT', N'CREATE TABLE #babel_bpcs (a INT) WITH (DATA_COMPRESSION = PAGE); DROP TABLE #babel_bpcs; SELECT "v" AS r, @p1 AS p FROM (SELECT ''col'' AS v) t', @p1 = 9
+GO
+~~START~~
+varchar#!#int
+col#!#9
+~~END~~
+
+-- terminate-tsql-conn
+
+-- tsql
+SELECT set_config('babelfishpg_tsql.antlr_batch_parse_cache_min_entry_size', '0', false);
+GO
+~~START~~
+text
+0
+~~END~~
+
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p1 INT', N'CREATE TABLE #babel_bpcs (a INT) WITH (DATA_COMPRESSION = PAGE); DROP TABLE #babel_bpcs; SELECT "v" AS r, @p1 AS p FROM (SELECT ''col'' AS v) t', @p1 = 10
+GO
+~~START~~
+varchar#!#int
+col#!#10
+~~END~~
+
+-- Expect: hits=4, misses=6, writes=2, entries=2
+SELECT * FROM sys.antlr_batch_parse_cache_stats();
+GO
+~~START~~
+bigint#!#bigint#!#bigint#!#bigint#!#bigint#!#bigint
+4#!#6#!#2#!#0#!#0#!#2
+~~END~~
+
+
+-- ============================================================================
+-- B6: two users with different default schemas get separate entries
+-- ============================================================================
+PRINT '=== B6: two users, different default schemas ===';
+GO
+SELECT sys.flush_antlr_batch_parse_cache();
+GO
+~~START~~
+bit
+1
+~~END~~
+
+-- jdbc_user (dbo): miss + write, 11
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p1 INT', N'DECLARE @v INT = @p1; SELECT @v + 10 AS v', @p1 = 1
+GO
+~~START~~
+int
+11
+~~END~~
+
+-- terminate-tsql-conn
+
+-- tsql      user=babel_bpcs_user password=12345678
+SELECT set_config('babelfishpg_tsql.antlr_batch_parse_cache_min_entry_size', '0', false);
+GO
+~~START~~
+text
+0
+~~END~~
+
+-- babel_bpcs_user (default schema babel_bpcs_s1): other search_path, miss + write, 12
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p1 INT', N'DECLARE @v INT = @p1; SELECT @v + 10 AS v', @p1 = 2
+GO
+~~START~~
+int
+12
+~~END~~
+
+-- babel_bpcs_user again: hit on its own entry, 13
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p1 INT', N'DECLARE @v INT = @p1; SELECT @v + 10 AS v', @p1 = 3
+GO
+~~START~~
+int
+13
+~~END~~
+
+-- terminate-tsql-conn
+
+-- tsql
+SELECT set_config('babelfishpg_tsql.antlr_batch_parse_cache_min_entry_size', '0', false);
+GO
+~~START~~
+text
+0
+~~END~~
+
+-- jdbc_user, new connection: hit on its own entry, 14
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p1 INT', N'DECLARE @v INT = @p1; SELECT @v + 10 AS v', @p1 = 4
+GO
+~~START~~
+int
+14
+~~END~~
+
+-- Expect: hits=2, misses=2, writes=2, entries=2
+SELECT * FROM sys.antlr_batch_parse_cache_stats();
+GO
+~~START~~
+bigint#!#bigint#!#bigint#!#bigint#!#bigint#!#bigint
+2#!#2#!#2#!#0#!#0#!#2
+~~END~~
+
+
+-- ============================================================================
+-- B8: enable_hint_mapping is part of the key (same result, other tree)
+-- ============================================================================
+PRINT '=== B8: enable_hint_mapping on vs off ===';
+GO
+SELECT sys.flush_antlr_batch_parse_cache();
+GO
+~~START~~
+bit
+1
+~~END~~
+
+-- on (default): miss + write
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p1 INT', N'SELECT COUNT(*) AS c FROM dbo.babel_bpcs_t WITH (INDEX(babel_bpcs_t_ia)) WHERE a = @p1', @p1 = 1
+GO
+~~START~~
+int
+0
+~~END~~
+
+SELECT set_config('babelfishpg_tsql.enable_hint_mapping', 'off', false);
+GO
+~~START~~
+text
+off
+~~END~~
+
+-- off: different key, miss + write
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p1 INT', N'SELECT COUNT(*) AS c FROM dbo.babel_bpcs_t WITH (INDEX(babel_bpcs_t_ia)) WHERE a = @p1', @p1 = 2
+GO
+~~START~~
+int
+0
+~~END~~
+
+SELECT set_config('babelfishpg_tsql.enable_hint_mapping', 'on', false);
+GO
+~~START~~
+text
+on
+~~END~~
+
+-- on again: hit
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p1 INT', N'SELECT COUNT(*) AS c FROM dbo.babel_bpcs_t WITH (INDEX(babel_bpcs_t_ia)) WHERE a = @p1', @p1 = 3
+GO
+~~START~~
+int
+0
+~~END~~
+
+-- Expect: hits=1, misses=2, writes=2, entries=2
+SELECT * FROM sys.antlr_batch_parse_cache_stats();
+GO
+~~START~~
+bigint#!#bigint#!#bigint#!#bigint#!#bigint#!#bigint
+1#!#2#!#2#!#0#!#0#!#2
+~~END~~
+
+
+-- ============================================================================
+-- B10: SET QUOTED_IDENTIFIER inside the batch. The key uses the value at
+-- the start of the parse; sp_executesql (never cached) gives the fresh result.
+-- ============================================================================
+PRINT '=== B10: SET QUOTED_IDENTIFIER inside the batch ===';
+GO
+SELECT sys.flush_antlr_batch_parse_cache();
+GO
+~~START~~
+bit
+1
+~~END~~
+
+SET QUOTED_IDENTIFIER ON;
+GO
+-- fresh parse, session ON
+EXEC sp_executesql N'SET QUOTED_IDENTIFIER OFF; SELECT "v" AS r FROM (SELECT ''col'' AS v) t'
+GO
+~~START~~
+varchar
+col
+~~END~~
+
+SET QUOTED_IDENTIFIER ON;
+GO
+-- cached path, session ON: miss + write; same result as the fresh parse
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p1 INT', N'SET QUOTED_IDENTIFIER OFF; SELECT "v" AS r, @p1 AS p FROM (SELECT ''col'' AS v) t', @p1 = 1
+GO
+~~START~~
+varchar#!#int
+col#!#1
+~~END~~
+
+-- the batch left QUOTED_IDENTIFIER OFF; same text: other key, miss + write
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p1 INT', N'SET QUOTED_IDENTIFIER OFF; SELECT "v" AS r, @p1 AS p FROM (SELECT ''col'' AS v) t', @p1 = 2
+GO
+~~START~~
+varchar#!#int
+v#!#2
+~~END~~
+
+-- fresh parse, session OFF
+EXEC sp_executesql N'SET QUOTED_IDENTIFIER OFF; SELECT "v" AS r FROM (SELECT ''col'' AS v) t'
+GO
+~~START~~
+varchar
+v
+~~END~~
+
+-- still OFF: hit
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p1 INT', N'SET QUOTED_IDENTIFIER OFF; SELECT "v" AS r, @p1 AS p FROM (SELECT ''col'' AS v) t', @p1 = 3
+GO
+~~START~~
+varchar#!#int
+v#!#3
+~~END~~
+
+-- Expect: hits=1, misses=2, writes=2, entries=2
+SELECT * FROM sys.antlr_batch_parse_cache_stats();
+GO
+~~START~~
+bigint#!#bigint#!#bigint#!#bigint#!#bigint#!#bigint
+1#!#2#!#2#!#0#!#0#!#2
+~~END~~
+
+SET QUOTED_IDENTIFIER ON;
+GO
+
+-- ============================================================================
+-- B11: flush under settings churn: one text, three settings combinations
+-- ============================================================================
+PRINT '=== B11: flush and re-populate under settings churn ===';
+GO
+SELECT sys.flush_antlr_batch_parse_cache();
+GO
+~~START~~
+bit
+1
+~~END~~
+
+-- QI ON: miss + write
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p1 INT', N'SELECT "v" AS r, @p1 AS p FROM (SELECT ''col'' AS v) t', @p1 = 1
+GO
+~~START~~
+varchar#!#int
+col#!#1
+~~END~~
+
+SET QUOTED_IDENTIFIER OFF;
+GO
+-- QI OFF: miss + write
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p1 INT', N'SELECT "v" AS r, @p1 AS p FROM (SELECT ''col'' AS v) t', @p1 = 2
+GO
+~~START~~
+varchar#!#int
+v#!#2
+~~END~~
+
+SELECT set_config('babelfishpg_tsql.enable_hint_mapping', 'off', false);
+GO
+~~START~~
+text
+off
+~~END~~
+
+-- QI OFF + hint mapping off: miss + write
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p1 INT', N'SELECT "v" AS r, @p1 AS p FROM (SELECT ''col'' AS v) t', @p1 = 3
+GO
+~~START~~
+varchar#!#int
+v#!#3
+~~END~~
+
+-- Expect: hits=0, misses=3, writes=3, entries=3
+SELECT * FROM sys.antlr_batch_parse_cache_stats();
+GO
+~~START~~
+bigint#!#bigint#!#bigint#!#bigint#!#bigint#!#bigint
+0#!#3#!#3#!#0#!#0#!#3
+~~END~~
+
+SELECT sys.flush_antlr_batch_parse_cache();
+GO
+~~START~~
+bit
+1
+~~END~~
+
+-- Expect: all 0
+SELECT * FROM sys.antlr_batch_parse_cache_stats();
+GO
+~~START~~
+bigint#!#bigint#!#bigint#!#bigint#!#bigint#!#bigint
+0#!#0#!#0#!#0#!#0#!#0
+~~END~~
+
+-- the same three cells after the flush: miss + write each
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p1 INT', N'SELECT "v" AS r, @p1 AS p FROM (SELECT ''col'' AS v) t', @p1 = 4
+GO
+~~START~~
+varchar#!#int
+v#!#4
+~~END~~
+
+SELECT set_config('babelfishpg_tsql.enable_hint_mapping', 'on', false);
+GO
+~~START~~
+text
+on
+~~END~~
+
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p1 INT', N'SELECT "v" AS r, @p1 AS p FROM (SELECT ''col'' AS v) t', @p1 = 5
+GO
+~~START~~
+varchar#!#int
+v#!#5
+~~END~~
+
+SET QUOTED_IDENTIFIER ON;
+GO
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p1 INT', N'SELECT "v" AS r, @p1 AS p FROM (SELECT ''col'' AS v) t', @p1 = 6
+GO
+~~START~~
+varchar#!#int
+col#!#6
+~~END~~
+
+-- and again: hit each ('col', then 'v' twice)
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p1 INT', N'SELECT "v" AS r, @p1 AS p FROM (SELECT ''col'' AS v) t', @p1 = 7
+GO
+~~START~~
+varchar#!#int
+col#!#7
+~~END~~
+
+SET QUOTED_IDENTIFIER OFF;
+GO
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p1 INT', N'SELECT "v" AS r, @p1 AS p FROM (SELECT ''col'' AS v) t', @p1 = 8
+GO
+~~START~~
+varchar#!#int
+v#!#8
+~~END~~
+
+SELECT set_config('babelfishpg_tsql.enable_hint_mapping', 'off', false);
+GO
+~~START~~
+text
+off
+~~END~~
+
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p1 INT', N'SELECT "v" AS r, @p1 AS p FROM (SELECT ''col'' AS v) t', @p1 = 9
+GO
+~~START~~
+varchar#!#int
+v#!#9
+~~END~~
+
+-- Expect: hits=3, misses=3, writes=3, entries=3
+SELECT * FROM sys.antlr_batch_parse_cache_stats();
+GO
+~~START~~
+bigint#!#bigint#!#bigint#!#bigint#!#bigint#!#bigint
+3#!#3#!#3#!#0#!#0#!#3
+~~END~~
+
+SET QUOTED_IDENTIFIER ON;
+GO
+SELECT set_config('babelfishpg_tsql.enable_hint_mapping', 'on', false);
+GO
+~~START~~
+text
+on
+~~END~~
+
+SELECT sys.flush_antlr_batch_parse_cache();
+GO
+~~START~~
+bit
+1
+~~END~~
+
+
+PRINT 'antlr_batch_parse_cache_settings verify completed';
+GO

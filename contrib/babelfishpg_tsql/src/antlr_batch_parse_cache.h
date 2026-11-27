@@ -4,7 +4,9 @@
  *    Shared memory ANTLR parse tree cache for batch T-SQL queries.
  *
  * Key: query text + database id + parameter signature (parameter
- * count, type names, modes and names). Query text is kept only for
+ * count, type names, modes and names) + settings signature (session
+ * settings that change the parse, see pltsql_antlr_parse_settings_sig()
+ * in guc.c). Query text is kept only for
  * collision checks; sys.antlr_batch_parse_cache_entries() exposes metadata
  * (sizes, timestamps, version), not the query text or parse tree.
  *
@@ -56,7 +58,7 @@
  *    HASH KEY
  *****************************************/
 typedef uint64 AntlrBatchParseCacheKey; /* hash of query text, db_id,
-										 * param_sig */
+										 * param_sig, settings_sig */
 
 /*****************************************
  *    HASH ENTRY
