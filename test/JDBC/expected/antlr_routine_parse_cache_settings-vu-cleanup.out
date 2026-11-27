@@ -1,0 +1,21 @@
+-- tsql
+DROP PROCEDURE IF EXISTS dbo.babel_rpcs_m;
+GO
+DROP PROCEDURE IF EXISTS dbo.babel_rpcs_sp;
+GO
+DROP PROCEDURE IF EXISTS dbo.babel_rpcs_udtp;
+GO
+DROP TYPE IF EXISTS dbo.babel_rpcs_udt;
+GO
+DROP PROCEDURE IF EXISTS dbo.babel_rpcs_alt;
+GO
+DROP PROCEDURE IF EXISTS dbo.babel_rpcs_r2;
+GO
+DROP USER IF EXISTS babel_rpcs_user;
+GO
+DROP LOGIN babel_rpcs_user;
+GO
+DROP TYPE babel_rpcs_s1.varchar;
+GO
+DROP SCHEMA babel_rpcs_s1;
+GO

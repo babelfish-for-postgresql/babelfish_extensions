@@ -96,6 +96,7 @@
 #include "backend_parser/scanner.h"
 #include "hooks.h"
 #include "pltsql.h"
+#include "guc.h"
 #include "pltsql_node/pltsql_serialize.h"
 #include "pltsql_permissions.h"
 #include "pl_explain.h"
@@ -4621,6 +4622,8 @@ pltsql_fill_antlr_parse_cache_columns(PLtsql_function *function,
 	new_record_replaces[Anum_bbf_function_ext_antlr_parse_cache_datums - 1] = true;
 	new_record_nulls[Anum_bbf_function_ext_antlr_parse_cache_bbf_version - 1] = true;
 	new_record_replaces[Anum_bbf_function_ext_antlr_parse_cache_bbf_version - 1] = true;
+	new_record_nulls[Anum_bbf_function_ext_antlr_parse_cache_settings_sig - 1] = true;
+	new_record_replaces[Anum_bbf_function_ext_antlr_parse_cache_settings_sig - 1] = true;
 
 	/* If function is NULL or has no action, leave columns as NULL */
 	if (function == NULL || function->action == NULL)
@@ -4686,6 +4689,16 @@ pltsql_fill_antlr_parse_cache_columns(PLtsql_function *function,
 
 	new_record[Anum_bbf_function_ext_antlr_parse_cache_bbf_version - 1] = CStringGetTextDatum(BABELFISH_VERSION_STR);
 	new_record_nulls[Anum_bbf_function_ext_antlr_parse_cache_bbf_version - 1] = false;
+
+	/*
+	 * Settings the tree was parsed under; the tree was built in this
+	 * statement, so the current values are the parse-time values. One row per
+	 * routine: a session with other settings misses, re-parses and overwrites
+	 * this (last writer wins).
+	 */
+	new_record[Anum_bbf_function_ext_antlr_parse_cache_settings_sig - 1] =
+		Int64GetDatum((int64) pltsql_antlr_parse_settings_sig());
+	new_record_nulls[Anum_bbf_function_ext_antlr_parse_cache_settings_sig - 1] = false;
 
 	pltsql_antlr_parse_cache_stat_writes++;
 }
@@ -4811,6 +4824,18 @@ pltsql_restore_antlr_parse_cache_result(HeapTuple proctup,
 		goto cleanup;
 	}
 	pfree(str);
+
+	/*
+	 * Check 2: settings_sig must match the current parse-affecting session
+	 * settings (escape hatches, QUOTED_IDENTIFIER, ...). A tree parsed under
+	 * other settings can skip an error or mean something else. NULL (row
+	 * cached before this column existed) or mismatch is a miss; the caller
+	 * re-parses and overwrites the cached columns.
+	 */
+	attr = SysCacheGetAttr(PROCNAMENSPSIGNATURE, bbffunctuple,
+						   Anum_bbf_function_ext_antlr_parse_cache_settings_sig, &isnull);
+	if (isnull || DatumGetInt64(attr) != (int64) pltsql_antlr_parse_settings_sig())
+		goto cleanup;
 
 	/* Deserialize parse tree text from antlr_parse_cache_tree column */
 	attr = SysCacheGetAttr(PROCNAMENSPSIGNATURE, bbffunctuple,

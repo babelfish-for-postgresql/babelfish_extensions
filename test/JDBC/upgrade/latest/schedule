@@ -696,6 +696,7 @@ forxml-auto
 BABEL-5264
 BABEL-6037
 BABEL-7295
+antlr_routine_parse_cache_settings
 babel_sqlvariant_coerce_type
 temp_table_long_name_enr
 BABEL-login-db-long-identifiers

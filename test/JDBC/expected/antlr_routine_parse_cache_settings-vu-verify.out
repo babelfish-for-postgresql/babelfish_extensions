@@ -1,0 +1,544 @@
+-- tsql
+
+-- The routine parse cache stores the settings signature with the tree and
+-- checks it, and the declared types, before it reuses the tree. Every EXEC
+-- runs in a new connection so the routine is compiled (restored or parsed)
+-- again. sys.antlr_parse_cache_stats() counts per connection.
+-- ============================================================================
+-- P1-P4: QUOTED_IDENTIFIER x escape_hatch_storage_options
+-- Created under QI ON / ignore. "v" is a column under ON, a string under OFF.
+-- ============================================================================
+PRINT '=== P1-P4: settings matrix ===';
+GO
+SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'on', false);
+GO
+~~START~~
+text
+on
+~~END~~
+
+SET QUOTED_IDENTIFIER ON;
+GO
+SELECT set_config('babelfishpg_tsql.escape_hatch_storage_options', 'ignore', false);
+GO
+~~START~~
+text
+ignore
+~~END~~
+
+CREATE PROCEDURE dbo.babel_rpcs_m AS
+BEGIN
+    CREATE TABLE #babel_rpcs_m (a INT) WITH (DATA_COMPRESSION = PAGE);
+    DROP TABLE #babel_rpcs_m;
+    SELECT "v" AS r FROM (SELECT 'col' AS v) t;
+END
+GO
+-- terminate-tsql-conn
+
+-- tsql
+SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'on', false);
+GO
+~~START~~
+text
+on
+~~END~~
+
+-- P1: QI ON, ignore (same as CREATE): hit, 'col'
+EXEC dbo.babel_rpcs_m;
+GO
+~~START~~
+varchar
+col
+~~END~~
+
+-- expect hits=1, misses=0, writes=0
+SELECT * FROM sys.antlr_parse_cache_stats();
+GO
+~~START~~
+int#!#int#!#int#!#int#!#int
+1#!#0#!#0#!#0#!#0
+~~END~~
+
+-- terminate-tsql-conn
+
+-- tsql
+SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'on', false);
+GO
+~~START~~
+text
+on
+~~END~~
+
+SET QUOTED_IDENTIFIER OFF;
+GO
+-- P2: QI OFF, ignore: miss, 'v', row rewritten with this signature
+EXEC dbo.babel_rpcs_m;
+GO
+~~START~~
+varchar
+v
+~~END~~
+
+-- expect hits=0, misses=1, writes=1
+SELECT * FROM sys.antlr_parse_cache_stats();
+GO
+~~START~~
+int#!#int#!#int#!#int#!#int
+0#!#1#!#1#!#0#!#0
+~~END~~
+
+-- terminate-tsql-conn
+
+-- tsql
+SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'on', false);
+GO
+~~START~~
+text
+on
+~~END~~
+
+SELECT set_config('babelfishpg_tsql.escape_hatch_storage_options', 'strict', false);
+GO
+~~START~~
+text
+strict
+~~END~~
+
+-- P3: QI ON, strict: miss, DATA_COMPRESSION error, nothing written
+EXEC dbo.babel_rpcs_m;
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: 'DATA_COMPRESSION' is not currently supported in Babelfish. please use babelfishpg_tsql.escape_hatch_storage_options to ignore)~~
+
+-- expect hits=0, misses=1, writes=0
+SELECT * FROM sys.antlr_parse_cache_stats();
+GO
+~~START~~
+int#!#int#!#int#!#int#!#int
+0#!#1#!#0#!#0#!#0
+~~END~~
+
+-- terminate-tsql-conn
+
+-- tsql
+SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'on', false);
+GO
+~~START~~
+text
+on
+~~END~~
+
+SET QUOTED_IDENTIFIER OFF;
+GO
+SELECT set_config('babelfishpg_tsql.escape_hatch_storage_options', 'strict', false);
+GO
+~~START~~
+text
+strict
+~~END~~
+
+-- P4: QI OFF, strict: differs from the last writer (QI OFF, ignore), miss, error
+EXEC dbo.babel_rpcs_m;
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: 'DATA_COMPRESSION' is not currently supported in Babelfish. please use babelfishpg_tsql.escape_hatch_storage_options to ignore)~~
+
+-- expect hits=0, misses=1, writes=0
+SELECT * FROM sys.antlr_parse_cache_stats();
+GO
+~~START~~
+int#!#int#!#int#!#int#!#int
+0#!#1#!#0#!#0#!#0
+~~END~~
+
+-- terminate-tsql-conn
+
+-- tsql
+-- ============================================================================
+-- P5: callers with different settings take turns; last writer wins
+-- ============================================================================
+PRINT '=== P5: alternating callers ===';
+GO
+SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'on', false);
+GO
+~~START~~
+text
+on
+~~END~~
+
+SET QUOTED_IDENTIFIER OFF;
+GO
+-- QI OFF, ignore = last writer (P2): hit, 'v'
+EXEC dbo.babel_rpcs_m;
+GO
+~~START~~
+varchar
+v
+~~END~~
+
+-- expect hits=1, misses=0, writes=0
+SELECT * FROM sys.antlr_parse_cache_stats();
+GO
+~~START~~
+int#!#int#!#int#!#int#!#int
+1#!#0#!#0#!#0#!#0
+~~END~~
+
+-- terminate-tsql-conn
+
+-- tsql
+SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'on', false);
+GO
+~~START~~
+text
+on
+~~END~~
+
+-- QI ON, ignore: miss, 'col', rewritten
+EXEC dbo.babel_rpcs_m;
+GO
+~~START~~
+varchar
+col
+~~END~~
+
+-- expect hits=0, misses=1, writes=1
+SELECT * FROM sys.antlr_parse_cache_stats();
+GO
+~~START~~
+int#!#int#!#int#!#int#!#int
+0#!#1#!#1#!#0#!#0
+~~END~~
+
+-- terminate-tsql-conn
+
+-- tsql
+SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'on', false);
+GO
+~~START~~
+text
+on
+~~END~~
+
+-- QI ON, ignore again: hit, 'col'
+EXEC dbo.babel_rpcs_m;
+GO
+~~START~~
+varchar
+col
+~~END~~
+
+-- expect hits=1, misses=0, writes=0
+SELECT * FROM sys.antlr_parse_cache_stats();
+GO
+~~START~~
+int#!#int#!#int#!#int#!#int
+1#!#0#!#0#!#0#!#0
+~~END~~
+
+
+-- ============================================================================
+-- P6: the caller's search_path decides how DECLARE types resolve. For
+-- babel_rpcs_user, varchar is babel_rpcs_s1.varchar (an INT alias type).
+-- ============================================================================
+PRINT '=== P6: caller default schema shadows varchar ===';
+GO
+CREATE PROCEDURE dbo.babel_rpcs_sp AS
+BEGIN
+    DECLARE @v varchar(5) = 'abc';
+    SELECT @v AS v;
+END
+GO
+GRANT EXECUTE ON dbo.babel_rpcs_sp TO babel_rpcs_user;
+GO
+-- terminate-tsql-conn
+
+-- tsql      user=babel_rpcs_user password=12345678
+SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'on', false);
+GO
+~~START~~
+text
+on
+~~END~~
+
+-- other search_path: miss; a fresh parse resolves babel_rpcs_s1.varchar,
+-- which takes no length, so it raises the same error as with the cache off
+EXEC dbo.babel_rpcs_sp;
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: type modifier is not allowed for type "varchar")~~
+
+-- terminate-tsql-conn
+
+-- tsql
+SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'on', false);
+GO
+~~START~~
+text
+on
+~~END~~
+
+-- jdbc_user: the row still has its signature (the failed parse wrote nothing): hit, 'abc'
+EXEC dbo.babel_rpcs_sp;
+GO
+~~START~~
+varchar
+abc
+~~END~~
+
+-- expect hits=1, misses=0, writes=0
+SELECT * FROM sys.antlr_parse_cache_stats();
+GO
+~~START~~
+int#!#int#!#int#!#int#!#int
+1#!#0#!#0#!#0#!#0
+~~END~~
+
+-- terminate-tsql-conn
+
+-- tsql
+-- ============================================================================
+-- P9: ALTER writes the signature of the session that runs it
+-- ============================================================================
+PRINT '=== P9: ALTER under QUOTED_IDENTIFIER OFF ===';
+GO
+SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'on', false);
+GO
+~~START~~
+text
+on
+~~END~~
+
+CREATE PROCEDURE dbo.babel_rpcs_alt AS
+SELECT "v" AS r FROM (SELECT 'col' AS v) t;
+GO
+-- terminate-tsql-conn
+
+-- tsql
+SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'on', false);
+GO
+~~START~~
+text
+on
+~~END~~
+
+SET QUOTED_IDENTIFIER OFF;
+GO
+ALTER PROCEDURE dbo.babel_rpcs_alt AS
+SELECT "v" AS r FROM (SELECT 'col' AS v) t;
+GO
+-- terminate-tsql-conn
+
+-- tsql
+SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'on', false);
+GO
+~~START~~
+text
+on
+~~END~~
+
+SET QUOTED_IDENTIFIER OFF;
+GO
+-- matches the ALTER session: hit, 'v'
+EXEC dbo.babel_rpcs_alt;
+GO
+~~START~~
+varchar
+v
+~~END~~
+
+-- expect hits=1, misses=0, writes=0
+SELECT * FROM sys.antlr_parse_cache_stats();
+GO
+~~START~~
+int#!#int#!#int#!#int#!#int
+1#!#0#!#0#!#0#!#0
+~~END~~
+
+-- terminate-tsql-conn
+
+-- tsql
+SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'on', false);
+GO
+~~START~~
+text
+on
+~~END~~
+
+-- QI ON: miss, 'col'
+EXEC dbo.babel_rpcs_alt;
+GO
+~~START~~
+varchar
+col
+~~END~~
+
+-- expect hits=0, misses=1, writes=1
+SELECT * FROM sys.antlr_parse_cache_stats();
+GO
+~~START~~
+int#!#int#!#int#!#int#!#int
+0#!#1#!#1#!#0#!#0
+~~END~~
+
+
+-- ============================================================================
+-- P10: rename and the per-routine switch clear the signature with the tree
+-- ============================================================================
+PRINT '=== P10: rename and sys.enable_antlr_parse_cache(oid, false) ===';
+GO
+CREATE PROCEDURE dbo.babel_rpcs_r1 AS
+SELECT 'renamed' AS r;
+GO
+EXEC sp_rename 'dbo.babel_rpcs_r1', 'babel_rpcs_r2', 'OBJECT';
+GO
+-- terminate-tsql-conn
+
+-- psql
+SELECT antlr_parse_cache_tree IS NULL AS tree_is_null, antlr_parse_cache_settings_sig IS NULL AS sig_is_null
+FROM sys.babelfish_function_ext
+WHERE funcname = 'babel_rpcs_r2' AND nspname = 'master_dbo';
+GO
+~~START~~
+bool#!#bool
+t#!#t
+~~END~~
+
+
+-- tsql
+SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'on', false);
+GO
+~~START~~
+text
+on
+~~END~~
+
+-- no tree: miss, re-parse, written with a signature
+EXEC dbo.babel_rpcs_r2;
+GO
+~~START~~
+varchar
+renamed
+~~END~~
+
+-- expect hits=0, misses=1, writes=1
+SELECT * FROM sys.antlr_parse_cache_stats();
+GO
+~~START~~
+int#!#int#!#int#!#int#!#int
+0#!#1#!#1#!#0#!#0
+~~END~~
+
+SELECT sys.enable_antlr_parse_cache(OBJECT_ID('dbo.babel_rpcs_r2'), false);
+GO
+~~START~~
+bit
+0
+~~END~~
+
+-- terminate-tsql-conn
+
+-- psql
+SELECT antlr_parse_cache_tree IS NULL AS tree_is_null, antlr_parse_cache_settings_sig IS NULL AS sig_is_null
+FROM sys.babelfish_function_ext
+WHERE funcname = 'babel_rpcs_r2' AND nspname = 'master_dbo';
+GO
+~~START~~
+bool#!#bool
+t#!#t
+~~END~~
+
+
+-- tsql
+SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'on', false);
+GO
+~~START~~
+text
+on
+~~END~~
+
+-- switched off for this routine: normal parse, no cache activity
+EXEC dbo.babel_rpcs_r2;
+GO
+~~START~~
+varchar
+renamed
+~~END~~
+
+-- expect hits=0, misses=0, writes=0
+SELECT * FROM sys.antlr_parse_cache_stats();
+GO
+~~START~~
+int#!#int#!#int#!#int#!#int
+0#!#0#!#0#!#0#!#0
+~~END~~
+
+SELECT sys.enable_antlr_parse_cache(OBJECT_ID('dbo.babel_rpcs_r2'), true);
+GO
+~~START~~
+bit
+1
+~~END~~
+
+-- terminate-tsql-conn
+
+-- tsql
+SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'on', false);
+GO
+~~START~~
+text
+on
+~~END~~
+
+-- switched on again: miss, written
+EXEC dbo.babel_rpcs_r2;
+GO
+~~START~~
+varchar
+renamed
+~~END~~
+
+-- expect hits=0, misses=1, writes=1
+SELECT * FROM sys.antlr_parse_cache_stats();
+GO
+~~START~~
+int#!#int#!#int#!#int#!#int
+0#!#1#!#1#!#0#!#0
+~~END~~
+
+-- terminate-tsql-conn
+
+-- tsql
+SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'on', false);
+GO
+~~START~~
+text
+on
+~~END~~
+
+-- hit
+EXEC dbo.babel_rpcs_r2;
+GO
+~~START~~
+varchar
+renamed
+~~END~~
+
+-- expect hits=1, misses=0, writes=0
+SELECT * FROM sys.antlr_parse_cache_stats();
+GO
+~~START~~
+int#!#int#!#int#!#int#!#int
+1#!#0#!#0#!#0#!#0
+~~END~~
+
+SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'off', false);
+GO
+~~START~~
+text
+off
+~~END~~
+

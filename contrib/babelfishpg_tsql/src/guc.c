@@ -1892,8 +1892,9 @@ collect_escape_hatch_values(void)
 /*
  * pltsql_antlr_parse_settings_sig - hash of the session settings that change
  * the ANTLR output for the same T-SQL text. A parse tree built under one
- * value must not be reused under another, so a parse cache puts this in its
- * key.
+ * value must not be reused under another. The batch cache puts this in its
+ * key; the routine cache stores it in babelfish_function_ext and compares it
+ * on restore.
  *
  * Included:
  * - QUOTED_IDENTIFIER: a lexer predicate in TSqlLexer.g4. "x" is an
