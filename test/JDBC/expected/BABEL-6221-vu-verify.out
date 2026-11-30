@@ -1,0 +1,386 @@
+-- tsql
+-- names stored before dump/restore or upgrade are still known
+SELECT parent_name, truncated_identifier_name, original_identifier_name
+FROM sys.babelfish_identifier_mapping
+WHERE parent_name LIKE 'babel_6221_vu_%'
+ORDER BY parent_name, truncated_identifier_name
+GO
+~~START~~
+varchar#!#varchar#!#nvarchar
+babel_6221_vu_t1#!#a#!#babel_6221_vu_df1
+babel_6221_vu_t1#!#b#!#babel_6221_vu_df2
+babel_6221_vu_t2#!#c#!#babel_6221_vu_df3
+babel_6221_vu_t3#!#a#!#babel_6221_vu_a_very_long_defau961e63fca331212bc2bb0ba97029513e
+babel_6221_vu_t3#!#babel_6221_vu_a_very_long_defau961e63fca331212bc2bb0ba97029513e#!#Babel_6221_Vu_A_Very_Long_Default_Constraint_Name_Exceeding_Sixty_Three_Bytes
+babel_6221_vu_t4_renamed#!#a_renamed#!#babel_6221_vu_df5
+~~END~~
+
+
+-- and still taken
+CREATE TABLE babel_6221_vu_dup (x INT CONSTRAINT babel_6221_vu_df1 DEFAULT 1)
+GO
+~~ERROR (Code: 2714)~~
+
+~~ERROR (Message: There is already an object named 'babel_6221_vu_df1' in the database.)~~
+
+
+ALTER TABLE babel_6221_vu_t1 DROP CONSTRAINT babel_6221_vu_df1
+GO
+
+ALTER TABLE babel_6221_vu_t1 DROP CONSTRAINT BABEL_6221_VU_DF2
+GO
+
+ALTER TABLE babel_6221_vu_t2 DROP CONSTRAINT babel_6221_vu_df3
+GO
+
+ALTER TABLE babel_6221_vu_t3 DROP CONSTRAINT Babel_6221_Vu_A_Very_Long_Default_Constraint_Name_Exceeding_Sixty_Three_Bytes
+GO
+
+ALTER TABLE babel_6221_vu_t4_renamed DROP CONSTRAINT babel_6221_vu_df5
+GO
+
+ALTER TABLE babel_6221_vu_s.t5 DROP CONSTRAINT babel_6221_vu_df6
+GO
+
+SELECT COUNT(*) FROM sys.default_constraints
+WHERE parent_object_id IN (OBJECT_ID('babel_6221_vu_t1'), OBJECT_ID('babel_6221_vu_t2'), OBJECT_ID('babel_6221_vu_t3'),
+	OBJECT_ID('babel_6221_vu_t4_renamed'), OBJECT_ID('babel_6221_vu_s.t5'))
+GO
+~~START~~
+int
+0
+~~END~~
+
+
+SELECT COUNT(*) FROM sys.babelfish_identifier_mapping WHERE parent_name LIKE 'babel_6221_vu_%'
+GO
+~~START~~
+int
+0
+~~END~~
+
+
+-- rollback: the stored name is undone with the transaction
+CREATE TABLE babel_6221_vu_r (a INT, b INT CONSTRAINT babel_6221_vu_rdf1 DEFAULT 1)
+GO
+
+BEGIN TRAN
+ALTER TABLE babel_6221_vu_r ADD CONSTRAINT babel_6221_vu_rdf2 DEFAULT 2 FOR a
+ALTER TABLE babel_6221_vu_r DROP CONSTRAINT babel_6221_vu_rdf1
+ROLLBACK
+GO
+
+SELECT original_identifier_name FROM sys.babelfish_identifier_mapping WHERE parent_name = 'babel_6221_vu_r' ORDER BY 1
+GO
+~~START~~
+nvarchar
+babel_6221_vu_rdf1
+~~END~~
+
+
+ALTER TABLE babel_6221_vu_r DROP CONSTRAINT babel_6221_vu_rdf2
+GO
+~~ERROR (Code: 3728)~~
+
+~~ERROR (Message: constraint "babel_6221_vu_rdf2" of relation "babel_6221_vu_r" does not exist)~~
+
+
+-- rollback to a savepoint undoes the drop of a name, but not the add before it
+BEGIN TRAN
+ALTER TABLE babel_6221_vu_r ADD CONSTRAINT babel_6221_vu_rdf3 DEFAULT 3 FOR a
+SAVE TRAN babel_6221_sp
+ALTER TABLE babel_6221_vu_r DROP CONSTRAINT babel_6221_vu_rdf3
+ALTER TABLE babel_6221_vu_r DROP CONSTRAINT babel_6221_vu_rdf1
+ROLLBACK TRAN babel_6221_sp
+COMMIT
+GO
+
+SELECT original_identifier_name FROM sys.babelfish_identifier_mapping WHERE parent_name = 'babel_6221_vu_r' ORDER BY 1
+GO
+~~START~~
+nvarchar
+babel_6221_vu_rdf1
+babel_6221_vu_rdf3
+~~END~~
+
+
+-- an ALTER that fails after the name rows were written leaves no rows behind
+BEGIN TRAN
+GO
+
+ALTER TABLE babel_6221_vu_r ADD c INT NOT NULL CONSTRAINT babel_6221_vu_rdf4 DEFAULT 'abc'
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: invalid input syntax for type integer: "abc")~~
+
+
+SELECT @@TRANCOUNT
+GO
+~~START~~
+int
+0
+~~END~~
+
+
+SELECT COUNT(*) FROM sys.babelfish_identifier_mapping WHERE original_identifier_name = 'babel_6221_vu_rdf4'
+GO
+~~START~~
+int
+0
+~~END~~
+
+
+-- a duplicate name caught by TRY/CATCH: the transaction must be rolled back, nothing is stored
+BEGIN TRY
+	BEGIN TRAN
+	ALTER TABLE babel_6221_vu_r ADD d INT CONSTRAINT babel_6221_vu_rdf1 DEFAULT 4
+	COMMIT
+END TRY
+BEGIN CATCH
+	SELECT ERROR_NUMBER(), XACT_STATE()
+	IF @@TRANCOUNT > 0 ROLLBACK
+END CATCH
+GO
+~~START~~
+int#!#smallint
+2714#!#-1
+~~END~~
+
+
+SELECT COUNT(*) FROM sys.columns WHERE object_id = OBJECT_ID('babel_6221_vu_r') AND name = 'd'
+GO
+~~START~~
+int
+0
+~~END~~
+
+
+SELECT original_identifier_name FROM sys.babelfish_identifier_mapping WHERE parent_name = 'babel_6221_vu_r' ORDER BY 1
+GO
+~~START~~
+nvarchar
+babel_6221_vu_rdf1
+babel_6221_vu_rdf3
+~~END~~
+
+
+-- dynamic SQL and prepared statements (the second run of the prepared drop finds no name)
+EXEC sp_executesql N'ALTER TABLE babel_6221_vu_r ADD CONSTRAINT babel_6221_vu_rdf5 DEFAULT 5 FOR a'
+GO
+
+EXEC sp_executesql N'ALTER TABLE babel_6221_vu_r DROP CONSTRAINT babel_6221_vu_rdf5'
+GO
+
+EXEC('ALTER TABLE babel_6221_vu_r ADD CONSTRAINT babel_6221_vu_rdf6 DEFAULT 6 FOR a')
+GO
+
+prepst#!#IF ? = 1 ALTER TABLE babel_6221_vu_r DROP CONSTRAINT babel_6221_vu_rdf6#!#int|-|p|-|1
+prepst#!#exec#!#int|-|p|-|1
+~~ERROR (Code: 3728)~~
+
+~~ERROR (Message: constraint "babel_6221_vu_rdf6" of relation "babel_6221_vu_r" does not exist)~~
+
+
+SELECT COUNT(*) FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_vu_r') AND parent_column_id = 1
+GO
+~~START~~
+int
+0
+~~END~~
+
+
+-- another database: the name used in master may be used again in tempdb, once
+CREATE TABLE babel_6221_vu_db (a INT CONSTRAINT babel_6221_vu_dbdf DEFAULT 1)
+GO
+
+USE tempdb
+GO
+
+CREATE TABLE babel_6221_vu_db (a INT CONSTRAINT babel_6221_vu_dbdf DEFAULT 2)
+GO
+
+CREATE TABLE babel_6221_vu_db2 (a INT CONSTRAINT babel_6221_vu_dbdf DEFAULT 3)
+GO
+~~ERROR (Code: 2714)~~
+
+~~ERROR (Message: There is already an object named 'babel_6221_vu_dbdf' in the database.)~~
+
+
+ALTER TABLE babel_6221_vu_db DROP CONSTRAINT babel_6221_vu_dbdf
+GO
+
+DROP TABLE babel_6221_vu_db
+GO
+
+USE master
+GO
+
+SELECT COUNT(*) FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_vu_db')
+GO
+~~START~~
+int
+1
+~~END~~
+
+
+ALTER TABLE babel_6221_vu_db DROP CONSTRAINT babel_6221_vu_dbdf
+GO
+
+-- non-ASCII letters are matched case-sensitively, as for other constraint names
+CREATE TABLE babel_6221_vu_c (a INT CONSTRAINT [DF_6221_Äpfel] DEFAULT 1, b INT CONSTRAINT [CK_6221_Äpfel] CHECK (b > 0))
+GO
+
+ALTER TABLE babel_6221_vu_c DROP CONSTRAINT [df_6221_äpfel]
+GO
+~~ERROR (Code: 3728)~~
+
+~~ERROR (Message: constraint "df_6221_äpfel" of relation "babel_6221_vu_c" does not exist)~~
+
+
+ALTER TABLE babel_6221_vu_c DROP CONSTRAINT [ck_6221_äpfel]
+GO
+~~ERROR (Code: 3728)~~
+
+~~ERROR (Message: constraint "ck_6221_äpfel" of relation "babel_6221_vu_c" does not exist)~~
+
+
+ALTER TABLE babel_6221_vu_c DROP CONSTRAINT [DF_6221_Äpfel]
+GO
+
+ALTER TABLE babel_6221_vu_c DROP CONSTRAINT [CK_6221_Äpfel]
+GO
+
+-- permissions: a user who may not alter the table gets a permission error,
+-- never a name error; a db_owner member may alter it
+CREATE LOGIN babel_6221_vu_l1 WITH PASSWORD = '12345678'
+GO
+
+CREATE LOGIN babel_6221_vu_l2 WITH PASSWORD = '12345678'
+GO
+
+CREATE USER babel_6221_vu_u1 FOR LOGIN babel_6221_vu_l1
+GO
+
+CREATE USER babel_6221_vu_u2 FOR LOGIN babel_6221_vu_l2
+GO
+
+ALTER ROLE db_owner ADD MEMBER babel_6221_vu_u2
+GO
+
+CREATE TABLE babel_6221_vu_p (a INT CONSTRAINT babel_6221_vu_pdf DEFAULT 1, b INT, c INT DEFAULT 3)
+GO
+
+CREATE TABLE babel_6221_vu_p2 (x INT)
+GO
+
+GRANT SELECT, INSERT, UPDATE ON babel_6221_vu_p TO babel_6221_vu_u1
+GO
+
+-- tsql user=babel_6221_vu_l1 password=12345678
+ALTER TABLE dbo.babel_6221_vu_p ADD CONSTRAINT babel_6221_vu_pdf DEFAULT 2 FOR b
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: must be owner of table babel_6221_vu_p)~~
+
+
+ALTER TABLE dbo.babel_6221_vu_p2 ADD CONSTRAINT babel_6221_vu_pdf DEFAULT 2 FOR x
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: must be owner of table babel_6221_vu_p2)~~
+
+
+ALTER TABLE dbo.babel_6221_vu_p2 ADD y INT CONSTRAINT babel_6221_vu_pdf DEFAULT 2
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: must be owner of table babel_6221_vu_p2)~~
+
+
+CREATE TABLE dbo.babel_6221_vu_p3 (z INT CONSTRAINT babel_6221_vu_pdf DEFAULT 1)
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: permission denied for schema master_dbo)~~
+
+
+ALTER TABLE dbo.babel_6221_vu_p DROP CONSTRAINT babel_6221_vu_no_such_name
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: must be owner of table babel_6221_vu_p)~~
+
+
+ALTER TABLE dbo.babel_6221_vu_p DROP CONSTRAINT babel_6221_vu_pdf
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: must be owner of table babel_6221_vu_p)~~
+
+
+DECLARE @n sys.sysname = (SELECT name FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('dbo.babel_6221_vu_p') AND parent_column_id = 3)
+EXEC('ALTER TABLE dbo.babel_6221_vu_p DROP CONSTRAINT ' + @n)
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: must be owner of table babel_6221_vu_p)~~
+
+
+-- tsql user=babel_6221_vu_l2 password=12345678
+ALTER TABLE dbo.babel_6221_vu_p2 ADD CONSTRAINT babel_6221_vu_pdf DEFAULT 2 FOR x
+GO
+~~ERROR (Code: 2714)~~
+
+~~ERROR (Message: There is already an object named 'babel_6221_vu_pdf' in the database.)~~
+
+
+ALTER TABLE dbo.babel_6221_vu_p DROP CONSTRAINT babel_6221_vu_pdf
+GO
+
+DECLARE @n sys.sysname = (SELECT name FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('dbo.babel_6221_vu_p') AND parent_column_id = 3)
+EXEC('ALTER TABLE dbo.babel_6221_vu_p DROP CONSTRAINT ' + @n)
+GO
+
+-- tsql
+SELECT COUNT(*) FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_vu_p')
+GO
+~~START~~
+int
+0
+~~END~~
+
+
+DROP USER babel_6221_vu_u1
+GO
+
+DROP USER babel_6221_vu_u2
+GO
+
+-- psql
+-- end the test logins' sessions before dropping them
+SELECT pg_terminate_backend(pid) FROM pg_stat_get_activity(NULL)
+WHERE sys.suser_name(usesysid) IN ('babel_6221_vu_l1', 'babel_6221_vu_l2') AND backend_type = 'client backend' AND usesysid IS NOT NULL;
+GO
+~~START~~
+bool
+t
+t
+~~END~~
+
+
+SELECT pg_sleep(1);
+GO
+~~START~~
+void
+
+~~END~~
+
+
+-- tsql
+DROP LOGIN babel_6221_vu_l1
+GO
+
+DROP LOGIN babel_6221_vu_l2
+GO
