@@ -17,7 +17,6 @@
 #include "storage/lmgr.h"
 #include "utils/builtins.h"
 #include "utils/guc.h"
-#include "utils/timeout.h"
 
 PG_FUNCTION_INFO_V1(sp_getapplock_function);
 PG_FUNCTION_INFO_V1(sp_releaseapplock_function);
@@ -560,7 +559,6 @@ _sp_getapplock_internal(char *resource, char *lockmode,
 	bool		lock_timeout_occurred = false;
 	bool		no_wait = false;
 	AppLockCacheEnt *entry;
-	volatile TimestampTz start_time;
 	AppLockModeNode *node;
 	MemoryContext oldcontext = CurrentMemoryContext;
 
@@ -598,7 +596,6 @@ _sp_getapplock_internal(char *resource, char *lockmode,
 	cur_timeout = atoi(GetConfigOption("lock_timeout", false, false));
 	ApplockSetLockTimeout(timeout);
 
-	start_time = GetCurrentTimestamp();
 	/* finally, attempt to acquire the lock. */
 	PG_TRY();
 	{
@@ -631,15 +628,14 @@ _sp_getapplock_internal(char *resource, char *lockmode,
 		/*
 		 * Did timeout occur?
 		 *
-		 * NB: ERRCODE_LOCK_NOT_AVAILABLE is not just for timeout, so we have
-		 * to check the elapse time to really make sure. Also, although
-		 * get_timeout_indicator(LOCK_TIMEOUT, if_reset) can check the same
-		 * but when timeout happens, ProcessInterrupts() always reset the
-		 * indicator, thus we have to use another way.
+		 * ERRCODE_LOCK_NOT_AVAILABLE comes from the no-wait attempt above or
+		 * from lock_timeout ending the wait. Report a timeout only when this
+		 * call set lock_timeout itself (timeout > 0); an expiry of the
+		 * session lock timeout (timeout omitted) stays -999, as before. Do
+		 * not compare timestamps here: the timeout can be armed in the same
+		 * microsecond as a start time read before LockAcquire().
 		 */
-		lock_timeout_occurred = timeout >= 0 &&
-			get_timeout_finish_time(LOCK_TIMEOUT)
-			- start_time > (int64) timeout * 1e3 &&
+		lock_timeout_occurred = timeout > 0 &&
 			sqlerrcode == ERRCODE_LOCK_NOT_AVAILABLE;
 
 		/* reset timeout back */
