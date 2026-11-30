@@ -91,7 +91,7 @@ GO
 SELECT a, b FROM babel_6221_mytab ORDER BY a;
 GO
 
--- a second drop fails as in SQL Server; IF EXISTS does not
+-- a second drop fails with Msg 3728, as in T-SQL; IF EXISTS does not
 ALTER TABLE babel_6221_mytab DROP CONSTRAINT DF_babel_6221_mytab;
 GO
 
@@ -182,7 +182,7 @@ GO
 SELECT a, b_renamed FROM babel_6221_t5_renamed;
 GO
 
--- DEFAULT names are unique within a schema, as in SQL Server (Msg 2714)
+-- DEFAULT names are unique within a schema, as in T-SQL (Msg 2714)
 CREATE TABLE babel_6221_t6 (a INT CONSTRAINT babel_6221_df_t6 DEFAULT 1, b INT, CONSTRAINT babel_6221_chk_t6 CHECK (a > 0));
 GO
 
@@ -376,7 +376,7 @@ SELECT COUNT(*) FROM sys.babelfish_identifier_mapping WHERE parent_name = 'babel
 GO
 
 -- temp tables keep no DEFAULT name (they go away without a T-SQL DROP), so
--- unlike SQL Server their defaults cannot be dropped by the user-given name
+-- unlike T-SQL their defaults cannot be dropped by the user-given name
 CREATE TABLE #babel_6221_tmp (a INT CONSTRAINT babel_6221_df_tmp DEFAULT 5);
 GO
 
@@ -396,7 +396,7 @@ GO
 DROP TABLE #babel_6221_tmp;
 GO
 
--- a table variable with a named DEFAULT (SQL Server rejects the CONSTRAINT keyword there)
+-- a table variable with a named DEFAULT (T-SQL rejects the CONSTRAINT keyword there)
 DECLARE @babel_6221_tv TABLE (a INT CONSTRAINT babel_6221_df_tv DEFAULT 0, b INT);
 INSERT INTO @babel_6221_tv (b) VALUES (1);
 SELECT a, b FROM @babel_6221_tv;

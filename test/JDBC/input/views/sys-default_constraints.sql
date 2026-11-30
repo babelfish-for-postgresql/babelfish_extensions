@@ -4,7 +4,7 @@ GO
 CREATE TABLE sys_default_definitions (column_a INT, column_b INT)
 GO
 
-ALTER TABLE sys_default_definitions ADD CONSTRAINT DF_sdd_column_b DEFAULT 50 FOR column_b
+ALTER TABLE sys_default_definitions ADD CONSTRAINT DF_sdd_t_column_b DEFAULT 50 FOR column_b
 GO
 
 SELECT definition FROM sys.default_constraints where name LIKE '%sys_default_definitions%'
