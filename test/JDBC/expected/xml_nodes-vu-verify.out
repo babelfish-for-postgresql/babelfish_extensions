@@ -3146,15 +3146,13 @@ int
 
 
 -- T-SQL error cases which are not raising an error in Babelfish --------------
--- SELECT * FROM .nodes() should not be valid but returns results in Babelfish
+-- SELECT * FROM .nodes() now raises error 493: the nodes() column cannot be used directly
 DECLARE @xml XML = '<Root><row id="1"><name>James</name></row><row id="2"><name>Megan</name></row></Root>'
 SELECT * FROM @xml.nodes('/Root/row') AS T(C)
 go
-~~START~~
-xml
-<magic_bbf_xmlnodes_945193483c854af5a887b50698b99b05_tag>(/Root/row)[1]</magic_bbf_xmlnodes_945193483c854af5a887b50698b99b05_tag><Root><row id="1"><name>James</name></row><row id="2"><name>Megan</name></row></Root>
-<magic_bbf_xmlnodes_945193483c854af5a887b50698b99b05_tag>(/Root/row)[2]</magic_bbf_xmlnodes_945193483c854af5a887b50698b99b05_tag><Root><row id="1"><name>James</name></row><row id="2"><name>Megan</name></row></Root>
-~~END~~
+~~ERROR (Code: 493)~~
+
+~~ERROR (Message: The column 'c' that was returned from the nodes() method cannot be used directly. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
 
 
 -- should return "'value()' requires a singleton (or empty sequence)'" but returns results in Babelfish

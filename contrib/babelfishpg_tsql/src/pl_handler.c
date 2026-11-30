@@ -1141,6 +1141,402 @@ pltsql_pre_parse_analyze(ParseState *pstate, RawStmt *parseTree)
 	}
 }
 
+/*
+ * The column returned by XML nodes() carries Babelfish's internal context-node
+ * tag, so like T-SQL it may only be used as the XML argument of exist(),
+ * nodes(), query() or value(), or in IS [NOT] NULL.  Any other reference
+ * would expose the tag to the client or persist it in user data.
+ */
+typedef struct XmlNodesColumnContext
+{
+	List	   *query_stack;	/* innermost Query first */
+} XmlNodesColumnContext;
+
+static bool check_xmlnodes_column_walker(Node *node, XmlNodesColumnContext *ctx);
+
+/* Is funcid the sys function with the given name? */
+static bool
+is_sys_function(Oid funcid, const char *funcname)
+{
+	char	   *name = get_func_name(funcid);
+	bool		result;
+
+	result = name != NULL && strcmp(name, funcname) == 0 &&
+		get_func_namespace(funcid) == get_namespace_oid("sys", true);
+	if (name)
+		pfree(name);
+	return result;
+}
+
+/*
+ * If var refers to the result column of sys.bbf_xmlnodes(), return the
+ * column's alias name, else NULL.
+ */
+static const char *
+get_xmlnodes_column_name(Var *var, XmlNodesColumnContext *ctx)
+{
+	Query	   *query;
+	RangeTblEntry *rte;
+	ListCell   *lc;
+	int			attno;
+
+	if (var->varlevelsup >= list_length(ctx->query_stack) ||
+		var->varattno <= 0)
+		return NULL;
+
+	query = (Query *) list_nth(ctx->query_stack, var->varlevelsup);
+	if (var->varno <= 0 || var->varno > list_length(query->rtable))
+		return NULL;
+	rte = rt_fetch(var->varno, query->rtable);
+
+	if (rte->rtekind == RTE_JOIN || rte->rtekind == RTE_GROUP)
+	{
+		List	   *exprs = rte->rtekind == RTE_JOIN ? rte->joinaliasvars : rte->groupexprs;
+		Node	   *expr;
+
+		if (var->varattno > list_length(exprs))
+			return NULL;
+		expr = strip_implicit_coercions((Node *) list_nth(exprs, var->varattno - 1));
+		if (expr && IsA(expr, Var) && ((Var *) expr)->varlevelsup == 0)
+		{
+			Var		   *base = copyObject((Var *) expr);
+
+			base->varlevelsup = var->varlevelsup;
+			return get_xmlnodes_column_name(base, ctx);
+		}
+		return NULL;
+	}
+
+	if (rte->rtekind != RTE_FUNCTION)
+		return NULL;
+
+	/* Find which function of a ROWS FROM list produces this column */
+	attno = var->varattno;
+	foreach(lc, rte->functions)
+	{
+		RangeTblFunction *rtfunc = (RangeTblFunction *) lfirst(lc);
+
+		if (attno <= rtfunc->funccolcount)
+		{
+			if (rtfunc->funcexpr && IsA(rtfunc->funcexpr, FuncExpr) &&
+				is_sys_function(((FuncExpr *) rtfunc->funcexpr)->funcid, "bbf_xmlnodes"))
+				return strVal(list_nth(rte->eref->colnames, var->varattno - 1));
+			return NULL;
+		}
+		attno -= rtfunc->funccolcount;
+	}
+	return NULL;
+}
+
+/* Position of the XML argument of a sys XML method function, or -1 */
+static int
+xml_method_xml_argno(Oid funcid)
+{
+	if (is_sys_function(funcid, "bbf_xmlvalue"))
+		return 2;
+	if (is_sys_function(funcid, "bbf_xmlquery") ||
+		is_sys_function(funcid, "bbf_xmlexist") ||
+		is_sys_function(funcid, "bbf_xmlnodes"))
+		return 1;
+	return -1;
+}
+
+/*
+ * Is node a type conversion?  T-SQL CAST, CONVERT, TRY_CAST and TRY_CONVERT
+ * become coercion nodes or calls to the sys.babelfish_conv / try_cast family.
+ * Sets *is_explicit when node is the conversion the user wrote.
+ */
+static bool
+is_conversion_node(Node *node, bool *is_explicit)
+{
+	CoercionForm format;
+
+	switch (nodeTag(node))
+	{
+		case T_CoerceViaIO:
+			format = ((CoerceViaIO *) node)->coerceformat;
+			break;
+		case T_RelabelType:
+			format = ((RelabelType *) node)->relabelformat;
+			break;
+		case T_CoerceToDomain:
+			format = ((CoerceToDomain *) node)->coercionformat;
+			break;
+		case T_FuncExpr:
+			format = ((FuncExpr *) node)->funcformat;
+			if (format == COERCE_EXPLICIT_CALL)
+			{
+				char	   *name = get_func_name(((FuncExpr *) node)->funcid);
+				bool		result;
+
+				result = name != NULL &&
+					(strncmp(name, "babelfish_conv_", 15) == 0 ||
+					 strncmp(name, "babelfish_try_c", 15) == 0) &&
+					get_func_namespace(((FuncExpr *) node)->funcid) == get_namespace_oid("sys", true);
+				if (name)
+					pfree(name);
+				*is_explicit = result;
+				return result;
+			}
+			if (format != COERCE_EXPLICIT_CAST && format != COERCE_IMPLICIT_CAST)
+				return false;
+			break;
+		default:
+			return false;
+	}
+	*is_explicit = (format == COERCE_EXPLICIT_CAST);
+	return true;
+}
+
+/* Does a chain of conversions starting at node lead to the nodes() column? */
+static bool
+conversion_reaches_xmlnodes_column(Node *node, XmlNodesColumnContext *ctx)
+{
+	List	   *args;
+	ListCell   *lc;
+
+	switch (nodeTag(node))
+	{
+		case T_CoerceViaIO:
+			args = list_make1(((CoerceViaIO *) node)->arg);
+			break;
+		case T_RelabelType:
+			args = list_make1(((RelabelType *) node)->arg);
+			break;
+		case T_CoerceToDomain:
+			args = list_make1(((CoerceToDomain *) node)->arg);
+			break;
+		case T_FuncExpr:
+			args = ((FuncExpr *) node)->args;
+			break;
+		default:
+			return false;
+	}
+
+	foreach(lc, args)
+	{
+		Node	   *arg = (Node *) lfirst(lc);
+		bool		is_explicit;
+
+		if (arg == NULL)
+			continue;
+		if (IsA(arg, Var))
+		{
+			if (get_xmlnodes_column_name((Var *) arg, ctx))
+				return true;
+		}
+		else if ((IsA(arg, CoerceViaIO) || IsA(arg, RelabelType) ||
+				  IsA(arg, CoerceToDomain) || IsA(arg, FuncExpr)) &&
+				 conversion_reaches_xmlnodes_column(arg, ctx) &&
+				 is_conversion_node(arg, &is_explicit))
+			return true;
+	}
+	return false;
+}
+
+/*
+ * Is there an explicit CAST-form conversion of the column below node?  The
+ * babelfish_conv helpers are internal steps of the conversion above them.
+ */
+static bool
+has_inner_explicit_conversion(Node *node, XmlNodesColumnContext *ctx)
+{
+	List	   *args;
+	ListCell   *lc;
+
+	switch (nodeTag(node))
+	{
+		case T_CoerceViaIO:
+			args = list_make1(((CoerceViaIO *) node)->arg);
+			break;
+		case T_RelabelType:
+			args = list_make1(((RelabelType *) node)->arg);
+			break;
+		case T_CoerceToDomain:
+			args = list_make1(((CoerceToDomain *) node)->arg);
+			break;
+		case T_FuncExpr:
+			args = ((FuncExpr *) node)->args;
+			break;
+		default:
+			return false;
+	}
+
+	foreach(lc, args)
+	{
+		Node	   *arg = (Node *) lfirst(lc);
+		bool		is_explicit;
+
+		if (arg == NULL || IsA(arg, Var))
+			continue;
+		if ((IsA(arg, CoerceViaIO) || IsA(arg, RelabelType) ||
+			 IsA(arg, CoerceToDomain) || IsA(arg, FuncExpr)) &&
+			conversion_reaches_xmlnodes_column(arg, ctx) &&
+			is_conversion_node(arg, &is_explicit) &&
+			((is_explicit && !IsA(arg, FuncExpr)) ||
+			 (is_explicit && ((FuncExpr *) arg)->funcformat == COERCE_EXPLICIT_CAST) ||
+			 has_inner_explicit_conversion(arg, ctx)))
+			return true;
+	}
+	return false;
+}
+
+static bool
+is_explicit_conversion_of_xmlnodes_column(Node *node, XmlNodesColumnContext *ctx)
+{
+	bool		is_explicit;
+
+	if (!IsA(node, CoerceViaIO) && !IsA(node, RelabelType) &&
+		!IsA(node, CoerceToDomain) && !IsA(node, FuncExpr))
+		return false;
+
+	/* Check the cheap structural condition before any catalog lookup */
+	if (!conversion_reaches_xmlnodes_column(node, ctx) ||
+		!is_conversion_node(node, &is_explicit) || !is_explicit)
+		return false;
+
+	/* Report the innermost explicit conversion, the one applied to the column */
+	return !has_inner_explicit_conversion(node, ctx);
+}
+
+static bool
+check_xmlnodes_column_walker(Node *node, XmlNodesColumnContext *ctx)
+{
+	if (node == NULL)
+		return false;
+
+	check_stack_depth();
+
+	if (IsA(node, Query))
+	{
+		bool		result;
+
+		ctx->query_stack = lcons(node, ctx->query_stack);
+		result = query_tree_walker((Query *) node, check_xmlnodes_column_walker,
+								   ctx, QTW_IGNORE_JOINALIASES);
+		ctx->query_stack = list_delete_first(ctx->query_stack);
+		return result;
+	}
+
+	if (IsA(node, Var))
+	{
+		const char *colname = get_xmlnodes_column_name((Var *) node, ctx);
+
+		if (colname)
+			ereport(ERROR,
+					(errcode(ERRCODE_INVALID_COLUMN_REFERENCE),
+					 errmsg("The column '%s' that was returned from the nodes() method cannot be used directly. "
+							"It can only be used with one of the four XML data type methods, exist(), nodes(), "
+							"query(), and value(), or in IS NULL and IS NOT NULL checks.", colname)));
+		return false;
+	}
+
+	if (IsA(node, NullTest) && IsA(((NullTest *) node)->arg, Var))
+		return false;
+
+	/* An explicit conversion of the column raises its own error */
+	if (is_explicit_conversion_of_xmlnodes_column(node, ctx))
+	{
+		Oid			typid = exprType(node);
+		int32		typmod = exprTypmod(node);
+		char	   *typname = tsql_format_type_extended(typid, typmod, FORMAT_TYPE_TYPEMOD_GIVEN);
+
+		if (typmod < 0 &&
+			(strcmp(typname, "varchar") == 0 || strcmp(typname, "nvarchar") == 0 ||
+			 strcmp(typname, "varbinary") == 0))
+			typname = psprintf("%s(max)", typname);
+
+		ereport(ERROR,
+				(errcode(ERRCODE_CANNOT_COERCE),
+				 errmsg("The column that was returned from the nodes() method cannot be converted to the data type %s. "
+						"It can only be used with one of the four XML data type methods, exist(), nodes(), "
+						"query(), and value(), or in IS NULL and IS NOT NULL checks.", typname)));
+	}
+
+	if (IsA(node, FuncExpr))
+	{
+		FuncExpr   *func = (FuncExpr *) node;
+		ListCell   *lc;
+		int			argno = 0;
+		int			xml_argno = -2; /* not looked up yet */
+
+		foreach(lc, func->args)
+		{
+			Node	   *arg = (Node *) lfirst(lc);
+
+			if (IsA(arg, Var) && get_xmlnodes_column_name((Var *) arg, ctx))
+			{
+				if (xml_argno == -2)
+					xml_argno = xml_method_xml_argno(func->funcid);
+				if (argno == xml_argno)
+				{
+					argno++;
+					continue;
+				}
+			}
+			if (check_xmlnodes_column_walker(arg, ctx))
+				return true;
+			argno++;
+		}
+		return false;
+	}
+
+	return expression_tree_walker(node, check_xmlnodes_column_walker, ctx);
+}
+
+void
+check_xmlnodes_column_usage(Query *query)
+{
+	XmlNodesColumnContext ctx = {NIL};
+
+	(void) check_xmlnodes_column_walker((Node *) query, &ctx);
+}
+
+/* Does the query, at any level, call sys.bbf_xmlnodes() in its FROM list? */
+static bool
+contains_xmlnodes_rte_walker(Node *node, void *context)
+{
+	if (node == NULL)
+		return false;
+
+	if (IsA(node, Query))
+	{
+		ListCell   *lc;
+
+		foreach(lc, ((Query *) node)->rtable)
+		{
+			RangeTblEntry *rte = (RangeTblEntry *) lfirst(lc);
+			ListCell   *lc2;
+
+			if (rte->rtekind != RTE_FUNCTION)
+				continue;
+			foreach(lc2, rte->functions)
+			{
+				Node	   *funcexpr = ((RangeTblFunction *) lfirst(lc2))->funcexpr;
+
+				if (funcexpr && IsA(funcexpr, FuncExpr) &&
+					is_sys_function(((FuncExpr *) funcexpr)->funcid, "bbf_xmlnodes"))
+					return true;
+			}
+		}
+		return query_tree_walker((Query *) node, contains_xmlnodes_rte_walker, context, 0);
+	}
+
+	return expression_tree_walker(node, contains_xmlnodes_rte_walker, context);
+}
+
+/*
+ * Views, rules and policies are stored already analyzed, so objects created
+ * before the check existed are only seen after rewrite.  Repeat the check on
+ * the rewritten query, but only when it calls nodes() at all.
+ */
+void
+check_xmlnodes_column_usage_in_rewritten(Query *query)
+{
+	if (contains_xmlnodes_rte_walker((Node *) query, NULL))
+		check_xmlnodes_column_usage(query);
+}
+
 static void
 pltsql_post_parse_analyze(ParseState *pstate, Query *query, JumbleState *jstate)
 {
@@ -1156,6 +1552,7 @@ pltsql_post_parse_analyze(ParseState *pstate, Query *query, JumbleState *jstate)
 
 	(void) mark_outside_view((Query*) query);
 	checkForAuto(query);
+	check_xmlnodes_column_usage(query);
 
 	if (query->commandType == CMD_INSERT)
 	{
