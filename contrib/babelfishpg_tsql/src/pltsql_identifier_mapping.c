@@ -35,17 +35,20 @@
 #include "catalog/pg_proc.h"
 #include "catalog/pg_type.h"
 #include "commands/tablecmds.h"
+#include "common/hashfn.h"
 #include "mb/pg_wchar.h"
 #include "nodes/makefuncs.h"
 #include "nodes/parsenodes.h"
 #include "parser/analyze.h"
 #include "parser/scansup.h"
+#include "storage/lmgr.h"
 #include "tcop/dest.h"
 #include "tcop/utility.h"
 #include "utils/builtins.h"
 #include "utils/fmgroids.h"
 #include "utils/lsyscache.h"
 #include "utils/rel.h"
+#include "utils/snapmgr.h"
 #include "utils/syscache.h"
 
 #include "catalog.h"
@@ -1557,6 +1560,21 @@ default_name_in_use(const char *nspname, const char *key,
 	return taken;
 }
 
+/*
+ * Serialize name checks for key in nspoid until commit, so that two sessions
+ * cannot both find a constraint name free and take it. The lock is on a hash
+ * of the schema and name, so only DDL using the same name waits.
+ */
+static void
+lock_constraint_name(Oid nspoid, const char *key)
+{
+	uint32		h = hash_combine(murmurhash32((uint32) nspoid),
+								 hash_bytes((const unsigned char *) key, strlen(key)));
+
+	LockDatabaseObject(get_bbf_ident_mapping_oid(), (Oid) h, 0, ExclusiveLock);
+	InvalidateCatalogSnapshot();
+}
+
 /* Msg 2714 */
 static void
 report_duplicate_constraint_name(const char *key)
@@ -1580,6 +1598,8 @@ check_default_constraint_name_unused(Oid relid, const char *attname,
 	ScanKeyData skey[2];
 	HeapTuple	tuple;
 	bool		taken = false;
+
+	lock_constraint_name(get_rel_namespace(relid), key);
 
 	/* NOT NULL counts too: DROP CONSTRAINT would find it first */
 	rel = table_open(ConstraintRelationId, AccessShareLock);
@@ -1618,6 +1638,7 @@ check_constraint_name_not_default(Oid relid, const char *conname)
 	if (!default_mapping_keys(relid, &nspname, &relname))
 		return;
 	key = downcase_truncate_identifier(conname, strlen(conname), false);
+	lock_constraint_name(get_rel_namespace(relid), key);
 	if (default_name_in_use(nspname, key, NULL, NULL))
 		report_duplicate_constraint_name(key);
 	pfree(key);
@@ -1754,6 +1775,8 @@ lookup_system_default_name(Oid relid, const char *key)
 
 			if (att && column_has_default(relid, att))
 				result = att;
+			else if (att)
+				pfree(att);
 		}
 		if (clipkey)
 			pfree(clipkey);
