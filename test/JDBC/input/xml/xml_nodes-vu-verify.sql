@@ -1737,7 +1737,7 @@ go
 
 -- T-SQL error cases which are not raising an error in Babelfish --------------
 
--- SELECT * FROM .nodes() should not be valid but returns results in Babelfish
+-- SELECT * FROM .nodes() now raises error 493: the nodes() column cannot be used directly
 DECLARE @xml XML = '<Root><row id="1"><name>James</name></row><row id="2"><name>Megan</name></row></Root>'
 SELECT * FROM @xml.nodes('/Root/row') AS T(C)
 go

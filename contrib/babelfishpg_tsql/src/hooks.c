@@ -6122,6 +6122,13 @@ pltsql_planner_hook(Query *parse, const char *query_string, int cursorOptions, P
 	if (IS_TDS_CLIENT() && !InSecurityRestrictedOperation())
 		update_rte_perms_info_walker((Node *) parse, NULL);
 
+	/*
+	 * Views, rules and policies created before the nodes() column check are
+	 * only seen after rewrite
+	 */
+	if (sql_dialect == SQL_DIALECT_TSQL)
+		check_xmlnodes_column_usage_in_rewritten(parse);
+
 	if (pltsql_explain_analyze)
 	{
 		estate = get_current_tsql_estate();
