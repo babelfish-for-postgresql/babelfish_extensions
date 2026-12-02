@@ -364,6 +364,7 @@ static exprTypmod_hook_type prev_exprTypmod_hook = NULL;
 static post_transform_expr_recurse_hook_type prev_post_transform_expr_recurse_hook = NULL;
 static pre_transform_openxml_columns_hook_type prev_pre_transform_openxml_columns_hook = NULL;
 static print_pltsql_function_arguments_hook_type prev_print_pltsql_function_arguments_hook = NULL;
+static pltsql_substitute_simple_column_names_hook_type prev_pltsql_substitute_simple_column_names_hook = NULL;
 static planner_hook_type prev_planner_hook = NULL;
 static transform_check_constraint_expr_hook_type prev_transform_check_constraint_expr_hook = NULL;
 static validate_var_datatype_scale_hook_type prev_validate_var_datatype_scale_hook = NULL;
@@ -551,6 +552,9 @@ InstallExtendedHooks(void)
 	prev_print_pltsql_function_arguments_hook = print_pltsql_function_arguments_hook;
 	print_pltsql_function_arguments_hook = print_pltsql_function_arguments;
 
+	prev_pltsql_substitute_simple_column_names_hook = pltsql_substitute_simple_column_names_hook;
+	pltsql_substitute_simple_column_names_hook = pltsql_substitute_computed_column_names;
+
 	prev_planner_hook = planner_hook;
 	planner_hook = pltsql_planner_hook;
 	prev_transform_check_constraint_expr_hook = transform_check_constraint_expr_hook;
@@ -725,6 +729,7 @@ UninstallExtendedHooks(void)
 	post_transform_expr_recurse_hook = prev_post_transform_expr_recurse_hook;
 	pre_transform_openxml_columns_hook = prev_pre_transform_openxml_columns_hook;
 	print_pltsql_function_arguments_hook = prev_print_pltsql_function_arguments_hook;
+	pltsql_substitute_simple_column_names_hook = prev_pltsql_substitute_simple_column_names_hook;
 	planner_hook = prev_planner_hook;
 	transform_check_constraint_expr_hook = prev_transform_check_constraint_expr_hook;
 	validate_var_datatype_scale_hook = prev_validate_var_datatype_scale_hook;
@@ -2467,13 +2472,18 @@ pltsql_post_transform_column_definition(ParseState *pstate, RangeVar *relation, 
 
 	AlterTableStmt *stmt;
 	AlterTableCmd *cmd;
+	char	   *original_name;
+	const char *column_name_start;
+
+	if (column->location < 0)
+		return;
 
 	/*
 	 * To get original column name, utilize location of ColumnDef and query
 	 * string.
 	 */
-	const char *column_name_start = pstate->p_sourcetext + column->location;
-	char	   *original_name = extract_identifier(column_name_start, NULL);
+	column_name_start = pstate->p_sourcetext + column->location;
+	original_name = extract_identifier(column_name_start, NULL);
 
 	if (original_name == NULL)
 		ereport(ERROR,
@@ -5524,6 +5534,57 @@ PlTsqlMatchNamedCall(HeapTuple proctup, int nargs, List *argnames,
 	return true;
 }
 
+/*
+ * Every entry in babelfish_function_ext.default_positions must pair with one
+ * entry in pg_proc.proargdefaults; callers index or walk both lists in
+ * lockstep.  If the two catalogs disagree, report it instead of dereferencing
+ * a missing list element.
+ *
+ * Checks, all cheap walks over lists the caller has already parsed:
+ *   - count: one position per default expression
+ *   - range: each position is a valid argument index (0 .. pronargs - 1)
+ *   - order: positions are strictly increasing, as the writer records them,
+ *     because the lookups stop scanning once they pass the wanted argument
+ *
+ * Call this only for the routine already chosen, never per candidate during
+ * function lookup, where a bad row must just fail to match.
+ */
+void
+check_bbf_default_positions_consistent(HeapTuple proctup,
+									   const List *default_positions,
+									   const List *argdefaults)
+{
+	Form_pg_proc procform = (Form_pg_proc) GETSTRUCT(proctup);
+	bool		consistent = true;
+
+	if (list_length(default_positions) != list_length(argdefaults))
+		consistent = false;
+	else
+	{
+		ListCell   *lc;
+		int			prev = -1;
+
+		foreach(lc, default_positions)
+		{
+			int			position = intVal((Node *) lfirst(lc));
+
+			if (position <= prev || position >= procform->pronargs)
+			{
+				consistent = false;
+				break;
+			}
+			prev = position;
+		}
+	}
+
+	if (!consistent)
+		ereport(ERROR,
+				(errcode(ERRCODE_DATA_CORRUPTED),
+				 errmsg("default argument metadata for routine \"%s\" is inconsistent",
+						NameStr(procform->proname)),
+				 errhint("Rename Babelfish functions and procedures from the T-SQL endpoint, not the PostgreSQL endpoint. Recreate this routine from the T-SQL endpoint to repair it.")));
+}
+
 static int getDefaultPosition(const List *default_positions, const ListCell *def_idx, int argPosition)
 {
 	int currPosition;
@@ -5616,6 +5677,13 @@ replace_pltsql_function_defaults(HeapTuple func_tuple, List *defaults, List *far
 			str =TextDatumGetCString(arg_default_positions);
 			default_positions = castNode(List, stringToNode(str));
 			pfree(str);
+
+			/*
+			 * The index of a matching entry in default_positions is used to
+			 * pick its expression from defaults with list_nth(), so a shorter
+			 * defaults list would make list_nth() read past its end.
+			 */
+			check_bbf_default_positions_consistent(func_tuple, default_positions, defaults);
 
 			def_idx = list_head(default_positions);
 		}
@@ -5739,6 +5807,13 @@ insert_pltsql_function_defaults(HeapTuple func_tuple, List *defaults, Node **arg
 			default_positions = castNode(List, stringToNode(str));
 			pfree(str);
 
+			/*
+			 * forboth() stops at the end of the shorter list, and position
+			 * indexes argarray directly, so a mismatched or out-of-range
+			 * entry would leave an argument NULL or write out of bounds.
+			 */
+			check_bbf_default_positions_consistent(func_tuple, default_positions, defaults);
+
 			forboth(def_idx, default_positions, def_item, defaults)
 			{
 				int			position = intVal((Node *) lfirst(def_idx));
@@ -5843,6 +5918,14 @@ print_pltsql_function_arguments(StringInfo buf, HeapTuple proctup,
 			heap_freetuple(bbffunctuple);
 	}
 
+	/*
+	 * The loop below advances defaultpositions and argdefaults together, one
+	 * entry per printed default, so a shorter argdefaults list would leave
+	 * nextargdefault NULL while positions remain.
+	 */
+	if (print_defaults && default_positions_available)
+		check_bbf_default_positions_consistent(proctup, defaultpositions, argdefaults);
+
 	/* Check for special treatment of ordered-set aggregates */
 	if (proc->prokind == PROKIND_AGGREGATE)
 	{
@@ -5921,6 +6004,10 @@ print_pltsql_function_arguments(StringInfo buf, HeapTuple proctup,
 			appendStringInfoString(buf, ", ");
 
 		appendStringInfoString(buf, modename);
+		/* a dump re-parses long TABLE names as identifiers: print them truncated like T-SQL does */
+		if (argname && argmode == PROARGMODE_TABLE && strlen(argname) >= NAMEDATALEN)
+			argname = text_to_cstring(DatumGetTextPP(DirectFunctionCall1(pltsql_truncate_identifier_func,
+																		 CStringGetTextDatum(argname))));
 		if (argname && argname[0])
 			appendStringInfo(buf, "%s ", quote_identifier(argname));
 		appendStringInfoString(buf, format_type_be(argtype));

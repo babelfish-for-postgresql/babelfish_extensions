@@ -691,3 +691,5 @@ BABEL-6813
 fk-cascade-trigger
 exec_tvf_named_args
 set_dateformat
+sp_helpdb-upgrade
+sysdatabases-wrapper-deps

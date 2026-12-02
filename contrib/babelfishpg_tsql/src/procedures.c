@@ -3324,7 +3324,7 @@ sp_babelfish_volatility(PG_FUNCTION_ARGS)
 	char	   *query = NULL;
 	char	   *function_name = PG_ARGISNULL(0) ? NULL : text_to_cstring(PG_GETARG_TEXT_PP(0));
 	char	   *volatility = PG_ARGISNULL(1) ? NULL : text_to_cstring(PG_GETARG_TEXT_PP(1));
-	Oid			function_id;
+	Oid			function_id = InvalidOid;
 	Oid			user_id = GetUserId();
 
 	if (function_name != NULL)
@@ -4034,23 +4034,30 @@ remangle_table_indexes_after_rename(const char *schema_name,
 	 * sp_rename passes the logical (T-SQL) schema name (e.g. "dbo"); map it to
 	 * the physical PostgreSQL schema (e.g. "master_dbo") before catalog lookup.
 	 */
-	physical_schema = get_physical_schema_name(get_cur_db_name(), schema_name);
-	lower_newtable = downcase_truncate_identifier(new_table_name, strlen(new_table_name), false);
-
+	physical_schema = get_physical_schema_from_logical(schema_name);
 	if (physical_schema == NULL)
 		return;
 
 	nspoid = get_namespace_oid(physical_schema, true);
+	pfree(physical_schema);
 	if (!OidIsValid(nspoid))
 		return;
 
+	lower_newtable = downcase_truncate_identifier(new_table_name, strlen(new_table_name), false);
+
 	reloid = get_relname_relid(lower_newtable, nspoid);
 	if (!OidIsValid(reloid))
+	{
+		pfree(lower_newtable);
 		return;
+	}
 
 	rel = try_relation_open(reloid, AccessShareLock);
 	if (rel == NULL)
+	{
+		pfree(lower_newtable);
 		return;
+	}
 
 	/* Snapshot the index list; we close the relation before renaming. */
 	indexoidlist = list_copy(RelationGetIndexList(rel));
@@ -4098,6 +4105,7 @@ remangle_table_indexes_after_rename(const char *schema_name,
 	}
 
 	list_free(indexoidlist);
+	pfree(lower_newtable);
 }
 
 
@@ -5180,7 +5188,11 @@ get_xml_data_and_namespace_data(int document_id, xmltype **xml_data, xmltype **n
 			datum = heap_getattr(tuple, Anum_xml_handle_temp_table_xml_data, RelationGetDescr(relation), &isnull);
 			
 			if (!isnull)
-				*xml_data = DatumGetXmlP(datum);
+				/*
+				 * Copy: an inline datum points into the scan's buffer page,
+				 * which is released by table_endscan() below.
+				 */
+				*xml_data = (xmltype *) PG_DETOAST_DATUM_COPY(datum);
 			else
 				*xml_data = NULL;
 		}
@@ -5192,7 +5204,8 @@ get_xml_data_and_namespace_data(int document_id, xmltype **xml_data, xmltype **n
 			datum = heap_getattr(tuple, Anum_xml_handle_temp_table_ns_data, RelationGetDescr(relation), &isnull);
 			
 			if (!isnull)
-				*ns_data = DatumGetXmlP(datum);
+				/* Same buffer-page lifetime issue as xml_data above. */
+				*ns_data = (xmltype *) PG_DETOAST_DATUM_COPY(datum);
 			else
 				*ns_data = NULL;
 		}

@@ -458,6 +458,13 @@ typedef struct PLtsql_var
 	/* to identify if variable is getting used for babelfish GUC */
 	bool is_babelfish_guc;
 
+	/*
+	 * Lowercased original name of a declared cursor whose name was truncated
+	 * and hashed to fit NAMEDATALEN; NULL otherwise. Only used to report the
+	 * name to the user (sp_cursor_list).
+	 */
+	char	   *cursor_orig_name;
+
 	/* Fields below here can change at runtime */
 
 	Datum		value pg_node_attr(read_write_ignore, read_as(0));
@@ -2412,7 +2419,7 @@ extern void block_bbf_original_name_reloption(Node *parsetree);
 extern AlterTableCmd *build_set_option_cmd(AlterTableType subtype,
 										   const char *optname,
 										   const char *optval);
-extern void bbf_store_original_name_options(Oid relid, List *cmds);
+extern void exec_bbf_original_name_stamp(Oid relid, List *cmds);
 extern char *extract_index_original_name(IndexStmt *stmt,
 										 const char *queryString);
 extern int	extract_and_strip_view_collist_loc(ViewStmt *stmt);
@@ -2420,6 +2427,8 @@ extern void store_view_original_name(ViewStmt *stmt, const char *queryString);
 
 /* functions in pltsql_utils.c */
 extern char *get_original_relname(Oid relid, bool check_permission);
+extern char *get_bbf_original_object_name(Oid classid, HeapTuple tuple);
+extern void pltsql_substitute_computed_column_names(RangeTblEntry *rte, char **colnames, int num_cols);
 extern char *get_bbf_original_column_name(Oid relid, AttrNumber attnum);
 extern char *get_inline_tvf_original_column_name(Oid funcid, AttrNumber attnum);
 extern char *gen_createfulltextindex_cmds(const char *table_name, const char *schema_name, const List *column_name, const char *index_name);
@@ -2581,6 +2590,7 @@ void		pltsql_function_probin_writer(CreateFunctionStmt *stmt, Oid languageOid, c
 void		pltsql_function_probin_reader(ParseState *pstate,
 										  List *fargs, Oid *actual_arg_types, Oid *declared_arg_types, Oid funcid);
 extern void probin_json_reader(text *probin, int **typmod_arr_p, int typmod_arr_len);
+extern Datum pltsql_truncate_identifier_func(PG_FUNCTION_ARGS);
 
 /*
  * This variable is set to true, if setval should behave in T-SQL way, i.e.,
@@ -2616,6 +2626,7 @@ extern bool     validate_special_function(char *proc_nsname, char *proc_name, in
 extern int32    resolve_numeric_typmod_from_exp(Plan *plan, Node *expr, bool *found);
 extern Oid      get_immediate_base_type_of_UDT_internal(Oid oid);
 extern bool 	is_numeric_datatype(Oid typid);
+extern bool 	is_namespace_sys_or_pg_catalog(Oid nspoid);
 
 /*
  * Function in pltsql_ruleutils.c

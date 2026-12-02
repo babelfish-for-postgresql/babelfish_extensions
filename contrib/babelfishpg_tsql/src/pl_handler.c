@@ -103,6 +103,7 @@
 #include "schemacmds.h"
 #include "session.h"
 #include "pltsql.h"
+#include "antlr_batch_parse_cache.h"
 #include "pltsql_partition.h"
 #include "pltsql_permissions.h"
 #include "pl_explain.h"
@@ -1922,8 +1923,14 @@ get_bbf_original_colname(Oid relid, int16 attnum, const char *colname)
 		Form_pg_attribute att = (Form_pg_attribute) GETSTRUCT(attTuple);
 		char *baseColName = NameStr(att->attname);
 
-		/* Only look up original name if user did not provide a column alias */
-		if (pg_strcasecmp(colname, baseColName) == 0)
+		/*
+		 * Only look up original name if user did not provide a column alias
+		 * (colname matches the physical base column name), and the physical
+		 * name is long enough to have actually been truncated/MD5-hashed
+		 * (mirrors the octet_length >= 60 gate in the catalog views).
+		 */
+		if (pg_strcasecmp(colname, baseColName) == 0 &&
+			strlen(baseColName) >= BBF_ORIGINAL_NAME_LOOKUP_THRESHOLD)
 		{
 			Datum		attOptDatum;
 			bool		attOptIsNull;
@@ -1940,6 +1947,37 @@ get_bbf_original_colname(Oid relid, int16 attnum, const char *colname)
 		ReleaseSysCache(attTuple);
 	}
 	return origName;
+}
+
+/*
+ * pltsql_substitute_computed_column_names
+ *
+ * pltsql_substitute_simple_column_names_hook implementation: for a
+ * relation RTE's already-resolved column display names (as built by
+ * set_simple_column_names() in standalone expression deparsing, e.g.
+ * sys.computed_columns.definition), substitute the original T-SQL column
+ * name for any column whose physical name was truncated/MD5-hashed to fit
+ * NAMEDATALEN. colnames is indexed by physical column position (0-based);
+ * entries are replaced in place.
+ */
+void
+pltsql_substitute_computed_column_names(RangeTblEntry *rte, char **colnames, int num_cols)
+{
+	int			i;
+
+	if (!IS_TDS_CLIENT() || rte->rtekind != RTE_RELATION)
+		return;
+
+	for (i = 0; i < num_cols; i++)
+	{
+		if (colnames[i] != NULL && strlen(colnames[i]) >= BBF_ORIGINAL_NAME_LOOKUP_THRESHOLD)
+		{
+			char *original_name = get_bbf_original_colname(rte->relid, i + 1, colnames[i]);
+
+			if (original_name != NULL)
+				colnames[i] = original_name;
+		}
+	}
 }
 
 /*
@@ -7001,6 +7039,12 @@ _PG_init(void)
 
 	check_pltsql_support_tsql_transactions_hook = pltsql_support_tsql_transactions;
 
+	/*
+	 * Batch query cache: attach to the shared memory created during server
+	 * start (only when babelfishpg_tds.enable_antlr_batch_parse_cache is on).
+	 */
+	antlr_batch_parse_cache_shmem_startup();
+
 	inited = true;
 }
 
@@ -8528,6 +8572,7 @@ transformSelectIntoStmt(CreateTableAsStmt *stmt)
 				def->identity = ATTRIBUTE_IDENTITY_ALWAYS;
 				def->is_not_null = true;
 				def->constraints = lappend(def->constraints, constraint);
+				def->location = -1;
 
 				lcmd = makeNode(AlterTableCmd);
 				lcmd->subtype = AT_AddColumn;
@@ -8666,6 +8711,9 @@ transformSelectIntoStmt(CreateTableAsStmt *stmt)
  * This mirrors what CREATE VIEW does (store_view_original_name /
  * store_view_column_original_names); it is best-effort and only runs in the
  * T-SQL dialect outside dump/restore.
+ *
+ * The options are stored as the table's owner: a user with only CREATE on the
+ * schema can run SELECT INTO, but the new table is owned by the schema owner.
  */
 static void
 store_select_into_original_names(CreateTableAsStmt *ctas, const char *queryString,
@@ -8692,7 +8740,7 @@ store_select_into_original_names(CreateTableAsStmt *ctas, const char *queryStrin
 			AlterTableCmd *cmd = build_set_option_cmd(AT_SetRelOptions,
 													  ATTOPTION_BBF_ORIGINAL_TABLE_NAME,
 													  original_name);
-			bbf_store_original_name_options(relid, list_make1(cmd));
+			exec_bbf_original_name_stamp(relid, list_make1(cmd));
 			CommandCounterIncrement();
 		}
 		if (original_name)
@@ -8730,7 +8778,7 @@ store_select_into_original_names(CreateTableAsStmt *ctas, const char *queryStrin
 
 	if (cmds != NIL)
 	{
-		bbf_store_original_name_options(relid, cmds);
+		exec_bbf_original_name_stamp(relid, cmds);
 		CommandCounterIncrement();
 	}
 }
