@@ -1850,15 +1850,23 @@ pltsql_post_expand_star(ParseState *pstate, ColumnRef *cref, List *l)
 
 		for (i = 0; i < noptions; i++)
 		{
-			optstr = VARDATA(optiondatums[i]);
+			/*
+			 * The array elements are not NUL-terminated, so take a terminated
+			 * copy: the value may be shorter than te->resname, and reading
+			 * strlen(te->resname) bytes from the raw element would run past
+			 * it into whatever follows in memory.
+			 */
+			optstr = TextDatumGetCString(optiondatums[i]);
 			if (strncmp(optstr, "bbf_original_name=", 18) == 0)
 			{
 				/*
 				 * We found the original name; rewrite it as bbf_original_name
 				 */
-				te->resname = pnstrdup((char *) &optstr[18], strlen(te->resname));
+				te->resname = pnstrdup(&optstr[18], strlen(te->resname));
+				pfree(optstr);
 				break;
 			}
+			pfree(optstr);
 		}
 	}
 }
