@@ -1033,7 +1033,7 @@ xml_escape_attr_value(const std::string &in)
  *
  *   decls_for_forxml   xmlns:ns="http://a" xmlns="http://d"
  *                      emitted on the FOR XML row/root element, in REVERSE
- *                      declaration order to match SQL Server's output.
+ *                      declaration order to match T-SQL's output.
  *
  * It also records declared_prefixes (excluding DEFAULT) for FOR XML column
  * alias validation, and xsi_declared_uri for the ELEMENTS XSINIL conflict
@@ -1117,7 +1117,7 @@ build_xmlnamespace_context(
 			 * for the W3C NameStartChar set).
 			 * NameChar: NameStartChar | digit | '-' | '.'.
 			 *
-			 * Report the first invalid character, mirroring SQL Server's
+			 * Report the first invalid character, mirroring T-SQL's
 			 * error message format. ':' is reported via its own message
 			 * because T-SQL's check is colon-specific.
 			 */
@@ -5418,7 +5418,7 @@ static void process_select_statement(
 					validate_forxml_row_and_root_prefixes(selectCtx->for_clause());
 					/*
 					 * Validate prefixed FOR XML column aliases against the
-					 * declared namespace prefixes. SQL Server raises error 6846
+					 * declared namespace prefixes. T-SQL raises error 6846
 					 * when an alias references a prefix not in the
 					 * WITH XMLNAMESPACES declaration. PATH mode validates even
 					 * without WITH XMLNAMESPACES; RAW/AUTO only validate when
