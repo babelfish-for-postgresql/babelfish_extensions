@@ -1,0 +1,139 @@
+-- psql
+-- sys.rand() must be bound to the built-in drandom after upgrade; sys.rand(int) unchanged.
+SELECT p.pronargs, l.lanname, p.prosrc, p.provolatile, p.proisstrict, p.proparallel
+FROM pg_catalog.pg_proc p
+JOIN pg_catalog.pg_language l ON l.oid = p.prolang
+WHERE p.pronamespace = 'sys'::regnamespace AND p.proname = 'rand'
+ORDER BY p.pronargs;
+GO
+~~START~~
+int2#!#name#!#text#!#char#!#bool#!#char
+0#!#internal#!#drandom#!#s#!#t#!#r
+1#!#c#!#tsql_random#!#i#!#t#!#r
+~~END~~
+
+
+-- tsql
+-- RAND() returns a float in [0,1)
+DECLARE @r FLOAT = RAND()
+SELECT CASE WHEN @r >= 0 AND @r < 1 THEN 'in range' ELSE 'OUT OF RANGE' END
+GO
+~~START~~
+varchar
+in range
+~~END~~
+
+
+SELECT CASE WHEN RAND() >= 0 AND RAND() < 1 THEN 'in range' ELSE 'OUT OF RANGE' END
+GO
+~~START~~
+varchar
+in range
+~~END~~
+
+
+-- RAND() inside a procedure and inside a loop, seeded: deterministic output
+EXEC sys_rand_vu_prepare_p1 7, 5
+GO
+~~ROW COUNT: 1~~
+
+~~ROW COUNT: 1~~
+
+~~ROW COUNT: 1~~
+
+~~ROW COUNT: 1~~
+
+~~ROW COUNT: 1~~
+
+~~ROW COUNT: 1~~
+
+SELECT iter, val FROM sys_rand_vu_prepare_log ORDER BY iter
+GO
+~~START~~
+int#!#float
+0#!#0.7264138602257846
+1#!#0.7283395534687662
+2#!#0.06140970249199906
+3#!#0.40057353374535176
+4#!#0.05925007734040344
+5#!#0.5087109122313223
+~~END~~
+
+
+-- Re-running with the same seed reproduces the same values
+EXEC sys_rand_vu_prepare_p1 7, 5
+GO
+~~ROW COUNT: 6~~
+
+~~ROW COUNT: 1~~
+
+~~ROW COUNT: 1~~
+
+~~ROW COUNT: 1~~
+
+~~ROW COUNT: 1~~
+
+~~ROW COUNT: 1~~
+
+~~ROW COUNT: 1~~
+
+SELECT iter, val FROM sys_rand_vu_prepare_log ORDER BY iter
+GO
+~~START~~
+int#!#float
+0#!#0.7264138602257846
+1#!#0.7283395534687662
+2#!#0.06140970249199906
+3#!#0.40057353374535176
+4#!#0.05925007734040344
+5#!#0.5087109122313223
+~~END~~
+
+
+-- RAND() inside a loop without a seed: all values in [0,1)
+DECLARE @bad INT
+EXEC sys_rand_vu_prepare_p2 1000, @bad OUTPUT
+SELECT @bad AS out_of_range_count
+GO
+~~START~~
+int
+0
+~~END~~
+
+
+-- RAND() in a SELECT over multiple rows is evaluated per row
+SELECT COUNT(*) AS rows_total, COUNT(DISTINCT r) AS rows_distinct
+FROM (SELECT RAND() AS r FROM sys_rand_vu_prepare_t1) s
+GO
+~~START~~
+int#!#int
+5#!#5
+~~END~~
+
+
+-- View created on the base version still works after the upgrade
+SELECT COUNT(*) AS rows_total, COUNT(DISTINCT r) AS rows_distinct
+FROM sys_rand_vu_prepare_v1
+GO
+~~START~~
+int#!#int
+5#!#5
+~~END~~
+
+
+SELECT COUNT(*) AS in_range FROM sys_rand_vu_prepare_v1 WHERE r >= 0 AND r < 1
+GO
+~~START~~
+int
+5
+~~END~~
+
+
+-- RAND() in an expression
+SELECT CASE WHEN FLOOR(RAND() * 10) BETWEEN 0 AND 9 THEN 'in range' ELSE 'OUT OF RANGE' END
+GO
+~~START~~
+varchar
+in range
+~~END~~
+
