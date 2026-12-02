@@ -431,3 +431,94 @@ GO
 DROP TABLE set_dateformat_guc_fi;
 DROP TABLE set_dateformat_guc_fi2;
 GO
+
+-- Known difference from T-SQL, where SET LANGUAGE also sets the date order of
+-- the language (mdy for us_english).  Babelfish keeps the order from SET
+-- DATEFORMAT.
+SET DATEFORMAT dmy;
+SET LANGUAGE us_english;
+GO
+
+SELECT current_setting('babelfishpg_tsql.dateformat') AS dateformat, CAST('01/02/2026' AS DATE) AS cast_date;
+GO
+~~START~~
+text#!#date
+dmy#!#2026-02-01
+~~END~~
+
+
+SET DATEFORMAT mdy;
+GO
+
+-- Known difference from T-SQL, which rejects a PERSISTED computed column that
+-- converts a string to a date without a style (error 4936), and computes a
+-- column that is not persisted when it is read.  Babelfish stores both, so
+-- they keep the order in effect when the row was written.
+CREATE TABLE set_dateformat_guc_cc (id INT, s VARCHAR(30), convert_date AS CONVERT(DATE, s) PERSISTED, cast_date AS CAST(s AS DATE));
+GO
+
+INSERT INTO set_dateformat_guc_cc (id, s) VALUES (1, '01/02/2026');
+GO
+~~ROW COUNT: 1~~
+
+
+SET DATEFORMAT dmy;
+GO
+
+INSERT INTO set_dateformat_guc_cc (id, s) VALUES (2, '01/02/2026');
+GO
+~~ROW COUNT: 1~~
+
+
+SELECT id, s, convert_date, cast_date, CAST(s AS DATE) AS read_now FROM set_dateformat_guc_cc ORDER BY id;
+GO
+~~START~~
+int#!#varchar#!#date#!#date#!#date
+1#!#01/02/2026#!#2026-01-02#!#2026-01-02#!#2026-02-01
+2#!#01/02/2026#!#2026-02-01#!#2026-02-01#!#2026-02-01
+~~END~~
+
+
+SET DATEFORMAT mdy;
+GO
+
+DROP TABLE set_dateformat_guc_cc;
+GO
+
+-- psql
+-- Known difference from T-SQL: Babelfish runs PL/pgSQL functions in the
+-- PostgreSQL dialect, so a date literal in one keeps the order it was first
+-- planned with in the session
+CREATE FUNCTION master_dbo.set_dateformat_guc_plpgsql() RETURNS DATE AS $$
+BEGIN
+	RETURN CAST('01/02/2026' AS DATE);
+END;
+$$ LANGUAGE plpgsql;
+GO
+
+-- tsql
+SELECT current_setting('babelfishpg_tsql.dateformat') AS dateformat, dbo.set_dateformat_guc_plpgsql() AS plpgsql_date;
+GO
+~~START~~
+text#!#date
+mdy#!#2026-01-02
+~~END~~
+
+
+SET DATEFORMAT dmy;
+GO
+
+SELECT current_setting('babelfishpg_tsql.dateformat') AS dateformat, dbo.set_dateformat_guc_plpgsql() AS plpgsql_date;
+GO
+~~START~~
+text#!#date
+dmy#!#2026-01-02
+~~END~~
+
+
+SET DATEFORMAT mdy;
+GO
+
+-- psql
+DROP FUNCTION master_dbo.set_dateformat_guc_plpgsql();
+GO

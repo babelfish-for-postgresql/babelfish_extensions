@@ -176,7 +176,7 @@ pltsql_initialize_dateformat_plan(CachedPlanSource *plansource)
 	List	   *dateformat_info_sublist = NIL;
 	char	   *dateformat;
 
-	dateformat = palloc(4);
+	dateformat = palloc(DATEFORMAT_BUFSIZE);
 	pltsql_record_dateformat(NIL, dateformat);
 
 	dateformat_info_sublist = lappend(dateformat_info_sublist, (void *) DATEFORMAT);
@@ -192,12 +192,12 @@ pltsql_initialize_dateformat_plan(CachedPlanSource *plansource)
 static void
 pltsql_record_dateformat(List *querytree_list, void *arg)
 {
-	strlcpy((char *) arg, pltsql_get_dateformat(), 4);
+	strlcpy((char *) arg, pltsql_get_dateformat(), DATEFORMAT_BUFSIZE);
 }
 
 /*
  * Date strings in a query are read when it is parsed, so a plan parsed with
- * another DATEFORMAT setting has to be parsed again, the way SQL Server
+ * another DATEFORMAT setting has to be parsed again, the way T-SQL
  * recompiles after a SET option changes.
  */
 static bool
@@ -209,10 +209,15 @@ pltsql_revalidate_dateformat_plan(CachedPlanSource *plansource,
 	/*
 	 * Only SQL functions set their own post-rewrite hook, and they run in the
 	 * PostgreSQL dialect, so this is not expected.  Without the hook the
-	 * recorded setting may be out of date, so parse again.
+	 * recorded setting may be out of date, so parse again, and log it, since
+	 * the plan is then parsed again on every use.
 	 */
 	if (plansource->postRewrite != pltsql_record_dateformat)
+	{
+		elog(DEBUG1, "DATEFORMAT is not recorded after a re-parse of \"%s\"",
+			 plansource->query_string);
 		return false;
+	}
 
 	return strcmp(dateformat, pltsql_get_dateformat()) == 0;
 }

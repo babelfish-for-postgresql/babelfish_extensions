@@ -9584,8 +9584,8 @@ pltsql_post_transform_expr_recurse(ParseState *pstate, Node *expr)
 	 * sessions with different settings would then add rows to the index, and
 	 * trust it for a query, by different predicates.  Fold the constant parts
 	 * now, so the predicate keeps the settings in effect when the index is
-	 * created.  SQL Server only allows comparisons of columns with constants
-	 * there.
+	 * created.  T-SQL only allows comparisons of columns with constants in a
+	 * filtered index.
 	 */
 	if (pstate->p_expr_kind == EXPR_KIND_INDEX_PREDICATE)
 		expr = fold_index_predicate_constants(expr, pstate);

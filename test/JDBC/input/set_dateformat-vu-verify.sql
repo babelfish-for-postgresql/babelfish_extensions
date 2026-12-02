@@ -45,7 +45,7 @@ SELECT CONVERT(DATE, '2026/01/02'), CONVERT(DATETIME2, '26/01/02'), CONVERT(DATE
 	CONVERT(DATETIME2, '01.02.2026', 104)
 GO
 
--- Known difference: SQL Server reads the string of a CAST as month, day, year
+-- Known difference from T-SQL, which reads the string of a CAST as month, day, year
 -- too, but Babelfish raises error 33557097
 SELECT CAST('01/02/2026' AS DATE)
 GO

@@ -9787,13 +9787,15 @@ date
 
 
 -- Test with different centuries
+SET DATEFORMAT mdy;
 SELECT 
     CAST('06/15/23' AS DATE) AS [Interpreted as 2023],
     CAST('06/15/1923' AS DATE) AS [Explicitly 1923];
 GO
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: date/time field value out of range: "06/15/23")~~
+~~START~~
+date#!#date
+2023-06-15#!#1923-06-15
+~~END~~
 
 
 -- Test with two-digit years and DATEFORMAT

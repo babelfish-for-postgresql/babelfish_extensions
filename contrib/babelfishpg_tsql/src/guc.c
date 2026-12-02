@@ -647,13 +647,14 @@ assign_datefirst(int newval, void *extra)
  */
 
 /* The value last passed to assign_dateformat() */
-static char assigned_dateformat[4] = "";
+static char assigned_dateformat[DATEFORMAT_BUFSIZE] = "";
 
 /* The order DateStyle sets */
 static int	datestyle_date_order;
 
 static GucStringAssignHook prev_assign_datestyle = NULL;
 
+/* The DATEFORMAT name of a DateOrder value */
 static const char *
 date_order_to_dateformat(int order)
 {
@@ -668,6 +669,10 @@ date_order_to_dateformat(int order)
 	}
 }
 
+/*
+ * The DateOrder for a DATEFORMAT value, or the order from DateStyle when no
+ * SET DATEFORMAT is in effect
+ */
 static int
 dateformat_to_date_order(const char *dateformat)
 {
@@ -713,7 +718,7 @@ check_dateformat(char **newval, void **extra, GucSource source)
 				(errcode(ERRCODE_INVALID_PARAMETER_VALUE),
 				 errmsg("SET DATEFORMAT date order '%s' is invalid.", *newval)));
 
-	/* Store the value in lower case, the way SQL Server reports it */
+	/* Store the value in lower case, the way T-SQL reports it */
 	for (char *p = *newval; *p; p++)
 		*p = pg_tolower((unsigned char) *p);
 	return true;
@@ -743,7 +748,8 @@ pltsql_get_dateformat(void)
 static void
 pltsql_assign_datestyle(const char *newval, void *extra)
 {
-	prev_assign_datestyle(newval, extra);
+	if (prev_assign_datestyle)
+		prev_assign_datestyle(newval, extra);
 	datestyle_date_order = DateOrder;
 	DateOrder = dateformat_to_date_order(assigned_dateformat);
 }
@@ -758,6 +764,8 @@ wrap_assign_datestyle(void)
 	struct config_string *datestyle;
 
 	datestyle = (struct config_string *) find_option("datestyle", false, false, ERROR);
+	if (datestyle->gen.vartype != PGC_STRING)
+		elog(ERROR, "DateStyle is not a string setting");
 	datestyle_date_order = DateOrder;
 	prev_assign_datestyle = datestyle->assign_hook;
 	datestyle->assign_hook = pltsql_assign_datestyle;

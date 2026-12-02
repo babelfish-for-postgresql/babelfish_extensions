@@ -45,6 +45,9 @@ extern int  pltsql_isolation_level_serializable;
 extern int escape_hatch_identity_function;
 extern int escape_hatch_insert_bulk_options;
 
+/* Holds a DATEFORMAT value such as "mdy" and its terminating NUL */
+#define DATEFORMAT_BUFSIZE 4
+
 extern void define_custom_variables(void);
 extern const char *pltsql_get_dateformat(void);
 extern void pltsql_validate_set_config_function(char *name, char *value);

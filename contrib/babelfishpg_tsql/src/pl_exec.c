@@ -6435,8 +6435,8 @@ exec_assign_value(PLtsql_execstate *estate,
 					StringInfo buf;
 
 					/*
-					 * SQL Server reads a NULL date order as an empty string,
-					 * which check_dateformat() reports as invalid
+					 * T-SQL reads a NULL date order as an empty string, which
+					 * check_dateformat() reports as invalid
 					 */
 					if (isNull && strcmp(var->refname, "dateformat") != 0)
 						ereport(ERROR,
@@ -6445,12 +6445,13 @@ exec_assign_value(PLtsql_execstate *estate,
 									asc_toupper(var->refname, strlen(var->refname)))));
 
 					buf =  makeStringInfo();
-					if (isNull)
-						;		/* an empty string, as above */
-					else if(var->datatype->typoid == INT4OID)
-						appendStringInfo(buf, "%d", DatumGetInt32(newvalue));
-					else
-						appendStringInfoString(buf, TextDatumGetCString(newvalue));
+					if (!isNull)
+					{
+						if (var->datatype->typoid == INT4OID)
+							appendStringInfo(buf, "%d", DatumGetInt32(newvalue));
+						else
+							appendStringInfoString(buf, TextDatumGetCString(newvalue));
+					}
 
 					set_config_option(psprintf("babelfishpg_tsql.%s", var->refname), buf->data,
 								PGC_USERSET, PGC_S_SESSION, GUC_ACTION_SET,
