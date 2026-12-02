@@ -542,3 +542,139 @@ text
 off
 ~~END~~
 
+-- terminate-tsql-conn
+
+-- tsql
+-- ============================================================================
+-- P7-P8: a declared user type dropped (and created again) after caching
+-- ============================================================================
+PRINT '=== P7: user type dropped and created again ===';
+GO
+SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'on', false);
+GO
+~~START~~
+text
+on
+~~END~~
+
+CREATE TYPE dbo.babel_rpcs_udt FROM INT;
+GO
+CREATE PROCEDURE dbo.babel_rpcs_udtp AS
+BEGIN
+    DECLARE @v dbo.babel_rpcs_udt = 5;
+    SELECT CAST(SQL_VARIANT_PROPERTY(CAST(@v AS sql_variant), 'BaseType') AS VARCHAR(20)) AS basetype, @v AS v;
+END
+GO
+-- terminate-tsql-conn
+
+-- tsql
+SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'on', false);
+GO
+~~START~~
+text
+on
+~~END~~
+
+-- hit, int
+EXEC dbo.babel_rpcs_udtp;
+GO
+~~START~~
+varchar#!#int
+int#!#5
+~~END~~
+
+-- expect hits=1, misses=0, writes=0
+SELECT * FROM sys.antlr_parse_cache_stats();
+GO
+~~START~~
+int#!#int#!#int#!#int#!#int
+1#!#0#!#0#!#0#!#0
+~~END~~
+
+DROP TYPE dbo.babel_rpcs_udt;
+GO
+CREATE TYPE dbo.babel_rpcs_udt FROM VARCHAR(10);
+GO
+-- terminate-tsql-conn
+
+-- tsql
+SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'on', false);
+GO
+~~START~~
+text
+on
+~~END~~
+
+-- stored type OID is gone: miss, re-parse, varchar (same as cache off), rewritten
+EXEC dbo.babel_rpcs_udtp;
+GO
+~~START~~
+varchar#!#varchar
+varchar#!#5
+~~END~~
+
+-- expect hits=0, misses=1, writes=1
+SELECT * FROM sys.antlr_parse_cache_stats();
+GO
+~~START~~
+int#!#int#!#int#!#int#!#int
+0#!#1#!#1#!#0#!#0
+~~END~~
+
+-- terminate-tsql-conn
+
+-- tsql
+SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'on', false);
+GO
+~~START~~
+text
+on
+~~END~~
+
+-- hit, varchar
+EXEC dbo.babel_rpcs_udtp;
+GO
+~~START~~
+varchar#!#varchar
+varchar#!#5
+~~END~~
+
+-- expect hits=1, misses=0, writes=0
+SELECT * FROM sys.antlr_parse_cache_stats();
+GO
+~~START~~
+int#!#int#!#int#!#int#!#int
+1#!#0#!#0#!#0#!#0
+~~END~~
+
+
+PRINT '=== P8: user type dropped ===';
+GO
+DROP TYPE dbo.babel_rpcs_udt;
+GO
+-- terminate-tsql-conn
+
+-- tsql
+SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'on', false);
+GO
+~~START~~
+text
+on
+~~END~~
+
+-- miss; the fresh parse raises the same error as with the cache off
+EXEC dbo.babel_rpcs_udtp;
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: type "master_dbo.babel_rpcs_udt" does not exist)~~
+
+-- expect hits=0, misses=1, writes=0
+SELECT * FROM sys.antlr_parse_cache_stats();
+GO
+~~START~~
+int#!#int#!#int#!#int#!#int
+0#!#1#!#0#!#0#!#0
+~~END~~
+
+-- terminate-tsql-conn

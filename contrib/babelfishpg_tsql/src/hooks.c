@@ -4772,6 +4772,75 @@ pltsql_update_func_antlr_parse_cache(HeapTuple proctup, PLtsql_function *functio
 }
 
 /*
+ * True if the type (and collation) a cached datum was built with still exist
+ * under the same name. A user type that was dropped, or dropped and created
+ * again, has a new OID; the stored OID would fail or name another type.
+ */
+static bool
+cached_datum_type_is_current(PLtsql_type *dtype)
+{
+	HeapTuple	tp;
+	bool		same_name;
+
+	/* Table variable with an inline column list: no type OID */
+	if (dtype == NULL || !OidIsValid(dtype->typoid))
+		return true;
+
+	tp = SearchSysCache1(TYPEOID, ObjectIdGetDatum(dtype->typoid));
+	if (!HeapTupleIsValid(tp))
+		return false;
+	same_name = (dtype->typname == NULL ||
+				 strcmp(NameStr(((Form_pg_type) GETSTRUCT(tp))->typname),
+						dtype->typname) == 0);
+	ReleaseSysCache(tp);
+	if (!same_name)
+		return false;
+
+	if (OidIsValid(dtype->collation) &&
+		!SearchSysCacheExists1(COLLOID, ObjectIdGetDatum(dtype->collation)))
+		return false;
+
+	return true;
+}
+
+/* True if every type OID in the restored datums is still valid */
+static bool
+cached_datum_types_are_current(List *datum_list)
+{
+	ListCell   *lc;
+
+	foreach(lc, datum_list)
+	{
+		PLtsql_datum *d = (PLtsql_datum *) lfirst(lc);
+
+		switch (d->dtype)
+		{
+			case PLTSQL_DTYPE_VAR:
+				if (!cached_datum_type_is_current(((PLtsql_var *) d)->datatype))
+					return false;
+				break;
+			case PLTSQL_DTYPE_TBL:
+				if (!cached_datum_type_is_current(((PLtsql_tbl *) d)->datatype) ||
+					(OidIsValid(((PLtsql_tbl *) d)->tbltypeid) &&
+					 !SearchSysCacheExists1(TYPEOID,
+											ObjectIdGetDatum(((PLtsql_tbl *) d)->tbltypeid))))
+					return false;
+				break;
+			case PLTSQL_DTYPE_REC:
+				if (!cached_datum_type_is_current(((PLtsql_rec *) d)->datatype) ||
+					(OidIsValid(((PLtsql_rec *) d)->rectypeid) &&
+					 !SearchSysCacheExists1(TYPEOID,
+											ObjectIdGetDatum(((PLtsql_rec *) d)->rectypeid))))
+					return false;
+				break;
+			default:
+				break;
+		}
+	}
+	return true;
+}
+
+/*
  * Restore cached ANTLR parse tree and datums from babelfish_function_ext.
  * Returns routine's cached result on success, NULL on cache miss or validation failure.
  */
@@ -4879,6 +4948,18 @@ pltsql_restore_antlr_parse_cache_result(HeapTuple proctup,
 															   "pltsql_enable_antlr_parse_cache",
 															   "restore",
 															   oldcontext);
+
+		/*
+		 * Check 3: a declared type that was dropped (or dropped and created
+		 * again) since the tree was cached is a miss; the caller re-parses.
+		 */
+		if (datum_list != NIL && !cached_datum_types_are_current(datum_list))
+		{
+			pfree(datums_text);
+			pfree(result);
+			result = NULL;
+			goto cleanup;
+		}
 
 		if (datum_list != NIL)
 		{

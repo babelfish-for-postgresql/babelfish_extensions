@@ -270,3 +270,75 @@ SELECT * FROM sys.antlr_parse_cache_stats();
 GO
 SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'off', false);
 GO
+-- terminate-tsql-conn
+
+-- ============================================================================
+-- P7-P8: a declared user type dropped (and created again) after caching
+-- ============================================================================
+-- tsql
+PRINT '=== P7: user type dropped and created again ===';
+GO
+SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'on', false);
+GO
+CREATE TYPE dbo.babel_rpcs_udt FROM INT;
+GO
+CREATE PROCEDURE dbo.babel_rpcs_udtp AS
+BEGIN
+    DECLARE @v dbo.babel_rpcs_udt = 5;
+    SELECT CAST(SQL_VARIANT_PROPERTY(CAST(@v AS sql_variant), 'BaseType') AS VARCHAR(20)) AS basetype, @v AS v;
+END
+GO
+-- terminate-tsql-conn
+
+-- tsql
+SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'on', false);
+GO
+-- hit, int
+EXEC dbo.babel_rpcs_udtp;
+GO
+-- expect hits=1, misses=0, writes=0
+SELECT * FROM sys.antlr_parse_cache_stats();
+GO
+DROP TYPE dbo.babel_rpcs_udt;
+GO
+CREATE TYPE dbo.babel_rpcs_udt FROM VARCHAR(10);
+GO
+-- terminate-tsql-conn
+
+-- tsql
+SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'on', false);
+GO
+-- stored type OID is gone: miss, re-parse, varchar (same as cache off), rewritten
+EXEC dbo.babel_rpcs_udtp;
+GO
+-- expect hits=0, misses=1, writes=1
+SELECT * FROM sys.antlr_parse_cache_stats();
+GO
+-- terminate-tsql-conn
+
+-- tsql
+SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'on', false);
+GO
+-- hit, varchar
+EXEC dbo.babel_rpcs_udtp;
+GO
+-- expect hits=1, misses=0, writes=0
+SELECT * FROM sys.antlr_parse_cache_stats();
+GO
+
+PRINT '=== P8: user type dropped ===';
+GO
+DROP TYPE dbo.babel_rpcs_udt;
+GO
+-- terminate-tsql-conn
+
+-- tsql
+SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'on', false);
+GO
+-- miss; the fresh parse raises the same error as with the cache off
+EXEC dbo.babel_rpcs_udtp;
+GO
+-- expect hits=0, misses=1, writes=0
+SELECT * FROM sys.antlr_parse_cache_stats();
+GO
+-- terminate-tsql-conn
