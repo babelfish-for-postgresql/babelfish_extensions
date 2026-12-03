@@ -2027,6 +2027,12 @@ CREATE OR REPLACE FUNCTION sys.antlr_batch_parse_cache_entries(
 AS 'babelfishpg_tsql', 'antlr_batch_parse_cache_entries'
 LANGUAGE C VOLATILE PARALLEL RESTRICTED;
 
+-- sys.rand() bound directly to PG's random() instead of a
+-- SQL-language wrapper, so that calls from T-SQL procedures do not re-parse
+-- and re-plan its body each time.
+CREATE OR REPLACE FUNCTION sys.rand() RETURNS FLOAT
+AS 'drandom' LANGUAGE INTERNAL STABLE STRICT PARALLEL RESTRICTED;
+
 -- Drops the temporary procedure used by the upgrade script.
 -- Please have this be one of the last statements executed in this upgrade script.
 DROP PROCEDURE sys.babelfish_drop_deprecated_object(varchar, varchar, varchar, varchar);
