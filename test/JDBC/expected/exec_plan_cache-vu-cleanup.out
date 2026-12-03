@@ -1,3 +1,29 @@
+DROP PROCEDURE IF EXISTS exec_plan_cache_vu_prepare_call_insert_exec
+GO
+DROP PROCEDURE IF EXISTS exec_plan_cache_vu_prepare_rows
+GO
+DROP TABLE IF EXISTS exec_plan_cache_vu_prepare_t3
+GO
+DROP PROCEDURE IF EXISTS exec_plan_cache_vu_prepare_call_func
+GO
+DROP FUNCTION IF EXISTS exec_plan_cache_vu_prepare_f1
+GO
+DROP PROCEDURE IF EXISTS exec_plan_cache_vu_prepare_call_plain
+GO
+DROP PROCEDURE IF EXISTS exec_plan_cache_vu_prepare_call_with_recompile
+GO
+DROP PROCEDURE IF EXISTS exec_plan_cache_vu_prepare_call_recomp
+GO
+DROP PROCEDURE IF EXISTS exec_plan_cache_vu_prepare_plain
+GO
+DROP PROCEDURE IF EXISTS exec_plan_cache_vu_prepare_recomp
+GO
+DROP PROCEDURE IF EXISTS exec_plan_cache_vu_prepare_rec
+GO
+DROP PROCEDURE IF EXISTS exec_plan_cache_vu_prepare_chain_outer2
+GO
+DROP PROCEDURE IF EXISTS exec_plan_cache_vu_prepare_chain_inner2
+GO
 DROP PROCEDURE IF EXISTS exec_plan_cache_vu_prepare_chain_outer
 GO
 DROP PROCEDURE IF EXISTS exec_plan_cache_vu_prepare_chain_inner

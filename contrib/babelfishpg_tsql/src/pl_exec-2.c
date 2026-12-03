@@ -910,38 +910,39 @@ exec_stmt_exec(PLtsql_execstate *estate, PLtsql_stmt_exec *stmt)
 		}
 
 		/*
-		 * Make a plan if we don't have one already.
-		 *
-		 * The plan is saved, so that repeated EXECs (loops, or re-execution
-		 * of a cached batch) don't re-parse and re-plan the call.  In a
-		 * nonatomic context the called procedure may end the transaction,
-		 * which would drop the refcount a saved plan holds on
-		 * CurrentResourceOwner; that is safe only when we have a
-		 * procedure-lifespan resowner to hold it instead (see
-		 * pltsql_call_handler).  Without one, fall back to a throwaway plan.
+		 * After a pg_proc change the name may resolve to another procedure,
+		 * or to a scalar function, so prepare again.  Not while an outer
+		 * recursion level is still running this plan.
 		 */
-		if (plan == NULL)
-			plan = prepare_stmt_exec(estate, estate->func, stmt,
-									 estate->atomic || estate->procedure_resowner != NULL);
+		if (plan != NULL && plan->saved &&
+			stmt->proc_generation != pltsql_proc_generation &&
+			estate->func->use_count == 1)
+		{
+			expr->plan = NULL;
+			SPI_freeplan(plan);
+			plan = NULL;
+		}
 
 		/*
-		 * Revalidate the plan now, so that the query tree inspected below is
-		 * current.  If the saved plan has been replanned since the output
-		 * target was built (the called procedure was altered, or a procedure
-		 * was created or dropped so the name may resolve differently now),
-		 * rebuild the target from the new tree.
+		 * Save the plan unless the callee can end the transaction and there
+		 * is no procedure resowner to hold the plan's refcount.
 		 */
+		if (plan == NULL)
+		{
+			plan = prepare_stmt_exec(estate, estate->func, stmt,
+									 estate->atomic || estate->procedure_resowner != NULL);
+			stmt->proc_generation = pltsql_proc_generation;
+		}
+
+		/* Revalidate the plan; rebuild the target if the plan was rebuilt. */
 		cplan = SPI_plan_get_cached_plan(plan);
 		if (cplan == NULL)
 			elog(ERROR, "could not revalidate plan for EXEC statement");
 		plan_generation = cplan->generation;
 
 		/*
-		 * The post-parse-analysis walker that marks FuncExprs for ownership
-		 * chaining (mark_outside_view) does not descend into a CallStmt, so
-		 * mark the procedure call in the generic plan here; it was copied
-		 * from the query tree before the mark below is applied to that tree.
-		 * Custom plans are copied from the (marked) query tree.
+		 * mark_outside_view() does not descend into a CallStmt, so mark the
+		 * call in the generic plan here for ownership chaining.
 		 */
 		if (list_length(cplan->stmt_list) == 1)
 		{
@@ -952,7 +953,7 @@ exec_stmt_exec(PLtsql_execstate *estate, PLtsql_stmt_exec *stmt)
 				((CallStmt *) pstmt->utilityStmt)->funcexpr->insideView = PNODE_OUTSIDE_VIEW;
 		}
 		ReleaseCachedPlan(cplan, plan->saved ? CurrentResourceOwner : NULL);
-		if (stmt->target != NULL && plan_generation != stmt->plan_generation)
+		if (plan_generation != stmt->plan_generation)
 			stmt->target = NULL;
 
 		/*
@@ -1077,12 +1078,8 @@ exec_stmt_exec(PLtsql_execstate *estate, PLtsql_stmt_exec *stmt)
 
 			ReleaseSysCache(func_tuple);
 			
-			/*
-			 * Remember whether the callee was created WITH RECOMPILE.  This
-			 * is re-derived along with the target whenever the plan changes,
-			 * and acted on below at every execution.
-			 */
-			stmt->callee_with_recompile = is_created_with_recompile(funcexpr->funcid);
+			/* applied below on every execution */
+			stmt->callee_recompile = is_created_with_recompile(funcexpr->funcid);
 
 			/*
 			 * Begin constructing row Datum
@@ -1220,12 +1217,10 @@ exec_stmt_exec(PLtsql_execstate *estate, PLtsql_stmt_exec *stmt)
 		}
 
 		/*
-		 * Handle RECOMPILE: force custom plans for the callee's statements.
-		 * The GUC is reverted when the enclosing procedure or batch ends, so
-		 * this has to be done on every execution, not only when the plan is
-		 * (re)built.
+		 * Handle RECOMPILE on every execution, since the GUC is reverted when
+		 * the enclosing procedure or batch ends.
 		 */
-		if (stmt->is_call && (stmt->exec_with_recompile || stmt->callee_with_recompile))
+		if (stmt->is_call && (stmt->exec_with_recompile || stmt->callee_recompile))
 		{
 			/*
 			 * Note: it appears not to be necessary to restore the previous value
@@ -1241,11 +1236,7 @@ exec_stmt_exec(PLtsql_execstate *estate, PLtsql_stmt_exec *stmt)
 		before_lxid = MyProc->vxid.lxid;
 		topEntry = simple_econtext_stack;
 
-		/*
-		 * If we have a procedure-lifespan resowner, use that to hold the
-		 * refcount for the plan.  This avoids refcount leakage complaints if
-		 * the called procedure ends the current transaction.
-		 */
+		/* Hold the plan refcount in the procedure resowner, if any. */
 		memset(&options, 0, sizeof(options));
 		options.params = paramLI;
 		options.read_only = estate->readonly_func;
@@ -1331,6 +1322,10 @@ exec_stmt_exec(PLtsql_execstate *estate, PLtsql_stmt_exec *stmt)
 	}
 	PG_FINALLY();
 	{
+		/* SPI keeps the plan refcount after an error; release it here. */
+		if (estate->procedure_resowner)
+			ReleaseAllPlanCacheRefsInOwner(estate->procedure_resowner);
+
 		if (stmt->insert_exec != NULL)
 			pltsql_insert_exec_reset_all();
 

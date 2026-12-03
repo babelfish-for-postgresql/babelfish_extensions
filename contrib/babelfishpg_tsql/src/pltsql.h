@@ -1670,11 +1670,7 @@ typedef struct PLtsql_execstate
 	EState	   *simple_eval_estate;
 	bool		use_shared_simple_eval_state;
 
-	/*
-	 * If running a nonatomic procedure, trigger or batch, resowner to use to
-	 * hold refcounts on the saved plans of EXEC statements (see
-	 * exec_stmt_exec).  NULL otherwise.
-	 */
+	/* holds EXEC plan refcounts in nonatomic code, else NULL */
 	ResourceOwner procedure_resowner;
 
 	/* lookup table to use for executing type casts */
@@ -2086,7 +2082,7 @@ extern make_fn_arguments_from_stored_proc_probin_hook_type make_fn_arguments_fro
 
 extern plansource_complete_hook_type prev_plansource_complete_hook;
 extern plansource_revalidate_hook_type prev_plansource_revalidate_hook;
-extern bool pltsql_preparing_exec_stmt;	/* plan_inval.c */
+extern uint64 pltsql_proc_generation;	/* plan_inval.c */
 extern pltsql_nextval_hook_type prev_pltsql_nextval_hook;
 extern pltsql_resetcache_hook_type prev_pltsql_resetcache_hook;
 

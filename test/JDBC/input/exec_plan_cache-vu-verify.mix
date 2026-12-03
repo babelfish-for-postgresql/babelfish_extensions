@@ -1,4 +1,7 @@
 -- tsql
+SET NOCOUNT ON
+GO
+
 -- EXEC in a loop inside a procedure: OUTPUT and return code correct on every iteration
 EXEC exec_plan_cache_vu_prepare_loop 100
 GO
@@ -48,10 +51,12 @@ SELECT SUM(CASE WHEN v = -1 THEN 1 ELSE 0 END) AS committed_rows,
 FROM exec_plan_cache_vu_prepare_t1
 GO
 
--- Error in the callee caught by TRY/CATCH, then EXEC again with the same plan
+-- Error in the callee caught by TRY/CATCH, then EXEC again with the same plan.
+-- Many iterations: exec_stmt_exec releases the plan refcount that a failed
+-- execution leaves behind, so nothing accumulates on the procedure resowner
 DELETE FROM exec_plan_cache_vu_prepare_t1
 DECLARE @i INT = 1, @errs INT = 0
-WHILE @i <= 10
+WHILE @i <= 1000
 BEGIN
     BEGIN TRY
         EXEC exec_plan_cache_vu_prepare_fail @i
@@ -123,6 +128,10 @@ DROP PROCEDURE sp_exec_plan_cache_vu_prepare
 GO
 EXEC exec_plan_cache_vu_prepare_call_sp
 GO
+CREATE PROCEDURE sp_exec_plan_cache_vu_prepare AS SELECT 'local db again' AS resolved_to
+GO
+EXEC exec_plan_cache_vu_prepare_call_sp
+GO
 USE master
 GO
 DROP DATABASE exec_plan_cache_vu_prepare_db
@@ -130,15 +139,154 @@ GO
 DROP PROCEDURE sp_exec_plan_cache_vu_prepare
 GO
 
+-- RECOMPILE objects are created here rather than in the prepare step because
+-- RECOMPILE is only supported from 16.4 and the prepare step runs on the base
+-- version. Callees report the plan_cache_mode they run under, so that
+-- force_custom_plan can be seen to be in effect on every EXEC.
+CREATE PROCEDURE exec_plan_cache_vu_prepare_recomp WITH RECOMPILE
+AS
+    SELECT CAST(current_setting('plan_cache_mode') AS VARCHAR(30)) AS plan_cache_mode_in_callee
+GO
+CREATE PROCEDURE exec_plan_cache_vu_prepare_call_recomp
+AS
+BEGIN
+    SET NOCOUNT ON
+    DECLARE @i INT = 0
+    WHILE @i < 3
+    BEGIN
+        EXEC exec_plan_cache_vu_prepare_recomp
+        SET @i = @i + 1
+    END
+END
+GO
+CREATE PROCEDURE exec_plan_cache_vu_prepare_call_with_recompile
+AS
+BEGIN
+    SET NOCOUNT ON
+    DECLARE @i INT = 0
+    WHILE @i < 3
+    BEGIN
+        EXEC exec_plan_cache_vu_prepare_plain WITH RECOMPILE
+        SET @i = @i + 1
+    END
+END
+GO
+
+-- Callee created WITH RECOMPILE: force_custom_plan must be in effect on every
+-- iteration (not only the one that built the plan), on a second run of the
+-- caller, and must be reverted once the caller ends
+SELECT CAST(current_setting('plan_cache_mode') AS VARCHAR(30)) AS plan_cache_mode_before
+GO
+EXEC exec_plan_cache_vu_prepare_call_recomp
+GO
+EXEC exec_plan_cache_vu_prepare_call_recomp
+GO
+SELECT CAST(current_setting('plan_cache_mode') AS VARCHAR(30)) AS plan_cache_mode_after
+GO
+
+-- EXEC ... WITH RECOMPILE on a plain callee, repeated
+EXEC exec_plan_cache_vu_prepare_call_with_recompile
+GO
+EXEC exec_plan_cache_vu_prepare_call_with_recompile
+GO
+SELECT CAST(current_setting('plan_cache_mode') AS VARCHAR(30)) AS plan_cache_mode_after
+GO
+
+-- Plain caller of a plain callee: no forced custom plans. Then redefine the
+-- callee WITH RECOMPILE: the caller's saved plan must pick that up
+EXEC exec_plan_cache_vu_prepare_call_plain
+GO
+DROP PROCEDURE exec_plan_cache_vu_prepare_plain
+GO
+CREATE PROCEDURE exec_plan_cache_vu_prepare_plain WITH RECOMPILE
+AS
+    SELECT CAST(current_setting('plan_cache_mode') AS VARCHAR(30)) AS plan_cache_mode_in_callee
+GO
+EXEC exec_plan_cache_vu_prepare_call_plain
+GO
+SELECT CAST(current_setting('plan_cache_mode') AS VARCHAR(30)) AS plan_cache_mode_after
+GO
+
+-- Scalar function via EXEC @rc = func in a loop, then the function is
+-- redefined between two runs of the caller
+EXEC exec_plan_cache_vu_prepare_call_func
+GO
+DROP FUNCTION exec_plan_cache_vu_prepare_f1
+GO
+CREATE FUNCTION exec_plan_cache_vu_prepare_f1 (@a INT)
+RETURNS INT
+AS
+BEGIN
+    RETURN @a * 10
+END
+GO
+EXEC exec_plan_cache_vu_prepare_call_func
+GO
+
+-- A procedure replaced by a scalar function of the same name between two
+-- EXECs of the same caller: the saved CALL plan must be replaced by a SELECT
+-- plan for the function
+CREATE PROCEDURE exec_plan_cache_vu_prepare_pf AS RETURN 7
+GO
+CREATE PROCEDURE exec_plan_cache_vu_prepare_call_pf
+AS
+BEGIN
+    DECLARE @r INT
+    EXEC @r = exec_plan_cache_vu_prepare_pf
+    SELECT @r AS r
+END
+GO
+EXEC exec_plan_cache_vu_prepare_call_pf
+GO
+EXEC exec_plan_cache_vu_prepare_call_pf
+GO
+DROP PROCEDURE exec_plan_cache_vu_prepare_pf
+GO
+CREATE FUNCTION exec_plan_cache_vu_prepare_pf() RETURNS INT AS BEGIN RETURN 42 END
+GO
+EXEC exec_plan_cache_vu_prepare_call_pf
+GO
+DROP PROCEDURE exec_plan_cache_vu_prepare_call_pf
+GO
+DROP FUNCTION exec_plan_cache_vu_prepare_pf
+GO
+
+-- Recursive procedure whose EXEC has an OUTPUT parameter, run twice
+DECLARE @r INT
+EXEC exec_plan_cache_vu_prepare_rec 5, @r OUTPUT
+SELECT @r AS r
+GO
+DECLARE @r INT
+EXEC exec_plan_cache_vu_prepare_rec 5, @r OUTPUT
+SELECT @r AS r
+GO
+
+-- INSERT ... EXEC in a loop inside a procedure, run twice
+EXEC exec_plan_cache_vu_prepare_call_insert_exec 5
+GO
+EXEC exec_plan_cache_vu_prepare_call_insert_exec 5
+GO
+SELECT COUNT(*) AS rows_total, SUM(id) AS sum_id, SUM(v) AS sum_v FROM exec_plan_cache_vu_prepare_t3
+GO
+
 -- Ownership chaining: the user may EXEC only the outer procedure; the inner
 -- EXEC must be allowed through the dbo->dbo chain on every iteration, with
--- the plan built on the first one and reused afterwards
+-- the plan built on the first one and reused afterwards.
+-- Reset the password first: dump/restore recreates logins without one.
+ALTER LOGIN exec_plan_cache_vu_prepare_login WITH PASSWORD = '12345678'
+GO
 -- tsql user=exec_plan_cache_vu_prepare_login password=12345678
 EXEC exec_plan_cache_vu_prepare_chain_outer
 GO
 EXEC exec_plan_cache_vu_prepare_chain_outer
 GO
 EXEC exec_plan_cache_vu_prepare_chain_inner
+GO
+EXEC exec_plan_cache_vu_prepare_chain_outer2
+GO
+EXEC exec_plan_cache_vu_prepare_chain_outer2
+GO
+EXEC exec_plan_cache_vu_prepare_chain_inner2 1, NULL
 GO
 -- tsql
 
@@ -158,4 +306,7 @@ prepst#!#EXEC exec_plan_cache_vu_prepare_inner @a, @b OUTPUT#!#int|-|a|-|1#!#int
 prepst#!#exec#!#int|-|a|-|2#!#int|-|b|-|0
 prepst#!#exec#!#int|-|a|-|3#!#int|-|b|-|0
 SELECT id, v FROM exec_plan_cache_vu_prepare_t1 ORDER BY id
+GO
+
+SET NOCOUNT OFF
 GO
