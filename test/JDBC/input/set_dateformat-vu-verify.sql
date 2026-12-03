@@ -402,3 +402,19 @@ GO
 
 prepst#!#exec#!#VARCHAR|-|s|-|01/02/2026
 GO
+
+-- The same from ymd to ydm, which CONVERT reads.  CAST reads ydm as ymd.
+SET DATEFORMAT ymd
+GO
+
+prepst#!#SELECT CAST('2026/01/02' AS DATETIME) AS literal, CONVERT(DATETIME, ?) AS param#!#VARCHAR|-|s|-|2026/01/02
+GO
+
+SET DATEFORMAT ydm
+GO
+
+prepst#!#exec#!#VARCHAR|-|s|-|2026/01/02
+GO
+
+SET DATEFORMAT mdy
+GO

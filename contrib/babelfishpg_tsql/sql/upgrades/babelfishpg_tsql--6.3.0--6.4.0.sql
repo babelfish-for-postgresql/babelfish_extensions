@@ -1317,8 +1317,8 @@ EXCEPTION
 
     WHEN character_not_in_repertoire THEN
         RAISE USING MESSAGE := 'This session''s YDM date format is not supported when converting from this character string format to date, time, datetime2 or datetimeoffset. Change the session''s date format or provide a style to the explicit conversion.',
-                    DETAIL := 'Use of incorrect DATE_FORMAT constant value regarding string format parameter during conversion process.',
-                    HINT := 'Change DATE_FORMAT constant to one of these values: MDY|DMY|DYM, recompile function and try again.';
+                    DETAIL := 'Use of the ydm session date format during conversion process.',
+                    HINT := 'Use SET DATEFORMAT mdy, dmy or ymd, or provide a style to the conversion, and try again.';
 
     WHEN invalid_escape_sequence THEN
         RAISE USING MESSAGE := pg_catalog.format('Invalid CONVERSION_LANG constant value - ''%s''. Allowed values are: ''English'', ''Deutsch'', etc.',

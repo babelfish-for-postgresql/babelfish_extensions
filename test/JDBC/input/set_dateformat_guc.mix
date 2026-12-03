@@ -63,8 +63,18 @@ GO
 INSERT INTO set_dateformat_guc_t VALUES (1, '01/02/2026'), (2, '13/02/2026');
 GO
 
--- A configuration reload must not change the date order
+-- tsql password=12345678;applicationName=set_dateformat_guc_reload
+-- A configuration reload must not change the date order.  This session has not
+-- set DateStyle, so it takes DateStyle from the configuration file, and the
+-- reload sets DateStyle again.
+SELECT source FROM pg_settings WHERE name = 'DateStyle';
+GO
+
 SET DATEFORMAT dmy;
+GO
+
+CREATE TABLE set_dateformat_guc_reload (load_time VARCHAR(50));
+INSERT INTO set_dateformat_guc_reload SELECT CAST(pg_conf_load_time() AS VARCHAR(50));
 GO
 
 -- psql
@@ -74,9 +84,17 @@ GO
 SELECT pg_sleep(1);
 GO
 
--- tsql
+-- tsql password=12345678;applicationName=set_dateformat_guc_reload
+-- A session applies a reload before its next statement, so this shows whether
+-- the reload reached the session in time
+SELECT CASE WHEN CAST(pg_conf_load_time() AS VARCHAR(50)) <> load_time THEN 'reloaded' ELSE 'not reloaded' END AS reload FROM set_dateformat_guc_reload;
 SELECT id, CAST(s AS DATE) AS cast_date, CONVERT(DATE, s) AS convert_date, current_setting('babelfishpg_tsql.dateformat') AS dateformat FROM set_dateformat_guc_t ORDER BY id;
 GO
+
+DROP TABLE set_dateformat_guc_reload;
+GO
+
+-- tsql
 
 -- A parallel worker takes the date order of the leader, even if the escape
 -- hatch has changed since an unsupported order was accepted
@@ -242,6 +260,41 @@ GO
 
 DROP TABLE set_dateformat_guc_fi;
 DROP TABLE set_dateformat_guc_fi2;
+GO
+
+-- A folded string constant still compares in the collation of the column
+CREATE TABLE set_dateformat_guc_cs (id INT, c VARCHAR(10) COLLATE Latin1_General_CS_AS);
+GO
+
+INSERT INTO set_dateformat_guc_cs VALUES (1, 'ab'), (2, 'AB'), (3, 'aB');
+GO
+
+CREATE INDEX set_dateformat_guc_cs_cast ON set_dateformat_guc_cs (id) WHERE c = CAST(N'aB' AS VARCHAR(10));
+GO
+
+CREATE INDEX set_dateformat_guc_cs_upper ON set_dateformat_guc_cs (id) WHERE c = UPPER(N'ab');
+GO
+
+-- psql
+SELECT pg_get_expr(i.indpred, i.indrelid) AS predicate
+FROM pg_index i JOIN pg_class t ON t.oid = i.indrelid
+WHERE t.relname = 'set_dateformat_guc_cs'
+ORDER BY 1;
+GO
+
+-- tsql
+DECLARE @x VARCHAR(10) = (SELECT set_config('enable_seqscan', 'off', false));
+GO
+
+SELECT id FROM set_dateformat_guc_cs WHERE c = CAST(N'aB' AS VARCHAR(10)) ORDER BY id;
+SELECT id FROM set_dateformat_guc_cs WHERE c = UPPER(N'ab') ORDER BY id;
+GO
+
+DECLARE @v VARCHAR(10) = (SELECT reset_val FROM pg_settings WHERE name = 'enable_seqscan');
+DECLARE @x VARCHAR(10) = (SELECT set_config('enable_seqscan', @v, false));
+GO
+
+DROP TABLE set_dateformat_guc_cs;
 GO
 
 -- Known difference from T-SQL, where SET LANGUAGE also sets the date order of

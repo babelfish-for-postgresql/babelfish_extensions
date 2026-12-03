@@ -766,6 +766,8 @@ wrap_assign_datestyle(void)
 	datestyle = (struct config_string *) find_option("datestyle", false, false, ERROR);
 	if (datestyle->gen.vartype != PGC_STRING)
 		elog(ERROR, "DateStyle is not a string setting");
+	if (datestyle->assign_hook == pltsql_assign_datestyle)
+		return;
 	datestyle_date_order = DateOrder;
 	prev_assign_datestyle = datestyle->assign_hook;
 	datestyle->assign_hook = pltsql_assign_datestyle;
