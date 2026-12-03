@@ -574,6 +574,21 @@ _sp_getapplock_internal(char *resource, char *lockmode,
 			ApplockPrintMessage("You attempted to acquire a transactional application lock without an active transaction.");
 		return -999;
 	}
+
+	/*
+	 * Reject an out-of-range @LockTimeout before taking a reference on the
+	 * global cache entry. Valid values are -1 (wait forever), 0 (no wait), a
+	 * positive number of milliseconds, and -99, the procedure's default that
+	 * means "keep the session lock_timeout". As in T-SQL, the call returns
+	 * -999 and the batch continues.
+	 */
+	if (timeout < -1 && timeout != -99)
+	{
+		if (!suppress_warning)
+			ApplockPrintMessage("An invalid application lock time-out was passed to xp_userlock.");
+		return -999;
+	}
+
 	if ((key = ApplockGetUsableKey(resource)) < 0)
 	{
 		if (!suppress_warning)
