@@ -152,33 +152,15 @@ prepare_stmt_exec(PLtsql_execstate *estate, PLtsql_function *func, PLtsql_stmt_e
 	is_stmt_scalar_func = is_exec_stmt_on_scalar_func(expr->query, &first_arg_location, &new_params);
 	MemoryContextSwitchTo(oldcontext);
 
-	/*
-	 * Let pltsql_add_guc_plan() know that the plan being completed belongs
-	 * to an EXEC statement, so that it is invalidated whenever a procedure
-	 * is created, altered or dropped (see plan_inval.c).
-	 */
-	pltsql_preparing_exec_stmt = true;
-	PG_TRY();
+	if (is_stmt_scalar_func)
 	{
-		if (is_stmt_scalar_func)
-		{
-			prepare_select_plan_for_scalar_func(estate, expr, first_arg_location, new_params);
-		}
-		else
-		{
-			/*
-			 * keepplan is false only when there is no procedure-lifespan
-			 * resowner to hold the plan's refcount in a nonatomic context
-			 * (see exec_stmt_exec).
-			 */
-			exec_prepare_plan(estate, expr, 0, keepplan);
-		}
+		prepare_select_plan_for_scalar_func(estate, expr, first_arg_location, new_params);
 	}
-	PG_FINALLY();
+	else
 	{
-		pltsql_preparing_exec_stmt = false;
+		/* keepplan is false if no resowner can hold the plan */
+		exec_prepare_plan(estate, expr, 0, keepplan);
 	}
-	PG_END_TRY();
 
 	/*
 	 * Force target to be recalculated whenever the plan changes, in case the

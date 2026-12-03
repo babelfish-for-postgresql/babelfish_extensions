@@ -7328,11 +7328,7 @@ pltsql_call_handler(PG_FUNCTION_ARGS)
 		/* Mark the function as busy, so it can't be deleted from under us */
 		func->use_count++;
 
-		/*
-		 * If we'll need a procedure-lifespan resowner to execute any EXEC
-		 * statements, create it now.  It is not tied to any parent, so it is
-		 * released in the PG_FINALLY block below on every exit path.
-		 */
+		/* Holds EXEC plan refcounts; released in PG_FINALLY below. */
 		if (nonatomic && func->requires_procedure_resowner)
 			procedure_resowner =
 				ResourceOwnerCreate(NULL, "PL/tsql procedure resources");
@@ -7569,11 +7565,7 @@ pltsql_inline_handler(PG_FUNCTION_ARGS)
 	else
 		simple_eval_estate = CreateExecutorState();
 
-	/*
-	 * If we'll need a procedure-lifespan resowner to execute any EXEC
-	 * statements, create it now.  It is not tied to any parent, so it must be
-	 * released on every exit path below.
-	 */
+	/* Holds EXEC plan refcounts; released on every exit path below. */
 	if (nonatomic && func->requires_procedure_resowner)
 		procedure_resowner =
 			ResourceOwnerCreate(NULL, "PL/tsql procedure resources");

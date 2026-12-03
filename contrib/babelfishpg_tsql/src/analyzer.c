@@ -200,10 +200,8 @@ analyzer_return_act(Walker_context *ctx, PLtsql_stmt_return *stmt)
 }
 
 /*
- * An EXEC statement keeps its plan across executions.  When the function
- * runs in a nonatomic context the plan refcount must be held by a
- * procedure-lifespan resource owner (see exec_stmt_exec), so remember that
- * one will be needed.
+ * EXEC keeps its plan, which needs a procedure resowner in a nonatomic
+ * context (see exec_stmt_exec).
  */
 static bool
 analyzer_exec_act(Walker_context *ctx, PLtsql_stmt_exec *stmt)

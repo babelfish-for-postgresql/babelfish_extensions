@@ -17,6 +17,7 @@ GO
 CREATE PROCEDURE exec_plan_cache_vu_prepare_loop @n INT
 AS
 BEGIN
+    SET NOCOUNT ON
     DECLARE @i INT = 1, @out INT, @rc INT, @sum INT = 0
     WHILE @i <= @n
     BEGIN
@@ -43,6 +44,7 @@ GO
 CREATE PROCEDURE exec_plan_cache_vu_prepare_commit_loop @n INT
 AS
 BEGIN
+    SET NOCOUNT ON
     DECLARE @i INT = 1
     WHILE @i <= @n
     BEGIN
@@ -80,6 +82,7 @@ GO
 CREATE PROCEDURE exec_plan_cache_vu_prepare_l1 @x INT OUTPUT
 AS
 BEGIN
+    SET NOCOUNT ON
     DECLARE @i INT = 0
     WHILE @i < 10
     BEGIN
@@ -116,6 +119,74 @@ BEGIN
 END
 GO
 
+-- Callee that reports the plan_cache_mode it runs under; it is redefined
+-- WITH RECOMPILE in the verify step (RECOMPILE needs 16.4 or later, so the
+-- RECOMPILE objects themselves are created there, on the target version)
+CREATE PROCEDURE exec_plan_cache_vu_prepare_plain
+AS
+    SELECT CAST(current_setting('plan_cache_mode') AS VARCHAR(30)) AS plan_cache_mode_in_callee
+GO
+
+-- plain caller of a plain callee; the callee is later redefined WITH RECOMPILE
+CREATE PROCEDURE exec_plan_cache_vu_prepare_call_plain
+AS
+BEGIN
+    SET NOCOUNT ON
+    DECLARE @i INT = 0
+    WHILE @i < 3
+    BEGIN
+        EXEC exec_plan_cache_vu_prepare_plain
+        SET @i = @i + 1
+    END
+END
+GO
+
+-- Scalar function executed with EXEC @rc = func, in a loop inside a procedure
+CREATE FUNCTION exec_plan_cache_vu_prepare_f1 (@a INT)
+RETURNS INT
+AS
+BEGIN
+    RETURN @a + 1
+END
+GO
+
+CREATE PROCEDURE exec_plan_cache_vu_prepare_call_func
+AS
+BEGIN
+    SET NOCOUNT ON
+    DECLARE @i INT = 1, @rc INT, @sum INT = 0
+    WHILE @i <= 10
+    BEGIN
+        EXEC @rc = exec_plan_cache_vu_prepare_f1 @i
+        SET @sum = @sum + @rc
+        SET @i = @i + 1
+    END
+    SELECT @sum AS sum_rc
+END
+GO
+
+-- INSERT ... EXEC in a loop inside a procedure
+CREATE TABLE exec_plan_cache_vu_prepare_t3 (id INT, v INT)
+GO
+
+CREATE PROCEDURE exec_plan_cache_vu_prepare_rows @n INT
+AS
+    SELECT @n AS id, @n * 2 AS v
+GO
+
+CREATE PROCEDURE exec_plan_cache_vu_prepare_call_insert_exec @n INT
+AS
+BEGIN
+    SET NOCOUNT ON
+    DECLARE @i INT = 1
+    WHILE @i <= @n
+    BEGIN
+        INSERT INTO exec_plan_cache_vu_prepare_t3 EXEC exec_plan_cache_vu_prepare_rows @i
+        SET @i = @i + 1
+    END
+END
+GO
+
 -- Ownership chaining: a login with EXECUTE on the outer procedure only
 CREATE LOGIN exec_plan_cache_vu_prepare_login WITH PASSWORD = '12345678'
 GO
@@ -128,6 +199,7 @@ GO
 CREATE PROCEDURE exec_plan_cache_vu_prepare_chain_outer
 AS
 BEGIN
+    SET NOCOUNT ON
     DECLARE @i INT = 0
     WHILE @i < 3
     BEGIN
@@ -137,6 +209,41 @@ BEGIN
 END
 GO
 GRANT EXECUTE ON exec_plan_cache_vu_prepare_chain_outer TO exec_plan_cache_vu_prepare_user
+GO
+-- Same, with parameters and an OUTPUT parameter on the inner EXEC
+CREATE PROCEDURE exec_plan_cache_vu_prepare_chain_inner2 @a INT, @b INT OUTPUT
+AS
+    SET @b = @a * 2
+GO
+CREATE PROCEDURE exec_plan_cache_vu_prepare_chain_outer2
+AS
+BEGIN
+    SET NOCOUNT ON
+    DECLARE @i INT = 1, @o INT, @s INT = 0
+    WHILE @i <= 3
+    BEGIN
+        EXEC exec_plan_cache_vu_prepare_chain_inner2 @i, @o OUTPUT
+        SET @s = @s + @o
+        SET @i = @i + 1
+    END
+    SELECT @s AS sum_out
+END
+GO
+GRANT EXECUTE ON exec_plan_cache_vu_prepare_chain_outer2 TO exec_plan_cache_vu_prepare_user
+GO
+-- Recursive procedure whose EXEC has an OUTPUT parameter
+CREATE PROCEDURE exec_plan_cache_vu_prepare_rec @n INT, @acc INT OUTPUT
+AS
+BEGIN
+    IF @n <= 0
+    BEGIN
+        SET @acc = 0
+        RETURN
+    END
+    DECLARE @sub INT, @m INT = @n - 1
+    EXEC exec_plan_cache_vu_prepare_rec @m, @sub OUTPUT
+    SET @acc = @sub + @n
+END
 GO
 
 -- Trigger that EXECs a procedure for each statement
