@@ -479,8 +479,9 @@ guc_check_dml(PlannedStmt *pstmt)
  *
  * Only reached when the session's SET options differ from the ones the stored
  * value was computed under; see persisted_col_planner_rewrite().  Matches only
- * Vars at the current query level - nested Query nodes are left alone, since
- * subquery_planner() invokes the hook again for each of them.
+ * Vars at the current query level have varlevelsup zero.  For correlated
+ * references inside nested queries, sublevels_up tracks the nesting depth so
+ * the outer Var and every Var in its replacement keep the correct query level.
  */
 static Node *
 query_rewrite_helper(Node *node, void *context)
@@ -491,13 +492,34 @@ query_rewrite_helper(Node *node, void *context)
         return NULL;
 
     if (IsA(node, Query))
-        return node;
+    {
+        Query *query;
+
+        ctx->sublevels_up++;
+        query = query_tree_mutator((Query *) node,
+                                   query_rewrite_helper,
+                                   context,
+                                   QTW_DONT_COPY_QUERY);
+        ctx->sublevels_up--;
+
+        return (Node *) query;
+    }
 
     if (IsA(node, Var))
     {
         Var *v = (Var *) node;
-        if (v->varno == ctx->varno && v->varattno == ctx->varattno && v->varlevelsup == 0)
-            return copyObject(ctx->expr);
+
+        if (v->varno == ctx->varno &&
+            v->varattno == ctx->varattno &&
+            v->varlevelsup == ctx->sublevels_up)
+        {
+            Node *replacement = copyObject(ctx->expr);
+
+            if (ctx->sublevels_up > 0)
+                IncrementVarSublevelsUp(replacement, ctx->sublevels_up, 0);
+
+            return replacement;
+        }
         return node;
     }
 
@@ -541,6 +563,7 @@ query_rewrite_persisted(Query *parse)
 
             ctx.varno = rindex;
             ctx.varattno = attr->attnum;
+            ctx.sublevels_up = 0;
             ctx.expr = expr_generated;
 
             query_tree_mutator(parse, query_rewrite_helper, &ctx, QTW_DONT_COPY_QUERY);
