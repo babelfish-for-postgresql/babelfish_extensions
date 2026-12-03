@@ -28,6 +28,7 @@ typedef struct
 {
     int   varno;
     int   varattno;
+    int   sublevels_up;
     Node  *expr;
 } RewriteCtx;
 
