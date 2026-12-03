@@ -697,3 +697,4 @@ sp_helpdb-upgrade
 sysdatabases-wrapper-deps
 sys-rand
 alter-table-alter-column-collate
+exec_plan_cache
