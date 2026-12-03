@@ -168,6 +168,7 @@ static bool pltsql_truncate_identifier(char *ident, int len, bool warn);
 static Name pltsql_cstr_to_name(char *s, int len);
 extern void pltsql_add_guc_plan(CachedPlanSource *plansource);
 extern bool pltsql_check_guc_plan(CachedPlanSource *plansource);
+extern void pltsql_proc_cache_callback(Datum arg, int cacheid, uint32 hashvalue);
 bool		pltsql_function_as_checker(const char *lang, List *as, char **prosrc_str_p, char **probin_str_p);
 extern void pltsql_function_probin_writer(CreateFunctionStmt *stmt, Oid languageOid, char **probin_str_p);
 extern void pltsql_function_probin_reader(ParseState *pstate, List *fargs, Oid *actual_arg_types, Oid *declared_arg_types, Oid funcid);
@@ -6984,6 +6985,8 @@ _PG_init(void)
 
 	prev_plansource_revalidate_hook = plansource_revalidate_hook;
 	plansource_revalidate_hook = pltsql_check_guc_plan;
+	/* saved EXEC plans are invalidated when any procedure changes */
+	CacheRegisterSyscacheCallback(PROCOID, pltsql_proc_cache_callback, (Datum) 0);
 
 	prev_planner_node_transformer_hook = planner_node_transformer_hook;
 	planner_node_transformer_hook = pltsql_planner_node_transformer;
@@ -7274,6 +7277,8 @@ pltsql_call_handler(PG_FUNCTION_ARGS)
 	bool 		send_error = false;
 	char 		*saved_search_path = MemoryContextStrdup(TopMemoryContext, namespace_search_path);
 	int16		saved_dbid = get_cur_db_id();
+	/* assigned inside PG_TRY and read in PG_FINALLY, hence volatile */
+	ResourceOwner volatile procedure_resowner = NULL;
 
 	nonatomic = support_tsql_trans ||
 		(fcinfo->context &&
@@ -7323,6 +7328,15 @@ pltsql_call_handler(PG_FUNCTION_ARGS)
 		/* Mark the function as busy, so it can't be deleted from under us */
 		func->use_count++;
 
+		/*
+		 * If we'll need a procedure-lifespan resowner to execute any EXEC
+		 * statements, create it now.  It is not tied to any parent, so it is
+		 * released in the PG_FINALLY block below on every exit path.
+		 */
+		if (nonatomic && func->requires_procedure_resowner)
+			procedure_resowner =
+				ResourceOwnerCreate(NULL, "PL/tsql procedure resources");
+
 		save_nestlevel = pltsql_new_guc_nest_level();
 		scope_level = pltsql_new_scope_identity_nest_level();
 
@@ -7350,7 +7364,8 @@ pltsql_call_handler(PG_FUNCTION_ARGS)
 				{
 					pltsql_trigger_depth++;
 					retval = PointerGetDatum(pltsql_exec_trigger(func,
-																 (TriggerData *) fcinfo->context));
+																 (TriggerData *) fcinfo->context,
+																 procedure_resowner));
 					pltsql_trigger_depth = save_pltsql_trigger_depth;
 				}
 			}
@@ -7361,7 +7376,8 @@ pltsql_call_handler(PG_FUNCTION_ARGS)
 				retval = (Datum) 0;
 			}
 			else
-				retval = pltsql_exec_function(func, fcinfo, NULL, false);
+				retval = pltsql_exec_function(func, fcinfo, NULL,
+											  procedure_resowner, false);
 
 			set_procid(prev_procid);
 		}
@@ -7400,6 +7416,13 @@ pltsql_call_handler(PG_FUNCTION_ARGS)
 		sql_dialect = saved_dialect;
 		pltsql_check_search_path = true;
 
+		/* Be sure to release the procedure resowner if any */
+		if (procedure_resowner)
+		{
+			ReleaseAllPlanCacheRefsInOwner(procedure_resowner);
+			ResourceOwnerDelete(procedure_resowner);
+		}
+
 		/* If func is NULL then we have encountered a parser error. */
 		if (!func)
 			terminate_batch(true /* send_error */ , true /* compile_error */ , current_spi_stack_depth);
@@ -7437,6 +7460,7 @@ pltsql_inline_handler(PG_FUNCTION_ARGS)
 	FunctionCallInfo fake_fcinfo = palloc0(SizeForFunctionCallInfo(nargs));
 	bool		nonatomic;
 	bool		support_tsql_trans = pltsql_support_tsql_transactions();
+	ResourceOwner procedure_resowner = NULL;
 
 	/*
 	 * FIXME: We leak sp_describe_first_result_set_inprogress if CREATE VIEW
@@ -7545,6 +7569,15 @@ pltsql_inline_handler(PG_FUNCTION_ARGS)
 	else
 		simple_eval_estate = CreateExecutorState();
 
+	/*
+	 * If we'll need a procedure-lifespan resowner to execute any EXEC
+	 * statements, create it now.  It is not tied to any parent, so it must be
+	 * released on every exit path below.
+	 */
+	if (nonatomic && func->requires_procedure_resowner)
+		procedure_resowner =
+			ResourceOwnerCreate(NULL, "PL/tsql procedure resources");
+
 	/* And run the function */
 	PG_TRY();
 	{
@@ -7556,11 +7589,19 @@ pltsql_inline_handler(PG_FUNCTION_ARGS)
 			ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE),
 							errmsg("The parameterized query expects %d number of parameters, but %d were supplied", func->fn_nargs, fake_fcinfo->nargs)));
 
-		retval = pltsql_exec_function(func, fake_fcinfo, simple_eval_estate, codeblock->atomic);
+		retval = pltsql_exec_function(func, fake_fcinfo, simple_eval_estate,
+									  procedure_resowner, codeblock->atomic);
 		fcinfo->isnull = false;
 	}
 	PG_CATCH();
 	{
+		/* Be sure to release the procedure resowner if any */
+		if (procedure_resowner)
+		{
+			ReleaseAllPlanCacheRefsInOwner(procedure_resowner);
+			ResourceOwnerDelete(procedure_resowner);
+		}
+
 		/*
 		 * We need to clean up what would otherwise be long-lived resources
 		 * accumulated by the failed DO block, principally cached plans for
@@ -7590,6 +7631,13 @@ pltsql_inline_handler(PG_FUNCTION_ARGS)
 		return retval;
 	}
 	PG_END_TRY();
+
+	/* Be sure to release the procedure resowner if any */
+	if (procedure_resowner)
+	{
+		ReleaseAllPlanCacheRefsInOwner(procedure_resowner);
+		ResourceOwnerDelete(procedure_resowner);
+	}
 
 	/* Function should now have no remaining use-counts ... */
 	func->use_count--;

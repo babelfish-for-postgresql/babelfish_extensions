@@ -14,6 +14,7 @@ static bool analyzer_label_act(Walker_context *ctx, PLtsql_stmt_label *stmt);
 static bool analyzer_while_act(Walker_context *ctx, PLtsql_stmt_while *stmt);
 static bool analyzer_exit_act(Walker_context *ctx, PLtsql_stmt_exit *stmt);
 static bool analyzer_return_act(Walker_context *ctx, PLtsql_stmt_return *stmt);
+static bool analyzer_exec_act(Walker_context *ctx, PLtsql_stmt_exec *stmt);
 
 /***********************************************************************************
  *                          ANALYZER CONTEXT
@@ -28,6 +29,9 @@ typedef struct
 	DynaVec    *trycatch_info_stack;	/* current nesting stmt_try_catch */
 	DynaVec    *loop_stack;		/* current nesting loops */
 	DynaVec    *gotos;			/* store all user input goto stmts */
+
+	/* function being analyzed */
+	PLtsql_function *func;
 
 	/* compile context */
 	CompileContext *cmpl_ctx;
@@ -53,6 +57,7 @@ make_analyzer_context(CompileContext *cmpl_ctx)
 	walker->while_act = &analyzer_while_act;
 	walker->exit_act = &analyzer_exit_act;
 	walker->return_act = &analyzer_return_act;
+	walker->exec_act = &analyzer_exec_act;
 
 	/* Extra context */
 	walker->extra_ctx = (void *) analyzer;
@@ -194,6 +199,21 @@ analyzer_return_act(Walker_context *ctx, PLtsql_stmt_return *stmt)
 	return stmt_walker((PLtsql_stmt *) stmt, &general_walker_func, ctx);
 }
 
+/*
+ * An EXEC statement keeps its plan across executions.  When the function
+ * runs in a nonatomic context the plan refcount must be held by a
+ * procedure-lifespan resource owner (see exec_stmt_exec), so remember that
+ * one will be needed.
+ */
+static bool
+analyzer_exec_act(Walker_context *ctx, PLtsql_stmt_exec *stmt)
+{
+	AnalyzerContext *analyzer_ctx = (AnalyzerContext *) ctx->extra_ctx;
+
+	analyzer_ctx->func->requires_procedure_resowner = true;
+	return stmt_walker((PLtsql_stmt *) stmt, &general_walker_func, ctx);
+}
+
 /***********************************************************************************
  *                          CHECKING FUNCTIONS
  **********************************************************************************/
@@ -319,6 +339,10 @@ analyze(PLtsql_function *func, CompileContext *cmpl_ctx)
 
 	walker = make_analyzer_context(cmpl_ctx);
 	analyzer_ctx = (AnalyzerContext *) walker->extra_ctx;
+	analyzer_ctx->func = func;
+
+	/* derived below by analyzer_exec_act */
+	func->requires_procedure_resowner = false;
 
 	PG_TRY();
 	{

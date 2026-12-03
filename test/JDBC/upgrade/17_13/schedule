@@ -698,3 +698,4 @@ sysdatabases-wrapper-deps
 sys-rand
 alter-table-alter-column-collate
 babel_collation_latin1_general_versioned
+exec_plan_cache
