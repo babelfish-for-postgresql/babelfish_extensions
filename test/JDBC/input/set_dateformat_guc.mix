@@ -276,8 +276,12 @@ CREATE INDEX set_dateformat_guc_cs_upper ON set_dateformat_guc_cs (id) WHERE c =
 GO
 
 -- psql
-SELECT pg_get_expr(i.indpred, i.indrelid) AS predicate
+-- Under a non-default database collation the constant prints with a COLLATE
+-- clause, so strip it and check the stored comparison collation instead.
+SELECT regexp_replace(pg_get_expr(i.indpred, i.indrelid), ' COLLATE [^)]*', '') AS predicate,
+       (regexp_match(i.indpred::text, ':inputcollid (\d+)'))[1]::oid = a.attcollation AS column_collation
 FROM pg_index i JOIN pg_class t ON t.oid = i.indrelid
+JOIN pg_attribute a ON a.attrelid = t.oid AND a.attname = 'c'
 WHERE t.relname = 'set_dateformat_guc_cs'
 ORDER BY 1;
 GO
