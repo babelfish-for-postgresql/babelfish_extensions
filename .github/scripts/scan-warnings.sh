@@ -19,6 +19,9 @@ extract_and_classify_warnings() {
             *"role"*"has not been granted membership"*|*"permission denied"*|*"transaction left non-empty SPI stack"*|*"cast will be ignored because the source data type is a domain"*|*"Query parsing failed using SLL parser mode but succeeded with LL mode"*|*"Using the TDS Foreign data wrapper (tds_fdw) as provider"*|*"Ignoring @provstr argument value"*|*"Product version setting by babelfishpg_tds.product_version GUC will have no effect on @@VERSION"*|*"no privileges could be revoked for"*|*"could not convert locale name"*|*"you don't own a lock of type"*|*"precision reduced to maximum allowed"*|*"WITH TIME ZONE precision reduced to maximum allowed"*|*"no privileges were granted for"*|*"parameter cannot be null"*|*"babelfishpg_tds.product_version cannot be set"*|*"could not convert locale name"*|*"This function has been deprecated and will no longer drop all users."*|*"cannot add relations to publication:"*|*"NUMERIC or DECIMAL type is cast to BIGINT"*|*"Applock resource"*"unavailable"*|*"Applock request for"*"timed out"*)
                 # These warnings are expected and will be ignored
                 ;;
+            *"An invalid application lock time-out was passed to xp_userlock"*)
+                # sp_getapplock with an out-of-range @LockTimeout (test sp_getapplock-invalid-locktimeout)
+                ;;
             *)
                 echo "OTHER_WARNING: $line"
                 ;;
