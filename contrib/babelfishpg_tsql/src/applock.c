@@ -17,7 +17,6 @@
 #include "storage/lmgr.h"
 #include "utils/builtins.h"
 #include "utils/guc.h"
-#include "utils/timeout.h"
 
 PG_FUNCTION_INFO_V1(sp_getapplock_function);
 PG_FUNCTION_INFO_V1(sp_releaseapplock_function);
@@ -544,8 +543,8 @@ ApplockGetUsableKey(char *resource)
  * -999: lock request attempt failed.
  * 1: lock acquired successfully but after waiting.
  * -1: timed out.
- * -2: lock request canceled.
  * -3: lock request was chosen as a deadlock victim.
+ * Other errors (e.g. query cancel) are re-thrown.
  */
 static int
 _sp_getapplock_internal(char *resource, char *lockmode,
@@ -560,8 +559,8 @@ _sp_getapplock_internal(char *resource, char *lockmode,
 	bool		lock_timeout_occurred = false;
 	bool		no_wait = false;
 	AppLockCacheEnt *entry;
-	volatile TimestampTz start_time;
 	AppLockModeNode *node;
+	MemoryContext oldcontext = CurrentMemoryContext;
 
 	/* a few sanity checks */
 	ApplockCheckParallelMode(suppress_warning);
@@ -575,6 +574,21 @@ _sp_getapplock_internal(char *resource, char *lockmode,
 			ApplockPrintMessage("You attempted to acquire a transactional application lock without an active transaction.");
 		return -999;
 	}
+
+	/*
+	 * Reject an out-of-range @LockTimeout before taking a reference on the
+	 * global cache entry. Valid values are -1 (wait forever), 0 (no wait), a
+	 * positive number of milliseconds, and -99, the procedure's default that
+	 * means "keep the session lock_timeout". As in T-SQL, the call returns
+	 * -999 and the batch continues.
+	 */
+	if (timeout < -1 && timeout != -99)
+	{
+		if (!suppress_warning)
+			ApplockPrintMessage("An invalid application lock time-out was passed to xp_userlock.");
+		return -999;
+	}
+
 	if ((key = ApplockGetUsableKey(resource)) < 0)
 	{
 		if (!suppress_warning)
@@ -597,7 +611,6 @@ _sp_getapplock_internal(char *resource, char *lockmode,
 	cur_timeout = atoi(GetConfigOption("lock_timeout", false, false));
 	ApplockSetLockTimeout(timeout);
 
-	start_time = GetCurrentTimestamp();
 	/* finally, attempt to acquire the lock. */
 	PG_TRY();
 	{
@@ -612,6 +625,8 @@ _sp_getapplock_internal(char *resource, char *lockmode,
 	}
 	PG_CATCH();
 	{
+		int			sqlerrcode;
+
 		/*
 		 * Exceptions during lock acquiring. This could be timeout, deadlock
 		 * or other failures. Note that we have to return something here
@@ -619,6 +634,8 @@ _sp_getapplock_internal(char *resource, char *lockmode,
 		 * won't be able to get the return code as defined in TSQL standard.
 		 * Therefore, we unfortunately can't print PG's nice deadlock report.
 		 */
+		MemoryContextSwitchTo(oldcontext);
+		sqlerrcode = geterrcode();
 
 		/* Un-referencing the global cache entry associated with this key. */
 		ApplockUnrefGlobalCache(key);
@@ -626,19 +643,26 @@ _sp_getapplock_internal(char *resource, char *lockmode,
 		/*
 		 * Did timeout occur?
 		 *
-		 * NB: ERRCODE_LOCK_NOT_AVAILABLE is not just for timeout, so we have
-		 * to check the elapse time to really make sure. Also, although
-		 * get_timeout_indicator(LOCK_TIMEOUT, if_reset) can check the same
-		 * but when timeout happens, ProcessInterrupts() always reset the
-		 * indicator, thus we have to use another way.
+		 * ERRCODE_LOCK_NOT_AVAILABLE comes from the no-wait attempt above or
+		 * from lock_timeout ending the wait. Report a timeout only when this
+		 * call set lock_timeout itself (timeout > 0); an expiry of the
+		 * session lock timeout (timeout omitted) stays -999, as before. Do
+		 * not compare timestamps here: the timeout can be armed in the same
+		 * microsecond as a start time read before LockAcquire().
 		 */
-		lock_timeout_occurred = timeout >= 0 &&
-			get_timeout_finish_time(LOCK_TIMEOUT)
-			- start_time > (int64) timeout * 1e3 &&
-			geterrcode() == ERRCODE_LOCK_NOT_AVAILABLE;
+		lock_timeout_occurred = timeout > 0 &&
+			sqlerrcode == ERRCODE_LOCK_NOT_AVAILABLE;
 
 		/* reset timeout back */
 		ApplockSetLockTimeout(cur_timeout);
+
+		/* Not a lock failure (e.g. query cancel): stop the batch. */
+		if (sqlerrcode != ERRCODE_LOCK_NOT_AVAILABLE &&
+			sqlerrcode != ERRCODE_T_R_DEADLOCK_DETECTED)
+			PG_RE_THROW();
+
+		/* Lock failure is reported via the return code. */
+		FlushErrorState();
 
 		if (lock_timeout_occurred)
 		{
@@ -647,29 +671,18 @@ _sp_getapplock_internal(char *resource, char *lockmode,
 			return -1;
 		}
 		/* Not timed out, but it's still due to lock unavailable. */
-		else if (geterrcode() == ERRCODE_LOCK_NOT_AVAILABLE)
+		else if (sqlerrcode == ERRCODE_LOCK_NOT_AVAILABLE)
 		{
 			if (!suppress_warning)
 				ApplockPrintMessage("Applock resource \'%s\' unavailable", resource);
 			return -999;
 		}
 		/* Did deadlock occur? */
-		else if (geterrcode() == ERRCODE_T_R_DEADLOCK_DETECTED)
+		else
 		{
 			if (!suppress_warning)
 				ApplockPrintMessage("Deadlock detected in applock request for \'%s\' ", resource);
 			return -3;
-		}
-
-		/*
-		 * Regard all other exceptions as lock request being canceled (e.g.
-		 * the calling query was interrupted and terminated.)
-		 */
-		else
-		{
-			if (!suppress_warning)
-				ApplockPrintMessage("Applock request for \'%s\' is canceled", resource);
-			return -2;
 		}
 	}
 	PG_END_TRY();
@@ -909,8 +922,8 @@ APPLOCK_TEST(PG_FUNCTION_ARGS)
 	/*
 	 * Pass the arguments and a time out of 0 (no wait) to the internal
 	 * getapplock function. Suppress the warning messages as they would be
-	 * normal during testing a lock. If anything happened besides having
-	 * acquired the lock successfully, just return 0.
+	 * normal during testing a lock. If the lock could not be acquired, just
+	 * return 0; any other error (e.g. a query cancel) is raised.
 	 */
 	if (_sp_getapplock_internal(resource, lockmode, lockowner, 0, dbprincipal, true) != 0)
 		PG_RETURN_INT32(0);
