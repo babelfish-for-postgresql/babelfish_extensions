@@ -863,7 +863,6 @@ CREATE OR REPLACE VIEW information_schema_tsql.routines AS
 
        FROM sys.pg_namespace_ext nc LEFT JOIN sys.babelfish_namespace_ext ext ON nc.nspname = ext.nspname,
             pg_proc p inner join sys.schemas sch on sch.schema_id = p.pronamespace
-	    inner join sys.all_objects ao on ao.object_id = CAST(p.oid AS INT)
 		LEFT JOIN sys.babelfish_function_ext f ON p.proname = f.funcname AND sch.schema_id::regnamespace::name = f.nspname
 			AND sys.babelfish_get_pltsql_function_signature(p.oid) = f.funcsignature COLLATE "C",
             pg_language l,
@@ -890,7 +889,29 @@ CREATE OR REPLACE VIEW information_schema_tsql.routines AS
 	    AND p.prolang = l.oid
             AND p.prorettype = t.oid
             AND p.pronamespace = nc.oid
-	    AND CAST(ao.is_ms_shipped as INT) = 0;
+	    /*
+	     * Exclude shipped routines that live in user-visible schemas. This is the same
+	     * list sys.all_objects uses to compute is_ms_shipped for pg_proc rows, but
+	     * probing it directly avoids evaluating the whole sys.all_objects UNION ALL.
+	     */
+	    AND NOT EXISTS (SELECT 1 FROM sys.shipped_objects_not_in_sys nis
+	                    WHERE nis.name = p.proname AND nis.schemaid = p.pronamespace
+	                      AND nis.type = (CASE p.prokind
+	                                        WHEN 'p' THEN 'P'::char(2)
+	                                        WHEN 'a' THEN 'AF'::char(2)
+	                                        ELSE
+	                                          CASE
+	                                            WHEN t.typname = 'trigger'
+	                                              THEN 'TR'::char(2)
+	                                            WHEN p.proretset THEN
+	                                              CASE
+	                                                WHEN t.typtype = 'c'
+	                                                  THEN 'TF'::char(2)
+	                                                ELSE 'IF'::char(2)
+	                                              END
+	                                            ELSE 'FN'::char(2)
+	                                          END
+	                                      END));
 
 GRANT SELECT ON information_schema_tsql.routines TO PUBLIC;
 
