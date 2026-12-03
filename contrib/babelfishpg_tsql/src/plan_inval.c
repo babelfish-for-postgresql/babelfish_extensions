@@ -20,20 +20,13 @@
 
 const char *pltsql_identity_insert_name = "tsql_identity_insert";
 
-/*
- * Set by prepare_stmt_exec() while it prepares the plan of an EXEC
- * statement, so that pltsql_add_guc_plan() can recognise such plans.
- */
+/* True while prepare_stmt_exec() prepares an EXEC plan. */
 bool		pltsql_preparing_exec_stmt = false;
 
 /*
- * Bumped by pltsql_proc_cache_callback() whenever any pg_proc tuple changes
- * (in this or another backend).  Saved EXEC plans are invalidated when it
- * changes, so that T-SQL procedure name resolution is redone: creating a
- * procedure that shadows the one an EXEC resolved to earlier (for instance a
- * dbo.sp_xxx in the current database shadowing master's) must take effect on
- * the next EXEC, as it did when EXEC plans were not kept.  PostgreSQL does
- * not invalidate plans on object creation by itself.
+ * Bumped on any pg_proc change.  Saved EXEC plans are rebuilt when it
+ * changes, so that a new procedure shadowing the resolved one (e.g. dbo.sp_x
+ * over master's) is used on the next EXEC.
  */
 static uint64 pltsql_proc_generation = 1;
 
@@ -56,10 +49,7 @@ static bool pltsql_revalidate_identity_insert_plan(CachedPlanSource *plansource,
 static void pltsql_initialize_exec_proc_generation_plan(CachedPlanSource *plansource);
 static bool pltsql_revalidate_exec_proc_generation_plan(List *info_sublist);
 
-/*
- * Syscache callback for pg_proc: any change to a procedure or function
- * invalidates saved EXEC plans at their next use.
- */
+/* pg_proc syscache callback: invalidate saved EXEC plans. */
 void
 pltsql_proc_cache_callback(Datum arg, int cacheid, uint32 hashvalue)
 {
@@ -173,12 +163,7 @@ pltsql_initialize_exec_proc_generation_plan(CachedPlanSource *plansource)
 										   info_sublist);
 }
 
-/*
- * An EXEC plan is stale once any pg_proc tuple has changed since it was
- * built, because the procedure the name resolves to may differ now.  Record
- * the current generation so that the rebuilt plan is valid until the next
- * change.
- */
+/* An EXEC plan is stale if pg_proc changed since it was built. */
 static bool
 pltsql_revalidate_exec_proc_generation_plan(List *info_sublist)
 {

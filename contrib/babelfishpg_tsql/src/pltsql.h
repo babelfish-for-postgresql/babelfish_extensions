@@ -1670,11 +1670,7 @@ typedef struct PLtsql_execstate
 	EState	   *simple_eval_estate;
 	bool		use_shared_simple_eval_state;
 
-	/*
-	 * If running a nonatomic procedure, trigger or batch, resowner to use to
-	 * hold refcounts on the saved plans of EXEC statements (see
-	 * exec_stmt_exec).  NULL otherwise.
-	 */
+	/* holds EXEC plan refcounts in nonatomic code, else NULL */
 	ResourceOwner procedure_resowner;
 
 	/* lookup table to use for executing type casts */
