@@ -713,6 +713,12 @@ CREATE OR REPLACE FUNCTION sys.antlr_batch_parse_cache_entries(
 AS 'babelfishpg_tsql', 'antlr_batch_parse_cache_entries'
 LANGUAGE C VOLATILE PARALLEL RESTRICTED;
 
+-- sys.rand() bound directly to PG's random() instead of a
+-- SQL-language wrapper, so that calls from T-SQL procedures do not re-parse
+-- and re-plan its body each time.
+CREATE OR REPLACE FUNCTION sys.rand() RETURNS FLOAT
+AS 'drandom' LANGUAGE INTERNAL STABLE STRICT PARALLEL RESTRICTED;
+
 -- PostgreSQL stores a reserved pg_attver entry first in pg_attribute.attoptions,
 -- so read bbf_original_name from attoptions by name, not from attoptions[1].
 
