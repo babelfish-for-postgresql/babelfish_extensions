@@ -411,7 +411,55 @@ SELECT t1.id, t1.c FROM pcc_concat t1
 WHERE EXISTS (SELECT 1 FROM pcc_multi t2 WHERE t1.c = t2.c)
 GO
 
+-- Correlated scalar subquery
+SELECT t.id,
+       COALESCE((SELECT TOP (1) t.c FROM pcc_multi m ORDER BY m.id), '<NULL>') AS computed_value
+FROM pcc_concat t
+WHERE t.id = 2
+GO
+
+-- CROSS APPLY with an outer computed-column reference
+SELECT t.id, COALESCE(x.computed_value, '<NULL>') AS computed_value
+FROM pcc_concat t
+CROSS APPLY (
+    SELECT TOP (1) t.c AS computed_value FROM pcc_multi m ORDER BY m.id
+) x
+WHERE t.id = 2
+GO
+
+-- OUTER APPLY with an outer computed-column reference
+SELECT t.id, COALESCE(x.computed_value, '<NULL>') AS computed_value
+FROM pcc_concat t
+OUTER APPLY (
+    SELECT TOP (1) t.c AS computed_value FROM pcc_multi m ORDER BY m.id
+) x
+WHERE t.id = 2
+GO
+
 SET CONCAT_NULL_YIELDS_NULL ON
+GO
+
+-- DATETRUNC(week) follows DATEFIRST when each PERSISTED value is written
+SET DATEFIRST 7
+GO
+CREATE TABLE pcc_datetrunc_week (
+    id INT,
+    d DATE,
+    week_start AS DATETRUNC(week, d) PERSISTED
+)
+GO
+INSERT INTO pcc_datetrunc_week VALUES (1, '2024-01-03')
+GO
+SET DATEFIRST 1
+GO
+INSERT INTO pcc_datetrunc_week VALUES (2, '2024-01-03')
+GO
+SELECT id, CONVERT(VARCHAR(10), week_start, 23) AS week_start
+FROM pcc_datetrunc_week ORDER BY id
+GO
+DROP TABLE pcc_datetrunc_week
+GO
+SET DATEFIRST 7
 GO
 
 -- UNION / GROUP BY / HAVING / ORDER BY
@@ -722,6 +770,20 @@ GO
 SET CONCAT_NULL_YIELDS_NULL ON
 GO
 EXEC pcc_cached_proc
+GO
+
+-- A second off/on cycle between DDL and DML preserves full-switch behavior
+SELECT set_config('babelfishpg_tsql.enable_stable_functions_in_computed_columns', 'off', false)
+GO
+SET CONCAT_NULL_YIELDS_NULL OFF
+GO
+INSERT INTO pcc_cached (id, a, b) VALUES (3, 'Z', NULL)
+GO
+SELECT set_config('babelfishpg_tsql.enable_stable_functions_in_computed_columns', 'on', false)
+GO
+SET CONCAT_NULL_YIELDS_NULL ON
+GO
+SELECT id, a, b, c FROM pcc_cached ORDER BY id
 GO
 
 DROP PROCEDURE pcc_cached_ins_proc
