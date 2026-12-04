@@ -81,6 +81,10 @@ go
 drop function routines_vu_extra_sc1.routines_vu_extra_alt;
 go
 
+-- reset the login password, which a dump and restore does not keep
+alter login routines_vu_extra_login with password = '12345678';
+go
+
 -- A user sees only the routines it can execute
 -- tsql user=routines_vu_extra_login password=12345678
 select ROUTINE_NAME from db_routines_vu_prepare.information_schema.routines where ROUTINE_SCHEMA = 'routines_vu_extra_sc3' ORDER BY ROUTINE_NAME;
