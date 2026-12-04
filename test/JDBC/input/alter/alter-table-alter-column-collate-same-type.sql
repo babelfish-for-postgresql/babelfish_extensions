@@ -1,0 +1,80 @@
+-- ALTER TABLE ... ALTER COLUMN ... COLLATE without a change of the type or size.
+-- With NULL or NOT NULL, only the nullability changes when the collation is the
+-- same. Another collation must still be applied.
+CREATE TABLE alter_col_collate_st (
+    nn varchar(10) COLLATE Latin1_General_CS_AS,
+    nl varchar(10) COLLATE Latin1_General_CS_AS NOT NULL,
+    plain varchar(10) COLLATE Latin1_General_CS_AS,
+    same varchar(10) COLLATE Latin1_General_CS_AS,
+    nv nvarchar(10) COLLATE Latin1_General_CI_AS,
+    num int
+);
+GO
+
+INSERT INTO alter_col_collate_st VALUES ('a', 'a', 'a', 'a', N'a', 1);
+GO
+
+-- Another collation and NOT NULL
+ALTER TABLE alter_col_collate_st ALTER COLUMN nn varchar(10) COLLATE Latin1_General_CI_AS NOT NULL;
+GO
+
+-- Another collation and NULL
+ALTER TABLE alter_col_collate_st ALTER COLUMN nl varchar(10) COLLATE Latin1_General_CI_AS NULL;
+GO
+
+-- Another collation, without NULL or NOT NULL
+ALTER TABLE alter_col_collate_st ALTER COLUMN plain varchar(10) COLLATE Latin1_General_CI_AS;
+GO
+
+-- The same collation and NOT NULL: only the nullability changes
+ALTER TABLE alter_col_collate_st ALTER COLUMN same varchar(10) COLLATE Latin1_General_CS_AS NOT NULL;
+GO
+
+-- nvarchar, another collation and NOT NULL
+ALTER TABLE alter_col_collate_st ALTER COLUMN nv nvarchar(10) COLLATE Latin1_General_CS_AS NOT NULL;
+GO
+
+-- COLLATE on a non-character column with NOT NULL gets the error of the type change
+ALTER TABLE alter_col_collate_st ALTER COLUMN num int COLLATE Latin1_General_CI_AS NOT NULL;
+GO
+
+SELECT name, collation_name, max_length, is_nullable FROM sys.columns
+WHERE object_id = OBJECT_ID('alter_col_collate_st') AND name <> 'num'
+ORDER BY column_id;
+GO
+
+-- Comparisons use the new collations
+SELECT CASE WHEN nn = 'A' THEN 'case-insensitive' ELSE 'case-sensitive' END AS nn,
+       CASE WHEN nl = 'A' THEN 'case-insensitive' ELSE 'case-sensitive' END AS nl,
+       CASE WHEN plain = 'A' THEN 'case-insensitive' ELSE 'case-sensitive' END AS plain,
+       CASE WHEN same = 'A' THEN 'case-insensitive' ELSE 'case-sensitive' END AS same,
+       CASE WHEN nv = N'A' THEN 'case-insensitive' ELSE 'case-sensitive' END AS nv
+FROM alter_col_collate_st;
+GO
+
+-- NOT NULL is enforced on nn, and NULL is allowed on nl
+INSERT INTO alter_col_collate_st (nn, nl, plain, same, nv) VALUES (NULL, 'b', 'b', 'b', N'b');
+GO
+
+INSERT INTO alter_col_collate_st (nn, nl, plain, same, nv) VALUES ('b', NULL, 'b', 'b', N'b');
+GO
+
+SELECT COUNT(*) AS rows_with_null_nl FROM alter_col_collate_st WHERE nl IS NULL;
+GO
+
+DROP TABLE alter_col_collate_st;
+GO
+
+-- Without COLLATE, the same type and NOT NULL change only the nullability, and the
+-- column keeps its collation. SQL Server assigns the database default collation here.
+CREATE TABLE alter_col_collate_st2 (c varchar(10) COLLATE Latin1_General_CS_AS);
+GO
+
+ALTER TABLE alter_col_collate_st2 ALTER COLUMN c varchar(10) NOT NULL;
+GO
+
+SELECT name, collation_name, is_nullable FROM sys.columns WHERE object_id = OBJECT_ID('alter_col_collate_st2');
+GO
+
+DROP TABLE alter_col_collate_st2;
+GO

@@ -1033,9 +1033,9 @@ pltsql_pre_parse_analyze(ParseState *pstate, RawStmt *parseTree)
 							 * When a user explicitly specifies NULL or NOT NULL in an ALTER COLUMN statement, 
 							 * we need to process this separately from the type change. We:
 							 *	- Detect explicit nullability (marked by "tsql_explicit_nullability" in def->storage_name)
-							 *  - Check if only nullability is changing (type/typmod unchanged): If yes:
+							 *  - Check if only nullability is changing (type, typmod and collation unchanged): If yes:
 							 *		- Update subtype to AT_SetNotNull or AT_DropNotNull accordingly
-							 *	- If type/typmod is also changing along with nullability:
+							 *	- If type/typmod or collation is also changing along with nullability:
 							 * 		- Append this new subcommand to the command list for later execution
 							 */
 							if (def && def->storage_name && strcmp(def->storage_name, TSQL_EXPLICIT_NULLABILITY_MARKER) == 0)
@@ -1051,14 +1051,21 @@ pltsql_pre_parse_analyze(ParseState *pstate, RawStmt *parseTree)
 									int32 new_typmod;
 									typenameTypeIdAndMod(NULL, def->typeName, &new_typeid, &new_typmod);
 									
-									/* Check if column type and typmod is actually changing or just nullability */
-									if (attr->atttypid == new_typeid && attr->atttypmod == new_typmod)
+									/*
+									 * Check if column type, typmod or collation is actually changing or
+									 * just nullability. A COLLATE clause is resolved as ALTER COLUMN TYPE
+									 * resolves it; when it names another collation, the type change path
+									 * must run, or the collation would be silently ignored.
+									 */
+									if (attr->atttypid == new_typeid && attr->atttypmod == new_typmod &&
+										(def->collClause == NULL ||
+										 GetColumnDefCollation(NULL, def, new_typeid) == attr->attcollation))
 									{
 										cmd->subtype = def->is_not_null ? AT_SetNotNull : AT_DropNotNull;
 									}
 									else
 									{
-										/* Type is changing - append nullability command to the atstmt list */
+										/* Type or collation is changing - append nullability command to the atstmt list */
 										AlterTableCmd *nullCmd = makeNode(AlterTableCmd);
 										nullCmd->subtype = def->is_not_null ? AT_SetNotNull : AT_DropNotNull;
 										nullCmd->name = pstrdup(cmd->name);
