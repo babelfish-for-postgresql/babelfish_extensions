@@ -152,21 +152,25 @@ prepare_stmt_exec(PLtsql_execstate *estate, PLtsql_function *func, PLtsql_stmt_e
 	is_stmt_scalar_func = is_exec_stmt_on_scalar_func(expr->query, &first_arg_location, &new_params);
 	MemoryContextSwitchTo(oldcontext);
 
-	if (is_stmt_scalar_func)
+	/* Tells pltsql_add_guc_plan() this is an EXEC plan (see plan_inval.c). */
+	pltsql_preparing_exec_stmt = true;
+	PG_TRY();
 	{
-		prepare_select_plan_for_scalar_func(estate, expr, first_arg_location, new_params);
+		if (is_stmt_scalar_func)
+		{
+			prepare_select_plan_for_scalar_func(estate, expr, first_arg_location, new_params);
+		}
+		else
+		{
+			/* keepplan is false if no resowner can hold the plan */
+			exec_prepare_plan(estate, expr, 0, keepplan);
+		}
 	}
-	else
+	PG_FINALLY();
 	{
-		/*
-		 * Don't save the plan if not in atomic context.  Otherwise,
-		 * transaction ends would cause errors about plancache leaks.
-		 *
-		 * XXX This would be fixable with some plancache/resowner surgery
-		 * elsewhere, but for now we'll just work around this here.
-		 */
-		exec_prepare_plan(estate, expr, 0, keepplan);
+		pltsql_preparing_exec_stmt = false;
 	}
+	PG_END_TRY();
 
 	/*
 	 * Force target to be recalculated whenever the plan changes, in case the

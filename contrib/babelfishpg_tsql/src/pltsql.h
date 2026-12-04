@@ -1500,6 +1500,9 @@ typedef struct PLtsql_function
 	/* function body parsetree */
 	PLtsql_stmt_block *action;
 
+	/* data derived while parsing body */
+	bool		requires_procedure_resowner;	/* contains EXEC? */
+
 	/* Track if this function was loaded from antlr parse cache */
 	bool		from_cache;
 
@@ -1666,6 +1669,9 @@ typedef struct PLtsql_execstate
 	/* EState to use for "simple" expression evaluation */
 	EState	   *simple_eval_estate;
 	bool		use_shared_simple_eval_state;
+
+	/* holds EXEC plan refcounts in nonatomic code, else NULL */
+	ResourceOwner procedure_resowner;
 
 	/* lookup table to use for executing type casts */
 	HTAB	   *cast_hash;
@@ -2076,6 +2082,7 @@ extern make_fn_arguments_from_stored_proc_probin_hook_type make_fn_arguments_fro
 
 extern plansource_complete_hook_type prev_plansource_complete_hook;
 extern plansource_revalidate_hook_type prev_plansource_revalidate_hook;
+extern bool pltsql_preparing_exec_stmt;	/* plan_inval.c */
 extern pltsql_nextval_hook_type prev_pltsql_nextval_hook;
 extern pltsql_resetcache_hook_type prev_pltsql_resetcache_hook;
 
@@ -2275,9 +2282,11 @@ extern void restrict_alter_object_schema_stmt(AlterObjectSchemaStmt *altschstmt)
 extern Datum pltsql_exec_function(PLtsql_function *func,
 								  FunctionCallInfo fcinfo,
 								  EState *simple_eval_estate,
+								  ResourceOwner procedure_resowner,
 								  bool atomic);
 extern HeapTuple pltsql_exec_trigger(PLtsql_function *func,
-									 TriggerData *trigdata);
+									 TriggerData *trigdata,
+									 ResourceOwner procedure_resowner);
 extern void pltsql_exec_event_trigger(PLtsql_function *func,
 									  EventTriggerData *trigdata);
 extern void pltsql_xact_cb(XactEvent event, void *arg);

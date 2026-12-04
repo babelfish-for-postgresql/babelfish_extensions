@@ -594,3 +594,4 @@ forxml-namespaces-before-18_6
 xml-methods-namespaces-before-18_6
 BABEL-login-db-long-identifiers
 sys-rand
+exec_plan_cache

@@ -1,0 +1,60 @@
+DROP PROCEDURE IF EXISTS exec_plan_cache_vu_prepare_call_insert_exec
+GO
+DROP PROCEDURE IF EXISTS exec_plan_cache_vu_prepare_rows
+GO
+DROP TABLE IF EXISTS exec_plan_cache_vu_prepare_t3
+GO
+DROP PROCEDURE IF EXISTS exec_plan_cache_vu_prepare_call_func
+GO
+DROP FUNCTION IF EXISTS exec_plan_cache_vu_prepare_f1
+GO
+DROP PROCEDURE IF EXISTS exec_plan_cache_vu_prepare_call_plain
+GO
+DROP PROCEDURE IF EXISTS exec_plan_cache_vu_prepare_call_with_recompile
+GO
+DROP PROCEDURE IF EXISTS exec_plan_cache_vu_prepare_call_recomp
+GO
+DROP PROCEDURE IF EXISTS exec_plan_cache_vu_prepare_plain
+GO
+DROP PROCEDURE IF EXISTS exec_plan_cache_vu_prepare_recomp
+GO
+DROP PROCEDURE IF EXISTS exec_plan_cache_vu_prepare_chain_outer
+GO
+DROP PROCEDURE IF EXISTS exec_plan_cache_vu_prepare_chain_inner
+GO
+DROP USER IF EXISTS exec_plan_cache_vu_prepare_user
+GO
+DROP LOGIN exec_plan_cache_vu_prepare_login
+GO
+DROP TRIGGER IF EXISTS exec_plan_cache_vu_prepare_trg
+GO
+DROP PROCEDURE IF EXISTS exec_plan_cache_vu_prepare_from_trigger
+GO
+DROP PROCEDURE IF EXISTS exec_plan_cache_vu_prepare_call_sig
+GO
+DROP PROCEDURE IF EXISTS exec_plan_cache_vu_prepare_sig
+GO
+DROP PROCEDURE IF EXISTS exec_plan_cache_vu_prepare_call_ver
+GO
+DROP PROCEDURE IF EXISTS exec_plan_cache_vu_prepare_ver
+GO
+DROP PROCEDURE IF EXISTS exec_plan_cache_vu_prepare_l1
+GO
+DROP PROCEDURE IF EXISTS exec_plan_cache_vu_prepare_l2
+GO
+DROP PROCEDURE IF EXISTS exec_plan_cache_vu_prepare_l3
+GO
+DROP PROCEDURE IF EXISTS exec_plan_cache_vu_prepare_fail
+GO
+DROP PROCEDURE IF EXISTS exec_plan_cache_vu_prepare_commit_loop
+GO
+DROP PROCEDURE IF EXISTS exec_plan_cache_vu_prepare_commit
+GO
+DROP PROCEDURE IF EXISTS exec_plan_cache_vu_prepare_loop
+GO
+DROP PROCEDURE IF EXISTS exec_plan_cache_vu_prepare_inner
+GO
+DROP TABLE IF EXISTS exec_plan_cache_vu_prepare_t2
+GO
+DROP TABLE IF EXISTS exec_plan_cache_vu_prepare_t1
+GO

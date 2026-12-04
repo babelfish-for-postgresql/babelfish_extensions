@@ -1,0 +1,507 @@
+-- tsql
+SET NOCOUNT ON
+GO
+
+-- EXEC in a loop inside a procedure: OUTPUT and return code correct on every iteration
+EXEC exec_plan_cache_vu_prepare_loop 100
+GO
+~~START~~
+int#!#int
+15250#!#100
+~~END~~
+
+
+-- Run again: the saved plan is reused
+EXEC exec_plan_cache_vu_prepare_loop 100
+GO
+~~START~~
+int#!#int
+15250#!#200
+~~END~~
+
+
+-- EXEC in a loop at batch level
+DELETE FROM exec_plan_cache_vu_prepare_t1
+DECLARE @i INT = 1, @out INT, @rc INT, @sum INT = 0
+WHILE @i <= 50
+BEGIN
+    EXEC @rc = exec_plan_cache_vu_prepare_inner @i, @out OUTPUT
+    SET @sum = @sum + @out + @rc
+    SET @i = @i + 1
+END
+SELECT @sum AS sum_out_plus_rc, (SELECT COUNT(*) FROM exec_plan_cache_vu_prepare_t1) AS rows_inserted
+GO
+~~START~~
+int#!#int
+3875#!#50
+~~END~~
+
+
+-- Callee commits the caller's transaction, from a batch loop. The plan's
+-- refcount must survive the transaction the EXEC started in.
+DELETE FROM exec_plan_cache_vu_prepare_t1
+GO
+DECLARE @i INT = 1
+WHILE @i <= 5
+BEGIN
+    BEGIN TRAN
+    EXEC exec_plan_cache_vu_prepare_commit @i
+    ROLLBACK
+    SET @i = @i + 1
+END
+SELECT SUM(CASE WHEN v = -1 THEN 1 ELSE 0 END) AS committed_rows,
+       SUM(CASE WHEN v = -2 THEN 1 ELSE 0 END) AS rolled_back_rows,
+       @@TRANCOUNT AS trancount
+FROM exec_plan_cache_vu_prepare_t1
+GO
+~~START~~
+int#!#int#!#int
+5#!#0#!#0
+~~END~~
+
+
+-- Same, from inside a procedure
+DELETE FROM exec_plan_cache_vu_prepare_t1
+GO
+EXEC exec_plan_cache_vu_prepare_commit_loop 5
+GO
+SELECT SUM(CASE WHEN v = -1 THEN 1 ELSE 0 END) AS committed_rows,
+       SUM(CASE WHEN v = -2 THEN 1 ELSE 0 END) AS rolled_back_rows,
+       @@TRANCOUNT AS trancount
+FROM exec_plan_cache_vu_prepare_t1
+GO
+~~START~~
+int#!#int#!#int
+5#!#0#!#0
+~~END~~
+
+
+-- Error in the callee caught by TRY/CATCH, then EXEC again with the same plan.
+-- Many iterations: the plan refcount taken by a failed execution is released
+-- by SPI on the error path, so nothing accumulates on the procedure resowner
+DELETE FROM exec_plan_cache_vu_prepare_t1
+DECLARE @i INT = 1, @errs INT = 0
+WHILE @i <= 1000
+BEGIN
+    BEGIN TRY
+        EXEC exec_plan_cache_vu_prepare_fail @i
+    END TRY
+    BEGIN CATCH
+        SET @errs = @errs + 1
+    END CATCH
+    SET @i = @i + 1
+END
+SELECT @errs AS errors_caught, (SELECT COUNT(*) FROM exec_plan_cache_vu_prepare_t1) AS rows_inserted
+GO
+~~START~~
+int#!#int
+500#!#500
+~~END~~
+
+
+-- Nested procedures with OUTPUT parameters in loops
+DECLARE @x INT = 0
+EXEC exec_plan_cache_vu_prepare_l1 @x OUTPUT
+SELECT @x AS x
+GO
+~~START~~
+int
+20
+~~END~~
+
+
+-- Redefine the callee between two EXECs of the same caller: the saved plan
+-- must be invalidated and the new definition used
+EXEC exec_plan_cache_vu_prepare_call_ver
+GO
+~~START~~
+varchar
+v1
+~~END~~
+
+DROP PROCEDURE exec_plan_cache_vu_prepare_ver
+GO
+CREATE PROCEDURE exec_plan_cache_vu_prepare_ver
+AS
+    SELECT 'v2' AS ver
+GO
+EXEC exec_plan_cache_vu_prepare_call_ver
+GO
+~~START~~
+varchar
+v2
+~~END~~
+
+
+-- Change the callee's OUTPUT parameter layout between two EXECs of the same
+-- caller: the output mapping must be rebuilt with the new plan
+EXEC exec_plan_cache_vu_prepare_call_sig
+GO
+~~START~~
+int#!#int
+10#!#11
+~~END~~
+
+DROP PROCEDURE exec_plan_cache_vu_prepare_sig
+GO
+CREATE PROCEDURE exec_plan_cache_vu_prepare_sig @a INT OUTPUT, @b INT OUTPUT
+AS
+BEGIN
+    SET @a = @a * 100
+    SET @b = @a + 1
+END
+GO
+EXEC exec_plan_cache_vu_prepare_call_sig
+GO
+~~START~~
+int#!#int
+10#!#1001
+~~END~~
+
+
+-- sp_ name resolution is redone when a procedure is created or dropped:
+-- the caller's saved plan resolved to master.dbo.sp_..., creating a local
+-- dbo.sp_... must take effect on the next EXEC, and dropping it again must
+-- fall back to master
+USE master
+GO
+CREATE PROCEDURE sp_exec_plan_cache_vu_prepare AS SELECT 'master' AS resolved_to
+GO
+CREATE DATABASE exec_plan_cache_vu_prepare_db
+GO
+USE exec_plan_cache_vu_prepare_db
+GO
+CREATE PROCEDURE exec_plan_cache_vu_prepare_call_sp AS EXEC sp_exec_plan_cache_vu_prepare
+GO
+EXEC exec_plan_cache_vu_prepare_call_sp
+GO
+~~START~~
+varchar
+master
+~~END~~
+
+CREATE PROCEDURE sp_exec_plan_cache_vu_prepare AS SELECT 'local db' AS resolved_to
+GO
+EXEC exec_plan_cache_vu_prepare_call_sp
+GO
+~~START~~
+varchar
+local db
+~~END~~
+
+DROP PROCEDURE sp_exec_plan_cache_vu_prepare
+GO
+EXEC exec_plan_cache_vu_prepare_call_sp
+GO
+~~START~~
+varchar
+master
+~~END~~
+
+USE master
+GO
+DROP DATABASE exec_plan_cache_vu_prepare_db
+GO
+DROP PROCEDURE sp_exec_plan_cache_vu_prepare
+GO
+
+-- RECOMPILE objects are created here rather than in the prepare step because
+-- RECOMPILE is only supported from 16.4 and the prepare step runs on the base
+-- version. Callees report the plan_cache_mode they run under, so that
+-- force_custom_plan can be seen to be in effect on every EXEC.
+CREATE PROCEDURE exec_plan_cache_vu_prepare_recomp WITH RECOMPILE
+AS
+    SELECT CAST(current_setting('plan_cache_mode') AS VARCHAR(30)) AS plan_cache_mode_in_callee
+GO
+CREATE PROCEDURE exec_plan_cache_vu_prepare_call_recomp
+AS
+BEGIN
+    SET NOCOUNT ON
+    DECLARE @i INT = 0
+    WHILE @i < 3
+    BEGIN
+        EXEC exec_plan_cache_vu_prepare_recomp
+        SET @i = @i + 1
+    END
+END
+GO
+CREATE PROCEDURE exec_plan_cache_vu_prepare_call_with_recompile
+AS
+BEGIN
+    SET NOCOUNT ON
+    DECLARE @i INT = 0
+    WHILE @i < 3
+    BEGIN
+        EXEC exec_plan_cache_vu_prepare_plain WITH RECOMPILE
+        SET @i = @i + 1
+    END
+END
+GO
+
+-- Callee created WITH RECOMPILE: force_custom_plan must be in effect on every
+-- iteration (not only the one that built the plan), on a second run of the
+-- caller, and must be reverted once the caller ends
+SELECT CAST(current_setting('plan_cache_mode') AS VARCHAR(30)) AS plan_cache_mode_before
+GO
+~~START~~
+varchar
+auto
+~~END~~
+
+EXEC exec_plan_cache_vu_prepare_call_recomp
+GO
+~~START~~
+varchar
+force_custom_plan
+~~END~~
+
+~~START~~
+varchar
+force_custom_plan
+~~END~~
+
+~~START~~
+varchar
+force_custom_plan
+~~END~~
+
+EXEC exec_plan_cache_vu_prepare_call_recomp
+GO
+~~START~~
+varchar
+force_custom_plan
+~~END~~
+
+~~START~~
+varchar
+force_custom_plan
+~~END~~
+
+~~START~~
+varchar
+force_custom_plan
+~~END~~
+
+SELECT CAST(current_setting('plan_cache_mode') AS VARCHAR(30)) AS plan_cache_mode_after
+GO
+~~START~~
+varchar
+auto
+~~END~~
+
+
+-- EXEC ... WITH RECOMPILE on a plain callee, repeated
+EXEC exec_plan_cache_vu_prepare_call_with_recompile
+GO
+~~START~~
+varchar
+force_custom_plan
+~~END~~
+
+~~START~~
+varchar
+force_custom_plan
+~~END~~
+
+~~START~~
+varchar
+force_custom_plan
+~~END~~
+
+EXEC exec_plan_cache_vu_prepare_call_with_recompile
+GO
+~~START~~
+varchar
+force_custom_plan
+~~END~~
+
+~~START~~
+varchar
+force_custom_plan
+~~END~~
+
+~~START~~
+varchar
+force_custom_plan
+~~END~~
+
+SELECT CAST(current_setting('plan_cache_mode') AS VARCHAR(30)) AS plan_cache_mode_after
+GO
+~~START~~
+varchar
+auto
+~~END~~
+
+
+-- Plain caller of a plain callee: no forced custom plans. Then redefine the
+-- callee WITH RECOMPILE: the caller's saved plan must pick that up
+EXEC exec_plan_cache_vu_prepare_call_plain
+GO
+~~START~~
+varchar
+auto
+~~END~~
+
+~~START~~
+varchar
+auto
+~~END~~
+
+~~START~~
+varchar
+auto
+~~END~~
+
+DROP PROCEDURE exec_plan_cache_vu_prepare_plain
+GO
+CREATE PROCEDURE exec_plan_cache_vu_prepare_plain WITH RECOMPILE
+AS
+    SELECT CAST(current_setting('plan_cache_mode') AS VARCHAR(30)) AS plan_cache_mode_in_callee
+GO
+EXEC exec_plan_cache_vu_prepare_call_plain
+GO
+~~START~~
+varchar
+force_custom_plan
+~~END~~
+
+~~START~~
+varchar
+force_custom_plan
+~~END~~
+
+~~START~~
+varchar
+force_custom_plan
+~~END~~
+
+SELECT CAST(current_setting('plan_cache_mode') AS VARCHAR(30)) AS plan_cache_mode_after
+GO
+~~START~~
+varchar
+auto
+~~END~~
+
+
+-- Scalar function via EXEC @rc = func in a loop, then the function is
+-- redefined between two runs of the caller
+EXEC exec_plan_cache_vu_prepare_call_func
+GO
+~~START~~
+int
+65
+~~END~~
+
+DROP FUNCTION exec_plan_cache_vu_prepare_f1
+GO
+CREATE FUNCTION exec_plan_cache_vu_prepare_f1 (@a INT)
+RETURNS INT
+AS
+BEGIN
+    RETURN @a * 10
+END
+GO
+EXEC exec_plan_cache_vu_prepare_call_func
+GO
+~~START~~
+int
+550
+~~END~~
+
+
+-- INSERT ... EXEC in a loop inside a procedure, run twice
+EXEC exec_plan_cache_vu_prepare_call_insert_exec 5
+GO
+EXEC exec_plan_cache_vu_prepare_call_insert_exec 5
+GO
+SELECT COUNT(*) AS rows_total, SUM(id) AS sum_id, SUM(v) AS sum_v FROM exec_plan_cache_vu_prepare_t3
+GO
+~~START~~
+int#!#int#!#int
+10#!#30#!#60
+~~END~~
+
+
+-- Ownership chaining: the user may EXEC only the outer procedure; the inner
+-- EXEC must be allowed through the dbo->dbo chain on every iteration, with
+-- the plan built on the first one and reused afterwards.
+-- Reset the password first: dump/restore recreates logins without one.
+ALTER LOGIN exec_plan_cache_vu_prepare_login WITH PASSWORD = '12345678'
+GO
+-- tsql user=exec_plan_cache_vu_prepare_login password=12345678
+EXEC exec_plan_cache_vu_prepare_chain_outer
+GO
+~~START~~
+int
+500
+~~END~~
+
+~~START~~
+int
+500
+~~END~~
+
+~~START~~
+int
+500
+~~END~~
+
+EXEC exec_plan_cache_vu_prepare_chain_outer
+GO
+~~START~~
+int
+500
+~~END~~
+
+~~START~~
+int
+500
+~~END~~
+
+~~START~~
+int
+500
+~~END~~
+
+EXEC exec_plan_cache_vu_prepare_chain_inner
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: permission denied for procedure exec_plan_cache_vu_prepare_chain_inner)~~
+
+-- tsql
+
+-- Trigger EXECs a procedure on each statement
+DELETE FROM exec_plan_cache_vu_prepare_t1
+INSERT INTO exec_plan_cache_vu_prepare_t2 VALUES (1)
+INSERT INTO exec_plan_cache_vu_prepare_t2 VALUES (2)
+INSERT INTO exec_plan_cache_vu_prepare_t2 VALUES (3)
+SELECT id, v FROM exec_plan_cache_vu_prepare_t1 ORDER BY id
+GO
+~~START~~
+int#!#int
+1#!#100
+2#!#100
+3#!#100
+~~END~~
+
+
+-- Prepared statement (sp_prepexec / sp_execute path) executing an EXEC
+-- several times: the batch is cached and so is its EXEC plan
+DELETE FROM exec_plan_cache_vu_prepare_t1
+GO
+prepst#!#EXEC exec_plan_cache_vu_prepare_inner ?, ? OUTPUT#!#int|-|a|-|1#!#int|-|b|-|0
+prepst#!#exec#!#int|-|a|-|2#!#int|-|b|-|0
+prepst#!#exec#!#int|-|a|-|3#!#int|-|b|-|0
+SELECT id, v FROM exec_plan_cache_vu_prepare_t1 ORDER BY id
+GO
+~~START~~
+int#!#int
+1#!#2
+2#!#4
+3#!#6
+~~END~~
+
+
+SET NOCOUNT OFF
+GO

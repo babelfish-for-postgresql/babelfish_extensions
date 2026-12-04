@@ -521,7 +521,8 @@ called_for_tsql_itvf_func()
  */
 Datum
 pltsql_exec_function(PLtsql_function *func, FunctionCallInfo fcinfo,
-					 EState *simple_eval_estate, bool atomic)
+					 EState *simple_eval_estate,
+					 ResourceOwner procedure_resowner, bool atomic)
 {
 	PLtsql_execstate estate;
 	ErrorContextCallback plerrcontext;
@@ -533,6 +534,7 @@ pltsql_exec_function(PLtsql_function *func, FunctionCallInfo fcinfo,
 	 */
 	pltsql_estate_setup(&estate, func, (ReturnSetInfo *) fcinfo->resultinfo,
 						simple_eval_estate);
+	estate.procedure_resowner = procedure_resowner;
 	estate.atomic = atomic;
 
 	/*
@@ -1031,7 +1033,8 @@ coerce_function_result_tuple(PLtsql_execstate *estate, TupleDesc tupdesc)
  */
 HeapTuple
 pltsql_exec_trigger(PLtsql_function *func,
-					TriggerData *trigdata)
+					TriggerData *trigdata,
+					ResourceOwner procedure_resowner)
 {
 	PLtsql_execstate estate;
 	ErrorContextCallback plerrcontext;
@@ -1057,6 +1060,7 @@ pltsql_exec_trigger(PLtsql_function *func,
 
 	if (support_tsql_trans && !pltsql_disable_txn_in_triggers)
 		estate.atomic = false;
+	estate.procedure_resowner = procedure_resowner;
 
 	estate.trigdata = trigdata;
 
@@ -4280,6 +4284,9 @@ pltsql_estate_setup(PLtsql_execstate *estate,
 	estate->paramLI->parserSetupArg = NULL; /* filled during use */
 	estate->paramLI->numParams = estate->ndatums;
 	estate->use_shared_simple_eval_state = false;
+
+	/* if there's a procedure resowner, it'll be filled in later */
+	estate->procedure_resowner = NULL;
 
 	/* set up for use of appropriate simple-expression EState and cast hash */
 	if (simple_eval_estate)

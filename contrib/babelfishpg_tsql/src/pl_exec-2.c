@@ -855,9 +855,6 @@ exec_stmt_exec(PLtsql_execstate *estate, PLtsql_stmt_exec *stmt)
 	SPIExecuteOptions options;
 	char 	*save_db_name = get_cur_db_name();
 
-	/* whether procedure was created WITH RECOMPILE */
-	bool created_with_recompile = false;		
-
 	/*
 	 * We need to disable the explain gucs incase of sp_reset_connection
 	 * execution otherwise we will get explain output for it which is
@@ -873,6 +870,8 @@ exec_stmt_exec(PLtsql_execstate *estate, PLtsql_stmt_exec *stmt)
 	PG_TRY();
 	{
 		SPIPlanPtr	plan = expr->plan;
+		CachedPlan *cplan;
+		int			plan_generation;
 		ParamListInfo paramLI;
 		PLtsql_var *return_code;
 		Query	   *query;
@@ -910,8 +909,35 @@ exec_stmt_exec(PLtsql_execstate *estate, PLtsql_stmt_exec *stmt)
 			}
 		}
 
+		/*
+		 * Save the plan unless the callee can end the transaction and there
+		 * is no procedure resowner to hold the plan's refcount.
+		 */
 		if (plan == NULL)
-			plan = prepare_stmt_exec(estate, estate->func, stmt, estate->atomic);
+			plan = prepare_stmt_exec(estate, estate->func, stmt,
+									 estate->atomic || estate->procedure_resowner != NULL);
+
+		/* Revalidate the plan; rebuild the target if the plan was rebuilt. */
+		cplan = SPI_plan_get_cached_plan(plan);
+		if (cplan == NULL)
+			elog(ERROR, "could not revalidate plan for EXEC statement");
+		plan_generation = cplan->generation;
+
+		/*
+		 * mark_outside_view() does not descend into a CallStmt, so mark the
+		 * call in the generic plan here for ownership chaining.
+		 */
+		if (list_length(cplan->stmt_list) == 1)
+		{
+			PlannedStmt *pstmt = linitial_node(PlannedStmt, cplan->stmt_list);
+
+			if (pstmt->commandType == CMD_UTILITY &&
+				pstmt->utilityStmt != NULL && IsA(pstmt->utilityStmt, CallStmt))
+				((CallStmt *) pstmt->utilityStmt)->funcexpr->insideView = PNODE_OUTSIDE_VIEW;
+		}
+		ReleaseCachedPlan(cplan, plan->saved ? CurrentResourceOwner : NULL);
+		if (stmt->target != NULL && plan_generation != stmt->plan_generation)
+			stmt->target = NULL;
 
 		/*
 		 * If we will deal with scalar function, we need to know the correct
@@ -1035,18 +1061,8 @@ exec_stmt_exec(PLtsql_execstate *estate, PLtsql_stmt_exec *stmt)
 
 			ReleaseSysCache(func_tuple);
 			
-			/* handle RECOMPILE */
-			created_with_recompile = is_created_with_recompile(funcexpr->funcid);	
-			if (stmt->exec_with_recompile || created_with_recompile)
-			{
-				/*
-				 * Note: it appears not to be necessary to restore the previous value
-				 * of plan_cache_mode
-				 */
-				(void) set_config_option("plan_cache_mode", "force_custom_plan",
-								  GUC_CONTEXT_CONFIG,
-								  PGC_S_SESSION, GUC_ACTION_SAVE, true, 0, false);			
-			}			
+			/* applied below on every execution */
+			stmt->callee_recompile = is_created_with_recompile(funcexpr->funcid);
 
 			/*
 			 * Begin constructing row Datum
@@ -1180,6 +1196,22 @@ exec_stmt_exec(PLtsql_execstate *estate, PLtsql_stmt_exec *stmt)
 			row->nfields = nfields;
 
 			stmt->target = (PLtsql_variable *) row;
+			stmt->plan_generation = plan_generation;
+		}
+
+		/*
+		 * Handle RECOMPILE on every execution, since the GUC is reverted when
+		 * the enclosing procedure or batch ends.
+		 */
+		if (stmt->is_call && (stmt->exec_with_recompile || stmt->callee_recompile))
+		{
+			/*
+			 * Note: it appears not to be necessary to restore the previous value
+			 * of plan_cache_mode
+			 */
+			(void) set_config_option("plan_cache_mode", "force_custom_plan",
+									 GUC_CONTEXT_CONFIG,
+									 PGC_S_SESSION, GUC_ACTION_SAVE, true, 0, false);
 		}
 
 		paramLI = setup_param_list(estate, expr);
@@ -1187,10 +1219,12 @@ exec_stmt_exec(PLtsql_execstate *estate, PLtsql_stmt_exec *stmt)
 		before_lxid = MyProc->vxid.lxid;
 		topEntry = simple_econtext_stack;
 
+		/* Hold the plan refcount in the procedure resowner, if any. */
 		memset(&options, 0, sizeof(options));
 		options.params = paramLI;
 		options.read_only = estate->readonly_func;
 		options.allow_nonatomic = true;
+		options.owner = estate->procedure_resowner;
 
 		rc = SPI_execute_plan_extended(expr->plan, &options);
 
