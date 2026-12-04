@@ -1,0 +1,227 @@
+-- psql
+-- The hot-path helpers are C functions; the style dependent formatter stays PL/pgSQL
+SELECT p.proname, pg_catalog.pg_get_function_identity_arguments(p.oid) AS args, l.lanname, p.provolatile, p.proisstrict
+FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_language l ON l.oid = p.prolang
+WHERE p.pronamespace = 'sys'::regnamespace
+  AND p.proname IN ('_round_fixeddecimal_to_int2', '_round_fixeddecimal_to_int4', '_round_fixeddecimal_to_int8',
+                    'babelfish_conv_helper_to_varchar', 'babelfish_conv_to_varchar', 'babelfish_conv_money_to_string')
+ORDER BY 1, 2;
+GO
+~~START~~
+name#!#text#!#name#!#char#!#bool
+_round_fixeddecimal_to_int2#!#arg sys.fixeddecimal#!#c#!#s#!#t
+_round_fixeddecimal_to_int4#!#arg sys.fixeddecimal#!#c#!#s#!#t
+_round_fixeddecimal_to_int8#!#arg sys.fixeddecimal#!#c#!#s#!#t
+babelfish_conv_helper_to_varchar#!#typename text, arg anyelement, try boolean, p_style numeric, p_style_specified boolean#!#c#!#s#!#f
+babelfish_conv_helper_to_varchar#!#typename text, arg text, try boolean, p_style numeric, p_style_specified boolean#!#c#!#s#!#f
+babelfish_conv_money_to_string#!#p_datatype text, p_moneyval numeric, p_style numeric#!#c#!#s#!#t
+babelfish_conv_to_varchar#!#typename text, arg anyelement, p_style numeric, p_style_specified boolean#!#plpgsql#!#s#!#f
+babelfish_conv_to_varchar#!#typename text, arg text, p_style numeric#!#c#!#s#!#f
+~~END~~
+
+
+-- tsql
+-- Objects created on the base version
+SELECT * FROM convert_money_varchar_helpers_vu_prepare_v1 ORDER BY id
+GO
+~~START~~
+int#!#int#!#bigint#!#int#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar
+1#!#0#!#0#!#0#!#0.50#!#0.50#!#0.5000#!#0.5000#!#1
+2#!#2#!#2#!#2#!#1.50#!#1.50#!#1.5000#!#1.5000#!#2
+3#!#2#!#2#!#2#!#2.50#!#2.50#!#2.5000#!#2.5000#!#3
+4#!#0#!#0#!#0#!#-0.50#!#-0.50#!#-0.5000#!#-0.5000#!#4
+5#!#-2#!#-2#!#-2#!#-2.50#!#-2.50#!#-2.5000#!#-2.5000#!#5
+6#!#2#!#2#!#2#!#2.50#!#2.50#!#2.4999#!#2.4999#!#6
+7#!#3#!#3#!#3#!#2.50#!#2.50#!#2.5001#!#2.5001#!#7
+8#!#1234568#!#1234568#!#12346#!#1234567.57#!#1,234,567.57#!#1234567.5678#!#12345.6789#!#8
+9#!#-1000#!#-1000#!#-1000#!#-999.99#!#-999.99#!#-999.9940#!#-999.9940#!#9
+10#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#10
+~~END~~
+
+
+EXEC convert_money_varchar_helpers_vu_prepare_p1
+GO
+~~START~~
+int#!#int#!#bigint#!#varchar
+1#!#0#!#0#!#0.50
+2#!#2#!#2#!#1.50
+3#!#2#!#2#!#2.50
+4#!#0#!#0#!#-0.50
+5#!#-2#!#-2#!#-2.50
+6#!#2#!#2#!#2.50
+7#!#3#!#3#!#2.50
+8#!#1234568#!#1234568#!#1234567.57
+9#!#-1000#!#-1000#!#-999.99
+~~END~~
+
+SELECT id, CONVERT(NVARCHAR(30), m) AS m_nvarchar, CONVERT(NVARCHAR(30), sm, 2) AS sm_style_2
+FROM convert_money_varchar_helpers_vu_prepare_t1 ORDER BY id
+GO
+~~START~~
+int#!#nvarchar#!#nvarchar
+1#!#0.50#!#0.5000
+2#!#1.50#!#1.5000
+3#!#2.50#!#2.5000
+4#!#-0.50#!#-0.5000
+5#!#-2.50#!#-2.5000
+6#!#2.50#!#2.4999
+7#!#2.50#!#2.5001
+8#!#1234567.57#!#12345.6789
+9#!#-999.99#!#-999.9940
+10#!#<NULL>#!#<NULL>
+~~END~~
+
+
+-- money -> integer rounds half to even, as before
+SELECT CAST(CAST(0.5 AS MONEY) AS INT) AS a, CAST(CAST(1.5 AS MONEY) AS INT) AS b,
+       CAST(CAST(2.5 AS MONEY) AS INT) AS c, CAST(CAST(-2.5 AS MONEY) AS INT) AS d,
+       CAST(CAST(-3.5 AS MONEY) AS SMALLINT) AS e, CAST(CAST(922337203685477.5807 AS MONEY) AS BIGINT) AS f,
+       CAST(CAST(-922337203685477.5808 AS MONEY) AS BIGINT) AS g, CAST(CAST(32767.4999 AS MONEY) AS SMALLINT) AS h
+GO
+~~START~~
+int#!#int#!#int#!#int#!#smallint#!#bigint#!#bigint#!#smallint
+0#!#2#!#2#!#-2#!#-4#!#922337203685478#!#-922337203685478#!#32767
+~~END~~
+
+
+DECLARE @i INT = CAST(3.5 AS MONEY), @s SMALLINT = CAST(-4.5 AS MONEY), @b BIGINT = CAST(5.5 AS SMALLMONEY)
+SELECT @i AS i, @s AS s, @b AS b
+GO
+~~START~~
+int#!#smallint#!#bigint
+4#!#-4#!#6
+~~END~~
+
+
+-- out of range
+SELECT CAST(CAST(32767.5 AS MONEY) AS SMALLINT)
+GO
+~~START~~
+smallint
+~~ERROR (Code: 220)~~
+
+~~ERROR (Message: smallint out of range)~~
+
+
+SELECT CAST(CAST(2147483647.5 AS MONEY) AS INT)
+GO
+~~START~~
+int
+~~ERROR (Code: 8115)~~
+
+~~ERROR (Message: integer out of range)~~
+
+
+SELECT CAST(CAST(-32768.5 AS MONEY) AS SMALLINT) AS s, CAST(CAST(-2147483648.5 AS MONEY) AS INT) AS i
+GO
+~~START~~
+smallint#!#int
+-32768#!#-2147483648
+~~END~~
+
+
+-- CONVERT money to string with styles
+SELECT CONVERT(VARCHAR(30), CAST(1234567.5678 AS MONEY)) AS s_default,
+       CONVERT(VARCHAR(30), CAST(1234567.5678 AS MONEY), 0) AS s0,
+       CONVERT(VARCHAR(30), CAST(1234567.5678 AS MONEY), 1) AS s1,
+       CONVERT(VARCHAR(30), CAST(1234567.5678 AS MONEY), 2) AS s2,
+       CONVERT(VARCHAR(30), CAST(1234567.5678 AS MONEY), 126) AS s126,
+       CONVERT(VARCHAR(30), CAST(1234567.5678 AS MONEY), 3) AS s3
+GO
+~~START~~
+varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar
+1234567.57#!#1234567.57#!#1,234,567.57#!#1234567.5678#!#1234567.5678#!#1,234,567.57
+~~END~~
+
+
+SELECT CONVERT(VARCHAR(30), CAST(-0.005 AS MONEY)) AS neg_half_cent,
+       CONVERT(VARCHAR(30), CAST(0 AS MONEY), 1) AS zero_1,
+       CONVERT(VARCHAR(30), CAST(-922337203685477.5808 AS MONEY), 2) AS min_2,
+       CONVERT(CHAR(15), CAST(12.345 AS SMALLMONEY)) AS sm_char,
+       CONVERT(NVARCHAR(30), CAST(-214748.3648 AS SMALLMONEY), 1) AS sm_min_1,
+       CONVERT(VARCHAR(MAX), CAST(1.5 AS MONEY)) AS vmax,
+       CONVERT(VARCHAR, CAST(1.5 AS MONEY)) AS vdefault
+GO
+~~START~~
+varchar#!#varchar#!#varchar#!#char#!#nvarchar#!#varchar#!#varchar
+-0.01#!#0.00#!#-922337203685477.5808#!#12.35          #!#-214,748.36#!#1.50#!#1.50
+~~END~~
+
+
+-- result longer than the target length
+SELECT CONVERT(VARCHAR(5), CAST(1234567.5678 AS MONEY), 1)
+GO
+~~START~~
+varchar
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: There is insufficient result space to convert a money value to varchar.)~~
+
+
+SELECT TRY_CONVERT(VARCHAR(5), CAST(1234567.5678 AS MONEY), 1) AS try_too_long,
+       TRY_CONVERT(VARCHAR(30), CAST(1234567.5678 AS MONEY), 1) AS try_ok
+GO
+~~START~~
+varchar#!#varchar
+<NULL>#!#1,234,567.57
+~~END~~
+
+
+-- style with a fractional part
+SELECT CONVERT(VARCHAR(30), CAST(1 AS MONEY), 1.5)
+GO
+~~START~~
+varchar
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: Argument data type numeric is invalid for argument 3 of convert function.)~~
+
+
+-- style out of smallint range, for any source type
+SELECT CONVERT(VARCHAR(30), 5, 99999)
+GO
+~~START~~
+varchar
+~~ERROR (Code: 220)~~
+
+~~ERROR (Message: smallint out of range)~~
+
+
+-- Plain casts: no inner length limit, NULLs, literals
+DECLARE @u UNIQUEIDENTIFIER = '6F9619FF-8B86-D011-B42D-00C04FC964FF',
+        @n NUMERIC(38,10) = 1234567890123456789012345678.1234567890,
+        @v VARCHAR(MAX) = REPLICATE(CAST('a' AS VARCHAR(MAX)), 9000)
+SELECT CONVERT(VARCHAR(100), @u) AS u, CONVERT(VARCHAR(100), @n) AS n,
+       LEN(CONVERT(VARCHAR(MAX), @v)) AS vmax_len, LEN(CONVERT(VARCHAR(100), @v)) AS v100_len,
+       LEN(CONVERT(VARCHAR, @v)) AS vdefault_len
+GO
+~~START~~
+varchar#!#varchar#!#int#!#int#!#int
+6F9619FF-8B86-D011-B42D-00C04FC964FF#!#1234567890123456789012345678.1234567890#!#9000#!#100#!#30
+~~END~~
+
+
+SELECT CONVERT(VARCHAR(10), 42) AS i, CONVERT(CHAR(6), CAST(-7 AS BIGINT)) AS bi, CONVERT(VARCHAR(10), CAST(1 AS BIT)) AS b,
+       CONVERT(NVARCHAR(10), N'ünï') AS nv, CONVERT(VARCHAR(3), 'hello') AS lit, CONVERT(VARCHAR(10), NULL) AS lit_null,
+       CONVERT(VARCHAR(10), CAST(NULL AS INT)) AS int_null, CONVERT(VARCHAR(10), CAST(NULL AS MONEY)) AS money_null,
+       TRY_CONVERT(VARCHAR(10), 'abc') AS try_lit, TRY_CONVERT(VARCHAR(10), 12) AS try_int
+GO
+~~START~~
+varchar#!#char#!#varchar#!#nvarchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar
+42#!#-7    #!#1#!#ünï#!#hel#!#<NULL>#!#<NULL>#!#<NULL>#!#abc#!#12
+~~END~~
+
+
+-- Types still formatted by the PL/pgSQL helper
+SELECT CONVERT(VARCHAR(30), CAST('2024-01-02' AS DATE), 103) AS d103,
+       CONVERT(VARCHAR(30), CAST('2024-01-02 03:04:05.123' AS DATETIME)) AS dt,
+       CONVERT(VARCHAR(30), CAST('03:04:05' AS TIME), 108) AS t108,
+       CONVERT(VARCHAR(30), CAST(0.1 AS FLOAT), 2) AS f2,
+       CONVERT(VARCHAR(30), CAST(0x41424344 AS VARBINARY(4))) AS vb,
+       CONVERT(VARCHAR(30), CAST(0x41424344 AS VARBINARY(4)), 1) AS vb1
+GO
+~~START~~
+varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar
+02/01/2024#!#Jan  2 2024  3:04AM#!#03:04:05#!#1.000000000000000e-01         #!#ABCD#!#ABCD
+~~END~~
+
