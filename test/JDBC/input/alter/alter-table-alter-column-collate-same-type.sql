@@ -64,3 +64,17 @@ GO
 
 DROP TABLE alter_col_collate_st;
 GO
+
+-- Without COLLATE, the same type and NOT NULL change only the nullability, and the
+-- column keeps its collation. SQL Server assigns the database default collation here.
+CREATE TABLE alter_col_collate_st2 (c varchar(10) COLLATE Latin1_General_CS_AS);
+GO
+
+ALTER TABLE alter_col_collate_st2 ALTER COLUMN c varchar(10) NOT NULL;
+GO
+
+SELECT name, collation_name, is_nullable FROM sys.columns WHERE object_id = OBJECT_ID('alter_col_collate_st2');
+GO
+
+DROP TABLE alter_col_collate_st2;
+GO
