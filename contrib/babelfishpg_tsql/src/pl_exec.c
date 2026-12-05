@@ -9637,10 +9637,9 @@ pltsql_eval_txn_data(PLtsql_execstate *estate, PLtsql_stmt_execsql *stmt, Cached
 				ereport(ERROR, (errcode(ERRCODE_NULL_VALUE_NOT_ALLOWED),
 								errmsg("Transaction name is null")));
 			txn_name = convert_value_to_string(estate, val, restype);
-			if (strlen(txn_name) > TSQL_TXN_NAME_LIMIT / 2)
-			{
-				txn_name[TSQL_TXN_NAME_LIMIT / 2] = '\0';
-			}
+			/* Truncate to the limit in characters, not bytes */
+			txn_name[pg_mbcharcliplen(txn_name, strlen(txn_name),
+									  TSQL_TXN_NAME_LIMIT / 2)] = '\0';
 		}
 		else if (stmt->txn_data->txn_name != NULL)
 			txn_name = stmt->txn_data->txn_name;
