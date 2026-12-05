@@ -41,44 +41,6 @@
 #define TDS_ISOLATION_LEVEL_SERIALIZABLE 4
 #define TDS_ISOLATION_LEVEL_SNAPSHOT 5
 
-/* [A-Za-z\200-\377_\#] */
-static bool
-IsValidIdentFirstChar(char ch)
-{
-	if ((ch >= 'a' && ch <= 'z') ||
-		(ch >= 'A' && ch <= 'Z') ||
-		(ch >= 0x80 && ch <= 0xff) ||
-		(ch == '_') || (ch == '#'))
-		return true;
-
-	return false;
-}
-
-/* [A-Za-z\200-\377_0-9\$\#] */
-static bool
-IsValidIdentChar(char ch)
-{
-	if (IsValidIdentFirstChar(ch) ||
-		(ch >= '0' && ch <= '9') ||
-		(ch == '$'))
-		return true;
-
-	return false;
-}
-
-static bool
-IsValidTxnName(char *txnName, int len)
-{
-	if (len > 0 && IsValidIdentFirstChar(txnName[0]))
-	{
-		for (int i = 1; i < len; ++i)
-			if (!IsValidIdentChar(txnName[i]))
-				return false;
-		return true;
-	}
-	return false;
-}
-
 /* Get transaction name from transaction management request */
 static int
 GetTxnName(const StringInfo message, TDSRequestTxnMgmt request, int offset)
@@ -100,11 +62,6 @@ GetTxnName(const StringInfo message, TDSRequestTxnMgmt request, int offset)
 		TdsUTF16toUTF8StringInfo(&(request->txnName),
 								 message->data + offset,
 								 len);
-		if (!IsValidTxnName(request->txnName.data, request->txnName.len))
-			ereport(ERROR,
-					(errcode(ERRCODE_INVALID_NAME),
-					 errmsg("Transaction savepoint name is not valid")));
-
 		offset += len;
 	}
 	return offset;
@@ -151,6 +108,24 @@ GetIsolationLevelStr(uint8_t isolationLevel)
 	}
 }
 
+/*
+ * Append a client-supplied transaction or savepoint name as a bracket-quoted
+ * identifier, doubling any ']', so that keywords (e.g. TRAN) and names with
+ * spaces or punctuation are taken as names rather than parsed as T-SQL.
+ */
+static void
+AppendQuotedTxnName(StringInfo cmdStr, const char *name)
+{
+	appendStringInfoChar(cmdStr, '[');
+	for (; *name; name++)
+	{
+		if (*name == ']')
+			appendStringInfoChar(cmdStr, ']');
+		appendStringInfoChar(cmdStr, *name);
+	}
+	appendStringInfoChar(cmdStr, ']');
+}
+
 static void
 BuildTxnMgmtRequestQuery(TDSRequest requestParam, StringInfo cmdStr)
 {
@@ -162,7 +137,7 @@ BuildTxnMgmtRequestQuery(TDSRequest requestParam, StringInfo cmdStr)
 			{
 				appendStringInfoString(cmdStr, "BEGIN TRANSACTION ");
 				if (request->txnName.len != 0)
-					appendStringInfoString(cmdStr, request->txnName.data);
+					AppendQuotedTxnName(cmdStr, request->txnName.data);
 				if (request->isolationLevel != TDS_ISOLATION_LEVEL_NONE)
 				{
 					appendStringInfoString(cmdStr, "; SET TRANSACTION ISOLATION LEVEL ");
@@ -180,13 +155,12 @@ BuildTxnMgmtRequestQuery(TDSRequest requestParam, StringInfo cmdStr)
 				else
 					appendStringInfoString(cmdStr, "ROLLBACK TRANSACTION ");
 				if (request->txnName.len != 0)
-					appendStringInfoString(cmdStr, request->txnName.data);
+					AppendQuotedTxnName(cmdStr, request->txnName.data);
 				if (request->nextTxn != NULL)
 				{
 					appendStringInfoString(cmdStr, "; BEGIN TRANSACTION ");
 					if (request->nextTxn->txnName.len != 0)
-						appendStringInfoString(cmdStr,
-											   request->nextTxn->txnName.data);
+						AppendQuotedTxnName(cmdStr, request->nextTxn->txnName.data);
 					if (request->nextTxn->isolationLevel !=
 						TDS_ISOLATION_LEVEL_NONE)
 					{
@@ -201,7 +175,7 @@ BuildTxnMgmtRequestQuery(TDSRequest requestParam, StringInfo cmdStr)
 		case TDS_TM_SAVEPOINT_XACT:
 			{
 				appendStringInfoString(cmdStr, "SAVE TRANSACTION ");
-				appendStringInfoString(cmdStr, request->txnName.data);
+				AppendQuotedTxnName(cmdStr, request->txnName.data);
 			}
 			break;
 		default:

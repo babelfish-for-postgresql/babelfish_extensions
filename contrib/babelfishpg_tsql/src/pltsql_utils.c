@@ -132,11 +132,12 @@ PLTsqlProcessTransaction(Node *parsetree,
 	else
 		txnName = stmt->savepoint_name;
 
-	if (txnName != NULL && strlen(txnName) > TSQL_TXN_NAME_LIMIT / 2)
+	/* The limit is in characters, as in SQL Server, not in bytes */
+	if (txnName != NULL && pg_mbstrlen(txnName) > TSQL_TXN_NAME_LIMIT / 2)
 		ereport(ERROR,
 				(errcode(ERRCODE_NAME_TOO_LONG),
-				 errmsg("Transaction name length %zu above limit %u",
-						strlen(txnName), TSQL_TXN_NAME_LIMIT / 2)));
+				 errmsg("Transaction name length %d above limit %u",
+						pg_mbstrlen(txnName), TSQL_TXN_NAME_LIMIT / 2)));
 
 	if (AbortCurTransaction)
 	{

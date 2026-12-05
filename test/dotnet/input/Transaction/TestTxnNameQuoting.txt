@@ -1,0 +1,64 @@
+create table txnquote_t(c1 int);
+
+# Transaction names that are T-SQL keywords
+txn#!#begin#!#tran
+insert into txnquote_t values(1);
+select @@trancount;
+txn#!#commit
+select @@trancount;
+
+txn#!#begin#!#select
+insert into txnquote_t values(2);
+txn#!#rollback#!#select
+select @@trancount;
+select c1 from txnquote_t order by c1;
+
+# Names with spaces, dots, quotes and other punctuation
+txn#!#begin#!#Import 2026
+insert into txnquote_t values(3);
+txn#!#savepoint#!#a.b
+insert into txnquote_t values(4);
+txn#!#savepoint#!#o'k "x"
+insert into txnquote_t values(5);
+txn#!#savepoint#!#x;y--
+insert into txnquote_t values(6);
+txn#!#rollback#!#o'k "x"
+select @@trancount;
+select c1 from txnquote_t order by c1;
+txn#!#rollback#!#a.b
+select @@trancount;
+select c1 from txnquote_t order by c1;
+txn#!#commit
+select @@trancount;
+select c1 from txnquote_t order by c1;
+
+# Rollback to the savepoint, then roll back the whole named transaction
+txn#!#begin#!#my tran
+insert into txnquote_t values(7);
+txn#!#savepoint#!#tran
+insert into txnquote_t values(8);
+txn#!#rollback#!#tran
+select c1 from txnquote_t order by c1;
+txn#!#rollback#!#my tran
+select @@trancount;
+select c1 from txnquote_t order by c1;
+
+# Unicode names, up to the 32 character limit
+txn#!#begin#!#tranéü中文
+insert into txnquote_t values(9);
+txn#!#savepoint#!#éééééééééééééééééééééééééééééééé
+insert into txnquote_t values(10);
+txn#!#rollback#!#éééééééééééééééééééééééééééééééé
+txn#!#commit
+select @@trancount;
+select c1 from txnquote_t order by c1;
+
+# Named transaction with an isolation level
+txn#!#begin#!#isolation#!#rc#!#read committed tran
+insert into txnquote_t values(11);
+select @@trancount;
+txn#!#rollback#!#read committed tran
+select @@trancount;
+select c1 from txnquote_t order by c1;
+
+drop table txnquote_t;
