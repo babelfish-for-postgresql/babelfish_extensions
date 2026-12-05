@@ -19,5 +19,17 @@ GO
 DROP TABLE grouping_id_vu_prepare_wide
 GO
 
+DROP VIEW grouping_id_vu_prepare_s.v
+GO
+
+DROP TABLE grouping_id_vu_prepare_s.t
+GO
+
+DROP SCHEMA grouping_id_vu_prepare_s
+GO
+
+DROP TABLE grouping_id_vu_prepare_region
+GO
+
 DROP TABLE grouping_id_vu_prepare_sales
 GO

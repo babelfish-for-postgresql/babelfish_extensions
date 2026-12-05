@@ -14,6 +14,25 @@ INSERT INTO grouping_id_vu_prepare_sales VALUES
 ('South', NULL, 'Accessory', '2024-01-10', 800.00)
 GO
 
+CREATE TABLE grouping_id_vu_prepare_region (Region NVARCHAR(50), Manager NVARCHAR(50))
+GO
+
+INSERT INTO grouping_id_vu_prepare_region VALUES ('North', 'Ann'), ('South', 'Bob')
+GO
+
+CREATE SCHEMA grouping_id_vu_prepare_s
+GO
+
+CREATE TABLE grouping_id_vu_prepare_s.t (k INT, v INT)
+GO
+
+INSERT INTO grouping_id_vu_prepare_s.t VALUES (1, 10), (1, 5), (2, 20)
+GO
+
+CREATE VIEW grouping_id_vu_prepare_s.v AS
+SELECT k, GROUPING_ID(k) AS gid, SUM(v) AS s FROM grouping_id_vu_prepare_s.t GROUP BY ROLLUP(k)
+GO
+
 CREATE TABLE grouping_id_vu_prepare_wide (c1 INT, c2 INT, c3 INT, c4 INT, c5 INT, c6 INT, c7 INT, c8 INT, c9 INT, c10 INT, c11 INT, c12 INT, c13 INT, c14 INT, c15 INT, c16 INT, c17 INT, c18 INT, c19 INT, c20 INT, c21 INT, c22 INT, c23 INT, c24 INT, c25 INT, c26 INT, c27 INT, c28 INT, c29 INT, c30 INT, c31 INT, c32 INT)
 GO
 

@@ -181,7 +181,7 @@ int
 ~~END~~
 
 
--- 32 arguments work in SQL Server but PostgreSQL allows at most 31
+-- T-SQL allows 32 arguments but PostgreSQL allows at most 31
 SELECT GROUPING_ID(c1,c2,c3,c4,c5,c6,c7,c8,c9,c10,c11,c12,c13,c14,c15,c16,c17,c18,c19,c20,c21,c22,c23,c24,c25,c26,c27,c28,c29,c30,c31,c32) AS gid
 FROM grouping_id_vu_prepare_wide
 GROUP BY GROUPING SETS ((c1,c2,c3,c4,c5,c6,c7,c8,c9,c10,c11,c12,c13,c14,c15,c16,c17,c18,c19,c20,c21,c22,c23,c24,c25,c26,c27,c28,c29,c30,c31,c32), ())
@@ -224,6 +224,181 @@ GO
 
 ~~ERROR (Message: grouping operations are not allowed in WHERE)~~
 
+
+-- errors: NULL, constant, no arguments
+SELECT Region, GROUPING_ID(NULL) AS gid FROM grouping_id_vu_prepare_sales GROUP BY ROLLUP(Region)
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: arguments to GROUPING must be grouping expressions of the associated query level)~~
+
+
+SELECT Region, GROUPING_ID(1) AS gid FROM grouping_id_vu_prepare_sales GROUP BY ROLLUP(Region)
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: arguments to GROUPING must be grouping expressions of the associated query level)~~
+
+
+SELECT Region, GROUPING_ID() AS gid FROM grouping_id_vu_prepare_sales GROUP BY ROLLUP(Region)
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: function grouping_id() does not exist)~~
+
+
+-- table alias and schema-qualified columns
+SELECT s.Region, s.Product, GROUPING_ID(s.Region, s.Product) AS gid FROM grouping_id_vu_prepare_sales s
+GROUP BY CUBE(s.Region, s.Product) ORDER BY gid, s.Region, s.Product
+GO
+~~START~~
+nvarchar#!#nvarchar#!#int
+North#!#Laptop#!#0
+North#!#Phone#!#0
+North#!#Tablet#!#0
+South#!#Accessory#!#0
+South#!#Laptop#!#0
+South#!#Phone#!#0
+South#!#Tablet#!#0
+North#!#<NULL>#!#1
+South#!#<NULL>#!#1
+<NULL>#!#Accessory#!#2
+<NULL>#!#Laptop#!#2
+<NULL>#!#Phone#!#2
+<NULL>#!#Tablet#!#2
+<NULL>#!#<NULL>#!#3
+~~END~~
+
+
+SELECT dbo.grouping_id_vu_prepare_sales.Region, GROUPING_ID(dbo.grouping_id_vu_prepare_sales.Region) AS gid
+FROM dbo.grouping_id_vu_prepare_sales GROUP BY ROLLUP(dbo.grouping_id_vu_prepare_sales.Region) ORDER BY gid, Region
+GO
+~~START~~
+nvarchar#!#int
+North#!#0
+South#!#0
+<NULL>#!#1
+~~END~~
+
+
+-- CTE and JOIN
+WITH c AS (SELECT Region, City, GROUPING_ID(Region, City) AS gid FROM grouping_id_vu_prepare_sales GROUP BY ROLLUP(Region, City))
+SELECT gid, COUNT(*) AS n FROM c GROUP BY gid ORDER BY gid
+GO
+~~START~~
+int#!#int
+0#!#5
+1#!#2
+3#!#1
+~~END~~
+
+
+SELECT r.Manager, s.Product, GROUPING_ID(r.Manager, s.Product) AS gid, SUM(s.SalesAmount) AS total
+FROM grouping_id_vu_prepare_sales s JOIN grouping_id_vu_prepare_region r ON s.Region = r.Region
+GROUP BY ROLLUP(r.Manager, s.Product) ORDER BY gid, r.Manager, s.Product
+GO
+~~START~~
+nvarchar#!#nvarchar#!#int#!#numeric
+Ann#!#Laptop#!#0#!#9500.00
+Ann#!#Phone#!#0#!#6500.00
+Ann#!#Tablet#!#0#!#2500.00
+Bob#!#Accessory#!#0#!#800.00
+Bob#!#Laptop#!#0#!#11500.00
+Bob#!#Phone#!#0#!#3200.00
+Bob#!#Tablet#!#0#!#2800.00
+Ann#!#<NULL>#!#1#!#18500.00
+Bob#!#<NULL>#!#1#!#18300.00
+<NULL>#!#<NULL>#!#3#!#36800.00
+~~END~~
+
+
+-- non-dbo schema
+SELECT * FROM grouping_id_vu_prepare_s.v ORDER BY gid, k
+GO
+~~START~~
+int#!#int#!#int
+1#!#0#!#15
+2#!#0#!#20
+<NULL>#!#1#!#35
+~~END~~
+
+
+SELECT t.k, GROUPING_ID(t.k) AS gid FROM grouping_id_vu_prepare_s.t t GROUP BY ROLLUP(t.k) ORDER BY gid, t.k
+GO
+~~START~~
+int#!#int
+1#!#0
+2#!#0
+<NULL>#!#1
+~~END~~
+
+
+-- transaction with rollback
+BEGIN TRANSACTION
+INSERT INTO grouping_id_vu_prepare_t SELECT GROUPING_ID(grouping_id) + 100, SUM(v) FROM grouping_id_vu_prepare_t GROUP BY ROLLUP(grouping_id)
+SELECT grouping_id, v FROM grouping_id_vu_prepare_t ORDER BY grouping_id, v
+ROLLBACK
+GO
+~~ROW COUNT: 3~~
+
+~~START~~
+int#!#int
+1#!#10
+2#!#20
+100#!#10
+100#!#20
+101#!#30
+~~END~~
+
+
+SELECT grouping_id, v FROM grouping_id_vu_prepare_t ORDER BY grouping_id, v
+GO
+~~START~~
+int#!#int
+1#!#10
+2#!#20
+~~END~~
+
+
+-- prepared statements
+DECLARE @h INT
+EXEC sp_prepare @h OUTPUT, N'@lvl INT', N'SELECT Region, City, GROUPING_ID(Region, City) AS gid FROM grouping_id_vu_prepare_sales GROUP BY ROLLUP(Region, City) HAVING GROUPING_ID(Region, City) = @lvl ORDER BY Region, City'
+EXEC sp_execute @h, 1
+EXEC sp_execute @h, 3
+EXEC sp_unprepare @h
+GO
+~~START~~
+nvarchar#!#nvarchar#!#int
+~~END~~
+
+~~START~~
+nvarchar#!#nvarchar#!#int
+North#!#<NULL>#!#1
+South#!#<NULL>#!#1
+~~END~~
+
+~~START~~
+nvarchar#!#nvarchar#!#int
+<NULL>#!#<NULL>#!#3
+~~END~~
+
+
+prepst#!#SELECT Region, City, GROUPING_ID(Region, City) AS gid FROM grouping_id_vu_prepare_sales GROUP BY ROLLUP(Region, City) HAVING GROUPING_ID(Region, City) = ? ORDER BY Region, City#!#int|-|lvl|-|1
+~~START~~
+nvarchar#!#nvarchar#!#int
+North#!#<NULL>#!#1
+South#!#<NULL>#!#1
+~~END~~
+
+GO
+
+prepst#!#exec#!#int|-|lvl|-|3
+~~START~~
+nvarchar#!#nvarchar#!#int
+<NULL>#!#<NULL>#!#3
+~~END~~
+
+GO
 
 -- dynamic SQL
 EXEC sp_executesql N'SELECT Region, GROUPING_ID(Region, City) AS gid FROM grouping_id_vu_prepare_sales GROUP BY ROLLUP(Region, City) HAVING GROUPING_ID(Region, City) > 0 ORDER BY gid, Region'
