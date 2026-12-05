@@ -1,0 +1,332 @@
+-- GROUPING_ID with CUBE (GitHub issue 4433)
+SELECT Region, Product, SUM(SalesAmount) AS TotalSales, GROUPING(Region) AS G_Region,
+	GROUPING(Product) AS G_Product, GROUPING_ID(Region, Product) AS G_ID
+FROM grouping_id_vu_prepare_sales GROUP BY CUBE(Region, Product) ORDER BY G_ID, Region, Product
+GO
+~~START~~
+nvarchar#!#nvarchar#!#numeric#!#int#!#int#!#int
+North#!#Laptop#!#9500.00#!#0#!#0#!#0
+North#!#Phone#!#6500.00#!#0#!#0#!#0
+North#!#Tablet#!#2500.00#!#0#!#0#!#0
+South#!#Accessory#!#800.00#!#0#!#0#!#0
+South#!#Laptop#!#11500.00#!#0#!#0#!#0
+South#!#Phone#!#3200.00#!#0#!#0#!#0
+South#!#Tablet#!#2800.00#!#0#!#0#!#0
+North#!#<NULL>#!#18500.00#!#0#!#1#!#1
+South#!#<NULL>#!#18300.00#!#0#!#1#!#1
+<NULL>#!#Accessory#!#800.00#!#1#!#0#!#2
+<NULL>#!#Laptop#!#21000.00#!#1#!#0#!#2
+<NULL>#!#Phone#!#9700.00#!#1#!#0#!#2
+<NULL>#!#Tablet#!#5300.00#!#1#!#0#!#2
+<NULL>#!#<NULL>#!#36800.00#!#1#!#1#!#3
+~~END~~
+
+
+-- ROLLUP over three columns
+SELECT Region, City, Product, GROUPING_ID(Region, City, Product) AS gid, COUNT(*) AS cnt
+FROM grouping_id_vu_prepare_sales GROUP BY ROLLUP(Region, City, Product) ORDER BY gid, Region, City, Product
+GO
+~~START~~
+nvarchar#!#nvarchar#!#nvarchar#!#int#!#int
+North#!#Beijing#!#Laptop#!#0#!#2
+North#!#Beijing#!#Phone#!#0#!#1
+North#!#Shanghai#!#Phone#!#0#!#1
+North#!#Shanghai#!#Tablet#!#0#!#1
+South#!#<NULL>#!#Accessory#!#0#!#1
+South#!#Guangzhou#!#Laptop#!#0#!#1
+South#!#Guangzhou#!#Phone#!#0#!#1
+South#!#Shenzhen#!#Laptop#!#0#!#1
+South#!#Shenzhen#!#Tablet#!#0#!#1
+North#!#Beijing#!#<NULL>#!#1#!#3
+North#!#Shanghai#!#<NULL>#!#1#!#2
+South#!#<NULL>#!#<NULL>#!#1#!#1
+South#!#Guangzhou#!#<NULL>#!#1#!#2
+South#!#Shenzhen#!#<NULL>#!#1#!#2
+North#!#<NULL>#!#<NULL>#!#3#!#5
+South#!#<NULL>#!#<NULL>#!#3#!#5
+<NULL>#!#<NULL>#!#<NULL>#!#7#!#10
+~~END~~
+
+
+-- GROUPING SETS; the rightmost argument is the least significant bit
+SELECT Region, Product, GROUPING_ID(Product, Region) AS gid_rev, GROUPING_ID(Region, Product) AS gid
+FROM grouping_id_vu_prepare_sales GROUP BY GROUPING SETS ((Region), (Product), ()) ORDER BY gid, Region, Product
+GO
+~~START~~
+nvarchar#!#nvarchar#!#int#!#int
+North#!#<NULL>#!#2#!#1
+South#!#<NULL>#!#2#!#1
+<NULL>#!#Accessory#!#1#!#2
+<NULL>#!#Laptop#!#1#!#2
+<NULL>#!#Phone#!#1#!#2
+<NULL>#!#Tablet#!#1#!#2
+<NULL>#!#<NULL>#!#3#!#3
+~~END~~
+
+
+-- plain GROUP BY returns 0
+SELECT Region, GROUPING_ID(Region) AS gid FROM grouping_id_vu_prepare_sales GROUP BY Region ORDER BY Region
+GO
+~~START~~
+nvarchar#!#int
+North#!#0
+South#!#0
+~~END~~
+
+
+-- HAVING and ORDER BY
+SELECT Region, Product, SUM(SalesAmount) AS s FROM grouping_id_vu_prepare_sales
+GROUP BY CUBE(Region, Product) HAVING GROUPING_ID(Region, Product) IN (1, 3)
+ORDER BY GROUPING_ID(Region, Product) DESC, Region, Product
+GO
+~~START~~
+nvarchar#!#nvarchar#!#numeric
+<NULL>#!#<NULL>#!#36800.00
+North#!#<NULL>#!#18500.00
+South#!#<NULL>#!#18300.00
+~~END~~
+
+
+-- inside expressions, lower case, extra whitespace
+SELECT Region, grouping_id ( Region, City ) * 10 + 1 AS e,
+	CASE GROUPING_ID(Region, City) WHEN 3 THEN 'grand total' WHEN 1 THEN 'region total' ELSE 'detail' END AS label
+FROM grouping_id_vu_prepare_sales GROUP BY ROLLUP(Region, City) ORDER BY e, Region, City
+GO
+~~START~~
+nvarchar#!#int#!#varchar
+North#!#1#!#detail
+North#!#1#!#detail
+South#!#1#!#detail
+South#!#1#!#detail
+South#!#1#!#detail
+North#!#11#!#region total
+South#!#11#!#region total
+<NULL>#!#31#!#grand total
+~~END~~
+
+
+-- expressions as arguments
+SELECT UPPER(Region) AS ur, YEAR(SalesDate) AS y, GROUPING_ID(UPPER(Region), YEAR(SalesDate)) AS gid
+FROM grouping_id_vu_prepare_sales GROUP BY ROLLUP(UPPER(Region), YEAR(SalesDate)) ORDER BY gid, ur
+GO
+~~START~~
+nvarchar#!#int#!#int
+NORTH#!#2024#!#0
+SOUTH#!#2024#!#0
+NORTH#!#<NULL>#!#1
+SOUTH#!#<NULL>#!#1
+<NULL>#!#<NULL>#!#3
+~~END~~
+
+
+-- repeated argument; single argument matches GROUPING
+SELECT Region, GROUPING_ID(Region, Region) AS gid2, GROUPING_ID(Region) AS gid1, GROUPING(Region) AS g
+FROM grouping_id_vu_prepare_sales GROUP BY ROLLUP(Region) ORDER BY gid2, Region
+GO
+~~START~~
+nvarchar#!#int#!#int#!#int
+North#!#0#!#0#!#0
+South#!#0#!#0#!#0
+<NULL>#!#3#!#1#!#1
+~~END~~
+
+
+-- result type is int
+SELECT CAST(SQL_VARIANT_PROPERTY(GROUPING_ID(Region), 'BaseType') AS VARCHAR(20)) AS t, GROUPING_ID(Region) AS gid
+FROM grouping_id_vu_prepare_sales GROUP BY ROLLUP(Region) ORDER BY gid, Region
+GO
+~~START~~
+varchar#!#int
+int#!#0
+int#!#0
+int#!#1
+~~END~~
+
+
+-- derived table, scalar subquery and window function
+SELECT gid, COUNT(*) AS n FROM (SELECT GROUPING_ID(Region, Product) AS gid FROM grouping_id_vu_prepare_sales GROUP BY CUBE(Region, Product)) d
+GROUP BY gid ORDER BY gid
+GO
+~~START~~
+int#!#int
+0#!#7
+1#!#2
+2#!#4
+3#!#1
+~~END~~
+
+
+SELECT Region, (SELECT GROUPING_ID(Region)) AS sub, RANK() OVER (ORDER BY GROUPING_ID(Region), Region) AS rk
+FROM grouping_id_vu_prepare_sales GROUP BY ROLLUP(Region) ORDER BY rk
+GO
+~~START~~
+nvarchar#!#int#!#bigint
+North#!#0#!#1
+South#!#0#!#2
+<NULL>#!#1#!#3
+~~END~~
+
+
+-- 31 arguments
+SELECT GROUPING_ID(c1,c2,c3,c4,c5,c6,c7,c8,c9,c10,c11,c12,c13,c14,c15,c16,c17,c18,c19,c20,c21,c22,c23,c24,c25,c26,c27,c28,c29,c30,c31) AS gid
+FROM grouping_id_vu_prepare_wide
+GROUP BY GROUPING SETS ((c1,c2,c3,c4,c5,c6,c7,c8,c9,c10,c11,c12,c13,c14,c15,c16,c17,c18,c19,c20,c21,c22,c23,c24,c25,c26,c27,c28,c29,c30,c31), (c31), ())
+ORDER BY gid
+GO
+~~START~~
+int
+0
+2147483646
+2147483647
+~~END~~
+
+
+-- 32 arguments work in SQL Server but PostgreSQL allows at most 31
+SELECT GROUPING_ID(c1,c2,c3,c4,c5,c6,c7,c8,c9,c10,c11,c12,c13,c14,c15,c16,c17,c18,c19,c20,c21,c22,c23,c24,c25,c26,c27,c28,c29,c30,c31,c32) AS gid
+FROM grouping_id_vu_prepare_wide
+GROUP BY GROUPING SETS ((c1,c2,c3,c4,c5,c6,c7,c8,c9,c10,c11,c12,c13,c14,c15,c16,c17,c18,c19,c20,c21,c22,c23,c24,c25,c26,c27,c28,c29,c30,c31,c32), ())
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: GROUPING must have fewer than 32 arguments)~~
+
+
+-- column named grouping_id
+SELECT grouping_id, GROUPING_ID(grouping_id) AS g, SUM(v) AS s FROM grouping_id_vu_prepare_t
+GROUP BY ROLLUP(grouping_id) ORDER BY g, grouping_id
+GO
+~~START~~
+int#!#int#!#int
+1#!#0#!#10
+2#!#0#!#20
+<NULL>#!#1#!#30
+~~END~~
+
+
+-- errors: argument not in GROUP BY, no GROUP BY, WHERE
+SELECT Region, GROUPING_ID(Region, City) AS gid FROM grouping_id_vu_prepare_sales GROUP BY ROLLUP(Region)
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: arguments to GROUPING must be grouping expressions of the associated query level)~~
+
+
+SELECT GROUPING_ID(Region) AS gid FROM grouping_id_vu_prepare_sales
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: arguments to GROUPING must be grouping expressions of the associated query level)~~
+
+
+SELECT Region FROM grouping_id_vu_prepare_sales WHERE GROUPING_ID(Region) = 0 GROUP BY Region
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: grouping operations are not allowed in WHERE)~~
+
+
+-- dynamic SQL
+EXEC sp_executesql N'SELECT Region, GROUPING_ID(Region, City) AS gid FROM grouping_id_vu_prepare_sales GROUP BY ROLLUP(Region, City) HAVING GROUPING_ID(Region, City) > 0 ORDER BY gid, Region'
+GO
+~~START~~
+nvarchar#!#int
+North#!#1
+South#!#1
+<NULL>#!#3
+~~END~~
+
+
+-- cursor
+DECLARE @g INT, @s INT = 0
+DECLARE grouping_id_cur CURSOR FOR SELECT GROUPING_ID(Region, City) FROM grouping_id_vu_prepare_sales GROUP BY CUBE(Region, City)
+OPEN grouping_id_cur
+FETCH NEXT FROM grouping_id_cur INTO @g
+WHILE @@FETCH_STATUS = 0
+BEGIN
+	SET @s = @s + @g
+	FETCH NEXT FROM grouping_id_cur INTO @g
+END
+CLOSE grouping_id_cur
+DEALLOCATE grouping_id_cur
+SELECT @s AS total
+GO
+~~START~~
+int
+15
+~~END~~
+
+
+-- objects created in prepare
+SELECT * FROM grouping_id_vu_prepare_v ORDER BY gid, Region, Product
+GO
+~~START~~
+nvarchar#!#nvarchar#!#int#!#numeric
+North#!#Laptop#!#0#!#9500.00
+North#!#Phone#!#0#!#6500.00
+North#!#Tablet#!#0#!#2500.00
+South#!#Accessory#!#0#!#800.00
+South#!#Laptop#!#0#!#11500.00
+South#!#Phone#!#0#!#3200.00
+South#!#Tablet#!#0#!#2800.00
+North#!#<NULL>#!#1#!#18500.00
+South#!#<NULL>#!#1#!#18300.00
+<NULL>#!#Accessory#!#2#!#800.00
+<NULL>#!#Laptop#!#2#!#21000.00
+<NULL>#!#Phone#!#2#!#9700.00
+<NULL>#!#Tablet#!#2#!#5300.00
+<NULL>#!#<NULL>#!#3#!#36800.00
+~~END~~
+
+
+SELECT definition FROM sys.sql_modules WHERE object_id = OBJECT_ID('grouping_id_vu_prepare_v')
+GO
+~~START~~
+nvarchar
+CREATE VIEW grouping_id_vu_prepare_v AS<newline>SELECT Region, Product, GROUPING_ID(Region, Product) AS gid, SUM(SalesAmount) AS s<newline>FROM grouping_id_vu_prepare_sales GROUP BY CUBE(Region, Product)<newline>
+~~END~~
+
+
+EXEC grouping_id_vu_prepare_p 1
+GO
+~~START~~
+nvarchar#!#nvarchar#!#int
+North#!#<NULL>#!#1
+South#!#<NULL>#!#1
+~~END~~
+
+
+EXEC grouping_id_vu_prepare_p 3
+GO
+~~START~~
+nvarchar#!#nvarchar#!#int
+<NULL>#!#<NULL>#!#3
+~~END~~
+
+
+SELECT * FROM grouping_id_vu_prepare_itvf() ORDER BY gid, Region
+GO
+~~START~~
+nvarchar#!#int
+North#!#0
+South#!#0
+<NULL>#!#1
+~~END~~
+
+
+SELECT * FROM grouping_id_vu_prepare_mstvf() ORDER BY gid, Region
+GO
+~~START~~
+nvarchar#!#int
+North#!#0
+South#!#0
+<NULL>#!#1
+~~END~~
+
+
+SELECT dbo.grouping_id_vu_prepare_sfn() AS total
+GO
+~~START~~
+int
+15
+~~END~~
+
