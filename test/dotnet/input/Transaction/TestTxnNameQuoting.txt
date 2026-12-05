@@ -61,4 +61,16 @@ txn#!#rollback#!#read committed tran
 select @@trancount;
 select c1 from txnquote_t order by c1;
 
+# Names longer than 32 characters are rejected
+txn#!#begin#!#xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+select @@trancount;
+txn#!#begin#!#ééééééééééééééééééééééééééééééééé
+select @@trancount;
+
+# Names with ']' fail until the scanner accepts ']]' inside brackets
+txn#!#begin#!#a]b
+select @@trancount;
+txn#!#begin#!#]
+select @@trancount;
+
 drop table txnquote_t;

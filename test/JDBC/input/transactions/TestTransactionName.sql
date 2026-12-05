@@ -16,6 +16,35 @@ GO
 SELECT @@trancount;
 GO
 
+-- Multibyte names are limited and truncated by characters, not bytes
+BEGIN TRANSACTION ééééééééééééééééééééééééééééééééé;
+GO
+
+DECLARE @txnName nvarchar(100) = REPLICATE(N'é', 40);
+BEGIN TRAN @txnName;
+ROLLBACK TRAN éééééééééééééééééééééééééééééééé
+GO
+
+SELECT @@trancount;
+GO
+
+DECLARE @txnName nvarchar(100) = N'a' + REPLICATE(N'中', 40);
+BEGIN TRAN;
+INSERT INTO TestTxnName VALUES(1);
+SAVE TRAN @txnName;
+INSERT INTO TestTxnName VALUES(2);
+ROLLBACK TRAN [a中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中];
+SELECT @@trancount, C1 FROM TestTxnName ORDER BY C1;
+ROLLBACK TRAN;
+GO
+
+-- Names with ']' fail until the scanner accepts ']]' inside brackets
+BEGIN TRAN [a]]b];
+GO
+
+SELECT @@trancount;
+GO
+
 -- Transaction/savepoint names are case sensitive
 DECLARE @txnName varchar(100) = 'Abc';
 DECLARE @spName varchar(100) = 'aBc';

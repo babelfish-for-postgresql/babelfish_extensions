@@ -112,16 +112,17 @@ GetIsolationLevelStr(uint8_t isolationLevel)
  * Append a client-supplied transaction or savepoint name as a bracket-quoted
  * identifier, doubling any ']', so that keywords (e.g. TRAN) and names with
  * spaces or punctuation are taken as names rather than parsed as T-SQL.
+ * Names with ']' still fail: the backend scanner does not yet accept ']]'.
  */
 static void
-AppendQuotedTxnName(StringInfo cmdStr, const char *name)
+AppendQuotedTxnName(StringInfo cmdStr, const StringInfoData *name)
 {
 	appendStringInfoChar(cmdStr, '[');
-	for (; *name; name++)
+	for (int i = 0; i < name->len; i++)
 	{
-		if (*name == ']')
+		if (name->data[i] == ']')
 			appendStringInfoChar(cmdStr, ']');
-		appendStringInfoChar(cmdStr, *name);
+		appendStringInfoChar(cmdStr, name->data[i]);
 	}
 	appendStringInfoChar(cmdStr, ']');
 }
@@ -137,7 +138,7 @@ BuildTxnMgmtRequestQuery(TDSRequest requestParam, StringInfo cmdStr)
 			{
 				appendStringInfoString(cmdStr, "BEGIN TRANSACTION ");
 				if (request->txnName.len != 0)
-					AppendQuotedTxnName(cmdStr, request->txnName.data);
+					AppendQuotedTxnName(cmdStr, &request->txnName);
 				if (request->isolationLevel != TDS_ISOLATION_LEVEL_NONE)
 				{
 					appendStringInfoString(cmdStr, "; SET TRANSACTION ISOLATION LEVEL ");
@@ -155,12 +156,12 @@ BuildTxnMgmtRequestQuery(TDSRequest requestParam, StringInfo cmdStr)
 				else
 					appendStringInfoString(cmdStr, "ROLLBACK TRANSACTION ");
 				if (request->txnName.len != 0)
-					AppendQuotedTxnName(cmdStr, request->txnName.data);
+					AppendQuotedTxnName(cmdStr, &request->txnName);
 				if (request->nextTxn != NULL)
 				{
 					appendStringInfoString(cmdStr, "; BEGIN TRANSACTION ");
 					if (request->nextTxn->txnName.len != 0)
-						AppendQuotedTxnName(cmdStr, request->nextTxn->txnName.data);
+						AppendQuotedTxnName(cmdStr, &request->nextTxn->txnName);
 					if (request->nextTxn->isolationLevel !=
 						TDS_ISOLATION_LEVEL_NONE)
 					{
@@ -175,7 +176,7 @@ BuildTxnMgmtRequestQuery(TDSRequest requestParam, StringInfo cmdStr)
 		case TDS_TM_SAVEPOINT_XACT:
 			{
 				appendStringInfoString(cmdStr, "SAVE TRANSACTION ");
-				AppendQuotedTxnName(cmdStr, request->txnName.data);
+				AppendQuotedTxnName(cmdStr, &request->txnName);
 			}
 			break;
 		default:

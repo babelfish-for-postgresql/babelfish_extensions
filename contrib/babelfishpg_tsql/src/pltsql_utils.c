@@ -132,7 +132,7 @@ PLTsqlProcessTransaction(Node *parsetree,
 	else
 		txnName = stmt->savepoint_name;
 
-	/* The limit is in characters, as in SQL Server, not in bytes */
+	/* The limit is in characters, as in T-SQL, not in bytes */
 	if (txnName != NULL && pg_mbstrlen(txnName) > TSQL_TXN_NAME_LIMIT / 2)
 		ereport(ERROR,
 				(errcode(ERRCODE_NAME_TOO_LONG),
