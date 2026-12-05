@@ -971,7 +971,7 @@ BEGIN
         RAISE invalid_escape_sequence;
     END;
 
-    v_date_format := coalesce(nullif(DATE_FORMAT, ''), v_lang_metadata_json ->> 'date_format');
+    v_date_format := coalesce(nullif(DATE_FORMAT, ''), pg_catalog.upper(pg_catalog.current_setting('babelfishpg_tsql.dateformat', true)), v_lang_metadata_json ->> 'date_format');
 
     v_compmonth_regexp := array_to_string(array_cat(ARRAY(SELECT jsonb_array_elements_text(v_lang_metadata_json -> 'months_shortnames')),
                                                     ARRAY(SELECT jsonb_array_elements_text(v_lang_metadata_json -> 'months_names'))), '|');
@@ -1150,7 +1150,7 @@ BEGIN
                 v_month := v_middlepart;
 
             ELSIF ((v_style IN (101, 110)) OR
-                    ((v_style IS NULL OR v_style = 0) AND v_date_format = 'MDY'))
+                    ((v_style IS NULL OR v_style = 0) AND v_date_format IN ('MDY', 'YMD')))
             THEN
                 v_day := v_middlepart;
                 v_month := v_leftpart;
@@ -1442,8 +1442,8 @@ EXCEPTION
 
     WHEN character_not_in_repertoire THEN
         RAISE USING MESSAGE := 'This session''s YDM date format is not supported when converting from this character string format to date, time, datetime2 or datetimeoffset. Change the session''s date format or provide a style to the explicit conversion.',
-                    DETAIL := 'Use of incorrect DATE_FORMAT constant value regarding string format parameter during conversion process.',
-                    HINT := 'Change DATE_FORMAT constant to one of these values: MDY|DMY|DYM, recompile function and try again.';
+                    DETAIL := 'Use of the ydm session date format during conversion process.',
+                    HINT := 'Use SET DATEFORMAT mdy, dmy or ymd, or provide a style to the conversion, and try again.';
 
     WHEN invalid_escape_sequence THEN
         RAISE USING MESSAGE := pg_catalog.format('Invalid CONVERSION_LANG constant value - ''%s''. Allowed values are: ''English'', ''Deutsch'', etc.',
@@ -1631,7 +1631,7 @@ BEGIN
         RAISE invalid_escape_sequence;
     END;
 
-    v_date_format := coalesce(nullif(DATE_FORMAT, ''), v_lang_metadata_json ->> 'date_format');
+    v_date_format := coalesce(nullif(DATE_FORMAT, ''), pg_catalog.upper(pg_catalog.current_setting('babelfishpg_tsql.dateformat', true)), v_lang_metadata_json ->> 'date_format');
 
     v_compmonth_regexp := array_to_string(array_cat(ARRAY(SELECT jsonb_array_elements_text(v_lang_metadata_json -> 'months_shortnames')),
                                                     ARRAY(SELECT jsonb_array_elements_text(v_lang_metadata_json -> 'months_names'))), '|');
