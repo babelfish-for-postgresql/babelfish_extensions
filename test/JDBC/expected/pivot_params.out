@@ -282,6 +282,55 @@ int#!#varchar#!#int#!#int
 
 DROP TRIGGER pivot_param_trg;
 GO
+-- variable in the select list of the source query
+DECLARE @mult MONEY = 2;
+SELECT [2023], [2024] FROM (SELECT yr, sales * @mult AS sales FROM pivot_param_sales WHERE product = 'Apple') AS s PIVOT (SUM(sales) FOR yr IN ([2023], [2024])) AS p;
+GO
+~~START~~
+money#!#money
+200.0000#!#240.0000
+~~END~~
+
+-- a [@name] column of the source query is not a variable
+SELECT [@c], [2023], [2024] FROM (SELECT product AS [@c], yr, sales FROM pivot_param_sales WHERE product <> 'Kiwi') AS s PIVOT (SUM(sales) FOR yr IN ([2023], [2024])) AS p ORDER BY [@c];
+GO
+~~START~~
+varchar#!#int#!#int
+Apple#!#100#!#120
+Orange#!#150#!#130
+Pear#!#<NULL>#!#7
+~~END~~
+
+DECLARE @lo INT = 120;
+SELECT [@c], [2023], [2024] FROM (SELECT product AS [@c], yr, sales FROM pivot_param_sales WHERE sales >= @lo) AS s PIVOT (SUM(sales) FOR yr IN ([2023], [2024])) AS p ORDER BY [@c];
+GO
+~~START~~
+varchar#!#int#!#int
+Apple#!#<NULL>#!#120
+Orange#!#150#!#130
+~~END~~
+
+SELECT [2023], [2024] FROM (SELECT yr, sales AS [@v] FROM pivot_param_sales WHERE product <> 'Kiwi') AS s PIVOT (SUM([@v]) FOR yr IN ([2023], [2024])) AS p;
+GO
+~~START~~
+int#!#int
+250#!#257
+~~END~~
+
+-- variable as the aggregate argument of PIVOT is a syntax error
+DECLARE @x INT = 1;
+SELECT [2023], [2024] FROM (SELECT yr, sales FROM pivot_param_sales) AS s PIVOT (SUM(@x) FOR yr IN ([2023], [2024])) AS p;
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: Incorrect syntax near '@x'.)~~
+
+EXEC sp_executesql N'SELECT [2023], [2024] FROM (SELECT yr, sales FROM pivot_param_sales) AS s PIVOT (MAX(@x) FOR yr IN ([2023], [2024])) AS p', N'@x VARCHAR(10)', @x = 'a';
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: Incorrect syntax near '@x'.)~~
+
 DROP FUNCTION pivot_param_itvf;
 GO
 DROP FUNCTION pivot_param_mstvf;

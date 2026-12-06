@@ -117,6 +117,24 @@ SELECT * FROM pivot_param_log ORDER BY yr_filter, product;
 GO
 DROP TRIGGER pivot_param_trg;
 GO
+-- variable in the select list of the source query
+DECLARE @mult MONEY = 2;
+SELECT [2023], [2024] FROM (SELECT yr, sales * @mult AS sales FROM pivot_param_sales WHERE product = 'Apple') AS s PIVOT (SUM(sales) FOR yr IN ([2023], [2024])) AS p;
+GO
+-- a [@name] column of the source query is not a variable
+SELECT [@c], [2023], [2024] FROM (SELECT product AS [@c], yr, sales FROM pivot_param_sales WHERE product <> 'Kiwi') AS s PIVOT (SUM(sales) FOR yr IN ([2023], [2024])) AS p ORDER BY [@c];
+GO
+DECLARE @lo INT = 120;
+SELECT [@c], [2023], [2024] FROM (SELECT product AS [@c], yr, sales FROM pivot_param_sales WHERE sales >= @lo) AS s PIVOT (SUM(sales) FOR yr IN ([2023], [2024])) AS p ORDER BY [@c];
+GO
+SELECT [2023], [2024] FROM (SELECT yr, sales AS [@v] FROM pivot_param_sales WHERE product <> 'Kiwi') AS s PIVOT (SUM([@v]) FOR yr IN ([2023], [2024])) AS p;
+GO
+-- variable as the aggregate argument of PIVOT is a syntax error
+DECLARE @x INT = 1;
+SELECT [2023], [2024] FROM (SELECT yr, sales FROM pivot_param_sales) AS s PIVOT (SUM(@x) FOR yr IN ([2023], [2024])) AS p;
+GO
+EXEC sp_executesql N'SELECT [2023], [2024] FROM (SELECT yr, sales FROM pivot_param_sales) AS s PIVOT (MAX(@x) FOR yr IN ([2023], [2024])) AS p', N'@x VARCHAR(10)', @x = 'a';
+GO
 DROP FUNCTION pivot_param_itvf;
 GO
 DROP FUNCTION pivot_param_mstvf;

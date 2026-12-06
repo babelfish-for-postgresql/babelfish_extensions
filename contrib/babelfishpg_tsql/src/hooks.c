@@ -6565,23 +6565,12 @@ make_restarget_from_cstr_list(List * l)
 }
 
 /*
- * Support for T-SQL variables and parameters (@name) in the source query of
- * PIVOT. The source query is deparsed to text and run by sys.bbf_pivot()
- * through SPI, which has no access to them. They become $1..$n in that text
- * and are passed to sys.bbf_pivot() as extra arguments.
+ * The PIVOT source query runs as text through SPI in sys.bbf_pivot(), so its
+ * T-SQL variables and parameters (@name) become $1..$n there and their values
+ * are passed to sys.bbf_pivot() as extra arguments.
  */
 
-/*
- * pivot_collect_variable_refs
- *		Collect the distinct T-SQL variable references (@name) of a raw parse
- *		tree.
- *
- * node: raw parse tree node to walk.
- * colrefs: in/out list of ColumnRef nodes; a reference is added only once,
- *		names are compared case-insensitively.
- *
- * Returns false so that raw_expression_tree_walker() visits the whole tree.
- */
+/* Collect the distinct @name references of a raw tree, ignoring case. */
 static bool
 pivot_collect_variable_refs(Node *node, List **colrefs)
 {
@@ -6618,17 +6607,7 @@ pivot_collect_variable_refs(Node *node, List **colrefs)
 									  (void *) colrefs);
 }
 
-/*
- * pivot_src_parser_setup
- *		Parser setup callback for parse_analyze_withcb().
- *
- * pstate: the nested parse state being set up.
- * arg: the ParseState of the outer statement.
- *
- * Gives the nested parse state the column and parameter reference hooks of
- * the outer statement, so that @name references resolve to the same
- * variables or parameters as in the outer statement.
- */
+/* Give a parse state the @name resolution hooks of the outer statement. */
 static void
 pivot_src_parser_setup(ParseState *pstate, void *arg)
 {
@@ -6641,26 +6620,14 @@ pivot_src_parser_setup(ParseState *pstate, void *arg)
 	pstate->p_ref_hook_state = outer->p_ref_hook_state;
 }
 
-/*
- * Maps the parameters of the PIVOT source query to $1..$n: paramids[i] is
- * the paramid that $(i + 1) has in the outer statement.
- */
+/* paramids[i] is the outer statement's paramid of $(i + 1) */
 typedef struct pivot_param_map
 {
 	int			nparams;
 	int		   *paramids;
 } pivot_param_map;
 
-/*
- * pivot_renumber_params_mutator
- *		Renumber the external parameters of an analyzed query to $1..$n.
- *
- * node: query or expression tree to mutate.
- * map: paramids of the outer statement, in the order of $1..$n.
- *
- * Returns a copy of the tree in which every PARAM_EXTERN Param has its
- * position in the map as paramid.
- */
+/* Renumber the external parameters of an analyzed query to $1..$n. */
 static Node *
 pivot_renumber_params_mutator(Node *node, pivot_param_map *map)
 {
@@ -6679,11 +6646,6 @@ pivot_renumber_params_mutator(Node *node, pivot_param_map *map)
 				return (Node *) param;
 			}
 		}
-		/*
-		 * Every external parameter of the source query comes from a @name
-		 * reference collected by pivot_collect_variable_refs(), so this
-		 * cannot be reached from T-SQL.
-		 */
 		elog(ERROR, "unexpected parameter $%d in the source query of PIVOT",
 			 param->paramid);
 	}
@@ -6698,22 +6660,9 @@ pivot_renumber_params_mutator(Node *node, pivot_param_map *map)
 }
 
 /*
- * pivot_analyze_src_query
- *		Analyze the source query of PIVOT, turning T-SQL variables and
- *		parameters into $1..$n.
- *
- * pstate: parse state of the outer statement; its column and parameter
- *		hooks resolve @name references.
- * rawstmt: raw source query.
- * param_args: output; the raw @name references, in the order of $1..$n, to
- *		be evaluated by the outer statement and passed to sys.bbf_pivot().
- *
- * Returns the analyzed source query. The query is analyzed with the hooks of
- * the outer statement, so each @name becomes an external parameter numbered
- * as in the outer statement. To learn which parameter each @name became,
- * each collected reference is resolved again in a throwaway parse state with
- * the same hooks; the parameters are then renumbered $1..$n in that order.
- * Without @name references, the query is analyzed without hooks as before.
+ * Analyze the PIVOT source query with its @name references as $1..$n, and
+ * return those references in *param_args. Each @name is resolved again in a
+ * throwaway parse state to learn its paramid in the outer statement.
  */
 static Query *
 pivot_analyze_src_query(ParseState *pstate, RawStmt *rawstmt, List **param_args)
@@ -6740,14 +6689,18 @@ pivot_analyze_src_query(ParseState *pstate, RawStmt *rawstmt, List **param_args)
 	foreach(lc, colrefs)
 	{
 		ParseState *refstate = make_parsestate(NULL);
-		Node	   *ref;
+		ColumnRef  *cref = copyObject(lfirst(lc));
+		Node	   *ref = NULL;
 
 		refstate->p_sourcetext = pstate->p_sourcetext;
 		pivot_src_parser_setup(refstate, pstate);
-		ref = transformExpr(refstate, copyObject(lfirst(lc)),
-							EXPR_KIND_SELECT_TARGET);
+		if (refstate->p_pre_columnref_hook)
+			ref = refstate->p_pre_columnref_hook(refstate, cref);
+		if (ref == NULL && refstate->p_post_columnref_hook)
+			ref = refstate->p_post_columnref_hook(refstate, cref, NULL);
 		free_parsestate(refstate);
 
+		/* a [@name] column of the source query is not a variable */
 		if (ref != NULL && IsA(ref, Param) &&
 			((Param *) ref)->paramkind == PARAM_EXTERN)
 		{
@@ -6910,6 +6863,18 @@ transform_pivot_clause(ParseState *pstate, SelectStmt *stmt)
 	temp_src_targetlist = temp_src_query->targetList;
 	aggfunc_te = list_nth_node(TargetEntry, temp_src_targetlist, temp_src_targetlist->length - 1);
 
+	/* the aggregate must be over a column, not a variable */
+	if (IsA(aggfunc_te->expr, Aggref) &&
+		((Aggref *) aggfunc_te->expr)->args != NIL)
+	{
+		TargetEntry *agg_arg = linitial(((Aggref *) aggfunc_te->expr)->args);
+
+		if (IsA(strip_implicit_coercions((Node *) agg_arg->expr), Param))
+			ereport(ERROR,
+					(errcode(ERRCODE_SYNTAX_ERROR),
+					 errmsg("Incorrect syntax near '%s'.", value_colstr)));
+	}
+
 	/* Rewrite the fromClause in the outer select to have correct alias column name and datatype */
 	wrapperSelect_RangeFunction = list_nth_node(RangeFunction, stmt->fromClause, 0);
 	for(int i = 0; i < stmt->value_col_strlist->length; i++)
@@ -6948,8 +6913,10 @@ transform_pivot_clause(ParseState *pstate, SelectStmt *stmt)
 												NULL, 0, NULL);
 	cat_sql_string = pg_get_querydef(cat_sql_query, true);
 
-	/* Store pivot information in FuncCall to live through parser analyzer */
-	/* parameters of the source query, if any, follow as $1..$n */
+	/*
+	 * Store pivot information in FuncCall to live through parser analyzer;
+	 * the source query's parameters, if any, follow as $1..$n.
+	 */
 	pivot_args = list_make3((Node *) makeStringConst(src_sql_string, -1),
 							(Node *) makeStringConst(cat_sql_string, -1),
 							(Node *) makeStringConst(pstrdup(funcName->sval),

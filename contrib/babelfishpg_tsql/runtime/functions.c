@@ -5359,7 +5359,8 @@ bbf_pivot(PG_FUNCTION_ARGS)
 		{
 			paramtypes[i] = get_fn_expr_argtype(fcinfo->flinfo, i + 3);
 			if (!OidIsValid(paramtypes[i]))
-				elog(ERROR, "could not determine data type of argument %d of sys.bbf_pivot",
+				elog(ERROR,
+					 "could not determine data type of argument %d of sys.bbf_pivot",
 					 i + 4);
 			paramnulls[i] = PG_ARGISNULL(i + 3) ? 'n' : ' ';
 			paramvalues[i] = PG_ARGISNULL(i + 3) ? (Datum) 0 :
@@ -5378,7 +5379,8 @@ bbf_pivot(PG_FUNCTION_ARGS)
 												funcName,
 												bbf_pivot_hash,
 												tupdesc,
-												rsinfo->allowedModes & SFRM_Materialize_Random,
+												rsinfo->allowedModes &
+												SFRM_Materialize_Random,
 												nparams, paramtypes,
 												paramvalues, paramnulls);
 
