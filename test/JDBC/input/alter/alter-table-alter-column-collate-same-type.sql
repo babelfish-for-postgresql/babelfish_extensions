@@ -71,11 +71,12 @@ CREATE TABLE alter_col_collate_st2 (
     nn varchar(10) COLLATE Latin1_General_CS_AS,
     nl varchar(10) COLLATE Latin1_General_CS_AS NOT NULL,
     dflt varchar(10) NOT NULL,
-    num int
+    num int,
+    ref varchar(10)
 );
 GO
 
-INSERT INTO alter_col_collate_st2 VALUES ('abc', 'abc', 'abc', 1);
+INSERT INTO alter_col_collate_st2 VALUES ('abc', 'abc', 'abc', 1, 'abc');
 GO
 
 ALTER TABLE alter_col_collate_st2 ALTER COLUMN nn varchar(10) NOT NULL;
@@ -92,16 +93,20 @@ GO
 ALTER TABLE alter_col_collate_st2 ALTER COLUMN num int NOT NULL;
 GO
 
-SELECT name, collation_name, is_nullable FROM sys.columns
-WHERE object_id = OBJECT_ID('alter_col_collate_st2')
-ORDER BY column_id;
+-- ref has no COLLATE, so it has the database default collation
+SELECT c.name,
+       CASE WHEN c.collation_name = r.collation_name THEN 'database default' ELSE c.collation_name END AS collation_name,
+       c.is_nullable
+FROM sys.columns c JOIN sys.columns r ON r.object_id = c.object_id AND r.name = 'ref'
+WHERE c.object_id = OBJECT_ID('alter_col_collate_st2') AND c.name <> 'ref'
+ORDER BY c.column_id;
 GO
 
 SELECT (SELECT COUNT(*) FROM alter_col_collate_st2 WHERE nn = 'ABC') AS nn_matches,
        (SELECT COUNT(*) FROM alter_col_collate_st2 WHERE nl = 'ABC') AS nl_matches;
 GO
 
-INSERT INTO alter_col_collate_st2 VALUES ('d', NULL, NULL, 2);
+INSERT INTO alter_col_collate_st2 VALUES ('d', NULL, NULL, 2, 'd');
 GO
 
 SELECT COUNT(*) AS row_count FROM alter_col_collate_st2;
