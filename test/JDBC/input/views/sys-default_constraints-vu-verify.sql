@@ -1,10 +1,10 @@
-SELECT definition FROM sys.default_constraints where name LIKE '%sys_default_constraints_vu_prepare_t1%'
+SELECT definition FROM sys.default_constraints where parent_object_id = OBJECT_ID('sys_default_constraints_vu_prepare_t1')
 GO
 
 SELECT COUNT(*) FROM sys.all_columns WHERE object_id = object_id('sys.default_constraints');
 GO
 
-SELECT definition FROM sys.default_constraints where name LIKE '%sys_default_definitions%' ORDER BY definition;
+SELECT definition FROM sys.default_constraints where parent_object_id = OBJECT_ID('sys_default_definitions_vu_prepare') ORDER BY definition;
 GO
 
 ALTER TABLE sys_default_definitions_vu_prepare ADD CONSTRAINT default_column_a_varchar DEFAULT 'ab' FOR column_a;
@@ -494,4 +494,24 @@ CREATE TYPE babel_6221_tt3 AS TABLE (a INT CONSTRAINT babel_6221_df_t24 CHECK (a
 GO
 
 DROP TYPE babel_6221_tt3;
+GO
+
+-- Unnamed defaults made in -vu-prepare, possibly by a version that stored no
+-- names: each has a stored, system-generated name (backfilled by the upgrade
+-- script when -vu-prepare ran on an older version)
+SELECT parent_column_id, is_system_named,
+	CASE WHEN name LIKE 'DF[_]sys[_]default[_]definitions[_]vu[_]prepare[_][0-9]%' THEN 'DF_<table>_<id>' ELSE name END
+FROM sys.default_constraints
+WHERE parent_object_id = OBJECT_ID('sys_default_definitions_vu_prepare') AND parent_column_id IN (2, 3, 4)
+ORDER BY parent_column_id;
+GO
+
+SELECT truncated_identifier_name FROM sys.babelfish_identifier_mapping
+WHERE pg_catalog_type = 2604 AND parent_name = 'sys_default_definitions_vu_prepare'
+AND truncated_identifier_name IN ('column_b', 'column_c', 'column_d')
+ORDER BY 1;
+GO
+
+SELECT COUNT(*) FROM sys.default_constraints d
+WHERE d.parent_object_id = OBJECT_ID('sys_default_definitions_vu_prepare') AND OBJECT_ID(d.name, 'D') = d.object_id;
 GO

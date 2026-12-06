@@ -3298,11 +3298,12 @@ check_statement_default_names(AlterTableStmt *atstmt, List *default_names)
  * column goes.
  */
 static void
-rewrite_default_constraint_cmds(AlterTableStmt *atstmt)
+rewrite_default_constraint_cmds(AlterTableStmt *atstmt, const char *queryString)
 {
 	ListCell   *lc;
 	Oid			relid;
 	List	   *default_names = NIL;	/* parallel to atstmt->cmds */
+	List	   *default_locs = NIL; /* their CONSTRAINT keyword offsets */
 	bool		relevant = false;
 	int			i;
 
@@ -3314,6 +3315,7 @@ rewrite_default_constraint_cmds(AlterTableStmt *atstmt)
 	{
 		AlterTableCmd *cmd = (AlterTableCmd *) lfirst(lc);
 		char	   *default_name = NULL;
+		int			default_loc = -1;
 
 		switch (cmd->subtype)
 		{
@@ -3333,6 +3335,7 @@ rewrite_default_constraint_cmds(AlterTableStmt *atstmt)
 						cmd->name = strVal(linitial(c->keys));
 						cmd->def = c->raw_expr;
 						default_name = c->conname;
+						default_loc = c->location;
 					}
 					relevant = true;
 					break;
@@ -3347,6 +3350,7 @@ rewrite_default_constraint_cmds(AlterTableStmt *atstmt)
 				break;
 		}
 		default_names = lappend(default_names, default_name);
+		default_locs = lappend_int(default_locs, default_loc);
 	}
 
 	if (!relevant)
@@ -3396,7 +3400,11 @@ rewrite_default_constraint_cmds(AlterTableStmt *atstmt)
 						if (!IsA(c, Constraint) || c->conname == NULL)
 							continue;
 						if (c->contype == CONSTR_DEFAULT)
+						{
 							store_default_constraint_name(relid, coldef->colname, c->conname);
+							store_default_constraint_original_name(relid, c->conname,
+																   c->location, queryString);
+						}
 						else
 							check_constraint_name_not_default(relid, c->conname);
 					}
@@ -3404,7 +3412,12 @@ rewrite_default_constraint_cmds(AlterTableStmt *atstmt)
 				}
 			case AT_ColumnDefault:
 				if (default_name)
+				{
 					store_default_constraint_name(relid, cmd->name, default_name);
+					store_default_constraint_original_name(relid, default_name,
+														   list_nth_int(default_locs, i - 1),
+														   queryString);
+				}
 				else if (cmd->name)
 					delete_default_constraint_name(relid, cmd->name);
 				break;
@@ -3433,6 +3446,7 @@ rewrite_default_constraint_cmds(AlterTableStmt *atstmt)
 		}
 	}
 	list_free(default_names);
+	list_free(default_locs);
 }
 
 /*
@@ -4321,7 +4335,7 @@ bbf_ProcessUtility(PlannedStmt *pstmt,
 				}
 
 				if (sql_dialect == SQL_DIALECT_TSQL)
-					rewrite_default_constraint_cmds(atstmt);
+					rewrite_default_constraint_cmds(atstmt, queryString);
 
 				/*
 				 * Store long constraint names from ALTER TABLE ADD CONSTRAINT
@@ -4329,6 +4343,24 @@ bbf_ProcessUtility(PlannedStmt *pstmt,
 				 * UNIQUE/PRIMARY KEY case the helper dispatches the statement
 				 * itself and returns true, so we must return here.
 				 */
+				if (sql_dialect == SQL_DIALECT_TSQL && !babelfish_dump_restore &&
+					atstmt->objtype == OBJECT_TABLE)
+				{
+					Oid			default_relid;
+
+					if (!(queryString &&
+						  store_alter_table_constraint_original_names(atstmt, pstmt, queryString,
+																	  readOnlyTree, context, params,
+																	  queryEnv, dest, qc)))
+						call_prev_ProcessUtility(pstmt, queryString, readOnlyTree, context,
+												 params, queryEnv, dest, qc);
+
+					/* name the defaults the ALTER added; the table is locked */
+					default_relid = RangeVarGetRelid(atstmt->relation, NoLock, true);
+					store_generated_default_names(default_relid);
+					return;
+				}
+
 				if (sql_dialect == SQL_DIALECT_TSQL && queryString &&
 					store_alter_table_constraint_original_names(atstmt, pstmt, queryString,
 																readOnlyTree, context, params,

@@ -1,0 +1,11 @@
+-- tsql
+DROP TABLE IF EXISTS babel_6221_n_t1, babel_6221_n_t1_renamed, babel_6221_n_t2, babel_6221_n_t2_renamed, babel_6221_n_saved,
+	babel_6221_n_dup, babel_6221_n_two, babel_6221_n_s.babel_6221_n_two, babel_6221_n_rb, babel_6221_n_pg, babel_6221_n_on, babel_6221_n_rp, babel_6221_n_rpx,
+	babel_6221_n_long_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx, Babel_6221_N_Long_Mixed_Case_Table_Name_Over_Sixty_Bytes_Long_Abcdefg, babel_6221_n_long_ääääääääääääääääääääääääääääääääääääääää
+GO
+
+DROP TYPE IF EXISTS babel_6221_n_tt
+GO
+
+DROP SCHEMA IF EXISTS babel_6221_n_s
+GO
