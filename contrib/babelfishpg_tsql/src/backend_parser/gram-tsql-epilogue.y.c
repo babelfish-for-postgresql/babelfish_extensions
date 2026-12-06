@@ -1855,6 +1855,22 @@ get_transformed_output_list(List *tsql_output_clause)
 			}
 		}
 	}
+
+	/*
+	 * The OUTPUT list may reference no column at all (OUTPUT 1, OUTPUT @v).
+	 * The CTE still needs a RETURNING list so that the outer INSERT gets one
+	 * row per affected row, so return a constant placeholder instead.
+	 */
+	if (transformed_returning_list == NIL)
+	{
+		ResTarget  *target = makeNode(ResTarget);
+
+		snprintf(col_alias_arr, NAMEDATALEN, "sys_gen##%pnocol", (void *) tsql_output_clause);
+		target->name = pstrdup(col_alias_arr);
+		target->val = makeIntConst(1, -1);
+		target->location = -1;
+		transformed_returning_list = list_make1(target);
+	}
 	return transformed_returning_list;
 }
 
