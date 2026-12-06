@@ -44,6 +44,89 @@ GO
 SELECT collation_name FROM sys.columns WHERE object_id = OBJECT_ID('alter_col_collate_uq');
 GO
 
+-- Index: rebuilt in the new collation. BIN2 sorts 'B' and 'D' before 'a' and 'c',
+-- CI_AS sorts a, B, c, D, so a scan of an index kept in the old order would miss
+-- rows and return them in the old order. Index scans are forced and shown.
+CREATE TABLE alter_col_collate_ix_bin (c varchar(10) COLLATE Latin1_General_BIN2);
+GO
+
+CREATE INDEX alter_col_collate_ix_bin_c ON alter_col_collate_ix_bin (c);
+GO
+
+INSERT INTO alter_col_collate_ix_bin VALUES ('A'), ('a'), ('B'), ('c'), ('D');
+GO
+
+INSERT INTO alter_col_collate_ix_bin SELECT 'x' + d1.d + d2.d + d3.d
+FROM (VALUES ('0'), ('1'), ('2'), ('3'), ('4'), ('5'), ('6'), ('7'), ('8'), ('9')) d1(d)
+CROSS JOIN (VALUES ('0'), ('1'), ('2'), ('3'), ('4'), ('5'), ('6'), ('7'), ('8'), ('9')) d2(d)
+CROSS JOIN (VALUES ('0'), ('1'), ('2'), ('3'), ('4'), ('5'), ('6'), ('7'), ('8'), ('9')) d3(d);
+GO
+
+CREATE TABLE alter_col_collate_ix_ci (c varchar(10) COLLATE Latin1_General_CI_AS);
+GO
+
+CREATE INDEX alter_col_collate_ix_ci_c ON alter_col_collate_ix_ci (c);
+GO
+
+INSERT INTO alter_col_collate_ix_ci SELECT c FROM alter_col_collate_ix_bin;
+GO
+
+ALTER TABLE alter_col_collate_ix_bin ALTER COLUMN c varchar(10) COLLATE Latin1_General_CI_AS;
+GO
+
+ALTER TABLE alter_col_collate_ix_ci ALTER COLUMN c varchar(10) COLLATE Latin1_General_BIN2;
+GO
+
+SELECT set_config('enable_seqscan', 'off', false);
+GO
+
+SELECT set_config('enable_bitmapscan', 'off', false);
+GO
+
+-- BIN2 to CI_AS: 'A' and 'a' are equal, range in CI_AS order
+SELECT COUNT(*) AS eq_a FROM alter_col_collate_ix_bin WHERE c = 'a';
+GO
+
+SELECT c FROM alter_col_collate_ix_bin WHERE c BETWEEN 'b' AND 'd' ORDER BY c;
+GO
+
+-- CI_AS to BIN2: only 'a' equals 'a', range in binary order
+SELECT COUNT(*) AS eq_a FROM alter_col_collate_ix_ci WHERE c = 'a';
+GO
+
+SELECT c FROM alter_col_collate_ix_ci WHERE c BETWEEN 'B' AND 'c' ORDER BY c;
+GO
+
+SELECT set_config('babelfishpg_tsql.explain_costs', 'off', false);
+GO
+
+SET BABELFISH_SHOWPLAN_ALL ON;
+GO
+
+SELECT COUNT(*) AS eq_a FROM alter_col_collate_ix_bin WHERE c = 'a';
+GO
+
+SELECT c FROM alter_col_collate_ix_bin WHERE c BETWEEN 'b' AND 'd' ORDER BY c;
+GO
+
+SELECT COUNT(*) AS eq_a FROM alter_col_collate_ix_ci WHERE c = 'a';
+GO
+
+SELECT c FROM alter_col_collate_ix_ci WHERE c BETWEEN 'B' AND 'c' ORDER BY c;
+GO
+
+SET BABELFISH_SHOWPLAN_ALL OFF;
+GO
+
+SELECT set_config('babelfishpg_tsql.explain_costs', 'on', false);
+GO
+
+SELECT set_config('enable_seqscan', 'on', false);
+GO
+
+SELECT set_config('enable_bitmapscan', 'on', false);
+GO
+
 -- Foreign key: the same collation as the referenced column works, another one is rejected
 CREATE TABLE alter_col_collate_ref (c varchar(10) COLLATE Latin1_General_CI_AS NOT NULL PRIMARY KEY);
 GO
@@ -105,7 +188,8 @@ DROP VIEW alter_col_collate_vw;
 GO
 
 DROP TABLE alter_col_collate_v, alter_col_collate_cc, alter_col_collate_ck, alter_col_collate_fk,
-    alter_col_collate_ref, alter_col_collate_uq, alter_col_collate_pk, alter_col_collate_u;
+    alter_col_collate_ref, alter_col_collate_uq, alter_col_collate_pk, alter_col_collate_u,
+    alter_col_collate_ix_bin, alter_col_collate_ix_ci;
 GO
 
 DROP TYPE alter_col_collate_udt;
