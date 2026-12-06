@@ -1051,15 +1051,9 @@ pltsql_pre_parse_analyze(ParseState *pstate, RawStmt *parseTree)
 									int32 new_typmod;
 									typenameTypeIdAndMod(NULL, def->typeName, &new_typeid, &new_typmod);
 									
-									/*
-									 * Check if column type, typmod or collation is actually changing or
-									 * just nullability. A COLLATE clause is resolved as ALTER COLUMN TYPE
-									 * resolves it; when it names another collation, the type change path
-									 * must run, or the collation would be silently ignored.
-									 */
+									/* Only nullability changes: same type, typmod and collation */
 									if (attr->atttypid == new_typeid && attr->atttypmod == new_typmod &&
-										(def->collClause == NULL ||
-										 GetColumnDefCollation(NULL, def, new_typeid) == attr->attcollation))
+										GetColumnDefCollation(NULL, def, new_typeid) == attr->attcollation)
 									{
 										cmd->subtype = def->is_not_null ? AT_SetNotNull : AT_DropNotNull;
 									}

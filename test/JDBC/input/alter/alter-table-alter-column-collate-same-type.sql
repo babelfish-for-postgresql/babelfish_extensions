@@ -65,15 +65,46 @@ GO
 DROP TABLE alter_col_collate_st;
 GO
 
--- Without COLLATE, the same type and NOT NULL change only the nullability, and the
--- column keeps its collation. SQL Server assigns the database default collation here.
-CREATE TABLE alter_col_collate_st2 (c varchar(10) COLLATE Latin1_General_CS_AS);
+-- Without COLLATE, the same type with NULL or NOT NULL resets the collation to
+-- the database default, as it does without NULL or NOT NULL
+CREATE TABLE alter_col_collate_st2 (
+    nn varchar(10) COLLATE Latin1_General_CS_AS,
+    nl varchar(10) COLLATE Latin1_General_CS_AS NOT NULL,
+    dflt varchar(10) NOT NULL,
+    num int
+);
 GO
 
-ALTER TABLE alter_col_collate_st2 ALTER COLUMN c varchar(10) NOT NULL;
+INSERT INTO alter_col_collate_st2 VALUES ('abc', 'abc', 'abc', 1);
 GO
 
-SELECT name, collation_name, is_nullable FROM sys.columns WHERE object_id = OBJECT_ID('alter_col_collate_st2');
+ALTER TABLE alter_col_collate_st2 ALTER COLUMN nn varchar(10) NOT NULL;
+GO
+
+ALTER TABLE alter_col_collate_st2 ALTER COLUMN nl varchar(10) NULL;
+GO
+
+-- Column already has the database default collation: only the nullability changes
+ALTER TABLE alter_col_collate_st2 ALTER COLUMN dflt varchar(10) NULL;
+GO
+
+-- Non-character column: only the nullability changes
+ALTER TABLE alter_col_collate_st2 ALTER COLUMN num int NOT NULL;
+GO
+
+SELECT name, collation_name, is_nullable FROM sys.columns
+WHERE object_id = OBJECT_ID('alter_col_collate_st2')
+ORDER BY column_id;
+GO
+
+SELECT (SELECT COUNT(*) FROM alter_col_collate_st2 WHERE nn = 'ABC') AS nn_matches,
+       (SELECT COUNT(*) FROM alter_col_collate_st2 WHERE nl = 'ABC') AS nl_matches;
+GO
+
+INSERT INTO alter_col_collate_st2 VALUES ('d', NULL, NULL, 2);
+GO
+
+SELECT COUNT(*) AS row_count FROM alter_col_collate_st2;
 GO
 
 DROP TABLE alter_col_collate_st2;
