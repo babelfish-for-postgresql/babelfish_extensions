@@ -1297,7 +1297,21 @@ GRANT SELECT ON sys.table_types TO PUBLIC;
 
 create or replace view sys.default_constraints
 AS
-select CAST(('DF_' || tab.name || '_' || d.oid) as sys.sysname) as name
+select CAST(COALESCE(
+      CASE
+        WHEN bim.original_identifier_name IS NULL THEN NULL
+        -- a generated name (upper-case DF_; user names are stored downcased)
+        WHEN pg_catalog.substring(bim.original_identifier_name::text COLLATE "C", 1, 3) = 'DF_' THEN bim.original_identifier_name::text
+        -- a long user name is kept whole in its pg_constraint row
+        WHEN pg_catalog.octet_length(bim.original_identifier_name) >= 60 THEN
+          COALESCE((SELECT pg_catalog.lower(l.original_identifier_name COLLATE "C") FROM sys.babelfish_identifier_mapping l
+                    WHERE l.nspname = bim.nspname AND l.pg_catalog_type = 'pg_constraint'::regclass::oid
+                    AND l.parent_name = bim.parent_name AND l.truncated_identifier_name = bim.original_identifier_name::text COLLATE "C" LIMIT 1),
+                   bim.original_identifier_name::text)
+        ELSE bim.original_identifier_name::text
+      END,
+      -- no stored name: a default from the PostgreSQL endpoint or an old dump
+      'DF_' || tab.name || '_' || d.oid) as sys.sysname) as name
   , CAST(d.oid as int) as object_id
   , CAST(null as int) as principal_id
   , CAST(tab.schema_id as int) as schema_id
@@ -1311,10 +1325,20 @@ select CAST(('DF_' || tab.name || '_' || d.oid) as sys.sysname) as name
   , CAST(0 as sys.bit) as is_schema_published
   , CAST(d.adnum as int) as parent_column_id
   , CAST(tsql_get_expr(d.adbin, d.adrelid) as sys.nvarchar) as definition
-  , CAST(1 as sys.bit) as is_system_named
+  , CAST(CASE WHEN bim.original_identifier_name IS NULL
+              OR pg_catalog.substring(bim.original_identifier_name::text COLLATE "C", 1, 3) = 'DF_'
+         THEN 1 ELSE 0 END as sys.bit) as is_system_named
 from pg_catalog.pg_attrdef as d
 inner join pg_attribute a on a.attrelid = d.adrelid and d.adnum = a.attnum
 inner join sys.tables tab on d.adrelid = tab.object_id
+-- the stored name, if any; pg_class is joined on the nullable side so that
+-- the planner keeps the pg_attrdef/sys.tables join order of the plain view
+left join (pg_catalog.pg_class c
+  inner join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+  inner join sys.babelfish_identifier_mapping bim on bim.nspname = n.nspname
+    and bim.pg_catalog_type = 'pg_attrdef'::regclass::oid
+    and bim.parent_name = c.relname)
+  on c.oid = d.adrelid and bim.truncated_identifier_name = a.attname
 WHERE a.attgenerated = ''
 AND has_column_privilege(a.attrelid, a.attname, 'SELECT,INSERT,UPDATE,REFERENCES');
 GRANT SELECT ON sys.default_constraints TO PUBLIC;
@@ -1675,7 +1699,19 @@ and has_function_privilege(p.oid, 'EXECUTE')
 union all
 -- details of all default constraints
 select
-    ('DF_' || COALESCE(
+    COALESCE(
+      CASE
+        WHEN bim.original_identifier_name IS NULL THEN NULL
+        -- same rules as sys.default_constraints
+        WHEN pg_catalog.substring(bim.original_identifier_name::text COLLATE "C", 1, 3) = 'DF_' THEN bim.original_identifier_name::text
+        WHEN pg_catalog.octet_length(bim.original_identifier_name) >= 60 THEN
+          COALESCE((SELECT pg_catalog.lower(l.original_identifier_name COLLATE "C") FROM sys.babelfish_identifier_mapping l
+                    WHERE l.nspname = bim.nspname AND l.pg_catalog_type = 'pg_constraint'::regclass::oid
+                    AND l.parent_name = bim.parent_name AND l.truncated_identifier_name = bim.original_identifier_name::text COLLATE "C" LIMIT 1),
+                   bim.original_identifier_name::text)
+        ELSE bim.original_identifier_name::text
+      END,
+      'DF_' || COALESCE(
         CASE WHEN pg_catalog.octet_length(o.relname) >= 60 THEN
             (SELECT pg_catalog.lower(pg_catalog.substring(opt, 23) COLLATE "C")
              FROM pg_catalog.unnest(o.reloptions) opt
@@ -1700,6 +1736,9 @@ inner join pg_class o on d.adrelid = o.oid
 inner join pg_namespace s on s.oid = o.relnamespace
 left join sys.babelfish_namespace_ext ext on (s.nspname = ext.nspname and ext.dbid = sys.db_id())
 left join sys.shipped_objects_not_in_sys nis on nis.name = ('DF_' || o.relname || '_' || d.oid) and nis.schemaid = s.oid and nis.type = 'D'
+left join sys.babelfish_identifier_mapping bim on bim.nspname = s.nspname
+  and bim.pg_catalog_type = 'pg_attrdef'::regclass::oid
+  and bim.parent_name = o.relname and bim.truncated_identifier_name = a.attname
 where a.attgenerated = ''
 and (s.nspname = 'sys' or ext.nspname is not null)
 and has_column_privilege(a.attrelid, a.attname, 'SELECT,INSERT,UPDATE,REFERENCES')

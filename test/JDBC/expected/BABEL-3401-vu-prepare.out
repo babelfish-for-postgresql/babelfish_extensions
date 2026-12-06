@@ -31,10 +31,10 @@ ALTER TABLE sys_default_constraints_dep_vu_prepare_t2 ADD CONSTRAINT DF_b3401_co
 GO
 
 CREATE PROCEDURE sys_default_constraints_dep_vu_prepare_p2 AS
-    SELECT definition FROM sys.default_constraints where name LIKE '%sys_default_constraints_dep_vu_prepare_t2%'
+    SELECT definition FROM sys.default_constraints where parent_object_id = OBJECT_ID('sys_default_constraints_dep_vu_prepare_t2')
 GO
 
 CREATE VIEW sys_default_constraints_dep_vu_prepare_v2 AS
-    SELECT definition FROM sys.default_constraints where name LIKE '%sys_default_constraints_dep_vu_prepare_t2%'
+    SELECT definition FROM sys.default_constraints where parent_object_id = OBJECT_ID('sys_default_constraints_dep_vu_prepare_t2')
 GO
 

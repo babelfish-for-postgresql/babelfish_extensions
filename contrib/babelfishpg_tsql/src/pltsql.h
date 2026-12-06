@@ -2408,7 +2408,12 @@ extern void clean_up_bbf_ident_mapping_for_db(int16 dbid);
 extern const char *skip_collist_separators(const char *p);
 extern void store_default_constraint_name(Oid relid, const char *attname,
 										  const char *conname);
+extern void store_default_constraint_original_name(Oid relid, const char *conname,
+												   int location, const char *queryString);
 extern char *lookup_default_constraint_column(Oid relid, const char *conname);
+extern void store_generated_default_names(Oid relid);
+extern Oid	lookup_default_constraint_oid(const char *key, Oid nspoid, Oid user_id);
+extern char *default_constraint_name_by_oid(Oid attrdef_oid, Oid *nspoid);
 extern void check_constraint_name_not_default(Oid relid, const char *conname);
 extern void forget_default_constraint_names(Oid relid);
 extern void delete_default_constraint_name(Oid relid, const char *attname);
