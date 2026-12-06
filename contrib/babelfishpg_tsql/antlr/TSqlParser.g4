@@ -2097,7 +2097,9 @@ maxdop_option
 
 // https://msdn.microsoft.com/en-us/library/ms174979.aspx
 create_table
-    : CREATE TABLE tabname=table_name LR_BRACKET column_def_table_constraints  (COMMA? (table_constraint|inline_index))*  COMMA? RR_BRACKET create_table_options* SEMI?
+    // table constraints before the first inline index belong to column_def_table_constraints, so the
+    // trailing list starts at an index and its loop never competes with that one
+    : CREATE TABLE tabname=table_name LR_BRACKET column_def_table_constraints  (COMMA? inline_index (COMMA? (table_constraint|inline_index))*)?  COMMA? RR_BRACKET create_table_options* SEMI?
     | CREATE TABLE tabname=table_name (LR_BRACKET (column_definition (COMMA column_definition)*)? column_constraint* COMMA? RR_BRACKET)?  graph_clause create_table_options* SEMI?
     | CREATE TABLE tabname=table_name AS FILETABLE (WITH LR_BRACKET file_table_option (COMMA file_table_option)* RR_BRACKET)? SEMI?
     ;
@@ -3761,12 +3763,16 @@ table_source_item
 	| table_source_item for_system_time            as_table_alias?
 	| full_object_name                            (as_table_alias|with_table_hints)*
 	| local_id					                  (as_table_alias|with_table_hints)*
-	| derived_table                               (as_table_alias column_alias_list?)?
-	| subquery                                     as_table_alias?
+	// One alternative for every form that starts with '(' (derived table, VALUES, (SELECT ...).nodes(),
+	// bracketed table source), so prediction decides on the token after '(' instead of scanning the
+	// whole bracketed text.
+	| LR_BRACKET ( select_statement RR_BRACKET xml_nodes_call? (as_table_alias column_alias_list?)?
+	             | (table_value_constructor | bracketed_table_value_constructor) RR_BRACKET (as_table_alias column_alias_list?)?
+	             | table_source_item RR_BRACKET )
+	| table_value_constructor                     (as_table_alias column_alias_list?)?
 	| rowset_function                              as_table_alias?
     | xml_nodes_method                            (as_table_alias column_alias_list?)?
 	| (LOCAL_ID DOT)? function_call               (as_table_alias column_alias_list?)?
-	| LR_BRACKET table_source_item RR_BRACKET
     | colon_colon function_call                    as_table_alias? // Built-in function (old syntax)
 	| odbc_outer_join
     ;
@@ -4014,7 +4020,12 @@ xml_modify_call
     ;
 
 xml_nodes_method
-    : (loc_id=local_id | value_id=id | full_column_name | subquery) DOT NODES LR_BRACKET ((xquery=char_string | expression) (COMMA expression_list)?)? RR_BRACKET
+    : (loc_id=local_id | value_id=id | full_column_name) xml_nodes_call
+    ;
+
+// (SELECT ...).nodes() is matched by the '(' alternative of table_source_item
+xml_nodes_call
+    : DOT NODES LR_BRACKET ((xquery=char_string | expression) (COMMA expression_list)?)? RR_BRACKET
     ;
 
 switch_section
@@ -4089,6 +4100,11 @@ column_alias
     | char_string
     ;
 
+// FROM ((VALUES ...)) alias, which derived_table accepted
+bracketed_table_value_constructor
+    : LR_BRACKET (table_value_constructor | bracketed_table_value_constructor) RR_BRACKET
+    ;
+
 table_value_constructor
     : VALUES LR_BRACKET exps+=expression_list RR_BRACKET (COMMA LR_BRACKET exps+=expression_list RR_BRACKET )*
     ;
@@ -4149,13 +4165,13 @@ window_frame_bound
 
 window_frame_preceding
     : UNBOUNDED PRECEDING
-    | DECIMAL PRECEDING
+    | sign? DECIMAL PRECEDING   // a sign is rejected in tsqlMutator
     | CURRENT ROW
     ;
 
 window_frame_following
     : UNBOUNDED FOLLOWING
-    | DECIMAL FOLLOWING
+    | sign? DECIMAL FOLLOWING   // a sign is rejected in tsqlMutator
     ;
 
 create_database_option
@@ -4285,13 +4301,16 @@ send_conversation
     ;
 
 // https://msdn.microsoft.com/en-us/library/ms187752.aspx
+// The type name is matched once and the token after it picks the form, instead of
+// predicting four alternatives that all start with simple_name.
 data_type
-    : ext_type=simple_name LR_BRACKET scale=DECIMAL COMMA prec=DECIMAL RR_BRACKET
-    | NATIONAL? ext_type=simple_name VARYING? LR_BRACKET scale=(DECIMAL|MAX) RR_BRACKET
-    | ext_type=simple_name IDENTITY (LR_BRACKET sign? seed=DECIMAL COMMA sign? inc=DECIMAL RR_BRACKET)?
-    | cursor_type=CURSOR
+    : cursor_type=CURSOR
     | double_prec=DOUBLE PRECISION?
-    | NATIONAL? unscaled_type=simple_name VARYING?
+    | ext_type=simple_name ( LR_BRACKET scale=DECIMAL COMMA prec=DECIMAL RR_BRACKET
+                           | VARYING? LR_BRACKET scale=(DECIMAL|MAX) RR_BRACKET
+                           | IDENTITY (LR_BRACKET sign? seed=DECIMAL COMMA sign? inc=DECIMAL RR_BRACKET)?
+                           | VARYING? )
+    | NATIONAL ext_type=simple_name VARYING? (LR_BRACKET scale=(DECIMAL|MAX) RR_BRACKET)?
     | xml_type_definition
     ;
 

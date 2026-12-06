@@ -3023,7 +3023,7 @@ select * from t1 where (select @val = @val + 1);
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: syntax error near 'where' at line 3 and character position 17)~~
+~~ERROR (Message: syntax error near ';' at line 3 and character position 47)~~
 
 
 declare @offset int;

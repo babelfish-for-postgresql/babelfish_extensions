@@ -3442,7 +3442,7 @@ select * from test_special_char_t t where contains(t..name, 'one');
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: syntax error near 'where' at line 1 and character position 36)~~
+~~ERROR (Message: syntax error near ',' at line 1 and character position 58)~~
 
 
 select t..name from test_special_char_t t where contains(t.name, 'one');
@@ -3477,35 +3477,35 @@ select t.name from test_special_char_t t where contains(t,name, 'one');
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: syntax error near 'where' at line 1 and character position 41)~~
+~~ERROR (Message: syntax error near ',' at line 1 and character position 62)~~
 
 
 select t.name from test_special_char_t t where contains(.name, 'one');
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: syntax error near 'where' at line 1 and character position 41)~~
+~~ERROR (Message: syntax error near ',' at line 1 and character position 61)~~
 
 
 select t.name from test_special_char_t t where contains(t., 'one');
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: syntax error near 'where' at line 1 and character position 41)~~
+~~ERROR (Message: syntax error near ',' at line 1 and character position 58)~~
 
 
 select t.name from test_special_char_t t where contains(t.., 'one');
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: syntax error near 'where' at line 1 and character position 41)~~
+~~ERROR (Message: syntax error near ',' at line 1 and character position 59)~~
 
 
 select t.name from test_special_char_t t where contains(, 'one');
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: syntax error near 'where' at line 1 and character position 41)~~
+~~ERROR (Message: syntax error near ',' at line 1 and character position 56)~~
 
 
 select t.name from test_special_char_t t where contains(t.txt, 'one');
@@ -3534,7 +3534,7 @@ select t.name from test_special_char_t t where contains('t.name', '"one two"');
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: syntax error near 'where' at line 1 and character position 41)~~
+~~ERROR (Message: syntax error near ''t.name'' at line 1 and character position 56)~~
 
 
 select name as txt from test_special_char_t where contains(txt, 'hello');
@@ -6990,7 +6990,7 @@ SELECT * FROM new_schema_fts.multicol_tb WHERE contains((
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: syntax error near 'WHERE' at line 2 and character position 41)~~
+~~ERROR (Message: syntax error near ',' at line 3 and character position 8)~~
 
 
 -- Throws error as NULL is passed as a column
@@ -7001,7 +7001,7 @@ SELECT * FROM new_schema_fts.multicol_tb WHERE contains((
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: syntax error near 'WHERE' at line 2 and character position 41)~~
+~~ERROR (Message: syntax error near 'NULL' at line 4 and character position 8)~~
 
 
 -- Test cases for content_table

@@ -1372,9 +1372,9 @@ SELECT e.EmpID AS [ns1:ID],
 FROM forxml_ns_employees e WHERE e.EmpID = 1
 FOR XML RAW('ns1:Emp'), TYPE;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 11709)~~
 
-~~ERROR (Message: syntax error near ',' at line 10 and character position 26)~~
+~~ERROR (Message: syntax error near 'WITH' at line 11 and character position 8)~~
 
 -- 26.2 Outer statement has no namespaces; an inner subquery tries to declare
 -- ns2. Rejected as a syntax error.
@@ -1386,9 +1386,9 @@ SELECT e.EmpID AS ID,
 FROM forxml_ns_employees e WHERE e.EmpID = 1
 FOR XML RAW('Emp'), TYPE;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 11709)~~
 
-~~ERROR (Message: syntax error near ',' at line 3 and character position 20)~~
+~~ERROR (Message: syntax error near 'WITH' at line 4 and character position 8)~~
 
 -- ============================================
 -- SECTION 27: DEFAULT keyword vs a prefix literally named 'default'

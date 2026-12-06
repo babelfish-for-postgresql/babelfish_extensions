@@ -242,7 +242,7 @@ static void handleLocal_id(TSqlParser::Local_idContext *ctx, bool inSqlObject);
 static std::string delimitIfAtAtUserVarName(const std::string name);
 static void CheckDeclareAtAtGlobalVarName(const std::string name, int lineNr);
 static antlr4::tree::TerminalNode *getTokenFromFunctionOption(TSqlParser::Function_optionContext* o);
-static void validateXMLNodeFunctionArg(TSqlParser::Xml_nodes_methodContext *ctx);	
+static void validateXMLNodeFunctionArg(TSqlParser::Xml_nodes_callContext *ctx, ParserRuleContext *base);	
 
 /*
  * Structure / Utility function for general purpose of query string modification
@@ -1841,16 +1841,22 @@ public:
 		}
 	}
 
-	void exitXml_nodes_method(TSqlParser::Xml_nodes_methodContext *ctx) override
+	void exitXml_nodes_call(TSqlParser::Xml_nodes_callContext *ctx) override
 	{
-		validateXMLNodeFunctionArg(ctx);
+		/*
+		 * The prefix (column, variable or bracketed SELECT) starts the parent:
+		 * xml_nodes_method, or the '(' alternative of table_source_item.
+		 */
+		ParserRuleContext *base = static_cast<ParserRuleContext *>(ctx->parent);
+
+		validateXMLNodeFunctionArg(ctx, base);
 				
-		std::string ctx_str = ::getFullText(ctx);			
+		std::string ctx_str = ::getFullText(base);			
 					
 		size_t startPosition = ctx->NODES()->getSymbol()->getStartIndex();
 		rewritten_query_fragment.emplace(std::make_pair(startPosition, std::make_pair("", "bbf_xml")));
 
-		std::string original_expr = ctx_str.substr(0, ctx->DOT()->getSymbol()->getStartIndex() - ctx->start->getStartIndex() + 1);		
+		std::string original_expr = ctx_str.substr(0, ctx->DOT()->getSymbol()->getStartIndex() - base->start->getStartIndex() + 1);		
 		std::string expr = original_expr;
 				
 		/* quoting local_id here so as to remove possibility of multiple rewrites in a single context */
@@ -1858,10 +1864,10 @@ public:
 		std::vector<size_t> keysToRemove;
 		for (auto &entry : local_id_positions)
 		{
-			if(entry.first >= ctx->start->getStartIndex() && entry.first < ctx->DOT()->getSymbol()->getStartIndex())
+			if(entry.first >= base->start->getStartIndex() && entry.first < ctx->DOT()->getSymbol()->getStartIndex())
 			{
 				/* Here we are quoting local_id which is before the function name */
-				int local_index = (int)entry.first - ctx->start->getStartIndex() + offset1;
+				int local_index = (int)entry.first - base->start->getStartIndex() + offset1;
 				if(expr.substr(local_index, entry.second.size()) ==  entry.second)
 				{
 					keysToRemove.push_back(entry.first);
@@ -1873,7 +1879,7 @@ public:
 		for (const auto &key : keysToRemove) local_id_positions.erase(key);
 		keysToRemove.clear();
 		
-		rewritten_query_fragment.emplace(std::make_pair(ctx->start->getStartIndex(), std::make_pair(original_expr, "")));		
+		rewritten_query_fragment.emplace(std::make_pair(base->start->getStartIndex(), std::make_pair(original_expr, "")));		
 		
 		expr.pop_back(); /* remove the trailing dot character */
 		/*
@@ -4116,6 +4122,30 @@ public:
     {
     }
 
+	/*
+	 * The grammar accepts a signed window frame offset so that the parser does
+	 * not fail inside the OVER clause; T-SQL only allows an unsigned integer.
+	 */
+	static void rejectSignedFrameOffset(TSqlParser::SignContext *sign)
+	{
+		if (!sign)
+			return;
+		throw PGErrorWrapperException(ERROR, ERRCODE_SYNTAX_ERROR,
+			format_errmsg("syntax error near '%s' at line %lu and character position %lu",
+						  sign->getText().c_str(), sign->start->getLine(), sign->start->getCharPositionInLine()),
+			getLineAndPos(sign));
+	}
+
+	void exitWindow_frame_preceding(TSqlParser::Window_frame_precedingContext *ctx) override
+	{
+		rejectSignedFrameOffset(ctx->sign());
+	}
+
+	void exitWindow_frame_following(TSqlParser::Window_frame_followingContext *ctx) override
+	{
+		rejectSignedFrameOffset(ctx->sign());
+	}
+
 private:
     void handleCharNcharTypeRename(const std::string &procNameStr, TSqlParser::IdContext *proc, 
 				TSqlParser::IdContext *schema)
@@ -4315,8 +4345,6 @@ public:
 
 	if (ctx->ext_type)
 	    nameContext = ctx->ext_type;
-	else if (ctx->unscaled_type)
-	    nameContext = ctx->unscaled_type;
 	else
 	    return;
 
@@ -10068,8 +10096,10 @@ is_top_level_query_specification(TSqlParser::Query_specificationContext *ctx)
 	auto pctx = ctx->parent;
 	while (pctx)
 	{
+		/* a SELECT inside table_source_item is a derived table, so never top-level */
 		if (dynamic_cast<TSqlParser::Derived_tableContext *>(pctx) ||
 		    dynamic_cast<TSqlParser::SubqueryContext *>(pctx) ||
+		    dynamic_cast<TSqlParser::Table_source_itemContext *>(pctx) ||
 		    dynamic_cast<TSqlParser::Common_table_expressionContext *>(pctx) ||
 		    dynamic_cast<TSqlParser::Declare_xmlnamespaces_statementContext *>(pctx)) // not supported in BBF. excluding it from top-level select statement just in case.
 			return false;
@@ -11314,20 +11344,22 @@ validateXMLFunctionArgs(TSqlParser::Xml_func_argContext *xml_func, TSqlParser::E
 }
 
 static void
-validateXMLNodeFunctionArg(TSqlParser::Xml_nodes_methodContext *ctx)
+validateXMLNodeFunctionArg(TSqlParser::Xml_nodes_callContext *ctx, ParserRuleContext *base)
 {
+	TSqlParser::Xml_nodes_methodContext *mctx = dynamic_cast<TSqlParser::Xml_nodes_methodContext *>(base);
+
     /* NB: T-SQL requires the XML method names to be in lowercase, but this is not enforced in Babelfish */
 		
 	/* XML .nodes() function requires only 1 argument */
 	if ((ctx->expression_list() != NULL) || (ctx->expression() == NULL && ctx->char_string() == NULL))
-		throw PGErrorWrapperException(ERROR, ERRCODE_UNDEFINED_FUNCTION, "The nodes function requires 1 argument(s).", getLineAndPos(ctx));
+		throw PGErrorWrapperException(ERROR, ERRCODE_UNDEFINED_FUNCTION, "The nodes function requires 1 argument(s).", getLineAndPos(base));
 
 	/* XML .nodes() can be prefixed by 'table.column.' or 'column.' but not with a more extended name */
-	if (ctx->full_column_name() != NULL)
+	if (mctx && mctx->full_column_name() != NULL)
 	{
-		std::string full_column_name_str = ::getFullText(ctx->full_column_name());
-		if ((ctx->full_column_name()->DOT().size() > 1) || (!full_column_name_str.empty() && full_column_name_str.front() == '.'))
-			throw PGErrorWrapperException(ERROR, ERRCODE_UNDEFINED_FUNCTION, "The nodes function can be qualified by 'table.column.' or 'column.'", getLineAndPos(ctx));
+		std::string full_column_name_str = ::getFullText(mctx->full_column_name());
+		if ((mctx->full_column_name()->DOT().size() > 1) || (!full_column_name_str.empty() && full_column_name_str.front() == '.'))
+			throw PGErrorWrapperException(ERROR, ERRCODE_UNDEFINED_FUNCTION, "The nodes function can be qualified by 'table.column.' or 'column.'", getLineAndPos(base));
 	}
 
 	/* Only string literal is allowed as XPath argument for XML Functions. 

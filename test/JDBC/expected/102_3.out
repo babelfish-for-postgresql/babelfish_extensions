@@ -10,7 +10,7 @@ SELECT *, SUM(c1) OVER (ORDER BY c1 ROWS BETWEEN 1 PRECEDING AND -3 FOLLOWING) F
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: syntax error near ',' at line 2 and character position 8)~~
+~~ERROR (Message: syntax error near '-' at line 2 and character position 65)~~
 
 DROP TABLE t102__2;
 GO
@@ -31,7 +31,7 @@ SELECT *, SUM(c1) OVER (ORDER BY c1 ROWS BETWEEN 1 PRECEDING AND -3 FOLLOWING) F
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: syntax error near ',' at line 2 and character position 8)~~
+~~ERROR (Message: syntax error near '-' at line 2 and character position 65)~~
 
 
 if (@@trancount > 0) select cast('Txn is not rolledback' as text) else select cast('Txn is rolledback' as text)
@@ -81,7 +81,7 @@ end
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: syntax error near ',' at line 5 and character position 8)~~
+~~ERROR (Message: syntax error near '-' at line 5 and character position 65)~~
 
 
 DROP TABLE t102__2;
@@ -105,7 +105,7 @@ SELECT *, SUM(c1) OVER (ORDER BY c1 ROWS BETWEEN 1 PRECEDING AND -3 FOLLOWING) F
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: syntax error near ',' at line 3 and character position 8)~~
+~~ERROR (Message: syntax error near '-' at line 3 and character position 65)~~
 
 
 DROP TABLE t102__2;
@@ -185,7 +185,7 @@ end
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: syntax error near ',' at line 4 and character position 8)~~
+~~ERROR (Message: syntax error near '-' at line 4 and character position 65)~~
 
 
 if @@error > 0 select cast('Compile time error' as text);
@@ -229,7 +229,7 @@ end
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: syntax error near ',' at line 5 and character position 8)~~
+~~ERROR (Message: syntax error near '-' at line 5 and character position 65)~~
 
 
 declare @err int = @@error; if (@err > 0 and @@trancount > 0) select cast('BATCH ONLY TERMINATING' as text) else if @err > 0 select cast('BATCH TERMINATING\ txn rolledback' as text);
@@ -278,7 +278,7 @@ end
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: syntax error near ',' at line 5 and character position 8)~~
+~~ERROR (Message: syntax error near '-' at line 5 and character position 65)~~
 
 
 declare @err int = @@error; if (@err > 0 and @@trancount > 0) select cast('BATCH ONLY TERMINATING' as text) else if @err > 0 select cast('BATCH TERMINATING\ txn rolledback' as text);
@@ -328,7 +328,7 @@ end
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: syntax error near ',' at line 4 and character position 8)~~
+~~ERROR (Message: syntax error near '-' at line 4 and character position 65)~~
 
 
 if @@error > 0 select cast('CURRENT BATCH TERMINATING ERROR' as text);
@@ -398,7 +398,7 @@ end
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: syntax error near ',' at line 4 and character position 8)~~
+~~ERROR (Message: syntax error near '-' at line 4 and character position 65)~~
 
 
 if @@error > 0 select cast('CURRENT BATCH TERMINATING ERROR' as text);
@@ -478,7 +478,7 @@ set implicit_transactions OFF;
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: syntax error near ',' at line 4 and character position 8)~~
+~~ERROR (Message: syntax error near '-' at line 4 and character position 65)~~
 
 DROP TABLE t102__2;
 GO
