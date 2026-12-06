@@ -1,4 +1,4 @@
-SELECT definition FROM sys.default_constraints where name LIKE '%sys_default_constraints_vu_prepare_t1%'
+SELECT definition FROM sys.default_constraints where parent_object_id = OBJECT_ID('sys_default_constraints_vu_prepare_t1')
 GO
 ~~START~~
 nvarchar
@@ -14,7 +14,7 @@ int
 ~~END~~
 
 
-SELECT definition FROM sys.default_constraints where name LIKE '%sys_default_definitions%' ORDER BY definition;
+SELECT definition FROM sys.default_constraints where parent_object_id = OBJECT_ID('sys_default_definitions_vu_prepare') ORDER BY definition;
 GO
 ~~START~~
 nvarchar
@@ -809,3 +809,42 @@ GO
 
 DROP TYPE babel_6221_tt3;
 GO
+
+-- Unnamed defaults made in -vu-prepare, possibly by a version that stored no
+-- names: each has a stored, system-generated name (backfilled by the upgrade
+-- script when -vu-prepare ran on an older version)
+SELECT parent_column_id, is_system_named,
+	CASE WHEN name LIKE 'DF[_]sys[_]default[_]definitions[_]vu[_]prepare[_][0-9]%' THEN 'DF_<table>_<id>' ELSE name END
+FROM sys.default_constraints
+WHERE parent_object_id = OBJECT_ID('sys_default_definitions_vu_prepare') AND parent_column_id IN (2, 3, 4)
+ORDER BY parent_column_id;
+GO
+~~START~~
+int#!#bit#!#varchar
+2#!#1#!#DF_<table>_<id>
+3#!#1#!#DF_<table>_<id>
+4#!#1#!#DF_<table>_<id>
+~~END~~
+
+
+SELECT truncated_identifier_name FROM sys.babelfish_identifier_mapping
+WHERE pg_catalog_type = 2604 AND parent_name = 'sys_default_definitions_vu_prepare'
+AND truncated_identifier_name IN ('column_b', 'column_c', 'column_d')
+ORDER BY 1;
+GO
+~~START~~
+varchar
+column_b
+column_c
+column_d
+~~END~~
+
+
+SELECT COUNT(*) FROM sys.default_constraints d
+WHERE d.parent_object_id = OBJECT_ID('sys_default_definitions_vu_prepare') AND OBJECT_ID(d.name, 'D') = d.object_id;
+GO
+~~START~~
+int
+5
+~~END~~
+

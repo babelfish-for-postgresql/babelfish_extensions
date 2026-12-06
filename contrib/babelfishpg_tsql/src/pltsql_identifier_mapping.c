@@ -44,8 +44,10 @@
 #include "storage/lmgr.h"
 #include "tcop/dest.h"
 #include "tcop/utility.h"
+#include "utils/acl.h"
 #include "utils/builtins.h"
 #include "utils/fmgroids.h"
+#include "utils/formatting.h"
 #include "utils/lsyscache.h"
 #include "utils/rel.h"
 #include "utils/snapmgr.h"
@@ -1204,6 +1206,10 @@ store_table_constraint_original_names(CreateStmt *create_stmt, RangeVar *rel,
 		}
 	}
 
+	/* give every unnamed default the name it is shown with from now on */
+	if (!create_stmt->tsql_tabletype)
+		store_generated_default_names(relOid);
+
 	pfree((char *) nspname);
 	pfree((char *) phys_relname);
 }
@@ -1566,18 +1572,84 @@ column_has_default(Oid relid, const char *attname)
 	return result;
 }
 
-/* Compare a mapping row's original name with key without copying it. */
+/*
+ * A DEFAULT row holds either a name the user gave, stored in the downcased
+ * and truncated form the T-SQL scanner gives DROP CONSTRAINT <name>, or a
+ * name generated for an unnamed default, stored as sys.default_constraints
+ * shows it: 'DF_<table>_<oid>', frozen when the default was created. User
+ * names are always downcased, so only a generated name starts with an
+ * upper-case "DF_"; sys.default_constraints relies on this for
+ * is_system_named.
+ */
+#define GENERATED_DEFAULT_NAME_PREFIX "DF_"
+
+static bool
+default_name_is_generated(const char *name, size_t len)
+{
+	return len >= 3 && memcmp(name, GENERATED_DEFAULT_NAME_PREFIX, 3) == 0;
+}
+
+/* Compare a mapping row's original name with key (scanner form). */
 static bool
 mapping_name_equals(Datum datum, const char *key, size_t keylen)
 {
 	text	   *t = DatumGetTextPP(datum);
+	const char *name = VARDATA_ANY(t);
+	size_t		len = VARSIZE_ANY_EXHDR(t);
 	bool		result;
 
-	result = VARSIZE_ANY_EXHDR(t) == keylen &&
-		memcmp(VARDATA_ANY(t), key, keylen) == 0;
+	if (default_name_is_generated(name, len))
+	{
+		char	   *norm = downcase_truncate_identifier(name, (int) len, false);
+
+		result = strcmp(norm, key) == 0;
+		pfree(norm);
+	}
+	else
+		result = len == keylen && memcmp(name, key, keylen) == 0;
 	if ((Pointer) t != DatumGetPointer(datum))
 		pfree(t);
 	return result;
+}
+
+/*
+ * The name sys.default_constraints shows for a default with no stored name,
+ * and the name stored for an unnamed default when it is created:
+ * 'DF_' || <table name as sys.tables shows it> || '_' || <pg_attrdef oid>,
+ * cut to 128 characters by the sys.sysname cast. The upgrade script
+ * backfills existing defaults with the same SQL expression; palloc'd.
+ */
+static char *
+system_default_name(Oid relid, Oid attrdef_oid)
+{
+	char	   *relname = get_rel_name(relid);
+	char	   *tabname;
+	char	   *name;
+	int			len;
+
+	if (relname == NULL)
+		return NULL;
+
+	/* sys.tables: lower(bbf_original_rel_name) for a long physical name */
+	if (strlen(relname) >= BBF_ORIGINAL_NAME_LOOKUP_THRESHOLD)
+	{
+		char	   *orig = get_original_relname(relid, false);
+
+		tabname = orig ? asc_tolower(orig, strlen(orig)) : pstrdup(relname);
+		if (orig)
+			pfree(orig);
+	}
+	else
+		tabname = pstrdup(relname);
+
+	name = psprintf(GENERATED_DEFAULT_NAME_PREFIX "%s_%u", tabname, attrdef_oid);
+	len = strlen(name);
+	if (pg_mbstrlen_with_len(name, len) > 128)
+		name[pg_mbcharcliplen(name, len, 128)] = '\0';
+
+	pfree(tabname);
+	pfree(relname);
+	return name;
 }
 
 /*
@@ -1789,6 +1861,44 @@ store_default_constraint_name(Oid relid, const char *attname,
 	pfree(relname);
 }
 
+/*
+ * ALTER TABLE ADD CONSTRAINT <n> DEFAULT ... FOR and ADD <col> ...
+ * CONSTRAINT <n> DEFAULT: keep the original form of a name too long for
+ * NAMEDATALEN, as CREATE TABLE does, so that the views show it in full.
+ * location is the Constraint's offset of the CONSTRAINT keyword.
+ */
+void
+store_default_constraint_original_name(Oid relid, const char *conname,
+									   int location, const char *queryString)
+{
+	char	   *nspname;
+	char	   *relname;
+	char	   *orig;
+	size_t		qlen;
+
+	if (babelfish_dump_restore || conname == NULL || queryString == NULL ||
+		location < 0 || strlen(conname) < BBF_ORIGINAL_NAME_LOOKUP_THRESHOLD)
+		return;
+	qlen = strlen(queryString);
+	if ((size_t) location + CONSTRAINT_KEYWORD_LEN >= qlen ||
+		pg_strncasecmp(queryString + location, "CONSTRAINT",
+					   CONSTRAINT_KEYWORD_LEN) != 0)
+		return;
+	if (!default_mapping_keys(relid, &nspname, &relname))
+		return;
+
+	orig = extract_identifier(skip_collist_separators(queryString + location +
+													  CONSTRAINT_KEYWORD_LEN),
+							  NULL);
+	if (orig && strlen(orig) >= NAMEDATALEN)
+		insert_bbf_ident_mapping(conname, orig, nspname, BBF_IDENT_CONSTRAINT,
+								 relname);
+	if (orig)
+		pfree(orig);
+	pfree(nspname);
+	pfree(relname);
+}
+
 /* Remove all DEFAULT name rows of relid. */
 void
 forget_default_constraint_names(Oid relid)
@@ -1804,14 +1914,17 @@ forget_default_constraint_names(Oid relid)
 }
 
 /*
- * Match key against the name sys.default_constraints shows for each default
- * of relid, 'DF_<table>_<oid>', in its scanner (truncated) form. Returns the
+ * Match key against the name sys.default_constraints shows for a default of
+ * relid that has no stored name: one created from the PostgreSQL endpoint,
+ * or restored from a dump taken before names were stored. Returns the
  * column name, or NULL.
  */
 static char *
 lookup_system_default_name(Oid relid, const char *key)
 {
-	char	   *tabname;
+	char	   *nspname = NULL;
+	char	   *relname = NULL;
+	bool		tracked;
 	Relation	adrel;
 	ScanKeyData skey;
 	SysScanDesc scan;
@@ -1821,9 +1934,7 @@ lookup_system_default_name(Oid relid, const char *key)
 	if (pg_strncasecmp(key, "df_", 3) != 0)
 		return NULL;
 
-	tabname = get_original_relname(relid, false);
-	if (tabname == NULL)
-		return NULL;
+	tracked = default_mapping_keys(relid, &nspname, &relname);
 
 	adrel = table_open(AttrDefaultRelationId, AccessShareLock);
 	ScanKeyInit(&skey, Anum_pg_attrdef_adrelid, BTEqualStrategyNumber,
@@ -1832,36 +1943,228 @@ lookup_system_default_name(Oid relid, const char *key)
 	while (result == NULL && HeapTupleIsValid(tup = systable_getnext(scan)))
 	{
 		Form_pg_attrdef ad = (Form_pg_attrdef) GETSTRUCT(tup);
-		char	   *sysname = psprintf("DF_%s_%u", tabname, ad->oid);
-		char	   *syskey = downcase_truncate_identifier(sysname, strlen(sysname), false);
-		char	   *clipkey = NULL;
+		char	   *sysname = system_default_name(relid, ad->oid);
+		char	   *syskey;
+		char	   *att;
 
-		/* the view casts the name to sys.sysname (128 characters) */
-		if (pg_mbstrlen(sysname) > 128)
+		if (sysname == NULL)
+			continue;
+		syskey = downcase_truncate_identifier(sysname, strlen(sysname), false);
+		if (strcmp(syskey, key) == 0 &&
+			(att = get_attname(relid, ad->adnum, true)) != NULL)
 		{
-			int			cliplen = pg_mbcharcliplen(sysname, strlen(sysname), 128);
+			char	   *stored = tracked ?
+				lookup_bbf_ident_mapping(att, nspname, BBF_IDENT_DEFAULT, relname) : NULL;
 
-			clipkey = downcase_truncate_identifier(sysname, cliplen, false);
-		}
-
-		if (strcmp(syskey, key) == 0 || (clipkey && strcmp(clipkey, key) == 0))
-		{
-			char	   *att = get_attname(relid, ad->adnum, true);
-
-			if (att && column_has_default(relid, att))
+			/* a default with a stored name answers only to that name */
+			if (stored == NULL && column_has_default(relid, att))
 				result = att;
-			else if (att)
+			else
 				pfree(att);
+			if (stored)
+				pfree(stored);
 		}
-		if (clipkey)
-			pfree(clipkey);
 		pfree(syskey);
 		pfree(sysname);
 	}
 	systable_endscan(scan);
 	table_close(adrel, AccessShareLock);
-	pfree(tabname);
+	if (nspname)
+		pfree(nspname);
+	if (relname)
+		pfree(relname);
 	return result;
+}
+
+/*
+ * Store a generated name for every default of relid that has no stored
+ * name, so that it keeps the name it was created with. Called after T-SQL
+ * CREATE TABLE and ALTER TABLE have run, when the pg_attrdef rows exist.
+ */
+void
+store_generated_default_names(Oid relid)
+{
+	char	   *nspname;
+	char	   *relname;
+	Relation	adrel;
+	ScanKeyData skey;
+	SysScanDesc scan;
+	HeapTuple	tup;
+	List	   *attnames = NIL;
+	List	   *names = NIL;
+	ListCell   *lc1;
+	ListCell   *lc2;
+
+	if (babelfish_dump_restore || !OidIsValid(relid) || get_rel_relispartition(relid))
+		return;
+	if (!default_mapping_keys(relid, &nspname, &relname))
+		return;
+
+	adrel = table_open(AttrDefaultRelationId, AccessShareLock);
+	ScanKeyInit(&skey, Anum_pg_attrdef_adrelid, BTEqualStrategyNumber,
+				F_OIDEQ, ObjectIdGetDatum(relid));
+	scan = systable_beginscan(adrel, AttrDefaultIndexId, true, NULL, 1, &skey);
+	while (HeapTupleIsValid(tup = systable_getnext(scan)))
+	{
+		Form_pg_attrdef ad = (Form_pg_attrdef) GETSTRUCT(tup);
+		char	   *att = get_attname(relid, ad->adnum, true);
+		char	   *stored;
+		char	   *generated;
+
+		if (att == NULL || !column_has_default(relid, att))
+		{
+			if (att)
+				pfree(att);
+			continue;
+		}
+		stored = lookup_bbf_ident_mapping(att, nspname, BBF_IDENT_DEFAULT, relname);
+		if (stored)
+		{
+			pfree(stored);
+			pfree(att);
+			continue;
+		}
+		generated = system_default_name(relid, ad->oid);
+		if (generated == NULL)
+		{
+			pfree(att);
+			continue;
+		}
+		attnames = lappend(attnames, att);
+		names = lappend(names, generated);
+	}
+	systable_endscan(scan);
+	table_close(adrel, AccessShareLock);
+
+	forboth(lc1, attnames, lc2, names)
+		insert_default_constraint_row(nspname, relname,
+									  (char *) lfirst(lc1), (char *) lfirst(lc2));
+	list_free_deep(attnames);
+	list_free_deep(names);
+	pfree(nspname);
+	pfree(relname);
+}
+
+/*
+ * OBJECT_ID() of a DEFAULT constraint: the pg_attrdef oid of the default in
+ * schema nspoid whose stored name is key (scanner form), or InvalidOid.
+ */
+Oid
+lookup_default_constraint_oid(const char *key, Oid nspoid, Oid user_id)
+{
+	Relation	rel;
+	SysScanDesc scan;
+	ScanKeyData skey[2];
+	HeapTuple	tuple;
+	NameData	nsp_data;
+	char	   *nspname;
+	size_t		keylen;
+	Oid			result = InvalidOid;
+
+	if (key == NULL || !OidIsValid(nspoid) || !OidIsValid(get_bbf_ident_mapping_oid()))
+		return InvalidOid;
+	nspname = get_namespace_name(nspoid);
+	if (nspname == NULL)
+		return InvalidOid;
+	keylen = strlen(key);
+
+	namestrcpy(&nsp_data, nspname);
+	rel = table_open(get_bbf_ident_mapping_oid(), AccessShareLock);
+	ScanKeyInit(&skey[0], Anum_bbf_ident_mapping_nspname,
+				BTEqualStrategyNumber, F_NAMEEQ, NameGetDatum(&nsp_data));
+	ScanKeyInit(&skey[1], Anum_bbf_ident_mapping_pg_catalog_type,
+				BTEqualStrategyNumber, F_OIDEQ,
+				ObjectIdGetDatum(AttrDefaultRelationId));
+	scan = systable_beginscan(rel, get_bbf_ident_mapping_idx_oid(), true,
+							  NULL, 2, skey);
+	while (!OidIsValid(result) && HeapTupleIsValid(tuple = systable_getnext(scan)))
+	{
+		bool		isnull;
+		Datum		orig = heap_getattr(tuple, Anum_bbf_ident_mapping_original_name,
+										RelationGetDescr(rel), &isnull);
+		const char *att;
+		const char *parent;
+		Oid			relid;
+		AttrNumber	attnum;
+
+		if (isnull || !mapping_name_equals(orig, key, keylen))
+			continue;
+		att = NameStr(*DatumGetName(heap_getattr(tuple, Anum_bbf_ident_mapping_truncated_name,
+												 RelationGetDescr(rel), &isnull)));
+		parent = NameStr(*DatumGetName(heap_getattr(tuple, Anum_bbf_ident_mapping_parent_name,
+													RelationGetDescr(rel), &isnull)));
+		relid = get_relname_relid(parent, nspoid);
+		if (!OidIsValid(relid) || !column_has_default(relid, att) ||
+			pg_class_aclcheck(relid, user_id, ACL_SELECT) != ACLCHECK_OK)
+			continue;
+		attnum = get_attnum(relid, att);
+		if (attnum != InvalidAttrNumber)
+			result = GetAttrDefaultOid(relid, attnum);
+	}
+	systable_endscan(scan);
+	table_close(rel, AccessShareLock);
+	pfree(nspname);
+	return result;
+}
+
+/*
+ * The name sys.default_constraints shows for the DEFAULT whose pg_attrdef
+ * oid is attrdef_oid, with the same rules as the view; palloc'd, or NULL
+ * when there is no such default. *nspoid is set to the table's schema.
+ */
+char *
+default_constraint_name_by_oid(Oid attrdef_oid, Oid *nspoid)
+{
+	Relation	adrel;
+	ScanKeyData skey;
+	SysScanDesc scan;
+	HeapTuple	tup;
+	Oid			relid = InvalidOid;
+	AttrNumber	attnum = InvalidAttrNumber;
+	char	   *att;
+	char	   *nspname;
+	char	   *relname;
+	char	   *result = NULL;
+
+	adrel = table_open(AttrDefaultRelationId, AccessShareLock);
+	ScanKeyInit(&skey, Anum_pg_attrdef_oid, BTEqualStrategyNumber,
+				F_OIDEQ, ObjectIdGetDatum(attrdef_oid));
+	scan = systable_beginscan(adrel, AttrDefaultOidIndexId, true, NULL, 1, &skey);
+	if (HeapTupleIsValid(tup = systable_getnext(scan)))
+	{
+		relid = ((Form_pg_attrdef) GETSTRUCT(tup))->adrelid;
+		attnum = ((Form_pg_attrdef) GETSTRUCT(tup))->adnum;
+	}
+	systable_endscan(scan);
+	table_close(adrel, AccessShareLock);
+
+	if (!OidIsValid(relid) || (att = get_attname(relid, attnum, true)) == NULL)
+		return NULL;
+	*nspoid = get_rel_namespace(relid);
+
+	if (default_mapping_keys(relid, &nspname, &relname))
+	{
+		result = lookup_bbf_ident_mapping(att, nspname, BBF_IDENT_DEFAULT, relname);
+
+		/* a long user name is kept whole in its pg_constraint row */
+		if (result && strncmp(result, GENERATED_DEFAULT_NAME_PREFIX, 3) != 0 &&
+			strlen(result) >= BBF_ORIGINAL_NAME_LOOKUP_THRESHOLD)
+		{
+			char	   *orig = lookup_bbf_ident_mapping(result, nspname,
+														BBF_IDENT_CONSTRAINT, relname);
+
+			if (orig)
+			{
+				pfree(result);
+				result = asc_tolower(orig, strlen(orig));
+				pfree(orig);
+			}
+		}
+		pfree(nspname);
+		pfree(relname);
+	}
+	pfree(att);
+	return result ? result : system_default_name(relid, attrdef_oid);
 }
 
 /*
