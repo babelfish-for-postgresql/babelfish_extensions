@@ -719,6 +719,45 @@ LANGUAGE C VOLATILE PARALLEL RESTRICTED;
 CREATE OR REPLACE FUNCTION sys.rand() RETURNS FLOAT
 AS 'drandom' LANGUAGE INTERNAL STABLE STRICT PARALLEL RESTRICTED;
 
+-- BABEL-7315: CONVERT(..., [N][VAR]CHAR) entry points and money formatting
+-- moved from PL/pgSQL to C.
+CREATE OR REPLACE FUNCTION sys.babelfish_conv_helper_to_varchar(IN typename TEXT,
+                                                        IN arg TEXT,
+                                                        IN try BOOL,
+                                                        IN p_style NUMERIC DEFAULT -1,
+                                                        IN p_style_specified BOOLEAN DEFAULT FALSE)
+RETURNS sys.VARCHAR
+AS 'babelfishpg_tsql', 'babelfish_conv_helper_to_varchar_text'
+LANGUAGE C
+STABLE;
+
+CREATE OR REPLACE FUNCTION sys.babelfish_conv_helper_to_varchar(IN typename TEXT,
+                                                        IN arg ANYELEMENT,
+                                                        IN try BOOL,
+                                                        IN p_style NUMERIC DEFAULT -1,
+                                                        IN p_style_specified BOOLEAN DEFAULT FALSE)
+RETURNS sys.VARCHAR
+AS 'babelfishpg_tsql', 'babelfish_conv_helper_to_varchar'
+LANGUAGE C
+STABLE;
+
+CREATE OR REPLACE FUNCTION sys.babelfish_conv_to_varchar(IN typename TEXT,
+														IN arg TEXT,
+														IN p_style NUMERIC DEFAULT -1)
+RETURNS sys.VARCHAR
+AS 'babelfishpg_tsql', 'babelfish_conv_to_varchar_text'
+LANGUAGE C
+STABLE;
+
+CREATE OR REPLACE FUNCTION sys.babelfish_conv_money_to_string(IN p_datatype TEXT,
+														IN p_moneyval NUMERIC,
+														IN p_style NUMERIC DEFAULT 0)
+RETURNS TEXT
+AS 'babelfishpg_tsql', 'babelfish_conv_money_to_string'
+LANGUAGE C
+STABLE
+RETURNS NULL ON NULL INPUT;
+
 -- Drops the temporary procedure used by the upgrade script.
 -- Please have this be one of the last statements executed in this upgrade script.
 DROP PROCEDURE sys.babelfish_drop_deprecated_object(varchar, varchar, varchar, varchar);

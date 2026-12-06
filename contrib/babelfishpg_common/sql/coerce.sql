@@ -42,27 +42,21 @@ LANGUAGE C IMMUTABLE STRICT PARALLEL SAFE;
 
 -- fixeddecimal -> int8
 CREATE OR REPLACE FUNCTION sys._round_fixeddecimal_to_int8(In arg sys.fixeddecimal)
-RETURNS INT8 AS $$
-BEGIN
-  RETURN CAST(round(arg) AS INT8);
-END;
-$$ LANGUAGE plpgsql STABLE;
+RETURNS INT8
+AS 'babelfishpg_common', 'fixeddecimal_round_int8'
+LANGUAGE C STABLE STRICT;
 
--- fixeddecimal -> int8
+-- fixeddecimal -> int4
 CREATE OR REPLACE FUNCTION sys._round_fixeddecimal_to_int4(In arg sys.fixeddecimal)
-RETURNS INT4 AS $$
-BEGIN
-  RETURN CAST(round(arg) AS INT4);
-END;
-$$ LANGUAGE plpgsql STABLE;
+RETURNS INT4
+AS 'babelfishpg_common', 'fixeddecimal_round_int4'
+LANGUAGE C STABLE STRICT;
 
--- fixeddecimal -> int8
+-- fixeddecimal -> int2
 CREATE OR REPLACE FUNCTION sys._round_fixeddecimal_to_int2(In arg sys.fixeddecimal)
-RETURNS INT2 AS $$
-BEGIN
-  RETURN CAST(round(arg) AS INT2);
-END;
-$$ LANGUAGE plpgsql STABLE;
+RETURNS INT2
+AS 'babelfishpg_common', 'fixeddecimal_round_int2'
+LANGUAGE C STABLE STRICT;
 
 -- numeric -> int8
 CREATE OR REPLACE FUNCTION sys._trunc_numeric_to_int8(In arg numeric)

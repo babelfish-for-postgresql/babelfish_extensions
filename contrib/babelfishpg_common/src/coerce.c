@@ -30,6 +30,7 @@
 #include "utils/lsyscache.h"
 #include "utils/syscache.h"
 #include "babelfishpg_common.h" // BBF_Pragma_IgnoreFloatConversionWarning_Push
+#include "typecode.h"			/* FIXEDDECIMAL_MULTIPLIER */
 
 #include <math.h>
 
@@ -223,6 +224,39 @@ ftrunci2(PG_FUNCTION_ARGS)
 				 errmsg("integer out of range")));
 
 	PG_RETURN_INT16((int16) num);
+}
+
+/*
+ * fixeddecimal -> int8/int4/int2 casts: convert to float8, round half to even
+ * and range-check, as the former CAST(round(arg) AS INTn) did.
+ */
+#define FIXEDDECIMAL_TO_FLOAT8(arg) ((float8) (arg) / FIXEDDECIMAL_MULTIPLIER)
+
+PG_FUNCTION_INFO_V1(fixeddecimal_round_int8);
+Datum
+fixeddecimal_round_int8(PG_FUNCTION_ARGS)
+{
+	float8		num = rint(FIXEDDECIMAL_TO_FLOAT8(PG_GETARG_INT64(0)));
+
+	return DirectFunctionCall1(dtoi8, Float8GetDatum(num));
+}
+
+PG_FUNCTION_INFO_V1(fixeddecimal_round_int4);
+Datum
+fixeddecimal_round_int4(PG_FUNCTION_ARGS)
+{
+	float8		num = rint(FIXEDDECIMAL_TO_FLOAT8(PG_GETARG_INT64(0)));
+
+	return DirectFunctionCall1(dtoi4, Float8GetDatum(num));
+}
+
+PG_FUNCTION_INFO_V1(fixeddecimal_round_int2);
+Datum
+fixeddecimal_round_int2(PG_FUNCTION_ARGS)
+{
+	float8		num = rint(FIXEDDECIMAL_TO_FLOAT8(PG_GETARG_INT64(0)));
+
+	return DirectFunctionCall1(dtoi2, Float8GetDatum(num));
 }
 
 

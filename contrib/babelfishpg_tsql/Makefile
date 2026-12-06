@@ -31,6 +31,7 @@ OBJS += src/applock.o
 OBJS += src/pltsql_coerce.o
 OBJS += runtime/functions.o
 OBJS += runtime/xml.o
+OBJS += runtime/conv_helpers.o
 OBJS += src/err_handler.o
 OBJS += src/pltsql_function_probin_handler.o
 OBJS += src/pltsql_utils.o
