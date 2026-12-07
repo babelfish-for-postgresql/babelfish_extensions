@@ -1652,6 +1652,16 @@ system_default_name(Oid relid, Oid attrdef_oid)
 	return name;
 }
 
+/* A name column of a babelfish_identifier_mapping tuple (never null). */
+static const char *
+mapping_name_col(HeapTuple tuple, Relation rel, AttrNumber attno)
+{
+	bool		isnull;
+
+	return NameStr(*DatumGetName(heap_getattr(tuple, attno,
+											  RelationGetDescr(rel), &isnull)));
+}
+
 /*
  * Is key the name of a DEFAULT in nspname, other than the one on
  * excl_relname.excl_attname? Rows whose default no longer exists (left by
@@ -1690,10 +1700,8 @@ default_name_in_use(const char *nspname, const char *key,
 
 		if (isnull || !mapping_name_equals(orig, key, keylen))
 			continue;
-		att = NameStr(*DatumGetName(heap_getattr(tuple, Anum_bbf_ident_mapping_truncated_name,
-												 RelationGetDescr(rel), &isnull)));
-		parent = NameStr(*DatumGetName(heap_getattr(tuple, Anum_bbf_ident_mapping_parent_name,
-													RelationGetDescr(rel), &isnull)));
+		att = mapping_name_col(tuple, rel, Anum_bbf_ident_mapping_truncated_name);
+		parent = mapping_name_col(tuple, rel, Anum_bbf_ident_mapping_parent_name);
 		if (excl_relname && excl_attname &&
 			strcmp(parent, excl_relname) == 0 && strcmp(att, excl_attname) == 0)
 			continue;
@@ -1806,6 +1814,16 @@ insert_default_constraint_row(const char *nspname, const char *relname,
 	NameData	nsp_data;
 	NameData	parent_data;
 	char	   *old_key;
+
+	/*
+	 * The keys are physical catalog names. namestrcpy() would cut a longer
+	 * one silently, and the insert and delete keys would then differ.
+	 */
+	if (strlen(nspname) >= NAMEDATALEN || strlen(relname) >= NAMEDATALEN ||
+		strlen(attname) >= NAMEDATALEN)
+		ereport(ERROR,
+				(errcode(ERRCODE_INTERNAL_ERROR),
+				 errmsg("babelfish_identifier_mapping key exceeds the maximum identifier length")));
 
 	/* a replaced long name also has a long-name row */
 	old_key = lookup_bbf_ident_mapping(attname, nspname, BBF_IDENT_DEFAULT, relname);
@@ -2089,10 +2107,8 @@ lookup_default_constraint_oid(const char *key, Oid nspoid, Oid user_id)
 
 		if (isnull || !mapping_name_equals(orig, key, keylen))
 			continue;
-		att = NameStr(*DatumGetName(heap_getattr(tuple, Anum_bbf_ident_mapping_truncated_name,
-												 RelationGetDescr(rel), &isnull)));
-		parent = NameStr(*DatumGetName(heap_getattr(tuple, Anum_bbf_ident_mapping_parent_name,
-													RelationGetDescr(rel), &isnull)));
+		att = mapping_name_col(tuple, rel, Anum_bbf_ident_mapping_truncated_name);
+		parent = mapping_name_col(tuple, rel, Anum_bbf_ident_mapping_parent_name);
 		relid = get_relname_relid(parent, nspoid);
 		if (!OidIsValid(relid) || !column_has_default(relid, att) ||
 			pg_class_aclcheck(relid, user_id, ACL_SELECT) != ACLCHECK_OK)
@@ -2111,6 +2127,10 @@ lookup_default_constraint_oid(const char *key, Oid nspoid, Oid user_id)
  * The name sys.default_constraints shows for the DEFAULT whose pg_attrdef
  * oid is attrdef_oid, with the same rules as the view; palloc'd, or NULL
  * when there is no such default. *nspoid is set to the table's schema.
+ *
+ * No permission check is done here: callers must first check that the user
+ * may see the default (OBJECT_NAME and OBJECT_SCHEMA_NAME do so through
+ * get_object_from_pg_attrdef).
  */
 char *
 default_constraint_name_by_oid(Oid attrdef_oid, Oid *nspoid)
@@ -2216,8 +2236,7 @@ lookup_default_constraint_column(Oid relid, const char *conname)
 
 			if (isnull || !mapping_name_equals(orig, key, keylen))
 				continue;
-			att = NameStr(*DatumGetName(heap_getattr(tuple, Anum_bbf_ident_mapping_truncated_name,
-													 RelationGetDescr(rel), &isnull)));
+			att = mapping_name_col(tuple, rel, Anum_bbf_ident_mapping_truncated_name);
 			if (column_has_default(relid, att))
 				result = pstrdup(att);
 		}

@@ -3257,7 +3257,10 @@ check_statement_default_names(AlterTableStmt *atstmt, List *default_names)
 
 		if (default_name)
 		{
-			names = lappend(names, downcase_truncate_identifier(default_name, strlen(default_name), false));
+			names = lappend(names,
+							downcase_truncate_identifier(default_name,
+														 strlen(default_name),
+														 false));
 			is_default = lappend_int(is_default, 1);
 			continue;
 		}
@@ -3271,7 +3274,10 @@ check_statement_default_names(AlterTableStmt *atstmt, List *default_names)
 
 			if (!IsA(c, Constraint) || c->conname == NULL)
 				continue;
-			names = lappend(names, downcase_truncate_identifier(c->conname, strlen(c->conname), false));
+			names = lappend(names,
+							downcase_truncate_identifier(c->conname,
+														 strlen(c->conname),
+														 false));
 			is_default = lappend_int(is_default, c->contype == CONSTR_DEFAULT);
 		}
 	}
@@ -3327,10 +3333,10 @@ rewrite_default_constraint_cmds(AlterTableStmt *atstmt, const char *queryString)
 						break;
 					if (c->contype == CONSTR_DEFAULT)
 					{
+						/* the T-SQL grammar always gives one column */
 						if (list_length(c->keys) != 1)
-							ereport(ERROR,
-									(errcode(ERRCODE_SYNTAX_ERROR),
-									 errmsg("DEFAULT constraint must name exactly one column")));
+							elog(ERROR, "unexpected column count %d for DEFAULT constraint",
+								 list_length(c->keys));
 						cmd->subtype = AT_ColumnDefault;
 						cmd->name = strVal(linitial(c->keys));
 						cmd->def = c->raw_expr;
