@@ -1139,6 +1139,9 @@ typedef struct PLtsql_stmt_return_query
 	PLtsql_expr *query;			/* if static query */
 	PLtsql_expr *dynquery;		/* if dynamic query (RETURN QUERY EXECUTE) */
 	List	   *params;			/* USING arguments for dynamic query */
+	char	   *xml_namespace_decls;	/* FOR XML namespace declarations of
+										 * an inline table-valued function
+										 * body, as in PLtsql_stmt_execsql */
 } PLtsql_stmt_return_query;
 
 /*

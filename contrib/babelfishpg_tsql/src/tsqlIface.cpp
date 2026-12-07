@@ -7094,6 +7094,17 @@ makeReturnQueryStmt(TSqlParser::Select_statement_standaloneContext *ctx, bool it
 		}
 		itvf_mutator.run();
 		result->query->itvf_query = itvf_expr->query;
+
+		/*
+		 * The body of an inline table-valued function runs as this RETURN
+		 * QUERY rather than as a PLtsql_stmt_execsql, so its WITH
+		 * XMLNAMESPACES declarations for FOR XML are kept here, where the
+		 * backend grammar finds them when the body is executed. The planning
+		 * of itvf_query at CREATE time, which only derives the column list,
+		 * does not see them; the FOR XML result type does not depend on them.
+		 */
+		if (!xmlnamespace_ctx.decls_for_forxml.empty())
+			result->xml_namespace_decls = pstrdup(xmlnamespace_ctx.decls_for_forxml.c_str());
 	}
 	return result;
 }
