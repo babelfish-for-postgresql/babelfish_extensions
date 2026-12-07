@@ -1977,11 +1977,13 @@ TsqlForXMLMakeFuncCall(TSQL_ForClause *forclause)
 
 		if (pltsql_preparing_xml_namespace_decls)
 			ns_decls = (char *) pltsql_preparing_xml_namespace_decls;
-		else if (estate && estate->err_stmt && estate->err_stmt->cmd_type == PLTSQL_STMT_EXECSQL)
+		else if (estate && estate->err_stmt &&
+				 estate->err_stmt->cmd_type == PLTSQL_STMT_EXECSQL)
 			ns_decls = ((PLtsql_stmt_execsql *) estate->err_stmt)->xml_namespace_decls;
 		else if (estate && estate->err_stmt &&
 				 estate->err_stmt->cmd_type == PLTSQL_STMT_RETURN_QUERY)
-			ns_decls = ((PLtsql_stmt_return_query *) estate->err_stmt)->xml_namespace_decls;
+			ns_decls = ((PLtsql_stmt_return_query *)
+						estate->err_stmt)->xml_namespace_decls;
 
 		if (ns_decls && ns_decls[0] != '\0')
 			func_args = lappend(func_args, makeStringConst(ns_decls, -1));

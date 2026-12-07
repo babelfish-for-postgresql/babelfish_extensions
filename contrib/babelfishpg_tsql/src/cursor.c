@@ -1521,7 +1521,8 @@ execute_sp_cursoropen_common(int *stmt_handle, int *cursor_handle, const char *s
 				 * freed below; keep them for preparing the query.
 				 */
 				if (parse_result->xml_namespace_decls)
-					xml_namespace_decls = pstrdup(parse_result->xml_namespace_decls);
+					xml_namespace_decls =
+						pstrdup(parse_result->xml_namespace_decls);
 			}
 
 			/*Free up function memory as this is not needed anymore */
@@ -1535,7 +1536,9 @@ execute_sp_cursoropen_common(int *stmt_handle, int *cursor_handle, const char *s
 			pltsql_preparing_xml_namespace_decls = xml_namespace_decls;
 			PG_TRY();
 			{
-				plan = SPI_prepare_cursor(tsql_stmt ? tsql_stmt : stmt, nBindParams, boundParamsOidList, cursor_options);
+				plan = SPI_prepare_cursor(tsql_stmt ? tsql_stmt : stmt,
+										  nBindParams, boundParamsOidList,
+										  cursor_options);
 			}
 			PG_FINALLY();
 			{
