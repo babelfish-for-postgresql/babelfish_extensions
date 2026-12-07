@@ -698,3 +698,4 @@ fk-cascade-trigger
 exec_tvf_named_args
 alter-table-alter-column-collate
 babel_collation_latin1_general_bin_ks_ws
+BABEL-7351-guest-membership

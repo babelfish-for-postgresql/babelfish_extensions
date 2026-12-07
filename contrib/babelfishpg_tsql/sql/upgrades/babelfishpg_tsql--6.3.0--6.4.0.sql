@@ -1906,6 +1906,17 @@ SET allow_system_table_mods = on;
 CREATE INDEX IF NOT EXISTS babelfish_identifier_mapping_name_idx ON sys.babelfish_identifier_mapping
 	(nspname, pg_catalog_type, original_identifier_name);
 RESET allow_system_table_mods;
+-- Logins act as guest only in databases where guest may connect. Revoke guest
+-- membership from logins in databases where guest is disabled. This is a
+-- temporary procedure which is called once during upgrade.
+CREATE OR REPLACE PROCEDURE sys.babelfish_revoke_guest_from_logins_where_disabled()
+LANGUAGE C
+AS 'babelfishpg_tsql', 'revoke_guest_from_logins_where_disabled';
+
+CALL sys.babelfish_revoke_guest_from_logins_where_disabled();
+
+-- Drop this procedure after it gets executed once.
+DROP PROCEDURE sys.babelfish_revoke_guest_from_logins_where_disabled();
 
 -- Drops the temporary procedure used by the upgrade script.
 -- Please have this be one of the last statements executed in this upgrade script.

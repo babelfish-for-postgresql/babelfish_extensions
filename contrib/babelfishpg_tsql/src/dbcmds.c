@@ -79,7 +79,6 @@ gen_createdb_subcmds(const char *dbname, const char *owner)
 {
 	StringInfoData query;
 	List           *res;
-	List           *logins = NIL;
 	Node           *stmt;
 	int            i = 0;
 	int            expected_stmt_num;
@@ -142,7 +141,6 @@ gen_createdb_subcmds(const char *dbname, const char *owner)
 	if (guest)
 	{
 		appendStringInfo(&query, "CREATE ROLE dummy INHERIT ROLE dummy; ");
-		logins = grant_guest_to_logins(&query);
 	}
 
 	appendStringInfo(&query, "CREATE SCHEMA dummy AUTHORIZATION dummy; ");
@@ -167,9 +165,9 @@ gen_createdb_subcmds(const char *dbname, const char *owner)
 	if (guest)
 	{
 		if (!owner_is_sa_or_superuser)
-			expected_stmt_num = list_length(logins) > 0 ? 19 : 18;
+			expected_stmt_num = 18;
 		else
-			expected_stmt_num = list_length(logins) > 0 ? 18 : 17;
+			expected_stmt_num = 17;
 	}
 	else
 	{
@@ -231,12 +229,6 @@ gen_createdb_subcmds(const char *dbname, const char *owner)
 	{
 		stmt = parsetree_nth_stmt(res, i++);
 		update_CreateRoleStmt(stmt, guest, db_owner, NULL);
-
-		if (list_length(logins) > 0)
-		{
-			stmt = parsetree_nth_stmt(res, i++);
-			update_GrantRoleStmt(stmt, list_make1(make_accesspriv_node(guest)), logins, NULL);
-		}
 	}
 
 	stmt = parsetree_nth_stmt(res, i++);
@@ -827,6 +819,27 @@ create_bbf_db_internal(ParseState *pstate, const char *dbname, List *options, co
 		}
 		set_cur_db(old_dbid, old_dbname);
 		add_fixed_user_roles_to_bbf_authid_user_ext(dbname);
+
+		/* Logins act as guest only where guest may connect */
+		CommandCounterIncrement();
+		if (guest_has_dbaccess(dbname))
+		{
+			/*
+			 * Grant guest outside the T-SQL dialect, as the other CREATE
+			 * DATABASE subcommands do (they run as CREATE_LOGICAL_DATABASE),
+			 * so that the T-SQL GRANT ROLE handling is skipped. That handling
+			 * reads a Babelfish syscache which is not usable yet when CREATE
+			 * EXTENSION creates the built-in databases in the same session.
+			 */
+			int			guc_nestlevel = NewGUCNestLevel();
+
+			set_config_option("babelfishpg_tsql.sql_dialect", "postgres",
+							  GUC_CONTEXT_CONFIG,
+							  PGC_S_SESSION, GUC_ACTION_SAVE, true, 0, false);
+			set_guest_membership_for_logins(dbname, true);
+			/* On error, transaction abort restores the dialect */
+			AtEOXact_GUC(true, guc_nestlevel);
+		}
 	}
 	PG_FINALLY();
 	{
@@ -1154,44 +1167,6 @@ drop_all_dbs(PG_FUNCTION_ARGS)
 	PG_END_TRY();
 
 	PG_RETURN_INT32(0);
-}
-
-List *
-grant_guest_to_logins(StringInfoData *query)
-{
-	Relation	login_rel;
-	TableScanDesc scan;
-	HeapTuple	tuple;
-	bool		is_null;
-	List	   *logins = NIL;
-
-	login_rel = table_open(get_authid_login_ext_oid(), AccessShareLock);
-	scan = table_beginscan_catalog(login_rel, 0, NULL);
-	tuple = heap_getnext(scan, ForwardScanDirection);
-
-	while (HeapTupleIsValid(tuple))
-	{
-		Datum		rolname = heap_getattr(tuple,
-										   LOGIN_EXT_ROLNAME + 1,
-										   login_rel->rd_att,
-										   &is_null);
-		const char *name = NameStr(*(DatumGetName(rolname)));
-		Oid			roleid = get_role_oid(name, false);
-
-		/* sa and fixed server roles except sysadmin should not have membership in database guest roles */
-		if (!(role_is_sa(roleid) || ((get_sysadmin_oid() != roleid) && IS_BBF_FIXED_SERVER_ROLE(name))))
-		{
-			logins = lappend(logins, make_rolespec_node(name));
-		}
-		tuple = heap_getnext(scan, ForwardScanDirection);
-	}
-	table_endscan(scan);
-	table_close(login_rel, AccessShareLock);
-
-	if (list_length(logins) > 0)
-		appendStringInfo(query, "GRANT dummy TO dummy; ");
-
-	return logins;
 }
 
 static void

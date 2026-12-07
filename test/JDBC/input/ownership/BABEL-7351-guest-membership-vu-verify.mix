@@ -1,0 +1,47 @@
+-- psql
+-- l1 has no user anywhere: member only of the guest roles where guest is enabled.
+-- l2 has a user in db_off: never a member of db_off_guest.
+SELECT pg_catalog.pg_has_role('babel_7351_vu_l1', 'babel_7351_vu_db_off_guest', 'MEMBER') AS l1_off,
+       pg_catalog.pg_has_role('babel_7351_vu_l1', 'babel_7351_vu_db_on_guest', 'MEMBER') AS l1_on,
+       pg_catalog.pg_has_role('babel_7351_vu_l1', 'master_guest', 'MEMBER') AS l1_master,
+       pg_catalog.pg_has_role('babel_7351_vu_l2', 'babel_7351_vu_db_off_guest', 'MEMBER') AS l2_off;
+GO
+
+-- psql
+-- bbf_role_admin must keep ADMIN on the guest roles
+SELECT r.rolname, bool_or(am.admin_option) AS has_admin
+FROM pg_catalog.pg_auth_members am
+JOIN pg_catalog.pg_roles r ON r.oid = am.roleid
+JOIN pg_catalog.pg_roles m ON m.oid = am.member
+WHERE m.rolname = 'bbf_role_admin'
+  AND r.rolname IN ('babel_7351_vu_db_off_guest', 'babel_7351_vu_db_on_guest')
+GROUP BY 1 ORDER BY 1;
+GO
+
+-- tsql
+USE babel_7351_vu_db_off;
+GO
+
+GRANT CONNECT TO guest;
+GO
+
+-- psql
+SELECT pg_catalog.pg_has_role('babel_7351_vu_l1', 'babel_7351_vu_db_off_guest', 'MEMBER') AS l1_off,
+       pg_catalog.pg_has_role('babel_7351_vu_l2', 'babel_7351_vu_db_off_guest', 'MEMBER') AS l2_off;
+GO
+
+-- tsql
+USE babel_7351_vu_db_off;
+GO
+
+REVOKE CONNECT FROM guest;
+GO
+
+-- psql
+SELECT pg_catalog.pg_has_role('babel_7351_vu_l1', 'babel_7351_vu_db_off_guest', 'MEMBER') AS l1_off,
+       pg_catalog.pg_has_role('babel_7351_vu_l2', 'babel_7351_vu_db_off_guest', 'MEMBER') AS l2_off;
+GO
+
+-- tsql
+USE master;
+GO

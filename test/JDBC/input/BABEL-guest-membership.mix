@@ -1,0 +1,105 @@
+-- tsql
+-- A login without a user in a database is a member of that database's guest
+-- role only while guest may connect there.
+CREATE LOGIN babel_7351_l1 WITH PASSWORD = '12345678';
+GO
+
+CREATE DATABASE babel_7351_db;
+GO
+
+CREATE LOGIN babel_7351_l2 WITH PASSWORD = '12345678';
+GO
+
+-- psql
+-- Guest is disabled in a new database: no membership for existing or new logins.
+-- master's guest is always enabled.
+SELECT pg_catalog.pg_has_role('babel_7351_l1', 'babel_7351_db_guest', 'MEMBER') AS l1,
+       pg_catalog.pg_has_role('babel_7351_l2', 'babel_7351_db_guest', 'MEMBER') AS l2,
+       pg_catalog.pg_has_role('babel_7351_l2', 'master_guest', 'MEMBER') AS l2_master;
+GO
+
+-- psql user=babel_7351_l2 password=12345678
+SET ROLE babel_7351_db_guest;
+GO
+
+-- terminate-psql-conn user=babel_7351_l2 password=12345678
+
+-- tsql
+USE babel_7351_db;
+GO
+
+GRANT CONNECT TO guest;
+GO
+
+-- psql
+SELECT pg_catalog.pg_has_role('babel_7351_l1', 'babel_7351_db_guest', 'MEMBER') AS l1,
+       pg_catalog.pg_has_role('babel_7351_l2', 'babel_7351_db_guest', 'MEMBER') AS l2;
+GO
+
+-- tsql
+-- A login with a user is never a guest member; it gets guest back on DROP USER
+CREATE USER babel_7351_u1 FOR LOGIN babel_7351_l1;
+GO
+
+-- psql
+SELECT pg_catalog.pg_has_role('babel_7351_l1', 'babel_7351_db_guest', 'MEMBER') AS l1;
+GO
+
+-- tsql
+DROP USER babel_7351_u1;
+GO
+
+-- psql
+SELECT pg_catalog.pg_has_role('babel_7351_l1', 'babel_7351_db_guest', 'MEMBER') AS l1;
+GO
+
+-- tsql
+REVOKE CONNECT FROM guest;
+GO
+
+-- psql
+SELECT pg_catalog.pg_has_role('babel_7351_l1', 'babel_7351_db_guest', 'MEMBER') AS l1,
+       pg_catalog.pg_has_role('babel_7351_l2', 'babel_7351_db_guest', 'MEMBER') AS l2;
+GO
+
+-- tsql
+-- With guest disabled, DROP USER and ALTER USER ... WITH LOGIN do not give guest back
+CREATE USER babel_7351_u1 FOR LOGIN babel_7351_l1;
+GO
+
+ALTER USER babel_7351_u1 WITH LOGIN = babel_7351_l2;
+GO
+
+DROP USER babel_7351_u1;
+GO
+
+-- psql
+SELECT pg_catalog.pg_has_role('babel_7351_l1', 'babel_7351_db_guest', 'MEMBER') AS l1,
+       pg_catalog.pg_has_role('babel_7351_l2', 'babel_7351_db_guest', 'MEMBER') AS l2;
+GO
+
+-- tsql
+-- DROP USER guest disables guest, which also removes membership
+GRANT CONNECT TO guest;
+GO
+
+DROP USER guest;
+GO
+
+-- psql
+SELECT pg_catalog.pg_has_role('babel_7351_l1', 'babel_7351_db_guest', 'MEMBER') AS l1,
+       pg_catalog.pg_has_role('babel_7351_l2', 'babel_7351_db_guest', 'MEMBER') AS l2;
+GO
+
+-- tsql
+USE master;
+GO
+
+DROP DATABASE babel_7351_db;
+GO
+
+DROP LOGIN babel_7351_l1;
+GO
+
+DROP LOGIN babel_7351_l2;
+GO
