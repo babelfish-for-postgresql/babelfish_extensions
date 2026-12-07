@@ -1519,6 +1519,18 @@ block_bbf_original_name_reloption(Node *parsetree)
  * T-SQL scanner gives DROP CONSTRAINT <name>.
  */
 
+/*
+ * Whether this database has the mapping catalog. The hooks that keep DEFAULT
+ * names also run for PostgreSQL-endpoint DDL, which can happen in a database
+ * that has no sys schema; get_bbf_ident_mapping_oid would raise there.
+ */
+static bool
+default_mapping_available(void)
+{
+	return OidIsValid(get_namespace_oid("sys", true)) &&
+		OidIsValid(get_bbf_ident_mapping_oid());
+}
+
 /* Resolve the physical (namespace, relation) names of relid; palloc'd. */
 static bool
 default_mapping_keys(Oid relid, char **nspname, char **relname)
@@ -1526,7 +1538,7 @@ default_mapping_keys(Oid relid, char **nspname, char **relname)
 	*nspname = NULL;
 	*relname = NULL;
 
-	if (!OidIsValid(relid) || !OidIsValid(get_bbf_ident_mapping_oid()))
+	if (!OidIsValid(relid) || !default_mapping_available())
 		return false;
 
 	/*
@@ -2079,7 +2091,7 @@ lookup_default_constraint_oid(const char *key, Oid nspoid, Oid user_id)
 	size_t		keylen;
 	Oid			result = InvalidOid;
 
-	if (key == NULL || !OidIsValid(nspoid) || !OidIsValid(get_bbf_ident_mapping_oid()))
+	if (key == NULL || !OidIsValid(nspoid) || !default_mapping_available())
 		return InvalidOid;
 	nspname = get_namespace_name(nspoid);
 	if (nspname == NULL)
