@@ -2205,3 +2205,35 @@ DECLARE @x XML = '<r xmlns:p1="urn:p1" xmlns:p2="urn:p2" p1:a="1" p1:b="2" p2:a=
 WITH XMLNAMESPACES('urn:p1' AS p)
 SELECT @x.value('count(/r/@p:*)', 'INT') AS c;
 GO
+-- ============================================
+-- SECTION 45: a user type named _text
+-- The namespace array is passed as a text array. A type of the same name
+-- in the user's schema must not change which type it is.
+-- ============================================
+CREATE TYPE _text FROM VARCHAR(10);
+GO
+-- 45.1 .value(), .exist() and .query() (T-SQL ok, 1, <p:n xmlns:p="urn:p">ok</p:n>)
+DECLARE @x XML = '<r xmlns:p="urn:p"><p:n>ok</p:n></r>';
+WITH XMLNAMESPACES('urn:p' AS p)
+SELECT @x.value('(/r/p:n)[1]', 'VARCHAR(10)') AS v, @x.exist('/r/p:n') AS e,
+       @x.query('/r/p:n') AS q;
+GO
+-- 45.2 .nodes() (T-SQL ok)
+DECLARE @x XML = '<r xmlns:p="urn:p"><p:n>ok</p:n></r>';
+WITH XMLNAMESPACES('urn:p' AS p)
+SELECT t.c.value('.', 'VARCHAR(10)') AS v FROM @x.nodes('/r/p:n') AS t(c);
+GO
+-- 45.3 In a procedure body (T-SQL ok)
+CREATE PROCEDURE xmlns_methods_text_type_proc AS
+BEGIN
+    DECLARE @x XML = '<r xmlns:p="urn:p"><p:n>ok</p:n></r>';
+    WITH XMLNAMESPACES('urn:p' AS p)
+    SELECT @x.value('(/r/p:n)[1]', 'VARCHAR(10)') AS v;
+END;
+GO
+EXEC xmlns_methods_text_type_proc;
+GO
+DROP PROCEDURE xmlns_methods_text_type_proc;
+GO
+DROP TYPE _text;
+GO
