@@ -336,6 +336,15 @@ struct XmlNamespaceContext
 };
 static XmlNamespaceContext xmlnamespace_ctx;
 
+/*
+ * Contexts that xml_method_namespace_array built, by the clause's parse tree
+ * node, so each clause is built once however many XML methods it covers.
+ * Cleared with the other rewrite state, which every parse does first, so no
+ * key outlives the tree it points into.
+ */
+static std::map<const antlr4::tree::ParseTree *, XmlNamespaceContext>
+			xmlnamespace_ctx_by_clause;
+
 // For user-defined variables like @@var or @var# in the RETURN clause of an ITVF
 static std::map<size_t, std::string> local_id_positions_atatuservar;
 
@@ -852,6 +861,7 @@ clear_rewritten_query_fragment()
 	rewritten_query_fragment.clear();
 	local_id_positions.clear();
 	xmlnamespace_ctx.clear();
+	xmlnamespace_ctx_by_clause.clear();
 }
 
 static void
@@ -1326,6 +1336,7 @@ xml_method_namespace_array(antlr4::ParserRuleContext *ctx,
 		TSqlParser::With_expressionContext *wctx;
 		TSqlParser::Declare_xmlnamespaces_statementContext *dctx;
 		std::vector<TSqlParser::Xml_declarationContext *> decls;
+		antlr4::tree::ParseTree *clause = nullptr;
 
 		/* a clause never reaches past the statement that carries it */
 		if (dynamic_cast<TSqlParser::Sql_clausesContext *>(node))
@@ -1334,12 +1345,18 @@ xml_method_namespace_array(antlr4::ParserRuleContext *ctx,
 		/* the call is inside one of the clause's CTEs */
 		wctx = dynamic_cast<TSqlParser::With_expressionContext *>(node);
 		if (wctx && wctx->XMLNAMESPACES())
+		{
 			decls = wctx->xml_dec;
+			clause = wctx;
+		}
 
 		dctx = dynamic_cast<
 			TSqlParser::Declare_xmlnamespaces_statementContext *>(node);
 		if (decls.empty() && dctx)
+		{
 			decls = dctx->xml_dec;
+			clause = dctx;
+		}
 
 		/* the call is in the statement that carries the clause */
 		if (decls.empty())
@@ -1348,12 +1365,23 @@ xml_method_namespace_array(antlr4::ParserRuleContext *ctx,
 				owned_xmlnamespaces_clause(node);
 
 			if (owned)
+			{
 				decls = owned->xml_dec;
+				clause = owned;
+			}
 		}
 
 		if (!decls.empty())
 		{
+			auto		cached = xmlnamespace_ctx_by_clause.find(clause);
 			XmlNamespaceContext found;
+
+			if (cached != xmlnamespace_ctx_by_clause.end())
+			{
+				if (declared)
+					*declared = cached->second.declared_prefixes;
+				return cached->second.array_literal;
+			}
 
 			/*
 			 * Fragments collected so far would be left behind for the next
@@ -1371,6 +1399,7 @@ xml_method_namespace_array(antlr4::ParserRuleContext *ctx,
 			}
 			if (declared)
 				*declared = found.declared_prefixes;
+			xmlnamespace_ctx_by_clause[clause] = found;
 			return found.array_literal;
 		}
 	}
