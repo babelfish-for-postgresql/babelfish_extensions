@@ -2223,12 +2223,16 @@ DECLARE @x XML = '<r xmlns:p="urn:p"><p:n>ok</p:n></r>';
 WITH XMLNAMESPACES('urn:p' AS p)
 SELECT t.c.value('.', 'VARCHAR(10)') AS v FROM @x.nodes('/r/p:n') AS t(c);
 GO
--- 45.3 In a procedure body (T-SQL ok)
+-- 45.3 In a procedure body (T-SQL ok, 1, <p:n xmlns:p="urn:p">ok</p:n>, then
+-- ok)
 CREATE PROCEDURE xmlns_methods_text_type_proc AS
 BEGIN
     DECLARE @x XML = '<r xmlns:p="urn:p"><p:n>ok</p:n></r>';
     WITH XMLNAMESPACES('urn:p' AS p)
-    SELECT @x.value('(/r/p:n)[1]', 'VARCHAR(10)') AS v;
+    SELECT @x.value('(/r/p:n)[1]', 'VARCHAR(10)') AS v, @x.exist('/r/p:n') AS e,
+           @x.query('/r/p:n') AS q;
+    WITH XMLNAMESPACES('urn:p' AS p)
+    SELECT t.c.value('.', 'VARCHAR(10)') AS v FROM @x.nodes('/r/p:n') AS t(c);
 END;
 GO
 EXEC xmlns_methods_text_type_proc;
