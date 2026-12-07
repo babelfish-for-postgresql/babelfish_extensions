@@ -3461,6 +3461,65 @@ rewrite_default_constraint_cmds(AlterTableStmt *atstmt, const char *queryString)
 }
 
 /*
+ * forget_pg_endpoint_default_names
+ *
+ * ALTER TABLE from the PostgreSQL endpoint can drop or replace a default
+ * (SET/DROP DEFAULT, DROP COLUMN, ADD COLUMN) without going through
+ * rewrite_default_constraint_cmds. Forget the stored T-SQL name of each
+ * such column, so that it cannot attach to a default that was never given
+ * that name. A failed ALTER rolls the deletion back.
+ *
+ * The table is locked (and its ownership checked) first, as on the T-SQL
+ * path, so the catalog row is only touched under the ALTER's own lock.
+ * Child tables reached by inheritance are not visited.
+ */
+static void
+forget_pg_endpoint_default_names(AlterTableStmt *atstmt)
+{
+	ListCell   *lc;
+	Oid			relid = InvalidOid;
+	bool		looked_up = false;
+
+	if (babelfish_dump_restore || atstmt->objtype != OBJECT_TABLE ||
+		atstmt->relation == NULL)
+		return;
+
+	foreach(lc, atstmt->cmds)
+	{
+		AlterTableCmd *cmd = (AlterTableCmd *) lfirst(lc);
+		const char *colname = NULL;
+
+		if (cmd->subtype == AT_ColumnDefault || cmd->subtype == AT_DropColumn)
+			colname = cmd->name;
+		else if (cmd->subtype == AT_AddColumn && cmd->def &&
+				 IsA(cmd->def, ColumnDef))
+			colname = ((ColumnDef *) cmd->def)->colname;
+		if (colname == NULL)
+			continue;
+
+		if (!looked_up)
+		{
+			PreventCommandIfReadOnly(CreateCommandName((Node *) atstmt));
+			relid = AlterTableLookupRelation(atstmt,
+											 AlterTableGetLockLevel(atstmt->cmds));
+			looked_up = true;
+		}
+		if (!OidIsValid(relid))
+			return;
+
+		/*
+		 * ADD COLUMN of a column that already exists either fails (and rolls
+		 * back) or, with IF NOT EXISTS, is skipped: keep its name.
+		 */
+		if (cmd->subtype == AT_AddColumn &&
+			get_attnum(relid, colname) != InvalidAttrNumber)
+			continue;
+
+		delete_default_constraint_name(relid, colname);
+	}
+}
+
+/*
  * store_alter_table_constraint_original_names
  *
  * Handle long constraint names for ALTER TABLE ADD/DROP CONSTRAINT:
@@ -4347,6 +4406,8 @@ bbf_ProcessUtility(PlannedStmt *pstmt,
 
 				if (sql_dialect == SQL_DIALECT_TSQL)
 					rewrite_default_constraint_cmds(atstmt, queryString);
+				else
+					forget_pg_endpoint_default_names(atstmt);
 
 				/*
 				 * Store long constraint names from ALTER TABLE ADD CONSTRAINT
