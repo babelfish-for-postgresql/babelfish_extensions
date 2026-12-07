@@ -75,6 +75,8 @@ static void drop_bbf_authid_user_ext(ObjectAccessType access,
 									 void *arg);
 static void drop_bbf_authid_user_ext_by_rolname(const char *rolname);
 static void grant_guests_to_login(const char *login);
+static bool login_is_excluded_from_guest(Oid roleid, const char *rolname);
+static void lock_guest_role_for_db(const char *db_name);
 static bool has_user_in_db(const char *login, char **db_name);
 static void validateNetBIOS(char *netbios);
 static void validateFQDN(char *fqdn);
@@ -184,8 +186,8 @@ create_bbf_authid_login_ext(CreateRoleStmt *stmt)
 	CommandCounterIncrement();
 
 	/* Grant membership of guests */
-	/* sa and fixed server roles except sysadmin should not have membership in database guest roles */
-	if (!(role_is_sa(roleid) || ((get_sysadmin_oid() != roleid) && IS_BBF_FIXED_SERVER_ROLE(stmt->role))))
+	/* sa, bbf_role_admin and fixed server roles except sysadmin should not have membership in database guest roles */
+	if (!login_is_excluded_from_guest(roleid, stmt->role))
 		grant_guests_to_login(GetUserNameFromId(roleid, false));
 }
 
@@ -462,7 +464,12 @@ drop_bbf_authid_user_ext(ObjectAccessType access,
 
 			/* Grant guest user to login if it's mapped user is being dropped. */
 			if (strlen(login) > 0)
-				grant_revoke_role_to_login(login, get_guest_role_name(get_cur_db_name()), NULL, true);
+			{
+				/* Serialize with GRANT/REVOKE CONNECT on guest */
+				lock_guest_role_for_db(get_cur_db_name());
+				if (guest_has_dbaccess(get_cur_db_name()))
+					grant_revoke_role_to_login(login, get_guest_role_name(get_cur_db_name()), NULL, true);
+			}
 		}
 		CatalogTupleDelete(bbf_authid_user_ext_rel,
 						   &tuple->t_self);
@@ -520,6 +527,38 @@ drop_related_bbf_users(List *db_users)
 	}
 }
 
+/*
+ * login_is_excluded_from_guest
+ * Logins that never act as guest: invalid roles, sa, bbf_role_admin (which
+ * administers the guest roles) and fixed server roles except sysadmin.
+ */
+static bool
+login_is_excluded_from_guest(Oid roleid, const char *rolname)
+{
+	return !OidIsValid(roleid) ||
+		role_is_sa(roleid) ||
+		roleid == get_bbf_role_admin_oid() ||
+		(roleid != get_sysadmin_oid() && IS_BBF_FIXED_SERVER_ROLE(rolname));
+}
+
+/*
+ * lock_guest_role_for_db
+ * Take the same lock AddRoleMems/DelRoleMems take on the guest role, before
+ * deciding whether guest is enabled, so that membership changes serialize with
+ * GRANT/REVOKE CONNECT on guest. Locking also processes invalidation messages,
+ * so later reads see changes committed by other sessions.
+ */
+static void
+lock_guest_role_for_db(const char *db_name)
+{
+	char	   *guest_role = get_guest_role_name(db_name);
+	Oid			guest_oid = get_role_oid(guest_role, true);
+
+	if (OidIsValid(guest_oid))
+		LockSharedObject(AuthIdRelationId, guest_oid, 0, ShareUpdateExclusiveLock);
+	pfree(guest_role);
+}
+
 static void
 grant_guests_to_login(const char *login)
 {
@@ -548,7 +587,9 @@ grant_guests_to_login(const char *login)
 		const char *db_name = TextDatumGetCString(db_name_datum);
 		char	   *guest_name = NULL;
 
-		if (guest_role_exists_for_db(db_name))
+		/* A login acts as guest only where guest may connect */
+		lock_guest_role_for_db(db_name);
+		if (guest_has_dbaccess(db_name))
 			guest_name = get_guest_role_name(db_name);
 
 		if (guest_name)
@@ -681,6 +722,122 @@ grant_revoke_role_to_login(const char* login, const char *role_name, const char 
 	CommandCounterIncrement();
 
 	pfree(query.data);
+}
+
+/*
+ * set_guest_membership_for_logins
+ * A login acts as guest in a database only while guest may connect there.
+ * When guest access to db_name is enabled (is_grant) or disabled, grant or
+ * revoke db_name's guest role to or from every login that has no user in
+ * db_name. Windows logins are never granted guest membership.
+ */
+void
+set_guest_membership_for_logins(const char *db_name, bool is_grant)
+{
+	Relation	login_rel;
+	TableScanDesc scan;
+	HeapTuple	tuple;
+	List	   *logins = NIL;
+	ListCell   *lc;
+	char	   *guest_role;
+	Oid			save_userid;
+	int			save_sec_context;
+
+	/*
+	 * Check the guest role in pg_authid, not through guest_role_exists_for_db:
+	 * that uses a Babelfish syscache that is not usable yet when CREATE
+	 * EXTENSION creates the built-in databases in the same session.
+	 */
+	guest_role = get_guest_role_name(db_name);
+	if (!OidIsValid(get_role_oid(guest_role, true)))
+	{
+		pfree(guest_role);
+		return;
+	}
+
+	lock_guest_role_for_db(db_name);
+
+	login_rel = table_open(get_authid_login_ext_oid(), AccessShareLock);
+	scan = table_beginscan_catalog(login_rel, 0, NULL);
+
+	while ((tuple = heap_getnext(scan, ForwardScanDirection)) != NULL)
+	{
+		bool		is_null;
+		Datum		datum = heap_getattr(tuple, Anum_bbf_authid_login_ext_rolname,
+										 RelationGetDescr(login_rel), &is_null);
+		const char *login = NameStr(*DatumGetName(datum));
+		Oid			roleid = get_role_oid(login, true);
+		char	   *user;
+
+		if (login_is_excluded_from_guest(roleid, login))
+			continue;
+
+		/*
+		 * Windows logins are never granted guest membership, but revoke it from
+		 * them too: CREATE DATABASE used to grant guest to every login.
+		 */
+		datum = heap_getattr(tuple, Anum_bbf_authid_login_ext_type,
+							 RelationGetDescr(login_rel), &is_null);
+		if (is_grant && !is_null)
+		{
+			char	   *type = TextDatumGetCString(datum);
+			bool		is_windows = (strcmp(type, "U") == 0);
+
+			pfree(type);
+			if (is_windows)
+				continue;
+		}
+
+		/* A login with a user in db_name never acts as guest there */
+		user = get_authid_user_ext_physical_name(db_name, login);
+		if (user != NULL)
+		{
+			pfree(user);
+			continue;
+		}
+
+		logins = lappend(logins, pstrdup(login));
+	}
+
+	table_endscan(scan);
+	table_close(login_rel, AccessShareLock);
+
+	/*
+	 * Run as bbf_role_admin, which administers the guest roles, like the other
+	 * guest membership changes (BABEL-5389, BABEL-5890). Grant and revoke both
+	 * use the default grantor, so the revoke matches the grantor the grant was
+	 * recorded with; also revoke grants made explicitly by bbf_role_admin by
+	 * older versions. A superuser (extension upgrade scripts) keeps its
+	 * identity, so the default grantor there is the bootstrap superuser.
+	 */
+	GetUserIdAndSecContext(&save_userid, &save_sec_context);
+	PG_TRY();
+	{
+		if (!superuser())
+			SetUserIdAndSecContext(get_bbf_role_admin_oid(),
+								   save_sec_context | SECURITY_LOCAL_USERID_CHANGE);
+
+		foreach(lc, logins)
+		{
+			char	   *login = (char *) lfirst(lc);
+
+			if (is_grant)
+				grant_revoke_role_to_login(login, guest_role, NULL, true);
+			else
+			{
+				grant_revoke_role_to_login(login, guest_role, NULL, false);
+				grant_revoke_role_to_login(login, guest_role, BABELFISH_ROLEADMIN, false);
+			}
+		}
+	}
+	PG_FINALLY();
+	{
+		SetUserIdAndSecContext(save_userid, save_sec_context);
+	}
+	PG_END_TRY();
+
+	list_free_deep(logins);
+	pfree(guest_role);
 }
 
 static List *
@@ -1632,6 +1789,53 @@ add_existing_users_to_catalog(PG_FUNCTION_ARGS)
 	PG_RETURN_INT32(0);
 }
 
+/*
+ * revoke_guest_from_logins_where_disabled
+ * Upgrade helper: a login acts as guest only where guest may connect. Revoke
+ * the guest role from logins in every database where guest is disabled.
+ */
+PG_FUNCTION_INFO_V1(revoke_guest_from_logins_where_disabled);
+Datum
+revoke_guest_from_logins_where_disabled(PG_FUNCTION_ARGS)
+{
+	Relation	db_rel;
+	TableScanDesc scan;
+	HeapTuple	tuple;
+	List	   *db_list = NIL;
+	ListCell   *lc;
+
+	/* We only allow this to be called from an extension's SQL script. */
+	if (!creating_extension)
+		ereport(ERROR,
+				(errcode(ERRCODE_FEATURE_NOT_SUPPORTED),
+				 errmsg("%s can only be called from an SQL script executed by CREATE/ALTER EXTENSION",
+						"revoke_guest_from_logins_where_disabled()")));
+
+	db_rel = table_open(sysdatabases_oid, AccessShareLock);
+	scan = table_beginscan_catalog(db_rel, 0, NULL);
+	while ((tuple = heap_getnext(scan, ForwardScanDirection)) != NULL)
+	{
+		bool		is_null;
+		Datum		db_name_datum = heap_getattr(tuple, Anum_sysdatabases_name,
+												 db_rel->rd_att, &is_null);
+
+		db_list = lappend(db_list, TextDatumGetCString(db_name_datum));
+	}
+	table_endscan(scan);
+	table_close(db_rel, AccessShareLock);
+
+	foreach(lc, db_list)
+	{
+		char	   *db_name = (char *) lfirst(lc);
+
+		if (guest_role_exists_for_db(db_name) && !guest_has_dbaccess(db_name))
+			set_guest_membership_for_logins(db_name, false);
+	}
+
+	list_free_deep(db_list);
+	PG_RETURN_INT32(0);
+}
+
 PG_FUNCTION_INFO_V1(revoke_guest_from_mapped_logins);
 Datum
 revoke_guest_from_mapped_logins(PG_FUNCTION_ARGS)
@@ -1840,8 +2044,13 @@ alter_bbf_authid_user_ext(AlterRoleStmt *stmt)
 			/* First revoke this user from old login as the user is being mapped to a new login. */
 			grant_revoke_role_to_login(old_login_name, stmt->role->rolename, NULL, false);
 			grant_revoke_role_to_login(old_login_name, stmt->role->rolename, BABELFISH_ROLEADMIN, false);
-			/* Now grant guest user to old login as it's mapped user is being removed. */
-			grant_revoke_role_to_login(old_login_name, get_guest_role_name(get_cur_db_name()), NULL, true);
+			/*
+			 * Now grant guest user to old login as it's mapped user is being
+			 * removed, if guest is enabled in this database.
+			 */
+			lock_guest_role_for_db(get_cur_db_name());
+			if (guest_has_dbaccess(get_cur_db_name()))
+				grant_revoke_role_to_login(old_login_name, get_guest_role_name(get_cur_db_name()), NULL, true);
 		}
 
 		/* Revoke guest user from new login as login now has a mapped user in current database. */

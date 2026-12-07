@@ -5,7 +5,7 @@ GO
 EXEC [db1_SCHEMA_2].[babel_user_ext];
 GO
 
--- dbo and guest roles should be member of sysadmin
+-- only dbo role should be member of sysadmin (guest is not enabled by default in user databases)
 SELECT count(*) FROM pg_catalog.pg_auth_members m
         JOIN pg_catalog.pg_roles r ON (m.roleid = r.oid)
         JOIN sys.babelfish_authid_user_ext u ON (r.rolname = u.rolname)

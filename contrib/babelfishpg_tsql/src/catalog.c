@@ -3158,41 +3158,61 @@ alter_user_can_connect(bool is_grant, char *user_name, char *db_name)
 
 	table_endscan(tblscan);
 	table_close(bbf_authid_user_ext_rel, RowExclusiveLock);
+
+	/*
+	 * A login without a user acts as guest only while guest may connect, so
+	 * enabling or disabling guest also grants or revokes guest membership.
+	 */
+	if (strcmp(user_name, GUEST) == 0)
+	{
+		CommandCounterIncrement();
+		set_guest_membership_for_logins(db_name, is_grant);
+	}
 }
 
-/* Checks if the guest user is enabled on a given database. */
+/*
+ * Checks if the guest user is enabled on a given database.
+ *
+ * Look the guest role up by its primary key rather than through the
+ * AUTHIDUSEREXTROLENAME syscache: CREATE EXTENSION initializes the Babelfish
+ * syscaches before babelfish_authid_user_ext exists, so the cache is unusable
+ * when the built-in databases are created in that same session.
+ */
 bool
 guest_has_dbaccess(const char *db_name)
 {
+	char	   *guest_role = get_guest_role_name(db_name);
+	NameData	rolname;
 	Relation	bbf_authid_user_ext_rel;
-	HeapTuple	tuple_user_ext;
-	ScanKeyData key[3];
-	TableScanDesc scan;
+	ScanKeyData key;
+	SysScanDesc scan;
+	HeapTuple	tuple;
 	bool		has_access = false;
 
+	namestrcpy(&rolname, guest_role);
 	bbf_authid_user_ext_rel = table_open(get_authid_user_ext_oid(),
 										 AccessShareLock);
-	ScanKeyInit(&key[0],
-				Anum_bbf_authid_user_ext_orig_username,
-				BTEqualStrategyNumber, F_TEXTEQ,
-				CStringGetTextDatum("guest"));
-	ScanKeyInit(&key[1],
-				Anum_bbf_authid_user_ext_database_name,
-				BTEqualStrategyNumber, F_TEXTEQ,
-				CStringGetTextDatum(db_name));
-	ScanKeyInit(&key[2],
-				Anum_bbf_authid_user_ext_user_can_connect,
-				BTEqualStrategyNumber, F_INT4EQ,
-				Int32GetDatum(1));
+	ScanKeyInit(&key,
+				Anum_bbf_authid_user_ext_rolname,
+				BTEqualStrategyNumber, F_NAMEEQ,
+				NameGetDatum(&rolname));
+	scan = systable_beginscan(bbf_authid_user_ext_rel,
+							  get_authid_user_ext_idx_oid(),
+							  true, NULL, 1, &key);
 
-	scan = table_beginscan_catalog(bbf_authid_user_ext_rel, 3, key);
+	tuple = systable_getnext(scan);
+	if (HeapTupleIsValid(tuple))
+	{
+		bool		isnull;
+		Datum		d = heap_getattr(tuple, Anum_bbf_authid_user_ext_user_can_connect,
+									 RelationGetDescr(bbf_authid_user_ext_rel), &isnull);
 
-	tuple_user_ext = heap_getnext(scan, ForwardScanDirection);
-	if (HeapTupleIsValid(tuple_user_ext))
-		has_access = true;
+		has_access = !isnull && DatumGetInt32(d) == 1;
+	}
 
-	table_endscan(scan);
+	systable_endscan(scan);
 	table_close(bbf_authid_user_ext_rel, AccessShareLock);
+	pfree(guest_role);
 	return has_access;
 }
 
@@ -3314,7 +3334,6 @@ create_guest_role_for_db(const char *dbname)
 {
 	char	   *guest = get_guest_role_name(dbname);
 	const char *db_owner_role = get_db_owner_role_name(dbname);
-	List	   *logins = NIL;
 	List	   *res;
 	StringInfoData query;
 	Node	   *stmt;
@@ -3329,19 +3348,16 @@ create_guest_role_for_db(const char *dbname)
 
 	initStringInfo(&query);
 	appendStringInfo(&query, "CREATE ROLE dummy INHERIT ROLE dummy; ");
-	logins = grant_guest_to_logins(&query);
+	/*
+	 * The guest user is added disabled below, and logins act as guest only
+	 * where guest may connect, so no login gets guest membership here.
+	 */
 	res = raw_parser(query.data, RAW_PARSE_DEFAULT);
 
 	/* Replace dummy elements in parsetree with real values */
 	stmt = parsetree_nth_stmt(res, i++);
 	update_CreateRoleStmt(stmt, guest, db_owner_role, NULL);
 	pfree((char *) db_owner_role);
-
-	if (list_length(logins) > 0)
-	{
-		stmt = parsetree_nth_stmt(res, i++);
-		update_GrantRoleStmt(stmt, list_make1(make_accesspriv_node(guest)), logins, NULL);
-	}
 
 	GetUserIdAndSecContext(&save_userid, &save_sec_context);
 	old_createrole_self_grant = pstrdup(GetConfigOption("createrole_self_grant", false, true));

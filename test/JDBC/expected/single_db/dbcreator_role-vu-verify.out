@@ -1347,7 +1347,6 @@ tempdb_dbo#!#sysadmin
 tempdb_guest#!#sysadmin
 msdb_dbo#!#sysadmin
 msdb_guest#!#sysadmin
-dbcreator_db1_guest#!#sysadmin
 ~~END~~
 
 

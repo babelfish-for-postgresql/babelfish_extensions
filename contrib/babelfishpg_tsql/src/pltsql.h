@@ -2190,6 +2190,7 @@ extern bool insert_bulk_check_constraints;
 #define DB_DATAREADER "db_datareader"
 #define DB_DATAWRITER "db_datawriter"
 #define DB_DDLADMIN "db_ddladmin"
+#define GUEST "guest"
 
 #define IS_BBF_BUILT_IN_DB(dbname) \
     ((strlen(dbname) == 6 && strncmp(dbname, "master", 6) == 0)|| \

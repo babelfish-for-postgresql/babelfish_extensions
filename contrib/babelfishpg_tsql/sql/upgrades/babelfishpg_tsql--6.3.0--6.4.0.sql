@@ -852,6 +852,18 @@ CREATE OR REPLACE VIEW information_schema_tsql.routines AS
 
 GRANT SELECT ON information_schema_tsql.routines TO PUBLIC;
 
+-- Logins act as guest only in databases where guest may connect. Revoke guest
+-- membership from logins in databases where guest is disabled. This is a
+-- temporary procedure which is called once during upgrade.
+CREATE OR REPLACE PROCEDURE sys.babelfish_revoke_guest_from_logins_where_disabled()
+LANGUAGE C
+AS 'babelfishpg_tsql', 'revoke_guest_from_logins_where_disabled';
+
+CALL sys.babelfish_revoke_guest_from_logins_where_disabled();
+
+-- Drop this procedure after it gets executed once.
+DROP PROCEDURE sys.babelfish_revoke_guest_from_logins_where_disabled();
+
 -- Drops the temporary procedure used by the upgrade script.
 -- Please have this be one of the last statements executed in this upgrade script.
 DROP PROCEDURE sys.babelfish_drop_deprecated_object(varchar, varchar, varchar, varchar);
