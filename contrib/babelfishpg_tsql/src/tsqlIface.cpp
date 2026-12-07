@@ -7594,10 +7594,26 @@ makeSetStatement(TSqlParser::Set_statementContext *ctx, tsqlBuilder &builder)
 
 		auto expr = makeTsqlExpr(sctx, false);
 
+		/*
+		 * This statement is built before the walk reaches the query, so take
+		 * its WITH XMLNAMESPACES clause out here, as for a view, and keep the
+		 * declarations on the query for FOR XML when the cursor is opened.
+		 */
+		TSqlParser::With_expressionContext *xmlns_wctx = owned_xmlnamespaces_clause(sctx);
+
+		if (xmlns_wctx)
+		{
+			build_xmlnamespace_context(xmlns_wctx->xml_dec, xmlnamespace_ctx);
+			strip_xmlnamespaces_clause(xmlns_wctx);
+		}
+
 		PLtsql_expr_query_mutator mutator(expr, sctx);
 		process_select_statement_standalone(sctx, &mutator, builder);
 		add_rewritten_query_fragment_to_mutator(&mutator);
 		mutator.run();
+
+		if (xmlns_wctx && !xmlnamespace_ctx.decls_for_forxml.empty())
+			expr->xml_namespace_decls = pstrdup(xmlnamespace_ctx.decls_for_forxml.c_str());
 
 		curvar->cursor_explicit_expr = expr;
 		curvar->cursor_explicit_argrow = -1;
@@ -10015,6 +10031,14 @@ post_process_declare_cursor_statement(PLtsql_stmt_decl_cursor *stmt, TSqlParser:
 		process_select_statement_standalone(sctx, &mutator, builder);
 		add_rewritten_query_fragment_to_mutator(&mutator);
 		mutator.run();
+
+		/*
+		 * The cursor's query is planned when the cursor is opened, under the
+		 * OPEN statement, so its WITH XMLNAMESPACES declarations for FOR XML
+		 * are kept on the query itself.
+		 */
+		if (!xmlnamespace_ctx.decls_for_forxml.empty())
+			expr->xml_namespace_decls = pstrdup(xmlnamespace_ctx.decls_for_forxml.c_str());
 	}
 }
 

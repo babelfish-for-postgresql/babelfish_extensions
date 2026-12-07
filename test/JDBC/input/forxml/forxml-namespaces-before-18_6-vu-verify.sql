@@ -1838,3 +1838,138 @@ DROP PROCEDURE forxml_ns_itvf7_proc;
 GO
 DROP FUNCTION forxml_ns_itvf7;
 GO
+-- ============================================
+-- SECTION 48: WITH XMLNAMESPACES in a cursor's query
+-- A cursor's query is planned when the cursor is opened; the declarations
+-- of its clause still apply to a FOR XML nested in it.
+-- ============================================
+-- 48.1 Nested FOR XML TYPE in a batch. T-SQL returns
+-- <ns1:Emp xmlns:ns1="http://example.com/ns1" ns1:ID="1"/>
+DECLARE forxml_ns_cur1 CURSOR FOR
+    WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
+    SELECT (SELECT EmpID AS [ns1:ID] FROM forxml_ns_employees WHERE EmpID = 1
+            FOR XML RAW('ns1:Emp'), TYPE) AS x;
+DECLARE @x XML;
+OPEN forxml_ns_cur1;
+FETCH NEXT FROM forxml_ns_cur1 INTO @x;
+SELECT @x;
+CLOSE forxml_ns_cur1;
+DEALLOCATE forxml_ns_cur1;
+GO
+-- 48.2 DEFAULT, ELEMENTS. T-SQL returns
+-- <Emp xmlns="http://example.com/default"><EmpID>2</EmpID></Emp>
+DECLARE forxml_ns_cur2 CURSOR FOR
+    WITH XMLNAMESPACES(DEFAULT 'http://example.com/default')
+    SELECT (SELECT EmpID FROM forxml_ns_employees WHERE EmpID = 2
+            FOR XML RAW('Emp'), ELEMENTS, TYPE) AS x;
+DECLARE @x XML;
+OPEN forxml_ns_cur2;
+FETCH NEXT FROM forxml_ns_cur2 INTO @x;
+SELECT @x;
+CLOSE forxml_ns_cur2;
+DEALLOCATE forxml_ns_cur2;
+GO
+-- 48.3 With a CTE, one row per employee. T-SQL returns
+-- <ns1:E xmlns:ns1="http://example.com/ns1" ns1:ID="1"/> and
+-- <ns1:E xmlns:ns1="http://example.com/ns1" ns1:ID="2"/>
+DECLARE forxml_ns_cur3 CURSOR FOR
+    WITH XMLNAMESPACES('http://example.com/ns1' AS ns1),
+         c AS (SELECT EmpID FROM forxml_ns_employees WHERE EmpID <= 2)
+    SELECT (SELECT c.EmpID AS [ns1:ID] FOR XML RAW('ns1:E'), TYPE) AS x
+    FROM c ORDER BY c.EmpID;
+DECLARE @x XML;
+OPEN forxml_ns_cur3;
+FETCH NEXT FROM forxml_ns_cur3 INTO @x;
+WHILE @@FETCH_STATUS = 0
+BEGIN
+    SELECT @x;
+    FETCH NEXT FROM forxml_ns_cur3 INTO @x;
+END
+CLOSE forxml_ns_cur3;
+DEALLOCATE forxml_ns_cur3;
+GO
+-- 48.4 In a procedure body, opened twice. T-SQL returns
+-- <ns1:Emp xmlns:ns1="http://example.com/ns1" ns1:ID="4"/> twice
+CREATE PROCEDURE forxml_ns_cur_proc AS
+BEGIN
+    DECLARE forxml_ns_cur4 CURSOR FOR
+        WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
+        SELECT (SELECT EmpID AS [ns1:ID] FROM forxml_ns_employees WHERE EmpID = 4
+                FOR XML RAW('ns1:Emp'), TYPE) AS x;
+    DECLARE @x XML;
+    OPEN forxml_ns_cur4;
+    FETCH NEXT FROM forxml_ns_cur4 INTO @x;
+    SELECT @x;
+    CLOSE forxml_ns_cur4;
+    OPEN forxml_ns_cur4;
+    FETCH NEXT FROM forxml_ns_cur4 INTO @x;
+    SELECT @x;
+    CLOSE forxml_ns_cur4;
+    DEALLOCATE forxml_ns_cur4;
+END;
+GO
+EXEC forxml_ns_cur_proc;
+GO
+DROP PROCEDURE forxml_ns_cur_proc;
+GO
+-- 48.5 A cursor variable set to a cursor. T-SQL returns
+-- <ns1:Emp xmlns:ns1="http://example.com/ns1" ns1:ID="2"/>
+DECLARE @c CURSOR;
+SET @c = CURSOR FOR
+    WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
+    SELECT (SELECT EmpID AS [ns1:ID] FROM forxml_ns_employees WHERE EmpID = 2
+            FOR XML RAW('ns1:Emp'), TYPE) AS x;
+DECLARE @x XML;
+OPEN @c;
+FETCH NEXT FROM @c INTO @x;
+SELECT @x;
+CLOSE @c;
+DEALLOCATE @c;
+GO
+-- 48.6 The cursor's declarations do not reach the statements after it, and
+-- a cursor without the clause is unchanged. T-SQL returns
+-- <Emp EmpID="1"/> and then 6846 for the undeclared prefix
+DECLARE forxml_ns_cur6 CURSOR FOR
+    SELECT (SELECT EmpID FROM forxml_ns_employees WHERE EmpID = 1
+            FOR XML RAW('Emp'), TYPE) AS x;
+DECLARE @x XML;
+OPEN forxml_ns_cur6;
+FETCH NEXT FROM forxml_ns_cur6 INTO @x;
+SELECT @x;
+CLOSE forxml_ns_cur6;
+DEALLOCATE forxml_ns_cur6;
+GO
+DECLARE forxml_ns_cur7 CURSOR FOR
+    WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
+    SELECT (SELECT 1 AS [ns1:a] FOR XML RAW('ns1:r'), TYPE) AS x;
+DEALLOCATE forxml_ns_cur7;
+SELECT 1 AS [ns1:a] FOR XML RAW('ns1:r');
+GO
+-- 48.7 After a cursor with the clause is fetched, and after one whose query
+-- fails to compile, a FOR XML without the clause gets no declarations.
+-- T-SQL returns <ns1:Emp xmlns:ns1="http://example.com/ns1" ns1:ID="1"/>
+-- and <Emp EmpID="1"/>, then caught and <Emp EmpID="1"/>
+DECLARE forxml_ns_cur8 CURSOR FOR
+    WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
+    SELECT (SELECT EmpID AS [ns1:ID] FROM forxml_ns_employees WHERE EmpID = 1
+            FOR XML RAW('ns1:Emp'), TYPE) AS x;
+DECLARE @x XML;
+OPEN forxml_ns_cur8;
+FETCH NEXT FROM forxml_ns_cur8 INTO @x;
+SELECT @x;
+SELECT EmpID FROM forxml_ns_employees WHERE EmpID = 1 FOR XML RAW('Emp');
+CLOSE forxml_ns_cur8;
+DEALLOCATE forxml_ns_cur8;
+GO
+BEGIN TRY
+    EXEC (N'DECLARE forxml_ns_cur9 CURSOR LOCAL FOR
+        WITH XMLNAMESPACES(''http://example.com/ns1'' AS ns1)
+        SELECT (SELECT a AS [ns1:a] FROM forxml_ns_no_such_table
+                FOR XML RAW(''ns1:r''), TYPE) AS x;
+        OPEN forxml_ns_cur9;');
+END TRY
+BEGIN CATCH
+    SELECT 'caught' AS r;
+END CATCH;
+SELECT EmpID FROM forxml_ns_employees WHERE EmpID = 1 FOR XML RAW('Emp');
+GO

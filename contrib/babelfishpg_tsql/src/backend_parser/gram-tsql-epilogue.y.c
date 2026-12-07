@@ -1967,14 +1967,17 @@ TsqlForXMLMakeFuncCall(TSQL_ForClause *forclause)
 	 * C++ ANTLR layer captures the WITH XMLNAMESPACES clause and stores a
 	 * formatted decls string ('xmlns:p1="u1" xmlns:p2="u2"') on the enclosing
 	 * PLtsql_stmt_execsql, or on the PLtsql_stmt_return_query of an inline
-	 * table-valued function body. We read it back from the currently
-	 * executing stmt via get_current_tsql_estate().
+	 * table-valued function body, or on a cursor's query (taken while that
+	 * query is prepared). We read it back from the currently executing stmt
+	 * via get_current_tsql_estate().
 	 */
 	{
 		PLtsql_execstate *estate = get_current_tsql_estate();
 		char	   *ns_decls = NULL;
 
-		if (estate && estate->err_stmt && estate->err_stmt->cmd_type == PLTSQL_STMT_EXECSQL)
+		if (pltsql_preparing_xml_namespace_decls)
+			ns_decls = (char *) pltsql_preparing_xml_namespace_decls;
+		else if (estate && estate->err_stmt && estate->err_stmt->cmd_type == PLTSQL_STMT_EXECSQL)
 			ns_decls = ((PLtsql_stmt_execsql *) estate->err_stmt)->xml_namespace_decls;
 		else if (estate && estate->err_stmt &&
 				 estate->err_stmt->cmd_type == PLTSQL_STMT_RETURN_QUERY)
