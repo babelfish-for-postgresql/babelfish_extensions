@@ -2283,7 +2283,12 @@ bbf_xml_take_prolog(const char *xpath, ArrayType **namespaces,
 			break;
 		p = q + 1;
 
-		/* a doubled quote in the literal stands for one quote */
+		/*
+		 * A doubled quote in the literal stands for one quote. Unlike a
+		 * WITH XMLNAMESPACES URI, the URI is not checked for C0 control
+		 * characters, U+FFFE or U+FFFF: T-SQL accepts them here and evaluates
+		 * the XQuery with them.
+		 */
 		uri = uri_text;
 		uri_len = uri_text_len;
 		if (memchr(uri_text, quote, uri_text_len) != NULL)

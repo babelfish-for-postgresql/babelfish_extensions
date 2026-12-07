@@ -2272,3 +2272,47 @@ DROP PROCEDURE xmlns_methods_text_type_proc;
 GO
 DROP TYPE _text;
 GO
+-- ============================================
+-- SECTION 47: characters XML does not allow in a prolog namespace URI
+-- A WITH XMLNAMESPACES URI with a C0 control character is rejected (6875,
+-- see 32.1), but T-SQL accepts the same URI in a prolog
+-- "declare namespace" and evaluates the XQuery. The characters are built
+-- with NCHAR() in dynamic SQL. T-SQL also accepts U+FFFE and U+FFFF there;
+-- they are left out because any character outside ASCII in the XQuery
+-- text breaks the XML method rewrite, with or without a prolog.
+-- ============================================
+-- 47.1 NCHAR(1) in .exist() (T-SQL 0)
+DECLARE @s NVARCHAR(MAX) = N'DECLARE @x XML = ''<r xmlns:p="urn:ab"><p:n>1</p:n></r>'';
+SELECT @x.exist(''declare namespace p = "urn:a' + NCHAR(1) + N'b"; /r/p:n'') AS e;';
+EXEC (@s);
+GO
+-- 47.2 NCHAR(31) in .value() (T-SQL 0)
+DECLARE @s NVARCHAR(MAX) = N'DECLARE @x XML = ''<r xmlns:p="urn:ab"><p:n>1</p:n></r>'';
+SELECT @x.value(''declare namespace p = "urn:a' + NCHAR(31) + N'b"; count(/r/p:n)'', ''INT'') AS v;';
+EXEC (@s);
+GO
+-- 47.3 NCHAR(8) in .query() (T-SQL returns an empty value)
+DECLARE @s NVARCHAR(MAX) = N'DECLARE @x XML = ''<r xmlns:p="urn:ab"><p:n>1</p:n></r>'';
+SELECT @x.query(''declare namespace p = "urn:a' + NCHAR(8) + N'b"; /r/p:n'') AS q;';
+EXEC (@s);
+GO
+-- 47.4 NCHAR(11) in .nodes() (T-SQL 0)
+DECLARE @s NVARCHAR(MAX) = N'DECLARE @x XML = ''<r xmlns:p="urn:ab"><p:n>1</p:n></r>'';
+SELECT COUNT(*) AS n FROM @x.nodes(''declare namespace p = "urn:a' + NCHAR(11) + N'b"; /r/p:n'') AS t(c);';
+EXEC (@s);
+GO
+-- 47.5 The prolog binding wins over the clause, also with a control
+-- character in its URI (T-SQL 0)
+DECLARE @s NVARCHAR(MAX) = N'DECLARE @x XML = ''<r xmlns:p="urn:ab"><p:n>1</p:n></r>'';
+WITH XMLNAMESPACES(''urn:ab'' AS p)
+SELECT @x.exist(''declare namespace p = "urn:a' + NCHAR(1) + N'b"; /r/p:n'') AS e;';
+EXEC (@s);
+GO
+-- 47.6 A .nodes() row whose context path has such a prolog, then
+-- .value(), .exist() and .query() on the row (T-SQL r, 1, 0)
+DECLARE @s NVARCHAR(MAX) = N'DECLARE @x XML = ''<r xmlns:p="urn:ab"><p:n>1</p:n></r>'';
+SELECT t.c.value(''local-name(.)'', ''VARCHAR(10)'') AS n, t.c.exist(''declare namespace p = "urn:ab"; p:n'') AS e,
+       t.c.query(''declare namespace q = "urn:a' + NCHAR(1) + N'b"; count(q:n)'') AS q
+FROM @x.nodes(''declare namespace p = "urn:a' + NCHAR(1) + N'b"; /r'') AS t(c);';
+EXEC (@s);
+GO
