@@ -663,6 +663,7 @@ forxml-namespaces-before-18_6
 xml-methods-namespaces-before-18_6
 fk-cascade-trigger
 exec_tvf_named_args
+set_dateformat
 sp_helpdb-upgrade
 sysdatabases-wrapper-deps
 sys-rand
