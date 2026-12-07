@@ -837,15 +837,28 @@ tsql_row_to_xml_raw(StringInfo state, Datum record, const char *element_name, bo
 		if (elements)
 		{
 			/* ELEMENTS mode output */
+			/*
+			 * RAW('') emits no row tag, so each column element carries what
+			 * the row tag would have: xmlns:xsi for XSINIL (unless the WITH
+			 * XMLNAMESPACES clause binds xsi itself) and the full set of
+			 * namespace declarations. T-SQL repeats them on every column
+			 * element even under ROOT, which carries them as well, so the
+			 * declarations used here are all_ns_decls, not ns_decls.
+			 */
+			bool		row_tag_omitted = (element_name[0] == '\0');
+
 			if (!isnull)
 			{
 				allnull = false;
-				/* When RAW('') is used with XSINIL, add xmlns to each element */
-				if ((element_name && strlen(element_name) == 0) && xsinil)
-					appendStringInfo(state, "<%s " XML_XMLNS_XSI ">%s</%s>",
-									 colname,
+				if (row_tag_omitted)
+				{
+					append_xml_element_open(state, "", colname,
+											xsinil && !ns_has_xsi,
+											all_ns_decls, ">");
+					appendStringInfo(state, "%s</%s>",
 									 map_sql_value_to_xml_value(colval, datatype_oid, true),
 									 colname);
+				}
 				else
 					appendStringInfo(state, "<%s>%s</%s>",
 									 colname,
@@ -855,9 +868,9 @@ tsql_row_to_xml_raw(StringInfo state, Datum record, const char *element_name, bo
 			else if (xsinil)
 			{
 				allnull = false;
-				/* When RAW('') is used with XSINIL, add xmlns to each element */
-				if (element_name && strlen(element_name) == 0)
-					appendStringInfo(state, "<%s " XML_XMLNS_XSI " " XML_XSI_NIL "/>", colname);
+				if (row_tag_omitted)
+					append_xml_element_open(state, "", colname, !ns_has_xsi,
+											all_ns_decls, " " XML_XSI_NIL "/>");
 				else
 					appendStringInfo(state, "<%s " XML_XSI_NIL "/>", colname);
 			}
