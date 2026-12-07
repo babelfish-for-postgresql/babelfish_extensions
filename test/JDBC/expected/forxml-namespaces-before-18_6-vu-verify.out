@@ -2823,3 +2823,171 @@ DROP VIEW IF EXISTS forxml_ns_v2;
 DROP VIEW IF EXISTS forxml_ns_v3;
 DROP VIEW IF EXISTS forxml_ns_v4;
 GO
+-- ============================================
+-- SECTION 45: FOR XML RAW('') with ELEMENTS
+-- RAW('') emits no row element, so T-SQL puts what the row element would
+-- carry on every column element: xmlns:xsi for XSINIL and the
+-- WITH XMLNAMESPACES declarations. Unlike PATH(''), it does so even under
+-- ROOT, which carries the declarations as well.
+-- ============================================
+-- 45.1 Prefixed columns. T-SQL returns
+-- <ns1:ID xmlns:ns1="http://example.com/ns1">1</ns1:ID><ns1:Name xmlns:ns1="http://example.com/ns1">Alice</ns1:Name>
+WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
+SELECT EmpID AS [ns1:ID], EmpName AS [ns1:Name] FROM forxml_ns_employees WHERE EmpID = 1
+FOR XML RAW(''), ELEMENTS;
+GO
+~~START~~
+ntext
+<ns1:ID xmlns:ns1="http://example.com/ns1">1</ns1:ID><ns1:Name xmlns:ns1="http://example.com/ns1">Alice</ns1:Name>
+~~END~~
+
+-- 45.2 Unprefixed columns still carry the declarations. T-SQL returns
+-- <EmpID xmlns:ns1="http://example.com/ns1">1</EmpID><EmpName xmlns:ns1="http://example.com/ns1">Alice</EmpName>
+WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
+SELECT EmpID, EmpName FROM forxml_ns_employees WHERE EmpID = 1
+FOR XML RAW(''), ELEMENTS;
+GO
+~~START~~
+ntext
+<EmpID xmlns:ns1="http://example.com/ns1">1</EmpID><EmpName xmlns:ns1="http://example.com/ns1">Alice</EmpName>
+~~END~~
+
+-- 45.3 DEFAULT namespace. T-SQL returns
+-- <EmpID xmlns="http://example.com/default">1</EmpID><EmpName xmlns="http://example.com/default">Alice</EmpName>
+WITH XMLNAMESPACES(DEFAULT 'http://example.com/default')
+SELECT EmpID, EmpName FROM forxml_ns_employees WHERE EmpID = 1
+FOR XML RAW(''), ELEMENTS;
+GO
+~~START~~
+ntext
+<EmpID xmlns="http://example.com/default">1</EmpID><EmpName xmlns="http://example.com/default">Alice</EmpName>
+~~END~~
+
+-- 45.4 Two prefixes, in reverse declaration order. T-SQL returns
+-- <ns1:ID xmlns:ns2="http://example.com/ns2" xmlns:ns1="http://example.com/ns1">1</ns1:ID><ns2:Name xmlns:ns2="http://example.com/ns2" xmlns:ns1="http://example.com/ns1">Alice</ns2:Name>
+WITH XMLNAMESPACES('http://example.com/ns1' AS ns1, 'http://example.com/ns2' AS ns2)
+SELECT EmpID AS [ns1:ID], EmpName AS [ns2:Name] FROM forxml_ns_employees WHERE EmpID = 1
+FOR XML RAW(''), ELEMENTS;
+GO
+~~START~~
+ntext
+<ns1:ID xmlns:ns2="http://example.com/ns2" xmlns:ns1="http://example.com/ns1">1</ns1:ID><ns2:Name xmlns:ns2="http://example.com/ns2" xmlns:ns1="http://example.com/ns1">Alice</ns2:Name>
+~~END~~
+
+-- 45.5 XSINIL: xmlns:xsi, then the declarations, on each element. T-SQL returns
+-- <ns1:ID xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ns1="http://example.com/ns1">3</ns1:ID><ns1:Name xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ns1="http://example.com/ns1" xsi:nil="true"/>
+WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
+SELECT EmpID AS [ns1:ID], EmpName AS [ns1:Name] FROM forxml_ns_employees WHERE EmpID = 3
+FOR XML RAW(''), ELEMENTS XSINIL;
+GO
+~~START~~
+ntext
+<ns1:ID xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ns1="http://example.com/ns1">3</ns1:ID><ns1:Name xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ns1="http://example.com/ns1" xsi:nil="true"/>
+~~END~~
+
+-- 45.6 XSINIL with xsi declared to its own URI: declared once. T-SQL returns
+-- <ns1:ID xmlns:ns1="http://example.com/ns1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">3</ns1:ID><ns1:Name xmlns:ns1="http://example.com/ns1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:nil="true"/>
+WITH XMLNAMESPACES('http://www.w3.org/2001/XMLSchema-instance' AS xsi, 'http://example.com/ns1' AS ns1)
+SELECT EmpID AS [ns1:ID], EmpName AS [ns1:Name] FROM forxml_ns_employees WHERE EmpID = 3
+FOR XML RAW(''), ELEMENTS XSINIL;
+GO
+~~START~~
+ntext
+<ns1:ID xmlns:ns1="http://example.com/ns1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">3</ns1:ID><ns1:Name xmlns:ns1="http://example.com/ns1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:nil="true"/>
+~~END~~
+
+-- 45.7 ELEMENTS ABSENT drops the NULL column. T-SQL returns
+-- <ns1:ID xmlns:ns1="http://example.com/ns1">3</ns1:ID>
+WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
+SELECT EmpID AS [ns1:ID], EmpName AS [ns1:Name] FROM forxml_ns_employees WHERE EmpID = 3
+FOR XML RAW(''), ELEMENTS ABSENT;
+GO
+~~START~~
+ntext
+<ns1:ID xmlns:ns1="http://example.com/ns1">3</ns1:ID>
+~~END~~
+
+-- 45.8 With ROOT the declarations are on ROOT and on each element. T-SQL returns
+-- <ns1:root xmlns:ns1="http://example.com/ns1"><ns1:ID xmlns:ns1="http://example.com/ns1">1</ns1:ID><ns1:ID xmlns:ns1="http://example.com/ns1">2</ns1:ID></ns1:root>
+WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
+SELECT EmpID AS [ns1:ID] FROM forxml_ns_employees WHERE EmpID <= 2 ORDER BY EmpID
+FOR XML RAW(''), ELEMENTS, ROOT('ns1:root');
+GO
+~~START~~
+ntext
+<ns1:root xmlns:ns1="http://example.com/ns1"><ns1:ID xmlns:ns1="http://example.com/ns1">1</ns1:ID><ns1:ID xmlns:ns1="http://example.com/ns1">2</ns1:ID></ns1:root>
+~~END~~
+
+-- 45.9 ROOT with XSINIL. T-SQL returns
+-- <ns1:root xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ns1="http://example.com/ns1"><ns1:ID xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ns1="http://example.com/ns1">3</ns1:ID><ns1:Name xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ns1="http://example.com/ns1" xsi:nil="true"/></ns1:root>
+WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
+SELECT EmpID AS [ns1:ID], EmpName AS [ns1:Name] FROM forxml_ns_employees WHERE EmpID = 3
+FOR XML RAW(''), ELEMENTS XSINIL, ROOT('ns1:root');
+GO
+~~START~~
+ntext
+<ns1:root xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ns1="http://example.com/ns1"><ns1:ID xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ns1="http://example.com/ns1">3</ns1:ID><ns1:Name xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ns1="http://example.com/ns1" xsi:nil="true"/></ns1:root>
+~~END~~
+
+-- 45.10 TYPE: the result is namespace-well-formed XML. T-SQL returns
+-- <ns1:ID xmlns:ns1="http://example.com/ns1">1</ns1:ID><ns1:Name xmlns:ns1="http://example.com/ns1">Alice</ns1:Name>
+WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
+SELECT EmpID AS [ns1:ID], EmpName AS [ns1:Name] FROM forxml_ns_employees WHERE EmpID = 1
+FOR XML RAW(''), ELEMENTS, TYPE;
+GO
+~~START~~
+xml
+<ns1:ID xmlns:ns1="http://example.com/ns1">1</ns1:ID><ns1:Name xmlns:ns1="http://example.com/ns1">Alice</ns1:Name>
+~~END~~
+
+-- 45.11 Nested in PATH as a TYPE column. T-SQL returns
+-- <ns1:Emp xmlns:ns1="http://example.com/ns1"><ns1:W><ns1:ID xmlns:ns1="http://example.com/ns1">1</ns1:ID></ns1:W></ns1:Emp>
+WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
+SELECT (SELECT EmpID AS [ns1:ID] FROM forxml_ns_employees WHERE EmpID = 1
+        FOR XML RAW(''), ELEMENTS, TYPE) AS [ns1:W]
+FOR XML PATH('ns1:Emp');
+GO
+~~START~~
+ntext
+<ns1:Emp xmlns:ns1="http://example.com/ns1"><ns1:W><ns1:ID xmlns:ns1="http://example.com/ns1">1</ns1:ID></ns1:W></ns1:Emp>
+~~END~~
+
+-- 45.12 In a procedure body. T-SQL returns
+-- <ns1:ID xmlns:ns1="http://example.com/ns1">2</ns1:ID>
+CREATE PROCEDURE forxml_ns_raw_empty_proc AS
+BEGIN
+    ;WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
+    SELECT EmpID AS [ns1:ID] FROM forxml_ns_employees WHERE EmpID = 2
+    FOR XML RAW(''), ELEMENTS;
+END;
+GO
+EXEC forxml_ns_raw_empty_proc;
+GO
+~~START~~
+ntext
+<ns1:ID xmlns:ns1="http://example.com/ns1">2</ns1:ID>
+~~END~~
+
+DROP PROCEDURE forxml_ns_raw_empty_proc;
+GO
+-- 45.13 No clause: unchanged, xmlns:xsi on each element only. T-SQL returns
+-- <EmpID xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">3</EmpID><EmpName xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:nil="true"/>
+SELECT EmpID, EmpName FROM forxml_ns_employees WHERE EmpID = 3
+FOR XML RAW(''), ELEMENTS XSINIL;
+GO
+~~START~~
+ntext
+<EmpID xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">3</EmpID><EmpName xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:nil="true"/>
+~~END~~
+
+-- 45.14 Attribute-centric RAW('') is still rejected (T-SQL 6864)
+WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
+SELECT EmpID AS [ns1:ID] FROM forxml_ns_employees WHERE EmpID = 1
+FOR XML RAW('');
+GO
+~~START~~
+ntext
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: Row tag omission (empty row tag name) cannot be used with attribute-centric FOR XML serialization.)~~
+
