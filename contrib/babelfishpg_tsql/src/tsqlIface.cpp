@@ -314,7 +314,7 @@ struct XmlNamespaceContext
 	std::string array_literal;
 	/*
 	 * For FOR XML output (RAW/PATH/AUTO): 'xmlns:p="u"' string emitted on the
-	 * row/root element.
+	 * row/root element. Leaves out 'xml', so it can be empty.
 	 */
 	std::string decls_for_forxml;
 	/*
@@ -1037,6 +1037,7 @@ xml_escape_attr_value(const std::string &in)
  *   decls_for_forxml   xmlns:ns="http://a" xmlns="http://d"
  *                      emitted on the FOR XML row/root element, in REVERSE
  *                      declaration order to match T-SQL's output.
+ *                      A declared 'xml' is left out, as T-SQL never emits it.
  *
  * It also records declared_prefixes (excluding DEFAULT) for FOR XML column
  * alias validation, and xsi_declared_uri for the ELEMENTS XSINIL conflict
@@ -1293,11 +1294,14 @@ build_xmlnamespace_context(
 
 	/*
 	 * xmlns declarations for FOR XML, in reverse declaration order. Exactly one
-	 * space between declarations, none leading or trailing.
+	 * space between declarations, none leading or trailing. 'xml' is bound
+	 * implicitly, so T-SQL never emits xmlns:xml.
 	 */
 	std::string decls_string;
 	for (auto it = parsed.rbegin(); it != parsed.rend(); ++it)
 	{
+		if (it->first == "xml")
+			continue;
 		if (!decls_string.empty())
 			decls_string += " ";
 		std::string escaped_uri = xml_escape_attr_value(it->second);
@@ -1749,6 +1753,29 @@ validate_forxml_name_prefix(const std::string &probe,
 
 	std::string prefix = probe.substr(0, colon);
 
+	/*
+	 * 'xml' is always bound to the xml namespace URI, declared or not. Its
+	 * local part must be a non-empty name without a further colon, else
+	 * T-SQL raises 6850 at the colon.
+	 */
+	if (prefix == "xml")
+	{
+		std::string local = probe.substr(colon + 1);
+		std::string kind(name_kind);
+
+		if (local.empty() || local.find(':') != std::string::npos)
+		{
+			if (kind.compare(0, 4, "ROOT") != 0)
+				kind[0] = (char) toupper((unsigned char) kind[0]);
+			throw PGErrorWrapperException(ERROR, ERRCODE_SYNTAX_ERROR,
+				format_errmsg("%s '%s' contains an invalid XML identifier as "
+					"required by FOR XML; ':'(0x003A) is the first character "
+					"at fault.",
+					kind.c_str(), reported_name.c_str()), 0, 0);
+		}
+		return;
+	}
+
 	if (xmlnamespace_ctx.declared_prefixes.count(prefix) == 0)
 		throw PGErrorWrapperException(ERROR, ERRCODE_SYNTAX_ERROR,
 			format_errmsg("XML name space prefix '%s' declaration is missing "
@@ -1847,7 +1874,8 @@ forxml_has_type(TSqlParser::For_clauseContext *fc)
  *
  * For every SELECT list alias of the form 'prefix:local' (only the char_string
  * form can carry a colon since 'id' aliases reject it), check that 'prefix' was
- * declared via WITH XMLNAMESPACES. If not, raise T-SQL's error 6846 message.
+ * declared via WITH XMLNAMESPACES or is the predefined 'xml'. If not, raise
+ * T-SQL's error 6846 message.
  *
  * PATH always checks. RAW and AUTO check when a namespace is declared or the
  * FOR XML has TYPE ('is_type'); otherwise, as in T-SQL, a prefixed alias in

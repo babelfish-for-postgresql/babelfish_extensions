@@ -292,11 +292,15 @@ xsi_belongs_on_element(bool xsinil, const char *ns_decls, bool ns_has_xsi, bool 
  * whether the prefix is bound by WITH XMLNAMESPACES, so we always restore it
  * (provided there is at least one character before the encoded colon).
  *
- * When the prefix matches one declared in ns_decls, additional _xNNNN_
- * escapes within the prefix are decoded too, so a declared 'xml' prefix
+ * When the prefix matches one declared in ns_decls, or is 'xml', additional
+ * _xNNNN_ escapes within the prefix are decoded too, so the 'xml' prefix
  * (encoded by PG as '_x0078_ml') comes back as 'xml'.  Undeclared prefixes
  * keep their raw encoded form, matching T-SQL which preserves whatever the
  * alias encoded to.
+ *
+ * In RAW and AUTO with no namespace other than 'xml' in scope, T-SQL writes
+ * 'xml:local' as 'xml:xml:local'.  That name is not namespace-well-formed (an
+ * XML parser, T-SQL's own included, rejects it), so 'xml:local' is written.
  *
  * Returns the input pointer when no rewrite is needed (no '_x003A_' or empty
  * prefix portion); otherwise returns a freshly palloc'd string.
@@ -361,7 +365,10 @@ restore_xml_prefix_colon(char *colname, const char *ns_decls)
 		}
 	}
 
-	if (ns_decls != NULL && ns_decls[0] != '\0')
+	/* 'xml' is always bound, whether or not WITH XMLNAMESPACES declares it */
+	if (strcmp(decoded_prefix.data, "xml") == 0)
+		prefix_declared = true;
+	else if (ns_decls != NULL && ns_decls[0] != '\0')
 	{
 		prefix_declared = ns_decls_has_prefix(ns_decls, decoded_prefix.data);
 	}
