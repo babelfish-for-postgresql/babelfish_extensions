@@ -1751,3 +1751,90 @@ WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
 SELECT EmpID AS [ns1:ID] FROM forxml_ns_employees WHERE EmpID = 1
 FOR XML RAW('');
 GO
+-- ============================================
+-- SECTION 47: WITH XMLNAMESPACES in an inline table-valued function
+-- The body of an inline table-valued function keeps its declarations for
+-- FOR XML, as a view, a procedure or another kind of function does.
+-- ============================================
+-- 47.1 FOR XML TYPE in a scalar subquery. T-SQL returns
+-- <ns1:Emp xmlns:ns1="http://example.com/ns1" ns1:ID="1"/>
+CREATE FUNCTION forxml_ns_itvf1() RETURNS TABLE AS RETURN (
+    WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
+    SELECT (SELECT EmpID AS [ns1:ID] FROM forxml_ns_employees WHERE EmpID = 1
+            FOR XML RAW('ns1:Emp'), TYPE) AS x);
+GO
+SELECT x FROM forxml_ns_itvf1();
+GO
+DROP FUNCTION forxml_ns_itvf1;
+GO
+-- 47.2 Without TYPE. T-SQL returns
+-- <ns1:Emp xmlns:ns1="http://example.com/ns1" ns1:ID="1"/>
+CREATE FUNCTION forxml_ns_itvf2() RETURNS TABLE AS RETURN (
+    WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
+    SELECT (SELECT EmpID AS [ns1:ID] FROM forxml_ns_employees WHERE EmpID = 1
+            FOR XML RAW('ns1:Emp')) AS x);
+GO
+SELECT x FROM forxml_ns_itvf2();
+GO
+DROP FUNCTION forxml_ns_itvf2;
+GO
+-- 47.3 DEFAULT, ELEMENTS. T-SQL returns
+-- <Emp xmlns="http://example.com/default"><EmpID>1</EmpID></Emp>
+CREATE FUNCTION forxml_ns_itvf3() RETURNS TABLE AS RETURN (
+    WITH XMLNAMESPACES(DEFAULT 'http://example.com/default')
+    SELECT (SELECT EmpID FROM forxml_ns_employees WHERE EmpID = 1
+            FOR XML RAW('Emp'), ELEMENTS, TYPE) AS x);
+GO
+SELECT x FROM forxml_ns_itvf3();
+GO
+DROP FUNCTION forxml_ns_itvf3;
+GO
+-- 47.4 With a CTE and a parameter, PATH ROOT TYPE. T-SQL returns
+-- <ns1:R xmlns:ns1="http://example.com/ns1"><ns1:E><ns1:ID>2</ns1:ID></ns1:E></ns1:R>
+CREATE FUNCTION forxml_ns_itvf4(@id INT) RETURNS TABLE AS RETURN (
+    WITH XMLNAMESPACES('http://example.com/ns1' AS ns1),
+         c AS (SELECT EmpID FROM forxml_ns_employees WHERE EmpID = @id)
+    SELECT (SELECT EmpID AS [ns1:ID] FROM c FOR XML PATH('ns1:E'), ROOT('ns1:R'), TYPE) AS x);
+GO
+SELECT x FROM forxml_ns_itvf4(2);
+GO
+DROP FUNCTION forxml_ns_itvf4;
+GO
+-- 47.5 The declarations stay with the function: the caller's own clause
+-- neither adds to them nor replaces them. T-SQL returns
+-- <ns1:Emp xmlns:ns1="http://example.com/ns1" ns1:ID="1"/>
+CREATE FUNCTION forxml_ns_itvf5() RETURNS TABLE AS RETURN (
+    WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
+    SELECT (SELECT EmpID AS [ns1:ID] FROM forxml_ns_employees WHERE EmpID = 1
+            FOR XML RAW('ns1:Emp'), TYPE) AS x);
+GO
+WITH XMLNAMESPACES('http://example.com/other' AS ns1)
+SELECT x FROM forxml_ns_itvf5();
+GO
+DROP FUNCTION forxml_ns_itvf5;
+GO
+-- 47.6 An inline function without the clause is unchanged. T-SQL returns
+-- <Emp EmpID="1"/>
+CREATE FUNCTION forxml_ns_itvf6() RETURNS TABLE AS RETURN (
+    SELECT (SELECT EmpID FROM forxml_ns_employees WHERE EmpID = 1
+            FOR XML RAW('Emp'), TYPE) AS x);
+GO
+SELECT x FROM forxml_ns_itvf6();
+GO
+DROP FUNCTION forxml_ns_itvf6;
+GO
+-- 47.7 Called from a procedure. T-SQL returns
+-- <ns1:Emp xmlns:ns1="http://example.com/ns1" ns1:ID="1"/>
+CREATE FUNCTION forxml_ns_itvf7() RETURNS TABLE AS RETURN (
+    WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
+    SELECT (SELECT EmpID AS [ns1:ID] FROM forxml_ns_employees WHERE EmpID = 1
+            FOR XML RAW('ns1:Emp'), TYPE) AS x);
+GO
+CREATE PROCEDURE forxml_ns_itvf7_proc AS SELECT x FROM forxml_ns_itvf7();
+GO
+EXEC forxml_ns_itvf7_proc;
+GO
+DROP PROCEDURE forxml_ns_itvf7_proc;
+GO
+DROP FUNCTION forxml_ns_itvf7;
+GO
