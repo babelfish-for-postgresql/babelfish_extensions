@@ -408,6 +408,48 @@ GO
 DROP TABLE #babel_6221_n_rpt
 GO
 
+-- a failed ADD of an existing column keeps that column's default name
+CREATE TABLE babel_6221_n_ae (b INT CONSTRAINT babel_6221_n_ae_b DEFAULT 1)
+GO
+
+ALTER TABLE babel_6221_n_ae ADD b INT CONSTRAINT babel_6221_n_ae_new DEFAULT 2
+GO
+
+BEGIN TRANSACTION
+GO
+
+ALTER TABLE babel_6221_n_ae ADD b INT CONSTRAINT babel_6221_n_ae_new DEFAULT 2
+GO
+
+SELECT @@TRANCOUNT
+GO
+
+IF @@TRANCOUNT > 0 ROLLBACK
+GO
+
+SELECT name, is_system_named FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_n_ae')
+GO
+
+SELECT CASE WHEN OBJECT_ID('babel_6221_n_ae_b', 'D') IS NULL THEN 'missing' ELSE 'found' END,
+	CASE WHEN OBJECT_ID('babel_6221_n_ae_new', 'D') IS NULL THEN 'missing' ELSE 'found' END
+GO
+
+ALTER TABLE babel_6221_n_ae DROP CONSTRAINT babel_6221_n_ae_b
+GO
+
+SELECT COUNT(*) FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_n_ae')
+GO
+
+-- ALTER SCHEMA ... TRANSFER is not supported, so the names stay where they are
+CREATE TABLE babel_6221_n_tr (a INT CONSTRAINT babel_6221_n_tr_a DEFAULT 1)
+GO
+
+ALTER SCHEMA babel_6221_n_s TRANSFER dbo.babel_6221_n_tr
+GO
+
+SELECT SCHEMA_NAME(schema_id), name FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('dbo.babel_6221_n_tr')
+GO
+
 -- psql
 -- a default created from the PostgreSQL endpoint has no stored name; it is
 -- shown, and dropped, by DF_<table>_<id>
