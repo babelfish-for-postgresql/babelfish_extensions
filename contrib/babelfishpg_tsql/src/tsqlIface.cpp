@@ -1210,7 +1210,8 @@ build_xmlnamespace_context(
 			{
 				std::string bad = shown(uri.substr(i, is_nonchar ? 3 : 1));
 				std::string uri_shown = shown(uri);
-				int64_t code = is_nonchar ?
+				/* The code shown with %04X, at most 0xFFFF */
+				unsigned int code = is_nonchar ?
 					(0xFFC0 | ((unsigned char) uri[i + 2] & 0x3F)) : c;
 
 				throw PGErrorWrapperException(ERROR, ERRCODE_SYNTAX_ERROR,
