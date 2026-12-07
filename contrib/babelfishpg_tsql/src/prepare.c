@@ -399,6 +399,13 @@ prepare_select_plan_for_scalar_func(PLtsql_execstate *estate, PLtsql_expr *expr,
 	pfree(new_query.data);
 }
 
+/*
+ * FOR XML namespace declarations of the query being prepared, when the query
+ * carries its own (a cursor's query). The backend grammar takes them ahead
+ * of those of the executing statement.
+ */
+const char *pltsql_preparing_xml_namespace_decls = NULL;
+
 /* ----------
  * Generate a prepared plan
  * ----------
@@ -408,7 +415,8 @@ exec_prepare_plan(PLtsql_execstate *estate,
 				  PLtsql_expr *expr, int cursorOptions,
 				  bool keepplan)
 {
-	SPIPlanPtr	plan;
+	SPIPlanPtr	plan = NULL;
+	const char *save_decls = pltsql_preparing_xml_namespace_decls;
 
 	/*
 	 * The grammar can't conveniently set expr->func while building the parse
@@ -419,10 +427,19 @@ exec_prepare_plan(PLtsql_execstate *estate,
 	/*
 	 * Generate and save the plan
 	 */
-	plan = SPI_prepare_params(expr->query,
-							  (ParserSetupHook) pltsql_parser_setup,
-							  (void *) expr,
-							  cursorOptions);
+	pltsql_preparing_xml_namespace_decls = expr->xml_namespace_decls;
+	PG_TRY();
+	{
+		plan = SPI_prepare_params(expr->query,
+								  (ParserSetupHook) pltsql_parser_setup,
+								  (void *) expr,
+								  cursorOptions);
+	}
+	PG_FINALLY();
+	{
+		pltsql_preparing_xml_namespace_decls = save_decls;
+	}
+	PG_END_TRY();
 	if (plan == NULL)
 		elog(ERROR, "SPI_prepare_params failed for \"%s\": %s",
 			 expr->query, SPI_result_code_string(SPI_result));
