@@ -2,6 +2,8 @@
 -- SECTION: Cleanup
 -- ============================================
 
+DROP FUNCTION forxml_ns_upg_itvf;
+GO
 DROP VIEW forxml_ns_upg_view;
 GO
 DROP PROCEDURE forxml_ns_upg_proc;
