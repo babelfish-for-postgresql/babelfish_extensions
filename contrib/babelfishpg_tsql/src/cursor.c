@@ -1459,6 +1459,8 @@ execute_sp_cursoropen_common(int *stmt_handle, int *cursor_handle, const char *s
 	PLtsql_function *func;
 	char *stmt_copy;
 	char *tsql_stmt = NULL; /* Use this for potentially modified statement */
+	/* FOR XML declarations of tsql_stmt */
+	char	   *xml_namespace_decls = NULL;
 
 	/*
 	 * Connect to SPI manager. should be handled in the same way with
@@ -1512,6 +1514,14 @@ execute_sp_cursoropen_common(int *stmt_handle, int *cursor_handle, const char *s
 			{
 				parse_result = (PLtsql_stmt_execsql *) lsecond(func->action->body);
 				tsql_stmt = pstrdup(parse_result->sqlstmt->query);
+
+				/*
+				 * The WITH XMLNAMESPACES clause was taken out of the query
+				 * and its FOR XML declarations put on the statement, which is
+				 * freed below; keep them for preparing the query.
+				 */
+				if (parse_result->xml_namespace_decls)
+					xml_namespace_decls = pstrdup(parse_result->xml_namespace_decls);
 			}
 
 			/*Free up function memory as this is not needed anymore */
@@ -1519,7 +1529,22 @@ execute_sp_cursoropen_common(int *stmt_handle, int *cursor_handle, const char *s
 		}
 
 		/* prepare plan and insert a cursor entry */
-		plan = SPI_prepare_cursor(tsql_stmt?tsql_stmt:stmt, nBindParams, boundParamsOidList, cursor_options);
+		{
+			const char *save_decls = pltsql_preparing_xml_namespace_decls;
+
+			pltsql_preparing_xml_namespace_decls = xml_namespace_decls;
+			PG_TRY();
+			{
+				plan = SPI_prepare_cursor(tsql_stmt ? tsql_stmt : stmt, nBindParams, boundParamsOidList, cursor_options);
+			}
+			PG_FINALLY();
+			{
+				pltsql_preparing_xml_namespace_decls = save_decls;
+			}
+			PG_END_TRY();
+		}
+		if (xml_namespace_decls)
+			pfree(xml_namespace_decls);
 		if (plan == NULL)
 			return 1;			/* procedure failed */
 		/* Free memory if tsql_stmt is not null */
