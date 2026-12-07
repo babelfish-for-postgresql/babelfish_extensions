@@ -830,15 +830,27 @@ create_bbf_db_internal(ParseState *pstate, const char *dbname, List *options, co
 			 * so that the T-SQL GRANT ROLE handling is skipped. That handling
 			 * reads a Babelfish syscache which is not usable yet when CREATE
 			 * EXTENSION creates the built-in databases in the same session.
+			 *
+			 * Restore the dialect explicitly: babelfishpg_tsql GUCs keep their
+			 * own save stack, so a NewGUCNestLevel()/AtEOXact_GUC() pair does
+			 * not restore them.
 			 */
-			int			guc_nestlevel = NewGUCNestLevel();
+			const char *old_dialect = GetConfigOption("babelfishpg_tsql.sql_dialect", true, true);
 
-			set_config_option("babelfishpg_tsql.sql_dialect", "postgres",
-							  GUC_CONTEXT_CONFIG,
-							  PGC_S_SESSION, GUC_ACTION_SAVE, true, 0, false);
-			set_guest_membership_for_logins(dbname, true);
-			/* On error, transaction abort restores the dialect */
-			AtEOXact_GUC(true, guc_nestlevel);
+			PG_TRY(2);
+			{
+				set_config_option("babelfishpg_tsql.sql_dialect", "postgres",
+								  GUC_CONTEXT_CONFIG,
+								  PGC_S_SESSION, GUC_ACTION_SAVE, true, 0, false);
+				set_guest_membership_for_logins(dbname, true);
+			}
+			PG_FINALLY(2);
+			{
+				set_config_option("babelfishpg_tsql.sql_dialect", old_dialect,
+								  GUC_CONTEXT_CONFIG,
+								  PGC_S_SESSION, GUC_ACTION_SAVE, true, 0, false);
+			}
+			PG_END_TRY(2);
 		}
 	}
 	PG_FINALLY();
