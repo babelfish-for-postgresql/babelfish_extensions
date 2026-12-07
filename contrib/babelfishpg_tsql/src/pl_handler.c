@@ -3473,6 +3473,10 @@ is_babelfish_guest_schema(const char *physical_schema_name)
  *		schema by design). Both conditions are required: a user can reach
  *		subcommand context with an arbitrary grantee through
  *		CREATE SCHEMA ... GRANT, but not as bbf_role_admin.
+ *
+ *		Look bbf_role_admin up with missing_ok: upgrades from versions before
+ *		4.0.0 create guest schemas (babel_create_guest_schemas) before
+ *		bbf_role_admin exists.
  */
 static void
 check_restrict_guest_schema_create_grant(GrantStmt *grant,
@@ -3489,7 +3493,7 @@ check_restrict_guest_schema_create_grant(GrantStmt *grant,
 		creating_extension ||
 		babelfish_dump_restore ||
 		(context == PROCESS_UTILITY_SUBCOMMAND &&
-		 GetUserId() == get_bbf_role_admin_oid()))
+		 GetUserId() == get_role_oid(BABELFISH_ROLEADMIN, true)))
 		return;
 
 	if (grant->privileges == NIL)
