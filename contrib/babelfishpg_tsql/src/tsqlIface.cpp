@@ -7149,7 +7149,8 @@ makeReturnQueryStmt(TSqlParser::Select_statement_standaloneContext *ctx, bool it
 		 * does not see them; the FOR XML result type does not depend on them.
 		 */
 		if (!xmlnamespace_ctx.decls_for_forxml.empty())
-			result->xml_namespace_decls = pstrdup(xmlnamespace_ctx.decls_for_forxml.c_str());
+			result->xml_namespace_decls =
+				pstrdup(xmlnamespace_ctx.decls_for_forxml.c_str());
 	}
 	return result;
 }
@@ -7644,7 +7645,8 @@ makeSetStatement(TSqlParser::Set_statementContext *ctx, tsqlBuilder &builder)
 		 * its WITH XMLNAMESPACES clause out here, as for a view, and keep the
 		 * declarations on the query for FOR XML when the cursor is opened.
 		 */
-		TSqlParser::With_expressionContext *xmlns_wctx = owned_xmlnamespaces_clause(sctx);
+		TSqlParser::With_expressionContext *xmlns_wctx =
+			owned_xmlnamespaces_clause(sctx);
 
 		if (xmlns_wctx)
 		{
@@ -7658,7 +7660,8 @@ makeSetStatement(TSqlParser::Set_statementContext *ctx, tsqlBuilder &builder)
 		mutator.run();
 
 		if (xmlns_wctx && !xmlnamespace_ctx.decls_for_forxml.empty())
-			expr->xml_namespace_decls = pstrdup(xmlnamespace_ctx.decls_for_forxml.c_str());
+			expr->xml_namespace_decls =
+				pstrdup(xmlnamespace_ctx.decls_for_forxml.c_str());
 
 		curvar->cursor_explicit_expr = expr;
 		curvar->cursor_explicit_argrow = -1;
@@ -10088,7 +10091,8 @@ post_process_declare_cursor_statement(PLtsql_stmt_decl_cursor *stmt, TSqlParser:
 		 * are kept on the query itself.
 		 */
 		if (!xmlnamespace_ctx.decls_for_forxml.empty())
-			expr->xml_namespace_decls = pstrdup(xmlnamespace_ctx.decls_for_forxml.c_str());
+			expr->xml_namespace_decls =
+				pstrdup(xmlnamespace_ctx.decls_for_forxml.c_str());
 	}
 }
 
