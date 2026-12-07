@@ -96,6 +96,7 @@ extern bool Transform_null_equals;
 /* Dump and Restore */
 bool		babelfish_dump_restore = false;
 bool		restore_tsql_tabletype = false;
+bool		restrict_guest_schema_create_grant = true;
 char	   *babelfish_dump_restore_min_oid = NULL;
 
 /* T-SQL Hint Mapping */
@@ -1248,6 +1249,15 @@ define_custom_variables(void)
 							 false,
 							 PGC_SUSET,
 							 GUC_NOT_IN_SAMPLE | GUC_DISALLOW_IN_FILE | GUC_DISALLOW_IN_AUTO_FILE,
+							 NULL, NULL, NULL);
+
+	DefineCustomBoolVariable("babelfishpg_tsql.restrict_guest_schema_create_grant",
+							 gettext_noop("Restrict granting CREATE on Babelfish guest schemas to superusers"),
+							 NULL,
+							 &restrict_guest_schema_create_grant,
+							 true,
+							 PGC_SUSET,
+							 GUC_NOT_IN_SAMPLE,
 							 NULL, NULL, NULL);
 
 	DefineCustomBoolVariable("babelfishpg_tsql.restore_tsql_tabletype",
