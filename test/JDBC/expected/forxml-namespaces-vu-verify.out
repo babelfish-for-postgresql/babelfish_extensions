@@ -3341,3 +3341,124 @@ ntext
 <Emp EmpID="1"/>
 ~~END~~
 
+-- ============================================
+-- SECTION 49: WITH XMLNAMESPACES in an API cursor's query
+-- sp_cursoropen and sp_cursorprepare plan the query themselves; the
+-- declarations of its clause still apply to a FOR XML nested in it.
+-- ============================================
+-- 49.1 sp_cursoropen, nested FOR XML TYPE. T-SQL returns
+-- <ns1:Emp xmlns:ns1="http://example.com/ns1" ns1:ID="1"/>
+DECLARE @h INT, @r INT = 0;
+EXEC sp_cursoropen @h OUTPUT, N'WITH XMLNAMESPACES(''http://example.com/ns1'' AS ns1)
+SELECT (SELECT EmpID AS [ns1:ID] FROM forxml_ns_employees WHERE EmpID = 1
+        FOR XML RAW(''ns1:Emp''), TYPE) AS x', 2, 1, @r OUTPUT;
+EXEC sp_cursorfetch @h, 2, 0, 1;
+EXEC sp_cursorclose @h;
+GO
+~~START~~
+xml
+<ns1:Emp xmlns:ns1="http://example.com/ns1" ns1:ID="1"/>
+~~END~~
+
+-- 49.2 DEFAULT, ELEMENTS. T-SQL returns
+-- <Emp xmlns="http://example.com/default"><EmpID>2</EmpID></Emp>
+DECLARE @h INT, @r INT = 0;
+EXEC sp_cursoropen @h OUTPUT, N'WITH XMLNAMESPACES(DEFAULT ''http://example.com/default'')
+SELECT (SELECT EmpID FROM forxml_ns_employees WHERE EmpID = 2
+        FOR XML RAW(''Emp''), ELEMENTS, TYPE) AS x', 2, 1, @r OUTPUT;
+EXEC sp_cursorfetch @h, 2, 0, 1;
+EXEC sp_cursorclose @h;
+GO
+~~START~~
+xml
+<Emp xmlns="http://example.com/default"><EmpID>2</EmpID></Emp>
+~~END~~
+
+-- 49.3 sp_cursorprepare, then sp_cursorexecute twice. T-SQL returns
+-- <ns1:Emp xmlns:ns1="http://example.com/ns1" ns1:ID="4"/> twice
+DECLARE @p INT, @h INT, @s INT = 2, @c INT = 1, @r INT;
+EXEC sp_cursorprepare @p OUTPUT, NULL, N'WITH XMLNAMESPACES(''http://example.com/ns1'' AS ns1)
+SELECT (SELECT EmpID AS [ns1:ID] FROM forxml_ns_employees WHERE EmpID = 4
+        FOR XML RAW(''ns1:Emp''), TYPE) AS x', 1, @s OUTPUT, @c OUTPUT;
+EXEC sp_cursorexecute @p, @h OUTPUT, @s OUTPUT, @c OUTPUT, @r OUTPUT;
+EXEC sp_cursorfetch @h, 2, 0, 1;
+EXEC sp_cursorclose @h;
+EXEC sp_cursorexecute @p, @h OUTPUT, @s OUTPUT, @c OUTPUT, @r OUTPUT;
+EXEC sp_cursorfetch @h, 2, 0, 1;
+EXEC sp_cursorclose @h;
+EXEC sp_cursorunprepare @p;
+GO
+~~START~~
+xml
+<ns1:Emp xmlns:ns1="http://example.com/ns1" ns1:ID="4"/>
+~~END~~
+
+~~START~~
+xml
+<ns1:Emp xmlns:ns1="http://example.com/ns1" ns1:ID="4"/>
+~~END~~
+
+-- 49.4 The declarations do not reach the next statement, and an API cursor
+-- without the clause is unchanged. T-SQL returns <Emp EmpID="1"/> and then
+-- 6846 for the undeclared prefix
+DECLARE @h INT, @r INT = 0;
+EXEC sp_cursoropen @h OUTPUT, N'SELECT (SELECT EmpID FROM forxml_ns_employees WHERE EmpID = 1
+        FOR XML RAW(''Emp''), TYPE) AS x', 2, 1, @r OUTPUT;
+EXEC sp_cursorfetch @h, 2, 0, 1;
+EXEC sp_cursorclose @h;
+GO
+~~START~~
+xml
+<Emp EmpID="1"/>
+~~END~~
+
+DECLARE @h INT, @r INT = 0;
+EXEC sp_cursoropen @h OUTPUT, N'WITH XMLNAMESPACES(''http://example.com/ns1'' AS ns1)
+SELECT (SELECT 1 AS [ns1:a] FOR XML RAW(''ns1:r''), TYPE) AS x', 2, 1, @r OUTPUT;
+EXEC sp_cursorclose @h;
+GO
+SELECT 1 AS [ns1:a] FOR XML RAW('ns1:r');
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: XML name space prefix 'ns1' declaration is missing for FOR XML row name 'ns1:r'.)~~
+
+-- 49.5 After an API cursor with the clause is fetched, and after one whose
+-- query fails to compile, a FOR XML without the clause gets no declarations.
+-- T-SQL returns <ns1:Emp xmlns:ns1="http://example.com/ns1" ns1:ID="1"/>
+-- and <Emp EmpID="1"/>, then 208 for the missing table (and 16945, the
+-- cursor was not declared) and <Emp EmpID="1"/>
+DECLARE @h INT, @r INT = 0;
+EXEC sp_cursoropen @h OUTPUT, N'WITH XMLNAMESPACES(''http://example.com/ns1'' AS ns1)
+SELECT (SELECT EmpID AS [ns1:ID] FROM forxml_ns_employees WHERE EmpID = 1
+        FOR XML RAW(''ns1:Emp''), TYPE) AS x', 2, 1, @r OUTPUT;
+EXEC sp_cursorfetch @h, 2, 0, 1;
+SELECT EmpID FROM forxml_ns_employees WHERE EmpID = 1 FOR XML RAW('Emp');
+EXEC sp_cursorclose @h;
+GO
+~~START~~
+xml
+<ns1:Emp xmlns:ns1="http://example.com/ns1" ns1:ID="1"/>
+~~END~~
+
+~~START~~
+ntext
+<Emp EmpID="1"/>
+~~END~~
+
+DECLARE @h INT, @r INT = 0;
+EXEC sp_cursoropen @h OUTPUT, N'WITH XMLNAMESPACES(''http://example.com/ns1'' AS ns1)
+SELECT (SELECT a AS [ns1:a] FROM forxml_ns_no_such_table
+        FOR XML RAW(''ns1:r''), TYPE) AS x', 2, 1, @r OUTPUT;
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: relation "forxml_ns_no_such_table" does not exist)~~
+
+SELECT EmpID FROM forxml_ns_employees WHERE EmpID = 1 FOR XML RAW('Emp');
+GO
+~~START~~
+ntext
+<Emp EmpID="1"/>
+~~END~~
+
