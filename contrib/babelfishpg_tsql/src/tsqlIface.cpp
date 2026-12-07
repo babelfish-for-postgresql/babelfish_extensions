@@ -951,7 +951,8 @@ collapse_uri_whitespace(const std::string &s)
 /*
  * Escape a prefix or URI for embedding inside a PG string-form array literal.
  *
- * The literal is spliced into the rewritten SQL as CAST('{...}' AS _text), so
+ * The literal is spliced into the rewritten SQL as
+ * CAST('{...}' AS pg_catalog._text), so
  * there are two nested levels to satisfy:
  *
  * - The array parser reads double-quoted elements, where " and \ have to be
@@ -1011,7 +1012,8 @@ xml_escape_attr_value(const std::string &in)
  * One pass over the declarations produces both representations the rewrite
  * needs, so the parse tree is walked and the literals are stripped only once:
  *
- *   array_literal      CAST('{{"ns","http://a"},{"","http://d"}}' AS _text)
+ *   array_literal      CAST('{{"ns","http://a"},{"","http://d"}}'
+ *                           AS pg_catalog._text)
  *                      appended to the rewritten XML data type method calls and
  *                      passed on to xpath(). The string form is used rather
  *                      than ARRAY[...] because the T-SQL dialect reads square
@@ -1240,7 +1242,11 @@ build_xmlnamespace_context(
 		array_literal += "\"" + escape_for_pg_array_literal(entry.first) +
 			"\",\"" + escape_for_pg_array_literal(entry.second) + "\"";
 	}
-	array_literal += "}}' AS _text)";
+	/*
+	 * Qualified, so a type named _text in a schema ahead of pg_catalog on the
+	 * search path (dbo, for one) is not picked instead.
+	 */
+	array_literal += "}}' AS pg_catalog._text)";
 
 	/*
 	 * xmlns declarations for FOR XML, in reverse declaration order. Exactly one
