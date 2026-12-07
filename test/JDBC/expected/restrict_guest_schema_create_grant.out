@@ -1,0 +1,140 @@
+
+-- tsql
+-- Verifies babelfishpg_tsql.restrict_guest_schema_create_grant: granting CREATE
+-- on a Babelfish guest schema from the PostgreSQL endpoint is denied to
+-- non-superusers while the GUC is on, and allowed when it is off or when the
+-- grantor is a superuser.
+CREATE LOGIN babel_rgscg_l1 WITH PASSWORD = '12345678';
+GO
+
+ALTER SERVER ROLE dbcreator ADD MEMBER babel_rgscg_l1;
+GO
+
+-- tsql user=babel_rgscg_l1 password=12345678
+-- Non-superuser CREATE DATABASE: Babelfish's internal grants on the new guest
+-- schema run as bbf_role_admin subcommands and must not be blocked
+CREATE DATABASE babel_rgscg_db1;
+GO
+SELECT name FROM sys.databases WHERE name = 'babel_rgscg_db1';
+GO
+~~START~~
+varchar
+babel_rgscg_db1
+~~END~~
+
+DROP DATABASE babel_rgscg_db1;
+GO
+
+-- terminate-tsql-conn user=babel_rgscg_l1 password=12345678
+
+-- tsql
+ALTER SERVER ROLE dbcreator DROP MEMBER babel_rgscg_l1;
+GO
+
+-- psql
+-- Superuser: allowed while the GUC is on. Also let the login act as the owner
+-- of master_guest, and create schemas in this database.
+GRANT master_guest TO babel_rgscg_l1;
+GO
+GRANT CREATE ON DATABASE babelfish_db TO babel_rgscg_l1;
+GO
+GRANT CREATE ON SCHEMA master_guest TO master_guest;
+GO
+REVOKE CREATE ON SCHEMA master_guest FROM master_guest;
+GO
+
+-- psql user=babel_rgscg_l1 password=12345678
+-- Non-superuser with the GUC on (default): CREATE and ALL PRIVILEGES are denied
+SELECT current_setting('babelfishpg_tsql.restrict_guest_schema_create_grant');
+GO
+~~START~~
+text
+on
+~~END~~
+
+GRANT CREATE ON SCHEMA master_guest TO master_guest;
+GO
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: ERROR: permission denied to grant CREATE on Babelfish guest schema "master_guest"
+  Hint: Only a superuser can grant CREATE on a Babelfish guest schema while babelfishpg_tsql.restrict_guest_schema_create_grant is on.
+    Server SQLState: 42501)~~
+
+GRANT ALL PRIVILEGES ON SCHEMA master_guest TO master_guest;
+GO
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: ERROR: permission denied to grant CREATE on Babelfish guest schema "master_guest"
+  Hint: Only a superuser can grant CREATE on a Babelfish guest schema while babelfishpg_tsql.restrict_guest_schema_create_grant is on.
+    Server SQLState: 42501)~~
+
+-- Privileges other than CREATE are not restricted
+GRANT USAGE ON SCHEMA master_guest TO master_guest;
+GO
+-- A GRANT embedded in CREATE SCHEMA runs as a utility subcommand but as the
+-- user, not bbf_role_admin, so it is still denied (and the schema is not created)
+CREATE SCHEMA babel_rgscg_s1 GRANT CREATE ON SCHEMA master_guest TO master_guest;
+GO
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: ERROR: permission denied to grant CREATE on Babelfish guest schema "master_guest"
+  Hint: Only a superuser can grant CREATE on a Babelfish guest schema while babelfishpg_tsql.restrict_guest_schema_create_grant is on.
+    Server SQLState: 42501)~~
+
+SELECT count(*) FROM pg_namespace WHERE nspname = 'babel_rgscg_s1';
+GO
+~~START~~
+int8
+0
+~~END~~
+
+
+-- psql
+-- Superuser turns the GUC off for the login's future sessions
+ALTER ROLE babel_rgscg_l1 SET babelfishpg_tsql.restrict_guest_schema_create_grant = off;
+GO
+
+-- terminate-psql-conn user=babel_rgscg_l1 password=12345678
+
+-- psql user=babel_rgscg_l1 password=12345678 currentSchema=public
+-- New session so the role setting applies (currentSchema gives it a distinct connection key)
+SELECT current_setting('babelfishpg_tsql.restrict_guest_schema_create_grant');
+GO
+~~START~~
+text
+off
+~~END~~
+
+GRANT CREATE ON SCHEMA master_guest TO master_guest;
+GO
+
+-- psql
+-- A grant made while the GUC was off persists and must be revoked explicitly
+SELECT has_schema_privilege('master_guest', 'master_guest', 'CREATE');
+GO
+~~START~~
+bool
+t
+~~END~~
+
+REVOKE CREATE ON SCHEMA master_guest FROM master_guest;
+GO
+SELECT has_schema_privilege('master_guest', 'master_guest', 'CREATE');
+GO
+~~START~~
+bool
+f
+~~END~~
+
+ALTER ROLE babel_rgscg_l1 RESET babelfishpg_tsql.restrict_guest_schema_create_grant;
+GO
+REVOKE master_guest FROM babel_rgscg_l1;
+GO
+REVOKE CREATE ON DATABASE babelfish_db FROM babel_rgscg_l1;
+GO
+
+-- terminate-psql-conn user=babel_rgscg_l1 password=12345678 currentSchema=public
+
+-- tsql
+DROP LOGIN babel_rgscg_l1;
+GO

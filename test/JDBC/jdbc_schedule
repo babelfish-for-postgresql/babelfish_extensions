@@ -829,3 +829,4 @@ ignore#!#sys-sp_statistics-before-16_9-or-17_5-vu-cleanup
 ignore#!#antlr_parse_cache_version-vu-prepare
 ignore#!#antlr_parse_cache_version-vu-verify
 ignore#!#antlr_parse_cache_version-vu-cleanup
+restrict_guest_schema_create_grant
