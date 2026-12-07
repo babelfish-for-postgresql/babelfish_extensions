@@ -816,3 +816,136 @@ int
 0
 ~~END~~
 
+
+-- tsql
+-- a default dropped, set again or re-created with its column from the
+-- PostgreSQL endpoint loses its stored name: it shows DF_<table>_<id>, and
+-- the old name cannot come back while another default uses it
+CREATE TABLE babel_6221_n_pgd (a INT CONSTRAINT babel_6221_n_pgd_a DEFAULT 1, b INT,
+	c INT CONSTRAINT babel_6221_n_pgd_c DEFAULT 1, d INT CONSTRAINT babel_6221_n_pgd_d DEFAULT 1)
+GO
+
+-- psql
+ALTER TABLE master_dbo.babel_6221_n_pgd ALTER COLUMN a DROP DEFAULT;
+GO
+
+ALTER TABLE master_dbo.babel_6221_n_pgd DROP COLUMN c;
+GO
+
+ALTER TABLE master_dbo.babel_6221_n_pgd ADD COLUMN c INT DEFAULT 5;
+GO
+
+ALTER TABLE master_dbo.babel_6221_n_pgd ALTER COLUMN d SET DEFAULT 6;
+GO
+
+-- tsql
+ALTER TABLE babel_6221_n_pgd ADD CONSTRAINT babel_6221_n_pgd_a DEFAULT 3 FOR b
+GO
+
+-- psql
+ALTER TABLE master_dbo.babel_6221_n_pgd ALTER COLUMN a SET DEFAULT 9;
+GO
+
+-- tsql
+SELECT COL_NAME(parent_object_id, parent_column_id), CASE WHEN name LIKE 'DF[_]%' THEN 'DF_<table>_<id>' ELSE name END, is_system_named, definition
+FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_n_pgd') ORDER BY 1
+GO
+~~START~~
+varchar#!#varchar#!#bit#!#nvarchar
+a#!#DF_<table>_<id>#!#1#!#9
+b#!#babel_6221_n_pgd_a#!#0#!#3
+c#!#DF_<table>_<id>#!#1#!#5
+d#!#DF_<table>_<id>#!#1#!#6
+~~END~~
+
+
+SELECT COL_NAME(parent_object_id, parent_column_id) FROM sys.default_constraints WHERE object_id = OBJECT_ID('babel_6221_n_pgd_a', 'D')
+GO
+~~START~~
+varchar
+b
+~~END~~
+
+
+SELECT truncated_identifier_name, CASE WHEN original_identifier_name LIKE 'DF[_]%' THEN 'DF_<table>_<id>' ELSE original_identifier_name END
+FROM sys.babelfish_identifier_mapping WHERE parent_name = 'babel_6221_n_pgd' AND pg_catalog_type = 2604 ORDER BY 1
+GO
+~~START~~
+varchar#!#nvarchar
+b#!#babel_6221_n_pgd_a
+c#!#DF_<table>_<id>
+d#!#DF_<table>_<id>
+~~END~~
+
+
+ALTER TABLE babel_6221_n_pgd DROP CONSTRAINT babel_6221_n_pgd_a
+GO
+
+SELECT COL_NAME(parent_object_id, parent_column_id), CASE WHEN name LIKE 'DF[_]%' THEN 'DF_<table>_<id>' ELSE name END
+FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_n_pgd') ORDER BY 1
+GO
+~~START~~
+varchar#!#varchar
+a#!#DF_<table>_<id>
+c#!#DF_<table>_<id>
+d#!#DF_<table>_<id>
+~~END~~
+
+
+-- PostgreSQL-endpoint ADD COLUMN of a column that already exists keeps its T-SQL
+-- default name: IF NOT EXISTS skips the column, and a plain ADD fails. ALTER TABLE
+-- IF EXISTS on a missing table does nothing.
+CREATE TABLE babel_6221_n_pgi (a INT CONSTRAINT babel_6221_n_pgi_a DEFAULT 1, b INT)
+GO
+
+-- psql
+ALTER TABLE master_dbo.babel_6221_n_pgi ADD COLUMN IF NOT EXISTS a INT DEFAULT 5;
+GO
+~~WARNING (Code: 0)~~
+
+~~WARNING (Message: column "a" of relation "babel_6221_n_pgi" already exists, skipping  Server SQLState: 42701)~~
+
+
+ALTER TABLE master_dbo.babel_6221_n_pgi ADD COLUMN a INT DEFAULT 5;
+GO
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: ERROR: column "a" of relation "babel_6221_n_pgi" already exists
+    Server SQLState: 42701)~~
+
+
+ALTER TABLE IF EXISTS master_dbo.babel_6221_n_pgi_missing ALTER COLUMN a DROP DEFAULT;
+GO
+~~WARNING (Code: 0)~~
+
+~~WARNING (Message: relation "babel_6221_n_pgi_missing" does not exist, skipping  Server SQLState: 00000)~~
+
+
+-- tsql
+SELECT COL_NAME(parent_object_id, parent_column_id), name, is_system_named, definition
+FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_n_pgi') ORDER BY 1
+GO
+~~START~~
+varchar#!#varchar#!#bit#!#nvarchar
+a#!#babel_6221_n_pgi_a#!#0#!#1
+~~END~~
+
+
+SELECT COL_NAME(parent_object_id, parent_column_id) FROM sys.default_constraints WHERE object_id = OBJECT_ID('babel_6221_n_pgi_a', 'D')
+GO
+~~START~~
+varchar
+a
+~~END~~
+
+
+ALTER TABLE babel_6221_n_pgi DROP CONSTRAINT babel_6221_n_pgi_a
+GO
+
+SELECT COUNT(*) FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_n_pgi')
+GO
+~~START~~
+int
+0
+~~END~~
+

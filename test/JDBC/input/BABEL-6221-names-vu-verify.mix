@@ -473,3 +473,81 @@ GO
 
 SELECT COUNT(*) FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_n_pg')
 GO
+
+-- a default dropped, set again or re-created with its column from the
+-- PostgreSQL endpoint loses its stored name: it shows DF_<table>_<id>, and
+-- the old name cannot come back while another default uses it
+-- tsql
+CREATE TABLE babel_6221_n_pgd (a INT CONSTRAINT babel_6221_n_pgd_a DEFAULT 1, b INT,
+	c INT CONSTRAINT babel_6221_n_pgd_c DEFAULT 1, d INT CONSTRAINT babel_6221_n_pgd_d DEFAULT 1)
+GO
+
+-- psql
+ALTER TABLE master_dbo.babel_6221_n_pgd ALTER COLUMN a DROP DEFAULT;
+GO
+
+ALTER TABLE master_dbo.babel_6221_n_pgd DROP COLUMN c;
+GO
+
+ALTER TABLE master_dbo.babel_6221_n_pgd ADD COLUMN c INT DEFAULT 5;
+GO
+
+ALTER TABLE master_dbo.babel_6221_n_pgd ALTER COLUMN d SET DEFAULT 6;
+GO
+
+-- tsql
+ALTER TABLE babel_6221_n_pgd ADD CONSTRAINT babel_6221_n_pgd_a DEFAULT 3 FOR b
+GO
+
+-- psql
+ALTER TABLE master_dbo.babel_6221_n_pgd ALTER COLUMN a SET DEFAULT 9;
+GO
+
+-- tsql
+SELECT COL_NAME(parent_object_id, parent_column_id), CASE WHEN name LIKE 'DF[_]%' THEN 'DF_<table>_<id>' ELSE name END, is_system_named, definition
+FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_n_pgd') ORDER BY 1
+GO
+
+SELECT COL_NAME(parent_object_id, parent_column_id) FROM sys.default_constraints WHERE object_id = OBJECT_ID('babel_6221_n_pgd_a', 'D')
+GO
+
+SELECT truncated_identifier_name, CASE WHEN original_identifier_name LIKE 'DF[_]%' THEN 'DF_<table>_<id>' ELSE original_identifier_name END
+FROM sys.babelfish_identifier_mapping WHERE parent_name = 'babel_6221_n_pgd' AND pg_catalog_type = 2604 ORDER BY 1
+GO
+
+ALTER TABLE babel_6221_n_pgd DROP CONSTRAINT babel_6221_n_pgd_a
+GO
+
+SELECT COL_NAME(parent_object_id, parent_column_id), CASE WHEN name LIKE 'DF[_]%' THEN 'DF_<table>_<id>' ELSE name END
+FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_n_pgd') ORDER BY 1
+GO
+
+-- PostgreSQL-endpoint ADD COLUMN of a column that already exists keeps its T-SQL
+-- default name: IF NOT EXISTS skips the column, and a plain ADD fails. ALTER TABLE
+-- IF EXISTS on a missing table does nothing.
+CREATE TABLE babel_6221_n_pgi (a INT CONSTRAINT babel_6221_n_pgi_a DEFAULT 1, b INT)
+GO
+
+-- psql
+ALTER TABLE master_dbo.babel_6221_n_pgi ADD COLUMN IF NOT EXISTS a INT DEFAULT 5;
+GO
+
+ALTER TABLE master_dbo.babel_6221_n_pgi ADD COLUMN a INT DEFAULT 5;
+GO
+
+ALTER TABLE IF EXISTS master_dbo.babel_6221_n_pgi_missing ALTER COLUMN a DROP DEFAULT;
+GO
+
+-- tsql
+SELECT COL_NAME(parent_object_id, parent_column_id), name, is_system_named, definition
+FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_n_pgi') ORDER BY 1
+GO
+
+SELECT COL_NAME(parent_object_id, parent_column_id) FROM sys.default_constraints WHERE object_id = OBJECT_ID('babel_6221_n_pgi_a', 'D')
+GO
+
+ALTER TABLE babel_6221_n_pgi DROP CONSTRAINT babel_6221_n_pgi_a
+GO
+
+SELECT COUNT(*) FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_n_pgi')
+GO
