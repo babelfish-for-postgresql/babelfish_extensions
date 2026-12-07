@@ -143,6 +143,7 @@ SELECT name FROM sys.default_constraints WHERE name LIKE 'Very_Long_Default%';
 GO
 ~~START~~
 varchar
+very_long_default_constraint_name_that_exceeds_postgresql_limit_of_sixty_three_chars
 ~~END~~
 
 
