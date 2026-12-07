@@ -1,3 +1,4 @@
+-- tsql
 select SPECIFIC_CATALOG, SPECIFIC_SCHEMA, SPECIFIC_NAME, ROUTINE_CATALOG, ROUTINE_SCHEMA, ROUTINE_NAME, ROUTINE_DEFINITION from information_schema.routines where SPECIFIC_NAME LIKE 'xp_%' ORDER BY ROUTINE_NAME;
 go
 ~~START~~
@@ -26,12 +27,23 @@ select ROUTINE_NAME from db_routines_vu_prepare.information_schema.routines ORDE
 go
 ~~START~~
 nvarchar
+babel_7328_vu_prepare_f1
+babel_7328_vu_prepare_itvf
+babel_7328_vu_prepare_mstvf
+babel_7328_vu_prepare_p1
+routines_vu_extra_alt
+routines_vu_extra_dup
+routines_vu_extra_dup
+routines_vu_extra_exec
+routines_vu_extra_noexec
 routines_vu_prepare_fc1
 routines_vu_prepare_test_dec
 routines_vu_prepare_test_func_itvf
 routines_vu_prepare_test_func_opt
 routines_vu_prepare_test_func_tvf
 routines_vu_prepare_test_nvar
+sp_addlinkedserver
+xp_qv
 ~~END~~
 
 
@@ -50,41 +62,276 @@ select ROUTINE_NAME from db_routines_vu_prepare.information_schema.routines ORDE
 go
 ~~START~~
 nvarchar
+babel_7328_vu_prepare_f1
+babel_7328_vu_prepare_itvf
+babel_7328_vu_prepare_mstvf
+babel_7328_vu_prepare_p1
+routines_vu_extra_alt
+routines_vu_extra_dup
+routines_vu_extra_dup
+routines_vu_extra_exec
+routines_vu_extra_noexec
 routines_vu_prepare_fc1
 routines_vu_prepare_test_dec
 routines_vu_prepare_test_func_itvf
 routines_vu_prepare_test_func_opt
 routines_vu_prepare_test_func_tvf
 routines_vu_prepare_test_nvar
+sp_addlinkedserver
+xp_qv
 ~~END~~
 
 
+-- tsql
 use db_routines_vu_prepare;
 go
 
-drop procedure routines_vu_prepare_test_nvar;
+-- Every kind of routine is listed with its ROUTINE_TYPE
+select ROUTINE_SCHEMA, ROUTINE_NAME, ROUTINE_TYPE from information_schema.routines where ROUTINE_SCHEMA = 'dbo' ORDER BY ROUTINE_NAME;
+go
+~~START~~
+nvarchar#!#nvarchar#!#nvarchar
+dbo#!#routines_vu_prepare_fc1#!#FUNCTION
+dbo#!#routines_vu_prepare_test_func_itvf#!#FUNCTION
+dbo#!#routines_vu_prepare_test_func_opt#!#FUNCTION
+dbo#!#routines_vu_prepare_test_func_tvf#!#FUNCTION
+dbo#!#routines_vu_prepare_test_nvar#!#PROCEDURE
+~~END~~
+
+
+-- SPECIFIC_* columns match ROUTINE_* columns and the catalog is the current database
+select COUNT(*) from information_schema.routines
+where SPECIFIC_SCHEMA <> ROUTINE_SCHEMA OR SPECIFIC_NAME <> ROUTINE_NAME OR SPECIFIC_CATALOG <> DB_NAME() OR ROUTINE_CATALOG <> DB_NAME();
+go
+~~START~~
+int
+0
+~~END~~
+
+
+-- Same name in two schemas is listed twice
+select ROUTINE_SCHEMA, ROUTINE_NAME from information_schema.routines where ROUTINE_NAME = 'routines_vu_extra_dup' ORDER BY ROUTINE_SCHEMA;
+go
+~~START~~
+nvarchar#!#nvarchar
+routines_vu_extra_sc1#!#routines_vu_extra_dup
+routines_vu_extra_sc2#!#routines_vu_extra_dup
+~~END~~
+
+
+-- Trigger, view and table are not listed
+select COUNT(*) from information_schema.routines where ROUTINE_NAME IN ('routines_vu_extra_trg', 'routines_vu_extra_v', 'routines_vu_extra_t');
+go
+~~START~~
+int
+0
+~~END~~
+
+
+-- The Power Query listing: every routine joins to exactly one sys.objects row
+select r.SPECIFIC_SCHEMA, r.SPECIFIC_NAME, r.ROUTINE_TYPE
+from information_schema.routines r
+join sys.schemas s on s.name = r.SPECIFIC_SCHEMA
+join sys.objects o on o.schema_id = s.schema_id and o.name = r.SPECIFIC_NAME
+where r.ROUTINE_TYPE IN ('PROCEDURE', 'FUNCTION') and r.SPECIFIC_NAME LIKE 'routines_vu_extra%'
+ORDER BY r.SPECIFIC_SCHEMA, r.SPECIFIC_NAME;
+go
+~~START~~
+nvarchar#!#nvarchar#!#nvarchar
+routines_vu_extra_sc1#!#routines_vu_extra_alt#!#PROCEDURE
+routines_vu_extra_sc1#!#routines_vu_extra_dup#!#PROCEDURE
+routines_vu_extra_sc2#!#routines_vu_extra_dup#!#PROCEDURE
+routines_vu_extra_sc3#!#routines_vu_extra_exec#!#PROCEDURE
+routines_vu_extra_sc3#!#routines_vu_extra_noexec#!#PROCEDURE
+~~END~~
+
+
+select COUNT(*) from information_schema.routines r
+where NOT EXISTS (select 1 from sys.objects o join sys.schemas s on s.schema_id = o.schema_id
+                  where s.name = r.SPECIFIC_SCHEMA and o.name = r.SPECIFIC_NAME);
+go
+~~START~~
+int
+0
+~~END~~
+
+
+alter procedure routines_vu_extra_sc1.routines_vu_extra_alt (@a int, @b int) AS SELECT @a + @b;
 go
 
-drop FUNCTION routines_vu_prepare_sc1.routines_vu_prepare_test_dec;
+-- ALTER is reflected
+select ROUTINE_NAME, ROUTINE_TYPE, ROUTINE_DEFINITION from information_schema.routines where ROUTINE_NAME = 'routines_vu_extra_alt';
+go
+~~START~~
+nvarchar#!#nvarchar#!#nvarchar
+routines_vu_extra_alt#!#PROCEDURE#!#CREATE procedure routines_vu_extra_sc1.routines_vu_extra_alt (@a int, @b int) AS SELECT @a + @b;<newline>
+~~END~~
+
+
+drop procedure routines_vu_extra_sc1.routines_vu_extra_alt;
 go
 
-drop schema routines_vu_prepare_sc1;
+-- DROP is reflected, and the name can be reused for another kind of routine
+select COUNT(*) from information_schema.routines where ROUTINE_NAME = 'routines_vu_extra_alt';
+go
+~~START~~
+int
+0
+~~END~~
+
+
+create function routines_vu_extra_sc1.routines_vu_extra_alt () RETURNS int AS BEGIN RETURN 1; END;
 go
 
-drop function routines_vu_prepare_fc1;
+select ROUTINE_NAME, ROUTINE_TYPE, DATA_TYPE from information_schema.routines where ROUTINE_NAME = 'routines_vu_extra_alt';
+go
+~~START~~
+nvarchar#!#nvarchar#!#nvarchar
+routines_vu_extra_alt#!#FUNCTION#!#int
+~~END~~
+
+
+drop function routines_vu_extra_sc1.routines_vu_extra_alt;
 go
 
-drop FUNCTION routines_vu_prepare_test_func_opt;
+-- reset the login password, which a dump and restore does not keep
+alter login routines_vu_extra_login with password = '12345678';
 go
 
-drop FUNCTION routines_vu_prepare_test_func_tvf;
+-- tsql user=routines_vu_extra_login password=12345678
+-- A user sees only the routines it can execute
+select ROUTINE_NAME from db_routines_vu_prepare.information_schema.routines where ROUTINE_SCHEMA = 'routines_vu_extra_sc3' ORDER BY ROUTINE_NAME;
+go
+~~START~~
+nvarchar
+routines_vu_extra_exec
+~~END~~
+
+
+-- tsql
+use db_routines_vu_prepare;
 go
 
-drop FUNCTION routines_vu_prepare_test_func_itvf;
+-- The owner sees both
+select ROUTINE_NAME from information_schema.routines where ROUTINE_SCHEMA = 'routines_vu_extra_sc3' ORDER BY ROUTINE_NAME;
+go
+~~START~~
+nvarchar
+routines_vu_extra_exec
+routines_vu_extra_noexec
+~~END~~
+
+
+-- psql
+-- BABEL-7328: the tests below, up to the next section, are for BABEL-7328
+-- (INFORMATION_SCHEMA.ROUTINES hides shipped routines without joining sys.all_objects)
+SELECT pg_get_viewdef('information_schema_tsql.routines'::regclass) LIKE '%all_objects%' AS refs_all_objects,
+       pg_get_viewdef('information_schema_tsql.routines'::regclass) LIKE '%shipped_objects_not_in_sys%' AS refs_shipped_objects;
+go
+~~START~~
+bool#!#bool
+f#!#t
+~~END~~
+
+
+-- tsql
+use db_routines_vu_prepare;
 go
 
+-- BABEL-7328: user routines are listed, triggers are not; shipped names in a user schema are listed
+select ROUTINE_SCHEMA, ROUTINE_NAME, ROUTINE_TYPE from information_schema.routines
+where ROUTINE_SCHEMA = 'babel_7328_vu_prepare_sch' ORDER BY ROUTINE_NAME;
+go
+~~START~~
+nvarchar#!#nvarchar#!#nvarchar
+babel_7328_vu_prepare_sch#!#babel_7328_vu_prepare_f1#!#FUNCTION
+babel_7328_vu_prepare_sch#!#babel_7328_vu_prepare_itvf#!#FUNCTION
+babel_7328_vu_prepare_sch#!#babel_7328_vu_prepare_mstvf#!#FUNCTION
+babel_7328_vu_prepare_sch#!#babel_7328_vu_prepare_p1#!#PROCEDURE
+babel_7328_vu_prepare_sch#!#sp_addlinkedserver#!#PROCEDURE
+babel_7328_vu_prepare_sch#!#xp_qv#!#PROCEDURE
+~~END~~
+
+
+-- BABEL-7328: the sys schema is not listed
+select COUNT(*) from information_schema.routines where ROUTINE_SCHEMA = 'sys';
+go
+~~START~~
+int
+0
+~~END~~
+
+
+-- BABEL-7328: same set of routines as sys.all_objects reports as non-shipped
+select COUNT(*) from information_schema.routines r
+where NOT EXISTS (select 1 from sys.all_objects o
+                  where o.name = r.ROUTINE_NAME and SCHEMA_NAME(o.schema_id) = r.ROUTINE_SCHEMA
+                    and o.is_ms_shipped = 0 and o.type IN ('P', 'FN', 'IF', 'TF'));
+go
+~~START~~
+int
+0
+~~END~~
+
+
+select COUNT(*) from sys.all_objects o
+where o.is_ms_shipped = 0 and o.type IN ('P', 'FN', 'IF', 'TF')
+and NOT EXISTS (select 1 from information_schema.routines r
+                where o.name = r.ROUTINE_NAME and SCHEMA_NAME(o.schema_id) = r.ROUTINE_SCHEMA);
+go
+~~START~~
+int
+0
+~~END~~
+
+
+-- BABEL-7328: no duplicate rows
+select COUNT(*) - COUNT(DISTINCT ROUTINE_SCHEMA + '.' + ROUTINE_NAME) from information_schema.routines;
+go
+~~START~~
+int
+0
+~~END~~
+
+
+-- BABEL-7328: shipped routines exist in master and are hidden
 use master;
 go
 
-drop database db_routines_vu_prepare;
+select COUNT(*) from sys.all_objects where name = 'xp_qv' and SCHEMA_NAME(schema_id) = 'dbo' and is_ms_shipped = 1;
 go
+~~START~~
+int
+1
+~~END~~
+
+
+select ROUTINE_SCHEMA, ROUTINE_NAME from information_schema.routines
+where ROUTINE_NAME IN ('xp_qv', 'xp_instance_regread', 'sp_addlinkedserver', 'sp_addlinkedsrvlogin',
+                       'sp_dropserver', 'sp_droplinkedsrvlogin', 'sp_testlinkedserver', 'sp_enum_oledb_providers')
+ORDER BY ROUTINE_SCHEMA, ROUTINE_NAME;
+go
+~~START~~
+nvarchar#!#nvarchar
+~~END~~
+
+
+-- BABEL-7328: shipped scalar function in msdb exists and is hidden
+use msdb;
+go
+
+select COUNT(*) from sys.all_objects where name = 'fn_syspolicy_is_automation_enabled' and is_ms_shipped = 1;
+go
+~~START~~
+int
+1
+~~END~~
+
+
+select COUNT(*) from information_schema.routines where ROUTINE_NAME = 'fn_syspolicy_is_automation_enabled';
+go
+~~START~~
+int
+0
+~~END~~
+

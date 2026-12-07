@@ -616,7 +616,12 @@ tsql_get_returnTypmodValue(PG_FUNCTION_ARGS)
 	if (!isnull)
 		probin_c = TextDatumGetCString(tmp);
 	if (!probin_c || probin_c[0] != '{')
+	{
+		if (probin_c)
+			pfree(probin_c);
+		ReleaseSysCache(proctup);
 		PG_RETURN_INT32(-1);
+	}
 
 	number_args = proc->pronargs;
 	number_args++;
