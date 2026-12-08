@@ -10,15 +10,16 @@
 
 #include "catalog/namespace.h"
 #include "nodes/makefuncs.h"
-#include "nodes/nodeFuncs.h"
 #include "nodes/nodes.h"
 #include "nodes/parsenodes.h"
 #include "nodes/pg_list.h"
 #include "nodes/primnodes.h"
+#include "optimizer/optimizer.h"
 #include "parser/parse_clause.h"
 #include "parser/parse_coerce.h"
 #include "parser/parse_collate.h"
 #include "parser/parsetree.h"
+#include "rewrite/rewriteManip.h"
 #include "utils/lsyscache.h"
 #include "utils/rel.h"
 #include "utils/syscache.h"
@@ -320,6 +321,100 @@ pre_transform_setop_tree(SelectStmt *stmt, SelectStmt *leftmostSelect)
 	leftmostSelect->sortClause = stmt->sortClause;
 }
 
+/*
+ * Whether a set operation leaf query groups, removes duplicates, sorts or
+ * partitions a window on the target entry.
+ */
+static bool
+setop_leaf_sorts_on(Query *leaf, TargetEntry *tle)
+{
+	ListCell   *lc;
+
+	if (tle->ressortgroupref == 0)
+		return false;
+	if (get_sortgroupref_clause_noerr(tle->ressortgroupref, leaf->groupClause) ||
+		get_sortgroupref_clause_noerr(tle->ressortgroupref, leaf->distinctClause) ||
+		get_sortgroupref_clause_noerr(tle->ressortgroupref, leaf->sortClause))
+		return true;
+	foreach(lc, leaf->windowClause)
+	{
+		WindowClause *wc = (WindowClause *) lfirst(lc);
+
+		if (get_sortgroupref_clause_noerr(tle->ressortgroupref, wc->partitionClause) ||
+			get_sortgroupref_clause_noerr(tle->ressortgroupref, wc->orderClause))
+			return true;
+	}
+	return false;
+}
+
+/*
+ * Make a set operation leaf return the given column types without changing
+ * its query: the leaf's range table entry reads the query from a subquery,
+ * SELECT CAST(k AS <type>) AS k, ... FROM (<leaf query>), that casts each
+ * GROUP BY, DISTINCT or ORDER BY column whose type differs. A cast inside the
+ * leaf query would change the values its grouping and sorting compare, which
+ * then no longer match the operators of its SortGroupClauses. Float columns
+ * are left to the planner, as in fix_setop_typmods.
+ */
+static void
+wrap_setop_leaf(ParseState *pstate, RangeTblEntry *rte, List *colTypes,
+				List *colTypmods)
+{
+	Query	   *leaf = rte->subquery;
+	Query	   *wrapper = makeNode(Query);
+	RangeTblEntry *inner = makeNode(RangeTblEntry);
+	RangeTblRef *rtr = makeNode(RangeTblRef);
+	ListCell   *lc, *typl, *typmodl;
+
+	forthree(lc, leaf->targetList, typl, colTypes, typmodl, colTypmods)
+	{
+		TargetEntry *tle = (TargetEntry *) lfirst(lc);
+		Oid			type = lfirst_oid(typl);
+		Node	   *expr;
+		Node	   *coerced = NULL;
+		TargetEntry *newtle;
+
+		if (tle->resjunk)
+			continue;
+		expr = (Node *) makeVar(1, tle->resno, exprType((Node *) tle->expr),
+								exprTypmod((Node *) tle->expr),
+								exprCollation((Node *) tle->expr), 0);
+		if (exprType(expr) != type && type != FLOAT8OID &&
+			type != FLOAT4OID && setop_leaf_sorts_on(leaf, tle))
+			coerced = coerce_to_target_type(pstate, expr, exprType(expr), type,
+											lfirst_int(typmodl),
+											COERCION_IMPLICIT,
+											COERCE_IMPLICIT_CAST, -1);
+		if (coerced)
+		{
+			assign_expr_collations(pstate, coerced);
+			expr = coerced;
+		}
+		newtle = makeTargetEntry((Expr *) expr, tle->resno, tle->resname,
+								 false);
+		newtle->resorigtbl = tle->resorigtbl;
+		newtle->resorigcol = tle->resorigcol;
+		newtle->resorigname = tle->resorigname;
+		wrapper->targetList = lappend(wrapper->targetList, newtle);
+	}
+
+	/* the leaf query moves one level down */
+	IncrementVarSublevelsUp((Node *) leaf, 1, 1);
+
+	inner->rtekind = RTE_SUBQUERY;
+	inner->subquery = leaf;
+	inner->alias = copyObject(rte->alias);
+	inner->eref = copyObject(rte->eref);
+	inner->lateral = false;
+	inner->inFromCl = true;
+	rtr->rtindex = 1;
+
+	wrapper->commandType = CMD_SELECT;
+	wrapper->rtable = list_make1(inner);
+	wrapper->jointree = makeFromExpr(list_make1(rtr), NULL);
+	rte->subquery = wrapper;
+}
+
 /* 
  * fix_setop_typmods will backtrack through the SetOperationTree to
  * fix the types of char, nchar, varchar, and nvarchar
@@ -337,10 +432,12 @@ fix_setop_typmods(ParseState *pstate, Query *qry)
 	List 		*setOpTreeStack = list_make1(qry->setOperations);
 	List		*setOpNodes = NIL;
 	List 		*collist_list = NIL;
+	List		*leaf_rtes = NIL;
+	List		*wrap_rtes = NIL;
 	List		*topColTypes = NIL;
 	List		*topColTypmods = NIL;
 	List		*topColCollations = NIL;
-	ListCell	*collistl, *setopsl, *toptlistl;
+	ListCell	*collistl, *setopsl, *toptlistl, *lc;
 	Oid 		common_type, common_collation;
 	int32 		common_typmod;
 
@@ -370,6 +467,7 @@ fix_setop_typmods(ParseState *pstate, Query *qry)
 
 			rte = rt_fetch(rtref->rtindex, pstate->p_rtable);
 			targetList = rte->subquery->targetList;
+			leaf_rtes = lappend(leaf_rtes, rte);
 
 			if(collist_list == NIL)
 			{
@@ -399,7 +497,7 @@ fix_setop_typmods(ParseState *pstate, Query *qry)
 	{
 		List *col_tles = lfirst(collistl);
 		List *col_exprs = NIL;
-		ListCell *lc;
+		ListCell *rtel;
 		TargetEntry *top_tle = (TargetEntry*) lfirst(toptlistl);
 		Var *top_expr = (Var*) top_tle->expr;
 
@@ -414,10 +512,22 @@ fix_setop_typmods(ParseState *pstate, Query *qry)
 		common_typmod = select_common_typmod(pstate, col_exprs, common_type);
 		topColTypes = lappend_oid(topColTypes, common_type);
 		topColTypmods = lappend_int(topColTypmods, common_typmod);
+
+		/*
+		 * If there was an aggregate in one of the unions then the grouping is
+		 * required to happen before coercing to common type. For most of the common
+		 * types it is OK to coerce first since the type representation doesn't
+		 * change but for float types we need to avoid losing precision for aggregation.
+		 */
+		if (common_type == FLOAT8OID || common_type == FLOAT4OID)
+		{
+				topColCollations = lappend_oid(topColCollations, InvalidOid);
+				continue;
+		}
 		list_free(col_exprs);
 		col_exprs = NIL;
 
-		foreach(lc, col_tles)
+		forboth(lc, col_tles, rtel, leaf_rtes)
 		{
 			TargetEntry *tle = (TargetEntry*) lfirst(lc);
 			Node		*expr = (Node*) tle->expr;
@@ -425,20 +535,18 @@ fix_setop_typmods(ParseState *pstate, Query *qry)
 			coerced_expr = (Expr*) coerce_to_target_type(pstate, expr, exprType(expr), 
 									common_type, common_typmod, COERCION_IMPLICIT, 
 									COERCE_IMPLICIT_CAST, -1);
-			if (!coerced_expr)	/* no implicit cast */
-				coerced_expr = (Expr *) expr;
-
-			/*
-			 * As in PostgreSQL, a type change is left to the planner, which
-			 * casts above the branch after its GROUP BY / DISTINCT / ORDER BY
-			 * (generate_setop_tlist, tsql_setop_child_tlist). A length change
-			 * of the same type (e.g. char(5) to char(10)) is applied here,
-			 * because a UNION ALL of same-type branches can be flattened into
-			 * an append relation that never reaches that code.
-			 */
-			if (exprType(expr) == common_type)
+			if (coerced_expr && exprType(expr) != common_type &&
+				setop_leaf_sorts_on(((RangeTblEntry *) lfirst(rtel))->subquery,
+									tle))
+			{
+				/* the leaf groups or sorts on it: wrap_setop_leaf casts it */
+				wrap_rtes = list_append_unique_ptr(wrap_rtes, lfirst(rtel));
+				col_exprs = lappend(col_exprs, coerced_expr);
+				continue;
+			}
+			if(coerced_expr)	/* Only coerce to target if implicit cast exists*/
 				tle->expr = coerced_expr;
-			col_exprs = lappend(col_exprs, (Node *) coerced_expr);
+			col_exprs = lappend(col_exprs, (Node*)tle->expr);
 		}
 
 		common_collation = select_common_collation(pstate, col_exprs, false);
@@ -463,6 +571,10 @@ fix_setop_typmods(ParseState *pstate, Query *qry)
 		sostmt->colCollations = topColCollations;
 	}
 
+	foreach(lc, wrap_rtes)
+		wrap_setop_leaf(pstate, (RangeTblEntry *) lfirst(lc), topColTypes,
+						topColTypmods);
+
 	list_free(collist_list);
 }
 
@@ -485,8 +597,6 @@ pre_transform_setop_sort_clause(ParseState *pstate, Query *qry, List *sortClause
 
 	if (sql_dialect != SQL_DIALECT_TSQL)
 		return;
-
-	fix_setop_typmods(pstate, qry);
 
 	forboth(leftsort_lc, leftmostQuery->sortClause, topsort_lc, sortClause)
 	{
@@ -518,62 +628,7 @@ pre_transform_setop_sort_clause(ParseState *pstate, Query *qry, List *sortClause
 	}
 
 	leftmostQuery->sortClause = NIL;
-}
 
-static SetOperationStmt *
-find_setop_by_coltypes(Node *node, List *colTypes)
-{
-	SetOperationStmt *op, *found;
-
-	if (!node || !IsA(node, SetOperationStmt))
-		return NULL;
-	op = (SetOperationStmt *) node;
-	if (op->colTypes == colTypes)
-		return op;
-	found = find_setop_by_coltypes(op->larg, colTypes);
-	return found ? found : find_setop_by_coltypes(op->rarg, colTypes);
-}
-
-/*
- * Set operation leaf target list hook, called by the planner above the
- * branch subquery. The planner casts branch columns to the result type with
- * typmod -1; apply the result typmod chosen by fix_setop_typmods (e.g. the
- * length of char(5) UNION char(10)).
- *
- * A PostgreSQL-parsed set operation only has a result typmod when every
- * branch already has that type and typmod, so this never changes it.
- */
-List *
-tsql_setop_child_tlist(PlannerInfo *root, List *colTypes, List *tlist, bool *trivial_tlist)
-{
-	SetOperationStmt *op;
-	List	   *result = NIL;
-	ListCell   *lc, *typl, *typmodl, *colll;
-
-	op = find_setop_by_coltypes(root->parse->setOperations, colTypes);
-	if (!op || list_length(op->colTypmods) != list_length(tlist))
-		return tlist;
-
-	forfour(lc, tlist, typl, op->colTypes, typmodl, op->colTypmods, colll, op->colCollations)
-	{
-		TargetEntry *tle = (TargetEntry *) lfirst(lc);
-		Node	   *expr = (Node *) tle->expr;
-		Oid			type = lfirst_oid(typl);
-		int32		typmod = lfirst_int(typmodl);
-		Node	   *newexpr;
-
-		if (typmod >= 0 && exprType(expr) == type && exprTypmod(expr) != typmod &&
-			(newexpr = coerce_to_target_type(NULL, expr, type, type, typmod,
-											 COERCION_IMPLICIT, COERCE_IMPLICIT_CAST, -1)) != NULL)
-		{
-			if (exprCollation(newexpr) != lfirst_oid(colll))
-				newexpr = (Node *) applyRelabelType(newexpr, type, typmod, lfirst_oid(colll),
-													COERCE_IMPLICIT_CAST, -1, false);
-			tle = flatCopyTargetEntry(tle);
-			tle->expr = (Expr *) newexpr;
-			*trivial_tlist = false;
-		}
-		result = lappend(result, tle);
-	}
-	return result;
+	/* after the statement's ORDER BY has left the leftmost leaf */
+	fix_setop_typmods(pstate, qry);
 }

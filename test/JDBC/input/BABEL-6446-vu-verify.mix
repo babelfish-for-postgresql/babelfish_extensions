@@ -1,0 +1,37 @@
+-- '30' and '030' are grouped as strings, then converted: 30 appears twice
+SELECT * FROM babel_6446_vu_v1 ORDER BY 1
+GO
+SELECT * FROM babel_6446_vu_v2 ORDER BY 1
+GO
+SELECT * FROM babel_6446_vu_v3 ORDER BY 1, 2
+GO
+SELECT * FROM babel_6446_vu_v4 ORDER BY 1
+GO
+SELECT * FROM babel_6446_vu_v5 ORDER BY 1, 2
+GO
+SELECT * FROM babel_6446_vu_v6 ORDER BY 1
+GO
+SELECT DISTINCT CAST(SQL_VARIANT_PROPERTY(CAST(k AS sql_variant), 'BaseType') AS varchar(20)) AS t
+FROM babel_6446_vu_v1 WHERE k IS NOT NULL
+GO
+EXEC babel_6446_vu_p1
+GO
+
+-- psql
+-- the stored tree casts after the branch's grouping, so a dump restores the same rows
+SELECT pg_get_viewdef('master_dbo.babel_6446_vu_v1'::regclass);
+GO
+SELECT pg_get_viewdef('master_dbo.babel_6446_vu_v2'::regclass);
+GO
+SELECT pg_get_viewdef('master_dbo.babel_6446_vu_v3'::regclass);
+GO
+SELECT pg_get_viewdef('master_dbo.babel_6446_vu_v4'::regclass);
+GO
+SELECT pg_get_viewdef('master_dbo.babel_6446_vu_v5'::regclass);
+GO
+SELECT pg_get_viewdef('master_dbo.babel_6446_vu_v6'::regclass);
+GO
+SELECT count(*) FROM master_dbo.babel_6446_vu_v1;
+GO
+SELECT count(*) FROM master_dbo.babel_6446_vu_v5;
+GO

@@ -56,7 +56,6 @@
 #include "optimizer/optimizer.h"
 #include "optimizer/paths.h"
 #include "optimizer/planner.h"
-#include "optimizer/prep.h"
 #include "optimizer/restrictinfo.h"
 #include "parser/analyze.h"
 #include "parser/parse_clause.h"
@@ -330,7 +329,6 @@ static pre_transform_insert_hook_type prev_pre_transform_insert_hook = NULL;
 static post_transform_insert_row_hook_type prev_post_transform_insert_row_hook = NULL;
 static pre_transform_setop_tree_hook_type prev_pre_transform_setop_tree_hook = NULL;
 static pre_transform_setop_sort_clause_hook_type prev_pre_transform_setop_sort_clause_hook = NULL;
-static setop_child_tlist_hook_type prev_setop_child_tlist_hook = NULL;
 static pre_transform_target_entry_hook_type prev_pre_transform_target_entry_hook = NULL;
 static tle_name_comparison_hook_type prev_tle_name_comparison_hook = NULL;
 static get_trigger_object_address_hook_type prev_get_trigger_object_address_hook = NULL;
@@ -440,8 +438,6 @@ InstallExtendedHooks(void)
 	pre_transform_setop_tree_hook = pre_transform_setop_tree;
 	prev_pre_transform_setop_sort_clause_hook = pre_transform_setop_sort_clause_hook;
 	pre_transform_setop_sort_clause_hook = pre_transform_setop_sort_clause;
-	prev_setop_child_tlist_hook = setop_child_tlist_hook;
-	setop_child_tlist_hook = tsql_setop_child_tlist;
 
 	post_transform_column_definition_hook = pltsql_post_transform_column_definition;
 
@@ -699,7 +695,6 @@ UninstallExtendedHooks(void)
 	post_transform_insert_row_hook = prev_post_transform_insert_row_hook;
 	pre_transform_setop_tree_hook = prev_pre_transform_setop_tree_hook;
 	pre_transform_setop_sort_clause_hook = prev_pre_transform_setop_sort_clause_hook;
-	setop_child_tlist_hook = prev_setop_child_tlist_hook;
 	pre_transform_target_entry_hook = prev_pre_transform_target_entry_hook;
 	tle_name_comparison_hook = prev_tle_name_comparison_hook;
 	get_trigger_object_address_hook = prev_get_trigger_object_address_hook;
