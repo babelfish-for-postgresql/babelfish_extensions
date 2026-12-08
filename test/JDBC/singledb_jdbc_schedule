@@ -9,9 +9,6 @@ ignore#!#z_sp_helplogins-vu-cleanup
 ignore#!#BABEL-7351-guest-membership-vu-prepare
 ignore#!#BABEL-7351-guest-membership-vu-verify
 ignore#!#BABEL-7351-guest-membership-vu-cleanup
-# names guest roles and schemas as <db>_guest, which single-db mode does not use
-ignore#!#BABEL-guest-membership
-ignore#!#restrict_guest_schema_create_grant
 
 ignore#!#test_db_collation-vu-prepare
 ignore#!#test_db_collation-vu-verify

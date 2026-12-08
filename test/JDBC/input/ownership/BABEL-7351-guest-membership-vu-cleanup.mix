@@ -1,3 +1,4 @@
+-- tsql
 USE babel_7351_vu_db_off;
 GO
 
@@ -17,4 +18,10 @@ DROP LOGIN babel_7351_vu_l1;
 GO
 
 DROP LOGIN babel_7351_vu_l2;
+GO
+
+-- psql
+SET enable_drop_babelfish_role = true;
+DROP ROLE IF EXISTS babel_7351_vu_other_grantor;
+SET enable_drop_babelfish_role = false;
 GO

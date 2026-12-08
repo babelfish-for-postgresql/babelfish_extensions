@@ -1,3 +1,4 @@
+-- tsql
 USE babel_7351_vu_db_off;
 GO
 
@@ -18,3 +19,21 @@ GO
 
 DROP LOGIN babel_7351_vu_l2;
 GO
+
+-- psql
+SET enable_drop_babelfish_role = true;
+DROP ROLE IF EXISTS babel_7351_vu_other_grantor;
+SET enable_drop_babelfish_role = false;
+GO
+~~WARNING (Code: 0)~~
+
+~~WARNING (Message: role "babel_7351_vu_other_grantor" does not exist, skipping  Server SQLState: 00000)~~
+
+~~WARNING (Code: 0)~~
+
+~~WARNING (Message: role "babel_7351_vu_other_grantor" does not exist, skipping  Server SQLState: 00000)~~
+
+~~WARNING (Code: 0)~~
+
+~~WARNING (Message: role "babel_7351_vu_other_grantor" does not exist, skipping  Server SQLState: 00000)~~
+

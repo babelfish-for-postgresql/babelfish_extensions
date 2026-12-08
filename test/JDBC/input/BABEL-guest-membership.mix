@@ -385,6 +385,213 @@ USE babel_7351_db;
 GO
 
 -- tsql
+-- Give-back on DROP USER and ALTER USER ... WITH LOGIN skips logins that never
+-- act as guest (here the fixed server role securityadmin), so no membership
+-- row is created that REVOKE CONNECT would skip
+USE babel_7351_db;
+GO
+
+GRANT CONNECT TO guest;
+GO
+
+CREATE USER babel_7351_u8 FOR LOGIN securityadmin;
+GO
+
+DROP USER babel_7351_u8;
+GO
+
+CREATE USER babel_7351_u8 FOR LOGIN securityadmin;
+GO
+
+CREATE USER babel_7351_u9 FOR LOGIN babel_7351_l3;
+GO
+
+ALTER USER babel_7351_u8 WITH LOGIN = babel_7351_l4;
+GO
+
+-- psql
+SELECT count(*) AS securityadmin_rows,
+       pg_catalog.pg_has_role('securityadmin', 'babel_7351_db_guest', 'MEMBER') AS securityadmin_member
+FROM pg_catalog.pg_auth_members am
+JOIN pg_catalog.pg_roles r ON r.oid = am.roleid
+JOIN pg_catalog.pg_roles m ON m.oid = am.member
+WHERE r.rolname = 'babel_7351_db_guest' AND m.rolname = 'securityadmin';
+GO
+
+-- tsql
+USE babel_7351_db;
+GO
+
+DROP USER babel_7351_u8;
+GO
+
+DROP USER babel_7351_u9;
+GO
+
+-- A login that is excluded from guest is not given guest back by ALTER USER
+-- ... WITH LOGIN either
+CREATE USER babel_7351_u8 FOR LOGIN securityadmin;
+GO
+
+ALTER USER babel_7351_u8 WITH LOGIN = babel_7351_l3;
+GO
+
+-- psql
+SELECT count(*) AS securityadmin_rows
+FROM pg_catalog.pg_auth_members am
+JOIN pg_catalog.pg_roles r ON r.oid = am.roleid
+JOIN pg_catalog.pg_roles m ON m.oid = am.member
+WHERE r.rolname = 'babel_7351_db_guest' AND m.rolname = 'securityadmin';
+GO
+
+-- tsql
+USE babel_7351_db;
+GO
+
+DROP USER babel_7351_u8;
+GO
+
+-- A guest-disabled database: REVOKE CONNECT removes a stale row (recorded
+-- under a third grantor) of a login that has a user, not only of unmapped logins
+GRANT CONNECT TO guest;
+GO
+
+CREATE USER babel_7351_u7 FOR LOGIN babel_7351_l1;
+GO
+
+-- psql
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'babel_7351_other_grantor') THEN
+    CREATE ROLE babel_7351_other_grantor NOLOGIN;
+  END IF;
+END $$;
+GO
+
+GRANT babel_7351_db_guest TO babel_7351_other_grantor WITH ADMIN OPTION;
+GRANT babel_7351_db_guest TO babel_7351_l1 GRANTED BY babel_7351_other_grantor;
+GO
+
+SELECT count(*) AS stale_rows
+FROM pg_catalog.pg_auth_members am
+JOIN pg_catalog.pg_roles r ON r.oid = am.roleid
+JOIN pg_catalog.pg_roles m ON m.oid = am.member
+WHERE r.rolname = 'babel_7351_db_guest' AND m.rolname = 'babel_7351_l1';
+GO
+
+-- tsql
+USE babel_7351_db;
+GO
+
+REVOKE CONNECT FROM guest;
+GO
+
+-- psql
+SELECT count(*) AS rows_left
+FROM pg_catalog.pg_auth_members am
+JOIN pg_catalog.pg_roles r ON r.oid = am.roleid
+JOIN pg_catalog.pg_roles m ON m.oid = am.member
+WHERE r.rolname = 'babel_7351_db_guest' AND m.rolname = 'babel_7351_l1';
+GO
+
+-- A grant made onward from a login's ADMIN OPTION goes with the login's
+-- membership. Expected, as REVOKE ... CASCADE on PG16: no row is left with
+-- the login as grantor, a role that only had ADMIN through the login loses
+-- its rows (and so do the roles it granted to), a row granted by another
+-- grantor stays, and bbf_role_admin keeps its rows.
+-- tsql
+USE babel_7351_db;
+GO
+
+GRANT CONNECT TO guest;
+GO
+
+-- psql
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'babel_7351_dep1') THEN
+    CREATE ROLE babel_7351_dep1 NOLOGIN;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'babel_7351_dep2') THEN
+    CREATE ROLE babel_7351_dep2 NOLOGIN;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'babel_7351_dep3') THEN
+    CREATE ROLE babel_7351_dep3 NOLOGIN;
+  END IF;
+END $$;
+GO
+
+GRANT babel_7351_db_guest TO babel_7351_l1 WITH ADMIN OPTION;
+GRANT babel_7351_db_guest TO babel_7351_dep1 WITH ADMIN OPTION GRANTED BY babel_7351_l1;
+GRANT babel_7351_db_guest TO babel_7351_dep2 GRANTED BY babel_7351_dep1;
+GRANT babel_7351_db_guest TO babel_7351_dep3 GRANTED BY babel_7351_other_grantor;
+GO
+
+SELECT m.rolname AS member,
+       CASE WHEN g.rolsuper THEN 'superuser' ELSE g.rolname END AS grantor,
+       am.admin_option
+FROM pg_catalog.pg_auth_members am
+JOIN pg_catalog.pg_roles r ON r.oid = am.roleid
+JOIN pg_catalog.pg_roles m ON m.oid = am.member
+JOIN pg_catalog.pg_roles g ON g.oid = am.grantor
+WHERE r.rolname = 'babel_7351_db_guest'
+  AND m.rolname IN ('babel_7351_l1', 'babel_7351_dep1', 'babel_7351_dep2', 'babel_7351_dep3', 'babel_7351_other_grantor')
+ORDER BY 1, 2;
+GO
+
+-- tsql
+USE babel_7351_db;
+GO
+
+REVOKE CONNECT FROM guest;
+GO
+
+-- psql
+SELECT m.rolname AS member,
+       CASE WHEN g.rolsuper THEN 'superuser' ELSE g.rolname END AS grantor,
+       am.admin_option
+FROM pg_catalog.pg_auth_members am
+JOIN pg_catalog.pg_roles r ON r.oid = am.roleid
+JOIN pg_catalog.pg_roles m ON m.oid = am.member
+JOIN pg_catalog.pg_roles g ON g.oid = am.grantor
+WHERE r.rolname = 'babel_7351_db_guest'
+  AND m.rolname IN ('babel_7351_l1', 'babel_7351_dep1', 'babel_7351_dep2', 'babel_7351_dep3', 'babel_7351_other_grantor')
+ORDER BY 1, 2;
+GO
+
+SELECT count(*) FILTER (WHERE g.rolname = 'babel_7351_l1') AS rows_granted_by_l1,
+       count(*) FILTER (WHERE m.rolname = 'babel_7351_l1') AS rows_of_l1
+FROM pg_catalog.pg_auth_members am
+JOIN pg_catalog.pg_roles r ON r.oid = am.roleid
+JOIN pg_catalog.pg_roles m ON m.oid = am.member
+JOIN pg_catalog.pg_roles g ON g.oid = am.grantor
+WHERE r.rolname = 'babel_7351_db_guest';
+GO
+
+SELECT count(*) > 0 AS role_admin_rows_kept
+FROM pg_catalog.pg_auth_members am
+JOIN pg_catalog.pg_roles r ON r.oid = am.roleid
+JOIN pg_catalog.pg_roles m ON m.oid = am.member
+WHERE r.rolname = 'babel_7351_db_guest' AND m.rolname = 'bbf_role_admin';
+GO
+
+-- tsql
+USE babel_7351_db;
+GO
+
+DROP USER babel_7351_u7;
+GO
+
+-- psql
+DROP ROLE babel_7351_dep1;
+DROP ROLE babel_7351_dep2;
+DROP ROLE babel_7351_dep3;
+GO
+
+SET enable_drop_babelfish_role = true;
+DROP ROLE babel_7351_other_grantor;
+SET enable_drop_babelfish_role = false;
+GO
+
+-- tsql
 -- DROP USER guest disables guest, which also removes membership
 GRANT CONNECT TO guest;
 GO
