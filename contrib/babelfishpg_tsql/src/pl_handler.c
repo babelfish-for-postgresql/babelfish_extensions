@@ -27,6 +27,7 @@
 #include "catalog/pg_collation.h"
 #include "catalog/pg_constraint.h"
 #include "catalog/pg_depend.h"
+#include "catalog/pg_inherits.h"
 #include "catalog/pg_language.h"
 #include "catalog/pg_proc.h"
 #include "catalog/pg_type.h"
@@ -3296,6 +3297,139 @@ check_statement_default_names(AlterTableStmt *atstmt, List *default_names)
 }
 
 /*
+ * Forget the stored DEFAULT names of the inheritance children (and
+ * partitions) whose column colname DROP COLUMN on relid removes. This follows
+ * ATExecDropColumn: a child loses the column when the last parent that gives
+ * it goes and it has no local definition; each visit through a dropping
+ * parent takes one off its inheritance count. counts holds those counts for
+ * children already visited (child oid, remaining count) in two lists.
+ */
+static void
+forget_dropped_child_default_names(Oid relid, const char *colname,
+								   LOCKMODE lockmode, List **child_oids,
+								   List **child_counts)
+{
+	List	   *children = find_inheritance_children(relid, lockmode);
+	ListCell   *lc;
+
+	foreach(lc, children)
+	{
+		Oid			child = lfirst_oid(lc);
+		HeapTuple	atttup;
+		Form_pg_attribute att;
+		int			count = -1;
+		bool		islocal;
+		int			pos = 0;
+		ListCell   *olc;
+
+		atttup = SearchSysCacheAttName(child, colname);
+		if (!HeapTupleIsValid(atttup))
+			continue;
+		att = (Form_pg_attribute) GETSTRUCT(atttup);
+		islocal = att->attislocal;
+		foreach(olc, *child_oids)
+		{
+			if (lfirst_oid(olc) == child)
+			{
+				count = list_nth_int(*child_counts, pos);
+				break;
+			}
+			pos++;
+		}
+		if (count < 0)
+		{
+			count = att->attinhcount;
+			*child_oids = lappend_oid(*child_oids, child);
+			*child_counts = lappend_int(*child_counts, count);
+			pos = list_length(*child_oids) - 1;
+		}
+		ReleaseSysCache(atttup);
+
+		if (count == 1 && !islocal)
+		{
+			list_nth_cell(*child_counts, pos)->int_value = 0;
+			delete_default_constraint_name(child, colname);
+			forget_dropped_child_default_names(child, colname, lockmode,
+											   child_oids, child_counts);
+		}
+		else if (count > 0)
+			list_nth_cell(*child_counts, pos)->int_value = count - 1;
+	}
+	list_free(children);
+}
+
+/*
+ * ALTER TABLE without ONLY also changes the defaults of relid's inheritance
+ * children and partitions: SET/DROP DEFAULT reaches every one that has the
+ * column, DROP COLUMN drops the column where it is only inherited, and ADD
+ * COLUMN adds it where it is missing. Forget their stored names for those
+ * columns, as is done for relid itself. Called from both endpoints, before
+ * the ALTER runs, with relid locked; the children get the ALTER's lock.
+ */
+static void
+forget_inherited_default_names(AlterTableStmt *atstmt, Oid relid)
+{
+	LOCKMODE	lockmode;
+	List	   *inheritors = NIL;
+	ListCell   *lc;
+
+	if (babelfish_dump_restore || !OidIsValid(relid) ||
+		atstmt->relation == NULL || !atstmt->relation->inh ||
+		!has_subclass(relid))
+		return;
+
+	lockmode = AlterTableGetLockLevel(atstmt->cmds);
+	foreach(lc, atstmt->cmds)
+	{
+		AlterTableCmd *cmd = (AlterTableCmd *) lfirst(lc);
+		const char *colname = NULL;
+		ListCell   *ilc;
+
+		if (cmd->subtype == AT_DropColumn && cmd->name)
+		{
+			List	   *child_oids = NIL;
+			List	   *child_counts = NIL;
+
+			/* DROP COLUMN IF EXISTS of a missing column does not recurse */
+			if (get_attnum(relid, cmd->name) != InvalidAttrNumber)
+				forget_dropped_child_default_names(relid, cmd->name, lockmode,
+												   &child_oids, &child_counts);
+			list_free(child_oids);
+			list_free(child_counts);
+			continue;
+		}
+		if (cmd->subtype == AT_ColumnDefault)
+			colname = cmd->name;
+		else if (cmd->subtype == AT_AddColumn && cmd->def &&
+				 IsA(cmd->def, ColumnDef))
+			colname = ((ColumnDef *) cmd->def)->colname;
+		if (colname == NULL)
+			continue;
+
+		if (inheritors == NIL)
+			inheritors = find_all_inheritors(relid, lockmode, NULL);
+		foreach(ilc, inheritors)
+		{
+			Oid			child = lfirst_oid(ilc);
+			bool		has_column;
+
+			if (child == relid)
+				continue;
+			has_column = get_attnum(child, colname) != InvalidAttrNumber;
+
+			/*
+			 * SET/DROP DEFAULT replaces the child's default. ADD COLUMN
+			 * merges with an existing column, which keeps its default and
+			 * name; for a missing column only a stale row can be there.
+			 */
+			if (has_column == (cmd->subtype == AT_ColumnDefault))
+				delete_default_constraint_name(child, colname);
+		}
+	}
+	list_free(inheritors);
+}
+
+/*
  * rewrite_default_constraint_cmds
  *
  * PostgreSQL has no named column defaults. Turn ADD CONSTRAINT <n> DEFAULT
@@ -3311,6 +3445,7 @@ rewrite_default_constraint_cmds(AlterTableStmt *atstmt, const char *queryString)
 	List	   *default_names = NIL;	/* parallel to atstmt->cmds */
 	List	   *default_locs = NIL; /* their CONSTRAINT keyword offsets */
 	bool		relevant = false;
+	bool		rewrote_drop = false;
 	int			i;
 
 	if (babelfish_dump_restore || atstmt->objtype != OBJECT_TABLE)
@@ -3372,6 +3507,8 @@ rewrite_default_constraint_cmds(AlterTableStmt *atstmt, const char *queryString)
 	if (!OidIsValid(relid))
 		return;
 
+	/* the children's replaced names must not count as duplicates */
+	forget_inherited_default_names(atstmt, relid);
 	check_statement_default_names(atstmt, default_names);
 
 	i = 0;
@@ -3445,6 +3582,7 @@ rewrite_default_constraint_cmds(AlterTableStmt *atstmt, const char *queryString)
 					cmd->name = colname;
 					cmd->def = NULL;	/* NULL default = DROP DEFAULT */
 					delete_default_constraint_name(relid, colname);
+					rewrote_drop = true;
 					break;
 				}
 			default:
@@ -3453,6 +3591,10 @@ rewrite_default_constraint_cmds(AlterTableStmt *atstmt, const char *queryString)
 	}
 	list_free(default_names);
 	list_free(default_locs);
+
+	/* DROP CONSTRAINT of a default became DROP DEFAULT above */
+	if (rewrote_drop)
+		forget_inherited_default_names(atstmt, relid);
 }
 
 /*
@@ -3466,7 +3608,8 @@ rewrite_default_constraint_cmds(AlterTableStmt *atstmt, const char *queryString)
  *
  * The table is locked (and its ownership checked) first, as on the T-SQL
  * path, so the catalog row is only touched under the ALTER's own lock.
- * Child tables reached by inheritance are not visited.
+ * Child tables reached by inheritance are handled by
+ * forget_inherited_default_names.
  */
 static void
 forget_pg_endpoint_default_names(AlterTableStmt *atstmt)
@@ -3512,6 +3655,9 @@ forget_pg_endpoint_default_names(AlterTableStmt *atstmt)
 
 		delete_default_constraint_name(relid, colname);
 	}
+
+	if (looked_up)
+		forget_inherited_default_names(atstmt, relid);
 }
 
 /*
@@ -5899,13 +6045,33 @@ bbf_ProcessUtility(PlannedStmt *pstmt,
 			break;
 		case T_AlterObjectSchemaStmt:
 			{
+				AlterObjectSchemaStmt *stmt = (AlterObjectSchemaStmt *) parsetree;
+				Oid			default_relid = InvalidOid;
+				char	   *default_old_nspname = NULL;
+
 				/*
 				 * Block SET SCHEMA of TSQL functions/procedures from the PG endpoint.
 				 */
 				if (sql_dialect == SQL_DIALECT_PG && !babelfish_dump_restore && !pltsql_enable_rename_from_pg && !superuser())
-					restrict_alter_object_schema_stmt((AlterObjectSchemaStmt *) parsetree);
+					restrict_alter_object_schema_stmt(stmt);
 
-				break;
+				/* DEFAULT names are keyed on the table's schema */
+				if (!babelfish_dump_restore && stmt->objectType == OBJECT_TABLE &&
+					stmt->relation != NULL)
+				{
+					default_relid = RangeVarGetRelid(stmt->relation, NoLock, true);
+					if (OidIsValid(default_relid))
+						default_old_nspname =
+							get_namespace_name(get_rel_namespace(default_relid));
+				}
+				if (default_old_nspname == NULL)
+					break;
+
+				call_prev_ProcessUtility(pstmt, queryString, readOnlyTree, context,
+										 params, queryEnv, dest, qc);
+				move_default_constraint_names(default_relid, default_old_nspname);
+				pfree(default_old_nspname);
+				return;
 			}
 		case T_RenameStmt:
 			{
@@ -9303,6 +9469,21 @@ bbf_ExecDropStmt(DropStmt *stmt)
 													  schema_name, major_name);
 				}
 				clean_up_bbf_schema_permissions(logicalschema, major_name, false);
+			}
+			else if (stmt->removeType == OBJECT_TABLE)
+			{
+				/*
+				 * The T-SQL cleanup above does not run here: forget the
+				 * DEFAULT names of the table and of the children and
+				 * partitions that go with it. A failed DROP rolls this back.
+				 */
+				List	   *inheritors = find_all_inheritors(address.objectId,
+															 NoLock, NULL);
+				ListCell   *ilc;
+
+				foreach(ilc, inheritors)
+					forget_table_default_names(lfirst_oid(ilc));
+				list_free(inheritors);
 			}
 		}
 	}

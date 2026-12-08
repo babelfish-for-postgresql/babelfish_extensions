@@ -1595,6 +1595,8 @@ column_has_default(Oid relid, const char *attname)
  */
 #define GENERATED_DEFAULT_NAME_PREFIX "DF_"
 
+static bool table_constraint_name_taken(Oid nspoid, const char *key);
+
 static bool
 default_name_is_generated(const char *name, size_t len)
 {
@@ -1760,20 +1762,31 @@ check_default_constraint_name_unused(Oid relid, const char *attname,
 									 const char *nspname, const char *relname,
 									 const char *key)
 {
+	bool		taken;
+
+	lock_constraint_name(get_rel_namespace(relid), key);
+	taken = table_constraint_name_taken(get_rel_namespace(relid), key);
+
+	if (taken || default_name_in_use(nspname, key, relname, attname))
+		report_duplicate_constraint_name(key);
+}
+
+/* Is key the name of a table constraint in nspoid? */
+static bool
+table_constraint_name_taken(Oid nspoid, const char *key)
+{
 	Relation	rel;
 	SysScanDesc scan;
 	ScanKeyData skey[2];
 	HeapTuple	tuple;
 	bool		taken = false;
 
-	lock_constraint_name(get_rel_namespace(relid), key);
-
 	/* NOT NULL counts too: DROP CONSTRAINT would find it first */
 	rel = table_open(ConstraintRelationId, AccessShareLock);
 	ScanKeyInit(&skey[0], Anum_pg_constraint_conname, BTEqualStrategyNumber,
 				F_NAMEEQ, CStringGetDatum(key));
 	ScanKeyInit(&skey[1], Anum_pg_constraint_connamespace, BTEqualStrategyNumber,
-				F_OIDEQ, ObjectIdGetDatum(get_rel_namespace(relid)));
+				F_OIDEQ, ObjectIdGetDatum(nspoid));
 	scan = systable_beginscan(rel, ConstraintNameNspIndexId, true, NULL, 2, skey);
 	while (!taken && HeapTupleIsValid(tuple = systable_getnext(scan)))
 	{
@@ -1788,8 +1801,7 @@ check_default_constraint_name_unused(Oid relid, const char *attname,
 	systable_endscan(scan);
 	table_close(rel, AccessShareLock);
 
-	if (taken || default_name_in_use(nspname, key, relname, attname))
-		report_duplicate_constraint_name(key);
+	return taken;
 }
 
 /* Error out when a new constraint of relid takes a DEFAULT's name. */
@@ -2288,6 +2300,139 @@ delete_default_constraint_name(Oid relid, const char *attname)
 		delete_bbf_ident_mapping(attname, nspname, BBF_IDENT_DEFAULT, relname);
 		pfree(conname);
 	}
+	pfree(nspname);
+	pfree(relname);
+}
+
+/* Number of attributes of relid, dropped ones included; 0 if not found. */
+static AttrNumber
+rel_natts(Oid relid)
+{
+	HeapTuple	tp = SearchSysCache1(RELOID, ObjectIdGetDatum(relid));
+	AttrNumber	result = 0;
+
+	if (HeapTupleIsValid(tp))
+	{
+		result = ((Form_pg_class) GETSTRUCT(tp))->relnatts;
+		ReleaseSysCache(tp);
+	}
+	return result;
+}
+
+/*
+ * Remove every DEFAULT name row of relid, with the long-name rows of its
+ * columns. PostgreSQL-endpoint DROP TABLE calls this, since the T-SQL drop
+ * cleanup does not run there.
+ */
+void
+forget_table_default_names(Oid relid)
+{
+	char	   *nspname;
+	char	   *relname;
+	AttrNumber	natts;
+	AttrNumber	attnum;
+
+	if (babelfish_dump_restore || !default_mapping_keys(relid, &nspname, &relname))
+		return;
+	natts = rel_natts(relid);
+	for (attnum = 1; attnum <= natts; attnum++)
+	{
+		char	   *att = get_attname(relid, attnum, true);
+
+		if (att)
+		{
+			delete_default_constraint_name(relid, att);
+			pfree(att);
+		}
+	}
+	/* rows of columns that are gone */
+	delete_bbf_ident_mapping(NULL, nspname, BBF_IDENT_DEFAULT, relname);
+	pfree(nspname);
+	pfree(relname);
+}
+
+/*
+ * May a DEFAULT moved into nspoid keep the name key? Not when a constraint
+ * or another DEFAULT there has it. Locks the name, as the T-SQL checks do.
+ */
+static bool
+default_name_free(Oid nspoid, const char *nspname, const char *key,
+				  const char *relname, const char *attname)
+{
+	lock_constraint_name(nspoid, key);
+	return !table_constraint_name_taken(nspoid, key) &&
+		!default_name_in_use(nspname, key, relname, attname);
+}
+
+/*
+ * Re-key the DEFAULT name rows of relid after ALTER TABLE ... SET SCHEMA
+ * moved it from old_nspname. A user-given name that a constraint or DEFAULT
+ * in the new schema already has is not kept, since constraint names are
+ * schema-scoped; that default then shows its generated name.
+ */
+void
+move_default_constraint_names(Oid relid, const char *old_nspname)
+{
+	char	   *nspname;
+	char	   *relname;
+	AttrNumber	natts;
+	AttrNumber	attnum;
+
+	if (babelfish_dump_restore || old_nspname == NULL)
+		return;
+	if (!default_mapping_keys(relid, &nspname, &relname))
+		return;
+	if (strcmp(old_nspname, nspname) == 0)
+	{
+		pfree(nspname);
+		pfree(relname);
+		return;
+	}
+
+	/* rows under the new schema are stale and would collide */
+	delete_bbf_ident_mapping(NULL, nspname, BBF_IDENT_DEFAULT, relname);
+
+	natts = rel_natts(relid);
+	for (attnum = 1; attnum <= natts; attnum++)
+	{
+		char	   *att = get_attname(relid, attnum, true);
+		char	   *key;
+		char	   *orig = NULL;
+
+		if (att == NULL)
+			continue;
+		key = lookup_bbf_ident_mapping(att, old_nspname, BBF_IDENT_DEFAULT, relname);
+		if (key == NULL)
+		{
+			pfree(att);
+			continue;
+		}
+		if (strlen(key) >= BBF_ORIGINAL_NAME_LOOKUP_THRESHOLD)
+		{
+			orig = lookup_bbf_ident_mapping(key, old_nspname,
+											BBF_IDENT_CONSTRAINT, relname);
+			delete_bbf_ident_mapping(key, old_nspname,
+									 BBF_IDENT_CONSTRAINT, relname);
+		}
+		delete_bbf_ident_mapping(att, old_nspname, BBF_IDENT_DEFAULT, relname);
+
+		if (column_has_default(relid, att) &&
+			(default_name_is_generated(key, strlen(key)) ||
+			 default_name_free(get_rel_namespace(relid), nspname, key,
+							   relname, att)))
+		{
+			insert_default_constraint_row(nspname, relname, att, key);
+			if (orig)
+				insert_bbf_ident_mapping(key, orig, nspname,
+										 BBF_IDENT_CONSTRAINT, relname);
+		}
+		if (orig)
+			pfree(orig);
+		pfree(key);
+		pfree(att);
+	}
+	/* rows of columns that are gone */
+	delete_bbf_ident_mapping(NULL, old_nspname, BBF_IDENT_DEFAULT, relname);
 	pfree(nspname);
 	pfree(relname);
 }
