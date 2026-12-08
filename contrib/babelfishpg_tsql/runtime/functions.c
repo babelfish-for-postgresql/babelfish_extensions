@@ -2579,9 +2579,11 @@ object_id(PG_FUNCTION_ARGS)
 				 * constraint found there by name is never one.
 				 */
 				if (!strcmp(object_type, "d"))
-					result = lookup_default_constraint_oid(object_name, schema_oid, user_id);
+					result = lookup_default_constraint_oid(object_name,
+														   schema_oid, user_id);
 				else
-					result = tsql_get_constraint_oid(object_name, schema_oid, user_id);
+					result = tsql_get_constraint_oid(object_name, schema_oid,
+													 user_id);
 			}
 			else if (!strcmp(object_type, "af") || !strcmp(object_type, "fn") || !strcmp(object_type, "fs") ||
 					 !strcmp(object_type, "ft") || !strcmp(object_type, "if") || !strcmp(object_type, "p") ||
@@ -2679,8 +2681,15 @@ object_id(PG_FUNCTION_ARGS)
 				result = tsql_get_constraint_oid(object_name, schema_oid, user_id);
 			}
 
+			/*
+			 * DEFAULT constraints last. A miss reads every DEFAULT name row
+			 * of the schema, so its cost is linear in the number of defaults
+			 * in the schema; the mapping index is keyed by column, not by
+			 * name. The same holds for OBJECT_ID(name, 'D').
+			 */
 			if (!OidIsValid(result))
-				result = lookup_default_constraint_oid(object_name, schema_oid, user_id);
+				result = lookup_default_constraint_oid(object_name, schema_oid,
+													   user_id);
 		}
 	}
 
@@ -3037,10 +3046,12 @@ object_name(PG_FUNCTION_ARGS)
 		int			type = OBJECT_TYPE_UNKNOWN;
 		Oid			nspoid = InvalidOid;
 
-		if (get_object_from_pg_attrdef(object_id, user_id, &type, &nspoid, NULL) &&
+		if (get_object_from_pg_attrdef(object_id, user_id, &type, &nspoid,
+									   NULL) &&
 			type == OBJECT_TYPE_DEFAULT_CONSTRAINT)
 		{
-			char	   *name = default_constraint_name_by_oid(object_id, &schema_id);
+			char	   *name = default_constraint_name_by_oid(object_id,
+															  &schema_id);
 
 			if (name)
 				result_text = cstring_to_text(name);
@@ -4174,7 +4185,8 @@ object_schema_name(PG_FUNCTION_ARGS)
 		int			type = OBJECT_TYPE_UNKNOWN;
 		Oid			nspoid = InvalidOid;
 
-		if (get_object_from_pg_attrdef(object_id, user_id, &type, &nspoid, NULL) &&
+		if (get_object_from_pg_attrdef(object_id, user_id, &type, &nspoid,
+									   NULL) &&
 			type == OBJECT_TYPE_DEFAULT_CONSTRAINT)
 			namespace_oid = nspoid;
 	}

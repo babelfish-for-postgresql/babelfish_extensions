@@ -1,11 +1,12 @@
 -- tsql
--- names are the ones the defaults were created with
+-- the names are the ones saved in the prepare step, generated names included:
+-- they are stored text, kept by pg_upgrade and dump/restore
 SELECT s.tabname, s.col,
 	CASE WHEN d.name = s.name THEN 'same' ELSE 'changed' END AS name_kept,
 	CASE WHEN d.is_system_named = 1 AND d.name LIKE 'DF[_]babel[_]6221[_]n[_]t%' THEN 'DF_<table>_<id>' ELSE d.name END AS name,
 	d.is_system_named
-FROM babel_6221_n_saved s
-JOIN sys.default_constraints d ON d.parent_object_id = OBJECT_ID(s.tabname) AND d.parent_column_id = s.col
+FROM babel_6221_n_saved AS s
+JOIN sys.default_constraints AS d ON d.parent_object_id = OBJECT_ID(s.tabname) AND d.parent_column_id = s.col
 ORDER BY 1, 2
 GO
 ~~START~~
@@ -18,13 +19,27 @@ babel_6221_n_t2_renamed#!#1#!#same#!#DF_<table>_<id>#!#1
 ~~END~~
 
 
--- the renamed table's default keeps the old table name, as in T-SQL
-SELECT COUNT(*) FROM sys.default_constraints
-WHERE parent_object_id = OBJECT_ID('babel_6221_n_t2_renamed') AND name LIKE 'DF[_]babel[_]6221[_]n[_]t2[_][0-9]%'
+-- a generated name is frozen at creation: after a table rename it keeps the
+-- old table name, as in T-SQL
+CREATE TABLE babel_6221_n_t3 (a INT DEFAULT 5)
+GO
+
+SELECT d.name INTO babel_6221_n_t3_saved FROM sys.default_constraints AS d WHERE d.parent_object_id = OBJECT_ID('babel_6221_n_t3')
+GO
+~~ROW COUNT: 1~~
+
+
+EXEC sp_rename 'babel_6221_n_t3', 'babel_6221_n_t3_renamed', 'OBJECT'
+GO
+
+SELECT CASE WHEN d.name = s.name THEN 'same' ELSE 'changed' END,
+	CASE WHEN d.name LIKE 'DF[_]babel[_]6221[_]n[_]t3[_][0-9]%' THEN 'DF_<old table>_<id>' ELSE d.name END
+FROM babel_6221_n_t3_saved AS s CROSS JOIN sys.default_constraints AS d
+WHERE d.parent_object_id = OBJECT_ID('babel_6221_n_t3_renamed')
 GO
 ~~START~~
-int
-1
+varchar#!#varchar
+same#!#DF_<old table>_<id>
 ~~END~~
 
 
@@ -89,6 +104,12 @@ int
 
 
 -- table and column renames do not change the names
+SELECT d.parent_column_id AS col, d.name INTO babel_6221_n_before
+FROM sys.default_constraints AS d WHERE d.parent_object_id = OBJECT_ID('babel_6221_n_t1')
+GO
+~~ROW COUNT: 4~~
+
+
 EXEC sp_rename 'babel_6221_n_t1', 'babel_6221_n_t1_renamed', 'OBJECT'
 GO
 
@@ -99,15 +120,9 @@ GO
 ALTER TABLE babel_6221_n_t1_renamed ALTER COLUMN c BIGINT
 GO
 
-UPDATE babel_6221_n_saved SET tabname = 'babel_6221_n_t1_renamed' WHERE tabname = 'babel_6221_n_t1'
-GO
-~~ROW COUNT: 4~~
-
-
-SELECT s.col, CASE WHEN d.name = s.name THEN 'same' ELSE 'changed' END
-FROM babel_6221_n_saved s
-JOIN sys.default_constraints d ON d.parent_object_id = OBJECT_ID(s.tabname) AND d.parent_column_id = s.col
-WHERE s.tabname = 'babel_6221_n_t1_renamed'
+SELECT b.col, CASE WHEN d.name = b.name THEN 'same' ELSE 'changed' END
+FROM babel_6221_n_before AS b
+JOIN sys.default_constraints AS d ON d.parent_object_id = OBJECT_ID('babel_6221_n_t1_renamed') AND d.parent_column_id = b.col
 ORDER BY 1
 GO
 ~~START~~
@@ -158,10 +173,12 @@ IF OBJECT_ID('DF_babel_6221_n_user', 'D') IS NOT NULL
 	ALTER TABLE babel_6221_n_t1_renamed DROP CONSTRAINT DF_babel_6221_n_user
 GO
 
--- the generated names, dropped by the name saved at creation
+-- the generated names, dropped by the name saved before the renames
 DECLARE @sql NVARCHAR(MAX) = ''
-SELECT @sql = @sql + 'ALTER TABLE ' + tabname + ' DROP CONSTRAINT ' + name + '; '
-FROM babel_6221_n_saved WHERE col <> 2
+SELECT @sql = @sql + 'ALTER TABLE babel_6221_n_t1_renamed DROP CONSTRAINT ' + b.name + '; '
+FROM babel_6221_n_before AS b WHERE b.col <> 2
+SELECT @sql = @sql + 'ALTER TABLE babel_6221_n_t2_renamed DROP CONSTRAINT ' + s.name + '; '
+FROM babel_6221_n_saved AS s WHERE s.tabname = 'babel_6221_n_t2_renamed'
 EXEC(@sql)
 GO
 
@@ -968,8 +985,8 @@ ALTER TABLE master_dbo.babel_6221_n_g1 OWNER TO master_dbo;
 GO
 
 -- tsql
-SELECT COL_NAME(parent_object_id, parent_column_id), CASE WHEN name = 'DF_babel_6221_n_g1_' + CAST(object_id AS VARCHAR(11)) THEN 'DF_<table>_<id>' ELSE name END, is_system_named
-FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_n_g1') ORDER BY 1
+SELECT COL_NAME(d.parent_object_id, d.parent_column_id), CASE WHEN d.name = 'DF_babel_6221_n_g1_' + CAST(d.object_id AS VARCHAR(11)) THEN 'DF_<table>_<id>' ELSE d.name END, d.is_system_named
+FROM sys.default_constraints AS d WHERE d.parent_object_id = OBJECT_ID('babel_6221_n_g1') ORDER BY 1
 GO
 ~~START~~
 varchar#!#varchar#!#bit
@@ -978,7 +995,7 @@ b#!#DF_<table>_<id>#!#1
 ~~END~~
 
 
-SELECT COUNT(*) FROM sys.babelfish_identifier_mapping WHERE parent_name = 'babel_6221_n_g1'
+SELECT COUNT(*) FROM sys.babelfish_identifier_mapping AS m WHERE m.parent_name = 'babel_6221_n_g1'
 GO
 ~~START~~
 int
@@ -1015,8 +1032,8 @@ ALTER TABLE master_dbo.babel_6221_n_g2 OWNER TO master_dbo;
 GO
 
 -- tsql
-SELECT SCHEMA_NAME(schema_id), OBJECT_NAME(parent_object_id), COL_NAME(parent_object_id, parent_column_id), CASE WHEN name LIKE 'DF[_]%' THEN 'DF_<table>_<id>' ELSE name END, is_system_named
-FROM sys.default_constraints WHERE parent_object_id IN (OBJECT_ID('babel_6221_n_s.babel_6221_n_g2'), OBJECT_ID('dbo.babel_6221_n_g2'), OBJECT_ID('babel_6221_n_s.babel_6221_n_g2o')) ORDER BY 1, 2, 3
+SELECT SCHEMA_NAME(d.schema_id), OBJECT_NAME(d.parent_object_id), COL_NAME(d.parent_object_id, d.parent_column_id), CASE WHEN d.name LIKE 'DF[_]%' THEN 'DF_<table>_<id>' ELSE d.name END, d.is_system_named
+FROM sys.default_constraints AS d WHERE d.parent_object_id IN (OBJECT_ID('babel_6221_n_s.babel_6221_n_g2'), OBJECT_ID('dbo.babel_6221_n_g2'), OBJECT_ID('babel_6221_n_s.babel_6221_n_g2o')) ORDER BY 1, 2, 3
 GO
 ~~START~~
 varchar#!#varchar#!#varchar#!#varchar#!#bit
@@ -1028,7 +1045,7 @@ dbo#!#babel_6221_n_g2#!#a#!#DF_<table>_<id>#!#1
 ~~END~~
 
 
-SELECT COL_NAME(parent_object_id, parent_column_id) FROM sys.default_constraints WHERE object_id = OBJECT_ID('babel_6221_n_s.babel_6221_n_g2_a', 'D')
+SELECT COL_NAME(d.parent_object_id, d.parent_column_id) FROM sys.default_constraints AS d WHERE d.object_id = OBJECT_ID('babel_6221_n_s.babel_6221_n_g2_a', 'D')
 GO
 ~~START~~
 varchar
@@ -1036,7 +1053,7 @@ a
 ~~END~~
 
 
-SELECT nspname, truncated_identifier_name FROM sys.babelfish_identifier_mapping WHERE parent_name = 'babel_6221_n_g2' ORDER BY 1, 2
+SELECT m.nspname, m.truncated_identifier_name FROM sys.babelfish_identifier_mapping AS m WHERE m.parent_name = 'babel_6221_n_g2' ORDER BY 1, 2
 GO
 ~~START~~
 varchar#!#varchar
@@ -1052,7 +1069,7 @@ GO
 ALTER TABLE babel_6221_n_s.babel_6221_n_g2 DROP CONSTRAINT babel_6221_n_g2_long_default_name_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 GO
 
-SELECT COL_NAME(parent_object_id, parent_column_id) FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_n_s.babel_6221_n_g2') ORDER BY 1
+SELECT COL_NAME(d.parent_object_id, d.parent_column_id) FROM sys.default_constraints AS d WHERE d.parent_object_id = OBJECT_ID('babel_6221_n_s.babel_6221_n_g2') ORDER BY 1
 GO
 ~~START~~
 varchar
@@ -1093,12 +1110,12 @@ ALTER TABLE master_dbo.babel_6221_n_gp DROP COLUMN c;
 GO
 
 -- tsql
-DECLARE @n sys.sysname = (SELECT name FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_n_gp') AND parent_column_id = 2)
+DECLARE @n sys.sysname = (SELECT d.name FROM sys.default_constraints AS d WHERE d.parent_object_id = OBJECT_ID('babel_6221_n_gp') AND d.parent_column_id = 2)
 EXEC('ALTER TABLE babel_6221_n_gp DROP CONSTRAINT ' + @n)
 GO
 
 -- T-SQL DROP CONSTRAINT on the parent dropped the child's default of b too
-SELECT truncated_identifier_name FROM sys.babelfish_identifier_mapping WHERE parent_name = 'babel_6221_n_gc' ORDER BY 1
+SELECT m.truncated_identifier_name FROM sys.babelfish_identifier_mapping AS m WHERE m.parent_name = 'babel_6221_n_gc' ORDER BY 1
 GO
 ~~START~~
 varchar
@@ -1110,8 +1127,8 @@ ALTER TABLE master_dbo.babel_6221_n_gp ALTER COLUMN b SET DEFAULT 12;
 GO
 
 -- tsql
-SELECT COL_NAME(parent_object_id, parent_column_id), CASE WHEN name LIKE 'DF[_]%' THEN 'DF_<table>_<id>' ELSE name END, is_system_named, definition
-FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_n_gc') ORDER BY 1
+SELECT COL_NAME(d.parent_object_id, d.parent_column_id), CASE WHEN d.name LIKE 'DF[_]%' THEN 'DF_<table>_<id>' ELSE d.name END, d.is_system_named, d.definition
+FROM sys.default_constraints AS d WHERE d.parent_object_id = OBJECT_ID('babel_6221_n_gc') ORDER BY 1
 GO
 ~~START~~
 varchar#!#varchar#!#bit#!#nvarchar
@@ -1120,7 +1137,7 @@ b#!#DF_<table>_<id>#!#1#!#12
 ~~END~~
 
 
-SELECT truncated_identifier_name FROM sys.babelfish_identifier_mapping WHERE parent_name = 'babel_6221_n_gc' ORDER BY 1
+SELECT m.truncated_identifier_name FROM sys.babelfish_identifier_mapping AS m WHERE m.parent_name = 'babel_6221_n_gc' ORDER BY 1
 GO
 ~~START~~
 varchar
@@ -1144,7 +1161,7 @@ GO
 
 
 -- tsql
-SELECT COUNT(*) FROM sys.babelfish_identifier_mapping WHERE parent_name IN ('babel_6221_n_gp', 'babel_6221_n_gc')
+SELECT COUNT(*) FROM sys.babelfish_identifier_mapping AS m WHERE m.parent_name IN ('babel_6221_n_gp', 'babel_6221_n_gc')
 GO
 ~~START~~
 int
@@ -1230,7 +1247,7 @@ ALTER TABLE master_dbo.babel_6221_n_gt DROP COLUMN x;
 GO
 
 -- tsql
-SELECT OBJECT_NAME(parent_object_id), name FROM sys.default_constraints WHERE parent_object_id IN (OBJECT_ID('babel_6221_n_gq'), OBJECT_ID('babel_6221_n_gd'))
+SELECT OBJECT_NAME(d.parent_object_id), d.name FROM sys.default_constraints AS d WHERE d.parent_object_id IN (OBJECT_ID('babel_6221_n_gq'), OBJECT_ID('babel_6221_n_gd'))
 GO
 ~~START~~
 varchar#!#varchar
@@ -1238,7 +1255,7 @@ babel_6221_n_gq#!#babel_6221_n_gq_x
 ~~END~~
 
 
-SELECT parent_name, truncated_identifier_name FROM sys.babelfish_identifier_mapping WHERE parent_name IN ('babel_6221_n_gq', 'babel_6221_n_gd') ORDER BY 1
+SELECT m.parent_name, m.truncated_identifier_name FROM sys.babelfish_identifier_mapping AS m WHERE m.parent_name IN ('babel_6221_n_gq', 'babel_6221_n_gd') ORDER BY 1
 GO
 ~~START~~
 varchar#!#varchar
@@ -1271,10 +1288,45 @@ GO
 
 
 -- tsql
-SELECT COUNT(*) FROM sys.babelfish_identifier_mapping WHERE parent_name IN ('babel_6221_n_g5a', 'babel_6221_n_g5b')
+SELECT COUNT(*) FROM sys.babelfish_identifier_mapping AS m WHERE m.parent_name IN ('babel_6221_n_g5a', 'babel_6221_n_g5b')
 GO
 ~~START~~
 int
 0
 ~~END~~
 
+
+-- psql
+-- a T-SQL ALTER stores the generated names of defaults made from the
+-- PostgreSQL endpoint only when it can add a default (ADD COLUMN, ADD DEFAULT)
+CREATE TABLE master_dbo.babel_6221_n_g6 (a INT DEFAULT 1);
+GO
+
+ALTER TABLE master_dbo.babel_6221_n_g6 OWNER TO master_dbo;
+GO
+
+-- tsql
+ALTER TABLE babel_6221_n_g6 ADD CONSTRAINT babel_6221_n_g6_ck CHECK (a > 0)
+GO
+
+SELECT COUNT(*) FROM sys.babelfish_identifier_mapping AS m WHERE m.parent_name = 'babel_6221_n_g6' AND m.pg_catalog_type = 2604
+GO
+~~START~~
+int
+0
+~~END~~
+
+
+ALTER TABLE babel_6221_n_g6 ADD b INT
+GO
+
+SELECT COUNT(*) FROM sys.babelfish_identifier_mapping AS m WHERE m.parent_name = 'babel_6221_n_g6' AND m.pg_catalog_type = 2604
+GO
+~~START~~
+int
+1
+~~END~~
+
+
+DROP TABLE babel_6221_n_g6
+GO

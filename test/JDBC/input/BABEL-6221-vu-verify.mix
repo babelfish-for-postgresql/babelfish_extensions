@@ -112,6 +112,49 @@ prepst#!#exec#!#int|-|p|-|1
 SELECT COUNT(*) FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_vu_r') AND parent_column_id = 1
 GO
 
+-- sp_prepare/sp_execute and sp_prepexec run ADD and DROP of a named DEFAULT;
+-- a prepared ADD run a second time stores the name again
+DECLARE @h INT
+DECLARE @hd INT
+EXEC sp_prepare @h OUTPUT, N'@p INT', N'ALTER TABLE babel_6221_vu_r ADD CONSTRAINT babel_6221_vu_rdf7 DEFAULT 7 FOR a'
+EXEC sp_prepare @hd OUTPUT, N'@p INT', N'ALTER TABLE babel_6221_vu_r DROP CONSTRAINT babel_6221_vu_rdf7'
+EXEC sp_execute @h, 1
+EXEC sp_execute @hd, 1
+EXEC sp_execute @h, 1
+EXEC sp_unprepare @h
+EXEC sp_unprepare @hd
+GO
+
+SELECT d.name, d.is_system_named, d.definition FROM sys.default_constraints AS d
+WHERE d.parent_object_id = OBJECT_ID('babel_6221_vu_r') AND d.parent_column_id = 1
+GO
+
+DECLARE @h INT
+EXEC sp_prepare @h OUTPUT, N'@p INT', N'ALTER TABLE babel_6221_vu_r DROP CONSTRAINT babel_6221_vu_rdf7'
+EXEC sp_execute @h, 1
+EXEC sp_unprepare @h
+GO
+
+SELECT COUNT(*) FROM sys.default_constraints AS d WHERE d.parent_object_id = OBJECT_ID('babel_6221_vu_r') AND d.parent_column_id = 1
+GO
+
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p INT', N'ALTER TABLE babel_6221_vu_r ADD CONSTRAINT babel_6221_vu_rdf8 DEFAULT 8 FOR a', 1
+EXEC sp_unprepare @h
+GO
+
+SELECT d.name, d.is_system_named, d.definition FROM sys.default_constraints AS d
+WHERE d.parent_object_id = OBJECT_ID('babel_6221_vu_r') AND d.parent_column_id = 1
+GO
+
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p INT', N'ALTER TABLE babel_6221_vu_r DROP CONSTRAINT babel_6221_vu_rdf8', 1
+EXEC sp_unprepare @h
+GO
+
+SELECT COUNT(*) FROM sys.default_constraints AS d WHERE d.parent_object_id = OBJECT_ID('babel_6221_vu_r') AND d.parent_column_id = 1
+GO
+
 -- another database: the name used in master may be used again in tempdb, once
 CREATE TABLE babel_6221_vu_db (a INT CONSTRAINT babel_6221_vu_dbdf DEFAULT 1)
 GO
@@ -134,6 +177,55 @@ GO
 USE master
 GO
 
+-- a user database, with its own schema mapping: named and unnamed defaults,
+-- the name used in master, OBJECT_ID, Msg 2714 and DROP CONSTRAINT (guarded,
+-- so that master's table is not touched if the database cannot be created)
+CREATE DATABASE babel_6221_vu_udb
+GO
+
+USE babel_6221_vu_udb
+GO
+
+CREATE TABLE babel_6221_vu_db (a INT CONSTRAINT babel_6221_vu_dbdf DEFAULT 4, b INT DEFAULT 5)
+GO
+
+SELECT COL_NAME(d.parent_object_id, d.parent_column_id) AS col,
+	CASE WHEN d.name = 'DF_babel_6221_vu_db_' + CAST(d.object_id AS VARCHAR(11)) THEN 'DF_<table>_<id>' ELSE d.name END AS name,
+	d.is_system_named, SCHEMA_NAME(d.schema_id) AS sch
+FROM sys.default_constraints AS d WHERE d.parent_object_id = OBJECT_ID('babel_6221_vu_db') ORDER BY 1
+GO
+
+SELECT CASE WHEN OBJECT_ID('babel_6221_vu_dbdf', 'D') = d.object_id THEN 'found' ELSE 'not found' END,
+	CASE WHEN OBJECT_ID('dbo.babel_6221_vu_dbdf') = d.object_id THEN 'found' ELSE 'not found' END
+FROM sys.default_constraints AS d WHERE d.parent_object_id = OBJECT_ID('babel_6221_vu_db') AND d.parent_column_id = 1
+GO
+
+CREATE TABLE babel_6221_vu_db2 (a INT CONSTRAINT babel_6221_vu_dbdf DEFAULT 6)
+GO
+
+IF DB_NAME() = 'babel_6221_vu_udb'
+	ALTER TABLE babel_6221_vu_db DROP CONSTRAINT babel_6221_vu_dbdf
+GO
+
+DECLARE @n sys.sysname = (SELECT d.name FROM sys.default_constraints AS d WHERE d.parent_object_id = OBJECT_ID('babel_6221_vu_db'))
+IF DB_NAME() = 'babel_6221_vu_udb'
+	EXEC('ALTER TABLE babel_6221_vu_db DROP CONSTRAINT ' + @n)
+GO
+
+SELECT COUNT(*) FROM sys.default_constraints AS d WHERE d.parent_object_id = OBJECT_ID('babel_6221_vu_db')
+GO
+
+IF DB_NAME() = 'babel_6221_vu_udb'
+	DROP TABLE babel_6221_vu_db
+GO
+
+USE master
+GO
+
+DROP DATABASE babel_6221_vu_udb
+GO
+
+-- master's default of the same name is still there
 SELECT COUNT(*) FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_vu_db')
 GO
 
