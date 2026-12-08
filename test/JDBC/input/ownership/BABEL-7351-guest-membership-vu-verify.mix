@@ -43,5 +43,26 @@ SELECT pg_catalog.pg_has_role('babel_7351_vu_l1', 'babel_7351_vu_db_off_guest', 
 GO
 
 -- tsql
+-- Revoke where guest was enabled before the upgrade: removes the
+-- membership whatever grantor it was recorded with
+USE babel_7351_vu_db_on;
+GO
+
+REVOKE CONNECT FROM guest;
+GO
+
+-- psql
+SELECT pg_catalog.pg_has_role('babel_7351_vu_l1', 'babel_7351_vu_db_on_guest', 'MEMBER') AS l1_on;
+GO
+
+-- psql
+SELECT count(*) AS rows_left
+FROM pg_catalog.pg_auth_members am
+JOIN pg_catalog.pg_roles r ON r.oid = am.roleid
+JOIN pg_catalog.pg_roles m ON m.oid = am.member
+WHERE r.rolname = 'babel_7351_vu_db_on_guest' AND m.rolname = 'babel_7351_vu_l1';
+GO
+
+-- tsql
 USE master;
 GO

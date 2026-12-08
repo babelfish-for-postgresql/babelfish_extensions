@@ -853,7 +853,9 @@ CREATE OR REPLACE VIEW information_schema_tsql.routines AS
 GRANT SELECT ON information_schema_tsql.routines TO PUBLIC;
 
 -- Logins act as guest only in databases where guest may connect. Revoke guest
--- membership from logins in databases where guest is disabled. This is a
+-- membership from logins in databases where guest is disabled. Windows logins
+-- in guest-enabled databases keep their pre-upgrade membership by design; the
+-- helper only removes membership where guest is disabled. This is a
 -- temporary procedure which is called once during upgrade.
 CREATE OR REPLACE PROCEDURE sys.babelfish_revoke_guest_from_logins_where_disabled()
 LANGUAGE C

@@ -3460,6 +3460,23 @@ is_babelfish_guest_schema(const char *physical_schema_name)
 }
 
 /*
+ * is_bbf_internal_subcommand
+ *		True for Babelfish's own internal statements: a utility subcommand
+ *		running as bbf_role_admin. Both conditions are required: a user can
+ *		reach subcommand context (e.g. CREATE SCHEMA ... GRANT) with arbitrary
+ *		arguments, but cannot run as bbf_role_admin.
+ *
+ *		Look bbf_role_admin up with missing_ok: upgrades from versions before
+ *		4.0.0 run before bbf_role_admin exists.
+ */
+static bool
+is_bbf_internal_subcommand(ProcessUtilityContext context)
+{
+	return context == PROCESS_UTILITY_SUBCOMMAND &&
+		GetUserId() == get_role_oid(BABELFISH_ROLEADMIN, true);
+}
+
+/*
  * check_restrict_guest_schema_create_grant
  *		Error out if a GRANT would give CREATE (or ALL PRIVILEGES) on a
  *		Babelfish guest schema to anyone, unless the caller is a superuser,
@@ -3492,8 +3509,7 @@ check_restrict_guest_schema_create_grant(GrantStmt *grant,
 		superuser() ||
 		creating_extension ||
 		babelfish_dump_restore ||
-		(context == PROCESS_UTILITY_SUBCOMMAND &&
-		 GetUserId() == get_role_oid(BABELFISH_ROLEADMIN, true)))
+		is_bbf_internal_subcommand(context))
 		return;
 
 	if (grant->privileges == NIL)
@@ -5709,6 +5725,32 @@ bbf_ProcessUtility(PlannedStmt *pstmt,
 				 */
 				if (sql_dialect == SQL_DIALECT_PG && !babelfish_dump_restore && !pltsql_enable_rename_from_pg && !superuser())
 					restrict_rename_stmt(stmt);
+
+				/*
+				 * Renaming a guest schema would hide it from the name based
+				 * check in check_restrict_guest_schema_create_grant(). The
+				 * PG dialect already blocks renaming T-SQL schemas, but only
+				 * after the rename ran and only for sql_dialect = postgres,
+				 * so block it here whatever the dialect is. The guest schema
+				 * is identified through babelfish_namespace_ext, not by name.
+				 *
+				 * Babelfish's own renames are exempt, as for GRANT:
+				 * ALTER DATABASE ... MODIFY NAME and sp_renamedb rename the
+				 * database's schemas, including its guest schema, as a
+				 * subcommand run by bbf_role_admin.
+				 */
+				if (restrict_guest_schema_create_grant &&
+					stmt->renameType == OBJECT_SCHEMA &&
+					!superuser() &&
+					!creating_extension &&
+					!babelfish_dump_restore &&
+					!is_bbf_internal_subcommand(context) &&
+					is_babelfish_guest_schema(stmt->subname))
+					ereport(ERROR,
+							(errcode(ERRCODE_INSUFFICIENT_PRIVILEGE),
+							 errmsg("permission denied to rename Babelfish guest schema \"%s\"",
+									stmt->subname),
+							 errhint("Only a superuser can rename a Babelfish guest schema while babelfishpg_tsql.restrict_guest_schema_create_grant is on.")));
 
 				if (prev_ProcessUtility)
 					prev_ProcessUtility(pstmt, queryString, readOnlyTree, context,

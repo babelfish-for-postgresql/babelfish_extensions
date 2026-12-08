@@ -3136,6 +3136,34 @@ alter_user_can_connect(bool is_grant, char *user_name, char *db_name)
 				 errmsg("Cannot find the user \"%s\", because it does not exist or you do not have permission.", user_name)));
 
 	/*
+	 * Read the current value so we can skip the membership update when
+	 * user_can_connect does not change (e.g. GRANT CONNECT run twice).
+	 * Duplicate grants would create extra pg_auth_members rows with a
+	 * different grantor, which has caused dump-ordering failures on MVU.
+	 */
+	{
+		bool		is_null;
+		Datum		old_val = heap_getattr(usertuple,
+									   Anum_bbf_authid_user_ext_user_can_connect,
+									   bbf_authid_user_ext_dsc, &is_null);
+		int32		old_connect = is_null ? -1 : DatumGetInt32(old_val);
+		int32		new_connect = is_grant ? 1 : 0;
+
+		if (old_connect == new_connect && strcmp(user_name, GUEST) == 0)
+		{
+			/*
+			 * Only skip a repeated same-state GRANT/REVOKE CONNECT on guest,
+			 * to avoid creating duplicate membership rows. Non-guest
+			 * principals intentionally still run the full path below, which
+			 * prevents membership drift for them.
+			 */
+			table_endscan(tblscan);
+			table_close(bbf_authid_user_ext_rel, RowExclusiveLock);
+			return;
+		}
+	}
+
+	/*
 	 * Update the column user_can_connect to 1 in case of GRANT and to 0 in
 	 * case of REVOKE
 	 */
