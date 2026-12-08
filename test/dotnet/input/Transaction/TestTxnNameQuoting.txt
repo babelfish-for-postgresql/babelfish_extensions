@@ -61,20 +61,6 @@ txn#!#rollback#!#read committed tran
 select @@trancount;
 select c1 from txnquote_t order by c1;
 
-# A character outside the BMP counts as two of the 32 UTF-16 code units
-txn#!#begin#!#😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀
-insert into txnquote_t values(12);
-txn#!#savepoint#!#😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀
-insert into txnquote_t values(13);
-txn#!#rollback#!#😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀
-txn#!#commit
-select @@trancount;
-select c1 from txnquote_t order by c1;
-txn#!#begin#!#😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀
-select @@trancount;
-txn#!#begin#!#a😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀
-select @@trancount;
-
 # Names longer than 32 characters are rejected
 txn#!#begin#!#xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 select @@trancount;

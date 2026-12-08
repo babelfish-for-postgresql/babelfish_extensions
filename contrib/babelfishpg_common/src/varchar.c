@@ -45,7 +45,6 @@
 #include "varchar.h"
 
 int			TsqlUTF8LengthInUTF16(const void *vin, int len);
-int			TsqlUTF8ClipLenInUTF16(const void *vin, int len, int max_units);
 void		TsqlCheckUTF16Length_varchar(const char *s_data, int32 len, int32 maxlen, bool isExplicit);
 void		TsqlCheckUTF16Length_bpchar(const char *s, int32 len, int32 maxlen, int charlen, bool isExplicit);
 void		TsqlCheckUTF16Length_bpchar_input(const char *s, int32 len, int32 maxlen, int charlen);
@@ -392,41 +391,6 @@ TsqlUTF8LengthInUTF16(const void *vin, int len)
 	}
 
 	return result;
-}
-
-/*
- * TsqlUTF8ClipLenInUTF16 - byte length of the longest prefix of a UTF8 string
- * 							 that fits in max_units 16-bit units. A code point
- * 							 that needs a surrogate pair is dropped whole if
- * 							 only one unit is left.
- */
-int
-TsqlUTF8ClipLenInUTF16(const void *vin, int len, int max_units)
-{
-	const unsigned char *in = vin;
-	int			units = 0;
-	int			i;
-	int			consumed;
-	int32_t		code;
-
-	for (i = 0; i < len;)
-	{
-		code = GetUTF8CodePoint(&in[i], len - i, &consumed);
-
-		/* Check that this is a valid code point */
-		if ((code > 0xD800 && code < 0xE000) || code < 0x0001 || code > 0x10FFFF)
-			ereport(ERROR,
-					(errcode(ERRCODE_DATA_EXCEPTION),
-					 errmsg("invalid Unicode code point 0x%x", code)));
-
-		units += (code <= 0xFFFF) ? 1 : 2;
-		if (units > max_units)
-			break;
-
-		i += consumed;
-	}
-
-	return i;
 }
 
 static inline void

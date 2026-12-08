@@ -25,7 +25,7 @@ int
 ~~END~~
 
 
--- Multibyte names are limited and truncated by UTF-16 code units, not bytes
+-- Multibyte names are limited and truncated by characters, not bytes
 BEGIN TRANSACTION ééééééééééééééééééééééééééééééééé;
 GO
 ~~ERROR (Code: 33557097)~~
@@ -52,79 +52,6 @@ INSERT INTO TestTxnName VALUES(1);
 SAVE TRAN @txnName;
 INSERT INTO TestTxnName VALUES(2);
 ROLLBACK TRAN [a中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中];
-SELECT @@trancount, C1 FROM TestTxnName ORDER BY C1;
-ROLLBACK TRAN;
-GO
-~~ROW COUNT: 1~~
-
-~~ROW COUNT: 1~~
-
-~~START~~
-int#!#int
-1#!#1
-~~END~~
-
-
--- A character outside the BMP counts as two UTF-16 code units
-BEGIN TRAN [😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀];
-SELECT @@trancount;
-ROLLBACK TRAN [😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀];
-GO
-~~START~~
-int
-1
-~~END~~
-
-
-BEGIN TRAN [😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀];
-GO
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: Transaction name length 34 above limit 32)~~
-
-
-SAVE TRAN [a😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀];
-GO
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: Transaction name length 33 above limit 32)~~
-
-
-SELECT @@trancount;
-GO
-~~START~~
-int
-0
-~~END~~
-
-
-DECLARE @spName nvarchar(100) = REPLICATE(N'😀', 20);
-DECLARE @rbName nvarchar(100) = REPLICATE(N'😀', 16);
-BEGIN TRAN;
-INSERT INTO TestTxnName VALUES(1);
-SAVE TRAN @spName;
-INSERT INTO TestTxnName VALUES(2);
-ROLLBACK TRAN @rbName;
-SELECT @@trancount, C1 FROM TestTxnName ORDER BY C1;
-ROLLBACK TRAN;
-GO
-~~ROW COUNT: 1~~
-
-~~ROW COUNT: 1~~
-
-~~START~~
-int#!#int
-1#!#1
-~~END~~
-
-
-DECLARE @spName nvarchar(100) = N'a' + REPLICATE(N'😀', 20);
-DECLARE @rbName nvarchar(100) = N'a' + REPLICATE(N'😀', 16);
-BEGIN TRAN;
-INSERT INTO TestTxnName VALUES(1);
-SAVE TRAN @spName;
-INSERT INTO TestTxnName VALUES(2);
-ROLLBACK TRAN @rbName;
 SELECT @@trancount, C1 FROM TestTxnName ORDER BY C1;
 ROLLBACK TRAN;
 GO
