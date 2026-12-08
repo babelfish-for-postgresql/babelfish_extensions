@@ -866,6 +866,49 @@ CALL sys.babelfish_revoke_guest_from_logins_where_disabled();
 -- Drop this procedure after it gets executed once.
 DROP PROCEDURE sys.babelfish_revoke_guest_from_logins_where_disabled();
 
+-- Before babelfishpg_tsql.restrict_guest_schema_create_grant existed, any member
+-- of a guest role (the guest schema owner) could GRANT CREATE on the guest
+-- schema to any role or to PUBLIC. Such ACL entries survive the upgrade, so
+-- remove CREATE on the guest schema of every database, built-in databases
+-- included, from every grantee except the ones Babelfish grants it to by
+-- design: superusers, sysadmin, bbf_role_admin and the database's own dbo,
+-- db_owner and db_ddladmin. The guest role itself keeps its ownership, so it
+-- can still grant other privileges on the schema. The guest schema is
+-- identified through the Babelfish catalog (logical name 'guest'), which
+-- covers both <db>_guest and the single-db name 'guest'. The upgrade runs as
+-- a superuser, so the REVOKE acts as the schema owner.
+DO $$
+DECLARE
+    r RECORD;
+BEGIN
+    FOR r IN
+        SELECT DISTINCT n.oid AS nsp_oid, n.nspname AS schema_name, a.grantee AS grantee_oid
+        FROM sys.babelfish_namespace_ext ext
+        JOIN sys.babelfish_sysdatabases db ON db.dbid = ext.dbid
+        JOIN pg_catalog.pg_namespace n ON n.nspname::pg_catalog.text COLLATE "C" = ext.nspname::pg_catalog.text COLLATE "C"
+        CROSS JOIN LATERAL pg_catalog.aclexplode(n.nspacl) a
+        WHERE ext.orig_name::pg_catalog.text COLLATE "C" = 'guest'
+          AND a.privilege_type = 'CREATE'
+          AND (a.grantee = 0 OR NOT EXISTS (
+                SELECT 1 FROM pg_catalog.pg_roles g
+                WHERE g.oid = a.grantee
+                  AND (g.rolsuper
+                       OR g.rolname IN ('sysadmin', 'bbf_role_admin')
+                       OR g.rolname IN (
+                            SELECT ue.rolname FROM sys.babelfish_authid_user_ext ue
+                            WHERE ue.database_name::pg_catalog.text COLLATE "C" = db.name::pg_catalog.text COLLATE "C"
+                              AND ue.orig_username::pg_catalog.text COLLATE "C" IN ('dbo', 'db_owner', 'db_ddladmin')))))
+    LOOP
+        IF r.grantee_oid = 0 THEN
+            EXECUTE format('REVOKE CREATE ON SCHEMA %I FROM PUBLIC CASCADE', r.schema_name);
+        ELSE
+            EXECUTE format('REVOKE CREATE ON SCHEMA %I FROM %I CASCADE', r.schema_name,
+                           (SELECT rolname FROM pg_catalog.pg_roles WHERE oid = r.grantee_oid));
+        END IF;
+    END LOOP;
+END
+$$;
+
 -- Drops the temporary procedure used by the upgrade script.
 -- Please have this be one of the last statements executed in this upgrade script.
 DROP PROCEDURE sys.babelfish_drop_deprecated_object(varchar, varchar, varchar, varchar);

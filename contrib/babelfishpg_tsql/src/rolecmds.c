@@ -77,6 +77,7 @@ static void drop_bbf_authid_user_ext_by_rolname(const char *rolname);
 static void grant_guests_to_login(const char *login);
 static bool login_is_excluded_from_guest(Oid roleid, const char *rolname);
 static void lock_guest_role_for_db(const char *db_name);
+static void grant_guest_back_to_login(const char *login);
 static bool has_user_in_db(const char *login, char **db_name);
 static void validateNetBIOS(char *netbios);
 static void validateFQDN(char *fqdn);
@@ -465,10 +466,7 @@ drop_bbf_authid_user_ext(ObjectAccessType access,
 			/* Grant guest user to login if it's mapped user is being dropped. */
 			if (strlen(login) > 0)
 			{
-				/* Serialize with GRANT/REVOKE CONNECT on guest */
-				lock_guest_role_for_db(get_cur_db_name());
-				if (guest_has_dbaccess(get_cur_db_name()))
-					grant_revoke_role_to_login(login, get_guest_role_name(get_cur_db_name()), NULL, true);
+				grant_guest_back_to_login(login);
 			}
 		}
 		CatalogTupleDelete(bbf_authid_user_ext_rel,
@@ -564,6 +562,33 @@ lock_guest_role_for_db(const char *db_name)
 	if (OidIsValid(guest_oid))
 		LockSharedObject(AuthIdRelationId, guest_oid, 0, ShareUpdateExclusiveLock);
 	pfree(guest_role);
+}
+
+/*
+ * grant_guest_back_to_login
+ * A login whose user in the current database is going away acts as guest there
+ * again, if guest may connect. Logins that never act as guest (sa,
+ * bbf_role_admin, fixed server roles except sysadmin) are skipped, so that no
+ * membership row is created that a later revoke of the guest role would not
+ * remove.
+ */
+static void
+grant_guest_back_to_login(const char *login)
+{
+	const char *db_name = get_cur_db_name();
+
+	if (login_is_excluded_from_guest(get_role_oid(login, true), login))
+		return;
+
+	/* Serialize with GRANT/REVOKE CONNECT on guest */
+	lock_guest_role_for_db(db_name);
+	if (guest_has_dbaccess(db_name))
+	{
+		char	   *guest_role = get_guest_role_name(db_name);
+
+		grant_revoke_role_to_login(login, guest_role, NULL, true);
+		pfree(guest_role);
+	}
 }
 
 static void
@@ -731,47 +756,163 @@ grant_revoke_role_to_login(const char* login, const char *role_name, const char 
 	pfree(query.data);
 }
 
+static int
+guest_oid_cmp(const void *a, const void *b)
+{
+	Oid			x = *(const Oid *) a;
+	Oid			y = *(const Oid *) b;
+
+	return (x > y) - (x < y);
+}
+
 /*
- * revoke_guest_membership_for_login
- * Remove every pg_auth_members row that makes login_oid a member of
- * guest_role_oid, whoever the grantor is. A REVOKE only removes the row of one
- * grantor, and the rows that must go can be recorded under bbf_role_admin, the
- * bootstrap superuser (grants made before APG16 stored no grantor) or any
- * other role. This works on the catalog directly, like DelRoleMems, so it
- * does not depend on the current user being able to act as a grantor. Rows of
- * other members, and bbf_role_admin's own admin rows on the role, are left
- * alone. The caller must hold the lock on the guest role
- * (lock_guest_role_for_db).
+ * revoke_guest_membership_for_logins
+ * Remove every pg_auth_members row that makes one of login_oids a member of
+ * guest_role_oid, whoever the grantor is, scanning the memberships of the
+ * guest role once. A REVOKE only removes the row of one grantor, and the rows
+ * that must go can be recorded under bbf_role_admin, the bootstrap superuser
+ * (grants made before APG16 stored no grantor) or any other role. This works
+ * on the catalog directly, like DelRoleMems, so it does not depend on the
+ * current user being able to act as a grantor.
+ *
+ * Rows that depend on the removed ones go too, as REVOKE ... CASCADE would
+ * remove them: a row whose grantor is one of the logins, and, repeatedly,
+ * rows granted by a role (not a superuser) that loses its last ADMIN OPTION on
+ * the guest role this way. A plain REVOKE (RESTRICT) would fail with
+ * "dependent privileges exist" here, which an internal cleanup cannot
+ * surface, and leaving the rows would leave a grantor that no longer holds
+ * ADMIN. Rows of bbf_role_admin and rows of other members that do not depend
+ * on the removed ones are left alone.
+ *
+ * Each login is locked like DROP ROLE locks it (and skipped if it is gone),
+ * so that a concurrent DROP LOGIN cannot delete a row under this scan.
+ * The caller must hold the lock on the guest role (lock_guest_role_for_db).
  */
 static void
-revoke_guest_membership_for_login(Oid login_oid, Oid guest_role_oid)
+revoke_guest_membership_for_logins(List *login_oids, Oid guest_role_oid)
 {
 	Relation	authmem_rel;
 	CatCList   *memlist;
+	Oid		   *logins;
+	int			nlogins = 0;
 	int			i;
+	ListCell   *lc;
+	bool	   *del;
+	Oid			admin_oid;
+	bool		changed;
 
-	if (!OidIsValid(login_oid) || !OidIsValid(guest_role_oid))
+	if (!OidIsValid(guest_role_oid) || login_oids == NIL)
 		return;
+
+	logins = palloc(sizeof(Oid) * list_length(login_oids));
+	foreach(lc, login_oids)
+	{
+		Oid			login_oid = lfirst_oid(lc);
+
+		if (!OidIsValid(login_oid))
+			continue;
+
+		/* Same lock DROP ROLE takes, before reading the catalog */
+		LockSharedObject(AuthIdRelationId, login_oid, 0, ShareUpdateExclusiveLock);
+		if (!SearchSysCacheExists1(AUTHOID, ObjectIdGetDatum(login_oid)))
+			continue;
+		logins[nlogins++] = login_oid;
+	}
+
+	if (nlogins == 0)
+	{
+		pfree(logins);
+		return;
+	}
+	qsort(logins, nlogins, sizeof(Oid), guest_oid_cmp);
+
+	admin_oid = get_role_oid(BABELFISH_ROLEADMIN, true);
 
 	authmem_rel = table_open(AuthMemRelationId, RowExclusiveLock);
 	memlist = SearchSysCacheList1(AUTHMEMROLEMEM, ObjectIdGetDatum(guest_role_oid));
+	del = palloc0(sizeof(bool) * (memlist->n_members + 1));
+
+	/* Rows of the logins, and rows they granted onward */
+	for (i = 0; i < memlist->n_members; i++)
+	{
+		Form_pg_auth_members form = (Form_pg_auth_members) GETSTRUCT(&memlist->members[i]->tuple);
+
+		if (form->roleid != guest_role_oid)
+			continue;
+		if (bsearch(&form->member, logins, nlogins, sizeof(Oid), guest_oid_cmp) != NULL)
+			del[i] = true;
+		else if (form->member != admin_oid &&
+				 bsearch(&form->grantor, logins, nlogins, sizeof(Oid), guest_oid_cmp) != NULL)
+			del[i] = true;
+	}
+
+	/* Rows granted by a role that lost its last ADMIN OPTION */
+	do
+	{
+		changed = false;
+
+		for (i = 0; i < memlist->n_members; i++)
+		{
+			Form_pg_auth_members form = (Form_pg_auth_members) GETSTRUCT(&memlist->members[i]->tuple);
+			int			k;
+			bool		had_admin = false;
+			bool		has_admin = false;
+
+			if (del[i] || form->roleid != guest_role_oid ||
+				form->member == admin_oid ||
+				!OidIsValid(form->grantor) || superuser_arg(form->grantor))
+				continue;
+
+			/* Does the grantor still hold ADMIN, and did it before? */
+			for (k = 0; k < memlist->n_members; k++)
+			{
+				Form_pg_auth_members g = (Form_pg_auth_members) GETSTRUCT(&memlist->members[k]->tuple);
+
+				if (g->roleid != guest_role_oid || g->member != form->grantor ||
+					!g->admin_option)
+					continue;
+				had_admin = true;
+				if (!del[k])
+					has_admin = true;
+			}
+
+			if (had_admin && !has_admin)
+			{
+				del[i] = true;
+				changed = true;
+			}
+		}
+	} while (changed);
 
 	for (i = 0; i < memlist->n_members; i++)
 	{
 		HeapTuple	authmem_tuple = &memlist->members[i]->tuple;
-		Form_pg_auth_members authmem_form = (Form_pg_auth_members) GETSTRUCT(authmem_tuple);
+		Form_pg_auth_members form = (Form_pg_auth_members) GETSTRUCT(authmem_tuple);
 
-		if (authmem_form->roleid != guest_role_oid ||
-			authmem_form->member != login_oid)
+		if (!del[i])
 			continue;
 
-		deleteSharedDependencyRecordsFor(AuthMemRelationId, authmem_form->oid, 0);
+		deleteSharedDependencyRecordsFor(AuthMemRelationId, form->oid, 0);
 		CatalogTupleDelete(authmem_rel, &authmem_tuple->t_self);
 	}
 
+	pfree(del);
+	pfree(logins);
 	ReleaseSysCacheList(memlist);
 	table_close(authmem_rel, NoLock);
 	CommandCounterIncrement();
+}
+
+/*
+ * revoke_guest_membership_for_login
+ * Single-login form of revoke_guest_membership_for_logins.
+ */
+static void
+revoke_guest_membership_for_login(Oid login_oid, Oid guest_role_oid)
+{
+	if (!OidIsValid(login_oid))
+		return;
+	revoke_guest_membership_for_logins(list_make1_oid(login_oid), guest_role_oid);
 }
 
 /*
@@ -858,12 +999,19 @@ apply_guest_membership_for_logins(const char *db_name, bool is_grant,
 		if (login_is_excluded_from_guest(roleid, login))
 			continue;
 
-		/* A login with a user in db_name never acts as guest there */
-		user = get_authid_user_ext_physical_name(db_name, login);
-		if (user != NULL)
+		/*
+		 * A login with a user in db_name never acts as guest there, so it is
+		 * not granted the guest role. A revoke still covers it: a stale row
+		 * (any grantor) must go whether or not the login has a user now.
+		 */
+		if (is_grant)
 		{
-			pfree(user);
-			continue;
+			user = get_authid_user_ext_physical_name(db_name, login);
+			if (user != NULL)
+			{
+				pfree(user);
+				continue;
+			}
 		}
 
 		logins = lappend(logins, pstrdup(login));
@@ -874,10 +1022,14 @@ apply_guest_membership_for_logins(const char *db_name, bool is_grant,
 
 	if (!is_grant)
 	{
-		/* Remove the membership rows whoever granted them */
+		/* Remove the membership rows whoever granted them, in one scan */
+		List	   *login_oids = NIL;
+
 		foreach(lc, logins)
-			revoke_guest_membership_for_login(get_role_oid((char *) lfirst(lc), true),
-											  guest_role_oid);
+			login_oids = lappend_oid(login_oids,
+									 get_role_oid((char *) lfirst(lc), true));
+		revoke_guest_membership_for_logins(login_oids, guest_role_oid);
+		list_free(login_oids);
 	}
 	else
 	{
@@ -2106,9 +2258,7 @@ alter_bbf_authid_user_ext(AlterRoleStmt *stmt)
 			 * Now grant guest user to old login as it's mapped user is being
 			 * removed, if guest is enabled in this database.
 			 */
-			lock_guest_role_for_db(get_cur_db_name());
-			if (guest_has_dbaccess(get_cur_db_name()))
-				grant_revoke_role_to_login(old_login_name, get_guest_role_name(get_cur_db_name()), NULL, true);
+			grant_guest_back_to_login(old_login_name);
 		}
 
 		/* Revoke guest user from new login as login now has a mapped user in current database. */

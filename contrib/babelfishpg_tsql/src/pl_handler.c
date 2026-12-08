@@ -3429,13 +3429,19 @@ store_alter_table_constraint_original_names(AlterTableStmt *atstmt,
  *		Returns true if the given physical schema name is the guest schema of
  *		a Babelfish database (master_guest, tempdb_guest, msdb_guest and the
  *		guest schema of every user database, in multi-db and single-db mode).
+ *
+ *		The guest schema is identified by what is stored in
+ *		babelfish_namespace_ext (a registered database and the logical schema
+ *		name "guest"), not by a name derived from the current migration_mode.
+ *		A user database created in single-db mode keeps its schema named
+ *		"guest" after the cluster switches to multi-db, where the derived name
+ *		would be <db>_guest.
  */
 static bool
 is_babelfish_guest_schema(const char *physical_schema_name)
 {
 	int16		dbid;
-	char	   *dbname;
-	char	   *guest_schema;
+	const char *logical_name;
 	bool		result;
 
 	if (physical_schema_name == NULL ||
@@ -3447,15 +3453,12 @@ is_babelfish_guest_schema(const char *physical_schema_name)
 	if (!DbidIsValid(dbid))
 		return false;
 
-	dbname = get_db_name(dbid);
-	if (dbname == NULL)
+	logical_name = get_logical_schema_name(physical_schema_name, true);
+	if (logical_name == NULL)
 		return false;
 
-	guest_schema = get_guest_schema_name(dbname);
-	result = (strcmp(guest_schema, physical_schema_name) == 0);
-
-	pfree(guest_schema);
-	pfree(dbname);
+	result = (pg_strcasecmp(logical_name, "guest") == 0);
+	pfree((char *) logical_name);
 	return result;
 }
 

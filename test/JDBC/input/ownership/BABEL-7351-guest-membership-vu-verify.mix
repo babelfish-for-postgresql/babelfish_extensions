@@ -18,6 +18,44 @@ WHERE m.rolname = 'bbf_role_admin'
 GROUP BY 1 ORDER BY 1;
 GO
 
+-- psql
+-- CREATE granted on guest schemas before the upgrade is gone: no guest schema
+-- has a CREATE grantee other than the database's own db_ddladmin
+SELECT n.nspname, a.privilege_type, COALESCE(g.rolname, 'PUBLIC') AS grantee
+FROM pg_catalog.pg_namespace n
+CROSS JOIN LATERAL pg_catalog.aclexplode(n.nspacl) a
+LEFT JOIN pg_catalog.pg_roles g ON g.oid = a.grantee
+WHERE n.nspname IN ('master_guest', 'tempdb_guest', 'msdb_guest',
+                    'babel_7351_vu_db_on_guest', 'babel_7351_vu_db_off_guest')
+  AND a.privilege_type = 'CREATE'
+ORDER BY 1, 3;
+GO
+
+-- The guest roles keep USAGE on their schemas, and tempdb/msdb keep USAGE for PUBLIC
+SELECT n.nspname, COALESCE(g.rolname, 'PUBLIC') AS grantee
+FROM pg_catalog.pg_namespace n
+CROSS JOIN LATERAL pg_catalog.aclexplode(n.nspacl) a
+LEFT JOIN pg_catalog.pg_roles g ON g.oid = a.grantee
+WHERE n.nspname IN ('master_guest', 'tempdb_guest', 'msdb_guest')
+  AND a.privilege_type = 'USAGE'
+ORDER BY 1, 2;
+GO
+
+SELECT pg_catalog.has_schema_privilege('babel_7351_vu_l1', 'master_guest', 'CREATE') AS l1_master,
+       pg_catalog.has_schema_privilege('babel_7351_vu_l1', 'msdb_guest', 'CREATE') AS l1_msdb,
+       pg_catalog.has_schema_privilege('babel_7351_vu_l1', 'tempdb_guest', 'CREATE') AS l1_tempdb,
+       pg_catalog.has_schema_privilege('babel_7351_vu_l1', 'babel_7351_vu_db_on_guest', 'CREATE') AS l1_user_db,
+       pg_catalog.has_schema_privilege('babel_7351_vu_db_on_guest', 'babel_7351_vu_db_on_guest', 'CREATE') AS guest_user_db;
+GO
+
+-- No guest row is left on the mapped login of the guest-disabled database
+SELECT count(*) AS l2_rows_left
+FROM pg_catalog.pg_auth_members am
+JOIN pg_catalog.pg_roles r ON r.oid = am.roleid
+JOIN pg_catalog.pg_roles m ON m.oid = am.member
+WHERE r.rolname = 'babel_7351_vu_db_off_guest' AND m.rolname = 'babel_7351_vu_l2';
+GO
+
 -- tsql
 USE babel_7351_vu_db_off;
 GO
