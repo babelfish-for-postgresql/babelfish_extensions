@@ -6177,6 +6177,7 @@ bbf_ProcessUtility(PlannedStmt *pstmt,
 				RenameStmt *stmt = (RenameStmt *) parsetree;
 				Oid			default_relid = InvalidOid;
 				char	   *default_old_relname = NULL;
+				void	   *renamed_schema = NULL;
 
 				/*
 				 * Block RENAME TSQL functions/procedures, and RENAME of the
@@ -6197,6 +6198,13 @@ bbf_ProcessUtility(PlannedStmt *pstmt,
 						default_old_relname = get_rel_name(default_relid);
 				}
 
+				/*
+				 * DEFAULT names in a PostgreSQL schema being renamed; T-SQL
+				 * schemas cannot be renamed from that endpoint.
+				 */
+				if (sql_dialect == SQL_DIALECT_PG)
+					renamed_schema = note_schema_rename(parsetree);
+
 				if (prev_ProcessUtility)
 					prev_ProcessUtility(pstmt, queryString, readOnlyTree, context,
 										params, queryEnv, dest, qc);
@@ -6207,6 +6215,7 @@ bbf_ProcessUtility(PlannedStmt *pstmt,
 				if (OidIsValid(default_relid))
 					rename_default_constraint_names(stmt, default_relid,
 													default_old_relname);
+				rekey_renamed_schema_names(renamed_schema);
 				
 				if (stmt->renameType == OBJECT_TABLE)
 					bbf_rename_handle_partitioned_table(stmt);
@@ -9569,21 +9578,6 @@ bbf_ExecDropStmt(DropStmt *stmt)
 													  schema_name, major_name);
 				}
 				clean_up_bbf_schema_permissions(logicalschema, major_name, false);
-			}
-			else if (stmt->removeType == OBJECT_TABLE)
-			{
-				/*
-				 * The T-SQL cleanup above does not run here: forget the
-				 * DEFAULT names of the table and of the children and
-				 * partitions that go with it. A failed DROP rolls this back.
-				 */
-				List	   *inheritors = find_all_inheritors(address.objectId,
-															 NoLock, NULL);
-				ListCell   *ilc;
-
-				foreach(ilc, inheritors)
-					forget_table_default_names(lfirst_oid(ilc));
-				list_free(inheritors);
 			}
 		}
 	}

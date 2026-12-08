@@ -26,8 +26,10 @@
 #include "access/htup_details.h"
 #include "access/stratnum.h"
 #include "access/table.h"
+#include "catalog/dependency.h"
 #include "catalog/indexing.h"
 #include "catalog/namespace.h"
+#include "catalog/objectaddress.h"
 #include "catalog/pg_attrdef.h"
 #include "catalog/pg_attribute.h"
 #include "catalog/pg_class.h"
@@ -2359,12 +2361,40 @@ rel_natts(Oid relid)
 	return result;
 }
 
+/* Has the table nspname.relname any DEFAULT name row? */
+static bool
+table_has_default_rows(const char *nspname, const char *relname)
+{
+	Relation	rel;
+	SysScanDesc scan;
+	ScanKeyData key[3];
+	NameData	nsp_data;
+	NameData	rel_data;
+	Oid			attrdef_type = bbf_ident_mapping_catalog_oid(BBF_IDENT_DEFAULT);
+	bool		found;
+
+	namestrcpy(&nsp_data, nspname);
+	namestrcpy(&rel_data, relname);
+	ScanKeyInit(&key[0], Anum_bbf_ident_mapping_nspname,
+				BTEqualStrategyNumber, F_NAMEEQ, NameGetDatum(&nsp_data));
+	ScanKeyInit(&key[1], Anum_bbf_ident_mapping_pg_catalog_type,
+				BTEqualStrategyNumber, F_OIDEQ, ObjectIdGetDatum(attrdef_type));
+	ScanKeyInit(&key[2], Anum_bbf_ident_mapping_parent_name,
+				BTEqualStrategyNumber, F_NAMEEQ, NameGetDatum(&rel_data));
+	rel = table_open(get_bbf_ident_mapping_oid(), AccessShareLock);
+	scan = systable_beginscan(rel, get_bbf_ident_mapping_idx_oid(), true,
+							  NULL, 3, key);
+	found = HeapTupleIsValid(systable_getnext(scan));
+	systable_endscan(scan);
+	table_close(rel, AccessShareLock);
+	return found;
+}
+
 /*
  * Remove every DEFAULT name row of relid, with the long-name rows of its
- * columns. PostgreSQL-endpoint DROP TABLE calls this, since the T-SQL drop
- * cleanup does not run there.
+ * DEFAULTs. The drop hook calls this for a dropped table.
  */
-void
+static void
 forget_table_default_names(Oid relid)
 {
 	char	   *nspname;
@@ -2372,9 +2402,19 @@ forget_table_default_names(Oid relid)
 	AttrNumber	natts;
 	AttrNumber	attnum;
 
-	if (babelfish_dump_restore || !default_mapping_keys(relid, &nspname,
-														&relname))
+	if (!default_mapping_keys(relid, &nspname, &relname))
 		return;
+
+	/*
+	 * Usually the drops of the table's DEFAULTs, which come first, have
+	 * removed the rows already; then one index probe is all this costs.
+	 */
+	if (!table_has_default_rows(nspname, relname))
+	{
+		pfree(nspname);
+		pfree(relname);
+		return;
+	}
 	natts = rel_natts(relid);
 	for (attnum = 1; attnum <= natts; attnum++)
 	{
@@ -2507,6 +2547,47 @@ rename_default_constraint_column(Oid relid, const char *old_attname,
 }
 
 /*
+ * Before the DEFAULT rows of relid are re-keyed from old_relname to
+ * new_relname: move the long original names of its DEFAULTs too. Other
+ * constraints' long names are left as they are.
+ */
+static void
+move_long_default_names(Oid relid, const char *nspname,
+						const char *old_relname, const char *new_relname)
+{
+	AttrNumber	natts = rel_natts(relid);
+	AttrNumber	attnum;
+
+	for (attnum = 1; attnum <= natts; attnum++)
+	{
+		char	   *att = get_attname(relid, attnum, true);
+		char	   *key;
+		char	   *orig = NULL;
+
+		if (att == NULL)
+			continue;
+		key = lookup_bbf_ident_mapping(att, nspname, BBF_IDENT_DEFAULT,
+									   old_relname);
+		if (key && strlen(key) >= BBF_ORIGINAL_NAME_LOOKUP_THRESHOLD)
+			orig = lookup_bbf_ident_mapping(key, nspname,
+											BBF_IDENT_CONSTRAINT, old_relname);
+		if (orig)
+		{
+			delete_bbf_ident_mapping(key, nspname, BBF_IDENT_CONSTRAINT,
+									 old_relname);
+			delete_bbf_ident_mapping(key, nspname, BBF_IDENT_CONSTRAINT,
+									 new_relname);
+			insert_bbf_ident_mapping(key, orig, nspname,
+									 BBF_IDENT_CONSTRAINT, new_relname);
+			pfree(orig);
+		}
+		if (key)
+			pfree(key);
+		pfree(att);
+	}
+}
+
+/*
  * Re-key the DEFAULT name rows of relid after a table rename (from
  * old_relname) or a column rename, from either endpoint.
  */
@@ -2530,6 +2611,8 @@ rename_default_constraint_names(RenameStmt *stmt, Oid relid,
 			/* rows under the new name are stale and would collide */
 			delete_bbf_ident_mapping(NULL, nspname, BBF_IDENT_DEFAULT,
 									 new_relname);
+			move_long_default_names(relid, nspname, old_relname,
+									new_relname);
 			update_bbf_ident_mapping_parent(nspname, BBF_IDENT_DEFAULT,
 											old_relname, new_relname);
 		}
@@ -2538,4 +2621,128 @@ rename_default_constraint_names(RenameStmt *stmt, Oid relid,
 	}
 	else if (stmt->renameType == OBJECT_COLUMN)
 		rename_default_constraint_column(relid, stmt->subname, stmt->newname);
+}
+
+/*
+ * ------------------------------------------------------------------------
+ * Keep the DEFAULT names in step with drops that do not go through the
+ * T-SQL handlers: PostgreSQL-endpoint DDL and cascades.
+ * ------------------------------------------------------------------------
+ */
+
+/* May the mapping catalog be written here, now? */
+static bool
+mapping_writable(Oid classId, Oid objectId)
+{
+	Oid			mapping;
+	Oid			mapping_idx;
+
+	if (babelfish_dump_restore || IsBinaryUpgrade ||
+		!default_mapping_available())
+		return false;
+	mapping = get_bbf_ident_mapping_oid();
+	mapping_idx = get_bbf_ident_mapping_idx_oid();
+
+	/* DROP EXTENSION can drop the catalog before the objects it lists */
+	return !(classId == RelationRelationId && objectId == mapping) &&
+		SearchSysCacheExists1(RELOID, ObjectIdGetDatum(mapping)) &&
+		SearchSysCacheExists1(RELOID, ObjectIdGetDatum(mapping_idx));
+}
+
+/*
+ * object_access_hook, OAT_DROP: forget the DEFAULT names (and their long
+ * original names) of a dropped table or DEFAULT, from either endpoint and
+ * whatever the route (DROP TABLE, DROP OWNED BY, DROP SCHEMA/TYPE/FUNCTION/
+ * EXTENSION ... CASCADE). The rows are keyed by name, which can still be
+ * read here. An internal drop is skipped: SET DEFAULT and ALTER COLUMN ...
+ * TYPE drop and re-create a default under the same name, and their ALTER
+ * handlers keep the name.
+ */
+void
+forget_dropped_default_names(Oid classId, Oid objectId, int subId,
+							 int dropflags)
+{
+	/*
+	 * Babelfish also fires this before a DROP TABLE runs; the drop itself
+	 * fires it again, and the second call finds nothing left to remove.
+	 */
+	if ((dropflags & PERFORM_DELETION_INTERNAL) ||
+		(classId != RelationRelationId && classId != AttrDefaultRelationId) ||
+		(classId == RelationRelationId && subId != 0))
+		return;
+	if (!mapping_writable(classId, objectId))
+		return;
+
+	if (classId == AttrDefaultRelationId)
+	{
+		ObjectAddress col = GetAttrDefaultColumnAddress(objectId);
+		char	   *att;
+
+		if (!OidIsValid(col.objectId))
+			return;
+		att = get_attname(col.objectId, col.objectSubId, true);
+		if (att)
+		{
+			delete_default_constraint_name(col.objectId, att);
+			pfree(att);
+		}
+	}
+	else
+	{
+		char		relkind = get_rel_relkind(objectId);
+
+		/* temp tables keep no names */
+		if ((relkind == RELKIND_RELATION ||
+			 relkind == RELKIND_PARTITIONED_TABLE) &&
+			!isAnyTempNamespace(get_rel_namespace(objectId)))
+			forget_table_default_names(objectId);
+	}
+}
+
+/* A PostgreSQL schema about to be renamed */
+typedef struct RenamedSchema
+{
+	Oid			nspoid;
+	char	   *old_nspname;
+} RenamedSchema;
+
+/*
+ * Before a PostgreSQL-endpoint ALTER SCHEMA ... RENAME: note the schema.
+ * Only a PostgreSQL schema can be renamed, and it holds DEFAULT names only
+ * if a table was moved into it. NULL when there is nothing to keep in step.
+ */
+void *
+note_schema_rename(Node *parsetree)
+{
+	RenameStmt *stmt;
+	RenamedSchema *key;
+	Oid			nspoid;
+
+	if (babelfish_dump_restore || !default_mapping_available() ||
+		!IsA(parsetree, RenameStmt))
+		return NULL;
+	stmt = (RenameStmt *) parsetree;
+	if (stmt->renameType != OBJECT_SCHEMA)
+		return NULL;
+	nspoid = get_namespace_oid(stmt->subname, true);
+	if (!OidIsValid(nspoid))
+		return NULL;
+	key = palloc(sizeof(RenamedSchema));
+	key->nspoid = nspoid;
+	key->old_nspname = pstrdup(stmt->subname);
+	return key;
+}
+
+/* After the schema rename ran: re-key the DEFAULT name rows it holds. */
+void
+rekey_renamed_schema_names(void *before)
+{
+	RenamedSchema *key = (RenamedSchema *) before;
+	char	   *nspname;
+
+	if (key == NULL || !mapping_writable(InvalidOid, InvalidOid))
+		return;
+	nspname = get_namespace_name(key->nspoid);
+	if (nspname && strcmp(nspname, key->old_nspname) != 0)
+		update_bbf_ident_mapping_nspname(key->old_nspname, nspname);
 }
