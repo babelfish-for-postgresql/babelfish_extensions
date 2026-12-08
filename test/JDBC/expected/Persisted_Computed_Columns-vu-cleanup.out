@@ -34,6 +34,8 @@ DROP TABLE IF EXISTS pcc_normal
 GO
 DROP TABLE IF EXISTS pcc_outer_join_keys
 GO
+DROP TABLE IF EXISTS pcc_outer_nulling
+GO
 DROP TABLE IF EXISTS pcc_dst
 GO
 DROP TABLE IF EXISTS pcc_bulk

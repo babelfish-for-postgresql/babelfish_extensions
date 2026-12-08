@@ -276,7 +276,7 @@ static bool is_bbf_db_ddladmin_operation(Oid namespaceId);
  * 			Planner Hook
  *****************************************/
 static PlannedStmt *pltsql_planner_hook(Query *parse, const char *query_string, int cursorOptions, ParamListInfo boundParams);
-static Query *persisted_col_planner_rewrite(Query *query);
+static Query *persisted_col_planner_rewrite(PlannerInfo *root, Query *query);
 
 /*****************************************
  * 			parser Hook
@@ -6143,12 +6143,15 @@ update_rte_perms_info_walker(Node *node, void *context)
 
 /* Planner hook for persisted computed column re-evaluation */
 static Query *
-persisted_col_planner_rewrite(Query *query)
+persisted_col_planner_rewrite(PlannerInfo *root, Query *query)
 {
+	if (prev_persisted_col_rewrite_hook)
+		query = prev_persisted_col_rewrite_hook(root, query);
+
 	if (pltsql_enable_stable_func_persisted &&
 		sql_dialect == SQL_DIALECT_TSQL &&
 		has_mismatched_set_options())
-		query_rewrite_persisted(query);
+		query_rewrite_persisted(root, query);
 
 	return query;
 }

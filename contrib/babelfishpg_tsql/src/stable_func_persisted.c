@@ -16,15 +16,20 @@
 #include "access/table.h"
 #include "catalog/heap.h"
 #include "catalog/pg_proc.h"
+#include "catalog/pg_type.h"
 #include "funcapi.h"
 #include "nodes/makefuncs.h"
 #include "nodes/nodeFuncs.h"
 #include "catalog/namespace.h"
+#include "optimizer/optimizer.h"
+#include "optimizer/placeholder.h"
 #include "parser/parsetree.h"
 #include "rewrite/rewriteHandler.h"
 #include "rewrite/rewriteManip.h"
 #include "utils/builtins.h"
+#include "utils/fmgrprotos.h"
 #include "utils/lsyscache.h"
+#include "utils/memutils.h"
 #include "utils/rel.h"
 #include "utils/syscache.h"
 
@@ -45,55 +50,120 @@ extern bool pltsql_arithabort;
 extern bool pltsql_numeric_roundabort;
 
 /* Validators referenced by the whitelist below */
-static bool require_true_flag(HeapTuple procTup, FuncExpr *f, const char *argname);
+static bool validate_convert_to_varchar(HeapTuple procTup, FuncExpr *f,
+                                        const char *argname);
+
+#define PG_TYPE(type_name) {"pg_catalog", type_name}
+#define SYS_TYPE(type_name) {"sys", type_name}
 
 /*
  * To onboard a STABLE function:
  * 1. Verify that it is deterministic under every SET option enforced by
  *    has_mismatched_set_options(); do not whitelist session-dependent overloads.
- * 2. Add the exact schema/function identity below.  If determinism depends on
- *    call arguments, add a validator that fails closed for non-literals.
+ * 2. Add the exact schema/function signature below.  If determinism depends
+ *    on call arguments, add a validator that fails closed for non-literals.
  * 3. Add tests for accepted and rejected calls, DDL/DML with mismatched SET
  *    options, and SELECT re-evaluation under mismatched options.
  */
 static FuncEntry whitelist[] = {
     /* String concatenation */
-    {"babelfish_concat_wrapper",       "sys", NULL, NULL},
-    {"babelfish_concat_wrapper_outer", "sys", NULL, NULL},
-    {"concat",                         "sys", NULL, NULL},
-    {"concat_ws",                      "sys", NULL, NULL},
+    {"babelfish_concat_wrapper", "sys", 2, {PG_TYPE("text"), PG_TYPE("text")}, NULL, NULL},
+    {"babelfish_concat_wrapper", "sys", 2, {SYS_TYPE("varchar"), SYS_TYPE("varchar")}, NULL, NULL},
+    {"babelfish_concat_wrapper", "sys", 2, {SYS_TYPE("nvarchar"), SYS_TYPE("nvarchar")}, NULL, NULL},
+    {"babelfish_concat_wrapper", "sys", 2, {SYS_TYPE("bpchar"), SYS_TYPE("bpchar")}, NULL, NULL},
+    {"babelfish_concat_wrapper", "sys", 2, {SYS_TYPE("nchar"), SYS_TYPE("nchar")}, NULL, NULL},
+    {"babelfish_concat_wrapper", "sys", 2, {SYS_TYPE("varchar"), SYS_TYPE("nvarchar")}, NULL, NULL},
+    {"babelfish_concat_wrapper", "sys", 2, {SYS_TYPE("nvarchar"), SYS_TYPE("varchar")}, NULL, NULL},
+    {"babelfish_concat_wrapper_outer", "sys", 2, {PG_TYPE("text"), PG_TYPE("text")}, NULL, NULL},
+    {"concat", "sys", 1, {SYS_TYPE("_varchar")}, NULL, NULL},
+    {"concat", "sys", 1, {SYS_TYPE("_nvarchar")}, NULL, NULL},
+    {"concat", "sys", 1, {PG_TYPE("_text")}, NULL, NULL},
+    {"concat_ws", "sys", 2, {SYS_TYPE("varchar"), SYS_TYPE("_varchar")}, NULL, NULL},
+    {"concat_ws", "sys", 2, {SYS_TYPE("nvarchar"), SYS_TYPE("_nvarchar")}, NULL, NULL},
+    {"concat_ws", "sys", 2, {PG_TYPE("text"), PG_TYPE("_text")}, NULL, NULL},
 
-    /* Conversion functions — deterministic only with an explicit style */
-    {"babelfish_conv_helper_to_varchar", "sys", require_true_flag, "p_style_specified"},
+    /* Conversion functions — temporal inputs require a deterministic style */
+    {"babelfish_conv_helper_to_varchar", "sys", 5,
+        {PG_TYPE("text"), PG_TYPE("text"), PG_TYPE("bool"),
+         PG_TYPE("numeric"), PG_TYPE("bool")},
+        validate_convert_to_varchar, NULL},
+    {"babelfish_conv_helper_to_varchar", "sys", 5,
+        {PG_TYPE("text"), PG_TYPE("anyelement"), PG_TYPE("bool"),
+         PG_TYPE("numeric"), PG_TYPE("bool")},
+        validate_convert_to_varchar, NULL},
 
     /* Numeric casting/rounding */
-    {"babelfish_cast_floor_int",       "sys", NULL, NULL},
-    {"babelfish_cast_floor_bigint",    "sys", NULL, NULL},
-    {"babelfish_cast_floor_smallint",  "sys", NULL, NULL},
-    {"_round_fixeddecimal_to_int2",    "sys", NULL, NULL},
-    {"_round_fixeddecimal_to_int4",    "sys", NULL, NULL},
-    {"_round_fixeddecimal_to_int8",    "sys", NULL, NULL},
-    {"_trunc_numeric_to_int2",         "sys", NULL, NULL},
-    {"_trunc_numeric_to_int4",         "sys", NULL, NULL},
-    {"_trunc_numeric_to_int8",         "sys", NULL, NULL},
+    {"babelfish_cast_floor_int", "sys", 1, {PG_TYPE("text")}, NULL, NULL},
+    {"babelfish_cast_floor_int", "sys", 1, {PG_TYPE("anyelement")}, NULL, NULL},
+    {"babelfish_cast_floor_bigint", "sys", 1, {PG_TYPE("text")}, NULL, NULL},
+    {"babelfish_cast_floor_bigint", "sys", 1, {PG_TYPE("anyelement")}, NULL, NULL},
+    {"babelfish_cast_floor_smallint", "sys", 1, {PG_TYPE("text")}, NULL, NULL},
+    {"babelfish_cast_floor_smallint", "sys", 1, {PG_TYPE("anyelement")}, NULL, NULL},
+    {"_round_fixeddecimal_to_int2", "sys", 1, {SYS_TYPE("fixeddecimal")}, NULL, NULL},
+    {"_round_fixeddecimal_to_int4", "sys", 1, {SYS_TYPE("fixeddecimal")}, NULL, NULL},
+    {"_round_fixeddecimal_to_int8", "sys", 1, {SYS_TYPE("fixeddecimal")}, NULL, NULL},
+    {"_trunc_numeric_to_int2", "sys", 1, {PG_TYPE("numeric")}, NULL, NULL},
+    {"_trunc_numeric_to_int4", "sys", 1, {PG_TYPE("numeric")}, NULL, NULL},
+    {"_trunc_numeric_to_int8", "sys", 1, {PG_TYPE("numeric")}, NULL, NULL},
 
     /* Date functions */
-    {"eomonth",                        "sys", NULL, NULL},
-    {"datetrunc",                      "sys", NULL, NULL},
+    {"eomonth", "sys", 2, {PG_TYPE("date"), PG_TYPE("int4")}, NULL, NULL},
+    {"datetrunc", "sys", 2, {PG_TYPE("text"), PG_TYPE("anyelement")}, NULL, NULL},
 
-    {NULL, NULL, NULL, NULL}
+    {NULL, NULL, 0, {{NULL, NULL}}, NULL, NULL}
 };
 
-/* Find an exact function and namespace match, or return NULL */
+/*
+ * Resolve an expected argument type through the syscache.  We intentionally do
+ * not retain the OID: extension upgrades can drop and recreate Babelfish types,
+ * while syscache lookups remain cheap and catalog-invalidation safe.
+ */
+static Oid
+get_whitelist_type_oid(const WhitelistArgType *argtype)
+{
+    Oid nspoid = get_namespace_oid(argtype->nspname, true);
+
+    if (!OidIsValid(nspoid))
+        return InvalidOid;
+
+    return GetSysCacheOid2(TYPENAMENSP, Anum_pg_type_oid,
+                           CStringGetDatum(argtype->typname),
+                           ObjectIdGetDatum(nspoid));
+}
+
+/* Match the exact declared argument types from pg_proc. */
+static bool
+whitelist_signature_matches(Form_pg_proc proc, const FuncEntry *entry)
+{
+    if (proc->pronargs != entry->nargs)
+        return false;
+
+    for (int i = 0; i < entry->nargs; i++)
+    {
+        Oid expected_type = get_whitelist_type_oid(&entry->argtypes[i]);
+
+        if (!OidIsValid(expected_type) ||
+            proc->proargtypes.values[i] != expected_type)
+            return false;
+    }
+
+    return true;
+}
+
+/* Find an exact schema, function name and argument-type match. */
 static FuncEntry *
-find_in_whitelist(const char *funcname, Oid funcnamespace)
+find_in_whitelist(Form_pg_proc proc)
 {
     for (int i = 0; whitelist[i].funcname != NULL; i++)
     {
-        Oid nspoid = get_namespace_oid(whitelist[i].nspname, true);
+        Oid nspoid;
 
-        if (OidIsValid(nspoid) && funcnamespace == nspoid &&
-            strcmp(funcname, whitelist[i].funcname) == 0)
+        if (strcmp(NameStr(proc->proname), whitelist[i].funcname) != 0)
+            continue;
+
+        nspoid = get_namespace_oid(whitelist[i].nspname, true);
+        if (OidIsValid(nspoid) && proc->pronamespace == nspoid &&
+            whitelist_signature_matches(proc, &whitelist[i]))
             return &whitelist[i];
     }
     return NULL;
@@ -126,12 +196,11 @@ find_arg_position(HeapTuple procTup, const char *argname)
     return -1;
 }
 
-/* Named argument if it was passed as a literal, else NULL so callers fail closed. */
-static Const *
-get_literal_arg(HeapTuple procTup, FuncExpr *f, const char *argname)
+/* Return the call expression for a named argument, or NULL if unavailable. */
+static Node *
+get_func_arg(HeapTuple procTup, FuncExpr *f, const char *argname)
 {
     int    pos;
-    Node  *arg;
 
     if (f == NULL || argname == NULL)
         return NULL;
@@ -140,21 +209,103 @@ get_literal_arg(HeapTuple procTup, FuncExpr *f, const char *argname)
     if (pos < 0 || list_length(f->args) <= pos)
         return NULL;
 
-    arg = (Node *) list_nth(f->args, pos);
-    return IsA(arg, Const) ? (Const *) arg : NULL;
+    return (Node *) list_nth(f->args, pos);
 }
 
 /*
- * Deterministic only when the named boolean parameter is a literal true.
- * Used by CONVERT, where the grammar sets p_style_specified when an explicit
- * style was given, but reusable by any function with such a flag.
+ * SQL Server restricts deterministic temporal-to-character CONVERT calls to
+ * constant styles 20, 21, and styles greater than 100 other than 106, 107,
+ * 109, and 113.  Other source types do not need an explicit style.
  */
 static bool
-require_true_flag(HeapTuple procTup, FuncExpr *f, const char *argname)
+validate_convert_to_varchar(HeapTuple procTup, FuncExpr *f,
+                            const char *argname)
 {
-    Const *c = get_literal_arg(procTup, f, argname);
+    static const char *temporal_type_names[] = {
+        "datetime", "datetime2", "datetimeoffset", "smalldatetime"
+    };
+    Node       *source_arg;
+    Node       *style_arg;
+    Node       *folded_style;
+    Node       *style_specified_arg;
+    Const      *style_const;
+    Const      *style_specified_const;
+    Oid         source_type;
+    bool        temporal = false;
+    volatile int32 style = 0;
+    volatile bool  style_valid = true;
 
-    return c != NULL && !c->constisnull && DatumGetBool(c->constvalue);
+    (void) argname;
+
+    source_arg = get_func_arg(procTup, f, "arg");
+    if (source_arg == NULL)
+        return false;
+
+    source_type = getBaseType(exprType(source_arg));
+    if (source_type == DATEOID || source_type == TIMEOID)
+        temporal = true;
+    else
+    {
+        for (int i = 0; i < lengthof(temporal_type_names); i++)
+        {
+            WhitelistArgType type = SYS_TYPE(temporal_type_names[i]);
+
+            if (source_type == get_whitelist_type_oid(&type))
+            {
+                temporal = true;
+                break;
+            }
+        }
+    }
+
+    if (!temporal)
+        return true;
+
+    style_specified_arg = get_func_arg(procTup, f, "p_style_specified");
+    if (style_specified_arg == NULL || !IsA(style_specified_arg, Const))
+        return false;
+
+    style_specified_const = (Const *) style_specified_arg;
+    if (style_specified_const->constisnull ||
+        !DatumGetBool(style_specified_const->constvalue))
+        return false;
+
+    style_arg = get_func_arg(procTup, f, "p_style");
+    if (style_arg == NULL)
+        return false;
+
+    folded_style = eval_const_expressions(NULL, style_arg);
+    if (!IsA(folded_style, Const))
+        return false;
+
+    style_const = (Const *) folded_style;
+    if (style_const->constisnull || style_const->consttype != NUMERICOID)
+        return false;
+
+    /*
+     * p_style is NUMERIC and numeric_int4 reports out-of-range values.  Such
+     * values are not deterministic styles, so fail closed without changing
+     * the error produced for the computed-column expression.
+     */
+    PG_TRY();
+    {
+        Datum floored_style = DirectFunctionCall1(numeric_floor,
+                                                   style_const->constvalue);
+
+        style = DatumGetInt32(DirectFunctionCall1(numeric_int4,
+                                                   floored_style));
+    }
+    PG_CATCH();
+    {
+        FlushErrorState();
+        style_valid = false;
+    }
+    PG_END_TRY();
+
+    return style_valid &&
+           (style == 20 || style == 21 ||
+           (style > 100 && style != 106 && style != 107 &&
+            style != 109 && style != 113));
 }
 
 /*
@@ -220,11 +371,14 @@ get_mismatched_persisted_gucs(void)
  * function came from a node with no argument list (validators then fail closed).
  */
 static bool
-funcid_is_safe(Oid funcid, FuncExpr *f)
+funcid_is_safe(Oid funcid, FuncExpr *f, bool *is_whitelisted_stable)
 {
     HeapTuple    tup;
     Form_pg_proc proc;
     bool         safe = false;
+
+    if (is_whitelisted_stable != NULL)
+        *is_whitelisted_stable = false;
 
     tup = SearchSysCache1(PROCOID, ObjectIdGetDatum(funcid));
     if (!HeapTupleIsValid(tup))
@@ -243,17 +397,26 @@ funcid_is_safe(Oid funcid, FuncExpr *f)
         safe = true;
     else if (proc->provolatile == PROVOLATILE_STABLE)
     {
-        const char *funcname = NameStr(proc->proname);
-        FuncEntry  *entry = find_in_whitelist(funcname, proc->pronamespace);
+        FuncEntry  *entry = find_in_whitelist(proc);
 
         if (entry != NULL)
+        {
             safe = (entry->validate == NULL) ||
                    entry->validate(tup, f, entry->validate_arg);
+            if (safe && is_whitelisted_stable != NULL)
+                *is_whitelisted_stable = true;
+        }
     }
 
     ReleaseSysCache(tup);
     return safe;
 }
+
+typedef struct PersistedFuncWalkContext
+{
+    bool found_unsafe;
+    bool found_whitelisted_stable;
+} PersistedFuncWalkContext;
 
 /*
  * Callback for check_functions_in_node().  Returns true to stop the scan, so
@@ -263,7 +426,19 @@ funcid_is_safe(Oid funcid, FuncExpr *f)
 static bool
 persisted_funcid_checker(Oid funcid, void *context)
 {
-    return !funcid_is_safe(funcid, NULL);
+    PersistedFuncWalkContext *ctx = (PersistedFuncWalkContext *) context;
+    bool        is_whitelisted_stable;
+
+    if (!funcid_is_safe(funcid, NULL, &is_whitelisted_stable))
+    {
+        ctx->found_unsafe = true;
+        return true;
+    }
+
+    if (is_whitelisted_stable)
+        ctx->found_whitelisted_stable = true;
+
+    return false;
 }
 
 /*
@@ -277,7 +452,7 @@ persisted_funcid_checker(Oid funcid, void *context)
 static bool
 contain_non_deterministic_func_walker(Node *node, void *context)
 {
-    bool *found_unsafe = (bool *) context;
+    PersistedFuncWalkContext *ctx = (PersistedFuncWalkContext *) context;
 
     if (node == NULL)
         return false;
@@ -288,22 +463,24 @@ contain_non_deterministic_func_walker(Node *node, void *context)
      */
     if (IsA(node, FuncExpr))
     {
-        if (!funcid_is_safe(((FuncExpr *) node)->funcid, (FuncExpr *) node))
+        bool        is_whitelisted_stable;
+
+        if (!funcid_is_safe(((FuncExpr *) node)->funcid, (FuncExpr *) node,
+                            &is_whitelisted_stable))
         {
-            *found_unsafe = true;
+            ctx->found_unsafe = true;
             return true;
         }
+        if (is_whitelisted_stable)
+            ctx->found_whitelisted_stable = true;
     }
-    else if (check_functions_in_node(node, persisted_funcid_checker, NULL))
-    {
-        *found_unsafe = true;
+    else if (check_functions_in_node(node, persisted_funcid_checker, ctx))
         return true;
-    }
 
     /* Stable or volatile by definition, with no function OID to inspect */
     if (IsA(node, SQLValueFunction) || IsA(node, NextValueExpr))
     {
-        *found_unsafe = true;
+        ctx->found_unsafe = true;
         return true;
     }
 
@@ -314,7 +491,7 @@ contain_non_deterministic_func_walker(Node *node, void *context)
 Node * 
 stable_persisted_hook(Node *expr)
 {
-    bool found_unsafe = false;
+    PersistedFuncWalkContext ctx = {false, false};
     
     if (expr == NULL)
         return NULL;
@@ -341,12 +518,145 @@ stable_persisted_hook(Node *expr)
                         get_mismatched_persisted_gucs())));
     
     /* Check if expression only has safe functions ie Immutable or stable(whitelisted) */
-    contain_non_deterministic_func_walker(expr, &found_unsafe);
+    contain_non_deterministic_func_walker(expr, &ctx);
     
-    if (found_unsafe)
+    if (ctx.found_unsafe)
         return expr;
     
     return NULL; 
+}
+
+bool
+expression_uses_whitelisted_stable(Node *expr)
+{
+    PersistedFuncWalkContext ctx = {false, false};
+
+    if (expr == NULL)
+        return false;
+
+    contain_non_deterministic_func_walker(expr, &ctx);
+    return !ctx.found_unsafe && ctx.found_whitelisted_stable;
+}
+
+typedef struct StableColumnRefContext
+{
+    Query      *query;
+    struct StableColumnRefContext *parent;
+} StableColumnRefContext;
+
+static bool
+relation_attribute_uses_whitelisted_stable(Relation rel, AttrNumber attnum)
+{
+    Form_pg_attribute attr;
+    Node       *expr;
+
+    if (attnum <= 0 || attnum > RelationGetDescr(rel)->natts)
+        return false;
+
+    attr = TupleDescAttr(RelationGetDescr(rel), attnum - 1);
+    if (attr->attisdropped ||
+        attr->attgenerated != ATTRIBUTE_GENERATED_STORED)
+        return false;
+
+    expr = build_column_default(rel, attnum);
+    return expression_uses_whitelisted_stable(expr);
+}
+
+static bool
+relation_uses_whitelisted_stable(Relation rel, AttrNumber attnum)
+{
+    if (attnum > 0)
+        return relation_attribute_uses_whitelisted_stable(rel, attnum);
+
+    if (attnum == InvalidAttrNumber)
+    {
+        TupleDesc   tupdesc = RelationGetDescr(rel);
+
+        for (int i = 0; i < tupdesc->natts; i++)
+            if (relation_attribute_uses_whitelisted_stable(rel, i + 1))
+                return true;
+    }
+
+    return false;
+}
+
+static bool
+query_uses_whitelisted_stable_walker(Node *node, void *context)
+{
+    StableColumnRefContext *ctx = (StableColumnRefContext *) context;
+
+    if (node == NULL)
+        return false;
+
+    if (IsA(node, Query))
+    {
+        StableColumnRefContext child;
+
+        child.query = (Query *) node;
+        child.parent = ctx;
+        return query_tree_walker(child.query,
+                                 query_uses_whitelisted_stable_walker,
+                                 &child, 0);
+    }
+
+    if (IsA(node, Var))
+    {
+        Var        *var = (Var *) node;
+        StableColumnRefContext *level = ctx;
+        RangeTblEntry *rte;
+        Relation    rel;
+        bool        found;
+
+        for (Index i = 0; i < var->varlevelsup && level != NULL; i++)
+            level = level->parent;
+
+        if (level == NULL || level->query == NULL ||
+            var->varno <= 0 ||
+            var->varno > list_length(level->query->rtable))
+            return false;
+
+        rte = rt_fetch(var->varno, level->query->rtable);
+        if (rte->rtekind != RTE_RELATION)
+            return false;
+
+        rel = relation_open(rte->relid, AccessShareLock);
+        found = relation_uses_whitelisted_stable(rel, var->varattno);
+        relation_close(rel, AccessShareLock);
+        return found;
+    }
+
+    return expression_tree_walker(node,
+                                  query_uses_whitelisted_stable_walker,
+                                  context);
+}
+
+bool
+query_uses_whitelisted_stable_persisted(List *query_list)
+{
+    MemoryContext temp_context;
+    MemoryContext old_context;
+    ListCell   *lc;
+    bool        found = false;
+
+    temp_context = AllocSetContextCreate(CurrentMemoryContext,
+                                         "persisted computed column classifier",
+                                         ALLOCSET_DEFAULT_SIZES);
+    old_context = MemoryContextSwitchTo(temp_context);
+
+    foreach(lc, query_list)
+    {
+        Query      *query = lfirst_node(Query, lc);
+
+        if (query_uses_whitelisted_stable_walker((Node *) query, NULL))
+        {
+            found = true;
+            break;
+        }
+    }
+
+    MemoryContextSwitchTo(old_context);
+    MemoryContextDelete(temp_context);
+    return found;
 }
 
 /* Check if an open relation has any persisted computed columns */
@@ -518,6 +828,31 @@ query_rewrite_helper(Node *node, void *context)
             if (ctx->sublevels_up > 0)
                 IncrementVarSublevelsUp(replacement, ctx->sublevels_up, 0);
 
+            /*
+             * The original computed-column Var may be nullable because its
+             * relation is below an outer join.  The replacement expression
+             * must be nulled as a whole above that join; marking only its
+             * input Vars is insufficient for expressions such as
+             * NULL + 'suffix'.
+             */
+            if (!bms_is_empty(v->varnullingrels))
+            {
+                PlaceHolderVar *phv;
+                Relids          phrels;
+
+                phrels = pull_varnos_of_level(ctx->root, replacement,
+                                              v->varlevelsup);
+                if (bms_is_empty(phrels))
+                    phrels = bms_make_singleton(v->varno);
+
+                phv = make_placeholder_expr(ctx->root,
+                                            (Expr *) replacement,
+                                            phrels);
+                phv->phlevelsup = v->varlevelsup;
+                phv->phnullingrels = bms_copy(v->varnullingrels);
+                replacement = (Node *) phv;
+            }
+
             return replacement;
         }
         return node;
@@ -527,7 +862,7 @@ query_rewrite_helper(Node *node, void *context)
 }
 
 void 
-query_rewrite_persisted(Query *parse)
+query_rewrite_persisted(PlannerInfo *root, Query *parse)
 {
     ListCell *lc;
     int rindex = 0;
@@ -558,12 +893,15 @@ query_rewrite_persisted(Query *parse)
             expr_generated = build_column_default(rel, attr->attnum);
             if (expr_generated == NULL)
                 continue;
+            if (!expression_uses_whitelisted_stable(expr_generated))
+                continue;
 
             ChangeVarNodes(expr_generated, 1, rindex, 0);
 
             ctx.varno = rindex;
             ctx.varattno = attr->attnum;
             ctx.sublevels_up = 0;
+            ctx.root = root;
             ctx.expr = expr_generated;
 
             query_tree_mutator(parse, query_rewrite_helper, &ctx, QTW_DONT_COPY_QUERY);

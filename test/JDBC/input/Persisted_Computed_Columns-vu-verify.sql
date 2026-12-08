@@ -18,12 +18,61 @@ GO
 CREATE TABLE pcc_bad1 (d DATE, c AS CONVERT(VARCHAR(10), d) PERSISTED)
 GO
 
+-- Temporal CONVERT styles that SQL Server treats as non-deterministic
+CREATE TABLE pcc_bad_convert_100 (d DATETIME, c AS CONVERT(VARCHAR(30), d, 100) PERSISTED)
+GO
+CREATE TABLE pcc_bad_convert_106 (d DATETIME, c AS CONVERT(VARCHAR(30), d, 106) PERSISTED)
+GO
+CREATE TABLE pcc_bad_convert_107 (d DATETIME, c AS CONVERT(VARCHAR(30), d, 107) PERSISTED)
+GO
+CREATE TABLE pcc_bad_convert_109 (d DATETIME, c AS CONVERT(VARCHAR(30), d, 109) PERSISTED)
+GO
+CREATE TABLE pcc_bad_convert_113 (d DATETIME, c AS CONVERT(VARCHAR(30), d, 113) PERSISTED)
+GO
+CREATE TABLE pcc_bad_convert_100_fraction (d DATETIME, c AS CONVERT(VARCHAR(30), d, 100.9) PERSISTED)
+GO
+
+-- Temporal CONVERT style must be a non-NULL constant expression
+CREATE TABLE pcc_bad_convert_null (d DATETIME, c AS CONVERT(VARCHAR(30), d, NULL) PERSISTED)
+GO
+CREATE TABLE pcc_bad_convert_column (
+    d DATETIME,
+    style INT,
+    c AS CONVERT(VARCHAR(30), d, style) PERSISTED
+)
+GO
+
+-- Constant style expressions are accepted after folding
+CREATE TABLE pcc_convert_const_style (
+    d DATETIME,
+    c AS CONVERT(VARCHAR(30), d, 20 + 1) PERSISTED
+)
+GO
+DROP TABLE pcc_convert_const_style
+GO
+
+-- Non-temporal sources do not require an explicit style
+CREATE TABLE pcc_convert_non_temporal (
+    n INT,
+    c AS CONVERT(VARCHAR(30), n) PERSISTED
+)
+GO
+DROP TABLE pcc_convert_non_temporal
+GO
+
 -- GETDATE (volatile)
 CREATE TABLE pcc_bad2 (c AS GETDATE() PERSISTED)
 GO
 
 -- NEWID (volatile)
 CREATE TABLE pcc_bad3 (c AS NEWID() PERSISTED)
+GO
+
+-- Unreviewed DATETRUNC text overload must not be admitted by name alone
+CREATE TABLE pcc_bad_datetrunc_text (
+    d VARCHAR(30),
+    c AS DATETRUNC(day, d) PERSISTED
+)
 GO
 
 -- QUOTED_IDENTIFIER OFF at CREATE time
@@ -377,6 +426,22 @@ FROM pcc_outer_join_keys k LEFT OUTER JOIN pcc_concat p ON k.id = p.id
 ORDER BY k.id
 GO
 
+-- Expression that returns non-NULL from a null input.  This verifies that
+-- rewriting preserves null extension for the complete expression.
+CREATE TABLE pcc_outer_nulling (
+    id INT PRIMARY KEY,
+    a VARCHAR(20),
+    c AS (a + 'suffix') PERSISTED
+)
+GO
+INSERT INTO pcc_outer_nulling (id, a) VALUES (2, 'A'), (3, 'B')
+GO
+
+SELECT k.id AS key_id, p.id AS pcc_id, p.c
+FROM pcc_outer_join_keys k LEFT OUTER JOIN pcc_outer_nulling p ON k.id = p.id
+ORDER BY k.id
+GO
+
 -- Outer JOINs with wrong GUC re-evaluate real rows and preserve null extension
 SET CONCAT_NULL_YIELDS_NULL OFF
 GO
@@ -390,7 +455,28 @@ SELECT k.id AS key_id, p.id AS pcc_id, p.c
 FROM pcc_outer_join_keys k LEFT OUTER JOIN pcc_concat p ON k.id = p.id
 ORDER BY k.id
 GO
+
+-- LEFT JOIN: the unmatched computed row must remain NULL, not 'suffix'
+SELECT k.id AS key_id, p.id AS pcc_id, p.c
+FROM pcc_outer_join_keys k LEFT OUTER JOIN pcc_outer_nulling p ON k.id = p.id
+ORDER BY k.id
+GO
+
+-- RIGHT JOIN: the unmatched computed row must remain NULL
+SELECT k.id AS key_id, p.id AS pcc_id, p.c
+FROM pcc_outer_nulling p RIGHT OUTER JOIN pcc_outer_join_keys k ON p.id = k.id
+ORDER BY k.id
+GO
+
+-- FULL JOIN: retain both unmatched sides, null-extending the missing computed row
+SELECT COALESCE(k.id, p.id) AS id, p.c
+FROM pcc_outer_join_keys k FULL OUTER JOIN pcc_outer_nulling p ON k.id = p.id
+ORDER BY id
+GO
+
 SET CONCAT_NULL_YIELDS_NULL ON
+GO
+DROP TABLE pcc_outer_nulling
 GO
 
 -- Subqueries
@@ -700,7 +786,7 @@ GO
 SELECT id, a, b, c FROM pcc_concat ORDER BY id
 GO
 
--- Cached procedure SELECT follows SET option changes (plan cache reset)
+-- Cached procedure SELECT follows SET option changes (transient custom plan)
 CREATE TABLE pcc_cached (id INT PRIMARY KEY, a VARCHAR(20), b VARCHAR(20), c AS (a + b) PERSISTED)
 GO
 INSERT INTO pcc_cached (id, a, b) VALUES (1, 'X', NULL)
