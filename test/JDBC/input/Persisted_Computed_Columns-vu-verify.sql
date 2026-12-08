@@ -18,7 +18,7 @@ GO
 CREATE TABLE pcc_bad1 (d DATE, c AS CONVERT(VARCHAR(10), d) PERSISTED)
 GO
 
--- Temporal CONVERT styles that SQL Server treats as non-deterministic
+-- Temporal CONVERT styles that T-SQL treats as non-deterministic
 CREATE TABLE pcc_bad_convert_100 (d DATETIME, c AS CONVERT(VARCHAR(30), d, 100) PERSISTED)
 GO
 CREATE TABLE pcc_bad_convert_106 (d DATETIME, c AS CONVERT(VARCHAR(30), d, 106) PERSISTED)
@@ -30,6 +30,11 @@ GO
 CREATE TABLE pcc_bad_convert_113 (d DATETIME, c AS CONVERT(VARCHAR(30), d, 113) PERSISTED)
 GO
 CREATE TABLE pcc_bad_convert_100_fraction (d DATETIME, c AS CONVERT(VARCHAR(30), d, 100.9) PERSISTED)
+GO
+CREATE TABLE pcc_bad_convert_out_of_range (
+    d DATETIME,
+    c AS CONVERT(VARCHAR(30), d, 2147483648) PERSISTED
+)
 GO
 
 -- Temporal CONVERT style must be a non-NULL constant expression

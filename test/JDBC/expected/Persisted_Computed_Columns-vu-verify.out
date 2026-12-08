@@ -27,7 +27,7 @@ GO
 ~~ERROR (Message: generation expression is not immutable)~~
 
 
--- Temporal CONVERT styles that SQL Server treats as non-deterministic
+-- Temporal CONVERT styles that T-SQL treats as non-deterministic
 CREATE TABLE pcc_bad_convert_100 (d DATETIME, c AS CONVERT(VARCHAR(30), d, 100) PERSISTED)
 GO
 ~~ERROR (Code: 33557097)~~
@@ -59,6 +59,15 @@ GO
 ~~ERROR (Message: generation expression is not immutable)~~
 
 CREATE TABLE pcc_bad_convert_100_fraction (d DATETIME, c AS CONVERT(VARCHAR(30), d, 100.9) PERSISTED)
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: generation expression is not immutable)~~
+
+CREATE TABLE pcc_bad_convert_out_of_range (
+    d DATETIME,
+    c AS CONVERT(VARCHAR(30), d, 2147483648) PERSISTED
+)
 GO
 ~~ERROR (Code: 33557097)~~
 
