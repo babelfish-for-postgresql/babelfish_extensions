@@ -9609,31 +9609,6 @@ pltsql_commit_not_required_impl_txn(PLtsql_execstate *estate)
 }
 
 /*
- * Byte length of the longest prefix of a UTF-8 transaction name that fits in
- * the T-SQL limit of 32 UTF-16 code units. A character outside the BMP takes
- * two units and is dropped whole if only one unit is left.
- */
-static int
-txn_name_cliplen(const char *name)
-{
-	int			len = strlen(name);
-	int			bytes = 0;
-	int			units = 0;
-
-	while (bytes < len)
-	{
-		int			charlen = pg_utf_mblen((const unsigned char *) name + bytes);
-		int			charunits = (charlen == 4) ? 2 : 1;
-
-		if (bytes + charlen > len || units + charunits > TSQL_TXN_NAME_LIMIT / 2)
-			break;
-		units += charunits;
-		bytes += charlen;
-	}
-	return bytes;
-}
-
-/*
  * Get the original transaction name to support case sensitivity
  * Transaction name can come from a variable or as an identifier
  * Replace name in parse tree with original, also set transaction type
@@ -9662,7 +9637,10 @@ pltsql_eval_txn_data(PLtsql_execstate *estate, PLtsql_stmt_execsql *stmt, Cached
 				ereport(ERROR, (errcode(ERRCODE_NULL_VALUE_NOT_ALLOWED),
 								errmsg("Transaction name is null")));
 			txn_name = convert_value_to_string(estate, val, restype);
-			txn_name[txn_name_cliplen(txn_name)] = '\0';
+			/* T-SQL truncates to the limit in UTF-16 code units */
+			txn_name[(*common_utility_plugin_ptr->TsqlUTF8ClipLenInUTF16) (txn_name,
+																				 strlen(txn_name),
+																				 TSQL_TXN_NAME_LIMIT / 2)] = '\0';
 		}
 		else if (stmt->txn_data->txn_name != NULL)
 			txn_name = stmt->txn_data->txn_name;

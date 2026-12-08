@@ -223,6 +223,7 @@ get_common_utility_plugin(void)
 		common_utility_plugin_var.resolve_pg_type_to_tsql = &resolve_pg_type_to_tsql;
 		common_utility_plugin_var.GetUTF8CodePoint = &GetUTF8CodePoint;
 		common_utility_plugin_var.TsqlUTF8LengthInUTF16 = &TsqlUTF8LengthInUTF16;
+		common_utility_plugin_var.TsqlUTF8ClipLenInUTF16 = &TsqlUTF8ClipLenInUTF16;
 		common_utility_plugin_var.TsqlUTF8toUTF16StringInfo = &TsqlUTF8toUTF16StringInfo;
 		common_utility_plugin_var.tsql_numeric_get_typmod = &tsql_numeric_get_typmod;
 		common_utility_plugin_var.initializeToDefaultDate = &initializeToDefaultDate;
