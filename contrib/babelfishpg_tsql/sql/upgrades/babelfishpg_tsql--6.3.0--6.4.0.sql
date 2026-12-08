@@ -875,14 +875,27 @@ DROP PROCEDURE sys.babelfish_revoke_guest_from_logins_where_disabled();
 -- db_owner and db_ddladmin. The guest role itself keeps its ownership, so it
 -- can still grant other privileges on the schema. The guest schema is
 -- identified through the Babelfish catalog (logical name 'guest'), which
--- covers both <db>_guest and the single-db name 'guest'. The upgrade runs as
--- a superuser, so the REVOKE acts as the schema owner.
+-- covers both <db>_guest and the single-db name 'guest'.
+--
+-- An ACL entry is recorded per (grantee, grantor) and a REVOKE removes only the
+-- entries of the role that issues it. The upgrade runs as a superuser, whose
+-- REVOKE acts as the schema owner, so an entry recorded under another grantor
+-- (a role that held the grant option, such as db_ddladmin granted CREATE WITH
+-- GRANT OPTION) would survive. Therefore every (grantee, grantor) entry is
+-- revoked as its recorded grantor. After the loop the ACLs are checked again
+-- and the upgrade fails if a grantee that must not hold CREATE still does.
 DO $$
 DECLARE
     r RECORD;
+    v_query text;
+    v_pass int;
+    v_grantee text;
+    v_grantor text;
+    v_left text;
 BEGIN
-    FOR r IN
-        SELECT DISTINCT n.oid AS nsp_oid, n.nspname AS schema_name, a.grantee AS grantee_oid
+    v_query := $q$
+        SELECT DISTINCT n.oid AS nsp_oid, n.nspname AS schema_name, n.nspowner AS owner_oid,
+                        a.grantee AS grantee_oid, a.grantor AS grantor_oid
         FROM sys.babelfish_namespace_ext ext
         JOIN sys.babelfish_sysdatabases db ON db.dbid = ext.dbid
         JOIN pg_catalog.pg_namespace n ON n.nspname::pg_catalog.text COLLATE "C" = ext.nspname::pg_catalog.text COLLATE "C"
@@ -898,14 +911,66 @@ BEGIN
                             SELECT ue.rolname FROM sys.babelfish_authid_user_ext ue
                             WHERE ue.database_name::pg_catalog.text COLLATE "C" = db.name::pg_catalog.text COLLATE "C"
                               AND ue.orig_username::pg_catalog.text COLLATE "C" IN ('dbo', 'db_owner', 'db_ddladmin')))))
-    LOOP
-        IF r.grantee_oid = 0 THEN
-            EXECUTE format('REVOKE CREATE ON SCHEMA %I FROM PUBLIC CASCADE', r.schema_name);
-        ELSE
-            EXECUTE format('REVOKE CREATE ON SCHEMA %I FROM %I CASCADE', r.schema_name,
-                           (SELECT rolname FROM pg_catalog.pg_roles WHERE oid = r.grantee_oid));
-        END IF;
+        ORDER BY 2, 4, 5
+    $q$;
+
+    -- A revoke can remove entries granted onward from the revoked one (CASCADE),
+    -- so entries are re-read before each revoke and the loop runs until nothing
+    -- more is removed.
+    FOR v_pass IN 1..5 LOOP
+        FOR r IN EXECUTE v_query LOOP
+            -- Still there? An earlier CASCADE may have removed it.
+            IF NOT EXISTS (
+                SELECT 1 FROM pg_catalog.pg_namespace n
+                CROSS JOIN LATERAL pg_catalog.aclexplode(n.nspacl) a
+                WHERE n.oid = r.nsp_oid AND a.privilege_type = 'CREATE'
+                  AND a.grantee = r.grantee_oid AND a.grantor = r.grantor_oid) THEN
+                CONTINUE;
+            END IF;
+
+            IF r.grantee_oid = 0 THEN
+                v_grantee := 'PUBLIC';
+            ELSE
+                SELECT pg_catalog.quote_ident(rolname) INTO v_grantee
+                FROM pg_catalog.pg_roles WHERE oid = r.grantee_oid;
+            END IF;
+            SELECT pg_catalog.quote_ident(rolname) INTO v_grantor
+            FROM pg_catalog.pg_roles WHERE oid = r.grantor_oid;
+
+            -- A grantee or grantor role that is gone cannot be acted on; the
+            -- final check reports what is left.
+            IF v_grantee IS NULL OR v_grantor IS NULL THEN
+                CONTINUE;
+            END IF;
+
+            BEGIN
+                -- The owner's entries are removed by the superuser, which acts
+                -- as the owner; any other grantor issues its own REVOKE
+                IF r.grantor_oid <> r.owner_oid THEN
+                    EXECUTE pg_catalog.format('SET LOCAL ROLE %s', v_grantor);
+                END IF;
+                EXECUTE pg_catalog.format('REVOKE CREATE ON SCHEMA %I FROM %s CASCADE',
+                                          r.schema_name, v_grantee);
+                RESET ROLE;
+            EXCEPTION WHEN OTHERS THEN
+                RESET ROLE;
+                RAISE WARNING 'could not revoke CREATE on schema % from % granted by %: %',
+                              r.schema_name, v_grantee, v_grantor, SQLERRM;
+            END;
+        END LOOP;
     END LOOP;
+
+    -- Fail loudly instead of leaving a grantee with CREATE on a guest schema
+    v_left := NULL;
+    FOR r IN EXECUTE v_query LOOP
+        v_left := COALESCE(v_left || ', ', '') ||
+                  pg_catalog.format('%s: %s granted by %s', r.schema_name,
+                                    COALESCE((SELECT rolname FROM pg_catalog.pg_roles WHERE oid = r.grantee_oid), 'PUBLIC'),
+                                    COALESCE((SELECT rolname FROM pg_catalog.pg_roles WHERE oid = r.grantor_oid), r.grantor_oid::text));
+    END LOOP;
+    IF v_left IS NOT NULL THEN
+        RAISE EXCEPTION 'CREATE privilege remains on guest schemas after upgrade: %', v_left;
+    END IF;
 END
 $$;
 

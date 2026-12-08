@@ -76,6 +76,7 @@ static void drop_bbf_authid_user_ext(ObjectAccessType access,
 static void drop_bbf_authid_user_ext_by_rolname(const char *rolname);
 static void grant_guests_to_login(const char *login);
 static bool login_is_excluded_from_guest(Oid roleid, const char *rolname);
+static bool login_is_kept_on_guest_revoke(Oid roleid);
 static void lock_guest_role_for_db(const char *db_name);
 static void grant_guest_back_to_login(const char *login);
 static bool has_user_in_db(const char *login, char **db_name);
@@ -547,6 +548,27 @@ login_is_excluded_from_guest(Oid roleid, const char *rolname)
 }
 
 /*
+ * login_is_kept_on_guest_revoke
+ * Logins whose guest membership a revoke leaves alone: invalid roles, sa and
+ * bbf_role_admin (which administers the guest roles). Fixed server roles other
+ * than these are not kept: releases before the fixed-role exclusion gave them
+ * a guest row on DROP USER and ALTER USER ... WITH LOGIN, and that legacy row
+ * must go where guest is disabled. They never get a row granted any more
+ * (login_is_excluded_from_guest), so a revoke finds only legacy rows.
+ * sysadmin is processed too: it does get a row on grant.
+ */
+static bool
+login_is_kept_on_guest_revoke(Oid roleid)
+{
+	Oid			admin_oid;
+
+	return !OidIsValid(roleid) ||
+		role_is_sa(roleid) ||
+		(OidIsValid(admin_oid = get_role_oid(BABELFISH_ROLEADMIN, true)) &&
+		 roleid == admin_oid);
+}
+
+/*
  * lock_guest_role_for_db
  * Take the same lock AddRoleMems/DelRoleMems take on the guest role, before
  * deciding whether guest is enabled, so that membership changes serialize with
@@ -996,7 +1018,8 @@ apply_guest_membership_for_logins(const char *db_name, bool is_grant,
 		Oid			roleid = get_role_oid(login, true);
 		char	   *user;
 
-		if (login_is_excluded_from_guest(roleid, login))
+		if (is_grant ? login_is_excluded_from_guest(roleid, login) :
+			login_is_kept_on_guest_revoke(roleid))
 			continue;
 
 		/*
