@@ -2416,6 +2416,8 @@ extern Oid	lookup_default_constraint_oid(const char *key, Oid nspoid, Oid user_i
 extern char *default_constraint_name_by_oid(Oid attrdef_oid, Oid *nspoid);
 extern void check_constraint_name_not_default(Oid relid, const char *conname);
 extern void forget_default_constraint_names(Oid relid);
+extern void forget_table_default_names(Oid relid);
+extern void move_default_constraint_names(Oid relid, const char *old_nspname);
 extern void delete_default_constraint_name(Oid relid, const char *attname);
 extern void rename_default_constraint_column(Oid relid, const char *old_attname,
 											 const char *new_attname);

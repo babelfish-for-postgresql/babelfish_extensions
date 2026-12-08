@@ -551,3 +551,226 @@ GO
 
 SELECT COUNT(*) FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_n_pgi')
 GO
+
+-- PostgreSQL-endpoint DROP TABLE removes the table's stored DEFAULT names,
+-- including the long-name row, so a table created later with the same name
+-- does not take them over
+-- tsql
+CREATE TABLE babel_6221_n_g1 (a INT CONSTRAINT babel_6221_n_g1_a DEFAULT 1, b INT CONSTRAINT babel_6221_n_g1_long_default_name_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx DEFAULT 2)
+GO
+
+-- psql
+DROP TABLE master_dbo.babel_6221_n_g1;
+GO
+
+CREATE TABLE master_dbo.babel_6221_n_g1 (a INT DEFAULT 3, b INT DEFAULT 4);
+GO
+
+ALTER TABLE master_dbo.babel_6221_n_g1 OWNER TO master_dbo;
+GO
+
+-- tsql
+SELECT COL_NAME(parent_object_id, parent_column_id), CASE WHEN name = 'DF_babel_6221_n_g1_' + CAST(object_id AS VARCHAR(11)) THEN 'DF_<table>_<id>' ELSE name END, is_system_named
+FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_n_g1') ORDER BY 1
+GO
+
+SELECT COUNT(*) FROM sys.babelfish_identifier_mapping WHERE parent_name = 'babel_6221_n_g1'
+GO
+
+SELECT OBJECT_ID('babel_6221_n_g1_a', 'D')
+GO
+
+-- PostgreSQL-endpoint ALTER TABLE ... SET SCHEMA moves the stored DEFAULT names
+-- with the table; a name already used by a DEFAULT in the target schema is not
+-- kept there, and no rows stay behind in the old schema
+CREATE TABLE babel_6221_n_g2 (a INT CONSTRAINT babel_6221_n_g2_a DEFAULT 1, b INT CONSTRAINT babel_6221_n_g2_long_default_name_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx DEFAULT 2,
+	c INT CONSTRAINT babel_6221_n_g2_x DEFAULT 3)
+GO
+
+CREATE TABLE babel_6221_n_s.babel_6221_n_g2o (a INT CONSTRAINT babel_6221_n_g2_x DEFAULT 1)
+GO
+
+-- psql
+ALTER TABLE master_dbo.babel_6221_n_g2 SET SCHEMA master_babel_6221_n_s;
+GO
+
+CREATE TABLE master_dbo.babel_6221_n_g2 (a INT DEFAULT 5);
+GO
+
+ALTER TABLE master_dbo.babel_6221_n_g2 OWNER TO master_dbo;
+GO
+
+-- tsql
+SELECT SCHEMA_NAME(schema_id), OBJECT_NAME(parent_object_id), COL_NAME(parent_object_id, parent_column_id), CASE WHEN name LIKE 'DF[_]%' THEN 'DF_<table>_<id>' ELSE name END, is_system_named
+FROM sys.default_constraints WHERE parent_object_id IN (OBJECT_ID('babel_6221_n_s.babel_6221_n_g2'), OBJECT_ID('dbo.babel_6221_n_g2'), OBJECT_ID('babel_6221_n_s.babel_6221_n_g2o')) ORDER BY 1, 2, 3
+GO
+
+SELECT COL_NAME(parent_object_id, parent_column_id) FROM sys.default_constraints WHERE object_id = OBJECT_ID('babel_6221_n_s.babel_6221_n_g2_a', 'D')
+GO
+
+SELECT nspname, truncated_identifier_name FROM sys.babelfish_identifier_mapping WHERE parent_name = 'babel_6221_n_g2' ORDER BY 1, 2
+GO
+
+ALTER TABLE babel_6221_n_s.babel_6221_n_g2 DROP CONSTRAINT babel_6221_n_g2_a
+GO
+
+ALTER TABLE babel_6221_n_s.babel_6221_n_g2 DROP CONSTRAINT babel_6221_n_g2_long_default_name_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+GO
+
+SELECT COL_NAME(parent_object_id, parent_column_id) FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_n_s.babel_6221_n_g2') ORDER BY 1
+GO
+
+-- a default inherited from the PostgreSQL endpoint: changing, dropping or
+-- removing the parent's default or column also forgets the child's stored name
+-- psql
+CREATE TABLE master_dbo.babel_6221_n_gp (a INT DEFAULT 1, b INT DEFAULT 2, c INT);
+GO
+
+CREATE TABLE master_dbo.babel_6221_n_gc () INHERITS (master_dbo.babel_6221_n_gp);
+GO
+
+ALTER TABLE master_dbo.babel_6221_n_gp OWNER TO master_dbo;
+GO
+
+ALTER TABLE master_dbo.babel_6221_n_gc OWNER TO master_dbo;
+GO
+
+-- tsql
+ALTER TABLE babel_6221_n_gc ADD CONSTRAINT babel_6221_n_gc_a DEFAULT 5 FOR a
+GO
+
+ALTER TABLE babel_6221_n_gc ADD CONSTRAINT babel_6221_n_gc_b DEFAULT 6 FOR b
+GO
+
+ALTER TABLE babel_6221_n_gc ADD CONSTRAINT babel_6221_n_gc_c DEFAULT 7 FOR c
+GO
+
+-- psql
+ALTER TABLE master_dbo.babel_6221_n_gp ALTER COLUMN a SET DEFAULT 11;
+GO
+
+ALTER TABLE master_dbo.babel_6221_n_gp DROP COLUMN c;
+GO
+
+-- tsql
+DECLARE @n sys.sysname = (SELECT name FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_n_gp') AND parent_column_id = 2)
+EXEC('ALTER TABLE babel_6221_n_gp DROP CONSTRAINT ' + @n)
+GO
+
+-- T-SQL DROP CONSTRAINT on the parent dropped the child's default of b too
+SELECT truncated_identifier_name FROM sys.babelfish_identifier_mapping WHERE parent_name = 'babel_6221_n_gc' ORDER BY 1
+GO
+
+-- psql
+ALTER TABLE master_dbo.babel_6221_n_gp ALTER COLUMN b SET DEFAULT 12;
+GO
+
+-- tsql
+SELECT COL_NAME(parent_object_id, parent_column_id), CASE WHEN name LIKE 'DF[_]%' THEN 'DF_<table>_<id>' ELSE name END, is_system_named, definition
+FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_n_gc') ORDER BY 1
+GO
+
+SELECT truncated_identifier_name FROM sys.babelfish_identifier_mapping WHERE parent_name = 'babel_6221_n_gc' ORDER BY 1
+GO
+
+SELECT OBJECT_ID('babel_6221_n_gc_a', 'D'), OBJECT_ID('babel_6221_n_gc_c', 'D')
+GO
+
+-- psql
+DROP TABLE master_dbo.babel_6221_n_gp CASCADE;
+GO
+
+-- tsql
+SELECT COUNT(*) FROM sys.babelfish_identifier_mapping WHERE parent_name IN ('babel_6221_n_gp', 'babel_6221_n_gc')
+GO
+
+-- OBJECT_ID(name, 'D') finds only DEFAULT constraints, not a CHECK of the same
+-- name created from the PostgreSQL endpoint
+CREATE TABLE babel_6221_n_g4 (a INT CONSTRAINT babel_6221_n_g4_df DEFAULT 1, b INT)
+GO
+
+-- psql
+ALTER TABLE master_dbo.babel_6221_n_g4 ADD CONSTRAINT babel_6221_n_g4_df CHECK (b > 0);
+GO
+
+ALTER TABLE master_dbo.babel_6221_n_g4 ADD CONSTRAINT babel_6221_n_g4_ck CHECK (b < 100);
+GO
+
+-- tsql
+SELECT CASE WHEN OBJECT_ID('babel_6221_n_g4_df', 'D') = d.object_id THEN 'default' WHEN OBJECT_ID('babel_6221_n_g4_df', 'D') IS NULL THEN 'null' ELSE 'other' END,
+	CASE WHEN OBJECT_ID('babel_6221_n_g4_ck', 'D') IS NULL THEN 'null' ELSE 'found' END,
+	CASE WHEN OBJECT_ID('babel_6221_n_g4_ck', 'C') IS NULL THEN 'null' ELSE 'found' END
+FROM sys.default_constraints AS d WHERE d.parent_object_id = OBJECT_ID('babel_6221_n_g4')
+GO
+
+-- DROP COLUMN IF EXISTS on a parent without the column changes no child; on a
+-- diamond (gd inherits x from gl and gr, both from gt) the column, and its
+-- name, go only when the last parent drops it
+-- psql
+CREATE TABLE master_dbo.babel_6221_n_gq1 (y INT);
+GO
+
+CREATE TABLE master_dbo.babel_6221_n_gq2 (x INT DEFAULT 1);
+GO
+
+CREATE TABLE master_dbo.babel_6221_n_gq () INHERITS (master_dbo.babel_6221_n_gq1, master_dbo.babel_6221_n_gq2);
+GO
+
+CREATE TABLE master_dbo.babel_6221_n_gt (x INT DEFAULT 1);
+GO
+
+CREATE TABLE master_dbo.babel_6221_n_gl () INHERITS (master_dbo.babel_6221_n_gt);
+GO
+
+CREATE TABLE master_dbo.babel_6221_n_gr () INHERITS (master_dbo.babel_6221_n_gt);
+GO
+
+CREATE TABLE master_dbo.babel_6221_n_gd () INHERITS (master_dbo.babel_6221_n_gl, master_dbo.babel_6221_n_gr);
+GO
+
+ALTER TABLE master_dbo.babel_6221_n_gq OWNER TO master_dbo;
+GO
+
+ALTER TABLE master_dbo.babel_6221_n_gd OWNER TO master_dbo;
+GO
+
+-- tsql
+ALTER TABLE babel_6221_n_gq ADD CONSTRAINT babel_6221_n_gq_x DEFAULT 5 FOR x
+GO
+
+ALTER TABLE babel_6221_n_gd ADD CONSTRAINT babel_6221_n_gd_x DEFAULT 5 FOR x
+GO
+
+-- psql
+ALTER TABLE master_dbo.babel_6221_n_gq1 DROP COLUMN IF EXISTS x;
+GO
+
+ALTER TABLE master_dbo.babel_6221_n_gt DROP COLUMN x;
+GO
+
+-- tsql
+SELECT OBJECT_NAME(parent_object_id), name FROM sys.default_constraints WHERE parent_object_id IN (OBJECT_ID('babel_6221_n_gq'), OBJECT_ID('babel_6221_n_gd'))
+GO
+
+SELECT parent_name, truncated_identifier_name FROM sys.babelfish_identifier_mapping WHERE parent_name IN ('babel_6221_n_gq', 'babel_6221_n_gd') ORDER BY 1
+GO
+
+-- psql
+DROP TABLE master_dbo.babel_6221_n_gq1, master_dbo.babel_6221_n_gq2, master_dbo.babel_6221_n_gt CASCADE;
+GO
+
+-- PostgreSQL-endpoint DROP of several tables, one of them missing
+-- tsql
+CREATE TABLE babel_6221_n_g5a (a INT CONSTRAINT babel_6221_n_g5a_a DEFAULT 1)
+GO
+
+CREATE TABLE babel_6221_n_g5b (a INT CONSTRAINT babel_6221_n_g5b_a DEFAULT 1)
+GO
+
+-- psql
+DROP TABLE IF EXISTS master_dbo.babel_6221_n_g5a, master_dbo.babel_6221_n_g5_missing, master_dbo.babel_6221_n_g5b;
+GO
+
+-- tsql
+SELECT COUNT(*) FROM sys.babelfish_identifier_mapping WHERE parent_name IN ('babel_6221_n_g5a', 'babel_6221_n_g5b')
+GO

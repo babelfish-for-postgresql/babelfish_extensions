@@ -2574,12 +2574,14 @@ object_id(PG_FUNCTION_ARGS)
 			else if (!strcmp(object_type, "c") || !strcmp(object_type, "d") || !strcmp(object_type, "f") ||
 					 !strcmp(object_type, "pk") || !strcmp(object_type, "uq"))
 			{
-				/* search in pg_constraint by name and schema oid */
-				result = tsql_get_constraint_oid(object_name, schema_oid, user_id);
-
-				/* DEFAULT constraints are not in pg_constraint */
-				if (!OidIsValid(result) && !strcmp(object_type, "d"))
+				/*
+				 * DEFAULT constraints are not in pg_constraint, and a
+				 * constraint found there by name is never one.
+				 */
+				if (!strcmp(object_type, "d"))
 					result = lookup_default_constraint_oid(object_name, schema_oid, user_id);
+				else
+					result = tsql_get_constraint_oid(object_name, schema_oid, user_id);
 			}
 			else if (!strcmp(object_type, "af") || !strcmp(object_type, "fn") || !strcmp(object_type, "fs") ||
 					 !strcmp(object_type, "ft") || !strcmp(object_type, "if") || !strcmp(object_type, "p") ||
