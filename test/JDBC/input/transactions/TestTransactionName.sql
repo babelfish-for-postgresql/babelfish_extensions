@@ -16,7 +16,7 @@ GO
 SELECT @@trancount;
 GO
 
--- Multibyte names are limited and truncated by characters, not bytes
+-- Multibyte names are limited and truncated by UTF-16 code units, not bytes
 BEGIN TRANSACTION ééééééééééééééééééééééééééééééééé;
 GO
 
@@ -34,6 +34,43 @@ INSERT INTO TestTxnName VALUES(1);
 SAVE TRAN @txnName;
 INSERT INTO TestTxnName VALUES(2);
 ROLLBACK TRAN [a中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中];
+SELECT @@trancount, C1 FROM TestTxnName ORDER BY C1;
+ROLLBACK TRAN;
+GO
+
+-- A character outside the BMP counts as two UTF-16 code units
+BEGIN TRAN [😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀];
+SELECT @@trancount;
+ROLLBACK TRAN [😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀];
+GO
+
+BEGIN TRAN [😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀];
+GO
+
+SAVE TRAN [a😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀];
+GO
+
+SELECT @@trancount;
+GO
+
+DECLARE @spName nvarchar(100) = REPLICATE(N'😀', 20);
+DECLARE @rbName nvarchar(100) = REPLICATE(N'😀', 16);
+BEGIN TRAN;
+INSERT INTO TestTxnName VALUES(1);
+SAVE TRAN @spName;
+INSERT INTO TestTxnName VALUES(2);
+ROLLBACK TRAN @rbName;
+SELECT @@trancount, C1 FROM TestTxnName ORDER BY C1;
+ROLLBACK TRAN;
+GO
+
+DECLARE @spName nvarchar(100) = N'a' + REPLICATE(N'😀', 20);
+DECLARE @rbName nvarchar(100) = N'a' + REPLICATE(N'😀', 16);
+BEGIN TRAN;
+INSERT INTO TestTxnName VALUES(1);
+SAVE TRAN @spName;
+INSERT INTO TestTxnName VALUES(2);
+ROLLBACK TRAN @rbName;
 SELECT @@trancount, C1 FROM TestTxnName ORDER BY C1;
 ROLLBACK TRAN;
 GO
