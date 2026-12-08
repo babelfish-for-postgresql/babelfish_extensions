@@ -591,6 +591,63 @@ DROP ROLE babel_7351_other_grantor;
 SET enable_drop_babelfish_role = false;
 GO
 
+-- Rows left for the legacy fixed server roles by releases that did not exclude
+-- them on DROP USER / ALTER USER ... WITH LOGIN are removed where guest is
+-- disabled, as is the sysadmin row. Only sa and bbf_role_admin are kept.
+-- tsql
+USE babel_7351_db;
+GO
+
+GRANT CONNECT TO guest;
+GO
+
+-- psql
+GRANT babel_7351_db_guest TO securityadmin;
+GRANT babel_7351_db_guest TO dbcreator;
+GRANT babel_7351_db_guest TO sysadmin;
+DO $$ BEGIN
+  -- sa is the owner of the Babelfish database
+  EXECUTE pg_catalog.format('GRANT babel_7351_db_guest TO %I',
+    (SELECT pg_catalog.pg_get_userbyid(datdba) FROM pg_catalog.pg_database WHERE datname = pg_catalog.current_database()));
+END $$;
+GO
+
+SELECT CASE WHEN m.oid = d.datdba THEN 'sa' ELSE m.rolname END AS member
+FROM pg_catalog.pg_auth_members am
+JOIN pg_catalog.pg_roles r ON r.oid = am.roleid
+JOIN pg_catalog.pg_roles m ON m.oid = am.member
+JOIN pg_catalog.pg_database d ON d.datname = pg_catalog.current_database()
+WHERE r.rolname = 'babel_7351_db_guest'
+  AND (m.rolname IN ('securityadmin', 'dbcreator', 'sysadmin') OR m.oid = d.datdba)
+GROUP BY 1
+ORDER BY 1;
+GO
+
+-- tsql
+USE babel_7351_db;
+GO
+
+REVOKE CONNECT FROM guest;
+GO
+
+-- psql
+SELECT CASE WHEN m.oid = d.datdba THEN 'sa' ELSE m.rolname END AS member
+FROM pg_catalog.pg_auth_members am
+JOIN pg_catalog.pg_roles r ON r.oid = am.roleid
+JOIN pg_catalog.pg_roles m ON m.oid = am.member
+JOIN pg_catalog.pg_database d ON d.datname = pg_catalog.current_database()
+WHERE r.rolname = 'babel_7351_db_guest'
+  AND (m.rolname IN ('securityadmin', 'dbcreator', 'sysadmin') OR m.oid = d.datdba OR m.rolname = 'bbf_role_admin')
+GROUP BY 1
+ORDER BY 1;
+GO
+
+DO $$ BEGIN
+  EXECUTE pg_catalog.format('REVOKE babel_7351_db_guest FROM %I',
+    (SELECT pg_catalog.pg_get_userbyid(datdba) FROM pg_catalog.pg_database WHERE datname = pg_catalog.current_database()));
+END $$;
+GO
+
 -- tsql
 -- DROP USER guest disables guest, which also removes membership
 GRANT CONNECT TO guest;
