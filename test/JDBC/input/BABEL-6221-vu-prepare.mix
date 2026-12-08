@@ -1,6 +1,8 @@
 -- tsql
 -- Named DEFAULT constraints created here must keep their names through
 -- dump/restore and major version upgrade (the verify step drops them by name).
+-- This prepare step needs a base build that stores DEFAULT names; an older
+-- base does not store the user-given names below.
 CREATE TABLE babel_6221_vu_t1 (a INT CONSTRAINT babel_6221_vu_df1 DEFAULT 1, b INT)
 GO
 
