@@ -13,7 +13,9 @@
 #include "parser/parser.h"
 #include "utils/plancache.h"
 
+#include "guc.h"
 #include "pltsql.h"
+#include "stable_func_persisted.h"
 
 const char *pltsql_identity_insert_name = "tsql_identity_insert";
 
@@ -27,6 +29,7 @@ typedef enum
 
 void		pltsql_add_guc_plan(CachedPlanSource *plansource);
 bool		pltsql_check_guc_plan(CachedPlanSource *plansource);
+bool		pltsql_force_custom_plan(CachedPlanSource *plansource);
 
 static void pltsql_initialize_identity_insert_plan(CachedPlanSource *plansource);
 static bool pltsql_revalidate_identity_insert_plan(CachedPlanSource *plansource,
@@ -83,6 +86,21 @@ pltsql_check_guc_plan(CachedPlanSource *plansource)
 	}
 
 	return valid;
+}
+
+bool
+pltsql_force_custom_plan(CachedPlanSource *plansource)
+{
+	if (prev_plansource_force_custom_plan_hook &&
+		prev_plansource_force_custom_plan_hook(plansource))
+		return true;
+
+	if (sql_dialect != SQL_DIALECT_TSQL ||
+		!pltsql_enable_stable_func_persisted ||
+		!has_mismatched_set_options())
+		return false;
+
+	return query_uses_whitelisted_stable_persisted(plansource->query_list);
 }
 
 /*
