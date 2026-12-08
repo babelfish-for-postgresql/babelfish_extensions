@@ -831,24 +831,21 @@ create_bbf_db_internal(ParseState *pstate, const char *dbname, List *options, co
 			 * reads a Babelfish syscache which is not usable yet when CREATE
 			 * EXTENSION creates the built-in databases in the same session.
 			 *
-			 * Restore the dialect explicitly: babelfishpg_tsql GUCs keep their
-			 * own save stack, so a NewGUCNestLevel()/AtEOXact_GUC() pair does
-			 * not restore them.
+			 * Switch the dialect by direct assignment and restore it the same
+			 * way. Mixing direct assignment with set_config_option() corrupts
+			 * the GUC's prev-value stack (see add_existing_users_to_catalog
+			 * and BABEL-6227/BABEL-6239).
 			 */
-			const char *old_dialect = GetConfigOption("babelfishpg_tsql.sql_dialect", true, true);
+			int			saved_dialect = sql_dialect;
 
 			PG_TRY(2);
 			{
-				set_config_option("babelfishpg_tsql.sql_dialect", "postgres",
-								  GUC_CONTEXT_CONFIG,
-								  PGC_S_SESSION, GUC_ACTION_SAVE, true, 0, false);
+				sql_dialect = SQL_DIALECT_PG;
 				set_guest_membership_for_logins(dbname, true);
 			}
 			PG_FINALLY(2);
 			{
-				set_config_option("babelfishpg_tsql.sql_dialect", old_dialect,
-								  GUC_CONTEXT_CONFIG,
-								  PGC_S_SESSION, GUC_ACTION_SAVE, true, 0, false);
+				sql_dialect = saved_dialect;
 			}
 			PG_END_TRY(2);
 		}

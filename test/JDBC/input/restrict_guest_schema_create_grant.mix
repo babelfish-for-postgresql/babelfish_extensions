@@ -17,13 +17,35 @@ CREATE DATABASE babel_rgscg_db1;
 GO
 SELECT name FROM sys.databases WHERE name = 'babel_rgscg_db1';
 GO
-DROP DATABASE babel_rgscg_db1;
+-- Non-superuser rename: the internal rename of the database's schemas,
+-- including its guest schema, runs as a bbf_role_admin subcommand and must
+-- not be blocked
+ALTER DATABASE babel_rgscg_db1 MODIFY NAME = babel_rgscg_db2;
+GO
+SELECT name FROM sys.databases WHERE name LIKE 'babel_rgscg_db%' OR name IN ('master', 'tempdb', 'msdb') ORDER BY name;
+GO
+DROP DATABASE babel_rgscg_db2;
 GO
 
 -- terminate-tsql-conn user=babel_rgscg_l1 password=12345678
 
 -- tsql
 ALTER SERVER ROLE dbcreator DROP MEMBER babel_rgscg_l1;
+GO
+
+-- tsql
+-- Superuser rename
+CREATE DATABASE babel_rgscg_db3;
+GO
+ALTER DATABASE babel_rgscg_db3 MODIFY NAME = babel_rgscg_db4;
+GO
+DROP DATABASE babel_rgscg_db4;
+GO
+
+-- psql
+-- The built-in databases keep their guest schemas and no schema is left
+-- behind by the renamed databases
+SELECT nspname FROM pg_namespace WHERE nspname IN ('master_guest', 'tempdb_guest', 'msdb_guest') OR nspname LIKE 'babel_rgscg_db%' ORDER BY nspname;
 GO
 
 -- psql
@@ -56,12 +78,50 @@ GO
 SELECT count(*) FROM pg_namespace WHERE nspname = 'babel_rgscg_s1';
 GO
 
--- psql
--- Superuser turns the GUC off for the login's future sessions
-ALTER ROLE babel_rgscg_l1 SET babelfishpg_tsql.restrict_guest_schema_create_grant = off;
+-- Positive control: CREATE on a non-guest schema is not restricted
+CREATE SCHEMA babel_rgscg_s2;
+GO
+CREATE SCHEMA babel_rgscg_s3;
+GO
+GRANT CREATE ON SCHEMA babel_rgscg_s2 TO master_guest;
+GO
+SELECT has_schema_privilege('master_guest', 'babel_rgscg_s2', 'CREATE');
+GO
+-- A guest schema that is not first in the list is still denied, and the
+-- whole statement fails, so the earlier schema gets no grant either
+GRANT CREATE ON SCHEMA babel_rgscg_s3, master_guest TO master_guest;
+GO
+SELECT has_schema_privilege('master_guest', 'babel_rgscg_s3', 'CREATE');
+GO
+-- WITH GRANT OPTION does not bypass the check
+GRANT CREATE ON SCHEMA master_guest TO master_guest WITH GRANT OPTION;
+GO
+SELECT has_schema_privilege('master_guest', 'master_guest', 'CREATE');
+GO
+-- REVOKE is not restricted
+REVOKE CREATE ON SCHEMA master_guest FROM master_guest;
+GO
+-- A guest schema cannot be renamed, which would hide it from the check above
+ALTER SCHEMA master_guest RENAME TO babel_rgscg_x;
+GO
+-- Not in the T-SQL dialect either (this is the last statement of the session)
+SET babelfishpg_tsql.sql_dialect = 'tsql';
+GO
+ALTER SCHEMA master_guest RENAME TO babel_rgscg_x;
 GO
 
 -- terminate-psql-conn user=babel_rgscg_l1 password=12345678
+
+-- psql
+SELECT count(*) FROM pg_namespace WHERE nspname IN ('master_guest', 'babel_rgscg_x');
+GO
+DROP SCHEMA babel_rgscg_s2;
+GO
+DROP SCHEMA babel_rgscg_s3;
+GO
+-- Superuser turns the GUC off for the login's future sessions
+ALTER ROLE babel_rgscg_l1 SET babelfishpg_tsql.restrict_guest_schema_create_grant = off;
+GO
 
 -- psql user=babel_rgscg_l1 password=12345678 currentSchema=public
 -- New session so the role setting applies (currentSchema gives it a distinct connection key)

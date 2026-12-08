@@ -35,6 +35,24 @@ GO
 SELECT pg_catalog.pg_has_role('babel_7351_l1', 'babel_7351_db_guest', 'MEMBER') AS l1,
        pg_catalog.pg_has_role('babel_7351_l2', 'babel_7351_db_guest', 'MEMBER') AS l2;
 GO
+-- GRANT CONNECT twice must not create duplicate pg_auth_members rows
+
+-- tsql
+USE babel_7351_db;
+GO
+
+GRANT CONNECT TO guest;
+GO
+
+-- psql
+SELECT count(*) AS member_rows
+FROM pg_catalog.pg_auth_members am
+JOIN pg_catalog.pg_roles r ON r.oid = am.roleid
+JOIN pg_catalog.pg_roles m ON m.oid = am.member
+WHERE r.rolname = 'babel_7351_db_guest' AND m.rolname = 'babel_7351_l2';
+GO
+
+
 
 -- tsql
 -- A login with a user is never a guest member; it gets guest back on DROP USER
@@ -79,6 +97,83 @@ SELECT pg_catalog.pg_has_role('babel_7351_l1', 'babel_7351_db_guest', 'MEMBER') 
 GO
 
 -- tsql
+-- Guest given back by a db_owner member's DROP USER and ALTER USER ... WITH
+-- LOGIN is recorded under bbf_role_admin, so REVOKE CONNECT removes it
+CREATE LOGIN babel_7351_adm WITH PASSWORD = '12345678';
+GO
+
+CREATE LOGIN babel_7351_l3 WITH PASSWORD = '12345678';
+GO
+
+CREATE LOGIN babel_7351_l4 WITH PASSWORD = '12345678';
+GO
+
+CREATE LOGIN babel_7351_l5 WITH PASSWORD = '12345678';
+GO
+
+USE babel_7351_db;
+GO
+
+CREATE USER babel_7351_adm FOR LOGIN babel_7351_adm;
+GO
+
+ALTER ROLE db_owner ADD MEMBER babel_7351_adm;
+GO
+
+CREATE USER babel_7351_u3 FOR LOGIN babel_7351_l3;
+GO
+
+CREATE USER babel_7351_u4 FOR LOGIN babel_7351_l4;
+GO
+
+GRANT CONNECT TO guest;
+GO
+
+-- tsql user=babel_7351_adm password=12345678
+USE babel_7351_db;
+GO
+
+DROP USER babel_7351_u3;
+GO
+
+ALTER USER babel_7351_u4 WITH LOGIN = babel_7351_l5;
+GO
+
+-- psql
+SELECT m.rolname AS member, g.rolname AS grantor
+FROM pg_catalog.pg_auth_members am
+JOIN pg_catalog.pg_roles r ON r.oid = am.roleid
+JOIN pg_catalog.pg_roles m ON m.oid = am.member
+JOIN pg_catalog.pg_roles g ON g.oid = am.grantor
+WHERE r.rolname = 'babel_7351_db_guest' AND m.rolname IN ('babel_7351_l3', 'babel_7351_l4')
+ORDER BY 1;
+GO
+
+-- terminate-tsql-conn user=babel_7351_adm password=12345678
+
+-- tsql
+USE babel_7351_db;
+GO
+
+REVOKE CONNECT FROM guest;
+GO
+
+-- psql
+SELECT count(*) AS rows_left
+FROM pg_catalog.pg_auth_members am
+JOIN pg_catalog.pg_roles r ON r.oid = am.roleid
+JOIN pg_catalog.pg_roles m ON m.oid = am.member
+WHERE r.rolname = 'babel_7351_db_guest' AND m.rolname IN ('babel_7351_l3', 'babel_7351_l4', 'babel_7351_l5');
+GO
+
+-- tsql
+DROP USER babel_7351_u4;
+GO
+
+DROP USER babel_7351_adm;
+GO
+
+-- tsql
 -- DROP USER guest disables guest, which also removes membership
 GRANT CONNECT TO guest;
 GO
@@ -102,4 +197,16 @@ DROP LOGIN babel_7351_l1;
 GO
 
 DROP LOGIN babel_7351_l2;
+GO
+
+DROP LOGIN babel_7351_l3;
+GO
+
+DROP LOGIN babel_7351_l4;
+GO
+
+DROP LOGIN babel_7351_l5;
+GO
+
+DROP LOGIN babel_7351_adm;
 GO
