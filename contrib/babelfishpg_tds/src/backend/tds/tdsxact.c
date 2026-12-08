@@ -112,7 +112,6 @@ GetIsolationLevelStr(uint8_t isolationLevel)
  * Append a client-supplied transaction or savepoint name as a bracket-quoted
  * identifier, doubling any ']', so that keywords (e.g. TRAN) and names with
  * spaces or punctuation are taken as names rather than parsed as T-SQL.
- * Names with ']' fail because the backend scanner does not accept ']]'.
  */
 static void
 AppendQuotedTxnName(StringInfo cmdStr, const StringInfoData *name)

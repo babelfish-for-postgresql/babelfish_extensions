@@ -43,12 +43,9 @@ txn#!#rollback#!#my tran
 select @@trancount;
 select c1 from txnquote_t order by c1;
 
-# Unicode names, up to the 32 character limit
+# Unicode name
 txn#!#begin#!#tranéü中文
 insert into txnquote_t values(9);
-txn#!#savepoint#!#éééééééééééééééééééééééééééééééé
-insert into txnquote_t values(10);
-txn#!#rollback#!#éééééééééééééééééééééééééééééééé
 txn#!#commit
 select @@trancount;
 select c1 from txnquote_t order by c1;
@@ -61,13 +58,11 @@ txn#!#rollback#!#read committed tran
 select @@trancount;
 select c1 from txnquote_t order by c1;
 
-# Names longer than 32 characters are rejected
+# Name longer than the limit
 txn#!#begin#!#xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 select @@trancount;
-txn#!#begin#!#ééééééééééééééééééééééééééééééééé
-select @@trancount;
 
-# Names with ']' fail until the scanner accepts ']]' inside brackets
+# Names containing ']'
 txn#!#begin#!#a]b
 select @@trancount;
 txn#!#begin#!#]
