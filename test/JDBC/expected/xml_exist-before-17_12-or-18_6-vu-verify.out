@@ -1013,9 +1013,9 @@ SELECT col_xml, comp_col FROM babel_5222_xml_exist_compcol1 ORDER BY id
 GO
 ~~START~~
 xml#!#bit
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: SELECT failed because the following SET options have incorrect settings: 'QUOTED_IDENTIFIER'. Verify that SET options are correct for XML data type methods.)~~
+<artist name="Rohit Bhagat" />#!#1
+<artist />#!#0
+~~END~~
 
 
 -- Testing constraint created on wrapper function of xml exist when quoted_identifier was OFF
@@ -1063,9 +1063,9 @@ SELECT col_xml, comp_col FROM babel_5222_xml_exist_compcol2 ORDER BY id
 GO
 ~~START~~
 xml#!#bit
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: SELECT failed because the following SET options have incorrect settings: 'QUOTED_IDENTIFIER'. Verify that SET options are correct for XML data type methods.)~~
+<artist name="Rohit Bhagat" />#!#1
+<artist />#!#0
+~~END~~
 
 
 -- Testing constraint created on wrapper function of xml exist when quoted_identifier was OFF
