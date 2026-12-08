@@ -168,6 +168,7 @@ static bool pltsql_truncate_identifier(char *ident, int len, bool warn);
 static Name pltsql_cstr_to_name(char *s, int len);
 extern void pltsql_add_guc_plan(CachedPlanSource *plansource);
 extern bool pltsql_check_guc_plan(CachedPlanSource *plansource);
+extern bool pltsql_force_custom_plan(CachedPlanSource *plansource);
 bool		pltsql_function_as_checker(const char *lang, List *as, char **prosrc_str_p, char **probin_str_p);
 extern void pltsql_function_probin_writer(CreateFunctionStmt *stmt, Oid languageOid, char **probin_str_p);
 extern void pltsql_function_probin_reader(ParseState *pstate, List *fargs, Oid *actual_arg_types, Oid *declared_arg_types, Oid funcid);
@@ -335,6 +336,7 @@ static get_func_language_oids_hook_type prev_get_func_language_oids_hook = NULL;
 static tsql_has_linked_srv_permissions_hook_type prev_tsql_has_linked_srv_permissions_hook = NULL;
 plansource_complete_hook_type prev_plansource_complete_hook = NULL;
 plansource_revalidate_hook_type prev_plansource_revalidate_hook = NULL;
+plansource_force_custom_plan_hook_type prev_plansource_force_custom_plan_hook = NULL;
 planner_node_transformer_hook_type prev_planner_node_transformer_hook = NULL;
 pltsql_nextval_hook_type prev_pltsql_nextval_hook = NULL;
 pltsql_resetcache_hook_type prev_pltsql_resetcache_hook = NULL;
@@ -6990,6 +6992,9 @@ _PG_init(void)
 	prev_plansource_revalidate_hook = plansource_revalidate_hook;
 	plansource_revalidate_hook = pltsql_check_guc_plan;
 
+	prev_plansource_force_custom_plan_hook = plansource_force_custom_plan_hook;
+	plansource_force_custom_plan_hook = pltsql_force_custom_plan;
+
 	prev_planner_node_transformer_hook = planner_node_transformer_hook;
 	planner_node_transformer_hook = pltsql_planner_node_transformer;
 
@@ -7059,6 +7064,7 @@ _PG_fini(void)
 	pltsql_sequence_datatype_hook = prev_pltsql_sequence_datatype_hook;
 	plansource_complete_hook = prev_plansource_complete_hook;
 	plansource_revalidate_hook = prev_plansource_revalidate_hook;
+	plansource_force_custom_plan_hook = prev_plansource_force_custom_plan_hook;
 	planner_node_transformer_hook = prev_planner_node_transformer_hook;
 	pltsql_nextval_hook = prev_pltsql_nextval_hook;
 	pltsql_resetcache_hook = prev_pltsql_resetcache_hook;
