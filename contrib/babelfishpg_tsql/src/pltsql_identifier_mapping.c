@@ -1165,16 +1165,20 @@ store_table_constraint_original_names(CreateStmt *create_stmt, RangeVar *rel,
 
 				/* Table types are not tracked: DROP TYPE keeps no row clean. */
 				if (IsA(con, Constraint) && con->contype == CONSTR_DEFAULT &&
-					con->conname && coldef->colname && !create_stmt->tsql_tabletype)
+					con->conname && coldef->colname &&
+					!create_stmt->tsql_tabletype)
 				{
 					store_default_constraint_name(relOid, coldef->colname,
 												  con->conname);
 
 					/* a long name also keeps its original form below */
 				}
-				else if (IsA(con, Constraint) && con->conname && !create_stmt->tsql_tabletype &&
-						 (con->contype == CONSTR_CHECK || con->contype == CONSTR_FOREIGN ||
-						  con->contype == CONSTR_PRIMARY || con->contype == CONSTR_UNIQUE ||
+				else if (IsA(con, Constraint) && con->conname &&
+						 !create_stmt->tsql_tabletype &&
+						 (con->contype == CONSTR_CHECK ||
+						  con->contype == CONSTR_FOREIGN ||
+						  con->contype == CONSTR_PRIMARY ||
+						  con->contype == CONSTR_UNIQUE ||
 						  con->contype == CONSTR_NOTNULL))
 					check_constraint_name_not_default(relOid, con->conname);
 
@@ -1578,7 +1582,8 @@ column_has_default(Oid relid, const char *attname)
 	{
 		Form_pg_attribute att = (Form_pg_attribute) GETSTRUCT(atttup);
 
-		result = att->atthasdef && !att->attisdropped && att->attgenerated == '\0';
+		result = att->atthasdef && !att->attisdropped &&
+			att->attgenerated == '\0';
 		ReleaseSysCache(atttup);
 	}
 	return result;
@@ -1656,7 +1661,8 @@ system_default_name(Oid relid, Oid attrdef_oid)
 	else
 		tabname = pstrdup(relname);
 
-	name = psprintf(GENERATED_DEFAULT_NAME_PREFIX "%s_%u", tabname, attrdef_oid);
+	name = psprintf(GENERATED_DEFAULT_NAME_PREFIX "%s_%u", tabname,
+					attrdef_oid);
 	len = strlen(name);
 	if (pg_mbstrlen_with_len(name, len) > 128)
 		name[pg_mbcharcliplen(name, len, 128)] = '\0';
@@ -1706,7 +1712,8 @@ default_name_in_use(const char *nspname, const char *key,
 	while (!taken && HeapTupleIsValid(tuple = systable_getnext(scan)))
 	{
 		bool		isnull;
-		Datum		orig = heap_getattr(tuple, Anum_bbf_ident_mapping_original_name,
+		Datum		orig = heap_getattr(tuple,
+										Anum_bbf_ident_mapping_original_name,
 										RelationGetDescr(rel), &isnull);
 		const char *att;
 		const char *parent;
@@ -1714,12 +1721,15 @@ default_name_in_use(const char *nspname, const char *key,
 
 		if (isnull || !mapping_name_equals(orig, key, keylen))
 			continue;
-		att = mapping_name_col(tuple, rel, Anum_bbf_ident_mapping_truncated_name);
-		parent = mapping_name_col(tuple, rel, Anum_bbf_ident_mapping_parent_name);
+		att = mapping_name_col(tuple, rel,
+							   Anum_bbf_ident_mapping_truncated_name);
+		parent = mapping_name_col(tuple, rel,
+								  Anum_bbf_ident_mapping_parent_name);
 		if (excl_relname && excl_attname &&
 			strcmp(parent, excl_relname) == 0 && strcmp(att, excl_attname) == 0)
 			continue;
-		parent_relid = OidIsValid(nspoid) ? get_relname_relid(parent, nspoid) : InvalidOid;
+		parent_relid = OidIsValid(nspoid) ?
+			get_relname_relid(parent, nspoid) : InvalidOid;
 		if (OidIsValid(parent_relid) && column_has_default(parent_relid, att))
 			taken = true;
 	}
@@ -1738,7 +1748,8 @@ static void
 lock_constraint_name(Oid nspoid, const char *key)
 {
 	uint32		h = hash_combine(murmurhash32((uint32) nspoid),
-								 hash_bytes((const unsigned char *) key, strlen(key)));
+								 hash_bytes((const unsigned char *) key,
+											strlen(key)));
 
 	LockDatabaseObject(get_bbf_ident_mapping_oid(), (Oid) h, 0, ExclusiveLock);
 	InvalidateCatalogSnapshot();
@@ -1785,16 +1796,20 @@ table_constraint_name_taken(Oid nspoid, const char *key)
 	rel = table_open(ConstraintRelationId, AccessShareLock);
 	ScanKeyInit(&skey[0], Anum_pg_constraint_conname, BTEqualStrategyNumber,
 				F_NAMEEQ, CStringGetDatum(key));
-	ScanKeyInit(&skey[1], Anum_pg_constraint_connamespace, BTEqualStrategyNumber,
+	ScanKeyInit(&skey[1], Anum_pg_constraint_connamespace,
+				BTEqualStrategyNumber,
 				F_OIDEQ, ObjectIdGetDatum(nspoid));
-	scan = systable_beginscan(rel, ConstraintNameNspIndexId, true, NULL, 2, skey);
+	scan = systable_beginscan(rel, ConstraintNameNspIndexId, true, NULL, 2,
+							  skey);
 	while (!taken && HeapTupleIsValid(tuple = systable_getnext(scan)))
 	{
 		Form_pg_constraint con = (Form_pg_constraint) GETSTRUCT(tuple);
 
 		if (OidIsValid(con->conrelid) &&
-			(con->contype == CONSTRAINT_CHECK || con->contype == CONSTRAINT_FOREIGN ||
-			 con->contype == CONSTRAINT_PRIMARY || con->contype == CONSTRAINT_UNIQUE ||
+			(con->contype == CONSTRAINT_CHECK ||
+			 con->contype == CONSTRAINT_FOREIGN ||
+			 con->contype == CONSTRAINT_PRIMARY ||
+			 con->contype == CONSTRAINT_UNIQUE ||
 			 con->contype == CONSTRAINT_NOTNULL))
 			taken = true;
 	}
@@ -1847,14 +1862,17 @@ insert_default_constraint_row(const char *nspname, const char *relname,
 		strlen(attname) >= NAMEDATALEN)
 		ereport(ERROR,
 				(errcode(ERRCODE_INTERNAL_ERROR),
-				 errmsg("babelfish_identifier_mapping key exceeds the maximum identifier length")));
+				 errmsg_internal("babelfish_identifier_mapping key exceeds the maximum identifier length")));
 
 	/* a replaced long name also has a long-name row */
-	old_key = lookup_bbf_ident_mapping(attname, nspname, BBF_IDENT_DEFAULT, relname);
+	old_key = lookup_bbf_ident_mapping(attname, nspname, BBF_IDENT_DEFAULT,
+									   relname);
 	if (old_key)
 	{
-		if (strlen(old_key) >= BBF_ORIGINAL_NAME_LOOKUP_THRESHOLD && strcmp(old_key, key) != 0)
-			delete_bbf_ident_mapping(old_key, nspname, BBF_IDENT_CONSTRAINT, relname);
+		if (strlen(old_key) >= BBF_ORIGINAL_NAME_LOOKUP_THRESHOLD &&
+			strcmp(old_key, key) != 0)
+			delete_bbf_ident_mapping(old_key, nspname, BBF_IDENT_CONSTRAINT,
+									 relname);
 		delete_bbf_ident_mapping(attname, nspname, BBF_IDENT_DEFAULT, relname);
 		pfree(old_key);
 	}
@@ -1867,7 +1885,8 @@ insert_default_constraint_row(const char *nspname, const char *relname,
 	namestrcpy(&parent_data, relname);
 
 	values[Anum_bbf_ident_mapping_nspname - 1] = NameGetDatum(&nsp_data);
-	values[Anum_bbf_ident_mapping_pg_catalog_type - 1] = ObjectIdGetDatum(AttrDefaultRelationId);
+	values[Anum_bbf_ident_mapping_pg_catalog_type - 1] =
+		ObjectIdGetDatum(AttrDefaultRelationId);
 	values[Anum_bbf_ident_mapping_truncated_name - 1] = NameGetDatum(&att_data);
 	values[Anum_bbf_ident_mapping_original_name - 1] = CStringGetTextDatum(key);
 	values[Anum_bbf_ident_mapping_parent_name - 1] = NameGetDatum(&parent_data);
@@ -1948,7 +1967,8 @@ forget_default_constraint_names(Oid relid)
 	char	   *nspname;
 	char	   *relname;
 
-	if (babelfish_dump_restore || !default_mapping_keys(relid, &nspname, &relname))
+	if (babelfish_dump_restore || !default_mapping_keys(relid, &nspname,
+														&relname))
 		return;
 	delete_bbf_ident_mapping(NULL, nspname, BBF_IDENT_DEFAULT, relname);
 	pfree(nspname);
@@ -1996,7 +2016,8 @@ lookup_system_default_name(Oid relid, const char *key)
 			(att = get_attname(relid, ad->adnum, true)) != NULL)
 		{
 			char	   *stored = tracked ?
-				lookup_bbf_ident_mapping(att, nspname, BBF_IDENT_DEFAULT, relname) : NULL;
+				lookup_bbf_ident_mapping(att, nspname, BBF_IDENT_DEFAULT,
+										 relname) : NULL;
 
 			/* a default with a stored name answers only to that name */
 			if (stored == NULL && column_has_default(relid, att))
@@ -2037,7 +2058,8 @@ store_generated_default_names(Oid relid)
 	ListCell   *lc1;
 	ListCell   *lc2;
 
-	if (babelfish_dump_restore || !OidIsValid(relid) || get_rel_relispartition(relid))
+	if (babelfish_dump_restore || !OidIsValid(relid) ||
+		get_rel_relispartition(relid))
 		return;
 	if (!default_mapping_keys(relid, &nspname, &relname))
 		return;
@@ -2059,7 +2081,8 @@ store_generated_default_names(Oid relid)
 				pfree(att);
 			continue;
 		}
-		stored = lookup_bbf_ident_mapping(att, nspname, BBF_IDENT_DEFAULT, relname);
+		stored = lookup_bbf_ident_mapping(att, nspname, BBF_IDENT_DEFAULT,
+										  relname);
 		if (stored)
 		{
 			pfree(stored);
@@ -2080,7 +2103,8 @@ store_generated_default_names(Oid relid)
 
 	forboth(lc1, attnames, lc2, names)
 		insert_default_constraint_row(nspname, relname,
-									  (char *) lfirst(lc1), (char *) lfirst(lc2));
+									  (char *) lfirst(lc1),
+									  (char *) lfirst(lc2));
 	list_free_deep(attnames);
 	list_free_deep(names);
 	pfree(nspname);
@@ -2119,10 +2143,12 @@ lookup_default_constraint_oid(const char *key, Oid nspoid, Oid user_id)
 				ObjectIdGetDatum(AttrDefaultRelationId));
 	scan = systable_beginscan(rel, get_bbf_ident_mapping_idx_oid(), true,
 							  NULL, 2, skey);
-	while (!OidIsValid(result) && HeapTupleIsValid(tuple = systable_getnext(scan)))
+	while (!OidIsValid(result) &&
+		   HeapTupleIsValid(tuple = systable_getnext(scan)))
 	{
 		bool		isnull;
-		Datum		orig = heap_getattr(tuple, Anum_bbf_ident_mapping_original_name,
+		Datum		orig = heap_getattr(tuple,
+										Anum_bbf_ident_mapping_original_name,
 										RelationGetDescr(rel), &isnull);
 		const char *att;
 		const char *parent;
@@ -2131,8 +2157,10 @@ lookup_default_constraint_oid(const char *key, Oid nspoid, Oid user_id)
 
 		if (isnull || !mapping_name_equals(orig, key, keylen))
 			continue;
-		att = mapping_name_col(tuple, rel, Anum_bbf_ident_mapping_truncated_name);
-		parent = mapping_name_col(tuple, rel, Anum_bbf_ident_mapping_parent_name);
+		att = mapping_name_col(tuple, rel,
+							   Anum_bbf_ident_mapping_truncated_name);
+		parent = mapping_name_col(tuple, rel,
+								  Anum_bbf_ident_mapping_parent_name);
 		relid = get_relname_relid(parent, nspoid);
 		if (!OidIsValid(relid) || !column_has_default(relid, att) ||
 			pg_class_aclcheck(relid, user_id, ACL_SELECT) != ACLCHECK_OK)
@@ -2173,7 +2201,8 @@ default_constraint_name_by_oid(Oid attrdef_oid, Oid *nspoid)
 	adrel = table_open(AttrDefaultRelationId, AccessShareLock);
 	ScanKeyInit(&skey, Anum_pg_attrdef_oid, BTEqualStrategyNumber,
 				F_OIDEQ, ObjectIdGetDatum(attrdef_oid));
-	scan = systable_beginscan(adrel, AttrDefaultOidIndexId, true, NULL, 1, &skey);
+	scan = systable_beginscan(adrel, AttrDefaultOidIndexId, true, NULL, 1,
+							  &skey);
 	if (HeapTupleIsValid(tup = systable_getnext(scan)))
 	{
 		relid = ((Form_pg_attrdef) GETSTRUCT(tup))->adrelid;
@@ -2188,14 +2217,17 @@ default_constraint_name_by_oid(Oid attrdef_oid, Oid *nspoid)
 
 	if (default_mapping_keys(relid, &nspname, &relname))
 	{
-		result = lookup_bbf_ident_mapping(att, nspname, BBF_IDENT_DEFAULT, relname);
+		result = lookup_bbf_ident_mapping(att, nspname, BBF_IDENT_DEFAULT,
+										  relname);
 
 		/* a long user name is kept whole in its pg_constraint row */
 		if (result && strncmp(result, GENERATED_DEFAULT_NAME_PREFIX, 3) != 0 &&
 			strlen(result) >= BBF_ORIGINAL_NAME_LOOKUP_THRESHOLD)
 		{
-			char	   *orig = lookup_bbf_ident_mapping(result, nspname,
-														BBF_IDENT_CONSTRAINT, relname);
+			char	   *orig;
+
+			orig = lookup_bbf_ident_mapping(result, nspname,
+											BBF_IDENT_CONSTRAINT, relname);
 
 			if (orig)
 			{
@@ -2243,24 +2275,30 @@ lookup_default_constraint_column(Oid relid, const char *conname)
 
 		rel = table_open(get_bbf_ident_mapping_oid(), AccessShareLock);
 		ScanKeyInit(&scanKey[0], Anum_bbf_ident_mapping_nspname,
-					BTEqualStrategyNumber, F_NAMEEQ, NameGetDatum(&nsp_data));
+					BTEqualStrategyNumber, F_NAMEEQ,
+					NameGetDatum(&nsp_data));
 		ScanKeyInit(&scanKey[1], Anum_bbf_ident_mapping_pg_catalog_type,
 					BTEqualStrategyNumber, F_OIDEQ,
 					ObjectIdGetDatum(AttrDefaultRelationId));
 		ScanKeyInit(&scanKey[2], Anum_bbf_ident_mapping_parent_name,
-					BTEqualStrategyNumber, F_NAMEEQ, NameGetDatum(&parent_data));
+					BTEqualStrategyNumber, F_NAMEEQ,
+					NameGetDatum(&parent_data));
 		scan = systable_beginscan(rel, get_bbf_ident_mapping_idx_oid(), true,
 								  NULL, 3, scanKey);
-		while (result == NULL && HeapTupleIsValid(tuple = systable_getnext(scan)))
+		while (result == NULL &&
+			   HeapTupleIsValid(tuple = systable_getnext(scan)))
 		{
 			bool		isnull;
-			Datum		orig = heap_getattr(tuple, Anum_bbf_ident_mapping_original_name,
-											RelationGetDescr(rel), &isnull);
+			Datum		orig;
 			const char *att;
+
+			orig = heap_getattr(tuple, Anum_bbf_ident_mapping_original_name,
+								RelationGetDescr(rel), &isnull);
 
 			if (isnull || !mapping_name_equals(orig, key, keylen))
 				continue;
-			att = mapping_name_col(tuple, rel, Anum_bbf_ident_mapping_truncated_name);
+			att = mapping_name_col(tuple, rel,
+								   Anum_bbf_ident_mapping_truncated_name);
 			if (column_has_default(relid, att))
 				result = pstrdup(att);
 		}
@@ -2292,11 +2330,13 @@ delete_default_constraint_name(Oid relid, const char *attname)
 		return;
 	if (!default_mapping_keys(relid, &nspname, &relname))
 		return;
-	conname = lookup_bbf_ident_mapping(attname, nspname, BBF_IDENT_DEFAULT, relname);
+	conname = lookup_bbf_ident_mapping(attname, nspname, BBF_IDENT_DEFAULT,
+									   relname);
 	if (conname)
 	{
 		if (strlen(conname) >= BBF_ORIGINAL_NAME_LOOKUP_THRESHOLD)
-			delete_bbf_ident_mapping(conname, nspname, BBF_IDENT_CONSTRAINT, relname);
+			delete_bbf_ident_mapping(conname, nspname, BBF_IDENT_CONSTRAINT,
+									 relname);
 		delete_bbf_ident_mapping(attname, nspname, BBF_IDENT_DEFAULT, relname);
 		pfree(conname);
 	}
@@ -2332,7 +2372,8 @@ forget_table_default_names(Oid relid)
 	AttrNumber	natts;
 	AttrNumber	attnum;
 
-	if (babelfish_dump_restore || !default_mapping_keys(relid, &nspname, &relname))
+	if (babelfish_dump_restore || !default_mapping_keys(relid, &nspname,
+														&relname))
 		return;
 	natts = rel_natts(relid);
 	for (attnum = 1; attnum <= natts; attnum++)
@@ -2401,7 +2442,8 @@ move_default_constraint_names(Oid relid, const char *old_nspname)
 
 		if (att == NULL)
 			continue;
-		key = lookup_bbf_ident_mapping(att, old_nspname, BBF_IDENT_DEFAULT, relname);
+		key = lookup_bbf_ident_mapping(att, old_nspname, BBF_IDENT_DEFAULT,
+									   relname);
 		if (key == NULL)
 		{
 			pfree(att);
@@ -2451,10 +2493,12 @@ rename_default_constraint_column(Oid relid, const char *old_attname,
 		return;
 	if (!default_mapping_keys(relid, &nspname, &relname))
 		return;
-	conname = lookup_bbf_ident_mapping(old_attname, nspname, BBF_IDENT_DEFAULT, relname);
+	conname = lookup_bbf_ident_mapping(old_attname, nspname, BBF_IDENT_DEFAULT,
+									   relname);
 	if (conname)
 	{
-		delete_bbf_ident_mapping(old_attname, nspname, BBF_IDENT_DEFAULT, relname);
+		delete_bbf_ident_mapping(old_attname, nspname, BBF_IDENT_DEFAULT,
+								 relname);
 		insert_default_constraint_row(nspname, relname, new_attname, conname);
 		pfree(conname);
 	}
@@ -2478,12 +2522,14 @@ rename_default_constraint_names(RenameStmt *stmt, Oid relid,
 		char	   *nspname;
 		char	   *new_relname;
 
-		if (old_relname == NULL || !default_mapping_keys(relid, &nspname, &new_relname))
+		if (old_relname == NULL || !default_mapping_keys(relid, &nspname,
+														 &new_relname))
 			return;
 		if (strcmp(old_relname, new_relname) != 0)
 		{
 			/* rows under the new name are stale and would collide */
-			delete_bbf_ident_mapping(NULL, nspname, BBF_IDENT_DEFAULT, new_relname);
+			delete_bbf_ident_mapping(NULL, nspname, BBF_IDENT_DEFAULT,
+									 new_relname);
 			update_bbf_ident_mapping_parent(nspname, BBF_IDENT_DEFAULT,
 											old_relname, new_relname);
 		}

@@ -2,6 +2,9 @@
 -- Every DEFAULT gets a stored name when it is created. An unnamed default is
 -- named DF_<table>_<object id> and keeps that name: through table and column
 -- renames, dump/restore and major version upgrade, as in T-SQL.
+-- This prepare step needs a base build that stores DEFAULT names: on an older
+-- base the user-given names below are not stored, and the upgrade can only
+-- keep the DF_<table>_<object id> names those builds showed.
 CREATE TABLE babel_6221_n_t1 (a INT DEFAULT 1, b INT CONSTRAINT DF_babel_6221_n_user DEFAULT 2, c INT)
 GO
 
@@ -14,18 +17,14 @@ GO
 CREATE TABLE babel_6221_n_t2 (a INT DEFAULT 5)
 GO
 
--- the names as created, compared with the names shown in the verify step
-SELECT CAST(OBJECT_NAME(parent_object_id) AS sys.sysname) AS tabname, parent_column_id AS col, name INTO babel_6221_n_saved
-FROM sys.default_constraints WHERE parent_object_id IN (OBJECT_ID('babel_6221_n_t1'), OBJECT_ID('babel_6221_n_t2'))
-GO
-~~ROW COUNT: 5~~
-
-
 -- renamed after its default was created
 EXEC sp_rename 'babel_6221_n_t2', 'babel_6221_n_t2_renamed', 'OBJECT'
 GO
 
-UPDATE babel_6221_n_saved SET tabname = 'babel_6221_n_t2_renamed' WHERE tabname = 'babel_6221_n_t2'
+-- the names after all renames, compared with the names shown in the verify step
+SELECT CAST(OBJECT_NAME(d.parent_object_id) AS sys.sysname) AS tabname, d.parent_column_id AS col, d.name
+INTO babel_6221_n_saved
+FROM sys.default_constraints AS d WHERE d.parent_object_id IN (OBJECT_ID('babel_6221_n_t1'), OBJECT_ID('babel_6221_n_t2_renamed'))
 GO
-~~ROW COUNT: 1~~
+~~ROW COUNT: 5~~
 

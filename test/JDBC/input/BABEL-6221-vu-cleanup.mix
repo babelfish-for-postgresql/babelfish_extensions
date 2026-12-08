@@ -15,6 +15,9 @@ GO
 USE master
 GO
 
+DROP DATABASE IF EXISTS babel_6221_vu_udb
+GO
+
 -- in case the verify step stopped before dropping its test logins
 DROP USER IF EXISTS babel_6221_vu_u1
 GO
