@@ -224,6 +224,275 @@ GO
 DROP USER babel_7351_adm;
 GO
 
+-- psql
+-- A membership row recorded under a grantor other than bbf_role_admin or the
+-- bootstrap superuser is removed by REVOKE CONNECT too
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'babel_7351_other_grantor') THEN
+    CREATE ROLE babel_7351_other_grantor NOLOGIN;
+  END IF;
+END $$;
+GO
+
+-- tsql
+USE babel_7351_db;
+GO
+
+GRANT CONNECT TO guest;
+GO
+
+-- psql
+GRANT babel_7351_db_guest TO babel_7351_other_grantor WITH ADMIN OPTION;
+GRANT babel_7351_db_guest TO babel_7351_l1 GRANTED BY babel_7351_other_grantor;
+GO
+
+SELECT g.rolname AS grantor
+FROM pg_catalog.pg_auth_members am
+JOIN pg_catalog.pg_roles r ON r.oid = am.roleid
+JOIN pg_catalog.pg_roles m ON m.oid = am.member
+JOIN pg_catalog.pg_roles g ON g.oid = am.grantor
+WHERE r.rolname = 'babel_7351_db_guest' AND m.rolname = 'babel_7351_l1'
+ORDER BY 1;
+GO
+~~START~~
+name
+babel_7351_other_grantor
+bbf_role_admin
+~~END~~
+
+
+-- tsql
+USE babel_7351_db;
+GO
+
+REVOKE CONNECT FROM guest;
+GO
+
+-- psql
+SELECT count(*) AS rows_left,
+       pg_catalog.pg_has_role('babel_7351_l1', 'babel_7351_db_guest', 'MEMBER') AS l1_member
+FROM pg_catalog.pg_auth_members am
+JOIN pg_catalog.pg_roles r ON r.oid = am.roleid
+JOIN pg_catalog.pg_roles m ON m.oid = am.member
+WHERE r.rolname = 'babel_7351_db_guest' AND m.rolname = 'babel_7351_l1';
+GO
+~~START~~
+int8#!#bool
+0#!#f
+~~END~~
+
+
+-- bbf_role_admin keeps its own rows on the guest role
+SELECT count(*) > 0 AS role_admin_rows_kept
+FROM pg_catalog.pg_auth_members am
+JOIN pg_catalog.pg_roles r ON r.oid = am.roleid
+JOIN pg_catalog.pg_roles m ON m.oid = am.member
+WHERE r.rolname = 'babel_7351_db_guest' AND m.rolname = 'bbf_role_admin';
+GO
+~~START~~
+bool
+t
+~~END~~
+
+
+-- tsql
+-- A guest membership row under a third grantor is removed when a user is
+-- mapped to the login, by CREATE USER and by ALTER USER ... WITH LOGIN
+USE babel_7351_db;
+GO
+
+GRANT CONNECT TO guest;
+GO
+
+-- psql
+GRANT babel_7351_db_guest TO babel_7351_l1 GRANTED BY babel_7351_other_grantor;
+GO
+
+SELECT m.rolname AS member, g.rolname AS grantor
+FROM pg_catalog.pg_auth_members am
+JOIN pg_catalog.pg_roles r ON r.oid = am.roleid
+JOIN pg_catalog.pg_roles m ON m.oid = am.member
+JOIN pg_catalog.pg_roles g ON g.oid = am.grantor
+WHERE r.rolname = 'babel_7351_db_guest' AND m.rolname = 'babel_7351_l1'
+ORDER BY 2;
+GO
+~~START~~
+name#!#name
+babel_7351_l1#!#babel_7351_other_grantor
+babel_7351_l1#!#bbf_role_admin
+~~END~~
+
+
+-- tsql
+USE babel_7351_db;
+GO
+
+CREATE USER babel_7351_u5 FOR LOGIN babel_7351_l1;
+GO
+
+-- psql
+SELECT count(*) AS rows_left,
+       pg_catalog.pg_has_role('babel_7351_l1', 'babel_7351_db_guest', 'MEMBER') AS member
+FROM pg_catalog.pg_auth_members am
+JOIN pg_catalog.pg_roles r ON r.oid = am.roleid
+JOIN pg_catalog.pg_roles m ON m.oid = am.member
+WHERE r.rolname = 'babel_7351_db_guest' AND m.rolname = 'babel_7351_l1';
+GO
+~~START~~
+int8#!#bool
+0#!#f
+~~END~~
+
+
+-- tsql
+USE babel_7351_db;
+GO
+
+CREATE USER babel_7351_u6 FOR LOGIN babel_7351_l2;
+GO
+
+DROP USER babel_7351_u5;
+GO
+
+-- psql
+GRANT babel_7351_db_guest TO babel_7351_l1 GRANTED BY babel_7351_other_grantor;
+GO
+
+SELECT m.rolname AS member, g.rolname AS grantor
+FROM pg_catalog.pg_auth_members am
+JOIN pg_catalog.pg_roles r ON r.oid = am.roleid
+JOIN pg_catalog.pg_roles m ON m.oid = am.member
+JOIN pg_catalog.pg_roles g ON g.oid = am.grantor
+WHERE r.rolname = 'babel_7351_db_guest' AND m.rolname = 'babel_7351_l1'
+ORDER BY 2;
+GO
+~~START~~
+name#!#name
+babel_7351_l1#!#babel_7351_other_grantor
+babel_7351_l1#!#bbf_role_admin
+~~END~~
+
+
+-- tsql
+USE babel_7351_db;
+GO
+
+ALTER USER babel_7351_u6 WITH LOGIN = babel_7351_l1;
+GO
+
+-- psql
+SELECT count(*) AS rows_left,
+       pg_catalog.pg_has_role('babel_7351_l1', 'babel_7351_db_guest', 'MEMBER') AS member
+FROM pg_catalog.pg_auth_members am
+JOIN pg_catalog.pg_roles r ON r.oid = am.roleid
+JOIN pg_catalog.pg_roles m ON m.oid = am.member
+WHERE r.rolname = 'babel_7351_db_guest' AND m.rolname = 'babel_7351_l1';
+GO
+~~START~~
+int8#!#bool
+0#!#f
+~~END~~
+
+
+-- the old login gets guest back, as guest is enabled
+SELECT count(*) AS rows_left,
+       pg_catalog.pg_has_role('babel_7351_l2', 'babel_7351_db_guest', 'MEMBER') AS member
+FROM pg_catalog.pg_auth_members am
+JOIN pg_catalog.pg_roles r ON r.oid = am.roleid
+JOIN pg_catalog.pg_roles m ON m.oid = am.member
+WHERE r.rolname = 'babel_7351_db_guest' AND m.rolname = 'babel_7351_l2';
+GO
+~~START~~
+int8#!#bool
+1#!#t
+~~END~~
+
+
+-- tsql
+USE babel_7351_db;
+GO
+
+DROP USER babel_7351_u6;
+GO
+
+REVOKE CONNECT FROM guest;
+GO
+
+-- psql
+SET enable_drop_babelfish_role = true;
+DROP ROLE babel_7351_other_grantor;
+SET enable_drop_babelfish_role = false;
+GO
+
+-- psql
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'rds_ad') THEN
+    CREATE ROLE rds_ad NOSUPERUSER NOLOGIN NOCREATEROLE INHERIT NOREPLICATION;
+  END IF;
+END $$;
+GO
+
+-- tsql
+-- Windows logins are treated like other logins: member of guest roles where
+-- guest is enabled (master, and a database where it is granted), none where disabled
+CREATE LOGIN [babel\guestwin] FROM WINDOWS;
+GO
+
+-- psql
+SELECT pg_catalog.pg_has_role(rolname, 'master_guest', 'MEMBER') AS win_master,
+       pg_catalog.pg_has_role(rolname, 'tempdb_guest', 'MEMBER') AS win_tempdb,
+       pg_catalog.pg_has_role(rolname, 'msdb_guest', 'MEMBER') AS win_msdb,
+       pg_catalog.pg_has_role(rolname, 'babel_7351_db_guest', 'MEMBER') AS win_db_disabled
+FROM sys.babelfish_authid_login_ext WHERE orig_loginname = 'babel\guestwin';
+GO
+~~START~~
+bool#!#bool#!#bool#!#bool
+t#!#t#!#t#!#f
+~~END~~
+
+
+-- tsql
+USE babel_7351_db;
+GO
+
+GRANT CONNECT TO guest;
+GO
+
+-- psql
+SELECT pg_catalog.pg_has_role(rolname, 'babel_7351_db_guest', 'MEMBER') AS win_db_enabled
+FROM sys.babelfish_authid_login_ext WHERE orig_loginname = 'babel\guestwin';
+GO
+~~START~~
+bool
+t
+~~END~~
+
+
+-- tsql
+-- REVOKE CONNECT removes the Windows login's membership too
+REVOKE CONNECT FROM guest;
+GO
+
+-- psql
+SELECT pg_catalog.pg_has_role(rolname, 'babel_7351_db_guest', 'MEMBER') AS win_db_revoked
+FROM sys.babelfish_authid_login_ext WHERE orig_loginname = 'babel\guestwin';
+GO
+~~START~~
+bool
+f
+~~END~~
+
+
+-- tsql
+USE master;
+GO
+
+DROP LOGIN [babel\guestwin];
+GO
+
+USE babel_7351_db;
+GO
+
 -- tsql
 -- DROP USER guest disables guest, which also removes membership
 GRANT CONNECT TO guest;
