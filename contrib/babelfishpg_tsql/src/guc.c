@@ -1372,7 +1372,7 @@ define_custom_variables(void)
 	/*
 	 * GUC to enable/disable whitelisted STABLE functions in PERSISTED
 	 * computed columns, along with the SET option checks for DDL and DML and
-	 * the SELECT re-evaluation.  By default enabled; when disabled, only
+	 * the SELECT re-evaluation.  By default disabled; when disabled, only
 	 * IMMUTABLE expressions are allowed, as before the feature.
 	 */
 	DefineCustomBoolVariable("babelfishpg_tsql.enable_stable_functions_in_computed_columns",
