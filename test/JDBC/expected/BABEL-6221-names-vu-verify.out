@@ -1330,3 +1330,254 @@ int
 
 DROP TABLE babel_6221_n_g6
 GO
+
+-- tsql
+-- Every PostgreSQL-endpoint drop removes the DEFAULT names of what it
+-- drops: DROP OWNED BY takes a table with a short and a long DEFAULT name
+CREATE TABLE babel_6221_n_h1 (a INT CONSTRAINT babel_6221_n_h1_a DEFAULT 1, b INT CONSTRAINT babel_6221_n_h1_b_default_name_that_is_longer_than_sixty_four_chars DEFAULT 2)
+GO
+
+SELECT m.pg_catalog_type, m.truncated_identifier_name FROM sys.babelfish_identifier_mapping AS m WHERE m.parent_name = 'babel_6221_n_h1' ORDER BY 1, 2
+GO
+~~START~~
+int#!#varchar
+2604#!#a
+2604#!#b
+2606#!#babel_6221_n_h1_b_default_name_e4a01b0ae7d9a9347fe7582caaf0ce41
+~~END~~
+
+
+-- psql
+CREATE ROLE babel_6221_n_h1_owner;
+GO
+
+ALTER TABLE master_dbo.babel_6221_n_h1 OWNER TO babel_6221_n_h1_owner;
+GO
+
+DROP OWNED BY babel_6221_n_h1_owner;
+GO
+
+DROP ROLE babel_6221_n_h1_owner;
+GO
+
+-- tsql
+SELECT m.pg_catalog_type, m.truncated_identifier_name FROM sys.babelfish_identifier_mapping AS m WHERE m.parent_name = 'babel_6221_n_h1' ORDER BY 1, 2
+GO
+~~START~~
+int#!#varchar
+~~END~~
+
+
+-- tsql
+-- DROP TYPE ... CASCADE drops a column and its long-named DEFAULT; the
+-- name is free again
+CREATE TYPE babel_6221_n_h2_t FROM INT
+GO
+
+CREATE TABLE babel_6221_n_h2 (a INT CONSTRAINT babel_6221_n_h2_a DEFAULT 1, d babel_6221_n_h2_t CONSTRAINT babel_6221_n_h2_d_default_name_that_is_longer_than_sixty_four_chars DEFAULT 3)
+GO
+
+-- psql
+DROP DOMAIN master_dbo.babel_6221_n_h2_t CASCADE;
+GO
+~~WARNING (Code: 0)~~
+
+~~WARNING (Message: drop cascades to column d of table master_dbo.babel_6221_n_h2  Server SQLState: 00000)~~
+
+
+-- tsql
+SELECT m.pg_catalog_type, m.truncated_identifier_name FROM sys.babelfish_identifier_mapping AS m WHERE m.parent_name = 'babel_6221_n_h2' ORDER BY 1, 2
+GO
+~~START~~
+int#!#varchar
+2604#!#a
+~~END~~
+
+
+ALTER TABLE babel_6221_n_h2 ADD e INT CONSTRAINT babel_6221_n_h2_d_default_name_that_is_longer_than_sixty_four_chars DEFAULT 4
+GO
+
+SELECT d.name FROM sys.default_constraints AS d WHERE d.parent_object_id = OBJECT_ID('babel_6221_n_h2') ORDER BY 1
+GO
+~~START~~
+varchar
+babel_6221_n_h2_a
+babel_6221_n_h2_d_default_name_that_is_longer_than_sixty_four_chars
+~~END~~
+
+
+DROP TABLE babel_6221_n_h2
+GO
+
+-- tsql
+-- DROP FUNCTION ... CASCADE drops only the DEFAULT that calls it
+CREATE FUNCTION babel_6221_n_h3_f() RETURNS INT AS BEGIN RETURN 1 END
+GO
+
+CREATE TABLE babel_6221_n_h3 (a INT CONSTRAINT babel_6221_n_h3_a DEFAULT dbo.babel_6221_n_h3_f())
+GO
+
+-- psql
+DROP FUNCTION master_dbo.babel_6221_n_h3_f() CASCADE;
+GO
+~~WARNING (Code: 0)~~
+
+~~WARNING (Message: drop cascades to default value for column a of table master_dbo.babel_6221_n_h3  Server SQLState: 00000)~~
+
+
+-- tsql
+SELECT COUNT(*) FROM sys.default_constraints AS d WHERE d.parent_object_id = OBJECT_ID('babel_6221_n_h3')
+GO
+~~START~~
+int
+0
+~~END~~
+
+
+SELECT m.pg_catalog_type, m.truncated_identifier_name FROM sys.babelfish_identifier_mapping AS m WHERE m.parent_name = 'babel_6221_n_h3' ORDER BY 1, 2
+GO
+~~START~~
+int#!#varchar
+~~END~~
+
+
+CREATE TABLE babel_6221_n_h3b (a INT CONSTRAINT babel_6221_n_h3_a DEFAULT 2)
+GO
+
+DROP TABLE babel_6221_n_h3, babel_6221_n_h3b
+GO
+
+-- tsql
+-- DROP EXTENSION drops a member table
+CREATE TABLE babel_6221_n_h4 (a INT CONSTRAINT babel_6221_n_h4_a DEFAULT 1, b INT CONSTRAINT babel_6221_n_h4_b_default_name_that_is_longer_than_sixty_four_chars DEFAULT 2)
+GO
+
+-- psql
+CREATE EXTENSION ltree;
+GO
+
+ALTER EXTENSION ltree ADD TABLE master_dbo.babel_6221_n_h4;
+GO
+
+DROP EXTENSION ltree;
+GO
+
+-- tsql
+SELECT CASE WHEN OBJECT_ID('babel_6221_n_h4') IS NULL THEN 'dropped' ELSE 'kept' END
+GO
+~~START~~
+varchar
+dropped
+~~END~~
+
+
+SELECT m.pg_catalog_type, m.truncated_identifier_name FROM sys.babelfish_identifier_mapping AS m WHERE m.parent_name = 'babel_6221_n_h4' ORDER BY 1, 2
+GO
+~~START~~
+int#!#varchar
+~~END~~
+
+
+-- tsql
+-- multi-object DROP TABLE
+CREATE TABLE babel_6221_n_h5a (a INT CONSTRAINT babel_6221_n_h5a_a DEFAULT 1, b INT CONSTRAINT babel_6221_n_h5a_b_default_name_that_is_longer_than_sixty_four_chars DEFAULT 2)
+GO
+
+CREATE TABLE babel_6221_n_h5b (a INT CONSTRAINT babel_6221_n_h5b_a DEFAULT 1)
+GO
+
+-- psql
+DROP TABLE master_dbo.babel_6221_n_h5a, master_dbo.babel_6221_n_h5b;
+GO
+
+-- tsql
+SELECT m.pg_catalog_type, m.truncated_identifier_name FROM sys.babelfish_identifier_mapping AS m WHERE m.parent_name LIKE 'babel_6221_n_h5%' ORDER BY 1, 2
+GO
+~~START~~
+int#!#varchar
+~~END~~
+
+
+-- tsql
+-- a table rename keeps the long DEFAULT name
+CREATE TABLE babel_6221_n_h7 (a INT CONSTRAINT babel_6221_n_h7_default_name_that_is_longer_than_sixty_four_characters DEFAULT 1, b INT CONSTRAINT babel_6221_n_h7_b DEFAULT 2)
+GO
+
+-- psql
+ALTER TABLE master_dbo.babel_6221_n_h7 RENAME TO babel_6221_n_h7r;
+GO
+
+-- tsql
+SELECT d.name FROM sys.default_constraints AS d WHERE d.parent_object_id = OBJECT_ID('babel_6221_n_h7r') ORDER BY 1
+GO
+~~START~~
+varchar
+babel_6221_n_h7_b
+babel_6221_n_h7_default_name_that_is_longer_than_sixty_four_characters
+~~END~~
+
+
+SELECT OBJECT_NAME(OBJECT_ID('babel_6221_n_h7_default_name_that_is_longer_than_sixty_four_characters', 'D'))
+GO
+~~START~~
+varchar
+babel_6221_n_h7_default_name_that_is_longer_than_sixty_four_characters
+~~END~~
+
+
+SELECT m.pg_catalog_type, m.parent_name, m.truncated_identifier_name FROM sys.babelfish_identifier_mapping AS m WHERE m.parent_name LIKE 'babel_6221_n_h7%' ORDER BY 1, 2, 3
+GO
+~~START~~
+int#!#varchar#!#varchar
+2604#!#babel_6221_n_h7r#!#a
+2604#!#babel_6221_n_h7r#!#b
+2606#!#babel_6221_n_h7r#!#babel_6221_n_h7_default_name_thd419beae2cafb86e51732744af8a9713
+~~END~~
+
+
+DROP TABLE babel_6221_n_h7r
+GO
+
+-- tsql
+-- a table moved into a PostgreSQL schema keeps its DEFAULT names through
+-- a schema rename, and loses them with DROP SCHEMA ... CASCADE
+CREATE TABLE babel_6221_n_h10 (a INT CONSTRAINT babel_6221_n_h10_a DEFAULT 1, b INT CONSTRAINT babel_6221_n_h10_b_default_name_that_is_longer_than_sixty_four_chars DEFAULT 2)
+GO
+
+-- psql
+CREATE SCHEMA babel_6221_n_h10s;
+GO
+
+ALTER TABLE master_dbo.babel_6221_n_h10 SET SCHEMA babel_6221_n_h10s;
+GO
+
+ALTER SCHEMA babel_6221_n_h10s RENAME TO babel_6221_n_h10t;
+GO
+
+-- tsql
+SELECT m.nspname, m.pg_catalog_type, m.truncated_identifier_name FROM sys.babelfish_identifier_mapping AS m WHERE m.parent_name = 'babel_6221_n_h10' ORDER BY 1, 2, 3
+GO
+~~START~~
+varchar#!#int#!#varchar
+babel_6221_n_h10t#!#2604#!#a
+babel_6221_n_h10t#!#2604#!#b
+babel_6221_n_h10t#!#2606#!#babel_6221_n_h10_b_default_namee3f0eff0a1de08651dd00d1845c40277
+~~END~~
+
+
+-- psql
+DROP SCHEMA babel_6221_n_h10t CASCADE;
+GO
+~~WARNING (Code: 0)~~
+
+~~WARNING (Message: drop cascades to table babel_6221_n_h10t.babel_6221_n_h10  Server SQLState: 00000)~~
+
+
+-- tsql
+SELECT COUNT(*) FROM sys.babelfish_identifier_mapping AS m WHERE m.nspname IN ('babel_6221_n_h10s', 'babel_6221_n_h10t') OR m.parent_name = 'babel_6221_n_h10'
+GO
+~~START~~
+int
+0
+~~END~~
+
