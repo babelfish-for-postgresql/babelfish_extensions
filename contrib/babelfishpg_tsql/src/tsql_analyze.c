@@ -10,6 +10,7 @@
 
 #include "catalog/namespace.h"
 #include "nodes/makefuncs.h"
+#include "nodes/nodeFuncs.h"
 #include "nodes/nodes.h"
 #include "nodes/parsenodes.h"
 #include "nodes/pg_list.h"
@@ -413,18 +414,6 @@ fix_setop_typmods(ParseState *pstate, Query *qry)
 		common_typmod = select_common_typmod(pstate, col_exprs, common_type);
 		topColTypes = lappend_oid(topColTypes, common_type);
 		topColTypmods = lappend_int(topColTypmods, common_typmod);
-
-		/*
-		 * If there was an aggregate in one of the unions then the grouping is
-		 * required to happen before coercing to common type. For most of the common
-		 * types it is OK to coerce first since the type representation doesn't
-		 * change but for float types we need to avoid losing precision for aggregation.
-		 */
-		if (common_type == FLOAT8OID || common_type == FLOAT4OID)
-		{
-				topColCollations = lappend_oid(topColCollations, InvalidOid);
-				continue;
-		}
 		list_free(col_exprs);
 		col_exprs = NIL;
 
@@ -436,9 +425,20 @@ fix_setop_typmods(ParseState *pstate, Query *qry)
 			coerced_expr = (Expr*) coerce_to_target_type(pstate, expr, exprType(expr), 
 									common_type, common_typmod, COERCION_IMPLICIT, 
 									COERCE_IMPLICIT_CAST, -1);
-			if(coerced_expr)	/* Only coerce to target if implicit cast exists*/
+			if (!coerced_expr)	/* no implicit cast */
+				coerced_expr = (Expr *) expr;
+
+			/*
+			 * As in PostgreSQL, a type change is left to the planner, which
+			 * casts above the branch after its GROUP BY / DISTINCT / ORDER BY
+			 * (generate_setop_tlist, tsql_setop_child_tlist). A length change
+			 * of the same type (e.g. char(5) to char(10)) is applied here,
+			 * because a UNION ALL of same-type branches can be flattened into
+			 * an append relation that never reaches that code.
+			 */
+			if (exprType(expr) == common_type)
 				tle->expr = coerced_expr;
-			col_exprs = lappend(col_exprs, (Node*)tle->expr);
+			col_exprs = lappend(col_exprs, (Node *) coerced_expr);
 		}
 
 		common_collation = select_common_collation(pstate, col_exprs, false);
@@ -518,4 +518,62 @@ pre_transform_setop_sort_clause(ParseState *pstate, Query *qry, List *sortClause
 	}
 
 	leftmostQuery->sortClause = NIL;
+}
+
+static SetOperationStmt *
+find_setop_by_coltypes(Node *node, List *colTypes)
+{
+	SetOperationStmt *op, *found;
+
+	if (!node || !IsA(node, SetOperationStmt))
+		return NULL;
+	op = (SetOperationStmt *) node;
+	if (op->colTypes == colTypes)
+		return op;
+	found = find_setop_by_coltypes(op->larg, colTypes);
+	return found ? found : find_setop_by_coltypes(op->rarg, colTypes);
+}
+
+/*
+ * Set operation leaf target list hook, called by the planner above the
+ * branch subquery. The planner casts branch columns to the result type with
+ * typmod -1; apply the result typmod chosen by fix_setop_typmods (e.g. the
+ * length of char(5) UNION char(10)).
+ *
+ * A PostgreSQL-parsed set operation only has a result typmod when every
+ * branch already has that type and typmod, so this never changes it.
+ */
+List *
+tsql_setop_child_tlist(PlannerInfo *root, List *colTypes, List *tlist, bool *trivial_tlist)
+{
+	SetOperationStmt *op;
+	List	   *result = NIL;
+	ListCell   *lc, *typl, *typmodl, *colll;
+
+	op = find_setop_by_coltypes(root->parse->setOperations, colTypes);
+	if (!op || list_length(op->colTypmods) != list_length(tlist))
+		return tlist;
+
+	forfour(lc, tlist, typl, op->colTypes, typmodl, op->colTypmods, colll, op->colCollations)
+	{
+		TargetEntry *tle = (TargetEntry *) lfirst(lc);
+		Node	   *expr = (Node *) tle->expr;
+		Oid			type = lfirst_oid(typl);
+		int32		typmod = lfirst_int(typmodl);
+		Node	   *newexpr;
+
+		if (typmod >= 0 && exprType(expr) == type && exprTypmod(expr) != typmod &&
+			(newexpr = coerce_to_target_type(NULL, expr, type, type, typmod,
+											 COERCION_IMPLICIT, COERCE_IMPLICIT_CAST, -1)) != NULL)
+		{
+			if (exprCollation(newexpr) != lfirst_oid(colll))
+				newexpr = (Node *) applyRelabelType(newexpr, type, typmod, lfirst_oid(colll),
+													COERCE_IMPLICIT_CAST, -1, false);
+			tle = flatCopyTargetEntry(tle);
+			tle->expr = (Expr *) newexpr;
+			*trivial_tlist = false;
+		}
+		result = lappend(result, tle);
+	}
+	return result;
 }

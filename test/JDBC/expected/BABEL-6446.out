@@ -1,0 +1,320 @@
+-- UNION/INTERSECT/EXCEPT branch with GROUP BY, DISTINCT or ORDER BY whose
+-- column type differs from the set operation result type
+CREATE TABLE #babel_6446_s (vc varchar(100), nvc nvarchar(100), c char(10), nc nchar(10))
+GO
+INSERT INTO #babel_6446_s VALUES ('30','30','30','30'), ('030','030','030','030'), ('7','7','7','7'),
+  ('10','10','10','10'), ('30','30','30','30'), (NULL,NULL,NULL,NULL)
+GO
+~~ROW COUNT: 6~~
+
+CREATE TABLE #babel_6446_n (i int, n numeric(10,2), f float, r real)
+GO
+INSERT INTO #babel_6446_n VALUES (30,30.00,30.5,30.5), (30,30.00,30.5,30.5), (7,7.25,1.1,1.1),
+  (10,10.10,1.1000001,1.1000001), (NULL,NULL,NULL,NULL)
+GO
+~~ROW COUNT: 5~~
+
+CREATE TABLE #babel_6446_c (c5 char(5), c10 char(10), nc5 nchar(5), nc10 nchar(10), vc3 varchar(3))
+GO
+INSERT INTO #babel_6446_c VALUES ('ab','abcdefgh','ab','abcdefgh','x'), ('a','a','a','a','y')
+GO
+~~ROW COUNT: 2~~
+
+
+-- string branch grouped before the cast: '30' and '030' stay two rows
+SELECT vc AS TypeFlag FROM #babel_6446_s GROUP BY vc UNION ALL SELECT 40 AS TypeFlag ORDER BY 1
+GO
+~~START~~
+int
+<NULL>
+7
+10
+30
+30
+40
+~~END~~
+
+SELECT VC AS TypeFlag FROM #babel_6446_s GROUP BY vc UNION ALL SELECT 40 AS TypeFlag ORDER BY 1
+GO
+~~START~~
+int
+<NULL>
+7
+10
+30
+30
+40
+~~END~~
+
+SELECT DISTINCT nvc FROM #babel_6446_s UNION ALL SELECT 40 ORDER BY 1
+GO
+~~START~~
+int
+<NULL>
+7
+10
+30
+30
+40
+~~END~~
+
+SELECT c, COUNT(*) AS n FROM #babel_6446_s GROUP BY c UNION ALL SELECT 40, 0 ORDER BY 1, 2
+GO
+~~START~~
+int#!#int
+<NULL>#!#1
+7#!#1
+10#!#1
+30#!#1
+30#!#2
+40#!#0
+~~END~~
+
+SELECT nc FROM #babel_6446_s GROUP BY nc HAVING COUNT(*) >= 1 UNION SELECT 40 ORDER BY 1
+GO
+~~START~~
+int
+<NULL>
+7
+10
+30
+40
+~~END~~
+
+SELECT vc, ROW_NUMBER() OVER (PARTITION BY vc ORDER BY vc) AS rn FROM #babel_6446_s UNION ALL SELECT 40, 0 ORDER BY 1, 2
+GO
+~~START~~
+int#!#bigint
+<NULL>#!#1
+7#!#1
+10#!#1
+30#!#1
+30#!#1
+30#!#2
+40#!#0
+~~END~~
+
+SELECT k FROM (SELECT TOP 3 vc AS k FROM #babel_6446_s ORDER BY vc) a UNION ALL SELECT 40 ORDER BY 1
+GO
+~~START~~
+int
+<NULL>
+10
+30
+40
+~~END~~
+
+SELECT vc FROM #babel_6446_s GROUP BY vc INTERSECT SELECT 30 ORDER BY 1
+GO
+~~START~~
+int
+30
+~~END~~
+
+SELECT vc FROM #babel_6446_s GROUP BY vc EXCEPT SELECT 30 ORDER BY 1
+GO
+~~START~~
+int
+<NULL>
+7
+10
+~~END~~
+
+SELECT 40 AS k UNION ALL SELECT vc FROM #babel_6446_s GROUP BY vc ORDER BY 1
+GO
+~~START~~
+int
+<NULL>
+7
+10
+30
+30
+40
+~~END~~
+
+SELECT vc FROM #babel_6446_s GROUP BY vc UNION ALL SELECT CAST(40.5 AS numeric(10,2)) ORDER BY 1
+GO
+~~START~~
+numeric
+<NULL>
+7.00
+10.00
+30.00
+30.00
+40.50
+~~END~~
+
+SELECT vc FROM #babel_6446_s GROUP BY vc UNION ALL SELECT CAST(40.5 AS float) ORDER BY 1
+GO
+~~START~~
+float
+<NULL>
+7.0
+10.0
+30.0
+30.0
+40.5
+~~END~~
+
+SELECT c FROM #babel_6446_s GROUP BY c UNION ALL SELECT NULL ORDER BY 1
+GO
+~~START~~
+char
+<NULL>
+<NULL>
+030       
+10        
+30        
+7         
+~~END~~
+
+SELECT nc FROM #babel_6446_s GROUP BY nc UNION SELECT '40' ORDER BY 1
+GO
+~~START~~
+nchar
+<NULL>
+030       
+10        
+30        
+40        
+7         
+~~END~~
+
+SELECT k, COUNT(*) AS n FROM (SELECT vc AS k FROM #babel_6446_s GROUP BY vc UNION ALL SELECT 40) u GROUP BY k ORDER BY 1
+GO
+~~START~~
+int#!#int
+<NULL>#!#1
+7#!#1
+10#!#1
+30#!#2
+40#!#1
+~~END~~
+
+SELECT DISTINCT CAST(SQL_VARIANT_PROPERTY(CAST(k AS sql_variant), 'BaseType') AS varchar(20)) AS t
+FROM (SELECT vc AS k FROM #babel_6446_s GROUP BY vc UNION ALL SELECT 40) u WHERE k IS NOT NULL
+GO
+~~START~~
+varchar
+int
+~~END~~
+
+
+-- numeric branches grouped before the cast
+SELECT r, COUNT(*) AS n FROM #babel_6446_n GROUP BY r UNION SELECT CAST(3.0 AS float), 1 ORDER BY 1, 2
+GO
+~~START~~
+float#!#int
+<NULL>#!#1
+1.100000023841858#!#1
+1.1000001430511475#!#1
+3.0#!#1
+30.5#!#2
+~~END~~
+
+SELECT COUNT(*) AS n FROM (SELECT DISTINCT r FROM #babel_6446_n UNION ALL SELECT CAST(3.0 AS float)) u
+GO
+~~START~~
+int
+5
+~~END~~
+
+SELECT i, COUNT(*) AS n FROM #babel_6446_n GROUP BY i UNION SELECT CAST(3.5 AS numeric(4,1)), 1 ORDER BY 1, 2
+GO
+~~START~~
+numeric#!#int
+<NULL>#!#1
+3.5#!#1
+7.0#!#1
+10.0#!#1
+30.0#!#2
+~~END~~
+
+SELECT n, SUM(n) AS s FROM #babel_6446_n GROUP BY n UNION ALL SELECT CAST(3.5 AS float), 0 ORDER BY 1, 2
+GO
+~~START~~
+float#!#numeric
+<NULL>#!#<NULL>
+3.5#!#0.00
+7.25#!#7.25
+10.1#!#10.10
+30.0#!#60.00
+~~END~~
+
+
+-- result length applies to every branch
+SELECT '[' + k + ']' AS cat, DATALENGTH(k) AS dl, LEN(k) AS l
+FROM (SELECT c5 AS k FROM #babel_6446_c UNION ALL SELECT c10 FROM #babel_6446_c) u ORDER BY 1
+GO
+~~START~~
+varchar#!#int#!#int
+[a         ]#!#10#!#1
+[a         ]#!#10#!#1
+[ab        ]#!#10#!#2
+[abcdefgh  ]#!#10#!#8
+~~END~~
+
+SELECT '[' + k + ']' AS cat, DATALENGTH(k) AS dl, LEN(k) AS l
+FROM (SELECT nc5 AS k FROM #babel_6446_c GROUP BY nc5 UNION ALL SELECT nc10 FROM #babel_6446_c) u ORDER BY 1
+GO
+~~START~~
+nvarchar#!#int#!#int
+[a         ]#!#10#!#1
+[a         ]#!#10#!#1
+[ab        ]#!#10#!#2
+[abcdefgh  ]#!#10#!#8
+~~END~~
+
+SELECT '[' + k + ']' AS cat, DATALENGTH(k) AS dl, LEN(k) AS l
+FROM (SELECT vc3 AS k FROM #babel_6446_c GROUP BY vc3 UNION ALL SELECT c10 FROM #babel_6446_c) u ORDER BY 1
+GO
+~~START~~
+varchar#!#int#!#int
+[a         ]#!#10#!#1
+[abcdefgh  ]#!#10#!#8
+[x]#!#1#!#1
+[y]#!#1#!#1
+~~END~~
+
+SELECT c5 AS k FROM #babel_6446_c GROUP BY c5 UNION ALL SELECT nc10 FROM #babel_6446_c ORDER BY 1
+GO
+~~START~~
+nchar
+a         
+a         
+ab        
+abcdefgh  
+~~END~~
+
+SELECT k INTO #babel_6446_t FROM (SELECT c5 AS k FROM #babel_6446_c GROUP BY c5 UNION ALL SELECT nc10 FROM #babel_6446_c) u
+GO
+~~ROW COUNT: 4~~
+
+SELECT DATALENGTH(k) AS dl, '[' + k + ']' AS cat FROM #babel_6446_t ORDER BY 2
+GO
+~~START~~
+int#!#nvarchar
+10#!#[a         ]
+10#!#[a         ]
+10#!#[ab        ]
+10#!#[abcdefgh  ]
+~~END~~
+
+CREATE TABLE #babel_6446_ins (k int)
+GO
+INSERT INTO #babel_6446_ins SELECT vc FROM #babel_6446_s GROUP BY vc UNION ALL SELECT 40
+GO
+~~ROW COUNT: 6~~
+
+SELECT k FROM #babel_6446_ins ORDER BY 1
+GO
+~~START~~
+int
+<NULL>
+7
+10
+30
+30
+40
+~~END~~
+

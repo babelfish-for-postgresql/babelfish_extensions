@@ -3,6 +3,7 @@
 
 #include "nodes/nodes.h"
 #include "nodes/parsenodes.h"
+#include "nodes/pathnodes.h"
 #include "nodes/pg_list.h"
 #include "nodes/primnodes.h"
 #include "postgres.h"
@@ -15,5 +16,6 @@ extern void handle_rowversion_target_in_update_stmt(RangeVar *target_table, Upda
 extern void rewrite_update_outer_join(Node *stmt, CmdType command, RangeVar *target);
 extern void pre_transform_setop_tree(SelectStmt *stmt, SelectStmt *leftmostSelect);
 extern void pre_transform_setop_sort_clause(ParseState *pstate, Query *qry, List *sortClause, Query *leftmostQuery);
+extern List *tsql_setop_child_tlist(PlannerInfo *root, List *colTypes, List *tlist, bool *trivial_tlist);
 
 #endif							/* TSQL_ANALYZE_H */
