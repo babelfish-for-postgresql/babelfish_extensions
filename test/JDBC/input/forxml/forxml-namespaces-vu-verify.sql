@@ -2156,3 +2156,13 @@ GO
 WITH XMLNAMESPACES('urn:a''"&<\b' AS p)
 SELECT 1 AS [p:a] FOR XML RAW('p:r');
 GO
+-- 50.9 After sp_cursorprepexec whose query fails to compile, a FOR XML
+-- without the clause gets no declarations. T-SQL returns 208 for the
+-- missing table and 8180, then <Emp EmpID="1"/>
+DECLARE @p INT, @h INT, @s INT = 2, @c INT = 1, @r INT;
+EXEC sp_cursorprepexec @p OUTPUT, @h OUTPUT, NULL, N'WITH XMLNAMESPACES(''http://example.com/ns1'' AS ns1)
+SELECT (SELECT a AS [ns1:a] FROM forxml_ns_no_such_table
+        FOR XML RAW(''ns1:r''), TYPE) AS x', @s OUTPUT, @c OUTPUT, @r OUTPUT;
+GO
+SELECT EmpID FROM forxml_ns_employees WHERE EmpID = 1 FOR XML RAW('Emp');
+GO

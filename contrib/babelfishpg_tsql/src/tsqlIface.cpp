@@ -85,6 +85,8 @@ extern "C"
 
 	extern bool pltsql_enable_tsql_information_schema;
 
+	extern bool babelfish_dump_restore;
+
 	extern char *column_names_to_be_delimited[];
 	extern char *pg_reserved_keywords_to_be_delimited[];
 
@@ -3587,11 +3589,15 @@ public:
 		if (statementMutator)
 			process_select_statement(selectCtx, statementMutator.get());
 		else if (in_func_body_return_select_body &&
+				 pltsql_check_syntax && !babelfish_dump_restore &&
 				 selectCtx->for_clause() && selectCtx->for_clause()->XML())
 		{
 			/*
 			 * An inline table-valued function body is built by handleITVFBody
 			 * without a statement mutator, so make its FOR XML checks here.
+			 * Only when CREATE or ALTER validates the body, as T-SQL does: a
+			 * function stored before these checks existed still restores and
+			 * runs.
 			 */
 			validate_forxml_clause(selectCtx);
 		}

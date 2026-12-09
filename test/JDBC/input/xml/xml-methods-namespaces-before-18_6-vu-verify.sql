@@ -2310,8 +2310,9 @@ SELECT @x.exist(''declare namespace p = "' + @u + N'"; /r/p:n'') AS e,
 EXEC (@s);
 GO
 -- 48.3 A quote, a double quote, an ampersand, a less-than sign and a
--- backslash in one clause URI and in one prolog URI. The document is in
--- another namespace, so nothing matches (T-SQL 0, NULL, empty, 0 and 0)
+-- backslash in one clause URI and in one prolog URI are taken and do not
+-- break the query. The document is in another namespace, so nothing
+-- matches (T-SQL 0, NULL, empty, 0 and 0)
 DECLARE @x XML = '<r xmlns:p="urn:ab"><p:n>5</p:n></r>';
 WITH XMLNAMESPACES('urn:a''"&<\b' AS p)
 SELECT @x.exist('/r/p:n') AS e, @x.value('(/r/p:n)[1]', 'INT') AS v,
@@ -2321,8 +2322,9 @@ GO
 DECLARE @x XML = '<r xmlns:p="urn:ab"><p:n>5</p:n></r>';
 SELECT @x.exist('declare namespace p = "urn:a''""&amp;&lt;\b"; /r/p:n') AS e;
 GO
--- 48.4 The same characters, but the document is in that namespace through
--- a quote only, which the document parser takes (T-SQL 1, 5 and 1)
+-- 48.4 A URI with a quote that the document is also in, through the clause
+-- and through a prolog (T-SQL 1, 5 and 1). The document parser does not
+-- take a namespace URI with the other characters of 48.3.
 DECLARE @x XML = '<r xmlns:p="urn:a''b"><p:n>5</p:n></r>';
 WITH XMLNAMESPACES('urn:a''b' AS p)
 SELECT @x.exist('/r/p:n') AS e, @x.value('(/r/p:n)[1]', 'INT') AS v,

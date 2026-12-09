@@ -2472,8 +2472,10 @@ bbf_xml_handle_context_node(const char *xml_str,
 	/*
 	 * Extract and remove magic nodes() tag. The context node path in it is
 	 * trusted as nodes() wrote it, prolog included. A document that starts
-	 * with the tag can bring its own path and prolog, but these only change
-	 * what a query finds in that same document, which its author controls.
+	 * with the tag can bring its own path and prolog. These can rebind the
+	 * query's prefixes, change what it finds or make it fail or run long,
+	 * but only for this one call on that same document, which its author
+	 * controls anyway.
 	 */
 	bbf_xml_split_magic_tag(xml_str, pcontext_node_path, pbare_xml_str);
 
