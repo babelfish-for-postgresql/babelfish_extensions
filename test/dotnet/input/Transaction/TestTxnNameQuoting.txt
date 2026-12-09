@@ -49,6 +49,15 @@ insert into txnquote_t values(9);
 txn#!#commit
 select @@trancount;
 select c1 from txnquote_t order by c1;
+txn#!#begin#!#tran 😀😀
+insert into txnquote_t values(10);
+txn#!#savepoint#!#sp 😀
+insert into txnquote_t values(12);
+txn#!#rollback#!#sp 😀
+select @@trancount;
+txn#!#commit
+select @@trancount;
+select c1 from txnquote_t order by c1;
 
 # Named transaction with an isolation level
 txn#!#begin#!#isolation#!#rc#!#read committed tran
