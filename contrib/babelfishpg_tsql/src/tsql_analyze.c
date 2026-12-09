@@ -651,54 +651,6 @@ find_setop_by_coltypes(Node *node, List *colTypes)
 }
 
 /*
- * Whether PostgreSQL analysis could have given a set operation child of
- * these column types this parent. PostgreSQL only unites types of one
- * category with an implicit cast to the result type, so a child outside
- * those rules belongs to a tree that T-SQL analysis built.
- */
-static bool
-setop_child_follows_pg_rules(List *colTypes, List *input_tlist)
-{
-	ListCell   *typl;
-	ListCell   *lc;
-
-	forboth(typl, colTypes, lc, input_tlist)
-	{
-		TargetEntry *tle = (TargetEntry *) lfirst(lc);
-		Oid			target = lfirst_oid(typl);
-		Oid			source = exprType((Node *) tle->expr);
-
-		if (source == target || source == UNKNOWNOID)
-			continue;
-		if (TypeCategory(getBaseType(source)) !=
-			TypeCategory(getBaseType(target)) ||
-			!can_coerce_type(1, &source, &target, COERCION_IMPLICIT))
-			return false;
-	}
-	return true;
-}
-
-/*
- * The planner's target list for a set operation child: the previous hook's,
- * or generate_setop_tlist()'s.
- */
-static List *
-build_setop_child_tlist(PlannerInfo *root, List *colTypes,
-						List *colCollations, Index varno,
-						bool hack_constants, List *input_tlist,
-						List *refnames_tlist, bool *trivial_tlist)
-{
-	if (prev_setop_child_tlist_hook)
-		return (*prev_setop_child_tlist_hook) (root, colTypes, colCollations,
-											   varno, hack_constants,
-											   input_tlist, refnames_tlist,
-											   trivial_tlist);
-	return generate_setop_tlist(colTypes, colCollations, varno,
-								hack_constants, input_tlist,
-								refnames_tlist, trivial_tlist);
-}
-
-/*
  * setop_child_tlist_hook: builds the target list that casts a set operation
  * child (a leaf query or a nested set operation) to its parent's types, in
  * place of generate_setop_tlist().
@@ -731,31 +683,15 @@ tsql_setop_child_tlist(PlannerInfo *root, List *colTypes,
 	ListCell   *typmodl;
 	ListCell   *colll;
 
-	/*
-	 * A PostgreSQL-dialect statement can read a set operation tree that
-	 * T-SQL analysis built (a T-SQL view); its casts need the T-SQL rules.
-	 */
-	if (!tsql_coercion_rules_apply() &&
-		!setop_child_follows_pg_rules(colTypes, input_tlist))
-	{
-		push_tsql_setop_planner_casts();
-		PG_TRY();
-		{
-			tlist = build_setop_child_tlist(root, colTypes, colCollations,
-											varno, hack_constants,
-											input_tlist, refnames_tlist,
-											trivial_tlist);
-		}
-		PG_FINALLY();
-		{
-			pop_tsql_setop_planner_casts();
-		}
-		PG_END_TRY();
-	}
+	if (prev_setop_child_tlist_hook)
+		tlist = (*prev_setop_child_tlist_hook) (root, colTypes, colCollations,
+												varno, hack_constants,
+												input_tlist, refnames_tlist,
+												trivial_tlist);
 	else
-		tlist = build_setop_child_tlist(root, colTypes, colCollations,
-										varno, hack_constants, input_tlist,
-										refnames_tlist, trivial_tlist);
+		tlist = generate_setop_tlist(colTypes, colCollations, varno,
+									 hack_constants, input_tlist,
+									 refnames_tlist, trivial_tlist);
 
 	op = find_setop_by_coltypes(root->parse->setOperations, colTypes);
 	if (!op || list_length(op->colTypmods) != list_length(tlist))

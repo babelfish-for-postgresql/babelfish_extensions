@@ -2627,9 +2627,6 @@ extern int32    resolve_numeric_typmod_from_exp(Plan *plan, Node *expr, bool *fo
 extern Oid      get_immediate_base_type_of_UDT_internal(Oid oid);
 extern bool 	is_numeric_datatype(Oid typid);
 extern bool 	is_namespace_sys_or_pg_catalog(Oid nspoid);
-extern bool 	tsql_coercion_rules_apply(void);
-extern void 	push_tsql_setop_planner_casts(void);
-extern void 	pop_tsql_setop_planner_casts(void);
 
 /*
  * Function in pltsql_ruleutils.c
