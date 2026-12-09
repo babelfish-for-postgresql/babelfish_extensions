@@ -746,6 +746,20 @@ GO
 CREATE TABLE babel_6221_t20_a_rather_long_table_name_of_fifty_five_chars (a INT DEFAULT 1, b INT DEFAULT 2);
 GO
 
+-- the second column's default first, by its generated name, while the first one still exists:
+-- the lookup takes the named column, not the first match, and column 1 keeps its default
+DECLARE @n sys.sysname = (SELECT name FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_t20_a_rather_long_table_name_of_fifty_five_chars') AND parent_column_id = 2)
+EXEC('ALTER TABLE babel_6221_t20_a_rather_long_table_name_of_fifty_five_chars DROP CONSTRAINT ' + @n)
+GO
+
+SELECT parent_column_id FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_t20_a_rather_long_table_name_of_fifty_five_chars');
+GO
+~~START~~
+int
+1
+~~END~~
+
+
 DECLARE @n sys.sysname = (SELECT name FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_t20_a_rather_long_table_name_of_fifty_five_chars') AND parent_column_id = 1)
 EXEC('ALTER TABLE babel_6221_t20_a_rather_long_table_name_of_fifty_five_chars DROP CONSTRAINT ' + @n)
 GO
@@ -754,20 +768,6 @@ SELECT parent_column_id FROM sys.default_constraints WHERE parent_object_id = OB
 GO
 ~~START~~
 int
-2
-~~END~~
-
-
--- the second column's default, dropped by its generated name: the lookup takes the named column, not the first match
-DECLARE @n sys.sysname = (SELECT name FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_t20_a_rather_long_table_name_of_fifty_five_chars') AND parent_column_id = 2)
-EXEC('ALTER TABLE babel_6221_t20_a_rather_long_table_name_of_fifty_five_chars DROP CONSTRAINT ' + @n)
-GO
-
-SELECT COUNT(*) FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_t20_a_rather_long_table_name_of_fifty_five_chars');
-GO
-~~START~~
-int
-0
 ~~END~~
 
 

@@ -130,6 +130,15 @@ insert_bbf_ident_mapping(const char *truncated_name,
 	NameData	parent_namedata;
 
 	/*
+	 * DEFAULT rows need the name lock, the schema-wide duplicate check and
+	 * the replace logic of store_default_constraint_name.
+	 */
+	if (objtype == BBF_IDENT_DEFAULT)
+		ereport(ERROR,
+				(errcode(ERRCODE_INTERNAL_ERROR),
+				 errmsg_internal("DEFAULT names must be stored with store_default_constraint_name")));
+
+	/*
 	 * This catalog only tracks identifiers that were physically truncated
 	 * because they exceeded NAMEDATALEN; callers gate on the original name's
 	 * length before calling. As a safety net, skip when original_name is NULL
@@ -155,15 +164,6 @@ insert_bbf_ident_mapping(const char *truncated_name,
 
 	if (!OidIsValid(get_bbf_ident_mapping_oid()))
 		return;
-
-	/*
-	 * DEFAULT rows need the name lock, the schema-wide duplicate check and
-	 * the replace logic of store_default_constraint_name.
-	 */
-	if (objtype == BBF_IDENT_DEFAULT)
-		ereport(ERROR,
-				(errcode(ERRCODE_INTERNAL_ERROR),
-				 errmsg_internal("DEFAULT names must be stored with store_default_constraint_name")));
 
 	/*
 	 * If a row for this key already exists, decide between a no-op and an
@@ -1761,10 +1761,11 @@ default_name_in_use(const char *nspname, const char *key,
  * of the schema and name, so only DDL using the same name waits.
  *
  * Two different names can hash to the same lock. A collision only makes DDL
- * on unrelated names wait for each other; it never decides whether a name is
- * free. So every caller must re-read the catalog after taking the lock (the
- * snapshot is refreshed here for that) and must not treat the lock alone as
- * proof that the name is unused.
+ * on unrelated names wait for each other (or, for transactions that each take
+ * several names, report a deadlock, so one of them is retried); it never
+ * decides whether a name is free. So every caller must re-read the catalog
+ * after taking the lock (the snapshot is refreshed here for that) and must
+ * not treat the lock alone as proof that the name is unused.
  */
 static void
 lock_constraint_name(Oid nspoid, const char *key)
