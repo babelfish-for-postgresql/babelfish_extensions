@@ -1458,7 +1458,7 @@ check_xquery_prefixes(const std::string &xq,
 	};
 	bool		after_keyword = false;	/* last token is one of expr_keywords */
 
-	for (const char *p : {"xml", "xs", "xsi", "fn", "xdt", "sql"})
+	for (const char *p : {"xml", "xs", "xsi", "fn", "xdt", "sql", "sqltypes"})
 		bound.insert(p);
 
 	while (i < n)
