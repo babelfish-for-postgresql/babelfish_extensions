@@ -38,16 +38,9 @@ typedef struct PLtsql_cached_parse_result
 	PLtsql_datum **datums;          /* Array of datums (variables, etc.) */
 } PLtsql_cached_parse_result;
 
-/* Values of babelfish_function_ext.antlr_parse_cache_enabled */
-#define ANTLR_PARSE_CACHE_FLAG_UNSET	0	/* NULL: session GUC decides */
-#define ANTLR_PARSE_CACHE_FLAG_OFF		1
-#define ANTLR_PARSE_CACHE_FLAG_ON		2
-
 extern PLtsql_cached_parse_result *pltsql_restore_antlr_parse_cache_result(HeapTuple proctup,
-																	bool *out_cache_enabled,
-																	int8 *out_cache_flag);
-extern int8 get_antlr_parse_cache_routine_flag(HeapTuple proctup, HeapTuple bbftup);
-extern bool is_antlr_parse_cache_enabled_for_routine(HeapTuple proctup, int8 cache_flag);
+																	bool *out_cache_enabled);
+extern bool is_antlr_parse_cache_enabled_for_routine(HeapTuple proctup, HeapTuple bbftup);
 extern void pltsql_fill_antlr_parse_cache_columns(PLtsql_function *function,
 												  Datum *new_record,
 												  bool *new_record_nulls, 

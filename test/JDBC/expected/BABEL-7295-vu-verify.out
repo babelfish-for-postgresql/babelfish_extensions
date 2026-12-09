@@ -76,9 +76,8 @@ int#!#int#!#int#!#int#!#int
 ~~END~~
 
 
--- Turning caching off for the procedure invalidates the restored function in
--- this session: enable_antlr_parse_cache() counts one eviction for clearing the
--- stored tree and the next call counts one for dropping the restored function.
+-- Turning caching off for the procedure clears the stored tree (one eviction).
+-- The function already compiled in this session stays in use.
 SELECT sys.enable_antlr_parse_cache(sys.object_id('dbo.babel_7295_proc'), false);
 GO
 ~~START~~
@@ -102,11 +101,47 @@ int
 ~~END~~
 
 
--- expect hits=5, misses=0, writes=0, evictions=2
+-- expect hits=7, misses=0, writes=0, evictions=1
 SELECT * FROM sys.antlr_parse_cache_stats();
 GO
 ~~START~~
 int#!#int#!#int#!#int#!#int
-5#!#0#!#0#!#2#!#0
+7#!#0#!#0#!#1#!#0
+~~END~~
+
+
+-- terminate-tsql-conn
+
+-- tsql
+-- A new session parses the procedure with ANTLR and does not store a tree.
+SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'off', false);
+GO
+~~START~~
+text
+off
+~~END~~
+
+
+EXEC dbo.babel_7295_proc @id = 8;
+GO
+~~START~~
+int
+8
+~~END~~
+
+EXEC dbo.babel_7295_proc @id = 9;
+GO
+~~START~~
+int
+9
+~~END~~
+
+
+-- expect hits=0, misses=0, writes=0, evictions=0
+SELECT * FROM sys.antlr_parse_cache_stats();
+GO
+~~START~~
+int#!#int#!#int#!#int#!#int
+0#!#0#!#0#!#0#!#0
 ~~END~~
 

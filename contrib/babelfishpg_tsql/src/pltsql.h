@@ -1503,13 +1503,6 @@ typedef struct PLtsql_function
 	/* Track if this function was loaded from antlr parse cache */
 	bool		from_cache;
 
-	/*
-	 * ANTLR_PARSE_CACHE_FLAG_* value of a from_cache function, as read at
-	 * invalidation generation cache_flag_gen.
-	 */
-	int8		cache_flag;
-	uint64		cache_flag_gen;
-
 	/* these fields change when the function is used */
 	struct PLtsql_execstate *cur_estate;
 	unsigned long use_count;

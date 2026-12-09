@@ -34,7 +34,6 @@
 #include "parser/scansup.h"
 #include "utils/builtins.h"
 #include "utils/guc.h"
-#include "utils/inval.h"
 #include "utils/lsyscache.h"
 #include "utils/memutils.h"
 #include "utils/regproc.h"
@@ -79,12 +78,6 @@ int pltsql_antlr_parse_cache_stat_misses = 0;
 int pltsql_antlr_parse_cache_stat_writes = 0;
 int pltsql_antlr_parse_cache_stat_evictions = 0;
 int pltsql_antlr_parse_cache_stat_errors = 0;
-
-/*
- * Bumped on every babelfish_function_ext syscache invalidation. A from_cache
- * function whose cache_flag_gen differs re-reads its per-function flag.
- */
-static uint64 cache_flag_gen = 1;
 
 /* A context appropriate for short-term allocs during compilation */
 MemoryContext pltsql_compile_tmp_cxt;
@@ -222,44 +215,17 @@ recheck:
 			ItemPointerEquals(&function->fn_tid, &procTup->t_self) &&
 			function->exec_codes_valid)
 		{
+			/*
+			 * A function restored from persistent cache is reused like any
+			 * compiled function. Changes to the session GUC or to
+			 * sys.enable_antlr_parse_cache() apply to later compiles.
+			 */
+			function_valid = true;
 			if (function->from_cache)
-			{
-				/*
-				 * A function loaded from persistent cache is reused only while
-				 * caching stays enabled for it. sys.enable_antlr_parse_cache()
-				 * changes babelfish_function_ext without changing pg_proc, so
-				 * the per-function flag is kept on the function and read again
-				 * only after a babelfish_function_ext syscache invalidation.
-				 * ALTER/DROP of the function is caught by the pg_proc xmin/tid
-				 * check above.
-				 */
-				if (function->cache_flag_gen != cache_flag_gen)
-				{
-					uint64		gen = cache_flag_gen;
-
-					function->cache_flag = get_antlr_parse_cache_routine_flag(procTup, NULL);
-					function->cache_flag_gen = gen;
-				}
-
-				if (is_antlr_parse_cache_enabled_for_routine(procTup, function->cache_flag))
-				{
-					function_valid = true;
-					pltsql_antlr_parse_cache_stat_hits++;
-				}
-				else
-				{
-					/* caching disabled for this routine — invalidate */
-					goto invalidate_function;
-				}
-			}
-			else
-			{
-				function_valid = true;
-			}
+				pltsql_antlr_parse_cache_stat_hits++;
 		}
 		else
 		{
-invalidate_function:
 			/*
 			 * Nope, so remove it from hashtable and try to drop associated
 			 * storage (if not done already).
@@ -984,8 +950,6 @@ do_compile(FunctionCallInfo fcinfo,
 		if (!forValidator)
 		{
 			MemoryContext save_cxt = CurrentMemoryContext;
-			uint64		flag_gen = cache_flag_gen;
-			int8		flag;
 
 			/*
 			 * When validation GUC is on, restore the cached tree into a
@@ -1001,8 +965,7 @@ do_compile(FunctionCallInfo fcinfo,
 			}
 
 			cached_result = pltsql_restore_antlr_parse_cache_result(procTup,
-															 &antlr_parse_cache_enabled_for_func,
-															 &flag);
+															 &antlr_parse_cache_enabled_for_func);
 
 			/* Restore original context */
 			MemoryContextSwitchTo(save_cxt);
@@ -1020,8 +983,6 @@ do_compile(FunctionCallInfo fcinfo,
 				
 				/* Mark that this function was loaded from persistent cache */
 				function->from_cache = true;
-				function->cache_flag = flag;
-				function->cache_flag_gen = flag_gen;
 
 				/*
 				 * Re-derive out_param_varno from cached datums.
@@ -3475,12 +3436,6 @@ delete_function(PLtsql_function *func)
 		pltsql_free_function_memory(func);
 }
 
-static void
-cache_flag_inval_callback(Datum arg, int cacheid, uint32 hashvalue)
-{
-	cache_flag_gen++;
-}
-
 /* exported so we can call it from pltsql_init() */
 void
 pltsql_HashTableInit(void)
@@ -3489,10 +3444,6 @@ pltsql_HashTableInit(void)
 
 	/* don't allow double-initialization */
 	Assert(pltsql_HashTable == NULL);
-
-	CacheRegisterSyscacheCallback(PROCNAMENSPSIGNATURE,
-								  cache_flag_inval_callback,
-								  (Datum) 0);
 
 	memset(&ctl, 0, sizeof(ctl));
 	ctl.keysize = sizeof(PLtsql_func_hashkey);

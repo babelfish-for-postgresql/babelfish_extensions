@@ -4318,43 +4318,15 @@ pltsql_detect_numeric_overflow(int weight, int dscale, int first_block, int nume
 }
 
 /*
- * Read babelfish_function_ext.antlr_parse_cache_enabled of a routine as an
- * ANTLR_PARSE_CACHE_FLAG_* value. bbftup is used when valid, otherwise the
- * row is looked up from proctup. A routine without a row (a new function,
- * CREATE rather than ALTER) has no per-function override.
- */
-int8
-get_antlr_parse_cache_routine_flag(HeapTuple proctup, HeapTuple bbftup)
-{
-	HeapTuple	tup = bbftup;
-	Datum		cache_flag;
-	bool		isnull = true;
-
-	if (!HeapTupleIsValid(tup))
-		tup = get_bbf_function_tuple_from_proctuple(proctup);
-	if (!HeapTupleIsValid(tup))
-		return ANTLR_PARSE_CACHE_FLAG_UNSET;
-
-	cache_flag = SysCacheGetAttr(PROCNAMENSPSIGNATURE, tup,
-								 Anum_bbf_function_ext_antlr_parse_cache_enabled,
-								 &isnull);
-	if (tup != bbftup)
-		heap_freetuple(tup);
-
-	if (isnull)
-		return ANTLR_PARSE_CACHE_FLAG_UNSET;
-	return DatumGetBool(cache_flag) ? ANTLR_PARSE_CACHE_FLAG_ON : ANTLR_PARSE_CACHE_FLAG_OFF;
-}
-
-/*
- * Check if ANTLR parse cache is enabled for a routine, given its
- * get_antlr_parse_cache_routine_flag() value.
+ * Check if ANTLR parse cache is enabled for a routine.
  * Returns true if cross-session caching should be used, false otherwise.
  */
 bool
-is_antlr_parse_cache_enabled_for_routine(HeapTuple proctup, int8 cache_flag)
+is_antlr_parse_cache_enabled_for_routine(HeapTuple proctup, HeapTuple bbftup)
 {
 	Form_pg_proc procStruct;
+	Datum		cache_flag;
+	bool		isnull;
 
 	/* Only for TDS connections with T-SQL dialect */
 	if (sql_dialect != SQL_DIALECT_TSQL || !IS_TDS_CONN())
@@ -4379,8 +4351,19 @@ is_antlr_parse_cache_enabled_for_routine(HeapTuple proctup, int8 cache_flag)
 		get_typtype(procStruct->prorettype) != TYPTYPE_COMPOSITE)
 		return false;
 
-	if (cache_flag != ANTLR_PARSE_CACHE_FLAG_UNSET)
-		return cache_flag == ANTLR_PARSE_CACHE_FLAG_ON;	/* per-function column overrides session GUC */
+	/*
+	 * If bbftup is NULL, this is a new function (CREATE, not ALTER).
+	 * Return the session GUC value since there's no per-function override yet.
+	 */
+	if (!HeapTupleIsValid(bbftup))
+		return pltsql_enable_antlr_parse_cache;
+
+	cache_flag = SysCacheGetAttr(PROCNAMENSPSIGNATURE, bbftup,
+								 Anum_bbf_function_ext_antlr_parse_cache_enabled,
+								 &isnull);
+
+	if (!isnull)
+		return DatumGetBool(cache_flag);	/* per-function column overrides session GUC */
 	return pltsql_enable_antlr_parse_cache;	/* default to session GUC */
 }
 
@@ -4560,8 +4543,7 @@ pltsql_store_func_default_positions(ObjectAddress address, List *parameters, con
 	 * Store serialized ANTLR parse result for cross-session caching.
 	 * Look up the compiled function and serialize its parse tree and datums.
 	 */
-	do_cache = is_antlr_parse_cache_enabled_for_routine(proctup,
-														get_antlr_parse_cache_routine_flag(proctup, oldtup));
+	do_cache = is_antlr_parse_cache_enabled_for_routine(proctup, oldtup);
 	
 	if (!do_cache)
 	{
@@ -4856,8 +4838,7 @@ pltsql_update_func_antlr_parse_cache(HeapTuple proctup, PLtsql_function *functio
 		return;
 
 	/* Check if caching is enabled for this routine, reusing oldtup */
-	if (!is_antlr_parse_cache_enabled_for_routine(proctup,
-												  get_antlr_parse_cache_routine_flag(proctup, oldtup)))
+	if (!is_antlr_parse_cache_enabled_for_routine(proctup, oldtup))
 		return;
 
 	/*
@@ -4899,8 +4880,7 @@ pltsql_update_func_antlr_parse_cache(HeapTuple proctup, PLtsql_function *functio
  */
 PLtsql_cached_parse_result *
 pltsql_restore_antlr_parse_cache_result(HeapTuple proctup,
-								 bool *out_cache_enabled,
-								 int8 *out_cache_flag)
+								 bool *out_cache_enabled)
 {
 	HeapTuple	bbffunctuple = NULL;
 	Datum		attr;
@@ -4912,7 +4892,6 @@ pltsql_restore_antlr_parse_cache_result(HeapTuple proctup,
 
 	/* Initialize output parameters */
 	*out_cache_enabled = false;
-	*out_cache_flag = ANTLR_PARSE_CACHE_FLAG_UNSET;
 
 	/* Only for TDS connections with T-SQL dialect */
 	if (sql_dialect != SQL_DIALECT_TSQL || !IS_TDS_CONN())
@@ -4928,8 +4907,7 @@ pltsql_restore_antlr_parse_cache_result(HeapTuple proctup,
 		return NULL;
 
 	/* Check if caching is enabled, reusing the tuple we just fetched */
-	*out_cache_flag = get_antlr_parse_cache_routine_flag(proctup, bbffunctuple);
-	*out_cache_enabled = is_antlr_parse_cache_enabled_for_routine(proctup, *out_cache_flag);
+	*out_cache_enabled = is_antlr_parse_cache_enabled_for_routine(proctup, bbffunctuple);
 	if (!(*out_cache_enabled))
 		goto cleanup;
 
