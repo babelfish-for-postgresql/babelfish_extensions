@@ -706,3 +706,4 @@ sp_helpdb-upgrade
 sysdatabases-wrapper-deps
 sys-rand
 BABEL-6446
+alter-table-alter-column-collate
