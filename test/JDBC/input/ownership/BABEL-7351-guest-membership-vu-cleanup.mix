@@ -1,0 +1,44 @@
+-- tsql
+USE babel_7351_vu_db_off;
+GO
+
+DROP USER babel_7351_vu_u2;
+GO
+
+USE master;
+GO
+
+DROP DATABASE babel_7351_vu_db_off;
+GO
+
+DROP DATABASE babel_7351_vu_db_on;
+GO
+
+-- psql
+-- A cluster that ran prepare before the CREATE grant guard holds an explicit
+-- CREATE grant on master_guest for babel_7351_vu_l1, which upgrade keeps on
+-- purpose and which blocks DROP LOGIN. REVOKE is a silent no-op where the
+-- grant was never made, so the output is the same on upgrade and same-version
+-- runs. The database-level guest schemas are removed with their databases.
+REVOKE ALL ON SCHEMA master_guest FROM babel_7351_vu_l1;
+GO
+
+-- tsql
+DROP LOGIN babel_7351_vu_l1;
+GO
+
+DROP LOGIN babel_7351_vu_l2;
+GO
+
+-- psql
+SET enable_drop_babelfish_role = true;
+-- The role exists only when prepare ran on a version without the CREATE grant
+-- guard (upgrade runs). Drop it without a DROP ROLE IF EXISTS notice so the
+-- output is the same on upgrade and same-version runs.
+DO $$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'babel_7351_vu_other_grantor') THEN
+    DROP ROLE babel_7351_vu_other_grantor;
+  END IF;
+END $$;
+SET enable_drop_babelfish_role = false;
+GO

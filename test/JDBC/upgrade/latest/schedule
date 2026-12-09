@@ -702,6 +702,7 @@ forxml-namespaces
 xml-methods-namespaces
 fk-cascade-trigger
 exec_tvf_named_args
+BABEL-7351-guest-membership
 sp_helpdb-upgrade
 sysdatabases-wrapper-deps
 sys-rand

@@ -116,6 +116,7 @@
 extern int  escape_hatch_set_transaction_isolation_level;
 extern bool pltsql_recursive_triggers;
 extern bool restore_tsql_tabletype;
+extern bool restrict_guest_schema_create_grant;
 extern bool babelfish_dump_restore;
 extern bool pltsql_nocount;
 
@@ -3423,6 +3424,130 @@ store_alter_table_constraint_original_names(AlterTableStmt *atstmt,
 	return dispatched;
 }
 
+/*
+ * is_babelfish_guest_schema
+ *		Returns true if the given physical schema name is the guest schema of
+ *		a Babelfish database (master_guest, tempdb_guest, msdb_guest and the
+ *		guest schema of every user database, in multi-db and single-db mode).
+ *
+ *		The guest schema is identified by what is stored in
+ *		babelfish_namespace_ext (a registered database and the logical schema
+ *		name "guest"), not by a name derived from the current migration_mode.
+ *		A user database created in single-db mode keeps its schema named
+ *		"guest" after the cluster switches to multi-db, where the derived name
+ *		would be <db>_guest.
+ */
+static bool
+is_babelfish_guest_schema(const char *physical_schema_name)
+{
+	int16		dbid;
+	const char *logical_name;
+	bool		result;
+
+	if (physical_schema_name == NULL ||
+		!OidIsValid(get_namespace_oid(physical_schema_name, true)))
+		return false;
+
+	/* Only schemas registered in the Babelfish namespace catalog qualify. */
+	dbid = get_dbid_from_physical_schema_name(physical_schema_name, true);
+	if (!DbidIsValid(dbid))
+		return false;
+
+	logical_name = get_logical_schema_name(physical_schema_name, true);
+	if (logical_name == NULL)
+		return false;
+
+	result = (pg_strcasecmp(logical_name, "guest") == 0);
+	pfree((char *) logical_name);
+	return result;
+}
+
+/*
+ * is_bbf_internal_subcommand
+ *		True for Babelfish's own internal statements: a utility subcommand
+ *		running as bbf_role_admin. Both conditions are required: a user can
+ *		reach subcommand context (e.g. CREATE SCHEMA ... GRANT) with arbitrary
+ *		arguments, but cannot run as bbf_role_admin.
+ *
+ *		Look bbf_role_admin up with missing_ok: upgrades from versions before
+ *		4.0.0 run before bbf_role_admin exists.
+ */
+static bool
+is_bbf_internal_subcommand(ProcessUtilityContext context)
+{
+	return context == PROCESS_UTILITY_SUBCOMMAND &&
+		GetUserId() == get_role_oid(BABELFISH_ROLEADMIN, true);
+}
+
+/*
+ * check_restrict_guest_schema_create_grant
+ *		Error out if a GRANT would give CREATE (or ALL PRIVILEGES) on a
+ *		Babelfish guest schema to anyone, unless the caller is a superuser,
+ *		an extension script is running, or a dump/restore is in progress.
+ *		Controlled by babelfishpg_tsql.restrict_guest_schema_create_grant.
+ *
+ *		Babelfish's own internal grants are exempt: they run as a
+ *		PROCESS_UTILITY_SUBCOMMAND while the current user is bbf_role_admin
+ *		(e.g. grant_perms_to_dbreader_dbwriter_ddladmin and
+ *		exec_database_roles_subcmds, which give db_ddladmin CREATE on every
+ *		schema by design). Both conditions are required: a user can reach
+ *		subcommand context with an arbitrary grantee through
+ *		CREATE SCHEMA ... GRANT, but not as bbf_role_admin.
+ *
+ *		Look bbf_role_admin up with missing_ok: upgrades from versions before
+ *		4.0.0 create guest schemas (babel_create_guest_schemas) before
+ *		bbf_role_admin exists.
+ */
+static void
+check_restrict_guest_schema_create_grant(GrantStmt *grant,
+										 ProcessUtilityContext context)
+{
+	bool		grants_create = false;
+	ListCell   *lc;
+
+	if (!restrict_guest_schema_create_grant ||
+		!grant->is_grant ||
+		grant->targtype != ACL_TARGET_OBJECT ||
+		grant->objtype != OBJECT_SCHEMA ||
+		superuser() ||
+		creating_extension ||
+		babelfish_dump_restore ||
+		is_bbf_internal_subcommand(context))
+		return;
+
+	if (grant->privileges == NIL)
+		grants_create = true;	/* ALL PRIVILEGES */
+	else
+	{
+		foreach(lc, grant->privileges)
+		{
+			AccessPriv *priv = (AccessPriv *) lfirst(lc);
+
+			if (priv->priv_name != NULL &&
+				pg_strcasecmp(priv->priv_name, "create") == 0)
+			{
+				grants_create = true;
+				break;
+			}
+		}
+	}
+
+	if (!grants_create)
+		return;
+
+	foreach(lc, grant->objects)
+	{
+		const char *nspname = strVal(lfirst(lc));
+
+		if (is_babelfish_guest_schema(nspname))
+			ereport(ERROR,
+					(errcode(ERRCODE_INSUFFICIENT_PRIVILEGE),
+					 errmsg("permission denied to grant CREATE on Babelfish guest schema \"%s\"",
+							nspname),
+					 errhint("Only a superuser can grant CREATE on a Babelfish guest schema while babelfishpg_tsql.restrict_guest_schema_create_grant is on.")));
+	}
+}
+
 static void
 bbf_ProcessUtility(PlannedStmt *pstmt,
 				   const char *queryString,
@@ -5604,6 +5729,32 @@ bbf_ProcessUtility(PlannedStmt *pstmt,
 				if (sql_dialect == SQL_DIALECT_PG && !babelfish_dump_restore && !pltsql_enable_rename_from_pg && !superuser())
 					restrict_rename_stmt(stmt);
 
+				/*
+				 * Renaming a guest schema would hide it from the name based
+				 * check in check_restrict_guest_schema_create_grant(). The
+				 * PG dialect already blocks renaming T-SQL schemas, but only
+				 * after the rename ran and only for sql_dialect = postgres,
+				 * so block it here whatever the dialect is. The guest schema
+				 * is identified through babelfish_namespace_ext, not by name.
+				 *
+				 * Babelfish's own renames are exempt, as for GRANT:
+				 * ALTER DATABASE ... MODIFY NAME and sp_renamedb rename the
+				 * database's schemas, including its guest schema, as a
+				 * subcommand run by bbf_role_admin.
+				 */
+				if (restrict_guest_schema_create_grant &&
+					stmt->renameType == OBJECT_SCHEMA &&
+					!superuser() &&
+					!creating_extension &&
+					!babelfish_dump_restore &&
+					!is_bbf_internal_subcommand(context) &&
+					is_babelfish_guest_schema(stmt->subname))
+					ereport(ERROR,
+							(errcode(ERRCODE_INSUFFICIENT_PRIVILEGE),
+							 errmsg("permission denied to rename Babelfish guest schema \"%s\"",
+									stmt->subname),
+							 errhint("Only a superuser can rename a Babelfish guest schema while babelfishpg_tsql.restrict_guest_schema_create_grant is on.")));
+
 				if (prev_ProcessUtility)
 					prev_ProcessUtility(pstmt, queryString, readOnlyTree, context,
 										params, queryEnv, dest, qc);
@@ -5973,6 +6124,13 @@ bbf_ProcessUtility(PlannedStmt *pstmt,
 				char		*db_datareader = get_db_datareader_name(dbname);
 				char		*db_datawriter = get_db_datawriter_name(dbname);
 				char		*db_accessadmin = get_db_accessadmin_role_name(dbname);
+
+				/*
+				 * Restrict granting CREATE on Babelfish guest schemas to
+				 * superusers. This must run before the early break-outs below
+				 * so that it applies to every dialect and client.
+				 */
+				check_restrict_guest_schema_create_grant(grant, context);
 
 				/*
 				 * NOTE: GRANT/REVOKE on OBJECT(schema-contained)/SCHEMA are allowed

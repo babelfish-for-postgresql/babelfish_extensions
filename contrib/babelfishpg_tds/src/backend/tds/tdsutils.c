@@ -619,25 +619,24 @@ babelfish_object_access(ObjectAccessType access,
 							/*
 							 * Prevent the user from dropping a babelfish role
 							 * when not in babelfish mode by checking for
-							 * dependency on the master_guest, tempdb_guest,
-							 * and msdb_guest roles. User can override if
-							 * needed.
+							 * dependency on the master_guest and tempdb_guest
+							 * roles. User can override if needed. msdb_guest
+							 * is not checked: guest access to msdb can be
+							 * disabled, and logins are then not members of
+							 * msdb_guest. Guest access to master and tempdb
+							 * cannot be disabled.
 							 */
 							if (sql_dialect != SQL_DIALECT_TSQL)
 							{
 								Oid			bbf_master_guest_oid;
 								Oid			bbf_tempdb_guest_oid;
-								Oid			bbf_msdb_guest_oid;
 
 								bbf_master_guest_oid = get_role_oid("master_guest", true);
 								bbf_tempdb_guest_oid = get_role_oid("tempdb_guest", true);
-								bbf_msdb_guest_oid = get_role_oid("msdb_guest", true);
 								if (OidIsValid(bbf_master_guest_oid)
 									&& OidIsValid(bbf_tempdb_guest_oid)
-									&& OidIsValid(bbf_msdb_guest_oid)
 									&& is_member_of_role(objectId, bbf_master_guest_oid)
 									&& is_member_of_role(objectId, bbf_tempdb_guest_oid)
-									&& is_member_of_role(objectId, bbf_msdb_guest_oid)
 									&& !enable_drop_babelfish_role)
 									ereport(ERROR,
 											(errcode(ERRCODE_OBJECT_IN_USE),

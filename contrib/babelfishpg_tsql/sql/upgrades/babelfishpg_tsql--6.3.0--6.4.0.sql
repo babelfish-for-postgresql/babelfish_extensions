@@ -852,6 +852,46 @@ CREATE OR REPLACE VIEW information_schema_tsql.routines AS
 
 GRANT SELECT ON information_schema_tsql.routines TO PUBLIC;
 
+-- Logins act as guest only in databases where guest may connect. Revoke guest
+-- membership from logins in databases where guest is disabled. Windows logins
+-- in guest-enabled databases keep their pre-upgrade membership by design; the
+-- helper only removes membership where guest is disabled. This is a
+-- temporary procedure which is called once during upgrade.
+CREATE OR REPLACE PROCEDURE sys.babelfish_revoke_guest_from_logins_where_disabled()
+LANGUAGE C
+AS 'babelfishpg_tsql', 'revoke_guest_from_logins_where_disabled';
+
+CALL sys.babelfish_revoke_guest_from_logins_where_disabled();
+
+-- Drop this procedure after it gets executed once.
+DROP PROCEDURE sys.babelfish_revoke_guest_from_logins_where_disabled();
+
+-- Before babelfishpg_tsql.restrict_guest_schema_create_grant existed, a guest
+-- role (the guest schema owner) could grant CREATE on its schema to itself or
+-- to PUBLIC. Every login in the database inherits those privileges, so remove
+-- only those two from the guest schema of every database, built-in databases
+-- included. CREATE granted to specific roles is kept, since it was granted on
+-- purpose; admins can re-grant it with the GUC temporarily off. The guest
+-- schema is identified through the Babelfish catalog (logical name 'guest'),
+-- which covers both <db>_guest and the single-db name 'guest'.
+DO $$
+DECLARE
+    r RECORD;
+BEGIN
+    FOR r IN
+        SELECT DISTINCT n.nspname AS schema_name, o.rolname AS owner_name
+        FROM sys.babelfish_namespace_ext ext
+        JOIN sys.babelfish_sysdatabases db ON db.dbid = ext.dbid
+        JOIN pg_catalog.pg_namespace n ON n.nspname::pg_catalog.text COLLATE "C" = ext.nspname::pg_catalog.text COLLATE "C"
+        JOIN pg_catalog.pg_roles o ON o.oid = n.nspowner
+        WHERE ext.orig_name::pg_catalog.text COLLATE "C" = 'guest'
+    LOOP
+        EXECUTE pg_catalog.format('REVOKE CREATE ON SCHEMA %I FROM %I', r.schema_name, r.owner_name);
+        EXECUTE pg_catalog.format('REVOKE CREATE ON SCHEMA %I FROM PUBLIC', r.schema_name);
+    END LOOP;
+END
+$$;
+
 -- Drops the temporary procedure used by the upgrade script.
 -- Please have this be one of the last statements executed in this upgrade script.
 DROP PROCEDURE sys.babelfish_drop_deprecated_object(varchar, varchar, varchar, varchar);

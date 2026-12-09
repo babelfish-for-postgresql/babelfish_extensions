@@ -1,0 +1,455 @@
+
+-- tsql
+-- Verifies babelfishpg_tsql.restrict_guest_schema_create_grant: granting CREATE
+-- on a Babelfish guest schema from the PostgreSQL endpoint is denied to
+-- non-superusers while the GUC is on, and allowed when it is off or when the
+-- grantor is a superuser. The GUC can be changed only by a superuser and only
+-- for the current session (SET, SET LOCAL, set_config()); postgresql.conf,
+-- ALTER SYSTEM, ALTER DATABASE/ROLE ... SET and startup options are rejected.
+CREATE LOGIN babel_rgscg_l1 WITH PASSWORD = '12345678';
+GO
+
+ALTER SERVER ROLE dbcreator ADD MEMBER babel_rgscg_l1;
+GO
+
+-- tsql user=babel_rgscg_l1 password=12345678
+-- Non-superuser CREATE DATABASE: Babelfish's internal grants on the new guest
+-- schema run as bbf_role_admin subcommands and must not be blocked
+CREATE DATABASE babel_rgscg_db1;
+GO
+SELECT name FROM sys.databases WHERE name = 'babel_rgscg_db1';
+GO
+~~START~~
+varchar
+babel_rgscg_db1
+~~END~~
+
+-- Non-superuser rename: the internal rename of the database's schemas,
+-- including its guest schema, runs as a bbf_role_admin subcommand and must
+-- not be blocked
+ALTER DATABASE babel_rgscg_db1 MODIFY NAME = babel_rgscg_db2;
+GO
+SELECT name FROM sys.databases WHERE name LIKE 'babel_rgscg_db%' OR name IN ('master', 'tempdb', 'msdb') ORDER BY name;
+GO
+~~START~~
+varchar
+babel_rgscg_db2
+master
+msdb
+tempdb
+~~END~~
+
+DROP DATABASE babel_rgscg_db2;
+GO
+
+-- terminate-tsql-conn user=babel_rgscg_l1 password=12345678
+
+-- tsql
+ALTER SERVER ROLE dbcreator DROP MEMBER babel_rgscg_l1;
+GO
+
+-- tsql
+-- Superuser rename
+CREATE DATABASE babel_rgscg_db3;
+GO
+ALTER DATABASE babel_rgscg_db3 MODIFY NAME = babel_rgscg_db4;
+GO
+DROP DATABASE babel_rgscg_db4;
+GO
+
+-- psql
+-- The built-in databases keep their guest schemas and no schema is left
+-- behind by the renamed databases
+SELECT nspname FROM pg_namespace WHERE nspname IN ('master_guest', 'tempdb_guest', 'msdb_guest') OR nspname LIKE 'babel_rgscg_db%' ORDER BY nspname;
+GO
+~~START~~
+name
+master_guest
+msdb_guest
+tempdb_guest
+~~END~~
+
+
+-- tsql
+-- A user database: its guest schema is <db>_guest in multi-db mode and "guest"
+-- in single-db mode (and keeps that name if the mode is switched later). The
+-- check identifies it from the Babelfish catalog, not from the current mode.
+CREATE DATABASE babel_rgscg_db5;
+GO
+
+-- psql
+SELECT ne.orig_name, count(*) AS schemas
+FROM sys.babelfish_namespace_ext ne
+JOIN sys.babelfish_sysdatabases d ON d.dbid = ne.dbid
+WHERE d.name = 'babel_rgscg_db5' AND ne.orig_name = 'guest'
+GROUP BY ne.orig_name;
+GO
+~~START~~
+"sys"."varchar"#!#int8
+guest#!#1
+~~END~~
+
+
+-- psql user=babel_rgscg_l1 password=12345678
+-- Each statement must be refused by the guest schema check itself (a plain
+-- ownership error would have the same SQLSTATE), so the message is compared
+DO $$
+DECLARE
+  s text;
+BEGIN
+  SELECT ne.nspname INTO s
+  FROM sys.babelfish_namespace_ext ne
+  JOIN sys.babelfish_sysdatabases d ON d.dbid = ne.dbid
+  WHERE d.name = 'babel_rgscg_db5' AND ne.orig_name = 'guest';
+  BEGIN
+    EXECUTE format('GRANT CREATE ON SCHEMA %I TO PUBLIC', s);
+    RAISE EXCEPTION 'GRANT CREATE on the user database guest schema was allowed';
+  EXCEPTION WHEN insufficient_privilege THEN
+    IF SQLERRM NOT LIKE 'permission denied to grant CREATE on Babelfish guest schema%' THEN
+      RAISE;
+    END IF;
+  END;
+  BEGIN
+    EXECUTE format('GRANT ALL ON SCHEMA %I TO PUBLIC', s);
+    RAISE EXCEPTION 'GRANT ALL on the user database guest schema was allowed';
+  EXCEPTION WHEN insufficient_privilege THEN
+    IF SQLERRM NOT LIKE 'permission denied to grant CREATE on Babelfish guest schema%' THEN
+      RAISE;
+    END IF;
+  END;
+  BEGIN
+    EXECUTE format('ALTER SCHEMA %I RENAME TO babel_rgscg_x5', s);
+    RAISE EXCEPTION 'rename of the user database guest schema was allowed';
+  EXCEPTION WHEN insufficient_privilege THEN
+    IF SQLERRM NOT LIKE 'permission denied to rename Babelfish guest schema%' THEN
+      RAISE;
+    END IF;
+  END;
+END $$;
+GO
+
+-- psql
+-- Superuser: allowed while the GUC is on. Also let the login act as the owner
+-- of master_guest, and create schemas in this database.
+GRANT master_guest TO babel_rgscg_l1;
+GO
+GRANT CREATE ON DATABASE babelfish_db TO babel_rgscg_l1;
+GO
+GRANT CREATE ON SCHEMA master_guest TO master_guest;
+GO
+REVOKE CREATE ON SCHEMA master_guest FROM master_guest;
+GO
+
+-- psql user=babel_rgscg_l1 password=12345678
+-- Non-superuser with the GUC on (default): CREATE and ALL PRIVILEGES are denied
+SELECT current_setting('babelfishpg_tsql.restrict_guest_schema_create_grant');
+GO
+~~START~~
+text
+on
+~~END~~
+
+-- The control cannot be switched off by the denied login: both GUCs are
+-- superuser-only
+SET babelfishpg_tsql.restrict_guest_schema_create_grant = off;
+GO
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: ERROR: permission denied to set parameter "babelfishpg_tsql.restrict_guest_schema_create_grant"
+    Server SQLState: 42501)~~
+
+SELECT set_config('babelfishpg_tsql.restrict_guest_schema_create_grant', 'off', false);
+GO
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: ERROR: permission denied to set parameter "babelfishpg_tsql.restrict_guest_schema_create_grant"
+    Server SQLState: 42501)~~
+
+SET babelfishpg_tsql.dump_restore = on;
+GO
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: ERROR: permission denied to set parameter "babelfishpg_tsql.dump_restore"
+    Server SQLState: 42501)~~
+
+SELECT set_config('babelfishpg_tsql.dump_restore', 'on', false);
+GO
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: ERROR: permission denied to set parameter "babelfishpg_tsql.dump_restore"
+    Server SQLState: 42501)~~
+
+SELECT current_setting('babelfishpg_tsql.restrict_guest_schema_create_grant'), current_setting('babelfishpg_tsql.dump_restore');
+GO
+~~START~~
+text#!#text
+on#!#off
+~~END~~
+
+GRANT CREATE ON SCHEMA master_guest TO master_guest;
+GO
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: ERROR: permission denied to grant CREATE on Babelfish guest schema "master_guest"
+  Hint: Only a superuser can grant CREATE on a Babelfish guest schema while babelfishpg_tsql.restrict_guest_schema_create_grant is on.
+    Server SQLState: 42501)~~
+
+GRANT ALL PRIVILEGES ON SCHEMA master_guest TO master_guest;
+GO
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: ERROR: permission denied to grant CREATE on Babelfish guest schema "master_guest"
+  Hint: Only a superuser can grant CREATE on a Babelfish guest schema while babelfishpg_tsql.restrict_guest_schema_create_grant is on.
+    Server SQLState: 42501)~~
+
+-- Privileges other than CREATE are not restricted
+GRANT USAGE ON SCHEMA master_guest TO master_guest;
+GO
+-- A GRANT embedded in CREATE SCHEMA runs as a utility subcommand but as the
+-- user, not bbf_role_admin, so it is still denied (and the schema is not created)
+CREATE SCHEMA babel_rgscg_s1 GRANT CREATE ON SCHEMA master_guest TO master_guest;
+GO
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: ERROR: permission denied to grant CREATE on Babelfish guest schema "master_guest"
+  Hint: Only a superuser can grant CREATE on a Babelfish guest schema while babelfishpg_tsql.restrict_guest_schema_create_grant is on.
+    Server SQLState: 42501)~~
+
+SELECT count(*) FROM pg_namespace WHERE nspname = 'babel_rgscg_s1';
+GO
+~~START~~
+int8
+0
+~~END~~
+
+
+-- Positive control: CREATE on a non-guest schema is not restricted
+CREATE SCHEMA babel_rgscg_s2;
+GO
+CREATE SCHEMA babel_rgscg_s3;
+GO
+GRANT CREATE ON SCHEMA babel_rgscg_s2 TO master_guest;
+GO
+SELECT has_schema_privilege('master_guest', 'babel_rgscg_s2', 'CREATE');
+GO
+~~START~~
+bool
+t
+~~END~~
+
+-- A guest schema that is not first in the list is still denied, and the
+-- whole statement fails, so the earlier schema gets no grant either
+GRANT CREATE ON SCHEMA babel_rgscg_s3, master_guest TO master_guest;
+GO
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: ERROR: permission denied to grant CREATE on Babelfish guest schema "master_guest"
+  Hint: Only a superuser can grant CREATE on a Babelfish guest schema while babelfishpg_tsql.restrict_guest_schema_create_grant is on.
+    Server SQLState: 42501)~~
+
+SELECT has_schema_privilege('master_guest', 'babel_rgscg_s3', 'CREATE');
+GO
+~~START~~
+bool
+f
+~~END~~
+
+-- WITH GRANT OPTION does not bypass the check
+GRANT CREATE ON SCHEMA master_guest TO master_guest WITH GRANT OPTION;
+GO
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: ERROR: permission denied to grant CREATE on Babelfish guest schema "master_guest"
+  Hint: Only a superuser can grant CREATE on a Babelfish guest schema while babelfishpg_tsql.restrict_guest_schema_create_grant is on.
+    Server SQLState: 42501)~~
+
+SELECT has_schema_privilege('master_guest', 'master_guest', 'CREATE');
+GO
+~~START~~
+bool
+f
+~~END~~
+
+-- REVOKE is not restricted
+REVOKE CREATE ON SCHEMA master_guest FROM master_guest;
+GO
+-- A guest schema cannot be renamed, which would hide it from the check above
+ALTER SCHEMA master_guest RENAME TO babel_rgscg_x;
+GO
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: ERROR: permission denied to rename Babelfish guest schema "master_guest"
+  Hint: Only a superuser can rename a Babelfish guest schema while babelfishpg_tsql.restrict_guest_schema_create_grant is on.
+    Server SQLState: 42501)~~
+
+-- Not in the T-SQL dialect either (this is the last statement of the session)
+SET babelfishpg_tsql.sql_dialect = 'tsql';
+GO
+ALTER SCHEMA master_guest RENAME TO babel_rgscg_x;
+GO
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: ERROR: permission denied to rename Babelfish guest schema "master_guest"
+  Hint: Only a superuser can rename a Babelfish guest schema while babelfishpg_tsql.restrict_guest_schema_create_grant is on.
+    Server SQLState: 42501)~~
+
+
+-- terminate-psql-conn user=babel_rgscg_l1 password=12345678
+
+-- psql
+SELECT count(*) FROM pg_namespace WHERE nspname IN ('master_guest', 'babel_rgscg_x');
+GO
+~~START~~
+int8
+1
+~~END~~
+
+DROP SCHEMA babel_rgscg_s2;
+GO
+DROP SCHEMA babel_rgscg_s3;
+GO
+-- The GUC can be changed only for the current session with SET. Every
+-- persistent or cluster-wide way of changing it fails, even for a superuser.
+ALTER SYSTEM SET babelfishpg_tsql.restrict_guest_schema_create_grant = off;
+GO
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: ERROR: parameter "babelfishpg_tsql.restrict_guest_schema_create_grant" cannot be changed
+    Server SQLState: 55P02)~~
+
+ALTER SYSTEM RESET babelfishpg_tsql.restrict_guest_schema_create_grant;
+GO
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: ERROR: parameter "babelfishpg_tsql.restrict_guest_schema_create_grant" cannot be changed
+    Server SQLState: 55P02)~~
+
+ALTER DATABASE babelfish_db SET babelfishpg_tsql.restrict_guest_schema_create_grant = off;
+GO
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: ERROR: invalid value for parameter "babelfishpg_tsql.restrict_guest_schema_create_grant": 0
+  Detail: babelfishpg_tsql.restrict_guest_schema_create_grant can be changed only for the current session with SET.
+    Server SQLState: 55P02)~~
+
+ALTER ROLE babel_rgscg_l1 SET babelfishpg_tsql.restrict_guest_schema_create_grant = off;
+GO
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: ERROR: invalid value for parameter "babelfishpg_tsql.restrict_guest_schema_create_grant": 0
+  Detail: babelfishpg_tsql.restrict_guest_schema_create_grant can be changed only for the current session with SET.
+    Server SQLState: 55P02)~~
+
+ALTER ROLE babel_rgscg_l1 IN DATABASE babelfish_db SET babelfishpg_tsql.restrict_guest_schema_create_grant = off;
+GO
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: ERROR: invalid value for parameter "babelfishpg_tsql.restrict_guest_schema_create_grant": 0
+  Detail: babelfishpg_tsql.restrict_guest_schema_create_grant can be changed only for the current session with SET.
+    Server SQLState: 55P02)~~
+
+-- None of the attempts left a stored setting
+SELECT count(*) FROM pg_db_role_setting WHERE setconfig::text LIKE '%restrict_guest_schema_create_grant%';
+GO
+~~START~~
+int8
+0
+~~END~~
+
+SELECT count(*) FROM pg_file_settings WHERE name = 'babelfishpg_tsql.restrict_guest_schema_create_grant' AND sourcefile LIKE '%auto.conf';
+GO
+~~START~~
+int8
+0
+~~END~~
+
+
+-- psql currentSchema=public
+-- A superuser can turn the GUC off for its own session (a separate session,
+-- distinct connection key). With it off, a role that is a member of the guest
+-- schema's owner role can grant CREATE.
+SET babelfishpg_tsql.restrict_guest_schema_create_grant = off;
+GO
+SELECT current_setting('babelfishpg_tsql.restrict_guest_schema_create_grant');
+GO
+~~START~~
+text
+off
+~~END~~
+
+SET ROLE babel_rgscg_l1;
+GO
+GRANT CREATE ON SCHEMA master_guest TO master_guest;
+GO
+RESET ROLE;
+GO
+SELECT has_schema_privilege('master_guest', 'master_guest', 'CREATE');
+GO
+~~START~~
+bool
+t
+~~END~~
+
+-- set_config() is a session change too, and RESET goes back to the default
+SELECT set_config('babelfishpg_tsql.restrict_guest_schema_create_grant', 'on', false);
+GO
+~~START~~
+text
+on
+~~END~~
+
+SELECT current_setting('babelfishpg_tsql.restrict_guest_schema_create_grant');
+GO
+~~START~~
+text
+on
+~~END~~
+
+SET babelfishpg_tsql.restrict_guest_schema_create_grant = off;
+GO
+RESET babelfishpg_tsql.restrict_guest_schema_create_grant;
+GO
+SELECT current_setting('babelfishpg_tsql.restrict_guest_schema_create_grant');
+GO
+~~START~~
+text
+on
+~~END~~
+
+-- The grant made while the GUC was off persists and must be revoked explicitly
+REVOKE CREATE ON SCHEMA master_guest FROM master_guest;
+GO
+SELECT has_schema_privilege('master_guest', 'master_guest', 'CREATE');
+GO
+~~START~~
+bool
+f
+~~END~~
+
+SET babelfishpg_tsql.restrict_guest_schema_create_grant = off;
+GO
+
+-- terminate-psql-conn currentSchema=public
+
+-- psql currentSchema=pg_catalog
+-- A new session does not inherit the SET from the previous one
+SELECT current_setting('babelfishpg_tsql.restrict_guest_schema_create_grant');
+GO
+~~START~~
+text
+on
+~~END~~
+
+
+-- psql
+REVOKE master_guest FROM babel_rgscg_l1;
+GO
+REVOKE CREATE ON DATABASE babelfish_db FROM babel_rgscg_l1;
+GO
+
+-- tsql
+DROP DATABASE babel_rgscg_db5;
+GO
+
+DROP LOGIN babel_rgscg_l1;
+GO

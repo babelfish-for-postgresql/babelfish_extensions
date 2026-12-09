@@ -1,0 +1,60 @@
+-- tsql
+-- BABEL-7351: a login acts as guest only where guest may connect.
+-- Guest is disabled by default in a user database.
+CREATE DATABASE babel_7351_vu_db_off;
+GO
+
+CREATE DATABASE babel_7351_vu_db_on;
+GO
+
+USE babel_7351_vu_db_on;
+GO
+
+GRANT CONNECT TO guest;
+GO
+
+USE master;
+GO
+
+CREATE LOGIN babel_7351_vu_l1 WITH PASSWORD = '12345678';
+GO
+
+CREATE LOGIN babel_7351_vu_l2 WITH PASSWORD = '12345678';
+GO
+
+USE babel_7351_vu_db_off;
+GO
+
+CREATE USER babel_7351_vu_u2 FOR LOGIN babel_7351_vu_l2;
+GO
+
+USE master;
+GO
+
+-- psql
+-- State that exists only on a cluster that ran before the CREATE grant guard
+-- (babelfishpg_tsql.restrict_guest_schema_create_grant) and before guest
+-- membership followed guest access: CREATE granted on guest schemas to a guest
+-- role, to PUBLIC and to a specific login, and a stale guest row of a mapped
+-- login recorded under a third grantor. After an upgrade the guest role and
+-- PUBLIC grants must be gone and the specific login's grant must remain. On a
+-- version that has the guard these statements are skipped, because the
+-- setup cannot arise there.
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_settings
+                 WHERE name = 'babelfishpg_tsql.restrict_guest_schema_create_grant') THEN
+    GRANT CREATE ON SCHEMA master_guest TO babel_7351_vu_l1;
+    GRANT CREATE ON SCHEMA tempdb_guest TO PUBLIC;
+    GRANT CREATE ON SCHEMA master_guest TO master_guest;
+    GRANT CREATE ON SCHEMA babel_7351_vu_db_on_guest TO PUBLIC;
+    GRANT CREATE ON SCHEMA babel_7351_vu_db_on_guest TO babel_7351_vu_l1;
+    GRANT CREATE ON SCHEMA babel_7351_vu_db_on_guest TO babel_7351_vu_db_on_guest;
+    CREATE ROLE babel_7351_vu_other_grantor NOLOGIN;
+    -- GRANTED BY a role other than the current user needs PG16 or later
+    IF current_setting('server_version_num')::int >= 160000 THEN
+      GRANT babel_7351_vu_db_off_guest TO babel_7351_vu_other_grantor WITH ADMIN OPTION;
+      GRANT babel_7351_vu_db_off_guest TO babel_7351_vu_l2 GRANTED BY babel_7351_vu_other_grantor;
+    END IF;
+  END IF;
+END $$;
+GO

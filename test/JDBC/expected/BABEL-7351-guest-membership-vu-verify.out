@@ -1,0 +1,181 @@
+-- psql
+-- l1 has no user anywhere: member only of the guest roles where guest is enabled.
+-- l2 has a user in db_off: never a member of db_off_guest.
+SELECT pg_catalog.pg_has_role('babel_7351_vu_l1', 'babel_7351_vu_db_off_guest', 'MEMBER') AS l1_off,
+       pg_catalog.pg_has_role('babel_7351_vu_l1', 'babel_7351_vu_db_on_guest', 'MEMBER') AS l1_on,
+       pg_catalog.pg_has_role('babel_7351_vu_l1', 'master_guest', 'MEMBER') AS l1_master,
+       pg_catalog.pg_has_role('babel_7351_vu_l2', 'babel_7351_vu_db_off_guest', 'MEMBER') AS l2_off;
+GO
+~~START~~
+bool#!#bool#!#bool#!#bool
+f#!#t#!#t#!#f
+~~END~~
+
+
+-- psql
+-- bbf_role_admin must keep ADMIN on the guest roles
+SELECT r.rolname, bool_or(am.admin_option) AS has_admin
+FROM pg_catalog.pg_auth_members am
+JOIN pg_catalog.pg_roles r ON r.oid = am.roleid
+JOIN pg_catalog.pg_roles m ON m.oid = am.member
+WHERE m.rolname = 'bbf_role_admin'
+  AND r.rolname IN ('babel_7351_vu_db_off_guest', 'babel_7351_vu_db_on_guest')
+GROUP BY 1 ORDER BY 1;
+GO
+~~START~~
+name#!#bool
+babel_7351_vu_db_off_guest#!#t
+babel_7351_vu_db_on_guest#!#t
+~~END~~
+
+
+-- psql
+-- CREATE granted before the upgrade to a guest role or to PUBLIC is gone: no
+-- guest schema has CREATE for its owner role or PUBLIC. Only forbidden
+-- grantees are listed, so a fresh install and an upgrade give the same output.
+SELECT n.nspname, COALESCE(g.rolname, 'PUBLIC') AS grantee
+FROM pg_catalog.pg_namespace n
+CROSS JOIN LATERAL pg_catalog.aclexplode(n.nspacl) a
+LEFT JOIN pg_catalog.pg_roles g ON g.oid = a.grantee
+WHERE n.nspname IN ('master_guest', 'tempdb_guest', 'msdb_guest',
+                    'babel_7351_vu_db_on_guest', 'babel_7351_vu_db_off_guest')
+  AND a.privilege_type = 'CREATE'
+  AND (a.grantee = 0 OR a.grantee = n.nspowner)
+ORDER BY 1, 2;
+GO
+~~START~~
+name#!#name
+~~END~~
+
+
+-- The guest roles keep USAGE on their schemas, and tempdb/msdb keep USAGE for PUBLIC
+SELECT n.nspname, COALESCE(g.rolname, 'PUBLIC') AS grantee
+FROM pg_catalog.pg_namespace n
+CROSS JOIN LATERAL pg_catalog.aclexplode(n.nspacl) a
+LEFT JOIN pg_catalog.pg_roles g ON g.oid = a.grantee
+WHERE n.nspname IN ('master_guest', 'tempdb_guest', 'msdb_guest')
+  AND a.privilege_type = 'USAGE'
+  AND (g.rolname = n.nspname
+       OR (a.grantee = 0 AND n.nspname IN ('tempdb_guest', 'msdb_guest')))
+ORDER BY 1, 2;
+GO
+~~START~~
+name#!#name
+master_guest#!#master_guest
+msdb_guest#!#PUBLIC
+msdb_guest#!#msdb_guest
+tempdb_guest#!#PUBLIC
+tempdb_guest#!#tempdb_guest
+~~END~~
+
+
+-- A CREATE grant to a specific role is kept. It was seeded only on the old
+-- version path (marked by the other_grantor role), so the result is true on
+-- both install paths.
+SELECT n.nspname,
+       (NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'babel_7351_vu_other_grantor')
+        OR EXISTS (SELECT 1 FROM pg_catalog.aclexplode(n.nspacl) a
+                   WHERE a.privilege_type = 'CREATE'
+                     AND a.grantee = 'babel_7351_vu_l1'::pg_catalog.regrole)) AS specific_grant_kept
+FROM pg_catalog.pg_namespace n
+WHERE n.nspname IN ('master_guest', 'babel_7351_vu_db_on_guest')
+ORDER BY 1;
+GO
+~~START~~
+name#!#bool
+babel_7351_vu_db_on_guest#!#t
+master_guest#!#t
+~~END~~
+
+
+-- The guest role itself has no CREATE on its schema
+SELECT pg_catalog.has_schema_privilege('babel_7351_vu_db_on_guest', 'babel_7351_vu_db_on_guest', 'CREATE') AS guest_user_db,
+       pg_catalog.has_schema_privilege('master_guest', 'master_guest', 'CREATE') AS guest_master;
+GO
+~~START~~
+bool#!#bool
+f#!#f
+~~END~~
+
+
+-- No guest row is left on the mapped login of the guest-disabled database
+SELECT count(*) AS l2_rows_left
+FROM pg_catalog.pg_auth_members am
+JOIN pg_catalog.pg_roles r ON r.oid = am.roleid
+JOIN pg_catalog.pg_roles m ON m.oid = am.member
+WHERE r.rolname = 'babel_7351_vu_db_off_guest' AND m.rolname = 'babel_7351_vu_l2';
+GO
+~~START~~
+int8
+0
+~~END~~
+
+
+-- tsql
+USE babel_7351_vu_db_off;
+GO
+
+GRANT CONNECT TO guest;
+GO
+
+-- psql
+SELECT pg_catalog.pg_has_role('babel_7351_vu_l1', 'babel_7351_vu_db_off_guest', 'MEMBER') AS l1_off,
+       pg_catalog.pg_has_role('babel_7351_vu_l2', 'babel_7351_vu_db_off_guest', 'MEMBER') AS l2_off;
+GO
+~~START~~
+bool#!#bool
+t#!#f
+~~END~~
+
+
+-- tsql
+USE babel_7351_vu_db_off;
+GO
+
+REVOKE CONNECT FROM guest;
+GO
+
+-- psql
+SELECT pg_catalog.pg_has_role('babel_7351_vu_l1', 'babel_7351_vu_db_off_guest', 'MEMBER') AS l1_off,
+       pg_catalog.pg_has_role('babel_7351_vu_l2', 'babel_7351_vu_db_off_guest', 'MEMBER') AS l2_off;
+GO
+~~START~~
+bool#!#bool
+f#!#f
+~~END~~
+
+
+-- tsql
+-- Revoke where guest was enabled before the upgrade: removes the
+-- membership whatever grantor it was recorded with
+USE babel_7351_vu_db_on;
+GO
+
+REVOKE CONNECT FROM guest;
+GO
+
+-- psql
+SELECT pg_catalog.pg_has_role('babel_7351_vu_l1', 'babel_7351_vu_db_on_guest', 'MEMBER') AS l1_on;
+GO
+~~START~~
+bool
+f
+~~END~~
+
+
+-- psql
+SELECT count(*) AS rows_left
+FROM pg_catalog.pg_auth_members am
+JOIN pg_catalog.pg_roles r ON r.oid = am.roleid
+JOIN pg_catalog.pg_roles m ON m.oid = am.member
+WHERE r.rolname = 'babel_7351_vu_db_on_guest' AND m.rolname = 'babel_7351_vu_l1';
+GO
+~~START~~
+int8
+0
+~~END~~
+
+
+-- tsql
+USE master;
+GO
