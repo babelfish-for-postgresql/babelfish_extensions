@@ -1830,16 +1830,20 @@ GO
 DECLARE @x XML = '<a/>';
 SELECT @x.exist('/sqltypes:zz') AS p_sqltypes;
 GO
--- 36.21 The URI behind sqltypes (T-SQL 1, 7 and 1)
+-- 36.21 The URI behind sqltypes (T-SQL 1, 7, 1 and 1)
 DECLARE @x XML = '<r xmlns:s="http://schemas.microsoft.com/sqlserver/2004/sqltypes"><s:a>7</s:a></r>';
 SELECT @x.exist('/r/sqltypes:a') AS e, @x.value('(/r/sqltypes:a)[1]', 'INT') AS v,
-       (SELECT COUNT(*) FROM @x.nodes('/r/sqltypes:a') AS t(c)) AS n;
+       (SELECT COUNT(*) FROM @x.nodes('/r/sqltypes:a') AS t(c)) AS n,
+       @x.query('count(/r/sqltypes:a)') AS q;
 GO
--- 36.22 The clause and a prolog can rebind sqltypes (T-SQL 1 and 1)
+-- 36.22 The clause, and on its own a prolog, rebind sqltypes away from its
+-- predefined URI (T-SQL 1, then 1)
 DECLARE @x XML = '<r xmlns:s="urn:x"><s:a>7</s:a></r>';
 WITH XMLNAMESPACES('urn:x' AS sqltypes)
-SELECT @x.exist('/r/sqltypes:a') AS e_clause,
-       @x.exist('declare namespace sqltypes = "urn:x"; /r/sqltypes:a') AS e_prolog;
+SELECT @x.exist('/r/sqltypes:a') AS e_clause;
+GO
+DECLARE @x XML = '<r xmlns:s="urn:x"><s:a>7</s:a></r>';
+SELECT @x.exist('declare namespace sqltypes = "urn:x"; /r/sqltypes:a') AS e_prolog;
 GO
 -- 36.23 A procedure that uses sqltypes without a clause is created (T-SQL 1)
 CREATE PROCEDURE xmlns_methods_nsproc_sqltypes AS
