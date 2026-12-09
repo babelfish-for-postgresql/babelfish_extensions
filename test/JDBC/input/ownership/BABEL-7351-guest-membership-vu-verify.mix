@@ -19,20 +19,18 @@ GROUP BY 1 ORDER BY 1;
 GO
 
 -- psql
--- CREATE granted on guest schemas before the upgrade is gone: no guest schema
--- has a CREATE grantee other than its owner and the database's own db_ddladmin.
--- Only unexpected grantees are listed, so a fresh install and an upgrade give
--- the same output.
-SELECT n.nspname, a.privilege_type, COALESCE(g.rolname, 'PUBLIC') AS grantee
+-- CREATE granted before the upgrade to a guest role or to PUBLIC is gone: no
+-- guest schema has CREATE for its owner role or PUBLIC. Only forbidden
+-- grantees are listed, so a fresh install and an upgrade give the same output.
+SELECT n.nspname, COALESCE(g.rolname, 'PUBLIC') AS grantee
 FROM pg_catalog.pg_namespace n
 CROSS JOIN LATERAL pg_catalog.aclexplode(n.nspacl) a
 LEFT JOIN pg_catalog.pg_roles g ON g.oid = a.grantee
 WHERE n.nspname IN ('master_guest', 'tempdb_guest', 'msdb_guest',
                     'babel_7351_vu_db_on_guest', 'babel_7351_vu_db_off_guest')
   AND a.privilege_type = 'CREATE'
-  AND a.grantee <> n.nspowner
-  AND COALESCE(g.rolname, 'PUBLIC') <> pg_catalog.left(n.nspname, -6) || '_db_ddladmin'
-ORDER BY 1, 3;
+  AND (a.grantee = 0 OR a.grantee = n.nspowner)
+ORDER BY 1, 2;
 GO
 
 -- The guest roles keep USAGE on their schemas, and tempdb/msdb keep USAGE for PUBLIC
@@ -47,11 +45,22 @@ WHERE n.nspname IN ('master_guest', 'tempdb_guest', 'msdb_guest')
 ORDER BY 1, 2;
 GO
 
-SELECT pg_catalog.has_schema_privilege('babel_7351_vu_l1', 'master_guest', 'CREATE') AS l1_master,
-       pg_catalog.has_schema_privilege('babel_7351_vu_l1', 'msdb_guest', 'CREATE') AS l1_msdb,
-       pg_catalog.has_schema_privilege('babel_7351_vu_l1', 'tempdb_guest', 'CREATE') AS l1_tempdb,
-       pg_catalog.has_schema_privilege('babel_7351_vu_l1', 'babel_7351_vu_db_on_guest', 'CREATE') AS l1_user_db,
-       pg_catalog.has_schema_privilege('babel_7351_vu_db_on_guest', 'babel_7351_vu_db_on_guest', 'CREATE') AS guest_user_db;
+-- A CREATE grant to a specific role is kept. It was seeded only on the old
+-- version path (marked by the other_grantor role), so the result is true on
+-- both install paths.
+SELECT n.nspname,
+       (NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'babel_7351_vu_other_grantor')
+        OR EXISTS (SELECT 1 FROM pg_catalog.aclexplode(n.nspacl) a
+                   WHERE a.privilege_type = 'CREATE'
+                     AND a.grantee = 'babel_7351_vu_l1'::pg_catalog.regrole)) AS specific_grant_kept
+FROM pg_catalog.pg_namespace n
+WHERE n.nspname IN ('master_guest', 'babel_7351_vu_db_on_guest')
+ORDER BY 1;
+GO
+
+-- The guest role itself has no CREATE on its schema
+SELECT pg_catalog.has_schema_privilege('babel_7351_vu_db_on_guest', 'babel_7351_vu_db_on_guest', 'CREATE') AS guest_user_db,
+       pg_catalog.has_schema_privilege('master_guest', 'master_guest', 'CREATE') AS guest_master;
 GO
 
 -- No guest row is left on the mapped login of the guest-disabled database
