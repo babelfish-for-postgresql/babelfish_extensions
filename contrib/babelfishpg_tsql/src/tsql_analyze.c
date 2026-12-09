@@ -390,8 +390,9 @@ fix_setop_leaf_typmods(ParseState *pstate, Node *leaf, SetOperationStmt *op)
  * parent's type after the child's GROUP BY / DISTINCT / ORDER BY
  * (generate_setop_tlist, tsql_setop_child_tlist). An inner node takes its
  * parent's type when it is a UNION ALL (it removes no duplicates, and T-SQL
- * converts its rows straight to the parent's type) or all its leaves are
- * untyped, and its parent's typmod when it has the parent's type.
+ * converts its rows straight to the parent's type), a UNION under a UNION
+ * (T-SQL runs a chain of UNIONs as one node) or all its leaves are untyped,
+ * and its parent's typmod when it has the parent's type.
  */
 static void
 fix_setop_node_types(ParseState *pstate, SetOperationStmt *op,
@@ -423,7 +424,8 @@ fix_setop_node_types(ParseState *pstate, SetOperationStmt *op,
 				untyped = false;
 		}
 
-		if (parent && (untyped || (op->op == SETOP_UNION && op->all)))
+		if (parent && (untyped || (op->op == SETOP_UNION &&
+								   (op->all || (parent->op == SETOP_UNION && !parent->all)))))
 		{
 			type = list_nth_oid(parent->colTypes, i);
 			typmod = list_nth_int(parent->colTypmods, i);
