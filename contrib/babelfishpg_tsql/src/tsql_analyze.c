@@ -580,6 +580,31 @@ find_setop_by_coltypes(Node *node, List *colTypes)
 }
 
 /*
+ * Whether PostgreSQL analysis could have given a set operation child of
+ * these column types this parent. PostgreSQL only unites types of one
+ * category with an implicit cast to the result type, so a child outside
+ * those rules belongs to a tree that T-SQL analysis built.
+ */
+static bool
+setop_child_follows_pg_rules(List *colTypes, List *input_tlist)
+{
+	ListCell   *typl, *lc;
+
+	forboth(typl, colTypes, lc, input_tlist)
+	{
+		Oid			target = lfirst_oid(typl);
+		Oid			source = exprType((Node *) ((TargetEntry *) lfirst(lc))->expr);
+
+		if (source == target || source == UNKNOWNOID)
+			continue;
+		if (TypeCategory(getBaseType(source)) != TypeCategory(getBaseType(target)) ||
+			!can_coerce_type(1, &source, &target, COERCION_IMPLICIT))
+			return false;
+	}
+	return true;
+}
+
+/*
  * setop_child_tlist_hook: builds the target list that casts a set operation
  * child (leaf query or nested set operation) to its parent's types. The
  * planner casts with typmod -1; apply the parent's typmod chosen by
@@ -598,9 +623,30 @@ tsql_setop_child_tlist(PlannerInfo *root, List *colTypes, List *colCollations,
 	List	   *result = NIL;
 	ListCell   *lc, *typl, *typmodl, *colll;
 
-	tlist = generate_setop_tlist(colTypes, colCollations, varno,
-								 hack_constants, input_tlist,
-								 refnames_tlist, trivial_tlist);
+	/*
+	 * A PostgreSQL-dialect statement can read a set operation tree that
+	 * T-SQL analysis built (a T-SQL view); its casts need the T-SQL rules.
+	 */
+	if (!tsql_coercion_rules_apply() &&
+		!setop_child_follows_pg_rules(colTypes, input_tlist))
+	{
+		push_tsql_setop_planner_casts();
+		PG_TRY();
+		{
+			tlist = generate_setop_tlist(colTypes, colCollations, varno,
+										 hack_constants, input_tlist,
+										 refnames_tlist, trivial_tlist);
+		}
+		PG_FINALLY();
+		{
+			pop_tsql_setop_planner_casts();
+		}
+		PG_END_TRY();
+	}
+	else
+		tlist = generate_setop_tlist(colTypes, colCollations, varno,
+									 hack_constants, input_tlist,
+									 refnames_tlist, trivial_tlist);
 
 	op = find_setop_by_coltypes(root->parse->setOperations, colTypes);
 	if (!op || list_length(op->colTypmods) != list_length(tlist))

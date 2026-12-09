@@ -505,6 +505,41 @@ static tsql_cast_info_entry_t *tsql_cast_info_entries = NULL;
 static HTAB *ht_tsql_cast_info = NULL;
 bool		inited_ht_tsql_cast_info = false;
 
+/*
+ * Nesting depth of planner casts for a set operation tree that T-SQL
+ * analysis built, see tsql_setop_child_tlist()
+ */
+static int	tsql_setop_planner_casts = 0;
+
+/*
+ * Whether T-SQL casts, implicit conversions and candidate selection rules
+ * apply. They apply to T-SQL statements, while a Babelfish database is
+ * restored (pg_dump output and major version upgrade set dump_restore), and
+ * while the planner casts the children of a set operation tree that T-SQL
+ * analysis built, which a PostgreSQL-dialect statement can read through a
+ * T-SQL view. Every other PostgreSQL-dialect statement keeps the PostgreSQL
+ * rules.
+ */
+bool
+tsql_coercion_rules_apply(void)
+{
+	return sql_dialect == SQL_DIALECT_TSQL || babelfish_dump_restore ||
+		tsql_setop_planner_casts > 0;
+}
+
+void
+push_tsql_setop_planner_casts(void)
+{
+	tsql_setop_planner_casts++;
+}
+
+void
+pop_tsql_setop_planner_casts(void)
+{
+	Assert(tsql_setop_planner_casts > 0);
+	tsql_setop_planner_casts--;
+}
+
 /* Returns true if the oid belongs to binary, bbf_binary, varbinary, bbf_varbinary datatype */
 static bool
 is_tsql_binary_family_datatype(Oid oid)
@@ -536,6 +571,9 @@ tsql_find_coercion_pathway(Oid sourceTypeId, Oid targetTypeId, CoercionContext c
 	Oid			typeIds[2] = {sourceTypeId, targetTypeId};
 	Oid			UDT_sourceBaseType = InvalidOid;
 	Oid			UDT_targetBaseType = InvalidOid;
+
+	if (!tsql_coercion_rules_apply())
+		return COERCION_PATH_NONE;
 
 	if (sourceTypeId == UNKNOWNOID)
 		return COERCION_PATH_COERCEVIAIO;
@@ -2500,6 +2538,9 @@ tsql_func_select_candidate(List *names,
 	int			i;
 	bool			  candidates_are_opers = false;
 
+	if (!tsql_coercion_rules_apply())
+		return NULL;
+
 	if (is_special)
 	{
 		/*
@@ -2971,7 +3012,7 @@ tsql_select_common_type_hook(ParseState *pstate, List *exprs, const char *contex
 	bool		pispreferred;
 	ListCell   *lc;
 
-	if (!(sql_dialect == SQL_DIALECT_TSQL || babelfish_dump_restore))
+	if (!tsql_coercion_rules_apply())
 		return InvalidOid;
 
 	ptype = tsql_select_common_type_for_special(pstate, exprs, context, which_expr);
