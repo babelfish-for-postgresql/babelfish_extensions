@@ -1402,7 +1402,6 @@ pltsql_post_parse_analyze(ParseState *pstate, Query *query, JumbleState *jstate)
 							case AT_AddConstraint:
 								{
 									Constraint *c = castNode(Constraint, cmd->def);
-									const char *rv = rowversion_column_name;
 
 									check_invalid_constraints(atstmt->relation, c);
 
@@ -1414,8 +1413,9 @@ pltsql_post_parse_analyze(ParseState *pstate, Query *query, JumbleState *jstate)
 									 * rowversion column, as AT_ColumnDefault
 									 * does.
 									 */
-									if (rv)
-										reject_rowversion_default(c, rv);
+									if (rowversion_column_name)
+										reject_rowversion_default(c,
+																  rowversion_column_name);
 								}
 								break;
 							case AT_AlterColumnType:
@@ -3516,7 +3516,8 @@ rewrite_default_constraint_cmds(AlterTableStmt *atstmt, const char *queryString)
 					{
 						/* the T-SQL grammar always gives one column */
 						if (list_length(c->keys) != 1)
-							elog(ERROR, "unexpected column count %d for DEFAULT constraint",
+							elog(ERROR,
+								 "unexpected column count %d for DEFAULT constraint",
 								 list_length(c->keys));
 						cmd->subtype = AT_ColumnDefault;
 						cmd->name = strVal(linitial(c->keys));
@@ -3924,7 +3925,8 @@ store_alter_table_constraint_original_names(AlterTableStmt *atstmt,
  * names of the defaults the ALTER added.
  */
 static void
-tsql_alter_table_with_default_names(AlterTableStmt *atstmt, PlannedStmt *pstmt,
+tsql_alter_table_with_default_names(AlterTableStmt *atstmt,
+									PlannedStmt *pstmt,
 									const char *queryString,
 									bool readOnlyTree,
 									ProcessUtilityContext context,
