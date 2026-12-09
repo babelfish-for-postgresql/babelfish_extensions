@@ -1,0 +1,94 @@
+-- Repair of PRIMARY KEY / UNIQUE names that do not fit 63 bytes and that a
+-- table rename gave the mangled name of an ordinary index. The damage is
+-- recreated from the PostgreSQL endpoint, the way the old table rename did it.
+-- tsql
+CREATE TABLE dbo.sprnrep6257_t (a INT CONSTRAINT sprnrep6257_PK_pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp PRIMARY KEY, b INT CONSTRAINT sprnrep6257_uq_uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu UNIQUE, c INT, CONSTRAINT sprnrep6257_short_uq UNIQUE (c));
+GO
+CREATE INDEX sprnrep6257_ix_iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii ON dbo.sprnrep6257_t (c);
+GO
+CREATE TABLE dbo.sprnrep6257_b (a INT CONSTRAINT sprnrep6257_bk_kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk PRIMARY KEY);
+GO
+
+-- psql
+CREATE TEMP TABLE sprnrep6257_idx AS
+SELECT i.oid AS idx, i.relname AS want, t.relname AS tbl, n.nspname AS nsp, c.contype FROM pg_constraint c
+JOIN pg_class i ON i.oid = c.conindid JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = c.connamespace
+JOIN sys.babelfish_namespace_ext e ON e.nspname = n.nspname
+JOIN sys.babelfish_sysdatabases d ON d.dbid = e.dbid
+WHERE d.name = 'master' AND e.orig_name = 'dbo' AND t.relname IN ('sprnrep6257_t', 'sprnrep6257_b') AND c.contype IN ('p', 'u');
+GO
+CREATE TEMP TABLE sprnrep6257_ix AS
+SELECT i.oid AS idx, i.relname FROM pg_index x JOIN pg_class i ON i.oid = x.indexrelid
+WHERE x.indrelid = (SELECT DISTINCT c.conrelid FROM pg_constraint c JOIN sprnrep6257_idx p ON p.idx = c.conindid WHERE p.tbl = 'sprnrep6257_t')
+AND NOT EXISTS (SELECT 1 FROM pg_constraint c WHERE c.conindid = i.oid);
+GO
+-- the damage: long PK/UQ indexes get name || table || md5, truncated the T-SQL way;
+-- short ones are left alone. The old code did this inside sp_rename; from this
+-- endpoint it needs dump_restore, or the rename would also clear the stored name
+SET babelfishpg_tsql.dump_restore = on;
+GO
+DO $$ DECLARE r record; BEGIN
+FOR r IN SELECT * FROM sprnrep6257_idx WHERE octet_length(want) = 63 LOOP
+EXECUTE format('ALTER INDEX %I.%I RENAME TO %I', r.nsp, r.want, sys.babelfish_truncate_identifier(r.want || r.tbl || md5(r.want)));
+END LOOP; END $$;
+GO
+RESET babelfishpg_tsql.dump_restore;
+GO
+SELECT p.tbl, p.contype, c.conname = p.want AS repaired FROM sprnrep6257_idx p JOIN pg_constraint c ON c.conindid = p.idx ORDER BY 1, 2, 3;
+GO
+
+-- tsql
+-- damaged: the views show the mangled name
+SELECT LEN(name), CASE WHEN name LIKE 'sprnrep6257%' THEN 1 ELSE 0 END FROM sys.key_constraints WHERE parent_object_id = OBJECT_ID('dbo.sprnrep6257_b');
+GO
+
+-- psql
+-- the wanted name of the second table's PK is taken, so that one is skipped
+DO $$ BEGIN EXECUTE (SELECT format('CREATE SEQUENCE %I.%I', nsp, want) FROM sprnrep6257_idx WHERE tbl = 'sprnrep6257_b'); END $$;
+GO
+-- its WARNING names the physical schema, which differs between migration modes
+SET client_min_messages TO error;
+GO
+CALL sys.babelfish_repair_constraint_index_names();
+GO
+RESET client_min_messages;
+GO
+SELECT p.tbl, p.contype, c.conname = p.want AS repaired FROM sprnrep6257_idx p JOIN pg_constraint c ON c.conindid = p.idx ORDER BY 1, 2, 3;
+GO
+DO $$ BEGIN EXECUTE (SELECT format('DROP SEQUENCE %I.%I', nsp, want) FROM sprnrep6257_idx WHERE tbl = 'sprnrep6257_b'); END $$;
+GO
+CALL sys.babelfish_repair_constraint_index_names();
+GO
+-- a second run changes nothing
+CALL sys.babelfish_repair_constraint_index_names();
+GO
+SELECT p.tbl, p.contype, c.conname = p.want AS repaired FROM sprnrep6257_idx p JOIN pg_constraint c ON c.conindid = p.idx ORDER BY 1, 2, 3;
+GO
+-- the ordinary index keeps its mangled name
+SELECT x.relname = i.relname AS unchanged FROM sprnrep6257_ix x JOIN pg_class i ON i.oid = x.idx;
+GO
+-- only the extension owner and superusers may run it
+SELECT has_function_privilege('public', 'sys.babelfish_repair_constraint_index_names()', 'EXECUTE');
+GO
+
+-- tsql
+SELECT name, type FROM sys.key_constraints WHERE parent_object_id IN (OBJECT_ID('dbo.sprnrep6257_t'), OBJECT_ID('dbo.sprnrep6257_b')) ORDER BY name;
+GO
+SELECT name FROM sys.indexes WHERE object_id = OBJECT_ID('dbo.sprnrep6257_t') AND name IS NOT NULL ORDER BY name;
+GO
+SELECT CASE WHEN OBJECT_ID('dbo.sprnrep6257_PK_pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp') IS NOT NULL THEN 1 ELSE 0 END;
+GO
+EXEC sp_rename 'dbo.sprnrep6257_t', 'sprnrep6257_t2';
+GO
+EXEC sp_rename 'dbo.sprnrep6257_t2', 'sprnrep6257_t';
+GO
+SELECT name FROM sys.key_constraints WHERE parent_object_id = OBJECT_ID('dbo.sprnrep6257_t') ORDER BY name;
+GO
+ALTER TABLE dbo.sprnrep6257_t DROP CONSTRAINT sprnrep6257_uq_uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu;
+GO
+SELECT name FROM sys.key_constraints WHERE parent_object_id = OBJECT_ID('dbo.sprnrep6257_t') ORDER BY name;
+GO
+DROP TABLE dbo.sprnrep6257_t;
+GO
+DROP TABLE dbo.sprnrep6257_b;
+GO

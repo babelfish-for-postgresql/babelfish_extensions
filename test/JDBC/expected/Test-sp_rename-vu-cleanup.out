@@ -70,3 +70,16 @@ GO
 
 DROP VIEW babelfish_split_identifier_view;
 GO
+
+-- CHECK, FOREIGN KEY, PRIMARY KEY and UNIQUE constraints
+DROP TABLE sprn6257_f;
+GO
+
+DROP TABLE sprn6257_p;
+GO
+
+DROP TABLE sprn6257_s.sprn6257_st;
+GO
+
+DROP SCHEMA sprn6257_s;
+GO
