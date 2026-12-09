@@ -1030,35 +1030,30 @@ pltsql_pre_parse_analyze(ParseState *pstate, RawStmt *parseTree)
 							}
 							
 							/*
-							 * When a user explicitly specifies NULL or NOT NULL in an ALTER COLUMN statement, 
-							 * we need to process this separately from the type change. We:
-							 *	- Detect explicit nullability (marked by "tsql_explicit_nullability" in def->storage_name)
-							 *  - Check if only nullability is changing (type/typmod unchanged): If yes:
-							 *		- Update subtype to AT_SetNotNull or AT_DropNotNull accordingly
-							 *	- If type/typmod is also changing along with nullability:
-							 * 		- Append this new subcommand to the command list for later execution
+							 * Explicit NULL or NOT NULL (marked in def->storage_name): when type, typmod
+							 * and collation are unchanged, only change nullability; otherwise run the
+							 * type change and append the nullability change after it.
 							 */
 							if (def && def->storage_name && strcmp(def->storage_name, TSQL_EXPLICIT_NULLABILITY_MARKER) == 0)
 							{
 								Relation rel = relation_openrv(atstmt->relation, AccessShareLock);
 								TupleDesc tupdesc = RelationGetDescr(rel);
 								AttrNumber attnum = get_attnum(RelationGetRelid(rel), cmd->name);
-								
+
 								if (attnum != InvalidAttrNumber)
 								{
 									Form_pg_attribute attr = TupleDescAttr(tupdesc, attnum - 1);
 									Oid new_typeid;
 									int32 new_typmod;
 									typenameTypeIdAndMod(NULL, def->typeName, &new_typeid, &new_typmod);
-									
-									/* Check if column type and typmod is actually changing or just nullability */
-									if (attr->atttypid == new_typeid && attr->atttypmod == new_typmod)
+
+									if (attr->atttypid == new_typeid && attr->atttypmod == new_typmod &&
+										GetColumnDefCollation(NULL, def, new_typeid) == attr->attcollation)
 									{
 										cmd->subtype = def->is_not_null ? AT_SetNotNull : AT_DropNotNull;
 									}
 									else
 									{
-										/* Type is changing - append nullability command to the atstmt list */
 										AlterTableCmd *nullCmd = makeNode(AlterTableCmd);
 										nullCmd->subtype = def->is_not_null ? AT_SetNotNull : AT_DropNotNull;
 										nullCmd->name = pstrdup(cmd->name);

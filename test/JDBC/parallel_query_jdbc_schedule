@@ -33,3 +33,5 @@ ignore#!#four-part-names-vu-verify
 # expected file does not have. No parallelism is being tested here.
 ignore#!#default_params-catalog-mismatch
 
+# EXPLAIN output gains a Gather node under parallel query. No parallelism is being tested here.
+ignore#!#alter-table-alter-column-collate-dependent-objects
