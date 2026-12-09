@@ -109,6 +109,7 @@ static bool check_ansi_warnings(bool *newval, void **extra, GucSource source);
 static bool check_arithignore(bool *newval, void **extra, GucSource source);
 static bool check_arithabort(bool *newval, void **extra, GucSource source);
 static bool check_babelfish_dump_restore_min_oid(char **newval, void **extra, GucSource source);
+static bool check_restrict_guest_schema_create_grant_guc(bool *newval, void **extra, GucSource source);
 static bool check_numeric_roundabort(bool *newval, void **extra, GucSource source);
 static bool check_cursor_close_on_commit(bool *newval, void **extra, GucSource source);
 static bool check_language(char **newval, void **extra, GucSource source);
@@ -268,6 +269,25 @@ static bool
 check_babelfish_dump_restore_min_oid(char **newval, void **extra, GucSource source)
 {
 	return *newval == NULL || OidIsValid(atooid(*newval));
+}
+
+/*
+ * restrict_guest_schema_create_grant is a security control, so it can be
+ * changed only for the current session with SET, SET LOCAL or set_config().
+ * Every other source is rejected: postgresql.conf, ALTER SYSTEM, the command
+ * line, startup options and the per-database and per-role settings stored by
+ * ALTER DATABASE/ROLE ... SET (rejected when the command is run, via
+ * PGC_S_TEST).
+ */
+static bool
+check_restrict_guest_schema_create_grant_guc(bool *newval, void **extra, GucSource source)
+{
+	if (source == PGC_S_DEFAULT || source == PGC_S_SESSION)
+		return true;
+
+	GUC_check_errcode(ERRCODE_CANT_CHANGE_RUNTIME_PARAM);
+	GUC_check_errdetail("babelfishpg_tsql.restrict_guest_schema_create_grant can be changed only for the current session with SET.");
+	return false;
 }
 
 static bool
@@ -1252,12 +1272,13 @@ define_custom_variables(void)
 
 	DefineCustomBoolVariable("babelfishpg_tsql.restrict_guest_schema_create_grant",
 							 gettext_noop("Restrict granting CREATE on Babelfish guest schemas to superusers"),
-							 NULL,
+							 gettext_noop("Can be changed only by a superuser, and only for the current session with SET or SET LOCAL. "
+										  "It cannot be set in postgresql.conf, with ALTER SYSTEM, ALTER DATABASE or ALTER ROLE, or as a startup option."),
 							 &restrict_guest_schema_create_grant,
 							 true,
 							 PGC_SUSET,
-							 GUC_NOT_IN_SAMPLE,
-							 NULL, NULL, NULL);
+							 GUC_NOT_IN_SAMPLE | GUC_DISALLOW_IN_FILE | GUC_DISALLOW_IN_AUTO_FILE,
+							 check_restrict_guest_schema_create_grant_guc, NULL, NULL);
 
 	DefineCustomBoolVariable("babelfishpg_tsql.restore_tsql_tabletype",
 							 gettext_noop("Shows that if a table is creating a T-SQL table type during restore"),

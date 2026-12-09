@@ -1,7 +1,9 @@
 -- Verifies babelfishpg_tsql.restrict_guest_schema_create_grant: granting CREATE
 -- on a Babelfish guest schema from the PostgreSQL endpoint is denied to
 -- non-superusers while the GUC is on, and allowed when it is off or when the
--- grantor is a superuser.
+-- grantor is a superuser. The GUC can be changed only by a superuser and only
+-- for the current session (SET, SET LOCAL, set_config()); postgresql.conf,
+-- ALTER SYSTEM, ALTER DATABASE/ROLE ... SET and startup options are rejected.
 
 -- tsql
 CREATE LOGIN babel_rgscg_l1 WITH PASSWORD = '12345678';
@@ -184,33 +186,71 @@ DROP SCHEMA babel_rgscg_s2;
 GO
 DROP SCHEMA babel_rgscg_s3;
 GO
--- Superuser turns the GUC off for the login's future sessions
+-- The GUC can be changed only for the current session with SET. Every
+-- persistent or cluster-wide way of changing it fails, even for a superuser.
+ALTER SYSTEM SET babelfishpg_tsql.restrict_guest_schema_create_grant = off;
+GO
+ALTER SYSTEM RESET babelfishpg_tsql.restrict_guest_schema_create_grant;
+GO
+ALTER DATABASE babelfish_db SET babelfishpg_tsql.restrict_guest_schema_create_grant = off;
+GO
 ALTER ROLE babel_rgscg_l1 SET babelfishpg_tsql.restrict_guest_schema_create_grant = off;
 GO
+ALTER ROLE babel_rgscg_l1 IN DATABASE babelfish_db SET babelfishpg_tsql.restrict_guest_schema_create_grant = off;
+GO
+-- None of the attempts left a stored setting
+SELECT count(*) FROM pg_db_role_setting WHERE setconfig::text LIKE '%restrict_guest_schema_create_grant%';
+GO
+SELECT count(*) FROM pg_file_settings WHERE name = 'babelfishpg_tsql.restrict_guest_schema_create_grant' AND sourcefile LIKE '%auto.conf';
+GO
 
--- psql user=babel_rgscg_l1 password=12345678 currentSchema=public
--- New session so the role setting applies (currentSchema gives it a distinct connection key)
+-- psql currentSchema=public
+-- A superuser can turn the GUC off for its own session (a separate session,
+-- distinct connection key). With it off, a role that is a member of the guest
+-- schema's owner role can grant CREATE.
+SET babelfishpg_tsql.restrict_guest_schema_create_grant = off;
+GO
 SELECT current_setting('babelfishpg_tsql.restrict_guest_schema_create_grant');
+GO
+SET ROLE babel_rgscg_l1;
 GO
 GRANT CREATE ON SCHEMA master_guest TO master_guest;
 GO
-
--- psql
--- A grant made while the GUC was off persists and must be revoked explicitly
+RESET ROLE;
+GO
 SELECT has_schema_privilege('master_guest', 'master_guest', 'CREATE');
 GO
+-- set_config() is a session change too, and RESET goes back to the default
+SELECT set_config('babelfishpg_tsql.restrict_guest_schema_create_grant', 'on', false);
+GO
+SELECT current_setting('babelfishpg_tsql.restrict_guest_schema_create_grant');
+GO
+SET babelfishpg_tsql.restrict_guest_schema_create_grant = off;
+GO
+RESET babelfishpg_tsql.restrict_guest_schema_create_grant;
+GO
+SELECT current_setting('babelfishpg_tsql.restrict_guest_schema_create_grant');
+GO
+-- The grant made while the GUC was off persists and must be revoked explicitly
 REVOKE CREATE ON SCHEMA master_guest FROM master_guest;
 GO
 SELECT has_schema_privilege('master_guest', 'master_guest', 'CREATE');
 GO
-ALTER ROLE babel_rgscg_l1 RESET babelfishpg_tsql.restrict_guest_schema_create_grant;
+SET babelfishpg_tsql.restrict_guest_schema_create_grant = off;
 GO
+
+-- terminate-psql-conn currentSchema=public
+
+-- psql currentSchema=pg_catalog
+-- A new session does not inherit the SET from the previous one
+SELECT current_setting('babelfishpg_tsql.restrict_guest_schema_create_grant');
+GO
+
+-- psql
 REVOKE master_guest FROM babel_rgscg_l1;
 GO
 REVOKE CREATE ON DATABASE babelfish_db FROM babel_rgscg_l1;
 GO
-
--- terminate-psql-conn user=babel_rgscg_l1 password=12345678 currentSchema=public
 
 -- tsql
 DROP DATABASE babel_rgscg_db5;
