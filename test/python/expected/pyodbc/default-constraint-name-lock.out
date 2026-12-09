@@ -1,0 +1,104 @@
+
+starting permutation : { s1d s2d s1c s2s }
+step s1d: ALTER TABLE default_name_lock_t1 ADD CONSTRAINT default_name_lock_n DEFAULT 1 FOR a;
+step s2d: BEGIN TRY
+    ALTER TABLE default_name_lock_t2 ADD CONSTRAINT default_name_lock_n DEFAULT 2 FOR a;
+    SELECT 0 AS error_number;
+  END TRY
+  BEGIN CATCH
+    SELECT ERROR_NUMBER() AS error_number;
+  END CATCH <waiting ...>
+step s1c: COMMIT;
+step s2d: <... completed>
+~~START~~
+int
+2714
+~~END~~
+
+step s2s: SELECT OBJECT_NAME(parent_object_id), name, type FROM sys.default_constraints WHERE name = 'default_name_lock_n'
+  UNION ALL
+  SELECT OBJECT_NAME(parent_object_id), name, type FROM sys.check_constraints WHERE name = 'default_name_lock_n'
+  ORDER BY 1, 3;
+~~START~~
+str#!#str#!#str
+default_name_lock_t1#!#default_name_lock_n#!#D 
+~~END~~
+
+
+starting permutation : { s1k s2d s1c s2s }
+step s1k: ALTER TABLE default_name_lock_t1 ADD CONSTRAINT default_name_lock_n CHECK (b > 0);
+step s2d: BEGIN TRY
+    ALTER TABLE default_name_lock_t2 ADD CONSTRAINT default_name_lock_n DEFAULT 2 FOR a;
+    SELECT 0 AS error_number;
+  END TRY
+  BEGIN CATCH
+    SELECT ERROR_NUMBER() AS error_number;
+  END CATCH <waiting ...>
+step s1c: COMMIT;
+step s2d: <... completed>
+~~START~~
+int
+2714
+~~END~~
+
+step s2s: SELECT OBJECT_NAME(parent_object_id), name, type FROM sys.default_constraints WHERE name = 'default_name_lock_n'
+  UNION ALL
+  SELECT OBJECT_NAME(parent_object_id), name, type FROM sys.check_constraints WHERE name = 'default_name_lock_n'
+  ORDER BY 1, 3;
+~~START~~
+str#!#str#!#str
+default_name_lock_t1#!#default_name_lock_n#!#C 
+~~END~~
+
+
+starting permutation : { s1d s2k s1c s2s }
+step s1d: ALTER TABLE default_name_lock_t1 ADD CONSTRAINT default_name_lock_n DEFAULT 1 FOR a;
+step s2k: BEGIN TRY
+    ALTER TABLE default_name_lock_t2 ADD CONSTRAINT default_name_lock_n CHECK (b > 0);
+    SELECT 0 AS error_number;
+  END TRY
+  BEGIN CATCH
+    SELECT ERROR_NUMBER() AS error_number;
+  END CATCH <waiting ...>
+step s1c: COMMIT;
+step s2k: <... completed>
+~~START~~
+int
+2714
+~~END~~
+
+step s2s: SELECT OBJECT_NAME(parent_object_id), name, type FROM sys.default_constraints WHERE name = 'default_name_lock_n'
+  UNION ALL
+  SELECT OBJECT_NAME(parent_object_id), name, type FROM sys.check_constraints WHERE name = 'default_name_lock_n'
+  ORDER BY 1, 3;
+~~START~~
+str#!#str#!#str
+default_name_lock_t1#!#default_name_lock_n#!#D 
+~~END~~
+
+
+starting permutation : { s1d s2d s1r s2s }
+step s1d: ALTER TABLE default_name_lock_t1 ADD CONSTRAINT default_name_lock_n DEFAULT 1 FOR a;
+step s2d: BEGIN TRY
+    ALTER TABLE default_name_lock_t2 ADD CONSTRAINT default_name_lock_n DEFAULT 2 FOR a;
+    SELECT 0 AS error_number;
+  END TRY
+  BEGIN CATCH
+    SELECT ERROR_NUMBER() AS error_number;
+  END CATCH <waiting ...>
+step s1r: ROLLBACK;
+step s2d: <... completed>
+~~START~~
+int
+0
+~~END~~
+
+step s2s: SELECT OBJECT_NAME(parent_object_id), name, type FROM sys.default_constraints WHERE name = 'default_name_lock_n'
+  UNION ALL
+  SELECT OBJECT_NAME(parent_object_id), name, type FROM sys.check_constraints WHERE name = 'default_name_lock_n'
+  ORDER BY 1, 3;
+~~START~~
+str#!#str#!#str
+default_name_lock_t2#!#default_name_lock_n#!#D 
+~~END~~
+
