@@ -2316,3 +2316,46 @@ SELECT t.c.value(''local-name(.)'', ''VARCHAR(10)'') AS n, t.c.exist(''declare n
 FROM @x.nodes(''declare namespace p = "urn:a' + NCHAR(1) + N'b"; /r'') AS t(c);';
 EXEC (@s);
 GO
+-- ============================================
+-- SECTION 48: Long URIs and URIs with markup characters
+-- The URI is copied into the namespace array and, for a prolog, into the
+-- XQuery; nothing in the path has a fixed size or re-quotes it. T-SQL takes
+-- URIs of up to 1000 characters.
+-- ============================================
+-- 48.1 A clause URI of 1000 characters with .exist(), .value() and .nodes()
+-- (T-SQL 1, 5, 1)
+DECLARE @u NVARCHAR(MAX) = N'urn:' + REPLICATE(CAST('a' AS NVARCHAR(MAX)), 996);
+DECLARE @s NVARCHAR(MAX) = N'DECLARE @x XML = ''<r xmlns:p="' + @u + N'"><p:n>5</p:n></r>'';
+WITH XMLNAMESPACES(''' + @u + N''' AS p)
+SELECT @x.exist(''/r/p:n'') AS e, @x.value(''(/r/p:n)[1]'', ''INT'') AS v,
+       (SELECT COUNT(*) FROM @x.nodes(''/r/p:n'') AS t(c)) AS n;';
+EXEC (@s);
+GO
+-- 48.2 A prolog URI of 1000 characters with .exist() and .query()
+-- (T-SQL 1 and <p:n xmlns:p="urn:aaa...">5</p:n>, compared whole)
+DECLARE @u NVARCHAR(MAX) = N'urn:' + REPLICATE(CAST('a' AS NVARCHAR(MAX)), 996);
+DECLARE @s NVARCHAR(MAX) = N'DECLARE @x XML = ''<r xmlns:p="' + @u + N'"><p:n>5</p:n></r>'';
+SELECT @x.exist(''declare namespace p = "' + @u + N'"; /r/p:n'') AS e,
+       CASE WHEN CAST(@x.query(''declare namespace p = "' + @u + N'"; /r/p:n'') AS NVARCHAR(MAX))
+                 = N''<p:n xmlns:p="' + @u + N'">5</p:n>'' THEN 1 ELSE 0 END AS q_same;';
+EXEC (@s);
+GO
+-- 48.3 A quote, a double quote, an ampersand, a less-than sign and a
+-- backslash in one clause URI and in one prolog URI. The document is in
+-- another namespace, so nothing matches (T-SQL 0, NULL, empty, 0 and 0)
+DECLARE @x XML = '<r xmlns:p="urn:ab"><p:n>5</p:n></r>';
+WITH XMLNAMESPACES('urn:a''"&<\b' AS p)
+SELECT @x.exist('/r/p:n') AS e, @x.value('(/r/p:n)[1]', 'INT') AS v,
+       @x.query('/r/p:n') AS q,
+       (SELECT COUNT(*) FROM @x.nodes('/r/p:n') AS t(c)) AS n;
+GO
+DECLARE @x XML = '<r xmlns:p="urn:ab"><p:n>5</p:n></r>';
+SELECT @x.exist('declare namespace p = "urn:a''""&amp;&lt;\b"; /r/p:n') AS e;
+GO
+-- 48.4 The same characters, but the document is in that namespace through
+-- a quote only, which the document parser takes (T-SQL 1, 5 and 1)
+DECLARE @x XML = '<r xmlns:p="urn:a''b"><p:n>5</p:n></r>';
+WITH XMLNAMESPACES('urn:a''b' AS p)
+SELECT @x.exist('/r/p:n') AS e, @x.value('(/r/p:n)[1]', 'INT') AS v,
+       @x.exist('declare namespace q = "urn:a''b"; /r/q:n') AS e_prolog;
+GO
