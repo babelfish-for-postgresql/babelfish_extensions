@@ -41,6 +41,14 @@ go
 DROP VIEW xml_nodes_column_view_v5
 go
 
+-- TRY_CAST in an old view reports its target type
+SELECT * FROM xml_nodes_column_view_v7
+go
+
+-- EXISTS (SELECT * ...) over nodes() is not a use of the column
+SELECT * FROM xml_nodes_column_view_v8
+go
+
 -- a view that uses the column only through value() keeps working
 SELECT * FROM xml_nodes_column_view_v3 ORDER BY v
 go

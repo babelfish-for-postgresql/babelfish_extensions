@@ -1,3 +1,9 @@
+DROP VIEW xml_nodes_column_view_v8
+go
+
+DROP VIEW xml_nodes_column_view_v7
+go
+
 DROP VIEW xml_nodes_column_view_v6
 go
 

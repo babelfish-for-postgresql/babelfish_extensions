@@ -6127,7 +6127,7 @@ pltsql_planner_hook(Query *parse, const char *query_string, int cursorOptions, P
 	 * only seen after rewrite
 	 */
 	if (sql_dialect == SQL_DIALECT_TSQL)
-		check_xmlnodes_column_usage(parse);
+		check_xmlnodes_column_usage(parse, NULL);
 
 	if (pltsql_explain_analyze)
 	{

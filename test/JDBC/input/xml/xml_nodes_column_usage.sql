@@ -690,5 +690,63 @@ EXEC sp_execute @h, @m
 EXEC sp_unprepare @h
 go
 
+-- EXISTS does not use a * select list, but a named column is a use
+SELECT s.id FROM xml_nodes_col_t s WHERE EXISTS (SELECT * FROM s.x.nodes('/Root/row') AS U(D)) ORDER BY 1
+go
+
+DECLARE @x XML = '<a/>'
+IF EXISTS (SELECT * FROM @x.nodes('/a') AS T(c)) SELECT 'yes' AS r
+go
+
+DECLARE @x XML = '<a/>'
+IF EXISTS (SELECT T.* FROM @x.nodes('/a') AS T(c)) SELECT 'yes' AS r
+go
+
+DECLARE @x XML = '<a/>'
+IF NOT EXISTS (SELECT T.c FROM @x.nodes('/b') AS T(c)) SELECT 'none' AS r
+go
+
+SELECT s.id FROM xml_nodes_col_t s WHERE EXISTS (SELECT CAST(U.D AS NVARCHAR(10)) FROM s.x.nodes('/Root/row') AS U(D))
+go
+
+CREATE VIEW xml_nodes_col_v4 AS SELECT s.id FROM xml_nodes_col_t s WHERE EXISTS (SELECT * FROM s.x.nodes('/Root/row') AS U(D))
+go
+
+SELECT * FROM xml_nodes_col_v4 ORDER BY 1
+go
+
+DROP VIEW xml_nodes_col_v4
+go
+
+-- a conversion the user wrote in an assignment reports its own type
+DECLARE @m XML = '<r>1</r>', @v NVARCHAR(400)
+SELECT @v = CAST(T.C AS NVARCHAR(400)) FROM @m.nodes('/r') AS T(C)
+go
+
+DECLARE @m XML = '<r>1</r>', @v NVARCHAR(400) = N''
+SELECT @v += CAST(T.C AS NVARCHAR(400)) FROM @m.nodes('/r') AS T(C)
+go
+
+DECLARE @m XML = '<r>1</r>', @v NVARCHAR(400)
+SELECT @v = TRY_CAST(T.C AS INT) FROM @m.nodes('/r') AS T(C)
+go
+
+DECLARE @m XML = '<r>1</r>', @v NVARCHAR(MAX)
+SELECT @v = N'a' + CAST(T.C AS NVARCHAR(MAX)) FROM @m.nodes('/r') AS T(C)
+go
+
+DECLARE @m XML = '<r>1</r>', @d DATE
+SELECT @d = CONVERT(DATE, T.C) FROM @m.nodes('/r') AS T(C)
+go
+
+-- a conversion helper under a CAST is the innermost conversion
+DECLARE @m XML = '<r>1</r>'
+SELECT CAST(CONVERT(DATE, T.C) AS NVARCHAR(10)) FROM @m.nodes('/r') AS T(C)
+go
+
+DECLARE @m XML = '<r>1</r>'
+SELECT CAST(TRY_CAST(T.C AS INT) AS VARCHAR(10)) FROM @m.nodes('/r') AS T(C)
+go
+
 DROP TABLE xml_nodes_col_t
 go

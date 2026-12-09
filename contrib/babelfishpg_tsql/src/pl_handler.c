@@ -1150,6 +1150,7 @@ pltsql_pre_parse_analyze(ParseState *pstate, RawStmt *parseTree)
 typedef struct XmlNodesColumnContext
 {
 	List	   *query_stack;	/* innermost Query first */
+	const char *sourcetext;		/* text the locations point into, or NULL */
 } XmlNodesColumnContext;
 
 static bool check_xmlnodes_column_walker(Node *node, XmlNodesColumnContext *ctx);
@@ -1355,6 +1356,8 @@ conversion_xmlnodes_column(Node *node, XmlNodesColumnContext *ctx)
 	List	   *args;
 	int			nargs;
 
+	check_stack_depth();
+
 	if (!get_conversion_args(node, &single, &args))
 		return NULL;
 	nargs = single ? 1 : list_length(args);
@@ -1378,11 +1381,32 @@ conversion_xmlnodes_column(Node *node, XmlNodesColumnContext *ctx)
 	return NULL;
 }
 
+/* Location of a conversion node, or -1 */
+static int
+conversion_location(Node *node)
+{
+	switch (nodeTag(node))
+	{
+		case T_CoerceViaIO:
+			return ((CoerceViaIO *) node)->location;
+		case T_RelabelType:
+			return ((RelabelType *) node)->location;
+		case T_CoerceToDomain:
+			return ((CoerceToDomain *) node)->location;
+		case T_FuncExpr:
+			return ((FuncExpr *) node)->location;
+		default:
+			return -1;
+	}
+}
+
 /*
- * Is there an explicit CAST-form conversion of the column below node?  The
- * conversion helpers are internal steps of the conversion above them, and so
- * is the cast to text that TRY_CAST and TRY_CONVERT put in front of a helper
- * at the location of the call.
+ * Is there an explicit conversion of the column below node?  Two nodes are
+ * internal steps of the conversion above them, not conversions of their own:
+ * a conversion helper under the cast that CONVERT, TRY_CAST or TRY_CONVERT
+ * puts on top of it (same location), and the cast to text that TRY_CAST and
+ * TRY_CONVERT put in front of babelfish_try_cast_to_any.  Stored views keep
+ * no locations, so there a helper under a cast counts as part of the cast.
  */
 static bool
 has_inner_explicit_conversion(Node *node, XmlNodesColumnContext *ctx)
@@ -1390,28 +1414,43 @@ has_inner_explicit_conversion(Node *node, XmlNodesColumnContext *ctx)
 	Node	   *single;
 	List	   *args;
 	int			nargs;
-	bool		in_helper;
+	bool		node_is_helper;
+
+	check_stack_depth();
 
 	if (!get_conversion_args(node, &single, &args))
 		return false;
 	nargs = single ? 1 : list_length(args);
-	in_helper = IsA(node, FuncExpr) &&
-		((FuncExpr *) node)->funcformat == COERCE_EXPLICIT_CALL &&
-		((FuncExpr *) node)->location >= 0;
+	node_is_helper = IsA(node, FuncExpr) &&
+		((FuncExpr *) node)->funcformat == COERCE_EXPLICIT_CALL;
 
 	for (int i = 0; i < nargs; i++)
 	{
 		Node	   *arg = single ? single : (Node *) list_nth(args, i);
 		bool		is_explicit;
+		bool		arg_is_helper;
+		bool		internal;
 
 		if (arg == NULL || IsA(arg, Var))
 			continue;
 		if (conversion_xmlnodes_column(arg, ctx) == NULL ||
 			!is_conversion_node(arg, &is_explicit))
 			continue;
-		if (is_explicit &&
-			(!IsA(arg, FuncExpr) || ((FuncExpr *) arg)->funcformat == COERCE_EXPLICIT_CAST) &&
-			!(in_helper && exprLocation(arg) == ((FuncExpr *) node)->location))
+		arg_is_helper = IsA(arg, FuncExpr) &&
+			((FuncExpr *) arg)->funcformat == COERCE_EXPLICIT_CALL;
+
+		if (node_is_helper)
+			internal = i == 0 && !arg_is_helper && exprType(arg) == TEXTOID &&
+				(conversion_location(arg) == conversion_location(node) ||
+				 conversion_location(arg) < 0 || conversion_location(node) < 0) &&
+				is_sys_function(((FuncExpr *) node)->funcid, "babelfish_try_cast_to_any");
+		else
+			internal = arg_is_helper &&
+				conversion_location(arg) == conversion_location(node);
+
+		if (is_explicit && !internal &&
+			(!IsA(arg, FuncExpr) || arg_is_helper ||
+			 ((FuncExpr *) arg)->funcformat == COERCE_EXPLICIT_CAST))
 			return true;
 		if (has_inner_explicit_conversion(arg, ctx))
 			return true;
@@ -1438,20 +1477,111 @@ is_explicit_conversion_of_xmlnodes_column(Node *node, XmlNodesColumnContext *ctx
 }
 
 /*
- * SELECT @v = expr becomes sys.pltsql_assign_var(dno, CAST((expr) AS <type of
- * @v>)), and @v += expr puts the operator inside that argument.  If val is
- * such an added cast applied to the column, return the column's name: the
- * user wrote no conversion.  A CAST the user wrote to exactly the type of @v
- * leaves no added cast and is reported here too.
+ * SELECT @v = expr becomes sys.pltsql_assign_var(dno, cast((expr) as <type of
+ * @v>)), and @v op= expr becomes sys.pltsql_assign_var(dno, @v op cast((expr)
+ * as <type of @v>)), with a one-character op.  If val holds that added cast
+ * and it is applied to the column directly, return the column's name: the
+ * user wrote no conversion.  The added cast is told apart from one the user
+ * wrote by its position in that text, after the dno constant and the
+ * operator.
  */
 static const char *
-assigned_xmlnodes_column(Node *val, XmlNodesColumnContext *ctx)
+assigned_xmlnodes_column(FuncExpr *assign, Node *val, XmlNodesColumnContext *ctx)
 {
-	if (IsA(val, OpExpr) && list_length(((OpExpr *) val)->args) == 2)
-		val = (Node *) lsecond(((OpExpr *) val)->args);
-	if (is_explicit_conversion_of_xmlnodes_column(val, ctx))
+	Const	   *dno = (Const *) linitial(assign->args);
+	int			start;
+
+	if (!IsA(dno, Const) || dno->constisnull || dno->consttype != INT4OID ||
+		dno->location < 0)
+		return NULL;
+	start = dno->location + snprintf(NULL, 0, "%d", DatumGetInt32(dno->constvalue)) + 2;
+
+	val = strip_implicit_coercions(val);
+	if (conversion_location(val) != start && IsA(val, OpExpr) &&
+		list_length(((OpExpr *) val)->args) == 2 &&
+		IsA(strip_implicit_coercions(linitial(((OpExpr *) val)->args)), Param) &&
+		exprLocation(strip_implicit_coercions(linitial(((OpExpr *) val)->args))) == start &&
+		((OpExpr *) val)->location >= 0)
+	{
+		start = ((OpExpr *) val)->location + 2;
+		val = strip_implicit_coercions(lsecond(((OpExpr *) val)->args));
+	}
+
+	if (conversion_location(val) == start &&
+		is_explicit_conversion_of_xmlnodes_column(val, ctx))
 		return conversion_xmlnodes_column(val, ctx);
 	return NULL;
+}
+
+/*
+ * Does the text at location start a * or alias.* select item?  T-SQL accepts
+ * EXISTS (SELECT * FROM ... nodes() ...), but not the column named in the
+ * select list of the EXISTS subquery.
+ */
+static bool
+is_star_select_item(const char *querytext, int location)
+{
+	const char *p;
+
+	if (querytext == NULL || location < 0 || location >= strlen(querytext))
+		return false;
+	p = querytext + location;
+	for (;;)
+	{
+		const char *name = p;
+
+		if (*p == '*')
+			return true;
+		if (*p == '"' || *p == '[')
+		{
+			char		close = (*p == '"') ? '"' : ']';
+
+			p = strchr(p + 1, close);
+			if (p == NULL)
+				return false;
+			p++;
+		}
+		else
+			while (isalnum((unsigned char) *p) || *p == '_' || *p == '@' ||
+				   *p == '#' || *p == '$' || IS_HIGHBIT_SET(*p))
+				p++;
+		if (p == name)
+			return false;
+		while (isspace((unsigned char) *p))
+			p++;
+		if (*p != '.')
+			return false;
+		p++;
+		while (isspace((unsigned char) *p))
+			p++;
+	}
+}
+
+/*
+ * Check the subquery of EXISTS without the select items that come from * or
+ * alias.*, since EXISTS does not use them.  Without the query text (in the
+ * planner hook, where stored views keep no locations) every plain column of
+ * the select list is left out: the post-parse check has seen the statement
+ * with its text, and EXISTS returns no column.
+ */
+static bool
+check_exists_subquery(Query *subquery, XmlNodesColumnContext *ctx)
+{
+	Query		copy = *subquery;
+	ListCell   *lc;
+
+	copy.targetList = NIL;
+	foreach(lc, subquery->targetList)
+	{
+		TargetEntry *tle = (TargetEntry *) lfirst(lc);
+
+		if (tle->ressortgroupref == 0 && IsA(tle->expr, Var) &&
+			(ctx->sourcetext == NULL ||
+			 is_star_select_item(ctx->sourcetext, ((Var *) tle->expr)->location)))
+			continue;
+		copy.targetList = lappend(copy.targetList, tle);
+	}
+	return check_xmlnodes_column_walker((Node *) &copy, ctx);
 }
 
 static void
@@ -1494,6 +1624,10 @@ check_xmlnodes_column_walker(Node *node, XmlNodesColumnContext *ctx)
 
 	if (IsA(node, NullTest) && IsA(((NullTest *) node)->arg, Var))
 		return false;
+
+	if (IsA(node, SubLink) && ((SubLink *) node)->subLinkType == EXISTS_SUBLINK &&
+		IsA(((SubLink *) node)->subselect, Query))
+		return check_exists_subquery((Query *) ((SubLink *) node)->subselect, ctx);
 
 	/* An explicit conversion of the column raises its own error */
 	if (is_explicit_conversion_of_xmlnodes_column(node, ctx))
@@ -1539,7 +1673,7 @@ check_xmlnodes_column_walker(Node *node, XmlNodesColumnContext *ctx)
 			}
 			else if (argno == 1 && list_length(func->args) == 2 &&
 					 func->funcformat == COERCE_EXPLICIT_CALL &&
-					 (colname = assigned_xmlnodes_column(arg, ctx)) != NULL &&
+					 (colname = assigned_xmlnodes_column(func, arg, ctx)) != NULL &&
 					 is_sys_function(func->funcid, "pltsql_assign_var"))
 				report_xmlnodes_column_direct_use(colname);
 			if (check_xmlnodes_column_walker(arg, ctx))
@@ -1589,9 +1723,9 @@ contains_xmlnodes_rte_walker(Node *node, void *context)
  * nodes() pay only the cheap search for it.
  */
 void
-check_xmlnodes_column_usage(Query *query)
+check_xmlnodes_column_usage(Query *query, const char *sourcetext)
 {
-	XmlNodesColumnContext ctx = {NIL};
+	XmlNodesColumnContext ctx = {NIL, sourcetext};
 
 	if (contains_xmlnodes_rte_walker((Node *) query, NULL))
 		(void) check_xmlnodes_column_walker((Node *) query, &ctx);
@@ -1612,7 +1746,7 @@ pltsql_post_parse_analyze(ParseState *pstate, Query *query, JumbleState *jstate)
 
 	(void) mark_outside_view((Query*) query);
 	checkForAuto(query);
-	check_xmlnodes_column_usage(query);
+	check_xmlnodes_column_usage(query, pstate->p_sourcetext);
 
 	if (query->commandType == CMD_INSERT)
 	{
