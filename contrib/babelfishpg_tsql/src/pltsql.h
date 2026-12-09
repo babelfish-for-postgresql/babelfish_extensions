@@ -1503,6 +1503,14 @@ typedef struct PLtsql_function
 	/* Track if this function was loaded from antlr parse cache */
 	bool		from_cache;
 
+	/*
+	 * babelfish_function_ext.antlr_parse_cache_enabled of a from_cache
+	 * function, as read at invalidation generation cache_flag_gen.
+	 */
+	bool		cache_flag;
+	bool		cache_flag_isnull;
+	uint64		cache_flag_gen;
+
 	/* these fields change when the function is used */
 	struct PLtsql_execstate *cur_estate;
 	unsigned long use_count;

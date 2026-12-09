@@ -1,0 +1,2 @@
+DROP PROCEDURE IF EXISTS dbo.babel_7295_proc;
+GO

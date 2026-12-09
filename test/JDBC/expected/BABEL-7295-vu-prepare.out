@@ -1,0 +1,8 @@
+-- tsql
+CREATE PROCEDURE dbo.babel_7295_proc
+    @id INT
+AS
+BEGIN
+    SELECT @id AS id;
+END;
+GO

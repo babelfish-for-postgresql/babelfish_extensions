@@ -4318,15 +4318,61 @@ pltsql_detect_numeric_overflow(int weight, int dscale, int first_block, int nume
 }
 
 /*
+ * Read babelfish_function_ext.antlr_parse_cache_enabled from bbftup.
+ * *isnull is set when bbftup is not valid or the column is NULL.
+ */
+static bool
+read_antlr_parse_cache_flag(HeapTuple bbftup, bool *isnull)
+{
+	Datum		cache_flag;
+
+	*isnull = true;
+	if (!HeapTupleIsValid(bbftup))
+		return false;
+
+	cache_flag = SysCacheGetAttr(PROCNAMENSPSIGNATURE, bbftup,
+								 Anum_bbf_function_ext_antlr_parse_cache_enabled,
+								 isnull);
+	return *isnull ? false : DatumGetBool(cache_flag);
+}
+
+/*
+ * Read the per-routine antlr_parse_cache_enabled value of a routine from
+ * babelfish_function_ext. *isnull is set when the routine has no row there
+ * or the column is NULL, in which case the session GUC applies.
+ */
+bool
+get_antlr_parse_cache_routine_flag(HeapTuple proctup, bool *isnull)
+{
+	HeapTuple	bbftup = get_bbf_function_tuple_from_proctuple(proctup);
+	bool		flag = read_antlr_parse_cache_flag(bbftup, isnull);
+
+	if (HeapTupleIsValid(bbftup))
+		heap_freetuple(bbftup);
+	return flag;
+}
+
+/*
  * Check if ANTLR parse cache is enabled for a routine.
  * Returns true if cross-session caching should be used, false otherwise.
  */
 bool
 is_antlr_parse_cache_enabled_for_routine(HeapTuple proctup, HeapTuple bbftup)
 {
+	bool		flag_isnull;
+	bool		flag = read_antlr_parse_cache_flag(bbftup, &flag_isnull);
+
+	return is_antlr_parse_cache_enabled_for_routine_flag(proctup, flag, flag_isnull);
+}
+
+/*
+ * Same as is_antlr_parse_cache_enabled_for_routine(), given the routine's
+ * antlr_parse_cache_enabled value. flag_isnull means the session GUC decides.
+ */
+bool
+is_antlr_parse_cache_enabled_for_routine_flag(HeapTuple proctup, bool flag, bool flag_isnull)
+{
 	Form_pg_proc procStruct;
-	Datum		cache_flag;
-	bool		isnull;
 
 	/* Only for TDS connections with T-SQL dialect */
 	if (sql_dialect != SQL_DIALECT_TSQL || !IS_TDS_CONN())
@@ -4351,19 +4397,8 @@ is_antlr_parse_cache_enabled_for_routine(HeapTuple proctup, HeapTuple bbftup)
 		get_typtype(procStruct->prorettype) != TYPTYPE_COMPOSITE)
 		return false;
 
-	/*
-	 * If bbftup is NULL, this is a new function (CREATE, not ALTER).
-	 * Return the session GUC value since there's no per-function override yet.
-	 */
-	if (!HeapTupleIsValid(bbftup))
-		return pltsql_enable_antlr_parse_cache;
-
-	cache_flag = SysCacheGetAttr(PROCNAMENSPSIGNATURE, bbftup,
-								 Anum_bbf_function_ext_antlr_parse_cache_enabled,
-								 &isnull);
-
-	if (!isnull)
-		return DatumGetBool(cache_flag);	/* per-function column overrides session GUC */
+	if (!flag_isnull)
+		return flag;	/* per-function column overrides session GUC */
 	return pltsql_enable_antlr_parse_cache;	/* default to session GUC */
 }
 

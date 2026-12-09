@@ -34,6 +34,7 @@
 #include "parser/scansup.h"
 #include "utils/builtins.h"
 #include "utils/guc.h"
+#include "utils/inval.h"
 #include "utils/lsyscache.h"
 #include "utils/memutils.h"
 #include "utils/regproc.h"
@@ -78,6 +79,12 @@ int pltsql_antlr_parse_cache_stat_misses = 0;
 int pltsql_antlr_parse_cache_stat_writes = 0;
 int pltsql_antlr_parse_cache_stat_evictions = 0;
 int pltsql_antlr_parse_cache_stat_errors = 0;
+
+/*
+ * Bumped on every babelfish_function_ext syscache invalidation. A from_cache
+ * function whose cache_flag_gen differs re-reads its per-function flag.
+ */
+static uint64 cache_flag_gen = 1;
 
 /* A context appropriate for short-term allocs during compilation */
 MemoryContext pltsql_compile_tmp_cxt;
@@ -218,17 +225,27 @@ recheck:
 			if (function->from_cache)
 			{
 				/*
-				 * For functions loaded from persistent cache, verify caching is
-				 * still enabled by consulting is_antlr_parse_cache_enabled_for_routine()
-				 * which reads the per-function antlr_parse_cache_enabled column and
-				 * falls back to the session GUC.
-				 *
-				 * A concurrent session toggling the per-function flag via
-				 * sys.enable_antlr_parse_cache() is picked up here via syscache.
-				 * ALTER/DROP of the function is already caught by the pg_proc
-				 * xmin/tid check above and forces a fresh compile.
+				 * A function loaded from persistent cache is reused only while
+				 * caching stays enabled for it. sys.enable_antlr_parse_cache()
+				 * changes babelfish_function_ext without changing pg_proc, so
+				 * the per-function flag is kept on the function and read again
+				 * only after a babelfish_function_ext syscache invalidation.
+				 * ALTER/DROP of the function is caught by the pg_proc xmin/tid
+				 * check above.
 				 */
-				if (is_antlr_parse_cache_enabled_for_routine(procTup, NULL))
+				if (function->cache_flag_gen != cache_flag_gen)
+				{
+					uint64		gen = cache_flag_gen;
+
+					function->cache_flag =
+						get_antlr_parse_cache_routine_flag(procTup,
+														   &function->cache_flag_isnull);
+					function->cache_flag_gen = gen;
+				}
+
+				if (is_antlr_parse_cache_enabled_for_routine_flag(procTup,
+																  function->cache_flag,
+																  function->cache_flag_isnull))
 				{
 					function_valid = true;
 					pltsql_antlr_parse_cache_stat_hits++;
@@ -1004,6 +1021,7 @@ do_compile(FunctionCallInfo fcinfo,
 				
 				/* Mark that this function was loaded from persistent cache */
 				function->from_cache = true;
+				function->cache_flag_gen = 0;
 
 				/*
 				 * Re-derive out_param_varno from cached datums.
@@ -3457,6 +3475,12 @@ delete_function(PLtsql_function *func)
 		pltsql_free_function_memory(func);
 }
 
+static void
+cache_flag_inval_callback(Datum arg, int cacheid, uint32 hashvalue)
+{
+	cache_flag_gen++;
+}
+
 /* exported so we can call it from pltsql_init() */
 void
 pltsql_HashTableInit(void)
@@ -3465,6 +3489,10 @@ pltsql_HashTableInit(void)
 
 	/* don't allow double-initialization */
 	Assert(pltsql_HashTable == NULL);
+
+	CacheRegisterSyscacheCallback(PROCNAMENSPSIGNATURE,
+								  cache_flag_inval_callback,
+								  (Datum) 0);
 
 	memset(&ctl, 0, sizeof(ctl));
 	ctl.keysize = sizeof(PLtsql_func_hashkey);
@@ -3485,25 +3513,7 @@ pltsql_HashTableLookup(PLtsql_func_hashkey *func_key)
 											HASH_FIND,
 											NULL);
 	if (hentry)
-	{
-		/*
-		 * If GUC enable_antlr_parse_cache is off and function was loaded from ext
-		 * persistent cache(from_cache), evict it so do_compile re-parses via ANTLR.
-		 *
-		 * Note: Per-function antlr_parse_cache_enabled column is not checked here
-		 * to avoid expensive syscache lookup on every call. Instead, pltsql_compile
-		 * calls is_antlr_parse_cache_enabled_for_routine() to detect per-function
-		 * overrides or concurrent toggles and invalidates stale entries.
-		 */
-		if (!pltsql_enable_antlr_parse_cache && hentry->function->from_cache)
-		{
-			pltsql_antlr_parse_cache_stat_evictions++;
-			delete_function(hentry->function);
-			return NULL;
-		}
-
 		return hentry->function;
-	}
 	else
 		return NULL;
 }
