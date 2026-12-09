@@ -7,7 +7,9 @@
 #include "nodes/pg_list.h"
 #include "nodes/primnodes.h"
 #include "postgres.h"
+#include "optimizer/prep.h"
 #include "parser/parse_node.h"
+#include "utils/ruleutils.h"
 #include "utils/relcache.h"
 
 extern RangeVar *pltsql_get_target_table(RangeVar *orig_target, List *fromClause);
@@ -21,5 +23,9 @@ extern List *tsql_setop_child_tlist(PlannerInfo *root, List *colTypes,
 									bool hack_constants, List *input_tlist,
 									List *refnames_tlist, bool *trivial_tlist);
 extern Query *tsql_deparse_setop_query(Query *query);
+
+/* hook values saved when Babelfish installs its hooks (hooks.c) */
+extern setop_child_tlist_hook_type prev_setop_child_tlist_hook;
+extern deparse_setop_query_hook_type prev_deparse_setop_query_hook;
 
 #endif							/* TSQL_ANALYZE_H */

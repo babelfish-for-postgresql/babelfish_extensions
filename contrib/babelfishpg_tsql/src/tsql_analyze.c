@@ -9,12 +9,14 @@
 #include "postgres.h"
 
 #include "catalog/namespace.h"
+#include "miscadmin.h"
 #include "nodes/makefuncs.h"
 #include "nodes/nodeFuncs.h"
 #include "nodes/nodes.h"
 #include "nodes/parsenodes.h"
 #include "nodes/pg_list.h"
 #include "nodes/primnodes.h"
+#include "optimizer/optimizer.h"
 #include "optimizer/prep.h"
 #include "parser/analyze.h"
 #include "parser/parse_clause.h"
@@ -329,6 +331,8 @@ pre_transform_setop_tree(SelectStmt *stmt, SelectStmt *leftmostSelect)
 static List *
 get_setop_leaf_tlists(ParseState *pstate, Node *node, List *tlists)
 {
+	check_stack_depth();
+
 	if (IsA(node, SetOperationStmt))
 	{
 		SetOperationStmt *op = (SetOperationStmt *) node;
@@ -339,29 +343,71 @@ get_setop_leaf_tlists(ParseState *pstate, Node *node, List *tlists)
 	else if (IsA(node, RangeTblRef))
 	{
 		RangeTblRef *rtref = (RangeTblRef *) node;
+		RangeTblEntry *rte;
 
-		if (rtref->rtindex <= 0 || rtref->rtindex > list_length(pstate->p_rtable))
+		if (rtref->rtindex <= 0 ||
+			rtref->rtindex > list_length(pstate->p_rtable))
 			elog(ERROR, "invalid RangeTblRef %d", rtref->rtindex);
-		return lappend(tlists,
-					   rt_fetch(rtref->rtindex, pstate->p_rtable)->subquery->targetList);
+		rte = rt_fetch(rtref->rtindex, pstate->p_rtable);
+		return lappend(tlists, rte->subquery->targetList);
 	}
 	elog(ERROR, "unrecognized node type: %d", (int) nodeTag(node));
 	return NIL;
 }
 
 /*
- * Apply a length change of the same type to a leaf query's target list,
- * e.g. char(5) under a char(10) node. Grouping on the wider value of the same
- * type gives the same groups, and a UNION ALL of same-type leaves can be
- * flattened into an append relation that never reaches the planner hook.
+ * Whether a set operation leaf query groups, removes duplicates, sorts or
+ * partitions a window on the target entry.
+ */
+static bool
+setop_leaf_sorts_on(Query *leaf, TargetEntry *tle)
+{
+	Index		ref = tle->ressortgroupref;
+	ListCell   *lc;
+
+	if (ref == 0)
+		return false;
+	if (get_sortgroupref_clause_noerr(ref, leaf->groupClause) ||
+		get_sortgroupref_clause_noerr(ref, leaf->distinctClause) ||
+		get_sortgroupref_clause_noerr(ref, leaf->sortClause))
+		return true;
+	foreach(lc, leaf->windowClause)
+	{
+		WindowClause *wc = (WindowClause *) lfirst(lc);
+
+		if (get_sortgroupref_clause_noerr(ref, wc->partitionClause) ||
+			get_sortgroupref_clause_noerr(ref, wc->orderClause))
+			return true;
+	}
+	return false;
+}
+
+/*
+ * Cast a leaf query's target list to its parent node's types in place, except
+ * for a column whose type changes and that the leaf groups, sorts, removes
+ * duplicates or partitions a window on (setop_leaf_sorts_on): its
+ * SortGroupClause operators belong to the old type, so the planner casts it
+ * above the leaf instead (tsql_setop_child_tlist). float and real results are
+ * also left to the planner, so that the leaf aggregates and groups on the
+ * values before the cast. A same-type length change (char(5) under char(10))
+ * is always cast in place: grouping on the wider value gives the same groups,
+ * and a UNION ALL of same-type leaves can be flattened into an append
+ * relation that never reaches the planner hook.
  */
 static void
 fix_setop_leaf_typmods(ParseState *pstate, Node *leaf, SetOperationStmt *op)
 {
-	List	   *tlist = linitial(get_setop_leaf_tlists(pstate, leaf, NIL));
-	ListCell   *lc, *typl, *typmodl;
+	Query	   *leafq;
+	ListCell   *lc;
+	ListCell   *typl;
+	ListCell   *typmodl;
 
-	forthree(lc, tlist, typl, op->colTypes, typmodl, op->colTypmods)
+	Assert(IsA(leaf, RangeTblRef));
+	leafq = rt_fetch(((RangeTblRef *) leaf)->rtindex,
+					 pstate->p_rtable)->subquery;
+
+	forthree(lc, leafq->targetList, typl, op->colTypes,
+			 typmodl, op->colTypmods)
 	{
 		TargetEntry *tle = (TargetEntry *) lfirst(lc);
 		Node	   *expr = (Node *) tle->expr;
@@ -369,10 +415,18 @@ fix_setop_leaf_typmods(ParseState *pstate, Node *leaf, SetOperationStmt *op)
 		int32		typmod = lfirst_int(typmodl);
 		Node	   *coerced;
 
-		if (exprType(expr) != type || exprTypmod(expr) == typmod)
+		if (exprType(expr) == type)
+		{
+			if (exprTypmod(expr) == typmod)
+				continue;
+		}
+		else if (setop_leaf_sorts_on(leafq, tle) ||
+				 type == FLOAT8OID || type == FLOAT4OID)
 			continue;
-		coerced = coerce_to_target_type(pstate, expr, type, type, typmod,
-										COERCION_IMPLICIT, COERCE_IMPLICIT_CAST, -1);
+
+		coerced = coerce_to_target_type(pstate, expr, exprType(expr),
+										type, typmod, COERCION_IMPLICIT,
+										COERCE_IMPLICIT_CAST, -1);
 		if (coerced)
 		{
 			/* the leaf may group on it */
@@ -398,12 +452,15 @@ static void
 fix_setop_node_types(ParseState *pstate, SetOperationStmt *op,
 					 SetOperationStmt *parent, bool recursive)
 {
-	List	   *tlists = get_setop_leaf_tlists(pstate, (Node *) op, NIL);
+	List	   *tlists;
 	List	   *types = NIL;
 	List	   *typmods = NIL;
 	List	   *colls = NIL;
 	List	   *groupClauses = NIL;
 	int			ncols = list_length(op->colTypes);
+
+	check_stack_depth();
+	tlists = get_setop_leaf_tlists(pstate, (Node *) op, NIL);
 
 	for (int i = 0; i < ncols; i++)
 	{
@@ -424,8 +481,10 @@ fix_setop_node_types(ParseState *pstate, SetOperationStmt *op,
 				untyped = false;
 		}
 
-		if (parent && (untyped || (op->op == SETOP_UNION &&
-								   (op->all || (parent->op == SETOP_UNION && !parent->all)))))
+		if (parent &&
+			(untyped ||
+			 (op->op == SETOP_UNION &&
+			  (op->all || (parent->op == SETOP_UNION && !parent->all)))))
 		{
 			type = list_nth_oid(parent->colTypes, i);
 			typmod = list_nth_int(parent->colTypmods, i);
@@ -433,7 +492,8 @@ fix_setop_node_types(ParseState *pstate, SetOperationStmt *op,
 		}
 		else
 		{
-			type = select_common_type(pstate, exprs, "UNION/INTERSECT/EXCEPT", NULL);
+			type = select_common_type(pstate, exprs,
+									  "UNION/INTERSECT/EXCEPT", NULL);
 			typmod = select_common_typmod(pstate, exprs, type);
 			if (parent && type == list_nth_oid(parent->colTypes, i))
 				typmod = list_nth_int(parent->colTypmods, i);
@@ -442,9 +502,11 @@ fix_setop_node_types(ParseState *pstate, SetOperationStmt *op,
 			foreach(lc, exprs)
 			{
 				Node	   *expr = (Node *) lfirst(lc);
-				Node	   *c = coerce_to_target_type(pstate, expr, exprType(expr),
-													  type, typmod, COERCION_IMPLICIT,
-													  COERCE_IMPLICIT_CAST, -1);
+				Node	   *c;
+
+				c = coerce_to_target_type(pstate, expr, exprType(expr),
+										  type, typmod, COERCION_IMPLICIT,
+										  COERCE_IMPLICIT_CAST, -1);
 
 				coerced = lappend(coerced, c ? c : expr);
 			}
@@ -490,10 +552,14 @@ static void
 fix_setop_typmods(ParseState *pstate, Query *qry)
 {
 	SetOperationStmt *top = (SetOperationStmt *) qry->setOperations;
-	ListCell   *tlistl, *typl, *typmodl, *colll;
+	bool		recursive;
+	ListCell   *tlistl;
+	ListCell   *typl;
+	ListCell   *typmodl;
+	ListCell   *colll;
 
-	fix_setop_node_types(pstate, top, NULL,
-						 pstate->p_parent_cte && pstate->p_parent_cte->cterecursive);
+	recursive = pstate->p_parent_cte && pstate->p_parent_cte->cterecursive;
+	fix_setop_node_types(pstate, top, NULL, recursive);
 
 	forfour(tlistl, qry->targetList, typl, top->colTypes,
 			typmodl, top->colTypmods, colll, top->colCollations)
@@ -527,8 +593,6 @@ pre_transform_setop_sort_clause(ParseState *pstate, Query *qry, List *sortClause
 	if (sql_dialect != SQL_DIALECT_TSQL)
 		return;
 
-	fix_setop_typmods(pstate, qry);
-
 	forboth(leftsort_lc, leftmostQuery->sortClause, topsort_lc, sortClause)
 	{
 		SortGroupClause *left_sortcl = (SortGroupClause*) lfirst(leftsort_lc);
@@ -558,7 +622,10 @@ pre_transform_setop_sort_clause(ParseState *pstate, Query *qry, List *sortClause
 		top_sortby->node = (Node*) n;
 	}
 
+	/* the ORDER BY belongs to the set operation, not to its leftmost leaf */
 	leftmostQuery->sortClause = NIL;
+
+	fix_setop_typmods(pstate, qry);
 }
 
 /*
@@ -570,8 +637,10 @@ pre_transform_setop_sort_clause(ParseState *pstate, Query *qry, List *sortClause
 static SetOperationStmt *
 find_setop_by_coltypes(Node *node, List *colTypes)
 {
-	SetOperationStmt *op, *found;
+	SetOperationStmt *op;
+	SetOperationStmt *found;
 
+	check_stack_depth();
 	if (!node || !IsA(node, SetOperationStmt))
 		return NULL;
 	op = (SetOperationStmt *) node;
@@ -590,16 +659,19 @@ find_setop_by_coltypes(Node *node, List *colTypes)
 static bool
 setop_child_follows_pg_rules(List *colTypes, List *input_tlist)
 {
-	ListCell   *typl, *lc;
+	ListCell   *typl;
+	ListCell   *lc;
 
 	forboth(typl, colTypes, lc, input_tlist)
 	{
+		TargetEntry *tle = (TargetEntry *) lfirst(lc);
 		Oid			target = lfirst_oid(typl);
-		Oid			source = exprType((Node *) ((TargetEntry *) lfirst(lc))->expr);
+		Oid			source = exprType((Node *) tle->expr);
 
 		if (source == target || source == UNKNOWNOID)
 			continue;
-		if (TypeCategory(getBaseType(source)) != TypeCategory(getBaseType(target)) ||
+		if (TypeCategory(getBaseType(source)) !=
+			TypeCategory(getBaseType(target)) ||
 			!can_coerce_type(1, &source, &target, COERCION_IMPLICIT))
 			return false;
 	}
@@ -607,23 +679,57 @@ setop_child_follows_pg_rules(List *colTypes, List *input_tlist)
 }
 
 /*
+ * The planner's target list for a set operation child: the previous hook's,
+ * or generate_setop_tlist()'s.
+ */
+static List *
+build_setop_child_tlist(PlannerInfo *root, List *colTypes,
+						List *colCollations, Index varno,
+						bool hack_constants, List *input_tlist,
+						List *refnames_tlist, bool *trivial_tlist)
+{
+	if (prev_setop_child_tlist_hook)
+		return (*prev_setop_child_tlist_hook) (root, colTypes, colCollations,
+											   varno, hack_constants,
+											   input_tlist, refnames_tlist,
+											   trivial_tlist);
+	return generate_setop_tlist(colTypes, colCollations, varno,
+								hack_constants, input_tlist,
+								refnames_tlist, trivial_tlist);
+}
+
+/*
  * setop_child_tlist_hook: builds the target list that casts a set operation
- * child (leaf query or nested set operation) to its parent's types. The
- * planner casts with typmod -1; apply the parent's typmod chosen by
- * fix_setop_node_types (e.g. the length of char(5) UNION nchar(10)).
+ * child (a leaf query or a nested set operation) to its parent's types, in
+ * place of generate_setop_tlist().
  *
- * A PostgreSQL-parsed set operation only has a result typmod when every
- * input already has that type and typmod, so this never changes it.
+ * root is the planner state of the query that owns the set operation tree,
+ * colTypes and colCollations are the parent node's column lists, varno is
+ * the range table index the child's Vars use (0 for a nested node),
+ * hack_constants copies leaf constants up as generate_setop_tlist() does,
+ * input_tlist is the child's target list and refnames_tlist gives the
+ * column names. *trivial_tlist is an output: it is set to false when any
+ * column needs a cast or relabel, and the caller then adds a projection.
+ *
+ * The planner casts with typmod -1; this applies the parent's T-SQL typmod
+ * chosen by fix_setop_node_types (e.g. the length of char(5) UNION
+ * nchar(10)). A PostgreSQL-parsed set operation only has a result typmod
+ * when every input already has that type and typmod, so this never changes
+ * it.
  */
 List *
-tsql_setop_child_tlist(PlannerInfo *root, List *colTypes, List *colCollations,
-					   Index varno, bool hack_constants, List *input_tlist,
+tsql_setop_child_tlist(PlannerInfo *root, List *colTypes,
+					   List *colCollations, Index varno,
+					   bool hack_constants, List *input_tlist,
 					   List *refnames_tlist, bool *trivial_tlist)
 {
 	SetOperationStmt *op;
 	List	   *tlist;
 	List	   *result = NIL;
-	ListCell   *lc, *typl, *typmodl, *colll;
+	ListCell   *lc;
+	ListCell   *typl;
+	ListCell   *typmodl;
+	ListCell   *colll;
 
 	/*
 	 * A PostgreSQL-dialect statement can read a set operation tree that
@@ -635,9 +741,10 @@ tsql_setop_child_tlist(PlannerInfo *root, List *colTypes, List *colCollations,
 		push_tsql_setop_planner_casts();
 		PG_TRY();
 		{
-			tlist = generate_setop_tlist(colTypes, colCollations, varno,
-										 hack_constants, input_tlist,
-										 refnames_tlist, trivial_tlist);
+			tlist = build_setop_child_tlist(root, colTypes, colCollations,
+											varno, hack_constants,
+											input_tlist, refnames_tlist,
+											trivial_tlist);
 		}
 		PG_FINALLY();
 		{
@@ -646,9 +753,9 @@ tsql_setop_child_tlist(PlannerInfo *root, List *colTypes, List *colCollations,
 		PG_END_TRY();
 	}
 	else
-		tlist = generate_setop_tlist(colTypes, colCollations, varno,
-									 hack_constants, input_tlist,
-									 refnames_tlist, trivial_tlist);
+		tlist = build_setop_child_tlist(root, colTypes, colCollations,
+										varno, hack_constants, input_tlist,
+										refnames_tlist, trivial_tlist);
 
 	op = find_setop_by_coltypes(root->parse->setOperations, colTypes);
 	if (!op || list_length(op->colTypmods) != list_length(tlist))
@@ -664,14 +771,18 @@ tsql_setop_child_tlist(PlannerInfo *root, List *colTypes, List *colCollations,
 		Oid			coll = lfirst_oid(colll);
 		Node	   *newexpr = NULL;
 
-		if (typmod >= 0 && exprType(expr) == type && exprTypmod(expr) != typmod)
+		if (typmod >= 0 && exprType(expr) == type &&
+			exprTypmod(expr) != typmod)
 			newexpr = coerce_to_target_type(NULL, expr, type, type, typmod,
-											COERCION_IMPLICIT, COERCE_IMPLICIT_CAST, -1);
+											COERCION_IMPLICIT,
+											COERCE_IMPLICIT_CAST, -1);
 		if (newexpr)
 		{
 			if (exprCollation(newexpr) != coll)
-				newexpr = (Node *) applyRelabelType(newexpr, type, typmod, coll,
-													COERCE_IMPLICIT_CAST, -1, false);
+				newexpr = (Node *) applyRelabelType(newexpr, type, typmod,
+													coll,
+													COERCE_IMPLICIT_CAST,
+													-1, false);
 			tle = flatCopyTargetEntry(tle);
 			tle->expr = (Expr *) newexpr;
 			*trivial_tlist = false;
@@ -783,6 +894,7 @@ make_setop_cast_query(Query *child, const char *alias,
 	ListCell   *lc;
 	int			col = 0;
 	AttrNumber	attno = 0;
+	Expr	   *cast;
 
 	foreach(lc, child->targetList)
 	{
@@ -802,9 +914,9 @@ make_setop_cast_query(Query *child, const char *alias,
 			expr = (Node *) makeVar(1, ++attno, exprType((Node *) tle->expr),
 									exprTypmod((Node *) tle->expr),
 									exprCollation((Node *) tle->expr), 0);
+		cast = (Expr *) make_setop_cast(expr, parent, col++);
 		query->targetList = lappend(query->targetList,
-									makeTargetEntry((Expr *) make_setop_cast(expr, parent, col++),
-													attno, name, false));
+									makeTargetEntry(cast, attno, name, false));
 	}
 
 	rte->rtekind = RTE_SUBQUERY;
@@ -874,6 +986,7 @@ make_setop_node_query(Query *outer, SetOperationStmt *op)
 static void
 setop_leaves_sublevels_up(Query *query, Node *node, int delta)
 {
+	check_stack_depth();
 	if (IsA(node, SetOperationStmt))
 	{
 		setop_leaves_sublevels_up(query, ((SetOperationStmt *) node)->larg,
@@ -900,6 +1013,7 @@ deparse_setop_child(Query *query, Node *child, SetOperationStmt *parent)
 	RangeTblEntry *rte;
 	int			rtindex;
 
+	check_stack_depth();
 	if (IsA(child, SetOperationStmt))
 	{
 		SetOperationStmt *op = (SetOperationStmt *) child;
@@ -965,6 +1079,11 @@ Query *
 tsql_deparse_setop_query(Query *query)
 {
 	SetOperationStmt *top;
+
+	if (prev_deparse_setop_query_hook)
+		query = (*prev_deparse_setop_query_hook) (query);
+	if (query->setOperations == NULL)
+		return query;
 
 	query = copyObject(query);
 	top = (SetOperationStmt *) query->setOperations;
