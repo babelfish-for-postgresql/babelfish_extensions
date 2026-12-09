@@ -298,9 +298,14 @@ tsql_auto_row_to_json(JsonbValue* jsonbArray, Datum record, bool include_null_va
 
 				datatype_oid = CSTRINGOID;
 			}
-			/* convert money and smallmoney to numeric */
-			else if (strcmp(typename, "money") == 0 ||
-					 strcmp(typename, "smallmoney") == 0)
+			/*
+			 * convert money and smallmoney to numeric. SPI_getvalue returns
+			 * NULL for a NULL column, so leave NULLs to the JSON null handling
+			 * below.
+			 */
+			else if (!isnull &&
+					 (strcmp(typename, "money") == 0 ||
+					  strcmp(typename, "smallmoney") == 0))
 			{
 				char	   *val = SPI_getvalue(tuple, tupdesc, i + 1);
 
@@ -617,9 +622,14 @@ tsql_row_to_json(JsonbValue* jsonbArray, Datum record, bool include_null_values)
 
 				datatype_oid = CSTRINGOID;
 			}
-			/* convert money and smallmoney to numeric */
-			else if (strcmp(typename, "money") == 0 ||
-					 strcmp(typename, "smallmoney") == 0)
+			/*
+			 * convert money and smallmoney to numeric. SPI_getvalue returns
+			 * NULL for a NULL column, so leave NULLs to the JSON null handling
+			 * below.
+			 */
+			else if (!isnull &&
+					 (strcmp(typename, "money") == 0 ||
+					  strcmp(typename, "smallmoney") == 0))
 			{
 				char	   *val = SPI_getvalue(tuple, tupdesc, i + 1);
 
