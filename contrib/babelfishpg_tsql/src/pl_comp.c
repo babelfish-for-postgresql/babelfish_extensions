@@ -211,8 +211,7 @@ recheck:
 	if (function)
 	{
 		/* We have a compiled function, but is it still valid? */
-		if (function->fn_xmin == HeapTupleHeaderGetRawXmin(procTup->t_data) &&
-			ItemPointerEquals(&function->fn_tid, &procTup->t_self) &&
+		if (pltsql_function_matches_proctup(function, procTup) &&
 			function->exec_codes_valid)
 		{
 			/*
@@ -3434,6 +3433,17 @@ delete_function(PLtsql_function *func)
 	/* release the function's storage if safe and not done already */
 	if (func->use_count == 0)
 		pltsql_free_function_memory(func);
+}
+
+/*
+ * Whether a compiled function was built from this pg_proc tuple. A function
+ * compiled before CREATE OR ALTER/ALTER of the routine does not match.
+ */
+bool
+pltsql_function_matches_proctup(PLtsql_function *func, HeapTuple procTup)
+{
+	return func->fn_xmin == HeapTupleHeaderGetRawXmin(procTup->t_data) &&
+		ItemPointerEquals(&func->fn_tid, &procTup->t_self);
 }
 
 /* exported so we can call it from pltsql_init() */

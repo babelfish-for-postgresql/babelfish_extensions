@@ -60,3 +60,114 @@ GO
 -- expect hits=0, misses=0, writes=0, evictions=0
 SELECT * FROM sys.antlr_parse_cache_stats();
 GO
+
+-- terminate-tsql-conn
+
+-- tsql
+-- Opt in the remaining procedures and store their parse trees.
+SELECT sys.enable_antlr_parse_cache(sys.object_id('dbo.babel_7295_alter_check'), true);
+GO
+SELECT sys.enable_antlr_parse_cache(sys.object_id('dbo.babel_7295_alter_nocheck'), true);
+GO
+SELECT sys.enable_antlr_parse_cache(sys.object_id('dbo.babel_7295_kill_guc_on'), true);
+GO
+SELECT sys.enable_antlr_parse_cache(sys.object_id('dbo.babel_7295_prep'), true);
+GO
+
+EXEC dbo.babel_7295_alter_check @id = 0;
+GO
+EXEC dbo.babel_7295_alter_nocheck @id = 0;
+GO
+EXEC dbo.babel_7295_kill_guc_on @id = 0;
+GO
+EXEC dbo.babel_7295_prep @id = 0;
+GO
+
+-- terminate-tsql-conn
+
+-- tsql
+-- sp_executesql and sp_prepare/sp_execute reuse the restored procedure.
+SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'off', false);
+GO
+
+EXEC sp_executesql N'EXEC dbo.babel_7295_prep @id', N'@id INT', 1;
+GO
+EXEC sp_executesql N'EXEC dbo.babel_7295_prep @id', N'@id INT', 2;
+GO
+
+DECLARE @h INT;
+EXEC sp_prepare @h OUTPUT, N'@id INT', N'EXEC dbo.babel_7295_prep @id';
+EXEC sp_execute @h, 3;
+EXEC sp_execute @h, 4;
+EXEC sp_unprepare @h;
+GO
+
+-- expect hits=4 (1 restore + 3 reuses), misses=0, writes=0, evictions=0
+SELECT * FROM sys.antlr_parse_cache_stats();
+GO
+
+-- With the session GUC on, turning caching off for a procedure keeps the
+-- function already compiled in this session in use and clears the stored tree.
+SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'on', false);
+GO
+
+EXEC dbo.babel_7295_kill_guc_on @id = 1;
+GO
+
+SELECT sys.enable_antlr_parse_cache(sys.object_id('dbo.babel_7295_kill_guc_on'), false);
+GO
+
+EXEC dbo.babel_7295_kill_guc_on @id = 2;
+GO
+
+-- expect hits=6, misses=0, writes=0, evictions=1
+SELECT * FROM sys.antlr_parse_cache_stats();
+GO
+
+-- ALTER of a procedure restored in this session, with and without the body
+-- check, runs and stores the new body.
+SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'off', false);
+GO
+
+EXEC dbo.babel_7295_alter_check @id = 1;
+GO
+EXEC dbo.babel_7295_alter_nocheck @id = 1;
+GO
+
+ALTER PROCEDURE dbo.babel_7295_alter_check @id INT AS SELECT @id + 100 AS id;
+GO
+
+SELECT set_config('check_function_bodies', 'off', false);
+GO
+
+ALTER PROCEDURE dbo.babel_7295_alter_nocheck @id INT AS SELECT @id + 200 AS id;
+GO
+
+SELECT set_config('check_function_bodies', 'on', false);
+GO
+
+EXEC dbo.babel_7295_alter_check @id = 2;
+GO
+EXEC dbo.babel_7295_alter_nocheck @id = 2;
+GO
+
+-- terminate-tsql-conn
+
+-- tsql
+-- A new session runs the new bodies from the stored trees.
+SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'off', false);
+GO
+
+EXEC dbo.babel_7295_alter_check @id = 3;
+GO
+EXEC dbo.babel_7295_alter_nocheck @id = 3;
+GO
+EXEC dbo.babel_7295_kill_guc_on @id = 3;
+GO
+
+SELECT funcname, antlr_parse_cache_enabled,
+       CASE WHEN antlr_parse_cache_tree IS NULL THEN 'NOT CACHED' ELSE 'CACHED' END AS cache_status
+FROM sys.babelfish_function_ext
+WHERE funcname IN ('babel_7295_alter_check', 'babel_7295_alter_nocheck', 'babel_7295_kill_guc_on')
+ORDER BY funcname;
+GO
