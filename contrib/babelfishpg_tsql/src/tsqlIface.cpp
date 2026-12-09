@@ -189,6 +189,7 @@ static bool is_quotation_needed_for_column_alias(TSqlParser::Column_aliasContext
 static bool is_compiling_create_function();
 static void process_query_specification(TSqlParser::Query_specificationContext *qctx, PLtsql_expr_query_mutator *mutator, bool process_local_id_assignment);
 static void process_select_statement(TSqlParser::Select_statementContext *selectCtx, PLtsql_expr_query_mutator *mutator);
+static void validate_forxml_clause(TSqlParser::Select_statementContext *selectCtx);
 static void process_select_statement_standalone(TSqlParser::Select_statement_standaloneContext *standaloneCtx, PLtsql_expr_query_mutator *mutator, tsqlBuilder &builder);
 template <class T> static std::string rewrite_object_name_with_omitted_db_and_schema_name(T ctx, GetCtxFunc<T> getDatabase, GetCtxFunc<T> getSchema, GetCtxFunc<T> getObject);
 template <class T> static std::string rewrite_information_schema_to_information_schema_tsql(T ctx, GetCtxFunc<T> getSchema);
@@ -3585,6 +3586,15 @@ public:
 	{
 		if (statementMutator)
 			process_select_statement(selectCtx, statementMutator.get());
+		else if (in_func_body_return_select_body &&
+				 selectCtx->for_clause() && selectCtx->for_clause()->XML())
+		{
+			/*
+			 * An inline table-valued function body is built by handleITVFBody
+			 * without a statement mutator, so make its FOR XML checks here.
+			 */
+			validate_forxml_clause(selectCtx);
+		}
 	}
 
 	void enterBatch_level_statement(TSqlParser::Batch_level_statementContext *ctx) override
@@ -5367,6 +5377,71 @@ static void process_select_statement_standalone(
 }
 
 /*
+ * The checks T-SQL makes on a FOR XML clause when the statement is compiled:
+ * an xsi prefix bound elsewhere together with ELEMENTS XSINIL, and the
+ * prefixes of the row name, the ROOT name and the column aliases.
+ */
+static void
+validate_forxml_clause(TSqlParser::Select_statementContext *selectCtx)
+{
+	/*
+	 * Validate xsi prefix conflict with ELEMENTS XSINIL.
+	 * If XSINIL is specified and the user declared the 'xsi' prefix
+	 * via WITH XMLNAMESPACES to a URI other than the schema-instance
+	 * URI, reject the statement. The xsi binding is captured directly
+	 * in build_xmlnamespace_context (source of truth) so this check is
+	 * a simple string compare with no re-parsing.
+	 */
+	if (!xmlnamespace_ctx.xsi_declared_uri.empty() &&
+		!selectCtx->for_clause()->XSINIL().empty() &&
+		xmlnamespace_ctx.xsi_declared_uri != "http://www.w3.org/2001/XMLSchema-instance")
+	{
+		throw PGErrorWrapperException(ERROR,
+			ERRCODE_SYNTAX_ERROR,
+			"Redefinition of 'xsi' XML namespace prefix is not supported "
+			"with ELEMENTS XSINIL option of FOR XML.",
+			0, 0);
+	}
+	/* Left to the walk of the body's own parse tree where applicable */
+	if (!defer_forxml_prefix_validation(selectCtx))
+	{
+		/*
+		 * Rewrite fragments collected so far are keyed by position in
+		 * this statement. Throwing out of the walk would leave them
+		 * behind for the next statement to trip over, so drop them on
+		 * the way out (same handling as exitDml_statement).
+		 */
+		try
+		{
+			/*
+			 * Validate the prefixes on the row name and the ROOT name.
+			 * This is checked ahead of the column aliases to match the
+			 * order T-SQL reports them in, and is not conditional on a
+			 * WITH XMLNAMESPACES clause being present.
+			 */
+			validate_forxml_row_and_root_prefixes(selectCtx->for_clause());
+			/*
+			 * Validate prefixed FOR XML column aliases against the
+			 * declared namespace prefixes. T-SQL raises error 6846
+			 * when an alias references a prefix not in the
+			 * WITH XMLNAMESPACES declaration. PATH mode validates even
+			 * without WITH XMLNAMESPACES; RAW/AUTO only validate when
+			 * declarations are present.
+			 */
+			TSqlParser::Query_specificationContext *qctx = get_query_specification(selectCtx);
+			if (qctx && qctx->select_list())
+				validate_forxml_column_alias_prefixes(qctx->select_list(),
+					selectCtx->for_clause()->PATH() != nullptr);
+		}
+		catch (PGErrorWrapperException &e)
+		{
+			clear_rewritten_query_fragment();
+			throw;
+		}
+	}
+}
+
+/*
  * Necessary mutations for select_statement
  */
 static void process_select_statement(
@@ -5380,61 +5455,7 @@ static void process_select_statement(
 		if (selectCtx->for_clause()->XML()) // FOR XML
 		{
 			Assert(selectCtx->for_clause()->RAW() || selectCtx->for_clause()->PATH() || selectCtx->for_clause()->AUTO());
-			/*
-			 * Validate xsi prefix conflict with ELEMENTS XSINIL.
-			 * If XSINIL is specified and the user declared the 'xsi' prefix
-			 * via WITH XMLNAMESPACES to a URI other than the schema-instance
-			 * URI, reject the statement. The xsi binding is captured directly
-			 * in build_xmlnamespace_context (source of truth) so this check is
-			 * a simple string compare with no re-parsing.
-			 */
-			if (!xmlnamespace_ctx.xsi_declared_uri.empty() &&
-				!selectCtx->for_clause()->XSINIL().empty() &&
-				xmlnamespace_ctx.xsi_declared_uri != "http://www.w3.org/2001/XMLSchema-instance")
-			{
-				throw PGErrorWrapperException(ERROR,
-					ERRCODE_SYNTAX_ERROR,
-					"Redefinition of 'xsi' XML namespace prefix is not supported "
-					"with ELEMENTS XSINIL option of FOR XML.",
-					0, 0);
-			}
-			/* Left to the walk of the body's own parse tree where applicable */
-			if (!defer_forxml_prefix_validation(selectCtx))
-			{
-				/*
-				 * Rewrite fragments collected so far are keyed by position in
-				 * this statement. Throwing out of the walk would leave them
-				 * behind for the next statement to trip over, so drop them on
-				 * the way out (same handling as exitDml_statement).
-				 */
-				try
-				{
-					/*
-					 * Validate the prefixes on the row name and the ROOT name.
-					 * This is checked ahead of the column aliases to match the
-					 * order T-SQL reports them in, and is not conditional on a
-					 * WITH XMLNAMESPACES clause being present.
-					 */
-					validate_forxml_row_and_root_prefixes(selectCtx->for_clause());
-					/*
-					 * Validate prefixed FOR XML column aliases against the
-					 * declared namespace prefixes. T-SQL raises error 6846
-					 * when an alias references a prefix not in the
-					 * WITH XMLNAMESPACES declaration. PATH mode validates even
-					 * without WITH XMLNAMESPACES; RAW/AUTO only validate when
-					 * declarations are present.
-					 */
-					TSqlParser::Query_specificationContext *qctx = get_query_specification(selectCtx);
-					if (qctx && qctx->select_list())
-						validate_forxml_column_alias_prefixes(qctx->select_list(),
-							selectCtx->for_clause()->PATH() != nullptr);
-				}
-				catch (PGErrorWrapperException &e)
-				{
-					clear_rewritten_query_fragment();
-					throw;
-				}
-			}
+			validate_forxml_clause(selectCtx);
 			/*
 			 * Attach namespace declarations to the enclosing exec stmt so the
 			 * backend parser can include them as the last (10th) aggregate

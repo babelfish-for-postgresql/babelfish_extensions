@@ -3433,3 +3433,158 @@ ntext
 <Emp EmpID="1"/>
 ~~END~~
 
+-- ============================================
+-- SECTION 50: More entry points, function kinds and URI shapes
+-- ============================================
+-- 50.1 sp_executesql runs the same query twice. T-SQL returns
+-- <row xmlns:a="urn:a"><a:x>1</a:x></row> twice
+EXEC sp_executesql N'WITH XMLNAMESPACES(''urn:a'' AS a) SELECT 1 AS [a:x] FOR XML RAW, ELEMENTS';
+EXEC sp_executesql N'WITH XMLNAMESPACES(''urn:a'' AS a) SELECT 1 AS [a:x] FOR XML RAW, ELEMENTS';
+GO
+~~START~~
+ntext
+<row xmlns:a="urn:a"><a:x>1</a:x></row>
+~~END~~
+
+~~START~~
+ntext
+<row xmlns:a="urn:a"><a:x>1</a:x></row>
+~~END~~
+
+-- 50.2 sp_executesql with a parameter, twice. T-SQL returns
+-- <a:e xmlns:a="urn:a" a:id="1"/> and <a:e xmlns:a="urn:a" a:id="2"/>
+EXEC sp_executesql N'WITH XMLNAMESPACES(''urn:a'' AS a) SELECT EmpID AS [a:id] FROM forxml_ns_employees WHERE EmpID = @i FOR XML RAW(''a:e'')', N'@i INT', @i = 1;
+EXEC sp_executesql N'WITH XMLNAMESPACES(''urn:a'' AS a) SELECT EmpID AS [a:id] FROM forxml_ns_employees WHERE EmpID = @i FOR XML RAW(''a:e'')', N'@i INT', @i = 2;
+GO
+~~START~~
+ntext
+<a:e xmlns:a="urn:a" a:id="1"/>
+~~END~~
+
+~~START~~
+ntext
+<a:e xmlns:a="urn:a" a:id="2"/>
+~~END~~
+
+-- 50.3 sp_cursorprepexec, then sp_cursorexecute on the same handle. T-SQL
+-- returns <ns1:Emp xmlns:ns1="http://example.com/ns1" ns1:ID="1"/> twice
+DECLARE @p INT, @h INT, @s INT = 2, @c INT = 1, @r INT;
+EXEC sp_cursorprepexec @p OUTPUT, @h OUTPUT, NULL, N'WITH XMLNAMESPACES(''http://example.com/ns1'' AS ns1)
+SELECT (SELECT EmpID AS [ns1:ID] FROM forxml_ns_employees WHERE EmpID = 1
+        FOR XML RAW(''ns1:Emp''), TYPE) AS x', @s OUTPUT, @c OUTPUT, @r OUTPUT;
+EXEC sp_cursorfetch @h, 2, 0, 1;
+EXEC sp_cursorclose @h;
+EXEC sp_cursorexecute @p, @h OUTPUT, @s OUTPUT, @c OUTPUT, @r OUTPUT;
+EXEC sp_cursorfetch @h, 2, 0, 1;
+EXEC sp_cursorclose @h;
+EXEC sp_cursorunprepare @p;
+GO
+~~START~~
+xml
+<ns1:Emp xmlns:ns1="http://example.com/ns1" ns1:ID="1"/>
+~~END~~
+
+~~START~~
+xml
+<ns1:Emp xmlns:ns1="http://example.com/ns1" ns1:ID="1"/>
+~~END~~
+
+-- 50.4 A multi-statement table-valued function inserts from two queries
+-- with their own clauses. T-SQL returns
+-- <ns1:Emp xmlns:ns1="http://example.com/ns1" ns1:ID="1"/> and
+-- <Emp xmlns="http://example.com/default"><EmpID>2</EmpID></Emp>
+CREATE FUNCTION forxml_ns_mstvf() RETURNS @t TABLE (x NVARCHAR(4000)) AS
+BEGIN
+    WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
+    INSERT INTO @t SELECT (SELECT EmpID AS [ns1:ID] FROM forxml_ns_employees WHERE EmpID = 1
+            FOR XML RAW('ns1:Emp'));
+    WITH XMLNAMESPACES(DEFAULT 'http://example.com/default')
+    INSERT INTO @t SELECT (SELECT EmpID FROM forxml_ns_employees WHERE EmpID = 2
+            FOR XML RAW('Emp'), ELEMENTS);
+    RETURN;
+END;
+GO
+SELECT x FROM forxml_ns_mstvf();
+GO
+~~START~~
+nvarchar
+<ns1:Emp xmlns:ns1="http://example.com/ns1" ns1:ID="1"/>
+<Emp xmlns="http://example.com/default"><EmpID>2</EmpID></Emp>
+~~END~~
+
+DROP FUNCTION forxml_ns_mstvf;
+GO
+-- 50.5 An inline table-valued function is checked at CREATE as a plain
+-- SELECT is: xsi bound elsewhere with ELEMENTS XSINIL (T-SQL 6873), and an
+-- undeclared prefix on a column alias and on the row name (T-SQL 6846).
+-- Each CREATE fails, so each DROP finds nothing.
+CREATE FUNCTION forxml_ns_itvf_xsi() RETURNS TABLE AS RETURN (
+    WITH XMLNAMESPACES('http://wrong.uri' AS xsi)
+    SELECT (SELECT EmpID, EmpName FROM forxml_ns_employees WHERE EmpID = 3
+            FOR XML RAW('Emp'), ELEMENTS XSINIL, TYPE) AS x);
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: Redefinition of 'xsi' XML namespace prefix is not supported with ELEMENTS XSINIL option of FOR XML.)~~
+
+DROP FUNCTION IF EXISTS forxml_ns_itvf_xsi;
+GO
+CREATE FUNCTION forxml_ns_itvf_alias() RETURNS TABLE AS RETURN (
+    WITH XMLNAMESPACES('urn:a' AS a)
+    SELECT (SELECT 1 AS [zz:a] FOR XML RAW('a:r'), TYPE) AS x);
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: XML name space prefix 'zz' declaration is missing for FOR XML column name 'zz:a'.)~~
+
+DROP FUNCTION IF EXISTS forxml_ns_itvf_alias;
+GO
+CREATE FUNCTION forxml_ns_itvf_row() RETURNS TABLE AS RETURN (
+    WITH XMLNAMESPACES('urn:a' AS a)
+    SELECT (SELECT 1 AS [a:a] FOR XML RAW('zz:r'), TYPE) AS x);
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: XML name space prefix 'zz' declaration is missing for FOR XML row name 'zz:r'.)~~
+
+DROP FUNCTION IF EXISTS forxml_ns_itvf_row;
+GO
+-- 50.6 xsi bound to its own URI is allowed there. T-SQL returns
+-- <row xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><a>1</a><b xsi:nil="true"/></row>
+CREATE FUNCTION forxml_ns_itvf_xsi_ok() RETURNS TABLE AS RETURN (
+    WITH XMLNAMESPACES('http://www.w3.org/2001/XMLSchema-instance' AS xsi)
+    SELECT (SELECT 1 AS a, NULL AS b FOR XML RAW, ELEMENTS XSINIL, TYPE) AS x);
+GO
+SELECT x FROM forxml_ns_itvf_xsi_ok();
+GO
+~~START~~
+xml
+<row xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><a>1</a><b xsi:nil="true"/></row>
+~~END~~
+
+DROP FUNCTION forxml_ns_itvf_xsi_ok;
+GO
+-- 50.7 A URI of 1000 characters, the longest T-SQL takes, comes out whole.
+-- T-SQL returns 1000, 1025 and 1
+DECLARE @u NVARCHAR(MAX) = N'urn:' + REPLICATE(CAST('a' AS NVARCHAR(MAX)), 996), @r NVARCHAR(MAX);
+DECLARE @s NVARCHAR(MAX) = N'WITH XMLNAMESPACES(''' + @u + N''' AS p) SELECT @o = (SELECT 1 AS [p:a] FOR XML RAW)';
+EXEC sp_executesql @s, N'@o NVARCHAR(MAX) OUTPUT', @o = @r OUTPUT;
+SELECT LEN(@u) AS len_u, LEN(@r) AS len_r,
+       CASE WHEN @r = N'<row xmlns:p="' + @u + N'" p:a="1"/>' THEN 1 ELSE 0 END AS same;
+GO
+~~START~~
+int#!#int#!#int
+1000#!#1025#!#1
+~~END~~
+
+-- 50.8 A quote, a double quote, an ampersand, a less-than sign and a
+-- backslash in one URI. T-SQL returns
+-- <p:r xmlns:p="urn:a'&quot;&amp;&lt;\b" p:a="1"/>
+WITH XMLNAMESPACES('urn:a''"&<\b' AS p)
+SELECT 1 AS [p:a] FOR XML RAW('p:r');
+GO
+~~START~~
+ntext
+<p:r xmlns:p="urn:a'&quot;&amp;&lt;\b" p:a="1"/>
+~~END~~
+
