@@ -866,111 +866,29 @@ CALL sys.babelfish_revoke_guest_from_logins_where_disabled();
 -- Drop this procedure after it gets executed once.
 DROP PROCEDURE sys.babelfish_revoke_guest_from_logins_where_disabled();
 
--- Before babelfishpg_tsql.restrict_guest_schema_create_grant existed, any member
--- of a guest role (the guest schema owner) could GRANT CREATE on the guest
--- schema to any role or to PUBLIC. Such ACL entries survive the upgrade, so
--- remove CREATE on the guest schema of every database, built-in databases
--- included, from every grantee except the ones Babelfish grants it to by
--- design: superusers, sysadmin, bbf_role_admin and the database's own dbo,
--- db_owner and db_ddladmin. The guest role itself keeps its ownership, so it
--- can still grant other privileges on the schema. The guest schema is
--- identified through the Babelfish catalog (logical name 'guest'), which
--- covers both <db>_guest and the single-db name 'guest'.
---
--- An ACL entry is recorded per (grantee, grantor) and a REVOKE removes only the
--- entries of the role that issues it. The upgrade runs as a superuser, whose
--- REVOKE acts as the schema owner, so an entry recorded under another grantor
--- (a role that held the grant option, such as db_ddladmin granted CREATE WITH
--- GRANT OPTION) would survive. Therefore every (grantee, grantor) entry is
--- revoked as its recorded grantor. After the loop the ACLs are checked again
--- and the upgrade fails if a grantee that must not hold CREATE still does.
+-- Before babelfishpg_tsql.restrict_guest_schema_create_grant existed, a guest
+-- role (the guest schema owner) could grant CREATE on its schema to itself or
+-- to PUBLIC. Every login in the database inherits those privileges, so remove
+-- only those two from the guest schema of every database, built-in databases
+-- included. CREATE granted to specific roles is kept, since it was granted on
+-- purpose; admins can re-grant it with the GUC temporarily off. The guest
+-- schema is identified through the Babelfish catalog (logical name 'guest'),
+-- which covers both <db>_guest and the single-db name 'guest'.
 DO $$
 DECLARE
     r RECORD;
-    v_query text;
-    v_pass int;
-    v_grantee text;
-    v_grantor text;
-    v_left text;
 BEGIN
-    v_query := $q$
-        SELECT DISTINCT n.oid AS nsp_oid, n.nspname AS schema_name, n.nspowner AS owner_oid,
-                        a.grantee AS grantee_oid, a.grantor AS grantor_oid
+    FOR r IN
+        SELECT DISTINCT n.nspname AS schema_name, o.rolname AS owner_name
         FROM sys.babelfish_namespace_ext ext
         JOIN sys.babelfish_sysdatabases db ON db.dbid = ext.dbid
         JOIN pg_catalog.pg_namespace n ON n.nspname::pg_catalog.text COLLATE "C" = ext.nspname::pg_catalog.text COLLATE "C"
-        CROSS JOIN LATERAL pg_catalog.aclexplode(n.nspacl) a
+        JOIN pg_catalog.pg_roles o ON o.oid = n.nspowner
         WHERE ext.orig_name::pg_catalog.text COLLATE "C" = 'guest'
-          AND a.privilege_type = 'CREATE'
-          AND (a.grantee = 0 OR NOT EXISTS (
-                SELECT 1 FROM pg_catalog.pg_roles g
-                WHERE g.oid = a.grantee
-                  AND (g.rolsuper
-                       OR g.rolname IN ('sysadmin', 'bbf_role_admin')
-                       OR g.rolname IN (
-                            SELECT ue.rolname FROM sys.babelfish_authid_user_ext ue
-                            WHERE ue.database_name::pg_catalog.text COLLATE "C" = db.name::pg_catalog.text COLLATE "C"
-                              AND ue.orig_username::pg_catalog.text COLLATE "C" IN ('dbo', 'db_owner', 'db_ddladmin')))))
-        ORDER BY 2, 4, 5
-    $q$;
-
-    -- A revoke can remove entries granted onward from the revoked one (CASCADE),
-    -- so entries are re-read before each revoke and the loop runs until nothing
-    -- more is removed.
-    FOR v_pass IN 1..5 LOOP
-        FOR r IN EXECUTE v_query LOOP
-            -- Still there? An earlier CASCADE may have removed it.
-            IF NOT EXISTS (
-                SELECT 1 FROM pg_catalog.pg_namespace n
-                CROSS JOIN LATERAL pg_catalog.aclexplode(n.nspacl) a
-                WHERE n.oid = r.nsp_oid AND a.privilege_type = 'CREATE'
-                  AND a.grantee = r.grantee_oid AND a.grantor = r.grantor_oid) THEN
-                CONTINUE;
-            END IF;
-
-            IF r.grantee_oid = 0 THEN
-                v_grantee := 'PUBLIC';
-            ELSE
-                SELECT pg_catalog.quote_ident(rolname) INTO v_grantee
-                FROM pg_catalog.pg_roles WHERE oid = r.grantee_oid;
-            END IF;
-            SELECT pg_catalog.quote_ident(rolname) INTO v_grantor
-            FROM pg_catalog.pg_roles WHERE oid = r.grantor_oid;
-
-            -- A grantee or grantor role that is gone cannot be acted on; the
-            -- final check reports what is left.
-            IF v_grantee IS NULL OR v_grantor IS NULL THEN
-                CONTINUE;
-            END IF;
-
-            BEGIN
-                -- The owner's entries are removed by the superuser, which acts
-                -- as the owner; any other grantor issues its own REVOKE
-                IF r.grantor_oid <> r.owner_oid THEN
-                    EXECUTE pg_catalog.format('SET LOCAL ROLE %s', v_grantor);
-                END IF;
-                EXECUTE pg_catalog.format('REVOKE CREATE ON SCHEMA %I FROM %s CASCADE',
-                                          r.schema_name, v_grantee);
-                RESET ROLE;
-            EXCEPTION WHEN OTHERS THEN
-                RESET ROLE;
-                RAISE WARNING 'could not revoke CREATE on schema % from % granted by %: %',
-                              r.schema_name, v_grantee, v_grantor, SQLERRM;
-            END;
-        END LOOP;
+    LOOP
+        EXECUTE pg_catalog.format('REVOKE CREATE ON SCHEMA %I FROM %I', r.schema_name, r.owner_name);
+        EXECUTE pg_catalog.format('REVOKE CREATE ON SCHEMA %I FROM PUBLIC', r.schema_name);
     END LOOP;
-
-    -- Fail loudly instead of leaving a grantee with CREATE on a guest schema
-    v_left := NULL;
-    FOR r IN EXECUTE v_query LOOP
-        v_left := COALESCE(v_left || ', ', '') ||
-                  pg_catalog.format('%s: %s granted by %s', r.schema_name,
-                                    COALESCE((SELECT rolname FROM pg_catalog.pg_roles WHERE oid = r.grantee_oid), 'PUBLIC'),
-                                    COALESCE((SELECT rolname FROM pg_catalog.pg_roles WHERE oid = r.grantor_oid), r.grantor_oid::text));
-    END LOOP;
-    IF v_left IS NOT NULL THEN
-        RAISE EXCEPTION 'CREATE privilege remains on guest schemas after upgrade: %', v_left;
-    END IF;
 END
 $$;
 
