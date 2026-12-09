@@ -2471,3 +2471,25 @@ DECLARE @x XML = '<r xmlns:p="urn:p"><div>1</div><p:n>2</p:n></r>';
 WITH XMLNAMESPACES('urn:p' AS p)
 SELECT @x.exist('/r[div<p:n]') AS e;
 GO
+-- 49.8 After an axis or the << operator the name is a step, so the prefix
+-- behind it is reported (T-SQL 2229 each); declared, both evaluate (T-SQL 1 1)
+SELECT CAST('<r/>' AS XML).exist('/r[child::div<zz:n]') AS e;
+GO
+SELECT CAST('<r/>' AS XML).exist('/r[a<<zz:b]') AS e;
+GO
+DECLARE @x XML = '<r xmlns:p="urn:p"><a/><div>1</div><p:n>2</p:n></r>';
+WITH XMLNAMESPACES('urn:p' AS p)
+SELECT @x.exist('/r[false() or (a and div<p:n)]') AS e1,
+       @x.exist('/r[child::div<p:n]') AS e2;
+GO
+-- 49.9 Comment and PI constructors hold text, not prefixes. T-SQL returns
+-- them, and a procedure with one is created
+SELECT CAST('<r/>' AS XML).query('<!-- zz:x -->') AS q;
+GO
+SELECT CAST('<r/>' AS XML).query('(<a/>, <?pi zz:x?>)') AS q;
+GO
+CREATE PROCEDURE xmlns_methods_ctor_comment AS
+SELECT CAST('<r/>' AS XML).query('<!-- zz:x -->') AS q;
+GO
+DROP PROCEDURE xmlns_methods_ctor_comment;
+GO
