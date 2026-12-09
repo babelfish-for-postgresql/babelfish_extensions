@@ -156,8 +156,14 @@ insert_bbf_ident_mapping(const char *truncated_name,
 	if (!OidIsValid(get_bbf_ident_mapping_oid()))
 		return;
 
-	/* DEFAULT rows are written by store_default_constraint_name */
-	Assert(objtype != BBF_IDENT_DEFAULT);
+	/*
+	 * DEFAULT rows need the name lock, the schema-wide duplicate check and
+	 * the replace logic of store_default_constraint_name.
+	 */
+	if (objtype == BBF_IDENT_DEFAULT)
+		ereport(ERROR,
+				(errcode(ERRCODE_INTERNAL_ERROR),
+				 errmsg_internal("DEFAULT names must be stored with store_default_constraint_name")));
 
 	/*
 	 * If a row for this key already exists, decide between a no-op and an
@@ -1674,14 +1680,22 @@ system_default_name(Oid relid, Oid attrdef_oid)
 	return name;
 }
 
-/* A name column of a babelfish_identifier_mapping tuple (never null). */
+/*
+ * A name column of a babelfish_identifier_mapping tuple. The columns are
+ * NOT NULL, so a null means a damaged catalog.
+ */
 static const char *
 mapping_name_col(HeapTuple tuple, Relation rel, AttrNumber attno)
 {
 	bool		isnull;
+	Datum		d = heap_getattr(tuple, attno, RelationGetDescr(rel), &isnull);
 
-	return NameStr(*DatumGetName(heap_getattr(tuple, attno,
-											  RelationGetDescr(rel), &isnull)));
+	if (isnull)
+		ereport(ERROR,
+				(errcode(ERRCODE_DATA_CORRUPTED),
+				 errmsg_internal("unexpected null in column %d of babelfish_identifier_mapping",
+								 attno)));
+	return NameStr(*DatumGetName(d));
 }
 
 /*
@@ -1745,6 +1759,12 @@ default_name_in_use(const char *nspname, const char *key,
  * Serialize name checks for key in nspoid until commit, so that two sessions
  * cannot both find a constraint name free and take it. The lock is on a hash
  * of the schema and name, so only DDL using the same name waits.
+ *
+ * Two different names can hash to the same lock. A collision only makes DDL
+ * on unrelated names wait for each other; it never decides whether a name is
+ * free. So every caller must re-read the catalog after taking the lock (the
+ * snapshot is refreshed here for that) and must not treat the lock alone as
+ * proof that the name is unused.
  */
 static void
 lock_constraint_name(Oid nspoid, const char *key)
@@ -1763,7 +1783,8 @@ report_duplicate_constraint_name(const char *key)
 {
 	ereport(ERROR,
 			(errcode(ERRCODE_DUPLICATE_OBJECT),
-			 errmsg("There is already an object named '%s' in the database.", key)));
+			 errmsg("There is already an object named '%s' in the database.",
+					key)));
 }
 
 /*

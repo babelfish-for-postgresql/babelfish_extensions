@@ -106,7 +106,7 @@ GO
 EXEC('ALTER TABLE babel_6221_vu_r ADD CONSTRAINT babel_6221_vu_rdf6 DEFAULT 6 FOR a')
 GO
 
-prepst#!#IF @p = 1 ALTER TABLE babel_6221_vu_r DROP CONSTRAINT babel_6221_vu_rdf6#!#int|-|p|-|1
+prepst#!#IF ? = 1 ALTER TABLE babel_6221_vu_r DROP CONSTRAINT babel_6221_vu_rdf6#!#int|-|p|-|1
 prepst#!#exec#!#int|-|p|-|1
 
 SELECT COUNT(*) FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_vu_r') AND parent_column_id = 1

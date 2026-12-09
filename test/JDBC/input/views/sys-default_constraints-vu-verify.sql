@@ -349,6 +349,29 @@ GO
 EXEC babel_6221_p;
 GO
 
+-- a procedure that only adds the named default: after each run the name is dropped by name outside it
+CREATE PROCEDURE babel_6221_p2 AS
+	ALTER TABLE babel_6221_t15 ADD CONSTRAINT babel_6221_df2_t15 DEFAULT 6 FOR a
+GO
+
+EXEC babel_6221_p2;
+GO
+
+ALTER TABLE babel_6221_t15 DROP CONSTRAINT babel_6221_df2_t15;
+GO
+
+EXEC babel_6221_p2;
+GO
+
+SELECT name, is_system_named FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_t15');
+GO
+
+ALTER TABLE babel_6221_t15 DROP CONSTRAINT babel_6221_df2_t15;
+GO
+
+SELECT COUNT(*) FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_t15');
+GO
+
 -- rowversion columns still reject a named default
 EXEC sp_babelfish_configure 'babelfishpg_tsql.escape_hatch_rowversion', 'ignore';
 GO
@@ -430,6 +453,14 @@ EXEC('ALTER TABLE babel_6221_t20_a_rather_long_table_name_of_fifty_five_chars DR
 GO
 
 SELECT parent_column_id FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_t20_a_rather_long_table_name_of_fifty_five_chars');
+GO
+
+-- the second column's default, dropped by its generated name: the lookup takes the named column, not the first match
+DECLARE @n sys.sysname = (SELECT name FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_t20_a_rather_long_table_name_of_fifty_five_chars') AND parent_column_id = 2)
+EXEC('ALTER TABLE babel_6221_t20_a_rather_long_table_name_of_fifty_five_chars DROP CONSTRAINT ' + @n)
+GO
+
+SELECT COUNT(*) FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_t20_a_rather_long_table_name_of_fifty_five_chars');
 GO
 
 -- a table type keeps no DEFAULT name, so the name stays free after DROP TYPE
