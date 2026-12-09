@@ -1767,7 +1767,7 @@ default_name_in_use(const char *nspname, const char *key,
  * after taking the lock (the snapshot is refreshed here for that) and must
  * not treat the lock alone as proof that the name is unused.
  */
-static void
+void
 lock_constraint_name(Oid nspoid, const char *key)
 {
 	uint32		h = hash_combine(murmurhash32((uint32) nspoid),
@@ -2767,4 +2767,232 @@ rekey_renamed_schema_names(void *before)
 	nspname = get_namespace_name(key->nspoid);
 	if (nspname && strcmp(nspname, key->old_nspname) != 0)
 		update_bbf_ident_mapping_nspname(key->old_nspname, nspname);
+}
+
+/*
+ * Does sys.default_constraints show the defaults of relid? Only for a T-SQL
+ * table (sys.tables): not a view, partition, temp table or table type.
+ */
+static bool
+default_relation_shown(Oid relid)
+{
+	char		relkind = get_rel_relkind(relid);
+
+	return (relkind == RELKIND_RELATION || relkind == RELKIND_PARTITIONED_TABLE) &&
+		!get_rel_relispartition(relid) &&
+		get_rel_persistence(relid) != RELPERSISTENCE_TEMP &&
+		!is_table_type_relation(relid);
+}
+
+/* Count a match of find_default_constraints(). */
+static void
+count_default_match(int *found, Oid *relid, char **attname, List **matches,
+					Oid match_relid, char *match_att)
+{
+	(*found)++;
+	if (matches)
+		*matches = lappend_oid(*matches, match_relid);
+	*relid = match_relid;
+	if (*attname)
+		pfree(*attname);
+	*attname = match_att;
+}
+
+/*
+ * sp_rename of a DEFAULT: count the defaults of schema nspoid named key
+ * (scanner form), by stored name or, for a default with no stored name, by
+ * the name sys.default_constraints shows for it. The table and column of the
+ * last one found are returned in *relid and *attname (palloc'd); if matches
+ * is not NULL, the table of each one found is appended to *matches.
+ */
+int
+find_default_constraints(Oid nspoid, const char *key, Oid *relid, char **attname,
+						 List **matches)
+{
+	char	   *nspname;
+	Relation	rel;
+	SysScanDesc scan;
+	ScanKeyData skey[2];
+	HeapTuple	tuple;
+	NameData	nsp_data;
+	size_t		keylen = strlen(key);
+	int			found = 0;
+
+	*relid = InvalidOid;
+	*attname = NULL;
+	if (!OidIsValid(nspoid) || !OidIsValid(get_bbf_ident_mapping_oid()) ||
+		(nspname = get_namespace_name(nspoid)) == NULL)
+		return 0;
+
+	namestrcpy(&nsp_data, nspname);
+	rel = table_open(get_bbf_ident_mapping_oid(), AccessShareLock);
+	ScanKeyInit(&skey[0], Anum_bbf_ident_mapping_nspname,
+				BTEqualStrategyNumber, F_NAMEEQ, NameGetDatum(&nsp_data));
+	ScanKeyInit(&skey[1], Anum_bbf_ident_mapping_pg_catalog_type,
+				BTEqualStrategyNumber, F_OIDEQ,
+				ObjectIdGetDatum(AttrDefaultRelationId));
+	scan = systable_beginscan(rel, get_bbf_ident_mapping_idx_oid(), true,
+							  NULL, 2, skey);
+	while (HeapTupleIsValid(tuple = systable_getnext(scan)))
+	{
+		bool		isnull;
+		Datum		orig = heap_getattr(tuple, Anum_bbf_ident_mapping_original_name,
+										RelationGetDescr(rel), &isnull);
+		const char *att;
+		const char *parent;
+		Oid			parent_relid;
+
+		if (isnull || !mapping_name_equals(orig, key, keylen))
+			continue;
+		att = NameStr(*DatumGetName(heap_getattr(tuple, Anum_bbf_ident_mapping_truncated_name,
+												 RelationGetDescr(rel), &isnull)));
+		parent = NameStr(*DatumGetName(heap_getattr(tuple, Anum_bbf_ident_mapping_parent_name,
+													RelationGetDescr(rel), &isnull)));
+		parent_relid = get_relname_relid(parent, nspoid);
+		if (!OidIsValid(parent_relid) || !default_relation_shown(parent_relid) ||
+			!column_has_default(parent_relid, att))
+			continue;
+		count_default_match(&found, relid, attname, matches, parent_relid, pstrdup(att));
+	}
+	systable_endscan(scan);
+	table_close(rel, AccessShareLock);
+
+	/*
+	 * A default with no stored name answers to its shown name
+	 * 'DF_<table>_<oid>'. A key not cut to NAMEDATALEN ends with the
+	 * pg_attrdef oid, looked up directly. A cut key has lost it, so then
+	 * pg_attrdef (no index on the schema) is scanned.
+	 */
+	if (found == 0 && pg_strncasecmp(key, "df_", 3) == 0)
+	{
+		const char *us = strrchr(key, '_');
+		bool		cut = keylen >= NAMEDATALEN - 1;
+		Relation	adrel = table_open(AttrDefaultRelationId, AccessShareLock);
+
+		if (!cut && us != NULL && us[1] != '\0' && strspn(us + 1, "0123456789") == strlen(us + 1))
+		{
+			Oid			adoid = (Oid) strtoul(us + 1, NULL, 10);
+			ScanKeyData okey;
+
+			ScanKeyInit(&okey, Anum_pg_attrdef_oid, BTEqualStrategyNumber,
+						F_OIDEQ, ObjectIdGetDatum(adoid));
+			scan = systable_beginscan(adrel, AttrDefaultOidIndexId, true, NULL, 1, &okey);
+			if (HeapTupleIsValid(tuple = systable_getnext(scan)))
+			{
+				Oid			adrelid = ((Form_pg_attrdef) GETSTRUCT(tuple))->adrelid;
+				char	   *att;
+
+				if (get_rel_namespace(adrelid) == nspoid && default_relation_shown(adrelid) &&
+					(att = lookup_system_default_name(adrelid, key)) != NULL)
+					count_default_match(&found, relid, attname, matches, adrelid, att);
+			}
+			systable_endscan(scan);
+		}
+		else if (cut)
+		{
+			Oid			last_relid = InvalidOid;
+			List	   *seen = NIL;
+
+			scan = systable_beginscan(adrel, InvalidOid, false, NULL, 0, NULL);
+			while (HeapTupleIsValid(tuple = systable_getnext(scan)))
+			{
+				Oid			adrelid = ((Form_pg_attrdef) GETSTRUCT(tuple))->adrelid;
+				char	   *att;
+
+				/* rows of a table are mostly adjacent; seen has the rest */
+				if (adrelid == last_relid || get_rel_namespace(adrelid) != nspoid ||
+					list_member_oid(seen, adrelid))
+					continue;
+				last_relid = adrelid;
+				seen = lappend_oid(seen, adrelid);
+				if (default_relation_shown(adrelid) &&
+					(att = lookup_system_default_name(adrelid, key)) != NULL)
+					count_default_match(&found, relid, attname, matches, adrelid, att);
+			}
+			systable_endscan(scan);
+			list_free(seen);
+		}
+		table_close(adrel, AccessShareLock);
+	}
+
+	pfree(nspname);
+	return found;
+}
+
+/*
+ * Is key (scanner form) the stored name of a DEFAULT in schema nspoid, other
+ * than the one on excl_relid.excl_attname?
+ */
+bool
+default_constraint_name_taken(Oid nspoid, const char *key, Oid excl_relid,
+							  const char *excl_attname)
+{
+	char	   *nspname;
+	char	   *excl_relname = NULL;
+	bool		taken;
+
+	if (!OidIsValid(nspoid) || !OidIsValid(get_bbf_ident_mapping_oid()) ||
+		(nspname = get_namespace_name(nspoid)) == NULL)
+		return false;
+	if (OidIsValid(excl_relid))
+		excl_relname = get_rel_name(excl_relid);
+	taken = default_name_in_use(nspname, key, excl_relname, excl_attname);
+	if (excl_relname)
+		pfree(excl_relname);
+	pfree(nspname);
+	return taken;
+}
+
+/*
+ * sp_rename of a DEFAULT: store new_key (scanner form) as the name of the
+ * default of relid.attname, and new_name whole when it does not fit
+ * NAMEDATALEN. The name is user-given from now on (is_system_named = 0).
+ * pg_attrdef has no name, so only the mapping rows change.
+ */
+void
+rename_default_constraint_name(Oid relid, const char *attname,
+							   const char *new_key, const char *new_name)
+{
+	char	   *nspname;
+	char	   *relname;
+
+	if (!default_mapping_keys(relid, &nspname, &relname))
+		ereport(ERROR,
+				(errcode(ERRCODE_INTERNAL_ERROR),
+				 errmsg("cannot store a DEFAULT name for relation %u", relid)));
+
+	/* replaces the row, and drops the old long-name row */
+	insert_default_constraint_row(nspname, relname, attname, new_key);
+	delete_bbf_ident_mapping(new_key, nspname, BBF_IDENT_CONSTRAINT, relname);
+	if (strlen(new_name) >= NAMEDATALEN)
+		insert_bbf_ident_mapping(new_key, new_name, nspname, BBF_IDENT_CONSTRAINT,
+								 relname);
+	CommandCounterIncrement();
+
+	pfree(nspname);
+	pfree(relname);
+}
+
+/*
+ * Is the DEFAULT of relid.attname shown with a generated name (a stored
+ * 'DF_' name, or no stored name)?
+ */
+bool
+default_constraint_is_system_named(Oid relid, const char *attname)
+{
+	char	   *nspname;
+	char	   *relname;
+	char	   *stored;
+	bool		result;
+
+	if (!default_mapping_keys(relid, &nspname, &relname))
+		return false;
+	stored = lookup_bbf_ident_mapping(attname, nspname, BBF_IDENT_DEFAULT, relname);
+	result = stored == NULL ||
+		default_name_is_generated(stored, strlen(stored));
+	if (stored)
+		pfree(stored);
+	pfree(nspname);
+	pfree(relname);
+	return result;
 }

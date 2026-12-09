@@ -746,7 +746,7 @@ SELECT DISTINCT
   ,CAST(c.confrelid AS INT) AS referenced_object_id
   ,CAST((UNNEST(c.confkey)) AS INT) AS referenced_column_id
 FROM pg_constraint c
-WHERE c.contype = 'f'
+WHERE c.contype = 'f' AND c.conparentid = 0
 AND (c.connamespace IN (SELECT schema_id FROM sys.schemas));
 GRANT SELECT ON sys.foreign_key_columns TO PUBLIC;
 
@@ -808,7 +808,7 @@ SELECT
 , CAST(1 AS sys.BIT) AS is_system_named
 FROM pg_constraint c
 INNER JOIN sys.schemas sch ON sch.schema_id = c.connamespace
-WHERE c.contype = 'f';
+WHERE c.contype = 'f' AND c.conparentid = 0;
 GRANT SELECT ON sys.foreign_keys TO PUBLIC;
 
 CREATE OR replace view sys.identity_columns AS
@@ -1043,7 +1043,7 @@ select
 from pg_constraint c
 inner join pg_attribute a_con on a_con.attrelid = c.conrelid and a_con.attnum = any(c.conkey)
 inner join pg_attribute a_conf on a_conf.attrelid = c.confrelid and a_conf.attnum = any(c.confkey)
-where c.contype = 'f'
+where c.contype = 'f' and c.conparentid = 0
 and (c.connamespace in (select schema_id from sys.schemas));
 GRANT SELECT ON sys.sysforeignkeys TO PUBLIC;
 
@@ -1366,7 +1366,7 @@ SELECT CAST(COALESCE(CASE WHEN pg_catalog.octet_length(c.conname) >= 60 THEN (SE
 FROM pg_catalog.pg_constraint as c
 INNER JOIN sys.schemas s on c.connamespace = s.schema_id
 WHERE 
-c.contype = 'c' and c.conrelid != 0;
+c.contype = 'c' and c.conrelid != 0 and c.conislocal;
 GRANT SELECT ON sys.check_constraints TO PUBLIC;
 
 create or replace view sys.all_objects as
@@ -1520,7 +1520,7 @@ inner join pg_namespace s on s.oid = c.connamespace
 left join sys.babelfish_namespace_ext ext on (s.nspname = ext.nspname and ext.dbid = sys.db_id())
 left join sys.shipped_objects_not_in_sys nis on nis.name = c.conname and nis.schemaid = s.oid and nis.type = 'F'
 where 
-c.contype = 'f'
+c.contype = 'f' and c.conparentid = 0
 and (s.nspname = 'sys' or ext.nspname is not null)
 union all
 -- details of user defined and system primary key constraints
@@ -1762,7 +1762,7 @@ inner join pg_namespace s on s.oid = c.connamespace
 left join sys.babelfish_namespace_ext ext on (s.nspname = ext.nspname and ext.dbid = sys.db_id())
 left join sys.shipped_objects_not_in_sys nis on nis.name = c.conname and nis.schemaid = s.oid and nis.type = 'C'
 where 
-c.contype = 'c' and c.conrelid != 0
+c.contype = 'c' and c.conrelid != 0 and c.conislocal
 and (s.nspname = 'sys' or ext.nspname is not null)
 union all
 -- details of user defined and system defined sequence objects

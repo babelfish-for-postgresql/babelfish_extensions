@@ -2429,6 +2429,15 @@ extern void rename_default_constraint_column(Oid relid, const char *old_attname,
 											 const char *new_attname);
 extern void rename_default_constraint_names(RenameStmt *stmt, Oid relid,
 											const char *old_relname);
+extern int	find_default_constraints(Oid nspoid, const char *key, Oid *relid,
+									 char **attname, List **matches);
+extern bool default_constraint_name_taken(Oid nspoid, const char *key,
+										  Oid excl_relid, const char *excl_attname);
+extern void rename_default_constraint_name(Oid relid, const char *attname,
+										   const char *new_key, const char *new_name);
+extern bool default_constraint_is_system_named(Oid relid, const char *attname);
+extern bool is_table_type_relation(Oid relid);
+extern void lock_constraint_name(Oid nspoid, const char *key);
 extern void store_table_constraint_original_names(CreateStmt *create_stmt,
 												  RangeVar *rel,
 												  const char *queryString);
@@ -2451,6 +2460,7 @@ extern void store_view_original_name(ViewStmt *stmt, const char *queryString);
 
 /* functions in pltsql_utils.c */
 extern char *get_original_relname(Oid relid, bool check_permission);
+extern void clear_key_constraint_original_name(Oid indexoid, const char *old_name);
 extern char *get_bbf_original_object_name(Oid classid, HeapTuple tuple);
 extern void pltsql_substitute_computed_column_names(RangeTblEntry *rte, char **colnames, int num_cols);
 extern char *get_bbf_original_column_name(Oid relid, AttrNumber attnum);

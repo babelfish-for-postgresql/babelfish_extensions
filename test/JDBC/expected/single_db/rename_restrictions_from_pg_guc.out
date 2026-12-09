@@ -45,11 +45,10 @@ CALL sys.sp_rename('master.dbo.rename_from_pg_guc_p3', 'rename_from_pg_guc_p3_ne
 GO
 ~~ERROR (Code: 0)~~
 
-~~ERROR (Message: ERROR: database "" does not exist. Make sure that the name is entered correctly.
-  Where: SQL statement "SELECT type INTO #tempTable FROM sys.objects o1 INNER JOIN sys.schemas s1 ON o1.schema_id = s1.schema_id
-     WHERE s1.name = "@schemaname" AND (o1.name = "@subname" OR o1.object_id = OBJECT_ID(sys.babelfish_truncate_identifier(pg_catalog.lower("@schemaname")) + '.' + sys.babelfish_truncate_identifier(pg_catalog.lower("@subname"))))"
-PL/tsql function sp_rename(nvarchar,sysname,"varchar") line 74 at SQL statement
-    Server SQLState: 3D000)~~
+~~ERROR (Message: ERROR: sp_rename is not supported from PostgreSQL endpoint.
+  Where: SQL statement "EXEC sys.babelfish_sp_rename_check_endpoint"
+PL/tsql function sp_rename(nvarchar,sysname,"varchar") line 10 at EXEC
+    Server SQLState: 0A000)~~
 
 RESET psql_logical_babelfish_db_name;
 GO
@@ -89,8 +88,8 @@ GO
 
 ~~ERROR (Message: ERROR: database "" does not exist. Make sure that the name is entered correctly.
   Where: SQL statement "SELECT type INTO #tempTable FROM sys.objects o1 INNER JOIN sys.schemas s1 ON o1.schema_id = s1.schema_id
-     WHERE s1.name = "@schemaname" AND (o1.name = "@subname" OR o1.object_id = OBJECT_ID(sys.babelfish_truncate_identifier(pg_catalog.lower("@schemaname")) + '.' + sys.babelfish_truncate_identifier(pg_catalog.lower("@subname"))))"
-PL/tsql function sp_rename(nvarchar,sysname,"varchar") line 74 at SQL statement
+     WHERE s1.name = "@schemaname" AND o1.type <> 'TT' AND (o1.name = "@subname" OR o1.object_id = OBJECT_ID("@objid_name"))"
+PL/tsql function sp_rename(nvarchar,sysname,"varchar") line 160 at SQL statement
     Server SQLState: 3D000)~~
 
 CALL sys.sp_rename('master.dbo.rename_from_pg_guc_p3_new', 'rename_from_pg_guc_p3', 'OBJECT');
@@ -99,8 +98,8 @@ GO
 
 ~~ERROR (Message: ERROR: database "" does not exist. Make sure that the name is entered correctly.
   Where: SQL statement "SELECT type INTO #tempTable FROM sys.objects o1 INNER JOIN sys.schemas s1 ON o1.schema_id = s1.schema_id
-     WHERE s1.name = "@schemaname" AND (o1.name = "@subname" OR o1.object_id = OBJECT_ID(sys.babelfish_truncate_identifier(pg_catalog.lower("@schemaname")) + '.' + sys.babelfish_truncate_identifier(pg_catalog.lower("@subname"))))"
-PL/tsql function sp_rename(nvarchar,sysname,"varchar") line 74 at SQL statement
+     WHERE s1.name = "@schemaname" AND o1.type <> 'TT' AND (o1.name = "@subname" OR o1.object_id = OBJECT_ID("@objid_name"))"
+PL/tsql function sp_rename(nvarchar,sysname,"varchar") line 160 at SQL statement
     Server SQLState: 3D000)~~
 
 RESET psql_logical_babelfish_db_name;

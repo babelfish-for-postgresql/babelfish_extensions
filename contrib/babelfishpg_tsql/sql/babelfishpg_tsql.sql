@@ -3226,6 +3226,92 @@ CREATE OR REPLACE PROCEDURE sys.babelfish_sp_rename_internal(
 ) AS 'babelfishpg_tsql', 'sp_rename_internal' LANGUAGE C;
 GRANT EXECUTE on PROCEDURE sys.babelfish_sp_rename_internal TO PUBLIC;
 
+-- Whether sys.sp_rename may rename the DEFAULT @name of a schema that
+-- sys.objects does not show to the caller (see sp_rename_default_visible).
+CREATE OR REPLACE FUNCTION sys.babelfish_sp_rename_default_visible(
+	"@name" sys.nvarchar(776),
+	"@schemaname" sys.nvarchar(776)
+) RETURNS INT AS 'babelfishpg_tsql', 'sp_rename_default_visible' LANGUAGE C STABLE;
+GRANT EXECUTE on FUNCTION sys.babelfish_sp_rename_default_visible TO PUBLIC;
+
+-- Raises the T-SQL Msg 15248 (15225 when @objtype was NULL or @error is 15225,
+-- 15253 or 15333 when @error says so, 15223 when @objname is NULL) for
+-- sys.sp_rename; THROW cannot use numbers below 50000.
+CREATE OR REPLACE PROCEDURE sys.babelfish_sp_rename_raise_not_found(
+	IN "@objtype" sys.varchar(13),
+	IN "@objname" sys.nvarchar(776),
+	IN "@objtype_null" sys.BIT DEFAULT 0,
+	IN "@error" INT DEFAULT 0
+) AS 'babelfishpg_tsql', 'sp_rename_raise_not_found' LANGUAGE C;
+GRANT EXECUTE on PROCEDURE sys.babelfish_sp_rename_raise_not_found TO PUBLIC;
+
+-- Whether sys.sp_rename tells the caller about table @relid when it looks
+-- for a COLUMN or INDEX (see sp_rename_relation_visible).
+CREATE OR REPLACE FUNCTION sys.babelfish_sp_rename_relation_visible(
+	"@relid" INT
+) RETURNS INT AS 'babelfishpg_tsql', 'sp_rename_relation_visible' LANGUAGE C STABLE;
+GRANT EXECUTE on FUNCTION sys.babelfish_sp_rename_relation_visible TO PUBLIC;
+
+-- Refuses a call of sys.sp_rename from the PostgreSQL endpoint with the error
+-- of sys.babelfish_sp_rename_internal.
+CREATE OR REPLACE PROCEDURE sys.babelfish_sp_rename_check_endpoint()
+AS 'babelfishpg_tsql', 'sp_rename_check_endpoint' LANGUAGE C;
+GRANT EXECUTE on PROCEDURE sys.babelfish_sp_rename_check_endpoint TO PUBLIC;
+
+-- Puts back the physical name of a PRIMARY KEY or UNIQUE constraint whose name
+-- does not fit 63 bytes, after a table rename gave its index an ordinary
+-- mangled index name (name || table || md5). PostgreSQL renames the
+-- constraint with its index. Only names that match that pattern are changed;
+-- running it again changes nothing.
+CREATE OR REPLACE PROCEDURE sys.babelfish_repair_constraint_index_names()
+LANGUAGE plpgsql
+AS $$
+DECLARE
+	r record;
+	want pg_catalog.text;
+	target pg_catalog.text;
+BEGIN
+	FOR r IN
+		SELECT c.conrelid, c.connamespace, n.nspname, i.relname AS idxname, t.relname AS tblname, o.option_value AS orig
+		FROM pg_catalog.pg_constraint c
+		JOIN pg_catalog.pg_class i ON i.oid = c.conindid
+		JOIN pg_catalog.pg_class t ON t.oid = c.conrelid
+		JOIN pg_catalog.pg_namespace n ON n.oid = c.connamespace
+		JOIN sys.babelfish_namespace_ext e ON e.nspname = n.nspname
+		CROSS JOIN LATERAL pg_catalog.pg_options_to_table(i.reloptions) o
+		WHERE c.contype IN ('p', 'u') AND c.conparentid = 0
+			AND o.option_name = 'bbf_original_rel_name'
+	LOOP
+		-- the name the table rename started from: ASCII lower case, then
+		-- T-SQL truncation
+		want := sys.babelfish_truncate_identifier(pg_catalog.translate(r.orig,
+					'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'));
+		-- the name the table rename gave it, truncated the T-SQL way
+		IF r.idxname = want OR r.idxname <> sys.babelfish_truncate_identifier(want || r.tblname || pg_catalog.md5(want)) THEN
+			CONTINUE;
+		END IF;
+		-- The physical name from CREATE is in the long-name mapping row; it keeps the
+		-- case of a delimited name under a case-sensitive collation
+		SELECT m.truncated_identifier_name INTO target FROM sys.babelfish_identifier_mapping m
+		WHERE m.nspname = r.nspname AND m.pg_catalog_type = 'pg_catalog.pg_constraint'::pg_catalog.regclass::pg_catalog.oid
+			AND m.parent_name = r.tblname AND m.original_identifier_name::pg_catalog.text = r.orig;
+		target := COALESCE(target, want);
+		IF EXISTS (SELECT 1 FROM pg_catalog.pg_class WHERE relname = target AND relnamespace = r.connamespace)
+			OR EXISTS (SELECT 1 FROM pg_catalog.pg_constraint WHERE conname = target AND conrelid = r.conrelid) THEN
+			RAISE WARNING 'constraint index %.% not renamed back to %: the name is in use', r.nspname, r.idxname, target;
+			CONTINUE;
+		END IF;
+		-- a failure leaves this name as it is; it must not stop an upgrade
+		BEGIN
+			EXECUTE pg_catalog.format('ALTER INDEX %I.%I RENAME TO %I', r.nspname, r.idxname, target);
+		EXCEPTION WHEN OTHERS THEN
+			RAISE WARNING 'constraint index %.% not renamed back to %: %', r.nspname, r.idxname, target, SQLERRM;
+		END;
+	END LOOP;
+END
+$$;
+REVOKE ALL ON PROCEDURE sys.babelfish_repair_constraint_index_names() FROM PUBLIC;
+
 CREATE OR REPLACE PROCEDURE sys.babelfish_sp_rename_word_parse(
 	IN "@input" sys.nvarchar(776),
 	IN "@objtype" sys.varchar(13),
@@ -3236,85 +3322,62 @@ CREATE OR REPLACE PROCEDURE sys.babelfish_sp_rename_word_parse(
 )
 AS $$
 BEGIN
-	SELECT (ROW_NUMBER() OVER (ORDER BY NULL)) as row, * 
-	INTO #sp_rename_temptable 
-	FROM sys.babelfish_split_identifier(@input) ORDER BY row DESC;
-
-	SELECT (ROW_NUMBER() OVER (ORDER BY NULL)) as id, * 
-	INTO #sp_rename_temptable2 
-	FROM #sp_rename_temptable;
-	
-	DECLARE @row_count INT;
-	SELECT @row_count = COUNT(*) FROM #sp_rename_temptable2;
+	-- PARSENAME splits the name as T-SQL does: it unescapes ]] and "", and an
+	-- empty part (db..name) is NULL, which means the default schema. A name it
+	-- cannot parse, or one of more than four parts, gives NULL for part 1.
+	DECLARE @p1 sys.nvarchar(776) = sys.parsename(@input, 1);
+	DECLARE @p2 sys.nvarchar(776) = sys.parsename(@input, 2);
+	DECLARE @p3 sys.nvarchar(776) = sys.parsename(@input, 3);
+	DECLARE @p4 sys.nvarchar(776) = sys.parsename(@input, 4);
+	-- a NULL name (with a NULL @newname) keeps its earlier error
+	IF @input IS NULL
+		BEGIN
+			EXEC sys.babelfish_sp_rename_raise_not_found @objtype, N'', 0;
+			RETURN 1;
+		END
+	IF @p1 IS NULL
+		BEGIN
+			EXEC sys.babelfish_sp_rename_raise_not_found @objtype, @input, 0, 15253;
+			RETURN 1;
+		END
 
 	IF @objtype = 'COLUMN' OR @objtype = 'INDEX'
 		BEGIN
-			IF @row_count = 1
+			-- table.name, schema.table.name or db.schema.table.name
+			IF @p2 IS NULL
 				BEGIN
-					IF @objtype = 'COLUMN'
-						BEGIN
-							THROW 33557097, N'Either the parameter @objname is ambiguous or the claimed @objtype (COLUMN) is wrong.', 1;
-						END;
-					ELSE
-						BEGIN
-							THROW 33557097, N'Either the parameter @objname is ambiguous or the claimed @objtype (INDEX) is wrong.', 1;
-						END
+					EXEC sys.babelfish_sp_rename_raise_not_found @objtype, @input, 0;
+					RETURN 1;
 				END
-			ELSE IF @row_count > 4
+			IF @p4 IS NOT NULL AND @p4 <> sys.db_name() COLLATE database_default
 				BEGIN
-					THROW 33557097, N'No item by the given @objname could be found in the current database', 1;
+					EXEC sys.babelfish_sp_rename_raise_not_found @objtype, @p4, 0, 15333;
+					RETURN 1;
 				END
-			ELSE
-				BEGIN
-					IF @row_count > 1
-						BEGIN
-							SELECT @subname = value FROM #sp_rename_temptable2 WHERE id = 1;
-							SELECT @curr_relname = value FROM #sp_rename_temptable2 WHERE id = 2;
-							SET @schemaname = sys.schema_name();
-
-						END
-					IF @row_count > 2
-						BEGIN
-							SELECT @schemaname = value FROM #sp_rename_temptable2 WHERE id = 3;
-						END
-					IF @row_count > 3
-						BEGIN
-							SELECT @dbname = value FROM #sp_rename_temptable2 WHERE id = 4;
-							IF @dbname != sys.db_name() collate database_default
-								BEGIN
-									THROW 33557097, N'No item by the given @objname could be found in the current database', 1;
-								END
-						END
-				END
+			SET @subname = @p1;
+			SET @curr_relname = @p2;
+			SET @schemaname = COALESCE(@p3, sys.schema_name());
+			SET @dbname = @p4;
 		END
 	ELSE
 		BEGIN
-			IF @row_count > 3
+			-- name, schema.name or db.schema.name; a four-part name is not found
+			IF @p4 IS NOT NULL
 				BEGIN
-					THROW 33557097, N'No item by the given @objname could be found in the current database', 1;
+					EXEC sys.babelfish_sp_rename_raise_not_found @objtype, @input, 0, 15225;
+					RETURN 1;
 				END
-			ELSE
+			IF @p3 IS NOT NULL AND @p3 <> sys.db_name() COLLATE database_default
 				BEGIN
-					SET @curr_relname = NULL;
-					IF @row_count > 0
-						BEGIN
-							SELECT @subname = value FROM #sp_rename_temptable2 WHERE id = 1;
-							SET @schemaname = sys.schema_name();
-						END
-					IF @row_count > 1
-						BEGIN
-							SELECT @schemaname = value FROM #sp_rename_temptable2 WHERE id = 2;
-						END
-					IF @row_count > 2
-						BEGIN
-							SELECT @dbname = value FROM #sp_rename_temptable2 WHERE id = 3;
-							IF @dbname != sys.db_name() collate database_default
-								BEGIN
-									THROW 33557097, N'No item by the given @objname could be found in the current database', 1;
-								END
-						END
+					EXEC sys.babelfish_sp_rename_raise_not_found @objtype, @input, 0;
+					RETURN 1;
 				END
+			SET @curr_relname = NULL;
+			SET @subname = @p1;
+			SET @schemaname = COALESCE(@p2, sys.schema_name());
+			SET @dbname = @p3;
 		END
+	RETURN 0;
 END;
 $$
 LANGUAGE 'pltsql';
@@ -3335,12 +3398,61 @@ CREATE OR REPLACE PROCEDURE sys.sp_rename(
 LANGUAGE 'pltsql'
 AS $$
 BEGIN
-	SET @objtype = sys.TRIM(@objtype);
-	If @objtype IS NULL
+	-- As in T-SQL, a NULL @objtype means an object or, failing that, a
+	-- table.column; a name found as neither gives Msg 15225.
+	DECLARE @objtype_null sys.BIT = 0;
+	DECLARE @rc INT;
+	-- From the PostgreSQL endpoint only the check of sp_renamedb applies to
+	-- DATABASE; anything else gets the error of the internal procedure first.
+	IF sys.TRIM(@objtype) IS NULL OR sys.TRIM(@objtype) <> 'DATABASE'
+		EXEC sys.babelfish_sp_rename_check_endpoint;
+	-- T-SQL checks @newname first; a NULL @newname keeps its existing error
+	IF @objname IS NULL AND @newname IS NOT NULL
 		BEGIN
-			THROW 33557097, N'Please provide @objtype that is supported in Babelfish', 1;
+			EXEC sys.babelfish_sp_rename_raise_not_found @objtype, NULL, 0;
+			RETURN 1;
 		END
-	ELSE IF @objtype = 'STATISTICS'
+	SET @objtype = sys.TRIM(@objtype);
+	IF @objtype IS NULL
+		BEGIN
+			SET @objtype_null = 1;
+			SET @objtype = 'OBJECT';
+			-- Split as T-SQL does (see babelfish_sp_rename_word_parse)
+			DECLARE @n_p1 sys.nvarchar(776) = sys.parsename(@objname, 1);
+			DECLARE @n_p2 sys.nvarchar(776) = sys.parsename(@objname, 2);
+			DECLARE @n_p3 sys.nvarchar(776) = sys.parsename(@objname, 3);
+			DECLARE @n_p4 sys.nvarchar(776) = sys.parsename(@objname, 4);
+			IF @n_p1 IS NULL AND @objname IS NOT NULL
+				BEGIN
+					EXEC sys.babelfish_sp_rename_raise_not_found @objtype, @objname, 0, 15253;
+					RETURN 1;
+				END
+			-- OBJECT_ID ignores a server part and finds objects of other
+			-- databases, so such names are checked here too
+			IF (@n_p2 IS NOT NULL OR @n_p3 IS NOT NULL OR @n_p4 IS NOT NULL) AND (OBJECT_ID(@objname) IS NULL OR @n_p4 IS NOT NULL
+					OR (@n_p3 IS NOT NULL AND @n_p3 <> sys.db_name() COLLATE database_default))
+				BEGIN
+					-- A table.column of the current database, on a table the
+					-- caller may see; otherwise the name is neither.
+					IF @n_p2 IS NOT NULL AND (@n_p4 IS NULL OR @n_p4 = sys.db_name() COLLATE database_default) AND EXISTS (
+							SELECT 1 FROM pg_catalog.pg_attribute a
+							INNER JOIN pg_catalog.pg_class c ON a.attrelid = c.oid
+							INNER JOIN sys.schemas s1 ON c.relnamespace = s1.schema_id
+							WHERE s1.name = COALESCE(@n_p3, sys.schema_name())
+							AND c.relname = sys.babelfish_truncate_identifier(pg_catalog.lower(@n_p2))
+							AND a.attname = sys.babelfish_truncate_identifier(pg_catalog.lower(@n_p1))
+							AND a.attnum > 0
+							AND sys.babelfish_sp_rename_relation_visible(CAST(c.oid AS INT)) = 1)
+						SET @objtype = 'COLUMN';
+					-- Not a column, and not an object name of the current database
+					ELSE IF @n_p4 IS NOT NULL OR (@n_p3 IS NOT NULL AND @n_p3 <> sys.db_name() COLLATE database_default)
+						BEGIN
+							EXEC sys.babelfish_sp_rename_raise_not_found @objtype, @objname, @objtype_null;
+							RETURN 1;
+						END
+				END
+		END
+	IF @objtype = 'STATISTICS'
 		BEGIN
 			THROW 33557097, N'Feature not supported: renaming object type Statistics', 1;
 		END
@@ -3355,17 +3467,35 @@ BEGIN
 			DECLARE @dbname sys.nvarchar(776);
 			DECLARE @curr_relname sys.nvarchar(776);
 			
-			EXEC sys.babelfish_sp_rename_word_parse @objname, @objtype, @subname OUT, @curr_relname OUT, @schemaname OUT, @dbname OUT;
+			-- Errors for a name that cannot be used (15248, 15225, 15253, 15333)
+			-- come from the parser.
+			EXEC @rc = sys.babelfish_sp_rename_word_parse @objname, @objtype, @subname OUT, @curr_relname OUT, @schemaname OUT, @dbname OUT;
+			IF @rc <> 0
+				RETURN 1;
+			IF @subname IS NULL
+				BEGIN
+					EXEC sys.babelfish_sp_rename_raise_not_found @objtype, N'', 0;
+					RETURN 1;
+				END
 
 			DECLARE @currtype char(2);
 
 			IF @objtype = 'COLUMN'
 				BEGIN
-					DECLARE @col_count INT;
-					SELECT @col_count = COUNT(*)FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = sys.babelfish_truncate_identifier(pg_catalog.lower(@curr_relname)) and COLUMN_NAME = sys.babelfish_truncate_identifier(pg_catalog.lower(@subname));
-					IF @col_count < 0
+					DECLARE @col_relid INT = 0;
+					DECLARE @col_count INT = 0;
+					SELECT @col_relid = CAST(c.oid AS INT) FROM pg_catalog.pg_class c INNER JOIN sys.schemas s1 ON c.relnamespace = s1.schema_id WHERE s1.name = @schemaname AND c.relname = sys.babelfish_truncate_identifier(pg_catalog.lower(@curr_relname));
+					-- A caller with no rights on the table gets the same 15248
+					-- whether or not the column exists.
+					IF @col_relid <> 0 AND sys.babelfish_sp_rename_relation_visible(@col_relid) = 1
+						SELECT @col_count = COUNT(*) FROM pg_catalog.pg_attribute a
+							WHERE a.attrelid = @col_relid
+							AND a.attname = sys.babelfish_truncate_identifier(pg_catalog.lower(@subname))
+							AND a.attnum > 0;
+					IF @col_count < 1
 						BEGIN
-							THROW 33557097, N'There is no object with the given @objname.', 1;
+							EXEC sys.babelfish_sp_rename_raise_not_found @objtype, @objname, @objtype_null;
+							RETURN 1;
 						END
 					SET @currtype = 'CO';
 				END
@@ -3376,15 +3506,25 @@ BEGIN
 					-- Look the table up in pg_class by its physical name: the truncated, lowercased form of
 					-- either its original or its physical name. Scanning sys.objects here is far slower.
 					SELECT @relid = CAST(c.oid AS INT) FROM pg_class c INNER JOIN sys.schemas s1 ON c.relnamespace = s1.schema_id WHERE s1.name = @schemaname AND c.relname = sys.babelfish_truncate_identifier(pg_catalog.lower(@curr_relname));
-					IF @relid = 0
+					-- A caller with no rights on the table gets the same 15248
+					-- whether or not the index exists.
+					IF @relid = 0 OR sys.babelfish_sp_rename_relation_visible(@relid) = 0
 						BEGIN
-							THROW 33557097, N'There is no object with the given @objname.', 1;
+							EXEC sys.babelfish_sp_rename_raise_not_found @objtype, @objname, @objtype_null;
+							RETURN 1;
 						END
-					SELECT @index_count = COUNT(*) FROM pg_index i JOIN pg_class c ON i.indexrelid = c.oid
+					-- sys.indexes shows the T-SQL name of each index, including those
+					-- of PRIMARY KEY and UNIQUE constraints and names of 64 bytes or more.
+					SELECT @index_count = COUNT(*) FROM sys.indexes WHERE object_id = @relid AND name = @subname;
+					-- An index created before Babelfish stored index names shows its
+					-- physical name there; find it by that name, as the C code does.
+					IF @index_count < 1
+						SELECT @index_count = COUNT(*) FROM pg_index i INNER JOIN pg_class c ON i.indexrelid = c.oid
 						WHERE i.indrelid = @relid AND c.relname = sys.babelfish_construct_unique_index_name(pg_catalog.lower(@subname), pg_catalog.lower(@curr_relname));
-					IF @index_count < 0
+					IF @index_count < 1
 						BEGIN
-							THROW 33557097, N'There is no object with the given @objname.', 1;
+							EXEC sys.babelfish_sp_rename_raise_not_found @objtype, @objname, @objtype_null;
+							RETURN 1;
 						END
 					SET @currtype = 'IX';
 				END
@@ -3399,15 +3539,24 @@ BEGIN
 						END
 					IF @alias_count < 1
 						BEGIN
-							THROW 33557097, N'There is no object with the given @objname.', 1;
+							EXEC sys.babelfish_sp_rename_raise_not_found @objtype, @objname, @objtype_null;
+							RETURN 1;
 						END
 					SET @currtype = 'AL';				
 				END
 			ELSE IF @objtype = 'OBJECT'
 				BEGIN
 					DECLARE @count INT;
+					-- The physical names, delimited so that a dot is part of the name;
+					-- OBJECT_ID does not unescape ]], so a name with ] is left as it is.
+					DECLARE @objid_schema sys.nvarchar(776) = sys.babelfish_truncate_identifier(pg_catalog.lower(@schemaname));
+					DECLARE @objid_sub sys.nvarchar(776) = sys.babelfish_truncate_identifier(pg_catalog.lower(@subname));
+					DECLARE @objid_name sys.nvarchar(1600) =
+						CASE WHEN CHARINDEX(']', @objid_schema) > 0 THEN @objid_schema ELSE sys.QUOTENAME(@objid_schema) END + '.' +
+						CASE WHEN CHARINDEX(']', @objid_sub) > 0 THEN @objid_sub ELSE sys.QUOTENAME(@objid_sub) END;
+					-- Table types are looked up below, in sys.table_types.
 					SELECT type INTO #tempTable FROM sys.objects o1 INNER JOIN sys.schemas s1 ON o1.schema_id = s1.schema_id 
-					WHERE s1.name = @schemaname AND (o1.name = @subname OR o1.object_id = OBJECT_ID(sys.babelfish_truncate_identifier(pg_catalog.lower(@schemaname)) + '.' + sys.babelfish_truncate_identifier(pg_catalog.lower(@subname))));
+					WHERE s1.name = @schemaname AND o1.type <> 'TT' AND (o1.name = @subname OR o1.object_id = OBJECT_ID(@objid_name));
 					SELECT @count = COUNT(*) FROM #tempTable;
 
 					IF @count < 1
@@ -3441,7 +3590,15 @@ BEGIN
 								END
 							ELSE IF @count < 1
 								BEGIN
-									THROW 33557097, N'There is no object with the given @objname.', 1;
+									-- sys.objects shows a DEFAULT only to a caller with a
+									-- privilege on its column; db_ddladmin may rename it anyway
+									IF sys.babelfish_sp_rename_default_visible(@subname, @schemaname) = 1
+										SET @currtype = 'D';
+									ELSE
+										BEGIN
+											EXEC sys.babelfish_sp_rename_raise_not_found @objtype, @objname, @objtype_null;
+											RETURN 1;
+										END
 								END
 							ELSE
 								BEGIN
@@ -3465,6 +3622,10 @@ BEGIN
 					THROW 33557097, N'Provided @objtype is not currently supported in Babelfish', 1;
 				END
 			EXEC sys.babelfish_sp_rename_internal @subname, @newname, @schemaname, @currtype, @curr_relname;
+			-- A statement-level error (15248, 15335) lets the procedure go on;
+			-- T-SQL prints no Caution then and returns 1.
+			IF @@ERROR <> 0
+				RETURN 1;
 			PRINT 'Caution: Changing any part of an object name could break scripts and stored procedures.';
 		END
 END;
