@@ -1,0 +1,46 @@
+-- tsql
+-- T-SQL set operation views read from the PostgreSQL endpoint, and
+-- PostgreSQL-dialect statements that must keep PostgreSQL cast rules
+CREATE TABLE babel_6446_pg_t (vc varchar(100), nvc nvarchar(100), nc nchar(3), n numeric(10,2))
+GO
+INSERT INTO babel_6446_pg_t VALUES ('30','30','1',2.00), ('030','030','2',3.50), ('7','7','2',3.50)
+GO
+CREATE VIEW babel_6446_pg_v1 AS SELECT nc AS k FROM babel_6446_pg_t UNION SELECT n FROM babel_6446_pg_t
+GO
+CREATE VIEW babel_6446_pg_v2 AS
+SELECT vc AS k FROM babel_6446_pg_t GROUP BY vc UNION SELECT nvc FROM babel_6446_pg_t GROUP BY nvc UNION ALL SELECT 40
+GO
+SELECT * FROM babel_6446_pg_v1 ORDER BY 1
+GO
+SELECT * FROM babel_6446_pg_v2 ORDER BY 1
+GO
+
+-- psql
+SELECT * FROM master_dbo.babel_6446_pg_v1 ORDER BY 1;
+GO
+SELECT * FROM master_dbo.babel_6446_pg_v2 ORDER BY 1;
+GO
+-- PostgreSQL rules: these do not match
+SELECT '1'::sys.varchar(10) UNION SELECT 2::int;
+GO
+SELECT 'a'::sys.nchar(3) UNION SELECT 1::numeric;
+GO
+-- PostgreSQL rules: float to int rounds, explicitly and on assignment
+SELECT 2.7::float8::int;
+GO
+CREATE TABLE master_dbo.babel_6446_pg_i (a int);
+GO
+INSERT INTO master_dbo.babel_6446_pg_i VALUES (2.7::float8);
+GO
+SELECT a FROM master_dbo.babel_6446_pg_i;
+GO
+DROP TABLE master_dbo.babel_6446_pg_i;
+GO
+
+-- tsql
+DROP VIEW babel_6446_pg_v2
+GO
+DROP VIEW babel_6446_pg_v1
+GO
+DROP TABLE babel_6446_pg_t
+GO

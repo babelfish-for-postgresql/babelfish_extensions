@@ -32,6 +32,13 @@ GO
 CREATE VIEW babel_6446_vu_v6 AS
 SELECT vc AS k FROM babel_6446_vu_s GROUP BY vc UNION ALL SELECT CAST(40.5 AS float)
 GO
+-- nested: each inner node removes duplicates in its own type
+CREATE VIEW babel_6446_vu_v7 AS
+SELECT vc AS k FROM babel_6446_vu_s GROUP BY vc UNION SELECT nvc FROM babel_6446_vu_s GROUP BY nvc UNION ALL SELECT 40
+GO
+CREATE VIEW babel_6446_vu_v8 AS
+SELECT 40 AS k UNION ALL (SELECT DISTINCT vc FROM babel_6446_vu_s INTERSECT SELECT DISTINCT c FROM babel_6446_vu_s)
+GO
 CREATE PROCEDURE babel_6446_vu_p1 AS
 SELECT vc AS k FROM babel_6446_vu_s GROUP BY vc UNION ALL SELECT 40 ORDER BY 1
 GO

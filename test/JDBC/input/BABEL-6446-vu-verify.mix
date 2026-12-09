@@ -11,6 +11,10 @@ SELECT * FROM babel_6446_vu_v5 ORDER BY 1, 2
 GO
 SELECT * FROM babel_6446_vu_v6 ORDER BY 1
 GO
+SELECT * FROM babel_6446_vu_v7 ORDER BY 1
+GO
+SELECT * FROM babel_6446_vu_v8 ORDER BY 1
+GO
 SELECT DISTINCT CAST(SQL_VARIANT_PROPERTY(CAST(k AS sql_variant), 'BaseType') AS varchar(20)) AS t
 FROM babel_6446_vu_v1 WHERE k IS NOT NULL
 GO
@@ -34,4 +38,8 @@ GO
 SELECT count(*) FROM master_dbo.babel_6446_vu_v1;
 GO
 SELECT count(*) FROM master_dbo.babel_6446_vu_v5;
+GO
+SELECT * FROM master_dbo.babel_6446_vu_v7 ORDER BY 1;
+GO
+SELECT * FROM master_dbo.babel_6446_vu_v8 ORDER BY 1;
 GO

@@ -67,6 +67,30 @@ float
 40.5
 ~~END~~
 
+SELECT * FROM babel_6446_vu_v7 ORDER BY 1
+GO
+~~START~~
+int
+<NULL>
+7
+10
+30
+30
+40
+~~END~~
+
+SELECT * FROM babel_6446_vu_v8 ORDER BY 1
+GO
+~~START~~
+int
+<NULL>
+7
+10
+30
+30
+40
+~~END~~
+
 SELECT DISTINCT CAST(SQL_VARIANT_PROPERTY(CAST(k AS sql_variant), 'BaseType') AS varchar(20)) AS t
 FROM babel_6446_vu_v1 WHERE k IS NOT NULL
 GO
@@ -144,5 +168,29 @@ GO
 ~~START~~
 int8
 4
+~~END~~
+
+SELECT * FROM master_dbo.babel_6446_vu_v7 ORDER BY 1;
+GO
+~~START~~
+int4
+7
+10
+30
+30
+40
+<NULL>
+~~END~~
+
+SELECT * FROM master_dbo.babel_6446_vu_v8 ORDER BY 1;
+GO
+~~START~~
+int4
+7
+10
+30
+30
+40
+<NULL>
 ~~END~~
 

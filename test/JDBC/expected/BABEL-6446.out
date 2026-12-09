@@ -443,3 +443,119 @@ varchar
 [y]
 ~~END~~
 
+
+CREATE TABLE #babel_6446_ci (v varchar(10))
+GO
+INSERT INTO #babel_6446_ci VALUES ('a'), ('A'), ('b')
+GO
+~~ROW COUNT: 3~~
+
+-- inner UNION ALL under a UNION, nested INTERSECT and EXCEPT
+SELECT k FROM (SELECT vc AS k FROM #babel_6446_s GROUP BY vc UNION ALL SELECT nvc FROM #babel_6446_s GROUP BY nvc) u UNION SELECT 40 ORDER BY 1
+GO
+~~START~~
+int
+<NULL>
+7
+10
+30
+40
+~~END~~
+
+SELECT vc AS k FROM #babel_6446_s GROUP BY vc UNION ALL SELECT nvc FROM #babel_6446_s GROUP BY nvc UNION SELECT 40 ORDER BY 1
+GO
+~~START~~
+int
+<NULL>
+7
+10
+30
+40
+~~END~~
+
+SELECT vc AS k FROM #babel_6446_s GROUP BY vc INTERSECT SELECT nvc FROM #babel_6446_s GROUP BY nvc UNION ALL SELECT 40 ORDER BY 1
+GO
+~~START~~
+int
+<NULL>
+7
+10
+30
+30
+40
+~~END~~
+
+SELECT vc AS k FROM #babel_6446_s GROUP BY vc EXCEPT SELECT '7' UNION ALL SELECT 40 ORDER BY 1
+GO
+~~START~~
+int
+<NULL>
+10
+30
+30
+40
+~~END~~
+
+SELECT 40 AS k UNION ALL (SELECT DISTINCT vc FROM #babel_6446_s INTERSECT SELECT DISTINCT c FROM #babel_6446_s) ORDER BY 1
+GO
+~~START~~
+int
+<NULL>
+7
+10
+30
+30
+40
+~~END~~
+
+-- @variable branch
+DECLARE @v int = 40
+SELECT vc AS k FROM #babel_6446_s GROUP BY vc UNION ALL SELECT @v ORDER BY 1
+GO
+~~START~~
+int
+<NULL>
+7
+10
+30
+30
+40
+~~END~~
+
+-- recursive CTE whose anchor groups on its column
+WITH r (k, n) AS (SELECT vc, 1 FROM #babel_6446_s WHERE vc IS NOT NULL GROUP BY vc
+                  UNION ALL SELECT k, n + 1 FROM r WHERE n < 2)
+SELECT k, n FROM r ORDER BY 1, 2
+GO
+~~START~~
+varchar#!#int
+030#!#1
+030#!#2
+10#!#1
+10#!#2
+30#!#1
+30#!#2
+7#!#1
+7#!#2
+~~END~~
+
+-- grouped column with a non-default collation
+SELECT v COLLATE Latin1_General_CS_AS AS k FROM #babel_6446_ci GROUP BY v COLLATE Latin1_General_CS_AS UNION ALL SELECT N'z' ORDER BY 1
+GO
+~~START~~
+nvarchar
+a
+A
+b
+z
+~~END~~
+
+SELECT k, COUNT(*) AS n FROM (SELECT v AS k FROM #babel_6446_ci GROUP BY v UNION ALL SELECT N'z') u GROUP BY k ORDER BY 1
+GO
+~~START~~
+nvarchar#!#int
+a#!#1
+b#!#1
+z#!#1
+~~END~~
+
