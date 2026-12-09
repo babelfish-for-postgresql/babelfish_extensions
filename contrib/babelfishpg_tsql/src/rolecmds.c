@@ -778,15 +778,6 @@ grant_revoke_role_to_login(const char* login, const char *role_name, const char 
 	pfree(query.data);
 }
 
-static int
-guest_oid_cmp(const void *a, const void *b)
-{
-	Oid			x = *(const Oid *) a;
-	Oid			y = *(const Oid *) b;
-
-	return (x > y) - (x < y);
-}
-
 /*
  * revoke_guest_membership_for_logins
  * Remove every pg_auth_members row that makes one of login_oids a member of
@@ -806,12 +797,16 @@ guest_oid_cmp(const void *a, const void *b)
  * ADMIN. Rows of bbf_role_admin and rows of other members that do not depend
  * on the removed ones are left alone.
  *
- * Each login is locked like DROP ROLE locks it (and skipped if it is gone),
- * so that a concurrent DROP LOGIN cannot delete a row under this scan.
- * The caller must hold the lock on the guest role (lock_guest_role_for_db).
+ * If take_locks, each login is locked like DROP ROLE locks it, so that a
+ * concurrent DROP LOGIN cannot delete a row under this scan, and the caller
+ * must hold the lock on the guest role (lock_guest_role_for_db). Runtime
+ * callers pass true. The upgrade helper passes false: it runs once, during
+ * downtime, so it takes no locks. Either way a login whose role no longer
+ * exists is skipped.
  */
 static void
-revoke_guest_membership_for_logins(List *login_oids, Oid guest_role_oid)
+revoke_guest_membership_for_logins(List *login_oids, Oid guest_role_oid,
+								   bool take_locks)
 {
 	Relation	authmem_rel;
 	CatCList   *memlist;
@@ -835,7 +830,8 @@ revoke_guest_membership_for_logins(List *login_oids, Oid guest_role_oid)
 			continue;
 
 		/* Same lock DROP ROLE takes, before reading the catalog */
-		LockSharedObject(AuthIdRelationId, login_oid, 0, ShareUpdateExclusiveLock);
+		if (take_locks)
+			LockSharedObject(AuthIdRelationId, login_oid, 0, ShareUpdateExclusiveLock);
 		if (!SearchSysCacheExists1(AUTHOID, ObjectIdGetDatum(login_oid)))
 			continue;
 		logins[nlogins++] = login_oid;
@@ -846,7 +842,7 @@ revoke_guest_membership_for_logins(List *login_oids, Oid guest_role_oid)
 		pfree(logins);
 		return;
 	}
-	qsort(logins, nlogins, sizeof(Oid), guest_oid_cmp);
+	qsort(logins, nlogins, sizeof(Oid), oid_cmp);
 
 	admin_oid = get_role_oid(BABELFISH_ROLEADMIN, true);
 
@@ -861,10 +857,10 @@ revoke_guest_membership_for_logins(List *login_oids, Oid guest_role_oid)
 
 		if (form->roleid != guest_role_oid)
 			continue;
-		if (bsearch(&form->member, logins, nlogins, sizeof(Oid), guest_oid_cmp) != NULL)
+		if (bsearch(&form->member, logins, nlogins, sizeof(Oid), oid_cmp) != NULL)
 			del[i] = true;
 		else if (form->member != admin_oid &&
-				 bsearch(&form->grantor, logins, nlogins, sizeof(Oid), guest_oid_cmp) != NULL)
+				 bsearch(&form->grantor, logins, nlogins, sizeof(Oid), oid_cmp) != NULL)
 			del[i] = true;
 	}
 
@@ -934,7 +930,7 @@ revoke_guest_membership_for_login(Oid login_oid, Oid guest_role_oid)
 {
 	if (!OidIsValid(login_oid))
 		return;
-	revoke_guest_membership_for_logins(list_make1_oid(login_oid), guest_role_oid);
+	revoke_guest_membership_for_logins(list_make1_oid(login_oid), guest_role_oid, true);
 }
 
 /*
@@ -961,14 +957,18 @@ revoke_guest_membership_for_login_in_db(const char *login, const char *db_name)
  * apply_guest_membership_for_logins
  * Worker for set_guest_membership_for_logins and the upgrade helper.
  *
- * If revoke_only_if_disabled, the guest-enabled state is read after the guest
- * role lock is taken, and nothing is changed unless guest is disabled: a
- * concurrent GRANT CONNECT TO guest that committed before the lock was
- * granted is then not undone.
+ * If revoke_only_if_disabled, nothing is changed unless guest is disabled in
+ * db_name, and then the guest role is revoked.
+ *
+ * If take_locks, the guest role is locked before the guest-enabled state is
+ * read, so the change serializes with GRANT/REVOKE CONNECT on guest, and the
+ * logins are locked as in revoke_guest_membership_for_logins. Runtime callers
+ * pass true. The upgrade helper passes false: it runs once, during downtime,
+ * so it takes no locks.
  */
 static void
 apply_guest_membership_for_logins(const char *db_name, bool is_grant,
-								  bool revoke_only_if_disabled)
+								  bool revoke_only_if_disabled, bool take_locks)
 {
 	Relation	login_rel;
 	TableScanDesc scan;
@@ -993,11 +993,12 @@ apply_guest_membership_for_logins(const char *db_name, bool is_grant,
 		return;
 	}
 
-	lock_guest_role_for_db(db_name);
+	if (take_locks)
+		lock_guest_role_for_db(db_name);
 
 	if (revoke_only_if_disabled)
 	{
-		/* Decide under the lock */
+		/* Decide after the lock, if one is taken */
 		if (guest_has_dbaccess(db_name))
 		{
 			pfree(guest_role);
@@ -1051,7 +1052,7 @@ apply_guest_membership_for_logins(const char *db_name, bool is_grant,
 		foreach(lc, logins)
 			login_oids = lappend_oid(login_oids,
 									 get_role_oid((char *) lfirst(lc), true));
-		revoke_guest_membership_for_logins(login_oids, guest_role_oid);
+		revoke_guest_membership_for_logins(login_oids, guest_role_oid, take_locks);
 		list_free(login_oids);
 	}
 	else
@@ -1092,7 +1093,7 @@ apply_guest_membership_for_logins(const char *db_name, bool is_grant,
 void
 set_guest_membership_for_logins(const char *db_name, bool is_grant)
 {
-	apply_guest_membership_for_logins(db_name, is_grant, false);
+	apply_guest_membership_for_logins(db_name, is_grant, false, true);
 }
 
 static List *
@@ -2029,6 +2030,8 @@ add_existing_users_to_catalog(PG_FUNCTION_ARGS)
  * revoke_guest_from_logins_where_disabled
  * Upgrade helper: a login acts as guest only where guest may connect. Revoke
  * the guest role from logins in every database where guest is disabled.
+ * This runs once, during the upgrade downtime, so it takes no locks on the
+ * guest roles or the logins.
  */
 PG_FUNCTION_INFO_V1(revoke_guest_from_logins_where_disabled);
 Datum
@@ -2064,8 +2067,8 @@ revoke_guest_from_logins_where_disabled(PG_FUNCTION_ARGS)
 	{
 		char	   *db_name = (char *) lfirst(lc);
 
-		/* Locks the guest role, then revokes only if guest is disabled */
-		apply_guest_membership_for_logins(db_name, false, true);
+		/* Revoke only if guest is disabled; no locks during the upgrade */
+		apply_guest_membership_for_logins(db_name, false, true, false);
 	}
 
 	list_free_deep(db_list);
