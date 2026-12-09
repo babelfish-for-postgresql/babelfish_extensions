@@ -2548,9 +2548,9 @@ typedef struct BbfXmlNamespaceCache
 /*
  * bbf_xml_merge_namespaces
  * A new namespace array holding the prefixes that T-SQL's XQuery predefines,
- * xs, xsi, fn, xdt and sql (libxml2 binds xml itself), followed by the
- * bindings of 'clause', a 2-D text array or NULL. xpath() keeps the last
- * registration of a prefix, so the clause can rebind any of them.
+ * xs, xsi, fn, xdt, sql and sqltypes (libxml2 binds xml itself), followed
+ * by the bindings of 'clause', a 2-D text array or NULL. xpath() keeps the
+ * last registration of a prefix, so the clause can rebind any of them.
  */
 static ArrayType *
 bbf_xml_merge_namespaces(ArrayType *clause)
@@ -2560,7 +2560,8 @@ bbf_xml_merge_namespaces(ArrayType *clause)
 		"xsi", "http://www.w3.org/2001/XMLSchema-instance",
 		"fn", "http://www.w3.org/2004/07/xpath-functions",
 		"xdt", "http://www.w3.org/2004/07/xpath-datatypes",
-		"sql", "urn:schemas-microsoft-com:xml-sql"
+		"sql", "urn:schemas-microsoft-com:xml-sql",
+		"sqltypes", "http://schemas.microsoft.com/sqlserver/2004/sqltypes"
 	};
 	int			npredef = lengthof(predefined);
 	Datum	   *clause_elems = NULL;
