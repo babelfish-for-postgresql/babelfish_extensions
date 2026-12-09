@@ -237,15 +237,11 @@ recheck:
 				{
 					uint64		gen = cache_flag_gen;
 
-					function->cache_flag =
-						get_antlr_parse_cache_routine_flag(procTup,
-														   &function->cache_flag_isnull);
+					function->cache_flag = get_antlr_parse_cache_routine_flag(procTup, NULL);
 					function->cache_flag_gen = gen;
 				}
 
-				if (is_antlr_parse_cache_enabled_for_routine_flag(procTup,
-																  function->cache_flag,
-																  function->cache_flag_isnull))
+				if (is_antlr_parse_cache_enabled_for_routine(procTup, function->cache_flag))
 				{
 					function_valid = true;
 					pltsql_antlr_parse_cache_stat_hits++;
@@ -988,6 +984,8 @@ do_compile(FunctionCallInfo fcinfo,
 		if (!forValidator)
 		{
 			MemoryContext save_cxt = CurrentMemoryContext;
+			uint64		flag_gen = cache_flag_gen;
+			int8		flag;
 
 			/*
 			 * When validation GUC is on, restore the cached tree into a
@@ -1003,7 +1001,8 @@ do_compile(FunctionCallInfo fcinfo,
 			}
 
 			cached_result = pltsql_restore_antlr_parse_cache_result(procTup,
-															 &antlr_parse_cache_enabled_for_func);
+															 &antlr_parse_cache_enabled_for_func,
+															 &flag);
 
 			/* Restore original context */
 			MemoryContextSwitchTo(save_cxt);
@@ -1021,7 +1020,8 @@ do_compile(FunctionCallInfo fcinfo,
 				
 				/* Mark that this function was loaded from persistent cache */
 				function->from_cache = true;
-				function->cache_flag_gen = 0;
+				function->cache_flag = flag;
+				function->cache_flag_gen = flag_gen;
 
 				/*
 				 * Re-derive out_param_varno from cached datums.

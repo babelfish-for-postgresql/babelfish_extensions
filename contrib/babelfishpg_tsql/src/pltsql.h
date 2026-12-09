@@ -1504,11 +1504,10 @@ typedef struct PLtsql_function
 	bool		from_cache;
 
 	/*
-	 * babelfish_function_ext.antlr_parse_cache_enabled of a from_cache
-	 * function, as read at invalidation generation cache_flag_gen.
+	 * ANTLR_PARSE_CACHE_FLAG_* value of a from_cache function, as read at
+	 * invalidation generation cache_flag_gen.
 	 */
-	bool		cache_flag;
-	bool		cache_flag_isnull;
+	int8		cache_flag;
 	uint64		cache_flag_gen;
 
 	/* these fields change when the function is used */
