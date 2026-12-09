@@ -2148,3 +2148,18 @@ SELECT (SELECT a AS [ns1:a] FROM forxml_ns_no_such_table
 GO
 SELECT EmpID FROM forxml_ns_employees WHERE EmpID = 1 FOR XML RAW('Emp');
 GO
+-- 50.10 ALTER FUNCTION makes the same checks (T-SQL 6873), and the
+-- function keeps its earlier body (T-SQL
+-- <row xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><a>1</a><b xsi:nil="true"/></row>)
+CREATE FUNCTION forxml_ns_itvf_alter() RETURNS TABLE AS RETURN (
+    WITH XMLNAMESPACES('http://www.w3.org/2001/XMLSchema-instance' AS xsi)
+    SELECT (SELECT 1 AS a, NULL AS b FOR XML RAW, ELEMENTS XSINIL, TYPE) AS x);
+GO
+ALTER FUNCTION forxml_ns_itvf_alter() RETURNS TABLE AS RETURN (
+    WITH XMLNAMESPACES('http://wrong.uri' AS xsi)
+    SELECT (SELECT 1 AS a, NULL AS b FOR XML RAW, ELEMENTS XSINIL, TYPE) AS x);
+GO
+SELECT x FROM forxml_ns_itvf_alter();
+GO
+DROP FUNCTION forxml_ns_itvf_alter;
+GO
