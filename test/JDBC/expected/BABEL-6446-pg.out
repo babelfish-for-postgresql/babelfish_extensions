@@ -1,16 +1,33 @@
 -- tsql
--- T-SQL set operation views read from the PostgreSQL endpoint, and
--- PostgreSQL-dialect statements that must keep PostgreSQL cast rules
+-- T-SQL set operation views read from the PostgreSQL endpoint, rebuilt from
+-- pg_get_viewdef, and PostgreSQL-dialect statements that keep PostgreSQL rules
 CREATE TABLE babel_6446_pg_t (vc varchar(100), nvc nvarchar(100), nc nchar(3), n numeric(10,2))
 GO
 INSERT INTO babel_6446_pg_t VALUES ('30','30','1',2.00), ('030','030','2',3.50), ('7','7','2',3.50)
 GO
 ~~ROW COUNT: 3~~
 
+CREATE TABLE babel_6446_pg_o (id int)
+GO
+INSERT INTO babel_6446_pg_o VALUES (1), (2)
+GO
+~~ROW COUNT: 2~~
+
 CREATE VIEW babel_6446_pg_v1 AS SELECT nc AS k FROM babel_6446_pg_t UNION SELECT n FROM babel_6446_pg_t
 GO
 CREATE VIEW babel_6446_pg_v2 AS
 SELECT vc AS k FROM babel_6446_pg_t GROUP BY vc UNION SELECT nvc FROM babel_6446_pg_t GROUP BY nvc UNION ALL SELECT 40
+GO
+-- three levels of set operations whose branches reference the outer query
+CREATE VIEW babel_6446_pg_v3 AS
+SELECT o.id, a.k FROM babel_6446_pg_o o CROSS APPLY
+  (SELECT vc AS k FROM babel_6446_pg_t WHERE o.id = 1 GROUP BY vc
+   UNION SELECT nvc FROM babel_6446_pg_t WHERE o.id = 1 GROUP BY nvc
+   UNION ALL (SELECT nc FROM babel_6446_pg_t WHERE o.id = 2 INTERSECT SELECT nc FROM babel_6446_pg_t)
+   UNION ALL SELECT 40) a
+GO
+-- a view over a nested set operation view
+CREATE VIEW babel_6446_pg_v4 AS SELECT k FROM babel_6446_pg_v2 UNION ALL SELECT CAST(5 AS bigint)
 GO
 SELECT * FROM babel_6446_pg_v1 ORDER BY 1
 GO
@@ -25,6 +42,30 @@ SELECT * FROM babel_6446_pg_v2 ORDER BY 1
 GO
 ~~START~~
 int
+7
+30
+30
+40
+~~END~~
+
+SELECT * FROM babel_6446_pg_v3 ORDER BY 1, 2
+GO
+~~START~~
+int#!#int
+1#!#7
+1#!#30
+1#!#30
+1#!#40
+2#!#1
+2#!#2
+2#!#40
+~~END~~
+
+SELECT * FROM babel_6446_pg_v4 ORDER BY 1
+GO
+~~START~~
+bigint
+5
 7
 30
 30
@@ -52,6 +93,88 @@ int4
 40
 ~~END~~
 
+SELECT * FROM master_dbo.babel_6446_pg_v3 ORDER BY 1, 2;
+GO
+~~START~~
+int4#!#int4
+1#!#7
+1#!#30
+1#!#30
+1#!#40
+2#!#1
+2#!#2
+2#!#40
+~~END~~
+
+SELECT pg_get_viewdef('master_dbo.babel_6446_pg_v2'::regclass);
+GO
+~~START~~
+text
+ SELECT (s.k)::integer AS k<newline>   FROM ( SELECT (s_1.k)::sys.nvarchar(100) AS k<newline>           FROM ( SELECT babel_6446_pg_t.vc AS k<newline>                   FROM master_dbo.babel_6446_pg_t<newline>                  GROUP BY babel_6446_pg_t.vc) s_1<newline>        UNION<newline>         SELECT babel_6446_pg_t.nvc<newline>           FROM master_dbo.babel_6446_pg_t<newline>          GROUP BY babel_6446_pg_t.nvc) s<newline>UNION ALL<newline> SELECT 40 AS k;
+~~END~~
+
+SELECT pg_get_viewdef('master_dbo.babel_6446_pg_v3'::regclass);
+GO
+~~START~~
+text
+ SELECT o.id,<newline>    a.k<newline>   FROM (master_dbo.babel_6446_pg_o o<newline>     CROSS JOIN LATERAL ( SELECT (s.k)::integer AS k<newline>           FROM ( SELECT (s_1.k)::sys.nvarchar(100) AS k<newline>                   FROM ( SELECT babel_6446_pg_t.vc AS k<newline>                           FROM master_dbo.babel_6446_pg_t<newline>                          WHERE (o.id = 1)<newline>                          GROUP BY babel_6446_pg_t.vc) s_1<newline>                UNION<newline>                 SELECT babel_6446_pg_t.nvc<newline>                   FROM master_dbo.babel_6446_pg_t<newline>                  WHERE (o.id = 1)<newline>                  GROUP BY babel_6446_pg_t.nvc) s<newline>        UNION ALL<newline>         SELECT (s.nc)::integer AS nc<newline>           FROM ( SELECT babel_6446_pg_t.nc<newline>                   FROM master_dbo.babel_6446_pg_t<newline>                  WHERE (o.id = 2)<newline>                INTERSECT<newline>                 SELECT babel_6446_pg_t.nc<newline>                   FROM master_dbo.babel_6446_pg_t) s<newline>        UNION ALL<newline>         SELECT 40) a);
+~~END~~
+
+-- rebuild the T-SQL views from their definitions as a restore does, and
+-- compare the rows with the original views
+SET babelfishpg_tsql.dump_restore = on;
+GO
+DO $$ BEGIN
+  EXECUTE format('CREATE VIEW master_dbo.babel_6446_pg_v2_rt AS %s', pg_get_viewdef('master_dbo.babel_6446_pg_v2'::regclass));
+  EXECUTE format('CREATE VIEW master_dbo.babel_6446_pg_v3_rt AS %s', pg_get_viewdef('master_dbo.babel_6446_pg_v3'::regclass));
+  EXECUTE format('CREATE VIEW master_dbo.babel_6446_pg_v4_rt AS %s', pg_get_viewdef('master_dbo.babel_6446_pg_v4'::regclass));
+END $$;
+GO
+RESET babelfishpg_tsql.dump_restore;
+GO
+SELECT (SELECT count(*) FROM ((SELECT * FROM master_dbo.babel_6446_pg_v2 EXCEPT ALL SELECT * FROM master_dbo.babel_6446_pg_v2_rt)
+        UNION ALL (SELECT * FROM master_dbo.babel_6446_pg_v2_rt EXCEPT ALL SELECT * FROM master_dbo.babel_6446_pg_v2)) d) AS v2_rows_differ,
+       (SELECT count(*) FROM ((SELECT * FROM master_dbo.babel_6446_pg_v3 EXCEPT ALL SELECT * FROM master_dbo.babel_6446_pg_v3_rt)
+        UNION ALL (SELECT * FROM master_dbo.babel_6446_pg_v3_rt EXCEPT ALL SELECT * FROM master_dbo.babel_6446_pg_v3)) d) AS v3_rows_differ,
+       (SELECT count(*) FROM ((SELECT * FROM master_dbo.babel_6446_pg_v4 EXCEPT ALL SELECT * FROM master_dbo.babel_6446_pg_v4_rt)
+        UNION ALL (SELECT * FROM master_dbo.babel_6446_pg_v4_rt EXCEPT ALL SELECT * FROM master_dbo.babel_6446_pg_v4)) d) AS v4_rows_differ;
+GO
+~~START~~
+int8#!#int8#!#int8
+0#!#0#!#0
+~~END~~
+
+SELECT c.relname, a.attname, format_type(a.atttypid, a.atttypmod) FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid
+WHERE c.relname LIKE 'babel_6446_pg_v_%' AND a.attnum > 0 ORDER BY 1, 2;
+GO
+~~START~~
+name#!#name#!#text
+babel_6446_pg_v1#!#k#!#numeric(10,2)
+babel_6446_pg_v2#!#k#!#integer
+babel_6446_pg_v2_rt#!#k#!#integer
+babel_6446_pg_v3#!#id#!#integer
+babel_6446_pg_v3#!#k#!#integer
+babel_6446_pg_v3_rt#!#id#!#integer
+babel_6446_pg_v3_rt#!#k#!#integer
+babel_6446_pg_v4#!#k#!#bigint
+babel_6446_pg_v4_rt#!#k#!#bigint
+~~END~~
+
+DROP VIEW master_dbo.babel_6446_pg_v2_rt, master_dbo.babel_6446_pg_v3_rt, master_dbo.babel_6446_pg_v4_rt;
+GO
+-- a PostgreSQL-dialect set operation view with mixed branch types
+CREATE VIEW master_dbo.babel_6446_pg_pgv AS SELECT 1 AS a UNION SELECT 1.5;
+GO
+SELECT * FROM master_dbo.babel_6446_pg_pgv ORDER BY 1;
+GO
+~~START~~
+numeric
+1
+1.5
+~~END~~
+
+DROP VIEW master_dbo.babel_6446_pg_pgv;
+GO
 -- PostgreSQL rules: these do not match
 SELECT '1'::sys.varchar(10) UNION SELECT 2::int;
 GO
@@ -94,9 +217,15 @@ DROP TABLE master_dbo.babel_6446_pg_i;
 GO
 
 -- tsql
+DROP VIEW babel_6446_pg_v4
+GO
+DROP VIEW babel_6446_pg_v3
+GO
 DROP VIEW babel_6446_pg_v2
 GO
 DROP VIEW babel_6446_pg_v1
+GO
+DROP TABLE babel_6446_pg_o
 GO
 DROP TABLE babel_6446_pg_t
 GO

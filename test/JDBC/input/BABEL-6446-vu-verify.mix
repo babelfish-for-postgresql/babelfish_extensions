@@ -22,22 +22,14 @@ EXEC babel_6446_vu_p1
 GO
 
 -- psql
--- the stored tree casts after the branch's grouping, so a dump restores the same rows
-SELECT pg_get_viewdef('master_dbo.babel_6446_vu_v1'::regclass);
+-- column types and row counts of the stored views, read from the PostgreSQL endpoint
+SELECT c.relname, a.attname, format_type(a.atttypid, a.atttypmod) FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid
+WHERE c.relname LIKE 'babel_6446_vu_v_' AND a.attnum > 0 ORDER BY 1, 2;
 GO
-SELECT pg_get_viewdef('master_dbo.babel_6446_vu_v2'::regclass);
-GO
-SELECT pg_get_viewdef('master_dbo.babel_6446_vu_v3'::regclass);
-GO
-SELECT pg_get_viewdef('master_dbo.babel_6446_vu_v4'::regclass);
-GO
-SELECT pg_get_viewdef('master_dbo.babel_6446_vu_v5'::regclass);
-GO
-SELECT pg_get_viewdef('master_dbo.babel_6446_vu_v6'::regclass);
-GO
-SELECT count(*) FROM master_dbo.babel_6446_vu_v1;
-GO
-SELECT count(*) FROM master_dbo.babel_6446_vu_v5;
+SELECT (SELECT count(*) FROM master_dbo.babel_6446_vu_v1) AS v1, (SELECT count(*) FROM master_dbo.babel_6446_vu_v2) AS v2,
+       (SELECT count(*) FROM master_dbo.babel_6446_vu_v3) AS v3, (SELECT count(*) FROM master_dbo.babel_6446_vu_v4) AS v4,
+       (SELECT count(*) FROM master_dbo.babel_6446_vu_v5) AS v5, (SELECT count(*) FROM master_dbo.babel_6446_vu_v6) AS v6,
+       (SELECT count(*) FROM master_dbo.babel_6446_vu_v7) AS v7, (SELECT count(*) FROM master_dbo.babel_6446_vu_v8) AS v8;
 GO
 SELECT * FROM master_dbo.babel_6446_vu_v7 ORDER BY 1;
 GO

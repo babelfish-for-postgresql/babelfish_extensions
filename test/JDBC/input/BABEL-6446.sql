@@ -146,3 +146,18 @@ SELECT v COLLATE Latin1_General_CS_AS AS k FROM #babel_6446_ci GROUP BY v COLLAT
 GO
 SELECT k, COUNT(*) AS n FROM (SELECT v AS k FROM #babel_6446_ci GROUP BY v UNION ALL SELECT N'z') u GROUP BY k ORDER BY 1
 GO
+
+-- prepared statements over a grouped branch whose type changes
+CREATE TABLE #babel_6446_p (vc varchar(100))
+GO
+INSERT INTO #babel_6446_p VALUES ('30'), ('030'), ('7'), ('30'), (NULL)
+GO
+DECLARE @h int
+EXEC sp_prepare @h OUTPUT, N'@p int', N'SELECT vc AS k FROM #babel_6446_p GROUP BY vc UNION ALL SELECT @p ORDER BY 1'
+EXEC sp_execute @h, 40
+EXEC sp_unprepare @h
+GO
+DECLARE @h int
+EXEC sp_prepexec @h OUTPUT, N'@p int', N'SELECT DISTINCT vc AS k FROM #babel_6446_p UNION SELECT @p ORDER BY 1', 40
+EXEC sp_unprepare @h
+GO

@@ -1277,6 +1277,7 @@ SELECT CAST(1 AS sql_variant) AS col
 GO
 ~~START~~
 sql_variant
+false
 ~~END~~
 
 

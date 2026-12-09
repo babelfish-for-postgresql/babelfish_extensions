@@ -559,3 +559,41 @@ b#!#1
 z#!#1
 ~~END~~
 
+
+-- prepared statements over a grouped branch whose type changes
+CREATE TABLE #babel_6446_p (vc varchar(100))
+GO
+INSERT INTO #babel_6446_p VALUES ('30'), ('030'), ('7'), ('30'), (NULL)
+GO
+~~ROW COUNT: 5~~
+
+DECLARE @h int
+EXEC sp_prepare @h OUTPUT, N'@p int', N'SELECT vc AS k FROM #babel_6446_p GROUP BY vc UNION ALL SELECT @p ORDER BY 1'
+EXEC sp_execute @h, 40
+EXEC sp_unprepare @h
+GO
+~~START~~
+int
+~~END~~
+
+~~START~~
+int
+<NULL>
+7
+30
+30
+40
+~~END~~
+
+DECLARE @h int
+EXEC sp_prepexec @h OUTPUT, N'@p int', N'SELECT DISTINCT vc AS k FROM #babel_6446_p UNION SELECT @p ORDER BY 1', 40
+EXEC sp_unprepare @h
+GO
+~~START~~
+int
+<NULL>
+7
+30
+40
+~~END~~
+
