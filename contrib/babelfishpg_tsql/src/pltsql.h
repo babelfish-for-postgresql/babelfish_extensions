@@ -2269,7 +2269,6 @@ extern void restrict_alter_table_stmt(AlterTableStmt *stmt);
 extern void restrict_rename_stmt(RenameStmt *rename_stmt);
 extern void restrict_alter_object_schema_stmt(AlterObjectSchemaStmt *altschstmt);
 extern void check_xmlnodes_column_usage(Query *query);
-extern void check_xmlnodes_column_usage_in_rewritten(Query *query);
 
 /*
  * Functions in pl_exec.c

@@ -427,6 +427,10 @@ go
 EXEC xml_nodes_col_p2
 go
 
+-- and again on every run
+EXEC xml_nodes_col_p2
+go
+
 DROP PROCEDURE xml_nodes_col_p2
 go
 
@@ -449,6 +453,241 @@ SELECT * FROM xml_nodes_col_v2 ORDER BY 1, 2
 go
 
 DROP VIEW xml_nodes_col_v2
+go
+
+-- bare column in grouping, sorting, windows, joins and comparisons: xml has
+-- no equality or ordering operator, so parse analysis rejects these first
+SELECT COUNT(*) FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C) GROUP BY T.C
+go
+
+SELECT DISTINCT T.C FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C)
+go
+
+SELECT s.id FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C) ORDER BY T.C
+go
+
+SELECT ROW_NUMBER() OVER (PARTITION BY T.C ORDER BY s.id) FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C)
+go
+
+SELECT ROW_NUMBER() OVER (ORDER BY T.C) FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C)
+go
+
+SELECT 1 FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS a(C) CROSS APPLY s.x.nodes('/Root/row') AS b(C) WHERE a.C = b.C
+go
+
+SELECT 1 FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS a(C) JOIN xml_nodes_col_t s2 ON a.C = s2.x
+go
+
+SELECT 1 FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C) WHERE T.C = '<row/>'
+go
+
+-- a conversion in the same clauses reaches the check
+SELECT DISTINCT CAST(T.C AS NVARCHAR(100)) FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C)
+go
+
+SELECT ROW_NUMBER() OVER (PARTITION BY CAST(T.C AS NVARCHAR(100)) ORDER BY s.id) FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C)
+go
+
+SELECT 1 FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS a(C) JOIN xml_nodes_col_t s2 ON CONVERT(NVARCHAR(100), a.C) = N'x'
+go
+
+-- FULL JOIN of two nodes() sources
+SELECT T.C FROM (xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C)) FULL JOIN (xml_nodes_col_t s2 CROSS APPLY s2.x.nodes('/Root/row') AS U(D)) ON s.id = s2.id
+go
+
+SELECT COUNT(*) FROM (xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C)) FULL JOIN (xml_nodes_col_t s2 CROSS APPLY s2.x.nodes('/Root/row') AS U(D)) ON 1 = 1 GROUP BY CAST(U.D AS NVARCHAR(100))
+go
+
+SELECT T.C.value('@id', 'int') AS a, U.D.value('@id', 'int') AS b
+FROM (xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C)) FULL JOIN (xml_nodes_col_t s2 CROSS APPLY s2.x.nodes('/Root/row') AS U(D))
+ON T.C.value('@id', 'int') = U.D.value('@id', 'int')
+ORDER BY 1, 2
+go
+
+-- two nodes() sources with only the second one misused: the message names it
+SELECT T.C.value('@id', 'int'), U.D FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C) CROSS APPLY s.x.nodes('/Root/row') AS U(D)
+go
+
+-- the column of a nodes() call on a nodes() column
+SELECT U.D FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C) CROSS APPLY T.C.nodes('name') AS U(D)
+go
+
+SELECT CAST(U.D AS NVARCHAR(100)) FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C) CROSS APPLY T.C.nodes('name') AS U(D)
+go
+
+-- NULL input
+DECLARE @x XML = NULL
+SELECT T.C FROM @x.nodes('/a') AS T(C)
+go
+
+DECLARE @x XML = NULL
+SELECT COUNT(*) AS cnt FROM @x.nodes('/a') AS T(C)
+go
+
+-- whole-row reference to the nodes() alias, FOR XML / FOR JSON AUTO and RAW
+SELECT T FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C)
+go
+
+SELECT T.C FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C) FOR XML AUTO
+go
+
+SELECT T.C FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C) FOR JSON AUTO
+go
+
+SELECT T.C FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C) FOR XML RAW
+go
+
+SELECT T.C.value('@id', 'int') AS id FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C) ORDER BY 1 FOR XML AUTO
+go
+
+SELECT T.C.value('@id', 'int') AS id FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C) ORDER BY 1 FOR JSON AUTO
+go
+
+-- assignment to a variable is not an explicit conversion
+DECLARE @m XML = '<r>1</r>', @v NVARCHAR(400) = N''
+SELECT @v += T.C FROM @m.nodes('/r') AS T(C)
+go
+
+DECLARE @m XML = '<r>1</r>', @v VARCHAR(MAX)
+SELECT @v = T.C FROM @m.nodes('/r') AS T(C)
+go
+
+DECLARE @m XML = '<r>1</r>', @v NVARCHAR(400)
+SELECT @v = CONCAT(T.C, N'') FROM @m.nodes('/r') AS T(C)
+go
+
+DECLARE @m XML = '<r>1</r>', @v NVARCHAR(400)
+SELECT @v = CAST(T.C AS NVARCHAR(10)) FROM @m.nodes('/r') AS T(C)
+go
+
+DECLARE @m XML = '<r>1</r>', @v NVARCHAR(400)
+UPDATE xml_nodes_col_t SET id = id, @v = T.C FROM xml_nodes_col_t CROSS APPLY @m.nodes('/r') AS T(C)
+go
+
+DECLARE @m XML = '<r>1</r>', @v NVARCHAR(400)
+UPDATE xml_nodes_col_t SET id = id, @v = T.C.value('.', 'nvarchar(10)') FROM xml_nodes_col_t CROSS APPLY @m.nodes('/r') AS T(C) WHERE xml_nodes_col_t.id = 1
+SELECT @v AS v
+go
+
+-- xml has no cast to int, so this fails before the check
+DECLARE @m XML = '<r>1</r>', @i INT
+SELECT @i = T.C FROM @m.nodes('/r') AS T(C)
+go
+
+-- the alias is reported in lower case
+DECLARE @m XML = '<r>1</r>'
+SELECT T.MyCol FROM @m.nodes('/r') AS T(MyCol)
+go
+
+-- each conversion family reports its target type, without length or precision
+DECLARE @m XML = '<r>1</r>'
+SELECT CONVERT(VARCHAR(20), T.C, 2) FROM @m.nodes('/r') AS T(C)
+go
+
+DECLARE @m XML = '<r>1</r>'
+SELECT CONVERT(VARCHAR(MAX), T.C) FROM @m.nodes('/r') AS T(C)
+go
+
+DECLARE @m XML = '<r>1</r>'
+SELECT CONVERT(DATETIME, T.C, 121) FROM @m.nodes('/r') AS T(C)
+go
+
+DECLARE @m XML = '<r>1</r>'
+SELECT CAST(T.C AS CHAR(5)) FROM @m.nodes('/r') AS T(C)
+go
+
+DECLARE @m XML = '<r>1</r>'
+SELECT TRY_CONVERT(DECIMAL(10,2), T.C) FROM @m.nodes('/r') AS T(C)
+go
+
+DECLARE @m XML = '<r>1</r>'
+SELECT TRY_CONVERT(MONEY, T.C) FROM @m.nodes('/r') AS T(C)
+go
+
+DECLARE @m XML = '<r>1</r>'
+SELECT TRY_CONVERT(DATE, T.C) FROM @m.nodes('/r') AS T(C)
+go
+
+DECLARE @m XML = '<r>1</r>'
+SELECT TRY_CONVERT(TIME, T.C) FROM @m.nodes('/r') AS T(C)
+go
+
+DECLARE @m XML = '<r>1</r>'
+SELECT TRY_CONVERT(VARBINARY(10), T.C) FROM @m.nodes('/r') AS T(C)
+go
+
+DECLARE @m XML = '<r>1</r>'
+SELECT TRY_CAST(T.C AS NUMERIC(5,1)) FROM @m.nodes('/r') AS T(C)
+go
+
+DECLARE @m XML = '<r>1</r>'
+SELECT TRY_CAST(T.C AS DATETIME2(3)) FROM @m.nodes('/r') AS T(C)
+go
+
+DECLARE @m XML = '<r>1</r>'
+SELECT TRY_CAST(CAST(T.C AS NVARCHAR(10)) AS DECIMAL(5,1)) FROM @m.nodes('/r') AS T(C)
+go
+
+-- OUTPUT ... INTO
+DECLARE @o TABLE (x XML)
+INSERT INTO xml_nodes_col_t (id, x) OUTPUT inserted.x INTO @o SELECT 5, T.C FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C)
+go
+
+-- OUTPUT ... INTO cannot name a nodes() alias yet, with or without a method
+DECLARE @o TABLE (x XML)
+UPDATE k SET k.id = k.id OUTPUT T.C INTO @o FROM xml_nodes_col_t k CROSS APPLY (SELECT x FROM xml_nodes_col_t WHERE id = 1) s CROSS APPLY s.x.nodes('/Root/row') AS T(C)
+go
+
+DECLARE @o TABLE (x XML)
+UPDATE k SET k.id = k.id OUTPUT T.C.query('.') INTO @o FROM xml_nodes_col_t k CROSS APPLY (SELECT x FROM xml_nodes_col_t WHERE id = 1) s CROSS APPLY s.x.nodes('/Root/row') AS T(C)
+go
+
+-- ALTER VIEW to a direct use fails and keeps the previous definition
+CREATE VIEW xml_nodes_col_v3 AS SELECT T.C.value('@id', 'int') AS id FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C)
+go
+
+ALTER VIEW xml_nodes_col_v3 AS SELECT T.C FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C)
+go
+
+SELECT * FROM xml_nodes_col_v3 ORDER BY 1
+go
+
+ALTER VIEW xml_nodes_col_v3 AS SELECT T.C.query('.') AS q FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C)
+go
+
+SELECT COUNT(*) AS cnt FROM xml_nodes_col_v3
+go
+
+ALTER VIEW xml_nodes_col_v3 AS SELECT CAST(T.C AS NVARCHAR(100)) AS c FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C)
+go
+
+SELECT COUNT(*) AS cnt FROM xml_nodes_col_v3
+go
+
+DROP VIEW xml_nodes_col_v3
+go
+
+-- nodes() needs a subquery, which constraints and computed columns do not allow
+CREATE TABLE xml_nodes_col_ck (x XML CHECK ((SELECT COUNT(*) FROM x.nodes('/a') AS T(C)) > 0))
+go
+
+CREATE TABLE xml_nodes_col_cc (x XML, c AS ((SELECT TOP 1 T.C.value('.', 'int') FROM x.nodes('/a') AS T(C))))
+go
+
+-- dynamic and prepared statements fail on every run
+DECLARE @m XML = '<r><i>1</i></r>'
+EXEC sp_executesql N'SELECT T.C FROM @p.nodes(''/r/i'') AS T(C)', N'@p XML', @m
+EXEC sp_executesql N'SELECT T.C FROM @p.nodes(''/r/i'') AS T(C)', N'@p XML', @m
+go
+
+DECLARE @h INT, @m XML = '<r><i>1</i></r>'
+EXEC sp_prepexec @h OUTPUT, N'@p XML', N'SELECT T.C FROM @p.nodes(''/r/i'') AS T(C)', @m
+go
+
+DECLARE @h INT, @m XML = '<r><i>1</i></r>'
+EXEC sp_prepexec @h OUTPUT, N'@p XML', N'SELECT T.C.value(''.'', ''int'') AS v FROM @p.nodes(''/r/i'') AS T(C)', @m
+EXEC sp_execute @h, @m
+EXEC sp_unprepare @h
 go
 
 DROP TABLE xml_nodes_col_t

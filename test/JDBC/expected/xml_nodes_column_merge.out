@@ -1,0 +1,144 @@
+-- tsql
+-- MERGE with the column returned by nodes(): direct use is rejected (493),
+-- methods are allowed
+CREATE TABLE xml_nodes_col_mt (id INT, x XML)
+go
+
+INSERT INTO xml_nodes_col_mt VALUES (1, '<Root><row id="1"><name>James</name></row></Root>')
+go
+~~ROW COUNT: 1~~
+
+
+-- psql
+ALTER SYSTEM SET babelfishpg_tsql.enable_tsql_merge = 'on';
+SELECT pg_reload_conf();
+go
+~~START~~
+bool
+t
+~~END~~
+
+
+SELECT pg_sleep(1);
+go
+~~START~~
+void
+
+~~END~~
+
+
+-- tsql
+-- source column inserted
+MERGE xml_nodes_col_mt AS d
+USING (SELECT 9 AS id, T.C AS c FROM xml_nodes_col_mt s CROSS APPLY s.x.nodes('/Root/row') AS T(C)) AS src ON d.id = src.id
+WHEN NOT MATCHED THEN INSERT (id, x) VALUES (src.id, src.c);
+go
+~~ERROR (Code: 493)~~
+
+~~ERROR (Message: The column 'c' that was returned from the nodes() method cannot be used directly. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+
+
+-- source column used in an update
+MERGE xml_nodes_col_mt AS d
+USING (SELECT 1 AS id, T.C AS c FROM xml_nodes_col_mt s CROSS APPLY s.x.nodes('/Root/row') AS T(C)) AS src ON d.id = src.id
+WHEN MATCHED THEN UPDATE SET x = src.c;
+go
+~~ERROR (Code: 493)~~
+
+~~ERROR (Message: The column 'c' that was returned from the nodes() method cannot be used directly. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+
+
+-- explicit conversion in the source
+MERGE xml_nodes_col_mt AS d
+USING (SELECT 1 AS id, CAST(T.C AS NVARCHAR(100)) AS c FROM xml_nodes_col_mt s CROSS APPLY s.x.nodes('/Root/row') AS T(C)) AS src ON d.id = src.id
+WHEN MATCHED THEN UPDATE SET x = src.c;
+go
+~~ERROR (Code: 525)~~
+
+~~ERROR (Message: The column that was returned from the nodes() method cannot be converted to the data type nvarchar. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+
+
+-- nodes() of a variable
+DECLARE @m XML = '<Root><row id="1"/></Root>'
+MERGE xml_nodes_col_mt AS d
+USING (SELECT 7 AS id, T.C AS c FROM @m.nodes('/Root/row') AS T(C)) AS src ON d.id = src.id
+WHEN NOT MATCHED THEN INSERT (id, x) VALUES (src.id, src.c);
+go
+~~ERROR (Code: 493)~~
+
+~~ERROR (Message: The column 'c' that was returned from the nodes() method cannot be used directly. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+
+
+-- nodes() as the MERGE source
+DECLARE @m XML = '<Root><row id="6"/></Root>'
+MERGE xml_nodes_col_mt AS d
+USING @m.nodes('/Root/row') AS T(C) ON d.id = T.C.value('@id', 'int')
+WHEN NOT MATCHED THEN INSERT (id, x) VALUES (6, T.C);
+go
+~~ERROR (Code: 493)~~
+
+~~ERROR (Message: The column 'c' that was returned from the nodes() method cannot be used directly. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+
+
+SELECT COUNT(*) AS cnt FROM xml_nodes_col_mt
+go
+~~START~~
+int
+1
+~~END~~
+
+
+-- allowed: methods of the column
+MERGE xml_nodes_col_mt AS d
+USING (SELECT 8 AS id, T.C.query('.') AS c FROM xml_nodes_col_mt s CROSS APPLY s.x.nodes('/Root/row') AS T(C)) AS src ON d.id = src.id
+WHEN NOT MATCHED THEN INSERT (id, x) VALUES (src.id, src.c);
+go
+~~ROW COUNT: 1~~
+
+
+DECLARE @m XML = '<Root><row id="5"/></Root>'
+MERGE xml_nodes_col_mt AS d
+USING @m.nodes('/Root/row') AS T(C) ON d.id = T.C.value('@id', 'int')
+WHEN NOT MATCHED THEN INSERT (id, x) VALUES (T.C.value('@id', 'int'), T.C.query('.'));
+go
+~~ROW COUNT: 1~~
+
+
+MERGE xml_nodes_col_mt AS d
+USING (SELECT 1 AS id, T.C.value('(name)[1]', 'varchar(20)') AS n FROM xml_nodes_col_mt s CROSS APPLY s.x.nodes('/Root/row') AS T(C) WHERE s.id = 1) AS src ON d.id = src.id
+WHEN MATCHED THEN UPDATE SET x = CAST('<n>' + src.n + '</n>' AS XML);
+go
+~~ROW COUNT: 1~~
+
+
+SELECT id, CAST(x AS NVARCHAR(200)) AS x FROM xml_nodes_col_mt ORDER BY id
+go
+~~START~~
+int#!#nvarchar
+1#!#<n>James</n>
+5#!#<row id="5"/>
+8#!#<row id="1"><name>James</name></row>
+~~END~~
+
+
+-- psql
+ALTER SYSTEM RESET babelfishpg_tsql.enable_tsql_merge;
+SELECT pg_reload_conf();
+go
+~~START~~
+bool
+t
+~~END~~
+
+
+SELECT pg_sleep(1);
+go
+~~START~~
+void
+
+~~END~~
+
+
+-- tsql
+DROP TABLE xml_nodes_col_mt
+go

@@ -75,7 +75,7 @@ SELECT CONVERT(VARCHAR(100), T.C) FROM @m.nodes('/Root/row') AS T(C)
 go
 ~~ERROR (Code: 525)~~
 
-~~ERROR (Message: The column that was returned from the nodes() method cannot be converted to the data type varchar(100). It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+~~ERROR (Message: The column that was returned from the nodes() method cannot be converted to the data type varchar. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
 
 
 DECLARE @m XML = '<Root><row id="1"/></Root>'
@@ -83,7 +83,7 @@ SELECT TRY_CAST(T.C AS NVARCHAR(10)) FROM @m.nodes('/Root/row') AS T(C)
 go
 ~~ERROR (Code: 525)~~
 
-~~ERROR (Message: The column that was returned from the nodes() method cannot be converted to the data type nvarchar(10). It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+~~ERROR (Message: The column that was returned from the nodes() method cannot be converted to the data type nvarchar. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
 
 
 DECLARE @m XML = '<Root><row id="1"/></Root>'
@@ -91,7 +91,7 @@ SELECT TRY_CONVERT(NVARCHAR(10), T.C) FROM @m.nodes('/Root/row') AS T(C)
 go
 ~~ERROR (Code: 525)~~
 
-~~ERROR (Message: The column that was returned from the nodes() method cannot be converted to the data type nvarchar(10). It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+~~ERROR (Message: The column that was returned from the nodes() method cannot be converted to the data type nvarchar. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
 
 
 DECLARE @m XML = '<Root><row id="1"/></Root>'
@@ -99,7 +99,7 @@ SELECT CAST(T.C AS NVARCHAR) FROM @m.nodes('/Root/row') AS T(C)
 go
 ~~ERROR (Code: 525)~~
 
-~~ERROR (Message: The column that was returned from the nodes() method cannot be converted to the data type nvarchar(30). It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+~~ERROR (Message: The column that was returned from the nodes() method cannot be converted to the data type nvarchar. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
 
 
 -- implicit conversion on assignment to a string column
@@ -184,7 +184,7 @@ SELECT CAST(T.C AS NVARCHAR(4000)) FROM xml_nodes_col_t s CROSS APPLY s.x.nodes(
 go
 ~~ERROR (Code: 525)~~
 
-~~ERROR (Message: The column that was returned from the nodes() method cannot be converted to the data type nvarchar(4000). It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+~~ERROR (Message: The column that was returned from the nodes() method cannot be converted to the data type nvarchar. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
 
 
 SELECT CONCAT(T.C, '') FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C) GROUP BY CONCAT(T.C, '')
@@ -198,21 +198,21 @@ SELECT COUNT(*) FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C
 go
 ~~ERROR (Code: 525)~~
 
-~~ERROR (Message: The column that was returned from the nodes() method cannot be converted to the data type nvarchar(100). It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+~~ERROR (Message: The column that was returned from the nodes() method cannot be converted to the data type nvarchar. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
 
 
 SELECT COUNT(*) FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C) GROUP BY s.id HAVING MAX(CAST(T.C AS NVARCHAR(10))) = 'x'
 go
 ~~ERROR (Code: 525)~~
 
-~~ERROR (Message: The column that was returned from the nodes() method cannot be converted to the data type nvarchar(10). It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+~~ERROR (Message: The column that was returned from the nodes() method cannot be converted to the data type nvarchar. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
 
 
 SELECT s.id FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C) ORDER BY CAST(T.C AS NVARCHAR(100))
 go
 ~~ERROR (Code: 525)~~
 
-~~ERROR (Message: The column that was returned from the nodes() method cannot be converted to the data type nvarchar(100). It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+~~ERROR (Message: The column that was returned from the nodes() method cannot be converted to the data type nvarchar. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
 
 
 SELECT COUNT(T.C) FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C)
@@ -234,7 +234,7 @@ SELECT CAST(CAST(T.C AS NVARCHAR(10)) AS INT) FROM xml_nodes_col_t s CROSS APPLY
 go
 ~~ERROR (Code: 525)~~
 
-~~ERROR (Message: The column that was returned from the nodes() method cannot be converted to the data type nvarchar(10). It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+~~ERROR (Message: The column that was returned from the nodes() method cannot be converted to the data type nvarchar. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
 
 
 -- SELECT INTO
@@ -320,9 +320,9 @@ DECLARE @m XML = '<r>1</r>'
 DECLARE @v NVARCHAR(400)
 SELECT @v = T.C FROM @m.nodes('/r') AS T(C)
 go
-~~ERROR (Code: 525)~~
+~~ERROR (Code: 493)~~
 
-~~ERROR (Message: The column that was returned from the nodes() method cannot be converted to the data type nvarchar(400). It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+~~ERROR (Message: The column 'c' that was returned from the nodes() method cannot be used directly. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
 
 
 DECLARE @m XML = '<r>1</r>'
@@ -452,7 +452,7 @@ SELECT CAST(T.C AS NVARCHAR(300)) FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('
 go
 ~~ERROR (Code: 525)~~
 
-~~ERROR (Message: The column that was returned from the nodes() method cannot be converted to the data type nvarchar(300). It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+~~ERROR (Message: The column that was returned from the nodes() method cannot be converted to the data type nvarchar. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
 
 
 SELECT T.C FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C) FOR XML PATH('r')
@@ -815,6 +815,14 @@ go
 ~~ERROR (Message: The column 'c' that was returned from the nodes() method cannot be used directly. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
 
 
+-- and again on every run
+EXEC xml_nodes_col_p2
+go
+~~ERROR (Code: 493)~~
+
+~~ERROR (Message: The column 'c' that was returned from the nodes() method cannot be used directly. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+
+
 DROP PROCEDURE xml_nodes_col_p2
 go
 
@@ -856,6 +864,491 @@ int#!#int
 
 DROP VIEW xml_nodes_col_v2
 go
+
+-- bare column in grouping, sorting, windows, joins and comparisons: xml has
+-- no equality or ordering operator, so parse analysis rejects these first
+SELECT COUNT(*) FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C) GROUP BY T.C
+go
+~~ERROR (Code: 306)~~
+
+~~ERROR (Message: could not identify an equality operator for type xml)~~
+
+
+SELECT DISTINCT T.C FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C)
+go
+~~ERROR (Code: 306)~~
+
+~~ERROR (Message: could not identify an equality operator for type xml)~~
+
+
+SELECT s.id FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C) ORDER BY T.C
+go
+~~ERROR (Code: 306)~~
+
+~~ERROR (Message: could not identify an ordering operator for type xml)~~
+
+
+SELECT ROW_NUMBER() OVER (PARTITION BY T.C ORDER BY s.id) FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C)
+go
+~~ERROR (Code: 306)~~
+
+~~ERROR (Message: could not identify an equality operator for type xml)~~
+
+
+SELECT ROW_NUMBER() OVER (ORDER BY T.C) FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C)
+go
+~~ERROR (Code: 306)~~
+
+~~ERROR (Message: could not identify an ordering operator for type xml)~~
+
+
+SELECT 1 FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS a(C) CROSS APPLY s.x.nodes('/Root/row') AS b(C) WHERE a.C = b.C
+go
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: operator does not exist: xml = xml)~~
+
+
+SELECT 1 FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS a(C) JOIN xml_nodes_col_t s2 ON a.C = s2.x
+go
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: operator does not exist: xml = xml)~~
+
+
+SELECT 1 FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C) WHERE T.C = '<row/>'
+go
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: operator does not exist: xml = unknown)~~
+
+
+-- a conversion in the same clauses reaches the check
+SELECT DISTINCT CAST(T.C AS NVARCHAR(100)) FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C)
+go
+~~ERROR (Code: 525)~~
+
+~~ERROR (Message: The column that was returned from the nodes() method cannot be converted to the data type nvarchar. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+
+
+SELECT ROW_NUMBER() OVER (PARTITION BY CAST(T.C AS NVARCHAR(100)) ORDER BY s.id) FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C)
+go
+~~ERROR (Code: 525)~~
+
+~~ERROR (Message: The column that was returned from the nodes() method cannot be converted to the data type nvarchar. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+
+
+SELECT 1 FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS a(C) JOIN xml_nodes_col_t s2 ON CONVERT(NVARCHAR(100), a.C) = N'x'
+go
+~~ERROR (Code: 525)~~
+
+~~ERROR (Message: The column that was returned from the nodes() method cannot be converted to the data type nvarchar. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+
+
+-- FULL JOIN of two nodes() sources
+SELECT T.C FROM (xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C)) FULL JOIN (xml_nodes_col_t s2 CROSS APPLY s2.x.nodes('/Root/row') AS U(D)) ON s.id = s2.id
+go
+~~ERROR (Code: 493)~~
+
+~~ERROR (Message: The column 'c' that was returned from the nodes() method cannot be used directly. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+
+
+SELECT COUNT(*) FROM (xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C)) FULL JOIN (xml_nodes_col_t s2 CROSS APPLY s2.x.nodes('/Root/row') AS U(D)) ON 1 = 1 GROUP BY CAST(U.D AS NVARCHAR(100))
+go
+~~ERROR (Code: 525)~~
+
+~~ERROR (Message: The column that was returned from the nodes() method cannot be converted to the data type nvarchar. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+
+
+SELECT T.C.value('@id', 'int') AS a, U.D.value('@id', 'int') AS b
+FROM (xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C)) FULL JOIN (xml_nodes_col_t s2 CROSS APPLY s2.x.nodes('/Root/row') AS U(D))
+ON T.C.value('@id', 'int') = U.D.value('@id', 'int')
+ORDER BY 1, 2
+go
+~~START~~
+int#!#int
+1#!#1
+2#!#2
+~~END~~
+
+
+-- two nodes() sources with only the second one misused: the message names it
+SELECT T.C.value('@id', 'int'), U.D FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C) CROSS APPLY s.x.nodes('/Root/row') AS U(D)
+go
+~~ERROR (Code: 493)~~
+
+~~ERROR (Message: The column 'd' that was returned from the nodes() method cannot be used directly. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+
+
+-- the column of a nodes() call on a nodes() column
+SELECT U.D FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C) CROSS APPLY T.C.nodes('name') AS U(D)
+go
+~~ERROR (Code: 493)~~
+
+~~ERROR (Message: The column 'd' that was returned from the nodes() method cannot be used directly. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+
+
+SELECT CAST(U.D AS NVARCHAR(100)) FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C) CROSS APPLY T.C.nodes('name') AS U(D)
+go
+~~ERROR (Code: 525)~~
+
+~~ERROR (Message: The column that was returned from the nodes() method cannot be converted to the data type nvarchar. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+
+
+-- NULL input
+DECLARE @x XML = NULL
+SELECT T.C FROM @x.nodes('/a') AS T(C)
+go
+~~ERROR (Code: 493)~~
+
+~~ERROR (Message: The column 'c' that was returned from the nodes() method cannot be used directly. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+
+
+DECLARE @x XML = NULL
+SELECT COUNT(*) AS cnt FROM @x.nodes('/a') AS T(C)
+go
+~~START~~
+int
+0
+~~END~~
+
+
+-- whole-row reference to the nodes() alias, FOR XML / FOR JSON AUTO and RAW
+SELECT T FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C)
+go
+~~ERROR (Code: 493)~~
+
+~~ERROR (Message: The column 'c' that was returned from the nodes() method cannot be used directly. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+
+
+SELECT T.C FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C) FOR XML AUTO
+go
+~~ERROR (Code: 493)~~
+
+~~ERROR (Message: The column 'c' that was returned from the nodes() method cannot be used directly. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+
+
+SELECT T.C FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C) FOR JSON AUTO
+go
+~~ERROR (Code: 493)~~
+
+~~ERROR (Message: The column 'c' that was returned from the nodes() method cannot be used directly. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+
+
+SELECT T.C FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C) FOR XML RAW
+go
+~~ERROR (Code: 493)~~
+
+~~ERROR (Message: The column 'c' that was returned from the nodes() method cannot be used directly. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+
+
+SELECT T.C.value('@id', 'int') AS id FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C) ORDER BY 1 FOR XML AUTO
+go
+~~START~~
+ntext
+<temp id="1"/><temp id="2"/>
+~~END~~
+
+
+SELECT T.C.value('@id', 'int') AS id FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C) ORDER BY 1 FOR JSON AUTO
+go
+~~START~~
+nvarchar
+[{"id": 1}, {"id": 2}]
+~~END~~
+
+
+-- assignment to a variable is not an explicit conversion
+DECLARE @m XML = '<r>1</r>', @v NVARCHAR(400) = N''
+SELECT @v += T.C FROM @m.nodes('/r') AS T(C)
+go
+~~ERROR (Code: 493)~~
+
+~~ERROR (Message: The column 'c' that was returned from the nodes() method cannot be used directly. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+
+
+DECLARE @m XML = '<r>1</r>', @v VARCHAR(MAX)
+SELECT @v = T.C FROM @m.nodes('/r') AS T(C)
+go
+~~ERROR (Code: 493)~~
+
+~~ERROR (Message: The column 'c' that was returned from the nodes() method cannot be used directly. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+
+
+DECLARE @m XML = '<r>1</r>', @v NVARCHAR(400)
+SELECT @v = CONCAT(T.C, N'') FROM @m.nodes('/r') AS T(C)
+go
+~~ERROR (Code: 493)~~
+
+~~ERROR (Message: The column 'c' that was returned from the nodes() method cannot be used directly. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+
+
+DECLARE @m XML = '<r>1</r>', @v NVARCHAR(400)
+SELECT @v = CAST(T.C AS NVARCHAR(10)) FROM @m.nodes('/r') AS T(C)
+go
+~~ERROR (Code: 525)~~
+
+~~ERROR (Message: The column that was returned from the nodes() method cannot be converted to the data type nvarchar. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+
+
+DECLARE @m XML = '<r>1</r>', @v NVARCHAR(400)
+UPDATE xml_nodes_col_t SET id = id, @v = T.C FROM xml_nodes_col_t CROSS APPLY @m.nodes('/r') AS T(C)
+go
+~~ERROR (Code: 493)~~
+
+~~ERROR (Message: The column 'c' that was returned from the nodes() method cannot be used directly. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+
+
+DECLARE @m XML = '<r>1</r>', @v NVARCHAR(400)
+UPDATE xml_nodes_col_t SET id = id, @v = T.C.value('.', 'nvarchar(10)') FROM xml_nodes_col_t CROSS APPLY @m.nodes('/r') AS T(C) WHERE xml_nodes_col_t.id = 1
+SELECT @v AS v
+go
+~~ROW COUNT: 1~~
+
+~~START~~
+nvarchar
+1
+~~END~~
+
+
+-- xml has no cast to int, so this fails before the check
+DECLARE @m XML = '<r>1</r>', @i INT
+SELECT @i = T.C FROM @m.nodes('/r') AS T(C)
+go
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: cannot cast type xml to integer)~~
+
+
+-- the alias is reported in lower case
+DECLARE @m XML = '<r>1</r>'
+SELECT T.MyCol FROM @m.nodes('/r') AS T(MyCol)
+go
+~~ERROR (Code: 493)~~
+
+~~ERROR (Message: The column 'mycol' that was returned from the nodes() method cannot be used directly. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+
+
+-- each conversion family reports its target type, without length or precision
+DECLARE @m XML = '<r>1</r>'
+SELECT CONVERT(VARCHAR(20), T.C, 2) FROM @m.nodes('/r') AS T(C)
+go
+~~ERROR (Code: 525)~~
+
+~~ERROR (Message: The column that was returned from the nodes() method cannot be converted to the data type varchar. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+
+
+DECLARE @m XML = '<r>1</r>'
+SELECT CONVERT(VARCHAR(MAX), T.C) FROM @m.nodes('/r') AS T(C)
+go
+~~ERROR (Code: 525)~~
+
+~~ERROR (Message: The column that was returned from the nodes() method cannot be converted to the data type varchar(max). It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+
+
+DECLARE @m XML = '<r>1</r>'
+SELECT CONVERT(DATETIME, T.C, 121) FROM @m.nodes('/r') AS T(C)
+go
+~~ERROR (Code: 525)~~
+
+~~ERROR (Message: The column that was returned from the nodes() method cannot be converted to the data type datetime. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+
+
+DECLARE @m XML = '<r>1</r>'
+SELECT CAST(T.C AS CHAR(5)) FROM @m.nodes('/r') AS T(C)
+go
+~~ERROR (Code: 525)~~
+
+~~ERROR (Message: The column that was returned from the nodes() method cannot be converted to the data type char. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+
+
+DECLARE @m XML = '<r>1</r>'
+SELECT TRY_CONVERT(DECIMAL(10,2), T.C) FROM @m.nodes('/r') AS T(C)
+go
+~~ERROR (Code: 525)~~
+
+~~ERROR (Message: The column that was returned from the nodes() method cannot be converted to the data type decimal. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+
+
+DECLARE @m XML = '<r>1</r>'
+SELECT TRY_CONVERT(MONEY, T.C) FROM @m.nodes('/r') AS T(C)
+go
+~~ERROR (Code: 525)~~
+
+~~ERROR (Message: The column that was returned from the nodes() method cannot be converted to the data type money. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+
+
+DECLARE @m XML = '<r>1</r>'
+SELECT TRY_CONVERT(DATE, T.C) FROM @m.nodes('/r') AS T(C)
+go
+~~ERROR (Code: 525)~~
+
+~~ERROR (Message: The column that was returned from the nodes() method cannot be converted to the data type date. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+
+
+DECLARE @m XML = '<r>1</r>'
+SELECT TRY_CONVERT(TIME, T.C) FROM @m.nodes('/r') AS T(C)
+go
+~~ERROR (Code: 525)~~
+
+~~ERROR (Message: The column that was returned from the nodes() method cannot be converted to the data type time. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+
+
+DECLARE @m XML = '<r>1</r>'
+SELECT TRY_CONVERT(VARBINARY(10), T.C) FROM @m.nodes('/r') AS T(C)
+go
+~~ERROR (Code: 525)~~
+
+~~ERROR (Message: The column that was returned from the nodes() method cannot be converted to the data type varbinary. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+
+
+DECLARE @m XML = '<r>1</r>'
+SELECT TRY_CAST(T.C AS NUMERIC(5,1)) FROM @m.nodes('/r') AS T(C)
+go
+~~ERROR (Code: 525)~~
+
+~~ERROR (Message: The column that was returned from the nodes() method cannot be converted to the data type numeric. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+
+
+DECLARE @m XML = '<r>1</r>'
+SELECT TRY_CAST(T.C AS DATETIME2(3)) FROM @m.nodes('/r') AS T(C)
+go
+~~ERROR (Code: 525)~~
+
+~~ERROR (Message: The column that was returned from the nodes() method cannot be converted to the data type datetime2. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+
+
+DECLARE @m XML = '<r>1</r>'
+SELECT TRY_CAST(CAST(T.C AS NVARCHAR(10)) AS DECIMAL(5,1)) FROM @m.nodes('/r') AS T(C)
+go
+~~ERROR (Code: 525)~~
+
+~~ERROR (Message: The column that was returned from the nodes() method cannot be converted to the data type nvarchar. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+
+
+-- OUTPUT ... INTO
+DECLARE @o TABLE (x XML)
+INSERT INTO xml_nodes_col_t (id, x) OUTPUT inserted.x INTO @o SELECT 5, T.C FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C)
+go
+~~ERROR (Code: 493)~~
+
+~~ERROR (Message: The column 'c' that was returned from the nodes() method cannot be used directly. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+
+
+-- OUTPUT ... INTO cannot name a nodes() alias yet, with or without a method
+DECLARE @o TABLE (x XML)
+UPDATE k SET k.id = k.id OUTPUT T.C INTO @o FROM xml_nodes_col_t k CROSS APPLY (SELECT x FROM xml_nodes_col_t WHERE id = 1) s CROSS APPLY s.x.nodes('/Root/row') AS T(C)
+go
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: missing FROM-clause entry for table "t")~~
+
+
+DECLARE @o TABLE (x XML)
+UPDATE k SET k.id = k.id OUTPUT T.C.query('.') INTO @o FROM xml_nodes_col_t k CROSS APPLY (SELECT x FROM xml_nodes_col_t WHERE id = 1) s CROSS APPLY s.x.nodes('/Root/row') AS T(C)
+go
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: missing FROM-clause entry for table "t")~~
+
+
+-- ALTER VIEW to a direct use fails and keeps the previous definition
+CREATE VIEW xml_nodes_col_v3 AS SELECT T.C.value('@id', 'int') AS id FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C)
+go
+
+ALTER VIEW xml_nodes_col_v3 AS SELECT T.C FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C)
+go
+~~ERROR (Code: 493)~~
+
+~~ERROR (Message: The column 'c' that was returned from the nodes() method cannot be used directly. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+
+
+SELECT * FROM xml_nodes_col_v3 ORDER BY 1
+go
+~~START~~
+int
+1
+2
+~~END~~
+
+
+ALTER VIEW xml_nodes_col_v3 AS SELECT T.C.query('.') AS q FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C)
+go
+
+SELECT COUNT(*) AS cnt FROM xml_nodes_col_v3
+go
+~~START~~
+int
+2
+~~END~~
+
+
+ALTER VIEW xml_nodes_col_v3 AS SELECT CAST(T.C AS NVARCHAR(100)) AS c FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C)
+go
+~~ERROR (Code: 525)~~
+
+~~ERROR (Message: The column that was returned from the nodes() method cannot be converted to the data type nvarchar. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+
+
+SELECT COUNT(*) AS cnt FROM xml_nodes_col_v3
+go
+~~START~~
+int
+2
+~~END~~
+
+
+DROP VIEW xml_nodes_col_v3
+go
+
+-- nodes() needs a subquery, which constraints and computed columns do not allow
+CREATE TABLE xml_nodes_col_ck (x XML CHECK ((SELECT COUNT(*) FROM x.nodes('/a') AS T(C)) > 0))
+go
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: cannot use subquery in check constraint)~~
+
+
+CREATE TABLE xml_nodes_col_cc (x XML, c AS ((SELECT TOP 1 T.C.value('.', 'int') FROM x.nodes('/a') AS T(C))))
+go
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: improper column name in CREATE/ALTER TABLE(too many dotted names): t.c)~~
+
+
+-- dynamic and prepared statements fail on every run
+DECLARE @m XML = '<r><i>1</i></r>'
+EXEC sp_executesql N'SELECT T.C FROM @p.nodes(''/r/i'') AS T(C)', N'@p XML', @m
+EXEC sp_executesql N'SELECT T.C FROM @p.nodes(''/r/i'') AS T(C)', N'@p XML', @m
+go
+~~ERROR (Code: 493)~~
+
+~~ERROR (Message: The column 'c' that was returned from the nodes() method cannot be used directly. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+
+
+DECLARE @h INT, @m XML = '<r><i>1</i></r>'
+EXEC sp_prepexec @h OUTPUT, N'@p XML', N'SELECT T.C FROM @p.nodes(''/r/i'') AS T(C)', @m
+go
+~~ERROR (Code: 493)~~
+
+~~ERROR (Message: The column 'c' that was returned from the nodes() method cannot be used directly. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+
+
+DECLARE @h INT, @m XML = '<r><i>1</i></r>'
+EXEC sp_prepexec @h OUTPUT, N'@p XML', N'SELECT T.C.value(''.'', ''int'') AS v FROM @p.nodes(''/r/i'') AS T(C)', @m
+EXEC sp_execute @h, @m
+EXEC sp_unprepare @h
+go
+~~START~~
+int
+1
+~~END~~
+
+~~START~~
+int
+1
+~~END~~
+
 
 DROP TABLE xml_nodes_col_t
 go
