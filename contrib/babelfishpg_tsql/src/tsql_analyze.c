@@ -451,15 +451,19 @@ static void
 fix_setop_node_types(ParseState *pstate, SetOperationStmt *op,
 					 SetOperationStmt *parent, bool recursive)
 {
-	List	   *tlists;
+	List	   *tlists = NIL;
 	List	   *types = NIL;
 	List	   *typmods = NIL;
 	List	   *colls = NIL;
 	List	   *groupClauses = NIL;
 	int			ncols = list_length(op->colTypes);
+	bool		takes_parent_type;
 
 	check_stack_depth();
-	tlists = get_setop_leaf_tlists(pstate, (Node *) op, NIL);
+	takes_parent_type = parent && op->op == SETOP_UNION &&
+		(op->all || (parent->op == SETOP_UNION && !parent->all));
+	if (!takes_parent_type)
+		tlists = get_setop_leaf_tlists(pstate, (Node *) op, NIL);
 
 	for (int i = 0; i < ncols; i++)
 	{
@@ -480,10 +484,7 @@ fix_setop_node_types(ParseState *pstate, SetOperationStmt *op,
 				untyped = false;
 		}
 
-		if (parent &&
-			(untyped ||
-			 (op->op == SETOP_UNION &&
-			  (op->all || (parent->op == SETOP_UNION && !parent->all)))))
+		if (takes_parent_type || (parent && untyped))
 		{
 			type = list_nth_oid(parent->colTypes, i);
 			typmod = list_nth_int(parent->colTypmods, i);
@@ -501,23 +502,32 @@ fix_setop_node_types(ParseState *pstate, SetOperationStmt *op,
 			foreach(lc, exprs)
 			{
 				Node	   *expr = (Node *) lfirst(lc);
-				Node	   *c;
+				Node	   *coerced_expr;
 
-				c = coerce_to_target_type(pstate, expr, exprType(expr),
-										  type, typmod, COERCION_IMPLICIT,
-										  COERCE_IMPLICIT_CAST, -1);
+				coerced_expr = coerce_to_target_type(pstate, expr,
+													 exprType(expr), type,
+													 typmod,
+													 COERCION_IMPLICIT,
+													 COERCE_IMPLICIT_CAST,
+													 -1);
 
-				coerced = lappend(coerced, c ? c : expr);
+				coerced = lappend(coerced,
+								  coerced_expr ? coerced_expr : expr);
 			}
 			coll = select_common_collation(pstate, coerced, false);
 		}
 
 		/* duplicate removal must use the operators of the node's type */
 		if (op->groupClauses)
-			groupClauses = lappend(groupClauses,
-								   type == list_nth_oid(op->colTypes, i) ?
-								   list_nth(op->groupClauses, i) :
-								   makeSortGroupClauseForSetOp(type, recursive));
+		{
+			Node	   *sgc;
+
+			if (type == list_nth_oid(op->colTypes, i))
+				sgc = list_nth(op->groupClauses, i);
+			else
+				sgc = (Node *) makeSortGroupClauseForSetOp(type, recursive);
+			groupClauses = lappend(groupClauses, sgc);
+		}
 
 		types = lappend_oid(types, type);
 		typmods = lappend_int(typmods, typmod);
@@ -567,22 +577,21 @@ fix_setop_typmods(ParseState *pstate, Query *qry)
 		Var		   *var = (Var *) tle->expr;
 
 		Assert(IsA(var, Var));
-		tle->expr = (Expr *) makeVar(var->varno, var->varattno, lfirst_oid(typl),
-									 lfirst_int(typmodl), lfirst_oid(colll), 0);
+		tle->expr = (Expr *) makeVar(var->varno, var->varattno,
+									 lfirst_oid(typl), lfirst_int(typmodl),
+									 lfirst_oid(colll), 0);
 	}
 }
 
-/* 
- * This hook is called for set operations after the tree has been analyzed
- * and before any ORDER BYs are handled
- * 
- * First, all target lists are re-processed to reflect the 
- * correct types and typmods
- * 
- * To support sort clauses with table names and aliases, we moved the sortclause
- * into the leftmost select in pre_transform_setop_tree. Now, rebuild
- * the sort clause using column index numbers. This will ensure the correct
- * sort operators are used if the column's type has changed.
+/*
+ * pre_transform_setop_sort_clause_hook: called for a T-SQL set operation after
+ * its tree has been analyzed and before its ORDER BY is.
+ *
+ * T-SQL resolves ORDER BY names against the leftmost SELECT, so
+ * pre_transform_setop_tree moved the sort clause into that leaf. Here the
+ * sort clause is rebuilt with column numbers and taken off the leaf. Then
+ * fix_setop_typmods sets the T-SQL types of the tree; it runs last so that
+ * the moved ORDER BY does not count as the leftmost leaf's own sort key.
  */
 void 
 pre_transform_setop_sort_clause(ParseState *pstate, Query *qry, List *sortClause, Query *leftmostQuery)
@@ -693,7 +702,10 @@ tsql_setop_child_tlist(PlannerInfo *root, List *colTypes,
 									 refnames_tlist, trivial_tlist);
 
 	op = find_setop_by_coltypes(root->parse->setOperations, colTypes);
-	if (!op || list_length(op->colTypmods) != list_length(tlist))
+	if (!op ||
+		list_length(op->colTypes) != list_length(tlist) ||
+		list_length(op->colTypmods) != list_length(tlist) ||
+		list_length(op->colCollations) != list_length(tlist))
 		return tlist;
 
 	forfour(lc, tlist, typl, op->colTypes, typmodl, op->colTypmods,
@@ -1017,7 +1029,7 @@ tsql_deparse_setop_query(Query *query)
 
 	if (prev_deparse_setop_query_hook)
 		query = (*prev_deparse_setop_query_hook) (query);
-	if (query->setOperations == NULL)
+	if (query == NULL || query->setOperations == NULL)
 		return query;
 
 	query = copyObject(query);
