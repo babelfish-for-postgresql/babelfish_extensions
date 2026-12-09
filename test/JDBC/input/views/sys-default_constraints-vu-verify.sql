@@ -61,7 +61,7 @@ GO
 SELECT COUNT(*) FROM sys.all_objects WHERE type = 'D' AND parent_object_id = OBJECT_ID('sys_default_constraints_vu_verify_nodef');
 GO
 
--- BABEL-6221 / BABEL-6256: ALTER TABLE ... DROP CONSTRAINT <name> of a DEFAULT constraint
+-- ALTER TABLE ... DROP CONSTRAINT <name> of a DEFAULT constraint
 
 -- A DEFAULT named in -vu-prepare may come from a version before the fix, which
 -- kept no name; it can always be dropped by the name sys.default_constraints shows
@@ -72,7 +72,7 @@ GO
 SELECT COUNT(*) FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('sys_default_constraints_vu_prepare_t1');
 GO
 
--- BABEL-6221 repro: ALTER TABLE ... ADD CONSTRAINT <name> DEFAULT ... FOR, dropped by name
+-- ALTER TABLE ... ADD CONSTRAINT <name> DEFAULT ... FOR, dropped by name
 CREATE TABLE babel_6221_mytab (a INT PRIMARY KEY, b INT);
 GO
 
@@ -98,7 +98,7 @@ GO
 ALTER TABLE babel_6221_mytab DROP CONSTRAINT IF EXISTS DF_babel_6221_mytab;
 GO
 
--- BABEL-6256 repro: column-level CONSTRAINT <name> DEFAULT in CREATE TABLE
+-- column-level CONSTRAINT <name> DEFAULT in CREATE TABLE
 CREATE TABLE babel_6221_t1 (col1 INT CONSTRAINT babel_6221_c DEFAULT 0, col2 INT);
 GO
 
