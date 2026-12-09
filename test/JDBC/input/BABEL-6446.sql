@@ -82,3 +82,37 @@ INSERT INTO #babel_6446_ins SELECT vc FROM #babel_6446_s GROUP BY vc UNION ALL S
 GO
 SELECT k FROM #babel_6446_ins ORDER BY 1
 GO
+
+CREATE TABLE #babel_6446_o (id int)
+GO
+INSERT INTO #babel_6446_o VALUES (1), (2)
+GO
+-- nested set operations: each inner node removes duplicates in its own type
+SELECT vc AS k FROM #babel_6446_s GROUP BY vc UNION SELECT nvc FROM #babel_6446_s GROUP BY nvc UNION ALL SELECT 40 ORDER BY 1
+GO
+SELECT vc AS k FROM #babel_6446_s GROUP BY vc UNION SELECT c FROM #babel_6446_s GROUP BY c EXCEPT SELECT 7 ORDER BY 1
+GO
+SELECT CAST(40.5 AS float) AS k UNION ALL (SELECT vc FROM #babel_6446_s GROUP BY vc UNION SELECT nvc FROM #babel_6446_s GROUP BY nvc) ORDER BY 1
+GO
+-- a UNION chain is one node
+SELECT col FROM (SELECT CAST(0 AS bit) AS col UNION SELECT CAST(100 AS int) UNION SELECT CAST(1 AS sql_variant)) t ORDER BY col
+GO
+-- branch that references an outer column
+SELECT o.id, (SELECT COUNT(*) FROM (SELECT vc AS k FROM #babel_6446_s s WHERE o.id = 1 GROUP BY vc UNION ALL SELECT 40) u) AS n
+FROM #babel_6446_o o ORDER BY 1
+GO
+SELECT o.id, a.k FROM #babel_6446_o o CROSS APPLY
+  (SELECT vc AS k FROM #babel_6446_s WHERE vc IS NOT NULL AND o.id = 2 GROUP BY vc UNION ALL SELECT 40) a ORDER BY 1, 2
+GO
+-- CTE, derived table, table alias, sp_executesql
+WITH cte AS (SELECT a.vc AS k FROM #babel_6446_s AS a GROUP BY a.vc UNION ALL SELECT 40)
+SELECT k FROM cte ORDER BY 1
+GO
+SELECT d.k FROM (SELECT DISTINCT a.nvc AS k FROM #babel_6446_s a UNION SELECT 40) d ORDER BY 1
+GO
+EXEC sp_executesql N'SELECT vc AS k FROM #babel_6446_s GROUP BY vc UNION ALL SELECT @p ORDER BY 1', N'@p int', @p = 40
+GO
+-- type change in one branch and a length change in another
+SELECT '[' + CAST(k AS varchar(20)) + ']' AS cat FROM
+  (SELECT c5 AS k FROM #babel_6446_c GROUP BY c5 UNION ALL SELECT c10 FROM #babel_6446_c UNION ALL SELECT vc3 FROM #babel_6446_c GROUP BY vc3) u ORDER BY 1
+GO
