@@ -63,10 +63,15 @@ int#!#int
 -- the wanted name of the second table's PK is taken, so that one is skipped
 DO $$ BEGIN EXECUTE (SELECT format('CREATE SEQUENCE %I.%I', nsp, want) FROM sprnrep6257_idx WHERE tbl = 'sprnrep6257_b'); END $$;
 GO
--- its WARNING names the physical schema, which differs between migration modes
+-- its WARNING names the physical schema, which differs between migration modes,
+-- and is expected here, so keep it out of the client output and the server log
 SET client_min_messages TO error;
 GO
+SET log_min_messages TO error;
+GO
 CALL sys.babelfish_repair_constraint_index_names();
+GO
+RESET log_min_messages;
 GO
 RESET client_min_messages;
 GO
