@@ -1418,11 +1418,12 @@ xml_method_namespace_array(antlr4::ParserRuleContext *ctx,
  *
  * A direct element constructor is checked too: the prefixes of its element
  * and attribute names, and the enclosed expressions ({...}) in its attribute
- * values and content. Its text holds no prefix. A constructor's xmlns:p
- * attribute binds p within it; once the query has a constructor, every
- * xmlns:p anywhere in it counts as bound, which can only accept more than
- * T-SQL does, never less. Something that starts like a constructor but does
- * not parse as one ends the check.
+ * values and content. Its text, and comment and PI constructors, hold no
+ * prefix. A constructor's xmlns:p attribute binds p within it; once the
+ * query has a constructor, every xmlns:p anywhere in it (even in a literal
+ * or a comment) counts as bound, which can only accept more than T-SQL
+ * does, never less. Something that starts like a constructor but does not
+ * parse as one ends the check.
  */
 static void
 check_xquery_prefixes(const std::string &xq,
@@ -1500,6 +1501,26 @@ check_xquery_prefixes(const std::string &xq,
 
 	std::function<size_t(size_t, bool)> scan_expr;
 	std::function<size_t(size_t)> scan_ctor;
+
+	/*
+	 * A comment, CDATA section or processing instruction at k, whose content
+	 * is text: returns the position after it, 'stop' if it is not closed, or
+	 * k if there is none at k.
+	 */
+	auto skip_markup = [&](size_t k) -> size_t {
+		const char *close;
+
+		if (xq.compare(k, 4, "<!--") == 0)
+			close = "-->";
+		else if (xq.compare(k, 9, "<![CDATA[") == 0)
+			close = "]]>";
+		else if (xq.compare(k, 2, "<?") == 0)
+			close = "?>";
+		else
+			return k;
+		k = xq.find(close, k + 2);
+		return (k == stop) ? stop : k + strlen(close);
+	};
 
 	/*
 	 * The attributes of a start tag from k: returns the position of its '>'
@@ -1585,18 +1606,10 @@ check_xquery_prefixes(const std::string &xq,
 				nesting--;
 				return (k == stop) ? stop : k + 1;
 			}
-			if (xq.compare(k, 4, "<!--") == 0 ||
-				xq.compare(k, 9, "<![CDATA[") == 0 ||
-				xq.compare(k, 2, "<?") == 0)
-			{
-				const char *close = (at(k + 1) == '?') ? "?>" :
-					(at(k + 2) == '-') ? "-->" : "]]>";
+			size_t		m = skip_markup(k);
 
-				k = xq.find(close, k + 2);
-				if (k == stop)
-					return stop;
-				k += strlen(close);
-			}
+			if (m != k)
+				k = m;
 			else if (at(k) == '<' && name_start(at(k + 1)))
 				k = scan_ctor(k);
 			else if ((at(k) == '{' || at(k) == '}') && at(k + 1) == at(k))
@@ -1626,7 +1639,26 @@ check_xquery_prefixes(const std::string &xq,
 		while (i < n)
 		{
 			unsigned char c = at(i);
+			size_t		m = skip_markup(i);
 
+			if (m != i)
+			{
+				/* a comment or PI constructor; neither is a comparison */
+				if (m == stop)
+					return stop;
+				i = m;
+				last = ')';
+				after_keyword = false;
+				continue;
+			}
+			if (c == '<' && at(i + 1) == '<')
+			{
+				/* the << operator */
+				i += 2;
+				last = '<';
+				after_keyword = false;
+				continue;
+			}
 			if (c == '<' && name_start(at(i + 1)) &&
 				(after_keyword ||
 				 !(last != '\0' && (name_char((unsigned char) last) ||
@@ -1686,7 +1718,13 @@ check_xquery_prefixes(const std::string &xq,
 				std::string name = xq.substr(i, end - i);
 
 				if (at(end) == ':' && at(end + 1) == ':')
+				{
+					/* an axis: the name after it is a name test */
 					i = end + 2;
+					last = ':';
+					after_keyword = false;
+					continue;
+				}
 				else if (at(end) == ':' &&
 						 (name_start(at(end + 1)) || at(end + 1) == '*'))
 				{
