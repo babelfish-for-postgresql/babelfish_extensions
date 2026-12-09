@@ -705,4 +705,5 @@ exec_tvf_named_args
 sp_helpdb-upgrade
 sysdatabases-wrapper-deps
 sys-rand
+alter-table-alter-column-collate
 GROUPING_ID
