@@ -2386,3 +2386,88 @@ WITH XMLNAMESPACES('urn:a''b' AS p)
 SELECT @x.exist('/r/p:n') AS e, @x.value('(/r/p:n)[1]', 'INT') AS v,
        @x.exist('declare namespace q = "urn:a''b"; /r/q:n') AS e_prolog;
 GO
+-- ============================================
+-- SECTION 49: Prefixes with a default element namespace prolog and in
+-- direct element constructors
+-- Babelfish cannot evaluate "declare default element namespace" or a
+-- direct constructor (XPath 1.0 has neither), so those queries raise
+-- "invalid XPath expression" where T-SQL returns a result. An undeclared
+-- prefix in them is still reported as T-SQL does, also at CREATE.
+-- ============================================
+-- 49.1 A default element namespace prolog (T-SQL 1)
+DECLARE @x XML = '<r xmlns="urn:a"><n>5</n></r>';
+SELECT @x.exist('declare default element namespace "urn:a"; /r/n') AS e;
+GO
+-- 49.2 After it, an undeclared prefix under each method (T-SQL 2229 each)
+DECLARE @x XML = '<r/>';
+SELECT @x.exist('declare default element namespace "urn:a"; /r/zz:n') AS e;
+GO
+DECLARE @x XML = '<r/>';
+SELECT @x.value('declare default element namespace "urn:a"; count(/r/zz:n)', 'INT') AS v;
+GO
+DECLARE @x XML = '<r/>';
+SELECT @x.query('declare default element namespace "urn:a"; /r/zz:n') AS q;
+GO
+DECLARE @x XML = '<r/>';
+SELECT COUNT(*) AS n FROM @x.nodes('declare default element namespace "urn:a"; /r/zz:n') AS t(c);
+GO
+-- 49.3 An undeclared prefix in an attribute value template, in element
+-- content and after a constructor (T-SQL 2229 each)
+DECLARE @x XML = '<r/>';
+SELECT @x.query('<a b="{/r/zz:n}"/>') AS q;
+GO
+DECLARE @x XML = '<r/>';
+SELECT @x.query('<a><b>{/r/zz:n}</b></a>') AS q;
+GO
+DECLARE @x XML = '<r/>';
+SELECT @x.query('(<a/>, /r/zz:n)') AS q;
+GO
+DECLARE @x XML = '<r/>';
+SELECT @x.exist('<a b="{/r/zz:n}"/>') AS e;
+GO
+DECLARE @x XML = '<r/>';
+SELECT @x.value('string((<a b="{/r/zz:n}"/>)/@b)', 'VARCHAR(10)') AS v;
+GO
+DECLARE @x XML = '<r/>';
+SELECT COUNT(*) AS n FROM @x.nodes('(<a/>, /r/zz:n)') AS t(c);
+GO
+-- 49.4 The same in a procedure is rejected at CREATE (T-SQL 2229), so
+-- the DROP finds nothing
+CREATE PROCEDURE xmlns_methods_ctor_proc AS
+SELECT CAST('<r/>' AS XML).query('<a b="{/r/zz:n}"/>') AS q;
+GO
+DROP PROCEDURE IF EXISTS xmlns_methods_ctor_proc;
+GO
+-- 49.5 An undeclared prefix on a constructor's element or attribute name
+-- (T-SQL 2284 each)
+SELECT CAST('<r/>' AS XML).query('<zz:a/>') AS q;
+GO
+SELECT CAST('<r/>' AS XML).query('<a zz:b="1"/>') AS q;
+GO
+-- 49.6 Text, literal attribute values, escaped braces, comments and a
+-- prefix the constructor binds itself hold no unbound prefix. T-SQL
+-- returns the constructed XML for each, and a procedure with one is created
+SELECT CAST('<r/>' AS XML).query('<a b="zz:x">zz:y</a>') AS q;
+GO
+SELECT CAST('<r/>' AS XML).query('<a b="{{zz:x}}">{{zz:y}}<!-- zz:z --></a>') AS q;
+GO
+SELECT CAST('<r/>' AS XML).query('<zz:a xmlns:zz="urn:z"><b c="{count(/r/zz:n)}"/></zz:a>') AS q;
+GO
+CREATE PROCEDURE xmlns_methods_ctor_text AS
+SELECT CAST('<r/>' AS XML).query('<a>zz:x</a>') AS q;
+GO
+DROP PROCEDURE xmlns_methods_ctor_text;
+GO
+-- 49.7 A comparison after a step named like an operator (div): an
+-- undeclared prefix behind it is reported (T-SQL 2229 each), and a declared
+-- one evaluates (T-SQL 1)
+DECLARE @x XML = '<r/>';
+SELECT @x.exist('/r[false() and div<zz:n]') AS e;
+GO
+DECLARE @x XML = '<r/>';
+SELECT @x.exist('/r/div <zz:n') AS e;
+GO
+DECLARE @x XML = '<r xmlns:p="urn:p"><div>1</div><p:n>2</p:n></r>';
+WITH XMLNAMESPACES('urn:p' AS p)
+SELECT @x.exist('/r[div<p:n]') AS e;
+GO
