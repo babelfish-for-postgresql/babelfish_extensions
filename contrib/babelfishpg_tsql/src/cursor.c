@@ -1543,11 +1543,11 @@ execute_sp_cursoropen_common(int *stmt_handle, int *cursor_handle, const char *s
 			PG_FINALLY();
 			{
 				pltsql_preparing_xml_namespace_decls = save_decls;
+				if (xml_namespace_decls)
+					pfree(xml_namespace_decls);
 			}
 			PG_END_TRY();
 		}
-		if (xml_namespace_decls)
-			pfree(xml_namespace_decls);
 		if (plan == NULL)
 			return 1;			/* procedure failed */
 		/* Free memory if tsql_stmt is not null */

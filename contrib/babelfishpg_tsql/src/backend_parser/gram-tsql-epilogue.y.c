@@ -1975,11 +1975,19 @@ TsqlForXMLMakeFuncCall(TSQL_ForClause *forclause)
 		PLtsql_execstate *estate = get_current_tsql_estate();
 		char	   *ns_decls = NULL;
 
+		/*
+		 * A NULL pltsql_preparing_xml_namespace_decls means the query being
+		 * prepared has no declarations of its own (or none is being
+		 * prepared), so those of the executing statement apply. They come
+		 * through a global, not the parser setup hook, because SPI calls the
+		 * hook only for parse analysis, after this raw parse.
+		 */
 		if (pltsql_preparing_xml_namespace_decls)
 			ns_decls = (char *) pltsql_preparing_xml_namespace_decls;
 		else if (estate && estate->err_stmt &&
 				 estate->err_stmt->cmd_type == PLTSQL_STMT_EXECSQL)
-			ns_decls = ((PLtsql_stmt_execsql *) estate->err_stmt)->xml_namespace_decls;
+			ns_decls = ((PLtsql_stmt_execsql *)
+						estate->err_stmt)->xml_namespace_decls;
 		else if (estate && estate->err_stmt &&
 				 estate->err_stmt->cmd_type == PLTSQL_STMT_RETURN_QUERY)
 			ns_decls = ((PLtsql_stmt_return_query *)
