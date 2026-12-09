@@ -94,42 +94,42 @@ SELECT pg_get_viewdef('master_dbo.babel_6446_vu_v1'::regclass);
 GO
 ~~START~~
 text
- SELECT ("*SELECT* 1_1".k)::integer AS k<newline>   FROM ( SELECT babel_6446_vu_s.vc AS k<newline>           FROM master_dbo.babel_6446_vu_s<newline>          GROUP BY babel_6446_vu_s.vc) "*SELECT* 1_1"<newline>UNION ALL<newline> SELECT 40 AS k;
+ SELECT (s.k)::integer AS k<newline>   FROM ( SELECT babel_6446_vu_s.vc AS k<newline>           FROM master_dbo.babel_6446_vu_s<newline>          GROUP BY babel_6446_vu_s.vc) s<newline>UNION ALL<newline> SELECT 40 AS k;
 ~~END~~
 
 SELECT pg_get_viewdef('master_dbo.babel_6446_vu_v2'::regclass);
 GO
 ~~START~~
 text
- SELECT ("*SELECT* 1_1".k)::integer AS k<newline>   FROM ( SELECT DISTINCT babel_6446_vu_s.nvc AS k<newline>           FROM master_dbo.babel_6446_vu_s) "*SELECT* 1_1"<newline>UNION ALL<newline> SELECT 40 AS k;
+ SELECT (s.k)::integer AS k<newline>   FROM ( SELECT DISTINCT babel_6446_vu_s.nvc AS k<newline>           FROM master_dbo.babel_6446_vu_s) s<newline>UNION ALL<newline> SELECT 40 AS k;
 ~~END~~
 
 SELECT pg_get_viewdef('master_dbo.babel_6446_vu_v3'::regclass);
 GO
 ~~START~~
 text
- SELECT ("*SELECT* 1_1".k)::integer AS k,<newline>    "*SELECT* 1_1".n<newline>   FROM ( SELECT babel_6446_vu_s.c AS k,<newline>            sys.count(*) AS n<newline>           FROM master_dbo.babel_6446_vu_s<newline>          GROUP BY babel_6446_vu_s.c) "*SELECT* 1_1"<newline>UNION ALL<newline> SELECT 40 AS k,<newline>    0 AS n;
+ SELECT (s.k)::integer AS k,<newline>    s.n<newline>   FROM ( SELECT babel_6446_vu_s.c AS k,<newline>            sys.count(*) AS n<newline>           FROM master_dbo.babel_6446_vu_s<newline>          GROUP BY babel_6446_vu_s.c) s<newline>UNION ALL<newline> SELECT 40 AS k,<newline>    0 AS n;
 ~~END~~
 
 SELECT pg_get_viewdef('master_dbo.babel_6446_vu_v4'::regclass);
 GO
 ~~START~~
 text
- SELECT 40 AS k<newline>UNION ALL<newline> SELECT ("*SELECT* 2_1".vc)::integer AS k<newline>   FROM ( SELECT babel_6446_vu_s.vc<newline>           FROM master_dbo.babel_6446_vu_s<newline>          ORDER BY babel_6446_vu_s.vc NULLS FIRST<newline>         LIMIT 3) "*SELECT* 2_1";
+ SELECT 40 AS k<newline>UNION ALL<newline> SELECT (s.vc)::integer AS k<newline>   FROM ( SELECT babel_6446_vu_s.vc<newline>           FROM master_dbo.babel_6446_vu_s<newline>          ORDER BY babel_6446_vu_s.vc NULLS FIRST<newline>         LIMIT 3) s;
 ~~END~~
 
 SELECT pg_get_viewdef('master_dbo.babel_6446_vu_v5'::regclass);
 GO
 ~~START~~
 text
- SELECT ("*SELECT* 1_1".k)::numeric(4,1) AS k,<newline>    "*SELECT* 1_1".n<newline>   FROM ( SELECT babel_6446_vu_n.i AS k,<newline>            sys.count(*) AS n<newline>           FROM master_dbo.babel_6446_vu_n<newline>          GROUP BY babel_6446_vu_n.i) "*SELECT* 1_1"<newline>UNION<newline> SELECT 3.5::numeric(4,1) AS k,<newline>    1 AS n;
+ SELECT (s.k)::numeric(4,1) AS k,<newline>    s.n<newline>   FROM ( SELECT babel_6446_vu_n.i AS k,<newline>            sys.count(*) AS n<newline>           FROM master_dbo.babel_6446_vu_n<newline>          GROUP BY babel_6446_vu_n.i) s<newline>UNION<newline> SELECT 3.5::numeric(4,1) AS k,<newline>    1 AS n;
 ~~END~~
 
 SELECT pg_get_viewdef('master_dbo.babel_6446_vu_v6'::regclass);
 GO
 ~~START~~
 text
- SELECT babel_6446_vu_s.vc AS k<newline>   FROM master_dbo.babel_6446_vu_s<newline>  GROUP BY babel_6446_vu_s.vc<newline>UNION ALL<newline> SELECT (40.5)::double precision AS k;
+ SELECT (s.k)::double precision AS k<newline>   FROM ( SELECT babel_6446_vu_s.vc AS k<newline>           FROM master_dbo.babel_6446_vu_s<newline>          GROUP BY babel_6446_vu_s.vc) s<newline>UNION ALL<newline> SELECT (40.5)::double precision AS k;
 ~~END~~
 
 SELECT count(*) FROM master_dbo.babel_6446_vu_v1;
