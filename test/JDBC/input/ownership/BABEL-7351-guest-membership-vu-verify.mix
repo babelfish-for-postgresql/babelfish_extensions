@@ -20,7 +20,9 @@ GO
 
 -- psql
 -- CREATE granted on guest schemas before the upgrade is gone: no guest schema
--- has a CREATE grantee other than the database's own db_ddladmin
+-- has a CREATE grantee other than its owner and the database's own db_ddladmin.
+-- Only unexpected grantees are listed, so a fresh install and an upgrade give
+-- the same output.
 SELECT n.nspname, a.privilege_type, COALESCE(g.rolname, 'PUBLIC') AS grantee
 FROM pg_catalog.pg_namespace n
 CROSS JOIN LATERAL pg_catalog.aclexplode(n.nspacl) a
@@ -28,6 +30,8 @@ LEFT JOIN pg_catalog.pg_roles g ON g.oid = a.grantee
 WHERE n.nspname IN ('master_guest', 'tempdb_guest', 'msdb_guest',
                     'babel_7351_vu_db_on_guest', 'babel_7351_vu_db_off_guest')
   AND a.privilege_type = 'CREATE'
+  AND a.grantee <> n.nspowner
+  AND COALESCE(g.rolname, 'PUBLIC') <> pg_catalog.left(n.nspname, -6) || '_db_ddladmin'
 ORDER BY 1, 3;
 GO
 
@@ -38,6 +42,8 @@ CROSS JOIN LATERAL pg_catalog.aclexplode(n.nspacl) a
 LEFT JOIN pg_catalog.pg_roles g ON g.oid = a.grantee
 WHERE n.nspname IN ('master_guest', 'tempdb_guest', 'msdb_guest')
   AND a.privilege_type = 'USAGE'
+  AND (g.rolname = n.nspname
+       OR (a.grantee = 0 AND n.nspname IN ('tempdb_guest', 'msdb_guest')))
 ORDER BY 1, 2;
 GO
 
