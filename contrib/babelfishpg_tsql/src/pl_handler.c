@@ -1367,7 +1367,9 @@ pltsql_post_parse_analyze(ParseState *pstate, Query *query, JumbleState *jstate)
 						if ((*common_utility_plugin_ptr->is_tsql_rowversion_or_timestamp_datatype) (attr->atttypid))
 						{
 							seen_rowversion = true;
-							rowversion_column_name = NameStr(attr->attname);
+							/* copied: it is used after RelationClose */
+							rowversion_column_name =
+								pstrdup(NameStr(attr->attname));
 						}
 					}
 
