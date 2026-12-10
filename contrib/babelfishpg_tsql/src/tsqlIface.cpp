@@ -1218,11 +1218,14 @@ defer_forxml_prefix_validation(antlr4::ParserRuleContext *ctx)
  * leading '@' is not part of the prefix but is still echoed back by T-SQL.
  * 'name_kind' is the position the identifier was used in ("column name",
  * "row name", "ROOT name"), which T-SQL spells out in the message.
+ * 'invalid_kind' is how the 6850 invalid identifier message starts ("Column",
+ * "Row", "ROOT"); T-SQL leaves it empty for a RAW or AUTO column name.
  */
 static void
 validate_forxml_name_prefix(const std::string &probe,
 							const std::string &reported_name,
-							const char *name_kind)
+							const char *name_kind,
+							const char *invalid_kind)
 {
 	size_t colon = probe.find(':');
 
@@ -1247,18 +1250,13 @@ validate_forxml_name_prefix(const std::string &probe,
 	if (prefix == "xml")
 	{
 		std::string local = probe.substr(colon + 1);
-		std::string kind(name_kind);
 
 		if (local.empty() || local.find(':') != std::string::npos)
-		{
-			if (kind.compare(0, 4, "ROOT") != 0)
-				kind[0] = (char) toupper((unsigned char) kind[0]);
 			throw PGErrorWrapperException(ERROR, ERRCODE_SYNTAX_ERROR,
-				format_errmsg("%s '%s' contains an invalid XML identifier as "
-					"required by FOR XML; ':'(0x003A) is the first character "
-					"at fault.",
-					kind.c_str(), reported_name.c_str()), 0, 0);
-		}
+				format_errmsg("%s name '%s' contains an invalid XML identifier "
+					"as required by FOR XML; ':'(0x003A) is the first "
+					"character at fault.",
+					invalid_kind, reported_name.c_str()), 0, 0);
 		return;
 	}
 
@@ -1317,7 +1315,7 @@ validate_forxml_row_and_root_prefixes(TSqlParser::For_clauseContext *forCtx)
 			{
 				std::string row_name = strip_string_literal(::getFullText(str));
 
-				validate_forxml_name_prefix(row_name, row_name, "row name");
+				validate_forxml_name_prefix(row_name, row_name, "row name", "Row");
 			}
 			row_name_next = false;
 			continue;
@@ -1329,7 +1327,7 @@ validate_forxml_row_and_root_prefixes(TSqlParser::For_clauseContext *forCtx)
 			{
 				std::string root_name = strip_string_literal(::getFullText(dir->char_string()));
 
-				validate_forxml_name_prefix(root_name, root_name, "ROOT name");
+				validate_forxml_name_prefix(root_name, root_name, "ROOT name", "ROOT");
 			}
 		}
 	}
@@ -1343,8 +1341,9 @@ validate_forxml_row_and_root_prefixes(TSqlParser::For_clauseContext *forCtx)
  * declared via WITH XMLNAMESPACES or is the predefined 'xml'. If not, raise
  * T-SQL's error 6846 message.
  *
- * PATH always checks. RAW and AUTO skip the check when there is no WITH
- * XMLNAMESPACES context, and the alias then passes through unchanged.
+ * PATH always checks. RAW and AUTO check only when a namespace other than
+ * 'xml' is in scope, as T-SQL does: with no clause, or a clause that declares
+ * only 'xml', the alias passes through unchanged.
  *
  * Helper handles both alias positions in select_list_elem:
  *   - SELECT col AS 'ns:Name'           -> expression_elem->as_column_alias
@@ -1356,9 +1355,10 @@ validate_forxml_column_alias_prefixes(TSqlParser::Select_listContext *selectList
 	/*
 	 * For PATH mode, T-SQL always validates prefixed aliases (and errors when
 	 * the prefix isn't declared) regardless of whether WITH XMLNAMESPACES is
-	 * present. For RAW/AUTO, validation only applies when declarations exist.
+	 * present. For RAW/AUTO, validation only applies when a namespace other
+	 * than 'xml' is declared, and decls_for_forxml leaves 'xml' out.
 	 */
-	if (!is_path && xmlnamespace_ctx.declared_prefixes.empty() && xmlnamespace_ctx.decls_for_forxml.empty())
+	if (!is_path && xmlnamespace_ctx.decls_for_forxml.empty())
 		return;
 	if (!selectList)
 		return;
@@ -1420,7 +1420,8 @@ validate_forxml_column_alias_prefixes(TSqlParser::Select_listContext *selectList
 		 */
 		if (probe.find('/') != std::string::npos || probe.find('@') != std::string::npos)
 			return;
-		validate_forxml_name_prefix(probe, name, "column name");
+		validate_forxml_name_prefix(probe, name, "column name",
+									is_path ? "Column" : "");
 	};
 	for (auto *elem : selectList->select_list_elem())
 	{

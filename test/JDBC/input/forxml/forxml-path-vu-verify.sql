@@ -218,3 +218,120 @@ GO
 
 DROP PROCEDURE for_xml_path_xml_prefix_proc
 GO
+
+-- RAW and AUTO check column names only when a namespace other than xml is in
+-- scope. With no clause, or a clause that declares only xml, T-SQL writes the
+-- names as given (it prefixes them with a further xml:, see above)
+SELECT 1 AS [xml:] FOR XML RAW('r')
+GO
+
+SELECT t.[xml:a:b] FROM (SELECT 1 AS [xml:a:b]) t FOR XML AUTO
+GO
+
+SELECT 1 AS [xml:a:b] FOR XML RAW('r'), TYPE
+GO
+
+WITH XMLNAMESPACES('http://www.w3.org/XML/1998/namespace' AS xml)
+SELECT 1 AS [xml:] FOR XML RAW('r')
+GO
+
+WITH XMLNAMESPACES('http://www.w3.org/XML/1998/namespace' AS xml)
+SELECT 1 AS [xml::a] FOR XML RAW('r'), ELEMENTS
+GO
+
+WITH XMLNAMESPACES('http://www.w3.org/XML/1998/namespace' AS xml)
+SELECT 1 AS [zz:b] FOR XML RAW('r')
+GO
+
+-- With another namespace in scope, RAW and AUTO reject an invalid xml name.
+-- T-SQL leaves the position out of this message (" name '...'")
+WITH XMLNAMESPACES('urn:a' AS a)
+SELECT 1 AS [xml:] FOR XML RAW('r')
+GO
+
+WITH XMLNAMESPACES(DEFAULT 'urn:d')
+SELECT 1 AS [xml:] FOR XML RAW('r')
+GO
+
+WITH XMLNAMESPACES('urn:a' AS a)
+SELECT 1 AS [xml:a:b] FROM (SELECT 1 AS c) t FOR XML AUTO
+GO
+
+-- AUTO with TYPE
+SELECT t.id, t.[xml:lang] FROM (SELECT 1 AS id, 'en' AS [xml:lang]) t FOR XML AUTO, TYPE
+GO
+
+WITH XMLNAMESPACES('urn:a' AS a)
+SELECT t.id, t.[xml:lang] FROM (SELECT 1 AS id, 'en' AS [xml:lang]) t FOR XML AUTO, TYPE
+GO
+
+-- xml declared, RAW and AUTO with TYPE: no xmlns:xml
+WITH XMLNAMESPACES('http://www.w3.org/XML/1998/namespace' AS xml)
+SELECT 'en' AS [xml:lang] FOR XML RAW('r'), TYPE
+GO
+
+WITH XMLNAMESPACES('http://www.w3.org/XML/1998/namespace' AS xml)
+SELECT t.id, t.[xml:lang] FROM (SELECT 1 AS id, 'en' AS [xml:lang]) t FOR XML AUTO, TYPE
+GO
+
+WITH XMLNAMESPACES('http://www.w3.org/XML/1998/namespace' AS xml)
+SELECT 'en' AS [xml:lang] FOR XML RAW('xml:r'), TYPE, ROOT('xml:root')
+GO
+
+WITH XMLNAMESPACES('http://www.w3.org/XML/1998/namespace' AS xml, 'urn:a' AS a)
+SELECT 'en' AS [xml:lang], 1 AS [a:b] FOR XML RAW('r'), TYPE
+GO
+
+-- _x0078_ml written in the alias is not the xml prefix
+SELECT 'en' AS [_x0078_ml:lang] FOR XML RAW('r')
+GO
+
+SELECT t.[_x0078_ml:lang] FROM (SELECT 'en' AS [_x0078_ml:lang]) t FOR XML AUTO
+GO
+
+SELECT 'en' AS [@_x0078_ml:lang] FOR XML PATH('r')
+GO
+
+-- Other names in the xml namespace
+SELECT 'preserve' AS [@xml:space] FOR XML PATH('r')
+GO
+
+SELECT 'http://b/' AS [@xml:base] FOR XML PATH('r')
+GO
+
+SELECT 'i1' AS [@xml:id] FOR XML PATH('r')
+GO
+
+SELECT 'preserve' AS [xml:space], 'i1' AS [xml:id], 'u' AS [xml:base] FOR XML PATH('r')
+GO
+
+SELECT N'v' AS [@xml:é] FOR XML PATH('r')
+GO
+
+SELECT 'v' AS [xml:a-b.c] FOR XML PATH('r')
+GO
+
+-- Mixed case is not the xml prefix
+WITH XMLNAMESPACES('urn:a' AS a)
+SELECT 'en' AS [Xml:lang] FOR XML RAW('r')
+GO
+
+SELECT 'en' AS [@Xml:lang] FOR XML PATH('r')
+GO
+
+WITH XMLNAMESPACES('urn:x' AS Xml)
+SELECT 'en' AS [Xml:lang] FOR XML RAW('r')
+GO
+
+WITH XMLNAMESPACES('urn:x' AS XML)
+SELECT 'en' AS [@XML:lang] FOR XML PATH('r')
+GO
+
+WITH XMLNAMESPACES('http://www.w3.org/XML/1998/namespace' AS XML)
+SELECT 'en' AS [@XML:lang] FOR XML PATH('r')
+GO
+
+-- xmlns is reserved
+WITH XMLNAMESPACES('urn:x' AS xmlns)
+SELECT 1 AS a FOR XML RAW('r')
+GO
