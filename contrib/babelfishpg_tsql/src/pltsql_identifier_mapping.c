@@ -64,12 +64,17 @@ extern bool babelfish_dump_restore;
 extern int	sql_dialect;
 extern void pltsql_post_expand_star(ParseState *pstate, ColumnRef *cref, List *l);
 
+/*
+ * The catalog getters return InvalidOid when there is no sys schema: the
+ * object access hook also runs for PostgreSQL-endpoint DDL in a database
+ * that has the library loaded but no Babelfish.
+ */
 Oid
 get_bbf_ident_mapping_oid(void)
 {
 	if (!OidIsValid(bbf_ident_mapping_oid))
 		bbf_ident_mapping_oid = get_relname_relid(BBF_IDENT_MAPPING_TABLE_NAME,
-												  get_namespace_oid("sys", false));
+												  get_namespace_oid("sys", true));
 	return bbf_ident_mapping_oid;
 }
 
@@ -78,7 +83,7 @@ get_bbf_ident_mapping_idx_oid(void)
 {
 	if (!OidIsValid(bbf_ident_mapping_idx_oid))
 		bbf_ident_mapping_idx_oid = get_relname_relid(BBF_IDENT_MAPPING_IDX_NAME,
-													  get_namespace_oid("sys", false));
+													  get_namespace_oid("sys", true));
 	return bbf_ident_mapping_idx_oid;
 }
 
@@ -88,7 +93,7 @@ get_bbf_ident_mapping_name_idx_oid(void)
 	if (!OidIsValid(bbf_ident_mapping_name_idx_oid))
 		bbf_ident_mapping_name_idx_oid =
 			get_relname_relid(BBF_IDENT_MAPPING_NAME_IDX_NAME,
-							  get_namespace_oid("sys", false));
+							  get_namespace_oid("sys", true));
 	return bbf_ident_mapping_name_idx_oid;
 }
 
@@ -142,23 +147,18 @@ insert_bbf_ident_mapping(const char *truncated_name,
 	NameData	parent_namedata;
 
 	/*
-	 * DEFAULT rows need the name lock, the schema-wide duplicate check and
-	 * the replace logic of store_default_constraint_name.
-	 */
-	if (objtype == BBF_IDENT_DEFAULT)
-		ereport(ERROR,
-				(errcode(ERRCODE_INTERNAL_ERROR),
-				 errmsg_internal("DEFAULT names must be stored with store_default_constraint_name")));
-
-	/*
-	 * For the object kinds stored here (DEFAULT rows are rejected above),
+	 * Except for DEFAULT rows (column name -> DEFAULT name, written only by
+	 * insert_default_constraint_row after the name lock and duplicate check),
 	 * the catalog only tracks identifiers that were physically truncated
 	 * because they exceeded NAMEDATALEN; callers gate on the original name's
 	 * length before calling. As a safety net, skip when original_name is NULL
-	 * or already equal to the stored physical (truncated/downcased) name so we
-	 * never insert a redundant self-mapping.
+	 * or already equal to the stored physical (truncated/downcased) name so
+	 * we never insert a redundant self-mapping. A DEFAULT may have its
+	 * column's name, so that skip does not apply to it.
 	 */
-	if (original_name == NULL || strcmp(original_name, truncated_name) == 0)
+	if (original_name == NULL ||
+		(objtype != BBF_IDENT_DEFAULT &&
+		 strcmp(original_name, truncated_name) == 0))
 		return;
 
 	/*
@@ -169,11 +169,13 @@ insert_bbf_ident_mapping(const char *truncated_name,
 	 * delete keys would diverge and leave a stale row. Asserts are compiled
 	 * out in release builds, so enforce this with a real check + error.
 	 */
-	if (parent_name && strlen(parent_name) >= NAMEDATALEN)
+	if (strlen(truncated_name) >= NAMEDATALEN ||
+		strlen(nspname) >= NAMEDATALEN ||
+		(parent_name && strlen(parent_name) >= NAMEDATALEN))
 		ereport(ERROR,
 				(errcode(ERRCODE_INTERNAL_ERROR),
-				 errmsg("parent name \"%s\" for babelfish_identifier_mapping exceeds the maximum identifier length",
-						parent_name)));
+				 errmsg("babelfish_identifier_mapping key for \"%s\" exceeds the maximum identifier length",
+						truncated_name)));
 
 	if (!OidIsValid(get_bbf_ident_mapping_oid()))
 		return;
@@ -1541,18 +1543,6 @@ block_bbf_original_name_reloption(Node *parsetree)
  * T-SQL scanner gives DROP CONSTRAINT <name>.
  */
 
-/*
- * Whether this database has the mapping catalog. The hooks that keep DEFAULT
- * names also run for PostgreSQL-endpoint DDL, which can happen in a database
- * that has no sys schema; get_bbf_ident_mapping_oid would raise there.
- */
-static bool
-default_mapping_available(void)
-{
-	return OidIsValid(get_namespace_oid("sys", true)) &&
-		OidIsValid(get_bbf_ident_mapping_oid());
-}
-
 /* Resolve the physical (namespace, relation) names of relid; palloc'd. */
 static bool
 default_mapping_keys(Oid relid, char **nspname, char **relname)
@@ -1560,7 +1550,7 @@ default_mapping_keys(Oid relid, char **nspname, char **relname)
 	*nspname = NULL;
 	*relname = NULL;
 
-	if (!OidIsValid(relid) || !default_mapping_available())
+	if (!OidIsValid(relid) || !OidIsValid(get_bbf_ident_mapping_oid()))
 		return false;
 
 	/*
@@ -1619,6 +1609,7 @@ column_has_default(Oid relid, const char *attname)
 #define GENERATED_DEFAULT_NAME_PREFIX "DF_"
 
 static bool table_constraint_name_taken(Oid nspoid, const char *key);
+static AttrNumber rel_natts(Oid relid);
 
 static bool
 default_name_is_generated(const char *name, size_t len)
@@ -1643,13 +1634,11 @@ generated_default_name_key(const char *name, size_t len)
 	return key;
 }
 
-/* Compare a mapping row's original name with key (scanner form). */
+/* Compare a stored DEFAULT name (len bytes) with key (scanner form). */
 static bool
-mapping_name_equals(Datum datum, const char *key, size_t keylen)
+mapping_name_str_equals(const char *name, size_t len, const char *key,
+						size_t keylen)
 {
-	text	   *t = DatumGetTextPP(datum);
-	const char *name = VARDATA_ANY(t);
-	size_t		len = VARSIZE_ANY_EXHDR(t);
 	bool		result;
 
 	if (default_name_is_generated(name, len))
@@ -1672,6 +1661,18 @@ mapping_name_equals(Datum datum, const char *key, size_t keylen)
 	}
 	else
 		result = len == keylen && memcmp(name, key, keylen) == 0;
+	return result;
+}
+
+/* Compare a mapping row's original name with key (scanner form). */
+static bool
+mapping_name_equals(Datum datum, const char *key, size_t keylen)
+{
+	text	   *t = DatumGetTextPP(datum);
+	bool		result;
+
+	result = mapping_name_str_equals(VARDATA_ANY(t), VARSIZE_ANY_EXHDR(t),
+									 key, keylen);
 	if ((Pointer) t != DatumGetPointer(datum))
 		pfree(t);
 	return result;
@@ -1739,7 +1740,8 @@ mapping_name_col(HeapTuple tuple, Relation rel, AttrNumber attno)
 /* length of the MD5 hash pltsql_truncate_identifier appends */
 #define TRUNCATED_NAME_HASH_LEN 32
 /* shortest prefix it keeps: 31 bytes, cut back to a character boundary */
-#define TRUNCATED_NAME_MIN_PREFIX_LEN (NAMEDATALEN - TRUNCATED_NAME_HASH_LEN - 1 - (MAX_MULTIBYTE_CHAR_LEN - 1))
+#define TRUNCATED_NAME_MIN_PREFIX_LEN \
+	(NAMEDATALEN - TRUNCATED_NAME_HASH_LEN - 1 - (MAX_MULTIBYTE_CHAR_LEN - 1))
 
 /*
  * Could key be the scanner form of a generated name of 64 bytes or more?
@@ -1972,29 +1974,15 @@ check_constraint_name_not_default(Oid relid, const char *conname)
 	pfree(relname);
 }
 
-/* Set the DEFAULT name of nspname.relname.attname, replacing any old one. */
+/*
+ * Set the DEFAULT name of nspname.relname.attname, replacing any old one.
+ * Callers hold the name lock and have run the duplicate check.
+ */
 static void
 insert_default_constraint_row(const char *nspname, const char *relname,
 							  const char *attname, const char *key)
 {
-	Relation	rel;
-	HeapTuple	tuple;
-	Datum		values[BBF_IDENT_MAPPING_NUM_COLS];
-	bool		nulls[BBF_IDENT_MAPPING_NUM_COLS];
-	NameData	att_data;
-	NameData	nsp_data;
-	NameData	parent_data;
 	char	   *old_key;
-
-	/*
-	 * The keys are physical catalog names. namestrcpy() would cut a longer
-	 * one silently, and the insert and delete keys would then differ.
-	 */
-	if (strlen(nspname) >= NAMEDATALEN || strlen(relname) >= NAMEDATALEN ||
-		strlen(attname) >= NAMEDATALEN)
-		ereport(ERROR,
-				(errcode(ERRCODE_INTERNAL_ERROR),
-				 errmsg_internal("babelfish_identifier_mapping key exceeds the maximum identifier length")));
 
 	/* a replaced long name also has a long-name row */
 	old_key = lookup_bbf_ident_mapping(attname, nspname, BBF_IDENT_DEFAULT,
@@ -2005,30 +1993,11 @@ insert_default_constraint_row(const char *nspname, const char *relname,
 			strcmp(old_key, key) != 0)
 			delete_bbf_ident_mapping(old_key, nspname, BBF_IDENT_CONSTRAINT,
 									 relname);
-		delete_bbf_ident_mapping(attname, nspname, BBF_IDENT_DEFAULT, relname);
 		pfree(old_key);
 	}
-
-	rel = table_open(get_bbf_ident_mapping_oid(), RowExclusiveLock);
-
-	MemSet(nulls, false, sizeof(nulls));
-	namestrcpy(&nsp_data, nspname);
-	namestrcpy(&att_data, attname);
-	namestrcpy(&parent_data, relname);
-
-	values[Anum_bbf_ident_mapping_nspname - 1] = NameGetDatum(&nsp_data);
-	values[Anum_bbf_ident_mapping_pg_catalog_type - 1] =
-		ObjectIdGetDatum(AttrDefaultRelationId);
-	values[Anum_bbf_ident_mapping_truncated_name - 1] = NameGetDatum(&att_data);
-	values[Anum_bbf_ident_mapping_original_name - 1] = CStringGetTextDatum(key);
-	values[Anum_bbf_ident_mapping_parent_name - 1] = NameGetDatum(&parent_data);
-
-	tuple = heap_form_tuple(RelationGetDescr(rel), values, nulls);
-	CatalogTupleInsert(rel, tuple);
-	heap_freetuple(tuple);
-	table_close(rel, RowExclusiveLock);
-
-	CommandCounterIncrement();
+	/* replaces the row of attname if its name differs */
+	insert_bbf_ident_mapping(attname, key, nspname, BBF_IDENT_DEFAULT,
+							 relname);
 }
 
 /* Record conname as the DEFAULT name of relid.attname. */
@@ -2244,7 +2213,7 @@ lookup_default_constraint_oid(const char *key, Oid nspoid, Oid user_id)
 	size_t		keylen;
 	Oid			result = InvalidOid;
 
-	if (key == NULL || !OidIsValid(nspoid) || !default_mapping_available())
+	if (key == NULL || !OidIsValid(nspoid) || !OidIsValid(get_bbf_ident_mapping_oid()))
 		return InvalidOid;
 	nspname = get_namespace_name(nspoid);
 	if (nspname == NULL)
@@ -2371,50 +2340,31 @@ lookup_default_constraint_column(Oid relid, const char *conname)
 
 	key = downcase_truncate_identifier(conname, strlen(conname), false);
 
+	/* one primary-key probe per column that has a default */
 	if (default_mapping_keys(relid, &nspname, &relname))
 	{
-		Relation	rel;
-		SysScanDesc scan;
-		ScanKeyData scanKey[3];
-		HeapTuple	tuple;
-		NameData	nsp_data;
-		NameData	parent_data;
+		AttrNumber	natts = rel_natts(relid);
+		AttrNumber	attnum;
 		size_t		keylen = strlen(key);
 
-		namestrcpy(&nsp_data, nspname);
-		namestrcpy(&parent_data, relname);
-
-		rel = table_open(get_bbf_ident_mapping_oid(), AccessShareLock);
-		ScanKeyInit(&scanKey[0], Anum_bbf_ident_mapping_nspname,
-					BTEqualStrategyNumber, F_NAMEEQ,
-					NameGetDatum(&nsp_data));
-		ScanKeyInit(&scanKey[1], Anum_bbf_ident_mapping_pg_catalog_type,
-					BTEqualStrategyNumber, F_OIDEQ,
-					ObjectIdGetDatum(AttrDefaultRelationId));
-		ScanKeyInit(&scanKey[2], Anum_bbf_ident_mapping_parent_name,
-					BTEqualStrategyNumber, F_NAMEEQ,
-					NameGetDatum(&parent_data));
-		scan = systable_beginscan(rel, get_bbf_ident_mapping_idx_oid(), true,
-								  NULL, 3, scanKey);
-		while (result == NULL &&
-			   HeapTupleIsValid(tuple = systable_getnext(scan)))
+		for (attnum = 1; attnum <= natts && result == NULL; attnum++)
 		{
-			bool		isnull;
-			Datum		orig;
-			const char *att;
+			char	   *att = get_attname(relid, attnum, true);
+			char	   *name;
 
-			orig = heap_getattr(tuple, Anum_bbf_ident_mapping_original_name,
-								RelationGetDescr(rel), &isnull);
-
-			if (isnull || !mapping_name_equals(orig, key, keylen))
+			if (att == NULL)
 				continue;
-			att = mapping_name_col(tuple, rel,
-								   Anum_bbf_ident_mapping_truncated_name);
-			if (column_has_default(relid, att))
-				result = pstrdup(att);
+			name = column_has_default(relid, att) ?
+				lookup_bbf_ident_mapping(att, nspname, BBF_IDENT_DEFAULT,
+										 relname) : NULL;
+			if (name && mapping_name_str_equals(name, strlen(name), key,
+												keylen))
+				result = att;
+			else
+				pfree(att);
+			if (name)
+				pfree(name);
 		}
-		systable_endscan(scan);
-		table_close(rel, AccessShareLock);
 		pfree(nspname);
 		pfree(relname);
 	}
@@ -2762,7 +2712,7 @@ mapping_writable(Oid classId, Oid objectId)
 	Oid			mapping_idx;
 
 	if (babelfish_dump_restore || IsBinaryUpgrade ||
-		!default_mapping_available())
+		!OidIsValid(get_bbf_ident_mapping_oid()))
 		return false;
 	mapping = get_bbf_ident_mapping_oid();
 	mapping_idx = get_bbf_ident_mapping_idx_oid();
@@ -2794,6 +2744,18 @@ forget_dropped_default_names(Oid classId, Oid objectId, int subId,
 	if ((dropflags & PERFORM_DELETION_INTERNAL) ||
 		(classId != RelationRelationId && classId != AttrDefaultRelationId))
 		return;
+
+	/* the cheap checks first: most dropped relations are not tables */
+	if (classId == RelationRelationId)
+	{
+		char		relkind = get_rel_relkind(objectId);
+
+		/* temp tables keep no names */
+		if ((relkind != RELKIND_RELATION &&
+			 relkind != RELKIND_PARTITIONED_TABLE) ||
+			isAnyTempNamespace(get_rel_namespace(objectId)))
+			return;
+	}
 	if (!mapping_writable(classId, objectId))
 		return;
 
@@ -2813,14 +2775,8 @@ forget_dropped_default_names(Oid classId, Oid objectId, int subId,
 	}
 	else
 	{
-		char		relkind = get_rel_relkind(objectId);
 		char	   *att;
 
-		/* temp tables keep no names */
-		if ((relkind != RELKIND_RELATION &&
-			 relkind != RELKIND_PARTITIONED_TABLE) ||
-			isAnyTempNamespace(get_rel_namespace(objectId)))
-			return;
 		if (subId == 0)
 		{
 			forget_table_default_names(objectId);
@@ -2854,7 +2810,7 @@ note_schema_rename(Node *parsetree)
 	RenamedSchema *key;
 	Oid			nspoid;
 
-	if (babelfish_dump_restore || !default_mapping_available() ||
+	if (babelfish_dump_restore || !OidIsValid(get_bbf_ident_mapping_oid()) ||
 		!IsA(parsetree, RenameStmt))
 		return NULL;
 	stmt = (RenameStmt *) parsetree;
