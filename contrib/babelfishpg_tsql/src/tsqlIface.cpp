@@ -1725,7 +1725,8 @@ defer_forxml_prefix_validation(antlr4::ParserRuleContext *ctx)
 
 /*
  * Raise T-SQL's error 6846 when a FOR XML identifier carries a namespace prefix
- * that WITH XMLNAMESPACES did not declare.
+ * that WITH XMLNAMESPACES did not declare, and 6850 when an 'xml' name has an
+ * empty local part or a further colon.
  *
  * 'probe' is the name the prefix is read from and 'reported_name' the name that
  * goes into the message: they differ for a PATH attribute alias, where the
@@ -1873,7 +1874,7 @@ forxml_has_type(TSqlParser::For_clauseContext *fc)
  * For every SELECT list alias of the form 'prefix:local' (only the char_string
  * form can carry a colon since 'id' aliases reject it), check that 'prefix' was
  * declared via WITH XMLNAMESPACES or is the predefined 'xml'. If not, raise
- * T-SQL's error 6846 message.
+ * T-SQL's error 6846 message; an invalid 'xml' name raises 6850.
  *
  * PATH always checks. RAW and AUTO check when a namespace other than 'xml' is
  * declared, or the FOR XML has TYPE ('is_type'); otherwise, as in T-SQL, a
