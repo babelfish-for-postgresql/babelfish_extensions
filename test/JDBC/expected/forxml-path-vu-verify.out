@@ -490,3 +490,262 @@ ntext
 
 DROP PROCEDURE for_xml_path_xml_prefix_proc
 GO
+
+-- RAW and AUTO check column names only when a namespace other than xml is in
+-- scope. With no clause, or a clause that declares only xml, T-SQL writes the
+-- names as given (it prefixes them with a further xml:, see above)
+SELECT 1 AS [xml:] FOR XML RAW('r')
+GO
+~~START~~
+ntext
+<r xml:="1"/>
+~~END~~
+
+
+SELECT t.[xml:a:b] FROM (SELECT 1 AS [xml:a:b]) t FOR XML AUTO
+GO
+~~START~~
+ntext
+<t xml:a:b="1"/>
+~~END~~
+
+
+SELECT 1 AS [xml:a:b] FOR XML RAW('r'), TYPE
+GO
+~~START~~
+xml
+<r xml:a:b="1"/>
+~~END~~
+
+
+WITH XMLNAMESPACES('http://www.w3.org/XML/1998/namespace' AS xml)
+SELECT 1 AS [xml:] FOR XML RAW('r')
+GO
+~~START~~
+ntext
+<r xml:="1"/>
+~~END~~
+
+
+WITH XMLNAMESPACES('http://www.w3.org/XML/1998/namespace' AS xml)
+SELECT 1 AS [xml::a] FOR XML RAW('r'), ELEMENTS
+GO
+~~START~~
+ntext
+<r><xml::a>1</xml::a></r>
+~~END~~
+
+
+WITH XMLNAMESPACES('http://www.w3.org/XML/1998/namespace' AS xml)
+SELECT 1 AS [zz:b] FOR XML RAW('r')
+GO
+~~START~~
+ntext
+<r zz:b="1"/>
+~~END~~
+
+
+-- With another namespace in scope, RAW and AUTO reject an invalid xml name.
+-- T-SQL leaves the position out of this message (" name '...'")
+WITH XMLNAMESPACES('urn:a' AS a)
+SELECT 1 AS [xml:] FOR XML RAW('r')
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message:  name 'xml:' contains an invalid XML identifier as required by FOR XML; ':'(0x003A) is the first character at fault.)~~
+
+
+WITH XMLNAMESPACES(DEFAULT 'urn:d')
+SELECT 1 AS [xml:] FOR XML RAW('r')
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message:  name 'xml:' contains an invalid XML identifier as required by FOR XML; ':'(0x003A) is the first character at fault.)~~
+
+
+WITH XMLNAMESPACES('urn:a' AS a)
+SELECT 1 AS [xml:a:b] FROM (SELECT 1 AS c) t FOR XML AUTO
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message:  name 'xml:a:b' contains an invalid XML identifier as required by FOR XML; ':'(0x003A) is the first character at fault.)~~
+
+
+-- AUTO with TYPE
+SELECT t.id, t.[xml:lang] FROM (SELECT 1 AS id, 'en' AS [xml:lang]) t FOR XML AUTO, TYPE
+GO
+~~START~~
+xml
+<t id="1" xml:lang="en"/>
+~~END~~
+
+
+WITH XMLNAMESPACES('urn:a' AS a)
+SELECT t.id, t.[xml:lang] FROM (SELECT 1 AS id, 'en' AS [xml:lang]) t FOR XML AUTO, TYPE
+GO
+~~START~~
+xml
+<t xmlns:a="urn:a" id="1" xml:lang="en"/>
+~~END~~
+
+
+-- xml declared, RAW and AUTO with TYPE: no xmlns:xml
+WITH XMLNAMESPACES('http://www.w3.org/XML/1998/namespace' AS xml)
+SELECT 'en' AS [xml:lang] FOR XML RAW('r'), TYPE
+GO
+~~START~~
+xml
+<r xml:lang="en"/>
+~~END~~
+
+
+WITH XMLNAMESPACES('http://www.w3.org/XML/1998/namespace' AS xml)
+SELECT t.id, t.[xml:lang] FROM (SELECT 1 AS id, 'en' AS [xml:lang]) t FOR XML AUTO, TYPE
+GO
+~~START~~
+xml
+<t id="1" xml:lang="en"/>
+~~END~~
+
+
+WITH XMLNAMESPACES('http://www.w3.org/XML/1998/namespace' AS xml)
+SELECT 'en' AS [xml:lang] FOR XML RAW('xml:r'), TYPE, ROOT('xml:root')
+GO
+~~START~~
+xml
+<xml:root><xml:r xml:lang="en"/></xml:root>
+~~END~~
+
+
+WITH XMLNAMESPACES('http://www.w3.org/XML/1998/namespace' AS xml, 'urn:a' AS a)
+SELECT 'en' AS [xml:lang], 1 AS [a:b] FOR XML RAW('r'), TYPE
+GO
+~~START~~
+xml
+<r xmlns:a="urn:a" xml:lang="en" a:b="1"/>
+~~END~~
+
+
+-- _x0078_ml written in the alias is not the xml prefix
+SELECT 'en' AS [_x0078_ml:lang] FOR XML RAW('r')
+GO
+~~START~~
+ntext
+<r _x005F_x0078_ml:lang="en"/>
+~~END~~
+
+
+SELECT t.[_x0078_ml:lang] FROM (SELECT 'en' AS [_x0078_ml:lang]) t FOR XML AUTO
+GO
+~~START~~
+ntext
+<t _x005F_x0078_ml:lang="en"/>
+~~END~~
+
+
+SELECT 'en' AS [@_x0078_ml:lang] FOR XML PATH('r')
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: XML name space prefix '_x0078_ml' declaration is missing for FOR XML column name '@_x0078_ml:lang'.)~~
+
+
+-- Other names in the xml namespace
+SELECT 'preserve' AS [@xml:space] FOR XML PATH('r')
+GO
+~~START~~
+ntext
+<r xml:space="preserve"/>
+~~END~~
+
+
+SELECT 'http://b/' AS [@xml:base] FOR XML PATH('r')
+GO
+~~START~~
+ntext
+<r xml:base="http://b/"/>
+~~END~~
+
+
+SELECT 'i1' AS [@xml:id] FOR XML PATH('r')
+GO
+~~START~~
+ntext
+<r xml:id="i1"/>
+~~END~~
+
+
+SELECT 'preserve' AS [xml:space], 'i1' AS [xml:id], 'u' AS [xml:base] FOR XML PATH('r')
+GO
+~~START~~
+ntext
+<r><xml:space>preserve</xml:space><xml:id>i1</xml:id><xml:base>u</xml:base></r>
+~~END~~
+
+
+SELECT N'v' AS [@xml:é] FOR XML PATH('r')
+GO
+~~START~~
+ntext
+<r xml:é="v"/>
+~~END~~
+
+
+SELECT 'v' AS [xml:a-b.c] FOR XML PATH('r')
+GO
+~~START~~
+ntext
+<r><xml:a-b.c>v</xml:a-b.c></r>
+~~END~~
+
+
+-- Mixed case is not the xml prefix
+WITH XMLNAMESPACES('urn:a' AS a)
+SELECT 'en' AS [Xml:lang] FOR XML RAW('r')
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: XML name space prefix 'Xml' declaration is missing for FOR XML column name 'Xml:lang'.)~~
+
+
+SELECT 'en' AS [@Xml:lang] FOR XML PATH('r')
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: XML name space prefix 'Xml' declaration is missing for FOR XML column name '@Xml:lang'.)~~
+
+
+WITH XMLNAMESPACES('urn:x' AS Xml)
+SELECT 'en' AS [Xml:lang] FOR XML RAW('r')
+GO
+~~START~~
+ntext
+<r xmlns:Xml="urn:x" Xml:lang="en"/>
+~~END~~
+
+
+WITH XMLNAMESPACES('urn:x' AS XML)
+SELECT 'en' AS [@XML:lang] FOR XML PATH('r')
+GO
+~~START~~
+ntext
+<r xmlns:XML="urn:x" XML:lang="en"/>
+~~END~~
+
+
+WITH XMLNAMESPACES('http://www.w3.org/XML/1998/namespace' AS XML)
+SELECT 'en' AS [@XML:lang] FOR XML PATH('r')
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: XML namespace prefix 'xml' can only be associated with the URI http://www.w3.org/XML/1998/namespace. This URI cannot be used with other prefixes.)~~
+
+
+-- xmlns is reserved
+WITH XMLNAMESPACES('urn:x' AS xmlns)
+SELECT 1 AS a FOR XML RAW('r')
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: Prefix 'xmlns' used in WITH XMLNAMESPACES is reserved and cannot be used as a user-defined prefix.)~~
+
