@@ -608,7 +608,6 @@ BEGIN
 END
 $$;
 
--- Drops the temporary procedure used by the upgrade script.
 -- PostgreSQL stores a reserved pg_attver entry first in pg_attribute.attoptions,
 -- so read bbf_original_name from attoptions by name, not from attoptions[1].
 
@@ -781,6 +780,7 @@ LEFT JOIN pg_class c2 ON const2.conrelid = c2.oid AND const2.contype IN ('p', 'u
 
 GRANT SELECT ON sys.sp_fkeys_view TO PUBLIC;
 
+-- Drops the temporary procedure used by the upgrade script.
 -- Please have this be one of the last statements executed in this upgrade script.
 DROP PROCEDURE sys.babelfish_drop_deprecated_object(varchar, varchar, varchar, varchar);
 
