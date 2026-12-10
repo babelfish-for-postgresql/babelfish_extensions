@@ -127,6 +127,14 @@ typedef struct PLtsql_stmt_exec
 	InsertExecInfo *insert_exec;	/* NULL for plain EXEC, non-NULL for INSERT EXEC */
 		
 	bool		exec_with_recompile; /* forced recompile through EXECUTE */	
+	/*
+	 * Run-time only, not serialized: pg_proc generation the plan was prepared
+	 * under, plan generation the target was built from, and whether the
+	 * callee was created WITH RECOMPILE.
+	 */
+	uint64		proc_generation pg_node_attr(read_write_ignore, read_as(0));
+	int			plan_generation pg_node_attr(read_write_ignore, read_as(0));
+	bool		callee_recompile pg_node_attr(read_write_ignore, read_as(false));
 } PLtsql_stmt_exec;
 
 typedef struct tsql_exec_param

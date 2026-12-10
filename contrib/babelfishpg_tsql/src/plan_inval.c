@@ -10,12 +10,21 @@
 
 #include "postgres.h"
 
+#include "catalog/pg_proc.h"
 #include "parser/parser.h"
+#include "utils/inval.h"
 #include "utils/plancache.h"
+#include "utils/syscache.h"
 
 #include "pltsql.h"
 
 const char *pltsql_identity_insert_name = "tsql_identity_insert";
+
+/*
+ * Bumped on any pg_proc change.  exec_stmt_exec() prepares its saved plan
+ * again when this changes.
+ */
+uint64		pltsql_proc_generation = 1;
 
 /*
  * Defining enum to avoid string comparision in pltsql_check_guc_plan.
@@ -27,10 +36,18 @@ typedef enum
 
 void		pltsql_add_guc_plan(CachedPlanSource *plansource);
 bool		pltsql_check_guc_plan(CachedPlanSource *plansource);
+void		pltsql_proc_cache_callback(Datum arg, int cacheid, uint32 hashvalue);
 
 static void pltsql_initialize_identity_insert_plan(CachedPlanSource *plansource);
 static bool pltsql_revalidate_identity_insert_plan(CachedPlanSource *plansource,
 												   List *info_sublist);
+
+/* pg_proc syscache callback */
+void
+pltsql_proc_cache_callback(Datum arg, int cacheid, uint32 hashvalue)
+{
+	pltsql_proc_generation++;
+}
 
 /*
  * Add global variables or GUCs to the plan info list for revalidation use.

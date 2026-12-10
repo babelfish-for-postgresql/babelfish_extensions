@@ -158,13 +158,7 @@ prepare_stmt_exec(PLtsql_execstate *estate, PLtsql_function *func, PLtsql_stmt_e
 	}
 	else
 	{
-		/*
-		 * Don't save the plan if not in atomic context.  Otherwise,
-		 * transaction ends would cause errors about plancache leaks.
-		 *
-		 * XXX This would be fixable with some plancache/resowner surgery
-		 * elsewhere, but for now we'll just work around this here.
-		 */
+		/* keepplan is false if no resowner can hold the plan */
 		exec_prepare_plan(estate, expr, 0, keepplan);
 	}
 
