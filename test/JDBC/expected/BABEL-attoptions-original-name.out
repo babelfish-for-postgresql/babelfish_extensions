@@ -150,10 +150,7 @@ master#!#dbo#!#t_attopt_mixed#!#MiXeDcOl#!#dbo#!#dbo#!#UPDATE#!#YES
 ~~END~~
 
 
--- The identifier shapes below were asserted via raw attoptions in BABEL-2371.
--- That test runs through the T-SQL parser, which cannot express a prefix-filtered
--- array lookup, so the value assertion lives here instead and BABEL-2371 keeps
--- only its attname assertions. DDL copied verbatim from BABEL-2371.
+-- Identifier shapes from BABEL-2371: keywords, delimiters and quotes in names.
 SET QUOTED_IDENTIFIER ON;
 go
 
