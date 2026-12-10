@@ -1,0 +1,54 @@
+-- tsql
+-- sp_rename finds an index whose name was stored the way older versions
+-- stored it: a physical name hashed to fit NAMEDATALEN and no T-SQL name in
+-- the relation options. Clearing the option here gives that state.
+CREATE TABLE dbo.sprn6257_legacy_index_table (a INT, b INT);
+GO
+CREATE INDEX sprn6257_legacy_index_name ON dbo.sprn6257_legacy_index_table (a);
+GO
+CREATE INDEX sprn6257_short_ix ON dbo.sprn6257_legacy_index_table (b);
+GO
+
+-- psql
+UPDATE pg_catalog.pg_class SET reloptions = NULL
+WHERE relnamespace = 'master_dbo'::regnamespace AND relkind = 'i'
+AND (relname LIKE 'sprn6257_legacy_index_name%' OR relname LIKE 'sprn6257_short_ix%');
+GO
+~~ROW COUNT: 2~~
+
+SELECT pg_catalog.length(relname), reloptions IS NULL AS no_option FROM pg_catalog.pg_class
+WHERE relname LIKE 'sprn6257_legacy_index_name%' OR relname LIKE 'sprn6257_short_ix%' ORDER BY 1;
+GO
+~~START~~
+int4#!#bool
+63#!#t
+63#!#t
+~~END~~
+
+
+-- tsql
+EXEC sp_rename 'dbo.sprn6257_legacy_index_table.sprn6257_legacy_index_name', 'sprn6257_legacy_index_new', 'INDEX';
+GO
+EXEC sp_rename 'dbo.sprn6257_legacy_index_table.sprn6257_short_ix', 'sprn6257_short_ix2', 'INDEX';
+GO
+SELECT CAST(name AS VARCHAR(100)) FROM sys.indexes WHERE object_id = OBJECT_ID('dbo.sprn6257_legacy_index_table') AND index_id > 0 ORDER BY 1;
+GO
+~~START~~
+varchar
+sprn6257_legacy_index_new
+sprn6257_short_ix2
+~~END~~
+
+-- a missing index is still 15248
+EXEC sp_rename 'dbo.sprn6257_legacy_index_table.sprn6257_legacy_index_name', 'sprn6257_legacy_index_x', 'INDEX';
+GO
+~~ERROR (Code: 15248)~~
+
+~~ERROR (Message: Either the parameter @objname is ambiguous or the claimed @objtype (INDEX) is wrong.)~~
+
+DROP INDEX sprn6257_legacy_index_new ON dbo.sprn6257_legacy_index_table;
+GO
+DROP INDEX sprn6257_short_ix2 ON dbo.sprn6257_legacy_index_table;
+GO
+DROP TABLE dbo.sprn6257_legacy_index_table;
+GO
