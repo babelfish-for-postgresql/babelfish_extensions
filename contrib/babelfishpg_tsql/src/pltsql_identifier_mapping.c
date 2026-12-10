@@ -56,6 +56,7 @@
 #include "utils/syscache.h"
 
 #include "catalog.h"
+#include "collation.h"
 #include "multidb.h"
 #include "pltsql.h"
 
@@ -79,6 +80,16 @@ get_bbf_ident_mapping_idx_oid(void)
 		bbf_ident_mapping_idx_oid = get_relname_relid(BBF_IDENT_MAPPING_IDX_NAME,
 													  get_namespace_oid("sys", false));
 	return bbf_ident_mapping_idx_oid;
+}
+
+Oid
+get_bbf_ident_mapping_name_idx_oid(void)
+{
+	if (!OidIsValid(bbf_ident_mapping_name_idx_oid))
+		bbf_ident_mapping_name_idx_oid =
+			get_relname_relid(BBF_IDENT_MAPPING_NAME_IDX_NAME,
+							  get_namespace_oid("sys", false));
+	return bbf_ident_mapping_name_idx_oid;
 }
 
 /*
@@ -1727,6 +1738,58 @@ mapping_name_col(HeapTuple tuple, Relation rel, AttrNumber attno)
 	return NameStr(*DatumGetName(d));
 }
 
+/* length of the MD5 hash pltsql_truncate_identifier appends */
+#define TRUNCATED_NAME_HASH_LEN 32
+
+/*
+ * Could key be the scanner form of a generated name of 64 bytes or more?
+ * Such a key is cut the T-SQL way (at most 31 bytes, then a 32-character
+ * MD5 hash), so no stored name equals it.
+ */
+static bool
+key_may_be_hashed_generated_name(const char *key, size_t keylen)
+{
+	if (keylen <= TRUNCATED_NAME_HASH_LEN || keylen >= NAMEDATALEN ||
+		memcmp(key, "df_", 3) != 0)
+		return false;
+	for (size_t i = keylen - TRUNCATED_NAME_HASH_LEN; i < keylen; i++)
+		if (!((key[i] >= '0' && key[i] <= '9') || (key[i] >= 'a' && key[i] <= 'f')))
+			return false;
+	return true;
+}
+
+/*
+ * Begin a scan of the DEFAULT name rows of nspname that may be named key.
+ * Uses the name index, whose case-insensitive equality finds every row
+ * mapping_name_equals can accept: a user name is stored as key, and a
+ * generated name shorter than 64 bytes differs from key only in letter
+ * case. A key that may be a hashed long generated name, or a database
+ * without the index, reads every DEFAULT row of the schema instead. Callers
+ * must still check each row with mapping_name_equals. skey must have room
+ * for 3 keys; nsp_data must stay valid until the scan ends.
+ */
+static SysScanDesc
+begin_default_name_scan(Relation rel, NameData *nsp_data, const char *key,
+						size_t keylen, ScanKeyData *skey)
+{
+	Oid			name_idx = get_bbf_ident_mapping_name_idx_oid();
+
+	ScanKeyInit(&skey[0], Anum_bbf_ident_mapping_nspname,
+				BTEqualStrategyNumber, F_NAMEEQ, NameGetDatum(nsp_data));
+	ScanKeyInit(&skey[1], Anum_bbf_ident_mapping_pg_catalog_type,
+				BTEqualStrategyNumber, F_OIDEQ,
+				ObjectIdGetDatum(AttrDefaultRelationId));
+	if (!OidIsValid(name_idx) || key_may_be_hashed_generated_name(key, keylen))
+		return systable_beginscan(rel, get_bbf_ident_mapping_idx_oid(), true,
+								  NULL, 2, skey);
+
+	ScanKeyEntryInitialize(&skey[2], 0, Anum_bbf_ident_mapping_original_name,
+						   BTEqualStrategyNumber, InvalidOid,
+						   tsql_get_database_or_server_collation_oid_internal(false),
+						   F_TEXTEQ, CStringGetTextDatum(key));
+	return systable_beginscan(rel, name_idx, true, NULL, 3, skey);
+}
+
 /*
  * Is key the name of a DEFAULT in nspname, other than the one on
  * excl_relname.excl_attname? Rows whose default no longer exists (left by
@@ -1738,7 +1801,7 @@ default_name_in_use(const char *nspname, const char *key,
 {
 	Relation	rel;
 	SysScanDesc scan;
-	ScanKeyData skey[2];
+	ScanKeyData skey[3];
 	HeapTuple	tuple;
 	NameData	nsp_data;
 	Oid			nspoid = get_namespace_oid(nspname, true);
@@ -1747,13 +1810,7 @@ default_name_in_use(const char *nspname, const char *key,
 
 	namestrcpy(&nsp_data, nspname);
 	rel = table_open(get_bbf_ident_mapping_oid(), AccessShareLock);
-	ScanKeyInit(&skey[0], Anum_bbf_ident_mapping_nspname,
-				BTEqualStrategyNumber, F_NAMEEQ, NameGetDatum(&nsp_data));
-	ScanKeyInit(&skey[1], Anum_bbf_ident_mapping_pg_catalog_type,
-				BTEqualStrategyNumber, F_OIDEQ,
-				ObjectIdGetDatum(AttrDefaultRelationId));
-	scan = systable_beginscan(rel, get_bbf_ident_mapping_idx_oid(), true,
-							  NULL, 2, skey);
+	scan = begin_default_name_scan(rel, &nsp_data, key, keylen, skey);
 	while (!taken && HeapTupleIsValid(tuple = systable_getnext(scan)))
 	{
 		bool		isnull;
@@ -2173,7 +2230,7 @@ lookup_default_constraint_oid(const char *key, Oid nspoid, Oid user_id)
 {
 	Relation	rel;
 	SysScanDesc scan;
-	ScanKeyData skey[2];
+	ScanKeyData skey[3];
 	HeapTuple	tuple;
 	NameData	nsp_data;
 	char	   *nspname;
@@ -2189,13 +2246,7 @@ lookup_default_constraint_oid(const char *key, Oid nspoid, Oid user_id)
 
 	namestrcpy(&nsp_data, nspname);
 	rel = table_open(get_bbf_ident_mapping_oid(), AccessShareLock);
-	ScanKeyInit(&skey[0], Anum_bbf_ident_mapping_nspname,
-				BTEqualStrategyNumber, F_NAMEEQ, NameGetDatum(&nsp_data));
-	ScanKeyInit(&skey[1], Anum_bbf_ident_mapping_pg_catalog_type,
-				BTEqualStrategyNumber, F_OIDEQ,
-				ObjectIdGetDatum(AttrDefaultRelationId));
-	scan = systable_beginscan(rel, get_bbf_ident_mapping_idx_oid(), true,
-							  NULL, 2, skey);
+	scan = begin_default_name_scan(rel, &nsp_data, key, keylen, skey);
 	while (!OidIsValid(result) &&
 		   HeapTupleIsValid(tuple = systable_getnext(scan)))
 	{
