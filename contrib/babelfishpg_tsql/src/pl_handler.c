@@ -3299,74 +3299,13 @@ check_statement_default_names(AlterTableStmt *atstmt, List *default_names)
 }
 
 /*
- * Forget the stored DEFAULT names of the inheritance children (and
- * partitions) whose column colname DROP COLUMN on relid removes. This follows
- * ATExecDropColumn: a child loses the column when the last parent that gives
- * it goes and it has no local definition; each visit through a dropping
- * parent takes one off its inheritance count. counts holds those counts for
- * children already visited (child oid, remaining count) in two lists.
- */
-static void
-forget_dropped_child_default_names(Oid relid, const char *colname,
-								   LOCKMODE lockmode, List **child_oids,
-								   List **child_counts)
-{
-	List	   *children = find_inheritance_children(relid, lockmode);
-	ListCell   *lc;
-
-	foreach(lc, children)
-	{
-		Oid			child = lfirst_oid(lc);
-		HeapTuple	atttup;
-		Form_pg_attribute att;
-		int			count = -1;
-		bool		islocal;
-		int			pos = 0;
-		ListCell   *olc;
-
-		atttup = SearchSysCacheAttName(child, colname);
-		if (!HeapTupleIsValid(atttup))
-			continue;
-		att = (Form_pg_attribute) GETSTRUCT(atttup);
-		islocal = att->attislocal;
-		foreach(olc, *child_oids)
-		{
-			if (lfirst_oid(olc) == child)
-			{
-				count = list_nth_int(*child_counts, pos);
-				break;
-			}
-			pos++;
-		}
-		if (count < 0)
-		{
-			count = att->attinhcount;
-			*child_oids = lappend_oid(*child_oids, child);
-			*child_counts = lappend_int(*child_counts, count);
-			pos = list_length(*child_oids) - 1;
-		}
-		ReleaseSysCache(atttup);
-
-		if (count == 1 && !islocal)
-		{
-			list_nth_cell(*child_counts, pos)->int_value = 0;
-			delete_default_constraint_name(child, colname);
-			forget_dropped_child_default_names(child, colname, lockmode,
-											   child_oids, child_counts);
-		}
-		else if (count > 0)
-			list_nth_cell(*child_counts, pos)->int_value = count - 1;
-	}
-	list_free(children);
-}
-
-/*
- * ALTER TABLE without ONLY also changes the defaults of relid's inheritance
- * children and partitions: SET/DROP DEFAULT reaches every one that has the
- * column, DROP COLUMN drops the column where it is only inherited, and ADD
- * COLUMN adds it where it is missing. Forget their stored names for those
- * columns, as is done for relid itself. Called from both endpoints, before
- * the ALTER runs, with relid locked; the children get the ALTER's lock.
+ * ALTER TABLE without ONLY also runs SET DEFAULT on relid's inheritance
+ * children and partitions that have the column. That replaces their default
+ * through an internal drop, which the drop hook skips, so forget their stored
+ * names here, as is done for relid itself. (Every other drop of a default,
+ * DROP DEFAULT and DROP COLUMN included, reaches the drop hook.) Called from
+ * both endpoints, before the ALTER runs, with relid locked; the children get
+ * the ALTER's lock.
  */
 static void
 forget_inherited_default_names(AlterTableStmt *atstmt, Oid relid)
@@ -3384,47 +3323,23 @@ forget_inherited_default_names(AlterTableStmt *atstmt, Oid relid)
 	foreach(lc, atstmt->cmds)
 	{
 		AlterTableCmd *cmd = (AlterTableCmd *) lfirst(lc);
-		const char *colname = NULL;
+		const char *colname;
 		ListCell   *ilc;
 
-		if (cmd->subtype == AT_DropColumn && cmd->name)
-		{
-			List	   *child_oids = NIL;
-			List	   *child_counts = NIL;
-
-			/* DROP COLUMN IF EXISTS of a missing column does not recurse */
-			if (get_attnum(relid, cmd->name) != InvalidAttrNumber)
-				forget_dropped_child_default_names(relid, cmd->name, lockmode,
-												   &child_oids, &child_counts);
-			list_free(child_oids);
-			list_free(child_counts);
+		/* SET DEFAULT; DROP DEFAULT has def NULL */
+		if (cmd->subtype != AT_ColumnDefault || cmd->def == NULL ||
+			cmd->name == NULL)
 			continue;
-		}
-		if (cmd->subtype == AT_ColumnDefault)
-			colname = cmd->name;
-		else if (cmd->subtype == AT_AddColumn && cmd->def &&
-				 IsA(cmd->def, ColumnDef))
-			colname = ((ColumnDef *) cmd->def)->colname;
-		if (colname == NULL)
-			continue;
+		colname = cmd->name;
 
 		if (inheritors == NIL)
 			inheritors = find_all_inheritors(relid, lockmode, NULL);
 		foreach(ilc, inheritors)
 		{
 			Oid			child = lfirst_oid(ilc);
-			bool		has_column;
 
-			if (child == relid)
-				continue;
-			has_column = get_attnum(child, colname) != InvalidAttrNumber;
-
-			/*
-			 * SET/DROP DEFAULT replaces the child's default. ADD COLUMN
-			 * merges with an existing column, which keeps its default and
-			 * name; for a missing column only a stale row can be there.
-			 */
-			if (has_column == (cmd->subtype == AT_ColumnDefault))
+			if (child != relid &&
+				get_attnum(child, colname) != InvalidAttrNumber)
 				delete_default_constraint_name(child, colname);
 		}
 	}
@@ -3481,8 +3396,8 @@ alter_table_may_add_default(AlterTableStmt *atstmt)
  *
  * PostgreSQL has no named column defaults. Turn ADD CONSTRAINT <n> DEFAULT
  * ... FOR <col> into SET DEFAULT and record <n>; turn DROP CONSTRAINT <n> of
- * a named DEFAULT into DROP DEFAULT; forget the name when the default or
- * column goes.
+ * a named DEFAULT into DROP DEFAULT; forget the old name when an unnamed
+ * default replaces it. Drops of a default or column reach the drop hook.
  */
 static void
 rewrite_default_constraint_cmds(AlterTableStmt *atstmt, const char *queryString)
@@ -3492,7 +3407,6 @@ rewrite_default_constraint_cmds(AlterTableStmt *atstmt, const char *queryString)
 	List	   *default_names = NIL;	/* parallel to atstmt->cmds */
 	List	   *default_locs = NIL; /* their CONSTRAINT keyword offsets */
 	bool		relevant = false;
-	bool		rewrote_drop = false;
 	int			i;
 	int			loc;
 
@@ -3532,7 +3446,6 @@ rewrite_default_constraint_cmds(AlterTableStmt *atstmt, const char *queryString)
 				}
 			case AT_AddColumn:
 			case AT_ColumnDefault:
-			case AT_DropColumn:
 			case AT_DropConstraint:
 				relevant = true;
 				break;
@@ -3587,8 +3500,6 @@ rewrite_default_constraint_cmds(AlterTableStmt *atstmt, const char *queryString)
 						coldef->colname == NULL)
 						break;
 					col = coldef->colname;
-					/* drop a row left by PG-endpoint DDL */
-					delete_default_constraint_name(relid, col);
 					foreach(clc, coldef->constraints)
 					{
 						Constraint *c = (Constraint *) lfirst(clc);
@@ -3619,12 +3530,14 @@ rewrite_default_constraint_cmds(AlterTableStmt *atstmt, const char *queryString)
 					store_default_constraint_original_name(relid, default_name,
 														   loc, queryString);
 				}
-				else if (cmd->name)
+				else if (cmd->name && cmd->def)
+				{
+					/*
+					 * An unnamed default replaces the old one through an
+					 * internal drop, which the drop hook skips.
+					 */
 					delete_default_constraint_name(relid, cmd->name);
-				break;
-			case AT_DropColumn:
-				if (cmd->name)
-					delete_default_constraint_name(relid, cmd->name);
+				}
 				break;
 			case AT_DropConstraint:
 				{
@@ -3641,8 +3554,6 @@ rewrite_default_constraint_cmds(AlterTableStmt *atstmt, const char *queryString)
 					cmd->subtype = AT_ColumnDefault;
 					cmd->name = colname;
 					cmd->def = NULL;	/* NULL default = DROP DEFAULT */
-					delete_default_constraint_name(relid, colname);
-					rewrote_drop = true;
 					break;
 				}
 			default:
@@ -3651,20 +3562,16 @@ rewrite_default_constraint_cmds(AlterTableStmt *atstmt, const char *queryString)
 	}
 	list_free(default_names);
 	list_free(default_locs);
-
-	/* DROP CONSTRAINT of a default became DROP DEFAULT above */
-	if (rewrote_drop)
-		forget_inherited_default_names(atstmt, relid);
 }
 
 /*
  * forget_pg_endpoint_default_names
  *
- * ALTER TABLE from the PostgreSQL endpoint can drop or replace a default
- * (SET/DROP DEFAULT, DROP COLUMN, ADD COLUMN) without going through
- * rewrite_default_constraint_cmds. Forget the stored T-SQL name of each
- * such column, so that it cannot attach to a default that was never given
- * that name. A failed ALTER rolls the deletion back.
+ * ALTER TABLE ... SET DEFAULT from the PostgreSQL endpoint replaces a default
+ * through an internal drop, which the drop hook skips. Forget the stored
+ * T-SQL name of each such column, so that it cannot attach to a default that
+ * was never given that name. A failed ALTER rolls the deletion back. (DROP
+ * DEFAULT and DROP COLUMN reach the drop hook.)
  *
  * The table is locked (and its ownership checked) first, as on the T-SQL
  * path, so the catalog row is only touched under the ALTER's own lock.
@@ -3686,15 +3593,13 @@ forget_pg_endpoint_default_names(AlterTableStmt *atstmt)
 	foreach(lc, atstmt->cmds)
 	{
 		AlterTableCmd *cmd = (AlterTableCmd *) lfirst(lc);
-		const char *colname = NULL;
+		const char *colname;
 
-		if (cmd->subtype == AT_ColumnDefault || cmd->subtype == AT_DropColumn)
-			colname = cmd->name;
-		else if (cmd->subtype == AT_AddColumn && cmd->def &&
-				 IsA(cmd->def, ColumnDef))
-			colname = ((ColumnDef *) cmd->def)->colname;
-		if (colname == NULL)
+		/* SET DEFAULT; DROP DEFAULT has def NULL */
+		if (cmd->subtype != AT_ColumnDefault || cmd->def == NULL ||
+			cmd->name == NULL)
 			continue;
+		colname = cmd->name;
 
 		if (!looked_up)
 		{
@@ -3705,14 +3610,6 @@ forget_pg_endpoint_default_names(AlterTableStmt *atstmt)
 		}
 		if (!OidIsValid(relid))
 			return;
-
-		/*
-		 * ADD COLUMN of a column that already exists either fails (and rolls
-		 * back) or, with IF NOT EXISTS, is skipped: keep its name.
-		 */
-		if (cmd->subtype == AT_AddColumn &&
-			get_attnum(relid, colname) != InvalidAttrNumber)
-			continue;
 
 		delete_default_constraint_name(relid, colname);
 	}
