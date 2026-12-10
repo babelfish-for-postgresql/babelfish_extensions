@@ -150,7 +150,8 @@ insert_bbf_ident_mapping(const char *truncated_name,
 				 errmsg_internal("DEFAULT names must be stored with store_default_constraint_name")));
 
 	/*
-	 * This catalog only tracks identifiers that were physically truncated
+	 * For the object kinds stored here (DEFAULT rows are rejected above),
+	 * the catalog only tracks identifiers that were physically truncated
 	 * because they exceeded NAMEDATALEN; callers gate on the original name's
 	 * length before calling. As a safety net, skip when original_name is NULL
 	 * or already equal to the stored physical (truncated/downcased) name so we
