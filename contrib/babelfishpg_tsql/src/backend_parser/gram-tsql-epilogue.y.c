@@ -127,17 +127,20 @@ bbf_construct_unique_index_name(PG_FUNCTION_ARGS)
 {
 	char	   *index_name = text_to_cstring(PG_GETARG_TEXT_PP(0));
 	char	   *table_name = text_to_cstring(PG_GETARG_TEXT_PP(1));
-	char	   *name;
+	char	   *name = NULL;
 	int			saved_dialect = sql_dialect;
 
 	/*
 	 * Index names are created under the T-SQL dialect, where a name too long
-	 * for NAMEDATALEN is cut and given a hash. Use the same rule here, as
+	 * for NAMEDATALEN is cut and given a hash: first each of the index and
+	 * table names, then the combined name. Use the same rule here, as
 	 * pltsql_truncate_identifier_func does, whatever the caller's dialect.
 	 */
 	PG_TRY();
 	{
 		sql_dialect = SQL_DIALECT_TSQL;
+		truncate_identifier(index_name, strlen(index_name), false);
+		truncate_identifier(table_name, strlen(table_name), false);
 		name = construct_unique_index_name(index_name, table_name);
 	}
 	PG_FINALLY();
