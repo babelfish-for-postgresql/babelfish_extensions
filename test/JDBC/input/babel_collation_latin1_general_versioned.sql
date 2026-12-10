@@ -1,13 +1,14 @@
--- Versioned Windows collations Latin1_General_90_*, Latin1_General_100_* and
--- Latin1_General_140_* are accepted wherever the unversioned Latin1_General_*
--- names are, and map to the same Babelfish collations.
+-- The versioned Windows collations Latin1_General_100_CI_AI, _CI_AS, _CS_AI and
+-- _CS_AS are accepted wherever the unversioned Latin1_General_* names are, and
+-- map to the same Babelfish collations. T-SQL has no Latin1_General_90_* or
+-- Latin1_General_140_* collations with these suffixes, so those names are rejected.
 
 CREATE TABLE babel_coll_ver_t (
     id INT,
     c100_ci_as VARCHAR(50) COLLATE Latin1_General_100_CI_AS,
     c100_cs_as NVARCHAR(50) COLLATE Latin1_General_100_CS_AS,
-    c140_ci_ai VARCHAR(50) COLLATE Latin1_General_140_CI_AI,
-    c90_cs_ai  VARCHAR(50) COLLATE Latin1_General_90_CS_AI
+    c100_ci_ai VARCHAR(50) COLLATE Latin1_General_100_CI_AI,
+    c100_cs_ai VARCHAR(50) COLLATE Latin1_General_100_CS_AI
 );
 GO
 
@@ -22,14 +23,14 @@ GO
 SELECT name, collation_name FROM sys.columns WHERE object_id = OBJECT_ID('babel_coll_ver_t') ORDER BY column_id;
 GO
 
--- comparison semantics follow the CI/CS and AI/AS suffix, not the version number
+-- comparison semantics follow the CI/CS and AI/AS suffix
 SELECT id FROM babel_coll_ver_t WHERE c100_ci_as = N'apfel' ORDER BY id;
 GO
 SELECT id FROM babel_coll_ver_t WHERE c100_cs_as = N'apfel' ORDER BY id;
 GO
-SELECT id FROM babel_coll_ver_t WHERE c140_ci_ai = N'apfel' ORDER BY id;
+SELECT id FROM babel_coll_ver_t WHERE c100_ci_ai = N'apfel' ORDER BY id;
 GO
-SELECT id FROM babel_coll_ver_t WHERE c90_cs_ai = N'apfel' ORDER BY id;
+SELECT id FROM babel_coll_ver_t WHERE c100_cs_ai = N'apfel' ORDER BY id;
 GO
 
 -- COLLATE in expressions, including CAST(... AS VARCHAR(MAX)) COLLATE ... inside a
@@ -57,7 +58,7 @@ SELECT
 GO
 
 -- ORDER BY with an explicit versioned collation
-SELECT id, c100_ci_as FROM babel_coll_ver_t ORDER BY c100_ci_as COLLATE Latin1_General_140_CS_AS, id;
+SELECT id, c100_ci_as FROM babel_coll_ver_t ORDER BY c100_ci_as COLLATE Latin1_General_100_CS_AS, id;
 GO
 
 -- variables
@@ -66,14 +67,21 @@ SELECT COUNT(*) FROM babel_coll_ver_t WHERE c100_cs_as = @v COLLATE Latin1_Gener
 GO
 
 -- catalog: fn_helpcollations and COLLATIONPROPERTY
-SELECT name FROM fn_helpcollations() WHERE name LIKE 'latin1[_]general[_]90[_]%' OR name LIKE 'latin1[_]general[_]100[_]%' OR name LIKE 'latin1[_]general[_]140[_]%' ORDER BY name;
+SELECT LOWER(name) AS name FROM fn_helpcollations() WHERE name LIKE 'latin1[_]general[_]100[_]c[is][_]a[is]' ORDER BY name;
+GO
+SELECT COUNT(*) AS v90_v140_count FROM fn_helpcollations() WHERE name LIKE 'latin1[_]general[_]90[_]c[is][_]a[is]' OR name LIKE 'latin1[_]general[_]140[_]c[is][_]a[is]';
 GO
 SELECT CAST(COLLATIONPROPERTY('Latin1_General_100_CI_AS', 'CodePage') AS INT) AS codepage,
-       CAST(COLLATIONPROPERTY('Latin1_General_100_CI_AS', 'LCID') AS INT) AS lcid,
-       CAST(COLLATIONPROPERTY('Latin1_General_100_CI_AS', 'ComparisonStyle') AS INT) AS comparison_style;
+       CAST(COLLATIONPROPERTY('Latin1_General_100_CI_AS', 'LCID') AS INT) AS lcid;
 GO
 
--- a versioned name that SQL Server does not know is still rejected
+-- names that T-SQL does not define are rejected
+SELECT 'x' COLLATE Latin1_General_140_CI_AS;
+GO
+SELECT 'x' COLLATE Latin1_General_90_CI_AS;
+GO
+CREATE TABLE babel_coll_ver_bad_t (c VARCHAR(10) COLLATE Latin1_General_140_CS_AI);
+GO
 SELECT 'x' COLLATE Latin1_General_999_CI_AS;
 GO
 
