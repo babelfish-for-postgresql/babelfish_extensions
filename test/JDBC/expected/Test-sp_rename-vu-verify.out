@@ -1608,24 +1608,24 @@ GO
 EXEC sp_rename '"dbo"."sprn6257 ck"', 'sprn6257_ck-1$#@!', 'OBJECT';
 GO
 
-EXEC sp_rename '[sprn6257_ck-1$#@!]', 'sprn6257_ck_é', 'OBJECT';
+EXEC sp_rename '[sprn6257_ck-1$#@!]', N'sprn6257_ck_é', 'OBJECT';
 GO
 
-SELECT name FROM sys.check_constraints WHERE parent_object_id = OBJECT_ID('sprn6257_p') ORDER BY 1;
+SELECT CAST(name AS NVARCHAR(128)) AS name FROM sys.check_constraints WHERE parent_object_id = OBJECT_ID('sprn6257_p') ORDER BY 1;
 GO
 ~~START~~
-varchar
+nvarchar
 sprn6257_ck_é
 ~~END~~
 
 
-EXEC sp_rename 'sprn6257_ck_é', 'x', 'OBJECT';
+EXEC sp_rename N'sprn6257_ck_é', 'x', 'OBJECT';
 GO
 
-SELECT name FROM sys.check_constraints WHERE parent_object_id = OBJECT_ID('sprn6257_p') ORDER BY 1;
+SELECT CAST(name AS NVARCHAR(128)) AS name FROM sys.check_constraints WHERE parent_object_id = OBJECT_ID('sprn6257_p') ORDER BY 1;
 GO
 ~~START~~
-varchar
+nvarchar
 x
 ~~END~~
 
@@ -1675,7 +1675,7 @@ EXEC sp_rename 'sprn6257_uq_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb_64
 GO
 
 -- 64 bytes of 2-byte characters, and two long names with the same first 63 bytes
-EXEC sp_rename 'sprn6257_ck', 'éééééééééééééééééééééééééééééééé', 'OBJECT';
+EXEC sp_rename 'sprn6257_ck', N'éééééééééééééééééééééééééééééééé', 'OBJECT';
 GO
 
 EXEC sp_rename 'sprn6257_ck2', 'sprn6257_qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq_one', 'OBJECT';
@@ -1684,10 +1684,10 @@ GO
 EXEC sp_rename 'sprn6257_uq', 'sprn6257_qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq_two', 'OBJECT';
 GO
 
-SELECT name, type FROM sys.objects WHERE parent_object_id IN (OBJECT_ID('sprn6257_p'), OBJECT_ID('sprn6257_f')) ORDER BY name;
+SELECT CAST(name AS NVARCHAR(128)) AS name, type FROM sys.objects WHERE parent_object_id IN (OBJECT_ID('sprn6257_p'), OBJECT_ID('sprn6257_f')) ORDER BY name;
 GO
 ~~START~~
-varchar#!#char
+nvarchar#!#char
 éééééééééééééééééééééééééééééééé#!#C 
 sprn6257_fk#!#F 
 sprn6257_pk#!#PK
@@ -1696,7 +1696,7 @@ sprn6257_qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq_two#!#UQ
 ~~END~~
 
 
-EXEC sp_rename 'éééééééééééééééééééééééééééééééé', 'sprn6257_ck', 'OBJECT';
+EXEC sp_rename N'éééééééééééééééééééééééééééééééé', 'sprn6257_ck', 'OBJECT';
 GO
 
 EXEC sp_rename 'sprn6257_qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq_one', 'sprn6257_ck2', 'OBJECT';
