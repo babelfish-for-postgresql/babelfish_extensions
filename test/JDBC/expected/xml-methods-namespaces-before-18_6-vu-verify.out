@@ -2888,7 +2888,8 @@ GO
 -- XMLNAMESPACES, by a "declare namespace" prolog, or because XQuery
 -- predefines it: xml, xs, xsi, fn, xdt, sql and sqltypes. Any other prefix
 -- raises 2229 before anything in the batch runs, and a CREATE is rejected.
--- Babelfish reports 2229 as 33557097.
+-- Babelfish predefines all of them but sqltypes (36.20) and reports 2229 as
+-- 33557097.
 -- ============================================
 -- 36.1 Each predefined prefix needs no clause (T-SQL 0 for each)
 DECLARE @x XML = '<a/>';

@@ -1992,10 +1992,13 @@ END CATCH;
 SELECT EmpID FROM forxml_ns_employees WHERE EmpID = 1 FOR XML RAW('Emp');
 GO
 -- 48.8 A cursor variable set to a cursor with the clause: its declarations
--- do not reach a FOR XML later in the batch, whether or not the cursor is
--- opened (T-SQL 6846 each), and once the cursor is fetched a FOR XML
--- without prefixes is unchanged. T-SQL returns
--- <ns1:r xmlns:ns1="http://example.com/ns1" ns1:a="1"/> and <r a="1"/>
+-- do not reach a FOR XML later in the batch. With a prefix and no clause the
+-- batch is rejected when it is compiled (T-SQL 6846). Once the cursor is
+-- fetched, a FOR XML with its own clause and one without prefixes get only
+-- their own declarations. T-SQL returns
+-- <ns1:r xmlns:ns1="http://example.com/ns1" ns1:a="1"/>,
+-- <ns2:r xmlns:ns2="http://example.com/ns2" ns2:a="1"/>, then the first
+-- again and <r a="1"/>
 DECLARE @c CURSOR;
 SET @c = CURSOR FOR
     WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
@@ -2012,7 +2015,8 @@ FETCH NEXT FROM @c INTO @x;
 SELECT @x AS x;
 CLOSE @c;
 DEALLOCATE @c;
-SELECT 1 AS [ns1:a] FOR XML RAW('ns1:r');
+WITH XMLNAMESPACES('http://example.com/ns2' AS ns2)
+SELECT 1 AS [ns2:a] FOR XML RAW('ns2:r');
 GO
 DECLARE @c CURSOR, @x XML;
 SET @c = CURSOR FOR
