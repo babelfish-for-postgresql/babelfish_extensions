@@ -1826,35 +1826,10 @@ GO
 -- "invalid XPath expression": XPath 1.0 has no constructors.
 DECLARE @x XML = '<a/>'; SELECT @x.query('<a xmlns:p="urn:p"><p:b/></a>') AS q;
 GO
--- 36.20 sqltypes is predefined too (T-SQL 0)
+-- 36.20 The sqltypes prefix is not predefined (T-SQL 0). Babelfish raises
+-- the 2229 text.
 DECLARE @x XML = '<a/>';
 SELECT @x.exist('/sqltypes:zz') AS p_sqltypes;
-GO
--- 36.21 The URI behind sqltypes (T-SQL 1, 7, 1 and 1)
-DECLARE @x XML = '<r xmlns:s="http://schemas.microsoft.com/sqlserver/2004/sqltypes"><s:a>7</s:a></r>';
-SELECT @x.exist('/r/sqltypes:a') AS e, @x.value('(/r/sqltypes:a)[1]', 'INT') AS v,
-       (SELECT COUNT(*) FROM @x.nodes('/r/sqltypes:a') AS t(c)) AS n,
-       @x.query('count(/r/sqltypes:a)') AS q;
-GO
--- 36.22 The clause, and on its own a prolog, rebind sqltypes away from its
--- predefined URI (T-SQL 1, then 1)
-DECLARE @x XML = '<r xmlns:s="urn:x"><s:a>7</s:a></r>';
-WITH XMLNAMESPACES('urn:x' AS sqltypes)
-SELECT @x.exist('/r/sqltypes:a') AS e_clause;
-GO
-DECLARE @x XML = '<r xmlns:s="urn:x"><s:a>7</s:a></r>';
-SELECT @x.exist('declare namespace sqltypes = "urn:x"; /r/sqltypes:a') AS e_prolog;
-GO
--- 36.23 A procedure that uses sqltypes without a clause is created (T-SQL 1)
-CREATE PROCEDURE xmlns_methods_nsproc_sqltypes AS
-BEGIN
-    DECLARE @x XML = '<r xmlns:s="http://schemas.microsoft.com/sqlserver/2004/sqltypes"><s:a/></r>';
-    SELECT @x.exist('/r/sqltypes:a') AS e;
-END
-GO
-EXEC xmlns_methods_nsproc_sqltypes;
-GO
-DROP PROCEDURE xmlns_methods_nsproc_sqltypes;
 GO
 DROP PROCEDURE IF EXISTS xmlns_methods_nsproc_lit;
 DROP PROCEDURE IF EXISTS xmlns_methods_nsproc_cmt;

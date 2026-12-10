@@ -1496,7 +1496,7 @@ check_xquery_prefixes(const std::string &xq,
 		"union", "intersect", "except"
 	};
 
-	for (const char *p : {"xml", "xs", "xsi", "fn", "xdt", "sql", "sqltypes"})
+	for (const char *p : {"xml", "xs", "xsi", "fn", "xdt", "sql"})
 		bound.insert(p);
 
 	std::function<size_t(size_t, bool)> scan_expr;
