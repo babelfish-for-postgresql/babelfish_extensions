@@ -1559,13 +1559,6 @@ left join sys.shipped_objects_not_in_sys nis on nis.name = ('TT_' || tt.name || 
 ) ot;
 GRANT SELECT ON sys.all_objects TO PUBLIC;
 
--- Finds a DEFAULT constraint by name when no table is given (OBJECT_ID and
--- the duplicate-name check), without reading every row of the schema.
-SET allow_system_table_mods = on;
-CREATE INDEX IF NOT EXISTS babelfish_identifier_mapping_name_idx ON sys.babelfish_identifier_mapping
-	(nspname, pg_catalog_type, original_identifier_name);
-RESET allow_system_table_mods;
-
 -- Store the name every existing default of a T-SQL table is shown with today
 -- ('DF_<table>_<oid>', the expression the views fall back to), so that it no
 -- longer changes when the table is renamed. Existing rows (user-given names)
@@ -1598,6 +1591,14 @@ AND NOT EXISTS (SELECT 1 FROM pg_catalog.pg_type pt
 AND NOT EXISTS (SELECT 1 FROM sys.babelfish_identifier_mapping m
                 WHERE m.nspname = n.nspname AND m.pg_catalog_type = 'pg_attrdef'::regclass::oid
                 AND m.parent_name = c.relname AND m.truncated_identifier_name = a.attname);
+
+-- Finds a DEFAULT constraint by name when no table is given (OBJECT_ID and
+-- the duplicate-name check), without reading every row of the schema. Built
+-- after the backfill above, in one pass.
+SET allow_system_table_mods = on;
+CREATE INDEX IF NOT EXISTS babelfish_identifier_mapping_name_idx ON sys.babelfish_identifier_mapping
+	(nspname, pg_catalog_type, original_identifier_name);
+RESET allow_system_table_mods;
 
 -- Drops the temporary procedure used by the upgrade script.
 -- Please have this be one of the last statements executed in this upgrade script.
