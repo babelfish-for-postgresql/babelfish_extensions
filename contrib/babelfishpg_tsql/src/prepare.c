@@ -425,8 +425,10 @@ exec_prepare_plan(PLtsql_execstate *estate,
 	expr->func = estate->func;
 
 	/*
-	 * Generate and save the plan
+	 * Generate and save the plan. Preparing a query runs no T-SQL code, so no
+	 * other prepare can be under way here.
 	 */
+	Assert(pltsql_preparing_xml_namespace_decls == NULL);
 	pltsql_preparing_xml_namespace_decls = expr->xml_namespace_decls;
 	PG_TRY();
 	{
