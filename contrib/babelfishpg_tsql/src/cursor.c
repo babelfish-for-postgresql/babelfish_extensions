@@ -1533,6 +1533,8 @@ execute_sp_cursoropen_common(int *stmt_handle, int *cursor_handle, const char *s
 		{
 			const char *save_decls = pltsql_preparing_xml_namespace_decls;
 
+			/* as in exec_prepare_plan, no other prepare is under way */
+			Assert(pltsql_preparing_xml_namespace_decls == NULL);
 			pltsql_preparing_xml_namespace_decls = xml_namespace_decls;
 			PG_TRY();
 			{

@@ -1993,8 +1993,10 @@ TsqlForXMLMakeFuncCall(TSQL_ForClause *forclause)
 			ns_decls = ((PLtsql_stmt_return_query *)
 						estate->err_stmt)->xml_namespace_decls;
 
+		/* a copy: the caller frees its string once the query is prepared */
 		if (ns_decls && ns_decls[0] != '\0')
-			func_args = lappend(func_args, makeStringConst(ns_decls, -1));
+			func_args = lappend(func_args,
+								makeStringConst(pstrdup(ns_decls), -1));
 		else
 			func_args = lappend(func_args, makeStringConst("", -1));
 	}
