@@ -230,6 +230,8 @@ CREATE TABLE dbo.sprn6257_fk4_r (a INT CONSTRAINT sprn6257_fk4_rfk REFERENCES db
 GO
 EXEC sp_fkeys @fktable_name = 'sprn6257_fk4_c';
 GO
+EXEC sp_fkeys @pktable_name = 'sprn6257_fk4_p';
+GO
 EXEC sp_fkeys @pktable_name = 'sprn6257_fk4_pp';
 GO
 EXEC sp_fkeys @fktable_name = 'sprn6257_fk4_r';

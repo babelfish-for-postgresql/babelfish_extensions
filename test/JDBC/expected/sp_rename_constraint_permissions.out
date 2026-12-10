@@ -359,6 +359,13 @@ varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#
 sprn6257_db#!#dbo#!#sprn6257_fk4_p#!#a#!#sprn6257_db#!#dbo#!#sprn6257_fk4_c#!#a#!#1#!#1#!#1#!#sprn6257_fk4_cfk#!#sprn6257_fk4_pk#!#7
 ~~END~~
 
+EXEC sp_fkeys @pktable_name = 'sprn6257_fk4_p';
+GO
+~~START~~
+varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#smallint#!#smallint#!#smallint#!#varchar#!#varchar#!#smallint
+sprn6257_db#!#dbo#!#sprn6257_fk4_p#!#a#!#sprn6257_db#!#dbo#!#sprn6257_fk4_c#!#a#!#1#!#1#!#1#!#sprn6257_fk4_cfk#!#sprn6257_fk4_pk#!#7
+~~END~~
+
 EXEC sp_fkeys @pktable_name = 'sprn6257_fk4_pp';
 GO
 ~~START~~
