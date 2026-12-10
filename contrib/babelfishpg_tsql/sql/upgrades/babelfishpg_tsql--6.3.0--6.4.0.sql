@@ -2109,10 +2109,10 @@ BEGIN
 					-- of PRIMARY KEY and UNIQUE constraints and names of 64 bytes or more.
 					SELECT @index_count = COUNT(*) FROM sys.indexes WHERE object_id = @relid AND name = @subname;
 					-- An index created before Babelfish stored index names shows its
-					-- physical name there; find it by that name, as the C code does.
+					-- physical name there; find it by that name, folding only A to Z as the C code does.
 					IF @index_count < 1
 						SELECT @index_count = COUNT(*) FROM pg_index i INNER JOIN pg_class c ON i.indexrelid = c.oid
-						WHERE i.indrelid = @relid AND c.relname = sys.babelfish_construct_unique_index_name(pg_catalog.lower(@subname), pg_catalog.lower(@curr_relname));
+						WHERE i.indrelid = @relid AND c.relname = sys.babelfish_construct_unique_index_name(pg_catalog.translate(@subname, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'), pg_catalog.translate(@curr_relname, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'));
 					IF @index_count < 1
 						BEGIN
 							EXEC sys.babelfish_sp_rename_raise_not_found @objtype, @objname, @objtype_null;
