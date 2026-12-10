@@ -2458,9 +2458,11 @@ extern char *extract_index_original_name(IndexStmt *stmt,
 extern int	extract_and_strip_view_collist_loc(ViewStmt *stmt);
 extern void store_view_original_name(ViewStmt *stmt, const char *queryString);
 
+/* functions in procedures.c */
+extern void clear_key_constraint_original_name(Oid indexoid, const char *old_name);
+
 /* functions in pltsql_utils.c */
 extern char *get_original_relname(Oid relid, bool check_permission);
-extern void clear_key_constraint_original_name(Oid indexoid, const char *old_name);
 extern char *get_bbf_original_object_name(Oid classid, HeapTuple tuple);
 extern void pltsql_substitute_computed_column_names(RangeTblEntry *rte, char **colnames, int num_cols);
 extern char *get_bbf_original_column_name(Oid relid, AttrNumber attnum);

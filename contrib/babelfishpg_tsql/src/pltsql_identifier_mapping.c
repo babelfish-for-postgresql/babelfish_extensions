@@ -2844,10 +2844,8 @@ find_default_constraints(Oid nspoid, const char *key, Oid *relid, char **attname
 
 		if (isnull || !mapping_name_equals(orig, key, keylen))
 			continue;
-		att = NameStr(*DatumGetName(heap_getattr(tuple, Anum_bbf_ident_mapping_truncated_name,
-												 RelationGetDescr(rel), &isnull)));
-		parent = NameStr(*DatumGetName(heap_getattr(tuple, Anum_bbf_ident_mapping_parent_name,
-													RelationGetDescr(rel), &isnull)));
+		att = mapping_name_col(tuple, rel, Anum_bbf_ident_mapping_truncated_name);
+		parent = mapping_name_col(tuple, rel, Anum_bbf_ident_mapping_parent_name);
 		parent_relid = get_relname_relid(parent, nspoid);
 		if (!OidIsValid(parent_relid) || !default_relation_shown(parent_relid) ||
 			!column_has_default(parent_relid, att))
@@ -2891,26 +2889,46 @@ find_default_constraints(Oid nspoid, const char *key, Oid *relid, char **attname
 		else if (cut)
 		{
 			Oid			last_relid = InvalidOid;
-			List	   *seen = NIL;
+			Oid		   *tables = NULL;
+			int			ntables = 0;
+			int			maxtables = 0;
 
+			/* collect the tables of the schema, then visit each once */
 			scan = systable_beginscan(adrel, InvalidOid, false, NULL, 0, NULL);
 			while (HeapTupleIsValid(tuple = systable_getnext(scan)))
 			{
 				Oid			adrelid = ((Form_pg_attrdef) GETSTRUCT(tuple))->adrelid;
-				char	   *att;
 
-				/* rows of a table are mostly adjacent; seen has the rest */
-				if (adrelid == last_relid || get_rel_namespace(adrelid) != nspoid ||
-					list_member_oid(seen, adrelid))
+				if (adrelid == last_relid)
 					continue;
 				last_relid = adrelid;
-				seen = lappend_oid(seen, adrelid);
-				if (default_relation_shown(adrelid) &&
-					(att = lookup_system_default_name(adrelid, key)) != NULL)
-					count_default_match(&found, relid, attname, matches, adrelid, att);
+				if (get_rel_namespace(adrelid) != nspoid)
+					continue;
+				if (ntables == maxtables)
+				{
+					maxtables = maxtables == 0 ? 64 : maxtables * 2;
+					tables = tables == NULL ? palloc(maxtables * sizeof(Oid)) :
+						repalloc(tables, maxtables * sizeof(Oid));
+				}
+				tables[ntables++] = adrelid;
 			}
 			systable_endscan(scan);
-			list_free(seen);
+
+			if (ntables > 0)
+			{
+				qsort(tables, ntables, sizeof(Oid), oid_cmp);
+				for (int i = 0; i < ntables; i++)
+				{
+					char	   *att;
+
+					if (i > 0 && tables[i] == tables[i - 1])
+						continue;
+					if (default_relation_shown(tables[i]) &&
+						(att = lookup_system_default_name(tables[i], key)) != NULL)
+						count_default_match(&found, relid, attname, matches, tables[i], att);
+				}
+				pfree(tables);
+			}
 		}
 		table_close(adrel, AccessShareLock);
 	}

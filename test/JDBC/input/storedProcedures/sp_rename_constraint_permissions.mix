@@ -214,6 +214,41 @@ GO
 DROP PARTITION FUNCTION sprn6257_pk3_pf;
 GO
 
+-- sp_fkeys lists a FOREIGN KEY of a partitioned table, and one referencing a
+-- partitioned table, once, as the catalog views do (no partition copies)
+CREATE PARTITION FUNCTION sprn6257_fk4_pf (INT) AS RANGE RIGHT FOR VALUES (10);
+GO
+CREATE PARTITION SCHEME sprn6257_fk4_ps AS PARTITION sprn6257_fk4_pf ALL TO ([PRIMARY]);
+GO
+CREATE TABLE dbo.sprn6257_fk4_p (a INT CONSTRAINT sprn6257_fk4_pk PRIMARY KEY);
+GO
+CREATE TABLE dbo.sprn6257_fk4_pp (a INT CONSTRAINT sprn6257_fk4_ppk PRIMARY KEY) ON sprn6257_fk4_ps (a);
+GO
+CREATE TABLE dbo.sprn6257_fk4_c (a INT CONSTRAINT sprn6257_fk4_cfk REFERENCES dbo.sprn6257_fk4_p (a)) ON sprn6257_fk4_ps (a);
+GO
+CREATE TABLE dbo.sprn6257_fk4_r (a INT CONSTRAINT sprn6257_fk4_rfk REFERENCES dbo.sprn6257_fk4_pp (a));
+GO
+EXEC sp_fkeys @fktable_name = 'sprn6257_fk4_c';
+GO
+EXEC sp_fkeys @pktable_name = 'sprn6257_fk4_pp';
+GO
+EXEC sp_fkeys @fktable_name = 'sprn6257_fk4_r';
+GO
+SELECT name FROM sys.foreign_keys WHERE parent_object_id IN (OBJECT_ID('dbo.sprn6257_fk4_c'), OBJECT_ID('dbo.sprn6257_fk4_r')) ORDER BY 1;
+GO
+DROP TABLE dbo.sprn6257_fk4_r;
+GO
+DROP TABLE dbo.sprn6257_fk4_c;
+GO
+DROP TABLE dbo.sprn6257_fk4_pp;
+GO
+DROP TABLE dbo.sprn6257_fk4_p;
+GO
+DROP PARTITION SCHEME sprn6257_fk4_ps;
+GO
+DROP PARTITION FUNCTION sprn6257_fk4_pf;
+GO
+
 -- an index created before Babelfish stored index names (no
 -- bbf_original_rel_name): sys.indexes shows its physical name, and sp_rename
 -- INDEX still finds it by its T-SQL name

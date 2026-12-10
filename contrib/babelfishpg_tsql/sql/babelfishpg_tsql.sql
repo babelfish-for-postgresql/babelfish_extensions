@@ -2081,7 +2081,7 @@ FROM (pg_constraint const1
 -- join with nsp_Ext to get constraints in current namespace
 JOIN sys.pg_namespace_ext nsp_ext ON nsp_ext.oid = const1.connamespace
 --get the table names corresponding to foreign keys
-JOIN pg_class c ON const1.conrelid = c.oid AND const1.contype ='f'
+JOIN pg_class c ON const1.conrelid = c.oid AND const1.contype ='f' AND const1.conparentid = 0
 -- join wiht bbf_nsp to get all constraint related to tsql endpoint and the owner of foreign key
 JOIN sys.babelfish_namespace_ext bbf_nsp ON bbf_nsp.nspname = nsp_ext.nspname AND bbf_nsp.dbid = sys.db_id()
 -- lateral join to use the conkey and confkey to join with pg_attribute to get column names

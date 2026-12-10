@@ -1054,7 +1054,7 @@ inner join pg_namespace s on s.oid = c.connamespace
 left join sys.babelfish_namespace_ext ext on (s.nspname = ext.nspname and ext.dbid = sys.db_id())
 left join sys.shipped_objects_not_in_sys nis on nis.name = c.conname and nis.schemaid = s.oid and nis.type = 'F'
 where 
-c.contype = 'f'
+c.contype = 'f' and c.conparentid = 0
 and (s.nspname = 'sys' or ext.nspname is not null)
 union all
 -- details of user defined and system primary key constraints
@@ -1296,7 +1296,7 @@ inner join pg_namespace s on s.oid = c.connamespace
 left join sys.babelfish_namespace_ext ext on (s.nspname = ext.nspname and ext.dbid = sys.db_id())
 left join sys.shipped_objects_not_in_sys nis on nis.name = c.conname and nis.schemaid = s.oid and nis.type = 'C'
 where 
-c.contype = 'c' and c.conrelid != 0
+c.contype = 'c' and c.conrelid != 0 and c.conislocal
 and (s.nspname = 'sys' or ext.nspname is not null)
 union all
 -- details of user defined and system defined sequence objects
@@ -1808,442 +1808,6 @@ WHERE
 c.contype = 'c' and c.conrelid != 0 and c.conislocal;
 GRANT SELECT ON sys.check_constraints TO PUBLIC;
 
-create or replace view sys.all_objects as
-WITH tt_internal AS MATERIALIZED (
-  SELECT typrelid FROM sys.table_types_internal
-)
-select 
-    name collate sys.database_default
-  , cast (object_id as integer) 
-  , cast ( principal_id as integer)
-  , cast (schema_id as integer)
-  , cast (parent_object_id as integer)
-  , type collate sys.database_default
-  , cast (type_desc as sys.nvarchar(60))
-  , cast (create_date as sys.datetime)
-  , cast (modify_date as sys.datetime)
-  , is_ms_shipped
-  , cast (is_published as sys.bit)
-  , cast (is_schema_published as sys.bit)
-from
-(
--- Currently for pg_class, pg_proc UNIONs, we separated user defined objects and system objects because the 
--- optimiser will be able to make a better estimation of number of rows(in case the query contains a filter on 
--- is_ms_shipped column) and in turn chooses a better query plan. 
-
--- details of system tables
-select
-    t.relname::sys.sysname as name
-  , t.oid as object_id
-  , null::integer as principal_id
-  , s.oid as schema_id
-  , 0 as parent_object_id
-  , 'U'::char(2) as type
-  , 'USER_TABLE' as type_desc
-  , null::timestamp as create_date
-  , null::timestamp as modify_date
-  , 1::sys.bit as is_ms_shipped
-  , 0 as is_published
-  , 0 as is_schema_published
-from pg_class t inner join pg_namespace s on s.oid = t.relnamespace
-left join tt_internal tt on t.oid = tt.typrelid
-left join sys.babelfish_namespace_ext ext on (s.nspname = ext.nspname and ext.dbid = sys.db_id())
-left join sys.shipped_objects_not_in_sys nis on nis.name = t.relname and nis.schemaid = s.oid and nis.type = 'U'
-where t.relpersistence in ('p', 'u', 't')
-and t.relkind = 'r'
-and (s.nspname = 'sys' or (nis.name is not null and ext.nspname is not null))
-and tt.typrelid is null
-and has_table_privilege(t.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,TRIGGER')
- 
-union all
--- details of user defined tables
-select
-    COALESCE(
-        CASE WHEN pg_catalog.octet_length(t.relname) >= 60 THEN
-            (SELECT pg_catalog.lower(pg_catalog.substring(opt, 23) COLLATE "C")
-             FROM pg_catalog.unnest(t.reloptions) opt
-             WHERE opt LIKE 'bbf_original_rel_name=%'
-             LIMIT 1)
-        END,
-        t.relname::text)::sys.sysname as name
-  , t.oid as object_id
-  , null::integer as principal_id
-  , s.oid as schema_id
-  , 0 as parent_object_id
-  , 'U'::char(2) as type
-  , 'USER_TABLE' as type_desc
-  , null::timestamp as create_date
-  , null::timestamp as modify_date
-  , 0::sys.bit as is_ms_shipped
-  , 0 as is_published
-  , 0 as is_schema_published
-from pg_class t inner join pg_namespace s on s.oid = t.relnamespace
-left join tt_internal tt on t.oid = tt.typrelid
-left join sys.babelfish_namespace_ext ext on (s.nspname = ext.nspname and ext.dbid = sys.db_id())
-left join sys.shipped_objects_not_in_sys nis on nis.name = t.relname and nis.schemaid = s.oid and nis.type = 'U'
-where t.relpersistence in ('p', 'u', 't')
-and (t.relkind = 'r' or t.relkind = 'p')
-and t.relispartition = false
-and s.nspname <> 'sys' and nis.name is null
-and ext.nspname is not null
-and tt.typrelid is null
-and has_table_privilege(t.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,TRIGGER')
- 
-union all
--- details of system views
-select
-    t.relname::sys.sysname as name
-  , t.oid as object_id
-  , null::integer as principal_id
-  , s.oid as schema_id
-  , 0 as parent_object_id
-  , 'V'::char(2) as type
-  , 'VIEW'::varchar(60) as type_desc
-  , null::timestamp as create_date
-  , null::timestamp as modify_date
-  , 1::sys.bit as is_ms_shipped
-  , 0 as is_published
-  , 0 as is_schema_published
-from pg_class t inner join pg_namespace s on s.oid = t.relnamespace
-left join sys.babelfish_namespace_ext ext on (s.nspname = ext.nspname and ext.dbid = sys.db_id())
-left join sys.shipped_objects_not_in_sys nis on nis.name = t.relname and nis.schemaid = s.oid and nis.type = 'V'
-where t.relkind = 'v'
-and (s.nspname = 'sys' or (nis.name is not null and ext.nspname is not null))
-and has_table_privilege(t.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,TRIGGER')
-union all
--- Details of user defined views
-select
-    COALESCE(
-        CASE WHEN pg_catalog.octet_length(t.relname) >= 60 THEN
-            (SELECT pg_catalog.lower(pg_catalog.substring(opt, 23) COLLATE "C")
-             FROM pg_catalog.unnest(t.reloptions) opt
-             WHERE opt LIKE 'bbf_original_rel_name=%'
-             LIMIT 1)
-        END,
-        t.relname::text)::sys.sysname as name
-  , t.oid as object_id
-  , null::integer as principal_id
-  , s.oid as schema_id
-  , 0 as parent_object_id
-  , 'V'::char(2) as type
-  , 'VIEW'::varchar(60) as type_desc
-  , null::timestamp as create_date
-  , null::timestamp as modify_date
-  , 0::sys.bit as is_ms_shipped
-  , 0 as is_published
-  , 0 as is_schema_published
-from pg_class t inner join pg_namespace s on s.oid = t.relnamespace
-left join sys.babelfish_namespace_ext ext on (s.nspname = ext.nspname and ext.dbid = sys.db_id())
-left join sys.shipped_objects_not_in_sys nis on nis.name = t.relname and nis.schemaid = s.oid and nis.type = 'V'
-where t.relkind = 'v'
-and s.nspname <> 'sys' and nis.name is null
-and ext.nspname is not null
-and has_table_privilege(t.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,TRIGGER')
-union all
--- details of user defined and system foreign key constraints
-select
-    COALESCE(CASE WHEN pg_catalog.octet_length(c.conname) >= 60 THEN (SELECT pg_catalog.lower(bim.original_identifier_name COLLATE "C") FROM sys.babelfish_identifier_mapping bim WHERE bim.truncated_identifier_name = c.conname AND bim.nspname = c.connamespace::regnamespace::name AND bim.pg_catalog_type = 'pg_constraint'::regclass::oid AND ((SELECT relname FROM pg_catalog.pg_class WHERE oid = c.conrelid) IS NULL OR bim.parent_name = (SELECT relname FROM pg_catalog.pg_class WHERE oid = c.conrelid)) LIMIT 1) END, c.conname::text)::sys.sysname as name
-  , c.oid as object_id
-  , null::integer as principal_id
-  , s.oid as schema_id
-  , c.conrelid as parent_object_id
-  , 'F'::char(2) as type
-  , 'FOREIGN_KEY_CONSTRAINT'
-  , null::timestamp as create_date
-  , null::timestamp as modify_date
-  , CAST ((s.nspname = 'sys' or nis.name is not null) as sys.bit ) as is_ms_shipped
-  , 0 as is_published
-  , 0 as is_schema_published
-from pg_constraint c
-inner join pg_namespace s on s.oid = c.connamespace
-left join sys.babelfish_namespace_ext ext on (s.nspname = ext.nspname and ext.dbid = sys.db_id())
-left join sys.shipped_objects_not_in_sys nis on nis.name = c.conname and nis.schemaid = s.oid and nis.type = 'F'
-where 
-c.contype = 'f' and c.conparentid = 0
-and (s.nspname = 'sys' or ext.nspname is not null)
-union all
--- details of user defined and system primary key constraints
-select
-    COALESCE(CASE WHEN pg_catalog.octet_length(c.conname) >= 60 THEN (SELECT pg_catalog.lower(bim.original_identifier_name COLLATE "C") FROM sys.babelfish_identifier_mapping bim WHERE bim.truncated_identifier_name = c.conname AND bim.nspname = c.connamespace::regnamespace::name AND bim.pg_catalog_type = 'pg_constraint'::regclass::oid AND ((SELECT relname FROM pg_catalog.pg_class WHERE oid = c.conrelid) IS NULL OR bim.parent_name = (SELECT relname FROM pg_catalog.pg_class WHERE oid = c.conrelid)) LIMIT 1) END, c.conname::text)::sys.sysname as name
-  , c.oid as object_id
-  , null::integer as principal_id
-  , s.oid as schema_id
-  , c.conrelid as parent_object_id
-  , 'PK'::char(2) as type
-  , 'PRIMARY_KEY_CONSTRAINT' as type_desc
-  , null::timestamp as create_date
-  , null::timestamp as modify_date
-  , CAST ((s.nspname = 'sys' or nis.name is not null) as sys.bit) as is_ms_shipped
-  , 0 as is_published
-  , 0 as is_schema_published
-from pg_constraint c
-inner join pg_namespace s on s.oid = c.connamespace
-left join sys.babelfish_namespace_ext ext on (s.nspname = ext.nspname and ext.dbid = sys.db_id())
-left join sys.shipped_objects_not_in_sys nis on nis.name = c.conname and nis.schemaid = s.oid and nis.type = 'PK'
-where 
-c.contype = 'p'
-and (s.nspname = 'sys' or ext.nspname is not null)
-union all
--- details of system defined procedures
-select
-    p.proname::sys.sysname as name 
-  , case
-    when t.typname = 'trigger' then tr.oid else p.oid
-  end as object_id
-  , null::integer as principal_id
-  , s.oid as schema_id
-  , cast (case when tr.tgrelid is not null 
-  		       then tr.tgrelid 
-  		       else 0 end as int) 
-    as parent_object_id
-  , case p.prokind
-      when 'p' then 'P'::char(2)
-      when 'a' then 'AF'::char(2)
-      else
-        case 
-          when t.typname = 'trigger'
-            then 'TR'::char(2)
-          when p.proretset then
-            case 
-              when t.typtype = 'c'
-                then 'TF'::char(2)
-              else 'IF'::char(2)
-            end
-          else 'FN'::char(2)
-        end
-    end as type
-  , case p.prokind
-      when 'p' then 'SQL_STORED_PROCEDURE'::varchar(60)
-      when 'a' then 'AGGREGATE_FUNCTION'::varchar(60)
-      else
-        case 
-          when t.typname = 'trigger'
-            then 'SQL_TRIGGER'::varchar(60)
-          when p.proretset then
-            case 
-              when t.typtype = 'c'
-                then 'SQL_TABLE_VALUED_FUNCTION'::varchar(60)
-              else 'SQL_INLINE_TABLE_VALUED_FUNCTION'::varchar(60)
-            end
-          else 'SQL_SCALAR_FUNCTION'::varchar(60)
-        end
-    end as type_desc
-  , null::timestamp as create_date
-  , null::timestamp as modify_date
-  , 1::sys.bit as is_ms_shipped
-  , 0 as is_published
-  , 0 as is_schema_published
-from pg_proc p
-inner join pg_namespace s on s.oid = p.pronamespace
-inner join pg_catalog.pg_type t on t.oid = p.prorettype
-left join pg_trigger tr on tr.tgfoid = p.oid
-left join sys.babelfish_namespace_ext ext on (s.nspname = ext.nspname and ext.dbid = sys.db_id())
-left join sys.shipped_objects_not_in_sys nis on nis.name = p.proname and nis.schemaid = s.oid 
-and nis.type = (case p.prokind
-      when 'p' then 'P'::char(2)
-      when 'a' then 'AF'::char(2)
-      else
-        case 
-          when t.typname = 'trigger'
-            then 'TR'::char(2)
-          when p.proretset then
-            case 
-              when t.typtype = 'c'
-                then 'TF'::char(2)
-              else 'IF'::char(2)
-            end
-          else 'FN'::char(2)
-        end
-    end)
-where (s.nspname = 'sys' or (nis.name is not null and ext.nspname is not null))
-and has_function_privilege(p.oid, 'EXECUTE')
-and p.proname != 'pltsql_call_handler'
- 
-union all
--- details of user defined procedures
-select
-    COALESCE(CASE WHEN pg_catalog.octet_length(p.proname) >= 60 THEN (SELECT pg_catalog.lower(bfe.orig_name COLLATE "C") FROM sys.babelfish_function_ext bfe WHERE bfe.funcname = p.proname AND bfe.nspname = s.nspname LIMIT 1) END, p.proname::text)::sys.sysname as name 
-  , case
-      when t.typname = 'trigger' then tr.oid else p.oid
-    end as object_id
-  , null::integer as principal_id
-  , s.oid as schema_id
-  , cast (case when tr.tgrelid is not null 
-  		       then tr.tgrelid 
-  		       else 0 end as int) 
-    as parent_object_id
-  , case p.prokind
-      when 'p' then 'P'::char(2)
-      when 'a' then 'AF'::char(2)
-      else
-        case 
-          when t.typname = 'trigger'
-            then 'TR'::char(2)
-          when p.proretset then
-            case 
-              when t.typtype = 'c'
-                then 'TF'::char(2)
-              else 'IF'::char(2)
-            end
-          else 'FN'::char(2)
-        end
-    end as type
-  , case p.prokind
-      when 'p' then 'SQL_STORED_PROCEDURE'::varchar(60)
-      when 'a' then 'AGGREGATE_FUNCTION'::varchar(60)
-      else
-        case 
-          when t.typname = 'trigger'
-            then 'SQL_TRIGGER'::varchar(60)
-          when p.proretset then
-            case 
-              when t.typtype = 'c'
-                then 'SQL_TABLE_VALUED_FUNCTION'::varchar(60)
-              else 'SQL_INLINE_TABLE_VALUED_FUNCTION'::varchar(60)
-            end
-          else 'SQL_SCALAR_FUNCTION'::varchar(60)
-        end
-    end as type_desc
-  , null::timestamp as create_date
-  , null::timestamp as modify_date
-  , 0::sys.bit as is_ms_shipped
-  , 0 as is_published
-  , 0 as is_schema_published
-from pg_proc p
-inner join pg_namespace s on s.oid = p.pronamespace
-inner join pg_catalog.pg_type t on t.oid = p.prorettype
-left join pg_trigger tr on tr.tgfoid = p.oid
-left join sys.babelfish_namespace_ext ext on (s.nspname = ext.nspname and ext.dbid = sys.db_id())
-left join sys.shipped_objects_not_in_sys nis on nis.name = p.proname and nis.schemaid = s.oid 
-and nis.type = (case p.prokind
-      when 'p' then 'P'::char(2)
-      when 'a' then 'AF'::char(2)
-      else
-        case 
-          when t.typname = 'trigger'
-            then 'TR'::char(2)
-          when p.proretset then
-            case 
-              when t.typtype = 'c'
-                then 'TF'::char(2)
-              else 'IF'::char(2)
-            end
-          else 'FN'::char(2)
-        end
-    end)
-where s.nspname <> 'sys' and nis.name is null
-and ext.nspname is not null
-and has_function_privilege(p.oid, 'EXECUTE')
- 
-union all
--- details of all default constraints
-select
-    COALESCE(
-      CASE
-        WHEN bim.original_identifier_name IS NULL THEN NULL
-        -- same rules as sys.default_constraints
-        WHEN pg_catalog.substring(bim.original_identifier_name::text COLLATE "C", 1, 3) = 'DF_' THEN bim.original_identifier_name::text
-        WHEN pg_catalog.octet_length(bim.original_identifier_name) >= 60 THEN
-          COALESCE((SELECT pg_catalog.lower(l.original_identifier_name COLLATE "C") FROM sys.babelfish_identifier_mapping l
-                    WHERE l.nspname = bim.nspname AND l.pg_catalog_type = 'pg_constraint'::regclass::oid
-                    AND l.parent_name = bim.parent_name AND l.truncated_identifier_name = bim.original_identifier_name::text COLLATE "C" LIMIT 1),
-                   bim.original_identifier_name::text)
-        ELSE bim.original_identifier_name::text
-      END,
-      'DF_' || COALESCE(
-        CASE WHEN pg_catalog.octet_length(o.relname) >= 60 THEN
-            (SELECT pg_catalog.lower(pg_catalog.substring(opt, 23) COLLATE "C")
-             FROM pg_catalog.unnest(o.reloptions) opt
-             WHERE opt LIKE 'bbf_original_rel_name=%'
-             LIMIT 1)
-        END,
-        o.relname::text) || '_' || d.oid)::sys.sysname as name
-  , d.oid as object_id
-  , null::int as principal_id
-  , o.relnamespace as schema_id
-  , d.adrelid as parent_object_id
-  , 'D'::char(2) as type
-  , 'DEFAULT_CONSTRAINT'::sys.nvarchar(60) AS type_desc
-  , null::timestamp as create_date
-  , null::timestamp as modify_date
-  , CAST ((s.nspname = 'sys' or nis.name is not null) as sys.bit) as is_ms_shipped
-  , 0 as is_published
-  , 0 as is_schema_published
-from pg_catalog.pg_attrdef d
-inner join pg_attribute a on a.attrelid = d.adrelid and d.adnum = a.attnum
-inner join pg_class o on d.adrelid = o.oid
-inner join pg_namespace s on s.oid = o.relnamespace
-left join sys.babelfish_namespace_ext ext on (s.nspname = ext.nspname and ext.dbid = sys.db_id())
-left join sys.shipped_objects_not_in_sys nis on nis.name = ('DF_' || o.relname || '_' || d.oid) and nis.schemaid = s.oid and nis.type = 'D'
-left join sys.babelfish_identifier_mapping bim on bim.nspname = s.nspname
-  and bim.pg_catalog_type = 'pg_attrdef'::regclass::oid
-  and bim.parent_name = o.relname and bim.truncated_identifier_name = a.attname
-where a.attgenerated = ''
-and (s.nspname = 'sys' or ext.nspname is not null)
-and has_column_privilege(a.attrelid, a.attname, 'SELECT,INSERT,UPDATE,REFERENCES')
-union all
--- details of all check constraints
-select
-    COALESCE(CASE WHEN pg_catalog.octet_length(c.conname) >= 60 THEN (SELECT pg_catalog.lower(bim.original_identifier_name COLLATE "C") FROM sys.babelfish_identifier_mapping bim WHERE bim.truncated_identifier_name = c.conname AND bim.nspname = c.connamespace::regnamespace::name AND bim.pg_catalog_type = 'pg_constraint'::regclass::oid AND ((SELECT relname FROM pg_catalog.pg_class WHERE oid = c.conrelid) IS NULL OR bim.parent_name = (SELECT relname FROM pg_catalog.pg_class WHERE oid = c.conrelid)) LIMIT 1) END, c.conname::text)::sys.sysname
-  , c.oid::integer as object_id
-  , NULL::integer as principal_id 
-  , s.oid as schema_id
-  , c.conrelid::integer as parent_object_id
-  , 'C'::char(2) as type
-  , 'CHECK_CONSTRAINT'::sys.nvarchar(60) as type_desc
-  , null::sys.datetime as create_date
-  , null::sys.datetime as modify_date
-  , CAST ((s.nspname = 'sys' or nis.name is not null) as sys.bit) as is_ms_shipped
-  , 0 as is_published
-  , 0 as is_schema_published
-from pg_catalog.pg_constraint as c
-inner join pg_namespace s on s.oid = c.connamespace
-left join sys.babelfish_namespace_ext ext on (s.nspname = ext.nspname and ext.dbid = sys.db_id())
-left join sys.shipped_objects_not_in_sys nis on nis.name = c.conname and nis.schemaid = s.oid and nis.type = 'C'
-where 
-c.contype = 'c' and c.conrelid != 0 and c.conislocal
-and (s.nspname = 'sys' or ext.nspname is not null)
-union all
--- details of user defined and system defined sequence objects
-select
-  COALESCE(CASE WHEN pg_catalog.octet_length(p.relname) >= 60 THEN (SELECT pg_catalog.lower(bim.original_identifier_name COLLATE "C") FROM sys.babelfish_identifier_mapping bim WHERE bim.truncated_identifier_name = p.relname AND bim.nspname = p.relnamespace::regnamespace::name AND bim.pg_catalog_type = 'pg_class'::regclass::oid AND bim.parent_name = '' LIMIT 1) END, p.relname::text)::sys.sysname as name
-  , p.oid as object_id
-  , null::integer as principal_id
-  , s.oid as schema_id
-  , 0 as parent_object_id
-  , 'SO'::char(2) as type
-  , 'SEQUENCE_OBJECT'::varchar(60) as type_desc
-  , null::timestamp as create_date
-  , null::timestamp as modify_date
-  , CAST ((s.nspname = 'sys' or nis.name is not null) as sys.bit ) as is_ms_shipped
-  , 0 as is_published
-  , 0 as is_schema_published
-from pg_class p
-inner join pg_namespace s on s.oid = p.relnamespace
-left join sys.babelfish_namespace_ext ext on (s.nspname = ext.nspname and ext.dbid = sys.db_id())
-left join sys.shipped_objects_not_in_sys nis on nis.name = p.relname and nis.schemaid = s.oid and nis.type = 'SO'
-where p.relkind = 'S'
-and (s.nspname = 'sys' or ext.nspname is not null)
-union all
--- details of user defined table types
-select
-    ('TT_' || tt.name || '_' || tt.type_table_object_id)::sys.sysname as name
-  , tt.type_table_object_id as object_id
-  , tt.principal_id as principal_id
-  , tt.schema_id as schema_id
-  , 0 as parent_object_id
-  , 'TT'::char(2) as type
-  , 'TABLE_TYPE'::varchar(60) as type_desc
-  , null::timestamp as create_date
-  , null::timestamp as modify_date
-  , CAST ((tt.schema_id::regnamespace::text = 'sys' or nis.name is not null) as sys.bit ) as is_ms_shipped
-  , 0 as is_published
-  , 0 as is_schema_published
-from sys.table_types tt
-left join sys.shipped_objects_not_in_sys nis on nis.name = ('TT_' || tt.name || '_' || tt.type_table_object_id)::name and nis.schemaid = tt.schema_id and nis.type = 'TT'
-) ot;
-GRANT SELECT ON sys.all_objects TO PUBLIC;
-
 -- FOREIGN KEY copies that PostgreSQL makes for a referenced partitioned table
 -- (and partition copies) hidden from the remaining catalog views.
 CREATE OR replace view sys.foreign_key_columns as
@@ -2273,6 +1837,105 @@ inner join pg_attribute a_conf on a_conf.attrelid = c.confrelid and a_conf.attnu
 where c.contype = 'f' and c.conparentid = 0
 and (c.connamespace in (select schema_id from sys.schemas));
 GRANT SELECT ON sys.sysforeignkeys TO PUBLIC;
+
+-- sp_fkeys: hide the same FOREIGN KEY partition copies
+CREATE OR REPLACE VIEW sys.sp_fkeys_view AS
+SELECT
+CAST(nsp_ext2.dbname AS sys.sysname) AS PKTABLE_QUALIFIER,
+CAST(bbf_nsp2.orig_name AS sys.sysname) AS PKTABLE_OWNER ,
+COALESCE(
+    CASE WHEN pg_catalog.octet_length(c2.relname) >= 60 THEN
+        (SELECT pg_catalog.lower(pg_catalog.substring(opt, 23) COLLATE "C")
+         FROM pg_catalog.unnest(c2.reloptions) opt
+         WHERE opt LIKE 'bbf_original_rel_name=%'
+         LIMIT 1)
+    END,
+    c2.relname::text)::sys.sysname AS PKTABLE_NAME,
+CAST(COALESCE(split_part(a2.attoptions[1] COLLATE "C", '=', 2),a2.attname) AS sys.sysname) AS PKCOLUMN_NAME,
+CAST(nsp_ext.dbname AS sys.sysname) AS FKTABLE_QUALIFIER,
+CAST(bbf_nsp.orig_name AS sys.sysname) AS FKTABLE_OWNER ,
+COALESCE(
+    CASE WHEN pg_catalog.octet_length(c.relname) >= 60 THEN
+        (SELECT pg_catalog.lower(pg_catalog.substring(opt, 23) COLLATE "C")
+         FROM pg_catalog.unnest(c.reloptions) opt
+         WHERE opt LIKE 'bbf_original_rel_name=%'
+         LIMIT 1)
+    END,
+    c.relname::text)::sys.sysname AS FKTABLE_NAME,
+CAST(COALESCE(split_part(a.attoptions[1] COLLATE "C", '=', 2),a.attname) AS sys.sysname) AS FKCOLUMN_NAME,
+CAST(nr AS smallint) AS KEY_SEQ,
+CASE
+   WHEN const1.confupdtype = 'c' THEN CAST(0 AS smallint) -- cascade
+   WHEN const1.confupdtype = 'a' THEN CAST(1 AS smallint) -- no action
+   WHEN const1.confupdtype = 'n' THEN CAST(2 AS smallint) -- set null
+   WHEN const1.confupdtype = 'd' THEN CAST(3 AS smallint) -- set default
+END AS UPDATE_RULE,
+
+CASE
+   WHEN const1.confdeltype = 'c' THEN CAST(0 AS smallint) -- cascade
+   WHEN const1.confdeltype = 'a' THEN CAST(1 AS smallint) -- no action
+   WHEN const1.confdeltype = 'n' THEN CAST(2 AS smallint) -- set null
+   WHEN const1.confdeltype = 'd' THEN CAST(3 AS smallint) -- set default
+   ELSE CAST(0 AS smallint)
+END AS DELETE_RULE,
+CAST(COALESCE(
+		CASE WHEN octet_length(const1.conname) >= 60 THEN
+			(SELECT pg_catalog.lower(m.original_identifier_name COLLATE "C")
+			 FROM sys.babelfish_identifier_mapping m
+			 WHERE m.truncated_identifier_name = const1.conname
+				 AND m.nspname = nsp_ext.nspname
+				 AND m.pg_catalog_type = 'pg_constraint'::regclass::oid
+				 AND m.parent_name = c.relname
+			 LIMIT 1)
+		END,
+		const1.conname::text) AS sys.sysname) AS FK_NAME,
+CAST(COALESCE(
+		CASE WHEN octet_length(const2.conname) >= 60 THEN
+			(SELECT pg_catalog.lower(m.original_identifier_name COLLATE "C")
+			 FROM sys.babelfish_identifier_mapping m
+			 WHERE m.truncated_identifier_name = const2.conname
+				 AND m.nspname = nsp_ext2.nspname
+				 AND m.pg_catalog_type = 'pg_constraint'::regclass::oid
+				 AND m.parent_name = c2.relname
+			 LIMIT 1)
+		END,
+		const2.conname::text) AS sys.sysname) AS PK_NAME,
+CASE
+   WHEN const1.condeferrable = false THEN CAST(7 as smallint) -- not deferrable
+   ELSE (CASE WHEN const1.condeferred = false THEN CAST(6 as smallint) --  not deferred by default
+              ELSE CAST(5 as smallint) -- deferred by default
+         END)
+END AS DEFERRABILITY
+
+FROM (pg_constraint const1
+-- join with nsp_Ext to get constraints in current namespace
+JOIN sys.pg_namespace_ext nsp_ext ON nsp_ext.oid = const1.connamespace
+--get the table names corresponding to foreign keys
+JOIN pg_class c ON const1.conrelid = c.oid AND const1.contype ='f' AND const1.conparentid = 0
+-- join wiht bbf_nsp to get all constraint related to tsql endpoint and the owner of foreign key
+JOIN sys.babelfish_namespace_ext bbf_nsp ON bbf_nsp.nspname = nsp_ext.nspname AND bbf_nsp.dbid = sys.db_id()
+-- lateral join to use the conkey and confkey to join with pg_attribute to get column names
+CROSS JOIN LATERAL unnest(const1.conkey,const1.confkey) WITH ORDINALITY AS ak(j, k, nr)
+            LEFT JOIN pg_attribute a
+                       ON (a.attrelid = const1.conrelid AND a.attnum = ak.j)
+            LEFT JOIN pg_attribute a2
+                       ON (a2.attrelid = const1.confrelid AND a2.attnum = ak.k)
+)
+-- get the index that foreign key depends on
+LEFT JOIN pg_depend d1 ON d1.objid = const1.oid AND d1.classid = 'pg_constraint'::regclass
+           AND d1.refclassid = 'pg_class'::regclass AND d1.refobjsubid = 0
+-- get the pkey/ukey constraint for this index
+LEFT JOIN pg_depend d2 ON d2.refclassid = 'pg_constraint'::regclass AND d2.classid = 'pg_class'::regclass AND d2.objid = d1.refobjid AND d2.objsubid = 0 AND d2.deptype = 'i'
+-- get the constraint name from new pg_constraint
+LEFT JOIN pg_constraint const2 ON const2.oid = d2.refobjid AND const2.contype IN ('p', 'u') AND const2.conrelid = const1.confrelid
+-- get the namespace name for primary key
+LEFT JOIN sys.pg_namespace_ext nsp_ext2 ON const2.connamespace = nsp_ext2.oid
+-- get the owner name for primary key
+LEFT JOIN sys.babelfish_namespace_ext bbf_nsp2 ON bbf_nsp2.nspname = nsp_ext2.nspname AND bbf_nsp2.dbid = sys.db_id()
+-- get the table name for primary key
+LEFT JOIN pg_class c2 ON const2.conrelid = c2.oid AND const2.contype IN ('p', 'u');
+
+GRANT SELECT ON sys.sp_fkeys_view TO PUBLIC;
 
 CREATE OR REPLACE FUNCTION information_schema_tsql.table_constraints_internal()
 RETURNS TABLE (
