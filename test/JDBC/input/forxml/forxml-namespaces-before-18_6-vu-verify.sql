@@ -2210,7 +2210,9 @@ GO
 -- routine.
 -- ============================================
 -- 51.1 Whitespace-only URI, DEFAULT, an XML method and a control character
--- (shown as [01]), in branches that do not run and in branches that do.
+-- (shown as [01]; REPLACE runs under a binary collation, since under an
+-- accent-insensitive database collation Babelfish matches NCHAR(1) as an
+-- empty string), in branches that do not run and in branches that do.
 -- Each call runs: ran, <row xmlns:p="   " p:a="1"/>, <row xmlns="  " a="1"/>,
 -- 0, and <row xmlns:p="urn:a[01]b" p:a="1"/>
 SELECT set_config('check_function_bodies', 'off', false) AS cfb;
@@ -2234,7 +2236,7 @@ BEGIN
     BEGIN
         WITH XMLNAMESPACES(''urn:a' + NCHAR(1) + N'b'' AS p)
         SELECT @x = (SELECT 1 AS [p:a] FOR XML RAW);
-        SELECT REPLACE(@x, NCHAR(1), N''[01]'') AS x;
+        SELECT REPLACE(@x COLLATE Latin1_General_BIN2, NCHAR(1), N''[01]'') AS x;
     END;
     SELECT ''ran'' AS r;
 END;';
