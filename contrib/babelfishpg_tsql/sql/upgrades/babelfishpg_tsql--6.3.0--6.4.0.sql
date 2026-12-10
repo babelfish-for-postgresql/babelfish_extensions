@@ -2031,8 +2031,8 @@ BEGIN
 							INNER JOIN pg_catalog.pg_class c ON a.attrelid = c.oid
 							INNER JOIN sys.schemas s1 ON c.relnamespace = s1.schema_id
 							WHERE s1.name = COALESCE(@n_p3, sys.schema_name())
-							AND c.relname = sys.babelfish_truncate_identifier(pg_catalog.lower(@n_p2))
-							AND a.attname = sys.babelfish_truncate_identifier(pg_catalog.lower(@n_p1))
+							AND c.relname = sys.babelfish_truncate_identifier(pg_catalog.translate(@n_p2, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'))
+							AND a.attname = sys.babelfish_truncate_identifier(pg_catalog.translate(@n_p1, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'))
 							AND a.attnum > 0
 							AND sys.babelfish_sp_rename_relation_visible(CAST(c.oid AS INT)) = 1)
 						SET @objtype = 'COLUMN';
@@ -2076,13 +2076,13 @@ BEGIN
 				BEGIN
 					DECLARE @col_relid INT = 0;
 					DECLARE @col_count INT = 0;
-					SELECT @col_relid = CAST(c.oid AS INT) FROM pg_catalog.pg_class c INNER JOIN sys.schemas s1 ON c.relnamespace = s1.schema_id WHERE s1.name = @schemaname AND c.relname = sys.babelfish_truncate_identifier(pg_catalog.lower(@curr_relname));
+					SELECT @col_relid = CAST(c.oid AS INT) FROM pg_catalog.pg_class c INNER JOIN sys.schemas s1 ON c.relnamespace = s1.schema_id WHERE s1.name = @schemaname AND c.relname = sys.babelfish_truncate_identifier(pg_catalog.translate(@curr_relname, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'));
 					-- A caller with no rights on the table gets the same 15248
 					-- whether or not the column exists.
 					IF @col_relid <> 0 AND sys.babelfish_sp_rename_relation_visible(@col_relid) = 1
 						SELECT @col_count = COUNT(*) FROM pg_catalog.pg_attribute a
 							WHERE a.attrelid = @col_relid
-							AND a.attname = sys.babelfish_truncate_identifier(pg_catalog.lower(@subname))
+							AND a.attname = sys.babelfish_truncate_identifier(pg_catalog.translate(@subname, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'))
 							AND a.attnum > 0;
 					IF @col_count < 1
 						BEGIN
@@ -2095,9 +2095,9 @@ BEGIN
 				BEGIN
 					DECLARE @relid INT = 0;
 					DECLARE @index_count INT;
-					-- Look the table up in pg_class by its physical name: the truncated, lowercased form of
+					-- Look the table up in pg_class by its physical name: the truncated form, A to Z folded, of
 					-- either its original or its physical name. Scanning sys.objects here is far slower.
-					SELECT @relid = CAST(c.oid AS INT) FROM pg_class c INNER JOIN sys.schemas s1 ON c.relnamespace = s1.schema_id WHERE s1.name = @schemaname AND c.relname = sys.babelfish_truncate_identifier(pg_catalog.lower(@curr_relname));
+					SELECT @relid = CAST(c.oid AS INT) FROM pg_class c INNER JOIN sys.schemas s1 ON c.relnamespace = s1.schema_id WHERE s1.name = @schemaname AND c.relname = sys.babelfish_truncate_identifier(pg_catalog.translate(@curr_relname, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'));
 					-- A caller with no rights on the table gets the same 15248
 					-- whether or not the index exists.
 					IF @relid = 0 OR sys.babelfish_sp_rename_relation_visible(@relid) = 0

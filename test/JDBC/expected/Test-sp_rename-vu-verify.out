@@ -3560,3 +3560,42 @@ GO
 
 DROP TABLE sprn6257_helper_t;
 GO
+
+-- Table and column names with an upper-case non-ASCII letter: identifiers
+-- fold only A to Z, so the table is stored as sprn6257_tÉ_t.
+CREATE TABLE dbo.[sprn6257_TÉ_t] (a INT, [ÉCOL] INT, [ÉD] INT, c INT);
+GO
+CREATE INDEX sprn6257_te_ix ON dbo.[sprn6257_TÉ_t] (a);
+GO
+EXEC sp_rename N'dbo.sprn6257_TÉ_t.sprn6257_te_ix', 'sprn6257_te_ix2', 'INDEX';
+GO
+EXEC sp_rename N'dbo.sprn6257_TÉ_t.c', 'c2', 'COLUMN';
+GO
+EXEC sp_rename N'dbo.sprn6257_TÉ_t.ÉD', 'ed2', 'COLUMN';
+GO
+-- a NULL @objtype finds the column too
+EXEC sp_rename N'dbo.sprn6257_TÉ_t.a', 'a2';
+GO
+EXEC sp_rename N'dbo.sprn6257_TÉ_t.ÉCOL', 'ecol2';
+GO
+SELECT CAST(i.name AS NVARCHAR(100)) AS name FROM sys.indexes i INNER JOIN sys.tables t ON i.object_id = t.object_id
+WHERE t.name = N'sprn6257_TÉ_t' AND i.index_id > 0;
+GO
+~~START~~
+nvarchar
+sprn6257_te_ix2
+~~END~~
+
+SELECT CAST(c.name AS NVARCHAR(100)) AS name FROM sys.columns c INNER JOIN sys.tables t ON c.object_id = t.object_id
+WHERE t.name = N'sprn6257_TÉ_t' ORDER BY c.column_id;
+GO
+~~START~~
+nvarchar
+a2
+ecol2
+ed2
+c2
+~~END~~
+
+DROP TABLE dbo.[sprn6257_TÉ_t];
+GO

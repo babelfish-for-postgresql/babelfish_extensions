@@ -11,6 +11,11 @@ GO
 -- an upper-case non-ASCII letter: only A to Z are folded to lower case
 CREATE INDEX [sprn6257_IX_É] ON dbo.sprn6257_legacy_index_table (a, b);
 GO
+-- a table name with an upper-case non-ASCII letter
+CREATE TABLE dbo.[sprn6257_legacy_TÉ_table] (a INT);
+GO
+CREATE INDEX sprn6257_lte_ix ON dbo.[sprn6257_legacy_TÉ_table] (a);
+GO
 -- a table name and an index name of 64 bytes or more, each hashed on its own
 CREATE TABLE dbo.sprn6257_legacy_long_table_tttttttttttttttttttttttttttttttttttttttttttttttt (a INT);
 GO
@@ -20,17 +25,18 @@ GO
 -- psql
 UPDATE pg_catalog.pg_class SET reloptions = NULL
 WHERE relnamespace = 'master_dbo'::regnamespace AND relkind = 'i'
-AND (relname LIKE 'sprn6257_legacy_index_name%' OR relname LIKE 'sprn6257_short_ix%' OR relname LIKE 'sprn6257_lix_%' OR relname LIKE 'sprn6257_ix_%');
+AND (relname LIKE 'sprn6257_legacy_index_name%' OR relname LIKE 'sprn6257_short_ix%' OR relname LIKE 'sprn6257_lix_%' OR relname LIKE 'sprn6257_ix_%' OR relname LIKE 'sprn6257_lte_ix%');
 GO
-~~ROW COUNT: 4~~
+~~ROW COUNT: 5~~
 
 SELECT pg_catalog.length(relname), reloptions IS NULL AS no_option FROM pg_catalog.pg_class
 WHERE relnamespace = 'master_dbo'::regnamespace AND relkind = 'i'
-AND (relname LIKE 'sprn6257_legacy_index_name%' OR relname LIKE 'sprn6257_short_ix%' OR relname LIKE 'sprn6257_lix_%' OR relname LIKE 'sprn6257_ix_%') ORDER BY 1;
+AND (relname LIKE 'sprn6257_legacy_index_name%' OR relname LIKE 'sprn6257_short_ix%' OR relname LIKE 'sprn6257_lix_%' OR relname LIKE 'sprn6257_ix_%' OR relname LIKE 'sprn6257_lte_ix%') ORDER BY 1;
 GO
 ~~START~~
 int4#!#bool
 62#!#t
+63#!#t
 63#!#t
 63#!#t
 63#!#t
@@ -62,6 +68,15 @@ varchar
 sprn6257_lix_new
 ~~END~~
 
+EXEC sp_rename N'dbo.sprn6257_legacy_TÉ_table.sprn6257_lte_ix', 'sprn6257_lte_ix2', 'INDEX';
+GO
+SELECT CAST(i.name AS NVARCHAR(100)) FROM sys.indexes i INNER JOIN sys.tables t ON i.object_id = t.object_id WHERE t.name = N'sprn6257_legacy_TÉ_table' AND i.index_id > 0 ORDER BY 1;
+GO
+~~START~~
+nvarchar
+sprn6257_lte_ix2
+~~END~~
+
 -- a missing index is still 15248
 EXEC sp_rename 'dbo.sprn6257_legacy_index_table.sprn6257_legacy_index_name', 'sprn6257_legacy_index_x', 'INDEX';
 GO
@@ -76,6 +91,8 @@ GO
 DROP INDEX sprn6257_ix_ascii ON dbo.sprn6257_legacy_index_table;
 GO
 DROP TABLE dbo.sprn6257_legacy_index_table;
+GO
+DROP TABLE dbo.[sprn6257_legacy_TÉ_table];
 GO
 DROP TABLE dbo.sprn6257_legacy_long_table_tttttttttttttttttttttttttttttttttttttttttttttttt;
 GO
