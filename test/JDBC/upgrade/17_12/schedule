@@ -686,7 +686,12 @@ xml_query
 babel_sqlvariant_coerce_type
 forxml-auto
 BABEL-login-db-long-identifiers
+long-identifiers-catalog-before-18_6
 long-identifiers-databases-before-18_6
 long-identifiers-trigger-func-proc-before-18_6
 long-identifiers-objects-before-18_6
+forxml-namespaces-before-18_6
+xml-methods-namespaces-before-18_6
 fk-cascade-trigger
+exec_tvf_named_args
+alter-table-alter-column-collate

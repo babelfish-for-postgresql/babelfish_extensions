@@ -1,0 +1,32 @@
+DROP TABLE babel5975_cat_vu_t1;
+GO
+DROP TABLE babel5975_cat_vu_t2;
+GO
+DROP SEQUENCE Very_Long_Sequence_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_CatVU;
+GO
+DROP TYPE Very_Long_Type_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Characters_CatVU;
+GO
+DROP PROCEDURE babel5975_cat_vu_proc;
+GO
+DROP PROCEDURE babel5975_cat_vu_collide_one;
+GO
+DROP PROCEDURE babel5975_cat_vu_collide_two;
+GO
+DROP TABLE babel5975_cat_vu_alter_tbl;
+GO
+DROP TABLE babel5975_cat_vu_alter_parent;
+GO
+DROP TABLE babel5975_cat_vu_collide_ta;
+GO
+DROP TABLE babel5975_cat_vu_collide_tb;
+GO
+
+-- BABEL-7225 cleanup
+DROP TRIGGER Very_Long_Trigger_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars_CatVU;
+GO
+DROP TABLE babel7225_cat_vu_trg_tbl;
+GO
+DROP PROCEDURE Very_Long_Procedure_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars_CatVU;
+GO
+DROP TYPE Very_Long_Table_Type_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_CatVU;
+GO

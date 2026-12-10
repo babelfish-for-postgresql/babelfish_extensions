@@ -253,13 +253,13 @@
 5
 #Q#select @@trancount;
 #D#int
-0
+1
 #Q#select @@trancount;
 #D#int
-0
+1
 #Q#select @@trancount;
 #D#int
-0
+1
 #Q#DROP TABLE txntable1;
 #Q#CREATE TABLE txntable2 (col1 INT, col2 TEXT);
 #Q#select * from txntable2 order by col1;

@@ -886,7 +886,7 @@ exec_stmt_exec(PLtsql_execstate *estate, PLtsql_stmt_exec *stmt)
 		 * After procedure completes, temp table is flushed to target.
 		 */
 		if (stmt->insert_exec != NULL)
-			insert_exec_setup(estate, stmt->insert_exec, true);
+			insert_exec_setup(estate, stmt->insert_exec);
 
 		if (IS_TDS_CONN())
 		{
@@ -1087,7 +1087,11 @@ exec_stmt_exec(PLtsql_execstate *estate, PLtsql_stmt_exec *stmt)
 					foreach(paramcell, stmt->params)
 					{
 						tsql_exec_param *p = (tsql_exec_param *) lfirst(paramcell);
-						if (argnames[i] && p->name && pg_strcasecmp(argnames[i], p->name) == 0)
+
+						/* proargnames holds long (>= 64 byte) names in their truncated form */
+						if (argnames[i] && p->name &&
+							(pg_strcasecmp(argnames[i], p->name) == 0 ||
+							 pg_strcasecmp(argnames[i], downcase_truncate_identifier(p->name, strlen(p->name), false)) == 0))
 							break;
 						relativeArgIndex++;
 					}
@@ -1484,13 +1488,9 @@ exec_stmt_exec_batch(PLtsql_execstate *estate, PLtsql_stmt_exec_batch *stmt)
 
 	PG_TRY();
 	{
-		/*
-		 * Setup INSERT EXEC (new path): create temp table to capture procedure
-		 * output. No implicit transaction for dynamic SQL (different semantics
-		 * than stored procs).
-		 */
+		/* Setup INSERT EXEC: create temp table to capture procedure output */
 		if (stmt->insert_exec != NULL)
-			insert_exec_setup(estate, stmt->insert_exec, false);
+			insert_exec_setup(estate, stmt->insert_exec);
 
 		/* Get the C-String representation */
 		querystr = convert_value_to_string(estate, query, restype);
@@ -1514,7 +1514,11 @@ exec_stmt_exec_batch(PLtsql_execstate *estate, PLtsql_stmt_exec_batch *stmt)
 			elog(ERROR, "pltsql_inline_handler failed");
 
 		if (stmt->insert_exec != NULL)
+		{
 			insert_exec_flush_and_cleanup(estate, stmt->insert_exec);
+			before_lxid = MyProc->vxid.lxid;
+			topEntry = simple_econtext_stack;
+		}
 	}
 	PG_FINALLY();
 	{
@@ -2199,7 +2203,7 @@ exec_stmt_exec_sp(PLtsql_execstate *estate, PLtsql_stmt_exec_sp *stmt)
 					 * and cleanup.
 					 */
 					if (stmt->insert_exec != NULL)
-						insert_exec_setup(estate, stmt->insert_exec, true);
+						insert_exec_setup(estate, stmt->insert_exec);
 
 					if (strcmp(batchstr, "") != 0)	/* check edge cases for
 													 * sp_executesql */
@@ -2850,10 +2854,18 @@ read_param_val(PLtsql_execstate *estate, List *params, InlineCodeBlockArgs *args
 		 */
 		else
 		{
+			/*
+			 * The declared parameter names were parsed and stored in their
+			 * truncated form, so a long name passed by name must be
+			 * truncated the same way before comparing.
+			 */
+			const char *trunc_name = downcase_truncate_identifier(p->name, strlen(p->name), false);
+
 			for (j = i; j < args->numargs; j++)
 			{
 				/* Case insensitive param names can be used. */
-				if (pg_strcasecmp(p->name, args->argnames[j]) == 0)
+				if (pg_strcasecmp(p->name, args->argnames[j]) == 0 ||
+					pg_strcasecmp(trunc_name, args->argnames[j]) == 0)
 				{
 					/* Check if the param's declared mode matches called mode */
 					if (!check_spexecutesql_param(&(args->argmodes[j]), p))

@@ -18,7 +18,14 @@ with tt_internal as MATERIALIZED
   select * from sys.table_types_internal
 )
 select
-  CAST(sys.bbf_get_truncated_rel_original_name(t.reloptions, t.relname) as sys._ci_sysname) as name
+  CAST(COALESCE(
+      CASE WHEN pg_catalog.octet_length(t.relname) >= 60 THEN
+          (SELECT pg_catalog.lower(pg_catalog.substring(opt, 23) COLLATE "C")
+           FROM pg_catalog.unnest(t.reloptions) opt
+           WHERE opt LIKE 'bbf_original_rel_name=%'
+           LIMIT 1)
+      END,
+      t.relname::text) as sys._ci_sysname) as name
   , CAST(t.oid as int) as object_id
   , CAST(NULL as int) as principal_id
   , CAST(t.relnamespace  as int) as schema_id
@@ -111,7 +118,14 @@ GRANT SELECT ON sys.shipped_objects_not_in_sys TO PUBLIC;
 
 create or replace view sys.views as 
 select 
-  CAST(sys.bbf_get_truncated_rel_original_name(t.reloptions, t.relname) as sys.sysname) as name
+  CAST(COALESCE(
+      CASE WHEN pg_catalog.octet_length(t.relname) >= 60 THEN
+          (SELECT pg_catalog.lower(pg_catalog.substring(opt, 23) COLLATE "C")
+           FROM pg_catalog.unnest(t.reloptions) opt
+           WHERE opt LIKE 'bbf_original_rel_name=%'
+           LIMIT 1)
+      END,
+      t.relname::text) as sys.sysname) as name
   , t.oid::int as object_id
   , null::integer as principal_id
   , sch.schema_id::int as schema_id
@@ -408,7 +422,18 @@ $$ LANGUAGE plpgsql IMMUTABLE STRICT;
 
 create or replace view sys.all_columns as
 select CAST(c.oid as int) as object_id
-  , CAST(sys.bbf_get_truncated_att_original_name(a.attoptions, a.attname) as sys.sysname) as name
+  , CAST(COALESCE(
+      CASE WHEN pg_catalog.octet_length(a.attname) >= 60 THEN
+          (SELECT CASE
+                      WHEN a.attname = pg_catalog.lower(a.attname COLLATE "C")
+                          THEN pg_catalog.lower(pg_catalog.substring(opt, 19) COLLATE "C")
+                      ELSE pg_catalog.substring(opt, 19)
+                  END
+           FROM pg_catalog.unnest(a.attoptions) opt
+           WHERE opt LIKE 'bbf_original_name=%'
+           LIMIT 1)
+      END,
+      a.attname::text) as sys.sysname) as name
   , CAST(a.attnum as int) as column_id
   , CAST(t.oid as int) as system_type_id
   , CAST(t.oid as int) as user_type_id
@@ -509,7 +534,18 @@ $$
 BEGIN
 	RETURN QUERY
 		SELECT CAST(c.oid AS int),
-			CAST(sys.bbf_get_truncated_att_original_name(a.attoptions, a.attname) AS sys.sysname),
+			CAST(COALESCE(
+				CASE WHEN pg_catalog.octet_length(a.attname) >= 60 THEN
+					(SELECT CASE
+								WHEN a.attname = pg_catalog.lower(a.attname COLLATE "C")
+									THEN pg_catalog.lower(pg_catalog.substring(opt, 19) COLLATE "C")
+								ELSE pg_catalog.substring(opt, 19)
+							END
+					 FROM pg_catalog.unnest(a.attoptions) opt
+					 WHERE opt LIKE 'bbf_original_name=%'
+					 LIMIT 1)
+				END,
+				a.attname::text) AS sys.sysname),
 			CAST(a.attnum AS int),
 			CASE 
 			WHEN tsql_type_name IS NOT NULL OR t.typbasetype = 0 THEN
@@ -716,7 +752,7 @@ GRANT SELECT ON sys.foreign_key_columns TO PUBLIC;
 
 CREATE OR replace view sys.foreign_keys AS
 SELECT
-  CAST(c.conname AS sys.SYSNAME) AS name
+  CAST(COALESCE(CASE WHEN pg_catalog.octet_length(c.conname) >= 60 THEN (SELECT pg_catalog.lower(bim.original_identifier_name COLLATE "C") FROM sys.babelfish_identifier_mapping bim WHERE bim.truncated_identifier_name = c.conname AND bim.nspname = c.connamespace::regnamespace::name AND bim.pg_catalog_type = 'pg_constraint'::regclass::oid AND ((SELECT relname FROM pg_catalog.pg_class WHERE oid = c.conrelid) IS NULL OR bim.parent_name = (SELECT relname FROM pg_catalog.pg_class WHERE oid = c.conrelid)) LIMIT 1) END, c.conname::text) AS sys.sysname) AS name
 , CAST(c.oid AS INT) AS object_id
 , CAST(NULL AS INT) AS principal_id
 , CAST(sch.schema_id AS INT) AS schema_id
@@ -923,7 +959,7 @@ GRANT SELECT ON sys.indexes TO PUBLIC;
 
 CREATE OR replace view sys.key_constraints AS
 SELECT
-    CAST(c.conname AS SYSNAME) AS name
+    CAST(COALESCE(CASE WHEN pg_catalog.octet_length(c.conname) >= 60 THEN (SELECT pg_catalog.lower(bim.original_identifier_name COLLATE "C") FROM sys.babelfish_identifier_mapping bim WHERE bim.truncated_identifier_name = c.conname AND bim.nspname = c.connamespace::regnamespace::name AND bim.pg_catalog_type = 'pg_constraint'::regclass::oid AND ((SELECT relname FROM pg_catalog.pg_class WHERE oid = c.conrelid) IS NULL OR bim.parent_name = (SELECT relname FROM pg_catalog.pg_class WHERE oid = c.conrelid)) LIMIT 1) END, c.conname::text) AS sysname) AS name
   , CAST(c.oid AS INT) AS object_id
   , CAST(0 AS INT) AS principal_id
   , CAST(sch.schema_id AS INT) AS schema_id
@@ -1073,7 +1109,9 @@ select
   , null::sys.nchar(128) as nt_username
   , null::sys.nchar(12) as net_address
   , null::sys.nchar(12) as net_library
-  , CAST(a.usename as sys.nchar(128)) as loginname
+  , CAST(COALESCE(CASE WHEN pg_catalog.octet_length(a.usename) >= 60 THEN
+        (SELECT pg_catalog.lower(le.orig_loginname COLLATE "C") FROM sys.babelfish_authid_login_ext le WHERE le.rolname = a.usename LIMIT 1)
+      END, a.usename::text) as sys.nchar(128)) as loginname
   , t.context_info as context_info
   , null::sys.binary(20) as sql_handle
   , 0::int as stmt_start
@@ -1143,7 +1181,20 @@ and pg_type_is_visible(t.oid)
 and (s.nspname = 'pg_catalog' OR s.nspname = 'sys')
 union all 
 -- For User Defined Types
-select cast(t.typname as sys.sysname) as name
+select cast(
+    case
+      when tt.typrelid is not null
+        then COALESCE(
+            CASE WHEN pg_catalog.octet_length(ttc.relname) >= 60 THEN
+                (SELECT pg_catalog.lower(pg_catalog.substring(opt, 23) COLLATE "C")
+                 FROM pg_catalog.unnest(ttc.reloptions) opt
+                 WHERE opt LIKE 'bbf_original_rel_name=%'
+                 LIMIT 1)
+            END,
+            ttc.relname::text)
+      else COALESCE(CASE WHEN pg_catalog.octet_length(t.typname) >= 60 THEN (SELECT pg_catalog.lower(bim.original_identifier_name COLLATE "C") FROM sys.babelfish_identifier_mapping bim WHERE bim.truncated_identifier_name = t.typname AND bim.nspname = t.typnamespace::regnamespace::name AND bim.pg_catalog_type = 1247 LIMIT 1) END, t.typname::text)
+    end
+    as sys.sysname) as name
   , cast(t.typbasetype as int) as system_type_id
   , cast(t.oid as int) as user_type_id
   , cast(t.typnamespace as int) as schema_id
@@ -1175,6 +1226,7 @@ join sys.schemas sch on t.typnamespace = sch.schema_id
 left join type_code_list ti on t.typname = ti.pg_type_name
 left join pg_collation c on c.oid = t.typcollation
 left join tt_internal tt on t.typrelid = tt.typrelid
+left join pg_catalog.pg_class ttc on ttc.oid = t.typrelid
 , sys.translate_pg_type_to_tsql(t.typbasetype) AS tsql_base_type_name
 -- we want to show details of user defined datatypes created under babelfish database
 where 
@@ -1268,7 +1320,7 @@ AND has_column_privilege(a.attrelid, a.attname, 'SELECT,INSERT,UPDATE,REFERENCES
 GRANT SELECT ON sys.default_constraints TO PUBLIC;
 
 CREATE or replace VIEW sys.check_constraints AS
-SELECT CAST(c.conname as sys.sysname) as name
+SELECT CAST(COALESCE(CASE WHEN pg_catalog.octet_length(c.conname) >= 60 THEN (SELECT pg_catalog.lower(bim.original_identifier_name COLLATE "C") FROM sys.babelfish_identifier_mapping bim WHERE bim.truncated_identifier_name = c.conname AND bim.nspname = c.connamespace::regnamespace::name AND bim.pg_catalog_type = 'pg_constraint'::regclass::oid AND ((SELECT relname FROM pg_catalog.pg_class WHERE oid = c.conrelid) IS NULL OR bim.parent_name = (SELECT relname FROM pg_catalog.pg_class WHERE oid = c.conrelid)) LIMIT 1) END, c.conname::text) as sys.sysname) as name
   , CAST(oid as integer) as object_id
   , CAST(NULL as integer) as principal_id 
   , CAST(c.connamespace as integer) as schema_id
@@ -1343,7 +1395,14 @@ and has_table_privilege(t.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,TRIGGER')
 union all
 -- details of user defined tables
 select
-    sys.bbf_get_truncated_rel_original_name(t.reloptions, t.relname)::sys.sysname as name
+    COALESCE(
+        CASE WHEN pg_catalog.octet_length(t.relname) >= 60 THEN
+            (SELECT pg_catalog.lower(pg_catalog.substring(opt, 23) COLLATE "C")
+             FROM pg_catalog.unnest(t.reloptions) opt
+             WHERE opt LIKE 'bbf_original_rel_name=%'
+             LIMIT 1)
+        END,
+        t.relname::text)::sys.sysname as name
   , t.oid as object_id
   , null::integer as principal_id
   , s.oid as schema_id
@@ -1391,7 +1450,14 @@ and has_table_privilege(t.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,TRIGGER')
 union all
 -- Details of user defined views
 select
-    sys.bbf_get_truncated_rel_original_name(t.reloptions, t.relname)::sys.sysname as name
+    COALESCE(
+        CASE WHEN pg_catalog.octet_length(t.relname) >= 60 THEN
+            (SELECT pg_catalog.lower(pg_catalog.substring(opt, 23) COLLATE "C")
+             FROM pg_catalog.unnest(t.reloptions) opt
+             WHERE opt LIKE 'bbf_original_rel_name=%'
+             LIMIT 1)
+        END,
+        t.relname::text)::sys.sysname as name
   , t.oid as object_id
   , null::integer as principal_id
   , s.oid as schema_id
@@ -1413,7 +1479,7 @@ and has_table_privilege(t.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,TRIGGER')
 union all
 -- details of user defined and system foreign key constraints
 select
-    c.conname::sys.sysname as name
+    COALESCE(CASE WHEN pg_catalog.octet_length(c.conname) >= 60 THEN (SELECT pg_catalog.lower(bim.original_identifier_name COLLATE "C") FROM sys.babelfish_identifier_mapping bim WHERE bim.truncated_identifier_name = c.conname AND bim.nspname = c.connamespace::regnamespace::name AND bim.pg_catalog_type = 'pg_constraint'::regclass::oid AND ((SELECT relname FROM pg_catalog.pg_class WHERE oid = c.conrelid) IS NULL OR bim.parent_name = (SELECT relname FROM pg_catalog.pg_class WHERE oid = c.conrelid)) LIMIT 1) END, c.conname::text)::sys.sysname as name
   , c.oid as object_id
   , null::integer as principal_id
   , s.oid as schema_id
@@ -1435,7 +1501,7 @@ and (s.nspname = 'sys' or ext.nspname is not null)
 union all
 -- details of user defined and system primary key constraints
 select
-    c.conname::sys.sysname as name
+    COALESCE(CASE WHEN pg_catalog.octet_length(c.conname) >= 60 THEN (SELECT pg_catalog.lower(bim.original_identifier_name COLLATE "C") FROM sys.babelfish_identifier_mapping bim WHERE bim.truncated_identifier_name = c.conname AND bim.nspname = c.connamespace::regnamespace::name AND bim.pg_catalog_type = 'pg_constraint'::regclass::oid AND ((SELECT relname FROM pg_catalog.pg_class WHERE oid = c.conrelid) IS NULL OR bim.parent_name = (SELECT relname FROM pg_catalog.pg_class WHERE oid = c.conrelid)) LIMIT 1) END, c.conname::text)::sys.sysname as name
   , c.oid as object_id
   , null::integer as principal_id
   , s.oid as schema_id
@@ -1533,7 +1599,7 @@ and p.proname != 'pltsql_call_handler'
 union all
 -- details of user defined procedures
 select
-    sys.bbf_get_func_original_name(p.proname, s.nspname)::sys.sysname as name 
+    COALESCE(CASE WHEN pg_catalog.octet_length(p.proname) >= 60 THEN (SELECT pg_catalog.lower(bfe.orig_name COLLATE "C") FROM sys.babelfish_function_ext bfe WHERE bfe.funcname = p.proname AND bfe.nspname = s.nspname LIMIT 1) END, p.proname::text)::sys.sysname as name 
   , case
       when t.typname = 'trigger' then tr.oid else p.oid
     end as object_id
@@ -1609,7 +1675,14 @@ and has_function_privilege(p.oid, 'EXECUTE')
 union all
 -- details of all default constraints
 select
-    ('DF_' || o.relname || '_' || d.oid)::sys.sysname as name
+    ('DF_' || COALESCE(
+        CASE WHEN pg_catalog.octet_length(o.relname) >= 60 THEN
+            (SELECT pg_catalog.lower(pg_catalog.substring(opt, 23) COLLATE "C")
+             FROM pg_catalog.unnest(o.reloptions) opt
+             WHERE opt LIKE 'bbf_original_rel_name=%'
+             LIMIT 1)
+        END,
+        o.relname::text) || '_' || d.oid)::sys.sysname as name
   , d.oid as object_id
   , null::int as principal_id
   , o.relnamespace as schema_id
@@ -1633,7 +1706,7 @@ and has_column_privilege(a.attrelid, a.attname, 'SELECT,INSERT,UPDATE,REFERENCES
 union all
 -- details of all check constraints
 select
-    c.conname::sys.sysname
+    COALESCE(CASE WHEN pg_catalog.octet_length(c.conname) >= 60 THEN (SELECT pg_catalog.lower(bim.original_identifier_name COLLATE "C") FROM sys.babelfish_identifier_mapping bim WHERE bim.truncated_identifier_name = c.conname AND bim.nspname = c.connamespace::regnamespace::name AND bim.pg_catalog_type = 'pg_constraint'::regclass::oid AND ((SELECT relname FROM pg_catalog.pg_class WHERE oid = c.conrelid) IS NULL OR bim.parent_name = (SELECT relname FROM pg_catalog.pg_class WHERE oid = c.conrelid)) LIMIT 1) END, c.conname::text)::sys.sysname
   , c.oid::integer as object_id
   , NULL::integer as principal_id 
   , s.oid as schema_id
@@ -1655,7 +1728,7 @@ and (s.nspname = 'sys' or ext.nspname is not null)
 union all
 -- details of user defined and system defined sequence objects
 select
-  p.relname::sys.sysname as name
+  COALESCE(CASE WHEN pg_catalog.octet_length(p.relname) >= 60 THEN (SELECT pg_catalog.lower(bim.original_identifier_name COLLATE "C") FROM sys.babelfish_identifier_mapping bim WHERE bim.truncated_identifier_name = p.relname AND bim.nspname = p.relnamespace::regnamespace::name AND bim.pg_catalog_type = 'pg_class'::regclass::oid AND bim.parent_name = '' LIMIT 1) END, p.relname::text)::sys.sysname as name
   , p.oid as object_id
   , null::integer as principal_id
   , s.oid as schema_id
@@ -1705,7 +1778,14 @@ GRANT SELECT ON sys.system_objects TO PUBLIC;
 
 create or replace view sys.all_views as
 SELECT
-    CAST(sys.bbf_get_truncated_rel_original_name(c.reloptions, c.relname) AS sys.SYSNAME) as name
+    CAST(COALESCE(
+        CASE WHEN pg_catalog.octet_length(c.relname) >= 60 THEN
+            (SELECT pg_catalog.lower(pg_catalog.substring(opt, 23) COLLATE "C")
+             FROM pg_catalog.unnest(c.reloptions) opt
+             WHERE opt LIKE 'bbf_original_rel_name=%'
+             LIMIT 1)
+        END,
+        c.relname::text) AS sys.SYSNAME) as name
   , CAST(c.oid AS INT) as object_id
   , CAST(null AS INT) as principal_id
   , CAST(c.relnamespace as INT) as schema_id
@@ -1899,7 +1979,7 @@ select
   from sys.check_constraints chk
 union all
 select
-    CAST(p.relname as sys.sysname) as name
+    CAST(COALESCE(CASE WHEN pg_catalog.octet_length(p.relname) >= 60 THEN (SELECT pg_catalog.lower(bim.original_identifier_name COLLATE "C") FROM sys.babelfish_identifier_mapping bim WHERE bim.truncated_identifier_name = p.relname AND bim.nspname = p.relnamespace::regnamespace::name AND bim.pg_catalog_type = 'pg_class'::regclass::oid AND bim.parent_name = '' LIMIT 1) END, p.relname::text) as sys.sysname) as name
   , CAST(p.oid as int) as object_id
   , CAST(null as int) as principal_id
   , CAST(s.schema_id as int) as schema_id
@@ -2263,7 +2343,19 @@ AS
 $$
 BEGIN
 RETURN QUERY
-select params.parameter_name::sys.sysname
+select CAST(COALESCE(
+      CASE WHEN pg_catalog.octet_length(pgproc.proargnames[params.ordinal_position]) >= 60 THEN
+        COALESCE(
+          (SELECT pg_catalog.lower(bim.original_identifier_name COLLATE "C")
+           FROM sys.babelfish_identifier_mapping bim
+           WHERE bim.truncated_identifier_name = pgproc.proargnames[params.ordinal_position]
+             AND bim.nspname = pgproc.pronamespace::regnamespace::name
+             AND bim.pg_catalog_type = 'pg_proc'::regclass::oid
+             AND bim.parent_name = pgproc.proname
+           LIMIT 1),
+          pgproc.proargnames[params.ordinal_position])
+      END,
+      params.parameter_name) AS sys.sysname)
   , pgproc.oid::int
   , CAST(case when pgproc.proallargtypes is null then split_part(pgproc.proargtypes::varchar, ' ', params.ordinal_position)
     else split_part(btrim(pgproc.proallargtypes::text,'{}'), ',', params.ordinal_position) end AS int)
@@ -2362,7 +2454,9 @@ create or replace view sys.dm_exec_sessions
     , d.client_version as client_version
     , d.library_name::sys.nvarchar(32) as client_interface_name
     , null::sys.varbinary(85) as security_id
-    , a.usename::sys.nvarchar(128) as login_name
+    , COALESCE(CASE WHEN pg_catalog.octet_length(a.usename) >= 60 THEN
+        (SELECT pg_catalog.lower(le.orig_loginname COLLATE "C") FROM sys.babelfish_authid_login_ext le WHERE le.rolname = a.usename LIMIT 1)
+      END, a.usename::text)::sys.nvarchar(128) as login_name
     , (select sys.default_domain())::sys.nvarchar(128) as nt_domain
     , null::sys.nvarchar(128) as nt_user_name
     , a.state::sys.nvarchar(30) as status
@@ -2396,7 +2490,9 @@ create or replace view sys.dm_exec_sessions
     , d.row_count as row_count
     , d.error as prev_error
     , null::sys.varbinary(85) as original_security_id
-    , a.usename::sys.nvarchar(128) as original_login_name
+    , COALESCE(CASE WHEN pg_catalog.octet_length(a.usename) >= 60 THEN
+        (SELECT pg_catalog.lower(le.orig_loginname COLLATE "C") FROM sys.babelfish_authid_login_ext le WHERE le.rolname = a.usename LIMIT 1)
+      END, a.usename::text)::sys.nvarchar(128) as original_login_name
     , null::sys.datetime as last_successful_logon
     , null::sys.datetime as last_unsuccessful_logon
     , null::bigint as unsuccessful_logons
@@ -3271,7 +3367,9 @@ CREATE OR REPLACE VIEW sys.all_parameters
 AS
 SELECT
     CAST(ss.p_oid AS INT) AS object_id
-  , CAST(COALESCE(ss.proargnames[(ss.x).n], '') AS sys.SYSNAME) AS name
+  , CAST(COALESCE(
+      COALESCE(CASE WHEN pg_catalog.octet_length(ss.proargnames[(ss.x).n]) >= 60 THEN (SELECT pg_catalog.lower(bim.original_identifier_name COLLATE "C") FROM sys.babelfish_identifier_mapping bim WHERE bim.truncated_identifier_name = ss.proargnames[(ss.x).n] AND bim.nspname = ss.pronspname AND bim.pg_catalog_type = 'pg_proc'::regclass::oid AND (ss.proname IS NULL OR bim.parent_name = ss.proname) LIMIT 1) END, ss.proargnames[(ss.x).n]::text),
+      ss.proargnames[(ss.x).n], '') AS sys.SYSNAME) AS name
   , CAST(
       CASE 
         WHEN is_out_scalar = 1 THEN 0 -- param_id = 0 for output of scalar function
@@ -3329,6 +3427,8 @@ FROM pg_type t
   (
     SELECT
       p.oid AS p_oid,
+      p.proname,
+      p.pronamespace::regnamespace::name AS pronspname,
       p.proargnames,
       p.proargmodes,
       p.prokind,
@@ -3450,7 +3550,14 @@ SELECT
   CAST(Ext.is_disabled AS INT) AS is_disabled,
   CAST(Ext.create_date AS SYS.DATETIME) AS create_date,
   CAST(Ext.modify_date AS SYS.DATETIME) AS modify_date,
-  CAST(sys.bbf_get_original_db_name(Ext.default_database_name) AS SYS.SYSNAME) AS default_database_name,
+  CAST(COALESCE(
+      CASE WHEN pg_catalog.octet_length(Ext.default_database_name) >= 60 THEN
+          (SELECT pg_catalog.lower(orig_name COLLATE "C") COLLATE database_default
+           FROM sys.babelfish_sysdatabases
+           WHERE name COLLATE database_default = Ext.default_database_name
+           LIMIT 1)
+      END,
+      Ext.default_database_name) AS SYS.SYSNAME) AS default_database_name,
   CAST(Ext.default_language_name AS SYS.SYSNAME) AS default_language_name,
   CAST(Ext.credential_id AS INT) AS credential_id,
   CAST(

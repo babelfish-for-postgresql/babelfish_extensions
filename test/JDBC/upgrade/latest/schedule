@@ -679,6 +679,7 @@ Test-Multilinestring
 BABEL-5788
 BABEL-6814
 BABEL-1664
+BABEL-6890
 sys-fn_varbintohexstr
 babel_string_to_money_reg
 string_aggregate
@@ -693,8 +694,16 @@ BABEL-6037
 babel_sqlvariant_coerce_type
 temp_table_long_name_enr
 BABEL-login-db-long-identifiers
+long-identifiers-catalog
 long-identifiers-objects
 BABEL-6813
 long-identifiers-trigger-func-proc
 xml_nodes
+forxml-namespaces
+xml-methods-namespaces
 fk-cascade-trigger
+exec_tvf_named_args
+sp_helpdb-upgrade
+sysdatabases-wrapper-deps
+sys-rand
+alter-table-alter-column-collate

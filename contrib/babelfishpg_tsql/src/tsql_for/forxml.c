@@ -35,13 +35,13 @@ typedef struct forxml_auto_state
 	char		  **table_aliases;		/* table_aliases[i] = table name for column i */
 	char		  **column_names;		/* column_names[i] = original col name */
 
-	/* Output function cache - populated on first row for fast type conversion */
+	/* Output function cache - built once in the sfunc's AUTO setup block */
 	FmgrInfo	   *out_finfo;			/* Cached output function info per column */
 	Oid			   *base_types;			/* Base type OID per column (after domain flattening) */
 	bool			out_funcs_cached;	/* Whether output functions have been cached */
 
 	/*
-	 * T-SQL datatype conversion cache - populated on first row.
+	 * T-SQL datatype conversion cache - built once in the sfunc's AUTO setup.
 	 * Caches the result of update_tsql_datatype_and_val's SPI_gettype +
 	 * get_namespace_oid + GetSysCacheOid2 lookups per column.
 	 * 0 = no conversion needed, 1 = datetime/smalldatetime/datetime2,
@@ -51,13 +51,13 @@ typedef struct forxml_auto_state
 	bool			tsql_types_cached;	/* Whether T-SQL type cache is populated */
 
 	/*
-	 * Equality-operator cache for sibling-group detection.  Populated on the
-	 * first row.  Grouping in FOR XML AUTO must follow T-SQL semantics, which
-	 * uses the column's type+collation equality, not byte equality of the
-	 * serialized form (e.g. two rows whose parent column differs only in
-	 * letter case under a case-insensitive collation must be merged).
-	 * For types with no default btree equality (xml, json, etc.) we fall
-	 * back to strcmp on the serialized form.
+	 * Equality-operator cache for sibling-group detection, built once in the
+	 * sfunc's AUTO setup.  Grouping in FOR XML AUTO must follow T-SQL
+	 * semantics, which uses the column's type+collation equality, not byte
+	 * equality of the serialized form (e.g. two rows whose parent column
+	 * differs only in letter case under a case-insensitive collation must be
+	 * merged).  For types with no default btree equality (xml, json, etc.) we
+	 * fall back to strcmp on the serialized form.
 	 */
 	FmgrInfo	   *eq_finfo;			/* Per-column equality FmgrInfo */
 	Oid			   *eq_collation;		/* Collation to pass to eq operator */
@@ -90,12 +90,20 @@ typedef struct forxml_state
 	StringInfo			xml_output;		/* Accumulated XML output */
 	forxml_auto_state  *auto_state;		/* AUTO mode state, NULL for other modes */
 	bool				has_root;		/* True if ROOT clause was specified */
+
+	bool				ns_has_xsi;		/* True if the declarations bind xsi */
+
+	/* Column name cache for RAW and PATH - built on the first row */
+	char			  **colnames;		/* colnames[i] = XML name for column i */
+	int					ncolnames;		/* Number of entries in colnames */
+	Oid					colnames_rowtype;	/* Rowtype the names were built from */
+	int32				colnames_typmod;	/* Typmod of that rowtype */
 } forxml_state;
 
 static StringInfo for_xml_ffunc(PG_FUNCTION_ARGS);
-static void tsql_row_to_xml_raw(StringInfo state, Datum record, const char *element_name, bool binary_base64, bool elements, bool xsinil, bool has_root);
-static void tsql_row_to_xml_path(StringInfo state, Datum record, const char *element_name, bool binary_base64, bool xsinil, bool has_root);
-static void tsql_row_to_xml_auto(StringInfo state, Datum record, bool elements, bool xsinil, forxml_auto_state *auto_state);
+static void tsql_row_to_xml_raw(StringInfo state, Datum record, const char *element_name, bool binary_base64, bool elements, bool xsinil, const char *ns_decls, const char *all_ns_decls, forxml_state *fstate, MemoryContext agg_context);
+static void tsql_row_to_xml_path(StringInfo state, Datum record, const char *element_name, bool binary_base64, bool xsinil, const char *ns_decls, const char *all_ns_decls, forxml_state *fstate, MemoryContext agg_context);
+static void tsql_row_to_xml_auto(StringInfo state, Datum record, bool elements, bool xsinil, forxml_auto_state *auto_state, const char *ns_decls, bool ns_has_xsi, MemoryContext agg_context);
 static void update_tsql_datatype_and_val(HeapTuple tuple, TupleDesc tupdesc, Oid *datatype_oid, Datum *colval, bool binary_base64, int i);
 static char *tsql_escape_xml(const char *str);
 
@@ -143,9 +151,9 @@ tsql_escape_xml(const char *str)
 	return buf.data;
 }
 
-static int find_first_changed_level(forxml_auto_state *auto_state, HeapTuple tuple, TupleDesc tupdesc);
+static int	find_first_changed_level(forxml_auto_state *auto_state, HeapTuple tuple, TupleDesc tupdesc, MemoryContext agg_context);
 static void close_all_elements(StringInfo state, forxml_auto_state *auto_state);
-static void output_row_xml(StringInfo state, forxml_auto_state *auto_state, HeapTuple tuple, TupleDesc tupdesc, bool elements, bool xsinil);
+static void output_row_xml(StringInfo state, forxml_auto_state *auto_state, HeapTuple tuple, TupleDesc tupdesc, bool elements, bool xsinil, const char *ns_decls, bool ns_has_xsi, MemoryContext agg_context);
 static char *cached_value_to_xml_string(Datum value, int col_idx, forxml_auto_state *auto_state, Oid orig_type);
 static void init_output_func_cache(forxml_auto_state *auto_state, TupleDesc tupdesc);
 static void init_tsql_type_cache(forxml_auto_state *auto_state, TupleDesc tupdesc);
@@ -154,6 +162,300 @@ static void auto_preformat_value(HeapTuple tuple, TupleDesc tupdesc, Oid *dataty
 static bool validate_attribute_centric_col_names_xml(const char *element_name, TupleDesc tupdesc);
 
 PG_FUNCTION_INFO_V1(tsql_query_to_xml_sfunc);
+
+/*
+ * Returns true if ns_decls declares the given namespace prefix.
+ *
+ * ns_decls (built by build_xmlnamespace_context) has the form
+ *   xmlns:p1="uri1" xmlns:p2="uri2"
+ * A URI value may itself contain spaces, '=', or even the literal substring
+ * "xmlns:xsi=", so a naive strstr() can false-match inside a URI. We instead
+ * walk declaration by declaration, comparing only the declared prefix name and
+ * skipping over the quoted URI value.
+ */
+static bool
+ns_decls_has_prefix(const char *ns_decls, const char *prefix)
+{
+	const char *p;
+	size_t		prefix_len;
+
+	if (ns_decls == NULL || ns_decls[0] == '\0' || prefix == NULL)
+		return false;
+	prefix_len = strlen(prefix);
+
+	for (p = ns_decls; *p != '\0';)
+	{
+		const char *open;
+		const char *close;
+
+		/* Skip spaces between declarations */
+		while (*p == ' ')
+			p++;
+		if (*p == '\0')
+			break;
+
+		/* A prefixed declaration starts with "xmlns:<name>=" */
+		if (strncmp(p, "xmlns:", 6) == 0)
+		{
+			const char *name = p + 6;
+			const char *eq = strchr(name, '=');
+
+			if (eq != NULL &&
+				(size_t) (eq - name) == prefix_len &&
+				strncmp(name, prefix, prefix_len) == 0)
+				return true;
+		}
+
+		/* Advance past this declaration's quoted URI value */
+		open = strchr(p, '"');
+		if (open == NULL)
+			break;				/* malformed; stop scanning */
+		close = strchr(open + 1, '"');
+		if (close == NULL)
+			break;				/* unterminated; stop scanning */
+		p = close + 1;
+	}
+	return false;
+}
+
+/*
+ * Returns true when ns_decls (a string built by build_xmlnamespace_context)
+ * already includes a binding for the xsi prefix to the XMLSchema-instance URI.
+ *
+ * Used by row-tag emission paths to skip the per-row "xmlns:xsi=..." attribute
+ * that XSINIL normally adds, when the same declaration was contributed by the
+ * caller's WITH XMLNAMESPACES.
+ */
+static bool
+ns_decls_has_xsi(const char *ns_decls)
+{
+	return ns_decls_has_prefix(ns_decls, "xsi");
+}
+
+/*
+ * Append an element's opening tag along with the declarations that belong on it.
+ *
+ * Every mode builds this tag the same way - an optional lead, the name, the xsi
+ * declaration, the namespace declarations, then whatever closes the tag - and
+ * only the pieces differ, so the modes share this and decide the pieces
+ * themselves.
+ *
+ * 'lead' precedes the tag and carries the '{' sentinel that marks a ROOT element
+ * for the final function.  'tail' closes it, and is empty where attributes are
+ * still to be appended.  'ns_decls' is emitted when non-NULL, so a caller that
+ * declares namespaces on an outer element only passes NULL here for the inner
+ * ones.  'emit_xsi' is the caller's decision as well; see
+ * xsi_belongs_on_element().
+ */
+static void
+append_xml_element_open(StringInfo state, const char *lead, const char *name,
+						bool emit_xsi, const char *ns_decls, const char *tail)
+{
+	appendStringInfo(state, "%s<%s", lead, name);
+
+	if (emit_xsi)
+		appendStringInfoString(state, " " XML_XMLNS_XSI);
+
+	if (ns_decls)
+		appendStringInfo(state, " %s", ns_decls);
+
+	appendStringInfoString(state, tail);
+}
+
+/*
+ * Does the xsi declaration belong on the element about to be emitted?
+ *
+ * XSINIL needs xmlns:xsi on the element carrying the nil attributes, but not when
+ * the caller's WITH XMLNAMESPACES already declared xsi, and not when an element
+ * further out has emitted it - T-SQL declares it once.  'declared_outside' is how
+ * the caller reports that: a ROOT element in RAW and PATH, an enclosing level in
+ * AUTO.
+ *
+ * 'ns_has_xsi' is the cached ns_decls_has_xsi() result held in the aggregate state,
+ * since the declarations do not change over the rows.
+ */
+static bool
+xsi_belongs_on_element(bool xsinil, const char *ns_decls, bool ns_has_xsi, bool declared_outside)
+{
+	if (!xsinil || ns_has_xsi)
+		return false;
+
+	return (ns_decls != NULL || !declared_outside);
+}
+
+/*
+ * Restore colons in a column name produced from a 'prefix:local' alias.
+ *
+ * Aliases of the form 'prefix:local' get colon-encoded by
+ * map_sql_identifier_to_xml_name to 'prefix_x003A_local' because ':' is not a
+ * NCName character.  T-SQL preserves the colon in the output regardless of
+ * whether the prefix is bound by WITH XMLNAMESPACES, so we always restore it
+ * (provided there is at least one character before the encoded colon).
+ *
+ * When the prefix matches one declared in ns_decls, additional _xNNNN_
+ * escapes within the prefix are decoded too, so a declared 'xml' prefix
+ * (encoded by PG as '_x0078_ml') comes back as 'xml'.  Undeclared prefixes
+ * keep their raw encoded form, matching T-SQL which preserves whatever the
+ * alias encoded to.
+ *
+ * Returns the input pointer when no rewrite is needed (no '_x003A_' or empty
+ * prefix portion); otherwise returns a freshly palloc'd string.
+ */
+static char *
+restore_xml_prefix_colon(char *colname, const char *ns_decls)
+{
+	const char *enc = "_x003A_";
+	const size_t enc_len = 7;
+	char       *first;
+	StringInfoData decoded_prefix;
+	StringInfoData result;
+	const char *p;
+	size_t      raw_prefix_len;
+	bool        prefix_declared = false;
+	const char *read;
+
+	if (colname == NULL)
+		return colname;
+
+	first = strstr(colname, enc);
+	if (first == NULL)
+		return colname;
+
+	/* Raw prefix is the substring before the first encoded colon. */
+	raw_prefix_len = (size_t) (first - colname);
+	if (raw_prefix_len == 0)
+		return colname;
+
+	/*
+	 * Decode any _xNNNN_ escapes in the prefix to get its logical form.  We
+	 * use this to check for a matching xmlns:<prefix>= declaration; the
+	 * declarations always store the unescaped prefix name.
+	 */
+	initStringInfo(&decoded_prefix);
+	p = colname;
+	while (p < first)
+	{
+		if (p + 7 <= first &&
+			p[0] == '_' && p[1] == 'x' &&
+			isxdigit((unsigned char) p[2]) && isxdigit((unsigned char) p[3]) &&
+			isxdigit((unsigned char) p[4]) && isxdigit((unsigned char) p[5]) &&
+			p[6] == '_')
+		{
+			char hex[5];
+			long code;
+
+			memcpy(hex, p + 2, 4);
+			hex[4] = '\0';
+			code = strtol(hex, NULL, 16);
+			/* Only decode ASCII range; anything wider isn't a valid prefix character. */
+			if (code > 0 && code < 128)
+				appendStringInfoChar(&decoded_prefix, (char) code);
+			else
+				appendBinaryStringInfo(&decoded_prefix, p, 7);
+			p += 7;
+		}
+		else
+		{
+			appendStringInfoChar(&decoded_prefix, *p);
+			p++;
+		}
+	}
+
+	if (ns_decls != NULL && ns_decls[0] != '\0')
+	{
+		prefix_declared = ns_decls_has_prefix(ns_decls, decoded_prefix.data);
+	}
+
+	/*
+	 * Build the output: emit either the decoded prefix (when declared) or
+	 * the raw encoded prefix (when not), then ':', then the rest of the name
+	 * with subsequent _x003A_ sequences turned back into ':'.
+	 */
+	initStringInfo(&result);
+	if (prefix_declared)
+		appendBinaryStringInfo(&result, decoded_prefix.data, decoded_prefix.len);
+	else
+		appendBinaryStringInfo(&result, colname, raw_prefix_len);
+	pfree(decoded_prefix.data);
+
+	appendStringInfoChar(&result, ':');
+	read = first + enc_len;
+	while (*read)
+	{
+		if (strncmp(read, enc, enc_len) == 0)
+		{
+			appendStringInfoChar(&result, ':');
+			read += enc_len;
+		}
+		else
+			appendStringInfoChar(&result, *read++);
+	}
+
+	return result.data;
+}
+
+/*
+ * XML names for the columns of the rows being emitted.
+ *
+ * The names come from the tuple descriptor, so they are the same for every row,
+ * while working them out costs an allocation per column that the aggregate
+ * context then holds until the aggregate ends.  Build them once and hand the same
+ * array back for the remaining rows, as AUTO mode already does with its own
+ * metadata.  The descriptor is checked anyway, so a state reused against a
+ * different rowtype rebuilds rather than returning the wrong names.
+ */
+static char **
+forxml_column_names(forxml_state *fstate, TupleDesc tupdesc, const char *all_ns_decls, MemoryContext agg_context)
+{
+	MemoryContext oldcontext;
+	char	  **names;
+
+	if (fstate->colnames != NULL &&
+		fstate->ncolnames == tupdesc->natts &&
+		fstate->colnames_rowtype == tupdesc->tdtypeid &&
+		fstate->colnames_typmod == tupdesc->tdtypmod)
+		return fstate->colnames;
+
+	/*
+	 * This runs during row processing, in the per-input-tuple context the
+	 * executor calls the sfunc in and resets after every row, but the array
+	 * and its strings are handed back to every later row, so build them in
+	 * agg_context.
+	 */
+	oldcontext = MemoryContextSwitchTo(agg_context);
+
+	/*
+	 * Build into a local and publish it only once the loop has completed, so
+	 * a failure partway through cannot leave a half-filled array that the
+	 * check above would accept on a later row.
+	 */
+	names = (char **) palloc0(tupdesc->natts * sizeof(char *));
+
+	for (int i = 0; i < tupdesc->natts; i++)
+	{
+		Form_pg_attribute att = TupleDescAttr(tupdesc, i);
+		char	   *raw;
+
+		if (att->attisdropped)
+			continue;
+
+		raw = map_sql_identifier_to_xml_name(NameStr(att->attname), true, false);
+		names[i] = restore_xml_prefix_colon(raw, all_ns_decls);
+
+		/* restore_xml_prefix_colon may return a new buffer; free the original */
+		if (names[i] != raw)
+			pfree(raw);
+	}
+
+	fstate->colnames = names;
+	fstate->ncolnames = tupdesc->natts;
+	fstate->colnames_rowtype = tupdesc->tdtypeid;
+	fstate->colnames_typmod = tupdesc->tdtypmod;
+
+	MemoryContextSwitchTo(oldcontext);
+
+	return fstate->colnames;
+}
 
 Datum
 tsql_query_to_xml_sfunc(PG_FUNCTION_ARGS)
@@ -167,16 +469,20 @@ tsql_query_to_xml_sfunc(PG_FUNCTION_ARGS)
 	bool		elements = false;
 	bool		xsinil = false;
 	char	   *root_name;
+	char	   *ns_decls = NULL;
+	char	   *row_ns_decls;
 
 	MemoryContext agg_context;
 	MemoryContext old_context;
 
 	/*
-	* Backward compatibility: Check if ELEMENTS parameters are provided.
-	* Old 6-argument version (deprecated_in_5_6_0): state, rec, mode, element_name, binary_base64, root_name
-	* New 9-argument version (5.6.0+): adds elements, xsinil, auto_metadata parameters
+	* Backward compatibility: Check argument count.
+	* Old  6-argument version (deprecated_in_5_6_0): state, rec, mode, element_name, binary_base64, root_name
+	* 8-argument version  (5.6.0+):                  adds elements, xsinil
+	* 9-argument version  (FOR XML AUTO):            adds auto_metadata
+	* 10-argument version (WITH XMLNAMESPACES):      adds ns_decls
 	*/
-	if (PG_NARGS() > 9)
+	if (PG_NARGS() > 10)
 		ereport(ERROR,
 				(errcode(ERRCODE_TOO_MANY_ARGUMENTS),
 				 errmsg("too many arguments")));
@@ -186,6 +492,15 @@ tsql_query_to_xml_sfunc(PG_FUNCTION_ARGS)
 		elements = PG_GETARG_BOOL(6);
 		xsinil = PG_GETARG_BOOL(7);
 	}
+
+	/* Read namespace declarations from arg 9 (set by ANTLR layer for WITH XMLNAMESPACES) */
+	if (PG_NARGS() > 9 && !PG_ARGISNULL(9))
+	{
+		char *raw = text_to_cstring(PG_GETARG_TEXT_PP(9));
+		if (raw[0] != '\0')
+			ns_decls = raw;
+	}
+
 	if (!AggCheckCallContext(fcinfo, &agg_context))
 		elog(ERROR, "aggregate function called in non-aggregate context");
 	old_context = MemoryContextSwitchTo(agg_context);
@@ -199,16 +514,25 @@ tsql_query_to_xml_sfunc(PG_FUNCTION_ARGS)
 		state = fstate->xml_output;
 		root_name = PG_ARGISNULL(5) ? NULL : text_to_cstring(PG_GETARG_TEXT_PP(5));
 		fstate->has_root = (root_name != NULL && strlen(root_name) > 0);
+
+		/*
+		 * The declarations are the same for every row, so scan them for an xsi
+		 * binding once here rather than on each row that emits a tag.
+		 */
+		fstate->ns_has_xsi = ns_decls_has_xsi(ns_decls);
+
 		if (fstate->has_root)
 		{
 			/*
 			 * We need to add an extra token to the beginning so that the
-			 * finalfunc knows there is a root element.
+			 * finalfunc knows there is a root element. When namespaces are
+			 * declared, emit them on the ROOT element.
 			 */
-			if (xsinil)
-				appendStringInfo(state, "{<%s " XML_XMLNS_XSI ">", root_name);
-			else
-				appendStringInfo(state, "{<%s>", root_name);
+			/* This is the outermost element, so nothing above has emitted xsi */
+			append_xml_element_open(state, "{", root_name,
+									xsi_belongs_on_element(xsinil, ns_decls,
+														  fstate->ns_has_xsi, false),
+									ns_decls, ">");
 		}
 
 		/* For AUTO mode, initialize auto_state with metadata from parameter */
@@ -237,7 +561,83 @@ tsql_query_to_xml_sfunc(PG_FUNCTION_ARGS)
 					int32 tupTypmod = HeapTupleHeaderGetTypMod(td);
 					TupleDesc tupdesc = lookup_rowtype_tupdesc(tupType, tupTypmod);
 					xml_auto_parse_metadata(auto_st, auto_metadata, tupdesc->natts);
+
+					/*
+					 * Build the per-column caches once, here in agg_context.
+					 * Every row reads them, while the row work below runs in
+					 * the executor's per-input-tuple context, which is reset
+					 * after each row.  It matters most for the FmgrInfos:
+					 * fmgr_info() records the current context as fn_mcxt,
+					 * which is where a function later allocates anything it
+					 * caches in fn_extra, so an FmgrInfo set up in the
+					 * per-input-tuple context would hand out freed memory on
+					 * a later row.
+					 *
+					 * Order matters: init_eq_op_cache() reads base_types[],
+					 * which init_output_func_cache() fills in.
+					 */
+					init_output_func_cache(auto_st, tupdesc);
+					init_tsql_type_cache(auto_st, tupdesc);
+					init_eq_op_cache(auto_st, tupdesc);
+
 					ReleaseTupleDesc(tupdesc);
+				}
+
+				/*
+				 * Restore prefix colons in column and table aliases. Done once
+				 * after metadata parsing so per-row emission stays cheap. The
+				 * helper handles NULL ns_decls (no WITH XMLNAMESPACES) by
+				 * restoring the colon for any prefixed alias, matching T-SQL.
+				 *
+				 * restore_xml_prefix_colon() returns the input pointer when no
+				 * rewrite is needed and a freshly palloc'd buffer otherwise;
+				 * use the safe idiom "free the original only when a new buffer
+				 * was returned" to avoid leaks (see RAW/PATH row paths).
+				 *
+				 * table_aliases[] and level_to_alias[] share pointers: at
+				 * parse-time level_to_alias[level] is set to the first
+				 * table_aliases[i] whose nest_levels[i] == level (see
+				 * xml_auto_parse_metadata). Free the table_aliases[] entries
+				 * once and rebuild level_to_alias[] afterwards from the same
+				 * source, so we don't free a shared pointer twice and don't
+				 * restore the same string twice.
+				 */
+				for (int i = 0; i < auto_st->num_columns; i++)
+				{
+					if (auto_st->column_names[i])
+					{
+						char *raw = auto_st->column_names[i];
+
+						auto_st->column_names[i] = restore_xml_prefix_colon(raw, ns_decls);
+						if (auto_st->column_names[i] != raw)
+							pfree(raw);
+					}
+					if (auto_st->table_aliases[i])
+					{
+						char *raw = auto_st->table_aliases[i];
+
+						auto_st->table_aliases[i] = restore_xml_prefix_colon(raw, ns_decls);
+						if (auto_st->table_aliases[i] != raw)
+							pfree(raw);
+					}
+				}
+
+				/*
+				 * Rebuild level_to_alias[] to point at the (possibly new)
+				 * table_aliases[] entries. This mirrors how it was originally
+				 * populated in xml_auto_parse_metadata and preserves the
+				 * "first table_aliases[i] for each level" invariant while
+				 * avoiding both a second restoration pass and dangling
+				 * pointers from the earlier aliasing.
+				 */
+				memset(auto_st->level_to_alias, 0,
+					(auto_st->max_depth + 1) * sizeof(char *));
+				for (int i = 0; i < auto_st->num_columns; i++)
+				{
+					int lvl = auto_st->nest_levels[i];
+
+					if (lvl > 0 && auto_st->level_to_alias[lvl] == NULL)
+						auto_st->level_to_alias[lvl] = auto_st->table_aliases[i];
 				}
 			}
 		}
@@ -247,10 +647,33 @@ tsql_query_to_xml_sfunc(PG_FUNCTION_ARGS)
 		fstate = (forxml_state *) PG_GETARG_POINTER(0);
 		state = fstate->xml_output;
 	}
+
+	/*
+	 * If ROOT is present, namespace declarations were already emitted on
+	 * the root element. Don't pass them to row functions for re-emission.
+	 */
+	row_ns_decls = fstate->has_root ? NULL : ns_decls;
+
+	/*
+	 * Serialize the row in the context the executor called the sfunc in. For
+	 * an aggregate that is the per-input-tuple context, which the executor
+	 * resets after every input row, so the short-lived strings the row
+	 * functions allocate per column and do not free (the output function's
+	 * result, the XML-escaped copy of it, T-SQL datetime reformatting) are
+	 * reclaimed row by row.  The helpers that keep something for a later row
+	 * are passed agg_context and allocate it there.
+	 *
+	 * fstate->xml_output is unaffected by the switch: appendStringInfo()
+	 * enlarges the buffer with repalloc(), which allocates in the chunk's own
+	 * context whatever the current context is, and both the StringInfo and
+	 * its initial buffer were allocated in agg_context above.
+	 */
+	MemoryContextSwitchTo(old_context);
+
 	switch (mode)
 	{
 		case TSQL_FORXML_RAW:	/* FOR XML RAW */
-			tsql_row_to_xml_raw(state, record, element_name, binary_base64, elements, xsinil, fstate->has_root);
+			tsql_row_to_xml_raw(state, record, element_name, binary_base64, elements, xsinil, row_ns_decls, ns_decls, fstate, agg_context);
 			break;
 		case TSQL_FORXML_AUTO:	/* FOR XML AUTO */
 			{
@@ -261,11 +684,11 @@ tsql_query_to_xml_sfunc(PG_FUNCTION_ARGS)
 							(errcode(ERRCODE_INTERNAL_ERROR),
 							 errmsg("FOR XML AUTO state not initialized")));
 
-				tsql_row_to_xml_auto(state, record, elements, xsinil, auto_state);
+				tsql_row_to_xml_auto(state, record, elements, xsinil, auto_state, row_ns_decls, fstate->ns_has_xsi, agg_context);
 			}
 			break;
 		case TSQL_FORXML_PATH:	/* FOR XML PATH */
-			tsql_row_to_xml_path(state, record, element_name, binary_base64, xsinil, fstate->has_root);
+			tsql_row_to_xml_path(state, record, element_name, binary_base64, xsinil, row_ns_decls, ns_decls, fstate, agg_context);
 			break;
 		case TSQL_FORXML_EXPLICIT:
 
@@ -283,8 +706,6 @@ tsql_query_to_xml_sfunc(PG_FUNCTION_ARGS)
 					(errcode(ERRCODE_INTERNAL_ERROR),
 					 errmsg("invalid FOR XML mode")));
 	}
-
-	MemoryContextSwitchTo(old_context);
 
 	PG_RETURN_POINTER(fstate);
 }
@@ -382,7 +803,7 @@ for_xml_ffunc(PG_FUNCTION_ARGS)
  * Map an SQL row to an XML element in RAW mode.
  */
 static void
-tsql_row_to_xml_raw(StringInfo state, Datum record, const char *element_name, bool binary_base64, bool elements, bool xsinil, bool has_root)
+tsql_row_to_xml_raw(StringInfo state, Datum record, const char *element_name, bool binary_base64, bool elements, bool xsinil, const char *ns_decls, const char *all_ns_decls, forxml_state *fstate, MemoryContext agg_context)
 {
 	HeapTupleHeader td;
 	Oid             tupType;
@@ -391,7 +812,10 @@ tsql_row_to_xml_raw(StringInfo state, Datum record, const char *element_name, bo
 	HeapTupleData   tmptup;
 	HeapTuple       tuple;
 	bool            allnull = true;
-	
+	bool            has_root = fstate->has_root;
+	bool            ns_has_xsi = fstate->ns_has_xsi;
+	char          **colnames;
+
 	td = DatumGetHeapTupleHeader(record);
 
 	/* Extract rowtype info and find a tupdesc */
@@ -416,6 +840,8 @@ tsql_row_to_xml_raw(StringInfo state, Datum record, const char *element_name, bo
 						"with attribute-centric FOR XML serialization.")));
 	}
 
+	colnames = forxml_column_names(fstate, tupdesc, all_ns_decls, agg_context);
+
 	/* Output opening tag (only when element_name is non-empty) */
 	if (element_name[0] != '\0')
 	{
@@ -427,15 +853,20 @@ tsql_row_to_xml_raw(StringInfo state, Datum record, const char *element_name, bo
 			 * but when ROOT is present we already emitted it there, so
 			 * suppress the per-row declaration to match T-SQL behavior.
 			 */
-			if (xsinil && !has_root)
-				appendStringInfo(state, "<%s " XML_XMLNS_XSI ">", element_name);
-			else
-				appendStringInfo(state, "<%s>", element_name);
+			append_xml_element_open(state, "", element_name,
+									xsi_belongs_on_element(xsinil, ns_decls, ns_has_xsi, has_root),
+									ns_decls, ">");
 		}
 		else
 		{
-			/* ATTRIBUTES mode: <row col="value"/> */
-			appendStringInfo(state, "<%s", element_name);
+			/*
+			 * ATTRIBUTES mode: <row col="value"/>. Nil columns are left out
+			 * rather than marked, so xsi is only needed here to keep company
+			 * with declarations that are already going on this tag.
+			 */
+			append_xml_element_open(state, "", element_name,
+									ns_decls && xsi_belongs_on_element(xsinil, ns_decls, ns_has_xsi, has_root),
+									ns_decls, "");
 		}
 	}
 
@@ -450,7 +881,7 @@ tsql_row_to_xml_raw(StringInfo state, Datum record, const char *element_name, bo
 		if (att->attisdropped)
 			continue;
 
-		colname = map_sql_identifier_to_xml_name(NameStr(att->attname), true, false);
+		colname = colnames[i];
 		colval = heap_getattr(tuple, i + 1, tupdesc, &isnull);
 		datatype_oid = att->atttypid;
 
@@ -571,7 +1002,7 @@ validate_attribute_centric_col_names_xml(const char *element_name, TupleDesc tup
  * Map an SQL row to an XML element in PATH mode.
  */
 static void
-tsql_row_to_xml_path(StringInfo state, Datum record, const char *element_name, bool binary_base64, bool xsinil, bool has_root)
+tsql_row_to_xml_path(StringInfo state, Datum record, const char *element_name, bool binary_base64, bool xsinil, const char *ns_decls, const char *all_ns_decls, forxml_state *fstate, MemoryContext agg_context)
 {
 	HeapTupleHeader td;
 	Oid             tupType;
@@ -583,6 +1014,9 @@ tsql_row_to_xml_path(StringInfo state, Datum record, const char *element_name, b
 	bool            has_att_centric = false;
 	bool            first = true;
 	int             inital_state_len = state->len;
+	bool            has_root = fstate->has_root;
+	bool            ns_has_xsi = fstate->ns_has_xsi;
+	char          **colnames;
 
 	td = DatumGetHeapTupleHeader(record);
 
@@ -598,6 +1032,8 @@ tsql_row_to_xml_path(StringInfo state, Datum record, const char *element_name, b
 
 	has_att_centric = validate_attribute_centric_col_names_xml(element_name, tupdesc);
 
+	colnames = forxml_column_names(fstate, tupdesc, all_ns_decls, agg_context);
+
 	/*
 	 * each tuple is either contained in a "row" tag, or standalone if the
 	 * element_name is an empty string.
@@ -609,20 +1045,9 @@ tsql_row_to_xml_path(StringInfo state, Datum record, const char *element_name, b
 	if (element_name && strlen(element_name) > 0)
 	{
 		/* if "''" is the input path, ignore it per TSQL behavior */
-		if (has_att_centric)
-		{
-			if (xsinil && !has_root)
-				appendStringInfo(state, "<%s " XML_XMLNS_XSI, element_name);
-			else
-				appendStringInfo(state, "<%s", element_name);
-		}
-		else
-		{
-			if (xsinil && !has_root)
-				appendStringInfo(state, "<%s " XML_XMLNS_XSI ">", element_name);
-			else
-				appendStringInfo(state, "<%s>", element_name);
-		}
+		append_xml_element_open(state, "", element_name,
+								xsi_belongs_on_element(xsinil, ns_decls, ns_has_xsi, has_root),
+								ns_decls, has_att_centric ? "" : ">");
 	}
 
 	/* process the tuple into tags */
@@ -637,7 +1062,7 @@ tsql_row_to_xml_path(StringInfo state, Datum record, const char *element_name, b
 		if (att->attisdropped)
 			continue;
 
-		colname = map_sql_identifier_to_xml_name(NameStr(att->attname), true, false);
+		colname = colnames[i];
 		colval = heap_getattr(tuple, i + 1, tupdesc, &isnull);
 		datatype_oid = att->atttypid;
 
@@ -667,15 +1092,33 @@ tsql_row_to_xml_path(StringInfo state, Datum record, const char *element_name, b
 				}
 				else
 				{
+					bool		path_empty = (element_name && strlen(element_name) == 0);
+
 					/*
-					 * PATH('') + XSINIL emits xmlns:xsi on each column
-					 * element since there is no row tag to carry it.
-					 * When ROOT already declared it, suppress the per-column
-					 * declaration to match T-SQL behavior.
+					 * PATH('') emits no row tag, so whatever would have gone
+					 * on it belongs on each column element instead: xmlns:xsi
+					 * for XSINIL, and the WITH XMLNAMESPACES declarations.
+					 * When ROOT is present it carries them already, which is
+					 * why ns_decls arrives NULL in that case.
 					 */
-					if ((element_name && strlen(element_name) == 0) && xsinil && !has_root)
+					if (path_empty && xsinil && ns_decls && !ns_has_xsi)
+						appendStringInfo(state, "<%s " XML_XMLNS_XSI " %s>%s</%s>",
+										 colname, ns_decls,
+										 map_sql_value_to_xml_value(colval, datatype_oid, true),
+										 colname);
+					else if (path_empty && xsinil && ns_decls)
+						appendStringInfo(state, "<%s %s>%s</%s>",
+										 colname, ns_decls,
+										 map_sql_value_to_xml_value(colval, datatype_oid, true),
+										 colname);
+					else if (path_empty && xsinil && !has_root)
 						appendStringInfo(state, "<%s " XML_XMLNS_XSI ">%s</%s>",
 										 colname,
+										 map_sql_value_to_xml_value(colval, datatype_oid, true),
+										 colname);
+					else if (path_empty && ns_decls)
+						appendStringInfo(state, "<%s %s>%s</%s>",
+										 colname, ns_decls,
 										 map_sql_value_to_xml_value(colval, datatype_oid, true),
 										 colname);
 					else
@@ -705,13 +1148,20 @@ tsql_row_to_xml_path(StringInfo state, Datum record, const char *element_name, b
 
 				if (strncmp(NameStr(att->attname), "?column?", 8) != 0)
 				{
+					bool		path_empty = (element_name && strlen(element_name) == 0);
+
 					/*
-					 * PATH('') + XSINIL emits xmlns:xsi on each column
-					 * element since there is no row tag to carry it.
-					 * When ROOT already declared it, suppress the per-column
-					 * declaration to match T-SQL behavior.
+					 * Same reasoning as the non-NULL case above: with no row
+					 * tag, xmlns:xsi and the WITH XMLNAMESPACES declarations
+					 * both belong on the column element.
 					 */
-					if (element_name && strlen(element_name) == 0 && !has_root)
+					if (path_empty && ns_decls && !ns_has_xsi)
+						appendStringInfo(state, "<%s " XML_XMLNS_XSI " %s " XML_XSI_NIL "/>",
+										 colname, ns_decls);
+					else if (path_empty && ns_decls)
+						appendStringInfo(state, "<%s %s " XML_XSI_NIL "/>",
+										 colname, ns_decls);
+					else if (path_empty && !has_root)
 						appendStringInfo(state, "<%s " XML_XMLNS_XSI " " XML_XSI_NIL "/>", colname);
 					else
 						appendStringInfo(state, "<%s " XML_XSI_NIL "/>", colname);
@@ -883,12 +1333,12 @@ xml_auto_parse_metadata(forxml_auto_state *auto_state, const char *metadata_str,
 
 	auto_state->max_depth = 0;
 
-	/* Output function cache arrays — populated on first row in cached_value_to_xml_string */
+	/* Output function cache arrays, filled by init_output_func_cache() */
 	auto_state->out_finfo = (FmgrInfo *) palloc0(num_cols * sizeof(FmgrInfo));
 	auto_state->base_types = (Oid *) palloc0(num_cols * sizeof(Oid));
 	auto_state->out_funcs_cached = false;
 
-	/* T-SQL type conversion cache — populated on first row */
+	/* T-SQL type conversion cache, filled by init_tsql_type_cache() */
 	auto_state->tsql_convert_type = (int *) palloc0(num_cols * sizeof(int));
 	auto_state->tsql_types_cached = false;
 
@@ -1020,7 +1470,7 @@ auto_column_to_xml_string(Datum colval, bool isnull, HeapTuple tuple, TupleDesc 
  * Returns 1 if this is the first row.
  */
 static int
-find_first_changed_level(forxml_auto_state *auto_state, HeapTuple tuple, TupleDesc tupdesc)
+find_first_changed_level(forxml_auto_state *auto_state, HeapTuple tuple, TupleDesc tupdesc, MemoryContext agg_context)
 {
 	int i;
 	int first_change = auto_state->max_depth + 1;
@@ -1077,10 +1527,23 @@ find_first_changed_level(forxml_auto_state *auto_state, HeapTuple tuple, TupleDe
 				(curr_str != NULL && strcmp(curr_str, prev_str) != 0))
 				changed = true;
 
-			/* Update cached prev string */
-			if (auto_state->prev_str_values[i] != NULL)
-				pfree(auto_state->prev_str_values[i]);
-			auto_state->prev_str_values[i] = curr_str;
+			/*
+			 * Update cached prev string.  curr_str was serialized in the
+			 * per-input-tuple context, which the executor resets before the
+			 * next row gets here, so keep the comparison copy in the
+			 * aggregate context.
+			 *
+			 * Copy first, free the old value after, so prev_str_values[i] is
+			 * never left dangling if the copy throws.
+			 */
+			if (curr_str != NULL)
+				auto_state->prev_str_values[i] =
+					MemoryContextStrdup(agg_context, curr_str);
+			else
+				auto_state->prev_str_values[i] = NULL;
+
+			if (prev_str != NULL)
+				pfree(prev_str);
 		}
 
 		if (changed && level < first_change)
@@ -1089,8 +1552,9 @@ find_first_changed_level(forxml_auto_state *auto_state, HeapTuple tuple, TupleDe
 		/*
 		 * Update prev Datum for eq-op columns.  For pass-by-reference types
 		 * we must datumCopy into the aggregate context, since the source
-		 * tuple will be reclaimed before the next row.  For pass-by-value
-		 * types the Datum itself is the value.
+		 * tuple will be reclaimed before the next row, and so will the
+		 * per-input-tuple context this runs in.  Hence the explicit switch
+		 * below.  For pass-by-value types the Datum itself is the value.
 		 *
 		 * datumCopy first, free old after — keeps prev_datums[i] valid if
 		 * the copy throws.
@@ -1100,9 +1564,14 @@ find_first_changed_level(forxml_auto_state *auto_state, HeapTuple tuple, TupleDe
 			Datum new_datum = (Datum) 0;
 
 			if (!curr_isnull)
+			{
+				MemoryContext oldcontext = MemoryContextSwitchTo(agg_context);
+
 				new_datum = datumCopy(curr_datum,
 									  auto_state->type_typbyval[i],
 									  auto_state->type_typlen[i]);
+				MemoryContextSwitchTo(oldcontext);
+			}
 
 			if (!auto_state->prev_isnull[i] &&
 				!auto_state->type_typbyval[i])
@@ -1438,28 +1907,24 @@ auto_preformat_value(HeapTuple tuple, TupleDesc tupdesc,
  * 4. Store current values for next row comparison
  */
 static void
-output_row_xml(StringInfo state, forxml_auto_state *auto_state, HeapTuple tuple, TupleDesc tupdesc, bool elements, bool xsinil)
+output_row_xml(StringInfo state, forxml_auto_state *auto_state, HeapTuple tuple, TupleDesc tupdesc, bool elements, bool xsinil, const char *ns_decls, bool ns_has_xsi, MemoryContext agg_context)
 {
 	int first_changed_level;
 	int deepest_level_in_row = auto_state->max_depth;
 
-	/* Initialize output function cache on first row (covers all columns) */
-	if (!auto_state->out_funcs_cached)
-		init_output_func_cache(auto_state, tupdesc);
-
-	/* Initialize T-SQL type conversion cache on first row */
-	if (!auto_state->tsql_types_cached)
-		init_tsql_type_cache(auto_state, tupdesc);
-
 	/*
-	 * Initialize equality-operator cache on first row.  Depends on
-	 * base_types[] from init_output_func_cache, so must run after it.
+	 * The output-function, T-SQL type and equality caches are built once in
+	 * the sfunc's AUTO setup block, in the aggregate context (see
+	 * tsql_query_to_xml_sfunc).  This function runs in the executor's
+	 * per-input-tuple context, which is reset after every row, so they must
+	 * not be built here.
 	 */
-	if (!auto_state->eq_cache_init)
-		init_eq_op_cache(auto_state, tupdesc);
+	Assert(auto_state->out_funcs_cached);
+	Assert(auto_state->tsql_types_cached);
+	Assert(auto_state->eq_cache_init);
 
 	/* Find where this row differs from previous */
-	first_changed_level = find_first_changed_level(auto_state, tuple, tupdesc);
+	first_changed_level = find_first_changed_level(auto_state, tuple, tupdesc, agg_context);
 
 	/*
 	 * If no visible column changed (all values identical to previous row),
@@ -1501,17 +1966,29 @@ output_row_xml(StringInfo state, forxml_auto_state *auto_state, HeapTuple tuple,
 	for (int level = first_changed_level; level <= deepest_level_in_row; level++)
 	{
 		char *table_alias = auto_state->level_to_alias[level];
+		bool outermost;
+		const char *tag_ns;
+		bool emit_xsi;
 
 		if (table_alias == NULL)
 			continue;
 
+		/*
+		 * AUTO nests an element per level, and the declarations belong on the
+		 * outermost one only: a ROOT element carries them when there is one,
+		 * and a nested level inherits them from the level above.
+		 */
+		outermost = (!auto_state->has_root && level == 1);
+		tag_ns = outermost ? ns_decls : NULL;
+		emit_xsi = xsi_belongs_on_element(xsinil, tag_ns, ns_has_xsi, !outermost);
+
+		/* As in RAW, attribute-centric output needs xsi only beside declarations */
+		if (!elements)
+			emit_xsi = emit_xsi && tag_ns != NULL;
+
 		/* Open element tag */
-		if (elements && xsinil && !auto_state->has_root && level == 1)
-			appendStringInfo(state, "<%s " XML_XMLNS_XSI ">", table_alias);
-		else if (elements)
-			appendStringInfo(state, "<%s>", table_alias);
-		else
-			appendStringInfo(state, "<%s", table_alias);
+		append_xml_element_open(state, "", table_alias, emit_xsi, tag_ns,
+								elements ? ">" : "");
 
 		/* Add all columns for this level */
 		for (int i = 0; i < auto_state->num_columns; i++)
@@ -1612,19 +2089,37 @@ output_row_xml(StringInfo state, forxml_auto_state *auto_state, HeapTuple tuple,
 
 			curr_datum = heap_getattr(tuple, i + 1, tupdesc, &curr_isnull);
 
+			/*
+			 * Both branches cache a value for the next row to compare
+			 * against, so both allocate it in the aggregate context: this
+			 * runs in the per-input-tuple context, which is reset after every
+			 * row.  Same reasoning as the equivalent updates in
+			 * find_first_changed_level().
+			 */
 			if (auto_state->has_eq_op[i])
 			{
 				if (curr_isnull)
 					auto_state->prev_datums[i] = (Datum) 0;
 				else
+				{
+					MemoryContext oldcontext = MemoryContextSwitchTo(agg_context);
+
 					auto_state->prev_datums[i] = datumCopy(curr_datum,
-															auto_state->type_typbyval[i],
-															auto_state->type_typlen[i]);
+														   auto_state->type_typbyval[i],
+														   auto_state->type_typlen[i]);
+					MemoryContextSwitchTo(oldcontext);
+				}
 			}
 			else
 			{
 				/* Fallback path: cache serialized form for strcmp */
-				auto_state->prev_str_values[i] = auto_column_to_xml_string(curr_datum, curr_isnull, tuple, tupdesc, i, auto_state);
+				char	   *curr_str = auto_column_to_xml_string(curr_datum, curr_isnull, tuple, tupdesc, i, auto_state);
+
+				if (curr_str != NULL)
+					auto_state->prev_str_values[i] =
+						MemoryContextStrdup(agg_context, curr_str);
+				else
+					auto_state->prev_str_values[i] = NULL;
 			}
 
 			auto_state->prev_isnull[i] = curr_isnull;
@@ -1642,7 +2137,7 @@ output_row_xml(StringInfo state, forxml_auto_state *auto_state, HeapTuple tuple,
  * Map an SQL row to XML in AUTO mode.
  */
 static void
-tsql_row_to_xml_auto(StringInfo state, Datum record, bool elements, bool xsinil, forxml_auto_state *auto_state)
+tsql_row_to_xml_auto(StringInfo state, Datum record, bool elements, bool xsinil, forxml_auto_state *auto_state, const char *ns_decls, bool ns_has_xsi, MemoryContext agg_context)
 {
 	HeapTupleHeader td;
 	Oid tupType;
@@ -1671,7 +2166,7 @@ tsql_row_to_xml_auto(StringInfo state, Datum record, bool elements, bool xsinil,
 	}
 
 	/* Generate hierarchical XML output */
-	output_row_xml(state, auto_state, tuple, tupdesc, elements, xsinil);
+	output_row_xml(state, auto_state, tuple, tupdesc, elements, xsinil, ns_decls, ns_has_xsi, agg_context);
 
 	ReleaseTupleDesc(tupdesc);
 }

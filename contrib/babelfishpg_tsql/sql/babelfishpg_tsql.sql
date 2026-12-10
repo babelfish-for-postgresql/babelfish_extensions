@@ -440,7 +440,7 @@ FROM
 	JOIN pg_catalog.pg_roles t3 ON t1.relowner = t3.oid
 	LEFT OUTER JOIN sys.babelfish_namespace_ext ext on t2.nspname = ext.nspname
 	JOIN information_schema_tsql.columns_internal t4 ON (t1.oid = t4."TABLE_OID")
-	LEFT JOIN pg_attribute a on a.attrelid = t1.oid AND a.attname::sys.nvarchar(128) = t4."COLUMN_NAME"
+	LEFT JOIN pg_attribute a on a.attrelid = t1.oid AND a.attnum = t4."ORDINAL_POSITION"
 	LEFT JOIN pg_type t ON t.oid = a.atttypid
 	LEFT JOIN sys.columns t6 ON
 	(
@@ -882,8 +882,8 @@ LANGUAGE 'pltsql';
 CREATE OR REPLACE VIEW sys.spt_columns_view_managed AS
 SELECT
     o.object_id                     AS OBJECT_ID,
-    isc."TABLE_CATALOG"::information_schema.sql_identifier               AS TABLE_CATALOG,
-    isc."TABLE_SCHEMA"::information_schema.sql_identifier                AS TABLE_SCHEMA,
+    CAST(isc."TABLE_CATALOG" AS sys.sysname) COLLATE "C"               AS TABLE_CATALOG,
+    CAST(isc."TABLE_SCHEMA" AS sys.sysname) COLLATE "C"                AS TABLE_SCHEMA,
     o.name                          AS TABLE_NAME,
     c.name                          AS COLUMN_NAME,
     isc."ORDINAL_POSITION"::information_schema.cardinal_number           AS ORDINAL_POSITION,
@@ -915,9 +915,9 @@ SELECT
     isc."COLLATION_CATALOG"::information_schema.sql_identifier           AS COLLATION_CATALOG,
     isc."COLLATION_SCHEMA"::information_schema.sql_identifier            AS COLLATION_SCHEMA,
     c.collation_name                                                     AS COLLATION_NAME,
-    isc."DOMAIN_CATALOG"::information_schema.sql_identifier              AS DOMAIN_CATALOG,
-    isc."DOMAIN_SCHEMA"::information_schema.sql_identifier               AS DOMAIN_SCHEMA,
-    isc."DOMAIN_NAME"::information_schema.sql_identifier                 AS DOMAIN_NAME,
+    CAST(isc."DOMAIN_CATALOG" AS sys.sysname) COLLATE "C"              AS DOMAIN_CATALOG,
+    CAST(isc."DOMAIN_SCHEMA" AS sys.sysname) COLLATE "C"               AS DOMAIN_SCHEMA,
+    CAST(isc."DOMAIN_NAME" AS sys.sysname) COLLATE "C"                 AS DOMAIN_NAME,
     c.is_sparse                     AS IS_SPARSE,
     c.is_column_set                 AS IS_COLUMN_SET,
     c.is_filestream                 AS IS_FILESTREAM
@@ -1093,8 +1093,15 @@ GRANT ALL on PROCEDURE sys.sp_describe_undeclared_parameters TO PUBLIC;
 CREATE OR REPLACE VIEW sys.sp_tables_view AS
 SELECT
 t2.dbname AS TABLE_QUALIFIER,
-CAST(t3.name AS name) AS TABLE_OWNER,
-sys.bbf_get_truncated_rel_original_name(t1.reloptions, t1.relname)::sys.sysname AS TABLE_NAME,
+CAST(t3.name AS sys.sysname) AS TABLE_OWNER,
+COALESCE(
+    CASE WHEN pg_catalog.octet_length(t1.relname) >= 60 THEN
+        (SELECT pg_catalog.lower(pg_catalog.substring(opt, 23) COLLATE "C")
+         FROM pg_catalog.unnest(t1.reloptions) opt
+         WHERE opt LIKE 'bbf_original_rel_name=%'
+         LIMIT 1)
+    END,
+    t1.relname::text)::sys.sysname AS TABLE_NAME,
 
 CASE 
 WHEN t1.relkind = 'v' 
@@ -1195,7 +1202,16 @@ GRANT ALL on FUNCTION sys.fn_mapped_system_error_list TO PUBLIC;
 DROP VIEW IF EXISTS sys.sp_databases_view CASCADE;
 
 CREATE VIEW sys.sp_databases_view AS
-	SELECT CAST(sys.bbf_get_original_db_name(database_name) AS sys.SYSNAME) AS database_name,
+	SELECT CAST(
+		COALESCE(
+			CASE WHEN pg_catalog.octet_length(database_name) >= 60 THEN
+				(SELECT pg_catalog.lower(orig_name COLLATE "C")
+				 FROM sys.babelfish_sysdatabases
+				 WHERE name COLLATE sys.database_default = database_name
+				 LIMIT 1)
+			END,
+			database_name)
+		AS sys.SYSNAME) AS database_name,
 	-- DATABASE_SIZE returns a NULL value for databases larger than 2.15 TB
 	CASE WHEN (sum(table_size)::NUMERIC/1024.0) > 2.15 * 1024.0 * 1024.0 * 1024.0 THEN NULL
 		ELSE CAST((sum(table_size)::NUMERIC/1024.0) AS int) END as database_size,
@@ -1233,7 +1249,17 @@ CAST(t4."TABLE_SCHEMA" AS sys.sysname) AS TABLE_OWNER,
 CAST(t4."TABLE_NAME" AS sys.sysname) AS TABLE_NAME,
 CAST(t4."COLUMN_NAME" AS sys.sysname) AS COLUMN_NAME,
 CAST(seq AS smallint) AS KEY_SEQ,
-CAST(t5.conname AS sys.sysname) AS PK_NAME
+CAST(COALESCE(
+		CASE WHEN octet_length(t5.conname) >= 60 THEN
+			(SELECT pg_catalog.lower(m.original_identifier_name COLLATE "C")
+			 FROM sys.babelfish_identifier_mapping m
+			 WHERE m.truncated_identifier_name = t5.conname
+				 AND m.nspname = t2.nspname
+				 AND m.pg_catalog_type = 'pg_constraint'::regclass::oid
+				 AND m.parent_name = t1.relname
+			 LIMIT 1)
+		END,
+		t5.conname::text) AS sys.sysname) AS PK_NAME
 FROM pg_catalog.pg_class t1 
 	JOIN sys.pg_namespace_ext t2 ON t1.relnamespace = t2.oid
 	JOIN pg_catalog.pg_roles t3 ON t1.relowner = t3.oid
@@ -1259,8 +1285,7 @@ BEGIN
 	where (table_name = @table_name
 		or sys.babelfish_truncate_identifier(pg_catalog.lower(table_name)) = @table_name)
 		and table_owner = coalesce(@table_owner, 'dbo') 
-		and ((SELECT
-		         coalesce(@table_qualifier, '')) = '' or
+		and (coalesce(@table_qualifier,'') = '' or
 		         table_qualifier = @table_qualifier )
 	order by table_qualifier,
 	         table_owner,
@@ -1299,10 +1324,17 @@ CASE
 WHEN t5.indisunique = 't' THEN CAST(0 AS smallint)
 ELSE CAST(1 AS smallint)
 END AS NON_UNIQUE,
-CAST(sys.bbf_get_truncated_rel_original_name(t1.reloptions, t1.relname) AS sys.sysname) AS INDEX_QUALIFIER,
+CAST(COALESCE(
+    CASE WHEN pg_catalog.octet_length(t1.relname) >= 60 THEN
+        (SELECT pg_catalog.lower(pg_catalog.substring(opt, 23) COLLATE "C")
+         FROM pg_catalog.unnest(t1.reloptions) opt
+         WHERE opt LIKE 'bbf_original_rel_name=%'
+         LIMIT 1)
+    END,
+    t1.relname::text) AS sys.sysname) AS INDEX_QUALIFIER,
 -- the index name created by CREATE INDEX is re-mapped, find it (by checking
 -- the ones not in pg_constraint) and restoring it back before display
-COALESCE((SELECT pg_catalog.string_agg(CASE WHEN option LIKE 'bbf_original_rel_name=%' THEN substring(option, 23) ELSE NULL END, ',') FROM unnest(t6.reloptions) AS option), t6.relname::text)::sys.sysname AS INDEX_NAME,
+pg_catalog.lower(COALESCE((SELECT pg_catalog.string_agg(CASE WHEN option LIKE 'bbf_original_rel_name=%' THEN substring(option, 23) COLLATE "C" ELSE NULL END, ',') FROM unnest(t6.reloptions) AS option), t6.relname::text))::sys.sysname AS INDEX_NAME,
 CASE
 WHEN t5.indisclustered = 't' THEN CAST(1 AS smallint)
 ELSE CAST(3 AS smallint)
@@ -1344,9 +1376,9 @@ BEGIN
 	select * from sys.sp_statistics_view
 	where (@table_name = table_name
 		or @table_name = sys.babelfish_truncate_identifier(pg_catalog.lower(table_name)))
-		and ((SELECT coalesce(@table_owner,'')) = '' or table_owner = @table_owner )
-		and ((SELECT coalesce(@table_qualifier,'')) = '' or table_qualifier = @table_qualifier )
-		and ((SELECT coalesce(@index_name,'')) = '' or index_name like @index_name )
+		and (coalesce(@table_owner,'') = '' or table_owner = @table_owner )
+		and (coalesce(@table_qualifier,'') = '' or table_qualifier = @table_qualifier )
+		and (coalesce(@index_name,'') = '' or index_name like @index_name )
 		and ((pg_catalog.UPPER(@is_unique) = 'Y' and (non_unique IS NULL or non_unique = 0)) or (pg_catalog.UPPER(@is_unique) = 'N'))
 	order by non_unique, type, index_name, seq_in_index;
 END;
@@ -1372,9 +1404,9 @@ BEGIN
 	select * from sys.sp_statistics_view
 	where (@table_name = table_name
 		or @table_name = sys.babelfish_truncate_identifier(pg_catalog.lower(table_name)))
-		and ((SELECT coalesce(@table_owner,'')) = '' or table_owner = @table_owner )
-		and ((SELECT coalesce(@table_qualifier,'')) = '' or table_qualifier = @table_qualifier )
-		and ((SELECT coalesce(@index_name,'')) = '' or index_name like @index_name )
+		and (coalesce(@table_owner,'') = '' or table_owner = @table_owner )
+		and (coalesce(@table_qualifier,'') = '' or table_qualifier = @table_qualifier )
+		and (coalesce(@index_name,'') = '' or index_name like @index_name )
 		and ((pg_catalog.UPPER(@is_unique) = 'Y' and (non_unique IS NULL or non_unique = 0)) or (pg_catalog.UPPER(@is_unique) = 'N'))
 	order by non_unique, type, index_name, seq_in_index;
 END;
@@ -1456,8 +1488,20 @@ BEGIN
     SELECT
         CAST(t2.dbname AS sys.sysname) AS TABLE_QUALIFIER,
         CAST(s1.name AS sys.sysname) AS TABLE_OWNER,
-        CAST(sys.bbf_get_truncated_rel_original_name(t1.reloptions, t1.relname) AS sys.sysname) AS TABLE_NAME,
-        CAST(COALESCE(SPLIT_PART(t6.attoptions[1], '=', 2), t5.column_name) AS sys.sysname) AS COLUMN_NAME,
+        CAST(COALESCE(
+            CASE WHEN pg_catalog.octet_length(t1.relname) >= 60 THEN
+                (SELECT pg_catalog.lower(pg_catalog.substring(opt, 23) COLLATE "C")
+                 FROM pg_catalog.unnest(t1.reloptions) opt
+                 WHERE opt LIKE 'bbf_original_rel_name=%'
+                 LIMIT 1)
+            END,
+            t1.relname::text) AS sys.sysname) AS TABLE_NAME,
+        CAST(COALESCE(
+            (SELECT pg_catalog.substring(opt, pg_catalog.length('bbf_original_name=') + 1) COLLATE "C"
+             FROM pg_catalog.unnest(t6.attoptions) opt
+             WHERE opt LIKE 'bbf_original_name=%'
+             LIMIT 1),
+            t5.column_name) AS sys.sysname) AS COLUMN_NAME,
         CAST((SELECT orig_username FROM sys.babelfish_authid_user_ext WHERE rolname = t5.grantor::name) AS sys.sysname) AS GRANTOR,
         CAST((SELECT orig_username FROM sys.babelfish_authid_user_ext WHERE rolname = t5.grantee::name) AS sys.sysname) AS GRANTEE,
         CAST(t5.privilege_type AS sys.varchar(32)) COLLATE sys.database_default AS PRIVILEGE,
@@ -1513,8 +1557,8 @@ BEGIN
 		WHERE (pg_catalog.lower(@table_name) = pg_catalog.lower(table_name)
 			OR sys.babelfish_truncate_identifier(pg_catalog.lower(table_name)) = pg_catalog.lower(@table_name))
 			AND (pg_catalog.lower('dbo')= pg_catalog.lower(table_owner))
-			AND ((SELECT COALESCE(@table_qualifier,'')) = '' OR pg_catalog.lower(table_qualifier) = pg_catalog.lower(@table_qualifier))
-			AND ((SELECT COALESCE(@column_name,'')) = '' OR pg_catalog.lower(column_name) LIKE pg_catalog.lower(@column_name))
+			AND (COALESCE(@table_qualifier,'') = '' OR pg_catalog.lower(table_qualifier) = pg_catalog.lower(@table_qualifier))
+			AND (COALESCE(@column_name,'') = '' OR pg_catalog.lower(column_name) LIKE pg_catalog.lower(@column_name))
 		ORDER BY table_qualifier, table_owner, table_name, column_name, privilege, grantee;
 	END
 	ELSE
@@ -1531,9 +1575,9 @@ BEGIN
 		FROM sys.sp_column_privileges_view
 		WHERE (pg_catalog.lower(@table_name) = pg_catalog.lower(table_name)
 			OR sys.babelfish_truncate_identifier(pg_catalog.lower(table_name)) = pg_catalog.lower(@table_name))
-			AND ((SELECT COALESCE(@table_owner,'')) = '' OR pg_catalog.lower(table_owner) = pg_catalog.lower(@table_owner))
-			AND ((SELECT COALESCE(@table_qualifier,'')) = '' OR pg_catalog.lower(table_qualifier) = pg_catalog.lower(@table_qualifier))
-			AND ((SELECT COALESCE(@column_name,'')) = '' OR pg_catalog.lower(column_name) LIKE pg_catalog.lower(@column_name))
+			AND (COALESCE(@table_owner,'') = '' OR pg_catalog.lower(table_owner) = pg_catalog.lower(@table_owner))
+			AND (COALESCE(@table_qualifier,'') = '' OR pg_catalog.lower(table_qualifier) = pg_catalog.lower(@table_qualifier))
+			AND (COALESCE(@column_name,'') = '' OR pg_catalog.lower(column_name) LIKE pg_catalog.lower(@column_name))
 		ORDER BY table_qualifier, table_owner, table_name, column_name, privilege, grantee;
 	END
 END; 
@@ -1556,7 +1600,14 @@ BEGIN
     SELECT
         CAST(t2.dbname AS sys.sysname) AS TABLE_QUALIFIER,
         CAST(s1.name AS sys.sysname) AS TABLE_OWNER,
-        CAST(sys.bbf_get_truncated_rel_original_name(t1.reloptions, t1.relname) AS sys.sysname) AS TABLE_NAME,
+        CAST(COALESCE(
+            CASE WHEN pg_catalog.octet_length(t1.relname) >= 60 THEN
+                (SELECT pg_catalog.lower(pg_catalog.substring(opt, 23) COLLATE "C")
+                 FROM pg_catalog.unnest(t1.reloptions) opt
+                 WHERE opt LIKE 'bbf_original_rel_name=%'
+                 LIMIT 1)
+            END,
+            t1.relname::text) AS sys.sysname) AS TABLE_NAME,
         CAST((SELECT orig_username FROM sys.babelfish_authid_user_ext WHERE rolname = t4.grantor) AS sys.sysname) AS GRANTOR,
         CAST((SELECT orig_username FROM sys.babelfish_authid_user_ext WHERE rolname = t4.grantee) AS sys.sysname) AS GRANTEE,
         CAST(t4.privilege_type AS sys.sysname) AS PRIVILEGE,
@@ -1614,7 +1665,7 @@ BEGIN
 		IS_GRANTABLE FROM sys.sp_table_privileges_view
 		WHERE (pg_catalog.lower(TABLE_NAME) LIKE pg_catalog.lower(@table_name)
 			OR sys.babelfish_truncate_identifier(pg_catalog.lower(TABLE_NAME)) = pg_catalog.lower(@table_name))
-			AND ((SELECT COALESCE(@table_owner,'')) = '' OR pg_catalog.lower(TABLE_OWNER) LIKE pg_catalog.lower(@table_owner))
+			AND (COALESCE(@table_owner,'') = '' OR pg_catalog.lower(TABLE_OWNER) LIKE pg_catalog.lower(@table_owner))
 		ORDER BY table_qualifier, table_owner, table_name, privilege, grantee;
 	END
 	ELSE 
@@ -1629,7 +1680,7 @@ BEGIN
 		IS_GRANTABLE FROM sys.sp_table_privileges_view
 		WHERE (pg_catalog.lower(TABLE_NAME) = pg_catalog.lower(@table_name)
 			OR sys.babelfish_truncate_identifier(pg_catalog.lower(TABLE_NAME)) = pg_catalog.lower(@table_name))
-			AND ((SELECT COALESCE(@table_owner,'')) = '' OR pg_catalog.lower(TABLE_OWNER) = pg_catalog.lower(@table_owner))
+			AND (COALESCE(@table_owner,'') = '' OR pg_catalog.lower(TABLE_OWNER) = pg_catalog.lower(@table_owner))
 		ORDER BY table_qualifier, table_owner, table_name, privilege, grantee;
 	END
 	
@@ -1676,7 +1727,13 @@ $$ LANGUAGE SQL IMMUTABLE;
 CREATE OR REPLACE VIEW sys.sp_special_columns_view AS
 SELECT
 CAST(1 AS SMALLINT) AS SCOPE,
-CAST(coalesce (split_part(a.attoptions[1] COLLATE "C", '=', 2) ,a.attname) AS sys.sysname) AS COLUMN_NAME, -- get original column name if exists
+-- get original column name if exists
+CAST(coalesce(
+    (SELECT pg_catalog.substring(opt, pg_catalog.length('bbf_original_name=') + 1) COLLATE "C"
+     FROM pg_catalog.unnest(a.attoptions) opt
+     WHERE opt LIKE 'bbf_original_name=%'
+     LIMIT 1),
+    a.attname) AS sys.sysname) AS COLUMN_NAME,
 CAST(t6.data_type AS SMALLINT) AS DATA_TYPE,
 
 CASE -- cases for when they are of type identity. 
@@ -1698,7 +1755,14 @@ CASE
 AS IS_NULLABLE,
 CAST(nsp_ext.dbname AS sys.sysname) AS TABLE_QUALIFIER,
 CAST(s1.name AS sys.sysname) AS TABLE_OWNER,
-sys.bbf_get_truncated_rel_original_name(C.reloptions, C.relname)::sys.sysname AS TABLE_NAME,
+COALESCE(
+    CASE WHEN pg_catalog.octet_length(C.relname) >= 60 THEN
+        (SELECT pg_catalog.lower(pg_catalog.substring(opt, 23) COLLATE "C")
+         FROM pg_catalog.unnest(C.reloptions) opt
+         WHERE opt LIKE 'bbf_original_rel_name=%'
+         LIMIT 1)
+    END,
+    C.relname::text)::sys.sysname AS TABLE_NAME,
 
 CASE 
 	WHEN X.indisprimary
@@ -1757,8 +1821,8 @@ BEGIN
 		SELECT TOP 1 @special_col_type = constraint_type, @constraint_name = constraint_name FROM sys.sp_special_columns_view
 		WHERE (pg_catalog.lower(@table_name) = pg_catalog.lower(table_name)
 			OR sys.babelfish_truncate_identifier(pg_catalog.lower(table_name)) = pg_catalog.lower(@table_name))
-			AND ((SELECT coalesce(@table_owner,'')) = '' OR pg_catalog.lower(table_owner) = pg_catalog.lower(@table_owner))
-			AND ((SELECT coalesce(@qualifier,'')) = '' OR pg_catalog.lower(table_qualifier) = pg_catalog.lower(@qualifier)) AND (is_nullable = 0)
+			AND (coalesce(@table_owner,'') = '' OR pg_catalog.lower(table_owner) = pg_catalog.lower(@table_owner))
+			AND (coalesce(@qualifier,'') = '' OR pg_catalog.lower(table_qualifier) = pg_catalog.lower(@qualifier)) AND (is_nullable = 0)
 		ORDER BY constraint_type, index_id;
 	
 		IF @special_col_type='u'
@@ -1776,8 +1840,8 @@ BEGIN
 				PSEUDO_COLUMN FROM sys.sp_special_columns_view
 				WHERE (pg_catalog.lower(@table_name) = pg_catalog.lower(table_name)
 			OR sys.babelfish_truncate_identifier(pg_catalog.lower(table_name)) = pg_catalog.lower(@table_name))
-				AND ((SELECT coalesce(@table_owner,'')) = '' OR pg_catalog.lower(table_owner) = pg_catalog.lower(@table_owner))
-				AND ((SELECT coalesce(@qualifier,'')) = '' OR pg_catalog.lower(table_qualifier) = pg_catalog.lower(@qualifier)) AND (is_nullable = 0) AND pg_catalog.lower(constraint_type) = pg_catalog.lower(@special_col_type)
+				AND (coalesce(@table_owner,'') = '' OR pg_catalog.lower(table_owner) = pg_catalog.lower(@table_owner))
+				AND (coalesce(@qualifier,'') = '' OR pg_catalog.lower(table_qualifier) = pg_catalog.lower(@qualifier)) AND (is_nullable = 0) AND pg_catalog.lower(constraint_type) = pg_catalog.lower(@special_col_type)
 				AND @constraint_name = constraint_name
 				ORDER BY scope, column_name;
 				
@@ -1795,8 +1859,8 @@ BEGIN
 				PSEUDO_COLUMN FROM sys.sp_special_columns_view
 				WHERE (pg_catalog.lower(@table_name) = pg_catalog.lower(table_name)
 			OR sys.babelfish_truncate_identifier(pg_catalog.lower(table_name)) = pg_catalog.lower(@table_name))
-				AND ((SELECT coalesce(@table_owner,'')) = '' OR pg_catalog.lower(table_owner) = pg_catalog.lower(@table_owner))
-				AND ((SELECT coalesce(@qualifier,'')) = '' OR pg_catalog.lower(table_qualifier) = pg_catalog.lower(@qualifier)) AND (is_nullable = 0) AND pg_catalog.lower(constraint_type) = pg_catalog.lower(@special_col_type)
+				AND (coalesce(@table_owner,'') = '' OR pg_catalog.lower(table_owner) = pg_catalog.lower(@table_owner))
+				AND (coalesce(@qualifier,'') = '' OR pg_catalog.lower(table_qualifier) = pg_catalog.lower(@qualifier)) AND (is_nullable = 0) AND pg_catalog.lower(constraint_type) = pg_catalog.lower(@special_col_type)
 				AND @constraint_name = constraint_name
 				ORDER BY scope, column_name;
 			END
@@ -1818,8 +1882,8 @@ BEGIN
 				PSEUDO_COLUMN FROM sys.sp_special_columns_view
 				WHERE (pg_catalog.lower(@table_name) = pg_catalog.lower(table_name)
 			OR sys.babelfish_truncate_identifier(pg_catalog.lower(table_name)) = pg_catalog.lower(@table_name))
-				AND ((SELECT coalesce(@table_owner,'')) = '' OR pg_catalog.lower(table_owner) = pg_catalog.lower(@table_owner))
-				AND ((SELECT coalesce(@qualifier,'')) = '' OR pg_catalog.lower(table_qualifier) = pg_catalog.lower(@qualifier)) AND (is_nullable = 0) AND pg_catalog.lower(constraint_type) = pg_catalog.lower(@special_col_type)
+				AND (coalesce(@table_owner,'') = '' OR pg_catalog.lower(table_owner) = pg_catalog.lower(@table_owner))
+				AND (coalesce(@qualifier,'') = '' OR pg_catalog.lower(table_qualifier) = pg_catalog.lower(@qualifier)) AND (is_nullable = 0) AND pg_catalog.lower(constraint_type) = pg_catalog.lower(@special_col_type)
 				AND CONSTRAINT_TYPE = 'p'
 				ORDER BY scope, column_name;
 			END
@@ -1835,8 +1899,8 @@ BEGIN
 				PSEUDO_COLUMN  FROM sys.sp_special_columns_view
 				WHERE (pg_catalog.lower(@table_name) = pg_catalog.lower(table_name)
 			OR sys.babelfish_truncate_identifier(pg_catalog.lower(table_name)) = pg_catalog.lower(@table_name))
-				AND ((SELECT coalesce(@table_owner,'')) = '' OR pg_catalog.lower(table_owner) = pg_catalog.lower(@table_owner))
-				AND ((SELECT coalesce(@qualifier,'')) = '' OR pg_catalog.lower(table_qualifier) = pg_catalog.lower(@qualifier)) AND (is_nullable = 0) AND pg_catalog.lower(constraint_type) = pg_catalog.lower(@special_col_type)
+				AND (coalesce(@table_owner,'') = '' OR pg_catalog.lower(table_owner) = pg_catalog.lower(@table_owner))
+				AND (coalesce(@qualifier,'') = '' OR pg_catalog.lower(table_qualifier) = pg_catalog.lower(@qualifier)) AND (is_nullable = 0) AND pg_catalog.lower(constraint_type) = pg_catalog.lower(@special_col_type)
 				AND CONSTRAINT_TYPE = 'p'
 				ORDER BY scope, column_name;
 			END
@@ -1848,8 +1912,8 @@ BEGIN
 		SELECT TOP 1 @special_col_type = constraint_type, @constraint_name = constraint_name FROM sys.sp_special_columns_view
 		WHERE (pg_catalog.lower(@table_name) = pg_catalog.lower(table_name)
 			OR sys.babelfish_truncate_identifier(pg_catalog.lower(table_name)) = pg_catalog.lower(@table_name))
-			AND ((SELECT coalesce(@table_owner,'')) = '' OR pg_catalog.lower(table_owner) = pg_catalog.lower(@table_owner))
-			AND ((SELECT coalesce(@qualifier,'')) = '' OR pg_catalog.lower(table_qualifier) = pg_catalog.lower(@qualifier))
+			AND (coalesce(@table_owner,'') = '' OR pg_catalog.lower(table_owner) = pg_catalog.lower(@table_owner))
+			AND (coalesce(@qualifier,'') = '' OR pg_catalog.lower(table_qualifier) = pg_catalog.lower(@qualifier))
 		ORDER BY constraint_type, index_id;
 
 		IF @special_col_type='u'
@@ -1867,8 +1931,8 @@ BEGIN
 				PSEUDO_COLUMN FROM sys.sp_special_columns_view
 				WHERE (pg_catalog.lower(@table_name) = pg_catalog.lower(table_name)
 			OR sys.babelfish_truncate_identifier(pg_catalog.lower(table_name)) = pg_catalog.lower(@table_name))
-				AND ((SELECT coalesce(@table_owner,'')) = '' OR pg_catalog.lower(table_owner) = pg_catalog.lower(@table_owner))
-				AND ((SELECT coalesce(@qualifier,'')) = '' OR pg_catalog.lower(table_qualifier) = pg_catalog.lower(@qualifier)) AND pg_catalog.lower(constraint_type) = pg_catalog.lower(@special_col_type)
+				AND (coalesce(@table_owner,'') = '' OR pg_catalog.lower(table_owner) = pg_catalog.lower(@table_owner))
+				AND (coalesce(@qualifier,'') = '' OR pg_catalog.lower(table_qualifier) = pg_catalog.lower(@qualifier)) AND pg_catalog.lower(constraint_type) = pg_catalog.lower(@special_col_type)
 				AND @constraint_name = constraint_name
 				ORDER BY scope, column_name;
 			END
@@ -1885,8 +1949,8 @@ BEGIN
 				PSEUDO_COLUMN FROM sys.sp_special_columns_view
 				WHERE (pg_catalog.lower(@table_name) = pg_catalog.lower(table_name)
 			OR sys.babelfish_truncate_identifier(pg_catalog.lower(table_name)) = pg_catalog.lower(@table_name))
-				AND ((SELECT coalesce(@table_owner,'')) = '' OR pg_catalog.lower(table_owner) = pg_catalog.lower(@table_owner))
-				AND ((SELECT coalesce(@qualifier,'')) = '' OR pg_catalog.lower(table_qualifier) = pg_catalog.lower(@qualifier)) AND pg_catalog.lower(constraint_type) = pg_catalog.lower(@special_col_type)
+				AND (coalesce(@table_owner,'') = '' OR pg_catalog.lower(table_owner) = pg_catalog.lower(@table_owner))
+				AND (coalesce(@qualifier,'') = '' OR pg_catalog.lower(table_qualifier) = pg_catalog.lower(@qualifier)) AND pg_catalog.lower(constraint_type) = pg_catalog.lower(@special_col_type)
 				AND @constraint_name = constraint_name
 				ORDER BY scope, column_name;
 			END
@@ -1907,8 +1971,8 @@ BEGIN
 				PSEUDO_COLUMN FROM sys.sp_special_columns_view
 				WHERE (pg_catalog.lower(@table_name) = pg_catalog.lower(table_name)
 			OR sys.babelfish_truncate_identifier(pg_catalog.lower(table_name)) = pg_catalog.lower(@table_name))
-				AND ((SELECT coalesce(@table_owner,'')) = '' OR pg_catalog.lower(table_owner) = pg_catalog.lower(@table_owner))
-				AND ((SELECT coalesce(@qualifier,'')) = '' OR pg_catalog.lower(table_qualifier) = pg_catalog.lower(@qualifier)) AND pg_catalog.lower(constraint_type) = pg_catalog.lower(@special_col_type)
+				AND (coalesce(@table_owner,'') = '' OR pg_catalog.lower(table_owner) = pg_catalog.lower(@table_owner))
+				AND (coalesce(@qualifier,'') = '' OR pg_catalog.lower(table_qualifier) = pg_catalog.lower(@qualifier)) AND pg_catalog.lower(constraint_type) = pg_catalog.lower(@special_col_type)
 				AND CONSTRAINT_TYPE = 'p'
 				ORDER BY scope, column_name; 
 			END
@@ -1925,8 +1989,8 @@ BEGIN
 				PSEUDO_COLUMN FROM sys.sp_special_columns_view
 				WHERE (pg_catalog.lower(@table_name) = pg_catalog.lower(table_name)
 			OR sys.babelfish_truncate_identifier(pg_catalog.lower(table_name)) = pg_catalog.lower(@table_name))
-				AND ((SELECT coalesce(@table_owner,'')) = '' OR pg_catalog.lower(table_owner) = pg_catalog.lower(@table_owner))
-				AND ((SELECT coalesce(@qualifier,'')) = '' OR pg_catalog.lower(table_qualifier) = pg_catalog.lower(@qualifier)) AND pg_catalog.lower(constraint_type) = pg_catalog.lower(@special_col_type)
+				AND (coalesce(@table_owner,'') = '' OR pg_catalog.lower(table_owner) = pg_catalog.lower(@table_owner))
+				AND (coalesce(@qualifier,'') = '' OR pg_catalog.lower(table_qualifier) = pg_catalog.lower(@qualifier)) AND pg_catalog.lower(constraint_type) = pg_catalog.lower(@special_col_type)
 				AND CONSTRAINT_TYPE = 'p'
 				ORDER BY scope, column_name;
 			END
@@ -1960,12 +2024,36 @@ CREATE OR REPLACE VIEW sys.sp_fkeys_view AS
 SELECT
 CAST(nsp_ext2.dbname AS sys.sysname) AS PKTABLE_QUALIFIER,
 CAST(bbf_nsp2.orig_name AS sys.sysname) AS PKTABLE_OWNER ,
-sys.bbf_get_truncated_rel_original_name(c2.reloptions, c2.relname)::sys.sysname AS PKTABLE_NAME,
-CAST(COALESCE(split_part(a2.attoptions[1] COLLATE "C", '=', 2),a2.attname) AS sys.sysname) AS PKCOLUMN_NAME,
+COALESCE(
+    CASE WHEN pg_catalog.octet_length(c2.relname) >= 60 THEN
+        (SELECT pg_catalog.lower(pg_catalog.substring(opt, 23) COLLATE "C")
+         FROM pg_catalog.unnest(c2.reloptions) opt
+         WHERE opt LIKE 'bbf_original_rel_name=%'
+         LIMIT 1)
+    END,
+    c2.relname::text)::sys.sysname AS PKTABLE_NAME,
+CAST(COALESCE(
+    (SELECT pg_catalog.substring(opt, pg_catalog.length('bbf_original_name=') + 1) COLLATE "C"
+     FROM pg_catalog.unnest(a2.attoptions) opt
+     WHERE opt LIKE 'bbf_original_name=%'
+     LIMIT 1),
+    a2.attname) AS sys.sysname) AS PKCOLUMN_NAME,
 CAST(nsp_ext.dbname AS sys.sysname) AS FKTABLE_QUALIFIER,
 CAST(bbf_nsp.orig_name AS sys.sysname) AS FKTABLE_OWNER ,
-sys.bbf_get_truncated_rel_original_name(c.reloptions, c.relname)::sys.sysname AS FKTABLE_NAME,
-CAST(COALESCE(split_part(a.attoptions[1] COLLATE "C", '=', 2),a.attname) AS sys.sysname) AS FKCOLUMN_NAME,
+COALESCE(
+    CASE WHEN pg_catalog.octet_length(c.relname) >= 60 THEN
+        (SELECT pg_catalog.lower(pg_catalog.substring(opt, 23) COLLATE "C")
+         FROM pg_catalog.unnest(c.reloptions) opt
+         WHERE opt LIKE 'bbf_original_rel_name=%'
+         LIMIT 1)
+    END,
+    c.relname::text)::sys.sysname AS FKTABLE_NAME,
+CAST(COALESCE(
+    (SELECT pg_catalog.substring(opt, pg_catalog.length('bbf_original_name=') + 1) COLLATE "C"
+     FROM pg_catalog.unnest(a.attoptions) opt
+     WHERE opt LIKE 'bbf_original_name=%'
+     LIMIT 1),
+    a.attname) AS sys.sysname) AS FKCOLUMN_NAME,
 CAST(nr AS smallint) AS KEY_SEQ,
 CASE
    WHEN const1.confupdtype = 'c' THEN CAST(0 AS smallint) -- cascade
@@ -1981,8 +2069,28 @@ CASE
    WHEN const1.confdeltype = 'd' THEN CAST(3 AS smallint) -- set default
    ELSE CAST(0 AS smallint)
 END AS DELETE_RULE,
-CAST(const1.conname AS sys.sysname) AS FK_NAME,
-CAST(const2.conname AS sys.sysname) AS PK_NAME,
+CAST(COALESCE(
+		CASE WHEN octet_length(const1.conname) >= 60 THEN
+			(SELECT pg_catalog.lower(m.original_identifier_name COLLATE "C")
+			 FROM sys.babelfish_identifier_mapping m
+			 WHERE m.truncated_identifier_name = const1.conname
+				 AND m.nspname = nsp_ext.nspname
+				 AND m.pg_catalog_type = 'pg_constraint'::regclass::oid
+				 AND m.parent_name = c.relname
+			 LIMIT 1)
+		END,
+		const1.conname::text) AS sys.sysname) AS FK_NAME,
+CAST(COALESCE(
+		CASE WHEN octet_length(const2.conname) >= 60 THEN
+			(SELECT pg_catalog.lower(m.original_identifier_name COLLATE "C")
+			 FROM sys.babelfish_identifier_mapping m
+			 WHERE m.truncated_identifier_name = const2.conname
+				 AND m.nspname = nsp_ext2.nspname
+				 AND m.pg_catalog_type = 'pg_constraint'::regclass::oid
+				 AND m.parent_name = c2.relname
+			 LIMIT 1)
+		END,
+		const2.conname::text) AS sys.sysname) AS PK_NAME,
 CASE
    WHEN const1.condeferrable = false THEN CAST(7 as smallint) -- not deferrable
    ELSE (CASE WHEN const1.condeferred = false THEN CAST(6 as smallint) --  not deferred by default
@@ -2058,14 +2166,14 @@ BEGIN
 	PK_NAME,
 	DEFERRABILITY
 	FROM sys.sp_fkeys_view
-	WHERE ((SELECT coalesce(@pktable_name,'')) = '' OR pg_catalog.lower(pktable_name) = pg_catalog.lower(@pktable_name)
+	WHERE (coalesce(@pktable_name,'') = '' OR pg_catalog.lower(pktable_name) = pg_catalog.lower(@pktable_name)
 			OR sys.babelfish_truncate_identifier(pg_catalog.lower(pktable_name)) = pg_catalog.lower(@pktable_name))
-		AND ((SELECT coalesce(@fktable_name,'')) = '' OR pg_catalog.lower(fktable_name) = pg_catalog.lower(@fktable_name)
+		AND (coalesce(@fktable_name,'') = '' OR pg_catalog.lower(fktable_name) = pg_catalog.lower(@fktable_name)
 			OR sys.babelfish_truncate_identifier(pg_catalog.lower(fktable_name)) = pg_catalog.lower(@fktable_name))
-		AND ((SELECT coalesce(@pktable_owner,'')) = '' OR pg_catalog.lower(pktable_owner) = pg_catalog.lower(@pktable_owner))
-		AND ((SELECT coalesce(@pktable_qualifier,'')) = '' OR pg_catalog.lower(pktable_qualifier) = pg_catalog.lower(@pktable_qualifier))
-		AND ((SELECT coalesce(@fktable_owner,'')) = '' OR pg_catalog.lower(fktable_owner) = pg_catalog.lower(@fktable_owner))
-		AND ((SELECT coalesce(@fktable_qualifier,'')) = '' OR pg_catalog.lower(fktable_qualifier) = pg_catalog.lower(@fktable_qualifier))
+		AND (coalesce(@pktable_owner,'') = '' OR pg_catalog.lower(pktable_owner) = pg_catalog.lower(@pktable_owner))
+		AND (coalesce(@pktable_qualifier,'') = '' OR pg_catalog.lower(pktable_qualifier) = pg_catalog.lower(@pktable_qualifier))
+		AND (coalesce(@fktable_owner,'') = '' OR pg_catalog.lower(fktable_owner) = pg_catalog.lower(@fktable_owner))
+		AND (coalesce(@fktable_qualifier,'') = '' OR pg_catalog.lower(fktable_qualifier) = pg_catalog.lower(@fktable_qualifier))
 	ORDER BY fktable_qualifier, fktable_owner, fktable_name, key_seq;
 
 END; 
@@ -2079,8 +2187,8 @@ CAST(d.name AS sys.sysname) COLLATE sys.database_default AS PROCEDURE_QUALIFIER,
 CAST(s1.name AS sys.sysname) AS PROCEDURE_OWNER, 
 
 CASE 
-	WHEN p.prokind = 'p' THEN CAST(PG_CATALOG.concat(sys.bbf_get_func_original_name(p.proname, p.pronamespace::regnamespace::name)::sys.NVARCHAR(128), ';1') AS sys.nvarchar(134))
-	ELSE CAST(PG_CATALOG.concat(sys.bbf_get_func_original_name(p.proname, p.pronamespace::regnamespace::name)::sys.NVARCHAR(128), ';0') AS sys.nvarchar(134))
+	WHEN p.prokind = 'p' THEN CAST(PG_CATALOG.concat(COALESCE(CASE WHEN pg_catalog.octet_length(p.proname) >= 60 THEN (SELECT pg_catalog.lower(bfe.orig_name COLLATE "C") FROM sys.babelfish_function_ext bfe WHERE bfe.funcname = p.proname AND bfe.nspname = p.pronamespace::regnamespace::name LIMIT 1) END, p.proname::text)::sys.NVARCHAR(128), ';1') AS sys.nvarchar(134))
+	ELSE CAST(PG_CATALOG.concat(COALESCE(CASE WHEN pg_catalog.octet_length(p.proname) >= 60 THEN (SELECT pg_catalog.lower(bfe.orig_name COLLATE "C") FROM sys.babelfish_function_ext bfe WHERE bfe.funcname = p.proname AND bfe.nspname = p.pronamespace::regnamespace::name LIMIT 1) END, p.proname::text)::sys.NVARCHAR(128), ';0') AS sys.nvarchar(134))
 END AS PROCEDURE_NAME,
 
 -1 AS NUM_INPUT_PARAMS,
@@ -2164,7 +2272,7 @@ BEGIN
 			NUM_RESULT_SETS,
 			REMARKS,
 			PROCEDURE_TYPE FROM sys.sp_stored_procedures_view
-			WHERE ((SELECT COALESCE(@sp_owner,'')) = '' OR pg_catalog.lower(procedure_owner) LIKE pg_catalog.lower(@sp_owner))
+			WHERE (COALESCE(@sp_owner,'') = '' OR pg_catalog.lower(procedure_owner) LIKE pg_catalog.lower(@sp_owner))
 			ORDER BY procedure_qualifier, procedure_owner, procedure_name;
 		END
 		ELSE
@@ -2178,7 +2286,7 @@ BEGIN
 			NUM_RESULT_SETS,
 			REMARKS,
 			PROCEDURE_TYPE FROM sys.sp_stored_procedures_view
-			WHERE ((SELECT COALESCE(@sp_owner,'')) = '' OR pg_catalog.lower(procedure_owner) LIKE pg_catalog.lower(@sp_owner))
+			WHERE (COALESCE(@sp_owner,'') = '' OR pg_catalog.lower(procedure_owner) LIKE pg_catalog.lower(@sp_owner))
 			ORDER BY procedure_qualifier, procedure_owner, procedure_name;
 		END
 	END
@@ -2265,8 +2373,8 @@ BEGIN
 			NUM_RESULT_SETS,
 			REMARKS,
 			PROCEDURE_TYPE FROM sys.sp_stored_procedures_view
-			WHERE ((SELECT COALESCE(@sp_name,'')) = '' OR pg_catalog.lower(pg_catalog.LEFT(procedure_name, LEN(procedure_name)-2)) LIKE pg_catalog.lower(@sp_name) OR sys.babelfish_truncate_identifier(pg_catalog.lower(pg_catalog.LEFT(procedure_name, LEN(procedure_name)-2))) LIKE pg_catalog.lower(@sp_name))
-				AND ((SELECT COALESCE(@sp_owner,'')) = '' OR pg_catalog.lower(procedure_owner) LIKE pg_catalog.lower(@sp_owner))
+			WHERE (COALESCE(@sp_name,'') = '' OR pg_catalog.lower(pg_catalog.LEFT(procedure_name, LEN(procedure_name)-2)) LIKE pg_catalog.lower(@sp_name) OR sys.babelfish_truncate_identifier(pg_catalog.lower(pg_catalog.LEFT(procedure_name, LEN(procedure_name)-2))) LIKE pg_catalog.lower(@sp_name))
+				AND (COALESCE(@sp_owner,'') = '' OR pg_catalog.lower(procedure_owner) LIKE pg_catalog.lower(@sp_owner))
 			ORDER BY procedure_qualifier, procedure_owner, procedure_name;
 		END
 	END	
@@ -2338,11 +2446,27 @@ BEGIN
 					WHEN Ext2.orig_username IS NULL THEN 'public'
 					ELSE Ext2.orig_username END 
 					AS SYS.SYSNAME) AS 'RoleName',
-			   CAST(CASE WHEN Ext1.orig_username = 'dbo' THEN Base4.rolname COLLATE database_default
+			   CAST(CASE WHEN Ext1.orig_username = 'dbo' THEN
+						COALESCE(CASE WHEN pg_catalog.octet_length(Base4.rolname) >= 60 THEN
+							(SELECT TOP 1 OwnExt.orig_loginname FROM sys.babelfish_authid_login_ext AS OwnExt WHERE OwnExt.rolname = Base4.rolname)
+						END, CAST(Base4.rolname AS SYS.NVARCHAR(128)) COLLATE database_default)
 					ELSE LogExt.orig_loginname END
 					AS SYS.SYSNAME) AS 'LoginName',
-			   CAST(sys.bbf_get_original_db_name(LogExt.default_database_name) AS SYS.SYSNAME) AS 'DefDBName',
-			   CAST(Ext1.default_schema_name AS SYS.SYSNAME) AS 'DefSchemaName',
+			   CAST(COALESCE(
+			       CASE WHEN pg_catalog.octet_length(LogExt.default_database_name) >= 60 THEN
+			           (SELECT TOP 1 pg_catalog.lower(sdb.orig_name COLLATE "C") COLLATE database_default
+			            FROM sys.babelfish_sysdatabases sdb
+			            WHERE sdb.name COLLATE database_default = LogExt.default_database_name)
+			       END,
+			       LogExt.default_database_name) AS SYS.SYSNAME) AS 'DefDBName',
+			   CAST(COALESCE(
+			       CASE WHEN pg_catalog.octet_length(Ext1.default_schema_name) >= 60 THEN
+			           (SELECT TOP 1 pg_catalog.lower(ne.orig_name COLLATE "C") COLLATE database_default
+			            FROM sys.babelfish_namespace_ext ne
+			            WHERE ne.dbid = Bsdb.dbid
+			              AND sys.babelfish_truncate_identifier(pg_catalog.lower(ne.orig_name COLLATE "C")) COLLATE database_default = Ext1.default_schema_name)
+			       END,
+			       Ext1.default_schema_name) AS SYS.SYSNAME) AS 'DefSchemaName',
 			   CAST(Base1.oid AS INT) AS 'UserID',
 			   CAST(CASE WHEN Ext1.orig_username = 'dbo' THEN CAST(Base4.oid AS INT)
 					WHEN Ext1.orig_username = 'guest' THEN CAST(0 AS INT)
@@ -2409,11 +2533,27 @@ BEGIN
 					WHEN Ext2.orig_username IS NULL THEN 'public' 
 					ELSE Ext2.orig_username END 
 					AS SYS.SYSNAME) AS 'RoleName',
-			   CAST(CASE WHEN Ext1.orig_username = 'dbo' THEN Base4.rolname COLLATE database_default
+			   CAST(CASE WHEN Ext1.orig_username = 'dbo' THEN
+						COALESCE(CASE WHEN pg_catalog.octet_length(Base4.rolname) >= 60 THEN
+							(SELECT TOP 1 OwnExt.orig_loginname FROM sys.babelfish_authid_login_ext AS OwnExt WHERE OwnExt.rolname = Base4.rolname)
+						END, CAST(Base4.rolname AS SYS.NVARCHAR(128)) COLLATE database_default)
 					ELSE LogExt.orig_loginname END
 					AS SYS.SYSNAME) AS 'LoginName',
-			   CAST(sys.bbf_get_original_db_name(LogExt.default_database_name) AS SYS.SYSNAME) AS 'DefDBName',
-			   CAST(Ext1.default_schema_name AS SYS.SYSNAME) AS 'DefSchemaName',
+			   CAST(COALESCE(
+			       CASE WHEN pg_catalog.octet_length(LogExt.default_database_name) >= 60 THEN
+			           (SELECT TOP 1 pg_catalog.lower(sdb.orig_name COLLATE "C") COLLATE database_default
+			            FROM sys.babelfish_sysdatabases sdb
+			            WHERE sdb.name COLLATE database_default = LogExt.default_database_name)
+			       END,
+			       LogExt.default_database_name) AS SYS.SYSNAME) AS 'DefDBName',
+			   CAST(COALESCE(
+			       CASE WHEN pg_catalog.octet_length(Ext1.default_schema_name) >= 60 THEN
+			           (SELECT TOP 1 pg_catalog.lower(ne.orig_name COLLATE "C") COLLATE database_default
+			            FROM sys.babelfish_namespace_ext ne
+			            WHERE ne.dbid = Bsdb.dbid
+			              AND sys.babelfish_truncate_identifier(pg_catalog.lower(ne.orig_name COLLATE "C")) COLLATE database_default = Ext1.default_schema_name)
+			       END,
+			       Ext1.default_schema_name) AS SYS.SYSNAME) AS 'DefSchemaName',
 			   CAST(Base1.oid AS INT) AS 'UserID',
 			   CAST(CASE WHEN Ext1.orig_username = 'dbo' THEN CAST(Base4.oid AS INT)
 					WHEN Ext1.orig_username = 'guest' THEN CAST(0 AS INT)
@@ -2702,8 +2842,8 @@ CAST(sys.db_name() AS sys.sysname) AS PROCEDURE_QUALIFIER -- This will always be
 , CAST(ss.schema_name AS sys.sysname) AS PROCEDURE_OWNER
 , CAST(
 CASE
-  WHEN ss.prokind = 'p' THEN PG_CATALOG.CONCAT(sys.bbf_get_func_original_name(ss.proname, ss.nspname), ';1')
-  ELSE PG_CATALOG.CONCAT(sys.bbf_get_func_original_name(ss.proname, ss.nspname), ';0')
+  WHEN ss.prokind = 'p' THEN PG_CATALOG.CONCAT(COALESCE(CASE WHEN pg_catalog.octet_length(ss.proname) >= 60 THEN (SELECT pg_catalog.lower(bfe.orig_name COLLATE "C") FROM sys.babelfish_function_ext bfe WHERE bfe.funcname = ss.proname AND bfe.nspname = ss.nspname LIMIT 1) END, ss.proname::text), ';1')
+  ELSE PG_CATALOG.CONCAT(COALESCE(CASE WHEN pg_catalog.octet_length(ss.proname) >= 60 THEN (SELECT pg_catalog.lower(bfe.orig_name COLLATE "C") FROM sys.babelfish_function_ext bfe WHERE bfe.funcname = ss.proname AND bfe.nspname = ss.nspname LIMIT 1) END, ss.proname::text), ';0')
 END
 AS sys.nvarchar(134)) AS PROCEDURE_NAME
 , CAST(
@@ -2713,7 +2853,17 @@ CASE
       WHEN ss.proretset THEN '@TABLE_RETURN_VALUE'
     ELSE '@RETURN_VALUE'
   END 
-ELSE COALESCE(ss.proargnames[n], '')
+ELSE COALESCE(COALESCE(
+		CASE WHEN octet_length(ss.proargnames[n]) >= 60 THEN
+			(SELECT pg_catalog.lower(m.original_identifier_name COLLATE "C")
+			 FROM sys.babelfish_identifier_mapping m
+			 WHERE m.truncated_identifier_name = ss.proargnames[n]::name
+				 AND m.nspname = ss.nspname
+				 AND m.pg_catalog_type = 'pg_proc'::regclass::oid
+				 AND m.parent_name = ss.proname
+			 LIMIT 1)
+		END,
+		ss.proargnames[n]), '')
 END
 AS sys.SYSNAME) AS COLUMN_NAME
 , CAST(
@@ -2871,7 +3021,7 @@ CASE
   ELSE sdit.ss_data_type
 END
 AS sys.tinyint) AS SS_DATA_TYPE
-, CAST(sys.bbf_get_func_original_name(ss.proname, ss.nspname) AS sys.sysname) AS original_procedure_name
+, CAST(COALESCE(CASE WHEN pg_catalog.octet_length(ss.proname) >= 60 THEN (SELECT pg_catalog.lower(bfe.orig_name COLLATE "C") FROM sys.babelfish_function_ext bfe WHERE bfe.funcname = ss.proname AND bfe.nspname = ss.nspname LIMIT 1) END, ss.proname::text) AS sys.sysname) AS original_procedure_name
 FROM 
 ( 
   -- CTE to query procedures related to bbf
@@ -3233,7 +3383,7 @@ BEGIN
 			IF @objtype = 'COLUMN'
 				BEGIN
 					DECLARE @col_count INT;
-					SELECT @col_count = COUNT(*)FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = @curr_relname and COLUMN_NAME = @subname;
+					SELECT @col_count = COUNT(*)FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = sys.babelfish_truncate_identifier(pg_catalog.lower(@curr_relname)) and COLUMN_NAME = sys.babelfish_truncate_identifier(pg_catalog.lower(@subname));
 					IF @col_count < 0
 						BEGIN
 							THROW 33557097, N'There is no object with the given @objname.', 1;
@@ -3244,14 +3394,15 @@ BEGIN
 				BEGIN
 					DECLARE @relid INT = 0;
 					DECLARE @index_count INT;
-					SELECT @relid = object_id FROM sys.objects o1 INNER JOIN sys.schemas s1 ON o1.schema_id = s1.schema_id 
-						WHERE s1.name = @schemaname AND o1.name = @curr_relname;
+					-- Look the table up in pg_class by its physical name: the truncated, lowercased form of
+					-- either its original or its physical name. Scanning sys.objects here is far slower.
+					SELECT @relid = CAST(c.oid AS INT) FROM pg_class c INNER JOIN sys.schemas s1 ON c.relnamespace = s1.schema_id WHERE s1.name = @schemaname AND c.relname = sys.babelfish_truncate_identifier(pg_catalog.lower(@curr_relname));
 					IF @relid = 0
 						BEGIN
 							THROW 33557097, N'There is no object with the given @objname.', 1;
 						END
 					SELECT @index_count = COUNT(*) FROM pg_index i JOIN pg_class c ON i.indexrelid = c.oid
-						WHERE i.indrelid = @relid AND c.relname = sys.babelfish_construct_unique_index_name(@subname, @curr_relname);
+						WHERE i.indrelid = @relid AND c.relname = sys.babelfish_construct_unique_index_name(pg_catalog.lower(@subname), pg_catalog.lower(@curr_relname));
 					IF @index_count < 0
 						BEGIN
 							THROW 33557097, N'There is no object with the given @objname.', 1;
@@ -3910,7 +4061,13 @@ BEGIN
 	SELECT DISTINCT
 		CAST(LExt.orig_loginname AS sys.SYSNAME) AS LoginName,
 		CAST(CAST(Base.oid AS INT) AS sys.varbinary(85)) AS SID,
-		CAST(sys.bbf_get_original_db_name(LExt.default_database_name) AS SYS.SYSNAME) AS DefDBName,
+		CAST(COALESCE(
+		    CASE WHEN pg_catalog.octet_length(LExt.default_database_name) >= 60 THEN
+		        (SELECT TOP 1 pg_catalog.lower(sdb.orig_name COLLATE "C") COLLATE database_default
+		         FROM sys.babelfish_sysdatabases sdb
+		         WHERE sdb.name COLLATE database_default = LExt.default_database_name)
+		    END,
+		    LExt.default_database_name) AS SYS.SYSNAME) AS DefDBName,
 		CAST(LExt.default_language_name AS SYS.SYSNAME) AS DefLangName,
 		CASE
 		    WHEN Ext.login_name IS NOT NULL AND Ext.login_name = LExt.rolname COLLATE database_default THEN CAST('yes' AS sys.char(5)) -- if there exists a mapping between user and logins, then we can say that there are users attached to this login
@@ -3929,7 +4086,13 @@ BEGIN
 	-- second selector in the union is to get all the mapped database/user-defined roles
 	SELECT
 		CAST(LExt.orig_loginname AS sys.SYSNAME) AS LoginName,
-		CAST(sys.bbf_get_original_db_name(UExt.database_name) AS sys.SYSNAME) AS DBName,
+		CAST(COALESCE(
+		    CASE WHEN pg_catalog.octet_length(UExt.database_name) >= 60 THEN
+		        (SELECT TOP 1 pg_catalog.lower(sdb.orig_name COLLATE "C") COLLATE database_default
+		         FROM sys.babelfish_sysdatabases sdb
+		         WHERE sdb.name COLLATE database_default = UExt.database_name)
+		    END,
+		    UExt.database_name) AS sys.SYSNAME) AS DBName,
 		CAST(UExt.orig_username AS SYS.SYSNAME) AS UserName,
 		CAST('User' AS sys.char(8)) AS UserOrAlias
 	FROM sys.babelfish_authid_user_ext UExt
@@ -3959,7 +4122,13 @@ BEGIN
 	UNION
 	SELECT
 		CAST(LExt.orig_loginname AS sys.SYSNAME) AS LoginName,
-		CAST(sys.bbf_get_original_db_name(UExt2.database_name) AS sys.SYSNAME) AS DBName,
+		CAST(COALESCE(
+		    CASE WHEN pg_catalog.octet_length(UExt2.database_name) >= 60 THEN
+		        (SELECT TOP 1 pg_catalog.lower(sdb.orig_name COLLATE "C") COLLATE database_default
+		         FROM sys.babelfish_sysdatabases sdb
+		         WHERE sdb.name COLLATE database_default = UExt2.database_name)
+		    END,
+		    UExt2.database_name) AS sys.SYSNAME) AS DBName,
 		CAST(UExt1.orig_username AS sys.SYSNAME) AS UserName,
 		CAST('MemberOf' AS sys.char(8)) AS UserOrAlias
 	FROM pg_catalog.pg_auth_members AS Authmbr

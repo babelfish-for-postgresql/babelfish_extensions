@@ -367,7 +367,7 @@ sys-sp_databases
 sys-sp_databases-dep
 sys-sp_pkeys
 sys-sp_pkeys-dep
-sys-sp_statistics-before-16_9-or-17_4
+sys-sp_statistics-before-16_9-or-17_5
 sys-sp_statistics-dep
 sys-sp_tables_view
 sys-sp_tables_view-dep
@@ -580,6 +580,8 @@ cast-varchar-to-time
 xml_exist
 test_db_collation
 BABEL-5119-before-18_6
+forxml-namespaces-before-18_6
+xml-methods-namespaces-before-18_6
 BABEL-5129
 BABEL-CASE_EXPR
 charindex_replace_patindex
@@ -653,3 +655,4 @@ forxml-path-elements-before-17_10-or-18_4
 forxml-before-17_11-or-18_5
 forxml-auto-before-17_11-or-18_5
 BABEL-login-db-long-identifiers
+sys-rand

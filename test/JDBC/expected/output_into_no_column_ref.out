@@ -1,0 +1,2043 @@
+-- OUTPUT ... INTO whose OUTPUT list has items that reference no column
+-- (constants, variables, functions without column arguments), alone and
+-- mixed with column references. The target must get one row per affected row.
+CREATE TABLE babel_7402_src (a INT, b VARCHAR(10));
+CREATE TABLE babel_7402_k (a INT);
+CREATE TABLE babel_7402_log (id INT IDENTITY(1,1), c1 INT, c2 VARCHAR(20), c3 INT, c4 VARCHAR(20), c5 INT, dflt INT DEFAULT 99);
+CREATE TABLE babel_7402_log1 (x INT);
+CREATE TABLE babel_7402_log2 (x INT, y VARCHAR(20));
+CREATE TABLE babel_7402_log3 (a INT, b VARCHAR(10), x INT);
+CREATE TABLE babel_7402_log3b (x INT, a INT, b VARCHAR(10));
+CREATE TABLE babel_7402_logd (d DATETIME, v INT);
+GO
+
+INSERT INTO babel_7402_k VALUES (2), (4);
+GO
+~~ROW COUNT: 2~~
+
+
+-------------------------------------------------------------------------
+-- DELETE, OUTPUT list without column references
+-------------------------------------------------------------------------
+-- no affected rows
+DELETE FROM babel_7402_src;
+DELETE FROM babel_7402_log;
+DELETE FROM babel_7402_log1;
+DELETE FROM babel_7402_log2;
+DELETE FROM babel_7402_log3;
+DELETE FROM babel_7402_log3b;
+DELETE FROM babel_7402_logd;
+INSERT INTO babel_7402_src VALUES (1, 'b1'), (2, 'b2'), (3, 'b3'), (4, 'b4'), (5, 'b5');
+DELETE FROM babel_7402_src OUTPUT 1 INTO babel_7402_log (c1) WHERE a > 100;
+SELECT @@ROWCOUNT AS affected;
+SELECT c1, c2, c3, c4, c5, dflt FROM babel_7402_log ORDER BY c1, c2, c3, c4, c5;
+SELECT a, b FROM babel_7402_src ORDER BY a;
+GO
+~~ROW COUNT: 5~~
+
+~~START~~
+int
+0
+~~END~~
+
+~~START~~
+int#!#varchar#!#int#!#varchar#!#int#!#int
+~~END~~
+
+~~START~~
+int#!#varchar
+1#!#b1
+2#!#b2
+3#!#b3
+4#!#b4
+5#!#b5
+~~END~~
+
+
+-- one row, constant
+DELETE FROM babel_7402_src;
+DELETE FROM babel_7402_log;
+DELETE FROM babel_7402_log1;
+DELETE FROM babel_7402_log2;
+DELETE FROM babel_7402_log3;
+DELETE FROM babel_7402_log3b;
+DELETE FROM babel_7402_logd;
+INSERT INTO babel_7402_src VALUES (1, 'b1'), (2, 'b2'), (3, 'b3'), (4, 'b4'), (5, 'b5');
+DELETE FROM babel_7402_src OUTPUT 1 INTO babel_7402_log (c1) WHERE a = 1;
+SELECT @@ROWCOUNT AS affected;
+SELECT c1, c2, c3, c4, c5, dflt FROM babel_7402_log ORDER BY c1, c2, c3, c4, c5;
+SELECT a, b FROM babel_7402_src ORDER BY a;
+GO
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 1~~
+
+~~START~~
+int
+1
+~~END~~
+
+~~START~~
+int#!#varchar#!#int#!#varchar#!#int#!#int
+1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#99
+~~END~~
+
+~~START~~
+int#!#varchar
+2#!#b2
+3#!#b3
+4#!#b4
+5#!#b5
+~~END~~
+
+
+-- several rows, variable
+DELETE FROM babel_7402_src;
+DELETE FROM babel_7402_log;
+DELETE FROM babel_7402_log1;
+DELETE FROM babel_7402_log2;
+DELETE FROM babel_7402_log3;
+DELETE FROM babel_7402_log3b;
+DELETE FROM babel_7402_logd;
+INSERT INTO babel_7402_src VALUES (1, 'b1'), (2, 'b2'), (3, 'b3'), (4, 'b4'), (5, 'b5');
+DECLARE @v INT = 42;
+DELETE FROM babel_7402_src OUTPUT @v INTO babel_7402_log (c3) WHERE a >= 2;
+SELECT @@ROWCOUNT AS affected;
+SELECT c1, c2, c3, c4, c5, dflt FROM babel_7402_log ORDER BY c1, c2, c3, c4, c5;
+SELECT a, b FROM babel_7402_src ORDER BY a;
+GO
+~~ROW COUNT: 4~~
+
+~~ROW COUNT: 1~~
+
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 4~~
+
+~~START~~
+int
+4
+~~END~~
+
+~~START~~
+int#!#varchar#!#int#!#varchar#!#int#!#int
+<NULL>#!#<NULL>#!#42#!#<NULL>#!#<NULL>#!#99
+<NULL>#!#<NULL>#!#42#!#<NULL>#!#<NULL>#!#99
+<NULL>#!#<NULL>#!#42#!#<NULL>#!#<NULL>#!#99
+<NULL>#!#<NULL>#!#42#!#<NULL>#!#<NULL>#!#99
+~~END~~
+
+~~START~~
+int#!#varchar
+1#!#b1
+~~END~~
+
+
+-- deterministic functions without column arguments
+DELETE FROM babel_7402_src;
+DELETE FROM babel_7402_log;
+DELETE FROM babel_7402_log1;
+DELETE FROM babel_7402_log2;
+DELETE FROM babel_7402_log3;
+DELETE FROM babel_7402_log3b;
+DELETE FROM babel_7402_logd;
+INSERT INTO babel_7402_src VALUES (1, 'b1'), (2, 'b2'), (3, 'b3'), (4, 'b4'), (5, 'b5');
+DECLARE @v INT = 42;
+DELETE FROM babel_7402_src OUTPUT UPPER('x'), CAST(@v AS VARCHAR(10)) INTO babel_7402_log (c2, c4);
+SELECT @@ROWCOUNT AS affected;
+SELECT c1, c2, c3, c4, c5, dflt FROM babel_7402_log ORDER BY c1, c2, c3, c4, c5;
+SELECT a, b FROM babel_7402_src ORDER BY a;
+GO
+~~ROW COUNT: 1~~
+
+~~ROW COUNT: 4~~
+
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 5~~
+
+~~START~~
+int
+5
+~~END~~
+
+~~START~~
+int#!#varchar#!#int#!#varchar#!#int#!#int
+<NULL>#!#X#!#<NULL>#!#42#!#<NULL>#!#99
+<NULL>#!#X#!#<NULL>#!#42#!#<NULL>#!#99
+<NULL>#!#X#!#<NULL>#!#42#!#<NULL>#!#99
+<NULL>#!#X#!#<NULL>#!#42#!#<NULL>#!#99
+<NULL>#!#X#!#<NULL>#!#42#!#<NULL>#!#99
+~~END~~
+
+~~START~~
+int#!#varchar
+~~END~~
+
+
+-- several items, column list in a different order
+DELETE FROM babel_7402_src;
+DELETE FROM babel_7402_log;
+DELETE FROM babel_7402_log1;
+DELETE FROM babel_7402_log2;
+DELETE FROM babel_7402_log3;
+DELETE FROM babel_7402_log3b;
+DELETE FROM babel_7402_logd;
+INSERT INTO babel_7402_src VALUES (1, 'b1'), (2, 'b2'), (3, 'b3'), (4, 'b4'), (5, 'b5');
+DECLARE @v INT = 42;
+DELETE FROM babel_7402_src OUTPUT 1, 'a', @v INTO babel_7402_log (c3, c2, c1) WHERE a <= 3;
+SELECT @@ROWCOUNT AS affected;
+SELECT c1, c2, c3, c4, c5, dflt FROM babel_7402_log ORDER BY c1, c2, c3, c4, c5;
+SELECT a, b FROM babel_7402_src ORDER BY a;
+GO
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 3~~
+
+~~START~~
+int
+3
+~~END~~
+
+~~START~~
+int#!#varchar#!#int#!#varchar#!#int#!#int
+42#!#a#!#1#!#<NULL>#!#<NULL>#!#99
+42#!#a#!#1#!#<NULL>#!#<NULL>#!#99
+42#!#a#!#1#!#<NULL>#!#<NULL>#!#99
+~~END~~
+
+~~START~~
+int#!#varchar
+4#!#b4
+5#!#b5
+~~END~~
+
+
+-- target without column list
+DELETE FROM babel_7402_src;
+DELETE FROM babel_7402_log;
+DELETE FROM babel_7402_log1;
+DELETE FROM babel_7402_log2;
+DELETE FROM babel_7402_log3;
+DELETE FROM babel_7402_log3b;
+DELETE FROM babel_7402_logd;
+INSERT INTO babel_7402_src VALUES (1, 'b1'), (2, 'b2'), (3, 'b3'), (4, 'b4'), (5, 'b5');
+DELETE FROM babel_7402_src OUTPUT 1, 'a' INTO babel_7402_log2 WHERE a IN (1, 5);
+SELECT @@ROWCOUNT AS affected;
+SELECT x, y FROM babel_7402_log2 ORDER BY x, y;
+SELECT a, b FROM babel_7402_src ORDER BY a;
+GO
+~~ROW COUNT: 2~~
+
+~~ROW COUNT: 3~~
+
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 2~~
+
+~~START~~
+int
+2
+~~END~~
+
+~~START~~
+int#!#varchar
+1#!#a
+1#!#a
+~~END~~
+
+~~START~~
+int#!#varchar
+2#!#b2
+3#!#b3
+4#!#b4
+~~END~~
+
+
+DELETE FROM babel_7402_src;
+DELETE FROM babel_7402_log;
+DELETE FROM babel_7402_log1;
+DELETE FROM babel_7402_log2;
+DELETE FROM babel_7402_log3;
+DELETE FROM babel_7402_log3b;
+DELETE FROM babel_7402_logd;
+INSERT INTO babel_7402_src VALUES (1, 'b1'), (2, 'b2'), (3, 'b3'), (4, 'b4'), (5, 'b5');
+DELETE FROM babel_7402_src OUTPUT 7 INTO babel_7402_log1;
+SELECT @@ROWCOUNT AS affected;
+SELECT x FROM babel_7402_log1 ORDER BY x;
+SELECT a, b FROM babel_7402_src ORDER BY a;
+GO
+~~ROW COUNT: 3~~
+
+~~ROW COUNT: 2~~
+
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 5~~
+
+~~START~~
+int
+5
+~~END~~
+
+~~START~~
+int
+7
+7
+7
+7
+7
+~~END~~
+
+~~START~~
+int#!#varchar
+~~END~~
+
+
+-- table variable target
+DELETE FROM babel_7402_src;
+DELETE FROM babel_7402_log;
+DELETE FROM babel_7402_log1;
+DELETE FROM babel_7402_log2;
+DELETE FROM babel_7402_log3;
+DELETE FROM babel_7402_log3b;
+DELETE FROM babel_7402_logd;
+INSERT INTO babel_7402_src VALUES (1, 'b1'), (2, 'b2'), (3, 'b3'), (4, 'b4'), (5, 'b5');
+DECLARE @v INT = 42;
+DECLARE @tv TABLE (x INT, y INT);
+DELETE FROM babel_7402_src OUTPUT 1, @v INTO @tv WHERE a > 2;
+SELECT @@ROWCOUNT AS affected;
+SELECT x, y FROM @tv ORDER BY x, y;
+SELECT a, b FROM babel_7402_src ORDER BY a;
+GO
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 3~~
+
+~~START~~
+int
+3
+~~END~~
+
+~~START~~
+int#!#int
+1#!#42
+1#!#42
+1#!#42
+~~END~~
+
+~~START~~
+int#!#varchar
+1#!#b1
+2#!#b2
+~~END~~
+
+
+-- TOP
+DELETE FROM babel_7402_src;
+DELETE FROM babel_7402_log;
+DELETE FROM babel_7402_log1;
+DELETE FROM babel_7402_log2;
+DELETE FROM babel_7402_log3;
+DELETE FROM babel_7402_log3b;
+DELETE FROM babel_7402_logd;
+INSERT INTO babel_7402_src VALUES (1, 'b1'), (2, 'b2'), (3, 'b3'), (4, 'b4'), (5, 'b5');
+DELETE TOP (2) FROM babel_7402_src OUTPUT 1 INTO babel_7402_log (c1);
+SELECT @@ROWCOUNT AS affected;
+SELECT c1, c2, c3, c4, c5, dflt FROM babel_7402_log ORDER BY c1, c2, c3, c4, c5;
+SELECT COUNT(*) AS src_rows FROM babel_7402_src;
+GO
+~~ROW COUNT: 2~~
+
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 2~~
+
+~~START~~
+int
+2
+~~END~~
+
+~~START~~
+int#!#varchar#!#int#!#varchar#!#int#!#int
+1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#99
+1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#99
+~~END~~
+
+~~START~~
+int
+3
+~~END~~
+
+
+-- FROM with a join
+DELETE FROM babel_7402_src;
+DELETE FROM babel_7402_log;
+DELETE FROM babel_7402_log1;
+DELETE FROM babel_7402_log2;
+DELETE FROM babel_7402_log3;
+DELETE FROM babel_7402_log3b;
+DELETE FROM babel_7402_logd;
+INSERT INTO babel_7402_src VALUES (1, 'b1'), (2, 'b2'), (3, 'b3'), (4, 'b4'), (5, 'b5');
+DELETE s OUTPUT 3 INTO babel_7402_log (c1) FROM babel_7402_src s JOIN babel_7402_k k ON s.a = k.a;
+SELECT @@ROWCOUNT AS affected;
+SELECT c1, c2, c3, c4, c5, dflt FROM babel_7402_log ORDER BY c1, c2, c3, c4, c5;
+SELECT a, b FROM babel_7402_src ORDER BY a;
+GO
+~~ROW COUNT: 3~~
+
+~~ROW COUNT: 2~~
+
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 2~~
+
+~~START~~
+int
+2
+~~END~~
+
+~~START~~
+int#!#varchar#!#int#!#varchar#!#int#!#int
+3#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#99
+3#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#99
+~~END~~
+
+~~START~~
+int#!#varchar
+1#!#b1
+3#!#b3
+5#!#b5
+~~END~~
+
+
+-- nondeterministic function, checked by count only
+DELETE FROM babel_7402_src;
+DELETE FROM babel_7402_log;
+DELETE FROM babel_7402_log1;
+DELETE FROM babel_7402_log2;
+DELETE FROM babel_7402_log3;
+DELETE FROM babel_7402_log3b;
+DELETE FROM babel_7402_logd;
+INSERT INTO babel_7402_src VALUES (1, 'b1'), (2, 'b2'), (3, 'b3'), (4, 'b4'), (5, 'b5');
+DELETE FROM babel_7402_src OUTPUT GETDATE() INTO babel_7402_logd (d) WHERE a <= 4;
+SELECT @@ROWCOUNT AS affected;
+SELECT COUNT(*) AS cnt, COUNT(d) AS cnt_d FROM babel_7402_logd;
+SELECT a, b FROM babel_7402_src ORDER BY a;
+GO
+~~ROW COUNT: 3~~
+
+~~ROW COUNT: 2~~
+
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 4~~
+
+~~START~~
+int
+4
+~~END~~
+
+~~START~~
+int#!#int
+4#!#4
+~~END~~
+
+~~START~~
+int#!#varchar
+5#!#b5
+~~END~~
+
+
+-------------------------------------------------------------------------
+-- DELETE, items without column references mixed with columns
+-------------------------------------------------------------------------
+DELETE FROM babel_7402_src;
+DELETE FROM babel_7402_log;
+DELETE FROM babel_7402_log1;
+DELETE FROM babel_7402_log2;
+DELETE FROM babel_7402_log3;
+DELETE FROM babel_7402_log3b;
+DELETE FROM babel_7402_logd;
+INSERT INTO babel_7402_src VALUES (1, 'b1'), (2, 'b2'), (3, 'b3'), (4, 'b4'), (5, 'b5');
+DELETE FROM babel_7402_src OUTPUT 1, deleted.a INTO babel_7402_log (c1, c3) WHERE a <= 3;
+SELECT @@ROWCOUNT AS affected;
+SELECT c1, c2, c3, c4, c5, dflt FROM babel_7402_log ORDER BY c1, c2, c3, c4, c5;
+SELECT a, b FROM babel_7402_src ORDER BY a;
+GO
+~~ROW COUNT: 1~~
+
+~~ROW COUNT: 4~~
+
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 3~~
+
+~~START~~
+int
+3
+~~END~~
+
+~~START~~
+int#!#varchar#!#int#!#varchar#!#int#!#int
+1#!#<NULL>#!#1#!#<NULL>#!#<NULL>#!#99
+1#!#<NULL>#!#2#!#<NULL>#!#<NULL>#!#99
+1#!#<NULL>#!#3#!#<NULL>#!#<NULL>#!#99
+~~END~~
+
+~~START~~
+int#!#varchar
+4#!#b4
+5#!#b5
+~~END~~
+
+
+DELETE FROM babel_7402_src;
+DELETE FROM babel_7402_log;
+DELETE FROM babel_7402_log1;
+DELETE FROM babel_7402_log2;
+DELETE FROM babel_7402_log3;
+DELETE FROM babel_7402_log3b;
+DELETE FROM babel_7402_logd;
+INSERT INTO babel_7402_src VALUES (1, 'b1'), (2, 'b2'), (3, 'b3'), (4, 'b4'), (5, 'b5');
+DELETE FROM babel_7402_src OUTPUT deleted.a, 1 INTO babel_7402_log (c1, c3) WHERE a >= 3;
+SELECT @@ROWCOUNT AS affected;
+SELECT c1, c2, c3, c4, c5, dflt FROM babel_7402_log ORDER BY c1, c2, c3, c4, c5;
+SELECT a, b FROM babel_7402_src ORDER BY a;
+GO
+~~ROW COUNT: 2~~
+
+~~ROW COUNT: 3~~
+
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 3~~
+
+~~START~~
+int
+3
+~~END~~
+
+~~START~~
+int#!#varchar#!#int#!#varchar#!#int#!#int
+3#!#<NULL>#!#1#!#<NULL>#!#<NULL>#!#99
+4#!#<NULL>#!#1#!#<NULL>#!#<NULL>#!#99
+5#!#<NULL>#!#1#!#<NULL>#!#<NULL>#!#99
+~~END~~
+
+~~START~~
+int#!#varchar
+1#!#b1
+2#!#b2
+~~END~~
+
+
+DELETE FROM babel_7402_src;
+DELETE FROM babel_7402_log;
+DELETE FROM babel_7402_log1;
+DELETE FROM babel_7402_log2;
+DELETE FROM babel_7402_log3;
+DELETE FROM babel_7402_log3b;
+DELETE FROM babel_7402_logd;
+INSERT INTO babel_7402_src VALUES (1, 'b1'), (2, 'b2'), (3, 'b3'), (4, 'b4'), (5, 'b5');
+DECLARE @v INT = 42;
+DELETE FROM babel_7402_src OUTPUT @v, deleted.a, 2, deleted.b INTO babel_7402_log (c1, c3, c5, c2);
+SELECT @@ROWCOUNT AS affected;
+SELECT c1, c2, c3, c4, c5, dflt FROM babel_7402_log ORDER BY c1, c2, c3, c4, c5;
+SELECT a, b FROM babel_7402_src ORDER BY a;
+GO
+~~ROW COUNT: 2~~
+
+~~ROW COUNT: 3~~
+
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 5~~
+
+~~START~~
+int
+5
+~~END~~
+
+~~START~~
+int#!#varchar#!#int#!#varchar#!#int#!#int
+42#!#b1#!#1#!#<NULL>#!#2#!#99
+42#!#b2#!#2#!#<NULL>#!#2#!#99
+42#!#b3#!#3#!#<NULL>#!#2#!#99
+42#!#b4#!#4#!#<NULL>#!#2#!#99
+42#!#b5#!#5#!#<NULL>#!#2#!#99
+~~END~~
+
+~~START~~
+int#!#varchar
+~~END~~
+
+
+DELETE FROM babel_7402_src;
+DELETE FROM babel_7402_log;
+DELETE FROM babel_7402_log1;
+DELETE FROM babel_7402_log2;
+DELETE FROM babel_7402_log3;
+DELETE FROM babel_7402_log3b;
+DELETE FROM babel_7402_logd;
+INSERT INTO babel_7402_src VALUES (1, 'b1'), (2, 'b2'), (3, 'b3'), (4, 'b4'), (5, 'b5');
+DELETE FROM babel_7402_src OUTPUT deleted.a, deleted.a, 1 INTO babel_7402_log (c1, c3, c5) WHERE a IN (2, 3, 4);
+SELECT @@ROWCOUNT AS affected;
+SELECT c1, c2, c3, c4, c5, dflt FROM babel_7402_log ORDER BY c1, c2, c3, c4, c5;
+SELECT a, b FROM babel_7402_src ORDER BY a;
+GO
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 3~~
+
+~~START~~
+int
+3
+~~END~~
+
+~~START~~
+int#!#varchar#!#int#!#varchar#!#int#!#int
+2#!#<NULL>#!#2#!#<NULL>#!#1#!#99
+3#!#<NULL>#!#3#!#<NULL>#!#1#!#99
+4#!#<NULL>#!#4#!#<NULL>#!#1#!#99
+~~END~~
+
+~~START~~
+int#!#varchar
+1#!#b1
+5#!#b5
+~~END~~
+
+
+DELETE FROM babel_7402_src;
+DELETE FROM babel_7402_log;
+DELETE FROM babel_7402_log1;
+DELETE FROM babel_7402_log2;
+DELETE FROM babel_7402_log3;
+DELETE FROM babel_7402_log3b;
+DELETE FROM babel_7402_logd;
+INSERT INTO babel_7402_src VALUES (1, 'b1'), (2, 'b2'), (3, 'b3'), (4, 'b4'), (5, 'b5');
+DECLARE @v INT = 42;
+DELETE FROM babel_7402_src OUTPUT deleted.a + 1, @v INTO babel_7402_log (c1, c3) WHERE a <> 3;
+SELECT @@ROWCOUNT AS affected;
+SELECT c1, c2, c3, c4, c5, dflt FROM babel_7402_log ORDER BY c1, c2, c3, c4, c5;
+SELECT a, b FROM babel_7402_src ORDER BY a;
+GO
+~~ROW COUNT: 2~~
+
+~~ROW COUNT: 3~~
+
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 4~~
+
+~~START~~
+int
+4
+~~END~~
+
+~~START~~
+int#!#varchar#!#int#!#varchar#!#int#!#int
+2#!#<NULL>#!#42#!#<NULL>#!#<NULL>#!#99
+3#!#<NULL>#!#42#!#<NULL>#!#<NULL>#!#99
+5#!#<NULL>#!#42#!#<NULL>#!#<NULL>#!#99
+6#!#<NULL>#!#42#!#<NULL>#!#<NULL>#!#99
+~~END~~
+
+~~START~~
+int#!#varchar
+3#!#b3
+~~END~~
+
+
+DELETE FROM babel_7402_src;
+DELETE FROM babel_7402_log;
+DELETE FROM babel_7402_log1;
+DELETE FROM babel_7402_log2;
+DELETE FROM babel_7402_log3;
+DELETE FROM babel_7402_log3b;
+DELETE FROM babel_7402_logd;
+INSERT INTO babel_7402_src VALUES (1, 'b1'), (2, 'b2'), (3, 'b3'), (4, 'b4'), (5, 'b5');
+DELETE FROM babel_7402_src OUTPUT deleted.*, 1 INTO babel_7402_log3 WHERE a <= 2;
+SELECT @@ROWCOUNT AS affected;
+SELECT a, b, x FROM babel_7402_log3 ORDER BY a;
+SELECT a, b FROM babel_7402_src ORDER BY a;
+GO
+~~ROW COUNT: 1~~
+
+~~ROW COUNT: 4~~
+
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 2~~
+
+~~START~~
+int
+2
+~~END~~
+
+~~START~~
+int#!#varchar#!#int
+1#!#b1#!#1
+2#!#b2#!#1
+~~END~~
+
+~~START~~
+int#!#varchar
+3#!#b3
+4#!#b4
+5#!#b5
+~~END~~
+
+
+DELETE FROM babel_7402_src;
+DELETE FROM babel_7402_log;
+DELETE FROM babel_7402_log1;
+DELETE FROM babel_7402_log2;
+DELETE FROM babel_7402_log3;
+DELETE FROM babel_7402_log3b;
+DELETE FROM babel_7402_logd;
+INSERT INTO babel_7402_src VALUES (1, 'b1'), (2, 'b2'), (3, 'b3'), (4, 'b4'), (5, 'b5');
+DELETE FROM babel_7402_src OUTPUT 1, deleted.* INTO babel_7402_log3b WHERE a >= 4;
+SELECT @@ROWCOUNT AS affected;
+SELECT x, a, b FROM babel_7402_log3b ORDER BY a;
+SELECT a, b FROM babel_7402_src ORDER BY a;
+GO
+~~ROW COUNT: 3~~
+
+~~ROW COUNT: 2~~
+
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 2~~
+
+~~START~~
+int
+2
+~~END~~
+
+~~START~~
+int#!#int#!#varchar
+1#!#4#!#b4
+1#!#5#!#b5
+~~END~~
+
+~~START~~
+int#!#varchar
+1#!#b1
+2#!#b2
+3#!#b3
+~~END~~
+
+
+DELETE FROM babel_7402_src;
+DELETE FROM babel_7402_log;
+DELETE FROM babel_7402_log1;
+DELETE FROM babel_7402_log2;
+DELETE FROM babel_7402_log3;
+DELETE FROM babel_7402_log3b;
+DELETE FROM babel_7402_logd;
+INSERT INTO babel_7402_src VALUES (1, 'b1'), (2, 'b2'), (3, 'b3'), (4, 'b4'), (5, 'b5');
+DELETE s OUTPUT 5, deleted.a INTO babel_7402_log (c1, c3) FROM babel_7402_src s JOIN babel_7402_k k ON s.a = k.a;
+SELECT @@ROWCOUNT AS affected;
+SELECT c1, c2, c3, c4, c5, dflt FROM babel_7402_log ORDER BY c1, c2, c3, c4, c5;
+SELECT a, b FROM babel_7402_src ORDER BY a;
+GO
+~~ROW COUNT: 3~~
+
+~~ROW COUNT: 2~~
+
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 2~~
+
+~~START~~
+int
+2
+~~END~~
+
+~~START~~
+int#!#varchar#!#int#!#varchar#!#int#!#int
+5#!#<NULL>#!#2#!#<NULL>#!#<NULL>#!#99
+5#!#<NULL>#!#4#!#<NULL>#!#<NULL>#!#99
+~~END~~
+
+~~START~~
+int#!#varchar
+1#!#b1
+3#!#b3
+5#!#b5
+~~END~~
+
+
+DELETE FROM babel_7402_src;
+DELETE FROM babel_7402_log;
+DELETE FROM babel_7402_log1;
+DELETE FROM babel_7402_log2;
+DELETE FROM babel_7402_log3;
+DELETE FROM babel_7402_log3b;
+DELETE FROM babel_7402_logd;
+INSERT INTO babel_7402_src VALUES (1, 'b1'), (2, 'b2'), (3, 'b3'), (4, 'b4'), (5, 'b5');
+DECLARE @tv TABLE (x INT, y INT);
+DELETE FROM babel_7402_src OUTPUT 1, deleted.a INTO @tv WHERE a < 4;
+SELECT @@ROWCOUNT AS affected;
+SELECT x, y FROM @tv ORDER BY y;
+SELECT a, b FROM babel_7402_src ORDER BY a;
+GO
+~~ROW COUNT: 3~~
+
+~~ROW COUNT: 2~~
+
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 3~~
+
+~~START~~
+int
+3
+~~END~~
+
+~~START~~
+int#!#int
+1#!#1
+1#!#2
+1#!#3
+~~END~~
+
+~~START~~
+int#!#varchar
+4#!#b4
+5#!#b5
+~~END~~
+
+
+-------------------------------------------------------------------------
+-- UPDATE, OUTPUT list without column references
+-------------------------------------------------------------------------
+DELETE FROM babel_7402_src;
+DELETE FROM babel_7402_log;
+DELETE FROM babel_7402_log1;
+DELETE FROM babel_7402_log2;
+DELETE FROM babel_7402_log3;
+DELETE FROM babel_7402_log3b;
+DELETE FROM babel_7402_logd;
+INSERT INTO babel_7402_src VALUES (1, 'b1'), (2, 'b2'), (3, 'b3'), (4, 'b4'), (5, 'b5');
+UPDATE babel_7402_src SET b = 'u' OUTPUT 1 INTO babel_7402_log (c1) WHERE a > 100;
+SELECT @@ROWCOUNT AS affected;
+SELECT c1, c2, c3, c4, c5, dflt FROM babel_7402_log ORDER BY c1, c2, c3, c4, c5;
+SELECT a, b FROM babel_7402_src ORDER BY a;
+GO
+~~ROW COUNT: 2~~
+
+~~ROW COUNT: 5~~
+
+~~START~~
+int
+0
+~~END~~
+
+~~START~~
+int#!#varchar#!#int#!#varchar#!#int#!#int
+~~END~~
+
+~~START~~
+int#!#varchar
+1#!#b1
+2#!#b2
+3#!#b3
+4#!#b4
+5#!#b5
+~~END~~
+
+
+DELETE FROM babel_7402_src;
+DELETE FROM babel_7402_log;
+DELETE FROM babel_7402_log1;
+DELETE FROM babel_7402_log2;
+DELETE FROM babel_7402_log3;
+DELETE FROM babel_7402_log3b;
+DELETE FROM babel_7402_logd;
+INSERT INTO babel_7402_src VALUES (1, 'b1'), (2, 'b2'), (3, 'b3'), (4, 'b4'), (5, 'b5');
+DECLARE @v INT = 42;
+UPDATE babel_7402_src SET b = 'u' OUTPUT @v INTO babel_7402_log (c1) WHERE a = 2;
+SELECT @@ROWCOUNT AS affected;
+SELECT c1, c2, c3, c4, c5, dflt FROM babel_7402_log ORDER BY c1, c2, c3, c4, c5;
+SELECT a, b FROM babel_7402_src ORDER BY a;
+GO
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 1~~
+
+~~START~~
+int
+1
+~~END~~
+
+~~START~~
+int#!#varchar#!#int#!#varchar#!#int#!#int
+42#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#99
+~~END~~
+
+~~START~~
+int#!#varchar
+1#!#b1
+2#!#u
+3#!#b3
+4#!#b4
+5#!#b5
+~~END~~
+
+
+DELETE FROM babel_7402_src;
+DELETE FROM babel_7402_log;
+DELETE FROM babel_7402_log1;
+DELETE FROM babel_7402_log2;
+DELETE FROM babel_7402_log3;
+DELETE FROM babel_7402_log3b;
+DELETE FROM babel_7402_logd;
+INSERT INTO babel_7402_src VALUES (1, 'b1'), (2, 'b2'), (3, 'b3'), (4, 'b4'), (5, 'b5');
+DECLARE @v INT = 42;
+UPDATE babel_7402_src SET b = 'u' OUTPUT 1, 'a', @v INTO babel_7402_log (c3, c2, c1);
+SELECT @@ROWCOUNT AS affected;
+SELECT c1, c2, c3, c4, c5, dflt FROM babel_7402_log ORDER BY c1, c2, c3, c4, c5;
+SELECT a, b FROM babel_7402_src ORDER BY a;
+GO
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 1~~
+
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 5~~
+
+~~START~~
+int
+5
+~~END~~
+
+~~START~~
+int#!#varchar#!#int#!#varchar#!#int#!#int
+42#!#a#!#1#!#<NULL>#!#<NULL>#!#99
+42#!#a#!#1#!#<NULL>#!#<NULL>#!#99
+42#!#a#!#1#!#<NULL>#!#<NULL>#!#99
+42#!#a#!#1#!#<NULL>#!#<NULL>#!#99
+42#!#a#!#1#!#<NULL>#!#<NULL>#!#99
+~~END~~
+
+~~START~~
+int#!#varchar
+1#!#u
+2#!#u
+3#!#u
+4#!#u
+5#!#u
+~~END~~
+
+
+DELETE FROM babel_7402_src;
+DELETE FROM babel_7402_log;
+DELETE FROM babel_7402_log1;
+DELETE FROM babel_7402_log2;
+DELETE FROM babel_7402_log3;
+DELETE FROM babel_7402_log3b;
+DELETE FROM babel_7402_logd;
+INSERT INTO babel_7402_src VALUES (1, 'b1'), (2, 'b2'), (3, 'b3'), (4, 'b4'), (5, 'b5');
+DECLARE @v INT = 42;
+UPDATE babel_7402_src SET b = 'u' OUTPUT LEN('abc'), CAST(@v AS VARCHAR(10)) INTO babel_7402_log2 WHERE a IN (1, 3, 5);
+SELECT @@ROWCOUNT AS affected;
+SELECT x, y FROM babel_7402_log2 ORDER BY x, y;
+SELECT a, b FROM babel_7402_src ORDER BY a;
+GO
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 3~~
+
+~~START~~
+int
+3
+~~END~~
+
+~~START~~
+int#!#varchar
+3#!#42
+3#!#42
+3#!#42
+~~END~~
+
+~~START~~
+int#!#varchar
+1#!#u
+2#!#b2
+3#!#u
+4#!#b4
+5#!#u
+~~END~~
+
+
+DELETE FROM babel_7402_src;
+DELETE FROM babel_7402_log;
+DELETE FROM babel_7402_log1;
+DELETE FROM babel_7402_log2;
+DELETE FROM babel_7402_log3;
+DELETE FROM babel_7402_log3b;
+DELETE FROM babel_7402_logd;
+INSERT INTO babel_7402_src VALUES (1, 'b1'), (2, 'b2'), (3, 'b3'), (4, 'b4'), (5, 'b5');
+DECLARE @tv TABLE (x INT);
+UPDATE babel_7402_src SET b = 'u' OUTPUT 0 INTO @tv WHERE a >= 4;
+SELECT @@ROWCOUNT AS affected;
+SELECT x FROM @tv ORDER BY x;
+SELECT a, b FROM babel_7402_src ORDER BY a;
+GO
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 3~~
+
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 2~~
+
+~~START~~
+int
+2
+~~END~~
+
+~~START~~
+int
+0
+0
+~~END~~
+
+~~START~~
+int#!#varchar
+1#!#b1
+2#!#b2
+3#!#b3
+4#!#u
+5#!#u
+~~END~~
+
+
+DELETE FROM babel_7402_src;
+DELETE FROM babel_7402_log;
+DELETE FROM babel_7402_log1;
+DELETE FROM babel_7402_log2;
+DELETE FROM babel_7402_log3;
+DELETE FROM babel_7402_log3b;
+DELETE FROM babel_7402_logd;
+INSERT INTO babel_7402_src VALUES (1, 'b1'), (2, 'b2'), (3, 'b3'), (4, 'b4'), (5, 'b5');
+UPDATE TOP (3) babel_7402_src SET b = 't' OUTPUT 1 INTO babel_7402_log (c1);
+SELECT @@ROWCOUNT AS affected;
+SELECT c1, c2, c3, c4, c5, dflt FROM babel_7402_log ORDER BY c1, c2, c3, c4, c5;
+SELECT COUNT(*) AS updated_rows FROM babel_7402_src WHERE b = 't';
+GO
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 3~~
+
+~~START~~
+int
+3
+~~END~~
+
+~~START~~
+int#!#varchar#!#int#!#varchar#!#int#!#int
+1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#99
+1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#99
+1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#99
+~~END~~
+
+~~START~~
+int
+3
+~~END~~
+
+
+DELETE FROM babel_7402_src;
+DELETE FROM babel_7402_log;
+DELETE FROM babel_7402_log1;
+DELETE FROM babel_7402_log2;
+DELETE FROM babel_7402_log3;
+DELETE FROM babel_7402_log3b;
+DELETE FROM babel_7402_logd;
+INSERT INTO babel_7402_src VALUES (1, 'b1'), (2, 'b2'), (3, 'b3'), (4, 'b4'), (5, 'b5');
+UPDATE s SET b = 'j' OUTPUT 2 INTO babel_7402_log (c1) FROM babel_7402_src s JOIN babel_7402_k k ON s.a = k.a;
+SELECT @@ROWCOUNT AS affected;
+SELECT c1, c2, c3, c4, c5, dflt FROM babel_7402_log ORDER BY c1, c2, c3, c4, c5;
+SELECT a, b FROM babel_7402_src ORDER BY a;
+GO
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 3~~
+
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 2~~
+
+~~START~~
+int
+2
+~~END~~
+
+~~START~~
+int#!#varchar#!#int#!#varchar#!#int#!#int
+2#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#99
+2#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#99
+~~END~~
+
+~~START~~
+int#!#varchar
+1#!#b1
+2#!#j
+3#!#b3
+4#!#j
+5#!#b5
+~~END~~
+
+
+-------------------------------------------------------------------------
+-- UPDATE, items without column references mixed with columns
+-------------------------------------------------------------------------
+DELETE FROM babel_7402_src;
+DELETE FROM babel_7402_log;
+DELETE FROM babel_7402_log1;
+DELETE FROM babel_7402_log2;
+DELETE FROM babel_7402_log3;
+DELETE FROM babel_7402_log3b;
+DELETE FROM babel_7402_logd;
+INSERT INTO babel_7402_src VALUES (1, 'b1'), (2, 'b2'), (3, 'b3'), (4, 'b4'), (5, 'b5');
+UPDATE babel_7402_src SET b = 'u' + b OUTPUT 1, inserted.b, deleted.b, deleted.a INTO babel_7402_log (c1, c2, c4, c3) WHERE a <= 3;
+SELECT @@ROWCOUNT AS affected;
+SELECT c1, c2, c3, c4, c5, dflt FROM babel_7402_log ORDER BY c1, c2, c3, c4, c5;
+SELECT a, b FROM babel_7402_src ORDER BY a;
+GO
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 2~~
+
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 3~~
+
+~~START~~
+int
+3
+~~END~~
+
+~~START~~
+int#!#varchar#!#int#!#varchar#!#int#!#int
+1#!#ub1#!#1#!#b1#!#<NULL>#!#99
+1#!#ub2#!#2#!#b2#!#<NULL>#!#99
+1#!#ub3#!#3#!#b3#!#<NULL>#!#99
+~~END~~
+
+~~START~~
+int#!#varchar
+1#!#ub1
+2#!#ub2
+3#!#ub3
+4#!#b4
+5#!#b5
+~~END~~
+
+
+DELETE FROM babel_7402_src;
+DELETE FROM babel_7402_log;
+DELETE FROM babel_7402_log1;
+DELETE FROM babel_7402_log2;
+DELETE FROM babel_7402_log3;
+DELETE FROM babel_7402_log3b;
+DELETE FROM babel_7402_logd;
+INSERT INTO babel_7402_src VALUES (1, 'b1'), (2, 'b2'), (3, 'b3'), (4, 'b4'), (5, 'b5');
+DECLARE @v INT = 42;
+UPDATE babel_7402_src SET a = a + 10 OUTPUT deleted.a, @v, inserted.a INTO babel_7402_log (c3, c1, c5) WHERE a >= 2;
+SELECT @@ROWCOUNT AS affected;
+SELECT c1, c2, c3, c4, c5, dflt FROM babel_7402_log ORDER BY c1, c2, c3, c4, c5;
+SELECT a, b FROM babel_7402_src ORDER BY a;
+GO
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 3~~
+
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 4~~
+
+~~START~~
+int
+4
+~~END~~
+
+~~START~~
+int#!#varchar#!#int#!#varchar#!#int#!#int
+42#!#<NULL>#!#2#!#<NULL>#!#12#!#99
+42#!#<NULL>#!#3#!#<NULL>#!#13#!#99
+42#!#<NULL>#!#4#!#<NULL>#!#14#!#99
+42#!#<NULL>#!#5#!#<NULL>#!#15#!#99
+~~END~~
+
+~~START~~
+int#!#varchar
+1#!#b1
+12#!#b2
+13#!#b3
+14#!#b4
+15#!#b5
+~~END~~
+
+
+DELETE FROM babel_7402_src;
+DELETE FROM babel_7402_log;
+DELETE FROM babel_7402_log1;
+DELETE FROM babel_7402_log2;
+DELETE FROM babel_7402_log3;
+DELETE FROM babel_7402_log3b;
+DELETE FROM babel_7402_logd;
+INSERT INTO babel_7402_src VALUES (1, 'b1'), (2, 'b2'), (3, 'b3'), (4, 'b4'), (5, 'b5');
+UPDATE babel_7402_src SET b = 'u' OUTPUT inserted.*, 1 INTO babel_7402_log3 WHERE a IN (2, 4);
+SELECT @@ROWCOUNT AS affected;
+SELECT a, b, x FROM babel_7402_log3 ORDER BY a;
+SELECT a, b FROM babel_7402_src ORDER BY a;
+GO
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 4~~
+
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 2~~
+
+~~START~~
+int
+2
+~~END~~
+
+~~START~~
+int#!#varchar#!#int
+2#!#u#!#1
+4#!#u#!#1
+~~END~~
+
+~~START~~
+int#!#varchar
+1#!#b1
+2#!#u
+3#!#b3
+4#!#u
+5#!#b5
+~~END~~
+
+
+DELETE FROM babel_7402_src;
+DELETE FROM babel_7402_log;
+DELETE FROM babel_7402_log1;
+DELETE FROM babel_7402_log2;
+DELETE FROM babel_7402_log3;
+DELETE FROM babel_7402_log3b;
+DELETE FROM babel_7402_logd;
+INSERT INTO babel_7402_src VALUES (1, 'b1'), (2, 'b2'), (3, 'b3'), (4, 'b4'), (5, 'b5');
+DECLARE @v INT = 42;
+UPDATE babel_7402_src SET b = 'u' OUTPUT deleted.a + 1, @v INTO babel_7402_log (c1, c3);
+SELECT @@ROWCOUNT AS affected;
+SELECT c1, c2, c3, c4, c5, dflt FROM babel_7402_log ORDER BY c1, c2, c3, c4, c5;
+SELECT a, b FROM babel_7402_src ORDER BY a;
+GO
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 2~~
+
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 5~~
+
+~~START~~
+int
+5
+~~END~~
+
+~~START~~
+int#!#varchar#!#int#!#varchar#!#int#!#int
+2#!#<NULL>#!#42#!#<NULL>#!#<NULL>#!#99
+3#!#<NULL>#!#42#!#<NULL>#!#<NULL>#!#99
+4#!#<NULL>#!#42#!#<NULL>#!#<NULL>#!#99
+5#!#<NULL>#!#42#!#<NULL>#!#<NULL>#!#99
+6#!#<NULL>#!#42#!#<NULL>#!#<NULL>#!#99
+~~END~~
+
+~~START~~
+int#!#varchar
+1#!#u
+2#!#u
+3#!#u
+4#!#u
+5#!#u
+~~END~~
+
+
+-------------------------------------------------------------------------
+-- INSERT ... VALUES
+-------------------------------------------------------------------------
+DELETE FROM babel_7402_src;
+DELETE FROM babel_7402_log;
+DELETE FROM babel_7402_log1;
+DELETE FROM babel_7402_log2;
+DELETE FROM babel_7402_log3;
+DELETE FROM babel_7402_log3b;
+DELETE FROM babel_7402_logd;
+INSERT INTO babel_7402_src VALUES (1, 'b1'), (2, 'b2'), (3, 'b3'), (4, 'b4'), (5, 'b5');
+INSERT INTO babel_7402_src OUTPUT 1 INTO babel_7402_log (c1) VALUES (6, 'b6');
+SELECT @@ROWCOUNT AS affected;
+SELECT c1, c2, c3, c4, c5, dflt FROM babel_7402_log ORDER BY c1, c2, c3, c4, c5;
+SELECT a, b FROM babel_7402_src ORDER BY a;
+GO
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 1~~
+
+~~START~~
+int
+1
+~~END~~
+
+~~START~~
+int#!#varchar#!#int#!#varchar#!#int#!#int
+1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#99
+~~END~~
+
+~~START~~
+int#!#varchar
+1#!#b1
+2#!#b2
+3#!#b3
+4#!#b4
+5#!#b5
+6#!#b6
+~~END~~
+
+
+DELETE FROM babel_7402_src;
+DELETE FROM babel_7402_log;
+DELETE FROM babel_7402_log1;
+DELETE FROM babel_7402_log2;
+DELETE FROM babel_7402_log3;
+DELETE FROM babel_7402_log3b;
+DELETE FROM babel_7402_logd;
+INSERT INTO babel_7402_src VALUES (1, 'b1'), (2, 'b2'), (3, 'b3'), (4, 'b4'), (5, 'b5');
+INSERT INTO babel_7402_src OUTPUT 1 INTO babel_7402_log (c1) VALUES (6, 'b6'), (7, 'b7'), (8, 'b8');
+SELECT @@ROWCOUNT AS affected;
+SELECT c1, c2, c3, c4, c5, dflt FROM babel_7402_log ORDER BY c1, c2, c3, c4, c5;
+SELECT a, b FROM babel_7402_src ORDER BY a;
+GO
+~~ROW COUNT: 6~~
+
+~~ROW COUNT: 1~~
+
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 3~~
+
+~~START~~
+int
+3
+~~END~~
+
+~~START~~
+int#!#varchar#!#int#!#varchar#!#int#!#int
+1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#99
+1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#99
+1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#99
+~~END~~
+
+~~START~~
+int#!#varchar
+1#!#b1
+2#!#b2
+3#!#b3
+4#!#b4
+5#!#b5
+6#!#b6
+7#!#b7
+8#!#b8
+~~END~~
+
+
+DELETE FROM babel_7402_src;
+DELETE FROM babel_7402_log;
+DELETE FROM babel_7402_log1;
+DELETE FROM babel_7402_log2;
+DELETE FROM babel_7402_log3;
+DELETE FROM babel_7402_log3b;
+DELETE FROM babel_7402_logd;
+INSERT INTO babel_7402_src VALUES (1, 'b1'), (2, 'b2'), (3, 'b3'), (4, 'b4'), (5, 'b5');
+DECLARE @v INT = 42;
+INSERT INTO babel_7402_src OUTPUT @v, 'a' INTO babel_7402_log2 VALUES (6, 'b6'), (7, 'b7');
+SELECT @@ROWCOUNT AS affected;
+SELECT x, y FROM babel_7402_log2 ORDER BY x, y;
+SELECT a, b FROM babel_7402_src ORDER BY a;
+GO
+~~ROW COUNT: 8~~
+
+~~ROW COUNT: 3~~
+
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 2~~
+
+~~START~~
+int
+2
+~~END~~
+
+~~START~~
+int#!#varchar
+42#!#a
+42#!#a
+~~END~~
+
+~~START~~
+int#!#varchar
+1#!#b1
+2#!#b2
+3#!#b3
+4#!#b4
+5#!#b5
+6#!#b6
+7#!#b7
+~~END~~
+
+
+DELETE FROM babel_7402_src;
+DELETE FROM babel_7402_log;
+DELETE FROM babel_7402_log1;
+DELETE FROM babel_7402_log2;
+DELETE FROM babel_7402_log3;
+DELETE FROM babel_7402_log3b;
+DELETE FROM babel_7402_logd;
+INSERT INTO babel_7402_src VALUES (1, 'b1'), (2, 'b2'), (3, 'b3'), (4, 'b4'), (5, 'b5');
+DECLARE @v INT = 42;
+INSERT INTO babel_7402_src OUTPUT UPPER('x'), CAST(@v AS VARCHAR(10)) INTO babel_7402_log (c2, c4) VALUES (6, 'b6'), (7, 'b7'), (8, 'b8'), (9, 'b9');
+SELECT @@ROWCOUNT AS affected;
+SELECT c1, c2, c3, c4, c5, dflt FROM babel_7402_log ORDER BY c1, c2, c3, c4, c5;
+SELECT a, b FROM babel_7402_src ORDER BY a;
+GO
+~~ROW COUNT: 7~~
+
+~~ROW COUNT: 2~~
+
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 4~~
+
+~~START~~
+int
+4
+~~END~~
+
+~~START~~
+int#!#varchar#!#int#!#varchar#!#int#!#int
+<NULL>#!#X#!#<NULL>#!#42#!#<NULL>#!#99
+<NULL>#!#X#!#<NULL>#!#42#!#<NULL>#!#99
+<NULL>#!#X#!#<NULL>#!#42#!#<NULL>#!#99
+<NULL>#!#X#!#<NULL>#!#42#!#<NULL>#!#99
+~~END~~
+
+~~START~~
+int#!#varchar
+1#!#b1
+2#!#b2
+3#!#b3
+4#!#b4
+5#!#b5
+6#!#b6
+7#!#b7
+8#!#b8
+9#!#b9
+~~END~~
+
+
+DELETE FROM babel_7402_src;
+DELETE FROM babel_7402_log;
+DELETE FROM babel_7402_log1;
+DELETE FROM babel_7402_log2;
+DELETE FROM babel_7402_log3;
+DELETE FROM babel_7402_log3b;
+DELETE FROM babel_7402_logd;
+INSERT INTO babel_7402_src VALUES (1, 'b1'), (2, 'b2'), (3, 'b3'), (4, 'b4'), (5, 'b5');
+INSERT INTO babel_7402_src OUTPUT 1, inserted.a INTO babel_7402_log (c1, c3) VALUES (6, 'b6'), (7, 'b7'), (8, 'b8');
+SELECT @@ROWCOUNT AS affected;
+SELECT c1, c2, c3, c4, c5, dflt FROM babel_7402_log ORDER BY c1, c2, c3, c4, c5;
+SELECT a, b FROM babel_7402_src ORDER BY a;
+GO
+~~ROW COUNT: 9~~
+
+~~ROW COUNT: 4~~
+
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 3~~
+
+~~START~~
+int
+3
+~~END~~
+
+~~START~~
+int#!#varchar#!#int#!#varchar#!#int#!#int
+1#!#<NULL>#!#6#!#<NULL>#!#<NULL>#!#99
+1#!#<NULL>#!#7#!#<NULL>#!#<NULL>#!#99
+1#!#<NULL>#!#8#!#<NULL>#!#<NULL>#!#99
+~~END~~
+
+~~START~~
+int#!#varchar
+1#!#b1
+2#!#b2
+3#!#b3
+4#!#b4
+5#!#b5
+6#!#b6
+7#!#b7
+8#!#b8
+~~END~~
+
+
+DELETE FROM babel_7402_src;
+DELETE FROM babel_7402_log;
+DELETE FROM babel_7402_log1;
+DELETE FROM babel_7402_log2;
+DELETE FROM babel_7402_log3;
+DELETE FROM babel_7402_log3b;
+DELETE FROM babel_7402_logd;
+INSERT INTO babel_7402_src VALUES (1, 'b1'), (2, 'b2'), (3, 'b3'), (4, 'b4'), (5, 'b5');
+DECLARE @v INT = 42;
+INSERT INTO babel_7402_src OUTPUT inserted.a, 1, inserted.b, @v INTO babel_7402_log (c3, c1, c2, c5) VALUES (6, 'b6'), (7, 'b7');
+SELECT @@ROWCOUNT AS affected;
+SELECT c1, c2, c3, c4, c5, dflt FROM babel_7402_log ORDER BY c1, c2, c3, c4, c5;
+SELECT a, b FROM babel_7402_src ORDER BY a;
+GO
+~~ROW COUNT: 8~~
+
+~~ROW COUNT: 3~~
+
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 2~~
+
+~~START~~
+int
+2
+~~END~~
+
+~~START~~
+int#!#varchar#!#int#!#varchar#!#int#!#int
+1#!#b6#!#6#!#<NULL>#!#42#!#99
+1#!#b7#!#7#!#<NULL>#!#42#!#99
+~~END~~
+
+~~START~~
+int#!#varchar
+1#!#b1
+2#!#b2
+3#!#b3
+4#!#b4
+5#!#b5
+6#!#b6
+7#!#b7
+~~END~~
+
+
+DELETE FROM babel_7402_src;
+DELETE FROM babel_7402_log;
+DELETE FROM babel_7402_log1;
+DELETE FROM babel_7402_log2;
+DELETE FROM babel_7402_log3;
+DELETE FROM babel_7402_log3b;
+DELETE FROM babel_7402_logd;
+INSERT INTO babel_7402_src VALUES (1, 'b1'), (2, 'b2'), (3, 'b3'), (4, 'b4'), (5, 'b5');
+INSERT INTO babel_7402_src OUTPUT inserted.*, 2 INTO babel_7402_log3 VALUES (6, 'b6'), (7, 'b7');
+SELECT @@ROWCOUNT AS affected;
+SELECT a, b, x FROM babel_7402_log3 ORDER BY a;
+SELECT a, b FROM babel_7402_src ORDER BY a;
+GO
+~~ROW COUNT: 7~~
+
+~~ROW COUNT: 2~~
+
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 2~~
+
+~~START~~
+int
+2
+~~END~~
+
+~~START~~
+int#!#varchar#!#int
+6#!#b6#!#2
+7#!#b7#!#2
+~~END~~
+
+~~START~~
+int#!#varchar
+1#!#b1
+2#!#b2
+3#!#b3
+4#!#b4
+5#!#b5
+6#!#b6
+7#!#b7
+~~END~~
+
+
+DELETE FROM babel_7402_src;
+DELETE FROM babel_7402_log;
+DELETE FROM babel_7402_log1;
+DELETE FROM babel_7402_log2;
+DELETE FROM babel_7402_log3;
+DELETE FROM babel_7402_log3b;
+DELETE FROM babel_7402_logd;
+INSERT INTO babel_7402_src VALUES (1, 'b1'), (2, 'b2'), (3, 'b3'), (4, 'b4'), (5, 'b5');
+DECLARE @tv TABLE (x INT);
+INSERT INTO babel_7402_src OUTPUT 9 INTO @tv VALUES (6, 'b6'), (7, 'b7'), (8, 'b8');
+SELECT @@ROWCOUNT AS affected;
+SELECT x FROM @tv ORDER BY x;
+SELECT a, b FROM babel_7402_src ORDER BY a;
+GO
+~~ROW COUNT: 7~~
+
+~~ROW COUNT: 2~~
+
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 3~~
+
+~~START~~
+int
+3
+~~END~~
+
+~~START~~
+int
+9
+9
+9
+~~END~~
+
+~~START~~
+int#!#varchar
+1#!#b1
+2#!#b2
+3#!#b3
+4#!#b4
+5#!#b5
+6#!#b6
+7#!#b7
+8#!#b8
+~~END~~
+
+
+-------------------------------------------------------------------------
+-- INSERT ... SELECT
+-------------------------------------------------------------------------
+DELETE FROM babel_7402_src;
+DELETE FROM babel_7402_log;
+DELETE FROM babel_7402_log1;
+DELETE FROM babel_7402_log2;
+DELETE FROM babel_7402_log3;
+DELETE FROM babel_7402_log3b;
+DELETE FROM babel_7402_logd;
+INSERT INTO babel_7402_src VALUES (1, 'b1'), (2, 'b2'), (3, 'b3'), (4, 'b4'), (5, 'b5');
+INSERT INTO babel_7402_src OUTPUT 1 INTO babel_7402_log (c1) SELECT a + 10, b FROM babel_7402_src WHERE a > 100;
+SELECT @@ROWCOUNT AS affected;
+SELECT c1, c2, c3, c4, c5, dflt FROM babel_7402_log ORDER BY c1, c2, c3, c4, c5;
+SELECT a, b FROM babel_7402_src ORDER BY a;
+GO
+~~ROW COUNT: 8~~
+
+~~ROW COUNT: 5~~
+
+~~START~~
+int
+0
+~~END~~
+
+~~START~~
+int#!#varchar#!#int#!#varchar#!#int#!#int
+~~END~~
+
+~~START~~
+int#!#varchar
+1#!#b1
+2#!#b2
+3#!#b3
+4#!#b4
+5#!#b5
+~~END~~
+
+
+DELETE FROM babel_7402_src;
+DELETE FROM babel_7402_log;
+DELETE FROM babel_7402_log1;
+DELETE FROM babel_7402_log2;
+DELETE FROM babel_7402_log3;
+DELETE FROM babel_7402_log3b;
+DELETE FROM babel_7402_logd;
+INSERT INTO babel_7402_src VALUES (1, 'b1'), (2, 'b2'), (3, 'b3'), (4, 'b4'), (5, 'b5');
+INSERT INTO babel_7402_src OUTPUT 1 INTO babel_7402_log (c1) SELECT a + 10, b FROM babel_7402_src WHERE a = 1;
+SELECT @@ROWCOUNT AS affected;
+SELECT c1, c2, c3, c4, c5, dflt FROM babel_7402_log ORDER BY c1, c2, c3, c4, c5;
+SELECT a, b FROM babel_7402_src ORDER BY a;
+GO
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 1~~
+
+~~START~~
+int
+1
+~~END~~
+
+~~START~~
+int#!#varchar#!#int#!#varchar#!#int#!#int
+1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#99
+~~END~~
+
+~~START~~
+int#!#varchar
+1#!#b1
+2#!#b2
+3#!#b3
+4#!#b4
+5#!#b5
+11#!#b1
+~~END~~
+
+
+DELETE FROM babel_7402_src;
+DELETE FROM babel_7402_log;
+DELETE FROM babel_7402_log1;
+DELETE FROM babel_7402_log2;
+DELETE FROM babel_7402_log3;
+DELETE FROM babel_7402_log3b;
+DELETE FROM babel_7402_logd;
+INSERT INTO babel_7402_src VALUES (1, 'b1'), (2, 'b2'), (3, 'b3'), (4, 'b4'), (5, 'b5');
+DECLARE @v INT = 42;
+INSERT INTO babel_7402_src OUTPUT 1, 'a', @v INTO babel_7402_log (c3, c2, c1) SELECT a + 10, b FROM babel_7402_src;
+SELECT @@ROWCOUNT AS affected;
+SELECT c1, c2, c3, c4, c5, dflt FROM babel_7402_log ORDER BY c1, c2, c3, c4, c5;
+SELECT a, b FROM babel_7402_src ORDER BY a;
+GO
+~~ROW COUNT: 6~~
+
+~~ROW COUNT: 1~~
+
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 5~~
+
+~~START~~
+int
+5
+~~END~~
+
+~~START~~
+int#!#varchar#!#int#!#varchar#!#int#!#int
+42#!#a#!#1#!#<NULL>#!#<NULL>#!#99
+42#!#a#!#1#!#<NULL>#!#<NULL>#!#99
+42#!#a#!#1#!#<NULL>#!#<NULL>#!#99
+42#!#a#!#1#!#<NULL>#!#<NULL>#!#99
+42#!#a#!#1#!#<NULL>#!#<NULL>#!#99
+~~END~~
+
+~~START~~
+int#!#varchar
+1#!#b1
+2#!#b2
+3#!#b3
+4#!#b4
+5#!#b5
+11#!#b1
+12#!#b2
+13#!#b3
+14#!#b4
+15#!#b5
+~~END~~
+
+
+DELETE FROM babel_7402_src;
+DELETE FROM babel_7402_log;
+DELETE FROM babel_7402_log1;
+DELETE FROM babel_7402_log2;
+DELETE FROM babel_7402_log3;
+DELETE FROM babel_7402_log3b;
+DELETE FROM babel_7402_logd;
+INSERT INTO babel_7402_src VALUES (1, 'b1'), (2, 'b2'), (3, 'b3'), (4, 'b4'), (5, 'b5');
+INSERT INTO babel_7402_src OUTPUT inserted.a, 1 INTO babel_7402_log (c1, c3) SELECT a + 10, b FROM babel_7402_src WHERE a <= 3;
+SELECT @@ROWCOUNT AS affected;
+SELECT c1, c2, c3, c4, c5, dflt FROM babel_7402_log ORDER BY c1, c2, c3, c4, c5;
+SELECT a, b FROM babel_7402_src ORDER BY a;
+GO
+~~ROW COUNT: 10~~
+
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 3~~
+
+~~START~~
+int
+3
+~~END~~
+
+~~START~~
+int#!#varchar#!#int#!#varchar#!#int#!#int
+11#!#<NULL>#!#1#!#<NULL>#!#<NULL>#!#99
+12#!#<NULL>#!#1#!#<NULL>#!#<NULL>#!#99
+13#!#<NULL>#!#1#!#<NULL>#!#<NULL>#!#99
+~~END~~
+
+~~START~~
+int#!#varchar
+1#!#b1
+2#!#b2
+3#!#b3
+4#!#b4
+5#!#b5
+11#!#b1
+12#!#b2
+13#!#b3
+~~END~~
+
+
+DELETE FROM babel_7402_src;
+DELETE FROM babel_7402_log;
+DELETE FROM babel_7402_log1;
+DELETE FROM babel_7402_log2;
+DELETE FROM babel_7402_log3;
+DELETE FROM babel_7402_log3b;
+DELETE FROM babel_7402_logd;
+INSERT INTO babel_7402_src VALUES (1, 'b1'), (2, 'b2'), (3, 'b3'), (4, 'b4'), (5, 'b5');
+DECLARE @tv TABLE (x INT);
+INSERT INTO babel_7402_src OUTPUT 8 INTO @tv SELECT a + 10, b FROM babel_7402_src WHERE a >= 3;
+SELECT @@ROWCOUNT AS affected;
+SELECT x FROM @tv ORDER BY x;
+SELECT a, b FROM babel_7402_src ORDER BY a;
+GO
+~~ROW COUNT: 8~~
+
+~~ROW COUNT: 3~~
+
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 3~~
+
+~~START~~
+int
+3
+~~END~~
+
+~~START~~
+int
+8
+8
+8
+~~END~~
+
+~~START~~
+int#!#varchar
+1#!#b1
+2#!#b2
+3#!#b3
+4#!#b4
+5#!#b5
+13#!#b3
+14#!#b4
+15#!#b5
+~~END~~
+
+
+DELETE FROM babel_7402_src;
+DELETE FROM babel_7402_log;
+DELETE FROM babel_7402_log1;
+DELETE FROM babel_7402_log2;
+DELETE FROM babel_7402_log3;
+DELETE FROM babel_7402_log3b;
+DELETE FROM babel_7402_logd;
+INSERT INTO babel_7402_src VALUES (1, 'b1'), (2, 'b2'), (3, 'b3'), (4, 'b4'), (5, 'b5');
+INSERT INTO babel_7402_src OUTPUT 3, inserted.b INTO babel_7402_log (c1, c2) SELECT s.a + 20, s.b FROM babel_7402_src s JOIN babel_7402_k k ON s.a = k.a;
+SELECT @@ROWCOUNT AS affected;
+SELECT c1, c2, c3, c4, c5, dflt FROM babel_7402_log ORDER BY c1, c2, c3, c4, c5;
+SELECT a, b FROM babel_7402_src ORDER BY a;
+GO
+~~ROW COUNT: 8~~
+
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 2~~
+
+~~START~~
+int
+2
+~~END~~
+
+~~START~~
+int#!#varchar#!#int#!#varchar#!#int#!#int
+3#!#b2#!#<NULL>#!#<NULL>#!#<NULL>#!#99
+3#!#b4#!#<NULL>#!#<NULL>#!#<NULL>#!#99
+~~END~~
+
+~~START~~
+int#!#varchar
+1#!#b1
+2#!#b2
+3#!#b3
+4#!#b4
+5#!#b5
+22#!#b2
+24#!#b4
+~~END~~
+
+
+DELETE FROM babel_7402_src;
+DELETE FROM babel_7402_log;
+DELETE FROM babel_7402_log1;
+DELETE FROM babel_7402_log2;
+DELETE FROM babel_7402_log3;
+DELETE FROM babel_7402_log3b;
+DELETE FROM babel_7402_logd;
+INSERT INTO babel_7402_src VALUES (1, 'b1'), (2, 'b2'), (3, 'b3'), (4, 'b4'), (5, 'b5');
+INSERT TOP (2) INTO babel_7402_src OUTPUT 1 INTO babel_7402_log (c1) SELECT a + 10, b FROM babel_7402_src;
+SELECT @@ROWCOUNT AS affected;
+SELECT c1, c2, c3, c4, c5, dflt FROM babel_7402_log ORDER BY c1, c2, c3, c4, c5;
+SELECT COUNT(*) AS src_rows FROM babel_7402_src;
+GO
+~~ROW COUNT: 7~~
+
+~~ROW COUNT: 2~~
+
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 2~~
+
+~~START~~
+int
+2
+~~END~~
+
+~~START~~
+int#!#varchar#!#int#!#varchar#!#int#!#int
+1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#99
+1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#99
+~~END~~
+
+~~START~~
+int
+7
+~~END~~
+
+
+-------------------------------------------------------------------------
+-- identity and default columns left out of the column list are filled
+-------------------------------------------------------------------------
+DELETE FROM babel_7402_src;
+DELETE FROM babel_7402_log;
+DELETE FROM babel_7402_log1;
+DELETE FROM babel_7402_log2;
+DELETE FROM babel_7402_log3;
+DELETE FROM babel_7402_log3b;
+DELETE FROM babel_7402_logd;
+INSERT INTO babel_7402_src VALUES (1, 'b1'), (2, 'b2'), (3, 'b3'), (4, 'b4'), (5, 'b5');
+DELETE FROM babel_7402_src OUTPUT 1 INTO babel_7402_log (c1);
+SELECT @@ROWCOUNT AS affected;
+SELECT COUNT(*) AS cnt, COUNT(id) AS cnt_id, COUNT(DISTINCT id) AS distinct_id, MIN(dflt) AS min_dflt, MAX(dflt) AS max_dflt FROM babel_7402_log;
+GO
+~~ROW COUNT: 7~~
+
+~~ROW COUNT: 2~~
+
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 5~~
+
+~~START~~
+int
+5
+~~END~~
+
+~~START~~
+int#!#int#!#int#!#int#!#int
+5#!#5#!#5#!#99#!#99
+~~END~~
+
+
+-- procedure parameter
+CREATE PROCEDURE babel_7402_proc @p INT
+AS
+	DELETE FROM babel_7402_src OUTPUT @p INTO babel_7402_log (c1) WHERE a >= 4;
+GO
+
+DELETE FROM babel_7402_src;
+DELETE FROM babel_7402_log;
+DELETE FROM babel_7402_log1;
+DELETE FROM babel_7402_log2;
+DELETE FROM babel_7402_log3;
+DELETE FROM babel_7402_log3b;
+DELETE FROM babel_7402_logd;
+INSERT INTO babel_7402_src VALUES (1, 'b1'), (2, 'b2'), (3, 'b3'), (4, 'b4'), (5, 'b5');
+EXEC babel_7402_proc 77;
+SELECT c1, c2, c3, c4, c5, dflt FROM babel_7402_log ORDER BY c1, c2, c3, c4, c5;
+SELECT a, b FROM babel_7402_src ORDER BY a;
+GO
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 5~~
+
+~~ROW COUNT: 2~~
+
+~~START~~
+int#!#varchar#!#int#!#varchar#!#int#!#int
+77#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#99
+77#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#99
+~~END~~
+
+~~START~~
+int#!#varchar
+1#!#b1
+2#!#b2
+3#!#b3
+~~END~~
+
+
+DROP PROCEDURE babel_7402_proc;
+DROP TABLE babel_7402_src;
+DROP TABLE babel_7402_k;
+DROP TABLE babel_7402_log;
+DROP TABLE babel_7402_log1;
+DROP TABLE babel_7402_log2;
+DROP TABLE babel_7402_log3;
+DROP TABLE babel_7402_log3b;
+DROP TABLE babel_7402_logd;
+GO

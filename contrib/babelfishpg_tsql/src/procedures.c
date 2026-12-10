@@ -16,6 +16,7 @@
 #include "access/heapam.h"
 #include "catalog/pg_type.h"
 #include "catalog/pg_proc.h"
+#include "catalog/pg_constraint.h"
 #include "catalog/pg_foreign_server.h"
 #include "catalog/indexing.h"
 #include "catalog/namespace.h"
@@ -57,6 +58,7 @@
 #include "catalog.h"
 #include "catalog/toasting.h"
 #include "extendedproperty.h"
+#include "guc.h"
 #include "multidb.h"
 #include "session.h"
 #include "rolecmds.h"
@@ -90,6 +92,7 @@ PG_FUNCTION_INFO_V1(sp_xml_removedocument);
 PG_FUNCTION_INFO_V1(tsql_openxml_get_colpattern);
 PG_FUNCTION_INFO_V1(tsql_openxml_get_xmldoc);
 
+extern bool babelfish_dump_restore;
 extern void delete_cached_batch(int handle);
 extern InlineCodeBlockArgs *create_args(int numargs);
 extern void read_param_def(InlineCodeBlockArgs *args, const char *paramdefstr);
@@ -108,6 +111,7 @@ static void rename_extended_property(ObjectType objtype,
 									 const char *old_name, const char *new_name);
 static void remangle_table_indexes_after_rename(const char *schema_name,
 												const char *new_table_name);
+static char *get_physical_schema_from_logical(const char *schema_name);
 
 List	   *handle_bool_expr_rec(BoolExpr *expr, List *list, bool is_sp_describe_undeclared_parameters);
 List	   *handle_where_clause_attnums(ParseState *pstate, Node *w_clause, List *target_attnums, bool is_sp_describe_undeclared_parameters);
@@ -3320,7 +3324,7 @@ sp_babelfish_volatility(PG_FUNCTION_ARGS)
 	char	   *query = NULL;
 	char	   *function_name = PG_ARGISNULL(0) ? NULL : text_to_cstring(PG_GETARG_TEXT_PP(0));
 	char	   *volatility = PG_ARGISNULL(1) ? NULL : text_to_cstring(PG_GETARG_TEXT_PP(1));
-	Oid			function_id;
+	Oid			function_id = InvalidOid;
 	Oid			user_id = GetUserId();
 
 	if (function_name != NULL)
@@ -3588,6 +3592,11 @@ sp_renamedb_internal(PG_FUNCTION_ARGS)
 	const char *saved_dialect = GetConfigOption("babelfish_tsql.sql_dialect", true, true);
 	int len;
 
+	if (!IS_TDS_CLIENT() && !babelfish_dump_restore && !pltsql_enable_rename_from_pg && !superuser())
+		ereport(ERROR,
+				(errcode(ERRCODE_FEATURE_NOT_SUPPORTED),
+				 errmsg("sp_renamedb is not supported from PostgreSQL endpoint.")));
+
 	/* sp_rename is not allowed inside a transaction. */
 	PreventInTransactionBlock(true, "SP_RENAME/SP_RENAMEDB");
 
@@ -3704,6 +3713,11 @@ sp_rename_internal(PG_FUNCTION_ARGS)
 	List	   *parsetree_list;
 	ListCell   *parsetree_item;
 	const char *saved_dialect = GetConfigOption("babelfish_tsql.sql_dialect", true, true);
+
+	if (!IS_TDS_CLIENT() && !babelfish_dump_restore && !pltsql_enable_rename_from_pg && !superuser())
+		ereport(ERROR,
+				(errcode(ERRCODE_FEATURE_NOT_SUPPORTED),
+				 errmsg("sp_rename is not supported from PostgreSQL endpoint.")));
 
 	PG_TRY();
 	{
@@ -3873,6 +3887,40 @@ sp_rename_internal(PG_FUNCTION_ARGS)
 								 obj_name, new_name);
 
 		/*
+		 * Maintain babelfish_identifier_mapping on rename for SEQUENCE / TYPE.
+		 * Both the delete of the old entry and the insert of the new entry are
+		 * keyed on the PHYSICAL schema (matching store_sequence_original_name /
+		 * the CREATE DOMAIN path and how the sys views resolve names). Doing
+		 * both here with a single physical-schema resolution keeps the delete
+		 * and insert consistent; renaming to a shorter name still removes any
+		 * stale long-name row.
+		 */
+		if ((objtype_code == OBJECT_SEQUENCE || objtype_code == OBJECT_TYPE) &&
+			schema_name != NULL)
+		{
+			BbfIdentMappingObjType	catalog_type = (objtype_code == OBJECT_SEQUENCE) ? BBF_IDENT_SEQUENCE : BBF_IDENT_TYPE;
+			char	   *physical_schema = get_physical_schema_from_logical(schema_name);
+
+			if (physical_schema)
+			{
+				/* Remove the old entry (if the old name was long). */
+				char	   *old_truncated = downcase_truncate_identifier(obj_name, strlen(obj_name), false);
+
+				delete_bbf_ident_mapping(old_truncated, physical_schema, catalog_type, NULL);
+				pfree(old_truncated);
+
+				/* Insert the new entry if the new name is long. */
+				if (strlen(new_name) >= NAMEDATALEN)
+				{
+					char	   *new_truncated = downcase_truncate_identifier(new_name, strlen(new_name), false);
+
+					insert_bbf_ident_mapping(new_truncated, new_name, physical_schema, catalog_type, NULL);
+					pfree(new_truncated);
+				}
+				pfree(physical_schema);
+			}
+		}
+		/*
 		 * BABEL-5052: a table's physical index names embed the table name
 		 * (index_name + table_name + md5(index_name), see
 		 * construct_unique_index_name). Renaming the table above does not
@@ -3883,6 +3931,31 @@ sp_rename_internal(PG_FUNCTION_ARGS)
 		 */
 		if (objtype_code == OBJECT_TABLE)
 			remangle_table_indexes_after_rename(schema_name, new_name);
+
+		/*
+		 * BABEL-5975: constraint original-name mappings are keyed on the
+		 * PHYSICAL parent table name. Renaming the table changes that physical
+		 * name, so re-point the constraint mapping rows to the new physical
+		 * name; otherwise DROP TABLE cleanup (which keys on the new physical
+		 * name) would miss them and leak a stale row that could later resolve
+		 * to the wrong original constraint name.
+		 */
+		if (objtype_code == OBJECT_TABLE && schema_name != NULL)
+		{
+			char	   *physical_schema = get_physical_schema_from_logical(schema_name);
+
+			if (physical_schema)
+			{
+				char	   *old_phys = downcase_truncate_identifier(obj_name, strlen(obj_name), false);
+				char	   *new_phys = downcase_truncate_identifier(new_name, strlen(new_name), false);
+
+				update_bbf_ident_mapping_parent(physical_schema, BBF_IDENT_CONSTRAINT,
+												old_phys, new_phys);
+				pfree(old_phys);
+				pfree(new_phys);
+				pfree(physical_schema);
+			}
+		}
 	}
 	PG_FINALLY();
 	{
@@ -3902,6 +3975,31 @@ sp_rename_internal(PG_FUNCTION_ARGS)
 	}
 	PG_END_TRY();
 	PG_RETURN_VOID();
+}
+
+/*
+ * get_physical_schema_from_logical
+ *
+ * Resolve the physical schema name (<db>_<schema>) for a logical T-SQL schema
+ * name in the current database. The logical name is normalized with
+ * downcase_truncate_identifier (consistent with how object names are folded)
+ * before mapping to the physical name. Returns a palloc'd string the caller
+ * must pfree, or NULL if the schema cannot be resolved.
+ */
+static char *
+get_physical_schema_from_logical(const char *schema_name)
+{
+	char	   *schema_lower;
+	char	   *physical_schema;
+
+	if (schema_name == NULL)
+		return NULL;
+
+	schema_lower = downcase_truncate_identifier(schema_name, strlen(schema_name), false);
+	physical_schema = get_physical_schema_name(get_cur_db_name(), schema_lower);
+	pfree(schema_lower);
+
+	return physical_schema;
 }
 
 /*
@@ -3936,23 +4034,30 @@ remangle_table_indexes_after_rename(const char *schema_name,
 	 * sp_rename passes the logical (T-SQL) schema name (e.g. "dbo"); map it to
 	 * the physical PostgreSQL schema (e.g. "master_dbo") before catalog lookup.
 	 */
-	physical_schema = get_physical_schema_name(get_cur_db_name(), schema_name);
-	lower_newtable = downcase_truncate_identifier(new_table_name, strlen(new_table_name), false);
-
+	physical_schema = get_physical_schema_from_logical(schema_name);
 	if (physical_schema == NULL)
 		return;
 
 	nspoid = get_namespace_oid(physical_schema, true);
+	pfree(physical_schema);
 	if (!OidIsValid(nspoid))
 		return;
 
+	lower_newtable = downcase_truncate_identifier(new_table_name, strlen(new_table_name), false);
+
 	reloid = get_relname_relid(lower_newtable, nspoid);
 	if (!OidIsValid(reloid))
+	{
+		pfree(lower_newtable);
 		return;
+	}
 
 	rel = try_relation_open(reloid, AccessShareLock);
 	if (rel == NULL)
+	{
+		pfree(lower_newtable);
 		return;
+	}
 
 	/* Snapshot the index list; we close the relation before renaming. */
 	indexoidlist = list_copy(RelationGetIndexList(rel));
@@ -4000,6 +4105,7 @@ remangle_table_indexes_after_rename(const char *schema_name,
 	}
 
 	list_free(indexoidlist);
+	pfree(lower_newtable);
 }
 
 
@@ -4274,9 +4380,9 @@ gen_sp_rename_subcmds(const char *objname, const char *newname, const char *sche
 	{
 		renamestmt->renameType = objtype;
 		renamestmt->object = (Node *)list_make2(makeString(pstrdup(str_tolower(schemaname, strlen(schemaname), DEFAULT_COLLATION_OID))), 
-													makeString(pstrdup(str_tolower(objname, strlen(objname), DEFAULT_COLLATION_OID))));
-		renamestmt->subname = pstrdup(str_tolower(objname, strlen(objname), DEFAULT_COLLATION_OID));
-		renamestmt->newname = pstrdup(str_tolower(newname, strlen(newname), DEFAULT_COLLATION_OID));
+													makeString(downcase_truncate_identifier(objname, strlen(objname), false)));
+		renamestmt->subname = downcase_truncate_identifier(objname, strlen(objname), false);
+		renamestmt->newname = downcase_truncate_identifier(newname, strlen(newname), false);
 	}
 	else
 	{
@@ -5082,7 +5188,11 @@ get_xml_data_and_namespace_data(int document_id, xmltype **xml_data, xmltype **n
 			datum = heap_getattr(tuple, Anum_xml_handle_temp_table_xml_data, RelationGetDescr(relation), &isnull);
 			
 			if (!isnull)
-				*xml_data = DatumGetXmlP(datum);
+				/*
+				 * Copy: an inline datum points into the scan's buffer page,
+				 * which is released by table_endscan() below.
+				 */
+				*xml_data = (xmltype *) PG_DETOAST_DATUM_COPY(datum);
 			else
 				*xml_data = NULL;
 		}
@@ -5094,7 +5204,8 @@ get_xml_data_and_namespace_data(int document_id, xmltype **xml_data, xmltype **n
 			datum = heap_getattr(tuple, Anum_xml_handle_temp_table_ns_data, RelationGetDescr(relation), &isnull);
 			
 			if (!isnull)
-				*ns_data = DatumGetXmlP(datum);
+				/* Same buffer-page lifetime issue as xml_data above. */
+				*ns_data = (xmltype *) PG_DETOAST_DATUM_COPY(datum);
 			else
 				*ns_data = NULL;
 		}
