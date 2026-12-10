@@ -1991,6 +1991,39 @@ BEGIN CATCH
 END CATCH;
 SELECT EmpID FROM forxml_ns_employees WHERE EmpID = 1 FOR XML RAW('Emp');
 GO
+-- 48.8 A cursor variable set to a cursor with the clause: its declarations
+-- do not reach a FOR XML later in the batch, whether or not the cursor is
+-- opened (T-SQL 6846 each), and once the cursor is fetched a FOR XML
+-- without prefixes is unchanged. T-SQL returns
+-- <ns1:r xmlns:ns1="http://example.com/ns1" ns1:a="1"/> and <r a="1"/>
+DECLARE @c CURSOR;
+SET @c = CURSOR FOR
+    WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
+    SELECT (SELECT 1 AS [ns1:a] FOR XML RAW('ns1:r'), TYPE) AS x;
+DEALLOCATE @c;
+SELECT 1 AS [ns1:a] FOR XML RAW('ns1:r');
+GO
+DECLARE @c CURSOR, @x XML;
+SET @c = CURSOR FOR
+    WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
+    SELECT (SELECT 1 AS [ns1:a] FOR XML RAW('ns1:r'), TYPE) AS x;
+OPEN @c;
+FETCH NEXT FROM @c INTO @x;
+SELECT @x AS x;
+CLOSE @c;
+DEALLOCATE @c;
+SELECT 1 AS [ns1:a] FOR XML RAW('ns1:r');
+GO
+DECLARE @c CURSOR, @x XML;
+SET @c = CURSOR FOR
+    WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
+    SELECT (SELECT 1 AS [ns1:a] FOR XML RAW('ns1:r'), TYPE) AS x;
+OPEN @c;
+FETCH NEXT FROM @c INTO @x;
+SELECT @x AS x;
+DEALLOCATE @c;
+SELECT 1 AS a FOR XML RAW('r');
+GO
 -- ============================================
 -- SECTION 49: WITH XMLNAMESPACES in an API cursor's query
 -- sp_cursoropen and sp_cursorprepare plan the query themselves; the
