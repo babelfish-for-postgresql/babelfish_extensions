@@ -148,13 +148,13 @@ insert_bbf_ident_mapping(const char *truncated_name,
 
 	/*
 	 * Except for DEFAULT rows (column name -> DEFAULT name, written only by
-	 * insert_default_constraint_row after the name lock and duplicate check),
-	 * the catalog only tracks identifiers that were physically truncated
-	 * because they exceeded NAMEDATALEN; callers gate on the original name's
-	 * length before calling. As a safety net, skip when original_name is NULL
-	 * or already equal to the stored physical (truncated/downcased) name so
-	 * we never insert a redundant self-mapping. A DEFAULT may have its
-	 * column's name, so that skip does not apply to it.
+	 * insert_default_constraint_row), the catalog only tracks identifiers
+	 * that were physically truncated because they exceeded NAMEDATALEN;
+	 * callers gate on the original name's length before calling. As a safety
+	 * net, skip when original_name is NULL or already equal to the stored
+	 * physical (truncated/downcased) name so we never insert a redundant
+	 * self-mapping. A DEFAULT may have its column's name, so that skip does
+	 * not apply to it.
 	 */
 	if (original_name == NULL ||
 		(objtype != BBF_IDENT_DEFAULT &&
@@ -174,8 +174,8 @@ insert_bbf_ident_mapping(const char *truncated_name,
 		(parent_name && strlen(parent_name) >= NAMEDATALEN))
 		ereport(ERROR,
 				(errcode(ERRCODE_INTERNAL_ERROR),
-				 errmsg("babelfish_identifier_mapping key for \"%s\" exceeds the maximum identifier length",
-						truncated_name)));
+				 errmsg("babelfish_identifier_mapping key (%s, %s, %s) exceeds the maximum identifier length",
+						nspname, parent_name ? parent_name : "", truncated_name)));
 
 	if (!OidIsValid(get_bbf_ident_mapping_oid()))
 		return;
@@ -1976,7 +1976,8 @@ check_constraint_name_not_default(Oid relid, const char *conname)
 
 /*
  * Set the DEFAULT name of nspname.relname.attname, replacing any old one.
- * Callers hold the name lock and have run the duplicate check.
+ * Callers that store a user name hold the name lock and have run the
+ * duplicate check.
  */
 static void
 insert_default_constraint_row(const char *nspname, const char *relname,
@@ -2349,19 +2350,24 @@ lookup_default_constraint_column(Oid relid, const char *conname)
 
 		for (attnum = 1; attnum <= natts && result == NULL; attnum++)
 		{
-			char	   *att = get_attname(relid, attnum, true);
-			char	   *name;
+			HeapTuple	atttup = SearchSysCache2(ATTNUM,
+												 ObjectIdGetDatum(relid),
+												 Int16GetDatum(attnum));
+			Form_pg_attribute att;
+			char	   *name = NULL;
 
-			if (att == NULL)
+			if (!HeapTupleIsValid(atttup))
 				continue;
-			name = column_has_default(relid, att) ?
-				lookup_bbf_ident_mapping(att, nspname, BBF_IDENT_DEFAULT,
-										 relname) : NULL;
+			att = (Form_pg_attribute) GETSTRUCT(atttup);
+			if (att->atthasdef && !att->attisdropped &&
+				att->attgenerated == '\0')
+				name = lookup_bbf_ident_mapping(NameStr(att->attname),
+												nspname, BBF_IDENT_DEFAULT,
+												relname);
 			if (name && mapping_name_str_equals(name, strlen(name), key,
 												keylen))
-				result = att;
-			else
-				pfree(att);
+				result = pstrdup(NameStr(att->attname));
+			ReleaseSysCache(atttup);
 			if (name)
 				pfree(name);
 		}
