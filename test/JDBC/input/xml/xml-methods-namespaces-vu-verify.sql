@@ -2468,3 +2468,59 @@ SELECT CAST('<r/>' AS XML).query('<!-- zz:x -->') AS q;
 GO
 DROP PROCEDURE xmlns_methods_ctor_comment;
 GO
+-- ============================================
+-- SECTION 50: Every predefined prefix, in a batch and in a procedure
+-- The compile-time prefix check and the namespaces passed at run time each
+-- hold the list of predefined prefixes. A prefix missing from the first
+-- fails the batch or the CREATE with the 2229 text, and one missing from
+-- the second fails the call, so the two lists cannot drift apart unseen.
+-- ============================================
+-- 50.1 In a batch, under all four methods (T-SQL 0 0 0 0 0 0 0 [] 0)
+DECLARE @x XML = '<r/>';
+SELECT @x.exist('/r/xml:a') AS e_xml,
+       @x.exist('/r/xs:a') AS e_xs,
+       @x.exist('/r/xsi:a') AS e_xsi,
+       @x.exist('/r/fn:a') AS e_fn,
+       @x.exist('/r/xdt:a') AS e_xdt,
+       @x.exist('/r/sql:a') AS e_sql,
+       @x.value('count(/r/xml:a) + count(/r/xs:a) + count(/r/xsi:a) + count(/r/fn:a) + count(/r/xdt:a) + count(/r/sql:a)', 'INT') AS v,
+       N'[' + CAST(@x.query('/r/xml:a') AS NVARCHAR(10)) +
+       CAST(@x.query('/r/xs:a') AS NVARCHAR(10)) +
+       CAST(@x.query('/r/xsi:a') AS NVARCHAR(10)) +
+       CAST(@x.query('/r/fn:a') AS NVARCHAR(10)) +
+       CAST(@x.query('/r/xdt:a') AS NVARCHAR(10)) +
+       CAST(@x.query('/r/sql:a') AS NVARCHAR(10)) + N']' AS q,
+       (SELECT COUNT(*) FROM @x.nodes('/r/xml:a') AS t(c)) +
+       (SELECT COUNT(*) FROM @x.nodes('/r/xs:a') AS t(c)) +
+       (SELECT COUNT(*) FROM @x.nodes('/r/xsi:a') AS t(c)) +
+       (SELECT COUNT(*) FROM @x.nodes('/r/fn:a') AS t(c)) +
+       (SELECT COUNT(*) FROM @x.nodes('/r/xdt:a') AS t(c)) +
+       (SELECT COUNT(*) FROM @x.nodes('/r/sql:a') AS t(c)) AS n;
+GO
+-- 50.2 The same in a procedure (T-SQL 0 0 0 0 0 0 0 [] 0)
+CREATE PROCEDURE xmlns_methods_predef_proc AS
+DECLARE @x XML = '<r/>';
+SELECT @x.exist('/r/xml:a') AS e_xml,
+       @x.exist('/r/xs:a') AS e_xs,
+       @x.exist('/r/xsi:a') AS e_xsi,
+       @x.exist('/r/fn:a') AS e_fn,
+       @x.exist('/r/xdt:a') AS e_xdt,
+       @x.exist('/r/sql:a') AS e_sql,
+       @x.value('count(/r/xml:a) + count(/r/xs:a) + count(/r/xsi:a) + count(/r/fn:a) + count(/r/xdt:a) + count(/r/sql:a)', 'INT') AS v,
+       N'[' + CAST(@x.query('/r/xml:a') AS NVARCHAR(10)) +
+       CAST(@x.query('/r/xs:a') AS NVARCHAR(10)) +
+       CAST(@x.query('/r/xsi:a') AS NVARCHAR(10)) +
+       CAST(@x.query('/r/fn:a') AS NVARCHAR(10)) +
+       CAST(@x.query('/r/xdt:a') AS NVARCHAR(10)) +
+       CAST(@x.query('/r/sql:a') AS NVARCHAR(10)) + N']' AS q,
+       (SELECT COUNT(*) FROM @x.nodes('/r/xml:a') AS t(c)) +
+       (SELECT COUNT(*) FROM @x.nodes('/r/xs:a') AS t(c)) +
+       (SELECT COUNT(*) FROM @x.nodes('/r/xsi:a') AS t(c)) +
+       (SELECT COUNT(*) FROM @x.nodes('/r/fn:a') AS t(c)) +
+       (SELECT COUNT(*) FROM @x.nodes('/r/xdt:a') AS t(c)) +
+       (SELECT COUNT(*) FROM @x.nodes('/r/sql:a') AS t(c)) AS n;
+GO
+EXEC xmlns_methods_predef_proc;
+GO
+DROP PROCEDURE xmlns_methods_predef_proc;
+GO
