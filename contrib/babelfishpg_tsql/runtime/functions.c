@@ -152,6 +152,8 @@ void	   *get_host_id(void);
 
 Datum 		datepart_internal(char *field , Timestamp timestamp , float8 df_tz, bool general_integer_datatype);
 static HTAB *load_categories_hash(const char *sourcetext, MemoryContext per_query_ctx);
+static bool get_object_from_pg_attrdef(Oid object_id, Oid user_id, int *type,
+									   Oid *schema_id, char **object_name);
 static Tuplestorestate *get_bbf_pivot_tuplestore(const char 	*sourcetext,
 												 const char 	*funcName,
 												 HTAB 			*bbf_pivot_hash,
@@ -2572,8 +2574,16 @@ object_id(PG_FUNCTION_ARGS)
 			else if (!strcmp(object_type, "c") || !strcmp(object_type, "d") || !strcmp(object_type, "f") ||
 					 !strcmp(object_type, "pk") || !strcmp(object_type, "uq"))
 			{
-				/* search in pg_constraint by name and schema oid */
-				result = tsql_get_constraint_oid(object_name, schema_oid, user_id);
+				/*
+				 * DEFAULT constraints are not in pg_constraint, and a
+				 * constraint found there by name is never one.
+				 */
+				if (!strcmp(object_type, "d"))
+					result = lookup_default_constraint_oid(object_name,
+														   schema_oid, user_id);
+				else
+					result = tsql_get_constraint_oid(object_name, schema_oid,
+													 user_id);
 			}
 			else if (!strcmp(object_type, "af") || !strcmp(object_type, "fn") || !strcmp(object_type, "fs") ||
 					 !strcmp(object_type, "ft") || !strcmp(object_type, "if") || !strcmp(object_type, "p") ||
@@ -2670,6 +2680,16 @@ object_id(PG_FUNCTION_ARGS)
 				/* search in pg_constraint by name and schema oid */
 				result = tsql_get_constraint_oid(object_name, schema_oid, user_id);
 			}
+
+			/*
+			 * DEFAULT constraints last. A miss reads every DEFAULT name row
+			 * of the schema, so its cost is linear in the number of defaults
+			 * in the schema; the mapping index is keyed by column, not by
+			 * name. The same holds for OBJECT_ID(name, 'D').
+			 */
+			if (!OidIsValid(result))
+				result = lookup_default_constraint_oid(object_name, schema_oid,
+													   user_id);
 		}
 	}
 
@@ -3017,6 +3037,24 @@ object_name(PG_FUNCTION_ARGS)
 			}
 			ReleaseSysCache(tuple);
 			found = true;
+		}
+	}
+
+	if (!found)
+	{
+		/* search in pg_attrdef by object_id: a DEFAULT constraint */
+		int			type = OBJECT_TYPE_UNKNOWN;
+		Oid			nspoid = InvalidOid;
+
+		if (get_object_from_pg_attrdef(object_id, user_id, &type, &nspoid,
+									   NULL) &&
+			type == OBJECT_TYPE_DEFAULT_CONSTRAINT)
+		{
+			char	   *name = default_constraint_name_by_oid(object_id,
+															  &schema_id);
+
+			if (name)
+				result_text = cstring_to_text(name);
 		}
 	}
 
@@ -4140,6 +4178,17 @@ object_schema_name(PG_FUNCTION_ARGS)
 	{							/* if not found earlier */
 		/* Lookup namespace_oid in pg_constraint */
 		namespace_oid = tsql_get_constraint_nsp_oid(object_id, user_id);
+	}
+	if (!OidIsValid(namespace_oid))
+	{							/* if not found earlier */
+		/* Lookup namespace_oid in pg_attrdef: a DEFAULT constraint */
+		int			type = OBJECT_TYPE_UNKNOWN;
+		Oid			nspoid = InvalidOid;
+
+		if (get_object_from_pg_attrdef(object_id, user_id, &type, &nspoid,
+									   NULL) &&
+			type == OBJECT_TYPE_DEFAULT_CONSTRAINT)
+			namespace_oid = nspoid;
 	}
 
 	/* Find schema name from namespace_oid */

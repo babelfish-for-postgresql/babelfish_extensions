@@ -296,9 +296,9 @@ go
 -- NULL old_db_name
 exec sp_rename NULL, 'sp_rename_db1_temp', 'DATABASE';
 go
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 15223)~~
 
-~~ERROR (Message: The database '(null)' does not exist. Supply a valid database name. To see available databases, use sys.databases.)~~
+~~ERROR (Message: Error: The input parameter 'OldName' is not allowed to be null.)~~
 
 -- NULL new_db_name
 exec sp_rename 'sp_rename_db1_temp  ', NULL, 'Database';

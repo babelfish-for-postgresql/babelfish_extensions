@@ -1,0 +1,38 @@
+-- tsql
+DROP TABLE IF EXISTS babel_6221_vu_t1, babel_6221_vu_t2, babel_6221_vu_t3, babel_6221_vu_t4_renamed, babel_6221_vu_s.t5,
+	babel_6221_vu_dup, babel_6221_vu_r, babel_6221_vu_db, babel_6221_vu_c, babel_6221_vu_p, babel_6221_vu_p2, babel_6221_vu_p3
+GO
+
+DROP SCHEMA IF EXISTS babel_6221_vu_s
+GO
+
+USE tempdb
+GO
+
+DROP TABLE IF EXISTS babel_6221_vu_db, babel_6221_vu_db2
+GO
+
+USE master
+GO
+
+DROP DATABASE IF EXISTS babel_6221_vu_udb
+GO
+
+-- in case the verify step stopped before dropping its test logins
+DROP USER IF EXISTS babel_6221_vu_u1
+GO
+
+DROP USER IF EXISTS babel_6221_vu_u2
+GO
+
+-- psql
+SELECT pg_terminate_backend(pid) FROM pg_stat_get_activity(NULL)
+WHERE sys.suser_name(usesysid) IN ('babel_6221_vu_l1', 'babel_6221_vu_l2') AND backend_type = 'client backend' AND usesysid IS NOT NULL;
+GO
+
+-- tsql
+IF EXISTS (SELECT 1 FROM sys.server_principals WHERE name = 'babel_6221_vu_l1') DROP LOGIN babel_6221_vu_l1
+GO
+
+IF EXISTS (SELECT 1 FROM sys.server_principals WHERE name = 'babel_6221_vu_l2') DROP LOGIN babel_6221_vu_l2
+GO

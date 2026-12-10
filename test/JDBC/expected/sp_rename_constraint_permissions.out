@@ -1,0 +1,782 @@
+-- tsql
+-- sp_rename of CHECK, FOREIGN KEY, PRIMARY KEY and UNIQUE constraints by
+-- the table owner, db_owner, db_ddladmin, a plain user and another schema's owner
+CREATE LOGIN sprn6257_l_own WITH PASSWORD = '12345678';
+GO
+CREATE LOGIN sprn6257_l_other WITH PASSWORD = '12345678';
+GO
+CREATE LOGIN sprn6257_l_plain WITH PASSWORD = '12345678';
+GO
+CREATE LOGIN sprn6257_l_dbo WITH PASSWORD = '12345678';
+GO
+CREATE LOGIN sprn6257_l_ddl WITH PASSWORD = '12345678';
+GO
+CREATE DATABASE sprn6257_db;
+GO
+USE sprn6257_db;
+GO
+CREATE USER sprn6257_u_own FOR LOGIN sprn6257_l_own;
+GO
+CREATE USER sprn6257_u_other FOR LOGIN sprn6257_l_other;
+GO
+CREATE USER sprn6257_u_plain FOR LOGIN sprn6257_l_plain;
+GO
+CREATE USER sprn6257_u_dbo FOR LOGIN sprn6257_l_dbo;
+GO
+CREATE USER sprn6257_u_ddl FOR LOGIN sprn6257_l_ddl;
+GO
+ALTER ROLE db_owner ADD MEMBER sprn6257_u_dbo;
+GO
+ALTER ROLE db_ddladmin ADD MEMBER sprn6257_u_ddl;
+GO
+CREATE SCHEMA sprn6257_own AUTHORIZATION sprn6257_u_own;
+GO
+CREATE SCHEMA sprn6257_other AUTHORIZATION sprn6257_u_other;
+GO
+CREATE TABLE dbo.sprn6257_t (a INT CONSTRAINT sprn6257_t_pk PRIMARY KEY, b INT CONSTRAINT sprn6257_t_uq UNIQUE, c INT CONSTRAINT sprn6257_t_ck CHECK (c > 0));
+GO
+CREATE TABLE dbo.sprn6257_tf (a INT CONSTRAINT sprn6257_tf_fk REFERENCES dbo.sprn6257_t(a));
+GO
+CREATE TABLE sprn6257_own.sprn6257_o (a INT CONSTRAINT sprn6257_o_pk PRIMARY KEY, b INT CONSTRAINT sprn6257_o_ck CHECK (b > 0));
+GO
+GRANT SELECT ON dbo.sprn6257_t TO sprn6257_u_plain;
+GO
+
+-- tsql user=sprn6257_l_own password=12345678 database=sprn6257_db
+-- the owner of a schema renames the constraints of its tables, not others
+EXEC sp_rename 'sprn6257_own.sprn6257_o_ck', 'sprn6257_o_ck2', 'OBJECT';
+GO
+EXEC sp_rename 'sprn6257_own.sprn6257_o_pk', 'sprn6257_o_pk2', 'OBJECT';
+GO
+EXEC sp_rename 'sprn6257_own.sprn6257_o.sprn6257_o_pk2', 'sprn6257_o_pk3', 'INDEX';
+GO
+-- no permission on the table: the same error as for a missing name
+EXEC sp_rename 'dbo.sprn6257_t_ck', 'sprn6257_x', 'OBJECT';
+GO
+~~ERROR (Code: 15248)~~
+
+~~ERROR (Message: Either the parameter @objname is ambiguous or the claimed @objtype (OBJECT) is wrong.)~~
+
+EXEC sp_rename 'dbo.sprn6257_nosuch', 'sprn6257_x', 'OBJECT';
+GO
+~~ERROR (Code: 15248)~~
+
+~~ERROR (Message: Either the parameter @objname is ambiguous or the claimed @objtype (OBJECT) is wrong.)~~
+
+
+-- tsql user=sprn6257_l_dbo password=12345678 database=sprn6257_db
+-- db_owner and db_ddladmin rename any of them
+EXEC sp_rename 'dbo.sprn6257_t_ck', 'sprn6257_t_ck2', 'OBJECT';
+GO
+EXEC sp_rename 'sprn6257_own.sprn6257_o_ck2', 'sprn6257_o_ck3', 'OBJECT';
+GO
+EXEC sp_rename 'dbo.sprn6257_tf_fk', 'sprn6257_tf_fk2', 'OBJECT';
+GO
+
+-- tsql user=sprn6257_l_ddl password=12345678 database=sprn6257_db
+EXEC sp_rename 'dbo.sprn6257_t_pk', 'sprn6257_t_pk2', 'OBJECT';
+GO
+EXEC sp_rename 'dbo.sprn6257_t_uq', 'sprn6257_t_uq2', 'OBJECT';
+GO
+EXEC sp_rename 'dbo.sprn6257_t.sprn6257_t_uq2', 'sprn6257_t_uq3', 'INDEX';
+GO
+EXEC sp_rename 'sprn6257_own.sprn6257_o_pk3', 'sprn6257_o_pk4', 'OBJECT';
+GO
+
+-- tsql user=sprn6257_l_plain password=12345678 database=sprn6257_db
+-- a user who may only read the table is refused
+EXEC sp_rename 'dbo.sprn6257_t_ck2', 'sprn6257_x', 'OBJECT';
+GO
+~~ERROR (Code: 297)~~
+
+~~ERROR (Message: The user does not have permission to perform this action.)~~
+
+EXEC sp_rename 'dbo.sprn6257_t.sprn6257_t_pk2', 'sprn6257_x', 'INDEX';
+GO
+~~ERROR (Code: 297)~~
+
+~~ERROR (Message: The user does not have permission to perform this action.)~~
+
+-- and so is the owner of another schema; neither is told the name exists
+EXEC sp_rename 'dbo.sprn6257_tf_fk2', 'sprn6257_x', 'OBJECT';
+GO
+~~ERROR (Code: 15248)~~
+
+~~ERROR (Message: Either the parameter @objname is ambiguous or the claimed @objtype (OBJECT) is wrong.)~~
+
+
+-- tsql user=sprn6257_l_other password=12345678 database=sprn6257_db
+EXEC sp_rename 'dbo.sprn6257_t_ck2', 'sprn6257_x', 'OBJECT';
+GO
+~~ERROR (Code: 15248)~~
+
+~~ERROR (Message: Either the parameter @objname is ambiguous or the claimed @objtype (OBJECT) is wrong.)~~
+
+EXEC sp_rename 'sprn6257_own.sprn6257_o_ck3', 'sprn6257_x', 'OBJECT';
+GO
+~~ERROR (Code: 15248)~~
+
+~~ERROR (Message: Either the parameter @objname is ambiguous or the claimed @objtype (OBJECT) is wrong.)~~
+
+EXEC sys.babelfish_sp_rename_internal 'sprn6257_o_ck3', 'sprn6257_x', 'sprn6257_own', 'C';
+GO
+~~ERROR (Code: 15248)~~
+
+~~ERROR (Message: Either the parameter @objname is ambiguous or the claimed @objtype (OBJECT) is wrong.)~~
+
+
+-- tsql
+USE sprn6257_db;
+GO
+SELECT s.name, o.name, o.type FROM sys.objects o JOIN sys.schemas s ON o.schema_id = s.schema_id WHERE o.name LIKE 'sprn6257%' AND o.type IN ('C', 'F', 'PK', 'UQ') ORDER BY 1, 2;
+GO
+~~START~~
+varchar#!#varchar#!#char
+dbo#!#sprn6257_t_ck2#!#C 
+dbo#!#sprn6257_t_pk2#!#PK
+dbo#!#sprn6257_t_uq3#!#UQ
+dbo#!#sprn6257_tf_fk2#!#F 
+sprn6257_own#!#sprn6257_o_ck3#!#C 
+sprn6257_own#!#sprn6257_o_pk4#!#PK
+~~END~~
+
+SELECT name FROM sys.indexes WHERE object_id IN (OBJECT_ID('dbo.sprn6257_t'), OBJECT_ID('sprn6257_own.sprn6257_o')) AND name IS NOT NULL ORDER BY 1;
+GO
+~~START~~
+varchar
+sprn6257_o_pk4
+sprn6257_t_pk2
+sprn6257_t_uq3
+~~END~~
+
+-- a constraint renamed from the PostgreSQL endpoint loses its long T-SQL name
+CREATE TABLE dbo.sprn6257_pg (a INT CONSTRAINT sprn6257_pg_ck_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx CHECK (a > 0));
+GO
+SELECT name FROM sys.check_constraints WHERE parent_object_id = OBJECT_ID('dbo.sprn6257_pg');
+GO
+~~START~~
+varchar
+sprn6257_pg_ck_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+~~END~~
+
+
+-- psql
+CREATE TEMP TABLE sprn6257_pgname AS
+SELECT c.conrelid::regclass AS rel, c.conname FROM pg_constraint c
+JOIN sys.babelfish_namespace_ext e ON e.nspname = c.connamespace::regnamespace::name
+JOIN sys.babelfish_sysdatabases d ON d.dbid = e.dbid
+WHERE d.name = 'sprn6257_db' AND e.orig_name = 'dbo' AND c.conrelid::regclass::text LIKE '%sprn6257_pg';
+GO
+~~ROW COUNT: 1~~
+
+DO $$ BEGIN EXECUTE (SELECT format('ALTER TABLE %s RENAME CONSTRAINT %I TO sprn6257_pg_short', rel, conname) FROM sprn6257_pgname); END $$;
+GO
+SELECT COUNT(*) FROM sys.babelfish_identifier_mapping WHERE parent_name = 'sprn6257_pg';
+GO
+~~START~~
+int8
+0
+~~END~~
+
+-- back to the old physical name: the old T-SQL name does not come back
+DO $$ BEGIN EXECUTE (SELECT format('ALTER TABLE %s RENAME CONSTRAINT sprn6257_pg_short TO %I', rel, conname) FROM sprn6257_pgname); END $$;
+GO
+SELECT octet_length(c.conname) FROM pg_constraint c JOIN sprn6257_pgname p ON c.conrelid = p.rel::oid;
+GO
+~~START~~
+int4
+63
+~~END~~
+
+
+-- tsql
+SELECT LEN(name) FROM sys.check_constraints WHERE parent_object_id = OBJECT_ID('dbo.sprn6257_pg');
+GO
+~~START~~
+int
+63
+~~END~~
+
+-- a long PRIMARY KEY renamed with RENAME CONSTRAINT, and a long UNIQUE renamed
+-- through its index, from the PostgreSQL endpoint: sys.key_constraints and
+-- sys.indexes both show the new physical name
+CREATE TABLE dbo.sprn6257_pk (a INT CONSTRAINT sprn6257_pk_kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk PRIMARY KEY, b INT CONSTRAINT sprn6257_uq_uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu UNIQUE);
+GO
+SELECT 'kc', LEN(name) FROM sys.key_constraints WHERE parent_object_id = OBJECT_ID('dbo.sprn6257_pk') UNION ALL SELECT 'ix', LEN(name) FROM sys.indexes WHERE object_id = OBJECT_ID('dbo.sprn6257_pk') AND name IS NOT NULL ORDER BY 1, 2;
+GO
+~~START~~
+varchar#!#int
+ix#!#72
+ix#!#72
+kc#!#72
+kc#!#72
+~~END~~
+
+
+-- psql
+CREATE TEMP TABLE sprn6257_pkname AS
+SELECT c.conrelid::regclass AS rel, n.nspname AS nsp, c.conname, c.contype FROM pg_constraint c
+JOIN pg_namespace n ON n.oid = c.connamespace
+JOIN sys.babelfish_namespace_ext e ON e.nspname = n.nspname
+JOIN sys.babelfish_sysdatabases d ON d.dbid = e.dbid
+WHERE d.name = 'sprn6257_db' AND e.orig_name = 'dbo' AND c.conrelid::regclass::text LIKE '%sprn6257_pk' AND c.contype IN ('p', 'u');
+GO
+~~ROW COUNT: 2~~
+
+DO $$ BEGIN EXECUTE (SELECT format('ALTER TABLE %s RENAME CONSTRAINT %I TO sprn6257_pk_short', rel, conname) FROM sprn6257_pkname WHERE contype = 'p'); END $$;
+GO
+DO $$ BEGIN EXECUTE (SELECT format('ALTER INDEX %I.%I RENAME TO sprn6257_uq_short', nsp, conname) FROM sprn6257_pkname WHERE contype = 'u'); END $$;
+GO
+SELECT COUNT(*) FROM sys.babelfish_identifier_mapping WHERE parent_name = 'sprn6257_pk';
+GO
+~~START~~
+int8
+0
+~~END~~
+
+
+-- tsql
+-- a long PRIMARY KEY renamed from the PostgreSQL endpoint with ALTER TABLE
+-- ... RENAME TO on its index: the stored long name is dropped as well
+CREATE TABLE dbo.sprn6257_pk2 (a INT CONSTRAINT sprn6257_pk2_kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk PRIMARY KEY);
+GO
+SELECT 'kc', LEN(name) FROM sys.key_constraints WHERE parent_object_id = OBJECT_ID('dbo.sprn6257_pk2') UNION ALL SELECT 'ix', LEN(name) FROM sys.indexes WHERE object_id = OBJECT_ID('dbo.sprn6257_pk2') AND name IS NOT NULL ORDER BY 1, 2;
+GO
+~~START~~
+varchar#!#int
+ix#!#73
+kc#!#73
+~~END~~
+
+
+-- psql
+DO $$ BEGIN EXECUTE (SELECT format('ALTER TABLE %I.%I RENAME TO sprn6257_pk2_short', n.nspname, c.conname) FROM pg_constraint c
+JOIN pg_namespace n ON n.oid = c.connamespace
+JOIN sys.babelfish_namespace_ext e ON e.nspname = n.nspname
+JOIN sys.babelfish_sysdatabases d ON d.dbid = e.dbid
+WHERE d.name = 'sprn6257_db' AND e.orig_name = 'dbo' AND c.conrelid::regclass::text LIKE '%sprn6257_pk2' AND c.contype = 'p'); END $$;
+GO
+SELECT COUNT(*) FROM sys.babelfish_identifier_mapping WHERE parent_name = 'sprn6257_pk2';
+GO
+~~START~~
+int8
+0
+~~END~~
+
+
+-- tsql
+SELECT 'kc', name FROM sys.key_constraints WHERE parent_object_id = OBJECT_ID('dbo.sprn6257_pk2') UNION ALL SELECT 'ix', name FROM sys.indexes WHERE object_id = OBJECT_ID('dbo.sprn6257_pk2') AND name IS NOT NULL ORDER BY 1, 2;
+GO
+~~START~~
+varchar#!#varchar
+ix#!#sprn6257_pk2_short
+kc#!#sprn6257_pk2_short
+~~END~~
+
+DROP TABLE dbo.sprn6257_pk2;
+GO
+
+-- a partitioned table, renamed with ALTER INDEX: the rename succeeds and the
+-- long-name row is dropped; sys.indexes keeps the T-SQL name, since the
+-- stored original name of a partitioned index cannot be reset from the
+-- PostgreSQL endpoint
+CREATE PARTITION FUNCTION sprn6257_pk3_pf (INT) AS RANGE RIGHT FOR VALUES (10);
+GO
+CREATE PARTITION SCHEME sprn6257_pk3_ps AS PARTITION sprn6257_pk3_pf ALL TO ([PRIMARY]);
+GO
+CREATE TABLE dbo.sprn6257_pk3 (a INT CONSTRAINT sprn6257_pk3_kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk PRIMARY KEY) ON sprn6257_pk3_ps (a);
+GO
+SELECT COUNT(*) FROM sys.key_constraints WHERE parent_object_id = OBJECT_ID('dbo.sprn6257_pk3') AND LEN(name) = 73;
+GO
+~~START~~
+int
+1
+~~END~~
+
+
+-- psql
+SELECT COUNT(*) FROM sys.babelfish_identifier_mapping WHERE parent_name = 'sprn6257_pk3';
+GO
+~~START~~
+int8
+1
+~~END~~
+
+DO $$ BEGIN EXECUTE (SELECT format('ALTER INDEX %I.%I RENAME TO sprn6257_pk3_short', n.nspname, c.conname) FROM pg_constraint c
+JOIN pg_namespace n ON n.oid = c.connamespace
+JOIN sys.babelfish_namespace_ext e ON e.nspname = n.nspname
+JOIN sys.babelfish_sysdatabases d ON d.dbid = e.dbid
+WHERE d.name = 'sprn6257_db' AND e.orig_name = 'dbo' AND c.conrelid::regclass::text LIKE '%sprn6257_pk3' AND c.contype = 'p'); END $$;
+GO
+SELECT COUNT(*) FROM sys.babelfish_identifier_mapping WHERE parent_name = 'sprn6257_pk3';
+GO
+~~START~~
+int8
+0
+~~END~~
+
+DO $$ BEGIN EXECUTE (SELECT format('ALTER TABLE %s RENAME CONSTRAINT sprn6257_pk3_short TO sprn6257_pk3_short2', c.conrelid::regclass) FROM pg_constraint c
+JOIN pg_namespace n ON n.oid = c.connamespace
+JOIN sys.babelfish_namespace_ext e ON e.nspname = n.nspname
+JOIN sys.babelfish_sysdatabases d ON d.dbid = e.dbid
+WHERE d.name = 'sprn6257_db' AND e.orig_name = 'dbo' AND c.conname = 'sprn6257_pk3_short'); END $$;
+GO
+
+-- tsql
+SELECT 'kc', name FROM sys.key_constraints WHERE parent_object_id = OBJECT_ID('dbo.sprn6257_pk3') UNION ALL SELECT 'ix', name FROM sys.indexes WHERE object_id = OBJECT_ID('dbo.sprn6257_pk3') AND name IS NOT NULL ORDER BY 1, 2;
+GO
+~~START~~
+varchar#!#varchar
+ix#!#sprn6257_pk3_kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+kc#!#sprn6257_pk3_short2
+~~END~~
+
+DROP TABLE dbo.sprn6257_pk3;
+GO
+DROP PARTITION SCHEME sprn6257_pk3_ps;
+GO
+DROP PARTITION FUNCTION sprn6257_pk3_pf;
+GO
+
+-- sp_fkeys lists a FOREIGN KEY of a partitioned table, and one referencing a
+-- partitioned table, once, as the catalog views do (no partition copies)
+CREATE PARTITION FUNCTION sprn6257_fk4_pf (INT) AS RANGE RIGHT FOR VALUES (10);
+GO
+CREATE PARTITION SCHEME sprn6257_fk4_ps AS PARTITION sprn6257_fk4_pf ALL TO ([PRIMARY]);
+GO
+CREATE TABLE dbo.sprn6257_fk4_p (a INT CONSTRAINT sprn6257_fk4_pk PRIMARY KEY);
+GO
+CREATE TABLE dbo.sprn6257_fk4_pp (a INT CONSTRAINT sprn6257_fk4_ppk PRIMARY KEY) ON sprn6257_fk4_ps (a);
+GO
+CREATE TABLE dbo.sprn6257_fk4_c (a INT CONSTRAINT sprn6257_fk4_cfk REFERENCES dbo.sprn6257_fk4_p (a)) ON sprn6257_fk4_ps (a);
+GO
+CREATE TABLE dbo.sprn6257_fk4_r (a INT CONSTRAINT sprn6257_fk4_rfk REFERENCES dbo.sprn6257_fk4_pp (a));
+GO
+EXEC sp_fkeys @fktable_name = 'sprn6257_fk4_c';
+GO
+~~START~~
+varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#smallint#!#smallint#!#smallint#!#varchar#!#varchar#!#smallint
+sprn6257_db#!#dbo#!#sprn6257_fk4_p#!#a#!#sprn6257_db#!#dbo#!#sprn6257_fk4_c#!#a#!#1#!#1#!#1#!#sprn6257_fk4_cfk#!#sprn6257_fk4_pk#!#7
+~~END~~
+
+EXEC sp_fkeys @pktable_name = 'sprn6257_fk4_p';
+GO
+~~START~~
+varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#smallint#!#smallint#!#smallint#!#varchar#!#varchar#!#smallint
+sprn6257_db#!#dbo#!#sprn6257_fk4_p#!#a#!#sprn6257_db#!#dbo#!#sprn6257_fk4_c#!#a#!#1#!#1#!#1#!#sprn6257_fk4_cfk#!#sprn6257_fk4_pk#!#7
+~~END~~
+
+EXEC sp_fkeys @pktable_name = 'sprn6257_fk4_pp';
+GO
+~~START~~
+varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#smallint#!#smallint#!#smallint#!#varchar#!#varchar#!#smallint
+sprn6257_db#!#dbo#!#sprn6257_fk4_pp#!#a#!#sprn6257_db#!#dbo#!#sprn6257_fk4_r#!#a#!#1#!#1#!#1#!#sprn6257_fk4_rfk#!#sprn6257_fk4_ppk#!#7
+~~END~~
+
+EXEC sp_fkeys @fktable_name = 'sprn6257_fk4_r';
+GO
+~~START~~
+varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#smallint#!#smallint#!#smallint#!#varchar#!#varchar#!#smallint
+sprn6257_db#!#dbo#!#sprn6257_fk4_pp#!#a#!#sprn6257_db#!#dbo#!#sprn6257_fk4_r#!#a#!#1#!#1#!#1#!#sprn6257_fk4_rfk#!#sprn6257_fk4_ppk#!#7
+~~END~~
+
+SELECT name FROM sys.foreign_keys WHERE parent_object_id IN (OBJECT_ID('dbo.sprn6257_fk4_c'), OBJECT_ID('dbo.sprn6257_fk4_r')) ORDER BY 1;
+GO
+~~START~~
+varchar
+sprn6257_fk4_cfk
+sprn6257_fk4_rfk
+~~END~~
+
+DROP TABLE dbo.sprn6257_fk4_r;
+GO
+DROP TABLE dbo.sprn6257_fk4_c;
+GO
+DROP TABLE dbo.sprn6257_fk4_pp;
+GO
+DROP TABLE dbo.sprn6257_fk4_p;
+GO
+DROP PARTITION SCHEME sprn6257_fk4_ps;
+GO
+DROP PARTITION FUNCTION sprn6257_fk4_pf;
+GO
+
+-- tsql
+-- an index created before Babelfish stored index names (no
+-- bbf_original_rel_name): sys.indexes shows its physical name, and sp_rename
+-- INDEX still finds it by its T-SQL name
+USE sprn6257_db;
+GO
+CREATE TABLE dbo.sprn6257_old (a INT);
+GO
+CREATE INDEX sprn6257_old_ix ON dbo.sprn6257_old (a);
+GO
+
+-- psql
+UPDATE pg_class SET reloptions = NULL WHERE oid = (
+SELECT i.indexrelid FROM pg_index i JOIN pg_class t ON t.oid = i.indrelid
+JOIN pg_namespace n ON n.oid = t.relnamespace
+JOIN sys.babelfish_namespace_ext e ON e.nspname = n.nspname
+JOIN sys.babelfish_sysdatabases d ON d.dbid = e.dbid
+WHERE d.name = 'sprn6257_db' AND e.orig_name = 'dbo' AND t.relname = 'sprn6257_old');
+GO
+~~ROW COUNT: 1~~
+
+
+-- tsql
+USE sprn6257_db;
+GO
+SELECT CASE WHEN name LIKE 'sprn6257_old_ix_%' THEN 'physical' ELSE name END AS shown FROM sys.indexes WHERE object_id = OBJECT_ID('dbo.sprn6257_old') AND name IS NOT NULL;
+GO
+~~START~~
+varchar
+physical
+~~END~~
+
+EXEC sp_rename 'dbo.sprn6257_old.sprn6257_old_ix', 'sprn6257_old_ix2', 'INDEX';
+GO
+SELECT name FROM sys.indexes WHERE object_id = OBJECT_ID('dbo.sprn6257_old') AND name IS NOT NULL;
+GO
+~~START~~
+varchar
+sprn6257_old_ix2
+~~END~~
+
+DROP TABLE dbo.sprn6257_old;
+GO
+
+-- tsql
+-- DEFAULT constraints follow the same rules
+USE sprn6257_db;
+GO
+CREATE TABLE dbo.sprn6257_dt (a INT CONSTRAINT sprn6257_dt_df DEFAULT 0, b INT CONSTRAINT sprn6257_dt_df2 DEFAULT 0, c INT);
+GO
+CREATE TABLE sprn6257_own.sprn6257_do (a INT CONSTRAINT sprn6257_do_df DEFAULT 0);
+GO
+GRANT SELECT ON dbo.sprn6257_dt TO sprn6257_u_plain;
+GO
+
+-- tsql user=sprn6257_l_own password=12345678 database=sprn6257_db
+EXEC sp_rename 'sprn6257_own.sprn6257_do_df', 'sprn6257_do_df2', 'OBJECT';
+GO
+EXEC sp_rename 'dbo.sprn6257_dt_df', 'sprn6257_x', 'OBJECT';
+GO
+~~ERROR (Code: 15248)~~
+
+~~ERROR (Message: Either the parameter @objname is ambiguous or the claimed @objtype (OBJECT) is wrong.)~~
+
+
+-- tsql user=sprn6257_l_dbo password=12345678 database=sprn6257_db
+EXEC sp_rename 'dbo.sprn6257_dt_df', 'sprn6257_dt_dfa', 'OBJECT';
+GO
+
+-- tsql user=sprn6257_l_ddl password=12345678 database=sprn6257_db
+EXEC sp_rename 'sprn6257_own.sprn6257_do_df2', 'sprn6257_do_df3', 'OBJECT';
+GO
+
+-- tsql user=sprn6257_l_plain password=12345678 database=sprn6257_db
+EXEC sp_rename 'dbo.sprn6257_dt_dfa', 'sprn6257_x', 'OBJECT';
+GO
+~~ERROR (Code: 297)~~
+
+~~ERROR (Message: The user does not have permission to perform this action.)~~
+
+
+-- tsql user=sprn6257_l_other password=12345678 database=sprn6257_db
+EXEC sp_rename 'dbo.sprn6257_dt_df2', 'sprn6257_x', 'OBJECT';
+GO
+~~ERROR (Code: 15248)~~
+
+~~ERROR (Message: Either the parameter @objname is ambiguous or the claimed @objtype (OBJECT) is wrong.)~~
+
+EXEC sys.babelfish_sp_rename_internal 'sprn6257_do_df3', 'sprn6257_x', 'sprn6257_own', 'D';
+GO
+~~ERROR (Code: 15248)~~
+
+~~ERROR (Message: Either the parameter @objname is ambiguous or the claimed @objtype (OBJECT) is wrong.)~~
+
+
+-- psql
+-- a DEFAULT added from the PostgreSQL endpoint has no stored name; it is
+-- renamed by the name sys.default_constraints shows for it
+DO $$ BEGIN EXECUTE (SELECT format('ALTER TABLE %I.sprn6257_dt ALTER COLUMN c SET DEFAULT 9', e.nspname)
+  FROM sys.babelfish_namespace_ext e JOIN sys.babelfish_sysdatabases d ON d.dbid = e.dbid
+  WHERE d.name = 'sprn6257_db' AND e.orig_name = 'dbo'); END $$;
+GO
+
+-- tsql
+USE sprn6257_db;
+GO
+SELECT CASE WHEN name LIKE 'DF[_]sprn6257[_]dt[_]%' THEN 'generated' ELSE name END AS name, is_system_named FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('dbo.sprn6257_dt') AND COL_NAME(parent_object_id, parent_column_id) = 'c';
+GO
+~~START~~
+varchar#!#bit
+generated#!#1
+~~END~~
+
+DECLARE @n sys.sysname = (SELECT name FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('dbo.sprn6257_dt') AND COL_NAME(parent_object_id, parent_column_id) = 'c');
+EXEC sp_rename @n, 'sprn6257_dt_cdf', 'OBJECT';
+GO
+SELECT s.name, o.name, o.type FROM sys.objects o JOIN sys.schemas s ON o.schema_id = s.schema_id WHERE o.name LIKE 'sprn6257%' AND o.type = 'D' ORDER BY 1, 2;
+GO
+~~START~~
+varchar#!#varchar#!#char
+dbo#!#sprn6257_dt_cdf#!#D 
+dbo#!#sprn6257_dt_df2#!#D 
+dbo#!#sprn6257_dt_dfa#!#D 
+sprn6257_own#!#sprn6257_do_df3#!#D 
+~~END~~
+
+ALTER TABLE dbo.sprn6257_dt DROP CONSTRAINT sprn6257_dt_cdf;
+GO
+
+-- psql
+-- a default added from the PostgreSQL endpoint keeps its shown name in use:
+-- no other object may take it
+DO $$ BEGIN EXECUTE (SELECT format('ALTER TABLE %I.sprn6257_dt ALTER COLUMN c SET DEFAULT 8', e.nspname)
+  FROM sys.babelfish_namespace_ext e JOIN sys.babelfish_sysdatabases d ON d.dbid = e.dbid
+  WHERE d.name = 'sprn6257_db' AND e.orig_name = 'dbo'); END $$;
+GO
+-- and a default on a view, which sys.default_constraints does not show
+DO $$ BEGIN EXECUTE (SELECT format('CREATE VIEW %I.sprn6257_dv AS SELECT 1 AS a', e.nspname)
+  FROM sys.babelfish_namespace_ext e JOIN sys.babelfish_sysdatabases d ON d.dbid = e.dbid
+  WHERE d.name = 'sprn6257_db' AND e.orig_name = 'dbo'); END $$;
+GO
+DO $$ BEGIN EXECUTE (SELECT format('ALTER VIEW %I.sprn6257_dv ALTER COLUMN a SET DEFAULT 1', e.nspname)
+  FROM sys.babelfish_namespace_ext e JOIN sys.babelfish_sysdatabases d ON d.dbid = e.dbid
+  WHERE d.name = 'sprn6257_db' AND e.orig_name = 'dbo'); END $$;
+GO
+
+-- tsql
+USE sprn6257_db;
+GO
+DECLARE @n sys.sysname = (SELECT name FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('dbo.sprn6257_dt') AND COL_NAME(parent_object_id, parent_column_id) = 'c');
+BEGIN TRY
+    EXEC sp_rename 'dbo.sprn6257_dt_dfa', @n, 'OBJECT';
+END TRY
+BEGIN CATCH
+    SELECT ERROR_NUMBER() AS err;
+END CATCH
+GO
+~~START~~
+int
+15335
+~~END~~
+
+-- a case-only rename of a generated name makes it user-given
+DECLARE @n sys.sysname = (SELECT UPPER(name) FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('dbo.sprn6257_dt') AND COL_NAME(parent_object_id, parent_column_id) = 'c');
+EXEC sp_rename @n, @n, 'OBJECT';
+GO
+SELECT CASE WHEN name LIKE 'df[_]sprn6257[_]dt[_]%' THEN 'generated name' ELSE name END AS name, is_system_named FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('dbo.sprn6257_dt') AND COL_NAME(parent_object_id, parent_column_id) = 'c';
+GO
+~~START~~
+varchar#!#bit
+generated name#!#0
+~~END~~
+
+-- a direct call with a name longer than 128 characters: the parameter type refuses it
+EXEC sys.babelfish_sp_rename_internal 'sprn6257_dt_dfa', 'sprn6257_ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', 'dbo', 'D';
+GO
+~~ERROR (Code: 8152)~~
+
+~~ERROR (Message: value too long for type character varying(128))~~
+
+EXEC sys.babelfish_sp_rename_internal 'sprn6257_t_ck2', 'sprn6257_ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', 'dbo', 'C';
+GO
+~~ERROR (Code: 8152)~~
+
+~~ERROR (Message: value too long for type character varying(128))~~
+
+-- a column privilege only: 297, as for a table privilege
+GRANT SELECT (a) ON dbo.sprn6257_dt TO sprn6257_u_other;
+GO
+
+-- tsql user=sprn6257_l_other password=12345678 database=sprn6257_db
+EXEC sp_rename 'dbo.sprn6257_dt_dfa', 'sprn6257_x', 'OBJECT';
+GO
+~~ERROR (Code: 297)~~
+
+~~ERROR (Message: The user does not have permission to perform this action.)~~
+
+
+-- tsql
+USE sprn6257_db;
+GO
+-- the view's default answers to no name
+DECLARE @n sys.sysname = (SELECT 'DF_sprn6257_dv_' + CAST(d.oid AS sys.varchar(20)) FROM pg_catalog.pg_attrdef d JOIN pg_catalog.pg_class c ON c.oid = d.adrelid WHERE c.relname = 'sprn6257_dv' AND c.relnamespace = SCHEMA_ID('dbo'));
+SELECT CASE WHEN @n IS NULL THEN 'no default' ELSE 'view default' END AS found;
+EXEC sys.babelfish_sp_rename_internal @n, 'sprn6257_dv_df', 'dbo', 'D';
+GO
+~~START~~
+varchar
+view default
+~~END~~
+
+~~ERROR (Code: 15248)~~
+
+~~ERROR (Message: Either the parameter @objname is ambiguous or the claimed @objtype (OBJECT) is wrong.)~~
+
+DROP VIEW dbo.sprn6257_dv;
+GO
+DROP TABLE dbo.sprn6257_dt;
+GO
+DROP TABLE sprn6257_own.sprn6257_do;
+GO
+
+-- tsql
+USE sprn6257_db;
+GO
+-- the same CHECK name on two tables, which CREATE allows
+CREATE TABLE dbo.sprn6257_dupa (c INT CONSTRAINT sprn6257_dup_ck CHECK (c > 0));
+GO
+CREATE TABLE dbo.sprn6257_dupb (c INT CONSTRAINT sprn6257_dup_ck CHECK (c > 1));
+GO
+GRANT SELECT ON dbo.sprn6257_dupa TO sprn6257_u_plain;
+GO
+CREATE TABLE dbo.sprn6257_nr (a INT, b INT);
+GO
+CREATE INDEX sprn6257_nr_ix ON dbo.sprn6257_nr (b);
+GO
+
+-- tsql user=sprn6257_l_other password=12345678 database=sprn6257_db
+-- a direct call by a user with no rights on either table: 15248, not "multiple objects"
+EXEC sys.babelfish_sp_rename_internal 'sprn6257_dup_ck', 'sprn6257_x', 'dbo', 'C';
+GO
+~~ERROR (Code: 15248)~~
+
+~~ERROR (Message: Either the parameter @objname is ambiguous or the claimed @objtype (OBJECT) is wrong.)~~
+
+-- no rights on the table: the same 15248 whether or not the column or index exists
+EXEC sp_rename 'dbo.sprn6257_nr.b', 'sprn6257_x', 'COLUMN';
+GO
+~~ERROR (Code: 15248)~~
+
+~~ERROR (Message: Either the parameter @objname is ambiguous or the claimed @objtype (COLUMN) is wrong.)~~
+
+EXEC sp_rename 'dbo.sprn6257_nr.nosuch', 'sprn6257_x', 'COLUMN';
+GO
+~~ERROR (Code: 15248)~~
+
+~~ERROR (Message: Either the parameter @objname is ambiguous or the claimed @objtype (COLUMN) is wrong.)~~
+
+EXEC sp_rename 'dbo.sprn6257_nr.sprn6257_nr_ix', 'sprn6257_x', 'INDEX';
+GO
+~~ERROR (Code: 15248)~~
+
+~~ERROR (Message: Either the parameter @objname is ambiguous or the claimed @objtype (INDEX) is wrong.)~~
+
+EXEC sp_rename 'dbo.sprn6257_nr.nosuch_ix', 'sprn6257_x', 'INDEX';
+GO
+~~ERROR (Code: 15248)~~
+
+~~ERROR (Message: Either the parameter @objname is ambiguous or the claimed @objtype (INDEX) is wrong.)~~
+
+-- and with no @objtype, the same 15225 either way
+EXEC sp_rename 'dbo.sprn6257_nr.b', 'sprn6257_x';
+GO
+~~ERROR (Code: 15225)~~
+
+~~ERROR (Message: No item by the name of 'dbo.sprn6257_nr.b' could be found in the current database 'sprn6257_db', given that @itemtype was input as '(null)'.)~~
+
+EXEC sp_rename 'dbo.sprn6257_nr.nosuch', 'sprn6257_x';
+GO
+~~ERROR (Code: 15225)~~
+
+~~ERROR (Message: No item by the name of 'dbo.sprn6257_nr.nosuch' could be found in the current database 'sprn6257_db', given that @itemtype was input as '(null)'.)~~
+
+
+-- tsql user=sprn6257_l_plain password=12345678 database=sprn6257_db
+-- a privilege on one of the two tables only: still 15248
+EXEC sys.babelfish_sp_rename_internal 'sprn6257_dup_ck', 'sprn6257_x', 'dbo', 'C';
+GO
+~~ERROR (Code: 15248)~~
+
+~~ERROR (Message: Either the parameter @objname is ambiguous or the claimed @objtype (OBJECT) is wrong.)~~
+
+
+-- tsql
+-- with rights on both tables: "multiple objects"
+EXEC sys.babelfish_sp_rename_internal 'sprn6257_dup_ck', 'sprn6257_x', 'dbo', 'C';
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: There are multiple objects with the given @objname.)~~
+
+SELECT name FROM sys.columns WHERE object_id = OBJECT_ID('dbo.sprn6257_nr') ORDER BY name;
+GO
+~~START~~
+varchar
+a
+b
+~~END~~
+
+DROP TABLE dbo.sprn6257_nr;
+GO
+DROP TABLE dbo.sprn6257_dupa;
+GO
+DROP TABLE dbo.sprn6257_dupb;
+GO
+
+-- tsql
+SELECT 'kc', name FROM sys.key_constraints WHERE parent_object_id = OBJECT_ID('dbo.sprn6257_pk') UNION ALL SELECT 'ix', name FROM sys.indexes WHERE object_id = OBJECT_ID('dbo.sprn6257_pk') AND name IS NOT NULL ORDER BY 1, 2;
+GO
+~~START~~
+varchar#!#varchar
+ix#!#sprn6257_pk_short
+ix#!#sprn6257_uq_short
+kc#!#sprn6257_pk_short
+kc#!#sprn6257_uq_short
+~~END~~
+
+DROP TABLE dbo.sprn6257_pk;
+GO
+DROP TABLE dbo.sprn6257_pg;
+GO
+DROP TABLE dbo.sprn6257_tf;
+GO
+DROP TABLE dbo.sprn6257_t;
+GO
+DROP TABLE sprn6257_own.sprn6257_o;
+GO
+DROP SCHEMA sprn6257_own;
+GO
+DROP SCHEMA sprn6257_other;
+GO
+USE master;
+GO
+
+-- psql
+-- terminate the test logins' sessions before dropping them
+SELECT pg_terminate_backend(pid) FROM pg_stat_get_activity(NULL)
+WHERE sys.suser_name(usesysid) LIKE 'sprn6257_l_%' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
+GO
+~~START~~
+bool
+t
+t
+t
+t
+t
+~~END~~
+
+SELECT pg_sleep(1);
+GO
+~~START~~
+void
+
+~~END~~
+
+
+-- tsql
+DROP DATABASE sprn6257_db;
+GO
+DROP LOGIN sprn6257_l_own;
+GO
+DROP LOGIN sprn6257_l_other;
+GO
+DROP LOGIN sprn6257_l_plain;
+GO
+DROP LOGIN sprn6257_l_dbo;
+GO
+DROP LOGIN sprn6257_l_ddl;
+GO

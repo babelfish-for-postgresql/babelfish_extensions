@@ -197,6 +197,15 @@ XX000#!#The table-valued parameter "%s" must be declared with the READONLY optio
 42704#!#trigger "%s" does not exist#!##!#3701
 42704#!#trigger "%s" for table "%s" does not exist#!##!#4920
 42710#!#type "%s" already exists#!##!#219
+42710#!#There is already an object named '%s' in the database.#!##!#2714
+42710#!#Error: The new name '%s' is already in use as a %s name and would cause a duplicate that is not permitted.#!##!#15335
+42704#!#Either the parameter @objname is ambiguous or the claimed @objtype (%s) is wrong.#!##!#15248
+42704#!#No item by the name of '%s' could be found in the current database '%s', given that @itemtype was input as '%s'.#!##!#15225
+22004#!#Error: The input parameter 'OldName' is not allowed to be null.#!##!#15223
+42501#!#The user does not have permission to perform this action.#!##!#297
+55P03#!#Lock request time out period exceeded.#!##!#1222
+42602#!#Syntax error parsing SQL identifier '%s'.#!##!#15253
+0A000#!#Error: The qualified @oldname references a database (%s) other than the current database.#!##!#15333
 23503#!#update or delete on table "%s" violates foreign key constraint "%s" on table "%s"#!##!#547
 22001#!#value too long for type character(%d)#!##!#8152
 22001#!#value too long for type character varying(%d)#!##!#8152

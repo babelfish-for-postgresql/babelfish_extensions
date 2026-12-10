@@ -2720,9 +2720,9 @@ GO
 -- will not list child objects
 EXEC sp_rename '363863941f079adaa9aa733200e57c9f_partition_2', 'xyz2', 'OBJECT'
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 15248)~~
 
-~~ERROR (Message: There is no object with the given @objname.)~~
+~~ERROR (Message: Either the parameter @objname is ambiguous or the claimed @objtype (OBJECT) is wrong.)~~
 
 
 --------------------------------------------------------------------

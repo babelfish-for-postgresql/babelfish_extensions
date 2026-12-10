@@ -174,6 +174,15 @@ XX000 ERRCODE_INTERNAL_ERROR	"The table-valued parameter \"%s\" must be declared
 42704 ERRCODE_UNDEFINED_OBJECT	"trigger \"%s\" does not exist"	SQL_ERROR_3701	11
 42704 ERRCODE_UNDEFINED_OBJECT	"trigger \"%s\" for table \"%s\" does not exist" SQL_ERROR_4920	16
 42710 ERRCODE_DUPLICATE_OBJECT	"type \"%s\" already exists"	SQL_ERROR_219 16
+42710 ERRCODE_DUPLICATE_OBJECT	"There is already an object named '%s' in the database."	SQL_ERROR_2714	16
+42710 ERRCODE_DUPLICATE_OBJECT	"Error: The new name '%s' is already in use as a %s name and would cause a duplicate that is not permitted."	SQL_ERROR_15335	11
+42704 ERRCODE_UNDEFINED_OBJECT	"Either the parameter @objname is ambiguous or the claimed @objtype (%s) is wrong."	SQL_ERROR_15248	11
+42704 ERRCODE_UNDEFINED_OBJECT	"No item by the name of '%s' could be found in the current database '%s', given that @itemtype was input as '%s'."	SQL_ERROR_15225	11
+22004 ERRCODE_NULL_VALUE_NOT_ALLOWED	"Error: The input parameter 'OldName' is not allowed to be null."	SQL_ERROR_15223	11
+42501 ERRCODE_INSUFFICIENT_PRIVILEGE	"The user does not have permission to perform this action."	SQL_ERROR_297	16
+55P03 ERRCODE_LOCK_NOT_AVAILABLE	"Lock request time out period exceeded."	SQL_ERROR_1222	16
+42602 ERRCODE_INVALID_NAME	"Syntax error parsing SQL identifier '%s'."	SQL_ERROR_15253	11
+0A000 ERRCODE_FEATURE_NOT_SUPPORTED	"Error: The qualified @oldname references a database (%s) other than the current database."	SQL_ERROR_15333	11
 23503 ERRCODE_FOREIGN_KEY_VIOLATION	"update or delete on table \"%s\" violates foreign key constraint \"%s\" on table \"%s\""	SQL_ERROR_547	16
 22001 ERRCODE_STRING_DATA_RIGHT_TRUNCATION	"value too long for type character(%d)"	SQL_ERROR_8152	16
 22001 ERRCODE_STRING_DATA_RIGHT_TRUNCATION	"value too long for type character varying(%d)"	SQL_ERROR_8152	16

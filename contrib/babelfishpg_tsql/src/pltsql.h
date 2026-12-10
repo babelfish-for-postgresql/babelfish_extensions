@@ -2375,7 +2375,8 @@ typedef enum BbfIdentMappingObjType
 	BBF_IDENT_CONSTRAINT,		/* pg_constraint */
 	BBF_IDENT_SEQUENCE,			/* pg_class      */
 	BBF_IDENT_TYPE,				/* pg_type       */
-	BBF_IDENT_PARAMETER			/* pg_proc       */
+	BBF_IDENT_PARAMETER,		/* pg_proc       */
+	BBF_IDENT_DEFAULT			/* pg_attrdef, keyed by column name */
 } BbfIdentMappingObjType;
 
 extern Oid	get_bbf_ident_mapping_oid(void);
@@ -2405,6 +2406,38 @@ extern void update_bbf_ident_mapping_nspname(const char *old_nspname,
 extern void clean_up_bbf_ident_mapping(const char *nspname);
 extern void clean_up_bbf_ident_mapping_for_db(int16 dbid);
 extern const char *skip_collist_separators(const char *p);
+extern void store_default_constraint_name(Oid relid, const char *attname,
+										  const char *conname);
+extern void store_default_constraint_original_name(Oid relid,
+												   const char *conname,
+												   int location,
+												   const char *queryString);
+extern char *lookup_default_constraint_column(Oid relid, const char *conname);
+extern void store_generated_default_names(Oid relid);
+extern Oid	lookup_default_constraint_oid(const char *key, Oid nspoid,
+										  Oid user_id);
+extern char *default_constraint_name_by_oid(Oid attrdef_oid, Oid *nspoid);
+extern void check_constraint_name_not_default(Oid relid, const char *conname);
+extern void forget_default_constraint_names(Oid relid);
+extern void forget_dropped_default_names(Oid classId, Oid objectId, int subId,
+										 int dropflags);
+extern void *note_schema_rename(Node *parsetree);
+extern void rekey_renamed_schema_names(void *before);
+extern void move_default_constraint_names(Oid relid, const char *old_nspname);
+extern void delete_default_constraint_name(Oid relid, const char *attname);
+extern void rename_default_constraint_column(Oid relid, const char *old_attname,
+											 const char *new_attname);
+extern void rename_default_constraint_names(RenameStmt *stmt, Oid relid,
+											const char *old_relname);
+extern int	find_default_constraints(Oid nspoid, const char *key, Oid *relid,
+									 char **attname, List **matches);
+extern bool default_constraint_name_taken(Oid nspoid, const char *key,
+										  Oid excl_relid, const char *excl_attname);
+extern void rename_default_constraint_name(Oid relid, const char *attname,
+										   const char *new_key, const char *new_name);
+extern bool default_constraint_is_system_named(Oid relid, const char *attname);
+extern bool is_table_type_relation(Oid relid);
+extern void lock_constraint_name(Oid nspoid, const char *key);
 extern void store_table_constraint_original_names(CreateStmt *create_stmt,
 												  RangeVar *rel,
 												  const char *queryString);
@@ -2424,6 +2457,9 @@ extern char *extract_index_original_name(IndexStmt *stmt,
 										 const char *queryString);
 extern int	extract_and_strip_view_collist_loc(ViewStmt *stmt);
 extern void store_view_original_name(ViewStmt *stmt, const char *queryString);
+
+/* functions in procedures.c */
+extern void clear_key_constraint_original_name(Oid indexoid, const char *old_name);
 
 /* functions in pltsql_utils.c */
 extern char *get_original_relname(Oid relid, bool check_permission);
