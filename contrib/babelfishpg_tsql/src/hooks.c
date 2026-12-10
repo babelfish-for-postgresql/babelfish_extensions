@@ -3760,7 +3760,7 @@ bbf_object_access_hook(ObjectAccessType access, Oid classId, Oid objectId, int s
 			handle_bbf_view_binding_on_object_drop(&obj, false);
 		}
 	}
-	/* DEFAULT names of a dropped table or DEFAULT, from either endpoint */
+	/* DEFAULT names of a dropped table, column or DEFAULT, either endpoint */
 	if (access == OAT_DROP)
 	{
 		ObjectAccessDrop *drop = (ObjectAccessDrop *) arg;
