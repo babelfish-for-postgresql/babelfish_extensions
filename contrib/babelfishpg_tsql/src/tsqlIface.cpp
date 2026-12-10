@@ -1044,7 +1044,8 @@ xml_escape_attr_value(const std::string &in)
  *
  * Rejects an empty URI (after the xs:anyURI whitespace collapse), a URI with a
  * character XML does not allow (both only when the body is checked, see
- * below), an empty prefix, a prefix that is not a valid
+ * below, except a literally empty URI, which is always rejected), an empty
+ * prefix, a prefix that is not a valid
  * XML NCName, a duplicate prefix or a second DEFAULT, the reserved 'xmlns'
  * prefix, and 'xml' bound to any URI other than the xml namespace URI (or that
  * URI bound to any other prefix).
@@ -1068,7 +1069,10 @@ build_xmlnamespace_context(
 	 * is called, and during a restore. Earlier versions took a whitespace-only
 	 * URI and one with a character XML does not allow, which T-SQL rejects at
 	 * CREATE, so such a routine can only come from them. It keeps the URI as
-	 * it was written and runs as before; CREATE, ALTER and a batch reject it.
+	 * it was written and runs as before. CREATE, ALTER and a batch reject it
+	 * (a batch while check_function_bodies is on, the default). The
+	 * sp_describe_* procedures parse without the check too; they only
+	 * describe the query.
 	 */
 	bool		stored_body = !pltsql_check_syntax || babelfish_dump_restore;
 	std::set<std::string> seen_prefixes;
