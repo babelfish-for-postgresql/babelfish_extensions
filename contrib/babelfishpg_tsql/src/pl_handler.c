@@ -77,6 +77,7 @@
 #include "utils/ps_status.h"
 #include "utils/queryenvironment.h"
 #include "utils/catcache.h"
+#include "utils/regproc.h"
 #include "utils/rel.h"
 #include "utils/relcache.h"
 #include "utils/snapmgr.h"
@@ -1150,6 +1151,7 @@ pltsql_pre_parse_analyze(ParseState *pstate, RawStmt *parseTree)
 typedef struct XmlNodesColumnContext
 {
 	List	   *query_stack;	/* innermost Query first */
+	List	   *from_calls;		/* nodes() calls of the FROM lists */
 	const char *sourcetext;		/* text the locations point into, or NULL */
 	size_t		sourcelen;		/* strlen(sourcetext), or 0 */
 } XmlNodesColumnContext;
@@ -1242,10 +1244,12 @@ get_xmlnodes_column_name_internal(int varno, AttrNumber varattno, Index varlevel
 
 		if (attno <= rtfunc->funccolcount)
 		{
-			if (is_xmlnodes_call(rtfunc->funcexpr) &&
-				varattno <= list_length(rte->eref->colnames))
-				return strVal(list_nth(rte->eref->colnames, varattno - 1));
-			return NULL;
+			if (!is_xmlnodes_call(rtfunc->funcexpr))
+				return NULL;
+			/* a short alias list cannot come from the parser; still reject */
+			if (varattno > list_length(rte->eref->colnames))
+				return "";
+			return strVal(list_nth(rte->eref->colnames, varattno - 1));
 		}
 		attno -= rtfunc->funccolcount;
 	}
@@ -1622,6 +1626,21 @@ check_xmlnodes_column_walker(Node *node, XmlNodesColumnContext *ctx)
 	{
 		bool		result;
 
+		ListCell   *lc;
+
+		/* Calls of sys.bbf_xmlnodes() in FROM are the nodes() method */
+		foreach(lc, ((Query *) node)->rtable)
+		{
+			RangeTblEntry *rte = (RangeTblEntry *) lfirst(lc);
+			ListCell   *lc2;
+
+			if (rte->rtekind != RTE_FUNCTION)
+				continue;
+			foreach(lc2, rte->functions)
+				ctx->from_calls = lappend(ctx->from_calls,
+										  ((RangeTblFunction *) lfirst(lc2))->funcexpr);
+		}
+
 		ctx->query_stack = lcons(node, ctx->query_stack);
 		result = query_tree_walker((Query *) node, check_xmlnodes_column_walker,
 								   ctx, QTW_IGNORE_JOINALIASES);
@@ -1673,6 +1692,16 @@ check_xmlnodes_column_walker(Node *node, XmlNodesColumnContext *ctx)
 		int			argno = 0;
 		int			xml_argno = -2; /* not looked up yet */
 
+		/*
+		 * Outside FROM, a direct call of the function behind nodes() would
+		 * return the tagged rows themselves.  T-SQL has no such function.
+		 */
+		if (is_xmlnodes_call(node) && !list_member_ptr(ctx->from_calls, node))
+			ereport(ERROR,
+					(errcode(ERRCODE_FEATURE_NOT_SUPPORTED),
+					 errmsg("function %s can only be used through the xml nodes() method",
+							format_procedure(func->funcid))));
+
 		foreach(lc, func->args)
 		{
 			Node	   *arg = (Node *) lfirst(lc);
@@ -1703,7 +1732,7 @@ check_xmlnodes_column_walker(Node *node, XmlNodesColumnContext *ctx)
 	return expression_tree_walker(node, check_xmlnodes_column_walker, ctx);
 }
 
-/* Does the query, at any level, call sys.bbf_xmlnodes() in its FROM list? */
+/* Does the query, at any level, call sys.bbf_xmlnodes()? */
 static bool
 contains_xmlnodes_rte_walker(Node *node, void *context)
 {
@@ -1730,6 +1759,9 @@ contains_xmlnodes_rte_walker(Node *node, void *context)
 		return query_tree_walker((Query *) node, contains_xmlnodes_rte_walker, context, 0);
 	}
 
+	if (is_xmlnodes_call(node))
+		return true;
+
 	return expression_tree_walker(node, contains_xmlnodes_rte_walker, context);
 }
 
@@ -1742,7 +1774,7 @@ contains_xmlnodes_rte_walker(Node *node, void *context)
 void
 check_xmlnodes_column_usage(Query *query, const char *sourcetext)
 {
-	XmlNodesColumnContext ctx = {NIL, sourcetext, 0};
+	XmlNodesColumnContext ctx = {NIL, NIL, sourcetext, 0};
 
 	if (!contains_xmlnodes_rte_walker((Node *) query, NULL))
 		return;

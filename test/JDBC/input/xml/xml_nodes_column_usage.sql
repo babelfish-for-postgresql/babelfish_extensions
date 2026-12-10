@@ -749,7 +749,7 @@ SELECT CAST(TRY_CAST(T.C AS INT) AS VARCHAR(10)) FROM @m.nodes('/r') AS T(C)
 go
 
 -- 493 and 525 are compile errors in T-SQL: in the batch that raises them a
--- CATCH block is not taken and the batch ends; a caller of EXEC() or
+-- CATCH block is not taken and the rest of the batch is skipped; a caller of EXEC() or
 -- sp_executesql sees a statement error and goes on
 CREATE TABLE xml_nodes_col_mark (k VARCHAR(40))
 go
@@ -794,7 +794,18 @@ go
 EXEC xml_nodes_col_p3
 go
 
-SELECT k FROM xml_nodes_col_mark
+SELECT k FROM xml_nodes_col_mark ORDER BY k
+go
+
+-- Babelfish checks each statement as it runs, so unlike T-SQL, which
+-- compiles the whole batch first, statements before the error have run
+INSERT INTO xml_nodes_col_mark VALUES ('before 493 in batch')
+DECLARE @m XML = '<r/>'
+SELECT T.C FROM @m.nodes('/r') AS T(C)
+INSERT INTO xml_nodes_col_mark VALUES ('after 493 in batch')
+go
+
+SELECT k FROM xml_nodes_col_mark WHERE k LIKE '%in batch' ORDER BY k
 go
 
 -- SET XACT_ABORT ON rolls the transaction back, as in T-SQL
@@ -814,13 +825,31 @@ IF @@TRANCOUNT > 0 ROLLBACK
 SET XACT_ABORT OFF
 go
 
--- the internal function cannot be called directly from T-SQL
-DECLARE @m XML = '<r/>'
-SELECT sys.bbf_xmlnodes(@m, '/r')
+-- the internal function behind nodes() returns the same tagged rows, so a
+-- direct call outside FROM is rejected, and its column in FROM is checked
+DECLARE @m XML = '<r><i>1</i></r>'
+SELECT sys.bbf_xmlnodes('/r/i', @m) AS v
 go
 
+DECLARE @m XML = '<r><i>1</i></r>'
+SELECT CAST(bbf_xmlnodes('/r/i', @m) AS NVARCHAR(200)) AS v
+go
+
+DECLARE @m XML = '<r><i>1</i></r>'
+SELECT COUNT(*) FROM @m.nodes('/r/i') AS T(C) WHERE EXISTS (SELECT sys.bbf_xmlnodes('/r/i', @m))
+go
+
+DECLARE @m XML = '<r><i>1</i></r>'
+SELECT * FROM sys.bbf_xmlnodes('/r/i', @m) AS T(C)
+go
+
+DECLARE @m XML = '<r><i>1</i></r>'
+SELECT T.C.value('.', 'int') AS v FROM sys.bbf_xmlnodes('/r/i', @m) AS T(C)
+go
+
+-- wrong argument types fail as before
 DECLARE @m XML = '<r/>'
-SELECT * FROM sys.bbf_xmlnodes(@m, '/r') AS T(C)
+SELECT sys.bbf_xmlnodes(@m, '/r')
 go
 
 DROP PROCEDURE xml_nodes_col_p3

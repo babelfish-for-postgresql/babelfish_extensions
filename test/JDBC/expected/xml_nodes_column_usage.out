@@ -1469,7 +1469,7 @@ go
 
 
 -- 493 and 525 are compile errors in T-SQL: in the batch that raises them a
--- CATCH block is not taken and the batch ends; a caller of EXEC() or
+-- CATCH block is not taken and the rest of the batch is skipped; a caller of EXEC() or
 -- sp_executesql sees a statement error and goes on
 CREATE TABLE xml_nodes_col_mark (k VARCHAR(40))
 go
@@ -1532,13 +1532,35 @@ go
 ~~ROW COUNT: 1~~
 
 
-SELECT k FROM xml_nodes_col_mark
+SELECT k FROM xml_nodes_col_mark ORDER BY k
 go
 ~~START~~
 varchar
-exec catch 525 The column that was 
 exec batch after 525
+exec catch 525 The column that was 
 procedure after 493
+~~END~~
+
+
+-- Babelfish checks each statement as it runs, so unlike T-SQL, which
+-- compiles the whole batch first, statements before the error have run
+INSERT INTO xml_nodes_col_mark VALUES ('before 493 in batch')
+DECLARE @m XML = '<r/>'
+SELECT T.C FROM @m.nodes('/r') AS T(C)
+INSERT INTO xml_nodes_col_mark VALUES ('after 493 in batch')
+go
+~~ROW COUNT: 1~~
+
+~~ERROR (Code: 493)~~
+
+~~ERROR (Message: The column 'c' that was returned from the nodes() method cannot be used directly. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+
+
+SELECT k FROM xml_nodes_col_mark WHERE k LIKE '%in batch' ORDER BY k
+go
+~~START~~
+varchar
+before 493 in batch
 ~~END~~
 
 
@@ -1570,17 +1592,52 @@ IF @@TRANCOUNT > 0 ROLLBACK
 SET XACT_ABORT OFF
 go
 
--- the internal function cannot be called directly from T-SQL
+-- the internal function behind nodes() returns the same tagged rows, so a
+-- direct call outside FROM is rejected, and its column in FROM is checked
+DECLARE @m XML = '<r><i>1</i></r>'
+SELECT sys.bbf_xmlnodes('/r/i', @m) AS v
+go
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: function bbf_xmlnodes(text,anyelement) can only be used through the xml nodes() method)~~
+
+
+DECLARE @m XML = '<r><i>1</i></r>'
+SELECT CAST(bbf_xmlnodes('/r/i', @m) AS NVARCHAR(200)) AS v
+go
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: function bbf_xmlnodes(text,anyelement) can only be used through the xml nodes() method)~~
+
+
+DECLARE @m XML = '<r><i>1</i></r>'
+SELECT COUNT(*) FROM @m.nodes('/r/i') AS T(C) WHERE EXISTS (SELECT sys.bbf_xmlnodes('/r/i', @m))
+go
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: function bbf_xmlnodes(text,anyelement) can only be used through the xml nodes() method)~~
+
+
+DECLARE @m XML = '<r><i>1</i></r>'
+SELECT * FROM sys.bbf_xmlnodes('/r/i', @m) AS T(C)
+go
+~~ERROR (Code: 493)~~
+
+~~ERROR (Message: The column 'c' that was returned from the nodes() method cannot be used directly. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+
+
+DECLARE @m XML = '<r><i>1</i></r>'
+SELECT T.C.value('.', 'int') AS v FROM sys.bbf_xmlnodes('/r/i', @m) AS T(C)
+go
+~~START~~
+int
+1
+~~END~~
+
+
+-- wrong argument types fail as before
 DECLARE @m XML = '<r/>'
 SELECT sys.bbf_xmlnodes(@m, '/r')
-go
-~~ERROR (Code: 206)~~
-
-~~ERROR (Message: The function sys.bbf_xmlnodes is found but cannot be used. Possibly due to datatype mismatch and implicit casting is not allowed.)~~
-
-
-DECLARE @m XML = '<r/>'
-SELECT * FROM sys.bbf_xmlnodes(@m, '/r') AS T(C)
 go
 ~~ERROR (Code: 206)~~
 
