@@ -748,5 +748,86 @@ DECLARE @m XML = '<r>1</r>'
 SELECT CAST(TRY_CAST(T.C AS INT) AS VARCHAR(10)) FROM @m.nodes('/r') AS T(C)
 go
 
+-- 493 and 525 are compile errors in T-SQL: in the batch that raises them a
+-- CATCH block is not taken and the batch ends; a caller of EXEC() or
+-- sp_executesql sees a statement error and goes on
+CREATE TABLE xml_nodes_col_mark (k VARCHAR(40))
+go
+
+BEGIN TRY
+  DECLARE @m XML = '<r/>'
+  SELECT T.C FROM @m.nodes('/r') AS T(C)
+  INSERT INTO xml_nodes_col_mark VALUES ('try after 493')
+END TRY
+BEGIN CATCH
+  INSERT INTO xml_nodes_col_mark VALUES ('catch ' + CAST(ERROR_NUMBER() AS VARCHAR(10)))
+END CATCH
+INSERT INTO xml_nodes_col_mark VALUES ('batch after 493')
+go
+
+BEGIN TRY
+  DECLARE @m XML = '<r/>'
+  SELECT CAST(T.C AS NVARCHAR(10)) FROM @m.nodes('/r') AS T(C)
+END TRY
+BEGIN CATCH
+  INSERT INTO xml_nodes_col_mark VALUES ('catch ' + CAST(ERROR_NUMBER() AS VARCHAR(10)))
+END CATCH
+INSERT INTO xml_nodes_col_mark VALUES ('batch after 525')
+go
+
+BEGIN TRY
+  EXEC ('DECLARE @m XML = ''<r/>''; SELECT CAST(T.C AS NVARCHAR(10)) FROM @m.nodes(''/r'') AS T(C)')
+END TRY
+BEGIN CATCH
+  INSERT INTO xml_nodes_col_mark VALUES ('exec catch ' + CAST(ERROR_NUMBER() AS VARCHAR(10)) + ' ' + LEFT(ERROR_MESSAGE(), 20))
+END CATCH
+INSERT INTO xml_nodes_col_mark VALUES ('exec batch after 525')
+go
+
+CREATE PROCEDURE xml_nodes_col_p3 AS
+BEGIN
+  EXEC ('DECLARE @m XML = ''<r/>''; SELECT T.C FROM @m.nodes(''/r'') AS T(C)')
+  INSERT INTO xml_nodes_col_mark VALUES ('procedure after 493')
+END
+go
+
+EXEC xml_nodes_col_p3
+go
+
+SELECT k FROM xml_nodes_col_mark
+go
+
+-- SET XACT_ABORT ON rolls the transaction back, as in T-SQL
+SET XACT_ABORT ON
+BEGIN TRAN
+INSERT INTO xml_nodes_col_mark VALUES ('in xact_abort tran')
+go
+
+DECLARE @m XML = '<r/>'
+SELECT T.C FROM @m.nodes('/r') AS T(C)
+go
+
+SELECT @@TRANCOUNT AS trancount, (SELECT COUNT(*) FROM xml_nodes_col_mark WHERE k = 'in xact_abort tran') AS kept
+go
+
+IF @@TRANCOUNT > 0 ROLLBACK
+SET XACT_ABORT OFF
+go
+
+-- the internal function cannot be called directly from T-SQL
+DECLARE @m XML = '<r/>'
+SELECT sys.bbf_xmlnodes(@m, '/r')
+go
+
+DECLARE @m XML = '<r/>'
+SELECT * FROM sys.bbf_xmlnodes(@m, '/r') AS T(C)
+go
+
+DROP PROCEDURE xml_nodes_col_p3
+go
+
+DROP TABLE xml_nodes_col_mark
+go
+
 DROP TABLE xml_nodes_col_t
 go
