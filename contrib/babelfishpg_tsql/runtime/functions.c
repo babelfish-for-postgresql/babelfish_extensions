@@ -2682,10 +2682,12 @@ object_id(PG_FUNCTION_ARGS)
 			}
 
 			/*
-			 * DEFAULT constraints last. A miss reads every DEFAULT name row
-			 * of the schema, so its cost is linear in the number of defaults
-			 * in the schema; the mapping index is keyed by column, not by
-			 * name. The same holds for OBJECT_ID(name, 'D').
+			 * DEFAULT constraints last, through
+			 * babelfish_identifier_mapping_name_idx. The schema's DEFAULT
+			 * name rows are read only when that index is missing or the key
+			 * has the shape of a hashed long generated name (see
+			 * begin_default_name_scan). The same holds for OBJECT_ID(name,
+			 * 'D').
 			 */
 			if (!OidIsValid(result))
 				result = lookup_default_constraint_oid(object_name, schema_oid,

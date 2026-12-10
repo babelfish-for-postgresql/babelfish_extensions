@@ -691,6 +691,30 @@ GO
 DROP TABLE babel_6221_n_g1p
 GO
 
+-- A user name in upper case, even bracketed and in the shape of a generated
+-- name, is stored downcased: it is never taken for a system name, and DROP
+-- CONSTRAINT finds it in any case
+CREATE TABLE babel_6221_n_cs (a INT CONSTRAINT [DF_Babel_6221_N_Cs] DEFAULT 1, b INT CONSTRAINT [DF_babel_6221_n_cs_12345] DEFAULT 2)
+GO
+
+SELECT d.name, d.is_system_named FROM sys.default_constraints AS d WHERE d.parent_object_id = OBJECT_ID('babel_6221_n_cs') ORDER BY d.name
+GO
+
+SELECT o.name FROM sys.all_objects AS o WHERE o.parent_object_id = OBJECT_ID('babel_6221_n_cs') AND o.type = 'D' ORDER BY o.name
+GO
+
+ALTER TABLE babel_6221_n_cs DROP CONSTRAINT DF_BABEL_6221_N_CS
+GO
+
+ALTER TABLE babel_6221_n_cs DROP CONSTRAINT df_babel_6221_n_cs_12345
+GO
+
+SELECT COUNT(*) FROM sys.default_constraints AS d WHERE d.parent_object_id = OBJECT_ID('babel_6221_n_cs')
+GO
+
+DROP TABLE babel_6221_n_cs
+GO
+
 -- PostgreSQL-endpoint ALTER TABLE ... SET SCHEMA moves the stored DEFAULT names
 -- with the table; a name already used by a DEFAULT in the target schema is not
 -- kept there, and no rows stay behind in the old schema
