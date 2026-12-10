@@ -525,10 +525,6 @@ int#!#numeric#!#varchar#!#varchar#!#varchar#!#int
 ~~END~~
 
 
-
--- =============================================
--- CLEANUP
--- =============================================
 -- =============================================
 -- STRING CONCATENATION WITH STR() (GitHub Issue #4297)
 -- =============================================
@@ -540,12 +536,14 @@ varchar
 distance: 123 mi
 ~~END~~
 
+
 SELECT 'val=' + STR(42, 2, 0) + ',done';
 GO
 ~~START~~
 varchar
 val=42,done
 ~~END~~
+
 
 SELECT STR(1, 1, 0) + ' suffix';
 GO
@@ -555,6 +553,60 @@ varchar
 ~~END~~
 
 
+-- The result is exactly length characters long
+SELECT DATALENGTH(STR(123, 4, 0)), DATALENGTH(STR(123)), DATALENGTH(STR(1.5, 5, 2));
+GO
+~~START~~
+int#!#int#!#int
+4#!#10#!#5
+~~END~~
+
+
+-- Rounding carry, overflow and decimal padding, followed by a suffix
+SELECT '[' + STR(999.9, 4, 0) + ']', '[' + STR(9999.998, 7, 2) + ']', '[' + STR(-1234, 4) + ']';
+GO
+~~START~~
+varchar#!#varchar#!#varchar
+[1000]#!#[*******]#!#[****]
+~~END~~
+
+
+SELECT '[' + STR(1234.5678, 8, 4) + ']', '[' + STR(1.1234, 8, 6) + ']', '[' + STR(4, 3, 1) + ']';
+GO
+~~START~~
+varchar#!#varchar#!#varchar
+[1234.568]#!#[1.123400]#!#[4.0]
+~~END~~
+
+
+SELECT '[' + STR(0.123456789012345678, 20, 18) + ']';
+GO
+~~START~~
+varchar
+[  0.1234567890123457]
+~~END~~
+
+
+SELECT STR(123, 4, 0) + ',' + STR(45, 3, 0), CONCAT(STR(7, 3, 0), '|', STR(8.25, 6, 2));
+GO
+~~START~~
+varchar#!#varchar
+ 123, 45#!#  7|  8.25
+~~END~~
+
+
+SELECT REVERSE(STR(123, 5, 1)), RIGHT(STR(123, 6, 1), 3);
+GO
+~~START~~
+varchar#!#varchar
+0.321#!#3.0
+~~END~~
+
+
+
+-- =============================================
+-- CLEANUP
+-- =============================================
 -- Drop Views
 DROP VIEW str_v1;
 DROP VIEW str_v2;
