@@ -49,6 +49,16 @@ RETURNS sys.UNIQUEIDENTIFIER
 AS 'uuid-ossp', 'uuid_generate_v4'
 LANGUAGE C VOLATILE STRICT PARALLEL SAFE;
 
+/*
+ * UUIDv7 (time-ordered) generator, backed by PG 18 uuidv7(). It returns
+ * UNIQUEIDENTIFIER so that it can be sent to TDS clients, unlike pg_catalog.uuidv7().
+ * The built-in uuidv7 exists only in PostgreSQL 18 and later.
+ */
+CREATE OR REPLACE FUNCTION sys.uuidv7()
+RETURNS sys.UNIQUEIDENTIFIER
+AS 'uuidv7'
+LANGUAGE internal VOLATILE STRICT PARALLEL SAFE;
+
 CREATE FUNCTION sys.uniqueidentifiereq(sys.UNIQUEIDENTIFIER, sys.UNIQUEIDENTIFIER)
 RETURNS bool
 AS 'uuid_eq'

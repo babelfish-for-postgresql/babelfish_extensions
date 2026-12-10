@@ -1,0 +1,212 @@
+-- result type
+SELECT sql_variant_property(uuidv7(), 'BaseType')
+GO
+~~START~~
+sql_variant
+uniqueidentifier
+~~END~~
+
+
+SELECT sql_variant_property(sys.uuidv7(), 'BaseType')
+GO
+~~START~~
+sql_variant
+uniqueidentifier
+~~END~~
+
+
+SELECT CASE WHEN uuidv7() IS NULL THEN 'null' ELSE 'not null' END
+GO
+~~START~~
+varchar
+not null
+~~END~~
+
+
+-- version nibble is 7 and variant nibble is one of 8, 9, A, B
+SELECT substring(CAST(uuidv7() AS VARCHAR(36)), 15, 1)
+GO
+~~START~~
+varchar
+7
+~~END~~
+
+
+SELECT CASE WHEN substring(CAST(uuidv7() AS VARCHAR(36)), 20, 1) IN ('8', '9', 'A', 'B') THEN 'ok' ELSE 'bad' END
+GO
+~~START~~
+varchar
+ok
+~~END~~
+
+
+SELECT datalength(uuidv7())
+GO
+~~START~~
+int
+16
+~~END~~
+
+
+-- consecutive calls are ordered
+DECLARE @a UNIQUEIDENTIFIER = uuidv7(), @b UNIQUEIDENTIFIER = uuidv7()
+SELECT CASE WHEN @a < @b THEN 'ordered' ELSE 'not ordered' END
+GO
+~~START~~
+varchar
+ordered
+~~END~~
+
+
+-- the embedded timestamp is close to the current time
+DECLARE @h VARCHAR(36) = CAST(uuidv7() AS VARCHAR(36))
+DECLARE @ms BIGINT = CONVERT(BIGINT, CONVERT(VARBINARY(8), '0x0000' + substring(@h, 1, 8) + substring(@h, 10, 4), 1))
+SELECT CASE WHEN abs(@ms - datediff_big(ms, '1970-01-01', sysutcdatetime())) < 60000 THEN 'ok' ELSE 'bad' END
+GO
+~~START~~
+varchar
+ok
+~~END~~
+
+
+-- casts round trip
+DECLARE @a UNIQUEIDENTIFIER = uuidv7()
+SELECT CASE WHEN CAST(CAST(@a AS VARCHAR(36)) AS UNIQUEIDENTIFIER) = @a THEN 'ok' ELSE 'bad' END,
+       CASE WHEN CAST(CAST(@a AS VARBINARY(16)) AS UNIQUEIDENTIFIER) = @a THEN 'ok' ELSE 'bad' END
+GO
+~~START~~
+varchar#!#varchar
+ok#!#ok
+~~END~~
+
+
+-- rows inserted through the default are distinct and sort in insertion order
+SELECT count(*), count(DISTINCT u) FROM uuidv7_vu_prepare_t1
+GO
+~~START~~
+int#!#int
+50#!#50
+~~END~~
+
+
+-- a new value is generated for every row of one statement
+WITH n AS (SELECT 1 AS i UNION ALL SELECT i + 1 FROM n WHERE i < 50)
+SELECT count(*), count(DISTINCT uuidv7()) FROM n
+GO
+~~START~~
+int#!#int
+50#!#50
+~~END~~
+
+
+SELECT count(*) FROM (SELECT id, row_number() OVER (ORDER BY u) AS rn FROM uuidv7_vu_prepare_t1) x WHERE id <> rn
+GO
+~~START~~
+int
+0
+~~END~~
+
+
+SELECT TOP 3 id FROM uuidv7_vu_prepare_t1 ORDER BY u DESC
+GO
+~~START~~
+int
+50
+49
+48
+~~END~~
+
+
+-- new rows can still be inserted
+INSERT INTO uuidv7_vu_prepare_t1 DEFAULT VALUES
+GO
+~~ROW COUNT: 1~~
+
+
+SELECT count(*) FROM uuidv7_vu_prepare_t1
+GO
+~~START~~
+int
+51
+~~END~~
+
+
+-- procedure, function, view, SELECT INTO
+EXEC uuidv7_vu_prepare_p1
+GO
+~~START~~
+varchar
+ok
+~~END~~
+
+
+SELECT CASE WHEN dbo.uuidv7_vu_prepare_f1() IS NOT NULL THEN 'ok' END
+GO
+~~START~~
+varchar
+ok
+~~END~~
+
+
+SELECT CASE WHEN u IS NOT NULL THEN 'ok' END FROM uuidv7_vu_prepare_v1
+GO
+~~START~~
+varchar
+ok
+~~END~~
+
+
+SELECT sql_variant_property(u, 'BaseType') FROM uuidv7_vu_prepare_t2
+GO
+~~START~~
+sql_variant
+uniqueidentifier
+~~END~~
+
+
+-- the function takes no arguments
+SELECT uuidv7(1)
+GO
+~~ERROR (Code: 206)~~
+
+~~ERROR (Message: The function uuidv7 is found but cannot be used. Possibly due to datatype mismatch and implicit casting is not allowed.)~~
+
+
+-- a user-defined dbo.uuidv7 is called by an unqualified call, sys.uuidv7() still reaches the built-in one
+CREATE FUNCTION dbo.uuidv7() RETURNS INT AS BEGIN RETURN 42 END
+GO
+
+SELECT uuidv7()
+GO
+~~START~~
+int
+42
+~~END~~
+
+
+SELECT dbo.uuidv7()
+GO
+~~START~~
+int
+42
+~~END~~
+
+
+SELECT sql_variant_property(sys.uuidv7(), 'BaseType')
+GO
+~~START~~
+sql_variant
+uniqueidentifier
+~~END~~
+
+
+DROP FUNCTION dbo.uuidv7
+GO
+
+SELECT sql_variant_property(uuidv7(), 'BaseType')
+GO
+~~START~~
+sql_variant
+uniqueidentifier
+~~END~~
+
