@@ -1796,6 +1796,9 @@ begin_default_name_scan(Relation rel, NameData *nsp_data, const char *key,
 
 	/* the name is the third index column */
 	irel = index_open(name_idx, AccessShareLock);
+	if (irel->rd_index->indnkeyatts != 3 ||
+		irel->rd_index->indkey.values[2] != Anum_bbf_ident_mapping_original_name)
+		elog(ERROR, "unexpected definition of index %u", name_idx);
 	opfamily = irel->rd_opfamily[2];
 	opcintype = irel->rd_opcintype[2];
 	collid = irel->rd_indcollation[2];

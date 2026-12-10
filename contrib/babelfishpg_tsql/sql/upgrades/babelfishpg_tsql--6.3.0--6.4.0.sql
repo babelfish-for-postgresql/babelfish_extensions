@@ -1567,8 +1567,13 @@ GRANT SELECT ON sys.all_objects TO PUBLIC;
 -- The mapping table holds few or no DEFAULT rows before this runs, so the
 -- planner may probe it once per default with a nested loop. Each probe then
 -- also reads every row inserted so far, which made 100,000 defaults take
--- about 5 minutes. A hash or merge anti-join reads it once.
-SET enable_nestloop = off;
+-- about 5 minutes. A hash or merge anti-join reads it once. The setting is
+-- changed for this statement only and the caller's value is put back.
+DO $$
+DECLARE
+    saved_nestloop text := current_setting('enable_nestloop');
+BEGIN
+PERFORM set_config('enable_nestloop', 'off', true);
 INSERT INTO sys.babelfish_identifier_mapping
     (nspname, pg_catalog_type, truncated_identifier_name, original_identifier_name, parent_name)
 SELECT n.nspname, 'pg_attrdef'::regclass::oid, a.attname,
@@ -1596,7 +1601,9 @@ AND NOT EXISTS (SELECT 1 FROM pg_catalog.pg_type pt
 AND NOT EXISTS (SELECT 1 FROM sys.babelfish_identifier_mapping m
                 WHERE m.nspname = n.nspname AND m.pg_catalog_type = 'pg_attrdef'::regclass::oid
                 AND m.parent_name = c.relname AND m.truncated_identifier_name = a.attname);
-RESET enable_nestloop;
+PERFORM set_config('enable_nestloop', saved_nestloop, true);
+END
+$$;
 
 -- Finds a DEFAULT constraint by name when no table is given (OBJECT_ID and
 -- the duplicate-name check), without reading every row of the schema. Built
