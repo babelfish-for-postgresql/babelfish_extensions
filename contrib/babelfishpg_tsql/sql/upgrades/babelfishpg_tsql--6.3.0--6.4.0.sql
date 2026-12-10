@@ -1559,6 +1559,11 @@ left join sys.shipped_objects_not_in_sys nis on nis.name = ('TT_' || tt.name || 
 ) ot;
 GRANT SELECT ON sys.all_objects TO PUBLIC;
 
+-- Finds a DEFAULT constraint by name when no table is given (OBJECT_ID and
+-- the duplicate-name check), without reading every row of the schema.
+CREATE INDEX IF NOT EXISTS babelfish_identifier_mapping_name_idx ON sys.babelfish_identifier_mapping
+	(nspname, pg_catalog_type, original_identifier_name);
+
 -- Store the name every existing default of a T-SQL table is shown with today
 -- ('DF_<table>_<oid>', the expression the views fall back to), so that it no
 -- longer changes when the table is renamed. Existing rows (user-given names)

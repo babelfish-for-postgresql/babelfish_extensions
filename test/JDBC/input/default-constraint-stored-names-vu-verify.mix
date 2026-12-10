@@ -1022,3 +1022,22 @@ GO
 
 DROP TABLE babel_6221_n_l2_table_name_of_one_hundred_and_twenty_four_bytes_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 GO
+
+-- OBJECT_ID finds (or misses) a DEFAULT by name through the
+-- name index, not by reading every DEFAULT name of the schema: its scan
+-- counter moves for a typed and an untyped miss
+-- psql
+CREATE TEMP TABLE babel_6221_n_idx_before AS SELECT idx_scan FROM pg_stat_all_indexes WHERE indexrelname = 'babelfish_identifier_mapping_name_idx';
+GO
+
+SELECT sys.object_id('master.dbo.babel_6221_n_no_such_name', 'D') IS NULL AS typed_miss, sys.object_id('master.dbo.babel_6221_n_no_such_name') IS NULL AS untyped_miss;
+GO
+
+SELECT pg_stat_force_next_flush();
+GO
+
+SELECT CASE WHEN a.idx_scan >= b.idx_scan + 2 THEN 'name index used' ELSE 'name index not used' END FROM pg_stat_all_indexes AS a, babel_6221_n_idx_before AS b WHERE a.indexrelname = 'babelfish_identifier_mapping_name_idx';
+GO
+
+DROP TABLE babel_6221_n_idx_before;
+GO

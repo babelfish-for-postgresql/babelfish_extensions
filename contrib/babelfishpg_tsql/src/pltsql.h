@@ -2381,6 +2381,7 @@ typedef enum BbfIdentMappingObjType
 
 extern Oid	get_bbf_ident_mapping_oid(void);
 extern Oid	get_bbf_ident_mapping_idx_oid(void);
+extern Oid	get_bbf_ident_mapping_name_idx_oid(void);
 extern void insert_bbf_ident_mapping(const char *truncated_name,
 									 const char *original_name,
 									 const char *nspname,
