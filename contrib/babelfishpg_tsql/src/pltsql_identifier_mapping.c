@@ -56,6 +56,7 @@
 #include "utils/syscache.h"
 
 #include "catalog.h"
+#include "multidb.h"
 #include "pltsql.h"
 
 extern bool babelfish_dump_restore;
@@ -1616,6 +1617,23 @@ default_name_is_generated(const char *name, size_t len)
 	return len >= 3 && memcmp(name, GENERATED_DEFAULT_NAME_PREFIX, 3) == 0;
 }
 
+/*
+ * The scanner form of a stored generated name: downcased and, at 64 bytes
+ * or more, cut the T-SQL way (31 bytes and an MD5 hash), as OBJECT_ID and
+ * DROP CONSTRAINT give their key. downcase_truncate_identifier cannot be
+ * used: it cuts the PostgreSQL way unless sql_dialect is T-SQL, and it is
+ * not inside OBJECT_ID, so a long generated name would never match there.
+ * palloc'd.
+ */
+static char *
+generated_default_name_key(const char *name, size_t len)
+{
+	char	   *key = downcase_identifier(name, (int) len, false, false);
+
+	truncate_tsql_identifier(key);
+	return key;
+}
+
 /* Compare a mapping row's original name with key (scanner form). */
 static bool
 mapping_name_equals(Datum datum, const char *key, size_t keylen)
@@ -1627,10 +1645,21 @@ mapping_name_equals(Datum datum, const char *key, size_t keylen)
 
 	if (default_name_is_generated(name, len))
 	{
-		char	   *norm = downcase_truncate_identifier(name, (int) len, false);
+		/*
+		 * Skip the normalising work for a key that cannot match: it must
+		 * start with "df_" and, for a name too short to be cut, have the same
+		 * length.
+		 */
+		if (keylen < 3 || memcmp(key, "df_", 3) != 0 ||
+			(len < NAMEDATALEN && keylen != len))
+			result = false;
+		else
+		{
+			char	   *norm = generated_default_name_key(name, len);
 
-		result = strcmp(norm, key) == 0;
-		pfree(norm);
+			result = strcmp(norm, key) == 0;
+			pfree(norm);
+		}
 	}
 	else
 		result = len == keylen && memcmp(name, key, keylen) == 0;
@@ -2035,7 +2064,7 @@ lookup_system_default_name(Oid relid, const char *key)
 
 		if (sysname == NULL)
 			continue;
-		syskey = downcase_truncate_identifier(sysname, strlen(sysname), false);
+		syskey = generated_default_name_key(sysname, strlen(sysname));
 		if (strcmp(syskey, key) == 0 &&
 			(att = get_attname(relid, ad->adnum, true)) != NULL)
 		{

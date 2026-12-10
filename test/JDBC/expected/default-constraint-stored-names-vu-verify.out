@@ -1581,3 +1581,62 @@ int
 0
 ~~END~~
 
+
+-- tsql
+-- OBJECT_ID finds the generated name of an unnamed default on a table whose
+-- name makes the generated name 64 bytes or longer (about 69 and 128 here), typed
+-- and untyped, in any letter case; the name also still blocks a new
+-- constraint with Msg 2714, and DROP CONSTRAINT takes it
+CREATE TABLE babel_6221_n_l1_table_name_of_sixty_bytes_aaaaaaaaaaaaaaaaaa (a INT DEFAULT 1)
+GO
+
+CREATE TABLE babel_6221_n_l2_table_name_of_one_hundred_and_twenty_four_bytes_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa (a INT DEFAULT 1)
+GO
+
+SELECT LEN(OBJECT_NAME(d.parent_object_id)) AS table_len,
+       CASE WHEN LEN(d.name) = 128 THEN '128' WHEN DATALENGTH(d.name) >= 64 THEN '64 or more' ELSE 'shorter' END AS name_len,
+       CASE WHEN OBJECT_ID(d.name, 'D') = d.object_id THEN 'found' ELSE 'not found' END AS typed,
+       CASE WHEN OBJECT_ID(d.name) = d.object_id THEN 'found' ELSE 'not found' END AS untyped,
+       CASE WHEN OBJECT_ID('dbo.' + UPPER(d.name), 'D') = d.object_id THEN 'found' ELSE 'not found' END AS upper_qualified,
+       CASE WHEN OBJECT_NAME(OBJECT_ID(LOWER(d.name))) = d.name THEN 'same' ELSE 'differs' END AS round_trip
+FROM sys.default_constraints AS d
+WHERE d.parent_object_id IN (OBJECT_ID('babel_6221_n_l1_table_name_of_sixty_bytes_aaaaaaaaaaaaaaaaaa'),
+                             OBJECT_ID('babel_6221_n_l2_table_name_of_one_hundred_and_twenty_four_bytes_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'))
+ORDER BY 1
+GO
+~~START~~
+int#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar
+60#!#64 or more#!#found#!#found#!#found#!#same
+124#!#128#!#found#!#found#!#found#!#same
+~~END~~
+
+
+DECLARE @n sysname = (SELECT d.name FROM sys.default_constraints AS d WHERE d.parent_object_id = OBJECT_ID('babel_6221_n_l1_table_name_of_sixty_bytes_aaaaaaaaaaaaaaaaaa'));
+DECLARE @s nvarchar(max) = N'CREATE TABLE babel_6221_n_l3 (b INT CONSTRAINT ' + QUOTENAME(@n) + N' CHECK (b > 0))';
+BEGIN TRY
+    EXEC (@s);
+    SELECT 'created';
+END TRY
+BEGIN CATCH
+    SELECT ERROR_NUMBER();
+END CATCH
+SET @s = N'ALTER TABLE babel_6221_n_l1_table_name_of_sixty_bytes_aaaaaaaaaaaaaaaaaa DROP CONSTRAINT ' + QUOTENAME(@n);
+EXEC (@s);
+SELECT CASE WHEN OBJECT_ID(@n, 'D') IS NULL THEN 'gone' ELSE 'still found' END;
+GO
+~~START~~
+int
+2714
+~~END~~
+
+~~START~~
+varchar
+gone
+~~END~~
+
+
+DROP TABLE babel_6221_n_l1_table_name_of_sixty_bytes_aaaaaaaaaaaaaaaaaa
+GO
+
+DROP TABLE babel_6221_n_l2_table_name_of_one_hundred_and_twenty_four_bytes_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+GO
