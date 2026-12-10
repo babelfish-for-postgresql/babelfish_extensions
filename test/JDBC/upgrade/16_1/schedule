@@ -605,3 +605,4 @@ forxml-namespaces-before-18_6
 xml-methods-namespaces-before-18_6
 BABEL-login-db-long-identifiers
 sys-rand
+babel_collation_latin1_general_bin_ks_ws

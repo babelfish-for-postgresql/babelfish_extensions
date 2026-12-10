@@ -1073,6 +1073,11 @@ LEFT JOIN pg_class c2 ON const2.conrelid = c2.oid AND const2.contype IN ('p', 'u
 GRANT SELECT ON sys.sp_fkeys_view TO PUBLIC;
 
 -- Drops the temporary procedure used by the upgrade script.
+-- Latin1_General_BIN and Latin1_General_CI_AS_KS_WS are now translated to
+-- bbf_unicode_bin2 and bbf_unicode_cp1_ci_as respectively.
+INSERT INTO sys.babelfish_helpcollation VALUES (N'latin1_general_bin', N'Virtual, Unicode-General, case-sensitive, accent-sensitive, kanatype-insensitive, width-insensitive');
+INSERT INTO sys.babelfish_helpcollation VALUES (N'latin1_general_ci_as_ks_ws', N'Virtual, default locale, code page 1252, case-insensitive, accent-sensitive, kanatype-insensitive, width-insensitive');
+
 -- Please have this be one of the last statements executed in this upgrade script.
 DROP PROCEDURE sys.babelfish_drop_deprecated_object(varchar, varchar, varchar, varchar);
 
