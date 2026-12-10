@@ -56,7 +56,6 @@
 #include "utils/syscache.h"
 
 #include "catalog.h"
-#include "collation.h"
 #include "multidb.h"
 #include "pltsql.h"
 
@@ -1740,16 +1739,19 @@ mapping_name_col(HeapTuple tuple, Relation rel, AttrNumber attno)
 
 /* length of the MD5 hash pltsql_truncate_identifier appends */
 #define TRUNCATED_NAME_HASH_LEN 32
+/* shortest prefix it keeps: 31 bytes, cut back to a character boundary */
+#define TRUNCATED_NAME_MIN_PREFIX_LEN (NAMEDATALEN - TRUNCATED_NAME_HASH_LEN - 1 - (MAX_MULTIBYTE_CHAR_LEN - 1))
 
 /*
  * Could key be the scanner form of a generated name of 64 bytes or more?
- * Such a key is cut the T-SQL way (at most 31 bytes, then a 32-character
+ * Such a key is cut the T-SQL way (28 to 31 bytes, then a 32-character
  * MD5 hash), so no stored name equals it.
  */
 static bool
 key_may_be_hashed_generated_name(const char *key, size_t keylen)
 {
-	if (keylen <= TRUNCATED_NAME_HASH_LEN || keylen >= NAMEDATALEN ||
+	if (keylen < TRUNCATED_NAME_MIN_PREFIX_LEN + TRUNCATED_NAME_HASH_LEN ||
+		keylen >= NAMEDATALEN ||
 		memcmp(key, "df_", 3) != 0)
 		return false;
 	for (size_t i = keylen - TRUNCATED_NAME_HASH_LEN; i < keylen; i++)
@@ -1763,7 +1765,10 @@ key_may_be_hashed_generated_name(const char *key, size_t keylen)
  * Uses the name index, whose case-insensitive equality finds every row
  * mapping_name_equals can accept: a user name is stored as key, and a
  * generated name shorter than 64 bytes differs from key only in letter
- * case. A key that may be a hashed long generated name, or a database
+ * case. The key is compared with the index's own collation and equality
+ * operator, not the current database's collation or texteq: either could
+ * order or match rows differently from the index and end the scan before
+ * a match. A key that may be a hashed long generated name, or a database
  * without the index, reads every DEFAULT row of the schema instead. Callers
  * must still check each row with mapping_name_equals. skey must have room
  * for 3 keys; nsp_data must stay valid until the scan ends.
@@ -1773,6 +1778,11 @@ begin_default_name_scan(Relation rel, NameData *nsp_data, const char *key,
 						size_t keylen, ScanKeyData *skey)
 {
 	Oid			name_idx = get_bbf_ident_mapping_name_idx_oid();
+	Relation	irel;
+	Oid			opfamily;
+	Oid			opcintype;
+	Oid			collid;
+	Oid			eqop;
 
 	ScanKeyInit(&skey[0], Anum_bbf_ident_mapping_nspname,
 				BTEqualStrategyNumber, F_NAMEEQ, NameGetDatum(nsp_data));
@@ -1783,10 +1793,20 @@ begin_default_name_scan(Relation rel, NameData *nsp_data, const char *key,
 		return systable_beginscan(rel, get_bbf_ident_mapping_idx_oid(), true,
 								  NULL, 2, skey);
 
+	/* the name is the third index column */
+	irel = index_open(name_idx, AccessShareLock);
+	opfamily = irel->rd_opfamily[2];
+	opcintype = irel->rd_opcintype[2];
+	collid = irel->rd_indcollation[2];
+	index_close(irel, NoLock);
+	eqop = get_opfamily_member(opfamily, opcintype, opcintype,
+							   BTEqualStrategyNumber);
+	if (!OidIsValid(eqop))
+		elog(ERROR, "missing equality operator for index %u", name_idx);
+
 	ScanKeyEntryInitialize(&skey[2], 0, Anum_bbf_ident_mapping_original_name,
-						   BTEqualStrategyNumber, InvalidOid,
-						   tsql_get_database_or_server_collation_oid_internal(false),
-						   F_TEXTEQ, CStringGetTextDatum(key));
+						   BTEqualStrategyNumber, InvalidOid, collid,
+						   get_opcode(eqop), CStringGetTextDatum(key));
 	return systable_beginscan(rel, name_idx, true, NULL, 3, skey);
 }
 
