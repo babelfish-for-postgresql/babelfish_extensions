@@ -1043,7 +1043,8 @@ xml_escape_attr_value(const std::string &in)
  * check.
  *
  * Rejects an empty URI (after the xs:anyURI whitespace collapse), a URI with a
- * character XML does not allow, an empty prefix, a prefix that is not a valid
+ * character XML does not allow (both only when the body is checked, see
+ * below), an empty prefix, a prefix that is not a valid
  * XML NCName, a duplicate prefix or a second DEFAULT, the reserved 'xmlns'
  * prefix, and 'xml' bound to any URI other than the xml namespace URI (or that
  * URI bound to any other prefix).
@@ -1061,6 +1062,15 @@ build_xmlnamespace_context(
 	XmlNamespaceContext &out)
 {
 	static const std::string xml_ns_uri = "http://www.w3.org/XML/1998/namespace";
+
+	/*
+	 * A routine body stored by an earlier version is compiled again when it
+	 * is called, and during a restore. Earlier versions took a whitespace-only
+	 * URI and one with a character XML does not allow, which T-SQL rejects at
+	 * CREATE, so such a routine can only come from them. It keeps the URI as
+	 * it was written and runs as before; CREATE, ALTER and a batch reject it.
+	 */
+	bool		stored_body = !pltsql_check_syntax || babelfish_dump_restore;
 	std::set<std::string> seen_prefixes;
 	bool has_default = false;
 	/* (prefix, uri) in declaration order; prefix is empty for DEFAULT */
@@ -1073,19 +1083,20 @@ build_xmlnamespace_context(
 	for (auto *decl : decls)
 	{
 		std::string prefix;
+		std::string written;	/* the URI as written */
 		std::string uri;
 		bool is_default = (decl->DEFAULT() != nullptr);
 
 		/* All checks below and both outputs use the collapsed URI */
 		if (is_default)
-			uri = collapse_uri_whitespace(
-				strip_string_literal(::getFullText(decl->char_string())));
+			written = strip_string_literal(::getFullText(decl->char_string()));
 		else
 		{
-			uri = collapse_uri_whitespace(
-				strip_string_literal(::getFullText(decl->xml_namespace_uri)));
+			written = strip_string_literal(
+				::getFullText(decl->xml_namespace_uri));
 			prefix = stripQuoteFromId(decl->id());
 		}
+		uri = collapse_uri_whitespace(written);
 
 		if (is_default)
 		{
@@ -1219,6 +1230,11 @@ build_xmlnamespace_context(
 							   ((unsigned char) uri[i + 2] == 0xBE ||
 								(unsigned char) uri[i + 2] == 0xBF));
 
+			if ((c < 0x20 || is_nonchar) && stored_body)
+			{
+				uri = written;
+				break;
+			}
 			if (c < 0x20 || is_nonchar)
 			{
 				std::string bad = shown(uri.substr(i, is_nonchar ? 3 : 1));
@@ -1238,6 +1254,8 @@ build_xmlnamespace_context(
 		 * Checked last: T-SQL reports a problem with the prefix, or a second
 		 * DEFAULT, ahead of an empty URI in the same declaration.
 		 */
+		if (uri.empty() && stored_body)
+			uri = written;
 		if (uri.empty())
 			throw PGErrorWrapperException(ERROR, ERRCODE_SYNTAX_ERROR,
 				"Empty URI is not allowed in WITH XMLNAMESPACES clause.", 0, 0);
