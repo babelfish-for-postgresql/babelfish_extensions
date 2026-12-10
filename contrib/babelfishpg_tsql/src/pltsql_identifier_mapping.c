@@ -31,6 +31,7 @@
 #include "catalog/namespace.h"
 #include "catalog/objectaddress.h"
 #include "catalog/pg_attrdef.h"
+#include "catalog/pg_inherits.h"
 #include "catalog/pg_attribute.h"
 #include "catalog/pg_class.h"
 #include "catalog/pg_constraint.h"
@@ -1135,9 +1136,6 @@ store_table_constraint_original_names(CreateStmt *create_stmt, RangeVar *rel,
 
 	qlen = strlen(queryString);
 
-	/* drop rows a PG-endpoint DROP TABLE of the same name left behind */
-	forget_default_constraint_names(relOid);
-
 	foreach(lc, create_stmt->tableElts)
 	{
 		Node *elt = (Node *) lfirst(lc);
@@ -1816,8 +1814,8 @@ begin_default_name_scan(Relation rel, NameData *nsp_data, const char *key,
 
 /*
  * Is key the name of a DEFAULT in nspname, other than the one on
- * excl_relname.excl_attname? Rows whose default no longer exists (left by
- * PG-endpoint DDL) are ignored.
+ * excl_relname.excl_attname? Rows whose column has no default (a named
+ * DEFAULT NULL has no pg_attrdef row) are ignored.
  */
 static bool
 default_name_in_use(const char *nspname, const char *key,
@@ -2090,21 +2088,6 @@ store_default_constraint_original_name(Oid relid, const char *conname,
 								 relname);
 	if (orig)
 		pfree(orig);
-	pfree(nspname);
-	pfree(relname);
-}
-
-/* Remove all DEFAULT name rows of relid. */
-void
-forget_default_constraint_names(Oid relid)
-{
-	char	   *nspname;
-	char	   *relname;
-
-	if (babelfish_dump_restore || !default_mapping_keys(relid, &nspname,
-														&relname))
-		return;
-	delete_bbf_ident_mapping(NULL, nspname, BBF_IDENT_DEFAULT, relname);
 	pfree(nspname);
 	pfree(relname);
 }
@@ -2746,7 +2729,22 @@ rename_default_constraint_names(RenameStmt *stmt, Oid relid,
 		pfree(new_relname);
 	}
 	else if (stmt->renameType == OBJECT_COLUMN)
-		rename_default_constraint_column(relid, stmt->subname, stmt->newname);
+	{
+		List	   *rels;
+
+		/*
+		 * Without ONLY the column is renamed in every inheritance child too;
+		 * RENAME has locked them all.
+		 */
+		if (stmt->relation && stmt->relation->inh)
+			rels = find_all_inheritors(relid, NoLock, NULL);
+		else
+			rels = list_make1_oid(relid);
+		foreach_oid(rel, rels)
+			rename_default_constraint_column(rel, stmt->subname,
+											 stmt->newname);
+		list_free(rels);
+	}
 }
 
 /*
@@ -2777,12 +2775,13 @@ mapping_writable(Oid classId, Oid objectId)
 
 /*
  * object_access_hook, OAT_DROP: forget the DEFAULT names (and their long
- * original names) of a dropped table or DEFAULT, from either endpoint and
- * whatever the route (DROP TABLE, DROP OWNED BY, DROP SCHEMA/TYPE/FUNCTION/
- * EXTENSION ... CASCADE). The rows are keyed by name, which can still be
- * read here. An internal drop is skipped: SET DEFAULT and ALTER COLUMN ...
- * TYPE drop and re-create a default under the same name, and their ALTER
- * handlers keep the name.
+ * original names) of a dropped table, column or DEFAULT, from either endpoint
+ * and whatever the route (DROP TABLE, DROP COLUMN, DROP DEFAULT, DROP OWNED
+ * BY, DROP SCHEMA/TYPE/FUNCTION/EXTENSION ... CASCADE). The column case
+ * covers a named DEFAULT NULL, which has no pg_attrdef row. The rows are
+ * keyed by name, which can still be read here. An internal drop is skipped:
+ * SET DEFAULT and ALTER COLUMN ... TYPE drop and re-create a default under
+ * the same name, and their ALTER handlers keep the name.
  */
 void
 forget_dropped_default_names(Oid classId, Oid objectId, int subId,
@@ -2793,8 +2792,7 @@ forget_dropped_default_names(Oid classId, Oid objectId, int subId,
 	 * fires it again, and the second call finds nothing left to remove.
 	 */
 	if ((dropflags & PERFORM_DELETION_INTERNAL) ||
-		(classId != RelationRelationId && classId != AttrDefaultRelationId) ||
-		(classId == RelationRelationId && subId != 0))
+		(classId != RelationRelationId && classId != AttrDefaultRelationId))
 		return;
 	if (!mapping_writable(classId, objectId))
 		return;
@@ -2816,12 +2814,24 @@ forget_dropped_default_names(Oid classId, Oid objectId, int subId,
 	else
 	{
 		char		relkind = get_rel_relkind(objectId);
+		char	   *att;
 
 		/* temp tables keep no names */
-		if ((relkind == RELKIND_RELATION ||
-			 relkind == RELKIND_PARTITIONED_TABLE) &&
-			!isAnyTempNamespace(get_rel_namespace(objectId)))
+		if ((relkind != RELKIND_RELATION &&
+			 relkind != RELKIND_PARTITIONED_TABLE) ||
+			isAnyTempNamespace(get_rel_namespace(objectId)))
+			return;
+		if (subId == 0)
+		{
 			forget_table_default_names(objectId);
+			return;
+		}
+		att = get_attname(objectId, subId, true);
+		if (att)
+		{
+			delete_default_constraint_name(objectId, att);
+			pfree(att);
+		}
 	}
 }
 
