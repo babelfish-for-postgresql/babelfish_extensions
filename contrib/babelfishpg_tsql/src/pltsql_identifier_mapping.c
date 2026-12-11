@@ -2259,42 +2259,25 @@ lookup_default_constraint_oid(const char *key, Oid nspoid, Oid user_id)
 /*
  * The name sys.default_constraints shows for the DEFAULT whose pg_attrdef
  * oid is attrdef_oid, with the same rules as the view; palloc'd, or NULL
- * when there is no such default. *nspoid is set to the table's schema.
+ * when there is no such default.
  *
  * No permission check is done here: callers must first check that the user
- * may see the default (OBJECT_NAME and OBJECT_SCHEMA_NAME do so through
+ * may see the default (OBJECT_NAME does so through
  * get_object_from_pg_attrdef).
  */
 char *
-default_constraint_name_by_oid(Oid attrdef_oid, Oid *nspoid)
+default_constraint_name_by_oid(Oid attrdef_oid)
 {
-	Relation	adrel;
-	ScanKeyData skey;
-	SysScanDesc scan;
-	HeapTuple	tup;
-	Oid			relid = InvalidOid;
-	AttrNumber	attnum = InvalidAttrNumber;
+	ObjectAddress col = GetAttrDefaultColumnAddress(attrdef_oid);
+	Oid			relid = col.objectId;
 	char	   *att;
 	char	   *nspname;
 	char	   *relname;
 	char	   *result = NULL;
 
-	adrel = table_open(AttrDefaultRelationId, AccessShareLock);
-	ScanKeyInit(&skey, Anum_pg_attrdef_oid, BTEqualStrategyNumber,
-				F_OIDEQ, ObjectIdGetDatum(attrdef_oid));
-	scan = systable_beginscan(adrel, AttrDefaultOidIndexId, true, NULL, 1,
-							  &skey);
-	if (HeapTupleIsValid(tup = systable_getnext(scan)))
-	{
-		relid = ((Form_pg_attrdef) GETSTRUCT(tup))->adrelid;
-		attnum = ((Form_pg_attrdef) GETSTRUCT(tup))->adnum;
-	}
-	systable_endscan(scan);
-	table_close(adrel, AccessShareLock);
-
-	if (!OidIsValid(relid) || (att = get_attname(relid, attnum, true)) == NULL)
+	if (!OidIsValid(relid) ||
+		(att = get_attname(relid, col.objectSubId, true)) == NULL)
 		return NULL;
-	*nspoid = get_rel_namespace(relid);
 
 	if (default_mapping_keys(relid, &nspname, &relname))
 	{
@@ -2302,7 +2285,7 @@ default_constraint_name_by_oid(Oid attrdef_oid, Oid *nspoid)
 										  relname);
 
 		/* a long user name is kept whole in its pg_constraint row */
-		if (result && strncmp(result, GENERATED_DEFAULT_NAME_PREFIX, 3) != 0 &&
+		if (result && !default_name_is_generated(result, strlen(result)) &&
 			strlen(result) >= BBF_ORIGINAL_NAME_LOOKUP_THRESHOLD)
 		{
 			char	   *orig;

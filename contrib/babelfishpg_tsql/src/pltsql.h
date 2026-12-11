@@ -2417,7 +2417,7 @@ extern char *lookup_default_constraint_column(Oid relid, const char *conname);
 extern void store_generated_default_names(Oid relid);
 extern Oid	lookup_default_constraint_oid(const char *key, Oid nspoid,
 										  Oid user_id);
-extern char *default_constraint_name_by_oid(Oid attrdef_oid, Oid *nspoid);
+extern char *default_constraint_name_by_oid(Oid attrdef_oid);
 extern void check_constraint_name_not_default(Oid relid, const char *conname);
 extern void forget_dropped_default_names(Oid classId, Oid objectId, int subId,
 										 int dropflags);

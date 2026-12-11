@@ -3046,14 +3046,12 @@ object_name(PG_FUNCTION_ARGS)
 	{
 		/* search in pg_attrdef by object_id: a DEFAULT constraint */
 		int			type = OBJECT_TYPE_UNKNOWN;
-		Oid			nspoid = InvalidOid;
 
-		if (get_object_from_pg_attrdef(object_id, user_id, &type, &nspoid,
+		if (get_object_from_pg_attrdef(object_id, user_id, &type, &schema_id,
 									   NULL) &&
 			type == OBJECT_TYPE_DEFAULT_CONSTRAINT)
 		{
-			char	   *name = default_constraint_name_by_oid(object_id,
-															  &schema_id);
+			char	   *name = default_constraint_name_by_oid(object_id);
 
 			if (name)
 				result_text = cstring_to_text(name);
