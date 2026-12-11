@@ -698,3 +698,4 @@ sysdatabases-wrapper-deps
 sys-rand
 alter-table-alter-column-collate
 babel_collation_latin1_general_bin_ks_ws
+babel_collation_latin1_general_versioned

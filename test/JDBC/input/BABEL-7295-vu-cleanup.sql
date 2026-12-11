@@ -1,0 +1,10 @@
+DROP PROCEDURE IF EXISTS dbo.babel_7295_proc;
+GO
+DROP PROCEDURE IF EXISTS dbo.babel_7295_alter_check;
+GO
+DROP PROCEDURE IF EXISTS dbo.babel_7295_alter_nocheck;
+GO
+DROP PROCEDURE IF EXISTS dbo.babel_7295_kill_guc_on;
+GO
+DROP PROCEDURE IF EXISTS dbo.babel_7295_prep;
+GO

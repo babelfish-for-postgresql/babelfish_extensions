@@ -4575,8 +4575,14 @@ pltsql_store_func_default_positions(ObjectAddress address, List *parameters, con
 				   form_proctup->pronargs * sizeof(Oid));
 		}
 
-		/* Look up the compiled function in the hash table */
+		/*
+		 * Look up the compiled function in the hash table. Without a body
+		 * check (check_function_bodies off) the entry can still hold the
+		 * previous definition; do not store its parse tree.
+		 */
 		function = pltsql_HashTableLookup(&hashkey);
+		if (function && !pltsql_function_matches_proctup(function, proctup))
+			function = NULL;
 
 		pltsql_fill_antlr_parse_cache_columns(function,
 											  new_record, new_record_nulls, new_record_replaces);
