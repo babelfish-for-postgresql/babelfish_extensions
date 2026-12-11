@@ -2726,6 +2726,8 @@ void
 forget_dropped_default_names(Oid classId, Oid objectId, int subId,
 							 int dropflags)
 {
+	char	   *att;
+
 	/*
 	 * Babelfish also fires this before a DROP TABLE runs; the drop itself
 	 * fires it again, and the second call finds nothing left to remove.
@@ -2751,32 +2753,24 @@ forget_dropped_default_names(Oid classId, Oid objectId, int subId,
 	if (classId == AttrDefaultRelationId)
 	{
 		ObjectAddress col = GetAttrDefaultColumnAddress(objectId);
-		char	   *att;
 
-		if (!OidIsValid(col.objectId))
+		objectId = col.objectId;
+		subId = col.objectSubId;
+		if (!OidIsValid(objectId))
 			return;
-		att = get_attname(col.objectId, col.objectSubId, true);
-		if (att)
-		{
-			delete_default_constraint_name(col.objectId, att);
-			pfree(att);
-		}
 	}
-	else
+	else if (subId == 0)
 	{
-		char	   *att;
+		forget_table_default_names(objectId);
+		return;
+	}
 
-		if (subId == 0)
-		{
-			forget_table_default_names(objectId);
-			return;
-		}
-		att = get_attname(objectId, subId, true);
-		if (att)
-		{
-			delete_default_constraint_name(objectId, att);
-			pfree(att);
-		}
+	/* a DEFAULT, or a column */
+	att = get_attname(objectId, subId, true);
+	if (att)
+	{
+		delete_default_constraint_name(objectId, att);
+		pfree(att);
 	}
 }
 
