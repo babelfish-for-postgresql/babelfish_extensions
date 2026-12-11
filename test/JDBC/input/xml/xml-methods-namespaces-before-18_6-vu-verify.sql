@@ -2603,7 +2603,8 @@ EXEC sp_cursorunprepare @p1;
 EXEC sp_cursorunprepare @p2;
 GO
 -- 51.9 A prefix the prepared text does not declare fails when it is
--- prepared (T-SQL 2229 each time, no handle)
+-- prepared (T-SQL 2229 each time, which ends the batch, so the SELECT does
+-- not run)
 DECLARE @h INT;
 EXEC sp_prepare @h OUTPUT, NULL, N'WITH XMLNAMESPACES(''urn:a'' AS a) SELECT CAST(''<r/>'' AS XML).value(''(/b:r/@v)[1]'', ''int'') AS v';
 SELECT CASE WHEN @h IS NULL THEN 'no handle' ELSE 'handle' END AS h;

@@ -145,7 +145,7 @@ int
 3
 ~~END~~
 
-# A procedure and a view with clauses of their own, called from prepared statements whose clause binds the prefix elsewhere (T-SQL 1 and 3; 7 <v:r xmlns:v="urn:v" v:id="1"/>, then row 2)
+# A procedure and a view with clauses of their own, called from prepared statements whose clause binds the prefix elsewhere (T-SQL 1 and 3; 7 <v:r xmlns:v="urn:a" v:id="1"/>, then row 2)
 prepst#!#EXEC xns_prepst_p ?#!#int|-|i|-|1
 ~~START~~
 int

@@ -3981,9 +3981,9 @@ ntext
 ~~END~~
 
 -- 52.4 Two prepared handles binding p to different URIs, run in turns:
--- neither takes the other's declarations. T-SQL returns
--- <p:r xmlns:p="urn:1" p:x="1"/>, <p:r xmlns:p="urn:2" p:x="2"/>, then
--- both again in the other order
+-- neither takes the other's declarations. sp_prepexec runs at once, so
+-- T-SQL returns <p:r xmlns:p="urn:2" p:x="2"/>, <p:r xmlns:p="urn:1" p:x="1"/>,
+-- then both again in the same order
 DECLARE @h1 INT, @h2 INT;
 EXEC sp_prepare @h1 OUTPUT, NULL, N'WITH XMLNAMESPACES(''urn:1'' AS p) SELECT 1 AS [p:x] FOR XML RAW(''p:r'')';
 EXEC sp_prepexec @h2 OUTPUT, NULL, N'WITH XMLNAMESPACES(''urn:2'' AS p) SELECT 2 AS [p:x] FOR XML RAW(''p:r'')';
@@ -4099,7 +4099,7 @@ int#!#xml
 ~~END~~
 
 -- 52.7 A prefix the prepared text does not declare fails when it is
--- prepared (T-SQL 6846, no handle)
+-- prepared (T-SQL 6846, which ends the batch, so the SELECT does not run)
 DECLARE @h INT;
 EXEC sp_prepare @h OUTPUT, NULL, N'WITH XMLNAMESPACES(''urn:a'' AS a) SELECT 1 AS [b:x] FOR XML RAW(''a:r'')';
 SELECT CASE WHEN @h IS NULL THEN 'no handle' ELSE 'handle' END AS h;
