@@ -1815,12 +1815,12 @@ begin_default_name_scan(Relation rel, NameData *nsp_data, const char *key,
 }
 
 /*
- * Is key the name of a DEFAULT in nspname, other than the one on
- * excl_relname.excl_attname? Rows whose column has no default (a named
- * DEFAULT NULL has no pg_attrdef row) are ignored.
+ * Is key the name of a DEFAULT in schema nspoid (named nspname), other than
+ * the one on excl_relname.excl_attname? Rows whose column has no default (a
+ * named DEFAULT NULL has no pg_attrdef row) are ignored.
  */
 static bool
-default_name_in_use(const char *nspname, const char *key,
+default_name_in_use(Oid nspoid, const char *nspname, const char *key,
 					const char *excl_relname, const char *excl_attname)
 {
 	Relation	rel;
@@ -1828,7 +1828,6 @@ default_name_in_use(const char *nspname, const char *key,
 	ScanKeyData skey[3];
 	HeapTuple	tuple;
 	NameData	nsp_data;
-	Oid			nspoid = get_namespace_oid(nspname, true);
 	size_t		keylen = strlen(key);
 	bool		taken = false;
 
@@ -1854,8 +1853,7 @@ default_name_in_use(const char *nspname, const char *key,
 		if (excl_relname && excl_attname &&
 			strcmp(parent, excl_relname) == 0 && strcmp(att, excl_attname) == 0)
 			continue;
-		parent_relid = OidIsValid(nspoid) ?
-			get_relname_relid(parent, nspoid) : InvalidOid;
+		parent_relid = get_relname_relid(parent, nspoid);
 		if (OidIsValid(parent_relid) && column_has_default(parent_relid, att))
 			taken = true;
 	}
@@ -1899,21 +1897,17 @@ report_duplicate_constraint_name(const char *key)
 }
 
 /*
- * Error out when key is already the name of a constraint or of another
- * DEFAULT in the schema; T-SQL constraint names are schema-scoped.
+ * May the DEFAULT on relname.attname in schema nspoid (named nspname) be
+ * named key? Not when a constraint or another DEFAULT there has it; T-SQL
+ * constraint names are schema-scoped. Locks the name.
  */
-static void
-check_default_constraint_name_unused(Oid relid, const char *attname,
-									 const char *nspname, const char *relname,
-									 const char *key)
+static bool
+default_name_free(Oid nspoid, const char *nspname, const char *key,
+				  const char *relname, const char *attname)
 {
-	bool		taken;
-
-	lock_constraint_name(get_rel_namespace(relid), key);
-	taken = table_constraint_name_taken(get_rel_namespace(relid), key);
-
-	if (taken || default_name_in_use(nspname, key, relname, attname))
-		report_duplicate_constraint_name(key);
+	lock_constraint_name(nspoid, key);
+	return !table_constraint_name_taken(nspoid, key) &&
+		!default_name_in_use(nspoid, nspname, key, relname, attname);
 }
 
 /* Is key the name of a table constraint in nspoid? */
@@ -1957,6 +1951,7 @@ table_constraint_name_taken(Oid nspoid, const char *key)
 void
 check_constraint_name_not_default(Oid relid, const char *conname)
 {
+	Oid			nspoid;
 	char	   *nspname;
 	char	   *relname;
 	char	   *key;
@@ -1966,8 +1961,9 @@ check_constraint_name_not_default(Oid relid, const char *conname)
 	if (!default_mapping_keys(relid, &nspname, &relname))
 		return;
 	key = downcase_truncate_identifier(conname, strlen(conname), false);
-	lock_constraint_name(get_rel_namespace(relid), key);
-	if (default_name_in_use(nspname, key, NULL, NULL))
+	nspoid = get_rel_namespace(relid);
+	lock_constraint_name(nspoid, key);
+	if (default_name_in_use(nspoid, nspname, key, NULL, NULL))
 		report_duplicate_constraint_name(key);
 	pfree(key);
 	pfree(nspname);
@@ -2016,7 +2012,9 @@ store_default_constraint_name(Oid relid, const char *attname,
 		return;
 
 	key = downcase_truncate_identifier(conname, strlen(conname), false);
-	check_default_constraint_name_unused(relid, attname, nspname, relname, key);
+	if (!default_name_free(get_rel_namespace(relid), nspname, key, relname,
+						   attname))
+		report_duplicate_constraint_name(key);
 	insert_default_constraint_row(nspname, relname, attname, key);
 
 	pfree(key);
@@ -2478,19 +2476,6 @@ forget_table_default_names(Oid relid)
 	delete_bbf_ident_mapping(NULL, nspname, BBF_IDENT_DEFAULT, relname);
 	pfree(nspname);
 	pfree(relname);
-}
-
-/*
- * May a DEFAULT moved into nspoid keep the name key? Not when a constraint
- * or another DEFAULT there has it. Locks the name, as the T-SQL checks do.
- */
-static bool
-default_name_free(Oid nspoid, const char *nspname, const char *key,
-				  const char *relname, const char *attname)
-{
-	lock_constraint_name(nspoid, key);
-	return !table_constraint_name_taken(nspoid, key) &&
-		!default_name_in_use(nspname, key, relname, attname);
 }
 
 /*
