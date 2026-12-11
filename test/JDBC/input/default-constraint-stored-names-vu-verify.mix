@@ -568,10 +568,10 @@ SELECT COUNT(*) FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID(
 GO
 
 -- PostgreSQL-endpoint DROP TABLE removes the table's stored DEFAULT names,
--- including the long-name row, so a table created later with the same name
--- does not take them over
+-- including the long-name row, and the long names of its other constraints,
+-- so a table created later with the same name does not take them over
 -- tsql
-CREATE TABLE babel_6221_n_g1 (a INT CONSTRAINT babel_6221_n_g1_a DEFAULT 1, b INT CONSTRAINT babel_6221_n_g1_long_default_name_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx DEFAULT 2)
+CREATE TABLE babel_6221_n_g1 (a INT CONSTRAINT babel_6221_n_g1_a DEFAULT 1, b INT CONSTRAINT babel_6221_n_g1_long_default_name_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx DEFAULT 2, CONSTRAINT babel_6221_n_g1_long_check_name_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx CHECK (a > 0))
 GO
 
 -- psql

@@ -2405,73 +2405,21 @@ rel_natts(Oid relid)
 	return result;
 }
 
-/* Has the table nspname.relname any DEFAULT name row? */
-static bool
-table_has_default_rows(const char *nspname, const char *relname)
-{
-	Relation	rel;
-	SysScanDesc scan;
-	ScanKeyData key[3];
-	NameData	nsp_data;
-	NameData	rel_data;
-	Oid			attrdef_type = bbf_ident_mapping_catalog_oid(BBF_IDENT_DEFAULT);
-	bool		found;
-
-	namestrcpy(&nsp_data, nspname);
-	namestrcpy(&rel_data, relname);
-	ScanKeyInit(&key[0], Anum_bbf_ident_mapping_nspname,
-				BTEqualStrategyNumber, F_NAMEEQ, NameGetDatum(&nsp_data));
-	ScanKeyInit(&key[1], Anum_bbf_ident_mapping_pg_catalog_type,
-				BTEqualStrategyNumber, F_OIDEQ, ObjectIdGetDatum(attrdef_type));
-	ScanKeyInit(&key[2], Anum_bbf_ident_mapping_parent_name,
-				BTEqualStrategyNumber, F_NAMEEQ, NameGetDatum(&rel_data));
-	rel = table_open(get_bbf_ident_mapping_oid(), AccessShareLock);
-	scan = systable_beginscan(rel, get_bbf_ident_mapping_idx_oid(), true,
-							  NULL, 3, key);
-	found = HeapTupleIsValid(systable_getnext(scan));
-	systable_endscan(scan);
-	table_close(rel, AccessShareLock);
-	return found;
-}
-
 /*
- * Remove every DEFAULT name row of relid, with the long-name rows of its
- * DEFAULTs. The drop hook calls this for a dropped table.
+ * Remove the DEFAULT name rows of a dropped table, and the long-name rows of
+ * its constraints, as the T-SQL DROP TABLE cleanup does. The drop hook calls
+ * this for every route that drops a table.
  */
 static void
 forget_table_default_names(Oid relid)
 {
 	char	   *nspname;
 	char	   *relname;
-	AttrNumber	natts;
-	AttrNumber	attnum;
 
 	if (!default_mapping_keys(relid, &nspname, &relname))
 		return;
-
-	/*
-	 * Usually the drops of the table's DEFAULTs, which come first, have
-	 * removed the rows already; then one index probe is all this costs.
-	 */
-	if (!table_has_default_rows(nspname, relname))
-	{
-		pfree(nspname);
-		pfree(relname);
-		return;
-	}
-	natts = rel_natts(relid);
-	for (attnum = 1; attnum <= natts; attnum++)
-	{
-		char	   *att = get_attname(relid, attnum, true);
-
-		if (att)
-		{
-			delete_default_constraint_name(relid, att);
-			pfree(att);
-		}
-	}
-	/* rows of columns that are gone */
 	delete_bbf_ident_mapping(NULL, nspname, BBF_IDENT_DEFAULT, relname);
+	delete_bbf_ident_mapping(NULL, nspname, BBF_IDENT_CONSTRAINT, relname);
 	pfree(nspname);
 	pfree(relname);
 }
