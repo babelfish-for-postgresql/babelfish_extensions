@@ -616,3 +616,4 @@ forxml-namespaces-before-18_6
 xml-methods-namespaces-before-18_6
 babel_sqlvariant_coerce_type_before_16_14-or-17_10-or-18_4
 BABEL-login-db-long-identifiers
+babel_collation_latin1_general_bin_ks_ws

@@ -1072,14 +1072,19 @@ LEFT JOIN pg_class c2 ON const2.conrelid = c2.oid AND const2.contype IN ('p', 'u
 
 GRANT SELECT ON sys.sp_fkeys_view TO PUBLIC;
 
--- Versioned Latin1_General_100 collations, translated like the unversioned Latin1_General names
+-- Latin1_General_100, Latin1_General_BIN and Latin1_General_CI_AS_KS_WS collations,
+-- translated like the other Latin1_General names
+-- (latin1_general_ci_as_ks_ws maps to bbf_unicode_cp1_ci_as, which ignores kana type and width,
+-- so its description says kanatype-insensitive, width-insensitive)
 INSERT INTO sys.babelfish_helpcollation (name, description)
 SELECT v.name, v.description
 FROM (VALUES
     (N'latin1_general_100_ci_ai', N'Virtual, default locale, code page 1252, case-insensitive, accent-insensitive, kanatype-insensitive, width-insensitive'),
     (N'latin1_general_100_ci_as', N'Virtual, default locale, code page 1252, case-insensitive, accent-sensitive, kanatype-insensitive, width-insensitive'),
     (N'latin1_general_100_cs_ai', N'Virtual, default locale, code page 1252, case-sensitive, accent-insensitive, kanatype-insensitive, width-insensitive'),
-    (N'latin1_general_100_cs_as', N'Virtual, default locale, code page 1252, case-sensitive, accent-sensitive, kanatype-insensitive, width-insensitive')
+    (N'latin1_general_100_cs_as', N'Virtual, default locale, code page 1252, case-sensitive, accent-sensitive, kanatype-insensitive, width-insensitive'),
+    (N'latin1_general_bin', N'Virtual, Unicode-General, case-sensitive, accent-sensitive, kanatype-insensitive, width-insensitive'),
+    (N'latin1_general_ci_as_ks_ws', N'Virtual, default locale, code page 1252, case-insensitive, accent-sensitive, kanatype-insensitive, width-insensitive')
 ) AS v(name, description)
 WHERE NOT EXISTS (SELECT 1 FROM sys.babelfish_helpcollation h WHERE h.name = v.name);
 

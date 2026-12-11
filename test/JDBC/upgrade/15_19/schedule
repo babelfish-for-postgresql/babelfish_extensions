@@ -619,3 +619,4 @@ temp_table_long_name_enr
 BABEL-login-db-long-identifiers
 exec_tvf_named_args
 alter-table-alter-column-collate
+babel_collation_latin1_general_bin_ks_ws

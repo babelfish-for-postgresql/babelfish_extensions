@@ -1,0 +1,2 @@
+DROP TABLE babel_coll_bin_ks_ws_vu_prepare_t;
+GO

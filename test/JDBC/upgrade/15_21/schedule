@@ -620,4 +620,5 @@ xml-methods-namespaces-before-18_6
 exec_tvf_named_args
 sys-rand
 alter-table-alter-column-collate
+babel_collation_latin1_general_bin_ks_ws
 babel_collation_latin1_general_versioned

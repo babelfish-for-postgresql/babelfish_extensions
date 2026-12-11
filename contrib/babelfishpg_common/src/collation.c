@@ -96,9 +96,13 @@ coll_translate_t coll_translations[] =
 	{"latin1_general_100_cs_as", "bbf_unicode_cp1_cs_as", 1252},
 	{"latin1_general_140_bin2", "bbf_unicode_bin2", 1252},
 	{"latin1_general_90_bin2", "bbf_unicode_bin2", 1252},
+	/* BIN is ordered by code point, like BIN2 (SQL Server differs) */
+	{"latin1_general_bin", "bbf_unicode_bin2", 1252},
 	{"latin1_general_bin2", "bbf_unicode_bin2", 1252},
 	{"latin1_general_ci_ai", "bbf_unicode_cp1_ci_ai", 1252},
 	{"latin1_general_ci_as", "bbf_unicode_cp1_ci_as", 1252},
+	/* KS, WS not honored: bbf_unicode_cp1_ci_as ignores kana and width */
+	{"latin1_general_ci_as_ks_ws", "bbf_unicode_cp1_ci_as", 1252},
 	{"latin1_general_cs_ai", "bbf_unicode_cp1_cs_ai", 1252},
 	{"latin1_general_cs_as", "bbf_unicode_cp1_cs_as", 1252},
 	{"sql_latin1_general_cp1250_ci_as", "bbf_unicode_cp1250_ci_as", 1250},
