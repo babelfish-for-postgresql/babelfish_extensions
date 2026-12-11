@@ -1218,7 +1218,9 @@ is_xmlnodes_call(Node *funcexpr)
  * join or grouping entry would need a USING join, an aliased join or a
  * GROUP BY on the column; T-SQL has no USING or join alias, and xml has no
  * equality operator, so GROUP BY of the column fails in parse analysis.  The
- * grouped expressions themselves are walked like any other expression.
+ * grouped expressions themselves are walked like any other expression.  An
+ * object defined in the PostgreSQL dialect can use an aliased join; such
+ * objects are not checked when they are created either.
  */
 static const char *
 get_xmlnodes_column_name(Var *var, XmlNodesColumnContext *ctx)
