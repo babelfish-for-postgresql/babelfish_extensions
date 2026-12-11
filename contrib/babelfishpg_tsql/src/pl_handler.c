@@ -3334,8 +3334,12 @@ forget_replaced_default_names(AlterTableStmt *atstmt, Oid relid,
 				list_make1_oid(relid);
 		foreach_oid(rel, rels)
 		{
-			if (rel == relid ? with_relid :
-				get_attnum(rel, cmd->name) != InvalidAttrNumber)
+			if (rel == relid)
+			{
+				if (with_relid)
+					delete_default_constraint_name(rel, cmd->name);
+			}
+			else if (get_attnum(rel, cmd->name) != InvalidAttrNumber)
 				delete_default_constraint_name(rel, cmd->name);
 		}
 	}
@@ -3466,7 +3470,7 @@ rewrite_default_constraint_cmds(AlterTableStmt *atstmt, const char *queryString)
 	if (!OidIsValid(relid))
 		return;
 
-	/* the children's replaced names must not count as duplicates */
+	/* children now; relid's in command order, so a later unnamed one wins */
 	forget_replaced_default_names(atstmt, relid, false);
 	check_statement_default_names(atstmt, default_names);
 
