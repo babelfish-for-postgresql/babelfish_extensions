@@ -2551,7 +2551,7 @@ move_default_constraint_names(Oid relid, const char *old_nspname)
 }
 
 /* Move a DEFAULT name to the renamed column (no uniqueness check). */
-void
+static void
 rename_default_constraint_column(Oid relid, const char *old_attname,
 								 const char *new_attname)
 {

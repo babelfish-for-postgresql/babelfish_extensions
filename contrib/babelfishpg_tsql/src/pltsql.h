@@ -2426,8 +2426,6 @@ extern void *note_schema_rename(Node *parsetree);
 extern void rekey_renamed_schema_names(void *before);
 extern void move_default_constraint_names(Oid relid, const char *old_nspname);
 extern void delete_default_constraint_name(Oid relid, const char *attname);
-extern void rename_default_constraint_column(Oid relid, const char *old_attname,
-											 const char *new_attname);
 extern void rename_default_constraint_names(RenameStmt *stmt, Oid relid,
 											const char *old_relname);
 extern void store_table_constraint_original_names(CreateStmt *create_stmt,
