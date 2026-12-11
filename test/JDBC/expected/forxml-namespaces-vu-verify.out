@@ -3866,3 +3866,284 @@ DROP PROCEDURE forxml_ns_stored_ws;
 GO
 DROP PROCEDURE forxml_ns_stored_ctl;
 GO
+-- ============================================
+-- SECTION 52: Prepared statements (sp_prepare, sp_prepexec, sp_execute)
+-- sp_prepare plans the statement before it runs, so the declarations of
+-- its clause must reach that plan; every sp_execute reuses it.
+-- ============================================
+CREATE TABLE forxml_ns_prep_t (id INT PRIMARY KEY, n NVARCHAR(10));
+INSERT INTO forxml_ns_prep_t VALUES (1, N'one'), (2, NULL);
+GO
+~~ROW COUNT: 2~~
+
+CREATE PROCEDURE forxml_ns_prep_p AS
+    WITH XMLNAMESPACES('urn:p' AS p) SELECT id AS [p:id] FROM forxml_ns_prep_t WHERE id = 1 FOR XML RAW('p:r');
+GO
+CREATE FUNCTION forxml_ns_prep_f (@i INT) RETURNS XML AS
+BEGIN
+    DECLARE @r XML;
+    WITH XMLNAMESPACES('urn:f' AS f) SELECT @r = (SELECT @i AS [f:x] FOR XML RAW('f:r'), TYPE);
+    RETURN @r;
+END;
+GO
+CREATE VIEW forxml_ns_prep_v AS
+    WITH XMLNAMESPACES('urn:v' AS v)
+    SELECT id, (SELECT t2.id AS [v:id] FROM forxml_ns_prep_t AS t2 WHERE t2.id = forxml_ns_prep_t.id FOR XML RAW('v:r'), TYPE) AS fx
+    FROM forxml_ns_prep_t;
+GO
+-- 52.1 sp_prepare, sp_execute twice, statements with no clause and with
+-- another clause, then sp_execute again. T-SQL returns
+-- <a:root xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:a="urn:a"><a:r><a:id>1</a:id><a:n>one</a:n></a:r><a:r><a:id>2</a:id><a:n xsi:nil="true"/></a:r></a:root>,
+-- the same for row 2 only, <row x="1"/>, <a:z xmlns:a="urn:z" a:x="1"/>,
+-- then the first result again
+DECLARE @h INT;
+EXEC sp_prepare @h OUTPUT, N'@i INT', N'WITH XMLNAMESPACES(''urn:a'' AS a) SELECT id AS [a:id], n AS [a:n] FROM forxml_ns_prep_t WHERE id >= @i ORDER BY id FOR XML RAW(''a:r''), ELEMENTS XSINIL, ROOT(''a:root'')';
+EXEC sp_execute @h, 1;
+EXEC sp_execute @h, 2;
+SELECT 1 AS x FOR XML RAW;
+WITH XMLNAMESPACES('urn:z' AS a) SELECT 1 AS [a:x] FOR XML RAW('a:z');
+EXEC sp_execute @h, 1;
+EXEC sp_unprepare @h;
+GO
+~~START~~
+ntext
+~~END~~
+
+~~START~~
+ntext
+<a:root xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:a="urn:a"><a:r><a:id>1</a:id><a:n>one</a:n></a:r><a:r><a:id>2</a:id><a:n xsi:nil="true"/></a:r></a:root>
+~~END~~
+
+~~START~~
+ntext
+<a:root xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:a="urn:a"><a:r><a:id>2</a:id><a:n xsi:nil="true"/></a:r></a:root>
+~~END~~
+
+~~START~~
+ntext
+<row x="1"/>
+~~END~~
+
+~~START~~
+ntext
+<a:z xmlns:a="urn:z" a:x="1"/>
+~~END~~
+
+~~START~~
+ntext
+<a:root xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:a="urn:a"><a:r><a:id>1</a:id><a:n>one</a:n></a:r><a:r><a:id>2</a:id><a:n xsi:nil="true"/></a:r></a:root>
+~~END~~
+
+-- 52.2 AUTO and PATH through sp_prepare. T-SQL returns
+-- <forxml_ns_prep_t xmlns:a="urn:a" a:id="1" a:n="one"/> and
+-- <a:root xmlns:a="urn:a"><a:row a:id="2"/></a:root>
+DECLARE @h1 INT, @h2 INT;
+EXEC sp_prepare @h1 OUTPUT, N'@i INT', N'WITH XMLNAMESPACES(''urn:a'' AS a) SELECT id AS [a:id], n AS [a:n] FROM forxml_ns_prep_t WHERE id = @i FOR XML AUTO';
+EXEC sp_prepare @h2 OUTPUT, N'@i INT', N'WITH XMLNAMESPACES(''urn:a'' AS a) SELECT id AS [@a:id], n AS [a:n] FROM forxml_ns_prep_t WHERE id = @i FOR XML PATH(''a:row''), ROOT(''a:root''), TYPE';
+EXEC sp_execute @h1, 1;
+EXEC sp_execute @h2, 2;
+EXEC sp_unprepare @h1;
+EXEC sp_unprepare @h2;
+GO
+~~START~~
+ntext
+~~END~~
+
+~~START~~
+xml
+~~END~~
+
+~~START~~
+ntext
+<forxml_ns_prep_t xmlns:a="urn:a" a:id="1" a:n="one"/>
+~~END~~
+
+~~START~~
+xml
+<a:root xmlns:a="urn:a"><a:row a:id="2"/></a:root>
+~~END~~
+
+-- 52.3 sp_prepexec, then sp_execute on its handle. T-SQL returns
+-- <a:r xmlns:a="urn:a" a:id="1"/> and <a:r xmlns:a="urn:a" a:id="2"/>
+DECLARE @h INT;
+EXEC sp_prepexec @h OUTPUT, N'@i INT', N'WITH XMLNAMESPACES(''urn:a'' AS a) SELECT id AS [a:id] FROM forxml_ns_prep_t WHERE id = @i FOR XML RAW(''a:r'')', 1;
+EXEC sp_execute @h, 2;
+EXEC sp_unprepare @h;
+GO
+~~START~~
+ntext
+<a:r xmlns:a="urn:a" a:id="1"/>
+~~END~~
+
+~~START~~
+ntext
+<a:r xmlns:a="urn:a" a:id="2"/>
+~~END~~
+
+-- 52.4 Two prepared handles binding p to different URIs, run in turns:
+-- neither takes the other's declarations. T-SQL returns
+-- <p:r xmlns:p="urn:1" p:x="1"/>, <p:r xmlns:p="urn:2" p:x="2"/>, then
+-- both again in the other order
+DECLARE @h1 INT, @h2 INT;
+EXEC sp_prepare @h1 OUTPUT, NULL, N'WITH XMLNAMESPACES(''urn:1'' AS p) SELECT 1 AS [p:x] FOR XML RAW(''p:r'')';
+EXEC sp_prepexec @h2 OUTPUT, NULL, N'WITH XMLNAMESPACES(''urn:2'' AS p) SELECT 2 AS [p:x] FOR XML RAW(''p:r'')';
+EXEC sp_execute @h1;
+EXEC sp_execute @h2;
+EXEC sp_execute @h1;
+EXEC sp_unprepare @h1;
+EXEC sp_unprepare @h2;
+GO
+~~START~~
+ntext
+~~END~~
+
+~~START~~
+ntext
+<p:r xmlns:p="urn:2" p:x="2"/>
+~~END~~
+
+~~START~~
+ntext
+<p:r xmlns:p="urn:1" p:x="1"/>
+~~END~~
+
+~~START~~
+ntext
+<p:r xmlns:p="urn:2" p:x="2"/>
+~~END~~
+
+~~START~~
+ntext
+<p:r xmlns:p="urn:1" p:x="1"/>
+~~END~~
+
+-- 52.5 The handle still works after an execution fails, also from a
+-- later batch. T-SQL returns <a:r xmlns:a="urn:a" a:q="10"/>, a divide by
+-- zero error (Babelfish words it as division by zero), then
+-- <a:r xmlns:a="urn:a" a:q="5"/>
+CREATE TABLE #forxml_ns_prep_h (h INT);
+DECLARE @h INT;
+EXEC sp_prepare @h OUTPUT, N'@i INT', N'WITH XMLNAMESPACES(''urn:a'' AS a) SELECT 10 / @i AS [a:q] FOR XML RAW(''a:r'')';
+INSERT INTO #forxml_ns_prep_h VALUES (@h);
+EXEC sp_execute @h, 1;
+GO
+~~START~~
+ntext
+~~END~~
+
+~~ROW COUNT: 1~~
+
+~~START~~
+ntext
+<a:r xmlns:a="urn:a" a:q="10"/>
+~~END~~
+
+DECLARE @h INT = (SELECT h FROM #forxml_ns_prep_h);
+EXEC sp_execute @h, 0;
+GO
+~~START~~
+ntext
+~~ERROR (Code: 8134)~~
+
+~~ERROR (Message: division by zero)~~
+
+DECLARE @h INT = (SELECT h FROM #forxml_ns_prep_h);
+EXEC sp_execute @h, 2;
+EXEC sp_unprepare @h;
+DROP TABLE #forxml_ns_prep_h;
+GO
+~~START~~
+ntext
+<a:r xmlns:a="urn:a" a:q="5"/>
+~~END~~
+
+-- 52.6 A prepared statement whose clause binds the prefix elsewhere calls
+-- a procedure, a function and a view with clauses of their own; each keeps
+-- its own. T-SQL returns <p:r xmlns:p="urn:p" p:id="1"/> twice,
+-- <f:r xmlns:f="urn:f" f:x="3"/>, and rows 1 and 2 with
+-- <v:r xmlns:v="urn:v" v:id="1"/> and <v:r xmlns:v="urn:v" v:id="2"/>
+DECLARE @h1 INT, @h2 INT, @h3 INT;
+EXEC sp_prepare @h1 OUTPUT, NULL, N'EXEC forxml_ns_prep_p';
+EXEC sp_execute @h1;
+EXEC sp_execute @h1;
+EXEC sp_prepare @h2 OUTPUT, N'@i INT', N'WITH XMLNAMESPACES(''urn:outer'' AS f) SELECT dbo.forxml_ns_prep_f(@i) AS x';
+EXEC sp_execute @h2, 3;
+EXEC sp_prepexec @h3 OUTPUT, NULL, N'WITH XMLNAMESPACES(''urn:outer'' AS v) SELECT id, fx FROM forxml_ns_prep_v ORDER BY id';
+EXEC sp_unprepare @h1;
+EXEC sp_unprepare @h2;
+EXEC sp_unprepare @h3;
+GO
+~~START~~
+ntext
+<p:r xmlns:p="urn:p" p:id="1"/>
+~~END~~
+
+~~START~~
+ntext
+<p:r xmlns:p="urn:p" p:id="1"/>
+~~END~~
+
+~~START~~
+xml
+~~END~~
+
+~~START~~
+xml
+<f:r xmlns:f="urn:f" f:x="3"/>
+~~END~~
+
+~~START~~
+int#!#xml
+1#!#<v:r xmlns:v="urn:v" v:id="1"/>
+2#!#<v:r xmlns:v="urn:v" v:id="2"/>
+~~END~~
+
+-- 52.7 A prefix the prepared text does not declare fails when it is
+-- prepared (T-SQL 6846, no handle)
+DECLARE @h INT;
+EXEC sp_prepare @h OUTPUT, NULL, N'WITH XMLNAMESPACES(''urn:a'' AS a) SELECT 1 AS [b:x] FOR XML RAW(''a:r'')';
+SELECT CASE WHEN @h IS NULL THEN 'no handle' ELSE 'handle' END AS h;
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: XML name space prefix 'b' declaration is missing for FOR XML column name 'b:x'.)~~
+
+DECLARE @h INT;
+EXEC sp_prepexec @h OUTPUT, NULL, N'WITH XMLNAMESPACES(''urn:a'' AS a) SELECT 1 AS [b:x] FOR XML RAW(''a:r'')';
+SELECT CASE WHEN @h IS NULL THEN 'no handle' ELSE 'handle' END AS h;
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: XML name space prefix 'b' declaration is missing for FOR XML column name 'b:x'.)~~
+
+-- 52.8 After sp_unprepare, the next statements do not see the declarations
+-- of the freed handle. T-SQL returns <r x="1"/> and then 6846 for 'a:x'
+DECLARE @h INT;
+EXEC sp_prepexec @h OUTPUT, NULL, N'WITH XMLNAMESPACES(''urn:a'' AS a) SELECT 1 AS [a:x] FOR XML RAW(''a:r'')';
+EXEC sp_unprepare @h;
+SELECT 1 AS x FOR XML RAW('r');
+GO
+~~START~~
+ntext
+<a:r xmlns:a="urn:a" a:x="1"/>
+~~END~~
+
+~~START~~
+ntext
+<r x="1"/>
+~~END~~
+
+SELECT 1 AS [a:x] FOR XML PATH('r');
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: XML name space prefix 'a' declaration is missing for FOR XML column name 'a:x'.)~~
+
+DROP VIEW forxml_ns_prep_v;
+GO
+DROP FUNCTION forxml_ns_prep_f;
+GO
+DROP PROCEDURE forxml_ns_prep_p;
+GO
+DROP TABLE forxml_ns_prep_t;
+GO

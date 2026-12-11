@@ -2494,3 +2494,154 @@ EXEC xmlns_methods_predef_proc;
 GO
 DROP PROCEDURE xmlns_methods_predef_proc;
 GO
+-- ============================================
+-- SECTION 51: Prepared statements and API cursors
+-- The methods' namespaces are written into the query text when it is
+-- compiled, so every entry point that compiles the text must carry them.
+-- T-SQL also sends the row status column and empty metadata result sets
+-- from the API cursor procedures; Babelfish sends the fetched rows only.
+-- ============================================
+CREATE TABLE xmlns_methods_prep_t (id INT PRIMARY KEY, x XML);
+INSERT INTO xmlns_methods_prep_t VALUES
+    (1, '<a:r xmlns:a="urn:a" v="7"><a:c v="1"/><a:c v="2"/></a:r>'),
+    (2, '<a:r xmlns:a="urn:a" v="8"><a:c v="3"/></a:r>');
+GO
+CREATE PROCEDURE xmlns_methods_prep_p @i INT AS
+    WITH XMLNAMESPACES('urn:a' AS p) SELECT x.value('(/p:r/p:c)[1]/@v', 'int') AS v FROM xmlns_methods_prep_t WHERE id = @i;
+GO
+CREATE FUNCTION xmlns_methods_prep_f (@x XML) RETURNS INT AS
+BEGIN
+    DECLARE @r INT;
+    WITH XMLNAMESPACES('urn:a' AS f) SELECT @r = @x.value('(/f:r/@v)[1]', 'int');
+    RETURN @r;
+END;
+GO
+CREATE VIEW xmlns_methods_prep_v AS
+    WITH XMLNAMESPACES('urn:a' AS v)
+    SELECT id, x.value('(/v:r/@v)[1]', 'int') AS v FROM xmlns_methods_prep_t;
+GO
+-- 51.1 sp_prepare, sp_execute twice, statements with no clause and with
+-- another clause, then sp_execute again (T-SQL 7, 8, 0, 0, 7)
+DECLARE @h INT;
+EXEC sp_prepare @h OUTPUT, N'@i INT', N'WITH XMLNAMESPACES(''urn:a'' AS a) SELECT x.value(''(/a:r/@v)[1]'', ''int'') AS v FROM xmlns_methods_prep_t WHERE id = @i';
+EXEC sp_execute @h, 1;
+EXEC sp_execute @h, 2;
+SELECT CAST('<r/>' AS XML).exist('/r') - 1 AS z;
+WITH XMLNAMESPACES('urn:z' AS a) SELECT x.exist('/a:r') AS e FROM xmlns_methods_prep_t WHERE id = 1;
+EXEC sp_execute @h, 1;
+EXEC sp_unprepare @h;
+GO
+-- 51.2 sp_prepexec, then sp_execute, with query() and exist(). T-SQL
+-- returns <a:c xmlns:a="urn:a" v="2"/> 1, then <a:c xmlns:a="urn:a" v="3"/> 0
+DECLARE @h INT;
+EXEC sp_prepexec @h OUTPUT, N'@i INT', N'WITH XMLNAMESPACES(''urn:a'' AS a) SELECT x.query(''/a:r/a:c[last()]'') AS q, x.exist(''/a:r/a:c[@v = "2"]'') AS e FROM xmlns_methods_prep_t WHERE id = @i', 1;
+EXEC sp_execute @h, 2;
+EXEC sp_unprepare @h;
+GO
+-- 51.3 Nested nodes() through sp_prepare (T-SQL 1, 2, then 3)
+DECLARE @h INT;
+EXEC sp_prepare @h OUTPUT, N'@i INT', N'WITH XMLNAMESPACES(''urn:a'' AS a) SELECT c.n.value(''@v'', ''int'') AS v FROM xmlns_methods_prep_t CROSS APPLY x.nodes(''/a:r'') AS r(n) CROSS APPLY r.n.nodes(''a:c'') AS c(n) WHERE id = @i ORDER BY 1';
+EXEC sp_execute @h, 1;
+EXEC sp_execute @h, 2;
+EXEC sp_unprepare @h;
+GO
+-- 51.4 sp_cursoropen with value() (T-SQL 7)
+DECLARE @c INT, @s INT = 8, @o INT = 1, @r INT;
+EXEC sp_cursoropen @c OUTPUT, N'WITH XMLNAMESPACES(''urn:a'' AS a) SELECT x.value(''(/a:r/@v)[1]'', ''int'') AS v FROM xmlns_methods_prep_t WHERE id = 1', @s OUTPUT, @o OUTPUT, @r OUTPUT;
+EXEC sp_cursorfetch @c, 2, 0, 5;
+EXEC sp_cursorclose @c;
+GO
+-- 51.5 sp_cursorprepare, then sp_cursorexecute twice around a statement
+-- with another clause, with query() (T-SQL <a:c xmlns:a="urn:a" v="2"/>
+-- twice)
+DECLARE @p INT, @c INT, @op INT = 1, @s INT = 8, @o INT = 1, @r INT;
+EXEC sp_cursorprepare @p OUTPUT, NULL, N'WITH XMLNAMESPACES(''urn:a'' AS a) SELECT x.query(''/a:r/a:c[last()]'') AS q FROM xmlns_methods_prep_t WHERE id = 1', @op OUTPUT, @s OUTPUT, @o OUTPUT;
+EXEC sp_cursorexecute @p, @c OUTPUT, @s OUTPUT, @o OUTPUT, @r OUTPUT;
+EXEC sp_cursorfetch @c, 2, 0, 5;
+EXEC sp_cursorclose @c;
+WITH XMLNAMESPACES('urn:z' AS a) SELECT x.exist('/a:r') AS e FROM xmlns_methods_prep_t WHERE id = 1;
+EXEC sp_cursorexecute @p, @c OUTPUT, @s OUTPUT, @o OUTPUT, @r OUTPUT;
+EXEC sp_cursorfetch @c, 2, 0, 5;
+EXEC sp_cursorclose @c;
+EXEC sp_cursorunprepare @p;
+GO
+-- 51.6 sp_cursorprepexec with nested nodes() (T-SQL 1 and 2)
+DECLARE @p INT, @c INT, @s INT = 8, @o INT = 1, @r INT;
+EXEC sp_cursorprepexec @p OUTPUT, @c OUTPUT, NULL, N'WITH XMLNAMESPACES(''urn:a'' AS a) SELECT c.n.value(''@v'', ''int'') AS v FROM xmlns_methods_prep_t CROSS APPLY x.nodes(''/a:r'') AS r(n) CROSS APPLY r.n.nodes(''a:c'') AS c(n) WHERE id = 1', @s OUTPUT, @o OUTPUT, @r OUTPUT;
+EXEC sp_cursorfetch @c, 2, 0, 5;
+EXEC sp_cursorclose @c;
+EXEC sp_cursorunprepare @p;
+GO
+-- 51.7 DECLARE CURSOR with exist() (T-SQL 1)
+DECLARE xmlns_methods_prep_c CURSOR FOR
+    WITH XMLNAMESPACES('urn:a' AS a) SELECT x.exist('/a:r/a:c[@v = "2"]') AS e FROM xmlns_methods_prep_t WHERE id = 1;
+OPEN xmlns_methods_prep_c;
+FETCH NEXT FROM xmlns_methods_prep_c;
+CLOSE xmlns_methods_prep_c;
+DEALLOCATE xmlns_methods_prep_c;
+GO
+-- 51.8 Two prepared handles and two prepared cursors binding p to
+-- different URIs, run in turns (T-SQL 2, 1, 1, 2, then cursors 2 and 1)
+DECLARE @m1 INT, @m2 INT, @p1 INT, @p2 INT, @c1 INT, @c2 INT, @op INT = 1, @s INT = 8, @o INT = 1, @r INT;
+EXEC sp_prepare @m1 OUTPUT, NULL, N'WITH XMLNAMESPACES(''urn:1'' AS p) SELECT CAST(''<r><a xmlns="urn:1" v="1"/><a xmlns="urn:2" v="2"/></r>'' AS XML).value(''(/r/p:a/@v)[1]'', ''int'') AS v';
+EXEC sp_prepare @m2 OUTPUT, NULL, N'WITH XMLNAMESPACES(''urn:2'' AS p) SELECT CAST(''<r><a xmlns="urn:1" v="1"/><a xmlns="urn:2" v="2"/></r>'' AS XML).value(''(/r/p:a/@v)[1]'', ''int'') AS v';
+EXEC sp_execute @m2;
+EXEC sp_execute @m1;
+EXEC sp_execute @m1;
+EXEC sp_execute @m2;
+EXEC sp_unprepare @m1;
+EXEC sp_unprepare @m2;
+EXEC sp_cursorprepare @p1 OUTPUT, NULL, N'WITH XMLNAMESPACES(''urn:1'' AS p) SELECT CAST(''<r><a xmlns="urn:1" v="1"/><a xmlns="urn:2" v="2"/></r>'' AS XML).value(''(/r/p:a/@v)[1]'', ''int'') AS v', @op OUTPUT, @s OUTPUT, @o OUTPUT;
+EXEC sp_cursorprepare @p2 OUTPUT, NULL, N'WITH XMLNAMESPACES(''urn:2'' AS p) SELECT CAST(''<r><a xmlns="urn:1" v="1"/><a xmlns="urn:2" v="2"/></r>'' AS XML).value(''(/r/p:a/@v)[1]'', ''int'') AS v', @op OUTPUT, @s OUTPUT, @o OUTPUT;
+EXEC sp_cursorexecute @p1, @c1 OUTPUT, @s OUTPUT, @o OUTPUT, @r OUTPUT;
+EXEC sp_cursorexecute @p2, @c2 OUTPUT, @s OUTPUT, @o OUTPUT, @r OUTPUT;
+EXEC sp_cursorfetch @c2, 2, 0, 1;
+EXEC sp_cursorfetch @c1, 2, 0, 1;
+EXEC sp_cursorclose @c1;
+EXEC sp_cursorclose @c2;
+EXEC sp_cursorunprepare @p1;
+EXEC sp_cursorunprepare @p2;
+GO
+-- 51.9 A prefix the prepared text does not declare fails when it is
+-- prepared (T-SQL 2229 each time, no handle)
+DECLARE @h INT;
+EXEC sp_prepare @h OUTPUT, NULL, N'WITH XMLNAMESPACES(''urn:a'' AS a) SELECT CAST(''<r/>'' AS XML).value(''(/b:r/@v)[1]'', ''int'') AS v';
+SELECT CASE WHEN @h IS NULL THEN 'no handle' ELSE 'handle' END AS h;
+GO
+DECLARE @h INT;
+EXEC sp_prepexec @h OUTPUT, NULL, N'WITH XMLNAMESPACES(''urn:a'' AS a) SELECT CAST(''<r/>'' AS XML).exist(''/b:r'') AS e';
+SELECT CASE WHEN @h IS NULL THEN 'no handle' ELSE 'handle' END AS h;
+GO
+DECLARE @p INT, @op INT = 1, @s INT = 8, @o INT = 1;
+EXEC sp_cursorprepare @p OUTPUT, NULL, N'WITH XMLNAMESPACES(''urn:a'' AS a) SELECT CAST(''<r/>'' AS XML).query(''/b:r'') AS q', @op OUTPUT, @s OUTPUT, @o OUTPUT;
+SELECT CASE WHEN @p IS NULL THEN 'no handle' ELSE 'handle' END AS h;
+GO
+-- 51.10 A prepared statement whose clause binds the prefix elsewhere calls
+-- a procedure, a function and a view with clauses of their own (T-SQL 1,
+-- 7 and 8, then rows 1 7 and 2 8 from the cursor)
+DECLARE @h1 INT, @h2 INT, @p INT, @c INT, @s INT = 8, @o INT = 1, @r INT;
+EXEC sp_prepare @h1 OUTPUT, N'@i INT', N'EXEC xmlns_methods_prep_p @i';
+EXEC sp_execute @h1, 1;
+EXEC sp_prepexec @h2 OUTPUT, NULL, N'WITH XMLNAMESPACES(''urn:outer'' AS f) SELECT dbo.xmlns_methods_prep_f(x) AS v FROM xmlns_methods_prep_t ORDER BY id';
+EXEC sp_cursorprepexec @p OUTPUT, @c OUTPUT, NULL, N'WITH XMLNAMESPACES(''urn:outer'' AS v) SELECT id, v FROM xmlns_methods_prep_v', @s OUTPUT, @o OUTPUT, @r OUTPUT;
+EXEC sp_cursorfetch @c, 2, 0, 5;
+EXEC sp_cursorclose @c;
+EXEC sp_cursorunprepare @p;
+EXEC sp_unprepare @h1;
+EXEC sp_unprepare @h2;
+GO
+-- 51.11 After sp_unprepare the prefix is unbound again (T-SQL 2229)
+DECLARE @h INT;
+EXEC sp_prepexec @h OUTPUT, NULL, N'WITH XMLNAMESPACES(''urn:a'' AS a) SELECT x.value(''(/a:r/@v)[1]'', ''int'') AS v FROM xmlns_methods_prep_t WHERE id = 1';
+EXEC sp_unprepare @h;
+GO
+SELECT CAST('<r/>' AS XML).value('(/a:r/@v)[1]', 'int') AS v;
+GO
+DROP VIEW xmlns_methods_prep_v;
+GO
+DROP FUNCTION xmlns_methods_prep_f;
+GO
+DROP PROCEDURE xmlns_methods_prep_p;
+GO
+DROP TABLE xmlns_methods_prep_t;
+GO
