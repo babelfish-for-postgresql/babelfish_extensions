@@ -1,0 +1,35 @@
+-- tsql
+-- Named DEFAULT constraints created here must keep their names through
+-- dump/restore and major version upgrade (the verify step drops them by name).
+-- This prepare step needs a base build that stores DEFAULT names; an older
+-- base does not store the user-given names below.
+CREATE TABLE babel_6221_vu_t1 (a INT CONSTRAINT babel_6221_vu_df1 DEFAULT 1, b INT)
+GO
+
+ALTER TABLE babel_6221_vu_t1 ADD CONSTRAINT babel_6221_vu_df2 DEFAULT 2 FOR b
+GO
+
+CREATE TABLE babel_6221_vu_t2 (a INT)
+GO
+
+ALTER TABLE babel_6221_vu_t2 ADD c INT CONSTRAINT babel_6221_vu_df3 DEFAULT 3
+GO
+
+CREATE TABLE babel_6221_vu_t3 (a INT CONSTRAINT Babel_6221_Vu_A_Very_Long_Default_Constraint_Name_Exceeding_Sixty_Three_Bytes DEFAULT 4)
+GO
+
+-- renamed before the dump
+CREATE TABLE babel_6221_vu_t4 (a INT CONSTRAINT babel_6221_vu_df5 DEFAULT 5)
+GO
+
+EXEC sp_rename 'babel_6221_vu_t4.a', 'a_renamed', 'COLUMN'
+GO
+
+EXEC sp_rename 'babel_6221_vu_t4', 'babel_6221_vu_t4_renamed', 'OBJECT'
+GO
+
+CREATE SCHEMA babel_6221_vu_s
+GO
+
+CREATE TABLE babel_6221_vu_s.t5 (a INT CONSTRAINT babel_6221_vu_df6 DEFAULT 6)
+GO

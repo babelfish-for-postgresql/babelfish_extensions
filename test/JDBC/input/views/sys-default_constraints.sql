@@ -4,16 +4,16 @@ GO
 CREATE TABLE sys_default_definitions (column_a INT, column_b INT)
 GO
 
-ALTER TABLE sys_default_definitions ADD CONSTRAINT DF_sdd_column_b DEFAULT 50 FOR column_b
+ALTER TABLE sys_default_definitions ADD CONSTRAINT DF_sdd_t_column_b DEFAULT 50 FOR column_b
 GO
 
-SELECT definition FROM sys.default_constraints where name LIKE '%sys_default_definitions%'
+SELECT definition FROM sys.default_constraints where parent_object_id = OBJECT_ID('sys_default_definitions')
 GO
 
-SELECT COUNT(*) FROM sys.default_constraints where name LIKE '%sys_default_definitions%' and type='D';
+SELECT COUNT(*) FROM sys.default_constraints where parent_object_id = OBJECT_ID('sys_default_definitions') and type='D';
 GO
 
-SELECT COUNT(*) FROM sys.default_constraints where name LIKE '%sys_default_definitions%' and type='d';
+SELECT COUNT(*) FROM sys.default_constraints where parent_object_id = OBJECT_ID('sys_default_definitions') and type='d';
 GO
 
 SELECT COUNT(*) FROM sys.all_columns WHERE object_id = object_id('sys.default_constraints');

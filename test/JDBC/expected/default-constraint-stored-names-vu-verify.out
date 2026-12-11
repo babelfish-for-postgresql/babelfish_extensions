@@ -1,0 +1,1882 @@
+-- tsql
+-- the names are the ones saved in the prepare step, generated names included:
+-- they are stored text, kept by pg_upgrade and dump/restore
+SELECT s.tabname, s.col,
+	CASE WHEN d.name = s.name THEN 'same' ELSE 'changed' END AS name_kept,
+	CASE WHEN d.is_system_named = 1 AND d.name LIKE 'DF[_]babel[_]6221[_]n[_]t%' THEN 'DF_<table>_<id>' ELSE d.name END AS name,
+	d.is_system_named
+FROM babel_6221_n_saved AS s
+JOIN sys.default_constraints AS d ON d.parent_object_id = OBJECT_ID(s.tabname) AND d.parent_column_id = s.col
+ORDER BY 1, 2
+GO
+~~START~~
+varchar#!#int#!#varchar#!#varchar#!#bit
+babel_6221_n_t1#!#1#!#same#!#DF_<table>_<id>#!#1
+babel_6221_n_t1#!#2#!#same#!#df_babel_6221_n_user#!#0
+babel_6221_n_t1#!#3#!#same#!#DF_<table>_<id>#!#1
+babel_6221_n_t1#!#4#!#same#!#DF_<table>_<id>#!#1
+babel_6221_n_t2_renamed#!#1#!#same#!#DF_<table>_<id>#!#1
+~~END~~
+
+
+-- a generated name is frozen at creation: after a table rename it keeps the
+-- old table name, as in T-SQL
+CREATE TABLE babel_6221_n_t3 (a INT DEFAULT 5)
+GO
+
+SELECT d.name INTO babel_6221_n_t3_saved FROM sys.default_constraints AS d WHERE d.parent_object_id = OBJECT_ID('babel_6221_n_t3')
+GO
+~~ROW COUNT: 1~~
+
+
+EXEC sp_rename 'babel_6221_n_t3', 'babel_6221_n_t3_renamed', 'OBJECT'
+GO
+
+SELECT CASE WHEN d.name = s.name THEN 'same' ELSE 'changed' END,
+	CASE WHEN d.name LIKE 'DF[_]babel[_]6221[_]n[_]t3[_][0-9]%' THEN 'DF_<old table>_<id>' ELSE d.name END
+FROM babel_6221_n_t3_saved AS s CROSS JOIN sys.default_constraints AS d
+WHERE d.parent_object_id = OBJECT_ID('babel_6221_n_t3_renamed')
+GO
+~~START~~
+varchar#!#varchar
+same#!#DF_<old table>_<id>
+~~END~~
+
+
+-- every default has a stored name
+SELECT parent_name, truncated_identifier_name FROM sys.babelfish_identifier_mapping
+WHERE pg_catalog_type = 2604 AND parent_name IN ('babel_6221_n_t1', 'babel_6221_n_t2_renamed')
+ORDER BY 1, 2
+GO
+~~START~~
+varchar#!#varchar
+babel_6221_n_t1#!#a
+babel_6221_n_t1#!#b
+babel_6221_n_t1#!#c
+babel_6221_n_t1#!#d
+babel_6221_n_t2_renamed#!#a
+~~END~~
+
+
+-- sys.objects and sys.all_objects show the same names
+SELECT d.parent_column_id,
+	CASE WHEN o.name = d.name THEN 'same' ELSE 'differs' END AS objects,
+	CASE WHEN ao.name = d.name THEN 'same' ELSE 'differs' END AS all_objects
+FROM sys.default_constraints d
+LEFT JOIN sys.objects o ON o.object_id = d.object_id
+LEFT JOIN sys.all_objects ao ON ao.object_id = d.object_id
+WHERE d.parent_object_id = OBJECT_ID('babel_6221_n_t1')
+ORDER BY 1
+GO
+~~START~~
+int#!#varchar#!#varchar
+1#!#same#!#same
+2#!#same#!#same
+3#!#same#!#same
+4#!#same#!#same
+~~END~~
+
+
+-- OBJECT_ID finds a DEFAULT by its name, with and without the type
+SELECT d.parent_column_id,
+	CASE WHEN OBJECT_ID(d.name, 'D') = d.object_id THEN 'found' ELSE 'not found' END,
+	CASE WHEN OBJECT_ID(d.name) = d.object_id THEN 'found' ELSE 'not found' END,
+	CASE WHEN OBJECT_ID('dbo.' + d.name, 'D') = d.object_id THEN 'found' ELSE 'not found' END
+FROM sys.default_constraints d
+WHERE d.parent_object_id = OBJECT_ID('babel_6221_n_t1')
+ORDER BY 1
+GO
+~~START~~
+int#!#varchar#!#varchar#!#varchar
+1#!#found#!#found#!#found
+2#!#found#!#found#!#found
+3#!#found#!#found#!#found
+4#!#found#!#found#!#found
+~~END~~
+
+
+SELECT OBJECT_ID('babel_6221_n_no_such_default', 'D')
+GO
+~~START~~
+int
+<NULL>
+~~END~~
+
+
+-- table and column renames do not change the names
+SELECT d.parent_column_id AS col, d.name INTO babel_6221_n_before
+FROM sys.default_constraints AS d WHERE d.parent_object_id = OBJECT_ID('babel_6221_n_t1')
+GO
+~~ROW COUNT: 4~~
+
+
+EXEC sp_rename 'babel_6221_n_t1', 'babel_6221_n_t1_renamed', 'OBJECT'
+GO
+
+EXEC sp_rename 'babel_6221_n_t1_renamed.a', 'a_renamed', 'COLUMN'
+GO
+
+-- a type change re-creates the PostgreSQL default; the name stays
+ALTER TABLE babel_6221_n_t1_renamed ALTER COLUMN c BIGINT
+GO
+
+SELECT b.col, CASE WHEN d.name = b.name THEN 'same' ELSE 'changed' END
+FROM babel_6221_n_before AS b
+JOIN sys.default_constraints AS d ON d.parent_object_id = OBJECT_ID('babel_6221_n_t1_renamed') AND d.parent_column_id = b.col
+ORDER BY 1
+GO
+~~START~~
+int#!#varchar
+1#!#same
+2#!#same
+3#!#same
+4#!#same
+~~END~~
+
+
+-- a user-named default does not answer to DF_<table>_<id>
+DECLARE @n sys.sysname = 'DF_babel_6221_n_t1_renamed_' + CAST((SELECT object_id FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_n_t1_renamed') AND parent_column_id = 2) AS VARCHAR(11))
+BEGIN TRY
+	EXEC('ALTER TABLE babel_6221_n_t1_renamed DROP CONSTRAINT ' + @n)
+END TRY
+BEGIN CATCH
+	SELECT ERROR_NUMBER()
+END CATCH
+GO
+~~START~~
+int
+3728
+~~END~~
+
+
+-- a user name may not take a generated name
+DECLARE @n sys.sysname = (SELECT name FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_n_t1_renamed') AND parent_column_id = 1)
+BEGIN TRY
+	EXEC('CREATE TABLE babel_6221_n_dup (x INT CONSTRAINT ' + @n + ' DEFAULT 1)')
+END TRY
+BEGIN CATCH
+	SELECT ERROR_NUMBER()
+END CATCH
+GO
+~~START~~
+int
+2714
+~~END~~
+
+
+-- the T-SQL idiom for dropping a named default
+IF OBJECT_ID('DF_babel_6221_n_user', 'D') IS NOT NULL
+	ALTER TABLE babel_6221_n_t1_renamed DROP CONSTRAINT DF_babel_6221_n_user
+GO
+
+IF OBJECT_ID('DF_babel_6221_n_user', 'D') IS NOT NULL
+	ALTER TABLE babel_6221_n_t1_renamed DROP CONSTRAINT DF_babel_6221_n_user
+GO
+
+-- the generated names, dropped by the name saved before the renames
+DECLARE @sql NVARCHAR(MAX) = ''
+SELECT @sql = @sql + 'ALTER TABLE babel_6221_n_t1_renamed DROP CONSTRAINT ' + b.name + '; '
+FROM babel_6221_n_before AS b WHERE b.col <> 2
+SELECT @sql = @sql + 'ALTER TABLE babel_6221_n_t2_renamed DROP CONSTRAINT ' + s.name + '; '
+FROM babel_6221_n_saved AS s WHERE s.tabname = 'babel_6221_n_t2_renamed'
+EXEC(@sql)
+GO
+
+SELECT COUNT(*) FROM sys.default_constraints
+WHERE parent_object_id IN (OBJECT_ID('babel_6221_n_t1_renamed'), OBJECT_ID('babel_6221_n_t2_renamed'))
+GO
+~~START~~
+int
+0
+~~END~~
+
+
+SELECT COUNT(*) FROM sys.babelfish_identifier_mapping
+WHERE pg_catalog_type = 2604 AND parent_name IN ('babel_6221_n_t1_renamed', 'babel_6221_n_t2_renamed')
+GO
+~~START~~
+int
+0
+~~END~~
+
+
+-- long table names: the stored name is the one sys.default_constraints showed
+-- before names were stored (lower-case original name, cut to 128 characters)
+CREATE TABLE babel_6221_n_long_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx (a INT DEFAULT 1)
+GO
+
+CREATE TABLE Babel_6221_N_Long_Mixed_Case_Table_Name_Over_Sixty_Bytes_Long_Abcdefg (a INT DEFAULT 1)
+GO
+
+CREATE TABLE babel_6221_n_long_ääääääääääääääääääääääääääääääääääääääää (a INT DEFAULT 1)
+GO
+
+SELECT CASE WHEN d.name = CAST('DF_' + t.name + '_' + CAST(d.object_id AS VARCHAR(11)) AS sys.sysname) THEN 'as before' ELSE 'differs' END,
+	CASE WHEN LEN(d.name) = 128 THEN 'cut to 128' ELSE 'full length' END, d.is_system_named
+FROM sys.default_constraints d JOIN sys.tables t ON t.object_id = d.parent_object_id
+WHERE t.name LIKE 'babel[_]6221[_]n[_]long%'
+ORDER BY LEN(t.name)
+GO
+~~START~~
+varchar#!#varchar#!#bit
+as before#!#full length#!#1
+as before#!#full length#!#1
+as before#!#cut to 128#!#1
+~~END~~
+
+
+-- a user name of 60 bytes or more is read back through the long-name row
+CREATE TABLE babel_6221_n_lu (a INT CONSTRAINT Babel_6221_N_User_Default_Name_That_Is_Longer_Than_Sixty_Three_Bytes DEFAULT 1)
+GO
+
+SELECT name, is_system_named FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_n_lu')
+GO
+~~START~~
+varchar#!#bit
+babel_6221_n_user_default_name_that_is_longer_than_sixty_three_bytes#!#0
+~~END~~
+
+
+SELECT name, type FROM sys.objects WHERE parent_object_id = OBJECT_ID('babel_6221_n_lu')
+GO
+~~START~~
+varchar#!#char
+babel_6221_n_user_default_name_that_is_longer_than_sixty_three_bytes#!#D 
+~~END~~
+
+
+SELECT COUNT(*) FROM sys.all_objects WHERE name = 'babel_6221_n_user_default_name_that_is_longer_than_sixty_three_bytes'
+GO
+~~START~~
+int
+1
+~~END~~
+
+
+EXEC sp_rename 'babel_6221_n_lu', 'babel_6221_n_lu_renamed', 'OBJECT'
+GO
+
+ALTER TABLE babel_6221_n_lu_renamed DROP CONSTRAINT Babel_6221_N_User_Default_Name_That_Is_Longer_Than_Sixty_Three_Bytes
+GO
+
+DROP TABLE babel_6221_n_lu_renamed
+GO
+
+-- the same for long user names given by ALTER TABLE, in both forms
+CREATE TABLE babel_6221_n_la (a INT, b INT)
+GO
+
+ALTER TABLE babel_6221_n_la ADD CONSTRAINT Babel_6221_N_Alter_Default_For_Name_That_Is_Longer_Than_Sixty_Three_Bytes DEFAULT 1 FOR a
+GO
+
+ALTER TABLE babel_6221_n_la ADD c INT CONSTRAINT Babel_6221_N_Alter_Add_Column_Name_That_Is_Longer_Than_Sixty_Three_Bytes DEFAULT 2
+GO
+
+SELECT name, is_system_named FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_n_la') ORDER BY name
+GO
+~~START~~
+varchar#!#bit
+babel_6221_n_alter_add_column_name_that_is_longer_than_sixty_three_bytes#!#0
+babel_6221_n_alter_default_for_name_that_is_longer_than_sixty_three_bytes#!#0
+~~END~~
+
+
+SELECT name, type FROM sys.objects WHERE parent_object_id = OBJECT_ID('babel_6221_n_la') ORDER BY name
+GO
+~~START~~
+varchar#!#char
+babel_6221_n_alter_add_column_name_that_is_longer_than_sixty_three_bytes#!#D 
+babel_6221_n_alter_default_for_name_that_is_longer_than_sixty_three_bytes#!#D 
+~~END~~
+
+
+SELECT COUNT(*) FROM sys.all_objects WHERE name IN ('babel_6221_n_alter_default_for_name_that_is_longer_than_sixty_three_bytes', 'babel_6221_n_alter_add_column_name_that_is_longer_than_sixty_three_bytes')
+GO
+~~START~~
+int
+2
+~~END~~
+
+
+SELECT CASE WHEN OBJECT_ID('Babel_6221_N_Alter_Default_For_Name_That_Is_Longer_Than_Sixty_Three_Bytes', 'D') IS NOT NULL
+	AND OBJECT_ID('dbo.Babel_6221_N_Alter_Add_Column_Name_That_Is_Longer_Than_Sixty_Three_Bytes') IS NOT NULL THEN 'OBJECT_ID finds both' ELSE 'not found' END
+GO
+~~START~~
+varchar
+OBJECT_ID finds both
+~~END~~
+
+
+EXEC sp_rename 'babel_6221_n_la.a', 'a_renamed', 'COLUMN'
+GO
+
+EXEC sp_rename 'babel_6221_n_la', 'babel_6221_n_la_renamed', 'OBJECT'
+GO
+
+SELECT name, is_system_named FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_n_la_renamed') ORDER BY name
+GO
+~~START~~
+varchar#!#bit
+babel_6221_n_alter_add_column_name_that_is_longer_than_sixty_three_bytes#!#0
+babel_6221_n_alter_default_for_name_that_is_longer_than_sixty_three_bytes#!#0
+~~END~~
+
+
+ALTER TABLE babel_6221_n_la_renamed DROP CONSTRAINT Babel_6221_N_Alter_Default_For_Name_That_Is_Longer_Than_Sixty_Three_Bytes
+GO
+
+ALTER TABLE babel_6221_n_la_renamed DROP CONSTRAINT Babel_6221_N_Alter_Add_Column_Name_That_Is_Longer_Than_Sixty_Three_Bytes
+GO
+
+SELECT COUNT(*) FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_n_la_renamed')
+GO
+~~START~~
+int
+0
+~~END~~
+
+
+-- no long-name row is left behind
+SELECT COUNT(*) FROM sys.babelfish_identifier_mapping
+WHERE pg_catalog_type = 2606 AND parent_name LIKE 'babel_6221_n_la%'
+GO
+~~START~~
+int
+0
+~~END~~
+
+
+DROP TABLE babel_6221_n_la_renamed
+GO
+
+DECLARE @sql NVARCHAR(MAX) = ''
+SELECT @sql = @sql + 'ALTER TABLE ' + QUOTENAME(t.name) + ' DROP CONSTRAINT ' + QUOTENAME(d.name) + '; '
+FROM sys.default_constraints d JOIN sys.tables t ON t.object_id = d.parent_object_id
+WHERE t.name LIKE 'babel[_]6221[_]n[_]long%'
+EXEC(@sql)
+GO
+
+SELECT COUNT(*) FROM sys.default_constraints d JOIN sys.tables t ON t.object_id = d.parent_object_id
+WHERE t.name LIKE 'babel[_]6221[_]n[_]long%'
+GO
+~~START~~
+int
+0
+~~END~~
+
+
+-- the same table name in two schemas
+CREATE SCHEMA babel_6221_n_s
+GO
+
+CREATE TABLE babel_6221_n_two (a INT DEFAULT 1)
+GO
+
+CREATE TABLE babel_6221_n_s.babel_6221_n_two (a INT DEFAULT 2)
+GO
+
+SELECT SCHEMA_NAME(schema_id), is_system_named, CASE WHEN OBJECT_ID(SCHEMA_NAME(schema_id) + '.' + name, 'D') = object_id THEN 'found' END
+FROM sys.default_constraints WHERE OBJECT_NAME(parent_object_id) = 'babel_6221_n_two'
+ORDER BY 1
+GO
+~~START~~
+varchar#!#bit#!#varchar
+babel_6221_n_s#!#1#!#found
+dbo#!#1#!#found
+~~END~~
+
+
+DECLARE @n1 sys.sysname = (SELECT name FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('dbo.babel_6221_n_two'))
+DECLARE @n2 sys.sysname = (SELECT name FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_n_s.babel_6221_n_two'))
+EXEC('ALTER TABLE babel_6221_n_s.babel_6221_n_two DROP CONSTRAINT ' + @n2)
+EXEC('ALTER TABLE dbo.babel_6221_n_two DROP CONSTRAINT ' + @n1)
+GO
+
+SELECT COUNT(*) FROM sys.default_constraints WHERE OBJECT_NAME(parent_object_id) = 'babel_6221_n_two'
+GO
+~~START~~
+int
+0
+~~END~~
+
+
+-- a rolled back CREATE TABLE leaves no name behind
+BEGIN TRAN
+CREATE TABLE babel_6221_n_rb (a INT DEFAULT 1)
+ROLLBACK
+GO
+
+SELECT COUNT(*) FROM sys.babelfish_identifier_mapping WHERE pg_catalog_type = 2604 AND parent_name = 'babel_6221_n_rb'
+GO
+~~START~~
+int
+0
+~~END~~
+
+
+-- table types keep no names
+CREATE TYPE babel_6221_n_tt AS TABLE (a INT DEFAULT 1)
+GO
+
+SELECT COUNT(*) FROM sys.babelfish_identifier_mapping WHERE pg_catalog_type = 2604 AND parent_name LIKE 'babel_6221_n_tt%'
+GO
+~~START~~
+int
+0
+~~END~~
+
+
+-- OBJECT_NAME and OBJECT_SCHEMA_NAME of a DEFAULT give the name the view shows
+CREATE TABLE babel_6221_n_on (a INT CONSTRAINT babel_6221_n_on_d DEFAULT 1, b INT DEFAULT 2, cc AS a + 1,
+	c INT CONSTRAINT Babel_6221_N_Object_Name_Of_A_Default_Name_Longer_Than_Sixty_Three_Bytes DEFAULT 3)
+GO
+
+ALTER TABLE babel_6221_n_s.babel_6221_n_two ADD z INT CONSTRAINT babel_6221_n_on_s DEFAULT 4
+GO
+
+SELECT COL_NAME(parent_object_id, parent_column_id), CASE WHEN OBJECT_NAME(object_id) = name THEN 'same' ELSE OBJECT_NAME(object_id) END,
+	OBJECT_SCHEMA_NAME(object_id), CASE WHEN OBJECT_NAME(OBJECT_ID(QUOTENAME(SCHEMA_NAME(schema_id)) + '.' + QUOTENAME(name), 'D')) = name THEN 'same' ELSE 'differs' END
+FROM sys.default_constraints WHERE parent_object_id IN (OBJECT_ID('babel_6221_n_on'), OBJECT_ID('babel_6221_n_s.babel_6221_n_two'))
+ORDER BY SCHEMA_NAME(schema_id), parent_column_id
+GO
+~~START~~
+varchar#!#varchar#!#varchar#!#varchar
+z#!#same#!#babel_6221_n_s#!#same
+a#!#same#!#dbo#!#same
+b#!#same#!#dbo#!#same
+c#!#same#!#dbo#!#same
+~~END~~
+
+
+-- a missing object and a table resolve as before
+SELECT OBJECT_NAME(0), OBJECT_SCHEMA_NAME(0), OBJECT_NAME(OBJECT_ID('babel_6221_n_on')), OBJECT_SCHEMA_NAME(OBJECT_ID('babel_6221_n_on'))
+GO
+~~START~~
+varchar#!#varchar#!#varchar#!#varchar
+<NULL>#!#<NULL>#!#babel_6221_n_on#!#dbo
+~~END~~
+
+
+-- ADD DEFAULT on a column that already has a default: T-SQL raises 1781, Babelfish
+-- replaces the default. The stored name must then be the new default's only: named
+-- or generated, in all views, OBJECT_ID and DROP, with no row left for the old one.
+CREATE TABLE babel_6221_n_rp (nn INT CONSTRAINT babel_6221_n_rp_nn_old DEFAULT 1, nu INT CONSTRAINT babel_6221_n_rp_nu_old DEFAULT 1,
+	un INT DEFAULT 1, uu INT DEFAULT 1, ll INT CONSTRAINT babel_6221_n_rp_long_old_name_that_is_longer_than_sixty_three_bytes_a DEFAULT 1,
+	lu INT CONSTRAINT babel_6221_n_rp_long_name_replaced_by_an_unnamed_default_over_63_bytes DEFAULT 1, ul INT DEFAULT 1)
+GO
+
+ALTER TABLE babel_6221_n_rp ADD CONSTRAINT babel_6221_n_rp_nn_new DEFAULT 2 FOR nn
+GO
+
+ALTER TABLE babel_6221_n_rp ADD DEFAULT 2 FOR nu
+GO
+
+ALTER TABLE babel_6221_n_rp ADD CONSTRAINT babel_6221_n_rp_un_new DEFAULT 2 FOR un
+GO
+
+ALTER TABLE babel_6221_n_rp ADD DEFAULT 2 FOR uu
+GO
+
+ALTER TABLE babel_6221_n_rp ADD CONSTRAINT babel_6221_n_rp_long_new_name_that_is_longer_than_sixty_three_bytes_b DEFAULT 2 FOR ll
+GO
+
+ALTER TABLE babel_6221_n_rp ADD DEFAULT 2 FOR lu
+GO
+
+ALTER TABLE babel_6221_n_rp ADD CONSTRAINT babel_6221_n_rp_long_name_that_replaces_an_unnamed_default_over_63_byt DEFAULT 2 FOR ul
+GO
+
+SELECT COL_NAME(parent_object_id, parent_column_id), CASE WHEN name LIKE 'DF[_]%' THEN 'DF_<table>_<id>' ELSE name END, is_system_named, definition
+FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_n_rp') ORDER BY parent_column_id
+GO
+~~START~~
+varchar#!#varchar#!#bit#!#nvarchar
+nn#!#babel_6221_n_rp_nn_new#!#0#!#2
+nu#!#DF_<table>_<id>#!#1#!#2
+un#!#babel_6221_n_rp_un_new#!#0#!#2
+uu#!#DF_<table>_<id>#!#1#!#2
+ll#!#babel_6221_n_rp_long_new_name_that_is_longer_than_sixty_three_bytes_b#!#0#!#2
+lu#!#DF_<table>_<id>#!#1#!#2
+ul#!#babel_6221_n_rp_long_name_that_replaces_an_unnamed_default_over_63_byt#!#0#!#2
+~~END~~
+
+
+SELECT name, type FROM sys.objects WHERE parent_object_id = OBJECT_ID('babel_6221_n_rp') AND type = 'D' AND name NOT LIKE 'DF[_]%' ORDER BY name
+GO
+~~START~~
+varchar#!#char
+babel_6221_n_rp_long_name_that_replaces_an_unnamed_default_over_63_byt#!#D 
+babel_6221_n_rp_long_new_name_that_is_longer_than_sixty_three_bytes_b#!#D 
+babel_6221_n_rp_nn_new#!#D 
+babel_6221_n_rp_un_new#!#D 
+~~END~~
+
+
+SELECT COUNT(*) FROM sys.all_objects WHERE parent_object_id = OBJECT_ID('babel_6221_n_rp') AND type = 'D'
+GO
+~~START~~
+int
+7
+~~END~~
+
+
+SELECT n, CASE WHEN OBJECT_ID(n, 'D') IS NULL THEN 'missing' ELSE 'found' END, CASE WHEN OBJECT_ID(n) IS NULL THEN 'missing' ELSE 'found' END
+FROM (VALUES (1, 'babel_6221_n_rp_nn_old'), (2, 'babel_6221_n_rp_nn_new'), (3, 'babel_6221_n_rp_nu_old'), (4, 'babel_6221_n_rp_un_new'),
+	(5, 'babel_6221_n_rp_long_old_name_that_is_longer_than_sixty_three_bytes_a'), (6, 'babel_6221_n_rp_long_new_name_that_is_longer_than_sixty_three_bytes_b'),
+	(7, 'babel_6221_n_rp_long_name_replaced_by_an_unnamed_default_over_63_bytes'), (8, 'babel_6221_n_rp_long_name_that_replaces_an_unnamed_default_over_63_byt')) v(i, n) ORDER BY i
+GO
+~~START~~
+varchar#!#varchar#!#varchar
+babel_6221_n_rp_nn_old#!#missing#!#missing
+babel_6221_n_rp_nn_new#!#found#!#found
+babel_6221_n_rp_nu_old#!#missing#!#missing
+babel_6221_n_rp_un_new#!#found#!#found
+babel_6221_n_rp_long_old_name_that_is_longer_than_sixty_three_bytes_a#!#missing#!#missing
+babel_6221_n_rp_long_new_name_that_is_longer_than_sixty_three_bytes_b#!#found#!#found
+babel_6221_n_rp_long_name_replaced_by_an_unnamed_default_over_63_bytes#!#missing#!#missing
+babel_6221_n_rp_long_name_that_replaces_an_unnamed_default_over_63_byt#!#found#!#found
+~~END~~
+
+
+-- one mapping row per default (plus one per long name), none for the replaced names
+SELECT COUNT(*) FROM sys.babelfish_identifier_mapping WHERE parent_name = 'babel_6221_n_rp' AND pg_catalog_type = 2604
+GO
+~~START~~
+int
+7
+~~END~~
+
+
+SELECT original_identifier_name FROM sys.babelfish_identifier_mapping WHERE parent_name = 'babel_6221_n_rp' AND pg_catalog_type = 2606 ORDER BY 1
+GO
+~~START~~
+nvarchar
+babel_6221_n_rp_long_name_that_replaces_an_unnamed_default_over_63_byt
+babel_6221_n_rp_long_new_name_that_is_longer_than_sixty_three_bytes_b
+~~END~~
+
+
+ALTER TABLE babel_6221_n_rp DROP CONSTRAINT babel_6221_n_rp_nn_old
+GO
+~~ERROR (Code: 3728)~~
+
+~~ERROR (Message: constraint "babel_6221_n_rp_nn_old" of relation "babel_6221_n_rp" does not exist)~~
+
+
+ALTER TABLE babel_6221_n_rp DROP CONSTRAINT babel_6221_n_rp_long_old_name_that_is_longer_than_sixty_three_bytes_a
+GO
+~~ERROR (Code: 3728)~~
+
+~~ERROR (Message: constraint "babel_6221_n_rp_long_old_name_t98509e898b91c452853477286888f37f" of relation "babel_6221_n_rp" does not exist)~~
+
+
+ALTER TABLE babel_6221_n_rp DROP CONSTRAINT babel_6221_n_rp_nn_new
+GO
+
+ALTER TABLE babel_6221_n_rp DROP CONSTRAINT babel_6221_n_rp_long_new_name_that_is_longer_than_sixty_three_bytes_b
+GO
+
+ALTER TABLE babel_6221_n_rp DROP CONSTRAINT babel_6221_n_rp_long_name_that_replaces_an_unnamed_default_over_63_byt
+GO
+
+-- the same name again on the same column replaces it again; another column's default name gives 2714
+ALTER TABLE babel_6221_n_rp ADD CONSTRAINT babel_6221_n_rp_un_new DEFAULT 3 FOR un
+GO
+
+ALTER TABLE babel_6221_n_rp ADD CONSTRAINT babel_6221_n_rp_un_new DEFAULT 3 FOR uu
+GO
+~~ERROR (Code: 2714)~~
+
+~~ERROR (Message: There is already an object named 'babel_6221_n_rp_un_new' in the database.)~~
+
+
+SELECT COL_NAME(parent_object_id, parent_column_id), CASE WHEN name LIKE 'DF[_]%' THEN 'DF_<table>_<id>' ELSE name END, is_system_named, definition
+FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_n_rp') ORDER BY parent_column_id
+GO
+~~START~~
+varchar#!#varchar#!#bit#!#nvarchar
+nu#!#DF_<table>_<id>#!#1#!#2
+un#!#babel_6221_n_rp_un_new#!#0#!#3
+uu#!#DF_<table>_<id>#!#1#!#2
+lu#!#DF_<table>_<id>#!#1#!#2
+~~END~~
+
+
+SELECT COUNT(*) FROM sys.babelfish_identifier_mapping WHERE parent_name = 'babel_6221_n_rp'
+GO
+~~START~~
+int
+4
+~~END~~
+
+
+-- replace inside a transaction: ROLLBACK keeps the old name, COMMIT keeps the new one
+CREATE TABLE babel_6221_n_rpx (r INT CONSTRAINT babel_6221_n_rpx_r_old DEFAULT 1, c INT CONSTRAINT babel_6221_n_rpx_c_old DEFAULT 1,
+	t INT CONSTRAINT babel_6221_n_rpx_t_old DEFAULT 1)
+GO
+
+BEGIN TRANSACTION
+ALTER TABLE babel_6221_n_rpx ADD CONSTRAINT babel_6221_n_rpx_r_new DEFAULT 2 FOR r
+ROLLBACK
+GO
+
+BEGIN TRANSACTION
+ALTER TABLE babel_6221_n_rpx ADD CONSTRAINT babel_6221_n_rpx_c_new DEFAULT 2 FOR c
+COMMIT
+GO
+
+-- and inside TRY/CATCH: no error is raised
+BEGIN TRY
+	ALTER TABLE babel_6221_n_rpx ADD DEFAULT 3 FOR t
+	SELECT 'no error'
+END TRY
+BEGIN CATCH
+	SELECT ERROR_NUMBER()
+END CATCH
+GO
+~~START~~
+varchar
+no error
+~~END~~
+
+
+SELECT COL_NAME(parent_object_id, parent_column_id), CASE WHEN name LIKE 'DF[_]%' THEN 'DF_<table>_<id>' ELSE name END, is_system_named, definition
+FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_n_rpx') ORDER BY parent_column_id
+GO
+~~START~~
+varchar#!#varchar#!#bit#!#nvarchar
+r#!#babel_6221_n_rpx_r_old#!#0#!#1
+c#!#babel_6221_n_rpx_c_new#!#0#!#2
+t#!#DF_<table>_<id>#!#1#!#3
+~~END~~
+
+
+SELECT n, CASE WHEN OBJECT_ID(n, 'D') IS NULL THEN 'missing' ELSE 'found' END
+FROM (VALUES (1, 'babel_6221_n_rpx_r_old'), (2, 'babel_6221_n_rpx_r_new'), (3, 'babel_6221_n_rpx_c_old'), (4, 'babel_6221_n_rpx_c_new'), (5, 'babel_6221_n_rpx_t_old')) v(i, n) ORDER BY i
+GO
+~~START~~
+varchar#!#varchar
+babel_6221_n_rpx_r_old#!#found
+babel_6221_n_rpx_r_new#!#missing
+babel_6221_n_rpx_c_old#!#missing
+babel_6221_n_rpx_c_new#!#found
+babel_6221_n_rpx_t_old#!#missing
+~~END~~
+
+
+SELECT original_identifier_name FROM sys.babelfish_identifier_mapping WHERE parent_name = 'babel_6221_n_rpx' AND original_identifier_name NOT LIKE 'DF[_]%' ORDER BY 1
+GO
+~~START~~
+nvarchar
+babel_6221_n_rpx_c_new
+babel_6221_n_rpx_r_old
+~~END~~
+
+
+INSERT INTO babel_6221_n_rpx DEFAULT VALUES
+SELECT r, c, t FROM babel_6221_n_rpx
+GO
+~~ROW COUNT: 1~~
+
+~~START~~
+int#!#int#!#int
+1#!#2#!#3
+~~END~~
+
+
+-- a #temp table replaces its default too and stores no names
+CREATE TABLE #babel_6221_n_rpt (a INT CONSTRAINT babel_6221_n_rpt_old DEFAULT 1, b INT DEFAULT 1)
+GO
+
+ALTER TABLE #babel_6221_n_rpt ADD CONSTRAINT babel_6221_n_rpt_new DEFAULT 2 FOR a
+GO
+
+ALTER TABLE #babel_6221_n_rpt ADD DEFAULT 2 FOR b
+GO
+
+INSERT INTO #babel_6221_n_rpt DEFAULT VALUES
+SELECT a, b FROM #babel_6221_n_rpt
+GO
+~~ROW COUNT: 1~~
+
+~~START~~
+int#!#int
+2#!#2
+~~END~~
+
+
+SELECT COUNT(*) FROM sys.babelfish_identifier_mapping WHERE parent_name LIKE '#babel_6221_n_rpt%' OR original_identifier_name LIKE 'babel_6221_n_rpt%'
+GO
+~~START~~
+int
+0
+~~END~~
+
+
+DROP TABLE #babel_6221_n_rpt
+GO
+
+-- a failed ADD of an existing column keeps that column's default name
+CREATE TABLE babel_6221_n_ae (b INT CONSTRAINT babel_6221_n_ae_b DEFAULT 1)
+GO
+
+ALTER TABLE babel_6221_n_ae ADD b INT CONSTRAINT babel_6221_n_ae_new DEFAULT 2
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: column "b" of relation "babel_6221_n_ae" already exists)~~
+
+
+BEGIN TRANSACTION
+GO
+
+ALTER TABLE babel_6221_n_ae ADD b INT CONSTRAINT babel_6221_n_ae_new DEFAULT 2
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: column "b" of relation "babel_6221_n_ae" already exists)~~
+
+
+SELECT @@TRANCOUNT
+GO
+~~START~~
+int
+0
+~~END~~
+
+
+IF @@TRANCOUNT > 0 ROLLBACK
+GO
+
+SELECT name, is_system_named FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_n_ae')
+GO
+~~START~~
+varchar#!#bit
+babel_6221_n_ae_b#!#0
+~~END~~
+
+
+SELECT CASE WHEN OBJECT_ID('babel_6221_n_ae_b', 'D') IS NULL THEN 'missing' ELSE 'found' END,
+	CASE WHEN OBJECT_ID('babel_6221_n_ae_new', 'D') IS NULL THEN 'missing' ELSE 'found' END
+GO
+~~START~~
+varchar#!#varchar
+found#!#missing
+~~END~~
+
+
+ALTER TABLE babel_6221_n_ae DROP CONSTRAINT babel_6221_n_ae_b
+GO
+
+SELECT COUNT(*) FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_n_ae')
+GO
+~~START~~
+int
+0
+~~END~~
+
+
+-- ALTER SCHEMA ... TRANSFER is not supported, so the names stay where they are
+CREATE TABLE babel_6221_n_tr (a INT CONSTRAINT babel_6221_n_tr_a DEFAULT 1)
+GO
+
+ALTER SCHEMA babel_6221_n_s TRANSFER dbo.babel_6221_n_tr
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: 'ALTER SCHEMA' is not currently supported in Babelfish)~~
+
+
+SELECT SCHEMA_NAME(schema_id), name FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('dbo.babel_6221_n_tr')
+GO
+~~START~~
+varchar#!#varchar
+dbo#!#babel_6221_n_tr_a
+~~END~~
+
+
+-- psql
+-- a default created from the PostgreSQL endpoint has no stored name; it is
+-- shown, and dropped, by DF_<table>_<id>
+CREATE TABLE master_dbo.babel_6221_n_pg (a INT DEFAULT 7);
+GO
+
+ALTER TABLE master_dbo.babel_6221_n_pg OWNER TO master_dbo;
+GO
+
+-- tsql
+SELECT is_system_named, CASE WHEN name = 'DF_babel_6221_n_pg_' + CAST(object_id AS VARCHAR(11)) THEN 'DF_<table>_<id>' ELSE name END
+FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_n_pg')
+GO
+~~START~~
+bit#!#varchar
+1#!#DF_<table>_<id>
+~~END~~
+
+
+SELECT COUNT(*) FROM sys.babelfish_identifier_mapping WHERE pg_catalog_type = 2604 AND parent_name = 'babel_6221_n_pg'
+GO
+~~START~~
+int
+0
+~~END~~
+
+
+DECLARE @n sys.sysname = (SELECT name FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_n_pg'))
+EXEC('ALTER TABLE babel_6221_n_pg DROP CONSTRAINT ' + @n)
+GO
+
+SELECT COUNT(*) FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_n_pg')
+GO
+~~START~~
+int
+0
+~~END~~
+
+
+-- tsql
+-- a default dropped, set again or re-created with its column from the
+-- PostgreSQL endpoint loses its stored name: it shows DF_<table>_<id>, and
+-- the old name cannot come back while another default uses it
+CREATE TABLE babel_6221_n_pgd (a INT CONSTRAINT babel_6221_n_pgd_a DEFAULT 1, b INT,
+	c INT CONSTRAINT babel_6221_n_pgd_c DEFAULT 1, d INT CONSTRAINT babel_6221_n_pgd_d DEFAULT 1)
+GO
+
+-- psql
+ALTER TABLE master_dbo.babel_6221_n_pgd ALTER COLUMN a DROP DEFAULT;
+GO
+
+ALTER TABLE master_dbo.babel_6221_n_pgd DROP COLUMN c;
+GO
+
+ALTER TABLE master_dbo.babel_6221_n_pgd ADD COLUMN c INT DEFAULT 5;
+GO
+
+ALTER TABLE master_dbo.babel_6221_n_pgd ALTER COLUMN d SET DEFAULT 6;
+GO
+
+-- tsql
+ALTER TABLE babel_6221_n_pgd ADD CONSTRAINT babel_6221_n_pgd_a DEFAULT 3 FOR b
+GO
+
+-- psql
+ALTER TABLE master_dbo.babel_6221_n_pgd ALTER COLUMN a SET DEFAULT 9;
+GO
+
+-- tsql
+SELECT COL_NAME(parent_object_id, parent_column_id), CASE WHEN name LIKE 'DF[_]%' THEN 'DF_<table>_<id>' ELSE name END, is_system_named, definition
+FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_n_pgd') ORDER BY 1
+GO
+~~START~~
+varchar#!#varchar#!#bit#!#nvarchar
+a#!#DF_<table>_<id>#!#1#!#9
+b#!#babel_6221_n_pgd_a#!#0#!#3
+c#!#DF_<table>_<id>#!#1#!#5
+d#!#DF_<table>_<id>#!#1#!#6
+~~END~~
+
+
+SELECT COL_NAME(parent_object_id, parent_column_id) FROM sys.default_constraints WHERE object_id = OBJECT_ID('babel_6221_n_pgd_a', 'D')
+GO
+~~START~~
+varchar
+b
+~~END~~
+
+
+SELECT truncated_identifier_name, CASE WHEN original_identifier_name LIKE 'DF[_]%' THEN 'DF_<table>_<id>' ELSE original_identifier_name END
+FROM sys.babelfish_identifier_mapping WHERE parent_name = 'babel_6221_n_pgd' AND pg_catalog_type = 2604 ORDER BY 1
+GO
+~~START~~
+varchar#!#nvarchar
+b#!#babel_6221_n_pgd_a
+c#!#DF_<table>_<id>
+d#!#DF_<table>_<id>
+~~END~~
+
+
+ALTER TABLE babel_6221_n_pgd DROP CONSTRAINT babel_6221_n_pgd_a
+GO
+
+SELECT COL_NAME(parent_object_id, parent_column_id), CASE WHEN name LIKE 'DF[_]%' THEN 'DF_<table>_<id>' ELSE name END
+FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_n_pgd') ORDER BY 1
+GO
+~~START~~
+varchar#!#varchar
+a#!#DF_<table>_<id>
+c#!#DF_<table>_<id>
+d#!#DF_<table>_<id>
+~~END~~
+
+
+-- PostgreSQL-endpoint ADD COLUMN of a column that already exists keeps its T-SQL
+-- default name: IF NOT EXISTS skips the column, and a plain ADD fails. ALTER TABLE
+-- IF EXISTS on a missing table does nothing.
+CREATE TABLE babel_6221_n_pgi (a INT CONSTRAINT babel_6221_n_pgi_a DEFAULT 1, b INT)
+GO
+
+-- psql
+ALTER TABLE master_dbo.babel_6221_n_pgi ADD COLUMN IF NOT EXISTS a INT DEFAULT 5;
+GO
+~~WARNING (Code: 0)~~
+
+~~WARNING (Message: column "a" of relation "babel_6221_n_pgi" already exists, skipping  Server SQLState: 42701)~~
+
+
+ALTER TABLE master_dbo.babel_6221_n_pgi ADD COLUMN a INT DEFAULT 5;
+GO
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: ERROR: column "a" of relation "babel_6221_n_pgi" already exists
+    Server SQLState: 42701)~~
+
+
+ALTER TABLE IF EXISTS master_dbo.babel_6221_n_pgi_missing ALTER COLUMN a DROP DEFAULT;
+GO
+~~WARNING (Code: 0)~~
+
+~~WARNING (Message: relation "babel_6221_n_pgi_missing" does not exist, skipping  Server SQLState: 00000)~~
+
+
+-- tsql
+SELECT COL_NAME(parent_object_id, parent_column_id), name, is_system_named, definition
+FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_n_pgi') ORDER BY 1
+GO
+~~START~~
+varchar#!#varchar#!#bit#!#nvarchar
+a#!#babel_6221_n_pgi_a#!#0#!#1
+~~END~~
+
+
+SELECT COL_NAME(parent_object_id, parent_column_id) FROM sys.default_constraints WHERE object_id = OBJECT_ID('babel_6221_n_pgi_a', 'D')
+GO
+~~START~~
+varchar
+a
+~~END~~
+
+
+ALTER TABLE babel_6221_n_pgi DROP CONSTRAINT babel_6221_n_pgi_a
+GO
+
+SELECT COUNT(*) FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_n_pgi')
+GO
+~~START~~
+int
+0
+~~END~~
+
+
+-- tsql
+-- PostgreSQL-endpoint DROP TABLE removes the table's stored DEFAULT names,
+-- including the long-name row, so a table created later with the same name
+-- does not take them over
+CREATE TABLE babel_6221_n_g1 (a INT CONSTRAINT babel_6221_n_g1_a DEFAULT 1, b INT CONSTRAINT babel_6221_n_g1_long_default_name_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx DEFAULT 2)
+GO
+
+-- psql
+DROP TABLE master_dbo.babel_6221_n_g1;
+GO
+
+CREATE TABLE master_dbo.babel_6221_n_g1 (a INT DEFAULT 3, b INT DEFAULT 4);
+GO
+
+ALTER TABLE master_dbo.babel_6221_n_g1 OWNER TO master_dbo;
+GO
+
+-- tsql
+SELECT COL_NAME(d.parent_object_id, d.parent_column_id), CASE WHEN d.name = 'DF_babel_6221_n_g1_' + CAST(d.object_id AS VARCHAR(11)) THEN 'DF_<table>_<id>' ELSE d.name END, d.is_system_named
+FROM sys.default_constraints AS d WHERE d.parent_object_id = OBJECT_ID('babel_6221_n_g1') ORDER BY 1
+GO
+~~START~~
+varchar#!#varchar#!#bit
+a#!#DF_<table>_<id>#!#1
+b#!#DF_<table>_<id>#!#1
+~~END~~
+
+
+SELECT COUNT(*) FROM sys.babelfish_identifier_mapping AS m WHERE m.parent_name = 'babel_6221_n_g1'
+GO
+~~START~~
+int
+0
+~~END~~
+
+
+SELECT OBJECT_ID('babel_6221_n_g1_a', 'D')
+GO
+~~START~~
+int
+<NULL>
+~~END~~
+
+
+-- tsql
+-- PostgreSQL-endpoint DROP TABLE, then a T-SQL CREATE TABLE of the same name
+-- that reuses the DEFAULT names: the drop hook has freed them, so the new
+-- table gets them (and a dropped name that is not reused stays gone)
+CREATE TABLE babel_6221_n_g1r (a INT CONSTRAINT babel_6221_n_g1r_a DEFAULT 1, b INT CONSTRAINT babel_6221_n_g1r_long_default_name_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx DEFAULT 2, c INT CONSTRAINT babel_6221_n_g1r_c DEFAULT 3)
+GO
+
+-- psql
+DROP TABLE master_dbo.babel_6221_n_g1r;
+GO
+
+-- tsql
+CREATE TABLE babel_6221_n_g1r (a INT CONSTRAINT babel_6221_n_g1r_a DEFAULT 5, b INT CONSTRAINT babel_6221_n_g1r_long_default_name_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx DEFAULT 6, c INT DEFAULT 7)
+GO
+
+SELECT COL_NAME(d.parent_object_id, d.parent_column_id), CASE WHEN d.name = 'DF_babel_6221_n_g1r_' + CAST(d.object_id AS VARCHAR(11)) THEN 'DF_<table>_<id>' ELSE d.name END, d.is_system_named,
+	CASE WHEN OBJECT_ID(d.name, 'D') = d.object_id THEN 'found' ELSE 'missing' END
+FROM sys.default_constraints AS d WHERE d.parent_object_id = OBJECT_ID('babel_6221_n_g1r') ORDER BY 1
+GO
+~~START~~
+varchar#!#varchar#!#bit#!#varchar
+a#!#babel_6221_n_g1r_a#!#0#!#found
+b#!#babel_6221_n_g1r_long_default_name_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx#!#0#!#found
+c#!#DF_<table>_<id>#!#1#!#found
+~~END~~
+
+
+SELECT CASE WHEN OBJECT_ID('babel_6221_n_g1r_c', 'D') IS NULL THEN 'missing' ELSE 'found' END
+GO
+~~START~~
+varchar
+missing
+~~END~~
+
+
+SELECT COUNT(*) FROM sys.babelfish_identifier_mapping AS m WHERE m.parent_name = 'babel_6221_n_g1r'
+GO
+~~START~~
+int
+4
+~~END~~
+
+
+DROP TABLE babel_6221_n_g1r
+GO
+
+-- tsql
+-- A named DEFAULT NULL has no pg_attrdef row; DROP COLUMN, from either
+-- endpoint, still takes its name, so a default added later to a new column
+-- of the same name does not get it
+CREATE TABLE babel_6221_n_g1n (a INT, c INT CONSTRAINT babel_6221_n_g1n_c DEFAULT NULL, p INT CONSTRAINT babel_6221_n_g1n_p DEFAULT NULL)
+GO
+
+ALTER TABLE babel_6221_n_g1n DROP COLUMN c
+GO
+
+ALTER TABLE babel_6221_n_g1n ADD c INT DEFAULT 0
+GO
+
+-- psql
+ALTER TABLE master_dbo.babel_6221_n_g1n DROP COLUMN p;
+GO
+
+ALTER TABLE master_dbo.babel_6221_n_g1n ADD COLUMN p int DEFAULT 0;
+GO
+
+-- tsql
+SELECT COL_NAME(d.parent_object_id, d.parent_column_id), CASE WHEN d.name = 'DF_babel_6221_n_g1n_' + CAST(d.object_id AS VARCHAR(11)) THEN 'DF_<table>_<id>' ELSE d.name END, d.is_system_named
+FROM sys.default_constraints AS d WHERE d.parent_object_id = OBJECT_ID('babel_6221_n_g1n') ORDER BY 1
+GO
+~~START~~
+varchar#!#varchar#!#bit
+c#!#DF_<table>_<id>#!#1
+p#!#DF_<table>_<id>#!#1
+~~END~~
+
+
+SELECT CASE WHEN OBJECT_ID('babel_6221_n_g1n_c', 'D') IS NULL THEN 'missing' ELSE 'found' END, CASE WHEN OBJECT_ID('babel_6221_n_g1n_p', 'D') IS NULL THEN 'missing' ELSE 'found' END
+GO
+~~START~~
+varchar#!#varchar
+missing#!#missing
+~~END~~
+
+
+DROP TABLE babel_6221_n_g1n
+GO
+
+-- tsql
+-- PostgreSQL-endpoint RENAME of a parent's column renames it in the
+-- inheritance children too; their DEFAULT names follow it, and a column
+-- added later under the old name does not get them
+CREATE TABLE babel_6221_n_g1p (k INT, c INT)
+GO
+
+-- psql
+CREATE TABLE master_dbo.babel_6221_n_g1c () INHERITS (master_dbo.babel_6221_n_g1p);
+GO
+
+ALTER TABLE master_dbo.babel_6221_n_g1c OWNER TO master_dbo;
+GO
+
+-- tsql
+ALTER TABLE babel_6221_n_g1c ADD CONSTRAINT babel_6221_n_g1c_c DEFAULT 5 FOR c
+GO
+
+-- psql
+ALTER TABLE master_dbo.babel_6221_n_g1p RENAME c TO d;
+GO
+
+-- tsql
+ALTER TABLE babel_6221_n_g1c ADD c INT DEFAULT 0
+GO
+
+SELECT COL_NAME(d.parent_object_id, d.parent_column_id), CASE WHEN d.name = 'DF_babel_6221_n_g1c_' + CAST(d.object_id AS VARCHAR(11)) THEN 'DF_<table>_<id>' ELSE d.name END, d.is_system_named
+FROM sys.default_constraints AS d WHERE d.parent_object_id = OBJECT_ID('babel_6221_n_g1c') ORDER BY 1
+GO
+~~START~~
+varchar#!#varchar#!#bit
+c#!#DF_<table>_<id>#!#1
+d#!#babel_6221_n_g1c_c#!#0
+~~END~~
+
+
+DROP TABLE babel_6221_n_g1c
+GO
+
+DROP TABLE babel_6221_n_g1p
+GO
+
+-- A user name in upper case, even bracketed and in the shape of a generated
+-- name, is stored downcased: it is never taken for a system name, and DROP
+-- CONSTRAINT finds it in any case
+CREATE TABLE babel_6221_n_cs (a INT CONSTRAINT [DF_Babel_6221_N_Cs] DEFAULT 1, b INT CONSTRAINT [DF_babel_6221_n_cs_12345] DEFAULT 2)
+GO
+
+SELECT d.name, d.is_system_named FROM sys.default_constraints AS d WHERE d.parent_object_id = OBJECT_ID('babel_6221_n_cs') ORDER BY d.name
+GO
+~~START~~
+varchar#!#bit
+df_babel_6221_n_cs#!#0
+df_babel_6221_n_cs_12345#!#0
+~~END~~
+
+
+SELECT o.name FROM sys.all_objects AS o WHERE o.parent_object_id = OBJECT_ID('babel_6221_n_cs') AND o.type = 'D' ORDER BY o.name
+GO
+~~START~~
+varchar
+df_babel_6221_n_cs
+df_babel_6221_n_cs_12345
+~~END~~
+
+
+ALTER TABLE babel_6221_n_cs DROP CONSTRAINT DF_BABEL_6221_N_CS
+GO
+
+ALTER TABLE babel_6221_n_cs DROP CONSTRAINT df_babel_6221_n_cs_12345
+GO
+
+SELECT COUNT(*) FROM sys.default_constraints AS d WHERE d.parent_object_id = OBJECT_ID('babel_6221_n_cs')
+GO
+~~START~~
+int
+0
+~~END~~
+
+
+DROP TABLE babel_6221_n_cs
+GO
+
+-- A DEFAULT may have its column's name
+CREATE TABLE babel_6221_n_cn (a INT CONSTRAINT a DEFAULT 1, b INT)
+GO
+
+ALTER TABLE babel_6221_n_cn ADD CONSTRAINT b DEFAULT 2 FOR b
+GO
+
+SELECT COL_NAME(d.parent_object_id, d.parent_column_id), d.name, d.is_system_named FROM sys.default_constraints AS d WHERE d.parent_object_id = OBJECT_ID('babel_6221_n_cn') ORDER BY 1
+GO
+~~START~~
+varchar#!#varchar#!#bit
+a#!#a#!#0
+b#!#b#!#0
+~~END~~
+
+
+ALTER TABLE babel_6221_n_cn DROP CONSTRAINT a
+GO
+
+ALTER TABLE babel_6221_n_cn DROP CONSTRAINT b
+GO
+
+SELECT COUNT(*) FROM sys.default_constraints AS d WHERE d.parent_object_id = OBJECT_ID('babel_6221_n_cn')
+GO
+~~START~~
+int
+0
+~~END~~
+
+
+DROP TABLE babel_6221_n_cn
+GO
+
+-- PostgreSQL-endpoint ALTER TABLE ... SET SCHEMA moves the stored DEFAULT names
+-- with the table; a name already used by a DEFAULT in the target schema is not
+-- kept there, and no rows stay behind in the old schema
+CREATE TABLE babel_6221_n_g2 (a INT CONSTRAINT babel_6221_n_g2_a DEFAULT 1, b INT CONSTRAINT babel_6221_n_g2_long_default_name_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx DEFAULT 2,
+	c INT CONSTRAINT babel_6221_n_g2_x DEFAULT 3)
+GO
+
+CREATE TABLE babel_6221_n_s.babel_6221_n_g2o (a INT CONSTRAINT babel_6221_n_g2_x DEFAULT 1)
+GO
+
+-- psql
+ALTER TABLE master_dbo.babel_6221_n_g2 SET SCHEMA master_babel_6221_n_s;
+GO
+
+CREATE TABLE master_dbo.babel_6221_n_g2 (a INT DEFAULT 5);
+GO
+
+ALTER TABLE master_dbo.babel_6221_n_g2 OWNER TO master_dbo;
+GO
+
+-- tsql
+SELECT SCHEMA_NAME(d.schema_id), OBJECT_NAME(d.parent_object_id), COL_NAME(d.parent_object_id, d.parent_column_id), CASE WHEN d.name LIKE 'DF[_]%' THEN 'DF_<table>_<id>' ELSE d.name END, d.is_system_named
+FROM sys.default_constraints AS d WHERE d.parent_object_id IN (OBJECT_ID('babel_6221_n_s.babel_6221_n_g2'), OBJECT_ID('dbo.babel_6221_n_g2'), OBJECT_ID('babel_6221_n_s.babel_6221_n_g2o')) ORDER BY 1, 2, 3
+GO
+~~START~~
+varchar#!#varchar#!#varchar#!#varchar#!#bit
+babel_6221_n_s#!#babel_6221_n_g2#!#a#!#babel_6221_n_g2_a#!#0
+babel_6221_n_s#!#babel_6221_n_g2#!#b#!#babel_6221_n_g2_long_default_name_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx#!#0
+babel_6221_n_s#!#babel_6221_n_g2#!#c#!#DF_<table>_<id>#!#1
+babel_6221_n_s#!#babel_6221_n_g2o#!#a#!#babel_6221_n_g2_x#!#0
+dbo#!#babel_6221_n_g2#!#a#!#DF_<table>_<id>#!#1
+~~END~~
+
+
+SELECT COL_NAME(d.parent_object_id, d.parent_column_id) FROM sys.default_constraints AS d WHERE d.object_id = OBJECT_ID('babel_6221_n_s.babel_6221_n_g2_a', 'D')
+GO
+~~START~~
+varchar
+a
+~~END~~
+
+
+SELECT m.nspname, m.truncated_identifier_name FROM sys.babelfish_identifier_mapping AS m WHERE m.parent_name = 'babel_6221_n_g2' ORDER BY 1, 2
+GO
+~~START~~
+varchar#!#varchar
+master_babel_6221_n_s#!#a
+master_babel_6221_n_s#!#b
+master_babel_6221_n_s#!#babel_6221_n_g2_long_default_nacb903ca9bcca31b2390ec8b585046814
+~~END~~
+
+
+ALTER TABLE babel_6221_n_s.babel_6221_n_g2 DROP CONSTRAINT babel_6221_n_g2_a
+GO
+
+ALTER TABLE babel_6221_n_s.babel_6221_n_g2 DROP CONSTRAINT babel_6221_n_g2_long_default_name_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+GO
+
+SELECT COL_NAME(d.parent_object_id, d.parent_column_id) FROM sys.default_constraints AS d WHERE d.parent_object_id = OBJECT_ID('babel_6221_n_s.babel_6221_n_g2') ORDER BY 1
+GO
+~~START~~
+varchar
+c
+~~END~~
+
+
+-- psql
+-- a default inherited from the PostgreSQL endpoint: changing, dropping or
+-- removing the parent's default or column also forgets the child's stored name
+CREATE TABLE master_dbo.babel_6221_n_gp (a INT DEFAULT 1, b INT DEFAULT 2, c INT);
+GO
+
+CREATE TABLE master_dbo.babel_6221_n_gc () INHERITS (master_dbo.babel_6221_n_gp);
+GO
+
+ALTER TABLE master_dbo.babel_6221_n_gp OWNER TO master_dbo;
+GO
+
+ALTER TABLE master_dbo.babel_6221_n_gc OWNER TO master_dbo;
+GO
+
+-- tsql
+ALTER TABLE babel_6221_n_gc ADD CONSTRAINT babel_6221_n_gc_a DEFAULT 5 FOR a
+GO
+
+ALTER TABLE babel_6221_n_gc ADD CONSTRAINT babel_6221_n_gc_b DEFAULT 6 FOR b
+GO
+
+ALTER TABLE babel_6221_n_gc ADD CONSTRAINT babel_6221_n_gc_c DEFAULT 7 FOR c
+GO
+
+-- psql
+ALTER TABLE master_dbo.babel_6221_n_gp ALTER COLUMN a SET DEFAULT 11;
+GO
+
+ALTER TABLE master_dbo.babel_6221_n_gp DROP COLUMN c;
+GO
+
+-- tsql
+DECLARE @n sys.sysname = (SELECT d.name FROM sys.default_constraints AS d WHERE d.parent_object_id = OBJECT_ID('babel_6221_n_gp') AND d.parent_column_id = 2)
+EXEC('ALTER TABLE babel_6221_n_gp DROP CONSTRAINT ' + @n)
+GO
+
+-- T-SQL DROP CONSTRAINT on the parent dropped the child's default of b too
+SELECT m.truncated_identifier_name FROM sys.babelfish_identifier_mapping AS m WHERE m.parent_name = 'babel_6221_n_gc' ORDER BY 1
+GO
+~~START~~
+varchar
+~~END~~
+
+
+-- psql
+ALTER TABLE master_dbo.babel_6221_n_gp ALTER COLUMN b SET DEFAULT 12;
+GO
+
+-- tsql
+SELECT COL_NAME(d.parent_object_id, d.parent_column_id), CASE WHEN d.name LIKE 'DF[_]%' THEN 'DF_<table>_<id>' ELSE d.name END, d.is_system_named, d.definition
+FROM sys.default_constraints AS d WHERE d.parent_object_id = OBJECT_ID('babel_6221_n_gc') ORDER BY 1
+GO
+~~START~~
+varchar#!#varchar#!#bit#!#nvarchar
+a#!#DF_<table>_<id>#!#1#!#11
+b#!#DF_<table>_<id>#!#1#!#12
+~~END~~
+
+
+SELECT m.truncated_identifier_name FROM sys.babelfish_identifier_mapping AS m WHERE m.parent_name = 'babel_6221_n_gc' ORDER BY 1
+GO
+~~START~~
+varchar
+~~END~~
+
+
+SELECT OBJECT_ID('babel_6221_n_gc_a', 'D'), OBJECT_ID('babel_6221_n_gc_c', 'D')
+GO
+~~START~~
+int#!#int
+<NULL>#!#<NULL>
+~~END~~
+
+
+-- psql
+DROP TABLE master_dbo.babel_6221_n_gp CASCADE;
+GO
+~~WARNING (Code: 0)~~
+
+~~WARNING (Message: drop cascades to table master_dbo.babel_6221_n_gc  Server SQLState: 00000)~~
+
+
+-- tsql
+SELECT COUNT(*) FROM sys.babelfish_identifier_mapping AS m WHERE m.parent_name IN ('babel_6221_n_gp', 'babel_6221_n_gc')
+GO
+~~START~~
+int
+0
+~~END~~
+
+
+-- OBJECT_ID(name, 'D') finds only DEFAULT constraints, not a CHECK of the same
+-- name created from the PostgreSQL endpoint
+CREATE TABLE babel_6221_n_g4 (a INT CONSTRAINT babel_6221_n_g4_df DEFAULT 1, b INT)
+GO
+
+-- psql
+ALTER TABLE master_dbo.babel_6221_n_g4 ADD CONSTRAINT babel_6221_n_g4_df CHECK (b > 0);
+GO
+
+ALTER TABLE master_dbo.babel_6221_n_g4 ADD CONSTRAINT babel_6221_n_g4_ck CHECK (b < 100);
+GO
+
+-- tsql
+SELECT CASE WHEN OBJECT_ID('babel_6221_n_g4_df', 'D') = d.object_id THEN 'default' WHEN OBJECT_ID('babel_6221_n_g4_df', 'D') IS NULL THEN 'null' ELSE 'other' END,
+	CASE WHEN OBJECT_ID('babel_6221_n_g4_ck', 'D') IS NULL THEN 'null' ELSE 'found' END,
+	CASE WHEN OBJECT_ID('babel_6221_n_g4_ck', 'C') IS NULL THEN 'null' ELSE 'found' END
+FROM sys.default_constraints AS d WHERE d.parent_object_id = OBJECT_ID('babel_6221_n_g4')
+GO
+~~START~~
+varchar#!#varchar#!#varchar
+default#!#null#!#found
+~~END~~
+
+
+-- psql
+-- DROP COLUMN IF EXISTS on a parent without the column changes no child; on a
+-- diamond (gd inherits x from gl and gr, both from gt) the column, and its
+-- name, go only when the last parent drops it
+CREATE TABLE master_dbo.babel_6221_n_gq1 (y INT);
+GO
+
+CREATE TABLE master_dbo.babel_6221_n_gq2 (x INT DEFAULT 1);
+GO
+
+CREATE TABLE master_dbo.babel_6221_n_gq () INHERITS (master_dbo.babel_6221_n_gq1, master_dbo.babel_6221_n_gq2);
+GO
+
+CREATE TABLE master_dbo.babel_6221_n_gt (x INT DEFAULT 1);
+GO
+
+CREATE TABLE master_dbo.babel_6221_n_gl () INHERITS (master_dbo.babel_6221_n_gt);
+GO
+
+CREATE TABLE master_dbo.babel_6221_n_gr () INHERITS (master_dbo.babel_6221_n_gt);
+GO
+
+CREATE TABLE master_dbo.babel_6221_n_gd () INHERITS (master_dbo.babel_6221_n_gl, master_dbo.babel_6221_n_gr);
+GO
+~~WARNING (Code: 0)~~
+
+~~WARNING (Message: merging multiple inherited definitions of column "x"  Server SQLState: 00000)~~
+
+
+ALTER TABLE master_dbo.babel_6221_n_gq OWNER TO master_dbo;
+GO
+
+ALTER TABLE master_dbo.babel_6221_n_gd OWNER TO master_dbo;
+GO
+
+-- tsql
+ALTER TABLE babel_6221_n_gq ADD CONSTRAINT babel_6221_n_gq_x DEFAULT 5 FOR x
+GO
+
+ALTER TABLE babel_6221_n_gd ADD CONSTRAINT babel_6221_n_gd_x DEFAULT 5 FOR x
+GO
+
+-- psql
+ALTER TABLE master_dbo.babel_6221_n_gq1 DROP COLUMN IF EXISTS x;
+GO
+~~WARNING (Code: 0)~~
+
+~~WARNING (Message: column "x" of relation "babel_6221_n_gq1" does not exist, skipping  Server SQLState: 00000)~~
+
+
+ALTER TABLE master_dbo.babel_6221_n_gt DROP COLUMN x;
+GO
+
+-- tsql
+SELECT OBJECT_NAME(d.parent_object_id), d.name FROM sys.default_constraints AS d WHERE d.parent_object_id IN (OBJECT_ID('babel_6221_n_gq'), OBJECT_ID('babel_6221_n_gd'))
+GO
+~~START~~
+varchar#!#varchar
+babel_6221_n_gq#!#babel_6221_n_gq_x
+~~END~~
+
+
+SELECT m.parent_name, m.truncated_identifier_name FROM sys.babelfish_identifier_mapping AS m WHERE m.parent_name IN ('babel_6221_n_gq', 'babel_6221_n_gd') ORDER BY 1
+GO
+~~START~~
+varchar#!#varchar
+babel_6221_n_gq#!#x
+~~END~~
+
+
+-- psql
+DROP TABLE master_dbo.babel_6221_n_gq1, master_dbo.babel_6221_n_gq2, master_dbo.babel_6221_n_gt CASCADE;
+GO
+~~WARNING (Code: 0)~~
+
+~~WARNING (Message: drop cascades to 4 other objects  Server SQLState: 00000)~~
+
+
+-- tsql
+-- PostgreSQL-endpoint DROP of several tables, one of them missing
+CREATE TABLE babel_6221_n_g5a (a INT CONSTRAINT babel_6221_n_g5a_a DEFAULT 1)
+GO
+
+CREATE TABLE babel_6221_n_g5b (a INT CONSTRAINT babel_6221_n_g5b_a DEFAULT 1)
+GO
+
+-- psql
+DROP TABLE IF EXISTS master_dbo.babel_6221_n_g5a, master_dbo.babel_6221_n_g5_missing, master_dbo.babel_6221_n_g5b;
+GO
+~~WARNING (Code: 0)~~
+
+~~WARNING (Message: table "babel_6221_n_g5_missing" does not exist, skipping  Server SQLState: 00000)~~
+
+
+-- tsql
+SELECT COUNT(*) FROM sys.babelfish_identifier_mapping AS m WHERE m.parent_name IN ('babel_6221_n_g5a', 'babel_6221_n_g5b')
+GO
+~~START~~
+int
+0
+~~END~~
+
+
+-- psql
+-- a T-SQL ALTER stores the generated names of defaults made from the
+-- PostgreSQL endpoint only when it can add a default (ADD COLUMN, ADD DEFAULT)
+CREATE TABLE master_dbo.babel_6221_n_g6 (a INT DEFAULT 1);
+GO
+
+ALTER TABLE master_dbo.babel_6221_n_g6 OWNER TO master_dbo;
+GO
+
+-- tsql
+ALTER TABLE babel_6221_n_g6 ADD CONSTRAINT babel_6221_n_g6_ck CHECK (a > 0)
+GO
+
+SELECT COUNT(*) FROM sys.babelfish_identifier_mapping AS m WHERE m.parent_name = 'babel_6221_n_g6' AND m.pg_catalog_type = 2604
+GO
+~~START~~
+int
+0
+~~END~~
+
+
+ALTER TABLE babel_6221_n_g6 ADD b INT
+GO
+
+SELECT COUNT(*) FROM sys.babelfish_identifier_mapping AS m WHERE m.parent_name = 'babel_6221_n_g6' AND m.pg_catalog_type = 2604
+GO
+~~START~~
+int
+1
+~~END~~
+
+
+DROP TABLE babel_6221_n_g6
+GO
+
+-- tsql
+-- Every PostgreSQL-endpoint drop removes the DEFAULT names of what it
+-- drops: DROP OWNED BY takes a table with a short and a long DEFAULT name
+CREATE TABLE babel_6221_n_h1 (a INT CONSTRAINT babel_6221_n_h1_a DEFAULT 1, b INT CONSTRAINT babel_6221_n_h1_b_default_name_that_is_longer_than_sixty_four_chars DEFAULT 2)
+GO
+
+SELECT m.pg_catalog_type, m.truncated_identifier_name FROM sys.babelfish_identifier_mapping AS m WHERE m.parent_name = 'babel_6221_n_h1' ORDER BY 1, 2
+GO
+~~START~~
+int#!#varchar
+2604#!#a
+2604#!#b
+2606#!#babel_6221_n_h1_b_default_name_e4a01b0ae7d9a9347fe7582caaf0ce41
+~~END~~
+
+
+-- psql
+CREATE ROLE babel_6221_n_h1_owner;
+GO
+
+ALTER TABLE master_dbo.babel_6221_n_h1 OWNER TO babel_6221_n_h1_owner;
+GO
+
+DROP OWNED BY babel_6221_n_h1_owner;
+GO
+
+DROP ROLE babel_6221_n_h1_owner;
+GO
+
+-- tsql
+SELECT m.pg_catalog_type, m.truncated_identifier_name FROM sys.babelfish_identifier_mapping AS m WHERE m.parent_name = 'babel_6221_n_h1' ORDER BY 1, 2
+GO
+~~START~~
+int#!#varchar
+~~END~~
+
+
+-- tsql
+-- DROP TYPE ... CASCADE drops a column and its long-named DEFAULT; the
+-- name is free again
+CREATE TYPE babel_6221_n_h2_t FROM INT
+GO
+
+CREATE TABLE babel_6221_n_h2 (a INT CONSTRAINT babel_6221_n_h2_a DEFAULT 1, d babel_6221_n_h2_t CONSTRAINT babel_6221_n_h2_d_default_name_that_is_longer_than_sixty_four_chars DEFAULT 3)
+GO
+
+-- psql
+DROP DOMAIN master_dbo.babel_6221_n_h2_t CASCADE;
+GO
+~~WARNING (Code: 0)~~
+
+~~WARNING (Message: drop cascades to column d of table master_dbo.babel_6221_n_h2  Server SQLState: 00000)~~
+
+
+-- tsql
+SELECT m.pg_catalog_type, m.truncated_identifier_name FROM sys.babelfish_identifier_mapping AS m WHERE m.parent_name = 'babel_6221_n_h2' ORDER BY 1, 2
+GO
+~~START~~
+int#!#varchar
+2604#!#a
+~~END~~
+
+
+ALTER TABLE babel_6221_n_h2 ADD e INT CONSTRAINT babel_6221_n_h2_d_default_name_that_is_longer_than_sixty_four_chars DEFAULT 4
+GO
+
+SELECT d.name FROM sys.default_constraints AS d WHERE d.parent_object_id = OBJECT_ID('babel_6221_n_h2') ORDER BY 1
+GO
+~~START~~
+varchar
+babel_6221_n_h2_a
+babel_6221_n_h2_d_default_name_that_is_longer_than_sixty_four_chars
+~~END~~
+
+
+DROP TABLE babel_6221_n_h2
+GO
+
+-- tsql
+-- DROP FUNCTION ... CASCADE drops only the DEFAULT that calls it
+CREATE FUNCTION babel_6221_n_h3_f() RETURNS INT AS BEGIN RETURN 1 END
+GO
+
+CREATE TABLE babel_6221_n_h3 (a INT CONSTRAINT babel_6221_n_h3_a DEFAULT dbo.babel_6221_n_h3_f())
+GO
+
+-- psql
+DROP FUNCTION master_dbo.babel_6221_n_h3_f() CASCADE;
+GO
+~~WARNING (Code: 0)~~
+
+~~WARNING (Message: drop cascades to default value for column a of table master_dbo.babel_6221_n_h3  Server SQLState: 00000)~~
+
+
+-- tsql
+SELECT COUNT(*) FROM sys.default_constraints AS d WHERE d.parent_object_id = OBJECT_ID('babel_6221_n_h3')
+GO
+~~START~~
+int
+0
+~~END~~
+
+
+SELECT m.pg_catalog_type, m.truncated_identifier_name FROM sys.babelfish_identifier_mapping AS m WHERE m.parent_name = 'babel_6221_n_h3' ORDER BY 1, 2
+GO
+~~START~~
+int#!#varchar
+~~END~~
+
+
+CREATE TABLE babel_6221_n_h3b (a INT CONSTRAINT babel_6221_n_h3_a DEFAULT 2)
+GO
+
+DROP TABLE babel_6221_n_h3, babel_6221_n_h3b
+GO
+
+-- tsql
+-- DROP EXTENSION drops a member table
+CREATE TABLE babel_6221_n_h4 (a INT CONSTRAINT babel_6221_n_h4_a DEFAULT 1, b INT CONSTRAINT babel_6221_n_h4_b_default_name_that_is_longer_than_sixty_four_chars DEFAULT 2)
+GO
+
+-- psql
+CREATE EXTENSION ltree;
+GO
+
+ALTER EXTENSION ltree ADD TABLE master_dbo.babel_6221_n_h4;
+GO
+
+DROP EXTENSION ltree;
+GO
+
+-- tsql
+SELECT CASE WHEN OBJECT_ID('babel_6221_n_h4') IS NULL THEN 'dropped' ELSE 'kept' END
+GO
+~~START~~
+varchar
+dropped
+~~END~~
+
+
+SELECT m.pg_catalog_type, m.truncated_identifier_name FROM sys.babelfish_identifier_mapping AS m WHERE m.parent_name = 'babel_6221_n_h4' ORDER BY 1, 2
+GO
+~~START~~
+int#!#varchar
+~~END~~
+
+
+-- tsql
+-- multi-object DROP TABLE
+CREATE TABLE babel_6221_n_h5a (a INT CONSTRAINT babel_6221_n_h5a_a DEFAULT 1, b INT CONSTRAINT babel_6221_n_h5a_b_default_name_that_is_longer_than_sixty_four_chars DEFAULT 2)
+GO
+
+CREATE TABLE babel_6221_n_h5b (a INT CONSTRAINT babel_6221_n_h5b_a DEFAULT 1)
+GO
+
+-- psql
+DROP TABLE master_dbo.babel_6221_n_h5a, master_dbo.babel_6221_n_h5b;
+GO
+
+-- tsql
+SELECT m.pg_catalog_type, m.truncated_identifier_name FROM sys.babelfish_identifier_mapping AS m WHERE m.parent_name LIKE 'babel_6221_n_h5%' ORDER BY 1, 2
+GO
+~~START~~
+int#!#varchar
+~~END~~
+
+
+-- tsql
+-- a table rename keeps the long DEFAULT name
+CREATE TABLE babel_6221_n_h7 (a INT CONSTRAINT babel_6221_n_h7_default_name_that_is_longer_than_sixty_four_characters DEFAULT 1, b INT CONSTRAINT babel_6221_n_h7_b DEFAULT 2)
+GO
+
+-- psql
+ALTER TABLE master_dbo.babel_6221_n_h7 RENAME TO babel_6221_n_h7r;
+GO
+
+-- tsql
+SELECT d.name FROM sys.default_constraints AS d WHERE d.parent_object_id = OBJECT_ID('babel_6221_n_h7r') ORDER BY 1
+GO
+~~START~~
+varchar
+babel_6221_n_h7_b
+babel_6221_n_h7_default_name_that_is_longer_than_sixty_four_characters
+~~END~~
+
+
+SELECT OBJECT_NAME(OBJECT_ID('babel_6221_n_h7_default_name_that_is_longer_than_sixty_four_characters', 'D'))
+GO
+~~START~~
+varchar
+babel_6221_n_h7_default_name_that_is_longer_than_sixty_four_characters
+~~END~~
+
+
+SELECT m.pg_catalog_type, m.parent_name, m.truncated_identifier_name FROM sys.babelfish_identifier_mapping AS m WHERE m.parent_name LIKE 'babel_6221_n_h7%' ORDER BY 1, 2, 3
+GO
+~~START~~
+int#!#varchar#!#varchar
+2604#!#babel_6221_n_h7r#!#a
+2604#!#babel_6221_n_h7r#!#b
+2606#!#babel_6221_n_h7r#!#babel_6221_n_h7_default_name_thd419beae2cafb86e51732744af8a9713
+~~END~~
+
+
+DROP TABLE babel_6221_n_h7r
+GO
+
+-- tsql
+-- a table moved into a PostgreSQL schema keeps its DEFAULT names through
+-- a schema rename, and loses them with DROP SCHEMA ... CASCADE
+CREATE TABLE babel_6221_n_h10 (a INT CONSTRAINT babel_6221_n_h10_a DEFAULT 1, b INT CONSTRAINT babel_6221_n_h10_b_default_name_that_is_longer_than_sixty_four_chars DEFAULT 2)
+GO
+
+-- psql
+CREATE SCHEMA babel_6221_n_h10s;
+GO
+
+ALTER TABLE master_dbo.babel_6221_n_h10 SET SCHEMA babel_6221_n_h10s;
+GO
+
+ALTER SCHEMA babel_6221_n_h10s RENAME TO babel_6221_n_h10t;
+GO
+
+-- tsql
+SELECT m.nspname, m.pg_catalog_type, m.truncated_identifier_name FROM sys.babelfish_identifier_mapping AS m WHERE m.parent_name = 'babel_6221_n_h10' ORDER BY 1, 2, 3
+GO
+~~START~~
+varchar#!#int#!#varchar
+babel_6221_n_h10t#!#2604#!#a
+babel_6221_n_h10t#!#2604#!#b
+babel_6221_n_h10t#!#2606#!#babel_6221_n_h10_b_default_namee3f0eff0a1de08651dd00d1845c40277
+~~END~~
+
+
+-- psql
+DROP SCHEMA babel_6221_n_h10t CASCADE;
+GO
+~~WARNING (Code: 0)~~
+
+~~WARNING (Message: drop cascades to table babel_6221_n_h10t.babel_6221_n_h10  Server SQLState: 00000)~~
+
+
+-- tsql
+SELECT COUNT(*) FROM sys.babelfish_identifier_mapping AS m WHERE m.nspname IN ('babel_6221_n_h10s', 'babel_6221_n_h10t') OR m.parent_name = 'babel_6221_n_h10'
+GO
+~~START~~
+int
+0
+~~END~~
+
+
+-- tsql
+-- OBJECT_ID finds the generated name of an unnamed default on a table whose
+-- name makes the generated name 64 bytes or longer (about 69 and 128 here), typed
+-- and untyped, in any letter case; the name also still blocks a new
+-- constraint with Msg 2714, and DROP CONSTRAINT takes it
+CREATE TABLE babel_6221_n_l1_table_name_of_sixty_bytes_aaaaaaaaaaaaaaaaaa (a INT DEFAULT 1)
+GO
+
+CREATE TABLE babel_6221_n_l2_table_name_of_one_hundred_and_twenty_four_bytes_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa (a INT DEFAULT 1)
+GO
+
+SELECT LEN(OBJECT_NAME(d.parent_object_id)) AS table_len,
+       CASE WHEN LEN(d.name) = 128 THEN '128' WHEN DATALENGTH(d.name) >= 64 THEN '64 or more' ELSE 'shorter' END AS name_len,
+       CASE WHEN OBJECT_ID(d.name, 'D') = d.object_id THEN 'found' ELSE 'not found' END AS typed,
+       CASE WHEN OBJECT_ID(d.name) = d.object_id THEN 'found' ELSE 'not found' END AS untyped,
+       CASE WHEN OBJECT_ID('dbo.' + UPPER(d.name), 'D') = d.object_id THEN 'found' ELSE 'not found' END AS upper_qualified,
+       CASE WHEN OBJECT_NAME(OBJECT_ID(LOWER(d.name))) = d.name THEN 'same' ELSE 'differs' END AS round_trip
+FROM sys.default_constraints AS d
+WHERE d.parent_object_id IN (OBJECT_ID('babel_6221_n_l1_table_name_of_sixty_bytes_aaaaaaaaaaaaaaaaaa'),
+                             OBJECT_ID('babel_6221_n_l2_table_name_of_one_hundred_and_twenty_four_bytes_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'))
+ORDER BY 1
+GO
+~~START~~
+int#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar
+60#!#64 or more#!#found#!#found#!#found#!#same
+124#!#128#!#found#!#found#!#found#!#same
+~~END~~
+
+
+DECLARE @n sysname = (SELECT d.name FROM sys.default_constraints AS d WHERE d.parent_object_id = OBJECT_ID('babel_6221_n_l1_table_name_of_sixty_bytes_aaaaaaaaaaaaaaaaaa'));
+DECLARE @s nvarchar(max) = N'CREATE TABLE babel_6221_n_l3 (b INT CONSTRAINT ' + QUOTENAME(@n) + N' CHECK (b > 0))';
+BEGIN TRY
+    EXEC (@s);
+    SELECT 'created';
+END TRY
+BEGIN CATCH
+    SELECT ERROR_NUMBER();
+END CATCH
+SET @s = N'ALTER TABLE babel_6221_n_l1_table_name_of_sixty_bytes_aaaaaaaaaaaaaaaaaa DROP CONSTRAINT ' + QUOTENAME(@n);
+EXEC (@s);
+SELECT CASE WHEN OBJECT_ID(@n, 'D') IS NULL THEN 'gone' ELSE 'still found' END;
+GO
+~~START~~
+int
+2714
+~~END~~
+
+~~START~~
+varchar
+gone
+~~END~~
+
+
+DROP TABLE babel_6221_n_l1_table_name_of_sixty_bytes_aaaaaaaaaaaaaaaaaa
+GO
+
+DROP TABLE babel_6221_n_l2_table_name_of_one_hundred_and_twenty_four_bytes_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+GO
+
+-- psql
+-- OBJECT_ID finds (or misses) a DEFAULT by name through the
+-- name index, not by reading every DEFAULT name of the schema: its scan
+-- counter moves for a typed and an untyped miss
+CREATE TEMP TABLE babel_6221_n_idx_before AS SELECT idx_scan FROM pg_stat_all_indexes WHERE indexrelname = 'babelfish_identifier_mapping_name_idx';
+GO
+~~ROW COUNT: 1~~
+
+
+SELECT sys.object_id('master.dbo.babel_6221_n_no_such_name', 'D') IS NULL AS typed_miss, sys.object_id('master.dbo.babel_6221_n_no_such_name') IS NULL AS untyped_miss;
+GO
+~~START~~
+bool#!#bool
+t#!#t
+~~END~~
+
+
+SELECT pg_stat_force_next_flush();
+GO
+~~START~~
+void
+
+~~END~~
+
+
+SELECT CASE WHEN a.idx_scan >= b.idx_scan + 2 THEN 'name index used' ELSE 'name index not used' END FROM pg_stat_all_indexes AS a, babel_6221_n_idx_before AS b WHERE a.indexrelname = 'babelfish_identifier_mapping_name_idx';
+GO
+~~START~~
+text
+name index used
+~~END~~
+
+
+DROP TABLE babel_6221_n_idx_before;
+GO

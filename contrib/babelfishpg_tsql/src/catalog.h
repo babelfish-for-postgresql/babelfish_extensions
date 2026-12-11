@@ -125,6 +125,7 @@ extern int16 get_dbid_from_physical_schema_name(const char *physical_schema_name
  *****************************************/
 #define BBF_IDENT_MAPPING_TABLE_NAME "babelfish_identifier_mapping"
 #define BBF_IDENT_MAPPING_IDX_NAME "babelfish_identifier_mapping_pkey"
+#define BBF_IDENT_MAPPING_NAME_IDX_NAME "babelfish_identifier_mapping_name_idx"
 #define BBF_IDENT_MAPPING_NUM_COLS 5
 #define Anum_bbf_ident_mapping_nspname 1
 #define Anum_bbf_ident_mapping_pg_catalog_type 2
@@ -134,6 +135,7 @@ extern int16 get_dbid_from_physical_schema_name(const char *physical_schema_name
 
 extern Oid	bbf_ident_mapping_oid;
 extern Oid	bbf_ident_mapping_idx_oid;
+extern Oid	bbf_ident_mapping_name_idx_oid;
 
 /*
  * The accessor and CRUD functions for this catalog are defined in

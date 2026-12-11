@@ -306,6 +306,8 @@ sys-data_spaces
 sys-datefirst
 sys-default_constraints
 sys-default_constraints-dep
+default-constraint-names
+default-constraint-stored-names
 sys-dm_exec_connections
 sys-dm_exec_connections-dep
 sys-dm_exec_sessions
