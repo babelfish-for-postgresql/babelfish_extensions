@@ -1153,7 +1153,6 @@ typedef struct XmlNodesColumnContext
 	List	   *query_stack;	/* innermost Query first */
 	List	   *from_calls;		/* nodes() calls of the FROM lists */
 	const char *sourcetext;		/* text the locations point into, or NULL */
-	size_t		sourcelen;		/* strlen(sourcetext), or 0 */
 } XmlNodesColumnContext;
 
 static bool check_xmlnodes_column_walker(Node *node, XmlNodesColumnContext *ctx);
@@ -1168,23 +1167,39 @@ static bool check_xmlnodes_column_walker(Node *node, XmlNodesColumnContext *ctx)
 #define XMLNODES_TRY_CAST_HELPER_PREFIX	"babelfish_try_cast_"
 #define XMLNODES_TRY_CONV_HELPER_PREFIX	"babelfish_try_conv_"
 
+/* If funcid is a function in sys, copy its name to *name and return true */
+static bool
+get_sys_function_name(Oid funcid, NameData *name)
+{
+	HeapTuple	tuple;
+	Form_pg_proc proc;
+	bool		result;
+
+	tuple = SearchSysCache1(PROCOID, ObjectIdGetDatum(funcid));
+	if (!HeapTupleIsValid(tuple))
+		elog(ERROR, "cache lookup failed for function %u", funcid);
+	proc = (Form_pg_proc) GETSTRUCT(tuple);
+	result = proc->pronamespace == sys_schema_oid;
+	if (result)
+		*name = proc->proname;
+	ReleaseSysCache(tuple);
+	return result;
+}
+
 /* Is funcid the sys function with the given name? */
 static bool
 is_sys_function(Oid funcid, const char *funcname)
 {
-	char	   *name = get_func_name(funcid);
-	bool		result;
+	NameData	name;
 
-	result = name != NULL && strcmp(name, funcname) == 0 &&
-		get_func_namespace(funcid) == get_namespace_oid("sys", true);
-	if (name)
-		pfree(name);
-	return result;
+	return get_sys_function_name(funcid, &name) &&
+		strcmp(NameStr(name), funcname) == 0;
 }
 
 /*
  * Is funcexpr a call of sys.bbf_xmlnodes()?  The result type is checked first
- * so that other table functions need no catalog lookup.
+ * so that other table functions need no catalog lookup; every overload of
+ * sys.bbf_xmlnodes() returns SETOF xml.
  */
 static bool
 is_xmlnodes_call(Node *funcexpr)
@@ -1195,49 +1210,36 @@ is_xmlnodes_call(Node *funcexpr)
 }
 
 /*
- * If the Var with these fields refers to the result column of
- * sys.bbf_xmlnodes(), return the column's alias name, else NULL.  A whole-row
- * reference to a nodes() alias is built by the parser as a Var of its single
- * column, so it is caught here too.
+ * If var refers to the result column of sys.bbf_xmlnodes(), return the
+ * column's alias name, else NULL.  A whole-row reference to a nodes() alias is
+ * built by the parser as a Var of its single column, so it is caught here too.
+ *
+ * Only Vars of the function's own range table entry are followed.  A Var of a
+ * join or grouping entry would need a USING join, an aliased join or a
+ * GROUP BY on the column; T-SQL has no USING or join alias, and xml has no
+ * equality operator, so GROUP BY of the column fails in parse analysis.  The
+ * grouped expressions themselves are walked like any other expression.
  */
 static const char *
-get_xmlnodes_column_name_internal(int varno, AttrNumber varattno, Index varlevelsup,
-								  XmlNodesColumnContext *ctx)
+get_xmlnodes_column_name(Var *var, XmlNodesColumnContext *ctx)
 {
 	Query	   *query;
 	RangeTblEntry *rte;
 	ListCell   *lc;
 	int			attno;
 
-	if (varlevelsup >= list_length(ctx->query_stack) || varattno <= 0)
+	if (var->varlevelsup >= list_length(ctx->query_stack) || var->varattno <= 0)
 		return NULL;
 
-	query = (Query *) list_nth(ctx->query_stack, varlevelsup);
-	if (varno <= 0 || varno > list_length(query->rtable))
+	query = (Query *) list_nth(ctx->query_stack, var->varlevelsup);
+	if (var->varno <= 0 || var->varno > list_length(query->rtable))
 		return NULL;
-	rte = rt_fetch(varno, query->rtable);
-
-	if (rte->rtekind == RTE_JOIN || rte->rtekind == RTE_GROUP)
-	{
-		List	   *exprs = (rte->rtekind == RTE_JOIN) ?
-			rte->joinaliasvars : rte->groupexprs;
-		Node	   *expr;
-
-		if (varattno > list_length(exprs))
-			return NULL;
-		expr = strip_implicit_coercions((Node *) list_nth(exprs, varattno - 1));
-		if (expr && IsA(expr, Var) && ((Var *) expr)->varlevelsup == 0)
-			return get_xmlnodes_column_name_internal(((Var *) expr)->varno,
-													 ((Var *) expr)->varattno,
-													 varlevelsup, ctx);
-		return NULL;
-	}
-
+	rte = rt_fetch(var->varno, query->rtable);
 	if (rte->rtekind != RTE_FUNCTION)
 		return NULL;
 
 	/* Find which function of a ROWS FROM list produces this column */
-	attno = varattno;
+	attno = var->varattno;
 	foreach(lc, rte->functions)
 	{
 		RangeTblFunction *rtfunc = (RangeTblFunction *) lfirst(lc);
@@ -1246,21 +1248,14 @@ get_xmlnodes_column_name_internal(int varno, AttrNumber varattno, Index varlevel
 		{
 			if (!is_xmlnodes_call(rtfunc->funcexpr))
 				return NULL;
-			/* a short alias list cannot come from the parser; still reject */
-			if (varattno > list_length(rte->eref->colnames))
-				return "";
-			return strVal(list_nth(rte->eref->colnames, varattno - 1));
+			/* the parser names every column of a function entry */
+			if (var->varattno > list_length(rte->eref->colnames))
+				elog(ERROR, "no alias for column %d of nodes()", var->varattno);
+			return strVal(list_nth(rte->eref->colnames, var->varattno - 1));
 		}
 		attno -= rtfunc->funccolcount;
 	}
 	return NULL;
-}
-
-static const char *
-get_xmlnodes_column_name(Var *var, XmlNodesColumnContext *ctx)
-{
-	return get_xmlnodes_column_name_internal(var->varno, var->varattno,
-											 var->varlevelsup, ctx);
 }
 
 /* Position of the XML argument of a sys XML method function, or -1 */
@@ -1329,18 +1324,16 @@ is_conversion_node(Node *node, bool *is_explicit)
 			format = ((FuncExpr *) node)->funcformat;
 			if (format == COERCE_EXPLICIT_CALL)
 			{
-				char	   *name = get_func_name(((FuncExpr *) node)->funcid);
-				bool		result;
+				NameData	name;
 
-				result = name != NULL &&
-					(strncmp(name, XMLNODES_CONV_HELPER_PREFIX, strlen(XMLNODES_CONV_HELPER_PREFIX)) == 0 ||
-					 strncmp(name, XMLNODES_TRY_CAST_HELPER_PREFIX, strlen(XMLNODES_TRY_CAST_HELPER_PREFIX)) == 0 ||
-					 strncmp(name, XMLNODES_TRY_CONV_HELPER_PREFIX, strlen(XMLNODES_TRY_CONV_HELPER_PREFIX)) == 0) &&
-					get_func_namespace(((FuncExpr *) node)->funcid) == get_namespace_oid("sys", true);
-				if (name)
-					pfree(name);
-				*is_explicit = result;
-				return result;
+				*is_explicit = get_sys_function_name(((FuncExpr *) node)->funcid, &name) &&
+					(strncmp(NameStr(name), XMLNODES_CONV_HELPER_PREFIX,
+							 strlen(XMLNODES_CONV_HELPER_PREFIX)) == 0 ||
+					 strncmp(NameStr(name), XMLNODES_TRY_CAST_HELPER_PREFIX,
+							 strlen(XMLNODES_TRY_CAST_HELPER_PREFIX)) == 0 ||
+					 strncmp(NameStr(name), XMLNODES_TRY_CONV_HELPER_PREFIX,
+							 strlen(XMLNODES_TRY_CONV_HELPER_PREFIX)) == 0);
+				return *is_explicit;
 			}
 			if (format != COERCE_EXPLICIT_CAST && format != COERCE_IMPLICIT_CAST)
 				return false;
@@ -1525,58 +1518,25 @@ assigned_xmlnodes_column(FuncExpr *assign, Node *val, XmlNodesColumnContext *ctx
 }
 
 /*
- * Does the text at location start a * or alias.* select item?  T-SQL accepts
- * EXISTS (SELECT * FROM ... nodes() ...), but not the column named in the
- * select list of the EXISTS subquery.  The scan reads the user's text at the
- * location of the column reference.  A form it does not recognize (such as
- * a comment between alias, dot and star) counts as a named column, so the
- * statement is rejected with 493; it never lets a column through.
+ * Was var expanded from a bare * select item?  T-SQL accepts
+ * EXISTS (SELECT * FROM ... nodes() ...), but rejects alias.* of the nodes()
+ * alias and a column named in the select list.  The parser gives the Vars of
+ * * the location of the *, and those of alias.* the location of the alias.
  */
 static bool
-is_star_select_item(const char *querytext, size_t querylen, int location)
+is_bare_star(Var *var, XmlNodesColumnContext *ctx)
 {
-	const char *p;
-
-	if (querytext == NULL || location < 0 || (size_t) location >= querylen)
-		return false;
-	p = querytext + location;
-	for (;;)
-	{
-		const char *name = p;
-
-		if (*p == '*')
-			return true;
-		if (*p == '"' || *p == '[')
-		{
-			char		close = (*p == '"') ? '"' : ']';
-
-			p = strchr(p + 1, close);
-			if (p == NULL)
-				return false;
-			p++;
-		}
-		else
-			while (isalnum((unsigned char) *p) || *p == '_' || *p == '@' ||
-				   *p == '#' || *p == '$' || IS_HIGHBIT_SET(*p))
-				p++;
-		if (p == name)
-			return false;
-		while (isspace((unsigned char) *p))
-			p++;
-		if (*p != '.')
-			return false;
-		p++;
-		while (isspace((unsigned char) *p))
-			p++;
-	}
+	return ctx->sourcetext != NULL && var->location >= 0 &&
+		strnlen(ctx->sourcetext, var->location + 1) > var->location &&
+		ctx->sourcetext[var->location] == '*';
 }
 
 /*
- * Check the subquery of EXISTS without the select items that come from * or
- * alias.*, since EXISTS does not use them.  Without the query text (in the
- * planner hook, where stored views keep no locations) every plain column of
- * the select list is left out: the post-parse check has seen the statement
- * with its text, and EXISTS returns no column.
+ * Check the subquery of EXISTS without the select items that come from a bare
+ * *, since EXISTS does not use them.  Without the query text (in the planner
+ * hook, where stored views keep no locations) every plain column of the
+ * select list is left out: the post-parse check has seen the statement with
+ * its text, and EXISTS returns no column.
  */
 static bool
 check_exists_subquery(Query *subquery, XmlNodesColumnContext *ctx)
@@ -1590,9 +1550,7 @@ check_exists_subquery(Query *subquery, XmlNodesColumnContext *ctx)
 		TargetEntry *tle = (TargetEntry *) lfirst(lc);
 
 		if (tle->ressortgroupref == 0 && IsA(tle->expr, Var) &&
-			(ctx->sourcetext == NULL ||
-			 is_star_select_item(ctx->sourcetext, ctx->sourcelen,
-								 ((Var *) tle->expr)->location)))
+			(ctx->sourcetext == NULL || is_bare_star((Var *) tle->expr, ctx)))
 			continue;
 		copy.targetList = lappend(copy.targetList, tle);
 	}
@@ -1641,6 +1599,11 @@ check_xmlnodes_column_walker(Node *node, XmlNodesColumnContext *ctx)
 										  ((RangeTblFunction *) lfirst(lc2))->funcexpr);
 		}
 
+		/*
+		 * A join's alias list holds a Var for every column of both inputs,
+		 * referenced or not, so walking it would reject every join with a
+		 * nodes() source.  References to columns are Vars of the inputs.
+		 */
 		ctx->query_stack = lcons(node, ctx->query_stack);
 		result = query_tree_walker((Query *) node, check_xmlnodes_column_walker,
 								   ctx, QTW_IGNORE_JOINALIASES);
@@ -1759,6 +1722,7 @@ contains_xmlnodes_rte_walker(Node *node, void *context)
 		return query_tree_walker((Query *) node, contains_xmlnodes_rte_walker, context, 0);
 	}
 
+	/* is_xmlnodes_call() tests the node type itself */
 	if (is_xmlnodes_call(node))
 		return true;
 
@@ -1770,17 +1734,19 @@ contains_xmlnodes_rte_walker(Node *node, void *context)
  * rules and policies are stored already analyzed, so objects created before
  * the check existed are only seen after rewrite.  Queries that do not call
  * nodes() pay only the cheap search for it.
+ *
+ * sourcetext is the statement text the parser's locations point into
+ * (pstate->p_sourcetext after parse analysis).  The planner hook passes NULL:
+ * it has no text, and stored views keep no locations.  Only the EXISTS rule
+ * reads it.
  */
 void
 check_xmlnodes_column_usage(Query *query, const char *sourcetext)
 {
-	XmlNodesColumnContext ctx = {NIL, NIL, sourcetext, 0};
+	XmlNodesColumnContext ctx = {NIL, NIL, sourcetext};
 
-	if (!contains_xmlnodes_rte_walker((Node *) query, NULL))
-		return;
-	if (sourcetext)
-		ctx.sourcelen = strlen(sourcetext);
-	(void) check_xmlnodes_column_walker((Node *) query, &ctx);
+	if (contains_xmlnodes_rte_walker((Node *) query, NULL))
+		(void) check_xmlnodes_column_walker((Node *) query, &ctx);
 }
 
 static void

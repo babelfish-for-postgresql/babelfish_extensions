@@ -690,7 +690,8 @@ EXEC sp_execute @h, @m
 EXEC sp_unprepare @h
 go
 
--- EXISTS does not use a * select list, but a named column is a use
+-- EXISTS does not use a bare * select list, but a named column or the
+-- alias.* of the nodes() alias is a use, as in T-SQL
 SELECT s.id FROM xml_nodes_col_t s WHERE EXISTS (SELECT * FROM s.x.nodes('/Root/row') AS U(D)) ORDER BY 1
 go
 
@@ -700,6 +701,41 @@ go
 
 DECLARE @x XML = '<a/>'
 IF EXISTS (SELECT T.* FROM @x.nodes('/a') AS T(c)) SELECT 'yes' AS r
+go
+
+DECLARE @x XML = '<a/>'
+IF EXISTS (SELECT [T].* FROM @x.nodes('/a') AS [T](c)) SELECT 'yes' AS r
+go
+
+DECLARE @x XML = '<a/>'
+IF EXISTS (SELECT T./*c*/* FROM @x.nodes('/a') AS T(c)) SELECT 'yes' AS r
+go
+
+DECLARE @x XML = '<a/>'
+IF EXISTS (SELECT *, T.c FROM @x.nodes('/a') AS T(c)) SELECT 'yes' AS r
+go
+
+DECLARE @x XML = '<a/>'
+IF EXISTS (SELECT * FROM @x.nodes('/a') AS T(c) UNION ALL SELECT * FROM @x.nodes('/a') AS U(d)) SELECT 'yes' AS r
+go
+
+DECLARE @x XML = '<a/>'
+IF EXISTS (SELECT s.* FROM xml_nodes_col_t s CROSS APPLY @x.nodes('/a') AS T(c)) SELECT 'yes' AS r
+go
+
+DECLARE @x XML = '<a/>'
+IF EXISTS (SELECT TOP 1 * FROM @x.nodes('/a') AS T(c)) SELECT 'yes' AS r
+go
+
+-- SELECT INTO checks the EXISTS subquery after parse analysis too
+DECLARE @x XML = '<a/>'
+SELECT 1 AS a INTO #xml_nodes_col_into WHERE EXISTS (SELECT T.c FROM @x.nodes('/a') AS T(c))
+go
+
+DECLARE @x XML = '<a/>'
+SELECT 1 AS a INTO #xml_nodes_col_into2 WHERE EXISTS (SELECT * FROM @x.nodes('/a') AS T(c))
+SELECT a FROM #xml_nodes_col_into2
+DROP TABLE #xml_nodes_col_into2
 go
 
 DECLARE @x XML = '<a/>'
@@ -850,6 +886,169 @@ go
 -- wrong argument types fail as before
 DECLARE @m XML = '<r/>'
 SELECT sys.bbf_xmlnodes(@m, '/r')
+go
+
+-- a cast PostgreSQL has no path for fails before the check, with the same
+-- batch behaviour as 525: the CATCH block is not taken and the batch ends
+DELETE FROM xml_nodes_col_mark
+go
+
+BEGIN TRY
+  DECLARE @m XML = '<r/>'
+  SELECT CAST(T.C AS INT) FROM @m.nodes('/r') AS T(C)
+END TRY
+BEGIN CATCH
+  INSERT INTO xml_nodes_col_mark VALUES ('catch ' + CAST(ERROR_NUMBER() AS VARCHAR(10)))
+END CATCH
+INSERT INTO xml_nodes_col_mark VALUES ('batch after cast to int')
+go
+
+-- direct use in a procedure body with its own TRY/CATCH: the CATCH is not
+-- taken and the procedure ends; its caller goes on
+CREATE PROCEDURE xml_nodes_col_p4 AS
+BEGIN
+  BEGIN TRY
+    DECLARE @m XML = '<r/>'
+    SELECT T.C FROM @m.nodes('/r') AS T(C)
+  END TRY
+  BEGIN CATCH
+    INSERT INTO xml_nodes_col_mark VALUES ('p4 catch')
+  END CATCH
+  INSERT INTO xml_nodes_col_mark VALUES ('p4 after')
+END
+go
+
+EXEC xml_nodes_col_p4
+INSERT INTO xml_nodes_col_mark VALUES ('caller after p4')
+go
+
+-- the same procedure called inside TRY: the caller's CATCH is taken
+BEGIN TRY
+  EXEC xml_nodes_col_p4
+END TRY
+BEGIN CATCH
+  INSERT INTO xml_nodes_col_mark VALUES ('outer catch ' + CAST(ERROR_NUMBER() AS VARCHAR(10)))
+END CATCH
+go
+
+-- EXEC() of the statement in a procedure with TRY/CATCH: the CATCH is taken
+CREATE PROCEDURE xml_nodes_col_p5 AS
+BEGIN
+  BEGIN TRY
+    EXEC ('DECLARE @m XML = ''<r/>''; SELECT T.C FROM @m.nodes(''/r'') AS T(C)')
+  END TRY
+  BEGIN CATCH
+    INSERT INTO xml_nodes_col_mark VALUES ('p5 catch ' + CAST(ERROR_NUMBER() AS VARCHAR(10)))
+  END CATCH
+  INSERT INTO xml_nodes_col_mark VALUES ('p5 after')
+END
+go
+
+EXEC xml_nodes_col_p5
+go
+
+-- a procedure running the statement through EXEC() in an open transaction
+-- goes on, and the transaction stays open
+BEGIN TRAN
+EXEC xml_nodes_col_p3
+INSERT INTO xml_nodes_col_mark VALUES ('in tran after p3, trancount ' + CAST(@@TRANCOUNT AS VARCHAR(5)))
+COMMIT
+go
+
+-- a trigger with direct use fails the INSERT, which is rolled back
+CREATE TABLE xml_nodes_col_trg_t (id INT)
+go
+
+CREATE TRIGGER xml_nodes_col_trg ON xml_nodes_col_trg_t AFTER INSERT AS
+BEGIN
+  DECLARE @m XML = '<r/>'
+  SELECT T.C FROM @m.nodes('/r') AS T(C)
+END
+go
+
+INSERT INTO xml_nodes_col_trg_t VALUES (1)
+INSERT INTO xml_nodes_col_mark VALUES ('after trigger insert')
+go
+
+SELECT COUNT(*) AS trg_rows FROM xml_nodes_col_trg_t
+go
+
+SELECT k FROM xml_nodes_col_mark ORDER BY k
+go
+
+DROP TABLE xml_nodes_col_trg_t
+go
+
+DROP PROCEDURE xml_nodes_col_p4
+go
+
+DROP PROCEDURE xml_nodes_col_p5
+go
+
+-- more assignment forms
+DECLARE @x XML = '<a>1</a>', @v NVARCHAR(100)
+SELECT @v = CASE WHEN 1 = 1 THEN T.C END FROM @x.nodes('/a') AS T(C)
+go
+
+DECLARE @x XML = '<a>1</a>', @v NVARCHAR(100) = N''
+SELECT @v += CAST(T.C AS NVARCHAR(10)) FROM @x.nodes('/a') AS T(C)
+go
+
+DECLARE @x XML = '<a>1</a>', @n INT = 0
+SELECT @n -= CAST(T.C AS INT) FROM @x.nodes('/a') AS T(C)
+go
+
+-- more places the column can appear
+SELECT (SELECT (SELECT T.C)) FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C)
+go
+
+SELECT d.v FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C) CROSS APPLY (SELECT T.C AS v) d
+go
+
+SELECT v.c FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C) CROSS APPLY (VALUES (T.C)) AS v(c)
+go
+
+SELECT LAG(T.C) OVER (ORDER BY s.id) FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C)
+go
+
+SELECT FIRST_VALUE(T.C) OVER (ORDER BY s.id) FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C)
+go
+
+SELECT IIF(1 = 1, T.C, NULL) FROM xml_nodes_col_t s OUTER APPLY s.x.nodes('/Root/row') AS T(C)
+go
+
+SELECT CHOOSE(1, T.C) FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C)
+go
+
+CREATE FUNCTION xml_nodes_col_f2 (@p XML) RETURNS INT AS BEGIN RETURN 1 END
+go
+
+SELECT dbo.xml_nodes_col_f2(T.C) FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C)
+go
+
+DROP FUNCTION xml_nodes_col_f2
+go
+
+CREATE FUNCTION xml_nodes_col_tvf2 (@p XML) RETURNS TABLE AS RETURN (SELECT 1 AS one)
+go
+
+SELECT q.one FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C) CROSS APPLY dbo.xml_nodes_col_tvf2(T.C) q
+go
+
+DROP FUNCTION xml_nodes_col_tvf2
+go
+
+-- an unqualified name of the column through a join
+SELECT C FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C) JOIN xml_nodes_col_t s2 ON s2.id = s.id
+go
+
+-- direct calls of the internal function in a CTE and a derived table
+DECLARE @x XML = '<a/>';
+WITH c AS (SELECT sys.bbf_xmlnodes('/a', @x) AS v) SELECT COUNT(*) FROM c
+go
+
+DECLARE @x XML = '<a/>'
+SELECT COUNT(*) FROM (SELECT sys.bbf_xmlnodes('/a', @x) AS v) d
 go
 
 DROP PROCEDURE xml_nodes_col_p3

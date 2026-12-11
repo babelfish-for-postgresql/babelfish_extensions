@@ -4819,7 +4819,12 @@ static void process_query_specification(
 			if (!nse)
 				throw PGErrorWrapperException(ERROR, ERRCODE_SYNTAX_ERROR, format_errmsg("\"%s\" is not a known variable", ::getFullText(elem->LOCAL_ID()).c_str()), getLineAndPos(elem));
 
-			/* Rewrite @var = expr to @var=sys.pltsql_assign_var(dno, cast((expr) as type)) */
+			/*
+			 * Rewrite @var = expr to @var=sys.pltsql_assign_var(dno, cast((expr) as type)).
+			 * assigned_xmlnodes_column() in pl_handler.c finds expr by its position in
+			 * this text and in the compound form below; keep them in step (tests in
+			 * xml_nodes_column_usage).
+			 */
 			repl_text = psprintf("sys.pltsql_assign_var(%d, %s)",
 									nse->itemno,
 									rewrite_assignment_expression((PLtsql_var *) pltsql_Datums[nse->itemno],
