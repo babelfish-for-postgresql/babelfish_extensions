@@ -673,17 +673,29 @@ prepare_exec_codes(PLtsql_function *func, ExecCodes *exec_codes)
 	{
 		case PLTSQL_STMT_EXECSQL:
 			{
+				PLtsql_stmt_execsql *execsql = (PLtsql_stmt_execsql *) stmt;
+				char	   *save_expr_decls = execsql->sqlstmt->xml_namespace_decls;
+
 				pltsql_estate_setup(&estate, func, NULL, NULL);
 				copy_pltsql_datums(&estate, func);
+
+				/*
+				 * The backend grammar finds the FOR XML namespace
+				 * declarations on the executing statement, and this statement
+				 * is not executing; hand them over as for a cursor's query.
+				 * Every sp_execute reuses the plan made here.
+				 */
+				execsql->sqlstmt->xml_namespace_decls = execsql->xml_namespace_decls;
 				PG_TRY();
 				{
-					plan = prepare_stmt_execsql(&estate, func, (PLtsql_stmt_execsql *) stmt, true);
+					plan = prepare_stmt_execsql(&estate, func, execsql, true);
 					/* Clean up any leftover temporary memory */
 					pltsql_destroy_econtext(&estate);
 					exec_eval_cleanup(&estate);
 				}
 				PG_FINALLY();
 				{
+					execsql->sqlstmt->xml_namespace_decls = save_expr_decls;
 					pltsql_estate_cleanup();
 				}
 				PG_END_TRY();
