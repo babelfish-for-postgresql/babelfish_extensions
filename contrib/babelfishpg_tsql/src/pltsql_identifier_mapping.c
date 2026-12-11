@@ -462,8 +462,6 @@ delete_bbf_ident_mapping_for_drop(ObjectType removeType,
 			/* All constraints of the table, keyed on the table as parent. */
 			delete_bbf_ident_mapping(NULL, schema_name,
 									 BBF_IDENT_CONSTRAINT, major_name);
-			delete_bbf_ident_mapping(NULL, schema_name,
-									 BBF_IDENT_DEFAULT, major_name);
 			break;
 		case OBJECT_SEQUENCE:
 			/* The sequence itself. */
