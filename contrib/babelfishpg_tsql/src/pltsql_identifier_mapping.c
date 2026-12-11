@@ -2692,7 +2692,7 @@ default_constraint_name_taken(Oid nspoid, const char *key, Oid excl_relid,
 		return false;
 	if (OidIsValid(excl_relid))
 		excl_relname = get_rel_name(excl_relid);
-	taken = default_name_in_use(nspname, key, excl_relname, excl_attname);
+	taken = default_name_in_use(nspoid, nspname, key, excl_relname, excl_attname);
 	if (excl_relname)
 		pfree(excl_relname);
 	pfree(nspname);
