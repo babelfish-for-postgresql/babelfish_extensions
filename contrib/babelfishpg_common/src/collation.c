@@ -90,6 +90,10 @@ like_ilike_info like_ilike_table[] =
 coll_translate_t coll_translations[] =
 {
 	{"latin1_general_100_bin2", "bbf_unicode_bin2", 1252},
+	{"latin1_general_100_ci_ai", "bbf_unicode_cp1_ci_ai", 1252},
+	{"latin1_general_100_ci_as", "bbf_unicode_cp1_ci_as", 1252},
+	{"latin1_general_100_cs_ai", "bbf_unicode_cp1_cs_ai", 1252},
+	{"latin1_general_100_cs_as", "bbf_unicode_cp1_cs_as", 1252},
 	{"latin1_general_140_bin2", "bbf_unicode_bin2", 1252},
 	{"latin1_general_90_bin2", "bbf_unicode_bin2", 1252},
 	{"latin1_general_bin2", "bbf_unicode_bin2", 1252},
