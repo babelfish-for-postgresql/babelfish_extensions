@@ -3288,10 +3288,7 @@ check_statement_default_names(AlterTableStmt *atstmt, List *default_names)
 
 			if ((list_nth_int(is_default, a) || list_nth_int(is_default, b)) &&
 				strcmp(name_a, name_b) == 0)
-				ereport(ERROR,
-						(errcode(ERRCODE_DUPLICATE_OBJECT),
-						 errmsg("There is already an object named '%s' in the database.",
-								name_b)));
+				report_duplicate_constraint_name(name_b);
 		}
 
 	list_free_deep(names);
