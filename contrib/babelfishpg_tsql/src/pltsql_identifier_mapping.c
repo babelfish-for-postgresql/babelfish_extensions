@@ -1887,7 +1887,7 @@ lock_constraint_name(Oid nspoid, const char *key)
 }
 
 /* Msg 2714 */
-static void
+void
 report_duplicate_constraint_name(const char *key)
 {
 	ereport(ERROR,
