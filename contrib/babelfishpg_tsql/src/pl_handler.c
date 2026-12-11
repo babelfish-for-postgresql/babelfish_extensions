@@ -3818,7 +3818,8 @@ store_alter_table_constraint_original_names(AlterTableStmt *atstmt,
 /*
  * Run a T-SQL ALTER TABLE: store long constraint names (the helper runs the
  * statement itself for UNIQUE/PRIMARY KEY), and then store the generated
- * names of the defaults the ALTER added.
+ * names of the defaults the ALTER added (store_generated_default_names
+ * skips a restore and relations that are not tables).
  */
 static void
 tsql_alter_table_with_default_names(AlterTableStmt *atstmt,
@@ -4542,13 +4543,10 @@ bbf_ProcessUtility(PlannedStmt *pstmt,
 
 				/*
 				 * Store long constraint names from ALTER TABLE ADD CONSTRAINT
-				 * and remove stale entries on DROP CONSTRAINT. For the
-				 * UNIQUE/PRIMARY KEY case the helper dispatches the statement
-				 * itself and returns true, so we must return here.
+				 * and remove stale entries on DROP CONSTRAINT, run the
+				 * statement, and name the defaults it added.
 				 */
-				if (sql_dialect == SQL_DIALECT_TSQL &&
-					!babelfish_dump_restore &&
-					atstmt->objtype == OBJECT_TABLE)
+				if (sql_dialect == SQL_DIALECT_TSQL)
 				{
 					tsql_alter_table_with_default_names(atstmt, pstmt,
 														queryString,
@@ -4557,12 +4555,6 @@ bbf_ProcessUtility(PlannedStmt *pstmt,
 														queryEnv, dest, qc);
 					return;
 				}
-
-				if (sql_dialect == SQL_DIALECT_TSQL && queryString &&
-					store_alter_table_constraint_original_names(atstmt, pstmt, queryString,
-																readOnlyTree, context, params,
-																queryEnv, dest, qc))
-					return;
 				break;
 			}
 			case T_AlterOwnerStmt:
