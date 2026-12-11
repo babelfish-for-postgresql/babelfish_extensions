@@ -1,3 +1,4 @@
+-- sla 45000
 -- tsql
 -- The cache is enabled server-wide (babelfishpg_tds.enable_antlr_batch_parse_cache = on).
 
