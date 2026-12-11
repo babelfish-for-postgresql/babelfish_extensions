@@ -708,4 +708,5 @@ sp_helpdb-upgrade
 sysdatabases-wrapper-deps
 sys-rand
 alter-table-alter-column-collate
+uuidv7
 GROUPING_ID
