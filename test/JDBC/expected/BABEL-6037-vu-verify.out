@@ -651,7 +651,7 @@ off
 ~~END~~
 
 
-PRINT 'exec 3-b: dep_table_proc (after table recreate, GUC off, evicts session function entry)';
+PRINT 'exec 3-b: dep_table_proc (after table recreate, GUC off, reuses session function entry)';
 GO
 EXEC dbo.dep_table_proc;
 GO
@@ -661,12 +661,12 @@ int#!#varchar#!#int
 ~~END~~
 
 
--- Stats: expects evictions=+1 (GUC off evicted from_cache entry from hash table)
+-- Stats: expects hits=+1 (GUC off does not evict the compiled from_cache entry)
 SELECT * FROM sys.antlr_parse_cache_stats();
 GO
 ~~START~~
 int#!#int#!#int#!#int#!#int
-21#!#1#!#4#!#3#!#0
+22#!#1#!#4#!#2#!#0
 ~~END~~
 
 
@@ -824,7 +824,7 @@ SELECT * FROM sys.antlr_parse_cache_stats();
 GO
 ~~START~~
 int#!#int#!#int#!#int#!#int
-21#!#1#!#4#!#3#!#0
+22#!#1#!#4#!#2#!#0
 ~~END~~
 
 
@@ -842,7 +842,7 @@ SELECT * FROM sys.antlr_parse_cache_stats();
 GO
 ~~START~~
 int#!#int#!#int#!#int#!#int
-21#!#2#!#5#!#3#!#0
+22#!#2#!#5#!#2#!#0
 ~~END~~
 
 
@@ -861,7 +861,7 @@ SELECT * FROM sys.antlr_parse_cache_stats();
 GO
 ~~START~~
 int#!#int#!#int#!#int#!#int
-21#!#2#!#5#!#4#!#0
+22#!#2#!#5#!#3#!#0
 ~~END~~
 
 
