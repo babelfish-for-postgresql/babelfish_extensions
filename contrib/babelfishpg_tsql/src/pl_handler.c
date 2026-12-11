@@ -3296,51 +3296,50 @@ check_statement_default_names(AlterTableStmt *atstmt, List *default_names)
 }
 
 /*
- * ALTER TABLE without ONLY also runs SET DEFAULT on relid's inheritance
- * children and partitions that have the column. That replaces their default
- * through an internal drop, which the drop hook skips, so forget their stored
- * names here, as is done for relid itself. (Every other drop of a default,
- * DROP DEFAULT and DROP COLUMN included, reaches the drop hook.) Called from
- * both endpoints, before the ALTER runs, with relid locked; the children get
- * the ALTER's lock.
+ * SET DEFAULT replaces a default through an internal drop, which the drop
+ * hook skips. So forget the stored name of each column it sets on the
+ * inheritance children and partitions that have the column (without ONLY),
+ * and on relid itself if with_relid. The T-SQL path passes false and forgets
+ * relid's names in command order, so that a later unnamed SET DEFAULT drops
+ * a name an earlier command of the statement stored. (Every other drop of a
+ * default, DROP DEFAULT and DROP COLUMN included, reaches the drop hook.)
+ * Called from both endpoints, before the ALTER runs, with relid locked; the
+ * children get the ALTER's lock.
  */
 static void
-forget_inherited_default_names(AlterTableStmt *atstmt, Oid relid)
+forget_replaced_default_names(AlterTableStmt *atstmt, Oid relid,
+							  bool with_relid)
 {
-	LOCKMODE	lockmode;
-	List	   *inheritors = NIL;
+	List	   *rels = NIL;
 	ListCell   *lc;
 
-	if (babelfish_dump_restore || !OidIsValid(relid) ||
-		atstmt->relation == NULL || !atstmt->relation->inh ||
-		!has_subclass(relid))
+	if (babelfish_dump_restore || !OidIsValid(relid))
 		return;
 
-	lockmode = AlterTableGetLockLevel(atstmt->cmds);
 	foreach(lc, atstmt->cmds)
 	{
 		AlterTableCmd *cmd = (AlterTableCmd *) lfirst(lc);
-		const char *colname;
-		ListCell   *ilc;
 
 		/* SET DEFAULT; DROP DEFAULT has def NULL */
 		if (cmd->subtype != AT_ColumnDefault || cmd->def == NULL ||
 			cmd->name == NULL)
 			continue;
-		colname = cmd->name;
 
-		if (inheritors == NIL)
-			inheritors = find_all_inheritors(relid, lockmode, NULL);
-		foreach(ilc, inheritors)
+		if (rels == NIL)
+			rels = (atstmt->relation && atstmt->relation->inh &&
+					has_subclass(relid)) ?
+				find_all_inheritors(relid,
+									AlterTableGetLockLevel(atstmt->cmds),
+									NULL) :
+				list_make1_oid(relid);
+		foreach_oid(rel, rels)
 		{
-			Oid			child = lfirst_oid(ilc);
-
-			if (child != relid &&
-				get_attnum(child, colname) != InvalidAttrNumber)
-				delete_default_constraint_name(child, colname);
+			if (rel == relid ? with_relid :
+				get_attnum(rel, cmd->name) != InvalidAttrNumber)
+				delete_default_constraint_name(rel, cmd->name);
 		}
 	}
-	list_free(inheritors);
+	list_free(rels);
 }
 
 /*
@@ -3468,7 +3467,7 @@ rewrite_default_constraint_cmds(AlterTableStmt *atstmt, const char *queryString)
 		return;
 
 	/* the children's replaced names must not count as duplicates */
-	forget_inherited_default_names(atstmt, relid);
+	forget_replaced_default_names(atstmt, relid, false);
 	check_statement_default_names(atstmt, default_names);
 
 	i = 0;
@@ -3529,10 +3528,7 @@ rewrite_default_constraint_cmds(AlterTableStmt *atstmt, const char *queryString)
 				}
 				else if (cmd->name && cmd->def)
 				{
-					/*
-					 * An unnamed default replaces the old one through an
-					 * internal drop, which the drop hook skips.
-					 */
+					/* an unnamed default replaces the old one: no name */
 					delete_default_constraint_name(relid, cmd->name);
 				}
 				break;
@@ -3564,24 +3560,17 @@ rewrite_default_constraint_cmds(AlterTableStmt *atstmt, const char *queryString)
 /*
  * forget_pg_endpoint_default_names
  *
- * ALTER TABLE ... SET DEFAULT from the PostgreSQL endpoint replaces a default
- * through an internal drop, which the drop hook skips. Forget the stored
- * T-SQL name of each such column, so that it cannot attach to a default that
- * was never given that name. A failed ALTER rolls the deletion back. (DROP
- * DEFAULT and DROP COLUMN reach the drop hook.)
- *
- * The table is locked (and its ownership checked) first, as on the T-SQL
- * path, so the catalog row is only touched under the ALTER's own lock.
- * Child tables reached by inheritance are handled by
- * forget_inherited_default_names.
+ * ALTER TABLE ... SET DEFAULT from the PostgreSQL endpoint: forget the
+ * stored T-SQL names it replaces (forget_replaced_default_names), so that
+ * a name cannot attach to a default that was never given it. A failed
+ * ALTER rolls the deletion back. The table is locked (and its ownership
+ * checked) first, as on the T-SQL path, so the catalog row is only touched
+ * under the ALTER's own lock.
  */
 static void
 forget_pg_endpoint_default_names(AlterTableStmt *atstmt)
 {
 	ListCell   *lc;
-	Oid			relid = InvalidOid;
-	bool		looked_up = false;
-	LOCKMODE	lockmode;
 
 	if (babelfish_dump_restore || atstmt->objtype != OBJECT_TABLE ||
 		atstmt->relation == NULL)
@@ -3590,29 +3579,19 @@ forget_pg_endpoint_default_names(AlterTableStmt *atstmt)
 	foreach(lc, atstmt->cmds)
 	{
 		AlterTableCmd *cmd = (AlterTableCmd *) lfirst(lc);
-		const char *colname;
 
 		/* SET DEFAULT; DROP DEFAULT has def NULL */
-		if (cmd->subtype != AT_ColumnDefault || cmd->def == NULL ||
-			cmd->name == NULL)
-			continue;
-		colname = cmd->name;
-
-		if (!looked_up)
+		if (cmd->subtype == AT_ColumnDefault && cmd->def && cmd->name)
 		{
+			Oid			relid;
+
 			PreventCommandIfReadOnly(CreateCommandName((Node *) atstmt));
-			lockmode = AlterTableGetLockLevel(atstmt->cmds);
-			relid = AlterTableLookupRelation(atstmt, lockmode);
-			looked_up = true;
-		}
-		if (!OidIsValid(relid))
+			relid = AlterTableLookupRelation(atstmt,
+											 AlterTableGetLockLevel(atstmt->cmds));
+			forget_replaced_default_names(atstmt, relid, true);
 			return;
-
-		delete_default_constraint_name(relid, colname);
+		}
 	}
-
-	if (looked_up)
-		forget_inherited_default_names(atstmt, relid);
 }
 
 /*
