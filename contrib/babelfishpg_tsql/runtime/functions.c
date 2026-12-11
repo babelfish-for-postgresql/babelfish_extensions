@@ -4181,14 +4181,11 @@ object_schema_name(PG_FUNCTION_ARGS)
 	}
 	if (!OidIsValid(namespace_oid))
 	{							/* if not found earlier */
-		/* Lookup namespace_oid in pg_attrdef: a DEFAULT constraint */
-		int			type = OBJECT_TYPE_UNKNOWN;
-		Oid			nspoid = InvalidOid;
+		/* Lookup namespace_oid in pg_attrdef: set only for a DEFAULT */
+		int			type;
 
-		if (get_object_from_pg_attrdef(object_id, user_id, &type, &nspoid,
-									   NULL) &&
-			type == OBJECT_TYPE_DEFAULT_CONSTRAINT)
-			namespace_oid = nspoid;
+		(void) get_object_from_pg_attrdef(object_id, user_id, &type,
+										  &namespace_oid, NULL);
 	}
 
 	/* Find schema name from namespace_oid */
