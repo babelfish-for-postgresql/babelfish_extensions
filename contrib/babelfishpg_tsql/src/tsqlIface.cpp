@@ -1770,6 +1770,17 @@ public:
 			rewritten_query_fragment.emplace(std::make_pair(ctx->id().back()->start->getStartIndex(), std::make_pair(::getFullText(ctx->id().back()), delimit_identifier(ctx->id().back()))));
 	}
 
+	/*
+	 * PG's multi-argument GROUPING() returns the same bitmask as T-SQL
+	 * GROUPING_ID(), so only the function name needs rewriting.
+	 */
+	void exitAggregate_windowed_function(TSqlParser::Aggregate_windowed_functionContext *ctx) override
+	{
+		if (ctx->GROUPING_ID())
+			rewritten_query_fragment.emplace(std::make_pair(ctx->GROUPING_ID()->getSymbol()->getStartIndex(),
+				std::make_pair(::getFullText(ctx->GROUPING_ID()), "GROUPING")));
+	}
+
 	void exitFunction_call(TSqlParser::Function_callContext *ctx) override
 	{
 		handleGeospatialFunctionsInFunctionCall(ctx);
