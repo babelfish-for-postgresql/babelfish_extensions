@@ -1074,6 +1074,8 @@ GRANT SELECT ON sys.sp_fkeys_view TO PUBLIC;
 
 -- Latin1_General_100, Latin1_General_BIN and Latin1_General_CI_AS_KS_WS collations,
 -- translated like the other Latin1_General names
+-- (latin1_general_ci_as_ks_ws maps to bbf_unicode_cp1_ci_as, which ignores kana type and width,
+-- so its description says kanatype-insensitive, width-insensitive)
 INSERT INTO sys.babelfish_helpcollation (name, description)
 SELECT v.name, v.description
 FROM (VALUES

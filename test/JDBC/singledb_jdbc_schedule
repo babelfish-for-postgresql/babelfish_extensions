@@ -10,6 +10,7 @@ ignore#!#z_sp_helplogins-vu-cleanup
 ignore#!#test_db_collation-vu-prepare
 ignore#!#test_db_collation-vu-verify
 ignore#!#test_db_collation-vu-cleanup
+ignore#!#babel_collation_latin1_general_bin_ks_ws_db
 ignore#!#BABEL-CROSS-DB
 ignore#!#BABEL-SYS-DATABASES
 ignore#!#Test-sp_reset_connection

@@ -84,6 +84,42 @@ varchar#!#varchar
 3,2,5,1,4#!#3,2,5,1,4
 ~~END~~
 
+SELECT
+    (SELECT STRING_AGG(CAST(id AS VARCHAR(10)), ',') WITHIN GROUP (ORDER BY n_bin COLLATE Latin1_General_BIN) FROM babel_coll_bin_ks_ws_t) AS bin_order,
+    (SELECT STRING_AGG(CAST(id AS VARCHAR(10)), ',') WITHIN GROUP (ORDER BY n_bin COLLATE Latin1_General_BIN2) FROM babel_coll_bin_ks_ws_t) AS bin2_order;
+GO
+~~START~~
+varchar#!#varchar
+3,2,5,1,4#!#3,2,5,1,4
+~~END~~
+
+
+-- Known difference from SQL Server: Babelfish orders nvarchar under BIN by code point, like BIN2.
+-- SQL Server's BIN compares the characters after the first one byte by byte (UTF-16LE), which
+-- gives 2,4,5,6,1,3 here instead of 6,1,2,3,4,5. If BIN ever gets its own comparator, this changes.
+CREATE TABLE babel_coll_bin_ks_ws_order_t (id INT, s NVARCHAR(10));
+GO
+INSERT INTO babel_coll_bin_ks_ws_order_t VALUES
+    (1, N'a' + NCHAR(0x00FF)),
+    (2, N'a' + NCHAR(0x0100)),
+    (3, N'a' + NCHAR(0x07FF)),
+    (4, N'a' + NCHAR(0x0800)),
+    (5, N'a' + NCHAR(0x0801)),
+    (6, N'a' + NCHAR(0x00E9));
+GO
+~~ROW COUNT: 6~~
+
+SELECT
+    (SELECT STRING_AGG(CAST(id AS VARCHAR(10)), ',') WITHIN GROUP (ORDER BY s COLLATE Latin1_General_BIN) FROM babel_coll_bin_ks_ws_order_t) AS bin_order,
+    (SELECT STRING_AGG(CAST(id AS VARCHAR(10)), ',') WITHIN GROUP (ORDER BY s COLLATE Latin1_General_BIN2) FROM babel_coll_bin_ks_ws_order_t) AS bin2_order;
+GO
+~~START~~
+varchar#!#varchar
+6,1,2,3,4,5#!#6,1,2,3,4,5
+~~END~~
+
+DROP TABLE babel_coll_bin_ks_ws_order_t;
+GO
 
 -- CI_AS_KS_WS is case-insensitive and accent-sensitive
 SELECT id FROM babel_coll_bin_ks_ws_t WHERE v_ks_ws = 'apfel' ORDER BY id;
