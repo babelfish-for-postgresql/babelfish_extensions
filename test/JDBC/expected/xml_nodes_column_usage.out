@@ -1828,6 +1828,108 @@ go
 ~~ERROR (Message: The column 'c' that was returned from the nodes() method cannot be used directly. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
 
 
+
+-- T-SQL runs triggers as if XACT_ABORT were ON: an error that reaches the
+-- trigger from EXEC() also ends the outer batch, for 493 as for other errors
+-- XACT_ABORT affects (306, 8134), and a CATCH in the trigger still ends it
+-- with 3616.  RAISERROR is not affected by XACT_ABORT, so the batch goes on;
+-- T-SQL also keeps the inserted row there, while Babelfish rolls it back (an
+-- existing difference for any error in a trigger, so trg_rows below is 0).
+DROP TRIGGER xml_nodes_col_trg
+go
+
+CREATE TRIGGER xml_nodes_col_trg ON xml_nodes_col_trg_t AFTER INSERT AS
+BEGIN
+  EXEC ('DECLARE @m XML = ''<r/>''; SELECT T.C FROM @m.nodes(''/r'') AS T(C)')
+END
+go
+
+INSERT INTO xml_nodes_col_trg_t VALUES (1)
+INSERT INTO xml_nodes_col_mark VALUES ('after trigger exec 493')
+go
+~~ERROR (Code: 493)~~
+
+~~ERROR (Message: The column 'c' that was returned from the nodes() method cannot be used directly. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+
+
+DROP TRIGGER xml_nodes_col_trg
+go
+
+CREATE TRIGGER xml_nodes_col_trg ON xml_nodes_col_trg_t AFTER INSERT AS
+BEGIN
+  EXEC ('DECLARE @m XML = ''<r/>''; SELECT 1 AS a ORDER BY @m')
+END
+go
+
+INSERT INTO xml_nodes_col_trg_t VALUES (1)
+INSERT INTO xml_nodes_col_mark VALUES ('after trigger exec 306')
+go
+~~ERROR (Code: 306)~~
+
+~~ERROR (Message: could not identify an ordering operator for type xml)~~
+
+
+DROP TRIGGER xml_nodes_col_trg
+go
+
+CREATE TRIGGER xml_nodes_col_trg ON xml_nodes_col_trg_t AFTER INSERT AS
+BEGIN
+  EXEC ('SELECT 1/0 AS z')
+END
+go
+
+INSERT INTO xml_nodes_col_trg_t VALUES (1)
+INSERT INTO xml_nodes_col_mark VALUES ('after trigger exec 8134')
+go
+~~ERROR (Code: 8134)~~
+
+~~ERROR (Message: division by zero)~~
+
+
+DROP TRIGGER xml_nodes_col_trg
+go
+
+CREATE TRIGGER xml_nodes_col_trg ON xml_nodes_col_trg_t AFTER INSERT AS
+BEGIN
+  BEGIN TRY
+    EXEC ('DECLARE @m XML = ''<r/>''; SELECT T.C FROM @m.nodes(''/r'') AS T(C)')
+  END TRY
+  BEGIN CATCH
+    SELECT 'trigger caught ' + CAST(ERROR_NUMBER() AS VARCHAR(10)) AS k
+  END CATCH
+END
+go
+
+INSERT INTO xml_nodes_col_trg_t VALUES (1)
+INSERT INTO xml_nodes_col_mark VALUES ('after trigger catch 493')
+go
+~~START~~
+varchar
+trigger caught 493
+~~END~~
+
+~~ERROR (Code: 3616)~~
+
+~~ERROR (Message: An error was raised during trigger execution. The batch has been aborted and the user transaction, if any, has been rolled back.)~~
+
+
+DROP TRIGGER xml_nodes_col_trg
+go
+
+CREATE TRIGGER xml_nodes_col_trg ON xml_nodes_col_trg_t AFTER INSERT AS
+BEGIN
+  EXEC ('RAISERROR(''boom'', 16, 1)')
+END
+go
+
+INSERT INTO xml_nodes_col_trg_t VALUES (1)
+INSERT INTO xml_nodes_col_mark VALUES ('after trigger exec raiserror')
+go
+~~ERROR (Code: 50000)~~
+
+~~ERROR (Message: boom)~~
+
+
 SELECT COUNT(*) AS trg_rows FROM xml_nodes_col_trg_t
 go
 ~~START~~
@@ -1840,6 +1942,7 @@ SELECT k FROM xml_nodes_col_mark ORDER BY k
 go
 ~~START~~
 varchar
+after trigger exec raiserror
 caller after p4
 in tran after p3, trancount 1
 outer catch 493
