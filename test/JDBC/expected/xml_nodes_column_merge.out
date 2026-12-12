@@ -111,6 +111,18 @@ go
 ~~ROW COUNT: 1~~
 
 
+-- a direct call of the internal function in MERGE INSERT VALUES, where the
+-- parser does not mark the query as having set-returning functions
+DECLARE @x XML = '<a/>'
+MERGE xml_nodes_col_mt AS d
+USING (SELECT 99 AS id) AS src ON d.id = src.id
+WHEN NOT MATCHED THEN INSERT (id, x) VALUES (src.id, sys.bbf_xmlnodes('/a', @x));
+go
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: function bbf_xmlnodes(text,anyelement) can only be used through the xml nodes() method)~~
+
+
 SELECT id, CAST(x AS NVARCHAR(200)) AS x FROM xml_nodes_col_mt ORDER BY id
 go
 ~~START~~

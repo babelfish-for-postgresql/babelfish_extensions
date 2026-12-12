@@ -1790,11 +1790,13 @@ contains_xmlnodes_rte_walker(Node *node, void *context)
 
 /*
  * Cheaper form of contains_xmlnodes_rte_walker().  The parser accepts a
- * set-returning function such as sys.bbf_xmlnodes() only in FROM, or in the
- * expressions of a query level it then marks hasTargetSRFs, and marks a level
- * that has a subquery in an expression hasSubLinks (the rewriter keeps this
- * for policies and rules).  A level with neither flag needs only its FROM
- * functions, subqueries and CTEs searched, not its expressions.
+ * set-returning function such as sys.bbf_xmlnodes() in a FROM function, in
+ * the expressions of a query level it then marks hasTargetSRFs, and, without
+ * marking anything, in MERGE INSERT VALUES and in the arguments of a table
+ * function (OPENXML, XMLTABLE) or TABLESAMPLE.  It marks a level that has a
+ * subquery in an expression hasSubLinks, and the rewriter keeps this for
+ * policies and rules.  Other levels need only their FROM functions,
+ * subqueries and CTEs searched, not their expressions.
  */
 static bool
 query_calls_xmlnodes(Query *query)
@@ -1803,7 +1805,8 @@ query_calls_xmlnodes(Query *query)
 
 	check_stack_depth();
 
-	if (query->hasTargetSRFs || query->hasSubLinks)
+	if (query->hasTargetSRFs || query->hasSubLinks ||
+		query->commandType == CMD_MERGE)
 		return contains_xmlnodes_rte_walker((Node *) query, NULL);
 
 	foreach(lc, query->rtable)
@@ -1811,6 +1814,8 @@ query_calls_xmlnodes(Query *query)
 		RangeTblEntry *rte = (RangeTblEntry *) lfirst(lc);
 		ListCell   *lc2;
 
+		if (rte->rtekind == RTE_TABLEFUNC || rte->tablesample != NULL)
+			return contains_xmlnodes_rte_walker((Node *) query, NULL);
 		if (rte->rtekind == RTE_SUBQUERY && query_calls_xmlnodes(rte->subquery))
 			return true;
 		if (rte->rtekind != RTE_FUNCTION)
