@@ -1128,6 +1128,46 @@ DECLARE @x XML = '<a/>'
 SELECT COUNT(*) FROM (SELECT sys.bbf_xmlnodes('/a', @x) AS v) d
 go
 
+-- nodes() reached only through the range table of an outer query (CTE,
+-- nested derived tables, a UNION ALL leaf, a view) or only through an
+-- expression subquery: the search for nodes() must find each of them
+DECLARE @x XML = '<a/>';
+WITH c AS (SELECT T.C AS v FROM @x.nodes('/a') AS T(C)) SELECT COUNT(*) FROM (SELECT v FROM c) d
+go
+
+DECLARE @x XML = '<a/>'
+SELECT COUNT(*) FROM (SELECT v FROM (SELECT T.C AS v FROM @x.nodes('/a') AS T(C)) d1) d2
+go
+
+DECLARE @x XML = '<a/>'
+SELECT COUNT(*) FROM (SELECT 1 AS v UNION ALL SELECT 2 FROM @x.nodes('/a') AS T(C) WHERE CAST(T.C AS NVARCHAR(10)) = 'a') u
+go
+
+DECLARE @x XML = '<a/>'
+SELECT (SELECT TOP 1 T.C FROM @x.nodes('/a') AS T(C)) AS v
+go
+
+CREATE VIEW xml_nodes_col_v9 AS SELECT T.C.value('local-name(.)', 'varchar(10)') AS n FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C)
+go
+
+SELECT COUNT(*) FROM (SELECT n FROM xml_nodes_col_v9) d
+go
+
+-- the function lookup is cached per session; creating any function
+-- invalidates it, and nodes() is still recognised afterwards
+CREATE FUNCTION xml_nodes_col_f9 () RETURNS INT AS BEGIN RETURN 1 END
+go
+
+DECLARE @x XML = '<a/>'
+SELECT T.C FROM @x.nodes('/a') AS T(C)
+go
+
+DROP FUNCTION xml_nodes_col_f9
+go
+
+DROP VIEW xml_nodes_col_v9
+go
+
 DROP PROCEDURE xml_nodes_col_p3
 go
 

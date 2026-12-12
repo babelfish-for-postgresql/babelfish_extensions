@@ -1197,16 +1197,73 @@ is_sys_function(Oid funcid, const char *funcname)
 }
 
 /*
- * Is funcexpr a call of sys.bbf_xmlnodes()?  The result type is checked first
- * so that other table functions need no catalog lookup; every overload of
- * sys.bbf_xmlnodes() returns SETOF xml.
+ * OIDs of the sys.bbf_xmlnodes() overloads, looked up once per session.  Any
+ * pg_proc change (such as ALTER EXTENSION UPDATE) bumps the generation, and a
+ * lookup that saw a bump while it ran, or failed, is not kept.
+ */
+static List *xmlnodes_funcids = NIL;
+static bool xmlnodes_funcids_valid = false;
+static uint64 xmlnodes_funcids_generation = 0;
+
+static void
+invalidate_xmlnodes_funcids(Datum arg, int cacheid, uint32 hashvalue)
+{
+	xmlnodes_funcids_valid = false;
+	xmlnodes_funcids_generation++;
+}
+
+static bool
+is_xmlnodes_funcid(Oid funcid)
+{
+	static bool callback_registered = false;
+
+	if (!xmlnodes_funcids_valid)
+	{
+		uint64		generation;
+		Oid			sys_oid;
+		CatCList   *catlist;
+		List	   *funcids = NIL;
+		MemoryContext oldcontext;
+
+		if (!callback_registered)
+		{
+			CacheRegisterSyscacheCallback(PROCOID, invalidate_xmlnodes_funcids,
+										  (Datum) 0);
+			callback_registered = true;
+		}
+
+		generation = xmlnodes_funcids_generation;
+		sys_oid = get_namespace_oid("sys", false);
+		catlist = SearchSysCacheList1(PROCNAMEARGSNSP,
+									  CStringGetDatum("bbf_xmlnodes"));
+		oldcontext = MemoryContextSwitchTo(TopMemoryContext);
+		for (int i = 0; i < catlist->n_members; i++)
+		{
+			Form_pg_proc proc = (Form_pg_proc) GETSTRUCT(&catlist->members[i]->tuple);
+
+			if (proc->pronamespace == sys_oid)
+				funcids = lappend_oid(funcids, proc->oid);
+		}
+		MemoryContextSwitchTo(oldcontext);
+		ReleaseSysCacheList(catlist);
+
+		list_free(xmlnodes_funcids);
+		xmlnodes_funcids = funcids;
+		xmlnodes_funcids_valid = (generation == xmlnodes_funcids_generation);
+	}
+	return list_member_oid(xmlnodes_funcids, funcid);
+}
+
+/*
+ * Is funcexpr a call of sys.bbf_xmlnodes()?  Every overload returns SETOF
+ * xml, so other functions are rejected without a lookup.
  */
 static bool
 is_xmlnodes_call(Node *funcexpr)
 {
 	return funcexpr != NULL && IsA(funcexpr, FuncExpr) &&
 		((FuncExpr *) funcexpr)->funcresulttype == XMLOID &&
-		is_sys_function(((FuncExpr *) funcexpr)->funcid, "bbf_xmlnodes");
+		is_xmlnodes_funcid(((FuncExpr *) funcexpr)->funcid);
 }
 
 /*
@@ -1732,6 +1789,47 @@ contains_xmlnodes_rte_walker(Node *node, void *context)
 }
 
 /*
+ * Cheaper form of contains_xmlnodes_rte_walker().  The parser accepts a
+ * set-returning function such as sys.bbf_xmlnodes() only in FROM, or in the
+ * expressions of a query level it then marks hasTargetSRFs, and marks a level
+ * that has a subquery in an expression hasSubLinks (the rewriter keeps this
+ * for policies and rules).  A level with neither flag needs only its FROM
+ * functions, subqueries and CTEs searched, not its expressions.
+ */
+static bool
+query_calls_xmlnodes(Query *query)
+{
+	ListCell   *lc;
+
+	check_stack_depth();
+
+	if (query->hasTargetSRFs || query->hasSubLinks)
+		return contains_xmlnodes_rte_walker((Node *) query, NULL);
+
+	foreach(lc, query->rtable)
+	{
+		RangeTblEntry *rte = (RangeTblEntry *) lfirst(lc);
+		ListCell   *lc2;
+
+		if (rte->rtekind == RTE_SUBQUERY && query_calls_xmlnodes(rte->subquery))
+			return true;
+		if (rte->rtekind != RTE_FUNCTION)
+			continue;
+		foreach(lc2, rte->functions)
+		{
+			if (contains_xmlnodes_rte_walker(((RangeTblFunction *) lfirst(lc2))->funcexpr, NULL))
+				return true;
+		}
+	}
+	foreach(lc, query->cteList)
+	{
+		if (query_calls_xmlnodes(castNode(Query, ((CommonTableExpr *) lfirst(lc))->ctequery)))
+			return true;
+	}
+	return false;
+}
+
+/*
  * Called after parse analysis, and again from the planner hook because views,
  * rules and policies are stored already analyzed, so objects created before
  * the check existed are only seen after rewrite.  Queries that do not call
@@ -1746,8 +1844,11 @@ void
 check_xmlnodes_column_usage(Query *query, const char *sourcetext)
 {
 	XmlNodesColumnContext ctx = {NIL, NIL, sourcetext};
+	bool		calls_xmlnodes = query_calls_xmlnodes(query);
 
-	if (contains_xmlnodes_rte_walker((Node *) query, NULL))
+	/* the full search must agree with the cheaper one */
+	Assert(calls_xmlnodes == contains_xmlnodes_rte_walker((Node *) query, NULL));
+	if (calls_xmlnodes)
 		(void) check_xmlnodes_column_walker((Node *) query, &ctx);
 }
 
