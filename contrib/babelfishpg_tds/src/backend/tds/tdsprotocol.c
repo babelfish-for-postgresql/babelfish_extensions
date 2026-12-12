@@ -644,6 +644,7 @@ TdsSocketBackend(void)
 				case TDS_REQUEST_PHASE_FETCH:
 					{
 						MemoryContext oldContext;
+						TDSRequest	request;
 
 						TdsErrorContext->phase = "TDS_REQUEST_PHASE_FETCH";
 
@@ -665,7 +666,14 @@ TdsSocketBackend(void)
 						 * entire request.
 						 */
 						resetProtocol = false;
-						TdsRequestCtrl->request = GetTDSRequest(&resetProtocol);
+
+						/*
+						 * A connection reset inside GetTDSRequest() frees and
+						 * reallocates TdsRequestCtrl, so assign through
+						 * TdsRequestCtrl only after the call returns.
+						 */
+						request = GetTDSRequest(&resetProtocol);
+						TdsRequestCtrl->request = request;
 
 						MemoryContextSwitchTo(oldContext);
 
