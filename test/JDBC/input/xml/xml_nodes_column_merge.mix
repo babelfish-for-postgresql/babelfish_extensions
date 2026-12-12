@@ -1,0 +1,84 @@
+-- tsql
+-- MERGE with the column returned by nodes(): direct use is rejected (493),
+-- methods are allowed
+CREATE TABLE xml_nodes_col_mt (id INT, x XML)
+go
+
+INSERT INTO xml_nodes_col_mt VALUES (1, '<Root><row id="1"><name>James</name></row></Root>')
+go
+
+-- psql
+ALTER SYSTEM SET babelfishpg_tsql.enable_tsql_merge = 'on';
+SELECT pg_reload_conf();
+go
+
+SELECT pg_sleep(1);
+go
+
+-- tsql
+-- source column inserted
+MERGE xml_nodes_col_mt AS d
+USING (SELECT 9 AS id, T.C AS c FROM xml_nodes_col_mt s CROSS APPLY s.x.nodes('/Root/row') AS T(C)) AS src ON d.id = src.id
+WHEN NOT MATCHED THEN INSERT (id, x) VALUES (src.id, src.c);
+go
+
+-- source column used in an update
+MERGE xml_nodes_col_mt AS d
+USING (SELECT 1 AS id, T.C AS c FROM xml_nodes_col_mt s CROSS APPLY s.x.nodes('/Root/row') AS T(C)) AS src ON d.id = src.id
+WHEN MATCHED THEN UPDATE SET x = src.c;
+go
+
+-- explicit conversion in the source
+MERGE xml_nodes_col_mt AS d
+USING (SELECT 1 AS id, CAST(T.C AS NVARCHAR(100)) AS c FROM xml_nodes_col_mt s CROSS APPLY s.x.nodes('/Root/row') AS T(C)) AS src ON d.id = src.id
+WHEN MATCHED THEN UPDATE SET x = src.c;
+go
+
+-- nodes() of a variable
+DECLARE @m XML = '<Root><row id="1"/></Root>'
+MERGE xml_nodes_col_mt AS d
+USING (SELECT 7 AS id, T.C AS c FROM @m.nodes('/Root/row') AS T(C)) AS src ON d.id = src.id
+WHEN NOT MATCHED THEN INSERT (id, x) VALUES (src.id, src.c);
+go
+
+-- nodes() as the MERGE source
+DECLARE @m XML = '<Root><row id="6"/></Root>'
+MERGE xml_nodes_col_mt AS d
+USING @m.nodes('/Root/row') AS T(C) ON d.id = T.C.value('@id', 'int')
+WHEN NOT MATCHED THEN INSERT (id, x) VALUES (6, T.C);
+go
+
+SELECT COUNT(*) AS cnt FROM xml_nodes_col_mt
+go
+
+-- allowed: methods of the column
+MERGE xml_nodes_col_mt AS d
+USING (SELECT 8 AS id, T.C.query('.') AS c FROM xml_nodes_col_mt s CROSS APPLY s.x.nodes('/Root/row') AS T(C)) AS src ON d.id = src.id
+WHEN NOT MATCHED THEN INSERT (id, x) VALUES (src.id, src.c);
+go
+
+DECLARE @m XML = '<Root><row id="5"/></Root>'
+MERGE xml_nodes_col_mt AS d
+USING @m.nodes('/Root/row') AS T(C) ON d.id = T.C.value('@id', 'int')
+WHEN NOT MATCHED THEN INSERT (id, x) VALUES (T.C.value('@id', 'int'), T.C.query('.'));
+go
+
+MERGE xml_nodes_col_mt AS d
+USING (SELECT 1 AS id, T.C.value('(name)[1]', 'varchar(20)') AS n FROM xml_nodes_col_mt s CROSS APPLY s.x.nodes('/Root/row') AS T(C) WHERE s.id = 1) AS src ON d.id = src.id
+WHEN MATCHED THEN UPDATE SET x = CAST('<n>' + src.n + '</n>' AS XML);
+go
+
+SELECT id, CAST(x AS NVARCHAR(200)) AS x FROM xml_nodes_col_mt ORDER BY id
+go
+
+-- psql
+ALTER SYSTEM RESET babelfishpg_tsql.enable_tsql_merge;
+SELECT pg_reload_conf();
+go
+
+SELECT pg_sleep(1);
+go
+
+-- tsql
+DROP TABLE xml_nodes_col_mt
+go

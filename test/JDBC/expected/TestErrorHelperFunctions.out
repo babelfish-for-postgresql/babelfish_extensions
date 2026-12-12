@@ -62,6 +62,8 @@ P0001#!#%s#!#Cannot construct data type datetime, some of the arguments have val
 42804#!#variable "%s" must be of type cursor or refcursor#!##!#16948
 2200N#!#%s#!#invalid XML content#!#9451
 2200N#!#%s#!#invalid XML content#invalid XML declaration#!#9441
+42P10#!#The column '%s' that was returned from the nodes() method cannot be used directly. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.#!##!#493
+42846#!#The column that was returned from the nodes() method cannot be converted to the data type %s. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.#!##!#525
 P0001#!#%s#!#is not supported for conversions from#!#9809
 22003#!#"%s" is out of range for type real#!##!#232
 42809#!#"%s" is not a table#!##!#4708

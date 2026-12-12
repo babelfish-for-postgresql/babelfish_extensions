@@ -110,6 +110,8 @@ is_ignorable_error(int pg_error_code, uint8_t override_flag)
 		case SQL_ERROR_515:
 		case SQL_ERROR_306:
 		case SQL_ERROR_477:
+		case SQL_ERROR_493:
+		case SQL_ERROR_525:
 		case SQL_ERROR_16915:
 		case SQL_ERROR_1801:
 		case SQL_ERROR_545:
@@ -180,6 +182,8 @@ is_current_batch_aborting_error(int pg_error_code, uint8_t override_flag)
 	{
 		case SQL_ERROR_306:
 		case SQL_ERROR_477:
+		case SQL_ERROR_493:
+		case SQL_ERROR_525:
 		case SQL_ERROR_1752:
 		case SQL_ERROR_10793:
 			{

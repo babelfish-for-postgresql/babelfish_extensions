@@ -682,6 +682,7 @@ forxml-raw-elements
 forxml-raw-elements-1gb-limit
 forxml-path-elements
 xml_query
+xml_nodes_column_view
 forxml-auto
 BABEL-5264
 antlr_parse_cache_version

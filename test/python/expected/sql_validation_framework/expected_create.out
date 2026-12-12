@@ -20,7 +20,6 @@ Could not find tests for function sys.bbf_is_role_member
 Could not find tests for function sys.bbf_pivot
 Could not find tests for function sys.bbf_xmlexist
 Could not find tests for function sys.bbf_xmlvalue
-Could not find tests for function sys.bbf_xmlnodes
 Could not find tests for function sys.columns_internal
 Could not find tests for function sys.date_bucket_internal_helper
 Could not find tests for function sys.dateadd_internal

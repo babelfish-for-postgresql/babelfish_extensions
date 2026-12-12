@@ -39,6 +39,8 @@ P0001 ERRCODE_RAISE_EXCEPTION	"%s"	SQL_ERROR_289	16 "Cannot construct data type 
 42804 ERRCODE_DATATYPE_MISMATCH	"variable \"%s\" must be of type cursor or refcursor"	SQL_ERROR_16948	16
 2200N ERRCODE_INVALID_XML_CONTENT	"%s"	SQL_ERROR_9451 16 "invalid XML content"
 2200N ERRCODE_INVALID_XML_CONTENT	"%s"	SQL_ERROR_9441 16 "invalid XML content#invalid XML declaration"
+42P10 ERRCODE_INVALID_COLUMN_REFERENCE	"The column \'%s\' that was returned from the nodes() method cannot be used directly. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks."	SQL_ERROR_493	16
+42846 ERRCODE_CANNOT_COERCE	"The column that was returned from the nodes() method cannot be converted to the data type %s. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks."	SQL_ERROR_525	16
 P0001 ERRCODE_RAISE_EXCEPTION	"%s"	SQL_ERROR_9809 16 "is not supported for conversions from"
 22003 ERRCODE_NUMERIC_VALUE_OUT_OF_RANGE	"\"%s\" is out of range for type real"	SQL_ERROR_232	16
 42809 ERRCODE_WRONG_OBJECT_TYPE	"\"%s\" is not a table" SQL_ERROR_4708	16

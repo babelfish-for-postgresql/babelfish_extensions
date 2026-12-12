@@ -1,0 +1,115 @@
+-- direct use stored in a view, an inline function or a procedure
+SELECT * FROM xml_nodes_column_view_v1
+go
+~~ERROR (Code: 493)~~
+
+~~ERROR (Message: The column 'c' that was returned from the nodes() method cannot be used directly. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+
+
+SELECT * FROM xml_nodes_column_view_v2
+go
+~~ERROR (Code: 493)~~
+
+~~ERROR (Message: The column 'c' that was returned from the nodes() method cannot be used directly. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+
+
+SELECT COUNT(*) FROM xml_nodes_column_view_v1
+go
+~~ERROR (Code: 493)~~
+
+~~ERROR (Message: The column 'c' that was returned from the nodes() method cannot be used directly. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+
+
+SELECT * FROM xml_nodes_column_view_f1()
+go
+~~START~~
+xml
+~~ERROR (Code: 493)~~
+
+~~ERROR (Message: The column 'c' that was returned from the nodes() method cannot be used directly. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+
+
+EXEC xml_nodes_column_view_p1
+go
+~~ERROR (Code: 493)~~
+
+~~ERROR (Message: The column 'c' that was returned from the nodes() method cannot be used directly. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+
+
+-- an old view used through another old view or a procedure
+SELECT * FROM xml_nodes_column_view_v4
+go
+~~ERROR (Code: 493)~~
+
+~~ERROR (Message: The column 'c' that was returned from the nodes() method cannot be used directly. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+
+
+EXEC xml_nodes_column_view_p2
+go
+~~ERROR (Code: 493)~~
+
+~~ERROR (Message: The column 'c' that was returned from the nodes() method cannot be used directly. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+
+
+-- DML through an old updatable view whose filter uses the column
+SELECT * FROM xml_nodes_column_view_v6
+go
+~~ERROR (Code: 525)~~
+
+~~ERROR (Message: The column that was returned from the nodes() method cannot be converted to the data type varchar. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+
+
+UPDATE xml_nodes_column_view_v6 SET id = id
+go
+~~ERROR (Code: 525)~~
+
+~~ERROR (Message: The column that was returned from the nodes() method cannot be converted to the data type varchar. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+
+
+DELETE FROM xml_nodes_column_view_v6 WHERE id = 0
+go
+~~ERROR (Code: 525)~~
+
+~~ERROR (Message: The column that was returned from the nodes() method cannot be converted to the data type varchar. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+
+
+-- a new view over an old one is checked when it is used
+CREATE VIEW xml_nodes_column_view_v5 AS SELECT * FROM xml_nodes_column_view_v1
+go
+
+SELECT * FROM xml_nodes_column_view_v5
+go
+~~ERROR (Code: 493)~~
+
+~~ERROR (Message: The column 'c' that was returned from the nodes() method cannot be used directly. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+
+
+DROP VIEW xml_nodes_column_view_v5
+go
+
+-- TRY_CAST in an old view reports its target type
+SELECT * FROM xml_nodes_column_view_v7
+go
+~~ERROR (Code: 525)~~
+
+~~ERROR (Message: The column that was returned from the nodes() method cannot be converted to the data type decimal. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
+
+
+-- EXISTS (SELECT * ...) over nodes() is not a use of the column
+SELECT * FROM xml_nodes_column_view_v8
+go
+~~START~~
+int
+1
+~~END~~
+
+
+-- a view that uses the column only through value() keeps working
+SELECT * FROM xml_nodes_column_view_v3 ORDER BY v
+go
+~~START~~
+int#!#int
+1#!#1
+1#!#2
+~~END~~
+
