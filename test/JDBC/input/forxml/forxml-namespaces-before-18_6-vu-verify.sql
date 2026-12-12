@@ -1289,3 +1289,1110 @@ SET @x5 = (SELECT EmpID FROM forxml_ns_employees WHERE EmpID = 1
            FOR XML PATH(''));
 SELECT @x5;
 GO
+-- ============================================
+-- SECTION 37: Empty namespace prefix
+-- [] and "" strip to an empty prefix, which must not be taken for DEFAULT.
+-- T-SQL rejects it with error 1038 followed by 6877. Babelfish raises only
+-- the 1038 text, and every error in this section is reported as 33557097
+-- rather than the T-SQL number given in the comment.
+-- ============================================
+-- 37.1 AS [] in RAW mode (T-SQL 1038, 6877)
+WITH XMLNAMESPACES('http://example.com/x' AS []) SELECT 1 AS a FOR XML RAW;
+GO
+-- 37.2 AS "" with QUOTED_IDENTIFIER ON (T-SQL 1038, 6877)
+SET QUOTED_IDENTIFIER ON;
+GO
+WITH XMLNAMESPACES('http://example.com/x' AS "") SELECT 1 AS a FOR XML RAW;
+GO
+-- 37.3 Control: AS [ ] is not empty but is not an NCName either (T-SQL 6870)
+WITH XMLNAMESPACES('http://example.com/x' AS [ ]) SELECT 1 AS a FOR XML RAW;
+GO
+-- 37.4 AS [] next to a valid prefix, PATH mode (T-SQL 1038, 6877)
+WITH XMLNAMESPACES('urn:p' AS p, 'http://example.com/x' AS []) SELECT 1 AS [p:a] FOR XML PATH('r');
+GO
+-- 37.5 AS [] in the CTE form of the clause (T-SQL 1038, 6877)
+WITH XMLNAMESPACES('http://example.com/x' AS []), c AS (SELECT 1 AS a) SELECT a FROM c FOR XML RAW;
+GO
+-- 37.6 Empty prefix and empty URI in one declaration: the prefix is reported
+-- (T-SQL 1038, 6877)
+WITH XMLNAMESPACES('' AS []) SELECT 1 AS a FOR XML RAW;
+GO
+-- 37.7 Across declarations the first bad one is reported: the empty prefix
+-- (T-SQL 1038, 6877), then the empty URI (T-SQL 6874)
+WITH XMLNAMESPACES('urn:a' AS [], '' AS p) SELECT 1 AS a FOR XML RAW;
+GO
+WITH XMLNAMESPACES('' AS p, 'urn:b' AS []) SELECT 1 AS a FOR XML RAW;
+GO
+-- 37.8 In a procedure body the CREATE is rejected as well (T-SQL 1038, 6877)
+CREATE PROCEDURE forxml_ns_proc7 AS
+  WITH XMLNAMESPACES('urn:b' AS []) SELECT 1 AS a FOR XML RAW;
+GO
+DROP PROCEDURE IF EXISTS forxml_ns_proc7;
+GO
+-- ============================================
+-- SECTION 38: Whitespace in a namespace URI is collapsed
+-- T-SQL treats the URI as xs:anyURI, whose whitespace facet is collapse: TAB,
+-- LF and CR become a space, runs of spaces become one, and both ends are
+-- trimmed. A whitespace-only URI is therefore empty (T-SQL 6874). Every error
+-- in this section is reported as 33557097 rather than the T-SQL number given
+-- in the comment. TAB, LF and CR are built with CHAR() in dynamic SQL.
+-- ============================================
+-- 38.1 Three spaces (T-SQL 6874)
+WITH XMLNAMESPACES('   ' AS ns1) SELECT 1 AS [ns1:a] FOR XML RAW;
+GO
+-- 38.2 DEFAULT three spaces (T-SQL 6874)
+WITH XMLNAMESPACES(DEFAULT '   ') SELECT 1 AS a FOR XML RAW;
+GO
+-- 38.3 N-literal three spaces (T-SQL 6874)
+WITH XMLNAMESPACES(N'   ' AS ns1) SELECT 1 AS [ns1:a] FOR XML RAW;
+GO
+-- 38.4 TAB only (T-SQL 6874)
+DECLARE @s NVARCHAR(MAX) = N'WITH XMLNAMESPACES(''' + CHAR(9) + N''' AS ns1) SELECT 1 AS [ns1:a] FOR XML RAW';
+EXEC(@s);
+GO
+-- 38.5 LF only (T-SQL 6874)
+DECLARE @s NVARCHAR(MAX) = N'WITH XMLNAMESPACES(''' + CHAR(10) + N''' AS ns1) SELECT 1 AS [ns1:a] FOR XML RAW';
+EXEC(@s);
+GO
+-- 38.6 CR only (T-SQL 6874)
+DECLARE @s NVARCHAR(MAX) = N'WITH XMLNAMESPACES(''' + CHAR(13) + N''' AS ns1) SELECT 1 AS [ns1:a] FOR XML RAW';
+EXEC(@s);
+GO
+-- 38.7 CRLF only (T-SQL 6874)
+DECLARE @s NVARCHAR(MAX) = N'WITH XMLNAMESPACES(''' + CHAR(13) + CHAR(10) + N''' AS ns1) SELECT 1 AS [ns1:a] FOR XML RAW';
+EXEC(@s);
+GO
+-- 38.8 Space, TAB, LF, space (T-SQL 6874)
+DECLARE @s NVARCHAR(MAX) = N'WITH XMLNAMESPACES('' ' + CHAR(9) + CHAR(10) + N' '' AS ns1) SELECT 1 AS [ns1:a] FOR XML RAW';
+EXEC(@s);
+GO
+-- 38.9 DEFAULT TAB only (T-SQL 6874)
+DECLARE @s NVARCHAR(MAX) = N'WITH XMLNAMESPACES(DEFAULT ''' + CHAR(9) + N''') SELECT 1 AS a FOR XML RAW';
+EXEC(@s);
+GO
+-- 38.10 Spaces around real content are trimmed
+WITH XMLNAMESPACES('  urn:x  ' AS ns1) SELECT 1 AS [ns1:a] FOR XML RAW;
+GO
+-- 38.11 Same with DEFAULT
+WITH XMLNAMESPACES(DEFAULT '  urn:x  ') SELECT 1 AS a FOR XML RAW;
+GO
+-- 38.12 TABs around real content are trimmed
+DECLARE @s NVARCHAR(MAX) = N'WITH XMLNAMESPACES(''' + CHAR(9) + N'urn:x' + CHAR(9) + N''' AS ns1) SELECT 1 AS [ns1:a] FOR XML RAW';
+EXEC(@s);
+GO
+-- 38.13 The xml URI rules apply after the collapse, so a padded xml namespace
+-- URI may be bound to xml. Babelfish emits xmlns:xml on the row and T-SQL does
+-- not; that difference is the same with an unpadded URI.
+WITH XMLNAMESPACES(' http://www.w3.org/XML/1998/namespace ' AS xml) SELECT 1 AS a FOR XML RAW;
+GO
+-- 38.14 ...and may not be bound to any other prefix (T-SQL 6872)
+WITH XMLNAMESPACES(' http://www.w3.org/XML/1998/namespace' AS p) SELECT 1 AS [p:a] FOR XML RAW;
+GO
+-- 38.15 U+00A0 is not collapsed: an NBSP-only URI is accepted and NBSP
+-- padding is kept
+DECLARE @s NVARCHAR(MAX) = N'WITH XMLNAMESPACES(N''' + NCHAR(160) + N''' AS ns1) SELECT 1 AS [ns1:a] FOR XML RAW';
+EXEC(@s);
+GO
+DECLARE @s NVARCHAR(MAX) = N'WITH XMLNAMESPACES(N''' + NCHAR(160) + N'urn:x' + NCHAR(160) + N''' AS ns1) SELECT 1 AS [ns1:a] FOR XML RAW';
+EXEC(@s);
+GO
+-- 38.16 Duplicate prefix detection is unaffected (T-SQL 6869)
+WITH XMLNAMESPACES('urn:x' AS p, ' urn:x ' AS p) SELECT 1 AS [p:a] FOR XML RAW;
+GO
+-- 38.17 URIs that are equal after the collapse are both emitted collapsed
+WITH XMLNAMESPACES('urn:x' AS p, ' urn:x ' AS q) SELECT 1 AS [p:a], 2 AS [q:b] FOR XML RAW;
+GO
+-- 38.18 Within one declaration a problem with the prefix, or a second DEFAULT,
+-- is reported ahead of an empty URI
+-- 38.18a Space-only prefix (T-SQL 6870)
+WITH XMLNAMESPACES('   ' AS [ ]) SELECT 1 AS a FOR XML RAW;
+GO
+-- 38.18b xmlns prefix (T-SQL 6871)
+WITH XMLNAMESPACES('   ' AS xmlns) SELECT 1 AS a FOR XML RAW;
+GO
+-- 38.18c xml prefix (T-SQL 6872)
+WITH XMLNAMESPACES('   ' AS xml) SELECT 1 AS a FOR XML RAW;
+GO
+-- 38.18d xmlns prefix with an empty URI (T-SQL 6871)
+WITH XMLNAMESPACES('' AS xmlns) SELECT 1 AS a FOR XML RAW;
+GO
+-- 38.18e xml prefix with an empty URI (T-SQL 6872)
+WITH XMLNAMESPACES('' AS xml) SELECT 1 AS a FOR XML RAW;
+GO
+-- 38.18f Duplicate prefix with an empty URI (T-SQL 6869)
+WITH XMLNAMESPACES('urn:a' AS p, '' AS p) SELECT 1 AS a FOR XML RAW;
+GO
+-- 38.18g Second DEFAULT with an empty URI (T-SQL 6869)
+WITH XMLNAMESPACES(DEFAULT 'urn:a', DEFAULT '') SELECT 1 AS a FOR XML RAW;
+GO
+-- 38.18h Across declarations the first bad one is reported (T-SQL 6874)
+WITH XMLNAMESPACES(DEFAULT '  ', 'urn:b' AS []) SELECT 1 AS a FOR XML RAW;
+GO
+-- 38.19 A whitespace-only URI in a procedure body rejects the CREATE
+-- (T-SQL 6874)
+CREATE PROCEDURE forxml_ns_proc8 AS
+  WITH XMLNAMESPACES('   ' AS p) SELECT 1 AS [p:a] FOR XML RAW;
+GO
+DROP PROCEDURE IF EXISTS forxml_ns_proc8;
+GO
+-- ============================================
+-- SECTION 39: TAB, LF and CR inside a namespace URI
+-- The collapse in SECTION 38 applies inside the URI too, so these characters
+-- never reach the xmlns declaration. T-SQL neither writes them as character
+-- references nor keeps a run of them: each run becomes one space.
+-- ============================================
+-- 39.1 A real LF and TAB inside the literal
+WITH XMLNAMESPACES('urn:line1
+line2	tabbed' AS ns1) SELECT 1 AS [ns1:a] FOR XML RAW('Row');
+GO
+-- 39.2 The same URI built with CHAR(10) and CHAR(9)
+DECLARE @s NVARCHAR(MAX) = N'WITH XMLNAMESPACES(''urn:line1' + CHAR(10) + N'line2' + CHAR(9) + N'tabbed'' AS ns1) SELECT 1 AS [ns1:a] FOR XML RAW(''Row'')';
+EXEC(@s);
+GO
+-- 39.3 CR alone
+DECLARE @s NVARCHAR(MAX) = N'WITH XMLNAMESPACES(''urn:a' + CHAR(13) + N'b'' AS ns1) SELECT 1 AS [ns1:a] FOR XML RAW(''Row'')';
+EXEC(@s);
+GO
+-- 39.4 CRLF is one space
+DECLARE @s NVARCHAR(MAX) = N'WITH XMLNAMESPACES(''urn:a' + CHAR(13) + CHAR(10) + N'b'' AS ns1) SELECT 1 AS [ns1:a] FOR XML RAW(''Row'')';
+EXEC(@s);
+GO
+-- 39.5 Two TABs are one space
+DECLARE @s NVARCHAR(MAX) = N'WITH XMLNAMESPACES(''urn:a' + CHAR(9) + CHAR(9) + N'b'' AS ns1) SELECT 1 AS [ns1:a] FOR XML RAW(''Row'')';
+EXEC(@s);
+GO
+-- 39.6 Two spaces are one space
+WITH XMLNAMESPACES('urn:a  b' AS ns1) SELECT 1 AS [ns1:a] FOR XML RAW('Row');
+GO
+-- 39.7 TAB, space, LF are one space
+DECLARE @s NVARCHAR(MAX) = N'WITH XMLNAMESPACES(''urn:a' + CHAR(9) + N' ' + CHAR(10) + N'b'' AS ns1) SELECT 1 AS [ns1:a] FOR XML RAW(''Row'')';
+EXEC(@s);
+GO
+-- 39.8 DEFAULT with a TAB
+DECLARE @s NVARCHAR(MAX) = N'WITH XMLNAMESPACES(DEFAULT ''urn:a' + CHAR(9) + N'b'') SELECT 1 AS a FOR XML RAW(''Row'')';
+EXEC(@s);
+GO
+-- 39.9 PATH mode with an LF
+DECLARE @s NVARCHAR(MAX) = N'WITH XMLNAMESPACES(''urn:a' + CHAR(10) + N'b'' AS ns1) SELECT 1 AS [ns1:a] FOR XML PATH(''r'')';
+EXEC(@s);
+GO
+-- 39.10 AUTO mode with a TAB
+DECLARE @s NVARCHAR(MAX) = N'WITH XMLNAMESPACES(''urn:a' + CHAR(9) + N'b'' AS ns1) SELECT EmpID AS [ns1:id] FROM forxml_ns_employees AS t WHERE EmpID = 1 FOR XML AUTO';
+EXEC(@s);
+GO
+-- 39.11 RAW, TYPE with a TAB
+DECLARE @s NVARCHAR(MAX) = N'WITH XMLNAMESPACES(''urn:a' + CHAR(9) + N'b'' AS ns1) SELECT 1 AS [ns1:a] FOR XML RAW(''Row''), TYPE';
+EXEC(@s);
+GO
+-- 39.12 A TAB next to characters that are escaped in the declaration
+DECLARE @s NVARCHAR(MAX) = N'WITH XMLNAMESPACES(''urn:a' + CHAR(9) + N'&<>"b'' AS ns1) SELECT 1 AS [ns1:a] FOR XML RAW(''Row'')';
+EXEC(@s);
+GO
+-- ============================================
+-- SECTION 40: Characters XML does not allow in a namespace URI
+-- C0 controls other than TAB, LF and CR, and U+FFFF, are rejected
+-- (T-SQL 6875) with the first one reported, after the whitespace collapse.
+-- Babelfish reports every error in this section as 33557097. The characters
+-- are built with NCHAR() in dynamic SQL and appear raw in the message.
+-- ============================================
+-- 40.1 NCHAR(1) in RAW mode (T-SQL 6875, 0x0001)
+DECLARE @s NVARCHAR(MAX) = N'WITH XMLNAMESPACES(''urn:a' + NCHAR(1) + N'b'' AS p) SELECT 1 AS [p:a] FOR XML RAW';
+EXEC(@s);
+GO
+-- 40.2 NCHAR(31) (T-SQL 6875, 0x001F)
+DECLARE @s NVARCHAR(MAX) = N'WITH XMLNAMESPACES(''urn:a' + NCHAR(31) + N'b'' AS p) SELECT 1 AS [p:a] FOR XML RAW';
+EXEC(@s);
+GO
+-- 40.3 NCHAR(8) (T-SQL 6875, 0x0008)
+DECLARE @s NVARCHAR(MAX) = N'WITH XMLNAMESPACES(''urn:a' + NCHAR(8) + N'b'' AS p) SELECT 1 AS [p:a] FOR XML RAW';
+EXEC(@s);
+GO
+-- 40.4 NCHAR(11) (T-SQL 6875, 0x000B)
+DECLARE @s NVARCHAR(MAX) = N'WITH XMLNAMESPACES(''urn:a' + NCHAR(11) + N'b'' AS p) SELECT 1 AS [p:a] FOR XML RAW';
+EXEC(@s);
+GO
+-- 40.5 NCHAR(12) (T-SQL 6875, 0x000C)
+DECLARE @s NVARCHAR(MAX) = N'WITH XMLNAMESPACES(''urn:a' + NCHAR(12) + N'b'' AS p) SELECT 1 AS [p:a] FOR XML RAW';
+EXEC(@s);
+GO
+-- 40.6 RAW, TYPE (T-SQL 6875)
+DECLARE @s NVARCHAR(MAX) = N'WITH XMLNAMESPACES(''urn:a' + NCHAR(1) + N'b'' AS p) SELECT 1 AS [p:a] FOR XML RAW, TYPE';
+EXEC(@s);
+GO
+-- 40.7 PATH mode (T-SQL 6875)
+DECLARE @s NVARCHAR(MAX) = N'WITH XMLNAMESPACES(''urn:a' + NCHAR(31) + N'b'' AS p) SELECT 1 AS [p:a] FOR XML PATH(''r'')';
+EXEC(@s);
+GO
+-- 40.8 DEFAULT (T-SQL 6875)
+DECLARE @s NVARCHAR(MAX) = N'WITH XMLNAMESPACES(DEFAULT ''urn:a' + NCHAR(1) + N'b'') SELECT 1 AS a FOR XML RAW';
+EXEC(@s);
+GO
+-- 40.9 A URI of only NCHAR(1) (T-SQL 6875)
+DECLARE @s NVARCHAR(MAX) = N'WITH XMLNAMESPACES(''' + NCHAR(1) + N''' AS p) SELECT 1 AS [p:a] FOR XML RAW';
+EXEC(@s);
+GO
+-- 40.10 The URI is reported after the collapse, 'urn:a ' followed by the
+-- character (T-SQL 6875)
+DECLARE @s NVARCHAR(MAX) = N'WITH XMLNAMESPACES(''urn:a  ' + NCHAR(1) + N''' AS p) SELECT 1 AS [p:a] FOR XML RAW';
+EXEC(@s);
+GO
+-- 40.11 Check order: the first bad declaration is reported, and within one
+-- declaration the prefix checks come first
+-- 40.11a Bad character, then [1p] in the next declaration (T-SQL 6875)
+DECLARE @s NVARCHAR(MAX) = N'WITH XMLNAMESPACES(''urn:a' + NCHAR(1) + N''' AS q, ''urn:x'' AS [1p]) SELECT 1 AS a FOR XML RAW';
+EXEC(@s);
+GO
+-- 40.11b Bad character, then a duplicate prefix (T-SQL 6875)
+DECLARE @s NVARCHAR(MAX) = N'WITH XMLNAMESPACES(''urn:a' + NCHAR(1) + N''' AS q, ''urn:x'' AS q) SELECT 1 AS a FOR XML RAW';
+EXEC(@s);
+GO
+-- 40.11c Bad DEFAULT, then a second DEFAULT (T-SQL 6875)
+DECLARE @s NVARCHAR(MAX) = N'WITH XMLNAMESPACES(DEFAULT ''urn:a' + NCHAR(1) + N''', DEFAULT ''urn:x'') SELECT 1 AS a FOR XML RAW';
+EXEC(@s);
+GO
+-- 40.11d Bad character with prefix xmlns (T-SQL 6871)
+DECLARE @s NVARCHAR(MAX) = N'WITH XMLNAMESPACES(''urn:a' + NCHAR(1) + N''' AS xmlns) SELECT 1 AS a FOR XML RAW';
+EXEC(@s);
+GO
+-- 40.11e A clause that nothing uses (T-SQL 6875)
+DECLARE @s NVARCHAR(MAX) = N'WITH XMLNAMESPACES(''urn:a' + NCHAR(1) + N''' AS q) SELECT 1 AS a';
+EXEC(@s);
+GO
+-- 40.12 NCHAR(65535) (T-SQL 6875, 0xFFFF). The message shows each argument
+-- that holds U+FFFF cut right after it, with its last three characters as
+-- dots: 'urn...' and '.', then 'abcdefgh...' and '.'.
+DECLARE @s NVARCHAR(MAX) = N'WITH XMLNAMESPACES(N''urn:a' + NCHAR(65535) + N'b'' AS p) SELECT 1 AS [p:a] FOR XML RAW';
+EXEC(@s);
+GO
+DECLARE @s NVARCHAR(MAX) = N'WITH XMLNAMESPACES(N''abcdefghij' + NCHAR(65535) + N''' AS p) SELECT 1 AS [p:a] FOR XML RAW';
+EXEC(@s);
+GO
+-- 40.12a NCHAR(1) is reported first and U+FFFF follows it: the URI is still
+-- shown cut, as 'urn:...' (T-SQL 6875, 0x0001)
+DECLARE @s NVARCHAR(MAX) = N'WITH XMLNAMESPACES(N''urn:a' + NCHAR(1) + NCHAR(65535) + N''' AS p) SELECT 1 AS [p:a] FOR XML RAW';
+EXEC(@s);
+GO
+-- 40.13 In a procedure body the CREATE is rejected (T-SQL 6875)
+DECLARE @s NVARCHAR(MAX) = N'CREATE PROCEDURE forxml_ns_proc9 AS WITH XMLNAMESPACES(''urn:a' + NCHAR(1) + N'b'' AS p) SELECT 1 AS [p:a] FOR XML RAW';
+EXEC(@s);
+GO
+DROP PROCEDURE IF EXISTS forxml_ns_proc9;
+GO
+-- ============================================
+-- SECTION 41: Empty namespace prefix with FOR XML in routine bodies
+-- The CREATE is rejected (T-SQL 1038, 6877). Babelfish raises only the 1038
+-- text, as error 33557097.
+-- ============================================
+-- 41.1 PATH mode with AS "" (T-SQL 1038, 6877)
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE PROCEDURE forxml_ns_proc10 AS
+  WITH XMLNAMESPACES('urn:x' AS "") SELECT 1 AS a FOR XML PATH('r');
+GO
+DROP PROCEDURE IF EXISTS forxml_ns_proc10;
+GO
+-- 41.2 Scalar function (T-SQL 1038, 6877)
+CREATE FUNCTION forxml_ns_fn1() RETURNS NVARCHAR(200) AS
+BEGIN
+    DECLARE @r NVARCHAR(200);
+    WITH XMLNAMESPACES('urn:x' AS [])
+    SELECT @r = (SELECT 1 AS a FOR XML RAW);
+    RETURN @r;
+END
+GO
+DROP FUNCTION IF EXISTS forxml_ns_fn1;
+GO
+-- 41.3 Trigger (T-SQL 1038, 6877)
+CREATE TABLE forxml_ns_trig_t (id INT);
+GO
+CREATE TRIGGER forxml_ns_trig1 ON forxml_ns_trig_t AFTER INSERT AS
+  WITH XMLNAMESPACES('urn:x' AS []) SELECT 1 AS a FOR XML RAW;
+GO
+DROP TRIGGER IF EXISTS forxml_ns_trig1;
+DROP TABLE IF EXISTS forxml_ns_trig_t;
+GO
+-- 41.4 AS [] next to a valid prefix (T-SQL 1038, 6877)
+CREATE PROCEDURE forxml_ns_proc11 AS
+  WITH XMLNAMESPACES('urn:p' AS p, 'urn:x' AS []) SELECT 1 AS [p:a] FOR XML RAW;
+GO
+DROP PROCEDURE IF EXISTS forxml_ns_proc11;
+GO
+-- ============================================
+-- SECTION 42: WITH XMLNAMESPACES in a view, FOR XML
+-- The declarations reach the FOR XML output of the view's SELECT.
+-- ============================================
+-- 42.1 RAW, TYPE in a scalar subquery
+CREATE VIEW forxml_ns_v1 AS
+WITH XMLNAMESPACES('urn:x' AS p)
+SELECT (SELECT 1 AS [p:a] FOR XML RAW, TYPE) AS c;
+GO
+SELECT c FROM forxml_ns_v1;
+GO
+-- 42.2 DEFAULT with PATH in a scalar subquery
+CREATE VIEW forxml_ns_v2 AS
+WITH XMLNAMESPACES(DEFAULT 'urn:d')
+SELECT (SELECT 1 AS a FOR XML PATH('r'), TYPE) AS c;
+GO
+SELECT c FROM forxml_ns_v2;
+GO
+-- 42.3 FOR XML at the top level of a view. T-SQL rejects the CREATE (4511,
+-- no column name for column 1). Babelfish creates the view, as it does for
+-- the same view without the clause.
+CREATE VIEW forxml_ns_v3 AS
+WITH XMLNAMESPACES('urn:x' AS p)
+SELECT 1 AS [p:a] FOR XML RAW;
+GO
+SELECT * FROM forxml_ns_v3;
+GO
+-- 42.4 An alias prefix the clause does not declare (T-SQL 6846)
+CREATE VIEW forxml_ns_v4 AS
+WITH XMLNAMESPACES('urn:x' AS p)
+SELECT (SELECT 1 AS [q:a] FOR XML RAW, TYPE) AS c;
+GO
+DROP VIEW IF EXISTS forxml_ns_v1;
+DROP VIEW IF EXISTS forxml_ns_v2;
+DROP VIEW IF EXISTS forxml_ns_v3;
+DROP VIEW IF EXISTS forxml_ns_v4;
+GO
+-- ============================================
+-- SECTION 45: FOR XML RAW('') with ELEMENTS
+-- RAW('') emits no row element, so T-SQL puts what the row element would
+-- carry on every column element: xmlns:xsi for XSINIL and the
+-- WITH XMLNAMESPACES declarations. Unlike PATH(''), it does so even under
+-- ROOT, which carries the declarations as well.
+-- ============================================
+-- 45.1 Prefixed columns. T-SQL returns
+-- <ns1:ID xmlns:ns1="http://example.com/ns1">1</ns1:ID><ns1:Name xmlns:ns1="http://example.com/ns1">Alice</ns1:Name>
+WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
+SELECT EmpID AS [ns1:ID], EmpName AS [ns1:Name] FROM forxml_ns_employees WHERE EmpID = 1
+FOR XML RAW(''), ELEMENTS;
+GO
+-- 45.2 Unprefixed columns still carry the declarations. T-SQL returns
+-- <EmpID xmlns:ns1="http://example.com/ns1">1</EmpID><EmpName xmlns:ns1="http://example.com/ns1">Alice</EmpName>
+WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
+SELECT EmpID, EmpName FROM forxml_ns_employees WHERE EmpID = 1
+FOR XML RAW(''), ELEMENTS;
+GO
+-- 45.3 DEFAULT namespace. T-SQL returns
+-- <EmpID xmlns="http://example.com/default">1</EmpID><EmpName xmlns="http://example.com/default">Alice</EmpName>
+WITH XMLNAMESPACES(DEFAULT 'http://example.com/default')
+SELECT EmpID, EmpName FROM forxml_ns_employees WHERE EmpID = 1
+FOR XML RAW(''), ELEMENTS;
+GO
+-- 45.4 Two prefixes, in reverse declaration order. T-SQL returns
+-- <ns1:ID xmlns:ns2="http://example.com/ns2" xmlns:ns1="http://example.com/ns1">1</ns1:ID><ns2:Name xmlns:ns2="http://example.com/ns2" xmlns:ns1="http://example.com/ns1">Alice</ns2:Name>
+WITH XMLNAMESPACES('http://example.com/ns1' AS ns1, 'http://example.com/ns2' AS ns2)
+SELECT EmpID AS [ns1:ID], EmpName AS [ns2:Name] FROM forxml_ns_employees WHERE EmpID = 1
+FOR XML RAW(''), ELEMENTS;
+GO
+-- 45.5 XSINIL: xmlns:xsi, then the declarations, on each element. T-SQL returns
+-- <ns1:ID xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ns1="http://example.com/ns1">3</ns1:ID><ns1:Name xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ns1="http://example.com/ns1" xsi:nil="true"/>
+WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
+SELECT EmpID AS [ns1:ID], EmpName AS [ns1:Name] FROM forxml_ns_employees WHERE EmpID = 3
+FOR XML RAW(''), ELEMENTS XSINIL;
+GO
+-- 45.6 XSINIL with xsi declared to its own URI: declared once. T-SQL returns
+-- <ns1:ID xmlns:ns1="http://example.com/ns1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">3</ns1:ID><ns1:Name xmlns:ns1="http://example.com/ns1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:nil="true"/>
+WITH XMLNAMESPACES('http://www.w3.org/2001/XMLSchema-instance' AS xsi, 'http://example.com/ns1' AS ns1)
+SELECT EmpID AS [ns1:ID], EmpName AS [ns1:Name] FROM forxml_ns_employees WHERE EmpID = 3
+FOR XML RAW(''), ELEMENTS XSINIL;
+GO
+-- 45.7 ELEMENTS ABSENT drops the NULL column. T-SQL returns
+-- <ns1:ID xmlns:ns1="http://example.com/ns1">3</ns1:ID>
+WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
+SELECT EmpID AS [ns1:ID], EmpName AS [ns1:Name] FROM forxml_ns_employees WHERE EmpID = 3
+FOR XML RAW(''), ELEMENTS ABSENT;
+GO
+-- 45.8 With ROOT the declarations are on ROOT and on each element. T-SQL returns
+-- <ns1:root xmlns:ns1="http://example.com/ns1"><ns1:ID xmlns:ns1="http://example.com/ns1">1</ns1:ID><ns1:ID xmlns:ns1="http://example.com/ns1">2</ns1:ID></ns1:root>
+WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
+SELECT EmpID AS [ns1:ID] FROM forxml_ns_employees WHERE EmpID <= 2 ORDER BY EmpID
+FOR XML RAW(''), ELEMENTS, ROOT('ns1:root');
+GO
+-- 45.9 ROOT with XSINIL. T-SQL returns
+-- <ns1:root xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ns1="http://example.com/ns1"><ns1:ID xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ns1="http://example.com/ns1">3</ns1:ID><ns1:Name xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ns1="http://example.com/ns1" xsi:nil="true"/></ns1:root>
+WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
+SELECT EmpID AS [ns1:ID], EmpName AS [ns1:Name] FROM forxml_ns_employees WHERE EmpID = 3
+FOR XML RAW(''), ELEMENTS XSINIL, ROOT('ns1:root');
+GO
+-- 45.10 TYPE: the result is namespace-well-formed XML. T-SQL returns
+-- <ns1:ID xmlns:ns1="http://example.com/ns1">1</ns1:ID><ns1:Name xmlns:ns1="http://example.com/ns1">Alice</ns1:Name>
+WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
+SELECT EmpID AS [ns1:ID], EmpName AS [ns1:Name] FROM forxml_ns_employees WHERE EmpID = 1
+FOR XML RAW(''), ELEMENTS, TYPE;
+GO
+-- 45.11 Nested in PATH as a TYPE column. T-SQL returns
+-- <ns1:Emp xmlns:ns1="http://example.com/ns1"><ns1:W><ns1:ID xmlns:ns1="http://example.com/ns1">1</ns1:ID></ns1:W></ns1:Emp>
+WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
+SELECT (SELECT EmpID AS [ns1:ID] FROM forxml_ns_employees WHERE EmpID = 1
+        FOR XML RAW(''), ELEMENTS, TYPE) AS [ns1:W]
+FOR XML PATH('ns1:Emp');
+GO
+-- 45.12 In a procedure body. T-SQL returns
+-- <ns1:ID xmlns:ns1="http://example.com/ns1">2</ns1:ID>
+CREATE PROCEDURE forxml_ns_raw_empty_proc AS
+BEGIN
+    ;WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
+    SELECT EmpID AS [ns1:ID] FROM forxml_ns_employees WHERE EmpID = 2
+    FOR XML RAW(''), ELEMENTS;
+END;
+GO
+EXEC forxml_ns_raw_empty_proc;
+GO
+DROP PROCEDURE forxml_ns_raw_empty_proc;
+GO
+-- 45.13 No clause: unchanged, xmlns:xsi on each element only. T-SQL returns
+-- <EmpID xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">3</EmpID><EmpName xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:nil="true"/>
+SELECT EmpID, EmpName FROM forxml_ns_employees WHERE EmpID = 3
+FOR XML RAW(''), ELEMENTS XSINIL;
+GO
+-- 45.14 Attribute-centric RAW('') is still rejected (T-SQL 6864)
+WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
+SELECT EmpID AS [ns1:ID] FROM forxml_ns_employees WHERE EmpID = 1
+FOR XML RAW('');
+GO
+-- ============================================
+-- SECTION 47: WITH XMLNAMESPACES in an inline table-valued function
+-- The body of an inline table-valued function keeps its declarations for
+-- FOR XML, as a view, a procedure or another kind of function does.
+-- ============================================
+-- 47.1 FOR XML TYPE in a scalar subquery. T-SQL returns
+-- <ns1:Emp xmlns:ns1="http://example.com/ns1" ns1:ID="1"/>
+CREATE FUNCTION forxml_ns_itvf1() RETURNS TABLE AS RETURN (
+    WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
+    SELECT (SELECT EmpID AS [ns1:ID] FROM forxml_ns_employees WHERE EmpID = 1
+            FOR XML RAW('ns1:Emp'), TYPE) AS x);
+GO
+SELECT x FROM forxml_ns_itvf1();
+GO
+DROP FUNCTION forxml_ns_itvf1;
+GO
+-- 47.2 Without TYPE. T-SQL returns
+-- <ns1:Emp xmlns:ns1="http://example.com/ns1" ns1:ID="1"/>
+CREATE FUNCTION forxml_ns_itvf2() RETURNS TABLE AS RETURN (
+    WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
+    SELECT (SELECT EmpID AS [ns1:ID] FROM forxml_ns_employees WHERE EmpID = 1
+            FOR XML RAW('ns1:Emp')) AS x);
+GO
+SELECT x FROM forxml_ns_itvf2();
+GO
+DROP FUNCTION forxml_ns_itvf2;
+GO
+-- 47.3 DEFAULT, ELEMENTS. T-SQL returns
+-- <Emp xmlns="http://example.com/default"><EmpID>1</EmpID></Emp>
+CREATE FUNCTION forxml_ns_itvf3() RETURNS TABLE AS RETURN (
+    WITH XMLNAMESPACES(DEFAULT 'http://example.com/default')
+    SELECT (SELECT EmpID FROM forxml_ns_employees WHERE EmpID = 1
+            FOR XML RAW('Emp'), ELEMENTS, TYPE) AS x);
+GO
+SELECT x FROM forxml_ns_itvf3();
+GO
+DROP FUNCTION forxml_ns_itvf3;
+GO
+-- 47.4 With a CTE and a parameter, PATH ROOT TYPE. T-SQL returns
+-- <ns1:R xmlns:ns1="http://example.com/ns1"><ns1:E><ns1:ID>2</ns1:ID></ns1:E></ns1:R>
+CREATE FUNCTION forxml_ns_itvf4(@id INT) RETURNS TABLE AS RETURN (
+    WITH XMLNAMESPACES('http://example.com/ns1' AS ns1),
+         c AS (SELECT EmpID FROM forxml_ns_employees WHERE EmpID = @id)
+    SELECT (SELECT EmpID AS [ns1:ID] FROM c FOR XML PATH('ns1:E'), ROOT('ns1:R'), TYPE) AS x);
+GO
+SELECT x FROM forxml_ns_itvf4(2);
+GO
+DROP FUNCTION forxml_ns_itvf4;
+GO
+-- 47.5 The declarations stay with the function: the caller's own clause
+-- neither adds to them nor replaces them. T-SQL returns
+-- <ns1:Emp xmlns:ns1="http://example.com/ns1" ns1:ID="1"/>
+CREATE FUNCTION forxml_ns_itvf5() RETURNS TABLE AS RETURN (
+    WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
+    SELECT (SELECT EmpID AS [ns1:ID] FROM forxml_ns_employees WHERE EmpID = 1
+            FOR XML RAW('ns1:Emp'), TYPE) AS x);
+GO
+WITH XMLNAMESPACES('http://example.com/other' AS ns1)
+SELECT x FROM forxml_ns_itvf5();
+GO
+DROP FUNCTION forxml_ns_itvf5;
+GO
+-- 47.6 An inline function without the clause is unchanged. T-SQL returns
+-- <Emp EmpID="1"/>
+CREATE FUNCTION forxml_ns_itvf6() RETURNS TABLE AS RETURN (
+    SELECT (SELECT EmpID FROM forxml_ns_employees WHERE EmpID = 1
+            FOR XML RAW('Emp'), TYPE) AS x);
+GO
+SELECT x FROM forxml_ns_itvf6();
+GO
+DROP FUNCTION forxml_ns_itvf6;
+GO
+-- 47.7 Called from a procedure. T-SQL returns
+-- <ns1:Emp xmlns:ns1="http://example.com/ns1" ns1:ID="1"/>
+CREATE FUNCTION forxml_ns_itvf7() RETURNS TABLE AS RETURN (
+    WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
+    SELECT (SELECT EmpID AS [ns1:ID] FROM forxml_ns_employees WHERE EmpID = 1
+            FOR XML RAW('ns1:Emp'), TYPE) AS x);
+GO
+CREATE PROCEDURE forxml_ns_itvf7_proc AS SELECT x FROM forxml_ns_itvf7();
+GO
+EXEC forxml_ns_itvf7_proc;
+GO
+DROP PROCEDURE forxml_ns_itvf7_proc;
+GO
+DROP FUNCTION forxml_ns_itvf7;
+GO
+-- ============================================
+-- SECTION 48: WITH XMLNAMESPACES in a cursor's query
+-- A cursor's query is planned when the cursor is opened; the declarations
+-- of its clause still apply to a FOR XML nested in it.
+-- ============================================
+-- 48.1 Nested FOR XML TYPE in a batch. T-SQL returns
+-- <ns1:Emp xmlns:ns1="http://example.com/ns1" ns1:ID="1"/>
+DECLARE forxml_ns_cur1 CURSOR FOR
+    WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
+    SELECT (SELECT EmpID AS [ns1:ID] FROM forxml_ns_employees WHERE EmpID = 1
+            FOR XML RAW('ns1:Emp'), TYPE) AS x;
+DECLARE @x XML;
+OPEN forxml_ns_cur1;
+FETCH NEXT FROM forxml_ns_cur1 INTO @x;
+SELECT @x;
+CLOSE forxml_ns_cur1;
+DEALLOCATE forxml_ns_cur1;
+GO
+-- 48.2 DEFAULT, ELEMENTS. T-SQL returns
+-- <Emp xmlns="http://example.com/default"><EmpID>2</EmpID></Emp>
+DECLARE forxml_ns_cur2 CURSOR FOR
+    WITH XMLNAMESPACES(DEFAULT 'http://example.com/default')
+    SELECT (SELECT EmpID FROM forxml_ns_employees WHERE EmpID = 2
+            FOR XML RAW('Emp'), ELEMENTS, TYPE) AS x;
+DECLARE @x XML;
+OPEN forxml_ns_cur2;
+FETCH NEXT FROM forxml_ns_cur2 INTO @x;
+SELECT @x;
+CLOSE forxml_ns_cur2;
+DEALLOCATE forxml_ns_cur2;
+GO
+-- 48.3 With a CTE, one row per employee. T-SQL returns
+-- <ns1:E xmlns:ns1="http://example.com/ns1" ns1:ID="1"/> and
+-- <ns1:E xmlns:ns1="http://example.com/ns1" ns1:ID="2"/>
+DECLARE forxml_ns_cur3 CURSOR FOR
+    WITH XMLNAMESPACES('http://example.com/ns1' AS ns1),
+         c AS (SELECT EmpID FROM forxml_ns_employees WHERE EmpID <= 2)
+    SELECT (SELECT c.EmpID AS [ns1:ID] FOR XML RAW('ns1:E'), TYPE) AS x
+    FROM c ORDER BY c.EmpID;
+DECLARE @x XML;
+OPEN forxml_ns_cur3;
+FETCH NEXT FROM forxml_ns_cur3 INTO @x;
+WHILE @@FETCH_STATUS = 0
+BEGIN
+    SELECT @x;
+    FETCH NEXT FROM forxml_ns_cur3 INTO @x;
+END
+CLOSE forxml_ns_cur3;
+DEALLOCATE forxml_ns_cur3;
+GO
+-- 48.4 In a procedure body, opened twice. T-SQL returns
+-- <ns1:Emp xmlns:ns1="http://example.com/ns1" ns1:ID="4"/> twice
+CREATE PROCEDURE forxml_ns_cur_proc AS
+BEGIN
+    DECLARE forxml_ns_cur4 CURSOR FOR
+        WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
+        SELECT (SELECT EmpID AS [ns1:ID] FROM forxml_ns_employees WHERE EmpID = 4
+                FOR XML RAW('ns1:Emp'), TYPE) AS x;
+    DECLARE @x XML;
+    OPEN forxml_ns_cur4;
+    FETCH NEXT FROM forxml_ns_cur4 INTO @x;
+    SELECT @x;
+    CLOSE forxml_ns_cur4;
+    OPEN forxml_ns_cur4;
+    FETCH NEXT FROM forxml_ns_cur4 INTO @x;
+    SELECT @x;
+    CLOSE forxml_ns_cur4;
+    DEALLOCATE forxml_ns_cur4;
+END;
+GO
+EXEC forxml_ns_cur_proc;
+GO
+DROP PROCEDURE forxml_ns_cur_proc;
+GO
+-- 48.5 A cursor variable set to a cursor. T-SQL returns
+-- <ns1:Emp xmlns:ns1="http://example.com/ns1" ns1:ID="2"/>
+DECLARE @c CURSOR;
+SET @c = CURSOR FOR
+    WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
+    SELECT (SELECT EmpID AS [ns1:ID] FROM forxml_ns_employees WHERE EmpID = 2
+            FOR XML RAW('ns1:Emp'), TYPE) AS x;
+DECLARE @x XML;
+OPEN @c;
+FETCH NEXT FROM @c INTO @x;
+SELECT @x;
+CLOSE @c;
+DEALLOCATE @c;
+GO
+-- 48.6 The cursor's declarations do not reach the statements after it, and
+-- a cursor without the clause is unchanged. T-SQL returns
+-- <Emp EmpID="1"/> and then 6846 for the undeclared prefix
+DECLARE forxml_ns_cur6 CURSOR FOR
+    SELECT (SELECT EmpID FROM forxml_ns_employees WHERE EmpID = 1
+            FOR XML RAW('Emp'), TYPE) AS x;
+DECLARE @x XML;
+OPEN forxml_ns_cur6;
+FETCH NEXT FROM forxml_ns_cur6 INTO @x;
+SELECT @x;
+CLOSE forxml_ns_cur6;
+DEALLOCATE forxml_ns_cur6;
+GO
+DECLARE forxml_ns_cur7 CURSOR FOR
+    WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
+    SELECT (SELECT 1 AS [ns1:a] FOR XML RAW('ns1:r'), TYPE) AS x;
+DEALLOCATE forxml_ns_cur7;
+SELECT 1 AS [ns1:a] FOR XML RAW('ns1:r');
+GO
+-- 48.7 After a cursor with the clause is fetched, and after one whose query
+-- fails to compile, a FOR XML without the clause gets no declarations.
+-- T-SQL returns <ns1:Emp xmlns:ns1="http://example.com/ns1" ns1:ID="1"/>
+-- and <Emp EmpID="1"/>, then caught and <Emp EmpID="1"/>
+DECLARE forxml_ns_cur8 CURSOR FOR
+    WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
+    SELECT (SELECT EmpID AS [ns1:ID] FROM forxml_ns_employees WHERE EmpID = 1
+            FOR XML RAW('ns1:Emp'), TYPE) AS x;
+DECLARE @x XML;
+OPEN forxml_ns_cur8;
+FETCH NEXT FROM forxml_ns_cur8 INTO @x;
+SELECT @x;
+SELECT EmpID FROM forxml_ns_employees WHERE EmpID = 1 FOR XML RAW('Emp');
+CLOSE forxml_ns_cur8;
+DEALLOCATE forxml_ns_cur8;
+GO
+BEGIN TRY
+    EXEC (N'DECLARE forxml_ns_cur9 CURSOR LOCAL FOR
+        WITH XMLNAMESPACES(''http://example.com/ns1'' AS ns1)
+        SELECT (SELECT a AS [ns1:a] FROM forxml_ns_no_such_table
+                FOR XML RAW(''ns1:r''), TYPE) AS x;
+        OPEN forxml_ns_cur9;');
+END TRY
+BEGIN CATCH
+    SELECT 'caught' AS r;
+END CATCH;
+SELECT EmpID FROM forxml_ns_employees WHERE EmpID = 1 FOR XML RAW('Emp');
+GO
+-- 48.8 A cursor variable set to a cursor with the clause: its declarations
+-- do not reach a FOR XML later in the batch. With a prefix and no clause the
+-- batch is rejected when it is compiled (T-SQL 6846). Once the cursor is
+-- fetched, a FOR XML with its own clause and one without prefixes get only
+-- their own declarations. T-SQL returns
+-- <ns1:r xmlns:ns1="http://example.com/ns1" ns1:a="1"/>,
+-- <ns2:r xmlns:ns2="http://example.com/ns2" ns2:a="1"/>, then the first
+-- again and <r a="1"/>
+DECLARE @c CURSOR;
+SET @c = CURSOR FOR
+    WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
+    SELECT (SELECT 1 AS [ns1:a] FOR XML RAW('ns1:r'), TYPE) AS x;
+DEALLOCATE @c;
+SELECT 1 AS [ns1:a] FOR XML RAW('ns1:r');
+GO
+DECLARE @c CURSOR, @x XML;
+SET @c = CURSOR FOR
+    WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
+    SELECT (SELECT 1 AS [ns1:a] FOR XML RAW('ns1:r'), TYPE) AS x;
+OPEN @c;
+FETCH NEXT FROM @c INTO @x;
+SELECT @x AS x;
+CLOSE @c;
+DEALLOCATE @c;
+WITH XMLNAMESPACES('http://example.com/ns2' AS ns2)
+SELECT 1 AS [ns2:a] FOR XML RAW('ns2:r');
+GO
+DECLARE @c CURSOR, @x XML;
+SET @c = CURSOR FOR
+    WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
+    SELECT (SELECT 1 AS [ns1:a] FOR XML RAW('ns1:r'), TYPE) AS x;
+OPEN @c;
+FETCH NEXT FROM @c INTO @x;
+SELECT @x AS x;
+DEALLOCATE @c;
+SELECT 1 AS a FOR XML RAW('r');
+GO
+-- ============================================
+-- SECTION 49: WITH XMLNAMESPACES in an API cursor's query
+-- sp_cursoropen and sp_cursorprepare plan the query themselves; the
+-- declarations of its clause still apply to a FOR XML nested in it.
+-- ============================================
+-- 49.1 sp_cursoropen, nested FOR XML TYPE. T-SQL returns
+-- <ns1:Emp xmlns:ns1="http://example.com/ns1" ns1:ID="1"/>
+DECLARE @h INT, @r INT = 0;
+EXEC sp_cursoropen @h OUTPUT, N'WITH XMLNAMESPACES(''http://example.com/ns1'' AS ns1)
+SELECT (SELECT EmpID AS [ns1:ID] FROM forxml_ns_employees WHERE EmpID = 1
+        FOR XML RAW(''ns1:Emp''), TYPE) AS x', 2, 1, @r OUTPUT;
+EXEC sp_cursorfetch @h, 2, 0, 1;
+EXEC sp_cursorclose @h;
+GO
+-- 49.2 DEFAULT, ELEMENTS. T-SQL returns
+-- <Emp xmlns="http://example.com/default"><EmpID>2</EmpID></Emp>
+DECLARE @h INT, @r INT = 0;
+EXEC sp_cursoropen @h OUTPUT, N'WITH XMLNAMESPACES(DEFAULT ''http://example.com/default'')
+SELECT (SELECT EmpID FROM forxml_ns_employees WHERE EmpID = 2
+        FOR XML RAW(''Emp''), ELEMENTS, TYPE) AS x', 2, 1, @r OUTPUT;
+EXEC sp_cursorfetch @h, 2, 0, 1;
+EXEC sp_cursorclose @h;
+GO
+-- 49.3 sp_cursorprepare, then sp_cursorexecute twice. T-SQL returns
+-- <ns1:Emp xmlns:ns1="http://example.com/ns1" ns1:ID="4"/> twice
+DECLARE @p INT, @h INT, @s INT = 2, @c INT = 1, @r INT;
+EXEC sp_cursorprepare @p OUTPUT, NULL, N'WITH XMLNAMESPACES(''http://example.com/ns1'' AS ns1)
+SELECT (SELECT EmpID AS [ns1:ID] FROM forxml_ns_employees WHERE EmpID = 4
+        FOR XML RAW(''ns1:Emp''), TYPE) AS x', 1, @s OUTPUT, @c OUTPUT;
+EXEC sp_cursorexecute @p, @h OUTPUT, @s OUTPUT, @c OUTPUT, @r OUTPUT;
+EXEC sp_cursorfetch @h, 2, 0, 1;
+EXEC sp_cursorclose @h;
+EXEC sp_cursorexecute @p, @h OUTPUT, @s OUTPUT, @c OUTPUT, @r OUTPUT;
+EXEC sp_cursorfetch @h, 2, 0, 1;
+EXEC sp_cursorclose @h;
+EXEC sp_cursorunprepare @p;
+GO
+-- 49.4 The declarations do not reach the next statement, and an API cursor
+-- without the clause is unchanged. T-SQL returns <Emp EmpID="1"/> and then
+-- 6846 for the undeclared prefix
+DECLARE @h INT, @r INT = 0;
+EXEC sp_cursoropen @h OUTPUT, N'SELECT (SELECT EmpID FROM forxml_ns_employees WHERE EmpID = 1
+        FOR XML RAW(''Emp''), TYPE) AS x', 2, 1, @r OUTPUT;
+EXEC sp_cursorfetch @h, 2, 0, 1;
+EXEC sp_cursorclose @h;
+GO
+DECLARE @h INT, @r INT = 0;
+EXEC sp_cursoropen @h OUTPUT, N'WITH XMLNAMESPACES(''http://example.com/ns1'' AS ns1)
+SELECT (SELECT 1 AS [ns1:a] FOR XML RAW(''ns1:r''), TYPE) AS x', 2, 1, @r OUTPUT;
+EXEC sp_cursorclose @h;
+GO
+SELECT 1 AS [ns1:a] FOR XML RAW('ns1:r');
+GO
+-- 49.5 After an API cursor with the clause is fetched, and after one whose
+-- query fails to compile, a FOR XML without the clause gets no declarations.
+-- T-SQL returns <ns1:Emp xmlns:ns1="http://example.com/ns1" ns1:ID="1"/>
+-- and <Emp EmpID="1"/>, then 208 for the missing table (and 16945, the
+-- cursor was not declared) and <Emp EmpID="1"/>
+DECLARE @h INT, @r INT = 0;
+EXEC sp_cursoropen @h OUTPUT, N'WITH XMLNAMESPACES(''http://example.com/ns1'' AS ns1)
+SELECT (SELECT EmpID AS [ns1:ID] FROM forxml_ns_employees WHERE EmpID = 1
+        FOR XML RAW(''ns1:Emp''), TYPE) AS x', 2, 1, @r OUTPUT;
+EXEC sp_cursorfetch @h, 2, 0, 1;
+SELECT EmpID FROM forxml_ns_employees WHERE EmpID = 1 FOR XML RAW('Emp');
+EXEC sp_cursorclose @h;
+GO
+DECLARE @h INT, @r INT = 0;
+EXEC sp_cursoropen @h OUTPUT, N'WITH XMLNAMESPACES(''http://example.com/ns1'' AS ns1)
+SELECT (SELECT a AS [ns1:a] FROM forxml_ns_no_such_table
+        FOR XML RAW(''ns1:r''), TYPE) AS x', 2, 1, @r OUTPUT;
+GO
+SELECT EmpID FROM forxml_ns_employees WHERE EmpID = 1 FOR XML RAW('Emp');
+GO
+-- ============================================
+-- SECTION 50: More entry points, function kinds and URI shapes
+-- ============================================
+-- 50.1 sp_executesql runs the same query twice. T-SQL returns
+-- <row xmlns:a="urn:a"><a:x>1</a:x></row> twice
+EXEC sp_executesql N'WITH XMLNAMESPACES(''urn:a'' AS a) SELECT 1 AS [a:x] FOR XML RAW, ELEMENTS';
+EXEC sp_executesql N'WITH XMLNAMESPACES(''urn:a'' AS a) SELECT 1 AS [a:x] FOR XML RAW, ELEMENTS';
+GO
+-- 50.2 sp_executesql with a parameter, twice. T-SQL returns
+-- <a:e xmlns:a="urn:a" a:id="1"/> and <a:e xmlns:a="urn:a" a:id="2"/>
+EXEC sp_executesql N'WITH XMLNAMESPACES(''urn:a'' AS a) SELECT EmpID AS [a:id] FROM forxml_ns_employees WHERE EmpID = @i FOR XML RAW(''a:e'')', N'@i INT', @i = 1;
+EXEC sp_executesql N'WITH XMLNAMESPACES(''urn:a'' AS a) SELECT EmpID AS [a:id] FROM forxml_ns_employees WHERE EmpID = @i FOR XML RAW(''a:e'')', N'@i INT', @i = 2;
+GO
+-- 50.3 sp_cursorprepexec, then sp_cursorexecute on the same handle. T-SQL
+-- returns <ns1:Emp xmlns:ns1="http://example.com/ns1" ns1:ID="1"/> twice
+DECLARE @p INT, @h INT, @s INT = 2, @c INT = 1, @r INT;
+EXEC sp_cursorprepexec @p OUTPUT, @h OUTPUT, NULL, N'WITH XMLNAMESPACES(''http://example.com/ns1'' AS ns1)
+SELECT (SELECT EmpID AS [ns1:ID] FROM forxml_ns_employees WHERE EmpID = 1
+        FOR XML RAW(''ns1:Emp''), TYPE) AS x', @s OUTPUT, @c OUTPUT, @r OUTPUT;
+EXEC sp_cursorfetch @h, 2, 0, 1;
+EXEC sp_cursorclose @h;
+EXEC sp_cursorexecute @p, @h OUTPUT, @s OUTPUT, @c OUTPUT, @r OUTPUT;
+EXEC sp_cursorfetch @h, 2, 0, 1;
+EXEC sp_cursorclose @h;
+EXEC sp_cursorunprepare @p;
+GO
+-- 50.4 A multi-statement table-valued function inserts from two queries
+-- with their own clauses. T-SQL returns
+-- <ns1:Emp xmlns:ns1="http://example.com/ns1" ns1:ID="1"/> and
+-- <Emp xmlns="http://example.com/default"><EmpID>2</EmpID></Emp>
+CREATE FUNCTION forxml_ns_mstvf() RETURNS @t TABLE (x NVARCHAR(4000)) AS
+BEGIN
+    WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
+    INSERT INTO @t SELECT (SELECT EmpID AS [ns1:ID] FROM forxml_ns_employees WHERE EmpID = 1
+            FOR XML RAW('ns1:Emp'));
+    WITH XMLNAMESPACES(DEFAULT 'http://example.com/default')
+    INSERT INTO @t SELECT (SELECT EmpID FROM forxml_ns_employees WHERE EmpID = 2
+            FOR XML RAW('Emp'), ELEMENTS);
+    RETURN;
+END;
+GO
+SELECT x FROM forxml_ns_mstvf();
+GO
+DROP FUNCTION forxml_ns_mstvf;
+GO
+-- 50.5 An inline table-valued function is checked at CREATE as a plain
+-- SELECT is: xsi bound elsewhere with ELEMENTS XSINIL (T-SQL 6873), and an
+-- undeclared prefix on a column alias and on the row name (T-SQL 6846).
+-- Each CREATE fails, so each DROP finds nothing.
+CREATE FUNCTION forxml_ns_itvf_xsi() RETURNS TABLE AS RETURN (
+    WITH XMLNAMESPACES('http://wrong.uri' AS xsi)
+    SELECT (SELECT EmpID, EmpName FROM forxml_ns_employees WHERE EmpID = 3
+            FOR XML RAW('Emp'), ELEMENTS XSINIL, TYPE) AS x);
+GO
+DROP FUNCTION IF EXISTS forxml_ns_itvf_xsi;
+GO
+CREATE FUNCTION forxml_ns_itvf_alias() RETURNS TABLE AS RETURN (
+    WITH XMLNAMESPACES('urn:a' AS a)
+    SELECT (SELECT 1 AS [zz:a] FOR XML RAW('a:r'), TYPE) AS x);
+GO
+DROP FUNCTION IF EXISTS forxml_ns_itvf_alias;
+GO
+CREATE FUNCTION forxml_ns_itvf_row() RETURNS TABLE AS RETURN (
+    WITH XMLNAMESPACES('urn:a' AS a)
+    SELECT (SELECT 1 AS [a:a] FOR XML RAW('zz:r'), TYPE) AS x);
+GO
+DROP FUNCTION IF EXISTS forxml_ns_itvf_row;
+GO
+-- 50.6 xsi bound to its own URI is allowed there. T-SQL returns
+-- <row xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><a>1</a><b xsi:nil="true"/></row>
+CREATE FUNCTION forxml_ns_itvf_xsi_ok() RETURNS TABLE AS RETURN (
+    WITH XMLNAMESPACES('http://www.w3.org/2001/XMLSchema-instance' AS xsi)
+    SELECT (SELECT 1 AS a, NULL AS b FOR XML RAW, ELEMENTS XSINIL, TYPE) AS x);
+GO
+SELECT x FROM forxml_ns_itvf_xsi_ok();
+GO
+DROP FUNCTION forxml_ns_itvf_xsi_ok;
+GO
+-- 50.7 A URI of 1000 characters, the longest T-SQL takes, comes out whole.
+-- T-SQL returns 1000, 1025 and 1
+DECLARE @u NVARCHAR(MAX) = N'urn:' + REPLICATE(CAST('a' AS NVARCHAR(MAX)), 996), @r NVARCHAR(MAX);
+DECLARE @s NVARCHAR(MAX) = N'WITH XMLNAMESPACES(''' + @u + N''' AS p) SELECT @o = (SELECT 1 AS [p:a] FOR XML RAW)';
+EXEC sp_executesql @s, N'@o NVARCHAR(MAX) OUTPUT', @o = @r OUTPUT;
+SELECT LEN(@u) AS len_u, LEN(@r) AS len_r,
+       CASE WHEN @r = N'<row xmlns:p="' + @u + N'" p:a="1"/>' THEN 1 ELSE 0 END AS same;
+GO
+-- 50.8 A quote, a double quote, an ampersand, a less-than sign and a
+-- backslash in one URI. T-SQL returns
+-- <p:r xmlns:p="urn:a'&quot;&amp;&lt;\b" p:a="1"/>
+WITH XMLNAMESPACES('urn:a''"&<\b' AS p)
+SELECT 1 AS [p:a] FOR XML RAW('p:r');
+GO
+-- 50.9 After sp_cursorprepexec whose query fails to compile, a FOR XML
+-- without the clause gets no declarations. T-SQL returns 208 for the
+-- missing table and 8180, then <Emp EmpID="1"/>
+DECLARE @p INT, @h INT, @s INT = 2, @c INT = 1, @r INT;
+EXEC sp_cursorprepexec @p OUTPUT, @h OUTPUT, NULL, N'WITH XMLNAMESPACES(''http://example.com/ns1'' AS ns1)
+SELECT (SELECT a AS [ns1:a] FROM forxml_ns_no_such_table
+        FOR XML RAW(''ns1:r''), TYPE) AS x', @s OUTPUT, @c OUTPUT, @r OUTPUT;
+GO
+SELECT EmpID FROM forxml_ns_employees WHERE EmpID = 1 FOR XML RAW('Emp');
+GO
+-- 50.10 ALTER FUNCTION makes the same checks (T-SQL 6873), and the
+-- function keeps its earlier body (T-SQL
+-- <row xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><a>1</a><b xsi:nil="true"/></row>)
+CREATE FUNCTION forxml_ns_itvf_alter() RETURNS TABLE AS RETURN (
+    WITH XMLNAMESPACES('http://www.w3.org/2001/XMLSchema-instance' AS xsi)
+    SELECT (SELECT 1 AS a, NULL AS b FOR XML RAW, ELEMENTS XSINIL, TYPE) AS x);
+GO
+ALTER FUNCTION forxml_ns_itvf_alter() RETURNS TABLE AS RETURN (
+    WITH XMLNAMESPACES('http://wrong.uri' AS xsi)
+    SELECT (SELECT 1 AS a, NULL AS b FOR XML RAW, ELEMENTS XSINIL, TYPE) AS x);
+GO
+SELECT x FROM forxml_ns_itvf_alter();
+GO
+DROP FUNCTION forxml_ns_itvf_alter;
+GO
+-- ============================================
+-- SECTION 51: A routine body stored before the URI checks
+-- Earlier versions stored a routine whose clause has a whitespace-only URI
+-- or a character XML does not allow; T-SQL rejects both at CREATE (6874,
+-- 6875). Such a body is compiled again when it is called, and keeps the URI
+-- as written, as before. check_function_bodies off stores a body without
+-- the checks, as an earlier version did. Babelfish only: T-SQL has no such
+-- routine.
+-- ============================================
+-- 51.1 Whitespace-only URI, DEFAULT, an XML method and a control character
+-- (shown as [01]; REPLACE runs under a binary collation, since under an
+-- accent-insensitive database collation Babelfish matches NCHAR(1) as an
+-- empty string), in branches that do not run and in branches that do.
+-- Each call runs: ran, <row xmlns:p="   " p:a="1"/>, <row xmlns="  " a="1"/>,
+-- 0, and <row xmlns:p="urn:a[01]b" p:a="1"/>
+SELECT set_config('check_function_bodies', 'off', false) AS cfb;
+GO
+CREATE PROCEDURE forxml_ns_stored_ws @run INT AS
+BEGIN
+    IF @run = 1
+        WITH XMLNAMESPACES('   ' AS p) SELECT 1 AS [p:a] FOR XML RAW;
+    IF @run = 2
+        WITH XMLNAMESPACES(DEFAULT '  ') SELECT 1 AS a FOR XML RAW;
+    IF @run = 3
+        WITH XMLNAMESPACES('   ' AS p)
+        SELECT CAST('<r/>' AS XML).exist('/r/p:a') AS e;
+    SELECT 'ran' AS r;
+END;
+GO
+DECLARE @s NVARCHAR(MAX) = N'CREATE PROCEDURE forxml_ns_stored_ctl @run INT AS
+BEGIN
+    DECLARE @x NVARCHAR(200);
+    IF @run = 1
+    BEGIN
+        WITH XMLNAMESPACES(''urn:a' + NCHAR(1) + N'b'' AS p)
+        SELECT @x = (SELECT 1 AS [p:a] FOR XML RAW);
+        SELECT REPLACE(@x COLLATE Latin1_General_BIN2, NCHAR(1), N''[01]'') AS x;
+    END;
+    SELECT ''ran'' AS r;
+END;';
+EXEC (@s);
+GO
+SELECT set_config('check_function_bodies', 'on', false) AS cfb;
+GO
+EXEC forxml_ns_stored_ws 0;
+GO
+EXEC forxml_ns_stored_ws 1;
+GO
+EXEC forxml_ns_stored_ws 2;
+GO
+EXEC forxml_ns_stored_ws 3;
+GO
+EXEC forxml_ns_stored_ctl 0;
+GO
+EXEC forxml_ns_stored_ctl 1;
+GO
+-- 51.2 ALTER validates the body again and rejects the same clause; the
+-- procedure keeps its stored body
+ALTER PROCEDURE forxml_ns_stored_ws @run INT AS
+    WITH XMLNAMESPACES('   ' AS p) SELECT 1 AS [p:a] FOR XML RAW;
+GO
+EXEC forxml_ns_stored_ws 0;
+GO
+DROP PROCEDURE forxml_ns_stored_ws;
+GO
+DROP PROCEDURE forxml_ns_stored_ctl;
+GO
+-- ============================================
+-- SECTION 52: Prepared statements (sp_prepare, sp_prepexec, sp_execute)
+-- sp_prepare plans the statement before it runs, so the declarations of
+-- its clause must reach that plan; every sp_execute reuses it.
+-- ============================================
+CREATE TABLE forxml_ns_prep_t (id INT PRIMARY KEY, n NVARCHAR(10));
+INSERT INTO forxml_ns_prep_t VALUES (1, N'one'), (2, NULL);
+GO
+CREATE PROCEDURE forxml_ns_prep_p AS
+    WITH XMLNAMESPACES('urn:p' AS p) SELECT id AS [p:id] FROM forxml_ns_prep_t WHERE id = 1 FOR XML RAW('p:r');
+GO
+CREATE FUNCTION forxml_ns_prep_f (@i INT) RETURNS XML AS
+BEGIN
+    DECLARE @r XML;
+    WITH XMLNAMESPACES('urn:f' AS f) SELECT @r = (SELECT @i AS [f:x] FOR XML RAW('f:r'), TYPE);
+    RETURN @r;
+END;
+GO
+CREATE VIEW forxml_ns_prep_v AS
+    WITH XMLNAMESPACES('urn:v' AS v)
+    SELECT id, (SELECT t2.id AS [v:id] FROM forxml_ns_prep_t AS t2 WHERE t2.id = forxml_ns_prep_t.id FOR XML RAW('v:r'), TYPE) AS fx
+    FROM forxml_ns_prep_t;
+GO
+-- 52.1 sp_prepare, sp_execute twice, statements with no clause and with
+-- another clause, then sp_execute again. T-SQL returns
+-- <a:root xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:a="urn:a"><a:r><a:id>1</a:id><a:n>one</a:n></a:r><a:r><a:id>2</a:id><a:n xsi:nil="true"/></a:r></a:root>,
+-- the same for row 2 only, <row x="1"/>, <a:z xmlns:a="urn:z" a:x="1"/>,
+-- then the first result again
+DECLARE @h INT;
+EXEC sp_prepare @h OUTPUT, N'@i INT', N'WITH XMLNAMESPACES(''urn:a'' AS a) SELECT id AS [a:id], n AS [a:n] FROM forxml_ns_prep_t WHERE id >= @i ORDER BY id FOR XML RAW(''a:r''), ELEMENTS XSINIL, ROOT(''a:root'')';
+EXEC sp_execute @h, 1;
+EXEC sp_execute @h, 2;
+SELECT 1 AS x FOR XML RAW;
+WITH XMLNAMESPACES('urn:z' AS a) SELECT 1 AS [a:x] FOR XML RAW('a:z');
+EXEC sp_execute @h, 1;
+EXEC sp_unprepare @h;
+GO
+-- 52.2 AUTO and PATH through sp_prepare. T-SQL returns
+-- <forxml_ns_prep_t xmlns:a="urn:a" a:id="1" a:n="one"/> and
+-- <a:root xmlns:a="urn:a"><a:row a:id="2"/></a:root>
+DECLARE @h1 INT, @h2 INT;
+EXEC sp_prepare @h1 OUTPUT, N'@i INT', N'WITH XMLNAMESPACES(''urn:a'' AS a) SELECT id AS [a:id], n AS [a:n] FROM forxml_ns_prep_t WHERE id = @i FOR XML AUTO';
+EXEC sp_prepare @h2 OUTPUT, N'@i INT', N'WITH XMLNAMESPACES(''urn:a'' AS a) SELECT id AS [@a:id], n AS [a:n] FROM forxml_ns_prep_t WHERE id = @i FOR XML PATH(''a:row''), ROOT(''a:root''), TYPE';
+EXEC sp_execute @h1, 1;
+EXEC sp_execute @h2, 2;
+EXEC sp_unprepare @h1;
+EXEC sp_unprepare @h2;
+GO
+-- 52.3 sp_prepexec, then sp_execute on its handle. T-SQL returns
+-- <a:r xmlns:a="urn:a" a:id="1"/> and <a:r xmlns:a="urn:a" a:id="2"/>
+DECLARE @h INT;
+EXEC sp_prepexec @h OUTPUT, N'@i INT', N'WITH XMLNAMESPACES(''urn:a'' AS a) SELECT id AS [a:id] FROM forxml_ns_prep_t WHERE id = @i FOR XML RAW(''a:r'')', 1;
+EXEC sp_execute @h, 2;
+EXEC sp_unprepare @h;
+GO
+-- 52.4 Two prepared handles binding p to different URIs, run in turns:
+-- neither takes the other's declarations. sp_prepexec runs at once, so
+-- T-SQL returns <p:r xmlns:p="urn:2" p:x="2"/>, <p:r xmlns:p="urn:1" p:x="1"/>,
+-- then both again in the same order
+DECLARE @h1 INT, @h2 INT;
+EXEC sp_prepare @h1 OUTPUT, NULL, N'WITH XMLNAMESPACES(''urn:1'' AS p) SELECT 1 AS [p:x] FOR XML RAW(''p:r'')';
+EXEC sp_prepexec @h2 OUTPUT, NULL, N'WITH XMLNAMESPACES(''urn:2'' AS p) SELECT 2 AS [p:x] FOR XML RAW(''p:r'')';
+EXEC sp_execute @h1;
+EXEC sp_execute @h2;
+EXEC sp_execute @h1;
+EXEC sp_unprepare @h1;
+EXEC sp_unprepare @h2;
+GO
+-- 52.5 The handle still works after an execution fails, also from a
+-- later batch. T-SQL returns <a:r xmlns:a="urn:a" a:q="10"/>, a divide by
+-- zero error (Babelfish words it as division by zero), then
+-- <a:r xmlns:a="urn:a" a:q="5"/>
+CREATE TABLE #forxml_ns_prep_h (h INT);
+DECLARE @h INT;
+EXEC sp_prepare @h OUTPUT, N'@i INT', N'WITH XMLNAMESPACES(''urn:a'' AS a) SELECT 10 / @i AS [a:q] FOR XML RAW(''a:r'')';
+INSERT INTO #forxml_ns_prep_h VALUES (@h);
+EXEC sp_execute @h, 1;
+GO
+DECLARE @h INT = (SELECT h FROM #forxml_ns_prep_h);
+EXEC sp_execute @h, 0;
+GO
+DECLARE @h INT = (SELECT h FROM #forxml_ns_prep_h);
+EXEC sp_execute @h, 2;
+EXEC sp_unprepare @h;
+DROP TABLE #forxml_ns_prep_h;
+GO
+-- 52.6 A prepared statement whose clause binds the prefix elsewhere calls
+-- a procedure, a function and a view with clauses of their own; each keeps
+-- its own. T-SQL returns <p:r xmlns:p="urn:p" p:id="1"/> twice,
+-- <f:r xmlns:f="urn:f" f:x="3"/>, and rows 1 and 2 with
+-- <v:r xmlns:v="urn:v" v:id="1"/> and <v:r xmlns:v="urn:v" v:id="2"/>
+DECLARE @h1 INT, @h2 INT, @h3 INT;
+EXEC sp_prepare @h1 OUTPUT, NULL, N'EXEC forxml_ns_prep_p';
+EXEC sp_execute @h1;
+EXEC sp_execute @h1;
+EXEC sp_prepare @h2 OUTPUT, N'@i INT', N'WITH XMLNAMESPACES(''urn:outer'' AS f) SELECT dbo.forxml_ns_prep_f(@i) AS x';
+EXEC sp_execute @h2, 3;
+EXEC sp_prepexec @h3 OUTPUT, NULL, N'WITH XMLNAMESPACES(''urn:outer'' AS v) SELECT id, fx FROM forxml_ns_prep_v ORDER BY id';
+EXEC sp_unprepare @h1;
+EXEC sp_unprepare @h2;
+EXEC sp_unprepare @h3;
+GO
+-- 52.7 A prefix the prepared text does not declare fails when it is
+-- prepared (T-SQL 6846, which ends the batch, so the SELECT does not run)
+DECLARE @h INT;
+EXEC sp_prepare @h OUTPUT, NULL, N'WITH XMLNAMESPACES(''urn:a'' AS a) SELECT 1 AS [b:x] FOR XML RAW(''a:r'')';
+SELECT CASE WHEN @h IS NULL THEN 'no handle' ELSE 'handle' END AS h;
+GO
+DECLARE @h INT;
+EXEC sp_prepexec @h OUTPUT, NULL, N'WITH XMLNAMESPACES(''urn:a'' AS a) SELECT 1 AS [b:x] FOR XML RAW(''a:r'')';
+SELECT CASE WHEN @h IS NULL THEN 'no handle' ELSE 'handle' END AS h;
+GO
+-- 52.8 After sp_unprepare, the next statements do not see the declarations
+-- of the freed handle. T-SQL returns <r x="1"/> and then 6846 for 'a:x'
+DECLARE @h INT;
+EXEC sp_prepexec @h OUTPUT, NULL, N'WITH XMLNAMESPACES(''urn:a'' AS a) SELECT 1 AS [a:x] FOR XML RAW(''a:r'')';
+EXEC sp_unprepare @h;
+SELECT 1 AS x FOR XML RAW('r');
+GO
+SELECT 1 AS [a:x] FOR XML PATH('r');
+GO
+DROP VIEW forxml_ns_prep_v;
+GO
+DROP FUNCTION forxml_ns_prep_f;
+GO
+DROP PROCEDURE forxml_ns_prep_p;
+GO
+DROP TABLE forxml_ns_prep_t;
+GO

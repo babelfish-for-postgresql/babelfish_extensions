@@ -1,0 +1,265 @@
+CREATE TABLE xns_prepst_t (id INT PRIMARY KEY, n NVARCHAR(10), x XML)
+INSERT INTO xns_prepst_t VALUES (1, N'one', '<a:r xmlns:a="urn:a" v="7"><a:c v="1"/><a:c v="2"/></a:r>'), (2, NULL, '<a:r xmlns:a="urn:a" v="8"><a:c v="3"/></a:r>')
+~~ROW COUNT: 2~~
+
+CREATE PROCEDURE xns_prepst_p @i INT AS WITH XMLNAMESPACES('urn:a' AS p) SELECT x.value('(/p:r/p:c)[1]/@v', 'int') AS v FROM xns_prepst_t WHERE id = @i
+CREATE VIEW xns_prepst_v AS WITH XMLNAMESPACES('urn:a' AS v) SELECT id, x.value('(/v:r/attribute::v)[1]', 'int') AS v, (SELECT t2.id AS [v:id] FROM xns_prepst_t AS t2 WHERE t2.id = xns_prepst_t.id FOR XML RAW('v:r'), TYPE) AS fx FROM xns_prepst_t
+# Parameters are written @name, so the XPath uses attribute:: rather than @.
+# Each prepared statement runs four times: the driver sends sp_executesql, then sp_prepexec, then sp_execute.
+# FOR XML RAW, ELEMENTS XSINIL, ROOT. T-SQL returns <a:root xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:a="urn:a">... for rows 1 and 2, then row 2 only
+prepst#!#WITH XMLNAMESPACES('urn:a' AS a) SELECT id AS [a:id], n AS [a:n] FROM xns_prepst_t WHERE id >= ? ORDER BY id FOR XML RAW('a:r'), ELEMENTS XSINIL, ROOT('a:root')#!#int|-|i|-|1
+~~START~~
+ntext
+<a:root xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:a="urn:a"><a:r><a:id>1</a:id><a:n>one</a:n></a:r><a:r><a:id>2</a:id><a:n xsi:nil="true"/></a:r></a:root>
+~~END~~
+
+prepst#!#exec#!#int|-|i|-|2
+~~START~~
+ntext
+<a:root xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:a="urn:a"><a:r><a:id>2</a:id><a:n xsi:nil="true"/></a:r></a:root>
+~~END~~
+
+prepst#!#exec#!#int|-|i|-|1
+~~START~~
+ntext
+<a:root xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:a="urn:a"><a:r><a:id>1</a:id><a:n>one</a:n></a:r><a:r><a:id>2</a:id><a:n xsi:nil="true"/></a:r></a:root>
+~~END~~
+
+SELECT 1 AS x FOR XML RAW
+~~START~~
+ntext
+<row x="1"/>
+~~END~~
+
+WITH XMLNAMESPACES('urn:z' AS a) SELECT 1 AS [a:x] FOR XML RAW('a:z')
+~~START~~
+ntext
+<a:z xmlns:a="urn:z" a:x="1"/>
+~~END~~
+
+prepst#!#exec#!#int|-|i|-|2
+~~START~~
+ntext
+<a:root xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:a="urn:a"><a:r><a:id>2</a:id><a:n xsi:nil="true"/></a:r></a:root>
+~~END~~
+
+# FOR XML AUTO, TYPE. T-SQL returns <xns_prepst_t xmlns:a="urn:a" a:id="1" a:n="one"/> and <xns_prepst_t xmlns:a="urn:a" a:id="2"/>
+prepst#!#WITH XMLNAMESPACES('urn:a' AS a) SELECT id AS [a:id], n AS [a:n] FROM xns_prepst_t WHERE id = ? FOR XML AUTO, TYPE#!#int|-|i|-|1
+~~START~~
+xml
+<xns_prepst_t xmlns:a="urn:a" a:id="1" a:n="one"/>
+~~END~~
+
+prepst#!#exec#!#int|-|i|-|2
+~~START~~
+xml
+<xns_prepst_t xmlns:a="urn:a" a:id="2"/>
+~~END~~
+
+prepst#!#exec#!#int|-|i|-|1
+~~START~~
+xml
+<xns_prepst_t xmlns:a="urn:a" a:id="1" a:n="one"/>
+~~END~~
+
+prepst#!#exec#!#int|-|i|-|2
+~~START~~
+xml
+<xns_prepst_t xmlns:a="urn:a" a:id="2"/>
+~~END~~
+
+# FOR XML PATH, ROOT, TYPE. T-SQL returns <a:root xmlns:a="urn:a"><a:row><a:id>1</a:id><a:n>one</a:n></a:row></a:root> and <a:root xmlns:a="urn:a"><a:row><a:id>2</a:id></a:row></a:root>
+prepst#!#WITH XMLNAMESPACES('urn:a' AS a) SELECT id AS [a:id], n AS [a:n] FROM xns_prepst_t WHERE id = ? FOR XML PATH('a:row'), ROOT('a:root'), TYPE#!#int|-|i|-|1
+~~START~~
+xml
+<a:root xmlns:a="urn:a"><a:row><a:id>1</a:id><a:n>one</a:n></a:row></a:root>
+~~END~~
+
+prepst#!#exec#!#int|-|i|-|2
+~~START~~
+xml
+<a:root xmlns:a="urn:a"><a:row><a:id>2</a:id></a:row></a:root>
+~~END~~
+
+prepst#!#exec#!#int|-|i|-|1
+~~START~~
+xml
+<a:root xmlns:a="urn:a"><a:row><a:id>1</a:id><a:n>one</a:n></a:row></a:root>
+~~END~~
+
+prepst#!#exec#!#int|-|i|-|2
+~~START~~
+xml
+<a:root xmlns:a="urn:a"><a:row><a:id>2</a:id></a:row></a:root>
+~~END~~
+
+# value(), query(), exist() (T-SQL 7 <a:c xmlns:a="urn:a" v="2"/> 1, then 8 <a:c xmlns:a="urn:a" v="3"/> 0)
+prepst#!#WITH XMLNAMESPACES('urn:a' AS a) SELECT x.value('(/a:r/attribute::v)[1]', 'int') AS v, x.query('/a:r/a:c[last()]') AS q, x.exist('/a:r/a:c[attribute::v = "2"]') AS e FROM xns_prepst_t WHERE id = ?#!#int|-|i|-|1
+~~START~~
+int#!#xml#!#bit
+7#!#<a:c xmlns:a="urn:a" v="2"/>#!#1
+~~END~~
+
+prepst#!#exec#!#int|-|i|-|2
+~~START~~
+int#!#xml#!#bit
+8#!#<a:c xmlns:a="urn:a" v="3"/>#!#0
+~~END~~
+
+prepst#!#exec#!#int|-|i|-|1
+~~START~~
+int#!#xml#!#bit
+7#!#<a:c xmlns:a="urn:a" v="2"/>#!#1
+~~END~~
+
+prepst#!#exec#!#int|-|i|-|2
+~~START~~
+int#!#xml#!#bit
+8#!#<a:c xmlns:a="urn:a" v="3"/>#!#0
+~~END~~
+
+# Nested nodes() (T-SQL 1 and 2, then 3)
+prepst#!#WITH XMLNAMESPACES('urn:a' AS a) SELECT c.n.value('attribute::v', 'int') AS v FROM xns_prepst_t CROSS APPLY x.nodes('/a:r') AS r(n) CROSS APPLY r.n.nodes('a:c') AS c(n) WHERE id = ? ORDER BY 1#!#int|-|i|-|1
+~~START~~
+int
+1
+2
+~~END~~
+
+prepst#!#exec#!#int|-|i|-|2
+~~START~~
+int
+3
+~~END~~
+
+prepst#!#exec#!#int|-|i|-|1
+~~START~~
+int
+1
+2
+~~END~~
+
+prepst#!#exec#!#int|-|i|-|2
+~~START~~
+int
+3
+~~END~~
+
+# A procedure and a view with clauses of their own, called from prepared statements whose clause binds the prefix elsewhere (T-SQL 1 and 3; 7 <v:r xmlns:v="urn:a" v:id="1"/>, then row 2)
+prepst#!#EXEC xns_prepst_p ?#!#int|-|i|-|1
+~~START~~
+int
+1
+~~END~~
+
+prepst#!#exec#!#int|-|i|-|2
+~~START~~
+int
+3
+~~END~~
+
+prepst#!#exec#!#int|-|i|-|1
+~~START~~
+int
+1
+~~END~~
+
+prepst#!#exec#!#int|-|i|-|2
+~~START~~
+int
+3
+~~END~~
+
+prepst#!#WITH XMLNAMESPACES('urn:outer' AS v) SELECT v, fx FROM xns_prepst_v WHERE id = ?#!#int|-|i|-|1
+~~START~~
+int#!#xml
+7#!#<v:r xmlns:v="urn:a" v:id="1"/>
+~~END~~
+
+prepst#!#exec#!#int|-|i|-|2
+~~START~~
+int#!#xml
+8#!#<v:r xmlns:v="urn:a" v:id="2"/>
+~~END~~
+
+prepst#!#exec#!#int|-|i|-|1
+~~START~~
+int#!#xml
+7#!#<v:r xmlns:v="urn:a" v:id="1"/>
+~~END~~
+
+prepst#!#exec#!#int|-|i|-|2
+~~START~~
+int#!#xml
+8#!#<v:r xmlns:v="urn:a" v:id="2"/>
+~~END~~
+
+# A failed execution does not break the prepared statement (T-SQL <a:r xmlns:a="urn:a" a:q="10" a:v="7"/>, divide by zero, then a:q="5"; Babelfish words the error as division by zero)
+prepst#!#WITH XMLNAMESPACES('urn:a' AS a) SELECT 10 / ? AS [a:q], x.value('(/a:r/attribute::v)[1]', 'int') AS [a:v] FROM xns_prepst_t WHERE id = 1 FOR XML RAW('a:r')#!#int|-|i|-|1
+~~START~~
+ntext
+<a:r xmlns:a="urn:a" a:q="10" a:v="7"/>
+~~END~~
+
+prepst#!#exec#!#int|-|i|-|0
+~~START~~
+ntext
+~~ERROR (Code: 8134)~~
+
+~~ERROR (Message: division by zero)~~
+
+prepst#!#exec#!#int|-|i|-|2
+~~START~~
+ntext
+<a:r xmlns:a="urn:a" a:q="5" a:v="7"/>
+~~END~~
+
+prepst#!#exec#!#int|-|i|-|0
+~~START~~
+ntext
+~~ERROR (Code: 8134)~~
+
+~~ERROR (Message: division by zero)~~
+
+prepst#!#exec#!#int|-|i|-|2
+~~START~~
+ntext
+<a:r xmlns:a="urn:a" a:q="5" a:v="7"/>
+~~END~~
+
+# A prefix the statement does not declare (T-SQL 2229, then 6846)
+prepst#!#SELECT CAST('<r/>' AS XML).value('(/b:r/attribute::v)[1]', 'int') + ? AS v#!#int|-|i|-|1
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: XQuery [value()]: The name "b" does not denote a namespace.)~~
+
+prepst#!#exec#!#int|-|i|-|1
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: XQuery [value()]: The name "b" does not denote a namespace.)~~
+
+prepst#!#SELECT ? AS [b:x] FOR XML PATH('r')#!#int|-|i|-|1
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: XML name space prefix 'b' declaration is missing for FOR XML column name 'b:x'.)~~
+
+prepst#!#exec#!#int|-|i|-|1
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: XML name space prefix 'b' declaration is missing for FOR XML column name 'b:x'.)~~
+
+# The next statements do not see the declarations (T-SQL <r x="1"/>, then 6846)
+SELECT 1 AS x FOR XML RAW('r')
+~~START~~
+ntext
+<r x="1"/>
+~~END~~
+
+SELECT 1 AS [a:x] FOR XML PATH('r')
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: XML name space prefix 'a' declaration is missing for FOR XML column name 'a:x'.)~~
+
+DROP VIEW xns_prepst_v
+DROP PROCEDURE xns_prepst_p
+DROP TABLE xns_prepst_t
