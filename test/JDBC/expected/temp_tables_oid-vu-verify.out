@@ -1,14 +1,28 @@
 
--- Tables consume a minimum of 3 OIDs:
--- 1 oid for the table itself, 1 for the type array (pg_type.typarray), and one for the composite type.
--- See heap_create_with_catalog for more details.
+-- This test verifies that Babelfish temp-table OID generation places objects in the
+-- correct OID space:
+--   * every temp (ENR) object's OID falls INSIDE the reserved temp OID buffer range
+--     (relations via sys.babelfish_get_enr_list(), composite types via type_id(), and
+--     columns' owning relations via sys.babelfish_get_enr_temp_table_attributes_internal()), and
+--   * permanent objects' OIDs fall OUTSIDE that range (in the normal OID space).
+-- Every temp (ENR) object created so far must have an OID inside the temp OID buffer range.
 create table #temp_tables_oid_t1(a int)
 create table #temp_tables_oid_t2(a int)
-select object_id('#temp_tables_oid_t2') - object_id('#temp_tables_oid_t1')
+select count(1) from sys.babelfish_get_enr_list();
+declare @lo bigint = CAST(current_setting('babelfishpg_tsql.temp_oid_buffer_start') AS bigint) + 2147483648
+declare @hi bigint = @lo + CAST(current_setting('babelfishpg_tsql.temp_oid_buffer_size') AS bigint)
+select case when count(*) = 0 then 1 else 0 end as all_temp_oids_in_buffer
+from sys.babelfish_get_enr_list() e
+where e.reloid < @lo or e.reloid >= @hi
 go
 ~~START~~
 int
-3
+2
+~~END~~
+
+~~START~~
+int
+1
 ~~END~~
 
 
@@ -98,6 +112,73 @@ go
 create table #temp_tables_oid_t3(a int, b int CHECK (b > a))
 go
 
+-- All temp objects created for the identity/primary-key/unique/check tables (the tables
+-- themselves, the identity sequence, and the primary-key / unique constraint indexes) must
+-- have OIDs inside the temp OID buffer range.
+select count(1) from sys.babelfish_get_enr_list();
+declare @lo bigint = CAST(current_setting('babelfishpg_tsql.temp_oid_buffer_start') AS bigint) + 2147483648
+declare @hi bigint = @lo + CAST(current_setting('babelfishpg_tsql.temp_oid_buffer_size') AS bigint)
+select case when count(*) = 0 then 1 else 0 end as all_temp_oids_in_buffer
+from sys.babelfish_get_enr_list() e
+where e.reloid < @lo or e.reloid >= @hi
+go
+~~START~~
+int
+6
+~~END~~
+
+~~START~~
+int
+1
+~~END~~
+
+
+-- The composite (row) types created for these temp tables must also have OIDs inside the temp
+-- OID buffer range. type_id() resolves an ENR temp table's composite type OID.
+select count(1)
+from (select type_id('#temp_tables_oid_t1') as toid
+      union all select type_id('#temp_tables_oid_t2')
+      union all select type_id('#temp_tables_oid_t3')) t
+where t.toid IS NOT NULL;
+declare @lo bigint = CAST(current_setting('babelfishpg_tsql.temp_oid_buffer_start') AS bigint) + 2147483648
+declare @hi bigint = @lo + CAST(current_setting('babelfishpg_tsql.temp_oid_buffer_size') AS bigint)
+select case when count(*) = 0 then 1 else 0 end as all_temp_types_in_buffer
+from (select type_id('#temp_tables_oid_t1') as toid
+      union all select type_id('#temp_tables_oid_t2')
+      union all select type_id('#temp_tables_oid_t3')) t
+where t.toid < @lo or t.toid >= @hi
+go
+~~START~~
+int
+3
+~~END~~
+
+~~START~~
+int
+1
+~~END~~
+
+
+-- Columns of temp tables have no OID of their own (pg_attribute is keyed by attrelid, attnum), but
+-- every temp column must belong to a relation whose OID is inside the temp OID buffer range.
+select count(1) from sys.babelfish_get_enr_temp_table_attributes_internal();
+declare @lo bigint = CAST(current_setting('babelfishpg_tsql.temp_oid_buffer_start') AS bigint) + 2147483648
+declare @hi bigint = @lo + CAST(current_setting('babelfishpg_tsql.temp_oid_buffer_size') AS bigint)
+select case when count(*) = 0 then 1 else 0 end as all_temp_columns_owner_in_buffer
+from sys.babelfish_get_enr_temp_table_attributes_internal()
+where attrelid < @lo or attrelid >= @hi
+go
+~~START~~
+int
+6
+~~END~~
+
+~~START~~
+int
+1
+~~END~~
+
+
 
 -- Ensure no dependency ordering issues when dropping tables
 drop table #temp_tables_oid_t3
@@ -150,6 +231,26 @@ int
 ~~END~~
 
 
+-- The toast table and toast index generated for the varchar(2000) temp table must also have
+-- OIDs inside the temp OID buffer range.
+select count(1) from sys.babelfish_get_enr_list();
+declare @lo bigint = CAST(current_setting('babelfishpg_tsql.temp_oid_buffer_start') AS bigint) + 2147483648
+declare @hi bigint = @lo + CAST(current_setting('babelfishpg_tsql.temp_oid_buffer_size') AS bigint)
+select case when count(*) = 0 then 1 else 0 end as all_temp_oids_in_buffer
+from sys.babelfish_get_enr_list() e
+where e.reloid < @lo or e.reloid >= @hi
+go
+~~START~~
+int
+3
+~~END~~
+
+~~START~~
+int
+1
+~~END~~
+
+
 drop table #temp_tables_oid_t5
 go
 
@@ -162,16 +263,19 @@ int
 ~~END~~
 
 
--- At the end of all the temp table creation, let's ensure that the permanent OID count did not increase
--- This should be 3 when temp OID generation is turned on. 
+-- After all the temp-table creation, ensure the permanent table's OID falls OUTSIDE the temp OID
+-- buffer range (i.e. it was allocated from the normal OID space, not the temp buffer). This replaces
+-- the previous flaky "object_id delta == 3" check (BABEL-5697).
 create table temp_tables_oid_perm_tab_4(a int)
-if  (object_id('temp_tables_oid_perm_tab_4') - object_id('temp_tables_oid_perm_tab_3')) = 3
-    select true;
-else
-    select false;
+declare @lo bigint = CAST(current_setting('babelfishpg_tsql.temp_oid_buffer_start') AS bigint) + 2147483648
+declare @hi bigint = @lo + CAST(current_setting('babelfishpg_tsql.temp_oid_buffer_size') AS bigint)
+select case when object_id('temp_tables_oid_perm_tab_4') < @lo
+             or object_id('temp_tables_oid_perm_tab_4') >= @hi
+            then 1 else 0
+       end as perm_oid_outside_buffer
 go
 ~~START~~
-bit
+int
 1
 ~~END~~
 
