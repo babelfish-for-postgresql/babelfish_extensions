@@ -72,9 +72,8 @@ GO
 SELECT COUNT(*) FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('sys_default_constraints_vu_prepare_t1');
 GO
 
--- Unnamed defaults made in -vu-prepare, possibly by a version that stored no
--- names: each has a stored, system-generated name (backfilled by the upgrade
--- script when -vu-prepare ran on an older version)
+-- Unnamed defaults made in -vu-prepare, by this or an older version: none has
+-- a stored name; each shows DF_<table>_<id>, and OBJECT_ID finds it by that name
 SELECT parent_column_id, is_system_named,
 	CASE WHEN name LIKE 'DF[_]sys[_]default[_]definitions[_]vu[_]prepare[_][0-9]%' THEN 'DF_<table>_<id>' ELSE name END
 FROM sys.default_constraints

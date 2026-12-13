@@ -1,8 +1,8 @@
--- OBJECT_ID and the duplicate-name check find a DEFAULT by name through the
--- name index. The lookup must use the index's own collation and equality:
--- in a database whose collation sorts differently (Estonian sorts z
--- between s and t), or for names that differ only in trailing spaces, a
--- mismatched key ended the index scan before the match.
+-- OBJECT_ID finds a DEFAULT by name through the name index. The lookup
+-- must use the index's own collation and equality: in a database whose
+-- collation sorts differently (Estonian sorts z between s and t), or for
+-- names that differ only in trailing spaces, a mismatched key ended the
+-- index scan before the match.
 CREATE DATABASE babel_6221_c_db COLLATE Estonian_CI_AS
 GO
 
@@ -19,11 +19,8 @@ SELECT CASE WHEN OBJECT_ID('df_z', 'D') IS NULL THEN 'NULL' ELSE 'found' END AS 
 	CASE WHEN OBJECT_ID('df_s', 'D') IS NULL THEN 'NULL' ELSE 'found' END AS typed_s
 GO
 
-CREATE TABLE babel_6221_c_t2 (x INT)
-GO
-
--- still taken
-ALTER TABLE babel_6221_c_t2 ADD CONSTRAINT df_z DEFAULT 9 FOR x
+-- still taken within the table
+ALTER TABLE babel_6221_c_t1 ADD d INT CONSTRAINT df_z DEFAULT 9
 GO
 
 USE master

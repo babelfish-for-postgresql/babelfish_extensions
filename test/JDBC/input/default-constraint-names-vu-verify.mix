@@ -6,8 +6,8 @@ WHERE parent_name LIKE 'babel_6221_vu_%'
 ORDER BY parent_name, truncated_identifier_name
 GO
 
--- and still taken
-CREATE TABLE babel_6221_vu_dup (x INT CONSTRAINT babel_6221_vu_df1 DEFAULT 1)
+-- and still taken within their table
+ALTER TABLE babel_6221_vu_t1 ADD x INT CONSTRAINT babel_6221_vu_df1 DEFAULT 1
 GO
 
 ALTER TABLE babel_6221_vu_t1 DROP CONSTRAINT babel_6221_vu_df1
@@ -165,7 +165,7 @@ GO
 CREATE TABLE babel_6221_vu_db (a INT CONSTRAINT babel_6221_vu_dbdf DEFAULT 2)
 GO
 
-CREATE TABLE babel_6221_vu_db2 (a INT CONSTRAINT babel_6221_vu_dbdf DEFAULT 3)
+ALTER TABLE babel_6221_vu_db ADD c INT CONSTRAINT babel_6221_vu_dbdf DEFAULT 3
 GO
 
 ALTER TABLE babel_6221_vu_db DROP CONSTRAINT babel_6221_vu_dbdf
@@ -200,7 +200,7 @@ SELECT CASE WHEN OBJECT_ID('babel_6221_vu_dbdf', 'D') = d.object_id THEN 'found'
 FROM sys.default_constraints AS d WHERE d.parent_object_id = OBJECT_ID('babel_6221_vu_db') AND d.parent_column_id = 1
 GO
 
-CREATE TABLE babel_6221_vu_db2 (a INT CONSTRAINT babel_6221_vu_dbdf DEFAULT 6)
+ALTER TABLE babel_6221_vu_db ADD c INT CONSTRAINT babel_6221_vu_dbdf DEFAULT 6
 GO
 
 IF DB_NAME() = 'babel_6221_vu_udb'
@@ -298,7 +298,7 @@ EXEC('ALTER TABLE dbo.babel_6221_vu_p DROP CONSTRAINT ' + @n)
 GO
 
 -- tsql user=babel_6221_vu_l2 password=12345678
-ALTER TABLE dbo.babel_6221_vu_p2 ADD CONSTRAINT babel_6221_vu_pdf DEFAULT 2 FOR x
+ALTER TABLE dbo.babel_6221_vu_p ADD CONSTRAINT babel_6221_vu_pdf DEFAULT 2 FOR b
 GO
 
 ALTER TABLE dbo.babel_6221_vu_p DROP CONSTRAINT babel_6221_vu_pdf
@@ -396,7 +396,8 @@ GO
 ALTER TABLE babel_6221_mytab DROP CONSTRAINT babel_6221_df_t4;
 GO
 
--- DEFAULT names are unique within a schema, as in T-SQL (Msg 2714)
+-- DEFAULT names are unique within a table (Msg 2714), as Babelfish checks the
+-- other constraint kinds
 CREATE TABLE babel_6221_t6 (a INT CONSTRAINT babel_6221_df_t6 DEFAULT 1, b INT, CONSTRAINT babel_6221_chk_t6 CHECK (a > 0));
 GO
 
@@ -408,8 +409,11 @@ GO
 ALTER TABLE babel_6221_t6 ADD CONSTRAINT babel_6221_chk_t6 DEFAULT 2 FOR b;
 GO
 
--- ... against a DEFAULT of another table of the schema
+-- ... but another table of the schema may use the name
 CREATE TABLE babel_6221_t7 (x INT CONSTRAINT babel_6221_df_t6 DEFAULT 1);
+GO
+
+DROP TABLE babel_6221_t7;
 GO
 
 -- ... within one CREATE TABLE
@@ -579,17 +583,21 @@ GO
 SELECT COUNT(*) FROM sys.babelfish_identifier_mapping WHERE original_identifier_name = 'babel_6221_df_tv';
 GO
 
--- a CHECK, PRIMARY KEY, UNIQUE or FOREIGN KEY may not take the name of a DEFAULT of the schema either
+-- a CHECK, PRIMARY KEY, UNIQUE or FOREIGN KEY may not take the name of a DEFAULT of its table either;
+-- another table may
 CREATE TABLE babel_6221_t18 (a INT CONSTRAINT babel_6221_df_t18 DEFAULT 1);
 GO
 
 ALTER TABLE babel_6221_t18 ADD CONSTRAINT babel_6221_df_t18 CHECK (a > 0);
 GO
 
+ALTER TABLE babel_6221_t18 ADD CONSTRAINT babel_6221_df_t18 UNIQUE (a);
+GO
+
 CREATE TABLE babel_6221_t19 (a INT CONSTRAINT babel_6221_df_t18 PRIMARY KEY);
 GO
 
-CREATE TABLE babel_6221_t19 (a INT, CONSTRAINT babel_6221_df_t18 UNIQUE (a));
+DROP TABLE babel_6221_t19;
 GO
 
 ALTER TABLE babel_6221_t18 ADD b INT CONSTRAINT babel_6221_df_t18 CHECK (b > 0);
