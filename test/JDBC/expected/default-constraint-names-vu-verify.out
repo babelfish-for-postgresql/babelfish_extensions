@@ -946,7 +946,7 @@ GO
 CREATE TABLE babel_6221_t20_a_rather_long_table_name_of_fifty_five_chars (a INT DEFAULT 1, b INT DEFAULT 2);
 GO
 
--- the second column's default first, by its generated name, while the first one still exists:
+-- the second column's default first, by its computed name, while the first one still exists:
 -- the lookup takes the named column, not the first match, and column 1 keeps its default
 DECLARE @n sys.sysname = (SELECT name FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_t20_a_rather_long_table_name_of_fifty_five_chars') AND parent_column_id = 2)
 EXEC('ALTER TABLE babel_6221_t20_a_rather_long_table_name_of_fifty_five_chars DROP CONSTRAINT ' + @n)
