@@ -1,0 +1,11 @@
+DROP VIEW sys_parameters_dep_vu_prepare_view
+GO
+
+DROP PROCEDURE sys_parameters_dep_vu_prepare_proc
+GO
+
+DROP FUNCTION sys_parameters_dep_vu_prepare_func
+GO
+
+DROP PROCEDURE sys_parameters_dep_vu_prepare_addTwo
+GO

@@ -277,6 +277,8 @@ sys_all_objects
 sys_all_objects-dep
 sys-all_parameters
 sys-all_parameters-dep
+sys-parameters
+sys-parameters-dep
 sys-all_sql_modules
 sys-all_sql_modules-dep
 sys-all_views

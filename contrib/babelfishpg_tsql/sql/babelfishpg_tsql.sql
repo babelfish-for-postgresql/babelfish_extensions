@@ -3967,7 +3967,9 @@ BEGIN
                         WHEN 3 THEN 4
                         ELSE v.column_type END
                      	AS smallint) AS [PARAMETER_TYPE],
-        	CAST (CASE v.type_name
+        	CAST (CASE
+			WHEN p.is_readonly = 1 THEN 30 -- table-valued parameter
+			ELSE CASE bt.type_name
 			WHEN 'int' THEN 8
                         WHEN 'nchar' THEN 10
                         WHEN 'char' THEN 3
@@ -3997,39 +3999,71 @@ BEGIN
 			WHEN 'binary' THEN 1
 			WHEN 'varbinary' THEN 21
 			WHEN 'image' THEN 7
-                        ELSE 0 END
+			WHEN 'uniqueidentifier' THEN 14
+			WHEN 'sql_variant' THEN 23
+			WHEN 'xml' THEN 25
+			WHEN 'timestamp' THEN 19
+			WHEN 'rowversion' THEN 19
+                        ELSE 0 END END
                 	AS smallint) AS [MANAGED_DATA_TYPE],
         	CAST (CASE 
-			WHEN v.type_name IN (N'nchar', N'nvarchar') AND p.max_length <> -1 THEN p.max_length / 2
-			WHEN v.type_name IN (N'char', N'varchar', N'binary', N'varbinary') AND p.max_length <> -1 THEN p.max_length
-			WHEN v.type_name IN (N'nvarchar', N'varchar', N'varbinary') AND p.max_length = -1 THEN 0
-                	WHEN v.type_name IN (N'text', N'image') THEN 2147483647
-                	WHEN v.type_name = 'ntext' THEN 1073741823
+			WHEN bt.type_name IN (N'nchar', N'nvarchar') AND p.max_length <> -1 THEN p.max_length / 2
+			WHEN bt.type_name IN (N'char', N'varchar', N'binary', N'varbinary', N'timestamp', N'rowversion') AND p.max_length <> -1 THEN p.max_length
+			WHEN bt.type_name IN (N'nvarchar', N'varchar', N'varbinary') AND p.max_length = -1 THEN 0
+                	WHEN bt.type_name IN (N'text', N'image') THEN 2147483647
+                	WHEN bt.type_name = 'ntext' THEN 1073741823
                 	ELSE NULL END 
 			AS INT) AS [CHARACTER_MAXIMUM_LENGTH],
         	CAST(CASE 
-			WHEN v.type_name IN (N'int', N'smallint', N'bigint', N'tinyint', N'float', N'real', N'decimal', N'numeric', N'money', N'smallmoney') 
-				THEN v.PRECISION
+			WHEN bt.type_name = N'float' THEN 15
+			WHEN bt.type_name = N'real' THEN 7
+			WHEN bt.type_name IN (N'int', N'smallint', N'bigint', N'tinyint', N'decimal', N'numeric', N'money', N'smallmoney') 
+				THEN COALESCE(p.precision, v.PRECISION)
 			ELSE NULL END 
 			AS smallint) AS [NUMERIC_PRECISION],
         	CAST(CASE 
-			WHEN v.type_name IN (N'decimal', N'numeric') THEN v.SCALE 
+			WHEN bt.type_name IN (N'decimal', N'numeric') THEN COALESCE(p.scale, v.SCALE)
 			ELSE NULL END 
 			AS smallint ) AS [NUMERIC_SCALE],
-        	CAST(NULL AS sys.nvarchar(128)) AS [TYPE_CATALOG_NAME],
-        	CAST(NULL AS sys.nvarchar(128)) AS [TYPE_SCHEMA_NAME],
-        	CAST(v.TYPE_NAME AS sys.nvarchar(128)) AS [TYPE_NAME],
+        	CAST(CASE WHEN p.is_readonly = 1 THEN DB_NAME() ELSE NULL END
+			AS sys.nvarchar(128)) AS [TYPE_CATALOG_NAME],
+        	CAST(CASE WHEN p.is_readonly = 1
+				THEN SCHEMA_NAME((SELECT t.schema_id FROM sys.types AS t WHERE t.user_type_id = p.user_type_id))
+			ELSE NULL END
+			AS sys.nvarchar(128)) AS [TYPE_SCHEMA_NAME],
+        	CAST(CASE
+			WHEN p.is_cursor_ref = 1 THEN 'int'
+			WHEN p.is_readonly = 1 THEN v.TYPE_NAME
+			WHEN v.TYPE_NAME = 'sysname' THEN bt.type_name
+			WHEN bt.type_name <> v.TYPE_NAME THEN NULL -- alias type
+			ELSE v.TYPE_NAME END
+			AS sys.nvarchar(128)) AS [TYPE_NAME],
         	CAST(NULL AS sys.nvarchar(128)) AS XML_CATALOGNAME,
         	CAST(NULL AS sys.nvarchar(128)) AS XML_SCHEMANAME,
         	CAST(NULL AS sys.nvarchar(128)) AS XML_SCHEMACOLLECTIONNAME,
         	CAST(CASE
-			WHEN v.type_name = 'datetime' THEN 3
-                    	WHEN v.type_name IN (N'datetime2', N'datetimeoffset', N'time') THEN 7
-			WHEN v.type_name IN (N'date', N'smalldatetime') THEN 0
+			WHEN bt.type_name = 'datetime' THEN 3
+                    	WHEN bt.type_name IN (N'datetime2', N'datetimeoffset', N'time')
+				THEN CASE WHEN tm.typmod >= 0 THEN tm.typmod -- declared scale
+					ELSE 7 END -- no scale declared: the T-SQL default
+			WHEN bt.type_name IN (N'date', N'smalldatetime') THEN 0
                     	ELSE NULL END AS int) AS [SS_DATETIME_PRECISION]
    	FROM sys.sp_sproc_columns_view v
    	LEFT OUTER JOIN sys.all_parameters AS p 
-	ON v.column_name = p.name AND p.object_id = object_id(PG_CATALOG.CONCAT(@procedure_schema, '.', @procedure_name))
+	ON (v.column_name = p.name OR (v.column_name = '@RETURN_VALUE' AND p.parameter_id = 0))
+	AND p.object_id = object_id(PG_CATALOG.CONCAT(@procedure_schema, '.', @procedure_name))
+	-- alias types are described by their base type (a CURSOR parameter's is int). sysname is
+	-- described as nvarchar(128), as in SQL Server, because sys.types lists it as a base type.
+	CROSS APPLY (SELECT CAST(CASE WHEN TYPE_NAME(p.system_type_id) = 'sysname' THEN 'nvarchar'
+		ELSE COALESCE(TYPE_NAME(p.system_type_id), v.type_name) END AS sys.sysname)) AS bt(type_name)
+	-- declared typmod (-1 when none was declared): an alias type's own, else the parameter's,
+	-- where the return value comes after the arguments
+	OUTER APPLY (SELECT CASE WHEN bt.type_name <> v.type_name
+			THEN (SELECT ut.typtypmod FROM pg_catalog.pg_type AS ut WHERE ut.oid = CAST(p.user_type_id AS oid))
+			ELSE (SELECT CAST(pg_catalog.json_array_element_text(
+				pg_catalog.json_extract_path(CAST(pr.probin AS pg_catalog.json), 'typmod_array'),
+				CASE WHEN p.parameter_id = 0 THEN pr.pronargs ELSE p.parameter_id - 1 END) AS INT)
+				FROM pg_catalog.pg_proc AS pr WHERE pr.oid = CAST(p.object_id AS oid)) END) AS tm(typmod)
    	WHERE (v.original_procedure_name = @procedure_name OR sys.babelfish_truncate_identifier(pg_catalog.lower(v.original_procedure_name)) = pg_catalog.lower(@procedure_name))
     	AND v.procedure_owner = @procedure_schema
 	AND (@parameter_name IS NULL OR column_name = @parameter_name)

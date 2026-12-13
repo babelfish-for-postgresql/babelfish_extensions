@@ -1,3 +1,4 @@
+-- sla 120000
 sp_procedure_params_100_managed NULL
 go
 
@@ -118,6 +119,23 @@ sp_procedure_params_100_managed @procedure_name = 'babel_3254_p5', @parameter_na
 go
 
 sp_procedure_params_100_managed @procedure_name = ''
+go
+
+-- table-valued parameter is reported as Structured with its type, decimal(10,3) keeps its precision
+sp_procedure_params_100_managed 'babel_3254_p8'
+go
+
+-- sysname as nvarchar(128), alias types by their base type, uniqueidentifier, xml, sql_variant, float, real,
+-- and a cursor parameter as int
+sp_procedure_params_100_managed 'babel_3254_p10'
+go
+
+-- SS_DATETIME_PRECISION is the declared scale, or 7 when none is declared, for alias types too
+sp_procedure_params_100_managed 'babel_3254_p11'
+go
+
+-- the return value keeps the declared precision and scale
+sp_procedure_params_100_managed 'babel_3254_f1'
 go
 
 -- reset the login password

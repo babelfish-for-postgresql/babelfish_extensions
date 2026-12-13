@@ -1,0 +1,271 @@
+-- tsql
+-- reset the login password
+ALTER LOGIN sys_parameters_vu_prepare_login WITH PASSWORD = '12345678'
+GO
+
+-- every column of every parameter of the test objects
+SELECT OBJECT_SCHEMA_NAME(p.object_id) AS sch, OBJECT_NAME(p.object_id) AS obj, p.name, p.parameter_id,
+       TYPE_NAME(p.user_type_id) AS type_name, p.max_length, p.precision, p.scale,
+       p.is_output, p.is_cursor_ref, p.has_default_value, p.is_xml_document, p.default_value,
+       p.xml_collection_id, p.is_readonly, p.is_nullable, p.encryption_type, p.encryption_type_desc,
+       p.encryption_algorithm_name, p.column_encryption_key_id, p.column_encryption_key_database_name
+FROM sys.parameters AS p
+WHERE OBJECT_NAME(p.object_id) LIKE 'sys_parameters_vu_prepare%'
+ORDER BY sch, obj, p.parameter_id
+GO
+~~START~~
+varchar#!#varchar#!#varchar#!#int#!#nvarchar#!#smallint#!#tinyint#!#tinyint#!#bit#!#bit#!#bit#!#bit#!#sql_variant#!#int#!#bit#!#bit#!#int#!#nvarchar#!#varchar#!#int#!#varchar
+dbo#!#sys_parameters_vu_prepare_cursor#!#@cur#!#1#!#int#!#4#!#10#!#0#!#1#!#1#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_cursor#!#@n#!#2#!#int#!#4#!#10#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_dates#!#@d1#!#1#!#date#!#3#!#10#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_dates#!#@d2#!#2#!#time#!#3#!#8#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_dates#!#@d3#!#3#!#time#!#4#!#12#!#3#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_dates#!#@d4#!#4#!#datetime2#!#6#!#19#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_dates#!#@d5#!#5#!#datetime2#!#7#!#24#!#4#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_dates#!#@d6#!#6#!#datetimeoffset#!#8#!#26#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_dates#!#@d7#!#7#!#datetimeoffset#!#10#!#32#!#5#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_dates#!#@d8#!#8#!#datetime#!#8#!#23#!#3#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_dates#!#@d9#!#9#!#smalldatetime#!#4#!#16#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_dates#!#@d10#!#10#!#uniqueidentifier#!#16#!#0#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_dates#!#@d11#!#11#!#sql_variant#!#8016#!#0#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_itvf#!#@i#!#1#!#int#!#4#!#10#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_itvf#!#@tvp#!#2#!#sys_parameters_vu_prepare_tt#!#-1#!#0#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#1#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_lobs#!#@t#!#1#!#text#!#16#!#0#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_lobs#!#@nt#!#2#!#ntext#!#16#!#0#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_lobs#!#@im#!#3#!#image#!#16#!#0#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_modes#!#@in#!#1#!#int#!#4#!#10#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_modes#!#@out#!#2#!#int#!#4#!#10#!#0#!#1#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_modes#!#@def#!#3#!#nvarchar#!#20#!#0#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_modes#!#@tvp#!#4#!#sys_parameters_vu_prepare_tt#!#-1#!#0#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#1#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_names#!#@mixedcase#!#1#!#int#!#4#!#10#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_names#!#@upper#!#2#!#int#!#4#!#10#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_numbers#!#@n1#!#1#!#tinyint#!#1#!#3#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_numbers#!#@n2#!#2#!#smallint#!#2#!#5#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_numbers#!#@n3#!#3#!#int#!#4#!#10#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_numbers#!#@n4#!#4#!#bigint#!#8#!#19#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_numbers#!#@n5#!#5#!#bit#!#1#!#1#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_numbers#!#@n6#!#6#!#decimal#!#5#!#1#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_numbers#!#@n7#!#7#!#decimal#!#17#!#38#!#38#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_numbers#!#@n8#!#8#!#decimal#!#9#!#18#!#4#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_numbers#!#@n9#!#9#!#numeric#!#9#!#18#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_numbers#!#@n10#!#10#!#numeric#!#9#!#10#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_numbers#!#@n11#!#11#!#float#!#8#!#53#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_numbers#!#@n12#!#12#!#real#!#4#!#24#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_numbers#!#@n13#!#13#!#float#!#8#!#53#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_numbers#!#@n14#!#14#!#real#!#4#!#24#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_numbers#!#@n15#!#15#!#money#!#8#!#19#!#4#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_numbers#!#@n16#!#16#!#smallmoney#!#4#!#10#!#4#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_numbers#!#@n17#!#17#!#decimal#!#9#!#18#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_same#!#@a_dbo#!#1#!#int#!#4#!#10#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_scalar#!##!#0#!#decimal#!#9#!#12#!#2#!#1#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_scalar#!#@i#!#1#!#int#!#4#!#10#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_scalar#!#@s#!#2#!#varchar#!#10#!#0#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_scalar_max#!##!#0#!#nvarchar#!#-1#!#0#!#0#!#1#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_strings#!#@c1#!#1#!#char#!#1#!#0#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_strings#!#@c2#!#2#!#char#!#8000#!#0#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_strings#!#@c3#!#3#!#varchar#!#1#!#0#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_strings#!#@c4#!#4#!#varchar#!#8000#!#0#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_strings#!#@c5#!#5#!#varchar#!#-1#!#0#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_strings#!#@c6#!#6#!#nchar#!#2#!#0#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_strings#!#@c7#!#7#!#nchar#!#8000#!#0#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_strings#!#@c8#!#8#!#nvarchar#!#2#!#0#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_strings#!#@c9#!#9#!#nvarchar#!#8000#!#0#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_strings#!#@c10#!#10#!#nvarchar#!#-1#!#0#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_strings#!#@c11#!#11#!#binary#!#1#!#0#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_strings#!#@c12#!#12#!#binary#!#8000#!#0#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_strings#!#@c13#!#13#!#varbinary#!#1#!#0#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_strings#!#@c14#!#14#!#varbinary#!#8000#!#0#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_strings#!#@c15#!#15#!#varbinary#!#-1#!#0#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_strings#!#@c16#!#16#!#sysname#!#256#!#0#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_strings#!#@c17#!#17#!#sys_parameters_vu_prepare_ud#!#20#!#0#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_strings#!#@c18#!#18#!#xml#!#-1#!#0#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_strings#!#@c19#!#19#!#char#!#1#!#0#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_strings#!#@c20#!#20#!#varchar#!#1#!#0#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_strings#!#@c21#!#21#!#nvarchar#!#2#!#0#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_tvf#!#@i#!#1#!#int#!#4#!#10#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_tvf#!#@s#!#2#!#nvarchar#!#10#!#0#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+dbo#!#sys_parameters_vu_prepare_with space#!#@a#!#1#!#int#!#4#!#10#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+sys_parameters_vu_prepare_sch#!#sys_parameters_vu_prepare_same#!#@b_sch#!#1#!#int#!#4#!#10#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+sys_parameters_vu_prepare_sch#!#sys_parameters_vu_prepare_same#!#@c_sch#!#2#!#bigint#!#8#!#19#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+~~END~~
+
+
+-- a procedure without parameters has no rows
+SELECT COUNT(*) AS noparams_rows
+FROM sys.parameters AS p
+WHERE p.object_id = OBJECT_ID('sys_parameters_vu_prepare_noparams')
+GO
+~~START~~
+int
+0
+~~END~~
+
+
+-- lookup used by ORMs, as a batch and through sp_executesql
+DECLARE @Name NVARCHAR(256) = N'dbo.sys_parameters_vu_prepare_modes'
+SELECT ParameterName = p.name, TypeName = t.name, IsOutput = p.is_output
+FROM sys.parameters AS p
+LEFT JOIN sys.types AS t ON (p.user_type_id = t.user_type_id)
+WHERE p.object_id = OBJECT_ID(@Name)
+ORDER BY ParameterName
+GO
+~~START~~
+varchar#!#varchar#!#bit
+@def#!#nvarchar#!#0
+@in#!#int#!#0
+@out#!#int#!#1
+@tvp#!#sys_parameters_vu_prepare_tt#!#0
+~~END~~
+
+
+EXEC sp_executesql N'SELECT ParameterName = p.name, TypeName = t.name, IsOutput = p.is_output
+FROM sys.parameters AS p
+LEFT JOIN sys.types AS t ON (p.user_type_id = t.user_type_id)
+WHERE p.object_id = OBJECT_ID(@Name)
+ORDER BY ParameterName', N'@Name NVARCHAR(256)', @Name = N'sys_parameters_vu_prepare_sch.sys_parameters_vu_prepare_same'
+GO
+~~START~~
+varchar#!#varchar#!#bit
+@b_sch#!#int#!#0
+@c_sch#!#bigint#!#0
+~~END~~
+
+
+-- object name forms
+SELECT v.k, v.form, COUNT(p.object_id) AS rows_found
+FROM (VALUES (1, 'sys_parameters_vu_prepare_modes'), (2, 'dbo.sys_parameters_vu_prepare_modes'),
+             (3, '[dbo].[sys_parameters_vu_prepare_modes]'), (4, '"dbo"."sys_parameters_vu_prepare_modes"'),
+             (5, 'DBO.SYS_PARAMETERS_VU_PREPARE_MODES'), (6, '[dbo].[sys_parameters_vu_prepare_with space]'),
+             (7, 'sys_parameters_vu_prepare_sch.sys_parameters_vu_prepare_same'),
+             (8, 'sys_parameters_vu_prepare_same'), (9, 'dbo.sys_parameters_vu_prepare_no_such_object')) AS v(k, form)
+LEFT JOIN sys.parameters AS p ON p.object_id = OBJECT_ID(v.form)
+GROUP BY v.k, v.form
+ORDER BY v.k
+GO
+~~START~~
+int#!#varchar#!#int
+1#!#sys_parameters_vu_prepare_modes#!#4
+2#!#dbo.sys_parameters_vu_prepare_modes#!#4
+3#!#[dbo].[sys_parameters_vu_prepare_modes]#!#4
+4#!#"dbo"."sys_parameters_vu_prepare_modes"#!#4
+5#!#DBO.SYS_PARAMETERS_VU_PREPARE_MODES#!#4
+6#!#[dbo].[sys_parameters_vu_prepare_with space]#!#1
+7#!#sys_parameters_vu_prepare_sch.sys_parameters_vu_prepare_same#!#2
+8#!#sys_parameters_vu_prepare_same#!#1
+9#!#dbo.sys_parameters_vu_prepare_no_such_object#!#0
+~~END~~
+
+
+-- user rows are the same rows in sys.all_parameters
+SELECT
+    (SELECT COUNT(*) FROM sys.parameters AS p
+     WHERE OBJECT_NAME(p.object_id) LIKE 'sys_parameters_vu_prepare%') AS user_rows,
+    (SELECT COUNT(*) FROM sys.all_parameters AS a
+     WHERE OBJECT_NAME(a.object_id) LIKE 'sys_parameters_vu_prepare%') AS all_rows
+GO
+~~START~~
+int#!#int
+72#!#72
+~~END~~
+
+
+SELECT COUNT(*) AS rows_differing_from_all_parameters
+FROM (SELECT p.object_id, p.parameter_id, p.name, p.max_length, p.precision, p.scale,
+             p.is_output, p.is_readonly, p.is_cursor_ref
+      FROM sys.parameters AS p WHERE OBJECT_NAME(p.object_id) LIKE 'sys_parameters_vu_prepare%'
+      EXCEPT
+      SELECT a.object_id, a.parameter_id, a.name, a.max_length, a.precision, a.scale,
+             a.is_output, a.is_readonly, a.is_cursor_ref
+      FROM sys.all_parameters AS a WHERE OBJECT_NAME(a.object_id) LIKE 'sys_parameters_vu_prepare%') AS x
+GO
+~~START~~
+int
+0
+~~END~~
+
+
+-- system procedures are in sys.all_parameters but not in sys.parameters
+SELECT
+    (SELECT COUNT(*) FROM sys.parameters AS p
+     WHERE p.object_id IN (OBJECT_ID('sys.sp_sproc_columns'), OBJECT_ID('sys.sp_columns'), OBJECT_ID('sys.sp_tables'))) AS user_rows,
+    (SELECT COUNT(*) FROM sys.all_parameters AS a
+     WHERE a.object_id IN (OBJECT_ID('sys.sp_sproc_columns'), OBJECT_ID('sys.sp_columns'), OBJECT_ID('sys.sp_tables'))) AS all_rows
+GO
+~~START~~
+int#!#int
+0#!#18
+~~END~~
+
+
+-- joins, CTE, GROUP BY, CASE and a window function over the view
+WITH c AS (SELECT p.object_id, p.is_output FROM sys.parameters AS p)
+SELECT o.name, COUNT(*) AS n, SUM(CASE WHEN c.is_output = 1 THEN 1 ELSE 0 END) AS n_out
+FROM c INNER JOIN sys.objects AS o ON o.object_id = c.object_id
+WHERE o.name IN ('sys_parameters_vu_prepare_modes', 'sys_parameters_vu_prepare_scalar', 'sys_parameters_vu_prepare_tvf')
+GROUP BY o.name
+ORDER BY o.name
+GO
+~~START~~
+varchar#!#int#!#int
+sys_parameters_vu_prepare_modes#!#4#!#1
+sys_parameters_vu_prepare_scalar#!#3#!#1
+sys_parameters_vu_prepare_tvf#!#2#!#0
+~~END~~
+
+
+SELECT p.name, ROW_NUMBER() OVER (ORDER BY p.parameter_id DESC) AS rn
+FROM sys.parameters AS p INNER JOIN sys.procedures AS pr ON pr.object_id = p.object_id
+WHERE pr.name = 'sys_parameters_vu_prepare_modes'
+ORDER BY rn
+GO
+~~START~~
+varchar#!#bigint
+@tvp#!#1
+@def#!#2
+@out#!#3
+@in#!#4
+~~END~~
+
+
+-- another database sees only its own user objects
+USE tempdb
+GO
+
+SELECT COUNT(*) AS test_rows_in_tempdb
+FROM sys.parameters AS p
+WHERE OBJECT_NAME(p.object_id) LIKE 'sys_parameters_vu_prepare%'
+GO
+~~START~~
+int
+0
+~~END~~
+
+
+USE master
+GO
+
+-- tsql user=sys_parameters_vu_prepare_login password=12345678
+-- a user sees parameters only of objects it has a permission on
+SELECT OBJECT_NAME(p.object_id) AS obj, p.name
+FROM sys.parameters AS p
+WHERE OBJECT_NAME(p.object_id) LIKE 'sys_parameters_vu_prepare%'
+ORDER BY obj, p.parameter_id
+GO
+~~START~~
+varchar#!#varchar
+sys_parameters_vu_prepare_modes#!#@in
+sys_parameters_vu_prepare_modes#!#@out
+sys_parameters_vu_prepare_modes#!#@def
+sys_parameters_vu_prepare_modes#!#@tvp
+~~END~~
+
+
+SELECT COUNT(*) AS visible_in_all_parameters
+FROM sys.all_parameters AS a
+WHERE OBJECT_NAME(a.object_id) LIKE 'sys_parameters_vu_prepare%'
+GO
+~~START~~
+int
+4
+~~END~~
+
