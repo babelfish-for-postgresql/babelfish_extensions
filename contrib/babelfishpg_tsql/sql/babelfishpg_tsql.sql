@@ -827,10 +827,10 @@ LANGUAGE 'pltsql';
 -- TODO: Remove information_schema references
 CREATE OR REPLACE VIEW sys.spt_columns_view_managed AS
 SELECT
-    o.object_id                     AS OBJECT_ID,
+    c.object_id                     AS OBJECT_ID,
     isc."TABLE_CATALOG"::information_schema.sql_identifier               AS TABLE_CATALOG,
     isc."TABLE_SCHEMA"::information_schema.sql_identifier                AS TABLE_SCHEMA,
-    o.name                          AS TABLE_NAME,
+    CAST(o.relname AS sys.sysname)  AS TABLE_NAME,
     c.name                          AS COLUMN_NAME,
     isc."ORDINAL_POSITION"::information_schema.cardinal_number           AS ORDINAL_POSITION,
     isc."COLUMN_DEFAULT"::information_schema.character_data              AS COLUMN_DEFAULT,
@@ -868,17 +868,24 @@ SELECT
     c.is_column_set                 AS IS_COLUMN_SET,
     c.is_filestream                 AS IS_FILESTREAM
 FROM
-    sys.objects o JOIN sys.columns c ON
-        (
-            c.object_id = o.object_id and
-            o.type in ('U', 'V')  -- limit columns to tables and views
-        )
+    -- The WHERE filters keep the same tables and views as sys.tables and sys.views.
+    sys.columns c JOIN pg_catalog.pg_class o ON o.oid = c.object_id
     LEFT JOIN information_schema_tsql.columns_internal isc ON
         (
-            o.object_id = isc."TABLE_OID" AND
+            c.object_id = isc."TABLE_OID" AND
             c.name = isc."COLUMN_NAME"
         )
-    WHERE CAST("COLUMN_NAME" AS sys.nvarchar(128)) NOT IN ('cmin', 'cmax', 'xmin', 'xmax', 'ctid', 'tableoid');
+    WHERE CAST("COLUMN_NAME" AS sys.nvarchar(128)) NOT IN ('cmin', 'cmax', 'xmin', 'xmax', 'ctid', 'tableoid')
+    AND o.relkind IN ('r', 'p', 'v')
+    AND NOT o.relispartition
+    AND o.relnamespace <> 'sys'::regnamespace
+    AND pg_catalog.has_table_privilege(o.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,TRIGGER')
+    -- sys.tables leaves out the tables behind table types, and sys.views leaves
+    -- out the shipped views that are not in the sys schema.
+    AND o.oid NOT IN (SELECT tt.typrelid FROM sys.table_types_internal tt)
+    AND (o.relkind <> 'v' OR
+         (o.relname::text, o.relnamespace) NOT IN
+            (SELECT nis.name, nis.schemaid FROM sys.shipped_objects_not_in_sys nis WHERE nis.type = 'V'));
 GRANT SELECT ON sys.spt_columns_view_managed TO PUBLIC;
 
 CREATE FUNCTION sys.sp_columns_managed_internal(
