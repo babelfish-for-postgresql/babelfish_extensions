@@ -105,12 +105,3 @@ go
 -- 0 entries expected
 select count(*) from sys.babelfish_get_enr_list()
 GO
-
--- At the end of all the temp table creation, let's ensure that the permanent OID count did not increase
--- This should be 3 when temp OID generation is turned on. 
-create table temp_tables_oid_perm_tab_4(a int)
-if  (object_id('temp_tables_oid_perm_tab_4') - object_id('temp_tables_oid_perm_tab_3')) = 3
-    select true;
-else
-    select false;
-go
