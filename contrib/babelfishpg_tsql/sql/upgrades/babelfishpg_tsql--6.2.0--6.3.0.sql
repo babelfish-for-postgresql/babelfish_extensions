@@ -6123,10 +6123,17 @@ ALTER VIEW sys.spt_columns_view_managed RENAME TO spt_columns_view_managed_depre
 
 CREATE VIEW sys.spt_columns_view_managed AS
 SELECT
-    o.object_id                     AS OBJECT_ID,
+    c.object_id                     AS OBJECT_ID,
     CAST(isc."TABLE_CATALOG" AS sys.sysname) COLLATE "C"               AS TABLE_CATALOG,
     CAST(isc."TABLE_SCHEMA" AS sys.sysname) COLLATE "C"                AS TABLE_SCHEMA,
-    o.name                          AS TABLE_NAME,
+    CAST(COALESCE(
+        CASE WHEN pg_catalog.octet_length(o.relname) >= 60 THEN
+            (SELECT pg_catalog.lower(pg_catalog.substring(opt, 23) COLLATE "C")
+             FROM pg_catalog.unnest(o.reloptions) opt
+             WHERE opt LIKE 'bbf_original_rel_name=%'
+             LIMIT 1)
+        END,
+        o.relname::text) AS sys.sysname)                                 AS TABLE_NAME,
     c.name                          AS COLUMN_NAME,
     isc."ORDINAL_POSITION"::information_schema.cardinal_number           AS ORDINAL_POSITION,
     isc."COLUMN_DEFAULT"::information_schema.character_data              AS COLUMN_DEFAULT,
@@ -6164,17 +6171,24 @@ SELECT
     c.is_column_set                 AS IS_COLUMN_SET,
     c.is_filestream                 AS IS_FILESTREAM
 FROM
-    sys.objects o JOIN sys.columns c ON
-        (
-            c.object_id = o.object_id and
-            o.type in ('U', 'V')  -- limit columns to tables and views
-        )
+    -- The WHERE filters keep the same tables and views as sys.tables and sys.views.
+    sys.columns c JOIN pg_catalog.pg_class o ON o.oid = c.object_id
     LEFT JOIN information_schema_tsql.columns_internal isc ON
         (
-            o.object_id = isc."TABLE_OID" AND
+            c.object_id = isc."TABLE_OID" AND
             c.name = isc."COLUMN_NAME"
         )
-    WHERE CAST("COLUMN_NAME" AS sys.nvarchar(128)) NOT IN ('cmin', 'cmax', 'xmin', 'xmax', 'ctid', 'tableoid');
+    WHERE CAST("COLUMN_NAME" AS sys.nvarchar(128)) NOT IN ('cmin', 'cmax', 'xmin', 'xmax', 'ctid', 'tableoid')
+    AND o.relkind IN ('r', 'p', 'v')
+    AND NOT o.relispartition
+    AND o.relnamespace <> 'sys'::regnamespace
+    AND pg_catalog.has_table_privilege(o.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,TRIGGER')
+    -- sys.tables leaves out the tables behind table types, and sys.views leaves
+    -- out the shipped views that are not in the sys schema.
+    AND o.oid NOT IN (SELECT tt.typrelid FROM sys.table_types_internal tt)
+    AND (o.relkind <> 'v' OR
+         (o.relname::text, o.relnamespace) NOT IN
+            (SELECT nis.name, nis.schemaid FROM sys.shipped_objects_not_in_sys nis WHERE nis.type = 'V'));
 GRANT SELECT ON sys.spt_columns_view_managed TO PUBLIC;
 
 -- has_perms_by_name: resolve long schema and column names
