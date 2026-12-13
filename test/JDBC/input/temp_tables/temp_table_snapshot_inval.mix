@@ -1,0 +1,84 @@
+-- Catalog changes for T-SQL temp tables and table variables are kept in ENR,
+-- not in the catalog heap, so they must not produce snapshot invalidation
+-- messages.  Check the invalidation messages in the WAL with pg_walinspect:
+-- commit records, and the Standby invalidation records written for commits
+-- without an XID.  A regular table is the control.
+-- psql
+CREATE EXTENSION IF NOT EXISTS pg_walinspect;
+GO
+CREATE TABLE public.temp_table_snapshot_inval_lsn (k TEXT, lsn PG_LSN);
+GO
+INSERT INTO public.temp_table_snapshot_inval_lsn VALUES ('enr_start', pg_current_wal_insert_lsn());
+GO
+
+-- tsql
+BEGIN TRAN
+DECLARE @t TABLE (a INT PRIMARY KEY, b VARCHAR(10))
+INSERT INTO @t VALUES (1, 'x')
+CREATE TABLE #temp_table_snapshot_inval_t1 (a INT PRIMARY KEY, b VARCHAR(10))
+INSERT INTO #temp_table_snapshot_inval_t1 VALUES (1, 'x')
+DROP TABLE #temp_table_snapshot_inval_t1
+COMMIT
+GO
+CREATE TABLE #temp_table_snapshot_inval_t2 (a INT, b VARCHAR(10))
+GO
+ALTER TABLE #temp_table_snapshot_inval_t2 ADD c INT
+GO
+DROP TABLE #temp_table_snapshot_inval_t2
+GO
+-- rollback to a savepoint replays the ENR changes in reverse
+BEGIN TRAN
+CREATE TABLE #temp_table_snapshot_inval_t4 (a INT PRIMARY KEY)
+SAVE TRAN temp_table_snapshot_inval_sp
+CREATE TABLE #temp_table_snapshot_inval_t5 (a INT)
+ALTER TABLE #temp_table_snapshot_inval_t4 ADD b INT
+ROLLBACK TRAN temp_table_snapshot_inval_sp
+COMMIT
+GO
+INSERT INTO #temp_table_snapshot_inval_t4 VALUES (1)
+SELECT * FROM #temp_table_snapshot_inval_t4
+SELECT CASE WHEN OBJECT_ID('tempdb..#temp_table_snapshot_inval_t5') IS NULL THEN 'dropped' ELSE 'exists' END AS t5
+GO
+DROP TABLE #temp_table_snapshot_inval_t4
+GO
+-- full rollback
+BEGIN TRAN
+CREATE TABLE #temp_table_snapshot_inval_t6 (a INT)
+DECLARE @t TABLE (a INT)
+ROLLBACK
+GO
+SELECT CASE WHEN OBJECT_ID('tempdb..#temp_table_snapshot_inval_t6') IS NULL THEN 'dropped' ELSE 'exists' END AS t6
+GO
+
+-- psql
+INSERT INTO public.temp_table_snapshot_inval_lsn VALUES ('enr_end', pg_current_wal_insert_lsn());
+GO
+
+-- tsql
+CREATE TABLE temp_table_snapshot_inval_t3 (a INT PRIMARY KEY, b VARCHAR(10))
+GO
+DROP TABLE temp_table_snapshot_inval_t3
+GO
+
+-- psql
+INSERT INTO public.temp_table_snapshot_inval_lsn VALUES ('regular_end', pg_current_wal_insert_lsn());
+GO
+-- temp tables: commit records carry invalidation messages, but no snapshot ones
+SELECT sum(regexp_count(description, 'catcache')) > 0 AS has_catcache_msgs,
+       coalesce(sum(regexp_count(description, 'snapshot [0-9]+')), 0) AS snapshot_msgs
+FROM pg_get_wal_records_info(
+    (SELECT lsn FROM public.temp_table_snapshot_inval_lsn WHERE k = 'enr_start'),
+    (SELECT lsn FROM public.temp_table_snapshot_inval_lsn WHERE k = 'enr_end'))
+WHERE resource_manager IN ('Transaction', 'Standby');
+GO
+-- regular table: pg_depend changes produce snapshot messages
+SELECT sum(regexp_count(description, 'snapshot 2608')) > 0 AS has_pg_depend_snapshot_msgs
+FROM pg_get_wal_records_info(
+    (SELECT lsn FROM public.temp_table_snapshot_inval_lsn WHERE k = 'enr_end'),
+    (SELECT lsn FROM public.temp_table_snapshot_inval_lsn WHERE k = 'regular_end'))
+WHERE resource_manager IN ('Transaction', 'Standby');
+GO
+DROP TABLE public.temp_table_snapshot_inval_lsn;
+GO
+DROP EXTENSION pg_walinspect;
+GO
