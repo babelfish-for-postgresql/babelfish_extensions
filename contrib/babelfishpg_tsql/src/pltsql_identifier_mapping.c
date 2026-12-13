@@ -144,14 +144,14 @@ insert_bbf_ident_mapping(const char *truncated_name,
 	NameData	parent_namedata;
 
 	/*
-	 * Except for DEFAULT rows (column name -> DEFAULT name, written only by
-	 * insert_default_constraint_row), the catalog only tracks identifiers
-	 * that were physically truncated because they exceeded NAMEDATALEN;
-	 * callers gate on the original name's length before calling. As a safety
-	 * net, skip when original_name is NULL or already equal to the stored
-	 * physical (truncated/downcased) name so we never insert a redundant
-	 * self-mapping. A DEFAULT may have its column's name, so that skip does
-	 * not apply to it.
+	 * Except for DEFAULT rows (column name -> DEFAULT name, written by the
+	 * DEFAULT name functions at the end of this file), the catalog only
+	 * tracks identifiers that were physically truncated because they exceeded
+	 * NAMEDATALEN; callers gate on the original name's length before calling.
+	 * As a safety net, skip when original_name is NULL or already equal to
+	 * the stored physical (truncated/downcased) name so we never insert a
+	 * redundant self-mapping. A DEFAULT may have its column's name, so that
+	 * skip does not apply to it.
 	 */
 	if (original_name == NULL ||
 		(objtype != BBF_IDENT_DEFAULT &&
@@ -2040,6 +2040,7 @@ static Oid
 lookup_system_default_oid(const char *key, Oid nspoid, Oid user_id)
 {
 	size_t		keylen = strlen(key);
+	size_t		prefixlen;
 	Relation	adrel;
 	SysScanDesc scan;
 	HeapTuple	tup;
@@ -2075,14 +2076,35 @@ lookup_system_default_oid(const char *key, Oid nspoid, Oid user_id)
 		return (Oid) oid;
 	}
 
+	/*
+	 * The key starts with "df_" and at least 25 bytes of the table name
+	 * downcased (sys.tables shows a long name's original, whose physical name
+	 * keeps at least 28 of its bytes), so only tables of nspoid whose name
+	 * starts that way are tried, before any name is built.
+	 */
+	prefixlen = Min(keylen - TRUNCATED_NAME_HASH_LEN - 3, 24);
+
 	adrel = table_open(AttrDefaultRelationId, AccessShareLock);
 	scan = systable_beginscan(adrel, InvalidOid, false, NULL, 0, NULL);
 	while (!OidIsValid(result) && HeapTupleIsValid(tup = systable_getnext(scan)))
 	{
 		Form_pg_attrdef ad = (Form_pg_attrdef) GETSTRUCT(tup);
+		HeapTuple	reltup;
+		bool		candidate;
 		char	   *att;
 
-		if (get_rel_namespace(ad->adrelid) != nspoid ||
+		reltup = SearchSysCache1(RELOID, ObjectIdGetDatum(ad->adrelid));
+		if (!HeapTupleIsValid(reltup))
+			continue;
+		{
+			Form_pg_class rel = (Form_pg_class) GETSTRUCT(reltup);
+
+			candidate = rel->relnamespace == nspoid &&
+				strlen(NameStr(rel->relname)) >= prefixlen &&
+				pg_strncasecmp(NameStr(rel->relname), key + 3, prefixlen) == 0;
+		}
+		ReleaseSysCache(reltup);
+		if (!candidate ||
 			pg_class_aclcheck(ad->adrelid, user_id, ACL_SELECT) != ACLCHECK_OK)
 			continue;
 		att = system_default_name_matches(ad->adrelid, ad->oid, ad->adnum,
@@ -2368,8 +2390,8 @@ mapping_writable(Oid classId, Oid objectId)
 }
 
 /*
- * object_access_hook, OAT_DROP: forget the DEFAULT names (and their long
- * original names) of a dropped table, column or DEFAULT, from either endpoint
+ * object_access_hook, OAT_DROP: forget the DEFAULT names of a dropped
+ * table, column or DEFAULT, from either endpoint
  * and whatever the route (DROP TABLE, DROP COLUMN, DROP DEFAULT, DROP OWNED
  * BY, DROP SCHEMA/TYPE/FUNCTION/EXTENSION ... CASCADE). The column case
  * covers a named DEFAULT NULL, which has no pg_attrdef row. The rows are
