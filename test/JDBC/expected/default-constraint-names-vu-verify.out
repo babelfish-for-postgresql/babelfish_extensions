@@ -10,14 +10,13 @@ varchar#!#varchar#!#nvarchar
 babel_6221_vu_t1#!#a#!#babel_6221_vu_df1
 babel_6221_vu_t1#!#b#!#babel_6221_vu_df2
 babel_6221_vu_t2#!#c#!#babel_6221_vu_df3
-babel_6221_vu_t3#!#a#!#babel_6221_vu_a_very_long_defau961e63fca331212bc2bb0ba97029513e
-babel_6221_vu_t3#!#babel_6221_vu_a_very_long_defau961e63fca331212bc2bb0ba97029513e#!#Babel_6221_Vu_A_Very_Long_Default_Constraint_Name_Exceeding_Sixty_Three_Bytes
+babel_6221_vu_t3#!#a#!#babel_6221_vu_a_very_long_default_constraint_name_exceeding_sixty_three_bytes
 babel_6221_vu_t4_renamed#!#a_renamed#!#babel_6221_vu_df5
 ~~END~~
 
 
--- and still taken
-CREATE TABLE babel_6221_vu_dup (x INT CONSTRAINT babel_6221_vu_df1 DEFAULT 1)
+-- and still taken within their table
+ALTER TABLE babel_6221_vu_t1 ADD x INT CONSTRAINT babel_6221_vu_df1 DEFAULT 1
 GO
 ~~ERROR (Code: 2714)~~
 
@@ -263,7 +262,7 @@ GO
 CREATE TABLE babel_6221_vu_db (a INT CONSTRAINT babel_6221_vu_dbdf DEFAULT 2)
 GO
 
-CREATE TABLE babel_6221_vu_db2 (a INT CONSTRAINT babel_6221_vu_dbdf DEFAULT 3)
+ALTER TABLE babel_6221_vu_db ADD c INT CONSTRAINT babel_6221_vu_dbdf DEFAULT 3
 GO
 ~~ERROR (Code: 2714)~~
 
@@ -313,7 +312,7 @@ found#!#found
 ~~END~~
 
 
-CREATE TABLE babel_6221_vu_db2 (a INT CONSTRAINT babel_6221_vu_dbdf DEFAULT 6)
+ALTER TABLE babel_6221_vu_db ADD c INT CONSTRAINT babel_6221_vu_dbdf DEFAULT 6
 GO
 ~~ERROR (Code: 2714)~~
 
@@ -461,7 +460,7 @@ GO
 
 
 -- tsql user=babel_6221_vu_l2 password=12345678
-ALTER TABLE dbo.babel_6221_vu_p2 ADD CONSTRAINT babel_6221_vu_pdf DEFAULT 2 FOR x
+ALTER TABLE dbo.babel_6221_vu_p ADD CONSTRAINT babel_6221_vu_pdf DEFAULT 2 FOR b
 GO
 ~~ERROR (Code: 2714)~~
 
@@ -614,7 +613,8 @@ GO
 ~~ERROR (Message: constraint "babel_6221_df_t4" of relation "babel_6221_mytab" does not exist)~~
 
 
--- DEFAULT names are unique within a schema, as in T-SQL (Msg 2714)
+-- DEFAULT names are unique within a table (Msg 2714), as Babelfish checks the
+-- other constraint kinds
 CREATE TABLE babel_6221_t6 (a INT CONSTRAINT babel_6221_df_t6 DEFAULT 1, b INT, CONSTRAINT babel_6221_chk_t6 CHECK (a > 0));
 GO
 
@@ -634,13 +634,12 @@ GO
 ~~ERROR (Message: There is already an object named 'babel_6221_chk_t6' in the database.)~~
 
 
--- ... against a DEFAULT of another table of the schema
+-- ... but another table of the schema may use the name
 CREATE TABLE babel_6221_t7 (x INT CONSTRAINT babel_6221_df_t6 DEFAULT 1);
 GO
-~~ERROR (Code: 2714)~~
 
-~~ERROR (Message: There is already an object named 'babel_6221_df_t6' in the database.)~~
-
+DROP TABLE babel_6221_t7;
+GO
 
 -- ... within one CREATE TABLE
 CREATE TABLE babel_6221_t7 (x INT CONSTRAINT babel_6221_df_t7 DEFAULT 1, y INT CONSTRAINT babel_6221_df_t7 DEFAULT 2);
@@ -911,7 +910,8 @@ int
 ~~END~~
 
 
--- a CHECK, PRIMARY KEY, UNIQUE or FOREIGN KEY may not take the name of a DEFAULT of the schema either
+-- a CHECK, PRIMARY KEY, UNIQUE or FOREIGN KEY may not take the name of a DEFAULT of its table either;
+-- another table may
 CREATE TABLE babel_6221_t18 (a INT CONSTRAINT babel_6221_df_t18 DEFAULT 1);
 GO
 
@@ -922,19 +922,18 @@ GO
 ~~ERROR (Message: There is already an object named 'babel_6221_df_t18' in the database.)~~
 
 
+ALTER TABLE babel_6221_t18 ADD CONSTRAINT babel_6221_df_t18 UNIQUE (a);
+GO
+~~ERROR (Code: 2714)~~
+
+~~ERROR (Message: There is already an object named 'babel_6221_df_t18' in the database.)~~
+
+
 CREATE TABLE babel_6221_t19 (a INT CONSTRAINT babel_6221_df_t18 PRIMARY KEY);
 GO
-~~ERROR (Code: 2714)~~
 
-~~ERROR (Message: There is already an object named 'babel_6221_df_t18' in the database.)~~
-
-
-CREATE TABLE babel_6221_t19 (a INT, CONSTRAINT babel_6221_df_t18 UNIQUE (a));
+DROP TABLE babel_6221_t19;
 GO
-~~ERROR (Code: 2714)~~
-
-~~ERROR (Message: There is already an object named 'babel_6221_df_t18' in the database.)~~
-
 
 ALTER TABLE babel_6221_t18 ADD b INT CONSTRAINT babel_6221_df_t18 CHECK (b > 0);
 GO

@@ -3234,7 +3234,7 @@ validateUserAndRole(char *name)
 
 /*
  * Reject a constraint name used twice in one ALTER TABLE when one of them is
- * a DEFAULT; the schema-wide checks only see existing objects.
+ * a DEFAULT; the table checks only see existing objects.
  */
 static void
 check_statement_default_names(AlterTableStmt *atstmt, List *default_names)
@@ -3369,29 +3369,6 @@ reject_rowversion_default(Constraint *c, const char *rowversion_column_name)
 }
 
 /*
- * Can this ALTER TABLE add or re-create a column default? After
- * rewrite_default_constraint_cmds only ADD COLUMN and SET/DROP DEFAULT add
- * one (ADD CONSTRAINT ... DEFAULT ... FOR is SET DEFAULT by then); ALTER
- * COLUMN ... TYPE re-creates the column's default with a new OID. Looked at
- * before the ALTER runs.
- */
-static bool
-alter_table_may_add_default(AlterTableStmt *atstmt)
-{
-	ListCell   *lc;
-
-	foreach(lc, atstmt->cmds)
-	{
-		AlterTableCmd *cmd = (AlterTableCmd *) lfirst(lc);
-
-		if (cmd->subtype == AT_AddColumn || cmd->subtype == AT_ColumnDefault ||
-			cmd->subtype == AT_AlterColumnType)
-			return true;
-	}
-	return false;
-}
-
-/*
  * rewrite_default_constraint_cmds
  *
  * PostgreSQL has no named column defaults. Turn ADD CONSTRAINT <n> DEFAULT
@@ -3408,7 +3385,6 @@ rewrite_default_constraint_cmds(AlterTableStmt *atstmt, const char *queryString)
 	List	   *default_locs = NIL; /* their CONSTRAINT keyword offsets */
 	bool		relevant = false;
 	int			i;
-	int			loc;
 
 	if (babelfish_dump_restore || atstmt->objtype != OBJECT_TABLE)
 		return;
@@ -3507,14 +3483,10 @@ rewrite_default_constraint_cmds(AlterTableStmt *atstmt, const char *queryString)
 						if (!IsA(c, Constraint) || c->conname == NULL)
 							continue;
 						if (c->contype == CONSTR_DEFAULT)
-						{
-							store_default_constraint_name(relid,
-														  col, c->conname);
-							store_default_constraint_original_name(relid,
-																   c->conname,
-																   c->location,
-																   queryString);
-						}
+							store_default_constraint_name(relid, col,
+														  c->conname,
+														  c->location,
+														  queryString);
 						else
 							check_constraint_name_not_default(relid,
 															  c->conname);
@@ -3525,10 +3497,10 @@ rewrite_default_constraint_cmds(AlterTableStmt *atstmt, const char *queryString)
 				if (default_name)
 				{
 					store_default_constraint_name(relid, cmd->name,
-												  default_name);
-					loc = list_nth_int(default_locs, i - 1);
-					store_default_constraint_original_name(relid, default_name,
-														   loc, queryString);
+												  default_name,
+												  list_nth_int(default_locs,
+															   i - 1),
+												  queryString);
 				}
 				else if (cmd->name && cmd->def)
 				{
@@ -3796,42 +3768,6 @@ store_alter_table_constraint_original_names(AlterTableStmt *atstmt,
 	pfree((char *) phys_relname);
 
 	return dispatched;
-}
-
-/*
- * Run a T-SQL ALTER TABLE: store long constraint names (the helper runs the
- * statement itself for UNIQUE/PRIMARY KEY), and then store the generated
- * names of the defaults the ALTER added (store_generated_default_names
- * skips a restore and relations that are not tables).
- */
-static void
-tsql_alter_table_with_default_names(AlterTableStmt *atstmt,
-									PlannedStmt *pstmt,
-									const char *queryString,
-									bool readOnlyTree,
-									ProcessUtilityContext context,
-									ParamListInfo params,
-									QueryEnvironment *queryEnv,
-									DestReceiver *dest, QueryCompletion *qc)
-{
-	bool		adds_default = alter_table_may_add_default(atstmt);
-	Oid			relid;
-
-	if (!(queryString &&
-		  store_alter_table_constraint_original_names(atstmt, pstmt,
-													  queryString,
-													  readOnlyTree, context,
-													  params, queryEnv, dest,
-													  qc)))
-		call_prev_ProcessUtility(pstmt, queryString, readOnlyTree, context,
-								 params, queryEnv, dest, qc);
-
-	/* name the defaults the ALTER added; the table is locked */
-	if (adds_default)
-	{
-		relid = RangeVarGetRelid(atstmt->relation, NoLock, true);
-		store_generated_default_names(relid);
-	}
 }
 
 static void
@@ -4526,18 +4462,15 @@ bbf_ProcessUtility(PlannedStmt *pstmt,
 
 				/*
 				 * Store long constraint names from ALTER TABLE ADD CONSTRAINT
-				 * and remove stale entries on DROP CONSTRAINT, run the
-				 * statement, and name the defaults it added.
+				 * and remove stale entries on DROP CONSTRAINT. For the
+				 * UNIQUE/PRIMARY KEY case the helper dispatches the statement
+				 * itself and returns true, so we must return here.
 				 */
-				if (sql_dialect == SQL_DIALECT_TSQL)
-				{
-					tsql_alter_table_with_default_names(atstmt, pstmt,
-														queryString,
-														readOnlyTree,
-														context, params,
-														queryEnv, dest, qc);
+				if (sql_dialect == SQL_DIALECT_TSQL && queryString &&
+					store_alter_table_constraint_original_names(atstmt, pstmt, queryString,
+																readOnlyTree, context, params,
+																queryEnv, dest, qc))
 					return;
-				}
 				break;
 			}
 			case T_AlterOwnerStmt:

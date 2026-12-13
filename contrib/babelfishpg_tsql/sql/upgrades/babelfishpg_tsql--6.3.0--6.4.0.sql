@@ -1409,25 +1409,13 @@ END;
 $$ LANGUAGE pltsql;
 GRANT EXECUTE ON PROCEDURE sys.sp_procedure_params_100_managed TO PUBLIC;
 
--- DEFAULT constraint names: every default of a T-SQL table now has a stored
--- name in sys.babelfish_identifier_mapping (pg_attrdef rows, keyed by schema,
+-- DEFAULT constraint names: a named DEFAULT of a T-SQL table now has its name
+-- stored in sys.babelfish_identifier_mapping (pg_attrdef rows, keyed by schema,
 -- table and column). sys.default_constraints and sys.all_objects read it.
 create or replace view sys.default_constraints
 AS
-select CAST(COALESCE(
-      CASE
-        WHEN bim.original_identifier_name IS NULL THEN NULL
-        -- a generated name (upper-case DF_; user names are stored downcased)
-        WHEN pg_catalog.substring(bim.original_identifier_name::text COLLATE "C", 1, 3) = 'DF_' THEN bim.original_identifier_name::text
-        -- a long user name is kept whole in its pg_constraint row
-        WHEN pg_catalog.octet_length(bim.original_identifier_name) >= 60 THEN
-          COALESCE((SELECT pg_catalog.lower(l.original_identifier_name COLLATE "C") FROM sys.babelfish_identifier_mapping l
-                    WHERE l.nspname = bim.nspname AND l.pg_catalog_type = 'pg_constraint'::regclass::oid
-                    AND l.parent_name = bim.parent_name AND l.truncated_identifier_name = bim.original_identifier_name::text COLLATE "C" LIMIT 1),
-                   bim.original_identifier_name::text)
-        ELSE bim.original_identifier_name::text
-      END,
-      -- no stored name: a default from the PostgreSQL endpoint or an old dump
+-- the stored name of a named DEFAULT; an unnamed one has no row
+select CAST(COALESCE(bim.original_identifier_name::text,
       'DF_' || tab.name || '_' || d.oid) as sys.sysname) as name
   , CAST(d.oid as int) as object_id
   , CAST(null as int) as principal_id
@@ -1442,20 +1430,15 @@ select CAST(COALESCE(
   , CAST(0 as sys.bit) as is_schema_published
   , CAST(d.adnum as int) as parent_column_id
   , CAST(tsql_get_expr(d.adbin, d.adrelid) as sys.nvarchar) as definition
-  , CAST(CASE WHEN bim.original_identifier_name IS NULL
-              OR pg_catalog.substring(bim.original_identifier_name::text COLLATE "C", 1, 3) = 'DF_'
-         THEN 1 ELSE 0 END as sys.bit) as is_system_named
+  , CAST(CASE WHEN bim.original_identifier_name IS NULL THEN 1 ELSE 0 END as sys.bit) as is_system_named
 from pg_catalog.pg_attrdef as d
 inner join pg_attribute a on a.attrelid = d.adrelid and d.adnum = a.attnum
 inner join sys.tables tab on d.adrelid = tab.object_id
--- the stored name, if any; pg_class is joined on the nullable side so that
--- the planner keeps the pg_attrdef/sys.tables join order of the plain view
-left join (pg_catalog.pg_class c
-  inner join pg_catalog.pg_namespace n on n.oid = c.relnamespace
-  inner join sys.babelfish_identifier_mapping bim on bim.nspname = n.nspname
-    and bim.pg_catalog_type = 'pg_attrdef'::regclass::oid
-    and bim.parent_name = c.relname)
-  on c.oid = d.adrelid and bim.truncated_identifier_name = a.attname
+inner join pg_catalog.pg_class c on c.oid = d.adrelid
+inner join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+left join sys.babelfish_identifier_mapping bim on bim.nspname = n.nspname
+  and bim.pg_catalog_type = 'pg_attrdef'::regclass::oid
+  and bim.parent_name = c.relname and bim.truncated_identifier_name = a.attname
 WHERE a.attgenerated = ''
 AND has_column_privilege(a.attrelid, a.attname, 'SELECT,INSERT,UPDATE,REFERENCES');
 GRANT SELECT ON sys.default_constraints TO PUBLIC;
@@ -1790,18 +1773,7 @@ and has_function_privilege(p.oid, 'EXECUTE')
 union all
 -- details of all default constraints
 select
-    COALESCE(
-      CASE
-        WHEN bim.original_identifier_name IS NULL THEN NULL
-        -- same rules as sys.default_constraints
-        WHEN pg_catalog.substring(bim.original_identifier_name::text COLLATE "C", 1, 3) = 'DF_' THEN bim.original_identifier_name::text
-        WHEN pg_catalog.octet_length(bim.original_identifier_name) >= 60 THEN
-          COALESCE((SELECT pg_catalog.lower(l.original_identifier_name COLLATE "C") FROM sys.babelfish_identifier_mapping l
-                    WHERE l.nspname = bim.nspname AND l.pg_catalog_type = 'pg_constraint'::regclass::oid
-                    AND l.parent_name = bim.parent_name AND l.truncated_identifier_name = bim.original_identifier_name::text COLLATE "C" LIMIT 1),
-                   bim.original_identifier_name::text)
-        ELSE bim.original_identifier_name::text
-      END,
+    COALESCE(bim.original_identifier_name::text,
       'DF_' || COALESCE(
         CASE WHEN pg_catalog.octet_length(o.relname) >= 60 THEN
             (SELECT pg_catalog.lower(pg_catalog.substring(opt, 23) COLLATE "C")
@@ -1896,55 +1868,8 @@ left join sys.shipped_objects_not_in_sys nis on nis.name = ('TT_' || tt.name || 
 ) ot;
 GRANT SELECT ON sys.all_objects TO PUBLIC;
 
--- Store the name every existing default of a T-SQL table is shown with today
--- ('DF_<table>_<oid>', the expression the views fall back to), so that it no
--- longer changes when the table is renamed. Existing rows (user-given names)
--- are kept; running this again adds nothing (ON CONFLICT is not allowed on
--- this catalog).
--- The mapping table holds few or no DEFAULT rows before this runs, so the
--- planner may probe it once per default with a nested loop. Each probe then
--- also reads every row inserted so far, which made 100,000 defaults take
--- about 5 minutes. A hash or merge anti-join reads it once. The setting is
--- changed for this statement only and the caller's value is put back.
-DO $$
-DECLARE
-    saved_nestloop text := current_setting('enable_nestloop');
-BEGIN
-PERFORM set_config('enable_nestloop', 'off', true);
-INSERT INTO sys.babelfish_identifier_mapping
-    (nspname, pg_catalog_type, truncated_identifier_name, original_identifier_name, parent_name)
-SELECT n.nspname, 'pg_attrdef'::regclass::oid, a.attname,
-    CAST(('DF_' || COALESCE(
-        CASE WHEN pg_catalog.octet_length(c.relname) >= 60 THEN
-            (SELECT pg_catalog.lower(pg_catalog.substring(opt, 23) COLLATE "C")
-             FROM pg_catalog.unnest(c.reloptions) opt
-             WHERE opt LIKE 'bbf_original_rel_name=%'
-             LIMIT 1)
-        END,
-        c.relname::text) || '_' || d.oid) AS sys.sysname),
-    c.relname
-FROM pg_catalog.pg_attrdef d
-INNER JOIN pg_catalog.pg_attribute a ON a.attrelid = d.adrelid AND a.attnum = d.adnum
-INNER JOIN pg_catalog.pg_class c ON c.oid = d.adrelid
-INNER JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
-INNER JOIN sys.babelfish_namespace_ext ext ON ext.nspname = n.nspname
-WHERE a.attgenerated = '' AND NOT a.attisdropped AND a.atthasdef
-AND c.relkind IN ('r', 'p') AND NOT c.relispartition AND c.relpersistence <> 't'
--- table types, in every database (sys.table_types_internal sees only the current one)
-AND NOT EXISTS (SELECT 1 FROM pg_catalog.pg_type pt
-                INNER JOIN pg_catalog.pg_depend dep ON dep.objid = pt.typrelid
-                  AND dep.classid = 'pg_class'::regclass AND dep.deptype = 'i'
-                WHERE pt.typrelid = c.oid AND pt.typtype = 'c')
-AND NOT EXISTS (SELECT 1 FROM sys.babelfish_identifier_mapping m
-                WHERE m.nspname = n.nspname AND m.pg_catalog_type = 'pg_attrdef'::regclass::oid
-                AND m.parent_name = c.relname AND m.truncated_identifier_name = a.attname);
-PERFORM set_config('enable_nestloop', saved_nestloop, true);
-END
-$$;
-
--- Finds a DEFAULT constraint by name when no table is given (OBJECT_ID and
--- the duplicate-name check), without reading every row of the schema. Built
--- after the backfill above, in one pass.
+-- Finds a named DEFAULT constraint by name when no table is given
+-- (OBJECT_ID), without reading every row of the schema.
 SET allow_system_table_mods = on;
 CREATE INDEX IF NOT EXISTS babelfish_identifier_mapping_name_idx ON sys.babelfish_identifier_mapping
 	(nspname, pg_catalog_type, original_identifier_name);
