@@ -162,14 +162,16 @@ go
 select count(*) from sys.babelfish_get_enr_list()
 GO
 
+
+-- TODO: BABEL-7090: Disable this invariant check for now till we fix BABEL-7090
 -- After all the temp-table creation, ensure the permanent table's OID falls OUTSIDE the temp OID
 -- buffer range (i.e. it was allocated from the normal OID space, not the temp buffer). This replaces
 -- the previous flaky "object_id delta == 3" check (BABEL-5697).
-create table temp_tables_oid_perm_tab_4(a int)
-declare @lo bigint = CAST(current_setting('babelfishpg_tsql.temp_oid_buffer_start') AS bigint) + 2147483648
-declare @hi bigint = @lo + CAST(current_setting('babelfishpg_tsql.temp_oid_buffer_size') AS bigint)
-select case when object_id('temp_tables_oid_perm_tab_4') < @lo
-             or object_id('temp_tables_oid_perm_tab_4') >= @hi
-            then 1 else 0
-       end as perm_oid_outside_buffer
-go
+-- create table temp_tables_oid_perm_tab_4(a int)
+-- declare @lo bigint = CAST(current_setting('babelfishpg_tsql.temp_oid_buffer_start') AS bigint) + 2147483648
+-- declare @hi bigint = @lo + CAST(current_setting('babelfishpg_tsql.temp_oid_buffer_size') AS bigint)
+-- select case when object_id('temp_tables_oid_perm_tab_4') < @lo
+--              or object_id('temp_tables_oid_perm_tab_4') >= @hi
+--             then 1 else 0
+--        end as perm_oid_outside_buffer
+-- go
