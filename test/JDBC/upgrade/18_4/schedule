@@ -206,6 +206,7 @@ collation_tests_arabic
 collation_tests_greek
 collation_tests_mongolian
 collation_tests_polish
+babel_collation_latin1_general_versioned
 column_domain_usage
 constraint_column_usage
 date_time_empty_input_tests
@@ -696,3 +697,4 @@ xml_nodes
 long-identifiers-objects-before-18_6
 forxml-namespaces-before-18_6
 xml-methods-namespaces-before-18_6
+sys-rand

@@ -16,6 +16,13 @@ GO
 SELECT @@trancount;
 GO
 
+-- Bracketed name containing ']'
+BEGIN TRAN [a]]b];
+GO
+
+SELECT @@trancount;
+GO
+
 -- Transaction/savepoint names are case sensitive
 DECLARE @txnName varchar(100) = 'Abc';
 DECLARE @spName varchar(100) = 'aBc';

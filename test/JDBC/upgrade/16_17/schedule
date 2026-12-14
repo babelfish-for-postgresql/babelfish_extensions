@@ -275,6 +275,7 @@ sys_all_objects
 sys_all_objects-dep
 sys-all_parameters
 sys-all_parameters-dep
+sys-parameters
 sys-all_sql_modules
 sys-all_sql_modules-dep
 sys-all_views
@@ -665,3 +666,6 @@ fk-cascade-trigger
 exec_tvf_named_args
 sp_helpdb-upgrade
 sysdatabases-wrapper-deps
+sys-rand
+alter-table-alter-column-collate
+babel_collation_latin1_general_versioned

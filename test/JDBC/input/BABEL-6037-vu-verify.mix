@@ -374,12 +374,12 @@ GO
 SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'off', false);
 GO
 
-PRINT 'exec 3-b: dep_table_proc (after table recreate, GUC off, evicts session function entry)';
+PRINT 'exec 3-b: dep_table_proc (after table recreate, GUC off, reuses session function entry)';
 GO
 EXEC dbo.dep_table_proc;
 GO
 
--- Stats: expects evictions=+1 (GUC off evicted from_cache entry from hash table)
+-- Stats: expects hits=+1 (GUC off does not evict the compiled from_cache entry)
 SELECT * FROM sys.antlr_parse_cache_stats();
 GO
 

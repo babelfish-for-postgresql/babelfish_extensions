@@ -2252,6 +2252,7 @@ extern void pltsql_adddatum(PLtsql_datum *newdatum);
 extern int	pltsql_add_initdatums(int **varnos);
 extern void pltsql_HashTableInit(void);
 extern PLtsql_function *pltsql_HashTableLookup(PLtsql_func_hashkey *func_key);
+extern bool pltsql_function_matches_proctup(PLtsql_function *func, HeapTuple procTup);
 extern void reset_cache(void);
 
 /*
@@ -2419,7 +2420,7 @@ extern void block_bbf_original_name_reloption(Node *parsetree);
 extern AlterTableCmd *build_set_option_cmd(AlterTableType subtype,
 										   const char *optname,
 										   const char *optval);
-extern void bbf_store_original_name_options(Oid relid, List *cmds);
+extern void exec_bbf_original_name_stamp(Oid relid, List *cmds);
 extern char *extract_index_original_name(IndexStmt *stmt,
 										 const char *queryString);
 extern int	extract_and_strip_view_collist_loc(ViewStmt *stmt);

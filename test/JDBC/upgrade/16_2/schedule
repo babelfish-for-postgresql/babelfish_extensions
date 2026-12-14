@@ -206,6 +206,7 @@ collation_tests_arabic
 collation_tests_greek
 collation_tests_mongolian
 collation_tests_polish
+babel_collation_latin1_general_versioned
 column_domain_usage
 constraint_column_usage
 dateadd_internal_df
@@ -620,3 +621,4 @@ forxml-auto-before-17_11-or-18_5
 forxml-namespaces-before-18_6
 xml-methods-namespaces-before-18_6
 BABEL-login-db-long-identifiers
+sys-rand

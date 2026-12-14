@@ -1,0 +1,100 @@
+-- psql
+-- Need to terminate the session of routines_vu_extra_login before dropping the login
+SELECT COUNT(*) * 0 FROM (SELECT pg_terminate_backend(pid) FROM pg_stat_get_activity(NULL)
+WHERE sys.suser_name(usesysid) = 'routines_vu_extra_login' AND backend_type = 'client backend' AND usesysid IS NOT NULL) t;
+go
+
+-- tsql
+use db_routines_vu_prepare;
+go
+
+-- BABEL-7328: objects created for the BABEL-7328 tests
+drop trigger babel_7328_vu_prepare_sch.babel_7328_vu_prepare_trg;
+go
+
+drop table babel_7328_vu_prepare_sch.babel_7328_vu_prepare_t1;
+go
+
+drop procedure babel_7328_vu_prepare_sch.sp_addlinkedserver;
+go
+
+drop procedure babel_7328_vu_prepare_sch.xp_qv;
+go
+
+drop function babel_7328_vu_prepare_sch.babel_7328_vu_prepare_mstvf;
+go
+
+drop function babel_7328_vu_prepare_sch.babel_7328_vu_prepare_itvf;
+go
+
+drop function babel_7328_vu_prepare_sch.babel_7328_vu_prepare_f1;
+go
+
+drop procedure babel_7328_vu_prepare_sch.babel_7328_vu_prepare_p1;
+go
+
+drop schema babel_7328_vu_prepare_sch;
+go
+
+drop procedure routines_vu_extra_sc3.routines_vu_extra_exec;
+go
+
+drop procedure routines_vu_extra_sc3.routines_vu_extra_noexec;
+go
+
+drop schema routines_vu_extra_sc3;
+go
+
+drop user routines_vu_extra_user;
+go
+
+drop login routines_vu_extra_login;
+go
+
+drop trigger routines_vu_extra_sc1.routines_vu_extra_trg;
+go
+
+drop view routines_vu_extra_sc1.routines_vu_extra_v;
+go
+
+drop table routines_vu_extra_sc1.routines_vu_extra_t;
+go
+
+drop procedure routines_vu_extra_sc2.routines_vu_extra_dup;
+go
+
+drop procedure routines_vu_extra_sc1.routines_vu_extra_dup;
+go
+
+drop schema routines_vu_extra_sc2;
+go
+
+drop schema routines_vu_extra_sc1;
+go
+
+drop procedure routines_vu_prepare_test_nvar;
+go
+
+drop FUNCTION routines_vu_prepare_sc1.routines_vu_prepare_test_dec;
+go
+
+drop schema routines_vu_prepare_sc1;
+go
+
+drop function routines_vu_prepare_fc1;
+go
+
+drop FUNCTION routines_vu_prepare_test_func_opt;
+go
+
+drop FUNCTION routines_vu_prepare_test_func_tvf;
+go
+
+drop FUNCTION routines_vu_prepare_test_func_itvf;
+go
+
+use master;
+go
+
+drop database db_routines_vu_prepare;
+go

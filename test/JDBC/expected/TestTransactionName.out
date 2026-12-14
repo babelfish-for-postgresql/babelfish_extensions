@@ -25,6 +25,22 @@ int
 ~~END~~
 
 
+-- Bracketed name containing ']'
+BEGIN TRAN [a]]b];
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: syntax error at or near "]")~~
+
+
+SELECT @@trancount;
+GO
+~~START~~
+int
+0
+~~END~~
+
+
 
 -- Transaction/savepoint names are case sensitive
 DECLARE @txnName varchar(100) = 'Abc';

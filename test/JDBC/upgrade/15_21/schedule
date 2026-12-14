@@ -271,6 +271,7 @@ sys_all_objects
 sys_all_objects-dep
 sys-all_parameters
 sys-all_parameters-dep
+sys-parameters
 sys-all_sql_modules_before_16_5
 sys-all_views
 sys-assemblies
@@ -618,3 +619,6 @@ long-identifiers-objects-before-18_6
 forxml-namespaces-before-18_6
 xml-methods-namespaces-before-18_6
 exec_tvf_named_args
+sys-rand
+alter-table-alter-column-collate
+babel_collation_latin1_general_versioned
