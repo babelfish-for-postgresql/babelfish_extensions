@@ -113,9 +113,12 @@ rewrite_object_refs(Node *stmt)
 					{
 						case AT_ColumnDefault:
 							{
-								ColumnDef  *def = (ColumnDef *) cmd->def;
+								Node	   *def = cmd->def;
 
-								rewrite_relation_walker((Node *) def, (void *) NULL);
+								/* a named DEFAULT carries its expression in a Constraint */
+								if (def && IsA(def, Constraint))
+									def = ((Constraint *) def)->raw_expr;
+								rewrite_relation_walker(def, (void *) NULL);
 								break;
 							}
 						case AT_AddColumn:

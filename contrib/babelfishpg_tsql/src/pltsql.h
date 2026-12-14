@@ -2422,9 +2422,10 @@ extern void update_bbf_ident_mapping_nspname(const char *old_nspname,
 extern void clean_up_bbf_ident_mapping(const char *nspname);
 extern void clean_up_bbf_ident_mapping_for_db(int16 dbid);
 extern const char *skip_collist_separators(const char *p);
+extern char *constraint_original_name(const char *queryString, int location);
 extern void store_default_constraint_name(Oid relid, const char *attname,
-										  const char *conname, int location,
-										  const char *queryString);
+										  const char *conname,
+										  const char *original_name);
 extern char *lookup_default_constraint_column(Oid relid, const char *conname);
 extern Oid	lookup_default_constraint_oid(const char *key, Oid nspoid,
 										  Oid user_id);

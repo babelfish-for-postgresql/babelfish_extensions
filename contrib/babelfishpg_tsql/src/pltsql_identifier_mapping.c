@@ -1086,6 +1086,23 @@ skip_collist_separators(const char *p)
 }
 
 /*
+ * The name of a constraint as written in queryString, where location points
+ * at its CONSTRAINT keyword; palloc'd, or NULL.
+ */
+char *
+constraint_original_name(const char *queryString, int location)
+{
+	if (queryString == NULL || location < 0 ||
+		(size_t) location + CONSTRAINT_KEYWORD_LEN >= strlen(queryString) ||
+		pg_strncasecmp(queryString + location, "CONSTRAINT",
+					   CONSTRAINT_KEYWORD_LEN) != 0)
+		return NULL;
+	return extract_identifier(skip_collist_separators(queryString + location +
+													  CONSTRAINT_KEYWORD_LEN),
+							  NULL);
+}
+
+/*
  * store_table_constraint_original_names
  *
  * For a CREATE TABLE statement, scan the table- and column-level constraints
@@ -1184,10 +1201,17 @@ store_table_constraint_original_names(CreateStmt *create_stmt, RangeVar *rel,
 				{
 					if (con->conname && coldef->colname &&
 						!create_stmt->tsql_tabletype)
+					{
+						char	   *original_name;
+
+						original_name = constraint_original_name(queryString,
+																 con->location);
 						store_default_constraint_name(relOid, coldef->colname,
 													  con->conname,
-													  con->location,
-													  queryString);
+													  original_name);
+						if (original_name)
+							pfree(original_name);
+					}
 					continue;
 				}
 
@@ -1772,14 +1796,12 @@ check_constraint_name_not_default(Oid relid, const char *conname)
 
 /*
  * Record conname as the DEFAULT name of relid.attname, replacing any old
- * one. location is the offset in queryString of the CONSTRAINT keyword
- * before the name, or -1; a name too long for NAMEDATALEN is read from
- * there so that it is stored whole.
+ * one. original_name is the name as written, or NULL; a name too long for
+ * NAMEDATALEN is stored whole from it.
  */
 void
 store_default_constraint_name(Oid relid, const char *attname,
-							  const char *conname, int location,
-							  const char *queryString)
+							  const char *conname, const char *original_name)
 {
 	char	   *nspname;
 	char	   *relname;
@@ -1803,30 +1825,17 @@ store_default_constraint_name(Oid relid, const char *attname,
 		pfree(att);
 
 	name = key;
-	if (strlen(conname) >= BBF_ORIGINAL_NAME_LOOKUP_THRESHOLD &&
-		queryString && location >= 0 &&
-		(size_t) location + CONSTRAINT_KEYWORD_LEN < strlen(queryString) &&
-		pg_strncasecmp(queryString + location, "CONSTRAINT",
-					   CONSTRAINT_KEYWORD_LEN) == 0)
+	if (original_name && strlen(original_name) >= NAMEDATALEN)
 	{
-		char	   *orig;
+		char	   *full = downcase_identifier(original_name,
+											   strlen(original_name), false,
+											   false);
 
-		orig = extract_identifier(skip_collist_separators(queryString + location +
-														  CONSTRAINT_KEYWORD_LEN),
-								  NULL);
-		if (orig && strlen(orig) >= NAMEDATALEN)
-		{
-			char	   *full = downcase_identifier(orig, strlen(orig), false,
-												   false);
-
-			/* keep it only if it is the name the scanner cut to key */
-			if (mapping_name_str_equals(full, strlen(full), key, strlen(key)))
-				name = full;
-			else
-				pfree(full);
-		}
-		if (orig)
-			pfree(orig);
+		/* keep it only if it is the name the scanner cut to key */
+		if (mapping_name_str_equals(full, strlen(full), key, strlen(key)))
+			name = full;
+		else
+			pfree(full);
 	}
 
 	/* replaces the row of attname if its name differs */

@@ -3136,11 +3136,6 @@ tsql_constraint_check:
 			| TSQL_NOCHECK
 		;
 
-tsql_opt_constraint_name:
-			CONSTRAINT name		{ $$ = $2; }
-			| /* EMPTY */		{ $$ = NULL; }
-		;
-
 /*
  * Computed columns uses b_expr not a_expr to avoid conflict with general NOT
  * (used in constraints).  Besides, it seems TSQL doesn't allow AND, NOT, IS
@@ -4809,8 +4804,8 @@ tsql_opt_null_constraint:
 ;
 
 tsql_alter_table_cmd:
-			/* ALTER TABLE <name> ADD [CONSTRAINT <conname>] DEFAULT <expr> FOR <colname> */
-			ADD_P tsql_opt_constraint_name DEFAULT a_expr FOR ColId
+			/* ALTER TABLE <name> ADD DEFAULT <expr> FOR <colname> */
+			ADD_P DEFAULT a_expr FOR ColId
 				{
 					AlterTableCmd *n = makeNode(AlterTableCmd);
 
@@ -4820,29 +4815,41 @@ tsql_alter_table_cmd:
 								 errmsg("This syntax is only valid when babelfishpg_tsql.sql_dialect is TSQL"),
 								 parser_errposition(@1)));
 
-					if ($2 != NULL)
-					{
-						/*
-						 * Keep the name; bbf_ProcessUtility turns this back
-						 * into SET DEFAULT and records it.
-						 */
-						Constraint *c = makeNode(Constraint);
+					n->subtype = AT_ColumnDefault;
+					n->name = $5;
+					n->def = $3;
+					$$ = (Node *)n;
+				}
+			/*
+			 * ALTER TABLE <name> ADD CONSTRAINT <conname> DEFAULT <expr> FOR <colname>
+			 * The expression comes in a Constraint that carries the name;
+			 * bbf_ProcessUtility stores the name and unwraps the expression.
+			 */
+			| ADD_P CONSTRAINT name DEFAULT a_expr FOR ColId
+				{
+					AlterTableCmd *n = makeNode(AlterTableCmd);
+					Constraint *c = makeNode(Constraint);
+					base_yy_extra_type *yyextra = pg_yyget_extra(yyscanner);
+					char *original_name;
 
-						c->contype = CONSTR_DEFAULT;
-						c->conname = $2;
-						c->raw_expr = $4;
-						c->cooked_expr = NULL;
-						c->keys = list_make1(makeString($6));
-						c->location = @2;
-						n->subtype = AT_AddConstraint;
-						n->def = (Node *) c;
-					}
-					else
-					{
-						n->subtype = AT_ColumnDefault;
-						n->name = $6;
-						n->def = $4;
-					}
+					if (sql_dialect != SQL_DIALECT_TSQL)
+						ereport(ERROR,
+								(errcode(ERRCODE_SYNTAX_ERROR),
+								 errmsg("This syntax is only valid when babelfishpg_tsql.sql_dialect is TSQL"),
+								 parser_errposition(@1)));
+
+					c->contype = CONSTR_DEFAULT;
+					c->conname = $3;
+					c->raw_expr = $5;
+					c->location = @2;
+					original_name = extract_multipart_identifier_name(yyextra->core_yy_extra.scanbuf + @3);
+					if (original_name)
+						c->options = list_make1(makeDefElem(ATTOPTION_BBF_ORIGINAL_NAME,
+															(Node *)makeString(original_name),
+															@3));
+					n->subtype = AT_ColumnDefault;
+					n->name = $7;
+					n->def = (Node *)c;
 					$$ = (Node *)n;
 				}
 			/*
