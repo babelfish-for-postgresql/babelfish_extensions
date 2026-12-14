@@ -710,3 +710,4 @@ sys-rand
 alter-table-alter-column-collate
 uuidv7
 GROUPING_ID
+exec_plan_cache
