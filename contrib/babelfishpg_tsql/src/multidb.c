@@ -115,7 +115,10 @@ rewrite_object_refs(Node *stmt)
 							{
 								Node	   *def = cmd->def;
 
-								/* a named DEFAULT carries its expression in a Constraint */
+								/*
+								 * a named DEFAULT carries its expression in a
+								 * Constraint
+								 */
 								if (def && IsA(def, Constraint))
 									def = ((Constraint *) def)->raw_expr;
 								rewrite_relation_walker(def, (void *) NULL);

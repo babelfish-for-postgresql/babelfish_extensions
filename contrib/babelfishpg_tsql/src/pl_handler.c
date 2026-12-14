@@ -2117,7 +2117,10 @@ pltsql_post_parse_analyze(ParseState *pstate, Query *query, JumbleState *jstate)
 									int			colnamelen = strlen(cmd->name);
 									Node	   *defexpr = cmd->def;
 
-									/* a named DEFAULT carries its expression in a Constraint */
+									/*
+									 * a named DEFAULT carries its expression
+									 * in a Constraint
+									 */
 									if (defexpr && IsA(defexpr, Constraint))
 										defexpr = ((Constraint *) defexpr)->raw_expr;
 

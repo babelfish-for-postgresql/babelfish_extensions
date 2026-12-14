@@ -2064,8 +2064,8 @@ lookup_default_constraint_oid(const char *key, Oid nspoid, Oid user_id)
 		 * The key starts with "df_" and at least 25 bytes of the table name
 		 * downcased (sys.tables shows a long name's original, whose physical
 		 * name keeps at least 28 of its bytes), so only tables of nspoid
-		 * whose name starts that way are tried, each once, before any name
-		 * is built.
+		 * whose name starts that way are tried, each once, before any name is
+		 * built.
 		 */
 		size_t		prefixlen = Min(keylen - TRUNCATED_NAME_HASH_LEN - 3, 24);
 		List	   *tried = NIL;
