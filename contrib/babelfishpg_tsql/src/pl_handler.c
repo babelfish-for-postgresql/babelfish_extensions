@@ -3986,8 +3986,8 @@ rewrite_default_constraint_cmds(AlterTableStmt *atstmt, const char *queryString)
 	/*
 	 * Lock and check ownership as ALTER TABLE will, so that non-owners learn
 	 * nothing from the name checks below. A missing table raises an error
-	 * here; the returns above and below leave a named DEFAULT wrapped only
-	 * where ALTER does not transform it.
+	 * here unless IF EXISTS is given; the returns above and below leave a
+	 * named DEFAULT wrapped only where ALTER does not transform it.
 	 */
 	relid = AlterTableLookupRelation(atstmt,
 									 AlterTableGetLockLevel(atstmt->cmds));

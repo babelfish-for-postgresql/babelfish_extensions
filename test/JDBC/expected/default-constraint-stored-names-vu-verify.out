@@ -686,8 +686,9 @@ dbo#!#babel_6221_n_tr_a
 
 -- tsql
 -- a default dropped, set again or re-created with its column from the
--- PostgreSQL endpoint, or a named DEFAULT NULL dropped there, loses its stored name: it shows DF_<table>_<id>, and
--- the old name cannot come back while another default uses it
+-- PostgreSQL endpoint loses its stored name: it shows DF_<table>_<id>, and
+-- the old name cannot come back while another default uses it. A named
+-- DEFAULT NULL whose default is dropped there loses its name too.
 CREATE TABLE babel_6221_n_pgd (a INT CONSTRAINT babel_6221_n_pgd_a DEFAULT 1, b INT,
 	c INT CONSTRAINT babel_6221_n_pgd_c DEFAULT 1, d INT CONSTRAINT babel_6221_n_pgd_d DEFAULT 1, e INT CONSTRAINT babel_6221_n_pgd_e DEFAULT NULL)
 GO
