@@ -31,7 +31,6 @@
 #include "catalog/namespace.h"
 #include "catalog/objectaddress.h"
 #include "catalog/pg_attrdef.h"
-#include "catalog/pg_inherits.h"
 #include "catalog/pg_attribute.h"
 #include "catalog/pg_class.h"
 #include "catalog/pg_constraint.h"
@@ -2268,41 +2267,6 @@ forget_table_default_names(Oid relid)
 	pfree(relname);
 }
 
-/*
- * Re-key the DEFAULT name rows of relid after ALTER TABLE ... SET SCHEMA
- * moved it from old_nspname. The names stay unique within the table.
- */
-void
-move_default_constraint_names(Oid relid, const char *old_nspname)
-{
-	char	   *nspname;
-	char	   *relname;
-	List	   *atts;
-	List	   *names;
-	ListCell   *lc1;
-	ListCell   *lc2;
-
-	if (babelfish_dump_restore || old_nspname == NULL)
-		return;
-	if (!default_mapping_keys(relid, &nspname, &relname))
-		return;
-	if (strcmp(old_nspname, nspname) != 0)
-	{
-		/* rows under the new schema are stale and would collide */
-		delete_bbf_ident_mapping(NULL, nspname, BBF_IDENT_DEFAULT, relname);
-		table_default_rows(old_nspname, relname, relid, &atts, &names);
-		delete_bbf_ident_mapping(NULL, old_nspname, BBF_IDENT_DEFAULT, relname);
-		forboth(lc1, atts, lc2, names)
-			insert_bbf_ident_mapping((char *) lfirst(lc1),
-									 (char *) lfirst(lc2), nspname,
-									 BBF_IDENT_DEFAULT, relname);
-		list_free_deep(atts);
-		list_free_deep(names);
-	}
-	pfree(nspname);
-	pfree(relname);
-}
-
 /* Move a DEFAULT name to the renamed column. */
 static void
 rename_default_constraint_column(Oid relid, const char *old_attname,
@@ -2351,33 +2315,13 @@ rename_default_constraint_names(RenameStmt *stmt, Oid relid,
 														 &new_relname))
 			return;
 		if (strcmp(old_relname, new_relname) != 0)
-		{
-			/* rows under the new name are stale and would collide */
-			delete_bbf_ident_mapping(NULL, nspname, BBF_IDENT_DEFAULT,
-									 new_relname);
 			update_bbf_ident_mapping_parent(nspname, BBF_IDENT_DEFAULT,
 											old_relname, new_relname);
-		}
 		pfree(nspname);
 		pfree(new_relname);
 	}
 	else if (stmt->renameType == OBJECT_COLUMN)
-	{
-		List	   *rels;
-
-		/*
-		 * Without ONLY the column is renamed in every inheritance child too;
-		 * RENAME has locked them all.
-		 */
-		if (stmt->relation && stmt->relation->inh)
-			rels = find_all_inheritors(relid, NoLock, NULL);
-		else
-			rels = list_make1_oid(relid);
-		foreach_oid(rel, rels)
-			rename_default_constraint_column(rel, stmt->subname,
-											 stmt->newname);
-		list_free(rels);
-	}
+		rename_default_constraint_column(relid, stmt->subname, stmt->newname);
 }
 
 /*
@@ -2466,52 +2410,4 @@ forget_dropped_default_names(Oid classId, Oid objectId, int subId,
 		delete_default_constraint_name(objectId, att);
 		pfree(att);
 	}
-}
-
-/* A PostgreSQL schema about to be renamed */
-typedef struct RenamedSchema
-{
-	Oid			nspoid;
-	char	   *old_nspname;
-} RenamedSchema;
-
-/*
- * Before a PostgreSQL-endpoint ALTER SCHEMA ... RENAME: note the schema.
- * Only a PostgreSQL schema can be renamed, and it holds DEFAULT names only
- * if a table was moved into it. NULL when there is nothing to keep in step.
- */
-void *
-note_schema_rename(Node *parsetree)
-{
-	RenameStmt *stmt;
-	RenamedSchema *key;
-	Oid			nspoid;
-
-	if (babelfish_dump_restore || !OidIsValid(get_bbf_ident_mapping_oid()) ||
-		!IsA(parsetree, RenameStmt))
-		return NULL;
-	stmt = (RenameStmt *) parsetree;
-	if (stmt->renameType != OBJECT_SCHEMA)
-		return NULL;
-	nspoid = get_namespace_oid(stmt->subname, true);
-	if (!OidIsValid(nspoid))
-		return NULL;
-	key = palloc(sizeof(RenamedSchema));
-	key->nspoid = nspoid;
-	key->old_nspname = pstrdup(stmt->subname);
-	return key;
-}
-
-/* After the schema rename ran: re-key the DEFAULT name rows it holds. */
-void
-rekey_renamed_schema_names(void *before)
-{
-	RenamedSchema *key = (RenamedSchema *) before;
-	char	   *nspname;
-
-	if (key == NULL || !mapping_writable(InvalidOid, InvalidOid))
-		return;
-	nspname = get_namespace_name(key->nspoid);
-	if (nspname && strcmp(nspname, key->old_nspname) != 0)
-		update_bbf_ident_mapping_nspname(key->old_nspname, nspname);
 }

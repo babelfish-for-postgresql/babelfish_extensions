@@ -27,7 +27,6 @@
 #include "catalog/pg_collation.h"
 #include "catalog/pg_constraint.h"
 #include "catalog/pg_depend.h"
-#include "catalog/pg_inherits.h"
 #include "catalog/pg_language.h"
 #include "catalog/pg_proc.h"
 #include "catalog/pg_type.h"
@@ -6492,48 +6491,20 @@ bbf_ProcessUtility(PlannedStmt *pstmt,
 			break;
 		case T_AlterObjectSchemaStmt:
 			{
-				AlterObjectSchemaStmt *stmt =
-					(AlterObjectSchemaStmt *) parsetree;
-				Oid			default_relid = InvalidOid;
-				Oid			nspoid;
-				char	   *default_old_nspname = NULL;
-
 				/*
 				 * Block SET SCHEMA of TSQL tables, functions and procedures
 				 * from the PG endpoint.
 				 */
 				if (sql_dialect == SQL_DIALECT_PG && !babelfish_dump_restore && !pltsql_enable_rename_from_pg && !superuser())
-					restrict_alter_object_schema_stmt(stmt);
+					restrict_alter_object_schema_stmt((AlterObjectSchemaStmt *) parsetree);
 
-				/* DEFAULT names are keyed on the table's schema */
-				if (!babelfish_dump_restore &&
-					stmt->objectType == OBJECT_TABLE &&
-					stmt->relation != NULL)
-				{
-					default_relid = lock_default_names_table(stmt->relation);
-					if (OidIsValid(default_relid))
-					{
-						nspoid = get_rel_namespace(default_relid);
-						default_old_nspname = get_namespace_name(nspoid);
-					}
-				}
-				if (default_old_nspname == NULL)
-					break;
-
-				call_prev_ProcessUtility(pstmt, queryString, readOnlyTree,
-										 context,
-										 params, queryEnv, dest, qc);
-				move_default_constraint_names(default_relid,
-											  default_old_nspname);
-				pfree(default_old_nspname);
-				return;
+				break;
 			}
 		case T_RenameStmt:
 			{
 				RenameStmt *stmt = (RenameStmt *) parsetree;
 				Oid			default_relid = InvalidOid;
 				char	   *default_old_relname = NULL;
-				void	   *renamed_schema = NULL;
 
 				/*
 				 * Block RENAME TSQL functions/procedures, and RENAME of the
@@ -6553,13 +6524,6 @@ bbf_ProcessUtility(PlannedStmt *pstmt,
 						default_old_relname = get_rel_name(default_relid);
 				}
 
-				/*
-				 * DEFAULT names in a PostgreSQL schema being renamed; T-SQL
-				 * schemas cannot be renamed from that endpoint.
-				 */
-				if (sql_dialect == SQL_DIALECT_PG)
-					renamed_schema = note_schema_rename(parsetree);
-
 				if (prev_ProcessUtility)
 					prev_ProcessUtility(pstmt, queryString, readOnlyTree, context,
 										params, queryEnv, dest, qc);
@@ -6570,7 +6534,6 @@ bbf_ProcessUtility(PlannedStmt *pstmt,
 				if (OidIsValid(default_relid))
 					rename_default_constraint_names(stmt, default_relid,
 													default_old_relname);
-				rekey_renamed_schema_names(renamed_schema);
 				
 				if (stmt->renameType == OBJECT_TABLE)
 					bbf_rename_handle_partitioned_table(stmt);

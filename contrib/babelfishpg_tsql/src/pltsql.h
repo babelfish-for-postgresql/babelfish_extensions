@@ -2434,9 +2434,6 @@ extern void check_constraint_name_not_default(Oid relid, const char *conname);
 extern void report_duplicate_constraint_name(const char *key);
 extern void forget_dropped_default_names(Oid classId, Oid objectId, int subId,
 										 int dropflags);
-extern void *note_schema_rename(Node *parsetree);
-extern void rekey_renamed_schema_names(void *before);
-extern void move_default_constraint_names(Oid relid, const char *old_nspname);
 extern void delete_default_constraint_name(Oid relid, const char *attname);
 extern void rename_default_constraint_names(RenameStmt *stmt, Oid relid,
 											const char *old_relname);
