@@ -44,6 +44,47 @@ create procedure babel_3254_p4 @a decimal OUTPUT,
 as select 1
 go
 
+-- table-valued parameter
+create type babel_3254_tt as table (a int)
+go
+
+create procedure babel_3254_p8 @a decimal(10,3), @t babel_3254_tt READONLY
+as select 1
+go
+
+-- alias types are described by their base type, a cursor parameter as int
+create type babel_3254_ud_vc from varchar(20)
+go
+
+create type babel_3254_ud_dec from decimal(9,2)
+go
+
+create procedure babel_3254_p10 @a sysname, @b babel_3254_ud_vc, @c babel_3254_ud_dec OUTPUT,
+                                @d uniqueidentifier, @e xml, @f sql_variant, @g float, @h real,
+                                @cur cursor varying output
+as select 1
+go
+
+-- declared fractional-second scale, including alias types with and without one
+create type babel_3254_ud_dt2 from datetime2
+go
+
+create type babel_3254_ud_dt2_3 from datetime2(3)
+go
+
+create type babel_3254_ud_time from time
+go
+
+create procedure babel_3254_p11 @a time(3), @b datetime2(2), @c datetimeoffset(0), @d datetime2(6), @e datetime2,
+                                @f babel_3254_ud_dt2, @g babel_3254_ud_dt2_3, @h babel_3254_ud_time
+as select 1
+go
+
+-- scalar function return value
+create function babel_3254_f1 (@i int) returns decimal(12,2)
+as begin return 1 end
+go
+
 -- date, datetimeoffset, datetime, datetime2, smalldatetime, time
 create procedure babel_3254_p5 @a date,
                             @b datetimeoffset OUTPUT,
