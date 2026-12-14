@@ -1,0 +1,106 @@
+-- tsql
+-- sp_describe_first_result_set on a table of another database: the
+-- caller's login needs SELECT through its user in that database, the same
+-- check as running the statement.
+CREATE DATABASE dfrsx_db1;
+GO
+CREATE DATABASE dfrsx_db2;
+GO
+CREATE LOGIN dfrsx_ro WITH PASSWORD = '12345678';
+CREATE LOGIN dfrsx_own WITH PASSWORD = '12345678';
+GO
+USE dfrsx_db2;
+GO
+CREATE TABLE dbo.t_ok (id int, name nvarchar(10));
+CREATE TABLE dbo.t_no (secret int);
+CREATE USER dfrsx_ro FOR LOGIN dfrsx_ro;
+CREATE USER dfrsx_own FOR LOGIN dfrsx_own;
+GRANT SELECT ON dbo.t_ok TO dfrsx_ro, dfrsx_own;
+GO
+USE dfrsx_db1;
+GO
+CREATE USER dfrsx_ro FOR LOGIN dfrsx_ro;
+CREATE USER dfrsx_own FOR LOGIN dfrsx_own;
+ALTER ROLE db_owner ADD MEMBER dfrsx_own;
+GO
+
+-- tsql user=dfrsx_ro password=12345678 database=dfrsx_db1
+SELECT id, name FROM dfrsx_db2.dbo.t_ok;
+GO
+~~START~~
+int#!#nvarchar
+~~END~~
+
+EXEC sp_describe_first_result_set N'SELECT id, name FROM dfrsx_db2.dbo.t_ok';
+GO
+~~START~~
+bit#!#int#!#varchar#!#bit#!#int#!#nvarchar#!#smallint#!#tinyint#!#tinyint#!#varchar#!#int#!#varchar#!#varchar#!#varchar#!#nvarchar#!#int#!#varchar#!#varchar#!#varchar#!#bit#!#bit#!#bit#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#bit#!#bit#!#bit#!#bit#!#bit#!#smallint#!#smallint#!#smallint#!#int#!#int#!#int#!#tinyint
+0#!#1#!#id#!#1#!#23#!#int#!#4#!#10#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#<NULL>#!#1#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#38#!#4#!#<NULL>#!#<NULL>
+0#!#2#!#name#!#1#!#17107#!#nvarchar#!#20#!#0#!#0#!#bbf_unicode_cp1_ci_as#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#<NULL>#!#1#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#231#!#20#!#13632521#!#52
+~~END~~
+
+EXEC sp_describe_first_result_set N'SELECT secret FROM dfrsx_db2.dbo.t_no';
+GO
+~~START~~
+bit#!#int#!#varchar#!#bit#!#int#!#nvarchar#!#smallint#!#tinyint#!#tinyint#!#varchar#!#int#!#varchar#!#varchar#!#varchar#!#nvarchar#!#int#!#varchar#!#varchar#!#varchar#!#bit#!#bit#!#bit#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#bit#!#bit#!#bit#!#bit#!#bit#!#smallint#!#smallint#!#smallint#!#int#!#int#!#int#!#tinyint
+~~ERROR (Code: 229)~~
+
+~~ERROR (Message: The SELECT permission was denied on the object 't_no', database 'dfrsx_db2', schema 'dbo'.)~~
+
+
+-- tsql user=dfrsx_own password=12345678 database=dfrsx_db1
+-- db_owner of dfrsx_db1 reading dfrsx_db2 through its user there
+EXEC sp_describe_first_result_set N'SELECT id, name FROM dfrsx_db2.dbo.t_ok';
+GO
+~~START~~
+bit#!#int#!#varchar#!#bit#!#int#!#nvarchar#!#smallint#!#tinyint#!#tinyint#!#varchar#!#int#!#varchar#!#varchar#!#varchar#!#nvarchar#!#int#!#varchar#!#varchar#!#varchar#!#bit#!#bit#!#bit#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#bit#!#bit#!#bit#!#bit#!#bit#!#smallint#!#smallint#!#smallint#!#int#!#int#!#int#!#tinyint
+0#!#1#!#id#!#1#!#23#!#int#!#4#!#10#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#<NULL>#!#1#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#38#!#4#!#<NULL>#!#<NULL>
+0#!#2#!#name#!#1#!#17107#!#nvarchar#!#20#!#0#!#0#!#bbf_unicode_cp1_ci_as#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#<NULL>#!#1#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#231#!#20#!#13632521#!#52
+~~END~~
+
+EXEC sp_describe_first_result_set N'SELECT secret FROM dfrsx_db2.dbo.t_no';
+GO
+~~START~~
+bit#!#int#!#varchar#!#bit#!#int#!#nvarchar#!#smallint#!#tinyint#!#tinyint#!#varchar#!#int#!#varchar#!#varchar#!#varchar#!#nvarchar#!#int#!#varchar#!#varchar#!#varchar#!#bit#!#bit#!#bit#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#bit#!#bit#!#bit#!#bit#!#bit#!#smallint#!#smallint#!#smallint#!#int#!#int#!#int#!#tinyint
+~~ERROR (Code: 229)~~
+
+~~ERROR (Message: The SELECT permission was denied on the object 't_no', database 'dfrsx_db2', schema 'dbo'.)~~
+
+
+-- psql
+SELECT COUNT(*) FROM pg_catalog.pg_class WHERE relname LIKE 'sp_describe_first_result_set_view%';
+GO
+~~START~~
+int8
+0
+~~END~~
+
+-- Need to terminate active sessions before cleaning up the logins
+SELECT pg_terminate_backend(pid) FROM pg_stat_get_activity(NULL)
+WHERE sys.suser_name(usesysid) IN ('dfrsx_ro', 'dfrsx_own') AND backend_type = 'client backend' AND usesysid IS NOT NULL;
+GO
+~~START~~
+bool
+t
+t
+~~END~~
+
+-- Wait to sync with another session
+SELECT pg_sleep(1);
+GO
+~~START~~
+void
+
+~~END~~
+
+
+-- tsql
+USE master;
+GO
+DROP DATABASE dfrsx_db1;
+GO
+DROP DATABASE dfrsx_db2;
+GO
+DROP LOGIN dfrsx_ro;
+DROP LOGIN dfrsx_own;
+GO

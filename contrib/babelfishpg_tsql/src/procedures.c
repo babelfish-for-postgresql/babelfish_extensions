@@ -18,12 +18,15 @@
 #include "catalog/pg_proc.h"
 #include "catalog/pg_constraint.h"
 #include "catalog/pg_foreign_server.h"
+#include "catalog/dependency.h"
 #include "catalog/indexing.h"
 #include "catalog/namespace.h"
 #include "commands/defrem.h"
 #include "commands/prepare.h"
 #include "commands/tablecmds.h"
+#include "commands/view.h"
 #include "common/string.h"
+#include "executor/executor.h"
 #include "executor/spi.h"
 #include "foreign/foreign.h"
 #include "fmgr.h"
@@ -31,6 +34,7 @@
 #include "hooks.h"
 #include "miscadmin.h"
 #include "nodes/makefuncs.h"
+#include "nodes/nodeFuncs.h"
 #include "nodes/value.h"
 #include "utils/acl.h"
 #include "utils/builtins.h"
@@ -119,7 +123,6 @@ List	   *handle_where_clause_restargets_left(ParseState *pstate, Node *w_clause,
 List	   *handle_where_clause_restargets_right(ParseState *pstate, Node *w_clause, List *extra_restargets, bool is_sp_describe_undeclared_parameters);
 extern char *construct_unique_index_name(char *index_name, char *relation_name);
 
-char	   *sp_describe_first_result_set_view_name = NULL;
 
 bool		sp_describe_first_result_set_inprogress = false;
 char	   *orig_proc_funcname = NULL;
@@ -346,38 +349,49 @@ typedef struct UndeclaredParams
 	Oid			reloid;
 } UndeclaredParams;
 
+/*
+ * Metadata query for the scratch view of sp_describe_first_result_set.
+ *
+ * The scratch view lives in the session's temporary namespace, which has no
+ * row in babelfish_namespace_ext, so the catalog views that join it
+ * (information_schema_tsql.columns, sys.columns) cannot see it.  The view is
+ * therefore resolved by OID and its columns are read from pg_attribute,
+ * computing each value the way those catalog views do.  Every relation and
+ * function is schema-qualified so that the session's search_path cannot
+ * redirect any of them.
+ */
 static char *
-sp_describe_first_result_set_query(char *viewName)
+sp_describe_first_result_set_query(Oid viewOid)
 {
 	return
 		psprintf(
 				 "SELECT "
 				 "CAST(0 AS sys.bit) AS is_hidden, "
-				 "CAST(t3.\"ORDINAL_POSITION\" AS int) AS column_ordinal, "
-				 "CAST(t3.\"COLUMN_NAME\" AS sys.sysname) AS name, "
+				 "CAST(col.\"ORDINAL_POSITION\" AS int) AS column_ordinal, "
+				 "CAST(col.\"COLUMN_NAME\" AS sys.sysname) AS name, "
 				 "case "
-				 "when t1.is_nullable collate sys.database_default = \'YES\' AND t3.\"DATA_TYPE\" collate sys.database_default <> \'timestamp\' then CAST(1 AS sys.bit) "
+				 "when col.is_nullable collate sys.database_default = \'YES\' AND col.\"DATA_TYPE\" collate sys.database_default <> \'timestamp\' then CAST(1 AS sys.bit) "
 				 "else CAST(0 AS sys.bit) "
 				 "end as is_nullable, "
-				 "t4.system_type_id::int as system_type_id, "
-				 "CAST(t3.\"DATA_TYPE\" as sys.nvarchar(256)) as system_type_name, "
-				 "CAST(CASE WHEN t3.\"DATA_TYPE\" collate sys.database_default IN (\'text\', \'ntext\', \'image\') THEN -1 ELSE t4.max_length END AS smallint) AS max_length, "
-				 "CAST(t4.precision AS sys.tinyint) AS precision, "
-				 "CAST(t4.scale AS sys.tinyint) AS scale, "
-				 "CAST(t4.collation_name AS sys.sysname) as collation_name, "
-				 "CAST(CASE WHEN t4.system_type_id = t4.user_type_id THEN NULL "
-				 "ELSE t4.user_type_id END as int) as user_type_id, "
+				 "col.system_type_id::int as system_type_id, "
+				 "CAST(col.\"DATA_TYPE\" as sys.nvarchar(256)) as system_type_name, "
+				 "CAST(CASE WHEN col.\"DATA_TYPE\" collate sys.database_default IN (\'text\', \'ntext\', \'image\') THEN -1 ELSE col.max_length END AS smallint) AS max_length, "
+				 "CAST(col.precision AS sys.tinyint) AS precision, "
+				 "CAST(col.scale AS sys.tinyint) AS scale, "
+				 "CAST(col.collation_name AS sys.sysname) as collation_name, "
+				 "CAST(CASE WHEN col.system_type_id = col.user_type_id THEN NULL "
+				 "ELSE col.user_type_id END as int) as user_type_id, "
 				 "CAST(NULL as sys.sysname) as user_type_database, "
 				 "CAST(NULL as sys.sysname) as user_type_schema, "
-				 "CAST(CASE WHEN t4.system_type_id = t4.user_type_id THEN NULL "
-				 "ELSE sys.OBJECT_NAME(t4.user_type_id::int) END as sys.sysname) as user_type_name, "
+				 "CAST(CASE WHEN col.system_type_id = col.user_type_id THEN NULL "
+				 "ELSE sys.OBJECT_NAME(col.user_type_id::int) END as sys.sysname) as user_type_name, "
 				 "CAST(NULL as sys.nvarchar(4000)) as assembly_qualified_type_name, "
 				 "CAST(NULL as int) as xml_collection_id, "
 				 "CAST(NULL as sys.sysname) as xml_collection_database, "
 				 "CAST(NULL as sys.sysname) as xml_collection_schema, "
 				 "CAST(NULL as sys.sysname) as xml_collection_name, "
 				 "case "
-				 "when t3.\"DATA_TYPE\" collate sys.database_default = \'xml\' then CAST(1 AS sys.bit) "
+				 "when col.\"DATA_TYPE\" collate sys.database_default = \'xml\' then CAST(1 AS sys.bit) "
 				 "else CAST(0 AS sys.bit) "
 				 "end as is_xml_document, "
 				 "0::sys.bit as is_case_sensitive, "
@@ -388,16 +402,16 @@ sp_describe_first_result_set_query(char *viewName)
 				 "CAST(NULL as sys.sysname) as source_table, "
 				 "CAST(NULL as sys.sysname) as source_column, "
 				 "case "
-				 "when t1.is_identity collate sys.database_default = \'YES\' then CAST(1 AS sys.bit) "
+				 "when col.is_identity collate sys.database_default = \'YES\' then CAST(1 AS sys.bit) "
 				 "else CAST(0 AS sys.bit) "
 				 "end as is_identity_column, "
 				 "CAST(NULL as sys.bit) as is_part_of_unique_key, " /* pg_constraint */
 				 "case  "
-				 "when t1.is_updatable collate sys.database_default = \'YES\' AND t1.is_generated collate sys.database_default = \'NEVER\' AND t1.is_identity collate sys.database_default = \'NO\' AND t3.\"DATA_TYPE\" collate sys.database_default <> \'timestamp\' then CAST(1 AS sys.bit) "
+				 "when col.is_updatable collate sys.database_default = \'YES\' AND col.is_generated collate sys.database_default = \'NEVER\' AND col.is_identity collate sys.database_default = \'NO\' AND col.\"DATA_TYPE\" collate sys.database_default <> \'timestamp\' then CAST(1 AS sys.bit) "
 				 "else CAST(0 AS sys.bit) "
 				 "end as is_updateable, "
 				 "case "
-				 "when t1.is_generated collate sys.database_default = \'NEVER\' then CAST(0 AS sys.bit) "
+				 "when col.is_generated collate sys.database_default = \'NEVER\' then CAST(0 AS sys.bit) "
 				 "else CAST(1 AS sys.bit) "
 				 "end as is_computed_column, "
 				 "CAST(0 as sys.bit) as is_sparse_column_set, "
@@ -405,27 +419,240 @@ sp_describe_first_result_set_query(char *viewName)
 				 "CAST(NULL as smallint) order_by_list_length, "
 				 "CAST(NULL as smallint) order_by_is_descending, "
 	/* below are for internal usage */
-				 "CAST(sys.get_tds_id(t3.\"DATA_TYPE\") as int) as tds_type_id, "
+				 "CAST(sys.get_tds_id(col.\"DATA_TYPE\") as int) as tds_type_id, "
 				 "CAST( "
 				 "CASE "
-				 "WHEN t3.\"DATA_TYPE\" collate sys.database_default = \'xml\' THEN 8100 "
-				 "WHEN t3.\"DATA_TYPE\" collate sys.database_default = \'sql_variant\' THEN 8009 "
-				 "WHEN t3.\"DATA_TYPE\" collate sys.database_default = \'numeric\' THEN 17 "
-				 "WHEN t3.\"DATA_TYPE\" collate sys.database_default = \'decimal\' THEN 17 "
-				 "ELSE t4.max_length END as int) "
+				 "WHEN col.\"DATA_TYPE\" collate sys.database_default = \'xml\' THEN 8100 "
+				 "WHEN col.\"DATA_TYPE\" collate sys.database_default = \'sql_variant\' THEN 8009 "
+				 "WHEN col.\"DATA_TYPE\" collate sys.database_default = \'numeric\' THEN 17 "
+				 "WHEN col.\"DATA_TYPE\" collate sys.database_default = \'decimal\' THEN 17 "
+				 "ELSE col.max_length END as int) "
 				 "as tds_length, "
-				 "CAST(COLLATIONPROPERTY(t4.collation_name, 'CollationId') as int) as tds_collation_id, "
-				 "CAST(COLLATIONPROPERTY(t4.collation_name, 'SortId') as int) AS tds_collation_sort_id "
-				 "FROM information_schema.columns t1, information_schema_tsql.columns t3, "
-				 "sys.columns t4, pg_class t5 "
-				 "LEFT OUTER JOIN (sys.babelfish_namespace_ext ext JOIN sys.pg_namespace_ext t6 ON t6.nspname = ext.nspname collate sys.database_default) "
-				 "on t5.relnamespace = t6.oid "
-				 "WHERE (t1.table_name = \'%s\' collate sys.database_default AND t1.table_schema = ext.nspname collate sys.database_default) "
-				 "AND (t3.\"TABLE_NAME\" = t1.table_name collate sys.database_default AND t3.\"TABLE_SCHEMA\" = ext.orig_name collate sys.database_default) "
-				 "AND t5.relname = t1.table_name collate sys.database_default "
-				 "AND (t5.oid = t4.object_id AND t3.\"ORDINAL_POSITION\" = t4.column_id) "
-				 "AND ext.dbid = sys.db_id() "
-				 "AND t1.dtd_identifier::int = t3.\"ORDINAL_POSITION\";", viewName);
+				 "CAST(sys.COLLATIONPROPERTY(col.collation_name, 'CollationId') as int) as tds_collation_id, "
+				 "CAST(sys.COLLATIONPROPERTY(col.collation_name, 'SortId') as int) AS tds_collation_sort_id "
+				 "FROM ("
+	/* values of PG information_schema.columns */
+				 "SELECT "
+				 "CAST(CASE WHEN a.attnotnull OR (t.typtype = 'd' AND t.typnotnull) THEN 'NO' ELSE 'YES' END AS pg_catalog.text) AS is_nullable, "
+				 "CAST(CASE WHEN a.attidentity IN ('a', 'd') THEN 'YES' ELSE 'NO' END AS pg_catalog.text) AS is_identity, "
+				 "CAST(CASE WHEN a.attgenerated <> '' THEN 'ALWAYS' ELSE 'NEVER' END AS pg_catalog.text) AS is_generated, "
+				 "CAST(CASE WHEN c.relkind IN ('r', 'p') OR (c.relkind IN ('v', 'f') AND pg_catalog.pg_column_is_updatable(c.oid, a.attnum, false)) "
+				 "THEN 'YES' ELSE 'NO' END AS pg_catalog.text) AS is_updatable, "
+	/* values of information_schema_tsql.columns */
+				 "CAST(a.attnum AS int) AS \"ORDINAL_POSITION\", "
+				 "CAST(COALESCE((SELECT pg_catalog.string_agg(pg_catalog.substring(o, 19), ',') "
+				 "FROM pg_catalog.unnest(a.attoptions) AS o WHERE pg_catalog.starts_with(o, 'bbf_original_name=')), "
+				 "a.attname::pg_catalog.text) AS sys.nvarchar(128)) AS \"COLUMN_NAME\", "
+				 "CAST(CASE WHEN tsql_type_name = 'sysname' THEN sys.translate_pg_type_to_tsql(t.typbasetype) "
+				 "WHEN tsql_type_name IS NULL THEN pg_catalog.format_type(t.oid, NULL::integer) "
+				 "ELSE tsql_type_name END AS sys.nvarchar(128)) AS \"DATA_TYPE\", "
+	/* values of sys.columns */
+				 "CASE WHEN attr_type_name IS NOT NULL OR t.typbasetype = 0 THEN CAST(a.atttypid AS int) "
+				 "ELSE CAST(t.typbasetype AS int) END AS system_type_id, "
+				 "CAST(a.atttypid AS int) AS user_type_id, "
+				 "CAST(sys.tsql_type_max_length_helper(COALESCE(attr_type_name, base_type_name), a.attlen, "
+				 "CASE WHEN a.atttypmod != -1 THEN a.atttypmod ELSE t.typtypmod END) AS smallint) AS max_length, "
+				 "CAST(sys.tsql_type_precision_helper(COALESCE(attr_type_name, base_type_name), "
+				 "CASE WHEN a.atttypmod != -1 THEN a.atttypmod ELSE t.typtypmod END) AS sys.tinyint) AS precision, "
+				 "CAST(sys.tsql_type_scale_helper(COALESCE(attr_type_name, base_type_name), "
+				 "CASE WHEN a.atttypmod != -1 THEN a.atttypmod ELSE t.typtypmod END, false) AS sys.tinyint) AS scale, "
+				 "CAST(coll.collname AS sys.sysname) AS collation_name "
+				 "FROM pg_catalog.pg_attribute a "
+				 "JOIN pg_catalog.pg_class c ON c.oid = a.attrelid "
+				 "JOIN (pg_catalog.pg_type t JOIN pg_catalog.pg_namespace nt ON t.typnamespace = nt.oid) ON a.atttypid = t.oid "
+				 "LEFT JOIN pg_catalog.pg_collation coll ON coll.oid = a.attcollation, "
+				 "information_schema_tsql._pgtsql_truetypid(nt, a, t) AS true_typid, "
+				 "sys.translate_pg_type_to_tsql(true_typid) AS tsql_type_name, "
+				 "sys.translate_pg_type_to_tsql(a.atttypid) AS attr_type_name, "
+				 "sys.translate_pg_type_to_tsql(t.typbasetype) AS base_type_name "
+				 "WHERE a.attrelid = %u AND a.attnum > 0 AND NOT a.attisdropped"
+				 ") AS col;",
+				 viewOid);
+}
+
+/*
+ * Raise the SELECT permission error for a relation that the caller of
+ * sp_describe_first_result_set may not read.
+ */
+static void
+sp_describe_first_result_set_permission_error(Oid relid)
+{
+	Oid			nspid = get_rel_namespace(relid);
+	char	   *relname = get_original_relname(relid, false);
+	char	   *physical_schema = get_namespace_name(nspid);
+	const char *schema = NULL;
+	char	   *dbname = NULL;
+
+	if (physical_schema && !isAnyTempNamespace(nspid))
+	{
+		int16		dbid = get_dbid_from_physical_schema_name(physical_schema, true);
+
+		schema = get_logical_schema_name(physical_schema, true);
+		if (DbidIsValid(dbid))
+			dbname = get_db_name(dbid);
+	}
+
+	if (relname == NULL)
+		relname = get_rel_name(relid);
+	if (schema == NULL)
+		schema = physical_schema;
+	if (dbname == NULL)
+		dbname = get_cur_db_name();
+
+	ereport(ERROR,
+			(errcode(ERRCODE_INSUFFICIENT_PRIVILEGE),
+			 errmsg("The SELECT permission was denied on the object '%s', database '%s', schema '%s'.",
+					relname ? relname : "", dbname ? dbname : "", schema ? schema : "")));
+}
+
+/*
+ * Check, for one Query level and every level below it, the permissions that
+ * executing the query would check.
+ */
+static bool
+sp_describe_first_result_set_check_permissions_walker(Node *node, void *context)
+{
+	if (node == NULL)
+		return false;
+
+	if (IsA(node, Query))
+	{
+		Query	   *query = (Query *) node;
+		ListCell   *lc;
+
+		foreach(lc, query->rteperminfos)
+		{
+			RTEPermissionInfo *perminfo = lfirst_node(RTEPermissionInfo, lc);
+
+			/* Check as the identity the executor would check as. */
+			if (IS_TDS_CLIENT() && !InSecurityRestrictedOperation())
+				pltsql_set_tds_check_as_user(perminfo);
+
+			if (!ExecCheckOneRelPerms(perminfo))
+				sp_describe_first_result_set_permission_error(perminfo->relid);
+		}
+
+		/* Also run any ExecutorCheckPerms_hook, as the executor would. */
+		(void) ExecCheckPermissions(query->rtable, query->rteperminfos, true);
+
+		return query_tree_walker(query,
+								 sp_describe_first_result_set_check_permissions_walker,
+								 context, 0);
+	}
+
+	return expression_tree_walker(node,
+								  sp_describe_first_result_set_check_permissions_walker,
+								  context);
+}
+
+/*
+ * The caller of sp_describe_first_result_set must be able to run the
+ * statement, so check the permissions that running it would check.  They are
+ * checked on the scratch view itself: SELECT * FROM the view is analyzed and
+ * rewritten, which expands it and every view it uses, and each level is
+ * checked.  Checking the created view, rather than a separate parse of the
+ * statement, checks exactly the relations that are described.
+ *
+ * The view body is marked as inside a view when it is expanded, so the
+ * ownership chain of the calling procedure never applies to it: describing
+ * a statement needs the same permissions as running it as dynamic SQL.
+ */
+static void
+sp_describe_first_result_set_check_permissions(Oid viewOid)
+{
+	SelectStmt *select;
+	ColumnRef  *star;
+	ResTarget  *target;
+	RawStmt    *rawstmt;
+	List	   *querytree_list;
+	ListCell   *lc;
+	char	   *query_string;
+	char	   *nspname = get_namespace_name(get_rel_namespace(viewOid));
+	char	   *relname = get_rel_name(viewOid);
+
+	query_string = psprintf("SELECT * FROM %s.%s",
+							quote_identifier(nspname), quote_identifier(relname));
+
+	star = makeNode(ColumnRef);
+	star->fields = list_make1(makeNode(A_Star));
+	star->location = -1;
+	target = makeNode(ResTarget);
+	target->val = (Node *) star;
+	target->location = -1;
+	select = makeNode(SelectStmt);
+	select->targetList = list_make1(target);
+	select->fromClause = list_make1(makeRangeVar(nspname, relname, -1));
+	rawstmt = makeNode(RawStmt);
+	rawstmt->stmt = (Node *) select;
+	rawstmt->stmt_location = -1;
+	rawstmt->stmt_len = 0;
+
+	querytree_list = pg_analyze_and_rewrite_fixedparams(rawstmt, query_string,
+														NULL, 0, NULL);
+	foreach(lc, querytree_list)
+		(void) sp_describe_first_result_set_check_permissions_walker((Node *) lfirst(lc),
+																	 NULL);
+	pfree(query_string);
+}
+
+/*
+ * Create the scratch view that sp_describe_first_result_set reads the
+ * column metadata from.
+ *
+ * The view is created in the session's temporary namespace: it needs no
+ * permission on any schema, the caller owns it, and an aborted transaction
+ * drops it.  It is not recorded in babelfish_view_def and has no original
+ * view name stored.  Original column names are stored, as the metadata query
+ * reads them.
+ */
+static ObjectAddress
+sp_describe_first_result_set_create_view(const char *query_string)
+{
+	List	   *raw_parsetree_list;
+	RawStmt    *rawstmt;
+	ViewStmt   *viewstmt;
+	ObjectAddress address;
+
+	raw_parsetree_list = raw_parser(query_string, RAW_PARSE_DEFAULT);
+	if (list_length(raw_parsetree_list) != 1)
+		ereport(ERROR,
+				(errcode(ERRCODE_SYNTAX_ERROR),
+				 errmsg("sp_describe_first_result_set expects a single SELECT statement")));
+
+	rawstmt = linitial_node(RawStmt, raw_parsetree_list);
+	if (!IsA(rawstmt->stmt, SelectStmt))
+		ereport(ERROR,
+				(errcode(ERRCODE_SYNTAX_ERROR),
+				 errmsg("sp_describe_first_result_set expects a single SELECT statement")));
+
+	viewstmt = makeNode(ViewStmt);
+	viewstmt->view = makeRangeVar(NULL,
+								  psprintf("sp_describe_first_result_set_view_%d", rand()),
+								  -1);
+	viewstmt->view->relpersistence = RELPERSISTENCE_TEMP;
+	viewstmt->aliases = NIL;
+	viewstmt->query = copyObject(rawstmt->stmt);
+	viewstmt->replace = false;
+	viewstmt->options = list_make1(makeDefElem("security_invoker",
+											   (Node *) makeBoolean(true), -1));
+	viewstmt->withCheckOption = NO_CHECK_OPTION;
+	viewstmt->createOrAlter = false;
+
+	sp_describe_first_result_set_inprogress = true;
+	PG_TRY();
+	{
+		address = DefineView(copyObject(viewstmt), query_string,
+							 rawstmt->stmt_location, rawstmt->stmt_len);
+		CommandCounterIncrement();
+		store_view_column_original_names(viewstmt, query_string, -1);
+	}
+	PG_FINALLY();
+	{
+		sp_describe_first_result_set_inprogress = false;
+	}
+	PG_END_TRY();
+
+	return address;
 }
 
 /*
@@ -462,8 +689,6 @@ sp_describe_first_result_set_internal(PG_FUNCTION_ARGS)
 		 * TODO: params and browseMode has to be still implemented in this
 		 * C-type function
 		 */
-		sp_describe_first_result_set_view_name = psprintf("sp_describe_first_result_set_view_%d", rand());
-
 		get_call_result_type(fcinfo, NULL, &tupdesc);
 		attinmeta = TupleDescGetAttInMetadata(tupdesc);
 		funcctx->attinmeta = attinmeta;
@@ -493,66 +718,45 @@ sp_describe_first_result_set_internal(PG_FUNCTION_ARGS)
 		 */
 		if (parsedbatch && strncasecmp(parsedbatch, "select", 6) == 0)
 		{
-			sp_describe_first_result_set_inprogress = true;
-			query = psprintf("CREATE VIEW %s as %s", sp_describe_first_result_set_view_name, parsedbatch);
+			ObjectAddress view_address;
 
 			/*
-			 * Switch Dialect so that SPI_execute creates a TSQL View, obeying
-			 * TSQL Syntax.
+			 * Switch Dialect so that the view is created as a TSQL View,
+			 * obeying TSQL Syntax.
 			 */
 			set_config_option("babelfishpg_tsql.sql_dialect", "tsql",
 							  GUC_CONTEXT_CONFIG,
 							  PGC_S_SESSION, GUC_ACTION_SAVE, true, 0, false);
-			if ((rc = SPI_execute(query, false, 1)) < 0)
-			{
-				sp_describe_first_result_set_inprogress = false;
-				set_config_option("babelfishpg_tsql.sql_dialect", "postgres",
-								  GUC_CONTEXT_CONFIG,
-								  PGC_S_SESSION, GUC_ACTION_SAVE, true, 0, false);
-				elog(ERROR, "SPI_execute failed: %s", SPI_result_code_string(rc));
-			}
 
-			sp_describe_first_result_set_inprogress = false;
+			view_address = sp_describe_first_result_set_create_view(parsedbatch);
 
 			set_config_option("babelfishpg_tsql.sql_dialect", "postgres",
 							  GUC_CONTEXT_CONFIG,
 							  PGC_S_SESSION, GUC_ACTION_SAVE, true, 0, false);
+
+			sp_describe_first_result_set_check_permissions(view_address.objectId);
+
+			/*
+			 * Now execute the actual query which fetches us the result.  An
+			 * error aborts the transaction, which also drops the view.
+			 */
+			query = sp_describe_first_result_set_query(view_address.objectId);
+			if ((rc = SPI_execute(query, false, 0)) != SPI_OK_SELECT)
+				elog(ERROR, "SPI_execute failed: %s", SPI_result_code_string(rc));
+
+			if (SPI_processed == 0)
+				ereport(ERROR,
+						(errcode(ERRCODE_INTERNAL_ERROR),
+						 errmsg("SPI_execute returned no rows: %s", query)));
 			pfree(query);
 
 			/*
-			 * Execute the Select statement in try/catch so that we drop the
-			 * view in case of an error.
+			 * The rows are fetched, so drop the view now rather than after
+			 * the last row: a caller may stop reading early.
 			 */
-			PG_TRY();
-			{
-				/* Now execute the actual query which fetches us the result. */
-				query = sp_describe_first_result_set_query(sp_describe_first_result_set_view_name);
-				if ((rc = SPI_execute(query, false, 0)) != SPI_OK_SELECT)
-					elog(ERROR, "SPI_execute failed: %s", SPI_result_code_string(rc));
+			performDeletion(&view_address, DROP_RESTRICT, PERFORM_DELETION_INTERNAL);
+			CommandCounterIncrement();
 
-				if (SPI_processed == 0)
-					ereport(ERROR,
-							(errcode(ERRCODE_INTERNAL_ERROR),
-							 errmsg("SPI_execute returned no rows: %s", query)));
-				pfree(query);
-			}
-			PG_CATCH();
-			{
-				query = psprintf("DROP VIEW %s", sp_describe_first_result_set_view_name);
-				HOLD_INTERRUPTS();
-
-				if ((rc = SPI_execute(query, false, 1)) < 0)
-				{
-					RESUME_INTERRUPTS();
-					elog(ERROR, "SPI_execute failed: %s", SPI_result_code_string(rc));
-				}
-
-				pfree(query);
-				pfree(sp_describe_first_result_set_view_name);
-				RESUME_INTERRUPTS();
-				PG_RE_THROW();
-			}
-			PG_END_TRY();
 			funcctx->user_fctx = (void *) SPI_tuptable;
 			funcctx->max_calls = SPI_processed;
 		}
@@ -592,14 +796,7 @@ sp_describe_first_result_set_internal(PG_FUNCTION_ARGS)
 	else
 	{
 		if (max_calls != 0)
-		{
 			SPI_freetuptable(tuptable);
-			query = psprintf("DROP VIEW %s", sp_describe_first_result_set_view_name);
-			if ((rc = SPI_execute(query, false, 0)) < 0)
-				elog(ERROR, "SPI_execute failed: %s", SPI_result_code_string(rc));
-			pfree(query);
-		}
-		pfree(sp_describe_first_result_set_view_name);
 		SRF_RETURN_DONE(funcctx);
 	}
 }
