@@ -1759,17 +1759,18 @@ GO
 DROP TABLE sprn6257_s.sprn6257_d;
 GO
 
--- ALTER TABLE ADD CONSTRAINT ... DEFAULT ... FOR: the new name is taken, the old one free
+-- ALTER TABLE ADD CONSTRAINT ... DEFAULT ... FOR: on its table, the new name
+-- is taken, the old one free (a DEFAULT name is checked within its table)
 ALTER TABLE sprn6257_d2 ADD CONSTRAINT sprn6257_d2_df2 DEFAULT 7 FOR a;
 GO
 
 EXEC sp_rename 'sprn6257_d2_df2', 'sprn6257_d2_df3';
 GO
 
-ALTER TABLE sprn6257_d ADD CONSTRAINT sprn6257_d2_df3 CHECK (c < 100);
+ALTER TABLE sprn6257_d2 ADD CONSTRAINT sprn6257_d2_df3 CHECK (a < 100);
 GO
 
-ALTER TABLE sprn6257_d ADD CONSTRAINT sprn6257_d2_df2 CHECK (c < 100);
+ALTER TABLE sprn6257_d2 ADD CONSTRAINT sprn6257_d2_df2 CHECK (a < 100);
 GO
 
 -- two DEFAULTs swap names through a third
