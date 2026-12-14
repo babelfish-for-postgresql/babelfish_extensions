@@ -132,6 +132,8 @@ SELECT name FROM sys.all_parameters WHERE name LIKE '%Very_Long_Second_Parameter
 GO
 SELECT name FROM sys.all_parameters WHERE name LIKE '%Very_Long_Parameter_Name%';
 GO
+SELECT name FROM sys.parameters WHERE name LIKE '%Very_Long_Parameter_Name%';
+GO
 
 
 -- sys.all_objects shows full original names for constraints
