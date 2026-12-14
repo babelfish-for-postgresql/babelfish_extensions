@@ -37,6 +37,9 @@ GO
 DROP PROCEDURE sys_all_parameters_vu_prepare_DataTypeExamples
 GO
 
+DROP PROCEDURE sys_all_parameters_vu_prepare_cursorProc
+GO
+
 DROP TYPE sys_all_parameters_vu_prepare_myDec
 GO
 

@@ -1013,7 +1013,6 @@ Operator sys.~=(sys.geography,sys.geography)
 Operator sys.~=(sys.geometry,sys.geometry)
 Type sys."real"
 Type sys.box2df
-Type sys.cursor
 View information_schema_tsql.check_constraints
 View information_schema_tsql.column_domain_usage
 View information_schema_tsql.columns_internal
