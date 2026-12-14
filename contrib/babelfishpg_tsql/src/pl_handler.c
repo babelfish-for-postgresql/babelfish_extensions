@@ -3941,6 +3941,7 @@ check_statement_default_names(AlterTableStmt *atstmt, List *default_names)
 		}
 	}
 
+	/* O(n^2) in one statement's names; list_nth is O(1) on array Lists */
 	for (int a = 0; a < list_length(names); a++)
 		for (int b = a + 1; b < list_length(names); b++)
 		{

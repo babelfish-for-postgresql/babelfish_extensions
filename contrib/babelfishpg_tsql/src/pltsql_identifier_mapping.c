@@ -1759,9 +1759,12 @@ check_constraint_name_not_default(Oid relid, const char *conname)
 		return;
 	att = lookup_default_constraint_column(relid, conname);
 	if (att)
+	{
+		pfree(att);
 		report_duplicate_constraint_name(downcase_truncate_identifier(conname,
 																	  strlen(conname),
 																	  false));
+	}
 }
 
 /*
@@ -1793,6 +1796,8 @@ store_default_constraint_name(Oid relid, const char *attname,
 	if ((att && strcmp(att, attname) != 0) ||
 		OidIsValid(get_relation_constraint_oid(relid, key, true)))
 		report_duplicate_constraint_name(key);
+	if (att)
+		pfree(att);
 
 	name = key;
 	if (strlen(conname) >= BBF_ORIGINAL_NAME_LOOKUP_THRESHOLD &&
