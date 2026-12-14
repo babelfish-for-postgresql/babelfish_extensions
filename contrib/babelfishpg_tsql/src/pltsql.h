@@ -2427,13 +2427,11 @@ extern void rename_default_constraint_names(RenameStmt *stmt, Oid relid,
 											const char *old_relname);
 extern int	find_default_constraints(Oid nspoid, const char *key, Oid *relid,
 									 char **attname, List **matches);
-extern bool default_constraint_name_taken(Oid nspoid, const char *key,
-										  Oid excl_relid, const char *excl_attname);
+extern bool default_constraint_name_taken(Oid nspoid, const char *key);
 extern void rename_default_constraint_name(Oid relid, const char *attname,
 										   const char *new_key, const char *new_name);
 extern bool default_constraint_is_system_named(Oid relid, const char *attname);
 extern bool is_table_type_relation(Oid relid);
-extern void lock_constraint_name(Oid nspoid, const char *key);
 extern void store_table_constraint_original_names(CreateStmt *create_stmt,
 												  RangeVar *rel,
 												  const char *queryString);

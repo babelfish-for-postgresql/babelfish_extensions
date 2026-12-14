@@ -2550,7 +2550,7 @@ find_default_constraints(Oid nspoid, const char *key, Oid *relid, char **attname
 	char	   *nspname;
 	Relation	rel;
 	SysScanDesc scan;
-	ScanKeyData skey[2];
+	ScanKeyData skey[3];
 	HeapTuple	tuple;
 	NameData	nsp_data;
 	size_t		keylen = strlen(key);
@@ -2564,13 +2564,7 @@ find_default_constraints(Oid nspoid, const char *key, Oid *relid, char **attname
 
 	namestrcpy(&nsp_data, nspname);
 	rel = table_open(get_bbf_ident_mapping_oid(), AccessShareLock);
-	ScanKeyInit(&skey[0], Anum_bbf_ident_mapping_nspname,
-				BTEqualStrategyNumber, F_NAMEEQ, NameGetDatum(&nsp_data));
-	ScanKeyInit(&skey[1], Anum_bbf_ident_mapping_pg_catalog_type,
-				BTEqualStrategyNumber, F_OIDEQ,
-				ObjectIdGetDatum(AttrDefaultRelationId));
-	scan = systable_beginscan(rel, get_bbf_ident_mapping_idx_oid(), true,
-							  NULL, 2, skey);
+	scan = begin_default_name_scan(rel, &nsp_data, key, keylen, skey);
 	while (HeapTupleIsValid(tuple = systable_getnext(scan)))
 	{
 		bool		isnull;
@@ -2595,80 +2589,76 @@ find_default_constraints(Oid nspoid, const char *key, Oid *relid, char **attname
 
 	/*
 	 * A default with no stored name answers to its shown name
-	 * 'DF_<table>_<oid>'. A key not cut to NAMEDATALEN ends with the
-	 * pg_attrdef oid, looked up directly. A cut key has lost it, so then
-	 * pg_attrdef (no index on the schema) is scanned.
+	 * 'DF_<table>_<oid>', as in OBJECT_ID (lookup_system_default_oid). An
+	 * uncut key ends with the pg_attrdef oid; a hashed key has lost it, so
+	 * the defaults of tables of the schema whose name starts as the key does
+	 * are tried.
 	 */
-	if (found == 0 && pg_strncasecmp(key, "df_", 3) == 0)
+	if (found == 0 && keylen >= 3 && strncmp(key, "df_", 3) == 0)
 	{
-		const char *us = strrchr(key, '_');
-		bool		cut = keylen >= NAMEDATALEN - 1;
-		Relation	adrel = table_open(AttrDefaultRelationId, AccessShareLock);
-
-		if (!cut && us != NULL && us[1] != '\0' && strspn(us + 1, "0123456789") == strlen(us + 1))
+		if (!key_may_be_hashed_name(key, keylen))
 		{
-			Oid			adoid = (Oid) strtoul(us + 1, NULL, 10);
-			ScanKeyData okey;
+			const char *p = strrchr(key, '_');
+			char	   *end = NULL;
+			unsigned long oid = 0;
 
-			ScanKeyInit(&okey, Anum_pg_attrdef_oid, BTEqualStrategyNumber,
-						F_OIDEQ, ObjectIdGetDatum(adoid));
-			scan = systable_beginscan(adrel, AttrDefaultOidIndexId, true, NULL, 1, &okey);
-			if (HeapTupleIsValid(tuple = systable_getnext(scan)))
+			if (p != NULL && p[1] >= '0' && p[1] <= '9')
 			{
-				Oid			adrelid = ((Form_pg_attrdef) GETSTRUCT(tuple))->adrelid;
+				errno = 0;
+				oid = strtoul(p + 1, &end, 10);
+				if (errno != 0 || *end != '\0' || oid > PG_UINT32_MAX)
+					p = NULL;
+			}
+			else
+				p = NULL;
+			if (p != NULL)
+			{
+				ObjectAddress col = GetAttrDefaultColumnAddress((Oid) oid);
 				char	   *att;
 
-				if (get_rel_namespace(adrelid) == nspoid && default_relation_shown(adrelid) &&
-					(att = lookup_system_default_name(adrelid, key)) != NULL)
-					count_default_match(&found, relid, attname, matches, adrelid, att);
+				if (OidIsValid(col.objectId) &&
+					get_rel_namespace(col.objectId) == nspoid &&
+					default_relation_shown(col.objectId) &&
+					(att = system_default_name_matches(col.objectId, (Oid) oid,
+													   col.objectSubId, key)) != NULL)
+					count_default_match(&found, relid, attname, matches,
+										col.objectId, att);
 			}
-			systable_endscan(scan);
 		}
-		else if (cut)
+		else
 		{
-			Oid			last_relid = InvalidOid;
-			Oid		   *tables = NULL;
-			int			ntables = 0;
-			int			maxtables = 0;
+			size_t		prefixlen = Min(keylen - TRUNCATED_NAME_HASH_LEN - 3, 24);
+			Relation	adrel = table_open(AttrDefaultRelationId, AccessShareLock);
 
-			/* collect the tables of the schema, then visit each once */
 			scan = systable_beginscan(adrel, InvalidOid, false, NULL, 0, NULL);
 			while (HeapTupleIsValid(tuple = systable_getnext(scan)))
 			{
-				Oid			adrelid = ((Form_pg_attrdef) GETSTRUCT(tuple))->adrelid;
+				Form_pg_attrdef ad = (Form_pg_attrdef) GETSTRUCT(tuple);
+				HeapTuple	reltup;
+				bool		candidate;
+				char	   *att;
 
-				if (adrelid == last_relid)
+				reltup = SearchSysCache1(RELOID, ObjectIdGetDatum(ad->adrelid));
+				if (!HeapTupleIsValid(reltup))
 					continue;
-				last_relid = adrelid;
-				if (get_rel_namespace(adrelid) != nspoid)
-					continue;
-				if (ntables == maxtables)
 				{
-					maxtables = maxtables == 0 ? 64 : maxtables * 2;
-					tables = tables == NULL ? palloc(maxtables * sizeof(Oid)) :
-						repalloc(tables, maxtables * sizeof(Oid));
+					Form_pg_class relform = (Form_pg_class) GETSTRUCT(reltup);
+
+					candidate = relform->relnamespace == nspoid &&
+						strlen(NameStr(relform->relname)) >= prefixlen &&
+						pg_strncasecmp(NameStr(relform->relname), key + 3,
+									   prefixlen) == 0;
 				}
-				tables[ntables++] = adrelid;
+				ReleaseSysCache(reltup);
+				if (candidate && default_relation_shown(ad->adrelid) &&
+					(att = system_default_name_matches(ad->adrelid, ad->oid,
+													   ad->adnum, key)) != NULL)
+					count_default_match(&found, relid, attname, matches,
+										ad->adrelid, att);
 			}
 			systable_endscan(scan);
-
-			if (ntables > 0)
-			{
-				qsort(tables, ntables, sizeof(Oid), oid_cmp);
-				for (int i = 0; i < ntables; i++)
-				{
-					char	   *att;
-
-					if (i > 0 && tables[i] == tables[i - 1])
-						continue;
-					if (default_relation_shown(tables[i]) &&
-						(att = lookup_system_default_name(tables[i], key)) != NULL)
-						count_default_match(&found, relid, attname, matches, tables[i], att);
-				}
-				pfree(tables);
-			}
+			table_close(adrel, AccessShareLock);
 		}
-		table_close(adrel, AccessShareLock);
 	}
 
 	pfree(nspname);
@@ -2676,34 +2666,58 @@ find_default_constraints(Oid nspoid, const char *key, Oid *relid, char **attname
 }
 
 /*
- * Is key (scanner form) the stored name of a DEFAULT in schema nspoid, other
- * than the one on excl_relid.excl_attname?
+ * Is key (scanner form) the stored name of a DEFAULT in schema nspoid? A
+ * DEFAULT name need only be unique within its table, but sp_rename, as in
+ * T-SQL, refuses a new name that any object of the schema has.
  */
 bool
-default_constraint_name_taken(Oid nspoid, const char *key, Oid excl_relid,
-							  const char *excl_attname)
+default_constraint_name_taken(Oid nspoid, const char *key)
 {
 	char	   *nspname;
-	char	   *excl_relname = NULL;
-	bool		taken;
+	Relation	rel;
+	SysScanDesc scan;
+	ScanKeyData skey[3];
+	HeapTuple	tuple;
+	NameData	nsp_data;
+	size_t		keylen = strlen(key);
+	bool		taken = false;
 
 	if (!OidIsValid(nspoid) || !OidIsValid(get_bbf_ident_mapping_oid()) ||
 		(nspname = get_namespace_name(nspoid)) == NULL)
 		return false;
-	if (OidIsValid(excl_relid))
-		excl_relname = get_rel_name(excl_relid);
-	taken = default_name_in_use(nspoid, nspname, key, excl_relname, excl_attname);
-	if (excl_relname)
-		pfree(excl_relname);
+
+	namestrcpy(&nsp_data, nspname);
+	rel = table_open(get_bbf_ident_mapping_oid(), AccessShareLock);
+	scan = begin_default_name_scan(rel, &nsp_data, key, keylen, skey);
+	while (!taken && HeapTupleIsValid(tuple = systable_getnext(scan)))
+	{
+		bool		isnull;
+		Datum		orig = heap_getattr(tuple, Anum_bbf_ident_mapping_original_name,
+										RelationGetDescr(rel), &isnull);
+		Oid			parent_relid;
+
+		if (isnull || !mapping_name_equals(orig, key, keylen))
+			continue;
+		parent_relid = get_relname_relid(mapping_name_col(tuple, rel,
+														  Anum_bbf_ident_mapping_parent_name),
+										 nspoid);
+		taken = OidIsValid(parent_relid) &&
+			column_has_default(parent_relid,
+							   mapping_name_col(tuple, rel,
+												Anum_bbf_ident_mapping_truncated_name));
+	}
+	systable_endscan(scan);
+	table_close(rel, AccessShareLock);
 	pfree(nspname);
 	return taken;
 }
 
 /*
- * sp_rename of a DEFAULT: store new_key (scanner form) as the name of the
- * default of relid.attname, and new_name whole when it does not fit
- * NAMEDATALEN. The name is user-given from now on (is_system_named = 0).
- * pg_attrdef has no name, so only the mapping rows change.
+ * sp_rename of a DEFAULT: store new_name as the name of the default of
+ * relid.attname, as store_default_constraint_name() does for a named
+ * DEFAULT: one row, holding the name downcased, whole when it is 64 bytes
+ * or more. new_key is its scanner form. pg_attrdef has no name, so only the
+ * mapping row changes.
  */
 void
 rename_default_constraint_name(Oid relid, const char *attname,
@@ -2711,27 +2725,38 @@ rename_default_constraint_name(Oid relid, const char *attname,
 {
 	char	   *nspname;
 	char	   *relname;
+	char	   *name = (char *) new_key;
 
 	if (!default_mapping_keys(relid, &nspname, &relname))
 		ereport(ERROR,
 				(errcode(ERRCODE_INTERNAL_ERROR),
 				 errmsg("cannot store a DEFAULT name for relation %u", relid)));
 
-	/* replaces the row, and drops the old long-name row */
-	insert_default_constraint_row(nspname, relname, attname, new_key);
-	delete_bbf_ident_mapping(new_key, nspname, BBF_IDENT_CONSTRAINT, relname);
 	if (strlen(new_name) >= NAMEDATALEN)
-		insert_bbf_ident_mapping(new_key, new_name, nspname, BBF_IDENT_CONSTRAINT,
-								 relname);
+	{
+		char	   *full = downcase_identifier(new_name, strlen(new_name), false,
+											   false);
+
+		/* keep it only if it is the name the scanner cut to new_key */
+		if (mapping_name_str_equals(full, strlen(full), new_key, strlen(new_key)))
+			name = full;
+		else
+			pfree(full);
+	}
+
+	/* replaces the row of attname */
+	insert_bbf_ident_mapping(attname, name, nspname, BBF_IDENT_DEFAULT, relname);
 	CommandCounterIncrement();
 
+	if (name != new_key)
+		pfree(name);
 	pfree(nspname);
 	pfree(relname);
 }
 
 /*
- * Is the DEFAULT of relid.attname shown with a generated name (a stored
- * 'DF_' name, or no stored name)?
+ * Is the DEFAULT of relid.attname shown with a generated name, that is, has
+ * it no stored name?
  */
 bool
 default_constraint_is_system_named(Oid relid, const char *attname)
@@ -2739,16 +2764,14 @@ default_constraint_is_system_named(Oid relid, const char *attname)
 	char	   *nspname;
 	char	   *relname;
 	char	   *stored;
-	bool		result;
 
 	if (!default_mapping_keys(relid, &nspname, &relname))
 		return false;
 	stored = lookup_bbf_ident_mapping(attname, nspname, BBF_IDENT_DEFAULT, relname);
-	result = stored == NULL ||
-		default_name_is_generated(stored, strlen(stored));
-	if (stored)
-		pfree(stored);
 	pfree(nspname);
 	pfree(relname);
-	return result;
+	if (stored == NULL)
+		return true;
+	pfree(stored);
+	return false;
 }

@@ -63,6 +63,7 @@
 #include "tcop/utility.h"
 #include "tsearch/ts_locale.h"
 #include "utils/xml.h"
+#include "common/hashfn.h"
 #include "common/md5.h"
 #include "utils/datum.h"
 
@@ -4198,7 +4199,7 @@ constraint_new_name_in_use(const char *new_conname, Oid nspoid,
 	 * for a default with no stored name
 	 */
 	if (!in_use)
-		in_use = default_constraint_name_taken(nspoid, new_conname, InvalidOid, NULL);
+		in_use = default_constraint_name_taken(nspoid, new_conname);
 	if (!in_use && pg_strncasecmp(new_conname, "df_", 3) == 0)
 	{
 		Oid			df_relid;
@@ -5016,11 +5017,12 @@ check_constraint_rename_permission(Oid relid, Oid nspoid, const char *objtype)
 /*
  * lock_for_rename
  *
- * Take AccessExclusiveLock on relation relid or, if relid is invalid, the
- * name lock that the DEFAULT-name code takes on constraint name name in
- * schema nspoid (lock_constraint_name), so that two renames, or a rename and
- * a CREATE, cannot both find the name free and take it. A lock timeout is
- * reported with the T-SQL Msg 1222 text, mapped to 1222.
+ * Take AccessExclusiveLock on relation relid or, if relid is invalid, an
+ * exclusive lock on constraint name name in schema nspoid, so that two
+ * renames to the same name, of constraints of different tables, cannot both
+ * find the name free and take it. DDL takes only the table lock, since it
+ * checks a constraint name within its table. A lock timeout is reported with
+ * the T-SQL Msg 1222 text, mapped to 1222.
  */
 static void
 lock_for_rename(Oid relid, Oid nspoid, const char *name)
@@ -5032,7 +5034,16 @@ lock_for_rename(Oid relid, Oid nspoid, const char *name)
 		if (OidIsValid(relid))
 			LockRelationOid(relid, AccessExclusiveLock);
 		else
-			lock_constraint_name(nspoid, name);
+		{
+			uint32		h = hash_combine(murmurhash32((uint32) nspoid),
+										 hash_bytes((const unsigned char *) name,
+													strlen(name)));
+
+			LockDatabaseObject(get_bbf_ident_mapping_oid(), (Oid) h, 0,
+							   ExclusiveLock);
+			/* see the rows committed by a rename that held the lock */
+			InvalidateCatalogSnapshot();
+		}
 	}
 	PG_CATCH();
 	{
