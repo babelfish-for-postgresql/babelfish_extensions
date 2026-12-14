@@ -48,6 +48,13 @@ varchar
 @very_long_parameter_name_that_exceeds_postgresql_limit_of_sixty_three_characters_catvu
 ~~END~~
 
+SELECT name FROM sys.parameters WHERE name LIKE '%Very_Long_Parameter%CatVU';
+GO
+~~START~~
+varchar
+@very_long_parameter_name_that_exceeds_postgresql_limit_of_sixty_three_characters_catvu
+~~END~~
+
 
 -- BABEL-5975: collision coverage. Each procedure's parameter shares the same
 -- leading 75 bytes but must resolve to its own original name via the

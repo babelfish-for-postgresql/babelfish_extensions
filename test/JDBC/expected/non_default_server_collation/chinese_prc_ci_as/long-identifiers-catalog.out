@@ -187,6 +187,13 @@ varchar
 @very_long_parameter_name_that_exceeds_postgresql_limit_of_sixty_three_characters
 ~~END~~
 
+SELECT name FROM sys.parameters WHERE name LIKE '%Very_Long_Parameter_Name%';
+GO
+~~START~~
+varchar
+@very_long_parameter_name_that_exceeds_postgresql_limit_of_sixty_three_characters
+~~END~~
+
 
 
 -- sys.all_objects shows full original names for constraints
