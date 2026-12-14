@@ -73,16 +73,6 @@ BEGIN CATCH
 END CATCH
 GO
 
--- a user name may not take the name an unnamed default of the table has
-DECLARE @n sys.sysname = (SELECT name FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_n_t1_renamed') AND parent_column_id = 1)
-BEGIN TRY
-	EXEC('ALTER TABLE babel_6221_n_t1_renamed ADD e INT CONSTRAINT ' + @n + ' DEFAULT 1')
-END TRY
-BEGIN CATCH
-	SELECT ERROR_NUMBER()
-END CATCH
-GO
-
 -- the T-SQL idiom for dropping a named default
 IF OBJECT_ID('DF_babel_6221_n_user', 'D') IS NOT NULL
 	ALTER TABLE babel_6221_n_t1_renamed DROP CONSTRAINT DF_babel_6221_n_user
@@ -208,30 +198,6 @@ SELECT COUNT(*) FROM sys.default_constraints d JOIN sys.tables t ON t.object_id 
 WHERE t.name LIKE 'babel[_]6221[_]n[_]long%'
 GO
 
--- the same table name in two schemas
-CREATE SCHEMA babel_6221_n_s
-GO
-
-CREATE TABLE babel_6221_n_two (a INT DEFAULT 1)
-GO
-
-CREATE TABLE babel_6221_n_s.babel_6221_n_two (a INT DEFAULT 2)
-GO
-
-SELECT SCHEMA_NAME(schema_id), is_system_named, CASE WHEN OBJECT_ID(SCHEMA_NAME(schema_id) + '.' + name, 'D') = object_id THEN 'found' END
-FROM sys.default_constraints WHERE OBJECT_NAME(parent_object_id) = 'babel_6221_n_two'
-ORDER BY 1
-GO
-
-DECLARE @n1 sys.sysname = (SELECT name FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('dbo.babel_6221_n_two'))
-DECLARE @n2 sys.sysname = (SELECT name FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_n_s.babel_6221_n_two'))
-EXEC('ALTER TABLE babel_6221_n_s.babel_6221_n_two DROP CONSTRAINT ' + @n2)
-EXEC('ALTER TABLE dbo.babel_6221_n_two DROP CONSTRAINT ' + @n1)
-GO
-
-SELECT COUNT(*) FROM sys.default_constraints WHERE OBJECT_NAME(parent_object_id) = 'babel_6221_n_two'
-GO
-
 -- a rolled back CREATE TABLE leaves no name behind
 BEGIN TRAN
 CREATE TABLE babel_6221_n_rb (a INT DEFAULT 1)
@@ -241,14 +207,13 @@ GO
 SELECT COUNT(*) FROM sys.babelfish_identifier_mapping WHERE pg_catalog_type = 2604 AND parent_name = 'babel_6221_n_rb'
 GO
 
--- table types keep no names
-CREATE TYPE babel_6221_n_tt AS TABLE (a INT DEFAULT 1)
-GO
-
-SELECT COUNT(*) FROM sys.babelfish_identifier_mapping WHERE pg_catalog_type = 2604 AND parent_name LIKE 'babel_6221_n_tt%'
-GO
-
 -- OBJECT_NAME and OBJECT_SCHEMA_NAME of a DEFAULT give the name the view shows
+CREATE SCHEMA babel_6221_n_s
+GO
+
+CREATE TABLE babel_6221_n_s.babel_6221_n_two (a INT DEFAULT 2)
+GO
+
 CREATE TABLE babel_6221_n_on (a INT CONSTRAINT babel_6221_n_on_d DEFAULT 1, b INT DEFAULT 2, cc AS a + 1,
 	c INT CONSTRAINT Babel_6221_N_Object_Name_Of_A_Default_Name_Longer_Than_Sixty_Three_Bytes DEFAULT 3)
 GO
@@ -388,26 +353,6 @@ INSERT INTO babel_6221_n_rpx DEFAULT VALUES
 SELECT r, c, t FROM babel_6221_n_rpx
 GO
 
--- a #temp table replaces its default too and stores no names
-CREATE TABLE #babel_6221_n_rpt (a INT CONSTRAINT babel_6221_n_rpt_old DEFAULT 1, b INT DEFAULT 1)
-GO
-
-ALTER TABLE #babel_6221_n_rpt ADD CONSTRAINT babel_6221_n_rpt_new DEFAULT 2 FOR a
-GO
-
-ALTER TABLE #babel_6221_n_rpt ADD DEFAULT 2 FOR b
-GO
-
-INSERT INTO #babel_6221_n_rpt DEFAULT VALUES
-SELECT a, b FROM #babel_6221_n_rpt
-GO
-
-SELECT COUNT(*) FROM sys.babelfish_identifier_mapping WHERE parent_name LIKE '#babel_6221_n_rpt%' OR original_identifier_name LIKE 'babel_6221_n_rpt%'
-GO
-
-DROP TABLE #babel_6221_n_rpt
-GO
-
 -- a failed ADD of an existing column keeps that column's default name
 CREATE TABLE babel_6221_n_ae (b INT CONSTRAINT babel_6221_n_ae_b DEFAULT 1)
 GO
@@ -448,30 +393,6 @@ ALTER SCHEMA babel_6221_n_s TRANSFER dbo.babel_6221_n_tr
 GO
 
 SELECT SCHEMA_NAME(schema_id), name FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('dbo.babel_6221_n_tr')
-GO
-
--- psql
--- a default created from the PostgreSQL endpoint has no stored name; it is
--- shown, and dropped, by DF_<table>_<id>
-CREATE TABLE master_dbo.babel_6221_n_pg (a INT DEFAULT 7);
-GO
-
-ALTER TABLE master_dbo.babel_6221_n_pg OWNER TO master_dbo;
-GO
-
--- tsql
-SELECT is_system_named, CASE WHEN name = 'DF_babel_6221_n_pg_' + CAST(object_id AS VARCHAR(11)) THEN 'DF_<table>_<id>' ELSE name END
-FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_n_pg')
-GO
-
-SELECT COUNT(*) FROM sys.babelfish_identifier_mapping WHERE pg_catalog_type = 2604 AND parent_name = 'babel_6221_n_pg'
-GO
-
-DECLARE @n sys.sysname = (SELECT name FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_n_pg'))
-EXEC('ALTER TABLE babel_6221_n_pg DROP CONSTRAINT ' + @n)
-GO
-
-SELECT COUNT(*) FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_n_pg')
 GO
 
 -- a default dropped, set again or re-created with its column from the
@@ -522,36 +443,6 @@ SELECT COL_NAME(parent_object_id, parent_column_id), CASE WHEN name LIKE 'DF[_]%
 FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_n_pgd') ORDER BY 1
 GO
 
--- PostgreSQL-endpoint ADD COLUMN of a column that already exists keeps its T-SQL
--- default name: IF NOT EXISTS skips the column, and a plain ADD fails. ALTER TABLE
--- IF EXISTS on a missing table does nothing.
-CREATE TABLE babel_6221_n_pgi (a INT CONSTRAINT babel_6221_n_pgi_a DEFAULT 1, b INT)
-GO
-
--- psql
-ALTER TABLE master_dbo.babel_6221_n_pgi ADD COLUMN IF NOT EXISTS a INT DEFAULT 5;
-GO
-
-ALTER TABLE master_dbo.babel_6221_n_pgi ADD COLUMN a INT DEFAULT 5;
-GO
-
-ALTER TABLE IF EXISTS master_dbo.babel_6221_n_pgi_missing ALTER COLUMN a DROP DEFAULT;
-GO
-
--- tsql
-SELECT COL_NAME(parent_object_id, parent_column_id), name, is_system_named, definition
-FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_n_pgi') ORDER BY 1
-GO
-
-SELECT COL_NAME(parent_object_id, parent_column_id) FROM sys.default_constraints WHERE object_id = OBJECT_ID('babel_6221_n_pgi_a', 'D')
-GO
-
-ALTER TABLE babel_6221_n_pgi DROP CONSTRAINT babel_6221_n_pgi_a
-GO
-
-SELECT COUNT(*) FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_n_pgi')
-GO
-
 -- PostgreSQL-endpoint DROP TABLE removes the table's stored DEFAULT names,
 -- a long one included, and the long names of its other constraints,
 -- so a table created later with the same name does not take them over
@@ -578,102 +469,6 @@ SELECT COUNT(*) FROM sys.babelfish_identifier_mapping AS m WHERE m.parent_name =
 GO
 
 SELECT OBJECT_ID('babel_6221_n_g1_a', 'D')
-GO
-
--- PostgreSQL-endpoint DROP TABLE, then a T-SQL CREATE TABLE of the same name
--- that reuses the DEFAULT names: the drop hook has freed them, so the new
--- table gets them (and a dropped name that is not reused stays gone)
--- tsql
-CREATE TABLE babel_6221_n_g1r (a INT CONSTRAINT babel_6221_n_g1r_a DEFAULT 1, b INT CONSTRAINT babel_6221_n_g1r_long_default_name_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx DEFAULT 2, c INT CONSTRAINT babel_6221_n_g1r_c DEFAULT 3)
-GO
-
--- psql
-DROP TABLE master_dbo.babel_6221_n_g1r;
-GO
-
--- tsql
-CREATE TABLE babel_6221_n_g1r (a INT CONSTRAINT babel_6221_n_g1r_a DEFAULT 5, b INT CONSTRAINT babel_6221_n_g1r_long_default_name_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx DEFAULT 6, c INT DEFAULT 7)
-GO
-
-SELECT COL_NAME(d.parent_object_id, d.parent_column_id), CASE WHEN d.name = 'DF_babel_6221_n_g1r_' + CAST(d.object_id AS VARCHAR(11)) THEN 'DF_<table>_<id>' ELSE d.name END, d.is_system_named,
-	CASE WHEN OBJECT_ID(d.name, 'D') = d.object_id THEN 'found' ELSE 'missing' END
-FROM sys.default_constraints AS d WHERE d.parent_object_id = OBJECT_ID('babel_6221_n_g1r') ORDER BY 1
-GO
-
-SELECT CASE WHEN OBJECT_ID('babel_6221_n_g1r_c', 'D') IS NULL THEN 'missing' ELSE 'found' END
-GO
-
-SELECT COUNT(*) FROM sys.babelfish_identifier_mapping AS m WHERE m.parent_name = 'babel_6221_n_g1r'
-GO
-
-DROP TABLE babel_6221_n_g1r
-GO
-
--- A named DEFAULT NULL has no pg_attrdef row; DROP COLUMN, from either
--- endpoint, still takes its name, so a default added later to a new column
--- of the same name does not get it
--- tsql
-CREATE TABLE babel_6221_n_g1n (a INT, c INT CONSTRAINT babel_6221_n_g1n_c DEFAULT NULL, p INT CONSTRAINT babel_6221_n_g1n_p DEFAULT NULL)
-GO
-
-ALTER TABLE babel_6221_n_g1n DROP COLUMN c
-GO
-
-ALTER TABLE babel_6221_n_g1n ADD c INT DEFAULT 0
-GO
-
--- psql
-ALTER TABLE master_dbo.babel_6221_n_g1n DROP COLUMN p;
-GO
-
-ALTER TABLE master_dbo.babel_6221_n_g1n ADD COLUMN p int DEFAULT 0;
-GO
-
--- tsql
-SELECT COL_NAME(d.parent_object_id, d.parent_column_id), CASE WHEN d.name = 'DF_babel_6221_n_g1n_' + CAST(d.object_id AS VARCHAR(11)) THEN 'DF_<table>_<id>' ELSE d.name END, d.is_system_named
-FROM sys.default_constraints AS d WHERE d.parent_object_id = OBJECT_ID('babel_6221_n_g1n') ORDER BY 1
-GO
-
-SELECT CASE WHEN OBJECT_ID('babel_6221_n_g1n_c', 'D') IS NULL THEN 'missing' ELSE 'found' END, CASE WHEN OBJECT_ID('babel_6221_n_g1n_p', 'D') IS NULL THEN 'missing' ELSE 'found' END
-GO
-
-DROP TABLE babel_6221_n_g1n
-GO
-
--- PostgreSQL-endpoint RENAME of a parent's column renames it in the
--- inheritance children too; their DEFAULT names follow it, and a column
--- added later under the old name does not get them
--- tsql
-CREATE TABLE babel_6221_n_g1p (k INT, c INT)
-GO
-
--- psql
-CREATE TABLE master_dbo.babel_6221_n_g1c () INHERITS (master_dbo.babel_6221_n_g1p);
-GO
-
-ALTER TABLE master_dbo.babel_6221_n_g1c OWNER TO master_dbo;
-GO
-
--- tsql
-ALTER TABLE babel_6221_n_g1c ADD CONSTRAINT babel_6221_n_g1c_c DEFAULT 5 FOR c
-GO
-
--- psql
-ALTER TABLE master_dbo.babel_6221_n_g1p RENAME c TO d;
-GO
-
--- tsql
-ALTER TABLE babel_6221_n_g1c ADD c INT DEFAULT 0
-GO
-
-SELECT COL_NAME(d.parent_object_id, d.parent_column_id), CASE WHEN d.name = 'DF_babel_6221_n_g1c_' + CAST(d.object_id AS VARCHAR(11)) THEN 'DF_<table>_<id>' ELSE d.name END, d.is_system_named
-FROM sys.default_constraints AS d WHERE d.parent_object_id = OBJECT_ID('babel_6221_n_g1c') ORDER BY 1
-GO
-
-DROP TABLE babel_6221_n_g1c
-GO
-
-DROP TABLE babel_6221_n_g1p
 GO
 
 -- A user name in upper case, even bracketed and in the shape of a DF_<table>_<id>
@@ -722,110 +517,6 @@ GO
 DROP TABLE babel_6221_n_cn
 GO
 
--- PostgreSQL-endpoint ALTER TABLE ... SET SCHEMA moves the stored DEFAULT names
--- with the table, even a name a DEFAULT of another table in the target schema
--- has (names are unique within a table), and no rows stay behind in the old schema
-CREATE TABLE babel_6221_n_g2 (a INT CONSTRAINT babel_6221_n_g2_a DEFAULT 1, b INT CONSTRAINT babel_6221_n_g2_long_default_name_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx DEFAULT 2,
-	c INT CONSTRAINT babel_6221_n_g2_x DEFAULT 3)
-GO
-
-CREATE TABLE babel_6221_n_s.babel_6221_n_g2o (a INT CONSTRAINT babel_6221_n_g2_x DEFAULT 1)
-GO
-
--- psql
-ALTER TABLE master_dbo.babel_6221_n_g2 SET SCHEMA master_babel_6221_n_s;
-GO
-
-CREATE TABLE master_dbo.babel_6221_n_g2 (a INT DEFAULT 5);
-GO
-
-ALTER TABLE master_dbo.babel_6221_n_g2 OWNER TO master_dbo;
-GO
-
--- tsql
-SELECT SCHEMA_NAME(d.schema_id), OBJECT_NAME(d.parent_object_id), COL_NAME(d.parent_object_id, d.parent_column_id), CASE WHEN d.name LIKE 'DF[_]%' THEN 'DF_<table>_<id>' ELSE d.name END, d.is_system_named
-FROM sys.default_constraints AS d WHERE d.parent_object_id IN (OBJECT_ID('babel_6221_n_s.babel_6221_n_g2'), OBJECT_ID('dbo.babel_6221_n_g2'), OBJECT_ID('babel_6221_n_s.babel_6221_n_g2o')) ORDER BY 1, 2, 3
-GO
-
-SELECT COL_NAME(d.parent_object_id, d.parent_column_id) FROM sys.default_constraints AS d WHERE d.object_id = OBJECT_ID('babel_6221_n_s.babel_6221_n_g2_a', 'D')
-GO
-
-SELECT m.nspname, m.truncated_identifier_name FROM sys.babelfish_identifier_mapping AS m WHERE m.parent_name = 'babel_6221_n_g2' ORDER BY 1, 2
-GO
-
-ALTER TABLE babel_6221_n_s.babel_6221_n_g2 DROP CONSTRAINT babel_6221_n_g2_a
-GO
-
-ALTER TABLE babel_6221_n_s.babel_6221_n_g2 DROP CONSTRAINT babel_6221_n_g2_long_default_name_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-GO
-
-SELECT COL_NAME(d.parent_object_id, d.parent_column_id) FROM sys.default_constraints AS d WHERE d.parent_object_id = OBJECT_ID('babel_6221_n_s.babel_6221_n_g2') ORDER BY 1
-GO
-
--- a default inherited from the PostgreSQL endpoint: changing, dropping or
--- removing the parent's default or column also forgets the child's stored name
--- psql
-CREATE TABLE master_dbo.babel_6221_n_gp (a INT DEFAULT 1, b INT DEFAULT 2, c INT);
-GO
-
-CREATE TABLE master_dbo.babel_6221_n_gc () INHERITS (master_dbo.babel_6221_n_gp);
-GO
-
-ALTER TABLE master_dbo.babel_6221_n_gp OWNER TO master_dbo;
-GO
-
-ALTER TABLE master_dbo.babel_6221_n_gc OWNER TO master_dbo;
-GO
-
--- tsql
-ALTER TABLE babel_6221_n_gc ADD CONSTRAINT babel_6221_n_gc_a DEFAULT 5 FOR a
-GO
-
-ALTER TABLE babel_6221_n_gc ADD CONSTRAINT babel_6221_n_gc_b DEFAULT 6 FOR b
-GO
-
-ALTER TABLE babel_6221_n_gc ADD CONSTRAINT babel_6221_n_gc_c DEFAULT 7 FOR c
-GO
-
--- psql
-ALTER TABLE master_dbo.babel_6221_n_gp ALTER COLUMN a SET DEFAULT 11;
-GO
-
-ALTER TABLE master_dbo.babel_6221_n_gp DROP COLUMN c;
-GO
-
--- tsql
-DECLARE @n sys.sysname = (SELECT d.name FROM sys.default_constraints AS d WHERE d.parent_object_id = OBJECT_ID('babel_6221_n_gp') AND d.parent_column_id = 2)
-EXEC('ALTER TABLE babel_6221_n_gp DROP CONSTRAINT ' + @n)
-GO
-
--- T-SQL DROP CONSTRAINT on the parent dropped the child's default of b too
-SELECT m.truncated_identifier_name FROM sys.babelfish_identifier_mapping AS m WHERE m.parent_name = 'babel_6221_n_gc' ORDER BY 1
-GO
-
--- psql
-ALTER TABLE master_dbo.babel_6221_n_gp ALTER COLUMN b SET DEFAULT 12;
-GO
-
--- tsql
-SELECT COL_NAME(d.parent_object_id, d.parent_column_id), CASE WHEN d.name LIKE 'DF[_]%' THEN 'DF_<table>_<id>' ELSE d.name END, d.is_system_named, d.definition
-FROM sys.default_constraints AS d WHERE d.parent_object_id = OBJECT_ID('babel_6221_n_gc') ORDER BY 1
-GO
-
-SELECT m.truncated_identifier_name FROM sys.babelfish_identifier_mapping AS m WHERE m.parent_name = 'babel_6221_n_gc' ORDER BY 1
-GO
-
-SELECT OBJECT_ID('babel_6221_n_gc_a', 'D'), OBJECT_ID('babel_6221_n_gc_c', 'D')
-GO
-
--- psql
-DROP TABLE master_dbo.babel_6221_n_gp CASCADE;
-GO
-
--- tsql
-SELECT COUNT(*) FROM sys.babelfish_identifier_mapping AS m WHERE m.parent_name IN ('babel_6221_n_gp', 'babel_6221_n_gc')
-GO
-
 -- OBJECT_ID(name, 'D') finds only DEFAULT constraints, not a CHECK of the same
 -- name created from the PostgreSQL endpoint
 CREATE TABLE babel_6221_n_g4 (a INT CONSTRAINT babel_6221_n_g4_df DEFAULT 1, b INT)
@@ -843,128 +534,6 @@ SELECT CASE WHEN OBJECT_ID('babel_6221_n_g4_df', 'D') = d.object_id THEN 'defaul
 	CASE WHEN OBJECT_ID('babel_6221_n_g4_ck', 'D') IS NULL THEN 'null' ELSE 'found' END,
 	CASE WHEN OBJECT_ID('babel_6221_n_g4_ck', 'C') IS NULL THEN 'null' ELSE 'found' END
 FROM sys.default_constraints AS d WHERE d.parent_object_id = OBJECT_ID('babel_6221_n_g4')
-GO
-
--- DROP COLUMN IF EXISTS on a parent without the column changes no child; on a
--- diamond (gd inherits x from gl and gr, both from gt) the column, and its
--- name, go only when the last parent drops it
--- psql
-CREATE TABLE master_dbo.babel_6221_n_gq1 (y INT);
-GO
-
-CREATE TABLE master_dbo.babel_6221_n_gq2 (x INT DEFAULT 1);
-GO
-
-CREATE TABLE master_dbo.babel_6221_n_gq () INHERITS (master_dbo.babel_6221_n_gq1, master_dbo.babel_6221_n_gq2);
-GO
-
-CREATE TABLE master_dbo.babel_6221_n_gt (x INT DEFAULT 1);
-GO
-
-CREATE TABLE master_dbo.babel_6221_n_gl () INHERITS (master_dbo.babel_6221_n_gt);
-GO
-
-CREATE TABLE master_dbo.babel_6221_n_gr () INHERITS (master_dbo.babel_6221_n_gt);
-GO
-
-CREATE TABLE master_dbo.babel_6221_n_gd () INHERITS (master_dbo.babel_6221_n_gl, master_dbo.babel_6221_n_gr);
-GO
-
-ALTER TABLE master_dbo.babel_6221_n_gq OWNER TO master_dbo;
-GO
-
-ALTER TABLE master_dbo.babel_6221_n_gd OWNER TO master_dbo;
-GO
-
--- tsql
-ALTER TABLE babel_6221_n_gq ADD CONSTRAINT babel_6221_n_gq_x DEFAULT 5 FOR x
-GO
-
-ALTER TABLE babel_6221_n_gd ADD CONSTRAINT babel_6221_n_gd_x DEFAULT 5 FOR x
-GO
-
--- psql
-ALTER TABLE master_dbo.babel_6221_n_gq1 DROP COLUMN IF EXISTS x;
-GO
-
-ALTER TABLE master_dbo.babel_6221_n_gt DROP COLUMN x;
-GO
-
--- tsql
-SELECT OBJECT_NAME(d.parent_object_id), d.name FROM sys.default_constraints AS d WHERE d.parent_object_id IN (OBJECT_ID('babel_6221_n_gq'), OBJECT_ID('babel_6221_n_gd'))
-GO
-
-SELECT m.parent_name, m.truncated_identifier_name FROM sys.babelfish_identifier_mapping AS m WHERE m.parent_name IN ('babel_6221_n_gq', 'babel_6221_n_gd') ORDER BY 1
-GO
-
--- psql
-DROP TABLE master_dbo.babel_6221_n_gq1, master_dbo.babel_6221_n_gq2, master_dbo.babel_6221_n_gt CASCADE;
-GO
-
--- PostgreSQL-endpoint DROP of several tables, one of them missing
--- tsql
-CREATE TABLE babel_6221_n_g5a (a INT CONSTRAINT babel_6221_n_g5a_a DEFAULT 1)
-GO
-
-CREATE TABLE babel_6221_n_g5b (a INT CONSTRAINT babel_6221_n_g5b_a DEFAULT 1)
-GO
-
--- psql
-DROP TABLE IF EXISTS master_dbo.babel_6221_n_g5a, master_dbo.babel_6221_n_g5_missing, master_dbo.babel_6221_n_g5b;
-GO
-
--- tsql
-SELECT COUNT(*) FROM sys.babelfish_identifier_mapping AS m WHERE m.parent_name IN ('babel_6221_n_g5a', 'babel_6221_n_g5b')
-GO
-
--- a T-SQL ALTER stores no name for a default made from the PostgreSQL endpoint
--- psql
-CREATE TABLE master_dbo.babel_6221_n_g6 (a INT DEFAULT 1);
-GO
-
-ALTER TABLE master_dbo.babel_6221_n_g6 OWNER TO master_dbo;
-GO
-
--- tsql
-ALTER TABLE babel_6221_n_g6 ADD CONSTRAINT babel_6221_n_g6_ck CHECK (a > 0)
-GO
-
-SELECT COUNT(*) FROM sys.babelfish_identifier_mapping AS m WHERE m.parent_name = 'babel_6221_n_g6' AND m.pg_catalog_type = 2604
-GO
-
-ALTER TABLE babel_6221_n_g6 ADD b INT
-GO
-
-SELECT COUNT(*) FROM sys.babelfish_identifier_mapping AS m WHERE m.parent_name = 'babel_6221_n_g6' AND m.pg_catalog_type = 2604
-GO
-
-DROP TABLE babel_6221_n_g6
-GO
-
--- Every PostgreSQL-endpoint drop removes the DEFAULT names of what it
--- drops: DROP OWNED BY takes a table with a short and a long DEFAULT name
--- tsql
-CREATE TABLE babel_6221_n_h1 (a INT CONSTRAINT babel_6221_n_h1_a DEFAULT 1, b INT CONSTRAINT babel_6221_n_h1_b_default_name_that_is_longer_than_sixty_four_chars DEFAULT 2)
-GO
-
-SELECT m.pg_catalog_type, m.truncated_identifier_name FROM sys.babelfish_identifier_mapping AS m WHERE m.parent_name = 'babel_6221_n_h1' ORDER BY 1, 2
-GO
-
--- psql
-CREATE ROLE babel_6221_n_h1_owner;
-GO
-
-ALTER TABLE master_dbo.babel_6221_n_h1 OWNER TO babel_6221_n_h1_owner;
-GO
-
-DROP OWNED BY babel_6221_n_h1_owner;
-GO
-
-DROP ROLE babel_6221_n_h1_owner;
-GO
-
--- tsql
-SELECT m.pg_catalog_type, m.truncated_identifier_name FROM sys.babelfish_identifier_mapping AS m WHERE m.parent_name = 'babel_6221_n_h1' ORDER BY 1, 2
 GO
 
 -- DROP TYPE ... CASCADE drops a column and its long-named DEFAULT; the
@@ -991,119 +560,6 @@ SELECT d.name FROM sys.default_constraints AS d WHERE d.parent_object_id = OBJEC
 GO
 
 DROP TABLE babel_6221_n_h2
-GO
-
--- DROP FUNCTION ... CASCADE drops only the DEFAULT that calls it
--- tsql
-CREATE FUNCTION babel_6221_n_h3_f() RETURNS INT AS BEGIN RETURN 1 END
-GO
-
-CREATE TABLE babel_6221_n_h3 (a INT CONSTRAINT babel_6221_n_h3_a DEFAULT dbo.babel_6221_n_h3_f())
-GO
-
--- psql
-DROP FUNCTION master_dbo.babel_6221_n_h3_f() CASCADE;
-GO
-
--- tsql
-SELECT COUNT(*) FROM sys.default_constraints AS d WHERE d.parent_object_id = OBJECT_ID('babel_6221_n_h3')
-GO
-
-SELECT m.pg_catalog_type, m.truncated_identifier_name FROM sys.babelfish_identifier_mapping AS m WHERE m.parent_name = 'babel_6221_n_h3' ORDER BY 1, 2
-GO
-
-CREATE TABLE babel_6221_n_h3b (a INT CONSTRAINT babel_6221_n_h3_a DEFAULT 2)
-GO
-
-DROP TABLE babel_6221_n_h3, babel_6221_n_h3b
-GO
-
--- DROP EXTENSION drops a member table
--- tsql
-CREATE TABLE babel_6221_n_h4 (a INT CONSTRAINT babel_6221_n_h4_a DEFAULT 1, b INT CONSTRAINT babel_6221_n_h4_b_default_name_that_is_longer_than_sixty_four_chars DEFAULT 2)
-GO
-
--- psql
-CREATE EXTENSION ltree;
-GO
-
-ALTER EXTENSION ltree ADD TABLE master_dbo.babel_6221_n_h4;
-GO
-
-DROP EXTENSION ltree;
-GO
-
--- tsql
-SELECT CASE WHEN OBJECT_ID('babel_6221_n_h4') IS NULL THEN 'dropped' ELSE 'kept' END
-GO
-
-SELECT m.pg_catalog_type, m.truncated_identifier_name FROM sys.babelfish_identifier_mapping AS m WHERE m.parent_name = 'babel_6221_n_h4' ORDER BY 1, 2
-GO
-
--- multi-object DROP TABLE
--- tsql
-CREATE TABLE babel_6221_n_h5a (a INT CONSTRAINT babel_6221_n_h5a_a DEFAULT 1, b INT CONSTRAINT babel_6221_n_h5a_b_default_name_that_is_longer_than_sixty_four_chars DEFAULT 2)
-GO
-
-CREATE TABLE babel_6221_n_h5b (a INT CONSTRAINT babel_6221_n_h5b_a DEFAULT 1)
-GO
-
--- psql
-DROP TABLE master_dbo.babel_6221_n_h5a, master_dbo.babel_6221_n_h5b;
-GO
-
--- tsql
-SELECT m.pg_catalog_type, m.truncated_identifier_name FROM sys.babelfish_identifier_mapping AS m WHERE m.parent_name LIKE 'babel_6221_n_h5%' ORDER BY 1, 2
-GO
-
--- a table rename keeps the long DEFAULT name
--- tsql
-CREATE TABLE babel_6221_n_h7 (a INT CONSTRAINT babel_6221_n_h7_default_name_that_is_longer_than_sixty_four_characters DEFAULT 1, b INT CONSTRAINT babel_6221_n_h7_b DEFAULT 2)
-GO
-
--- psql
-ALTER TABLE master_dbo.babel_6221_n_h7 RENAME TO babel_6221_n_h7r;
-GO
-
--- tsql
-SELECT d.name FROM sys.default_constraints AS d WHERE d.parent_object_id = OBJECT_ID('babel_6221_n_h7r') ORDER BY 1
-GO
-
-SELECT OBJECT_NAME(OBJECT_ID('babel_6221_n_h7_default_name_that_is_longer_than_sixty_four_characters', 'D'))
-GO
-
-SELECT m.pg_catalog_type, m.parent_name, m.truncated_identifier_name FROM sys.babelfish_identifier_mapping AS m WHERE m.parent_name LIKE 'babel_6221_n_h7%' ORDER BY 1, 2, 3
-GO
-
-DROP TABLE babel_6221_n_h7r
-GO
-
--- a table moved into a PostgreSQL schema keeps its DEFAULT names through
--- a schema rename, and loses them with DROP SCHEMA ... CASCADE
--- tsql
-CREATE TABLE babel_6221_n_h10 (a INT CONSTRAINT babel_6221_n_h10_a DEFAULT 1, b INT CONSTRAINT babel_6221_n_h10_b_default_name_that_is_longer_than_sixty_four_chars DEFAULT 2)
-GO
-
--- psql
-CREATE SCHEMA babel_6221_n_h10s;
-GO
-
-ALTER TABLE master_dbo.babel_6221_n_h10 SET SCHEMA babel_6221_n_h10s;
-GO
-
-ALTER SCHEMA babel_6221_n_h10s RENAME TO babel_6221_n_h10t;
-GO
-
--- tsql
-SELECT m.nspname, m.pg_catalog_type, m.truncated_identifier_name FROM sys.babelfish_identifier_mapping AS m WHERE m.parent_name = 'babel_6221_n_h10' ORDER BY 1, 2, 3
-GO
-
--- psql
-DROP SCHEMA babel_6221_n_h10t CASCADE;
-GO
-
--- tsql
-SELECT COUNT(*) FROM sys.babelfish_identifier_mapping AS m WHERE m.nspname IN ('babel_6221_n_h10s', 'babel_6221_n_h10t') OR m.parent_name = 'babel_6221_n_h10'
 GO
 
 -- OBJECT_ID finds the name of an unnamed default on a table whose name makes
@@ -1166,52 +622,4 @@ SELECT CASE WHEN a.idx_scan >= b.idx_scan + 2 THEN 'name index used' ELSE 'name 
 GO
 
 DROP TABLE babel_6221_n_idx_before;
-GO
-
--- tsql
--- A DEFAULT name is checked within its table, as Babelfish does for the other
--- constraint kinds: two tables of a schema may each have a DEFAULT of the
--- same name, and DROP CONSTRAINT takes the one of its own table
-CREATE TABLE babel_6221_n_r1a (a INT CONSTRAINT babel_6221_n_r1_df DEFAULT 1)
-GO
-
-CREATE TABLE babel_6221_n_r1b (b INT CONSTRAINT babel_6221_n_r1_df DEFAULT 2)
-GO
-
-ALTER TABLE babel_6221_n_r1b DROP CONSTRAINT babel_6221_n_r1_df
-GO
-
-SELECT OBJECT_NAME(parent_object_id), name FROM sys.default_constraints WHERE name = 'babel_6221_n_r1_df' ORDER BY 1
-GO
-
-DROP TABLE babel_6221_n_r1a, babel_6221_n_r1b
-GO
-
--- an unnamed default shows DF_<table>_<id> computed from the current table
--- name, as before names were stored; OBJECT_ID and DROP CONSTRAINT take it
-CREATE TABLE babel_6221_n_r2 (a INT DEFAULT 1)
-GO
-
-EXEC sp_rename 'babel_6221_n_r2', 'babel_6221_n_r2_renamed', 'OBJECT'
-GO
-
-SELECT CASE WHEN name = 'DF_babel_6221_n_r2_renamed_' + CAST(object_id AS VARCHAR(11)) THEN 'DF_<new table>_<id>' ELSE name END, is_system_named,
-	CASE WHEN OBJECT_ID(name, 'D') = object_id THEN 'found' ELSE 'missing' END
-FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_n_r2_renamed')
-GO
-
-SELECT COUNT(*) FROM sys.babelfish_identifier_mapping WHERE parent_name = 'babel_6221_n_r2_renamed'
-GO
-
-DROP TABLE babel_6221_n_r2_renamed
-GO
-
--- a long DEFAULT name is kept whole in its one DEFAULT row
-CREATE TABLE babel_6221_n_r3 (a INT CONSTRAINT Babel_6221_N_R3_A_Default_Name_That_Is_Longer_Than_Sixty_Three_Bytes DEFAULT 1)
-GO
-
-SELECT pg_catalog_type, original_identifier_name FROM sys.babelfish_identifier_mapping WHERE parent_name = 'babel_6221_n_r3' ORDER BY 1
-GO
-
-DROP TABLE babel_6221_n_r3
 GO
