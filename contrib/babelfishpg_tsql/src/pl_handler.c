@@ -83,6 +83,7 @@
 #include "utils/relcache.h"
 #include "utils/snapmgr.h"
 #include "utils/syscache.h"
+#include "storage/lmgr.h"
 #include "utils/varlena.h"
 #include "utils/guc.h"
 #include "utils/hsearch.h"
@@ -3894,6 +3895,34 @@ validateUserAndRole(char *name)
  */
 
 /*
+ * Look up the table that an ALTER ... RENAME or SET SCHEMA names, and take
+ * the AccessExclusiveLock that ALTER will take, so that the table's names
+ * read next still hold when ALTER runs. The name is looked up again after
+ * the lock, as ALTER does, in case it was dropped, re-created or moved
+ * meanwhile. The lock is taken only if ALTER's ownership check would pass,
+ * so that others cannot queue it; for them the Oid is returned unlocked,
+ * and ALTER refuses the command.
+ */
+static Oid
+lock_default_names_table(RangeVar *relation)
+{
+	for (;;)
+	{
+		Oid			relid = RangeVarGetRelid(relation, NoLock, true);
+
+		if (!OidIsValid(relid))
+			return InvalidOid;
+		if (!object_ownercheck(RelationRelationId, relid, GetUserId()) &&
+			!IS_BBF_DB_DDLADMIN(get_rel_namespace(relid)))
+			return relid;
+		LockRelationOid(relid, AccessExclusiveLock);
+		if (RangeVarGetRelid(relation, NoLock, true) == relid)
+			return relid;
+		UnlockRelationOid(relid, AccessExclusiveLock);
+	}
+}
+
+/*
  * Reject a constraint name used twice in one ALTER TABLE when one of them is
  * a DEFAULT; the table checks only see existing objects.
  */
@@ -6617,8 +6646,7 @@ bbf_ProcessUtility(PlannedStmt *pstmt,
 					stmt->objectType == OBJECT_TABLE &&
 					stmt->relation != NULL)
 				{
-					default_relid = RangeVarGetRelid(stmt->relation, NoLock,
-													 true);
+					default_relid = lock_default_names_table(stmt->relation);
 					if (OidIsValid(default_relid))
 					{
 						nspoid = get_rel_namespace(default_relid);
@@ -6656,8 +6684,7 @@ bbf_ProcessUtility(PlannedStmt *pstmt,
 					 (stmt->renameType == OBJECT_COLUMN &&
 					  stmt->relationType == OBJECT_TABLE)))
 				{
-					default_relid = RangeVarGetRelid(stmt->relation, NoLock,
-													 true);
+					default_relid = lock_default_names_table(stmt->relation);
 					if (OidIsValid(default_relid))
 						default_old_relname = get_rel_name(default_relid);
 				}
