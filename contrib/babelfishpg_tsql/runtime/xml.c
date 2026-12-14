@@ -1839,9 +1839,8 @@ bbf_xml_process_xpath_expressions(const char *xpath_pattern, const char *context
 }
 
 /*
- * A namespace prefix: its name, its position in the prolog or the namespace
- * array, and for a namespace array binding, the URI and the XPath literal for
- * the URI, built on first use.
+ * A namespace prefix: its name, its position in the namespace array, its
+ * URI and the XPath literal for the URI, built on first use.
  */
 typedef struct BbfXmlPrefix
 {
@@ -2069,340 +2068,6 @@ bbf_xml_rewrite_attribute_wildcards(const char *xpath, ArrayType *namespaces)
 }
 
 /*
- * bbf_xml_strip_xquery_comments
- * Replace each XQuery comment "(: ... :)", which may nest, with one space,
- * since XPath 1.0 has no comments. String literals are copied as they are,
- * and an unterminated comment is left as written for libxml2 to reject.
- */
-static char *
-bbf_xml_strip_xquery_comments(const char *s)
-{
-	StringInfoData result;
-	const char *p = s;
-
-	if (strstr(s, "(:") == NULL)
-		return (char *) s;
-
-	initStringInfo(&result);
-	while (*p)
-	{
-		CHECK_FOR_INTERRUPTS();
-
-		if (*p == '"' || *p == '\'')
-		{
-			int			n = bbf_xml_skip_xpath_chars(p);
-
-			appendBinaryStringInfo(&result, p, n);
-			p += n;
-		}
-		else if (p[0] == '(' && p[1] == ':')
-		{
-			const char *q = p + 2;
-			int			depth = 1;
-
-			while (*q && depth > 0)
-			{
-				CHECK_FOR_INTERRUPTS();
-
-				if ((q[0] == '(' && q[1] == ':') ||
-					(q[0] == ':' && q[1] == ')'))
-				{
-					depth += (q[0] == '(') ? 1 : -1;
-					q += 2;
-				}
-				else
-					q++;
-			}
-			if (depth > 0)
-			{
-				appendStringInfoString(&result, p);
-				break;
-			}
-			appendStringInfoChar(&result, ' ');
-			p = q;
-		}
-		else
-			appendStringInfoChar(&result, *p++);
-	}
-	return result.data;
-}
-
-/*
- * bbf_xml_rewrite_doubled_quotes
- * XQuery escapes a quote in a string literal by doubling it, which XPath 1.0
- * does not allow. Replace each literal that holds a doubled quote with the
- * XPath expression for its value; other literals are copied as they are. An
- * unterminated literal is left as written for libxml2 to reject.
- */
-static char *
-bbf_xml_rewrite_doubled_quotes(const char *s)
-{
-	StringInfoData result;
-	StringInfoData value;
-	const char *p = s;
-
-	if (strstr(s, "\"\"") == NULL && strstr(s, "''") == NULL)
-		return (char *) s;
-
-	initStringInfo(&result);
-	initStringInfo(&value);
-	while (*p)
-	{
-		const char *q;
-		char		quote;
-
-		CHECK_FOR_INTERRUPTS();
-
-		if (*p != '"' && *p != '\'')
-		{
-			appendStringInfoChar(&result, *p++);
-			continue;
-		}
-
-		quote = *p;
-		resetStringInfo(&value);
-		for (q = p + 1; *q && (*q != quote || q[1] == quote);)
-		{
-			CHECK_FOR_INTERRUPTS();
-			appendStringInfoChar(&value, *q);
-			q += (*q == quote) ? 2 : 1;
-		}
-		if (*q != quote)
-		{
-			appendStringInfoString(&result, p);
-			break;
-		}
-		if (q - p - 1 == value.len)
-			appendBinaryStringInfo(&result, p, q - p + 1);
-		else
-		{
-			char	   *lit = bbf_xml_xpath_literal(value.data, value.len);
-
-			appendStringInfoString(&result, lit);
-			pfree(lit);
-		}
-		p = q + 1;
-	}
-	pfree(value.data);
-	return result.data;
-}
-
-/*
- * bbf_xml_take_prolog
- * Take a leading XQuery prolog of namespace declarations
- * (declare namespace p = "uri";) out of the query, since XPath 1.0 has none.
- * Each binding is added to *namespaces after the ones already there, so it
- * wins over a WITH XMLNAMESPACES binding of the same prefix, and each
- * declaration is appended to 'prolog' unless it is NULL. A doubled quote in
- * a URI literal stands for one quote; 'prolog' keeps the literal as written.
- * Returns the rest of the query. Any other declaration ends the prolog and
- * is left as written.
- *
- * As in T-SQL, the prolog cannot declare xmlns, and can bind xml only to the
- * XML namespace URI and that URI only to xml. When 'check_duplicates' is set
- * it also cannot declare a prefix twice. The first declaration that breaks
- * one of these rules raises an error. A nodes() context node path holds the
- * prologs of several nodes() queries, so it is taken without
- * 'check_duplicates' and its later binding of a prefix wins.
- */
-static const char *
-bbf_xml_take_prolog(const char *xpath, ArrayType **namespaces,
-					StringInfo prolog, const char *caller,
-					bool check_duplicates)
-{
-	static const char xml_uri[] = "http://www.w3.org/XML/1998/namespace";
-	const char *p = xpath;
-	Datum	   *elems = NULL;
-	bool	   *nulls = NULL;
-	int			nelems = 0;
-	int			nalloc = 0;
-	BbfXmlPrefix *names = NULL;
-	int			nnames = 0;
-	int			bad_pos = -1;
-	bool		bad_is_xml = false;
-	const char *bad_name = NULL;
-	int			bad_len = 0;
-
-	if (ARR_NDIM(*namespaces) != 2 || ARR_DIMS(*namespaces)[1] != 2)
-		return xpath;
-
-	for (;;)
-	{
-		const char *q = p;
-		const char *name;
-		const char *uri_text;	/* the literal's text, quotes doubled */
-		const char *uri;		/* the URI it denotes */
-		int			name_len;
-		int			uri_text_len;
-		int			uri_len;
-		char		quote;
-		bool		is_xml_prefix;
-		bool		is_xml_uri;
-
-		CHECK_FOR_INTERRUPTS();
-
-		while (isspace((unsigned char) *q))
-			q++;
-		if (strncmp(q, "declare", 7) != 0 || !isspace((unsigned char) q[7]))
-			break;
-		q += 7;
-		while (isspace((unsigned char) *q))
-			q++;
-		if (strncmp(q, "namespace", 9) != 0 || !isspace((unsigned char) q[9]))
-			break;
-		q += 9;
-		while (isspace((unsigned char) *q))
-			q++;
-		name = q;
-		if (!(isalpha((unsigned char) *q) || *q == '_'))
-			break;
-		while (isalnum((unsigned char) *q) || *q == '_' ||
-			   *q == '-' || *q == '.')
-			q++;
-		name_len = q - name;
-		while (isspace((unsigned char) *q))
-			q++;
-		if (*q != '=')
-			break;
-		q++;
-		while (isspace((unsigned char) *q))
-			q++;
-		if (*q != '"' && *q != '\'')
-			break;
-		quote = *q++;
-		uri_text = q;
-		while (*q && (*q != quote || q[1] == quote))
-			q += (*q == quote) ? 2 : 1;
-		if (*q != quote)
-			break;
-		uri_text_len = q - uri_text;
-		q++;
-		while (isspace((unsigned char) *q))
-			q++;
-		if (*q != ';')
-			break;
-		p = q + 1;
-
-		/*
-		 * A doubled quote in the literal stands for one quote. Unlike a
-		 * WITH XMLNAMESPACES URI, the URI is not checked for C0 control
-		 * characters, U+FFFE or U+FFFF: T-SQL accepts them here and evaluates
-		 * the XQuery with them.
-		 */
-		uri = uri_text;
-		uri_len = uri_text_len;
-		if (memchr(uri_text, quote, uri_text_len) != NULL)
-		{
-			char	   *buf = palloc(uri_text_len);
-			int			k;
-
-			uri_len = 0;
-			for (k = 0; k < uri_text_len; k++)
-			{
-				buf[uri_len++] = uri_text[k];
-				if (uri_text[k] == quote)
-					k++;
-			}
-			uri = buf;
-		}
-
-		/* the first declaration of xmlns, or of xml or its URI elsewhere */
-		is_xml_prefix = (name_len == 3 && strncmp(name, "xml", 3) == 0);
-		is_xml_uri = (uri_len == sizeof(xml_uri) - 1 &&
-					  strncmp(uri, xml_uri, uri_len) == 0);
-		if (bad_pos < 0 &&
-			((name_len == 5 && strncmp(name, "xmlns", 5) == 0) ||
-			 is_xml_prefix != is_xml_uri))
-		{
-			bad_pos = nnames;
-			bad_is_xml = (is_xml_prefix || is_xml_uri);
-			bad_name = name;
-			bad_len = name_len;
-		}
-
-		/* grow the buffers geometrically; the array is copied in once */
-		if (elems == NULL)
-		{
-			deconstruct_array_builtin(*namespaces, TEXTOID, &elems, &nulls,
-									  &nelems);
-			nalloc = nelems;
-			names = palloc(Max(nalloc / 2, 4) * sizeof(BbfXmlPrefix));
-		}
-		if (nelems + 2 > nalloc)
-		{
-			nalloc = Max(nalloc * 2, nelems + 2);
-			elems = repalloc(elems, nalloc * sizeof(Datum));
-			nulls = repalloc(nulls, nalloc * sizeof(bool));
-			names = repalloc(names,
-							 Max(nalloc / 2, 4) * sizeof(BbfXmlPrefix));
-		}
-		elems[nelems] =
-			PointerGetDatum(cstring_to_text_with_len(name, name_len));
-		elems[nelems + 1] =
-			PointerGetDatum(cstring_to_text_with_len(uri, uri_len));
-		if (uri != uri_text)
-			pfree((char *) uri);
-		nulls[nelems] = false;
-		nulls[nelems + 1] = false;
-		nelems += 2;
-		names[nnames].name = name;
-		names[nnames].len = name_len;
-		names[nnames].pos = nnames;
-		nnames++;
-		if (prolog != NULL)
-			appendStringInfo(prolog, "declare namespace %.*s=%c%.*s%c;",
-							 name_len, name, quote, uri_text_len, uri_text,
-							 quote);
-	}
-
-	if (nnames == 0)
-		return p;
-
-	/* the first declaration that repeats an earlier prefix */
-	if (check_duplicates && nnames > 1)
-	{
-		int			i;
-
-		qsort(names, nnames, sizeof(BbfXmlPrefix), bbf_xml_prefix_cmp);
-		for (i = 1; i < nnames; i++)
-		{
-			if (names[i].len == names[i - 1].len &&
-				memcmp(names[i].name, names[i - 1].name, names[i].len) == 0 &&
-				(bad_pos < 0 || names[i].pos < bad_pos))
-			{
-				bad_pos = names[i].pos;
-				bad_is_xml = false;
-				bad_name = names[i].name;
-				bad_len = names[i].len;
-			}
-		}
-	}
-	pfree(names);
-
-	if (bad_pos >= 0 && bad_is_xml)
-		ereport(ERROR,
-				(errcode(ERRCODE_SYNTAX_ERROR),
-				 errmsg("XQuery [%s()]: Namespace prefix 'xml' can only be associated with the URI '%s' and this URI cannot be used with other prefixes.",
-						caller, xml_uri)));
-	if (bad_pos >= 0)
-		ereport(ERROR,
-				(errcode(ERRCODE_SYNTAX_ERROR),
-				 errmsg("XQuery [%s()]: Attempt to redefine namespace prefix '%.*s'",
-						caller, bad_len, bad_name)));
-
-	{
-		int			dims[2] = {nelems / 2, 2};
-		int			lbs[2] = {1, 1};
-
-		*namespaces = construct_md_array(elems, nulls, 2, dims, lbs, TEXTOID,
-										 -1, false, TYPALIGN_INT);
-	}
-	pfree(elems);
-	pfree(nulls);
-	return p;
-}
-
-/*
  * bbf_xml_xpath_with_context_node
  * Prepends context node path to the XPath expression.
  * Handles absolute paths, relative paths, XPath functions, and bracketed paths.
@@ -2453,8 +2118,6 @@ bbf_xml_xpath_with_context_node(const char *xpath_pattern, const char *context_n
  * bbf_xml_handle_context_node
  * This must be called by all XML method functions:
  * - handle the magic tag added by nodes()
- * - take the namespace prologs of the context node path and of the query
- *   into *namespaces, and append them to 'prolog' unless it is NULL
  * - compose the final XPath query to be used by the method
  */
 static void
@@ -2463,29 +2126,19 @@ bbf_xml_handle_context_node(const char *xml_str,
 							char **pcontext_node_path,
 							char **pbare_xml_str,
 							char **pfinal_xpath,
-							ArrayType **namespaces,
-							StringInfo prolog,
+							ArrayType *namespaces,
 							const char *caller)
 {
 	char *xpath_cstr = text_to_cstring(xpath_expr);
 
 	/*
 	 * Extract and remove magic nodes() tag. The context node path in it is
-	 * trusted as nodes() wrote it, prolog included. A document that starts
-	 * with the tag can bring its own path and prolog. These can rebind the
-	 * query's prefixes, change what it finds or make it fail or run long,
-	 * but only for this one call on that same document, which its author
-	 * controls anyway.
+	 * trusted as nodes() wrote it. A document that starts with the tag can
+	 * bring its own path. That can change what the query finds or make it
+	 * fail or run long, but only for this one call on that same document,
+	 * which its author controls anyway.
 	 */
 	bbf_xml_split_magic_tag(xml_str, pcontext_node_path, pbare_xml_str);
-
-	/*
-	 * A nodes() context node path carries the prologs of the nodes() queries,
-	 * where nested nodes() may repeat a prefix
-	 */
-	*pcontext_node_path = (char *) bbf_xml_take_prolog(*pcontext_node_path,
-													   namespaces, prolog,
-													   caller, false);
 
 	/* Sanity check: special tag should not occur in the user-specified XML doc */
 	if (strstr(*pbare_xml_str, BBF_XMLNODES_MAGIC_TAG_OPEN) != NULL)
@@ -2520,15 +2173,10 @@ bbf_xml_handle_context_node(const char *xml_str,
 						BBF_XMLNODES_MAGIC_TAG_NAME)));
 	}
 
-	xpath_cstr = bbf_xml_strip_xquery_comments(xpath_cstr);
-	xpath_cstr = (char *) bbf_xml_take_prolog(xpath_cstr, namespaces, prolog,
-											  caller, true);
-	xpath_cstr = bbf_xml_rewrite_doubled_quotes(xpath_cstr);
-
 	/* Process method query and context node query into the final XPath query */
 	*pfinal_xpath = bbf_xml_patch_xpath_dot_bracket((char *)bbf_xml_xpath_with_context_node(xpath_cstr, *pcontext_node_path));
 	*pfinal_xpath = bbf_xml_rewrite_attribute_wildcards(*pfinal_xpath,
-														*namespaces);
+														namespaces);
 
 	/* Check final XPath query for specific error cases */
 	bbf_xml_check_final_xpath_query((const char *)*pfinal_xpath, caller);
@@ -2735,8 +2383,7 @@ bbf_xmlquery(PG_FUNCTION_ARGS)
 								&context_node_path,
 								&bare_xml_str,
 								&final_xpath,
-								&namespaces,
-								NULL,
+								namespaces,
 								"query");
 
 	/* Handle empty input */
@@ -2822,8 +2469,7 @@ bbf_xmlvalue(PG_FUNCTION_ARGS)
 								&context_node_path,
 								&bare_xml_str,
 								&final_xpath,
-								&namespaces,
-								NULL,
+								namespaces,
 								"value");
 
 	/* Handle empty input */
@@ -2911,8 +2557,7 @@ bbf_xmlexist(PG_FUNCTION_ARGS)
 								&context_node_path,
 								&bare_xml_str,
 								&final_xpath,
-								&namespaces,
-								NULL,
+								namespaces,
 								"exist");
 
 	/* Handle empty input */
@@ -2956,8 +2601,7 @@ bbf_xmlnodes(PG_FUNCTION_ARGS)
 	text       *xpath_text_arg;
 	xmltype    *xml_data_arg;
 	ArrayType  *namespaces = bbf_xml_get_namespaces(fcinfo, 2);
-	StringInfoData prolog;
-	char	   *prefix;			/* "<magic_tag><prolog>(<encoded_xpath>)[" */
+	char	   *prefix;		/* "<magic_tag>(<encoded_xpath>)[" */
 	char	   *suffix;		/* "]</magic_tag><bare_xml>" */
 	int			prefix_len;
 	int			suffix_len;
@@ -2996,14 +2640,12 @@ bbf_xmlnodes(PG_FUNCTION_ARGS)
 	xml_str = text_to_cstring(DatumGetTextPP(xml_datum));
 
 	/* Handle the context node path, if present */
-	initStringInfo(&prolog);
 	bbf_xml_handle_context_node(xml_str,
 								xpath_expr,
 								&context_node_path,
 								&bare_xml_str,
 								&final_xpath,
-								&namespaces,
-								&prolog,
+								namespaces,
 								"nodes");
 
 	/* Handle empty input */
@@ -3030,12 +2672,10 @@ bbf_xmlnodes(PG_FUNCTION_ARGS)
 	/*
 	 * Build result set: each row is magic_tag + original XML doc
 	 * Each row has the format:
-	 * <magic_tag><prolog>(<context_node_path>)[<i>]</magic_tag><xml_doc>
-	 * where <prolog> holds the namespace declarations the context node path
-	 * needs. Except for the index value, the magic tag is loop-invariant
+	 *   <magic_tag>(<context_node_path>)[<i>]</magic_tag><xml_doc>
+	 * Except for the index value, the magic tag is loop-invariant
 	 */
-	prefix = psprintf("%s%s(%s)[", BBF_XMLNODES_MAGIC_TAG_OPEN,
-					  bbf_xml_encode_chars(prolog.data), encoded_xpath);
+	prefix = psprintf("%s(%s)[", BBF_XMLNODES_MAGIC_TAG_OPEN, encoded_xpath);
 	suffix = psprintf("]%s%s", BBF_XMLNODES_MAGIC_TAG_CLOSE, bare_xml_str);
 	prefix_len = strlen(prefix);
 	suffix_len = strlen(suffix);

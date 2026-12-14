@@ -1434,30 +1434,27 @@ xml_method_namespace_array(antlr4::ParserRuleContext *ctx,
 /*
  * T-SQL binds every prefix of an XML method's XQuery when the batch or the
  * routine is compiled, and raises 2229 for one that is not bound. Bound are
- * the clause's prefixes ('declared'), the prefixes XQuery predefines, and
- * those of a prolog "declare namespace p". String literals, comments and
- * variable names hold no prefix.
+ * the clause's prefixes ('declared') and the prefixes XQuery predefines.
+ * String literals and variable names hold no prefix.
  *
- * A direct element constructor is checked too: the prefixes of its element
- * and attribute names, and the enclosed expressions ({...}) in its attribute
- * values and content. Its text, and comment and PI constructors, hold no
- * prefix. A constructor's xmlns:p attribute binds p within it; once the
- * query has a constructor, every xmlns:p anywhere in it (even in a literal
- * or a comment) counts as bound, which can only accept more than T-SQL
- * does, never less. Something that starts like a constructor but does not
- * parse as one ends the check.
+ * Only XPath 1.0 is supported. A query that holds an XQuery-only construct
+ * (a prolog, a comment, a direct constructor or a doubled quote in a string
+ * literal) is not checked here, so that it gets the runtime "invalid XPath
+ * expression" error rather than a 2229 that a prolog or a constructor could
+ * have made wrong.
  */
 static void
 check_xquery_prefixes(const std::string &xq,
 					  const std::set<std::string> &declared,
 					  const char *method, antlr4::ParserRuleContext *where)
 {
-	static const size_t stop = std::string::npos;
-	static const int max_nesting = 64;
 	std::set<std::string> bound = declared;
+	std::string unbound;		/* the first prefix that is not bound */
+	bool		found = false;
+	char		last = '\0';	/* last significant character */
+	bool		after_keyword = false;	/* last token is a keyword */
 	size_t		n = xq.size();
-	int			nesting = 0;
-	bool		xmlns_bound = false;	/* xmlns:p attributes added */
+	size_t		i = 0;
 	auto at = [&](size_t k) -> unsigned char {
 		return k < n ? (unsigned char) xq[k] : '\0';
 	};
@@ -1467,50 +1464,20 @@ check_xquery_prefixes(const std::string &xq,
 	auto name_char = [&](unsigned char c) {
 		return name_start(c) || isdigit(c) || c == '-' || c == '.';
 	};
-	auto skip_space = [&](size_t k) {
-		while (k < n && isspace(at(k)))
-			k++;
-		return k;
-	};
 	auto read_name = [&](size_t k) {
 		while (k < n && name_char(at(k)))
 			k++;
 		return k;
 	};
-	auto check_prefix = [&](const std::string &prefix) {
-		if (bound.count(prefix) == 0)
-			throw PGErrorWrapperException(ERROR, ERRCODE_SYNTAX_ERROR,
-				format_errmsg("XQuery [%s()]: The name \"%s\" does not "
-					"denote a namespace.", method, prefix.c_str()),
-				getLineAndPos(where));
+	auto operand_ends = [&]() {
+		return last != '\0' && (name_char((unsigned char) last) ||
+								strchr(")]*\"'", last) != NULL);
 	};
 
 	/*
-	 * The end of the element or attribute name of a constructor at k. T-SQL
-	 * reports an unbound prefix there as 2284, when 'check' is set.
-	 */
-	auto read_qname = [&](size_t k, bool check) {
-		size_t		end = read_name(k);
-
-		if (at(end) == ':' && name_start(at(end + 1)))
-		{
-			std::string prefix = xq.substr(k, end - k);
-
-			if (check && bound.count(prefix) == 0)
-				throw PGErrorWrapperException(ERROR, ERRCODE_SYNTAX_ERROR,
-					format_errmsg("XQuery [%s()]: The namespace prefix '%s' "
-						"has not been defined", method, prefix.c_str()),
-					getLineAndPos(where));
-			end = read_name(end + 1);
-		}
-		return end;
-	};
-
-	/*
-	 * Keywords followed by an expression. After one of them "<name" starts a
-	 * direct constructor, not a comparison. A keyword is one only where an
-	 * operand ends before it; elsewhere the word is a name test, as div in
-	 * "/r[a and div<b]" or "/r/div <b".
+	 * Words after which "<name" starts a constructor, not a comparison. A word
+	 * is a keyword only where an operand ends before it; elsewhere it is a
+	 * name test, as div in "/r[a and div<b]" or "/r/div <b".
 	 */
 	static const std::set<std::string> expr_keywords = {
 		"return", "then", "else", "in", "satisfies", "and", "or", "div",
@@ -1521,280 +1488,80 @@ check_xquery_prefixes(const std::string &xq,
 	for (const char *p : {"xml", "xs", "xsi", "fn", "xdt", "sql"})
 		bound.insert(p);
 
-	std::function<size_t(size_t, bool)> scan_expr;
-	std::function<size_t(size_t)> scan_ctor;
+	while (i < n)
+	{
+		unsigned char c = at(i);
 
-	/*
-	 * A comment, CDATA section or processing instruction at k, whose content
-	 * is text: returns the position after it, 'stop' if it is not closed, or
-	 * k if there is none at k.
-	 */
-	auto skip_markup = [&](size_t k) -> size_t {
-		const char *close;
+		/* a prolog separator, an enclosed expression or a comment */
+		if (c == ';' || c == '{' || c == '}' || (c == '(' && at(i + 1) == ':'))
+			return;
+		/* a direct constructor, comment, CDATA section or PI */
+		if (c == '<' && (name_start(at(i + 1)) || at(i + 1) == '!' ||
+						 at(i + 1) == '?') &&
+			(after_keyword || !operand_ends()))
+			return;
+		if (!isspace(c))
+			after_keyword = false;
 
-		if (xq.compare(k, 4, "<!--") == 0)
-			close = "-->";
-		else if (xq.compare(k, 9, "<![CDATA[") == 0)
-			close = "]]>";
-		else if (xq.compare(k, 2, "<?") == 0)
-			close = "?>";
+		if (c == '"' || c == '\'')
+		{
+			size_t		q = xq.find((char) c, i + 1);
+
+			/* a doubled quote */
+			if (q != std::string::npos && at(q + 1) == c)
+				return;
+			i = (q == std::string::npos) ? n : q + 1;
+			last = (char) c;
+		}
+		else if (c == '$')
+		{
+			i++;
+			while (i < n && (name_char(at(i)) || at(i) == ':'))
+				i++;
+			last = 'v';
+		}
+		else if (name_start(c) && (i == 0 || !name_char(at(i - 1))))
+		{
+			size_t		end = read_name(i);
+			std::string name = xq.substr(i, end - i);
+
+			if (at(end) == ':' && at(end + 1) == ':')
+			{
+				/* an axis: the name after it is a name test */
+				i = end + 2;
+				last = ':';
+				continue;
+			}
+			if (at(end) == ':' &&
+				(name_start(at(end + 1)) || at(end + 1) == '*'))
+			{
+				if (!found && bound.count(name) == 0)
+				{
+					unbound = name;
+					found = true;
+				}
+				i = (at(end + 1) == '*') ? end + 2 : read_name(end + 1);
+			}
+			else
+			{
+				i = end;
+				after_keyword = expr_keywords.count(name) > 0 && operand_ends();
+			}
+			last = after_keyword ? '+' : 'n';	/* an operator, or an operand */
+		}
 		else
-			return k;
-		k = xq.find(close, k + 2);
-		return (k == stop) ? stop : k + strlen(close);
-	};
-
-	/*
-	 * The attributes of a start tag from k: returns the position of its '>'
-	 * or "/>", or 'stop'.
-	 */
-	auto scan_attrs = [&](size_t k) -> size_t {
-		for (;;)
 		{
-			size_t		s = skip_space(k);
-			size_t		a_end;
-			std::string attr;
-			unsigned char q;
-
-			if (at(s) == '>' || (at(s) == '/' && at(s + 1) == '>'))
-				return s;
-			if (s == k || !name_start(at(s)))
-				return stop;
-			a_end = read_qname(s, false);
-			attr = xq.substr(s, a_end - s);
-			if (attr != "xmlns" && attr.compare(0, 6, "xmlns:") != 0)
-				read_qname(s, true);
-			k = skip_space(a_end);
-			if (at(k) != '=')
-				return stop;
-			k = skip_space(k + 1);
-			q = at(k);
-			if (q != '"' && q != '\'')
-				return stop;
-			/* the value: a doubled quote, {{ and }} stand for one character */
-			for (k++; k < n && !(at(k) == q && at(k + 1) != q);)
-			{
-				if (at(k) == q || ((at(k) == '{' || at(k) == '}') &&
-								   at(k + 1) == at(k)))
-					k += 2;
-				else if (at(k) == '{')
-				{
-					k = scan_expr(k + 1, true);
-					if (k == stop)
-						return stop;
-				}
-				else
-					k++;
-			}
-			if (k >= n)
-				return stop;
-			k++;
-		}
-	};
-
-	/*
-	 * The direct element constructor at the '<' at i: returns the position
-	 * after its end, or 'stop'.
-	 */
-	scan_ctor = [&](size_t i) -> size_t {
-		size_t		k;
-
-		if (++nesting > max_nesting)
-			return stop;
-		if (!xmlns_bound)
-		{
-			for (k = xq.find("xmlns:"); k != stop; k = xq.find("xmlns:", k + 6))
-			{
-				size_t		p_end = read_name(k + 6);
-
-				if (p_end > k + 6 && name_start(at(k + 6)))
-					bound.insert(xq.substr(k + 6, p_end - k - 6));
-			}
-			xmlns_bound = true;
-		}
-		k = scan_attrs(read_qname(i + 1, true));
-		if (k == stop)
-			return stop;
-		if (at(k) == '/')
-		{
-			nesting--;
-			return k + 2;
-		}
-		for (k++; k < n;)
-		{
-			if (xq.compare(k, 2, "</") == 0)
-			{
-				k = xq.find('>', k);
-				nesting--;
-				return (k == stop) ? stop : k + 1;
-			}
-			size_t		m = skip_markup(k);
-
-			if (m != k)
-				k = m;
-			else if (at(k) == '<' && name_start(at(k + 1)))
-				k = scan_ctor(k);
-			else if ((at(k) == '{' || at(k) == '}') && at(k + 1) == at(k))
-				k += 2;
-			else if (at(k) == '{')
-				k = scan_expr(k + 1, true);
-			else
-				k++;
-			if (k == stop)
-				return stop;
-		}
-		return stop;
-	};
-
-	/*
-	 * The expression from i to the end, or to the '}' that closes an
-	 * enclosed expression when 'enclosed': returns the position after that
-	 * '}', the end, or 'stop'.
-	 */
-	scan_expr = [&](size_t i, bool enclosed) -> size_t {
-		char		last = '\0';	/* last significant character */
-		bool		after_keyword = false;	/* last token is a keyword */
-		int			braces = 0;
-
-		if (enclosed && ++nesting > max_nesting)
-			return stop;
-		while (i < n)
-		{
-			unsigned char c = at(i);
-			size_t		m = skip_markup(i);
-
-			if (m != i)
-			{
-				/* a comment or PI constructor; neither is a comparison */
-				if (m == stop)
-					return stop;
-				i = m;
-				last = ')';
-				after_keyword = false;
-				continue;
-			}
-			if (c == '<' && at(i + 1) == '<')
-			{
-				/* the << operator */
-				i += 2;
-				last = '<';
-				after_keyword = false;
-				continue;
-			}
-			if (c == '<' && name_start(at(i + 1)) &&
-				(after_keyword ||
-				 !(last != '\0' && (name_char((unsigned char) last) ||
-									strchr(")]*\"'", last) != NULL))))
-			{
-				i = scan_ctor(i);
-				if (i == stop)
-					return stop;
-				last = ')';		/* it ends like a parenthesized expression */
-				after_keyword = false;
-				continue;
-			}
-			if (!isspace(c) && !(c == '(' && at(i + 1) == ':'))
-				after_keyword = false;
-
-			if (c == '"' || c == '\'')
-			{
-				/* a doubled quote stands for one quote inside the literal */
-				size_t		q = i + 1;
-
-				while (q < n && (at(q) != c || at(q + 1) == c))
-					q += (at(q) == c) ? 2 : 1;
-				i = (q < n) ? q + 1 : n;
+			if (!isspace(c))
 				last = (char) c;
-			}
-			else if (c == '(' && at(i + 1) == ':')
-			{
-				int			depth = 1;
-
-				for (i += 2; i < n && depth > 0;)
-				{
-					if ((at(i) == '(' && at(i + 1) == ':') ||
-						(at(i) == ':' && at(i + 1) == ')'))
-					{
-						depth += (at(i) == '(') ? 1 : -1;
-						i += 2;
-					}
-					else
-						i++;
-				}
-			}
-			else if (c == '$')
-			{
-				i++;
-				while (i < n && (name_char(at(i)) || at(i) == ':'))
-					i++;
-				last = 'v';
-			}
-			else if (c == '}' && enclosed && braces == 0)
-			{
-				nesting--;
-				return i + 1;
-			}
-			else if (name_start(c) && (i == 0 || !name_char(at(i - 1))))
-			{
-				size_t		end = read_name(i);
-				std::string name = xq.substr(i, end - i);
-
-				if (at(end) == ':' && at(end + 1) == ':')
-				{
-					/* an axis: the name after it is a name test */
-					i = end + 2;
-					last = ':';
-					after_keyword = false;
-					continue;
-				}
-				else if (at(end) == ':' &&
-						 (name_start(at(end + 1)) || at(end + 1) == '*'))
-				{
-					check_prefix(name);
-					i = (at(end + 1) == '*') ? end + 2 : read_name(end + 1);
-				}
-				else
-				{
-					if (name == "declare")
-					{
-						size_t		k = skip_space(end);
-						size_t		k_end = read_name(k);
-
-						if (k > end &&
-							xq.compare(k, k_end - k, "namespace") == 0)
-						{
-							size_t		p_start = skip_space(k_end);
-							size_t		p_end = read_name(p_start);
-
-							if (p_start > k_end && p_end > p_start &&
-								name_start(at(p_start)))
-								bound.insert(xq.substr(p_start,
-													   p_end - p_start));
-						}
-					}
-					i = end;
-					after_keyword = expr_keywords.count(name) > 0 &&
-						last != '\0' &&
-						(name_char((unsigned char) last) ||
-						 strchr(")]*\"'", last) != NULL);
-				}
-				last = after_keyword ? '+' : 'n';	/* an operator, or an operand */
-			}
-			else
-			{
-				if (c == '{')
-					braces++;
-				else if (c == '}')
-					braces--;
-				if (!isspace(c))
-					last = (char) c;
-				i++;
-			}
+			i++;
 		}
-		return enclosed ? stop : n;
-	};
+	}
 
-	scan_expr(0, false);
+	if (found)
+		throw PGErrorWrapperException(ERROR, ERRCODE_SYNTAX_ERROR,
+			format_errmsg("XQuery [%s()]: The name \"%s\" does not denote a "
+				"namespace.", method, unbound.c_str()),
+			getLineAndPos(where));
 }
 
 /*

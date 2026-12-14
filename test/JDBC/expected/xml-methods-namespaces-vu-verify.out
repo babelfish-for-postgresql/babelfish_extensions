@@ -2885,11 +2885,10 @@ GO
 -- SECTION 36: Undeclared and predefined prefixes
 -- T-SQL binds every prefix of an XML method's XQuery when the batch or the
 -- routine is compiled. A prefix is bound by the statement's WITH
--- XMLNAMESPACES, by a "declare namespace" prolog, or because XQuery
--- predefines it: xml, xs, xsi, fn, xdt, sql and sqltypes. Any other prefix
--- raises 2229 before anything in the batch runs, and a CREATE is rejected.
--- Babelfish predefines all of them but sqltypes (36.20) and reports 2229 as
--- 33557097.
+-- XMLNAMESPACES, or because XQuery predefines it: xml, xs, xsi, fn, xdt, sql
+-- and sqltypes. Any other prefix raises 2229 before anything in the batch
+-- runs, and a CREATE is rejected. Babelfish predefines all of them but
+-- sqltypes (36.20) and reports 2229 as 33557097.
 -- ============================================
 -- 36.1 Each predefined prefix needs no clause (T-SQL 0 for each)
 DECLARE @x XML = '<a/>';
@@ -2996,27 +2995,16 @@ varchar#!#bit
 zz:a#!#1
 ~~END~~
 
--- 36.6 A prefix only inside a comment, at batch level, nested, and in a
--- procedure body (T-SQL 1 for each)
-DECLARE @x XML = '<a/>'; SELECT @x.exist('/a (: x:b :)') AS ex1, @x.exist('/a (: x:b (: y:c :) :)') AS ex2;
-GO
-~~START~~
-bit#!#bit
-1#!#1
-~~END~~
-
-CREATE PROCEDURE xmlns_methods_nsproc_cmt AS
-BEGIN
-    DECLARE @x XML = '<a/>';
-    SELECT @x.exist('/a (: x:b :)') AS ex;
-END
-GO
-EXEC xmlns_methods_nsproc_cmt;
+-- 36.6 A prefix only inside an XQuery comment (T-SQL 1). Only XPath 1.0 is
+-- supported, which has no comments, so Babelfish raises "invalid XPath
+-- expression" rather than 2229 for x
+DECLARE @x XML = '<a/>'; SELECT @x.exist('/a (: x:b :)') AS ex;
 GO
 ~~START~~
 bit
-1
-~~END~~
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: invalid XPath expression)~~
 
 -- 36.7 Axis steps with no clause (T-SQL 1|1|3)
 DECLARE @x XML = '<a><b/></a>'; SELECT @x.value('count(child::a)', 'INT') AS c1, @x.exist('self::node()') AS e1, @x.value('count(descendant-or-self::node())', 'INT') AS c2;
@@ -3043,21 +3031,24 @@ int
 1
 ~~END~~
 
--- 36.9 A prolog binds the prefix (T-SQL 1); a prefix the prolog does not
--- bind is still reported (T-SQL 2229)
+-- 36.9 A namespace prolog, which XPath 1.0 does not have: T-SQL returns 1,
+-- then 2229 for z. Babelfish raises "invalid XPath expression" for both.
 DECLARE @x XML = '<r xmlns:e="urn:emp" e:a="1" c="3"/>';
 SELECT @x.value('declare namespace e="urn:emp"; count(/r/@e:*)', 'INT') AS wild;
 GO
 ~~START~~
 int
-1
-~~END~~
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: invalid XPath expression)~~
 
 DECLARE @x XML = '<a/>'; SELECT @x.exist('declare namespace e="urn:e"; /a/z:b') AS ex;
 GO
+~~START~~
+bit
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: XQuery [exist()]: The name "z" does not denote a namespace.)~~
+~~ERROR (Message: invalid XPath expression)~~
 
 -- 36.10 Bound only by the document, with no clause (T-SQL 2229 for value(),
 -- exist(), query() and nodes())
@@ -3301,129 +3292,83 @@ GO
 ~~ERROR (Message: XQuery [exist()]: The name "sqltypes" does not denote a namespace.)~~
 
 DROP PROCEDURE IF EXISTS xmlns_methods_nsproc_lit;
-DROP PROCEDURE IF EXISTS xmlns_methods_nsproc_cmt;
 DROP PROCEDURE IF EXISTS xmlns_methods_nsproc_pre;
 DROP PROCEDURE IF EXISTS xmlns_methods_nsproc_cte2;
 GO
 -- ============================================
--- SECTION 37: XQuery comments and a namespace prolog
--- Comments (: ... :), which may nest, are ignored. A leading prolog of
--- "declare namespace p = uri;" declarations binds its prefixes for the
--- query, after the clause's, so the prolog wins.
+-- SECTION 37: XQuery-only constructs are not supported
+-- Babelfish evaluates XML method queries as XPath 1.0. A comment, a
+-- namespace prolog, a doubled quote in a string literal and a direct
+-- constructor are XQuery only, so they raise "invalid XPath expression",
+-- also where an undeclared prefix in them would raise 2229 in T-SQL.
 -- ============================================
--- 37.1 A comment between steps (T-SQL 2)
+-- 37.1 A comment, and a nested one (T-SQL 2, 2)
 DECLARE @x XML = '<r><b/><b/></r>'; SELECT @x.value('count(/r (: c :)/b)', 'INT') AS c;
 GO
 ~~START~~
 int
-2
-~~END~~
-
--- 37.2 A nested comment (T-SQL 2)
-DECLARE @x XML = '<r><b/><b/></r>'; SELECT @x.value('count(/r (: a (: b :) c :)/b)', 'INT') AS c;
-GO
-~~START~~
-int
-2
-~~END~~
-
--- 37.3 A comment inside a predicate (T-SQL 1)
-DECLARE @x XML = '<r><b n="1"/><b n="2"/></r>'; SELECT @x.value('count(/r/b[(: c :) @n = 1])', 'INT') AS c;
-GO
-~~START~~
-int
-1
-~~END~~
-
--- 37.4 Two declarations (T-SQL 3)
-DECLARE @x XML = '<r xmlns:e="urn:emp" xmlns:f="urn:f"><e:a>1</e:a><f:b>2</f:b></r>';
-SELECT @x.value('declare namespace e="urn:emp"; declare namespace f="urn:f"; (/r/e:a)[1] + (/r/f:b)[1]', 'INT') AS v;
-GO
-~~START~~
-int
-3
-~~END~~
-
--- 37.5 A URI in single quotes (T-SQL 7)
-DECLARE @x XML = '<r xmlns:e="urn:emp"><e:a>7</e:a></r>';
-SELECT @x.value('declare namespace e=''urn:emp''; (/r/e:a)[1]', 'INT') AS v;
-GO
-~~START~~
-int
-7
-~~END~~
-
--- 37.6 A prolog in .nodes()
--- 37.6a Methods on the rows with no prefix (T-SQL emp|2, emp|1)
-DECLARE @x XML = '<r xmlns:e="urn:emp"><e:emp e:id="1" p="x"/><e:emp e:id="2"/></r>';
-SELECT n.c.value('local-name(.)', 'VARCHAR(10)') AS ln, n.c.value('count(@*)', 'INT') AS ca
-FROM @x.nodes('declare namespace e="urn:emp"; /r/e:emp') AS n(c);
-GO
-~~START~~
-varchar#!#int
-emp#!#2
-emp#!#1
-~~END~~
-
--- 37.6b The prolog of .nodes() does not bind e for the methods on its rows
--- (T-SQL 2229)
-DECLARE @x XML = '<r xmlns:e="urn:emp"><e:emp e:id="1" p="x"/><e:emp e:id="2"/></r>';
-SELECT n.c.value('count(@e:*)', 'INT') AS ce
-FROM @x.nodes('declare namespace e="urn:emp"; /r/e:emp') AS n(c);
-GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: XQuery [value()]: The name "e" does not denote a namespace.)~~
+~~ERROR (Message: invalid XPath expression)~~
 
--- 37.6c The methods on the rows bind e with their own prolog (T-SQL 1, 1),
--- or with the clause while .nodes() uses its prolog (T-SQL 1, 1)
-DECLARE @x XML = '<r xmlns:e="urn:emp"><e:emp e:id="1" p="x"/><e:emp e:id="2"/></r>';
-SELECT n.c.value('declare namespace e="urn:emp"; count(@e:*)', 'INT') AS ce
-FROM @x.nodes('declare namespace e="urn:emp"; /r/e:emp') AS n(c);
+DECLARE @x XML = '<r><b/><b/></r>'; SELECT @x.value('count(/r (: a (: zz:b :) c :)/b)', 'INT') AS c;
 GO
 ~~START~~
 int
-1
-1
-~~END~~
+~~ERROR (Code: 33557097)~~
 
-DECLARE @x XML = '<r xmlns:e="urn:emp"><e:emp e:id="1"/><e:emp e:id="2"/></r>';
-WITH XMLNAMESPACES('urn:emp' AS e)
-SELECT n.c.value('count(@e:*)', 'INT') AS ce
-FROM @x.nodes('declare namespace f="urn:emp"; /r/f:emp') AS n(c);
+~~ERROR (Message: invalid XPath expression)~~
+
+-- 37.2 A namespace prolog under each method (T-SQL 7, 1, <e:a
+-- xmlns:e="urn:emp">7</e:a>, 1)
+DECLARE @x XML = '<r xmlns:e="urn:emp"><e:a>7</e:a></r>';
+SELECT @x.value('declare namespace e="urn:emp"; (/r/e:a)[1]', 'INT') AS v;
 GO
 ~~START~~
 int
-1
-1
-~~END~~
+~~ERROR (Code: 33557097)~~
 
--- 37.6d The prolog of .nodes() and the prolog of a method on its rows bind
--- e to different URIs. T-SQL returns A. Babelfish returns NULL: the context
--- node path and the method's query are evaluated as one XPath with one set
--- of bindings, so the method's binding of e applies to both.
-DECLARE @x XML = '<r xmlns:e="urn:emp" xmlns:o="urn:other"><e:emp o:id="1"><o:n>A</o:n></e:emp></r>';
-SELECT n.c.value('declare namespace e="urn:other"; (e:n)[1]', 'VARCHAR(10)') AS v
-FROM @x.nodes('declare namespace e="urn:emp"; /r/e:emp') AS n(c);
+~~ERROR (Message: invalid XPath expression)~~
+
+DECLARE @x XML = '<r xmlns:e="urn:emp"><e:a>7</e:a></r>';
+SELECT @x.exist('declare namespace e="urn:emp"; /r/e:a') AS ex;
 GO
 ~~START~~
-varchar
-<NULL>
-~~END~~
+bit
+~~ERROR (Code: 33557097)~~
 
--- 37.7 The prolog rebinds a clause prefix (T-SQL 2)
+~~ERROR (Message: invalid XPath expression)~~
+
+DECLARE @x XML = '<r xmlns:e="urn:emp"><e:a>7</e:a></r>';
+SELECT @x.query('declare namespace e="urn:emp"; /r/e:a') AS q;
+GO
+~~START~~
+xml
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: invalid XPath expression)~~
+
+DECLARE @x XML = '<r xmlns:e="urn:emp"><e:a>7</e:a></r>';
+SELECT COUNT(*) AS n FROM @x.nodes('declare namespace e="urn:emp"; /r/e:a') AS t(c);
+GO
+~~START~~
+int
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: invalid XPath expression)~~
+
+-- 37.3 A prolog that rebinds a clause prefix (T-SQL 2), and a default
+-- element namespace prolog (T-SQL 1)
 DECLARE @x XML = '<r xmlns:a="urn:one" xmlns:b="urn:two"><a:v>1</a:v><b:v>2</b:v></r>';
 WITH XMLNAMESPACES('urn:one' AS p)
 SELECT @x.value('declare namespace p="urn:two"; (/r/p:v)[1]', 'INT') AS v;
 GO
 ~~START~~
 int
-2
-~~END~~
+~~ERROR (Code: 33557097)~~
 
--- 37.8 declare default element namespace. T-SQL returns 1. Babelfish raises
--- "invalid XPath expression": only namespace declarations are taken from
--- the prolog.
+~~ERROR (Message: invalid XPath expression)~~
+
 DECLARE @x XML = '<a xmlns="urn:x"/>';
 SELECT @x.value('declare default element namespace "urn:x"; count(/a)', 'INT') AS c;
 GO
@@ -3433,6 +3378,108 @@ int
 
 ~~ERROR (Message: invalid XPath expression)~~
 
+-- 37.4 A doubled double quote and a doubled single quote in a string literal
+-- (T-SQL 1, 1), and one followed by an undeclared prefix (T-SQL 2229 for q)
+DECLARE @x XML = '<root a="x&quot;y" b="x''y"/>';
+SELECT @x.exist('/root[@a="x""y"]') AS ex;
+GO
+~~START~~
+bit
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: invalid XPath expression)~~
+
+DECLARE @x XML = '<root a="x&quot;y" b="x''y"/>';
+SELECT @x.exist('/root[@b=''x''''y'']') AS ex;
+GO
+~~START~~
+bit
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: invalid XPath expression)~~
+
+DECLARE @x XML = '<root a="x&quot;y" b="x''y"/>';
+SELECT @x.query('/root[@a="x""y"]/q:n') AS r;
+GO
+~~START~~
+xml
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: invalid XPath expression)~~
+
+-- 37.5 Direct constructors: an undeclared prefix in an enclosed expression
+-- (T-SQL 2229) and on the element name (T-SQL 2284), and a comment
+-- constructor (T-SQL <!-- zz:x -->)
+SELECT CAST('<r/>' AS XML).query('<a b="{/r/zz:n}"/>') AS q;
+GO
+~~START~~
+xml
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: invalid XPath expression)~~
+
+SELECT CAST('<r/>' AS XML).query('<zz:a/>') AS q;
+GO
+~~START~~
+xml
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: invalid XPath expression)~~
+
+SELECT CAST('<r/>' AS XML).query('<!-- zz:x -->') AS q;
+GO
+~~START~~
+xml
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: invalid XPath expression)~~
+
+-- 37.6 In a procedure body the CREATE succeeds and EXEC raises the error
+-- (T-SQL 1, then 7)
+CREATE PROCEDURE xmlns_methods_xq_proc AS
+BEGIN
+    DECLARE @x XML = '<r xmlns:e="urn:emp"><e:a>7</e:a></r>';
+    SELECT @x.value('declare namespace e="urn:emp"; (/r/e:a)[1]', 'INT') AS v;
+END
+GO
+SELECT COUNT(*) FROM sys.procedures WHERE name = 'xmlns_methods_xq_proc';
+GO
+~~START~~
+int
+1
+~~END~~
+
+EXEC xmlns_methods_xq_proc;
+GO
+~~START~~
+int
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: invalid XPath expression)~~
+
+DROP PROCEDURE IF EXISTS xmlns_methods_xq_proc;
+GO
+-- 37.7 FLWOR is not supported either, but an undeclared prefix in a path in
+-- it still rejects the CREATE (T-SQL 2229, then 0)
+CREATE PROCEDURE xmlns_methods_nsproc_k4 AS
+BEGIN
+    DECLARE @x XML = '<a><b/></a>';
+    SELECT @x.query('for $i in /a return $i/zz:b') AS r;
+END
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: XQuery [query()]: The name "zz" does not denote a namespace.)~~
+
+SELECT COUNT(*) FROM sys.procedures WHERE name = 'xmlns_methods_nsproc_k4';
+GO
+~~START~~
+int
+0
+~~END~~
+
+DROP PROCEDURE IF EXISTS xmlns_methods_nsproc_k4;
+GO
 -- ============================================
 -- SECTION 38: an attribute wildcard whose URI holds both quote kinds
 -- @e:* matches only attributes in the namespace bound to e.
@@ -3508,316 +3555,23 @@ int
 0
 ~~END~~
 
--- ============================================
--- SECTION 39: what a namespace prolog cannot declare
--- As in WITH XMLNAMESPACES, a prolog cannot declare xmlns or the same prefix
--- twice, and can bind xml only to the XML namespace URI and that URI only
--- to xml.
--- ============================================
--- 39.1 xml bound to another URI (T-SQL 2206)
-DECLARE @x XML = '<a b="1"/>';
-SELECT @x.query('declare namespace xml="urn:x"; /a') AS r;
-GO
-~~START~~
-xml
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: XQuery [query()]: Namespace prefix 'xml' can only be associated with the URI 'http://www.w3.org/XML/1998/namespace' and this URI cannot be used with other prefixes.)~~
-
--- 39.2 xml bound to its own URI (T-SQL <a b="1"/>)
-DECLARE @x XML = '<a b="1"/>';
-SELECT @x.query('declare namespace xml="http://www.w3.org/XML/1998/namespace"; /a') AS r;
-GO
-~~START~~
-xml
-<a b="1"/>
-~~END~~
-
--- 39.3 xmlns (T-SQL 2349)
-DECLARE @x XML = '<a b="1"/>';
-SELECT @x.query('declare namespace xmlns="u"; /a') AS r;
-GO
-~~START~~
-xml
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: XQuery [query()]: Attempt to redefine namespace prefix 'xmlns')~~
-
--- 39.4 Another prefix bound to the XML namespace URI (T-SQL 2206)
-DECLARE @x XML = '<a b="1"/>';
-SELECT @x.query('declare namespace q="http://www.w3.org/XML/1998/namespace"; /a') AS r;
-GO
-~~START~~
-xml
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: XQuery [query()]: Namespace prefix 'xml' can only be associated with the URI 'http://www.w3.org/XML/1998/namespace' and this URI cannot be used with other prefixes.)~~
-
--- 39.5 The same prefix declared twice (T-SQL 2349)
-DECLARE @x XML = '<a b="1"/>';
-SELECT @x.query('declare namespace p="u1"; declare namespace p="u2"; /a') AS r;
-GO
-~~START~~
-xml
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: XQuery [query()]: Attempt to redefine namespace prefix 'p')~~
-
--- 39.6 In value(), exist() and .nodes() (T-SQL 2206, 2349, 2206)
-DECLARE @x XML = '<a b="1"/>';
-SELECT @x.value('declare namespace xml="urn:x"; count(/a)', 'INT') AS c;
-GO
-~~START~~
-int
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: XQuery [value()]: Namespace prefix 'xml' can only be associated with the URI 'http://www.w3.org/XML/1998/namespace' and this URI cannot be used with other prefixes.)~~
-
-DECLARE @x XML = '<a b="1"/>';
-SELECT @x.exist('declare namespace xmlns="u"; /a') AS ex;
-GO
-~~START~~
-bit
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: XQuery [exist()]: Attempt to redefine namespace prefix 'xmlns')~~
-
-DECLARE @x XML = '<a b="1"/>';
-SELECT n.c.query('.') AS r FROM @x.nodes('declare namespace xml="urn:x"; /a') AS n(c);
-GO
-~~START~~
-xml
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: XQuery [nodes()]: Namespace prefix 'xml' can only be associated with the URI 'http://www.w3.org/XML/1998/namespace' and this URI cannot be used with other prefixes.)~~
-
--- 39.7 The first rule broken is reported (T-SQL 2349 for p)
-DECLARE @x XML = '<a b="1"/>';
-SELECT @x.query('declare namespace p="u1"; declare namespace p="u2"; declare namespace xmlns="u"; /a') AS r;
-GO
-~~START~~
-xml
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: XQuery [query()]: Attempt to redefine namespace prefix 'p')~~
-
--- ============================================
--- SECTION 40: direct constructors after a keyword, nested .nodes() prologs
--- After return, then, else and the other keywords that take an expression,
--- "<name" starts a direct element constructor. Its own namespace
--- declarations, element names and text are not checked when the routine is
--- created. Babelfish has no constructors and FLWOR at run time, so EXEC
--- raises "invalid XPath expression" where T-SQL returns the constructed
--- element. Each .nodes() query keeps its own prolog.
--- ============================================
--- 40.1 return of a constructor that declares q for its child: the CREATE
--- succeeds (T-SQL 1, then other_stmt 1 and <r xmlns:q="urn:q"><q:c/></r>)
-CREATE PROCEDURE xmlns_methods_nsproc_k1 AS
-BEGIN
-    DECLARE @x XML = '<a/>';
-    SELECT 1 AS other_stmt;
-    SELECT @x.query('for $i in /a return <r xmlns:q="urn:q"><q:c/></r>') AS r;
-END
-GO
-SELECT COUNT(*) FROM sys.procedures WHERE name = 'xmlns_methods_nsproc_k1';
+-- 38.7 A method on the rows of .nodes() whose path holds such a wildcard
+-- and a plain one (T-SQL 1)
+DECLARE @x XML = '<a xmlns:f="urn:f" f:x="1" y="2"/>';
+WITH XMLNAMESPACES('urn:a''b"c' AS e, 'urn:f' AS f)
+SELECT n.c.value('count(@f:*)', 'INT') AS c FROM @x.nodes('/a[@e:* or @f:*]') AS n(c);
 GO
 ~~START~~
 int
 1
-~~END~~
-
-EXEC xmlns_methods_nsproc_k1;
-GO
-~~START~~
-int
-1
-~~END~~
-
-~~START~~
-xml
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: invalid XPath expression)~~
-
-DROP PROCEDURE IF EXISTS xmlns_methods_nsproc_k1;
-GO
--- 40.2 then followed by a constructor whose text holds a colon: the CREATE
--- succeeds (T-SQL 1, then <r>Error:x</r>)
-CREATE PROCEDURE xmlns_methods_nsproc_k2 AS
-BEGIN
-    DECLARE @x XML = '<a/>';
-    SELECT @x.query('if (/a) then <r>Error:x</r> else ()') AS r;
-END
-GO
-SELECT COUNT(*) FROM sys.procedures WHERE name = 'xmlns_methods_nsproc_k2';
-GO
-~~START~~
-int
-1
-~~END~~
-
-EXEC xmlns_methods_nsproc_k2;
-GO
-~~START~~
-xml
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: invalid XPath expression)~~
-
-DROP PROCEDURE IF EXISTS xmlns_methods_nsproc_k2;
-GO
--- 40.3 return of a prefixed constructor that binds its own prefix: the
--- CREATE succeeds (T-SQL 1, then <q:r xmlns:q="urn:q"/>)
-CREATE PROCEDURE xmlns_methods_nsproc_k3 AS
-BEGIN
-    DECLARE @x XML = '<a/>';
-    SELECT @x.query('for $i in /a return <q:r xmlns:q="urn:q"/>') AS r;
-END
-GO
-SELECT COUNT(*) FROM sys.procedures WHERE name = 'xmlns_methods_nsproc_k3';
-GO
-~~START~~
-int
-1
-~~END~~
-
-EXEC xmlns_methods_nsproc_k3;
-GO
-~~START~~
-xml
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: invalid XPath expression)~~
-
-DROP PROCEDURE IF EXISTS xmlns_methods_nsproc_k3;
-GO
--- 40.4 An unbound prefix in a path after return is still rejected when the
--- routine is created (T-SQL 2229, then 0)
-CREATE PROCEDURE xmlns_methods_nsproc_k4 AS
-BEGIN
-    DECLARE @x XML = '<a><b/></a>';
-    SELECT @x.query('for $i in /a return $i/zz:b') AS r;
-END
-GO
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: XQuery [query()]: The name "zz" does not denote a namespace.)~~
-
-SELECT COUNT(*) FROM sys.procedures WHERE name = 'xmlns_methods_nsproc_k4';
-GO
-~~START~~
-int
-0
-~~END~~
-
-DROP PROCEDURE IF EXISTS xmlns_methods_nsproc_k4;
-GO
--- 40.5 Nested .nodes() whose prologs both declare e (T-SQL 1, 2)
-DECLARE @x XML = '<e:a xmlns:e="urn:e"><e:b>1</e:b><e:b>2</e:b></e:a>';
-SELECT d.value('.', 'INT') AS v
-FROM @x.nodes('declare namespace e="urn:e"; /e:a') AS T(c)
-CROSS APPLY c.nodes('declare namespace e="urn:e"; e:b') AS S(d);
-GO
-~~START~~
-int
-1
-2
-~~END~~
-
--- 40.6 Nested .nodes(), outer prolog e and inner prolog f for the same URI
--- (T-SQL 1, 2)
-DECLARE @x XML = '<e:a xmlns:e="urn:e"><e:b>1</e:b><e:b>2</e:b></e:a>';
-SELECT d.value('.', 'INT') AS v
-FROM @x.nodes('declare namespace e="urn:e"; /e:a') AS T(c)
-CROSS APPLY c.nodes('declare namespace f="urn:e"; f:b') AS S(d);
-GO
-~~START~~
-int
-1
-2
-~~END~~
-
--- 40.7 Nested .nodes(), the inner prolog binds e to another URI that the
--- document does not use (T-SQL no rows)
-DECLARE @x XML = '<e:a xmlns:e="urn:e"><e:b>1</e:b><e:b>2</e:b></e:a>';
-SELECT d.value('.', 'INT') AS v
-FROM @x.nodes('declare namespace e="urn:e"; /e:a') AS T(c)
-CROSS APPLY c.nodes('declare namespace e="urn:other"; e:b') AS S(d);
-GO
-~~START~~
-int
-~~END~~
-
--- 40.8 Nested .nodes(), the inner prolog binds e to the URI of the inner
--- elements. T-SQL returns 1. Babelfish returns no rows: the outer and inner
--- paths are evaluated as one XPath with one set of bindings, so the inner
--- binding of e applies to both.
-DECLARE @x XML = '<e:a xmlns:e="urn:e"><f:b xmlns:f="urn:f">1</f:b></e:a>';
-SELECT d.value('.', 'INT') AS v
-FROM @x.nodes('declare namespace e="urn:e"; /e:a') AS T(c)
-CROSS APPLY c.nodes('declare namespace e="urn:f"; e:b') AS S(d);
-GO
-~~START~~
-int
 ~~END~~
 
 -- ============================================
--- SECTION 41: a doubled quote in a namespace prolog URI
--- Inside the URI literal of "declare namespace", a doubled quote stands for
--- one quote character, as in any XQuery string literal.
--- ============================================
--- 41.1 Doubled single quote, binding u'v (T-SQL 1)
-DECLARE @x XML = '<p:a xmlns:p="u''v">1</p:a>';
-SELECT @x.value('declare namespace p = ''u''''v''; (/p:a)[1]', 'INT') AS v;
-GO
-~~START~~
-int
-1
-~~END~~
-
--- 41.2 Doubled double quote, binding u"v (T-SQL 0)
-DECLARE @x XML = '<a/>';
-SELECT @x.exist('declare namespace p = "u""v"; /p:a') AS ex;
-GO
-~~START~~
-bit
-0
-~~END~~
-
--- 41.3 Nested .nodes(), both prologs with a doubled quote (T-SQL 1, 2)
-DECLARE @x XML = '<p:a xmlns:p="u''v"><p:b>1</p:b><p:b>2</p:b></p:a>';
-SELECT d.value('.', 'INT') AS v
-FROM @x.nodes('declare namespace p = ''u''''v''; /p:a') AS T(c)
-CROSS APPLY c.nodes('declare namespace p = ''u''''v''; p:b') AS S(d);
-GO
-~~START~~
-int
-1
-2
-~~END~~
-
--- 41.4 In a procedure body (T-SQL 1)
-CREATE PROCEDURE xmlns_methods_nsproc_dq AS
-BEGIN
-    DECLARE @x XML = '<p:a xmlns:p="u''v">1</p:a>';
-    SELECT @x.value('declare namespace p = ''u''''v''; (/p:a)[1]', 'INT') AS v;
-END;
-GO
-EXEC xmlns_methods_nsproc_dq;
-GO
-~~START~~
-int
-1
-~~END~~
-
-DROP PROCEDURE xmlns_methods_nsproc_dq;
-GO
--- ============================================
--- SECTION 42: Routines, a trigger and views created in vu-prepare
+-- SECTION 39: Routines, a trigger and views created in vu-prepare
 -- These objects come from vu-prepare, so after an upgrade or a dump/restore
 -- they run from their stored definitions. vu-cleanup drops them.
 -- ============================================
--- 42.1 Procedure, .value() (T-SQL 1 val1, 5 42)
+-- 39.1 Procedure, .value() (T-SQL 1 val1, 5 42)
 EXEC xmlns_methods_upg_proc;
 GO
 ~~START~~
@@ -3826,7 +3580,7 @@ int#!#varchar
 5#!#42
 ~~END~~
 
--- 42.2 Scalar function, .exist() (T-SQL 0, 1, NULL)
+-- 39.2 Scalar function, .exist() (T-SQL 0, 1, NULL)
 SELECT dbo.xmlns_methods_upg_fn_exist(1) AS id1,
        dbo.xmlns_methods_upg_fn_exist(2) AS id2,
        dbo.xmlns_methods_upg_fn_exist(4) AS id4;
@@ -3836,7 +3590,7 @@ int#!#int#!#int
 0#!#1#!#<NULL>
 ~~END~~
 
--- 42.3 Inline table function, .nodes() with relative prefixed paths
+-- 39.3 Inline table function, .nodes() with relative prefixed paths
 -- (T-SQL 1 SQL 29.99, 2 XML 39.99)
 SELECT book_id, title, price FROM dbo.xmlns_methods_upg_itvf() ORDER BY book_id;
 GO
@@ -3846,7 +3600,7 @@ int#!#varchar#!#varchar
 2#!#XML#!#39.99
 ~~END~~
 
--- 42.4 Trigger (T-SQL 1 val1, 2 NULL, 5 42)
+-- 39.4 Trigger (T-SQL 1 val1, 2 NULL, 5 42)
 INSERT INTO xmlns_methods_upg_trig_t VALUES (1), (2), (5);
 GO
 ~~ROW COUNT: 3~~
@@ -3862,7 +3616,7 @@ int#!#varchar
 5#!#42
 ~~END~~
 
--- 42.5 View, .exist() and .value() (T-SQL 1 1 val1, 2 0 NULL, 3 0 NULL,
+-- 39.5 View, .exist() and .value() (T-SQL 1 1 val1, 2 0 NULL, 3 0 NULL,
 -- 4 NULL NULL, 5 1 42)
 SELECT id, has_item, first_item FROM xmlns_methods_upg_view ORDER BY id;
 GO
@@ -3875,7 +3629,7 @@ int#!#bit#!#varchar
 5#!#1#!#42
 ~~END~~
 
--- 42.6 A URI with both quote kinds, procedure and view (T-SQL 0, 1 0)
+-- 39.6 A URI with both quote kinds, procedure and view (T-SQL 0, 1 0)
 EXEC xmlns_methods_upg_proc_quote;
 GO
 ~~START~~
@@ -3891,122 +3645,10 @@ int#!#int
 ~~END~~
 
 -- ============================================
--- SECTION 43: a doubled quote in an XQuery string literal
--- Inside an XQuery string literal a doubled quote stands for one quote
--- character. The prefix check when the batch or routine is compiled skips
--- the whole literal, and the literal matches the value it denotes.
+-- SECTION 40: the last binding of a prefix wins
+-- WITH XMLNAMESPACES can rebind a prefix XQuery predefines.
 -- ============================================
--- 43.1 Doubled double quote, then a bound QName (T-SQL <n xmlns="urn:p">N</n>)
-DECLARE @x XML = '<root a="x&quot;y:z" b="x''y:z"><n xmlns="urn:p">N</n></root>';
-WITH XMLNAMESPACES('urn:p' AS p)
-SELECT @x.query('/root[@a="x""y:z"]/p:n') AS r;
-GO
-~~START~~
-xml
-<n xmlns="urn:p">N</n>
-~~END~~
-
--- 43.2 Doubled double quote, no QName after it (T-SQL 1)
-DECLARE @x XML = '<root a="x&quot;y:z" b="x''y:z"><n xmlns="urn:p">N</n></root>';
-WITH XMLNAMESPACES('urn:p' AS p)
-SELECT @x.exist('/root[@a="x""y:z"]') AS ex;
-GO
-~~START~~
-bit
-1
-~~END~~
-
--- 43.3 Doubled single quote, then a bound QName. In the T-SQL literal ''''
--- is one doubled XQuery quote (T-SQL <n xmlns="urn:p">N</n>)
-DECLARE @x XML = '<root a="x&quot;y:z" b="x''y:z"><n xmlns="urn:p">N</n></root>';
-WITH XMLNAMESPACES('urn:p' AS p)
-SELECT @x.query('/root[@b=''x''''y:z'']/p:n') AS r;
-GO
-~~START~~
-xml
-<n xmlns="urn:p">N</n>
-~~END~~
-
--- 43.4 Doubled single quote, no QName after it (T-SQL 1)
-DECLARE @x XML = '<root a="x&quot;y:z" b="x''y:z"><n xmlns="urn:p">N</n></root>';
-WITH XMLNAMESPACES('urn:p' AS p)
-SELECT @x.exist('/root[@b=''x''''y:z'']') AS ex;
-GO
-~~START~~
-bit
-1
-~~END~~
-
--- 43.5 Doubled double quote, then an unbound QName (T-SQL 2229 for q)
-DECLARE @x XML = '<root a="x&quot;y:z" b="x''y:z"><n xmlns="urn:p">N</n></root>';
-WITH XMLNAMESPACES('urn:p' AS p)
-SELECT @x.query('/root[@a="x""y:z"]/q:n') AS r;
-GO
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: XQuery [query()]: The name "q" does not denote a namespace.)~~
-
--- 43.6 Doubled single quote, then an unbound QName (T-SQL 2229 for q)
-DECLARE @x XML = '<root a="x&quot;y:z" b="x''y:z"><n xmlns="urn:p">N</n></root>';
-WITH XMLNAMESPACES('urn:p' AS p)
-SELECT @x.query('/root[@b=''x''''y:z'']/q:n') AS r;
-GO
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: XQuery [query()]: The name "q" does not denote a namespace.)~~
-
--- 43.7 A literal holding both quote kinds, in value() (T-SQL a"b'c:N)
-DECLARE @x XML = '<root a="x&quot;y:z" b="x''y:z"><n xmlns="urn:p">N</n></root>';
-WITH XMLNAMESPACES('urn:p' AS p)
-SELECT @x.value('concat("a""b''c:", string((/root/p:n)[1]))', 'VARCHAR(20)') AS v;
-GO
-~~START~~
-varchar
-a"b'c:N
-~~END~~
-
--- 43.8 In a .nodes() path and a method on its rows (T-SQL N)
-DECLARE @x XML = '<root a="x&quot;y:z" b="x''y:z"><n xmlns="urn:p">N</n></root>';
-WITH XMLNAMESPACES('urn:p' AS p)
-SELECT n.c.value('.[../@b=''x''''y:z'']', 'VARCHAR(10)') AS v
-FROM @x.nodes('/root[@a="x""y:z"]/p:n') AS n(c);
-GO
-~~START~~
-varchar
-N
-~~END~~
-
--- 43.9 In a procedure body: the CREATE succeeds (T-SQL 1, then
--- <n xmlns="urn:p">N</n>)
-CREATE PROCEDURE xmlns_methods_nsproc_lq AS
-BEGIN
-    DECLARE @x XML = '<root a="x&quot;y:z" b="x''y:z"><n xmlns="urn:p">N</n></root>';
-    WITH XMLNAMESPACES('urn:p' AS p)
-    SELECT @x.query('/root[@a="x""y:z"][@b=''x''''y:z'']/p:n') AS r;
-END;
-GO
-SELECT COUNT(*) FROM sys.procedures WHERE name = 'xmlns_methods_nsproc_lq';
-GO
-~~START~~
-int
-1
-~~END~~
-
-EXEC xmlns_methods_nsproc_lq;
-GO
-~~START~~
-xml
-<n xmlns="urn:p">N</n>
-~~END~~
-
-DROP PROCEDURE IF EXISTS xmlns_methods_nsproc_lq;
-GO
--- ============================================
--- SECTION 44: the last binding of a prefix wins
--- WITH XMLNAMESPACES can rebind a prefix XQuery predefines, and a prolog
--- "declare namespace" can rebind a prefix of the clause.
--- ============================================
--- 44.1 The clause rebinds xsi: @xsi:a is the attribute in urn:other
+-- 40.1 The clause rebinds xsi: @xsi:a is the attribute in urn:other
 -- (T-SQL 1, 1)
 DECLARE @x XML = '<r xmlns:o="urn:other" xmlns:i="http://www.w3.org/2001/XMLSchema-instance" o:a="1" i:a="2" i:b="3"/>';
 WITH XMLNAMESPACES('urn:other' AS xsi)
@@ -4018,7 +3660,7 @@ int#!#int
 1#!#1
 ~~END~~
 
--- 44.2 The clause rebinds xsi, attribute wildcard (T-SQL 1)
+-- 40.2 The clause rebinds xsi, attribute wildcard (T-SQL 1)
 DECLARE @x XML = '<r xmlns:o="urn:other" xmlns:i="http://www.w3.org/2001/XMLSchema-instance" o:a="1" i:a="2" i:b="3"/>';
 WITH XMLNAMESPACES('urn:other' AS xsi)
 SELECT @x.value('count(/r/@xsi:*)', 'INT') AS c;
@@ -4028,7 +3670,7 @@ int
 1
 ~~END~~
 
--- 44.3 Without the clause xsi is the schema-instance URI (T-SQL 2, 2)
+-- 40.3 Without the clause xsi is the schema-instance URI (T-SQL 2, 2)
 DECLARE @x XML = '<r xmlns:o="urn:other" xmlns:i="http://www.w3.org/2001/XMLSchema-instance" o:a="1" i:a="2" i:b="3"/>';
 SELECT @x.value('count(/r/@xsi:*)', 'INT') AS c,
        @x.value('(/r/@xsi:a)[1]', 'INT') AS v;
@@ -4038,28 +3680,7 @@ int#!#int
 2#!#2
 ~~END~~
 
--- 44.4 A prolog rebinds a prefix of the clause (T-SQL 2)
-DECLARE @x XML = '<r xmlns:p1="urn:p1" xmlns:p2="urn:p2"><p1:n>1</p1:n><p2:n>2</p2:n></r>';
-WITH XMLNAMESPACES('urn:p1' AS p)
-SELECT @x.value('declare namespace p="urn:p2"; (/r/p:n)[1]', 'INT') AS v;
-GO
-~~START~~
-int
-2
-~~END~~
-
--- 44.5 A prolog rebinds a prefix of the clause, attribute wildcard
--- (T-SQL 1)
-DECLARE @x XML = '<r xmlns:p1="urn:p1" xmlns:p2="urn:p2" p1:a="1" p1:b="2" p2:a="3"/>';
-WITH XMLNAMESPACES('urn:p1' AS p)
-SELECT @x.value('declare namespace p="urn:p2"; count(/r/@p:*)', 'INT') AS c;
-GO
-~~START~~
-int
-1
-~~END~~
-
--- 44.6 The same document and clause without the prolog (T-SQL 2)
+-- 40.4 A clause prefix with an attribute wildcard (T-SQL 2)
 DECLARE @x XML = '<r xmlns:p1="urn:p1" xmlns:p2="urn:p2" p1:a="1" p1:b="2" p2:a="3"/>';
 WITH XMLNAMESPACES('urn:p1' AS p)
 SELECT @x.value('count(/r/@p:*)', 'INT') AS c;
@@ -4070,13 +3691,13 @@ int
 ~~END~~
 
 -- ============================================
--- SECTION 45: a user type named _text
+-- SECTION 41: a user type named _text
 -- The namespace array is passed as a text array. A type of the same name
 -- in the user's schema must not change which type it is.
 -- ============================================
 CREATE TYPE _text FROM VARCHAR(10);
 GO
--- 45.1 .value(), .exist() and .query() (T-SQL ok, 1, <p:n xmlns:p="urn:p">ok</p:n>)
+-- 41.1 .value(), .exist() and .query() (T-SQL ok, 1, <p:n xmlns:p="urn:p">ok</p:n>)
 DECLARE @x XML = '<r xmlns:p="urn:p"><p:n>ok</p:n></r>';
 WITH XMLNAMESPACES('urn:p' AS p)
 SELECT @x.value('(/r/p:n)[1]', 'VARCHAR(10)') AS v, @x.exist('/r/p:n') AS e,
@@ -4087,7 +3708,7 @@ varchar#!#bit#!#xml
 ok#!#1#!#<p:n xmlns:p="urn:p">ok</p:n>
 ~~END~~
 
--- 45.2 .nodes() (T-SQL ok)
+-- 41.2 .nodes() (T-SQL ok)
 DECLARE @x XML = '<r xmlns:p="urn:p"><p:n>ok</p:n></r>';
 WITH XMLNAMESPACES('urn:p' AS p)
 SELECT t.c.value('.', 'VARCHAR(10)') AS v FROM @x.nodes('/r/p:n') AS t(c);
@@ -4097,7 +3718,7 @@ varchar
 ok
 ~~END~~
 
--- 45.3 In a procedure body (T-SQL ok, 1, <p:n xmlns:p="urn:p">ok</p:n>, then
+-- 41.3 In a procedure body (T-SQL ok, 1, <p:n xmlns:p="urn:p">ok</p:n>, then
 -- ok)
 CREATE PROCEDURE xmlns_methods_text_type_proc AS
 BEGIN
@@ -4126,86 +3747,11 @@ GO
 DROP TYPE _text;
 GO
 -- ============================================
--- SECTION 47: characters XML does not allow in a prolog namespace URI
--- A WITH XMLNAMESPACES URI with a C0 control character is rejected (6875,
--- see 32.1), but T-SQL accepts the same URI in a prolog
--- "declare namespace" and evaluates the XQuery. The characters are built
--- with NCHAR() in dynamic SQL. T-SQL also accepts U+FFFE and U+FFFF there;
--- they are left out because any character outside ASCII in the XQuery
--- text breaks the XML method rewrite, with or without a prolog.
+-- SECTION 42: Long URIs and URIs with markup characters
+-- The URI is copied into the namespace array; nothing in the path has a
+-- fixed size or re-quotes it. T-SQL takes URIs of up to 1000 characters.
 -- ============================================
--- 47.1 NCHAR(1) in .exist() (T-SQL 0)
-DECLARE @s NVARCHAR(MAX) = N'DECLARE @x XML = ''<r xmlns:p="urn:ab"><p:n>1</p:n></r>'';
-SELECT @x.exist(''declare namespace p = "urn:a' + NCHAR(1) + N'b"; /r/p:n'') AS e;';
-EXEC (@s);
-GO
-~~START~~
-bit
-0
-~~END~~
-
--- 47.2 NCHAR(31) in .value() (T-SQL 0)
-DECLARE @s NVARCHAR(MAX) = N'DECLARE @x XML = ''<r xmlns:p="urn:ab"><p:n>1</p:n></r>'';
-SELECT @x.value(''declare namespace p = "urn:a' + NCHAR(31) + N'b"; count(/r/p:n)'', ''INT'') AS v;';
-EXEC (@s);
-GO
-~~START~~
-int
-0
-~~END~~
-
--- 47.3 NCHAR(8) in .query() (T-SQL returns an empty value)
-DECLARE @s NVARCHAR(MAX) = N'DECLARE @x XML = ''<r xmlns:p="urn:ab"><p:n>1</p:n></r>'';
-SELECT @x.query(''declare namespace p = "urn:a' + NCHAR(8) + N'b"; /r/p:n'') AS q;';
-EXEC (@s);
-GO
-~~START~~
-xml
-
-~~END~~
-
--- 47.4 NCHAR(11) in .nodes() (T-SQL 0)
-DECLARE @s NVARCHAR(MAX) = N'DECLARE @x XML = ''<r xmlns:p="urn:ab"><p:n>1</p:n></r>'';
-SELECT COUNT(*) AS n FROM @x.nodes(''declare namespace p = "urn:a' + NCHAR(11) + N'b"; /r/p:n'') AS t(c);';
-EXEC (@s);
-GO
-~~START~~
-int
-0
-~~END~~
-
--- 47.5 The prolog binding wins over the clause, also with a control
--- character in its URI (T-SQL 0)
-DECLARE @s NVARCHAR(MAX) = N'DECLARE @x XML = ''<r xmlns:p="urn:ab"><p:n>1</p:n></r>'';
-WITH XMLNAMESPACES(''urn:ab'' AS p)
-SELECT @x.exist(''declare namespace p = "urn:a' + NCHAR(1) + N'b"; /r/p:n'') AS e;';
-EXEC (@s);
-GO
-~~START~~
-bit
-0
-~~END~~
-
--- 47.6 A .nodes() row whose context path has such a prolog, then
--- .value(), .exist() and .query() on the row (T-SQL r, 1, 0)
-DECLARE @s NVARCHAR(MAX) = N'DECLARE @x XML = ''<r xmlns:p="urn:ab"><p:n>1</p:n></r>'';
-SELECT t.c.value(''local-name(.)'', ''VARCHAR(10)'') AS n, t.c.exist(''declare namespace p = "urn:ab"; p:n'') AS e,
-       t.c.query(''declare namespace q = "urn:a' + NCHAR(1) + N'b"; count(q:n)'') AS q
-FROM @x.nodes(''declare namespace p = "urn:a' + NCHAR(1) + N'b"; /r'') AS t(c);';
-EXEC (@s);
-GO
-~~START~~
-varchar#!#bit#!#xml
-r#!#1#!#0
-~~END~~
-
--- ============================================
--- SECTION 48: Long URIs and URIs with markup characters
--- The URI is copied into the namespace array and, for a prolog, into the
--- XQuery; nothing in the path has a fixed size or re-quotes it. T-SQL takes
--- URIs of up to 1000 characters.
--- ============================================
--- 48.1 A clause URI of 1000 characters with .exist(), .value() and .nodes()
+-- 42.1 A clause URI of 1000 characters with .exist(), .value() and .nodes()
 -- (T-SQL 1, 5, 1)
 DECLARE @u NVARCHAR(MAX) = N'urn:' + REPLICATE(CAST('a' AS NVARCHAR(MAX)), 996);
 DECLARE @s NVARCHAR(MAX) = N'DECLARE @x XML = ''<r xmlns:p="' + @u + N'"><p:n>5</p:n></r>'';
@@ -4219,24 +3765,10 @@ bit#!#int#!#int
 1#!#5#!#1
 ~~END~~
 
--- 48.2 A prolog URI of 1000 characters with .exist() and .query()
--- (T-SQL 1 and <p:n xmlns:p="urn:aaa...">5</p:n>, compared whole)
-DECLARE @u NVARCHAR(MAX) = N'urn:' + REPLICATE(CAST('a' AS NVARCHAR(MAX)), 996);
-DECLARE @s NVARCHAR(MAX) = N'DECLARE @x XML = ''<r xmlns:p="' + @u + N'"><p:n>5</p:n></r>'';
-SELECT @x.exist(''declare namespace p = "' + @u + N'"; /r/p:n'') AS e,
-       CASE WHEN CAST(@x.query(''declare namespace p = "' + @u + N'"; /r/p:n'') AS NVARCHAR(MAX))
-                 = N''<p:n xmlns:p="' + @u + N'">5</p:n>'' THEN 1 ELSE 0 END AS q_same;';
-EXEC (@s);
-GO
-~~START~~
-bit#!#int
-1#!#1
-~~END~~
-
--- 48.3 A quote, a double quote, an ampersand, a less-than sign and a
--- backslash in one clause URI and in one prolog URI are taken and do not
--- break the query. The document is in another namespace, so nothing
--- matches (T-SQL 0, NULL, empty, 0 and 0)
+-- 42.2 A quote, a double quote, an ampersand, a less-than sign and a
+-- backslash in one clause URI are taken and do not break the query. The
+-- document is in another namespace, so nothing matches (T-SQL 0, NULL,
+-- empty, 0 and 0)
 DECLARE @x XML = '<r xmlns:p="urn:ab"><p:n>5</p:n></r>';
 WITH XMLNAMESPACES('urn:a''"&<\b' AS p)
 SELECT @x.exist('/r/p:n') AS e, @x.value('(/r/p:n)[1]', 'INT') AS v,
@@ -4248,178 +3780,25 @@ bit#!#int#!#xml#!#int
 0#!#<NULL>#!##!#0
 ~~END~~
 
-DECLARE @x XML = '<r xmlns:p="urn:ab"><p:n>5</p:n></r>';
-SELECT @x.exist('declare namespace p = "urn:a''""&amp;&lt;\b"; /r/p:n') AS e;
-GO
-~~START~~
-bit
-0
-~~END~~
-
--- 48.4 A URI with a quote that the document is also in, through the clause
--- and through a prolog (T-SQL 1, 5 and 1). The document parser does not
--- take a namespace URI with the other characters of 48.3.
+-- 42.3 A URI with a quote that the document is also in (T-SQL 1 and 5).
+-- The document parser does not take a namespace URI with the other
+-- characters of 42.2.
 DECLARE @x XML = '<r xmlns:p="urn:a''b"><p:n>5</p:n></r>';
 WITH XMLNAMESPACES('urn:a''b' AS p)
-SELECT @x.exist('/r/p:n') AS e, @x.value('(/r/p:n)[1]', 'INT') AS v,
-       @x.exist('declare namespace q = "urn:a''b"; /r/q:n') AS e_prolog;
+SELECT @x.exist('/r/p:n') AS e, @x.value('(/r/p:n)[1]', 'INT') AS v;
 GO
 ~~START~~
-bit#!#int#!#bit
-1#!#5#!#1
+bit#!#int
+1#!#5
 ~~END~~
 
 -- ============================================
--- SECTION 49: Prefixes with a default element namespace prolog and in
--- direct element constructors
--- Babelfish cannot evaluate "declare default element namespace" or a
--- direct constructor (XPath 1.0 has neither), so those queries raise
--- "invalid XPath expression" where T-SQL returns a result. An undeclared
--- prefix in them is still reported as T-SQL does, also at CREATE.
+-- SECTION 43: Comparisons after a step named like an operator
+-- A name such as div is an operator only after an operand; elsewhere it is a
+-- step, so "<" after it is a comparison and the prefix behind it is checked.
 -- ============================================
--- 49.1 A default element namespace prolog (T-SQL 1)
-DECLARE @x XML = '<r xmlns="urn:a"><n>5</n></r>';
-SELECT @x.exist('declare default element namespace "urn:a"; /r/n') AS e;
-GO
-~~START~~
-bit
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: invalid XPath expression)~~
-
--- 49.2 After it, an undeclared prefix under each method (T-SQL 2229 each)
-DECLARE @x XML = '<r/>';
-SELECT @x.exist('declare default element namespace "urn:a"; /r/zz:n') AS e;
-GO
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: XQuery [exist()]: The name "zz" does not denote a namespace.)~~
-
-DECLARE @x XML = '<r/>';
-SELECT @x.value('declare default element namespace "urn:a"; count(/r/zz:n)', 'INT') AS v;
-GO
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: XQuery [value()]: The name "zz" does not denote a namespace.)~~
-
-DECLARE @x XML = '<r/>';
-SELECT @x.query('declare default element namespace "urn:a"; /r/zz:n') AS q;
-GO
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: XQuery [query()]: The name "zz" does not denote a namespace.)~~
-
-DECLARE @x XML = '<r/>';
-SELECT COUNT(*) AS n FROM @x.nodes('declare default element namespace "urn:a"; /r/zz:n') AS t(c);
-GO
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: XQuery [nodes()]: The name "zz" does not denote a namespace.)~~
-
--- 49.3 An undeclared prefix in an attribute value template, in element
--- content and after a constructor (T-SQL 2229 each)
-DECLARE @x XML = '<r/>';
-SELECT @x.query('<a b="{/r/zz:n}"/>') AS q;
-GO
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: XQuery [query()]: The name "zz" does not denote a namespace.)~~
-
-DECLARE @x XML = '<r/>';
-SELECT @x.query('<a><b>{/r/zz:n}</b></a>') AS q;
-GO
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: XQuery [query()]: The name "zz" does not denote a namespace.)~~
-
-DECLARE @x XML = '<r/>';
-SELECT @x.query('(<a/>, /r/zz:n)') AS q;
-GO
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: XQuery [query()]: The name "zz" does not denote a namespace.)~~
-
-DECLARE @x XML = '<r/>';
-SELECT @x.exist('<a b="{/r/zz:n}"/>') AS e;
-GO
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: XQuery [exist()]: The name "zz" does not denote a namespace.)~~
-
-DECLARE @x XML = '<r/>';
-SELECT @x.value('string((<a b="{/r/zz:n}"/>)/@b)', 'VARCHAR(10)') AS v;
-GO
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: XQuery [value()]: The name "zz" does not denote a namespace.)~~
-
-DECLARE @x XML = '<r/>';
-SELECT COUNT(*) AS n FROM @x.nodes('(<a/>, /r/zz:n)') AS t(c);
-GO
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: XQuery [nodes()]: The name "zz" does not denote a namespace.)~~
-
--- 49.4 The same in a procedure is rejected at CREATE (T-SQL 2229), so
--- the DROP finds nothing
-CREATE PROCEDURE xmlns_methods_ctor_proc AS
-SELECT CAST('<r/>' AS XML).query('<a b="{/r/zz:n}"/>') AS q;
-GO
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: XQuery [query()]: The name "zz" does not denote a namespace.)~~
-
-DROP PROCEDURE IF EXISTS xmlns_methods_ctor_proc;
-GO
--- 49.5 An undeclared prefix on a constructor's element or attribute name
--- (T-SQL 2284 each)
-SELECT CAST('<r/>' AS XML).query('<zz:a/>') AS q;
-GO
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: XQuery [query()]: The namespace prefix 'zz' has not been defined)~~
-
-SELECT CAST('<r/>' AS XML).query('<a zz:b="1"/>') AS q;
-GO
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: XQuery [query()]: The namespace prefix 'zz' has not been defined)~~
-
--- 49.6 Text, literal attribute values, escaped braces, comments and a
--- prefix the constructor binds itself hold no unbound prefix. T-SQL
--- returns the constructed XML for each, and a procedure with one is created
-SELECT CAST('<r/>' AS XML).query('<a b="zz:x">zz:y</a>') AS q;
-GO
-~~START~~
-xml
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: invalid XPath expression)~~
-
-SELECT CAST('<r/>' AS XML).query('<a b="{{zz:x}}">{{zz:y}}<!-- zz:z --></a>') AS q;
-GO
-~~START~~
-xml
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: invalid XPath expression)~~
-
-SELECT CAST('<r/>' AS XML).query('<zz:a xmlns:zz="urn:z"><b c="{count(/r/zz:n)}"/></zz:a>') AS q;
-GO
-~~START~~
-xml
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: invalid XPath expression)~~
-
-CREATE PROCEDURE xmlns_methods_ctor_text AS
-SELECT CAST('<r/>' AS XML).query('<a>zz:x</a>') AS q;
-GO
-DROP PROCEDURE xmlns_methods_ctor_text;
-GO
--- 49.7 A comparison after a step named like an operator (div): an
--- undeclared prefix behind it is reported (T-SQL 2229 each), and a declared
--- one evaluates (T-SQL 1)
+-- 43.1 An undeclared prefix behind div< is reported (T-SQL 2229 each), and
+-- a declared one evaluates (T-SQL 1)
 DECLARE @x XML = '<r/>';
 SELECT @x.exist('/r[false() and div<zz:n]') AS e;
 GO
@@ -4443,15 +3822,9 @@ bit
 1
 ~~END~~
 
--- 49.8 After an axis or the << operator the name is a step, so the prefix
--- behind it is reported (T-SQL 2229 each); declared, both evaluate (T-SQL 1 1)
+-- 43.2 After an axis the name is a step, so the prefix behind it is
+-- reported (T-SQL 2229); declared, both evaluate (T-SQL 1 1)
 SELECT CAST('<r/>' AS XML).exist('/r[child::div<zz:n]') AS e;
-GO
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: XQuery [exist()]: The name "zz" does not denote a namespace.)~~
-
-SELECT CAST('<r/>' AS XML).exist('/r[a<<zz:b]') AS e;
 GO
 ~~ERROR (Code: 33557097)~~
 
@@ -4467,37 +3840,14 @@ bit#!#bit
 1#!#1
 ~~END~~
 
--- 49.9 Comment and PI constructors hold text, not prefixes. T-SQL returns
--- them, and a procedure with one is created
-SELECT CAST('<r/>' AS XML).query('<!-- zz:x -->') AS q;
-GO
-~~START~~
-xml
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: invalid XPath expression)~~
-
-SELECT CAST('<r/>' AS XML).query('(<a/>, <?pi zz:x?>)') AS q;
-GO
-~~START~~
-xml
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: invalid XPath expression)~~
-
-CREATE PROCEDURE xmlns_methods_ctor_comment AS
-SELECT CAST('<r/>' AS XML).query('<!-- zz:x -->') AS q;
-GO
-DROP PROCEDURE xmlns_methods_ctor_comment;
-GO
 -- ============================================
--- SECTION 50: Every predefined prefix, in a batch and in a procedure
+-- SECTION 44: Every predefined prefix, in a batch and in a procedure
 -- The compile-time prefix check and the namespaces passed at run time each
 -- hold the list of predefined prefixes. A prefix missing from the first
 -- fails the batch or the CREATE with the 2229 text, and one missing from
 -- the second fails the call, so the two lists cannot drift apart unseen.
 -- ============================================
--- 50.1 In a batch, under all four methods (T-SQL 0 0 0 0 0 0 0 [] 0)
+-- 44.1 In a batch, under all four methods (T-SQL 0 0 0 0 0 0 0 [] 0)
 DECLARE @x XML = '<r/>';
 SELECT @x.exist('/r/xml:a') AS e_xml,
        @x.exist('/r/xs:a') AS e_xs,
@@ -4524,7 +3874,7 @@ bit#!#bit#!#bit#!#bit#!#bit#!#bit#!#int#!#nvarchar#!#int
 0#!#0#!#0#!#0#!#0#!#0#!#0#!#[]#!#0
 ~~END~~
 
--- 50.2 The same in a procedure (T-SQL 0 0 0 0 0 0 0 [] 0)
+-- 44.2 The same in a procedure (T-SQL 0 0 0 0 0 0 0 [] 0)
 CREATE PROCEDURE xmlns_methods_predef_proc AS
 DECLARE @x XML = '<r/>';
 SELECT @x.exist('/r/xml:a') AS e_xml,
@@ -4557,7 +3907,7 @@ bit#!#bit#!#bit#!#bit#!#bit#!#bit#!#int#!#nvarchar#!#int
 DROP PROCEDURE xmlns_methods_predef_proc;
 GO
 -- ============================================
--- SECTION 51: Prepared statements and API cursors
+-- SECTION 45: Prepared statements and API cursors
 -- The methods' namespaces are written into the query text when it is
 -- compiled, so every entry point that compiles the text must carry them.
 -- T-SQL also sends the row status column and empty metadata result sets
@@ -4584,7 +3934,7 @@ CREATE VIEW xmlns_methods_prep_v AS
     WITH XMLNAMESPACES('urn:a' AS v)
     SELECT id, x.value('(/v:r/@v)[1]', 'int') AS v FROM xmlns_methods_prep_t;
 GO
--- 51.1 sp_prepare, sp_execute twice, statements with no clause and with
+-- 45.1 sp_prepare, sp_execute twice, statements with no clause and with
 -- another clause, then sp_execute again (T-SQL 7, 8, 0, 0, 7)
 DECLARE @h INT;
 EXEC sp_prepare @h OUTPUT, N'@i INT', N'WITH XMLNAMESPACES(''urn:a'' AS a) SELECT x.value(''(/a:r/@v)[1]'', ''int'') AS v FROM xmlns_methods_prep_t WHERE id = @i';
@@ -4624,7 +3974,7 @@ int
 7
 ~~END~~
 
--- 51.2 sp_prepexec, then sp_execute, with query() and exist(). T-SQL
+-- 45.2 sp_prepexec, then sp_execute, with query() and exist(). T-SQL
 -- returns <a:c xmlns:a="urn:a" v="2"/> 1, then <a:c xmlns:a="urn:a" v="3"/> 0
 DECLARE @h INT;
 EXEC sp_prepexec @h OUTPUT, N'@i INT', N'WITH XMLNAMESPACES(''urn:a'' AS a) SELECT x.query(''/a:r/a:c[last()]'') AS q, x.exist(''/a:r/a:c[@v = "2"]'') AS e FROM xmlns_methods_prep_t WHERE id = @i', 1;
@@ -4641,7 +3991,7 @@ xml#!#bit
 <a:c xmlns:a="urn:a" v="3"/>#!#0
 ~~END~~
 
--- 51.3 Nested nodes() through sp_prepare (T-SQL 1, 2, then 3)
+-- 45.3 Nested nodes() through sp_prepare (T-SQL 1, 2, then 3)
 DECLARE @h INT;
 EXEC sp_prepare @h OUTPUT, N'@i INT', N'WITH XMLNAMESPACES(''urn:a'' AS a) SELECT c.n.value(''@v'', ''int'') AS v FROM xmlns_methods_prep_t CROSS APPLY x.nodes(''/a:r'') AS r(n) CROSS APPLY r.n.nodes(''a:c'') AS c(n) WHERE id = @i ORDER BY 1';
 EXEC sp_execute @h, 1;
@@ -4663,7 +4013,7 @@ int
 3
 ~~END~~
 
--- 51.4 sp_cursoropen with value() (T-SQL 7)
+-- 45.4 sp_cursoropen with value() (T-SQL 7)
 DECLARE @c INT, @s INT = 8, @o INT = 1, @r INT;
 EXEC sp_cursoropen @c OUTPUT, N'WITH XMLNAMESPACES(''urn:a'' AS a) SELECT x.value(''(/a:r/@v)[1]'', ''int'') AS v FROM xmlns_methods_prep_t WHERE id = 1', @s OUTPUT, @o OUTPUT, @r OUTPUT;
 EXEC sp_cursorfetch @c, 2, 0, 5;
@@ -4674,7 +4024,7 @@ int
 7
 ~~END~~
 
--- 51.5 sp_cursorprepare, then sp_cursorexecute twice around a statement
+-- 45.5 sp_cursorprepare, then sp_cursorexecute twice around a statement
 -- with another clause, with query() (T-SQL <a:c xmlns:a="urn:a" v="2"/>
 -- twice)
 DECLARE @p INT, @c INT, @op INT = 1, @s INT = 8, @o INT = 1, @r INT;
@@ -4703,7 +4053,7 @@ xml
 <a:c xmlns:a="urn:a" v="2"/>
 ~~END~~
 
--- 51.6 sp_cursorprepexec with nested nodes() (T-SQL 1 and 2)
+-- 45.6 sp_cursorprepexec with nested nodes() (T-SQL 1 and 2)
 DECLARE @p INT, @c INT, @s INT = 8, @o INT = 1, @r INT;
 EXEC sp_cursorprepexec @p OUTPUT, @c OUTPUT, NULL, N'WITH XMLNAMESPACES(''urn:a'' AS a) SELECT c.n.value(''@v'', ''int'') AS v FROM xmlns_methods_prep_t CROSS APPLY x.nodes(''/a:r'') AS r(n) CROSS APPLY r.n.nodes(''a:c'') AS c(n) WHERE id = 1', @s OUTPUT, @o OUTPUT, @r OUTPUT;
 EXEC sp_cursorfetch @c, 2, 0, 5;
@@ -4716,7 +4066,7 @@ int
 2
 ~~END~~
 
--- 51.7 DECLARE CURSOR with exist() (T-SQL 1)
+-- 45.7 DECLARE CURSOR with exist() (T-SQL 1)
 DECLARE xmlns_methods_prep_c CURSOR FOR
     WITH XMLNAMESPACES('urn:a' AS a) SELECT x.exist('/a:r/a:c[@v = "2"]') AS e FROM xmlns_methods_prep_t WHERE id = 1;
 OPEN xmlns_methods_prep_c;
@@ -4729,7 +4079,7 @@ bit
 1
 ~~END~~
 
--- 51.8 Two prepared handles and two prepared cursors binding p to
+-- 45.8 Two prepared handles and two prepared cursors binding p to
 -- different URIs, run in turns (T-SQL 2, 1, 1, 2, then cursors 2 and 1)
 DECLARE @m1 INT, @m2 INT, @p1 INT, @p2 INT, @c1 INT, @c2 INT, @op INT = 1, @s INT = 8, @o INT = 1, @r INT;
 EXEC sp_prepare @m1 OUTPUT, NULL, N'WITH XMLNAMESPACES(''urn:1'' AS p) SELECT CAST(''<r><a xmlns="urn:1" v="1"/><a xmlns="urn:2" v="2"/></r>'' AS XML).value(''(/r/p:a/@v)[1]'', ''int'') AS v';
@@ -4789,7 +4139,7 @@ int
 1
 ~~END~~
 
--- 51.9 A prefix the prepared text does not declare fails when it is
+-- 45.9 A prefix the prepared text does not declare fails when it is
 -- prepared (T-SQL 2229 each time, which ends the batch, so the SELECT does
 -- not run)
 DECLARE @h INT;
@@ -4816,7 +4166,7 @@ GO
 
 ~~ERROR (Message: XQuery [query()]: The name "b" does not denote a namespace.)~~
 
--- 51.10 A prepared statement whose clause binds the prefix elsewhere calls
+-- 45.10 A prepared statement whose clause binds the prefix elsewhere calls
 -- a procedure, a function and a view with clauses of their own (T-SQL 1,
 -- 7 and 8, then rows 1 7 and 2 8 from the cursor)
 DECLARE @h1 INT, @h2 INT, @p INT, @c INT, @s INT = 8, @o INT = 1, @r INT;
@@ -4847,7 +4197,7 @@ int#!#int
 2#!#8
 ~~END~~
 
--- 51.11 After sp_unprepare the prefix is unbound again (T-SQL 2229)
+-- 45.11 After sp_unprepare the prefix is unbound again (T-SQL 2229)
 DECLARE @h INT;
 EXEC sp_prepexec @h OUTPUT, NULL, N'WITH XMLNAMESPACES(''urn:a'' AS a) SELECT x.value(''(/a:r/@v)[1]'', ''int'') AS v FROM xmlns_methods_prep_t WHERE id = 1';
 EXEC sp_unprepare @h;
