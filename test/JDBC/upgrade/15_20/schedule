@@ -267,6 +267,7 @@ sys_all_objects
 sys_all_objects-dep
 sys-all_parameters
 sys-all_parameters-dep
+sys-parameters
 sys-all_sql_modules_before_16_5
 sys-all_views
 sys-assemblies

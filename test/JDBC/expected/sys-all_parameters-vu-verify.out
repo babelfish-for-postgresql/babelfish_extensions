@@ -229,8 +229,8 @@ ORDER BY parameter_id
 GO
 ~~START~~
 varchar#!#int#!#smallint#!#tinyint#!#tinyint#!#bit#!#bit#!#bit#!#sql_variant#!#int#!#bit#!#bit#!#int#!#nvarchar#!#varchar#!#int#!#varchar
-@c1#!#1#!#-1#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
-@c2#!#2#!#-1#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+@c1#!#1#!#-1#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#1#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+@c2#!#2#!#-1#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#1#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
 ~~END~~
 
 
@@ -257,8 +257,8 @@ ORDER BY parameter_id
 GO
 ~~START~~
 varchar#!#int#!#smallint#!#tinyint#!#tinyint#!#bit#!#bit#!#bit#!#sql_variant#!#int#!#bit#!#bit#!#int#!#nvarchar#!#varchar#!#int#!#varchar
-@t1#!#1#!#-1#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
-@t2#!#2#!#-1#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+@t1#!#1#!#-1#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#1#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+@t2#!#2#!#-1#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#1#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
 ~~END~~
 
 
@@ -285,7 +285,7 @@ ORDER BY parameter_id
 GO
 ~~START~~
 varchar#!#int#!#smallint#!#tinyint#!#tinyint#!#bit#!#bit#!#bit#!#sql_variant#!#int#!#bit#!#bit#!#int#!#nvarchar#!#varchar#!#int#!#varchar
-@tvp#!#1#!#-1#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+@tvp#!#1#!#-1#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#1#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
 ~~END~~
 
 
@@ -401,5 +401,33 @@ varchar#!#int#!#smallint#!#tinyint#!#tinyint#!#bit#!#bit#!#bit#!#sql_variant#!#i
 @dt_smallmoney#!#23#!#4#!#10#!#4#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
 @dt_sql_variant#!#24#!#8016#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
 @dt_xml#!#25#!#-1#!#0#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+~~END~~
+
+
+SELECT 
+name,
+parameter_id,
+max_length,
+precision,
+scale,
+is_output,
+is_cursor_ref,
+has_default_value,
+default_value,
+xml_collection_id,
+is_readonly,
+is_nullable,
+encryption_type,
+encryption_type_desc,
+encryption_algorithm_name,
+column_encryption_key_id,
+column_encryption_key_database_name
+FROM sys.all_parameters WHERE object_id = OBJECT_ID('sys_all_parameters_vu_prepare_cursorProc')
+ORDER BY parameter_id
+GO
+~~START~~
+varchar#!#int#!#smallint#!#tinyint#!#tinyint#!#bit#!#bit#!#bit#!#sql_variant#!#int#!#bit#!#bit#!#int#!#nvarchar#!#varchar#!#int#!#varchar
+@cur#!#1#!#4#!#10#!#0#!#1#!#1#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+@n#!#2#!#4#!#10#!#0#!#0#!#0#!#0#!#<NULL>#!#0#!#0#!#1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
 ~~END~~
 
