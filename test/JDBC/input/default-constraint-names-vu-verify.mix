@@ -446,6 +446,9 @@ GO
 ALTER TABLE babel_6221_tn ADD CONSTRAINT babel_6221_df_null CHECK (b > 0);
 GO
 
+ALTER TABLE babel_6221_tn ADD CONSTRAINT babel_6221_df_null DEFAULT 1 FOR b;
+GO
+
 ALTER TABLE babel_6221_tn DROP CONSTRAINT babel_6221_df_null;
 GO
 
@@ -470,6 +473,9 @@ GO
 
 -- DROP COLUMN takes the name of a DEFAULT NULL too
 ALTER TABLE babel_6221_tn ADD c INT CONSTRAINT babel_6221_df_null3 DEFAULT NULL;
+GO
+
+SELECT COUNT(*) FROM sys.babelfish_identifier_mapping WHERE parent_name = 'babel_6221_tn';
 GO
 
 ALTER TABLE babel_6221_tn DROP COLUMN c;

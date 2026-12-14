@@ -3986,7 +3986,8 @@ rewrite_default_constraint_cmds(AlterTableStmt *atstmt, const char *queryString)
 	/*
 	 * Lock and check ownership as ALTER TABLE will, so that non-owners learn
 	 * nothing from the name checks below. A missing table raises an error
-	 * here, so every named DEFAULT is unwrapped below.
+	 * here; the returns above and below leave a named DEFAULT wrapped only
+	 * where ALTER does not transform it.
 	 */
 	relid = AlterTableLookupRelation(atstmt,
 									 AlterTableGetLockLevel(atstmt->cmds));
@@ -4091,8 +4092,9 @@ rewrite_default_constraint_cmds(AlterTableStmt *atstmt, const char *queryString)
  * forget_pg_endpoint_default_names
  *
  * ALTER TABLE ... SET DEFAULT from the PostgreSQL endpoint replaces a default
- * through an internal drop, which the drop hook skips: forget the stored
- * T-SQL name of each column it sets, so that a name cannot attach to a
+ * through an internal drop, which the drop hook skips, and DROP DEFAULT of a
+ * named DEFAULT NULL drops nothing the hook sees: forget the stored T-SQL
+ * name of each column either sets, so that a name cannot attach to a
  * default that was never given it. A failed ALTER rolls the deletion back.
  * The table is locked (and its ownership checked) first, as on the T-SQL
  * path, so the catalog row is only touched under the ALTER's own lock.
@@ -4111,9 +4113,8 @@ forget_pg_endpoint_default_names(AlterTableStmt *atstmt)
 	{
 		AlterTableCmd *cmd = (AlterTableCmd *) lfirst(lc);
 
-		/* SET DEFAULT; DROP DEFAULT has def NULL */
-		if (cmd->subtype != AT_ColumnDefault || cmd->def == NULL ||
-			cmd->name == NULL)
+		/* SET or DROP DEFAULT; a named DEFAULT NULL has no default to drop */
+		if (cmd->subtype != AT_ColumnDefault || cmd->name == NULL)
 			continue;
 		if (!OidIsValid(relid))
 		{

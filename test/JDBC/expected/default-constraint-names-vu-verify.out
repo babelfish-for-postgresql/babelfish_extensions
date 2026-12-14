@@ -690,6 +690,13 @@ GO
 ~~ERROR (Message: There is already an object named 'babel_6221_df_null' in the database.)~~
 
 
+ALTER TABLE babel_6221_tn ADD CONSTRAINT babel_6221_df_null DEFAULT 1 FOR b;
+GO
+~~ERROR (Code: 2714)~~
+
+~~ERROR (Message: There is already an object named 'babel_6221_df_null' in the database.)~~
+
+
 ALTER TABLE babel_6221_tn DROP CONSTRAINT babel_6221_df_null;
 GO
 
@@ -728,6 +735,14 @@ GO
 -- DROP COLUMN takes the name of a DEFAULT NULL too
 ALTER TABLE babel_6221_tn ADD c INT CONSTRAINT babel_6221_df_null3 DEFAULT NULL;
 GO
+
+SELECT COUNT(*) FROM sys.babelfish_identifier_mapping WHERE parent_name = 'babel_6221_tn';
+GO
+~~START~~
+int
+1
+~~END~~
+
 
 ALTER TABLE babel_6221_tn DROP COLUMN c;
 GO

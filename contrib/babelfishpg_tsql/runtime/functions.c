@@ -2686,8 +2686,8 @@ object_id(PG_FUNCTION_ARGS)
 			 * babelfish_identifier_mapping_name_idx. The schema's DEFAULT
 			 * name rows are read only when that index is missing or the key
 			 * has the shape of a hashed long name (see
-			 * begin_default_name_scan). The same holds for OBJECT_ID(name,
-			 * 'D').
+			 * lookup_default_constraint_oid). The same holds for
+			 * OBJECT_ID(name, 'D').
 			 */
 			if (!OidIsValid(result))
 				result = lookup_default_constraint_oid(object_name, schema_oid,
