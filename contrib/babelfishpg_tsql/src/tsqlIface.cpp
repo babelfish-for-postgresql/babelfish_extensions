@@ -1065,16 +1065,13 @@ build_xmlnamespace_context(
 	static const std::string xml_ns_uri = "http://www.w3.org/XML/1998/namespace";
 
 	/*
-	 * A routine body stored by an earlier version is compiled again when it
-	 * is called, and during a restore. Earlier versions took a whitespace-only
-	 * URI and one with a character XML does not allow, which T-SQL rejects at
-	 * CREATE, so such a routine can only come from them. It keeps the URI as
-	 * it was written and runs as before. CREATE, ALTER and a batch reject it
-	 * (a batch while check_function_bodies is on, the default). The
-	 * sp_describe_* procedures parse without the check too; they only
-	 * describe the query.
+	 * Earlier versions took a whitespace-only URI and one with a character
+	 * XML does not allow, which T-SQL rejects at CREATE. A restore (and so a
+	 * major version upgrade) keeps such a URI as written, so the database
+	 * restores; anything that compiles the T-SQL again, a call of the
+	 * stored routine included, gets the error.
 	 */
-	bool		stored_body = !pltsql_check_syntax || babelfish_dump_restore;
+	bool		restoring = babelfish_dump_restore;
 	std::set<std::string> seen_prefixes;
 	bool has_default = false;
 	/* (prefix, uri) in declaration order; prefix is empty for DEFAULT */
@@ -1234,7 +1231,7 @@ build_xmlnamespace_context(
 							   ((unsigned char) uri[i + 2] == 0xBE ||
 								(unsigned char) uri[i + 2] == 0xBF));
 
-			if ((c < 0x20 || is_nonchar) && stored_body)
+			if ((c < 0x20 || is_nonchar) && restoring)
 			{
 				uri = written;
 				break;
@@ -1258,7 +1255,7 @@ build_xmlnamespace_context(
 		 * Checked last: T-SQL reports a problem with the prefix, or a second
 		 * DEFAULT, ahead of an empty URI in the same declaration.
 		 */
-		if (uri.empty() && stored_body)
+		if (uri.empty() && restoring)
 			uri = written;
 		if (uri.empty())
 			throw PGErrorWrapperException(ERROR, ERRCODE_SYNTAX_ERROR,
@@ -3617,7 +3614,7 @@ public:
 			 * without a statement mutator, so make its FOR XML checks here.
 			 * Only when CREATE or ALTER validates the body, as T-SQL does: a
 			 * function stored before these checks existed still restores and
-			 * runs.
+			 * runs. The clause's URI checks still apply when it is called.
 			 */
 			validate_forxml_clause(selectCtx);
 		}

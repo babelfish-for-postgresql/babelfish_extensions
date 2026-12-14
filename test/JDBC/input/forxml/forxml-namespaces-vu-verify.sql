@@ -2219,71 +2219,58 @@ GO
 DROP FUNCTION forxml_ns_itvf_alter;
 GO
 -- ============================================
--- SECTION 51: A routine body stored before the URI checks
--- Earlier versions stored a routine whose clause has a whitespace-only URI
--- or a character XML does not allow; T-SQL rejects both at CREATE (6874,
--- 6875). Such a body is compiled again when it is called, and keeps the URI
--- as written, as before. check_function_bodies off stores a body without
--- the checks, as an earlier version did. Babelfish only: T-SQL has no such
--- routine.
+-- SECTION 51: A whitespace-only or invalid-character URI outside CREATE
+-- T-SQL rejects both at CREATE (6874, 6875). Earlier versions took them;
+-- only a restore (and so a major version upgrade) still keeps such a URI
+-- as written, so the database restores. Everything else rejects it: a
+-- batch with check_function_bodies off, a call of a routine stored by an
+-- earlier version (not tested here: this version cannot store one), and
+-- sp_describe_*.
 -- ============================================
--- 51.1 Whitespace-only URI, DEFAULT, an XML method and a control character
--- (shown as [01]; REPLACE runs under a binary collation, since under an
--- accent-insensitive database collation Babelfish matches NCHAR(1) as an
--- empty string), in branches that do not run and in branches that do.
--- Each call runs: ran, <row xmlns:p="   " p:a="1"/>, <row xmlns="  " a="1"/>,
--- 0, and <row xmlns:p="urn:a[01]b" p:a="1"/>
+-- 51.1 check_function_bodies off does not let CREATE store such a body:
+-- both CREATEs fail, and 51.2 finds neither procedure
 SELECT set_config('check_function_bodies', 'off', false) AS cfb;
 GO
 CREATE PROCEDURE forxml_ns_stored_ws @run INT AS
 BEGIN
     IF @run = 1
         WITH XMLNAMESPACES('   ' AS p) SELECT 1 AS [p:a] FOR XML RAW;
-    IF @run = 2
-        WITH XMLNAMESPACES(DEFAULT '  ') SELECT 1 AS a FOR XML RAW;
-    IF @run = 3
-        WITH XMLNAMESPACES('   ' AS p)
-        SELECT CAST('<r/>' AS XML).exist('/r/p:a') AS e;
     SELECT 'ran' AS r;
 END;
 GO
 DECLARE @s NVARCHAR(MAX) = N'CREATE PROCEDURE forxml_ns_stored_ctl @run INT AS
 BEGIN
-    DECLARE @x NVARCHAR(200);
     IF @run = 1
-    BEGIN
-        WITH XMLNAMESPACES(''urn:a' + NCHAR(1) + N'b'' AS p)
-        SELECT @x = (SELECT 1 AS [p:a] FOR XML RAW);
-        SELECT REPLACE(@x COLLATE Latin1_General_BIN2, NCHAR(1), N''[01]'') AS x;
-    END;
+        WITH XMLNAMESPACES(''urn:a' + NCHAR(1) + N'b'' AS p) SELECT 1 AS [p:a] FOR XML RAW;
     SELECT ''ran'' AS r;
 END;';
 EXEC (@s);
 GO
+-- 51.2 A batch with check_function_bodies off: FOR XML (DEFAULT and a
+-- prefix) and an XML method
+WITH XMLNAMESPACES(DEFAULT '  ') SELECT 1 AS a FOR XML RAW;
+GO
+WITH XMLNAMESPACES('   ' AS p) SELECT CAST('<r/>' AS XML).exist('/r/p:a') AS e;
+GO
 SELECT set_config('check_function_bodies', 'on', false) AS cfb;
 GO
-EXEC forxml_ns_stored_ws 0;
+SELECT COUNT(*) AS stored FROM sys.procedures
+WHERE name IN ('forxml_ns_stored_ws', 'forxml_ns_stored_ctl');
 GO
-EXEC forxml_ns_stored_ws 1;
+-- 51.3 sp_describe_first_result_set and sp_describe_undeclared_parameters
+EXEC sp_describe_first_result_set N'WITH XMLNAMESPACES(''   '' AS p) SELECT 1 AS [p:a] FOR XML RAW';
 GO
-EXEC forxml_ns_stored_ws 2;
+EXEC sp_describe_undeclared_parameters N'WITH XMLNAMESPACES(DEFAULT ''  '') SELECT @a AS a FOR XML RAW';
 GO
-EXEC forxml_ns_stored_ws 3;
+-- 51.4 ALTER rejects the same clause, and the procedure keeps its body
+CREATE PROCEDURE forxml_ns_stored_ws @run INT AS SELECT 'ran' AS r;
 GO
-EXEC forxml_ns_stored_ctl 0;
-GO
-EXEC forxml_ns_stored_ctl 1;
-GO
--- 51.2 ALTER validates the body again and rejects the same clause; the
--- procedure keeps its stored body
 ALTER PROCEDURE forxml_ns_stored_ws @run INT AS
     WITH XMLNAMESPACES('   ' AS p) SELECT 1 AS [p:a] FOR XML RAW;
 GO
 EXEC forxml_ns_stored_ws 0;
 GO
 DROP PROCEDURE forxml_ns_stored_ws;
-GO
-DROP PROCEDURE forxml_ns_stored_ctl;
 GO
 -- ============================================
 -- SECTION 52: Prepared statements (sp_prepare, sp_prepexec, sp_execute)
