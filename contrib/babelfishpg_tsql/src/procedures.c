@@ -4554,8 +4554,9 @@ sp_rename_constraint(const char *obj_name, const char *new_name,
 	 * T-SQL rejects a new name already used by another object of the schema
 	 * (Msg 15335), or for a PK/UQ by another index of the table; the message
 	 * names the @objtype given. A rename that only changes the case keeps the
-	 * physical name and is allowed. The name lock makes a concurrent rename
-	 * or CREATE taking the same name wait until this transaction ends.
+	 * physical name and is allowed. The name lock makes a concurrent
+	 * sp_rename to the same name wait until this transaction ends; CREATE and
+	 * ALTER TABLE take only the table lock (see lock_for_rename).
 	 */
 	if (strcmp(old_conname, new_conname) != 0)
 		lock_for_rename(InvalidOid, nspoid, new_conname);
