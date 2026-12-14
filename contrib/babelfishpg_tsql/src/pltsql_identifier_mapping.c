@@ -1542,6 +1542,9 @@ default_mapping_keys(Oid relid, char **nspname, char **relname)
 
 	if (!OidIsValid(relid) || !OidIsValid(get_bbf_ident_mapping_oid()))
 		return false;
+	/* dropped concurrently: lsyscache would raise an internal error */
+	if (!SearchSysCacheExists1(RELOID, ObjectIdGetDatum(relid)))
+		return false;
 
 	/*
 	 * Temp tables go away without a T-SQL DROP and their schema is reused, so
