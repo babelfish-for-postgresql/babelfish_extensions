@@ -1523,13 +1523,20 @@ pltsql_ExecutorStart(QueryDesc *queryDesc, int eflags)
 					{
 						Oid relOwner = get_rel_owner(relOid);
 
+						/*
+						 * A foreign key check runs as the owner of the table
+						 * it queries (see ri_PerformCheck); checkAsUser stays
+						 * unset for that table.
+						 */
+						bool is_fk_check = InNoForceRLSOperation() && relOwner == GetUserId();
+
 						if (OidIsValid(perminfo->checkAsUser) && !isTempNamespace(schema_id))
 						{
 							Oid loginId = get_login_for_user(perminfo->checkAsUser, nspname);
 							if (OidIsValid(loginId))
 								perminfo->checkAsUser = loginId;
 						}
-						else
+						else if (!is_fk_check)
 							perminfo->checkAsUser = GetSessionUserId();
 						if (pltsql_enable_ownership_chaining && is_valid_func_ownership_chain(perminfo, relOwner))
 						{

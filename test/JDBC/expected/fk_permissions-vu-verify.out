@@ -1,0 +1,424 @@
+-- tsql
+-- Reset the password first: dump/restore recreates logins without one.
+ALTER LOGIN fk_permissions_vu_prepare_l1 WITH PASSWORD = '12345678'
+GO
+
+-- tsql user=fk_permissions_vu_prepare_l1 password=12345678
+-- Foreign key violations (error 547) are caught and only the error number is
+-- shown, because the name of a constraint created before 4.2.0 has a
+-- generated suffix.
+-- Child rows are checked against a parent the login has no permission on
+INSERT INTO fk_permissions_vu_prepare_c1 VALUES (1, 1)
+GO
+~~ROW COUNT: 1~~
+
+BEGIN TRY
+    INSERT INTO fk_permissions_vu_prepare_c1 VALUES (2, 99)
+END TRY
+BEGIN CATCH
+    SELECT ERROR_NUMBER() AS error_number
+END CATCH
+GO
+~~START~~
+int
+547
+~~END~~
+
+INSERT INTO fk_permissions_vu_prepare_c1 SELECT 3, 2
+GO
+~~ROW COUNT: 1~~
+
+UPDATE fk_permissions_vu_prepare_c1 SET pid = 2 WHERE cid = 1
+GO
+~~ROW COUNT: 1~~
+
+BEGIN TRY
+    UPDATE fk_permissions_vu_prepare_c1 SET pid = 99 WHERE cid = 1
+END TRY
+BEGIN CATCH
+    SELECT ERROR_NUMBER() AS error_number
+END CATCH
+GO
+~~START~~
+int
+547
+~~END~~
+
+-- Through a procedure, more than once so that the saved plan is reused
+EXEC fk_permissions_vu_prepare_ins 4, 1
+GO
+~~ROW COUNT: 1~~
+
+EXEC fk_permissions_vu_prepare_ins 5, 2
+GO
+~~ROW COUNT: 1~~
+
+BEGIN TRY
+    EXEC fk_permissions_vu_prepare_ins 6, 99
+END TRY
+BEGIN CATCH
+    SELECT ERROR_NUMBER() AS error_number
+END CATCH
+GO
+~~START~~
+int
+547
+~~END~~
+
+SELECT cid, pid FROM fk_permissions_vu_prepare_c1 ORDER BY cid
+GO
+~~START~~
+int#!#int
+1#!#2
+3#!#2
+4#!#1
+5#!#2
+~~END~~
+
+-- The parent itself is still not readable
+SELECT COUNT(*) FROM fk_permissions_vu_prepare_p1
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: permission denied for table fk_permissions_vu_prepare_p1)~~
+
+
+-- Parent rows are checked against a child the login has no permission on
+DELETE FROM fk_permissions_vu_prepare_p2 WHERE pid = 3
+GO
+~~ROW COUNT: 1~~
+
+BEGIN TRY
+    DELETE FROM fk_permissions_vu_prepare_p2 WHERE pid = 1
+END TRY
+BEGIN CATCH
+    SELECT ERROR_NUMBER() AS error_number
+END CATCH
+GO
+~~START~~
+int
+547
+~~END~~
+
+UPDATE fk_permissions_vu_prepare_p2 SET pid = 20 WHERE pid = 2
+GO
+~~ROW COUNT: 1~~
+
+BEGIN TRY
+    UPDATE fk_permissions_vu_prepare_p2 SET pid = 10 WHERE pid = 1
+END TRY
+BEGIN CATCH
+    SELECT ERROR_NUMBER() AS error_number
+END CATCH
+GO
+~~START~~
+int
+547
+~~END~~
+
+SELECT pid FROM fk_permissions_vu_prepare_p2 ORDER BY pid
+GO
+~~START~~
+int
+1
+20
+~~END~~
+
+SELECT COUNT(*) FROM fk_permissions_vu_prepare_c2
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: permission denied for table fk_permissions_vu_prepare_c2)~~
+
+
+-- Referential actions change a child the login has no permission on
+DELETE FROM fk_permissions_vu_prepare_p3 WHERE pid = 1
+GO
+~~ROW COUNT: 1~~
+
+UPDATE fk_permissions_vu_prepare_p3 SET pid = 22 WHERE pid = 2
+GO
+~~ROW COUNT: 1~~
+
+SELECT pid FROM fk_permissions_vu_prepare_p3 ORDER BY pid
+GO
+~~START~~
+int
+3
+22
+~~END~~
+
+
+-- Parent owned by another user
+INSERT INTO fk_permissions_vu_prepare_c4 VALUES (1, 1)
+GO
+~~ROW COUNT: 1~~
+
+BEGIN TRY
+    INSERT INTO fk_permissions_vu_prepare_c4 VALUES (2, 99)
+END TRY
+BEGIN CATCH
+    SELECT ERROR_NUMBER() AS error_number
+END CATCH
+GO
+~~START~~
+int
+547
+~~END~~
+
+SELECT COUNT(*) FROM fk_permissions_vu_prepare_s2.p4
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: permission denied for table p4)~~
+
+
+-- Two-column key
+INSERT INTO fk_permissions_vu_prepare_c5 VALUES (1, 1, 1)
+GO
+~~ROW COUNT: 1~~
+
+BEGIN TRY
+    INSERT INTO fk_permissions_vu_prepare_c5 VALUES (2, 1, 2)
+END TRY
+BEGIN CATCH
+    SELECT ERROR_NUMBER() AS error_number
+END CATCH
+GO
+~~START~~
+int
+547
+~~END~~
+
+
+-- tsql
+SELECT cid, pid FROM fk_permissions_vu_prepare_c3 ORDER BY cid
+GO
+~~START~~
+int#!#int
+20#!#22
+~~END~~
+
+SELECT cid, pid FROM fk_permissions_vu_prepare_c3n ORDER BY cid
+GO
+~~START~~
+int#!#int
+10#!#<NULL>
+20#!#<NULL>
+~~END~~
+
+SELECT cid, pid FROM fk_permissions_vu_prepare_c4 ORDER BY cid
+GO
+~~START~~
+int#!#int
+1#!#1
+~~END~~
+
+SELECT cid, a, b FROM fk_permissions_vu_prepare_c5 ORDER BY cid
+GO
+~~START~~
+int#!#int#!#int
+1#!#1#!#1
+~~END~~
+
+
+-- The objects below are created here rather than in the prepare step because
+-- partitioned tables are not supported on all base versions.
+-- Partitioned parent
+CREATE PARTITION FUNCTION fk_permissions_vu_prepare_pf (INT) AS RANGE RIGHT FOR VALUES (10)
+GO
+CREATE PARTITION SCHEME fk_permissions_vu_prepare_ps AS PARTITION fk_permissions_vu_prepare_pf ALL TO ([PRIMARY])
+GO
+CREATE TABLE fk_permissions_vu_prepare_p6 (pid INT PRIMARY KEY) ON fk_permissions_vu_prepare_ps (pid)
+GO
+INSERT INTO fk_permissions_vu_prepare_p6 VALUES (1), (11)
+GO
+~~ROW COUNT: 2~~
+
+CREATE TABLE fk_permissions_vu_prepare_c6 (cid INT, pid INT,
+    CONSTRAINT fk_permissions_vu_prepare_fk6 FOREIGN KEY (pid) REFERENCES fk_permissions_vu_prepare_p6 (pid))
+GO
+GRANT SELECT, INSERT ON fk_permissions_vu_prepare_c6 TO fk_permissions_vu_prepare_u1
+GO
+
+-- Code that runs as part of a referential action: a trigger on the child and
+-- a function in a CHECK constraint of the child. Each touches either a table
+-- of the child's owner or a table of another owner.
+CREATE TABLE fk_permissions_vu_prepare_a7 (msg VARCHAR(50))
+GO
+CREATE TABLE fk_permissions_vu_prepare_s2.a8 (msg VARCHAR(50))
+GO
+CREATE TABLE fk_permissions_vu_prepare_p7 (pid INT PRIMARY KEY)
+GO
+CREATE TABLE fk_permissions_vu_prepare_c7 (cid INT, pid INT,
+    CONSTRAINT fk_permissions_vu_prepare_fk7 FOREIGN KEY (pid) REFERENCES fk_permissions_vu_prepare_p7 (pid) ON DELETE CASCADE)
+GO
+CREATE TRIGGER fk_permissions_vu_prepare_trg7 ON fk_permissions_vu_prepare_c7 AFTER DELETE
+AS
+    INSERT INTO fk_permissions_vu_prepare_a7 SELECT 'deleted c7 ' + CAST(cid AS VARCHAR(10)) FROM deleted
+GO
+CREATE TABLE fk_permissions_vu_prepare_p8 (pid INT PRIMARY KEY)
+GO
+CREATE TABLE fk_permissions_vu_prepare_c8 (cid INT, pid INT,
+    CONSTRAINT fk_permissions_vu_prepare_fk8 FOREIGN KEY (pid) REFERENCES fk_permissions_vu_prepare_p8 (pid) ON DELETE CASCADE)
+GO
+CREATE TRIGGER fk_permissions_vu_prepare_trg8 ON fk_permissions_vu_prepare_c8 AFTER DELETE
+AS
+    INSERT INTO fk_permissions_vu_prepare_s2.a8 SELECT 'deleted c8 ' + CAST(cid AS VARCHAR(10)) FROM deleted
+GO
+INSERT INTO fk_permissions_vu_prepare_p7 VALUES (1), (2)
+INSERT INTO fk_permissions_vu_prepare_c7 VALUES (10, 1)
+INSERT INTO fk_permissions_vu_prepare_p8 VALUES (1), (2)
+INSERT INTO fk_permissions_vu_prepare_c8 VALUES (10, 1)
+GO
+~~ROW COUNT: 2~~
+
+~~ROW COUNT: 1~~
+
+~~ROW COUNT: 2~~
+
+~~ROW COUNT: 1~~
+
+CREATE TABLE fk_permissions_vu_prepare_t9 (lim INT)
+GO
+CREATE TABLE fk_permissions_vu_prepare_s2.t10 (lim INT)
+GO
+INSERT INTO fk_permissions_vu_prepare_t9 VALUES (1000)
+INSERT INTO fk_permissions_vu_prepare_s2.t10 VALUES (1000)
+GO
+~~ROW COUNT: 1~~
+
+~~ROW COUNT: 1~~
+
+CREATE FUNCTION fk_permissions_vu_prepare_f9 (@v INT) RETURNS INT
+AS
+BEGIN
+    RETURN (SELECT CASE WHEN @v < lim THEN 1 ELSE 0 END FROM fk_permissions_vu_prepare_t9)
+END
+GO
+CREATE FUNCTION fk_permissions_vu_prepare_f10 (@v INT) RETURNS INT
+AS
+BEGIN
+    RETURN (SELECT CASE WHEN @v < lim THEN 1 ELSE 0 END FROM fk_permissions_vu_prepare_s2.t10)
+END
+GO
+CREATE TABLE fk_permissions_vu_prepare_p9 (pid INT PRIMARY KEY)
+GO
+CREATE TABLE fk_permissions_vu_prepare_c9 (cid INT, pid INT CHECK (dbo.fk_permissions_vu_prepare_f9(pid) = 1),
+    CONSTRAINT fk_permissions_vu_prepare_fk9 FOREIGN KEY (pid) REFERENCES fk_permissions_vu_prepare_p9 (pid) ON UPDATE CASCADE)
+GO
+CREATE TABLE fk_permissions_vu_prepare_p10 (pid INT PRIMARY KEY)
+GO
+CREATE TABLE fk_permissions_vu_prepare_c10 (cid INT, pid INT CHECK (dbo.fk_permissions_vu_prepare_f10(pid) = 1),
+    CONSTRAINT fk_permissions_vu_prepare_fk10 FOREIGN KEY (pid) REFERENCES fk_permissions_vu_prepare_p10 (pid) ON UPDATE CASCADE)
+GO
+INSERT INTO fk_permissions_vu_prepare_p9 VALUES (1), (2)
+INSERT INTO fk_permissions_vu_prepare_c9 VALUES (10, 1)
+INSERT INTO fk_permissions_vu_prepare_p10 VALUES (1), (2)
+INSERT INTO fk_permissions_vu_prepare_c10 VALUES (10, 1)
+GO
+~~ROW COUNT: 2~~
+
+~~ROW COUNT: 1~~
+
+~~ROW COUNT: 2~~
+
+~~ROW COUNT: 1~~
+
+GRANT SELECT, DELETE ON fk_permissions_vu_prepare_p7 TO fk_permissions_vu_prepare_u1
+GRANT SELECT, DELETE ON fk_permissions_vu_prepare_p8 TO fk_permissions_vu_prepare_u1
+GRANT SELECT, UPDATE ON fk_permissions_vu_prepare_p9 TO fk_permissions_vu_prepare_u1
+GRANT SELECT, UPDATE ON fk_permissions_vu_prepare_p10 TO fk_permissions_vu_prepare_u1
+GO
+
+-- tsql user=fk_permissions_vu_prepare_l1 password=12345678
+-- Partitioned parent
+INSERT INTO fk_permissions_vu_prepare_c6 VALUES (1, 1), (2, 11)
+GO
+~~ROW COUNT: 2~~
+
+BEGIN TRY
+    INSERT INTO fk_permissions_vu_prepare_c6 VALUES (3, 5)
+END TRY
+BEGIN CATCH
+    SELECT ERROR_NUMBER() AS error_number
+END CATCH
+GO
+~~START~~
+int
+547
+~~END~~
+
+-- Trigger on the child writes a table of the child's owner: allowed
+DELETE FROM fk_permissions_vu_prepare_p7 WHERE pid = 1
+GO
+~~ROW COUNT: 1~~
+
+~~ROW COUNT: 1~~
+
+-- Trigger on the child writes a table of another owner: checked against the
+-- login
+DELETE FROM fk_permissions_vu_prepare_p8 WHERE pid = 1
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: permission denied for table a8)~~
+
+-- CHECK function of the child reads a table of the child's owner: allowed
+UPDATE fk_permissions_vu_prepare_p9 SET pid = 5 WHERE pid = 1
+GO
+~~ROW COUNT: 1~~
+
+-- CHECK function of the child reads a table of another owner: checked against
+-- the login
+UPDATE fk_permissions_vu_prepare_p10 SET pid = 5 WHERE pid = 1
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: permission denied for table t10)~~
+
+
+-- tsql
+SELECT cid, pid FROM fk_permissions_vu_prepare_c6 ORDER BY cid
+GO
+~~START~~
+int#!#int
+1#!#1
+2#!#11
+~~END~~
+
+SELECT msg FROM fk_permissions_vu_prepare_a7
+GO
+~~START~~
+varchar
+deleted c7 10
+~~END~~
+
+SELECT msg FROM fk_permissions_vu_prepare_s2.a8
+GO
+~~START~~
+varchar
+~~END~~
+
+SELECT pid FROM fk_permissions_vu_prepare_p8 ORDER BY pid
+GO
+~~START~~
+int
+1
+2
+~~END~~
+
+SELECT cid, pid FROM fk_permissions_vu_prepare_c9
+GO
+~~START~~
+int#!#int
+10#!#5
+~~END~~
+
+SELECT cid, pid FROM fk_permissions_vu_prepare_c10
+GO
+~~START~~
+int#!#int
+10#!#1
+~~END~~
+
