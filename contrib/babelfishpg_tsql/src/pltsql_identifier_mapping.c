@@ -165,13 +165,11 @@ insert_bbf_ident_mapping(const char *truncated_name,
 	 * delete keys would diverge and leave a stale row. Asserts are compiled
 	 * out in release builds, so enforce this with a real check + error.
 	 */
-	if (strlen(truncated_name) >= NAMEDATALEN ||
-		strlen(nspname) >= NAMEDATALEN ||
-		(parent_name && strlen(parent_name) >= NAMEDATALEN))
+	if (parent_name && strlen(parent_name) >= NAMEDATALEN)
 		ereport(ERROR,
 				(errcode(ERRCODE_INTERNAL_ERROR),
-				 errmsg("babelfish_identifier_mapping key (%s, %s, %s) exceeds the maximum identifier length",
-						nspname, parent_name ? parent_name : "", truncated_name)));
+				 errmsg("parent name \"%s\" for babelfish_identifier_mapping exceeds the maximum identifier length",
+						parent_name)));
 
 	if (!OidIsValid(get_bbf_ident_mapping_oid()))
 		return;
