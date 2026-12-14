@@ -1619,16 +1619,15 @@ check_exists_subquery(Query *subquery, XmlNodesColumnContext *ctx)
 /*
  * The texts of 493 and 525 below follow T-SQL and must stay equal to their
  * entries in babelfishpg_tds/error_mapping.txt, which maps them to the T-SQL
- * error numbers by message text.
+ * error numbers by message text.  Each is kept as one string, as elsewhere,
+ * so that it can be found in both files.
  */
 static void
 report_xmlnodes_column_direct_use(const char *colname)
 {
 	ereport(ERROR,
 			(errcode(ERRCODE_INVALID_COLUMN_REFERENCE),
-			 errmsg("The column '%s' that was returned from the nodes() method cannot be used directly. "
-					"It can only be used with one of the four XML data type methods, exist(), nodes(), "
-					"query(), and value(), or in IS NULL and IS NOT NULL checks.", colname)));
+			 errmsg("The column '%s' that was returned from the nodes() method cannot be used directly. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.", colname)));
 }
 
 static bool
@@ -1702,9 +1701,7 @@ check_xmlnodes_column_walker(Node *node, XmlNodesColumnContext *ctx)
 		/* text must match error_mapping.txt, see above */
 		ereport(ERROR,
 				(errcode(ERRCODE_CANNOT_COERCE),
-				 errmsg("The column that was returned from the nodes() method cannot be converted to the data type %s. "
-						"It can only be used with one of the four XML data type methods, exist(), nodes(), "
-						"query(), and value(), or in IS NULL and IS NOT NULL checks.", typname)));
+				 errmsg("The column that was returned from the nodes() method cannot be converted to the data type %s. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.", typname)));
 	}
 
 	if (IsA(node, FuncExpr))
