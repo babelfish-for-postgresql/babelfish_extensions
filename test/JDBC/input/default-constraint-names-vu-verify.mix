@@ -437,6 +437,40 @@ GO
 ALTER TABLE babel_6221_t6 DROP CONSTRAINT babel_6221_no_such_constraint;
 GO
 
+-- a named DEFAULT NULL makes no PostgreSQL default, but as in T-SQL its name
+-- is taken (Msg 2714) and DROP CONSTRAINT drops it, given in CREATE TABLE or
+-- in ALTER TABLE
+CREATE TABLE babel_6221_tn (a INT CONSTRAINT babel_6221_df_null DEFAULT NULL, b INT);
+GO
+
+ALTER TABLE babel_6221_tn ADD CONSTRAINT babel_6221_df_null CHECK (b > 0);
+GO
+
+ALTER TABLE babel_6221_tn DROP CONSTRAINT babel_6221_df_null;
+GO
+
+ALTER TABLE babel_6221_tn DROP CONSTRAINT babel_6221_df_null;
+GO
+
+ALTER TABLE babel_6221_tn ADD CONSTRAINT babel_6221_df_null2 DEFAULT NULL FOR b;
+GO
+
+ALTER TABLE babel_6221_tn ADD CONSTRAINT babel_6221_df_null2 CHECK (b > 0);
+GO
+
+ALTER TABLE babel_6221_tn DROP CONSTRAINT babel_6221_df_null2;
+GO
+
+SELECT COUNT(*) FROM sys.babelfish_identifier_mapping WHERE parent_name = 'babel_6221_tn';
+GO
+
+-- the names are free again
+ALTER TABLE babel_6221_tn ADD CONSTRAINT babel_6221_df_null CHECK (b > 0);
+GO
+
+DROP TABLE babel_6221_tn;
+GO
+
 -- DROP COLUMN and DROP TABLE remove the stored name; the name can then be used again
 CREATE TABLE babel_6221_t8 (a INT, b INT CONSTRAINT babel_6221_df_t8b DEFAULT 1, c INT CONSTRAINT babel_6221_df_t8c DEFAULT 2);
 GO

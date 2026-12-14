@@ -1815,7 +1815,8 @@ default_oid_in_key(const char *key)
 
 /*
  * The column of relid whose DEFAULT is named conname, or NULL; palloc'd.
- * A stored name is tried first. A default with no stored name answers to
+ * A stored name is tried first, whether or not its column has a default: a
+ * named DEFAULT NULL has none. A default with no stored name answers to
  * its computed name, 'df_<table>_<pg_attrdef oid>': an uncut key gives the
  * oid, and a hashed key is tried against each default of the table.
  */
@@ -1869,8 +1870,6 @@ lookup_default_constraint_column(Oid relid, const char *conname)
 																 RelationGetDescr(rel),
 																 &isnull)));
 
-			if (!column_has_default(relid, att))
-				continue;
 			if (mapping_name_str_equals(VARDATA_ANY(name),
 										VARSIZE_ANY_EXHDR(name), key, keylen))
 				result = pstrdup(att);
