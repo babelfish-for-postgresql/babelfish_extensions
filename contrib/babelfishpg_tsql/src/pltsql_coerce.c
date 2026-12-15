@@ -1741,7 +1741,6 @@ resolve_numeric_typmod_from_exp(Plan *plan, Node *expr, bool *found)
 						 * ROUND and ABS return the precision and scale of
 						 * their first argument. ABS is matched by the OID of
 						 * pg_catalog.abs(numeric), so a rename cannot break it.
-						 * Do not add a sys.abs(numeric): it would shadow it.
 						 */
 						if ((strlen(funcName) == 5 && (strncmp(funcName, "round", 5) == 0)) ||
 							func_oid == F_ABS_NUMERIC)

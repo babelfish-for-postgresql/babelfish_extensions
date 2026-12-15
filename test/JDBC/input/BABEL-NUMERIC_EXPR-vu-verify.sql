@@ -1062,3 +1062,29 @@ FROM cte_window
 ORDER BY COL1_T12;
 GO
 
+-- BABEL-6812: ABS takes the precision and scale of its numeric argument
+SELECT case when 1=1 then abs(a) else 0 end FROM BABEL_5454_T7 ORDER BY b
+GO
+
+SELECT sum(case when 1=1 then abs(a) else 0 end) FROM BABEL_5454_T7
+GO
+
+SELECT abs(a) * abs(b), abs(a) + abs(b) FROM BABEL_5454_T7 ORDER BY b
+GO
+
+SELECT coalesce(abs(a), 0) FROM BABEL_5454_T7 ORDER BY b
+GO
+
+SELECT case when 1=1 then abs(COL2_T2 - COL3_T2) else 0 end FROM BABEL_5454_T2 ORDER BY COL1_T2
+GO
+
+-- The product needs 41 digits, so the scale is reduced to fit 38: decimal(38,9)
+SELECT case when 1=1 then abs(in4) * abs(in5) else 0 end FROM BABEL_5454_T3
+GO
+
+SELECT abs(COL3_T2) FROM BABEL_5454_T2 UNION ALL SELECT 1 ORDER BY 1
+GO
+
+SELECT isnull(x, 0) FROM (SELECT case when 1=1 then abs(amount) else 0 end AS x FROM BABEL_5454_T8) d
+GO
+

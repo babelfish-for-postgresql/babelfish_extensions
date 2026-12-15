@@ -2477,6 +2477,52 @@ GO
 SELECT case when 1=1 then abs(-a) else 0 end AS RESULT FROM babel_6812_t ORDER BY b
 GO
 
+-- Arithmetic on ABS results
+CREATE TABLE babel_6812_ops(x numeric(10,4), y numeric(6,2), k int)
+GO
+
+INSERT INTO babel_6812_ops VALUES (-1.9000, 2.50, 1), (3.1234, -0.75, 2)
+GO
+
+SELECT abs(x) + abs(y) AS RESULT FROM babel_6812_ops ORDER BY k
+GO
+
+SELECT abs(x) - abs(y) AS RESULT FROM babel_6812_ops ORDER BY k
+GO
+
+SELECT abs(x) * abs(y) AS RESULT FROM babel_6812_ops ORDER BY k
+GO
+
+SELECT abs(x) / abs(y) AS RESULT FROM babel_6812_ops ORDER BY k
+GO
+
+SELECT abs(x) % abs(y) AS RESULT FROM babel_6812_ops ORDER BY k
+GO
+
+SELECT abs(x) * 2 AS RESULT FROM babel_6812_ops ORDER BY k
+GO
+
+SELECT abs(x) + 1.5 AS RESULT FROM babel_6812_ops ORDER BY k
+GO
+
+SELECT -abs(x) AS RESULT FROM babel_6812_ops ORDER BY k
+GO
+
+SELECT abs(abs(x) - abs(y)) AS RESULT FROM babel_6812_ops ORDER BY k
+GO
+
+SELECT case when 1=1 then abs(x) * abs(y) else 0 end AS RESULT FROM babel_6812_ops ORDER BY k
+GO
+
+SELECT case when 1=1 then abs(x) + abs(y) else 0 end AS RESULT FROM babel_6812_ops ORDER BY k
+GO
+
+SELECT sum(abs(x) * abs(y)) AS RESULT FROM babel_6812_ops
+GO
+
+DROP TABLE babel_6812_ops
+GO
+
 -- ROUND shares the same check and must be unaffected
 SELECT case when 1=1 then round(1.9000, 4) else 0 end AS RESULT
 GO
