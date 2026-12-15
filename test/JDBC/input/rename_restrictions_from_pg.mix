@@ -127,7 +127,7 @@ GO
 ALTER TABLE master_dbo.rename_from_pg_v1 SET SCHEMA public;
 GO
 
--- a missing table is still reported by the regular code path
+-- a missing table is reported; with IF EXISTS it is skipped
 ALTER TABLE IF EXISTS master_dbo.rename_from_pg_missing SET SCHEMA public;
 GO
 

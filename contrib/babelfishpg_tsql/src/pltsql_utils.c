@@ -3643,10 +3643,11 @@ restrict_alter_object_schema_stmt(AlterObjectSchemaStmt *altschstmt)
 		/*
 		 * Take the lock ALTER TABLE takes, after its ownership check, so that
 		 * the relation checked here cannot be dropped or moved before it
-		 * runs. A missing table is left for it to report.
+		 * runs. A missing table is reported here, as for routines; with IF
+		 * EXISTS it is left for ALTER TABLE to skip with its notice.
 		 */
 		relid = RangeVarGetRelidExtended(altschstmt->relation, AccessExclusiveLock,
-										 RVR_MISSING_OK,
+										 altschstmt->missing_ok ? RVR_MISSING_OK : 0,
 										 RangeVarCallbackOwnsRelation,
 										 NULL);
 		if (!OidIsValid(relid))
