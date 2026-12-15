@@ -274,7 +274,7 @@ static bool is_bbf_db_ddladmin_operation(Oid namespaceId);
  * 			Planner Hook
  *****************************************/
 static PlannedStmt *pltsql_planner_hook(Query *parse, const char *query_string, int cursorOptions, ParamListInfo boundParams);
-static Query *persisted_col_planner_rewrite(PlannerInfo *root, Query *query);
+static Query *pltsql_rewrite_stable_persisted_columns(PlannerInfo *root, Query *query);
 
 /*****************************************
  * 			parser Hook
@@ -686,7 +686,7 @@ InstallExtendedHooks(void)
 	pre_QueryRewrite_hook = repair_broken_views;
 
 	prev_persisted_col_rewrite_hook = persisted_col_rewrite_hook;
-	persisted_col_rewrite_hook = persisted_col_planner_rewrite;
+	persisted_col_rewrite_hook = pltsql_rewrite_stable_persisted_columns;
 
 	walk_view_rule_hook = mark_nodes_inside_view;
 
@@ -1477,20 +1477,6 @@ static void
 pltsql_ExecutorStart(QueryDesc *queryDesc, int eflags)
 {
 	int			ef = pltsql_explain_only ? EXEC_FLAG_EXPLAIN_ONLY : eflags;
-
-	/*
-	 * Check GUCs for DML into tables with PERSISTED computed columns.
-	 * Only applies to T-SQL dialect; skip during dump/restore since
-	 * GUC state may not reflect the original session settings.
-	 *
-	 * This is done here rather than in the planner hook because a cached plan
-	 * skips planning altogether, which would let DML from a stored procedure
-	 * or prepared statement persist a value computed under the wrong SET
-	 * options without any error.
-	 */
-	if (pltsql_enable_stable_func_persisted &&
-		sql_dialect == SQL_DIALECT_TSQL && !babelfish_dump_restore)
-		guc_check_dml(queryDesc->plannedstmt);
 
 	if (pltsql_explain_analyze)
 	{
@@ -6025,15 +6011,16 @@ update_rte_perms_info_walker(Node *node, void *context)
 	return expression_tree_walker(node, update_rte_perms_info_walker, NULL);
 }
 
-/* Planner hook for persisted computed column re-evaluation */
+/*
+ * Re-evaluate PERSISTED computed columns that use whitelisted STABLE
+ * functions when the current T-SQL SET options differ from the required
+ * values.  This engine hook is dedicated to the Babelfish rewrite and does
+ * not define ordering or composition semantics with another callback.
+ */
 static Query *
-persisted_col_planner_rewrite(PlannerInfo *root, Query *query)
+pltsql_rewrite_stable_persisted_columns(PlannerInfo *root, Query *query)
 {
-	if (prev_persisted_col_rewrite_hook)
-		query = prev_persisted_col_rewrite_hook(root, query);
-
-	if (pltsql_enable_stable_func_persisted &&
-		sql_dialect == SQL_DIALECT_TSQL &&
+	if (sql_dialect == SQL_DIALECT_TSQL &&
 		has_mismatched_set_options())
 		query_rewrite_persisted(root, query);
 
