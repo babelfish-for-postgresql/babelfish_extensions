@@ -2432,6 +2432,7 @@ extern Oid	lookup_default_constraint_oid(const char *key, Oid nspoid,
 extern char *default_constraint_name_by_oid(Oid attrdef_oid);
 extern void check_constraint_name_not_default(Oid relid, const char *conname);
 extern void report_duplicate_constraint_name(const char *key);
+extern bool default_names_kept_here(void);
 extern void forget_dropped_default_names(Oid classId, Oid objectId, int subId,
 										 int dropflags);
 extern void delete_default_constraint_name(Oid relid, const char *attname);

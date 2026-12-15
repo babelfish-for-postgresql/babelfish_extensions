@@ -4131,6 +4131,8 @@ forget_pg_endpoint_default_names(AlterTableStmt *atstmt)
 			continue;
 		if (!OidIsValid(relid))
 		{
+			if (!default_names_kept_here())
+				return;
 			PreventCommandIfReadOnly(CreateCommandName((Node *) atstmt));
 			relid = AlterTableLookupRelation(atstmt,
 											 AlterTableGetLockLevel(atstmt->cmds));

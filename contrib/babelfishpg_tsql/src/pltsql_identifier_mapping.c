@@ -36,6 +36,7 @@
 #include "catalog/pg_constraint.h"
 #include "catalog/pg_proc.h"
 #include "catalog/pg_type.h"
+#include "commands/extension.h"
 #include "commands/tablecmds.h"
 #include "mb/pg_wchar.h"
 #include "nodes/makefuncs.h"
@@ -2220,7 +2221,8 @@ void
 rename_default_constraint_names(RenameStmt *stmt, Oid relid,
 								const char *old_relname)
 {
-	if (babelfish_dump_restore || !OidIsValid(relid))
+	if (babelfish_dump_restore || !OidIsValid(relid) ||
+		!default_names_kept_here())
 		return;
 
 	/* ALTER INDEX ... RENAME of a table is a table rename */
@@ -2249,6 +2251,17 @@ rename_default_constraint_names(RenameStmt *stmt, Oid relid,
  * ------------------------------------------------------------------------
  */
 
+/*
+ * Does this database have the Babelfish extension? The library can be loaded
+ * in others too, where a table of the mapping catalog's name is a user's
+ * table: the PostgreSQL-endpoint DDL handlers keep DEFAULT names only here.
+ */
+bool
+default_names_kept_here(void)
+{
+	return OidIsValid(get_extension_oid("babelfishpg_tsql", true));
+}
+
 /* May the mapping catalog be written here, now? */
 static bool
 mapping_writable(Oid classId, Oid objectId)
@@ -2257,6 +2270,7 @@ mapping_writable(Oid classId, Oid objectId)
 	Oid			mapping_idx;
 
 	if (babelfish_dump_restore || IsBinaryUpgrade ||
+		!default_names_kept_here() ||
 		!OidIsValid(get_bbf_ident_mapping_oid()))
 		return false;
 	mapping = get_bbf_ident_mapping_oid();
