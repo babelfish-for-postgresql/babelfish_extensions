@@ -305,7 +305,8 @@ DEALLOCATE xml_nodes_col_cur2
 SELECT @i AS i
 go
 
--- the error does not roll back an open transaction
+-- 493 leaves an open transaction open, in Babelfish and in T-SQL (for 525
+-- T-SQL rolls it back; see the open-transaction cast cases below)
 BEGIN TRAN
 go
 DECLARE @m XML = '<r><i>1</i></r>'
