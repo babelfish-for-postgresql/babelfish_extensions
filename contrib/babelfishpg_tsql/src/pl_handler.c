@@ -6542,7 +6542,8 @@ bbf_ProcessUtility(PlannedStmt *pstmt,
 					 (stmt->renameType == OBJECT_INDEX &&
 					  is_rename_of_table(stmt->relation)) ||
 					 (stmt->renameType == OBJECT_COLUMN &&
-					  stmt->relationType == OBJECT_TABLE)))
+					  stmt->relationType == OBJECT_TABLE)) &&
+					default_names_kept_here())
 				{
 					default_relid = lock_default_names_table(stmt->relation);
 					if (OidIsValid(default_relid))
