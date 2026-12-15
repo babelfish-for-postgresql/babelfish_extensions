@@ -3918,6 +3918,19 @@ lock_default_names_table(RangeVar *relation)
 	}
 }
 
+/* Does relation name a table (that ALTER INDEX ... RENAME would rename)? */
+static bool
+is_rename_of_table(RangeVar *relation)
+{
+	Oid			relid = RangeVarGetRelid(relation, NoLock, true);
+	char		relkind;
+
+	if (!OidIsValid(relid))
+		return false;
+	relkind = get_rel_relkind(relid);
+	return relkind == RELKIND_RELATION || relkind == RELKIND_PARTITIONED_TABLE;
+}
+
 /*
  * Reject a name given twice to the constraints of an added column when one
  * of them is a DEFAULT; the table checks only see existing objects. Babelfish
@@ -6517,9 +6530,15 @@ bbf_ProcessUtility(PlannedStmt *pstmt,
 				if (sql_dialect == SQL_DIALECT_PG && !babelfish_dump_restore && !pltsql_enable_rename_from_pg && !superuser())
 					restrict_rename_stmt(stmt);
 
-				/* Named DEFAULTs are keyed on the table and column names. */
+				/*
+				 * Named DEFAULTs are keyed on the table and column names.
+				 * ALTER INDEX ... RENAME renames any relation, a table too;
+				 * for an index, ALTER keeps its weaker lock.
+				 */
 				if (!babelfish_dump_restore && stmt->relation != NULL &&
 					(stmt->renameType == OBJECT_TABLE ||
+					 (stmt->renameType == OBJECT_INDEX &&
+					  is_rename_of_table(stmt->relation)) ||
 					 (stmt->renameType == OBJECT_COLUMN &&
 					  stmt->relationType == OBJECT_TABLE)))
 				{

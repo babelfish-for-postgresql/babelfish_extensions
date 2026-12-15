@@ -627,3 +627,39 @@ GO
 
 DROP TABLE babel_6221_n_idx_before;
 GO
+
+-- ALTER INDEX ... RENAME from the PostgreSQL endpoint renames a table too,
+-- and its DEFAULT names follow it as for ALTER TABLE ... RENAME. A rename
+-- of an index leaves them alone.
+-- tsql
+CREATE TABLE babel_6221_n_ai (a INT CONSTRAINT babel_6221_n_ai_a DEFAULT 1, b INT DEFAULT 2)
+GO
+
+-- psql
+ALTER TABLE master_dbo.babel_6221_n_ai RENAME TO babel_6221_n_ai2;
+GO
+
+ALTER INDEX master_dbo.babel_6221_n_ai2 RENAME TO babel_6221_n_ai3;
+GO
+
+CREATE INDEX babel_6221_n_ai_ix ON master_dbo.babel_6221_n_ai3 (b);
+GO
+
+ALTER INDEX master_dbo.babel_6221_n_ai_ix RENAME TO babel_6221_n_ai_ix2;
+GO
+
+-- tsql
+SELECT COL_NAME(parent_object_id, parent_column_id),
+	CASE WHEN is_system_named = 1 THEN 'DF_<table>_<id>' ELSE name END, is_system_named
+FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_n_ai3') ORDER BY 1
+GO
+
+SELECT parent_name, original_identifier_name FROM sys.babelfish_identifier_mapping
+WHERE pg_catalog_type = 2604 AND parent_name LIKE 'babel_6221_n_ai%' ORDER BY 1, 2
+GO
+
+ALTER TABLE babel_6221_n_ai3 DROP CONSTRAINT babel_6221_n_ai_a
+GO
+
+DROP TABLE babel_6221_n_ai3
+GO

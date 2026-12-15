@@ -2213,7 +2213,8 @@ rename_default_constraint_column(Oid relid, const char *old_attname,
 
 /*
  * Re-key the DEFAULT name rows of relid after a table rename (from
- * old_relname) or a column rename, from either endpoint.
+ * old_relname), by ALTER TABLE or ALTER INDEX, or a column rename, from
+ * either endpoint.
  */
 void
 rename_default_constraint_names(RenameStmt *stmt, Oid relid,
@@ -2222,7 +2223,8 @@ rename_default_constraint_names(RenameStmt *stmt, Oid relid,
 	if (babelfish_dump_restore || !OidIsValid(relid))
 		return;
 
-	if (stmt->renameType == OBJECT_TABLE)
+	/* ALTER INDEX ... RENAME of a table is a table rename */
+	if (stmt->renameType == OBJECT_TABLE || stmt->renameType == OBJECT_INDEX)
 	{
 		char	   *nspname;
 		char	   *new_relname;
