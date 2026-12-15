@@ -1226,17 +1226,6 @@ handle_error(PLtsql_execstate *estate,
 	uint8_t		override_flag = override_txn_behaviour(stmt);
 
 	record_error_state(estate);
-
-	/*
-	 * T-SQL runs triggers as if XACT_ABORT were ON, so an error that reaches
-	 * the trigger from a nested batch (EXEC, a procedure) ends the outer
-	 * batch too, as one raised in the trigger body does.  Errors that
-	 * XACT_ABORT does not affect, such as RAISERROR, do not.
-	 */
-	if ((estate->trigdata != NULL || estate->evtrigdata != NULL) &&
-		!ignore_xact_abort_error(edata->sqlerrcode, override_flag))
-		exec_state_call_stack->error_data.trigger_error = true;
-
 	/* Mark transaction for termination */
 	if (IsTransactionBlockActive() && (last_error_mapping_failed || abort_transaction(estate, edata, override_flag)))
 	{
