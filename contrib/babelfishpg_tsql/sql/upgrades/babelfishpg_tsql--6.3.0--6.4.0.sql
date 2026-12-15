@@ -1877,6 +1877,17 @@ left join sys.shipped_objects_not_in_sys nis on nis.name = ('TT_' || tt.name || 
 ) ot;
 GRANT SELECT ON sys.all_objects TO PUBLIC;
 
+-- 6.3.0 stored a pg_constraint row for a long DEFAULT name, though a DEFAULT
+-- is no pg_constraint. Such a row matches no constraint and does not record
+-- the column, so delete the pg_constraint rows that no constraint of that
+-- name in that schema matches.
+DELETE FROM sys.babelfish_identifier_mapping m
+ WHERE m.pg_catalog_type = 'pg_constraint'::regclass::oid
+   AND NOT EXISTS (SELECT 1 FROM pg_catalog.pg_constraint c
+                   JOIN pg_catalog.pg_namespace n ON n.oid = c.connamespace
+                   WHERE n.nspname = m.nspname
+                     AND c.conname = m.truncated_identifier_name);
+
 -- Finds a named DEFAULT constraint by name when no table is given
 -- (OBJECT_ID), without reading every row of the schema.
 SET allow_system_table_mods = on;
