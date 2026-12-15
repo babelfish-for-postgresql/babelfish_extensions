@@ -883,13 +883,29 @@ DECLARE @m XML = '<r><i>1</i></r>'
 SELECT T.C.value('.', 'int') AS v FROM sys.bbf_xmlnodes('/r/i', @m) AS T(C)
 go
 
+-- a direct call outside FROM keeps the generic code 33557097 (no mapping),
+-- which also rolls back an open transaction.  T-SQL has no such function and
+-- gives 4121, which leaves the transaction open
+BEGIN TRAN
+go
+
+DECLARE @m XML = '<r><i>1</i></r>'
+SELECT sys.bbf_xmlnodes('/r/i', @m) AS v
+go
+
+SELECT @@TRANCOUNT AS trancount_after_direct_call
+IF @@TRANCOUNT > 0 ROLLBACK
+go
+
 -- wrong argument types fail as before
 DECLARE @m XML = '<r/>'
 SELECT sys.bbf_xmlnodes(@m, '/r')
 go
 
--- a cast PostgreSQL has no path for fails before the check, with the same
--- batch behaviour as 525: the CATCH block is not taken and the batch ends
+-- a cast PostgreSQL has no path for fails before the check, with the generic
+-- error 33557097 instead of 525 (no error mapping).  As for 525, the CATCH
+-- block is not taken and the batch ends.  Unlike 525 here, the unmapped error
+-- also rolls back an open transaction (see the open-transaction cases below)
 DELETE FROM xml_nodes_col_mark
 go
 
@@ -901,6 +917,44 @@ BEGIN CATCH
   INSERT INTO xml_nodes_col_mark VALUES ('catch ' + CAST(ERROR_NUMBER() AS VARCHAR(10)))
 END CATCH
 INSERT INTO xml_nodes_col_mark VALUES ('batch after cast to int')
+go
+
+-- the same casts inside a transaction opened by an earlier batch.  CAST AS
+-- INT (33557097, unmapped) rolls the transaction back.  CAST AS NVARCHAR(10)
+-- (525) leaves it open; T-SQL rolls it back for 525 in both cases.  In each
+-- case the CATCH block is not taken and the batch ends, as in T-SQL
+BEGIN TRAN
+go
+
+BEGIN TRY
+  DECLARE @m XML = '<r/>'
+  SELECT CAST(T.C AS INT) FROM @m.nodes('/r') AS T(C)
+END TRY
+BEGIN CATCH
+  SELECT 'catch' AS k
+END CATCH
+SELECT 'after catch' AS k
+go
+
+SELECT @@TRANCOUNT AS trancount_after_int
+IF @@TRANCOUNT > 0 ROLLBACK
+go
+
+BEGIN TRAN
+go
+
+BEGIN TRY
+  DECLARE @m XML = '<r/>'
+  SELECT CAST(T.C AS NVARCHAR(10)) FROM @m.nodes('/r') AS T(C)
+END TRY
+BEGIN CATCH
+  SELECT 'catch' AS k
+END CATCH
+SELECT 'after catch' AS k
+go
+
+SELECT @@TRANCOUNT AS trancount_after_nvarchar
+IF @@TRANCOUNT > 0 ROLLBACK
 go
 
 -- direct use in a procedure body with its own TRY/CATCH: the CATCH is not
