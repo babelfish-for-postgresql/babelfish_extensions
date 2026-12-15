@@ -1245,25 +1245,119 @@ bbf_get_relation_dbid(Oid relid)
 }
 
 /*
- * bbf_login_has_db_access
+ * Identity checked for one logical database. The ACL check can run as a
+ * different identity for every relation (for example the view owner for a
+ * relation reached through a view), so the de-duplication key has to carry
+ * both the database and the identity.
+ */
+typedef struct bbf_db_access_key
+{
+	int16		dbid;
+	Oid			check_as_user;
+} bbf_db_access_key;
+
+/*
+ * bbf_identity_has_db_access
  *
- * Return whether the session login has a usable identity in the logical
- * database identified by dbid.
+ * Return whether the identity the executor used for the relation's ACL check
+ * has a usable identity in the logical database identified by dbid.
+ *
+ * check_as_user is the session login for a directly referenced relation and
+ * the view owner's login for a relation reached through a view. It can also
+ * still be a database user when that user has no login mapping.
  */
 static bool
-bbf_login_has_db_access(int16 dbid)
+bbf_identity_has_db_access(Oid check_as_user, int16 dbid,
+					   const char *physical_schema_name)
 {
-	char	   *db_name = get_db_name(dbid);
-	char	   *user;
+	char	   *db_name;
+	bool		has_access = false;
 
+	db_name = get_db_name(dbid);
 	if (db_name == NULL)
-		return true;
+		return false;			/* fail closed */
 
-	user = get_user_for_database(db_name);
+	if (!OidIsValid(check_as_user))
+		check_as_user = GetSessionUserId();
+
+	if (check_as_user == GetSessionUserId() || is_login(check_as_user))
+	{
+		char	   *login_name = GetUserNameFromId(check_as_user, false);
+		char	   *user = get_user_for_login_in_database(db_name, login_name,
+											 true);
+
+		has_access = (user != NULL);
+		if (user)
+			pfree(user);
+		pfree(login_name);
+	}
+	else
+	{
+		Oid			login_oid;
+
+		login_oid = get_login_for_user(check_as_user, physical_schema_name);
+		if (OidIsValid(login_oid))
+		{
+			char	   *login_name = GetUserNameFromId(login_oid, false);
+			char	   *user = get_user_for_login_in_database(db_name,
+												 login_name,
+												 true);
+
+			has_access = (user != NULL);
+			if (user)
+				pfree(user);
+			pfree(login_name);
+		}
+		else
+		{
+			/* A database user without a login mapping, for example guest. */
+			char	   *user_name = GetUserNameFromId(check_as_user, true);
+			char	   *orig_name = NULL;
+
+			if (user_name)
+				orig_name = get_authid_user_ext_original_name(user_name,
+												 db_name,
+												 true);
+			if (orig_name)
+			{
+				has_access = user_has_dbaccess(orig_name, db_name);
+				pfree(orig_name);
+			}
+			if (user_name)
+				pfree(user_name);
+		}
+	}
+
 	pfree(db_name);
+	return has_access;
+}
 
-	/* The user is allocated in a query-scoped context; do not pfree it. */
-	return user != NULL;
+/*
+ * Return whether this (database, identity) pair was already checked.
+ */
+static bool
+bbf_db_access_already_checked(List *checked, int16 dbid, Oid check_as_user)
+{
+	ListCell   *lc;
+
+	foreach(lc, checked)
+	{
+		bbf_db_access_key *key = (bbf_db_access_key *) lfirst(lc);
+
+		if (key->dbid == dbid && key->check_as_user == check_as_user)
+			return true;
+	}
+	return false;
+}
+
+static void
+bbf_db_access_mark_checked(List **checked, int16 dbid, Oid check_as_user)
+{
+	bbf_db_access_key *key = palloc(sizeof(bbf_db_access_key));
+
+	key->dbid = dbid;
+	key->check_as_user = check_as_user;
+	*checked = lappend(*checked, key);
 }
 
 /*
@@ -1312,27 +1406,35 @@ bbf_public_grants_cover(Oid relid, AclMode requiredPerms)
  *
  * Enforce the logical-database access boundary for one relation, but only
  * when the relation is reachable through a PUBLIC grant. Other grants are
- * left to the normal ACL checks. The caller keeps a list of database ids
- * already checked for this query.
+ * left to the normal ACL checks. The caller keeps a list of database ids and
+ * identities already checked for this query.
  */
 static bool
 bbf_check_cross_database_relation(Oid relid, AclMode requiredPerms,
-								  List **checked_dbids,
-								  bool ereport_on_violation)
+							  Oid check_as_user,
+							  List **checked,
+							  bool ereport_on_violation)
 {
 	int16		dbid = bbf_get_relation_dbid(relid);
+	char	   *nspname;
+	bool		has_access;
 
 	if (!DbidIsValid(dbid) || dbid == get_cur_db_id())
 		return true;
 
-	if (list_member_int(*checked_dbids, dbid))
+	if (bbf_db_access_already_checked(*checked, dbid, check_as_user))
 		return true;
 
 	/* Only PUBLIC-granted access is in scope. */
 	if (!bbf_public_grants_cover(relid, requiredPerms))
 		return true;
 
-	if (!bbf_login_has_db_access(dbid))
+	nspname = get_namespace_name(get_rel_namespace(relid));
+	has_access = bbf_identity_has_db_access(check_as_user, dbid, nspname);
+	if (nspname)
+		pfree(nspname);
+
+	if (!has_access)
 	{
 		if (ereport_on_violation)
 			aclcheck_error(ACLCHECK_NO_PRIV,
@@ -1341,7 +1443,7 @@ bbf_check_cross_database_relation(Oid relid, AclMode requiredPerms,
 		return false;
 	}
 
-	*checked_dbids = lappend_int(*checked_dbids, dbid);
+	bbf_db_access_mark_checked(checked, dbid, check_as_user);
 	return true;
 }
 
@@ -1349,9 +1451,9 @@ bbf_check_cross_database_relation(Oid relid, AclMode requiredPerms,
  * bbf_ExecutorCheckPerms
  *
  * Runs after the engine's own per-relation ACL checks. For TDS sessions only,
- * reject access to relations of a logical database the session login cannot
- * access, even if the ACL would allow it (e.g. through a PUBLIC grant).
- * Native PostgreSQL endpoint behavior is unchanged.
+ * reject access to relations of a logical database the identity used for the
+ * ACL check cannot access, even if the ACL would allow it (e.g. through a
+ * PUBLIC grant). Native PostgreSQL endpoint behavior is unchanged.
  */
 #if PG_VERSION_NUM >= 160000
 static bool
@@ -1362,7 +1464,7 @@ static bool
 bbf_ExecutorCheckPerms(List *rangeTable, bool ereport_on_violation)
 #endif
 {
-	List	   *checked_dbids = NIL;
+	List	   *checked = NIL;
 
 #if PG_VERSION_NUM >= 160000
 	if (prev_ExecutorCheckPerms &&
@@ -1391,10 +1493,11 @@ bbf_ExecutorCheckPerms(List *rangeTable, bool ereport_on_violation)
 
 			if (!bbf_check_cross_database_relation(perminfo->relid,
 											  perminfo->requiredPerms,
-											  &checked_dbids,
+											  perminfo->checkAsUser,
+											  &checked,
 											  ereport_on_violation))
 			{
-				list_free(checked_dbids);
+				list_free(checked);
 				return false;
 			}
 		}
@@ -1412,17 +1515,18 @@ bbf_ExecutorCheckPerms(List *rangeTable, bool ereport_on_violation)
 
 			if (!bbf_check_cross_database_relation(rte->relid,
 											  rte->requiredPerms,
-											  &checked_dbids,
+											  rte->checkAsUser,
+											  &checked,
 											  ereport_on_violation))
 			{
-				list_free(checked_dbids);
+				list_free(checked);
 				return false;
 			}
 		}
 	}
 #endif
 
-	list_free(checked_dbids);
+	list_free(checked);
 	return true;
 }
 
