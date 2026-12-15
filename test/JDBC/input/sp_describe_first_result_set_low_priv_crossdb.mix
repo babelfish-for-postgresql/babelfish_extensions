@@ -1,6 +1,9 @@
 -- sp_describe_first_result_set on a table of another database: the
 -- caller's login needs SELECT through its user in that database, the same
 -- check as running the statement.
+-- Described columns use int and bigint only: their type ids are
+-- fixed and they carry no collation, so the output does not depend on the
+-- server collation or on how the database was created or upgraded.
 -- tsql
 CREATE DATABASE dfrsx_db1;
 GO
@@ -11,7 +14,7 @@ CREATE LOGIN dfrsx_own WITH PASSWORD = '12345678';
 GO
 USE dfrsx_db2;
 GO
-CREATE TABLE dbo.t_ok (id int, name nvarchar(10));
+CREATE TABLE dbo.t_ok (id int, qty bigint);
 CREATE TABLE dbo.t_no (secret int);
 CREATE USER dfrsx_ro FOR LOGIN dfrsx_ro;
 CREATE USER dfrsx_own FOR LOGIN dfrsx_own;
@@ -25,16 +28,16 @@ ALTER ROLE db_owner ADD MEMBER dfrsx_own;
 GO
 
 -- tsql user=dfrsx_ro password=12345678 database=dfrsx_db1
-SELECT id, name FROM dfrsx_db2.dbo.t_ok;
+SELECT id, qty FROM dfrsx_db2.dbo.t_ok;
 GO
-EXEC sp_describe_first_result_set N'SELECT id, name FROM dfrsx_db2.dbo.t_ok';
+EXEC sp_describe_first_result_set N'SELECT id, qty FROM dfrsx_db2.dbo.t_ok';
 GO
 EXEC sp_describe_first_result_set N'SELECT secret FROM dfrsx_db2.dbo.t_no';
 GO
 
 -- db_owner of dfrsx_db1 reading dfrsx_db2 through its user there
 -- tsql user=dfrsx_own password=12345678 database=dfrsx_db1
-EXEC sp_describe_first_result_set N'SELECT id, name FROM dfrsx_db2.dbo.t_ok';
+EXEC sp_describe_first_result_set N'SELECT id, qty FROM dfrsx_db2.dbo.t_ok';
 GO
 EXEC sp_describe_first_result_set N'SELECT secret FROM dfrsx_db2.dbo.t_no';
 GO

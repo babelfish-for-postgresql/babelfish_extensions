@@ -2,6 +2,9 @@
 -- sp_describe_first_result_set on a table of another database: the
 -- caller's login needs SELECT through its user in that database, the same
 -- check as running the statement.
+-- Described columns use int and bigint only: their type ids are
+-- fixed and they carry no collation, so the output does not depend on the
+-- server collation or on how the database was created or upgraded.
 CREATE DATABASE dfrsx_db1;
 GO
 CREATE DATABASE dfrsx_db2;
@@ -11,7 +14,7 @@ CREATE LOGIN dfrsx_own WITH PASSWORD = '12345678';
 GO
 USE dfrsx_db2;
 GO
-CREATE TABLE dbo.t_ok (id int, name nvarchar(10));
+CREATE TABLE dbo.t_ok (id int, qty bigint);
 CREATE TABLE dbo.t_no (secret int);
 CREATE USER dfrsx_ro FOR LOGIN dfrsx_ro;
 CREATE USER dfrsx_own FOR LOGIN dfrsx_own;
@@ -25,18 +28,18 @@ ALTER ROLE db_owner ADD MEMBER dfrsx_own;
 GO
 
 -- tsql user=dfrsx_ro password=12345678 database=dfrsx_db1
-SELECT id, name FROM dfrsx_db2.dbo.t_ok;
+SELECT id, qty FROM dfrsx_db2.dbo.t_ok;
 GO
 ~~START~~
-int#!#nvarchar
+int#!#bigint
 ~~END~~
 
-EXEC sp_describe_first_result_set N'SELECT id, name FROM dfrsx_db2.dbo.t_ok';
+EXEC sp_describe_first_result_set N'SELECT id, qty FROM dfrsx_db2.dbo.t_ok';
 GO
 ~~START~~
 bit#!#int#!#varchar#!#bit#!#int#!#nvarchar#!#smallint#!#tinyint#!#tinyint#!#varchar#!#int#!#varchar#!#varchar#!#varchar#!#nvarchar#!#int#!#varchar#!#varchar#!#varchar#!#bit#!#bit#!#bit#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#bit#!#bit#!#bit#!#bit#!#bit#!#smallint#!#smallint#!#smallint#!#int#!#int#!#int#!#tinyint
 0#!#1#!#id#!#1#!#23#!#int#!#4#!#10#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#<NULL>#!#1#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#38#!#4#!#<NULL>#!#<NULL>
-0#!#2#!#name#!#1#!#17107#!#nvarchar#!#20#!#0#!#0#!#bbf_unicode_cp1_ci_as#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#<NULL>#!#1#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#231#!#20#!#13632521#!#52
+0#!#2#!#qty#!#1#!#20#!#bigint#!#8#!#19#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#<NULL>#!#1#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#38#!#8#!#<NULL>#!#<NULL>
 ~~END~~
 
 EXEC sp_describe_first_result_set N'SELECT secret FROM dfrsx_db2.dbo.t_no';
@@ -50,12 +53,12 @@ bit#!#int#!#varchar#!#bit#!#int#!#nvarchar#!#smallint#!#tinyint#!#tinyint#!#varc
 
 -- tsql user=dfrsx_own password=12345678 database=dfrsx_db1
 -- db_owner of dfrsx_db1 reading dfrsx_db2 through its user there
-EXEC sp_describe_first_result_set N'SELECT id, name FROM dfrsx_db2.dbo.t_ok';
+EXEC sp_describe_first_result_set N'SELECT id, qty FROM dfrsx_db2.dbo.t_ok';
 GO
 ~~START~~
 bit#!#int#!#varchar#!#bit#!#int#!#nvarchar#!#smallint#!#tinyint#!#tinyint#!#varchar#!#int#!#varchar#!#varchar#!#varchar#!#nvarchar#!#int#!#varchar#!#varchar#!#varchar#!#bit#!#bit#!#bit#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#bit#!#bit#!#bit#!#bit#!#bit#!#smallint#!#smallint#!#smallint#!#int#!#int#!#int#!#tinyint
 0#!#1#!#id#!#1#!#23#!#int#!#4#!#10#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#<NULL>#!#1#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#38#!#4#!#<NULL>#!#<NULL>
-0#!#2#!#name#!#1#!#17107#!#nvarchar#!#20#!#0#!#0#!#bbf_unicode_cp1_ci_as#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#<NULL>#!#1#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#231#!#20#!#13632521#!#52
+0#!#2#!#qty#!#1#!#20#!#bigint#!#8#!#19#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#<NULL>#!#1#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#38#!#8#!#<NULL>#!#<NULL>
 ~~END~~
 
 EXEC sp_describe_first_result_set N'SELECT secret FROM dfrsx_db2.dbo.t_no';

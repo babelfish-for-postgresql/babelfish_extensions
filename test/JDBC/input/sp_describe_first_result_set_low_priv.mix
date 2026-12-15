@@ -2,6 +2,9 @@
 -- The caller needs only the permissions of the statement it describes:
 -- SELECT on every table the statement reads. A table without SELECT
 -- raises the SELECT permission error, as T-SQL does.
+-- Described columns use int, smallint and bigint only: their type ids are
+-- fixed and they carry no collation, so the output does not depend on the
+-- server collation or on how the database was created or upgraded.
 -- tsql
 CREATE DATABASE dfrs_db;
 GO
@@ -11,7 +14,7 @@ CREATE LOGIN dfrs_own WITH PASSWORD = '12345678';
 GO
 USE dfrs_db;
 GO
-CREATE TABLE dbo.t1 (id int IDENTITY PRIMARY KEY, name nvarchar(20) NOT NULL, v decimal(10,2));
+CREATE TABLE dbo.t1 (id int IDENTITY PRIMARY KEY, qty smallint NOT NULL, v bigint);
 CREATE TABLE dbo.t2 (secret int);
 CREATE TABLE dbo.t3 (a int, b int);
 GO
@@ -38,7 +41,7 @@ SELECT USER_NAME(), IS_MEMBER('db_owner');
 GO
 EXEC sp_describe_first_result_set N'SELECT 1 AS test_value';
 GO
-EXEC sp_describe_first_result_set N'SELECT id, name, v FROM dbo.t1';
+EXEC sp_describe_first_result_set N'SELECT id, qty, v FROM dbo.t1';
 GO
 -- no SELECT on t2
 EXEC sp_describe_first_result_set N'SELECT secret FROM dbo.t2';
@@ -56,9 +59,9 @@ GO
 EXEC sp_describe_first_result_set N'SELECT secret FROM dbo.v_t2';
 GO
 -- the session keeps working after the error, and repeat calls work
-EXEC sp_describe_first_result_set N'SELECT name FROM dbo.t1';
+EXEC sp_describe_first_result_set N'SELECT qty FROM dbo.t1';
 GO
-EXEC sp_describe_first_result_set N'SELECT name FROM dbo.t1';
+EXEC sp_describe_first_result_set N'SELECT qty FROM dbo.t1';
 GO
 -- inside a transaction
 BEGIN TRANSACTION;
@@ -77,7 +80,7 @@ GO
 -- FMTONLY uses the same procedure
 SET FMTONLY ON;
 GO
-SELECT id, name FROM dbo.t1;
+SELECT id, qty FROM dbo.t1;
 GO
 SET FMTONLY OFF;
 GO
@@ -100,12 +103,12 @@ GO
 -- repeat calls inside one transaction
 BEGIN TRANSACTION;
 EXEC sp_describe_first_result_set N'SELECT id FROM dbo.t1';
-EXEC sp_describe_first_result_set N'SELECT name FROM dbo.t1';
+EXEC sp_describe_first_result_set N'SELECT qty FROM dbo.t1';
 COMMIT;
 GO
 
 -- tsql user=dfrs_ddl password=12345678 database=dfrs_db
-EXEC sp_describe_first_result_set N'SELECT id, name, v FROM dbo.t1';
+EXEC sp_describe_first_result_set N'SELECT id, qty, v FROM dbo.t1';
 GO
 EXEC sp_describe_first_result_set N'SELECT secret FROM dbo.t2';
 GO
@@ -113,7 +116,7 @@ EXEC sp_describe_first_result_set N'SELECT id FROM dbo.t1';
 GO
 
 -- tsql user=dfrs_own password=12345678 database=dfrs_db
-EXEC sp_describe_first_result_set N'SELECT id, name, v FROM dbo.t1';
+EXEC sp_describe_first_result_set N'SELECT id, qty, v FROM dbo.t1';
 GO
 EXEC sp_describe_first_result_set N'SELECT secret FROM dbo.t2';
 GO
