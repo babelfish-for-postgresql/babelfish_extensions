@@ -1806,33 +1806,64 @@ validate_forxml_row_and_root_prefixes(TSqlParser::For_clauseContext *forCtx)
 }
 
 /*
+ * Does the FOR XML clause carry the TYPE directive? With TYPE the result is
+ * an xml value, so T-SQL checks the RAW/AUTO column alias prefixes even when
+ * no WITH XMLNAMESPACES clause is in scope (6846).
+ *
+ * Only when the statement is validated (a batch, or CREATE and ALTER), not
+ * when a stored routine is compiled to run or restored: a routine stored
+ * before this check existed keeps running.
+ */
+static bool
+forxml_has_type(TSqlParser::For_clauseContext *fc)
+{
+	if (!fc || !pltsql_check_syntax || babelfish_dump_restore)
+		return false;
+	for (auto *d : fc->xml_common_directives())
+		if (d->TYPE())
+			return true;
+	return false;
+}
+
+/*
  * Validate prefixed FOR XML column aliases against declared namespace prefixes.
  *
  * For every SELECT list alias of the form 'prefix:local' (only the char_string
  * form can carry a colon since 'id' aliases reject it), check that 'prefix' was
- * declared via WITH XMLNAMESPACES. If not, raise SQL Server's error 6846 message.
+ * declared via WITH XMLNAMESPACES. If not, raise T-SQL's error 6846 message.
  *
- * The check is skipped when the namespace context is empty (no WITH XMLNAMESPACES
- * clause) — in that case the alias passes through unchanged and there is nothing
- * to validate.
+ * PATH always checks. RAW and AUTO check when a namespace is declared or the
+ * FOR XML has TYPE ('is_type'); otherwise, as in T-SQL, a prefixed alias in
+ * text output passes through unchanged.
  *
  * Helper handles both alias positions in select_list_elem:
  *   - SELECT col AS 'ns:Name'           -> expression_elem->as_column_alias
  *   - SELECT 'ns:Name' = col            -> expression_elem->column_alias (left side)
  */
 static void
-validate_forxml_column_alias_prefixes(TSqlParser::Select_listContext *selectList, bool is_path)
+validate_forxml_column_alias_prefixes(TSqlParser::Select_listContext *selectList, bool is_path,
+									  bool is_type = false)
 {
 	/*
 	 * For PATH mode, T-SQL always validates prefixed aliases (and errors when
 	 * the prefix isn't declared) regardless of whether WITH XMLNAMESPACES is
-	 * present. For RAW/AUTO, validation only applies when declarations exist.
+	 * present. For RAW/AUTO, validation applies when declarations exist or
+	 * the output is TYPE.
 	 */
-	if (!is_path && xmlnamespace_ctx.declared_prefixes.empty() && xmlnamespace_ctx.decls_for_forxml.empty())
+	bool		no_declarations = xmlnamespace_ctx.declared_prefixes.empty() &&
+		xmlnamespace_ctx.decls_for_forxml.empty();
+
+	if (!is_path && !is_type && no_declarations)
 		return;
+
+	/*
+	 * Checked only because of TYPE: the predefined 'xml' prefix is always
+	 * bound, so an alias such as xml:lang is valid there.
+	 */
+	bool		type_only = !is_path && is_type && no_declarations;
 	if (!selectList)
 		return;
-	auto check_alias = [is_path](TSqlParser::Column_aliasContext *alias_ctx) {
+	auto check_alias = [is_path, type_only](TSqlParser::Column_aliasContext *alias_ctx) {
 		if (!alias_ctx)
 			return;
 		std::string raw;
@@ -1889,6 +1920,8 @@ validate_forxml_column_alias_prefixes(TSqlParser::Select_listContext *selectList
 		 * alone rather than validating a prefix that would not be honoured.
 		 */
 		if (probe.find('/') != std::string::npos || probe.find('@') != std::string::npos)
+			return;
+		if (type_only && probe.compare(0, 4, "xml:") == 0)
 			return;
 		validate_forxml_name_prefix(probe, name, "column name");
 	};
@@ -5473,13 +5506,14 @@ validate_forxml_clause(TSqlParser::Select_statementContext *selectCtx)
 			 * declared namespace prefixes. T-SQL raises error 6846
 			 * when an alias references a prefix not in the
 			 * WITH XMLNAMESPACES declaration. PATH mode validates even
-			 * without WITH XMLNAMESPACES; RAW/AUTO only validate when
-			 * declarations are present.
+			 * without WITH XMLNAMESPACES; RAW/AUTO validate when
+			 * declarations are present or the output is TYPE.
 			 */
 			TSqlParser::Query_specificationContext *qctx = get_query_specification(selectCtx);
 			if (qctx && qctx->select_list())
 				validate_forxml_column_alias_prefixes(qctx->select_list(),
-					selectCtx->for_clause()->PATH() != nullptr);
+					selectCtx->for_clause()->PATH() != nullptr,
+					forxml_has_type(selectCtx->for_clause()));
 		}
 		catch (PGErrorWrapperException &e)
 		{
@@ -7365,7 +7399,8 @@ validate_forxml_prefixes_in_initializer(antlr4::tree::ParseTree *node)
 			qctx = get_query_specification(sctx);
 			if (qctx && qctx->select_list())
 				validate_forxml_column_alias_prefixes(qctx->select_list(),
-					sctx->for_clause()->PATH() != nullptr);
+					sctx->for_clause()->PATH() != nullptr,
+					forxml_has_type(sctx->for_clause()));
 		}
 
 		validate_forxml_prefixes_in_initializer(child);

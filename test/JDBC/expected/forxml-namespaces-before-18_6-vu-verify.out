@@ -4079,3 +4079,241 @@ DROP PROCEDURE forxml_ns_prep_p;
 GO
 DROP TABLE forxml_ns_prep_t;
 GO
+-- ============================================
+-- SECTION 53: RAW and AUTO column prefixes with TYPE and no clause
+-- With TYPE the result is an xml value, so T-SQL checks a prefixed RAW or
+-- AUTO column alias even when no WITH XMLNAMESPACES clause is in scope
+-- (6846). Without TYPE the alias passes through unchanged.
+-- ============================================
+CREATE TABLE forxml_ns_ty_t (id INT, n NVARCHAR(20));
+INSERT INTO forxml_ns_ty_t VALUES (1, N'one'), (2, NULL);
+GO
+~~ROW COUNT: 2~~
+
+-- 53.1 Nested TYPE in a derived table (T-SQL 6846)
+SELECT d.x FROM (SELECT (SELECT id AS [a:id] FROM forxml_ns_ty_t WHERE id = 1 FOR XML RAW('r'), TYPE) AS x) d;
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: XML name space prefix 'a' declaration is missing for FOR XML column name 'a:id'.)~~
+
+-- 53.2 Scalar subquery with TYPE (T-SQL 6846)
+SELECT (SELECT id AS [a:id] FROM forxml_ns_ty_t WHERE id = 1 FOR XML RAW('r'), TYPE) AS x;
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: XML name space prefix 'a' declaration is missing for FOR XML column name 'a:id'.)~~
+
+-- 53.3 Top-level RAW with TYPE (T-SQL 6846)
+SELECT id AS [a:id] FROM forxml_ns_ty_t WHERE id = 1 FOR XML RAW('r'), TYPE;
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: XML name space prefix 'a' declaration is missing for FOR XML column name 'a:id'.)~~
+
+-- 53.4 AUTO with TYPE, also with ROOT (T-SQL 6846)
+SELECT (SELECT id AS [a:id] FROM forxml_ns_ty_t WHERE id = 1 FOR XML AUTO, TYPE) AS x;
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: XML name space prefix 'a' declaration is missing for FOR XML column name 'a:id'.)~~
+
+SELECT (SELECT id AS [a:id] FROM forxml_ns_ty_t WHERE id = 1 FOR XML RAW('r'), ROOT('top'), TYPE) AS x;
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: XML name space prefix 'a' declaration is missing for FOR XML column name 'a:id'.)~~
+
+-- 53.5 Without TYPE the alias is kept as written (T-SQL <r a:id="1"/>)
+SELECT id AS [a:id] FROM forxml_ns_ty_t WHERE id = 1 FOR XML RAW('r');
+GO
+~~START~~
+ntext
+<r a:id="1"/>
+~~END~~
+
+SELECT (SELECT id AS [a:id] FROM forxml_ns_ty_t WHERE id = 1 FOR XML RAW('r')) AS x;
+GO
+~~START~~
+ntext
+<r a:id="1"/>
+~~END~~
+
+-- 53.6 With TYPE and a clause that declares the prefix (T-SQL <r xmlns:a="urn:a" a:id="1"/>)
+WITH XMLNAMESPACES('urn:a' AS a)
+SELECT (SELECT id AS [a:id] FROM forxml_ns_ty_t WHERE id = 1 FOR XML RAW('r'), TYPE) AS x;
+GO
+~~START~~
+xml
+<r xmlns:a="urn:a" a:id="1"/>
+~~END~~
+
+-- 53.7 An unprefixed alias with TYPE is unchanged (T-SQL <r id="1"/>)
+SELECT (SELECT id AS [id] FROM forxml_ns_ty_t WHERE id = 1 FOR XML RAW('r'), TYPE) AS x;
+GO
+~~START~~
+xml
+<r id="1"/>
+~~END~~
+
+-- 53.8 DECLARE CURSOR over the query (T-SQL 6846)
+DECLARE @x XML;
+DECLARE forxml_ns_ty_c CURSOR FOR SELECT (SELECT id AS [a:id] FROM forxml_ns_ty_t WHERE id = 1 FOR XML RAW('r'), TYPE);
+OPEN forxml_ns_ty_c; FETCH NEXT FROM forxml_ns_ty_c INTO @x; CLOSE forxml_ns_ty_c; DEALLOCATE forxml_ns_ty_c;
+SELECT CAST(@x AS NVARCHAR(MAX)) AS x;
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: XML name space prefix 'a' declaration is missing for FOR XML column name 'a:id'.)~~
+
+-- 53.9 sp_executesql (T-SQL 6846)
+EXEC sp_executesql N'SELECT (SELECT id AS [a:id] FROM forxml_ns_ty_t WHERE id = 1 FOR XML RAW(''r''), TYPE) AS x';
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: XML name space prefix 'a' declaration is missing for FOR XML column name 'a:id'.)~~
+
+-- 53.10 API cursor (T-SQL 6846, no handle)
+DECLARE @c INT;
+EXEC sp_cursoropen @c OUTPUT, N'SELECT (SELECT id AS [a:id] FROM forxml_ns_ty_t WHERE id = 1 FOR XML RAW(''r''), TYPE) AS x', 2, 8193;
+SELECT CASE WHEN @c IS NULL OR @c = 0 THEN 'no handle' ELSE 'handle' END AS h;
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: XML name space prefix 'a' declaration is missing for FOR XML column name 'a:id'.)~~
+
+-- 53.11 CREATE PROCEDURE is rejected (T-SQL 6846 at CREATE), so EXEC finds no procedure
+CREATE PROCEDURE forxml_ns_ty_p AS
+    SELECT (SELECT id AS [a:id] FROM forxml_ns_ty_t WHERE id = 1 FOR XML RAW('r'), TYPE) AS x;
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: XML name space prefix 'a' declaration is missing for FOR XML column name 'a:id'.)~~
+
+EXEC forxml_ns_ty_p;
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: procedure forxml_ns_ty_p() does not exist)~~
+
+-- 53.12 CREATE VIEW is rejected, so the SELECT finds no view
+CREATE VIEW forxml_ns_ty_v AS
+    SELECT (SELECT id AS [a:id] FROM forxml_ns_ty_t WHERE id = 1 FOR XML RAW('r'), TYPE) AS x;
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: XML name space prefix 'a' declaration is missing for FOR XML column name 'a:id'.)~~
+
+SELECT CAST(x AS NVARCHAR(MAX)) AS x FROM forxml_ns_ty_v;
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: relation "forxml_ns_ty_v" does not exist)~~
+
+-- 53.13 An inline TVF is rejected at CREATE (T-SQL 6846 at CREATE FUNCTION)
+CREATE FUNCTION forxml_ns_ty_f() RETURNS TABLE AS RETURN
+    (SELECT (SELECT id AS [a:id] FROM forxml_ns_ty_t WHERE id = 1 FOR XML RAW('r'), TYPE) AS x);
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: XML name space prefix 'a' declaration is missing for FOR XML column name 'a:id'.)~~
+
+SELECT CAST(x AS NVARCHAR(MAX)) AS x FROM dbo.forxml_ns_ty_f();
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: function dbo.forxml_ns_ty_f() does not exist)~~
+
+-- 53.14 A trigger body is rejected at CREATE TRIGGER, so the INSERT runs no trigger
+CREATE TRIGGER forxml_ns_ty_tr ON forxml_ns_ty_t AFTER INSERT AS
+    SELECT (SELECT id AS [a:id] FROM inserted FOR XML RAW('r'), TYPE) AS x;
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: XML name space prefix 'a' declaration is missing for FOR XML column name 'a:id'.)~~
+
+INSERT INTO forxml_ns_ty_t VALUES (3, N'three');
+GO
+~~ROW COUNT: 1~~
+
+-- 53.15 A scalar function body with TYPE is rejected at CREATE FUNCTION
+CREATE FUNCTION forxml_ns_ty_sf() RETURNS XML AS
+BEGIN
+    RETURN (SELECT 1 AS [a:id] FOR XML RAW('r'), TYPE);
+END
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: XML name space prefix 'a' declaration is missing for FOR XML column name 'a:id'.)~~
+
+SELECT CAST(dbo.forxml_ns_ty_sf() AS NVARCHAR(MAX)) AS x;
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: function dbo.forxml_ns_ty_sf() does not exist)~~
+
+-- 53.16 A DECLARE initializer and a SET with TYPE (T-SQL 6846 for both)
+DECLARE @x XML = (SELECT 1 AS [a:id] FOR XML RAW('r'), TYPE);
+SELECT CAST(@x AS NVARCHAR(MAX)) AS x;
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: XML name space prefix 'a' declaration is missing for FOR XML column name 'a:id'.)~~
+
+DECLARE @x XML;
+SET @x = (SELECT 1 AS [a:id] FOR XML RAW('r'), TYPE);
+SELECT CAST(@x AS NVARCHAR(MAX)) AS x;
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: XML name space prefix 'a' declaration is missing for FOR XML column name 'a:id'.)~~
+
+-- 53.17 The predefined xml prefix is always bound, so xml:lang with TYPE is
+-- accepted by RAW and by AUTO, as in T-SQL. Only acceptance is checked here.
+SELECT CASE WHEN (SELECT N'en' AS [xml:lang], 1 AS id FOR XML RAW('r'), TYPE) IS NOT NULL THEN 'accepted' END AS r;
+GO
+~~START~~
+varchar
+accepted
+~~END~~
+
+SELECT CASE WHEN (SELECT N'en' AS [xml:lang], id FROM forxml_ns_ty_t WHERE id = 1 FOR XML AUTO, TYPE) IS NOT NULL THEN 'accepted' END AS r;
+GO
+~~START~~
+varchar
+accepted
+~~END~~
+
+-- 53.18 ALTER PROCEDURE is checked as CREATE is: the ALTER is rejected (6846)
+-- and the procedure keeps its earlier body
+CREATE PROCEDURE forxml_ns_ty_p2 AS
+SELECT (SELECT id AS [a:id] FROM forxml_ns_ty_t WHERE id = 1 FOR XML RAW('r')) AS x;
+GO
+ALTER PROCEDURE forxml_ns_ty_p2 AS
+SELECT (SELECT id AS [a:id] FROM forxml_ns_ty_t WHERE id = 1 FOR XML RAW('r'), TYPE) AS x;
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: XML name space prefix 'a' declaration is missing for FOR XML column name 'a:id'.)~~
+
+EXEC forxml_ns_ty_p2;
+GO
+~~START~~
+ntext
+<r a:id="1"/>
+~~END~~
+
+DROP PROCEDURE IF EXISTS forxml_ns_ty_p2;
+GO
+DROP TRIGGER IF EXISTS forxml_ns_ty_tr;
+GO
+DROP FUNCTION IF EXISTS forxml_ns_ty_sf;
+GO
+DROP FUNCTION IF EXISTS forxml_ns_ty_f;
+GO
+DROP VIEW IF EXISTS forxml_ns_ty_v;
+GO
+DROP PROCEDURE IF EXISTS forxml_ns_ty_p;
+GO
+DROP TABLE forxml_ns_ty_t;
+GO
