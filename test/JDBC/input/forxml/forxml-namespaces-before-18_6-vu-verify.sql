@@ -475,9 +475,8 @@ WITH XMLNAMESPACES('a"}}''::_text, pg_sleep(10)) --' AS ns1)
 SELECT 1 AS [ns1:a] FOR XML RAW('Row');
 GO
 -- 9.1k Same payload with QUOTED_IDENTIFIER OFF, where a double-quoted literal
--- may hold an undoubled quote. The statement is rejected before it runs. The
--- rejection is not the escaping doing the work here, so if this ever starts
--- returning a row the escaping above is what needs re-checking.
+-- may hold an undoubled quote. The URI is kept as text and never runs as SQL.
+-- T-SQL returns <Row xmlns:ns1="a')||pg_sleep(10)||('b" ns1:a="1"/>
 SET QUOTED_IDENTIFIER OFF;
 GO
 WITH XMLNAMESPACES("a')||pg_sleep(10)||('b" AS ns1)
@@ -2501,4 +2500,68 @@ GO
 DROP PROCEDURE IF EXISTS forxml_ns_ty_p;
 GO
 DROP TABLE forxml_ns_ty_t;
+GO
+-- ============================================
+-- SECTION 54: A double-quoted URI with QUOTED_IDENTIFIER OFF
+-- With QUOTED_IDENTIFIER OFF a double-quoted literal is a string, so it can
+-- be a namespace URI. T-SQL refuses XML data type methods with
+-- QUOTED_IDENTIFIER OFF (54.8), so only FOR XML uses it.
+-- ============================================
+SET QUOTED_IDENTIFIER OFF;
+GO
+-- 54.1 FOR XML RAW. T-SQL returns <Row xmlns:a="urn:dq" a:x="1"/>
+WITH XMLNAMESPACES("urn:dq" AS a) SELECT 1 AS [a:x] FOR XML RAW('Row');
+GO
+-- 54.2 DEFAULT and a doubled quote. T-SQL returns
+-- <Row xmlns:a="urn:a&quot;b" xmlns="urn:d"><a:x>1</a:x></Row>
+WITH XMLNAMESPACES(DEFAULT "urn:d", "urn:a""b" AS a) SELECT 1 AS [a:x] FOR XML RAW('Row'), ELEMENTS;
+GO
+-- 54.3 With a CTE. T-SQL returns <a:E xmlns:a="urn:dq" a:v="1"/>
+WITH XMLNAMESPACES("urn:dq" AS a), c AS (SELECT 1 AS v) SELECT v AS [a:v] FROM c FOR XML RAW('a:E');
+GO
+-- 54.4 Other double-quoted strings in the statement are still strings.
+-- T-SQL returns <Row xmlns:a="urn:dq" a:x="hi"/>
+WITH XMLNAMESPACES("urn:dq" AS a) SELECT "hi" AS [a:x] FOR XML RAW('Row');
+GO
+-- 54.5 In a procedure created with QUOTED_IDENTIFIER OFF, run with it ON:
+-- the procedure keeps the setting it was created with. T-SQL returns
+-- <Row xmlns:a="urn:dq" a:x="1"/>
+CREATE PROCEDURE forxml_ns_dq_proc AS
+    WITH XMLNAMESPACES("urn:dq" AS a) SELECT 1 AS [a:x] FOR XML RAW('Row');
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+EXEC forxml_ns_dq_proc;
+GO
+SET QUOTED_IDENTIFIER OFF;
+GO
+DROP PROCEDURE forxml_ns_dq_proc;
+GO
+-- 54.6 Errors still use the URI as written (T-SQL 6874)
+WITH XMLNAMESPACES("" AS a) SELECT 1 AS [a:x] FOR XML RAW('Row');
+GO
+-- 54.7 The clause ahead of INSERT and UPDATE. T-SQL returns
+-- 1 <Row xmlns:a="urn:up" a:x="2"/>
+CREATE TABLE #forxml_ns_dq_t (id INT, x NVARCHAR(200));
+GO
+WITH XMLNAMESPACES("urn:dq" AS a)
+INSERT INTO #forxml_ns_dq_t SELECT 1, (SELECT 1 AS [a:x] FOR XML RAW('Row'));
+GO
+WITH XMLNAMESPACES("urn:up" AS a)
+UPDATE #forxml_ns_dq_t SET x = (SELECT 2 AS [a:x] FOR XML RAW('Row')) WHERE id = 1;
+GO
+SELECT id, x FROM #forxml_ns_dq_t;
+GO
+DROP TABLE #forxml_ns_dq_t;
+GO
+-- 54.8 An XML data type method is refused with QUOTED_IDENTIFIER OFF
+-- (T-SQL 1934, with a longer list of features in the message)
+DECLARE @d XML = '<r xmlns:p="urn:dq"><p:n>1</p:n></r>';
+WITH XMLNAMESPACES("urn:dq" AS p) SELECT @d.value('(/r/p:n)[1]', 'INT') AS v;
+GO
+-- 54.9 A doubled double quote and a semicolon in the URI. T-SQL returns
+-- <Row xmlns:ns1="x'; SELECT 1; --&quot;y" ns1:a="1"/>
+WITH XMLNAMESPACES("x'; SELECT 1; --""y" AS ns1) SELECT 1 AS [ns1:a] FOR XML RAW('Row');
+GO
+SET QUOTED_IDENTIFIER ON;
 GO

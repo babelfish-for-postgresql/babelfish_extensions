@@ -4095,6 +4095,15 @@ public:
 	// NB: similar code is in tsqlMutator
 	void exitChar_string(TSqlParser::Char_stringContext *ctx) override
 	{
+		/*
+		 * A WITH XMLNAMESPACES URI never reaches the backend: the clause is
+		 * taken out of the query text and the URI is read from the parse
+		 * tree, which handles a double-quoted literal itself. Rewriting it
+		 * here would put a second mutation inside the stripped range.
+		 */
+		if (dynamic_cast<TSqlParser::Xml_declarationContext *>(ctx->parent))
+			return;
+
 		std::string str = getFullText(ctx);
 
 		if (str.front() == 'N')
