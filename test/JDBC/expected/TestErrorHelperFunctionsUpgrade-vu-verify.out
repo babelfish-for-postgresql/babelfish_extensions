@@ -19,7 +19,6 @@ int
 217
 219
 220
-229
 232
 266
 289
@@ -318,7 +317,6 @@ int
 2733
 213
 15003
-229
 330
 535
 155
@@ -496,7 +494,6 @@ int
 2733
 213
 15003
-229
 330
 535
 155
@@ -511,6 +508,6 @@ EXEC TestErrorHelperFunctionsUpgrade_VU_PREPARE_PROC
 GO
 ~~START~~
 int
-171
+170
 ~~END~~
 

@@ -1,7 +1,6 @@
 -- tsql
--- sp_describe_first_result_set on a table of another database: the
--- caller's login needs SELECT through its user in that database, the same
--- check as running the statement.
+-- sp_describe_first_result_set on a table of another database, by callers
+-- that are not db_owner there or in the current database.
 -- Described columns use int and bigint only: their type ids are
 -- fixed and they carry no collation, so the output does not depend on the
 -- server collation or on how the database was created or upgraded.
@@ -46,9 +45,8 @@ EXEC sp_describe_first_result_set N'SELECT secret FROM dfrsx_db2.dbo.t_no';
 GO
 ~~START~~
 bit#!#int#!#varchar#!#bit#!#int#!#nvarchar#!#smallint#!#tinyint#!#tinyint#!#varchar#!#int#!#varchar#!#varchar#!#varchar#!#nvarchar#!#int#!#varchar#!#varchar#!#varchar#!#bit#!#bit#!#bit#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#bit#!#bit#!#bit#!#bit#!#bit#!#smallint#!#smallint#!#smallint#!#int#!#int#!#int#!#tinyint
-~~ERROR (Code: 229)~~
-
-~~ERROR (Message: The SELECT permission was denied on the object 't_no', database 'dfrsx_db2', schema 'dbo'.)~~
+0#!#1#!#secret#!#1#!#23#!#int#!#4#!#10#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#<NULL>#!#1#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#38#!#4#!#<NULL>#!#<NULL>
+~~END~~
 
 
 -- tsql user=dfrsx_own password=12345678 database=dfrsx_db1
@@ -65,9 +63,8 @@ EXEC sp_describe_first_result_set N'SELECT secret FROM dfrsx_db2.dbo.t_no';
 GO
 ~~START~~
 bit#!#int#!#varchar#!#bit#!#int#!#nvarchar#!#smallint#!#tinyint#!#tinyint#!#varchar#!#int#!#varchar#!#varchar#!#varchar#!#nvarchar#!#int#!#varchar#!#varchar#!#varchar#!#bit#!#bit#!#bit#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#bit#!#bit#!#bit#!#bit#!#bit#!#smallint#!#smallint#!#smallint#!#int#!#int#!#int#!#tinyint
-~~ERROR (Code: 229)~~
-
-~~ERROR (Message: The SELECT permission was denied on the object 't_no', database 'dfrsx_db2', schema 'dbo'.)~~
+0#!#1#!#secret#!#1#!#23#!#int#!#4#!#10#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#<NULL>#!#1#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#38#!#4#!#<NULL>#!#<NULL>
+~~END~~
 
 
 -- psql

@@ -1462,64 +1462,6 @@ replace_params_in_plan_tree(Plan *plan, void *arg)
 							replace_params_in_plan_tree, context);
 }
 
-/*
- * In TDS client, the RTE permissions might need to be checked against login mapped to given checkAsUser,
- * if it is valid, otherwise permissions are checked against session user (current login).
- * The caller checks IS_TDS_CLIENT() and !InSecurityRestrictedOperation().
- */
-void
-pltsql_set_tds_check_as_user(RTEPermissionInfo *perminfo)
-{
-	Oid			relOid = perminfo->relid;
-
-	if (OidIsValid(relOid))
-	{
-		Oid			schema_id = get_rel_namespace(relOid);
-
-		if (OidIsValid(schema_id))
-		{
-			char	   *nspname = get_namespace_name(schema_id);
-
-			/*
-			 * Check if relation's schema is valid and is not a shared schema.
-			 * If yes, then replace checkAsUser to its mapped login if present
-			 * otherwise replace with session user (current login). We do not
-			 * blindly want to check the permissions against session user
-			 * (current login) since permissions of RTEs inside a view are
-			 * checked against that view's owner which can very well be a user
-			 * of some different database. So if we blindly check permission
-			 * against session user instead of view's owner then it would
-			 * break view's ownership behavior. Instead, we will replace
-			 * checkAsUser with it's corresponding mapped login if present and
-			 * only in cases where checkAsUser is not set, we will replace it
-			 * with session user (login). We are using login to allow cross
-			 * database queries since login can access all its objects across
-			 * the databases.
-			 */
-			if (nspname != NULL && !is_shared_schema(nspname))
-			{
-				Oid			relOwner = get_rel_owner(relOid);
-
-				if (OidIsValid(perminfo->checkAsUser) && !isTempNamespace(schema_id))
-				{
-					Oid			loginId = get_login_for_user(perminfo->checkAsUser, nspname);
-
-					if (OidIsValid(loginId))
-						perminfo->checkAsUser = loginId;
-				}
-				else
-					perminfo->checkAsUser = GetSessionUserId();
-				if (pltsql_enable_ownership_chaining && is_valid_func_ownership_chain(perminfo, relOwner))
-				{
-					perminfo->checkAsUser = relOwner;
-				}
-			}
-			if (nspname)
-				pfree(nspname);
-		}
-	}
-}
-
 static void
 pltsql_ExecutorStart(QueryDesc *queryDesc, int eflags)
 {
@@ -1555,7 +1497,53 @@ pltsql_ExecutorStart(QueryDesc *queryDesc, int eflags)
 		ListCell	*lc;
 
 		foreach(lc, queryDesc->plannedstmt->permInfos)
-			pltsql_set_tds_check_as_user(lfirst_node(RTEPermissionInfo, lc));
+		{
+			RTEPermissionInfo	*perminfo = lfirst_node(RTEPermissionInfo, lc);
+			Oid             	relOid = perminfo->relid;
+
+			if (OidIsValid(relOid))
+			{
+				Oid schema_id = get_rel_namespace(relOid);
+
+				if (OidIsValid(schema_id))
+				{
+					char *nspname = get_namespace_name(schema_id);
+
+					/*
+					 * Check if relation's schema is valid and is not a shared schema. If yes,
+					 * then replace checkAsUser to its mapped login if present otherwise replace
+					 * with session user (current login).
+					 * We do not blindly want to check the permissions against session user (current login)
+					 * since permissions of RTEs inside a view are checked against that view's owner
+					 * which can very well be a user of some different database. So if we blindly check
+					 * permission against session user instead of view's owner then it would break view's
+					 * ownership behavior. Instead, we will replace checkAsUser with it's corresponding mapped
+					 * login if present and only in cases where checkAsUser is not set, we will replace it
+					 * with session user (login). We are using login to allow cross database queries since login
+					 * can access all its objects across the databases.
+					 */
+					if (nspname != NULL && !is_shared_schema(nspname))
+					{
+						Oid relOwner = get_rel_owner(relOid);
+
+						if (OidIsValid(perminfo->checkAsUser) && !isTempNamespace(schema_id))
+						{
+							Oid loginId = get_login_for_user(perminfo->checkAsUser, nspname);
+							if (OidIsValid(loginId))
+								perminfo->checkAsUser = loginId;
+						}
+						else
+							perminfo->checkAsUser = GetSessionUserId();
+						if (pltsql_enable_ownership_chaining && is_valid_func_ownership_chain(perminfo, relOwner))
+						{
+							perminfo->checkAsUser = relOwner;
+						}
+					}
+					if (nspname)
+						pfree(nspname);
+				}
+			}
+		}
 	}
 
 	if (queryDesc->plannedstmt

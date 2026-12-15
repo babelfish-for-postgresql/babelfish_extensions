@@ -64,7 +64,6 @@ extern void check_bbf_default_positions_consistent(HeapTuple proctup,
 
 extern char *update_delete_target_alias;
 extern bool sp_describe_first_result_set_inprogress;
-extern void pltsql_set_tds_check_as_user(RTEPermissionInfo *perminfo);
 extern bool handle_bbf_view_binding_on_object_drop(const ObjectAddress *droppedObject, bool is_alter_view);
 extern bool check_view_binding_dependencies(Query *viewParse);
 extern void get_xml_data_and_namespace_data(int document_id, xmltype **xml_data, xmltype **ns_data);

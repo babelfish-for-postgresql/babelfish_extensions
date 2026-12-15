@@ -1,8 +1,8 @@
 -- tsql
 -- sp_describe_first_result_set for callers that are not db_owner.
--- The caller needs only the permissions of the statement it describes:
--- SELECT on every table the statement reads. A table without SELECT
--- raises the SELECT permission error, as T-SQL does.
+-- The scratch view is created in the session's temporary schema, so the
+-- caller needs no permission on any schema. Column names and types are
+-- catalog data, so a table without SELECT is described as well.
 -- Described columns use int, smallint and bigint only: their type ids are
 -- fixed and they carry no collation, so the output does not depend on the
 -- server collation or on how the database was created or upgraded.
@@ -16,12 +16,6 @@ USE dfrs_db;
 GO
 CREATE TABLE dbo.t1 (id int IDENTITY PRIMARY KEY, qty smallint NOT NULL, v bigint);
 CREATE TABLE dbo.t2 (secret int);
-CREATE TABLE dbo.t3 (a int, b int);
-GO
-CREATE VIEW dbo.v_t2 AS SELECT secret FROM dbo.t2;
-GO
-CREATE PROCEDURE dbo.p_describe_t2 AS
-    EXEC sp_describe_first_result_set N'SELECT secret FROM dbo.t2';
 GO
 CREATE USER dfrs_ro FOR LOGIN dfrs_ro;
 CREATE USER dfrs_ddl FOR LOGIN dfrs_ddl;
@@ -31,9 +25,6 @@ ALTER ROLE db_ddladmin ADD MEMBER dfrs_ddl;
 ALTER ROLE db_owner ADD MEMBER dfrs_own;
 GO
 GRANT SELECT ON dbo.t1 TO dfrs_ro, dfrs_ddl;
-GRANT SELECT ON dbo.v_t2 TO dfrs_ro;
-GRANT SELECT (a) ON dbo.t3 TO dfrs_ro;
-GRANT EXECUTE ON dbo.p_describe_t2 TO dfrs_ro;
 GO
 
 -- tsql user=dfrs_ro password=12345678 database=dfrs_db
@@ -65,50 +56,10 @@ EXEC sp_describe_first_result_set N'SELECT secret FROM dbo.t2';
 GO
 ~~START~~
 bit#!#int#!#varchar#!#bit#!#int#!#nvarchar#!#smallint#!#tinyint#!#tinyint#!#varchar#!#int#!#varchar#!#varchar#!#varchar#!#nvarchar#!#int#!#varchar#!#varchar#!#varchar#!#bit#!#bit#!#bit#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#bit#!#bit#!#bit#!#bit#!#bit#!#smallint#!#smallint#!#smallint#!#int#!#int#!#int#!#tinyint
-~~ERROR (Code: 229)~~
-
-~~ERROR (Message: The SELECT permission was denied on the object 't2', database 'dfrs_db', schema 'dbo'.)~~
-
--- t2 reached through a join, a scalar subquery and a derived table
-EXEC sp_describe_first_result_set N'SELECT t1.id, t2.secret FROM dbo.t1 JOIN dbo.t2 ON t1.id = t2.secret';
-GO
-~~START~~
-bit#!#int#!#varchar#!#bit#!#int#!#nvarchar#!#smallint#!#tinyint#!#tinyint#!#varchar#!#int#!#varchar#!#varchar#!#varchar#!#nvarchar#!#int#!#varchar#!#varchar#!#varchar#!#bit#!#bit#!#bit#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#bit#!#bit#!#bit#!#bit#!#bit#!#smallint#!#smallint#!#smallint#!#int#!#int#!#int#!#tinyint
-~~ERROR (Code: 229)~~
-
-~~ERROR (Message: The SELECT permission was denied on the object 't2', database 'dfrs_db', schema 'dbo'.)~~
-
-EXEC sp_describe_first_result_set N'SELECT id, (SELECT MAX(secret) FROM dbo.t2) AS m FROM dbo.t1';
-GO
-~~START~~
-bit#!#int#!#varchar#!#bit#!#int#!#nvarchar#!#smallint#!#tinyint#!#tinyint#!#varchar#!#int#!#varchar#!#varchar#!#varchar#!#nvarchar#!#int#!#varchar#!#varchar#!#varchar#!#bit#!#bit#!#bit#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#bit#!#bit#!#bit#!#bit#!#bit#!#smallint#!#smallint#!#smallint#!#int#!#int#!#int#!#tinyint
-~~ERROR (Code: 229)~~
-
-~~ERROR (Message: The SELECT permission was denied on the object 't2', database 'dfrs_db', schema 'dbo'.)~~
-
-EXEC sp_describe_first_result_set N'SELECT s FROM (SELECT secret AS s FROM dbo.t2) d';
-GO
-~~START~~
-bit#!#int#!#varchar#!#bit#!#int#!#nvarchar#!#smallint#!#tinyint#!#tinyint#!#varchar#!#int#!#varchar#!#varchar#!#varchar#!#nvarchar#!#int#!#varchar#!#varchar#!#varchar#!#bit#!#bit#!#bit#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#bit#!#bit#!#bit#!#bit#!#bit#!#smallint#!#smallint#!#smallint#!#int#!#int#!#int#!#tinyint
-~~ERROR (Code: 229)~~
-
-~~ERROR (Message: The SELECT permission was denied on the object 't2', database 'dfrs_db', schema 'dbo'.)~~
-
--- describing a view needs what selecting from it needs
-SELECT secret FROM dbo.v_t2;
-GO
-~~START~~
-int
-~~END~~
-
-EXEC sp_describe_first_result_set N'SELECT secret FROM dbo.v_t2';
-GO
-~~START~~
-bit#!#int#!#varchar#!#bit#!#int#!#nvarchar#!#smallint#!#tinyint#!#tinyint#!#varchar#!#int#!#varchar#!#varchar#!#varchar#!#nvarchar#!#int#!#varchar#!#varchar#!#varchar#!#bit#!#bit#!#bit#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#bit#!#bit#!#bit#!#bit#!#bit#!#smallint#!#smallint#!#smallint#!#int#!#int#!#int#!#tinyint
 0#!#1#!#secret#!#1#!#23#!#int#!#4#!#10#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#<NULL>#!#1#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#38#!#4#!#<NULL>#!#<NULL>
 ~~END~~
 
--- the session keeps working after the error, and repeat calls work
+-- repeat calls work
 EXEC sp_describe_first_result_set N'SELECT qty FROM dbo.t1';
 GO
 ~~START~~
@@ -139,24 +90,37 @@ int
 1
 ~~END~~
 
+-- an error inside a transaction leaves no scratch view behind
 BEGIN TRANSACTION;
 GO
-EXEC sp_describe_first_result_set N'SELECT secret FROM dbo.t2';
+EXEC sp_describe_first_result_set N'SELECT x FROM dbo.no_such_table';
 GO
 ~~START~~
 bit#!#int#!#varchar#!#bit#!#int#!#nvarchar#!#smallint#!#tinyint#!#tinyint#!#varchar#!#int#!#varchar#!#varchar#!#varchar#!#nvarchar#!#int#!#varchar#!#varchar#!#varchar#!#bit#!#bit#!#bit#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#bit#!#bit#!#bit#!#bit#!#bit#!#smallint#!#smallint#!#smallint#!#int#!#int#!#int#!#tinyint
-~~ERROR (Code: 229)~~
+~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: The SELECT permission was denied on the object 't2', database 'dfrs_db', schema 'dbo'.)~~
+~~ERROR (Message: relation "dbo.no_such_table" does not exist)~~
 
 SELECT @@TRANCOUNT;
 GO
 ~~START~~
 int
-1
+0
 ~~END~~
 
-IF @@TRANCOUNT > 0 ROLLBACK;
+IF @@TRANCOUNT > 0 COMMIT;
+GO
+-- a #temp table of the caller
+CREATE TABLE #t (k int);
+GO
+EXEC sp_describe_first_result_set N'SELECT k FROM #t';
+GO
+~~START~~
+bit#!#int#!#varchar#!#bit#!#int#!#nvarchar#!#smallint#!#tinyint#!#tinyint#!#varchar#!#int#!#varchar#!#varchar#!#varchar#!#nvarchar#!#int#!#varchar#!#varchar#!#varchar#!#bit#!#bit#!#bit#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#bit#!#bit#!#bit#!#bit#!#bit#!#smallint#!#smallint#!#smallint#!#int#!#int#!#int#!#tinyint
+0#!#1#!#k#!#1#!#23#!#int#!#4#!#10#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#<NULL>#!#1#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#38#!#4#!#<NULL>#!#<NULL>
+~~END~~
+
+DROP TABLE #t;
 GO
 -- FMTONLY uses the same procedure
 SET FMTONLY ON;
@@ -169,48 +133,6 @@ int#!#smallint
 
 SET FMTONLY OFF;
 GO
--- column-level SELECT: only the granted column can be described
-EXEC sp_describe_first_result_set N'SELECT a FROM dbo.t3';
-GO
-~~START~~
-bit#!#int#!#varchar#!#bit#!#int#!#nvarchar#!#smallint#!#tinyint#!#tinyint#!#varchar#!#int#!#varchar#!#varchar#!#varchar#!#nvarchar#!#int#!#varchar#!#varchar#!#varchar#!#bit#!#bit#!#bit#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#bit#!#bit#!#bit#!#bit#!#bit#!#smallint#!#smallint#!#smallint#!#int#!#int#!#int#!#tinyint
-0#!#1#!#a#!#1#!#23#!#int#!#4#!#10#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#<NULL>#!#1#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#38#!#4#!#<NULL>#!#<NULL>
-~~END~~
-
-EXEC sp_describe_first_result_set N'SELECT b FROM dbo.t3';
-GO
-~~START~~
-bit#!#int#!#varchar#!#bit#!#int#!#nvarchar#!#smallint#!#tinyint#!#tinyint#!#varchar#!#int#!#varchar#!#varchar#!#varchar#!#nvarchar#!#int#!#varchar#!#varchar#!#varchar#!#bit#!#bit#!#bit#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#bit#!#bit#!#bit#!#bit#!#bit#!#smallint#!#smallint#!#smallint#!#int#!#int#!#int#!#tinyint
-~~ERROR (Code: 229)~~
-
-~~ERROR (Message: The SELECT permission was denied on the object 't3', database 'dfrs_db', schema 'dbo'.)~~
-
--- the calling procedure's ownership chain does not cover the describe
-EXEC dbo.p_describe_t2;
-GO
-~~START~~
-bit#!#int#!#varchar#!#bit#!#int#!#nvarchar#!#smallint#!#tinyint#!#tinyint#!#varchar#!#int#!#varchar#!#varchar#!#varchar#!#nvarchar#!#int#!#varchar#!#varchar#!#varchar#!#bit#!#bit#!#bit#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#bit#!#bit#!#bit#!#bit#!#bit#!#smallint#!#smallint#!#smallint#!#int#!#int#!#int#!#tinyint
-~~ERROR (Code: 229)~~
-
-~~ERROR (Message: The SELECT permission was denied on the object 't2', database 'dfrs_db', schema 'dbo'.)~~
-
--- the error can be caught
-BEGIN TRY
-    EXEC sp_describe_first_result_set N'SELECT secret FROM dbo.t2';
-END TRY
-BEGIN CATCH
-    SELECT ERROR_NUMBER(), ERROR_MESSAGE();
-END CATCH
-GO
-~~START~~
-bit#!#int#!#varchar#!#bit#!#int#!#nvarchar#!#smallint#!#tinyint#!#tinyint#!#varchar#!#int#!#varchar#!#varchar#!#varchar#!#nvarchar#!#int#!#varchar#!#varchar#!#varchar#!#bit#!#bit#!#bit#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#bit#!#bit#!#bit#!#bit#!#bit#!#smallint#!#smallint#!#smallint#!#int#!#int#!#int#!#tinyint
-~~END~~
-
-~~START~~
-int#!#nvarchar
-229#!#The SELECT permission was denied on the object 't2', database 'dfrs_db', schema 'dbo'.
-~~END~~
-
 -- repeat calls inside one transaction
 BEGIN TRANSACTION;
 EXEC sp_describe_first_result_set N'SELECT id FROM dbo.t1';
@@ -242,9 +164,8 @@ EXEC sp_describe_first_result_set N'SELECT secret FROM dbo.t2';
 GO
 ~~START~~
 bit#!#int#!#varchar#!#bit#!#int#!#nvarchar#!#smallint#!#tinyint#!#tinyint#!#varchar#!#int#!#varchar#!#varchar#!#varchar#!#nvarchar#!#int#!#varchar#!#varchar#!#varchar#!#bit#!#bit#!#bit#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#bit#!#bit#!#bit#!#bit#!#bit#!#smallint#!#smallint#!#smallint#!#int#!#int#!#int#!#tinyint
-~~ERROR (Code: 229)~~
-
-~~ERROR (Message: The SELECT permission was denied on the object 't2', database 'dfrs_db', schema 'dbo'.)~~
+0#!#1#!#secret#!#1#!#23#!#int#!#4#!#10#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#<NULL>#!#1#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#38#!#4#!#<NULL>#!#<NULL>
+~~END~~
 
 EXEC sp_describe_first_result_set N'SELECT id FROM dbo.t1';
 GO

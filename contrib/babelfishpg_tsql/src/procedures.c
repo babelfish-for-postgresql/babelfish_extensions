@@ -26,7 +26,6 @@
 #include "commands/tablecmds.h"
 #include "commands/view.h"
 #include "common/string.h"
-#include "executor/executor.h"
 #include "executor/spi.h"
 #include "foreign/foreign.h"
 #include "fmgr.h"
@@ -34,7 +33,6 @@
 #include "hooks.h"
 #include "miscadmin.h"
 #include "nodes/makefuncs.h"
-#include "nodes/nodeFuncs.h"
 #include "nodes/value.h"
 #include "utils/acl.h"
 #include "utils/builtins.h"
@@ -122,7 +120,6 @@ List	   *handle_where_clause_attnums(ParseState *pstate, Node *w_clause, List *t
 List	   *handle_where_clause_restargets_left(ParseState *pstate, Node *w_clause, List *extra_restargets, bool is_sp_describe_undeclared_parameters);
 List	   *handle_where_clause_restargets_right(ParseState *pstate, Node *w_clause, List *extra_restargets, bool is_sp_describe_undeclared_parameters);
 extern char *construct_unique_index_name(char *index_name, char *relation_name);
-
 
 bool		sp_describe_first_result_set_inprogress = false;
 char	   *orig_proc_funcname = NULL;
@@ -471,131 +468,6 @@ sp_describe_first_result_set_query(Oid viewOid)
 }
 
 /*
- * Raise the SELECT permission error for a relation that the caller of
- * sp_describe_first_result_set may not read.
- */
-static void
-sp_describe_first_result_set_permission_error(Oid relid)
-{
-	Oid			nspid = get_rel_namespace(relid);
-	char	   *relname = get_original_relname(relid, false);
-	char	   *physical_schema = get_namespace_name(nspid);
-	const char *schema = NULL;
-	char	   *dbname = NULL;
-
-	if (physical_schema && !isAnyTempNamespace(nspid))
-	{
-		int16		dbid = get_dbid_from_physical_schema_name(physical_schema, true);
-
-		schema = get_logical_schema_name(physical_schema, true);
-		if (DbidIsValid(dbid))
-			dbname = get_db_name(dbid);
-	}
-
-	if (relname == NULL)
-		relname = get_rel_name(relid);
-	if (schema == NULL)
-		schema = physical_schema;
-	if (dbname == NULL)
-		dbname = get_cur_db_name();
-
-	ereport(ERROR,
-			(errcode(ERRCODE_INSUFFICIENT_PRIVILEGE),
-			 errmsg("The SELECT permission was denied on the object '%s', database '%s', schema '%s'.",
-					relname ? relname : "", dbname ? dbname : "", schema ? schema : "")));
-}
-
-/*
- * Check, for one Query level and every level below it, the permissions that
- * executing the query would check.
- */
-static bool
-sp_describe_first_result_set_check_permissions_walker(Node *node, void *context)
-{
-	if (node == NULL)
-		return false;
-
-	if (IsA(node, Query))
-	{
-		Query	   *query = (Query *) node;
-		ListCell   *lc;
-
-		foreach(lc, query->rteperminfos)
-		{
-			RTEPermissionInfo *perminfo = lfirst_node(RTEPermissionInfo, lc);
-
-			/* Check as the identity the executor would check as. */
-			if (IS_TDS_CLIENT() && !InSecurityRestrictedOperation())
-				pltsql_set_tds_check_as_user(perminfo);
-
-			if (!ExecCheckOneRelPerms(perminfo))
-				sp_describe_first_result_set_permission_error(perminfo->relid);
-		}
-
-		/* Also run any ExecutorCheckPerms_hook, as the executor would. */
-		(void) ExecCheckPermissions(query->rtable, query->rteperminfos, true);
-
-		return query_tree_walker(query,
-								 sp_describe_first_result_set_check_permissions_walker,
-								 context, 0);
-	}
-
-	return expression_tree_walker(node,
-								  sp_describe_first_result_set_check_permissions_walker,
-								  context);
-}
-
-/*
- * The caller of sp_describe_first_result_set must be able to run the
- * statement, so check the permissions that running it would check.  They are
- * checked on the scratch view itself: SELECT * FROM the view is analyzed and
- * rewritten, which expands it and every view it uses, and each level is
- * checked.  Checking the created view, rather than a separate parse of the
- * statement, checks exactly the relations that are described.
- *
- * The view body is marked as inside a view when it is expanded, so the
- * ownership chain of the calling procedure never applies to it: describing
- * a statement needs the same permissions as running it as dynamic SQL.
- */
-static void
-sp_describe_first_result_set_check_permissions(Oid viewOid)
-{
-	SelectStmt *select;
-	ColumnRef  *star;
-	ResTarget  *target;
-	RawStmt    *rawstmt;
-	List	   *querytree_list;
-	ListCell   *lc;
-	char	   *query_string;
-	char	   *nspname = get_namespace_name(get_rel_namespace(viewOid));
-	char	   *relname = get_rel_name(viewOid);
-
-	query_string = psprintf("SELECT * FROM %s.%s",
-							quote_identifier(nspname), quote_identifier(relname));
-
-	star = makeNode(ColumnRef);
-	star->fields = list_make1(makeNode(A_Star));
-	star->location = -1;
-	target = makeNode(ResTarget);
-	target->val = (Node *) star;
-	target->location = -1;
-	select = makeNode(SelectStmt);
-	select->targetList = list_make1(target);
-	select->fromClause = list_make1(makeRangeVar(nspname, relname, -1));
-	rawstmt = makeNode(RawStmt);
-	rawstmt->stmt = (Node *) select;
-	rawstmt->stmt_location = -1;
-	rawstmt->stmt_len = 0;
-
-	querytree_list = pg_analyze_and_rewrite_fixedparams(rawstmt, query_string,
-														NULL, 0, NULL);
-	foreach(lc, querytree_list)
-		(void) sp_describe_first_result_set_check_permissions_walker((Node *) lfirst(lc),
-																	 NULL);
-	pfree(query_string);
-}
-
-/*
  * Create the scratch view that sp_describe_first_result_set reads the
  * column metadata from.
  *
@@ -733,8 +605,6 @@ sp_describe_first_result_set_internal(PG_FUNCTION_ARGS)
 			set_config_option("babelfishpg_tsql.sql_dialect", "postgres",
 							  GUC_CONTEXT_CONFIG,
 							  PGC_S_SESSION, GUC_ACTION_SAVE, true, 0, false);
-
-			sp_describe_first_result_set_check_permissions(view_address.objectId);
 
 			/*
 			 * Now execute the actual query which fetches us the result.  An
