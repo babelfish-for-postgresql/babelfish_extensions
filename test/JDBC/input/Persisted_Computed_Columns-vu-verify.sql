@@ -108,7 +108,7 @@ GO
 CREATE INDEX ix_pcc_bulk_c ON pcc_bulk(c)
 GO
 
--- DML GUC enforcement: INSERT / UPDATE / DELETE
+-- Test data for SELECT re-evaluation and index coverage
 
 -- Bulk: 10 non-null rows
 INSERT INTO pcc_bulk (id, a, b) VALUES (1, 'A1', 'B1')
@@ -136,62 +136,10 @@ INSERT INTO pcc_bulk (id, a, b) VALUES (19, 'X19', NULL)
 INSERT INTO pcc_bulk (id, a, b) VALUES (20, 'X20', NULL)
 GO
 
--- INSERT with correct GUCs (should PASS)
+-- Additional non-null row
 INSERT INTO pcc_concat (a, b) VALUES ('New', 'Row')
 GO
-
--- INSERT with CONCAT_NULL_YIELDS_NULL OFF (should FAIL)
-SET CONCAT_NULL_YIELDS_NULL OFF
-GO
-INSERT INTO pcc_concat (a, b) VALUES ('Bad', 'Insert')
-GO
-SET CONCAT_NULL_YIELDS_NULL ON
-GO
-
--- UPDATE with CONCAT_NULL_YIELDS_NULL OFF (should FAIL)
-SET CONCAT_NULL_YIELDS_NULL OFF
-GO
-UPDATE pcc_concat SET a = 'Changed' WHERE id = 1
-GO
-SET CONCAT_NULL_YIELDS_NULL ON
-GO
-
--- DELETE with CONCAT_NULL_YIELDS_NULL OFF (should FAIL)
-SET CONCAT_NULL_YIELDS_NULL OFF
-GO
-DELETE FROM pcc_concat WHERE id = 3
-GO
-SET CONCAT_NULL_YIELDS_NULL ON
-GO
-
--- INSERT with QUOTED_IDENTIFIER OFF (should FAIL)
-SET QUOTED_IDENTIFIER OFF
-GO
-INSERT INTO pcc_concat (a, b) VALUES ('qi', 'off')
-GO
-SET QUOTED_IDENTIFIER ON
-GO
-
--- Multiple GUCs wrong simultaneously (should FAIL with multiple GUCs listed)
-SET QUOTED_IDENTIFIER OFF
-SET CONCAT_NULL_YIELDS_NULL OFF
-GO
-INSERT INTO pcc_concat (a, b) VALUES ('multi', 'guc')
-GO
-SET QUOTED_IDENTIFIER ON
-SET CONCAT_NULL_YIELDS_NULL ON
-GO
-
--- DML on table WITHOUT computed cols (should PASS regardless of GUC)
-SET CONCAT_NULL_YIELDS_NULL OFF
-GO
-INSERT INTO pcc_normal VALUES (2, 'no_computed_col')
-GO
-SET CONCAT_NULL_YIELDS_NULL ON
-GO
-
 -- SELECT re-evaluation
-
 -- SELECT with correct GUCs (uses stored values)
 SELECT id, a, b, c FROM pcc_concat ORDER BY id
 GO
@@ -704,26 +652,6 @@ GO
 SELECT COUNT(*) AS non_null_cnt FROM pcc_part_concat WHERE full_name IS NOT NULL
 GO
 
--- INSERT with wrong GUC into partitioned table (should FAIL)
-SET CONCAT_NULL_YIELDS_NULL OFF
-GO
-INSERT INTO pcc_part_persisted (id, a, b) VALUES (50, 11, 12)
-GO
-SET CONCAT_NULL_YIELDS_NULL ON
-GO
-
--- DELETE with wrong GUC on partitioned table (should FAIL)
-SET CONCAT_NULL_YIELDS_NULL OFF
-GO
-DELETE FROM pcc_part_persisted WHERE id = 5
-GO
-SET CONCAT_NULL_YIELDS_NULL ON
-GO
-
--- Verify data unchanged after failed DML on partitioned table
-SELECT * FROM pcc_part_persisted ORDER BY id
-GO
-
 -- Partitioned table with CONVERT
 CREATE TABLE pcc_part_convert (
     id INT,
@@ -787,7 +715,7 @@ GO
 ALTER TABLE pcc_concat DROP COLUMN d
 GO
 
--- Verify data unchanged after all failed DMLs
+-- Verify data after ALTER TABLE operations
 SELECT id, a, b, c FROM pcc_concat ORDER BY id
 GO
 
@@ -816,36 +744,27 @@ SET CONCAT_NULL_YIELDS_NULL OFF
 GO
 EXEC pcc_cached_proc
 GO
--- cached INSERT is rejected under OFF
-CREATE PROCEDURE pcc_cached_ins_proc AS INSERT INTO pcc_cached (id, a, b) VALUES (2, 'Y', NULL)
-GO
-EXEC pcc_cached_ins_proc
-GO
 -- back to defaults: stored value, NULL
 SET CONCAT_NULL_YIELDS_NULL ON
 GO
 EXEC pcc_cached_proc
 GO
 
--- babelfishpg_tsql.enable_stable_functions_in_computed_columns = off
--- behaves as before the feature: no SET option checks, no re-evaluation,
--- and only IMMUTABLE expressions in PERSISTED computed columns
+-- The STABLE-function GUC gates DDL only. Existing STABLE columns retain
+-- SELECT re-evaluation and custom-plan selection when it is off.
 SELECT set_config('babelfishpg_tsql.enable_stable_functions_in_computed_columns', 'off', false)
 GO
 SET CONCAT_NULL_YIELDS_NULL OFF
 GO
--- cached SELECT returns the stored value: NULL
+-- cached SELECT still re-evaluates: X
 EXEC pcc_cached_proc
-GO
--- DML is allowed with no SET option check
-EXEC pcc_cached_ins_proc
 GO
 SELECT id, a, b, c FROM pcc_cached ORDER BY id
 GO
 -- STABLE function in a PERSISTED computed column is rejected (should FAIL)
 CREATE TABLE pcc_feature_off (id INT, a VARCHAR(20), b VARCHAR(20), c AS (a + b) PERSISTED)
 GO
--- IMMUTABLE expression is allowed with no SET option check
+-- IMMUTABLE expression is still allowed while STABLE-function DDL is disabled
 CREATE TABLE pcc_feature_off_imm (id INT, x INT, y AS (x * 2) PERSISTED)
 GO
 INSERT INTO pcc_feature_off_imm (id, x) VALUES (1, 21)
@@ -853,7 +772,7 @@ GO
 SELECT id, x, y FROM pcc_feature_off_imm
 GO
 
--- turning the feature back on re-enables re-evaluation for cached plans: X
+-- Re-enable whitelisted STABLE-function DDL support
 SELECT set_config('babelfishpg_tsql.enable_stable_functions_in_computed_columns', 'on', false)
 GO
 EXEC pcc_cached_proc
@@ -863,22 +782,6 @@ GO
 EXEC pcc_cached_proc
 GO
 
--- A second off/on cycle between DDL and DML preserves full-switch behavior
-SELECT set_config('babelfishpg_tsql.enable_stable_functions_in_computed_columns', 'off', false)
-GO
-SET CONCAT_NULL_YIELDS_NULL OFF
-GO
-INSERT INTO pcc_cached (id, a, b) VALUES (3, 'Z', NULL)
-GO
-SELECT set_config('babelfishpg_tsql.enable_stable_functions_in_computed_columns', 'on', false)
-GO
-SET CONCAT_NULL_YIELDS_NULL ON
-GO
-SELECT id, a, b, c FROM pcc_cached ORDER BY id
-GO
-
-DROP PROCEDURE pcc_cached_ins_proc
-GO
 DROP PROCEDURE pcc_cached_proc
 GO
 DROP TABLE pcc_cached

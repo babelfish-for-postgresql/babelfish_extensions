@@ -174,7 +174,7 @@ CREATE INDEX ix_pcc_bulk_c ON pcc_bulk(c)
 GO
 
 
--- DML GUC enforcement: INSERT / UPDATE / DELETE
+-- Test data for SELECT re-evaluation and index coverage
 -- Bulk: 10 non-null rows
 INSERT INTO pcc_bulk (id, a, b) VALUES (1, 'A1', 'B1')
 INSERT INTO pcc_bulk (id, a, b) VALUES (2, 'A2', 'B2')
@@ -241,84 +241,10 @@ GO
 ~~ROW COUNT: 1~~
 
 
--- INSERT with correct GUCs (should PASS)
+-- Additional non-null row
 INSERT INTO pcc_concat (a, b) VALUES ('New', 'Row')
 GO
 ~~ROW COUNT: 1~~
-
-
--- INSERT with CONCAT_NULL_YIELDS_NULL OFF (should FAIL)
-SET CONCAT_NULL_YIELDS_NULL OFF
-GO
-INSERT INTO pcc_concat (a, b) VALUES ('Bad', 'Insert')
-GO
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: INSERT failed because the following SET options have incorrect settings: 'CONCAT_NULL_YIELDS_NULL')~~
-
-SET CONCAT_NULL_YIELDS_NULL ON
-GO
-
--- UPDATE with CONCAT_NULL_YIELDS_NULL OFF (should FAIL)
-SET CONCAT_NULL_YIELDS_NULL OFF
-GO
-UPDATE pcc_concat SET a = 'Changed' WHERE id = 1
-GO
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: UPDATE failed because the following SET options have incorrect settings: 'CONCAT_NULL_YIELDS_NULL')~~
-
-SET CONCAT_NULL_YIELDS_NULL ON
-GO
-
--- DELETE with CONCAT_NULL_YIELDS_NULL OFF (should FAIL)
-SET CONCAT_NULL_YIELDS_NULL OFF
-GO
-DELETE FROM pcc_concat WHERE id = 3
-GO
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: DELETE failed because the following SET options have incorrect settings: 'CONCAT_NULL_YIELDS_NULL')~~
-
-SET CONCAT_NULL_YIELDS_NULL ON
-GO
-
--- INSERT with QUOTED_IDENTIFIER OFF (should FAIL)
-SET QUOTED_IDENTIFIER OFF
-GO
-INSERT INTO pcc_concat (a, b) VALUES ('qi', 'off')
-GO
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: INSERT failed because the following SET options have incorrect settings: 'QUOTED_IDENTIFIER')~~
-
-SET QUOTED_IDENTIFIER ON
-GO
-
--- Multiple GUCs wrong simultaneously (should FAIL with multiple GUCs listed)
-SET QUOTED_IDENTIFIER OFF
-SET CONCAT_NULL_YIELDS_NULL OFF
-GO
-INSERT INTO pcc_concat (a, b) VALUES ('multi', 'guc')
-GO
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: INSERT failed because the following SET options have incorrect settings: 'QUOTED_IDENTIFIER, CONCAT_NULL_YIELDS_NULL')~~
-
-SET QUOTED_IDENTIFIER ON
-SET CONCAT_NULL_YIELDS_NULL ON
-GO
-
--- DML on table WITHOUT computed cols (should PASS regardless of GUC)
-SET CONCAT_NULL_YIELDS_NULL OFF
-GO
-INSERT INTO pcc_normal VALUES (2, 'no_computed_col')
-GO
-~~ROW COUNT: 1~~
-
-SET CONCAT_NULL_YIELDS_NULL ON
-GO
-
 
 -- SELECT re-evaluation
 -- SELECT with correct GUCs (uses stored values)
@@ -517,7 +443,7 @@ Aggregate  (cost=17.87..17.88 rows=1 width=4)
 
 ~~START~~
 text
-Babelfish T-SQL Batch Parsing Time: 0.097 ms
+Babelfish T-SQL Batch Parsing Time: 0.169 ms
 ~~END~~
 
 SET BABELFISH_SHOWPLAN_ALL OFF
@@ -540,7 +466,7 @@ Aggregate  (cost=19.45..19.46 rows=1 width=4)
 
 ~~START~~
 text
-Babelfish T-SQL Batch Parsing Time: 0.068 ms
+Babelfish T-SQL Batch Parsing Time: 0.072 ms
 ~~END~~
 
 SET BABELFISH_SHOWPLAN_ALL OFF
@@ -575,7 +501,7 @@ Bitmap Heap Scan on pcc_bulk  (cost=4.17..11.28 rows=3 width=4)
 
 ~~START~~
 text
-Babelfish T-SQL Batch Parsing Time: 0.072 ms
+Babelfish T-SQL Batch Parsing Time: 0.076 ms
 ~~END~~
 
 SET BABELFISH_SHOWPLAN_ALL OFF
@@ -598,7 +524,7 @@ Seq Scan on pcc_bulk  (cost=0.00..19.45 rows=3 width=4)
 
 ~~START~~
 text
-Babelfish T-SQL Batch Parsing Time: 0.065 ms
+Babelfish T-SQL Batch Parsing Time: 0.067 ms
 ~~END~~
 
 SET BABELFISH_SHOWPLAN_ALL OFF
@@ -1289,43 +1215,6 @@ int
 ~~END~~
 
 
--- INSERT with wrong GUC into partitioned table (should FAIL)
-SET CONCAT_NULL_YIELDS_NULL OFF
-GO
-INSERT INTO pcc_part_persisted (id, a, b) VALUES (50, 11, 12)
-GO
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: INSERT failed because the following SET options have incorrect settings: 'CONCAT_NULL_YIELDS_NULL')~~
-
-SET CONCAT_NULL_YIELDS_NULL ON
-GO
-
--- DELETE with wrong GUC on partitioned table (should FAIL)
-SET CONCAT_NULL_YIELDS_NULL OFF
-GO
-DELETE FROM pcc_part_persisted WHERE id = 5
-GO
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: DELETE failed because the following SET options have incorrect settings: 'CONCAT_NULL_YIELDS_NULL')~~
-
-SET CONCAT_NULL_YIELDS_NULL ON
-GO
-
--- Verify data unchanged after failed DML on partitioned table
-SELECT * FROM pcc_part_persisted ORDER BY id
-GO
-~~START~~
-int#!#int#!#int#!#int
-5#!#1#!#2#!#3
-15#!#3#!#4#!#7
-25#!#5#!#6#!#11
-35#!#7#!#8#!#15
-45#!#9#!#10#!#19
-~~END~~
-
-
 -- Partitioned table with CONVERT
 CREATE TABLE pcc_part_convert (
     id INT,
@@ -1419,7 +1308,7 @@ GO
 ALTER TABLE pcc_concat DROP COLUMN d
 GO
 
--- Verify data unchanged after all failed DMLs
+-- Verify data after ALTER TABLE operations
 SELECT id, a, b, c FROM pcc_concat ORDER BY id
 GO
 ~~START~~
@@ -1494,15 +1383,6 @@ varchar
 X
 ~~END~~
 
--- cached INSERT is rejected under OFF
-CREATE PROCEDURE pcc_cached_ins_proc AS INSERT INTO pcc_cached (id, a, b) VALUES (2, 'Y', NULL)
-GO
-EXEC pcc_cached_ins_proc
-GO
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: INSERT failed because the following SET options have incorrect settings: 'CONCAT_NULL_YIELDS_NULL')~~
-
 -- back to defaults: stored value, NULL
 SET CONCAT_NULL_YIELDS_NULL ON
 GO
@@ -1514,9 +1394,8 @@ varchar
 ~~END~~
 
 
--- babelfishpg_tsql.enable_stable_functions_in_computed_columns = off
--- behaves as before the feature: no SET option checks, no re-evaluation,
--- and only IMMUTABLE expressions in PERSISTED computed columns
+-- The STABLE-function GUC gates DDL only. Existing STABLE columns retain
+-- SELECT re-evaluation and custom-plan selection when it is off.
 SELECT set_config('babelfishpg_tsql.enable_stable_functions_in_computed_columns', 'off', false)
 GO
 ~~START~~
@@ -1526,25 +1405,19 @@ off
 
 SET CONCAT_NULL_YIELDS_NULL OFF
 GO
--- cached SELECT returns the stored value: NULL
+-- cached SELECT still re-evaluates: X
 EXEC pcc_cached_proc
 GO
 ~~START~~
 varchar
-<NULL>
+X
 ~~END~~
-
--- DML is allowed with no SET option check
-EXEC pcc_cached_ins_proc
-GO
-~~ROW COUNT: 1~~
 
 SELECT id, a, b, c FROM pcc_cached ORDER BY id
 GO
 ~~START~~
 int#!#varchar#!#varchar#!#varchar
-1#!#X#!#<NULL>#!#<NULL>
-2#!#Y#!#<NULL>#!#Y
+1#!#X#!#<NULL>#!#X
 ~~END~~
 
 -- STABLE function in a PERSISTED computed column is rejected (should FAIL)
@@ -1554,7 +1427,7 @@ GO
 
 ~~ERROR (Message: generation expression is not immutable)~~
 
--- IMMUTABLE expression is allowed with no SET option check
+-- IMMUTABLE expression is still allowed while STABLE-function DDL is disabled
 CREATE TABLE pcc_feature_off_imm (id INT, x INT, y AS (x * 2) PERSISTED)
 GO
 INSERT INTO pcc_feature_off_imm (id, x) VALUES (1, 21)
@@ -1569,7 +1442,7 @@ int#!#int#!#int
 ~~END~~
 
 
--- turning the feature back on re-enables re-evaluation for cached plans: X
+-- Re-enable whitelisted STABLE-function DDL support
 SELECT set_config('babelfishpg_tsql.enable_stable_functions_in_computed_columns', 'on', false)
 GO
 ~~START~~
@@ -1594,41 +1467,6 @@ varchar
 ~~END~~
 
 
--- A second off/on cycle between DDL and DML preserves full-switch behavior
-SELECT set_config('babelfishpg_tsql.enable_stable_functions_in_computed_columns', 'off', false)
-GO
-~~START~~
-text
-off
-~~END~~
-
-SET CONCAT_NULL_YIELDS_NULL OFF
-GO
-INSERT INTO pcc_cached (id, a, b) VALUES (3, 'Z', NULL)
-GO
-~~ROW COUNT: 1~~
-
-SELECT set_config('babelfishpg_tsql.enable_stable_functions_in_computed_columns', 'on', false)
-GO
-~~START~~
-text
-on
-~~END~~
-
-SET CONCAT_NULL_YIELDS_NULL ON
-GO
-SELECT id, a, b, c FROM pcc_cached ORDER BY id
-GO
-~~START~~
-int#!#varchar#!#varchar#!#varchar
-1#!#X#!#<NULL>#!#<NULL>
-2#!#Y#!#<NULL>#!#Y
-3#!#Z#!#<NULL>#!#Z
-~~END~~
-
-
-DROP PROCEDURE pcc_cached_ins_proc
-GO
 DROP PROCEDURE pcc_cached_proc
 GO
 DROP TABLE pcc_cached

@@ -4,9 +4,9 @@
  * Support deterministic STABLE functions in PERSISTED computed columns.
  *
  * Enables whitelisted STABLE functions to be used in PERSISTED generated
- * columns by bypassing PG's IMMUTABLE-only restriction. Enforces GUC
- * settings at DDL and DML time, and re-evaluates the expression at SELECT
- * time when session GUCs differ from defaults.
+ * columns by bypassing PG's IMMUTABLE-only restriction. Enforces SET-option
+ * requirements during DDL and re-evaluates the expression at SELECT time
+ * when session options differ from the required values.
  *
  *-------------------------------------------------------------------------
  */
@@ -17,7 +17,6 @@
 #include "catalog/heap.h"
 #include "catalog/pg_proc.h"
 #include "catalog/pg_type.h"
-#include "funcapi.h"
 #include "nodes/makefuncs.h"
 #include "nodes/nodeFuncs.h"
 #include "catalog/namespace.h"
@@ -27,16 +26,15 @@
 #include "rewrite/rewriteHandler.h"
 #include "rewrite/rewriteManip.h"
 #include "utils/builtins.h"
-#include "utils/fmgrprotos.h"
 #include "utils/lsyscache.h"
 #include "utils/memutils.h"
-#include "utils/numeric.h"
 #include "utils/rel.h"
 #include "utils/syscache.h"
 
 #include "pltsql.h"
 #include "guc.h"
 #include "stable_func_persisted.h"
+#include "stable_functions_validator.h"
 
 extern bool babelfish_dump_restore;
 extern persisted_col_hook_type prev_persisted_col_hook;
@@ -49,10 +47,6 @@ extern bool pltsql_ansi_padding;
 extern bool pltsql_ansi_warnings;
 extern bool pltsql_arithabort;
 extern bool pltsql_numeric_roundabort;
-
-/* Validators referenced by the whitelist below */
-static bool validate_convert_to_varchar(HeapTuple procTup, FuncExpr *f,
-										const char *argname);
 
 #define PG_TYPE(type_name) {"pg_catalog", type_name}
 #define SYS_TYPE(type_name) {"sys", type_name}
@@ -73,85 +67,85 @@ static FuncEntry whitelist[] =
 		"babelfish_concat_wrapper", "sys", 2,
 		{
 			PG_TYPE("text"), PG_TYPE("text")
-		}, NULL, NULL
+		}, NULL
 	},
 	{
 		"babelfish_concat_wrapper", "sys", 2,
 		{
 			SYS_TYPE("varchar"), SYS_TYPE("varchar")
-		}, NULL, NULL
+		}, NULL
 	},
 	{
 		"babelfish_concat_wrapper", "sys", 2,
 		{
 			SYS_TYPE("nvarchar"), SYS_TYPE("nvarchar")
-		}, NULL, NULL
+		}, NULL
 	},
 	{
 		"babelfish_concat_wrapper", "sys", 2,
 		{
 			SYS_TYPE("bpchar"), SYS_TYPE("bpchar")
-		}, NULL, NULL
+		}, NULL
 	},
 	{
 		"babelfish_concat_wrapper", "sys", 2,
 		{
 			SYS_TYPE("nchar"), SYS_TYPE("nchar")
-		}, NULL, NULL
+		}, NULL
 	},
 	{
 		"babelfish_concat_wrapper", "sys", 2,
 		{
 			SYS_TYPE("varchar"), SYS_TYPE("nvarchar")
-		}, NULL, NULL
+		}, NULL
 	},
 	{
 		"babelfish_concat_wrapper", "sys", 2,
 		{
 			SYS_TYPE("nvarchar"), SYS_TYPE("varchar")
-		}, NULL, NULL
+		}, NULL
 	},
 	{
 		"babelfish_concat_wrapper_outer", "sys", 2,
 		{
 			PG_TYPE("text"), PG_TYPE("text")
-		}, NULL, NULL
+		}, NULL
 	},
 	{
 		"concat", "sys", 1,
 		{
 			SYS_TYPE("_varchar")
-		}, NULL, NULL
+		}, NULL
 	},
 	{
 		"concat", "sys", 1,
 		{
 			SYS_TYPE("_nvarchar")
-		}, NULL, NULL
+		}, NULL
 	},
 	{
 		"concat", "sys", 1,
 		{
 			PG_TYPE("_text")
-		}, NULL, NULL
+		}, NULL
 	},
 	{
 		"concat_ws", "sys", 2,
 		{
 			SYS_TYPE("varchar"), SYS_TYPE("_varchar")
-		}, NULL, NULL
+		}, NULL
 	},
 	{
 		"concat_ws", "sys", 2,
 		{
 			SYS_TYPE("nvarchar"), SYS_TYPE("_nvarchar")
-		}, NULL, NULL
+		}, NULL
 	},
 	{
 		"concat_ws", "sys", 2,
 		{
 			PG_TYPE("text"), PG_TYPE("_text")
-		}, NULL, NULL
+		}, NULL
 	},
 
 	/* Conversion functions — temporal inputs require a deterministic style */
@@ -161,7 +155,7 @@ static FuncEntry whitelist[] =
 			PG_TYPE("text"), PG_TYPE("text"), PG_TYPE("bool"),
 			PG_TYPE("numeric"), PG_TYPE("bool")
 		},
-		validate_convert_to_varchar, NULL
+		validate_convert_to_varchar
 	},
 	{
 		"babelfish_conv_helper_to_varchar", "sys", 5,
@@ -169,7 +163,7 @@ static FuncEntry whitelist[] =
 			PG_TYPE("text"), PG_TYPE("anyelement"), PG_TYPE("bool"),
 			PG_TYPE("numeric"), PG_TYPE("bool")
 		},
-		validate_convert_to_varchar, NULL
+		validate_convert_to_varchar
 	},
 
 	/* Numeric casting/rounding */
@@ -177,73 +171,73 @@ static FuncEntry whitelist[] =
 		"babelfish_cast_floor_int", "sys", 1,
 		{
 			PG_TYPE("text")
-		}, NULL, NULL
+		}, NULL
 	},
 	{
 		"babelfish_cast_floor_int", "sys", 1,
 		{
 			PG_TYPE("anyelement")
-		}, NULL, NULL
+		}, NULL
 	},
 	{
 		"babelfish_cast_floor_bigint", "sys", 1,
 		{
 			PG_TYPE("text")
-		}, NULL, NULL
+		}, NULL
 	},
 	{
 		"babelfish_cast_floor_bigint", "sys", 1,
 		{
 			PG_TYPE("anyelement")
-		}, NULL, NULL
+		}, NULL
 	},
 	{
 		"babelfish_cast_floor_smallint", "sys", 1,
 		{
 			PG_TYPE("text")
-		}, NULL, NULL
+		}, NULL
 	},
 	{
 		"babelfish_cast_floor_smallint", "sys", 1,
 		{
 			PG_TYPE("anyelement")
-		}, NULL, NULL
+		}, NULL
 	},
 	{
 		"_round_fixeddecimal_to_int2", "sys", 1,
 		{
 			SYS_TYPE("fixeddecimal")
-		}, NULL, NULL
+		}, NULL
 	},
 	{
 		"_round_fixeddecimal_to_int4", "sys", 1,
 		{
 			SYS_TYPE("fixeddecimal")
-		}, NULL, NULL
+		}, NULL
 	},
 	{
 		"_round_fixeddecimal_to_int8", "sys", 1,
 		{
 			SYS_TYPE("fixeddecimal")
-		}, NULL, NULL
+		}, NULL
 	},
 	{
 		"_trunc_numeric_to_int2", "sys", 1,
 		{
 			PG_TYPE("numeric")
-		}, NULL, NULL
+		}, NULL
 	},
 	{
 		"_trunc_numeric_to_int4", "sys", 1,
 		{
 			PG_TYPE("numeric")
-		}, NULL, NULL
+		}, NULL
 	},
 	{
 		"_trunc_numeric_to_int8", "sys", 1,
 		{
 			PG_TYPE("numeric")
-		}, NULL, NULL
+		}, NULL
 	},
 
 	/* Date functions */
@@ -251,13 +245,13 @@ static FuncEntry whitelist[] =
 		"eomonth", "sys", 2,
 		{
 			PG_TYPE("date"), PG_TYPE("int4")
-		}, NULL, NULL
+		}, NULL
 	},
 	{
 		"datetrunc", "sys", 2,
 		{
 			PG_TYPE("text"), PG_TYPE("anyelement")
-		}, NULL, NULL
+		}, NULL
 	},
 
 	{
@@ -266,7 +260,7 @@ static FuncEntry whitelist[] =
 			{
 				NULL, NULL
 			}
-		}, NULL, NULL
+		}, NULL
 	}
 };
 
@@ -324,135 +318,6 @@ find_in_whitelist(Form_pg_proc proc)
 			return &whitelist[i];
 	}
 	return NULL;
-}
-
-/*
- * Position of the named parameter, or -1 if not found.  Also -1 for variadic
- * functions, where proargnames is not positional against FuncExpr->args.
- */
-static int
-find_arg_position(HeapTuple procTup, const char *argname)
-{
-	Form_pg_proc proc = (Form_pg_proc) GETSTRUCT(procTup);
-	Oid		   *argtypes;
-	char	  **argnames;
-	char	   *argmodes;
-	int			nargs;
-
-	if (OidIsValid(proc->provariadic))
-		return -1;
-
-	nargs = get_func_arg_info(procTup, &argtypes, &argnames, &argmodes);
-	if (argnames == NULL)
-		return -1;
-
-	for (int i = 0; i < nargs; i++)
-		if (argnames[i] != NULL && strcmp(argnames[i], argname) == 0)
-			return i;
-
-	return -1;
-}
-
-/* Return the call expression for a named argument, or NULL if unavailable. */
-static Node *
-get_func_arg(HeapTuple procTup, FuncExpr *f, const char *argname)
-{
-	int			pos;
-
-	if (f == NULL || argname == NULL)
-		return NULL;
-
-	pos = find_arg_position(procTup, argname);
-	if (pos < 0 || list_length(f->args) <= pos)
-		return NULL;
-
-	return (Node *) list_nth(f->args, pos);
-}
-
-/*
- * T-SQL restricts deterministic temporal-to-character CONVERT calls to
- * constant styles 20, 21, and styles greater than 100 other than 106, 107,
- * 109, and 113.  Other source types do not need an explicit style.
- */
-static bool
-validate_convert_to_varchar(HeapTuple procTup, FuncExpr *f,
-							const char *argname)
-{
-	static const char *temporal_type_names[] = {
-		"datetime", "datetime2", "datetimeoffset", "smalldatetime"
-	};
-	Node	   *source_arg;
-	Node	   *style_arg;
-	Node	   *folded_style;
-	Node	   *style_specified_arg;
-	Const	   *style_const;
-	Const	   *style_specified_const;
-	Oid			source_type;
-	bool		temporal = false;
-	int32		style;
-	bool		conversion_error = false;
-
-	(void) argname;
-
-	source_arg = get_func_arg(procTup, f, "arg");
-	if (source_arg == NULL)
-		return false;
-
-	source_type = getBaseType(exprType(source_arg));
-	if (source_type == DATEOID || source_type == TIMEOID)
-		temporal = true;
-	else
-	{
-		for (int i = 0; i < lengthof(temporal_type_names); i++)
-		{
-			WhitelistArgType type = SYS_TYPE(temporal_type_names[i]);
-
-			if (source_type == get_whitelist_type_oid(&type))
-			{
-				temporal = true;
-				break;
-			}
-		}
-	}
-
-	if (!temporal)
-		return true;
-
-	style_specified_arg = get_func_arg(procTup, f, "p_style_specified");
-	if (style_specified_arg == NULL || !IsA(style_specified_arg, Const))
-		return false;
-
-	style_specified_const = (Const *) style_specified_arg;
-	if (style_specified_const->constisnull ||
-		!DatumGetBool(style_specified_const->constvalue))
-		return false;
-
-	style_arg = get_func_arg(procTup, f, "p_style");
-	if (style_arg == NULL)
-		return false;
-
-	folded_style = eval_const_expressions(NULL, style_arg);
-	if (!IsA(folded_style, Const))
-		return false;
-
-	style_const = (Const *) folded_style;
-	if (style_const->constisnull || style_const->consttype != NUMERICOID)
-		return false;
-
-	/*
-	 * p_style is NUMERIC.  Reject out-of-range values without throwing an
-	 * error so no exception state or memory context needs to be repaired.
-	 */
-	style = numeric_int4_opt_error(
-								   DatumGetNumeric(DirectFunctionCall1(numeric_floor,
-																	   style_const->constvalue)),
-								   &conversion_error);
-	if (conversion_error)
-		return false;
-
-	return (style == 20 || style == 21 ||
-			(style > 100 && style != 106 && style != 107 &&
-			 style != 109 && style != 113));
 }
 
 /*
@@ -548,8 +413,7 @@ funcid_is_safe(Oid funcid, FuncExpr *f, bool *is_whitelisted_stable)
 
 		if (entry != NULL)
 		{
-			safe = (entry->validate == NULL) ||
-				entry->validate(tup, f, entry->validate_arg);
+			safe = (entry->validate == NULL) || entry->validate(tup, f);
 			if (safe && is_whitelisted_stable != NULL)
 				*is_whitelisted_stable = true;
 		}
@@ -660,14 +524,6 @@ stable_persisted_hook(Node *expr)
 		(!pltsql_enable_stable_func_persisted || sql_dialect != SQL_DIALECT_TSQL))
 		return expr;
 
-	/* Enforce GUC settings at CREATE time (skip during dump/restore) */
-	if (!babelfish_dump_restore &&
-		has_mismatched_set_options())
-		ereport(ERROR,
-				(errcode(ERRCODE_INVALID_OBJECT_DEFINITION),
-				 errmsg("CREATE/ALTER TABLE failed because the following SET options have incorrect settings: '%s'",
-						get_mismatched_persisted_gucs())));
-
 	/*
 	 * Check if expression only has safe functions ie Immutable or
 	 * stable(whitelisted)
@@ -677,9 +533,25 @@ stable_persisted_hook(Node *expr)
 	if (ctx.found_unsafe)
 		return expr;
 
+	/* Let PostgreSQL handle ordinary IMMUTABLE expressions as before. */
+	if (!ctx.found_whitelisted_stable)
+		return expr;
+
+	/* Enforce SET options only for DDL admitted through the STABLE whitelist. */
+	if (!babelfish_dump_restore && has_mismatched_set_options())
+		ereport(ERROR,
+				(errcode(ERRCODE_INVALID_OBJECT_DEFINITION),
+				 errmsg("CREATE/ALTER TABLE failed because the following SET options have incorrect settings: '%s'",
+						get_mismatched_persisted_gucs())));
+
 	return NULL;
 }
 
+/*
+ * Return true when an expression contains at least one approved STABLE
+ * function and no function that is unsafe for a PERSISTED computed column.
+ * The custom-plan classifier and SELECT rewrite use the same check.
+ */
 bool
 expression_uses_whitelisted_stable(Node *expr)
 {
@@ -692,12 +564,14 @@ expression_uses_whitelisted_stable(Node *expr)
 	return !ctx.found_unsafe && ctx.found_whitelisted_stable;
 }
 
+/* Track the current and parent queries while resolving nested Var references. */
 typedef struct StableColumnRefContext
 {
 	Query	   *query;
 	struct StableColumnRefContext *parent;
 } StableColumnRefContext;
 
+/* Check whether one stored generated column uses a whitelisted STABLE function. */
 static bool
 relation_attribute_uses_whitelisted_stable(Relation rel, AttrNumber attnum)
 {
@@ -716,24 +590,12 @@ relation_attribute_uses_whitelisted_stable(Relation rel, AttrNumber attnum)
 	return expression_uses_whitelisted_stable(expr);
 }
 
-static bool
-relation_uses_whitelisted_stable(Relation rel, AttrNumber attnum)
-{
-	if (attnum > 0)
-		return relation_attribute_uses_whitelisted_stable(rel, attnum);
-
-	if (attnum == InvalidAttrNumber)
-	{
-		TupleDesc	tupdesc = RelationGetDescr(rel);
-
-		for (int i = 0; i < tupdesc->natts; i++)
-			if (relation_attribute_uses_whitelisted_stable(rel, i + 1))
-				return true;
-	}
-
-	return false;
-}
-
+/*
+ * Walk a cached query and identify Vars that reference PERSISTED computed
+ * columns using whitelisted STABLE functions.  varlevelsup is followed through
+ * the parent contexts so correlated references resolve against the query that
+ * owns their range table.
+ */
 static bool
 query_uses_whitelisted_stable_walker(Node *node, void *context)
 {
@@ -774,7 +636,7 @@ query_uses_whitelisted_stable_walker(Node *node, void *context)
 			return false;
 
 		rel = relation_open(rte->relid, AccessShareLock);
-		found = relation_uses_whitelisted_stable(rel, var->varattno);
+		found = relation_attribute_uses_whitelisted_stable(rel, var->varattno);
 		relation_close(rel, AccessShareLock);
 		return found;
 	}
@@ -784,6 +646,11 @@ query_uses_whitelisted_stable_walker(Node *node, void *context)
 								  context);
 }
 
+/*
+ * Classify a cached statement for custom planning.  Temporary allocations
+ * made while rebuilding generation expressions are isolated from the cached
+ * plan's memory context and released when classification completes.
+ */
 bool
 query_uses_whitelisted_stable_persisted(List *query_list)
 {
@@ -813,126 +680,13 @@ query_uses_whitelisted_stable_persisted(List *query_list)
 	return found;
 }
 
-/* Check if an open relation has any persisted computed columns */
-static bool
-relation_has_persisted_computed_cols(Relation rel)
-{
-	TupleDesc	tupdesc = RelationGetDescr(rel);
-
-	for (int i = 0; i < tupdesc->natts; i++)
-	{
-		Form_pg_attribute attr = TupleDescAttr(tupdesc, i);
-
-		if (!attr->attisdropped && attr->attgenerated == ATTRIBUTE_GENERATED_STORED)
-			return true;
-	}
-
-	return false;
-}
-
-/* Raise the SET-options error for a DML command */
-pg_noreturn static void
-guc_check_dml_error(const char *cmd)
-{
-	ereport(ERROR,
-			(errcode(ERRCODE_INVALID_OBJECT_DEFINITION),
-			 errmsg("%s failed because the following SET options have incorrect settings: '%s'",
-					cmd, get_mismatched_persisted_gucs()),
-			 errhint("Verify that SET options are correct for use with indexed views and/or indexes on computed columns.")));
-}
-
-/*
- * Raise an error if the target relation has PERSISTED computed columns.
- * Callers have already established that the session GUCs do not match the
- * required settings.
- */
-static void
-check_dml_target(Oid relid, const char *cmd)
-{
-	Relation	rel;
-	bool		has_persisted_cols;
-
-	rel = relation_open(relid, AccessShareLock);
-	has_persisted_cols = relation_has_persisted_computed_cols(rel);
-	relation_close(rel, AccessShareLock);
-
-	if (has_persisted_cols)
-		guc_check_dml_error(cmd);
-}
-
-/* Check SET options before TDS bulk copy computes and stores generated values */
-void
-guc_check_bulk_copy(Relation rel)
-{
-	if (!pltsql_enable_stable_func_persisted ||
-		sql_dialect != SQL_DIALECT_TSQL ||
-		babelfish_dump_restore ||
-		!has_mismatched_set_options())
-		return;
-
-	if (relation_has_persisted_computed_cols(rel))
-		guc_check_dml_error("INSERT");
-}
-
-/*
- * Check GUCs for DML into tables with PERSISTED computed columns.
- *
- * This runs from ExecutorStart rather than from the planner so that it is
- * reached on every execution.  A cached plan (stored procedure, prepared
- * statement, PL/tsql function or trigger) skips planning entirely, so a
- * planner-time check is silently bypassed once the plan has been built, and
- * a wrong value gets persisted with no error.
- */
-void
-guc_check_dml(PlannedStmt *pstmt)
-{
-	const char *cmd;
-	ListCell   *lc;
-
-	if (pstmt == NULL || pstmt->resultRelations == NIL)
-		return;
-
-	switch (pstmt->commandType)
-	{
-		case CMD_INSERT:
-			cmd = "INSERT";
-			break;
-		case CMD_UPDATE:
-			cmd = "UPDATE";
-			break;
-		case CMD_DELETE:
-			cmd = "DELETE";
-			break;
-		case CMD_MERGE:
-			cmd = "MERGE";
-			break;
-		default:
-			return;				/* not DML, nothing to check */
-	}
-
-	if (!has_mismatched_set_options())
-		return;
-
-	/*
-	 * More than one result relation is possible for an inherited or
-	 * partitioned target; every one of them needs to be checked.
-	 */
-	foreach(lc, pstmt->resultRelations)
-	{
-		Index		rti = lfirst_int(lc);
-		RangeTblEntry *rte = rt_fetch(rti, pstmt->rtable);
-
-		if (rte->rtekind == RTE_RELATION)
-			check_dml_target(rte->relid, cmd);
-	}
-}
-
 /*
  * Replace references to one stored generated column with its generation
  * expression, so the value is recomputed instead of read from the heap.
  *
  * Only reached when the session's SET options differ from the ones the stored
- * value was computed under; see persisted_col_planner_rewrite().  Matches only
+ * value was computed under; see pltsql_rewrite_stable_persisted_columns().
+ * Matches only
  * Vars at the current query level have varlevelsup zero.  For correlated
  * references inside nested queries, sublevels_up tracks the nesting depth so
  * the outer Var and every Var in its replacement keep the correct query level.
@@ -1005,6 +759,11 @@ query_rewrite_helper(Node *node, void *context)
 	return expression_tree_mutator(node, query_rewrite_helper, context);
 }
 
+/*
+ * Replace references to whitelisted STABLE PERSISTED computed columns with
+ * their generation expressions.  This is invoked while building the custom
+ * plan, leaving the cached generic plan unchanged.
+ */
 void
 query_rewrite_persisted(PlannerInfo *root, Query *parse)
 {

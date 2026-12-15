@@ -96,7 +96,6 @@ pltsql_force_custom_plan(CachedPlanSource *plansource)
 		return true;
 
 	if (sql_dialect != SQL_DIALECT_TSQL ||
-		!pltsql_enable_stable_func_persisted ||
 		!has_mismatched_set_options())
 		return false;
 
