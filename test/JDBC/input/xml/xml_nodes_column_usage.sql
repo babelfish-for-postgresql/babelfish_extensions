@@ -884,13 +884,20 @@ SELECT T.C.value('.', 'int') AS v FROM sys.bbf_xmlnodes('/r/i', @m) AS T(C)
 go
 
 -- a direct call outside FROM keeps the generic code 33557097 (no mapping),
--- which also rolls back an open transaction.  T-SQL has no such function and
--- gives 4121, which leaves the transaction open
+-- which also rolls back an open transaction; the CATCH block is not taken and
+-- the batch ends.  T-SQL has no such function and gives 4121, which also
+-- skips the CATCH and ends the batch but leaves the transaction open
 BEGIN TRAN
 go
 
-DECLARE @m XML = '<r><i>1</i></r>'
-SELECT sys.bbf_xmlnodes('/r/i', @m) AS v
+BEGIN TRY
+  DECLARE @m XML = '<r><i>1</i></r>'
+  SELECT sys.bbf_xmlnodes('/r/i', @m) AS v
+END TRY
+BEGIN CATCH
+  SELECT 'catch' AS k
+END CATCH
+SELECT 'after catch' AS k
 go
 
 SELECT @@TRANCOUNT AS trancount_after_direct_call
