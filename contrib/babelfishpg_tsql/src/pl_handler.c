@@ -1786,56 +1786,11 @@ contains_xmlnodes_rte_walker(Node *node, void *context)
 }
 
 /*
- * Cheaper form of contains_xmlnodes_rte_walker().  The parser accepts a
- * set-returning function such as sys.bbf_xmlnodes() in a FROM function, in
- * the expressions of a query level it then marks hasTargetSRFs, and, without
- * marking anything, in MERGE INSERT VALUES and in the arguments of a table
- * function (OPENXML, XMLTABLE) or TABLESAMPLE.  It marks a level that has a
- * subquery in an expression hasSubLinks, and the rewriter keeps this for
- * policies and rules.  Other levels need only their FROM functions,
- * subqueries and CTEs searched, not their expressions.
- */
-static bool
-query_calls_xmlnodes(Query *query)
-{
-	ListCell   *lc;
-
-	check_stack_depth();
-
-	if (query->hasTargetSRFs || query->hasSubLinks ||
-		query->commandType == CMD_MERGE)
-		return contains_xmlnodes_rte_walker((Node *) query, NULL);
-
-	foreach(lc, query->rtable)
-	{
-		RangeTblEntry *rte = (RangeTblEntry *) lfirst(lc);
-		ListCell   *lc2;
-
-		if (rte->rtekind == RTE_TABLEFUNC || rte->tablesample != NULL)
-			return contains_xmlnodes_rte_walker((Node *) query, NULL);
-		if (rte->rtekind == RTE_SUBQUERY && query_calls_xmlnodes(rte->subquery))
-			return true;
-		if (rte->rtekind != RTE_FUNCTION)
-			continue;
-		foreach(lc2, rte->functions)
-		{
-			if (contains_xmlnodes_rte_walker(((RangeTblFunction *) lfirst(lc2))->funcexpr, NULL))
-				return true;
-		}
-	}
-	foreach(lc, query->cteList)
-	{
-		if (query_calls_xmlnodes(castNode(Query, ((CommonTableExpr *) lfirst(lc))->ctequery)))
-			return true;
-	}
-	return false;
-}
-
-/*
  * Called after parse analysis, and again from the planner hook because views,
  * rules and policies are stored already analyzed, so objects created before
  * the check existed are only seen after rewrite.  Queries that do not call
- * nodes() pay only the cheap search for it.
+ * nodes() pay only the search for it, which walks every expression: the
+ * parser does not flag every place a set-returning function can appear.
  *
  * sourcetext is the statement text the parser's locations point into
  * (pstate->p_sourcetext after parse analysis).  The planner hook passes NULL:
@@ -1846,11 +1801,8 @@ void
 check_xmlnodes_column_usage(Query *query, const char *sourcetext)
 {
 	XmlNodesColumnContext ctx = {NIL, NIL, sourcetext};
-	bool		calls_xmlnodes = query_calls_xmlnodes(query);
 
-	/* the full search must agree with the cheaper one */
-	Assert(calls_xmlnodes == contains_xmlnodes_rte_walker((Node *) query, NULL));
-	if (calls_xmlnodes)
+	if (contains_xmlnodes_rte_walker((Node *) query, NULL))
 		(void) check_xmlnodes_column_walker((Node *) query, &ctx);
 }
 
