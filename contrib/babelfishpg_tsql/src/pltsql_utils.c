@@ -3625,27 +3625,75 @@ restrict_rename_stmt(RenameStmt *rename_stmt)
 }
 
 /*
- * Blocks SET SCHEMA of TSQL functions/procedures from the PG endpoint.
+ * RangeVarGetRelidExtended callback for restrict_alter_object_schema_stmt:
+ * the ownership check of ALTER TABLE, so that only a user who may alter the
+ * relation can lock it.
+ */
+static void
+alter_object_schema_owner_callback(const RangeVar *rv, Oid relid, Oid oldrelid,
+								   void *arg)
+{
+	Oid			nspid;
+
+	nspid = get_rel_namespace(relid);
+	if (!OidIsValid(nspid))
+		return;					/* concurrently dropped */
+
+	if (!object_ownercheck(RelationRelationId, relid, GetUserId()) &&
+		!IS_BBF_DB_DDLADMIN(nspid))
+		aclcheck_error(ACLCHECK_NOT_OWNER,
+					   get_relkind_objtype(get_rel_relkind(relid)),
+					   rv->relname);
+}
+
+/*
+ * Blocks SET SCHEMA of TSQL tables, functions and procedures from the PG
+ * endpoint.
  */
 void
 restrict_alter_object_schema_stmt(AlterObjectSchemaStmt *altschstmt)
 {
-	Oid				schema_oid;
-	char		   *schema_name;
-	Relation		relation = NULL;
-	ObjectAddress	address;
+	Oid			schema_oid;
+	char	   *schema_name;
+	char	   *object_name;
 
-	if (altschstmt->objectType != OBJECT_PROCEDURE &&
-		altschstmt->objectType != OBJECT_FUNCTION &&
-		altschstmt->objectType != OBJECT_ROUTINE)
+	if (altschstmt->objectType == OBJECT_TABLE)
+	{
+		Oid			relid;
+
+		/*
+		 * Take the lock ALTER TABLE takes, so that the relation checked here
+		 * cannot be dropped or moved before it runs. A missing table is left
+		 * for it to report.
+		 */
+		relid = RangeVarGetRelidExtended(altschstmt->relation, AccessExclusiveLock,
+										 RVR_MISSING_OK,
+										 alter_object_schema_owner_callback,
+										 NULL);
+		if (!OidIsValid(relid))
+			return;
+
+		schema_oid = get_rel_namespace(relid);
+		object_name = altschstmt->relation->relname;
+	}
+	else if (altschstmt->objectType == OBJECT_PROCEDURE ||
+			 altschstmt->objectType == OBJECT_FUNCTION ||
+			 altschstmt->objectType == OBJECT_ROUTINE)
+	{
+		Relation	relation = NULL;
+		ObjectAddress address;
+
+		address = get_object_address(altschstmt->objectType, altschstmt->object,
+									 &relation, AccessShareLock, false);
+
+		schema_oid = get_object_namespace(&address);
+		if (relation)
+			RelationClose(relation);
+
+		object_name = NameListToString(((ObjectWithArgs *) altschstmt->object)->objname);
+	}
+	else
 		return;
-
-	address = get_object_address(altschstmt->objectType, altschstmt->object,
-								 &relation, AccessShareLock, false);
-
-	schema_oid = get_object_namespace(&address);
-	if (relation)
-		RelationClose(relation);
 
 	if (!OidIsValid(schema_oid))
 		return;
@@ -3661,7 +3709,7 @@ restrict_alter_object_schema_stmt(AlterObjectSchemaStmt *altschstmt)
 		ereport(ERROR,
 				(errcode(ERRCODE_FEATURE_NOT_SUPPORTED),
 				 errmsg("ALTER .. SET SCHEMA .. is blocked in PG dialect on TSQL object \"%s\" from schema \"%s\".",
-						NameListToString(((ObjectWithArgs *) altschstmt->object)->objname), schema_name)));
+						object_name, schema_name)));
 	}
 	pfree(schema_name);
 
@@ -3676,7 +3724,7 @@ restrict_alter_object_schema_stmt(AlterObjectSchemaStmt *altschstmt)
 		ereport(ERROR,
 				(errcode(ERRCODE_FEATURE_NOT_SUPPORTED),
 				 errmsg("ALTER .. SET SCHEMA .. is blocked in PG dialect on object \"%s\" to TSQL schema \"%s\".",
-						NameListToString(((ObjectWithArgs *) altschstmt->object)->objname), schema_name)));
+						object_name, schema_name)));
 	}
 }
 

@@ -1,0 +1,232 @@
+-- tsql
+CREATE LOGIN set_schema_from_pg_u WITH PASSWORD = '12345678';
+GO
+
+ALTER SERVER ROLE sysadmin ADD MEMBER set_schema_from_pg_u;
+GO
+
+CREATE LOGIN set_schema_from_pg_u3 WITH PASSWORD = '12345678';
+GO
+
+ALTER SERVER ROLE sysadmin ADD MEMBER set_schema_from_pg_u3;
+GO
+
+CREATE TABLE set_schema_from_pg_t1 (id INT CONSTRAINT set_schema_from_pg_df1 DEFAULT 1, col1 NVARCHAR(50));
+GO
+CREATE VIEW set_schema_from_pg_v1 AS SELECT id FROM set_schema_from_pg_t1;
+GO
+CREATE PROCEDURE set_schema_from_pg_p1 AS SELECT 1;
+GO
+
+CREATE SCHEMA set_schema_from_pg_tschema;
+GO
+CREATE TABLE set_schema_from_pg_tschema.set_schema_from_pg_t2 (id INT DEFAULT 2);
+GO
+
+-- psql
+CREATE SCHEMA set_schema_from_pg_pgschema1;
+GO
+CREATE SCHEMA set_schema_from_pg_pgschema2;
+GO
+GRANT USAGE, CREATE ON SCHEMA set_schema_from_pg_pgschema1 TO set_schema_from_pg_u;
+GO
+GRANT USAGE, CREATE ON SCHEMA set_schema_from_pg_pgschema2 TO set_schema_from_pg_u;
+GO
+GRANT CREATE ON SCHEMA public TO set_schema_from_pg_u;
+GO
+GRANT USAGE, CREATE ON SCHEMA set_schema_from_pg_pgschema1 TO set_schema_from_pg_u3;
+GO
+CREATE USER set_schema_from_pg_u2 WITH PASSWORD '12345678';
+GO
+GRANT USAGE ON SCHEMA master_dbo TO set_schema_from_pg_u2;
+GO
+GRANT USAGE, CREATE ON SCHEMA set_schema_from_pg_pgschema1 TO set_schema_from_pg_u2;
+GO
+
+-- psql user=set_schema_from_pg_u password=12345678
+-- moving a TSQL table out of a Babelfish schema is blocked from the PG endpoint
+ALTER TABLE master_dbo.set_schema_from_pg_t1 SET SCHEMA set_schema_from_pg_pgschema1;
+GO
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: ERROR: ALTER .. SET SCHEMA .. is blocked in PG dialect on TSQL object "set_schema_from_pg_t1" from schema "master_dbo".
+    Server SQLState: 0A000)~~
+
+
+ALTER TABLE master_set_schema_from_pg_tschema.set_schema_from_pg_t2 SET SCHEMA public;
+GO
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: ERROR: ALTER .. SET SCHEMA .. is blocked in PG dialect on TSQL object "set_schema_from_pg_t2" from schema "master_set_schema_from_pg_tschema".
+    Server SQLState: 0A000)~~
+
+
+-- an unqualified name is resolved through search_path
+SET search_path = set_schema_from_pg_pgschema1, master_dbo;
+GO
+ALTER TABLE set_schema_from_pg_t1 SET SCHEMA set_schema_from_pg_pgschema2;
+GO
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: ERROR: ALTER .. SET SCHEMA .. is blocked in PG dialect on TSQL object "set_schema_from_pg_t1" from schema "master_dbo".
+    Server SQLState: 0A000)~~
+
+RESET search_path;
+GO
+
+-- ALTER TABLE on a relation that is not a table goes through the same check
+ALTER TABLE master_dbo.set_schema_from_pg_v1 SET SCHEMA public;
+GO
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: ERROR: ALTER .. SET SCHEMA .. is blocked in PG dialect on TSQL object "set_schema_from_pg_v1" from schema "master_dbo".
+    Server SQLState: 0A000)~~
+
+
+-- a missing table is still reported by the regular code path
+ALTER TABLE IF EXISTS master_dbo.set_schema_from_pg_missing SET SCHEMA public;
+GO
+~~WARNING (Code: 0)~~
+
+~~WARNING (Message: relation "set_schema_from_pg_missing" does not exist, skipping  Server SQLState: 00000)~~
+
+
+ALTER TABLE master_dbo.set_schema_from_pg_missing SET SCHEMA public;
+GO
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: ERROR: relation "master_dbo.set_schema_from_pg_missing" does not exist
+    Server SQLState: 42P01)~~
+
+
+-- moving a PG table into a Babelfish schema is blocked as well
+CREATE TABLE set_schema_from_pg_pgschema1.set_schema_from_pg_pgt1 (id INT DEFAULT 3);
+GO
+
+ALTER TABLE set_schema_from_pg_pgschema1.set_schema_from_pg_pgt1 SET SCHEMA master_dbo;
+GO
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: ERROR: ALTER .. SET SCHEMA .. is blocked in PG dialect on object "set_schema_from_pg_pgt1" to TSQL schema "master_dbo".
+    Server SQLState: 0A000)~~
+
+
+-- moving a PG table between PG schemas still works
+ALTER TABLE set_schema_from_pg_pgschema1.set_schema_from_pg_pgt1 SET SCHEMA set_schema_from_pg_pgschema2;
+GO
+
+SELECT n.nspname, c.relname FROM pg_class c JOIN pg_namespace n ON c.relnamespace = n.oid
+WHERE c.relname = 'set_schema_from_pg_pgt1';
+GO
+~~START~~
+name#!#name
+set_schema_from_pg_pgschema2#!#set_schema_from_pg_pgt1
+~~END~~
+
+
+DROP TABLE set_schema_from_pg_pgschema2.set_schema_from_pg_pgt1;
+GO
+
+-- routines were already blocked and still are
+ALTER PROCEDURE master_dbo.set_schema_from_pg_p1 SET SCHEMA public;
+GO
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: ERROR: ALTER .. SET SCHEMA .. is blocked in PG dialect on TSQL object "master_dbo.set_schema_from_pg_p1" from schema "master_dbo".
+    Server SQLState: 0A000)~~
+
+
+-- psql user=set_schema_from_pg_u2 password=12345678
+-- a user who does not own the table gets the ownership error
+ALTER TABLE master_dbo.set_schema_from_pg_t1 SET SCHEMA set_schema_from_pg_pgschema1;
+GO
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: ERROR: must be owner of table set_schema_from_pg_t1
+    Server SQLState: 42501)~~
+
+
+-- psql
+ALTER DATABASE babelfish_db SET babelfishpg_tsql.enable_rename_from_pg = on;
+GO
+
+-- psql user=set_schema_from_pg_u3 password=12345678
+-- the block is lifted while babelfishpg_tsql.enable_rename_from_pg is on
+ALTER TABLE master_dbo.set_schema_from_pg_t1 SET SCHEMA set_schema_from_pg_pgschema1;
+GO
+ALTER TABLE set_schema_from_pg_pgschema1.set_schema_from_pg_t1 SET SCHEMA master_dbo;
+GO
+
+-- psql
+ALTER DATABASE babelfish_db RESET babelfishpg_tsql.enable_rename_from_pg;
+GO
+
+-- superusers are not covered by the check, as for routines
+ALTER TABLE master_dbo.set_schema_from_pg_t1 SET SCHEMA set_schema_from_pg_pgschema1;
+GO
+ALTER TABLE set_schema_from_pg_pgschema1.set_schema_from_pg_t1 SET SCHEMA master_dbo;
+GO
+
+-- renaming a Babelfish schema is blocked from the PG endpoint, superusers included
+ALTER SCHEMA master_set_schema_from_pg_tschema RENAME TO set_schema_from_pg_renamed;
+GO
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: ERROR: Could not rename schema created under T-SQL dialect: "master_set_schema_from_pg_tschema"
+    Server SQLState: XX000)~~
+
+
+-- tsql
+SELECT SCHEMA_NAME(schema_id) AS schema_name, name FROM sys.tables
+WHERE name LIKE 'set_schema_from_pg%' ORDER BY name;
+GO
+~~START~~
+varchar#!#varchar
+dbo#!#set_schema_from_pg_t1
+set_schema_from_pg_tschema#!#set_schema_from_pg_t2
+~~END~~
+
+
+SELECT SCHEMA_NAME(schema_id) AS schema_name, name FROM sys.views
+WHERE name LIKE 'set_schema_from_pg%' ORDER BY name;
+GO
+~~START~~
+varchar#!#varchar
+dbo#!#set_schema_from_pg_v1
+~~END~~
+
+
+-- terminate-psql-conn user=set_schema_from_pg_u password=12345678
+-- terminate-psql-conn user=set_schema_from_pg_u2 password=12345678
+-- terminate-psql-conn user=set_schema_from_pg_u3 password=12345678
+-- psql
+REVOKE CREATE ON SCHEMA public FROM set_schema_from_pg_u;
+GO
+REVOKE USAGE ON SCHEMA master_dbo FROM set_schema_from_pg_u2;
+GO
+REVOKE USAGE, CREATE ON SCHEMA set_schema_from_pg_pgschema1 FROM set_schema_from_pg_u2;
+GO
+DROP USER set_schema_from_pg_u2;
+GO
+REVOKE USAGE, CREATE ON SCHEMA set_schema_from_pg_pgschema1 FROM set_schema_from_pg_u3;
+GO
+DROP SCHEMA set_schema_from_pg_pgschema1;
+GO
+DROP SCHEMA set_schema_from_pg_pgschema2;
+GO
+
+-- tsql
+DROP VIEW set_schema_from_pg_v1;
+GO
+DROP TABLE set_schema_from_pg_t1;
+GO
+DROP PROCEDURE set_schema_from_pg_p1;
+GO
+DROP TABLE set_schema_from_pg_tschema.set_schema_from_pg_t2;
+GO
+DROP SCHEMA set_schema_from_pg_tschema;
+GO
+DROP LOGIN set_schema_from_pg_u;
+GO
+DROP LOGIN set_schema_from_pg_u3;
+GO
