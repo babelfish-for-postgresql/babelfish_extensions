@@ -9,6 +9,7 @@
 #include "catalog/pg_type.h"
 #include "catalog/pg_trigger.h"
 #include "catalog/pg_constraint.h"
+#include "commands/tablecmds.h"
 #include "funcapi.h"
 #include "parser/parser.h"		/* only needed for GUC variables */
 #include "parser/parse_type.h"
@@ -3625,28 +3626,6 @@ restrict_rename_stmt(RenameStmt *rename_stmt)
 }
 
 /*
- * RangeVarGetRelidExtended callback for restrict_alter_object_schema_stmt:
- * the ownership check of ALTER TABLE, so that only a user who may alter the
- * relation can lock it.
- */
-static void
-alter_object_schema_owner_callback(const RangeVar *rv, Oid relid, Oid oldrelid,
-								   void *arg)
-{
-	Oid			nspid;
-
-	nspid = get_rel_namespace(relid);
-	if (!OidIsValid(nspid))
-		return;					/* concurrently dropped */
-
-	if (!object_ownercheck(RelationRelationId, relid, GetUserId()) &&
-		!IS_BBF_DB_DDLADMIN(nspid))
-		aclcheck_error(ACLCHECK_NOT_OWNER,
-					   get_relkind_objtype(get_rel_relkind(relid)),
-					   rv->relname);
-}
-
-/*
  * Blocks SET SCHEMA of TSQL tables, functions and procedures from the PG
  * endpoint.
  */
@@ -3662,19 +3641,26 @@ restrict_alter_object_schema_stmt(AlterObjectSchemaStmt *altschstmt)
 		Oid			relid;
 
 		/*
-		 * Take the lock ALTER TABLE takes, so that the relation checked here
-		 * cannot be dropped or moved before it runs. A missing table is left
-		 * for it to report.
+		 * Take the lock ALTER TABLE takes, after its ownership check, so that
+		 * the relation checked here cannot be dropped or moved before it
+		 * runs. A missing table is left for it to report.
 		 */
 		relid = RangeVarGetRelidExtended(altschstmt->relation, AccessExclusiveLock,
 										 RVR_MISSING_OK,
-										 alter_object_schema_owner_callback,
+										 RangeVarCallbackOwnsRelation,
 										 NULL);
 		if (!OidIsValid(relid))
 			return;
 
 		schema_oid = get_rel_namespace(relid);
 		object_name = altschstmt->relation->relname;
+
+		/*
+		 * Qualify the name with the schema found here, so that ALTER TABLE
+		 * resolves it to the same relation rather than to one created since
+		 * in an earlier schema on search_path.
+		 */
+		altschstmt->relation->schemaname = get_namespace_name(schema_oid);
 	}
 	else if (altschstmt->objectType == OBJECT_PROCEDURE ||
 			 altschstmt->objectType == OBJECT_FUNCTION ||
