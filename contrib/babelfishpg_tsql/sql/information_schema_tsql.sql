@@ -328,7 +328,16 @@ CREATE OR REPLACE VIEW information_schema_tsql.columns_internal AS
 				THEN ext.orig_name ELSE null END
 				AS sys.nvarchar(128)) AS "DOMAIN_SCHEMA",
 			CAST(CASE WHEN t.typtype = 'd' AND nt.nspname <> 'pg_catalog' AND nt.nspname <> 'sys'
-				THEN t.typname ELSE null END
+				THEN COALESCE(
+						CASE WHEN octet_length(t.typname) >= 60 THEN
+							(SELECT pg_catalog.lower(m.original_identifier_name COLLATE "C")
+							 FROM sys.babelfish_identifier_mapping m
+							 WHERE m.truncated_identifier_name = t.typname
+								 AND m.nspname = nt.nspname
+								 AND m.pg_catalog_type = 'pg_type'::regclass::oid
+							 LIMIT 1)
+						END,
+						t.typname::text) ELSE null END
 				AS sys.nvarchar(128)) AS "DOMAIN_NAME"
 
 	FROM (pg_attribute a LEFT JOIN pg_attrdef ad ON attrelid = adrelid AND attnum = adnum)
@@ -392,7 +401,13 @@ GRANT SELECT ON information_schema_tsql.columns TO PUBLIC;
 CREATE OR REPLACE VIEW information_schema_tsql.domains AS
 	SELECT CAST(nc.dbname AS sys.nvarchar(128)) AS "DOMAIN_CATALOG",
 		CAST(ext.orig_name AS sys.nvarchar(128)) AS "DOMAIN_SCHEMA",
-		CAST(t.typname AS sys.sysname) AS "DOMAIN_NAME",
+		CAST(COALESCE(CASE WHEN pg_catalog.octet_length(t.typname) >= 60 THEN
+			CASE WHEN is_tbl_type THEN
+				(SELECT pg_catalog.lower(pg_catalog.substring(opt, 23) COLLATE "C") FROM pg_catalog.pg_class tc, pg_catalog.unnest(tc.reloptions) opt WHERE tc.oid = t.typrelid AND opt LIKE 'bbf_original_rel_name=%' LIMIT 1)
+			ELSE
+				(SELECT pg_catalog.lower(bim.original_identifier_name COLLATE "C") FROM sys.babelfish_identifier_mapping bim WHERE bim.truncated_identifier_name = t.typname AND bim.nspname = nc.nspname AND bim.pg_catalog_type = 'pg_type'::regclass::oid LIMIT 1)
+			END
+		END, t.typname::text) AS sys.sysname) AS "DOMAIN_NAME",
 		CAST(case when is_tbl_type THEN 'table type' ELSE tsql_type_name END AS sys.sysname) AS "DATA_TYPE",
 
 		CAST(information_schema_tsql._pgtsql_char_max_length(tsql_type_name, t.typtypmod)
@@ -514,10 +529,17 @@ BEGIN
     RETURN QUERY
     SELECT CAST(db_name AS sys.nvarchar(128)) AS "CONSTRAINT_CATALOG",
            CAST(ext.orig_name AS sys.nvarchar(128)) AS "CONSTRAINT_SCHEMA",
-           CAST(c.conname AS sys.sysname) AS "CONSTRAINT_NAME",
+           COALESCE(CASE WHEN pg_catalog.octet_length(c.conname) >= 60 THEN (SELECT pg_catalog.lower(bim.original_identifier_name COLLATE "C") FROM sys.babelfish_identifier_mapping bim WHERE bim.truncated_identifier_name = c.conname AND bim.nspname = nsp.nspname AND bim.pg_catalog_type = 'pg_constraint'::regclass::oid AND ((SELECT relname FROM pg_catalog.pg_class WHERE oid = c.conrelid) IS NULL OR bim.parent_name = (SELECT relname FROM pg_catalog.pg_class WHERE oid = c.conrelid)) LIMIT 1) END, c.conname::text)::sys.sysname AS "CONSTRAINT_NAME",
            CAST(db_name AS sys.nvarchar(128)) AS "TABLE_CATALOG",
            CAST(ext.orig_name AS sys.nvarchar(128)) AS "TABLE_SCHEMA",
-           CAST(r.relname AS sys.sysname) AS "TABLE_NAME",
+           CAST(COALESCE(
+				CASE WHEN octet_length(r.relname) >= 60 THEN
+					(SELECT pg_catalog.lower(substring(opt, 23) COLLATE "C")
+					 FROM unnest(r.reloptions) AS opt
+					 WHERE opt LIKE 'bbf_original_rel_name=%'
+					 LIMIT 1)
+				END,
+				r.relname::text) AS sys.sysname) AS "TABLE_NAME",
            CAST(
              CASE c.contype WHEN 'c' THEN 'CHECK'
                             WHEN 'f' THEN 'FOREIGN KEY'
@@ -606,7 +628,7 @@ GRANT SELECT ON information_schema_tsql.views TO PUBLIC;
 CREATE VIEW information_schema_tsql.check_constraints AS
     SELECT CAST(nc.dbname AS sys.nvarchar(128)) AS "CONSTRAINT_CATALOG",
 	    CAST(extc.orig_name AS sys.nvarchar(128)) AS "CONSTRAINT_SCHEMA",
-           CAST(c.conname AS sys.sysname) AS "CONSTRAINT_NAME",
+           COALESCE(CASE WHEN pg_catalog.octet_length(c.conname) >= 60 THEN (SELECT pg_catalog.lower(bim.original_identifier_name COLLATE "C") FROM sys.babelfish_identifier_mapping bim WHERE bim.truncated_identifier_name = c.conname AND bim.nspname = nc.nspname AND bim.pg_catalog_type = 'pg_constraint'::regclass::oid AND ((SELECT relname FROM pg_catalog.pg_class WHERE oid = c.conrelid) IS NULL OR bim.parent_name = (SELECT relname FROM pg_catalog.pg_class WHERE oid = c.conrelid)) LIMIT 1) END, c.conname::text)::sys.sysname AS "CONSTRAINT_NAME",
 	    CAST(sys.tsql_get_constraintdef(c.oid) AS sys.nvarchar(4000)) AS "CHECK_CLAUSE"
 
     FROM sys.pg_namespace_ext nc LEFT OUTER JOIN sys.babelfish_namespace_ext extc ON nc.nspname = extc.nspname,
@@ -637,11 +659,42 @@ SELECT    CAST(tblcat AS sys.nvarchar(128)) AS "TABLE_CATALOG",
           CAST(colname AS sys.nvarchar(128)) AS "COLUMN_NAME",
           CAST(cstrcat AS sys.nvarchar(128)) AS "CONSTRAINT_CATALOG",
           CAST(cstrschema AS sys.nvarchar(128)) AS "CONSTRAINT_SCHEMA",
-          CAST(cstrname AS sys.nvarchar(128)) AS "CONSTRAINT_NAME"
+          CAST(COALESCE(
+				CASE WHEN octet_length(cstrname) >= 60 THEN
+					(SELECT pg_catalog.lower(m.original_identifier_name COLLATE "C")
+					 FROM sys.babelfish_identifier_mapping m
+					 WHERE m.truncated_identifier_name = cstrname
+						 AND m.nspname = cstrnspname
+						 AND m.pg_catalog_type = 'pg_constraint'::regclass::oid
+						 AND m.parent_name = phystblname
+					 LIMIT 1)
+				END,
+				cstrname::text) AS sys.nvarchar(128)) AS "CONSTRAINT_NAME"
 
 FROM (
         /* check constraints */
-   SELECT DISTINCT extr.orig_name, r.relname, r.relowner, a.attname, extc.orig_name, c.conname, nr.dbname, nc.dbname
+   SELECT DISTINCT extr.orig_name,
+          COALESCE(
+				CASE WHEN octet_length(r.relname) >= 60 THEN
+					(SELECT pg_catalog.lower(substring(opt, 23) COLLATE "C")
+					 FROM unnest(r.reloptions) AS opt
+					 WHERE opt LIKE 'bbf_original_rel_name=%'
+					 LIMIT 1)
+				END,
+				r.relname::text) AS relname,
+          r.relname AS physrelname,
+          r.relowner,
+          COALESCE(
+				CASE WHEN octet_length(a.attname) >= 60 THEN
+					(SELECT CASE WHEN a.attname = pg_catalog.lower(a.attname COLLATE "C")
+								THEN pg_catalog.lower(substring(opt, 19) COLLATE "C")
+								ELSE substring(opt, 19) END
+					 FROM unnest(a.attoptions) AS opt
+					 WHERE opt LIKE 'bbf_original_name=%'
+					 LIMIT 1)
+				END,
+				a.attname::text) AS attname,
+          extc.orig_name, c.conname, nr.dbname, nc.dbname, nc.nspname
      FROM sys.pg_namespace_ext nc LEFT OUTER JOIN sys.babelfish_namespace_ext extc ON nc.nspname = extc.nspname,
           sys.pg_namespace_ext nr LEFT OUTER JOIN sys.babelfish_namespace_ext extr ON nr.nspname = extr.nspname,
           pg_attribute a,
@@ -667,7 +720,28 @@ FROM (
        UNION ALL
 
         /* unique/primary key/foreign key constraints */
-   SELECT extr.orig_name, r.relname, r.relowner, a.attname, extc.orig_name, c.conname, nr.dbname, nc.dbname
+   SELECT extr.orig_name,
+          COALESCE(
+				CASE WHEN octet_length(r.relname) >= 60 THEN
+					(SELECT pg_catalog.lower(substring(opt, 23) COLLATE "C")
+					 FROM unnest(r.reloptions) AS opt
+					 WHERE opt LIKE 'bbf_original_rel_name=%'
+					 LIMIT 1)
+				END,
+				r.relname::text) AS relname,
+          r.relname AS physrelname,
+          r.relowner,
+          COALESCE(
+				CASE WHEN octet_length(a.attname) >= 60 THEN
+					(SELECT CASE WHEN a.attname = pg_catalog.lower(a.attname COLLATE "C")
+								THEN pg_catalog.lower(substring(opt, 19) COLLATE "C")
+								ELSE substring(opt, 19) END
+					 FROM unnest(a.attoptions) AS opt
+					 WHERE opt LIKE 'bbf_original_name=%'
+					 LIMIT 1)
+				END,
+				a.attname::text) AS attname,
+          extc.orig_name, c.conname, nr.dbname, nc.dbname, nc.nspname
      FROM sys.pg_namespace_ext nc LEFT OUTER JOIN sys.babelfish_namespace_ext extc ON nc.nspname = extc.nspname,
           sys.pg_namespace_ext nr LEFT OUTER JOIN sys.babelfish_namespace_ext extr ON nr.nspname = extr.nspname,
           pg_attribute a,
@@ -686,7 +760,7 @@ FROM (
 		OR has_table_privilege(r.oid, 'SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER')
 		OR has_any_column_privilege(r.oid, 'SELECT, INSERT, UPDATE, REFERENCES'))
 
-      ) AS x (tblschema, tblname, tblowner, colname, cstrschema, cstrname, tblcat, cstrcat);
+      ) AS x (tblschema, tblname, phystblname, tblowner, colname, cstrschema, cstrname, tblcat, cstrcat, cstrnspname);
 
 GRANT SELECT ON information_schema_tsql.CONSTRAINT_COLUMN_USAGE TO PUBLIC;
 
@@ -789,7 +863,6 @@ CREATE OR REPLACE VIEW information_schema_tsql.routines AS
 
        FROM sys.pg_namespace_ext nc LEFT JOIN sys.babelfish_namespace_ext ext ON nc.nspname = ext.nspname,
             pg_proc p inner join sys.schemas sch on sch.schema_id = p.pronamespace
-	    inner join sys.all_objects ao on ao.object_id = CAST(p.oid AS INT)
 		LEFT JOIN sys.babelfish_function_ext f ON p.proname = f.funcname AND sch.schema_id::regnamespace::name = f.nspname
 			AND sys.babelfish_get_pltsql_function_signature(p.oid) = f.funcsignature COLLATE "C",
             pg_language l,
@@ -816,14 +889,36 @@ CREATE OR REPLACE VIEW information_schema_tsql.routines AS
 	    AND p.prolang = l.oid
             AND p.prorettype = t.oid
             AND p.pronamespace = nc.oid
-	    AND CAST(ao.is_ms_shipped as INT) = 0;
+	    /*
+	     * Exclude shipped routines that live in user-visible schemas. This is the same
+	     * list sys.all_objects uses to compute is_ms_shipped for pg_proc rows, but
+	     * probing it directly avoids evaluating the whole sys.all_objects UNION ALL.
+	     */
+	    AND NOT EXISTS (SELECT 1 FROM sys.shipped_objects_not_in_sys nis
+	                    WHERE nis.name = p.proname AND nis.schemaid = p.pronamespace
+	                      AND nis.type = (CASE p.prokind
+	                                        WHEN 'p' THEN 'P'::char(2)
+	                                        WHEN 'a' THEN 'AF'::char(2)
+	                                        ELSE
+	                                          CASE
+	                                            WHEN t.typname = 'trigger'
+	                                              THEN 'TR'::char(2)
+	                                            WHEN p.proretset THEN
+	                                              CASE
+	                                                WHEN t.typtype = 'c'
+	                                                  THEN 'TF'::char(2)
+	                                                ELSE 'IF'::char(2)
+	                                              END
+	                                            ELSE 'FN'::char(2)
+	                                          END
+	                                      END));
 
 GRANT SELECT ON information_schema_tsql.routines TO PUBLIC;
 
 CREATE OR REPLACE VIEW information_schema_tsql.SEQUENCES AS
     SELECT CAST(nc.dbname AS sys.nvarchar(128)) AS "SEQUENCE_CATALOG",
             CAST(extc.orig_name AS sys.nvarchar(128)) AS "SEQUENCE_SCHEMA",
-            CAST(r.relname AS sys.nvarchar(128)) AS "SEQUENCE_NAME",
+            CAST(COALESCE(CASE WHEN pg_catalog.octet_length(r.relname) >= 60 THEN (SELECT pg_catalog.lower(bim.original_identifier_name COLLATE "C") FROM sys.babelfish_identifier_mapping bim WHERE bim.truncated_identifier_name = r.relname AND bim.nspname = nc.nspname AND bim.pg_catalog_type = 'pg_class'::regclass::oid AND bim.parent_name = '' LIMIT 1) END, r.relname::text) AS sys.nvarchar(128)) AS "SEQUENCE_NAME",
             CAST(CASE WHEN tsql_type_name = 'sysname' THEN sys.translate_pg_type_to_tsql(t.typbasetype) ELSE tsql_type_name END
                     AS sys.nvarchar(128))AS "DATA_TYPE",  -- numeric and decimal data types are converted into bigint which is due to Postgres inherent implementation
             CAST(information_schema_tsql._pgtsql_numeric_precision(tsql_type_name, t.oid, -1)
@@ -856,11 +951,29 @@ CREATE OR REPLACE VIEW information_schema_tsql.key_column_usage AS
 	SELECT
 		CAST(db_name AS sys.nvarchar(128)) AS "CONSTRAINT_CATALOG",
 		CAST(ext.orig_name AS sys.nvarchar(128)) AS "CONSTRAINT_SCHEMA",
-		CAST(c.conname AS sys.nvarchar(128)) AS "CONSTRAINT_NAME",
+		COALESCE(CASE WHEN pg_catalog.octet_length(c.conname) >= 60 THEN (SELECT pg_catalog.lower(bim.original_identifier_name COLLATE "C") FROM sys.babelfish_identifier_mapping bim WHERE bim.truncated_identifier_name = c.conname AND bim.nspname = nsp.nspname AND bim.pg_catalog_type = 'pg_constraint'::regclass::oid AND ((SELECT relname FROM pg_catalog.pg_class WHERE oid = c.conrelid) IS NULL OR bim.parent_name = (SELECT relname FROM pg_catalog.pg_class WHERE oid = c.conrelid)) LIMIT 1) END, c.conname::text)::sys.nvarchar(128) AS "CONSTRAINT_NAME",
 		CAST(db_name AS sys.nvarchar(128)) AS "TABLE_CATALOG",
 		CAST(ext.orig_name AS sys.nvarchar(128)) AS "TABLE_SCHEMA",
-		CAST(r.relname AS sys.nvarchar(128)) AS "TABLE_NAME",
-		CAST(a.attname AS sys.nvarchar(128)) AS "COLUMN_NAME",
+		CAST(COALESCE(
+				CASE WHEN octet_length(r.relname) >= 60 THEN
+					(SELECT pg_catalog.lower(substring(opt, 23) COLLATE "C")
+					 FROM unnest(r.reloptions) AS opt
+					 WHERE opt LIKE 'bbf_original_rel_name=%'
+					 LIMIT 1)
+				END,
+				r.relname::text) AS sys.nvarchar(128)) AS "TABLE_NAME",
+		CAST(COALESCE(
+			CASE WHEN pg_catalog.octet_length(a.attname) >= 60 THEN
+				(SELECT CASE
+				            WHEN a.attname = pg_catalog.lower(a.attname COLLATE "C")
+				                THEN pg_catalog.lower(pg_catalog.substring(opt, 19) COLLATE "C")
+				            ELSE pg_catalog.substring(opt, 19)
+				        END
+				 FROM pg_catalog.unnest(a.attoptions) opt
+				 WHERE opt LIKE 'bbf_original_name=%'
+				 LIMIT 1)
+			END,
+			a.attname::text) AS sys.nvarchar(128)) AS "COLUMN_NAME",
 		CAST(ord AS int) AS "ORDINAL_POSITION"	
 	FROM
 		pg_constraint c 
@@ -881,8 +994,9 @@ GRANT SELECT ON information_schema_tsql.key_column_usage TO PUBLIC;
  */
 CREATE OR REPLACE VIEW information_schema_tsql.schemata AS
 	SELECT CAST(sys.db_name() AS sys.sysname) AS "CATALOG_NAME",
-	CAST(CASE WHEN np.nspname LIKE PG_CATALOG.CONCAT(sys.db_name(),'%') THEN PG_CATALOG.RIGHT(np.nspname, LENGTH(np.nspname) - LENGTH(sys.db_name()) - 1)
-	     ELSE np.nspname END AS sys.nvarchar(128)) AS "SCHEMA_NAME",
+	CAST(CASE WHEN ext.orig_name IS NOT NULL THEN ext.orig_name::text
+	     WHEN np.nspname LIKE PG_CATALOG.CONCAT(sys.db_name(),'%') THEN PG_CATALOG.RIGHT(np.nspname, LENGTH(np.nspname) - LENGTH(sys.db_name()) - 1)
+	     ELSE np.nspname::text END AS sys.nvarchar(128)) AS "SCHEMA_NAME",
 	-- For system-defined schemas, schema-owner name will be same as schema_name
 	-- For user-defined schemas having default owner, schema-owner will be dbo
 	-- For user-defined schemas with explicit owners, rolname contains dbname followed

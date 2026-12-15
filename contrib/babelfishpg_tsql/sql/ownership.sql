@@ -15,25 +15,6 @@ CREATE TABLE sys.babelfish_sysdatabases (
 
 GRANT SELECT on sys.babelfish_sysdatabases TO PUBLIC;
 
--- BABEL-5975: helper to resolve the original (case/length preserved) database
--- name from a physical (downcased and, for long names, MD5-truncated) name as
--- stored in sys.babelfish_sysdatabases.name. The catalog lookup is only
--- performed for names at or beyond the truncation threshold (60); shorter names
--- already match their physical form and are returned as-is.
-CREATE OR REPLACE FUNCTION sys.bbf_get_original_db_name(physical_db_name sys.sysname)
-RETURNS sys.sysname
-LANGUAGE SQL
-STABLE
-PARALLEL SAFE
-RETURN COALESCE(
-    CASE WHEN octet_length(physical_db_name) >= 60 THEN
-        (SELECT orig_name
-         FROM sys.babelfish_sysdatabases
-         WHERE name COLLATE database_default = physical_db_name
-         LIMIT 1)
-    END,
-    physical_db_name);
-
 -- BABELFISH_SCHEMA_PERMISSIONS
 -- This catalog is implemented specially to support GRANT/REVOKE .. ON SCHEMA ..
 -- Please avoid using this catalog anywhere else.
@@ -71,26 +52,6 @@ GRANT SELECT ON sys.babelfish_function_ext TO PUBLIC;
 
 SELECT pg_catalog.pg_extension_config_dump('sys.babelfish_function_ext', '');
 
--- Helper for extracting a procedure/function original (untruncated,
--- case-preserved) name from sys.babelfish_function_ext. Only looks up the
--- catalog when the physical proname is potentially truncated (>= 60 bytes),
--- otherwise returns the physical name as-is. Defined here, immediately after
--- sys.babelfish_function_ext, because its body references that table.
-CREATE OR REPLACE FUNCTION sys.bbf_get_func_original_name(func_proname name, func_nspname name)
-RETURNS text
-LANGUAGE SQL
-STABLE
-PARALLEL SAFE
-RETURN COALESCE(
-    CASE WHEN octet_length(func_proname) >= 60 THEN
-        (SELECT f.orig_name
-         FROM sys.babelfish_function_ext f
-         WHERE f.funcname = func_proname
-           AND f.nspname = func_nspname
-         LIMIT 1)
-    END,
-    func_proname::text);
-
 -- BABELFISH_NAMESPACE_EXT
 CREATE TABLE sys.babelfish_namespace_ext (
     nspname NAME NOT NULL,
@@ -100,6 +61,66 @@ CREATE TABLE sys.babelfish_namespace_ext (
     PRIMARY KEY (nspname)
 );
 GRANT SELECT ON sys.babelfish_namespace_ext TO PUBLIC;
+
+-- BABELFISH_IDENTIFIER_MAPPING
+--
+-- Stores the original (untruncated) T-SQL identifier for database objects whose
+-- PostgreSQL name had to be truncated to fit the 63-byte NAMEDATALEN limit.
+-- SQL Server allows identifiers up to 128 bytes (sysname); when a T-SQL name
+-- exceeds the PG limit its physical name is rewritten (truncated with a hash
+-- suffix), which would otherwise surface to users through the sys.* catalog
+-- views and sp_rename. Rows here let those code paths resolve the physical
+-- (truncated) name back to the name the user originally typed.
+--
+-- Scope: this catalog stores mappings ONLY for the following object classes
+-- (identified by the pg_catalog_type column):
+--   * Constraints              (pg_constraint) - PRIMARY KEY, FOREIGN KEY,
+--                                                CHECK, UNIQUE and DEFAULT
+--   * Sequences                (pg_class)
+--   * User-defined types        (pg_type)      - CREATE TYPE ... FROM ...
+--   * Procedure/function params (pg_proc)
+--
+-- Other long-identifier object classes are intentionally NOT stored here; they
+-- keep their original names through separate, pre-existing mechanisms:
+--   * Tables/relations and columns -> bbf_original_rel_name reloption and
+--                                     bbf_original_name attoption
+--   * Databases, schemas, logins/roles, procedures/functions (the routine
+--     name itself) -> their own dedicated extension catalogs
+--                     (e.g. sys.babelfish_authid_login_ext).
+-- Any new object class that needs long-name support should either reuse one of
+-- those mechanisms or be added here with a new pg_catalog_type value.
+--
+-- Columns:
+--   nspname                   - physical namespace (<dbname>_<schema>) the
+--                               object lives in; disambiguates same-named
+--                               objects across schemas/databases.
+--   pg_catalog_type           - OID of the PG catalog the object belongs to:
+--                               pg_constraint (constraints), pg_class
+--                               (sequences), pg_type (types), pg_proc
+--                               (parameters). Lets one table serve every
+--                               supported object class.
+--   truncated_identifier_name - the physical PG name (the lookup key).
+--   original_identifier_name  - the original full-length T-SQL name to display.
+--   parent_name               - physical name of the owning object (table for
+--                               a constraint, procedure/function for a
+--                               parameter); '' for objects that are unique
+--                               within their namespace (sequences, types).
+--                               Disambiguates child names that are only unique
+--                               within a parent.
+--
+-- The catalog is dumped/restored via pg_extension_config_dump below, so the
+-- object-creation hooks must not re-insert rows during a dump-restore replay.
+CREATE TABLE sys.babelfish_identifier_mapping (
+	nspname NAME NOT NULL,
+	pg_catalog_type OID NOT NULL,
+	truncated_identifier_name NAME NOT NULL,
+	original_identifier_name sys.NVARCHAR(128) NOT NULL COLLATE sys.database_default,
+	parent_name NAME NOT NULL DEFAULT '',
+	PRIMARY KEY (nspname, pg_catalog_type, parent_name, truncated_identifier_name)
+);
+GRANT SELECT ON sys.babelfish_identifier_mapping TO PUBLIC;
+SELECT pg_catalog.pg_extension_config_dump('sys.babelfish_identifier_mapping', '');
+
 
 -- SYSDATABASES
 CREATE OR REPLACE VIEW sys.sysdatabases AS
@@ -241,13 +262,13 @@ DECLARE
 	error_msg text;
 BEGIN
 	FOR babelfish_catalog IN (
-		SELECT relname as name from pg_class t 
-		INNER JOIN pg_namespace n on n.oid = t.relnamespace
-		WHERE t.relkind = 'r' and n.nspname = schema_name
+		SELECT relname as name FROM pg_catalog.pg_class t 
+		INNER JOIN pg_catalog.pg_namespace n ON n.oid = t.relnamespace
+		WHERE t.relkind = 'r' AND n.nspname = schema_name
 		)
 	LOOP
 		BEGIN
-			EXECUTE format('ANALYZE %I.%I', schema_name, babelfish_catalog.name);
+			EXECUTE pg_catalog.format('ANALYZE %I.%I', schema_name, babelfish_catalog.name);
 		EXCEPTION WHEN OTHERS THEN
 			GET STACKED DIAGNOSTICS error_msg = MESSAGE_TEXT;
 			RAISE WARNING 'ANALYZE for babelfish catalog %.% failed with error: %s', schema_name, babelfish_catalog.name, error_msg;
@@ -278,9 +299,9 @@ BEGIN
 	-- check reserved roles
 	FOREACH role_name IN ARRAY reserved_roles LOOP
 	BEGIN
-		SELECT oid INTO user_id FROM pg_roles WHERE rolname = role_name;
+		SELECT oid INTO user_id FROM pg_catalog.pg_roles WHERE rolname = role_name;
 		IF user_id > 0 THEN
-			SELECT datname INTO db_name FROM pg_shdepend AS s INNER JOIN pg_database AS d ON s.dbid = d.oid WHERE s.refobjid = user_id;
+			SELECT datname INTO db_name FROM pg_catalog.pg_shdepend AS s INNER JOIN pg_catalog.pg_database AS d ON s.dbid = d.oid WHERE s.refobjid = user_id;
 			IF db_name IS NOT NULL THEN
 				RAISE E'Could not initialize babelfish in current database: Reserved role % used in database %.\nIf babelfish was initialized in %, please remove babelfish and try again.', role_name, db_name, db_name;
 			ELSE
@@ -290,25 +311,25 @@ BEGIN
 	END;
 	END LOOP;
 
-	SELECT pg_get_userbyid(datdba) INTO dba_name FROM pg_database WHERE datname = CURRENT_DATABASE();
+	SELECT pg_catalog.pg_get_userbyid(datdba) INTO dba_name FROM pg_catalog.pg_database WHERE datname = pg_catalog.current_database();
 	IF sa_name <> dba_name THEN
 		RAISE E'Could not initialize babelfish with given role name: % is not the DB owner of current database.', sa_name;
 	END IF;
 
-	EXECUTE format('CREATE ROLE securityadmin CREATEROLE INHERIT PASSWORD NULL');
-	EXECUTE format('CREATE ROLE dbcreator CREATEDB INHERIT PASSWORD NULL');
-	EXECUTE format('CREATE ROLE bbf_role_admin CREATEDB CREATEROLE INHERIT PASSWORD NULL');
-	EXECUTE format('GRANT CREATE ON DATABASE %s TO bbf_role_admin', CURRENT_DATABASE());
-	EXECUTE format('GRANT %I to bbf_role_admin WITH ADMIN TRUE;', sa_name);
-	EXECUTE format('CREATE ROLE sysadmin CREATEDB CREATEROLE INHERIT ROLE %I', sa_name);
-	EXECUTE format('GRANT sysadmin TO bbf_role_admin WITH ADMIN TRUE');
-	EXECUTE format('GRANT securityadmin TO bbf_role_admin WITH ADMIN TRUE');
-	EXECUTE format('GRANT dbcreator TO bbf_role_admin WITH ADMIN TRUE');
-	EXECUTE format('GRANT USAGE, SELECT ON SEQUENCE sys.babelfish_partition_function_seq TO sysadmin WITH GRANT OPTION');
-	EXECUTE format('GRANT USAGE, SELECT ON SEQUENCE sys.babelfish_partition_scheme_seq TO sysadmin WITH GRANT OPTION');
-	EXECUTE format('GRANT USAGE, SELECT ON SEQUENCE sys.babelfish_db_seq TO sysadmin WITH GRANT OPTION');
-	EXECUTE format('GRANT CREATE, CONNECT, TEMPORARY ON DATABASE %s TO sysadmin WITH GRANT OPTION', CURRENT_DATABASE());
-	EXECUTE format('ALTER DATABASE %s SET babelfishpg_tsql.enable_ownership_structure = true', CURRENT_DATABASE());
+	EXECUTE pg_catalog.format('CREATE ROLE securityadmin CREATEROLE INHERIT PASSWORD NULL');
+	EXECUTE pg_catalog.format('CREATE ROLE dbcreator CREATEDB INHERIT PASSWORD NULL');
+	EXECUTE pg_catalog.format('CREATE ROLE bbf_role_admin CREATEDB CREATEROLE INHERIT PASSWORD NULL');
+	EXECUTE pg_catalog.format('GRANT CREATE ON DATABASE %s TO bbf_role_admin', pg_catalog.current_database());
+	EXECUTE pg_catalog.format('GRANT %I to bbf_role_admin WITH ADMIN TRUE;', sa_name);
+	EXECUTE pg_catalog.format('CREATE ROLE sysadmin CREATEDB CREATEROLE INHERIT ROLE %I', sa_name);
+	EXECUTE pg_catalog.format('GRANT sysadmin TO bbf_role_admin WITH ADMIN TRUE');
+	EXECUTE pg_catalog.format('GRANT securityadmin TO bbf_role_admin WITH ADMIN TRUE');
+	EXECUTE pg_catalog.format('GRANT dbcreator TO bbf_role_admin WITH ADMIN TRUE');
+	EXECUTE pg_catalog.format('GRANT USAGE, SELECT ON SEQUENCE sys.babelfish_partition_function_seq TO sysadmin WITH GRANT OPTION');
+	EXECUTE pg_catalog.format('GRANT USAGE, SELECT ON SEQUENCE sys.babelfish_partition_scheme_seq TO sysadmin WITH GRANT OPTION');
+	EXECUTE pg_catalog.format('GRANT USAGE, SELECT ON SEQUENCE sys.babelfish_db_seq TO sysadmin WITH GRANT OPTION');
+	EXECUTE pg_catalog.format('GRANT CREATE, CONNECT, TEMPORARY ON DATABASE %s TO sysadmin WITH GRANT OPTION', pg_catalog.current_database());
+	EXECUTE pg_catalog.format('ALTER DATABASE %s SET babelfishpg_tsql.enable_ownership_structure = true', pg_catalog.current_database());
 	EXECUTE 'SET babelfishpg_tsql.enable_ownership_structure = true';
 	CALL sys.babel_initialize_logins(sa_name);
 	CALL sys.babel_initialize_logins('sysadmin');
@@ -328,7 +349,7 @@ AS $$
 BEGIN
 	CALL sys.babel_drop_all_dbs();
 	CALL sys.babel_drop_all_logins();
-	EXECUTE format('ALTER DATABASE %s SET babelfishpg_tsql.enable_ownership_structure = false', CURRENT_DATABASE());
+	EXECUTE pg_catalog.format('ALTER DATABASE %s SET babelfishpg_tsql.enable_ownership_structure = false', pg_catalog.current_database());
 	EXECUTE 'ALTER SEQUENCE sys.babelfish_db_seq RESTART';
 	EXECUTE 'ALTER SEQUENCE sys.babelfish_partition_function_seq RESTART';
 	EXECUTE 'ALTER SEQUENCE sys.babelfish_partition_scheme_seq RESTART';
@@ -379,7 +400,14 @@ CAST(
 CAST(Ext.is_disabled AS INT) AS is_disabled,
 CAST(Ext.create_date AS SYS.DATETIME) AS create_date,
 CAST(Ext.modify_date AS SYS.DATETIME) AS modify_date,
-CAST(CASE WHEN Ext.type = 'R' THEN NULL ELSE sys.bbf_get_original_db_name(Ext.default_database_name) END AS SYS.SYSNAME) AS default_database_name,
+CAST(CASE WHEN Ext.type = 'R' THEN NULL ELSE COALESCE(
+    CASE WHEN pg_catalog.octet_length(Ext.default_database_name) >= 60 THEN
+        (SELECT pg_catalog.lower(orig_name COLLATE "C") COLLATE database_default
+         FROM sys.babelfish_sysdatabases
+         WHERE name COLLATE database_default = Ext.default_database_name
+         LIMIT 1)
+    END,
+    Ext.default_database_name) END AS SYS.SYSNAME) AS default_database_name,
 CAST(Ext.default_language_name AS SYS.SYSNAME) AS default_language_name,
 CAST(CASE WHEN Ext.type = 'R' THEN NULL ELSE Ext.credential_id END AS INT) AS credential_id,
 CAST(CASE WHEN Ext.type = 'R' THEN 1 ELSE Ext.owning_principal_id END AS INT) AS owning_principal_id,
@@ -470,7 +498,15 @@ CAST(
     ELSE NULL
   END
   AS SYS.NVARCHAR(60)) AS type_desc,
-CAST(Ext.default_schema_name AS SYS.SYSNAME) AS default_schema_name,
+CAST(COALESCE(
+    CASE WHEN pg_catalog.octet_length(Ext.default_schema_name) >= 60 THEN
+        (SELECT pg_catalog.lower(ne.orig_name COLLATE "C")
+         FROM sys.babelfish_namespace_ext ne
+         WHERE ne.dbid = Db.dbid
+           AND sys.babelfish_truncate_identifier(pg_catalog.lower(ne.orig_name COLLATE "C")) = Ext.default_schema_name COLLATE "C"
+         LIMIT 1)
+    END,
+    Ext.default_schema_name) AS SYS.SYSNAME) AS default_schema_name,
 CAST(Ext.create_date AS SYS.DATETIME) AS create_date,
 CAST(Ext.modify_date AS SYS.DATETIME) AS modify_date,
 CAST(Ext.owning_principal_id AS INT) AS owning_principal_id,

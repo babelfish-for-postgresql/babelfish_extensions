@@ -96,6 +96,12 @@ Oid			bbf_function_ext_oid;
 Oid			bbf_function_ext_idx_oid;
 
 /*****************************************
+ *			TRUNCATED_IDENTIFIER
+ *****************************************/
+Oid			bbf_ident_mapping_oid;
+Oid			bbf_ident_mapping_idx_oid;
+
+/*****************************************
  *			SCHEMA
  *****************************************/
 Oid			bbf_schema_perms_oid;
@@ -235,6 +241,10 @@ init_catalog(PG_FUNCTION_ARGS)
 	bbf_function_ext_oid = get_relname_relid(BBF_FUNCTION_EXT_TABLE_NAME, sys_schema_oid);
 	bbf_function_ext_idx_oid = get_relname_relid(BBF_FUNCTION_EXT_IDX_NAME, sys_schema_oid);
 
+	/* bbf_ident_mapping */
+	bbf_ident_mapping_oid = get_relname_relid(BBF_IDENT_MAPPING_TABLE_NAME, sys_schema_oid);
+	bbf_ident_mapping_idx_oid = get_relname_relid(BBF_IDENT_MAPPING_IDX_NAME, sys_schema_oid);
+
 	/* user ext */
 	bbf_authid_user_ext_oid = get_relname_relid(BBF_AUTHID_USER_EXT_TABLE_NAME,
 												sys_schema_oid);
@@ -343,7 +353,7 @@ IsPLtsqlExtendedCatalog(Oid relationId)
 		relationId == bbf_syslanguages_oid || relationId == bbf_service_settings_oid ||
 		relationId == spt_datatype_info_table_oid || relationId == bbf_versions_oid ||
 		relationId == bbf_partition_function_oid || relationId == bbf_partition_scheme_oid ||
-		relationId == bbf_partition_depend_oid))
+		relationId == bbf_partition_depend_oid || relationId == bbf_ident_mapping_oid))
 		return true;
 	if (PrevIsExtendedCatalogHook)
 		return (*PrevIsExtendedCatalogHook) (relationId);
@@ -2036,6 +2046,7 @@ bool		return_consistency = false;
 
 /* Core function declaration */
 static void metadata_inconsistency_check(Tuplestorestate *res_tupstore, TupleDesc res_tupdesc);
+static void exec_rename_db_util(char *old_db_name, char *new_db_name, bool is_schema);
 
 /* Value function declaration */
 static Datum get_master(HeapTuple tuple, TupleDesc dsc);
@@ -3460,10 +3471,17 @@ rename_update_bbf_catalog(RenameStmt *stmt)
 			rename_object_update_bbf_schema_permission_catalog(stmt, stmt->renameType);
 			break;
 		case OBJECT_SEQUENCE:
+			/*
+			 * babelfish_identifier_mapping maintenance for SEQUENCE/TYPE rename
+			 * (delete old + insert new, keyed on the physical schema) is done
+			 * in sp_rename_internal where the physical schema is resolved once,
+			 * so nothing to do here.
+			 */
 			break;
 		case OBJECT_TRIGGER:
 			break;
 		case OBJECT_TYPE:
+			/* See OBJECT_SEQUENCE: handled in sp_rename_internal. */
 			break;
 		case OBJECT_COLUMN:
 			break;
@@ -4973,6 +4991,14 @@ update_babelfish_authid_user_ext_rename_db(
 	HeapTuple		new_tuple, old_tuple;
 	SysScanDesc		tblscan;
 	List *list_of_roles_to_rename = NIL;
+
+	/*
+	 * db_owner and dbo of the database being renamed (still under the old
+	 * name at this point). Used to gate renaming of the per-user internal
+	 * object-owner (_bbfobj) role for db_owner members (BABEL-7154).
+	 */
+	Oid		db_owner_oid = get_role_oid(get_db_owner_name(old_db_name), true);
+	Oid		dbo_oid = get_role_oid(get_dbo_role_name(old_db_name), true);
 		
 	Datum		values[BBF_AUTHID_USER_EXT_NUM_COLS];
 	bool		nulls[BBF_AUTHID_USER_EXT_NUM_COLS];
@@ -5028,6 +5054,41 @@ update_babelfish_authid_user_ext_rename_db(
 
 		CatalogTupleUpdate(bbf_authid_user_ext_rel, &new_tuple->t_self, new_tuple);
 		heap_freetuple(new_tuple);
+
+		/*
+		 * BABEL-7154: BABEL-4899 introduced a per-user internal object-owner
+		 * role named get_obj_role(<physical_user>) = <db>_<user>_bbfobj for
+		 * members of the db_owner fixed database role. This role is a plain PG
+		 * role and is not tracked in babelfish_authid_user_ext, so the catalog
+		 * scan above does not rename it. Rename it here, gated by the same
+		 * db_owner-membership check used elsewhere (e.g. get_authid_user_ext_db_users),
+		 * so that a subsequent DROP DATABASE, which rebuilds the name from the
+		 * renamed catalog rolname via get_obj_role(), can find it.
+		 */
+		{
+			char   *old_phys_name = get_physical_user_name((char *) old_db_name, role_name, true, true);
+			Oid		user_oid = get_role_oid(old_phys_name, true);
+
+			if (OidIsValid(user_oid) &&
+				OidIsValid(db_owner_oid) &&
+				is_member_of_role(user_oid, db_owner_oid) &&
+				user_oid != dbo_oid &&
+				user_oid != db_owner_oid)
+			{
+				char   *new_phys_name = get_physical_user_name((char *) new_db_name, role_name, true, true);
+				char   *old_obj_role = get_obj_role(old_phys_name);
+				char   *new_obj_role = get_obj_role(new_phys_name);
+
+				if (OidIsValid(get_role_oid(old_obj_role, true)))
+					exec_rename_db_util(old_obj_role, new_obj_role, false);
+
+				pfree(new_phys_name);
+				pfree(old_obj_role);
+				pfree(new_obj_role);
+			}
+			pfree(old_phys_name);
+		}
+
 		if (role_name)
 			pfree(role_name);
 	}
@@ -5283,6 +5344,7 @@ rename_tsql_db(char *old_db_name, char *new_db_name, char *orig_new_db_name)
 				char *new_schema_name = get_physical_schema_name(new_db_name, sch);
 
 				exec_rename_db_util(old_schema_name, new_schema_name, true);
+				update_bbf_ident_mapping_nspname(old_schema_name, new_schema_name);
 			}
 		}
 

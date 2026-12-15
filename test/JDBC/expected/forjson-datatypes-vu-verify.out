@@ -133,3 +133,37 @@ nvarchar
 [{}]
 ~~END~~
 
+
+-- NULL money and smallmoney with INCLUDE_NULL_VALUES
+CREATE TABLE #forjson_datatypes_null_money (id int, amoney money, asmallmoney smallmoney)
+INSERT INTO #forjson_datatypes_null_money VALUES (1, NULL, NULL), (2, 1.50, 2.75)
+GO
+~~ROW COUNT: 2~~
+
+
+SELECT * FROM #forjson_datatypes_null_money ORDER BY id FOR JSON PATH, INCLUDE_NULL_VALUES
+GO
+~~START~~
+nvarchar
+[{"id": 1, "amoney": null, "asmallmoney": null}, {"id": 2, "amoney": 1.5000, "asmallmoney": 2.7500}]
+~~END~~
+
+
+SELECT * FROM #forjson_datatypes_null_money ORDER BY id FOR JSON AUTO, INCLUDE_NULL_VALUES
+GO
+~~START~~
+nvarchar
+[{"id": 1, "amoney": null, "asmallmoney": null}, {"id": 2, "amoney": 1.5000, "asmallmoney": 2.7500}]
+~~END~~
+
+
+SELECT (SELECT CAST(NULL AS smallmoney) AS asmallmoney FOR JSON PATH, INCLUDE_NULL_VALUES) AS c1
+GO
+~~START~~
+nvarchar
+[{"asmallmoney": null}]
+~~END~~
+
+
+DROP TABLE #forjson_datatypes_null_money
+GO

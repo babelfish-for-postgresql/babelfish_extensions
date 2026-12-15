@@ -303,6 +303,7 @@ bool TEST_persist_temp_oid_buffer_start_disable_catalog_update = false;
 static void pltsql_GetNewObjectId(VariableCache variableCache);
 static Oid  pltsql_GetNewTempObjectId(void);
 static Oid 	pltsql_GetNewTempOidWithIndex(Relation relation, Oid indexId, AttrNumber oidcolumn);
+static XLogRecPtr pltsql_GetNextAttributeVersion(char relpersistence);
 static bool set_and_persist_temp_oid_buffer_start(Oid new_oid);
 static bool pltsql_is_local_only_inval_msg(const SharedInvalidationMessage *msg);
 static EphemeralNamedRelation find_object_in_enr(Oid catalog_oid, Oid object_id, QueryEnvironment *qe);
@@ -348,6 +349,7 @@ static ExecutorEnd_hook_type prev_ExecutorEnd = NULL;
 static GetNewObjectId_hook_type prev_GetNewObjectId_hook = NULL;
 static GetNewTempObjectId_hook_type prev_GetNewTempObjectId_hook = NULL;
 static GetNewTempOidWithIndex_hook_type prev_GetNewTempOidWithIndex_hook = NULL;
+static GetNextAttributeVersion_hook_type prev_GetNextAttributeVersion_hook = NULL;
 static pltsql_is_local_only_inval_msg_hook_type prev_pltsql_is_local_only_inval_msg_hook = NULL;
 static find_object_in_enr_hook_type prev_find_object_in_enr_hook = NULL;
 static is_enr_to_sys_object_dependency_hook_type prev_is_enr_to_sys_object_dependency_hook = NULL;
@@ -363,6 +365,7 @@ static exprTypmod_hook_type prev_exprTypmod_hook = NULL;
 static post_transform_expr_recurse_hook_type prev_post_transform_expr_recurse_hook = NULL;
 static pre_transform_openxml_columns_hook_type prev_pre_transform_openxml_columns_hook = NULL;
 static print_pltsql_function_arguments_hook_type prev_print_pltsql_function_arguments_hook = NULL;
+static pltsql_substitute_simple_column_names_hook_type prev_pltsql_substitute_simple_column_names_hook = NULL;
 static planner_hook_type prev_planner_hook = NULL;
 static transform_check_constraint_expr_hook_type prev_transform_check_constraint_expr_hook = NULL;
 static validate_var_datatype_scale_hook_type prev_validate_var_datatype_scale_hook = NULL;
@@ -500,6 +503,9 @@ InstallExtendedHooks(void)
 	prev_GetNewTempOidWithIndex_hook = GetNewTempOidWithIndex_hook;
 	GetNewTempOidWithIndex_hook = pltsql_GetNewTempOidWithIndex;
 
+	prev_GetNextAttributeVersion_hook = GetNextAttributeVersion_hook;
+	GetNextAttributeVersion_hook = pltsql_GetNextAttributeVersion;
+
 	prev_pltsql_is_local_only_inval_msg_hook = pltsql_is_local_only_inval_msg_hook;
 	pltsql_is_local_only_inval_msg_hook = pltsql_is_local_only_inval_msg;
 
@@ -550,6 +556,9 @@ InstallExtendedHooks(void)
 
 	prev_print_pltsql_function_arguments_hook = print_pltsql_function_arguments_hook;
 	print_pltsql_function_arguments_hook = print_pltsql_function_arguments;
+
+	prev_pltsql_substitute_simple_column_names_hook = pltsql_substitute_simple_column_names_hook;
+	pltsql_substitute_simple_column_names_hook = pltsql_substitute_computed_column_names;
 
 	prev_planner_hook = planner_hook;
 	planner_hook = pltsql_planner_hook;
@@ -711,6 +720,7 @@ UninstallExtendedHooks(void)
 	GetNewObjectId_hook = prev_GetNewObjectId_hook;
 	GetNewTempObjectId_hook = prev_GetNewTempObjectId_hook;
 	GetNewTempOidWithIndex_hook = prev_GetNewTempOidWithIndex_hook;
+	GetNextAttributeVersion_hook = prev_GetNextAttributeVersion_hook;
 	find_object_in_enr_hook = prev_find_object_in_enr_hook;
 	is_enr_to_sys_object_dependency_hook = prev_is_enr_to_sys_object_dependency_hook;
 	inherit_view_constraints_from_table_hook = prev_inherit_view_constraints_from_table;
@@ -725,6 +735,7 @@ UninstallExtendedHooks(void)
 	post_transform_expr_recurse_hook = prev_post_transform_expr_recurse_hook;
 	pre_transform_openxml_columns_hook = prev_pre_transform_openxml_columns_hook;
 	print_pltsql_function_arguments_hook = prev_print_pltsql_function_arguments_hook;
+	pltsql_substitute_simple_column_names_hook = prev_pltsql_substitute_simple_column_names_hook;
 	planner_hook = prev_planner_hook;
 	transform_check_constraint_expr_hook = prev_transform_check_constraint_expr_hook;
 	validate_var_datatype_scale_hook = prev_validate_var_datatype_scale_hook;
@@ -1158,6 +1169,36 @@ pltsql_GetNewTempOidWithIndex(Relation relation, Oid indexId, AttrNumber oidcolu
 	return newOid;
 }
 
+/*
+ * Supply the attribute version for a T-SQL temp table or table variable.
+ *
+ * The engine's own source cannot serve these relations on either node type.
+ * On a read replica it is not available at all: no LSN is allocated there, so
+ * asking for one aborts the backend. On a writer it is available but does not
+ * advance for them, because their catalog rows live in session memory and are
+ * never WAL-logged; two temp DDLs with no WAL in between would be handed the
+ * same version and fail the monotonicity check.
+ *
+ * Such a relation, its rowtype and every datum of that rowtype belong to one
+ * session and die with it. So a counter private to the backend gives all the
+ * guarantees versions need: it never repeats, it only grows (a rollback does
+ * not reset it, which is what keeps a datum left over from a dropped relation
+ * that reused a rowtype OID detectable), and its values are never compared
+ * with versions from another backend.
+ *
+ * Any other relation is the engine's to version, so decline those.
+ */
+static XLogRecPtr
+pltsql_GetNextAttributeVersion(char relpersistence)
+{
+	static XLogRecPtr tsql_temp_attversion = InvalidXLogRecPtr;
+
+	if (!IsTsqlTempTable(relpersistence))
+		return InvalidXLogRecPtr;
+
+	return ++tsql_temp_attversion;
+}
+
 static AclResult
 pltsql_ExecFuncProc_AclCheck(Oid funcid, Expr *expr)
 {
@@ -1215,9 +1256,11 @@ pltsql_ExecFuncProc_AclCheck(Oid funcid, Expr *expr)
 	return object_aclcheck(ProcedureRelationId, funcid, userid, ACL_EXECUTE);
 }
 
+typedef bool (*plan_tree_walker_callback) (Plan *plan, void *context);
+
 typedef struct WalkSubplanContext
 {
-	bool (*plan_walker) ();
+	plan_tree_walker_callback plan_walker;
 	void *plan_context;
 	List *allplans;
 } WalkSubplanContext;
@@ -1235,7 +1278,7 @@ static bool expr_walk_subplan(Node *node, void *context)
 }
 
 static bool
-plan_walk_members(List *plans, bool (*walker) (), void *context)
+plan_walk_members(List *plans, plan_tree_walker_callback walker, void *context)
 {
 	ListCell   *l;
 	foreach(l, plans)
@@ -1249,8 +1292,8 @@ plan_walk_members(List *plans, bool (*walker) (), void *context)
 
 static bool
 plan_walk_subplans(List *plans, List *allplans,
-						bool (*walker) (),
-						void *context)
+				   plan_tree_walker_callback walker,
+				   void *context)
 {
 	ListCell   *lc;
 
@@ -1268,7 +1311,7 @@ plan_walk_subplans(List *plans, List *allplans,
 }
 
 static bool
-plan_tree_walker(Plan *plan, List *allplans, bool (*walker) (), void *context)
+plan_tree_walker(Plan *plan, List *allplans, plan_tree_walker_callback walker, void *context)
 {
 	struct WalkSubplanContext sc = { walker, context, allplans };
 
@@ -1401,8 +1444,10 @@ replace_params_mutator(Node *node, ParamReplaceContext *context)
  * Recursively walk the plan tree and replace params in quals.
  */
 static bool
-replace_params_in_plan_tree(Plan *plan, ParamReplaceContext *context)
+replace_params_in_plan_tree(Plan *plan, void *arg)
 {
+	ParamReplaceContext *context = (ParamReplaceContext *) arg;
+
 	if (plan == NULL)
 		return false;
 
@@ -1923,6 +1968,15 @@ output_update_self_join_transformation(ParseState *pstate, UpdateStmt *stmt, Que
 		from_table->alias = makeAlias("deleted", NIL);
 		stmt->fromClause = list_make1(from_table);
 		transformFromClause(pstate, stmt->fromClause);
+
+		/*
+		 * Hide unqualified columns on the "deleted" alias so that bare column
+		 * names in the OUTPUT clause resolve to the UPDATE target rather than
+		 * the alias.  transformFromClause appended "deleted" as the only FROM
+		 * entry so llast() is guaranteed to refer to it.  Qualified references
+		 * like DELETED.col and INSERTED.col still resolve correctly.
+		 */
+		((ParseNamespaceItem *) llast(pstate->p_namespace))->p_cols_visible = false;
 
 		/* Create the self-join condition based on ctid */
 		l_expr = makeNode(ColumnRef);
@@ -2454,13 +2508,18 @@ pltsql_post_transform_column_definition(ParseState *pstate, RangeVar *relation, 
 
 	AlterTableStmt *stmt;
 	AlterTableCmd *cmd;
+	char	   *original_name;
+	const char *column_name_start;
+
+	if (column->location < 0)
+		return;
 
 	/*
 	 * To get original column name, utilize location of ColumnDef and query
 	 * string.
 	 */
-	const char *column_name_start = pstate->p_sourcetext + column->location;
-	char	   *original_name = extract_identifier(column_name_start, NULL);
+	column_name_start = pstate->p_sourcetext + column->location;
+	original_name = extract_identifier(column_name_start, NULL);
 
 	if (original_name == NULL)
 		ereport(ERROR,
@@ -4554,8 +4613,14 @@ pltsql_store_func_default_positions(ObjectAddress address, List *parameters, con
 				   form_proctup->pronargs * sizeof(Oid));
 		}
 
-		/* Look up the compiled function in the hash table */
+		/*
+		 * Look up the compiled function in the hash table. Without a body
+		 * check (check_function_bodies off) the entry can still hold the
+		 * previous definition; do not store its parse tree.
+		 */
 		function = pltsql_HashTableLookup(&hashkey);
+		if (function && !pltsql_function_matches_proctup(function, proctup))
+			function = NULL;
 
 		pltsql_fill_antlr_parse_cache_columns(function,
 											  new_record, new_record_nulls, new_record_replaces);
@@ -4576,6 +4641,43 @@ pltsql_store_func_default_positions(ObjectAddress address, List *parameters, con
 								new_record, new_record_nulls);
 
 		CatalogTupleInsert(bbf_function_ext_rel, tuple);
+	}
+
+	/* Store long parameter names in babelfish_identifier_mapping */
+	if (queryString && physical_schemaname)
+	{
+		foreach(x, parameters)
+		{
+			FunctionParameter *fp = (FunctionParameter *) lfirst(x);
+
+			/*
+			 * Only parameters whose physical name may have been truncated
+			 * need a mapping entry. Gate on the truncated-name length before
+			 * doing the (more expensive) source-text extraction. A multibyte
+			 * name can truncate to fewer than NAMEDATALEN-1 bytes on a
+			 * character boundary, so use BBF_ORIGINAL_NAME_LOOKUP_THRESHOLD to
+			 * match the lookup threshold in
+			 * sys.bbf_get_original_identifier_name (octet_length >= 60);
+			 * insert_bbf_ident_mapping makes the final store/skip decision
+			 * based on the original name's length.
+			 */
+			if (fp->name && fp->location >= 0 &&
+				(size_t) fp->location < strlen(queryString) &&
+				strlen(fp->name) >= BBF_ORIGINAL_NAME_LOOKUP_THRESHOLD)
+			{
+				const char *param_start = queryString + fp->location;
+				char *orig_param = extract_identifier(param_start, NULL);
+
+				if (orig_param)
+				{
+					insert_bbf_ident_mapping(fp->name, orig_param,
+											 physical_schemaname,
+											 BBF_IDENT_PARAMETER,
+											 NameStr(form_proctup->proname));
+					pfree(orig_param);
+				}
+			}
+		}
 	}
 
 	pfree(func_signature);
@@ -5104,6 +5206,33 @@ match_pltsql_func_call(HeapTuple proctup, int nargs, List *argnames,
 		*variadic = false;
 
 		/*
+		 * Account for OUT args when matching to them, so that pronargs stays
+		 * consistent with the full argument list PlTsqlMatchNamedCall() scans.
+		 * Mirrors core FuncnameGetCandidates().
+		 */
+		if (include_out_arguments)
+		{
+			Datum		proallargtypes;
+			bool		isNull;
+
+			proallargtypes = SysCacheGetAttr(PROCOID, proctup,
+											 Anum_pg_proc_proallargtypes,
+											 &isNull);
+			if (!isNull)
+			{
+				ArrayType  *arr = DatumGetArrayTypeP(proallargtypes);
+
+				pronargs = ARR_DIMS(arr)[0];
+				if (ARR_NDIM(arr) != 1 ||
+					pronargs < 0 ||
+					ARR_HASNULL(arr) ||
+					ARR_ELEMTYPE(arr) != OIDOID)
+					elog(ERROR, "proallargtypes is not a 1-D Oid array or it contains nulls");
+				Assert(pronargs >= procform->pronargs);
+			}
+		}
+
+		/*
 		 * Check argument count.
 		 */
 		Assert(nargs >= 0);		/* -1 not supported with argnames */
@@ -5447,6 +5576,57 @@ PlTsqlMatchNamedCall(HeapTuple proctup, int nargs, List *argnames,
 	return true;
 }
 
+/*
+ * Every entry in babelfish_function_ext.default_positions must pair with one
+ * entry in pg_proc.proargdefaults; callers index or walk both lists in
+ * lockstep.  If the two catalogs disagree, report it instead of dereferencing
+ * a missing list element.
+ *
+ * Checks, all cheap walks over lists the caller has already parsed:
+ *   - count: one position per default expression
+ *   - range: each position is a valid argument index (0 .. pronargs - 1)
+ *   - order: positions are strictly increasing, as the writer records them,
+ *     because the lookups stop scanning once they pass the wanted argument
+ *
+ * Call this only for the routine already chosen, never per candidate during
+ * function lookup, where a bad row must just fail to match.
+ */
+void
+check_bbf_default_positions_consistent(HeapTuple proctup,
+									   const List *default_positions,
+									   const List *argdefaults)
+{
+	Form_pg_proc procform = (Form_pg_proc) GETSTRUCT(proctup);
+	bool		consistent = true;
+
+	if (list_length(default_positions) != list_length(argdefaults))
+		consistent = false;
+	else
+	{
+		ListCell   *lc;
+		int			prev = -1;
+
+		foreach(lc, default_positions)
+		{
+			int			position = intVal((Node *) lfirst(lc));
+
+			if (position <= prev || position >= procform->pronargs)
+			{
+				consistent = false;
+				break;
+			}
+			prev = position;
+		}
+	}
+
+	if (!consistent)
+		ereport(ERROR,
+				(errcode(ERRCODE_DATA_CORRUPTED),
+				 errmsg("default argument metadata for routine \"%s\" is inconsistent",
+						NameStr(procform->proname)),
+				 errhint("Rename Babelfish functions and procedures from the T-SQL endpoint, not the PostgreSQL endpoint. Recreate this routine from the T-SQL endpoint to repair it.")));
+}
+
 static int getDefaultPosition(const List *default_positions, const ListCell *def_idx, int argPosition)
 {
 	int currPosition;
@@ -5540,6 +5720,13 @@ replace_pltsql_function_defaults(HeapTuple func_tuple, List *defaults, List *far
 			default_positions = castNode(List, stringToNode(str));
 			pfree(str);
 
+			/*
+			 * The index of a matching entry in default_positions is used to
+			 * pick its expression from defaults with list_nth(), so a shorter
+			 * defaults list would make list_nth() read past its end.
+			 */
+			check_bbf_default_positions_consistent(func_tuple, default_positions, defaults);
+
 			def_idx = list_head(default_positions);
 		}
 		else
@@ -5601,6 +5788,7 @@ replace_pltsql_function_defaults(HeapTuple func_tuple, List *defaults, List *far
 			}
 			if (!has_default)
 			{
+
 				arg_names = fetch_func_input_arg_names(func_tuple);
 				
 				if (proc_form->prokind == PROKIND_PROCEDURE)
@@ -5660,6 +5848,13 @@ insert_pltsql_function_defaults(HeapTuple func_tuple, List *defaults, Node **arg
 			str = TextDatumGetCString(arg_default_positions);
 			default_positions = castNode(List, stringToNode(str));
 			pfree(str);
+
+			/*
+			 * forboth() stops at the end of the shorter list, and position
+			 * indexes argarray directly, so a mismatched or out-of-range
+			 * entry would leave an argument NULL or write out of bounds.
+			 */
+			check_bbf_default_positions_consistent(func_tuple, default_positions, defaults);
 
 			forboth(def_idx, default_positions, def_item, defaults)
 			{
@@ -5765,6 +5960,14 @@ print_pltsql_function_arguments(StringInfo buf, HeapTuple proctup,
 			heap_freetuple(bbffunctuple);
 	}
 
+	/*
+	 * The loop below advances defaultpositions and argdefaults together, one
+	 * entry per printed default, so a shorter argdefaults list would leave
+	 * nextargdefault NULL while positions remain.
+	 */
+	if (print_defaults && default_positions_available)
+		check_bbf_default_positions_consistent(proctup, defaultpositions, argdefaults);
+
 	/* Check for special treatment of ordered-set aggregates */
 	if (proc->prokind == PROKIND_AGGREGATE)
 	{
@@ -5843,6 +6046,10 @@ print_pltsql_function_arguments(StringInfo buf, HeapTuple proctup,
 			appendStringInfoString(buf, ", ");
 
 		appendStringInfoString(buf, modename);
+		/* a dump re-parses long TABLE names as identifiers: print them truncated like T-SQL does */
+		if (argname && argmode == PROARGMODE_TABLE && strlen(argname) >= NAMEDATALEN)
+			argname = text_to_cstring(DatumGetTextPP(DirectFunctionCall1(pltsql_truncate_identifier_func,
+																		 CStringGetTextDatum(argname))));
 		if (argname && argname[0])
 			appendStringInfo(buf, "%s ", quote_identifier(argname));
 		appendStringInfoString(buf, format_type_be(argtype));
@@ -7967,20 +8174,27 @@ fetch_table_schema(RangeVar *relation, Node *flag)
 			if (att->attisdropped || att->attnum <= 0 || att->attidentity)
 				continue;
 			
-			/* Get original column name from attoptions */
+			/*
+			 * Get the original column name from attoptions, falling back to
+			 * attname when the option is absent. Keying the fallback off the
+			 * option rather than off a NULL attoptions array matters: the
+			 * engine stores a reserved attribute version on every column, so
+			 * attoptions is never NULL and a column that has no
+			 * bbf_original_name would otherwise leave colname NULL.
+			 */
+			colname = NULL;
 			datum = heap_getattr(tuple, Anum_pg_attribute_attoptions,
 								 RelationGetDescr(attrel), &isnull);
-			
+
 			if (!isnull)
 			{
 				attoptions = DatumGetArrayTypeP(datum);
 				colname = get_value_by_name_from_array(attoptions, ATTOPTION_BBF_ORIGINAL_NAME);
 			}
-			else
-			{
+
+			if (colname == NULL)
 				colname = pstrdup(NameStr(att->attname));
-			}
-			
+
 			/* Create a column definition */
 			fc = makeNode(RangeTableFuncCol);
 			fc->colname = pstrdup(colname);

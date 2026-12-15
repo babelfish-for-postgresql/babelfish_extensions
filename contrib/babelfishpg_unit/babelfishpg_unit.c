@@ -77,6 +77,9 @@ TestInfo tests[]=
     {&test_fixeddecimal_int2_gt, true, "GreaterThanCheck_FIXEDDECIMAL_INT2", "babelfish_money_datatype"},
     {&test_fixeddecimal_int2_ne, true, "NotEqualToCheck_FIXEDDECIMAL_INT2", "babelfish_money_datatype"},
     {&test_fixeddecimal_int2_cmp, true, "Comparison_FIXEDDECIMAL_INT2", "babelfish_money_datatype"},
+    {&test_enr_add_tuple_invalidates_tid, true, "ENRAddTuple_InvalidatesTid", "babelfish_enr"},
+    {&test_enr_drop_tuple_pg_dialect_tds, true, "ENRDropTuple_PgDialectOnTds", "babelfish_enr"},
+    {&test_enr_drop_tuple_invalid_tid_errors, true, "ENRDropTuple_InvalidTidErrors", "babelfish_enr"},
 };
 
 
@@ -326,7 +329,7 @@ babelfishpg_unit_run_tests(PG_FUNCTION_ARGS)
 		values[STATUS_NAME_COLUMN] = PointerGetDatum(cstring_to_text(test->enabled ? 
 				(tr->result ? PASS : FAIL) : NOT_RUN));
 		values[MESSAGE_NAME_COLUMN] = PointerGetDatum(cstring_to_text(tr->message));
-		values[RUNTIME_NAME_COLUMN] = PointerGetDatum(tr->run_time);
+		values[RUNTIME_NAME_COLUMN] = Int64GetDatum((int64) tr->run_time);
 		values[ENABLED_NAME_COLUMN] = PointerGetDatum(cstring_to_text(test->enabled ? ENABLED : DISABLED));
 		tuple = heap_form_tuple(state->tupledesc, values, state->nulls);
 		result = HeapTupleGetDatum(tuple);

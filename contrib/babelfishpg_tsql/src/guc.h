@@ -18,6 +18,7 @@ typedef enum IsolationOptions
 extern bool pltsql_fmtonly;
 extern bool pltsql_enable_create_alter_view_from_pg;
 extern bool	pltsql_enable_alter_owner_from_pg;
+extern bool	pltsql_enable_rename_from_pg;
 extern bool pltsql_enable_antlr_parse_cache;
 extern bool pltsql_validate_antlr_parse_cache;
 
@@ -32,6 +33,9 @@ extern bool pltsql_enable_linked_servers;
 extern bool pltsql_enable_ownership_chaining;
 extern bool pltsql_allow_windows_login;
 extern bool pltsql_allow_fulltext_parser;
+extern int  pltsql_antlr_batch_parse_cache_min_entry_size;
+extern int  pltsql_antlr_batch_parse_cache_max_entry_size;
+extern bool pltsql_validate_antlr_batch_parse_cache;
 extern bool pltsql_enable_tsql_merge;
 extern bool pltsql_weak_view_binding;
 extern bool pltsql_no_browsetable;

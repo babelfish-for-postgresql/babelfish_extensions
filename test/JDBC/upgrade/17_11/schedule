@@ -206,6 +206,7 @@ collation_tests_arabic
 collation_tests_greek
 collation_tests_mongolian
 collation_tests_polish
+babel_collation_latin1_general_versioned
 column_domain_usage
 constraint_column_usage
 date_time_empty_input_tests
@@ -277,6 +278,7 @@ sys_all_objects
 sys_all_objects-dep
 sys-all_parameters
 sys-all_parameters-dep
+sys-parameters
 sys-all_sql_modules
 sys-all_sql_modules-dep
 sys-all_views
@@ -686,8 +688,15 @@ forxml-path-elements
 xml_query
 babel_sqlvariant_coerce_type
 forxml-auto
+temp_table_long_name_enr
 BABEL-login-db-long-identifiers
+long-identifiers-catalog-before-18_6
 long-identifiers-databases-before-18_6
 long-identifiers-trigger-func-proc-before-18_6
 long-identifiers-objects-before-18_6
+forxml-namespaces-before-18_6
+xml-methods-namespaces-before-18_6
 fk-cascade-trigger
+exec_tvf_named_args
+alter-table-alter-column-collate
+babel_collation_latin1_general_bin_ks_ws

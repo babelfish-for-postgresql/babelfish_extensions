@@ -29,7 +29,7 @@ SELECT name FROM sys.all_objects WHERE name LIKE 'Very_Long_Function_Name%' AND 
 GO
 ~~START~~
 varchar
-Very_Long_Function_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars_For_Testing
+very_long_function_name_that_exceeds_postgresql_limit_of_sixty_three_chars_for_testing
 ~~END~~
 
 
@@ -79,7 +79,7 @@ SELECT name FROM sys.all_objects WHERE name LIKE 'Very_Long_Renamed_Func%' AND t
 GO
 ~~START~~
 varchar
-Very_Long_Renamed_Func_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Characters
+very_long_renamed_func_name_that_exceeds_postgresql_limit_of_sixty_three_characters
 ~~END~~
 
 
@@ -169,7 +169,7 @@ EXEC sp_stored_procedures @sp_name = 'Very_Long_Procedure_Name_That_Exceeds_Post
 GO
 ~~START~~
 varchar#!#varchar#!#nvarchar#!#int#!#int#!#int#!#varchar#!#smallint
-master#!#dbo#!#Very_Long_Procedure_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars_For_Testing;1#!#-1#!#-1#!#-1#!#<NULL>#!#2
+master#!#dbo#!#very_long_procedure_name_that_exceeds_postgresql_limit_of_sixty_three_chars_for_testing;1#!#-1#!#-1#!#-1#!#<NULL>#!#2
 ~~END~~
 
 
@@ -186,7 +186,7 @@ GO
 
 ~~START~~
 nvarchar
-Very_Long_Procedure_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars_For_Testing;1
+very_long_procedure_name_that_exceeds_postgresql_limit_of_sixty_three_chars_for_testing;1
 ~~END~~
 
 
@@ -197,7 +197,7 @@ SELECT DISTINCT PROCEDURE_NAME FROM sys.sp_sproc_columns_view WHERE original_pro
 GO
 ~~START~~
 nvarchar
-Very_Long_Procedure_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars_For_Testing;1
+very_long_procedure_name_that_exceeds_postgresql_limit_of_sixty_three_chars_for_testing;1
 ~~END~~
 
 -- (b) truncated name resolves to the same (full) PROCEDURE_NAME
@@ -206,7 +206,7 @@ SELECT DISTINCT PROCEDURE_NAME FROM sys.sp_sproc_columns_view WHERE sys.babelfis
 GO
 ~~START~~
 nvarchar
-Very_Long_Procedure_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars_For_Testing;1
+very_long_procedure_name_that_exceeds_postgresql_limit_of_sixty_three_chars_for_testing;1
 ~~END~~
 
 
@@ -375,7 +375,7 @@ SELECT name FROM sys.all_objects WHERE name LIKE 'Very_Long_Inline_Table%';
 GO
 ~~START~~
 varchar
-Very_Long_Inline_Table_Valued_Function_Name_Exceeding_Sixty_Three_Chars
+very_long_inline_table_valued_function_name_exceeding_sixty_three_chars
 ~~END~~
 
 
@@ -396,6 +396,110 @@ int
 1
 ~~END~~
 
+
+-- BABEL-7246: selecting a long (> NAMEDATALEN) inline-TVF output column by
+-- name must succeed and return the correct value, not fail with "column ...
+-- does not exist" against the MD5-truncated physical name.
+CREATE TABLE babel7246_tvf_src (shortcol int, Very_Long_Column_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Characters int);
+GO
+INSERT INTO babel7246_tvf_src VALUES (1, 10);
+GO
+~~ROW COUNT: 1~~
+
+
+-- Single-column inline TVF (scalar return type): long output column by name
+CREATE FUNCTION dbo.babel7246_tvf_scalar() RETURNS TABLE AS RETURN (SELECT Very_Long_Column_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Characters FROM babel7246_tvf_src);
+GO
+SELECT Very_Long_Column_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Characters FROM dbo.babel7246_tvf_scalar();
+GO
+~~START~~
+int
+10
+~~END~~
+
+SELECT * FROM dbo.babel7246_tvf_scalar();
+GO
+~~START~~
+int
+10
+~~END~~
+
+
+-- Multi-column inline TVF (RECORD return type): long output column by name,
+-- alongside a short column
+CREATE FUNCTION dbo.babel7246_tvf_multi_col() RETURNS TABLE AS RETURN (SELECT shortcol, Very_Long_Column_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Characters FROM babel7246_tvf_src);
+GO
+SELECT Very_Long_Column_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Characters FROM dbo.babel7246_tvf_multi_col();
+GO
+~~START~~
+int
+10
+~~END~~
+
+SELECT shortcol FROM dbo.babel7246_tvf_multi_col();
+GO
+~~START~~
+int
+1
+~~END~~
+
+SELECT * FROM dbo.babel7246_tvf_multi_col();
+GO
+~~START~~
+int#!#int
+1#!#10
+~~END~~
+
+
+-- Bracket-delimited long column name must resolve the same way
+SELECT [Very_Long_Column_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Characters] FROM dbo.babel7246_tvf_scalar();
+GO
+~~START~~
+int
+10
+~~END~~
+
+SELECT [Very_Long_Column_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Characters] FROM dbo.babel7246_tvf_multi_col();
+GO
+~~START~~
+int
+10
+~~END~~
+
+
+-- Negative: a long column name that the TVF does not return must still fail.
+-- The message is matched by pattern so the test does not pin the physical hash.
+BEGIN TRY
+    EXEC('SELECT Some_Other_Long_Column_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars FROM dbo.babel7246_tvf_scalar()');
+END TRY
+BEGIN CATCH
+    SELECT CASE WHEN ERROR_MESSAGE() LIKE 'column "%" does not exist' THEN 'column does not exist' ELSE ERROR_MESSAGE() END AS scalar_result;
+END CATCH
+GO
+~~START~~
+nvarchar
+column does not exist
+~~END~~
+
+BEGIN TRY
+    EXEC('SELECT Some_Other_Long_Column_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars FROM dbo.babel7246_tvf_multi_col()');
+END TRY
+BEGIN CATCH
+    SELECT CASE WHEN ERROR_MESSAGE() LIKE 'column "%" does not exist' THEN 'column does not exist' ELSE ERROR_MESSAGE() END AS multi_col_result;
+END CATCH
+GO
+~~START~~
+nvarchar
+column does not exist
+~~END~~
+
+
+DROP FUNCTION dbo.babel7246_tvf_scalar;
+GO
+DROP FUNCTION dbo.babel7246_tvf_multi_col;
+GO
+DROP TABLE babel7246_tvf_src;
+GO
 
 -- ===========================================
 -- BABEL-5975: TVF return columns with long (> NAMEDATALEN) names must display

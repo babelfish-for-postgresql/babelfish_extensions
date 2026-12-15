@@ -55,6 +55,8 @@ OBJS += src/dbcmds.o
 OBJS += src/session.o
 OBJS += src/guc.o
 OBJS += src/catalog.o
+OBJS += src/antlr_batch_parse_cache.o
+OBJS += src/pltsql_identifier_mapping.o
 OBJS += src/schemacmds.o
 OBJS += src/hooks.o
 OBJS += src/pltsql_permissions.o
@@ -63,7 +65,6 @@ OBJS += src/tsqlHandler.o
 OBJS += src/tsqlUnsupportedFeatureHandler.o
 OBJS += src/tsqlIface.o
 OBJS += src/special_keywords.o
-OBJS += antlr/libantlr_tsql.a
 OBJS += src/multidb.o
 OBJS += src/json_funcs.o
 OBJS += src/pltsql_ruleutils.o
@@ -119,13 +120,16 @@ PG_CXXFLAGS += -g -Werror -Wfloat-conversion
 PG_CXXFLAGS += -Wno-deprecated -Wno-error=attributes -Wno-suggest-attribute=format # disable some warnings from ANTLR runtime header
 PG_CXXFLAGS += -Wno-undef -Wall -Wcpp
 PG_CXXFLAGS += -Wno-register # otherwise C++17 gags on PostgreSQL headers
-PG_CXXFLAGS += -I$(ANTLR4_RUNTIME_INCLUDE_DIR)
+PG_CXXFLAGS += -isystem $(ANTLR4_RUNTIME_INCLUDE_DIR) # system header: don't fail on warnings inside the ANTLR runtime
 PG_CXXFLAGS += -std=c++17
 PG_CFLAGS += -g -Werror -Wfloat-conversion
 PG_CFLAGS += -fstack-protector-strong
+# GCC 14+ gets -Wmissing-variable-declarations from the server's CFLAGS;
+# opt out the same way upstream PostgreSQL does for code not yet clean of it
+PG_CFLAGS += $(PERMIT_MISSING_VARIABLE_DECLARATIONS)
 PG_CPPFLAGS += -I$(TSQLSRC) -I$(PG_SRC) -DFAULT_INJECTOR -Wfloat-conversion
 
-SHLIB_LINK += -L$(ANTLR4_RUNTIME_LIB_DIR) $(ANTLR4_RUNTIME_LIB) -lcrypto $(ICU_LIBS)
+SHLIB_LINK += antlr/libantlr_tsql.a -L$(ANTLR4_RUNTIME_LIB_DIR) $(ANTLR4_RUNTIME_LIB) -lcrypto $(ICU_LIBS)
 
 UPGRADES = $(patsubst sql/upgrades/%.sql,sql/%.sql,$(wildcard sql/upgrades/*.sql))
 
@@ -220,6 +224,9 @@ TSQLSRC = .
 
 antlr/Makefile: antlr/CMakeLists.txt antlr/TSqlLexer.g4 antlr/TSqlLexer.g4
 	cd antlr && $(cmake) . && cd ..
+
+# The native archive must trigger a relink without entering the PGXS bitcode list.
+$(shlib): antlr/libantlr_tsql.a
 
 .PHONY: antlr/libantlr_tsql.a  # to allow CMake's make check the build
 antlr/libantlr_tsql.a: antlr/Makefile

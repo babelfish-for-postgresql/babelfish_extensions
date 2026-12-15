@@ -22,8 +22,8 @@ varchar#!#smallint#!#smallint#!#int#!#smallint#!#smallint#!#nvarchar#!#nvarchar#
 @c#!#2#!#16#!#<NULL>#!#5#!#<NULL>#!#<NULL>#!#<NULL>#!#smallint#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
 @d#!#1#!#20#!#<NULL>#!#3#!#<NULL>#!#<NULL>#!#<NULL>#!#tinyint#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
 @e#!#1#!#2#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#bit#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
-@f#!#2#!#6#!#<NULL>#!#53#!#<NULL>#!#<NULL>#!#<NULL>#!#float#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
-@g#!#1#!#13#!#<NULL>#!#24#!#<NULL>#!#<NULL>#!#<NULL>#!#real#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+@f#!#2#!#6#!#<NULL>#!#15#!#<NULL>#!#<NULL>#!#<NULL>#!#float#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+@g#!#1#!#13#!#<NULL>#!#7#!#<NULL>#!#<NULL>#!#<NULL>#!#real#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
 ~~END~~
 
 
@@ -44,8 +44,8 @@ varchar#!#smallint#!#smallint#!#int#!#smallint#!#smallint#!#nvarchar#!#nvarchar#
 @c#!#2#!#16#!#<NULL>#!#5#!#<NULL>#!#<NULL>#!#<NULL>#!#smallint#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
 @d#!#1#!#20#!#<NULL>#!#3#!#<NULL>#!#<NULL>#!#<NULL>#!#tinyint#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
 @e#!#1#!#2#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#bit#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
-@f#!#2#!#6#!#<NULL>#!#53#!#<NULL>#!#<NULL>#!#<NULL>#!#float#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
-@g#!#1#!#13#!#<NULL>#!#24#!#<NULL>#!#<NULL>#!#<NULL>#!#real#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+@f#!#2#!#6#!#<NULL>#!#15#!#<NULL>#!#<NULL>#!#<NULL>#!#float#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+@g#!#1#!#13#!#<NULL>#!#7#!#<NULL>#!#<NULL>#!#<NULL>#!#real#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
 ~~END~~
 
 
@@ -80,8 +80,8 @@ varchar#!#smallint#!#smallint#!#int#!#smallint#!#smallint#!#nvarchar#!#nvarchar#
 @c#!#2#!#16#!#<NULL>#!#5#!#<NULL>#!#<NULL>#!#<NULL>#!#smallint#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
 @d#!#1#!#20#!#<NULL>#!#3#!#<NULL>#!#<NULL>#!#<NULL>#!#tinyint#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
 @e#!#1#!#2#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#bit#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
-@f#!#2#!#6#!#<NULL>#!#53#!#<NULL>#!#<NULL>#!#<NULL>#!#float#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
-@g#!#1#!#13#!#<NULL>#!#24#!#<NULL>#!#<NULL>#!#<NULL>#!#real#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+@f#!#2#!#6#!#<NULL>#!#15#!#<NULL>#!#<NULL>#!#<NULL>#!#float#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+@g#!#1#!#13#!#<NULL>#!#7#!#<NULL>#!#<NULL>#!#<NULL>#!#real#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
 ~~END~~
 
 
@@ -187,8 +187,8 @@ varchar#!#smallint#!#smallint#!#int#!#smallint#!#smallint#!#nvarchar#!#nvarchar#
 @c#!#2#!#16#!#<NULL>#!#5#!#<NULL>#!#<NULL>#!#<NULL>#!#smallint#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
 @d#!#1#!#20#!#<NULL>#!#3#!#<NULL>#!#<NULL>#!#<NULL>#!#tinyint#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
 @e#!#1#!#2#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#bit#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
-@f#!#2#!#6#!#<NULL>#!#53#!#<NULL>#!#<NULL>#!#<NULL>#!#float#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
-@g#!#1#!#13#!#<NULL>#!#24#!#<NULL>#!#<NULL>#!#<NULL>#!#real#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+@f#!#2#!#6#!#<NULL>#!#15#!#<NULL>#!#<NULL>#!#<NULL>#!#float#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+@g#!#1#!#13#!#<NULL>#!#7#!#<NULL>#!#<NULL>#!#<NULL>#!#real#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
 ~~END~~
 
 
@@ -231,10 +231,10 @@ go
 ~~START~~
 varchar#!#smallint#!#smallint#!#int#!#smallint#!#smallint#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#int
 @RETURN_VALUE#!#4#!#8#!#<NULL>#!#10#!#<NULL>#!#<NULL>#!#<NULL>#!#int#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
-@a#!#2#!#5#!#<NULL>#!#38#!#38#!#<NULL>#!#<NULL>#!#decimal#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
-@b#!#1#!#5#!#<NULL>#!#38#!#38#!#<NULL>#!#<NULL>#!#numeric#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
-@c#!#1#!#5#!#<NULL>#!#38#!#38#!#<NULL>#!#<NULL>#!#decimal#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
-@d#!#2#!#5#!#<NULL>#!#38#!#38#!#<NULL>#!#<NULL>#!#numeric#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+@a#!#2#!#5#!#<NULL>#!#18#!#0#!#<NULL>#!#<NULL>#!#decimal#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+@b#!#1#!#5#!#<NULL>#!#18#!#0#!#<NULL>#!#<NULL>#!#numeric#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+@c#!#1#!#5#!#<NULL>#!#5#!#2#!#<NULL>#!#<NULL>#!#decimal#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+@d#!#2#!#5#!#<NULL>#!#5#!#2#!#<NULL>#!#<NULL>#!#numeric#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
 ~~END~~
 
 
@@ -283,8 +283,8 @@ varchar#!#smallint#!#smallint#!#int#!#smallint#!#smallint#!#nvarchar#!#nvarchar#
 @c#!#2#!#16#!#<NULL>#!#5#!#<NULL>#!#<NULL>#!#<NULL>#!#smallint#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
 @d#!#1#!#20#!#<NULL>#!#3#!#<NULL>#!#<NULL>#!#<NULL>#!#tinyint#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
 @e#!#1#!#2#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#bit#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
-@f#!#2#!#6#!#<NULL>#!#53#!#<NULL>#!#<NULL>#!#<NULL>#!#float#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
-@g#!#1#!#13#!#<NULL>#!#24#!#<NULL>#!#<NULL>#!#<NULL>#!#real#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+@f#!#2#!#6#!#<NULL>#!#15#!#<NULL>#!#<NULL>#!#<NULL>#!#float#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+@g#!#1#!#13#!#<NULL>#!#7#!#<NULL>#!#<NULL>#!#<NULL>#!#real#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
 ~~END~~
 
 
@@ -352,7 +352,7 @@ sp_procedure_params_100_managed @procedure_name = 'babel_3254_p4', @parameter_na
 go
 ~~START~~
 varchar#!#smallint#!#smallint#!#int#!#smallint#!#smallint#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#int
-@d#!#2#!#5#!#<NULL>#!#38#!#38#!#<NULL>#!#<NULL>#!#numeric#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+@d#!#2#!#5#!#<NULL>#!#5#!#2#!#<NULL>#!#<NULL>#!#numeric#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
 ~~END~~
 
 
@@ -368,6 +368,63 @@ sp_procedure_params_100_managed @procedure_name = ''
 go
 ~~START~~
 varchar#!#smallint#!#smallint#!#int#!#smallint#!#smallint#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#int
+~~END~~
+
+
+-- table-valued parameter is reported as Structured with its type, decimal(10,3) keeps its precision
+sp_procedure_params_100_managed 'babel_3254_p8'
+go
+~~START~~
+varchar#!#smallint#!#smallint#!#int#!#smallint#!#smallint#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#int
+@RETURN_VALUE#!#4#!#8#!#<NULL>#!#10#!#<NULL>#!#<NULL>#!#<NULL>#!#int#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+@a#!#1#!#5#!#<NULL>#!#10#!#3#!#<NULL>#!#<NULL>#!#decimal#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+@t#!#1#!#30#!#<NULL>#!#<NULL>#!#<NULL>#!#master#!#dbo#!#babel_3254_tt#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+~~END~~
+
+
+-- sysname as nvarchar(128), alias types by their base type, uniqueidentifier, xml, sql_variant, float, real,
+-- and a cursor parameter as int
+sp_procedure_params_100_managed 'babel_3254_p10'
+go
+~~START~~
+varchar#!#smallint#!#smallint#!#int#!#smallint#!#smallint#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#int
+@RETURN_VALUE#!#4#!#8#!#<NULL>#!#10#!#<NULL>#!#<NULL>#!#<NULL>#!#int#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+@a#!#1#!#12#!#128#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#nvarchar#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+@b#!#1#!#22#!#20#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+@c#!#2#!#5#!#<NULL>#!#9#!#2#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+@d#!#1#!#14#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#uniqueidentifier#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+@e#!#1#!#25#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#xml#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+@f#!#1#!#23#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#sql_variant#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+@g#!#1#!#6#!#<NULL>#!#15#!#<NULL>#!#<NULL>#!#<NULL>#!#float#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+@h#!#1#!#13#!#<NULL>#!#7#!#<NULL>#!#<NULL>#!#<NULL>#!#real#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+@cur#!#2#!#8#!#<NULL>#!#10#!#<NULL>#!#<NULL>#!#<NULL>#!#int#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+~~END~~
+
+
+-- SS_DATETIME_PRECISION is the declared scale, or 7 when none is declared, for alias types too
+sp_procedure_params_100_managed 'babel_3254_p11'
+go
+~~START~~
+varchar#!#smallint#!#smallint#!#int#!#smallint#!#smallint#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#int
+@RETURN_VALUE#!#4#!#8#!#<NULL>#!#10#!#<NULL>#!#<NULL>#!#<NULL>#!#int#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+@a#!#1#!#32#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#time#!#<NULL>#!#<NULL>#!#<NULL>#!#3
+@b#!#1#!#33#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#datetime2#!#<NULL>#!#<NULL>#!#<NULL>#!#2
+@c#!#1#!#34#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#datetimeoffset#!#<NULL>#!#<NULL>#!#<NULL>#!#0
+@d#!#1#!#33#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#datetime2#!#<NULL>#!#<NULL>#!#<NULL>#!#6
+@e#!#1#!#33#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#datetime2#!#<NULL>#!#<NULL>#!#<NULL>#!#7
+@f#!#1#!#33#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#7
+@g#!#1#!#33#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#3
+@h#!#1#!#32#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#7
+~~END~~
+
+
+-- the return value keeps the declared precision and scale
+sp_procedure_params_100_managed 'babel_3254_f1'
+go
+~~START~~
+varchar#!#smallint#!#smallint#!#int#!#smallint#!#smallint#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#int
+@RETURN_VALUE#!#4#!#5#!#<NULL>#!#12#!#2#!#<NULL>#!#<NULL>#!#decimal#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+@i#!#1#!#8#!#<NULL>#!#10#!#<NULL>#!#<NULL>#!#<NULL>#!#int#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
 ~~END~~
 
 
