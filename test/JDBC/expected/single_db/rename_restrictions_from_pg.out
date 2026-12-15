@@ -62,6 +62,15 @@ GO
 GRANT USAGE, CREATE ON SCHEMA rename_from_pg_pgschema TO rename_from_pg_u;
 GO
 
+CREATE USER rename_from_pg_u2 WITH PASSWORD '12345678';
+GO
+
+GRANT USAGE ON SCHEMA master_dbo TO rename_from_pg_u2;
+GO
+
+GRANT USAGE, CREATE ON SCHEMA rename_from_pg_pgschema TO rename_from_pg_u2;
+GO
+
 -- psql user=rename_from_pg_u password=12345678
 -- renaming should be blocked from within the PG endpoint
 ALTER PROCEDURE master_dbo.rename_from_pg_p1 RENAME TO rename_from_pg_p1_new;
@@ -144,6 +153,63 @@ GO
 
 ~~ERROR (Message: ERROR: ALTER .. SET SCHEMA .. is blocked in PG dialect on TSQL object "master_dbo.rename_from_pg_f1" from schema "master_dbo".
     Server SQLState: 0A000)~~
+
+
+-- SET SCHEMA of tables should also be blocked from within the PG endpoint
+ALTER TABLE master_dbo.rename_from_pg_t1 SET SCHEMA public;
+GO
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: ERROR: ALTER .. SET SCHEMA .. is blocked in PG dialect on TSQL object "rename_from_pg_t1" from schema "master_dbo".
+    Server SQLState: 0A000)~~
+
+
+ALTER TABLE master_rename_from_pg_uschema.uschema_t1 SET SCHEMA public;
+GO
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: ERROR: ALTER .. SET SCHEMA .. is blocked in PG dialect on TSQL object "uschema_t1" from schema "master_rename_from_pg_uschema".
+    Server SQLState: 0A000)~~
+
+
+-- an unqualified name is resolved through search_path
+SET search_path = rename_from_pg_pgschema, master_dbo;
+GO
+
+ALTER TABLE rename_from_pg_t1 SET SCHEMA public;
+GO
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: ERROR: ALTER .. SET SCHEMA .. is blocked in PG dialect on TSQL object "rename_from_pg_t1" from schema "master_dbo".
+    Server SQLState: 0A000)~~
+
+
+RESET search_path;
+GO
+
+-- ALTER TABLE on a view goes through the same check
+ALTER TABLE master_dbo.rename_from_pg_v1 SET SCHEMA public;
+GO
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: ERROR: ALTER .. SET SCHEMA .. is blocked in PG dialect on TSQL object "rename_from_pg_v1" from schema "master_dbo".
+    Server SQLState: 0A000)~~
+
+
+-- a missing table is still reported by the regular code path
+ALTER TABLE IF EXISTS master_dbo.rename_from_pg_missing SET SCHEMA public;
+GO
+~~WARNING (Code: 0)~~
+
+~~WARNING (Message: relation "rename_from_pg_missing" does not exist, skipping  Server SQLState: 00000)~~
+
+
+ALTER TABLE master_dbo.rename_from_pg_missing SET SCHEMA public;
+GO
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: ERROR: relation "master_dbo.rename_from_pg_missing" does not exist
+    Server SQLState: 42P01)~~
 
 
 -- rename must also be blocked on objects in a user-created TSQL schema (in master)
@@ -694,6 +760,20 @@ GO
 DROP FUNCTION pg_ss_f1();
 GO
 
+CREATE TABLE pg_ss_t1 (id INT);
+GO
+
+ALTER TABLE pg_ss_t1 SET SCHEMA master_dbo;
+GO
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: ERROR: ALTER .. SET SCHEMA .. is blocked in PG dialect on object "pg_ss_t1" to TSQL schema "master_dbo".
+    Server SQLState: 0A000)~~
+
+
+DROP TABLE pg_ss_t1;
+GO
+
 -- pg user should be able to still rename pg objects
 CREATE PROCEDURE pg_proc_1()
 LANGUAGE SQL
@@ -775,6 +855,24 @@ GO
 DROP FUNCTION rename_from_pg_pgschema.pg_func_ss1();
 GO
 
+CREATE TABLE pg_tab_ss1 (id INT);
+GO
+
+ALTER TABLE pg_tab_ss1 SET SCHEMA rename_from_pg_pgschema;
+GO
+
+SELECT n.nspname, c.relname FROM pg_class c JOIN pg_namespace n ON c.relnamespace = n.oid
+WHERE c.relname = 'pg_tab_ss1';
+GO
+~~START~~
+name#!#name
+rename_from_pg_pgschema#!#pg_tab_ss1
+~~END~~
+
+
+DROP TABLE rename_from_pg_pgschema.pg_tab_ss1;
+GO
+
 -- ALTER ROUTINE ... SET SCHEMA should also work on native pg routines
 CREATE PROCEDURE pg_proc_ss2()
 LANGUAGE SQL
@@ -840,6 +938,14 @@ GO
 ~~ERROR (Code: 0)~~
 
 ~~ERROR (Message: ERROR: schema "rename_from_pg_udb_rename_from_pg_udbs" does not exist
+    Server SQLState: 3F000)~~
+
+
+ALTER TABLE rename_from_pg_udb_dbo.udb_dbo_t1 SET SCHEMA public;
+GO
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: ERROR: schema "rename_from_pg_udb_dbo" does not exist
     Server SQLState: 3F000)~~
 
 
@@ -910,6 +1016,14 @@ GO
     Server SQLState: 0A000)~~
 
 
+ALTER TABLE dbo.udb_dbo_t1 SET SCHEMA public;
+GO
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: ERROR: ALTER .. SET SCHEMA .. is blocked in PG dialect on TSQL object "udb_dbo_t1" from schema "dbo".
+    Server SQLState: 0A000)~~
+
+
 CREATE PROCEDURE pg_ss_udb_sd_p1()
 LANGUAGE SQL
 AS $$
@@ -937,6 +1051,17 @@ DROP PROCEDURE pg_ss_udb_sd_p1();
 GO
 
 
+-- psql user=rename_from_pg_u2 password=12345678
+-- a user who does not own the table gets the ownership error
+ALTER TABLE master_dbo.rename_from_pg_t1 SET SCHEMA rename_from_pg_pgschema;
+GO
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: ERROR: must be owner of table rename_from_pg_t1
+    Server SQLState: 42501)~~
+
+
+
 -- psql
 -- superuser should still be able to rename objects
 -- (this test case is oss-only)
@@ -959,6 +1084,20 @@ ALTER ROUTINE master_dbo.rename_from_pg_f1 RENAME TO rename_from_pg_f1_new;
 GO
 ALTER ROUTINE master_dbo.rename_from_pg_f1_new RENAME TO rename_from_pg_f1;
 GO
+
+ALTER TABLE master_dbo.rename_from_pg_t1 SET SCHEMA rename_from_pg_pgschema;
+GO
+ALTER TABLE rename_from_pg_pgschema.rename_from_pg_t1 SET SCHEMA master_dbo;
+GO
+
+-- renaming a user-created TSQL schema is blocked for superusers as well
+ALTER SCHEMA master_rename_from_pg_uschema RENAME TO rename_from_pg_uschema_new;
+GO
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: ERROR: Could not rename schema created under T-SQL dialect: "master_rename_from_pg_uschema"
+    Server SQLState: XX000)~~
+
 
 
 -- tsql
@@ -1055,8 +1194,18 @@ USE master;
 GO
 
 -- terminate-psql-conn user=rename_from_pg_u password=12345678
+-- terminate-psql-conn user=rename_from_pg_u2 password=12345678
 -- psql
 REVOKE CREATE ON SCHEMA public FROM rename_from_pg_u;
+GO
+
+REVOKE USAGE ON SCHEMA master_dbo FROM rename_from_pg_u2;
+GO
+
+REVOKE USAGE, CREATE ON SCHEMA rename_from_pg_pgschema FROM rename_from_pg_u2;
+GO
+
+DROP USER rename_from_pg_u2;
 GO
 
 DROP SCHEMA rename_from_pg_pgschema;
