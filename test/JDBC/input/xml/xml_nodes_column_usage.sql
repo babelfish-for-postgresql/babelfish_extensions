@@ -1,6 +1,6 @@
 -- The column returned by nodes() can only be used with exist(), nodes(),
--- query(), value(), or in IS NULL / IS NOT NULL checks (error 493 otherwise,
--- 525 for an explicit conversion)
+-- query(), value(), or in IS NULL / IS NOT NULL checks; other uses, and
+-- explicit conversions, are rejected
 set quoted_identifier on
 go
 
@@ -305,8 +305,7 @@ DEALLOCATE xml_nodes_col_cur2
 SELECT @i AS i
 go
 
--- 493 leaves an open transaction open, in Babelfish and in T-SQL (for 525
--- T-SQL rolls it back; see the open-transaction cast cases below)
+-- the rejection rolls back an open transaction
 BEGIN TRAN
 go
 DECLARE @m XML = '<r><i>1</i></r>'
@@ -314,7 +313,7 @@ SELECT T.C FROM @m.nodes('/r/i') AS T(C)
 go
 SELECT @@TRANCOUNT
 go
-ROLLBACK
+IF @@TRANCOUNT > 0 ROLLBACK
 go
 
 -- allowed uses
@@ -785,21 +784,22 @@ DECLARE @m XML = '<r>1</r>'
 SELECT CAST(TRY_CAST(T.C AS INT) AS VARCHAR(10)) FROM @m.nodes('/r') AS T(C)
 go
 
--- 493 and 525 are compile errors in T-SQL: in the batch that raises them a
--- CATCH block is not taken and the rest of the batch is skipped; a caller of EXEC() or
--- sp_executesql sees a statement error and goes on
+-- the rejection is reported with the generic error code 33557097: a CATCH
+-- block is not taken and the rest of the batch is skipped, also when the
+-- statement runs through EXEC() or a procedure.  This is how Babelfish
+-- handles an error without a T-SQL error number, not T-SQL's behaviour
 CREATE TABLE xml_nodes_col_mark (k VARCHAR(40))
 go
 
 BEGIN TRY
   DECLARE @m XML = '<r/>'
   SELECT T.C FROM @m.nodes('/r') AS T(C)
-  INSERT INTO xml_nodes_col_mark VALUES ('try after 493')
+  INSERT INTO xml_nodes_col_mark VALUES ('try after direct use')
 END TRY
 BEGIN CATCH
   INSERT INTO xml_nodes_col_mark VALUES ('catch ' + CAST(ERROR_NUMBER() AS VARCHAR(10)))
 END CATCH
-INSERT INTO xml_nodes_col_mark VALUES ('batch after 493')
+INSERT INTO xml_nodes_col_mark VALUES ('batch after direct use')
 go
 
 BEGIN TRY
@@ -809,7 +809,7 @@ END TRY
 BEGIN CATCH
   INSERT INTO xml_nodes_col_mark VALUES ('catch ' + CAST(ERROR_NUMBER() AS VARCHAR(10)))
 END CATCH
-INSERT INTO xml_nodes_col_mark VALUES ('batch after 525')
+INSERT INTO xml_nodes_col_mark VALUES ('batch after conversion')
 go
 
 BEGIN TRY
@@ -818,13 +818,13 @@ END TRY
 BEGIN CATCH
   INSERT INTO xml_nodes_col_mark VALUES ('exec catch ' + CAST(ERROR_NUMBER() AS VARCHAR(10)) + ' ' + LEFT(ERROR_MESSAGE(), 20))
 END CATCH
-INSERT INTO xml_nodes_col_mark VALUES ('exec batch after 525')
+INSERT INTO xml_nodes_col_mark VALUES ('exec batch after conversion')
 go
 
 CREATE PROCEDURE xml_nodes_col_p3 AS
 BEGIN
   EXEC ('DECLARE @m XML = ''<r/>''; SELECT T.C FROM @m.nodes(''/r'') AS T(C)')
-  INSERT INTO xml_nodes_col_mark VALUES ('procedure after 493')
+  INSERT INTO xml_nodes_col_mark VALUES ('procedure after direct use')
 END
 go
 
@@ -834,18 +834,18 @@ go
 SELECT k FROM xml_nodes_col_mark ORDER BY k
 go
 
--- Babelfish checks each statement as it runs, so unlike T-SQL, which
--- compiles the whole batch first, statements before the error have run
-INSERT INTO xml_nodes_col_mark VALUES ('before 493 in batch')
+-- each statement is checked as it runs, so statements before the error
+-- have run
+INSERT INTO xml_nodes_col_mark VALUES ('before direct use in batch')
 DECLARE @m XML = '<r/>'
 SELECT T.C FROM @m.nodes('/r') AS T(C)
-INSERT INTO xml_nodes_col_mark VALUES ('after 493 in batch')
+INSERT INTO xml_nodes_col_mark VALUES ('after direct use in batch')
 go
 
 SELECT k FROM xml_nodes_col_mark WHERE k LIKE '%in batch' ORDER BY k
 go
 
--- SET XACT_ABORT ON rolls the transaction back, as in T-SQL
+-- with SET XACT_ABORT ON the transaction is rolled back too
 SET XACT_ABORT ON
 BEGIN TRAN
 INSERT INTO xml_nodes_col_mark VALUES ('in xact_abort tran')
@@ -884,10 +884,8 @@ DECLARE @m XML = '<r><i>1</i></r>'
 SELECT T.C.value('.', 'int') AS v FROM sys.bbf_xmlnodes('/r/i', @m) AS T(C)
 go
 
--- a direct call outside FROM keeps the generic code 33557097 (no mapping),
--- which also rolls back an open transaction; the CATCH block is not taken and
--- the batch ends.  T-SQL has no such function and gives 4121, which also
--- skips the CATCH and ends the batch but leaves the transaction open
+-- a direct call outside FROM is rejected the same way: the CATCH block is
+-- not taken, the batch ends and an open transaction is rolled back
 BEGIN TRAN
 go
 
@@ -910,10 +908,9 @@ DECLARE @m XML = '<r/>'
 SELECT sys.bbf_xmlnodes(@m, '/r')
 go
 
--- a cast PostgreSQL has no path for fails before the check, with the generic
--- error 33557097 instead of 525 (no error mapping).  As for 525, the CATCH
--- block is not taken and the batch ends.  Unlike 525 here, the unmapped error
--- also rolls back an open transaction (see the open-transaction cases below)
+-- a cast PostgreSQL has no path for fails before the check, with
+-- PostgreSQL's message instead of the nodes() one; as for the other
+-- rejections the CATCH block is not taken and the batch ends
 DELETE FROM xml_nodes_col_mark
 go
 
@@ -927,10 +924,9 @@ END CATCH
 INSERT INTO xml_nodes_col_mark VALUES ('batch after cast to int')
 go
 
--- the same casts inside a transaction opened by an earlier batch.  CAST AS
--- INT (33557097, unmapped) rolls the transaction back.  CAST AS NVARCHAR(10)
--- (525) leaves it open; T-SQL rolls it back for 525 in both cases.  In each
--- case the CATCH block is not taken and the batch ends, as in T-SQL
+-- the same casts inside a transaction opened by an earlier batch: in both
+-- cases the CATCH block is not taken, the batch ends and the transaction is
+-- rolled back
 BEGIN TRAN
 go
 
@@ -966,7 +962,7 @@ IF @@TRANCOUNT > 0 ROLLBACK
 go
 
 -- direct use in a procedure body with its own TRY/CATCH: the CATCH is not
--- taken and the procedure ends; its caller goes on
+-- taken and the caller's batch ends too
 CREATE PROCEDURE xml_nodes_col_p4 AS
 BEGIN
   BEGIN TRY
@@ -984,7 +980,7 @@ EXEC xml_nodes_col_p4
 INSERT INTO xml_nodes_col_mark VALUES ('caller after p4')
 go
 
--- the same procedure called inside TRY: the caller's CATCH is taken
+-- the same procedure called inside TRY: the caller's CATCH is not taken either
 BEGIN TRY
   EXEC xml_nodes_col_p4
 END TRY
@@ -993,7 +989,7 @@ BEGIN CATCH
 END CATCH
 go
 
--- EXEC() of the statement in a procedure with TRY/CATCH: the CATCH is taken
+-- EXEC() of the statement in a procedure with TRY/CATCH: the CATCH is not taken
 CREATE PROCEDURE xml_nodes_col_p5 AS
 BEGIN
   BEGIN TRY
@@ -1009,12 +1005,16 @@ go
 EXEC xml_nodes_col_p5
 go
 
--- a procedure running the statement through EXEC() in an open transaction
--- goes on, and the transaction stays open
+-- a procedure running the statement through EXEC() in an open transaction:
+-- the batch ends and the transaction is rolled back
 BEGIN TRAN
 EXEC xml_nodes_col_p3
 INSERT INTO xml_nodes_col_mark VALUES ('in tran after p3, trancount ' + CAST(@@TRANCOUNT AS VARCHAR(5)))
 COMMIT
+go
+
+SELECT @@TRANCOUNT AS trancount_after_p3
+IF @@TRANCOUNT > 0 ROLLBACK
 go
 
 -- a trigger with direct use fails the INSERT, which is rolled back

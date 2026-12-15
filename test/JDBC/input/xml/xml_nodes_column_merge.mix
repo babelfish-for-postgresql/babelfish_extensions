@@ -1,5 +1,5 @@
 -- tsql
--- MERGE with the column returned by nodes(): direct use is rejected (493),
+-- MERGE with the column returned by nodes(): direct use is rejected,
 -- methods are allowed
 CREATE TABLE xml_nodes_col_mt (id INT, x XML)
 go

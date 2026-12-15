@@ -1,5 +1,5 @@
 -- Objects created by a version that did not yet reject direct use of the
--- column returned by nodes(); after the upgrade they must raise error 493
+-- column returned by nodes(); after the upgrade they must raise the direct-use error
 CREATE TABLE xml_nodes_column_view_t (id INT, x XML)
 go
 

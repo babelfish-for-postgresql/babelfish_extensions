@@ -1,5 +1,5 @@
 -- tsql
--- MERGE with the column returned by nodes(): direct use is rejected (493),
+-- MERGE with the column returned by nodes(): direct use is rejected,
 -- methods are allowed
 CREATE TABLE xml_nodes_col_mt (id INT, x XML)
 go
@@ -33,7 +33,7 @@ MERGE xml_nodes_col_mt AS d
 USING (SELECT 9 AS id, T.C AS c FROM xml_nodes_col_mt s CROSS APPLY s.x.nodes('/Root/row') AS T(C)) AS src ON d.id = src.id
 WHEN NOT MATCHED THEN INSERT (id, x) VALUES (src.id, src.c);
 go
-~~ERROR (Code: 493)~~
+~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: The column 'c' that was returned from the nodes() method cannot be used directly. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
 
@@ -43,7 +43,7 @@ MERGE xml_nodes_col_mt AS d
 USING (SELECT 1 AS id, T.C AS c FROM xml_nodes_col_mt s CROSS APPLY s.x.nodes('/Root/row') AS T(C)) AS src ON d.id = src.id
 WHEN MATCHED THEN UPDATE SET x = src.c;
 go
-~~ERROR (Code: 493)~~
+~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: The column 'c' that was returned from the nodes() method cannot be used directly. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
 
@@ -53,7 +53,7 @@ MERGE xml_nodes_col_mt AS d
 USING (SELECT 1 AS id, CAST(T.C AS NVARCHAR(100)) AS c FROM xml_nodes_col_mt s CROSS APPLY s.x.nodes('/Root/row') AS T(C)) AS src ON d.id = src.id
 WHEN MATCHED THEN UPDATE SET x = src.c;
 go
-~~ERROR (Code: 525)~~
+~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: The column that was returned from the nodes() method cannot be converted to the data type nvarchar. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
 
@@ -64,7 +64,7 @@ MERGE xml_nodes_col_mt AS d
 USING (SELECT 7 AS id, T.C AS c FROM @m.nodes('/Root/row') AS T(C)) AS src ON d.id = src.id
 WHEN NOT MATCHED THEN INSERT (id, x) VALUES (src.id, src.c);
 go
-~~ERROR (Code: 493)~~
+~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: The column 'c' that was returned from the nodes() method cannot be used directly. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
 
@@ -75,7 +75,7 @@ MERGE xml_nodes_col_mt AS d
 USING @m.nodes('/Root/row') AS T(C) ON d.id = T.C.value('@id', 'int')
 WHEN NOT MATCHED THEN INSERT (id, x) VALUES (6, T.C);
 go
-~~ERROR (Code: 493)~~
+~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: The column 'c' that was returned from the nodes() method cannot be used directly. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
 
