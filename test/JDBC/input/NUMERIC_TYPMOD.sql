@@ -2463,7 +2463,7 @@ SELECT nullif(abs(a), 0) AS RESULT FROM babel_6812_t ORDER BY b
 GO
 
 -- ABS in a UNION ALL branch
-SELECT abs(1.9000) AS RESULT UNION ALL SELECT 0
+SELECT abs(1.9000) AS RESULT UNION ALL SELECT 0 ORDER BY RESULT
 GO
 
 -- Combining the branches needs more than 38 digits, so the scale is reduced
