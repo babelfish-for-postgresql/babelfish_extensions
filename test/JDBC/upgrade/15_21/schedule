@@ -620,6 +620,8 @@ forxml-namespaces-before-18_6
 xml-methods-namespaces-before-18_6
 exec_tvf_named_args
 sys-rand
+inline_sql_date_functions
+inline_sql_string_functions
 alter-table-alter-column-collate
 babel_collation_latin1_general_bin_ks_ws
 babel_collation_latin1_general_versioned

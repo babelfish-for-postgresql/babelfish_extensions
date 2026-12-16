@@ -495,7 +495,7 @@ Gather
   Workers Planned: 1
   Single Copy: true
   ->  Seq Scan on babel_4815
-        Filter: (datediff('day'::text COLLATE "default", a, (b)::datetime) > 5)
+        Filter: (datediff_internal('day'::text COLLATE "default", (a)::timestamp without time zone, ((b)::datetime)::timestamp without time zone) > 5)
 ~~END~~
 
 ~~START~~
@@ -513,7 +513,7 @@ Gather
   Workers Planned: 1
   Single Copy: true
   ->  Seq Scan on babel_4815
-        Filter: (datediff('day'::text COLLATE "default", b, (c)::datetimeoffset) > 5)
+        Filter: (datediff_internal('day'::text COLLATE "default", (b)::timestamp without time zone, ((c)::datetimeoffset)::timestamp without time zone) > 5)
 ~~END~~
 
 ~~START~~
@@ -531,7 +531,7 @@ Gather
   Workers Planned: 1
   Single Copy: true
   ->  Seq Scan on babel_4815
-        Filter: (datediff('day'::text COLLATE "default", c, (a)::datetime2) > 5)
+        Filter: (datediff_internal('day'::text COLLATE "default", (c)::timestamp without time zone, (a)::timestamp without time zone) > 5)
 ~~END~~
 
 ~~START~~
@@ -549,7 +549,7 @@ Gather
   Workers Planned: 1
   Single Copy: true
   ->  Seq Scan on babel_4815
-        Filter: (datediff('day'::text COLLATE "default", d, (e)::smalldatetime(0) without time zone) > 5)
+        Filter: (datediff_internal('day'::text COLLATE "default", (d)::timestamp without time zone, (e)::timestamp without time zone) > 5)
 ~~END~~
 
 ~~START~~
@@ -567,7 +567,7 @@ Gather
   Workers Planned: 1
   Single Copy: true
   ->  Seq Scan on babel_4815
-        Filter: (datediff('day'::text COLLATE "default", e, (a)::date) > 5)
+        Filter: (datediff_internal('day'::text COLLATE "default", (e)::timestamp without time zone, ((a)::date)::timestamp without time zone) > 5)
 ~~END~~
 
 ~~START~~
