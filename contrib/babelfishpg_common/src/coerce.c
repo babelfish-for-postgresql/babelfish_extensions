@@ -259,6 +259,33 @@ fixeddecimal_round_int2(PG_FUNCTION_ARGS)
 	return DirectFunctionCall1(dtoi2, Float8GetDatum(num));
 }
 
+/*
+ * numeric -> int8/int4/int2 casts: truncate towards zero and range-check, as
+ * the former pg_catalog.intN(trunc(arg)) did.
+ */
+#define NUMERIC_TRUNC(arg) DirectFunctionCall2(numeric_trunc, (arg), Int32GetDatum(0))
+
+PG_FUNCTION_INFO_V1(numeric_trunc_int8);
+Datum
+numeric_trunc_int8(PG_FUNCTION_ARGS)
+{
+	return DirectFunctionCall1(numeric_int8, NUMERIC_TRUNC(PG_GETARG_DATUM(0)));
+}
+
+PG_FUNCTION_INFO_V1(numeric_trunc_int4);
+Datum
+numeric_trunc_int4(PG_FUNCTION_ARGS)
+{
+	return DirectFunctionCall1(numeric_int4, NUMERIC_TRUNC(PG_GETARG_DATUM(0)));
+}
+
+PG_FUNCTION_INFO_V1(numeric_trunc_int2);
+Datum
+numeric_trunc_int2(PG_FUNCTION_ARGS)
+{
+	return DirectFunctionCall1(numeric_int2, NUMERIC_TRUNC(PG_GETARG_DATUM(0)));
+}
+
 
 
 PG_FUNCTION_INFO_V1(pltsql_text_name);

@@ -514,3 +514,5 @@ sys-rand
 babel_collation_latin1_general_bin_ks_ws
 babel_collation_latin1_general_versioned
 convert_money_varchar_helpers
+numeric_int_casts
+bit_datetime_casts

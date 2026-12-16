@@ -709,3 +709,5 @@ sys-rand
 alter-table-alter-column-collate
 babel_collation_latin1_general_bin_ks_ws
 convert_money_varchar_helpers
+numeric_int_casts
+bit_datetime_casts

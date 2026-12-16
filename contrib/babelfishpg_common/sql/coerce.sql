@@ -37,8 +37,6 @@ RETURNS INT2
 AS 'babelfishpg_common', 'ftrunci2'
 LANGUAGE C IMMUTABLE STRICT PARALLEL SAFE;
 
---- XXX: it is desriable to use SQL (or C) rather than plpgsql. But SQL function is not working
---- if tsql is enabled for some reasons. (BABEL-766)
 
 -- fixeddecimal -> int8
 CREATE OR REPLACE FUNCTION sys._round_fixeddecimal_to_int8(In arg sys.fixeddecimal)
@@ -60,27 +58,21 @@ LANGUAGE C STABLE STRICT;
 
 -- numeric -> int8
 CREATE OR REPLACE FUNCTION sys._trunc_numeric_to_int8(In arg numeric)
-RETURNS INT8 AS $$
-BEGIN
-  RETURN pg_catalog.int8(trunc(arg));
-END;
-$$ LANGUAGE plpgsql STABLE;
+RETURNS INT8
+AS 'babelfishpg_common', 'numeric_trunc_int8'
+LANGUAGE C STABLE STRICT;
 
 -- numeric -> int4
 CREATE OR REPLACE FUNCTION sys._trunc_numeric_to_int4(In arg numeric)
-RETURNS INT4 AS $$
-BEGIN
-  RETURN pg_catalog.int4(trunc(arg));
-END;
-$$ LANGUAGE plpgsql STABLE;
+RETURNS INT4
+AS 'babelfishpg_common', 'numeric_trunc_int4'
+LANGUAGE C STABLE STRICT;
 
 -- numeric -> int2
 CREATE OR REPLACE FUNCTION sys._trunc_numeric_to_int2(In arg numeric)
-RETURNS INT2 AS $$
-BEGIN
-  RETURN pg_catalog.int2(trunc(arg));
-END;
-$$ LANGUAGE plpgsql STABLE;
+RETURNS INT2
+AS 'babelfishpg_common', 'numeric_trunc_int2'
+LANGUAGE C STABLE STRICT;
 
 -- text -> fixeddecimal
 CREATE FUNCTION sys.char_to_fixeddecimal(text)

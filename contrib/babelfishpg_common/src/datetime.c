@@ -51,6 +51,7 @@ PG_FUNCTION_INFO_V1(float8_mi_datetime);
 PG_FUNCTION_INFO_V1(datetime_pl_datetime);
 PG_FUNCTION_INFO_V1(datetime_mi_datetime);
 
+PG_FUNCTION_INFO_V1(bit_datetime);
 PG_FUNCTION_INFO_V1(datetime_to_bit);
 PG_FUNCTION_INFO_V1(datetime_to_int2);
 PG_FUNCTION_INFO_V1(datetime_to_int4);
@@ -2366,4 +2367,14 @@ dateadd_datetime(PG_FUNCTION_ARGS) {
 	PG_END_TRY();
 
 	PG_RETURN_TIMESTAMP(result);
+}
+
+/*
+ * cast BIT to DATETIME and to SMALLDATETIME: 1900-01-01 for 0, the next day
+ * for 1
+ */
+Datum
+bit_datetime(PG_FUNCTION_ARGS)
+{
+	PG_RETURN_TIMESTAMP(TSQL_DEFAULT_DATETIME + (PG_GETARG_BOOL(0) ? USECS_PER_DAY : 0));
 }
