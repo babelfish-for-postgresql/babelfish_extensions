@@ -897,6 +897,76 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql STABLE PARALLEL SAFE;
 
+CREATE OR REPLACE VIEW sys.spt_columns_view_managed AS
+SELECT
+    c.object_id                     AS OBJECT_ID,
+    CAST(isc."TABLE_CATALOG" AS sys.sysname) COLLATE "C"               AS TABLE_CATALOG,
+    CAST(isc."TABLE_SCHEMA" AS sys.sysname) COLLATE "C"                AS TABLE_SCHEMA,
+    CAST(COALESCE(
+        CASE WHEN pg_catalog.octet_length(o.relname) >= 60 THEN
+            (SELECT pg_catalog.lower(pg_catalog.substring(opt, 23) COLLATE "C")
+             FROM pg_catalog.unnest(o.reloptions) opt
+             WHERE opt LIKE 'bbf_original_rel_name=%'
+             LIMIT 1)
+        END,
+        o.relname::text) AS sys.sysname)                                 AS TABLE_NAME,
+    c.name                          AS COLUMN_NAME,
+    isc."ORDINAL_POSITION"::information_schema.cardinal_number           AS ORDINAL_POSITION,
+    isc."COLUMN_DEFAULT"::information_schema.character_data              AS COLUMN_DEFAULT,
+    isc."IS_NULLABLE"::information_schema.yes_or_no                      AS IS_NULLABLE,
+    isc."DATA_TYPE"::information_schema.character_data                   AS DATA_TYPE,
+
+    CAST (CASE WHEN isc."CHARACTER_MAXIMUM_LENGTH" < 0 THEN 0 ELSE isc."CHARACTER_MAXIMUM_LENGTH" END
+		AS information_schema.cardinal_number) AS CHARACTER_MAXIMUM_LENGTH,
+
+    CAST (CASE WHEN isc."CHARACTER_OCTET_LENGTH" < 0 THEN 0 ELSE isc."CHARACTER_OCTET_LENGTH" END
+		AS information_schema.cardinal_number)      AS CHARACTER_OCTET_LENGTH,
+
+    CAST (CASE WHEN isc."NUMERIC_PRECISION" < 0 THEN 0 ELSE isc."NUMERIC_PRECISION" END
+		AS information_schema.cardinal_number)      AS NUMERIC_PRECISION,
+
+    CAST (CASE WHEN isc."NUMERIC_PRECISION_RADIX" < 0 THEN 0 ELSE isc."NUMERIC_PRECISION_RADIX" END
+		AS information_schema.cardinal_number)      AS NUMERIC_PRECISION_RADIX,
+
+    CAST (CASE WHEN isc."NUMERIC_SCALE" < 0 THEN 0 ELSE isc."NUMERIC_SCALE" END
+		AS information_schema.cardinal_number)      AS NUMERIC_SCALE,
+
+    CAST (CASE WHEN isc."DATETIME_PRECISION" < 0 THEN 0 ELSE isc."DATETIME_PRECISION" END
+		AS information_schema.cardinal_number)      AS DATETIME_PRECISION,
+
+    isc."CHARACTER_SET_CATALOG"::information_schema.sql_identifier       AS CHARACTER_SET_CATALOG,
+    isc."CHARACTER_SET_SCHEMA"::information_schema.sql_identifier        AS CHARACTER_SET_SCHEMA,
+    isc."CHARACTER_SET_NAME"::information_schema.sql_identifier          AS CHARACTER_SET_NAME,
+    isc."COLLATION_CATALOG"::information_schema.sql_identifier           AS COLLATION_CATALOG,
+    isc."COLLATION_SCHEMA"::information_schema.sql_identifier            AS COLLATION_SCHEMA,
+    c.collation_name                                                     AS COLLATION_NAME,
+    CAST(isc."DOMAIN_CATALOG" AS sys.sysname) COLLATE "C"              AS DOMAIN_CATALOG,
+    CAST(isc."DOMAIN_SCHEMA" AS sys.sysname) COLLATE "C"               AS DOMAIN_SCHEMA,
+    CAST(isc."DOMAIN_NAME" AS sys.sysname) COLLATE "C"                 AS DOMAIN_NAME,
+    c.is_sparse                     AS IS_SPARSE,
+    c.is_column_set                 AS IS_COLUMN_SET,
+    c.is_filestream                 AS IS_FILESTREAM
+FROM
+    -- The WHERE filters keep the same tables and views as sys.tables and sys.views.
+    sys.columns c JOIN pg_catalog.pg_class o ON o.oid = c.object_id
+    LEFT JOIN information_schema_tsql.columns_internal isc ON
+        (
+            c.object_id = isc."TABLE_OID" AND
+            c.name = isc."COLUMN_NAME"
+        )
+    WHERE CAST("COLUMN_NAME" AS sys.nvarchar(128)) NOT IN ('cmin', 'cmax', 'xmin', 'xmax', 'ctid', 'tableoid')
+    AND o.relkind IN ('r', 'p', 'v')
+    AND NOT o.relispartition
+    AND o.relnamespace <> 'sys'::regnamespace
+    AND pg_catalog.has_table_privilege(o.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,TRIGGER')
+    -- sys.tables leaves out the tables behind table types, and sys.views leaves
+    -- out the shipped views that are not in the sys schema.
+    AND o.oid NOT IN (SELECT tt.typrelid FROM sys.table_types_internal tt)
+    AND (o.relkind <> 'v' OR
+         (o.relname::text, o.relnamespace) NOT IN
+            (SELECT nis.name, nis.schemaid FROM sys.shipped_objects_not_in_sys nis WHERE nis.type = 'V'));
+GRANT SELECT ON sys.spt_columns_view_managed TO PUBLIC;
+
 CREATE OR REPLACE VIEW sys.sp_special_columns_view AS
 SELECT
 CAST(1 AS SMALLINT) AS SCOPE,
@@ -1072,16 +1142,277 @@ LEFT JOIN pg_class c2 ON const2.conrelid = c2.oid AND const2.contype IN ('p', 'u
 
 GRANT SELECT ON sys.sp_fkeys_view TO PUBLIC;
 
--- Versioned Latin1_General_100 collations, translated like the unversioned Latin1_General names
+-- Latin1_General_100, Latin1_General_BIN and Latin1_General_CI_AS_KS_WS collations,
+-- translated like the other Latin1_General names
+-- (latin1_general_ci_as_ks_ws maps to bbf_unicode_cp1_ci_as, which ignores kana type and width,
+-- so its description says kanatype-insensitive, width-insensitive)
 INSERT INTO sys.babelfish_helpcollation (name, description)
 SELECT v.name, v.description
 FROM (VALUES
     (N'latin1_general_100_ci_ai', N'Virtual, default locale, code page 1252, case-insensitive, accent-insensitive, kanatype-insensitive, width-insensitive'),
     (N'latin1_general_100_ci_as', N'Virtual, default locale, code page 1252, case-insensitive, accent-sensitive, kanatype-insensitive, width-insensitive'),
     (N'latin1_general_100_cs_ai', N'Virtual, default locale, code page 1252, case-sensitive, accent-insensitive, kanatype-insensitive, width-insensitive'),
-    (N'latin1_general_100_cs_as', N'Virtual, default locale, code page 1252, case-sensitive, accent-sensitive, kanatype-insensitive, width-insensitive')
+    (N'latin1_general_100_cs_as', N'Virtual, default locale, code page 1252, case-sensitive, accent-sensitive, kanatype-insensitive, width-insensitive'),
+    (N'latin1_general_bin', N'Virtual, Unicode-General, case-sensitive, accent-sensitive, kanatype-insensitive, width-insensitive'),
+    (N'latin1_general_ci_as_ks_ws', N'Virtual, default locale, code page 1252, case-insensitive, accent-sensitive, kanatype-insensitive, width-insensitive')
 ) AS v(name, description)
 WHERE NOT EXISTS (SELECT 1 FROM sys.babelfish_helpcollation h WHERE h.name = v.name);
+
+CREATE OR REPLACE VIEW sys.all_parameters
+AS
+SELECT
+    CAST(ss.p_oid AS INT) AS object_id
+  , CAST(COALESCE(
+      COALESCE(CASE WHEN pg_catalog.octet_length(ss.proargnames[(ss.x).n]) >= 60 THEN (SELECT pg_catalog.lower(bim.original_identifier_name COLLATE "C") FROM sys.babelfish_identifier_mapping bim WHERE bim.truncated_identifier_name = ss.proargnames[(ss.x).n] AND bim.nspname = ss.pronspname AND bim.pg_catalog_type = 'pg_proc'::regclass::oid AND (ss.proname IS NULL OR bim.parent_name = ss.proname) LIMIT 1) END, ss.proargnames[(ss.x).n]::text),
+      ss.proargnames[(ss.x).n], '') AS sys.SYSNAME) AS name
+  , CAST(
+      CASE 
+        WHEN is_out_scalar = 1 THEN 0 -- param_id = 0 for output of scalar function
+        ELSE (ss.x).n
+      END 
+    AS INT) AS parameter_id
+  -- 'system_type_id' is specified as type INT here, and not TINYINT per SQL Server documentation.
+  -- This is because the IDs of system type values generated by
+  -- Babelfish installation will exceed the size of TINYINT
+  , CAST(st.system_type_id AS INT) AS system_type_id
+  , CAST(st.user_type_id AS INT) AS user_type_id
+  , CAST( 
+      CASE
+        WHEN st.is_table_type = 1 THEN -1 -- TVP case
+        WHEN st.is_user_defined = 1 THEN st.max_length -- UDT case
+        WHEN t.oid = 'sys.cursor'::regtype THEN st.max_length -- CURSOR is described as int
+        ELSE sys.tsql_type_max_length_helper(st.name, t.typlen, typmod, true, true)
+      END
+    AS smallint) AS max_length
+  , CAST(
+      CASE
+        WHEN st.is_table_type = 1 THEN 0 -- TVP case
+        WHEN st.is_user_defined = 1  THEN st.precision -- UDT case
+        ELSE sys.tsql_type_precision_helper(st.name, typmod)
+      END
+    AS sys.tinyint) AS precision
+  , CAST(
+      CASE 
+        WHEN st.is_table_type = 1 THEN 0 -- TVP case
+        WHEN st.is_user_defined = 1  THEN st.scale
+        ELSE sys.tsql_type_scale_helper(st.name, typmod,false)
+      END
+    AS sys.tinyint) AS scale
+  , CAST(
+      CASE
+        WHEN is_out_scalar = 1 THEN 1 -- Output of a scalar function
+        WHEN ss.proargmodes[(ss.x).n] in ('o', 'b', 't') THEN 1
+        ELSE 0
+      END 
+    AS sys.bit) AS is_output
+  , CAST(CASE WHEN t.oid = 'sys.cursor'::regtype THEN 1 ELSE 0 END AS sys.bit) AS is_cursor_ref
+  , CAST(0 AS sys.bit) AS has_default_value
+  , CAST(0 AS sys.bit) AS is_xml_document
+  , CAST(NULL AS sys.sql_variant) AS default_value
+  , CAST(0 AS int) AS xml_collection_id
+  , CAST(CASE WHEN st.is_table_type = 1 THEN 1 ELSE 0 END AS sys.bit) AS is_readonly -- TVPs are READONLY
+  , CAST(1 AS sys.bit) AS is_nullable
+  , CAST(NULL AS int) AS encryption_type
+  , CAST(NULL AS sys.nvarchar(64)) AS encryption_type_desc
+  , CAST(NULL AS sys.sysname) AS encryption_algorithm_name
+  , CAST(NULL AS int) AS column_encryption_key_id
+  , CAST(NULL AS sys.sysname) AS column_encryption_key_database_name
+FROM pg_type t
+  -- A CURSOR parameter is described with the int type
+  INNER JOIN sys.types st ON st.user_type_id =
+    CASE WHEN t.oid = 'sys.cursor'::regtype THEN 'pg_catalog.int4'::regtype ELSE t.oid END
+  INNER JOIN 
+  (
+    SELECT
+      p.oid AS p_oid,
+      p.proname,
+      p.pronamespace::regnamespace::name AS pronspname,
+      p.proargnames,
+      p.proargmodes,
+      p.prokind,
+      json_extract_path(CAST(p.probin as json), 'typmod_array') AS typmod_array,
+      information_schema._pg_expandarray(
+      COALESCE(p.proallargtypes,
+        CASE 
+          WHEN p.prokind = 'f' THEN (CAST( p.proargtypes AS oid[]) || p.prorettype) -- Adds return type if not present on proallargtypes
+          ELSE CAST(p.proargtypes AS oid[])
+        END
+      )) AS x
+    FROM pg_proc p
+    WHERE (
+      p.pronamespace in (select schema_id from sys.schemas union all select oid from pg_namespace where nspname = 'sys')
+      AND (pg_has_role(p.proowner, 'USAGE') OR has_function_privilege(p.oid, 'EXECUTE'))
+      AND p.probin like '{%typmod_array%}') -- Needs to have a typmod array in JSON format
+  ) ss ON t.oid = (ss.x).x,
+  COALESCE(pg_get_function_result(ss.p_oid), '') AS return_type,
+  CAST(ss.typmod_array->>(ss.x).n-1 AS INT) AS typmod, 
+  CAST(
+    CASE
+      WHEN ss.prokind = 'f' AND ss.proargnames[(ss.x).n] IS NULL THEN 1 -- checks if param is output of scalar function
+      ELSE 0
+    END 
+  AS INT) AS is_out_scalar
+WHERE ( -- If it is a Table function, we only want the inputs
+      return_type NOT LIKE 'TABLE(%' OR 
+      (return_type LIKE 'TABLE(%' AND ss.proargmodes[(ss.x).n] = 'i'));
+GRANT SELECT ON sys.all_parameters TO PUBLIC;
+
+CREATE OR REPLACE VIEW sys.parameters
+AS
+SELECT
+    ap.object_id
+  , ap.name
+  , ap.parameter_id
+  , ap.system_type_id
+  , ap.user_type_id
+  , ap.max_length
+  , ap.precision
+  , ap.scale
+  , ap.is_output
+  , ap.is_cursor_ref
+  , ap.has_default_value
+  , ap.is_xml_document
+  , ap.default_value
+  , ap.xml_collection_id
+  , ap.is_readonly
+  , ap.is_nullable
+  , ap.encryption_type
+  , ap.encryption_type_desc
+  , ap.encryption_algorithm_name
+  , ap.column_encryption_key_id
+  , ap.column_encryption_key_database_name
+FROM sys.all_parameters AS ap
+INNER JOIN pg_catalog.pg_proc AS p ON p.oid = CAST(ap.object_id AS oid)
+INNER JOIN pg_catalog.pg_namespace AS s ON s.oid = p.pronamespace
+-- User objects only: not in the sys schema and not a shipped object in another schema
+WHERE s.nspname <> 'sys'
+  AND NOT EXISTS (SELECT 1 FROM sys.shipped_objects_not_in_sys AS nis
+                  WHERE nis.schemaid = p.pronamespace AND nis.name = p.proname
+                    AND nis.type IN ('P', 'FN', 'IF', 'TF', 'AF'));
+GRANT SELECT ON sys.parameters TO PUBLIC;
+
+CREATE OR REPLACE PROCEDURE sys.sp_procedure_params_100_managed(IN "@procedure_name" sys.sysname, 
+                                                                IN "@group_number" integer DEFAULT 1, 
+                                                                IN "@procedure_schema" sys.sysname DEFAULT NULL, 
+                                                                IN "@parameter_name" sys.sysname DEFAULT NULL)
+AS $$
+BEGIN
+	IF @procedure_schema IS NULL OR @procedure_schema = ''
+		BEGIN
+			SELECT @procedure_schema = default_schema_name from sys.babelfish_authid_user_ext WHERE orig_username = user_name() AND database_name = sys.bbf_cur_db() collate database_default;
+		END
+
+        SELECT 	v.column_name AS [PARAMETER_NAME],
+		CAST (CASE v.column_type
+			WHEN 5 THEN 4
+                        WHEN 3 THEN 4
+                        ELSE v.column_type END
+                     	AS smallint) AS [PARAMETER_TYPE],
+        	CAST (CASE
+			WHEN p.is_readonly = 1 THEN 30 -- table-valued parameter
+			ELSE CASE bt.type_name
+			WHEN 'int' THEN 8
+                        WHEN 'nchar' THEN 10
+                        WHEN 'char' THEN 3
+                        WHEN 'date' THEN 31
+                        WHEN 'nvarchar' THEN 12
+                        WHEN 'varchar' THEN 22
+                        WHEN 'table' THEN 23
+                        WHEN 'datetime' THEN 4
+                        WHEN 'datetime2' THEN 33
+                        WHEN 'datetimeoffset' THEN 34
+                        WHEN 'smalldatetime' THEN 15
+			WHEN 'time' THEN 32
+                        WHEN 'decimal' THEN 5
+			WHEN 'numeric' THEN 5
+                        WHEN 'float' THEN 6
+                        WHEN 'real' THEN 13
+                        WHEN 'nchar' THEN 10
+                        WHEN 'flag' THEN 2
+                        WHEN 'money' THEN 9
+                        WHEN 'smallmoney' THEN 17
+                        WHEN 'tinyint' THEN 20
+                        WHEN 'smallint' THEN 16
+                        WHEN 'bigint' THEN 0
+                        WHEN 'bit' THEN 2
+			WHEN 'text' THEN 18
+			WHEN 'ntext' THEN 11
+			WHEN 'binary' THEN 1
+			WHEN 'varbinary' THEN 21
+			WHEN 'image' THEN 7
+			WHEN 'uniqueidentifier' THEN 14
+			WHEN 'sql_variant' THEN 23
+			WHEN 'xml' THEN 25
+			WHEN 'timestamp' THEN 19
+			WHEN 'rowversion' THEN 19
+                        ELSE 0 END END
+                	AS smallint) AS [MANAGED_DATA_TYPE],
+        	CAST (CASE 
+			WHEN bt.type_name IN (N'nchar', N'nvarchar') AND p.max_length <> -1 THEN p.max_length / 2
+			WHEN bt.type_name IN (N'char', N'varchar', N'binary', N'varbinary', N'timestamp', N'rowversion') AND p.max_length <> -1 THEN p.max_length
+			WHEN bt.type_name IN (N'nvarchar', N'varchar', N'varbinary') AND p.max_length = -1 THEN 0
+                	WHEN bt.type_name IN (N'text', N'image') THEN 2147483647
+                	WHEN bt.type_name = 'ntext' THEN 1073741823
+                	ELSE NULL END 
+			AS INT) AS [CHARACTER_MAXIMUM_LENGTH],
+        	CAST(CASE 
+			WHEN bt.type_name = N'float' THEN 15
+			WHEN bt.type_name = N'real' THEN 7
+			WHEN bt.type_name IN (N'int', N'smallint', N'bigint', N'tinyint', N'decimal', N'numeric', N'money', N'smallmoney') 
+				THEN COALESCE(p.precision, v.PRECISION)
+			ELSE NULL END 
+			AS smallint) AS [NUMERIC_PRECISION],
+        	CAST(CASE 
+			WHEN bt.type_name IN (N'decimal', N'numeric') THEN COALESCE(p.scale, v.SCALE)
+			ELSE NULL END 
+			AS smallint ) AS [NUMERIC_SCALE],
+        	CAST(CASE WHEN p.is_readonly = 1 THEN DB_NAME() ELSE NULL END
+			AS sys.nvarchar(128)) AS [TYPE_CATALOG_NAME],
+        	CAST(CASE WHEN p.is_readonly = 1
+				THEN SCHEMA_NAME((SELECT t.schema_id FROM sys.types AS t WHERE t.user_type_id = p.user_type_id))
+			ELSE NULL END
+			AS sys.nvarchar(128)) AS [TYPE_SCHEMA_NAME],
+        	CAST(CASE
+			WHEN p.is_cursor_ref = 1 THEN 'int'
+			WHEN p.is_readonly = 1 THEN v.TYPE_NAME
+			WHEN v.TYPE_NAME = 'sysname' THEN bt.type_name
+			WHEN bt.type_name <> v.TYPE_NAME THEN NULL -- alias type
+			ELSE v.TYPE_NAME END
+			AS sys.nvarchar(128)) AS [TYPE_NAME],
+        	CAST(NULL AS sys.nvarchar(128)) AS XML_CATALOGNAME,
+        	CAST(NULL AS sys.nvarchar(128)) AS XML_SCHEMANAME,
+        	CAST(NULL AS sys.nvarchar(128)) AS XML_SCHEMACOLLECTIONNAME,
+        	CAST(CASE
+			WHEN bt.type_name = 'datetime' THEN 3
+                    	WHEN bt.type_name IN (N'datetime2', N'datetimeoffset', N'time')
+				THEN CASE WHEN tm.typmod >= 0 THEN tm.typmod -- declared scale
+					ELSE 7 END -- no scale declared: the T-SQL default
+			WHEN bt.type_name IN (N'date', N'smalldatetime') THEN 0
+                    	ELSE NULL END AS int) AS [SS_DATETIME_PRECISION]
+   	FROM sys.sp_sproc_columns_view v
+   	LEFT OUTER JOIN sys.all_parameters AS p 
+	ON (v.column_name = p.name OR (v.column_name = '@RETURN_VALUE' AND p.parameter_id = 0))
+	AND p.object_id = object_id(PG_CATALOG.CONCAT(@procedure_schema, '.', @procedure_name))
+	-- alias types are described by their base type (a CURSOR parameter's is int). sysname is
+	-- described as nvarchar(128), as in SQL Server, because sys.types lists it as a base type.
+	CROSS APPLY (SELECT CAST(CASE WHEN TYPE_NAME(p.system_type_id) = 'sysname' THEN 'nvarchar'
+		ELSE COALESCE(TYPE_NAME(p.system_type_id), v.type_name) END AS sys.sysname)) AS bt(type_name)
+	-- declared typmod (-1 when none was declared): an alias type's own, else the parameter's,
+	-- where the return value comes after the arguments
+	OUTER APPLY (SELECT CASE WHEN bt.type_name <> v.type_name
+			THEN (SELECT ut.typtypmod FROM pg_catalog.pg_type AS ut WHERE ut.oid = CAST(p.user_type_id AS oid))
+			ELSE (SELECT CAST(pg_catalog.json_array_element_text(
+				pg_catalog.json_extract_path(CAST(pr.probin AS pg_catalog.json), 'typmod_array'),
+				CASE WHEN p.parameter_id = 0 THEN pr.pronargs ELSE p.parameter_id - 1 END) AS INT)
+				FROM pg_catalog.pg_proc AS pr WHERE pr.oid = CAST(p.object_id AS oid)) END) AS tm(typmod)
+   	WHERE (v.original_procedure_name = @procedure_name OR sys.babelfish_truncate_identifier(pg_catalog.lower(v.original_procedure_name)) = pg_catalog.lower(@procedure_name))
+    	AND v.procedure_owner = @procedure_schema
+	AND (@parameter_name IS NULL OR column_name = @parameter_name)
+	AND @group_number = 1
+    	ORDER BY PROCEDURE_OWNER, PROCEDURE_NAME, ORDINAL_POSITION;
+END;
+$$ LANGUAGE pltsql;
+GRANT EXECUTE ON PROCEDURE sys.sp_procedure_params_100_managed TO PUBLIC;
 
 -- Drops the temporary procedure used by the upgrade script.
 -- Please have this be one of the last statements executed in this upgrade script.

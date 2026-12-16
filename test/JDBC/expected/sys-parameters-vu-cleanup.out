@@ -1,0 +1,59 @@
+DROP PROCEDURE sys_parameters_vu_prepare_modes
+GO
+
+DROP PROCEDURE sys_parameters_vu_prepare_noparams
+GO
+
+DROP PROCEDURE sys_parameters_vu_prepare_cursor
+GO
+
+DROP PROCEDURE sys_parameters_vu_prepare_strings
+GO
+
+DROP PROCEDURE sys_parameters_vu_prepare_numbers
+GO
+
+DROP PROCEDURE sys_parameters_vu_prepare_dates
+GO
+
+DROP PROCEDURE sys_parameters_vu_prepare_lobs
+GO
+
+DROP FUNCTION sys_parameters_vu_prepare_scalar
+GO
+
+DROP FUNCTION sys_parameters_vu_prepare_scalar_max
+GO
+
+DROP FUNCTION sys_parameters_vu_prepare_tvf
+GO
+
+DROP FUNCTION sys_parameters_vu_prepare_itvf
+GO
+
+DROP PROCEDURE sys_parameters_vu_prepare_names
+GO
+
+DROP PROCEDURE [sys_parameters_vu_prepare_with space]
+GO
+
+DROP PROCEDURE sys_parameters_vu_prepare_same
+GO
+
+DROP PROCEDURE sys_parameters_vu_prepare_sch.sys_parameters_vu_prepare_same
+GO
+
+DROP TYPE sys_parameters_vu_prepare_tt
+GO
+
+DROP TYPE sys_parameters_vu_prepare_ud
+GO
+
+DROP SCHEMA sys_parameters_vu_prepare_sch
+GO
+
+DROP USER sys_parameters_vu_prepare_user
+GO
+
+DROP LOGIN sys_parameters_vu_prepare_login
+GO

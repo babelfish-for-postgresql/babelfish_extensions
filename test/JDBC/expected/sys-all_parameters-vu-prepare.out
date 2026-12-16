@@ -151,3 +151,8 @@ SELECT 'OK'
 RETURN 0
 END;
 GO
+
+CREATE PROCEDURE sys_all_parameters_vu_prepare_cursorProc @cur CURSOR VARYING OUTPUT, @n INT
+AS
+SELECT 1
+GO
