@@ -231,12 +231,36 @@ GO
 INSERT INTO fk_permissions_vu_prepare_p12 VALUES (1), (2)
 INSERT INTO fk_permissions_vu_prepare_c12 VALUES (10, 1)
 GO
+
+-- psql
+-- ON DELETE SET DEFAULT whose default calls an IMMUTABLE function owned by
+-- another user, which the planner evaluates while planning the foreign key
+-- query
+CREATE FUNCTION master_fk_permissions_vu_prepare_s2.f13 () RETURNS int LANGUAGE plpgsql IMMUTABLE
+AS 'BEGIN RETURN (SELECT lim - 998 FROM master_dbo.fk_permissions_vu_prepare_t9); END';
+GO
+
+ALTER FUNCTION master_fk_permissions_vu_prepare_s2.f13 () OWNER TO master_fk_permissions_vu_prepare_u2;
+GO
+
+-- tsql
+CREATE TABLE fk_permissions_vu_prepare_p13 (pid INT PRIMARY KEY)
+GO
+
+CREATE TABLE fk_permissions_vu_prepare_c13 (cid INT, pid INT DEFAULT fk_permissions_vu_prepare_s2.f13(),
+    CONSTRAINT fk_permissions_vu_prepare_fk13 FOREIGN KEY (pid) REFERENCES fk_permissions_vu_prepare_p13 (pid) ON DELETE SET DEFAULT)
+GO
+
+INSERT INTO fk_permissions_vu_prepare_p13 VALUES (1), (2)
+INSERT INTO fk_permissions_vu_prepare_c13 VALUES (10, 1)
+GO
 GRANT SELECT, DELETE ON fk_permissions_vu_prepare_p7 TO fk_permissions_vu_prepare_u1
 GRANT SELECT, DELETE ON fk_permissions_vu_prepare_p8 TO fk_permissions_vu_prepare_u1
 GRANT SELECT, UPDATE ON fk_permissions_vu_prepare_p9 TO fk_permissions_vu_prepare_u1
 GRANT SELECT, UPDATE ON fk_permissions_vu_prepare_p10 TO fk_permissions_vu_prepare_u1
 GRANT SELECT, UPDATE ON fk_permissions_vu_prepare_p11 TO fk_permissions_vu_prepare_u1
 GRANT SELECT, UPDATE ON fk_permissions_vu_prepare_p12 TO fk_permissions_vu_prepare_u1
+GRANT SELECT, DELETE ON fk_permissions_vu_prepare_p13 TO fk_permissions_vu_prepare_u1
 GO
 
 -- tsql user=fk_permissions_vu_prepare_l1 password=12345678
@@ -273,6 +297,11 @@ GO
 UPDATE fk_permissions_vu_prepare_p12 SET pid = 5 WHERE pid = 1
 GO
 
+-- Default function owned by another user reads a table of the child's owner
+-- while the foreign key query is planned: checked against the login
+DELETE FROM fk_permissions_vu_prepare_p13 WHERE pid = 1
+GO
+
 -- tsql
 SELECT cid, pid FROM fk_permissions_vu_prepare_c6 ORDER BY cid
 GO
@@ -291,4 +320,7 @@ SELECT cid, pid FROM fk_permissions_vu_prepare_c11
 GO
 
 SELECT cid, pid FROM fk_permissions_vu_prepare_c12
+GO
+
+SELECT cid, pid FROM fk_permissions_vu_prepare_c13
 GO

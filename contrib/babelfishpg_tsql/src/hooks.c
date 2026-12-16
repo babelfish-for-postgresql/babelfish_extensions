@@ -345,6 +345,10 @@ static ExecutorStart_hook_type prev_ExecutorStart = NULL;
 static ExecutorRun_hook_type prev_ExecutorRun = NULL;
 static ExecutorFinish_hook_type prev_ExecutorFinish = NULL;
 static ExecutorEnd_hook_type prev_ExecutorEnd = NULL;
+
+/* True while a foreign key query runs (see ri_PerformCheck) */
+static bool in_fk_query = false;
+
 static GetNewObjectId_hook_type prev_GetNewObjectId_hook = NULL;
 static GetNewTempObjectId_hook_type prev_GetNewTempObjectId_hook = NULL;
 static GetNewTempOidWithIndex_hook_type prev_GetNewTempOidWithIndex_hook = NULL;
@@ -1529,12 +1533,11 @@ pltsql_ExecutorStart(QueryDesc *queryDesc, int eflags)
 						/*
 						 * A foreign key check runs as the owner of the table
 						 * it queries (see ri_PerformCheck); checkAsUser stays
-						 * unset for that table. Only the foreign key query
-						 * itself is an SPI query run without firing triggers,
-						 * so a query that runs inside it is checked as usual.
+						 * unset for that table. A query that runs inside the
+						 * foreign key query is checked as usual.
 						 */
-						bool is_fk_check = InNoForceRLSOperation() && relOwner == GetUserId() &&
-							(eflags & EXEC_FLAG_SKIP_TRIGGERS) != 0 && queryDesc->dest->mydest == DestSPI;
+						bool is_fk_check = InNoForceRLSOperation() && !in_fk_query &&
+							relOwner == GetUserId();
 
 						if (OidIsValid(perminfo->checkAsUser) && !isTempNamespace(schema_id))
 						{
@@ -1595,6 +1598,8 @@ pltsql_ExecutorStart(QueryDesc *queryDesc, int eflags)
 static void
 pltsql_ExecutorRun(QueryDesc *queryDesc, ScanDirection direction, uint64 count)
 {
+	bool		save_in_fk_query = in_fk_query;
+
 	if (pltsql_explain_only)
 	{
 		EState	   *estate;
@@ -1629,22 +1634,44 @@ pltsql_ExecutorRun(QueryDesc *queryDesc, ScanDirection direction, uint64 count)
 		 && sql_dialect == SQL_DIALECT_TSQL)
 		count = pltsql_rowcount;
 
-	if (prev_ExecutorRun)
-		prev_ExecutorRun(queryDesc, direction, count);
-	else
-		standard_ExecutorRun(queryDesc, direction, count);
+	if (InNoForceRLSOperation())
+		in_fk_query = true;
+	PG_TRY();
+	{
+		if (prev_ExecutorRun)
+			prev_ExecutorRun(queryDesc, direction, count);
+		else
+			standard_ExecutorRun(queryDesc, direction, count);
+	}
+	PG_FINALLY();
+	{
+		in_fk_query = save_in_fk_query;
+	}
+	PG_END_TRY();
 }
 
 static void
 pltsql_ExecutorFinish(QueryDesc *queryDesc)
 {
+	bool		save_in_fk_query = in_fk_query;
+
 	if (pltsql_explain_only)
 		return;
 
-	if (prev_ExecutorFinish)
-		prev_ExecutorFinish(queryDesc);
-	else
-		standard_ExecutorFinish(queryDesc);
+	if (InNoForceRLSOperation())
+		in_fk_query = true;
+	PG_TRY();
+	{
+		if (prev_ExecutorFinish)
+			prev_ExecutorFinish(queryDesc);
+		else
+			standard_ExecutorFinish(queryDesc);
+	}
+	PG_FINALLY();
+	{
+		in_fk_query = save_in_fk_query;
+	}
+	PG_END_TRY();
 }
 
 static void
@@ -6178,6 +6205,7 @@ pltsql_planner_hook(Query *parse, const char *query_string, int cursorOptions, P
 {
 	PlannedStmt *plan;
 	PLtsql_execstate *estate = NULL;
+	bool		save_in_fk_query = in_fk_query;
 
 	if (IS_TDS_CLIENT() && !InSecurityRestrictedOperation())
 		update_rte_perms_info_walker((Node *) parse, NULL);
@@ -6188,10 +6216,21 @@ pltsql_planner_hook(Query *parse, const char *query_string, int cursorOptions, P
 		Assert(estate != NULL);
 		INSTR_TIME_SET_CURRENT(estate->planning_start);
 	}
-	if (prev_planner_hook)
-		plan = prev_planner_hook(parse, query_string, cursorOptions, boundParams);
-	else
-		plan = standard_planner(parse, query_string, cursorOptions, boundParams);
+	/* Functions the planner evaluates are not part of the foreign key query */
+	if (InNoForceRLSOperation())
+		in_fk_query = true;
+	PG_TRY();
+	{
+		if (prev_planner_hook)
+			plan = prev_planner_hook(parse, query_string, cursorOptions, boundParams);
+		else
+			plan = standard_planner(parse, query_string, cursorOptions, boundParams);
+	}
+	PG_FINALLY();
+	{
+		in_fk_query = save_in_fk_query;
+	}
+	PG_END_TRY();
 	if (pltsql_explain_analyze)
 	{
 		INSTR_TIME_SET_CURRENT(estate->planning_end);

@@ -8,6 +8,15 @@ SELECT pg_sleep(1);
 GO
 
 -- tsql
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_c13
+GO
+
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_p13
+GO
+
+DROP FUNCTION IF EXISTS fk_permissions_vu_prepare_s2.f13
+GO
+
 DROP TABLE IF EXISTS fk_permissions_vu_prepare_c12
 GO
 
