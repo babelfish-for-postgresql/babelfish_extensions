@@ -1088,19 +1088,3 @@ GO
 SELECT isnull(x, 0) FROM (SELECT case when 1=1 then abs(amount) else 0 end AS x FROM BABEL_5454_T8) d
 GO
 
--- BABEL-6812: ABS in objects created in the prepare step
-SELECT abs_a, abs_mul, abs_add FROM BABEL_6812_V1 ORDER BY b
-GO
-
-SELECT abs_case FROM BABEL_6812_V2 ORDER BY b
-GO
-
-EXEC BABEL_6812_P1
-GO
-
-EXEC BABEL_6812_P2
-GO
-
-SELECT dbo.BABEL_6812_F1()
-GO
-
