@@ -1,0 +1,8 @@
+DROP PROCEDURE IF EXISTS convert_money_varchar_helpers_vu_prepare_p1
+GO
+
+DROP VIEW IF EXISTS convert_money_varchar_helpers_vu_prepare_v1
+GO
+
+DROP TABLE IF EXISTS convert_money_varchar_helpers_vu_prepare_t1
+GO
