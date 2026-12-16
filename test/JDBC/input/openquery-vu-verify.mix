@@ -351,3 +351,11 @@ GO
 -- Test function dependent on OPENQUERY
 SELECT openquery_vu_prepare__openquery_func()
 GO
+
+-- Test nvarchar(max) values whose PLP chunk header lands 5 bytes before the
+-- end of a 4096-byte TDS packet, so only one data byte fits in that packet
+SELECT LEN(d) AS len_d, d FROM OPENQUERY(bbf_server, 'SELECT CAST(REPLICATE(''x'', 4035) AS VARCHAR(8000)) AS p, CAST(N''{}'' AS NVARCHAR(MAX)) AS d')
+GO
+
+SELECT LEN(d) AS len_d, LEFT(d, 3) AS head_d, RIGHT(d, 3) AS tail_d FROM OPENQUERY(bbf_server, 'SELECT CAST(REPLICATE(''x'', 4035) AS VARCHAR(8000)) AS p, CAST(REPLICATE(N''y'', 2999) + N''z'' AS NVARCHAR(MAX)) AS d')
+GO

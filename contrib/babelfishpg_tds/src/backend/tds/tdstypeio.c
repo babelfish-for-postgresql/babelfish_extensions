@@ -2659,10 +2659,15 @@ TdsSendPlpDataHelper(char *data, int len)
 			if ((plpChunckLen + sizeof(uint32_t)) > availableBufferSpace)
 			{
 				/*
-				 * If available buffer size cannot accomodate smallest chunk i.e. of size 1 byte
-				 * then flush the buffer and try again, else set PLP CHUNK LEN to size of available buffer.
+				 * A shortened chunk carries an even number of bytes, at least
+				 * PLP_MIN_SPLIT_CHUNK_LEN, so that UTF-16 data (nvarchar,
+				 * xml) is never split inside a 2-byte code unit. FreeTDS
+				 * drops the connection when a chunk holds only part of a
+				 * code unit. If the available buffer cannot hold such a
+				 * chunk, flush it and try again. After a flush the buffer
+				 * has room for a full packet, so the retry always sends data.
 				 */
-				if (availableBufferSpace < (1 + sizeof(uint32_t)))
+				if (availableBufferSpace < (PLP_MIN_SPLIT_CHUNK_LEN + sizeof(uint32_t)))
 				{
 					rc = FlushBuffer();
 					if (rc != 0)
@@ -2671,7 +2676,10 @@ TdsSendPlpDataHelper(char *data, int len)
 					continue;
 				}
 				else
+				{
 					plpChunckLen = availableBufferSpace - sizeof(uint32_t);
+					plpChunckLen &= ~((uint32_t) 1);
+				}
 			}
 
 			TDS_DEBUG(TDS_DEBUG2, "PLP CHUNK length = %u, Available Buffer Size = %zu", plpChunckLen, availableBufferSpace);
