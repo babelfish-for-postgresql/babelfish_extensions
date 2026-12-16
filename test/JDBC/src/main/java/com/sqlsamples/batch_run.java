@@ -392,15 +392,17 @@ public class batch_run {
             }
         } catch (IOException ioe) {
             logger.error("IO Exception: " + ioe.getMessage(), ioe);
-        }
-        
-        // close existing statements if any
-        jdbcStatement.closeStatements(bw, logger);
-        jdbcPreparedStatement.closePreparedStatements(bw, logger);
-        jdbcCallableStatement.closeCallableStatements(bw, logger);
+        } finally {
+            // also on an unchecked exception, so a queue runner does not leak connections;
+            // a close error is reported, not thrown, except UnitAbort after a server crash
+            // close existing statements if any
+            jdbcStatement.closeStatements(bw, logger);
+            jdbcPreparedStatement.closePreparedStatements(bw, logger);
+            jdbcCallableStatement.closeCallableStatements(bw, logger);
 
-        // close connection used for cross dialect queries
-        if (jdbcCrossDialect != null)
-            jdbcCrossDialect.closeConnections(bw, logger);
+            // close connection used for cross dialect queries
+            if (jdbcCrossDialect != null)
+                jdbcCrossDialect.closeConnections(bw, logger);
+        }
     }
 }

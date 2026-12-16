@@ -3,7 +3,10 @@ package com.sqlsamples;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.LogManager;
 import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.parallel.Execution;
+import org.junit.jupiter.api.parallel.ExecutionMode;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.NullSource;
 import java.io.*;
@@ -165,21 +168,24 @@ public class TestQueryFile {
     }
 
     // test data is seeded from here
-    static Stream<String> inputFileNames() {
+    static Stream<?> inputFileNames() {
         File dir = new File(inputFilesDirectoryPath);
         File scheduleFile = new File(scheduleFileName);
         File parallelQueryTestIgnoreFile = new File(parallelQueryTestIgnoreFileName);
         File dbCollationIgnoreFile = new File(dbCollationIgnoreFileName);
         File singleDBIgnoreFile = new File(singleDBIgnoreFileName);
-        
-        try (BufferedReader br = new BufferedReader(new FileReader(scheduleFile))) {
-            String line;
-            while ((line = br.readLine()) != null) {
-                if (!line.startsWith("#") && line.trim().length() > 0)
-                    testsToRun.add(line);
+
+        // queue mode: the units come from the queue file (queueUnits), not from the schedule
+        if (!ParallelQueue.enabled()) {
+            try (BufferedReader br = new BufferedReader(new FileReader(scheduleFile))) {
+                String line;
+                while ((line = br.readLine()) != null) {
+                    if (!line.startsWith("#") && line.trim().length() > 0)
+                        testsToRun.add(line);
+                }
+            } catch (IOException e) {
+                e.printStackTrace();
             }
-        } catch (IOException e) {
-            e.printStackTrace();
         }
 
         /* Ignore tests in case of parallel query mode on */
@@ -248,6 +254,7 @@ public class TestQueryFile {
             });
         // }
 
+        if (ParallelQueue.enabled()) return queueUnits();
         return fileList.stream();
     }
 
@@ -578,12 +585,89 @@ public class TestQueryFile {
         return false;
     }
 
+    // queue mode (PARALLEL_QUEUE, see ParallelQueue): one TestQueryBatch invocation per
+    // unit. The argument is the marker, the unit's line index and its name (the test name).
+    // A unit is claimed when JUnit asks for the next argument, after the previous
+    // invocation has run on this thread (see @Execution on TestQueryBatch).
+    static final String QUEUE_UNIT = "queue-unit#!#";
+
+    // the order of a serial run: by prefix, then prepare, verify, cleanup; ties by name
+    static final Comparator<String> RUNNER_ORDER = Comparator.comparing(TestQueryFile::getFileNamePrefix)
+            .thenComparingInt(TestQueryFile::getFileOrderUtil).thenComparing(Comparator.naturalOrder());
+
+    static Stream<Arguments> queueUnits() {
+        return Stream.generate(TestQueryFile::claimUnit).takeWhile(Objects::nonNull);
+    }
+
+    // the next unit, or null when the queue is empty
+    static Arguments claimUnit() {
+        try {
+            int i = ParallelQueue.claim();
+            if (i < 0) return null;
+            return Arguments.of(QUEUE_UNIT + i + "#!#" + ParallelQueue.unitName(ParallelQueue.lines().get(i)));
+        } catch (IOException e) {
+            // not null: a failed claim must not look like an empty queue
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    // Runs one unit's files as a schedule would, records every file in the
+    // summary, and leaves no connection or per-file state behind.
+    void runUnit(String line) throws Throwable {
+        long start = System.currentTimeMillis();
+        Throwable first = null;
+        try {
+            fileList.clear();
+            testsToRun.clear();
+            testsToRun.addAll(ParallelQueue.entries(line));
+            createTestFilesList(new File(inputFilesDirectoryPath).getAbsolutePath());
+            fileList.sort(RUNNER_ORDER);
+            for (String file : fileList) {
+                int recorded = summaryMap.size();
+                try {
+                    TestQueryBatch(file);
+                } catch (Throwable t) {
+                    if (first == null) first = t;
+                    if (summaryMap.size() == recorded) {
+                        // failed before it was recorded (e.g. no connection): record it here
+                        summaryLogger.error(file + " FAILED: " + t);
+                        summaryMap.add(new AbstractMap.SimpleEntry<>(file, false));
+                        slaMap.add(new AbstractMap.SimpleEntry<>(file, new ArrayList<>(Arrays.asList(0L, defaultSLA))));
+                    }
+                    // the server crashed: the rest of the unit cannot run
+                    if (t instanceof ParallelQueue.UnitAbort) break;
+                } finally {
+                    sla = 0L;
+                    // every file gets a fresh session
+                    try {
+                        if (connection_bbl != null) connection_bbl.close();
+                    } catch (SQLException e) {
+                        summaryLogger.warn(file + ": close failed: " + e.getMessage());
+                    }
+                    connection_bbl = null;
+                }
+            }
+        } catch (Throwable t) {
+            if (first == null) first = t;
+            summaryLogger.error("Queue unit " + ParallelQueue.unitName(line) + " FAILED: " + t);
+        } finally {
+            ParallelQueue.log(ParallelQueue.unitName(line), start, System.currentTimeMillis(), first == null);
+        }
+        if (first != null) throw first;
+    }
+
     // parameterized test
     @ParameterizedTest(name="{0}")
     @NullSource
     @MethodSource("inputFileNames")
+    @Execution(ExecutionMode.SAME_THREAD)   // the runner state is static; queue units are claimed lazily
     public void TestQueryBatch(String inputFileName) throws SQLException, ClassNotFoundException, Throwable {
         if(inputFileName == null) return;
+        if (inputFileName.startsWith(QUEUE_UNIT)) {
+            String idx = inputFileName.substring(QUEUE_UNIT.length());
+            runUnit(ParallelQueue.lines().get(Integer.parseInt(idx.substring(0, idx.indexOf("#!#")))));
+            return;
+        }
 
         // if it is a command and not a fileName
         if (inputFileName.startsWith("cmd#!#")) {
