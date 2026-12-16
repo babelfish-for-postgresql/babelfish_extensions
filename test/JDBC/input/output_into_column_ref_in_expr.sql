@@ -1,0 +1,276 @@
+-- OUTPUT and OUTPUT ... INTO whose OUTPUT list references inserted and deleted
+-- columns inside expressions (CASE, ISNULL, COALESCE, CAST, IIF, boolean
+-- operators, IN, BETWEEN, COLLATE) for UPDATE, DELETE and INSERT, columns of
+-- other tables in FROM, and a target named through an alias in FROM.
+CREATE TABLE #babel_7414_t (id INT NOT NULL PRIMARY KEY, v VARCHAR(10) NULL, n INT NULL);
+CREATE TABLE #babel_7414_src (id INT, w VARCHAR(10));
+CREATE TABLE #babel_7414_out (r INT, s VARCHAR(20));
+INSERT INTO #babel_7414_src VALUES (1, 'w1'), (2, 'w2');
+GO
+
+-- UPDATE, CASE on deleted, no affected rows
+DELETE FROM #babel_7414_t;
+INSERT INTO #babel_7414_t VALUES (1, NULL, 10), (2, 'a', NULL), (3, 'bb', 30);
+DECLARE @t TABLE (r INT);
+UPDATE #babel_7414_t SET v = 'u' OUTPUT CASE WHEN deleted.v IS NULL THEN 0 ELSE 1 END INTO @t (r) WHERE 1 = 0;
+SELECT r FROM @t;
+GO
+
+-- UPDATE, CASE on deleted, ISNULL, COALESCE and CAST on inserted and deleted
+DELETE FROM #babel_7414_t;
+INSERT INTO #babel_7414_t VALUES (1, NULL, 10), (2, 'a', NULL), (3, 'bb', 30);
+DECLARE @t TABLE (id INT, r1 INT, r2 INT, r3 INT, r4 INT);
+UPDATE #babel_7414_t SET v = 'u'
+OUTPUT deleted.id, CASE WHEN deleted.v IS NULL THEN 0 ELSE 1 END, ISNULL(LEN(deleted.v), 0),
+	COALESCE(LEN(inserted.v), 0), CAST(LEN(deleted.v) AS INT)
+INTO @t (id, r1, r2, r3, r4);
+SELECT id, r1, r2, r3, r4 FROM @t ORDER BY id;
+GO
+
+-- UPDATE, nested CAST(COALESCE(CASE)), boolean operators, IIF, IN and BETWEEN
+DELETE FROM #babel_7414_t;
+INSERT INTO #babel_7414_t VALUES (1, NULL, 10), (2, 'a', NULL), (3, 'bb', 30);
+DECLARE @t TABLE (id INT, s VARCHAR(20), r1 INT, r2 INT, r3 INT);
+UPDATE #babel_7414_t SET v = 'u'
+OUTPUT deleted.id,
+	CAST(COALESCE(CASE WHEN deleted.v IS NULL THEN NULL ELSE deleted.v + 'x' END, 'y') AS VARCHAR(5)),
+	CASE WHEN NOT (deleted.v IS NULL) AND (deleted.n > 5 OR deleted.id = 2) THEN 1 ELSE 0 END,
+	IIF(deleted.v IS NULL, 1, 0),
+	CASE WHEN deleted.id IN (1, 2) THEN 1 WHEN deleted.n BETWEEN 20 AND 40 THEN 2 ELSE 0 END
+INTO @t (id, s, r1, r2, r3);
+SELECT id, s, r1, r2, r3 FROM @t ORDER BY id;
+GO
+
+-- UPDATE, inserted and deleted in one expression, same column plain and inside an expression
+DELETE FROM #babel_7414_t;
+INSERT INTO #babel_7414_t VALUES (1, NULL, 10), (2, 'a', NULL), (3, 'bb', 30);
+DECLARE @t TABLE (r INT, s1 VARCHAR(20), s2 VARCHAR(20), s3 VARCHAR(20), s4 VARCHAR(20), n INT);
+UPDATE #babel_7414_t SET v = ISNULL(v, '') + 'u'
+OUTPUT CASE WHEN inserted.v <> ISNULL(deleted.v, '') THEN 1 ELSE 0 END,
+	inserted.v + '/' + ISNULL(deleted.v, '-'), deleted.v, ISNULL(deleted.v, 'z'), inserted.v, LEN(inserted.v)
+INTO @t (r, s1, s2, s3, s4, n);
+SELECT r, s1, s2, s3, s4, n FROM @t ORDER BY s1;
+GO
+
+-- UPDATE, local variables and column references in one expression, no INTO column list
+DELETE FROM #babel_7414_t;
+INSERT INTO #babel_7414_t VALUES (1, NULL, 10), (2, 'a', NULL), (3, 'bb', 30);
+DECLARE @t TABLE (r INT, s VARCHAR(20));
+DECLARE @d VARCHAR(5) = 'dflt', @s VARCHAR(5) = '!';
+UPDATE #babel_7414_t SET v = 'u' OUTPUT deleted.id, ISNULL(deleted.v, @d) + @s INTO @t;
+SELECT r, s FROM @t ORDER BY r;
+GO
+
+-- UPDATE with FROM, upper-case and bracketed qualifiers, COLLATE, column alias
+DELETE FROM #babel_7414_t;
+INSERT INTO #babel_7414_t VALUES (1, NULL, 10), (2, 'a', NULL), (3, 'bb', 30);
+DECLARE @t TABLE (s1 VARCHAR(20), s2 VARCHAR(20), s3 VARCHAR(20));
+UPDATE #babel_7414_t SET v = 'j'
+OUTPUT ISNULL(DELETED.V, '-') + ':' + INSERTED.V, ISNULL([deleted].[v], 'z') AS x,
+	deleted.v COLLATE Latin1_General_CI_AS
+INTO @t (s1, s2, s3)
+FROM #babel_7414_src s WHERE s.id = #babel_7414_t.id;
+SELECT s1, s2, s3 FROM @t ORDER BY s1;
+GO
+
+-- UPDATE TOP, OUTPUT INTO a temp table
+DELETE FROM #babel_7414_t;
+DELETE FROM #babel_7414_out;
+INSERT INTO #babel_7414_t VALUES (1, NULL, 10), (2, 'a', NULL), (3, 'bb', 30);
+UPDATE TOP (1) #babel_7414_t SET v = 'u' OUTPUT deleted.id, ISNULL(deleted.v, 'z') INTO #babel_7414_out WHERE id = 2;
+SELECT r, s FROM #babel_7414_out ORDER BY r;
+GO
+
+-- DELETE, plain column, CASE and simple CASE on deleted
+DELETE FROM #babel_7414_t;
+INSERT INTO #babel_7414_t VALUES (1, NULL, 10), (2, 'a', NULL), (3, 'bb', 30);
+DECLARE @t TABLE (r INT, r2 INT, s VARCHAR(20));
+DELETE #babel_7414_t
+OUTPUT deleted.id, CASE WHEN deleted.v IS NULL THEN 0 ELSE 1 END,
+	CASE deleted.v WHEN 'a' THEN 'A' ELSE ISNULL(deleted.v, 'null') END
+INTO @t (r, r2, s) WHERE id < 3;
+SELECT r, r2, s FROM @t ORDER BY r;
+SELECT id, v, n FROM #babel_7414_t ORDER BY id;
+GO
+
+-- DELETE with FROM and JOIN, OUTPUT INTO a temp table
+DELETE FROM #babel_7414_t;
+DELETE FROM #babel_7414_out;
+INSERT INTO #babel_7414_t VALUES (1, NULL, 10), (2, 'a', NULL), (3, 'bb', 30);
+DELETE t OUTPUT deleted.id, COALESCE(deleted.v, 'none') INTO #babel_7414_out
+FROM #babel_7414_t t JOIN #babel_7414_src s ON s.id = t.id;
+SELECT r, s FROM #babel_7414_out ORDER BY r;
+GO
+
+-- INSERT VALUES and INSERT SELECT, expressions on inserted
+DELETE FROM #babel_7414_t;
+DELETE FROM #babel_7414_out;
+INSERT INTO #babel_7414_t VALUES (1, NULL, 10), (2, 'a', NULL), (3, 'bb', 30);
+DECLARE @t TABLE (r INT, s VARCHAR(20), r2 INT);
+INSERT INTO #babel_7414_t
+OUTPUT inserted.id, UPPER(COALESCE(inserted.v, CAST(inserted.n AS VARCHAR(10)), 'none')),
+	ISNULL(NULLIF(LEN(RTRIM(inserted.v)), 0), -1)
+INTO @t VALUES (5, 'q', NULL), (6, ' ', 7), (7, NULL, NULL);
+SELECT r, s, r2 FROM @t ORDER BY r;
+INSERT INTO #babel_7414_t (id, v, n)
+OUTPUT inserted.id, CAST(ISNULL(inserted.n, -1) AS VARCHAR(10)) + ISNULL(inserted.v, '?') INTO #babel_7414_out (r, s)
+SELECT id + 10, v, n FROM #babel_7414_t WHERE id < 4;
+SELECT r, s FROM #babel_7414_out ORDER BY r;
+GO
+
+-- inside a procedure
+CREATE PROCEDURE babel_7414_proc AS
+BEGIN
+	DECLARE @t TABLE (r INT, s VARCHAR(20));
+	UPDATE #babel_7414_t SET v = 'p'
+	OUTPUT CASE WHEN deleted.v IS NULL THEN 0 ELSE 1 END, ISNULL(deleted.v, '-') + '>' + inserted.v INTO @t (r, s);
+	SELECT r, s FROM @t ORDER BY s;
+END
+GO
+
+DELETE FROM #babel_7414_t;
+INSERT INTO #babel_7414_t VALUES (1, NULL, 10), (2, 'a', NULL), (3, 'bb', 30);
+EXEC babel_7414_proc;
+GO
+
+-- deleted.* alone, and a deleted column followed by a column qualified by the target table name (error)
+DELETE FROM #babel_7414_t;
+INSERT INTO #babel_7414_t VALUES (1, NULL, 10), (2, 'a', NULL), (3, 'bb', 30);
+DECLARE @t TABLE (id INT, v VARCHAR(10), n INT);
+UPDATE #babel_7414_t SET v = 'u' OUTPUT deleted.* INTO @t;
+SELECT id, v, n FROM @t ORDER BY id;
+GO
+
+DECLARE @t TABLE (s VARCHAR(20), r INT);
+UPDATE #babel_7414_t SET v = 'u' OUTPUT deleted.v, #babel_7414_t.id INTO @t (s, r) WHERE id = 2;
+SELECT s, r FROM @t;
+GO
+
+-- plain OUTPUT, inserted and deleted inside expressions
+DELETE FROM #babel_7414_t;
+INSERT INTO #babel_7414_t VALUES (1, NULL, 10), (2, 'a', NULL), (3, 'bb', 30);
+UPDATE #babel_7414_t SET v = 'u'
+OUTPUT deleted.id, ISNULL(deleted.v, '-') + '>' + inserted.v, CASE WHEN deleted.n IS NULL THEN 0 ELSE 1 END
+WHERE id = 2;
+GO
+
+DELETE FROM #babel_7414_t
+OUTPUT CAST(deleted.id AS VARCHAR(10)) + ':' + COALESCE(deleted.v, 'none')
+WHERE id = 1;
+GO
+
+INSERT INTO #babel_7414_t
+OUTPUT inserted.id, COALESCE(inserted.v, CAST(inserted.n AS VARCHAR(10)), 'none')
+VALUES (4, NULL, 40);
+GO
+
+-- OUTPUT INTO, column of another table in FROM, alone and inside an expression
+DELETE FROM #babel_7414_t;
+INSERT INTO #babel_7414_t VALUES (1, NULL, 10), (2, 'a', NULL), (3, 'bb', 30);
+DECLARE @t TABLE (r INT, s VARCHAR(20), s2 VARCHAR(20));
+UPDATE #babel_7414_t SET v = 'u'
+OUTPUT deleted.id, s.w, ISNULL(deleted.v, '-') + s.w
+INTO @t (r, s, s2)
+FROM #babel_7414_src s
+WHERE s.id = #babel_7414_t.id;
+SELECT r, s, s2 FROM @t ORDER BY r;
+GO
+
+-- OUTPUT INTO, column of a derived table in FROM
+DELETE FROM #babel_7414_t;
+INSERT INTO #babel_7414_t VALUES (1, NULL, 10);
+DECLARE @t TABLE (s VARCHAR(20));
+UPDATE #babel_7414_t SET v = 'u'
+OUTPUT d.item INTO @t
+FROM (SELECT 'b' AS item) AS d;
+SELECT s FROM @t;
+GO
+
+-- OUTPUT INTO, inserted.* followed by an expression on deleted
+DELETE FROM #babel_7414_t;
+INSERT INTO #babel_7414_t VALUES (1, NULL, 10), (2, 'a', NULL);
+DECLARE @t TABLE (id INT, v VARCHAR(10), n INT, s VARCHAR(20));
+UPDATE #babel_7414_t SET v = 'u'
+OUTPUT inserted.*, ISNULL(deleted.v, 'was null') INTO @t;
+SELECT id, v, n, s FROM @t ORDER BY id;
+GO
+
+-- target named through an alias in FROM, comma join with another table
+DELETE FROM #babel_7414_t;
+INSERT INTO #babel_7414_t VALUES (1, NULL, 10), (2, 'a', NULL), (3, 'bb', 30);
+DECLARE @t TABLE (r INT, s VARCHAR(20), s2 VARCHAR(20));
+UPDATE t SET v = 'u'
+OUTPUT deleted.id, deleted.v, CASE WHEN deleted.v IS NULL THEN 'null' ELSE deleted.v + '>' + inserted.v END
+INTO @t (r, s, s2)
+FROM #babel_7414_t t, #babel_7414_src s
+WHERE s.id = t.id;
+SELECT r, s, s2 FROM @t ORDER BY r;
+GO
+
+-- target named through an alias in FROM, JOIN with another table, plain OUTPUT
+DELETE FROM #babel_7414_t;
+INSERT INTO #babel_7414_t VALUES (1, NULL, 10), (2, 'a', NULL), (3, 'bb', 30);
+UPDATE t SET v = 'u'
+OUTPUT inserted.id, ISNULL(deleted.v, '-') + '>' + inserted.v
+FROM #babel_7414_t t
+JOIN #babel_7414_src s ON s.id = t.id
+WHERE t.id = 2;
+GO
+
+-- DELETE, target named through an alias in FROM, comma join with another table
+DELETE FROM #babel_7414_t;
+INSERT INTO #babel_7414_t VALUES (1, NULL, 10), (2, 'a', NULL), (3, 'bb', 30);
+DECLARE @t TABLE (r INT, s VARCHAR(20));
+DELETE t
+OUTPUT deleted.id, ISNULL(deleted.v, 'none') INTO @t
+FROM #babel_7414_src s, #babel_7414_t t
+WHERE t.id = s.id;
+SELECT r, s FROM @t ORDER BY r;
+SELECT id, v, n FROM #babel_7414_t ORDER BY id;
+GO
+
+-- two long column names with the same first characters
+CREATE TABLE #babel_7414_long (
+    abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghij_1 INT,
+    abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghij_2 INT
+);
+INSERT INTO #babel_7414_long VALUES (1, 2);
+GO
+
+DECLARE @t TABLE (a INT, b INT);
+UPDATE #babel_7414_long SET abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghij_1 = 11
+OUTPUT inserted.abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghij_1 * 10,
+    ISNULL(deleted.abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghij_2, 0) * 100
+INTO @t;
+SELECT a, b FROM @t;
+GO
+
+-- OUTPUT INTO with a column qualified by the target table name or alias (error)
+DECLARE @t TABLE (r INT);
+UPDATE #babel_7414_t SET v = 'u'
+OUTPUT ISNULL(#babel_7414_t.n, 0) INTO @t;
+GO
+
+DECLARE @t TABLE (r INT);
+UPDATE t SET v = 'u'
+OUTPUT t.id INTO @t
+FROM #babel_7414_t t;
+GO
+
+DECLARE @t TABLE (r INT);
+DELETE FROM #babel_7414_t
+OUTPUT #babel_7414_t.id INTO @t
+WHERE id = 2;
+GO
+
+DECLARE @t TABLE (r INT);
+INSERT INTO #babel_7414_t
+OUTPUT #babel_7414_t.id INTO @t
+VALUES (9, 'x', 9);
+GO
+
+DROP TABLE #babel_7414_long;
+GO
+
+DROP PROCEDURE babel_7414_proc;
+GO

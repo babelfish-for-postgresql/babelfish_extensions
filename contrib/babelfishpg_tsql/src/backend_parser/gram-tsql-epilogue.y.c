@@ -1191,12 +1191,6 @@ tsql_update_delete_stmt_from_clause_alias_helper(RangeVar *relation, RangeVar *r
 		}
 
 		/*
-		 * Save the original alias name so that "inserted" and "deleted"
-		 * tables in OUTPUT clause can be linked to it
-		 */
-		update_delete_target_alias = relation->relname;
-
-		/*
 		 * Update the relation to have the real table name as relname, and the
 		 * original alias name as an alias
 		 */
@@ -1213,20 +1207,6 @@ tsql_update_delete_stmt_from_clause_alias_helper(RangeVar *relation, RangeVar *r
 		 */
 		rv->alias = NULL;
 	}
-}
-
-/*
- * Resets the state of two global vars used for UPDATE and DELETE queries
- * 
- * In some cases, an erroring UPDATE query can exit without resetting these
- * globals. This function is called before UPDATE and DELETE statements that
- * use these globals to ensure that they are cleared.
- */
-static void
-tsql_reset_update_delete_globals()
-{
-	output_update_transformation = false;
-	update_delete_target_alias = NULL;
 }
 
 static void
@@ -1260,6 +1240,36 @@ tsql_update_delete_stmt_from_clause_alias(RangeVar *relation, List *from_clause)
 	}
 }
 
+/* RETURNING WITH (OLD AS deleted, NEW AS inserted) */
+static List *
+tsql_output_returning_options(void)
+{
+	ReturningOption *old_row = makeNode(ReturningOption);
+	ReturningOption *new_row = makeNode(ReturningOption);
+
+	old_row->option = RETURNING_OPTION_OLD;
+	old_row->value = pstrdup("deleted");
+	new_row->option = RETURNING_OPTION_NEW;
+	new_row->value = pstrdup("inserted");
+
+	return list_make2(old_row, new_row);
+}
+
+/* SELECT * from the OUTPUT INTO CTE */
+static List *
+tsql_output_into_select_list(void)
+{
+	ColumnRef  *cref = makeNode(ColumnRef);
+	ResTarget  *target = makeNode(ResTarget);
+
+	cref->fields = list_make1(makeNode(A_Star));
+	cref->location = -1;
+	target->val = (Node *) cref;
+	target->location = -1;
+
+	return list_make1(target);
+}
+
 static Node *
 tsql_insert_output_into_cte_transformation(WithClause *opt_with_clause, Node *opt_top_clause, RangeVar *insert_target,
 										   List *insert_column_list, List *tsql_output_clause, RangeVar *output_target, List *tsql_output_into_target_columns,
@@ -1272,14 +1282,6 @@ tsql_insert_output_into_cte_transformation(WithClause *opt_with_clause, Node *op
 	InsertStmt *i = makeNode(InsertStmt);
 	char	   *internal_ctename = NULL;
 	char		ctename[NAMEDATALEN];
-	ListCell   *expr;
-	char		col_alias_arr[NAMEDATALEN];
-	char	   *col_alias = NULL;
-	List	   *output_list = NIL,
-			   *queue = NIL;
-	ListCell   *lc;
-	Node	   *field1;
-	char	   *qualifier = NULL;
 	SelectLimit *top_stmt = (SelectLimit *)opt_top_clause;
 
 	snprintf(ctename, NAMEDATALEN, "internal_output_cte##sys_gen##%p", (void *) i);
@@ -1293,75 +1295,15 @@ tsql_insert_output_into_cte_transformation(WithClause *opt_with_clause, Node *op
 	i->relation = insert_target;
 	i->onConflictClause = NULL;
 	i->returningClause = makeNode(ReturningClause);
-	i->returningClause->exprs = get_transformed_output_list(tsql_output_clause);
-	i->returningClause->options = NIL;
+	i->returningClause->exprs = tsql_output_clause;
+	i->returningClause->options = tsql_output_returning_options();
 	i->withClause = NULL;
 	i->override = false;
-
-	/*
-	 * Make sure we do not pass inserted qualifier to the SELECT target list.
-	 * Instead, we add an alias for column names qualified by inserted, and
-	 * remove the inserted qualifier from *. We also make sure only one * is
-	 * left in the output list inside the CTE.
-	 */
-	output_list = copyObject(tsql_output_clause);
-	foreach(lc, output_list)
-	{
-		ResTarget  *res = (ResTarget *) lfirst(lc);
-
-		queue = NIL;
-		queue = list_make1(res->val);
-
-		foreach(expr, queue)
-		{
-			Node	   *node = (Node *) lfirst(expr);
-
-			if (IsA(node, ColumnRef))
-			{
-				ColumnRef  *cref = (ColumnRef *) node;
-
-				if (list_length(cref->fields) >= 2)
-				{
-					field1 = (Node *) linitial(cref->fields);
-					qualifier = strVal(field1);
-
-					if (!strcmp(qualifier, "inserted"))
-					{
-						if (IsA((Node *) llast(cref->fields), String))
-						{
-							snprintf(col_alias_arr, NAMEDATALEN, "sys_gen##%pins_%s", (void *) tsql_output_clause, strVal(llast(cref->fields)));
-							col_alias = pstrdup(col_alias_arr);
-						}
-						else
-							cref->fields = list_delete_first(cref->fields);
-					}
-					if (col_alias)
-						cref->fields = list_make1(makeString(col_alias));
-				}
-			}
-			else if (IsA(node, A_Expr))
-			{
-				A_Expr	   *a_expr = (A_Expr *) node;
-
-				if (a_expr->lexpr)
-					queue = lappend(queue, a_expr->lexpr);
-				if (a_expr->rexpr)
-					queue = lappend(queue, a_expr->rexpr);
-			}
-			else if (IsA(node, FuncCall))
-			{
-				FuncCall   *func_call = (FuncCall *) node;
-
-				if (func_call->args)
-					queue = list_concat(queue, func_call->args);
-			}
-		}
-	}
 
 	/* SelectStmt inside outer InsertStmt */
 	n->limitCount = top_stmt->limitCount;
 	tsql_check_top_percent_support(top_stmt, "INSERT", -1, yyscanner);
-	n->targetList = output_list;
+	n->targetList = tsql_output_into_select_list();
 	n->intoClause = NULL;
 	n->fromClause = list_make1(makeRangeVar(NULL, internal_ctename, select_location));
 
@@ -1411,22 +1353,12 @@ tsql_delete_output_into_cte_transformation(WithClause *opt_with_clause, Node *op
 	SelectStmt *n = makeNode(SelectStmt);
 	DeleteStmt *d = makeNode(DeleteStmt);
 	InsertStmt *i = makeNode(InsertStmt);
-	ListCell   *lc;
-	Node	   *field1;
-	char	   *qualifier = NULL;
-	List	   *output_list = NIL,
-			   *queue = NIL;
 	char	   *internal_ctename = NULL;
 	char		ctename[NAMEDATALEN];
-	ListCell   *expr;
-	char		col_alias_arr[NAMEDATALEN];
-	char	   *col_alias = NULL;
 	SelectLimit *top_stmt = (SelectLimit *)opt_top_clause;
 
 	snprintf(ctename, NAMEDATALEN, "internal_output_cte##sys_gen##%p", (void *) i);
 	internal_ctename = pstrdup(ctename);
-
-	tsql_reset_update_delete_globals();
 
 	/* PreparableStmt inside CTE */
 	d->relation = relation_expr_opt_alias;
@@ -1445,72 +1377,13 @@ tsql_delete_output_into_cte_transformation(WithClause *opt_with_clause, Node *op
 		tsql_check_top_percent_support(top_stmt, "DELETE", -1, yyscanner);
 	}
 	d->returningClause = makeNode(ReturningClause);
-	d->returningClause->exprs = get_transformed_output_list(tsql_output_clause);
-	d->returningClause->options = NULL;
+	d->returningClause->exprs = tsql_output_clause;
+	d->returningClause->options = tsql_output_returning_options();
 	d->withClause = opt_with_clause;
-
-	/*
-	 * Make sure we do not pass deleted qualifier to the SELECT target list.
-	 * Instead, we add an alias for column names qualified bydeleted, and
-	 * remove the deleted qualifier from *.
-	 */
-	output_list = copyObject(tsql_output_clause);
-	foreach(lc, output_list)
-	{
-		ResTarget  *res = (ResTarget *) lfirst(lc);
-
-		queue = NIL;
-		queue = list_make1(res->val);
-
-		foreach(expr, queue)
-		{
-			Node	   *node = (Node *) lfirst(expr);
-
-			if (IsA(node, ColumnRef))
-			{
-				ColumnRef  *cref = (ColumnRef *) node;
-
-				if (list_length(cref->fields) >= 2)
-				{
-					field1 = (Node *) linitial(cref->fields);
-					qualifier = strVal(field1);
-
-					if (!strcmp(qualifier, "deleted"))
-					{
-						if (IsA((Node *) llast(cref->fields), String))
-						{
-							snprintf(col_alias_arr, NAMEDATALEN, "sys_gen##%pdel_%s", (void *) tsql_output_clause, strVal(llast(cref->fields)));
-							col_alias = pstrdup(col_alias_arr);
-						}
-						else
-							cref->fields = list_delete_first(cref->fields);
-					}
-					if (col_alias)
-						cref->fields = list_make1(makeString(col_alias));
-				}
-			}
-			else if (IsA(node, A_Expr))
-			{
-				A_Expr	   *a_expr = (A_Expr *) node;
-
-				if (a_expr->lexpr)
-					queue = lappend(queue, a_expr->lexpr);
-				if (a_expr->rexpr)
-					queue = lappend(queue, a_expr->rexpr);
-			}
-			else if (IsA(node, FuncCall))
-			{
-				FuncCall   *func_call = (FuncCall *) node;
-
-				if (func_call->args)
-					queue = list_concat(queue, func_call->args);
-			}
-		}
-	}
 
 	/* SelectStmt inside outer InsertStmt */
 	n->limitCount = NULL;
-	n->targetList = output_list;
+	n->targetList = tsql_output_into_select_list();
 	n->intoClause = NULL;
 	n->fromClause = list_make1(makeRangeVar(NULL, internal_ctename, 4));
 
@@ -1543,36 +1416,6 @@ tsql_delete_output_into_cte_transformation(WithClause *opt_with_clause, Node *op
 	return (Node *) i;
 }
 
-static void
-tsql_check_update_output_transformation(List *tsql_output_clause)
-{
-	ListCell   *lc;
-	bool		deleted = false;
-
-	/*
-	 * Check for deleted qualifier in OUTPUT list. If there is no deleted
-	 * qualifier, there is no need for parse tree rewrite because PG already
-	 * supports returning modified (inserted) values.
-	 */
-	foreach(lc, tsql_output_clause)
-	{
-		ResTarget  *res = (ResTarget *) lfirst(lc);
-
-		if (IsA(res->val, ColumnRef))
-		{
-			ColumnRef  *cref = (ColumnRef *) res->val;
-
-			if (!strcmp(strVal((Node *) linitial(cref->fields)), "deleted"))
-			{
-				deleted = true;
-				break;
-			}
-		}
-	}
-	if (deleted)
-		output_update_transformation = true;
-}
-
 static Node *
 tsql_update_output_into_cte_transformation(WithClause *opt_with_clause, Node *opt_top_clause,
 										   RangeVar *relation_expr_opt_alias, List *set_clause_list,
@@ -1584,22 +1427,12 @@ tsql_update_output_into_cte_transformation(WithClause *opt_with_clause, Node *op
 	SelectStmt *n = makeNode(SelectStmt);
 	UpdateStmt *u = makeNode(UpdateStmt);
 	InsertStmt *i = makeNode(InsertStmt);
-	ListCell   *lc;
-	Node	   *field1;
-	char	   *qualifier = NULL;
-	List	   *output_list = NIL,
-			   *queue = NIL;
 	char	   *internal_ctename = NULL;
 	char		ctename[NAMEDATALEN];
-	ListCell   *expr;
-	char		col_alias_arr[NAMEDATALEN];
-	char	   *col_alias = NULL;
 	SelectLimit *top_stmt = (SelectLimit *)opt_top_clause;
 
 	snprintf(ctename, NAMEDATALEN, "internal_output_cte##sys_gen##%p", (void *) i);
 	internal_ctename = pstrdup(ctename);
-
-	tsql_reset_update_delete_globals();
 
 	/* PreparableStmt inside CTE */
 	u->relation = relation_expr_opt_alias;
@@ -1619,84 +1452,13 @@ tsql_update_output_into_cte_transformation(WithClause *opt_with_clause, Node *op
 		tsql_check_top_percent_support(top_stmt, "UPDATE", -1, yyscanner);
 	}
 	u->returningClause = makeNode(ReturningClause);
-	u->returningClause->exprs = get_transformed_output_list(tsql_output_clause);
-	u->returningClause->options = NULL;
+	u->returningClause->exprs = tsql_output_clause;
+	u->returningClause->options = tsql_output_returning_options();
 	u->withClause = opt_with_clause;
-
-	tsql_check_update_output_transformation(tsql_output_clause);
-
-	/*
-	 * Make sure we do not pass deleted or inserted qualifier to the SELECT
-	 * target list. Instead, we add an alias for column names qualified by
-	 * inserted/deleted, and remove the inserted/deleted qualifier from *.
-	 */
-	output_list = copyObject(tsql_output_clause);
-	foreach(lc, output_list)
-	{
-		ResTarget  *res = (ResTarget *) lfirst(lc);
-
-		queue = NIL;
-		queue = list_make1(res->val);
-
-		foreach(expr, queue)
-		{
-			Node	   *node = (Node *) lfirst(expr);
-
-			if (IsA(node, ColumnRef))
-			{
-				ColumnRef  *cref = (ColumnRef *) node;
-
-				if (list_length(cref->fields) >= 2)
-				{
-					field1 = (Node *) linitial(cref->fields);
-					qualifier = strVal(field1);
-
-					if (!strcmp(qualifier, "deleted"))
-					{
-						if (IsA((Node *) llast(cref->fields), String))
-						{
-							snprintf(col_alias_arr, NAMEDATALEN, "sys_gen##%pdel_%s", (void *) tsql_output_clause, strVal(llast(cref->fields)));
-							col_alias = pstrdup(col_alias_arr);
-						}
-						else
-							cref->fields = list_delete_first(cref->fields);
-					}
-					else if (!strcmp(qualifier, "inserted"))
-					{
-						if (IsA((Node *) llast(cref->fields), String))
-						{
-							snprintf(col_alias_arr, NAMEDATALEN, "sys_gen##%pins_%s", (void *) tsql_output_clause, strVal(llast(cref->fields)));
-							col_alias = pstrdup(col_alias_arr);
-						}
-						else
-							cref->fields = list_delete_first(cref->fields);
-					}
-					if (col_alias)
-						cref->fields = list_make1(makeString(col_alias));
-				}
-			}
-			else if (IsA(node, A_Expr))
-			{
-				A_Expr	   *a_expr = (A_Expr *) node;
-
-				if (a_expr->lexpr)
-					queue = lappend(queue, a_expr->lexpr);
-				if (a_expr->rexpr)
-					queue = lappend(queue, a_expr->rexpr);
-			}
-			else if (IsA(node, FuncCall))
-			{
-				FuncCall   *func_call = (FuncCall *) node;
-
-				if (func_call->args)
-					queue = list_concat(queue, func_call->args);
-			}
-		}
-	}
 
 	/* SelectStmt inside outer InsertStmt */
 	n->limitCount = NULL;
-	n->targetList = output_list;
+	n->targetList = tsql_output_into_select_list();
 	n->intoClause = NULL;
 	n->fromClause = list_make1(makeRangeVar(NULL, internal_ctename, -1));
 
@@ -1727,179 +1489,6 @@ tsql_update_output_into_cte_transformation(WithClause *opt_with_clause, Node *op
 		i->withClause = w;
 	}
 	return (Node *) i;
-}
-
-/*
-* get_transformed_output_list() extracts the ColumnRefs from functions and
-* expressions so that the returning list in the rewritten CTE for OUTPUT INTO
-* transformation does not contain functions and expressions. It also adds an
-* alias to columns qualified by inserted or deleted.
-*/
-static List *
-get_transformed_output_list(List *tsql_output_clause)
-{
-	List	   *transformed_returning_list = NIL,
-			   *queue = NIL,
-			   *output_list = NIL;
-	List	   *ins_colnames = NIL,
-			   *del_colnames = NIL;
-	ListCell   *o_target,
-			   *expr;
-	char		col_alias_arr[NAMEDATALEN];
-	char	   *col_alias = NULL;
-	PLtsql_execstate *estate;
-	int			i = 0;
-	bool		local_variable = false,
-				ins_star = false,
-				del_star = false,
-				is_duplicate = false;
-
-	estate = get_current_tsql_estate();
-
-	output_list = copyObject(tsql_output_clause);
-	foreach(o_target, output_list)
-	{
-		ResTarget  *res = (ResTarget *) lfirst(o_target);
-
-		queue = NIL;
-		queue = list_make1(res->val);
-
-		foreach(expr, queue)
-		{
-			Node	   *node = (Node *) lfirst(expr);
-
-			if (IsA(node, ColumnRef))
-			{
-				ResTarget  *target = makeNode(ResTarget);
-				ColumnRef  *cref = (ColumnRef *) node;
-
-				local_variable = false;
-
-				if (!strcmp(strVal(linitial(cref->fields)), "deleted") && list_length(cref->fields) >= 2)
-				{
-					if (IsA((Node *) llast(cref->fields), String))
-					{
-						is_duplicate = returning_list_has_column_name(del_colnames, strVal(llast(cref->fields)));
-						if (!is_duplicate)
-						{
-							snprintf(col_alias_arr, NAMEDATALEN, "sys_gen##%pdel_%s", (void *) tsql_output_clause, strVal(llast(cref->fields)));
-							col_alias = pstrdup(col_alias_arr);
-							target->name = col_alias;
-							del_colnames = lappend(del_colnames, strVal(llast(cref->fields)));
-						}
-					}
-					else if (IsA((Node *) llast(cref->fields), A_Star))
-						ins_star = true;
-
-				}
-				else if (!strcmp(strVal(linitial(cref->fields)), "inserted") && list_length(cref->fields) >= 2)
-				{
-					if (IsA((Node *) llast(cref->fields), String))
-					{
-						is_duplicate = returning_list_has_column_name(ins_colnames, strVal(llast(cref->fields)));
-						if (!is_duplicate)
-						{
-							snprintf(col_alias_arr, NAMEDATALEN, "sys_gen##%pins_%s", (void *) tsql_output_clause, strVal(llast(cref->fields)));
-							col_alias = pstrdup(col_alias_arr);
-							target->name = col_alias;
-							ins_colnames = lappend(ins_colnames, strVal(llast(cref->fields)));
-						}
-					}
-					else if (IsA((Node *) llast(cref->fields), A_Star))
-						del_star = true;
-				}
-				else
-				{
-					if (!strncmp(strVal(linitial(cref->fields)), "@", 1) && estate)
-					{
-						for (i = 0; i < estate->ndatums; i++)
-						{
-							PLtsql_datum *d = estate->datums[i];
-
-							if (!strcmp(strVal(linitial(cref->fields)), ((PLtsql_variable *) d)->refname))
-							{
-								local_variable = true;
-								break;
-							}
-						}
-					}
-				}
-				if (ins_star && del_star)
-					ereport(
-							ERROR,
-							(errcode(ERRCODE_SYNTAX_ERROR),
-							 errmsg("OUTPUT INTO does not support both inserted.* and deleted.* in target list")
-							 )
-						);
-				if (!local_variable)
-				{
-					target->val = (Node *) cref;
-					transformed_returning_list = lappend(transformed_returning_list, target);
-				}
-			}
-			else if (IsA(node, A_Expr))
-			{
-				A_Expr	   *a_expr = (A_Expr *) node;
-
-				if (a_expr->lexpr)
-					queue = lappend(queue, a_expr->lexpr);
-				if (a_expr->rexpr)
-					queue = lappend(queue, a_expr->rexpr);
-			}
-			else if (IsA(node, FuncCall))
-			{
-				FuncCall   *func_call = (FuncCall *) node;
-
-				if (func_call->args)
-					queue = list_concat(queue, func_call->args);
-			}
-		}
-	}
-
-	/*
-	 * The OUTPUT list may reference no column at all (OUTPUT 1, OUTPUT @v).
-	 * The CTE still needs a RETURNING list so that the outer INSERT gets one
-	 * row per affected row, so return a constant placeholder instead.
-	 */
-	if (transformed_returning_list == NIL)
-	{
-		ResTarget  *target = makeNode(ResTarget);
-
-		snprintf(col_alias_arr, NAMEDATALEN, "sys_gen##%pnocol", (void *) tsql_output_clause);
-		target->name = pstrdup(col_alias_arr);
-		target->val = makeIntConst(1, -1);
-		target->location = -1;
-		transformed_returning_list = list_make1(target);
-	}
-	return transformed_returning_list;
-}
-
-/*
-* returning_list_has_column_name() checks whether a particular column name already
-* exists in the transformed returning list for OUTPUT clause. Such a scenario is
-* possible because get_transformed_output_list() removes functions and expressions
-* and only retains the column names.
-*/
-static bool
-returning_list_has_column_name(List *existing_colnames, char *current_colname)
-{
-	ListCell   *name;
-	bool		is_duplicate = false;
-
-	if (existing_colnames == NIL)
-		return false;
-
-	foreach(name, existing_colnames)
-	{
-		char	   *colname = (char *) lfirst(name);
-
-		if (!strcmp(colname, current_colname))
-		{
-			is_duplicate = true;
-			break;
-		}
-	}
-	return is_duplicate;
 }
 
 /*
