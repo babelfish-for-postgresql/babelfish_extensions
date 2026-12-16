@@ -50,6 +50,8 @@ extern Node *stable_persisted_hook(Node *expr);
 /* GUC check functions for PERSISTED computed columns */
 extern bool has_mismatched_set_options(void);
 extern char *get_mismatched_persisted_gucs(void);
+extern void guc_check_dml(PlannedStmt *pstmt);
+extern void guc_check_bulk_copy(Relation rel);
 
 /* Classify expressions and cached queries that need SET-sensitive rewriting */
 extern bool expression_uses_whitelisted_stable(Node *expr);
