@@ -667,6 +667,8 @@ exec_tvf_named_args
 sp_helpdb-upgrade
 sysdatabases-wrapper-deps
 sys-rand
+inline_sql_date_functions
+inline_sql_string_functions
 alter-table-alter-column-collate
 babel_collation_latin1_general_bin_ks_ws
 babel_collation_latin1_general_versioned

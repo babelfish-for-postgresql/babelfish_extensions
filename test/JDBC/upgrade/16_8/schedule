@@ -656,4 +656,6 @@ forxml-before-17_11-or-18_5
 forxml-auto-before-17_11-or-18_5
 BABEL-login-db-long-identifiers
 sys-rand
+inline_sql_date_functions
+inline_sql_string_functions
 babel_collation_latin1_general_bin_ks_ws
