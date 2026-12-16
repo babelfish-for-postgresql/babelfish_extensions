@@ -1478,6 +1478,13 @@ pltsql_ExecutorStart(QueryDesc *queryDesc, int eflags)
 {
 	int			ef = pltsql_explain_only ? EXEC_FLAG_EXPLAIN_ONLY : eflags;
 
+	/*
+	 * Enforce the required SET options for affected computed columns on every
+	 * execution, including executions that reuse a cached plan.
+	 */
+	if (sql_dialect == SQL_DIALECT_TSQL && !babelfish_dump_restore)
+		guc_check_dml(queryDesc->plannedstmt);
+
 	if (pltsql_explain_analyze)
 	{
 		PLtsql_execstate *estate = get_current_tsql_estate();
