@@ -10,6 +10,8 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.NullSource;
 import java.io.*;
+import java.nio.file.Files;
+import java.nio.file.StandardOpenOption;
 import java.sql.*;
 import java.text.SimpleDateFormat;
 import java.util.*;
@@ -41,6 +43,8 @@ public class TestQueryFile {
     static ArrayList<String> testsToRun = new ArrayList();
     static HashSet<String> testsToIgnore = new HashSet();
     static File diffFile;
+    // a parallel run's child JVM writes to the directory its parent gives it
+    static String testRunDir = ParallelRun.isChild() ? System.getenv("PARALLEL_RUN_DIR") : "Info/" + timestamp + "/";
     
     String inputFileName;
     static Connection connection_bbl;  // connection object for Babel instance
@@ -168,7 +172,17 @@ public class TestQueryFile {
     }
 
     // test data is seeded from here
-    static Stream<?> inputFileNames() {
+    static Stream<?> inputFileNames() throws Exception {
+        // parallel run: the files run in child JVMs, see parallelRun()
+        if (ParallelRun.active()) return parallelRun();
+        if (ParallelRun.requested())
+            summaryLogger.info("runInParallel is on, running serially: " + ParallelRun.serialReason());
+        List<String> files = scheduledFiles();
+        return ParallelQueue.enabled() ? queueUnits() : files.stream();
+    }
+
+    // the files of the schedule in use, in run order (testsToIgnore filled, not applied)
+    static List<String> scheduledFiles() {
         File dir = new File(inputFilesDirectoryPath);
         File scheduleFile = new File(scheduleFileName);
         File parallelQueryTestIgnoreFile = new File(parallelQueryTestIgnoreFileName);
@@ -254,25 +268,24 @@ public class TestQueryFile {
             });
         // }
 
-        if (ParallelQueue.enabled()) return queueUnits();
-        return fileList.stream();
+        return fileList;
     }
 
     // configure logger for summary file and setup initial directory structure
     @BeforeAll
     public static void setup() throws IOException {
-        String testRunDir = "Info/" + timestamp + "/";
         new File(testRunDir).mkdirs();
         
         new File(outputFilesDirectoryPath).mkdirs();
-        diffFile = new File(testRunDir + timestamp + ".diff");
+        diffFile = new File(testRunDir + (ParallelRun.isChild() ? ParallelRun.CHILD_DIFF : timestamp + ".diff"));
         diffFile.createNewFile();
         
-        String logSummaryFile = testRunDir + timestamp + "_runSummary";
+        String logSummaryFile = testRunDir + (ParallelRun.isChild() ? ParallelRun.CHILD_SUMMARY : timestamp + "_runSummary");
         configureSummaryLogger(logSummaryFile, summaryLogger);
 
         String logFile = testRunDir + timestamp;
         configureLogger(logFile, logger);
+        if (ParallelRun.isChild()) ParallelRun.exitWithParent();
 
         String URL = properties.getProperty("URL");
         String tsql_port = properties.getProperty("tsql_port");
@@ -373,6 +386,8 @@ public class TestQueryFile {
 
         summaryLogger.info("All tests executed successfully!");
 
+        // ParallelRun.ChildConsole finds this block in a child's console by its header and
+        // its TESTS FAILED line: keep their text
         summaryLogger.info("###########################################################################");
         summaryLogger.info("################################  SUMMARY  ################################");
         summaryLogger.info("###########################################################################");
@@ -423,12 +438,12 @@ public class TestQueryFile {
         }
         
         // print absolute path to file containing diff
-        if(failed > 0) {
+        if(failed > 0 && !ParallelRun.isChild()) {
             summaryLogger.info("Output diff can be found in '" + diffFile.getAbsolutePath() + "'");
         }
 
-        // displays content of file holding diff to console
-        if(printLogsToConsole) {
+        // displays content of file holding diff to console (a parallel run's parent shows the merged diff)
+        if(printLogsToConsole && !ParallelRun.isChild()) {
             System.out.println("############################# DIFF STARTS HERE #############################");
             try (BufferedReader br = new BufferedReader(new FileReader(diffFile))) {
                 String line;
@@ -452,8 +467,6 @@ public class TestQueryFile {
                 put(connectionString, stats);
             }
         };
-
-        String testRunDir = "Info/" + timestamp + "/";
 
         String CSVFileName = testRunDir + timestamp + "_performanceReport";
         com.sqlsamples.ExportResults.createCSVFile(CSVFileName, statisticsHashMap);
@@ -585,6 +598,44 @@ public class TestQueryFile {
         return false;
     }
 
+    // Adds a file's result (execution time and SLA in ms) to the summary. A parallel
+    // run's child also appends it to its results file at once, so that the results of
+    // the files it finished survive when the JVM is killed.
+    static void record(String file, boolean pass, long execMs, long slaMs) {
+        summaryMap.add(new AbstractMap.SimpleEntry<>(file, pass));
+        slaMap.add(new AbstractMap.SimpleEntry<>(file, new ArrayList<>(Arrays.asList(execMs, slaMs))));
+        if (ParallelRun.isChild()) ParallelRun.writeResult(testRunDir, file, pass, execMs, slaMs);
+    }
+
+    // parallel run (runInParallel, see ParallelRun): child JVMs run the files and their
+    // results go into this JVM's summary and diff as if it had run them. There is one
+    // TestQueryBatch invocation per file, which checks its merged result as a serial
+    // run would fail, and "parallel run", which fails when the run is invalid, a child
+    // JVM did not finish cleanly or a planned file has no result.
+    static final String PARALLEL_CHECK = "parallel run";
+    static Map<String, Boolean> parallelPass;   // file -> merged result; null unless this JVM runs the parent
+    static List<String> parallelProblems = new ArrayList<>();
+
+    static Stream<Arguments> parallelRun() throws Exception {
+        List<String> files = new ArrayList<>();
+        for (String f : scheduledFiles()) {
+            if (f.startsWith("cmd#!#"))
+                throw new IllegalStateException("runInParallel: the schedule has a cmd#!# line, which has no place in a parallel run: " + f);
+            if (!testsToIgnore.contains(f)) files.add(f);
+        }
+        ParallelRun parallel = new ParallelRun(testRunDir, summaryLogger);
+        parallel.run(files, filePaths);
+        parallelPass = new LinkedHashMap<>();
+        for (ParallelRun.Result r : parallel.results) {
+            record(r.file, r.pass, r.execMs, r.slaMs);
+            parallelPass.merge(r.file, r.pass, Boolean::logicalAnd);
+        }
+        for (File d : parallel.diffs())
+            Files.write(diffFile.toPath(), Files.readAllBytes(d.toPath()), StandardOpenOption.APPEND);
+        parallelProblems = parallel.problems();
+        return Stream.concat(parallelPass.keySet().stream(), Stream.of(PARALLEL_CHECK)).map(Arguments::of);
+    }
+
     // queue mode (PARALLEL_QUEUE, see ParallelQueue): one TestQueryBatch invocation per
     // unit. The argument is the marker, the unit's line index and its name (the test name).
     // A unit is claimed when JUnit asks for the next argument, after the previous
@@ -631,8 +682,7 @@ public class TestQueryFile {
                     if (summaryMap.size() == recorded) {
                         // failed before it was recorded (e.g. no connection): record it here
                         summaryLogger.error(file + " FAILED: " + t);
-                        summaryMap.add(new AbstractMap.SimpleEntry<>(file, false));
-                        slaMap.add(new AbstractMap.SimpleEntry<>(file, new ArrayList<>(Arrays.asList(0L, defaultSLA))));
+                        record(file, false, 0L, defaultSLA);
                     }
                     // the server crashed: the rest of the unit cannot run
                     if (t instanceof ParallelQueue.UnitAbort) break;
@@ -663,6 +713,13 @@ public class TestQueryFile {
     @Execution(ExecutionMode.SAME_THREAD)   // the runner state is static; queue units are claimed lazily
     public void TestQueryBatch(String inputFileName) throws SQLException, ClassNotFoundException, Throwable {
         if(inputFileName == null) return;
+        if (parallelPass != null) {
+            if (inputFileName.equals(PARALLEL_CHECK))
+                Assertions.assertTrue(parallelProblems.isEmpty(), String.join("; ", parallelProblems));
+            else
+                Assertions.assertTrue(parallelPass.get(inputFileName), "Assertion Error in " + inputFileName);
+            return;
+        }
         if (inputFileName.startsWith(QUEUE_UNIT)) {
             String idx = inputFileName.substring(QUEUE_UNIT.length());
             runUnit(ParallelQueue.lines().get(Integer.parseInt(idx.substring(0, idx.indexOf("#!#")))));
@@ -773,11 +830,7 @@ public class TestQueryFile {
             result = false;
         }
 
-        ArrayList<Long> tempSla = new ArrayList<>();
-        tempSla.add(curr_exec_time/1000000L);
-        tempSla.add(sla/1000000L);
-        summaryMap.add(new AbstractMap.SimpleEntry<>(inputFileName, result && !timeout)); //add test name and result to map
-        slaMap.add(new AbstractMap.SimpleEntry<>(inputFileName, tempSla)); //add execution time and SLA
+        record(inputFileName, result && !timeout, curr_exec_time/1000000L, sla/1000000L);
         sla = 0L;
 
         try {
