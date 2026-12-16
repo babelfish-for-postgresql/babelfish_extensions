@@ -43,6 +43,14 @@ public class Config {
 
     static String connectionString = constructConnectionString();
 
+    // a setting given outside config.txt: the environment variable, else the system
+    // property of the same name; null when neither is set or both are empty
+    static String setting(String name) {
+        String v = System.getenv(name);
+        if (v == null || v.isEmpty()) v = System.getProperty(name);
+        return (v == null || v.isEmpty()) ? null : v;
+    }
+
     // read configuration from text file "config.txt" and load it as properties
     static Properties readConfig() {
         Properties prop = new Properties();

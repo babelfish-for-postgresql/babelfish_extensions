@@ -631,7 +631,11 @@ public class TestQueryFile {
             BabelOutputClauseConcurrencyTest.runTest(bw, logger);
             sla = defaultSLA*1000000L * 3; /* Increase SLA for concurrency test */
         } else {
-            batch_run.batch_run_sql(connection_bbl, bw, testFilePath, logger);
+            try {
+                batch_run.batch_run_sql(connection_bbl, bw, testFilePath, logger);
+            } finally {
+                DdlLock.endOfFile(logger);
+            }
         }
         bw.close();
         if(sla == 0){
