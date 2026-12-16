@@ -49,7 +49,8 @@ static char *server_collation_name = NULL;
 static const char *bbf_default_locale = NULL;
 
 /* Hash tables to help backward searching (from OID to Persist ID) */
-HTAB	   *ht_like2ilike = NULL;
+/* Maps both LIKE and ILIKE operator OIDs to their like_ilike_table row */
+HTAB	   *ht_like_ilike_oid = NULL;
 HTAB	   *ht_oid2collid = NULL;
 
 
@@ -861,7 +862,7 @@ int
 init_like_ilike_table_internal(void)
 {
 	HASHCTL		hashCtl;
-	ht_like2ilike_entry_t *entry;
+	ht_like_ilike_oid_entry_t *entry;
 	bool		found;
 
 	if (TransMemoryContext == NULL) /* initialize memory context */
@@ -872,16 +873,16 @@ init_like_ilike_table_internal(void)
 										  ALLOCSET_DEFAULT_SIZES);
 	}
 
-	if (ht_like2ilike == NULL)	/* create hash table */
+	if (ht_like_ilike_oid == NULL)	/* create hash table */
 	{
 		MemSet(&hashCtl, 0, sizeof(hashCtl));
 		hashCtl.keysize = sizeof(Oid);
-		hashCtl.entrysize = sizeof(ht_like2ilike_entry_t);
+		hashCtl.entrysize = sizeof(ht_like_ilike_oid_entry_t);
 		hashCtl.hcxt = TransMemoryContext;
-		ht_like2ilike = hash_create("OID to Persist like to ilike Mapping",
-									TOTAL_LIKE_OP_COUNT * 2,
-									&hashCtl,
-									HASH_ELEM | HASH_CONTEXT | HASH_BLOBS);
+		ht_like_ilike_oid = hash_create("LIKE/ILIKE operator OID to like_ilike_table index",
+										TOTAL_LIKE_OP_COUNT * 2,
+										&hashCtl,
+										HASH_ELEM | HASH_CONTEXT | HASH_BLOBS);
 	}
 
 	/* retrieve oid and setup hashtable */
@@ -928,7 +929,7 @@ init_like_ilike_table_internal(void)
 														roid);
 		if (OidIsValid(like_ilike_table[i].like_oid))
 		{
-			entry = hash_search(ht_like2ilike, &like_ilike_table[i].like_oid, HASH_ENTER, &found);
+			entry = hash_search(ht_like_ilike_oid, &like_ilike_table[i].like_oid, HASH_ENTER, &found);
 			if (found)
 				elog(ERROR, "duplicate oid %u in like/ilike operator table",
 					 like_ilike_table[i].like_oid);
@@ -939,7 +940,7 @@ init_like_ilike_table_internal(void)
 														 roid);
 		if (OidIsValid(like_ilike_table[i].ilike_oid))
 		{
-			entry = hash_search(ht_like2ilike, &like_ilike_table[i].ilike_oid, HASH_ENTER, &found);
+			entry = hash_search(ht_like_ilike_oid, &like_ilike_table[i].ilike_oid, HASH_ENTER, &found);
 			if (found)
 				elog(ERROR, "duplicate oid %u in like/ilike operator table",
 					 like_ilike_table[i].ilike_oid);
@@ -956,16 +957,16 @@ init_like_ilike_table_internal(void)
 like_ilike_info
 lookup_like_ilike_table(Oid opno)
 {
-	ht_like2ilike_entry_t *hinfo;
+	ht_like_ilike_oid_entry_t *hinfo;
 	bool		found;
 
-	if (ht_like2ilike == NULL)
+	if (ht_like_ilike_oid == NULL)
 		init_like_ilike_table_internal();
 
-	hinfo = (ht_like2ilike_entry_t *) hash_search(ht_like2ilike,
-												  &opno,
-												  HASH_FIND,
-												  &found);
+	hinfo = (ht_like_ilike_oid_entry_t *) hash_search(ht_like_ilike_oid,
+													  &opno,
+													  HASH_FIND,
+													  &found);
 	/* return invalid oid when not found */
 	if (!found)
 	{

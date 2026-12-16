@@ -6157,19 +6157,12 @@ update_rte_perms_info_walker(Node *node, void *context)
 	return expression_tree_walker(node, update_rte_perms_info_walker, NULL);
 }
 
-/*
- * Planning-recursion depth for the LIKE original-collation cache. Only the
- * outermost planner pass resets the cache (see pltsql_planner_hook), so that
- * nested planning (planner-time SPI, constant-folding, EXECUTE planning) does
- * not clear the outer statement's cache and silently disable the optimization.
- */
-static int	like_orig_collation_planner_depth = 0;
-
 static PlannedStmt *
 pltsql_planner_hook(Query *parse, const char *query_string, int cursorOptions, ParamListInfo boundParams)
 {
 	PlannedStmt *plan;
 	PLtsql_execstate *estate = NULL;
+	bool		owns_like_ctx;
 
 	if (IS_TDS_CLIENT() && !InSecurityRestrictedOperation())
 		update_rte_perms_info_walker((Node *) parse, NULL);
@@ -6181,9 +6174,11 @@ pltsql_planner_hook(Query *parse, const char *query_string, int cursorOptions, P
 		INSTR_TIME_SET_CURRENT(estate->planning_start);
 	}
 
+	/* LIKE original-collation cache lives for the outermost planner call */
+	owns_like_ctx = begin_like_original_collation();
+
 	PG_TRY();
 	{
-		like_orig_collation_planner_depth++;
 		if (prev_planner_hook)
 			plan = prev_planner_hook(parse, query_string, cursorOptions, boundParams);
 		else
@@ -6191,18 +6186,8 @@ pltsql_planner_hook(Query *parse, const char *query_string, int cursorOptions, P
 	}
 	PG_FINALLY();
 	{
-		/*
-		 * Reset the per-statement LIKE-collation hash only when the outermost
-		 * planning pass finishes. Planning can recurse (planner-time SPI,
-		 * constant-folding, EXECUTE planning), and resetting on every exit
-		 * would clear the outer statement's cache mid-plan and silently
-		 * disable the LIKE index optimization for it.
-		 */
-		if (--like_orig_collation_planner_depth <= 0)
-		{
-			like_orig_collation_planner_depth = 0;
-			reset_like_original_collation();
-		}
+		if (owns_like_ctx)
+			end_like_original_collation();
 	}
 	PG_END_TRY();
 
@@ -9835,20 +9820,6 @@ bbf_match_like_to_indexcol(PlannerInfo *root,
 		return NULL;
 
 	/*
-	 * Skip optimization if the index column doesn't use a Babelfish collation.
-	 * Generating bounds with Babelfish collation semantics for an index that uses
-	 * a different collation (e.g., pg_catalog tables using C collation) produces
-	 * incorrect results.
-	 */
-	{
-		coll_info_t idx_coll_info;
-		Oid idx_collation = index->indexcollations[indexcol];
-		idx_coll_info = tsql_lookup_collation_table_internal(idx_collation);
-		if (!OidIsValid(idx_coll_info.oid))
-			return NULL;
-	}
-
-	/*
 	 * Retrieve original collation that was stored by optimise_likenode.
 	 * optimise_likenode transforms LIKE to ILIKE and sets inputcollid to CS_AS
 	 * for deterministic matching. However, we use the original collation for
@@ -9856,6 +9827,13 @@ bbf_match_like_to_indexcol(PlannerInfo *root,
 	 */
 	bounds_collation = get_like_original_collation(clause->location);
 	if (!OidIsValid(bounds_collation))
+		return NULL;
+
+	/*
+	 * Bounds must use the index's collation, otherwise the scan can skip
+	 * matching rows (same rule as core PG's IndexCollMatchesExprColl).
+	 */
+	if (bounds_collation != index->indexcollations[indexcol])
 		return NULL;
 
 	/* Get types for operator lookup */
@@ -9885,22 +9863,26 @@ bbf_match_like_to_indexcol(PlannerInfo *root,
 		Const	   *patt = (Const *) rightop;
 		Const	   *prefix = NULL;
 		Pattern_Prefix_Status pstatus;
-		int			ptype;
+		Pattern_Type ptype;
 		Node	   *actual_leftop = leftop;
 		coll_info_t bounds_coll_info;
 
 		/* Determine ptype from the original collation */
 		bounds_coll_info = tsql_lookup_collation_table_internal(bounds_collation);
 		if (bounds_coll_info.collateflags == 0x000f || bounds_coll_info.collateflags == 0x000d)
-			ptype = 1; /* CI */
+			ptype = Pattern_Type_Like_IC;
 		else
-			ptype = 0; /* CS */
+			ptype = Pattern_Type_Like;
 
 		pstatus = pattern_fixed_prefix_wrapper(patt, ptype, bounds_coll_info.oid,
 											   &prefix, NULL);
 
 		/* No prefix so can't generate bounds (leading wildcard) */
 		if (pstatus == Pattern_Prefix_None)
+			return NULL;
+
+		/* Relabelling the text prefix is only valid for binary-compatible types */
+		if (!IsBinaryCoercible(prefix->consttype, getBaseType(rtypeId)))
 			return NULL;
 
 		/* Set prefix type and collation for index operator lookup */

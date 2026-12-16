@@ -1,18 +1,18 @@
 -- sla 80000
 -- parallel_query_expected
 -- psql
-ANALYZE master_dbo.babel_5966_testlikecollation_ci_as;
-ANALYZE master_dbo.babel_5966_testlikecollation_cs_as;
-ANALYZE master_dbo.babel_5966_testlikecollation_ci_ai;
-ANALYZE master_dbo.babel_5966_testlikecollation_cs_ai;
-ANALYZE master_dbo.babel_5966_testlikenvarcollation_ci_as;
-ANALYZE master_dbo.babel_5966_testlikenvarcollation_cs_as;
-ANALYZE master_dbo.babel_5966_testlikenvarcollation_ci_ai;
-ANALYZE master_dbo.babel_5966_testlikenvarcollation_cs_ai;
-ANALYZE master_dbo.babel_5966_testlikecharcollation_ci_as;
-ANALYZE master_dbo.babel_5966_testlikecharcollation_cs_as;
-ANALYZE master_dbo.babel_5966_testlikecharcollation_ci_ai;
-ANALYZE master_dbo.babel_5966_testlikecharcollation_cs_ai;
+VACUUM ANALYZE master_dbo.babel_5966_testlikecollation_ci_as,
+    master_dbo.babel_5966_testlikecollation_cs_as,
+    master_dbo.babel_5966_testlikecollation_ci_ai,
+    master_dbo.babel_5966_testlikecollation_cs_ai,
+    master_dbo.babel_5966_testlikenvarcollation_ci_as,
+    master_dbo.babel_5966_testlikenvarcollation_cs_as,
+    master_dbo.babel_5966_testlikenvarcollation_ci_ai,
+    master_dbo.babel_5966_testlikenvarcollation_cs_ai,
+    master_dbo.babel_5966_testlikecharcollation_ci_as,
+    master_dbo.babel_5966_testlikecharcollation_cs_as,
+    master_dbo.babel_5966_testlikecharcollation_ci_ai,
+    master_dbo.babel_5966_testlikecharcollation_cs_ai;
 GO
 
 -- tsql
@@ -1593,20 +1593,20 @@ GO
 SELECT Col FROM BABEL_5966_TestLikeNVarCollation_CS_AI WHERE Col LIKE N'prefix%' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS plain FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'exact match';
-SELECT COUNT(*) AS nprefix FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'exact match';
+SELECT Col AS plain FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'exact match' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nprefix FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'exact match' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS plain FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'prefix%';
-SELECT COUNT(*) AS nprefix FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'prefix%';
+SELECT Col AS plain FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'prefix%' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nprefix FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'prefix%' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS plain FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE '%match';
-SELECT COUNT(*) AS nprefix FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'%match';
+SELECT Col AS plain FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE '%match' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nprefix FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'%match' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS plain FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE '%data%';
-SELECT COUNT(*) AS nprefix FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'%data%';
+SELECT Col AS plain FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE '%data%' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nprefix FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'%data%' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
 SELECT COUNT(*) AS plain FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col NOT LIKE 'exact match';
@@ -1619,93 +1619,93 @@ GO
 
 -- Cross-type
 
-SELECT COUNT(*) AS varchar_plain FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'exact match';
-SELECT COUNT(*) AS char_nprefix FROM BABEL_5966_TestLikeCharCollation_CI_AS WHERE Col LIKE N'exact match';
-SELECT COUNT(*) AS nvarchar_plain FROM BABEL_5966_TestLikeNVarCollation_CI_AS WHERE Col LIKE 'exact match';
+SELECT Col AS varchar_plain FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'exact match' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS char_nprefix FROM BABEL_5966_TestLikeCharCollation_CI_AS WHERE Col LIKE N'exact match' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nvarchar_plain FROM BABEL_5966_TestLikeNVarCollation_CI_AS WHERE Col LIKE 'exact match' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS plain FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'exact match';
-SELECT COUNT(*) AS cast_varchar FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE CAST('exact match' AS VARCHAR(50));
-SELECT COUNT(*) AS cast_nvarchar FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE CAST(N'exact match' AS NVARCHAR(50));
+SELECT Col AS plain FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'exact match' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS cast_varchar FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE CAST('exact match' AS VARCHAR(50)) ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS cast_nvarchar FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE CAST(N'exact match' AS NVARCHAR(50)) ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS varchar_varchar FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'prefix%';
-SELECT COUNT(*) AS varchar_nvarchar FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'prefix%';
-SELECT COUNT(*) AS nvarchar_varchar FROM BABEL_5966_TestLikeNVarCollation_CI_AS WHERE Col LIKE 'prefix%';
-SELECT COUNT(*) AS nvarchar_nvarchar FROM BABEL_5966_TestLikeNVarCollation_CI_AS WHERE Col LIKE N'prefix%';
-SELECT COUNT(*) AS char_varchar FROM BABEL_5966_TestLikeCharCollation_CI_AS WHERE Col LIKE 'prefix%';
-SELECT COUNT(*) AS char_nvarchar FROM BABEL_5966_TestLikeCharCollation_CI_AS WHERE Col LIKE N'prefix%';
+SELECT Col AS varchar_varchar FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'prefix%' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS varchar_nvarchar FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'prefix%' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nvarchar_varchar FROM BABEL_5966_TestLikeNVarCollation_CI_AS WHERE Col LIKE 'prefix%' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nvarchar_nvarchar FROM BABEL_5966_TestLikeNVarCollation_CI_AS WHERE Col LIKE N'prefix%' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS char_varchar FROM BABEL_5966_TestLikeCharCollation_CI_AS WHERE Col LIKE 'prefix%' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS char_nvarchar FROM BABEL_5966_TestLikeCharCollation_CI_AS WHERE Col LIKE N'prefix%' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS varchar_varchar FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'exact match';
-SELECT COUNT(*) AS varchar_nvarchar FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'exact match';
+SELECT Col AS varchar_varchar FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'exact match' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS varchar_nvarchar FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'exact match' ORDER BY Col COLLATE Latin1_General_CS_AS;
 SELECT COUNT(*) AS varchar_char FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE CAST('exact match' AS CHAR(20));
-SELECT COUNT(*) AS nvarchar_varchar FROM BABEL_5966_TestLikeNVarCollation_CI_AS WHERE Col LIKE 'exact match';
-SELECT COUNT(*) AS nvarchar_nvarchar FROM BABEL_5966_TestLikeNVarCollation_CI_AS WHERE Col LIKE N'exact match';
+SELECT Col AS nvarchar_varchar FROM BABEL_5966_TestLikeNVarCollation_CI_AS WHERE Col LIKE 'exact match' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nvarchar_nvarchar FROM BABEL_5966_TestLikeNVarCollation_CI_AS WHERE Col LIKE N'exact match' ORDER BY Col COLLATE Latin1_General_CS_AS;
 SELECT COUNT(*) AS nvarchar_char FROM BABEL_5966_TestLikeNVarCollation_CI_AS WHERE Col LIKE CAST('exact match' AS CHAR(20));
-SELECT COUNT(*) AS char_varchar FROM BABEL_5966_TestLikeCharCollation_CI_AS WHERE Col LIKE 'exact match';
-SELECT COUNT(*) AS char_nvarchar FROM BABEL_5966_TestLikeCharCollation_CI_AS WHERE Col LIKE N'exact match';
-SELECT COUNT(*) AS char_char FROM BABEL_5966_TestLikeCharCollation_CI_AS WHERE Col LIKE CAST('exact match' AS CHAR(50));
+SELECT Col AS char_varchar FROM BABEL_5966_TestLikeCharCollation_CI_AS WHERE Col LIKE 'exact match' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS char_nvarchar FROM BABEL_5966_TestLikeCharCollation_CI_AS WHERE Col LIKE N'exact match' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS char_char FROM BABEL_5966_TestLikeCharCollation_CI_AS WHERE Col LIKE CAST('exact match' AS CHAR(50)) ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
 -- CAST/CONVERT patterns
 
-SELECT COUNT(*) AS direct FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'exact match';
-SELECT COUNT(*) AS cast_varchar FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE CAST('exact match' AS VARCHAR(50));
-SELECT COUNT(*) AS cast_nvarchar FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE CAST(N'exact match' AS NVARCHAR(50));
+SELECT Col AS direct FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'exact match' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS cast_varchar FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE CAST('exact match' AS VARCHAR(50)) ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS cast_nvarchar FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE CAST(N'exact match' AS NVARCHAR(50)) ORDER BY Col COLLATE Latin1_General_CS_AS;
 SELECT COUNT(*) AS cast_char FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE CAST('exact match' AS CHAR(20));
-SELECT COUNT(*) AS convert_varchar FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE CONVERT(VARCHAR(50), 'exact match');
-SELECT COUNT(*) AS convert_nvarchar FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE CONVERT(VARCHAR(50), N'exact match');
-SELECT COUNT(*) AS nested_cast FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE CAST(CAST('exact match' AS NVARCHAR(50)) AS VARCHAR(50));
-SELECT COUNT(*) AS triple_cast FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE CAST(CAST(CAST(N'exact match' AS VARCHAR(50)) AS NVARCHAR(50)) AS VARCHAR(50));
+SELECT Col AS convert_varchar FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE CONVERT(VARCHAR(50), 'exact match') ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS convert_nvarchar FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE CONVERT(VARCHAR(50), N'exact match') ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nested_cast FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE CAST(CAST('exact match' AS NVARCHAR(50)) AS VARCHAR(50)) ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS triple_cast FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE CAST(CAST(CAST(N'exact match' AS VARCHAR(50)) AS NVARCHAR(50)) AS VARCHAR(50)) ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS direct FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'prefix%';
-SELECT COUNT(*) AS cast_nvarchar FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE CAST(N'prefix%' AS NVARCHAR(50));
-SELECT COUNT(*) AS convert_nvarchar FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE CONVERT(VARCHAR(50), N'prefix%');
+SELECT Col AS direct FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'prefix%' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS cast_nvarchar FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE CAST(N'prefix%' AS NVARCHAR(50)) ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS convert_nvarchar FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE CONVERT(VARCHAR(50), N'prefix%') ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS direct FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'exact match';
-SELECT COUNT(*) AS try_cast_varchar FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE TRY_CAST('exact match' AS VARCHAR(50));
-SELECT COUNT(*) AS try_cast_nvarchar FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE TRY_CAST(N'exact match' AS VARCHAR(50));
-SELECT COUNT(*) AS try_convert_varchar FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE TRY_CONVERT(VARCHAR(50), 'exact match');
-SELECT COUNT(*) AS try_convert_nvarchar FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE TRY_CONVERT(VARCHAR(50), N'exact match');
+SELECT Col AS direct FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'exact match' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS try_cast_varchar FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE TRY_CAST('exact match' AS VARCHAR(50)) ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS try_cast_nvarchar FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE TRY_CAST(N'exact match' AS VARCHAR(50)) ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS try_convert_varchar FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE TRY_CONVERT(VARCHAR(50), 'exact match') ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS try_convert_nvarchar FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE TRY_CONVERT(VARCHAR(50), N'exact match') ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS direct FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'prefix%';
-SELECT COUNT(*) AS try_cast_nvarchar FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE TRY_CAST(N'prefix%' AS VARCHAR(50));
-SELECT COUNT(*) AS try_convert_nvarchar FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE TRY_CONVERT(VARCHAR(50), N'prefix%');
+SELECT Col AS direct FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'prefix%' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS try_cast_nvarchar FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE TRY_CAST(N'prefix%' AS VARCHAR(50)) ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS try_convert_nvarchar FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE TRY_CONVERT(VARCHAR(50), N'prefix%') ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS direct FROM BABEL_5966_TestLikeNVarCollation_CI_AS WHERE Col LIKE 'exact match';
+SELECT Col AS direct FROM BABEL_5966_TestLikeNVarCollation_CI_AS WHERE Col LIKE 'exact match' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
-SELECT COUNT(*) AS try_cast FROM BABEL_5966_TestLikeNVarCollation_CI_AS WHERE Col LIKE TRY_CAST(N'exact match' AS NVARCHAR(50));
+SELECT Col AS try_cast FROM BABEL_5966_TestLikeNVarCollation_CI_AS WHERE Col LIKE TRY_CAST(N'exact match' AS NVARCHAR(50)) ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
-SELECT COUNT(*) AS tc_result FROM BABEL_5966_TestLikeNVarCollation_CI_AS WHERE Col LIKE TRY_CONVERT(NVARCHAR(50), N'exact match');
+SELECT Col AS tc_result FROM BABEL_5966_TestLikeNVarCollation_CI_AS WHERE Col LIKE TRY_CONVERT(NVARCHAR(50), N'exact match') ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS direct FROM BABEL_5966_TestLikeCharCollation_CI_AS WHERE Col LIKE 'prefix%';
+SELECT Col AS direct FROM BABEL_5966_TestLikeCharCollation_CI_AS WHERE Col LIKE 'prefix%' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
-SELECT COUNT(*) AS try_cast FROM BABEL_5966_TestLikeCharCollation_CI_AS WHERE Col LIKE TRY_CAST(N'prefix%' AS VARCHAR(50));
+SELECT Col AS try_cast FROM BABEL_5966_TestLikeCharCollation_CI_AS WHERE Col LIKE TRY_CAST(N'prefix%' AS VARCHAR(50)) ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
-SELECT COUNT(*) AS try_c FROM BABEL_5966_TestLikeCharCollation_CI_AS WHERE Col LIKE TRY_CONVERT(VARCHAR(50), N'prefix%');
+SELECT Col AS try_c FROM BABEL_5966_TestLikeCharCollation_CI_AS WHERE Col LIKE TRY_CONVERT(VARCHAR(50), N'prefix%') ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
 -- TRY_CAST returning NULL (invalid conversion)
 SELECT COUNT(*) AS try_cast_null FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE TRY_CAST('not a number' AS INT);
 GO
 
-SELECT COUNT(*) AS direct FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'exact match';
-SELECT COUNT(*) AS isnull_first FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE ISNULL(N'exact match', 'fallback');
-SELECT COUNT(*) AS isnull_null FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE ISNULL(NULL, N'exact match');
-SELECT COUNT(*) AS coalesce_first FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE COALESCE(N'exact match', 'fallback');
-SELECT COUNT(*) AS coalesce_null FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE COALESCE(NULL, N'exact match');
-SELECT COUNT(*) AS nullif_diff FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE NULLIF(N'exact match', 'something else');
+SELECT Col AS direct FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'exact match' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS isnull_first FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE ISNULL(N'exact match', 'fallback') ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS isnull_null FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE ISNULL(NULL, N'exact match') ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS coalesce_first FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE COALESCE(N'exact match', 'fallback') ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS coalesce_null FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE COALESCE(NULL, N'exact match') ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nullif_diff FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE NULLIF(N'exact match', 'something else') ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS direct FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'prefix%';
-SELECT COUNT(*) AS isnull_null FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE ISNULL(NULL, N'prefix%');
-SELECT COUNT(*) AS coalesce_null FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE COALESCE(NULL, N'prefix%');
+SELECT Col AS direct FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'prefix%' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS isnull_null FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE ISNULL(NULL, N'prefix%') ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS coalesce_null FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE COALESCE(NULL, N'prefix%') ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
 -- NULLIF returns NULL when args match
@@ -1718,60 +1718,60 @@ GO
 
 -- Special characters
 
-SELECT COUNT(*) AS plain FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE '100!%done' ESCAPE '!';
-SELECT COUNT(*) AS nprefix FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'100!%done' ESCAPE '!';
+SELECT Col AS plain FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE '100!%done' ESCAPE '!' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nprefix FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'100!%done' ESCAPE '!' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS plain FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'under!_score' ESCAPE '!';
-SELECT COUNT(*) AS nprefix FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'under!_score' ESCAPE '!';
+SELECT Col AS plain FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'under!_score' ESCAPE '!' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nprefix FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'under!_score' ESCAPE '!' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS plain FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'back\slash';
-SELECT COUNT(*) AS nprefix FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'back\slash';
+SELECT Col AS plain FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'back\slash' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nprefix FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'back\slash' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS plain FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'single''quote';
-SELECT COUNT(*) AS nprefix FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'single''quote';
+SELECT Col AS plain FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'single''quote' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nprefix FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'single''quote' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
 -- Unicode/accented
 
-SELECT COUNT(*) AS plain FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'café';
-SELECT COUNT(*) AS nprefix FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'café';
+SELECT Col AS plain FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'café' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nprefix FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'café' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS plain FROM BABEL_5966_TestLikeNVarCollation_CI_AS WHERE Col LIKE 'résumé';
-SELECT COUNT(*) AS nprefix FROM BABEL_5966_TestLikeNVarCollation_CI_AS WHERE Col LIKE N'résumé';
+SELECT Col AS plain FROM BABEL_5966_TestLikeNVarCollation_CI_AS WHERE Col LIKE 'résumé' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nprefix FROM BABEL_5966_TestLikeNVarCollation_CI_AS WHERE Col LIKE N'résumé' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS plain FROM BABEL_5966_TestLikeNVarCollation_CI_AS WHERE Col LIKE 'straße';
-SELECT COUNT(*) AS nprefix FROM BABEL_5966_TestLikeNVarCollation_CI_AS WHERE Col LIKE N'straße';
+SELECT Col AS plain FROM BABEL_5966_TestLikeNVarCollation_CI_AS WHERE Col LIKE 'straße' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nprefix FROM BABEL_5966_TestLikeNVarCollation_CI_AS WHERE Col LIKE N'straße' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS plain FROM BABEL_5966_TestLikeCharCollation_CI_AS WHERE Col LIKE 'naïve';
-SELECT COUNT(*) AS nprefix FROM BABEL_5966_TestLikeCharCollation_CI_AS WHERE Col LIKE N'naïve';
+SELECT Col AS plain FROM BABEL_5966_TestLikeCharCollation_CI_AS WHERE Col LIKE 'naïve' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nprefix FROM BABEL_5966_TestLikeCharCollation_CI_AS WHERE Col LIKE N'naïve' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS plain FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'caf%';
-SELECT COUNT(*) AS nprefix FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'caf%';
+SELECT Col AS plain FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'caf%' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nprefix FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'caf%' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS plain FROM BABEL_5966_TestLikeNVarCollation_CI_AS WHERE Col LIKE 'rés%';
-SELECT COUNT(*) AS nprefix FROM BABEL_5966_TestLikeNVarCollation_CI_AS WHERE Col LIKE N'rés%';
+SELECT Col AS plain FROM BABEL_5966_TestLikeNVarCollation_CI_AS WHERE Col LIKE 'rés%' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nprefix FROM BABEL_5966_TestLikeNVarCollation_CI_AS WHERE Col LIKE N'rés%' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
 -- Case sensitivity
 
-SELECT COUNT(*) AS lower FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'exact match';
-SELECT COUNT(*) AS upper FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'EXACT MATCH';
-SELECT COUNT(*) AS nlower FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'exact match';
-SELECT COUNT(*) AS nupper FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'EXACT MATCH';
+SELECT Col AS lower FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'exact match' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS upper FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'EXACT MATCH' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nlower FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'exact match' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nupper FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'EXACT MATCH' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS lower FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'prefix%';
-SELECT COUNT(*) AS upper FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'PREFIX%';
-SELECT COUNT(*) AS nlower FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'prefix%';
-SELECT COUNT(*) AS nupper FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'PREFIX%';
+SELECT Col AS lower FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'prefix%' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS upper FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'PREFIX%' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nlower FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'prefix%' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nupper FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'PREFIX%' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
 -- NULL handling
@@ -1791,28 +1791,28 @@ SELECT COUNT(*) AS empty_plain FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col
 SELECT COUNT(*) AS empty_nprefix FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'';
 GO
 
-SELECT COUNT(*) AS single_a_plain FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'a';
-SELECT COUNT(*) AS single_a_nprefix FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'a';
+SELECT Col AS single_a_plain FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'a' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS single_a_nprefix FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'a' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS underscore_plain FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE '_';
-SELECT COUNT(*) AS underscore_nprefix FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'_';
+SELECT Col AS underscore_plain FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE '_' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS underscore_nprefix FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'_' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
 SELECT COUNT(*) AS pct_plain FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE '%';
 SELECT COUNT(*) AS pct_nprefix FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'%';
 GO
 
-SELECT COUNT(*) AS spaces_plain FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE '   spaces   ';
-SELECT COUNT(*) AS spaces_nprefix FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'   spaces   ';
+SELECT Col AS spaces_plain FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE '   spaces   ' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS spaces_nprefix FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'   spaces   ' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS trailing_plain FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'trailing   ';
-SELECT COUNT(*) AS trailing_nprefix FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'trailing   ';
+SELECT Col AS trailing_plain FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'trailing   ' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS trailing_nprefix FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'trailing   ' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS leading_plain FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE '   lead%';
-SELECT COUNT(*) AS leading_nprefix FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'   lead%';
+SELECT Col AS leading_plain FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE '   lead%' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS leading_nprefix FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'   lead%' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
 SELECT COUNT(*) AS nonexist_plain FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'nonexistent_value_xyz';
@@ -1821,90 +1821,90 @@ GO
 
 -- Collation CI_AS
 
-SELECT COUNT(*) AS plain FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'exact match';
-SELECT COUNT(*) AS nprefix FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'exact match';
+SELECT Col AS plain FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'exact match' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nprefix FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'exact match' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS plain_upper FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'EXACT MATCH';
-SELECT COUNT(*) AS nprefix_upper FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'EXACT MATCH';
+SELECT Col AS plain_upper FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'EXACT MATCH' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nprefix_upper FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'EXACT MATCH' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS plain FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'prefix%';
-SELECT COUNT(*) AS nprefix FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'prefix%';
+SELECT Col AS plain FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'prefix%' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nprefix FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'prefix%' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS plain FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'café';
-SELECT COUNT(*) AS nprefix FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'café';
+SELECT Col AS plain FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'café' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nprefix FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'café' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS plain FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'resume';
-SELECT COUNT(*) AS nprefix FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'resume';
+SELECT Col AS plain FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'resume' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nprefix FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'resume' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
 -- Collation CS_AS
 
-SELECT COUNT(*) AS plain FROM BABEL_5966_TestLikeCollation_CS_AS WHERE Col LIKE 'exact match';
-SELECT COUNT(*) AS nprefix FROM BABEL_5966_TestLikeCollation_CS_AS WHERE Col LIKE N'exact match';
+SELECT Col AS plain FROM BABEL_5966_TestLikeCollation_CS_AS WHERE Col LIKE 'exact match' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nprefix FROM BABEL_5966_TestLikeCollation_CS_AS WHERE Col LIKE N'exact match' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS plain_upper FROM BABEL_5966_TestLikeCollation_CS_AS WHERE Col LIKE 'EXACT MATCH';
-SELECT COUNT(*) AS nprefix_upper FROM BABEL_5966_TestLikeCollation_CS_AS WHERE Col LIKE N'EXACT MATCH';
+SELECT Col AS plain_upper FROM BABEL_5966_TestLikeCollation_CS_AS WHERE Col LIKE 'EXACT MATCH' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nprefix_upper FROM BABEL_5966_TestLikeCollation_CS_AS WHERE Col LIKE N'EXACT MATCH' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS plain FROM BABEL_5966_TestLikeCollation_CS_AS WHERE Col LIKE 'prefix%';
-SELECT COUNT(*) AS nprefix FROM BABEL_5966_TestLikeCollation_CS_AS WHERE Col LIKE N'prefix%';
+SELECT Col AS plain FROM BABEL_5966_TestLikeCollation_CS_AS WHERE Col LIKE 'prefix%' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nprefix FROM BABEL_5966_TestLikeCollation_CS_AS WHERE Col LIKE N'prefix%' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS plain FROM BABEL_5966_TestLikeCollation_CS_AS WHERE Col LIKE 'café';
-SELECT COUNT(*) AS nprefix FROM BABEL_5966_TestLikeCollation_CS_AS WHERE Col LIKE N'café';
+SELECT Col AS plain FROM BABEL_5966_TestLikeCollation_CS_AS WHERE Col LIKE 'café' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nprefix FROM BABEL_5966_TestLikeCollation_CS_AS WHERE Col LIKE N'café' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
 -- Collation CI_AI
 
-SELECT COUNT(*) AS plain FROM BABEL_5966_TestLikeCollation_CI_AI WHERE Col LIKE 'exact match';
-SELECT COUNT(*) AS nprefix FROM BABEL_5966_TestLikeCollation_CI_AI WHERE Col LIKE N'exact match';
+SELECT Col AS plain FROM BABEL_5966_TestLikeCollation_CI_AI WHERE Col LIKE 'exact match' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nprefix FROM BABEL_5966_TestLikeCollation_CI_AI WHERE Col LIKE N'exact match' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS plain_upper FROM BABEL_5966_TestLikeCollation_CI_AI WHERE Col LIKE 'EXACT MATCH';
-SELECT COUNT(*) AS nprefix_upper FROM BABEL_5966_TestLikeCollation_CI_AI WHERE Col LIKE N'EXACT MATCH';
+SELECT Col AS plain_upper FROM BABEL_5966_TestLikeCollation_CI_AI WHERE Col LIKE 'EXACT MATCH' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nprefix_upper FROM BABEL_5966_TestLikeCollation_CI_AI WHERE Col LIKE N'EXACT MATCH' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS plain FROM BABEL_5966_TestLikeCollation_CI_AI WHERE Col LIKE 'resume';
-SELECT COUNT(*) AS nprefix FROM BABEL_5966_TestLikeCollation_CI_AI WHERE Col LIKE N'resume';
+SELECT Col AS plain FROM BABEL_5966_TestLikeCollation_CI_AI WHERE Col LIKE 'resume' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nprefix FROM BABEL_5966_TestLikeCollation_CI_AI WHERE Col LIKE N'resume' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS plain FROM BABEL_5966_TestLikeCollation_CI_AI WHERE Col LIKE 'café';
-SELECT COUNT(*) AS nprefix FROM BABEL_5966_TestLikeCollation_CI_AI WHERE Col LIKE N'café';
+SELECT Col AS plain FROM BABEL_5966_TestLikeCollation_CI_AI WHERE Col LIKE 'café' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nprefix FROM BABEL_5966_TestLikeCollation_CI_AI WHERE Col LIKE N'café' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS plain FROM BABEL_5966_TestLikeCollation_CI_AI WHERE Col LIKE 'cafe';
-SELECT COUNT(*) AS nprefix FROM BABEL_5966_TestLikeCollation_CI_AI WHERE Col LIKE N'cafe';
+SELECT Col AS plain FROM BABEL_5966_TestLikeCollation_CI_AI WHERE Col LIKE 'cafe' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nprefix FROM BABEL_5966_TestLikeCollation_CI_AI WHERE Col LIKE N'cafe' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS plain FROM BABEL_5966_TestLikeCollation_CI_AI WHERE Col LIKE 'naive';
-SELECT COUNT(*) AS nprefix FROM BABEL_5966_TestLikeCollation_CI_AI WHERE Col LIKE N'naive';
+SELECT Col AS plain FROM BABEL_5966_TestLikeCollation_CI_AI WHERE Col LIKE 'naive' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nprefix FROM BABEL_5966_TestLikeCollation_CI_AI WHERE Col LIKE N'naive' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
 -- Collation CS_AI
 
-SELECT COUNT(*) AS plain FROM BABEL_5966_TestLikeCollation_CS_AI WHERE Col LIKE 'exact match';
-SELECT COUNT(*) AS nprefix FROM BABEL_5966_TestLikeCollation_CS_AI WHERE Col LIKE N'exact match';
+SELECT Col AS plain FROM BABEL_5966_TestLikeCollation_CS_AI WHERE Col LIKE 'exact match' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nprefix FROM BABEL_5966_TestLikeCollation_CS_AI WHERE Col LIKE N'exact match' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS plain_upper FROM BABEL_5966_TestLikeCollation_CS_AI WHERE Col LIKE 'EXACT MATCH';
-SELECT COUNT(*) AS nprefix_upper FROM BABEL_5966_TestLikeCollation_CS_AI WHERE Col LIKE N'EXACT MATCH';
+SELECT Col AS plain_upper FROM BABEL_5966_TestLikeCollation_CS_AI WHERE Col LIKE 'EXACT MATCH' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nprefix_upper FROM BABEL_5966_TestLikeCollation_CS_AI WHERE Col LIKE N'EXACT MATCH' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS plain FROM BABEL_5966_TestLikeCollation_CS_AI WHERE Col LIKE 'resume';
-SELECT COUNT(*) AS nprefix FROM BABEL_5966_TestLikeCollation_CS_AI WHERE Col LIKE N'resume';
+SELECT Col AS plain FROM BABEL_5966_TestLikeCollation_CS_AI WHERE Col LIKE 'resume' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nprefix FROM BABEL_5966_TestLikeCollation_CS_AI WHERE Col LIKE N'resume' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS plain FROM BABEL_5966_TestLikeCollation_CS_AI WHERE Col LIKE 'résumé';
-SELECT COUNT(*) AS nprefix FROM BABEL_5966_TestLikeCollation_CS_AI WHERE Col LIKE N'résumé';
+SELECT Col AS plain FROM BABEL_5966_TestLikeCollation_CS_AI WHERE Col LIKE 'résumé' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nprefix FROM BABEL_5966_TestLikeCollation_CS_AI WHERE Col LIKE N'résumé' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS plain FROM BABEL_5966_TestLikeCollation_CS_AI WHERE Col LIKE 'RESUME';
-SELECT COUNT(*) AS nprefix FROM BABEL_5966_TestLikeCollation_CS_AI WHERE Col LIKE N'RESUME';
+SELECT Col AS plain FROM BABEL_5966_TestLikeCollation_CS_AI WHERE Col LIKE 'RESUME' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nprefix FROM BABEL_5966_TestLikeCollation_CS_AI WHERE Col LIKE N'RESUME' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
 -- NOT LIKE with collations
@@ -1929,72 +1929,72 @@ GO
 
 DECLARE @v VARCHAR(50) = 'exact match';
 DECLARE @n NVARCHAR(50) = N'exact match';
-SELECT COUNT(*) AS var_pattern FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE @v;
-SELECT COUNT(*) AS nvar_pattern FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE @n;
+SELECT Col AS var_pattern FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE @v ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nvar_pattern FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE @n ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
 DECLARE @v VARCHAR(50) = 'prefix%';
 DECLARE @n NVARCHAR(50) = N'prefix%';
-SELECT COUNT(*) AS var_pattern FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE @v;
-SELECT COUNT(*) AS nvar_pattern FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE @n;
+SELECT Col AS var_pattern FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE @v ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nvar_pattern FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE @n ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
 DECLARE @v VARCHAR(50) = '%match';
 DECLARE @n NVARCHAR(50) = N'%match';
-SELECT COUNT(*) AS var_pattern FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE @v;
-SELECT COUNT(*) AS nvar_pattern FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE @n;
+SELECT Col AS var_pattern FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE @v ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nvar_pattern FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE @n ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
 -- Expression patterns
 
-SELECT COUNT(*) AS direct FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'exact match';
-SELECT COUNT(*) AS concat_n FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'exact' + N' match';
-SELECT COUNT(*) AS fn_concat FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE CONCAT(N'exact', N' ', N'match');
+SELECT Col AS direct FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'exact match' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS concat_n FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'exact' + N' match' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS fn_concat FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE CONCAT(N'exact', N' ', N'match') ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS direct FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'EXACT MATCH';
-SELECT COUNT(*) AS upper_fn FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE UPPER(N'exact match');
+SELECT Col AS direct FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'EXACT MATCH' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS upper_fn FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE UPPER(N'exact match') ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS direct FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'exact match';
-SELECT COUNT(*) AS lower_fn FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE LOWER(N'EXACT MATCH');
+SELECT Col AS direct FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'exact match' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS lower_fn FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE LOWER(N'EXACT MATCH') ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
 -- Multiple conditions
 
-SELECT COUNT(*) AS plain FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'prefix%' AND Col LIKE 'prefix%';
-SELECT COUNT(*) AS nprefix FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'prefix%' AND Col LIKE N'prefix%';
+SELECT Col AS plain FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'prefix%' AND Col LIKE 'prefix%' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nprefix FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'prefix%' AND Col LIKE N'prefix%' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS plain FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'prefix%' OR Col LIKE 'test%';
-SELECT COUNT(*) AS nprefix FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'prefix%' OR Col LIKE N'test%';
+SELECT Col AS plain FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'prefix%' OR Col LIKE 'test%' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nprefix FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'prefix%' OR Col LIKE N'test%' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS plain FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'prefix%' AND Col LIKE '%abc';
-SELECT COUNT(*) AS nprefix FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'prefix%' AND Col LIKE N'%abc';
+SELECT Col AS plain FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'prefix%' AND Col LIKE '%abc' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nprefix FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'prefix%' AND Col LIKE N'%abc' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
 -- NVARCHAR column
 
-SELECT COUNT(*) AS plain FROM BABEL_5966_TestLikeNVarCollation_CI_AS WHERE Col LIKE 'exact match';
-SELECT COUNT(*) AS nprefix FROM BABEL_5966_TestLikeNVarCollation_CI_AS WHERE Col LIKE N'exact match';
+SELECT Col AS plain FROM BABEL_5966_TestLikeNVarCollation_CI_AS WHERE Col LIKE 'exact match' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nprefix FROM BABEL_5966_TestLikeNVarCollation_CI_AS WHERE Col LIKE N'exact match' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS plain FROM BABEL_5966_TestLikeNVarCollation_CI_AS WHERE Col LIKE 'prefix%';
-SELECT COUNT(*) AS nprefix FROM BABEL_5966_TestLikeNVarCollation_CI_AS WHERE Col LIKE N'prefix%';
+SELECT Col AS plain FROM BABEL_5966_TestLikeNVarCollation_CI_AS WHERE Col LIKE 'prefix%' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nprefix FROM BABEL_5966_TestLikeNVarCollation_CI_AS WHERE Col LIKE N'prefix%' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS plain FROM BABEL_5966_TestLikeNVarCollation_CI_AS WHERE Col LIKE '%match';
-SELECT COUNT(*) AS nprefix FROM BABEL_5966_TestLikeNVarCollation_CI_AS WHERE Col LIKE N'%match';
+SELECT Col AS plain FROM BABEL_5966_TestLikeNVarCollation_CI_AS WHERE Col LIKE '%match' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nprefix FROM BABEL_5966_TestLikeNVarCollation_CI_AS WHERE Col LIKE N'%match' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) FROM BABEL_5966_TestLikeNVarCollation_CS_AS WHERE Col LIKE N'%match';
+SELECT Col FROM BABEL_5966_TestLikeNVarCollation_CS_AS WHERE Col LIKE N'%match' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) FROM BABEL_5966_TestLikeNVarCollation_CI_AI WHERE Col LIKE N'%match';
+SELECT Col FROM BABEL_5966_TestLikeNVarCollation_CI_AI WHERE Col LIKE N'%match' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) FROM BABEL_5966_TestLikeNVarCollation_CS_AI WHERE Col LIKE N'%match';
+SELECT Col FROM BABEL_5966_TestLikeNVarCollation_CS_AI WHERE Col LIKE N'%match' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
 SELECT COUNT(*) AS plain FROM BABEL_5966_TestLikeNVarCollation_CI_AS WHERE Col NOT LIKE 'exact match';
@@ -2003,16 +2003,16 @@ GO
 
 -- CHAR column
 
-SELECT COUNT(*) AS plain FROM BABEL_5966_TestLikeCharCollation_CI_AS WHERE Col LIKE 'exact match';
-SELECT COUNT(*) AS nprefix FROM BABEL_5966_TestLikeCharCollation_CI_AS WHERE Col LIKE N'exact match';
+SELECT Col AS plain FROM BABEL_5966_TestLikeCharCollation_CI_AS WHERE Col LIKE 'exact match' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nprefix FROM BABEL_5966_TestLikeCharCollation_CI_AS WHERE Col LIKE N'exact match' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS plain FROM BABEL_5966_TestLikeCharCollation_CI_AS WHERE Col LIKE 'prefix%';
-SELECT COUNT(*) AS nprefix FROM BABEL_5966_TestLikeCharCollation_CI_AS WHERE Col LIKE N'prefix%';
+SELECT Col AS plain FROM BABEL_5966_TestLikeCharCollation_CI_AS WHERE Col LIKE 'prefix%' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nprefix FROM BABEL_5966_TestLikeCharCollation_CI_AS WHERE Col LIKE N'prefix%' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS plain FROM BABEL_5966_TestLikeCharCollation_CI_AS WHERE Col LIKE '%match';
-SELECT COUNT(*) AS nprefix FROM BABEL_5966_TestLikeCharCollation_CI_AS WHERE Col LIKE N'%match';
+SELECT Col AS plain FROM BABEL_5966_TestLikeCharCollation_CI_AS WHERE Col LIKE '%match' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nprefix FROM BABEL_5966_TestLikeCharCollation_CI_AS WHERE Col LIKE N'%match' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
 SELECT COUNT(*) AS plain FROM BABEL_5966_TestLikeCharCollation_CI_AS WHERE Col NOT LIKE 'exact match';
@@ -2021,76 +2021,76 @@ GO
 
 -- NVARCHAR collation tables
 
-SELECT COUNT(*) AS plain FROM BABEL_5966_TestLikeNVarCollation_CI_AS WHERE Col LIKE 'exact match';
-SELECT COUNT(*) AS nprefix FROM BABEL_5966_TestLikeNVarCollation_CI_AS WHERE Col LIKE N'exact match';
+SELECT Col AS plain FROM BABEL_5966_TestLikeNVarCollation_CI_AS WHERE Col LIKE 'exact match' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nprefix FROM BABEL_5966_TestLikeNVarCollation_CI_AS WHERE Col LIKE N'exact match' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS plain FROM BABEL_5966_TestLikeNVarCollation_CS_AS WHERE Col LIKE 'exact match';
-SELECT COUNT(*) AS nprefix FROM BABEL_5966_TestLikeNVarCollation_CS_AS WHERE Col LIKE N'exact match';
+SELECT Col AS plain FROM BABEL_5966_TestLikeNVarCollation_CS_AS WHERE Col LIKE 'exact match' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nprefix FROM BABEL_5966_TestLikeNVarCollation_CS_AS WHERE Col LIKE N'exact match' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS plain FROM BABEL_5966_TestLikeNVarCollation_CI_AI WHERE Col LIKE 'exact match';
-SELECT COUNT(*) AS nprefix FROM BABEL_5966_TestLikeNVarCollation_CI_AI WHERE Col LIKE N'exact match';
+SELECT Col AS plain FROM BABEL_5966_TestLikeNVarCollation_CI_AI WHERE Col LIKE 'exact match' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nprefix FROM BABEL_5966_TestLikeNVarCollation_CI_AI WHERE Col LIKE N'exact match' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS plain FROM BABEL_5966_TestLikeNVarCollation_CS_AI WHERE Col LIKE 'exact match';
-SELECT COUNT(*) AS nprefix FROM BABEL_5966_TestLikeNVarCollation_CS_AI WHERE Col LIKE N'exact match';
+SELECT Col AS plain FROM BABEL_5966_TestLikeNVarCollation_CS_AI WHERE Col LIKE 'exact match' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nprefix FROM BABEL_5966_TestLikeNVarCollation_CS_AI WHERE Col LIKE N'exact match' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS plain FROM BABEL_5966_TestLikeNVarCollation_CI_AI WHERE Col LIKE 'resume';
-SELECT COUNT(*) AS nprefix FROM BABEL_5966_TestLikeNVarCollation_CI_AI WHERE Col LIKE N'resume';
+SELECT Col AS plain FROM BABEL_5966_TestLikeNVarCollation_CI_AI WHERE Col LIKE 'resume' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nprefix FROM BABEL_5966_TestLikeNVarCollation_CI_AI WHERE Col LIKE N'resume' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS plain FROM BABEL_5966_TestLikeNVarCollation_CS_AI WHERE Col LIKE 'resume';
-SELECT COUNT(*) AS nprefix FROM BABEL_5966_TestLikeNVarCollation_CS_AI WHERE Col LIKE N'resume';
+SELECT Col AS plain FROM BABEL_5966_TestLikeNVarCollation_CS_AI WHERE Col LIKE 'resume' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nprefix FROM BABEL_5966_TestLikeNVarCollation_CS_AI WHERE Col LIKE N'resume' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
 -- CHAR collation tables
 
-SELECT COUNT(*) AS plain FROM BABEL_5966_TestLikeCharCollation_CI_AS WHERE Col LIKE 'exact match';
-SELECT COUNT(*) AS nprefix FROM BABEL_5966_TestLikeCharCollation_CI_AS WHERE Col LIKE N'exact match';
+SELECT Col AS plain FROM BABEL_5966_TestLikeCharCollation_CI_AS WHERE Col LIKE 'exact match' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nprefix FROM BABEL_5966_TestLikeCharCollation_CI_AS WHERE Col LIKE N'exact match' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS plain FROM BABEL_5966_TestLikeCharCollation_CS_AS WHERE Col LIKE 'exact match';
-SELECT COUNT(*) AS nprefix FROM BABEL_5966_TestLikeCharCollation_CS_AS WHERE Col LIKE N'exact match';
+SELECT Col AS plain FROM BABEL_5966_TestLikeCharCollation_CS_AS WHERE Col LIKE 'exact match' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nprefix FROM BABEL_5966_TestLikeCharCollation_CS_AS WHERE Col LIKE N'exact match' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS plain FROM BABEL_5966_TestLikeCharCollation_CI_AI WHERE Col LIKE 'exact match';
-SELECT COUNT(*) AS nprefix FROM BABEL_5966_TestLikeCharCollation_CI_AI WHERE Col LIKE N'exact match';
+SELECT Col AS plain FROM BABEL_5966_TestLikeCharCollation_CI_AI WHERE Col LIKE 'exact match' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nprefix FROM BABEL_5966_TestLikeCharCollation_CI_AI WHERE Col LIKE N'exact match' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS plain FROM BABEL_5966_TestLikeCharCollation_CS_AI WHERE Col LIKE 'exact match';
-SELECT COUNT(*) AS nprefix FROM BABEL_5966_TestLikeCharCollation_CS_AI WHERE Col LIKE N'exact match';
+SELECT Col AS plain FROM BABEL_5966_TestLikeCharCollation_CS_AI WHERE Col LIKE 'exact match' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nprefix FROM BABEL_5966_TestLikeCharCollation_CS_AI WHERE Col LIKE N'exact match' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS plain FROM BABEL_5966_TestLikeCharCollation_CI_AS WHERE Col LIKE 'prefix%';
-SELECT COUNT(*) AS nprefix FROM BABEL_5966_TestLikeCharCollation_CI_AS WHERE Col LIKE N'prefix%';
+SELECT Col AS plain FROM BABEL_5966_TestLikeCharCollation_CI_AS WHERE Col LIKE 'prefix%' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nprefix FROM BABEL_5966_TestLikeCharCollation_CI_AS WHERE Col LIKE N'prefix%' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS plain FROM BABEL_5966_TestLikeCharCollation_CS_AS WHERE Col LIKE 'prefix%';
-SELECT COUNT(*) AS nprefix FROM BABEL_5966_TestLikeCharCollation_CS_AS WHERE Col LIKE N'prefix%';
+SELECT Col AS plain FROM BABEL_5966_TestLikeCharCollation_CS_AS WHERE Col LIKE 'prefix%' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nprefix FROM BABEL_5966_TestLikeCharCollation_CS_AS WHERE Col LIKE N'prefix%' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS plain FROM BABEL_5966_TestLikeCharCollation_CI_AI WHERE Col LIKE 'prefix%';
-SELECT COUNT(*) AS nprefix FROM BABEL_5966_TestLikeCharCollation_CI_AI WHERE Col LIKE N'prefix%';
+SELECT Col AS plain FROM BABEL_5966_TestLikeCharCollation_CI_AI WHERE Col LIKE 'prefix%' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nprefix FROM BABEL_5966_TestLikeCharCollation_CI_AI WHERE Col LIKE N'prefix%' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS plain FROM BABEL_5966_TestLikeCharCollation_CS_AI WHERE Col LIKE 'prefix%';
-SELECT COUNT(*) AS nprefix FROM BABEL_5966_TestLikeCharCollation_CS_AI WHERE Col LIKE N'prefix%';
+SELECT Col AS plain FROM BABEL_5966_TestLikeCharCollation_CS_AI WHERE Col LIKE 'prefix%' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS nprefix FROM BABEL_5966_TestLikeCharCollation_CS_AI WHERE Col LIKE N'prefix%' ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
 -- Cross-collation COLLATE clause
 
-SELECT COUNT(*) AS ci_as FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'exact match';
-SELECT COUNT(*) AS ci_as_cs_collate FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'exact match' COLLATE SQL_Latin1_General_CP1_CS_AS;
+SELECT Col AS ci_as FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'exact match' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS ci_as_cs_collate FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'exact match' COLLATE SQL_Latin1_General_CP1_CS_AS ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS cs_as FROM BABEL_5966_TestLikeCollation_CS_AS WHERE Col LIKE 'exact match';
-SELECT COUNT(*) AS cs_as_ci_collate FROM BABEL_5966_TestLikeCollation_CS_AS WHERE Col LIKE N'exact match' COLLATE SQL_Latin1_General_CP1_CI_AS;
+SELECT Col AS cs_as FROM BABEL_5966_TestLikeCollation_CS_AS WHERE Col LIKE 'exact match' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS cs_as_ci_collate FROM BABEL_5966_TestLikeCollation_CS_AS WHERE Col LIKE N'exact match' COLLATE SQL_Latin1_General_CP1_CI_AS ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
-SELECT COUNT(*) AS ci_as FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'resume';
-SELECT COUNT(*) AS ci_as_ai_collate FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'resume' COLLATE SQL_Latin1_General_CP1_CI_AI;
+SELECT Col AS ci_as FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE 'resume' ORDER BY Col COLLATE Latin1_General_CS_AS;
+SELECT Col AS ci_as_ai_collate FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE N'resume' COLLATE SQL_Latin1_General_CP1_CI_AI ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
 -- CHAR(N) / NCHAR(N) Pattern Tests
@@ -2100,11 +2100,11 @@ SELECT COUNT(*) AS char_20_exact FROM BABEL_5966_TestLikeCollation_CI_AS WHERE C
 GO
 
 -- CHAR pattern same length — should match (no padding)
-SELECT COUNT(*) AS char_11_exact FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE CAST('exact match' AS CHAR(11));
+SELECT Col AS char_11_exact FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE CAST('exact match' AS CHAR(11)) ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
 -- Compare: CHAR(11) should match, CHAR(20) should NOT
-SELECT COUNT(*) AS char_11 FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE CAST('exact match' AS CHAR(11));
+SELECT Col AS char_11 FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE CAST('exact match' AS CHAR(11)) ORDER BY Col COLLATE Latin1_General_CS_AS;
 SELECT COUNT(*) AS char_20 FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE CAST('exact match' AS CHAR(20));
 GO
 
@@ -2117,7 +2117,7 @@ SELECT COUNT(*) AS char_50_a FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col L
 GO
 
 -- CHAR(1) pattern
-SELECT COUNT(*) AS char_1_a FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE CAST('a' AS CHAR(1));
+SELECT Col AS char_1_a FROM BABEL_5966_TestLikeCollation_CI_AS WHERE Col LIKE CAST('a' AS CHAR(1)) ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
 -- CHAR(10) with single char — padded with 9 spaces
@@ -2141,11 +2141,11 @@ SELECT COUNT(*) AS nvar_char_20 FROM BABEL_5966_TestLikeNVarCollation_CI_AS WHER
 GO
 
 -- CHAR column with CHAR pattern (same length as column)
-SELECT COUNT(*) AS char_char_50 FROM BABEL_5966_TestLikeCharCollation_CI_AS WHERE Col LIKE CAST('exact match' AS CHAR(50));
+SELECT Col AS char_char_50 FROM BABEL_5966_TestLikeCharCollation_CI_AS WHERE Col LIKE CAST('exact match' AS CHAR(50)) ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
 -- CHAR column with CHAR pattern (different length)
-SELECT COUNT(*) AS char_char_20 FROM BABEL_5966_TestLikeCharCollation_CI_AS WHERE Col LIKE CAST('exact match' AS CHAR(20));
+SELECT Col AS char_char_20 FROM BABEL_5966_TestLikeCharCollation_CI_AS WHERE Col LIKE CAST('exact match' AS CHAR(20)) ORDER BY Col COLLATE Latin1_General_CS_AS;
 GO
 
 -- CHAR pattern with leading wildcard
@@ -2546,5 +2546,486 @@ GO
 exec sp_babelfish_configure 'explain_costs', 'off';
 GO
 
+SELECT set_config('enable_bitmapscan', 'on', false);
+GO
+
+
+-- LIKE with a COLLATE different from the index collation (index scans forced)
+-- psql
+ANALYZE master_dbo.babel_5966_collmismatch_latin1_idx;
+ANALYZE master_dbo.babel_5966_collmismatch_latin1_noidx;
+ANALYZE master_dbo.babel_5966_collmismatch_swedish_idx;
+ANALYZE master_dbo.babel_5966_collmismatch_swedish_noidx;
+GO
+
+-- tsql
+SELECT set_config('enable_seqscan', 'off', false);
+GO
+SELECT set_config('enable_bitmapscan', 'off', false);
+GO
+
+SELECT Id, Col FROM BABEL_5966_CollMismatch_Latin1_Idx WHERE Col COLLATE Finnish_Swedish_CI_AS LIKE N'ä%' ORDER BY Col COLLATE Latin1_General_CS_AS;
+GO
+
+SELECT (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_CollMismatch_Latin1_Idx WHERE Col COLLATE Finnish_Swedish_CI_AS LIKE N'ä%' EXCEPT SELECT Id FROM BABEL_5966_CollMismatch_Latin1_NoIdx WHERE Col COLLATE Finnish_Swedish_CI_AS LIKE N'ä%') AS a)
+     + (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_CollMismatch_Latin1_NoIdx WHERE Col COLLATE Finnish_Swedish_CI_AS LIKE N'ä%' EXCEPT SELECT Id FROM BABEL_5966_CollMismatch_Latin1_Idx WHERE Col COLLATE Finnish_Swedish_CI_AS LIKE N'ä%') AS b) AS idx_vs_noidx_mismatch;
+GO
+
+SELECT Id, Col FROM BABEL_5966_CollMismatch_Latin1_Idx WHERE Col COLLATE Finnish_Swedish_CI_AS LIKE N'Ä%' ORDER BY Col COLLATE Latin1_General_CS_AS;
+GO
+
+SELECT (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_CollMismatch_Latin1_Idx WHERE Col COLLATE Finnish_Swedish_CI_AS LIKE N'Ä%' EXCEPT SELECT Id FROM BABEL_5966_CollMismatch_Latin1_NoIdx WHERE Col COLLATE Finnish_Swedish_CI_AS LIKE N'Ä%') AS a)
+     + (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_CollMismatch_Latin1_NoIdx WHERE Col COLLATE Finnish_Swedish_CI_AS LIKE N'Ä%' EXCEPT SELECT Id FROM BABEL_5966_CollMismatch_Latin1_Idx WHERE Col COLLATE Finnish_Swedish_CI_AS LIKE N'Ä%') AS b) AS idx_vs_noidx_mismatch;
+GO
+
+SELECT Id, Col FROM BABEL_5966_CollMismatch_Latin1_Idx WHERE Col COLLATE Finnish_Swedish_CI_AS LIKE N'å%' ORDER BY Col COLLATE Latin1_General_CS_AS;
+GO
+
+SELECT (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_CollMismatch_Latin1_Idx WHERE Col COLLATE Finnish_Swedish_CI_AS LIKE N'å%' EXCEPT SELECT Id FROM BABEL_5966_CollMismatch_Latin1_NoIdx WHERE Col COLLATE Finnish_Swedish_CI_AS LIKE N'å%') AS a)
+     + (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_CollMismatch_Latin1_NoIdx WHERE Col COLLATE Finnish_Swedish_CI_AS LIKE N'å%' EXCEPT SELECT Id FROM BABEL_5966_CollMismatch_Latin1_Idx WHERE Col COLLATE Finnish_Swedish_CI_AS LIKE N'å%') AS b) AS idx_vs_noidx_mismatch;
+GO
+
+SELECT Id, Col FROM BABEL_5966_CollMismatch_Latin1_Idx WHERE Col COLLATE Finnish_Swedish_CI_AS LIKE N'ö%' ORDER BY Col COLLATE Latin1_General_CS_AS;
+GO
+
+SELECT (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_CollMismatch_Latin1_Idx WHERE Col COLLATE Finnish_Swedish_CI_AS LIKE N'ö%' EXCEPT SELECT Id FROM BABEL_5966_CollMismatch_Latin1_NoIdx WHERE Col COLLATE Finnish_Swedish_CI_AS LIKE N'ö%') AS a)
+     + (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_CollMismatch_Latin1_NoIdx WHERE Col COLLATE Finnish_Swedish_CI_AS LIKE N'ö%' EXCEPT SELECT Id FROM BABEL_5966_CollMismatch_Latin1_Idx WHERE Col COLLATE Finnish_Swedish_CI_AS LIKE N'ö%') AS b) AS idx_vs_noidx_mismatch;
+GO
+
+SELECT Id, Col FROM BABEL_5966_CollMismatch_Latin1_Idx WHERE Col COLLATE Finnish_Swedish_CI_AS LIKE N'äpple' ORDER BY Col COLLATE Latin1_General_CS_AS;
+GO
+
+SELECT (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_CollMismatch_Latin1_Idx WHERE Col COLLATE Finnish_Swedish_CI_AS LIKE N'äpple' EXCEPT SELECT Id FROM BABEL_5966_CollMismatch_Latin1_NoIdx WHERE Col COLLATE Finnish_Swedish_CI_AS LIKE N'äpple') AS a)
+     + (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_CollMismatch_Latin1_NoIdx WHERE Col COLLATE Finnish_Swedish_CI_AS LIKE N'äpple' EXCEPT SELECT Id FROM BABEL_5966_CollMismatch_Latin1_Idx WHERE Col COLLATE Finnish_Swedish_CI_AS LIKE N'äpple') AS b) AS idx_vs_noidx_mismatch;
+GO
+
+SELECT Id, Col FROM BABEL_5966_CollMismatch_Latin1_Idx WHERE Col COLLATE Finnish_Swedish_CI_AS LIKE N'a%' ORDER BY Col COLLATE Latin1_General_CS_AS;
+GO
+
+SELECT (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_CollMismatch_Latin1_Idx WHERE Col COLLATE Finnish_Swedish_CI_AS LIKE N'a%' EXCEPT SELECT Id FROM BABEL_5966_CollMismatch_Latin1_NoIdx WHERE Col COLLATE Finnish_Swedish_CI_AS LIKE N'a%') AS a)
+     + (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_CollMismatch_Latin1_NoIdx WHERE Col COLLATE Finnish_Swedish_CI_AS LIKE N'a%' EXCEPT SELECT Id FROM BABEL_5966_CollMismatch_Latin1_Idx WHERE Col COLLATE Finnish_Swedish_CI_AS LIKE N'a%') AS b) AS idx_vs_noidx_mismatch;
+GO
+
+SELECT Id, Col FROM BABEL_5966_CollMismatch_Latin1_Idx WHERE Col COLLATE Finnish_Swedish_CI_AS LIKE N'z%' ORDER BY Col COLLATE Latin1_General_CS_AS;
+GO
+
+SELECT (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_CollMismatch_Latin1_Idx WHERE Col COLLATE Finnish_Swedish_CI_AS LIKE N'z%' EXCEPT SELECT Id FROM BABEL_5966_CollMismatch_Latin1_NoIdx WHERE Col COLLATE Finnish_Swedish_CI_AS LIKE N'z%') AS a)
+     + (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_CollMismatch_Latin1_NoIdx WHERE Col COLLATE Finnish_Swedish_CI_AS LIKE N'z%' EXCEPT SELECT Id FROM BABEL_5966_CollMismatch_Latin1_Idx WHERE Col COLLATE Finnish_Swedish_CI_AS LIKE N'z%') AS b) AS idx_vs_noidx_mismatch;
+GO
+
+SELECT Id, Col FROM BABEL_5966_CollMismatch_Latin1_Idx WHERE Col COLLATE Finnish_Swedish_CS_AS LIKE N'ä%' ORDER BY Col COLLATE Latin1_General_CS_AS;
+GO
+
+SELECT (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_CollMismatch_Latin1_Idx WHERE Col COLLATE Finnish_Swedish_CS_AS LIKE N'ä%' EXCEPT SELECT Id FROM BABEL_5966_CollMismatch_Latin1_NoIdx WHERE Col COLLATE Finnish_Swedish_CS_AS LIKE N'ä%') AS a)
+     + (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_CollMismatch_Latin1_NoIdx WHERE Col COLLATE Finnish_Swedish_CS_AS LIKE N'ä%' EXCEPT SELECT Id FROM BABEL_5966_CollMismatch_Latin1_Idx WHERE Col COLLATE Finnish_Swedish_CS_AS LIKE N'ä%') AS b) AS idx_vs_noidx_mismatch;
+GO
+
+SELECT Id, Col FROM BABEL_5966_CollMismatch_Latin1_Idx WHERE Col COLLATE Finnish_Swedish_CS_AS LIKE N'Äpple' ORDER BY Col COLLATE Latin1_General_CS_AS;
+GO
+
+SELECT (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_CollMismatch_Latin1_Idx WHERE Col COLLATE Finnish_Swedish_CS_AS LIKE N'Äpple' EXCEPT SELECT Id FROM BABEL_5966_CollMismatch_Latin1_NoIdx WHERE Col COLLATE Finnish_Swedish_CS_AS LIKE N'Äpple') AS a)
+     + (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_CollMismatch_Latin1_NoIdx WHERE Col COLLATE Finnish_Swedish_CS_AS LIKE N'Äpple' EXCEPT SELECT Id FROM BABEL_5966_CollMismatch_Latin1_Idx WHERE Col COLLATE Finnish_Swedish_CS_AS LIKE N'Äpple') AS b) AS idx_vs_noidx_mismatch;
+GO
+
+SELECT Id, Col FROM BABEL_5966_CollMismatch_Latin1_Idx WHERE Col COLLATE Estonian_CI_AS LIKE N'z%' ORDER BY Col COLLATE Latin1_General_CS_AS;
+GO
+
+SELECT (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_CollMismatch_Latin1_Idx WHERE Col COLLATE Estonian_CI_AS LIKE N'z%' EXCEPT SELECT Id FROM BABEL_5966_CollMismatch_Latin1_NoIdx WHERE Col COLLATE Estonian_CI_AS LIKE N'z%') AS a)
+     + (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_CollMismatch_Latin1_NoIdx WHERE Col COLLATE Estonian_CI_AS LIKE N'z%' EXCEPT SELECT Id FROM BABEL_5966_CollMismatch_Latin1_Idx WHERE Col COLLATE Estonian_CI_AS LIKE N'z%') AS b) AS idx_vs_noidx_mismatch;
+GO
+
+SELECT Id, Col FROM BABEL_5966_CollMismatch_Latin1_Idx WHERE Col COLLATE Estonian_CI_AS LIKE N'ö%' ORDER BY Col COLLATE Latin1_General_CS_AS;
+GO
+
+SELECT (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_CollMismatch_Latin1_Idx WHERE Col COLLATE Estonian_CI_AS LIKE N'ö%' EXCEPT SELECT Id FROM BABEL_5966_CollMismatch_Latin1_NoIdx WHERE Col COLLATE Estonian_CI_AS LIKE N'ö%') AS a)
+     + (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_CollMismatch_Latin1_NoIdx WHERE Col COLLATE Estonian_CI_AS LIKE N'ö%' EXCEPT SELECT Id FROM BABEL_5966_CollMismatch_Latin1_Idx WHERE Col COLLATE Estonian_CI_AS LIKE N'ö%') AS b) AS idx_vs_noidx_mismatch;
+GO
+
+SELECT Id, Col FROM BABEL_5966_CollMismatch_Latin1_Idx WHERE Col COLLATE Latin1_General_CS_AS LIKE N'ä%' ORDER BY Col COLLATE Latin1_General_CS_AS;
+GO
+
+SELECT (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_CollMismatch_Latin1_Idx WHERE Col COLLATE Latin1_General_CS_AS LIKE N'ä%' EXCEPT SELECT Id FROM BABEL_5966_CollMismatch_Latin1_NoIdx WHERE Col COLLATE Latin1_General_CS_AS LIKE N'ä%') AS a)
+     + (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_CollMismatch_Latin1_NoIdx WHERE Col COLLATE Latin1_General_CS_AS LIKE N'ä%' EXCEPT SELECT Id FROM BABEL_5966_CollMismatch_Latin1_Idx WHERE Col COLLATE Latin1_General_CS_AS LIKE N'ä%') AS b) AS idx_vs_noidx_mismatch;
+GO
+
+SELECT Id, Col FROM BABEL_5966_CollMismatch_Latin1_Idx WHERE Col COLLATE Latin1_General_CS_AS LIKE N'Ap%' ORDER BY Col COLLATE Latin1_General_CS_AS;
+GO
+
+SELECT (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_CollMismatch_Latin1_Idx WHERE Col COLLATE Latin1_General_CS_AS LIKE N'Ap%' EXCEPT SELECT Id FROM BABEL_5966_CollMismatch_Latin1_NoIdx WHERE Col COLLATE Latin1_General_CS_AS LIKE N'Ap%') AS a)
+     + (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_CollMismatch_Latin1_NoIdx WHERE Col COLLATE Latin1_General_CS_AS LIKE N'Ap%' EXCEPT SELECT Id FROM BABEL_5966_CollMismatch_Latin1_Idx WHERE Col COLLATE Latin1_General_CS_AS LIKE N'Ap%') AS b) AS idx_vs_noidx_mismatch;
+GO
+
+SELECT Id, Col FROM BABEL_5966_CollMismatch_Swedish_Idx WHERE Col COLLATE Latin1_General_CI_AS LIKE N'ä%' ORDER BY Col COLLATE Latin1_General_CS_AS;
+GO
+
+SELECT (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_CollMismatch_Swedish_Idx WHERE Col COLLATE Latin1_General_CI_AS LIKE N'ä%' EXCEPT SELECT Id FROM BABEL_5966_CollMismatch_Swedish_NoIdx WHERE Col COLLATE Latin1_General_CI_AS LIKE N'ä%') AS a)
+     + (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_CollMismatch_Swedish_NoIdx WHERE Col COLLATE Latin1_General_CI_AS LIKE N'ä%' EXCEPT SELECT Id FROM BABEL_5966_CollMismatch_Swedish_Idx WHERE Col COLLATE Latin1_General_CI_AS LIKE N'ä%') AS b) AS idx_vs_noidx_mismatch;
+GO
+
+SELECT Id, Col FROM BABEL_5966_CollMismatch_Swedish_Idx WHERE Col COLLATE Latin1_General_CI_AS LIKE N'å%' ORDER BY Col COLLATE Latin1_General_CS_AS;
+GO
+
+SELECT (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_CollMismatch_Swedish_Idx WHERE Col COLLATE Latin1_General_CI_AS LIKE N'å%' EXCEPT SELECT Id FROM BABEL_5966_CollMismatch_Swedish_NoIdx WHERE Col COLLATE Latin1_General_CI_AS LIKE N'å%') AS a)
+     + (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_CollMismatch_Swedish_NoIdx WHERE Col COLLATE Latin1_General_CI_AS LIKE N'å%' EXCEPT SELECT Id FROM BABEL_5966_CollMismatch_Swedish_Idx WHERE Col COLLATE Latin1_General_CI_AS LIKE N'å%') AS b) AS idx_vs_noidx_mismatch;
+GO
+
+SELECT Id, Col FROM BABEL_5966_CollMismatch_Swedish_Idx WHERE Col COLLATE Latin1_General_CI_AS LIKE N'a%' ORDER BY Col COLLATE Latin1_General_CS_AS;
+GO
+
+SELECT (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_CollMismatch_Swedish_Idx WHERE Col COLLATE Latin1_General_CI_AS LIKE N'a%' EXCEPT SELECT Id FROM BABEL_5966_CollMismatch_Swedish_NoIdx WHERE Col COLLATE Latin1_General_CI_AS LIKE N'a%') AS a)
+     + (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_CollMismatch_Swedish_NoIdx WHERE Col COLLATE Latin1_General_CI_AS LIKE N'a%' EXCEPT SELECT Id FROM BABEL_5966_CollMismatch_Swedish_Idx WHERE Col COLLATE Latin1_General_CI_AS LIKE N'a%') AS b) AS idx_vs_noidx_mismatch;
+GO
+
+SELECT Id, Col FROM BABEL_5966_CollMismatch_Swedish_Idx WHERE Col COLLATE Latin1_General_CI_AS LIKE N'äpple' ORDER BY Col COLLATE Latin1_General_CS_AS;
+GO
+
+SELECT (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_CollMismatch_Swedish_Idx WHERE Col COLLATE Latin1_General_CI_AS LIKE N'äpple' EXCEPT SELECT Id FROM BABEL_5966_CollMismatch_Swedish_NoIdx WHERE Col COLLATE Latin1_General_CI_AS LIKE N'äpple') AS a)
+     + (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_CollMismatch_Swedish_NoIdx WHERE Col COLLATE Latin1_General_CI_AS LIKE N'äpple' EXCEPT SELECT Id FROM BABEL_5966_CollMismatch_Swedish_Idx WHERE Col COLLATE Latin1_General_CI_AS LIKE N'äpple') AS b) AS idx_vs_noidx_mismatch;
+GO
+
+SELECT Id, Col FROM BABEL_5966_CollMismatch_Swedish_Idx WHERE Col COLLATE Latin1_General_CS_AS LIKE N'Ä%' ORDER BY Col COLLATE Latin1_General_CS_AS;
+GO
+
+SELECT (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_CollMismatch_Swedish_Idx WHERE Col COLLATE Latin1_General_CS_AS LIKE N'Ä%' EXCEPT SELECT Id FROM BABEL_5966_CollMismatch_Swedish_NoIdx WHERE Col COLLATE Latin1_General_CS_AS LIKE N'Ä%') AS a)
+     + (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_CollMismatch_Swedish_NoIdx WHERE Col COLLATE Latin1_General_CS_AS LIKE N'Ä%' EXCEPT SELECT Id FROM BABEL_5966_CollMismatch_Swedish_Idx WHERE Col COLLATE Latin1_General_CS_AS LIKE N'Ä%') AS b) AS idx_vs_noidx_mismatch;
+GO
+
+SELECT Id, Col FROM BABEL_5966_CollMismatch_Latin1_Idx WHERE Col LIKE N'ä%' ORDER BY Col COLLATE Latin1_General_CS_AS;
+GO
+
+SELECT (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_CollMismatch_Latin1_Idx WHERE Col LIKE N'ä%' EXCEPT SELECT Id FROM BABEL_5966_CollMismatch_Latin1_NoIdx WHERE Col LIKE N'ä%') AS a)
+     + (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_CollMismatch_Latin1_NoIdx WHERE Col LIKE N'ä%' EXCEPT SELECT Id FROM BABEL_5966_CollMismatch_Latin1_Idx WHERE Col LIKE N'ä%') AS b) AS idx_vs_noidx_mismatch;
+GO
+
+SELECT Id, Col FROM BABEL_5966_CollMismatch_Latin1_Idx WHERE Col COLLATE Latin1_General_CI_AS LIKE N'ä%' ORDER BY Col COLLATE Latin1_General_CS_AS;
+GO
+
+SELECT (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_CollMismatch_Latin1_Idx WHERE Col COLLATE Latin1_General_CI_AS LIKE N'ä%' EXCEPT SELECT Id FROM BABEL_5966_CollMismatch_Latin1_NoIdx WHERE Col COLLATE Latin1_General_CI_AS LIKE N'ä%') AS a)
+     + (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_CollMismatch_Latin1_NoIdx WHERE Col COLLATE Latin1_General_CI_AS LIKE N'ä%' EXCEPT SELECT Id FROM BABEL_5966_CollMismatch_Latin1_Idx WHERE Col COLLATE Latin1_General_CI_AS LIKE N'ä%') AS b) AS idx_vs_noidx_mismatch;
+GO
+
+SELECT Id, Col FROM BABEL_5966_CollMismatch_Swedish_Idx WHERE Col LIKE N'ä%' ORDER BY Col COLLATE Latin1_General_CS_AS;
+GO
+
+SELECT (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_CollMismatch_Swedish_Idx WHERE Col LIKE N'ä%' EXCEPT SELECT Id FROM BABEL_5966_CollMismatch_Swedish_NoIdx WHERE Col LIKE N'ä%') AS a)
+     + (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_CollMismatch_Swedish_NoIdx WHERE Col LIKE N'ä%' EXCEPT SELECT Id FROM BABEL_5966_CollMismatch_Swedish_Idx WHERE Col LIKE N'ä%') AS b) AS idx_vs_noidx_mismatch;
+GO
+
+SELECT Id, Col FROM BABEL_5966_CollMismatch_Swedish_Idx WHERE Col COLLATE Finnish_Swedish_CI_AS LIKE N'ä%' ORDER BY Col COLLATE Latin1_General_CS_AS;
+GO
+
+SELECT (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_CollMismatch_Swedish_Idx WHERE Col COLLATE Finnish_Swedish_CI_AS LIKE N'ä%' EXCEPT SELECT Id FROM BABEL_5966_CollMismatch_Swedish_NoIdx WHERE Col COLLATE Finnish_Swedish_CI_AS LIKE N'ä%') AS a)
+     + (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_CollMismatch_Swedish_NoIdx WHERE Col COLLATE Finnish_Swedish_CI_AS LIKE N'ä%' EXCEPT SELECT Id FROM BABEL_5966_CollMismatch_Swedish_Idx WHERE Col COLLATE Finnish_Swedish_CI_AS LIKE N'ä%') AS b) AS idx_vs_noidx_mismatch;
+GO
+
+exec sp_babelfish_configure 'explain_costs', 'off';
+GO
+
+SET babelfish_showplan_all ON;
+GO
+
+SELECT Id, Col FROM BABEL_5966_CollMismatch_Latin1_Idx WHERE Col COLLATE Finnish_Swedish_CI_AS LIKE N'ä%' ORDER BY Col COLLATE Latin1_General_CS_AS;
+GO
+
+SELECT Id, Col FROM BABEL_5966_CollMismatch_Latin1_Idx WHERE Col COLLATE Finnish_Swedish_CI_AS LIKE N'äpple' ORDER BY Col COLLATE Latin1_General_CS_AS;
+GO
+
+SELECT Id, Col FROM BABEL_5966_CollMismatch_Swedish_Idx WHERE Col COLLATE Latin1_General_CI_AS LIKE N'ä%' ORDER BY Col COLLATE Latin1_General_CS_AS;
+GO
+
+SELECT Id, Col FROM BABEL_5966_CollMismatch_Latin1_Idx WHERE Col LIKE N'ä%' ORDER BY Col COLLATE Latin1_General_CS_AS;
+GO
+
+SELECT Id, Col FROM BABEL_5966_CollMismatch_Latin1_Idx WHERE Col COLLATE Latin1_General_CI_AS LIKE N'ä%' ORDER BY Col COLLATE Latin1_General_CS_AS;
+GO
+
+SELECT Id, Col FROM BABEL_5966_CollMismatch_Swedish_Idx WHERE Col LIKE N'ä%' ORDER BY Col COLLATE Latin1_General_CS_AS;
+GO
+
+SET babelfish_showplan_all OFF;
+GO
+
+exec sp_babelfish_configure 'explain_costs', 'off';
+GO
+
+SELECT set_config('enable_seqscan', 'on', false);
+GO
+SELECT set_config('enable_bitmapscan', 'on', false);
+GO
+
+
+
+-- LIKE patterns with trailing spaces on char/varchar types (index scans forced)
+SELECT set_config('enable_seqscan', 'off', false);
+GO
+SELECT set_config('enable_bitmapscan', 'off', false);
+GO
+
+SELECT Id, Col FROM BABEL_5966_TrailSpace_Char WHERE Col LIKE 'abc ' ORDER BY Col COLLATE Latin1_General_CS_AS, Id;
+GO
+
+SELECT (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_TrailSpace_Char WHERE Col LIKE 'abc ' EXCEPT SELECT Id FROM BABEL_5966_TrailSpace_Char WHERE ColNoIdx LIKE 'abc ') AS a)
+     + (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_TrailSpace_Char WHERE ColNoIdx LIKE 'abc ' EXCEPT SELECT Id FROM BABEL_5966_TrailSpace_Char WHERE Col LIKE 'abc ') AS b) AS idx_vs_noidx_mismatch;
+GO
+
+SELECT Id, Col FROM BABEL_5966_TrailSpace_Char WHERE Col LIKE 'abc %' ORDER BY Col COLLATE Latin1_General_CS_AS, Id;
+GO
+
+SELECT (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_TrailSpace_Char WHERE Col LIKE 'abc %' EXCEPT SELECT Id FROM BABEL_5966_TrailSpace_Char WHERE ColNoIdx LIKE 'abc %') AS a)
+     + (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_TrailSpace_Char WHERE ColNoIdx LIKE 'abc %' EXCEPT SELECT Id FROM BABEL_5966_TrailSpace_Char WHERE Col LIKE 'abc %') AS b) AS idx_vs_noidx_mismatch;
+GO
+
+SELECT Id, Col FROM BABEL_5966_TrailSpace_Char WHERE Col LIKE 'abc  %' ORDER BY Col COLLATE Latin1_General_CS_AS, Id;
+GO
+
+SELECT (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_TrailSpace_Char WHERE Col LIKE 'abc  %' EXCEPT SELECT Id FROM BABEL_5966_TrailSpace_Char WHERE ColNoIdx LIKE 'abc  %') AS a)
+     + (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_TrailSpace_Char WHERE ColNoIdx LIKE 'abc  %' EXCEPT SELECT Id FROM BABEL_5966_TrailSpace_Char WHERE Col LIKE 'abc  %') AS b) AS idx_vs_noidx_mismatch;
+GO
+
+SELECT Id, Col FROM BABEL_5966_TrailSpace_Char WHERE Col LIKE 'ABC ' ORDER BY Col COLLATE Latin1_General_CS_AS, Id;
+GO
+
+SELECT (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_TrailSpace_Char WHERE Col LIKE 'ABC ' EXCEPT SELECT Id FROM BABEL_5966_TrailSpace_Char WHERE ColNoIdx LIKE 'ABC ') AS a)
+     + (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_TrailSpace_Char WHERE ColNoIdx LIKE 'ABC ' EXCEPT SELECT Id FROM BABEL_5966_TrailSpace_Char WHERE Col LIKE 'ABC ') AS b) AS idx_vs_noidx_mismatch;
+GO
+
+SELECT Id, Col FROM BABEL_5966_TrailSpace_VarChar WHERE Col LIKE 'abc ' ORDER BY Col COLLATE Latin1_General_CS_AS, Id;
+GO
+
+SELECT (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_TrailSpace_VarChar WHERE Col LIKE 'abc ' EXCEPT SELECT Id FROM BABEL_5966_TrailSpace_VarChar WHERE ColNoIdx LIKE 'abc ') AS a)
+     + (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_TrailSpace_VarChar WHERE ColNoIdx LIKE 'abc ' EXCEPT SELECT Id FROM BABEL_5966_TrailSpace_VarChar WHERE Col LIKE 'abc ') AS b) AS idx_vs_noidx_mismatch;
+GO
+
+SELECT Id, Col FROM BABEL_5966_TrailSpace_VarChar WHERE Col LIKE 'abc %' ORDER BY Col COLLATE Latin1_General_CS_AS, Id;
+GO
+
+SELECT (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_TrailSpace_VarChar WHERE Col LIKE 'abc %' EXCEPT SELECT Id FROM BABEL_5966_TrailSpace_VarChar WHERE ColNoIdx LIKE 'abc %') AS a)
+     + (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_TrailSpace_VarChar WHERE ColNoIdx LIKE 'abc %' EXCEPT SELECT Id FROM BABEL_5966_TrailSpace_VarChar WHERE Col LIKE 'abc %') AS b) AS idx_vs_noidx_mismatch;
+GO
+
+SELECT Id, Col FROM BABEL_5966_TrailSpace_VarChar WHERE Col LIKE 'abc  %' ORDER BY Col COLLATE Latin1_General_CS_AS, Id;
+GO
+
+SELECT (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_TrailSpace_VarChar WHERE Col LIKE 'abc  %' EXCEPT SELECT Id FROM BABEL_5966_TrailSpace_VarChar WHERE ColNoIdx LIKE 'abc  %') AS a)
+     + (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_TrailSpace_VarChar WHERE ColNoIdx LIKE 'abc  %' EXCEPT SELECT Id FROM BABEL_5966_TrailSpace_VarChar WHERE Col LIKE 'abc  %') AS b) AS idx_vs_noidx_mismatch;
+GO
+
+SELECT Id, Col FROM BABEL_5966_TrailSpace_VarChar WHERE Col LIKE 'ABC ' ORDER BY Col COLLATE Latin1_General_CS_AS, Id;
+GO
+
+SELECT (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_TrailSpace_VarChar WHERE Col LIKE 'ABC ' EXCEPT SELECT Id FROM BABEL_5966_TrailSpace_VarChar WHERE ColNoIdx LIKE 'ABC ') AS a)
+     + (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_TrailSpace_VarChar WHERE ColNoIdx LIKE 'ABC ' EXCEPT SELECT Id FROM BABEL_5966_TrailSpace_VarChar WHERE Col LIKE 'ABC ') AS b) AS idx_vs_noidx_mismatch;
+GO
+
+SELECT Id, Col FROM BABEL_5966_TrailSpace_NChar WHERE Col LIKE N'abc ' ORDER BY Col COLLATE Latin1_General_CS_AS, Id;
+GO
+
+SELECT (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_TrailSpace_NChar WHERE Col LIKE N'abc ' EXCEPT SELECT Id FROM BABEL_5966_TrailSpace_NChar WHERE ColNoIdx LIKE N'abc ') AS a)
+     + (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_TrailSpace_NChar WHERE ColNoIdx LIKE N'abc ' EXCEPT SELECT Id FROM BABEL_5966_TrailSpace_NChar WHERE Col LIKE N'abc ') AS b) AS idx_vs_noidx_mismatch;
+GO
+
+SELECT Id, Col FROM BABEL_5966_TrailSpace_NChar WHERE Col LIKE N'abc %' ORDER BY Col COLLATE Latin1_General_CS_AS, Id;
+GO
+
+SELECT (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_TrailSpace_NChar WHERE Col LIKE N'abc %' EXCEPT SELECT Id FROM BABEL_5966_TrailSpace_NChar WHERE ColNoIdx LIKE N'abc %') AS a)
+     + (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_TrailSpace_NChar WHERE ColNoIdx LIKE N'abc %' EXCEPT SELECT Id FROM BABEL_5966_TrailSpace_NChar WHERE Col LIKE N'abc %') AS b) AS idx_vs_noidx_mismatch;
+GO
+
+SELECT Id, Col FROM BABEL_5966_TrailSpace_NChar WHERE Col LIKE N'abc  %' ORDER BY Col COLLATE Latin1_General_CS_AS, Id;
+GO
+
+SELECT (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_TrailSpace_NChar WHERE Col LIKE N'abc  %' EXCEPT SELECT Id FROM BABEL_5966_TrailSpace_NChar WHERE ColNoIdx LIKE N'abc  %') AS a)
+     + (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_TrailSpace_NChar WHERE ColNoIdx LIKE N'abc  %' EXCEPT SELECT Id FROM BABEL_5966_TrailSpace_NChar WHERE Col LIKE N'abc  %') AS b) AS idx_vs_noidx_mismatch;
+GO
+
+SELECT Id, Col FROM BABEL_5966_TrailSpace_NChar WHERE Col LIKE N'ABC ' ORDER BY Col COLLATE Latin1_General_CS_AS, Id;
+GO
+
+SELECT (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_TrailSpace_NChar WHERE Col LIKE N'ABC ' EXCEPT SELECT Id FROM BABEL_5966_TrailSpace_NChar WHERE ColNoIdx LIKE N'ABC ') AS a)
+     + (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_TrailSpace_NChar WHERE ColNoIdx LIKE N'ABC ' EXCEPT SELECT Id FROM BABEL_5966_TrailSpace_NChar WHERE Col LIKE N'ABC ') AS b) AS idx_vs_noidx_mismatch;
+GO
+
+SELECT Id, Col FROM BABEL_5966_TrailSpace_NVarChar WHERE Col LIKE N'abc ' ORDER BY Col COLLATE Latin1_General_CS_AS, Id;
+GO
+
+SELECT (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_TrailSpace_NVarChar WHERE Col LIKE N'abc ' EXCEPT SELECT Id FROM BABEL_5966_TrailSpace_NVarChar WHERE ColNoIdx LIKE N'abc ') AS a)
+     + (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_TrailSpace_NVarChar WHERE ColNoIdx LIKE N'abc ' EXCEPT SELECT Id FROM BABEL_5966_TrailSpace_NVarChar WHERE Col LIKE N'abc ') AS b) AS idx_vs_noidx_mismatch;
+GO
+
+SELECT Id, Col FROM BABEL_5966_TrailSpace_NVarChar WHERE Col LIKE N'abc %' ORDER BY Col COLLATE Latin1_General_CS_AS, Id;
+GO
+
+SELECT (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_TrailSpace_NVarChar WHERE Col LIKE N'abc %' EXCEPT SELECT Id FROM BABEL_5966_TrailSpace_NVarChar WHERE ColNoIdx LIKE N'abc %') AS a)
+     + (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_TrailSpace_NVarChar WHERE ColNoIdx LIKE N'abc %' EXCEPT SELECT Id FROM BABEL_5966_TrailSpace_NVarChar WHERE Col LIKE N'abc %') AS b) AS idx_vs_noidx_mismatch;
+GO
+
+SELECT Id, Col FROM BABEL_5966_TrailSpace_NVarChar WHERE Col LIKE N'abc  %' ORDER BY Col COLLATE Latin1_General_CS_AS, Id;
+GO
+
+SELECT (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_TrailSpace_NVarChar WHERE Col LIKE N'abc  %' EXCEPT SELECT Id FROM BABEL_5966_TrailSpace_NVarChar WHERE ColNoIdx LIKE N'abc  %') AS a)
+     + (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_TrailSpace_NVarChar WHERE ColNoIdx LIKE N'abc  %' EXCEPT SELECT Id FROM BABEL_5966_TrailSpace_NVarChar WHERE Col LIKE N'abc  %') AS b) AS idx_vs_noidx_mismatch;
+GO
+
+SELECT Id, Col FROM BABEL_5966_TrailSpace_NVarChar WHERE Col LIKE N'ABC ' ORDER BY Col COLLATE Latin1_General_CS_AS, Id;
+GO
+
+SELECT (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_TrailSpace_NVarChar WHERE Col LIKE N'ABC ' EXCEPT SELECT Id FROM BABEL_5966_TrailSpace_NVarChar WHERE ColNoIdx LIKE N'ABC ') AS a)
+     + (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_TrailSpace_NVarChar WHERE ColNoIdx LIKE N'ABC ' EXCEPT SELECT Id FROM BABEL_5966_TrailSpace_NVarChar WHERE Col LIKE N'ABC ') AS b) AS idx_vs_noidx_mismatch;
+GO
+
+exec sp_babelfish_configure 'explain_costs', 'off';
+GO
+
+SET babelfish_showplan_all ON;
+GO
+
+SELECT Id, Col FROM BABEL_5966_TrailSpace_Char WHERE Col LIKE 'abc ' ORDER BY Col COLLATE Latin1_General_CS_AS, Id;
+GO
+
+SELECT Id, Col FROM BABEL_5966_TrailSpace_Char WHERE Col LIKE 'abc %' ORDER BY Col COLLATE Latin1_General_CS_AS, Id;
+GO
+
+SELECT Id, Col FROM BABEL_5966_TrailSpace_Char WHERE Col LIKE 'abc  %' ORDER BY Col COLLATE Latin1_General_CS_AS, Id;
+GO
+
+SELECT Id, Col FROM BABEL_5966_TrailSpace_Char WHERE Col LIKE 'ABC ' ORDER BY Col COLLATE Latin1_General_CS_AS, Id;
+GO
+
+SELECT Id, Col FROM BABEL_5966_TrailSpace_VarChar WHERE Col LIKE 'abc ' ORDER BY Col COLLATE Latin1_General_CS_AS, Id;
+GO
+
+SELECT Id, Col FROM BABEL_5966_TrailSpace_VarChar WHERE Col LIKE 'abc %' ORDER BY Col COLLATE Latin1_General_CS_AS, Id;
+GO
+
+SELECT Id, Col FROM BABEL_5966_TrailSpace_VarChar WHERE Col LIKE 'abc  %' ORDER BY Col COLLATE Latin1_General_CS_AS, Id;
+GO
+
+SELECT Id, Col FROM BABEL_5966_TrailSpace_VarChar WHERE Col LIKE 'ABC ' ORDER BY Col COLLATE Latin1_General_CS_AS, Id;
+GO
+
+SELECT Id, Col FROM BABEL_5966_TrailSpace_NChar WHERE Col LIKE N'abc ' ORDER BY Col COLLATE Latin1_General_CS_AS, Id;
+GO
+
+SELECT Id, Col FROM BABEL_5966_TrailSpace_NChar WHERE Col LIKE N'abc %' ORDER BY Col COLLATE Latin1_General_CS_AS, Id;
+GO
+
+SELECT Id, Col FROM BABEL_5966_TrailSpace_NChar WHERE Col LIKE N'abc  %' ORDER BY Col COLLATE Latin1_General_CS_AS, Id;
+GO
+
+SELECT Id, Col FROM BABEL_5966_TrailSpace_NChar WHERE Col LIKE N'ABC ' ORDER BY Col COLLATE Latin1_General_CS_AS, Id;
+GO
+
+SELECT Id, Col FROM BABEL_5966_TrailSpace_NVarChar WHERE Col LIKE N'abc ' ORDER BY Col COLLATE Latin1_General_CS_AS, Id;
+GO
+
+SELECT Id, Col FROM BABEL_5966_TrailSpace_NVarChar WHERE Col LIKE N'abc %' ORDER BY Col COLLATE Latin1_General_CS_AS, Id;
+GO
+
+SELECT Id, Col FROM BABEL_5966_TrailSpace_NVarChar WHERE Col LIKE N'abc  %' ORDER BY Col COLLATE Latin1_General_CS_AS, Id;
+GO
+
+SELECT Id, Col FROM BABEL_5966_TrailSpace_NVarChar WHERE Col LIKE N'ABC ' ORDER BY Col COLLATE Latin1_General_CS_AS, Id;
+GO
+
+SET babelfish_showplan_all OFF;
+GO
+
+exec sp_babelfish_configure 'explain_costs', 'off';
+GO
+
+SELECT set_config('enable_seqscan', 'on', false);
+GO
+SELECT set_config('enable_bitmapscan', 'on', false);
+GO
+
+
+
+-- LIKE inside views (index scans forced)
+-- psql
+VACUUM ANALYZE master_dbo.babel_5966_viewlike_idx, master_dbo.babel_5966_viewlike_noidx;
+GO
+
+-- tsql
+SELECT set_config('enable_seqscan', 'off', false);
+GO
+SELECT set_config('enable_bitmapscan', 'off', false);
+GO
+
+-- simple view
+SELECT Id, Col FROM BABEL_5966_ViewLike_V1 ORDER BY Col COLLATE Latin1_General_CS_AS, Id;
+GO
+
+SELECT (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_ViewLike_V1 EXCEPT SELECT Id FROM BABEL_5966_ViewLike_N1) AS a)
+     + (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_ViewLike_N1 EXCEPT SELECT Id FROM BABEL_5966_ViewLike_V1) AS b) AS idx_vs_noidx_mismatch;
+GO
+
+-- view on a Finnish_Swedish column
+SELECT Id, ColF FROM BABEL_5966_ViewLike_VF ORDER BY ColF COLLATE Latin1_General_CS_AS, Id;
+GO
+
+SELECT (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_ViewLike_VF EXCEPT SELECT Id FROM BABEL_5966_ViewLike_NF) AS a)
+     + (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_ViewLike_NF EXCEPT SELECT Id FROM BABEL_5966_ViewLike_VF) AS b) AS idx_vs_noidx_mismatch;
+GO
+
+-- view whose COLLATE differs from the index collation: no bounds
+SELECT Id, Col FROM BABEL_5966_ViewLike_VC ORDER BY Col COLLATE Latin1_General_CS_AS, Id;
+GO
+
+SELECT (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_ViewLike_VC EXCEPT SELECT Id FROM BABEL_5966_ViewLike_NC) AS a)
+     + (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_ViewLike_NC EXCEPT SELECT Id FROM BABEL_5966_ViewLike_VC) AS b) AS idx_vs_noidx_mismatch;
+GO
+
+-- nested view
+SELECT Id, Col FROM BABEL_5966_ViewLike_V2 ORDER BY Col COLLATE Latin1_General_CS_AS, Id;
+GO
+
+SELECT (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_ViewLike_V2 EXCEPT SELECT Id FROM BABEL_5966_ViewLike_N2) AS a)
+     + (SELECT COUNT(*) FROM (SELECT Id FROM BABEL_5966_ViewLike_N2 EXCEPT SELECT Id FROM BABEL_5966_ViewLike_V2) AS b) AS idx_vs_noidx_mismatch;
+GO
+
+-- two views with different collations
+SELECT a.Id, a.Col FROM BABEL_5966_ViewLike_V1 a JOIN BABEL_5966_ViewLike_VF b ON a.Id = b.Id ORDER BY a.Col COLLATE Latin1_General_CS_AS, a.Id;
+GO
+
+-- same view twice
+SELECT a.Id, a.Col FROM BABEL_5966_ViewLike_V1 a JOIN BABEL_5966_ViewLike_V1 b ON a.Id = b.Id ORDER BY a.Col COLLATE Latin1_General_CS_AS, a.Id;
+GO
+
+-- view plus a LIKE in the outer query
+SELECT Id, ColF FROM BABEL_5966_ViewLike_VF WHERE Col LIKE N'äp%' ORDER BY ColF COLLATE Latin1_General_CS_AS, Id;
+GO
+
+exec sp_babelfish_configure 'explain_costs', 'off';
+GO
+
+SET babelfish_showplan_all ON;
+GO
+
+SELECT Id, Col FROM BABEL_5966_ViewLike_V1 ORDER BY Col COLLATE Latin1_General_CS_AS, Id;
+GO
+
+SELECT Id, ColF FROM BABEL_5966_ViewLike_VF ORDER BY ColF COLLATE Latin1_General_CS_AS, Id;
+GO
+
+SELECT Id, Col FROM BABEL_5966_ViewLike_VC ORDER BY Col COLLATE Latin1_General_CS_AS, Id;
+GO
+
+SELECT Id, Col FROM BABEL_5966_ViewLike_V2 ORDER BY Col COLLATE Latin1_General_CS_AS, Id;
+GO
+
+SELECT a.Id, a.Col FROM BABEL_5966_ViewLike_V1 a JOIN BABEL_5966_ViewLike_VF b ON a.Id = b.Id ORDER BY a.Col COLLATE Latin1_General_CS_AS, a.Id;
+GO
+
+SELECT a.Id, a.Col FROM BABEL_5966_ViewLike_V1 a JOIN BABEL_5966_ViewLike_V1 b ON a.Id = b.Id ORDER BY a.Col COLLATE Latin1_General_CS_AS, a.Id;
+GO
+
+SELECT Id, ColF FROM BABEL_5966_ViewLike_VF WHERE Col LIKE N'äp%' ORDER BY ColF COLLATE Latin1_General_CS_AS, Id;
+GO
+
+SET babelfish_showplan_all OFF;
+GO
+
+SELECT set_config('enable_seqscan', 'on', false);
+GO
 SELECT set_config('enable_bitmapscan', 'on', false);
 GO

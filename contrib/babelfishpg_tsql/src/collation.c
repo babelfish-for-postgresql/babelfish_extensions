@@ -305,13 +305,37 @@ make_op_with_func(Oid opno, Oid opresulttype, bool opretset,
 /* Hash table for storing original collations of LIKE expressions */
 static HTAB *ht_like_orig_collation = NULL;
 static MemoryContext like_orig_collation_ctx = NULL;
-static MemoryContextCallback like_orig_collation_cb;
 
-/* Nulls the pointer if the context is torn down outside our reset path. */
-static void
-like_orig_collation_reset_cb(void *arg)
+/* Keys for LIKEs without a parse location (e.g. from views); real ones are >= 0 */
+static int	next_like_synthetic_location = -2;
+
+/*
+ * Called by the planner hook. Only the outermost planner call creates the
+ * context (a child of the planner's context); nested calls reuse it. Returns
+ * true if this call created it and so must call end_like_original_collation().
+ */
+bool
+begin_like_original_collation(void)
 {
+	if (like_orig_collation_ctx != NULL)
+		return false;
+
+	like_orig_collation_ctx = AllocSetContextCreate(CurrentMemoryContext,
+													"LIKE original collation",
+													ALLOCSET_SMALL_SIZES);
+	next_like_synthetic_location = -2;
+	return true;
+}
+
+/* Called by the outermost planner call, on both normal and error paths. */
+void
+end_like_original_collation(void)
+{
+	if (like_orig_collation_ctx != NULL)
+		MemoryContextDelete(like_orig_collation_ctx);
+	like_orig_collation_ctx = NULL;
 	ht_like_orig_collation = NULL;
+	next_like_synthetic_location = -2;
 }
 
 void
@@ -321,27 +345,12 @@ store_like_original_collation(int location, Oid collation)
 	like_orig_coll_entry *entry;
 	bool found;
 
-	if (location < 0)
+	/* Nothing to do outside a planning window */
+	if (location == -1 || like_orig_collation_ctx == NULL)
 		return;
-
-	/*
-	 * Dedicated context for the hash table, created once. It is reset after each
-	 * planning pass by reset_like_original_collation(), which the planner hook
-	 * calls in a PG_FINALLY block.
-	 */
-	if (like_orig_collation_ctx == NULL)
-		like_orig_collation_ctx = AllocSetContextCreate(TopMemoryContext,
-														"LIKE original collation",
-														ALLOCSET_SMALL_SIZES);
 
 	if (!ht_like_orig_collation)
 	{
-		/* Callback nulls the pointer when the context is reset. Re-registered
-		 * each time as MemoryContextReset() consumes callbacks on firing. */
-		like_orig_collation_cb.func = like_orig_collation_reset_cb;
-		like_orig_collation_cb.arg = NULL;
-		MemoryContextRegisterResetCallback(like_orig_collation_ctx, &like_orig_collation_cb);
-
 		memset(&ctl, 0, sizeof(ctl));
 		ctl.keysize = sizeof(int);
 		ctl.entrysize = sizeof(like_orig_coll_entry);
@@ -352,14 +361,10 @@ store_like_original_collation(int location, Oid collation)
 	entry = hash_search(ht_like_orig_collation, &location, HASH_ENTER, &found);
 
 	/*
-	 * A parse-node location is unique per source expression, but not per node
-	 * instance once a view/CTE containing a LIKE is inlined at more than one
-	 * reference. If those references carry different effective collations
-	 * (e.g. different outer COLLATE overrides), we get two stores at the same
-	 * location with conflicting collations. We cannot disambiguate them by
-	 * location, so on such a collision we invalidate the entry: the index hook
-	 * then sees InvalidOid from get_like_original_collation and safely falls
-	 * back to a filter rather than generating bounds with the wrong collation.
+	 * Nested planning (e.g. SPI while constant-folding an IMMUTABLE function)
+	 * shares this table, but its locations are offsets into a different query
+	 * text, so they can clash with the outer query's. On a clash with a
+	 * different collation, invalidate so the index hook falls back to a filter.
 	 */
 	if (found && entry->orig_collation != collation)
 		entry->orig_collation = InvalidOid;
@@ -380,17 +385,6 @@ get_like_original_collation(int location)
 	
 	entry = hash_search(ht_like_orig_collation, &location, HASH_FIND, &found);
 	return found ? entry->orig_collation : InvalidOid;
-}
-
-void
-reset_like_original_collation(void)
-{
-	/* Free the table by resetting our context and null the pointer. */
-	if (like_orig_collation_ctx != NULL)
-	{
-		MemoryContextReset(like_orig_collation_ctx);
-		ht_like_orig_collation = NULL;
-	}
 }
 
 /*
@@ -492,24 +486,25 @@ optimise_likenode(Node *node, OpExpr *op, like_ilike_info_t like_entry, coll_inf
 	 * ESCAPE patterns are skipped as their prefix can't be parsed safely. The clause is 
 	 * AND with the LIKE node below, after the operands are re-wrapped.
 	 */
-	if (like_entry.is_not_match && OidIsValid(coll_info_of_inputcollid.oid))
+	if (like_entry.is_not_match && !is_constraint && OidIsValid(coll_info_of_inputcollid.oid))
 	{
 		Node	   *rightop = (Node *) lsecond(op->args);
 
 		if (!contains_like_escape(rightop, NULL))
 		{
 			Node	   *patt_node = rightop;
-			int			ptype;
+			Pattern_Type ptype;
 			Const	   *prefix = NULL;
 			Pattern_Prefix_Status pstatus;
 
-			if (IsA(patt_node, RelabelType))
+			while (IsA(patt_node, RelabelType))
 				patt_node = (Node *) ((RelabelType *) patt_node)->arg;
 
 			if (IsA(patt_node, Const) && !((Const *) patt_node)->constisnull)
 			{
 				ptype = (coll_info_of_inputcollid.collateflags == 0x000f ||
-						 coll_info_of_inputcollid.collateflags == 0x000d) ? 1 : 0;
+						 coll_info_of_inputcollid.collateflags == 0x000d) ?
+					Pattern_Type_Like_IC : Pattern_Type_Like;
 
 				pstatus = pattern_fixed_prefix_wrapper((Const *) patt_node, ptype,
 													   coll_info_of_inputcollid.oid,
@@ -564,7 +559,12 @@ optimise_likenode(Node *node, OpExpr *op, like_ilike_info_t like_entry, coll_inf
 		Node *rightop = (Node *) lsecond(op->args);
 		
 		if (!contains_like_escape(rightop, NULL))
+		{
+			/* No parse location (e.g. view definition): use a unique key */
+			if (op->location < 0)
+				op->location = next_like_synthetic_location--;
 			store_like_original_collation(op->location, coll_info_of_inputcollid.oid);
+		}
 	}
 	
 	/* update the collation of left and right node*/

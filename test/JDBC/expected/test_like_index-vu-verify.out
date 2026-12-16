@@ -345,11 +345,9 @@ text
 Query Text: SELECT test_like_index_vu_prepare_v_csas_col 
 FROM test_like_index_vu_prepare_v_csas 
 WHERE test_like_index_vu_prepare_v_csas_col COLLATE latin1_general_ci_as LIKE 'cs1'
-Index Only Scan using test_like_index_vu_prepare_v_cs84732f1ac470066fb5b0b1aa0dc83304 on test_like_index_vu_prepare_v_csas (actual rows=1.00 loops=1)
-  Index Cond: (test_like_index_vu_prepare_v_csas_col = 'cs1'::"varchar")
+Seq Scan on test_like_index_vu_prepare_v_csas (actual rows=1.00 loops=1)
   Filter: ((test_like_index_vu_prepare_v_csas_col)::text ~~* 'cs1'::text COLLATE bbf_unicode_cp1_cs_as)
-  Heap Fetches: 1
-  Index Searches: 1
+  Rows Removed by Filter: 999
 ~~END~~
 
 
@@ -368,12 +366,9 @@ text
 Query Text: SELECT test_like_index_vu_prepare_v_csas_col 
 FROM test_like_index_vu_prepare_v_csas 
 WHERE test_like_index_vu_prepare_v_csas_col COLLATE latin1_general_ci_as LIKE 'cs999%'
-Bitmap Heap Scan on test_like_index_vu_prepare_v_csas (actual rows=1.00 loops=1)
+Seq Scan on test_like_index_vu_prepare_v_csas (actual rows=1.00 loops=1)
   Filter: ((test_like_index_vu_prepare_v_csas_col)::text ~~* 'cs999%'::text COLLATE bbf_unicode_cp1_cs_as)
-  Heap Blocks: exact=1
-  ->  Bitmap Index Scan on test_like_index_vu_prepare_v_cs84732f1ac470066fb5b0b1aa0dc83304 (actual rows=1.00 loops=1)
-        Index Cond: ((test_like_index_vu_prepare_v_csas_col >= 'cs999'::"varchar") AND (test_like_index_vu_prepare_v_csas_col < 'cs999?'::"varchar"))
-        Index Searches: 1
+  Rows Removed by Filter: 999
 ~~END~~
 
 
@@ -546,8 +541,7 @@ Query Text: SELECT test_like_index_vu_prepare_t_common_col
 FROM test_like_index_vu_prepare_v_csas t1 JOIN test_like_index_vu_prepare_t_common t2
 ON t2.test_like_index_vu_prepare_t_common_col LIKE 'common1' COLLATE latin1_general_cs_as
 Nested Loop
-  ->  Index Only Scan using test_like_index_vu_prepare_t_co6aff0678de8b489ba66e2cc9af2b6c77 on test_like_index_vu_prepare_t_common t2
-        Index Cond: (test_like_index_vu_prepare_t_common_col = 'common1'::"varchar" COLLATE bbf_unicode_cp1_cs_as)
+  ->  Seq Scan on test_like_index_vu_prepare_t_common t2
         Filter: ((test_like_index_vu_prepare_t_common_col)::text ~~ 'common1'::text COLLATE bbf_unicode_cp1_cs_as)
   ->  Seq Scan on test_like_index_vu_prepare_v_csas t1
 ~~END~~
@@ -582,10 +576,8 @@ Query Text: SELECT test_like_index_vu_prepare_t_common_col
 FROM test_like_index_vu_prepare_v_csas t1 JOIN test_like_index_vu_prepare_t_common t2
 ON t2.test_like_index_vu_prepare_t_common_col LIKE 'common999%' COLLATE latin1_general_cs_as
 Nested Loop
-  ->  Bitmap Heap Scan on test_like_index_vu_prepare_t_common t2
+  ->  Seq Scan on test_like_index_vu_prepare_t_common t2
         Filter: ((test_like_index_vu_prepare_t_common_col)::text ~~ 'common999%'::text COLLATE bbf_unicode_cp1_cs_as)
-        ->  Bitmap Index Scan on test_like_index_vu_prepare_t_co6aff0678de8b489ba66e2cc9af2b6c77
-              Index Cond: ((test_like_index_vu_prepare_t_common_col >= 'common999'::"varchar" COLLATE bbf_unicode_cp1_cs_as) AND (test_like_index_vu_prepare_t_common_col < 'common999?'::"varchar" COLLATE bbf_unicode_cp1_cs_as))
   ->  Seq Scan on test_like_index_vu_prepare_v_csas t1
 ~~END~~
 
@@ -907,11 +899,9 @@ text
 Query Text: SELECT test_like_index_vu_prepare_v_cias_col 
 FROM test_like_index_vu_prepare_v_cias 
 WHERE test_like_index_vu_prepare_v_cias_col COLLATE latin1_general_cs_as LIKE 'ci1'
-Index Only Scan using test_like_index_vu_prepare_v_ci2d75c4ad76ed9b58a88ba0a93bab0133 on test_like_index_vu_prepare_v_cias (actual rows=1.00 loops=1)
-  Index Cond: (test_like_index_vu_prepare_v_cias_col = 'ci1'::"varchar" COLLATE bbf_unicode_cp1_cs_as)
+Seq Scan on test_like_index_vu_prepare_v_cias (actual rows=1.00 loops=1)
   Filter: ((test_like_index_vu_prepare_v_cias_col)::text ~~ 'ci1'::text COLLATE bbf_unicode_cp1_cs_as)
-  Heap Fetches: 1
-  Index Searches: 1
+  Rows Removed by Filter: 999
 ~~END~~
 
 
@@ -930,12 +920,9 @@ text
 Query Text: SELECT test_like_index_vu_prepare_v_cias_col 
 FROM test_like_index_vu_prepare_v_cias 
 WHERE test_like_index_vu_prepare_v_cias_col COLLATE latin1_general_cs_as LIKE 'ci999%'
-Bitmap Heap Scan on test_like_index_vu_prepare_v_cias (actual rows=1.00 loops=1)
+Seq Scan on test_like_index_vu_prepare_v_cias (actual rows=1.00 loops=1)
   Filter: ((test_like_index_vu_prepare_v_cias_col)::text ~~ 'ci999%'::text COLLATE bbf_unicode_cp1_cs_as)
-  Heap Blocks: exact=1
-  ->  Bitmap Index Scan on test_like_index_vu_prepare_v_ci2d75c4ad76ed9b58a88ba0a93bab0133 (actual rows=1.00 loops=1)
-        Index Cond: ((test_like_index_vu_prepare_v_cias_col >= 'ci999'::"varchar" COLLATE bbf_unicode_cp1_cs_as) AND (test_like_index_vu_prepare_v_cias_col < 'ci999?'::"varchar" COLLATE bbf_unicode_cp1_cs_as))
-        Index Searches: 1
+  Rows Removed by Filter: 999
 ~~END~~
 
 
@@ -2562,11 +2549,9 @@ text
 Query Text: SELECT test_like_index_vu_prepare_c_csas_col 
 FROM test_like_index_vu_prepare_c_csas 
 WHERE test_like_index_vu_prepare_c_csas_col COLLATE latin1_general_ci_as LIKE 'cs1'
-Index Only Scan using test_like_index_vu_prepare_c_csc57b567326112a54a52b273738c78881 on test_like_index_vu_prepare_c_csas (actual rows=1.00 loops=1)
-  Index Cond: (test_like_index_vu_prepare_c_csas_col = 'cs1'::bpchar)
+Seq Scan on test_like_index_vu_prepare_c_csas (actual rows=1.00 loops=1)
   Filter: ((test_like_index_vu_prepare_c_csas_col)::text ~~* 'cs1'::text COLLATE bbf_unicode_cp1_cs_as)
-  Heap Fetches: 1
-  Index Searches: 1
+  Rows Removed by Filter: 999
 ~~END~~
 
 
@@ -2585,11 +2570,9 @@ text
 Query Text: SELECT test_like_index_vu_prepare_c_csas_col 
 FROM test_like_index_vu_prepare_c_csas 
 WHERE test_like_index_vu_prepare_c_csas_col COLLATE latin1_general_ci_as LIKE 'cs999%'
-Index Only Scan using test_like_index_vu_prepare_c_csc57b567326112a54a52b273738c78881 on test_like_index_vu_prepare_c_csas (actual rows=1.00 loops=1)
-  Index Cond: ((test_like_index_vu_prepare_c_csas_col >= 'cs999'::bpchar) AND (test_like_index_vu_prepare_c_csas_col < 'cs999?'::bpchar))
+Seq Scan on test_like_index_vu_prepare_c_csas (actual rows=1.00 loops=1)
   Filter: ((test_like_index_vu_prepare_c_csas_col)::text ~~* 'cs999%'::text COLLATE bbf_unicode_cp1_cs_as)
-  Heap Fetches: 1
-  Index Searches: 1
+  Rows Removed by Filter: 999
 ~~END~~
 
 
@@ -2820,8 +2803,7 @@ Query Text: SELECT test_like_index_vu_prepare_c_csas_col, test_like_index_vu_pre
 FROM test_like_index_vu_prepare_c_csas t1 JOIN test_like_index_vu_prepare_t_common t2
 ON t2.test_like_index_vu_prepare_t_common_col LIKE 'common1' COLLATE latin1_general_cs_as
 Nested Loop
-  ->  Index Only Scan using test_like_index_vu_prepare_t_co6aff0678de8b489ba66e2cc9af2b6c77 on test_like_index_vu_prepare_t_common t2
-        Index Cond: (test_like_index_vu_prepare_t_common_col = 'common1'::"varchar" COLLATE bbf_unicode_cp1_cs_as)
+  ->  Seq Scan on test_like_index_vu_prepare_t_common t2
         Filter: ((test_like_index_vu_prepare_t_common_col)::text ~~ 'common1'::text COLLATE bbf_unicode_cp1_cs_as)
   ->  Seq Scan on test_like_index_vu_prepare_c_csas t1
 ~~END~~
@@ -2856,10 +2838,8 @@ Query Text: SELECT test_like_index_vu_prepare_c_csas_col, test_like_index_vu_pre
 FROM test_like_index_vu_prepare_c_csas t1 JOIN test_like_index_vu_prepare_t_common t2
 ON t2.test_like_index_vu_prepare_t_common_col LIKE 'common999%' COLLATE latin1_general_cs_as
 Nested Loop
-  ->  Bitmap Heap Scan on test_like_index_vu_prepare_t_common t2
+  ->  Seq Scan on test_like_index_vu_prepare_t_common t2
         Filter: ((test_like_index_vu_prepare_t_common_col)::text ~~ 'common999%'::text COLLATE bbf_unicode_cp1_cs_as)
-        ->  Bitmap Index Scan on test_like_index_vu_prepare_t_co6aff0678de8b489ba66e2cc9af2b6c77
-              Index Cond: ((test_like_index_vu_prepare_t_common_col >= 'common999'::"varchar" COLLATE bbf_unicode_cp1_cs_as) AND (test_like_index_vu_prepare_t_common_col < 'common999?'::"varchar" COLLATE bbf_unicode_cp1_cs_as))
   ->  Seq Scan on test_like_index_vu_prepare_c_csas t1
 ~~END~~
 
@@ -3175,11 +3155,9 @@ text
 Query Text: SELECT test_like_index_vu_prepare_c_cias_col 
 FROM test_like_index_vu_prepare_c_cias 
 WHERE test_like_index_vu_prepare_c_cias_col COLLATE latin1_general_cs_as LIKE 'ci1'
-Index Only Scan using test_like_index_vu_prepare_c_ci217f3585158e2dbe6ae3ecd7b6c05ffa on test_like_index_vu_prepare_c_cias (actual rows=1.00 loops=1)
-  Index Cond: (test_like_index_vu_prepare_c_cias_col = 'ci1'::bpchar COLLATE bbf_unicode_cp1_cs_as)
+Seq Scan on test_like_index_vu_prepare_c_cias (actual rows=1.00 loops=1)
   Filter: ((test_like_index_vu_prepare_c_cias_col)::text ~~ 'ci1'::text COLLATE bbf_unicode_cp1_cs_as)
-  Heap Fetches: 1
-  Index Searches: 1
+  Rows Removed by Filter: 999
 ~~END~~
 
 
@@ -3198,11 +3176,9 @@ text
 Query Text: SELECT test_like_index_vu_prepare_c_cias_col 
 FROM test_like_index_vu_prepare_c_cias 
 WHERE test_like_index_vu_prepare_c_cias_col COLLATE latin1_general_cs_as LIKE 'ci999%'
-Index Only Scan using test_like_index_vu_prepare_c_ci217f3585158e2dbe6ae3ecd7b6c05ffa on test_like_index_vu_prepare_c_cias (actual rows=1.00 loops=1)
-  Index Cond: ((test_like_index_vu_prepare_c_cias_col >= 'ci999'::bpchar COLLATE bbf_unicode_cp1_cs_as) AND (test_like_index_vu_prepare_c_cias_col < 'ci999?'::bpchar COLLATE bbf_unicode_cp1_cs_as))
+Seq Scan on test_like_index_vu_prepare_c_cias (actual rows=1.00 loops=1)
   Filter: ((test_like_index_vu_prepare_c_cias_col)::text ~~ 'ci999%'::text COLLATE bbf_unicode_cp1_cs_as)
-  Heap Fetches: 1
-  Index Searches: 1
+  Rows Removed by Filter: 999
 ~~END~~
 
 
@@ -4994,11 +4970,9 @@ text
 Query Text: SELECT test_like_index_vu_prepare_nv_csas_col 
 FROM test_like_index_vu_prepare_nv_csas 
 WHERE test_like_index_vu_prepare_nv_csas_col COLLATE latin1_general_ci_as LIKE 'cs1'
-Index Only Scan using test_like_index_vu_prepare_nv_ca8b74d26b39141ade7d5b3aae3285f48 on test_like_index_vu_prepare_nv_csas (actual rows=1.00 loops=1)
-  Index Cond: (test_like_index_vu_prepare_nv_csas_col = 'cs1'::nvarchar)
+Seq Scan on test_like_index_vu_prepare_nv_csas (actual rows=1.00 loops=1)
   Filter: ((test_like_index_vu_prepare_nv_csas_col)::text ~~* 'cs1'::text COLLATE bbf_unicode_cp1_cs_as)
-  Heap Fetches: 1
-  Index Searches: 1
+  Rows Removed by Filter: 999
 ~~END~~
 
 
@@ -5017,12 +4991,9 @@ text
 Query Text: SELECT test_like_index_vu_prepare_nv_csas_col 
 FROM test_like_index_vu_prepare_nv_csas 
 WHERE test_like_index_vu_prepare_nv_csas_col COLLATE latin1_general_ci_as LIKE 'cs999%'
-Bitmap Heap Scan on test_like_index_vu_prepare_nv_csas (actual rows=1.00 loops=1)
+Seq Scan on test_like_index_vu_prepare_nv_csas (actual rows=1.00 loops=1)
   Filter: ((test_like_index_vu_prepare_nv_csas_col)::text ~~* 'cs999%'::text COLLATE bbf_unicode_cp1_cs_as)
-  Heap Blocks: exact=1
-  ->  Bitmap Index Scan on test_like_index_vu_prepare_nv_ca8b74d26b39141ade7d5b3aae3285f48 (actual rows=1.00 loops=1)
-        Index Cond: ((test_like_index_vu_prepare_nv_csas_col >= 'cs999'::nvarchar) AND (test_like_index_vu_prepare_nv_csas_col < 'cs999?'::nvarchar))
-        Index Searches: 1
+  Rows Removed by Filter: 999
 ~~END~~
 
 
@@ -5195,8 +5166,7 @@ Query Text: SELECT test_like_index_vu_prepare_nv_csas_col, test_like_index_vu_pr
 FROM test_like_index_vu_prepare_nv_csas t1 JOIN test_like_index_vu_prepare_t_common t2
 ON t2.test_like_index_vu_prepare_t_common_col LIKE 'common1' COLLATE latin1_general_cs_as
 Nested Loop
-  ->  Index Only Scan using test_like_index_vu_prepare_t_co6aff0678de8b489ba66e2cc9af2b6c77 on test_like_index_vu_prepare_t_common t2
-        Index Cond: (test_like_index_vu_prepare_t_common_col = 'common1'::"varchar" COLLATE bbf_unicode_cp1_cs_as)
+  ->  Seq Scan on test_like_index_vu_prepare_t_common t2
         Filter: ((test_like_index_vu_prepare_t_common_col)::text ~~ 'common1'::text COLLATE bbf_unicode_cp1_cs_as)
   ->  Seq Scan on test_like_index_vu_prepare_nv_csas t1
 ~~END~~
@@ -5231,10 +5201,8 @@ Query Text: SELECT test_like_index_vu_prepare_nv_csas_col, test_like_index_vu_pr
 FROM test_like_index_vu_prepare_nv_csas t1 JOIN test_like_index_vu_prepare_t_common t2
 ON t2.test_like_index_vu_prepare_t_common_col LIKE 'common999%' COLLATE latin1_general_cs_as
 Nested Loop
-  ->  Bitmap Heap Scan on test_like_index_vu_prepare_t_common t2
+  ->  Seq Scan on test_like_index_vu_prepare_t_common t2
         Filter: ((test_like_index_vu_prepare_t_common_col)::text ~~ 'common999%'::text COLLATE bbf_unicode_cp1_cs_as)
-        ->  Bitmap Index Scan on test_like_index_vu_prepare_t_co6aff0678de8b489ba66e2cc9af2b6c77
-              Index Cond: ((test_like_index_vu_prepare_t_common_col >= 'common999'::"varchar" COLLATE bbf_unicode_cp1_cs_as) AND (test_like_index_vu_prepare_t_common_col < 'common999?'::"varchar" COLLATE bbf_unicode_cp1_cs_as))
   ->  Seq Scan on test_like_index_vu_prepare_nv_csas t1
 ~~END~~
 
@@ -5557,11 +5525,9 @@ text
 Query Text: SELECT test_like_index_vu_prepare_nv_cias_col 
 FROM test_like_index_vu_prepare_nv_cias 
 WHERE test_like_index_vu_prepare_nv_cias_col COLLATE latin1_general_cs_as LIKE 'ci1'
-Index Only Scan using test_like_index_vu_prepare_nv_cbf6b47879b13fa596ab94667e81ae9c9 on test_like_index_vu_prepare_nv_cias (actual rows=1.00 loops=1)
-  Index Cond: (test_like_index_vu_prepare_nv_cias_col = 'ci1'::nvarchar COLLATE bbf_unicode_cp1_cs_as)
+Seq Scan on test_like_index_vu_prepare_nv_cias (actual rows=1.00 loops=1)
   Filter: ((test_like_index_vu_prepare_nv_cias_col)::text ~~ 'ci1'::text COLLATE bbf_unicode_cp1_cs_as)
-  Heap Fetches: 1
-  Index Searches: 1
+  Rows Removed by Filter: 999
 ~~END~~
 
 
@@ -5580,12 +5546,9 @@ text
 Query Text: SELECT test_like_index_vu_prepare_nv_cias_col 
 FROM test_like_index_vu_prepare_nv_cias 
 WHERE test_like_index_vu_prepare_nv_cias_col COLLATE latin1_general_cs_as LIKE 'ci999%'
-Bitmap Heap Scan on test_like_index_vu_prepare_nv_cias (actual rows=1.00 loops=1)
+Seq Scan on test_like_index_vu_prepare_nv_cias (actual rows=1.00 loops=1)
   Filter: ((test_like_index_vu_prepare_nv_cias_col)::text ~~ 'ci999%'::text COLLATE bbf_unicode_cp1_cs_as)
-  Heap Blocks: exact=1
-  ->  Bitmap Index Scan on test_like_index_vu_prepare_nv_cbf6b47879b13fa596ab94667e81ae9c9 (actual rows=1.00 loops=1)
-        Index Cond: ((test_like_index_vu_prepare_nv_cias_col >= 'ci999'::nvarchar COLLATE bbf_unicode_cp1_cs_as) AND (test_like_index_vu_prepare_nv_cias_col < 'ci999?'::nvarchar COLLATE bbf_unicode_cp1_cs_as))
-        Index Searches: 1
+  Rows Removed by Filter: 999
 ~~END~~
 
 
@@ -7212,11 +7175,9 @@ text
 Query Text: SELECT test_like_index_vu_prepare_t_csas_col 
 FROM test_like_index_vu_prepare_t_csas 
 WHERE test_like_index_vu_prepare_t_csas_col COLLATE latin1_general_ci_as LIKE 'cs1'
-Index Only Scan using test_like_index_vu_prepare_t_cs4eed40d3bd890c30153d1932e03e043b on test_like_index_vu_prepare_t_csas (actual rows=1.00 loops=1)
-  Index Cond: (test_like_index_vu_prepare_t_csas_col = 'cs1'::text)
+Seq Scan on test_like_index_vu_prepare_t_csas (actual rows=1.00 loops=1)
   Filter: (test_like_index_vu_prepare_t_csas_col ~~* 'cs1'::text COLLATE bbf_unicode_cp1_cs_as)
-  Heap Fetches: 1
-  Index Searches: 1
+  Rows Removed by Filter: 999
 ~~END~~
 
 
@@ -7235,12 +7196,9 @@ text
 Query Text: SELECT test_like_index_vu_prepare_t_csas_col 
 FROM test_like_index_vu_prepare_t_csas 
 WHERE test_like_index_vu_prepare_t_csas_col COLLATE latin1_general_ci_as LIKE 'cs999%'
-Bitmap Heap Scan on test_like_index_vu_prepare_t_csas (actual rows=1.00 loops=1)
+Seq Scan on test_like_index_vu_prepare_t_csas (actual rows=1.00 loops=1)
   Filter: (test_like_index_vu_prepare_t_csas_col ~~* 'cs999%'::text COLLATE bbf_unicode_cp1_cs_as)
-  Heap Blocks: exact=1
-  ->  Bitmap Index Scan on test_like_index_vu_prepare_t_cs4eed40d3bd890c30153d1932e03e043b (actual rows=1.00 loops=1)
-        Index Cond: ((test_like_index_vu_prepare_t_csas_col >= 'cs999'::text) AND (test_like_index_vu_prepare_t_csas_col < 'cs999?'::text))
-        Index Searches: 1
+  Rows Removed by Filter: 999
 ~~END~~
 
 
@@ -7412,8 +7370,7 @@ Query Text: SELECT test_like_index_vu_prepare_t_csas_col, test_like_index_vu_pre
 FROM test_like_index_vu_prepare_t_csas t1 JOIN test_like_index_vu_prepare_t_common t2
 ON t2.test_like_index_vu_prepare_t_common_col LIKE 'common1' COLLATE latin1_general_cs_as
 Nested Loop
-  ->  Index Only Scan using test_like_index_vu_prepare_t_co6aff0678de8b489ba66e2cc9af2b6c77 on test_like_index_vu_prepare_t_common t2
-        Index Cond: (test_like_index_vu_prepare_t_common_col = 'common1'::"varchar" COLLATE bbf_unicode_cp1_cs_as)
+  ->  Seq Scan on test_like_index_vu_prepare_t_common t2
         Filter: ((test_like_index_vu_prepare_t_common_col)::text ~~ 'common1'::text COLLATE bbf_unicode_cp1_cs_as)
   ->  Seq Scan on test_like_index_vu_prepare_t_csas t1
 ~~END~~
@@ -7447,10 +7404,8 @@ Query Text: SELECT test_like_index_vu_prepare_t_csas_col, test_like_index_vu_pre
 FROM test_like_index_vu_prepare_t_csas t1 JOIN test_like_index_vu_prepare_t_common t2
 ON t2.test_like_index_vu_prepare_t_common_col LIKE 'common999%' COLLATE latin1_general_cs_as
 Nested Loop
-  ->  Bitmap Heap Scan on test_like_index_vu_prepare_t_common t2
+  ->  Seq Scan on test_like_index_vu_prepare_t_common t2
         Filter: ((test_like_index_vu_prepare_t_common_col)::text ~~ 'common999%'::text COLLATE bbf_unicode_cp1_cs_as)
-        ->  Bitmap Index Scan on test_like_index_vu_prepare_t_co6aff0678de8b489ba66e2cc9af2b6c77
-              Index Cond: ((test_like_index_vu_prepare_t_common_col >= 'common999'::"varchar" COLLATE bbf_unicode_cp1_cs_as) AND (test_like_index_vu_prepare_t_common_col < 'common999?'::"varchar" COLLATE bbf_unicode_cp1_cs_as))
   ->  Seq Scan on test_like_index_vu_prepare_t_csas t1
 ~~END~~
 
@@ -7789,12 +7744,9 @@ text
 Query Text: SELECT test_like_index_vu_prepare_t_cias_col 
 FROM test_like_index_vu_prepare_t_cias 
 WHERE test_like_index_vu_prepare_t_cias_col COLLATE latin1_general_cs_as LIKE 'ci999%'
-Bitmap Heap Scan on test_like_index_vu_prepare_t_cias (actual rows=1.00 loops=1)
+Seq Scan on test_like_index_vu_prepare_t_cias (actual rows=1.00 loops=1)
   Filter: ((test_like_index_vu_prepare_t_cias_col)::text ~~ 'ci999%'::text COLLATE bbf_unicode_cp1_cs_as)
-  Heap Blocks: exact=1
-  ->  Bitmap Index Scan on test_like_index_vu_prepare_t_ci4396880db55c57e891a5445ee6b9f8f9 (actual rows=1.00 loops=1)
-        Index Cond: ((test_like_index_vu_prepare_t_cias_col >= 'ci999'::text COLLATE bbf_unicode_cp1_cs_as) AND (test_like_index_vu_prepare_t_cias_col < 'ci999?'::text COLLATE bbf_unicode_cp1_cs_as))
-        Index Searches: 1
+  Rows Removed by Filter: 999
 ~~END~~
 
 

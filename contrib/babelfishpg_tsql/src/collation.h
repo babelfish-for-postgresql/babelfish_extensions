@@ -144,6 +144,16 @@ typedef enum
 	Pattern_Prefix_None, Pattern_Prefix_Partial, Pattern_Prefix_Exact
 } Pattern_Prefix_Status;
 
+/* Pattern type for pattern_fixed_prefix_wrapper, must match like_support.c */
+typedef enum
+{
+	Pattern_Type_Like,
+	Pattern_Type_Like_IC,
+	Pattern_Type_Regex,
+	Pattern_Type_Regex_IC,
+	Pattern_Type_Prefix,
+} Pattern_Type;
+
 /* Hash table entry for storing original collations of LIKE expressions */
 typedef struct
 {
@@ -153,7 +163,8 @@ typedef struct
 
 extern void store_like_original_collation(int location, Oid collation);
 extern Oid get_like_original_collation(int location);
-extern void reset_like_original_collation(void);
+extern bool begin_like_original_collation(void);
+extern void end_like_original_collation(void);
 
 extern int pattern_fixed_prefix_wrapper(Const *patt,
 										int ptype,

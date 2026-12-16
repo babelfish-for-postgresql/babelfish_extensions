@@ -390,3 +390,276 @@ CREATE TABLE BABEL_5966_TestLikeCheck_suffix (
     Col VARCHAR(50) CHECK (Col LIKE '%_valid')
 );
 GO
+
+
+-- LIKE collation vs index collation mismatch
+CREATE TABLE BABEL_5966_CollMismatch_Latin1_Idx (
+    Id INT PRIMARY KEY,
+    Col NVARCHAR(50) COLLATE Latin1_General_CI_AS
+);
+GO
+
+CREATE INDEX BABEL_5966_idx_collmismatch_latin1 ON BABEL_5966_CollMismatch_Latin1_Idx(Col);
+GO
+
+INSERT INTO BABEL_5966_CollMismatch_Latin1_Idx (Id, Col) VALUES
+    (1, N'apple'),
+    (2, N'Apple'),
+    (3, N'apricot'),
+    (4, N'äpple'),
+    (5, N'Äpple'),
+    (6, N'ärlig'),
+    (7, N'Äng'),
+    (8, N'ångest'),
+    (9, N'Åsa'),
+    (10, N'öl'),
+    (11, N'Östen'),
+    (12, N'ab'),
+    (13, N'abc'),
+    (14, N'banana'),
+    (15, N'mango'),
+    (16, N'sauna'),
+    (17, N'zebra'),
+    (18, N'zoo'),
+    (19, N'Zürich'),
+    (20, N'aa');
+GO
+~~ROW COUNT: 20~~
+
+
+CREATE TABLE BABEL_5966_CollMismatch_Latin1_NoIdx (
+    Id INT PRIMARY KEY,
+    Col NVARCHAR(50) COLLATE Latin1_General_CI_AS
+);
+GO
+
+INSERT INTO BABEL_5966_CollMismatch_Latin1_NoIdx (Id, Col) VALUES
+    (1, N'apple'),
+    (2, N'Apple'),
+    (3, N'apricot'),
+    (4, N'äpple'),
+    (5, N'Äpple'),
+    (6, N'ärlig'),
+    (7, N'Äng'),
+    (8, N'ångest'),
+    (9, N'Åsa'),
+    (10, N'öl'),
+    (11, N'Östen'),
+    (12, N'ab'),
+    (13, N'abc'),
+    (14, N'banana'),
+    (15, N'mango'),
+    (16, N'sauna'),
+    (17, N'zebra'),
+    (18, N'zoo'),
+    (19, N'Zürich'),
+    (20, N'aa');
+GO
+~~ROW COUNT: 20~~
+
+
+CREATE TABLE BABEL_5966_CollMismatch_Swedish_Idx (
+    Id INT PRIMARY KEY,
+    Col NVARCHAR(50) COLLATE Finnish_Swedish_CI_AS
+);
+GO
+
+CREATE INDEX BABEL_5966_idx_collmismatch_swedish ON BABEL_5966_CollMismatch_Swedish_Idx(Col);
+GO
+
+INSERT INTO BABEL_5966_CollMismatch_Swedish_Idx (Id, Col) VALUES
+    (1, N'apple'),
+    (2, N'Apple'),
+    (3, N'apricot'),
+    (4, N'äpple'),
+    (5, N'Äpple'),
+    (6, N'ärlig'),
+    (7, N'Äng'),
+    (8, N'ångest'),
+    (9, N'Åsa'),
+    (10, N'öl'),
+    (11, N'Östen'),
+    (12, N'ab'),
+    (13, N'abc'),
+    (14, N'banana'),
+    (15, N'mango'),
+    (16, N'sauna'),
+    (17, N'zebra'),
+    (18, N'zoo'),
+    (19, N'Zürich'),
+    (20, N'aa');
+GO
+~~ROW COUNT: 20~~
+
+
+CREATE TABLE BABEL_5966_CollMismatch_Swedish_NoIdx (
+    Id INT PRIMARY KEY,
+    Col NVARCHAR(50) COLLATE Finnish_Swedish_CI_AS
+);
+GO
+
+INSERT INTO BABEL_5966_CollMismatch_Swedish_NoIdx (Id, Col) VALUES
+    (1, N'apple'),
+    (2, N'Apple'),
+    (3, N'apricot'),
+    (4, N'äpple'),
+    (5, N'Äpple'),
+    (6, N'ärlig'),
+    (7, N'Äng'),
+    (8, N'ångest'),
+    (9, N'Åsa'),
+    (10, N'öl'),
+    (11, N'Östen'),
+    (12, N'ab'),
+    (13, N'abc'),
+    (14, N'banana'),
+    (15, N'mango'),
+    (16, N'sauna'),
+    (17, N'zebra'),
+    (18, N'zoo'),
+    (19, N'Zürich'),
+    (20, N'aa');
+GO
+~~ROW COUNT: 20~~
+
+
+
+
+-- LIKE patterns with trailing spaces on char/varchar types (Col indexed, ColNoIdx not)
+CREATE TABLE BABEL_5966_TrailSpace_Char (Id INT PRIMARY KEY, Col CHAR(10), ColNoIdx CHAR(10));
+GO
+
+CREATE INDEX BABEL_5966_idx_trailspace_char ON BABEL_5966_TrailSpace_Char(Col);
+GO
+
+INSERT INTO BABEL_5966_TrailSpace_Char (Id, Col, ColNoIdx) VALUES
+    (1, 'abc', 'abc'),
+    (2, 'abc ', 'abc '),
+    (3, 'abcd', 'abcd'),
+    (4, 'ab c', 'ab c'),
+    (5, 'ABC', 'ABC'),
+    (6, 'ab', 'ab'),
+    (7, ' abc', ' abc'),
+    (8, 'abc  x', 'abc  x');
+GO
+~~ROW COUNT: 8~~
+
+
+CREATE TABLE BABEL_5966_TrailSpace_VarChar (Id INT PRIMARY KEY, Col VARCHAR(10), ColNoIdx VARCHAR(10));
+GO
+
+CREATE INDEX BABEL_5966_idx_trailspace_varchar ON BABEL_5966_TrailSpace_VarChar(Col);
+GO
+
+INSERT INTO BABEL_5966_TrailSpace_VarChar (Id, Col, ColNoIdx) VALUES
+    (1, 'abc', 'abc'),
+    (2, 'abc ', 'abc '),
+    (3, 'abcd', 'abcd'),
+    (4, 'ab c', 'ab c'),
+    (5, 'ABC', 'ABC'),
+    (6, 'ab', 'ab'),
+    (7, ' abc', ' abc'),
+    (8, 'abc  x', 'abc  x');
+GO
+~~ROW COUNT: 8~~
+
+
+CREATE TABLE BABEL_5966_TrailSpace_NChar (Id INT PRIMARY KEY, Col NCHAR(10), ColNoIdx NCHAR(10));
+GO
+
+CREATE INDEX BABEL_5966_idx_trailspace_nchar ON BABEL_5966_TrailSpace_NChar(Col);
+GO
+
+INSERT INTO BABEL_5966_TrailSpace_NChar (Id, Col, ColNoIdx) VALUES
+    (1, N'abc', N'abc'),
+    (2, N'abc ', N'abc '),
+    (3, N'abcd', N'abcd'),
+    (4, N'ab c', N'ab c'),
+    (5, N'ABC', N'ABC'),
+    (6, N'ab', N'ab'),
+    (7, N' abc', N' abc'),
+    (8, N'abc  x', N'abc  x');
+GO
+~~ROW COUNT: 8~~
+
+
+CREATE TABLE BABEL_5966_TrailSpace_NVarChar (Id INT PRIMARY KEY, Col NVARCHAR(10), ColNoIdx NVARCHAR(10));
+GO
+
+CREATE INDEX BABEL_5966_idx_trailspace_nvarchar ON BABEL_5966_TrailSpace_NVarChar(Col);
+GO
+
+INSERT INTO BABEL_5966_TrailSpace_NVarChar (Id, Col, ColNoIdx) VALUES
+    (1, N'abc', N'abc'),
+    (2, N'abc ', N'abc '),
+    (3, N'abcd', N'abcd'),
+    (4, N'ab c', N'ab c'),
+    (5, N'ABC', N'ABC'),
+    (6, N'ab', N'ab'),
+    (7, N' abc', N' abc'),
+    (8, N'abc  x', N'abc  x');
+GO
+~~ROW COUNT: 8~~
+
+
+
+-- LIKE inside views (stored definitions have no parse location)
+CREATE TABLE BABEL_5966_ViewLike_Idx (
+    Id INT PRIMARY KEY,
+    Col NVARCHAR(50) COLLATE Latin1_General_CI_AS,
+    ColF NVARCHAR(50) COLLATE Finnish_Swedish_CI_AS
+);
+GO
+
+CREATE INDEX BABEL_5966_idx_viewlike_col ON BABEL_5966_ViewLike_Idx(Col);
+CREATE INDEX BABEL_5966_idx_viewlike_colf ON BABEL_5966_ViewLike_Idx(ColF);
+GO
+
+CREATE TABLE BABEL_5966_ViewLike_NoIdx (
+    Id INT PRIMARY KEY,
+    Col NVARCHAR(50) COLLATE Latin1_General_CI_AS,
+    ColF NVARCHAR(50) COLLATE Finnish_Swedish_CI_AS
+);
+GO
+
+INSERT INTO BABEL_5966_ViewLike_Idx (Id, Col, ColF) VALUES
+    (1, N'apple', N'apple'),
+    (2, N'Apple', N'Apple'),
+    (3, N'apricot', N'apricot'),
+    (4, N'äpple', N'äpple'),
+    (5, N'Äpple', N'Äpple'),
+    (6, N'ärlig', N'ärlig'),
+    (7, N'Åsa', N'Åsa'),
+    (8, N'banana', N'banana');
+GO
+~~ROW COUNT: 8~~
+
+
+INSERT INTO BABEL_5966_ViewLike_NoIdx SELECT Id, Col, ColF FROM BABEL_5966_ViewLike_Idx;
+GO
+~~ROW COUNT: 8~~
+
+
+CREATE VIEW BABEL_5966_ViewLike_V1 AS SELECT Id, Col, ColF FROM BABEL_5966_ViewLike_Idx WHERE Col LIKE N'ap%';
+GO
+
+CREATE VIEW BABEL_5966_ViewLike_VF AS SELECT Id, Col, ColF FROM BABEL_5966_ViewLike_Idx WHERE ColF LIKE N'ä%';
+GO
+
+CREATE VIEW BABEL_5966_ViewLike_VC AS SELECT Id, Col, ColF FROM BABEL_5966_ViewLike_Idx WHERE Col COLLATE Finnish_Swedish_CI_AS LIKE N'ä%';
+GO
+
+CREATE VIEW BABEL_5966_ViewLike_V2 AS SELECT Id, Col, ColF FROM BABEL_5966_ViewLike_V1 WHERE ColF LIKE N'app%';
+GO
+
+CREATE VIEW BABEL_5966_ViewLike_N1 AS SELECT Id, Col, ColF FROM BABEL_5966_ViewLike_NoIdx WHERE Col LIKE N'ap%';
+GO
+
+CREATE VIEW BABEL_5966_ViewLike_NF AS SELECT Id, Col, ColF FROM BABEL_5966_ViewLike_NoIdx WHERE ColF LIKE N'ä%';
+GO
+
+CREATE VIEW BABEL_5966_ViewLike_NC AS SELECT Id, Col, ColF FROM BABEL_5966_ViewLike_NoIdx WHERE Col COLLATE Finnish_Swedish_CI_AS LIKE N'ä%';
+GO
+
+CREATE VIEW BABEL_5966_ViewLike_N2 AS SELECT Id, Col, ColF FROM BABEL_5966_ViewLike_N1 WHERE ColF LIKE N'app%';
+GO
