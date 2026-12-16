@@ -698,4 +698,5 @@ long-identifiers-objects-before-18_6
 forxml-namespaces-before-18_6
 xml-methods-namespaces-before-18_6
 sys-rand
+tinyint_money_operators
 babel_collation_latin1_general_bin_ks_ws
