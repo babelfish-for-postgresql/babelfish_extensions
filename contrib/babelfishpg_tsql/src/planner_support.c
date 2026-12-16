@@ -122,6 +122,13 @@ current_db_namespace_selectivity(PlannerInfo *root, Node *arg, int varRelid)
 	return selec;
 }
 
+/*
+ * is_current_db_namespace_support(internal)
+ *
+ * Planner support function of sys.is_current_db_namespace(oid).  It answers
+ * SupportRequestSelectivity for a restriction clause and returns NULL for
+ * every other request.
+ */
 PG_FUNCTION_INFO_V1(is_current_db_namespace_support);
 Datum
 is_current_db_namespace_support(PG_FUNCTION_ARGS)

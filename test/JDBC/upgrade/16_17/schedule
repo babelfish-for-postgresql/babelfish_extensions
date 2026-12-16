@@ -259,7 +259,7 @@ openjson
 openquery_upgrd_before_15_4
 orderby
 routines_definition
-routines_type_and_names
+routines_type_and_names-before-18_7
 rowcount
 schema_resolution_func
 schema_resolution_proc
