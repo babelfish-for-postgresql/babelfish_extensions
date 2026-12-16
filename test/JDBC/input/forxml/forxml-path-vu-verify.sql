@@ -63,6 +63,8 @@ GO
 -- The predefined xml prefix. T-SQL binds 'xml' to
 -- http://www.w3.org/XML/1998/namespace without a declaration and never emits
 -- xmlns:xml, also when WITH XMLNAMESPACES binds it.
+-- A case whose output differs from T-SQL has a "Known difference" line above
+-- it. Error texts match T-SQL; Babelfish reports them under its own error code.
 -- PATH attribute, no WITH XMLNAMESPACES. T-SQL returns <r xml:lang="en"/>
 SELECT 'en' AS [@xml:lang] FOR XML PATH('r')
 GO
@@ -89,21 +91,27 @@ GO
 -- RAW and AUTO column names with no namespace other than xml in scope:
 -- xml:lang, not _x0078_ml:lang. T-SQL writes xml:xml:lang here, which is not
 -- namespace-well-formed, so Babelfish intentionally writes xml:lang
+-- Known difference, BABEL-7391: T-SQL writes xml:xml:lang here
 SELECT 'en' AS [xml:lang], 1 AS a FOR XML RAW('r')
 GO
 
+-- Known difference, BABEL-7391: T-SQL writes the column as xml:xml:space here
 SELECT 'en' AS [xml:space] FOR XML RAW('xml:r')
 GO
 
+-- Known difference, BABEL-7391: T-SQL writes xml:xml:lang here
 SELECT 'en' AS [xml:lang], 1 AS a FOR XML RAW('r'), TYPE
 GO
 
+-- Known difference, BABEL-7391: T-SQL writes xml:xml:lang here
 SELECT 'en' AS [xml:lang] FOR XML RAW('r'), ELEMENTS XSINIL
 GO
 
+-- Known difference, BABEL-7391: T-SQL writes xml:xml:lang here
 SELECT d.id, d.[xml:lang] FROM (SELECT 1 AS id, 'en' AS [xml:lang]) d FOR XML AUTO
 GO
 
+-- Known difference, BABEL-7391: T-SQL writes xml:xml:lang here
 SELECT d.[xml:lang] FROM (SELECT 'en' AS [xml:lang]) d FOR XML AUTO, ELEMENTS
 GO
 
@@ -118,6 +126,16 @@ GO
 SELECT 1 AS a FOR XML PATH('r'), ROOT('xml:root')
 GO
 
+SELECT 1 AS a FOR XML PATH('xml:r')
+GO
+
+-- Row and ROOT names are checked with or without WITH XMLNAMESPACES
+SELECT 1 AS a FOR XML RAW('zz:r')
+GO
+
+SELECT 1 AS a FOR XML RAW('r'), ROOT('zz:r')
+GO
+
 -- xml: with no local part, or with a further colon, is not a valid name
 SELECT 1 AS [@xml:] FOR XML PATH('r')
 GO
@@ -126,6 +144,12 @@ SELECT 1 AS a FOR XML RAW('xml:')
 GO
 
 SELECT 1 AS a FOR XML PATH('r'), ROOT('xml:')
+GO
+
+SELECT 1 AS a FOR XML RAW('xml:a:b')
+GO
+
+SELECT 1 AS a FOR XML RAW('r'), ROOT('xml:a:b')
 GO
 
 SELECT 1 AS [@xml:a:b] FOR XML PATH('r')
@@ -139,6 +163,7 @@ SELECT 1 AS [@xml:] FOR XML PATH('r')
 GO
 
 -- RAW('') with ELEMENTS XSINIL puts xmlns:xsi on each element
+-- Known difference, BABEL-7391: T-SQL writes xml:xml:lang here
 SELECT 'en' AS [xml:lang] FOR XML RAW(''), ELEMENTS XSINIL
 GO
 
@@ -153,6 +178,29 @@ GO
 
 WITH XMLNAMESPACES('urn:a' AS a)
 SELECT 'en' AS [xml:lang], 1 AS [a:x] FOR XML RAW('r')
+GO
+
+-- A FOR XML subquery, with and without an outer WITH XMLNAMESPACES
+SELECT (SELECT 'en' AS [xml:lang], 1 AS a FOR XML PATH('i'), TYPE) AS c FOR XML PATH('o')
+GO
+
+WITH XMLNAMESPACES('urn:a' AS a)
+SELECT (SELECT 'en' AS [xml:lang], 1 AS [a:x] FOR XML PATH('i'), TYPE) AS c FOR XML PATH('o')
+GO
+
+-- Known difference, BABEL-7391: T-SQL writes xml:xml:lang in the inner RAW
+SELECT (SELECT 'en' AS [xml:lang] FOR XML RAW('i'), TYPE) AS c FOR XML PATH('o')
+GO
+
+WITH XMLNAMESPACES('urn:a' AS a)
+SELECT (SELECT 'en' AS [xml:lang] FOR XML RAW('i'), TYPE) AS c FOR XML PATH('o')
+GO
+
+SELECT (SELECT 1 AS [@xml:] FOR XML PATH('i'), TYPE) AS c FOR XML PATH('o')
+GO
+
+WITH XMLNAMESPACES('urn:a' AS a)
+SELECT (SELECT 1 AS [xml:a:b] FOR XML RAW('i'), TYPE) AS c FOR XML PATH('o')
 GO
 
 WITH XMLNAMESPACES(DEFAULT 'urn:d')
@@ -180,6 +228,7 @@ WITH XMLNAMESPACES('http://www.w3.org/XML/1998/namespace' AS xml)
 SELECT 'en' AS [@xml:lang] FOR XML PATH('r'), TYPE
 GO
 
+-- Known difference, BABEL-7391: T-SQL writes xml:xml:lang here
 WITH XMLNAMESPACES('http://www.w3.org/XML/1998/namespace' AS xml)
 SELECT 'en' AS [xml:lang] FOR XML RAW('r'), ELEMENTS
 GO
@@ -219,22 +268,104 @@ GO
 DROP PROCEDURE for_xml_path_xml_prefix_proc
 GO
 
+-- An invalid xml name in a procedure with no WITH XMLNAMESPACES
+-- Known difference, BABEL-7391: T-SQL creates the procedure and raises 6850 only at EXEC (pre-existing)
+CREATE PROCEDURE for_xml_path_xml_prefix_bad_proc AS
+SELECT 1 AS [@xml:] FOR XML PATH('r')
+GO
+
+-- Known difference, BABEL-7391: T-SQL raises 6850 here; Babelfish raised it at CREATE (pre-existing)
+EXEC for_xml_path_xml_prefix_bad_proc
+GO
+
+DROP PROCEDURE IF EXISTS for_xml_path_xml_prefix_bad_proc
+GO
+
+-- In a view and an inline table-valued function
+CREATE VIEW for_xml_path_xml_prefix_view AS
+SELECT (SELECT 'en' AS [@xml:lang] FOR XML PATH('r'), TYPE) AS p,
+       (SELECT 'en' AS [xml:lang] FOR XML RAW('r'), TYPE) AS r
+GO
+
+-- Known difference, BABEL-7391: T-SQL writes xml:xml:lang in the RAW column
+SELECT * FROM for_xml_path_xml_prefix_view
+GO
+
+DROP VIEW for_xml_path_xml_prefix_view
+GO
+
+CREATE FUNCTION for_xml_path_xml_prefix_func() RETURNS TABLE AS
+RETURN (SELECT (SELECT 'en' AS [@xml:lang] FOR XML PATH('r'), TYPE) AS p,
+               (SELECT 'en' AS [xml:lang] FOR XML RAW('r'), TYPE) AS r)
+GO
+
+-- Known difference, BABEL-7391: T-SQL writes xml:xml:lang in the RAW column
+SELECT * FROM for_xml_path_xml_prefix_func()
+GO
+
+DROP FUNCTION for_xml_path_xml_prefix_func
+GO
+
+-- A table column named xml:lang or xml:, with no alias
+CREATE TABLE for_xml_path_xml_prefix_tbl (id INT, [xml:lang] VARCHAR(10), [xml:] INT)
+GO
+
+INSERT INTO for_xml_path_xml_prefix_tbl VALUES (1, 'en', 2)
+GO
+
+-- Known difference, BABEL-7391: T-SQL writes xml:xml:lang here
+SELECT id, [xml:lang] FROM for_xml_path_xml_prefix_tbl FOR XML RAW('r')
+GO
+
+-- Known difference, BABEL-7391: T-SQL writes xml:xml:lang here
+SELECT id, [xml:lang] FROM for_xml_path_xml_prefix_tbl FOR XML AUTO
+GO
+
+SELECT id, [xml:lang] FROM for_xml_path_xml_prefix_tbl FOR XML PATH('r')
+GO
+
+-- Known difference, BABEL-7391: T-SQL raises 6850 for a table column too; Babelfish checks only aliases (pre-existing)
+SELECT [xml:] FROM for_xml_path_xml_prefix_tbl FOR XML PATH('r')
+GO
+
+-- Known difference, BABEL-7391: T-SQL raises 6850 for a table column too; Babelfish checks only aliases (pre-existing)
+WITH XMLNAMESPACES('urn:a' AS a)
+SELECT [xml:] FROM for_xml_path_xml_prefix_tbl FOR XML RAW('r')
+GO
+
+DROP TABLE for_xml_path_xml_prefix_tbl
+GO
+
+SELECT d.[xml:lang] FROM (SELECT 'en' AS [xml:lang]) d FOR XML PATH('r')
+GO
+
 -- RAW and AUTO check column names only when a namespace other than xml is in
--- scope. With no clause, or a clause that declares only xml, T-SQL writes the
--- names as given (it prefixes them with a further xml:, see above)
+-- scope. With no clause, or a clause that declares only xml, the names are not
+-- checked: T-SQL puts a further xml: in front of them and Babelfish writes
+-- them as given. Neither form of xml:, xml::a or xml:a:b is namespace-well-formed
+-- Known difference, BABEL-7391: T-SQL writes xml:xml: here
 SELECT 1 AS [xml:] FOR XML RAW('r')
 GO
 
+-- Known difference, BABEL-7391: T-SQL writes xml:xml:a:b here
 SELECT t.[xml:a:b] FROM (SELECT 1 AS [xml:a:b]) t FOR XML AUTO
 GO
 
+-- Known difference, BABEL-7391: T-SQL writes xml:xml:a:b here
 SELECT 1 AS [xml:a:b] FOR XML RAW('r'), TYPE
 GO
 
+-- Known difference, BABEL-7391: T-SQL returns 1; the TYPE result is not parsed when it is built, and .value() cannot parse it (pre-existing)
+DECLARE @x XML = (SELECT 1 AS [xml:a:b] FOR XML RAW('r'), TYPE)
+SELECT @x.value('(/r/@*)[1]', 'int')
+GO
+
+-- Known difference, BABEL-7391: T-SQL writes xml:xml: here
 WITH XMLNAMESPACES('http://www.w3.org/XML/1998/namespace' AS xml)
 SELECT 1 AS [xml:] FOR XML RAW('r')
 GO
 
+-- Known difference, BABEL-7391: T-SQL writes xml:xml::a here
 WITH XMLNAMESPACES('http://www.w3.org/XML/1998/namespace' AS xml)
 SELECT 1 AS [xml::a] FOR XML RAW('r'), ELEMENTS
 GO
@@ -243,8 +374,14 @@ WITH XMLNAMESPACES('http://www.w3.org/XML/1998/namespace' AS xml)
 SELECT 1 AS [zz:b] FOR XML RAW('r')
 GO
 
+-- Known difference, BABEL-7391: T-SQL raises 6846: with TYPE it checks the prefix even when only xml is declared
+WITH XMLNAMESPACES('http://www.w3.org/XML/1998/namespace' AS xml)
+SELECT (SELECT 1 AS [zz:b] FOR XML RAW('r'), TYPE).value('(/r/@*)[1]', 'int')
+GO
+
 -- With another namespace in scope, RAW and AUTO reject an invalid xml name.
--- T-SQL leaves the position out of this message (" name '...'")
+-- The message starts with a space (" name '...'"): that is T-SQL's own text,
+-- which leaves the position out for a RAW or AUTO column name
 WITH XMLNAMESPACES('urn:a' AS a)
 SELECT 1 AS [xml:] FOR XML RAW('r')
 GO
@@ -258,6 +395,7 @@ SELECT 1 AS [xml:a:b] FROM (SELECT 1 AS c) t FOR XML AUTO
 GO
 
 -- AUTO with TYPE
+-- Known difference, BABEL-7391: T-SQL writes xml:xml:lang here
 SELECT t.id, t.[xml:lang] FROM (SELECT 1 AS id, 'en' AS [xml:lang]) t FOR XML AUTO, TYPE
 GO
 
@@ -266,20 +404,42 @@ SELECT t.id, t.[xml:lang] FROM (SELECT 1 AS id, 'en' AS [xml:lang]) t FOR XML AU
 GO
 
 -- xml declared, RAW and AUTO with TYPE: no xmlns:xml
+-- Known difference, BABEL-7391: T-SQL writes xml:xml:lang here
 WITH XMLNAMESPACES('http://www.w3.org/XML/1998/namespace' AS xml)
 SELECT 'en' AS [xml:lang] FOR XML RAW('r'), TYPE
 GO
 
+-- Known difference, BABEL-7391: T-SQL writes xml:xml:lang here
 WITH XMLNAMESPACES('http://www.w3.org/XML/1998/namespace' AS xml)
 SELECT t.id, t.[xml:lang] FROM (SELECT 1 AS id, 'en' AS [xml:lang]) t FOR XML AUTO, TYPE
 GO
 
+-- Known difference, BABEL-7391: T-SQL writes xml:xml:lang here
 WITH XMLNAMESPACES('http://www.w3.org/XML/1998/namespace' AS xml)
 SELECT 'en' AS [xml:lang] FOR XML RAW('xml:r'), TYPE, ROOT('xml:root')
 GO
 
 WITH XMLNAMESPACES('http://www.w3.org/XML/1998/namespace' AS xml, 'urn:a' AS a)
 SELECT 'en' AS [xml:lang], 1 AS [a:b] FOR XML RAW('r'), TYPE
+GO
+
+-- A variable initializer
+DECLARE @x XML = (SELECT 'en' AS [xml:lang] FOR XML PATH('r'), TYPE)
+SELECT @x
+GO
+
+-- Known difference, BABEL-7391: T-SQL writes xml:xml:lang here
+DECLARE @x XML = (SELECT 'en' AS [xml:lang] FOR XML RAW('r'), TYPE)
+SELECT @x
+GO
+
+-- Known difference, BABEL-7391: T-SQL returns NULL, as its value has xml:xml:lang
+DECLARE @x XML = (SELECT 'en' AS [xml:lang] FOR XML RAW('r'), TYPE)
+SELECT @x.value('(/r/@xml:lang)[1]', 'varchar(10)')
+GO
+
+DECLARE @x XML = (SELECT 1 AS [@xml:] FOR XML PATH('r'), TYPE)
+SELECT @x
 GO
 
 -- _x0078_ml written in the alias is not the xml prefix
@@ -290,6 +450,18 @@ SELECT t.[_x0078_ml:lang] FROM (SELECT 'en' AS [_x0078_ml:lang]) t FOR XML AUTO
 GO
 
 SELECT 'en' AS [@_x0078_ml:lang] FOR XML PATH('r')
+GO
+
+-- In RAW and AUTO the @ is part of the name, so the prefix is @xml
+SELECT 'en' AS [@xml:lang] FOR XML RAW('r')
+GO
+
+SELECT t.[@xml:lang] FROM (SELECT 'en' AS [@xml:lang]) t FOR XML AUTO
+GO
+
+-- Known difference, BABEL-7391: T-SQL raises 6846 for the prefix _x0040_xml; Babelfish skips names with @ (pre-existing)
+WITH XMLNAMESPACES('urn:a' AS a)
+SELECT 'en' AS [@xml:lang] FOR XML RAW('r')
 GO
 
 -- Other names in the xml namespace
@@ -309,6 +481,18 @@ SELECT N'v' AS [@xml:é] FOR XML PATH('r')
 GO
 
 SELECT 'v' AS [xml:a-b.c] FOR XML PATH('r')
+GO
+
+-- A literal _x003A_ in the local part
+-- Known difference, BABEL-7391: T-SQL writes xml:xml:a_x005F_x003A_b; Babelfish decodes the literal _x003A_ (pre-existing)
+SELECT 1 AS [xml:a_x003A_b] FOR XML RAW('r')
+GO
+
+SELECT 1 AS [@xml:a_x003A_b] FOR XML PATH('r')
+GO
+
+-- Known difference, BABEL-7391: T-SQL writes xml:a_x003A_b; Babelfish decodes the literal _x003A_ (pre-existing)
+SELECT 1 AS [xml:a_x003A_b] FOR XML PATH('r')
 GO
 
 -- Mixed case is not the xml prefix

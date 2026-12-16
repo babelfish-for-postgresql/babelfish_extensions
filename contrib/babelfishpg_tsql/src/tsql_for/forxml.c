@@ -298,9 +298,19 @@ xsi_belongs_on_element(bool xsinil, const char *ns_decls, bool ns_has_xsi, bool 
  * keep their raw encoded form, matching T-SQL which preserves whatever the
  * alias encoded to.
  *
- * In RAW and AUTO with no namespace other than 'xml' in scope, T-SQL writes
- * 'xml:local' as 'xml:xml:local'.  That name is not namespace-well-formed (an
- * XML parser, T-SQL's own included, rejects it), so 'xml:local' is written.
+ * In RAW and AUTO, when no namespace other than 'xml' is in scope, T-SQL puts
+ * a further 'xml:' in front of a column name that starts with 'xml:'
+ * ('xml:lang' comes out as 'xml:xml:lang'), but not in front of a RAW row name
+ * or an AUTO table alias.  Babelfish writes the column name as given:
+ *  - for a valid local part ('xml:lang', 'xml:space'), the name as given is
+ *    the namespace-well-formed one.  'xml:xml:lang' has a second colon, so an
+ *    XML parser rejects it: T-SQL's CAST to xml raises 9456, although its own
+ *    FOR XML ... TYPE returns that name without an error.
+ *  - for 'xml:', 'xml::a' and 'xml:a:b', neither form is namespace-well-formed.
+ *    The name is still written as given, so that one rule covers every 'xml'
+ *    name and no further prefix is added to a name that is already invalid.
+ *    With a namespace other than 'xml' in scope, T-SQL and Babelfish both
+ *    reject these names with 6850.
  *
  * Returns the input pointer when no rewrite is needed (no '_x003A_' or empty
  * prefix portion); otherwise returns a freshly palloc'd string.
