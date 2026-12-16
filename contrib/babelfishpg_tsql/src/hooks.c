@@ -1246,9 +1246,9 @@ bbf_get_relation_dbid(Oid relid)
 
 /*
  * Identity checked for one logical database. The ACL check can run as a
- * different identity for every relation (for example the view owner for a
- * relation reached through a view), so the de-duplication key has to carry
- * both the database and the identity.
+ * different identity for every relation (for example the owner of a
+ * PostgreSQL-endpoint view with security_invoker = false), so the
+ * de-duplication key has to carry both the database and the identity.
  */
 typedef struct bbf_db_access_key
 {
@@ -1262,13 +1262,17 @@ typedef struct bbf_db_access_key
  * Return whether the identity the executor used for the relation's ACL check
  * has a usable identity in the logical database identified by dbid.
  *
- * check_as_user is the session login for a directly referenced relation and
- * the view owner's login for a relation reached through a view. It can also
- * still be a database user when that user has no login mapping.
+ * For T-SQL objects check_as_user is always a login here: T-SQL views are
+ * security_invoker, pltsql_ExecutorStart replaces a database user that has a
+ * login with that login, and an ownership chain cannot cross logical
+ * databases because object owners are database-scoped principals.
+ *
+ * Only objects created from the PostgreSQL endpoint (for example a view with
+ * security_invoker = false owned by guest or a database role) can leave a
+ * database principal without a login here. Such an identity is denied.
  */
 static bool
-bbf_identity_has_db_access(Oid check_as_user, int16 dbid,
-					   const char *physical_schema_name)
+bbf_identity_has_db_access(Oid check_as_user, int16 dbid)
 {
 	char	   *db_name;
 	bool		has_access = false;
@@ -1291,42 +1295,7 @@ bbf_identity_has_db_access(Oid check_as_user, int16 dbid,
 			pfree(user);
 		pfree(login_name);
 	}
-	else
-	{
-		Oid			login_oid;
-
-		login_oid = get_login_for_user(check_as_user, physical_schema_name);
-		if (OidIsValid(login_oid))
-		{
-			char	   *login_name = GetUserNameFromId(login_oid, false);
-			char	   *user = get_user_for_login_in_database(db_name,
-												 login_name,
-												 true);
-
-			has_access = (user != NULL);
-			if (user)
-				pfree(user);
-			pfree(login_name);
-		}
-		else
-		{
-			/* A database user without a login mapping, for example guest. */
-			char	   *user_name = GetUserNameFromId(check_as_user, true);
-			char	   *orig_name = NULL;
-
-			if (user_name)
-				orig_name = get_authid_user_ext_original_name(user_name,
-												 db_name,
-												 true);
-			if (orig_name)
-			{
-				has_access = user_has_dbaccess(orig_name, db_name);
-				pfree(orig_name);
-			}
-			if (user_name)
-				pfree(user_name);
-		}
-	}
+	/* Otherwise a database principal without a login: fail closed. */
 
 	pfree(db_name);
 	return has_access;
@@ -1416,8 +1385,6 @@ bbf_check_cross_database_relation(Oid relid, AclMode requiredPerms,
 							  bool ereport_on_violation)
 {
 	int16		dbid = bbf_get_relation_dbid(relid);
-	char	   *nspname;
-	bool		has_access;
 
 	if (!DbidIsValid(dbid) || dbid == get_cur_db_id())
 		return true;
@@ -1429,12 +1396,7 @@ bbf_check_cross_database_relation(Oid relid, AclMode requiredPerms,
 	if (!bbf_public_grants_cover(relid, requiredPerms))
 		return true;
 
-	nspname = get_namespace_name(get_rel_namespace(relid));
-	has_access = bbf_identity_has_db_access(check_as_user, dbid, nspname);
-	if (nspname)
-		pfree(nspname);
-
-	if (!has_access)
+	if (!bbf_identity_has_db_access(check_as_user, dbid))
 	{
 		if (ereport_on_violation)
 			aclcheck_error(ACLCHECK_NO_PRIV,

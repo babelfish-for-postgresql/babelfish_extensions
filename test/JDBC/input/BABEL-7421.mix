@@ -146,7 +146,204 @@ DROP ROLE babel_7421_native
 GO
 
 -- tsql
+-- Procedures, views and functions owned by dbo, guest or a database role do
+-- not carry their owner across a database boundary: object owners belong to
+-- one database, so the access check always uses the session login.
+CREATE DATABASE babel_7421_src
+GO
+CREATE LOGIN babel_7421_chain WITH PASSWORD = '12345678'
+GO
+USE babel_7421_db
+GO
+CREATE SCHEMA babel_7421_gs AUTHORIZATION guest
+GO
+CREATE TABLE babel_7421_gs.public_guest_table (id INT)
+GO
+INSERT INTO babel_7421_gs.public_guest_table VALUES (1)
+GO
+GRANT SELECT ON babel_7421_gs.public_guest_table TO PUBLIC
+GO
+CREATE ROLE babel_7421_role
+GO
+CREATE SCHEMA babel_7421_rs AUTHORIZATION babel_7421_role
+GO
+CREATE TABLE babel_7421_rs.public_role_table (id INT)
+GO
+INSERT INTO babel_7421_rs.public_role_table VALUES (1)
+GO
+GRANT SELECT ON babel_7421_rs.public_role_table TO PUBLIC
+GO
+USE babel_7421_src
+GO
+CREATE USER babel_7421_chain_user FOR LOGIN babel_7421_chain
+GO
+CREATE TABLE dbo.local_public (id INT)
+GO
+INSERT INTO dbo.local_public VALUES (1)
+GO
+GRANT SELECT ON dbo.local_public TO PUBLIC
+GO
+CREATE PROCEDURE dbo.p_dbo AS SELECT id FROM babel_7421_db.dbo.public_table
+GO
+CREATE PROCEDURE dbo.p_local AS SELECT id FROM dbo.local_public
+GO
+CREATE FUNCTION dbo.f_tvf() RETURNS TABLE AS RETURN (SELECT id FROM babel_7421_db.dbo.public_table)
+GO
+CREATE SCHEMA babel_7421_gs AUTHORIZATION guest
+GO
+CREATE PROCEDURE babel_7421_gs.p_guest AS SELECT id FROM babel_7421_db.babel_7421_gs.public_guest_table
+GO
+CREATE VIEW babel_7421_gs.v_guest AS SELECT id FROM babel_7421_db.babel_7421_gs.public_guest_table
+GO
+CREATE ROLE babel_7421_role
+GO
+CREATE SCHEMA babel_7421_rs AUTHORIZATION babel_7421_role
+GO
+CREATE PROCEDURE babel_7421_rs.p_role AS SELECT id FROM babel_7421_db.babel_7421_rs.public_role_table
+GO
+GRANT EXECUTE ON dbo.p_dbo TO babel_7421_chain_user
+GO
+GRANT EXECUTE ON dbo.p_local TO babel_7421_chain_user
+GO
+GRANT EXECUTE ON dbo.f_tvf TO babel_7421_chain_user
+GO
+GRANT EXECUTE ON babel_7421_gs.p_guest TO babel_7421_chain_user
+GO
+GRANT SELECT ON babel_7421_gs.v_guest TO babel_7421_chain_user
+GO
+GRANT EXECUTE ON babel_7421_rs.p_role TO babel_7421_chain_user
+GO
 USE master
+GO
+
+-- psql
+-- Views created on the PG endpoint with security_invoker = false keep their
+-- owner as the checked identity. An owner that is a database principal
+-- without a login is denied; a login owner is checked like a session login.
+CREATE VIEW babel_7421_src_dbo.v_pg_role WITH (security_invoker = false) AS SELECT id FROM babel_7421_db_dbo.public_table
+GO
+ALTER VIEW babel_7421_src_dbo.v_pg_role OWNER TO babel_7421_src_babel_7421_role
+GO
+GRANT SELECT ON babel_7421_src_dbo.v_pg_role TO babel_7421_src_babel_7421_chain_user
+GO
+CREATE VIEW babel_7421_src_dbo.v_pg_guest WITH (security_invoker = false) AS SELECT id FROM babel_7421_db_dbo.public_table
+GO
+ALTER VIEW babel_7421_src_dbo.v_pg_guest OWNER TO babel_7421_src_guest
+GO
+GRANT SELECT ON babel_7421_src_dbo.v_pg_guest TO babel_7421_src_babel_7421_chain_user
+GO
+CREATE VIEW babel_7421_src_dbo.v_pg_mapped WITH (security_invoker = false) AS SELECT id FROM babel_7421_db_dbo.public_table
+GO
+ALTER VIEW babel_7421_src_dbo.v_pg_mapped OWNER TO babel_7421_src_babel_7421_chain_user
+GO
+GRANT SELECT ON babel_7421_src_dbo.v_pg_mapped TO babel_7421_src_babel_7421_chain_user
+GO
+CREATE VIEW babel_7421_src_dbo.v_pg_login WITH (security_invoker = false) AS SELECT id FROM babel_7421_db_dbo.public_table
+GO
+ALTER VIEW babel_7421_src_dbo.v_pg_login OWNER TO babel_7421_owner
+GO
+GRANT SELECT ON babel_7421_src_dbo.v_pg_login TO babel_7421_src_babel_7421_chain_user
+GO
+
+-- tsql user=babel_7421_chain password=12345678
+USE babel_7421_src
+GO
+-- Denied: dbo-owned procedure reading another database.
+EXEC dbo.p_dbo
+GO
+-- Denied: guest-owned procedure reading a guest-owned table.
+EXEC babel_7421_gs.p_guest
+GO
+-- Denied: role-owned procedure reading a role-owned table.
+EXEC babel_7421_rs.p_role
+GO
+-- Denied: guest-owned view.
+SELECT * FROM babel_7421_gs.v_guest
+GO
+-- Denied: inline table-valued function.
+SELECT * FROM dbo.f_tvf()
+GO
+-- Allowed: procedure reading its own database.
+EXEC dbo.p_local
+GO
+-- Denied: PG view owned by a database role.
+SELECT * FROM dbo.v_pg_role
+GO
+-- Denied: PG view owned by guest.
+SELECT * FROM dbo.v_pg_guest
+GO
+-- Denied: PG view owned by a user mapped to this login.
+SELECT * FROM dbo.v_pg_mapped
+GO
+-- Allowed: PG view owned by a login with a user in the target database.
+SELECT * FROM dbo.v_pg_login
+GO
+USE master
+GO
+-- Denied: cross-database EXEC of procedures that read a third database.
+EXEC babel_7421_src.dbo.p_dbo
+GO
+EXEC babel_7421_src.babel_7421_gs.p_guest
+GO
+EXEC babel_7421_src.babel_7421_rs.p_role
+GO
+-- Allowed: cross-database EXEC of a procedure that reads its own database.
+EXEC babel_7421_src.dbo.p_local
+GO
+-- terminate-tsql-conn user=babel_7421_chain password=12345678
+
+-- psql
+DROP VIEW babel_7421_src_dbo.v_pg_role
+GO
+DROP VIEW babel_7421_src_dbo.v_pg_guest
+GO
+DROP VIEW babel_7421_src_dbo.v_pg_mapped
+GO
+DROP VIEW babel_7421_src_dbo.v_pg_login
+GO
+
+-- tsql
+USE babel_7421_src
+GO
+DROP PROCEDURE dbo.p_dbo
+GO
+DROP PROCEDURE dbo.p_local
+GO
+DROP FUNCTION dbo.f_tvf
+GO
+DROP PROCEDURE babel_7421_gs.p_guest
+GO
+DROP VIEW babel_7421_gs.v_guest
+GO
+DROP SCHEMA babel_7421_gs
+GO
+DROP PROCEDURE babel_7421_rs.p_role
+GO
+DROP SCHEMA babel_7421_rs
+GO
+DROP ROLE babel_7421_role
+GO
+DROP TABLE dbo.local_public
+GO
+DROP USER babel_7421_chain_user
+GO
+USE babel_7421_db
+GO
+DROP TABLE babel_7421_gs.public_guest_table
+GO
+DROP SCHEMA babel_7421_gs
+GO
+DROP TABLE babel_7421_rs.public_role_table
+GO
+DROP SCHEMA babel_7421_rs
+GO
+DROP ROLE babel_7421_role
+GO
+USE master
+GO
+DROP DATABASE babel_7421_src
+GO
+DROP LOGIN babel_7421_chain
 GO
 DROP VIEW dbo.babel_7421_chained_view
 GO
