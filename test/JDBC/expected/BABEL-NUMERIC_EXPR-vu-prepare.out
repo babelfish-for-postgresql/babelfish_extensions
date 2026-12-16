@@ -229,4 +229,29 @@ JOIN (
 ON (1=1);
 GO
 
+-- BABEL-6812: objects that use ABS, created before an upgrade
+CREATE VIEW BABEL_6812_V1 AS
+SELECT b, abs(a) AS abs_a, abs(a) * abs(b) AS abs_mul, abs(a) + abs(b) AS abs_add
+FROM BABEL_5454_T7
+GO
+
+CREATE VIEW BABEL_6812_V2 AS
+SELECT b, case when 1=1 then abs(a) else 0 end AS abs_case
+FROM BABEL_5454_T7
+GO
+
+CREATE PROCEDURE BABEL_6812_P1 AS
+SELECT case when 1=1 then abs(a) else 0 end AS abs_case FROM BABEL_5454_T7 ORDER BY b
+GO
+
+CREATE PROCEDURE BABEL_6812_P2 AS
+SELECT sum(case when 1=1 then abs(a) else 0 end) AS abs_sum FROM BABEL_5454_T7
+GO
+
+CREATE FUNCTION BABEL_6812_F1() RETURNS numeric(38,4) AS
+BEGIN
+    RETURN (SELECT sum(case when 1=1 then abs(a) else 0 end) FROM BABEL_5454_T7)
+END
+GO
+
 
