@@ -2623,8 +2623,13 @@ TdsSendTypeFloat8(FmgrInfo *finfo, Datum value, void *vMetaData)
 	return rc;
 }
 
+/*
+ * Sends data as a PLP value. isUtf16 says that data holds UTF-16LE text
+ * (nvarchar(max), xml), which is never split inside a surrogate pair at a
+ * packet boundary.
+ */
 static int
-TdsSendPlpDataHelper(char *data, int len)
+TdsSendPlpDataHelper(char *data, int len, bool isUtf16)
 {
 	int			rc;
 	uint32_t	plpTerminator = PLP_TERMINATOR;
@@ -2661,24 +2666,36 @@ TdsSendPlpDataHelper(char *data, int len)
 				/*
 				 * A shortened chunk carries an even number of bytes, at least
 				 * PLP_MIN_SPLIT_CHUNK_LEN, so that UTF-16 data (nvarchar,
-				 * xml) is never split inside a 2-byte code unit. FreeTDS
-				 * drops the connection when a chunk holds only part of a
-				 * code unit. If the available buffer cannot hold such a
+				 * xml) is never split inside a 2-byte code unit, and a
+				 * shortened chunk of UTF-16 data does not end with a high
+				 * surrogate, so it never ends inside a surrogate pair.
+				 * FreeTDS drops the connection when a chunk holds no whole
+				 * character. If the available buffer cannot hold such a
 				 * chunk, flush it and try again. After a flush the buffer
 				 * has room for a full packet, so the retry always sends data.
 				 */
-				if (availableBufferSpace < (PLP_MIN_SPLIT_CHUNK_LEN + sizeof(uint32_t)))
+				plpChunckLen = 0;
+				if (availableBufferSpace >= (PLP_MIN_SPLIT_CHUNK_LEN + sizeof(uint32_t)))
+				{
+					plpChunckLen = availableBufferSpace - sizeof(uint32_t);
+					plpChunckLen &= ~((uint32_t) 1);
+
+					if (isUtf16)
+					{
+						unsigned char *lastUnit = (unsigned char *) &data[tempOffset + plpChunckLen - 2];
+
+						if (is_utf16_surrogate_first(lastUnit[0] | (lastUnit[1] << 8)))
+							plpChunckLen -= 2;
+					}
+				}
+
+				if (plpChunckLen == 0)
 				{
 					rc = FlushBuffer();
 					if (rc != 0)
 						return rc;
 
 					continue;
-				}
-				else
-				{
-					plpChunckLen = availableBufferSpace - sizeof(uint32_t);
-					plpChunckLen &= ~((uint32_t) 1);
 				}
 			}
 
@@ -2719,7 +2736,7 @@ TdsSendTypeXml(FmgrInfo *finfo, Datum value, void *vMetaData)
 	initStringInfo(&buf);
 	TdsUTF8toUTF16StringInfo(&buf, out, strlen(out));
 
-	rc = TdsSendPlpDataHelper(buf.data, buf.len);
+	rc = TdsSendPlpDataHelper(buf.data, buf.len, true);
 
 	pfree(buf.data);
 
@@ -2778,7 +2795,7 @@ TdsSendTypeVarchar(FmgrInfo *finfo, Datum value, void *vMetaData)
 	{
 		TDSInstrumentation(INSTR_TDS_DATATYPE_VARCHAR_MAX);
 
-		rc = TdsSendPlpDataHelper(destBuf, actualLen);
+		rc = TdsSendPlpDataHelper(destBuf, actualLen, false);
 	}
 
 	pfree(buf);
@@ -2834,7 +2851,7 @@ TdsSendTypeVarbinary(FmgrInfo *finfo, Datum value, void *vMetaData)
 	{
 		TDSInstrumentation(INSTR_TDS_DATATYPE_VARBINARY_MAX);
 
-		rc = TdsSendPlpDataHelper(buf, len);
+		rc = TdsSendPlpDataHelper(buf, len, false);
 	}
 	return rc;
 }
@@ -2973,7 +2990,7 @@ TdsSendTypeNVarchar(FmgrInfo *finfo, Datum value, void *vMetaData)
 	{
 		TDSInstrumentation(INSTR_TDS_DATATYPE_NVARCHAR_MAX);
 
-		rc = TdsSendPlpDataHelper(buf.data, buf.len);
+		rc = TdsSendPlpDataHelper(buf.data, buf.len, true);
 	}
 
 	pfree(buf.data);
@@ -4243,7 +4260,7 @@ TdsSendSpatialHelper(FmgrInfo *finfo, Datum value, void *vMetaData, int TdsInstr
 
     TDSInstrumentation(TdsInstr);
 
-    rc = TdsSendPlpDataHelper(destBuf, actualLen);
+    rc = TdsSendPlpDataHelper(destBuf, actualLen, false);
 
     /* Clean up allocated memory if encoding conversion created a new buffer */
     if (destBuf != buf)

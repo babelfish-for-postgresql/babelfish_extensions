@@ -3643,3 +3643,14 @@ int#!#nvarchar#!#nvarchar
 3000#!#yyy#!#yyz
 ~~END~~
 
+
+-- Test an nvarchar(max) value whose PLP chunk header lands 7 bytes before the
+-- end of a 4096-byte TDS packet, so the 2 data bytes of an even-sized chunk
+-- that fit there hold only the high surrogate of a surrogate pair
+SELECT DATALENGTH(d) AS datalength_d, d FROM OPENQUERY(bbf_server, 'SELECT CAST(REPLICATE(''x'', 4033) AS VARCHAR(8000)) AS p, CAST(N''😀😀'' AS NVARCHAR(MAX)) AS d')
+GO
+~~START~~
+int#!#nvarchar
+8#!#😀😀
+~~END~~
+
