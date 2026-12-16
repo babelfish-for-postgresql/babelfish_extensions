@@ -1,0 +1,8 @@
+DROP PROCEDURE babel_1001_p
+GO
+
+DROP VIEW babel_1001_v
+GO
+
+DROP TABLE babel_1001_t
+GO
