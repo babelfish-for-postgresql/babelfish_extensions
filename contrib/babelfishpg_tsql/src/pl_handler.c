@@ -5581,7 +5581,8 @@ bbf_ProcessUtility(PlannedStmt *pstmt,
 		case T_AlterObjectSchemaStmt:
 			{
 				/*
-				 * Block SET SCHEMA of TSQL functions/procedures from the PG endpoint.
+				 * Block SET SCHEMA of TSQL tables, functions and procedures
+				 * from the PG endpoint.
 				 */
 				if (sql_dialect == SQL_DIALECT_PG && !babelfish_dump_restore && !pltsql_enable_rename_from_pg && !superuser())
 					restrict_alter_object_schema_stmt((AlterObjectSchemaStmt *) parsetree);
