@@ -298,7 +298,7 @@ static std::map<size_t, std::string> local_id_positions;
 /*
  * WITH XMLNAMESPACES context for the current statement.
  *
- * All four fields form a single logical unit: they are populated together by
+ * All fields form a single logical unit: they are populated together by
  * enterAnother_statement / enterWith_expression, cleared together at statement
  * boundaries (clear()), and saved/restored together across a nested statement
  * rewrite cycle (see enterAnother_statement). Keeping them in one struct means
@@ -328,6 +328,11 @@ struct XmlNamespaceContext
 	 * xsi/XSINIL conflict check does not have to re-parse the array literal.
 	 */
 	std::string xsi_declared_uri;
+	/*
+	 * True when WITH XMLNAMESPACES declares a namespace other than 'xml'
+	 * (a prefix or DEFAULT). RAW and AUTO check column names only then.
+	 */
+	bool non_xml_namespace_declared = false;
 
 	void clear()
 	{
@@ -335,6 +340,7 @@ struct XmlNamespaceContext
 		decls_for_forxml.clear();
 		declared_prefixes.clear();
 		xsi_declared_uri.clear();
+		non_xml_namespace_declared = false;
 	}
 };
 static XmlNamespaceContext xmlnamespace_ctx;
@@ -1298,10 +1304,12 @@ build_xmlnamespace_context(
 	 * implicitly, so T-SQL never emits xmlns:xml.
 	 */
 	std::string decls_string;
+	bool non_xml_declared = false;
 	for (auto it = parsed.rbegin(); it != parsed.rend(); ++it)
 	{
 		if (it->first == "xml")
 			continue;
+		non_xml_declared = true;
 		if (!decls_string.empty())
 			decls_string += " ";
 		std::string escaped_uri = xml_escape_attr_value(it->second);
@@ -1314,6 +1322,7 @@ build_xmlnamespace_context(
 	out.array_literal = array_literal;
 	out.decls_for_forxml = decls_string;
 	out.declared_prefixes = seen_prefixes;
+	out.non_xml_namespace_declared = non_xml_declared;
 }
 
 /*
@@ -1892,10 +1901,9 @@ validate_forxml_column_alias_prefixes(TSqlParser::Select_listContext *selectList
 	 * For PATH mode, T-SQL always validates prefixed aliases (and errors when
 	 * the prefix isn't declared) regardless of whether WITH XMLNAMESPACES is
 	 * present. For RAW/AUTO, validation applies when a namespace other than
-	 * 'xml' is declared (decls_for_forxml leaves 'xml' out) or the output is
-	 * TYPE.
+	 * 'xml' is declared or the output is TYPE.
 	 */
-	bool		no_declarations = xmlnamespace_ctx.decls_for_forxml.empty();
+	bool		no_declarations = !xmlnamespace_ctx.non_xml_namespace_declared;
 
 	if (!is_path && !is_type && no_declarations)
 		return;
