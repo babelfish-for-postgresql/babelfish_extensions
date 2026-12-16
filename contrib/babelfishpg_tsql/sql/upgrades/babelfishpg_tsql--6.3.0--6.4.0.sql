@@ -719,9 +719,6 @@ LANGUAGE C VOLATILE PARALLEL RESTRICTED;
 CREATE OR REPLACE FUNCTION sys.rand() RETURNS FLOAT
 AS 'drandom' LANGUAGE INTERNAL STABLE STRICT PARALLEL RESTRICTED;
 
--- True when the schema belongs to the current database (same test as joining
--- babelfish_namespace_ext on nspname with dbid = sys.db_id()).  The support
--- function estimates its selectivity from the MCV list of the schema column.
 CREATE OR REPLACE FUNCTION sys.is_current_db_namespace_support(internal) RETURNS internal
 AS 'babelfishpg_tsql', 'is_current_db_namespace_support'
 LANGUAGE C STRICT;
