@@ -64,7 +64,8 @@ GO
 -- http://www.w3.org/XML/1998/namespace without a declaration and never emits
 -- xmlns:xml, also when WITH XMLNAMESPACES binds it.
 -- A case whose output differs from T-SQL has a "Known difference" line above
--- it. Error texts match T-SQL; Babelfish reports them under its own error code.
+-- it. In the other cases the error texts match T-SQL; Babelfish reports them
+-- under its own error code.
 -- PATH attribute, no WITH XMLNAMESPACES. T-SQL returns <r xml:lang="en"/>
 SELECT 'en' AS [@xml:lang] FOR XML PATH('r')
 GO
@@ -340,9 +341,11 @@ SELECT d.[xml:lang] FROM (SELECT 'en' AS [xml:lang]) d FOR XML PATH('r')
 GO
 
 -- RAW and AUTO check column names only when a namespace other than xml is in
--- scope. With no clause, or a clause that declares only xml, the names are not
--- checked: T-SQL puts a further xml: in front of them and Babelfish writes
--- them as given. Neither form of xml:, xml::a or xml:a:b is namespace-well-formed
+-- scope. With no clause, or a clause that declares only xml, T-SQL raises no
+-- 6850 for these names: it puts a further xml: in front of them and Babelfish
+-- writes them as given. Neither form of xml:, xml::a or xml:a:b is
+-- namespace-well-formed. With TYPE, T-SQL still raises 6846 for an undeclared
+-- prefix (see the marked case below)
 -- Known difference, BABEL-7391: T-SQL writes xml:xml: here
 SELECT 1 AS [xml:] FOR XML RAW('r')
 GO
@@ -484,14 +487,14 @@ SELECT 'v' AS [xml:a-b.c] FOR XML PATH('r')
 GO
 
 -- A literal _x003A_ in the local part
--- Known difference, BABEL-7391: T-SQL writes xml:xml:a_x005F_x003A_b; Babelfish decodes the literal _x003A_ (pre-existing)
+-- Known difference, BABEL-7391: T-SQL writes xml:xml:a_x005F_x003A_b; Babelfish writes xml:a_x005F:b (pre-existing)
 SELECT 1 AS [xml:a_x003A_b] FOR XML RAW('r')
 GO
 
 SELECT 1 AS [@xml:a_x003A_b] FOR XML PATH('r')
 GO
 
--- Known difference, BABEL-7391: T-SQL writes xml:a_x003A_b; Babelfish decodes the literal _x003A_ (pre-existing)
+-- Known difference, BABEL-7391: T-SQL writes xml:a_x003A_b; Babelfish writes xml:a_x005F:b (pre-existing)
 SELECT 1 AS [xml:a_x003A_b] FOR XML PATH('r')
 GO
 
