@@ -1940,6 +1940,16 @@ pltsql_transform_update_qual(ParseState *pstate, UpdateStmt *stmt, Query *query)
 	query->limitOption = LIMIT_OPTION_COUNT;
 
 	handle_returning_qualifiers(query, stmt->returningClause, pstate);
+
+	/* SET is analyzed after RETURNING; show the tables hidden above again */
+	transformReturningClause(pstate, query, stmt->returningClause, EXPR_KIND_RETURNING);
+	stmt->returningClause = NULL;
+	foreach_ptr(ParseNamespaceItem, nsitem, pstate->p_namespace)
+	{
+		if (strcmp(nsitem->p_names->aliasname, "inserted") == 0 ||
+			strcmp(nsitem->p_names->aliasname, "deleted") == 0)
+			nsitem->p_rel_visible = true;
+	}
 	return qual;
 }
 
@@ -2013,7 +2023,7 @@ handle_returning_qualifiers(Query *query, ReturningClause *returningClause, Pars
 	if (returningClause == NULL)
 		return;
 
-	/* DELETE t FROM tbl t: build OLD and NEW from the FROM entry that is the target */
+	/* UPDATE or DELETE t ... FROM tbl t: build OLD and NEW from that FROM entry */
 	if (pstate->p_target_nsitem->p_rtindex != query->resultRelation)
 	{
 		ParseNamespaceItem *nsitem = GetNSItemByRangeTablePosn(pstate, query->resultRelation, 0);
@@ -2026,18 +2036,23 @@ handle_returning_qualifiers(Query *query, ReturningClause *returningClause, Pars
 		pstate->p_target_nsitem = target;
 	}
 
-	/* drop deleted in INSERT, inserted in DELETE, and a name a table already has */
+	/*
+	 * Drop deleted in INSERT and inserted in DELETE.  OUTPUT inserted and
+	 * deleted win over a table of that name, so hide such a table.
+	 */
 	foreach_node(ReturningOption, option, returningClause->options)
 	{
+		ParseNamespaceItem *nsitem;
+
 		if ((command == CMD_INSERT && option->option == RETURNING_OPTION_OLD) ||
-			(command == CMD_DELETE && option->option == RETURNING_OPTION_NEW) ||
-			refnameNamespaceItem(pstate, NULL, option->value, -1, NULL) != NULL)
+			(command == CMD_DELETE && option->option == RETURNING_OPTION_NEW))
 			returningClause->options = foreach_delete_current(returningClause->options, option);
+		else if ((nsitem = refnameNamespaceItem(pstate, NULL, option->value, -1, NULL)) != NULL)
+			nsitem->p_rel_visible = false;
 	}
 
-	/* OUTPUT INTO is analyzed as a CTE; skip it when a table took a name above */
-	if (pstate->p_parent_cte &&
-		list_length(returningClause->options) == (command == CMD_UPDATE ? 2 : 1))
+	/* OUTPUT INTO is analyzed as a CTE */
+	if (pstate->p_parent_cte)
 		output_target_ref_walker((Node *) returningClause->exprs, pstate);
 }
 

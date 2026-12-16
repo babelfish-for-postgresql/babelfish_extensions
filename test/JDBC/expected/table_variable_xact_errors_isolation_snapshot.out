@@ -658,31 +658,15 @@ GO
 
 EXECUTE myproc
 GO
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: missing FROM-clause entry for table "i")~~
-
 
 EXECUTE myproc
 GO
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: missing FROM-clause entry for table "i")~~
-
 
 EXECUTE myproc2
 GO
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: missing FROM-clause entry for table "i")~~
-
 
 EXECUTE myproc2
 GO
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: missing FROM-clause entry for table "i")~~
-
 
 DROP TABLE mytab
 GO

@@ -272,5 +272,101 @@ GO
 DROP TABLE #babel_7414_long;
 GO
 
+-- OUTPUT INTO, NULL and string literals into non-string columns
+CREATE TABLE #babel_7414_lit (i INT, d DATE);
+GO
+
+DELETE FROM #babel_7414_t;
+INSERT INTO #babel_7414_t VALUES (1, NULL, 10), (2, 'a', NULL), (3, 'bb', 30);
+DECLARE @t TABLE (i INT, d DATETIME, n NUMERIC(5,2));
+UPDATE #babel_7414_t SET v = 'u'
+OUTPUT NULL, '20240101', '1.5' INTO @t
+WHERE id = 1;
+INSERT INTO #babel_7414_t
+OUTPUT inserted.id, '2024-02-03', NULL INTO @t
+VALUES (4, 'c', NULL);
+DELETE FROM #babel_7414_t
+OUTPUT '42', NULL, deleted.n INTO @t
+WHERE id = 3;
+SELECT i, d, n FROM @t ORDER BY i;
+UPDATE #babel_7414_t SET v = 'u'
+OUTPUT NULL, '2024-03-04' INTO #babel_7414_lit
+WHERE id = 2;
+SELECT i, d FROM #babel_7414_lit;
+GO
+
+-- OUTPUT INTO with inserted.* and deleted.*
+DELETE FROM #babel_7414_t;
+INSERT INTO #babel_7414_t VALUES (1, NULL, 10), (2, 'a', NULL);
+DECLARE @t TABLE (id INT, v VARCHAR(10), n INT, id2 INT, v2 VARCHAR(10), n2 INT);
+UPDATE #babel_7414_t SET v = 'u'
+OUTPUT inserted.*, deleted.* INTO @t;
+SELECT id, v, n, id2, v2, n2 FROM @t ORDER BY id;
+GO
+
+-- target tables named inserted and deleted
+CREATE TABLE inserted (x INT);
+CREATE TABLE deleted (x INT);
+INSERT INTO deleted VALUES (1);
+GO
+
+INSERT INTO inserted OUTPUT inserted.x VALUES (10);
+GO
+
+DECLARE @t TABLE (x INT);
+INSERT INTO inserted OUTPUT inserted.x INTO @t VALUES (11);
+SELECT x FROM @t;
+GO
+
+UPDATE deleted SET x = x + 1
+OUTPUT deleted.x, inserted.x;
+GO
+
+DECLARE @t TABLE (o INT, n INT);
+UPDATE deleted SET x = x + 1
+OUTPUT deleted.x, inserted.x INTO @t;
+SELECT o, n FROM @t;
+GO
+
+UPDATE inserted SET x = x + 100
+OUTPUT deleted.x, inserted.x
+WHERE x = 10;
+GO
+
+DELETE FROM inserted
+OUTPUT deleted.x
+WHERE x = 110;
+GO
+
+DROP TABLE inserted;
+DROP TABLE deleted;
+GO
+
+-- trigger: UPDATE ... FROM the trigger's inserted table, OUTPUT inserted and deleted
+CREATE TABLE babel_7414_trg_t (id INT, v VARCHAR(10));
+CREATE TABLE babel_7414_trg_log (id INT, o VARCHAR(10), n VARCHAR(10));
+INSERT INTO babel_7414_trg_t VALUES (1, 'a'), (2, 'b');
+GO
+
+CREATE TRIGGER babel_7414_trg ON babel_7414_trg_t AFTER INSERT AS
+BEGIN
+    UPDATE babel_7414_trg_t SET v = 'trg'
+    OUTPUT deleted.id, deleted.v, inserted.v INTO babel_7414_trg_log
+    FROM inserted
+    WHERE inserted.id = babel_7414_trg_t.id;
+END
+GO
+
+INSERT INTO babel_7414_trg_t VALUES (3, 'new');
+SELECT id, o, n FROM babel_7414_trg_log ORDER BY id;
+SELECT id, v FROM babel_7414_trg_t ORDER BY id;
+GO
+
+DROP TRIGGER babel_7414_trg;
+DROP TABLE babel_7414_trg_t;
+DROP TABLE babel_7414_trg_log;
+DROP TABLE #babel_7414_lit;
+GO
+
 DROP PROCEDURE babel_7414_proc;
 GO
