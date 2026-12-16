@@ -590,6 +590,103 @@ relation_attribute_uses_whitelisted_stable(Relation rel, AttrNumber attnum)
 	return expression_uses_whitelisted_stable(expr);
 }
 
+/* Check whether a relation has an affected computed column. */
+static bool
+relation_uses_whitelisted_stable(Relation rel)
+{
+	TupleDesc	tupdesc = RelationGetDescr(rel);
+
+	for (int i = 0; i < tupdesc->natts; i++)
+	{
+		Form_pg_attribute attr = TupleDescAttr(tupdesc, i);
+
+		if (relation_attribute_uses_whitelisted_stable(rel, attr->attnum))
+			return true;
+	}
+
+	return false;
+}
+
+/* Report a SET-option mismatch for DML on an affected relation. */
+pg_noreturn static void
+guc_check_dml_error(const char *cmd)
+{
+	ereport(ERROR,
+			(errcode(ERRCODE_INVALID_OBJECT_DEFINITION),
+			 errmsg("%s failed because the following SET options have incorrect settings: '%s'",
+					cmd, get_mismatched_persisted_gucs()),
+			 errhint("Verify that SET options are correct for use with indexed views and/or indexes on computed columns.")));
+}
+
+/* Check one DML target relation for an affected computed column. */
+static void
+check_dml_target(Oid relid, const char *cmd)
+{
+	Relation	rel;
+	bool		affected;
+
+	rel = relation_open(relid, AccessShareLock);
+	affected = relation_uses_whitelisted_stable(rel);
+	relation_close(rel, AccessShareLock);
+
+	if (affected)
+		guc_check_dml_error(cmd);
+}
+
+/* Validate the SET options used by the TDS bulk-copy execution path. */
+void
+guc_check_bulk_copy(Relation rel)
+{
+	if (sql_dialect != SQL_DIALECT_TSQL || babelfish_dump_restore ||
+		!has_mismatched_set_options())
+		return;
+
+	if (relation_uses_whitelisted_stable(rel))
+		guc_check_dml_error("INSERT");
+}
+
+/*
+ * Validate every DML execution, including cached plans.  Runtime protection
+ * follows the target relation and cannot be disabled by the DDL feature GUC.
+ */
+void
+guc_check_dml(PlannedStmt *pstmt)
+{
+	const char *cmd = NULL;
+	ListCell   *lc;
+
+	if (pstmt == NULL || pstmt->resultRelations == NIL ||
+		!has_mismatched_set_options())
+		return;
+
+	switch (pstmt->commandType)
+	{
+		case CMD_INSERT:
+			cmd = "INSERT";
+			break;
+		case CMD_UPDATE:
+			cmd = "UPDATE";
+			break;
+		case CMD_DELETE:
+			cmd = "DELETE";
+			break;
+		case CMD_MERGE:
+			cmd = "MERGE";
+			break;
+		default:
+			return;
+	}
+
+	foreach(lc, pstmt->resultRelations)
+	{
+		Index		rti = lfirst_int(lc);
+		RangeTblEntry *rte = rt_fetch(rti, pstmt->rtable);
+
+		if (rte->rtekind == RTE_RELATION)
+			check_dml_target(rte->relid, cmd);
+	}
+}
+
 /*
  * Walk a cached query and identify Vars that reference PERSISTED computed
  * columns using whitelisted STABLE functions.  varlevelsup is followed through

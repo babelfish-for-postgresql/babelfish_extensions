@@ -139,6 +139,23 @@ GO
 -- Additional non-null row
 INSERT INTO pcc_concat (a, b) VALUES ('New', 'Row')
 GO
+
+-- DML SET-option validation applies only to whitelisted STABLE columns
+SET CONCAT_NULL_YIELDS_NULL OFF
+GO
+INSERT INTO pcc_concat (a, b) VALUES ('Bad', 'Insert')
+GO
+UPDATE pcc_concat SET a = 'Changed' WHERE id = 1
+GO
+DELETE FROM pcc_concat WHERE id = 3
+GO
+
+-- Tables without affected computed columns remain unchanged
+INSERT INTO pcc_normal VALUES (2, 'no_stable_computed_col')
+GO
+SET CONCAT_NULL_YIELDS_NULL ON
+GO
+
 -- SELECT re-evaluation
 -- SELECT with correct GUCs (uses stored values)
 SELECT id, a, b, c FROM pcc_concat ORDER BY id
@@ -744,6 +761,11 @@ SET CONCAT_NULL_YIELDS_NULL OFF
 GO
 EXEC pcc_cached_proc
 GO
+-- cached DML is also validated at execution time
+CREATE PROCEDURE pcc_cached_ins_proc AS INSERT INTO pcc_cached (id, a, b) VALUES (2, 'Y', NULL)
+GO
+EXEC pcc_cached_ins_proc
+GO
 -- back to defaults: stored value, NULL
 SET CONCAT_NULL_YIELDS_NULL ON
 GO
@@ -758,6 +780,9 @@ SET CONCAT_NULL_YIELDS_NULL OFF
 GO
 -- cached SELECT still re-evaluates: X
 EXEC pcc_cached_proc
+GO
+-- disabling the DDL gate cannot disable runtime protection
+EXEC pcc_cached_ins_proc
 GO
 SELECT id, a, b, c FROM pcc_cached ORDER BY id
 GO
@@ -783,6 +808,8 @@ EXEC pcc_cached_proc
 GO
 
 DROP PROCEDURE pcc_cached_proc
+GO
+DROP PROCEDURE pcc_cached_ins_proc
 GO
 DROP TABLE pcc_cached
 GO
