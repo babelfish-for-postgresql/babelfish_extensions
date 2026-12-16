@@ -1414,6 +1414,17 @@ END;
 $$ LANGUAGE pltsql;
 GRANT EXECUTE ON PROCEDURE sys.sp_procedure_params_100_managed TO PUBLIC;
 
+-- Planner support function for sys.year, sys.month and sys.day.
+-- CREATE OR REPLACE of those functions resets SUPPORT, so repeat the ALTER after it.
+CREATE OR REPLACE FUNCTION sys.babelfish_datepart_support(internal)
+RETURNS internal
+AS 'babelfishpg_tsql', 'datepart_support'
+LANGUAGE C STRICT;
+
+ALTER FUNCTION sys.day(ANYELEMENT) SUPPORT sys.babelfish_datepart_support;
+ALTER FUNCTION sys.month(ANYELEMENT) SUPPORT sys.babelfish_datepart_support;
+ALTER FUNCTION sys.year(ANYELEMENT) SUPPORT sys.babelfish_datepart_support;
+
 -- Drops the temporary procedure used by the upgrade script.
 -- Please have this be one of the last statements executed in this upgrade script.
 DROP PROCEDURE sys.babelfish_drop_deprecated_object(varchar, varchar, varchar, varchar);

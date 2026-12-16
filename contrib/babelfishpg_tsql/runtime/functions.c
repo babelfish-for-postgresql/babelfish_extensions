@@ -1,4 +1,9 @@
 #include "runtime.h"
+#include "nodes/makefuncs.h"
+#include "nodes/nodeFuncs.h"
+#include "nodes/supportnodes.h"
+#include "optimizer/clauses.h"
+#include "optimizer/optimizer.h"
 
 #define TSQL_STAT_GET_ACTIVITY_COLS 26
 #define SP_DATATYPE_INFO_HELPER_COLS 23
@@ -141,6 +146,7 @@ PG_FUNCTION_INFO_V1(datepart_internal_float);
 PG_FUNCTION_INFO_V1(datepart_internal_real);
 PG_FUNCTION_INFO_V1(datepart_internal_money);
 PG_FUNCTION_INFO_V1(datepart_internal_smallmoney);
+PG_FUNCTION_INFO_V1(datepart_support);
 PG_FUNCTION_INFO_V1(replace_special_chars_fts);
 PG_FUNCTION_INFO_V1(isnumeric);
 
@@ -526,6 +532,142 @@ datepart_internal_datetime(PG_FUNCTION_ARGS)
 	return datepart_internal(field, timestamp, (float8)df_tz, false);
 }
 
+/* Types for which datepart_support() rewrites the call. */
+#define DATEPART_SUPPORT_NTYPES 5
+#define DATEPART_SUPPORT_DATETIMEOFFSET 4
+
+static Oid	datepart_support_typoid[DATEPART_SUPPORT_NTYPES];
+static Oid	datepart_support_funcoid[DATEPART_SUPPORT_NTYPES];
+static Oid	datepart_support_tzoffset_funcoid = InvalidOid;
+static bool datepart_support_oids_loaded = false;
+
+/*
+ * Look up, once per backend, the five argument types and the matching
+ * sys.datepart_internal(text, <type>, int4) functions.
+ * Returns false if any of them is missing.
+ */
+static bool
+datepart_support_load_oids(void)
+{
+	static const char *const typname[DATEPART_SUPPORT_NTYPES] =
+	{NULL, "datetime", "datetime2", "smalldatetime", "datetimeoffset"};
+	Oid			typoid[DATEPART_SUPPORT_NTYPES];
+	Oid			funcoid[DATEPART_SUPPORT_NTYPES];
+	Oid			tzoffset_funcoid;
+	Oid			sys_nspoid;
+	Oid			argtypes[3];
+	oidvector  *argvec;
+
+	if (datepart_support_oids_loaded)
+		return true;
+
+	sys_nspoid = get_namespace_oid("sys", true);
+	if (!OidIsValid(sys_nspoid))
+		return false;
+
+	argtypes[0] = TEXTOID;
+	argtypes[2] = INT4OID;
+	for (int i = 0; i < DATEPART_SUPPORT_NTYPES; i++)
+	{
+		if (typname[i] == NULL)
+			typoid[i] = DATEOID;
+		else
+			typoid[i] = (*common_utility_plugin_ptr->lookup_tsql_datatype_oid) (typname[i]);
+		if (!OidIsValid(typoid[i]))
+			return false;
+
+		argtypes[1] = typoid[i];
+		argvec = buildoidvector(argtypes, 3);
+		funcoid[i] = GetSysCacheOid3(PROCNAMEARGSNSP, Anum_pg_proc_oid,
+									 CStringGetDatum("datepart_internal"),
+									 PointerGetDatum(argvec),
+									 ObjectIdGetDatum(sys_nspoid));
+		pfree(argvec);
+		if (!OidIsValid(funcoid[i]))
+			return false;
+	}
+
+	argvec = buildoidvector(&typoid[DATEPART_SUPPORT_DATETIMEOFFSET], 1);
+	tzoffset_funcoid = GetSysCacheOid3(PROCNAMEARGSNSP, Anum_pg_proc_oid,
+									   CStringGetDatum("babelfish_get_datetimeoffset_tzoffset"),
+									   PointerGetDatum(argvec),
+									   ObjectIdGetDatum(sys_nspoid));
+	pfree(argvec);
+	if (!OidIsValid(tzoffset_funcoid))
+		return false;
+
+	memcpy(datepart_support_typoid, typoid, sizeof(typoid));
+	memcpy(datepart_support_funcoid, funcoid, sizeof(funcoid));
+	datepart_support_tzoffset_funcoid = tzoffset_funcoid;
+	datepart_support_oids_loaded = true;
+	return true;
+}
+
+/*
+ * Planner support function for sys.year, sys.month and sys.day.
+ *
+ * If the argument type is exactly date, datetime, datetime2, smalldatetime
+ * or datetimeoffset, replace the call with the sys.datepart_internal() call
+ * that sys.datepart() would make. Any other type, including a domain over
+ * one of these types, is left alone.
+ */
+Datum
+datepart_support(PG_FUNCTION_ARGS)
+{
+	Node	   *rawreq = (Node *) PG_GETARG_POINTER(0);
+	SupportRequestSimplify *req;
+	char	   *part;
+	Node	   *arg;
+	Node	   *tzarg;
+	Oid			argtype;
+	int			i;
+
+	if (!IsA(rawreq, SupportRequestSimplify))
+		PG_RETURN_POINTER(NULL);
+	req = (SupportRequestSimplify *) rawreq;
+
+	if (list_length(req->fcall->args) != 1 || !datepart_support_load_oids())
+		PG_RETURN_POINTER(NULL);
+
+	arg = (Node *) linitial(req->fcall->args);
+	argtype = exprType(arg);
+	for (i = 0; i < DATEPART_SUPPORT_NTYPES; i++)
+	{
+		if (argtype == datepart_support_typoid[i])
+			break;
+	}
+	if (i == DATEPART_SUPPORT_NTYPES)
+		PG_RETURN_POINTER(NULL);
+
+	/* The function name is the datepart name. */
+	part = get_func_name(req->fcall->funcid);
+	if (part == NULL ||
+		(strcmp(part, "year") != 0 && strcmp(part, "month") != 0 && strcmp(part, "day") != 0))
+		PG_RETURN_POINTER(NULL);
+
+	if (i == DATEPART_SUPPORT_DATETIMEOFFSET)
+	{
+		/* The argument is used twice, so it must give the same value twice. */
+		if (contain_volatile_functions(arg) || contain_subplans(arg))
+			PG_RETURN_POINTER(NULL);
+
+		/* babelfish_get_datetimeoffset_tzoffset(arg)::int4 */
+		tzarg = (Node *) makeFuncExpr(datepart_support_tzoffset_funcoid, INT2OID,
+									  list_make1(copyObject(arg)),
+									  InvalidOid, InvalidOid, COERCE_EXPLICIT_CALL);
+		tzarg = (Node *) makeFuncExpr(F_INT4_INT2, INT4OID, list_make1(tzarg),
+									  InvalidOid, InvalidOid, COERCE_EXPLICIT_CAST);
+	}
+	else
+		tzarg = (Node *) makeConst(INT4OID, -1, InvalidOid, sizeof(int32),
+								   Int32GetDatum(0), false, true);
+
+	PG_RETURN_POINTER(makeFuncExpr(datepart_support_funcoid[i], INT4OID,
+								   list_make3(makeConst(TEXTOID, -1, DEFAULT_COLLATION_OID, -1,
+														CStringGetTextDatum(part), false, false),
+											  arg, tzarg),
+								   InvalidOid, DEFAULT_COLLATION_OID, COERCE_EXPLICIT_CALL));
+}
 /*
  * datepart_internal_int takes int and converts it to
  * timestamp and calls datepart_internal 
