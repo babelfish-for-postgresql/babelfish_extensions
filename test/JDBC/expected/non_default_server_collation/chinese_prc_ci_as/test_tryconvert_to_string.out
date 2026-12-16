@@ -5701,7 +5701,6 @@ CREATE TABLE try_convert_computed_integers (
 );
 GO
 
-
 -- Table with Computed Columns for Decimal Types
 CREATE TABLE try_convert_computed_decimals (
     ID INT IDENTITY(1,1),
@@ -5720,7 +5719,6 @@ CREATE TABLE try_convert_computed_decimals (
     MoneyStyle2 AS TRY_CONVERT(VARCHAR(20), MoneyValue, 2) PERSISTED
 );
 GO
-
 
 -- Table with Computed Columns for DateTime Types
 CREATE TABLE try_convert_computed_datetime (
@@ -5800,7 +5798,6 @@ CREATE TABLE try_convert_computed_special (
     SqlVariantToNvarchar AS TRY_CONVERT(NVARCHAR(MAX), SqlVariantValue) PERSISTED
 );
 GO
-
 
 -- Tables with Check Constraints for Integer Types
 CREATE TABLE try_convert_check_integers (
