@@ -1526,9 +1526,12 @@ pltsql_ExecutorStart(QueryDesc *queryDesc, int eflags)
 						/*
 						 * A foreign key check runs as the owner of the table
 						 * it queries (see ri_PerformCheck); checkAsUser stays
-						 * unset for that table.
+						 * unset for that table. Only the foreign key query
+						 * itself is an SPI query run without firing triggers,
+						 * so a query that runs inside it is checked as usual.
 						 */
-						bool is_fk_check = InNoForceRLSOperation() && relOwner == GetUserId();
+						bool is_fk_check = InNoForceRLSOperation() && relOwner == GetUserId() &&
+							(eflags & EXEC_FLAG_SKIP_TRIGGERS) != 0 && queryDesc->dest->mydest == DestSPI;
 
 						if (OidIsValid(perminfo->checkAsUser) && !isTempNamespace(schema_id))
 						{

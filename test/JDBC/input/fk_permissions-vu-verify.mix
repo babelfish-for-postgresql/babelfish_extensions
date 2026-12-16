@@ -193,10 +193,50 @@ INSERT INTO fk_permissions_vu_prepare_c9 VALUES (10, 1)
 INSERT INTO fk_permissions_vu_prepare_p10 VALUES (1), (2)
 INSERT INTO fk_permissions_vu_prepare_c10 VALUES (10, 1)
 GO
+
+-- CHECK function owned by another user reads a table of the child's owner
+CREATE FUNCTION fk_permissions_vu_prepare_s2.f11 (@v INT) RETURNS INT
+AS
+BEGIN
+    RETURN (SELECT CASE WHEN @v < lim THEN 1 ELSE 0 END FROM dbo.fk_permissions_vu_prepare_t9)
+END
+GO
+
+CREATE TABLE fk_permissions_vu_prepare_p11 (pid INT PRIMARY KEY)
+GO
+
+CREATE TABLE fk_permissions_vu_prepare_c11 (cid INT, pid INT CHECK (fk_permissions_vu_prepare_s2.f11(pid) = 1),
+    CONSTRAINT fk_permissions_vu_prepare_fk11 FOREIGN KEY (pid) REFERENCES fk_permissions_vu_prepare_p11 (pid) ON UPDATE CASCADE)
+GO
+
+INSERT INTO fk_permissions_vu_prepare_p11 VALUES (1), (2)
+INSERT INTO fk_permissions_vu_prepare_c11 VALUES (10, 1)
+GO
+
+-- psql
+-- The same with a SQL function: like a foreign key query, its query is run
+-- without firing triggers
+CREATE FUNCTION master_fk_permissions_vu_prepare_s2.f12 (v int) RETURNS int LANGUAGE sql
+AS 'SELECT CASE WHEN v < lim THEN 1 ELSE 0 END FROM master_dbo.fk_permissions_vu_prepare_t9';
+GO
+
+-- tsql
+CREATE TABLE fk_permissions_vu_prepare_p12 (pid INT PRIMARY KEY)
+GO
+
+CREATE TABLE fk_permissions_vu_prepare_c12 (cid INT, pid INT CHECK (fk_permissions_vu_prepare_s2.f12(pid) = 1),
+    CONSTRAINT fk_permissions_vu_prepare_fk12 FOREIGN KEY (pid) REFERENCES fk_permissions_vu_prepare_p12 (pid) ON UPDATE CASCADE)
+GO
+
+INSERT INTO fk_permissions_vu_prepare_p12 VALUES (1), (2)
+INSERT INTO fk_permissions_vu_prepare_c12 VALUES (10, 1)
+GO
 GRANT SELECT, DELETE ON fk_permissions_vu_prepare_p7 TO fk_permissions_vu_prepare_u1
 GRANT SELECT, DELETE ON fk_permissions_vu_prepare_p8 TO fk_permissions_vu_prepare_u1
 GRANT SELECT, UPDATE ON fk_permissions_vu_prepare_p9 TO fk_permissions_vu_prepare_u1
 GRANT SELECT, UPDATE ON fk_permissions_vu_prepare_p10 TO fk_permissions_vu_prepare_u1
+GRANT SELECT, UPDATE ON fk_permissions_vu_prepare_p11 TO fk_permissions_vu_prepare_u1
+GRANT SELECT, UPDATE ON fk_permissions_vu_prepare_p12 TO fk_permissions_vu_prepare_u1
 GO
 
 -- tsql user=fk_permissions_vu_prepare_l1 password=12345678
@@ -225,6 +265,14 @@ GO
 UPDATE fk_permissions_vu_prepare_p10 SET pid = 5 WHERE pid = 1
 GO
 
+-- CHECK function owned by another user reads a table of the child's owner:
+-- checked against the login
+UPDATE fk_permissions_vu_prepare_p11 SET pid = 5 WHERE pid = 1
+GO
+
+UPDATE fk_permissions_vu_prepare_p12 SET pid = 5 WHERE pid = 1
+GO
+
 -- tsql
 SELECT cid, pid FROM fk_permissions_vu_prepare_c6 ORDER BY cid
 GO
@@ -237,4 +285,10 @@ GO
 SELECT cid, pid FROM fk_permissions_vu_prepare_c9
 GO
 SELECT cid, pid FROM fk_permissions_vu_prepare_c10
+GO
+
+SELECT cid, pid FROM fk_permissions_vu_prepare_c11
+GO
+
+SELECT cid, pid FROM fk_permissions_vu_prepare_c12
 GO
