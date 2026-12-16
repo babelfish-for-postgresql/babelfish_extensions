@@ -1,0 +1,66 @@
+-- Routine bodies stored by a version that took clauses CREATE now
+-- rejects, put back the way a dump restore (and so an upgrade) puts them
+-- back: with dump_restore on and check_function_bodies off.
+-- psql
+set babelfishpg_tsql.dump_restore = on;
+go
+set check_function_bodies = off;
+go
+
+-- An empty prefix, [] and "": restores, rejected when called
+CREATE PROCEDURE master_dbo.forxml_ns_stored_p1() LANGUAGE pltsql AS '{"version_num": "1", "typmod_array": [], "original_probin": ""}', $$WITH XMLNAMESPACES('urn:a' AS []) SELECT 1 AS a FOR XML RAW;$$;
+go
+ALTER PROCEDURE master_dbo.forxml_ns_stored_p1() OWNER TO master_dbo;
+go
+CREATE PROCEDURE master_dbo.forxml_ns_stored_p2() LANGUAGE pltsql AS '{"version_num": "1", "typmod_array": [], "original_probin": ""}', $$WITH XMLNAMESPACES('urn:a' AS "") SELECT 1 AS a FOR XML RAW;$$;
+go
+ALTER PROCEDURE master_dbo.forxml_ns_stored_p2() OWNER TO master_dbo;
+go
+
+-- Next to a prefixed declaration, in PATH mode
+CREATE PROCEDURE master_dbo.forxml_ns_stored_p3() LANGUAGE pltsql AS '{"version_num": "1", "typmod_array": [], "original_probin": ""}', $$WITH XMLNAMESPACES('urn:b' AS p, 'urn:a' AS []) SELECT 1 AS [p:x], 2 AS y FOR XML PATH('r');$$;
+go
+ALTER PROCEDURE master_dbo.forxml_ns_stored_p3() OWNER TO master_dbo;
+go
+
+-- With a DEFAULT as well
+CREATE PROCEDURE master_dbo.forxml_ns_stored_p4() LANGUAGE pltsql AS '{"version_num": "1", "typmod_array": [], "original_probin": ""}', $$WITH XMLNAMESPACES(DEFAULT 'urn:x', 'urn:a' AS []) SELECT 1 AS a FOR XML RAW;$$;
+go
+ALTER PROCEDURE master_dbo.forxml_ns_stored_p4() OWNER TO master_dbo;
+go
+
+-- In a branch that never runs: the call is still rejected
+CREATE PROCEDURE master_dbo.forxml_ns_stored_p5() LANGUAGE pltsql AS '{"version_num": "1", "typmod_array": [], "original_probin": ""}', $$IF 1 = 0 WITH XMLNAMESPACES('urn:a' AS []) SELECT 1 AS a FOR XML RAW; SELECT 'p5 ran';$$;
+go
+ALTER PROCEDURE master_dbo.forxml_ns_stored_p5() OWNER TO master_dbo;
+go
+
+-- With an XML method
+CREATE PROCEDURE master_dbo.forxml_ns_stored_p6() LANGUAGE pltsql AS '{"version_num": "1", "typmod_array": [], "original_probin": ""}', $$WITH XMLNAMESPACES('urn:a' AS []) SELECT CAST('<r xmlns="urn:a"><c>7</c></r>' AS XML).exist('/r/c');$$;
+go
+ALTER PROCEDURE master_dbo.forxml_ns_stored_p6() OWNER TO master_dbo;
+go
+
+-- An inline table-valued function body is compiled at restore, and must
+-- restore
+CREATE FUNCTION master_dbo.forxml_ns_stored_f1() RETURNS TABLE(x sys.ntext) LANGUAGE pltsql AS '{"version_num": "1", "typmod_array": ["-1"], "original_probin": ""}', $$return (WITH XMLNAMESPACES('urn:a' AS []) SELECT 1 AS a FOR XML RAW)$$;
+go
+ALTER FUNCTION master_dbo.forxml_ns_stored_f1() OWNER TO master_dbo;
+go
+
+-- A whitespace-only URI is kept at restore and rejected when called
+CREATE PROCEDURE master_dbo.forxml_ns_stored_p7() LANGUAGE pltsql AS '{"version_num": "1", "typmod_array": [], "original_probin": ""}', $$WITH XMLNAMESPACES('   ' AS p) SELECT 1 AS a FOR XML RAW;$$;
+go
+ALTER PROCEDURE master_dbo.forxml_ns_stored_p7() OWNER TO master_dbo;
+go
+
+-- An undeclared column prefix with TYPE, in a branch that never runs
+CREATE PROCEDURE master_dbo.forxml_ns_stored_p8() LANGUAGE pltsql AS '{"version_num": "1", "typmod_array": [], "original_probin": ""}', $$IF 1 = 0 SELECT 1 AS [q:a] FOR XML RAW, TYPE; SELECT 'p8 ran';$$;
+go
+ALTER PROCEDURE master_dbo.forxml_ns_stored_p8() OWNER TO master_dbo;
+go
+
+reset check_function_bodies;
+go
+reset babelfishpg_tsql.dump_restore;
+go

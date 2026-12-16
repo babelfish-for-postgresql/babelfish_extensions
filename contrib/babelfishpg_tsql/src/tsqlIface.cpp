@@ -1043,9 +1043,9 @@ xml_escape_attr_value(const std::string &in)
  * check.
  *
  * Rejects an empty URI (after the xs:anyURI whitespace collapse), a URI with a
- * character XML does not allow (both only when the body is checked, see
- * below, except a literally empty URI, which is always rejected), an empty
- * prefix, a prefix that is not a valid
+ * character XML does not allow and an empty prefix (these three except during
+ * a restore, see below; a literally empty URI is always rejected, except with
+ * an empty prefix during a restore), a prefix that is not a valid
  * XML NCName, a duplicate prefix or a second DEFAULT, the reserved 'xmlns'
  * prefix, and 'xml' bound to any URI other than the xml namespace URI (or that
  * URI bound to any other prefix).
@@ -1069,7 +1069,8 @@ build_xmlnamespace_context(
 	 * XML does not allow, which T-SQL rejects at CREATE. A restore (and so a
 	 * major version upgrade) keeps such a URI as written, so the database
 	 * restores; anything that compiles the T-SQL again, a call of the
-	 * stored routine included, gets the error.
+	 * stored routine included, gets the error. An empty prefix is treated
+	 * the same way.
 	 */
 	bool		restoring = babelfish_dump_restore;
 	std::set<std::string> seen_prefixes;
@@ -1099,6 +1100,26 @@ build_xmlnamespace_context(
 		}
 		uri = collapse_uri_whitespace(written);
 
+		/*
+		 * [] and "" strip to an empty prefix, which the NCName loop below
+		 * would let through. A restore keeps it as written, with no further
+		 * checks on the declaration, so the database restores; the outputs
+		 * then hold it as a DEFAULT (with a DEFAULT as well, twice), which
+		 * is never run during a restore. A call compiles the body again and
+		 * gets the error.
+		 */
+		if (!is_default && prefix.empty())
+		{
+			if (!restoring)
+				throw PGErrorWrapperException(ERROR, ERRCODE_SYNTAX_ERROR,
+					"An object or column name is missing or empty. For SELECT INTO "
+					"statements, verify each column has a name. For other statements, "
+					"look for empty alias names. Aliases defined as \"\" or [] are not "
+					"allowed. Change the alias to a valid name.", 0, 0);
+			parsed.emplace_back(prefix, written);
+			continue;
+		}
+
 		if (is_default)
 		{
 			/* Only one DEFAULT declaration is allowed */
@@ -1115,17 +1136,6 @@ build_xmlnamespace_context(
 		}
 		else
 		{
-			/*
-			 * [] and "" strip to an empty prefix, which the NCName loop below
-			 * would let through and both outputs would then treat as DEFAULT.
-			 */
-			if (prefix.empty())
-				throw PGErrorWrapperException(ERROR, ERRCODE_SYNTAX_ERROR,
-					"An object or column name is missing or empty. For SELECT INTO "
-					"statements, verify each column has a name. For other statements, "
-					"look for empty alias names. Aliases defined as \"\" or [] are not "
-					"allowed. Change the alias to a valid name.", 0, 0);
-
 			/* The prefix must be a valid XML NCName.
 			 *
 			 * NameStartChar: '_' | letter | non-ASCII byte (permissive proxy
