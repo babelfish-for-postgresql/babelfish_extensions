@@ -4089,6 +4089,14 @@ pltsql_store_view_definition(const char *queryString, ObjectAddress address)
 	if (sql_dialect != SQL_DIALECT_TSQL)
 		return;
 
+	/*
+	 * Skip the scratch view of sp_describe_first_result_set: it lives in the
+	 * session's temporary namespace and is dropped before the call returns.
+	 */
+	if (sp_describe_first_result_set_inprogress &&
+		isAnyTempNamespace(get_rel_namespace(address.objectId)))
+		return;
+
 	/* Skip if it is for sysdatabases while creating logical database */
 	if (strcmp(CREATE_LOGICAL_DATABASE, queryString) == 0)
 		return;
