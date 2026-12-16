@@ -26,6 +26,9 @@ public class JDBCCrossDialect {
     HashMap<String, Connection> tsqlConnectionMap = new HashMap<>();
     HashMap<String, Connection> psqlConnectionMap = new HashMap<>();
 
+    // The connection the test run shares across files, which must stay open
+    Connection sharedConnection;
+
     String newUser = null;
     String newPassword = null;
     String newDatabase = null;
@@ -34,6 +37,7 @@ public class JDBCCrossDialect {
     String newPort = null;
 
     JDBCCrossDialect (Connection connection) {
+        sharedConnection = connection;
 
         // Add already established connection to appropriate hash map
         if (JDBCDriver.equalsIgnoreCase("sqlserver"))
@@ -163,20 +167,15 @@ public class JDBCCrossDialect {
 
     void closeConnectionsUtil (HashMap<String, Connection> connectionMap, BufferedWriter bw, Logger logger) {
         boolean needSkipFirst = (majorVersion > 16) || (majorVersion == 16 && minorVersion >= 6) ? true : false;
-        Iterator<Map.Entry<String, Connection>> iterator = connectionMap.entrySet().iterator();
 
-        while (iterator.hasNext()) {
-            Map.Entry<String, Connection> entry = iterator.next();
-            Connection connection = entry.getValue();
-            if (!needSkipFirst) {
-                try {
-                    connection.close();
-                } catch (SQLException e) {
-                    handleSQLExceptionWithFile(e, bw, logger);
-                }
-            }
-            else {
-                needSkipFirst = false;
+        for (Connection connection : connectionMap.values()) {
+            if (needSkipFirst && connection == sharedConnection)
+                continue;
+
+            try {
+                connection.close();
+            } catch (SQLException e) {
+                handleSQLExceptionWithFile(e, bw, logger);
             }
         }
     }
