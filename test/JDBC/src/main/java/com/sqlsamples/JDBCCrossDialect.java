@@ -192,18 +192,18 @@ public class JDBCCrossDialect {
         if (newPort == null)
             newPort = tsql_port;
 
-        if (tsqlConnectionMap.containsKey(newUser + newPassword + newDatabase + newPort)) {
-            Connection connection = tsqlConnectionMap.get(newUser + newPassword + newDatabase + newPort);
-            if (connection != null) {
-                try {
-                    connection.close();
-                } catch (SQLException e) {
-                    handleSQLExceptionWithFile(e, bw, logger);
-                }
-            }
+        // reset even when the key is missing (e.g. that login failed), so the
+        // terminate line's user and port do not leak into the next directive
+        String key = newUser + newPassword + newDatabase + newPort;
+        resetConnectionAttributes();
 
-            tsqlConnectionMap.remove(newUser + newPassword + newDatabase + newPort);
-            resetConnectionAttributes();
+        Connection connection = tsqlConnectionMap.remove(key);
+        if (connection != null) {
+            try {
+                connection.close();
+            } catch (SQLException e) {
+                handleSQLExceptionWithFile(e, bw, logger);
+            }
         }
     }
 
@@ -213,18 +213,18 @@ public class JDBCCrossDialect {
         if (newPort == null)
             newPort = psql_port;
 
-        if (psqlConnectionMap.containsKey(newUser + newPassword + newPhysicalDatabase + searchPath + newPort)) {
-            Connection connection = psqlConnectionMap.get(newUser + newPassword + newPhysicalDatabase + searchPath + newPort);
-            if (connection != null) {
-                try {
-                    connection.close();
-                } catch (SQLException e) {
-                    handleSQLExceptionWithFile(e, bw, logger);
-                }
-            }
+        // same key as getPsqlConnection; reset even when the key is missing,
+        // otherwise the psql port leaks into the next -- tsql connection
+        String key = newUser + newPassword + newPhysicalDatabase + searchPath + newPort;
+        resetConnectionAttributes();
 
-            psqlConnectionMap.remove(newUser + newPassword + newDatabase + newPort);
-            resetConnectionAttributes();
+        Connection connection = psqlConnectionMap.remove(key);
+        if (connection != null) {
+            try {
+                connection.close();
+            } catch (SQLException e) {
+                handleSQLExceptionWithFile(e, bw, logger);
+            }
         }
     }
 }
