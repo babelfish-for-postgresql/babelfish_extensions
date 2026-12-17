@@ -292,9 +292,7 @@ int			pltsql_schema_mapping;
 int			pltsql_extra_errors;
 bool		pltsql_debug_parser = false;
 char	   *identity_insert_string;
-bool		output_update_transformation = false;
 bool		output_into_insert_transformation = false;
-char	   *update_delete_target_alias = NULL;
 int			pltsql_trigger_depth = 0;
 
 PLExecStateCallStack *exec_state_call_stack = NULL;

@@ -25,7 +25,7 @@
 #include "pltsql.h"
 #include "tsql_analyze.h"
 
-static RangeVar *find_matching_table(RangeVar *target, Node *tblref);
+static RangeVar *find_matching_table(RangeVar *target, Node *tblref, bool exposed_only);
 
 /*
  * If a table alias is used when specifying the target table, we need to refer to the
@@ -48,22 +48,26 @@ pltsql_get_target_table(RangeVar *orig_target, List *fromClause)
 	/*
 	 * For each table reference in fromClause, check if the table name or
 	 * table alias name matches the target table. If yes, we'll return the
-	 * table reference.
+	 * table reference. A table under another alias is not exposed by its
+	 * name, so it is only used when nothing else matches.
 	 */
-	foreach(lc, fromClause)
+	for (int pass = 0; pass < 2; pass++)
 	{
-		Node	   *n = lfirst(lc);
-		RangeVar   *rv = find_matching_table(orig_target, n);
+		foreach(lc, fromClause)
+		{
+			Node	   *n = lfirst(lc);
+			RangeVar   *rv = find_matching_table(orig_target, n, pass == 0);
 
-		if (rv)
-			return rv;
+			if (rv)
+				return rv;
+		}
 	}
 
 	return NULL;
 }
 
 static RangeVar *
-find_matching_table(RangeVar *target, Node *tblref)
+find_matching_table(RangeVar *target, Node *tblref, bool exposed_only)
 {
 	/*
 	 * If the table refenrence is a JoinExpr, recursively check the join
@@ -74,10 +78,10 @@ find_matching_table(RangeVar *target, Node *tblref)
 		JoinExpr   *je = (JoinExpr *) tblref;
 		RangeVar   *rv = NULL;
 
-		rv = find_matching_table(target, (Node *) je->larg);
+		rv = find_matching_table(target, (Node *) je->larg, exposed_only);
 
 		if (!rv)
-			rv = find_matching_table(target, (Node *) je->rarg);
+			rv = find_matching_table(target, (Node *) je->rarg, exposed_only);
 
 		return rv;
 	}
@@ -91,7 +95,8 @@ find_matching_table(RangeVar *target, Node *tblref)
 	{
 		RangeVar   *rv = (RangeVar *) tblref;
 
-		if (pg_strcasecmp(target->relname, rv->relname) == 0)
+		if (pg_strcasecmp(target->relname, rv->relname) == 0 &&
+			!(exposed_only && rv->alias && pg_strcasecmp(target->relname, rv->alias->aliasname) != 0))
 		{
 			if (target->schemaname &&
 				(!rv->schemaname || pg_strcasecmp(target->schemaname, rv->schemaname) != 0))
@@ -123,21 +128,34 @@ find_matching_table(RangeVar *target, Node *tblref)
 	return NULL;
 }
 
+/*
+ * UPDATE or DELETE t ... FROM tbl t: the FROM entry of the target becomes the
+ * result relation. Pick the entry with the target's alias, so that a self
+ * join modifies the right one.
+ */
 void
-pltsql_update_query_result_relation(Query *qry, Relation target_rel, List *rtable)
+pltsql_update_query_result_relation(Query *qry, ParseState *pstate)
 {
-	Oid			target_relid = RelationGetRelid(target_rel);
+	Oid			target_relid = RelationGetRelid(pstate->p_target_relation);
+	char	   *target_alias = pstate->p_target_nsitem->p_names->aliasname;
+	int			rtindex = 0;
 
-	for (int i = 0; i < list_length(rtable); i++)
+	for (int i = 0; i < list_length(pstate->p_rtable); i++)
 	{
-		RangeTblEntry *rte = (RangeTblEntry *) list_nth(rtable, i);
+		RangeTblEntry *rte = (RangeTblEntry *) list_nth(pstate->p_rtable, i);
 
-		if (rte->relid == target_relid && rte->rtekind != RTE_NAMEDTUPLESTORE)
+		if (rte->relid != target_relid || rte->rtekind == RTE_NAMEDTUPLESTORE)
+			continue;
+		if (rtindex == 0)
+			rtindex = i + 1;
+		if (strcmp(rte->eref->aliasname, target_alias) == 0)
 		{
-			qry->resultRelation = i + 1;
-			return;
+			rtindex = i + 1;
+			break;
 		}
 	}
+	if (rtindex != 0)
+		qry->resultRelation = rtindex;
 }
 
 void
