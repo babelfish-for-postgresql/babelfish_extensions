@@ -624,6 +624,38 @@ WITH XMLNAMESPACES('urn:a' AS a)
 SELECT [xml:t].a FROM for_xml_path_xml_prefix_alias_tbl AS [xml:t] FOR XML AUTO
 GO
 
+-- With TYPE and no namespace other than xml, the alias is not checked
+-- Known difference, BABEL-7391: T-SQL raises 9459 (undeclared prefix) parsing the TYPE result; Babelfish does not parse it (pre-existing)
+SELECT [zz:t].a FROM for_xml_path_xml_prefix_alias_tbl AS [zz:t] FOR XML AUTO, TYPE
+GO
+
+-- Known difference, BABEL-7391: T-SQL raises 9459 (undeclared prefix) parsing the TYPE result; Babelfish does not parse it (pre-existing)
+WITH XMLNAMESPACES('http://www.w3.org/XML/1998/namespace' AS xml)
+SELECT [zz:t].a FROM for_xml_path_xml_prefix_alias_tbl AS [zz:t] FOR XML AUTO, TYPE
+GO
+
+-- Known difference, BABEL-7391: T-SQL raises 9456 (multiple colons) parsing the TYPE result; Babelfish does not parse it (pre-existing)
+SELECT [xml:a:b].a FROM for_xml_path_xml_prefix_alias_tbl AS [xml:a:b] FOR XML AUTO, TYPE
+GO
+
+-- DEFAULT is a namespace other than xml: 6846, same as T-SQL
+WITH XMLNAMESPACES(DEFAULT 'urn:d')
+SELECT [zz:t].a FROM for_xml_path_xml_prefix_alias_tbl AS [zz:t] FOR XML AUTO, TYPE
+GO
+
+-- A column already named xml:xml:lang
+-- Known difference, BABEL-7391: T-SQL writes xml:xml:xml:lang
+SELECT 'en' AS [xml:xml:lang] FOR XML RAW('r')
+GO
+
+-- Known difference, BABEL-7391: T-SQL writes xml:xml:xml:lang
+SELECT 'en' AS [xml:xml:lang] FOR XML RAW('r'), TYPE
+GO
+
+WITH XMLNAMESPACES('urn:a' AS a)
+SELECT 'en' AS [xml:xml:lang] FOR XML RAW('r')
+GO
+
 WITH XMLNAMESPACES('urn:a' AS a)
 SELECT [xml:a:b].a FROM (SELECT 1 AS a) [xml:a:b] FOR XML AUTO
 GO

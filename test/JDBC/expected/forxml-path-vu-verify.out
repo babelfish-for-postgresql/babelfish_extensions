@@ -1326,6 +1326,71 @@ ntext
 ~~END~~
 
 
+-- With TYPE and no namespace other than xml, the alias is not checked
+-- Known difference, BABEL-7391: T-SQL raises 9459 (undeclared prefix) parsing the TYPE result; Babelfish does not parse it (pre-existing)
+SELECT [zz:t].a FROM for_xml_path_xml_prefix_alias_tbl AS [zz:t] FOR XML AUTO, TYPE
+GO
+~~START~~
+xml
+<zz:t a="1"/>
+~~END~~
+
+
+-- Known difference, BABEL-7391: T-SQL raises 9459 (undeclared prefix) parsing the TYPE result; Babelfish does not parse it (pre-existing)
+WITH XMLNAMESPACES('http://www.w3.org/XML/1998/namespace' AS xml)
+SELECT [zz:t].a FROM for_xml_path_xml_prefix_alias_tbl AS [zz:t] FOR XML AUTO, TYPE
+GO
+~~START~~
+xml
+<zz:t a="1"/>
+~~END~~
+
+
+-- Known difference, BABEL-7391: T-SQL raises 9456 (multiple colons) parsing the TYPE result; Babelfish does not parse it (pre-existing)
+SELECT [xml:a:b].a FROM for_xml_path_xml_prefix_alias_tbl AS [xml:a:b] FOR XML AUTO, TYPE
+GO
+~~START~~
+xml
+<xml:a:b a="1"/>
+~~END~~
+
+
+-- DEFAULT is a namespace other than xml: 6846, same as T-SQL
+WITH XMLNAMESPACES(DEFAULT 'urn:d')
+SELECT [zz:t].a FROM for_xml_path_xml_prefix_alias_tbl AS [zz:t] FOR XML AUTO, TYPE
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: XML name space prefix 'zz' declaration is missing for FOR XML table name 'zz:t'.)~~
+
+
+-- A column already named xml:xml:lang
+-- Known difference, BABEL-7391: T-SQL writes xml:xml:xml:lang
+SELECT 'en' AS [xml:xml:lang] FOR XML RAW('r')
+GO
+~~START~~
+ntext
+<r xml:xml:lang="en"/>
+~~END~~
+
+
+-- Known difference, BABEL-7391: T-SQL writes xml:xml:xml:lang
+SELECT 'en' AS [xml:xml:lang] FOR XML RAW('r'), TYPE
+GO
+~~START~~
+xml
+<r xml:xml:lang="en"/>
+~~END~~
+
+
+WITH XMLNAMESPACES('urn:a' AS a)
+SELECT 'en' AS [xml:xml:lang] FOR XML RAW('r')
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message:  name 'xml:xml:lang' contains an invalid XML identifier as required by FOR XML; ':'(0x003A) is the first character at fault.)~~
+
+
 WITH XMLNAMESPACES('urn:a' AS a)
 SELECT [xml:a:b].a FROM (SELECT 1 AS a) [xml:a:b] FOR XML AUTO
 GO
