@@ -2585,6 +2585,18 @@ CREATE OR REPLACE FUNCTION sys.db_id() RETURNS SMALLINT
 AS 'babelfishpg_tsql', 'babelfish_db_id'
 LANGUAGE C PARALLEL SAFE STABLE;
 
+-- True when the schema belongs to the current database (same test as joining
+-- babelfish_namespace_ext on nspname with dbid = sys.db_id()).  The support
+-- function estimates its selectivity from the MCV list of the schema column.
+CREATE OR REPLACE FUNCTION sys.is_current_db_namespace_support(internal) RETURNS internal
+AS 'babelfishpg_tsql', 'is_current_db_namespace_support'
+LANGUAGE C STRICT;
+
+CREATE OR REPLACE FUNCTION sys.is_current_db_namespace(oid) RETURNS boolean
+AS 'babelfishpg_tsql', 'is_current_db_namespace'
+LANGUAGE C STABLE STRICT PARALLEL SAFE
+SUPPORT sys.is_current_db_namespace_support;
+
 CREATE OR REPLACE FUNCTION sys.db_name(int) RETURNS sys.nvarchar(128)
 AS 'babelfishpg_tsql', 'babelfish_db_name'
 LANGUAGE C PARALLEL SAFE IMMUTABLE;
