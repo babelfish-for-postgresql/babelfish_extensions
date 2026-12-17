@@ -1240,11 +1240,8 @@ OUTPUT deleted.no_o_id, inserted.no_o_id
 WHERE top_with_output_tbl.no_w_id = 'foo'
 Update on top_with_output_tbl
   ->  Limit
-        ->  Nested Loop
-              ->  Seq Scan on top_with_output_tbl
-                    Filter: (no_w_id = 'foo'::"varchar")
-              ->  Tid Scan on top_with_output_tbl deleted
-                    TID Cond: (top_with_output_tbl.ctid = ctid)
+        ->  Seq Scan on top_with_output_tbl
+              Filter: (no_w_id = 'foo'::"varchar")
 ~~END~~
 
 ~~START~~
