@@ -344,8 +344,7 @@ GO
 -- scope. With no clause, or a clause that declares only xml, T-SQL raises no
 -- 6850 for these names: it puts a further xml: in front of them and Babelfish
 -- writes them as given. Neither form of xml:, xml::a or xml:a:b is
--- namespace-well-formed. With TYPE, T-SQL still raises 6846 for an undeclared
--- prefix (see the marked case below)
+-- namespace-well-formed. With TYPE, an undeclared prefix still raises 6846
 -- Known difference, BABEL-7391: T-SQL writes xml:xml: here
 SELECT 1 AS [xml:] FOR XML RAW('r')
 GO
@@ -377,7 +376,6 @@ WITH XMLNAMESPACES('http://www.w3.org/XML/1998/namespace' AS xml)
 SELECT 1 AS [zz:b] FOR XML RAW('r')
 GO
 
--- Known difference, BABEL-7391: T-SQL raises 6846: with TYPE it checks the prefix even when only xml is declared
 WITH XMLNAMESPACES('http://www.w3.org/XML/1998/namespace' AS xml)
 SELECT (SELECT 1 AS [zz:b] FOR XML RAW('r'), TYPE).value('(/r/@*)[1]', 'int')
 GO
@@ -521,4 +519,117 @@ GO
 -- xmlns is reserved
 WITH XMLNAMESPACES('urn:x' AS xmlns)
 SELECT 1 AS a FOR XML RAW('r')
+GO
+
+-- RAW and AUTO with TYPE check an undeclared prefix (6846) whatever the
+-- clause, but leave xml names unchecked
+SELECT 1 AS [zz:b] FOR XML RAW('r'), TYPE
+GO
+
+WITH XMLNAMESPACES('http://www.w3.org/XML/1998/namespace' AS xml)
+SELECT 1 AS [zz:b] FOR XML RAW('r'), TYPE
+GO
+
+WITH XMLNAMESPACES('http://www.w3.org/XML/1998/namespace' AS xml)
+SELECT 1 AS [a:] FOR XML RAW('r'), TYPE
+GO
+
+WITH XMLNAMESPACES('http://www.w3.org/XML/1998/namespace' AS xml)
+SELECT 1 AS [zz:b] FROM (SELECT 1 AS c) t FOR XML AUTO, TYPE
+GO
+
+SELECT (SELECT 1 AS [zz:b] FOR XML RAW('r'), TYPE) AS c
+GO
+
+DECLARE @x XML = (SELECT 1 AS [zz:b] FOR XML RAW('r'), TYPE)
+SELECT @x
+GO
+
+SELECT 1 AS [zz:b] FOR XML RAW('r')
+GO
+
+-- Known difference, BABEL-7391: T-SQL writes xml:xml: here
+SELECT 1 AS [xml:] FOR XML RAW('r'), TYPE
+GO
+
+SELECT 'en' AS [XML:lang] FOR XML RAW('r'), TYPE
+GO
+
+-- AUTO table aliases are checked like column names when a namespace other
+-- than xml is declared, also for an empty result and when a procedure runs
+CREATE TABLE for_xml_path_xml_prefix_alias_tbl (a INT)
+GO
+
+INSERT INTO for_xml_path_xml_prefix_alias_tbl VALUES (1)
+GO
+
+WITH XMLNAMESPACES('urn:a' AS a)
+SELECT [xml:a:b].a FROM for_xml_path_xml_prefix_alias_tbl AS [xml:a:b] FOR XML AUTO
+GO
+
+WITH XMLNAMESPACES('urn:a' AS a)
+SELECT [xml:].a FROM for_xml_path_xml_prefix_alias_tbl AS [xml:] FOR XML AUTO, TYPE
+GO
+
+WITH XMLNAMESPACES(DEFAULT 'urn:d')
+SELECT [xml::a].a FROM for_xml_path_xml_prefix_alias_tbl AS [xml::a] FOR XML AUTO, ELEMENTS
+GO
+
+WITH XMLNAMESPACES('urn:a' AS a)
+SELECT [zz:t].a FROM for_xml_path_xml_prefix_alias_tbl AS [zz:t] FOR XML AUTO
+GO
+
+WITH XMLNAMESPACES(DEFAULT 'urn:d')
+SELECT [a:t].a FROM for_xml_path_xml_prefix_alias_tbl AS [a:t] FOR XML AUTO
+GO
+
+WITH XMLNAMESPACES('urn:a' AS a)
+SELECT [a:t].a FROM for_xml_path_xml_prefix_alias_tbl AS [a:t] FOR XML AUTO
+GO
+
+WITH XMLNAMESPACES('urn:a' AS a)
+SELECT [xml:t].a FROM for_xml_path_xml_prefix_alias_tbl AS [xml:t] FOR XML AUTO
+GO
+
+WITH XMLNAMESPACES('urn:a' AS a)
+SELECT [xml:a:b].a FROM (SELECT 1 AS a) [xml:a:b] FOR XML AUTO
+GO
+
+WITH XMLNAMESPACES('urn:a' AS a)
+SELECT p.a, [zz:k].a FROM for_xml_path_xml_prefix_alias_tbl p
+JOIN for_xml_path_xml_prefix_alias_tbl [zz:k] ON [zz:k].a = p.a FOR XML AUTO
+GO
+
+WITH XMLNAMESPACES('http://www.w3.org/XML/1998/namespace' AS xml)
+SELECT [zz:t].a FROM for_xml_path_xml_prefix_alias_tbl AS [zz:t] FOR XML AUTO
+GO
+
+SELECT [xml:a:b].a FROM for_xml_path_xml_prefix_alias_tbl AS [xml:a:b] FOR XML AUTO
+GO
+
+-- Known difference, BABEL-7391: T-SQL keeps the alias case and raises 6846 for the prefix XML; Babelfish lowercases table aliases (pre-existing)
+WITH XMLNAMESPACES('urn:a' AS a)
+SELECT [XML:lang].a FROM for_xml_path_xml_prefix_alias_tbl AS [XML:lang] FOR XML AUTO
+GO
+
+-- Known difference, BABEL-7391: T-SQL writes XML:lang; Babelfish lowercases table aliases (pre-existing)
+SELECT [XML:lang].a FROM for_xml_path_xml_prefix_alias_tbl AS [XML:lang] FOR XML AUTO
+GO
+
+WITH XMLNAMESPACES('urn:a' AS a)
+SELECT [zz:t].a FROM for_xml_path_xml_prefix_alias_tbl AS [zz:t] WHERE 1 = 0 FOR XML AUTO
+GO
+
+CREATE PROCEDURE for_xml_path_xml_prefix_alias_proc AS
+WITH XMLNAMESPACES('urn:a' AS a)
+SELECT [zz:t].a FROM for_xml_path_xml_prefix_alias_tbl AS [zz:t] FOR XML AUTO
+GO
+
+EXEC for_xml_path_xml_prefix_alias_proc
+GO
+
+DROP PROCEDURE for_xml_path_xml_prefix_alias_proc
+GO
+
+DROP TABLE for_xml_path_xml_prefix_alias_tbl
 GO

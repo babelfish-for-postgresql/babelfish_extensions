@@ -219,6 +219,46 @@ ns_decls_has_prefix(const char *ns_decls, const char *prefix)
 }
 
 /*
+ * Check the prefix of a FOR XML AUTO table alias (or table name).  T-SQL
+ * checks it like a column name, and only when a namespace other than 'xml' is
+ * declared, which is when ns_decls is non-empty: an 'xml' alias with an empty
+ * local part or a further colon raises 6850, and any other undeclared prefix
+ * raises 6846.  Called from processAutoColumns at parse analysis, so the error
+ * comes also for an empty result, and at EXEC for a procedure.
+ */
+void
+tsql_forxml_check_auto_table_alias(const char *alias, const char *ns_decls)
+{
+	const char *colon;
+	const char *local;
+	char	   *prefix;
+
+	if (alias == NULL || ns_decls == NULL || ns_decls[0] == '\0')
+		return;
+	colon = strchr(alias, ':');
+	if (colon == NULL || colon == alias)
+		return;
+
+	local = colon + 1;
+	prefix = pnstrdup(alias, colon - alias);
+	if (strcmp(prefix, "xml") == 0)
+	{
+		if (local[0] == '\0' || strchr(local, ':') != NULL)
+			ereport(ERROR,
+					(errcode(ERRCODE_SYNTAX_ERROR),
+					 errmsg(" name '%s' contains an invalid XML identifier as "
+							"required by FOR XML; ':'(0x003A) is the first "
+							"character at fault.", alias)));
+	}
+	else if (!ns_decls_has_prefix(ns_decls, prefix))
+		ereport(ERROR,
+				(errcode(ERRCODE_SYNTAX_ERROR),
+				 errmsg("XML name space prefix '%s' declaration is missing for "
+						"FOR XML table name '%s'.", prefix, alias)));
+	pfree(prefix);
+}
+
+/*
  * Returns true when ns_decls (a string built by build_xmlnamespace_context)
  * already includes a binding for the xsi prefix to the XMLSchema-instance URI.
  *

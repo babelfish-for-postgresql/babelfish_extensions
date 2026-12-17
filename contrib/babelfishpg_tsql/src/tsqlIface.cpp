@@ -1897,6 +1897,9 @@ static void
 validate_forxml_column_alias_prefixes(TSqlParser::Select_listContext *selectList, bool is_path,
 									  bool is_type = false)
 {
+	bool		is_path = forCtx->PATH() != nullptr;
+	bool		undeclared_only = false;
+
 	/*
 	 * For PATH mode, T-SQL always validates prefixed aliases (and errors when
 	 * the prefix isn't declared) regardless of whether WITH XMLNAMESPACES is
