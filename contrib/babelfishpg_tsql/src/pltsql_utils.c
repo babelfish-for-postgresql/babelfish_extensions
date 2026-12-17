@@ -9,6 +9,7 @@
 #include "catalog/pg_type.h"
 #include "catalog/pg_trigger.h"
 #include "catalog/pg_constraint.h"
+#include "commands/tablecmds.h"
 #include "funcapi.h"
 #include "parser/parser.h"		/* only needed for GUC variables */
 #include "parser/parse_type.h"
@@ -3625,27 +3626,61 @@ restrict_rename_stmt(RenameStmt *rename_stmt)
 }
 
 /*
- * Blocks SET SCHEMA of TSQL functions/procedures from the PG endpoint.
+ * Blocks SET SCHEMA of TSQL tables, functions and procedures from the PG
+ * endpoint.
  */
 void
 restrict_alter_object_schema_stmt(AlterObjectSchemaStmt *altschstmt)
 {
-	Oid				schema_oid;
-	char		   *schema_name;
-	Relation		relation = NULL;
-	ObjectAddress	address;
+	Oid			schema_oid;
+	char	   *schema_name;
+	char	   *object_name;
 
-	if (altschstmt->objectType != OBJECT_PROCEDURE &&
-		altschstmt->objectType != OBJECT_FUNCTION &&
-		altschstmt->objectType != OBJECT_ROUTINE)
+	if (altschstmt->objectType == OBJECT_TABLE)
+	{
+		Oid			relid;
+
+		/*
+		 * Take the lock ALTER TABLE takes, after its ownership check, so that
+		 * the relation checked here cannot be dropped or moved before it
+		 * runs. A missing table is reported here, as for routines; with IF
+		 * EXISTS it is left for ALTER TABLE to skip with its notice.
+		 */
+		relid = RangeVarGetRelidExtended(altschstmt->relation, AccessExclusiveLock,
+										 altschstmt->missing_ok ? RVR_MISSING_OK : 0,
+										 RangeVarCallbackOwnsRelation,
+										 NULL);
+		if (!OidIsValid(relid))
+			return;
+
+		schema_oid = get_rel_namespace(relid);
+		object_name = altschstmt->relation->relname;
+
+		/*
+		 * Qualify the name with the schema found here, so that ALTER TABLE
+		 * resolves it to the same relation rather than to one created since
+		 * in an earlier schema on search_path.
+		 */
+		altschstmt->relation->schemaname = get_namespace_name(schema_oid);
+	}
+	else if (altschstmt->objectType == OBJECT_PROCEDURE ||
+			 altschstmt->objectType == OBJECT_FUNCTION ||
+			 altschstmt->objectType == OBJECT_ROUTINE)
+	{
+		Relation	relation = NULL;
+		ObjectAddress address;
+
+		address = get_object_address(altschstmt->objectType, altschstmt->object,
+									 &relation, AccessShareLock, false);
+
+		schema_oid = get_object_namespace(&address);
+		if (relation)
+			RelationClose(relation);
+
+		object_name = NameListToString(((ObjectWithArgs *) altschstmt->object)->objname);
+	}
+	else
 		return;
-
-	address = get_object_address(altschstmt->objectType, altschstmt->object,
-								 &relation, AccessShareLock, false);
-
-	schema_oid = get_object_namespace(&address);
-	if (relation)
-		RelationClose(relation);
 
 	if (!OidIsValid(schema_oid))
 		return;
@@ -3661,7 +3696,7 @@ restrict_alter_object_schema_stmt(AlterObjectSchemaStmt *altschstmt)
 		ereport(ERROR,
 				(errcode(ERRCODE_FEATURE_NOT_SUPPORTED),
 				 errmsg("ALTER .. SET SCHEMA .. is blocked in PG dialect on TSQL object \"%s\" from schema \"%s\".",
-						NameListToString(((ObjectWithArgs *) altschstmt->object)->objname), schema_name)));
+						object_name, schema_name)));
 	}
 	pfree(schema_name);
 
@@ -3676,7 +3711,7 @@ restrict_alter_object_schema_stmt(AlterObjectSchemaStmt *altschstmt)
 		ereport(ERROR,
 				(errcode(ERRCODE_FEATURE_NOT_SUPPORTED),
 				 errmsg("ALTER .. SET SCHEMA .. is blocked in PG dialect on object \"%s\" to TSQL schema \"%s\".",
-						NameListToString(((ObjectWithArgs *) altschstmt->object)->objname), schema_name)));
+						object_name, schema_name)));
 	}
 }
 

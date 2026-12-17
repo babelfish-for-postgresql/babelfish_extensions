@@ -261,6 +261,7 @@ openjson
 orderby
 object_id_index_conflict
 routines_definition
+routines_type_and_names
 rowcount
 schema_resolution_func
 schema_resolution_proc
@@ -711,5 +712,6 @@ sp_helpdb-upgrade
 sysdatabases-wrapper-deps
 sys-rand
 alter-table-alter-column-collate
+babel_collation_latin1_general_bin_ks_ws
 uuidv7
 GROUPING_ID

@@ -719,17 +719,27 @@ LANGUAGE C VOLATILE PARALLEL RESTRICTED;
 CREATE OR REPLACE FUNCTION sys.rand() RETURNS FLOAT
 AS 'drandom' LANGUAGE INTERNAL STABLE STRICT PARALLEL RESTRICTED;
 
+CREATE OR REPLACE FUNCTION sys.is_current_db_namespace_support(internal) RETURNS internal
+AS 'babelfishpg_tsql', 'is_current_db_namespace_support'
+LANGUAGE C STRICT;
+
+CREATE OR REPLACE FUNCTION sys.is_current_db_namespace(oid) RETURNS boolean
+AS 'babelfishpg_tsql', 'is_current_db_namespace'
+LANGUAGE C STABLE STRICT PARALLEL SAFE
+SUPPORT sys.is_current_db_namespace_support;
+
+
 /*
  *ISC routines view
  */
 CREATE OR REPLACE VIEW information_schema_tsql.routines AS
-    SELECT CAST(nc.dbname AS sys.nvarchar(128)) AS "SPECIFIC_CATALOG",
-           CAST(ext.orig_name AS sys.nvarchar(128)) AS "SPECIFIC_SCHEMA",
+    SELECT CAST((SELECT COALESCE(db.orig_name, CAST(db.name AS sys.NVARCHAR(128))) FROM sys.babelfish_sysdatabases db WHERE db.dbid = sys.db_id()) AS sys.nvarchar(128)) AS "SPECIFIC_CATALOG",
+           CAST(sch.orig_name AS sys.nvarchar(128)) AS "SPECIFIC_SCHEMA",
            CAST(coalesce(f.orig_name, p.proname::sys.nvarchar(128)) AS sys.nvarchar(128)) AS "SPECIFIC_NAME",
-           CAST(nc.dbname AS sys.nvarchar(128)) AS "ROUTINE_CATALOG",
-           CAST(ext.orig_name AS sys.nvarchar(128)) AS "ROUTINE_SCHEMA",
+           CAST((SELECT COALESCE(db.orig_name, CAST(db.name AS sys.NVARCHAR(128))) FROM sys.babelfish_sysdatabases db WHERE db.dbid = sys.db_id()) AS sys.nvarchar(128)) AS "ROUTINE_CATALOG",
+           CAST(sch.orig_name AS sys.nvarchar(128)) AS "ROUTINE_SCHEMA",
            CAST(coalesce(f.orig_name, p.proname::sys.nvarchar(128)) AS sys.nvarchar(128)) AS "ROUTINE_NAME",
-           CAST(CASE p.prokind WHEN 'f' THEN 'FUNCTION' WHEN 'p' THEN 'PROCEDURE' END
+           CAST(rt.routine_type
            	 AS sys.nvarchar(20)) AS "ROUTINE_TYPE",
            CAST(NULL AS sys.nvarchar(128)) AS "MODULE_CATALOG",
            CAST(NULL AS sys.nvarchar(128)) AS "MODULE_SCHEMA",
@@ -798,10 +808,13 @@ CREATE OR REPLACE VIEW information_schema_tsql.routines AS
             CAST(NULL AS sys.datetime) AS "CREATED",
             CAST(NULL AS sys.datetime) AS "LAST_ALTERED"
 
-       FROM sys.pg_namespace_ext nc LEFT JOIN sys.babelfish_namespace_ext ext ON nc.nspname = ext.nspname,
-            pg_proc p inner join sys.schemas sch on sch.schema_id = p.pronamespace
-		LEFT JOIN sys.babelfish_function_ext f ON p.proname = f.funcname AND sch.schema_id::regnamespace::name = f.nspname
-			AND sys.babelfish_get_pltsql_function_signature(p.oid) = f.funcsignature COLLATE "C",
+       FROM pg_proc p
+		LEFT JOIN pg_catalog.pg_namespace nsp ON nsp.oid = p.pronamespace
+		LEFT JOIN LATERAL (SELECT ext.orig_name FROM sys.babelfish_namespace_ext ext WHERE ext.nspname = nsp.nspname OFFSET 0) sch ON true
+		LEFT JOIN sys.babelfish_function_ext f ON p.proname = f.funcname AND p.pronamespace::regnamespace::name = f.nspname
+			AND sys.babelfish_get_pltsql_function_signature(p.oid) = f.funcsignature COLLATE "C"
+		LEFT JOIN (VALUES ('f'::"char", 'FUNCTION'::text), ('p'::"char", 'PROCEDURE'::text)) AS rt(prokind, routine_type)
+			ON rt.prokind = p.prokind,
             pg_language l,
             pg_type t LEFT JOIN pg_collation co ON t.typcollation = co.oid,
             sys.translate_pg_type_to_tsql(t.oid) AS tsql_type_name,
@@ -809,23 +822,14 @@ CREATE OR REPLACE VIEW information_schema_tsql.routines AS
 	    sys.is_table_type(t.typrelid) as is_tbl_type
 
        WHERE
-            (case p.prokind 
-	       when 'p' then true 
-	       when 'a' then false
-               else 
-    	           (case format_type(p.prorettype, null) 
-	   	      when 'trigger' then false 
-	   	      else true 
-   		    end) 
-            end)  
-            AND (NOT pg_is_other_temp_schema(nc.oid))
+            sys.is_current_db_namespace(p.pronamespace)
+            AND p.prokind <> 'a'
+            AND (p.prokind = 'p' OR p.prorettype <> 'pg_catalog.trigger'::regtype)
             AND has_function_privilege(p.oid, 'EXECUTE')
             AND (pg_has_role(t.typowner, 'USAGE')
             OR has_type_privilege(t.oid, 'USAGE'))
-            AND ext.dbid = sys.db_id()
 	    AND p.prolang = l.oid
             AND p.prorettype = t.oid
-            AND p.pronamespace = nc.oid
 	    /*
 	     * Exclude shipped routines that live in user-visible schemas. This is the same
 	     * list sys.all_objects uses to compute is_ms_shipped for pg_proc rows, but
@@ -1142,14 +1146,19 @@ LEFT JOIN pg_class c2 ON const2.conrelid = c2.oid AND const2.contype IN ('p', 'u
 
 GRANT SELECT ON sys.sp_fkeys_view TO PUBLIC;
 
--- Versioned Latin1_General_100 collations, translated like the unversioned Latin1_General names
+-- Latin1_General_100, Latin1_General_BIN and Latin1_General_CI_AS_KS_WS collations,
+-- translated like the other Latin1_General names
+-- (latin1_general_ci_as_ks_ws maps to bbf_unicode_cp1_ci_as, which ignores kana type and width,
+-- so its description says kanatype-insensitive, width-insensitive)
 INSERT INTO sys.babelfish_helpcollation (name, description)
 SELECT v.name, v.description
 FROM (VALUES
     (N'latin1_general_100_ci_ai', N'Virtual, default locale, code page 1252, case-insensitive, accent-insensitive, kanatype-insensitive, width-insensitive'),
     (N'latin1_general_100_ci_as', N'Virtual, default locale, code page 1252, case-insensitive, accent-sensitive, kanatype-insensitive, width-insensitive'),
     (N'latin1_general_100_cs_ai', N'Virtual, default locale, code page 1252, case-sensitive, accent-insensitive, kanatype-insensitive, width-insensitive'),
-    (N'latin1_general_100_cs_as', N'Virtual, default locale, code page 1252, case-sensitive, accent-sensitive, kanatype-insensitive, width-insensitive')
+    (N'latin1_general_100_cs_as', N'Virtual, default locale, code page 1252, case-sensitive, accent-sensitive, kanatype-insensitive, width-insensitive'),
+    (N'latin1_general_bin', N'Virtual, Unicode-General, case-sensitive, accent-sensitive, kanatype-insensitive, width-insensitive'),
+    (N'latin1_general_ci_as_ks_ws', N'Virtual, default locale, code page 1252, case-insensitive, accent-sensitive, kanatype-insensitive, width-insensitive')
 ) AS v(name, description)
 WHERE NOT EXISTS (SELECT 1 FROM sys.babelfish_helpcollation h WHERE h.name = v.name);
 

@@ -1401,7 +1401,6 @@ tsql_UpdateStmt: opt_with_clause UPDATE opt_top_clause relation_expr_opt_alias
 				{
 					UpdateStmt *n = makeNode(UpdateStmt);
 					SelectLimit *top_stmt = (SelectLimit *)$3;
-					tsql_reset_update_delete_globals();
 					n->withClause = $1;
 					n->limitCount = top_stmt->limitCount;
 					tsql_check_top_percent_support(top_stmt, "UPDATE", @3, yyscanner);
@@ -1421,25 +1420,13 @@ tsql_UpdateStmt: opt_with_clause UPDATE opt_top_clause relation_expr_opt_alias
 				where_or_current_clause
 					{
 						UpdateStmt *n = makeNode(UpdateStmt);
-						tsql_reset_update_delete_globals();
+						SelectLimit *top_stmt = (SelectLimit *)$3;
+						n->limitCount = top_stmt->limitCount;
+						tsql_check_top_percent_support(top_stmt, "UPDATE", @3, yyscanner);
 						n->relation = $4;
-						tsql_update_delete_stmt_from_clause_alias(n->relation, $9);
 						n->targetList = $7;
-						if ($9 != NULL && IsA(linitial($9), JoinExpr))
-						{
-							n = (UpdateStmt*)tsql_update_delete_stmt_with_join(
-												(Node*)n, $9, $10, $3, $4,
-												yyscanner);
-						}
-						else
-						{
-							SelectLimit *top_stmt = (SelectLimit *)$3;
-							n->limitCount = top_stmt->limitCount;
-							tsql_check_top_percent_support(top_stmt, "UPDATE", @3, yyscanner);
-							n->fromClause = $9;
-							n->whereClause = $10;
-						}
-						tsql_check_update_output_transformation(((ReturningClause *)$8)->exprs);
+						n->fromClause = $9;
+						n->whereClause = $10;
 						n->returningClause = (ReturningClause *) $8;
 						n->withClause = $1;
 						$$ = (Node *)n;
@@ -2591,7 +2578,7 @@ tsql_output_clause:
 				TSQL_OUTPUT tsql_output_target_list
 					{
 						ReturningClause *n = makeNode(ReturningClause);
-						n->options = NIL;
+						n->options = tsql_output_returning_options();
 						n->exprs = $2;
 						$$ = (Node *) n;
 					}
@@ -3806,7 +3793,6 @@ tsql_DeleteStmt: opt_with_clause DELETE_P opt_top_clause opt_from relation_expr_
 				{
 					DeleteStmt *n = makeNode(DeleteStmt);
 					SelectLimit *top_stmt = (SelectLimit *)$3;
-					tsql_reset_update_delete_globals();
 					n->relation = $5;
 					n->limitCount = top_stmt->limitCount;
 					tsql_check_top_percent_support(top_stmt, "DELETE", @3, yyscanner);
