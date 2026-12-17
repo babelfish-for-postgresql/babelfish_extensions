@@ -2915,6 +2915,48 @@ get_resolved_expr_type(Node *expr)
 	return expr_type;
 }
 
+static Bitmapset *coalesce_bare_null_args = NULL;
+static int	coalesce_bare_null_nargs = -1;
+
+/*
+ * Records which ISNULL/COALESCE arguments are bare NULL literals, before type
+ * resolution makes them indistinguishable from typed NULLs.
+ */
+static void
+record_coalesce_bare_null_args(List *exprs)
+{
+	MemoryContext oldcxt;
+	ListCell   *lc;
+	int			i = 0;
+
+	bms_free(coalesce_bare_null_args);
+	coalesce_bare_null_args = NULL;
+
+	oldcxt = MemoryContextSwitchTo(TopMemoryContext);
+	foreach(lc, exprs)
+	{
+		Node	   *e = (Node *) lfirst(lc);
+
+		if (IsA(e, Const) && ((Const *) e)->constisnull &&
+			exprType(e) == UNKNOWNOID)
+			coalesce_bare_null_args = bms_add_member(coalesce_bare_null_args, i);
+		i++;
+	}
+	MemoryContextSwitchTo(oldcxt);
+	coalesce_bare_null_nargs = list_length(exprs);
+}
+
+/*
+ * Returns true if argument argno of the most recently resolved ISNULL/COALESCE
+ * with nargs arguments was a bare NULL literal.
+ */
+bool
+tsql_coalesce_arg_is_bare_null(int nargs, int argno)
+{
+	return nargs == coalesce_bare_null_nargs &&
+		bms_is_member(argno, coalesce_bare_null_args);
+}
+
 /* 
  * Handles special cases for finding a type when two or more need to be merged
  * Splits handling between cases with setops and values, and for ISNULL
@@ -2933,9 +2975,15 @@ tsql_select_common_type_for_special(ParseState *pstate, List *exprs, const char 
 	len = strlen(context);
 	
 	if (len == 6 && strncmp(context, "ISNULL", 6) == 0)
+	{
+		record_coalesce_bare_null_args(exprs);
 		return select_common_type_for_isnull(pstate, exprs);
+	}
 	else if(len == 13 && strncmp(context, "TSQL_COALESCE", 13) == 0)
+	{
+		record_coalesce_bare_null_args(exprs);
 		return select_common_type_for_coalesce_function(pstate, exprs);
+	}
 	else if ((len == 5 && strncmp(context, "UNION", 5) == 0) || 
             (len == 9 && strncmp(context, "INTERSECT", 9) == 0) ||
             (len == 6 && strncmp(context, "EXCEPT", 6) == 0) ||

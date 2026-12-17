@@ -9585,6 +9585,177 @@ tsql_set_typmod_op_expr(ParseState *pstate, Node *OpExp, Node *lexpr, Node* rexp
 		return OpExp;
 }
 
+/*
+ * Returns true if the given base type is a fixed length character type
+ * (CHAR or NCHAR).
+ */
+static bool
+tsql_is_fixed_char_type(Oid basetype)
+{
+	return basetype == BPCHAROID ||
+		(*common_utility_plugin_ptr->is_tsql_bpchar_datatype) (basetype) ||
+		(*common_utility_plugin_ptr->is_tsql_nchar_datatype) (basetype);
+}
+
+/*
+ * Returns the typmod of an ISNULL/COALESCE argument, looking through implicit
+ * casts added by type resolution, and sets argtype to the base type of the
+ * expression the typmod was taken from.
+ */
+static int32
+tsql_coalesce_arg_typmod(Node *arg, Oid *argtype)
+{
+	Node	   *node = arg;
+	int32		typmod = exprTypmod(node);
+
+	while (typmod < 0 &&
+		   TypeCategory(getBaseType(exprType(node))) == TYPCATEGORY_STRING)
+	{
+		Node	   *inner;
+
+		if (IsA(node, CoerceToDomain) &&
+			((CoerceToDomain *) node)->coercionformat == COERCE_IMPLICIT_CAST)
+			inner = (Node *) ((CoerceToDomain *) node)->arg;
+		else if (IsA(node, RelabelType) &&
+				 ((RelabelType *) node)->relabelformat == COERCE_IMPLICIT_CAST)
+			inner = (Node *) ((RelabelType *) node)->arg;
+		else if (IsA(node, FuncExpr) &&
+				 ((FuncExpr *) node)->funcformat == COERCE_IMPLICIT_CAST &&
+				 ((FuncExpr *) node)->args != NIL)
+			inner = linitial(((FuncExpr *) node)->args);
+		else
+			break;
+
+		if (TypeCategory(getBaseType(exprType(inner))) != TYPCATEGORY_STRING)
+			break;
+		node = inner;
+		typmod = exprTypmod(node);
+	}
+	*argtype = getBaseType(exprType(node));
+	return typmod;
+}
+
+/*
+ * Coerces every argument of the CoalesceExpr to the given typmod so the
+ * values are truncated or padded to the result length.
+ */
+static void
+tsql_coerce_coalesce_args(ParseState *pstate, CoalesceExpr *cexpr, int32 typmod)
+{
+	List	   *newargs = NIL;
+	ListCell   *lc;
+
+	foreach(lc, cexpr->args)
+	{
+		Node	   *arg = (Node *) lfirst(lc);
+		Node	   *newarg = NULL;
+
+		if (exprTypmod(arg) != typmod)
+			newarg = coerce_to_target_type(pstate, arg, exprType(arg),
+										   cexpr->coalescetype, typmod,
+										   COERCION_EXPLICIT,
+										   COERCE_IMPLICIT_CAST,
+										   exprLocation(arg));
+		newargs = lappend(newargs, newarg ? newarg : arg);
+	}
+	cexpr->args = newargs;
+}
+
+/*
+ * For VARCHAR/NVARCHAR results with MAX or unknown length, relabels every
+ * argument to typmod -1 so that constant folding cannot narrow the result to
+ * the length of a remaining argument.
+ */
+static void
+tsql_relabel_coalesce_args_max(CoalesceExpr *cexpr)
+{
+	Oid			basetype = getBaseType(cexpr->coalescetype);
+	List	   *newargs = NIL;
+	ListCell   *lc;
+
+	if (!(*common_utility_plugin_ptr->is_tsql_varchar_datatype) (basetype) &&
+		!(*common_utility_plugin_ptr->is_tsql_nvarchar_datatype) (basetype))
+		return;
+
+	foreach(lc, cexpr->args)
+	{
+		Node	   *arg = (Node *) lfirst(lc);
+
+		if (exprTypmod(arg) >= 0)
+			arg = (Node *) makeRelabelType((Expr *) arg, exprType(arg), -1,
+										   exprCollation(arg), COERCE_IMPLICIT_CAST);
+		newargs = lappend(newargs, arg);
+	}
+	cexpr->args = newargs;
+}
+
+/*
+ * ISNULL takes the length of the first argument, or of the second argument
+ * when the first one is a bare NULL, and converts both arguments to it.
+ */
+static Node*
+tsql_set_typmod_isnull(ParseState *pstate, CoalesceExpr *cexpr)
+{
+	int32		typmod;
+
+	if (list_length(cexpr->args) != 2)
+		return (Node *) cexpr;
+
+	typmod = exprTypmod(linitial(cexpr->args));
+	if (typmod < 0 && tsql_coalesce_arg_is_bare_null(2, 0))
+		typmod = exprTypmod(lsecond(cexpr->args));
+
+	if (typmod >= 0)
+		tsql_coerce_coalesce_args(pstate, cexpr, typmod);
+	else if (!tsql_coalesce_arg_is_bare_null(2, 0))
+		tsql_relabel_coalesce_args_max(cexpr);
+
+	return (Node *) cexpr;
+}
+
+/*
+ * COALESCE takes the maximum length of its arguments and converts all
+ * arguments to it, so values are never truncated. Numeric types are handled
+ * by resolve_numeric_typmod_from_exp, and fixed length results mixed with
+ * variable length arguments are left unchanged.
+ */
+static Node*
+tsql_set_typmod_coalesce(ParseState *pstate, CoalesceExpr *cexpr)
+{
+	int32		typmod = -1;
+	ListCell   *lc;
+	bool		fixed = tsql_is_fixed_char_type(getBaseType(cexpr->coalescetype));
+
+	if (getBaseType(cexpr->coalescetype) == NUMERICOID)
+		return (Node *) cexpr;
+
+	foreach(lc, cexpr->args)
+	{
+		Node	   *arg = (Node *) lfirst(lc);
+		int32		argtypmod;
+		Oid			argtype;
+
+		if (tsql_coalesce_arg_is_bare_null(list_length(cexpr->args),
+										   foreach_current_index(lc)))
+			continue;
+
+		argtypmod = tsql_coalesce_arg_typmod(arg, &argtype);
+		if (argtypmod < 0)
+		{
+			tsql_relabel_coalesce_args_max(cexpr);
+			return (Node *) cexpr;
+		}
+		if (fixed && !tsql_is_fixed_char_type(argtype))
+			return (Node *) cexpr;
+		typmod = Max(typmod, argtypmod);
+	}
+
+	if (typmod >= 0)
+		tsql_coerce_coalesce_args(pstate, cexpr, typmod);
+
+	return (Node *) cexpr;
+}
+
 static Node*
 pltsql_post_transform_expr_recurse(ParseState *pstate, Node *expr)
 {
@@ -9625,6 +9796,14 @@ pltsql_post_transform_expr_recurse(ParseState *pstate, Node *expr)
 		case T_Aggref:
 			{
 				expr = tsql_set_typmod_aggref(pstate, expr);
+				break;
+			}
+		case T_CoalesceExpr:
+			{
+				if (((CoalesceExpr *) expr)->tsql_is_null)
+					expr = tsql_set_typmod_isnull(pstate, (CoalesceExpr *) expr);
+				else
+					expr = tsql_set_typmod_coalesce(pstate, (CoalesceExpr *) expr);
 				break;
 			}
 

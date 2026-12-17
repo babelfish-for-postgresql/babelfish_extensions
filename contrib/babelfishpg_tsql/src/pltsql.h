@@ -2673,4 +2673,6 @@ extern DestReceiver *CreateInsertExecDestReceiver(void);
 
 extern const char *shipped_objects_not_in_sys_db[NUM_DB_OBJECTS][2];
 
+extern bool tsql_coalesce_arg_is_bare_null(int nargs, int argno);
+
 #endif							/* PLTSQL_H */
