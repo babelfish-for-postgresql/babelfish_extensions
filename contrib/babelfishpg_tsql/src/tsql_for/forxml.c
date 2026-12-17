@@ -330,6 +330,43 @@ xsi_belongs_on_element(bool xsinil, const char *ns_decls, bool ns_has_xsi, bool 
 }
 
 /*
+ * Length of the _xHHHH_ escape at p, or 0 when p does not start one.  PG
+ * writes the code point with at least 4 hex digits, so a character outside
+ * the BMP gives 5 or 6.
+ */
+static int
+xml_name_escape_len(const char *p)
+{
+	int			n = 0;
+
+	if (p[0] != '_' || p[1] != 'x')
+		return 0;
+	while (n < 6 && isxdigit((unsigned char) p[2 + n]))
+		n++;
+	return (n >= 4 && p[2 + n] == '_') ? n + 3 : 0;
+}
+
+/*
+ * Find the next _x003A_ escape at or after p, stepping over other escapes
+ * whole, so that the '_x003A_' inside '_x005F_x003A_' (a literal '_x003A_'
+ * in the alias) is not taken for an encoded colon.
+ */
+static const char *
+next_encoded_colon(const char *p)
+{
+	while (*p)
+	{
+		int			len;
+
+		if (strncmp(p, "_x003A_", 7) == 0)
+			return p;
+		len = xml_name_escape_len(p);
+		p += len ? len : 1;
+	}
+	return NULL;
+}
+
+/*
  * Restore colons in a column name produced from a 'prefix:local' alias.
  *
  * Aliases of the form 'prefix:local' get colon-encoded by
@@ -358,13 +395,15 @@ xsi_belongs_on_element(bool xsinil, const char *ns_decls, bool ns_has_xsi, bool 
  *    With a namespace other than 'xml' in scope, T-SQL rejects these names
  *    with 6850, and Babelfish does so for SELECT list aliases.
  *
+ * A literal '_x003A_' in the alias is escaped by PG as '_x005F_x003A_' and
+ * stays so, as T-SQL writes it in RAW and AUTO.
+ *
  * Returns the input pointer when no rewrite is needed (no '_x003A_' or empty
  * prefix portion); otherwise returns a freshly palloc'd string.
  */
 static char *
 restore_xml_prefix_colon(char *colname, const char *ns_decls)
 {
-	const char *enc = "_x003A_";
 	const size_t enc_len = 7;
 	char       *first;
 	StringInfoData decoded_prefix;
@@ -377,7 +416,7 @@ restore_xml_prefix_colon(char *colname, const char *ns_decls)
 	if (colname == NULL)
 		return colname;
 
-	first = strstr(colname, enc);
+	first = (char *) next_encoded_colon(colname);
 	if (first == NULL)
 		return colname;
 
@@ -445,13 +484,16 @@ restore_xml_prefix_colon(char *colname, const char *ns_decls)
 	read = first + enc_len;
 	while (*read)
 	{
-		if (strncmp(read, enc, enc_len) == 0)
+		const char *next = next_encoded_colon(read);
+
+		if (next == NULL)
 		{
-			appendStringInfoChar(&result, ':');
-			read += enc_len;
+			appendStringInfoString(&result, read);
+			break;
 		}
-		else
-			appendStringInfoChar(&result, *read++);
+		appendBinaryStringInfo(&result, read, next - read);
+		appendStringInfoChar(&result, ':');
+		read = next + enc_len;
 	}
 
 	return result.data;

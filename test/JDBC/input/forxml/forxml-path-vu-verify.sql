@@ -485,15 +485,60 @@ SELECT 'v' AS [xml:a-b.c] FOR XML PATH('r')
 GO
 
 -- A literal _x003A_ in the local part
--- Known difference, BABEL-7391: T-SQL writes xml:xml:a_x005F_x003A_b; Babelfish writes xml:a_x005F:b (pre-existing)
+-- Known difference, BABEL-7391: T-SQL writes xml:xml:a_x005F_x003A_b; Babelfish writes xml:a_x005F_x003A_b, with no further xml:
 SELECT 1 AS [xml:a_x003A_b] FOR XML RAW('r')
 GO
 
 SELECT 1 AS [@xml:a_x003A_b] FOR XML PATH('r')
 GO
 
--- Known difference, BABEL-7391: T-SQL writes xml:a_x003A_b; Babelfish writes xml:a_x005F:b (pre-existing)
+-- Known difference, BABEL-7391: T-SQL writes xml:a_x003A_b; Babelfish escapes a literal _x in PATH element names as _x005F_x (pre-existing)
 SELECT 1 AS [xml:a_x003A_b] FOR XML PATH('r')
+GO
+
+-- A literal _x003A_ is not an encoded colon: RAW and AUTO write _x005F_x003A_
+SELECT 1 AS [b_x003A_c] FOR XML RAW('r')
+GO
+
+SELECT 1 AS [b_x003A_c_x003A_d] FOR XML RAW('r'), ELEMENTS
+GO
+
+WITH XMLNAMESPACES('urn:a' AS a)
+SELECT 1 AS [a:b_x003A_c] FOR XML RAW('r')
+GO
+
+SELECT t.c AS [b_x003A_c] FROM (SELECT 1 AS c) t FOR XML AUTO
+GO
+
+WITH XMLNAMESPACES('urn:a' AS a)
+SELECT t.c AS [a:b_x003A_c] FROM (SELECT 1 AS c) t FOR XML AUTO
+GO
+
+-- Known difference, BABEL-7391: T-SQL writes b_x003A_c; Babelfish escapes a literal _x in PATH element names as _x005F_x (pre-existing)
+SELECT 1 AS [b_x003A_c] FOR XML PATH('r')
+GO
+
+-- Known difference, BABEL-7391: T-SQL writes a:b_x003A_c; Babelfish escapes a literal _x in PATH element names as _x005F_x (pre-existing)
+WITH XMLNAMESPACES('urn:a' AS a)
+SELECT 1 AS [a:b_x003A_c] FOR XML PATH('r')
+GO
+
+SELECT 1 AS [@b_x003A_c] FOR XML PATH('r')
+GO
+
+WITH XMLNAMESPACES('urn:a' AS a)
+SELECT 1 AS [@a:b_x003A_c] FOR XML PATH('r')
+GO
+
+SELECT 1 AS [!x003A_b] FOR XML RAW('r')
+GO
+
+-- Known difference, BABEL-7391: T-SQL writes _x01F600_x003A_b; Babelfish writes the code point with five hex digits, _x1F600_x003A_b (pre-existing)
+SELECT 1 AS [😀x003A_b] FOR XML RAW('r')
+GO
+
+-- Known difference, BABEL-7445: T-SQL writes t_x005F_x003A_u; Babelfish lowercases table aliases (pre-existing)
+SELECT [t_x003A_u].c FROM (SELECT 1 AS c) [t_x003A_u] FOR XML AUTO
 GO
 
 -- Mixed case is not the xml prefix
