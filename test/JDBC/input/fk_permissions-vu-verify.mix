@@ -265,6 +265,12 @@ GRANT SELECT, UPDATE ON fk_permissions_vu_prepare_p12 TO fk_permissions_vu_prepa
 GRANT SELECT, DELETE ON fk_permissions_vu_prepare_p13 TO fk_permissions_vu_prepare_u1
 GO
 
+-- EXECUTE on the CHECK functions, which an INSERT into the child needs too
+GRANT EXECUTE ON fk_permissions_vu_prepare_f9 TO fk_permissions_vu_prepare_u1
+GRANT EXECUTE ON fk_permissions_vu_prepare_f10 TO fk_permissions_vu_prepare_u1
+GRANT EXECUTE ON fk_permissions_vu_prepare_s2.f11 TO fk_permissions_vu_prepare_u1
+GO
+
 -- tsql user=fk_permissions_vu_prepare_l1 password=12345678
 -- Partitioned parent
 INSERT INTO fk_permissions_vu_prepare_c6 VALUES (1, 1), (2, 11)
@@ -425,4 +431,59 @@ UPDATE fk_permissions_vu_prepare_p16 SET pid = 2 WHERE pid = 1
 GO
 -- the login must not stay in the cached plan
 INSERT INTO fk_permissions_vu_prepare_c16n VALUES (1)
+GO
+
+-- tsql
+-- Functions that a foreign key query runs are checked against the login: a
+-- function called by the CHECK function, and the default of SET DEFAULT
+CREATE FUNCTION fk_permissions_vu_prepare_s2.g17 (@v INT) RETURNS INT
+AS
+BEGIN
+    RETURN 1
+END
+GO
+
+CREATE FUNCTION fk_permissions_vu_prepare_f17 (@v INT) RETURNS INT
+AS
+BEGIN
+    RETURN fk_permissions_vu_prepare_s2.g17(@v)
+END
+GO
+
+CREATE FUNCTION fk_permissions_vu_prepare_f18 () RETURNS INT
+AS
+BEGIN
+    RETURN 2
+END
+GO
+
+CREATE TABLE fk_permissions_vu_prepare_p17 (pid INT PRIMARY KEY)
+INSERT INTO fk_permissions_vu_prepare_p17 VALUES (1)
+CREATE TABLE fk_permissions_vu_prepare_c17 (cid INT, pid INT CHECK (dbo.fk_permissions_vu_prepare_f17(pid) = 1),
+    FOREIGN KEY (pid) REFERENCES fk_permissions_vu_prepare_p17 (pid) ON UPDATE CASCADE)
+INSERT INTO fk_permissions_vu_prepare_c17 VALUES (10, 1)
+CREATE TABLE fk_permissions_vu_prepare_p18 (pid INT PRIMARY KEY)
+INSERT INTO fk_permissions_vu_prepare_p18 VALUES (1), (2)
+CREATE TABLE fk_permissions_vu_prepare_c18 (cid INT, pid INT DEFAULT dbo.fk_permissions_vu_prepare_f18(),
+    FOREIGN KEY (pid) REFERENCES fk_permissions_vu_prepare_p18 (pid) ON DELETE SET DEFAULT)
+INSERT INTO fk_permissions_vu_prepare_c18 VALUES (10, 1)
+GRANT EXECUTE ON fk_permissions_vu_prepare_f17 TO fk_permissions_vu_prepare_u1
+GRANT SELECT, UPDATE ON fk_permissions_vu_prepare_p17 TO fk_permissions_vu_prepare_u1
+GRANT SELECT, DELETE ON fk_permissions_vu_prepare_p18 TO fk_permissions_vu_prepare_u1
+GO
+
+-- tsql user=fk_permissions_vu_prepare_l1 password=12345678
+-- no EXECUTE on s2.g17
+UPDATE fk_permissions_vu_prepare_p17 SET pid = 2 WHERE pid = 1
+GO
+
+-- no EXECUTE on f18
+DELETE FROM fk_permissions_vu_prepare_p18 WHERE pid = 1
+GO
+
+-- tsql
+SELECT cid, pid FROM fk_permissions_vu_prepare_c17
+GO
+
+SELECT cid, pid FROM fk_permissions_vu_prepare_c18
 GO

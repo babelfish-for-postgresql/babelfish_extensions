@@ -1229,6 +1229,14 @@ pltsql_ExecFuncProc_AclCheck(Oid funcid, Expr *expr)
 			}
 			else
 			{
+				/*
+				 * A foreign key query runs as the table owner (see
+				 * ri_PerformCheck). Check a function it runs against the
+				 * login, like the tables it reads.
+				 */
+				if (in_fk_query)
+					userid = GetSessionUserId();
+
 				/* If user already has the permission then return */
 				if (object_aclcheck(ProcedureRelationId, funcid, userid, ACL_EXECUTE) == ACLCHECK_OK)
 					return ACLCHECK_OK;
