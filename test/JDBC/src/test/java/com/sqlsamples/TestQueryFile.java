@@ -143,7 +143,11 @@ public class TestQueryFile {
         }
 
         try {
-            DriverManager.getConnection(connectionString).createStatement().executeQuery(command[2]);
+            // close the connection: a schedule with many cmd#!# lines otherwise
+            // exhausts max_connections
+            try (Connection c = DriverManager.getConnection(connectionString)) {
+                c.createStatement().executeQuery(command[2]);
+            }
         } catch (SQLException e) {
             summaryLogger.error(e.getMessage());
         }
