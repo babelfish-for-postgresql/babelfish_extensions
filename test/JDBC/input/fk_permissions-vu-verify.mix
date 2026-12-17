@@ -214,10 +214,12 @@ INSERT INTO fk_permissions_vu_prepare_c11 VALUES (10, 1)
 GO
 
 -- psql
--- The same with a SQL function: like a foreign key query, its query is run
--- without firing triggers
+-- The same with a SQL function, which does not run its query through SPI
 CREATE FUNCTION master_fk_permissions_vu_prepare_s2.f12 (v int) RETURNS int LANGUAGE sql
 AS 'SELECT CASE WHEN v < lim THEN 1 ELSE 0 END FROM master_dbo.fk_permissions_vu_prepare_t9';
+GO
+
+ALTER FUNCTION master_fk_permissions_vu_prepare_s2.f12 (int) OWNER TO master_fk_permissions_vu_prepare_u2;
 GO
 
 -- tsql
@@ -365,4 +367,62 @@ GO
 
 -- tsql
 SELECT cid, pid FROM fk_permissions_vu_prepare_c14
+GO
+
+-- A cascade that goes on from the child to a grandchild: the login has
+-- permissions on the parent only
+CREATE TABLE fk_permissions_vu_prepare_p15 (pid INT PRIMARY KEY)
+INSERT INTO fk_permissions_vu_prepare_p15 VALUES (1)
+CREATE TABLE fk_permissions_vu_prepare_c15 (pid INT PRIMARY KEY,
+    FOREIGN KEY (pid) REFERENCES fk_permissions_vu_prepare_p15 (pid) ON UPDATE CASCADE)
+INSERT INTO fk_permissions_vu_prepare_c15 VALUES (1)
+CREATE TABLE fk_permissions_vu_prepare_g15 (pid INT,
+    FOREIGN KEY (pid) REFERENCES fk_permissions_vu_prepare_c15 (pid) ON UPDATE CASCADE)
+INSERT INTO fk_permissions_vu_prepare_g15 VALUES (1)
+GRANT SELECT, UPDATE ON fk_permissions_vu_prepare_p15 TO fk_permissions_vu_prepare_u1
+GO
+
+-- tsql user=fk_permissions_vu_prepare_l1 password=12345678
+UPDATE fk_permissions_vu_prepare_p15 SET pid = 5 WHERE pid = 1
+GO
+
+-- tsql
+SELECT c.pid AS child, g.pid AS grandchild
+FROM fk_permissions_vu_prepare_c15 c
+    JOIN fk_permissions_vu_prepare_g15 g ON g.pid = c.pid
+GO
+
+-- psql
+-- A foreign key check that starts inside a foreign key query: the CHECK
+-- function of the cascade's child c16 inserts into c16n, which references
+-- p16n
+CREATE FUNCTION master_dbo.fk_permissions_vu_prepare_f16 (v int) RETURNS int LANGUAGE plpgsql
+AS 'BEGIN INSERT INTO master_dbo.fk_permissions_vu_prepare_c16n VALUES (1); RETURN 1; END';
+GO
+
+-- tsql
+CREATE TABLE fk_permissions_vu_prepare_p16n (pid INT PRIMARY KEY)
+INSERT INTO fk_permissions_vu_prepare_p16n VALUES (1)
+CREATE TABLE fk_permissions_vu_prepare_c16n (pid INT,
+    FOREIGN KEY (pid) REFERENCES fk_permissions_vu_prepare_p16n (pid))
+CREATE TABLE fk_permissions_vu_prepare_p16 (pid INT PRIMARY KEY)
+INSERT INTO fk_permissions_vu_prepare_p16 VALUES (1)
+CREATE TABLE fk_permissions_vu_prepare_c16 (pid INT CHECK (dbo.fk_permissions_vu_prepare_f16(pid) = 1),
+    FOREIGN KEY (pid) REFERENCES fk_permissions_vu_prepare_p16 (pid) ON UPDATE CASCADE)
+INSERT INTO fk_permissions_vu_prepare_c16 VALUES (1)
+GRANT INSERT ON fk_permissions_vu_prepare_c16n TO fk_permissions_vu_prepare_u1
+GRANT SELECT, UPDATE ON fk_permissions_vu_prepare_p16 TO fk_permissions_vu_prepare_u1
+GO
+
+-- tsql user=fk_permissions_vu_prepare_l1 password=12345678
+SELECT set_config('plan_cache_mode', 'force_generic_plan', false)
+GO
+-- caches the plan of the check on p16n
+INSERT INTO fk_permissions_vu_prepare_c16n VALUES (1)
+GO
+-- that check now starts inside the cascade: checked against the login
+UPDATE fk_permissions_vu_prepare_p16 SET pid = 2 WHERE pid = 1
+GO
+-- the login must not stay in the cached plan
+INSERT INTO fk_permissions_vu_prepare_c16n VALUES (1)
 GO
