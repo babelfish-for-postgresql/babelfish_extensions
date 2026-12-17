@@ -1425,10 +1425,15 @@ create or replace view sys.default_constraints
 AS
 -- the stored name of a named DEFAULT; an unnamed one has no row
 select CAST(COALESCE(bim.original_identifier_name::text,
-      'DF_' || tab.name || '_' || d.oid) as sys.sysname) as name
+      'DF_' || COALESCE(CASE WHEN pg_catalog.octet_length(c.relname) >= 60 THEN
+          (SELECT pg_catalog.lower(pg_catalog.substring(opt, 23) COLLATE "C")
+           FROM pg_catalog.unnest(c.reloptions) opt
+           WHERE opt LIKE 'bbf_original_rel_name=%'
+           LIMIT 1)
+        END, c.relname::text) || '_' || d.oid) as sys.sysname) as name
   , CAST(d.oid as int) as object_id
   , CAST(null as int) as principal_id
-  , CAST(tab.schema_id as int) as schema_id
+  , CAST(c.relnamespace as int) as schema_id
   , CAST(d.adrelid as int) as parent_object_id
   , CAST('D' as sys.bpchar(2)) as type
   , CAST('DEFAULT_CONSTRAINT' as sys.nvarchar(60)) AS type_desc
@@ -1442,13 +1447,22 @@ select CAST(COALESCE(bim.original_identifier_name::text,
   , CAST(CASE WHEN bim.original_identifier_name IS NULL THEN 1 ELSE 0 END as sys.bit) as is_system_named
 from pg_catalog.pg_attrdef as d
 inner join pg_attribute a on a.attrelid = d.adrelid and d.adnum = a.attnum
-inner join sys.tables tab on d.adrelid = tab.object_id
 inner join pg_catalog.pg_class c on c.oid = d.adrelid
 inner join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+-- a schema of the current database
+inner join sys.babelfish_namespace_ext ext on ext.nspname = n.nspname
+  and ext.dbid = sys.db_id()
 left join sys.babelfish_identifier_mapping bim on bim.nspname = n.nspname
   and bim.pg_catalog_type = 'pg_attrdef'::regclass::oid
   and bim.parent_name = c.relname and bim.truncated_identifier_name = a.attname
 WHERE a.attgenerated = ''
+-- the tables sys.tables lists: no partitions, no table types
+AND c.relkind in ('r', 'p') AND NOT c.relispartition
+AND NOT EXISTS (SELECT 1 FROM pg_catalog.pg_depend dep
+  WHERE dep.classid = 'pg_class'::regclass AND dep.objid = c.oid
+  AND dep.objsubid = 0 AND dep.refclassid = 'pg_type'::regclass
+  AND dep.deptype = 'i')
+AND has_table_privilege(c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,TRIGGER')
 AND has_column_privilege(a.attrelid, a.attname, 'SELECT,INSERT,UPDATE,REFERENCES');
 GRANT SELECT ON sys.default_constraints TO PUBLIC;
 

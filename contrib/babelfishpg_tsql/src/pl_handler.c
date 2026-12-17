@@ -82,7 +82,6 @@
 #include "utils/relcache.h"
 #include "utils/snapmgr.h"
 #include "utils/syscache.h"
-#include "storage/lmgr.h"
 #include "utils/varlena.h"
 #include "utils/guc.h"
 #include "utils/hsearch.h"
@@ -2115,19 +2114,11 @@ pltsql_post_parse_analyze(ParseState *pstate, Query *query, JumbleState *jstate)
 							case AT_ColumnDefault:
 								{
 									int			colnamelen = strlen(cmd->name);
-									Node	   *defexpr = cmd->def;
 
-									/*
-									 * a named DEFAULT carries its expression
-									 * in a Constraint
-									 */
-									if (defexpr && IsA(defexpr, Constraint))
-										defexpr = ((Constraint *) defexpr)->raw_expr;
-
-									if (defexpr && nodeTag(defexpr) == T_FuncCall)
+									if (nodeTag(cmd->def) == T_FuncCall)
 									{
 										if (atstmt->relation->relpersistence == RELPERSISTENCE_TEMP && 
-											!checkAndSetTsqlSystemFunc(castNode(FuncCall, defexpr)))
+											!checkAndSetTsqlSystemFunc(castNode(FuncCall, cmd->def)))
 										{
 											ereport(ERROR,
 													(errcode(ERRCODE_INVALID_COLUMN_DEFINITION),
@@ -3891,47 +3882,6 @@ validateUserAndRole(char *name)
  */
 
 /*
- * Look up the table that an ALTER ... RENAME names, and take the
- * AccessExclusiveLock that ALTER will take, so that the table's names read
- * next still hold when ALTER runs. The name is looked up again after the
- * lock, as ALTER does, in case it was dropped, re-created or moved
- * meanwhile. The lock is taken only if ALTER's ownership check would pass,
- * so that others cannot queue it; for them the Oid is returned unlocked,
- * and ALTER refuses the command.
- */
-static Oid
-lock_default_names_table(RangeVar *relation)
-{
-	for (;;)
-	{
-		Oid			relid = RangeVarGetRelid(relation, NoLock, true);
-
-		if (!OidIsValid(relid))
-			return InvalidOid;
-		if (!object_ownercheck(RelationRelationId, relid, GetUserId()) &&
-			!IS_BBF_DB_DDLADMIN(get_rel_namespace(relid)))
-			return relid;
-		LockRelationOid(relid, AccessExclusiveLock);
-		if (RangeVarGetRelid(relation, NoLock, true) == relid)
-			return relid;
-		UnlockRelationOid(relid, AccessExclusiveLock);
-	}
-}
-
-/* Does relation name a table (that ALTER INDEX ... RENAME would rename)? */
-static bool
-is_rename_of_table(RangeVar *relation)
-{
-	Oid			relid = RangeVarGetRelid(relation, NoLock, true);
-	char		relkind;
-
-	if (!OidIsValid(relid))
-		return false;
-	relkind = get_rel_relkind(relid);
-	return relkind == RELKIND_RELATION || relkind == RELKIND_PARTITIONED_TABLE;
-}
-
-/*
  * Reject a name given twice to the constraints of an added column when one
  * of them is a DEFAULT; the table checks only see existing objects. Babelfish
  * accepts one ADD item per ALTER TABLE, so no other command can repeat it.
@@ -3957,7 +3907,10 @@ check_column_default_names(ColumnDef *coldef)
 				(c1->contype == CONSTR_DEFAULT ||
 				 c2->contype == CONSTR_DEFAULT) &&
 				strcmp(c1->conname, c2->conname) == 0)
-				report_duplicate_constraint_name(c2->conname);
+				ereport(ERROR,
+						(errcode(ERRCODE_DUPLICATE_OBJECT),
+						 errmsg("There is already an object named '%s' in the database.",
+								c2->conname)));
 		}
 	}
 }
@@ -3966,8 +3919,8 @@ check_column_default_names(ColumnDef *coldef)
  * rewrite_default_constraint_cmds
  *
  * PostgreSQL has no named column defaults. The grammar gives ADD CONSTRAINT
- * <n> DEFAULT ... FOR <col> as SET DEFAULT with the expression in a
- * Constraint: record <n> and unwrap the expression. Turn DROP CONSTRAINT <n>
+ * <n> DEFAULT ... FOR <col> as SET DEFAULT with <n> in schemaname: record
+ * <n>. Turn DROP CONSTRAINT <n>
  * of a named DEFAULT into DROP DEFAULT; forget the old name when an unnamed
  * default replaces it. Drops of a default or column reach the drop hook.
  */
@@ -3999,8 +3952,7 @@ rewrite_default_constraint_cmds(AlterTableStmt *atstmt, const char *queryString)
 	/*
 	 * Lock and check ownership as ALTER TABLE will, so that non-owners learn
 	 * nothing from the name checks below. A missing table raises an error
-	 * here unless IF EXISTS is given; the returns above and below leave a
-	 * named DEFAULT wrapped only where ALTER does not transform it.
+	 * here unless IF EXISTS is given.
 	 */
 	relid = AlterTableLookupRelation(atstmt,
 									 AlterTableGetLockLevel(atstmt->cmds));
@@ -4017,8 +3969,14 @@ rewrite_default_constraint_cmds(AlterTableStmt *atstmt, const char *queryString)
 				{
 					Constraint *c = (Constraint *) cmd->def;
 
-					if (c && IsA(c, Constraint) && c->conname)
-						check_constraint_name_not_default(relid, c->conname);
+					if (c && IsA(c, Constraint) && c->conname &&
+						lookup_default_constraint_column(relid, c->conname))
+						ereport(ERROR,
+								(errcode(ERRCODE_DUPLICATE_OBJECT),
+								 errmsg("There is already an object named '%s' in the database.",
+										downcase_truncate_identifier(c->conname,
+																	 strlen(c->conname),
+																	 false))));
 					break;
 				}
 			case AT_AddColumn:
@@ -4039,8 +3997,14 @@ rewrite_default_constraint_cmds(AlterTableStmt *atstmt, const char *queryString)
 							continue;
 						if (c->contype != CONSTR_DEFAULT)
 						{
-							check_constraint_name_not_default(relid,
-															  c->conname);
+							if (lookup_default_constraint_column(relid,
+																 c->conname))
+								ereport(ERROR,
+										(errcode(ERRCODE_DUPLICATE_OBJECT),
+										 errmsg("There is already an object named '%s' in the database.",
+												downcase_truncate_identifier(c->conname,
+																			 strlen(c->conname),
+																			 false))));
 							continue;
 						}
 						original_name = constraint_original_name(queryString,
@@ -4054,18 +4018,15 @@ rewrite_default_constraint_cmds(AlterTableStmt *atstmt, const char *queryString)
 					break;
 				}
 			case AT_ColumnDefault:
-				if (cmd->def && IsA(cmd->def, Constraint))
-				{
-					Constraint *c = (Constraint *) cmd->def;
-					char	   *original_name = NULL;
 
-					if (c->options)
-						original_name = defGetString(linitial_node(DefElem,
-																   c->options));
-					cmd->def = c->raw_expr;
-					store_default_constraint_name(relid, cmd->name, c->conname,
-												  original_name);
-				}
+				/*
+				 * the grammar puts a DEFAULT's name, as written, in
+				 * schemaname
+				 */
+				if (cmd->schemaname)
+					store_default_constraint_name(relid, cmd->name,
+												  cmd->schemaname,
+												  cmd->schemaname);
 				else if (cmd->name && cmd->def)
 				{
 					/* an unnamed default replaces the old one: no name */
@@ -4179,7 +4140,6 @@ store_alter_table_constraint_original_names(AlterTableStmt *atstmt,
 	Oid			relOid = RangeVarGetRelid(atstmt->relation, NoLock, true);
 	List	   *pk_uq_orig_names = NIL;	/* list of (conname, orig) for index reloptions */
 	bool		dispatched = false;
-	size_t		qlen;
 
 	/*
 	 * No-op during dump/restore. Restore replays FOREIGN KEY constraints as
@@ -4216,8 +4176,6 @@ store_alter_table_constraint_original_names(AlterTableStmt *atstmt,
 		return false;
 	}
 
-	qlen = strlen(queryString);
-
 	foreach(lc, atstmt->cmds)
 	{
 		AlterTableCmd *cmd = (AlterTableCmd *) lfirst(lc);
@@ -4225,7 +4183,6 @@ store_alter_table_constraint_original_names(AlterTableStmt *atstmt,
 		if (cmd->subtype == AT_AddConstraint && cmd->def)
 		{
 			Constraint *con = (Constraint *) cmd->def;
-			const char *p;
 			char	   *orig;
 
 			/*
@@ -4240,21 +4197,8 @@ store_alter_table_constraint_original_names(AlterTableStmt *atstmt,
 				con->location < 0)
 				continue;
 
-			/*
-			 * con->location is a byte offset into queryString that must point
-			 * at the CONSTRAINT keyword. Validate the bounds and the keyword
-			 * before dereferencing to avoid reading past the buffer (custom
-			 * Constraint nodes may carry a location that does not point at
-			 * "CONSTRAINT").
-			 */
-			if ((size_t) con->location + CONSTRAINT_KEYWORD_LEN >= qlen)
-				continue;
-			if (pg_strncasecmp(queryString + con->location, "CONSTRAINT",
-							   CONSTRAINT_KEYWORD_LEN) != 0)
-				continue;
-
-			p = skip_collist_separators(queryString + con->location + CONSTRAINT_KEYWORD_LEN);
-			orig = extract_identifier(p, NULL);
+			/* NULL unless con->location points at the CONSTRAINT keyword */
+			orig = constraint_original_name(queryString, con->location);
 
 			if (orig && strlen(orig) >= NAMEDATALEN)
 			{
@@ -6522,8 +6466,6 @@ bbf_ProcessUtility(PlannedStmt *pstmt,
 		case T_RenameStmt:
 			{
 				RenameStmt *stmt = (RenameStmt *) parsetree;
-				Oid			default_relid = InvalidOid;
-				char	   *default_old_relname = NULL;
 
 				/*
 				 * Block RENAME TSQL functions/procedures, and RENAME of the
@@ -6532,34 +6474,12 @@ bbf_ProcessUtility(PlannedStmt *pstmt,
 				if (sql_dialect == SQL_DIALECT_PG && !babelfish_dump_restore && !pltsql_enable_rename_from_pg && !superuser())
 					restrict_rename_stmt(stmt);
 
-				/*
-				 * Named DEFAULTs are keyed on the table and column names.
-				 * ALTER INDEX ... RENAME renames any relation, a table too;
-				 * for an index, ALTER keeps its weaker lock.
-				 */
-				if (!babelfish_dump_restore && stmt->relation != NULL &&
-					(stmt->renameType == OBJECT_TABLE ||
-					 (stmt->renameType == OBJECT_INDEX &&
-					  is_rename_of_table(stmt->relation)) ||
-					 (stmt->renameType == OBJECT_COLUMN &&
-					  stmt->relationType == OBJECT_TABLE)) &&
-					default_names_kept_here())
-				{
-					default_relid = lock_default_names_table(stmt->relation);
-					if (OidIsValid(default_relid))
-						default_old_relname = get_rel_name(default_relid);
-				}
-
 				if (prev_ProcessUtility)
 					prev_ProcessUtility(pstmt, queryString, readOnlyTree, context,
 										params, queryEnv, dest, qc);
 				else
 					standard_ProcessUtility(pstmt, queryString, readOnlyTree, context,
 											params, queryEnv, dest, qc);
-
-				if (OidIsValid(default_relid))
-					rename_default_constraint_names(stmt, default_relid,
-													default_old_relname);
 				
 				if (stmt->renameType == OBJECT_TABLE)
 					bbf_rename_handle_partitioned_table(stmt);

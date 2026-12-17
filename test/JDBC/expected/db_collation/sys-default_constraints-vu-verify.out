@@ -131,24 +131,8 @@ int
 ~~END~~
 
 
-
--- ALTER TABLE ... DROP CONSTRAINT <name> of a DEFAULT constraint
--- A DEFAULT named in -vu-prepare may come from a version before the fix, which
--- kept no name; it can always be dropped by the name sys.default_constraints shows
-DECLARE @n sys.sysname = (SELECT name FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('sys_default_constraints_vu_prepare_t1'))
-EXEC('ALTER TABLE sys_default_constraints_vu_prepare_t1 DROP CONSTRAINT ' + @n)
-GO
-
-SELECT COUNT(*) FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('sys_default_constraints_vu_prepare_t1');
-GO
-~~START~~
-int
-0
-~~END~~
-
-
 -- Unnamed defaults made in -vu-prepare, by this or an older version: none has
--- a stored name; each shows DF_<table>_<id>, and OBJECT_ID finds it by that name
+-- a stored name; each shows DF_<table>_<id>
 SELECT parent_column_id, is_system_named,
 	CASE WHEN name LIKE 'DF[_]sys[_]default[_]definitions[_]vu[_]prepare[_][0-9]%' THEN 'DF_<table>_<id>' ELSE name END
 FROM sys.default_constraints
@@ -173,11 +157,16 @@ varchar
 ~~END~~
 
 
-SELECT COUNT(*) FROM sys.default_constraints d
-WHERE d.parent_object_id = OBJECT_ID('sys_default_definitions_vu_prepare') AND OBJECT_ID(d.name, 'D') = d.object_id;
+-- OBJECT_ID finds the DEFAULT named above, and, as before, not an unnamed
+-- default by the name it shows
+SELECT d.parent_column_id, CASE WHEN OBJECT_ID(d.name, 'D') = d.object_id THEN 'found' ELSE 'not found' END
+FROM sys.default_constraints d
+WHERE d.parent_object_id = OBJECT_ID('sys_default_definitions_vu_prepare') AND d.parent_column_id IN (1, 2)
+ORDER BY 1;
 GO
 ~~START~~
-int
-5
+int#!#varchar
+1#!#found
+2#!#not found
 ~~END~~
 

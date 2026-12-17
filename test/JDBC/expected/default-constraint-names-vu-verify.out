@@ -323,16 +323,11 @@ IF DB_NAME() = 'babel_6221_vu_udb'
 	ALTER TABLE babel_6221_vu_db DROP CONSTRAINT babel_6221_vu_dbdf
 GO
 
-DECLARE @n sys.sysname = (SELECT d.name FROM sys.default_constraints AS d WHERE d.parent_object_id = OBJECT_ID('babel_6221_vu_db'))
-IF DB_NAME() = 'babel_6221_vu_udb'
-	EXEC('ALTER TABLE babel_6221_vu_db DROP CONSTRAINT ' + @n)
-GO
-
 SELECT COUNT(*) FROM sys.default_constraints AS d WHERE d.parent_object_id = OBJECT_ID('babel_6221_vu_db')
 GO
 ~~START~~
 int
-0
+1
 ~~END~~
 
 
@@ -470,16 +465,12 @@ GO
 ALTER TABLE dbo.babel_6221_vu_p DROP CONSTRAINT babel_6221_vu_pdf
 GO
 
-DECLARE @n sys.sysname = (SELECT name FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('dbo.babel_6221_vu_p') AND parent_column_id = 3)
-EXEC('ALTER TABLE dbo.babel_6221_vu_p DROP CONSTRAINT ' + @n)
-GO
-
 -- tsql
 SELECT COUNT(*) FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_vu_p')
 GO
 ~~START~~
 int
-0
+1
 ~~END~~
 
 
@@ -799,53 +790,40 @@ int
 CREATE TABLE babel_6221_t10 (a INT CONSTRAINT babel_6221_df_t8c DEFAULT 1);
 GO
 
--- unnamed defaults behave as before and are dropped by the name sys.default_constraints shows
-CREATE TABLE babel_6221_t12 (a INT DEFAULT 5, b INT);
+-- unnamed defaults behave as before: shown as DF_<table>_<id>, but not found by
+-- that name, and the name stays free for another constraint (the name embeds
+-- an oid, so only error numbers and counts are shown)
+CREATE TABLE babel_6221_t12 (a INT DEFAULT 5);
 GO
 
-ALTER TABLE babel_6221_t12 ADD DEFAULT 6 FOR b;
-GO
-
-SELECT COUNT(*) FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_t12') AND is_system_named = 1;
-GO
-~~START~~
-int
-2
-~~END~~
-
-
-DECLARE @n sys.sysname = (SELECT name FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_t12') AND parent_column_id = 1)
-EXEC('ALTER TABLE babel_6221_t12 DROP CONSTRAINT ' + @n)
-GO
-
--- the system name is case-insensitive too
-DECLARE @n sys.sysname = (SELECT UPPER(name) FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_t12'))
-EXEC('ALTER TABLE babel_6221_t12 DROP CONSTRAINT ' + @n)
-GO
-
-SELECT COUNT(*) FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_t12');
-GO
-~~START~~
-int
-0
-~~END~~
-
-
--- a system name of another table's default does not match (the name embeds an oid, so only the error number is shown)
-CREATE TABLE babel_6221_t13 (a INT DEFAULT 3);
-GO
-
-DECLARE @n sys.sysname = (SELECT name FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_t13'))
+DECLARE @n sys.sysname = (SELECT name FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_t12'))
+SELECT CASE WHEN OBJECT_ID(@n, 'D') IS NULL THEN 'not found' ELSE 'found' END,
+	CASE WHEN OBJECT_ID(@n) IS NULL THEN 'not found' ELSE 'found' END
 BEGIN TRY
 	EXEC('ALTER TABLE babel_6221_t12 DROP CONSTRAINT ' + @n)
 END TRY
 BEGIN CATCH
 	SELECT ERROR_NUMBER()
 END CATCH
+EXEC('ALTER TABLE babel_6221_t12 ADD b INT CONSTRAINT ' + @n + ' CHECK (b > 0)')
 GO
+~~START~~
+varchar#!#varchar
+not found#!#not found
+~~END~~
+
 ~~START~~
 int
 3728
+~~END~~
+
+
+SELECT (SELECT COUNT(*) FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_t12')),
+	(SELECT COUNT(*) FROM sys.check_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_t12'));
+GO
+~~START~~
+int#!#int
+1#!#1
 ~~END~~
 
 
@@ -1021,35 +999,6 @@ GO
 ~~ERROR (Code: 2714)~~
 
 ~~ERROR (Message: There is already an object named 'babel_6221_df_t18' in the database.)~~
-
-
--- the system name of a default of a long-named table is accepted as sys.default_constraints shows it
-CREATE TABLE babel_6221_t20_a_rather_long_table_name_of_fifty_five_chars (a INT DEFAULT 1, b INT DEFAULT 2);
-GO
-
--- the second column's default first, by its computed name, while the first one still exists:
--- the lookup takes the named column, not the first match, and column 1 keeps its default
-DECLARE @n sys.sysname = (SELECT name FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_t20_a_rather_long_table_name_of_fifty_five_chars') AND parent_column_id = 2)
-EXEC('ALTER TABLE babel_6221_t20_a_rather_long_table_name_of_fifty_five_chars DROP CONSTRAINT ' + @n)
-GO
-
-SELECT parent_column_id FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_t20_a_rather_long_table_name_of_fifty_five_chars');
-GO
-~~START~~
-int
-1
-~~END~~
-
-
-DECLARE @n sys.sysname = (SELECT name FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_t20_a_rather_long_table_name_of_fifty_five_chars') AND parent_column_id = 1)
-EXEC('ALTER TABLE babel_6221_t20_a_rather_long_table_name_of_fifty_five_chars DROP CONSTRAINT ' + @n)
-GO
-
-SELECT parent_column_id FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_t20_a_rather_long_table_name_of_fifty_five_chars');
-GO
-~~START~~
-int
-~~END~~
 
 
 -- a table type keeps no DEFAULT name, so the name stays free after DROP TYPE
