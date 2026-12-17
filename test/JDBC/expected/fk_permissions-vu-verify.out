@@ -547,3 +547,69 @@ int#!#int
 10#!#1
 ~~END~~
 
+
+-- psql
+-- A domain CHECK owned by another user that is reloaded while the foreign key
+-- query starts: its function reads a table of the child's owner
+CREATE FUNCTION master_fk_permissions_vu_prepare_s2.f14 () RETURNS int LANGUAGE plpgsql IMMUTABLE
+AS 'DECLARE s int; BEGIN EXECUTE ''SELECT lim FROM master_dbo.fk_permissions_vu_prepare_t14'' INTO s; RETURN s - 999; EXCEPTION WHEN insufficient_privilege THEN RETURN 0; END';
+ALTER FUNCTION master_fk_permissions_vu_prepare_s2.f14 () OWNER TO master_fk_permissions_vu_prepare_u2;
+CREATE DOMAIN master_fk_permissions_vu_prepare_s2.d14 AS int CHECK (VALUE > 0 AND master_fk_permissions_vu_prepare_s2.f14() = 1);
+ALTER DOMAIN master_fk_permissions_vu_prepare_s2.d14 OWNER TO master_fk_permissions_vu_prepare_u2;
+GO
+
+-- tsql
+CREATE SCHEMA fk_permissions_vu_prepare_s1 AUTHORIZATION fk_permissions_vu_prepare_u1
+GO
+CREATE TABLE fk_permissions_vu_prepare_t14 (lim INT)
+INSERT INTO fk_permissions_vu_prepare_t14 VALUES (1000)
+CREATE TABLE fk_permissions_vu_prepare_p14 (pid INT PRIMARY KEY)
+INSERT INTO fk_permissions_vu_prepare_p14 VALUES (1)
+CREATE TABLE fk_permissions_vu_prepare_c14 (cid INT, pid fk_permissions_vu_prepare_s2.d14,
+    FOREIGN KEY (pid) REFERENCES fk_permissions_vu_prepare_p14 (pid) ON UPDATE CASCADE)
+INSERT INTO fk_permissions_vu_prepare_c14 VALUES (10, 1)
+GRANT SELECT, UPDATE ON fk_permissions_vu_prepare_p14 TO fk_permissions_vu_prepare_u1
+GO
+~~ROW COUNT: 1~~
+
+~~ROW COUNT: 1~~
+
+~~ROW COUNT: 1~~
+
+
+-- tsql user=fk_permissions_vu_prepare_l1 password=12345678
+SELECT set_config('plan_cache_mode', 'force_generic_plan', false)
+GO
+~~START~~
+text
+force_generic_plan
+~~END~~
+
+-- the domain CHECK can't read t14: error 220
+UPDATE fk_permissions_vu_prepare_p14 SET pid = 2 WHERE pid = 1
+GO
+~~ERROR (Code: 220)~~
+
+~~ERROR (Message: value for domain master_fk_permissions_vu_prepare_s2.d14 violates check constraint "d14_check")~~
+
+-- any constraint change resets the cached domain CHECK
+CREATE TABLE fk_permissions_vu_prepare_s1.t14_inval (a INT CHECK (a > 0))
+GO
+-- reloads in the FK query's ExecutorStart: must still be error 220
+UPDATE fk_permissions_vu_prepare_p14 SET pid = 3 WHERE pid = 1
+GO
+~~ERROR (Code: 220)~~
+
+~~ERROR (Message: value for domain master_fk_permissions_vu_prepare_s2.d14 violates check constraint "d14_check")~~
+
+DROP TABLE fk_permissions_vu_prepare_s1.t14_inval
+GO
+
+-- tsql
+SELECT cid, pid FROM fk_permissions_vu_prepare_c14
+GO
+~~START~~
+int#!#int
+10#!#1
+~~END~~
+

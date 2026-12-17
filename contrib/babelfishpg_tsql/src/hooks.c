@@ -1467,6 +1467,7 @@ static void
 pltsql_ExecutorStart(QueryDesc *queryDesc, int eflags)
 {
 	int			ef = pltsql_explain_only ? EXEC_FLAG_EXPLAIN_ONLY : eflags;
+	bool		save_in_fk_query = in_fk_query;
 
 	if (pltsql_explain_analyze)
 	{
@@ -1572,10 +1573,21 @@ pltsql_ExecutorStart(QueryDesc *queryDesc, int eflags)
 		replace_params_in_plan_tree(queryDesc->plannedstmt->planTree, &context);
 	}
 
-	if (prev_ExecutorStart)
-		prev_ExecutorStart(queryDesc, ef);
-	else
-		standard_ExecutorStart(queryDesc, ef);
+	/* Starting a query can run user code too, such as a reloaded domain CHECK */
+	if (InNoForceRLSOperation())
+		in_fk_query = true;
+	PG_TRY();
+	{
+		if (prev_ExecutorStart)
+			prev_ExecutorStart(queryDesc, ef);
+		else
+			standard_ExecutorStart(queryDesc, ef);
+	}
+	PG_FINALLY();
+	{
+		in_fk_query = save_in_fk_query;
+	}
+	PG_END_TRY();
 
 	if (is_explain_analyze_mode() && !queryDesc->totaltime)
 	{
