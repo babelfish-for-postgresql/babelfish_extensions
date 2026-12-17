@@ -772,8 +772,8 @@ GO
 EXEC pcc_cached_proc
 GO
 
--- The STABLE-function GUC gates DDL only. Existing STABLE columns retain
--- SELECT re-evaluation and custom-plan selection when it is off.
+-- The STABLE-function GUC gates DDL and DML validation. Existing STABLE
+-- columns retain SELECT re-evaluation and custom-plan selection when it is off.
 SELECT set_config('babelfishpg_tsql.enable_stable_functions_in_computed_columns', 'off', false)
 GO
 SET CONCAT_NULL_YIELDS_NULL OFF
@@ -781,7 +781,7 @@ GO
 -- cached SELECT still re-evaluates: X
 EXEC pcc_cached_proc
 GO
--- disabling the DDL gate cannot disable runtime protection
+-- DML validation is disabled together with the feature
 EXEC pcc_cached_ins_proc
 GO
 SELECT id, a, b, c FROM pcc_cached ORDER BY id
