@@ -157,3 +157,41 @@ go
 
 select COUNT(*) from information_schema.routines where ROUTINE_NAME = 'fn_syspolicy_is_automation_enabled';
 go
+
+-- psql
+-- sys.is_current_db_namespace() follows psql_logical_babelfish_db_name
+SET psql_logical_babelfish_db_name = 'db_routines_vu_prepare';
+go
+
+SELECT d.name AS db, e.orig_name AS schema_name, sys.is_current_db_namespace(n.oid) AS in_current_db
+FROM sys.babelfish_namespace_ext e
+JOIN pg_namespace n ON n.nspname = e.nspname
+JOIN sys.babelfish_sysdatabases d ON d.dbid = e.dbid
+WHERE d.name IN ('db_routines_vu_prepare', 'master') AND e.orig_name IN ('dbo', 'routines_vu_extra_sc1')
+ORDER BY 1, 2;
+go
+
+SELECT sys.is_current_db_namespace('sys'::regnamespace) AS sys_schema,
+       sys.is_current_db_namespace('pg_catalog'::regnamespace) AS pg_catalog_schema,
+       sys.is_current_db_namespace(0) AS invalid_oid,
+       sys.is_current_db_namespace(NULL) AS null_oid;
+go
+
+SELECT "ROUTINE_CATALOG", "ROUTINE_SCHEMA", "ROUTINE_NAME", "ROUTINE_TYPE" FROM information_schema_tsql.routines
+WHERE "ROUTINE_SCHEMA" = 'routines_vu_extra_sc3' ORDER BY "ROUTINE_NAME";
+go
+
+SET psql_logical_babelfish_db_name = 'master';
+go
+
+SELECT COUNT(*) FROM information_schema_tsql.routines WHERE "ROUTINE_SCHEMA" = 'routines_vu_extra_sc3';
+go
+
+SET psql_logical_babelfish_db_name = 'routines_vu_no_such_db';
+go
+
+SELECT COUNT(*) FROM information_schema_tsql.routines;
+go
+
+RESET psql_logical_babelfish_db_name;
+go
