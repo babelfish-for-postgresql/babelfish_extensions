@@ -18,6 +18,24 @@ void
 
 
 -- tsql
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_s1.t14_inval
+GO
+
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_c14
+GO
+
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_p14
+GO
+
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_t14
+GO
+
+-- psql
+DROP DOMAIN IF EXISTS master_fk_permissions_vu_prepare_s2.d14;
+DROP FUNCTION IF EXISTS master_fk_permissions_vu_prepare_s2.f14();
+GO
+
+-- tsql
 DROP TABLE IF EXISTS fk_permissions_vu_prepare_c13
 GO
 
@@ -108,6 +126,9 @@ GO
 DROP TABLE IF EXISTS fk_permissions_vu_prepare_p1
 GO
 DROP SCHEMA IF EXISTS fk_permissions_vu_prepare_s2
+GO
+
+DROP SCHEMA IF EXISTS fk_permissions_vu_prepare_s1
 GO
 DROP USER IF EXISTS fk_permissions_vu_prepare_u2
 GO
