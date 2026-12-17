@@ -1640,16 +1640,23 @@ validate_subtree_xmlnamespaces(antlr4::tree::ParseTree *node)
 	{
 		TSqlParser::Declare_xmlnamespaces_statementContext *dctx;
 		TSqlParser::With_expressionContext *wctx;
-		XmlNamespaceContext tmp;
 
 		dctx = dynamic_cast<
 			TSqlParser::Declare_xmlnamespaces_statementContext *>(child);
 		if (dctx)
+		{
+			XmlNamespaceContext tmp;
+
 			build_xmlnamespace_context(dctx->xml_dec, tmp);
+		}
 
 		wctx = dynamic_cast<TSqlParser::With_expressionContext *>(child);
 		if (wctx && wctx->XMLNAMESPACES())
+		{
+			XmlNamespaceContext tmp;
+
 			build_xmlnamespace_context(wctx->xml_dec, tmp);
+		}
 
 		validate_subtree_xmlnamespaces(child);
 	}

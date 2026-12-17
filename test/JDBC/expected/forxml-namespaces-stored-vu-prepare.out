@@ -35,7 +35,8 @@ go
 ALTER PROCEDURE master_dbo.forxml_ns_stored_p5() OWNER TO master_dbo;
 go
 
--- With an XML method
+-- With an XML method (an empty prefix read as DEFAULT would fail here as
+-- any DEFAULT does with an XML method, BABEL-6818)
 CREATE PROCEDURE master_dbo.forxml_ns_stored_p6() LANGUAGE pltsql AS '{"version_num": "1", "typmod_array": [], "original_probin": ""}', $$WITH XMLNAMESPACES('urn:a' AS []) SELECT CAST('<r xmlns="urn:a"><c>7</c></r>' AS XML).exist('/r/c');$$;
 go
 ALTER PROCEDURE master_dbo.forxml_ns_stored_p6() OWNER TO master_dbo;

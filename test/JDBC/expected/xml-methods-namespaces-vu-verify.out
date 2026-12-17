@@ -1543,7 +1543,7 @@ Bob
 -- ============================================
 -- 27.1 .query() in a procedure body. T-SQL labels the result with the clause
 -- prefix (x:child), Babelfish keeps the document's prefix (ns:child); the two
--- are namespace-equivalent and the same as outside a procedure.
+-- are namespace-equivalent and the same as outside a procedure (BABEL-7268).
 CREATE PROCEDURE xmlns_methods_nsproc_query AS
 BEGIN
     ;WITH XMLNAMESPACES('http://example.com/ns1' AS x)
@@ -1914,7 +1914,7 @@ float
 
 -- 28.4 e:* - x, @e:* - x, @* - x and e:*-1 have a non-singleton operand,
 -- which T-SQL rejects (2389). Babelfish has no static typing and takes the
--- first node of each step: 7, 2, 2 and 9.
+-- first node of each step: 7, 2, 2 and 9 (BABEL-434).
 DECLARE @x XML = '<x><e:emp xmlns:e="urn:emp" e:n="5"><e:a>10</e:a><x>3</x></e:emp></x>';
 WITH XMLNAMESPACES('urn:emp' AS e)
 SELECT n.c.value('e:* - x', 'FLOAT') AS v1, n.c.value('@e:* - x', 'FLOAT') AS v2, n.c.value('@* - x', 'FLOAT') AS v3, n.c.value('e:*-1', 'FLOAT') AS v4
@@ -3300,7 +3300,8 @@ GO
 -- Babelfish evaluates XML method queries as XPath 1.0. A comment, a
 -- namespace prolog, a doubled quote in a string literal and a direct
 -- constructor are XQuery only, so they raise "invalid XPath expression",
--- also where an undeclared prefix in them would raise 2229 in T-SQL.
+-- also where an undeclared prefix in them would raise 2229 in T-SQL
+-- (BABEL-434).
 -- ============================================
 -- 37.1 A comment, and a nested one (T-SQL 2, 2)
 DECLARE @x XML = '<r><b/><b/></r>'; SELECT @x.value('count(/r (: c :)/b)', 'INT') AS c;

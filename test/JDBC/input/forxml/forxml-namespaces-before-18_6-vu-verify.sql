@@ -962,7 +962,7 @@ EXEC forxml_ns_proc2;
 GO
 -- 31.3 A genuinely undeclared prefix in a procedure body is still rejected, so
 -- the validation is deferred rather than dropped. T-SQL defers this one further
--- and only reports it when the procedure runs.
+-- and only reports it when the procedure runs (BABEL-7267).
 CREATE PROCEDURE forxml_ns_proc3 AS
   WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
   SELECT 1 AS [ns1:a] FOR XML RAW('ns2:Row');
@@ -1381,7 +1381,7 @@ EXEC(@s);
 GO
 -- 38.13 The xml URI rules apply after the collapse, so a padded xml namespace
 -- URI may be bound to xml. Babelfish emits xmlns:xml on the row and T-SQL does
--- not; that difference is the same with an unpadded URI.
+-- not; that difference is the same with an unpadded URI (BABEL-7391).
 WITH XMLNAMESPACES(' http://www.w3.org/XML/1998/namespace ' AS xml) SELECT 1 AS a FOR XML RAW;
 GO
 -- 38.14 ...and may not be bound to any other prefix (T-SQL 6872)
@@ -1636,7 +1636,7 @@ SELECT c FROM forxml_ns_v2;
 GO
 -- 42.3 FOR XML at the top level of a view. T-SQL rejects the CREATE (4511,
 -- no column name for column 1). Babelfish creates the view, as it does for
--- the same view without the clause.
+-- the same view without the clause (BABEL-2573).
 CREATE VIEW forxml_ns_v3 AS
 WITH XMLNAMESPACES('urn:x' AS p)
 SELECT 1 AS [p:a] FOR XML RAW;
@@ -1653,6 +1653,11 @@ DROP VIEW IF EXISTS forxml_ns_v2;
 DROP VIEW IF EXISTS forxml_ns_v3;
 DROP VIEW IF EXISTS forxml_ns_v4;
 GO
+-- ============================================
+-- SECTION 43: not in this copy (its objects come from the latest vu-prepare,
+-- which a release before 18.6 cannot store)
+-- ============================================
+-- SECTION 44: not used (later section numbers are kept as they are)
 -- ============================================
 -- SECTION 45: FOR XML RAW('') with ELEMENTS
 -- RAW('') emits no row element, so T-SQL puts what the row element would
@@ -1750,6 +1755,8 @@ WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
 SELECT EmpID AS [ns1:ID] FROM forxml_ns_employees WHERE EmpID = 1
 FOR XML RAW('');
 GO
+-- ============================================
+-- SECTION 46: not used (later section numbers are kept as they are)
 -- ============================================
 -- SECTION 47: WITH XMLNAMESPACES in an inline table-valued function
 -- The body of an inline table-valued function keeps its declarations for

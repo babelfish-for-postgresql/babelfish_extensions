@@ -2134,9 +2134,10 @@ bbf_xml_handle_context_node(const char *xml_str,
 	/*
 	 * Extract and remove magic nodes() tag. The context node path in it is
 	 * trusted as nodes() wrote it. A document that starts with the tag can
-	 * bring its own path. That can change what the query finds or make it
-	 * fail or run long, but only for this one call on that same document,
-	 * which its author controls anyway.
+	 * bring its own path, and a value stored by one user can be read by
+	 * another user's XML method call. The effect is a wrong result, an error
+	 * or a slow XPath for that call; XPath 1.0 in libxml2 has no file
+	 * access.
 	 */
 	bbf_xml_split_magic_tag(xml_str, pcontext_node_path, pbare_xml_str);
 
