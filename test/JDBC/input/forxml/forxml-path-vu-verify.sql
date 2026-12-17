@@ -617,12 +617,12 @@ SELECT [XML:lang].a FROM for_xml_path_xml_prefix_alias_tbl AS [XML:lang] FOR XML
 GO
 
 -- A prefix declared with upper case matches the lowercased alias
--- Known difference, BABEL-7391: T-SQL writes the element as A:t; Babelfish lowercases table aliases (pre-existing)
+-- Known difference, BABEL-7391: T-SQL writes the element as A:t; Babelfish lowercases table aliases (pre-existing), so the prefix a in the output is not declared
 WITH XMLNAMESPACES('urn:a' AS A)
 SELECT [A:t].a FROM for_xml_path_xml_prefix_alias_tbl AS [A:t] FOR XML AUTO
 GO
 
--- Known difference, BABEL-7391: T-SQL matches prefixes by case and raises 6846 for 'a'; Babelfish lowercases table aliases and matches them ignoring case (pre-existing)
+-- Known difference, BABEL-7391: T-SQL matches prefixes by case and raises 6846 for 'a'; Babelfish lowercases table aliases (pre-existing), so the check matches prefixes ignoring case
 WITH XMLNAMESPACES('urn:a' AS A)
 SELECT [a:t].a FROM for_xml_path_xml_prefix_alias_tbl AS [a:t] FOR XML AUTO
 GO
