@@ -106,38 +106,28 @@ CREATE OR REPLACE AGGREGATE sys.min(sys.TINYINT)
 
 CREATE FUNCTION sys.tinyintum(sys.TINYINT)
 RETURNS sys.TINYINT
-AS $$
-  SELECT int2um($1)::sys.TINYINT;
-$$
-LANGUAGE SQL IMMUTABLE STRICT PARALLEL SAFE;
+AS 'babelfishpg_common', 'tinyintum'
+LANGUAGE C IMMUTABLE STRICT PARALLEL SAFE;
 
 CREATE FUNCTION sys.tinyintpl(sys.TINYINT, sys.TINYINT)
 RETURNS sys.TINYINT
-AS $$
-  SELECT int2pl($1,$2)::sys.TINYINT;
-$$
-LANGUAGE SQL IMMUTABLE STRICT PARALLEL SAFE;
+AS 'babelfishpg_common', 'tinyintpl'
+LANGUAGE C IMMUTABLE STRICT PARALLEL SAFE;
 
 CREATE FUNCTION sys.tinyintmi(sys.TINYINT, sys.TINYINT)
 RETURNS sys.TINYINT
-AS $$
-  SELECT int2mi($1,$2)::sys.TINYINT;
-$$
-LANGUAGE SQL IMMUTABLE STRICT PARALLEL SAFE;
+AS 'babelfishpg_common', 'tinyintmi'
+LANGUAGE C IMMUTABLE STRICT PARALLEL SAFE;
 
 CREATE FUNCTION sys.tinyintmul(sys.TINYINT, sys.TINYINT)
 RETURNS sys.TINYINT
-AS $$
-  SELECT int2mul($1,$2)::sys.TINYINT;
-$$
-LANGUAGE SQL IMMUTABLE STRICT PARALLEL SAFE;
+AS 'babelfishpg_common', 'tinyintmul'
+LANGUAGE C IMMUTABLE STRICT PARALLEL SAFE;
 
 CREATE FUNCTION sys.tinyintdiv(sys.TINYINT, sys.TINYINT)
 RETURNS sys.TINYINT
-AS $$
-  SELECT int2div($1,$2)::sys.TINYINT;
-$$
-LANGUAGE SQL IMMUTABLE STRICT PARALLEL SAFE;
+AS 'babelfishpg_common', 'tinyintdiv'
+LANGUAGE C IMMUTABLE STRICT PARALLEL SAFE;
 
 CREATE OPERATOR sys.+ (
     LEFTARG    = sys.TINYINT,
@@ -173,31 +163,23 @@ CREATE OPERATOR sys./ (
 
 CREATE FUNCTION sys.smallmoneytinyintpl(sys.SMALLMONEY, sys.TINYINT)
 RETURNS sys.SMALLMONEY
-AS $$
-  SELECT sys.fixeddecimalint2pl($1,$2)::sys.SMALLMONEY;
-$$
-LANGUAGE SQL IMMUTABLE STRICT PARALLEL SAFE;
+AS 'babelfishpg_money', 'smallmoneytinyintpl'
+LANGUAGE C IMMUTABLE STRICT PARALLEL SAFE;
 
 CREATE FUNCTION sys.smallmoneytinyintmi(sys.SMALLMONEY, sys.TINYINT)
 RETURNS sys.SMALLMONEY
-AS $$
-  SELECT sys.fixeddecimalint2mi($1,$2)::sys.SMALLMONEY;
-$$
-LANGUAGE SQL IMMUTABLE STRICT PARALLEL SAFE;
+AS 'babelfishpg_money', 'smallmoneytinyintmi'
+LANGUAGE C IMMUTABLE STRICT PARALLEL SAFE;
 
 CREATE FUNCTION sys.smallmoneytinyintmul(sys.SMALLMONEY, sys.TINYINT)
 RETURNS sys.SMALLMONEY
-AS $$
-  SELECT sys.fixeddecimalint2mul($1,$2)::sys.SMALLMONEY;
-$$
-LANGUAGE SQL IMMUTABLE STRICT PARALLEL SAFE;
+AS 'babelfishpg_money', 'smallmoneytinyintmul'
+LANGUAGE C IMMUTABLE STRICT PARALLEL SAFE;
 
 CREATE FUNCTION sys.smallmoneytinyintdiv(sys.SMALLMONEY, sys.TINYINT)
 RETURNS sys.SMALLMONEY
-AS $$
-  SELECT sys.fixeddecimalint2div($1,$2)::sys.SMALLMONEY;
-$$
-LANGUAGE SQL IMMUTABLE STRICT PARALLEL SAFE;
+AS 'babelfishpg_money', 'smallmoneytinyintdiv'
+LANGUAGE C IMMUTABLE STRICT PARALLEL SAFE;
 
 CREATE OPERATOR sys.+ (
     LEFTARG    = sys.SMALLMONEY,
@@ -227,31 +209,23 @@ CREATE OPERATOR sys./ (
 
 CREATE FUNCTION sys.tinyintsmallmoneypl(sys.TINYINT, sys.SMALLMONEY)
 RETURNS sys.SMALLMONEY
-AS $$
-  SELECT sys.int2fixeddecimalpl($1,$2)::sys.SMALLMONEY;
-$$
-LANGUAGE SQL IMMUTABLE STRICT PARALLEL SAFE;
+AS 'babelfishpg_money', 'tinyintsmallmoneypl'
+LANGUAGE C IMMUTABLE STRICT PARALLEL SAFE;
 
 CREATE FUNCTION sys.tinyintsmallmoneymi(sys.TINYINT, sys.SMALLMONEY)
 RETURNS sys.SMALLMONEY
-AS $$
-  SELECT sys.int2fixeddecimalmi($1,$2)::sys.SMALLMONEY;
-$$
-LANGUAGE SQL IMMUTABLE STRICT PARALLEL SAFE;
+AS 'babelfishpg_money', 'tinyintsmallmoneymi'
+LANGUAGE C IMMUTABLE STRICT PARALLEL SAFE;
 
 CREATE FUNCTION sys.tinyintsmallmoneymul(sys.TINYINT, sys.SMALLMONEY)
 RETURNS sys.SMALLMONEY
-AS $$
-  SELECT sys.int2fixeddecimalmul($1,$2)::sys.SMALLMONEY;
-$$
-LANGUAGE SQL IMMUTABLE STRICT PARALLEL SAFE;
+AS 'babelfishpg_money', 'tinyintsmallmoneymul'
+LANGUAGE C IMMUTABLE STRICT PARALLEL SAFE;
 
 CREATE FUNCTION sys.tinyintsmallmoneydiv(sys.TINYINT, sys.SMALLMONEY)
 RETURNS sys.SMALLMONEY
-AS $$
-  SELECT sys.int2fixeddecimaldiv($1,$2)::sys.SMALLMONEY;
-$$
-LANGUAGE SQL IMMUTABLE STRICT PARALLEL SAFE;
+AS 'babelfishpg_money', 'tinyintsmallmoneydiv'
+LANGUAGE C IMMUTABLE STRICT PARALLEL SAFE;
 
 CREATE OPERATOR sys.+ (
     LEFTARG    = sys.TINYINT,

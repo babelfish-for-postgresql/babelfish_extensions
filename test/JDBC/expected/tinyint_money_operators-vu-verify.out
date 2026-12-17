@@ -1,0 +1,886 @@
+-- psql
+-- The operator functions are C functions after the upgrade; volatility,
+-- strictness and parallel safety are unchanged.
+SELECT p.proname, pg_catalog.pg_get_function_identity_arguments(p.oid) AS args, p.prorettype::regtype AS rettype,
+    l.lanname, p.probin, p.provolatile, p.proisstrict, p.proparallel
+FROM pg_catalog.pg_proc p
+JOIN pg_catalog.pg_language l ON l.oid = p.prolang
+WHERE p.pronamespace = 'sys'::regnamespace
+    AND (p.proname ~ '^tinyint(pl|mi|mul|div|um)$'
+        OR p.proname ~ '^(smallmoneytinyint|tinyintsmallmoney)(pl|mi|mul|div)$'
+        OR p.proname ~ '^int[248]fixeddecimaldiv_money$')
+ORDER BY p.proname;
+GO
+~~START~~
+name#!#text#!#regtype#!#name#!#text#!#char#!#bool#!#char
+int2fixeddecimaldiv_money#!#smallint, sys.fixeddecimal#!#sys.money#!#c#!#babelfishpg_money#!#i#!#t#!#s
+int4fixeddecimaldiv_money#!#integer, sys.fixeddecimal#!#sys.money#!#c#!#babelfishpg_money#!#i#!#t#!#s
+int8fixeddecimaldiv_money#!#bigint, sys.fixeddecimal#!#sys.money#!#c#!#babelfishpg_money#!#i#!#t#!#s
+smallmoneytinyintdiv#!#sys.smallmoney, sys.tinyint#!#sys.smallmoney#!#c#!#babelfishpg_money#!#i#!#t#!#s
+smallmoneytinyintmi#!#sys.smallmoney, sys.tinyint#!#sys.smallmoney#!#c#!#babelfishpg_money#!#i#!#t#!#s
+smallmoneytinyintmul#!#sys.smallmoney, sys.tinyint#!#sys.smallmoney#!#c#!#babelfishpg_money#!#i#!#t#!#s
+smallmoneytinyintpl#!#sys.smallmoney, sys.tinyint#!#sys.smallmoney#!#c#!#babelfishpg_money#!#i#!#t#!#s
+tinyintdiv#!#sys.tinyint, sys.tinyint#!#sys.tinyint#!#c#!#babelfishpg_common#!#i#!#t#!#s
+tinyintmi#!#sys.tinyint, sys.tinyint#!#sys.tinyint#!#c#!#babelfishpg_common#!#i#!#t#!#s
+tinyintmul#!#sys.tinyint, sys.tinyint#!#sys.tinyint#!#c#!#babelfishpg_common#!#i#!#t#!#s
+tinyintpl#!#sys.tinyint, sys.tinyint#!#sys.tinyint#!#c#!#babelfishpg_common#!#i#!#t#!#s
+tinyintsmallmoneydiv#!#sys.tinyint, sys.smallmoney#!#sys.smallmoney#!#c#!#babelfishpg_money#!#i#!#t#!#s
+tinyintsmallmoneymi#!#sys.tinyint, sys.smallmoney#!#sys.smallmoney#!#c#!#babelfishpg_money#!#i#!#t#!#s
+tinyintsmallmoneymul#!#sys.tinyint, sys.smallmoney#!#sys.smallmoney#!#c#!#babelfishpg_money#!#i#!#t#!#s
+tinyintsmallmoneypl#!#sys.tinyint, sys.smallmoney#!#sys.smallmoney#!#c#!#babelfishpg_money#!#i#!#t#!#s
+tinyintum#!#sys.tinyint#!#sys.tinyint#!#c#!#babelfishpg_common#!#i#!#t#!#s
+~~END~~
+
+
+-- tsql
+-- tinyint operators over a column, NULL in the last row
+SELECT id, a, b, a + b AS t_pl, b - a AS t_mi, a * b AS t_mul, b / a AS t_div
+FROM tinyint_money_operators_t
+WHERE id IN (2, 5)
+ORDER BY id
+GO
+~~START~~
+int#!#tinyint#!#tinyint#!#tinyint#!#tinyint#!#tinyint#!#tinyint
+2#!#15#!#17#!#32#!#2#!#255#!#1
+5#!#<NULL>#!#3#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+~~END~~
+
+
+SELECT id, a, -a AS t_um
+FROM tinyint_money_operators_t
+WHERE id IN (3, 5)
+ORDER BY id
+GO
+~~START~~
+int#!#tinyint#!#tinyint
+3#!#0#!#0
+5#!#<NULL>#!#<NULL>
+~~END~~
+
+
+-- tinyint boundaries: 255 is the largest result, 0 the smallest
+EXEC tinyint_money_operators_p_tinyint 254, 1
+GO
+~~START~~
+varchar#!#tinyint#!#int#!#varchar
+a + b#!#255#!#<NULL>#!#<NULL>
+a - b#!#253#!#<NULL>#!#<NULL>
+a * b#!#254#!#<NULL>#!#<NULL>
+a / b#!#254#!#<NULL>#!#<NULL>
+-a#!#<NULL>#!#220#!#value for domain tinyint violates check constraint "tinyint_check"
+~~END~~
+
+
+EXEC tinyint_money_operators_p_tinyint 255, 1
+GO
+~~START~~
+varchar#!#tinyint#!#int#!#varchar
+a + b#!#<NULL>#!#220#!#value for domain tinyint violates check constraint "tinyint_check"
+a - b#!#254#!#<NULL>#!#<NULL>
+a * b#!#255#!#<NULL>#!#<NULL>
+a / b#!#255#!#<NULL>#!#<NULL>
+-a#!#<NULL>#!#220#!#value for domain tinyint violates check constraint "tinyint_check"
+~~END~~
+
+
+EXEC tinyint_money_operators_p_tinyint 0, 1
+GO
+~~START~~
+varchar#!#tinyint#!#int#!#varchar
+a + b#!#1#!#<NULL>#!#<NULL>
+a - b#!#<NULL>#!#220#!#value for domain tinyint violates check constraint "tinyint_check"
+a * b#!#0#!#<NULL>#!#<NULL>
+a / b#!#0#!#<NULL>#!#<NULL>
+-a#!#0#!#<NULL>#!#<NULL>
+~~END~~
+
+
+EXEC tinyint_money_operators_p_tinyint 15, 17
+GO
+~~START~~
+varchar#!#tinyint#!#int#!#varchar
+a + b#!#32#!#<NULL>#!#<NULL>
+a - b#!#<NULL>#!#220#!#value for domain tinyint violates check constraint "tinyint_check"
+a * b#!#255#!#<NULL>#!#<NULL>
+a / b#!#0#!#<NULL>#!#<NULL>
+-a#!#<NULL>#!#220#!#value for domain tinyint violates check constraint "tinyint_check"
+~~END~~
+
+
+EXEC tinyint_money_operators_p_tinyint 16, 16
+GO
+~~START~~
+varchar#!#tinyint#!#int#!#varchar
+a + b#!#32#!#<NULL>#!#<NULL>
+a - b#!#0#!#<NULL>#!#<NULL>
+a * b#!#<NULL>#!#220#!#value for domain tinyint violates check constraint "tinyint_check"
+a / b#!#1#!#<NULL>#!#<NULL>
+-a#!#<NULL>#!#220#!#value for domain tinyint violates check constraint "tinyint_check"
+~~END~~
+
+
+-- a * b above 255 is a tinyint domain error; above 32767 it is a smallint overflow
+EXEC tinyint_money_operators_p_tinyint 200, 100
+GO
+~~START~~
+varchar#!#tinyint#!#int#!#varchar
+a + b#!#<NULL>#!#220#!#value for domain tinyint violates check constraint "tinyint_check"
+a - b#!#100#!#<NULL>#!#<NULL>
+a * b#!#<NULL>#!#220#!#value for domain tinyint violates check constraint "tinyint_check"
+a / b#!#2#!#<NULL>#!#<NULL>
+-a#!#<NULL>#!#220#!#value for domain tinyint violates check constraint "tinyint_check"
+~~END~~
+
+
+EXEC tinyint_money_operators_p_tinyint 200, 200
+GO
+~~START~~
+varchar#!#tinyint#!#int#!#varchar
+a + b#!#<NULL>#!#220#!#value for domain tinyint violates check constraint "tinyint_check"
+a - b#!#0#!#<NULL>#!#<NULL>
+a * b#!#<NULL>#!#220#!#smallint out of range
+a / b#!#1#!#<NULL>#!#<NULL>
+-a#!#<NULL>#!#220#!#value for domain tinyint violates check constraint "tinyint_check"
+~~END~~
+
+
+-- division by zero, and NULL arguments
+EXEC tinyint_money_operators_p_tinyint 9, 0
+GO
+~~START~~
+varchar#!#tinyint#!#int#!#varchar
+a + b#!#9#!#<NULL>#!#<NULL>
+a - b#!#9#!#<NULL>#!#<NULL>
+a * b#!#0#!#<NULL>#!#<NULL>
+a / b#!#<NULL>#!#8134#!#division by zero
+-a#!#<NULL>#!#220#!#value for domain tinyint violates check constraint "tinyint_check"
+~~END~~
+
+
+EXEC tinyint_money_operators_p_tinyint 0, 0
+GO
+~~START~~
+varchar#!#tinyint#!#int#!#varchar
+a + b#!#0#!#<NULL>#!#<NULL>
+a - b#!#0#!#<NULL>#!#<NULL>
+a * b#!#0#!#<NULL>#!#<NULL>
+a / b#!#<NULL>#!#8134#!#division by zero
+-a#!#0#!#<NULL>#!#<NULL>
+~~END~~
+
+
+EXEC tinyint_money_operators_p_tinyint NULL, 3
+GO
+~~START~~
+varchar#!#tinyint#!#int#!#varchar
+a + b#!#<NULL>#!#<NULL>#!#<NULL>
+a - b#!#<NULL>#!#<NULL>#!#<NULL>
+a * b#!#<NULL>#!#<NULL>#!#<NULL>
+a / b#!#<NULL>#!#<NULL>#!#<NULL>
+-a#!#<NULL>#!#<NULL>#!#<NULL>
+~~END~~
+
+
+EXEC tinyint_money_operators_p_tinyint 3, NULL
+GO
+~~START~~
+varchar#!#tinyint#!#int#!#varchar
+a + b#!#<NULL>#!#<NULL>#!#<NULL>
+a - b#!#<NULL>#!#<NULL>#!#<NULL>
+a * b#!#<NULL>#!#<NULL>#!#<NULL>
+a / b#!#<NULL>#!#<NULL>#!#<NULL>
+-a#!#<NULL>#!#220#!#value for domain tinyint violates check constraint "tinyint_check"
+~~END~~
+
+
+-- tinyint errors with constant arguments, outside and inside TRY/CATCH
+SELECT CAST(200 AS TINYINT) + CAST(100 AS TINYINT)
+GO
+~~START~~
+tinyint
+~~ERROR (Code: 220)~~
+
+~~ERROR (Message: value for domain tinyint violates check constraint "tinyint_check")~~
+
+
+SELECT CAST(1 AS TINYINT) - CAST(2 AS TINYINT)
+GO
+~~START~~
+tinyint
+~~ERROR (Code: 220)~~
+
+~~ERROR (Message: value for domain tinyint violates check constraint "tinyint_check")~~
+
+
+SELECT CAST(200 AS TINYINT) * CAST(100 AS TINYINT)
+GO
+~~START~~
+tinyint
+~~ERROR (Code: 220)~~
+
+~~ERROR (Message: value for domain tinyint violates check constraint "tinyint_check")~~
+
+
+SELECT CAST(200 AS TINYINT) * CAST(200 AS TINYINT)
+GO
+~~START~~
+tinyint
+~~ERROR (Code: 220)~~
+
+~~ERROR (Message: smallint out of range)~~
+
+
+SELECT CAST(1 AS TINYINT) / CAST(0 AS TINYINT)
+GO
+~~START~~
+tinyint
+~~ERROR (Code: 8134)~~
+
+~~ERROR (Message: division by zero)~~
+
+
+SELECT -CAST(1 AS TINYINT)
+GO
+~~START~~
+tinyint
+~~ERROR (Code: 220)~~
+
+~~ERROR (Message: value for domain tinyint violates check constraint "tinyint_check")~~
+
+
+BEGIN TRY
+    SELECT CAST(200 AS TINYINT) * CAST(100 AS TINYINT)
+END TRY
+BEGIN CATCH
+    SELECT ERROR_NUMBER() AS error_number, ERROR_MESSAGE() AS error_message
+END CATCH
+GO
+~~START~~
+tinyint
+~~END~~
+
+~~START~~
+int#!#nvarchar
+220#!#value for domain tinyint violates check constraint "tinyint_check"
+~~END~~
+
+
+BEGIN TRY
+    SELECT CAST(200 AS TINYINT) * CAST(200 AS TINYINT)
+END TRY
+BEGIN CATCH
+    SELECT ERROR_NUMBER() AS error_number, ERROR_MESSAGE() AS error_message
+END CATCH
+GO
+~~START~~
+tinyint
+~~END~~
+
+~~START~~
+int#!#nvarchar
+220#!#smallint out of range
+~~END~~
+
+
+-- transaction state after a tinyint error with constant arguments
+BEGIN TRANSACTION
+GO
+
+BEGIN TRY
+    SELECT CAST(255 AS TINYINT) + CAST(1 AS TINYINT)
+END TRY
+BEGIN CATCH
+    SELECT ERROR_NUMBER() AS error_number, XACT_STATE() AS xact_state, @@TRANCOUNT AS trancount
+END CATCH
+GO
+~~START~~
+tinyint
+~~END~~
+
+~~START~~
+int#!#smallint#!#int
+220#!#1#!#1
+~~END~~
+
+
+IF @@TRANCOUNT > 0
+    ROLLBACK TRANSACTION
+GO
+
+-- tinyint errors over a column
+SELECT a * b FROM tinyint_money_operators_t WHERE id = 1
+GO
+~~START~~
+tinyint
+~~ERROR (Code: 220)~~
+
+~~ERROR (Message: value for domain tinyint violates check constraint "tinyint_check")~~
+
+
+SELECT a * b FROM tinyint_money_operators_t WHERE id = 4
+GO
+~~START~~
+tinyint
+~~ERROR (Code: 220)~~
+
+~~ERROR (Message: smallint out of range)~~
+
+
+SELECT a / b FROM tinyint_money_operators_t WHERE id = 6
+GO
+~~START~~
+tinyint
+~~ERROR (Code: 8134)~~
+
+~~ERROR (Message: division by zero)~~
+
+
+-- smallmoney with tinyint over a column, NULL in the last row
+SELECT id, sm + a AS sm_t_pl, sm - a AS sm_t_mi, sm * a AS sm_t_mul, sm / a AS sm_t_div,
+    a + sm AS t_sm_pl, a - sm AS t_sm_mi, a * sm AS t_sm_mul, a / sm AS t_sm_div
+FROM tinyint_money_operators_t
+WHERE id IN (2, 5)
+ORDER BY id
+GO
+~~START~~
+int#!#smallmoney#!#smallmoney#!#smallmoney#!#smallmoney#!#smallmoney#!#smallmoney#!#smallmoney#!#smallmoney
+2#!#-827.1500#!#-857.1500#!#-12632.2500#!#-56.1433#!#-827.1500#!#857.1500#!#-12632.2500#!#-0.0178
+5#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+~~END~~
+
+
+-- smallmoney with tinyint: rounding of the division
+EXEC tinyint_money_operators_p_smallmoney 10.0000, 3
+GO
+~~START~~
+varchar#!#smallmoney#!#int#!#varchar
+sm + t#!#13.0000#!#<NULL>#!#<NULL>
+sm - t#!#7.0000#!#<NULL>#!#<NULL>
+sm * t#!#30.0000#!#<NULL>#!#<NULL>
+sm / t#!#3.3333#!#<NULL>#!#<NULL>
+t + sm#!#13.0000#!#<NULL>#!#<NULL>
+t - sm#!#-7.0000#!#<NULL>#!#<NULL>
+t * sm#!#30.0000#!#<NULL>#!#<NULL>
+t / sm#!#0.3000#!#<NULL>#!#<NULL>
+~~END~~
+
+
+EXEC tinyint_money_operators_p_smallmoney 20.0000, 3
+GO
+~~START~~
+varchar#!#smallmoney#!#int#!#varchar
+sm + t#!#23.0000#!#<NULL>#!#<NULL>
+sm - t#!#17.0000#!#<NULL>#!#<NULL>
+sm * t#!#60.0000#!#<NULL>#!#<NULL>
+sm / t#!#6.6666#!#<NULL>#!#<NULL>
+t + sm#!#23.0000#!#<NULL>#!#<NULL>
+t - sm#!#-17.0000#!#<NULL>#!#<NULL>
+t * sm#!#60.0000#!#<NULL>#!#<NULL>
+t / sm#!#0.1500#!#<NULL>#!#<NULL>
+~~END~~
+
+
+EXEC tinyint_money_operators_p_smallmoney -0.0005, 2
+GO
+~~START~~
+varchar#!#smallmoney#!#int#!#varchar
+sm + t#!#1.9995#!#<NULL>#!#<NULL>
+sm - t#!#-2.0005#!#<NULL>#!#<NULL>
+sm * t#!#-0.0010#!#<NULL>#!#<NULL>
+sm / t#!#-0.0002#!#<NULL>#!#<NULL>
+t + sm#!#1.9995#!#<NULL>#!#<NULL>
+t - sm#!#2.0005#!#<NULL>#!#<NULL>
+t * sm#!#-0.0010#!#<NULL>#!#<NULL>
+t / sm#!#-4000.0000#!#<NULL>#!#<NULL>
+~~END~~
+
+
+EXEC tinyint_money_operators_p_smallmoney 7.0000, 255
+GO
+~~START~~
+varchar#!#smallmoney#!#int#!#varchar
+sm + t#!#262.0000#!#<NULL>#!#<NULL>
+sm - t#!#-248.0000#!#<NULL>#!#<NULL>
+sm * t#!#1785.0000#!#<NULL>#!#<NULL>
+sm / t#!#0.0274#!#<NULL>#!#<NULL>
+t + sm#!#262.0000#!#<NULL>#!#<NULL>
+t - sm#!#248.0000#!#<NULL>#!#<NULL>
+t * sm#!#1785.0000#!#<NULL>#!#<NULL>
+t / sm#!#36.4286#!#<NULL>#!#<NULL>
+~~END~~
+
+
+-- smallmoney boundaries: 214748.3647 and -214748.3648
+EXEC tinyint_money_operators_p_smallmoney 214748.3647, 0
+GO
+~~START~~
+varchar#!#smallmoney#!#int#!#varchar
+sm + t#!#214748.3647#!#<NULL>#!#<NULL>
+sm - t#!#214748.3647#!#<NULL>#!#<NULL>
+sm * t#!#0.0000#!#<NULL>#!#<NULL>
+sm / t#!#<NULL>#!#8134#!#division by zero
+t + sm#!#214748.3647#!#<NULL>#!#<NULL>
+t - sm#!#-214748.3647#!#<NULL>#!#<NULL>
+t * sm#!#0.0000#!#<NULL>#!#<NULL>
+t / sm#!#0.0000#!#<NULL>#!#<NULL>
+~~END~~
+
+
+EXEC tinyint_money_operators_p_smallmoney 214748.3647, 1
+GO
+~~START~~
+varchar#!#smallmoney#!#int#!#varchar
+sm + t#!#<NULL>#!#220#!#value for domain smallmoney violates check constraint "smallmoney_check"
+sm - t#!#214747.3647#!#<NULL>#!#<NULL>
+sm * t#!#214748.3647#!#<NULL>#!#<NULL>
+sm / t#!#214748.3647#!#<NULL>#!#<NULL>
+t + sm#!#<NULL>#!#220#!#value for domain smallmoney violates check constraint "smallmoney_check"
+t - sm#!#-214747.3647#!#<NULL>#!#<NULL>
+t * sm#!#214748.3647#!#<NULL>#!#<NULL>
+t / sm#!#0.0000#!#<NULL>#!#<NULL>
+~~END~~
+
+
+EXEC tinyint_money_operators_p_smallmoney -214748.3648, 1
+GO
+~~START~~
+varchar#!#smallmoney#!#int#!#varchar
+sm + t#!#-214747.3648#!#<NULL>#!#<NULL>
+sm - t#!#<NULL>#!#220#!#value for domain smallmoney violates check constraint "smallmoney_check"
+sm * t#!#-214748.3648#!#<NULL>#!#<NULL>
+sm / t#!#-214748.3648#!#<NULL>#!#<NULL>
+t + sm#!#-214747.3648#!#<NULL>#!#<NULL>
+t - sm#!#<NULL>#!#220#!#value for domain smallmoney violates check constraint "smallmoney_check"
+t * sm#!#-214748.3648#!#<NULL>#!#<NULL>
+t / sm#!#0.0000#!#<NULL>#!#<NULL>
+~~END~~
+
+
+EXEC tinyint_money_operators_p_smallmoney 214747.3647, 1
+GO
+~~START~~
+varchar#!#smallmoney#!#int#!#varchar
+sm + t#!#214748.3647#!#<NULL>#!#<NULL>
+sm - t#!#214746.3647#!#<NULL>#!#<NULL>
+sm * t#!#214747.3647#!#<NULL>#!#<NULL>
+sm / t#!#214747.3647#!#<NULL>#!#<NULL>
+t + sm#!#214748.3647#!#<NULL>#!#<NULL>
+t - sm#!#-214746.3647#!#<NULL>#!#<NULL>
+t * sm#!#214747.3647#!#<NULL>#!#<NULL>
+t / sm#!#0.0000#!#<NULL>#!#<NULL>
+~~END~~
+
+
+EXEC tinyint_money_operators_p_smallmoney 107374.1824, 2
+GO
+~~START~~
+varchar#!#smallmoney#!#int#!#varchar
+sm + t#!#107376.1824#!#<NULL>#!#<NULL>
+sm - t#!#107372.1824#!#<NULL>#!#<NULL>
+sm * t#!#<NULL>#!#220#!#value for domain smallmoney violates check constraint "smallmoney_check"
+sm / t#!#53687.0912#!#<NULL>#!#<NULL>
+t + sm#!#107376.1824#!#<NULL>#!#<NULL>
+t - sm#!#-107372.1824#!#<NULL>#!#<NULL>
+t * sm#!#<NULL>#!#220#!#value for domain smallmoney violates check constraint "smallmoney_check"
+t / sm#!#0.0000#!#<NULL>#!#<NULL>
+~~END~~
+
+
+EXEC tinyint_money_operators_p_smallmoney 0.0001, 255
+GO
+~~START~~
+varchar#!#smallmoney#!#int#!#varchar
+sm + t#!#255.0001#!#<NULL>#!#<NULL>
+sm - t#!#-254.9999#!#<NULL>#!#<NULL>
+sm * t#!#0.0255#!#<NULL>#!#<NULL>
+sm / t#!#0.0000#!#<NULL>#!#<NULL>
+t + sm#!#255.0001#!#<NULL>#!#<NULL>
+t - sm#!#254.9999#!#<NULL>#!#<NULL>
+t * sm#!#0.0255#!#<NULL>#!#<NULL>
+t / sm#!#<NULL>#!#220#!#value for domain smallmoney violates check constraint "smallmoney_check"
+~~END~~
+
+
+-- division by zero, and NULL arguments
+EXEC tinyint_money_operators_p_smallmoney 0, 0
+GO
+~~START~~
+varchar#!#smallmoney#!#int#!#varchar
+sm + t#!#0.0000#!#<NULL>#!#<NULL>
+sm - t#!#0.0000#!#<NULL>#!#<NULL>
+sm * t#!#0.0000#!#<NULL>#!#<NULL>
+sm / t#!#<NULL>#!#8134#!#division by zero
+t + sm#!#0.0000#!#<NULL>#!#<NULL>
+t - sm#!#0.0000#!#<NULL>#!#<NULL>
+t * sm#!#0.0000#!#<NULL>#!#<NULL>
+t / sm#!#<NULL>#!#8134#!#division by zero
+~~END~~
+
+
+EXEC tinyint_money_operators_p_smallmoney NULL, 3
+GO
+~~START~~
+varchar#!#smallmoney#!#int#!#varchar
+sm + t#!#<NULL>#!#<NULL>#!#<NULL>
+sm - t#!#<NULL>#!#<NULL>#!#<NULL>
+sm * t#!#<NULL>#!#<NULL>#!#<NULL>
+sm / t#!#<NULL>#!#<NULL>#!#<NULL>
+t + sm#!#<NULL>#!#<NULL>#!#<NULL>
+t - sm#!#<NULL>#!#<NULL>#!#<NULL>
+t * sm#!#<NULL>#!#<NULL>#!#<NULL>
+t / sm#!#<NULL>#!#<NULL>#!#<NULL>
+~~END~~
+
+
+EXEC tinyint_money_operators_p_smallmoney 1.5000, NULL
+GO
+~~START~~
+varchar#!#smallmoney#!#int#!#varchar
+sm + t#!#<NULL>#!#<NULL>#!#<NULL>
+sm - t#!#<NULL>#!#<NULL>#!#<NULL>
+sm * t#!#<NULL>#!#<NULL>#!#<NULL>
+sm / t#!#<NULL>#!#<NULL>#!#<NULL>
+t + sm#!#<NULL>#!#<NULL>#!#<NULL>
+t - sm#!#<NULL>#!#<NULL>#!#<NULL>
+t * sm#!#<NULL>#!#<NULL>#!#<NULL>
+t / sm#!#<NULL>#!#<NULL>#!#<NULL>
+~~END~~
+
+
+-- smallmoney with tinyint errors with constant arguments, outside and inside TRY/CATCH
+SELECT CAST(214748.3647 AS SMALLMONEY) + CAST(1 AS TINYINT)
+GO
+~~START~~
+smallmoney
+~~ERROR (Code: 220)~~
+
+~~ERROR (Message: value for domain smallmoney violates check constraint "smallmoney_check")~~
+
+
+SELECT CAST(1 AS TINYINT) - CAST(-214748.3648 AS SMALLMONEY)
+GO
+~~START~~
+smallmoney
+~~ERROR (Code: 220)~~
+
+~~ERROR (Message: value for domain smallmoney violates check constraint "smallmoney_check")~~
+
+
+SELECT CAST(1.5 AS SMALLMONEY) / CAST(0 AS TINYINT)
+GO
+~~START~~
+smallmoney
+~~ERROR (Code: 8134)~~
+
+~~ERROR (Message: division by zero)~~
+
+
+SELECT CAST(255 AS TINYINT) / CAST(0.0001 AS SMALLMONEY)
+GO
+~~START~~
+smallmoney
+~~ERROR (Code: 220)~~
+
+~~ERROR (Message: value for domain smallmoney violates check constraint "smallmoney_check")~~
+
+
+BEGIN TRY
+    SELECT CAST(107374.1824 AS SMALLMONEY) * CAST(2 AS TINYINT)
+END TRY
+BEGIN CATCH
+    SELECT ERROR_NUMBER() AS error_number, ERROR_MESSAGE() AS error_message
+END CATCH
+GO
+~~START~~
+smallmoney
+~~END~~
+
+~~START~~
+int#!#nvarchar
+220#!#value for domain smallmoney violates check constraint "smallmoney_check"
+~~END~~
+
+
+BEGIN TRY
+    SELECT CAST(3 AS TINYINT) / CAST(0 AS SMALLMONEY)
+END TRY
+BEGIN CATCH
+    SELECT ERROR_NUMBER() AS error_number, ERROR_MESSAGE() AS error_message
+END CATCH
+GO
+~~START~~
+smallmoney
+~~END~~
+
+~~START~~
+int#!#nvarchar
+8134#!#division by zero
+~~END~~
+
+
+-- smallmoney with tinyint errors over a column
+SELECT sm + b FROM tinyint_money_operators_t WHERE id = 3
+GO
+~~START~~
+smallmoney
+~~ERROR (Code: 220)~~
+
+~~ERROR (Message: value for domain smallmoney violates check constraint "smallmoney_check")~~
+
+
+SELECT sm - b FROM tinyint_money_operators_t WHERE id = 4
+GO
+~~START~~
+smallmoney
+~~ERROR (Code: 220)~~
+
+~~ERROR (Message: value for domain smallmoney violates check constraint "smallmoney_check")~~
+
+
+SELECT sm / b FROM tinyint_money_operators_t WHERE id = 6
+GO
+~~START~~
+smallmoney
+~~ERROR (Code: 8134)~~
+
+~~ERROR (Message: division by zero)~~
+
+
+-- smallint, int and bigint divided by money over a column, NULL in the last row
+SELECT id, si / m AS si_m_div, i / m AS i_m_div, bi / m AS bi_m_div
+FROM tinyint_money_operators_t
+WHERE id IN (1, 2, 3, 5)
+ORDER BY id
+GO
+~~START~~
+int#!#money#!#money#!#money
+1#!#2.3333#!#2.3333#!#2.3333
+2#!#327670000.0000#!#21474836470000.0000#!#922337200000.0000
+3#!#4369.0667#!#286331153.0667#!#122978293824730.2656
+5#!#<NULL>#!#<NULL>#!#<NULL>
+~~END~~
+
+
+-- rounding to four decimals, boundaries, division by zero and NULL arguments
+EXEC tinyint_money_operators_p_money 7, 7, 7, 3
+GO
+~~START~~
+varchar#!#money#!#int#!#varchar
+si / m#!#2.3333#!#<NULL>#!#<NULL>
+i / m#!#2.3333#!#<NULL>#!#<NULL>
+bi / m#!#2.3333#!#<NULL>#!#<NULL>
+~~END~~
+
+
+EXEC tinyint_money_operators_p_money 2, 2, 2, -3
+GO
+~~START~~
+varchar#!#money#!#int#!#varchar
+si / m#!#-0.6667#!#<NULL>#!#<NULL>
+i / m#!#-0.6667#!#<NULL>#!#<NULL>
+bi / m#!#-0.6667#!#<NULL>#!#<NULL>
+~~END~~
+
+
+EXEC tinyint_money_operators_p_money 1, 1, 1, 922337203685477.5807
+GO
+~~START~~
+varchar#!#money#!#int#!#varchar
+si / m#!#0.0000#!#<NULL>#!#<NULL>
+i / m#!#0.0000#!#<NULL>#!#<NULL>
+bi / m#!#0.0000#!#<NULL>#!#<NULL>
+~~END~~
+
+
+EXEC tinyint_money_operators_p_money 32767, 2147483647, 922337203685477, 1
+GO
+~~START~~
+varchar#!#money#!#int#!#varchar
+si / m#!#32767.0000#!#<NULL>#!#<NULL>
+i / m#!#2147483647.0000#!#<NULL>#!#<NULL>
+bi / m#!#922337203685476.9664#!#<NULL>#!#<NULL>
+~~END~~
+
+
+EXEC tinyint_money_operators_p_money -32768, -2147483648, -92233720, 0.0001
+GO
+~~START~~
+varchar#!#money#!#int#!#varchar
+si / m#!#-327680000.0000#!#<NULL>#!#<NULL>
+i / m#!#-21474836480000.0000#!#<NULL>#!#<NULL>
+bi / m#!#-922337200000.0000#!#<NULL>#!#<NULL>
+~~END~~
+
+
+EXEC tinyint_money_operators_p_money 5, 5, 5, 0
+GO
+~~START~~
+varchar#!#money#!#int#!#varchar
+si / m#!#<NULL>#!#8134#!#division by zero
+i / m#!#<NULL>#!#8134#!#division by zero
+bi / m#!#<NULL>#!#8134#!#division by zero
+~~END~~
+
+
+EXEC tinyint_money_operators_p_money NULL, NULL, NULL, 3
+GO
+~~START~~
+varchar#!#money#!#int#!#varchar
+si / m#!#<NULL>#!#<NULL>#!#<NULL>
+i / m#!#<NULL>#!#<NULL>#!#<NULL>
+bi / m#!#<NULL>#!#<NULL>#!#<NULL>
+~~END~~
+
+
+EXEC tinyint_money_operators_p_money 5, 5, 5, NULL
+GO
+~~START~~
+varchar#!#money#!#int#!#varchar
+si / m#!#<NULL>#!#<NULL>#!#<NULL>
+i / m#!#<NULL>#!#<NULL>#!#<NULL>
+bi / m#!#<NULL>#!#<NULL>#!#<NULL>
+~~END~~
+
+
+-- int divided by money errors with constant arguments, outside and inside TRY/CATCH
+SELECT 7 / CAST(0 AS MONEY)
+GO
+~~START~~
+money
+~~ERROR (Code: 8134)~~
+
+~~ERROR (Message: division by zero)~~
+
+
+SELECT CAST(9223372036854775807 AS BIGINT) / CAST(0.0001 AS MONEY)
+GO
+~~START~~
+money
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: fixeddecimal out of range)~~
+
+
+BEGIN TRY
+    SELECT CAST(7 AS SMALLINT) / CAST(0 AS MONEY)
+END TRY
+BEGIN CATCH
+    SELECT ERROR_NUMBER() AS error_number, ERROR_MESSAGE() AS error_message
+END CATCH
+GO
+~~START~~
+money
+~~END~~
+
+~~START~~
+int#!#nvarchar
+8134#!#division by zero
+~~END~~
+
+
+SELECT i / m FROM tinyint_money_operators_t WHERE id = 6
+GO
+~~START~~
+money
+~~ERROR (Code: 8134)~~
+
+~~ERROR (Message: division by zero)~~
+
+
+-- objects created on the base version: views
+SELECT * FROM tinyint_money_operators_v1 ORDER BY id
+GO
+~~START~~
+int#!#tinyint#!#tinyint#!#tinyint#!#tinyint#!#smallmoney#!#smallmoney#!#smallmoney#!#smallmoney#!#smallmoney#!#smallmoney#!#smallmoney#!#smallmoney#!#money#!#money#!#money
+2#!#32#!#2#!#255#!#1#!#-827.1500#!#-857.1500#!#-12632.2500#!#-56.1433#!#-827.1500#!#857.1500#!#-12632.2500#!#-0.0178#!#327670000.0000#!#21474836470000.0000#!#922337200000.0000
+5#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+~~END~~
+
+
+SELECT * FROM tinyint_money_operators_v2 ORDER BY id
+GO
+~~START~~
+int#!#tinyint
+3#!#0
+5#!#<NULL>
+~~END~~
+
+
+-- computed columns: existing row, a new row, and rows that fail
+SELECT a, b, sm, t_mul, sm_t_div, t_sm_mi FROM tinyint_money_operators_cc ORDER BY a
+GO
+~~START~~
+tinyint#!#tinyint#!#smallmoney#!#tinyint#!#smallmoney#!#smallmoney
+15#!#17#!#100.5000#!#255#!#6.7000#!#-83.5000
+~~END~~
+
+
+INSERT INTO tinyint_money_operators_cc (a, b, sm) VALUES (5, 51, -0.5000)
+GO
+~~ROW COUNT: 1~~
+
+
+INSERT INTO tinyint_money_operators_cc (a, b, sm) VALUES (16, 16, 1.0000)
+GO
+~~ERROR (Code: 220)~~
+
+~~ERROR (Message: value for domain tinyint violates check constraint "tinyint_check")~~
+
+
+INSERT INTO tinyint_money_operators_cc (a, b, sm) VALUES (0, 1, 1.0000)
+GO
+~~ERROR (Code: 8134)~~
+
+~~ERROR (Message: division by zero)~~
+
+
+SELECT a, b, sm, t_mul, sm_t_div, t_sm_mi FROM tinyint_money_operators_cc ORDER BY a
+GO
+~~START~~
+tinyint#!#tinyint#!#smallmoney#!#tinyint#!#smallmoney#!#smallmoney
+5#!#51#!#-0.5000#!#255#!#-0.1000#!#51.5000
+15#!#17#!#100.5000#!#255#!#6.7000#!#-83.5000
+~~END~~
+
+
+DELETE FROM tinyint_money_operators_cc WHERE a = 5
+GO
+~~ROW COUNT: 1~~
+
+
+-- column defaults
+INSERT INTO tinyint_money_operators_d (id) VALUES (1)
+GO
+~~ROW COUNT: 1~~
+
+
+SELECT id, t, sm FROM tinyint_money_operators_d ORDER BY id
+GO
+~~START~~
+int#!#tinyint#!#smallmoney
+1#!#255#!#3.5000
+~~END~~
+
+
+DELETE FROM tinyint_money_operators_d
+GO
+~~ROW COUNT: 1~~
+
+
+-- scalar function
+SELECT dbo.tinyint_money_operators_f(17, 15) AS f_ok, dbo.tinyint_money_operators_f(NULL, 15) AS f_null
+GO
+~~START~~
+tinyint#!#tinyint
+2#!#<NULL>
+~~END~~
+
+
+SELECT dbo.tinyint_money_operators_f(15, 17)
+GO
+~~START~~
+tinyint
+~~ERROR (Code: 220)~~
+
+~~ERROR (Message: value for domain tinyint violates check constraint "tinyint_check")~~
+
