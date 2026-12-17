@@ -72,11 +72,11 @@ typedef struct like_ilike_info
 	Oid			ilike_opfuncid; /* oid for corresponding ILIKE func */
 } like_ilike_info;
 
-typedef struct ht_like2ilike_entry
+typedef struct ht_like_ilike_oid_entry
 {
 	Oid			key;
 	uint8_t		persist_id;
-} ht_like2ilike_entry_t;
+} ht_like_ilike_oid_entry_t;
 
 typedef struct collation_callbacks
 {
