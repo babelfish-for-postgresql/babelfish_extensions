@@ -18,6 +18,18 @@ void
 
 
 -- tsql
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_c19
+GO
+
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_p19
+GO
+
+-- psql
+DROP FUNCTION IF EXISTS master_dbo.fk_permissions_vu_prepare_f19(int);
+DROP TABLE IF EXISTS public.fk_permissions_vu_prepare_t19;
+GO
+
+-- tsql
 DROP TABLE IF EXISTS fk_permissions_vu_prepare_c18
 GO
 

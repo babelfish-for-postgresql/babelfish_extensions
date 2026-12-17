@@ -1566,6 +1566,9 @@ pltsql_ExecutorStart(QueryDesc *queryDesc, int eflags)
 							perminfo->checkAsUser = relOwner;
 						}
 					}
+					/* Inside a foreign key query, a shared schema is checked against the login too */
+					else if (nspname != NULL && in_fk_query && !OidIsValid(perminfo->checkAsUser))
+						perminfo->checkAsUser = GetSessionUserId();
 					if (nspname)
 						pfree(nspname);
 				}
