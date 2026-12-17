@@ -37,6 +37,7 @@
 #include "utils/lsyscache.h"
 #include "utils/rel.h"
 #include "utils/rls.h"
+#include "guc.h"
 #include "pltsql.h"
 #include "stable_func_persisted.h"
 
@@ -106,8 +107,9 @@ BulkCopy(BulkCopyStmt *stmt, uint64 *processed)
 		else
 			stmt->cstate->rel = rel;
 
-		/* Reject mismatched SET options before computing generated values. */
-		guc_check_bulk_copy(rel);
+		/* Reject mismatched SET options when the feature is enabled. */
+		if (pltsql_enable_stable_func_persisted)
+			guc_check_bulk_copy(rel);
 
 		*processed = ExecuteBulkCopy(stmt->cstate, stmt->nrow, stmt->ncol, stmt->Values, stmt->Nulls);
 		stmt->rows_processed += *processed;

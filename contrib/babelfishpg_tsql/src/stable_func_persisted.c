@@ -645,10 +645,7 @@ guc_check_bulk_copy(Relation rel)
 		guc_check_dml_error("INSERT");
 }
 
-/*
- * Validate every DML execution, including cached plans.  Runtime protection
- * follows the target relation and cannot be disabled by the DDL feature GUC.
- */
+/* Validate DML execution while the STABLE-function feature is enabled. */
 void
 guc_check_dml(PlannedStmt *pstmt)
 {
