@@ -171,10 +171,11 @@ PG_FUNCTION_INFO_V1(tsql_query_to_xml_sfunc);
  * A URI value may itself contain spaces, '=', or even the literal substring
  * "xmlns:xsi=", so a naive strstr() can false-match inside a URI. We instead
  * walk declaration by declaration, comparing only the declared prefix name and
- * skipping over the quoted URI value.
+ * skipping over the quoted URI value.  With ignore_case the prefix matches
+ * regardless of ASCII case.
  */
 static bool
-ns_decls_has_prefix(const char *ns_decls, const char *prefix)
+ns_decls_has_prefix(const char *ns_decls, const char *prefix, bool ignore_case)
 {
 	const char *p;
 	size_t		prefix_len;
@@ -202,7 +203,9 @@ ns_decls_has_prefix(const char *ns_decls, const char *prefix)
 
 			if (eq != NULL &&
 				(size_t) (eq - name) == prefix_len &&
-				strncmp(name, prefix, prefix_len) == 0)
+				(ignore_case ?
+				 pg_strncasecmp(name, prefix, prefix_len) == 0 :
+				 strncmp(name, prefix, prefix_len) == 0))
 				return true;
 		}
 
@@ -224,7 +227,10 @@ ns_decls_has_prefix(const char *ns_decls, const char *prefix)
  * declared, which is when ns_decls is non-empty: an 'xml' alias with an empty
  * local part or a further colon raises 6850, and any other undeclared prefix
  * raises 6846.  Called from processAutoColumns at parse analysis, so the error
- * comes also for an empty result, and at EXEC for a procedure.
+ * comes also for an empty result, and at EXEC for a procedure.  The alias has
+ * already been lowercased by the parser while ns_decls keeps the declared
+ * case, so the prefix is matched ignoring case: an alias '[A:t]' with 'A'
+ * declared must not raise 6846.
  */
 void
 tsql_forxml_check_auto_table_alias(const char *alias, const char *ns_decls)
@@ -250,7 +256,7 @@ tsql_forxml_check_auto_table_alias(const char *alias, const char *ns_decls)
 							"required by FOR XML; ':'(0x003A) is the first "
 							"character at fault.", alias)));
 	}
-	else if (!ns_decls_has_prefix(ns_decls, prefix))
+	else if (!ns_decls_has_prefix(ns_decls, prefix, true))
 		ereport(ERROR,
 				(errcode(ERRCODE_SYNTAX_ERROR),
 				 errmsg("XML name space prefix '%s' declaration is missing for "
@@ -269,7 +275,7 @@ tsql_forxml_check_auto_table_alias(const char *alias, const char *ns_decls)
 static bool
 ns_decls_has_xsi(const char *ns_decls)
 {
-	return ns_decls_has_prefix(ns_decls, "xsi");
+	return ns_decls_has_prefix(ns_decls, "xsi", false);
 }
 
 /*
@@ -420,7 +426,7 @@ restore_xml_prefix_colon(char *colname, const char *ns_decls)
 		prefix_declared = true;
 	else if (ns_decls != NULL && ns_decls[0] != '\0')
 	{
-		prefix_declared = ns_decls_has_prefix(ns_decls, decoded_prefix.data);
+		prefix_declared = ns_decls_has_prefix(ns_decls, decoded_prefix.data, false);
 	}
 
 	/*
