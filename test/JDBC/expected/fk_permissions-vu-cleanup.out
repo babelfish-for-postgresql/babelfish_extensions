@@ -18,6 +18,30 @@ void
 
 
 -- tsql
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_c16
+GO
+
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_p16
+GO
+
+DROP FUNCTION IF EXISTS fk_permissions_vu_prepare_f16
+GO
+
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_c16n
+GO
+
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_p16n
+GO
+
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_g15
+GO
+
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_c15
+GO
+
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_p15
+GO
+
 DROP TABLE IF EXISTS fk_permissions_vu_prepare_s1.t14_inval
 GO
 

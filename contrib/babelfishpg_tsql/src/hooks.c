@@ -1498,6 +1498,14 @@ pltsql_ExecutorStart(QueryDesc *queryDesc, int eflags)
 	{
 		ListCell	*lc;
 
+		/*
+		 * A foreign key check that starts inside a foreign key query is
+		 * checked against the login, like any query there. Change a copy, so
+		 * that the login does not stay in the cached plan of that check.
+		 */
+		if (in_fk_query)
+			queryDesc->plannedstmt = copyObject(queryDesc->plannedstmt);
+
 		foreach(lc, queryDesc->plannedstmt->permInfos)
 		{
 			RTEPermissionInfo	*perminfo = lfirst_node(RTEPermissionInfo, lc);
