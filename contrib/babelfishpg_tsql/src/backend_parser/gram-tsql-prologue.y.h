@@ -90,9 +90,6 @@ static Node *makeToTSQueryFuncCall(Node *search_expr, Node *pgconfig);
 
 char	   *construct_unique_index_name(char *index_name, char *relation_name);
 
-static Node *tsql_update_delete_stmt_with_join(Node *n, List *from_clause, Node *where_clause, Node *top_clause, RangeVar *relation,
-											   core_yyscan_t yyscanner);
-static void tsql_update_delete_stmt_from_clause_alias(RangeVar *relation, List *from_clause);
 static List *tsql_output_returning_options(void);
 static List *tsql_output_into_select_list(void);
 static Node *tsql_insert_output_into_cte_transformation(WithClause *opt_with_clause, Node *opt_top_clause, RangeVar *insert_target,

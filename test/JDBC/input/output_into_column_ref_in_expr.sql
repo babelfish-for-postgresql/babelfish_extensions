@@ -229,6 +229,217 @@ SELECT r, s FROM @t ORDER BY r;
 SELECT id, v, n FROM #babel_7414_t ORDER BY id;
 GO
 
+-- self join: the target is the FROM entry with the target's alias, or without an alias when named by table name
+DELETE FROM #babel_7414_t;
+INSERT INTO #babel_7414_t VALUES (1, NULL, 10), (2, 'a', 20), (3, 'bb', 30);
+UPDATE t SET n = o.n * 2
+OUTPUT inserted.id, deleted.n, inserted.n
+FROM #babel_7414_t o
+JOIN #babel_7414_t t ON t.id = o.id + 1;
+SELECT id, n FROM #babel_7414_t ORDER BY id;
+GO
+UPDATE #babel_7414_t SET n = o.n + 1
+OUTPUT inserted.id, deleted.n, inserted.n
+FROM #babel_7414_t o
+JOIN #babel_7414_t ON #babel_7414_t.id = o.id + 1;
+GO
+UPDATE t SET n = 0
+FROM #babel_7414_t o
+JOIN #babel_7414_t t ON t.id = o.id + 2;
+SELECT id, n FROM #babel_7414_t ORDER BY id;
+GO
+DECLARE @t TABLE (r INT, s VARCHAR(20));
+DELETE t
+OUTPUT deleted.id, deleted.v INTO @t
+FROM #babel_7414_t o
+JOIN #babel_7414_t t ON t.id = o.id + 1;
+SELECT r, s FROM @t ORDER BY r;
+SELECT id FROM #babel_7414_t ORDER BY id;
+GO
+INSERT INTO #babel_7414_t VALUES (2, 'a', 20), (3, 'bb', 30);
+DELETE t
+FROM #babel_7414_t o
+JOIN #babel_7414_t t ON t.id = o.id + 1;
+SELECT id FROM #babel_7414_t ORDER BY id;
+GO
+-- subqueries, whole rows, system columns and the old and new aliases in OUTPUT (error)
+UPDATE #babel_7414_t SET v = 'u'
+OUTPUT (SELECT inserted.id);
+GO
+UPDATE #babel_7414_t SET v = 'u'
+OUTPUT CASE WHEN deleted.id IN (SELECT id FROM #babel_7414_src) THEN 1 ELSE 0 END;
+GO
+DECLARE @t TABLE (r INT);
+DELETE FROM #babel_7414_t
+OUTPUT (SELECT deleted.id) INTO @t;
+GO
+DELETE FROM #babel_7414_t
+OUTPUT deleted;
+GO
+INSERT INTO #babel_7414_t
+OUTPUT inserted
+VALUES (9, 'x', 9);
+GO
+UPDATE #babel_7414_t SET v = 'u'
+OUTPUT inserted.ctid;
+GO
+UPDATE #babel_7414_t SET v = 'u'
+OUTPUT inserted.id, (SELECT MAX(id) FROM #babel_7414_src);
+GO
+UPDATE t SET v = 'u'
+OUTPUT (SELECT s.w)
+FROM #babel_7414_t t
+JOIN #babel_7414_src s ON s.id = t.id;
+GO
+UPDATE t SET v = 'u'
+OUTPUT s
+FROM #babel_7414_t t
+JOIN #babel_7414_src s ON s.id = t.id;
+GO
+DELETE t
+OUTPUT s.ctid
+FROM #babel_7414_t t
+JOIN #babel_7414_src s ON s.id = t.id;
+GO
+INSERT INTO #babel_7414_t
+OUTPUT old.id
+VALUES (9, 'x', 9);
+GO
+DELETE FROM #babel_7414_t
+OUTPUT new.id;
+GO
+UPDATE #babel_7414_t SET v = 'u'
+OUTPUT old.id, new.id;
+GO
+-- subqueries
+INSERT INTO #babel_7414_t
+OUTPUT (SELECT inserted.id)
+VALUES (9, 'x', 9);
+GO
+DELETE FROM #babel_7414_t
+OUTPUT (SELECT deleted.id);
+GO
+DECLARE @t TABLE (r INT);
+UPDATE #babel_7414_t SET v = 'u'
+OUTPUT (SELECT inserted.id) INTO @t;
+GO
+-- whole rows
+UPDATE #babel_7414_t SET v = 'u'
+OUTPUT inserted;
+GO
+UPDATE #babel_7414_t SET v = 'u'
+OUTPUT (inserted).id;
+GO
+DECLARE @t TABLE (r INT);
+UPDATE #babel_7414_t SET v = 'u'
+OUTPUT CASE WHEN inserted IS NOT NULL THEN 1 END INTO @t;
+GO
+UPDATE t SET v = 'u'
+OUTPUT CASE WHEN t IS NOT NULL THEN 1 END
+FROM #babel_7414_t t;
+GO
+DELETE t
+OUTPUT CASE WHEN s IS NOT NULL THEN 1 END
+FROM #babel_7414_t t
+JOIN #babel_7414_src s ON s.id = t.id;
+GO
+-- system columns
+DELETE FROM #babel_7414_t
+OUTPUT deleted.xmin;
+GO
+INSERT INTO #babel_7414_t
+OUTPUT inserted.ctid
+VALUES (9, 'x', 9);
+GO
+UPDATE #babel_7414_t SET v = 'u'
+OUTPUT inserted.tableoid;
+GO
+UPDATE t SET v = 'u'
+OUTPUT s.ctid
+FROM #babel_7414_t t
+JOIN #babel_7414_src s ON s.id = t.id;
+GO
+UPDATE #babel_7414_t SET v = 'u'
+OUTPUT #babel_7414_t.ctid;
+GO
+UPDATE #babel_7414_t SET v = 'u'
+OUTPUT ctid;
+GO
+-- a subquery in SET @variable = ... is still allowed
+DECLARE @m INT;
+UPDATE #babel_7414_t SET @m = (SELECT MAX(id) FROM #babel_7414_src), v = 'u';
+SELECT @m;
+GO
+-- a derived table or CTE column named like a system column is an ordinary column
+UPDATE t SET v = 'x'
+OUTPUT inserted.id, d.xmin, d.ctid
+FROM #babel_7414_t t
+JOIN (SELECT id, id + 100 AS xmin, id + 200 AS ctid FROM #babel_7414_src) d ON d.id = t.id;
+GO
+WITH c AS (SELECT id, id + 300 AS xmax FROM #babel_7414_src)
+DELETE t
+OUTPUT deleted.id, c.xmax
+FROM #babel_7414_t t
+JOIN c ON c.id = t.id;
+GO
+-- inserted and deleted on a view that has a column named like a system column
+CREATE TABLE babel_7414_vt (id INT, a INT);
+INSERT INTO babel_7414_vt VALUES (1, 10);
+GO
+CREATE VIEW babel_7414_v AS SELECT id, a AS xmin FROM babel_7414_vt;
+GO
+UPDATE babel_7414_v SET xmin = 11
+OUTPUT deleted.xmin, inserted.xmin
+WHERE id = 1;
+GO
+DROP VIEW babel_7414_v;
+DROP TABLE babel_7414_vt;
+GO
+-- target named through an alias in FROM, JOIN, column of the other table in OUTPUT and OUTPUT INTO
+DELETE FROM #babel_7414_t;
+INSERT INTO #babel_7414_t VALUES (1, NULL, 10), (2, 'a', NULL), (3, 'bb', 30);
+UPDATE t SET n = 1
+OUTPUT inserted.id, s.w
+FROM #babel_7414_t t
+JOIN #babel_7414_src s ON s.id = t.id;
+GO
+DECLARE @t TABLE (r INT, s VARCHAR(20));
+UPDATE t SET n = 2
+OUTPUT inserted.id, s.w INTO @t
+FROM #babel_7414_t t
+JOIN #babel_7414_src s ON s.id = t.id;
+SELECT r, s FROM @t ORDER BY r;
+GO
+DECLARE @t TABLE (r INT, s VARCHAR(20));
+DELETE t
+OUTPUT deleted.id, s.w INTO @t
+FROM #babel_7414_t t
+JOIN #babel_7414_src s ON s.id = t.id;
+SELECT r, s FROM @t ORDER BY r;
+SELECT id, v, n FROM #babel_7414_t ORDER BY id;
+GO
+-- target named through an alias in FROM, unqualified column in WHERE
+DELETE FROM #babel_7414_t;
+INSERT INTO #babel_7414_t VALUES (1, NULL, 10), (2, 'a', NULL), (3, 'bb', 30);
+UPDATE t SET n = t.n + 1
+OUTPUT deleted.id, deleted.n, inserted.n
+FROM #babel_7414_t t
+WHERE n > 0;
+GO
+-- self join, column of the other side in OUTPUT
+UPDATE t SET n = o.n
+OUTPUT inserted.id, o.id, o.n
+FROM #babel_7414_t t
+JOIN #babel_7414_t o ON o.id = t.id + 2;
+GO
+-- CTE in FROM, column of the CTE in OUTPUT
+WITH c AS (SELECT id, w FROM #babel_7414_src)
+UPDATE #babel_7414_t SET v = c.w
+OUTPUT inserted.id, deleted.v, c.w
+FROM #babel_7414_t
+JOIN c ON c.id = #babel_7414_t.id;
+DELETE FROM #babel_7414_t WHERE id < 3;
+GO
 -- two long column names with the same first characters
 CREATE TABLE #babel_7414_long (
     abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghij_1 INT,
@@ -261,6 +472,11 @@ DECLARE @t TABLE (r INT);
 DELETE FROM #babel_7414_t
 OUTPUT #babel_7414_t.id INTO @t
 WHERE id = 2;
+GO
+DECLARE @t TABLE (r INT);
+UPDATE #babel_7414_t SET v = 'u'
+OUTPUT #babel_7414_t.id INTO @t
+FROM #babel_7414_t;
 GO
 
 DECLARE @t TABLE (r INT);

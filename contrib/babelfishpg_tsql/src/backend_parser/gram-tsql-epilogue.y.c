@@ -1021,225 +1021,6 @@ makeToTSQueryFuncCall(Node *search_expr, Node *pgconfig)
     return (Node *) makeFuncCall(list_make1(makeString("to_tsquery")), args, COERCE_EXPLICIT_CALL, -1);
 }
 
-
-/*
- * helper macro to compare relname in
- * function tsql_update_delete_stmt_with_join
- */
-#define TSQL_COMP_REL_NAME(l, r) \
-	(r != NULL && strcmp(l->relname, r->relation->relname) == 0 \
-		&& ( (!r->relation->schemaname && !l->schemaname) \
-			|| (l->schemaname && r->relation->schemaname && \
-			strcmp(l->schemaname, r->relation->schemaname) == 0))\
-		&& ( (!r->relation->catalogname && !l->catalogname)\
-			|| (l->catalogname && r->relation->catalogname && \
-			strcmp(l->catalogname, r->relation->catalogname) == 0)))
-
-static Node *
-tsql_update_delete_stmt_with_join(Node *n, List *from_clause, Node *where_clause, Node *top_clause,
-								  RangeVar *relation, core_yyscan_t yyscanner)
-{
-	DeleteStmt *n_d = NULL;
-	UpdateStmt *n_u = NULL;
-	RangeVar   *target_table = NULL;
-	RangeVar   *larg = NULL;
-	RangeVar   *rarg = NULL;
-	JoinExpr   *jexpr = linitial(from_clause);
-	SubLink    *link;
-	List	   *indirect;
-	SelectStmt *selectstmt;
-	ResTarget  *resTarget;
-	SelectLimit *top_stmt = (SelectLimit *)top_clause;
-
-	/* use queue to go over all join expr and find target table */
-	List	   *queue = list_make1(jexpr);
-	ListCell   *queue_item;
-
-
-	if (IsA(n, DeleteStmt))
-		n_d = (DeleteStmt *) n;
-	else
-		n_u = (UpdateStmt *) n;
-
-	foreach(queue_item, queue)
-	{
-		jexpr = (JoinExpr *) lfirst(queue_item);
-		if (IsA(jexpr->larg, JoinExpr))
-		{
-			queue = lappend(queue, jexpr->larg);
-		}
-		else if (IsA(jexpr->larg, RangeVar))
-		{
-			larg = (RangeVar *) (jexpr->larg);
-		}
-		if (IsA(jexpr->rarg, JoinExpr))
-		{
-			queue = lappend(queue, jexpr->rarg);
-		}
-		else if (IsA(jexpr->rarg, RangeVar))
-		{
-			rarg = (RangeVar *) (jexpr->rarg);
-		}
-		if (larg && (TSQL_COMP_REL_NAME(larg, n_d) || TSQL_COMP_REL_NAME(larg, n_u)))
-		{
-			target_table = larg;
-			break;
-		}
-		if (rarg && (TSQL_COMP_REL_NAME(rarg, n_d) || TSQL_COMP_REL_NAME(rarg, n_u)))
-		{
-			target_table = rarg;
-			break;
-		}
-		larg = NULL;
-		rarg = NULL;
-	}
-
-	/*
-	 * if target table doesn't show in JoinExpr, it indicates delete/update
-	 * the whole table the original statement doesn't need to be changed
-	 */
-	if (!target_table)
-	{
-		/*
-		 * if we don't end up creating a subquery for JOIN, deal with TOP
-		 * clause separately as it might require a subquery.
-		 */
-		if (n_d)
-		{
-			
-			n_d->limitCount = top_stmt->limitCount;
-			tsql_check_top_percent_support(top_stmt, "DELETE", -1, yyscanner);
-			n_d->usingClause = from_clause;
-			n_d->whereClause = where_clause;
-			return (Node *) n_d;
-		}
-		else
-		{
-			n_u->limitCount = top_stmt->limitCount;
-			tsql_check_top_percent_support(top_stmt, "UPDATE", -1, yyscanner);
-			n_u->fromClause = from_clause;
-			n_u->whereClause = where_clause;
-			return (Node *) n_u;
-		}
-	}
-	/* construct select statment->target */
-	resTarget = makeNode(ResTarget);
-	resTarget->name = NULL;
-	resTarget->indirection = NIL;
-	indirect = list_make1((Node *) makeString("ctid"));
-	if (target_table->alias)
-	{
-		resTarget->val = makeColumnRef(target_table->alias->aliasname,
-									   indirect, -1, yyscanner);
-	}
-	else
-	{
-		resTarget->val = makeColumnRef(target_table->relname,
-									   indirect, -1, yyscanner);
-	}
-
-	selectstmt = makeNode(SelectStmt);
-	selectstmt->targetList = list_make1(resTarget);
-	/* assign fromClause and whereClause from JoinExpr */
-	selectstmt->fromClause = from_clause;
-	selectstmt->whereClause = where_clause;
-	/* if we end up createing a subquery for JOIN, attach TOP clause to it */
-	selectstmt->limitCount = top_stmt->limitCount;
-	if (n_d)
-		tsql_check_top_percent_support(top_stmt, "DELETE", -1, yyscanner);
-	else
-		tsql_check_top_percent_support(top_stmt, "UPDATE", -1, yyscanner);
-	/* construct where_clause(subLink) */
-	link = makeNode(SubLink);
-	link->subselect = (Node *) selectstmt;
-	link->subLinkType = ANY_SUBLINK;
-	link->subLinkId = 0;
-	link->testexpr = (Node *) makeColumnRef(pstrdup("ctid"),
-											NIL, -1, yyscanner);;
-	link->operName = NIL;		/* show it's IN not = ANY */
-	link->location = -1;
-	if (n_d)
-	{
-		n_d->whereClause = (Node *) link;
-		return (Node *) n_d;
-	}
-	else
-
-	{
-		n_u->whereClause = (Node *) link;
-		return (Node *) n_u;
-	}
-}
-
-/*
- * helper function to update relation info in
- * tsql_update_delete_stmt_from_clause_alias
- */
-static void
-tsql_update_delete_stmt_from_clause_alias_helper(RangeVar *relation, RangeVar *rv)
-{
-	if (rv->alias && rv->alias->aliasname &&
-		strcmp(rv->alias->aliasname, relation->relname) == 0)
-	{
-		if (relation->schemaname)
-		{
-			ereport(ERROR,
-					(errcode(ERRCODE_SYNTAX_ERROR),
-					 errmsg("The correlation name \'%s\' has the same exposed name as table \'%s.%s\'.",
-							rv->alias->aliasname, relation->schemaname,
-							relation->relname)));
-		}
-
-		/*
-		 * Update the relation to have the real table name as relname, and the
-		 * original alias name as an alias
-		 */
-		relation->catalogname = rv->catalogname;
-		relation->schemaname = rv->schemaname;
-		relation->relname = rv->relname;
-		relation->inh = rv->inh;
-		relation->relpersistence = rv->relpersistence;
-		relation->alias = rv->alias;
-
-		/*
-		 * To avoid alias collision, remove the alias of the table in the FROM
-		 * clause, because it will already be an alias of the target relation
-		 */
-		rv->alias = NULL;
-	}
-}
-
-static void
-tsql_update_delete_stmt_from_clause_alias(RangeVar *relation, List *from_clause)
-{
-	ListCell   *lc;
-
-	foreach(lc, from_clause)
-	{
-		Node	   *n = lfirst(lc);
-
-		if (IsA(n, RangeVar))
-		{
-			RangeVar   *rv = (RangeVar *) n;
-
-			tsql_update_delete_stmt_from_clause_alias_helper(relation, rv);
-		}
-		else if (IsA(n, JoinExpr))
-		{
-			JoinExpr   *jexpr = (JoinExpr *) n;
-
-			if (IsA(jexpr->larg, RangeVar))
-			{
-				tsql_update_delete_stmt_from_clause_alias_helper(relation, (RangeVar *) (jexpr->larg));
-			}
-			if (IsA(jexpr->rarg, RangeVar))
-			{
-				tsql_update_delete_stmt_from_clause_alias_helper(relation, (RangeVar *) (jexpr->rarg));
-			}
-		}
-	}
-}
-
 /* RETURNING WITH (OLD AS deleted, NEW AS inserted) */
 static List *
 tsql_output_returning_options(void)
@@ -1362,20 +1143,10 @@ tsql_delete_output_into_cte_transformation(WithClause *opt_with_clause, Node *op
 
 	/* PreparableStmt inside CTE */
 	d->relation = relation_expr_opt_alias;
-	tsql_update_delete_stmt_from_clause_alias(d->relation, from_clause);
-	if (from_clause != NULL && IsA(linitial(from_clause), JoinExpr))
-	{
-		d = (DeleteStmt *) tsql_update_delete_stmt_with_join(
-															 (Node *) d, from_clause, where_or_current_clause, opt_top_clause,
-															 relation_expr_opt_alias, yyscanner);
-	}
-	else
-	{
-		d->usingClause = from_clause;
-		d->whereClause = where_or_current_clause;
-		d->limitCount = top_stmt->limitCount;
-		tsql_check_top_percent_support(top_stmt, "DELETE", -1, yyscanner);
-	}
+	d->usingClause = from_clause;
+	d->whereClause = where_or_current_clause;
+	d->limitCount = top_stmt->limitCount;
+	tsql_check_top_percent_support(top_stmt, "DELETE", -1, yyscanner);
 	d->returningClause = makeNode(ReturningClause);
 	d->returningClause->exprs = tsql_output_clause;
 	d->returningClause->options = tsql_output_returning_options();
@@ -1436,21 +1207,11 @@ tsql_update_output_into_cte_transformation(WithClause *opt_with_clause, Node *op
 
 	/* PreparableStmt inside CTE */
 	u->relation = relation_expr_opt_alias;
-	tsql_update_delete_stmt_from_clause_alias(u->relation, from_clause);
 	u->targetList = set_clause_list;
-	if (from_clause != NULL && IsA(linitial(from_clause), JoinExpr))
-	{
-		u = (UpdateStmt *) tsql_update_delete_stmt_with_join(
-															 (Node *) u, from_clause, where_or_current_clause, opt_top_clause,
-															 relation_expr_opt_alias, yyscanner);
-	}
-	else
-	{
-		u->fromClause = from_clause;
-		u->whereClause = where_or_current_clause;
-		u->limitCount = top_stmt->limitCount;
-		tsql_check_top_percent_support(top_stmt, "UPDATE", -1, yyscanner);
-	}
+	u->fromClause = from_clause;
+	u->whereClause = where_or_current_clause;
+	u->limitCount = top_stmt->limitCount;
+	tsql_check_top_percent_support(top_stmt, "UPDATE", -1, yyscanner);
 	u->returningClause = makeNode(ReturningClause);
 	u->returningClause->exprs = tsql_output_clause;
 	u->returningClause->options = tsql_output_returning_options();

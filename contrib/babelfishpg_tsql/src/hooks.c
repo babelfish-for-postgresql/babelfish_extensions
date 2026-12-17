@@ -1939,6 +1939,13 @@ pltsql_transform_update_qual(ParseState *pstate, UpdateStmt *stmt, Query *query)
 								LIMIT_OPTION_COUNT);
 	query->limitOption = LIMIT_OPTION_COUNT;
 
+	/*
+	 * The engine calls pre_transform_returning_hook only for INSERT and
+	 * DELETE, so UPDATE handles OUTPUT here. handle_returning_qualifiers()
+	 * hides tables named inserted and deleted; analyzing RETURNING here lets
+	 * us show them again before the SET list is analyzed. Setting
+	 * returningClause to NULL keeps the engine from analyzing it again.
+	 */
 	handle_returning_qualifiers(query, stmt->returningClause, pstate);
 
 	/* SET is analyzed after RETURNING; show the tables hidden above again */
@@ -1967,26 +1974,71 @@ post_transform_delete(ParseState *pstate, DeleteStmt *stmt, Query *query)
 	query->limitOption = LIMIT_OPTION_COUNT;
 }
 
-/* Reject t.col for the target t in OUTPUT INTO */
+/* Is colname a column of nsitem? Its system columns do not count. */
 static bool
-output_target_ref_walker(Node *node, ParseState *pstate)
+nsitem_has_column(ParseNamespaceItem *nsitem, const char *colname)
 {
-	if (node == NULL || IsA(node, SubLink))
-		return false;
+	foreach_node(String, name, nsitem->p_names->colnames)
+	{
+		if (strcmp(strVal(name), colname) == 0)
+			return true;
+	}
+	return false;
+}
 
-	if (IsA(node, ColumnRef) && list_length(((ColumnRef *) node)->fields) == 2)
+/*
+ * Reject what PostgreSQL's RETURNING allows but T-SQL's OUTPUT does not:
+ * subqueries, whole-row references, system columns, the default old and new
+ * aliases and, in OUTPUT INTO, t.col for the target t.
+ */
+static bool
+output_expr_walker(Node *node, ParseState *pstate)
+{
+	if (node == NULL)
+		return false;
+	if (IsA(node, SubLink))
+		ereport(ERROR,
+				(errcode(ERRCODE_FEATURE_NOT_SUPPORTED),
+				 errmsg("Subqueries are not allowed in the OUTPUT clause.")));
+	if (IsA(node, ColumnRef))
 	{
 		List	   *fields = ((ColumnRef *) node)->fields;
-		ParseNamespaceItem *nsitem = refnameNamespaceItem(pstate, NULL, strVal(linitial(fields)), -1, NULL);
+		int			nfields = list_length(fields);
+		char	   *last = IsA(llast(fields), String) ? strVal(llast(fields)) : NULL;
 
-		if (nsitem && nsitem->p_rte == pstate->p_target_nsitem->p_rte)
+		/* the table name or alias in front of the column; for a name alone, that name */
+		char	   *qual = nfields > 1 ? strVal(list_nth(fields, nfields - 2)) : last;
+		bool		pseudo = qual && (strcmp(qual, "inserted") == 0 || strcmp(qual, "deleted") == 0);
+		ParseNamespaceItem *nsitem = qual ? refnameNamespaceItem(pstate, NULL, qual, -1, NULL) : NULL;
+		bool		is_column = true;
+
+		/* inserted and deleted have the columns of the target */
+		if (last && nfields > 1 && (nsitem || pseudo))
+			is_column = nsitem_has_column(nsitem ? nsitem : pstate->p_target_nsitem, last);
+		else if (last && nfields == 1)
+		{
+			is_column = false;
+			foreach_ptr(ParseNamespaceItem, item, pstate->p_namespace)
+				is_column = is_column || (item->p_cols_visible && nsitem_has_column(item, last));
+		}
+
+		/* a system column, or a table name alone, which would be a whole row */
+		if (!is_column && (SystemAttributeByName(last) != NULL || (nfields == 1 && (nsitem || pseudo))))
+			ereport(ERROR,
+					(errcode(ERRCODE_UNDEFINED_COLUMN),
+					 errmsg("Invalid column name '%s'.", last)));
+
+		/* old.col and new.col, and the target's t.col in OUTPUT INTO, which is analyzed as a CTE */
+		if (nfields == 2 &&
+			(nsitem == NULL ? (strcmp(qual, "old") == 0 || strcmp(qual, "new") == 0) :
+			 (pstate->p_parent_cte != NULL && nsitem->p_rte == pstate->p_target_nsitem->p_rte)))
 			ereport(ERROR,
 					(errcode(ERRCODE_UNDEFINED_TABLE),
 					 errmsg("The multi-part identifier \"%s\" could not be bound.",
 							NameListToString(fields))));
+		return false;
 	}
-
-	return raw_expression_tree_walker(node, output_target_ref_walker, pstate);
+	return raw_expression_tree_walker(node, output_expr_walker, pstate);
 }
 
 static void
@@ -2008,7 +2060,7 @@ handle_returning_qualifiers(Query *query, ReturningClause *returningClause, Pars
 	 * triggered by all INSERT/UPDATE/DELETE statements.
 	 */
 	if (command == CMD_DELETE || command == CMD_UPDATE)
-		pltsql_update_query_result_relation(query, pstate->p_target_relation, pstate->p_rtable);
+		pltsql_update_query_result_relation(query, pstate);
 
 	/*
 	 * MERGE never reaches this hook: T-SQL OUTPUT on MERGE is rejected up
@@ -2024,7 +2076,7 @@ handle_returning_qualifiers(Query *query, ReturningClause *returningClause, Pars
 		return;
 
 	/* UPDATE or DELETE t ... FROM tbl t: build OLD and NEW from that FROM entry */
-	if (pstate->p_target_nsitem->p_rtindex != query->resultRelation)
+	if (pstate->p_target_nsitem->p_rte != rt_fetch(query->resultRelation, pstate->p_rtable))
 	{
 		ParseNamespaceItem *nsitem = GetNSItemByRangeTablePosn(pstate, query->resultRelation, 0);
 		ParseNamespaceItem *target = palloc(sizeof(ParseNamespaceItem));
@@ -2051,9 +2103,9 @@ handle_returning_qualifiers(Query *query, ReturningClause *returningClause, Pars
 			nsitem->p_rel_visible = false;
 	}
 
-	/* OUTPUT INTO is analyzed as a CTE */
-	if (pstate->p_parent_cte)
-		output_target_ref_walker((Node *) returningClause->exprs, pstate);
+	/* SET @var = ... also arrives as RETURNING; only OUTPUT has options */
+	if (returningClause->options != NIL)
+		output_expr_walker((Node *) returningClause->exprs, pstate);
 }
 
 static void

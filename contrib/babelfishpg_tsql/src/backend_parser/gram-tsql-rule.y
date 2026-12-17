@@ -1420,23 +1420,13 @@ tsql_UpdateStmt: opt_with_clause UPDATE opt_top_clause relation_expr_opt_alias
 				where_or_current_clause
 					{
 						UpdateStmt *n = makeNode(UpdateStmt);
+						SelectLimit *top_stmt = (SelectLimit *)$3;
+						n->limitCount = top_stmt->limitCount;
+						tsql_check_top_percent_support(top_stmt, "UPDATE", @3, yyscanner);
 						n->relation = $4;
-						tsql_update_delete_stmt_from_clause_alias(n->relation, $9);
 						n->targetList = $7;
-						if ($9 != NULL && IsA(linitial($9), JoinExpr))
-						{
-							n = (UpdateStmt*)tsql_update_delete_stmt_with_join(
-												(Node*)n, $9, $10, $3, $4,
-												yyscanner);
-						}
-						else
-						{
-							SelectLimit *top_stmt = (SelectLimit *)$3;
-							n->limitCount = top_stmt->limitCount;
-							tsql_check_top_percent_support(top_stmt, "UPDATE", @3, yyscanner);
-							n->fromClause = $9;
-							n->whereClause = $10;
-						}
+						n->fromClause = $9;
+						n->whereClause = $10;
 						n->returningClause = (ReturningClause *) $8;
 						n->withClause = $1;
 						$$ = (Node *)n;
