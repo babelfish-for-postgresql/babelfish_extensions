@@ -5,6 +5,7 @@
 #include "access/parallel.h"
 
 extern int16 get_cur_db_id(void);
+extern int16 get_effective_db_id(void);
 extern void set_cur_db(int16 id, const char *name);
 extern char *get_cur_db_name(void);
 extern const char *get_current_pltsql_db_name(void);
