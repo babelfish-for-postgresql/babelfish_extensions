@@ -222,15 +222,9 @@ ns_decls_has_prefix(const char *ns_decls, const char *prefix, bool ignore_case)
 }
 
 /*
- * Check the prefix of a FOR XML AUTO table alias (or table name).  T-SQL
- * checks it like a column name, and only when a namespace other than 'xml' is
- * declared, which is when ns_decls is non-empty: an 'xml' alias with an empty
- * local part or a further colon raises 6850, and any other undeclared prefix
- * raises 6846.  Called from processAutoColumns at parse analysis, so the error
- * comes also for an empty result, and at EXEC for a procedure.  The alias has
- * already been lowercased by the parser while ns_decls keeps the declared
- * case, so the prefix is matched ignoring case: an alias '[A:t]' with 'A'
- * declared must not raise 6846.
+ * Check a FOR XML AUTO table alias prefix against ns_decls, which is empty
+ * unless a namespace other than 'xml' is declared.  The parser has lowercased
+ * the alias, so the prefix match ignores case.
  */
 void
 tsql_forxml_check_auto_table_alias(const char *alias, const char *ns_decls)
@@ -330,9 +324,7 @@ xsi_belongs_on_element(bool xsinil, const char *ns_decls, bool ns_has_xsi, bool 
 }
 
 /*
- * Length of the _xHHHH_ escape at p, or 0 when p does not start one.  PG
- * writes the code point with at least 4 hex digits, so a character outside
- * the BMP gives 5 or 6.
+ * Length of the _xHHHH_ escape (4 to 6 hex digits) at p, or 0 if none.
  */
 static int
 xml_name_escape_len(const char *p)
@@ -347,9 +339,9 @@ xml_name_escape_len(const char *p)
 }
 
 /*
- * Find the next _x003A_ escape at or after p, stepping over other escapes
- * whole, so that the '_x003A_' inside '_x005F_x003A_' (a literal '_x003A_'
- * in the alias) is not taken for an encoded colon.
+ * Find the next _x003A_ at or after p.  Other escapes are stepped over whole,
+ * so the '_x003A_' inside '_x005F_x003A_' (an escaped literal '_x003A_') is
+ * not taken for a colon.
  */
 static const char *
 next_encoded_colon(const char *p)
@@ -381,22 +373,8 @@ next_encoded_colon(const char *p)
  * keep their raw encoded form, matching T-SQL which preserves whatever the
  * alias encoded to.
  *
- * In RAW and AUTO, when no namespace other than 'xml' is in scope, T-SQL puts
- * a further 'xml:' in front of a column name that starts with 'xml:'
- * ('xml:lang' comes out as 'xml:xml:lang'), but not in front of a RAW row name
- * or an AUTO table alias.  Babelfish does not add the further 'xml:':
- *  - for a valid local part ('xml:lang', 'xml:space'), the name as given is
- *    the namespace-well-formed one.  'xml:xml:lang' has a second colon, so an
- *    XML parser rejects it: T-SQL's CAST to xml raises 9456, although its own
- *    FOR XML ... TYPE returns that name without an error.
- *  - for 'xml:', 'xml::a' and 'xml:a:b', neither form is namespace-well-formed.
- *    The name is still written as given, so that one rule covers every 'xml'
- *    name and no further prefix is added to a name that is already invalid.
- *    With a namespace other than 'xml' in scope, T-SQL rejects these names
- *    with 6850, and Babelfish does so for SELECT list aliases.
- *
- * A literal '_x003A_' in the alias is escaped by PG as '_x005F_x003A_' and
- * stays so, as T-SQL writes it in RAW and AUTO.
+ * An 'xml:' name is written as given; T-SQL's further 'xml:' in RAW and AUTO
+ * ('xml:xml:lang') is not namespace-well-formed.
  *
  * Returns the input pointer when no rewrite is needed (no '_x003A_' or empty
  * prefix portion); otherwise returns a freshly palloc'd string.
@@ -460,7 +438,7 @@ restore_xml_prefix_colon(char *colname, const char *ns_decls)
 		}
 	}
 
-	/* 'xml' is always bound, whether or not WITH XMLNAMESPACES declares it */
+	/* 'xml' is always bound */
 	if (strcmp(decoded_prefix.data, "xml") == 0)
 		prefix_declared = true;
 	else if (ns_decls != NULL && ns_decls[0] != '\0')

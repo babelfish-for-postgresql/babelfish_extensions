@@ -60,12 +60,8 @@ SELECT Top 10 col1 from for_xml_path_all_null FOR XML PATH('element')
 GO
 
 
--- The predefined xml prefix. T-SQL binds 'xml' to
--- http://www.w3.org/XML/1998/namespace without a declaration and never emits
--- xmlns:xml, also when WITH XMLNAMESPACES binds it.
--- A case whose output differs from T-SQL has a "Known difference" line above
--- it. In the other cases the error texts match T-SQL; Babelfish reports them
--- under its own error code.
+-- The predefined xml prefix: bound without a declaration, never written as
+-- xmlns:xml. Error texts match T-SQL, under Babelfish's own error code.
 -- PATH attribute, no WITH XMLNAMESPACES. T-SQL returns <r xml:lang="en"/>
 SELECT 'en' AS [@xml:lang] FOR XML PATH('r')
 GO
@@ -89,9 +85,7 @@ GO
 SELECT 'en' AS [xml:lang] FOR XML PATH('r'), ELEMENTS XSINIL
 GO
 
--- RAW and AUTO column names with no namespace other than xml in scope:
--- xml:lang, not _x0078_ml:lang. T-SQL writes xml:xml:lang here, which is not
--- namespace-well-formed, so Babelfish intentionally writes xml:lang
+-- RAW and AUTO, no namespace other than xml: written xml:lang, not _x0078_ml:lang
 -- Known difference, BABEL-7391: T-SQL writes xml:xml:lang here
 SELECT 'en' AS [xml:lang], 1 AS a FOR XML RAW('r')
 GO
@@ -340,11 +334,8 @@ GO
 SELECT d.[xml:lang] FROM (SELECT 'en' AS [xml:lang]) d FOR XML PATH('r')
 GO
 
--- RAW and AUTO check column names only when a namespace other than xml is in
--- scope. With no clause, or a clause that declares only xml, T-SQL raises no
--- 6850 for these names: it puts a further xml: in front of them and Babelfish
--- writes them as given. Neither form of xml:, xml::a or xml:a:b is
--- namespace-well-formed. With TYPE, an undeclared prefix still raises 6846
+-- RAW and AUTO, no namespace other than xml: names are not checked, but with
+-- TYPE an undeclared prefix raises 6846
 -- Known difference, BABEL-7391: T-SQL writes xml:xml: here
 SELECT 1 AS [xml:] FOR XML RAW('r')
 GO
@@ -357,7 +348,7 @@ GO
 SELECT 1 AS [xml:a:b] FOR XML RAW('r'), TYPE
 GO
 
--- Known difference, BABEL-7391: T-SQL returns 1; the TYPE result is not parsed when it is built, and .value() cannot parse it (pre-existing)
+-- Known difference, BABEL-7391: T-SQL returns 1; Babelfish cannot parse the TYPE result (pre-existing)
 DECLARE @x XML = (SELECT 1 AS [xml:a:b] FOR XML RAW('r'), TYPE)
 SELECT @x.value('(/r/@*)[1]', 'int')
 GO
@@ -380,9 +371,8 @@ WITH XMLNAMESPACES('http://www.w3.org/XML/1998/namespace' AS xml)
 SELECT (SELECT 1 AS [zz:b] FOR XML RAW('r'), TYPE).value('(/r/@*)[1]', 'int')
 GO
 
--- With another namespace in scope, RAW and AUTO reject an invalid xml name.
--- The message starts with a space (" name '...'"): that is T-SQL's own text,
--- which leaves the position out for a RAW or AUTO column name
+-- With another namespace, RAW and AUTO reject an invalid xml name; the message
+-- starts with a space, as in T-SQL
 WITH XMLNAMESPACES('urn:a' AS a)
 SELECT 1 AS [xml:] FOR XML RAW('r')
 GO
@@ -485,14 +475,14 @@ SELECT 'v' AS [xml:a-b.c] FOR XML PATH('r')
 GO
 
 -- A literal _x003A_ in the local part
--- Known difference, BABEL-7391: T-SQL writes xml:xml:a_x005F_x003A_b; Babelfish writes xml:a_x005F_x003A_b, with no further xml:
+-- Known difference, BABEL-7391: T-SQL writes xml:xml:a_x005F_x003A_b
 SELECT 1 AS [xml:a_x003A_b] FOR XML RAW('r')
 GO
 
 SELECT 1 AS [@xml:a_x003A_b] FOR XML PATH('r')
 GO
 
--- Known difference, BABEL-7391: T-SQL writes xml:a_x003A_b; Babelfish escapes a literal _x in PATH element names as _x005F_x (pre-existing)
+-- Known difference, BABEL-7391: T-SQL writes xml:a_x003A_b; Babelfish escapes the literal _x in PATH elements (pre-existing)
 SELECT 1 AS [xml:a_x003A_b] FOR XML PATH('r')
 GO
 
@@ -514,11 +504,11 @@ WITH XMLNAMESPACES('urn:a' AS a)
 SELECT t.c AS [a:b_x003A_c] FROM (SELECT 1 AS c) t FOR XML AUTO
 GO
 
--- Known difference, BABEL-7391: T-SQL writes b_x003A_c; Babelfish escapes a literal _x in PATH element names as _x005F_x (pre-existing)
+-- Known difference, BABEL-7391: T-SQL writes b_x003A_c; Babelfish escapes the literal _x in PATH elements (pre-existing)
 SELECT 1 AS [b_x003A_c] FOR XML PATH('r')
 GO
 
--- Known difference, BABEL-7391: T-SQL writes a:b_x003A_c; Babelfish escapes a literal _x in PATH element names as _x005F_x (pre-existing)
+-- Known difference, BABEL-7391: T-SQL writes a:b_x003A_c; Babelfish escapes the literal _x in PATH elements (pre-existing)
 WITH XMLNAMESPACES('urn:a' AS a)
 SELECT 1 AS [a:b_x003A_c] FOR XML PATH('r')
 GO
@@ -533,11 +523,11 @@ GO
 SELECT 1 AS [!x003A_b] FOR XML RAW('r')
 GO
 
--- Known difference, BABEL-7391: T-SQL writes _x01F600_x003A_b; Babelfish writes the code point with five hex digits, _x1F600_x003A_b (pre-existing)
+-- Known difference, BABEL-7391: T-SQL writes _x01F600_x003A_b, Babelfish _x1F600_x003A_b (pre-existing)
 SELECT 1 AS [😀x003A_b] FOR XML RAW('r')
 GO
 
--- Known difference, BABEL-7445: T-SQL writes t_x005F_x003A_u; Babelfish lowercases table aliases (pre-existing)
+-- Known difference, BABEL-7391: T-SQL writes t_x005F_x003A_u; Babelfish lowercases the alias (pre-existing)
 SELECT [t_x003A_u].c FROM (SELECT 1 AS c) [t_x003A_u] FOR XML AUTO
 GO
 
@@ -566,8 +556,7 @@ WITH XMLNAMESPACES('urn:x' AS xmlns)
 SELECT 1 AS a FOR XML RAW('r')
 GO
 
--- RAW and AUTO with TYPE check an undeclared prefix (6846) whatever the
--- clause, but leave xml names unchecked
+-- RAW and AUTO with TYPE: an undeclared prefix raises 6846, xml names are not checked
 SELECT 1 AS [zz:b] FOR XML RAW('r'), TYPE
 GO
 
@@ -600,8 +589,7 @@ GO
 SELECT 'en' AS [XML:lang] FOR XML RAW('r'), TYPE
 GO
 
--- AUTO table aliases are checked like column names when a namespace other
--- than xml is declared, also for an empty result and when a procedure runs
+-- AUTO table aliases are checked when a namespace other than xml is declared
 CREATE TABLE for_xml_path_xml_prefix_alias_tbl (a INT)
 GO
 
@@ -652,7 +640,7 @@ GO
 SELECT [xml:a:b].a FROM for_xml_path_xml_prefix_alias_tbl AS [xml:a:b] FOR XML AUTO
 GO
 
--- Known difference, BABEL-7391: T-SQL keeps the alias case and raises 6846 for the prefix XML; Babelfish lowercases table aliases (pre-existing)
+-- Known difference, BABEL-7391: T-SQL raises 6846 for the prefix XML; Babelfish lowercases the alias (pre-existing)
 WITH XMLNAMESPACES('urn:a' AS a)
 SELECT [XML:lang].a FROM for_xml_path_xml_prefix_alias_tbl AS [XML:lang] FOR XML AUTO
 GO
@@ -662,17 +650,17 @@ SELECT [XML:lang].a FROM for_xml_path_xml_prefix_alias_tbl AS [XML:lang] FOR XML
 GO
 
 -- A prefix declared with upper case matches the lowercased alias
--- Known difference, BABEL-7391: T-SQL writes the element as A:t; Babelfish lowercases table aliases (pre-existing), so the prefix a in the output is not declared
+-- Known difference, BABEL-7391: T-SQL writes A:t; Babelfish lowercases the alias, so its prefix a is undeclared (pre-existing)
 WITH XMLNAMESPACES('urn:a' AS A)
 SELECT [A:t].a FROM for_xml_path_xml_prefix_alias_tbl AS [A:t] FOR XML AUTO
 GO
 
--- Known difference, BABEL-7391: T-SQL matches prefixes by case and raises 6846 for 'a'; Babelfish lowercases table aliases (pre-existing), so the check matches prefixes ignoring case
+-- Known difference, BABEL-7391: T-SQL raises 6846 (prefixes are case-sensitive); Babelfish lowercases the alias, so the prefix match ignores case
 WITH XMLNAMESPACES('urn:a' AS A)
 SELECT [a:t].a FROM for_xml_path_xml_prefix_alias_tbl AS [a:t] FOR XML AUTO
 GO
 
--- Known difference, BABEL-7391: T-SQL matches prefixes by case and raises 6846 for 'A'; Babelfish lowercases table aliases (pre-existing)
+-- Known difference, BABEL-7391: T-SQL raises 6846 (prefixes are case-sensitive); Babelfish lowercases the alias (pre-existing)
 WITH XMLNAMESPACES('urn:a' AS a)
 SELECT [A:t].a FROM for_xml_path_xml_prefix_alias_tbl AS [A:t] FOR XML AUTO
 GO

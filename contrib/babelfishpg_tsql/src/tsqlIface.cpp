@@ -328,10 +328,7 @@ struct XmlNamespaceContext
 	 * xsi/XSINIL conflict check does not have to re-parse the array literal.
 	 */
 	std::string xsi_declared_uri;
-	/*
-	 * True when WITH XMLNAMESPACES declares a namespace other than 'xml'
-	 * (a prefix or DEFAULT). RAW and AUTO check column names only then.
-	 */
+	/* A namespace other than 'xml' (a prefix or DEFAULT) is declared */
 	bool non_xml_namespace_declared = false;
 
 	void clear()
@@ -1301,7 +1298,7 @@ build_xmlnamespace_context(
 	/*
 	 * xmlns declarations for FOR XML, in reverse declaration order. Exactly one
 	 * space between declarations, none leading or trailing. 'xml' is bound
-	 * implicitly, so T-SQL never emits xmlns:xml.
+	 * implicitly, and T-SQL never emits xmlns:xml.
 	 */
 	std::string decls_string;
 	bool non_xml_declared = false;
@@ -1742,8 +1739,8 @@ defer_forxml_prefix_validation(antlr4::ParserRuleContext *ctx)
  * leading '@' is not part of the prefix but is still echoed back by T-SQL.
  * 'name_kind' is the position the identifier was used in ("column name",
  * "row name", "ROOT name"), which T-SQL spells out in the message.
- * 'invalid_kind' is how the 6850 invalid identifier message starts ("Column",
- * "Row", "ROOT"); T-SQL leaves it empty for a RAW or AUTO column name.
+ * 'invalid_kind' starts the 6850 message ("Column", "Row", "ROOT", or "" for a
+ * RAW/AUTO column name, as T-SQL leaves the position out).
  */
 static void
 validate_forxml_name_prefix(const std::string &probe,
@@ -1766,11 +1763,7 @@ validate_forxml_name_prefix(const std::string &probe,
 
 	std::string prefix = probe.substr(0, colon);
 
-	/*
-	 * 'xml' is always bound to the xml namespace URI, declared or not. Its
-	 * local part must be a non-empty name without a further colon, else
-	 * T-SQL raises 6850 at the colon.
-	 */
+	/* 'xml' is always bound; its local part must be non-empty, with no colon */
 	if (prefix == "xml")
 	{
 		std::string local = probe.substr(colon + 1);
@@ -1882,12 +1875,9 @@ forxml_has_type(TSqlParser::For_clauseContext *fc)
  *
  * For every SELECT list alias of the form 'prefix:local' (only the char_string
  * form can carry a colon since 'id' aliases reject it), check that 'prefix' was
- * declared via WITH XMLNAMESPACES or is the predefined 'xml'. If not, raise
- * T-SQL's error 6846 message; an invalid 'xml' name raises 6850.
- *
- * PATH always checks. RAW and AUTO check when a namespace other than 'xml' is
- * declared, or the FOR XML has TYPE ('is_type'); otherwise, as in T-SQL, a
- * prefixed alias in text output passes through unchanged.
+ * declared via WITH XMLNAMESPACES or is 'xml'; raise 6846 or 6850 if not.
+ * As in T-SQL, PATH always checks; RAW and AUTO check when a namespace other
+ * than 'xml' is declared, and otherwise, with TYPE, only undeclared prefixes.
  *
  * Helper handles both alias positions in select_list_elem:
  *   - SELECT col AS 'ns:Name'           -> expression_elem->as_column_alias
@@ -1897,9 +1887,6 @@ static void
 validate_forxml_column_alias_prefixes(TSqlParser::Select_listContext *selectList, bool is_path,
 									  bool is_type = false)
 {
-	bool		is_path = forCtx->PATH() != nullptr;
-	bool		undeclared_only = false;
-
 	/*
 	 * For PATH mode, T-SQL always validates prefixed aliases (and errors when
 	 * the prefix isn't declared) regardless of whether WITH XMLNAMESPACES is

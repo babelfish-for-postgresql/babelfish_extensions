@@ -3081,11 +3081,7 @@ processAutoColumns(Query *wrapperQuery, Query *origQuery, Alias *wrapperRteAlias
 			metadataConst->constvalue = CStringGetTextDatum(metadataStr.data);
 			metadataConst->constisnull = false;
 
-			/*
-			 * Check the table alias prefixes against the WITH XMLNAMESPACES
-			 * declarations in the 9th argument, as T-SQL does for a FOR XML
-			 * table name.
-			 */
+			/* Check each table alias prefix against the namespaces in arg 9 */
 			if (list_length(agg->args) >= 9)
 			{
 				TargetEntry *nsArgTe = (TargetEntry *) list_nth(agg->args, 8);
