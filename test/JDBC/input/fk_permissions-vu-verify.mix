@@ -487,3 +487,32 @@ GO
 
 SELECT cid, pid FROM fk_permissions_vu_prepare_c18
 GO
+
+-- psql
+-- A table in a shared schema that only the child's owner can read, read by
+-- the CHECK function of the child
+CREATE TABLE public.fk_permissions_vu_prepare_t19 (lim int);
+INSERT INTO public.fk_permissions_vu_prepare_t19 VALUES (1000);
+REVOKE ALL ON public.fk_permissions_vu_prepare_t19 FROM PUBLIC;
+GRANT SELECT ON public.fk_permissions_vu_prepare_t19 TO master_dbo;
+CREATE FUNCTION master_dbo.fk_permissions_vu_prepare_f19 (v int) RETURNS int LANGUAGE plpgsql
+AS 'BEGIN RETURN (SELECT CASE WHEN v < lim THEN 1 ELSE 0 END FROM public.fk_permissions_vu_prepare_t19); END';
+GO
+
+-- tsql
+CREATE TABLE fk_permissions_vu_prepare_p19 (pid INT PRIMARY KEY)
+INSERT INTO fk_permissions_vu_prepare_p19 VALUES (1)
+CREATE TABLE fk_permissions_vu_prepare_c19 (cid INT, pid INT CHECK (dbo.fk_permissions_vu_prepare_f19(pid) = 1),
+    FOREIGN KEY (pid) REFERENCES fk_permissions_vu_prepare_p19 (pid) ON UPDATE CASCADE)
+INSERT INTO fk_permissions_vu_prepare_c19 VALUES (10, 1)
+GRANT SELECT, UPDATE ON fk_permissions_vu_prepare_p19 TO fk_permissions_vu_prepare_u1
+GO
+
+-- tsql user=fk_permissions_vu_prepare_l1 password=12345678
+-- the CHECK function can't read t19
+UPDATE fk_permissions_vu_prepare_p19 SET pid = 2 WHERE pid = 1
+GO
+
+-- tsql
+SELECT cid, pid FROM fk_permissions_vu_prepare_c19
+GO
