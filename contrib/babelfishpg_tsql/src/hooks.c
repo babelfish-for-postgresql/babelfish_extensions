@@ -568,6 +568,8 @@ InstallExtendedHooks(void)
 	/* Hook for computed column expressions */
 	prev_persisted_col_hook = persisted_col_hook;
 	persisted_col_hook = stable_persisted_hook;
+	generated_temp_table_use_catalog_hook = use_catalog_for_generated_temp_table;
+	initialize_stable_persisted_cache();
 
 	prev_validate_var_datatype_scale_hook = validate_var_datatype_scale_hook;
 	validate_var_datatype_scale_hook = pltsql_validate_var_datatype_scale;

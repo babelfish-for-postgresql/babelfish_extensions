@@ -80,6 +80,61 @@ CREATE TABLE pcc_bad_datetrunc_text (
 )
 GO
 
+-- #temp tables use catalog dependencies for exact runtime classification.
+-- DDL argument validation remains authoritative for unsafe CONVERT styles.
+CREATE TABLE #pcc_temp_bad_convert (
+    d DATETIME,
+    c AS CONVERT(VARCHAR(30), d, 100) PERSISTED
+)
+GO
+
+CREATE TABLE #pcc_temp_concat (
+    a VARCHAR(20),
+    b VARCHAR(20),
+    c AS (a + b) PERSISTED
+)
+GO
+
+SET CONCAT_NULL_YIELDS_NULL OFF
+GO
+-- The dependency classifier identifies the approved STABLE operator.
+INSERT INTO #pcc_temp_concat (a, b) VALUES ('blocked', NULL)
+GO
+SET CONCAT_NULL_YIELDS_NULL ON
+GO
+INSERT INTO #pcc_temp_concat (a, b) VALUES ('stored', NULL)
+GO
+SET CONCAT_NULL_YIELDS_NULL OFF
+GO
+-- SELECT rewriting uses the same dependency classification.
+SELECT a, b, c FROM #pcc_temp_concat
+GO
+SET CONCAT_NULL_YIELDS_NULL ON
+GO
+DROP TABLE #pcc_temp_concat
+GO
+
+-- With the feature disabled, generated #temp tables retain the ENR path.
+SELECT set_config('babelfishpg_tsql.enable_stable_functions_in_computed_columns', 'off', false)
+GO
+CREATE TABLE #pcc_temp_immutable (
+    a INT,
+    b AS (a * 2) PERSISTED
+)
+GO
+SET CONCAT_NULL_YIELDS_NULL OFF
+GO
+INSERT INTO #pcc_temp_immutable (a) VALUES (21)
+GO
+SELECT a, b FROM #pcc_temp_immutable
+GO
+SET CONCAT_NULL_YIELDS_NULL ON
+GO
+DROP TABLE #pcc_temp_immutable
+GO
+SELECT set_config('babelfishpg_tsql.enable_stable_functions_in_computed_columns', 'on', false)
+GO
+
 -- QUOTED_IDENTIFIER OFF at CREATE time
 SET QUOTED_IDENTIFIER OFF
 GO

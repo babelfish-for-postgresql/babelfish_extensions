@@ -12,9 +12,14 @@
  */
 #include "postgres.h"
 
+#include "access/genam.h"
 #include "access/relation.h"
 #include "access/table.h"
+#include "catalog/dependency.h"
 #include "catalog/heap.h"
+#include "catalog/pg_attrdef.h"
+#include "catalog/pg_depend.h"
+#include "catalog/pg_operator.h"
 #include "catalog/pg_proc.h"
 #include "catalog/pg_type.h"
 #include "nodes/makefuncs.h"
@@ -26,6 +31,9 @@
 #include "rewrite/rewriteHandler.h"
 #include "rewrite/rewriteManip.h"
 #include "utils/builtins.h"
+#include "utils/fmgroids.h"
+#include "utils/hsearch.h"
+#include "utils/inval.h"
 #include "utils/lsyscache.h"
 #include "utils/memutils.h"
 #include "utils/rel.h"
@@ -571,12 +579,182 @@ typedef struct StableColumnRefContext
 	struct StableColumnRefContext *parent;
 } StableColumnRefContext;
 
-/* Check whether one stored generated column uses a whitelisted STABLE function. */
-static bool
-relation_attribute_uses_whitelisted_stable(Relation rel, AttrNumber attnum)
+typedef struct StableColumnCacheKey
 {
+	Oid			relid;
+	AttrNumber	attnum;
+} StableColumnCacheKey;
+
+typedef struct StableColumnCacheEntry
+{
+	StableColumnCacheKey key;
+	bool		uses_whitelisted_stable;
+} StableColumnCacheEntry;
+
+static HTAB *stable_column_cache = NULL;
+static uint64 stable_column_cache_generation = 0;
+
+/* Use catalog-backed generated #temp tables only while the feature is enabled. */
+bool
+use_catalog_for_generated_temp_table(void)
+{
+	return pltsql_enable_stable_func_persisted &&
+		sql_dialect == SQL_DIALECT_TSQL;
+}
+
+/* Discard cached dependency classifications after catalog invalidation. */
+static void
+reset_stable_column_cache(void)
+{
+	stable_column_cache_generation++;
+	if (stable_column_cache != NULL)
+	{
+		hash_destroy(stable_column_cache);
+		stable_column_cache = NULL;
+	}
+}
+
+static void
+stable_column_relcache_callback(Datum arg, Oid relid)
+{
+	(void) arg;
+	(void) relid;
+	reset_stable_column_cache();
+}
+
+static void
+stable_column_syscache_callback(Datum arg, int cacheid, uint32 hashvalue)
+{
+	(void) arg;
+	(void) cacheid;
+	(void) hashvalue;
+	reset_stable_column_cache();
+}
+
+/* Register invalidation callbacks for cached pg_depend classifications. */
+void
+initialize_stable_persisted_cache(void)
+{
+	CacheRegisterRelcacheCallback(stable_column_relcache_callback, (Datum) 0);
+	CacheRegisterSyscacheCallback(PROCOID, stable_column_syscache_callback,
+								  (Datum) 0);
+	CacheRegisterSyscacheCallback(OPEROID, stable_column_syscache_callback,
+								  (Datum) 0);
+}
+
+static void
+ensure_stable_column_cache(void)
+{
+	HASHCTL		ctl;
+
+	if (stable_column_cache != NULL)
+		return;
+
+	MemSet(&ctl, 0, sizeof(ctl));
+	ctl.keysize = sizeof(StableColumnCacheKey);
+	ctl.entrysize = sizeof(StableColumnCacheEntry);
+	ctl.hcxt = TopMemoryContext;
+	stable_column_cache = hash_create("STABLE computed-column dependencies",
+								 64, &ctl,
+								 HASH_ELEM | HASH_BLOBS | HASH_CONTEXT);
+}
+
+/* Check whether a catalog dependency resolves to an approved STABLE function. */
+static bool
+dependency_uses_whitelisted_stable(Form_pg_depend dependency)
+{
+	Oid			funcid = InvalidOid;
+	HeapTuple	tuple;
+	Form_pg_proc proc;
+	bool		found;
+
+	if (dependency->refclassid == ProcedureRelationId)
+		funcid = dependency->refobjid;
+	else if (dependency->refclassid == OperatorRelationId)
+	{
+		Form_pg_operator oper;
+
+		tuple = SearchSysCache1(OPEROID,
+								ObjectIdGetDatum(dependency->refobjid));
+		if (!HeapTupleIsValid(tuple))
+			return false;
+		oper = (Form_pg_operator) GETSTRUCT(tuple);
+		funcid = oper->oprcode;
+		ReleaseSysCache(tuple);
+	}
+
+	if (!OidIsValid(funcid))
+		return false;
+
+	tuple = SearchSysCache1(PROCOID, ObjectIdGetDatum(funcid));
+	if (!HeapTupleIsValid(tuple))
+		return false;
+
+	proc = (Form_pg_proc) GETSTRUCT(tuple);
+	found = proc->provolatile == PROVOLATILE_STABLE &&
+		find_in_whitelist(proc) != NULL;
+	ReleaseSysCache(tuple);
+	return found;
+}
+
+/* Check one generated column's pg_depend rows for an approved function. */
+static bool
+scan_attribute_dependencies(Relation rel, AttrNumber attnum)
+{
+	Oid			attrdef_oid;
+	Relation	depend_rel;
+	ScanKeyData keys[3];
+	SysScanDesc scan;
+	HeapTuple	tuple;
+	bool		found = false;
+
+	attrdef_oid = GetAttrDefaultOid(RelationGetRelid(rel), attnum);
+	if (!OidIsValid(attrdef_oid))
+		return false;
+
+	depend_rel = table_open(DependRelationId, AccessShareLock);
+	ScanKeyInit(&keys[0],
+				Anum_pg_depend_classid,
+				BTEqualStrategyNumber, F_OIDEQ,
+				ObjectIdGetDatum(AttrDefaultRelationId));
+	ScanKeyInit(&keys[1],
+				Anum_pg_depend_objid,
+				BTEqualStrategyNumber, F_OIDEQ,
+				ObjectIdGetDatum(attrdef_oid));
+	ScanKeyInit(&keys[2],
+				Anum_pg_depend_objsubid,
+				BTEqualStrategyNumber, F_INT4EQ,
+				Int32GetDatum(0));
+
+	scan = systable_beginscan(depend_rel, DependDependerIndexId, true,
+							  NULL, 3, keys);
+	while (HeapTupleIsValid(tuple = systable_getnext(scan)))
+	{
+		Form_pg_depend dependency = (Form_pg_depend) GETSTRUCT(tuple);
+
+		if (dependency->deptype == DEPENDENCY_NORMAL &&
+			dependency_uses_whitelisted_stable(dependency))
+		{
+			found = true;
+			break;
+		}
+	}
+
+	systable_endscan(scan);
+	table_close(depend_rel, AccessShareLock);
+	return found;
+}
+
+/* Return the cached exact-whitelist classification for one generated column. */
+static bool
+relation_attribute_depends_on_whitelisted_stable(Relation rel,
+											   AttrNumber attnum)
+{
+	StableColumnCacheKey key;
+	StableColumnCacheEntry *entry;
 	Form_pg_attribute attr;
-	Node	   *expr;
+	bool		found;
+	uint64		generation;
 
 	if (attnum <= 0 || attnum > RelationGetDescr(rel)->natts)
 		return false;
@@ -586,11 +764,24 @@ relation_attribute_uses_whitelisted_stable(Relation rel, AttrNumber attnum)
 		attr->attgenerated != ATTRIBUTE_GENERATED_STORED)
 		return false;
 
-	expr = build_column_default(rel, attnum);
-	return expression_uses_whitelisted_stable(expr);
+	key.relid = RelationGetRelid(rel);
+	key.attnum = attnum;
+	ensure_stable_column_cache();
+	entry = hash_search(stable_column_cache, &key, HASH_FIND, NULL);
+	if (entry != NULL)
+		return entry->uses_whitelisted_stable;
+
+	generation = stable_column_cache_generation;
+	found = scan_attribute_dependencies(rel, attnum);
+	if (generation != stable_column_cache_generation)
+		return found;
+
+	entry = hash_search(stable_column_cache, &key, HASH_ENTER, NULL);
+	entry->uses_whitelisted_stable = found;
+	return found;
 }
 
-/* Check whether a relation has an affected computed column. */
+/* Check whether a relation has an affected computed column using pg_depend. */
 static bool
 relation_uses_whitelisted_stable(Relation rel)
 {
@@ -600,7 +791,10 @@ relation_uses_whitelisted_stable(Relation rel)
 	{
 		Form_pg_attribute attr = TupleDescAttr(tupdesc, i);
 
-		if (relation_attribute_uses_whitelisted_stable(rel, attr->attnum))
+		if (!attr->attisdropped &&
+			attr->attgenerated == ATTRIBUTE_GENERATED_STORED &&
+			relation_attribute_depends_on_whitelisted_stable(rel,
+												 attr->attnum))
 			return true;
 	}
 
@@ -728,9 +922,9 @@ query_uses_whitelisted_stable_walker(Node *node, void *context)
 		rte = rt_fetch(var->varno, level->query->rtable);
 		if (rte->rtekind != RTE_RELATION)
 			return false;
-
 		rel = relation_open(rte->relid, AccessShareLock);
-		found = relation_attribute_uses_whitelisted_stable(rel, var->varattno);
+		found = relation_attribute_depends_on_whitelisted_stable(rel,
+												 var->varattno);
 		relation_close(rel, AccessShareLock);
 		return found;
 	}
@@ -887,10 +1081,12 @@ query_rewrite_persisted(PlannerInfo *root, Query *parse)
 			if (attr->attisdropped || attr->attgenerated != ATTRIBUTE_GENERATED_STORED)
 				continue;
 
+			if (!relation_attribute_depends_on_whitelisted_stable(rel,
+													  attr->attnum))
+				continue;
+
 			expr_generated = build_column_default(rel, attr->attnum);
 			if (expr_generated == NULL)
-				continue;
-			if (!expression_uses_whitelisted_stable(expr_generated))
 				continue;
 
 			ChangeVarNodes(expr_generated, 1, rindex, 0);

@@ -46,6 +46,8 @@ typedef struct
 
 /* Hook for PERSISTED computed columns with whitelisted STABLE functions */
 extern Node *stable_persisted_hook(Node *expr);
+extern void initialize_stable_persisted_cache(void);
+extern bool use_catalog_for_generated_temp_table(void);
 
 /* GUC check functions for PERSISTED computed columns */
 extern bool has_mismatched_set_options(void);
