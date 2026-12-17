@@ -1836,7 +1836,15 @@ resolve_numeric_typmod_from_exp(Plan *plan, Node *expr, bool *found)
 					max_scale = Max(scale, max_scale);
 					max_integral_precision = Max(precision - scale, max_integral_precision);
 				}
-				return (((max_integral_precision + max_scale) << 16) | max_scale) + VARHDRSZ;
+				precision = max_integral_precision + max_scale;
+
+				/* Unknown, rather than truncate values to fit 38 digits. */
+				if (precision > TDS_MAX_NUM_PRECISION)
+				{
+					if (found != NULL) *found = false;
+					return -1;
+				}
+				return ((precision << 16) | max_scale) + VARHDRSZ;
 			}
 		case T_CaseExpr:
 			{
@@ -3443,8 +3451,16 @@ tsql_select_common_typmod_hook(ParseState *pstate, List *exprs, Oid common_type)
 			{
 				if (typmod == -1)
 					typmod = resolve_numeric_typmod_from_exp(NULL, expr, NULL);
-				if (typmod == -1 || !is_tsql_exact_numeric_type(type))
+				if (!is_tsql_exact_numeric_type(type))
 					continue;
+
+				if (typmod == -1)
+				{
+					/* Skip NULL constants; otherwise the typmod is unknown. */
+					if (IsA(expr, Const) && ((Const *) expr)->constisnull)
+						continue;
+					return -1;
+				}
 
 				scale = (typmod - VARHDRSZ) & 0xffff;
 				precision = ((typmod - VARHDRSZ) >> 16) & 0xffff;

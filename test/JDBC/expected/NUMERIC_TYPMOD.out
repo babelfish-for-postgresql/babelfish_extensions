@@ -4202,6 +4202,140 @@ numeric
 DROP TABLE babel_6812_ops
 GO
 
+-- ABS with a branch whose typmod cannot be resolved
+SELECT case when 1=0 then abs(cast(1.5 as decimal(2,1))) else floor(cast(123.7 as decimal(19,5))) end AS RESULT
+GO
+~~START~~
+numeric
+123
+~~END~~
+
+
+SELECT case when 1=0 then abs(cast(1.5 as decimal(2,1))) else ceiling(cast(123.7 as decimal(19,5))) end AS RESULT
+GO
+~~START~~
+numeric
+124
+~~END~~
+
+
+SELECT case when 1=0 then abs(cast(1.5 as decimal(2,1))) else power(cast(123.7 as decimal(19,5)), 1) end AS RESULT
+GO
+~~START~~
+numeric
+123.70000000000000
+~~END~~
+
+
+SELECT case when 1=0 then cast(1.5 as decimal(2,1)) else floor(cast(123.7 as decimal(19,5))) end AS RESULT
+GO
+~~START~~
+numeric
+123
+~~END~~
+
+
+-- COALESCE and ISNULL of ABS where the combined typmod needs more than 38 digits
+CREATE TABLE babel_6812_big(c decimal(19,5))
+GO
+
+INSERT INTO babel_6812_big VALUES (-12345678901234.56789)
+GO
+~~ROW COUNT: 1~~
+
+
+SELECT coalesce(abs(c), cast(0 as numeric(38,4))) AS RESULT FROM babel_6812_big
+GO
+~~START~~
+numeric
+12345678901234.56789000
+~~END~~
+
+
+SELECT isnull(abs(c), cast(0 as numeric(38,4))) AS RESULT FROM babel_6812_big
+GO
+~~START~~
+numeric
+12345678901234.56789000
+~~END~~
+
+
+SELECT coalesce(abs(c), cast(0 as numeric(38,1))) AS RESULT FROM babel_6812_big
+GO
+~~START~~
+numeric
+12345678901234.56789000
+~~END~~
+
+
+DROP TABLE babel_6812_big
+GO
+
+-- ABS over an sp_executesql parameter
+EXEC sp_executesql N'SELECT case when 1=1 then abs(@p) else 0 end AS RESULT', N'@p decimal(10,3)', @p = -1.234
+GO
+~~START~~
+numeric
+1.23400000
+~~END~~
+
+
+EXEC sp_executesql N'SELECT case when 1=1 then abs(@p) else 0 end AS RESULT', N'@p decimal(5,2)', @p = -1.50
+GO
+~~START~~
+numeric
+1.50000000
+~~END~~
+
+
+EXEC sp_executesql N'SELECT case when 1=1 then abs(@p) else 0 end AS RESULT', N'@p decimal(19,5)', @p = -12345678901234.12345
+GO
+~~START~~
+numeric
+12345678901234.12345000
+~~END~~
+
+
+-- ABS over a division in a simple CASE, with decimal(19,5) columns
+CREATE TABLE babel_6812_comm(id int, amount decimal(19,5), base decimal(19,5))
+GO
+
+INSERT INTO babel_6812_comm VALUES (1, 3.75, 100), (2, -18.2, 40), (3, 456.78901, 20), (4, 7, 0)
+GO
+~~ROW COUNT: 4~~
+
+
+SELECT id, case c.base when 0 then 0 else abs(c.amount / c.base * 100) end AS pct FROM babel_6812_comm c ORDER BY id
+GO
+~~START~~
+int#!#numeric
+1#!#3.750000000000000
+2#!#45.500000000000000
+3#!#2283.945050000000000
+4#!#0E-15
+~~END~~
+
+
+DROP TABLE babel_6812_comm
+GO
+
+SELECT abs(cast(-3.75 as decimal(19,5))) AS RESULT UNION ALL SELECT 0 ORDER BY RESULT
+GO
+~~START~~
+numeric
+0.00000
+3.75000
+~~END~~
+
+
+SELECT case when 1=1 then abs(cast(-98765432109876.54321 as decimal(19,5))) else 0 end AS RESULT
+GO
+~~START~~
+numeric
+98765432109876.54321
+~~END~~
+
+
 -- ROUND shares the same check and must be unaffected
 SELECT case when 1=1 then round(1.9000, 4) else 0 end AS RESULT
 GO

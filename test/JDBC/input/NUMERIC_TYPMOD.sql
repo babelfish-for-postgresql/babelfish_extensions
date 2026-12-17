@@ -2523,6 +2523,67 @@ GO
 DROP TABLE babel_6812_ops
 GO
 
+-- ABS with a branch whose typmod cannot be resolved
+SELECT case when 1=0 then abs(cast(1.5 as decimal(2,1))) else floor(cast(123.7 as decimal(19,5))) end AS RESULT
+GO
+
+SELECT case when 1=0 then abs(cast(1.5 as decimal(2,1))) else ceiling(cast(123.7 as decimal(19,5))) end AS RESULT
+GO
+
+SELECT case when 1=0 then abs(cast(1.5 as decimal(2,1))) else power(cast(123.7 as decimal(19,5)), 1) end AS RESULT
+GO
+
+SELECT case when 1=0 then cast(1.5 as decimal(2,1)) else floor(cast(123.7 as decimal(19,5))) end AS RESULT
+GO
+
+-- COALESCE and ISNULL of ABS where the combined typmod needs more than 38 digits
+CREATE TABLE babel_6812_big(c decimal(19,5))
+GO
+
+INSERT INTO babel_6812_big VALUES (-12345678901234.56789)
+GO
+
+SELECT coalesce(abs(c), cast(0 as numeric(38,4))) AS RESULT FROM babel_6812_big
+GO
+
+SELECT isnull(abs(c), cast(0 as numeric(38,4))) AS RESULT FROM babel_6812_big
+GO
+
+SELECT coalesce(abs(c), cast(0 as numeric(38,1))) AS RESULT FROM babel_6812_big
+GO
+
+DROP TABLE babel_6812_big
+GO
+
+-- ABS over an sp_executesql parameter
+EXEC sp_executesql N'SELECT case when 1=1 then abs(@p) else 0 end AS RESULT', N'@p decimal(10,3)', @p = -1.234
+GO
+
+EXEC sp_executesql N'SELECT case when 1=1 then abs(@p) else 0 end AS RESULT', N'@p decimal(5,2)', @p = -1.50
+GO
+
+EXEC sp_executesql N'SELECT case when 1=1 then abs(@p) else 0 end AS RESULT', N'@p decimal(19,5)', @p = -12345678901234.12345
+GO
+
+-- ABS over a division in a simple CASE, with decimal(19,5) columns
+CREATE TABLE babel_6812_comm(id int, amount decimal(19,5), base decimal(19,5))
+GO
+
+INSERT INTO babel_6812_comm VALUES (1, 3.75, 100), (2, -18.2, 40), (3, 456.78901, 20), (4, 7, 0)
+GO
+
+SELECT id, case c.base when 0 then 0 else abs(c.amount / c.base * 100) end AS pct FROM babel_6812_comm c ORDER BY id
+GO
+
+DROP TABLE babel_6812_comm
+GO
+
+SELECT abs(cast(-3.75 as decimal(19,5))) AS RESULT UNION ALL SELECT 0 ORDER BY RESULT
+GO
+
+SELECT case when 1=1 then abs(cast(-98765432109876.54321 as decimal(19,5))) else 0 end AS RESULT
+GO
+
 -- ROUND shares the same check and must be unaffected
 SELECT case when 1=1 then round(1.9000, 4) else 0 end AS RESULT
 GO
