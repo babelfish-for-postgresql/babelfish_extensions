@@ -1,0 +1,72 @@
+select ROUTINE_CATALOG, ROUTINE_SCHEMA, ROUTINE_NAME, ROUTINE_TYPE from information_schema.routines where ROUTINE_SCHEMA = 'Routines Sc Mixed' ORDER BY ROUTINE_NAME;
+go
+~~START~~
+nvarchar#!#nvarchar#!#nvarchar#!#nvarchar
+master#!#Routines Sc Mixed#!#routines_fn_mixed#!#FUNCTION
+master#!#Routines Sc Mixed#!#routines_proc_mixed#!#PROCEDURE
+~~END~~
+
+
+select ROUTINE_SCHEMA, ROUTINE_NAME from information_schema.routines where ROUTINE_TYPE = 'PROCEDURE' and ROUTINE_SCHEMA = 'Routines Sc Mixed' ORDER BY ROUTINE_NAME;
+go
+~~START~~
+nvarchar#!#nvarchar
+Routines Sc Mixed#!#routines_proc_mixed
+~~END~~
+
+
+select ROUTINE_SCHEMA, ROUTINE_NAME from information_schema.routines where ROUTINE_TYPE IN ('FUNCTION') and ROUTINE_SCHEMA = 'Routines Sc Mixed' ORDER BY ROUTINE_NAME;
+go
+~~START~~
+nvarchar#!#nvarchar
+Routines Sc Mixed#!#routines_fn_mixed
+~~END~~
+
+
+select COUNT(*) from information_schema.routines where (ROUTINE_TYPE IS NULL OR ROUTINE_TYPE NOT IN ('PROCEDURE', 'FUNCTION')) and ROUTINE_SCHEMA = 'Routines Sc Mixed';
+go
+~~START~~
+int
+0
+~~END~~
+
+
+select COUNT(*) from information_schema.routines r join sys.schemas s on s.name = r.SPECIFIC_SCHEMA
+where r.SPECIFIC_SCHEMA = 'Routines Sc Mixed' and r.SPECIFIC_CATALOG = DB_NAME() and r.ROUTINE_CATALOG = DB_NAME();
+go
+~~START~~
+int
+2
+~~END~~
+
+
+use [Db_Routines_Second];
+go
+
+select ROUTINE_CATALOG, ROUTINE_SCHEMA, ROUTINE_NAME, ROUTINE_TYPE from information_schema.routines ORDER BY ROUTINE_NAME;
+go
+~~START~~
+nvarchar#!#nvarchar#!#nvarchar#!#nvarchar
+db_routines_second#!#Routines Sc Mixed#!#routines_proc_mixed#!#PROCEDURE
+~~END~~
+
+
+use master;
+go
+
+select ROUTINE_CATALOG, ROUTINE_SCHEMA, ROUTINE_NAME, ROUTINE_TYPE from Db_Routines_Second.information_schema.routines ORDER BY ROUTINE_NAME;
+go
+~~START~~
+nvarchar#!#nvarchar#!#nvarchar#!#nvarchar
+db_routines_second#!#Routines Sc Mixed#!#routines_proc_mixed#!#PROCEDURE
+~~END~~
+
+
+select ROUTINE_CATALOG, ROUTINE_SCHEMA, ROUTINE_NAME, ROUTINE_TYPE from information_schema.routines where ROUTINE_SCHEMA = 'Routines Sc Mixed' ORDER BY ROUTINE_NAME;
+go
+~~START~~
+nvarchar#!#nvarchar#!#nvarchar#!#nvarchar
+master#!#Routines Sc Mixed#!#routines_fn_mixed#!#FUNCTION
+master#!#Routines Sc Mixed#!#routines_proc_mixed#!#PROCEDURE
+~~END~~
+

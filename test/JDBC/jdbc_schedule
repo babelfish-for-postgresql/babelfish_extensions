@@ -594,6 +594,9 @@ ignore#!#bbf_view_def_before_16_5-vu-cleanup
 ignore#!#routines_definition_before_16_5-vu-prepare
 ignore#!#routines_definition_before_16_5-vu-verify
 ignore#!#routines_definition_before_16_5-vu-cleanup
+ignore#!#routines_type_and_names-before-18_7-vu-prepare
+ignore#!#routines_type_and_names-before-18_7-vu-verify
+ignore#!#routines_type_and_names-before-18_7-vu-cleanup
 ignore#!#sys-all_sql_modules_before_16_5-vu-prepare
 ignore#!#sys-all_sql_modules_before_16_5-vu-verify
 ignore#!#sys-all_sql_modules_before_16_5-vu-cleanup
