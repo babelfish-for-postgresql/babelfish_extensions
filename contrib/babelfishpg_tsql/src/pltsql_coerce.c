@@ -3456,8 +3456,9 @@ tsql_select_common_typmod_hook(ParseState *pstate, List *exprs, Oid common_type)
 
 				if (typmod == -1)
 				{
-					/* Skip NULL constants; otherwise the typmod is unknown. */
-					if (IsA(expr, Const) && ((Const *) expr)->constisnull)
+					/* Skip NULL constants and integers; otherwise unknown. */
+					if (!is_numeric_datatype(type) ||
+						(IsA(expr, Const) && ((Const *) expr)->constisnull))
 						continue;
 					return -1;
 				}
