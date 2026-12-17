@@ -77,6 +77,7 @@
 #include "utils/ps_status.h"
 #include "utils/queryenvironment.h"
 #include "utils/catcache.h"
+#include "utils/regproc.h"
 #include "utils/rel.h"
 #include "utils/relcache.h"
 #include "utils/snapmgr.h"
@@ -292,9 +293,7 @@ int			pltsql_schema_mapping;
 int			pltsql_extra_errors;
 bool		pltsql_debug_parser = false;
 char	   *identity_insert_string;
-bool		output_update_transformation = false;
 bool		output_into_insert_transformation = false;
-char	   *update_delete_target_alias = NULL;
 int			pltsql_trigger_depth = 0;
 
 PLExecStateCallStack *exec_state_call_stack = NULL;
@@ -1136,6 +1135,667 @@ pltsql_pre_parse_analyze(ParseState *pstate, RawStmt *parseTree)
 	}
 }
 
+/*
+ * The column returned by XML nodes() carries Babelfish's internal context-node
+ * tag, so like T-SQL it may only be used as the XML argument of exist(),
+ * nodes(), query() or value(), or in IS [NOT] NULL.  Any other reference
+ * would expose the tag to the client or persist it in user data.
+ */
+typedef struct XmlNodesColumnContext
+{
+	List	   *query_stack;	/* innermost Query first */
+	List	   *from_calls;		/* nodes() calls of the FROM lists */
+	const char *sourcetext;		/* text the locations point into, or NULL */
+} XmlNodesColumnContext;
+
+static bool check_xmlnodes_column_walker(Node *node, XmlNodesColumnContext *ctx);
+
+/*
+ * CONVERT, TRY_CAST and TRY_CONVERT become calls of sys helpers with these
+ * name prefixes (babelfish_conv_helper_to_varchar, babelfish_try_cast_to_any,
+ * babelfish_try_conv_to_date, ...), see TsqlFunctionConvert and
+ * TsqlFunctionTryCast in the backend parser.
+ */
+#define XMLNODES_CONV_HELPER_PREFIX		"babelfish_conv_"
+#define XMLNODES_TRY_CAST_HELPER_PREFIX	"babelfish_try_cast_"
+#define XMLNODES_TRY_CONV_HELPER_PREFIX	"babelfish_try_conv_"
+
+/* If funcid is a function in sys, copy its name to *name and return true */
+static bool
+get_sys_function_name(Oid funcid, NameData *name)
+{
+	HeapTuple	tuple;
+	Form_pg_proc proc;
+	bool		result;
+
+	tuple = SearchSysCache1(PROCOID, ObjectIdGetDatum(funcid));
+	if (!HeapTupleIsValid(tuple))
+		elog(ERROR, "cache lookup failed for function %u", funcid);
+	proc = (Form_pg_proc) GETSTRUCT(tuple);
+	result = proc->pronamespace == sys_schema_oid;
+	if (result)
+		*name = proc->proname;
+	ReleaseSysCache(tuple);
+	return result;
+}
+
+/* Is funcid the sys function with the given name? */
+static bool
+is_sys_function(Oid funcid, const char *funcname)
+{
+	NameData	name;
+
+	return get_sys_function_name(funcid, &name) &&
+		strcmp(NameStr(name), funcname) == 0;
+}
+
+/*
+ * OIDs of the sys.bbf_xmlnodes() overloads, looked up once per session.  Any
+ * pg_proc change (such as ALTER EXTENSION UPDATE) bumps the generation, and a
+ * lookup that saw a bump while it ran, or failed, is not kept.
+ */
+static List *xmlnodes_funcids = NIL;
+static bool xmlnodes_funcids_valid = false;
+static uint64 xmlnodes_funcids_generation = 0;
+
+static void
+invalidate_xmlnodes_funcids(Datum arg, int cacheid, uint32 hashvalue)
+{
+	xmlnodes_funcids_valid = false;
+	xmlnodes_funcids_generation++;
+}
+
+static bool
+is_xmlnodes_funcid(Oid funcid)
+{
+	static bool callback_registered = false;
+
+	if (!xmlnodes_funcids_valid)
+	{
+		uint64		generation;
+		Oid			sys_oid;
+		CatCList   *catlist;
+		List	   *funcids = NIL;
+		MemoryContext oldcontext;
+
+		if (!callback_registered)
+		{
+			CacheRegisterSyscacheCallback(PROCOID, invalidate_xmlnodes_funcids,
+										  (Datum) 0);
+			callback_registered = true;
+		}
+
+		generation = xmlnodes_funcids_generation;
+		sys_oid = get_namespace_oid("sys", false);
+		catlist = SearchSysCacheList1(PROCNAMEARGSNSP,
+									  CStringGetDatum("bbf_xmlnodes"));
+		oldcontext = MemoryContextSwitchTo(TopMemoryContext);
+		for (int i = 0; i < catlist->n_members; i++)
+		{
+			Form_pg_proc proc = (Form_pg_proc) GETSTRUCT(&catlist->members[i]->tuple);
+
+			if (proc->pronamespace == sys_oid)
+				funcids = lappend_oid(funcids, proc->oid);
+		}
+		MemoryContextSwitchTo(oldcontext);
+		ReleaseSysCacheList(catlist);
+
+		list_free(xmlnodes_funcids);
+		xmlnodes_funcids = funcids;
+		xmlnodes_funcids_valid = (generation == xmlnodes_funcids_generation);
+	}
+	return list_member_oid(xmlnodes_funcids, funcid);
+}
+
+/*
+ * Is funcexpr a call of sys.bbf_xmlnodes()?  Every overload returns SETOF
+ * xml, so other functions are rejected without a lookup.
+ */
+static bool
+is_xmlnodes_call(Node *funcexpr)
+{
+	return funcexpr != NULL && IsA(funcexpr, FuncExpr) &&
+		((FuncExpr *) funcexpr)->funcresulttype == XMLOID &&
+		is_xmlnodes_funcid(((FuncExpr *) funcexpr)->funcid);
+}
+
+/*
+ * If var refers to the result column of sys.bbf_xmlnodes(), return the
+ * column's alias name, else NULL.  A whole-row reference to a nodes() alias is
+ * built by the parser as a Var of its single column, so it is caught here too.
+ *
+ * Only Vars of the function's own range table entry are followed.  A Var of a
+ * join or grouping entry would need a USING join, an aliased join or a
+ * GROUP BY on the column; T-SQL has no USING or join alias, and xml has no
+ * equality operator, so GROUP BY of the column fails in parse analysis.  The
+ * grouped expressions themselves are walked like any other expression.  An
+ * object defined in the PostgreSQL dialect can use an aliased join; such
+ * objects are not checked when they are created either.
+ */
+static const char *
+get_xmlnodes_column_name(Var *var, XmlNodesColumnContext *ctx)
+{
+	Query	   *query;
+	RangeTblEntry *rte;
+	ListCell   *lc;
+	int			attno;
+
+	if (var->varlevelsup >= list_length(ctx->query_stack) || var->varattno <= 0)
+		return NULL;
+
+	query = (Query *) list_nth(ctx->query_stack, var->varlevelsup);
+	if (var->varno <= 0 || var->varno > list_length(query->rtable))
+		return NULL;
+	rte = rt_fetch(var->varno, query->rtable);
+	if (rte->rtekind != RTE_FUNCTION)
+		return NULL;
+
+	/* Find which function of a ROWS FROM list produces this column */
+	attno = var->varattno;
+	foreach(lc, rte->functions)
+	{
+		RangeTblFunction *rtfunc = (RangeTblFunction *) lfirst(lc);
+
+		if (attno <= rtfunc->funccolcount)
+		{
+			if (!is_xmlnodes_call(rtfunc->funcexpr))
+				return NULL;
+			/* the parser names every column of a function entry */
+			if (var->varattno > list_length(rte->eref->colnames))
+				elog(ERROR, "no alias for column %d of nodes()", var->varattno);
+			return strVal(list_nth(rte->eref->colnames, var->varattno - 1));
+		}
+		attno -= rtfunc->funccolcount;
+	}
+	return NULL;
+}
+
+/* Position of the XML argument of a sys XML method function, or -1 */
+static int
+xml_method_xml_argno(Oid funcid)
+{
+	if (is_sys_function(funcid, "bbf_xmlvalue"))
+		return 2;
+	if (is_sys_function(funcid, "bbf_xmlquery") ||
+		is_sys_function(funcid, "bbf_xmlexist") ||
+		is_sys_function(funcid, "bbf_xmlnodes"))
+		return 1;
+	return -1;
+}
+
+/*
+ * Arguments of a node that may be a conversion: the single argument of a
+ * coercion node, or the argument list of a FuncExpr.  False for other nodes.
+ */
+static bool
+get_conversion_args(Node *node, Node **arg, List **args)
+{
+	*arg = NULL;
+	*args = NIL;
+	switch (nodeTag(node))
+	{
+		case T_CoerceViaIO:
+			*arg = (Node *) ((CoerceViaIO *) node)->arg;
+			return true;
+		case T_RelabelType:
+			*arg = (Node *) ((RelabelType *) node)->arg;
+			return true;
+		case T_CoerceToDomain:
+			*arg = (Node *) ((CoerceToDomain *) node)->arg;
+			return true;
+		case T_FuncExpr:
+			*args = ((FuncExpr *) node)->args;
+			return true;
+		default:
+			return false;
+	}
+}
+
+/*
+ * Is node a type conversion?  T-SQL CAST, CONVERT, TRY_CAST and TRY_CONVERT
+ * become coercion nodes or calls to the sys conversion helpers.  Sets
+ * *is_explicit when node is the conversion the user wrote.
+ */
+static bool
+is_conversion_node(Node *node, bool *is_explicit)
+{
+	CoercionForm format;
+
+	switch (nodeTag(node))
+	{
+		case T_CoerceViaIO:
+			format = ((CoerceViaIO *) node)->coerceformat;
+			break;
+		case T_RelabelType:
+			format = ((RelabelType *) node)->relabelformat;
+			break;
+		case T_CoerceToDomain:
+			format = ((CoerceToDomain *) node)->coercionformat;
+			break;
+		case T_FuncExpr:
+			format = ((FuncExpr *) node)->funcformat;
+			if (format == COERCE_EXPLICIT_CALL)
+			{
+				NameData	name;
+
+				*is_explicit = get_sys_function_name(((FuncExpr *) node)->funcid, &name) &&
+					(strncmp(NameStr(name), XMLNODES_CONV_HELPER_PREFIX,
+							 strlen(XMLNODES_CONV_HELPER_PREFIX)) == 0 ||
+					 strncmp(NameStr(name), XMLNODES_TRY_CAST_HELPER_PREFIX,
+							 strlen(XMLNODES_TRY_CAST_HELPER_PREFIX)) == 0 ||
+					 strncmp(NameStr(name), XMLNODES_TRY_CONV_HELPER_PREFIX,
+							 strlen(XMLNODES_TRY_CONV_HELPER_PREFIX)) == 0);
+				return *is_explicit;
+			}
+			if (format != COERCE_EXPLICIT_CAST && format != COERCE_IMPLICIT_CAST)
+				return false;
+			break;
+		default:
+			return false;
+	}
+	*is_explicit = (format == COERCE_EXPLICIT_CAST);
+	return true;
+}
+
+/*
+ * If a chain of conversions starting at node leads to the nodes() column,
+ * return the column's name, else NULL.
+ */
+static const char *
+conversion_xmlnodes_column(Node *node, XmlNodesColumnContext *ctx)
+{
+	Node	   *single;
+	List	   *args;
+	int			nargs;
+
+	check_stack_depth();
+
+	if (!get_conversion_args(node, &single, &args))
+		return NULL;
+	nargs = single ? 1 : list_length(args);
+
+	for (int i = 0; i < nargs; i++)
+	{
+		Node	   *arg = single ? single : (Node *) list_nth(args, i);
+		const char *colname;
+		bool		is_explicit;
+
+		if (arg == NULL)
+			continue;
+		if (IsA(arg, Var))
+			colname = get_xmlnodes_column_name((Var *) arg, ctx);
+		else if ((colname = conversion_xmlnodes_column(arg, ctx)) != NULL &&
+				 !is_conversion_node(arg, &is_explicit))
+			colname = NULL;
+		if (colname)
+			return colname;
+	}
+	return NULL;
+}
+
+/* Location of a conversion node, or -1 */
+static int
+conversion_location(Node *node)
+{
+	switch (nodeTag(node))
+	{
+		case T_CoerceViaIO:
+			return ((CoerceViaIO *) node)->location;
+		case T_RelabelType:
+			return ((RelabelType *) node)->location;
+		case T_CoerceToDomain:
+			return ((CoerceToDomain *) node)->location;
+		case T_FuncExpr:
+			return ((FuncExpr *) node)->location;
+		default:
+			return -1;
+	}
+}
+
+/*
+ * Is there an explicit conversion of the column below node?  Two nodes are
+ * internal steps of the conversion above them, not conversions of their own:
+ * a conversion helper under the cast that CONVERT, TRY_CAST or TRY_CONVERT
+ * puts on top of it (same location), and the cast to text that TRY_CAST and
+ * TRY_CONVERT put in front of babelfish_try_cast_to_any.  Stored views keep
+ * no locations, so there a helper under a cast counts as part of the cast.
+ */
+static bool
+has_inner_explicit_conversion(Node *node, XmlNodesColumnContext *ctx)
+{
+	Node	   *single;
+	List	   *args;
+	int			nargs;
+	bool		node_is_helper;
+
+	check_stack_depth();
+
+	if (!get_conversion_args(node, &single, &args))
+		return false;
+	nargs = single ? 1 : list_length(args);
+	node_is_helper = IsA(node, FuncExpr) &&
+		((FuncExpr *) node)->funcformat == COERCE_EXPLICIT_CALL;
+
+	for (int i = 0; i < nargs; i++)
+	{
+		Node	   *arg = single ? single : (Node *) list_nth(args, i);
+		bool		is_explicit;
+		bool		arg_is_helper;
+		bool		internal;
+
+		if (arg == NULL || IsA(arg, Var))
+			continue;
+		if (conversion_xmlnodes_column(arg, ctx) == NULL ||
+			!is_conversion_node(arg, &is_explicit))
+			continue;
+		arg_is_helper = IsA(arg, FuncExpr) &&
+			((FuncExpr *) arg)->funcformat == COERCE_EXPLICIT_CALL;
+
+		if (node_is_helper)
+			internal = i == 0 && !arg_is_helper && exprType(arg) == TEXTOID &&
+				(conversion_location(arg) == conversion_location(node) ||
+				 conversion_location(arg) < 0 || conversion_location(node) < 0) &&
+				is_sys_function(((FuncExpr *) node)->funcid, "babelfish_try_cast_to_any");
+		else
+			internal = arg_is_helper &&
+				conversion_location(arg) == conversion_location(node);
+
+		if (is_explicit && !internal &&
+			(!IsA(arg, FuncExpr) || arg_is_helper ||
+			 ((FuncExpr *) arg)->funcformat == COERCE_EXPLICIT_CAST))
+			return true;
+		if (has_inner_explicit_conversion(arg, ctx))
+			return true;
+	}
+	return false;
+}
+
+static bool
+is_explicit_conversion_of_xmlnodes_column(Node *node, XmlNodesColumnContext *ctx)
+{
+	bool		is_explicit;
+
+	if (!IsA(node, CoerceViaIO) && !IsA(node, RelabelType) &&
+		!IsA(node, CoerceToDomain) && !IsA(node, FuncExpr))
+		return false;
+
+	/* Check the cheap structural condition before any catalog lookup */
+	if (conversion_xmlnodes_column(node, ctx) == NULL ||
+		!is_conversion_node(node, &is_explicit) || !is_explicit)
+		return false;
+
+	/* Report the innermost explicit conversion, the one applied to the column */
+	return !has_inner_explicit_conversion(node, ctx);
+}
+
+/*
+ * SELECT @v = expr becomes sys.pltsql_assign_var(dno, cast((expr) as <type of
+ * @v>)), and @v op= expr becomes sys.pltsql_assign_var(dno, @v op cast((expr)
+ * as <type of @v>)), with a one-character op.  If val holds that added cast
+ * and it is applied to the column directly, return the column's name: the
+ * user wrote no conversion.  The added cast is told apart from one the user
+ * wrote by its position in that text, after the dno constant and the
+ * operator.  The text is generated by the ANTLR rewrite, so the layout is
+ * fixed: the dno digits, then ", ", then for op= the target variable, a
+ * one-character operator and one space.  If that layout ever changes the
+ * positions do not match, and the assignment reports the conversion error
+ * instead of the direct-use error; the statement is still rejected.
+ */
+static const char *
+assigned_xmlnodes_column(FuncExpr *assign, Node *val, XmlNodesColumnContext *ctx)
+{
+	Const	   *dno = (Const *) linitial(assign->args);
+	int			start;
+
+	if (!IsA(dno, Const) || dno->constisnull || dno->consttype != INT4OID ||
+		dno->location < 0)
+		return NULL;
+	start = dno->location + snprintf(NULL, 0, "%d", DatumGetInt32(dno->constvalue)) + 2;
+
+	val = strip_implicit_coercions(val);
+	if (conversion_location(val) != start && IsA(val, OpExpr) &&
+		list_length(((OpExpr *) val)->args) == 2 &&
+		IsA(strip_implicit_coercions(linitial(((OpExpr *) val)->args)), Param) &&
+		exprLocation(strip_implicit_coercions(linitial(((OpExpr *) val)->args))) == start &&
+		((OpExpr *) val)->location >= 0)
+	{
+		start = ((OpExpr *) val)->location + 2;
+		val = strip_implicit_coercions(lsecond(((OpExpr *) val)->args));
+	}
+
+	if (conversion_location(val) == start &&
+		is_explicit_conversion_of_xmlnodes_column(val, ctx))
+		return conversion_xmlnodes_column(val, ctx);
+	return NULL;
+}
+
+/*
+ * Was var expanded from a bare * select item?  T-SQL accepts
+ * EXISTS (SELECT * FROM ... nodes() ...), but rejects alias.* of the nodes()
+ * alias and a column named in the select list.  The parser gives the Vars of
+ * * the location of the *, and those of alias.* the location of the alias.
+ */
+static bool
+is_bare_star(Var *var, XmlNodesColumnContext *ctx)
+{
+	return ctx->sourcetext != NULL && var->location >= 0 &&
+		strnlen(ctx->sourcetext, var->location + 1) > var->location &&
+		ctx->sourcetext[var->location] == '*';
+}
+
+/*
+ * Check the subquery of EXISTS without the select items that come from a bare
+ * *, since EXISTS does not use them.  Without the query text (in the planner
+ * hook, where stored views keep no locations) every plain column of the
+ * select list is left out: the post-parse check has seen the statement with
+ * its text, and EXISTS returns no column.
+ */
+static bool
+check_exists_subquery(Query *subquery, XmlNodesColumnContext *ctx)
+{
+	Query		copy = *subquery;
+	ListCell   *lc;
+
+	copy.targetList = NIL;
+	foreach(lc, subquery->targetList)
+	{
+		TargetEntry *tle = (TargetEntry *) lfirst(lc);
+
+		if (tle->ressortgroupref == 0 && IsA(tle->expr, Var) &&
+			(ctx->sourcetext == NULL || is_bare_star((Var *) tle->expr, ctx)))
+			continue;
+		copy.targetList = lappend(copy.targetList, tle);
+	}
+	return check_xmlnodes_column_walker((Node *) &copy, ctx);
+}
+
+/*
+ * The message texts below follow T-SQL.  Each is kept as one string, as
+ * elsewhere, so that it can be found by searching.
+ */
+static void
+report_xmlnodes_column_direct_use(const char *colname)
+{
+	ereport(ERROR,
+			(errcode(ERRCODE_INVALID_COLUMN_REFERENCE),
+			 errmsg("The column '%s' that was returned from the nodes() method cannot be used directly. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.", colname)));
+}
+
+static bool
+check_xmlnodes_column_walker(Node *node, XmlNodesColumnContext *ctx)
+{
+	if (node == NULL)
+		return false;
+
+	check_stack_depth();
+
+	if (IsA(node, Query))
+	{
+		bool		result;
+
+		ListCell   *lc;
+
+		/* Calls of sys.bbf_xmlnodes() in FROM are the nodes() method */
+		foreach(lc, ((Query *) node)->rtable)
+		{
+			RangeTblEntry *rte = (RangeTblEntry *) lfirst(lc);
+			ListCell   *lc2;
+
+			if (rte->rtekind != RTE_FUNCTION)
+				continue;
+			foreach(lc2, rte->functions)
+				ctx->from_calls = lappend(ctx->from_calls,
+										  ((RangeTblFunction *) lfirst(lc2))->funcexpr);
+		}
+
+		/*
+		 * A join's alias list holds a Var for every column of both inputs,
+		 * referenced or not, so walking it would reject every join with a
+		 * nodes() source.  References to columns are Vars of the inputs.
+		 */
+		ctx->query_stack = lcons(node, ctx->query_stack);
+		result = query_tree_walker((Query *) node, check_xmlnodes_column_walker,
+								   ctx, QTW_IGNORE_JOINALIASES);
+		ctx->query_stack = list_delete_first(ctx->query_stack);
+		return result;
+	}
+
+	if (IsA(node, Var))
+	{
+		const char *colname = get_xmlnodes_column_name((Var *) node, ctx);
+
+		if (colname)
+			report_xmlnodes_column_direct_use(colname);
+		return false;
+	}
+
+	if (IsA(node, NullTest) && IsA(((NullTest *) node)->arg, Var))
+		return false;
+
+	if (IsA(node, SubLink) && ((SubLink *) node)->subLinkType == EXISTS_SUBLINK &&
+		IsA(((SubLink *) node)->subselect, Query))
+		return check_exists_subquery((Query *) ((SubLink *) node)->subselect, ctx);
+
+	/* An explicit conversion of the column raises its own error */
+	if (is_explicit_conversion_of_xmlnodes_column(node, ctx))
+	{
+		Oid			typid = exprType(node);
+		char	   *typname;
+
+		/* Like T-SQL, print the type without length or precision */
+		typname = tsql_format_type_extended(typid, -1, FORMAT_TYPE_TYPEMOD_GIVEN);
+		if (exprTypmod(node) < 0 &&
+			(strcmp(typname, "varchar") == 0 || strcmp(typname, "nvarchar") == 0 ||
+			 strcmp(typname, "varbinary") == 0))
+			typname = psprintf("%s(max)", typname);
+
+		ereport(ERROR,
+				(errcode(ERRCODE_CANNOT_COERCE),
+				 errmsg("The column that was returned from the nodes() method cannot be converted to the data type %s. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.", typname)));
+	}
+
+	if (IsA(node, FuncExpr))
+	{
+		FuncExpr   *func = (FuncExpr *) node;
+		ListCell   *lc;
+		int			argno = 0;
+		int			xml_argno = -2; /* not looked up yet */
+
+		/*
+		 * Outside FROM, a direct call of the function behind nodes() would
+		 * return the tagged rows themselves.  T-SQL has no such function.
+		 */
+		if (is_xmlnodes_call(node) && !list_member_ptr(ctx->from_calls, node))
+			ereport(ERROR,
+					(errcode(ERRCODE_FEATURE_NOT_SUPPORTED),
+					 errmsg("function %s can only be used through the xml nodes() method",
+							format_procedure(func->funcid))));
+
+		foreach(lc, func->args)
+		{
+			Node	   *arg = (Node *) lfirst(lc);
+			const char *colname;
+
+			if (IsA(arg, Var) && get_xmlnodes_column_name((Var *) arg, ctx))
+			{
+				if (xml_argno == -2)
+					xml_argno = xml_method_xml_argno(func->funcid);
+				if (argno == xml_argno)
+				{
+					argno++;
+					continue;
+				}
+			}
+			else if (argno == 1 && list_length(func->args) == 2 &&
+					 func->funcformat == COERCE_EXPLICIT_CALL &&
+					 (colname = assigned_xmlnodes_column(func, arg, ctx)) != NULL &&
+					 is_sys_function(func->funcid, "pltsql_assign_var"))
+				report_xmlnodes_column_direct_use(colname);
+			if (check_xmlnodes_column_walker(arg, ctx))
+				return true;
+			argno++;
+		}
+		return false;
+	}
+
+	return expression_tree_walker(node, check_xmlnodes_column_walker, ctx);
+}
+
+/* Does the query, at any level, call sys.bbf_xmlnodes()? */
+static bool
+contains_xmlnodes_rte_walker(Node *node, void *context)
+{
+	if (node == NULL)
+		return false;
+
+	if (IsA(node, Query))
+	{
+		ListCell   *lc;
+
+		foreach(lc, ((Query *) node)->rtable)
+		{
+			RangeTblEntry *rte = (RangeTblEntry *) lfirst(lc);
+			ListCell   *lc2;
+
+			if (rte->rtekind != RTE_FUNCTION)
+				continue;
+			foreach(lc2, rte->functions)
+			{
+				if (is_xmlnodes_call(((RangeTblFunction *) lfirst(lc2))->funcexpr))
+					return true;
+			}
+		}
+		return query_tree_walker((Query *) node, contains_xmlnodes_rte_walker, context, 0);
+	}
+
+	/* is_xmlnodes_call() tests the node type itself */
+	if (is_xmlnodes_call(node))
+		return true;
+
+	return expression_tree_walker(node, contains_xmlnodes_rte_walker, context);
+}
+
+/*
+ * Called after parse analysis, and again from the planner hook because views,
+ * rules and policies are stored already analyzed, so objects created before
+ * the check existed are only seen after rewrite.  Queries that do not call
+ * nodes() pay only the search for it, which walks every expression: the
+ * parser does not flag every place a set-returning function can appear.
+ *
+ * sourcetext is the statement text the parser's locations point into
+ * (pstate->p_sourcetext after parse analysis).  The planner hook passes NULL:
+ * it has no text, and stored views keep no locations.  Only the EXISTS rule
+ * reads it.
+ */
+void
+check_xmlnodes_column_usage(Query *query, const char *sourcetext)
+{
+	XmlNodesColumnContext ctx = {NIL, NIL, sourcetext};
+
+	if (contains_xmlnodes_rte_walker((Node *) query, NULL))
+		(void) check_xmlnodes_column_walker((Node *) query, &ctx);
+}
+
 static void
 pltsql_post_parse_analyze(ParseState *pstate, Query *query, JumbleState *jstate)
 {
@@ -1151,6 +1811,7 @@ pltsql_post_parse_analyze(ParseState *pstate, Query *query, JumbleState *jstate)
 
 	(void) mark_outside_view((Query*) query);
 	checkForAuto(query);
+	check_xmlnodes_column_usage(query, pstate->p_sourcetext);
 
 	if (query->commandType == CMD_INSERT)
 	{

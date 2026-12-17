@@ -576,6 +576,10 @@ ignore#!#translate-before-18_1-vu-cleanup
 ignore#!#xml_exist-before-16_5-vu-prepare
 ignore#!#xml_exist-before-16_5-vu-verify
 ignore#!#xml_exist-before-16_5-vu-cleanup
+# needs objects created by a version without the nodes() column check
+ignore#!#xml_nodes_column_view-vu-prepare
+ignore#!#xml_nodes_column_view-vu-verify
+ignore#!#xml_nodes_column_view-vu-cleanup
 ignore#!#BABEL-3166-before-16_5-or-15_9-vu-prepare
 ignore#!#BABEL-3166-before-16_5-or-15_9-vu-verify
 ignore#!#forjsonauto-before-16_5-vu-prepare
