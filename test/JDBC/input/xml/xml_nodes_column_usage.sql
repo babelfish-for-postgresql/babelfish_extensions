@@ -633,7 +633,8 @@ DECLARE @o TABLE (x XML)
 INSERT INTO xml_nodes_col_t (id, x) OUTPUT inserted.x INTO @o SELECT 5, T.C FROM xml_nodes_col_t s CROSS APPLY s.x.nodes('/Root/row') AS T(C)
 go
 
--- OUTPUT ... INTO cannot name a nodes() alias yet, with or without a method
+-- OUTPUT ... INTO can name a nodes() alias: direct use is rejected, a method
+-- result is stored
 DECLARE @o TABLE (x XML)
 UPDATE k SET k.id = k.id OUTPUT T.C INTO @o FROM xml_nodes_col_t k CROSS APPLY (SELECT x FROM xml_nodes_col_t WHERE id = 1) s CROSS APPLY s.x.nodes('/Root/row') AS T(C)
 go
