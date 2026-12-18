@@ -86,6 +86,8 @@ typedef struct AntlrBatchParseCacheCtx
 	const char *query_text;
 	AntlrBatchParseCacheKey key;
 	uint64		param_sig;
+	uint64		settings_sig;	/* pltsql_antlr_parse_settings_sig() */
+	int16		db_id;
 	int			pre_cache_nDatums;	/* datums created before ANTLR */
 } AntlrBatchParseCacheCtx;
 
@@ -201,8 +203,8 @@ compute_antlr_batch_parse_cache_param_sig(int numargs, const Oid *argtypes,
 
 /*
  * Cache key: hash of query text, db_id, parameter signature and settings
- * signature (pltsql_antlr_parse_settings_sig()). The settings signature is
- * not stored in the entry: a session with other settings gets another key.
+ * signature (pltsql_antlr_parse_settings_sig()). The entry also stores each
+ * of them, so a key collision is a miss, not another session's tree.
  */
 static AntlrBatchParseCacheKey
 compute_antlr_batch_parse_cache_key(const char *query_text, int16 db_id,
@@ -343,14 +345,16 @@ antlr_batch_parse_cache_entry_datums(AntlrBatchParseCacheEntry *entry)
 	return antlr_batch_parse_cache_entry_tree(entry) + entry->parse_tree_len + 1;
 }
 
-/* True if the entry holds this query text and parameter signature */
+/* True if the entry holds this query text, database and both signatures */
 static bool
-antlr_batch_parse_cache_entry_matches(AntlrBatchParseCacheEntry *entry, const char *query_text,
-									  int query_len, uint64 param_sig)
+antlr_batch_parse_cache_entry_matches(AntlrBatchParseCacheEntry *entry,
+									  const AntlrBatchParseCacheCtx *ctx, int query_len)
 {
 	return entry->query_text_len == query_len &&
-		strncmp(antlr_batch_parse_cache_entry_text(entry), query_text, query_len) == 0 &&
-		entry->param_sig == param_sig;
+		strncmp(antlr_batch_parse_cache_entry_text(entry), ctx->query_text, query_len) == 0 &&
+		entry->param_sig == ctx->param_sig &&
+		entry->settings_sig == ctx->settings_sig &&
+		entry->db_id == ctx->db_id;
 }
 
 /* Update: mark the entry as just used. Safe under a shared lock. */
@@ -368,7 +372,7 @@ antlr_batch_parse_cache_entry_fill(AntlrBatchParseCacheEntry *entry, bool found,
 								   const char *query_text, int query_len,
 								   const char *tree_str, int tree_len,
 								   const char *datums_str, int datums_len,
-								   uint64 param_sig, int pre_cache_nDatums)
+								   const AntlrBatchParseCacheCtx *ctx)
 {
 	char	   *dst;
 
@@ -391,8 +395,10 @@ antlr_batch_parse_cache_entry_fill(AntlrBatchParseCacheEntry *entry, bool found,
 	dst[datums_len] = '\0';
 
 	strlcpy(entry->bbf_version, BABELFISH_VERSION_STR, sizeof(entry->bbf_version));
-	entry->param_sig = param_sig;
-	entry->pre_cache_nDatums = pre_cache_nDatums;
+	entry->param_sig = ctx->param_sig;
+	entry->settings_sig = ctx->settings_sig;
+	entry->db_id = ctx->db_id;
+	entry->pre_cache_nDatums = ctx->pre_cache_nDatums;
 	entry->last_used_at = GetCurrentTimestamp();
 
 	if (!found)
@@ -479,7 +485,7 @@ antlr_batch_parse_cache_entry_size_ok(int query_len, int tree_len, int datums_le
 
 /*
  * Get: palloc'd copies of the entry, made under the shared lock, or NULL
- * on miss. Any mismatch in text, parameter signature, datum count, or
+ * on miss. Any mismatch in text, database, signatures, datum count, or
  * version is a miss and is counted here. A found entry is not counted as a
  * hit yet; read() counts it after the restore. Caller frees the result.
  */
@@ -498,9 +504,8 @@ antlr_batch_parse_cache_get(const AntlrBatchParseCacheCtx *ctx)
 	entry = antlr_batch_parse_cache_hash_find(ctx->key);
 
 	if (entry == NULL ||
-		!antlr_batch_parse_cache_entry_matches(entry, ctx->query_text,
-											   (int) strlen(ctx->query_text),
-											   ctx->param_sig) ||
+		!antlr_batch_parse_cache_entry_matches(entry, ctx,
+											   (int) strlen(ctx->query_text)) ||
 		entry->pre_cache_nDatums != ctx->pre_cache_nDatums ||
 		strcmp(entry->bbf_version, BABELFISH_VERSION_STR) != 0 ||
 		entry->parse_tree_len <= 0)
@@ -557,10 +562,9 @@ antlr_batch_parse_cache_put(const AntlrBatchParseCacheCtx *ctx, const char *tree
 	entry = antlr_batch_parse_cache_hash_find(ctx->key);
 	found = (entry != NULL);
 
-	/* Key already used by different text or signature */
+	/* Key already used by different text, database or signature */
 	if (found &&
-		!antlr_batch_parse_cache_entry_matches(entry, ctx->query_text, query_len,
-											   ctx->param_sig))
+		!antlr_batch_parse_cache_entry_matches(entry, ctx, query_len))
 	{
 		pg_atomic_add_fetch_u64(&antlr_batch_parse_cache_state->stat_errors, 1);
 		LWLockRelease(antlr_batch_parse_cache_state->lock);
@@ -592,8 +596,7 @@ antlr_batch_parse_cache_put(const AntlrBatchParseCacheCtx *ctx, const char *tree
 	antlr_batch_parse_cache_entry_fill(entry, found,
 									   ctx->query_text, query_len,
 									   tree_str, tree_len,
-									   datums_str, datums_len,
-									   ctx->param_sig, ctx->pre_cache_nDatums);
+									   datums_str, datums_len, ctx);
 
 	pg_atomic_add_fetch_u64(&antlr_batch_parse_cache_state->stat_writes, 1);
 
@@ -1050,9 +1053,10 @@ antlr_batch_parse_cache_get_or_parse(const char *proc_source, InlineCodeBlockArg
 															  args->argtypes,
 															  args->argmodes,
 															  args->argnames);
-	ctx.key = compute_antlr_batch_parse_cache_key(proc_source, get_cur_db_id(),
-												  ctx.param_sig,
-												  pltsql_antlr_parse_settings_sig());
+	ctx.settings_sig = pltsql_antlr_parse_settings_sig();
+	ctx.db_id = get_cur_db_id();
+	ctx.key = compute_antlr_batch_parse_cache_key(proc_source, ctx.db_id,
+												  ctx.param_sig, ctx.settings_sig);
 
 	if (antlr_batch_parse_cache_read(&ctx, proc_source))
 		return 0;
