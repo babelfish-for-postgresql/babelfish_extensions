@@ -1418,6 +1418,12 @@ END;
 $$ LANGUAGE pltsql;
 GRANT EXECUTE ON PROCEDURE sys.sp_procedure_params_100_managed TO PUBLIC;
 
+-- BABEL-7236: settings signature for the routine ANTLR parse cache.
+-- Existing rows get NULL, which is a cache miss: the routine is re-parsed and re-cached on its next EXEC.
+SET allow_system_table_mods = on;
+ALTER TABLE sys.babelfish_function_ext ADD COLUMN IF NOT EXISTS antlr_parse_cache_settings_sig BIGINT DEFAULT NULL;
+RESET allow_system_table_mods;
+
 -- Drops the temporary procedure used by the upgrade script.
 -- Please have this be one of the last statements executed in this upgrade script.
 DROP PROCEDURE sys.babelfish_drop_deprecated_object(varchar, varchar, varchar, varchar);

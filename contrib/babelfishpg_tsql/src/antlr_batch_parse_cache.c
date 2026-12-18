@@ -199,9 +199,14 @@ compute_antlr_batch_parse_cache_param_sig(int numargs, const Oid *argtypes,
 	return sig;
 }
 
-/* Cache key: hash of query text, db_id, and parameter signature */
+/*
+ * Cache key: hash of query text, db_id, parameter signature and settings
+ * signature (pltsql_antlr_parse_settings_sig()). The settings signature is
+ * not stored in the entry: a session with other settings gets another key.
+ */
 static AntlrBatchParseCacheKey
-compute_antlr_batch_parse_cache_key(const char *query_text, int16 db_id, uint64 param_sig)
+compute_antlr_batch_parse_cache_key(const char *query_text, int16 db_id,
+									uint64 param_sig, uint64 settings_sig)
 {
 	uint64		hash;
 
@@ -210,6 +215,7 @@ compute_antlr_batch_parse_cache_key(const char *query_text, int16 db_id, uint64 
 											0));
 	hash = hash_combine64(hash, (uint64) db_id);
 	hash = hash_combine64(hash, param_sig);
+	hash = hash_combine64(hash, settings_sig);
 	return (AntlrBatchParseCacheKey) hash;
 }
 
@@ -1043,7 +1049,8 @@ antlr_batch_parse_cache_get_or_parse(const char *proc_source, InlineCodeBlockArg
 															  args->argmodes,
 															  args->argnames);
 	ctx.key = compute_antlr_batch_parse_cache_key(proc_source, get_cur_db_id(),
-												  ctx.param_sig);
+												  ctx.param_sig,
+												  pltsql_antlr_parse_settings_sig());
 
 	if (antlr_batch_parse_cache_read(&ctx, proc_source))
 		return 0;

@@ -683,6 +683,7 @@ BABEL-5788
 BABEL-6814
 BABEL-1664
 BABEL-6890
+antlr_batch_parse_cache_settings
 sys-fn_varbintohexstr
 babel_string_to_money_reg
 string_aggregate
@@ -695,6 +696,7 @@ forxml-auto
 BABEL-5264
 BABEL-6037
 BABEL-7295
+antlr_routine_parse_cache_settings
 babel_sqlvariant_coerce_type
 temp_table_long_name_enr
 BABEL-login-db-long-identifiers

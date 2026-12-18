@@ -96,6 +96,7 @@
 #include "backend_parser/scanner.h"
 #include "hooks.h"
 #include "pltsql.h"
+#include "guc.h"
 #include "pltsql_node/pltsql_serialize.h"
 #include "pltsql_permissions.h"
 #include "pl_explain.h"
@@ -4621,6 +4622,8 @@ pltsql_fill_antlr_parse_cache_columns(PLtsql_function *function,
 	new_record_replaces[Anum_bbf_function_ext_antlr_parse_cache_datums - 1] = true;
 	new_record_nulls[Anum_bbf_function_ext_antlr_parse_cache_bbf_version - 1] = true;
 	new_record_replaces[Anum_bbf_function_ext_antlr_parse_cache_bbf_version - 1] = true;
+	new_record_nulls[Anum_bbf_function_ext_antlr_parse_cache_settings_sig - 1] = true;
+	new_record_replaces[Anum_bbf_function_ext_antlr_parse_cache_settings_sig - 1] = true;
 
 	/* If function is NULL or has no action, leave columns as NULL */
 	if (function == NULL || function->action == NULL)
@@ -4686,6 +4689,16 @@ pltsql_fill_antlr_parse_cache_columns(PLtsql_function *function,
 
 	new_record[Anum_bbf_function_ext_antlr_parse_cache_bbf_version - 1] = CStringGetTextDatum(BABELFISH_VERSION_STR);
 	new_record_nulls[Anum_bbf_function_ext_antlr_parse_cache_bbf_version - 1] = false;
+
+	/*
+	 * Settings the tree was parsed under; the tree was built in this
+	 * statement, so the current values are the parse-time values. One row per
+	 * routine: a session with other settings misses, re-parses and overwrites
+	 * this (last writer wins).
+	 */
+	new_record[Anum_bbf_function_ext_antlr_parse_cache_settings_sig - 1] =
+		Int64GetDatum((int64) pltsql_antlr_parse_settings_sig());
+	new_record_nulls[Anum_bbf_function_ext_antlr_parse_cache_settings_sig - 1] = false;
 
 	pltsql_antlr_parse_cache_stat_writes++;
 }
@@ -4759,6 +4772,75 @@ pltsql_update_func_antlr_parse_cache(HeapTuple proctup, PLtsql_function *functio
 }
 
 /*
+ * True if the type (and collation) a cached datum was built with still exist
+ * under the same name. A user type that was dropped, or dropped and created
+ * again, has a new OID; the stored OID would fail or name another type.
+ */
+static bool
+cached_datum_type_is_current(PLtsql_type *dtype)
+{
+	HeapTuple	tp;
+	bool		same_name;
+
+	/* Table variable with an inline column list: no type OID */
+	if (dtype == NULL || !OidIsValid(dtype->typoid))
+		return true;
+
+	tp = SearchSysCache1(TYPEOID, ObjectIdGetDatum(dtype->typoid));
+	if (!HeapTupleIsValid(tp))
+		return false;
+	same_name = (dtype->typname == NULL ||
+				 strcmp(NameStr(((Form_pg_type) GETSTRUCT(tp))->typname),
+						dtype->typname) == 0);
+	ReleaseSysCache(tp);
+	if (!same_name)
+		return false;
+
+	if (OidIsValid(dtype->collation) &&
+		!SearchSysCacheExists1(COLLOID, ObjectIdGetDatum(dtype->collation)))
+		return false;
+
+	return true;
+}
+
+/* True if every type OID in the restored datums is still valid */
+static bool
+cached_datum_types_are_current(List *datum_list)
+{
+	ListCell   *lc;
+
+	foreach(lc, datum_list)
+	{
+		PLtsql_datum *d = (PLtsql_datum *) lfirst(lc);
+
+		switch (d->dtype)
+		{
+			case PLTSQL_DTYPE_VAR:
+				if (!cached_datum_type_is_current(((PLtsql_var *) d)->datatype))
+					return false;
+				break;
+			case PLTSQL_DTYPE_TBL:
+				if (!cached_datum_type_is_current(((PLtsql_tbl *) d)->datatype) ||
+					(OidIsValid(((PLtsql_tbl *) d)->tbltypeid) &&
+					 !SearchSysCacheExists1(TYPEOID,
+											ObjectIdGetDatum(((PLtsql_tbl *) d)->tbltypeid))))
+					return false;
+				break;
+			case PLTSQL_DTYPE_REC:
+				if (!cached_datum_type_is_current(((PLtsql_rec *) d)->datatype) ||
+					(OidIsValid(((PLtsql_rec *) d)->rectypeid) &&
+					 !SearchSysCacheExists1(TYPEOID,
+											ObjectIdGetDatum(((PLtsql_rec *) d)->rectypeid))))
+					return false;
+				break;
+			default:
+				break;
+		}
+	}
+	return true;
+}
+
+/*
  * Restore cached ANTLR parse tree and datums from babelfish_function_ext.
  * Returns routine's cached result on success, NULL on cache miss or validation failure.
  */
@@ -4812,6 +4894,18 @@ pltsql_restore_antlr_parse_cache_result(HeapTuple proctup,
 	}
 	pfree(str);
 
+	/*
+	 * Check 2: settings_sig must match the current parse-affecting session
+	 * settings (escape hatches, QUOTED_IDENTIFIER, ...). A tree parsed under
+	 * other settings can skip an error or mean something else. NULL (row
+	 * cached before this column existed) or mismatch is a miss; the caller
+	 * re-parses and overwrites the cached columns.
+	 */
+	attr = SysCacheGetAttr(PROCNAMENSPSIGNATURE, bbffunctuple,
+						   Anum_bbf_function_ext_antlr_parse_cache_settings_sig, &isnull);
+	if (isnull || DatumGetInt64(attr) != (int64) pltsql_antlr_parse_settings_sig())
+		goto cleanup;
+
 	/* Deserialize parse tree text from antlr_parse_cache_tree column */
 	attr = SysCacheGetAttr(PROCNAMENSPSIGNATURE, bbffunctuple,
 							Anum_bbf_function_ext_antlr_parse_cache_tree, &isnull);
@@ -4854,6 +4948,18 @@ pltsql_restore_antlr_parse_cache_result(HeapTuple proctup,
 															   "pltsql_enable_antlr_parse_cache",
 															   "restore",
 															   oldcontext);
+
+		/*
+		 * Check 3: a declared type that was dropped (or dropped and created
+		 * again) since the tree was cached is a miss; the caller re-parses.
+		 */
+		if (datum_list != NIL && !cached_datum_types_are_current(datum_list))
+		{
+			pfree(datums_text);
+			pfree(result);
+			result = NULL;
+			goto cleanup;
+		}
 
 		if (datum_list != NIL)
 		{

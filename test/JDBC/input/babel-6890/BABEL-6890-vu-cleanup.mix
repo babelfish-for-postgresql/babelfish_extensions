@@ -54,5 +54,21 @@ IF EXISTS (SELECT * FROM sys.schemas WHERE name = 'babel_6890_s2')
     DROP SCHEMA babel_6890_s2;
 GO
 
+-- Drop objects from settings tests (46-47)
+DROP TABLE IF EXISTS dbo.babel_6890_is;
+GO
+DROP USER IF EXISTS babel_6890_sp_user;
+GO
+IF EXISTS (SELECT * FROM sys.server_principals WHERE name = 'babel_6890_sp_user')
+BEGIN
+    DROP LOGIN babel_6890_sp_user;
+END
+GO
+DROP TYPE IF EXISTS babel_6890_s3.varchar;
+GO
+IF EXISTS (SELECT * FROM sys.schemas WHERE name = 'babel_6890_s3')
+    DROP SCHEMA babel_6890_s3;
+GO
+
 PRINT 'BABEL-6890 cleanup completed';
 GO
