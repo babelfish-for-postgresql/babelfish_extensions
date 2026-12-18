@@ -25,20 +25,21 @@ import java.util.regex.Pattern;
  *    files that must run one after the other on one runner although nothing
  *    in them says so).
  *
- * List files (one entry per line, TAB- or space-separated, '#' starts a comment)
- * in the lists directory:
- *  - concurrent_first and concurrent_last: run before and after everything else;
- *  - non_concurrent_tests: run after the queue, with nothing else running.
- * A listed entry puts its prefix/family unit in that phase. A unit not listed
+ * The schedule file concurrent_schedule, in the style of jdbc_schedule: one entry per line,
+ * <tag>#!#<test name>; a line starting with '#' is a comment. The tags (case-insensitive):
+ *  - first and last: run before and after everything else;
+ *  - non_concurrent: run after the queue, with nothing else running.
+ * An entry puts its prefix/family unit in that phase. A unit not scheduled
  * whose file names start with 0_ or 1_ goes to first and with z_ to last (they
  * sort first and last in a serial run). Every other unit goes to the queue, the
  * unit with the most files first, so the long units start early; units with the
- * same number of files are ordered by name. With no list files every unit goes
+ * same number of files are ordered by name. With no schedule file every unit goes
  * to the queue.
  * A unit in first, serial or last runs with nothing else running, so it is not
  * joined with other units through include#!#.
- * Every file lands in exactly one phase; any conflict throws, and so does a list
- * or groups entry that names no file under the input directory (a typo).
+ * Every file lands in exactly one phase; any conflict throws, and so does a
+ * schedule or groups entry that names no file under the input directory (a typo),
+ * a line that is not <tag>#!#<test name> (no #!#, unknown tag, no name, several names).
  */
 final class ConcurrentPlan {
 
@@ -53,9 +54,10 @@ final class ConcurrentPlan {
 
     /*
      * liveIn: the files the run runs, in runner order (ignored files removed);
-     * paths: file -> path; groups: the groups file, or null for none.
+     * paths: file -> path; schedule: the concurrent_schedule file (may not exist);
+     * groups: the groups file, or null for none.
      */
-    ConcurrentPlan(List<String> liveIn, Map<String, String> paths, File listsDir, File groups) throws IOException {
+    ConcurrentPlan(List<String> liveIn, Map<String, String> paths, File schedule, File groups) throws IOException {
         // a name found in two directories runs twice in one runner call: keep one entry
         LinkedHashSet<String> liveSet = new LinkedHashSet<>(liveIn);
         if (liveSet.size() != liveIn.size())
@@ -87,33 +89,29 @@ final class ConcurrentPlan {
             filesOf.computeIfAbsent(u, k -> new ArrayList<>()).add(f);
         }
 
-        // 2. the phase of each base unit: from the list files, else from its file names
-        String[][] lists = {{"first", "concurrent_first"}, {"serial", "non_concurrent_tests"}, {"last", "concurrent_last"}};
+        // 2. the phase of each base unit: from the schedule file, else from its file names
         Map<String, String> phaseOfBase = new HashMap<>();
+        Map<String, String> tagOfBase = new HashMap<>();
         Set<String> listed = new HashSet<>();
-        int found = 0;
-        for (String[] l : lists) {
-            File lf = new File(listsDir, l[1]);
-            if (!lf.isFile()) continue;
-            found++;
-            for (List<String> line : readList(lf)) {
-                for (String e : line) {
-                    if (!liveSet.contains(e)) {
-                        if (inTree.contains(e)) notes.add(l[1] + ": " + e + " is not scheduled in this run; skipped");
-                        else errors.add(l[1] + ": entry " + e + " names no test file (names have no extension)");
-                        continue;
-                    }
-                    listed.add(e);
-                    String u = baseUnit.get(e);
-                    String was = phaseOfBase.put(u, l[0]);
-                    if (was != null && !was.equals(l[0]))
-                        errors.add("unit " + u + " (" + filesOf.get(u).size() + " files) is listed for both " + was + " and " + l[0]);
+        if (!schedule.isFile()) {
+            notes.add("no concurrent_schedule at " + schedule + ": every unit goes to the queue");
+        } else {
+            for (String[] en : readSchedule(schedule, errors)) {   // {phase, tag, name, "line N"}
+                String e = en[2], where = schedule.getName() + " line " + en[3];
+                if (!liveSet.contains(e)) {
+                    if (inTree.contains(e)) notes.add(where + ": " + e + " is not scheduled in this run; skipped");
+                    else errors.add(where + ": entry " + e + " names no test file (names have no extension)");
+                    continue;
                 }
+                listed.add(e);
+                String u = baseUnit.get(e);
+                String was = phaseOfBase.put(u, en[0]);
+                String wasTag = tagOfBase.put(u, en[1]);
+                if (was != null && !was.equals(en[0]))
+                    errors.add(where + ": unit " + u + " (" + filesOf.get(u).size() + " files) is under both " + wasTag + " and " + en[1]);
             }
         }
-        if (found == 0)
-            notes.add("no concurrent_first/non_concurrent_tests/concurrent_last in " + listsDir + ": every unit goes to the queue");
-        // a serial run sorts 0_/1_ files first and z_ files last: keep them there when no list names them
+        // a serial run sorts 0_/1_ files first and z_ files last: keep them there when the schedule does not name them
         for (Map.Entry<String, List<String>> e : filesOf.entrySet()) {
             if (phaseOfBase.containsKey(e.getKey())) continue;
             for (String f : e.getValue()) {
@@ -187,7 +185,7 @@ final class ConcurrentPlan {
                 errors.add("unit " + u + " (" + units.get(u).size() + " files) goes to both " + was + " and " + e.getValue());
         }
         if (!errors.isEmpty())
-            throw new IllegalStateException("concurrent lists in " + listsDir + ":\n  " + String.join("\n  ", errors));
+            throw new IllegalStateException("concurrent schedule " + schedule + ":\n  " + String.join("\n  ", errors));
         for (Map.Entry<String, String> e : phaseOfUnit.entrySet()) {
             List<String> pulled = new ArrayList<>();
             for (String f : units.get(e.getKey())) if (!listed.contains(f)) pulled.add(f);
@@ -252,13 +250,41 @@ final class ConcurrentPlan {
         return out;
     }
 
-    /* A list or groups file: one line per entry group, entries TAB- or space-separated; '#' starts a comment. */
+    /* The groups file: one line per chain, entries TAB- or space-separated; '#' starts a comment. */
     static List<List<String>> readList(File f) throws IOException {
         List<List<String>> out = new ArrayList<>();
         for (String l : Files.readAllLines(f.toPath())) {
             int h = l.indexOf('#');
             String t = (h < 0 ? l : l.substring(0, h)).trim();
             if (!t.isEmpty()) out.add(Arrays.asList(t.split("[\\t ]+")));
+        }
+        return out;
+    }
+
+    /*
+     * The entries of a concurrent_schedule file as {phase, tag, name, line number}. A line is
+     * <tag>#!#<test name>; a line whose first character (after blanks) is '#' is a comment and
+     * blank lines are ignored. A line that is not of this form adds an error that names the line.
+     */
+    static List<String[]> readSchedule(File f, List<String> errors) throws IOException {
+        List<String[]> out = new ArrayList<>();
+        List<String> lines = Files.readAllLines(f.toPath());
+        for (int i = 0; i < lines.size(); i++) {
+            String t = lines.get(i).trim();
+            if (t.isEmpty() || t.startsWith("#")) continue;
+            String where = f.getName() + " line " + (i + 1);
+            int sep = t.indexOf("#!#");
+            if (sep < 0) {
+                errors.add(where + ": expected <tag>#!#<test name>, found '" + t + "'");
+                continue;
+            }
+            String rawTag = t.substring(0, sep).trim(), name = t.substring(sep + 3).trim();
+            String tag = rawTag.toLowerCase(Locale.ROOT);
+            String phase = tag.equals("first") ? "first" : tag.equals("non_concurrent") ? "serial" : tag.equals("last") ? "last" : null;
+            if (phase == null) errors.add(where + ": unknown tag '" + rawTag + "' (use first, non_concurrent or last)");
+            else if (name.isEmpty()) errors.add(where + ": tag '" + rawTag + "' has no test name");
+            else if (name.matches(".*(\\s|#!#).*")) errors.add(where + ": one test name per line, found '" + name + "'");
+            else out.add(new String[] {phase, tag, name, String.valueOf(i + 1)});
         }
         return out;
     }

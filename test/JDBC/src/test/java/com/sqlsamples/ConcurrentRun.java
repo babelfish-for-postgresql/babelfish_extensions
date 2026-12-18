@@ -219,20 +219,21 @@ final class ConcurrentRun {
         if (concurrentPhaseTimeout < 0)
             throw new IllegalArgumentException("concurrentPhaseTimeout must be an integer >= 0: '" + properties.getProperty("concurrentPhaseTimeout") + "'");
         dir.mkdirs();
-        // the list files are in testFileRoot by default; a relative groups file is in the same directory
-        File listsDir = new File(concurrentListsDir.isEmpty() || concurrentListsDir.equalsIgnoreCase("default") ? testFileRoot : concurrentListsDir);
+        // a relative schedule file is taken in testFileRoot; a relative groups file in the schedule file's directory
+        File schedule = new File(concurrentScheduleFile);
+        if (!schedule.isAbsolute()) schedule = new File(testFileRoot, concurrentScheduleFile);
         File groups = null;
         if (concurrentGroupsFile.isEmpty() || concurrentGroupsFile.equalsIgnoreCase("default")) {
-            File g = new File(listsDir, "concurrent_groups");
+            File g = new File(schedule.getParentFile(), "concurrent_groups");
             if (g.isFile()) groups = g;
         } else {
             groups = new File(concurrentGroupsFile);
-            if (!groups.isAbsolute()) groups = new File(listsDir, concurrentGroupsFile);
+            if (!groups.isAbsolute()) groups = new File(schedule.getParentFile(), concurrentGroupsFile);
             if (!groups.isFile()) throw new IllegalArgumentException("concurrentGroupsFile not found: " + groups);
         }
-        plan = new ConcurrentPlan(liveFiles, paths, listsDir, groups);
+        plan = new ConcurrentPlan(liveFiles, paths, schedule, groups);
         plan.write(dir);
-        log.info("Concurrent run: " + concurrentWorkers + " queue JVMs, lists from " + listsDir.getAbsolutePath()
+        log.info("Concurrent run: " + concurrentWorkers + " queue JVMs, schedule file " + schedule.getAbsolutePath()
                 + (isParallelQueryMode ? ", parallel query mode (isParallelQueryMode)" : "") + "; plan in " + dir);
         for (String l : plan.summary()) log.info("Concurrent run: " + l);
 
@@ -554,7 +555,7 @@ final class ConcurrentRun {
             String msg = "Concurrent run: parallel query mode: " + n + " queue JVMs x max_parallel_workers_per_gather " + per + " = " + n * per;
             if (max < n * per)
                 log.warn(msg + " > max_parallel_workers " + max + ": concurrent plans can launch fewer workers than the "
-                        + "expected output assumes; tests whose output depends on it belong in non_concurrent_tests");
+                        + "expected output assumes; tests whose output depends on it belong under non_concurrent in concurrent_schedule");
             else
                 log.info(msg + " <= max_parallel_workers " + max);
         } catch (SQLException | NumberFormatException e) {

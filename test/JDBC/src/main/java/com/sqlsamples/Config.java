@@ -25,7 +25,7 @@ public class Config {
     // even when a custom config file lacks them. Declared before properties, which
     // readConfig fills.
     static final List<String> CONCURRENT_KEYS = Arrays.asList("runConcurrently", "concurrentWorkers", "concurrentInputs",
-            "concurrentListsDir", "concurrentGroupsFile", "concurrentDdlLock", "concurrentPhaseTimeout");
+            "concurrentScheduleFile", "concurrentGroupsFile", "concurrentDdlLock", "concurrentPhaseTimeout");
     static String configFilePath;    // the config file read (passed on to child runner JVMs)
     static Properties properties = readConfig();
     static String inputFilesDirectoryPath = properties.getProperty("inputFilesPath");
@@ -58,7 +58,7 @@ public class Config {
     static boolean runConcurrently = Boolean.parseBoolean(properties.getProperty("runConcurrently"));
     static int concurrentWorkers = intOrMinus1(properties.getProperty("concurrentWorkers", "4"));
     static String concurrentInputs = properties.getProperty("concurrentInputs", "input");
-    static String concurrentListsDir = properties.getProperty("concurrentListsDir", "default");
+    static String concurrentScheduleFile = properties.getProperty("concurrentScheduleFile", "./concurrent_schedule");
     static String concurrentGroupsFile = properties.getProperty("concurrentGroupsFile", "default");
     static boolean concurrentDdlLock = Boolean.parseBoolean(properties.getProperty("concurrentDdlLock", "true"));
     static int concurrentPhaseTimeout = intOrMinus1(properties.getProperty("concurrentPhaseTimeout", "240"));

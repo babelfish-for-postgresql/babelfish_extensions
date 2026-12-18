@@ -69,12 +69,12 @@ runConcurrently = false
 concurrentWorkers = 4
 # comma-separated inputFilesPath values that run concurrently; others run serially
 concurrentInputs = input
-# directory of the list files concurrent_first, concurrent_last, non_concurrent_tests and
-# concurrent_groups (one test file name per line, '#' starts a comment); 'default' = testFileRoot
-concurrentListsDir = default
+# file that puts tests in the first, non_concurrent or last phase (one <tag>#!#<test name> per
+# line, a line starting with '#' is a comment); a relative path is taken in testFileRoot
+concurrentScheduleFile = ./concurrent_schedule
 # file of chains: each line names test files (TAB or space separated) that run one after the
-# other on the same runner; 'default' = concurrent_groups in concurrentListsDir, if it exists.
-# A relative path is taken in concurrentListsDir
+# other on the same runner; 'default' = concurrent_groups in the directory of the schedule file,
+# if it exists. A relative path is taken in the directory of the schedule file
 concurrentGroupsFile = default
 # serialise principal/database DDL across the runner JVMs (DdlLock)
 concurrentDdlLock = true

@@ -502,11 +502,13 @@ The summary, the diff file and the exit status are those of a serial run. The co
 
 A unit is the set of test files that always run in the same JVM, one after the other: files with the same prefix (`-vu-prepare`, `-vu-verify`, `-vu-cleanup`), a `-dep`/`-common` family, and files that `include#!#` each other's files. Different units run at the same time, so a test must not depend on objects or settings of another unit. Creating and dropping databases, logins, users and roles is serialised by the framework.
 
-Two list files in `test/JDBC` (one test name without extension per line, `#` starts a comment) are for test authors:
-- `non_concurrent_tests`: tests that must run with nothing else running, for example because they read server-wide state. They run after the others, and are not joined with other units through `include#!#`.
-- `concurrent_groups` (rarely needed): tests that must run one after the other on one runner although nothing in them says so. One chain per line, names separated by a space or TAB.
+The file `test/JDBC/concurrent_schedule` is for test authors. It has the format of `jdbc_schedule`: one entry per line, `<tag>#!#<test name>` (name without extension), and a line that starts with `#` is a comment:
+- `first` and `last`: the tests run before and after everything else, with nothing else running.
+- `non_concurrent`: the tests run after the others, with nothing else running, for example because they read server-wide state. They are not joined with other units through `include#!#`.
 
-Tests whose names start with `0_` or `1_` run first and with `z_` last, as in a serial run. `concurrent_first` and `concurrent_last` list further ones. The other settings (`concurrentWorkers`, `concurrentListsDir`, `concurrentPhaseTimeout`, ...) are described in `config.txt`.
+A line without `#!#`, an unknown tag, a missing name, several names on one line or a name that is no test file stops the run with a message that names the line. The file `concurrent_groups` in the same directory (rarely needed) lists tests that must run one after the other on one runner although nothing in them says so: one chain per line, names separated by a space or TAB.
+
+Tests whose names start with `0_` or `1_` run first and with `z_` last, as in a serial run, with no entry in the schedule. The other settings (`concurrentWorkers`, `concurrentScheduleFile`, `concurrentPhaseTimeout`, ...) are described in `config.txt`.
 
 ## Running Tests with Single-DB Migration Mode
 
