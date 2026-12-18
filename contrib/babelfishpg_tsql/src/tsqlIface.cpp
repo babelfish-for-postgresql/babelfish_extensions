@@ -5732,6 +5732,12 @@ private:
 
 extern "C"
 {
+	/* True while SET PARSEONLY is ON: every parse returns an empty block */
+	bool pltsql_parseonly_enabled(void)
+	{
+		return pltsql_parseonly;
+	}
+
 	void toDotTSql(PLtsql_stmt *tree, const char *source, const char *fileName)
 	{
 		if (!pltsql_dump_antlr_query_graph)

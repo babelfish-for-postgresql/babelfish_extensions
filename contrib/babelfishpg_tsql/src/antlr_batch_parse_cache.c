@@ -1015,8 +1015,9 @@ antlr_batch_parse_cache_antlr_parse(const char *proc_source)
 
 /*
  * antlr_batch_parse_cache_enabled - true if this inline batch should go through the
- * cache: feature on, TDS connection, not dump/restore, and an sp_prepexec
- * batch (CACHE_PLAN).
+ * cache: feature on, TDS connection, not dump/restore, PARSEONLY off, and an
+ * sp_prepexec batch (CACHE_PLAN). PARSEONLY is not a GUC, so the settings
+ * signature cannot see it; its parse result is an empty block.
  */
 bool
 antlr_batch_parse_cache_enabled(InlineCodeBlockArgs *args)
@@ -1024,6 +1025,7 @@ antlr_batch_parse_cache_enabled(InlineCodeBlockArgs *args)
 	return antlr_batch_parse_cache_attached() &&
 		IS_TDS_CONN() &&
 		!babelfish_dump_restore &&
+		!pltsql_parseonly_enabled() &&
 		args != NULL &&
 		OPTION_ENABLED(args, CACHE_PLAN);
 }
@@ -1056,7 +1058,12 @@ antlr_batch_parse_cache_get_or_parse(const char *proc_source, InlineCodeBlockArg
 		return 0;
 
 	parse_rc = antlr_batch_parse_cache_antlr_parse(proc_source);
-	if (parse_rc == 0)
+
+	/*
+	 * A batch that turns PARSEONLY on is parsed to an empty block, and a hit
+	 * would not turn it on, so do not store it.
+	 */
+	if (parse_rc == 0 && !pltsql_parseonly_enabled())
 		antlr_batch_parse_cache_write(&ctx);
 
 	return parse_rc;

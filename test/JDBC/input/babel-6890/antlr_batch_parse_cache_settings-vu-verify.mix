@@ -272,5 +272,91 @@ GO
 SELECT sys.flush_antlr_batch_parse_cache();
 GO
 
+-- ============================================================================
+-- B12: SET PARSEONLY is not a GUC, so it is not in the key. The cache is not
+-- used while it is on, and a batch that turns it on is not stored. Each
+-- session must get what a fresh parse gives. The JDBC driver runs the first
+-- call of a prepared statement with sp_executesql (not cached) and the second
+-- with sp_prepexec, so each prepst is followed by an exec.
+-- ============================================================================
+PRINT '=== B12: PARSEONLY, five sessions, one text ===';
+GO
+-- session 1, ON, text 1: neither call runs; the cache is not read or written
+SET PARSEONLY ON;
+GO
+prepst#!#INSERT INTO dbo.babel_bpcs_t VALUES (@a)#!#int|-|a|-|101
+prepst#!#exec#!#int|-|a|-|111
+SET PARSEONLY OFF;
+GO
+-- Expect: all 0
+SELECT * FROM sys.antlr_batch_parse_cache_stats();
+GO
+-- terminate-tsql-conn
+
+-- tsql
+-- session 2, OFF, text 1: both calls run; sp_prepexec is a miss + write
+SELECT set_config('babelfishpg_tsql.antlr_batch_parse_cache_min_entry_size', '0', false);
+GO
+prepst#!#INSERT INTO dbo.babel_bpcs_t VALUES (@a)#!#int|-|a|-|102
+prepst#!#exec#!#int|-|a|-|112
+-- text 2, not used under PARSEONLY yet: both calls run, miss + write
+prepst#!#INSERT INTO dbo.babel_bpcs_t SELECT @a#!#int|-|a|-|122
+prepst#!#exec#!#int|-|a|-|132
+-- terminate-tsql-conn
+
+-- tsql
+-- session 3, ON, text 1: does not use the session 2 entry; neither call runs
+SELECT set_config('babelfishpg_tsql.antlr_batch_parse_cache_min_entry_size', '0', false);
+GO
+SET PARSEONLY ON;
+GO
+prepst#!#INSERT INTO dbo.babel_bpcs_t VALUES (@a)#!#int|-|a|-|103
+prepst#!#exec#!#int|-|a|-|113
+-- text 2: does not use the session 2 entry; neither call runs
+prepst#!#INSERT INTO dbo.babel_bpcs_t SELECT @a#!#int|-|a|-|123
+prepst#!#exec#!#int|-|a|-|133
+SET PARSEONLY OFF;
+GO
+-- Expect: hits=0, misses=2, writes=2, entries=2
+SELECT * FROM sys.antlr_batch_parse_cache_stats();
+GO
+-- terminate-tsql-conn
+
+-- tsql
+-- session 4, OFF: the sp_prepexec batch turns PARSEONLY on; miss, not
+-- written, and the next batch does not run
+SELECT set_config('babelfishpg_tsql.antlr_batch_parse_cache_min_entry_size', '0', false);
+GO
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p1 INT', N'SET PARSEONLY ON; INSERT INTO dbo.babel_bpcs_t VALUES (@p1)', @p1 = 104
+GO
+INSERT INTO dbo.babel_bpcs_t VALUES (105);
+GO
+SET PARSEONLY OFF;
+GO
+-- terminate-tsql-conn
+
+-- tsql
+-- session 5, OFF: same text, miss again; it turns PARSEONLY on again
+SELECT set_config('babelfishpg_tsql.antlr_batch_parse_cache_min_entry_size', '0', false);
+GO
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p1 INT', N'SET PARSEONLY ON; INSERT INTO dbo.babel_bpcs_t VALUES (@p1)', @p1 = 106
+GO
+INSERT INTO dbo.babel_bpcs_t VALUES (107);
+GO
+SET PARSEONLY OFF;
+GO
+-- Expect: hits=0, misses=4, writes=2, entries=2
+SELECT * FROM sys.antlr_batch_parse_cache_stats();
+GO
+-- Expect: 102, 112, 122, 132 only
+SELECT a FROM dbo.babel_bpcs_t WHERE a > 100 ORDER BY a;
+GO
+DELETE FROM dbo.babel_bpcs_t WHERE a > 100;
+GO
+SELECT sys.flush_antlr_batch_parse_cache();
+GO
+
 PRINT 'antlr_batch_parse_cache_settings verify completed';
 GO
