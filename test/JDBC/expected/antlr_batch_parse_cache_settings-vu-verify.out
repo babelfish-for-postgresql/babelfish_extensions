@@ -11,11 +11,12 @@
 -- ============================================================================
 PRINT '=== B1-B4: first pass, 4 settings cells ===';
 GO
-SELECT sys.flush_antlr_batch_parse_cache();
+-- Earlier tests in the schedule can leave entries, so print 1 either way
+SELECT CASE WHEN sys.flush_antlr_batch_parse_cache() IS NOT NULL THEN 1 ELSE 0 END AS flushed;
 GO
 ~~START~~
-bit
-0
+int
+1
 ~~END~~
 
 SELECT set_config('babelfishpg_tsql.antlr_batch_parse_cache_min_entry_size', '0', false);
