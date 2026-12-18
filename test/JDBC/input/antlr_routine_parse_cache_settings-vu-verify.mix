@@ -4,6 +4,11 @@
 -- runs in a new connection so the routine is compiled (restored or parsed)
 -- again. sys.antlr_parse_cache_stats() counts per connection.
 
+-- An Instance-level dump/restore drops login passwords, so reset the one
+-- this test connects with
+ALTER LOGIN babel_rpcs_user WITH PASSWORD = '12345678';
+GO
+
 -- ============================================================================
 -- P1-P4: QUOTED_IDENTIFIER x escape_hatch_storage_options
 -- Created under QI ON / ignore. "v" is a column under ON, a string under OFF.
