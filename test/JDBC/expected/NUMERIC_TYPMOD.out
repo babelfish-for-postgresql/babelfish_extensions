@@ -4207,7 +4207,7 @@ SELECT case when 1=0 then abs(cast(1.5 as decimal(2,1))) else floor(cast(123.7 a
 GO
 ~~START~~
 numeric
-123
+123.00000000
 ~~END~~
 
 
@@ -4215,7 +4215,7 @@ SELECT case when 1=0 then abs(cast(1.5 as decimal(2,1))) else ceiling(cast(123.7
 GO
 ~~START~~
 numeric
-124
+124.00000000
 ~~END~~
 
 
@@ -4223,7 +4223,7 @@ SELECT case when 1=0 then abs(cast(1.5 as decimal(2,1))) else power(cast(123.7 a
 GO
 ~~START~~
 numeric
-123.70000000000000
+123.70000000
 ~~END~~
 
 
@@ -4231,9 +4231,67 @@ SELECT case when 1=0 then cast(1.5 as decimal(2,1)) else floor(cast(123.7 as dec
 GO
 ~~START~~
 numeric
-123
+123.00000000
 ~~END~~
 
+
+-- Same with a column condition, so the CASE is not folded
+CREATE TABLE babel_6812_unres(id int, d decimal(19,5))
+GO
+
+INSERT INTO babel_6812_unres VALUES (1, 123.7), (-1, 123.7)
+GO
+~~ROW COUNT: 2~~
+
+
+SELECT case when id < 0 then abs(cast(1.5 as decimal(2,1))) else floor(d) end AS RESULT FROM babel_6812_unres ORDER BY id DESC
+GO
+~~START~~
+numeric
+123.00000000
+1.50000000
+~~END~~
+
+
+SELECT case when id < 0 then abs(cast(1.5 as decimal(2,1))) else ceiling(d) end AS RESULT FROM babel_6812_unres ORDER BY id DESC
+GO
+~~START~~
+numeric
+124.00000000
+1.50000000
+~~END~~
+
+
+SELECT case when id < 0 then abs(cast(1.5 as decimal(2,1))) else power(d, 1) end AS RESULT FROM babel_6812_unres ORDER BY id DESC
+GO
+~~START~~
+numeric
+123.70000000
+1.50000000
+~~END~~
+
+
+-- A resolved branch with scale 12 keeps its digits next to an unresolved one
+SELECT case when id > 0 then cast(1.123456789012 as decimal(20,12)) else floor(d) end AS RESULT FROM babel_6812_unres ORDER BY id DESC
+GO
+~~START~~
+numeric
+1.123456789012
+123.000000000000
+~~END~~
+
+
+SELECT cast(1.123456789012 as decimal(20,12)) AS RESULT UNION ALL SELECT floor(d) FROM babel_6812_unres WHERE id = 1 ORDER BY RESULT
+GO
+~~START~~
+numeric
+1.123456789012
+123.000000000000
+~~END~~
+
+
+DROP TABLE babel_6812_unres
+GO
 
 -- COALESCE and ISNULL of ABS where the combined typmod needs more than 38 digits
 CREATE TABLE babel_6812_big(c decimal(19,5))

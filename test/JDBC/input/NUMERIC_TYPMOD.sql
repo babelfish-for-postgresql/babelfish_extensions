@@ -2536,6 +2536,32 @@ GO
 SELECT case when 1=0 then cast(1.5 as decimal(2,1)) else floor(cast(123.7 as decimal(19,5))) end AS RESULT
 GO
 
+-- Same with a column condition, so the CASE is not folded
+CREATE TABLE babel_6812_unres(id int, d decimal(19,5))
+GO
+
+INSERT INTO babel_6812_unres VALUES (1, 123.7), (-1, 123.7)
+GO
+
+SELECT case when id < 0 then abs(cast(1.5 as decimal(2,1))) else floor(d) end AS RESULT FROM babel_6812_unres ORDER BY id DESC
+GO
+
+SELECT case when id < 0 then abs(cast(1.5 as decimal(2,1))) else ceiling(d) end AS RESULT FROM babel_6812_unres ORDER BY id DESC
+GO
+
+SELECT case when id < 0 then abs(cast(1.5 as decimal(2,1))) else power(d, 1) end AS RESULT FROM babel_6812_unres ORDER BY id DESC
+GO
+
+-- A resolved branch with scale 12 keeps its digits next to an unresolved one
+SELECT case when id > 0 then cast(1.123456789012 as decimal(20,12)) else floor(d) end AS RESULT FROM babel_6812_unres ORDER BY id DESC
+GO
+
+SELECT cast(1.123456789012 as decimal(20,12)) AS RESULT UNION ALL SELECT floor(d) FROM babel_6812_unres WHERE id = 1 ORDER BY RESULT
+GO
+
+DROP TABLE babel_6812_unres
+GO
+
 -- COALESCE and ISNULL of ABS where the combined typmod needs more than 38 digits
 CREATE TABLE babel_6812_big(c decimal(19,5))
 GO

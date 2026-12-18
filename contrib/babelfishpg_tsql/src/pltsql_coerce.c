@@ -1804,6 +1804,7 @@ resolve_numeric_typmod_from_exp(Plan *plan, Node *expr, bool *found)
 				ListCell	*lc;
 				Node		*arg;
 				int32		arg_typmod;
+				int32		result_precision;
 				uint8_t		precision,
 						max_integral_precision = 0,
 						scale,
@@ -1836,15 +1837,15 @@ resolve_numeric_typmod_from_exp(Plan *plan, Node *expr, bool *found)
 					max_scale = Max(scale, max_scale);
 					max_integral_precision = Max(precision - scale, max_integral_precision);
 				}
-				precision = max_integral_precision + max_scale;
+				result_precision = (int32) max_integral_precision + (int32) max_scale;
 
 				/* Unknown, rather than truncate values to fit 38 digits. */
-				if (precision > TDS_MAX_NUM_PRECISION)
+				if (result_precision > TDS_MAX_NUM_PRECISION)
 				{
 					if (found != NULL) *found = false;
 					return -1;
 				}
-				return ((precision << 16) | max_scale) + VARHDRSZ;
+				return ((result_precision << 16) | max_scale) + VARHDRSZ;
 			}
 		case T_CaseExpr:
 			{
@@ -3401,6 +3402,7 @@ tsql_select_common_typmod_hook(ParseState *pstate, List *exprs, Oid common_type)
 			scale = 0,
 			integralDigitCount = 0,
 			numeric_result_typmod = -1;
+	bool		unresolved_numeric = false;
 	ListCell	*lc;
 	common_utility_plugin *utilptr = common_utility_plugin_ptr;
 
@@ -3456,11 +3458,12 @@ tsql_select_common_typmod_hook(ParseState *pstate, List *exprs, Oid common_type)
 
 				if (typmod == -1)
 				{
-					/* Skip NULL constants and integers; otherwise unknown. */
+					/* Skip NULL constants and integers. */
 					if (!is_numeric_datatype(type) ||
 						(IsA(expr, Const) && ((Const *) expr)->constisnull))
 						continue;
-					return -1;
+					unresolved_numeric = true;
+					continue;
 				}
 
 				scale = (typmod - VARHDRSZ) & 0xffff;
@@ -3547,7 +3550,16 @@ tsql_select_common_typmod_hook(ParseState *pstate, List *exprs, Oid common_type)
 	}
 
 	if (common_type == NUMERICOID || getBaseType(common_type) == NUMERICOID)
+	{
+		/*
+		 * A numeric branch with unknown typmod: keep the largest known scale,
+		 * but at least the default, and leave the rest for integer digits.
+		 */
+		if (unresolved_numeric)
+			return ((TDS_MAX_NUM_PRECISION << 16) |
+					Max(max_scale, tds_default_numeric_scale)) + VARHDRSZ;
 		return numeric_result_typmod;
+	}
 		
 	return max_typmods;
 }
