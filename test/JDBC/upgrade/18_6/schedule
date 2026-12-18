@@ -707,4 +707,5 @@ sp_helpdb-upgrade
 sysdatabases-wrapper-deps
 sys-rand
 alter-table-alter-column-collate
+fk_permissions
 babel_collation_latin1_general_bin_ks_ws
