@@ -16,6 +16,9 @@ jobs:
   run-babelfish-jdbc-tests-in-concurrent-mode:
     env:
       INSTALL_DIR: psql
+      # concurrentPhaseTimeout (this value minus 10, set in the test step) must fire before
+      # GitHub kills the step, so a hung run still writes thread dumps and the INVALID line.
+      JDBC_TEST_TIMEOUT_MINUTES: 60
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v2
@@ -66,7 +69,7 @@ jobs:
       - name: Run JDBC Tests In Concurrent Mode
         id: jdbc
         if: always() && steps.install-extensions.outcome == 'success'
-        timeout-minutes: 60
+        timeout-minutes: ${{ fromJSON(env.JDBC_TEST_TIMEOUT_MINUTES) }}
         continue-on-error: true
         shell: bash
         run: |
@@ -74,6 +77,7 @@ jobs:
           export PG_SRC=~/work/babelfish_extensions/postgresql_modified_for_babelfish
           export runConcurrently=true
           export concurrentWorkers=4
+          export concurrentPhaseTimeout=$((JDBC_TEST_TIMEOUT_MINUTES - 10))
           nproc; free -g
           echo "jdbc_start=$(date +%s)" >> "$GITHUB_ENV"
           trap 'echo "jdbc_end=$(date +%s)" >> "$GITHUB_ENV"' EXIT
