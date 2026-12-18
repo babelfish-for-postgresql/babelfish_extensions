@@ -3625,3 +3625,32 @@ int
 1
 ~~END~~
 
+
+-- Test nvarchar(max) values whose PLP chunk header lands 5 bytes before the
+-- end of a 4096-byte TDS packet, so only one data byte fits in that packet
+SELECT LEN(d) AS len_d, d FROM OPENQUERY(bbf_server, 'SELECT CAST(REPLICATE(''x'', 4035) AS VARCHAR(8000)) AS p, CAST(N''{}'' AS NVARCHAR(MAX)) AS d')
+GO
+~~START~~
+int#!#nvarchar
+2#!#{}
+~~END~~
+
+
+SELECT LEN(d) AS len_d, LEFT(d, 3) AS head_d, RIGHT(d, 3) AS tail_d FROM OPENQUERY(bbf_server, 'SELECT CAST(REPLICATE(''x'', 4035) AS VARCHAR(8000)) AS p, CAST(REPLICATE(N''y'', 2999) + N''z'' AS NVARCHAR(MAX)) AS d')
+GO
+~~START~~
+int#!#nvarchar#!#nvarchar
+3000#!#yyy#!#yyz
+~~END~~
+
+
+-- Test an nvarchar(max) value whose PLP chunk header lands 7 bytes before the
+-- end of a 4096-byte TDS packet, so the 2 data bytes of an even-sized chunk
+-- that fit there hold only the high surrogate of a surrogate pair
+SELECT DATALENGTH(d) AS datalength_d, d FROM OPENQUERY(bbf_server, 'SELECT CAST(REPLICATE(''x'', 4033) AS VARCHAR(8000)) AS p, CAST(N''😀😀'' AS NVARCHAR(MAX)) AS d')
+GO
+~~START~~
+int#!#nvarchar
+8#!#😀😀
+~~END~~
+

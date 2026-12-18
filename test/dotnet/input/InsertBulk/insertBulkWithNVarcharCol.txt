@@ -233,3 +233,15 @@ Select * from sourceTable
 Select * from destinationTable
 drop table sourceTable
 drop table destinationTable
+
+# NVARCHAR(MAX) rows whose values are split across packets at odd offsets and inside surrogate pairs
+Create table sourceTable(id int, p varchar(20), d nvarchar(max))
+Create table destinationTable(id int, p varchar(20), d nvarchar(max))
+
+declare @i int = 0; while @i < 64 begin insert into sourceTable values (@i, replicate('x', @i % 20), replicate(N'a😀', 200)); set @i += 1; end
+
+insertbulk#!#sourceTable#!#destinationTable
+Select * from sourceTable order by id
+Select * from destinationTable order by id
+drop table sourceTable
+drop table destinationTable

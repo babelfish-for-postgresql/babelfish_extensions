@@ -26,6 +26,8 @@
 #define PLP_NULL		0xFFFFFFFFFFFFFFFF
 #define PLP_UNKNOWN_LEN 0xFFFFFFFFFFFFFFFE
 #define PLP_CHUNCK_LEN	32000
+/* Smallest chunk sent when a PLP value is split at a packet boundary */
+#define PLP_MIN_SPLIT_CHUNK_LEN	2
 
 /*
  * TODO: Using a void * for the column meta data is an ugly hack.
