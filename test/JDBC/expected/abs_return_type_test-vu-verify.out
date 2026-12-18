@@ -1,0 +1,56 @@
+SELECT abs_a, abs_mul, abs_add FROM abs_typmod_v1 ORDER BY b
+GO
+~~START~~
+numeric#!#numeric#!#numeric
+1.2000#!#7.2000000#!#7.2000
+10.1234#!#102.4791782#!#20.2464
+4.0000#!#64.0000000#!#20.0000
+<NULL>#!#<NULL>#!#<NULL>
+~~END~~
+
+
+SELECT abs_case FROM abs_typmod_v2 ORDER BY b
+GO
+~~START~~
+numeric
+1.2000
+10.1234
+4.0000
+<NULL>
+~~END~~
+
+
+SELECT abs_sum FROM abs_typmod_v3
+GO
+~~START~~
+numeric
+15.3234
+~~END~~
+
+
+EXEC abs_typmod_p1
+GO
+~~START~~
+numeric
+1.2000
+10.1234
+4.0000
+<NULL>
+~~END~~
+
+
+EXEC abs_typmod_p2
+GO
+~~START~~
+numeric
+15.3234
+~~END~~
+
+
+SELECT dbo.abs_typmod_f1()
+GO
+~~START~~
+numeric
+15.3234
+~~END~~
+

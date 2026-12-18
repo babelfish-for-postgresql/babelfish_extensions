@@ -1893,3 +1893,87 @@ int#!#numeric#!#numeric#!#numeric
 ~~ERROR (Message: Arithmetic overflow error for data type numeric.)~~
 
 
+-- BABEL-6812: ABS takes the precision and scale of its numeric argument
+SELECT case when 1=1 then abs(a) else 0 end FROM BABEL_5454_T7 ORDER BY b
+GO
+~~START~~
+numeric
+1.2000
+10.1234
+4.0000
+<NULL>
+~~END~~
+
+
+SELECT sum(case when 1=1 then abs(a) else 0 end) FROM BABEL_5454_T7
+GO
+~~START~~
+numeric
+15.3234
+~~END~~
+
+
+SELECT abs(a) * abs(b), abs(a) + abs(b) FROM BABEL_5454_T7 ORDER BY b
+GO
+~~START~~
+numeric#!#numeric
+7.2000000#!#7.2000
+102.4791782#!#20.2464
+64.0000000#!#20.0000
+<NULL>#!#<NULL>
+~~END~~
+
+
+SELECT coalesce(abs(a), 0) FROM BABEL_5454_T7 ORDER BY b
+GO
+~~START~~
+numeric
+1.2000
+10.1234
+4.0000
+0.0000
+~~END~~
+
+
+SELECT case when 1=1 then abs(COL2_T2 - COL3_T2) else 0 end FROM BABEL_5454_T2 ORDER BY COL1_T2
+GO
+~~START~~
+numeric
+2.87345678
+1.00345678
+21.74654322
+107.37654322
+4.12345678
+~~END~~
+
+
+-- The product needs 41 digits, so the scale is reduced to fit 38: decimal(38,9)
+SELECT case when 1=1 then abs(in4) * abs(in5) else 0 end FROM BABEL_5454_T3
+GO
+~~START~~
+numeric
+1111111111111190123355555554.765432889
+~~END~~
+
+
+SELECT abs(COL3_T2) FROM BABEL_5454_T2 UNION ALL SELECT 1 ORDER BY 1
+GO
+~~START~~
+numeric
+1.00000000
+1.12345678
+2.12345678
+3.12345678
+4.12345678
+5.12345678
+~~END~~
+
+
+SELECT isnull(x, 0) FROM (SELECT case when 1=1 then abs(amount) else 0 end AS x FROM BABEL_5454_T8) d
+GO
+~~START~~
+numeric
+5000.00
+~~END~~
+
+

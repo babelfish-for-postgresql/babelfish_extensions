@@ -615,6 +615,7 @@ BABEL-5467
 BABEL_OBJECT_RESOLUTION_IN_ROUTINES
 test_constraint_like_before_17_8-or-16_12
 round_return_type_test
+abs_return_type_test-before-16_17-or-17_13-or-18_8
 alter-view
 test_conv_int_to_varbinary_binary
 test_like_index

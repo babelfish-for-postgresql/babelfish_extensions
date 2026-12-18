@@ -614,6 +614,7 @@ test_conv_float_to_varchar_char
 object_ownership-before-16_8-or-17_4
 test_constraint_like-17-4-or-16-8
 round_return_type_test-before-16_9-or-17_5
+abs_return_type_test-before-16_17-or-17_13-or-18_8
 alter-view
 test_conv_int_to_varbinary_binary_before_17_5_or_16_9
 test_like_index
