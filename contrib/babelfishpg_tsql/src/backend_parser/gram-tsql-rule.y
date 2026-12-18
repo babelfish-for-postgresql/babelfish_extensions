@@ -4831,9 +4831,11 @@ tsql_alter_table_cmd:
 					/*
 					 * bbf_ProcessUtility stores the name, given as written
 					 * (so that a long one is kept whole) when it is the name
-					 * the scanner read.
+					 * the scanner read, if
+					 * babelfishpg_tsql.enable_default_constraint_names is on
+					 * when the statement runs.
 					 */
-					if ($2 && pltsql_enable_default_constraint_names)
+					if ($2)
 					{
 						base_yy_extra_type *yyextra = pg_yyget_extra(yyscanner);
 						char	   *original_name;

@@ -122,10 +122,10 @@ dcs_t2#!#DF_<generated>#!#1
 dcs_t2#!#DF_<generated>#!#1
 ~~END~~
 
--- sp_rename does not move a stored name
-EXEC sp_rename 'dcs_t1.c', 'c2', 'COLUMN';
+-- sp_rename does not move a stored name: the row stays under column b
+EXEC sp_rename 'dcs_t1.b', 'b2', 'COLUMN';
 GO
-ALTER TABLE dcs_t1 ADD CONSTRAINT dcs_df_e DEFAULT 3 FOR c2;
+ALTER TABLE dcs_t1 ADD CONSTRAINT dcs_df_e DEFAULT 3 FOR c;
 GO
 -- off also leaves stored names alone on an unnamed SET DEFAULT and on drops
 CREATE TABLE dcs_t3 (a INT, b INT);
@@ -221,7 +221,7 @@ dcs_t2#!#DF_<generated>#!#1
 dcs_t3#!#dcs_df_f#!#0
 ~~END~~
 
-CREATE TABLE dcs_t1 (a INT DEFAULT 5, b INT, c INT);
+CREATE TABLE dcs_t1 (a INT DEFAULT 5, b INT DEFAULT 6, c INT);
 GO
 SELECT CASE WHEN name LIKE 'DF[_]%' THEN 'DF_<generated>' ELSE name END AS name, is_system_named FROM sys.default_constraints
 WHERE parent_object_id = OBJECT_ID('dcs_t1') ORDER BY parent_column_id;
@@ -229,6 +229,7 @@ GO
 ~~START~~
 varchar#!#bit
 dcs_df_a#!#0
+dcs_df_b#!#0
 ~~END~~
 
 ALTER TABLE dcs_t2 ADD CONSTRAINT dcs_df_i DEFAULT 3 FOR b;
