@@ -19,6 +19,13 @@
             <version>5.5.2</version>
             <scope>test</scope>
         </dependency>
+        <!-- ConsoleLauncher: a concurrent run (runConcurrently) starts its runner JVMs with it -->
+        <dependency>
+            <groupId>org.junit.platform</groupId>
+            <artifactId>junit-platform-console</artifactId>
+            <version>1.7.0</version>
+            <scope>test</scope>
+        </dependency>
         <dependency>
             <groupId>commons-io</groupId>
             <artifactId>commons-io</artifactId>
