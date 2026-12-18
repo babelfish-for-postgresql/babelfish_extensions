@@ -25,6 +25,13 @@ END
 GO
 -- terminate-tsql-conn
 
+-- psql
+-- row version written by CREATE, compared after P5
+CREATE TABLE babel_rpcs_xmin AS
+SELECT xmin::text AS x FROM sys.babelfish_function_ext
+WHERE funcname = 'babel_rpcs_m' AND nspname = 'master_dbo';
+GO
+
 -- tsql
 SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'on', false);
 GO
@@ -41,10 +48,10 @@ SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'on', false);
 GO
 SET QUOTED_IDENTIFIER OFF;
 GO
--- P2: QI OFF, ignore: miss, 'v', row rewritten with this signature
+-- P2: QI OFF, ignore: miss, 'v', the row keeps the QI ON tree
 EXEC dbo.babel_rpcs_m;
 GO
--- expect hits=0, misses=1, writes=1
+-- expect hits=0, misses=1, writes=0
 SELECT * FROM sys.antlr_parse_cache_stats();
 GO
 -- terminate-tsql-conn
@@ -69,7 +76,7 @@ SET QUOTED_IDENTIFIER OFF;
 GO
 SELECT set_config('babelfishpg_tsql.escape_hatch_storage_options', 'strict', false);
 GO
--- P4: QI OFF, strict: differs from the last writer (QI OFF, ignore), miss, error
+-- P4: QI OFF, strict: differs from the stored row (QI ON, ignore), miss, error
 EXEC dbo.babel_rpcs_m;
 GO
 -- expect hits=0, misses=1, writes=0
@@ -78,7 +85,8 @@ GO
 -- terminate-tsql-conn
 
 -- ============================================================================
--- P5: callers with different settings take turns; last writer wins
+-- P5: callers with different settings take turns; a mismatch never
+-- rewrites the row, so it is not a lock point between them
 -- ============================================================================
 -- tsql
 PRINT '=== P5: alternating callers ===';
@@ -87,21 +95,30 @@ SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'on', false);
 GO
 SET QUOTED_IDENTIFIER OFF;
 GO
--- QI OFF, ignore = last writer (P2): hit, 'v'
+-- QI OFF, ignore: miss, 'v', row kept
 EXEC dbo.babel_rpcs_m;
 GO
--- expect hits=1, misses=0, writes=0
+-- expect hits=0, misses=1, writes=0
 SELECT * FROM sys.antlr_parse_cache_stats();
 GO
 -- terminate-tsql-conn
 
+-- psql
+-- P2-P5 did not update the row
+SELECT (SELECT x FROM babel_rpcs_xmin) = xmin::text AS row_not_updated
+FROM sys.babelfish_function_ext
+WHERE funcname = 'babel_rpcs_m' AND nspname = 'master_dbo';
+GO
+DROP TABLE babel_rpcs_xmin;
+GO
+
 -- tsql
 SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'on', false);
 GO
--- QI ON, ignore: miss, 'col', rewritten
+-- QI ON, ignore: hit, 'col'
 EXEC dbo.babel_rpcs_m;
 GO
--- expect hits=0, misses=1, writes=1
+-- expect hits=1, misses=0, writes=0
 SELECT * FROM sys.antlr_parse_cache_stats();
 GO
 -- terminate-tsql-conn
@@ -191,10 +208,10 @@ GO
 -- tsql
 SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'on', false);
 GO
--- QI ON: miss, 'col'
+-- QI ON: miss, 'col', the row keeps the ALTER tree
 EXEC dbo.babel_rpcs_alt;
 GO
--- expect hits=0, misses=1, writes=1
+-- expect hits=0, misses=1, writes=0
 SELECT * FROM sys.antlr_parse_cache_stats();
 GO
 

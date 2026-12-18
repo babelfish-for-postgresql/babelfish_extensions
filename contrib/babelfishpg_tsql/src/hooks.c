@@ -4693,8 +4693,8 @@ pltsql_fill_antlr_parse_cache_columns(PLtsql_function *function,
 	/*
 	 * Settings the tree was parsed under; the tree was built in this
 	 * statement, so the current values are the parse-time values. One row per
-	 * routine: a session with other settings misses, re-parses and overwrites
-	 * this (last writer wins).
+	 * routine: a session with other settings misses and re-parses, but leaves
+	 * this row as it is (see pltsql_restore_antlr_parse_cache_result).
 	 */
 	new_record[Anum_bbf_function_ext_antlr_parse_cache_settings_sig - 1] =
 		Int64GetDatum((int64) pltsql_antlr_parse_settings_sig());
@@ -4843,10 +4843,13 @@ cached_datum_types_are_current(List *datum_list)
 /*
  * Restore cached ANTLR parse tree and datums from babelfish_function_ext.
  * Returns routine's cached result on success, NULL on cache miss or validation failure.
+ * Sets *out_keep_row when the row holds a tree for this version that was parsed
+ * under other session settings: the caller re-parses but must not overwrite it.
  */
 PLtsql_cached_parse_result *
 pltsql_restore_antlr_parse_cache_result(HeapTuple proctup,
-								 bool *out_cache_enabled)
+								 bool *out_cache_enabled,
+								 bool *out_keep_row)
 {
 	HeapTuple	bbffunctuple = NULL;
 	Datum		attr;
@@ -4858,6 +4861,7 @@ pltsql_restore_antlr_parse_cache_result(HeapTuple proctup,
 
 	/* Initialize output parameters */
 	*out_cache_enabled = false;
+	*out_keep_row = false;
 
 	/* Only for TDS connections with T-SQL dialect */
 	if (sql_dialect != SQL_DIALECT_TSQL || !IS_TDS_CONN())
@@ -4898,13 +4902,23 @@ pltsql_restore_antlr_parse_cache_result(HeapTuple proctup,
 	 * Check 2: settings_sig must match the current parse-affecting session
 	 * settings (escape hatches, QUOTED_IDENTIFIER, ...). A tree parsed under
 	 * other settings can skip an error or mean something else. NULL (row
-	 * cached before this column existed) or mismatch is a miss; the caller
-	 * re-parses and overwrites the cached columns.
+	 * cached before this column existed) is a miss; the caller re-parses and
+	 * writes the cached columns. A mismatch is a miss too, but the stored tree
+	 * stays valid for callers with its settings, so the caller keeps the row:
+	 * rewriting it would make the one row per routine a lock point shared by
+	 * callers whose settings differ.
 	 */
 	attr = SysCacheGetAttr(PROCNAMENSPSIGNATURE, bbffunctuple,
 						   Anum_bbf_function_ext_antlr_parse_cache_settings_sig, &isnull);
-	if (isnull || DatumGetInt64(attr) != (int64) pltsql_antlr_parse_settings_sig())
+	if (isnull)
 		goto cleanup;
+	if (DatumGetInt64(attr) != (int64) pltsql_antlr_parse_settings_sig())
+	{
+		*out_keep_row = !heap_attisnull(bbffunctuple,
+										Anum_bbf_function_ext_antlr_parse_cache_tree,
+										NULL);
+		goto cleanup;
+	}
 
 	/* Deserialize parse tree text from antlr_parse_cache_tree column */
 	attr = SysCacheGetAttr(PROCNAMENSPSIGNATURE, bbffunctuple,
