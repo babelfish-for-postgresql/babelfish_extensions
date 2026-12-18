@@ -11,8 +11,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /*
- * Splits the files of one run into the phases of a parallel run: first (one JVM),
- * queue (units claimed by N JVMs, see ParallelQueue), serial and last (one JVM
+ * Splits the files of one run into the phases of a concurrent run: first (one JVM),
+ * queue (units claimed by N JVMs, see ConcurrentQueue), serial and last (one JVM
  * each).
  *
  * A unit is the set of files that must run in one JVM, in runner order:
@@ -27,7 +27,7 @@ import java.util.regex.Pattern;
  *
  * List files (one entry per line, TAB- or space-separated, '#' starts a comment)
  * in the lists directory:
- *  - parallel_first and parallel_last: run before and after everything else;
+ *  - concurrent_first and concurrent_last: run before and after everything else;
  *  - non_concurrent_tests: run after the queue, with nothing else running.
  * A listed entry puts its prefix/family unit in that phase. A unit not listed
  * whose file names start with 0_ or 1_ goes to first and with z_ to last (they
@@ -40,7 +40,7 @@ import java.util.regex.Pattern;
  * Every file lands in exactly one phase; any conflict throws, and so does a list
  * or groups entry that names no file under the input directory (a typo).
  */
-final class ParallelPlan {
+final class ConcurrentPlan {
 
     static final String[] PHASES = {"first", "queue", "serial", "last"};
     private static final Pattern FAMILY = Pattern.compile("(?i)^(.+?)[-_](?:dep|common)(?:[-_].*)?$");
@@ -55,7 +55,7 @@ final class ParallelPlan {
      * liveIn: the files the run runs, in runner order (ignored files removed);
      * paths: file -> path; groups: the groups file, or null for none.
      */
-    ParallelPlan(List<String> liveIn, Map<String, String> paths, File listsDir, File groups) throws IOException {
+    ConcurrentPlan(List<String> liveIn, Map<String, String> paths, File listsDir, File groups) throws IOException {
         // a name found in two directories runs twice in one runner call: keep one entry
         LinkedHashSet<String> liveSet = new LinkedHashSet<>(liveIn);
         if (liveSet.size() != liveIn.size())
@@ -88,7 +88,7 @@ final class ParallelPlan {
         }
 
         // 2. the phase of each base unit: from the list files, else from its file names
-        String[][] lists = {{"first", "parallel_first"}, {"serial", "non_concurrent_tests"}, {"last", "parallel_last"}};
+        String[][] lists = {{"first", "concurrent_first"}, {"serial", "non_concurrent_tests"}, {"last", "concurrent_last"}};
         Map<String, String> phaseOfBase = new HashMap<>();
         Set<String> listed = new HashSet<>();
         int found = 0;
@@ -112,7 +112,7 @@ final class ParallelPlan {
             }
         }
         if (found == 0)
-            notes.add("no parallel_first/non_concurrent_tests/parallel_last in " + listsDir + ": every unit goes to the queue");
+            notes.add("no concurrent_first/non_concurrent_tests/concurrent_last in " + listsDir + ": every unit goes to the queue");
         // a serial run sorts 0_/1_ files first and z_ files last: keep them there when no list names them
         for (Map.Entry<String, List<String>> e : filesOf.entrySet()) {
             if (phaseOfBase.containsKey(e.getKey())) continue;
@@ -187,7 +187,7 @@ final class ParallelPlan {
                 errors.add("unit " + u + " (" + units.get(u).size() + " files) goes to both " + was + " and " + e.getValue());
         }
         if (!errors.isEmpty())
-            throw new IllegalStateException("parallel lists in " + listsDir + ":\n  " + String.join("\n  ", errors));
+            throw new IllegalStateException("concurrent lists in " + listsDir + ":\n  " + String.join("\n  ", errors));
         for (Map.Entry<String, String> e : phaseOfUnit.entrySet()) {
             List<String> pulled = new ArrayList<>();
             for (String f : units.get(e.getKey())) if (!listed.contains(f)) pulled.add(f);
@@ -215,7 +215,7 @@ final class ParallelPlan {
         for (String f : live) if (seen.getOrDefault(f, 0) != 1) bad.add(f + " x" + seen.getOrDefault(f, 0));
         for (String f : seen.keySet()) if (!liveSet.contains(f)) bad.add(f + " (not live)");
         if (!bad.isEmpty())
-            throw new IllegalStateException("parallel plan: files not placed exactly once: " + String.join(", ", bad));
+            throw new IllegalStateException("concurrent plan: files not placed exactly once: " + String.join(", ", bad));
     }
 
     int phaseFiles(String phase) {
@@ -224,7 +224,7 @@ final class ParallelPlan {
         return n;
     }
 
-    /* Q (ParallelQueue format) and the static schedules phase_<name> (one entry per line). */
+    /* Q (ConcurrentQueue format) and the static schedules phase_<name> (one entry per line). */
     void write(File dir) throws IOException {
         dir.mkdirs();
         List<String> q = new ArrayList<>();
@@ -232,7 +232,7 @@ final class ParallelPlan {
         Files.write(new File(dir, "Q").toPath(), q);
         for (String ph : new String[] {"first", "serial", "last"}) {
             List<String> s = new ArrayList<>();
-            s.add("# parallel run, phase " + ph + ": generated by ParallelPlan");
+            s.add("# concurrent run, phase " + ph + ": generated by ConcurrentPlan");
             for (List<String> u : phases.get(ph)) s.addAll(u);
             Files.write(new File(dir, "phase_" + ph).toPath(), s);
         }

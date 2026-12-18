@@ -38,10 +38,10 @@ import java.util.stream.Stream;
  * runs under an exclusive lock on a sentinel file; the holder writes its pid
  * and test file into it, for the "still waiting" warnings.
  *
- * Off unless PARALLEL_DDL_LOCK (environment variable or system property) gives
+ * Off unless CONCURRENT_DDL_LOCK (environment variable or system property) gives
  * the lock file path. When it is on and the lock cannot be opened or taken,
  * every batch fails: a DDL batch never runs unlocked.
- * Optional: PARALLEL_DDL_LOCK_PROCS, a file of procedure names (one per line,
+ * Optional: CONCURRENT_DDL_LOCK_PROCS, a file of procedure names (one per line,
  * see scanProcedures) whose body does such DDL: a batch naming one also locks.
  *
  * If the DDL runs inside an explicit transaction, the lock is kept until that
@@ -103,7 +103,7 @@ final class DdlLock {
     private static synchronized boolean enabled(Logger logger) {
         if (!initDone) {
             initDone = true;
-            String lockPath = Config.setting("PARALLEL_DDL_LOCK");
+            String lockPath = Config.setting("CONCURRENT_DDL_LOCK");
             if (lockPath == null) return false;
             // the lock is required for correctness when runner JVMs run concurrently:
             // a setup failure fails every batch, not only the first one
@@ -114,7 +114,7 @@ final class DdlLock {
                 initError = new RuntimeException("DdlLock: cannot open lock file " + lockPath, e);
                 return false;
             }
-            String p = Config.setting("PARALLEL_DDL_LOCK_PROCS");
+            String p = Config.setting("CONCURRENT_DDL_LOCK_PROCS");
             if (p != null) {
                 try {
                     Set<String> s = new HashSet<>();
@@ -285,7 +285,7 @@ final class DdlLock {
     }
 
     /*
-     * The procedure list for PARALLEL_DDL_LOCK_PROCS: lower-case names of every
+     * The procedure list for CONCURRENT_DDL_LOCK_PROCS: lower-case names of every
      * procedure, function or trigger created under dir (.sql/.mix batches split
      * on GO, .txt one statement per line; CREATE or ALTER) whose body matches
      * DDL, plus, transitively, those whose body names one of them (EXEC, CALL,

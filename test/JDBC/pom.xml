@@ -19,7 +19,7 @@
             <version>5.5.2</version>
             <scope>test</scope>
         </dependency>
-        <!-- ConsoleLauncher: a parallel run (runInParallel) starts its runner JVMs with it -->
+        <!-- ConsoleLauncher: a concurrent run (runConcurrently) starts its runner JVMs with it -->
         <dependency>
             <groupId>org.junit.platform</groupId>
             <artifactId>junit-platform-console</artifactId>

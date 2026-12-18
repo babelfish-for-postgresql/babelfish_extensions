@@ -28,13 +28,13 @@ import static java.nio.file.StandardOpenOption.APPEND;
 import static java.nio.file.StandardOpenOption.CREATE;
 
 /*
- * Parallel run on one engine (runInParallel = true): this JVM plans and
+ * Concurrent run on one engine (runConcurrently = true): this JVM plans and
  * supervises, child runner JVMs run the tests.
  *
- * Phases, in order, each skipped when empty (see ParallelPlan):
+ * Phases, in order, each skipped when empty (see ConcurrentPlan):
  *  - first: one child, a static schedule;
- *  - queue: parallelWorkers children claim units from one ParallelQueue file,
- *    with DdlLock on when parallelDdlLock is set;
+ *  - queue: concurrentWorkers children claim units from one ConcurrentQueue file,
+ *    with DdlLock on when concurrentDdlLock is set;
  *  - serial and last: one child each, a static schedule.
  * Every phase runs in a child JVM, the static ones too: the runner keeps its run
  * state in static fields and an 08S01 error calls System.exit, so a child keeps
@@ -45,8 +45,8 @@ import static java.nio.file.StandardOpenOption.CREATE;
  * the other runner settings reach it. It runs in this working directory, so
  * output/ and the ignore files resolve as in a serial run. Its console lines are
  * copied to this console with a "[<phase>-wNN] " prefix, except its result blocks
- * (ChildConsole). Its run directory is <Info dir>/parallel/<phase>-wNN/
- * (PARALLEL_RUN_DIR, with PARALLEL_RUN_PARENT = this pid); it writes each file's
+ * (ChildConsole). Its run directory is <Info dir>/concurrent/<phase>-wNN/
+ * (CONCURRENT_RUN_DIR, with CONCURRENT_RUN_PARENT = this pid); it writes each file's
  * result and its diff there. They are merged here, in plan order, into this JVM's
  * summary and diff. A planned file with no result counts as failed.
  *
@@ -56,12 +56,12 @@ import static java.nio.file.StandardOpenOption.CREATE;
  * check's statement). After 3 connection failures in a row the children are killed,
  * later phases are skipped and the run is marked invalid. pg_postmaster_start_time()
  * is read before the first phase and after each one: a restart marks the run invalid.
- * A phase that runs longer than parallelPhaseTimeout minutes is stopped (thread
+ * A phase that runs longer than concurrentPhaseTimeout minutes is stopped (thread
  * dumps of its JVMs in their directories) and marks the run invalid.
  * Children are killed when this JVM ends (shutdown hook) and end themselves when
  * it is killed (their stdin closes).
  */
-final class ParallelRun {
+final class ConcurrentRun {
 
     /* one file's merged result */
     static final class Result {
@@ -151,7 +151,7 @@ final class ParallelRun {
     final List<String> missing = new ArrayList<>();
     final List<Child> children = new ArrayList<>();
     String invalid = null;
-    ParallelPlan plan;
+    ConcurrentPlan plan;
     final File dir;
     final Logger log;
     final List<Child> live = Collections.synchronizedList(new ArrayList<>());
@@ -160,14 +160,14 @@ final class ParallelRun {
     volatile String lastError = null;
     volatile String phase = null;
 
-    ParallelRun(String runDir, Logger log) {
-        this.dir = new File(runDir, "parallel").getAbsoluteFile();
+    ConcurrentRun(String runDir, Logger log) {
+        this.dir = new File(runDir, "concurrent").getAbsoluteFile();
         this.log = log;
     }
 
-    /* This JVM runs inside a parallel run: PARALLEL_RUN_DIR set by the parent, whose pid is PARALLEL_RUN_PARENT. */
+    /* This JVM runs inside a concurrent run: CONCURRENT_RUN_DIR set by the parent, whose pid is CONCURRENT_RUN_PARENT. */
     static boolean isChild() {
-        String v = System.getenv("PARALLEL_RUN_DIR"), p = System.getenv("PARALLEL_RUN_PARENT");
+        String v = System.getenv("CONCURRENT_RUN_DIR"), p = System.getenv("CONCURRENT_RUN_PARENT");
         if (v == null || v.isEmpty() || p == null) return false;
         return ProcessHandle.current().parent().map(h -> Long.toString(h.pid()).equals(p.trim())).orElse(false);
     }
@@ -180,9 +180,9 @@ final class ParallelRun {
             } catch (IOException e) {
                 // closed too
             }
-            System.out.println("Parallel run: the parent JVM is gone, stopping this runner");
+            System.out.println("Concurrent run: the parent JVM is gone, stopping this runner");
             Runtime.getRuntime().halt(3);
-        }, "parallel-parent-watch");
+        }, "concurrent-parent-watch");
         t.setDaemon(true);
         t.start();
     }
@@ -192,20 +192,20 @@ final class ParallelRun {
         try {
             Files.writeString(Paths.get(runDir, CHILD_RESULTS), file + "\t" + pass + "\t" + execMs + "\t" + slaMs + "\n", CREATE, APPEND);
         } catch (IOException e) {
-            System.out.println("Parallel run: cannot write " + CHILD_RESULTS + ": " + e);
+            System.out.println("Concurrent run: cannot write " + CHILD_RESULTS + ": " + e);
         }
     }
 
-    /* runInParallel is on and this JVM could be the parent of a parallel run (not a child, not a queue runner). */
+    /* runConcurrently is on and this JVM could be the parent of a concurrent run (not a child, not a queue runner). */
     static boolean requested() {
-        return runInParallel && !ParallelQueue.enabled() && !isChild();
+        return runConcurrently && !ConcurrentQueue.enabled() && !isChild();
     }
 
-    /* Why a requested parallel run runs serially instead; null if it does not. */
+    /* Why a requested concurrent run runs serially instead; null if it does not. */
     static String serialReason() {
-        if (!Arrays.asList(parallelInputs.split("\\s*,\\s*")).contains(inputFilesDirectoryPath))
-            return "inputFilesPath '" + inputFilesDirectoryPath + "' is not in parallelInputs (" + parallelInputs + ")";
-        if (performanceTest) return "performanceTest: times under parallel load are not comparable";
+        if (!Arrays.asList(concurrentInputs.split("\\s*,\\s*")).contains(inputFilesDirectoryPath))
+            return "inputFilesPath '" + inputFilesDirectoryPath + "' is not in concurrentInputs (" + concurrentInputs + ")";
+        if (performanceTest) return "performanceTest: times under concurrent load are not comparable";
         return null;
     }
 
@@ -214,38 +214,38 @@ final class ParallelRun {
     }
 
     void run(List<String> liveFiles, Map<String, String> paths) throws Exception {
-        if (parallelWorkers < 1)
-            throw new IllegalArgumentException("parallelWorkers must be an integer >= 1: '" + properties.getProperty("parallelWorkers") + "'");
-        if (parallelPhaseTimeout < 0)
-            throw new IllegalArgumentException("parallelPhaseTimeout must be an integer >= 0: '" + properties.getProperty("parallelPhaseTimeout") + "'");
+        if (concurrentWorkers < 1)
+            throw new IllegalArgumentException("concurrentWorkers must be an integer >= 1: '" + properties.getProperty("concurrentWorkers") + "'");
+        if (concurrentPhaseTimeout < 0)
+            throw new IllegalArgumentException("concurrentPhaseTimeout must be an integer >= 0: '" + properties.getProperty("concurrentPhaseTimeout") + "'");
         dir.mkdirs();
         // the list files are in testFileRoot by default; a relative groups file is in the same directory
-        File listsDir = new File(parallelListsDir.isEmpty() || parallelListsDir.equalsIgnoreCase("default") ? testFileRoot : parallelListsDir);
+        File listsDir = new File(concurrentListsDir.isEmpty() || concurrentListsDir.equalsIgnoreCase("default") ? testFileRoot : concurrentListsDir);
         File groups = null;
-        if (parallelGroupsFile.isEmpty() || parallelGroupsFile.equalsIgnoreCase("default")) {
-            File g = new File(listsDir, "parallel_groups");
+        if (concurrentGroupsFile.isEmpty() || concurrentGroupsFile.equalsIgnoreCase("default")) {
+            File g = new File(listsDir, "concurrent_groups");
             if (g.isFile()) groups = g;
         } else {
-            groups = new File(parallelGroupsFile);
-            if (!groups.isAbsolute()) groups = new File(listsDir, parallelGroupsFile);
-            if (!groups.isFile()) throw new IllegalArgumentException("parallelGroupsFile not found: " + groups);
+            groups = new File(concurrentGroupsFile);
+            if (!groups.isAbsolute()) groups = new File(listsDir, concurrentGroupsFile);
+            if (!groups.isFile()) throw new IllegalArgumentException("concurrentGroupsFile not found: " + groups);
         }
-        plan = new ParallelPlan(liveFiles, paths, listsDir, groups);
+        plan = new ConcurrentPlan(liveFiles, paths, listsDir, groups);
         plan.write(dir);
-        log.info("Parallel run: " + parallelWorkers + " queue JVMs, lists from " + listsDir.getAbsolutePath()
+        log.info("Concurrent run: " + concurrentWorkers + " queue JVMs, lists from " + listsDir.getAbsolutePath()
                 + (isParallelQueryMode ? ", parallel query mode (isParallelQueryMode)" : "") + "; plan in " + dir);
-        for (String l : plan.summary()) log.info("Parallel run: " + l);
+        for (String l : plan.summary()) log.info("Concurrent run: " + l);
 
         File procs = null;
-        if (parallelDdlLock && !plan.phases.get("queue").isEmpty()) {
+        if (concurrentDdlLock && !plan.phases.get("queue").isEmpty()) {
             Set<String> names = DdlLock.scanProcedures(new File(inputFilesDirectoryPath));
             procs = new File(dir, "ddl_procs.txt");
             Files.write(procs.toPath(), names);
-            log.info("Parallel run: DDL lock on in the queue phase, " + names.size() + " DDL procedures (" + procs + ")");
+            log.info("Concurrent run: DDL lock on in the queue phase, " + names.size() + " DDL procedures (" + procs + ")");
         }
 
         // no child outlives this JVM: on System.exit, SIGTERM or SIGINT, and on any exception here
-        Thread hook = new Thread(this::killAll, "parallel-kill");
+        Thread hook = new Thread(this::killAll, "concurrent-kill");
         Runtime.getRuntime().addShutdownHook(hook);
         try {
             phases(procs);
@@ -260,11 +260,11 @@ final class ParallelRun {
             try {
                 collect();
             } catch (RuntimeException e) {
-                log.error("Parallel run: collecting results failed: " + e, e);
+                log.error("Concurrent run: collecting results failed: " + e, e);
                 if (invalid == null) invalid = "collecting results failed: " + e;
             }
         }
-        if (invalid != null) log.error("Parallel run INVALID: " + invalid);
+        if (invalid != null) log.error("Concurrent run INVALID: " + invalid);
     }
 
     void phases(File procs) throws Exception {
@@ -274,19 +274,19 @@ final class ParallelRun {
         }
         if (isParallelQueryMode) parallelQueryWarning();
         String started = startTime();
-        if (started == null) log.warn("Parallel run: cannot read pg_postmaster_start_time(); an engine restart is not detected");
-        Thread health = new Thread(this::healthLoop, "parallel-health");
+        if (started == null) log.warn("Concurrent run: cannot read pg_postmaster_start_time(); an engine restart is not detected");
+        Thread health = new Thread(this::healthLoop, "concurrent-health");
         health.setDaemon(true);
         health.start();
         try {
-            for (String ph : ParallelPlan.PHASES) {
+            for (String ph : ConcurrentPlan.PHASES) {
                 if (plan.phases.get(ph).isEmpty()) continue;
-                log.info("Parallel run: phase " + ph + ": " + plan.phases.get(ph).size() + " units, " + plan.phaseFiles(ph) + " files");
+                log.info("Concurrent run: phase " + ph + ": " + plan.phases.get(ph).size() + " units, " + plan.phaseFiles(ph) + " files");
                 long t0 = System.currentTimeMillis();
                 phase = ph;
                 List<Child> cs = runPhase(ph, procs);
                 phase = null;
-                log.info(String.format("Parallel run: phase %s done in %.1fs", ph, (System.currentTimeMillis() - t0) / 1000.0));
+                log.info(String.format("Concurrent run: phase %s done in %.1fs", ph, (System.currentTimeMillis() - t0) / 1000.0));
                 if (invalid == null) invalid = afterPhase(ph, cs, started);   // else it timed out
                 if (invalid != null) return;
             }
@@ -329,7 +329,7 @@ final class ParallelRun {
 
     List<Child> runPhase(String ph, File procs) throws Exception {
         boolean queue = ph.equals("queue");
-        int n = queue ? Math.min(parallelWorkers, plan.phases.get("queue").size()) : 1;
+        int n = queue ? Math.min(concurrentWorkers, plan.phases.get("queue").size()) : 1;
         List<Child> cs = new ArrayList<>();
         for (int w = 0; w < n; w++) {
             String name = String.format("%s-w%02d", ph, w);
@@ -340,7 +340,7 @@ final class ParallelRun {
             children.add(c);
             live.add(c);
         }
-        long deadline = parallelPhaseTimeout > 0 ? System.currentTimeMillis() + parallelPhaseTimeout * 60_000L : Long.MAX_VALUE;
+        long deadline = concurrentPhaseTimeout > 0 ? System.currentTimeMillis() + concurrentPhaseTimeout * 60_000L : Long.MAX_VALUE;
         for (Child c : cs) {
             long left = deadline - System.currentTimeMillis();
             if (!c.process.waitFor(Math.max(left, 0), TimeUnit.MILLISECONDS) && invalid == null) timedOut(ph);
@@ -348,22 +348,22 @@ final class ParallelRun {
             c.rc = c.process.exitValue();
             c.copier.join(30_000);
             live.remove(c);
-            if (c.rc != 0) log.info("Parallel run: " + c.name + " exit code " + c.rc + ", console result blocks in " + new File(c.dir, CHILD_CONSOLE_SUMMARY));
+            if (c.rc != 0) log.info("Concurrent run: " + c.name + " exit code " + c.rc + ", console result blocks in " + new File(c.dir, CHILD_CONSOLE_SUMMARY));
         }
         return cs;
     }
 
-    /* A phase ran past parallelPhaseTimeout: thread dumps of its running JVMs, then stop them. */
+    /* A phase ran past concurrentPhaseTimeout: thread dumps of its running JVMs, then stop them. */
     void timedOut(String ph) throws InterruptedException {
         List<Child> running = new ArrayList<>();
         synchronized (live) {
             for (Child c : live) if (c.process.isAlive()) running.add(c);
         }
-        String holder = parallelDdlLock && ph.equals("queue")
+        String holder = concurrentDdlLock && ph.equals("queue")
                 ? "; DDL lock held by " + DdlLock.holderOf(new File(dir, "ddl.lock").getPath()) : "";
-        invalid = "phase " + ph + " timed out after " + parallelPhaseTimeout + " min; still running: "
+        invalid = "phase " + ph + " timed out after " + concurrentPhaseTimeout + " min; still running: "
                 + running.stream().map(c -> c.name).collect(Collectors.joining(" ")) + holder;
-        log.error("Parallel run: " + invalid + "; thread dumps in <child dir>/threads.txt");
+        log.error("Concurrent run: " + invalid + "; thread dumps in <child dir>/threads.txt");
         String jcmd = Paths.get(System.getProperty("java.home"), "bin", "jcmd").toString();
         List<Process> dumps = new ArrayList<>();
         for (Child c : running) {
@@ -371,7 +371,7 @@ final class ParallelRun {
                 dumps.add(new ProcessBuilder(jcmd, Long.toString(c.process.pid()), "Thread.print")
                         .redirectErrorStream(true).redirectOutput(new File(c.dir, "threads.txt")).start());
             } catch (IOException e) {
-                log.warn("Parallel run: no thread dump of " + c.name + ": " + e);
+                log.warn("Concurrent run: no thread dump of " + c.name + ": " + e);
             }
         }
         for (Process d : dumps) {
@@ -385,10 +385,10 @@ final class ParallelRun {
         List<String> cmd = new ArrayList<>();
         cmd.add(Paths.get(System.getProperty("java.home"), "bin", "java").toString());
         // this JVM's options (heap, timezone, encoding, TLS, agents), but not a debugger port
-        // nor a PARALLEL_* setting (the settings for the child are given as environment variables)
+        // nor a CONCURRENT_* setting (the settings for the child are given as environment variables)
         for (String a : ManagementFactory.getRuntimeMXBean().getInputArguments()) {
             if (a.startsWith("-agentlib:jdwp") || a.startsWith("-Xrunjdwp") || a.equals("-Xdebug")
-                    || a.startsWith("-DPARALLEL_") || a.startsWith("-Djava.class.path="))
+                    || a.startsWith("-DCONCURRENT_") || a.startsWith("-Djava.class.path="))
                 continue;
             cmd.add(a);
         }
@@ -404,16 +404,16 @@ final class ParallelRun {
         ProcessBuilder pb = new ProcessBuilder(cmd);
         Map<String, String> env = pb.environment();
         for (String k : properties.stringPropertyNames()) env.put(k, properties.getProperty(k));
-        env.put("runInParallel", "false");
-        env.put("PARALLEL_RUN_DIR", c.dir.getAbsolutePath() + "/");
-        env.put("PARALLEL_RUN_PARENT", Long.toString(ProcessHandle.current().pid()));
-        for (String k : new String[] {"PARALLEL_QUEUE", "PARALLEL_DDL_LOCK", "PARALLEL_DDL_LOCK_PROCS"}) env.remove(k);
+        env.put("runConcurrently", "false");
+        env.put("CONCURRENT_RUN_DIR", c.dir.getAbsolutePath() + "/");
+        env.put("CONCURRENT_RUN_PARENT", Long.toString(ProcessHandle.current().pid()));
+        for (String k : new String[] {"CONCURRENT_QUEUE", "CONCURRENT_DDL_LOCK", "CONCURRENT_DDL_LOCK_PROCS"}) env.remove(k);
         if (queue) {
             // a queue runner takes its units from Q, not from a schedule
-            env.put("PARALLEL_QUEUE", new File(dir, "Q").getAbsolutePath());
-            if (parallelDdlLock) {
-                env.put("PARALLEL_DDL_LOCK", new File(dir, "ddl.lock").getAbsolutePath());
-                if (procs != null) env.put("PARALLEL_DDL_LOCK_PROCS", procs.getAbsolutePath());
+            env.put("CONCURRENT_QUEUE", new File(dir, "Q").getAbsolutePath());
+            if (concurrentDdlLock) {
+                env.put("CONCURRENT_DDL_LOCK", new File(dir, "ddl.lock").getAbsolutePath());
+                if (procs != null) env.put("CONCURRENT_DDL_LOCK_PROCS", procs.getAbsolutePath());
             }
         } else {
             env.put("scheduleFile", sched.getAbsolutePath());
@@ -431,11 +431,11 @@ final class ParallelRun {
                 String l;
                 while ((l = r.readLine()) != null) cc.feed(l);
                 cc.end();
-                if (w.checkError()) System.out.println(prefix + "Parallel run: " + CHILD_CONSOLE_SUMMARY + " write failed, its lines are lost");
+                if (w.checkError()) System.out.println(prefix + "Concurrent run: " + CHILD_CONSOLE_SUMMARY + " write failed, its lines are lost");
             } catch (IOException e) {
-                System.out.println(prefix + "Parallel run: console copy stopped: " + e);
+                System.out.println(prefix + "Concurrent run: console copy stopped: " + e);
             }
-        }, "parallel-out-" + c.name);
+        }, "concurrent-out-" + c.name);
         c.copier.setDaemon(true);
         c.copier.start();
     }
@@ -457,7 +457,7 @@ final class ParallelRun {
             } catch (Throwable x) {
                 err[0] = x;
             }
-        }, "parallel-ping");
+        }, "concurrent-ping");
         t.setDaemon(true);
         t.start();
         try {
@@ -472,7 +472,7 @@ final class ParallelRun {
             return true;
         } else if (!connectionFailure(err[0])) {
             // e.g. too many connections or a changed login: the engine answers
-            log.warn("Parallel run: engine check error, not counted as down: " + err[0]);
+            log.warn("Concurrent run: engine check error, not counted as down: " + err[0]);
             failsInRow.set(0);
             return true;
         } else {
@@ -515,7 +515,7 @@ final class ParallelRun {
         try {
             return pgScalar("select pg_postmaster_start_time()");
         } catch (SQLException e) {
-            log.warn("Parallel run: cannot read pg_postmaster_start_time(): " + e);
+            log.warn("Concurrent run: cannot read pg_postmaster_start_time(): " + e);
             return null;
         }
     }
@@ -538,7 +538,7 @@ final class ParallelRun {
             if (live.isEmpty() || !"queue".equals(phase)) continue;
             if (!ping() && failsInRow.get() >= 3) {
                 down = true;
-                log.error("Parallel run: engine down (3 failed checks: " + lastError + "), stopping the runner JVMs");
+                log.error("Concurrent run: engine down (3 failed checks: " + lastError + "), stopping the runner JVMs");
                 killAll();
             }
         }
@@ -546,19 +546,19 @@ final class ParallelRun {
 
     /* Parallel query mode: N runners share the engine's parallel workers, so plans may launch fewer workers than expected. */
     void parallelQueryWarning() {
-        int n = Math.min(parallelWorkers, plan.phases.get("queue").size());
+        int n = Math.min(concurrentWorkers, plan.phases.get("queue").size());
         if (n == 0) return;
         try {
             int per = Integer.parseInt(pgScalar("show max_parallel_workers_per_gather").trim());
             int max = Integer.parseInt(pgScalar("show max_parallel_workers").trim());
-            String msg = "Parallel run: parallel query mode: " + n + " queue JVMs x max_parallel_workers_per_gather " + per + " = " + n * per;
+            String msg = "Concurrent run: parallel query mode: " + n + " queue JVMs x max_parallel_workers_per_gather " + per + " = " + n * per;
             if (max < n * per)
                 log.warn(msg + " > max_parallel_workers " + max + ": concurrent plans can launch fewer workers than the "
                         + "expected output assumes; tests whose output depends on it belong in non_concurrent_tests");
             else
                 log.info(msg + " <= max_parallel_workers " + max);
         } catch (SQLException | NumberFormatException e) {
-            log.warn("Parallel run: parallel query mode: could not read the parallel worker settings: " + e);
+            log.warn("Concurrent run: parallel query mode: could not read the parallel worker settings: " + e);
         }
     }
 
@@ -587,7 +587,7 @@ final class ParallelRun {
                 }
             }
         }
-        for (String ph : ParallelPlan.PHASES) {
+        for (String ph : ConcurrentPlan.PHASES) {
             for (List<String> u : plan.phases.get(ph)) {
                 for (String f : u) {
                     Deque<Result> d = got.remove(f);
@@ -602,7 +602,7 @@ final class ParallelRun {
         }
         for (Deque<Result> d : new TreeMap<>(got).values()) results.addAll(d);   // names not in the plan
         if (!missing.isEmpty())
-            log.error("Parallel run: " + missing.size() + " planned file(s) have no result (runner JVM ended or phase skipped), "
+            log.error("Concurrent run: " + missing.size() + " planned file(s) have no result (runner JVM ended or phase skipped), "
                     + "counted as failed; see console_summary.log in the child directories of " + dir + ": "
                     + String.join(" ", missing.subList(0, Math.min(missing.size(), 50)))
                     + (missing.size() > 50 ? " ..." : ""));

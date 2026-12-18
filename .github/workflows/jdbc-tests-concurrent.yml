@@ -1,4 +1,4 @@
-name: JDBC Tests In Parallel Mode
+name: JDBC Tests In Concurrent Mode
 on:
   push:
     branches:
@@ -10,10 +10,10 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-# Informational: the test step has continue-on-error, so a failing or invalid parallel
+# Informational: the test step has continue-on-error, so a failing or invalid concurrent
 # run is reported in the job summary and as a warning but does not fail the job.
 jobs:
-  run-babelfish-jdbc-tests-in-parallel-mode:
+  run-babelfish-jdbc-tests-in-concurrent-mode:
     env:
       INSTALL_DIR: psql
     runs-on: ubuntu-22.04
@@ -63,7 +63,7 @@ jobs:
         if: always() && steps.build-postgis-extension.outcome == 'success'
         uses: ./.github/composite-actions/install-extensions
 
-      - name: Run JDBC Tests In Parallel Mode
+      - name: Run JDBC Tests In Concurrent Mode
         id: jdbc
         if: always() && steps.install-extensions.outcome == 'success'
         timeout-minutes: 60
@@ -72,8 +72,8 @@ jobs:
         run: |
           export PATH=~/${{env.INSTALL_DIR}}/bin:$PATH
           export PG_SRC=~/work/babelfish_extensions/postgresql_modified_for_babelfish
-          export runInParallel=true
-          export parallelWorkers=4
+          export runConcurrently=true
+          export concurrentWorkers=4
           nproc; free -g
           echo "jdbc_start=$(date +%s)" >> "$GITHUB_ENV"
           trap 'echo "jdbc_end=$(date +%s)" >> "$GITHUB_ENV"' EXIT
@@ -84,7 +84,7 @@ jobs:
         if: always() && steps.jdbc.outcome == 'failure'
         uses: actions/upload-artifact@v4
         with:
-          name: parallel-postgres-log-jdbc
+          name: concurrent-postgres-log-jdbc
           path: ~/psql/data/logfile
 
       - name: Check for unexpected warnings
@@ -98,7 +98,7 @@ jobs:
         if: always() && steps.check-warnings.outcome == 'failure'
         uses: actions/upload-artifact@v4
         with:
-          name: parallel-unexpected_warnings.log
+          name: concurrent-unexpected_warnings.log
           path: |
             actual-leak-warnings.out
 
@@ -118,30 +118,30 @@ jobs:
         if: always() && steps.test-file-rename.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
-          name: parallel-run-summary.log
+          name: concurrent-run-summary.log
           path: test/JDBC/Info/run-summary.log
 
       - name: Upload Output Diff
         if: always() && steps.jdbc.outcome == 'failure'
         uses: actions/upload-artifact@v4
         with:
-          name: parallel-jdbc-output-diff.diff
+          name: concurrent-jdbc-output-diff.diff
           path: test/JDBC/Info/output-diff.diff
 
       # Run directory and runner log names contain ':', which upload-artifact does not allow
-      - name: Copy Parallel Run Files
+      - name: Copy Concurrent Run Files
         if: always()
         run: |
-          cp -r test/JDBC/Info/*/parallel "$RUNNER_TEMP/parallel-run-files"
-          find "$RUNNER_TEMP/parallel-run-files" -depth -name '*:*' -execdir bash -c 'mv "$1" "${1//:/-}"' _ {} \;
+          cp -r test/JDBC/Info/*/concurrent "$RUNNER_TEMP/concurrent-run-files"
+          find "$RUNNER_TEMP/concurrent-run-files" -depth -name '*:*' -execdir bash -c 'mv "$1" "${1//:/-}"' _ {} \;
 
-      # plan, queue log, runner consoles and thread dumps of the parallel run
-      - name: Upload Parallel Run Files
+      # plan, queue log, runner consoles and thread dumps of the concurrent run
+      - name: Upload Concurrent Run Files
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: parallel-run-files
-          path: ${{ runner.temp }}/parallel-run-files/
+          name: concurrent-run-files
+          path: ${{ runner.temp }}/concurrent-run-files/
 
       # gdb in this action fails when /var/coredumps is empty, which must not fail the job
       - name: Check and upload coredumps
@@ -149,14 +149,14 @@ jobs:
         continue-on-error: true
         uses: ./.github/composite-actions/upload-coredump
 
-      - name: Summarize Parallel Run
+      - name: Summarize Concurrent Run
         if: always()
         shell: bash
         run: |
           set +e
           console="$RUNNER_TEMP/jdbc-console.log"
           summary=$(ls test/JDBC/Info/*/*_runSummary.log test/JDBC/Info/run-summary.log 2>/dev/null | head -n 1)
-          invalid=$(grep -h 'Parallel run INVALID' "$console" "$summary" 2>/dev/null | head -n 1)
+          invalid=$(grep -h 'Concurrent run INVALID' "$console" "$summary" 2>/dev/null | head -n 1)
           cores=$(ls /var/coredumps 2>/dev/null | wc -l)
           secs=$(( ${jdbc_end:-$(date +%s)} - ${jdbc_start:-$(date +%s)} ))
           {
@@ -171,5 +171,5 @@ jobs:
             grep -hE '^[^ ]+: +Failed!' "$summary" 2>/dev/null | cut -d: -f1 | head -n 100 | sed 's/^/  - /'
           } >> "$GITHUB_STEP_SUMMARY"
           if [ "${{ steps.jdbc.outcome }}" = failure ] || [ -n "$invalid" ] || [ "$cores" -gt 0 ]; then
-            echo "::warning::JDBC tests in parallel mode: failed or invalid run (informational), see the job summary and the parallel-* artifacts"
+            echo "::warning::JDBC tests in concurrent mode: failed or invalid run (informational), see the job summary and the concurrent-* artifacts"
           fi

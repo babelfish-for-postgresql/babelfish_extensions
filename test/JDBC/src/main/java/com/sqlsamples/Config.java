@@ -21,11 +21,11 @@ import static java.util.Objects.isNull;
 
 public class Config {
     
-    // The settings of a parallel run (ParallelRun). The environment and -D can set them
+    // The settings of a concurrent run (ConcurrentRun). The environment and -D can set them
     // even when a custom config file lacks them. Declared before properties, which
     // readConfig fills.
-    static final List<String> PARALLEL_KEYS = Arrays.asList("runInParallel", "parallelWorkers", "parallelInputs",
-            "parallelListsDir", "parallelGroupsFile", "parallelDdlLock", "parallelPhaseTimeout");
+    static final List<String> CONCURRENT_KEYS = Arrays.asList("runConcurrently", "concurrentWorkers", "concurrentInputs",
+            "concurrentListsDir", "concurrentGroupsFile", "concurrentDdlLock", "concurrentPhaseTimeout");
     static String configFilePath;    // the config file read (passed on to child runner JVMs)
     static Properties properties = readConfig();
     static String inputFilesDirectoryPath = properties.getProperty("inputFilesPath");
@@ -54,14 +54,14 @@ public class Config {
     static String connectionString = constructConnectionString();
 
     // defaults for a config file that lacks the keys; a malformed number is reported
-    // when a parallel run starts, so it does not fail a serial run
-    static boolean runInParallel = Boolean.parseBoolean(properties.getProperty("runInParallel"));
-    static int parallelWorkers = intOrMinus1(properties.getProperty("parallelWorkers", "4"));
-    static String parallelInputs = properties.getProperty("parallelInputs", "input");
-    static String parallelListsDir = properties.getProperty("parallelListsDir", "default");
-    static String parallelGroupsFile = properties.getProperty("parallelGroupsFile", "default");
-    static boolean parallelDdlLock = Boolean.parseBoolean(properties.getProperty("parallelDdlLock", "true"));
-    static int parallelPhaseTimeout = intOrMinus1(properties.getProperty("parallelPhaseTimeout", "240"));
+    // when a concurrent run starts, so it does not fail a serial run
+    static boolean runConcurrently = Boolean.parseBoolean(properties.getProperty("runConcurrently"));
+    static int concurrentWorkers = intOrMinus1(properties.getProperty("concurrentWorkers", "4"));
+    static String concurrentInputs = properties.getProperty("concurrentInputs", "input");
+    static String concurrentListsDir = properties.getProperty("concurrentListsDir", "default");
+    static String concurrentGroupsFile = properties.getProperty("concurrentGroupsFile", "default");
+    static boolean concurrentDdlLock = Boolean.parseBoolean(properties.getProperty("concurrentDdlLock", "true"));
+    static int concurrentPhaseTimeout = intOrMinus1(properties.getProperty("concurrentPhaseTimeout", "240"));
 
     static int intOrMinus1(String v) {
         try {
@@ -104,7 +104,7 @@ public class Config {
             String env, property;
 
             Set<Object> keys = new HashSet<>(prop.keySet());
-            keys.addAll(PARALLEL_KEYS);
+            keys.addAll(CONCURRENT_KEYS);
             for(Object key : keys){
                 property = key.toString();
                 env = System.getenv(property);
@@ -117,8 +117,8 @@ public class Config {
                 }
             }
 
-            // a trailing space would make e.g. 'parallelInputs = input ' match nothing
-            for (String k : PARALLEL_KEYS) {
+            // a trailing space would make e.g. 'concurrentInputs = input ' match nothing
+            for (String k : CONCURRENT_KEYS) {
                 if (prop.getProperty(k) != null) prop.put(k, prop.getProperty(k).trim());
             }
         } catch (IOException e) {

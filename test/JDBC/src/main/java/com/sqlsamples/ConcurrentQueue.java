@@ -17,7 +17,7 @@ import static java.nio.file.StandardOpenOption.WRITE;
 /*
  * Shared work queue for N runner JVMs on one engine (queue mode).
  *
- * Off unless PARALLEL_QUEUE (environment variable or system property) names the
+ * Off unless CONCURRENT_QUEUE (environment variable or system property) names the
  * queue file Q. Q is UTF-8, one unit per line; a line is the unit's jdbc_schedule
  * entries in run order, separated by TAB. Q is read once per JVM, so whoever
  * writes it must write it in full before the runners start. Q.next, Q.stop and
@@ -33,7 +33,7 @@ import static java.nio.file.StandardOpenOption.WRITE;
  * After a server crash (08S01) a runner writes Q.stop and no JVM claims another
  * unit, as a serial run stops the whole run (System.exit).
  */
-final class ParallelQueue {
+final class ConcurrentQueue {
 
     /* Thrown instead of System.exit in queue mode: fails one unit, the JVM goes on. */
     static final class UnitAbort extends RuntimeException {
@@ -42,10 +42,10 @@ final class ParallelQueue {
         }
     }
 
-    private static final String path = Config.setting("PARALLEL_QUEUE");
+    private static final String path = Config.setting("CONCURRENT_QUEUE");
     private static List<String> lines = null;
 
-    private ParallelQueue() {}
+    private ConcurrentQueue() {}
 
     static boolean enabled() {
         return path != null;
@@ -81,7 +81,7 @@ final class ParallelQueue {
             try {
                 idx = s.isEmpty() ? 0 : Integer.parseInt(s);
             } catch (NumberFormatException e) {
-                throw new IOException("ParallelQueue: bad " + next + ": '" + s + "'");
+                throw new IOException("ConcurrentQueue: bad " + next + ": '" + s + "'");
             }
             if (idx >= count || Files.exists(Paths.get(path + ".stop"))) return -1;
             // the value only grows, so a write at offset 0 needs no truncate, and a kill
@@ -105,7 +105,7 @@ final class ParallelQueue {
         try {
             Files.writeString(Paths.get(file), text, CREATE, APPEND);
         } catch (IOException e) {
-            System.out.println("ParallelQueue: cannot write " + file + ": " + e.getMessage());
+            System.out.println("ConcurrentQueue: cannot write " + file + ": " + e.getMessage());
         }
     }
 }

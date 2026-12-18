@@ -50,12 +50,12 @@ public class HandleException {
                         bw.write("SQL State: " + e.getSQLState() + "\n");
                         bw.write("Error message: "+ e.getMessage() + "\n");
 
-                        if (ParallelQueue.enabled()) {
+                        if (ConcurrentQueue.enabled()) {
                             // a queue runner fails this unit and stops the queue for every runner
                             bw.flush();   // not closed: a caller may still write the error
                             String msg = "Remote server might have crashed: " + e.getMessage();
-                            ParallelQueue.stop(msg);
-                            throw new ParallelQueue.UnitAbort(msg);
+                            ConcurrentQueue.stop(msg);
+                            throw new ConcurrentQueue.UnitAbort(msg);
                         }
                         bw.close();
                         System.exit(0);
