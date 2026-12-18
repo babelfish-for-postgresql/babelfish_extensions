@@ -73,6 +73,8 @@ typedef struct AntlrBatchParseCacheEntry
 
 	char		bbf_version[32];
 	uint64		param_sig;		/* parameter signature */
+	uint64		settings_sig;	/* settings signature */
+	int16		db_id;
 	int			pre_cache_nDatums;	/* datums before ANTLR; must match on hit */
 	TimestampTz created_at;
 	TimestampTz last_used_at;	/* LRU key */
