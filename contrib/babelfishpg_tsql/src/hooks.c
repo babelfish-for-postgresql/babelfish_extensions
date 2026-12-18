@@ -4879,6 +4879,7 @@ pltsql_restore_antlr_parse_cache_result(HeapTuple proctup,
 								 bool *out_keep_row)
 {
 	HeapTuple	bbffunctuple = NULL;
+	Relation	bbffuncrel;
 	Datum		attr;
 	bool		isnull;
 	char	   *str;
@@ -4927,12 +4928,20 @@ pltsql_restore_antlr_parse_cache_result(HeapTuple proctup,
 
 	/*
 	 * The settings_sig column comes with the 6.3.0 to 6.4.0 upgrade script.
-	 * Until that script runs, the rows have fewer columns, and reading this
-	 * one would index past the tuple descriptor. Treat it as a miss.
+	 * A catalog without it is a miss. Read it with the relation's descriptor:
+	 * the syscache keeps the descriptor it had when this backend first used
+	 * it, so it lacks the column if that was before the script ran.
 	 */
-	if (HeapTupleHeaderGetNatts(bbffunctuple->t_data) <
+	bbffuncrel = table_open(get_bbf_function_ext_oid(), AccessShareLock);
+	if (RelationGetDescr(bbffuncrel)->natts <
 		Anum_bbf_function_ext_antlr_parse_cache_settings_sig)
+	{
+		table_close(bbffuncrel, AccessShareLock);
 		goto cleanup;
+	}
+	attr = heap_getattr(bbffunctuple, Anum_bbf_function_ext_antlr_parse_cache_settings_sig,
+						RelationGetDescr(bbffuncrel), &isnull);
+	table_close(bbffuncrel, AccessShareLock);
 
 	/*
 	 * Check 2: settings_sig must match the current parse-affecting session
@@ -4944,8 +4953,6 @@ pltsql_restore_antlr_parse_cache_result(HeapTuple proctup,
 	 * rewriting it would make the one row per routine a lock point shared by
 	 * callers whose settings differ.
 	 */
-	attr = SysCacheGetAttr(PROCNAMENSPSIGNATURE, bbffunctuple,
-						   Anum_bbf_function_ext_antlr_parse_cache_settings_sig, &isnull);
 	if (isnull)
 		goto cleanup;
 	if (DatumGetInt64(attr) != (int64) pltsql_antlr_parse_settings_sig())
