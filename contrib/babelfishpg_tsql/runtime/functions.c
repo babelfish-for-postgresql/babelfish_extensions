@@ -2578,7 +2578,8 @@ object_id(PG_FUNCTION_ARGS)
 				 * DEFAULT constraints are not in pg_constraint, and a
 				 * constraint found there by name is never one.
 				 */
-				if (!strcmp(object_type, "d"))
+				if (!strcmp(object_type, "d") &&
+					pltsql_enable_default_constraint_names)
 					result = lookup_default_constraint_oid(object_name,
 														   schema_oid, user_id);
 				else
@@ -2689,7 +2690,7 @@ object_id(PG_FUNCTION_ARGS)
 			 * lookup_default_constraint_oid). The same holds for
 			 * OBJECT_ID(name, 'D').
 			 */
-			if (!OidIsValid(result))
+			if (!OidIsValid(result) && pltsql_enable_default_constraint_names)
 				result = lookup_default_constraint_oid(object_name, schema_oid,
 													   user_id);
 		}
@@ -3042,7 +3043,7 @@ object_name(PG_FUNCTION_ARGS)
 		}
 	}
 
-	if (!found)
+	if (!found && pltsql_enable_default_constraint_names)
 	{
 		/* search in pg_attrdef by object_id: a DEFAULT constraint */
 		int			type = OBJECT_TYPE_UNKNOWN;
@@ -4179,7 +4180,7 @@ object_schema_name(PG_FUNCTION_ARGS)
 		/* Lookup namespace_oid in pg_constraint */
 		namespace_oid = tsql_get_constraint_nsp_oid(object_id, user_id);
 	}
-	if (!OidIsValid(namespace_oid))
+	if (!OidIsValid(namespace_oid) && pltsql_enable_default_constraint_names)
 	{							/* if not found earlier */
 		/* Lookup namespace_oid in pg_attrdef: set only for a DEFAULT */
 		int			type;

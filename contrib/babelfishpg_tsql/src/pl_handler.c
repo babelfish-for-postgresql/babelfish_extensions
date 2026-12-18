@@ -3931,7 +3931,8 @@ rewrite_default_constraint_cmds(AlterTableStmt *atstmt, const char *queryString)
 	Oid			relid;
 	bool		relevant = false;
 
-	if (babelfish_dump_restore || atstmt->objtype != OBJECT_TABLE)
+	if (babelfish_dump_restore || atstmt->objtype != OBJECT_TABLE ||
+		!pltsql_enable_default_constraint_names)
 		return;
 
 	foreach(lc, atstmt->cmds)
@@ -4080,7 +4081,7 @@ forget_pg_endpoint_default_names(AlterTableStmt *atstmt)
 	Oid			relid = InvalidOid;
 
 	if (babelfish_dump_restore || atstmt->objtype != OBJECT_TABLE ||
-		atstmt->relation == NULL)
+		atstmt->relation == NULL || !pltsql_enable_default_constraint_names)
 		return;
 
 	foreach(lc, atstmt->cmds)

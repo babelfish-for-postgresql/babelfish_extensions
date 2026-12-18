@@ -1181,8 +1181,11 @@ store_table_constraint_original_names(CreateStmt *create_stmt, RangeVar *rel,
 				 * A DEFAULT keeps its name, whole, in its own row; it is
 				 * checked against the table's constraints, which exist now.
 				 * Table types are not tracked: DROP TYPE keeps no row clean.
+				 * With the names switched off, a DEFAULT is handled as any
+				 * other constraint below, as before names were kept.
 				 */
-				if (IsA(con, Constraint) && con->contype == CONSTR_DEFAULT)
+				if (IsA(con, Constraint) && con->contype == CONSTR_DEFAULT &&
+					pltsql_enable_default_constraint_names)
 				{
 					if (con->conname && coldef->colname &&
 						!create_stmt->tsql_tabletype)
@@ -2016,7 +2019,8 @@ forget_dropped_default_names(Oid classId, Oid objectId, int subId,
 	 * fires it again, and the second call finds nothing left to remove.
 	 */
 	if ((dropflags & PERFORM_DELETION_INTERNAL) ||
-		(classId != RelationRelationId && classId != AttrDefaultRelationId))
+		(classId != RelationRelationId && classId != AttrDefaultRelationId) ||
+		!pltsql_enable_default_constraint_names)
 		return;
 
 	/* a DEFAULT: its column */

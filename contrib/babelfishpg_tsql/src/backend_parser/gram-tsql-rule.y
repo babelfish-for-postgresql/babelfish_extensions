@@ -4819,7 +4819,7 @@ tsql_alter_table_cmd:
 								(errcode(ERRCODE_SYNTAX_ERROR),
 								 errmsg("This syntax is only valid when babelfishpg_tsql.sql_dialect is TSQL"),
 								 parser_errposition(@1)));
-					else if ($2 == NULL)
+					else if ($2 == NULL || !pltsql_enable_default_constraint_names)
 						ereport(NOTICE,
 								errmsg("DEFAULT added. To drop the default, use ALTER TABLE...ALTER COLUMN..."
 									"DROP DEFAULT; it cannot be dropped by name"));
@@ -4833,7 +4833,7 @@ tsql_alter_table_cmd:
 					 * (so that a long one is kept whole) when it is the name
 					 * the scanner read.
 					 */
-					if ($2)
+					if ($2 && pltsql_enable_default_constraint_names)
 					{
 						base_yy_extra_type *yyextra = pg_yyget_extra(yyscanner);
 						char	   *original_name;
