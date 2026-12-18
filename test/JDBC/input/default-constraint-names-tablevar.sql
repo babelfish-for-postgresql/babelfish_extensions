@@ -31,6 +31,22 @@ GO
 EXEC dcn_tv_p2;
 GO
 
+-- with temp_table_xact_support off a #temp table outlives the ROLLBACK of
+-- the temp schema it was created in; ALTER TABLE on it must not touch the
+-- DEFAULT name catalog either
+SELECT set_config('babelfishpg_tsql.temp_table_xact_support', 'off', false);
+GO
+BEGIN TRAN;
+CREATE TABLE #dcn_tv_t (a INT, b INT);
+ROLLBACK;
+GO
+CREATE TABLE #dcn_tv_u (x INT);
+GO
+ALTER TABLE #dcn_tv_t ADD DEFAULT 1 FOR b;
+GO
+SELECT set_config('babelfishpg_tsql.temp_table_xact_support', 'on', false);
+GO
+
 -- the session still works
 SELECT 1;
 GO

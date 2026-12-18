@@ -3957,7 +3957,13 @@ rewrite_default_constraint_cmds(AlterTableStmt *atstmt, const char *queryString)
 	 */
 	relid = AlterTableLookupRelation(atstmt,
 									 AlterTableGetLockLevel(atstmt->cmds));
-	if (!OidIsValid(relid))
+
+	/*
+	 * Temp tables keep no names. A #temp table can also outlive the temp
+	 * schema it was created in (temp_table_xact_support off).
+	 */
+	if (!OidIsValid(relid) ||
+		get_rel_persistence(relid) == RELPERSISTENCE_TEMP)
 		return;
 
 	foreach(lc, atstmt->cmds)
@@ -4098,7 +4104,9 @@ forget_pg_endpoint_default_names(AlterTableStmt *atstmt)
 			PreventCommandIfReadOnly(CreateCommandName((Node *) atstmt));
 			relid = AlterTableLookupRelation(atstmt,
 											 AlterTableGetLockLevel(atstmt->cmds));
-			if (!OidIsValid(relid))
+			/* temp tables keep no names */
+			if (!OidIsValid(relid) ||
+				get_rel_persistence(relid) == RELPERSISTENCE_TEMP)
 				return;
 		}
 		delete_default_constraint_name(relid, cmd->name);
