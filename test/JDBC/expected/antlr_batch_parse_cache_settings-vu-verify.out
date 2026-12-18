@@ -727,5 +727,91 @@ bit
 ~~END~~
 
 
+-- ============================================================================
+-- B13: search_path, built-in type name shadowed. babel_bpcs_user's default
+-- schema has a type named varchar, which comes before sys in search_path, so
+-- DECLARE @v varchar resolves to it. It must not reuse the tree cached with
+-- sys.varchar.
+-- ============================================================================
+PRINT '=== B13: search_path, built-in type name shadowed ===';
+GO
+CREATE TYPE babel_bpcs_s1.varchar FROM INT;
+GO
+GRANT EXECUTE ON SCHEMA::babel_bpcs_s1 TO babel_bpcs_user;
+GO
+SELECT set_config('babelfishpg_tsql.antlr_batch_parse_cache_min_entry_size', '0', false);
+GO
+~~START~~
+text
+0
+~~END~~
+
+-- jdbc_user: sys.varchar; miss + write, '77'
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p1 INT', N'DECLARE @v varchar = @p1; SELECT @v + @v AS v', @p1 = 7
+GO
+~~START~~
+varchar
+77
+~~END~~
+
+-- terminate-tsql-conn
+
+-- tsql      user=babel_bpcs_user password=12345678
+SELECT set_config('babelfishpg_tsql.antlr_batch_parse_cache_min_entry_size', '0', false);
+GO
+~~START~~
+text
+0
+~~END~~
+
+-- babel_bpcs_s1.varchar (int): different key, miss; UDT datum not written, 14
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p1 INT', N'DECLARE @v varchar = @p1; SELECT @v + @v AS v', @p1 = 7
+GO
+~~START~~
+int
+14
+~~END~~
+
+-- terminate-tsql-conn
+
+-- tsql
+SELECT set_config('babelfishpg_tsql.antlr_batch_parse_cache_min_entry_size', '0', false);
+GO
+~~START~~
+text
+0
+~~END~~
+
+-- jdbc_user again: hit, '77'
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p1 INT', N'DECLARE @v varchar = @p1; SELECT @v + @v AS v', @p1 = 7
+GO
+~~START~~
+varchar
+77
+~~END~~
+
+-- Expect: hits=1, misses=2, writes=1, entries=1
+SELECT * FROM sys.antlr_batch_parse_cache_stats();
+GO
+~~START~~
+bigint#!#bigint#!#bigint#!#bigint#!#bigint#!#bigint
+1#!#2#!#1#!#0#!#0#!#1
+~~END~~
+
+REVOKE EXECUTE ON SCHEMA::babel_bpcs_s1 FROM babel_bpcs_user;
+GO
+DROP TYPE babel_bpcs_s1.varchar;
+GO
+SELECT sys.flush_antlr_batch_parse_cache();
+GO
+~~START~~
+bit
+1
+~~END~~
+
+
 PRINT 'antlr_batch_parse_cache_settings verify completed';
 GO

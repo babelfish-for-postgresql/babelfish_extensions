@@ -3,6 +3,8 @@ DROP USER IF EXISTS babel_bpcs_user;
 GO
 DROP LOGIN babel_bpcs_user;
 GO
+DROP TYPE IF EXISTS babel_bpcs_s1.varchar;
+GO
 DROP SCHEMA babel_bpcs_s1;
 GO
 DROP TABLE dbo.babel_bpcs_t;
