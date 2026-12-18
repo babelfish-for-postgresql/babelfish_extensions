@@ -5558,8 +5558,8 @@ validate_forxml_clause(TSqlParser::Select_statementContext *selectCtx)
 			 * declared namespace prefixes. T-SQL raises error 6846
 			 * when an alias references a prefix not in the
 			 * WITH XMLNAMESPACES declaration. PATH mode validates even
-			 * without WITH XMLNAMESPACES; RAW/AUTO validate when
-			 * declarations are present or the output is TYPE.
+			 * without WITH XMLNAMESPACES; RAW/AUTO validate when a
+			 * namespace other than 'xml' is declared or the output is TYPE.
 			 */
 			TSqlParser::Query_specificationContext *qctx = get_query_specification(selectCtx);
 			if (qctx && qctx->select_list())
