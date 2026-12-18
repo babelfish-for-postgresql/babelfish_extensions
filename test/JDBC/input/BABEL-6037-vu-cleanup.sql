@@ -122,12 +122,6 @@ GO
 DROP PROCEDURE IF EXISTS dbo.test_geometry_cache;
 GO
 
-DROP PROCEDURE IF EXISTS dbo.babel_7236_eh;
-GO
-
-DROP PROCEDURE IF EXISTS dbo.babel_7236_qi;
-GO
-
 DROP PROCEDURE IF EXISTS dbo.babel_7236_null;
 GO
 
