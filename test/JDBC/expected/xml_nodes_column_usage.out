@@ -1235,21 +1235,20 @@ go
 ~~ERROR (Message: The column 'c' that was returned from the nodes() method cannot be used directly. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
 
 
--- OUTPUT ... INTO cannot name a nodes() alias yet, with or without a method
+-- OUTPUT ... INTO can name a nodes() alias: direct use is rejected, a method
+-- result is stored
 DECLARE @o TABLE (x XML)
 UPDATE k SET k.id = k.id OUTPUT T.C INTO @o FROM xml_nodes_col_t k CROSS APPLY (SELECT x FROM xml_nodes_col_t WHERE id = 1) s CROSS APPLY s.x.nodes('/Root/row') AS T(C)
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: missing FROM-clause entry for table "t")~~
+~~ERROR (Message: The column 'c' that was returned from the nodes() method cannot be used directly. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks.)~~
 
 
 DECLARE @o TABLE (x XML)
 UPDATE k SET k.id = k.id OUTPUT T.C.query('.') INTO @o FROM xml_nodes_col_t k CROSS APPLY (SELECT x FROM xml_nodes_col_t WHERE id = 1) s CROSS APPLY s.x.nodes('/Root/row') AS T(C)
 go
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: missing FROM-clause entry for table "t")~~
+~~ROW COUNT: 2~~
 
 
 -- ALTER VIEW to a direct use fails and keeps the previous definition
