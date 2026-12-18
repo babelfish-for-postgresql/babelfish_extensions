@@ -1915,7 +1915,8 @@ collect_escape_hatch_values(void)
  *   which would stop sessions from sharing entries.
  *
  * Not included: enable_sll_parse_mode and enable_antlr_detailed_log change
- * how the parse runs or what it logs, not its result.
+ * how the parse runs or what it logs, not its result. SET PARSEONLY is not a
+ * GUC: antlr_batch_parse_cache_enabled() bypasses the cache while it is on.
  *
  * Add any new setting that the ANTLR translator reads here.
  */
