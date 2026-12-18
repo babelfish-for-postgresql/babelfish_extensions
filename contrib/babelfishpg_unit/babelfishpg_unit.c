@@ -80,6 +80,7 @@ TestInfo tests[]=
     {&test_enr_add_tuple_invalidates_tid, true, "ENRAddTuple_InvalidatesTid", "babelfish_enr"},
     {&test_enr_drop_tuple_pg_dialect_tds, true, "ENRDropTuple_PgDialectOnTds", "babelfish_enr"},
     {&test_enr_drop_tuple_invalid_tid_errors, true, "ENRDropTuple_InvalidTidErrors", "babelfish_enr"},
+    {&test_enr_snapshot_inval_skipped, true, "ENRSnapshotInval_Skipped", "babelfish_enr"},
 };
 
 
