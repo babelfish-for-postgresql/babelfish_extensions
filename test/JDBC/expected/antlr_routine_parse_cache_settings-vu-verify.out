@@ -702,3 +702,113 @@ int#!#int#!#int#!#int#!#int
 ~~END~~
 
 -- terminate-tsql-conn
+
+-- terminate-tsql-conn user=babel_rpcs_user password=12345678
+
+-- tsql
+-- ============================================================================
+-- P11: a session that holds the routine's row in an open transaction does not
+-- block another session's first EXEC; the other session skips the write
+-- ============================================================================
+PRINT '=== P11: row held by an open transaction ===';
+GO
+-- created with the cache off: no tree, so the next EXECs write the row
+CREATE PROCEDURE dbo.babel_rpcs_lock AS
+SELECT 42 AS r;
+GO
+GRANT EXECUTE ON dbo.babel_rpcs_lock TO babel_rpcs_user;
+GO
+-- terminate-tsql-conn
+
+-- tsql
+SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'on', false);
+GO
+~~START~~
+text
+on
+~~END~~
+
+BEGIN TRAN;
+GO
+-- miss, written in the open transaction
+EXEC dbo.babel_rpcs_lock;
+GO
+~~START~~
+int
+42
+~~END~~
+
+-- expect hits=0, misses=1, writes=1
+SELECT * FROM sys.antlr_parse_cache_stats();
+GO
+~~START~~
+int#!#int#!#int#!#int#!#int
+0#!#1#!#1#!#0#!#0
+~~END~~
+
+
+-- tsql      user=babel_rpcs_user password=12345678
+SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'on', false);
+GO
+~~START~~
+text
+on
+~~END~~
+
+SET LOCK_TIMEOUT 2000;
+GO
+-- no tree is committed: miss; the row is held, so no write and no wait
+EXEC dbo.babel_rpcs_lock;
+GO
+~~START~~
+int
+42
+~~END~~
+
+-- expect hits=0, misses=1, writes=0
+SELECT * FROM sys.antlr_parse_cache_stats();
+GO
+~~START~~
+int#!#int#!#int#!#int#!#int
+0#!#1#!#0#!#0#!#0
+~~END~~
+
+-- terminate-tsql-conn user=babel_rpcs_user password=12345678
+
+-- tsql
+COMMIT;
+GO
+-- terminate-tsql-conn
+
+-- tsql
+SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'on', false);
+GO
+~~START~~
+text
+on
+~~END~~
+
+-- the first session's write is committed: hit
+EXEC dbo.babel_rpcs_lock;
+GO
+~~START~~
+int
+42
+~~END~~
+
+-- expect hits=1, misses=0, writes=0
+SELECT * FROM sys.antlr_parse_cache_stats();
+GO
+~~START~~
+int#!#int#!#int#!#int#!#int
+1#!#0#!#0#!#0#!#0
+~~END~~
+
+SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'off', false);
+GO
+~~START~~
+text
+off
+~~END~~
+
+-- terminate-tsql-conn

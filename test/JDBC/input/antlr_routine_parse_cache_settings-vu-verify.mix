@@ -359,3 +359,63 @@ GO
 SELECT * FROM sys.antlr_parse_cache_stats();
 GO
 -- terminate-tsql-conn
+
+-- ============================================================================
+-- P11: a session that holds the routine's row in an open transaction does not
+-- block another session's first EXEC; the other session skips the write
+-- ============================================================================
+-- terminate-tsql-conn user=babel_rpcs_user password=12345678
+
+-- tsql
+PRINT '=== P11: row held by an open transaction ===';
+GO
+-- created with the cache off: no tree, so the next EXECs write the row
+CREATE PROCEDURE dbo.babel_rpcs_lock AS
+SELECT 42 AS r;
+GO
+GRANT EXECUTE ON dbo.babel_rpcs_lock TO babel_rpcs_user;
+GO
+-- terminate-tsql-conn
+
+-- tsql
+SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'on', false);
+GO
+BEGIN TRAN;
+GO
+-- miss, written in the open transaction
+EXEC dbo.babel_rpcs_lock;
+GO
+-- expect hits=0, misses=1, writes=1
+SELECT * FROM sys.antlr_parse_cache_stats();
+GO
+
+-- tsql      user=babel_rpcs_user password=12345678
+SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'on', false);
+GO
+SET LOCK_TIMEOUT 2000;
+GO
+-- no tree is committed: miss; the row is held, so no write and no wait
+EXEC dbo.babel_rpcs_lock;
+GO
+-- expect hits=0, misses=1, writes=0
+SELECT * FROM sys.antlr_parse_cache_stats();
+GO
+-- terminate-tsql-conn user=babel_rpcs_user password=12345678
+
+-- tsql
+COMMIT;
+GO
+-- terminate-tsql-conn
+
+-- tsql
+SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'on', false);
+GO
+-- the first session's write is committed: hit
+EXEC dbo.babel_rpcs_lock;
+GO
+-- expect hits=1, misses=0, writes=0
+SELECT * FROM sys.antlr_parse_cache_stats();
+GO
+SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'off', false);
+GO
+-- terminate-tsql-conn

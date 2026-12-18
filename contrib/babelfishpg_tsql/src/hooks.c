@@ -4718,6 +4718,10 @@ pltsql_update_func_antlr_parse_cache(HeapTuple proctup, PLtsql_function *functio
 	bool		new_record_nulls[BBF_FUNCTION_EXT_NUM_COLS];
 	bool		new_record_replaces[BBF_FUNCTION_EXT_NUM_COLS];
 	bool		snapshot_pushed = false;
+	HeapTupleData locktup;
+	Buffer		lockbuf = InvalidBuffer;
+	TM_FailureData tmfd;
+	TM_Result	lockres;
 
 	/*
 	 * Skip cache write in read-only transactions (e.g., SELECT dbo.func()).
@@ -4757,6 +4761,21 @@ pltsql_update_func_antlr_parse_cache(HeapTuple proctup, PLtsql_function *functio
 	 * here would have no signature and could never be served: skip it.
 	 */
 	if (dsc->natts < Anum_bbf_function_ext_antlr_parse_cache_settings_sig)
+		goto done;
+
+	/*
+	 * The write is optional. If another transaction is writing this row, or
+	 * wrote it after it was read, skip the write: CatalogTupleUpdate would
+	 * wait for that transaction and then fail this EXEC with "tuple
+	 * concurrently updated".
+	 */
+	locktup.t_self = oldtup->t_self;
+	lockres = heap_lock_tuple(rel, &locktup, GetCurrentCommandId(true),
+							  LockTupleNoKeyExclusive, LockWaitSkip, false,
+							  &lockbuf, &tmfd);
+	if (BufferIsValid(lockbuf))
+		ReleaseBuffer(lockbuf);
+	if (lockres != TM_Ok)
 		goto done;
 
 	MemSet(new_record, 0, sizeof(new_record));

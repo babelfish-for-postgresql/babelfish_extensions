@@ -11,6 +11,8 @@ DROP PROCEDURE IF EXISTS dbo.babel_rpcs_alt;
 GO
 DROP PROCEDURE IF EXISTS dbo.babel_rpcs_r2;
 GO
+DROP PROCEDURE IF EXISTS dbo.babel_rpcs_lock;
+GO
 DROP USER IF EXISTS babel_rpcs_user;
 GO
 DROP LOGIN babel_rpcs_user;
