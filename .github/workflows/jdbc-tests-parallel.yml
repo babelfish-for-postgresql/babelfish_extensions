@@ -128,10 +128,12 @@ jobs:
           name: parallel-jdbc-output-diff.diff
           path: test/JDBC/Info/output-diff.diff
 
-      # The run directory name has ':' characters, which upload-artifact does not allow
+      # Run directory and runner log names contain ':', which upload-artifact does not allow
       - name: Copy Parallel Run Files
         if: always()
-        run: cp -r test/JDBC/Info/*/parallel "$RUNNER_TEMP/parallel-run-files"
+        run: |
+          cp -r test/JDBC/Info/*/parallel "$RUNNER_TEMP/parallel-run-files"
+          find "$RUNNER_TEMP/parallel-run-files" -depth -name '*:*' -execdir bash -c 'mv "$1" "${1//:/-}"' _ {} \;
 
       # plan, queue log, runner consoles and thread dumps of the parallel run
       - name: Upload Parallel Run Files
