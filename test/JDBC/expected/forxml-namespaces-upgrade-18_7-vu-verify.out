@@ -1,0 +1,93 @@
+-- After the upgrade from 6.3 (18.7): what each stored object does now
+EXEC forxml_ns_u187_p_forxml;
+GO
+~~START~~
+ntext
+<row xmlns:p="urn:a" p:a="1"/>
+~~END~~
+
+SELECT * FROM forxml_ns_u187_f_forxml();
+GO
+~~START~~
+ntext
+<row xmlns:p="urn:a" p:a="1"/>
+~~END~~
+
+-- XML methods: the body 6.3 stored has the method call already rewritten,
+-- without the namespace argument, so the prefix does not resolve; the
+-- routine must be re-created (xml-methods-namespaces covers a new CREATE)
+EXEC forxml_ns_u187_p_value;
+GO
+~~START~~
+int
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: could not create XPath object)~~
+
+EXEC forxml_ns_u187_p_exist;
+GO
+~~START~~
+bit
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: could not create XPath object)~~
+
+EXEC forxml_ns_u187_p_query;
+GO
+~~START~~
+xml
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: could not create XPath object)~~
+
+EXEC forxml_ns_u187_p_nodes;
+GO
+~~START~~
+int
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: could not create XPath object)~~
+
+INSERT INTO forxml_ns_u187_t VALUES (2, '<r xmlns="urn:a"><c>8</c></r>');
+GO
+~~ROW COUNT: 1~~
+
+~~ROW COUNT: 1~~
+
+SELECT m FROM forxml_ns_u187_log;
+GO
+~~START~~
+nvarchar
+<row xmlns:p="urn:a" p:id="2"/>
+~~END~~
+
+EXEC forxml_ns_u187_p_cursor;
+GO
+~~START~~
+nvarchar
+<row xmlns:p="urn:a" p:a="1"/>
+~~END~~
+
+-- Stored forms this version rejects at CREATE: the bad URIs raise the
+-- error when called; the undeclared prefix with TYPE is checked only at
+-- CREATE and ALTER, so that routine runs
+EXEC forxml_ns_u187_p_ws;
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: Empty URI is not allowed in WITH XMLNAMESPACES clause.)~~
+
+-- the message holds the U+0001 character as stored
+EXEC forxml_ns_u187_p_ctl;
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: URI 'urn:a' used in WITH XMLNAMESPACES is invalid. ''(0x0001) is the first character at fault.)~~
+
+EXEC forxml_ns_u187_p_undecl;
+GO
+~~START~~
+varchar
+p_undecl ran
+~~END~~
+
