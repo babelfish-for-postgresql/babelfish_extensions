@@ -1,0 +1,105 @@
+-- tsql
+-- Stored bodies with an empty prefix restored; each call is rejected,
+-- as the same text is in a batch
+EXEC forxml_ns_stored_p1;
+go
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: An object or column name is missing or empty. For SELECT INTO statements, verify each column has a name. For other statements, look for empty alias names. Aliases defined as "" or [] are not allowed. Change the alias to a valid name.)~~
+
+EXEC forxml_ns_stored_p2;
+go
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: An object or column name is missing or empty. For SELECT INTO statements, verify each column has a name. For other statements, look for empty alias names. Aliases defined as "" or [] are not allowed. Change the alias to a valid name.)~~
+
+EXEC forxml_ns_stored_p3;
+go
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: An object or column name is missing or empty. For SELECT INTO statements, verify each column has a name. For other statements, look for empty alias names. Aliases defined as "" or [] are not allowed. Change the alias to a valid name.)~~
+
+EXEC forxml_ns_stored_p4;
+go
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: An object or column name is missing or empty. For SELECT INTO statements, verify each column has a name. For other statements, look for empty alias names. Aliases defined as "" or [] are not allowed. Change the alias to a valid name.)~~
+
+EXEC forxml_ns_stored_p5;
+go
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: An object or column name is missing or empty. For SELECT INTO statements, verify each column has a name. For other statements, look for empty alias names. Aliases defined as "" or [] are not allowed. Change the alias to a valid name.)~~
+
+EXEC forxml_ns_stored_p6;
+go
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: An object or column name is missing or empty. For SELECT INTO statements, verify each column has a name. For other statements, look for empty alias names. Aliases defined as "" or [] are not allowed. Change the alias to a valid name.)~~
+
+SELECT * FROM forxml_ns_stored_f1();
+go
+~~START~~
+ntext
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: An object or column name is missing or empty. For SELECT INTO statements, verify each column has a name. For other statements, look for empty alias names. Aliases defined as "" or [] are not allowed. Change the alias to a valid name.)~~
+
+-- whitespace-only URI: error when called
+EXEC forxml_ns_stored_p7;
+go
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: Empty URI is not allowed in WITH XMLNAMESPACES clause.)~~
+
+EXEC forxml_ns_stored_p8;
+go
+~~START~~
+varchar
+p8 ran
+~~END~~
+
+
+-- A new CREATE or ALTER, and a batch, still reject an empty prefix
+CREATE PROCEDURE forxml_ns_stored_new AS WITH XMLNAMESPACES('urn:a' AS []) SELECT 1 AS a FOR XML RAW;
+go
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: An object or column name is missing or empty. For SELECT INTO statements, verify each column has a name. For other statements, look for empty alias names. Aliases defined as "" or [] are not allowed. Change the alias to a valid name.)~~
+
+ALTER PROCEDURE forxml_ns_stored_p1 AS WITH XMLNAMESPACES('urn:a' AS []) SELECT 1 AS a FOR XML RAW;
+go
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: An object or column name is missing or empty. For SELECT INTO statements, verify each column has a name. For other statements, look for empty alias names. Aliases defined as "" or [] are not allowed. Change the alias to a valid name.)~~
+
+CREATE FUNCTION forxml_ns_stored_fnew() RETURNS TABLE AS RETURN (WITH XMLNAMESPACES('urn:a' AS []) SELECT 1 AS a FOR XML RAW);
+go
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: An object or column name is missing or empty. For SELECT INTO statements, verify each column has a name. For other statements, look for empty alias names. Aliases defined as "" or [] are not allowed. Change the alias to a valid name.)~~
+
+WITH XMLNAMESPACES('urn:a' AS []) SELECT 1 AS a FOR XML RAW;
+go
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: An object or column name is missing or empty. For SELECT INTO statements, verify each column has a name. For other statements, look for empty alias names. Aliases defined as "" or [] are not allowed. Change the alias to a valid name.)~~
+
+-- the ALTER above failed, so p1 is unchanged (and still rejected)
+EXEC forxml_ns_stored_p1;
+go
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: An object or column name is missing or empty. For SELECT INTO statements, verify each column has a name. For other statements, look for empty alias names. Aliases defined as "" or [] are not allowed. Change the alias to a valid name.)~~
+
+
+-- psql
+-- Outside a restore, a pltsql body is checked when created
+CREATE PROCEDURE master_dbo.forxml_ns_stored_new2() LANGUAGE pltsql AS '{"version_num": "1", "typmod_array": [], "original_probin": ""}', $$WITH XMLNAMESPACES('urn:a' AS []) SELECT 1 AS a FOR XML RAW;$$;
+go
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: ERROR: An object or column name is missing or empty. For SELECT INTO statements, verify each column has a name. For other statements, look for empty alias names. Aliases defined as "" or [] are not allowed. Change the alias to a valid name.
+  Where: compilation of PL/tsql function "forxml_ns_stored_new2" near line 0
+    Server SQLState: 42601)~~
+

@@ -20,6 +20,7 @@ The JDBC test framework for Babelfish uses the JDBC Driver for SQL Server for da
 - [Adding the test cases](#adding-the-test-cases)
 - [Reading the console output and diff](#reading-the-console-output-and-diff)
 - [Running Tests with Parallel Query Enabled](#running-tests-with-parallel-query-enabled)
+- [Running Tests Concurrently](#running-tests-concurrently)
 - [Running Tests with Single-DB Migration Mode](#running-tests-with-single-db-migration-mode)
 - [Running Tests with Non Default Server Collation](#running-tests-with-non-default-server-collation)
 - [Running Tests with Non Default Database Collation](#running-tests-with-non-default-database-collation)
@@ -487,6 +488,27 @@ After building the modified PostgreSQL engine and Babelfish extensions using the
     unset isParallelQueryMode
    ```
 If you encounter failing or crashing tests in the "JDBC tests with parallel query" GitHub workflow, consider adding the names of these problematic test cases to the `parallel_query_jdbc_schedule` file. Prefix these test case names with `ignore#!#`. As we work towards resolving these issues in the future, we will gradually remove these excluded tests from the `parallel_query_jdbc_schedule` scheduling file.
+
+## Running Tests Concurrently
+
+By default the test files run one after the other. With `runConcurrently` on, the run starts `concurrentWorkers` runner JVMs (4 by default) against the same server and splits the test files between them. This is unrelated to parallel query mode above: it runs different test files at the same time, not the queries of one test in parallel.
+
+Turn it on in `src/main/resources/config.txt`, with an environment variable or with `-D`:
+```bash
+export runConcurrently=true
+mvn test
+```
+The summary, the diff file and the exit status are those of a serial run. The console lines of a runner start with its name (for example `[queue-w03]`), and its own output is under `Info/<timestamp>/concurrent/`.
+
+A unit is the set of test files that always run in the same JVM, one after the other: files with the same prefix (`-vu-prepare`, `-vu-verify`, `-vu-cleanup`), a `-dep`/`-common` family, and files that `include#!#` each other's files. Different units run at the same time, so a test must not depend on objects or settings of another unit. Creating and dropping databases, logins, users and roles is serialised by the framework.
+
+The file `test/JDBC/concurrent_schedule` is for test authors. It has the format of `jdbc_schedule`: one entry per line, `<tag>#!#<test name>` (name without extension), and a line that starts with `#` is a comment:
+- `first` and `last`: the tests run before and after everything else, with nothing else running.
+- `non_concurrent`: the tests run after the others, with nothing else running, for example because they read server-wide state. They are not joined with other units through `include#!#`.
+
+A line without `#!#`, an unknown tag, a missing name, several names on one line or a name that is no test file stops the run with a message that names the line. The file `concurrent_groups` in the same directory (rarely needed) lists tests that must run one after the other on one runner although nothing in them says so: one chain per line, names separated by a space or TAB.
+
+Tests whose names start with `0_` or `1_` run first and with `z_` last, as in a serial run, with no entry in the schedule. The other settings (`concurrentWorkers`, `concurrentScheduleFile`, `concurrentPhaseTimeout`, ...) are described in `config.txt`.
 
 ## Running Tests with Single-DB Migration Mode
 

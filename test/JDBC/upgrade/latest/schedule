@@ -707,6 +707,7 @@ long-identifiers-trigger-func-proc
 xml_nodes
 forxml-namespaces
 xml-methods-namespaces
+forxml-namespaces-stored
 fk-cascade-trigger
 exec_tvf_named_args
 sp_helpdb-upgrade
