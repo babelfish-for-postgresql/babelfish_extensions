@@ -4752,6 +4752,13 @@ pltsql_update_func_antlr_parse_cache(HeapTuple proctup, PLtsql_function *functio
 	rel = table_open(get_bbf_function_ext_oid(), RowExclusiveLock);
 	dsc = RelationGetDescr(rel);
 
+	/*
+	 * Before the upgrade script adds the settings_sig column, a tree written
+	 * here would have no signature and could never be served: skip it.
+	 */
+	if (dsc->natts < Anum_bbf_function_ext_antlr_parse_cache_settings_sig)
+		goto done;
+
 	MemSet(new_record, 0, sizeof(new_record));
 	MemSet(new_record_nulls, false, sizeof(new_record_nulls));
 	MemSet(new_record_replaces, false, sizeof(new_record_replaces));
@@ -4762,9 +4769,10 @@ pltsql_update_func_antlr_parse_cache(HeapTuple proctup, PLtsql_function *functio
 	newtup = heap_modify_tuple(oldtup, dsc,
 							   new_record, new_record_nulls, new_record_replaces);
 	CatalogTupleUpdate(rel, &newtup->t_self, newtup);
-
-	heap_freetuple(oldtup);
 	heap_freetuple(newtup);
+
+done:
+	heap_freetuple(oldtup);
 	table_close(rel, RowExclusiveLock);
 
 	if (snapshot_pushed)
@@ -4897,6 +4905,15 @@ pltsql_restore_antlr_parse_cache_result(HeapTuple proctup,
 		goto cleanup;
 	}
 	pfree(str);
+
+	/*
+	 * The settings_sig column comes with the 6.3.0 to 6.4.0 upgrade script.
+	 * Until that script runs, the rows have fewer columns, and reading this
+	 * one would index past the tuple descriptor. Treat it as a miss.
+	 */
+	if (HeapTupleHeaderGetNatts(bbffunctuple->t_data) <
+		Anum_bbf_function_ext_antlr_parse_cache_settings_sig)
+		goto cleanup;
 
 	/*
 	 * Check 2: settings_sig must match the current parse-affecting session
