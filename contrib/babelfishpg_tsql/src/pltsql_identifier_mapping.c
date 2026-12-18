@@ -2008,6 +2008,8 @@ forget_dropped_default_names(Oid classId, Oid objectId, int subId,
 							 int dropflags)
 {
 	char	   *att;
+	char		relkind;
+	Oid			relid;
 
 	/*
 	 * Babelfish also fires this before a DROP TABLE runs; the drop itself
@@ -2017,40 +2019,43 @@ forget_dropped_default_names(Oid classId, Oid objectId, int subId,
 		(classId != RelationRelationId && classId != AttrDefaultRelationId))
 		return;
 
-	/* the cheap checks first: most dropped relations are not tables */
-	if (classId == RelationRelationId)
-	{
-		char		relkind = get_rel_relkind(objectId);
-
-		/* temp tables keep no names */
-		if ((relkind != RELKIND_RELATION &&
-			 relkind != RELKIND_PARTITIONED_TABLE) ||
-			isAnyTempNamespace(get_rel_namespace(objectId)))
-			return;
-	}
-	if (!mapping_writable(classId, objectId))
-		return;
-
+	/* a DEFAULT: its column */
+	relid = objectId;
 	if (classId == AttrDefaultRelationId)
 	{
 		ObjectAddress col = GetAttrDefaultColumnAddress(objectId);
 
-		objectId = col.objectId;
+		relid = col.objectId;
 		subId = col.objectSubId;
-		if (!OidIsValid(objectId))
+		if (!OidIsValid(relid))
 			return;
 	}
-	else if (subId == 0)
+
+	/*
+	 * Only tables keep names; temp tables keep none. Test the persistence,
+	 * not the schema: a table variable outlives a ROLLBACK of the transaction
+	 * that created its temp schema, so the schema can be gone when the table
+	 * variable or its DEFAULT is dropped.
+	 */
+	relkind = get_rel_relkind(relid);
+	if ((relkind != RELKIND_RELATION &&
+		 relkind != RELKIND_PARTITIONED_TABLE) ||
+		get_rel_persistence(relid) == RELPERSISTENCE_TEMP)
+		return;
+	if (!mapping_writable(classId, objectId))
+		return;
+
+	if (subId == 0)
 	{
-		forget_table_default_names(objectId);
+		forget_table_default_names(relid);
 		return;
 	}
 
 	/* a DEFAULT, or a column */
-	att = get_attname(objectId, subId, true);
+	att = get_attname(relid, subId, true);
 	if (att)
 	{
-		delete_default_constraint_name(objectId, att);
+		delete_default_constraint_name(relid, att);
 		pfree(att);
 	}
 }
