@@ -82,6 +82,7 @@ jobs:
 
       - name: Upload Log
         if: always() && steps.jdbc.outcome == 'failure'
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: parallel-postgres-log-jdbc
@@ -96,6 +97,7 @@ jobs:
 
       - name: Upload Unexpected Warning
         if: always() && steps.check-warnings.outcome == 'failure'
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: parallel-unexpected_warnings.log
@@ -116,6 +118,7 @@ jobs:
 
       - name: Upload Run Summary
         if: always() && steps.test-file-rename.outcome == 'success'
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: parallel-run-summary.log
@@ -123,18 +126,26 @@ jobs:
 
       - name: Upload Output Diff
         if: always() && steps.jdbc.outcome == 'failure'
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: parallel-jdbc-output-diff.diff
           path: test/JDBC/Info/output-diff.diff
 
+      # The run directory name has ':' characters, which upload-artifact does not allow
+      - name: Copy Parallel Run Files
+        if: always()
+        continue-on-error: true
+        run: cp -r test/JDBC/Info/*/parallel "$RUNNER_TEMP/parallel-run-files"
+
       # plan, queue log, runner consoles and thread dumps of the parallel run
       - name: Upload Parallel Run Files
         if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: parallel-run-files
-          path: test/JDBC/Info/*/parallel/
+          path: ${{ runner.temp }}/parallel-run-files/
 
       # gdb in this action fails when /var/coredumps is empty, which must not fail the job
       - name: Check and upload coredumps
