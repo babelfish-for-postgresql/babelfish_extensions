@@ -2390,11 +2390,13 @@ typedef enum BbfIdentMappingObjType
 	BBF_IDENT_CONSTRAINT,		/* pg_constraint */
 	BBF_IDENT_SEQUENCE,			/* pg_class      */
 	BBF_IDENT_TYPE,				/* pg_type       */
-	BBF_IDENT_PARAMETER			/* pg_proc       */
+	BBF_IDENT_PARAMETER,		/* pg_proc       */
+	BBF_IDENT_DEFAULT			/* pg_attrdef, keyed by column name */
 } BbfIdentMappingObjType;
 
 extern Oid	get_bbf_ident_mapping_oid(void);
 extern Oid	get_bbf_ident_mapping_idx_oid(void);
+extern Oid	get_bbf_ident_mapping_name_idx_oid(void);
 extern void insert_bbf_ident_mapping(const char *truncated_name,
 									 const char *original_name,
 									 const char *nspname,
@@ -2420,6 +2422,18 @@ extern void update_bbf_ident_mapping_nspname(const char *old_nspname,
 extern void clean_up_bbf_ident_mapping(const char *nspname);
 extern void clean_up_bbf_ident_mapping_for_db(int16 dbid);
 extern const char *skip_collist_separators(const char *p);
+extern char *constraint_original_name(const char *queryString, int location);
+extern void store_default_constraint_name(Oid relid, const char *attname,
+										  const char *conname,
+										  const char *original_name);
+extern char *lookup_default_constraint_column(Oid relid, const char *conname);
+extern Oid	lookup_default_constraint_oid(const char *key, Oid nspoid,
+										  Oid user_id);
+extern char *default_constraint_name_by_oid(Oid attrdef_oid);
+extern bool default_names_kept_here(void);
+extern void forget_dropped_default_names(Oid classId, Oid objectId, int subId,
+										 int dropflags);
+extern void delete_default_constraint_name(Oid relid, const char *attname);
 extern void store_table_constraint_original_names(CreateStmt *create_stmt,
 												  RangeVar *rel,
 												  const char *queryString);

@@ -50,6 +50,7 @@ char	   *pltsql_psql_logical_babelfish_db_name = NULL;
 int			pltsql_lock_timeout = -1;
 bool		pltsql_enable_linked_servers = true;
 bool		pltsql_enable_ownership_chaining = true;
+bool		pltsql_enable_default_constraint_names = true;
 bool		pltsql_allow_windows_login = true;
 bool		pltsql_allow_fulltext_parser = false;
 int			pltsql_antlr_batch_parse_cache_min_entry_size = 16;
@@ -1361,6 +1362,19 @@ define_custom_variables(void)
 							 gettext_noop("Enables ownership chaining"),
 							 NULL,
 							 &pltsql_enable_ownership_chaining,
+							 true,
+							 PGC_SUSET,
+							 GUC_NOT_IN_SAMPLE | GUC_NO_RESET_ALL | GUC_SUPERUSER_ONLY,
+							 NULL, NULL, NULL);
+
+	/*
+	 * GUC to enable/disable the names of DEFAULT constraints, by default
+	 * enabled
+	 */
+	DefineCustomBoolVariable("babelfishpg_tsql.enable_default_constraint_names",
+							 gettext_noop("Enables names of DEFAULT constraints"),
+							 NULL,
+							 &pltsql_enable_default_constraint_names,
 							 true,
 							 PGC_SUSET,
 							 GUC_NOT_IN_SAMPLE | GUC_NO_RESET_ALL | GUC_SUPERUSER_ONLY,

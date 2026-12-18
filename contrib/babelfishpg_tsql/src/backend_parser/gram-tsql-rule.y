@@ -3137,8 +3137,8 @@ tsql_constraint_check:
 		;
 
 tsql_opt_constraint_name:
-			CONSTRAINT name
-			| /* EMPTY */
+			CONSTRAINT name							{ $$ = $2; }
+			| /* EMPTY */							{ $$ = NULL; }
 		;
 
 /*
@@ -4819,7 +4819,7 @@ tsql_alter_table_cmd:
 								(errcode(ERRCODE_SYNTAX_ERROR),
 								 errmsg("This syntax is only valid when babelfishpg_tsql.sql_dialect is TSQL"),
 								 parser_errposition(@1)));
-					else
+					else if ($2 == NULL || !pltsql_enable_default_constraint_names)
 						ereport(NOTICE,
 								errmsg("DEFAULT added. To drop the default, use ALTER TABLE...ALTER COLUMN..."
 									"DROP DEFAULT; it cannot be dropped by name"));
@@ -4827,6 +4827,27 @@ tsql_alter_table_cmd:
 					n->subtype = AT_ColumnDefault;
 					n->name = $6;
 					n->def = $4;
+
+					/*
+					 * bbf_ProcessUtility stores the name, given as written
+					 * (so that a long one is kept whole) when it is the name
+					 * the scanner read, if
+					 * babelfishpg_tsql.enable_default_constraint_names is on
+					 * when the statement runs.
+					 */
+					if ($2)
+					{
+						base_yy_extra_type *yyextra = pg_yyget_extra(yyscanner);
+						char	   *original_name;
+
+						original_name = constraint_original_name(yyextra->core_yy_extra.scanbuf, @2);
+						if (original_name &&
+							strcmp(downcase_truncate_identifier(original_name, strlen(original_name), false),
+								   downcase_truncate_identifier($2, strlen($2), false)) == 0)
+							n->schemaname = original_name;
+						else
+							n->schemaname = $2;
+					}
 					$$ = (Node *)n;
 				}
 			/*

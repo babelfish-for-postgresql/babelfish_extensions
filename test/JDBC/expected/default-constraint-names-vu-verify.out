@@ -1,0 +1,1087 @@
+-- tsql
+-- names stored before dump/restore or upgrade are still known
+SELECT parent_name, truncated_identifier_name, original_identifier_name
+FROM sys.babelfish_identifier_mapping
+WHERE parent_name LIKE 'babel_6221_vu_%'
+ORDER BY parent_name, truncated_identifier_name
+GO
+~~START~~
+varchar#!#varchar#!#nvarchar
+babel_6221_vu_t1#!#a#!#babel_6221_vu_df1
+babel_6221_vu_t1#!#b#!#babel_6221_vu_df2
+babel_6221_vu_t2#!#c#!#babel_6221_vu_df3
+babel_6221_vu_t3#!#a#!#babel_6221_vu_a_very_long_default_constraint_name_exceeding_sixty_three_bytes
+babel_6221_vu_t4_renamed#!#a_renamed#!#babel_6221_vu_df5
+~~END~~
+
+
+-- and still taken within their table
+ALTER TABLE babel_6221_vu_t1 ADD x INT CONSTRAINT babel_6221_vu_df1 DEFAULT 1
+GO
+~~ERROR (Code: 2714)~~
+
+~~ERROR (Message: There is already an object named 'babel_6221_vu_df1' in the database.)~~
+
+
+ALTER TABLE babel_6221_vu_t1 DROP CONSTRAINT babel_6221_vu_df1
+GO
+
+ALTER TABLE babel_6221_vu_t1 DROP CONSTRAINT BABEL_6221_VU_DF2
+GO
+
+ALTER TABLE babel_6221_vu_t2 DROP CONSTRAINT babel_6221_vu_df3
+GO
+
+ALTER TABLE babel_6221_vu_t3 DROP CONSTRAINT Babel_6221_Vu_A_Very_Long_Default_Constraint_Name_Exceeding_Sixty_Three_Bytes
+GO
+
+ALTER TABLE babel_6221_vu_t4_renamed DROP CONSTRAINT babel_6221_vu_df5
+GO
+
+ALTER TABLE babel_6221_vu_s.t5 DROP CONSTRAINT babel_6221_vu_df6
+GO
+
+SELECT COUNT(*) FROM sys.default_constraints
+WHERE parent_object_id IN (OBJECT_ID('babel_6221_vu_t1'), OBJECT_ID('babel_6221_vu_t2'), OBJECT_ID('babel_6221_vu_t3'),
+	OBJECT_ID('babel_6221_vu_t4_renamed'), OBJECT_ID('babel_6221_vu_s.t5'))
+GO
+~~START~~
+int
+0
+~~END~~
+
+
+SELECT COUNT(*) FROM sys.babelfish_identifier_mapping WHERE parent_name LIKE 'babel_6221_vu_%'
+GO
+~~START~~
+int
+0
+~~END~~
+
+
+-- rollback: the stored name is undone with the transaction
+CREATE TABLE babel_6221_vu_r (a INT, b INT CONSTRAINT babel_6221_vu_rdf1 DEFAULT 1)
+GO
+
+BEGIN TRAN
+ALTER TABLE babel_6221_vu_r ADD CONSTRAINT babel_6221_vu_rdf2 DEFAULT 2 FOR a
+ALTER TABLE babel_6221_vu_r DROP CONSTRAINT babel_6221_vu_rdf1
+ROLLBACK
+GO
+
+SELECT original_identifier_name FROM sys.babelfish_identifier_mapping WHERE parent_name = 'babel_6221_vu_r' ORDER BY 1
+GO
+~~START~~
+nvarchar
+babel_6221_vu_rdf1
+~~END~~
+
+
+ALTER TABLE babel_6221_vu_r DROP CONSTRAINT babel_6221_vu_rdf2
+GO
+~~ERROR (Code: 3728)~~
+
+~~ERROR (Message: constraint "babel_6221_vu_rdf2" of relation "babel_6221_vu_r" does not exist)~~
+
+
+-- rollback to a savepoint undoes the drop of a name, but not the add before it
+BEGIN TRAN
+ALTER TABLE babel_6221_vu_r ADD CONSTRAINT babel_6221_vu_rdf3 DEFAULT 3 FOR a
+SAVE TRAN babel_6221_sp
+ALTER TABLE babel_6221_vu_r DROP CONSTRAINT babel_6221_vu_rdf3
+ALTER TABLE babel_6221_vu_r DROP CONSTRAINT babel_6221_vu_rdf1
+ROLLBACK TRAN babel_6221_sp
+COMMIT
+GO
+
+SELECT original_identifier_name FROM sys.babelfish_identifier_mapping WHERE parent_name = 'babel_6221_vu_r' ORDER BY 1
+GO
+~~START~~
+nvarchar
+babel_6221_vu_rdf1
+babel_6221_vu_rdf3
+~~END~~
+
+
+-- an ALTER that fails after the name rows were written leaves no rows behind
+BEGIN TRAN
+GO
+
+ALTER TABLE babel_6221_vu_r ADD c INT NOT NULL CONSTRAINT babel_6221_vu_rdf4 DEFAULT 'abc'
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: invalid input syntax for type integer: "abc")~~
+
+
+SELECT @@TRANCOUNT
+GO
+~~START~~
+int
+0
+~~END~~
+
+
+SELECT COUNT(*) FROM sys.babelfish_identifier_mapping WHERE original_identifier_name = 'babel_6221_vu_rdf4'
+GO
+~~START~~
+int
+0
+~~END~~
+
+
+-- a duplicate name caught by TRY/CATCH: the transaction must be rolled back, nothing is stored
+BEGIN TRY
+	BEGIN TRAN
+	ALTER TABLE babel_6221_vu_r ADD d INT CONSTRAINT babel_6221_vu_rdf1 DEFAULT 4
+	COMMIT
+END TRY
+BEGIN CATCH
+	SELECT ERROR_NUMBER(), XACT_STATE()
+	IF @@TRANCOUNT > 0 ROLLBACK
+END CATCH
+GO
+~~START~~
+int#!#smallint
+2714#!#-1
+~~END~~
+
+
+SELECT COUNT(*) FROM sys.columns WHERE object_id = OBJECT_ID('babel_6221_vu_r') AND name = 'd'
+GO
+~~START~~
+int
+0
+~~END~~
+
+
+SELECT original_identifier_name FROM sys.babelfish_identifier_mapping WHERE parent_name = 'babel_6221_vu_r' ORDER BY 1
+GO
+~~START~~
+nvarchar
+babel_6221_vu_rdf1
+babel_6221_vu_rdf3
+~~END~~
+
+
+-- dynamic SQL and prepared statements (the second run of the prepared drop finds no name)
+EXEC sp_executesql N'ALTER TABLE babel_6221_vu_r ADD CONSTRAINT babel_6221_vu_rdf5 DEFAULT 5 FOR a'
+GO
+
+EXEC sp_executesql N'ALTER TABLE babel_6221_vu_r DROP CONSTRAINT babel_6221_vu_rdf5'
+GO
+
+EXEC('ALTER TABLE babel_6221_vu_r ADD CONSTRAINT babel_6221_vu_rdf6 DEFAULT 6 FOR a')
+GO
+
+prepst#!#IF ? = 1 ALTER TABLE babel_6221_vu_r DROP CONSTRAINT babel_6221_vu_rdf6#!#int|-|p|-|1
+prepst#!#exec#!#int|-|p|-|1
+~~ERROR (Code: 3728)~~
+
+~~ERROR (Message: constraint "babel_6221_vu_rdf6" of relation "babel_6221_vu_r" does not exist)~~
+
+
+SELECT COUNT(*) FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_vu_r') AND parent_column_id = 1
+GO
+~~START~~
+int
+0
+~~END~~
+
+
+-- sp_prepare/sp_execute and sp_prepexec run ADD and DROP of a named DEFAULT;
+-- a prepared ADD run a second time stores the name again
+DECLARE @h INT
+DECLARE @hd INT
+EXEC sp_prepare @h OUTPUT, N'@p INT', N'ALTER TABLE babel_6221_vu_r ADD CONSTRAINT babel_6221_vu_rdf7 DEFAULT 7 FOR a'
+EXEC sp_prepare @hd OUTPUT, N'@p INT', N'ALTER TABLE babel_6221_vu_r DROP CONSTRAINT babel_6221_vu_rdf7'
+EXEC sp_execute @h, 1
+EXEC sp_execute @hd, 1
+EXEC sp_execute @h, 1
+EXEC sp_unprepare @h
+EXEC sp_unprepare @hd
+GO
+
+SELECT d.name, d.is_system_named, d.definition FROM sys.default_constraints AS d
+WHERE d.parent_object_id = OBJECT_ID('babel_6221_vu_r') AND d.parent_column_id = 1
+GO
+~~START~~
+varchar#!#bit#!#nvarchar
+babel_6221_vu_rdf7#!#0#!#7
+~~END~~
+
+
+DECLARE @h INT
+EXEC sp_prepare @h OUTPUT, N'@p INT', N'ALTER TABLE babel_6221_vu_r DROP CONSTRAINT babel_6221_vu_rdf7'
+EXEC sp_execute @h, 1
+EXEC sp_unprepare @h
+GO
+
+SELECT COUNT(*) FROM sys.default_constraints AS d WHERE d.parent_object_id = OBJECT_ID('babel_6221_vu_r') AND d.parent_column_id = 1
+GO
+~~START~~
+int
+0
+~~END~~
+
+
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p INT', N'ALTER TABLE babel_6221_vu_r ADD CONSTRAINT babel_6221_vu_rdf8 DEFAULT 8 FOR a', 1
+EXEC sp_unprepare @h
+GO
+
+SELECT d.name, d.is_system_named, d.definition FROM sys.default_constraints AS d
+WHERE d.parent_object_id = OBJECT_ID('babel_6221_vu_r') AND d.parent_column_id = 1
+GO
+~~START~~
+varchar#!#bit#!#nvarchar
+babel_6221_vu_rdf8#!#0#!#8
+~~END~~
+
+
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p INT', N'ALTER TABLE babel_6221_vu_r DROP CONSTRAINT babel_6221_vu_rdf8', 1
+EXEC sp_unprepare @h
+GO
+
+SELECT COUNT(*) FROM sys.default_constraints AS d WHERE d.parent_object_id = OBJECT_ID('babel_6221_vu_r') AND d.parent_column_id = 1
+GO
+~~START~~
+int
+0
+~~END~~
+
+
+-- another database: the name used in master may be used again in tempdb, once
+CREATE TABLE babel_6221_vu_db (a INT CONSTRAINT babel_6221_vu_dbdf DEFAULT 1)
+GO
+
+USE tempdb
+GO
+
+CREATE TABLE babel_6221_vu_db (a INT CONSTRAINT babel_6221_vu_dbdf DEFAULT 2)
+GO
+
+ALTER TABLE babel_6221_vu_db ADD c INT CONSTRAINT babel_6221_vu_dbdf DEFAULT 3
+GO
+~~ERROR (Code: 2714)~~
+
+~~ERROR (Message: There is already an object named 'babel_6221_vu_dbdf' in the database.)~~
+
+
+ALTER TABLE babel_6221_vu_db DROP CONSTRAINT babel_6221_vu_dbdf
+GO
+
+DROP TABLE babel_6221_vu_db
+GO
+
+USE master
+GO
+
+-- a user database, with its own schema mapping: named and unnamed defaults,
+-- the name used in master, OBJECT_ID, Msg 2714 and DROP CONSTRAINT (guarded,
+-- so that master's table is not touched if the database cannot be created)
+CREATE DATABASE babel_6221_vu_udb
+GO
+
+USE babel_6221_vu_udb
+GO
+
+CREATE TABLE babel_6221_vu_db (a INT CONSTRAINT babel_6221_vu_dbdf DEFAULT 4, b INT DEFAULT 5)
+GO
+
+SELECT COL_NAME(d.parent_object_id, d.parent_column_id) AS col,
+	CASE WHEN d.name = 'DF_babel_6221_vu_db_' + CAST(d.object_id AS VARCHAR(11)) THEN 'DF_<table>_<id>' ELSE d.name END AS name,
+	d.is_system_named, SCHEMA_NAME(d.schema_id) AS sch
+FROM sys.default_constraints AS d WHERE d.parent_object_id = OBJECT_ID('babel_6221_vu_db') ORDER BY 1
+GO
+~~START~~
+varchar#!#varchar#!#bit#!#varchar
+a#!#babel_6221_vu_dbdf#!#0#!#dbo
+b#!#DF_<table>_<id>#!#1#!#dbo
+~~END~~
+
+
+SELECT CASE WHEN OBJECT_ID('babel_6221_vu_dbdf', 'D') = d.object_id THEN 'found' ELSE 'not found' END,
+	CASE WHEN OBJECT_ID('dbo.babel_6221_vu_dbdf') = d.object_id THEN 'found' ELSE 'not found' END
+FROM sys.default_constraints AS d WHERE d.parent_object_id = OBJECT_ID('babel_6221_vu_db') AND d.parent_column_id = 1
+GO
+~~START~~
+varchar#!#varchar
+found#!#found
+~~END~~
+
+
+ALTER TABLE babel_6221_vu_db ADD c INT CONSTRAINT babel_6221_vu_dbdf DEFAULT 6
+GO
+~~ERROR (Code: 2714)~~
+
+~~ERROR (Message: There is already an object named 'babel_6221_vu_dbdf' in the database.)~~
+
+
+IF DB_NAME() = 'babel_6221_vu_udb'
+	ALTER TABLE babel_6221_vu_db DROP CONSTRAINT babel_6221_vu_dbdf
+GO
+
+SELECT COUNT(*) FROM sys.default_constraints AS d WHERE d.parent_object_id = OBJECT_ID('babel_6221_vu_db')
+GO
+~~START~~
+int
+1
+~~END~~
+
+
+IF DB_NAME() = 'babel_6221_vu_udb'
+	DROP TABLE babel_6221_vu_db
+GO
+
+USE master
+GO
+
+DROP DATABASE babel_6221_vu_udb
+GO
+
+-- master's default of the same name is still there
+SELECT COUNT(*) FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_vu_db')
+GO
+~~START~~
+int
+1
+~~END~~
+
+
+ALTER TABLE babel_6221_vu_db DROP CONSTRAINT babel_6221_vu_dbdf
+GO
+
+-- non-ASCII letters are matched case-sensitively, as for other constraint names
+CREATE TABLE babel_6221_vu_c (a INT CONSTRAINT [DF_6221_Äpfel] DEFAULT 1, b INT CONSTRAINT [CK_6221_Äpfel] CHECK (b > 0))
+GO
+
+ALTER TABLE babel_6221_vu_c DROP CONSTRAINT [df_6221_äpfel]
+GO
+~~ERROR (Code: 3728)~~
+
+~~ERROR (Message: constraint "df_6221_äpfel" of relation "babel_6221_vu_c" does not exist)~~
+
+
+ALTER TABLE babel_6221_vu_c DROP CONSTRAINT [ck_6221_äpfel]
+GO
+~~ERROR (Code: 3728)~~
+
+~~ERROR (Message: constraint "ck_6221_äpfel" of relation "babel_6221_vu_c" does not exist)~~
+
+
+ALTER TABLE babel_6221_vu_c DROP CONSTRAINT [DF_6221_Äpfel]
+GO
+
+ALTER TABLE babel_6221_vu_c DROP CONSTRAINT [CK_6221_Äpfel]
+GO
+
+-- permissions: a user who may not alter the table gets a permission error,
+-- never a name error; a db_owner member may alter it
+CREATE LOGIN babel_6221_vu_l1 WITH PASSWORD = '12345678'
+GO
+
+CREATE LOGIN babel_6221_vu_l2 WITH PASSWORD = '12345678'
+GO
+
+CREATE USER babel_6221_vu_u1 FOR LOGIN babel_6221_vu_l1
+GO
+
+CREATE USER babel_6221_vu_u2 FOR LOGIN babel_6221_vu_l2
+GO
+
+ALTER ROLE db_owner ADD MEMBER babel_6221_vu_u2
+GO
+
+CREATE TABLE babel_6221_vu_p (a INT CONSTRAINT babel_6221_vu_pdf DEFAULT 1, b INT, c INT DEFAULT 3)
+GO
+
+CREATE TABLE babel_6221_vu_p2 (x INT)
+GO
+
+GRANT SELECT, INSERT, UPDATE ON babel_6221_vu_p TO babel_6221_vu_u1
+GO
+
+-- tsql user=babel_6221_vu_l1 password=12345678
+ALTER TABLE dbo.babel_6221_vu_p ADD CONSTRAINT babel_6221_vu_pdf DEFAULT 2 FOR b
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: must be owner of table babel_6221_vu_p)~~
+
+
+ALTER TABLE dbo.babel_6221_vu_p2 ADD CONSTRAINT babel_6221_vu_pdf DEFAULT 2 FOR x
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: must be owner of table babel_6221_vu_p2)~~
+
+
+ALTER TABLE dbo.babel_6221_vu_p2 ADD y INT CONSTRAINT babel_6221_vu_pdf DEFAULT 2
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: must be owner of table babel_6221_vu_p2)~~
+
+
+CREATE TABLE dbo.babel_6221_vu_p3 (z INT CONSTRAINT babel_6221_vu_pdf DEFAULT 1)
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: permission denied for schema master_dbo)~~
+
+
+ALTER TABLE dbo.babel_6221_vu_p DROP CONSTRAINT babel_6221_vu_no_such_name
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: must be owner of table babel_6221_vu_p)~~
+
+
+ALTER TABLE dbo.babel_6221_vu_p DROP CONSTRAINT babel_6221_vu_pdf
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: must be owner of table babel_6221_vu_p)~~
+
+
+DECLARE @n sys.sysname = (SELECT name FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('dbo.babel_6221_vu_p') AND parent_column_id = 3)
+EXEC('ALTER TABLE dbo.babel_6221_vu_p DROP CONSTRAINT ' + @n)
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: must be owner of table babel_6221_vu_p)~~
+
+
+-- tsql user=babel_6221_vu_l2 password=12345678
+ALTER TABLE dbo.babel_6221_vu_p ADD CONSTRAINT babel_6221_vu_pdf DEFAULT 2 FOR b
+GO
+~~ERROR (Code: 2714)~~
+
+~~ERROR (Message: There is already an object named 'babel_6221_vu_pdf' in the database.)~~
+
+
+ALTER TABLE dbo.babel_6221_vu_p DROP CONSTRAINT babel_6221_vu_pdf
+GO
+
+-- tsql
+SELECT COUNT(*) FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_vu_p')
+GO
+~~START~~
+int
+1
+~~END~~
+
+
+DROP USER babel_6221_vu_u1
+GO
+
+DROP USER babel_6221_vu_u2
+GO
+
+-- psql
+-- end the test logins' sessions before dropping them
+SELECT pg_terminate_backend(pid) FROM pg_stat_get_activity(NULL)
+WHERE sys.suser_name(usesysid) IN ('babel_6221_vu_l1', 'babel_6221_vu_l2') AND backend_type = 'client backend' AND usesysid IS NOT NULL;
+GO
+~~START~~
+bool
+t
+t
+~~END~~
+
+
+SELECT pg_sleep(1);
+GO
+~~START~~
+void
+
+~~END~~
+
+
+-- tsql
+DROP LOGIN babel_6221_vu_l1
+GO
+
+DROP LOGIN babel_6221_vu_l2
+GO
+
+-- ALTER TABLE ... ADD CONSTRAINT <name> DEFAULT ... FOR, dropped by name
+CREATE TABLE babel_6221_mytab (a INT PRIMARY KEY, b INT);
+GO
+
+ALTER TABLE babel_6221_mytab ADD CONSTRAINT DF_babel_6221_mytab DEFAULT (0) FOR b;
+GO
+
+INSERT INTO babel_6221_mytab (a) VALUES (1);
+GO
+~~ROW COUNT: 1~~
+
+
+ALTER TABLE babel_6221_mytab DROP CONSTRAINT DF_babel_6221_mytab;
+GO
+
+INSERT INTO babel_6221_mytab (a) VALUES (2);
+GO
+~~ROW COUNT: 1~~
+
+
+SELECT a, b FROM babel_6221_mytab ORDER BY a;
+GO
+~~START~~
+int#!#int
+1#!#0
+2#!#<NULL>
+~~END~~
+
+
+-- a second drop fails with Msg 3728, as in T-SQL; IF EXISTS does not
+ALTER TABLE babel_6221_mytab DROP CONSTRAINT DF_babel_6221_mytab;
+GO
+~~ERROR (Code: 3728)~~
+
+~~ERROR (Message: constraint "df_babel_6221_mytab" of relation "babel_6221_mytab" does not exist)~~
+
+
+ALTER TABLE babel_6221_mytab DROP CONSTRAINT IF EXISTS DF_babel_6221_mytab;
+GO
+
+-- DROP CONSTRAINT IF EXISTS drops a named DEFAULT
+CREATE TABLE babel_6221_t3 (a INT CONSTRAINT babel_6221_df_t3 DEFAULT 3);
+GO
+
+ALTER TABLE babel_6221_t3 DROP CONSTRAINT IF EXISTS babel_6221_df_t3;
+GO
+
+SELECT COUNT(*) FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_t3');
+GO
+~~START~~
+int
+0
+~~END~~
+
+
+-- a schema-qualified table; the same name may be used again in another schema
+CREATE SCHEMA babel_6221_s;
+GO
+
+CREATE TABLE babel_6221_s.t4 (a INT CONSTRAINT babel_6221_df_t4 DEFAULT 4, b INT);
+GO
+
+CREATE TABLE babel_6221_t4 (a INT CONSTRAINT babel_6221_df_t4 DEFAULT 5);
+GO
+
+ALTER TABLE babel_6221_s.t4 DROP CONSTRAINT babel_6221_df_t4;
+GO
+
+INSERT INTO babel_6221_s.t4 (b) VALUES (1);
+GO
+~~ROW COUNT: 1~~
+
+
+SELECT a, b FROM babel_6221_s.t4;
+GO
+~~START~~
+int#!#int
+<NULL>#!#1
+~~END~~
+
+
+SELECT COUNT(*) FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_t4');
+GO
+~~START~~
+int
+1
+~~END~~
+
+
+-- the name is scoped to its table: another table of the schema does not find it
+ALTER TABLE babel_6221_mytab DROP CONSTRAINT babel_6221_df_t4;
+GO
+~~ERROR (Code: 3728)~~
+
+~~ERROR (Message: constraint "babel_6221_df_t4" of relation "babel_6221_mytab" does not exist)~~
+
+
+-- DEFAULT names are unique within a table (Msg 2714), as Babelfish checks the
+-- other constraint kinds
+CREATE TABLE babel_6221_t6 (a INT CONSTRAINT babel_6221_df_t6 DEFAULT 1, b INT, CONSTRAINT babel_6221_chk_t6 CHECK (a > 0));
+GO
+
+-- ... against another DEFAULT of the same table
+ALTER TABLE babel_6221_t6 ADD CONSTRAINT babel_6221_df_t6 DEFAULT 2 FOR b;
+GO
+~~ERROR (Code: 2714)~~
+
+~~ERROR (Message: There is already an object named 'babel_6221_df_t6' in the database.)~~
+
+
+-- ... against a CHECK constraint of the same table
+ALTER TABLE babel_6221_t6 ADD CONSTRAINT babel_6221_chk_t6 DEFAULT 2 FOR b;
+GO
+~~ERROR (Code: 2714)~~
+
+~~ERROR (Message: There is already an object named 'babel_6221_chk_t6' in the database.)~~
+
+
+-- ... but another table of the schema may use the name
+CREATE TABLE babel_6221_t7 (x INT CONSTRAINT babel_6221_df_t6 DEFAULT 1);
+GO
+
+DROP TABLE babel_6221_t7;
+GO
+
+-- ... within one CREATE TABLE
+CREATE TABLE babel_6221_t7 (x INT CONSTRAINT babel_6221_df_t7 DEFAULT 1, y INT CONSTRAINT babel_6221_df_t7 DEFAULT 2);
+GO
+~~ERROR (Code: 2714)~~
+
+~~ERROR (Message: There is already an object named 'babel_6221_df_t7' in the database.)~~
+
+
+-- the failed statements left the existing default and its name in place
+INSERT INTO babel_6221_t6 (b) VALUES (1);
+GO
+~~ROW COUNT: 1~~
+
+
+ALTER TABLE babel_6221_t6 DROP CONSTRAINT babel_6221_df_t6;
+GO
+
+SELECT COUNT(*) FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_t6');
+GO
+~~START~~
+int
+0
+~~END~~
+
+
+-- other constraint types are dropped by name as before
+ALTER TABLE babel_6221_t6 DROP CONSTRAINT babel_6221_chk_t6;
+GO
+
+ALTER TABLE babel_6221_t6 DROP CONSTRAINT babel_6221_no_such_constraint;
+GO
+~~ERROR (Code: 3728)~~
+
+~~ERROR (Message: constraint "babel_6221_no_such_constraint" of relation "babel_6221_t6" does not exist)~~
+
+
+-- a named DEFAULT NULL makes no PostgreSQL default, but as in T-SQL its name
+-- is taken (Msg 2714) and DROP CONSTRAINT drops it, given in CREATE TABLE or
+-- in ALTER TABLE
+CREATE TABLE babel_6221_tn (a INT CONSTRAINT babel_6221_df_null DEFAULT NULL, b INT);
+GO
+
+ALTER TABLE babel_6221_tn ADD CONSTRAINT babel_6221_df_null CHECK (b > 0);
+GO
+~~ERROR (Code: 2714)~~
+
+~~ERROR (Message: There is already an object named 'babel_6221_df_null' in the database.)~~
+
+
+ALTER TABLE babel_6221_tn ADD CONSTRAINT babel_6221_df_null DEFAULT 1 FOR b;
+GO
+~~ERROR (Code: 2714)~~
+
+~~ERROR (Message: There is already an object named 'babel_6221_df_null' in the database.)~~
+
+
+ALTER TABLE babel_6221_tn DROP CONSTRAINT babel_6221_df_null;
+GO
+
+ALTER TABLE babel_6221_tn DROP CONSTRAINT babel_6221_df_null;
+GO
+~~ERROR (Code: 3728)~~
+
+~~ERROR (Message: constraint "babel_6221_df_null" of relation "babel_6221_tn" does not exist)~~
+
+
+ALTER TABLE babel_6221_tn ADD CONSTRAINT babel_6221_df_null2 DEFAULT NULL FOR b;
+GO
+
+ALTER TABLE babel_6221_tn ADD CONSTRAINT babel_6221_df_null2 CHECK (b > 0);
+GO
+~~ERROR (Code: 2714)~~
+
+~~ERROR (Message: There is already an object named 'babel_6221_df_null2' in the database.)~~
+
+
+ALTER TABLE babel_6221_tn DROP CONSTRAINT babel_6221_df_null2;
+GO
+
+SELECT COUNT(*) FROM sys.babelfish_identifier_mapping WHERE parent_name = 'babel_6221_tn';
+GO
+~~START~~
+int
+0
+~~END~~
+
+
+-- the names are free again
+ALTER TABLE babel_6221_tn ADD CONSTRAINT babel_6221_df_null CHECK (b > 0);
+GO
+
+-- DROP COLUMN takes the name of a DEFAULT NULL too
+ALTER TABLE babel_6221_tn ADD c INT CONSTRAINT babel_6221_df_null3 DEFAULT NULL;
+GO
+
+SELECT COUNT(*) FROM sys.babelfish_identifier_mapping WHERE parent_name = 'babel_6221_tn';
+GO
+~~START~~
+int
+1
+~~END~~
+
+
+ALTER TABLE babel_6221_tn DROP COLUMN c;
+GO
+
+SELECT COUNT(*) FROM sys.babelfish_identifier_mapping WHERE parent_name = 'babel_6221_tn';
+GO
+~~START~~
+int
+0
+~~END~~
+
+
+DROP TABLE babel_6221_tn;
+GO
+
+-- DROP COLUMN and DROP TABLE remove the stored name; the name can then be used again
+CREATE TABLE babel_6221_t8 (a INT, b INT CONSTRAINT babel_6221_df_t8b DEFAULT 1, c INT CONSTRAINT babel_6221_df_t8c DEFAULT 2);
+GO
+
+SELECT original_identifier_name FROM sys.babelfish_identifier_mapping WHERE parent_name = 'babel_6221_t8' ORDER BY original_identifier_name;
+GO
+~~START~~
+nvarchar
+babel_6221_df_t8b
+babel_6221_df_t8c
+~~END~~
+
+
+ALTER TABLE babel_6221_t8 DROP COLUMN b;
+GO
+
+SELECT original_identifier_name FROM sys.babelfish_identifier_mapping WHERE parent_name = 'babel_6221_t8' ORDER BY original_identifier_name;
+GO
+~~START~~
+nvarchar
+babel_6221_df_t8c
+~~END~~
+
+
+CREATE TABLE babel_6221_t9 (a INT CONSTRAINT babel_6221_df_t8b DEFAULT 1);
+GO
+
+DROP TABLE babel_6221_t8;
+GO
+
+SELECT COUNT(*) FROM sys.babelfish_identifier_mapping WHERE parent_name = 'babel_6221_t8';
+GO
+~~START~~
+int
+0
+~~END~~
+
+
+CREATE TABLE babel_6221_t10 (a INT CONSTRAINT babel_6221_df_t8c DEFAULT 1);
+GO
+
+-- unnamed defaults behave as before: shown as DF_<table>_<id>, but not found by
+-- that name, and the name stays free for another constraint (the name embeds
+-- an oid, so only error numbers and counts are shown)
+CREATE TABLE babel_6221_t12 (a INT DEFAULT 5);
+GO
+
+DECLARE @n sys.sysname = (SELECT name FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_t12'))
+SELECT CASE WHEN OBJECT_ID(@n, 'D') IS NULL THEN 'not found' ELSE 'found' END,
+	CASE WHEN OBJECT_ID(@n) IS NULL THEN 'not found' ELSE 'found' END
+BEGIN TRY
+	EXEC('ALTER TABLE babel_6221_t12 DROP CONSTRAINT ' + @n)
+END TRY
+BEGIN CATCH
+	SELECT ERROR_NUMBER()
+END CATCH
+EXEC('ALTER TABLE babel_6221_t12 ADD b INT CONSTRAINT ' + @n + ' CHECK (b > 0)')
+GO
+~~START~~
+varchar#!#varchar
+not found#!#not found
+~~END~~
+
+~~START~~
+int
+3728
+~~END~~
+
+
+SELECT (SELECT COUNT(*) FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_t12')),
+	(SELECT COUNT(*) FROM sys.check_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_t12'));
+GO
+~~START~~
+int#!#int
+1#!#1
+~~END~~
+
+
+-- inside a procedure, executed twice (cached plan)
+CREATE TABLE babel_6221_t15 (a INT);
+GO
+
+CREATE PROCEDURE babel_6221_p AS
+BEGIN
+	ALTER TABLE babel_6221_t15 ADD CONSTRAINT babel_6221_df_t15 DEFAULT 5 FOR a
+	INSERT INTO babel_6221_t15 DEFAULT VALUES
+	ALTER TABLE babel_6221_t15 DROP CONSTRAINT babel_6221_df_t15
+	INSERT INTO babel_6221_t15 DEFAULT VALUES
+	SELECT COUNT(*), COUNT(a) FROM babel_6221_t15
+END
+GO
+
+EXEC babel_6221_p;
+GO
+~~ROW COUNT: 1~~
+
+~~ROW COUNT: 1~~
+
+~~START~~
+int#!#int
+2#!#1
+~~END~~
+
+
+EXEC babel_6221_p;
+GO
+~~ROW COUNT: 1~~
+
+~~ROW COUNT: 1~~
+
+~~START~~
+int#!#int
+4#!#2
+~~END~~
+
+
+-- a procedure that only adds the named default: after each run the name is dropped by name outside it
+CREATE PROCEDURE babel_6221_p2 AS
+	ALTER TABLE babel_6221_t15 ADD CONSTRAINT babel_6221_df2_t15 DEFAULT 6 FOR a
+GO
+
+EXEC babel_6221_p2;
+GO
+
+ALTER TABLE babel_6221_t15 DROP CONSTRAINT babel_6221_df2_t15;
+GO
+
+EXEC babel_6221_p2;
+GO
+
+SELECT name, is_system_named FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_t15');
+GO
+~~START~~
+varchar#!#bit
+babel_6221_df2_t15#!#0
+~~END~~
+
+
+ALTER TABLE babel_6221_t15 DROP CONSTRAINT babel_6221_df2_t15;
+GO
+
+SELECT COUNT(*) FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_t15');
+GO
+~~START~~
+int
+0
+~~END~~
+
+
+-- rowversion columns still reject a named default
+EXEC sp_babelfish_configure 'babelfishpg_tsql.escape_hatch_rowversion', 'ignore';
+GO
+
+CREATE TABLE babel_6221_t16 (a INT, rv ROWVERSION);
+GO
+
+ALTER TABLE babel_6221_t16 ADD CONSTRAINT babel_6221_df_t16 DEFAULT 1 FOR rv;
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: Defaults cannot be created on columns of data type timestamp.)~~
+
+
+EXEC sp_babelfish_configure 'babelfishpg_tsql.escape_hatch_rowversion', 'strict';
+GO
+
+-- temp tables keep no DEFAULT name (they go away without a T-SQL DROP), so
+-- unlike T-SQL their defaults cannot be dropped by the user-given name
+CREATE TABLE #babel_6221_tmp (a INT CONSTRAINT babel_6221_df_tmp DEFAULT 5);
+GO
+
+ALTER TABLE #babel_6221_tmp DROP CONSTRAINT babel_6221_df_tmp;
+GO
+~~ERROR (Code: 3728)~~
+
+~~ERROR (Message: constraint "babel_6221_df_tmp" of relation "#babel_6221_tmp" does not exist)~~
+
+
+-- a named DEFAULT on a temp table gets the same checks as an unnamed one
+CREATE FUNCTION babel_6221_f() RETURNS INT AS BEGIN RETURN 1 END;
+GO
+
+ALTER TABLE #babel_6221_tmp ADD DEFAULT babel_6221_f() FOR a;
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: User-defined functions, partition functions, and column references are not allowed in expressions in this context.)~~
+
+
+ALTER TABLE #babel_6221_tmp ADD CONSTRAINT babel_6221_df_tmp2 DEFAULT babel_6221_f() FOR a;
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: User-defined functions, partition functions, and column references are not allowed in expressions in this context.)~~
+
+
+DROP TABLE #babel_6221_tmp;
+GO
+
+-- a table variable with a named DEFAULT (T-SQL rejects the CONSTRAINT keyword there)
+DECLARE @babel_6221_tv TABLE (a INT CONSTRAINT babel_6221_df_tv DEFAULT 0, b INT);
+INSERT INTO @babel_6221_tv (b) VALUES (1);
+SELECT a, b FROM @babel_6221_tv;
+GO
+~~ROW COUNT: 1~~
+
+~~START~~
+int#!#int
+0#!#1
+~~END~~
+
+
+SELECT COUNT(*) FROM sys.babelfish_identifier_mapping WHERE original_identifier_name = 'babel_6221_df_tv';
+GO
+~~START~~
+int
+0
+~~END~~
+
+
+-- a CHECK, PRIMARY KEY, UNIQUE or FOREIGN KEY may not take the name of a DEFAULT of its table either;
+-- another table may
+CREATE TABLE babel_6221_t18 (a INT CONSTRAINT babel_6221_df_t18 DEFAULT 1);
+GO
+
+ALTER TABLE babel_6221_t18 ADD CONSTRAINT babel_6221_df_t18 CHECK (a > 0);
+GO
+~~ERROR (Code: 2714)~~
+
+~~ERROR (Message: There is already an object named 'babel_6221_df_t18' in the database.)~~
+
+
+ALTER TABLE babel_6221_t18 ADD CONSTRAINT babel_6221_df_t18 UNIQUE (a);
+GO
+~~ERROR (Code: 2714)~~
+
+~~ERROR (Message: There is already an object named 'babel_6221_df_t18' in the database.)~~
+
+
+CREATE TABLE babel_6221_t19 (a INT CONSTRAINT babel_6221_df_t18 PRIMARY KEY);
+GO
+
+DROP TABLE babel_6221_t19;
+GO
+
+ALTER TABLE babel_6221_t18 ADD b INT CONSTRAINT babel_6221_df_t18 CHECK (b > 0);
+GO
+~~ERROR (Code: 2714)~~
+
+~~ERROR (Message: There is already an object named 'babel_6221_df_t18' in the database.)~~
+
+
+-- a table type keeps no DEFAULT name, so the name stays free after DROP TYPE
+CREATE TYPE babel_6221_tt AS TABLE (a INT CONSTRAINT babel_6221_df_tt DEFAULT 1);
+GO
+
+DROP TYPE babel_6221_tt;
+GO
+
+CREATE TABLE babel_6221_t21 (a INT CONSTRAINT babel_6221_df_tt DEFAULT 1);
+GO
+
+ALTER TABLE babel_6221_t21 DROP CONSTRAINT babel_6221_df_tt;
+GO
+
+-- a named DEFAULT calling a system function on a temp table works as an unnamed one does
+CREATE TABLE #babel_6221_tmp2 (a INT, b INT);
+GO
+
+ALTER TABLE #babel_6221_tmp2 ADD DEFAULT ISJSON('a') FOR a;
+GO
+
+ALTER TABLE #babel_6221_tmp2 ADD CONSTRAINT babel_6221_df_tmp3 DEFAULT ISJSON('b') FOR b;
+GO
+
+INSERT INTO #babel_6221_tmp2 DEFAULT VALUES;
+SELECT a, b FROM #babel_6221_tmp2;
+GO
+~~ROW COUNT: 1~~
+
+~~START~~
+int#!#int
+0#!#0
+~~END~~
+
+
+DROP TABLE #babel_6221_tmp2;
+GO
+
+-- a name given twice in one ALTER TABLE, at least once to a DEFAULT, is a duplicate too
+-- (Babelfish accepts only one ADD item per ALTER TABLE, so this is the reachable case)
+CREATE TABLE babel_6221_t22 (a INT, b INT);
+GO
+
+ALTER TABLE babel_6221_t22 ADD c INT CONSTRAINT babel_6221_df_t22 DEFAULT 1 CONSTRAINT babel_6221_df_t22 CHECK (c > 0);
+GO
+~~ERROR (Code: 2714)~~
+
+~~ERROR (Message: There is already an object named 'babel_6221_df_t22' in the database.)~~
+
+
+SELECT COUNT(*) FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_t22');
+GO
+~~START~~
+int
+0
+~~END~~
+
+
+-- the name of a PostgreSQL NOT NULL constraint is taken too, as DROP CONSTRAINT would find it first
+CREATE TABLE babel_6221_t23 (a INT NOT NULL, b INT);
+GO
+
+DECLARE @n sys.sysname = (SELECT conname FROM pg_catalog.pg_constraint WHERE conrelid = OBJECT_ID('babel_6221_t23') AND contype = 'n')
+BEGIN TRY
+	EXEC('ALTER TABLE babel_6221_t23 ADD CONSTRAINT ' + @n + ' DEFAULT 1 FOR b')
+END TRY
+BEGIN CATCH
+	SELECT ERROR_NUMBER()
+END CATCH
+GO
+~~START~~
+int
+2714
+~~END~~
+
+
+-- constraints of a table type are not schema objects and may reuse a DEFAULT's name
+CREATE TABLE babel_6221_t24 (a INT CONSTRAINT babel_6221_df_t24 DEFAULT 1);
+GO
+
+CREATE TYPE babel_6221_tt3 AS TABLE (a INT CONSTRAINT babel_6221_df_t24 CHECK (a > 0));
+GO
+
+DROP TYPE babel_6221_tt3;
+GO
