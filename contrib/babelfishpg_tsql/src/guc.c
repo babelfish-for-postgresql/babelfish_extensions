@@ -1,8 +1,12 @@
 #include "postgres.h"
+#include "catalog/namespace.h"
 #include "commands/explain.h"
 #include "commands/explain_state.h"
+#include "common/hashfn.h"
 #include "parser/scansup.h"		/* downcase_identifier */
 #include "utils/guc.h"
+#include "utils/guc_tables.h"
+#include "utils/memutils.h"
 #include "miscadmin.h"
 
 #include "guc.h"
@@ -1842,4 +1846,103 @@ bool
 metadata_inconsistency_check_enabled(void)
 {
 	return enable_metadata_inconsistency_check;
+}
+
+/*************************************
+ * 	ANTLR parse settings signature
+ ************************************/
+
+#define PLTSQL_ESCAPE_HATCH_PREFIX "babelfishpg_tsql.escape_hatch_"
+
+static int **escape_hatch_values = NULL;	/* pointers to the GUC variables */
+static int	num_escape_hatch_values = -1;	/* -1 until collected */
+
+/*
+ * Collect every babelfishpg_tsql.escape_hatch_* enum GUC by name, once per
+ * backend. All of them are defined in define_escape_hatch_variables(), so the
+ * set cannot change afterwards. get_guc_variables() sorts by name, so the
+ * order is the same in every backend.
+ */
+static void
+collect_escape_hatch_values(void)
+{
+	struct config_generic **gucs;
+	int			num_gucs;
+	int			i;
+	int			n = 0;
+	size_t		prefix_len = strlen(PLTSQL_ESCAPE_HATCH_PREFIX);
+	int		  **values;
+
+	gucs = get_guc_variables(&num_gucs);
+	values = (int **) MemoryContextAlloc(TopMemoryContext,
+										 sizeof(int *) * Max(num_gucs, 1));
+
+	for (i = 0; i < num_gucs; i++)
+	{
+		if (gucs[i]->vartype == PGC_ENUM &&
+			strncmp(gucs[i]->name, PLTSQL_ESCAPE_HATCH_PREFIX, prefix_len) == 0)
+			values[n++] = ((struct config_enum *) gucs[i])->variable;
+	}
+
+	pfree(gucs);
+	escape_hatch_values = values;
+	num_escape_hatch_values = n;
+}
+
+/*
+ * pltsql_antlr_parse_settings_sig - hash of the session settings that change
+ * the ANTLR output for the same T-SQL text. A parse tree built under one
+ * value must not be reused under another, so a parse cache puts this in its
+ * key.
+ *
+ * Included:
+ * - QUOTED_IDENTIFIER: a lexer predicate in TSqlLexer.g4. "x" is an
+ *   identifier when ON and a string literal when OFF.
+ * - Every babelfishpg_tsql.escape_hatch_* GUC: strict raises an error during
+ *   the parse, ignore drops the clause. Found by name prefix, so a new escape
+ *   hatch is covered with no change here. A few are read only at execution;
+ *   including them costs a cache split when they change, never a wrong tree.
+ * - enable_tsql_information_schema: rewrites INFORMATION_SCHEMA names.
+ * - enable_hint_mapping: translates query, table and join hints.
+ * - enable_tsql_merge, enable_linked_servers: decide whether MERGE and
+ *   OPENQUERY are rejected during the parse.
+ * - allow_antlr_to_unsupported_grammar_for_testing: accepts test-only
+ *   grammar.
+ * - search_path: types in DECLARE are resolved during the parse, and a user
+ *   schema listed before sys can shadow a built-in type name. Hash the GUC
+ *   string, not the resolved namespace list: Babelfish sets it to explicit
+ *   schema names, and the resolved list adds the per-backend temp schema,
+ *   which would stop sessions from sharing entries.
+ *
+ * Not included: enable_sll_parse_mode and enable_antlr_detailed_log change
+ * how the parse runs or what it logs, not its result.
+ *
+ * Add any new setting that the ANTLR translator reads here.
+ */
+uint64
+pltsql_antlr_parse_settings_sig(void)
+{
+	uint64		sig = 0;
+	int			i;
+
+	if (num_escape_hatch_values < 0)
+		collect_escape_hatch_values();
+
+	sig = hash_combine64(sig, (uint64) pltsql_quoted_identifier);
+	sig = hash_combine64(sig, (uint64) pltsql_enable_tsql_information_schema);
+	sig = hash_combine64(sig, (uint64) enable_hint_mapping);
+	sig = hash_combine64(sig, (uint64) pltsql_enable_tsql_merge);
+	sig = hash_combine64(sig, (uint64) pltsql_enable_linked_servers);
+	sig = hash_combine64(sig, (uint64) pltsql_allow_antlr_to_unsupported_grammar_for_testing);
+
+	for (i = 0; i < num_escape_hatch_values; i++)
+		sig = hash_combine64(sig, (uint64) (uint32) *escape_hatch_values[i]);
+
+	if (namespace_search_path)
+		sig = hash_combine64(sig,
+							 DatumGetUInt64(hash_any_extended((const unsigned char *) namespace_search_path,
+															  strlen(namespace_search_path),
+															  0)));
+
+	return sig;
 }

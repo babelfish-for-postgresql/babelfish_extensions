@@ -1131,5 +1131,168 @@ GO
 SELECT set_config('babelfishpg_tds.antlr_batch_parse_cache_slot_size', '64', false);
 GO
 
+-- ============================================================================
+-- Test 44: Escape hatch is part of the key
+-- A batch parsed under escape_hatch_storage_options = ignore must not be
+-- reused by a session set to strict: strict raises the parse error.
+-- ============================================================================
+PRINT '=== Test 44: Escape hatch strict vs ignore ===';
+GO
+SELECT sys.flush_antlr_batch_parse_cache();
+GO
+SELECT set_config('babelfishpg_tsql.antlr_batch_parse_cache_min_entry_size', '0', false);
+GO
+SELECT set_config('babelfishpg_tsql.escape_hatch_storage_options', 'ignore', false);
+GO
+-- Session 1, ignore: DATA_COMPRESSION is dropped; miss + write, 1
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p1 INT', N'CREATE TABLE #babel_6890_eh (a INT) WITH (DATA_COMPRESSION = PAGE); DROP TABLE #babel_6890_eh; SELECT @p1 AS ran', @p1 = 1
+GO
+-- terminate-tsql-conn
+
+-- tsql
+SELECT set_config('babelfishpg_tsql.antlr_batch_parse_cache_min_entry_size', '0', false);
+GO
+SELECT set_config('babelfishpg_tsql.escape_hatch_storage_options', 'strict', false);
+GO
+-- Session 2, strict: different key, miss; DATA_COMPRESSION error, not written
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p1 INT', N'CREATE TABLE #babel_6890_eh (a INT) WITH (DATA_COMPRESSION = PAGE); DROP TABLE #babel_6890_eh; SELECT @p1 AS ran', @p1 = 2
+GO
+SELECT set_config('babelfishpg_tsql.escape_hatch_storage_options', 'ignore', false);
+GO
+-- Session 2, ignore again: same key as session 1, hit, 3
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p1 INT', N'CREATE TABLE #babel_6890_eh (a INT) WITH (DATA_COMPRESSION = PAGE); DROP TABLE #babel_6890_eh; SELECT @p1 AS ran', @p1 = 3
+GO
+-- Expect: hits=1, misses=2, writes=1, entries=1
+SELECT * FROM sys.antlr_batch_parse_cache_stats();
+GO
+
+-- ============================================================================
+-- Test 45: QUOTED_IDENTIFIER is part of the key
+-- "v" is a column name when ON and a string literal when OFF.
+-- ============================================================================
+PRINT '=== Test 45: QUOTED_IDENTIFIER ON vs OFF ===';
+GO
+SELECT sys.flush_antlr_batch_parse_cache();
+GO
+SELECT set_config('babelfishpg_tsql.antlr_batch_parse_cache_min_entry_size', '0', false);
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+-- ON: column v; miss + write, 'col'
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p1 INT', N'SELECT "v" AS r, @p1 AS p FROM (SELECT ''col'' AS v) t', @p1 = 1
+GO
+SET QUOTED_IDENTIFIER OFF;
+GO
+-- OFF: string 'v'; different key, miss + write, 'v'
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p1 INT', N'SELECT "v" AS r, @p1 AS p FROM (SELECT ''col'' AS v) t', @p1 = 2
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+-- ON again: hit, 'col'
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p1 INT', N'SELECT "v" AS r, @p1 AS p FROM (SELECT ''col'' AS v) t', @p1 = 3
+GO
+-- Expect: hits=1, misses=2, writes=2, entries=2
+SELECT * FROM sys.antlr_batch_parse_cache_stats();
+GO
+
+-- ============================================================================
+-- Test 46: enable_tsql_information_schema is part of the key
+-- ON (the TDS default) rewrites INFORMATION_SCHEMA to the T-SQL views.
+-- ============================================================================
+PRINT '=== Test 46: enable_tsql_information_schema on vs off ===';
+GO
+CREATE TABLE dbo.babel_6890_is (a INT, b INT, c VARCHAR(10));
+GO
+SELECT sys.flush_antlr_batch_parse_cache();
+GO
+SELECT set_config('babelfishpg_tsql.antlr_batch_parse_cache_min_entry_size', '0', false);
+GO
+SELECT set_config('babelfishpg_tsql.enable_tsql_information_schema', 'on', false);
+GO
+-- on: T-SQL view, DATA_TYPE 'int'; miss + write, 2
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p1 NVARCHAR(128)', N'SELECT COUNT(*) AS n FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = @p1 AND DATA_TYPE = ''int''', @p1 = N'babel_6890_is'
+GO
+SELECT set_config('babelfishpg_tsql.enable_tsql_information_schema', 'off', false);
+GO
+-- off: PostgreSQL view, DATA_TYPE 'integer'; different key, miss + write, 0
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p1 NVARCHAR(128)', N'SELECT COUNT(*) AS n FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = @p1 AND DATA_TYPE = ''int''', @p1 = N'babel_6890_is'
+GO
+SELECT set_config('babelfishpg_tsql.enable_tsql_information_schema', 'on', false);
+GO
+-- on again: hit, 2
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p1 NVARCHAR(128)', N'SELECT COUNT(*) AS n FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = @p1 AND DATA_TYPE = ''int''', @p1 = N'babel_6890_is'
+GO
+-- Expect: hits=1, misses=2, writes=2, entries=2
+SELECT * FROM sys.antlr_batch_parse_cache_stats();
+GO
+DROP TABLE dbo.babel_6890_is;
+GO
+
+-- ============================================================================
+-- Test 47: search_path is part of the key
+-- A user whose default schema has a type named varchar resolves DECLARE
+-- @v varchar to that type, since the default schema comes before sys in
+-- search_path. It must not reuse the tree cached with sys.varchar.
+-- ============================================================================
+PRINT '=== Test 47: search_path, built-in type name shadowed ===';
+GO
+CREATE SCHEMA babel_6890_s3;
+GO
+CREATE TYPE babel_6890_s3.varchar FROM INT;
+GO
+DROP USER IF EXISTS babel_6890_sp_user;
+GO
+IF EXISTS (SELECT * FROM sys.server_principals WHERE name = 'babel_6890_sp_user')
+BEGIN
+    DROP LOGIN babel_6890_sp_user;
+END
+GO
+CREATE LOGIN babel_6890_sp_user WITH PASSWORD = '12345678';
+GO
+CREATE USER babel_6890_sp_user FOR LOGIN babel_6890_sp_user WITH DEFAULT_SCHEMA = babel_6890_s3;
+GO
+GRANT EXECUTE ON SCHEMA::babel_6890_s3 TO babel_6890_sp_user;
+GO
+SELECT sys.flush_antlr_batch_parse_cache();
+GO
+-- jdbc_user: sys.varchar; miss + write, '77'
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p1 INT', N'DECLARE @v varchar = @p1; SELECT @v + @v AS v', @p1 = 7
+GO
+
+-- tsql      user=babel_6890_sp_user password=12345678
+SELECT set_config('babelfishpg_tsql.antlr_batch_parse_cache_min_entry_size', '0', false);
+GO
+-- babel_6890_s3.varchar (int): different key, miss; UDT datum not written, 14
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p1 INT', N'DECLARE @v varchar = @p1; SELECT @v + @v AS v', @p1 = 7
+GO
+-- terminate-tsql-conn
+
+-- tsql
+-- jdbc_user again: hit, '77'
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p1 INT', N'DECLARE @v varchar = @p1; SELECT @v + @v AS v', @p1 = 7
+GO
+-- Expect: hits=1, misses=2, writes=1, entries=1
+SELECT * FROM sys.antlr_batch_parse_cache_stats();
+GO
+-- The login is dropped in BABEL-6890-vu-cleanup
+DROP USER IF EXISTS babel_6890_sp_user;
+GO
+DROP TYPE babel_6890_s3.varchar;
+GO
+DROP SCHEMA babel_6890_s3;
+GO
+
 PRINT 'BABEL-6890 verify completed';
 GO
