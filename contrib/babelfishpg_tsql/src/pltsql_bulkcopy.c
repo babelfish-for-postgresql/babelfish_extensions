@@ -37,7 +37,9 @@
 #include "utils/lsyscache.h"
 #include "utils/rel.h"
 #include "utils/rls.h"
+#include "guc.h"
 #include "pltsql.h"
+#include "stable_func_persisted.h"
 
 /*
  * No more than this many tuples per CopyMultiInsertBuffer
@@ -104,6 +106,10 @@ BulkCopy(BulkCopyStmt *stmt, uint64 *processed)
 			stmt->cstate = BeginBulkCopy(rel, attnums);
 		else
 			stmt->cstate->rel = rel;
+
+		/* Reject mismatched SET options when the feature is enabled. */
+		if (pltsql_enable_stable_func_persisted)
+			guc_check_bulk_copy(rel);
 
 		*processed = ExecuteBulkCopy(stmt->cstate, stmt->nrow, stmt->ncol, stmt->Values, stmt->Nulls);
 		stmt->rows_processed += *processed;
