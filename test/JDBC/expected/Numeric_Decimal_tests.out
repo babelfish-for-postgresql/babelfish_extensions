@@ -10081,12 +10081,9 @@ text
 Query Text: SELECT * FROM numeric_index_test 
 WHERE num_col > 100
 ORDER BY decimal_col
-Sort (actual rows=3.00 loops=1)
-  Sort Key: decimal_col NULLS FIRST
-  Sort Method: quicksort  Memory: 25kB
-  ->  Index Scan using idx_composite_num_catnumeric_in0a16adf6c28603b70af9d88eead29f13 on numeric_index_test (actual rows=3.00 loops=1)
-        Index Cond: (num_col > 100)
-        Index Searches: 1
+Index Scan using idx_decimalnumeric_index_test5d8e61a04a9662670ec1a2266602e173 on numeric_index_test (actual rows=3.00 loops=1)
+  Filter: (num_col > 100)
+  Index Searches: 1
 ~~END~~
 
 
