@@ -1346,7 +1346,8 @@ GO
 ~~ERROR (Code: 0)~~
 
 ~~ERROR (Message: ERROR: function string_agg(sys."binary", unknown) does not exist
-  Hint: No function matches the given name and argument types. You might need to add explicit type casts.
+  Detail: No function of that name accepts the given argument types.
+  Hint: You might need to add explicit type casts.
   Position: 8
     Server SQLState: 42883)~~
 
@@ -1356,7 +1357,8 @@ GO
 ~~ERROR (Code: 0)~~
 
 ~~ERROR (Message: ERROR: function string_agg(sys.varbinary, unknown) does not exist
-  Hint: No function matches the given name and argument types. You might need to add explicit type casts.
+  Detail: No function of that name accepts the given argument types.
+  Hint: You might need to add explicit type casts.
   Position: 8
     Server SQLState: 42883)~~
 

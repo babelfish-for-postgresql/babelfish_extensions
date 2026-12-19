@@ -183,9 +183,9 @@ GO
 ~~START~~
 text
 Query Text: select c1 from testing4 where c1 LIKE 'jones'
-Bitmap Heap Scan on testing4  (cost=11.40..34.40 rows=1 width=32)
+Bitmap Heap Scan on testing4  (cost=7.40..30.40 rows=1 width=32)
   Filter: (((remove_accents_internal((c1)::text))::text ~~* 'jones'::text COLLATE bbf_unicode_cp1_cs_as) AND (remove_accents_internal((c1)::text) = 'jones'::nvarchar))
-  ->  Bitmap Index Scan on c1_idxtesting49a168d73f3ba5aacdfd495b931b8d187  (cost=0.00..11.40 rows=650 width=0)
+  ->  Bitmap Index Scan on c1_idxtesting49a168d73f3ba5aacdfd495b931b8d187  (cost=0.00..7.40 rows=650 width=0)
 ~~END~~
 
 ~~START~~
@@ -199,9 +199,9 @@ GO
 ~~START~~
 text
 Query Text: select c1 from testing4 where c1 LIKE 'Jon%'
-Bitmap Heap Scan on testing4  (cost=11.40..37.65 rows=1 width=32)
+Bitmap Heap Scan on testing4  (cost=7.40..33.65 rows=1 width=32)
   Filter: (((remove_accents_internal((c1)::text))::text ~~* 'Jon%'::text COLLATE bbf_unicode_cp1_cs_as) AND (remove_accents_internal((c1)::text) >= 'Jon'::nvarchar) AND (remove_accents_internal((c1)::text) < 'Jon?'::nvarchar))
-  ->  Bitmap Index Scan on c1_idxtesting49a168d73f3ba5aacdfd495b931b8d187  (cost=0.00..11.40 rows=650 width=0)
+  ->  Bitmap Index Scan on c1_idxtesting49a168d73f3ba5aacdfd495b931b8d187  (cost=0.00..7.40 rows=650 width=0)
 ~~END~~
 
 ~~START~~
@@ -215,9 +215,9 @@ GO
 ~~START~~
 text
 Query Text: select c1 from testing4 where c1 LIKE 'jone_'
-Bitmap Heap Scan on testing4  (cost=11.40..37.65 rows=1 width=32)
+Bitmap Heap Scan on testing4  (cost=7.40..33.65 rows=1 width=32)
   Filter: (((remove_accents_internal((c1)::text))::text ~~* 'jone_'::text COLLATE bbf_unicode_cp1_cs_as) AND (remove_accents_internal((c1)::text) >= 'jone'::nvarchar) AND (remove_accents_internal((c1)::text) < 'jone?'::nvarchar))
-  ->  Bitmap Index Scan on c1_idxtesting49a168d73f3ba5aacdfd495b931b8d187  (cost=0.00..11.40 rows=650 width=0)
+  ->  Bitmap Index Scan on c1_idxtesting49a168d73f3ba5aacdfd495b931b8d187  (cost=0.00..7.40 rows=650 width=0)
 ~~END~~
 
 ~~START~~
@@ -231,9 +231,9 @@ GO
 ~~START~~
 text
 Query Text: select c1 from testing4 where c1 LIKE '_one_'
-Bitmap Heap Scan on testing4  (cost=11.40..31.15 rows=5 width=32)
+Bitmap Heap Scan on testing4  (cost=7.40..27.15 rows=5 width=32)
   Filter: ((remove_accents_internal((c1)::text))::text ~~* '_one_'::text COLLATE bbf_unicode_cp1_cs_as)
-  ->  Bitmap Index Scan on c1_idxtesting49a168d73f3ba5aacdfd495b931b8d187  (cost=0.00..11.40 rows=650 width=0)
+  ->  Bitmap Index Scan on c1_idxtesting49a168d73f3ba5aacdfd495b931b8d187  (cost=0.00..7.40 rows=650 width=0)
 ~~END~~
 
 ~~START~~
@@ -247,9 +247,9 @@ GO
 ~~START~~
 text
 Query Text: select c1 from testing4 where c1 LIKE '%on%s'
-Bitmap Heap Scan on testing4  (cost=11.41..31.16 rows=26 width=32)
+Bitmap Heap Scan on testing4  (cost=7.41..27.16 rows=26 width=32)
   Filter: ((remove_accents_internal((c1)::text))::text ~~* '%on%s'::text COLLATE bbf_unicode_cp1_cs_as)
-  ->  Bitmap Index Scan on c1_idxtesting49a168d73f3ba5aacdfd495b931b8d187  (cost=0.00..11.40 rows=650 width=0)
+  ->  Bitmap Index Scan on c1_idxtesting49a168d73f3ba5aacdfd495b931b8d187  (cost=0.00..7.40 rows=650 width=0)
 ~~END~~
 
 ~~START~~
@@ -264,9 +264,9 @@ GO
 ~~START~~
 text
 Query Text: select c1 from testing4 where c1 LIKE 'ab%'
-Bitmap Heap Scan on testing4  (cost=11.40..37.65 rows=1 width=32)
+Bitmap Heap Scan on testing4  (cost=7.40..33.65 rows=1 width=32)
   Filter: (((remove_accents_internal((c1)::text))::text ~~* 'ab%'::text COLLATE bbf_unicode_cp1_cs_as) AND (remove_accents_internal((c1)::text) >= 'ab'::nvarchar) AND (remove_accents_internal((c1)::text) < 'ab?'::nvarchar))
-  ->  Bitmap Index Scan on c1_idxtesting49a168d73f3ba5aacdfd495b931b8d187  (cost=0.00..11.40 rows=650 width=0)
+  ->  Bitmap Index Scan on c1_idxtesting49a168d73f3ba5aacdfd495b931b8d187  (cost=0.00..7.40 rows=650 width=0)
 ~~END~~
 
 ~~START~~
@@ -279,9 +279,9 @@ GO
 ~~START~~
 text
 Query Text: select c1 from testing4 where c1 LIKE 'äb%'
-Bitmap Heap Scan on testing4  (cost=11.40..37.65 rows=1 width=32)
+Bitmap Heap Scan on testing4  (cost=7.40..33.65 rows=1 width=32)
   Filter: (((remove_accents_internal((c1)::text))::text ~~* 'ab%'::text COLLATE bbf_unicode_cp1_cs_as) AND (remove_accents_internal((c1)::text) >= 'ab'::nvarchar) AND (remove_accents_internal((c1)::text) < 'ab?'::nvarchar))
-  ->  Bitmap Index Scan on c1_idxtesting49a168d73f3ba5aacdfd495b931b8d187  (cost=0.00..11.40 rows=650 width=0)
+  ->  Bitmap Index Scan on c1_idxtesting49a168d73f3ba5aacdfd495b931b8d187  (cost=0.00..7.40 rows=650 width=0)
 ~~END~~
 
 ~~START~~
@@ -294,9 +294,9 @@ GO
 ~~START~~
 text
 Query Text: select c1 from testing4 where c1 LIKE 'ä??_'
-Bitmap Heap Scan on testing4  (cost=11.40..37.65 rows=1 width=32)
+Bitmap Heap Scan on testing4  (cost=7.40..33.65 rows=1 width=32)
   Filter: (((remove_accents_internal((c1)::text))::text ~~* 'abC_'::text COLLATE bbf_unicode_cp1_cs_as) AND (remove_accents_internal((c1)::text) >= 'abC'::nvarchar) AND (remove_accents_internal((c1)::text) < 'abC?'::nvarchar))
-  ->  Bitmap Index Scan on c1_idxtesting49a168d73f3ba5aacdfd495b931b8d187  (cost=0.00..11.40 rows=650 width=0)
+  ->  Bitmap Index Scan on c1_idxtesting49a168d73f3ba5aacdfd495b931b8d187  (cost=0.00..7.40 rows=650 width=0)
 ~~END~~
 
 ~~START~~
@@ -311,9 +311,9 @@ GO
 ~~START~~
 text
 Query Text: select c1 from testing4 where c1 NOT LIKE 'jones'
-Bitmap Heap Scan on testing4  (cost=11.56..34.56 rows=647 width=32)
+Bitmap Heap Scan on testing4  (cost=7.56..30.56 rows=647 width=32)
   Filter: ((remove_accents_internal((c1)::text) <> 'jones'::nvarchar) AND ((remove_accents_internal((c1)::text))::text !~~* 'jones'::text COLLATE bbf_unicode_cp1_cs_as))
-  ->  Bitmap Index Scan on c1_idxtesting49a168d73f3ba5aacdfd495b931b8d187  (cost=0.00..11.40 rows=650 width=0)
+  ->  Bitmap Index Scan on c1_idxtesting49a168d73f3ba5aacdfd495b931b8d187  (cost=0.00..7.40 rows=650 width=0)
 ~~END~~
 
 ~~START~~
@@ -327,9 +327,9 @@ GO
 ~~START~~
 text
 Query Text: select c1 from testing4 where c1 NOT LIKE 'jone%'
-Bitmap Heap Scan on testing4  (cost=11.56..37.81 rows=648 width=32)
+Bitmap Heap Scan on testing4  (cost=7.56..33.81 rows=648 width=32)
   Filter: (((remove_accents_internal((c1)::text))::text !~~* 'jone%'::text COLLATE bbf_unicode_cp1_cs_as) OR (remove_accents_internal((c1)::text) < 'jone'::nvarchar) OR (remove_accents_internal((c1)::text) >= 'jone?'::nvarchar))
-  ->  Bitmap Index Scan on c1_idxtesting49a168d73f3ba5aacdfd495b931b8d187  (cost=0.00..11.40 rows=650 width=0)
+  ->  Bitmap Index Scan on c1_idxtesting49a168d73f3ba5aacdfd495b931b8d187  (cost=0.00..7.40 rows=650 width=0)
 ~~END~~
 
 ~~START~~
@@ -343,9 +343,9 @@ GO
 ~~START~~
 text
 Query Text: select c1 from testing4 where c1 NOT LIKE 'ä%'
-Bitmap Heap Scan on testing4  (cost=11.49..37.74 rows=361 width=32)
+Bitmap Heap Scan on testing4  (cost=7.49..33.74 rows=361 width=32)
   Filter: (((remove_accents_internal((c1)::text))::text !~~* 'a%'::text COLLATE bbf_unicode_cp1_cs_as) OR (remove_accents_internal((c1)::text) < 'a'::nvarchar) OR (remove_accents_internal((c1)::text) >= 'a?'::nvarchar))
-  ->  Bitmap Index Scan on c1_idxtesting49a168d73f3ba5aacdfd495b931b8d187  (cost=0.00..11.40 rows=650 width=0)
+  ->  Bitmap Index Scan on c1_idxtesting49a168d73f3ba5aacdfd495b931b8d187  (cost=0.00..7.40 rows=650 width=0)
 ~~END~~
 
 ~~START~~
@@ -361,9 +361,9 @@ GO
 ~~START~~
 text
 Query Text: select c1 from testing4 where c1 LIKE '\%ones'
-Bitmap Heap Scan on testing4  (cost=11.40..37.65 rows=1 width=32)
+Bitmap Heap Scan on testing4  (cost=7.40..33.65 rows=1 width=32)
   Filter: (((remove_accents_internal((c1)::text))::text ~~* '\%ones'::text COLLATE bbf_unicode_cp1_cs_as) AND (remove_accents_internal((c1)::text) >= '\'::nvarchar) AND (remove_accents_internal((c1)::text) < '\?'::nvarchar))
-  ->  Bitmap Index Scan on c1_idxtesting49a168d73f3ba5aacdfd495b931b8d187  (cost=0.00..11.40 rows=650 width=0)
+  ->  Bitmap Index Scan on c1_idxtesting49a168d73f3ba5aacdfd495b931b8d187  (cost=0.00..7.40 rows=650 width=0)
 ~~END~~
 
 ~~START~~
@@ -377,9 +377,9 @@ GO
 ~~START~~
 text
 Query Text: select c1 from testing4 where c1 LIKE '\_ones'
-Bitmap Heap Scan on testing4  (cost=11.40..37.65 rows=1 width=32)
+Bitmap Heap Scan on testing4  (cost=7.40..33.65 rows=1 width=32)
   Filter: (((remove_accents_internal((c1)::text))::text ~~* '\_ones'::text COLLATE bbf_unicode_cp1_cs_as) AND (remove_accents_internal((c1)::text) >= '\'::nvarchar) AND (remove_accents_internal((c1)::text) < '\?'::nvarchar))
-  ->  Bitmap Index Scan on c1_idxtesting49a168d73f3ba5aacdfd495b931b8d187  (cost=0.00..11.40 rows=650 width=0)
+  ->  Bitmap Index Scan on c1_idxtesting49a168d73f3ba5aacdfd495b931b8d187  (cost=0.00..7.40 rows=650 width=0)
 ~~END~~
 
 ~~START~~
@@ -577,6 +577,7 @@ GO
 text
 Query Text: SELECT * from testing5 where c1 like NULL
 Result  (cost=0.00..0.00 rows=0 width=0)
+  Replaces: Scan on testing5
   One-Time Filter: false
 ~~END~~
 
