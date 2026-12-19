@@ -3,6 +3,39 @@
 -- add 'sys' to search path for the convenience
 SELECT set_config('search_path', 'sys, '||current_setting('search_path'), false);
 
+CREATE OR REPLACE PROCEDURE babelfish_drop_deprecated_object(object_type varchar, schema_name varchar, object_name varchar, arg_types varchar DEFAULT '') AS
+$$
+DECLARE
+    error_msg text;
+    query1 text;
+    query2 text;
+    full_object_name text;
+BEGIN
+    -- Construct full object name with argument types if provided (for aggregates)
+    IF arg_types <> '' THEN
+        full_object_name := pg_catalog.format('%s.%s(%s)', schema_name, object_name, arg_types);
+    ELSE
+        full_object_name := pg_catalog.format('%s.%s', schema_name, object_name);
+    END IF;
+
+    query1 := pg_catalog.format('alter extension babelfishpg_tsql drop %s %s', object_type, full_object_name);
+    query2 := pg_catalog.format('drop %s %s', object_type, full_object_name);
+    execute query1;
+    execute query2;
+EXCEPTION
+    when object_not_in_prerequisite_state then --if 'alter extension' statement fails
+        GET STACKED DIAGNOSTICS error_msg = MESSAGE_TEXT;
+        raise warning '%', error_msg;
+    when dependent_objects_still_exist then --if 'drop view' statement fails
+        GET STACKED DIAGNOSTICS error_msg = MESSAGE_TEXT;
+        raise warning '%', error_msg;
+    when undefined_function then --if 'Deprecated function does not exist'
+        GET STACKED DIAGNOSTICS error_msg = MESSAGE_TEXT;
+        raise warning '%', error_msg;
+end
+$$
+LANGUAGE plpgsql;
+
 -- please add your SQL here
 /*
  * Note: These SQL statements may get executed multiple times specially when some features get backpatched.
@@ -89,6 +122,103 @@ FROM sys.sp_datatype_info_helper(3::smallint, true)
 ORDER BY DATA_TYPE, AUTO_INCREMENT, MONEY, USERTYPE, TYPE_NAME;
 
 GRANT SELECT ON sys.sp_datatype_info_100_view_odbc_version_3 TO PUBLIC;
+
+-- Upgrades through 6.0.0 created sp_datatype_info[_100]_view_version_{2,3} and pointed the
+-- procedures at them, while a fresh install uses the _odbc_ views above. Point the procedures
+-- at the _odbc_ views and drop the old views.
+CREATE OR REPLACE PROCEDURE sys.sp_datatype_info(
+    "@data_type" int = 0, 
+    "@odbcver" smallint = 2)
+AS $$
+BEGIN
+    IF @odbcver = 3
+    BEGIN
+        SELECT * FROM sys.sp_datatype_info_view_odbc_version_3
+        WHERE @data_type = 0 OR DATA_TYPE = @data_type;
+    END
+    ELSE
+    BEGIN
+        SELECT * FROM sys.sp_datatype_info_view_odbc_version_2
+        WHERE @data_type = 0 OR DATA_TYPE = @data_type;
+    END
+END;
+$$
+LANGUAGE pltsql;
+
+CREATE OR REPLACE PROCEDURE sys.sp_datatype_info_100(
+    "@data_type" int = 0,
+    "@odbcver" smallint = 2)
+AS $$
+BEGIN
+    IF @odbcver = 3
+    BEGIN
+        SELECT * FROM sys.sp_datatype_info_100_view_odbc_version_3
+        WHERE @data_type = 0 OR DATA_TYPE = @data_type;
+    END
+    ELSE
+    BEGIN
+        SELECT * FROM sys.sp_datatype_info_100_view_odbc_version_2
+        WHERE @data_type = 0 OR DATA_TYPE = @data_type;
+    END
+END;
+$$
+LANGUAGE pltsql;
+
+DO $$
+DECLARE
+    exception_message text;
+BEGIN
+    ALTER VIEW sys.sp_datatype_info_view_version_2 RENAME TO sp_datatype_info_view_version_2_deprecated_in_7_0_0;
+    CALL sys.babelfish_drop_deprecated_object('view', 'sys', 'sp_datatype_info_view_version_2_deprecated_in_7_0_0');
+EXCEPTION WHEN undefined_table THEN
+    GET STACKED DIAGNOSTICS
+    exception_message = MESSAGE_TEXT;
+    RAISE WARNING '%', exception_message;
+END;
+$$;
+
+DO $$
+DECLARE
+    exception_message text;
+BEGIN
+    ALTER VIEW sys.sp_datatype_info_view_version_3 RENAME TO sp_datatype_info_view_version_3_deprecated_in_7_0_0;
+    CALL sys.babelfish_drop_deprecated_object('view', 'sys', 'sp_datatype_info_view_version_3_deprecated_in_7_0_0');
+EXCEPTION WHEN undefined_table THEN
+    GET STACKED DIAGNOSTICS
+    exception_message = MESSAGE_TEXT;
+    RAISE WARNING '%', exception_message;
+END;
+$$;
+
+DO $$
+DECLARE
+    exception_message text;
+BEGIN
+    ALTER VIEW sys.sp_datatype_info_100_view_version_2 RENAME TO sp_datatype_info_100_view_version_2_deprecated_in_7_0_0;
+    CALL sys.babelfish_drop_deprecated_object('view', 'sys', 'sp_datatype_info_100_view_version_2_deprecated_in_7_0_0');
+EXCEPTION WHEN undefined_table THEN
+    GET STACKED DIAGNOSTICS
+    exception_message = MESSAGE_TEXT;
+    RAISE WARNING '%', exception_message;
+END;
+$$;
+
+DO $$
+DECLARE
+    exception_message text;
+BEGIN
+    ALTER VIEW sys.sp_datatype_info_100_view_version_3 RENAME TO sp_datatype_info_100_view_version_3_deprecated_in_7_0_0;
+    CALL sys.babelfish_drop_deprecated_object('view', 'sys', 'sp_datatype_info_100_view_version_3_deprecated_in_7_0_0');
+EXCEPTION WHEN undefined_table THEN
+    GET STACKED DIAGNOSTICS
+    exception_message = MESSAGE_TEXT;
+    RAISE WARNING '%', exception_message;
+END;
+$$;
+
+-- Drops the temporary procedure used by the upgrade script.
+-- Please have this be one of the last statements executed in this upgrade script.
+DROP PROCEDURE sys.babelfish_drop_deprecated_object(varchar, varchar, varchar, varchar);
 
 -- After upgrade, always run analyze for all babelfish catalogs.
 CALL sys.analyze_babelfish_catalogs();
