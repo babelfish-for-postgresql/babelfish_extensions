@@ -109,6 +109,7 @@
 #include "pltsql_permissions.h"
 #include "pl_explain.h"
 #include "table_variable_mvcc.h"
+#include "tsql_for/tsql_for.h"
 
 #include "access/xact.h"
 
@@ -2731,6 +2732,9 @@ processAutoColumns(Query *wrapperQuery, Query *origQuery, Alias *wrapperRteAlias
 	HASHCTL				rteHashCtl;
 	bool				found;
 
+	/* XML AUTO table aliases, checked against the namespaces after the loop */
+	List			   *xmlAutoAliases = NIL;
+
 	/* target entry iteration variables */
 	List			   *origTargetList = origQuery->targetList;
 	StringInfoData		fullSrcPath;
@@ -3028,6 +3032,7 @@ processAutoColumns(Query *wrapperQuery, Query *origQuery, Alias *wrapperRteAlias
 		{
 			appendXmlAutoMetadataEntry(&metadataStr, outermostTargetEntry, assignedLevel,
 									   assignedAlias, matchedSrc, curVar);
+			xmlAutoAliases = lappend(xmlAutoAliases, assignedAlias);
 		}
 
 		targetIterIdx++;
@@ -3075,6 +3080,24 @@ processAutoColumns(Query *wrapperQuery, Query *origQuery, Alias *wrapperRteAlias
 				pfree(DatumGetPointer(metadataConst->constvalue));
 			metadataConst->constvalue = CStringGetTextDatum(metadataStr.data);
 			metadataConst->constisnull = false;
+
+			/* Check each table alias prefix against the namespaces in arg 9 */
+			if (list_length(agg->args) >= 9)
+			{
+				TargetEntry *nsArgTe = (TargetEntry *) list_nth(agg->args, 8);
+
+				if (IsA(nsArgTe->expr, Const) &&
+					!((Const *) nsArgTe->expr)->constisnull &&
+					((Const *) nsArgTe->expr)->consttype == TEXTOID)
+				{
+					char	   *nsDecls = TextDatumGetCString(((Const *) nsArgTe->expr)->constvalue);
+					ListCell   *aliasCell;
+
+					foreach(aliasCell, xmlAutoAliases)
+						tsql_forxml_check_auto_table_alias((char *) lfirst(aliasCell), nsDecls);
+					pfree(nsDecls);
+				}
+			}
 		}
 		else
 		{

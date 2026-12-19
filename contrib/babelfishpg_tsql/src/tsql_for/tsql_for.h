@@ -50,5 +50,6 @@ typedef enum
 
 extern void tsql_for_datetime_format(StringInfo format_output, const char *outputstr);
 extern void tsql_for_datetimeoffset_format(StringInfo format_output, const char *outputstr);
+extern void tsql_forxml_check_auto_table_alias(const char *alias, const char *ns_decls);
 
 #endif							/* TSQL_FOR_H */

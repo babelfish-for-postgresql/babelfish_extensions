@@ -171,10 +171,11 @@ PG_FUNCTION_INFO_V1(tsql_query_to_xml_sfunc);
  * A URI value may itself contain spaces, '=', or even the literal substring
  * "xmlns:xsi=", so a naive strstr() can false-match inside a URI. We instead
  * walk declaration by declaration, comparing only the declared prefix name and
- * skipping over the quoted URI value.
+ * skipping over the quoted URI value.  With ignore_case the prefix matches
+ * regardless of ASCII case.
  */
 static bool
-ns_decls_has_prefix(const char *ns_decls, const char *prefix)
+ns_decls_has_prefix(const char *ns_decls, const char *prefix, bool ignore_case)
 {
 	const char *p;
 	size_t		prefix_len;
@@ -202,7 +203,9 @@ ns_decls_has_prefix(const char *ns_decls, const char *prefix)
 
 			if (eq != NULL &&
 				(size_t) (eq - name) == prefix_len &&
-				strncmp(name, prefix, prefix_len) == 0)
+				(ignore_case ?
+				 pg_strncasecmp(name, prefix, prefix_len) == 0 :
+				 strncmp(name, prefix, prefix_len) == 0))
 				return true;
 		}
 
@@ -219,6 +222,43 @@ ns_decls_has_prefix(const char *ns_decls, const char *prefix)
 }
 
 /*
+ * Check a FOR XML AUTO table alias prefix against ns_decls, which is empty
+ * unless a namespace other than 'xml' is declared.  The parser has lowercased
+ * the alias, so the prefix match ignores case.
+ */
+void
+tsql_forxml_check_auto_table_alias(const char *alias, const char *ns_decls)
+{
+	const char *colon;
+	const char *local;
+	char	   *prefix;
+
+	if (alias == NULL || ns_decls == NULL || ns_decls[0] == '\0')
+		return;
+	colon = strchr(alias, ':');
+	if (colon == NULL || colon == alias)
+		return;
+
+	local = colon + 1;
+	prefix = pnstrdup(alias, colon - alias);
+	if (strcmp(prefix, "xml") == 0)
+	{
+		if (local[0] == '\0' || strchr(local, ':') != NULL)
+			ereport(ERROR,
+					(errcode(ERRCODE_SYNTAX_ERROR),
+					 errmsg(" name '%s' contains an invalid XML identifier as "
+							"required by FOR XML; ':'(0x003A) is the first "
+							"character at fault.", alias)));
+	}
+	else if (!ns_decls_has_prefix(ns_decls, prefix, true))
+		ereport(ERROR,
+				(errcode(ERRCODE_SYNTAX_ERROR),
+				 errmsg("XML name space prefix '%s' declaration is missing for "
+						"FOR XML table name '%s'.", prefix, alias)));
+	pfree(prefix);
+}
+
+/*
  * Returns true when ns_decls (a string built by build_xmlnamespace_context)
  * already includes a binding for the xsi prefix to the XMLSchema-instance URI.
  *
@@ -229,7 +269,7 @@ ns_decls_has_prefix(const char *ns_decls, const char *prefix)
 static bool
 ns_decls_has_xsi(const char *ns_decls)
 {
-	return ns_decls_has_prefix(ns_decls, "xsi");
+	return ns_decls_has_prefix(ns_decls, "xsi", false);
 }
 
 /*
@@ -284,6 +324,41 @@ xsi_belongs_on_element(bool xsinil, const char *ns_decls, bool ns_has_xsi, bool 
 }
 
 /*
+ * Length of the _xHHHH_ escape (4 to 6 hex digits) at p, or 0 if none.
+ */
+static int
+xml_name_escape_len(const char *p)
+{
+	int			n = 0;
+
+	if (p[0] != '_' || p[1] != 'x')
+		return 0;
+	while (n < 6 && isxdigit((unsigned char) p[2 + n]))
+		n++;
+	return (n >= 4 && p[2 + n] == '_') ? n + 3 : 0;
+}
+
+/*
+ * Find the next _x003A_ at or after p.  Other escapes are stepped over whole,
+ * so the '_x003A_' inside '_x005F_x003A_' (an escaped literal '_x003A_') is
+ * not taken for a colon.
+ */
+static const char *
+next_encoded_colon(const char *p)
+{
+	while (*p)
+	{
+		int			len;
+
+		if (strncmp(p, "_x003A_", 7) == 0)
+			return p;
+		len = xml_name_escape_len(p);
+		p += len ? len : 1;
+	}
+	return NULL;
+}
+
+/*
  * Restore colons in a column name produced from a 'prefix:local' alias.
  *
  * Aliases of the form 'prefix:local' get colon-encoded by
@@ -292,11 +367,14 @@ xsi_belongs_on_element(bool xsinil, const char *ns_decls, bool ns_has_xsi, bool 
  * whether the prefix is bound by WITH XMLNAMESPACES, so we always restore it
  * (provided there is at least one character before the encoded colon).
  *
- * When the prefix matches one declared in ns_decls, additional _xNNNN_
- * escapes within the prefix are decoded too, so a declared 'xml' prefix
+ * When the prefix matches one declared in ns_decls, or is 'xml', additional
+ * _xNNNN_ escapes within the prefix are decoded too, so the 'xml' prefix
  * (encoded by PG as '_x0078_ml') comes back as 'xml'.  Undeclared prefixes
  * keep their raw encoded form, matching T-SQL which preserves whatever the
  * alias encoded to.
+ *
+ * An 'xml:' name is written as given; T-SQL's further 'xml:' in RAW and AUTO
+ * ('xml:xml:lang') is not namespace-well-formed.
  *
  * Returns the input pointer when no rewrite is needed (no '_x003A_' or empty
  * prefix portion); otherwise returns a freshly palloc'd string.
@@ -304,7 +382,6 @@ xsi_belongs_on_element(bool xsinil, const char *ns_decls, bool ns_has_xsi, bool 
 static char *
 restore_xml_prefix_colon(char *colname, const char *ns_decls)
 {
-	const char *enc = "_x003A_";
 	const size_t enc_len = 7;
 	char       *first;
 	StringInfoData decoded_prefix;
@@ -317,7 +394,7 @@ restore_xml_prefix_colon(char *colname, const char *ns_decls)
 	if (colname == NULL)
 		return colname;
 
-	first = strstr(colname, enc);
+	first = (char *) next_encoded_colon(colname);
 	if (first == NULL)
 		return colname;
 
@@ -361,9 +438,12 @@ restore_xml_prefix_colon(char *colname, const char *ns_decls)
 		}
 	}
 
-	if (ns_decls != NULL && ns_decls[0] != '\0')
+	/* 'xml' is always bound */
+	if (strcmp(decoded_prefix.data, "xml") == 0)
+		prefix_declared = true;
+	else if (ns_decls != NULL && ns_decls[0] != '\0')
 	{
-		prefix_declared = ns_decls_has_prefix(ns_decls, decoded_prefix.data);
+		prefix_declared = ns_decls_has_prefix(ns_decls, decoded_prefix.data, false);
 	}
 
 	/*
@@ -382,13 +462,16 @@ restore_xml_prefix_colon(char *colname, const char *ns_decls)
 	read = first + enc_len;
 	while (*read)
 	{
-		if (strncmp(read, enc, enc_len) == 0)
+		const char *next = next_encoded_colon(read);
+
+		if (next == NULL)
 		{
-			appendStringInfoChar(&result, ':');
-			read += enc_len;
+			appendStringInfoString(&result, read);
+			break;
 		}
-		else
-			appendStringInfoChar(&result, *read++);
+		appendBinaryStringInfo(&result, read, next - read);
+		appendStringInfoChar(&result, ':');
+		read = next + enc_len;
 	}
 
 	return result.data;
