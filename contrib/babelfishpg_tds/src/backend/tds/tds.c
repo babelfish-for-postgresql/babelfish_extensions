@@ -21,6 +21,7 @@
 
 #include "access/printtup.h"
 #include "access/xact.h"
+#include "src/applock.h"
 #include "src/include/tds_int.h"
 #include "src/include/tds_secure.h"
 #include "src/include/tds_instr.h"
@@ -194,6 +195,17 @@ static shmem_request_hook_type prev_shmem_request_hook = NULL;
 static Size tds_memsize(void);
 static void tds_shmem_request(void);
 
+static void tds_applock_shmem_request(void *arg);
+static void tds_applock_shmem_init(void *arg);
+
+/* Applock shared hash created at startup; published to tsql via rendezvous. */
+static HTAB *tds_applock_hash = NULL;
+
+static const ShmemCallbacks tds_applock_shmem_callbacks = {
+	.request_fn = tds_applock_shmem_request,
+	.init_fn = tds_applock_shmem_init,
+};
+
 /* Shmem init interfaces */
 static void tds_status_shmem_startup(void);
 static void tds_stats_shmem_shutdown(int code, Datum arg);
@@ -233,6 +245,8 @@ _PG_init(void)
 
 	prev_shmem_request_hook = shmem_request_hook;
 	shmem_request_hook = tds_shmem_request;
+
+	RegisterShmemCallbacks(&tds_applock_shmem_callbacks);
 
 	/* Install our object_access_hook into the chain */
 	next_object_access_hook = object_access_hook;
@@ -331,6 +345,27 @@ tds_shmem_request(void)
 	RequestAddinShmemSpace(tds_memsize());
 	if (tds_enable_antlr_batch_parse_cache)
 		RequestNamedLWLockTranche(ANTLR_BATCH_PARSE_CACHE_LWLOCK_TRANCHE, 1);
+}
+
+static void
+tds_applock_shmem_request(void *arg)
+{
+	/* cppcheck-suppress syntaxError */
+	ShmemRequestHash(.name = APPLOCK_HASH_NAME,
+					 .nelems = APPLOCK_HASH_NELEMS,
+					 .hash_info.keysize = sizeof(int64),
+					 .hash_info.entrysize = sizeof(AppLockCacheEnt),
+					 .hash_flags = HASH_ELEM | HASH_BLOBS,
+					 .ptr = &tds_applock_hash);
+}
+
+static void
+tds_applock_shmem_init(void *arg)
+{
+	HTAB	  **applock_hash_rv;
+
+	applock_hash_rv = (HTAB **) find_rendezvous_variable(APPLOCK_HASH_RENDEZVOUS);
+	*applock_hash_rv = tds_applock_hash;
 }
 
 /*

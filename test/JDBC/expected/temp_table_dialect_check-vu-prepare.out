@@ -38,7 +38,7 @@ GO
 ~~START~~
 text#!#text
 <NULL>#!#<NULL>
-pglz#!#pglz
+lz4#!#lz4
 ~~END~~
 
 -- terminate-tsql-conn

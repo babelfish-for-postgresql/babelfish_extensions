@@ -1663,15 +1663,15 @@ GO
 ~~START~~
 text
 Query Text: SELECT a FROM test_db_collation_vu_prepare_db121_columns ORDER BY a
-Gather  (cost=0.14..12.27 rows=9 width=8)
+Gather  (cost=0.14..8.27 rows=9 width=8)
   Workers Planned: 1
   Single Copy: true
-  ->  Index Only Scan using test_db_idx7test_db_collation_vdf57299c5d8d3338614dbfb1e48fc574 on test_db_collation_vu_prepare_db121_columns  (cost=0.14..12.27 rows=9 width=8)
+  ->  Index Only Scan using test_db_idx7test_db_collation_vdf57299c5d8d3338614dbfb1e48fc574 on test_db_collation_vu_prepare_db121_columns  (cost=0.14..8.27 rows=9 width=8)
 ~~END~~
 
 ~~START~~
 text
-Babelfish T-SQL Batch Parsing Time: 0.382 ms
+Babelfish T-SQL Batch Parsing Time: 0.240 ms
 ~~END~~
 
 
@@ -1681,15 +1681,15 @@ GO
 ~~START~~
 text
 Query Text: SELECT b FROM test_db_collation_vu_prepare_db121_columns ORDER BY b
-Gather  (cost=0.14..12.27 rows=9 width=2)
+Gather  (cost=0.14..8.27 rows=9 width=2)
   Workers Planned: 1
   Single Copy: true
-  ->  Index Only Scan using test_db_idx2test_db_collation_vcdbea9e4134a0c2a226849d9903f40cb on test_db_collation_vu_prepare_db121_columns  (cost=0.14..12.27 rows=9 width=2)
+  ->  Index Only Scan using test_db_idx2test_db_collation_vcdbea9e4134a0c2a226849d9903f40cb on test_db_collation_vu_prepare_db121_columns  (cost=0.14..8.27 rows=9 width=2)
 ~~END~~
 
 ~~START~~
 text
-Babelfish T-SQL Batch Parsing Time: 0.232 ms
+Babelfish T-SQL Batch Parsing Time: 0.096 ms
 ~~END~~
 
 
@@ -1699,15 +1699,15 @@ GO
 ~~START~~
 text
 Query Text: SELECT c FROM test_db_collation_vu_prepare_db121_columns ORDER BY c
-Gather  (cost=0.14..12.27 rows=9 width=8)
+Gather  (cost=0.14..8.27 rows=9 width=8)
   Workers Planned: 1
   Single Copy: true
-  ->  Index Only Scan using test_db_idx3test_db_collation_vfdc9e950ab834cd6256505337531c252 on test_db_collation_vu_prepare_db121_columns  (cost=0.14..12.27 rows=9 width=8)
+  ->  Index Only Scan using test_db_idx3test_db_collation_vfdc9e950ab834cd6256505337531c252 on test_db_collation_vu_prepare_db121_columns  (cost=0.14..8.27 rows=9 width=8)
 ~~END~~
 
 ~~START~~
 text
-Babelfish T-SQL Batch Parsing Time: 0.223 ms
+Babelfish T-SQL Batch Parsing Time: 0.064 ms
 ~~END~~
 
 
@@ -1717,15 +1717,15 @@ GO
 ~~START~~
 text
 Query Text: SELECT a, b FROM test_db_collation_vu_prepare_db121_columns ORDER BY a
-Gather  (cost=0.14..12.27 rows=9 width=10)
+Gather  (cost=0.14..8.27 rows=9 width=10)
   Workers Planned: 1
   Single Copy: true
-  ->  Index Only Scan using test_db_idx7test_db_collation_vdf57299c5d8d3338614dbfb1e48fc574 on test_db_collation_vu_prepare_db121_columns  (cost=0.14..12.27 rows=9 width=10)
+  ->  Index Only Scan using test_db_idx7test_db_collation_vdf57299c5d8d3338614dbfb1e48fc574 on test_db_collation_vu_prepare_db121_columns  (cost=0.14..8.27 rows=9 width=10)
 ~~END~~
 
 ~~START~~
 text
-Babelfish T-SQL Batch Parsing Time: 0.262 ms
+Babelfish T-SQL Batch Parsing Time: 0.071 ms
 ~~END~~
 
 
@@ -1735,15 +1735,15 @@ GO
 ~~START~~
 text
 Query Text: SELECT a, d FROM test_db_collation_vu_prepare_db121_columns ORDER BY a
-Gather  (cost=0.14..12.27 rows=9 width=22)
+Gather  (cost=0.14..8.27 rows=9 width=22)
   Workers Planned: 1
   Single Copy: true
-  ->  Index Scan using test_db_idx7test_db_collation_vdf57299c5d8d3338614dbfb1e48fc574 on test_db_collation_vu_prepare_db121_columns  (cost=0.14..12.27 rows=9 width=22)
+  ->  Index Scan using test_db_idx7test_db_collation_vdf57299c5d8d3338614dbfb1e48fc574 on test_db_collation_vu_prepare_db121_columns  (cost=0.14..8.27 rows=9 width=22)
 ~~END~~
 
 ~~START~~
 text
-Babelfish T-SQL Batch Parsing Time: 70.845 ms
+Babelfish T-SQL Batch Parsing Time: 0.092 ms
 ~~END~~
 
 
@@ -1752,17 +1752,16 @@ GO
 ~~START~~
 text
 Query Text: SELECT d FROM test_db_collation_vu_prepare_db121_columns ORDER BY d
-Gather  (cost=12.41..12.44 rows=9 width=14)
+Gather Merge  (cost=8.30..8.37 rows=8 width=14)
   Workers Planned: 1
-  Single Copy: true
-  ->  Sort  (cost=12.41..12.44 rows=9 width=14)
+  ->  Sort  (cost=8.29..8.30 rows=5 width=14)
         Sort Key: d NULLS FIRST
-        ->  Index Only Scan using test_db_idx5test_db_collation_v146bb3e26277fc38bca661e10ef1ae1b on test_db_collation_vu_prepare_db121_columns  (cost=0.14..12.27 rows=9 width=14)
+        ->  Parallel Index Only Scan using test_db_idx5test_db_collation_v146bb3e26277fc38bca661e10ef1ae1b on test_db_collation_vu_prepare_db121_columns  (cost=0.14..8.23 rows=5 width=14)
 ~~END~~
 
 ~~START~~
 text
-Babelfish T-SQL Batch Parsing Time: 11.953 ms
+Babelfish T-SQL Batch Parsing Time: 2.266 ms
 ~~END~~
 
 
@@ -1772,15 +1771,15 @@ GO
 ~~START~~
 text
 Query Text: SELECT b FROM test_db_collation_vu_prepare_db121_computed_columns ORDER BY b
-Gather  (cost=0.13..12.19 rows=4 width=9)
+Gather  (cost=0.13..8.19 rows=4 width=9)
   Workers Planned: 1
   Single Copy: true
-  ->  Index Only Scan using test_db_idx6test_db_collation_v21c2afe5b4ac1ecc3dfb725647b8c693 on test_db_collation_vu_prepare_db121_computed_columns  (cost=0.13..12.19 rows=4 width=9)
+  ->  Index Only Scan using test_db_idx6test_db_collation_v21c2afe5b4ac1ecc3dfb725647b8c693 on test_db_collation_vu_prepare_db121_computed_columns  (cost=0.13..8.19 rows=4 width=9)
 ~~END~~
 
 ~~START~~
 text
-Babelfish T-SQL Batch Parsing Time: 0.167 ms
+Babelfish T-SQL Batch Parsing Time: 0.063 ms
 ~~END~~
 
 
@@ -1790,15 +1789,15 @@ GO
 ~~START~~
 text
 Query Text: SELECT a, b, c FROM test_db_collation_vu_prepare_db121_columns ORDER BY a
-Gather  (cost=0.14..12.27 rows=9 width=18)
+Gather  (cost=0.14..8.27 rows=9 width=18)
   Workers Planned: 1
   Single Copy: true
-  ->  Index Only Scan using test_db_idx7test_db_collation_vdf57299c5d8d3338614dbfb1e48fc574 on test_db_collation_vu_prepare_db121_columns  (cost=0.14..12.27 rows=9 width=18)
+  ->  Index Only Scan using test_db_idx7test_db_collation_vdf57299c5d8d3338614dbfb1e48fc574 on test_db_collation_vu_prepare_db121_columns  (cost=0.14..8.27 rows=9 width=18)
 ~~END~~
 
 ~~START~~
 text
-Babelfish T-SQL Batch Parsing Time: 0.192 ms
+Babelfish T-SQL Batch Parsing Time: 0.073 ms
 ~~END~~
 
 
@@ -1808,17 +1807,16 @@ GO
 ~~START~~
 text
 Query Text: SELECT d FROM test_db_collation_vu_prepare_db121_columns ORDER BY d
-Gather  (cost=12.41..12.44 rows=9 width=14)
+Gather Merge  (cost=8.30..8.37 rows=8 width=14)
   Workers Planned: 1
-  Single Copy: true
-  ->  Sort  (cost=12.41..12.44 rows=9 width=14)
+  ->  Sort  (cost=8.29..8.30 rows=5 width=14)
         Sort Key: d NULLS FIRST
-        ->  Index Only Scan using test_db_idx5test_db_collation_v146bb3e26277fc38bca661e10ef1ae1b on test_db_collation_vu_prepare_db121_columns  (cost=0.14..12.27 rows=9 width=14)
+        ->  Parallel Index Only Scan using test_db_idx5test_db_collation_v146bb3e26277fc38bca661e10ef1ae1b on test_db_collation_vu_prepare_db121_columns  (cost=0.14..8.23 rows=5 width=14)
 ~~END~~
 
 ~~START~~
 text
-Babelfish T-SQL Batch Parsing Time: 0.154 ms
+Babelfish T-SQL Batch Parsing Time: 0.060 ms
 ~~END~~
 
 

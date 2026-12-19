@@ -484,7 +484,7 @@ Gather (actual rows=2.00 loops=1)
   Single Copy: true
   ->  Index Scan using idxvector_table7f9bec28bc8902d45d905788d7aa59a1 on vector_table (actual rows=2.00 loops=1)
         Order By: (val <=> '[3,3,3]'::vector)
-        Index Searches: 0
+        Index Searches: 1
 ~~END~~
 
 
@@ -505,7 +505,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Aggregate (actual rows=1.00 loops=1)
         ->  Index Scan using idxvector_table7f9bec28bc8902d45d905788d7aa59a1 on vector_table (actual rows=2.00 loops=1)
               Order By: (val <=> '[0,0,0]'::vector)
-              Index Searches: 0
+              Index Searches: 1
 ~~END~~
 
 SELECT COUNT(*) FROM (SELECT * FROM vector_table ORDER BY val <=> (SELECT CAST(NULL as vector))) t2;
@@ -524,9 +524,9 @@ Gather (actual rows=1.00 loops=1)
   Single Copy: true
   ->  Aggregate (actual rows=1.00 loops=1)
         ->  Index Scan using idxvector_table7f9bec28bc8902d45d905788d7aa59a1 on vector_table (actual rows=2.00 loops=1)
-              Order By: (val <=> (InitPlan 1).col1)
-              Index Searches: 0
-              InitPlan 1
+              Order By: (val <=> (InitPlan expr_1).col1)
+              Index Searches: 1
+              InitPlan expr_1
                 ->  Result (actual rows=1.00 loops=1)
 ~~END~~
 
@@ -585,7 +585,7 @@ Gather (actual rows=3.00 loops=1)
   Single Copy: true
   ->  Index Scan using idxvector_table7f9bec28bc8902d45d905788d7aa59a1 on vector_table (actual rows=3.00 loops=1)
         Order By: (val <#> '[3,3,3]'::vector)
-        Index Searches: 0
+        Index Searches: 1
 ~~END~~
 
 
@@ -606,7 +606,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Aggregate (actual rows=1.00 loops=1)
         ->  Index Scan using idxvector_table7f9bec28bc8902d45d905788d7aa59a1 on vector_table (actual rows=3.00 loops=1)
               Order By: (val <#> '[0,0,0]'::vector)
-              Index Searches: 0
+              Index Searches: 1
 ~~END~~
 
 SELECT COUNT(*) FROM (SELECT * FROM vector_table ORDER BY val <#> (SELECT CAST(NULL as vector))) t2;
@@ -625,9 +625,9 @@ Gather (actual rows=1.00 loops=1)
   Single Copy: true
   ->  Aggregate (actual rows=1.00 loops=1)
         ->  Index Scan using idxvector_table7f9bec28bc8902d45d905788d7aa59a1 on vector_table (actual rows=3.00 loops=1)
-              Order By: (val <#> (InitPlan 1).col1)
-              Index Searches: 0
-              InitPlan 1
+              Order By: (val <#> (InitPlan expr_1).col1)
+              Index Searches: 1
+              InitPlan expr_1
                 ->  Result (actual rows=1.00 loops=1)
 ~~END~~
 
@@ -686,7 +686,7 @@ Gather (actual rows=3.00 loops=1)
   Single Copy: true
   ->  Index Scan using idxvector_table7f9bec28bc8902d45d905788d7aa59a1 on vector_table (actual rows=3.00 loops=1)
         Order By: (val <-> '[3,3,3]'::vector)
-        Index Searches: 0
+        Index Searches: 1
 ~~END~~
 
 
@@ -707,7 +707,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Aggregate (actual rows=1.00 loops=1)
         ->  Index Scan using idxvector_table7f9bec28bc8902d45d905788d7aa59a1 on vector_table (actual rows=3.00 loops=1)
               Order By: (val <-> '[0,0,0]'::vector)
-              Index Searches: 0
+              Index Searches: 1
 ~~END~~
 
 SELECT COUNT(*) FROM (SELECT * FROM vector_table ORDER BY val <-> (SELECT CAST(NULL as vector))) t2;
@@ -726,9 +726,9 @@ Gather (actual rows=1.00 loops=1)
   Single Copy: true
   ->  Aggregate (actual rows=1.00 loops=1)
         ->  Index Scan using idxvector_table7f9bec28bc8902d45d905788d7aa59a1 on vector_table (actual rows=3.00 loops=1)
-              Order By: (val <-> (InitPlan 1).col1)
-              Index Searches: 0
-              InitPlan 1
+              Order By: (val <-> (InitPlan expr_1).col1)
+              Index Searches: 1
+              InitPlan expr_1
                 ->  Result (actual rows=1.00 loops=1)
 ~~END~~
 
@@ -860,7 +860,7 @@ Gather (actual rows=3.00 loops=1)
   Single Copy: true
   ->  Index Scan using idxvector_table7f9bec28bc8902d45d905788d7aa59a1 on vector_table (actual rows=3.00 loops=1)
         Order By: (val <=> '[3,3,3]'::vector)
-        Index Searches: 0
+        Index Searches: 1
 ~~END~~
 
 
@@ -881,7 +881,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Aggregate (actual rows=1.00 loops=1)
         ->  Index Scan using idxvector_table7f9bec28bc8902d45d905788d7aa59a1 on vector_table (actual rows=3.00 loops=1)
               Order By: (val <=> '[0,0,0]'::vector)
-              Index Searches: 0
+              Index Searches: 1
 ~~END~~
 
 
@@ -901,9 +901,9 @@ Gather (actual rows=1.00 loops=1)
   Single Copy: true
   ->  Aggregate (actual rows=1.00 loops=1)
         ->  Index Scan using idxvector_table7f9bec28bc8902d45d905788d7aa59a1 on vector_table (actual rows=3.00 loops=1)
-              Order By: (val <=> (InitPlan 1).col1)
-              Index Searches: 0
-              InitPlan 1
+              Order By: (val <=> (InitPlan expr_1).col1)
+              Index Searches: 1
+              InitPlan expr_1
                 ->  Result (actual rows=1.00 loops=1)
 ~~END~~
 
@@ -968,7 +968,7 @@ Gather (actual rows=4.00 loops=1)
   Single Copy: true
   ->  Index Scan using idx2vector_table8408d573e4ed8cfc5bc30f15b5393f14 on vector_table (actual rows=4.00 loops=1)
         Order By: (val <#> '[3,3,3]'::vector)
-        Index Searches: 0
+        Index Searches: 1
 ~~END~~
 
 
@@ -989,7 +989,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Aggregate (actual rows=1.00 loops=1)
         ->  Index Scan using idx2vector_table8408d573e4ed8cfc5bc30f15b5393f14 on vector_table (actual rows=4.00 loops=1)
               Order By: (val <#> '[0,0,0]'::vector)
-              Index Searches: 0
+              Index Searches: 1
 ~~END~~
 
 
@@ -1009,9 +1009,9 @@ Gather (actual rows=1.00 loops=1)
   Single Copy: true
   ->  Aggregate (actual rows=1.00 loops=1)
         ->  Index Scan using idx2vector_table8408d573e4ed8cfc5bc30f15b5393f14 on vector_table (actual rows=4.00 loops=1)
-              Order By: (val <#> (InitPlan 1).col1)
-              Index Searches: 0
-              InitPlan 1
+              Order By: (val <#> (InitPlan expr_1).col1)
+              Index Searches: 1
+              InitPlan expr_1
                 ->  Result (actual rows=1.00 loops=1)
 ~~END~~
 
@@ -1076,7 +1076,7 @@ Gather (actual rows=4.00 loops=1)
   Single Copy: true
   ->  Index Scan using idxvector_table7f9bec28bc8902d45d905788d7aa59a1 on vector_table (actual rows=4.00 loops=1)
         Order By: (val <-> '[3,3,3]'::vector)
-        Index Searches: 0
+        Index Searches: 1
 ~~END~~
 
 
@@ -1097,7 +1097,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Aggregate (actual rows=1.00 loops=1)
         ->  Index Scan using idxvector_table7f9bec28bc8902d45d905788d7aa59a1 on vector_table (actual rows=4.00 loops=1)
               Order By: (val <-> '[0,0,0]'::vector)
-              Index Searches: 0
+              Index Searches: 1
 ~~END~~
 
 
@@ -1117,9 +1117,9 @@ Gather (actual rows=1.00 loops=1)
   Single Copy: true
   ->  Aggregate (actual rows=1.00 loops=1)
         ->  Index Scan using idxvector_table7f9bec28bc8902d45d905788d7aa59a1 on vector_table (actual rows=4.00 loops=1)
-              Order By: (val <-> (InitPlan 1).col1)
-              Index Searches: 0
-              InitPlan 1
+              Order By: (val <-> (InitPlan expr_1).col1)
+              Index Searches: 1
+              InitPlan expr_1
                 ->  Result (actual rows=1.00 loops=1)
 ~~END~~
 
@@ -1399,7 +1399,7 @@ Gather (actual rows=0.00 loops=1)
   Single Copy: true
   ->  Index Scan using idxvector_table17f9bec28bc8902d45d905788d7aa59a1 on vector_table1 (actual rows=0.00 loops=1)
         Order By: (val <=> '[3,3,3]'::vector)
-        Index Searches: 0
+        Index Searches: 1
 ~~END~~
 
 
@@ -2200,7 +2200,7 @@ Gather (actual rows=2.00 loops=1)
   Single Copy: true
   ->  Index Scan using idxvector_table7f9bec28bc8902d45d905788d7aa59a1 on vector_table (actual rows=2.00 loops=1)
         Order By: (val <=> '[3,3,3]'::vector)
-        Index Searches: 0
+        Index Searches: 1
 ~~END~~
 
 
@@ -2221,7 +2221,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Aggregate (actual rows=1.00 loops=1)
         ->  Index Scan using idxvector_table7f9bec28bc8902d45d905788d7aa59a1 on vector_table (actual rows=2.00 loops=1)
               Order By: (val <=> '[0,0,0]'::vector)
-              Index Searches: 0
+              Index Searches: 1
 ~~END~~
 
 SELECT COUNT(*) FROM (SELECT * FROM vector_table ORDER BY val <=> (SELECT CAST(NULL as vector))) t2;
@@ -2240,9 +2240,9 @@ Gather (actual rows=1.00 loops=1)
   Single Copy: true
   ->  Aggregate (actual rows=1.00 loops=1)
         ->  Index Scan using idxvector_table7f9bec28bc8902d45d905788d7aa59a1 on vector_table (actual rows=2.00 loops=1)
-              Order By: (val <=> (InitPlan 1).col1)
-              Index Searches: 0
-              InitPlan 1
+              Order By: (val <=> (InitPlan expr_1).col1)
+              Index Searches: 1
+              InitPlan expr_1
                 ->  Result (actual rows=1.00 loops=1)
 ~~END~~
 
@@ -2301,7 +2301,7 @@ Gather (actual rows=3.00 loops=1)
   Single Copy: true
   ->  Index Scan using idxvector_table7f9bec28bc8902d45d905788d7aa59a1 on vector_table (actual rows=3.00 loops=1)
         Order By: (val <#> '[3,3,3]'::vector)
-        Index Searches: 0
+        Index Searches: 1
 ~~END~~
 
 
@@ -2322,7 +2322,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Aggregate (actual rows=1.00 loops=1)
         ->  Index Scan using idxvector_table7f9bec28bc8902d45d905788d7aa59a1 on vector_table (actual rows=3.00 loops=1)
               Order By: (val <#> '[0,0,0]'::vector)
-              Index Searches: 0
+              Index Searches: 1
 ~~END~~
 
 SELECT COUNT(*) FROM (SELECT * FROM vector_table ORDER BY val <#> (SELECT CAST(NULL as vector))) t2;
@@ -2341,9 +2341,9 @@ Gather (actual rows=1.00 loops=1)
   Single Copy: true
   ->  Aggregate (actual rows=1.00 loops=1)
         ->  Index Scan using idxvector_table7f9bec28bc8902d45d905788d7aa59a1 on vector_table (actual rows=3.00 loops=1)
-              Order By: (val <#> (InitPlan 1).col1)
-              Index Searches: 0
-              InitPlan 1
+              Order By: (val <#> (InitPlan expr_1).col1)
+              Index Searches: 1
+              InitPlan expr_1
                 ->  Result (actual rows=1.00 loops=1)
 ~~END~~
 
@@ -2402,7 +2402,7 @@ Gather (actual rows=3.00 loops=1)
   Single Copy: true
   ->  Index Scan using idxvector_table7f9bec28bc8902d45d905788d7aa59a1 on vector_table (actual rows=3.00 loops=1)
         Order By: (val <-> '[3,3,3]'::vector)
-        Index Searches: 0
+        Index Searches: 1
 ~~END~~
 
 
@@ -2423,7 +2423,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Aggregate (actual rows=1.00 loops=1)
         ->  Index Scan using idxvector_table7f9bec28bc8902d45d905788d7aa59a1 on vector_table (actual rows=3.00 loops=1)
               Order By: (val <-> '[0,0,0]'::vector)
-              Index Searches: 0
+              Index Searches: 1
 ~~END~~
 
 SELECT COUNT(*) FROM (SELECT * FROM vector_table ORDER BY val <-> (SELECT CAST(NULL as vector))) t2;
@@ -2442,9 +2442,9 @@ Gather (actual rows=1.00 loops=1)
   Single Copy: true
   ->  Aggregate (actual rows=1.00 loops=1)
         ->  Index Scan using idxvector_table7f9bec28bc8902d45d905788d7aa59a1 on vector_table (actual rows=3.00 loops=1)
-              Order By: (val <-> (InitPlan 1).col1)
-              Index Searches: 0
-              InitPlan 1
+              Order By: (val <-> (InitPlan expr_1).col1)
+              Index Searches: 1
+              InitPlan expr_1
                 ->  Result (actual rows=1.00 loops=1)
 ~~END~~
 
@@ -2576,7 +2576,7 @@ Gather (actual rows=3.00 loops=1)
   Single Copy: true
   ->  Index Scan using idxvector_table7f9bec28bc8902d45d905788d7aa59a1 on vector_table (actual rows=3.00 loops=1)
         Order By: (val <=> '[3,3,3]'::vector)
-        Index Searches: 0
+        Index Searches: 1
 ~~END~~
 
 
@@ -2597,7 +2597,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Aggregate (actual rows=1.00 loops=1)
         ->  Index Scan using idxvector_table7f9bec28bc8902d45d905788d7aa59a1 on vector_table (actual rows=3.00 loops=1)
               Order By: (val <=> '[0,0,0]'::vector)
-              Index Searches: 0
+              Index Searches: 1
 ~~END~~
 
 
@@ -2617,9 +2617,9 @@ Gather (actual rows=1.00 loops=1)
   Single Copy: true
   ->  Aggregate (actual rows=1.00 loops=1)
         ->  Index Scan using idxvector_table7f9bec28bc8902d45d905788d7aa59a1 on vector_table (actual rows=3.00 loops=1)
-              Order By: (val <=> (InitPlan 1).col1)
-              Index Searches: 0
-              InitPlan 1
+              Order By: (val <=> (InitPlan expr_1).col1)
+              Index Searches: 1
+              InitPlan expr_1
                 ->  Result (actual rows=1.00 loops=1)
 ~~END~~
 
@@ -2684,7 +2684,7 @@ Gather (actual rows=4.00 loops=1)
   Single Copy: true
   ->  Index Scan using idx2vector_table8408d573e4ed8cfc5bc30f15b5393f14 on vector_table (actual rows=4.00 loops=1)
         Order By: (val <#> '[3,3,3]'::vector)
-        Index Searches: 0
+        Index Searches: 1
 ~~END~~
 
 
@@ -2705,7 +2705,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Aggregate (actual rows=1.00 loops=1)
         ->  Index Scan using idx2vector_table8408d573e4ed8cfc5bc30f15b5393f14 on vector_table (actual rows=4.00 loops=1)
               Order By: (val <#> '[0,0,0]'::vector)
-              Index Searches: 0
+              Index Searches: 1
 ~~END~~
 
 
@@ -2725,9 +2725,9 @@ Gather (actual rows=1.00 loops=1)
   Single Copy: true
   ->  Aggregate (actual rows=1.00 loops=1)
         ->  Index Scan using idx2vector_table8408d573e4ed8cfc5bc30f15b5393f14 on vector_table (actual rows=4.00 loops=1)
-              Order By: (val <#> (InitPlan 1).col1)
-              Index Searches: 0
-              InitPlan 1
+              Order By: (val <#> (InitPlan expr_1).col1)
+              Index Searches: 1
+              InitPlan expr_1
                 ->  Result (actual rows=1.00 loops=1)
 ~~END~~
 
@@ -2792,7 +2792,7 @@ Gather (actual rows=4.00 loops=1)
   Single Copy: true
   ->  Index Scan using idxvector_table7f9bec28bc8902d45d905788d7aa59a1 on vector_table (actual rows=4.00 loops=1)
         Order By: (val <-> '[3,3,3]'::vector)
-        Index Searches: 0
+        Index Searches: 1
 ~~END~~
 
 
@@ -2813,7 +2813,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Aggregate (actual rows=1.00 loops=1)
         ->  Index Scan using idxvector_table7f9bec28bc8902d45d905788d7aa59a1 on vector_table (actual rows=4.00 loops=1)
               Order By: (val <-> '[0,0,0]'::vector)
-              Index Searches: 0
+              Index Searches: 1
 ~~END~~
 
 
@@ -2833,9 +2833,9 @@ Gather (actual rows=1.00 loops=1)
   Single Copy: true
   ->  Aggregate (actual rows=1.00 loops=1)
         ->  Index Scan using idxvector_table7f9bec28bc8902d45d905788d7aa59a1 on vector_table (actual rows=4.00 loops=1)
-              Order By: (val <-> (InitPlan 1).col1)
-              Index Searches: 0
-              InitPlan 1
+              Order By: (val <-> (InitPlan expr_1).col1)
+              Index Searches: 1
+              InitPlan expr_1
                 ->  Result (actual rows=1.00 loops=1)
 ~~END~~
 
@@ -3115,7 +3115,7 @@ Gather (actual rows=0.00 loops=1)
   Single Copy: true
   ->  Index Scan using idxvector_table17f9bec28bc8902d45d905788d7aa59a1 on vector_table1 (actual rows=0.00 loops=1)
         Order By: (val <=> '[3,3,3]'::vector)
-        Index Searches: 0
+        Index Searches: 1
 ~~END~~
 
 

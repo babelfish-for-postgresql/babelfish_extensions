@@ -33,7 +33,7 @@ GO
 ~~ERROR (Code: 0)~~
 
 ~~ERROR (Message: ERROR: function isnull(numeric, integer) does not exist
-  Hint: No function matches the given name and argument types. You might need to add explicit type casts.
+  Detail: A function of that name exists, but it is not in the search_path.
   Position: 26
     Server SQLState: 42883)~~
 

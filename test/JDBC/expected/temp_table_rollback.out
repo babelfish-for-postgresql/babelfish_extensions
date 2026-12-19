@@ -328,9 +328,9 @@ GO
 
 CREATE INDEX a_idx on #temptable(a);
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 1946)~~
 
-~~ERROR (Message: index row requires 10328 bytes, maximum size is 8191)~~
+~~ERROR (Message: index row size 3560 exceeds btree version 4 maximum 2704 for index "a_idx#temptable45b8628b1d77c5c2ac9bce8e3830c89c")~~
 
 DROP TABLE #temptable; -- this previously would fail with a cache lookup failed error due to incorrect rollback of index
 GO
@@ -343,9 +343,9 @@ GO
 
 CREATE INDEX #a_idx on #temptable(a);
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 1946)~~
 
-~~ERROR (Message: index row requires 10328 bytes, maximum size is 8191)~~
+~~ERROR (Message: index row size 3560 exceeds btree version 4 maximum 2704 for index "#a_idx#temptable6c13da9f8634fb9947a26c65204209c8")~~
 
 DROP TABLE #temptable;
 GO
@@ -360,9 +360,9 @@ BEGIN TRAN
 	CREATE INDEX a_idx on #temptable(a);
 COMMIT TRAN
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 1946)~~
 
-~~ERROR (Message: index row requires 10328 bytes, maximum size is 8191)~~
+~~ERROR (Message: index row size 3560 exceeds btree version 4 maximum 2704 for index "a_idx#temptable45b8628b1d77c5c2ac9bce8e3830c89c")~~
 
 SELECT COUNT(*) FROM #temptable; -- this should return the result
 GO

@@ -114,12 +114,13 @@ Query Text: SELECT MAX(char_col) FROM TestDatatypeAggSort_tbl WHERE varchar_col 
 Gather
   Workers Planned: 1
   Single Copy: true
-  InitPlan 1
+  InitPlan minmax_2
     ->  Limit
           ->  Index Scan Backward using testdatatypeaggsort_char_idxtesfbaa28928b545e2adef99cfdad96bca2 on testdatatypeaggsort_tbl
                 Index Cond: (char_col IS NOT NULL)
                 Filter: (varchar_col <= 'xxx'::"varchar")
   ->  Result
+        Replaces: MinMaxAggregate
 ~~END~~
 
 ~~START~~
@@ -135,12 +136,13 @@ Query Text: SELECT MIN(char_col) FROM TestDatatypeAggSort_tbl WHERE varchar_col 
 Gather
   Workers Planned: 1
   Single Copy: true
-  InitPlan 1
+  InitPlan minmax_2
     ->  Limit
           ->  Index Scan using testdatatypeaggsort_char_idxtesfbaa28928b545e2adef99cfdad96bca2 on testdatatypeaggsort_tbl
                 Index Cond: (char_col IS NOT NULL)
                 Filter: (varchar_col <= 'xxx'::"varchar")
   ->  Result
+        Replaces: MinMaxAggregate
 ~~END~~
 
 ~~START~~
@@ -157,11 +159,12 @@ Query Text: SELECT MAX(varchar_col) FROM TestDatatypeAggSort_tbl WHERE varchar_c
 Gather
   Workers Planned: 1
   Single Copy: true
-  InitPlan 1
+  InitPlan minmax_2
     ->  Limit
           ->  Index Only Scan Backward using testdatatypeaggsort_varchar_idx9ad0e932a2f10239b7debb0a3f366a92 on testdatatypeaggsort_tbl
                 Index Cond: ((varchar_col IS NOT NULL) AND (varchar_col <= 'xxx'::"varchar"))
   ->  Result
+        Replaces: MinMaxAggregate
 ~~END~~
 
 ~~START~~
@@ -177,11 +180,12 @@ Query Text: SELECT MIN(varchar_col) FROM TestDatatypeAggSort_tbl WHERE varchar_c
 Gather
   Workers Planned: 1
   Single Copy: true
-  InitPlan 1
+  InitPlan minmax_2
     ->  Limit
           ->  Index Only Scan using testdatatypeaggsort_varchar_idx9ad0e932a2f10239b7debb0a3f366a92 on testdatatypeaggsort_tbl
                 Index Cond: ((varchar_col IS NOT NULL) AND (varchar_col > 'ppp'::"varchar"))
   ->  Result
+        Replaces: MinMaxAggregate
 ~~END~~
 
 ~~START~~
@@ -198,11 +202,12 @@ Query Text: SELECT MAX(datetime_col) FROM TestDatatypeAggSort_tbl WHERE datetime
 Gather
   Workers Planned: 1
   Single Copy: true
-  InitPlan 1
+  InitPlan minmax_2
     ->  Limit
           ->  Index Only Scan Backward using testdatatypeaggsort_datetime_id059c1f40bc288b4812242508f8efa093 on testdatatypeaggsort_tbl
                 Index Cond: ((datetime_col IS NOT NULL) AND (datetime_col <= '2020-12-31 23:59:59'::datetime))
   ->  Result
+        Replaces: MinMaxAggregate
 ~~END~~
 
 ~~START~~
@@ -218,11 +223,12 @@ Query Text: SELECT MIN(datetime_col) FROM TestDatatypeAggSort_tbl WHERE datetime
 Gather
   Workers Planned: 1
   Single Copy: true
-  InitPlan 1
+  InitPlan minmax_2
     ->  Limit
           ->  Index Only Scan using testdatatypeaggsort_datetime_id059c1f40bc288b4812242508f8efa093 on testdatatypeaggsort_tbl
                 Index Cond: ((datetime_col IS NOT NULL) AND (datetime_col > '2010-12-31 23:59:59'::datetime))
   ->  Result
+        Replaces: MinMaxAggregate
 ~~END~~
 
 ~~START~~
@@ -239,11 +245,12 @@ Query Text: SELECT MAX(datetime2_col) FROM TestDatatypeAggSort_tbl WHERE datetim
 Gather
   Workers Planned: 1
   Single Copy: true
-  InitPlan 1
+  InitPlan minmax_2
     ->  Limit
           ->  Index Only Scan Backward using testdatatypeaggsort_datetime2_i1725d75058c0b3bc1047ac8734b677ec on testdatatypeaggsort_tbl
                 Index Cond: ((datetime2_col IS NOT NULL) AND (datetime2_col <= '2020-12-31 23:59:59'::datetime2))
   ->  Result
+        Replaces: MinMaxAggregate
 ~~END~~
 
 ~~START~~
@@ -259,11 +266,12 @@ Query Text: SELECT MIN(datetime2_col) FROM TestDatatypeAggSort_tbl WHERE datetim
 Gather
   Workers Planned: 1
   Single Copy: true
-  InitPlan 1
+  InitPlan minmax_2
     ->  Limit
           ->  Index Only Scan using testdatatypeaggsort_datetime2_i1725d75058c0b3bc1047ac8734b677ec on testdatatypeaggsort_tbl
                 Index Cond: ((datetime2_col IS NOT NULL) AND (datetime2_col > '2010-12-31 23:59:59'::datetime2))
   ->  Result
+        Replaces: MinMaxAggregate
 ~~END~~
 
 ~~START~~
@@ -280,11 +288,12 @@ Query Text: SELECT MAX(datetimeoffset_col) FROM TestDatatypeAggSort_tbl WHERE da
 Gather
   Workers Planned: 1
   Single Copy: true
-  InitPlan 1
+  InitPlan minmax_2
     ->  Limit
           ->  Index Only Scan Backward using testdatatypeaggsort_datetimeoffc266914d4bc72ff84892083238ed8c64 on testdatatypeaggsort_tbl
                 Index Cond: ((datetimeoffset_col IS NOT NULL) AND (datetimeoffset_col <= '2020-12-31 23:59:59 +00:00'::datetimeoffset))
   ->  Result
+        Replaces: MinMaxAggregate
 ~~END~~
 
 ~~START~~
@@ -300,11 +309,12 @@ Query Text: SELECT MIN(datetimeoffset_col) FROM TestDatatypeAggSort_tbl WHERE da
 Gather
   Workers Planned: 1
   Single Copy: true
-  InitPlan 1
+  InitPlan minmax_2
     ->  Limit
           ->  Index Only Scan using testdatatypeaggsort_datetimeoffc266914d4bc72ff84892083238ed8c64 on testdatatypeaggsort_tbl
                 Index Cond: ((datetimeoffset_col IS NOT NULL) AND (datetimeoffset_col > '2010-12-31 23:59:59 +00:00'::datetimeoffset))
   ->  Result
+        Replaces: MinMaxAggregate
 ~~END~~
 
 ~~START~~
@@ -321,11 +331,12 @@ Query Text: SELECT MAX(smalldatetime_col) FROM TestDatatypeAggSort_tbl WHERE sma
 Gather
   Workers Planned: 1
   Single Copy: true
-  InitPlan 1
+  InitPlan minmax_2
     ->  Limit
           ->  Index Only Scan Backward using testdatatypeaggsort_smalldateti2dc63bb7d48110e1d7497e0fb6e1aad7 on testdatatypeaggsort_tbl
                 Index Cond: ((smalldatetime_col IS NOT NULL) AND (smalldatetime_col <= '2021-01-01 00:00:00'::smalldatetime))
   ->  Result
+        Replaces: MinMaxAggregate
 ~~END~~
 
 ~~START~~
@@ -341,11 +352,12 @@ Query Text: SELECT MIN(smalldatetime_col) FROM TestDatatypeAggSort_tbl WHERE sma
 Gather
   Workers Planned: 1
   Single Copy: true
-  InitPlan 1
+  InitPlan minmax_2
     ->  Limit
           ->  Index Only Scan using testdatatypeaggsort_smalldateti2dc63bb7d48110e1d7497e0fb6e1aad7 on testdatatypeaggsort_tbl
                 Index Cond: ((smalldatetime_col IS NOT NULL) AND (smalldatetime_col > '2011-01-01 00:00:00'::smalldatetime))
   ->  Result
+        Replaces: MinMaxAggregate
 ~~END~~
 
 ~~START~~

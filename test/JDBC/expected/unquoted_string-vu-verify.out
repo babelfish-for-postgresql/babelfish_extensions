@@ -754,7 +754,8 @@ go
 ~~ERROR (Code: 0)~~
 
 ~~ERROR (Message: ERROR: function unqstr_pgfunc_1(name) does not exist
-  Hint: No function matches the given name and argument types. You might need to add explicit type casts.
+  Detail: No function of that name accepts the given argument types.
+  Hint: You might need to add explicit type casts.
   Position: 70
     Server SQLState: 42883)~~
 

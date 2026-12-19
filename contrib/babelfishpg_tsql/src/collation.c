@@ -436,12 +436,16 @@ optimise_likenode(Node *node, OpExpr *op, like_ilike_info_t like_entry, coll_inf
 	patt = (Const *) rightop;
 
 	/* extract pattern */
-	if (coll_info_of_inputcollid.collateflags == 0x000f || coll_info_of_inputcollid.collateflags == 0x000d) /* CI */
-		pstatus = pattern_fixed_prefix_wrapper(patt, 1, coll_info_of_inputcollid.oid,
-												&prefix, NULL);
-	else
-		pstatus = pattern_fixed_prefix_wrapper(patt, 0, coll_info_of_inputcollid.oid, /* CS */
-												&prefix, NULL);
+	/*
+	 * Extract the fixed prefix with the case-sensitive extractor (ptype=0) for
+	 * all collations, including the case-insensitive ones (CI_AS / CI_AI).
+	 *
+	 * We build the =, >= and < index quals below under the deterministic CS_AS
+	 * collation and keep the original match node (LIKE, or ILIKE for CI) as a
+	 * recheck, so the prefix we need is the plain byte-wise prefix.
+	 */
+	pstatus = pattern_fixed_prefix_wrapper(patt, 0, coll_info_of_inputcollid.oid,
+											&prefix, NULL);
 
 
 	/* If there is no constant prefix then there's nothing more to do */

@@ -894,7 +894,8 @@ GO
 text
 Query Text: SELECT MAX(col_char) FROM babel_5688_table7 WHERE col_char <= 'cbd'
 Result
-  InitPlan 1
+  Replaces: MinMaxAggregate
+  InitPlan minmax_2
     ->  Limit
           ->  Index Only Scan Backward using ix_testdatatypeaggsort_charbabe569e60362c5f617aa361d4154dc67a55 on babel_5688_table7
                 Index Cond: ((col_char IS NOT NULL) AND (col_char <= 'cbd'::bpchar))
@@ -911,7 +912,8 @@ GO
 text
 Query Text: SELECT MIN(col_char) FROM babel_5688_table7 WHERE col_char <= 'cbd'
 Result
-  InitPlan 1
+  Replaces: MinMaxAggregate
+  InitPlan minmax_2
     ->  Limit
           ->  Index Only Scan using ix_testdatatypeaggsort_charbabe569e60362c5f617aa361d4154dc67a55 on babel_5688_table7
                 Index Cond: ((col_char IS NOT NULL) AND (col_char <= 'cbd'::bpchar))
@@ -960,7 +962,8 @@ GO
 text
 Query Text: SELECT MAX(col_char) FROM babel_5688_table7 WHERE col_nchar <= 'cbd'
 Result
-  InitPlan 1
+  Replaces: MinMaxAggregate
+  InitPlan minmax_2
     ->  Limit
           ->  Index Scan Backward using ix_testdatatypeaggsort_charbabe569e60362c5f617aa361d4154dc67a55 on babel_5688_table7
                 Index Cond: (col_char IS NOT NULL)
@@ -978,7 +981,8 @@ GO
 text
 Query Text: SELECT MIN(col_char) FROM babel_5688_table7 WHERE col_nchar <= 'cbd'
 Result
-  InitPlan 1
+  Replaces: MinMaxAggregate
+  InitPlan minmax_2
     ->  Limit
           ->  Index Scan using ix_testdatatypeaggsort_charbabe569e60362c5f617aa361d4154dc67a55 on babel_5688_table7
                 Index Cond: (col_char IS NOT NULL)

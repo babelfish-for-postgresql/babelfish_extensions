@@ -1032,7 +1032,7 @@ GO
 select cast(17 as varbinary(MAX)) UNION select cast(10 as varbinary(2)) ORDER BY 1;
 GO
 
-select cast(17 as varbinary(1)) UNION select cast(10 as varbinary(2)) union select cast(N'a' as NCHAR(10));  
+select cast(17 as varbinary(1)) AS v UNION select cast(10 as varbinary(2)) union select cast(N'a' as NCHAR(10)) ORDER BY v;
 GO
 
 SELECT CAST(N'ΘЖऌฒ' AS NCHAR(15)) UNION select cast(10 as varbinary(2));
