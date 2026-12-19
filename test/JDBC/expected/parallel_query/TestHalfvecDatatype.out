@@ -970,7 +970,7 @@ Gather (actual rows=4.00 loops=1)
   Single Copy: true
   ->  Index Scan using idxhalfvec_table7f9bec28bc8902d45d905788d7aa59a1 on halfvec_table (actual rows=4.00 loops=1)
         Order By: (val <-> '[3,3,3]'::halfvec)
-        Index Searches: 0
+        Index Searches: 1
 ~~END~~
 
 
@@ -991,7 +991,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Aggregate (actual rows=1.00 loops=1)
         ->  Index Scan using idxhalfvec_table7f9bec28bc8902d45d905788d7aa59a1 on halfvec_table (actual rows=4.00 loops=1)
               Order By: (val <-> (InitPlan expr_1).col1)
-              Index Searches: 0
+              Index Searches: 1
               InitPlan expr_1
                 ->  Result (actual rows=1.00 loops=1)
 ~~END~~
@@ -1034,7 +1034,7 @@ Gather (actual rows=0.00 loops=1)
   Single Copy: true
   ->  Index Scan using idxhalfvec_table7f9bec28bc8902d45d905788d7aa59a1 on halfvec_table (actual rows=0.00 loops=1)
         Order By: (val <-> '[3,3,3]'::halfvec)
-        Index Searches: 0
+        Index Searches: 1
 ~~END~~
 
 
@@ -1098,7 +1098,7 @@ Gather (actual rows=4.00 loops=1)
   Single Copy: true
   ->  Index Scan using idxhalfvec_table7f9bec28bc8902d45d905788d7aa59a1 on halfvec_table (actual rows=4.00 loops=1)
         Order By: (val <#> '[3,3,3]'::halfvec)
-        Index Searches: 0
+        Index Searches: 1
 ~~END~~
 
 
@@ -1119,7 +1119,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Aggregate (actual rows=1.00 loops=1)
         ->  Index Scan using idxhalfvec_table7f9bec28bc8902d45d905788d7aa59a1 on halfvec_table (actual rows=4.00 loops=1)
               Order By: (val <#> (InitPlan expr_1).col1)
-              Index Searches: 0
+              Index Searches: 1
               InitPlan expr_1
                 ->  Result (actual rows=1.00 loops=1)
 ~~END~~
@@ -1184,7 +1184,7 @@ Gather (actual rows=3.00 loops=1)
   Single Copy: true
   ->  Index Scan using idxhalfvec_table7f9bec28bc8902d45d905788d7aa59a1 on halfvec_table (actual rows=3.00 loops=1)
         Order By: (val <=> '[3,3,3]'::halfvec)
-        Index Searches: 0
+        Index Searches: 1
 ~~END~~
 
 
@@ -1205,7 +1205,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Aggregate (actual rows=1.00 loops=1)
         ->  Index Scan using idxhalfvec_table7f9bec28bc8902d45d905788d7aa59a1 on halfvec_table (actual rows=3.00 loops=1)
               Order By: (val <=> '[0,0,0]'::halfvec)
-              Index Searches: 0
+              Index Searches: 1
 ~~END~~
 
 
@@ -1226,7 +1226,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Aggregate (actual rows=1.00 loops=1)
         ->  Index Scan using idxhalfvec_table7f9bec28bc8902d45d905788d7aa59a1 on halfvec_table (actual rows=3.00 loops=1)
               Order By: (val <=> (InitPlan expr_1).col1)
-              Index Searches: 0
+              Index Searches: 1
               InitPlan expr_1
                 ->  Result (actual rows=1.00 loops=1)
 ~~END~~
@@ -1292,7 +1292,7 @@ Gather (actual rows=4.00 loops=1)
   Single Copy: true
   ->  Index Scan using idxhalfvec_table7f9bec28bc8902d45d905788d7aa59a1 on halfvec_table (actual rows=4.00 loops=1)
         Order By: (val <+> '[3,3,3]'::halfvec)
-        Index Searches: 0
+        Index Searches: 1
 ~~END~~
 
 
@@ -1313,7 +1313,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Aggregate (actual rows=1.00 loops=1)
         ->  Index Scan using idxhalfvec_table7f9bec28bc8902d45d905788d7aa59a1 on halfvec_table (actual rows=4.00 loops=1)
               Order By: (val <+> (InitPlan expr_1).col1)
-              Index Searches: 0
+              Index Searches: 1
               InitPlan expr_1
                 ->  Result (actual rows=1.00 loops=1)
 ~~END~~
@@ -1379,7 +1379,7 @@ Gather (actual rows=4.00 loops=1)
   Single Copy: true
   ->  Index Scan using idxhalfvec_table7f9bec28bc8902d45d905788d7aa59a1 on halfvec_table (actual rows=4.00 loops=1)
         Order By: (val <-> '[3,3,3]'::halfvec)
-        Index Searches: 0
+        Index Searches: 1
 ~~END~~
 
 
@@ -1400,7 +1400,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Aggregate (actual rows=1.00 loops=1)
         ->  Index Scan using idxhalfvec_table7f9bec28bc8902d45d905788d7aa59a1 on halfvec_table (actual rows=4.00 loops=1)
               Order By: (val <-> (InitPlan expr_1).col1)
-              Index Searches: 0
+              Index Searches: 1
               InitPlan expr_1
                 ->  Result (actual rows=1.00 loops=1)
 ~~END~~
@@ -1443,7 +1443,7 @@ Gather (actual rows=0.00 loops=1)
   Single Copy: true
   ->  Index Scan using idxhalfvec_table7f9bec28bc8902d45d905788d7aa59a1 on halfvec_table (actual rows=0.00 loops=1)
         Order By: (val <-> '[3,3,3]'::halfvec)
-        Index Searches: 0
+        Index Searches: 1
 ~~END~~
 
 
@@ -1606,7 +1606,7 @@ Gather (actual rows=3.00 loops=1)
   Single Copy: true
   ->  Index Scan using idxhalfvec_table7f9bec28bc8902d45d905788d7aa59a1 on halfvec_table (actual rows=3.00 loops=1)
         Order By: (val <=> '[3,3,3]'::halfvec)
-        Index Searches: 0
+        Index Searches: 1
 ~~END~~
 
 
@@ -1627,7 +1627,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Aggregate (actual rows=1.00 loops=1)
         ->  Index Scan using idxhalfvec_table7f9bec28bc8902d45d905788d7aa59a1 on halfvec_table (actual rows=3.00 loops=1)
               Order By: (val <=> '[0,0,0]'::halfvec)
-              Index Searches: 0
+              Index Searches: 1
 ~~END~~
 
 
@@ -1648,7 +1648,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Aggregate (actual rows=1.00 loops=1)
         ->  Index Scan using idxhalfvec_table7f9bec28bc8902d45d905788d7aa59a1 on halfvec_table (actual rows=3.00 loops=1)
               Order By: (val <=> (InitPlan expr_1).col1)
-              Index Searches: 0
+              Index Searches: 1
               InitPlan expr_1
                 ->  Result (actual rows=1.00 loops=1)
 ~~END~~
@@ -2812,7 +2812,7 @@ Gather (actual rows=4.00 loops=1)
   Single Copy: true
   ->  Index Scan using idxhalfvec_table7f9bec28bc8902d45d905788d7aa59a1 on halfvec_table (actual rows=4.00 loops=1)
         Order By: (val <-> '[3,3,3]'::halfvec)
-        Index Searches: 0
+        Index Searches: 1
 ~~END~~
 
 
@@ -2833,7 +2833,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Aggregate (actual rows=1.00 loops=1)
         ->  Index Scan using idxhalfvec_table7f9bec28bc8902d45d905788d7aa59a1 on halfvec_table (actual rows=4.00 loops=1)
               Order By: (val <-> (InitPlan expr_1).col1)
-              Index Searches: 0
+              Index Searches: 1
               InitPlan expr_1
                 ->  Result (actual rows=1.00 loops=1)
 ~~END~~
@@ -2876,7 +2876,7 @@ Gather (actual rows=0.00 loops=1)
   Single Copy: true
   ->  Index Scan using idxhalfvec_table7f9bec28bc8902d45d905788d7aa59a1 on halfvec_table (actual rows=0.00 loops=1)
         Order By: (val <-> '[3,3,3]'::halfvec)
-        Index Searches: 0
+        Index Searches: 1
 ~~END~~
 
 
@@ -2940,7 +2940,7 @@ Gather (actual rows=4.00 loops=1)
   Single Copy: true
   ->  Index Scan using idxhalfvec_table7f9bec28bc8902d45d905788d7aa59a1 on halfvec_table (actual rows=4.00 loops=1)
         Order By: (val <#> '[3,3,3]'::halfvec)
-        Index Searches: 0
+        Index Searches: 1
 ~~END~~
 
 
@@ -2961,7 +2961,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Aggregate (actual rows=1.00 loops=1)
         ->  Index Scan using idxhalfvec_table7f9bec28bc8902d45d905788d7aa59a1 on halfvec_table (actual rows=4.00 loops=1)
               Order By: (val <#> (InitPlan expr_1).col1)
-              Index Searches: 0
+              Index Searches: 1
               InitPlan expr_1
                 ->  Result (actual rows=1.00 loops=1)
 ~~END~~
@@ -3026,7 +3026,7 @@ Gather (actual rows=3.00 loops=1)
   Single Copy: true
   ->  Index Scan using idxhalfvec_table7f9bec28bc8902d45d905788d7aa59a1 on halfvec_table (actual rows=3.00 loops=1)
         Order By: (val <=> '[3,3,3]'::halfvec)
-        Index Searches: 0
+        Index Searches: 1
 ~~END~~
 
 
@@ -3047,7 +3047,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Aggregate (actual rows=1.00 loops=1)
         ->  Index Scan using idxhalfvec_table7f9bec28bc8902d45d905788d7aa59a1 on halfvec_table (actual rows=3.00 loops=1)
               Order By: (val <=> '[0,0,0]'::halfvec)
-              Index Searches: 0
+              Index Searches: 1
 ~~END~~
 
 
@@ -3068,7 +3068,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Aggregate (actual rows=1.00 loops=1)
         ->  Index Scan using idxhalfvec_table7f9bec28bc8902d45d905788d7aa59a1 on halfvec_table (actual rows=3.00 loops=1)
               Order By: (val <=> (InitPlan expr_1).col1)
-              Index Searches: 0
+              Index Searches: 1
               InitPlan expr_1
                 ->  Result (actual rows=1.00 loops=1)
 ~~END~~
@@ -3134,7 +3134,7 @@ Gather (actual rows=4.00 loops=1)
   Single Copy: true
   ->  Index Scan using idxhalfvec_table7f9bec28bc8902d45d905788d7aa59a1 on halfvec_table (actual rows=4.00 loops=1)
         Order By: (val <+> '[3,3,3]'::halfvec)
-        Index Searches: 0
+        Index Searches: 1
 ~~END~~
 
 
@@ -3155,7 +3155,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Aggregate (actual rows=1.00 loops=1)
         ->  Index Scan using idxhalfvec_table7f9bec28bc8902d45d905788d7aa59a1 on halfvec_table (actual rows=4.00 loops=1)
               Order By: (val <+> (InitPlan expr_1).col1)
-              Index Searches: 0
+              Index Searches: 1
               InitPlan expr_1
                 ->  Result (actual rows=1.00 loops=1)
 ~~END~~
@@ -3221,7 +3221,7 @@ Gather (actual rows=4.00 loops=1)
   Single Copy: true
   ->  Index Scan using idxhalfvec_table7f9bec28bc8902d45d905788d7aa59a1 on halfvec_table (actual rows=4.00 loops=1)
         Order By: (val <-> '[3,3,3]'::halfvec)
-        Index Searches: 0
+        Index Searches: 1
 ~~END~~
 
 
@@ -3242,7 +3242,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Aggregate (actual rows=1.00 loops=1)
         ->  Index Scan using idxhalfvec_table7f9bec28bc8902d45d905788d7aa59a1 on halfvec_table (actual rows=4.00 loops=1)
               Order By: (val <-> (InitPlan expr_1).col1)
-              Index Searches: 0
+              Index Searches: 1
               InitPlan expr_1
                 ->  Result (actual rows=1.00 loops=1)
 ~~END~~
@@ -3285,7 +3285,7 @@ Gather (actual rows=0.00 loops=1)
   Single Copy: true
   ->  Index Scan using idxhalfvec_table7f9bec28bc8902d45d905788d7aa59a1 on halfvec_table (actual rows=0.00 loops=1)
         Order By: (val <-> '[3,3,3]'::halfvec)
-        Index Searches: 0
+        Index Searches: 1
 ~~END~~
 
 
@@ -3448,7 +3448,7 @@ Gather (actual rows=3.00 loops=1)
   Single Copy: true
   ->  Index Scan using idxhalfvec_table7f9bec28bc8902d45d905788d7aa59a1 on halfvec_table (actual rows=3.00 loops=1)
         Order By: (val <=> '[3,3,3]'::halfvec)
-        Index Searches: 0
+        Index Searches: 1
 ~~END~~
 
 
@@ -3469,7 +3469,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Aggregate (actual rows=1.00 loops=1)
         ->  Index Scan using idxhalfvec_table7f9bec28bc8902d45d905788d7aa59a1 on halfvec_table (actual rows=3.00 loops=1)
               Order By: (val <=> '[0,0,0]'::halfvec)
-              Index Searches: 0
+              Index Searches: 1
 ~~END~~
 
 
@@ -3490,7 +3490,7 @@ Gather (actual rows=1.00 loops=1)
   ->  Aggregate (actual rows=1.00 loops=1)
         ->  Index Scan using idxhalfvec_table7f9bec28bc8902d45d905788d7aa59a1 on halfvec_table (actual rows=3.00 loops=1)
               Order By: (val <=> (InitPlan expr_1).col1)
-              Index Searches: 0
+              Index Searches: 1
               InitPlan expr_1
                 ->  Result (actual rows=1.00 loops=1)
 ~~END~~
