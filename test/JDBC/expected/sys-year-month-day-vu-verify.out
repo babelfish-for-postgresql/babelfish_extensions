@@ -1,0 +1,552 @@
+-- tsql
+-- date, datetime, datetime2, smalldatetime and datetimeoffset
+SELECT
+    id,
+    YEAR(d) AS y_d,
+    MONTH(d) AS m_d,
+    DAY(d) AS d_d,
+    YEAR(dt) AS y_dt,
+    MONTH(dt) AS m_dt,
+    DAY(dt) AS d_dt,
+    YEAR(dt2) AS y_dt2,
+    MONTH(dt2) AS m_dt2,
+    DAY(dt2) AS d_dt2
+FROM sys_year_month_day_t
+ORDER BY id;
+GO
+~~START~~
+int#!#int#!#int#!#int#!#int#!#int#!#int#!#int#!#int#!#int
+1#!#2024#!#12#!#31#!#2024#!#12#!#31#!#2024#!#12#!#31
+2#!#2020#!#2#!#29#!#2020#!#2#!#29#!#1#!#1#!#1
+3#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+~~END~~
+
+
+SELECT
+    id,
+    YEAR(sdt) AS y_sdt,
+    MONTH(sdt) AS m_sdt,
+    DAY(sdt) AS d_sdt,
+    YEAR(dto) AS y_dto,
+    MONTH(dto) AS m_dto,
+    DAY(dto) AS d_dto
+FROM sys_year_month_day_t
+ORDER BY id;
+GO
+~~START~~
+int#!#int#!#int#!#int#!#int#!#int#!#int
+1#!#2024#!#12#!#31#!#2024#!#12#!#31
+2#!#1900#!#1#!#1#!#2020#!#3#!#1
+3#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+~~END~~
+
+
+-- datetimeoffset near midnight: the result is the local date of the value,
+-- the same as DATEPART
+SELECT
+    id,
+    dto,
+    YEAR(dto) AS y,
+    MONTH(dto) AS m,
+    DAY(dto) AS d,
+    DATEPART(year, dto) AS dp_y,
+    DATEPART(month, dto) AS dp_m,
+    DATEPART(day, dto) AS dp_d
+FROM sys_year_month_day_dto
+ORDER BY id;
+GO
+~~START~~
+int#!#datetimeoffset#!#int#!#int#!#int#!#int#!#int#!#int
+1#!#2023-12-31 23:59:59.9999990 -14:00#!#2023#!#12#!#31#!#2023#!#12#!#31
+2#!#2023-12-31 23:59:59.9999990 +14:00#!#2023#!#12#!#31#!#2023#!#12#!#31
+3#!#2024-01-01 00:00:00.0000000 -14:00#!#2024#!#1#!#1#!#2024#!#1#!#1
+4#!#2024-01-01 00:00:00.0000000 +14:00#!#2024#!#1#!#1#!#2024#!#1#!#1
+5#!#2024-01-01 00:00:00.0000000 +00:00#!#2024#!#1#!#1#!#2024#!#1#!#1
+6#!#2024-02-29 23:30:00.0000000 -03:30#!#2024#!#2#!#29#!#2024#!#2#!#29
+7#!#2024-03-01 00:29:59.0000000 +05:45#!#2024#!#3#!#1#!#2024#!#3#!#1
+8#!#2024-06-30 18:30:00.0000000 -08:00#!#2024#!#6#!#30#!#2024#!#6#!#30
+9#!#2024-07-01 05:29:59.9999990 +05:30#!#2024#!#7#!#1#!#2024#!#7#!#1
+10#!#2024-12-31 23:30:00.0000000 -00:01#!#2024#!#12#!#31#!#2024#!#12#!#31
+11#!#2024-12-31 23:30:00.0000000 +00:01#!#2024#!#12#!#31#!#2024#!#12#!#31
+12#!#0001-01-01 00:00:00.0000000 +00:00#!#1#!#1#!#1#!#1#!#1#!#1
+13#!#9999-12-31 23:59:59.9999990 +00:00#!#9999#!#12#!#31#!#9999#!#12#!#31
+14#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+~~END~~
+
+
+SELECT COUNT(*) AS differences
+FROM sys_year_month_day_dto
+WHERE YEAR(dto) <> DATEPART(year, dto)
+    OR MONTH(dto) <> DATEPART(month, dto)
+    OR DAY(dto) <> DATEPART(day, dto);
+GO
+~~START~~
+int
+0
+~~END~~
+
+
+-- an expression as the datetimeoffset argument
+SELECT
+    id,
+    YEAR(DATEADD(minute, 31, dto)) AS y_dateadd,
+    DAY(SWITCHOFFSET(dto, '+00:00')) AS d_switch,
+    MONTH(CAST(dt2 AS DATETIMEOFFSET)) AS m_cast,
+    YEAR(ISNULL(dto, CAST('2000-01-01 00:00:00 +00:00' AS DATETIMEOFFSET))) AS y_isnull
+FROM sys_year_month_day_t
+ORDER BY id;
+GO
+~~START~~
+int#!#int#!#int#!#int#!#int
+1#!#2025#!#1#!#12#!#2024
+2#!#2020#!#29#!#1#!#2020
+3#!#<NULL>#!#<NULL>#!#<NULL>#!#2000
+~~END~~
+
+
+-- other argument types
+SELECT
+    id,
+    YEAR(v) AS y_v,
+    MONTH(v) AS m_v,
+    DAY(v) AS d_v,
+    YEAR(nv) AS y_nv,
+    MONTH(nv) AS m_nv,
+    DAY(nv) AS d_nv,
+    YEAR(c) AS y_c,
+    MONTH(c) AS m_c,
+    DAY(c) AS d_c
+FROM sys_year_month_day_t
+ORDER BY id;
+GO
+~~START~~
+int#!#int#!#int#!#int#!#int#!#int#!#int#!#int#!#int#!#int
+1#!#2024#!#12#!#31#!#2024#!#12#!#31#!#2024#!#12#!#31
+2#!#2020#!#2#!#29#!#2020#!#2#!#29#!#2020#!#2#!#29
+3#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+~~END~~
+
+
+SELECT
+    id,
+    YEAR(i) AS y_i,
+    MONTH(i) AS m_i,
+    DAY(i) AS d_i,
+    YEAR(bi) AS y_bi,
+    MONTH(si) AS m_si,
+    DAY(ti) AS d_ti,
+    YEAR(b) AS y_b,
+    DAY(b) AS d_b
+FROM sys_year_month_day_t
+ORDER BY id;
+GO
+~~START~~
+int#!#int#!#int#!#int#!#int#!#int#!#int#!#int#!#int
+1#!#2023#!#3#!#17#!#2023#!#10#!#20#!#1900#!#2
+2#!#1900#!#1#!#1#!#1900#!#1#!#1#!#1900#!#1
+3#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+~~END~~
+
+
+SELECT
+    id,
+    YEAR(n) AS y_n,
+    MONTH(n) AS m_n,
+    DAY(n) AS d_n,
+    YEAR(f) AS y_f,
+    DAY(r) AS d_r,
+    YEAR(m) AS y_m,
+    MONTH(m) AS m_m,
+    DAY(sm) AS d_sm
+FROM sys_year_month_day_t
+ORDER BY id;
+GO
+~~START~~
+int#!#int#!#int#!#int#!#int#!#int#!#int#!#int#!#int
+1#!#2023#!#3#!#17#!#2023#!#17#!#2023#!#3#!#17
+2#!#1900#!#1#!#1#!#1900#!#1#!#1900#!#1#!#1
+3#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+~~END~~
+
+
+SELECT YEAR(tm)
+FROM sys_year_month_day_t
+WHERE id = 1;
+GO
+~~START~~
+int
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: The datepart year is not supported by date function datepart for data type time.)~~
+
+
+-- alias types
+SELECT
+    id,
+    YEAR(ud) AS y_ud,
+    MONTH(ud) AS m_ud,
+    DAY(ud) AS d_ud,
+    YEAR(udt) AS y_udt,
+    MONTH(udt) AS m_udt,
+    DAY(udt) AS d_udt,
+    YEAR(uv) AS y_uv,
+    DAY(uv) AS d_uv
+FROM sys_year_month_day_t
+ORDER BY id;
+GO
+~~START~~
+int#!#int#!#int#!#int#!#int#!#int#!#int#!#int#!#int
+1#!#2024#!#12#!#31#!#2024#!#12#!#31#!#2024#!#31
+2#!#2020#!#2#!#29#!#2020#!#2#!#29#!#2020#!#29
+3#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+~~END~~
+
+
+-- an alias over DATETIMEOFFSET gives the UTC date, as before this change
+SELECT
+    id,
+    udto,
+    YEAR(udto) AS y_udto,
+    MONTH(udto) AS m_udto,
+    DAY(udto) AS d_udto
+FROM sys_year_month_day_t
+ORDER BY id;
+GO
+~~START~~
+int#!#datetimeoffset#!#int#!#int#!#int
+1#!#2024-12-31 23:30:00.0000000 -05:00#!#2025#!#1#!#1
+2#!#2020-03-01 00:30:00.0000000 +05:30#!#2020#!#2#!#29
+3#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+~~END~~
+
+
+-- constants and variables
+SELECT
+    YEAR(CAST('2024-02-29' AS DATE)) AS y_d,
+    MONTH(CAST('2024-02-29 10:00:00' AS DATETIME)) AS m_dt,
+    DAY(CAST('2024-02-29 10:00:00' AS DATETIME2)) AS d_dt2,
+    YEAR(CAST('2024-02-29 10:00:00' AS SMALLDATETIME)) AS y_sdt,
+    DAY(CAST('2024-02-29 23:30:00 -05:00' AS DATETIMEOFFSET)) AS d_dto,
+    YEAR(N'2024-02-29') AS y_nv,
+    YEAR(0) AS y_i;
+GO
+~~START~~
+int#!#int#!#int#!#int#!#int#!#int#!#int
+2024#!#2#!#29#!#2024#!#29#!#2024#!#1900
+~~END~~
+
+
+SELECT
+    YEAR(CAST(NULL AS DATE)) AS y_d,
+    MONTH(CAST(NULL AS DATETIME)) AS m_dt,
+    DAY(CAST(NULL AS DATETIMEOFFSET)) AS d_dto,
+    YEAR(CAST(NULL AS VARCHAR(10))) AS y_v,
+    YEAR(CAST(NULL AS INT)) AS y_i;
+GO
+~~START~~
+int#!#int#!#int#!#int#!#int
+<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+~~END~~
+
+
+SELECT YEAR('2024-02-29');
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: could not determine polymorphic type because input has type unknown)~~
+
+
+SELECT YEAR(NULL);
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: could not determine polymorphic type because input has type unknown)~~
+
+
+DECLARE @d DATE = '2024-12-31';
+DECLARE @dt DATETIME = '2024-12-31 23:30:00';
+DECLARE @dto DATETIMEOFFSET = '2024-12-31 23:30:00 -05:00';
+DECLARE @n DATETIMEOFFSET;
+DECLARE @y INT;
+SET @y = YEAR(@dto);
+SELECT
+    YEAR(@d) AS y_d,
+    MONTH(@dt) AS m_dt,
+    DAY(@dto) AS d_dto,
+    @y AS y_set,
+    YEAR(@n) AS y_null;
+GO
+~~START~~
+int#!#int#!#int#!#int#!#int
+2024#!#12#!#31#!#2024#!#<NULL>
+~~END~~
+
+
+SELECT dbo.sys_year_month_day_func('2024-12-31 23:30:00', '2024-03-01 00:15:00 +14:00');
+GO
+~~START~~
+int
+20240301
+~~END~~
+
+
+-- WHERE, GROUP BY and ORDER BY
+SELECT
+    YEAR(dto) AS y,
+    COUNT(*) AS cnt
+FROM sys_year_month_day_dto
+WHERE MONTH(dto) IN (1, 12)
+GROUP BY YEAR(dto)
+ORDER BY YEAR(dto);
+GO
+~~START~~
+int#!#int
+1#!#1
+2023#!#2
+2024#!#5
+9999#!#1
+~~END~~
+
+
+-- view and computed columns created before the upgrade
+SELECT *
+FROM sys_year_month_day_view
+ORDER BY id;
+GO
+~~START~~
+int#!#int#!#int#!#int#!#int#!#int#!#int
+1#!#2024#!#12#!#31#!#2024#!#31#!#2024
+2#!#2020#!#2#!#29#!#2020#!#1#!#2020
+3#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+~~END~~
+
+
+INSERT INTO sys_year_month_day_computed (id, dt)
+VALUES
+    (2, '2020-02-29 00:00:00'),
+    (3, NULL);
+GO
+~~ROW COUNT: 2~~
+
+
+SELECT *
+FROM sys_year_month_day_computed
+ORDER BY id;
+GO
+~~START~~
+int#!#datetime#!#int#!#int#!#int
+1#!#2024-12-31 23:30:00.0#!#2024#!#12#!#31
+2#!#2020-02-29 00:00:00.0#!#2020#!#2#!#29
+3#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+~~END~~
+
+
+-- psql
+-- the support function is attached and the functions keep their properties
+SELECT
+    p.proname,
+    pg_catalog.pg_get_function_identity_arguments(p.oid) AS arguments,
+    p.provolatile,
+    p.proisstrict
+FROM pg_catalog.pg_proc p
+WHERE p.prosupport = 'sys.babelfish_datepart_support(internal)'::regprocedure
+ORDER BY p.proname;
+GO
+~~START~~
+name#!#text#!#char#!#bool
+day#!#date anyelement#!#i#!#t
+month#!#date anyelement#!#i#!#t
+year#!#date anyelement#!#i#!#t
+~~END~~
+
+
+SET debug_parallel_query = off;
+SET max_parallel_workers_per_gather = 0;
+SET compute_query_id = off;
+GO
+
+-- PostgreSQL dialect: the five date and time types call datepart_internal
+EXPLAIN (VERBOSE, COSTS OFF)
+SELECT
+    sys.year(d),
+    sys.month(dt),
+    sys.day(dt2),
+    sys.year(sdt),
+    sys.month(dto)
+FROM master_dbo.sys_year_month_day_t;
+GO
+~~START~~
+text
+Seq Scan on master_dbo.sys_year_month_day_t
+  Output: sys.datepart_internal('year'::text, d, 0), sys.datepart_internal('month'::text, dt, 0), sys.datepart_internal('day'::text, dt2, 0), sys.datepart_internal('year'::text, sdt, 0), sys.datepart_internal('month'::text, dto, (sys.babelfish_get_datetimeoffset_tzoffset(dto))::integer)
+~~END~~
+
+
+-- every other type, alias types included, still calls sys.year
+EXPLAIN (VERBOSE, COSTS OFF)
+SELECT
+    sys.year(v),
+    sys.year(nv),
+    sys.year(i),
+    sys.year(n),
+    sys.year(m),
+    sys.year(b),
+    sys.year(tm),
+    sys.year(ud),
+    sys.year(udt),
+    sys.year(udto)
+FROM master_dbo.sys_year_month_day_t;
+GO
+~~START~~
+text
+Seq Scan on master_dbo.sys_year_month_day_t
+  Output: sys.year(v), sys.year(nv), sys.year(i), sys.year(n), sys.year(m), sys.year(b), sys.year(tm), sys.year(ud), sys.year(udt), sys.year(udto)
+~~END~~
+
+
+-- a volatile or subquery datetimeoffset argument is not rewritten
+EXPLAIN (VERBOSE, COSTS OFF)
+SELECT
+    sys.year(CASE WHEN random() < 2 THEN dto END),
+    sys.year((SELECT s.dto FROM master_dbo.sys_year_month_day_dto s LIMIT 1))
+FROM master_dbo.sys_year_month_day_t;
+GO
+~~START~~
+text
+Seq Scan on master_dbo.sys_year_month_day_t
+  Output: sys.year(CASE WHEN (random() < '2'::double precision) THEN sys_year_month_day_t.dto ELSE NULL::sys.datetimeoffset END), sys.year((InitPlan 1).col1)
+  InitPlan 1
+    ->  Limit
+          Output: s.dto
+          ->  Seq Scan on master_dbo.sys_year_month_day_dto s
+                Output: s.dto
+~~END~~
+
+
+EXPLAIN (VERBOSE, COSTS OFF)
+SELECT *
+FROM master_dbo.sys_year_month_day_view;
+GO
+~~START~~
+text
+Seq Scan on master_dbo.sys_year_month_day_t
+  Output: sys_year_month_day_t.id, sys.datepart_internal('year'::text, sys_year_month_day_t.dt, 0), sys.datepart_internal('month'::text, sys_year_month_day_t.dt, 0), sys.datepart_internal('day'::text, sys_year_month_day_t.dt, 0), sys.datepart_internal('year'::text, sys_year_month_day_t.dto, (sys.babelfish_get_datetimeoffset_tzoffset(sys_year_month_day_t.dto))::integer), sys.datepart_internal('day'::text, sys_year_month_day_t.dto, (sys.babelfish_get_datetimeoffset_tzoffset(sys_year_month_day_t.dto))::integer), sys.year(sys_year_month_day_t.v)
+~~END~~
+
+
+-- sys.year called on the PostgreSQL endpoint
+SELECT
+    id,
+    sys.year(d) AS y_d,
+    sys.month(dt) AS m_dt,
+    sys.day(dt2) AS d_dt2,
+    sys.year(sdt) AS y_sdt,
+    sys.day(dto) AS d_dto,
+    sys.year(v) AS y_v,
+    sys.year(i) AS y_i,
+    sys.year(n) AS y_n,
+    sys.year(m) AS y_m,
+    sys.year(b) AS y_b
+FROM master_dbo.sys_year_month_day_t
+ORDER BY id;
+GO
+~~START~~
+int4#!#int4#!#int4#!#int4#!#int4#!#int4#!#int4#!#int4#!#int4#!#int4#!#int4
+1#!#2024#!#12#!#31#!#2024#!#31#!#2024#!#2023#!#2023#!#2023#!#1900
+2#!#2020#!#2#!#1#!#1900#!#1#!#2020#!#1900#!#1900#!#1900#!#1900
+3#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+~~END~~
+
+
+-- T-SQL dialect
+SELECT set_config('babelfishpg_tsql.sql_dialect', 'tsql', false);
+GO
+~~START~~
+text
+tsql
+~~END~~
+
+
+EXPLAIN (VERBOSE, COSTS OFF)
+SELECT
+    sys.year(d),
+    sys.month(dt),
+    sys.day(dt2),
+    sys.year(sdt),
+    sys.month(dto)
+FROM master_dbo.sys_year_month_day_t;
+GO
+~~START~~
+text
+Seq Scan on master_dbo.sys_year_month_day_t
+  Output: datepart_internal('year'::text COLLATE "default", d, 0), datepart_internal('month'::text COLLATE "default", dt, 0), datepart_internal('day'::text COLLATE "default", dt2, 0), datepart_internal('year'::text COLLATE "default", sdt, 0), datepart_internal('month'::text COLLATE "default", dto, (babelfish_get_datetimeoffset_tzoffset(dto))::integer)
+~~END~~
+
+
+EXPLAIN (VERBOSE, COSTS OFF)
+SELECT
+    sys.year(v),
+    sys.year(nv),
+    sys.year(i),
+    sys.year(n),
+    sys.year(m),
+    sys.year(b),
+    sys.year(tm),
+    sys.year(ud),
+    sys.year(udt),
+    sys.year(udto)
+FROM master_dbo.sys_year_month_day_t;
+GO
+~~START~~
+text
+Seq Scan on master_dbo.sys_year_month_day_t
+  Output: year(v), year(nv), year(i), year(n), year(m), year(b), year(tm), year(ud), year(udt), year(udto)
+~~END~~
+
+
+EXPLAIN (VERBOSE, COSTS OFF)
+SELECT *
+FROM master_dbo.sys_year_month_day_view;
+GO
+~~START~~
+text
+Seq Scan on master_dbo.sys_year_month_day_t
+  Output: sys_year_month_day_t.id, datepart_internal('year'::text COLLATE "default", sys_year_month_day_t.dt, 0), datepart_internal('month'::text COLLATE "default", sys_year_month_day_t.dt, 0), datepart_internal('day'::text COLLATE "default", sys_year_month_day_t.dt, 0), datepart_internal('year'::text COLLATE "default", sys_year_month_day_t.dto, (babelfish_get_datetimeoffset_tzoffset(sys_year_month_day_t.dto))::integer), datepart_internal('day'::text COLLATE "default", sys_year_month_day_t.dto, (babelfish_get_datetimeoffset_tzoffset(sys_year_month_day_t.dto))::integer), year(sys_year_month_day_t.v)
+~~END~~
+
+
+SELECT
+    id,
+    sys.year(d) AS y_d,
+    sys.month(dt) AS m_dt,
+    sys.day(dt2) AS d_dt2,
+    sys.year(sdt) AS y_sdt,
+    sys.day(dto) AS d_dto,
+    sys.year(v) AS y_v,
+    sys.year(i) AS y_i,
+    sys.year(n) AS y_n,
+    sys.year(m) AS y_m,
+    sys.year(b) AS y_b
+FROM master_dbo.sys_year_month_day_t
+ORDER BY id;
+GO
+~~START~~
+int4#!#int4#!#int4#!#int4#!#int4#!#int4#!#int4#!#int4#!#int4#!#int4#!#int4
+1#!#2024#!#12#!#31#!#2024#!#31#!#2024#!#2023#!#2023#!#2023#!#1900
+2#!#2020#!#2#!#1#!#1900#!#1#!#2020#!#1900#!#1900#!#1900#!#1900
+3#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+~~END~~
+
+
+SELECT set_config('babelfishpg_tsql.sql_dialect', 'postgres', false);
+GO
+~~START~~
+text
+postgres
+~~END~~
+
+
+RESET debug_parallel_query;
+RESET max_parallel_workers_per_gather;
+RESET compute_query_id;
+GO

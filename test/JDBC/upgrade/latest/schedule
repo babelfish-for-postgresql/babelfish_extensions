@@ -711,6 +711,7 @@ exec_tvf_named_args
 sp_helpdb-upgrade
 sysdatabases-wrapper-deps
 sys-rand
+sys-year-month-day
 alter-table-alter-column-collate
 babel_collation_latin1_general_bin_ks_ws
 uuidv7
