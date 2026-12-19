@@ -504,9 +504,9 @@ text
 Query Text: SELECT COUNT(*) FROM (SELECT * FROM vector_table ORDER BY val <=> (SELECT CAST(NULL as vector)) NULLS LAST) t2
 Aggregate (actual rows=1.00 loops=1)
   ->  Index Scan using idxvector_table7f9bec28bc8902d45d905788d7aa59a1 on vector_table (actual rows=2.00 loops=1)
-        Order By: (val <=> (InitPlan 1).col1)
+        Order By: (val <=> (InitPlan expr_1).col1)
         Index Searches: 0
-        InitPlan 1
+        InitPlan expr_1
           ->  Result (actual rows=1.00 loops=1)
 ~~END~~
 
@@ -593,9 +593,9 @@ text
 Query Text: SELECT COUNT(*) FROM (SELECT * FROM vector_table ORDER BY val <#> (SELECT CAST(NULL as vector)) NULLS LAST) t2
 Aggregate (actual rows=1.00 loops=1)
   ->  Index Scan using idxvector_table7f9bec28bc8902d45d905788d7aa59a1 on vector_table (actual rows=3.00 loops=1)
-        Order By: (val <#> (InitPlan 1).col1)
+        Order By: (val <#> (InitPlan expr_1).col1)
         Index Searches: 0
-        InitPlan 1
+        InitPlan expr_1
           ->  Result (actual rows=1.00 loops=1)
 ~~END~~
 
@@ -682,9 +682,9 @@ text
 Query Text: SELECT COUNT(*) FROM (SELECT * FROM vector_table ORDER BY val <-> (SELECT CAST(NULL as vector)) NULLS LAST) t2
 Aggregate (actual rows=1.00 loops=1)
   ->  Index Scan using idxvector_table7f9bec28bc8902d45d905788d7aa59a1 on vector_table (actual rows=3.00 loops=1)
-        Order By: (val <-> (InitPlan 1).col1)
+        Order By: (val <-> (InitPlan expr_1).col1)
         Index Searches: 0
-        InitPlan 1
+        InitPlan expr_1
           ->  Result (actual rows=1.00 loops=1)
 ~~END~~
 
@@ -845,9 +845,9 @@ text
 Query Text: SELECT COUNT(*) FROM (SELECT * FROM vector_table ORDER BY val <=> (SELECT CAST(NULL as vector)) NULLS LAST) t2
 Aggregate (actual rows=1.00 loops=1)
   ->  Index Scan using idxvector_table7f9bec28bc8902d45d905788d7aa59a1 on vector_table (actual rows=3.00 loops=1)
-        Order By: (val <=> (InitPlan 1).col1)
+        Order By: (val <=> (InitPlan expr_1).col1)
         Index Searches: 0
-        InitPlan 1
+        InitPlan expr_1
           ->  Result (actual rows=1.00 loops=1)
 ~~END~~
 
@@ -941,9 +941,9 @@ text
 Query Text: SELECT COUNT(*) FROM (SELECT * FROM vector_table ORDER BY val <#> (SELECT CAST(NULL as vector)) NULLS LAST) t2
 Aggregate (actual rows=1.00 loops=1)
   ->  Index Scan using idx2vector_table8408d573e4ed8cfc5bc30f15b5393f14 on vector_table (actual rows=4.00 loops=1)
-        Order By: (val <#> (InitPlan 1).col1)
+        Order By: (val <#> (InitPlan expr_1).col1)
         Index Searches: 0
-        InitPlan 1
+        InitPlan expr_1
           ->  Result (actual rows=1.00 loops=1)
 ~~END~~
 
@@ -1037,9 +1037,9 @@ text
 Query Text: SELECT COUNT(*) FROM (SELECT * FROM vector_table ORDER BY val <-> (SELECT CAST(NULL as vector)) NULLS LAST) t2
 Aggregate (actual rows=1.00 loops=1)
   ->  Index Scan using idxvector_table7f9bec28bc8902d45d905788d7aa59a1 on vector_table (actual rows=4.00 loops=1)
-        Order By: (val <-> (InitPlan 1).col1)
+        Order By: (val <-> (InitPlan expr_1).col1)
         Index Searches: 0
-        InitPlan 1
+        InitPlan expr_1
           ->  Result (actual rows=1.00 loops=1)
 ~~END~~
 
@@ -2119,9 +2119,9 @@ text
 Query Text: SELECT COUNT(*) FROM (SELECT * FROM vector_table ORDER BY val <=> (SELECT CAST(NULL as vector)) NULLS LAST) t2
 Aggregate (actual rows=1.00 loops=1)
   ->  Index Scan using idxvector_table7f9bec28bc8902d45d905788d7aa59a1 on vector_table (actual rows=2.00 loops=1)
-        Order By: (val <=> (InitPlan 1).col1)
+        Order By: (val <=> (InitPlan expr_1).col1)
         Index Searches: 0
-        InitPlan 1
+        InitPlan expr_1
           ->  Result (actual rows=1.00 loops=1)
 ~~END~~
 
@@ -2208,9 +2208,9 @@ text
 Query Text: SELECT COUNT(*) FROM (SELECT * FROM vector_table ORDER BY val <#> (SELECT CAST(NULL as vector)) NULLS LAST) t2
 Aggregate (actual rows=1.00 loops=1)
   ->  Index Scan using idxvector_table7f9bec28bc8902d45d905788d7aa59a1 on vector_table (actual rows=3.00 loops=1)
-        Order By: (val <#> (InitPlan 1).col1)
+        Order By: (val <#> (InitPlan expr_1).col1)
         Index Searches: 0
-        InitPlan 1
+        InitPlan expr_1
           ->  Result (actual rows=1.00 loops=1)
 ~~END~~
 
@@ -2297,9 +2297,9 @@ text
 Query Text: SELECT COUNT(*) FROM (SELECT * FROM vector_table ORDER BY val <-> (SELECT CAST(NULL as vector)) NULLS LAST) t2
 Aggregate (actual rows=1.00 loops=1)
   ->  Index Scan using idxvector_table7f9bec28bc8902d45d905788d7aa59a1 on vector_table (actual rows=3.00 loops=1)
-        Order By: (val <-> (InitPlan 1).col1)
+        Order By: (val <-> (InitPlan expr_1).col1)
         Index Searches: 0
-        InitPlan 1
+        InitPlan expr_1
           ->  Result (actual rows=1.00 loops=1)
 ~~END~~
 
@@ -2460,9 +2460,9 @@ text
 Query Text: SELECT COUNT(*) FROM (SELECT * FROM vector_table ORDER BY val <=> (SELECT CAST(NULL as vector)) NULLS LAST) t2
 Aggregate (actual rows=1.00 loops=1)
   ->  Index Scan using idxvector_table7f9bec28bc8902d45d905788d7aa59a1 on vector_table (actual rows=3.00 loops=1)
-        Order By: (val <=> (InitPlan 1).col1)
+        Order By: (val <=> (InitPlan expr_1).col1)
         Index Searches: 0
-        InitPlan 1
+        InitPlan expr_1
           ->  Result (actual rows=1.00 loops=1)
 ~~END~~
 
@@ -2556,9 +2556,9 @@ text
 Query Text: SELECT COUNT(*) FROM (SELECT * FROM vector_table ORDER BY val <#> (SELECT CAST(NULL as vector)) NULLS LAST) t2
 Aggregate (actual rows=1.00 loops=1)
   ->  Index Scan using idx2vector_table8408d573e4ed8cfc5bc30f15b5393f14 on vector_table (actual rows=4.00 loops=1)
-        Order By: (val <#> (InitPlan 1).col1)
+        Order By: (val <#> (InitPlan expr_1).col1)
         Index Searches: 0
-        InitPlan 1
+        InitPlan expr_1
           ->  Result (actual rows=1.00 loops=1)
 ~~END~~
 
@@ -2652,9 +2652,9 @@ text
 Query Text: SELECT COUNT(*) FROM (SELECT * FROM vector_table ORDER BY val <-> (SELECT CAST(NULL as vector)) NULLS LAST) t2
 Aggregate (actual rows=1.00 loops=1)
   ->  Index Scan using idxvector_table7f9bec28bc8902d45d905788d7aa59a1 on vector_table (actual rows=4.00 loops=1)
-        Order By: (val <-> (InitPlan 1).col1)
+        Order By: (val <-> (InitPlan expr_1).col1)
         Index Searches: 0
-        InitPlan 1
+        InitPlan expr_1
           ->  Result (actual rows=1.00 loops=1)
 ~~END~~
 

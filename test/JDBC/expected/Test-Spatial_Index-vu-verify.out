@@ -2985,11 +2985,11 @@ text
 Query Text: SELECT COUNT(*) AS t48_subq FROM si_geom_tbl
 WHERE STDistance(geometry__STGeomFromText('POINT(500 500)', 4326),si_geom_tbl.geom) < (SELECT 100)
 Aggregate (actual rows=1.00 loops=1)
-  InitPlan 1
+  InitPlan expr_1
     ->  Result (actual rows=1.00 loops=1)
   ->  Seq Scan on si_geom_tbl (actual rows=37.00 loops=1)
         Disabled: true
-        Filter: (stdistance('0101000020E61000000000000000407F400000000000407F40'::geometry, geom) < ((InitPlan 1).col1)::double precision)
+        Filter: (stdistance('0101000020E61000000000000000407F400000000000407F40'::geometry, geom) < ((InitPlan expr_1).col1)::double precision)
         Rows Removed by Filter: 968
 ~~END~~
 

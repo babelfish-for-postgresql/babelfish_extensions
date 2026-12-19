@@ -990,9 +990,9 @@ Gather (actual rows=1.00 loops=1)
   Single Copy: true
   ->  Aggregate (actual rows=1.00 loops=1)
         ->  Index Scan using idxhalfvec_table7f9bec28bc8902d45d905788d7aa59a1 on halfvec_table (actual rows=4.00 loops=1)
-              Order By: (val <-> (InitPlan 1).col1)
+              Order By: (val <-> (InitPlan expr_1).col1)
               Index Searches: 0
-              InitPlan 1
+              InitPlan expr_1
                 ->  Result (actual rows=1.00 loops=1)
 ~~END~~
 
@@ -1118,9 +1118,9 @@ Gather (actual rows=1.00 loops=1)
   Single Copy: true
   ->  Aggregate (actual rows=1.00 loops=1)
         ->  Index Scan using idxhalfvec_table7f9bec28bc8902d45d905788d7aa59a1 on halfvec_table (actual rows=4.00 loops=1)
-              Order By: (val <#> (InitPlan 1).col1)
+              Order By: (val <#> (InitPlan expr_1).col1)
               Index Searches: 0
-              InitPlan 1
+              InitPlan expr_1
                 ->  Result (actual rows=1.00 loops=1)
 ~~END~~
 
@@ -1225,9 +1225,9 @@ Gather (actual rows=1.00 loops=1)
   Single Copy: true
   ->  Aggregate (actual rows=1.00 loops=1)
         ->  Index Scan using idxhalfvec_table7f9bec28bc8902d45d905788d7aa59a1 on halfvec_table (actual rows=3.00 loops=1)
-              Order By: (val <=> (InitPlan 1).col1)
+              Order By: (val <=> (InitPlan expr_1).col1)
               Index Searches: 0
-              InitPlan 1
+              InitPlan expr_1
                 ->  Result (actual rows=1.00 loops=1)
 ~~END~~
 
@@ -1312,9 +1312,9 @@ Gather (actual rows=1.00 loops=1)
   Single Copy: true
   ->  Aggregate (actual rows=1.00 loops=1)
         ->  Index Scan using idxhalfvec_table7f9bec28bc8902d45d905788d7aa59a1 on halfvec_table (actual rows=4.00 loops=1)
-              Order By: (val <+> (InitPlan 1).col1)
+              Order By: (val <+> (InitPlan expr_1).col1)
               Index Searches: 0
-              InitPlan 1
+              InitPlan expr_1
                 ->  Result (actual rows=1.00 loops=1)
 ~~END~~
 
@@ -1399,9 +1399,9 @@ Gather (actual rows=1.00 loops=1)
   Single Copy: true
   ->  Aggregate (actual rows=1.00 loops=1)
         ->  Index Scan using idxhalfvec_table7f9bec28bc8902d45d905788d7aa59a1 on halfvec_table (actual rows=4.00 loops=1)
-              Order By: (val <-> (InitPlan 1).col1)
+              Order By: (val <-> (InitPlan expr_1).col1)
               Index Searches: 0
-              InitPlan 1
+              InitPlan expr_1
                 ->  Result (actual rows=1.00 loops=1)
 ~~END~~
 
@@ -1534,10 +1534,10 @@ Aggregate (actual rows=1.00 loops=1)
   ->  Gather Merge (actual rows=5.00 loops=1)
         Workers Planned: 3
         Workers Launched: 3
-        InitPlan 1
+        InitPlan expr_1
           ->  Result (actual rows=1.00 loops=1)
         ->  Sort (actual rows=1.25 loops=4)
-              Sort Key: ((halfvec_table.val <#> (InitPlan 1).col1))
+              Sort Key: ((halfvec_table.val <#> (InitPlan expr_1).col1))
               Sort Method: quicksort  Memory: 25kB
               Worker 0:  Sort Method: quicksort  Memory: 25kB
               Worker 1:  Sort Method: quicksort  Memory: 25kB
@@ -1647,9 +1647,9 @@ Gather (actual rows=1.00 loops=1)
   Single Copy: true
   ->  Aggregate (actual rows=1.00 loops=1)
         ->  Index Scan using idxhalfvec_table7f9bec28bc8902d45d905788d7aa59a1 on halfvec_table (actual rows=3.00 loops=1)
-              Order By: (val <=> (InitPlan 1).col1)
+              Order By: (val <=> (InitPlan expr_1).col1)
               Index Searches: 0
-              InitPlan 1
+              InitPlan expr_1
                 ->  Result (actual rows=1.00 loops=1)
 ~~END~~
 
@@ -2832,9 +2832,9 @@ Gather (actual rows=1.00 loops=1)
   Single Copy: true
   ->  Aggregate (actual rows=1.00 loops=1)
         ->  Index Scan using idxhalfvec_table7f9bec28bc8902d45d905788d7aa59a1 on halfvec_table (actual rows=4.00 loops=1)
-              Order By: (val <-> (InitPlan 1).col1)
+              Order By: (val <-> (InitPlan expr_1).col1)
               Index Searches: 0
-              InitPlan 1
+              InitPlan expr_1
                 ->  Result (actual rows=1.00 loops=1)
 ~~END~~
 
@@ -2960,9 +2960,9 @@ Gather (actual rows=1.00 loops=1)
   Single Copy: true
   ->  Aggregate (actual rows=1.00 loops=1)
         ->  Index Scan using idxhalfvec_table7f9bec28bc8902d45d905788d7aa59a1 on halfvec_table (actual rows=4.00 loops=1)
-              Order By: (val <#> (InitPlan 1).col1)
+              Order By: (val <#> (InitPlan expr_1).col1)
               Index Searches: 0
-              InitPlan 1
+              InitPlan expr_1
                 ->  Result (actual rows=1.00 loops=1)
 ~~END~~
 
@@ -3067,9 +3067,9 @@ Gather (actual rows=1.00 loops=1)
   Single Copy: true
   ->  Aggregate (actual rows=1.00 loops=1)
         ->  Index Scan using idxhalfvec_table7f9bec28bc8902d45d905788d7aa59a1 on halfvec_table (actual rows=3.00 loops=1)
-              Order By: (val <=> (InitPlan 1).col1)
+              Order By: (val <=> (InitPlan expr_1).col1)
               Index Searches: 0
-              InitPlan 1
+              InitPlan expr_1
                 ->  Result (actual rows=1.00 loops=1)
 ~~END~~
 
@@ -3154,9 +3154,9 @@ Gather (actual rows=1.00 loops=1)
   Single Copy: true
   ->  Aggregate (actual rows=1.00 loops=1)
         ->  Index Scan using idxhalfvec_table7f9bec28bc8902d45d905788d7aa59a1 on halfvec_table (actual rows=4.00 loops=1)
-              Order By: (val <+> (InitPlan 1).col1)
+              Order By: (val <+> (InitPlan expr_1).col1)
               Index Searches: 0
-              InitPlan 1
+              InitPlan expr_1
                 ->  Result (actual rows=1.00 loops=1)
 ~~END~~
 
@@ -3241,9 +3241,9 @@ Gather (actual rows=1.00 loops=1)
   Single Copy: true
   ->  Aggregate (actual rows=1.00 loops=1)
         ->  Index Scan using idxhalfvec_table7f9bec28bc8902d45d905788d7aa59a1 on halfvec_table (actual rows=4.00 loops=1)
-              Order By: (val <-> (InitPlan 1).col1)
+              Order By: (val <-> (InitPlan expr_1).col1)
               Index Searches: 0
-              InitPlan 1
+              InitPlan expr_1
                 ->  Result (actual rows=1.00 loops=1)
 ~~END~~
 
@@ -3376,10 +3376,10 @@ Aggregate (actual rows=1.00 loops=1)
   ->  Gather Merge (actual rows=5.00 loops=1)
         Workers Planned: 3
         Workers Launched: 3
-        InitPlan 1
+        InitPlan expr_1
           ->  Result (actual rows=1.00 loops=1)
         ->  Sort (actual rows=1.25 loops=4)
-              Sort Key: ((halfvec_table.val <#> (InitPlan 1).col1))
+              Sort Key: ((halfvec_table.val <#> (InitPlan expr_1).col1))
               Sort Method: quicksort  Memory: 25kB
               Worker 0:  Sort Method: quicksort  Memory: 25kB
               Worker 1:  Sort Method: quicksort  Memory: 25kB
@@ -3489,9 +3489,9 @@ Gather (actual rows=1.00 loops=1)
   Single Copy: true
   ->  Aggregate (actual rows=1.00 loops=1)
         ->  Index Scan using idxhalfvec_table7f9bec28bc8902d45d905788d7aa59a1 on halfvec_table (actual rows=3.00 loops=1)
-              Order By: (val <=> (InitPlan 1).col1)
+              Order By: (val <=> (InitPlan expr_1).col1)
               Index Searches: 0
-              InitPlan 1
+              InitPlan expr_1
                 ->  Result (actual rows=1.00 loops=1)
 ~~END~~
 
