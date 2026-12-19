@@ -2964,7 +2964,7 @@ ON IntPartitionScheme(PartitionColumn);
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: unique constraint on partitioned table must include all partitioning columns)~~
+~~ERROR (Message: UNIQUE constraint on partitioned table must include all partitioning columns)~~
 
 
 -- Attempt to create with a primary key constraint on a non-partition column
@@ -2978,7 +2978,7 @@ ON IntPartitionScheme(PartitionColumn);
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: unique constraint on partitioned table must include all partitioning columns)~~
+~~ERROR (Message: PRIMARY KEY constraint on partitioned table must include all partitioning columns)~~
 
 
 ---------------------------------------------------------------
