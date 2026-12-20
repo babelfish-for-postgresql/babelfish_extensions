@@ -1,272 +1,312 @@
--- ISNULL: result takes the length of the first argument
+
+-- Objects in this test were created on the version before the upgrade. Their
+-- values are read through a MAX cast, because a stored value longer than the
+-- declared length of its column breaks the TDS stream when it is returned as is.
+-- The declared lengths of tables and views built from ISNULL and COALESCE
+-- differ between older versions, so only their values are checked.
+SELECT CAST(c1 AS NVARCHAR(MAX)) AS c1, DATALENGTH(c1) AS c1_len, CAST(c2 AS NVARCHAR(MAX)) AS c2,
+       DATALENGTH(c2) AS c2_len, CAST(c3 AS NVARCHAR(MAX)) AS c3, DATALENGTH(c3) AS c3_len,
+       CAST(c4 AS NVARCHAR(MAX)) AS c4, DATALENGTH(c4) AS c4_len, CAST(c5 AS NVARCHAR(MAX)) AS c5,
+       DATALENGTH(c5) AS c5_len, CAST(c6 AS NVARCHAR(MAX)) AS c6, DATALENGTH(c6) AS c6_len,
+       CAST(c7 AS NVARCHAR(MAX)) AS c7, DATALENGTH(c7) AS c7_len, CAST(c8 AS NVARCHAR(MAX)) AS c8,
+       DATALENGTH(c8) AS c8_len, CAST(c9 AS NVARCHAR(MAX)) AS c9, DATALENGTH(c9) AS c9_len,
+       CAST(c10 AS VARBINARY(MAX)) AS c10, DATALENGTH(c10) AS c10_len, CAST(c11 AS VARBINARY(MAX)) AS c11,
+       DATALENGTH(c11) AS c11_len, CAST(c12 AS NVARCHAR(MAX)) AS c12, DATALENGTH(c12) AS c12_len,
+       CAST(c13 AS NVARCHAR(MAX)) AS c13, DATALENGTH(c13) AS c13_len, CAST(c14 AS NVARCHAR(MAX)) AS c14,
+       DATALENGTH(c14) AS c14_len
+FROM babel_7411_t1 ORDER BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28;
+GO
+~~START~~
+nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int#!#varbinary#!#int#!#varbinary#!#int#!#nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int
+     #!#5#!#abcde#!#5#!#Hel#!#3#!#ΘЖऌฒ#!#10#!#abc#!#3#!#xxxxxxxxxxxxxxxxxxxx#!#20#!#abcdefghij#!#10#!#ab #!#3#!#abcdefghij#!#10#!#0102#!#2#!#01000000#!#4#!#abc#!#3#!#abcde#!#5#!#<NULL>#!#<NULL>
+~~END~~
+
+
+SELECT CAST(c1 AS NVARCHAR(MAX)) AS c1, CAST(c2 AS NVARCHAR(MAX)) AS c2, CAST(c3 AS NVARCHAR(MAX)) AS c3, c4,
+       c5, CAST(c6 AS NVARCHAR(MAX)) AS c6, CAST(c7 AS NVARCHAR(MAX)) AS c7, CAST(c8 AS NVARCHAR(MAX)) AS c8,
+       CAST(c9 AS NVARCHAR(MAX)) AS c9, CAST(c10 AS NVARCHAR(MAX)) AS c10, CAST(c11 AS NVARCHAR(MAX)) AS c11,
+       CAST(c12 AS NVARCHAR(MAX)) AS c12, CAST(c13 AS NVARCHAR(MAX)) AS c13
+FROM babel_7411_t2 ORDER BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13;
+GO
+~~START~~
+nvarchar#!#nvarchar#!#nvarchar#!#int#!#tinyint#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar
+123.46#!#5.00#!#1.5000#!#5#!#200#!#1.23#!#1.5#!#2020-01-01 10:11:12.35#!#10:11:12.3#!#Jan  1 2020 10:11AM#!#2020-01-01 10:11:13 +05:30#!#1.5000#!#1.24
+~~END~~
+
+
+SELECT CAST(c1 AS NVARCHAR(MAX)) AS c1, DATALENGTH(c1) AS c1_len, CAST(c2 AS NVARCHAR(MAX)) AS c2,
+       DATALENGTH(c2) AS c2_len, CAST(c3 AS NVARCHAR(MAX)) AS c3, DATALENGTH(c3) AS c3_len,
+       CAST(c4 AS NVARCHAR(MAX)) AS c4, DATALENGTH(c4) AS c4_len, CAST(c5 AS VARBINARY(MAX)) AS c5,
+       DATALENGTH(c5) AS c5_len
+FROM babel_7411_t3 ORDER BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10;
+GO
+~~START~~
+nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int#!#varbinary#!#int
+abc#!#3#!#abc#!#3#!#abc#!#3#!#abc#!#3#!#01#!#1
+~~END~~
+
+
+SELECT CAST(c1 AS NVARCHAR(MAX)) AS c1, DATALENGTH(c1) AS c1_len, CAST(c2 AS NVARCHAR(MAX)) AS c2,
+       DATALENGTH(c2) AS c2_len, CAST(c3 AS NVARCHAR(MAX)) AS c3, DATALENGTH(c3) AS c3_len,
+       CAST(c4 AS NVARCHAR(MAX)) AS c4, DATALENGTH(c4) AS c4_len, CAST(c5 AS NVARCHAR(MAX)) AS c5,
+       DATALENGTH(c5) AS c5_len, CAST(c6 AS NVARCHAR(MAX)) AS c6, DATALENGTH(c6) AS c6_len,
+       CAST(c7 AS NVARCHAR(MAX)) AS c7, DATALENGTH(c7) AS c7_len, CAST(c8 AS NVARCHAR(MAX)) AS c8,
+       DATALENGTH(c8) AS c8_len, CAST(c9 AS NVARCHAR(MAX)) AS c9, DATALENGTH(c9) AS c9_len,
+       CAST(c10 AS VARBINARY(MAX)) AS c10, DATALENGTH(c10) AS c10_len, CAST(c11 AS NVARCHAR(MAX)) AS c11,
+       CAST(c12 AS NVARCHAR(MAX)) AS c12, DATALENGTH(c12) AS c12_len, CAST(c13 AS NVARCHAR(MAX)) AS c13,
+       DATALENGTH(c13) AS c13_len, CAST(c14 AS NVARCHAR(MAX)) AS c14, DATALENGTH(c14) AS c14_len
+FROM babel_7411_t4 ORDER BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27;
+GO
+~~START~~
+nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int#!#varbinary#!#int#!#nvarchar#!#nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int
+abcdefgh#!#8#!#abcdefgh#!#8#!#Hello#!#5#!#<NULL>#!#<NULL>#!#abc#!#3#!#abcdefghij#!#10#!#ab #!#3#!#ab   #!#5#!#abcdefgh#!#8#!#01020304#!#4#!#123.456#!#abc            #!#15#!#xyz#!#3#!#ab#!#2
+~~END~~
+
+
+SELECT CAST(c1 AS NVARCHAR(MAX)) AS c1, DATALENGTH(c1) AS c1_len
+FROM babel_7411_t5 ORDER BY 1, 2;
+GO
+~~START~~
+nvarchar#!#int
+Hello#!#5
+~~END~~
+
+
+SELECT CAST(c1 AS NVARCHAR(MAX)) AS c1, DATALENGTH(c1) AS c1_len, CAST(c2 AS NVARCHAR(MAX)) AS c2,
+       DATALENGTH(c2) AS c2_len, CAST(c3 AS NVARCHAR(MAX)) AS c3, DATALENGTH(c3) AS c3_len,
+       CAST(c4 AS NVARCHAR(MAX)) AS c4, DATALENGTH(c4) AS c4_len, CAST(c5 AS NVARCHAR(MAX)) AS c5,
+       DATALENGTH(c5) AS c5_len
+FROM babel_7411_t6 ORDER BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10;
+GO
+~~START~~
+nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int
+ab #!#3#!#ab   #!#5#!#wxyz#!#4#!#ΘЖऌ   #!#10#!#ΘЖऌ   #!#10
+abc#!#3#!#xyz  #!#5#!#abcdefghij#!#10#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+~~END~~
+
+
+SELECT id, CAST(c1 AS NVARCHAR(MAX)) AS c1, DATALENGTH(c1) AS c1_len, CAST(c2 AS NVARCHAR(MAX)) AS c2,
+       DATALENGTH(c2) AS c2_len, CAST(c3 AS NVARCHAR(MAX)) AS c3, DATALENGTH(c3) AS c3_len,
+       CAST(c4 AS NVARCHAR(MAX)) AS c4, DATALENGTH(c4) AS c4_len, CAST(c5 AS NVARCHAR(MAX)) AS c5,
+       DATALENGTH(c5) AS c5_len, CAST(c6 AS NVARCHAR(MAX)) AS c6, DATALENGTH(c6) AS c6_len
+FROM babel_7411_t7 ORDER BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13;
+GO
+~~START~~
+int#!#nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int
+1#!#abc#!#3#!#abcd#!#4#!#abcdefghij#!#10#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#xyz  #!#5
+2#!#ab #!#3#!#wxyz#!#4#!#ab #!#3#!#ΘЖऌ   #!#10#!#ΘЖऌ   #!#10#!#ab   #!#5
+~~END~~
+
+
+SELECT CAST(c1 AS NVARCHAR(MAX)) AS c1, DATALENGTH(c1) AS c1_len, CAST(c2 AS NVARCHAR(MAX)) AS c2,
+       DATALENGTH(c2) AS c2_len, CAST(c3 AS NVARCHAR(MAX)) AS c3, DATALENGTH(c3) AS c3_len,
+       CAST(c4 AS NVARCHAR(MAX)) AS c4, DATALENGTH(c4) AS c4_len, CAST(c5 AS NVARCHAR(MAX)) AS c5,
+       DATALENGTH(c5) AS c5_len, CAST(c6 AS NVARCHAR(MAX)) AS c6, DATALENGTH(c6) AS c6_len,
+       CAST(c7 AS NVARCHAR(MAX)) AS c7, DATALENGTH(c7) AS c7_len, CAST(c8 AS NVARCHAR(MAX)) AS c8,
+       DATALENGTH(c8) AS c8_len
+FROM babel_7411_t8 ORDER BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16;
+GO
+~~START~~
+nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int
+<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#abcd#!#4#!#abcdefghij#!#10#!#abcd#!#4#!#<NULL>#!#<NULL>#!#abcdefghij#!#10
+ab #!#3#!#ab #!#3#!#wxyz#!#4#!#wxyz#!#4#!#wxyz#!#4#!#wxyz#!#4#!#ΘЖऌ   #!#10#!#<NULL>#!#<NULL>
+~~END~~
+
+
+SELECT CAST(c1 AS NVARCHAR(MAX)) AS c1, DATALENGTH(c1) AS c1_len, CAST(c2 AS NVARCHAR(MAX)) AS c2,
+       DATALENGTH(c2) AS c2_len, CAST(c3 AS NVARCHAR(MAX)) AS c3, DATALENGTH(c3) AS c3_len,
+       CAST(c4 AS NVARCHAR(MAX)) AS c4, DATALENGTH(c4) AS c4_len, CAST(c5 AS NVARCHAR(MAX)) AS c5,
+       DATALENGTH(c5) AS c5_len, CAST(c6 AS NVARCHAR(MAX)) AS c6, DATALENGTH(c6) AS c6_len,
+       CAST(c7 AS NVARCHAR(MAX)) AS c7, DATALENGTH(c7) AS c7_len, CAST(c8 AS NVARCHAR(MAX)) AS c8,
+       DATALENGTH(c8) AS c8_len
+FROM babel_7411_t9 ORDER BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16;
+GO
+~~START~~
+nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int
+<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+~~END~~
+
+
+SELECT CAST(c1 AS VARBINARY(MAX)) AS c1, DATALENGTH(c1) AS c1_len, CAST(c2 AS VARBINARY(MAX)) AS c2,
+       DATALENGTH(c2) AS c2_len, CAST(c3 AS VARBINARY(MAX)) AS c3, DATALENGTH(c3) AS c3_len,
+       CAST(c4 AS VARBINARY(MAX)) AS c4, DATALENGTH(c4) AS c4_len, CAST(c5 AS VARBINARY(MAX)) AS c5,
+       DATALENGTH(c5) AS c5_len, CAST(c6 AS VARBINARY(MAX)) AS c6, DATALENGTH(c6) AS c6_len
+FROM babel_7411_t10 ORDER BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12;
+GO
+~~START~~
+varbinary#!#int#!#varbinary#!#int#!#varbinary#!#int#!#varbinary#!#int#!#varbinary#!#int#!#varbinary#!#int
+01020304#!#4#!#01020304#!#4#!#<NULL>#!#<NULL>#!#0102030405#!#5#!#01020304#!#4#!#<NULL>#!#<NULL>
+~~END~~
+
+
+SELECT CAST(c1 AS NVARCHAR(MAX)) AS c1, CAST(c2 AS NVARCHAR(MAX)) AS c2, CAST(c3 AS NVARCHAR(MAX)) AS c3,
+       CAST(c4 AS NVARCHAR(MAX)) AS c4, CAST(c5 AS NVARCHAR(MAX)) AS c5, CAST(c6 AS NVARCHAR(MAX)) AS c6
+FROM babel_7411_t11 ORDER BY 1, 2, 3, 4, 5, 6;
+GO
+~~START~~
+nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar
+2020-01-01 10:11:12.34567#!#10:11:12.34567#!#2020-01-01 10:11:12.789 +05:30#!#2020-01-01 10:11:12.35#!#10:11:12.3#!#2020-01-01 10:11:13 +05:30
+~~END~~
+
+
+SELECT CAST(c1 AS NVARCHAR(MAX)) AS c1, CAST(c2 AS NVARCHAR(MAX)) AS c2, CAST(c3 AS NVARCHAR(MAX)) AS c3, c4,
+       CAST(c5 AS NVARCHAR(MAX)) AS c5, CAST(c6 AS NVARCHAR(MAX)) AS c6
+FROM babel_7411_t12 ORDER BY 1, 2, 3, 4, 5, 6;
+GO
+~~START~~
+nvarchar#!#nvarchar#!#nvarchar#!#bigint#!#nvarchar#!#nvarchar
+<NULL>#!#1.5#!#<NULL>#!#5#!#1#!#1234.56789
+~~END~~
+
+
+SELECT CAST(c1 AS NVARCHAR(MAX)) AS c1, DATALENGTH(c1) AS c1_len, CAST(c2 AS NVARCHAR(MAX)) AS c2,
+       DATALENGTH(c2) AS c2_len, CAST(c3 AS VARBINARY(MAX)) AS c3, DATALENGTH(c3) AS c3_len,
+       CAST(c4 AS VARBINARY(MAX)) AS c4, DATALENGTH(c4) AS c4_len, CAST(c5 AS VARBINARY(MAX)) AS c5,
+       DATALENGTH(c5) AS c5_len, CAST(c6 AS NVARCHAR(MAX)) AS c6, DATALENGTH(c6) AS c6_len,
+       CAST(c7 AS NVARCHAR(MAX)) AS c7, DATALENGTH(c7) AS c7_len, CAST(c8 AS NVARCHAR(MAX)) AS c8,
+       DATALENGTH(c8) AS c8_len, CAST(c9 AS VARBINARY(MAX)) AS c9, DATALENGTH(c9) AS c9_len,
+       CAST(c10 AS NVARCHAR(MAX)) AS c10, DATALENGTH(c10) AS c10_len
+FROM babel_7411_t13 ORDER BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20;
+GO
+~~START~~
+nvarchar#!#int#!#nvarchar#!#int#!#varbinary#!#int#!#varbinary#!#int#!#varbinary#!#int#!#nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int#!#varbinary#!#int#!#nvarchar#!#int
+abc       #!#10#!#abc       #!#10#!#01020304050000000000#!#10#!#0102030405#!#5#!#0102030405#!#5#!#abc#!#3#!#abc#!#3#!#abc#!#3#!#010203#!#3#!#abc#!#3
+~~END~~
+
+
+SELECT CAST(c1 AS NVARCHAR(MAX)) AS c1, DATALENGTH(c1) AS c1_len, CAST(c2 AS NVARCHAR(MAX)) AS c2,
+       DATALENGTH(c2) AS c2_len, CAST(c3 AS NVARCHAR(MAX)) AS c3, DATALENGTH(c3) AS c3_len,
+       CAST(c4 AS NVARCHAR(MAX)) AS c4, DATALENGTH(c4) AS c4_len, CAST(c5 AS NVARCHAR(MAX)) AS c5,
+       DATALENGTH(c5) AS c5_len, CAST(c6 AS NVARCHAR(MAX)) AS c6, DATALENGTH(c6) AS c6_len,
+       CAST(c7 AS NVARCHAR(MAX)) AS c7, DATALENGTH(c7) AS c7_len, CAST(c8 AS NVARCHAR(MAX)) AS c8,
+       DATALENGTH(c8) AS c8_len, CAST(c9 AS NVARCHAR(MAX)) AS c9, DATALENGTH(c9) AS c9_len,
+       CAST(c10 AS NVARCHAR(MAX)) AS c10, DATALENGTH(c10) AS c10_len, CAST(c11 AS NVARCHAR(MAX)) AS c11,
+       DATALENGTH(c11) AS c11_len, CAST(c12 AS NVARCHAR(MAX)) AS c12, DATALENGTH(c12) AS c12_len
+FROM babel_7411_t14 ORDER BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24;
+GO
+~~START~~
+nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int
+abc#!#3#!#abc#!#3#!#abc#!#3#!#abcdefgh#!#8#!#Hello#!#5#!#ab #!#3#!#abc#!#3#!#abc#!#3#!#Hel#!#3#!#abc#!#3#!#abc#!#3#!#ab#!#2
+~~END~~
+
+
 SELECT c.name, t.name AS type, c.max_length, c.precision, c.scale
 FROM sys.columns c JOIN sys.types t ON c.user_type_id = t.user_type_id
-WHERE c.object_id = OBJECT_ID('babel_7411_t1') ORDER BY c.column_id;
+WHERE c.object_id = OBJECT_ID('babel_7411_len') ORDER BY c.column_id;
 GO
 ~~START~~
 varchar#!#varchar#!#smallint#!#tinyint#!#tinyint
-c1#!#char#!#5#!#0#!#0
-c2#!#char#!#5#!#0#!#0
-c3#!#varchar#!#3#!#0#!#0
-c4#!#nchar#!#8#!#0#!#0
-c5#!#nvarchar#!#6#!#0#!#0
-c6#!#varchar#!#-1#!#0#!#0
-c7#!#varchar#!#10#!#0#!#0
-c8#!#char#!#3#!#0#!#0
-c9#!#varchar#!#10#!#0#!#0
-c10#!#varbinary#!#2#!#0#!#0
-c11#!#binary#!#4#!#0#!#0
-c12#!#varchar#!#3#!#0#!#0
-c13#!#varchar#!#5#!#0#!#0
-c14#!#varchar#!#3#!#0#!#0
+n3#!#nchar#!#6#!#0#!#0
+n5#!#nchar#!#10#!#0#!#0
+n10#!#nchar#!#20#!#0#!#0
+c3#!#char#!#3#!#0#!#0
+c5#!#char#!#5#!#0#!#0
+c10#!#char#!#10#!#0#!#0
+v3#!#varchar#!#3#!#0#!#0
+v5#!#varchar#!#5#!#0#!#0
+v10#!#varchar#!#10#!#0#!#0
+nv5#!#nvarchar#!#10#!#0#!#0
+nv10#!#nvarchar#!#20#!#0#!#0
+b3#!#binary#!#3#!#0#!#0
+b5#!#binary#!#5#!#0#!#0
+b10#!#binary#!#10#!#0#!#0
+vb5#!#varbinary#!#5#!#0#!#0
+vb10#!#varbinary#!#10#!#0#!#0
+vmax#!#varchar#!#-1#!#0#!#0
 ~~END~~
 
 
-SELECT '[' + c1 + ']', '[' + c2 + ']', '[' + c3 + ']', '[' + c4 + ']', '[' + c5 + ']', '[' + c6 + ']',
-       '[' + c7 + ']', '[' + c8 + ']', '[' + c9 + ']', c10, c11, '[' + c12 + ']', '[' + c13 + ']',
-       '[' + ISNULL(c14, 'NULL') + ']'
-FROM babel_7411_t1;
+SELECT CAST(n3 AS NVARCHAR(MAX)) AS n3, DATALENGTH(n3) AS n3_len, CAST(n5 AS NVARCHAR(MAX)) AS n5,
+       DATALENGTH(n5) AS n5_len, CAST(n10 AS NVARCHAR(MAX)) AS n10, DATALENGTH(n10) AS n10_len,
+       CAST(c3 AS NVARCHAR(MAX)) AS c3, DATALENGTH(c3) AS c3_len, CAST(c5 AS NVARCHAR(MAX)) AS c5,
+       DATALENGTH(c5) AS c5_len, CAST(c10 AS NVARCHAR(MAX)) AS c10, DATALENGTH(c10) AS c10_len,
+       CAST(v3 AS NVARCHAR(MAX)) AS v3, DATALENGTH(v3) AS v3_len, CAST(v5 AS NVARCHAR(MAX)) AS v5,
+       DATALENGTH(v5) AS v5_len, CAST(v10 AS NVARCHAR(MAX)) AS v10, DATALENGTH(v10) AS v10_len,
+       CAST(nv5 AS NVARCHAR(MAX)) AS nv5, DATALENGTH(nv5) AS nv5_len, CAST(nv10 AS NVARCHAR(MAX)) AS nv10,
+       DATALENGTH(nv10) AS nv10_len, CAST(b3 AS VARBINARY(MAX)) AS b3, DATALENGTH(b3) AS b3_len,
+       CAST(b5 AS VARBINARY(MAX)) AS b5, DATALENGTH(b5) AS b5_len, CAST(b10 AS VARBINARY(MAX)) AS b10,
+       DATALENGTH(b10) AS b10_len, CAST(vb5 AS VARBINARY(MAX)) AS vb5, DATALENGTH(vb5) AS vb5_len,
+       CAST(vb10 AS VARBINARY(MAX)) AS vb10, DATALENGTH(vb10) AS vb10_len,
+       CAST(vmax AS NVARCHAR(MAX)) AS vmax, DATALENGTH(vmax) AS vmax_len
+FROM babel_7411_len ORDER BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34;
 GO
 ~~START~~
-varchar#!#varchar#!#varchar#!#nvarchar#!#nvarchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varbinary#!#binary#!#varchar#!#varchar#!#varchar
-[     ]#!#[abcde]#!#[Hel]#!#[ΘЖऌฒ]#!#[abc]#!#[xxxxxxxxxxxxxxxxxxxx]#!#[abcdefghij]#!#[ab ]#!#[abcdefghij]#!#0102#!#01000000#!#[abc]#!#[abcde]#!#[NUL]
+nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int#!#varbinary#!#int#!#varbinary#!#int#!#varbinary#!#int#!#varbinary#!#int#!#varbinary#!#int#!#nvarchar#!#int
+<NULL>#!#<NULL>#!#abc  #!#5#!#abcdefghij#!#10#!#<NULL>#!#<NULL>#!#abc  #!#5#!#abcdefghij#!#10#!#<NULL>#!#<NULL>#!#abc#!#3#!#abcdefghij#!#10#!#abc#!#3#!#abcdefghij#!#10#!#<NULL>#!#<NULL>#!#0102030405#!#5#!#01020304050607080910#!#10#!#0102030405#!#5#!#01020304050607080910#!#10#!#xxxxxxxxxxxxxxxxxxxx#!#20
 ~~END~~
 
 
--- ISNULL: same expressions returned directly to the client
-DECLARE @c5 CHAR(5) = NULL, @v3 VARCHAR(3) = NULL, @n4 NCHAR(4) = NULL, @b2 VARBINARY(2) = NULL
-SELECT '[' + ISNULL(@c5, '') + ']', '[' + ISNULL(@v3, 'Hello') + ']', '[' + ISNULL(@n4, N'ΘЖऌฒxyz') + ']', ISNULL(@b2, 0x01020304);
-SELECT ISNULL(@c5, ''), ISNULL(@v3, 'Hello'), ISNULL(@n4, N'ΘЖऌฒxyz');
-GO
-~~START~~
-varchar#!#varchar#!#nvarchar#!#varbinary
-[     ]#!#[Hel]#!#[ΘЖऌฒ]#!#0102
-~~END~~
-
-~~START~~
-char#!#varchar#!#nchar
-     #!#Hel#!#ΘЖऌฒ
-~~END~~
-
-
--- ISNULL: numeric, integer and date/time types
 SELECT c.name, t.name AS type, c.max_length, c.precision, c.scale
 FROM sys.columns c JOIN sys.types t ON c.user_type_id = t.user_type_id
-WHERE c.object_id = OBJECT_ID('babel_7411_t2') ORDER BY c.column_id;
+WHERE c.object_id = OBJECT_ID('babel_7411_src') ORDER BY c.column_id;
 GO
 ~~START~~
 varchar#!#varchar#!#smallint#!#tinyint#!#tinyint
-c1#!#decimal#!#5#!#5#!#2
-c2#!#decimal#!#5#!#5#!#2
-c3#!#decimal#!#9#!#10#!#4
-c4#!#int#!#4#!#10#!#0
-c5#!#tinyint#!#1#!#3#!#0
-c6#!#money#!#8#!#19#!#4
-c7#!#float#!#8#!#53#!#0
-c8#!#datetime2#!#6#!#22#!#2
-c9#!#time#!#3#!#10#!#1
-c10#!#datetime#!#8#!#23#!#3
-c11#!#datetimeoffset#!#8#!#26#!#0
-c12#!#decimal#!#9#!#10#!#4
-c13#!#decimal#!#5#!#5#!#2
+id#!#int#!#4#!#10#!#0
+c3#!#char#!#3#!#0#!#0
+v4#!#varchar#!#4#!#0#!#0
+n6#!#nchar#!#12#!#0#!#0
+v10#!#varchar#!#10#!#0#!#0
+u#!#babel_7411_udt#!#5#!#0#!#0
 ~~END~~
 
 
-SELECT * FROM babel_7411_t2;
+SELECT id, CAST(c3 AS NVARCHAR(MAX)) AS c3, DATALENGTH(c3) AS c3_len, CAST(v4 AS NVARCHAR(MAX)) AS v4,
+       DATALENGTH(v4) AS v4_len, CAST(n6 AS NVARCHAR(MAX)) AS n6, DATALENGTH(n6) AS n6_len,
+       CAST(v10 AS NVARCHAR(MAX)) AS v10, DATALENGTH(v10) AS v10_len, CAST(u AS NVARCHAR(MAX)) AS u,
+       DATALENGTH(u) AS u_len
+FROM babel_7411_src ORDER BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11;
 GO
 ~~START~~
-numeric#!#numeric#!#numeric#!#int#!#tinyint#!#money#!#float#!#datetime2#!#time#!#datetime#!#datetimeoffset#!#numeric#!#numeric
-123.46#!#5.00#!#1.5000#!#5#!#200#!#1.2346#!#1.5#!#2020-01-01 10:11:12.35#!#10:11:12.3#!#2020-01-01 10:11:12.0#!#2020-01-01 10:11:13 +05:30#!#1.5000#!#1.24
+int#!#nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int
+1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#abcdefghij#!#10#!#<NULL>#!#<NULL>
+2#!#ab #!#3#!#wxyz#!#4#!#ΘЖऌ   #!#10#!#<NULL>#!#<NULL>#!#ab   #!#5
 ~~END~~
 
 
-DECLARE @d52 DECIMAL(5,2) = NULL
-SELECT ISNULL(@d52, 1234.5);
-GO
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: numeric field overflow)~~
-
-
-DECLARE @ti TINYINT = NULL
-SELECT ISNULL(@ti, 300);
+SELECT id, CAST(c1 AS NVARCHAR(MAX)) AS c1, DATALENGTH(c1) AS c1_len, CAST(c2 AS NVARCHAR(MAX)) AS c2,
+       DATALENGTH(c2) AS c2_len, CAST(c3 AS NVARCHAR(MAX)) AS c3, DATALENGTH(c3) AS c3_len,
+       CAST(c4 AS NVARCHAR(MAX)) AS c4, DATALENGTH(c4) AS c4_len, CAST(c5 AS NVARCHAR(MAX)) AS c5,
+       DATALENGTH(c5) AS c5_len, CAST(c6 AS NVARCHAR(MAX)) AS c6, DATALENGTH(c6) AS c6_len
+FROM babel_7411_v1 ORDER BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13;
 GO
 ~~START~~
-tinyint
-~~ERROR (Code: 220)~~
-
-~~ERROR (Message: value for domain tinyint violates check constraint "tinyint_check")~~
-
-
--- ISNULL / COALESCE with typed NULL of MAX length
-SELECT c.name, t.name AS type, c.max_length
-FROM sys.columns c JOIN sys.types t ON c.user_type_id = t.user_type_id
-WHERE c.object_id = OBJECT_ID('babel_7411_t3') ORDER BY c.column_id;
-GO
-~~START~~
-varchar#!#varchar#!#smallint
-c1#!#varchar#!#-1
-c2#!#varchar#!#-1
-c3#!#nvarchar#!#-1
-c4#!#nvarchar#!#-1
-c5#!#varbinary#!#-1
+int#!#nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int
+1#!#abc#!#3#!#abcd#!#4#!#abcdefghij#!#10#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#xyz  #!#5
+2#!#ab #!#3#!#wxyz#!#4#!#ab #!#3#!#ΘЖऌ   #!#10#!#ΘЖऌ   #!#10#!#ab   #!#5
 ~~END~~
 
 
-SELECT * FROM babel_7411_t3;
+-- c4, a nested ISNULL, is left out: its value depends on the version that
+-- created the view
+SELECT CAST(c1 AS NVARCHAR(MAX)) AS c1, DATALENGTH(c1) AS c1_len, CAST(c2 AS NVARCHAR(MAX)) AS c2,
+       DATALENGTH(c2) AS c2_len, CAST(c3 AS NVARCHAR(MAX)) AS c3, DATALENGTH(c3) AS c3_len,
+       CAST(c5 AS VARBINARY(MAX)) AS c5, DATALENGTH(c5) AS c5_len
+FROM babel_7411_v2 ORDER BY 1, 2, 3, 4, 5, 6, 7, 8;
 GO
 ~~START~~
-varchar#!#varchar#!#nvarchar#!#nvarchar#!#varbinary
-abc#!#abc#!#abc#!#abc#!#01
+nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int#!#varbinary#!#int
+abc            #!#15#!#abc       #!#10#!#ab #!#3#!#FE000000#!#4
+abc            #!#15#!#abc       #!#10#!#abcdefghij#!#10#!#FE000000#!#4
 ~~END~~
 
 
--- COALESCE: result takes the longest length, values are never truncated
-SELECT c.name, t.name AS type, c.max_length, c.precision, c.scale
-FROM sys.columns c JOIN sys.types t ON c.user_type_id = t.user_type_id
-WHERE c.object_id = OBJECT_ID('babel_7411_t4') ORDER BY c.column_id;
+SELECT CAST(c1 AS NVARCHAR(MAX)) AS c1, DATALENGTH(c1) AS c1_len, CAST(c2 AS NVARCHAR(MAX)) AS c2,
+       DATALENGTH(c2) AS c2_len, CAST(c3 AS VARBINARY(MAX)) AS c3, DATALENGTH(c3) AS c3_len,
+       CAST(c4 AS VARBINARY(MAX)) AS c4, DATALENGTH(c4) AS c4_len, CAST(c5 AS VARBINARY(MAX)) AS c5,
+       DATALENGTH(c5) AS c5_len, CAST(c6 AS NVARCHAR(MAX)) AS c6, DATALENGTH(c6) AS c6_len,
+       CAST(c7 AS NVARCHAR(MAX)) AS c7, DATALENGTH(c7) AS c7_len, CAST(c8 AS NVARCHAR(MAX)) AS c8,
+       DATALENGTH(c8) AS c8_len, CAST(c9 AS VARBINARY(MAX)) AS c9, DATALENGTH(c9) AS c9_len,
+       CAST(c10 AS NVARCHAR(MAX)) AS c10, DATALENGTH(c10) AS c10_len
+FROM babel_7411_v3 ORDER BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20;
 GO
 ~~START~~
-varchar#!#varchar#!#smallint#!#tinyint#!#tinyint
-c1#!#varchar#!#8#!#0#!#0
-c2#!#varchar#!#10#!#0#!#0
-c3#!#varchar#!#5#!#0#!#0
-c4#!#char#!#5#!#0#!#0
-c5#!#varchar#!#3#!#0#!#0
-c6#!#nvarchar#!#20#!#0#!#0
-c7#!#varchar#!#3#!#0#!#0
-c8#!#char#!#5#!#0#!#0
-c9#!#varchar#!#10#!#0#!#0
-c10#!#varbinary#!#4#!#0#!#0
-c11#!#decimal#!#5#!#6#!#3
-c12#!#nchar#!#30#!#0#!#0
-c13#!#nvarchar#!#20#!#0#!#0
-c14#!#varchar#!#3#!#0#!#0
+nvarchar#!#int#!#nvarchar#!#int#!#varbinary#!#int#!#varbinary#!#int#!#varbinary#!#int#!#nvarchar#!#int#!#nvarchar#!#int#!#nvarchar#!#int#!#varbinary#!#int#!#nvarchar#!#int
+abc       #!#10#!#abc       #!#10#!#01020304050000000000#!#10#!#0102030405#!#5#!#0102030405#!#5#!#abc#!#3#!#abc#!#3#!#abc#!#3#!#010203#!#3#!#abc#!#3
 ~~END~~
 
 
-SELECT '[' + c1 + ']', '[' + c2 + ']', '[' + c3 + ']', '[' + ISNULL(c4, 'NULL') + ']', '[' + c5 + ']', '[' + c6 + ']',
-       '[' + c7 + ']', '[' + c8 + ']', '[' + c9 + ']', c10, c11, '[' + c12 + ']', '[' + c13 + ']', '[' + c14 + ']'
-FROM babel_7411_t4;
-GO
-~~START~~
-varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#nvarchar#!#varchar#!#varchar#!#varchar#!#varbinary#!#numeric#!#nvarchar#!#nvarchar#!#varchar
-[abcdefgh]#!#[abcdefgh]#!#[Hello]#!#[NULL ]#!#[abc]#!#[abcdefghij]#!#[ab ]#!#[ab   ]#!#[abcdefgh]#!#01020304#!#123.456#!#[abc            ]#!#[xyz]#!#[ab]
-~~END~~
-
-
--- COALESCE mixing fixed and variable length strings
-DECLARE @v4 VARCHAR(4) = 'wxyz', @n6 NCHAR(6) = NULL, @c3 CHAR(3) = NULL, @v2 VARCHAR(2) = 'ab', @c5 CHAR(5) = NULL
-SELECT '[' + COALESCE(@v4, @n6) + ']', '[' + COALESCE(@n6, @v4) + ']', '[' + COALESCE(@v2, @c3) + ']',
-       '[' + COALESCE(@c3, @v2) + ']', '[' + COALESCE(@c3, @c5, 'ab') + ']', '[' + COALESCE(@c3, CAST('ab' AS CHAR(2))) + ']';
-GO
-~~START~~
-nvarchar#!#nvarchar#!#varchar#!#varchar#!#varchar#!#varchar
-[wxyz]#!#[wxyz]#!#[ab]#!#[ab]#!#[ab]#!#[ab ]
-~~END~~
-
-
--- CASE is not changed
-SELECT c.name, c.max_length FROM sys.columns c WHERE c.object_id = OBJECT_ID('babel_7411_t5');
-GO
-~~START~~
-varchar#!#smallint
-c1#!#5
-~~END~~
-
-
-SELECT * FROM babel_7411_t5;
-GO
-~~START~~
-varchar
-Hello
-~~END~~
-
-
--- table columns, user defined types, views, procedures, functions
-SELECT id, '[' + ISNULL(c3, v10) + ']', '[' + ISNULL(v4, v10) + ']', '[' + ISNULL(n6, v10) + ']', '[' + ISNULL(u, 'xyz') + ']',
-       '[' + COALESCE(c3, v10) + ']', '[' + COALESCE(v4, n6) + ']'
-FROM babel_7411_src ORDER BY id;
-GO
-~~START~~
-int#!#varchar#!#varchar#!#nvarchar#!#varchar#!#varchar#!#nvarchar
-1#!#[abc]#!#[abcd]#!#[abcdef]#!#[xyz  ]#!#[abcdefghij]#!#<NULL>
-2#!#[ab ]#!#[wxyz]#!#[ΘЖऌ   ]#!#[ab   ]#!#[ab ]#!#[wxyz]
-~~END~~
-
-
-SELECT id FROM babel_7411_src WHERE ISNULL(c3, 'abcdef') = 'abc' ORDER BY id;
-GO
-~~START~~
-int
-1
-~~END~~
-
-
-SELECT id FROM babel_7411_src WHERE ISNULL(v4, v10) = 'abcd' ORDER BY id;
-GO
-~~START~~
-int
-1
-~~END~~
-
-
-SELECT c.name, t.name AS type, c.max_length
-FROM sys.columns c JOIN sys.types t ON c.user_type_id = t.user_type_id
-WHERE c.object_id = OBJECT_ID('babel_7411_t6') ORDER BY c.column_id;
-GO
-~~START~~
-varchar#!#varchar#!#smallint
-c1#!#char#!#3
-c2#!#babel_7411_udt#!#5
-c3#!#varchar#!#10
-c4#!#nchar#!#12
-c5#!#nchar#!#12
-~~END~~
-
-
-SELECT c.name, t.name AS type, c.max_length
-FROM sys.columns c JOIN sys.types t ON c.user_type_id = t.user_type_id
-WHERE c.object_id = OBJECT_ID('babel_7411_v1') ORDER BY c.column_id;
-GO
-~~START~~
-varchar#!#varchar#!#smallint
-id#!#int#!#4
-c1#!#char#!#3
-c2#!#varchar#!#4
-c3#!#varchar#!#10
-c4#!#nchar#!#12
-c5#!#nchar#!#12
-c6#!#babel_7411_udt#!#5
-~~END~~
-
-
-SELECT c.name, t.name AS type, c.max_length
-FROM sys.columns c JOIN sys.types t ON c.user_type_id = t.user_type_id
-WHERE c.object_id = OBJECT_ID('babel_7411_t7') ORDER BY c.column_id;
-GO
-~~START~~
-varchar#!#varchar#!#smallint
-id#!#int#!#4
-c1#!#char#!#3
-c2#!#varchar#!#4
-c3#!#varchar#!#10
-c4#!#nchar#!#12
-c5#!#nchar#!#12
-c6#!#babel_7411_udt#!#5
-~~END~~
-
-
-SELECT id, '[' + c1 + ']', '[' + c2 + ']', '[' + c3 + ']', '[' + ISNULL(c4, 'NULL') + ']', '[' + ISNULL(c5, 'NULL') + ']', '[' + c6 + ']'
-FROM babel_7411_v1 ORDER BY id;
-GO
-~~START~~
-int#!#varchar#!#varchar#!#varchar#!#nvarchar#!#nvarchar#!#varchar
-1#!#[abc]#!#[abcd]#!#[abcdefghij]#!#[NULL  ]#!#[NULL  ]#!#[xyz  ]
-2#!#[ab ]#!#[wxyz]#!#[ab ]#!#[ΘЖऌ   ]#!#[ΘЖऌ   ]#!#[ab   ]
-~~END~~
-
-
+-- procedures and functions created before the upgrade use the new behavior
 EXEC babel_7411_p1 NULL, NULL;
 GO
 ~~START~~
@@ -300,565 +340,10 @@ varchar#!#varchar
 ~~END~~
 
 
-DECLARE @v3 VARCHAR(3) = NULL, @r VARCHAR(20)
-SET @r = ISNULL(@v3, 'Hello')
-SELECT '[' + @r + ']';
-GO
-~~START~~
-varchar
-[Hel]
-~~END~~
-
-
-SELECT ISNULL(c3, 'abcdef') FROM babel_7411_src
-UNION ALL
-SELECT CAST('xyz' AS CHAR(3))
-ORDER BY 1;
-GO
-~~START~~
-char
-ab 
-abc
-xyz
-~~END~~
-
-
-SELECT ISNULL(NULL, n6) FROM babel_7411_src
-UNION ALL
-SELECT COALESCE(NULL, n6) FROM babel_7411_src
-ORDER BY 1;
-GO
-~~START~~
-nchar
-<NULL>
-<NULL>
-ΘЖऌ   
-ΘЖऌ   
-~~END~~
-
-
--- bare NULL in either position, nested calls and several calls in one select list
-SELECT c.name, t.name AS type, c.max_length
-FROM sys.columns c JOIN sys.types t ON c.user_type_id = t.user_type_id
-WHERE c.object_id = OBJECT_ID('babel_7411_t8') ORDER BY c.column_id;
-GO
-~~START~~
-varchar#!#varchar#!#smallint
-c1#!#char#!#3
-c2#!#char#!#3
-c3#!#varchar#!#4
-c4#!#varchar#!#4
-c5#!#varchar#!#10
-c6#!#varchar#!#4
-c7#!#nchar#!#12
-c8#!#varchar#!#10
-~~END~~
-
-
-SELECT id, '[' + ISNULL(c1,'NULL') + ']', '[' + ISNULL(c2,'NULL') + ']', '[' + ISNULL(c3,'NULL') + ']', '[' + c4 + ']', '[' + c5 + ']',
-       '[' + c6 + ']', '[' + ISNULL(c7,'NULL') + ']', '[' + ISNULL(c8,'NULL') + ']'
-FROM (SELECT ROW_NUMBER() OVER (ORDER BY c4) AS id, * FROM babel_7411_t8) x ORDER BY id;
-GO
-~~START~~
-bigint#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#nvarchar#!#varchar
-1#!#[NUL]#!#[NUL]#!#[NULL]#!#[abcd]#!#[abcdefghij]#!#[abcd]#!#[NULL  ]#!#[abcdefghij]
-2#!#[ab ]#!#[ab ]#!#[wxyz]#!#[wxyz]#!#[wxyz]#!#[wxyz]#!#[ΘЖऌ   ]#!#[NULL]
-~~END~~
-
-
-SELECT ISNULL(NULL, c3), ISNULL(v4, NULL), ISNULL(NULL, n6) FROM babel_7411_src ORDER BY id;
-GO
-~~START~~
-char#!#varchar#!#nchar
-<NULL>#!#<NULL>#!#<NULL>
-ab #!#wxyz#!#ΘЖऌ   
-~~END~~
-
-
-SELECT ISNULL(NULL, c3) + ISNULL(v4, NULL) + ISNULL(NULL, n6) FROM babel_7411_src ORDER BY id;
-GO
-~~START~~
-nvarchar
-<NULL>
-ab wxyzΘЖऌ   
-~~END~~
-
-
--- MAX against fixed length arguments
-SELECT c.name, t.name AS type, c.max_length
-FROM sys.columns c JOIN sys.types t ON c.user_type_id = t.user_type_id
-WHERE c.object_id = OBJECT_ID('babel_7411_t9') ORDER BY c.column_id;
-GO
-~~START~~
-varchar#!#varchar#!#smallint
-c1#!#varchar#!#5
-c2#!#varchar#!#-1
-c3#!#nvarchar#!#10
-c4#!#nvarchar#!#-1
-c5#!#varchar#!#-1
-c6#!#varchar#!#-1
-c7#!#nvarchar#!#-1
-c8#!#nvarchar#!#-1
-~~END~~
-
-
-
--- BINARY / VARBINARY
-SELECT c.name, t.name AS type, c.max_length
-FROM sys.columns c JOIN sys.types t ON c.user_type_id = t.user_type_id
-WHERE c.object_id = OBJECT_ID('babel_7411_t10') ORDER BY c.column_id;
-GO
-~~START~~
-varchar#!#varchar#!#smallint
-c1#!#binary#!#4
-c2#!#varbinary#!#4
-c3#!#varbinary#!#2
-c4#!#varbinary#!#-1
-c5#!#varbinary#!#4
-c6#!#varbinary#!#-1
-~~END~~
-
-
-SELECT * FROM babel_7411_t10;
-GO
-~~START~~
-binary#!#varbinary#!#varbinary#!#varbinary#!#varbinary#!#varbinary
-01020304#!#01020304#!#<NULL>#!#0102030405#!#01020304#!#<NULL>
-~~END~~
-
-
--- date and time types
-SELECT c.name, t.name AS type, c.max_length, c.precision, c.scale
-FROM sys.columns c JOIN sys.types t ON c.user_type_id = t.user_type_id
-WHERE c.object_id = OBJECT_ID('babel_7411_t11') ORDER BY c.column_id;
-GO
-~~START~~
-varchar#!#varchar#!#smallint#!#tinyint#!#tinyint
-c1#!#datetime2#!#8#!#25#!#5
-c2#!#time#!#5#!#14#!#5
-c3#!#datetimeoffset#!#9#!#30#!#3
-c4#!#datetime2#!#6#!#22#!#2
-c5#!#time#!#3#!#10#!#1
-c6#!#datetimeoffset#!#8#!#26#!#0
-~~END~~
-
-
-SELECT * FROM babel_7411_t11;
-GO
-~~START~~
-datetime2#!#time#!#datetimeoffset#!#datetime2#!#time#!#datetimeoffset
-2020-01-01 10:11:12.34567#!#10:11:12.34567#!#2020-01-01 10:11:12.789 +05:30#!#2020-01-01 10:11:12.35#!#10:11:12.3#!#2020-01-01 10:11:13 +05:30
-~~END~~
-
-
--- numeric COALESCE
-SELECT c.name, t.name AS type, c.max_length, c.precision, c.scale
-FROM sys.columns c JOIN sys.types t ON c.user_type_id = t.user_type_id
-WHERE c.object_id = OBJECT_ID('babel_7411_t12') ORDER BY c.column_id;
-GO
-~~START~~
-varchar#!#varchar#!#smallint#!#tinyint#!#tinyint
-c1#!#decimal#!#9#!#10#!#4
-c2#!#decimal#!#5#!#5#!#2
-c3#!#decimal#!#9#!#12#!#2
-c4#!#bigint#!#8#!#19#!#0
-c5#!#float#!#8#!#53#!#0
-c6#!#decimal#!#9#!#11#!#5
-~~END~~
-
-
-SELECT * FROM babel_7411_t12;
-GO
-~~START~~
-numeric#!#numeric#!#numeric#!#bigint#!#float#!#numeric
-<NULL>#!#1.50#!#<NULL>#!#5#!#1.0#!#1234.56789
-~~END~~
-
-
--- views, procedures, aggregates, subqueries, CTEs and expressions around ISNULL / COALESCE
-SELECT c.name, t.name AS type, c.max_length
-FROM sys.columns c JOIN sys.types t ON c.user_type_id = t.user_type_id
-WHERE c.object_id = OBJECT_ID('babel_7411_v2') ORDER BY c.column_id;
-GO
-~~START~~
-varchar#!#varchar#!#smallint
-c1#!#nchar#!#30
-c2#!#char#!#10
-c3#!#varchar#!#10
-c4#!#varchar#!#4
-c5#!#binary#!#4
-~~END~~
-
-
-SELECT '[' + c1 + ']', '[' + c2 + ']', '[' + c3 + ']', '[' + c4 + ']', c5 FROM babel_7411_v2 ORDER BY c3;
-GO
-~~START~~
-nvarchar#!#varchar#!#varchar#!#varchar#!#binary
-[abc            ]#!#[abc       ]#!#[ab ]#!#[wxyz]#!#FE000000
-[abc            ]#!#[abc       ]#!#[abcdefghij]#!#[abc]#!#FE000000
-~~END~~
-
-
 EXEC babel_7411_p2;
 GO
 ~~START~~
 nchar#!#varchar#!#binary#!#varchar
 abc            #!#abc#!#FE000000#!#ab 
-~~END~~
-
-
-SELECT MAX(ISNULL(v4, 'abcdefgh')), MAX(COALESCE(c3, v10)), MIN(ISNULL(c3, 'abcdef')) FROM babel_7411_src;
-GO
-~~START~~
-varchar#!#varchar#!#char
-wxyz#!#abcdefghij#!#ab 
-~~END~~
-
-
-SELECT id FROM babel_7411_src WHERE COALESCE(c3, v4) = 'abcd' OR ISNULL(n6, 'abcdef') = 'abcdef' ORDER BY id;
-GO
-~~START~~
-int
-1
-~~END~~
-
-
-SELECT x.c1, LEN(x.c1), DATALENGTH(x.c1) FROM (SELECT ISNULL(v4, 'abcdefgh') AS c1 FROM babel_7411_src) x ORDER BY x.c1;
-GO
-~~START~~
-varchar#!#int#!#int
-abcd#!#4#!#4
-wxyz#!#4#!#4
-~~END~~
-
-
-WITH cte AS (SELECT ISNULL(c3, 'abcdef') AS c1, COALESCE(v10, 'abcdefgh') AS c2 FROM babel_7411_src)
-SELECT '[' + c1 + ']', '[' + c2 + ']', LEN(c1), DATALENGTH(c1), DATALENGTH(c2) FROM cte ORDER BY c1;
-GO
-~~START~~
-varchar#!#varchar#!#int#!#int#!#int
-[ab ]#!#[abcdefgh]#!#2#!#3#!#8
-[abc]#!#[abcdefghij]#!#3#!#3#!#10
-~~END~~
-
-
-SELECT CASE WHEN ISNULL(v4, 'abcdefgh') = 'abcd' THEN 'match' ELSE 'no match' END,
-       UPPER(ISNULL(v4, 'abcdefgh')), LEN(ISNULL(c3, 'abcdef')), DATALENGTH(ISNULL(c3, 'abcdef'))
-FROM babel_7411_src ORDER BY id;
-GO
-~~START~~
-varchar#!#varchar#!#int#!#int
-match#!#ABCD#!#3#!#3
-no match#!#WXYZ#!#2#!#3
-~~END~~
-
-
-SELECT id, ISNULL(v4, 'abcdefgh') AS c FROM babel_7411_src ORDER BY ISNULL(v4, 'abcdefgh');
-GO
-~~START~~
-int#!#varchar
-1#!#abcd
-2#!#wxyz
-~~END~~
-
-
-SELECT ISNULL(v4, 'abcdefgh') AS c, COUNT(*) FROM babel_7411_src GROUP BY ISNULL(v4, 'abcdefgh') ORDER BY 1;
-GO
-~~START~~
-varchar#!#int
-abcd#!#1
-wxyz#!#1
-~~END~~
-
-
--- INSERT ... SELECT, temp tables and dynamic SQL
-CREATE TABLE #babel_7411_tmp (c1 VARCHAR(20), c2 CHAR(10));
-GO
-
-INSERT INTO #babel_7411_tmp SELECT ISNULL(v4, 'abcdefgh'), ISNULL(c3, 'abcdef') FROM babel_7411_src;
-GO
-~~ROW COUNT: 2~~
-
-
-SELECT '[' + c1 + ']', '[' + c2 + ']' FROM #babel_7411_tmp ORDER BY c1;
-GO
-~~START~~
-varchar#!#varchar
-[abcd]#!#[abc       ]
-[wxyz]#!#[ab        ]
-~~END~~
-
-
-DROP TABLE #babel_7411_tmp;
-GO
-
-SELECT ISNULL(c3, v10) AS c1, COALESCE(v4, n6) AS c2 INTO #babel_7411_tmp2 FROM babel_7411_src;
-GO
-~~ROW COUNT: 2~~
-
-
-DROP TABLE #babel_7411_tmp2;
-GO
-
-EXEC sp_executesql N'SELECT ''['' + ISNULL(@p, ''abcdefgh'') + '']''', N'@p VARCHAR(3)', @p = 'xy';
-GO
-~~START~~
-varchar
-[xy]
-~~END~~
-
-
-EXEC('SELECT ISNULL(CAST(NULL AS CHAR(4)), ''abcdefgh''), COALESCE(CAST(NULL AS CHAR(4)), ''abcdefgh'')');
-GO
-~~START~~
-char#!#varchar
-abcd#!#abcdefgh
-~~END~~
-
-
--- ISNULL and COALESCE with a long literal
-SELECT ISNULL(NULL, 'abcdefgh'), COALESCE(NULL, 'abcdefgh'), ISNULL(NULL, N'abcdefgh'), COALESCE(NULL, N'abcdefgh');
-GO
-~~START~~
-varchar#!#varchar#!#nvarchar#!#nvarchar
-abcdefgh#!#abcdefgh#!#abcdefgh#!#abcdefgh
-~~END~~
-
-
--- all arguments NULL
-SELECT ISNULL(NULL, NULL), COALESCE(NULL, NULL, 'abc');
-GO
-~~START~~
-int#!#varchar
-<NULL>#!#abc
-~~END~~
-
-
--- more than two arguments to COALESCE with mixed length and NULL
-DECLARE @v2 VARCHAR(2) = NULL, @v6 VARCHAR(6) = NULL, @v4 VARCHAR(4) = NULL
-SELECT '[' + COALESCE(@v2, @v6, @v4, 'abcdefghij') + ']', '[' + COALESCE(@v2, @v6, @v4, 'ab') + ']',
-       '[' + ISNULL(COALESCE(@v6, @v4), 'abcdefghij') + ']', '[' + COALESCE(@v2, ISNULL(@v4, 'abcdefghij')) + ']';
-GO
-~~START~~
-varchar#!#varchar#!#varchar#!#varchar
-[abcdefghij]#!#[ab]#!#[abcdef]#!#[abcd]
-~~END~~
-
-
--- arguments of different lengths, returned as they are
-SELECT COALESCE(n5, n10) FROM babel_7411_len;
-GO
-~~START~~
-nchar
-abc       
-~~END~~
-
-
-SELECT COALESCE(c5, c10) FROM babel_7411_len;
-GO
-~~START~~
-char
-abc       
-~~END~~
-
-
-SELECT COALESCE(b5, b10) FROM babel_7411_len;
-GO
-~~START~~
-binary
-01020304050000000000
-~~END~~
-
-
-SELECT COALESCE(b5, vb10) FROM babel_7411_len;
-GO
-~~START~~
-varbinary
-0102030405
-~~END~~
-
-
-SELECT COALESCE(vb5, vb10) FROM babel_7411_len;
-GO
-~~START~~
-varbinary
-0102030405
-~~END~~
-
-
-SELECT COALESCE(v5, v10), COALESCE(nv5, nv10), COALESCE(v5, vmax) FROM babel_7411_len;
-GO
-~~START~~
-varchar#!#nvarchar#!#varchar
-abc#!#abc#!#abc
-~~END~~
-
-
-SELECT ISNULL(n3, n10) FROM babel_7411_len;
-GO
-~~START~~
-nchar
-abc
-~~END~~
-
-
-SELECT ISNULL(c3, c10) FROM babel_7411_len;
-GO
-~~START~~
-char
-abc
-~~END~~
-
-
-SELECT ISNULL(v3, v10) FROM babel_7411_len;
-GO
-~~START~~
-varchar
-abc
-~~END~~
-
-
-SELECT ISNULL(b3, b10) FROM babel_7411_len;
-GO
-~~START~~
-binary
-010203
-~~END~~
-
-
-SELECT ISNULL(n3, nv10) FROM babel_7411_len;
-GO
-~~START~~
-nchar
-abc
-~~END~~
-
-
-SELECT ISNULL(n3, n10) FROM babel_7411_len UNION ALL SELECT ISNULL(n10, n5) FROM babel_7411_len ORDER BY 1;
-GO
-~~START~~
-nchar
-abc       
-abcdefghij
-~~END~~
-
-
-SELECT COALESCE(n5, n10) FROM babel_7411_len UNION ALL SELECT COALESCE(n10, n5) FROM babel_7411_len ORDER BY 1;
-GO
-~~START~~
-nchar
-abc       
-abcdefghij
-~~END~~
-
-
-SELECT COALESCE(b5, b10) FROM babel_7411_len UNION ALL SELECT ISNULL(b3, b10) FROM babel_7411_len ORDER BY 1;
-GO
-~~START~~
-binary
-01020300000000000000
-01020304050000000000
-~~END~~
-
-
-SELECT ISNULL(v3, v10) FROM babel_7411_len UNION ALL SELECT COALESCE(v5, v10) FROM babel_7411_len ORDER BY 1;
-GO
-~~START~~
-varchar
-abc
-abc
-~~END~~
-
-
-SELECT * FROM babel_7411_v3;
-GO
-~~START~~
-nchar#!#char#!#binary#!#varbinary#!#varbinary#!#nchar#!#char#!#varchar#!#binary#!#nchar
-abc       #!#abc       #!#01020304050000000000#!#0102030405#!#0102030405#!#abc#!#abc#!#abc#!#010203#!#abc
-~~END~~
-
-
-SELECT c.name, t.name AS type, c.max_length
-FROM sys.columns c JOIN sys.types t ON c.user_type_id = t.user_type_id
-WHERE c.object_id = OBJECT_ID('babel_7411_v3') ORDER BY c.column_id;
-GO
-~~START~~
-varchar#!#varchar#!#smallint
-c1#!#nchar#!#20
-c2#!#char#!#10
-c3#!#binary#!#10
-c4#!#varbinary#!#10
-c5#!#varbinary#!#10
-c6#!#nchar#!#6
-c7#!#char#!#3
-c8#!#varchar#!#3
-c9#!#binary#!#3
-c10#!#nchar#!#6
-~~END~~
-
-
-SELECT * FROM babel_7411_t13;
-GO
-~~START~~
-nchar#!#char#!#binary#!#varbinary#!#varbinary#!#nchar#!#char#!#varchar#!#binary#!#nchar
-abc       #!#abc       #!#01020304050000000000#!#0102030405#!#0102030405#!#abc#!#abc#!#abc#!#010203#!#abc
-~~END~~
-
-
-SELECT c.name, t.name AS type, c.max_length
-FROM sys.columns c JOIN sys.types t ON c.user_type_id = t.user_type_id
-WHERE c.object_id = OBJECT_ID('babel_7411_t13') ORDER BY c.column_id;
-GO
-~~START~~
-varchar#!#varchar#!#smallint
-c1#!#nchar#!#20
-c2#!#char#!#10
-c3#!#binary#!#10
-c4#!#varbinary#!#10
-c5#!#varbinary#!#10
-c6#!#nchar#!#6
-c7#!#char#!#3
-c8#!#varchar#!#3
-c9#!#binary#!#3
-c10#!#nchar#!#6
-~~END~~
-
-
--- string literal arguments take their own length
-SELECT * FROM babel_7411_t14;
-GO
-~~START~~
-varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#nvarchar#!#nvarchar#!#varchar
-abc#!#abc#!#abc#!#abcdefgh#!#Hello#!#ab #!#abc#!#abc#!#Hel#!#abc#!#abc#!#ab
-~~END~~
-
-
-SELECT c.name, t.name AS type, c.max_length
-FROM sys.columns c JOIN sys.types t ON c.user_type_id = t.user_type_id
-WHERE c.object_id = OBJECT_ID('babel_7411_t14') ORDER BY c.column_id;
-GO
-~~START~~
-varchar#!#varchar#!#smallint
-c1#!#varchar#!#3
-c2#!#varchar#!#3
-c3#!#varchar#!#3
-c4#!#varchar#!#8
-c5#!#varchar#!#5
-c6#!#varchar#!#3
-c7#!#varchar#!#3
-c8#!#varchar#!#-1
-c9#!#varchar#!#3
-c10#!#nvarchar#!#6
-c11#!#nvarchar#!#6
-c12#!#varchar#!#6
-~~END~~
-
-
-DECLARE @c5 CHAR(5) = NULL, @v3 VARCHAR(3) = NULL
-SELECT ISNULL(NULL, 'abc'), COALESCE(@c5, 'abcdefgh'), COALESCE(@v3, 'Hello'), ISNULL(@v3, 'Hello');
-GO
-~~START~~
-varchar#!#varchar#!#varchar#!#varchar
-abc#!#abcdefgh#!#Hello#!#Hel
 ~~END~~
 
