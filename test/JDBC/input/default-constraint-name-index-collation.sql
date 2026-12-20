@@ -1,8 +1,6 @@
--- OBJECT_ID finds a DEFAULT by name through the name index. The lookup
--- must use the index's own collation and equality: in a database whose
--- collation sorts differently (Estonian sorts z between s and t), or for
--- names that differ only in trailing spaces, a mismatched key ended the
--- index scan before the match.
+-- OBJECT_ID finds a DEFAULT by name in a database whose collation sorts
+-- differently (Estonian sorts z between s and t), and for names that differ
+-- only in trailing spaces.
 CREATE DATABASE babel_6221_c_db COLLATE Estonian_CI_AS
 GO
 

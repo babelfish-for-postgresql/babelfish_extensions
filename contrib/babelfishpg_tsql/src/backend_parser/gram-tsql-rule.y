@@ -4824,29 +4824,28 @@ tsql_alter_table_cmd:
 								errmsg("DEFAULT added. To drop the default, use ALTER TABLE...ALTER COLUMN..."
 									"DROP DEFAULT; it cannot be dropped by name"));
 
-					n->subtype = AT_ColumnDefault;
-					n->name = $6;
-					n->def = $4;
-
 					/*
-					 * bbf_ProcessUtility stores the name, given as written
-					 * (so that a long one is kept whole) when it is the name
-					 * the scanner read, if
-					 * babelfishpg_tsql.enable_default_constraint_names is on
-					 * when the statement runs.
+					 * A named DEFAULT gets the ADD CONSTRAINT shape PostgreSQL
+					 * gives other named constraints, so that its name and its
+					 * place in the text reach the code that keeps names.
 					 */
 					if ($2)
 					{
-						base_yy_extra_type *yyextra = pg_yyget_extra(yyscanner);
-						char	   *original_name;
+						Constraint *c = makeNode(Constraint);
 
-						original_name = constraint_original_name(yyextra->core_yy_extra.scanbuf, @2);
-						if (original_name &&
-							strcmp(downcase_truncate_identifier(original_name, strlen(original_name), false),
-								   downcase_truncate_identifier($2, strlen($2), false)) == 0)
-							n->schemaname = original_name;
-						else
-							n->schemaname = $2;
+						c->contype = CONSTR_DEFAULT;
+						c->conname = $2;
+						c->raw_expr = $4;
+						c->keys = list_make1(makeString($6));
+						c->location = @2;
+						n->subtype = AT_AddConstraint;
+						n->def = (Node *) c;
+					}
+					else
+					{
+						n->subtype = AT_ColumnDefault;
+						n->name = $6;
+						n->def = $4;
 					}
 					$$ = (Node *)n;
 				}

@@ -190,7 +190,8 @@ GO
 SELECT COUNT(*) FROM sys.babelfish_identifier_mapping WHERE pg_catalog_type = 2604 AND parent_name = 'babel_6221_n_rb'
 GO
 
--- OBJECT_NAME and OBJECT_SCHEMA_NAME of a DEFAULT give the name the view shows;
+-- OBJECT_NAME of a named DEFAULT gives the name the view shows, and of an
+-- unnamed one NULL, as before; OBJECT_SCHEMA_NAME gives the schema of both;
 -- OBJECT_ID of that name gives a named one back, not an unnamed one
 CREATE SCHEMA babel_6221_n_s
 GO
@@ -549,25 +550,6 @@ SELECT d.name FROM sys.default_constraints AS d WHERE d.parent_object_id = OBJEC
 GO
 
 DROP TABLE babel_6221_n_h2
-GO
-
--- OBJECT_ID finds (or misses) a DEFAULT by name through the
--- name index, not by reading every DEFAULT name of the schema: its scan
--- counter moves for a typed and an untyped miss
--- psql
-CREATE TEMP TABLE babel_6221_n_idx_before AS SELECT idx_scan FROM pg_stat_all_indexes WHERE indexrelname = 'babelfish_identifier_mapping_name_idx';
-GO
-
-SELECT sys.object_id('master.dbo.babel_6221_n_no_such_name', 'D') IS NULL AS typed_miss, sys.object_id('master.dbo.babel_6221_n_no_such_name') IS NULL AS untyped_miss;
-GO
-
-SELECT pg_stat_force_next_flush();
-GO
-
-SELECT CASE WHEN a.idx_scan >= b.idx_scan + 2 THEN 'name index used' ELSE 'name index not used' END FROM pg_stat_all_indexes AS a, babel_6221_n_idx_before AS b WHERE a.indexrelname = 'babelfish_identifier_mapping_name_idx';
-GO
-
-DROP TABLE babel_6221_n_idx_before;
 GO
 
 -- a rename from the PostgreSQL endpoint leaves the DEFAULT names under the old

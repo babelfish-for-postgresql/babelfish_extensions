@@ -1297,7 +1297,7 @@ GRANT SELECT ON sys.table_types TO PUBLIC;
 
 create or replace view sys.default_constraints
 AS
--- the stored name of a named DEFAULT; an unnamed one has no row
+-- a named DEFAULT shows its stored name, an unnamed one a generated name
 select CAST(COALESCE(bim.original_identifier_name::text,
       'DF_' || COALESCE(CASE WHEN pg_catalog.octet_length(c.relname) >= 60 THEN
           (SELECT pg_catalog.lower(pg_catalog.substring(opt, 23) COLLATE "C")
@@ -1330,7 +1330,7 @@ left join sys.babelfish_identifier_mapping bim on bim.nspname = n.nspname
   and bim.pg_catalog_type = 'pg_attrdef'::regclass::oid
   and bim.parent_name = c.relname and bim.truncated_identifier_name = a.attname
 WHERE a.attgenerated = ''
--- the tables sys.tables lists: no partitions, no table types
+-- only the tables sys.tables lists, so partitions and table types are left out
 AND c.relkind in ('r', 'p') AND NOT c.relispartition
 AND NOT EXISTS (SELECT 1 FROM pg_catalog.pg_depend dep
   WHERE dep.classid = 'pg_class'::regclass AND dep.objid = c.oid

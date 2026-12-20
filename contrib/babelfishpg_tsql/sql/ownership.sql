@@ -77,18 +77,12 @@ GRANT SELECT ON sys.babelfish_namespace_ext TO PUBLIC;
 -- (identified by the pg_catalog_type column):
 --   * Constraints              (pg_constraint) - PRIMARY KEY, FOREIGN KEY,
 --                                                CHECK and UNIQUE
---   * DEFAULT constraints      (pg_attrdef)    - one row for every named
---                                                DEFAULT of a T-SQL table,
---                                                whatever its length: the
---                                                user-given name, downcased
---                                                and whole. Keyed by the
---                                                column name, with the table as
---                                                parent. An unnamed default
---                                                has no row and is shown as
---                                                'DF_<table>_<oid>'. The views
---                                                sys.default_constraints and
---                                                sys.all_objects show these
---                                                names.
+--   * DEFAULT constraints      (pg_attrdef)    - every named DEFAULT of a
+--                                                T-SQL table, whatever its
+--                                                length, since PostgreSQL
+--                                                keeps no name for a default.
+--                                                Keyed by column, with the
+--                                                table as parent.
 --   * Sequences                (pg_class)
 --   * User-defined types        (pg_type)      - CREATE TYPE ... FROM ...
 --   * Procedure/function params (pg_proc)
@@ -132,10 +126,6 @@ CREATE TABLE sys.babelfish_identifier_mapping (
 	parent_name NAME NOT NULL DEFAULT '',
 	PRIMARY KEY (nspname, pg_catalog_type, parent_name, truncated_identifier_name)
 );
--- Finds a named DEFAULT constraint by name when no table is given
--- (OBJECT_ID), without reading every row of the schema.
-CREATE INDEX babelfish_identifier_mapping_name_idx ON sys.babelfish_identifier_mapping
-	(nspname, pg_catalog_type, original_identifier_name);
 GRANT SELECT ON sys.babelfish_identifier_mapping TO PUBLIC;
 SELECT pg_catalog.pg_extension_config_dump('sys.babelfish_identifier_mapping', '');
 

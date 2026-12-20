@@ -59,12 +59,12 @@ FROM sys.default_constraints
 WHERE parent_object_id IN (OBJECT_ID('dcs_t1'), OBJECT_ID('dcs_t2'))
 ORDER BY t, parent_column_id;
 GO
--- sp_rename does not move a stored name: the row stays under column b
+-- sp_rename moves a stored name with its column
 EXEC sp_rename 'dcs_t1.b', 'b2', 'COLUMN';
 GO
 ALTER TABLE dcs_t1 ADD CONSTRAINT dcs_df_e DEFAULT 3 FOR c;
 GO
--- off also leaves stored names alone on an unnamed SET DEFAULT and on drops
+-- off still forgets stored names on an unnamed SET DEFAULT and on drops
 CREATE TABLE dcs_t3 (a INT, b INT);
 GO
 -- terminate-tsql-conn
@@ -115,8 +115,9 @@ GO
 -- terminate-psql-conn
 
 -- tsql
--- on again: names given while off were never kept, and names kept
--- before stay where the drops while off left them
+-- on again: names given while off were never kept, and the names kept
+-- before are gone where a default or table was replaced or dropped while
+-- off, so the new dcs_t1 does not take them over
 SELECT OBJECT_NAME(parent_object_id) AS t,
 	CASE WHEN name LIKE 'DF[_]%' THEN 'DF_<generated>' ELSE name END AS name, is_system_named
 FROM sys.default_constraints
