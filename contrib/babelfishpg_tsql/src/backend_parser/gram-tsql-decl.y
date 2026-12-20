@@ -58,6 +58,7 @@
 %type <boolean> tsql_opt_output tsql_opt_readonly
 
 %type <str> tsql_OptTranName tsql_IsolationLevelStr
+%type <str> tsql_opt_constraint_name
 
 %type <node> tsql_alter_table_cmd
 

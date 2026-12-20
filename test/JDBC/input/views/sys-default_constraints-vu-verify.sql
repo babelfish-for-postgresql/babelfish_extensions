@@ -1,10 +1,10 @@
-SELECT definition FROM sys.default_constraints where name LIKE '%sys_default_constraints_vu_prepare_t1%'
+SELECT definition FROM sys.default_constraints where parent_object_id = OBJECT_ID('sys_default_constraints_vu_prepare_t1')
 GO
 
 SELECT COUNT(*) FROM sys.all_columns WHERE object_id = object_id('sys.default_constraints');
 GO
 
-SELECT definition FROM sys.default_constraints where name LIKE '%sys_default_definitions%' ORDER BY definition;
+SELECT definition FROM sys.default_constraints where parent_object_id = OBJECT_ID('sys_default_definitions_vu_prepare') ORDER BY definition;
 GO
 
 ALTER TABLE sys_default_definitions_vu_prepare ADD CONSTRAINT default_column_a_varchar DEFAULT 'ab' FOR column_a;
@@ -59,4 +59,27 @@ SELECT COUNT(*) FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID(
 GO
 
 SELECT COUNT(*) FROM sys.all_objects WHERE type = 'D' AND parent_object_id = OBJECT_ID('sys_default_constraints_vu_verify_nodef');
+GO
+
+-- Unnamed defaults made in -vu-prepare, by this or an older version: none has
+-- a stored name; each shows DF_<table>_<id>
+SELECT parent_column_id, is_system_named,
+	CASE WHEN name LIKE 'DF[_]sys[_]default[_]definitions[_]vu[_]prepare[_][0-9]%' THEN 'DF_<table>_<id>' ELSE name END
+FROM sys.default_constraints
+WHERE parent_object_id = OBJECT_ID('sys_default_definitions_vu_prepare') AND parent_column_id IN (2, 3, 4)
+ORDER BY parent_column_id;
+GO
+
+SELECT truncated_identifier_name FROM sys.babelfish_identifier_mapping
+WHERE pg_catalog_type = 2604 AND parent_name = 'sys_default_definitions_vu_prepare'
+AND truncated_identifier_name IN ('column_b', 'column_c', 'column_d')
+ORDER BY 1;
+GO
+
+-- OBJECT_ID finds the DEFAULT named above, and, as before, not an unnamed
+-- default by the name it shows
+SELECT d.parent_column_id, CASE WHEN OBJECT_ID(d.name, 'D') = d.object_id THEN 'found' ELSE 'not found' END
+FROM sys.default_constraints d
+WHERE d.parent_object_id = OBJECT_ID('sys_default_definitions_vu_prepare') AND d.parent_column_id IN (1, 2)
+ORDER BY 1;
 GO

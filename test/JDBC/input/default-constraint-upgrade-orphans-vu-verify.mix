@@ -1,0 +1,28 @@
+-- tsql
+-- only the long CHECK, PRIMARY KEY, UNIQUE and FOREIGN KEY names are left as
+-- pg_constraint rows
+SELECT parent_name, original_identifier_name FROM sys.babelfish_identifier_mapping
+WHERE pg_catalog_type = 2606 AND parent_name LIKE 'babel_6221_up%' ORDER BY 1, 2
+GO
+
+SELECT name FROM sys.check_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_up_t')
+GO
+
+SELECT name, type FROM sys.key_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_up_k') ORDER BY 1
+GO
+
+SELECT name FROM sys.foreign_keys WHERE parent_object_id = OBJECT_ID('babel_6221_up_f')
+GO
+
+INSERT INTO babel_6221_up_t (b) VALUES (0)
+GO
+
+ALTER TABLE babel_6221_up_t DROP CONSTRAINT babel_6221_up_a_very_long_check_constraint_name_well_over_sixty_four_bytes
+GO
+
+ALTER TABLE babel_6221_up_f DROP CONSTRAINT babel_6221_up_a_very_long_foreign_key_constraint_name_well_over_sixty_four_bytes
+GO
+
+SELECT parent_name, original_identifier_name FROM sys.babelfish_identifier_mapping
+WHERE pg_catalog_type = 2606 AND parent_name LIKE 'babel_6221_up%' ORDER BY 1, 2
+GO

@@ -1,0 +1,12 @@
+-- tsql
+DROP TABLE babel_6221_up_f
+GO
+
+DROP TABLE babel_6221_up_k
+GO
+
+DROP TABLE babel_6221_up_t
+GO
+
+DROP TYPE babel_6221_up_tt
+GO

@@ -2020,7 +2020,9 @@ pltsql_post_parse_analyze(ParseState *pstate, Query *query, JumbleState *jstate)
 						if ((*common_utility_plugin_ptr->is_tsql_rowversion_or_timestamp_datatype) (attr->atttypid))
 						{
 							seen_rowversion = true;
-							rowversion_column_name = NameStr(attr->attname);
+							/* the name is used after the relation is closed */
+							rowversion_column_name =
+								pstrdup(NameStr(attr->attname));
 						}
 					}
 
@@ -3296,6 +3298,11 @@ validate_rowversion_table_constraint(Constraint *c, char *rowversion_column_name
 				colnames = c->fk_attrs;
 				break;
 			}
+		case CONSTR_DEFAULT:
+			{
+				colnames = c->keys;
+				break;
+			}
 		default:
 			break;
 	}
@@ -3330,6 +3337,10 @@ validate_rowversion_table_constraint(Constraint *c, char *rowversion_column_name
 				found = true;
 			}
 
+			if (found && c->contype == CONSTR_DEFAULT)
+				ereport(ERROR,
+						(errcode(ERRCODE_FEATURE_NOT_SUPPORTED),
+						 errmsg("Defaults cannot be created on columns of data type timestamp.")));
 			if (found)
 				ereport(ERROR,
 						(errcode(ERRCODE_FEATURE_NOT_SUPPORTED),
@@ -3880,6 +3891,170 @@ validateUserAndRole(char *name)
  */
 
 /*
+ * PostgreSQL has no named defaults, so ALTER TABLE is adjusted here: an added
+ * named DEFAULT becomes SET DEFAULT, a DROP CONSTRAINT of one becomes DROP
+ * DEFAULT, and stored names follow their defaults and columns. With the names
+ * turned off, names are still removed so that none is left stale.
+ */
+static void
+update_default_constraint_names(AlterTableStmt *atstmt,
+								const char *queryString)
+{
+	ListCell   *lc;
+	List	   *named = NIL;
+	Oid			relid;
+	char	   *nspname;
+	char	   *relname;
+	bool		tsql = sql_dialect == SQL_DIALECT_TSQL;
+	bool		names = tsql && pltsql_enable_default_constraint_names;
+	bool		relevant = false;
+
+	foreach(lc, atstmt->cmds)
+	{
+		AlterTableCmd *cmd = (AlterTableCmd *) lfirst(lc);
+		Constraint *c = (Constraint *) cmd->def;
+
+		/*
+		 * PostgreSQL cannot add a DEFAULT as a constraint, so this is done
+		 * even when no name is kept.
+		 */
+		if (cmd->subtype == AT_AddConstraint && c && IsA(c, Constraint) &&
+			c->contype == CONSTR_DEFAULT)
+		{
+			named = lappend(named, c);
+			cmd->subtype = AT_ColumnDefault;
+			cmd->name = strVal(linitial(c->keys));
+			cmd->def = c->raw_expr;
+		}
+
+		if (cmd->subtype == AT_ColumnDefault ||
+			(tsql && cmd->subtype == AT_DropColumn) ||
+			(names && (cmd->subtype == AT_AddConstraint ||
+					   cmd->subtype == AT_AddColumn ||
+					   cmd->subtype == AT_DropConstraint)))
+			relevant = true;
+	}
+	if (babelfish_dump_restore || atstmt->objtype != OBJECT_TABLE ||
+		atstmt->relation == NULL || !relevant)
+		return;
+
+	PreventCommandIfReadOnly(CreateCommandName((Node *) atstmt));
+
+	/*
+	 * Lock and check ownership as ALTER TABLE will, so that non-owners learn
+	 * nothing from the name checks below. A missing table raises an error
+	 * here unless IF EXISTS is given.
+	 */
+	relid = AlterTableLookupRelation(atstmt,
+									 AlterTableGetLockLevel(atstmt->cmds));
+
+	/*
+	 * Temp tables keep no names. When temp tables are not transactional, a
+	 * #temp table can outlive the temp schema it was made in.
+	 */
+	if (!OidIsValid(relid) ||
+		get_rel_persistence(relid) == RELPERSISTENCE_TEMP)
+		return;
+	nspname = get_namespace_name(get_rel_namespace(relid));
+
+	/* only tables in a schema of a Babelfish database have names */
+	if (!tsql && !DbidIsValid(get_dbid_from_physical_schema_name(nspname, true)))
+	{
+		pfree(nspname);
+		return;
+	}
+	relname = get_rel_name(relid);
+
+	foreach(lc, atstmt->cmds)
+	{
+		AlterTableCmd *cmd = (AlterTableCmd *) lfirst(lc);
+
+		switch (cmd->subtype)
+		{
+			case AT_AddConstraint:
+				{
+					Constraint *c = (Constraint *) cmd->def;
+
+					if (names && c && IsA(c, Constraint) &&
+						get_default_constraint_column(nspname, relname,
+													  c->conname))
+						report_name_in_use(c->conname);
+					break;
+				}
+			case AT_AddColumn:
+				{
+					ColumnDef  *coldef = (ColumnDef *) cmd->def;
+					ListCell   *clc;
+
+					if (!names || coldef == NULL || !IsA(coldef, ColumnDef))
+						break;
+					foreach(clc, coldef->constraints)
+					{
+						Constraint *c = (Constraint *) lfirst(clc);
+
+						if (IsA(c, Constraint) && c->conname &&
+							c->contype != CONSTR_DEFAULT &&
+							get_default_constraint_column(nspname, relname,
+														  c->conname))
+							report_name_in_use(c->conname);
+					}
+					break;
+				}
+			case AT_ColumnDefault:
+				/* a new default, or none, takes the old one's name away */
+				if (cmd->name)
+					delete_bbf_ident_mapping(cmd->name, nspname,
+											 BBF_IDENT_DEFAULT, relname);
+				break;
+			case AT_DropColumn:
+				/* the drop hook covers the PostgreSQL endpoint */
+				if (tsql && cmd->name)
+					delete_bbf_ident_mapping(cmd->name, nspname,
+											 BBF_IDENT_DEFAULT, relname);
+				break;
+			case AT_DropConstraint:
+				{
+					char	   *colname;
+
+					if (!names || cmd->name == NULL ||
+						OidIsValid(get_relation_constraint_oid(relid, cmd->name,
+															   true)))
+						break;
+					colname = get_default_constraint_column(nspname, relname,
+															cmd->name);
+					if (colname == NULL)
+						break;
+
+					delete_bbf_ident_mapping(colname, nspname,
+											 BBF_IDENT_DEFAULT, relname);
+					cmd->subtype = AT_ColumnDefault;
+					cmd->name = colname;
+					cmd->def = NULL;	/* NULL default = DROP DEFAULT */
+					break;
+				}
+			default:
+				break;
+		}
+	}
+
+	foreach(lc, names ? named : NIL)
+	{
+		Constraint *c = (Constraint *) lfirst(lc);
+		char	   *original_name = constraint_original_name(queryString,
+															 c->location);
+
+		store_default_constraint_name(relid, nspname, relname,
+									  strVal(linitial(c->keys)), c->conname,
+									  original_name);
+		if (original_name)
+			pfree(original_name);
+	}
+	list_free(named);
+	pfree(nspname);
+	pfree(relname);
+}
+
+/*
  * store_alter_table_constraint_original_names
  *
  * Handle long constraint names for ALTER TABLE ADD/DROP CONSTRAINT:
@@ -3891,12 +4066,10 @@ validateUserAndRole(char *name)
  * the ADD and DROP paths so the mapping is filed under (and later looked up /
  * cleaned up in) the constraint's actual schema rather than defaulting to dbo.
  *
- * UNIQUE/PRIMARY KEY constraints create a backing index whose original name
- * must be recorded after the index exists. For that case this function
- * dispatches the statement itself (via call_prev_ProcessUtility) and returns
- * true to tell the caller it must return (the ALTER is already executed and
- * cleanup done). Otherwise it returns false and the caller falls through to
- * the normal post-switch dispatch.
+ * Some names can be stored only after the ALTER has run: a UNIQUE or PRIMARY
+ * KEY name goes on the index it creates, and a DEFAULT name of an added column
+ * is checked against the constraints added with it. Then the statement is run
+ * here and true is returned, so that the caller does not run it again.
  */
 static bool
 store_alter_table_constraint_original_names(AlterTableStmt *atstmt,
@@ -3914,8 +4087,8 @@ store_alter_table_constraint_original_names(AlterTableStmt *atstmt,
 	const char *phys_relname;
 	Oid			relOid = RangeVarGetRelid(atstmt->relation, NoLock, true);
 	List	   *pk_uq_orig_names = NIL;	/* list of (conname, orig) for index reloptions */
+	bool		add_column_defaults = false;
 	bool		dispatched = false;
-	size_t		qlen;
 
 	/*
 	 * No-op during dump/restore. Restore replays FOREIGN KEY constraints as
@@ -3952,16 +4125,16 @@ store_alter_table_constraint_original_names(AlterTableStmt *atstmt,
 		return false;
 	}
 
-	qlen = strlen(queryString);
-
 	foreach(lc, atstmt->cmds)
 	{
 		AlterTableCmd *cmd = (AlterTableCmd *) lfirst(lc);
 
+		if (cmd->subtype == AT_AddColumn && pltsql_enable_default_constraint_names)
+			add_column_defaults = true;
+
 		if (cmd->subtype == AT_AddConstraint && cmd->def)
 		{
 			Constraint *con = (Constraint *) cmd->def;
-			const char *p;
 			char	   *orig;
 
 			/*
@@ -3976,21 +4149,7 @@ store_alter_table_constraint_original_names(AlterTableStmt *atstmt,
 				con->location < 0)
 				continue;
 
-			/*
-			 * con->location is a byte offset into queryString that must point
-			 * at the CONSTRAINT keyword. Validate the bounds and the keyword
-			 * before dereferencing to avoid reading past the buffer (custom
-			 * Constraint nodes may carry a location that does not point at
-			 * "CONSTRAINT").
-			 */
-			if ((size_t) con->location + CONSTRAINT_KEYWORD_LEN >= qlen)
-				continue;
-			if (pg_strncasecmp(queryString + con->location, "CONSTRAINT",
-							   CONSTRAINT_KEYWORD_LEN) != 0)
-				continue;
-
-			p = skip_collist_separators(queryString + con->location + CONSTRAINT_KEYWORD_LEN);
-			orig = extract_identifier(p, NULL);
+			orig = constraint_original_name(queryString, con->location);
 
 			if (orig && strlen(orig) >= NAMEDATALEN)
 			{
@@ -4018,17 +4177,16 @@ store_alter_table_constraint_original_names(AlterTableStmt *atstmt,
 		}
 	}
 
-	/*
-	 * If the statement added any UNIQUE/PRIMARY KEY constraints, execute the
-	 * ALTER now (so the backing indexes exist), then record each original
-	 * index name.
-	 */
+	/* run the ALTER now when a name needs the index or column it creates */
+	if (pk_uq_orig_names != NIL || add_column_defaults)
+	{
+		call_prev_ProcessUtility(pstmt, queryString, readOnlyTree, context, params, queryEnv, dest, qc);
+		dispatched = true;
+	}
+
 	if (pk_uq_orig_names != NIL)
 	{
 		ListCell   *lc2;
-
-		call_prev_ProcessUtility(pstmt, queryString, readOnlyTree, context, params, queryEnv, dest, qc);
-		dispatched = true;
 
 		foreach(lc2, pk_uq_orig_names)
 		{
@@ -4048,6 +4206,31 @@ store_alter_table_constraint_original_names(AlterTableStmt *atstmt,
 			list_free(pair);
 		}
 		list_free(pk_uq_orig_names);
+	}
+
+	foreach(lc, add_column_defaults ? atstmt->cmds : NIL)
+	{
+		AlterTableCmd *cmd = (AlterTableCmd *) lfirst(lc);
+		ColumnDef  *coldef = (ColumnDef *) cmd->def;
+		ListCell   *clc;
+
+		if (cmd->subtype != AT_AddColumn || coldef == NULL ||
+			!IsA(coldef, ColumnDef) || coldef->colname == NULL)
+			continue;
+		foreach(clc, coldef->constraints)
+		{
+			Constraint *con = (Constraint *) lfirst(clc);
+			char	   *orig;
+
+			if (!IsA(con, Constraint) || con->contype != CONSTR_DEFAULT ||
+				con->conname == NULL)
+				continue;
+			orig = constraint_original_name(queryString, con->location);
+			store_default_constraint_name(relOid, nspname, phys_relname,
+										  coldef->colname, con->conname, orig);
+			if (orig)
+				pfree(orig);
+		}
 	}
 
 	/*
@@ -4763,6 +4946,8 @@ bbf_ProcessUtility(PlannedStmt *pstmt,
 				{
 					restrict_alter_table_stmt(atstmt);
 				}
+
+				update_default_constraint_names(atstmt, queryString);
 
 				/*
 				 * Store long constraint names from ALTER TABLE ADD CONSTRAINT
