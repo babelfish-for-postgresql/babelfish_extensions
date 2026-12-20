@@ -147,6 +147,15 @@ GO
 DECLARE @v INT = 100;
 SELECT product, [2023], [2024] FROM (SELECT product, yr, sales FROM dbo.pivot_param_sales WHERE sales >= @v) AS s PIVOT (SUM(sales) FOR yr IN ([2023], [2024])) AS p ORDER BY product;
 GO
+-- variable in a WITH source query
+DECLARE @v INT = 100;
+WITH c AS (SELECT product, yr, sales FROM pivot_param_sales WHERE sales >= @v)
+SELECT product, [2023], [2024] FROM (SELECT product, yr, sales FROM c) AS s PIVOT (SUM(sales) FOR yr IN ([2023], [2024])) AS p ORDER BY product;
+GO
+DECLARE @v INT = 100;
+WITH c AS (SELECT product, yr, sales FROM pivot_param_sales)
+SELECT product, [2023], [2024] FROM (SELECT product, yr, sales FROM c WHERE sales >= @v) AS s PIVOT (SUM(sales) FOR yr IN ([2023], [2024])) AS p ORDER BY product;
+GO
 DROP TABLE pivot_param_sch.t;
 GO
 DROP SCHEMA pivot_param_sch;
