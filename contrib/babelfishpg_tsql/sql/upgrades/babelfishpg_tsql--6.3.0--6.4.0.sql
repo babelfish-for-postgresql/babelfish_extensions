@@ -1418,6 +1418,259 @@ END;
 $$ LANGUAGE pltsql;
 GRANT EXECUTE ON PROCEDURE sys.sp_procedure_params_100_managed TO PUBLIC;
 
+-- One-statement PL/pgSQL wrappers rewritten as SQL functions that the planner
+-- inlines (BABEL-7315). lower() and upper() also get a parameter name.
+CREATE OR REPLACE FUNCTION sys.datediff(IN datepart PG_CATALOG.TEXT, IN startdate PG_CATALOG.date, IN enddate PG_CATALOG.date) RETURNS INTEGER
+AS
+$body$
+    SELECT sys.datediff_internal("datepart", startdate::pg_catalog.timestamp, enddate::pg_catalog.timestamp);
+$body$
+LANGUAGE sql IMMUTABLE parallel safe;
+
+CREATE OR REPLACE FUNCTION sys.datediff(IN datepart PG_CATALOG.TEXT, IN startdate sys.datetime, IN enddate sys.datetime) RETURNS INTEGER
+AS
+$body$
+    SELECT sys.datediff_internal("datepart", startdate::pg_catalog.timestamp, enddate::pg_catalog.timestamp);
+$body$
+LANGUAGE sql IMMUTABLE parallel safe;
+
+CREATE OR REPLACE FUNCTION sys.datediff(IN datepart PG_CATALOG.TEXT, IN startdate sys.datetimeoffset, IN enddate sys.datetimeoffset) RETURNS INTEGER
+AS
+$body$
+    SELECT sys.datediff_internal("datepart", startdate::pg_catalog.timestamp, enddate::pg_catalog.timestamp);
+$body$
+LANGUAGE sql IMMUTABLE parallel safe;
+
+CREATE OR REPLACE FUNCTION sys.datediff(IN datepart PG_CATALOG.TEXT, IN startdate sys.datetime2, IN enddate sys.datetime2) RETURNS INTEGER
+AS
+$body$
+    SELECT sys.datediff_internal("datepart", startdate::pg_catalog.timestamp, enddate::pg_catalog.timestamp);
+$body$
+LANGUAGE sql IMMUTABLE parallel safe;
+
+CREATE OR REPLACE FUNCTION sys.datediff(IN datepart PG_CATALOG.TEXT, IN startdate sys.smalldatetime, IN enddate sys.smalldatetime) RETURNS INTEGER
+AS
+$body$
+    SELECT sys.datediff_internal("datepart", startdate::pg_catalog.timestamp, enddate::pg_catalog.timestamp);
+$body$
+LANGUAGE sql IMMUTABLE parallel safe;
+
+CREATE OR REPLACE FUNCTION sys.datediff(IN datepart PG_CATALOG.TEXT, IN startdate PG_CATALOG.time, IN enddate PG_CATALOG.time) RETURNS INTEGER
+AS
+$body$
+    SELECT sys.datediff_internal("datepart", startdate, enddate);
+$body$
+LANGUAGE sql IMMUTABLE parallel safe;
+
+CREATE OR REPLACE FUNCTION sys.datediff_big(IN datepart PG_CATALOG.TEXT, IN startdate PG_CATALOG.date, IN enddate PG_CATALOG.date) RETURNS BIGINT
+AS
+$body$
+    SELECT sys.datediff_internal_big("datepart", startdate::pg_catalog.timestamp, enddate::pg_catalog.timestamp);
+$body$
+LANGUAGE sql IMMUTABLE parallel safe;
+
+CREATE OR REPLACE FUNCTION sys.datediff_big(IN datepart PG_CATALOG.TEXT, IN startdate sys.datetime, IN enddate sys.datetime) RETURNS BIGINT
+AS
+$body$
+    SELECT sys.datediff_internal_big("datepart", startdate::pg_catalog.timestamp, enddate::pg_catalog.timestamp);
+$body$
+LANGUAGE sql IMMUTABLE parallel safe;
+
+CREATE OR REPLACE FUNCTION sys.datediff_big(IN datepart PG_CATALOG.TEXT, IN startdate sys.datetimeoffset, IN enddate sys.datetimeoffset) RETURNS BIGINT
+AS
+$body$
+    SELECT sys.datediff_internal_big("datepart", startdate::pg_catalog.timestamp, enddate::pg_catalog.timestamp);
+$body$
+LANGUAGE sql IMMUTABLE parallel safe;
+
+CREATE OR REPLACE FUNCTION sys.datediff_big(IN datepart PG_CATALOG.TEXT, IN startdate sys.datetime2, IN enddate sys.datetime2) RETURNS BIGINT
+AS
+$body$
+    SELECT sys.datediff_internal_big("datepart", startdate::pg_catalog.timestamp, enddate::pg_catalog.timestamp);
+$body$
+LANGUAGE sql IMMUTABLE parallel safe;
+
+CREATE OR REPLACE FUNCTION sys.datediff_big(IN datepart PG_CATALOG.TEXT, IN startdate sys.smalldatetime, IN enddate sys.smalldatetime) RETURNS BIGINT
+AS
+$body$
+    SELECT sys.datediff_internal_big("datepart", startdate::pg_catalog.timestamp, enddate::pg_catalog.timestamp);
+$body$
+LANGUAGE sql IMMUTABLE parallel safe;
+
+CREATE OR REPLACE FUNCTION sys.datediff_big(IN datepart PG_CATALOG.TEXT, IN startdate PG_CATALOG.time, IN enddate PG_CATALOG.time) RETURNS BIGINT
+AS
+$body$
+    SELECT sys.datediff_internal_big("datepart", startdate, enddate);
+$body$
+LANGUAGE sql IMMUTABLE parallel safe;
+
+CREATE OR REPLACE FUNCTION sys.max_precision()
+RETURNS sys.TINYINT  AS
+$$
+  SELECT 38;
+$$
+LANGUAGE sql;
+
+CREATE OR REPLACE FUNCTION sys.upper(string sys.NVARCHAR)
+RETURNS sys.NVARCHAR
+AS $$
+    SELECT pg_catalog.upper(string);
+$$ LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION sys.upper(string sys.VARCHAR)
+RETURNS sys.VARCHAR
+AS $$
+    SELECT pg_catalog.upper(string);
+$$ LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION sys.lower(string sys.NVARCHAR)
+RETURNS sys.NVARCHAR
+AS $$
+    SELECT pg_catalog.lower(string);
+$$ LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION sys.lower(string sys.VARCHAR)
+RETURNS sys.VARCHAR
+AS $$
+    SELECT pg_catalog.lower(string);
+$$ LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION sys.TRIM(string sys.VARCHAR)
+RETURNS sys.VARCHAR
+AS
+$BODY$
+    SELECT PG_CATALOG.btrim(string);
+$BODY$
+LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION sys.TRIM(string sys.NVARCHAR)
+RETURNS sys.NVARCHAR
+AS
+$BODY$
+    SELECT PG_CATALOG.btrim(string);
+$BODY$
+LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION sys.TRIM(string TEXT)
+RETURNS sys.VARCHAR
+AS
+$BODY$
+    SELECT PG_CATALOG.btrim(string);
+$BODY$
+LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION sys.TRIM(characters sys.VARCHAR, string sys.NVARCHAR)
+RETURNS sys.NVARCHAR
+AS
+$BODY$
+    SELECT PG_CATALOG.btrim(string, characters);
+$BODY$
+LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION sys.TRIM(characters sys.VARCHAR, string sys.VARCHAR)
+RETURNS sys.VARCHAR
+AS
+$BODY$
+    SELECT PG_CATALOG.btrim(string, characters);
+$BODY$
+LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION sys.TRIM(characters TEXT, string TEXT)
+RETURNS sys.VARCHAR
+AS
+$BODY$
+    SELECT PG_CATALOG.btrim(string, characters);
+$BODY$
+LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION sys.TRIM(characters BYTEA, string BYTEA)
+RETURNS BYTEA
+AS
+$BODY$
+    SELECT PG_CATALOG.btrim(string, characters);
+$BODY$
+LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION sys.LTRIM(string sys.VARCHAR)
+RETURNS sys.VARCHAR
+AS
+$BODY$
+    SELECT PG_CATALOG.ltrim(string);
+$BODY$
+LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION sys.LTRIM(string sys.NVARCHAR)
+RETURNS sys.NVARCHAR
+AS
+$BODY$
+    SELECT PG_CATALOG.ltrim(string);
+$BODY$
+LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION sys.LTRIM(string TEXT)
+RETURNS sys.VARCHAR
+AS
+$BODY$
+    SELECT PG_CATALOG.ltrim(string);
+$BODY$
+LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION sys.RTRIM(string sys.VARCHAR)
+RETURNS sys.VARCHAR
+AS
+$BODY$
+    SELECT PG_CATALOG.rtrim(string);
+$BODY$
+LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION sys.RTRIM(string sys.NVARCHAR)
+RETURNS sys.NVARCHAR
+AS
+$BODY$
+    SELECT PG_CATALOG.rtrim(string);
+$BODY$
+LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION sys.RTRIM(string TEXT)
+RETURNS sys.VARCHAR
+AS
+$BODY$
+    SELECT PG_CATALOG.rtrim(string);
+$BODY$
+LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION sys.reverse(string sys.NVARCHAR)
+RETURNS sys.NVARCHAR
+AS
+$BODY$
+    SELECT PG_CATALOG.reverse(string);
+$BODY$
+LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION sys.reverse(string sys.VARCHAR)
+RETURNS sys.VARCHAR
+AS
+$BODY$
+    SELECT PG_CATALOG.reverse(string);
+$BODY$
+LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION sys.reverse(string TEXT)
+RETURNS sys.VARCHAR
+AS
+$BODY$
+    SELECT PG_CATALOG.reverse(string);
+$BODY$
+LANGUAGE sql IMMUTABLE PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION sys.reverse(string BYTEA)
+RETURNS sys.VARCHAR
+AS
+$BODY$
+    SELECT PG_CATALOG.reverse(string);
+$BODY$
+LANGUAGE sql IMMUTABLE PARALLEL SAFE;
+
 -- Drops the temporary procedure used by the upgrade script.
 -- Please have this be one of the last statements executed in this upgrade script.
 DROP PROCEDURE sys.babelfish_drop_deprecated_object(varchar, varchar, varchar, varchar);

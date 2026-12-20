@@ -1,0 +1,164 @@
+-- psql
+-- The wrappers are SQL functions after the upgrade; volatility, strictness and
+-- parallel safety are unchanged. lower(text) and upper(text) stay PL/pgSQL.
+SELECT f.sig, l.lanname, p.provolatile, p.proisstrict, p.proparallel
+FROM (VALUES
+    ('sys.ltrim(sys.varchar)'),
+    ('sys.ltrim(sys.nvarchar)'),
+    ('sys.ltrim(text)'),
+    ('sys.rtrim(sys.varchar)'),
+    ('sys.rtrim(sys.nvarchar)'),
+    ('sys.rtrim(text)'),
+    ('sys.trim(sys.varchar)'),
+    ('sys.trim(sys.nvarchar)'),
+    ('sys.trim(text)'),
+    ('sys.trim(sys.varchar,sys.nvarchar)'),
+    ('sys.trim(sys.varchar,sys.varchar)'),
+    ('sys.trim(text,text)'),
+    ('sys.trim(bytea,bytea)'),
+    ('sys.lower(sys.varchar)'),
+    ('sys.lower(sys.nvarchar)'),
+    ('sys.lower(text)'),
+    ('sys.upper(sys.varchar)'),
+    ('sys.upper(sys.nvarchar)'),
+    ('sys.upper(text)'),
+    ('sys.reverse(sys.varchar)'),
+    ('sys.reverse(sys.nvarchar)'),
+    ('sys.reverse(text)'),
+    ('sys.reverse(bytea)')) f(sig)
+JOIN pg_catalog.pg_proc p ON p.oid = f.sig::regprocedure
+JOIN pg_catalog.pg_language l ON l.oid = p.prolang
+ORDER BY f.sig;
+GO
+
+-- The planner inlines them in the T-SQL dialect: the plan shows the function
+-- bodies, not the sys functions.
+SET debug_parallel_query = off;
+SET max_parallel_workers_per_gather = 0;
+SELECT set_config('babelfishpg_tsql.sql_dialect', 'tsql', false);
+GO
+
+EXPLAIN (COSTS OFF) SELECT id FROM master_dbo.inline_sql_string_functions_t
+WHERE sys.ltrim(v) = 'x' AND sys.ltrim(nv) = 'x' AND sys.ltrim(tx) = 'x'
+    AND sys.rtrim(v) = 'x' AND sys.rtrim(nv) = 'x' AND sys.rtrim(tx) = 'x';
+GO
+
+EXPLAIN (COSTS OFF) SELECT id FROM master_dbo.inline_sql_string_functions_t
+WHERE sys.trim(v) = 'x' AND sys.trim(nv) = 'x' AND sys.trim(tx) = 'x'
+    AND sys.trim(v, nv) = 'x' AND sys.trim(v, v) = 'x' AND sys.trim(tx, tx) = 'x'
+    AND sys.trim(vb::bytea, vb::bytea) = vb::bytea;
+GO
+
+EXPLAIN (COSTS OFF) SELECT id FROM master_dbo.inline_sql_string_functions_t
+WHERE sys.lower(v) = 'x' AND sys.lower(nv) = 'x' AND sys.upper(v) = 'x' AND sys.upper(nv) = 'x';
+GO
+
+EXPLAIN (COSTS OFF) SELECT id FROM master_dbo.inline_sql_string_functions_t
+WHERE sys.reverse(v) = 'x' AND sys.reverse(nv) = 'x' AND sys.reverse(tx) = 'x' AND sys.reverse(vb::bytea) = 'x';
+GO
+
+SELECT set_config('babelfishpg_tsql.sql_dialect', 'postgres', false);
+RESET debug_parallel_query;
+RESET max_parallel_workers_per_gather;
+GO
+
+-- tsql
+-- LTRIM, RTRIM and TRIM for each argument type; empty string, NULL and only spaces
+SELECT id, '[' + LTRIM(v) + ']' AS v_ltrim, '[' + LTRIM(nv) + ']' AS nv_ltrim, '[' + LTRIM(tx) + ']' AS tx_ltrim, '[' + LTRIM(c) + ']' AS c_ltrim
+FROM inline_sql_string_functions_t
+ORDER BY id
+GO
+
+SELECT id, '[' + RTRIM(v) + ']' AS v_rtrim, '[' + RTRIM(nv) + ']' AS nv_rtrim, '[' + RTRIM(tx) + ']' AS tx_rtrim, '[' + RTRIM(c) + ']' AS c_rtrim
+FROM inline_sql_string_functions_t
+ORDER BY id
+GO
+
+SELECT id, '[' + TRIM(v) + ']' AS v_trim, '[' + TRIM(nv) + ']' AS nv_trim, '[' + TRIM(tx) + ']' AS tx_trim, '[' + TRIM(c) + ']' AS c_trim
+FROM inline_sql_string_functions_t
+ORDER BY id
+GO
+
+-- TRIM with a set of characters
+SELECT id, '[' + TRIM('x' FROM v) + ']' AS v_x, '[' + TRIM('x ' FROM nv) + ']' AS nv_x, '[' + TRIM('xC' FROM tx) + ']' AS tx_x,
+    '[' + TRIM(N'Àb ' FROM nv) + ']' AS nv_n, TRIM(0x20 FROM vb) AS vb_trim
+FROM inline_sql_string_functions_t
+ORDER BY id
+GO
+
+-- LOWER and UPPER, also for characters outside ASCII (nvarchar) and with another collation
+SELECT id, LOWER(v) AS v_lower, LOWER(nv) AS nv_lower, UPPER(v) AS v_upper, UPPER(nv) AS nv_upper, UPPER(c) AS c_upper
+FROM inline_sql_string_functions_t
+ORDER BY id
+GO
+
+SELECT LOWER(nv COLLATE Turkish_CI_AS) AS nv_lower_tr, UPPER(nv COLLATE Turkish_CI_AS) AS nv_upper_tr,
+    UPPER(v COLLATE Latin1_General_BIN2) AS v_upper_bin
+FROM inline_sql_string_functions_t
+WHERE id = 6
+GO
+
+-- REVERSE for each argument type
+SELECT id, REVERSE(v) AS v_reverse, REVERSE(nv) AS nv_reverse, REVERSE(tx) AS tx_reverse, '[' + REVERSE(c) + ']' AS c_reverse, REVERSE(vb) AS vb_reverse
+FROM inline_sql_string_functions_t
+ORDER BY id
+GO
+
+-- constants, variables and nested calls
+DECLARE @v VARCHAR(20) = '  Var  '
+DECLARE @nv NVARCHAR(20) = N'  Ünï  '
+SELECT '[' + LTRIM('  ab  ') + ']' AS l, '[' + RTRIM('  ab  ') + ']' AS r, '[' + TRIM(N'  ab  ') + ']' AS t,
+    LOWER('AbC') AS lo, UPPER(N'AbC') AS up, REVERSE('AbC') AS rev,
+    '[' + UPPER(LTRIM(RTRIM(@v))) + ']' AS nested_v, '[' + REVERSE(LOWER(TRIM(@nv))) + ']' AS nested_nv,
+    LTRIM(NULL) AS n1, UPPER(NULL) AS n2, REVERSE(NULL) AS n3
+GO
+
+-- in predicates, GROUP BY and ORDER BY
+SELECT UPPER(TRIM(v)) AS k, COUNT(*) AS cnt
+FROM inline_sql_string_functions_t
+WHERE LTRIM(RTRIM(v)) <> '' AND LOWER(v) NOT LIKE '%mixed%'
+GROUP BY UPPER(TRIM(v))
+ORDER BY REVERSE(UPPER(TRIM(v)))
+GO
+
+-- QUOTED_IDENTIFIER OFF
+SET QUOTED_IDENTIFIER OFF
+GO
+
+SELECT '[' + LTRIM("  ab ") + ']' AS l, UPPER("abc") AS u, REVERSE("abc") AS r, '[' + TRIM("x" FROM "xabx") + ']' AS t
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+-- objects created on the base version: view, computed columns, check constraint, defaults and function
+SELECT * FROM inline_sql_string_functions_v ORDER BY id
+GO
+
+SELECT '[' + v + ']' AS v, '[' + v_trim + ']' AS v_trim, v_upper, v_reverse FROM inline_sql_string_functions_cc ORDER BY v
+GO
+
+INSERT INTO inline_sql_string_functions_cc (v) VALUES (' zz')
+GO
+
+INSERT INTO inline_sql_string_functions_cc (v) VALUES ('   ')
+GO
+
+SELECT '[' + v + ']' AS v, '[' + v_trim + ']' AS v_trim, v_upper, v_reverse FROM inline_sql_string_functions_cc ORDER BY v
+GO
+
+DELETE FROM inline_sql_string_functions_cc WHERE v = ' zz'
+GO
+
+INSERT INTO inline_sql_string_functions_d (id) VALUES (1)
+GO
+
+SELECT id, v, nv FROM inline_sql_string_functions_d ORDER BY id
+GO
+
+DELETE FROM inline_sql_string_functions_d
+GO
+
+SELECT dbo.inline_sql_string_functions_f(N'  Ab Cd  ') AS f1, dbo.inline_sql_string_functions_f(N'') AS f2,
+    dbo.inline_sql_string_functions_f(NULL) AS fnull
+GO

@@ -1845,111 +1845,87 @@ LANGUAGE plpgsql IMMUTABLE;
 CREATE OR REPLACE FUNCTION sys.datediff(IN datepart PG_CATALOG.TEXT, IN startdate PG_CATALOG.date, IN enddate PG_CATALOG.date) RETURNS INTEGER
 AS
 $body$
-BEGIN
-    return sys.datediff_internal(datepart, startdate::TIMESTAMP, enddate::TIMESTAMP);
-END
+    SELECT sys.datediff_internal("datepart", startdate::pg_catalog.timestamp, enddate::pg_catalog.timestamp);
 $body$
-LANGUAGE plpgsql IMMUTABLE parallel safe;
+LANGUAGE sql IMMUTABLE parallel safe;
 
 CREATE OR REPLACE FUNCTION sys.datediff(IN datepart PG_CATALOG.TEXT, IN startdate sys.datetime, IN enddate sys.datetime) RETURNS INTEGER
 AS
 $body$
-BEGIN
-    return sys.datediff_internal(datepart, startdate::TIMESTAMP, enddate::TIMESTAMP);
-END
+    SELECT sys.datediff_internal("datepart", startdate::pg_catalog.timestamp, enddate::pg_catalog.timestamp);
 $body$
-LANGUAGE plpgsql IMMUTABLE parallel safe;
+LANGUAGE sql IMMUTABLE parallel safe;
 
 CREATE OR REPLACE FUNCTION sys.datediff(IN datepart PG_CATALOG.TEXT, IN startdate sys.datetimeoffset, IN enddate sys.datetimeoffset) RETURNS INTEGER
 AS
 $body$
-BEGIN
-    return sys.datediff_internal(datepart, startdate::TIMESTAMP, enddate::TIMESTAMP);
-END
+    SELECT sys.datediff_internal("datepart", startdate::pg_catalog.timestamp, enddate::pg_catalog.timestamp);
 $body$
-LANGUAGE plpgsql IMMUTABLE parallel safe;
+LANGUAGE sql IMMUTABLE parallel safe;
 
 CREATE OR REPLACE FUNCTION sys.datediff(IN datepart PG_CATALOG.TEXT, IN startdate sys.datetime2, IN enddate sys.datetime2) RETURNS INTEGER
 AS
 $body$
-BEGIN
-    return sys.datediff_internal(datepart, startdate::TIMESTAMP, enddate::TIMESTAMP);
-END
+    SELECT sys.datediff_internal("datepart", startdate::pg_catalog.timestamp, enddate::pg_catalog.timestamp);
 $body$
-LANGUAGE plpgsql IMMUTABLE parallel safe;
+LANGUAGE sql IMMUTABLE parallel safe;
 
 CREATE OR REPLACE FUNCTION sys.datediff(IN datepart PG_CATALOG.TEXT, IN startdate sys.smalldatetime, IN enddate sys.smalldatetime) RETURNS INTEGER
 AS
 $body$
-BEGIN
-    return sys.datediff_internal(datepart, startdate::TIMESTAMP, enddate::TIMESTAMP);
-END
+    SELECT sys.datediff_internal("datepart", startdate::pg_catalog.timestamp, enddate::pg_catalog.timestamp);
 $body$
-LANGUAGE plpgsql IMMUTABLE parallel safe;
+LANGUAGE sql IMMUTABLE parallel safe;
 
 CREATE OR REPLACE FUNCTION sys.datediff(IN datepart PG_CATALOG.TEXT, IN startdate PG_CATALOG.time, IN enddate PG_CATALOG.time) RETURNS INTEGER
 AS
 $body$
-BEGIN
-    return sys.datediff_internal(datepart, startdate, enddate);
-END
+    SELECT sys.datediff_internal("datepart", startdate, enddate);
 $body$
-LANGUAGE plpgsql IMMUTABLE parallel safe;
+LANGUAGE sql IMMUTABLE parallel safe;
 
 -- datediff big
 CREATE OR REPLACE FUNCTION sys.datediff_big(IN datepart PG_CATALOG.TEXT, IN startdate PG_CATALOG.date, IN enddate PG_CATALOG.date) RETURNS BIGINT
 AS
 $body$
-BEGIN
-    return sys.datediff_internal_big(datepart, startdate::TIMESTAMP, enddate::TIMESTAMP);
-END
+    SELECT sys.datediff_internal_big("datepart", startdate::pg_catalog.timestamp, enddate::pg_catalog.timestamp);
 $body$
-LANGUAGE plpgsql IMMUTABLE parallel safe;
+LANGUAGE sql IMMUTABLE parallel safe;
 
 CREATE OR REPLACE FUNCTION sys.datediff_big(IN datepart PG_CATALOG.TEXT, IN startdate sys.datetime, IN enddate sys.datetime) RETURNS BIGINT
 AS
 $body$
-BEGIN
-    return sys.datediff_internal_big(datepart, startdate::TIMESTAMP, enddate::TIMESTAMP);
-END
+    SELECT sys.datediff_internal_big("datepart", startdate::pg_catalog.timestamp, enddate::pg_catalog.timestamp);
 $body$
-LANGUAGE plpgsql IMMUTABLE parallel safe;
+LANGUAGE sql IMMUTABLE parallel safe;
 
 CREATE OR REPLACE FUNCTION sys.datediff_big(IN datepart PG_CATALOG.TEXT, IN startdate sys.datetimeoffset, IN enddate sys.datetimeoffset) RETURNS BIGINT
 AS
 $body$
-BEGIN
-    return sys.datediff_internal_big(datepart, startdate::TIMESTAMP, enddate::TIMESTAMP);
-END
+    SELECT sys.datediff_internal_big("datepart", startdate::pg_catalog.timestamp, enddate::pg_catalog.timestamp);
 $body$
-LANGUAGE plpgsql IMMUTABLE parallel safe;
+LANGUAGE sql IMMUTABLE parallel safe;
 
 CREATE OR REPLACE FUNCTION sys.datediff_big(IN datepart PG_CATALOG.TEXT, IN startdate sys.datetime2, IN enddate sys.datetime2) RETURNS BIGINT
 AS
 $body$
-BEGIN
-    return sys.datediff_internal_big(datepart, startdate::TIMESTAMP, enddate::TIMESTAMP);
-END
+    SELECT sys.datediff_internal_big("datepart", startdate::pg_catalog.timestamp, enddate::pg_catalog.timestamp);
 $body$
-LANGUAGE plpgsql IMMUTABLE parallel safe;
+LANGUAGE sql IMMUTABLE parallel safe;
 
 CREATE OR REPLACE FUNCTION sys.datediff_big(IN datepart PG_CATALOG.TEXT, IN startdate sys.smalldatetime, IN enddate sys.smalldatetime) RETURNS BIGINT
 AS
 $body$
-BEGIN
-    return sys.datediff_internal_big(datepart, startdate::TIMESTAMP, enddate::TIMESTAMP);
-END
+    SELECT sys.datediff_internal_big("datepart", startdate::pg_catalog.timestamp, enddate::pg_catalog.timestamp);
 $body$
-LANGUAGE plpgsql IMMUTABLE parallel safe;
+LANGUAGE sql IMMUTABLE parallel safe;
 
 CREATE OR REPLACE FUNCTION sys.datediff_big(IN datepart PG_CATALOG.TEXT, IN startdate PG_CATALOG.time, IN enddate PG_CATALOG.time) RETURNS BIGINT
 AS
 $body$
-BEGIN
-    return sys.datediff_internal_big(datepart, startdate, enddate);
-END
+    SELECT sys.datediff_internal_big("datepart", startdate, enddate);
 $body$
-LANGUAGE plpgsql IMMUTABLE parallel safe;
+LANGUAGE sql IMMUTABLE parallel safe;
 
 
  -- Duplicate functions with arg TEXT since ANYELEMENT cannot handle type unknown.
@@ -2343,11 +2319,9 @@ LANGUAGE C IMMUTABLE PARALLEL SAFE;
 CREATE OR REPLACE FUNCTION sys.max_precision()
 RETURNS sys.TINYINT  AS 
 $$
-BEGIN
-  RETURN 38;
-END;
+  SELECT 38;
 $$
-LANGUAGE plpgsql;
+LANGUAGE sql;
 
 -- not supported, only syntax support
 CREATE OR REPLACE FUNCTION sys.PROCID()
@@ -3396,21 +3370,17 @@ RETURNS sys.VARBINARY
 AS 'babelfishpg_tsql', 'tsql_varbinary_substr' LANGUAGE C IMMUTABLE STRICT PARALLEL SAFE;
 
 -- wrapper functions for upper --
-CREATE OR REPLACE FUNCTION sys.upper(sys.NVARCHAR)
+CREATE OR REPLACE FUNCTION sys.upper(string sys.NVARCHAR)
 RETURNS sys.NVARCHAR
 AS $$
-BEGIN
-    RETURN pg_catalog.upper($1);
-END;
-$$ LANGUAGE plpgsql IMMUTABLE STRICT PARALLEL SAFE;
+    SELECT pg_catalog.upper(string);
+$$ LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE;
 
-CREATE OR REPLACE FUNCTION sys.upper(sys.VARCHAR)
+CREATE OR REPLACE FUNCTION sys.upper(string sys.VARCHAR)
 RETURNS sys.VARCHAR
 AS $$
-BEGIN
-    RETURN pg_catalog.upper($1);
-END;
-$$ LANGUAGE plpgsql IMMUTABLE STRICT PARALLEL SAFE;
+    SELECT pg_catalog.upper(string);
+$$ LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE;
 
 CREATE OR REPLACE FUNCTION sys.upper(TEXT)
 RETURNS sys.VARCHAR
@@ -3422,21 +3392,17 @@ $$ LANGUAGE plpgsql IMMUTABLE STRICT PARALLEL SAFE;
 
 
 -- wrapper functions for lower --
-CREATE OR REPLACE FUNCTION sys.lower(sys.NVARCHAR)
+CREATE OR REPLACE FUNCTION sys.lower(string sys.NVARCHAR)
 RETURNS sys.NVARCHAR
 AS $$
-BEGIN
-    RETURN pg_catalog.lower($1);
-END;
-$$ LANGUAGE plpgsql IMMUTABLE STRICT PARALLEL SAFE;
+    SELECT pg_catalog.lower(string);
+$$ LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE;
 
-CREATE OR REPLACE FUNCTION sys.lower(sys.VARCHAR)
+CREATE OR REPLACE FUNCTION sys.lower(string sys.VARCHAR)
 RETURNS sys.VARCHAR
 AS $$
-BEGIN
-    RETURN pg_catalog.lower($1);
-END;
-$$ LANGUAGE plpgsql IMMUTABLE STRICT PARALLEL SAFE;
+    SELECT pg_catalog.lower(string);
+$$ LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE;
 
 CREATE OR REPLACE FUNCTION sys.lower(TEXT)
 RETURNS sys.VARCHAR
@@ -3495,31 +3461,25 @@ CREATE OR REPLACE FUNCTION sys.TRIM(string sys.VARCHAR)
 RETURNS sys.VARCHAR
 AS 
 $BODY$
-BEGIN
-    RETURN PG_CATALOG.btrim(string);
-END;
+    SELECT PG_CATALOG.btrim(string);
 $BODY$
-LANGUAGE plpgsql IMMUTABLE STRICT PARALLEL SAFE;
+LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE;
 
 CREATE OR REPLACE FUNCTION sys.TRIM(string sys.NVARCHAR)
 RETURNS sys.NVARCHAR
 AS 
 $BODY$
-BEGIN
-    RETURN PG_CATALOG.btrim(string);
-END;
+    SELECT PG_CATALOG.btrim(string);
 $BODY$
-LANGUAGE plpgsql IMMUTABLE STRICT PARALLEL SAFE;
+LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE;
 
 CREATE OR REPLACE FUNCTION sys.TRIM(string TEXT)
 RETURNS sys.VARCHAR
 AS 
 $BODY$
-BEGIN
-    RETURN PG_CATALOG.btrim(string);
-END;
+    SELECT PG_CATALOG.btrim(string);
 $BODY$
-LANGUAGE plpgsql IMMUTABLE STRICT PARALLEL SAFE;
+LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE;
 
 -- Additional handling is added for TRIM function with 2 arguments, 
 -- hence only following two definitions are required.
@@ -3527,72 +3487,58 @@ CREATE OR REPLACE FUNCTION sys.TRIM(characters sys.VARCHAR, string sys.NVARCHAR)
 RETURNS sys.NVARCHAR
 AS 
 $BODY$
-BEGIN
-    RETURN PG_CATALOG.btrim(string, characters);
-END;
+    SELECT PG_CATALOG.btrim(string, characters);
 $BODY$
-LANGUAGE plpgsql IMMUTABLE STRICT PARALLEL SAFE;
+LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE;
 
 CREATE OR REPLACE FUNCTION sys.TRIM(characters sys.VARCHAR, string sys.VARCHAR)
 RETURNS sys.VARCHAR
 AS 
 $BODY$
-BEGIN
-    RETURN PG_CATALOG.btrim(string, characters);
-END;
+    SELECT PG_CATALOG.btrim(string, characters);
 $BODY$
-LANGUAGE plpgsql IMMUTABLE STRICT PARALLEL SAFE;
+LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE;
 
 CREATE OR REPLACE FUNCTION sys.TRIM(characters TEXT, string TEXT)
 RETURNS sys.VARCHAR
 AS 
 $BODY$
-BEGIN
-    RETURN PG_CATALOG.btrim(string, characters);
-END;
+    SELECT PG_CATALOG.btrim(string, characters);
 $BODY$
-LANGUAGE plpgsql IMMUTABLE STRICT PARALLEL SAFE;
+LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE;
 
 CREATE OR REPLACE FUNCTION sys.TRIM(characters BYTEA, string BYTEA)
 RETURNS BYTEA
 AS 
 $BODY$
-BEGIN
-    RETURN PG_CATALOG.btrim(string, characters);
-END;
+    SELECT PG_CATALOG.btrim(string, characters);
 $BODY$
-LANGUAGE plpgsql IMMUTABLE STRICT PARALLEL SAFE;
+LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE;
 
 -- wrapper functions for LTRIM
 CREATE OR REPLACE FUNCTION sys.LTRIM(string sys.VARCHAR)
 RETURNS sys.VARCHAR
 AS
 $BODY$
-BEGIN
-    RETURN PG_CATALOG.ltrim(string);
-END;
+    SELECT PG_CATALOG.ltrim(string);
 $BODY$
-LANGUAGE plpgsql IMMUTABLE STRICT PARALLEL SAFE;
+LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE;
 
 CREATE OR REPLACE FUNCTION sys.LTRIM(string sys.NVARCHAR)
 RETURNS sys.NVARCHAR
 AS
 $BODY$
-BEGIN
-    RETURN PG_CATALOG.ltrim(string);
-END;
+    SELECT PG_CATALOG.ltrim(string);
 $BODY$
-LANGUAGE plpgsql IMMUTABLE STRICT PARALLEL SAFE;
+LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE;
 
 CREATE OR REPLACE FUNCTION sys.LTRIM(string TEXT)
 RETURNS sys.VARCHAR
 AS
 $BODY$
-BEGIN
-    RETURN PG_CATALOG.ltrim(string);
-END;
+    SELECT PG_CATALOG.ltrim(string);
 $BODY$
-LANGUAGE plpgsql IMMUTABLE STRICT PARALLEL SAFE;
+LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE;
 
 
 -- wrapper functions for RTRIM
@@ -3600,31 +3546,25 @@ CREATE OR REPLACE FUNCTION sys.RTRIM(string sys.VARCHAR)
 RETURNS sys.VARCHAR
 AS
 $BODY$
-BEGIN
-    RETURN PG_CATALOG.rtrim(string);
-END;
+    SELECT PG_CATALOG.rtrim(string);
 $BODY$
-LANGUAGE plpgsql IMMUTABLE STRICT PARALLEL SAFE;
+LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE;
 
 CREATE OR REPLACE FUNCTION sys.RTRIM(string sys.NVARCHAR)
 RETURNS sys.NVARCHAR
 AS
 $BODY$
-BEGIN
-    RETURN PG_CATALOG.rtrim(string);
-END;
+    SELECT PG_CATALOG.rtrim(string);
 $BODY$
-LANGUAGE plpgsql IMMUTABLE STRICT PARALLEL SAFE;
+LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE;
 
 CREATE OR REPLACE FUNCTION sys.RTRIM(string TEXT)
 RETURNS sys.VARCHAR
 AS
 $BODY$
-BEGIN
-    RETURN PG_CATALOG.rtrim(string);
-END;
+    SELECT PG_CATALOG.rtrim(string);
 $BODY$
-LANGUAGE plpgsql IMMUTABLE STRICT PARALLEL SAFE;
+LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE;
 
 
 -- wrapper functions for LEFT
@@ -5204,41 +5144,33 @@ CREATE OR REPLACE FUNCTION sys.reverse(string sys.NVARCHAR)
 RETURNS sys.NVARCHAR
 AS
 $BODY$
-BEGIN
-    RETURN PG_CATALOG.reverse(string);
-END;
+    SELECT PG_CATALOG.reverse(string);
 $BODY$
-LANGUAGE plpgsql IMMUTABLE STRICT PARALLEL SAFE;
+LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE;
 
 CREATE OR REPLACE FUNCTION sys.reverse(string sys.VARCHAR)
 RETURNS sys.VARCHAR
 AS
 $BODY$
-BEGIN
-    RETURN PG_CATALOG.reverse(string);
-END;
+    SELECT PG_CATALOG.reverse(string);
 $BODY$
-LANGUAGE plpgsql IMMUTABLE STRICT PARALLEL SAFE;
+LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE;
 
 CREATE OR REPLACE FUNCTION sys.reverse(string TEXT)
 RETURNS sys.VARCHAR
 AS
 $BODY$
-BEGIN
-    RETURN PG_CATALOG.reverse(string);
-END;
+    SELECT PG_CATALOG.reverse(string);
 $BODY$
-LANGUAGE plpgsql IMMUTABLE PARALLEL SAFE;
+LANGUAGE sql IMMUTABLE PARALLEL SAFE;
 
 CREATE OR REPLACE FUNCTION sys.reverse(string BYTEA)
 RETURNS sys.VARCHAR
 AS
 $BODY$
-BEGIN
-    RETURN PG_CATALOG.reverse(string);
-END;
+    SELECT PG_CATALOG.reverse(string);
 $BODY$
-LANGUAGE plpgsql IMMUTABLE PARALLEL SAFE;
+LANGUAGE sql IMMUTABLE PARALLEL SAFE;
 
 
 CREATE OR REPLACE FUNCTION bbf_string_agg_finalfn_varchar(INTERNAL)

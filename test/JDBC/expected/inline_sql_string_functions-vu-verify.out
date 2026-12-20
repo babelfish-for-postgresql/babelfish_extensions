@@ -1,0 +1,348 @@
+-- psql
+-- The wrappers are SQL functions after the upgrade; volatility, strictness and
+-- parallel safety are unchanged. lower(text) and upper(text) stay PL/pgSQL.
+SELECT f.sig, l.lanname, p.provolatile, p.proisstrict, p.proparallel
+FROM (VALUES
+    ('sys.ltrim(sys.varchar)'),
+    ('sys.ltrim(sys.nvarchar)'),
+    ('sys.ltrim(text)'),
+    ('sys.rtrim(sys.varchar)'),
+    ('sys.rtrim(sys.nvarchar)'),
+    ('sys.rtrim(text)'),
+    ('sys.trim(sys.varchar)'),
+    ('sys.trim(sys.nvarchar)'),
+    ('sys.trim(text)'),
+    ('sys.trim(sys.varchar,sys.nvarchar)'),
+    ('sys.trim(sys.varchar,sys.varchar)'),
+    ('sys.trim(text,text)'),
+    ('sys.trim(bytea,bytea)'),
+    ('sys.lower(sys.varchar)'),
+    ('sys.lower(sys.nvarchar)'),
+    ('sys.lower(text)'),
+    ('sys.upper(sys.varchar)'),
+    ('sys.upper(sys.nvarchar)'),
+    ('sys.upper(text)'),
+    ('sys.reverse(sys.varchar)'),
+    ('sys.reverse(sys.nvarchar)'),
+    ('sys.reverse(text)'),
+    ('sys.reverse(bytea)')) f(sig)
+JOIN pg_catalog.pg_proc p ON p.oid = f.sig::regprocedure
+JOIN pg_catalog.pg_language l ON l.oid = p.prolang
+ORDER BY f.sig;
+GO
+~~START~~
+text#!#name#!#char#!#bool#!#char
+sys.lower(sys.nvarchar)#!#sql#!#i#!#t#!#s
+sys.lower(sys.varchar)#!#sql#!#i#!#t#!#s
+sys.lower(text)#!#plpgsql#!#i#!#t#!#s
+sys.ltrim(sys.nvarchar)#!#sql#!#i#!#t#!#s
+sys.ltrim(sys.varchar)#!#sql#!#i#!#t#!#s
+sys.ltrim(text)#!#sql#!#i#!#t#!#s
+sys.reverse(bytea)#!#sql#!#i#!#f#!#s
+sys.reverse(sys.nvarchar)#!#sql#!#i#!#t#!#s
+sys.reverse(sys.varchar)#!#sql#!#i#!#t#!#s
+sys.reverse(text)#!#sql#!#i#!#f#!#s
+sys.rtrim(sys.nvarchar)#!#sql#!#i#!#t#!#s
+sys.rtrim(sys.varchar)#!#sql#!#i#!#t#!#s
+sys.rtrim(text)#!#sql#!#i#!#t#!#s
+sys.trim(bytea,bytea)#!#sql#!#i#!#t#!#s
+sys.trim(sys.nvarchar)#!#sql#!#i#!#t#!#s
+sys.trim(sys.varchar)#!#sql#!#i#!#t#!#s
+sys.trim(sys.varchar,sys.nvarchar)#!#sql#!#i#!#t#!#s
+sys.trim(sys.varchar,sys.varchar)#!#sql#!#i#!#t#!#s
+sys.trim(text)#!#sql#!#i#!#t#!#s
+sys.trim(text,text)#!#sql#!#i#!#t#!#s
+sys.upper(sys.nvarchar)#!#sql#!#i#!#t#!#s
+sys.upper(sys.varchar)#!#sql#!#i#!#t#!#s
+sys.upper(text)#!#plpgsql#!#i#!#t#!#s
+~~END~~
+
+
+-- The planner inlines them in the T-SQL dialect: the plan shows the function
+-- bodies, not the sys functions.
+SET debug_parallel_query = off;
+SET max_parallel_workers_per_gather = 0;
+SELECT set_config('babelfishpg_tsql.sql_dialect', 'tsql', false);
+GO
+~~START~~
+text
+tsql
+~~END~~
+
+
+EXPLAIN (COSTS OFF) SELECT id FROM master_dbo.inline_sql_string_functions_t
+WHERE sys.ltrim(v) = 'x' AND sys.ltrim(nv) = 'x' AND sys.ltrim(tx) = 'x'
+    AND sys.rtrim(v) = 'x' AND sys.rtrim(nv) = 'x' AND sys.rtrim(tx) = 'x';
+GO
+~~START~~
+text
+Seq Scan on inline_sql_string_functions_t
+  Filter: (((pg_catalog.ltrim((v)::text))::"varchar" = 'x'::"varchar") AND ((pg_catalog.ltrim((nv)::text))::"varchar" = 'x'::"varchar") AND ((pg_catalog.ltrim(tx))::"varchar" = 'x'::"varchar") AND ((pg_catalog.rtrim((v)::text))::"varchar" = 'x'::"varchar") AND ((pg_catalog.rtrim((nv)::text))::"varchar" = 'x'::"varchar") AND ((pg_catalog.rtrim(tx))::"varchar" = 'x'::"varchar"))
+~~END~~
+
+
+EXPLAIN (COSTS OFF) SELECT id FROM master_dbo.inline_sql_string_functions_t
+WHERE sys.trim(v) = 'x' AND sys.trim(nv) = 'x' AND sys.trim(tx) = 'x'
+    AND sys.trim(v, nv) = 'x' AND sys.trim(v, v) = 'x' AND sys.trim(tx, tx) = 'x'
+    AND sys.trim(vb::bytea, vb::bytea) = vb::bytea;
+GO
+~~START~~
+text
+Seq Scan on inline_sql_string_functions_t
+  Filter: (((btrim((v)::text))::"varchar" = 'x'::"varchar") AND ((btrim((nv)::text))::"varchar" = 'x'::"varchar") AND ((btrim(tx))::"varchar" = 'x'::"varchar") AND ((btrim((nv)::text, (v)::text))::"varchar" = 'x'::"varchar") AND ((btrim((v)::text, (v)::text))::"varchar" = 'x'::"varchar") AND ((btrim(tx, tx))::"varchar" = 'x'::"varchar") AND (btrim((vb)::bytea, (vb)::bytea) = (vb)::bytea))
+~~END~~
+
+
+EXPLAIN (COSTS OFF) SELECT id FROM master_dbo.inline_sql_string_functions_t
+WHERE sys.lower(v) = 'x' AND sys.lower(nv) = 'x' AND sys.upper(v) = 'x' AND sys.upper(nv) = 'x';
+GO
+~~START~~
+text
+Seq Scan on inline_sql_string_functions_t
+  Filter: (((pg_catalog.lower((v)::text))::"varchar" = 'x'::"varchar") AND ((pg_catalog.lower((nv)::text))::"varchar" = 'x'::"varchar") AND ((pg_catalog.upper((v)::text))::"varchar" = 'x'::"varchar") AND ((pg_catalog.upper((nv)::text))::"varchar" = 'x'::"varchar"))
+~~END~~
+
+
+EXPLAIN (COSTS OFF) SELECT id FROM master_dbo.inline_sql_string_functions_t
+WHERE sys.reverse(v) = 'x' AND sys.reverse(nv) = 'x' AND sys.reverse(tx) = 'x' AND sys.reverse(vb::bytea) = 'x';
+GO
+~~START~~
+text
+Seq Scan on inline_sql_string_functions_t
+  Filter: (((pg_catalog.reverse((v)::text))::"varchar" = 'x'::"varchar") AND ((pg_catalog.reverse((nv)::text))::"varchar" = 'x'::"varchar") AND ((pg_catalog.reverse(tx))::"varchar" = 'x'::"varchar") AND ((pg_catalog.reverse((vb)::bytea))::"varchar" = 'x'::"varchar"))
+~~END~~
+
+
+SELECT set_config('babelfishpg_tsql.sql_dialect', 'postgres', false);
+RESET debug_parallel_query;
+RESET max_parallel_workers_per_gather;
+GO
+~~START~~
+text
+postgres
+~~END~~
+
+
+-- tsql
+-- LTRIM, RTRIM and TRIM for each argument type; empty string, NULL and only spaces
+SELECT id, '[' + LTRIM(v) + ']' AS v_ltrim, '[' + LTRIM(nv) + ']' AS nv_ltrim, '[' + LTRIM(tx) + ']' AS tx_ltrim, '[' + LTRIM(c) + ']' AS c_ltrim
+FROM inline_sql_string_functions_t
+ORDER BY id
+GO
+~~START~~
+int#!#varchar#!#nvarchar#!#varchar#!#varchar
+1#!#[Hello World  ]#!#[Hello World  ]#!#[Hello World  ]#!#[Ab       ]
+2#!#[xxAbCxx]#!#[xxAbCxx]#!#[xxAbCxx]#!#[xAbCx     ]
+3#!#[]#!#[]#!#[]#!#[]
+4#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+5#!#[]#!#[]#!#[]#!#[]
+6#!#[Mixed Case 123 ]#!#[Àbç ß İIıi 日本語 ]#!#[Text Value ]#!#[char      ]
+~~END~~
+
+
+SELECT id, '[' + RTRIM(v) + ']' AS v_rtrim, '[' + RTRIM(nv) + ']' AS nv_rtrim, '[' + RTRIM(tx) + ']' AS tx_rtrim, '[' + RTRIM(c) + ']' AS c_rtrim
+FROM inline_sql_string_functions_t
+ORDER BY id
+GO
+~~START~~
+int#!#varchar#!#nvarchar#!#varchar#!#varchar
+1#!#[  Hello World]#!#[  Hello World]#!#[  Hello World]#!#[ Ab]
+2#!#[xxAbCxx]#!#[xxAbCxx]#!#[xxAbCxx]#!#[xAbCx]
+3#!#[]#!#[]#!#[]#!#[]
+4#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+5#!#[]#!#[]#!#[]#!#[]
+6#!#[ Mixed Case 123]#!#[ Àbç ß İIıi 日本語]#!#[Text Value]#!#[char]
+~~END~~
+
+
+SELECT id, '[' + TRIM(v) + ']' AS v_trim, '[' + TRIM(nv) + ']' AS nv_trim, '[' + TRIM(tx) + ']' AS tx_trim, '[' + TRIM(c) + ']' AS c_trim
+FROM inline_sql_string_functions_t
+ORDER BY id
+GO
+~~START~~
+int#!#varchar#!#nvarchar#!#varchar#!#varchar
+1#!#[Hello World]#!#[Hello World]#!#[Hello World]#!#[Ab]
+2#!#[xxAbCxx]#!#[xxAbCxx]#!#[xxAbCxx]#!#[xAbCx]
+3#!#[]#!#[]#!#[]#!#[]
+4#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+5#!#[]#!#[]#!#[]#!#[]
+6#!#[Mixed Case 123]#!#[Àbç ß İIıi 日本語]#!#[Text Value]#!#[char]
+~~END~~
+
+
+-- TRIM with a set of characters
+SELECT id, '[' + TRIM('x' FROM v) + ']' AS v_x, '[' + TRIM('x ' FROM nv) + ']' AS nv_x, '[' + TRIM('xC' FROM tx) + ']' AS tx_x,
+    '[' + TRIM(N'Àb ' FROM nv) + ']' AS nv_n, TRIM(0x20 FROM vb) AS vb_trim
+FROM inline_sql_string_functions_t
+ORDER BY id
+GO
+~~START~~
+int#!#varchar#!#nvarchar#!#varchar#!#nvarchar#!#varchar
+1#!#[  Hello World  ]#!#[Hello World]#!#[  Hello World  ]#!#[Hello World]#!#abc
+2#!#[AbC]#!#[AbC]#!#[Ab]#!#[xxAbCxx]#!#xabc
+3#!#[]#!#[]#!#[]#!#[]#!#
+4#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+5#!#[   ]#!#[]#!#[   ]#!#[]#!#
+6#!#[ Mixed Case 123 ]#!#[Àbç ß İIıi 日本語]#!#[Text Value ]#!#[ç ß İIıi 日本語]#!#ABz
+~~END~~
+
+
+-- LOWER and UPPER, also for characters outside ASCII (nvarchar) and with another collation
+SELECT id, LOWER(v) AS v_lower, LOWER(nv) AS nv_lower, UPPER(v) AS v_upper, UPPER(nv) AS nv_upper, UPPER(c) AS c_upper
+FROM inline_sql_string_functions_t
+ORDER BY id
+GO
+~~START~~
+int#!#varchar#!#nvarchar#!#varchar#!#nvarchar#!#varchar
+1#!#  hello world  #!#  hello world  #!#  HELLO WORLD  #!#  HELLO WORLD  #!# AB       
+2#!#xxabcxx#!#xxabcxx#!#XXABCXX#!#XXABCXX#!#XABCX     
+3#!##!##!##!##!#          
+4#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+5#!#   #!#   #!#   #!#   #!#          
+6#!# mixed case 123 #!# àbç ß i̇iıi 日本語 #!# MIXED CASE 123 #!# ÀBÇ SS İIII 日本語 #!#CHAR      
+~~END~~
+
+
+SELECT LOWER(nv COLLATE Turkish_CI_AS) AS nv_lower_tr, UPPER(nv COLLATE Turkish_CI_AS) AS nv_upper_tr,
+    UPPER(v COLLATE Latin1_General_BIN2) AS v_upper_bin
+FROM inline_sql_string_functions_t
+WHERE id = 6
+GO
+~~START~~
+nvarchar#!#nvarchar#!#varchar
+ àbç ß iııi 日本語 #!# ÀBÇ SS İIIİ 日本語 #!# MIXED CASE 123 
+~~END~~
+
+
+-- REVERSE for each argument type
+SELECT id, REVERSE(v) AS v_reverse, REVERSE(nv) AS nv_reverse, REVERSE(tx) AS tx_reverse, '[' + REVERSE(c) + ']' AS c_reverse, REVERSE(vb) AS vb_reverse
+FROM inline_sql_string_functions_t
+ORDER BY id
+GO
+~~START~~
+int#!#varchar#!#nvarchar#!#varchar#!#varchar#!#varchar
+1#!#  dlroW olleH  #!#  dlroW olleH  #!#  dlroW olleH  #!#[       bA ]#!#   cba  
+2#!#xxCbAxx#!#xxCbAxx#!#xxCbAxx#!#[     xCbAx]#!#cbax
+3#!##!##!##!#[          ]#!#
+4#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+5#!#   #!#   #!#   #!#[          ]#!#  
+6#!# 321 esaC dexiM #!# 語本日 iıIİ ß çbÀ #!# eulaV txeT#!#[      rahc]#!#zBA
+~~END~~
+
+
+-- constants, variables and nested calls
+DECLARE @v VARCHAR(20) = '  Var  '
+DECLARE @nv NVARCHAR(20) = N'  Ünï  '
+SELECT '[' + LTRIM('  ab  ') + ']' AS l, '[' + RTRIM('  ab  ') + ']' AS r, '[' + TRIM(N'  ab  ') + ']' AS t,
+    LOWER('AbC') AS lo, UPPER(N'AbC') AS up, REVERSE('AbC') AS rev,
+    '[' + UPPER(LTRIM(RTRIM(@v))) + ']' AS nested_v, '[' + REVERSE(LOWER(TRIM(@nv))) + ']' AS nested_nv,
+    LTRIM(NULL) AS n1, UPPER(NULL) AS n2, REVERSE(NULL) AS n3
+GO
+~~START~~
+varchar#!#varchar#!#nvarchar#!#varchar#!#nvarchar#!#varchar#!#varchar#!#nvarchar#!#varchar#!#varchar#!#varchar
+[ab  ]#!#[  ab]#!#[ab]#!#abc#!#ABC#!#CbA#!#[VAR]#!#[ïnü]#!#<NULL>#!#<NULL>#!#<NULL>
+~~END~~
+
+
+-- in predicates, GROUP BY and ORDER BY
+SELECT UPPER(TRIM(v)) AS k, COUNT(*) AS cnt
+FROM inline_sql_string_functions_t
+WHERE LTRIM(RTRIM(v)) <> '' AND LOWER(v) NOT LIKE '%mixed%'
+GROUP BY UPPER(TRIM(v))
+ORDER BY REVERSE(UPPER(TRIM(v)))
+GO
+~~START~~
+varchar#!#int
+HELLO WORLD#!#1
+XXABCXX#!#1
+~~END~~
+
+
+-- QUOTED_IDENTIFIER OFF
+SET QUOTED_IDENTIFIER OFF
+GO
+
+SELECT '[' + LTRIM("  ab ") + ']' AS l, UPPER("abc") AS u, REVERSE("abc") AS r, '[' + TRIM("x" FROM "xabx") + ']' AS t
+GO
+~~START~~
+varchar#!#varchar#!#varchar#!#varchar
+[ab ]#!#ABC#!#cba#!#[ab]
+~~END~~
+
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+-- objects created on the base version: view, computed columns, check constraint, defaults and function
+SELECT * FROM inline_sql_string_functions_v ORDER BY id
+GO
+~~START~~
+int#!#varchar#!#nvarchar#!#varchar#!#nvarchar#!#varchar#!#nvarchar#!#varchar#!#nvarchar
+1#!#[Hello World  ]#!#[  Hello World]#!#[Hello World]#!#[  Hello World  ]#!#  hello world  #!#  HELLO WORLD  #!#  dlroW olleH  #!#  dlroW olleH  
+2#!#[xxAbCxx]#!#[xxAbCxx]#!#[xxAbCxx]#!#[AbC]#!#xxabcxx#!#XXABCXX#!#xxCbAxx#!#xxCbAxx
+3#!#[]#!#[]#!#[]#!#[]#!##!##!##!#
+4#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+5#!#[]#!#[]#!#[]#!#[   ]#!#   #!#   #!#   #!#   
+~~END~~
+
+
+SELECT '[' + v + ']' AS v, '[' + v_trim + ']' AS v_trim, v_upper, v_reverse FROM inline_sql_string_functions_cc ORDER BY v
+GO
+~~START~~
+varchar#!#varchar#!#varchar#!#varchar
+[  Abc ]#!#[Abc]#!#  ABC #!# cbA  
+~~END~~
+
+
+INSERT INTO inline_sql_string_functions_cc (v) VALUES (' zz')
+GO
+~~ROW COUNT: 1~~
+
+
+INSERT INTO inline_sql_string_functions_cc (v) VALUES ('   ')
+GO
+~~ERROR (Code: 547)~~
+
+~~ERROR (Message: new row for relation "inline_sql_string_functions_cc" violates check constraint "inline_sql_string_functions_cc_chk")~~
+
+
+SELECT '[' + v + ']' AS v, '[' + v_trim + ']' AS v_trim, v_upper, v_reverse FROM inline_sql_string_functions_cc ORDER BY v
+GO
+~~START~~
+varchar#!#varchar#!#varchar#!#varchar
+[  Abc ]#!#[Abc]#!#  ABC #!# cbA  
+[ zz]#!#[zz]#!# ZZ#!#zz 
+~~END~~
+
+
+DELETE FROM inline_sql_string_functions_cc WHERE v = ' zz'
+GO
+~~ROW COUNT: 1~~
+
+
+INSERT INTO inline_sql_string_functions_d (id) VALUES (1)
+GO
+~~ROW COUNT: 1~~
+
+
+SELECT id, v, nv FROM inline_sql_string_functions_d ORDER BY id
+GO
+~~START~~
+int#!#varchar#!#nvarchar
+1#!#dflt#!#CBA
+~~END~~
+
+
+DELETE FROM inline_sql_string_functions_d
+GO
+~~ROW COUNT: 1~~
+
+
+SELECT dbo.inline_sql_string_functions_f(N'  Ab Cd  ') AS f1, dbo.inline_sql_string_functions_f(N'') AS f2,
+    dbo.inline_sql_string_functions_f(NULL) AS fnull
+GO
+~~START~~
+nvarchar#!#nvarchar#!#nvarchar
+DC BAab cd#!##!#<NULL>
+~~END~~
+

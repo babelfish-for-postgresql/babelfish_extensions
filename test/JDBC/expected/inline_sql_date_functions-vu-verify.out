@@ -1,0 +1,469 @@
+-- psql
+-- The wrappers are SQL functions after the upgrade; volatility, strictness and
+-- parallel safety are unchanged.
+SELECT f.sig, l.lanname, p.provolatile, p.proisstrict, p.proparallel
+FROM (VALUES
+    ('sys.datediff(text,date,date)'),
+    ('sys.datediff(text,sys.datetime,sys.datetime)'),
+    ('sys.datediff(text,sys.datetime2,sys.datetime2)'),
+    ('sys.datediff(text,sys.smalldatetime,sys.smalldatetime)'),
+    ('sys.datediff(text,sys.datetimeoffset,sys.datetimeoffset)'),
+    ('sys.datediff(text,time,time)'),
+    ('sys.datediff_big(text,date,date)'),
+    ('sys.datediff_big(text,sys.datetime,sys.datetime)'),
+    ('sys.datediff_big(text,sys.datetime2,sys.datetime2)'),
+    ('sys.datediff_big(text,sys.smalldatetime,sys.smalldatetime)'),
+    ('sys.datediff_big(text,sys.datetimeoffset,sys.datetimeoffset)'),
+    ('sys.datediff_big(text,time,time)'),
+    ('sys.max_precision()')) f(sig)
+JOIN pg_catalog.pg_proc p ON p.oid = f.sig::regprocedure
+JOIN pg_catalog.pg_language l ON l.oid = p.prolang
+ORDER BY f.sig;
+GO
+~~START~~
+text#!#name#!#char#!#bool#!#char
+sys.datediff(text,date,date)#!#sql#!#i#!#f#!#s
+sys.datediff(text,sys.datetime,sys.datetime)#!#sql#!#i#!#f#!#s
+sys.datediff(text,sys.datetime2,sys.datetime2)#!#sql#!#i#!#f#!#s
+sys.datediff(text,sys.datetimeoffset,sys.datetimeoffset)#!#sql#!#i#!#f#!#s
+sys.datediff(text,sys.smalldatetime,sys.smalldatetime)#!#sql#!#i#!#f#!#s
+sys.datediff(text,time,time)#!#sql#!#i#!#f#!#s
+sys.datediff_big(text,date,date)#!#sql#!#i#!#f#!#s
+sys.datediff_big(text,sys.datetime,sys.datetime)#!#sql#!#i#!#f#!#s
+sys.datediff_big(text,sys.datetime2,sys.datetime2)#!#sql#!#i#!#f#!#s
+sys.datediff_big(text,sys.datetimeoffset,sys.datetimeoffset)#!#sql#!#i#!#f#!#s
+sys.datediff_big(text,sys.smalldatetime,sys.smalldatetime)#!#sql#!#i#!#f#!#s
+sys.datediff_big(text,time,time)#!#sql#!#i#!#f#!#s
+sys.max_precision()#!#sql#!#v#!#f#!#u
+~~END~~
+
+
+-- The planner inlines them in the T-SQL dialect: the plan shows the function
+-- body, not sys.datediff, sys.datediff_big or sys.max_precision.
+SET debug_parallel_query = off;
+SET max_parallel_workers_per_gather = 0;
+SELECT set_config('babelfishpg_tsql.sql_dialect', 'tsql', false);
+GO
+~~START~~
+text
+tsql
+~~END~~
+
+
+EXPLAIN (COSTS OFF) SELECT id FROM master_dbo.inline_sql_date_functions_t
+WHERE sys.datediff('day', d, d_e) = 1 AND sys.datediff('day', dt, dt_e) = 1 AND sys.datediff('day', dt2, dt2_e) = 1
+    AND sys.datediff('day', sdt, sdt_e) = 1 AND sys.datediff('day', dto, dto_e) = 1 AND sys.datediff('minute', tm, tm_e) = 1;
+GO
+~~START~~
+text
+Seq Scan on inline_sql_date_functions_t
+  Filter: ((datediff_internal('day'::text COLLATE "default", (dt)::timestamp without time zone, (dt_e)::timestamp without time zone) = 1) AND (datediff_internal('day'::text COLLATE "default", (dt2)::timestamp without time zone, (dt2_e)::timestamp without time zone) = 1) AND (datediff_internal('day'::text COLLATE "default", (sdt)::timestamp without time zone, (sdt_e)::timestamp without time zone) = 1) AND (datediff_internal('minute'::text COLLATE "default", tm, tm_e) = 1) AND (datediff_internal('day'::text COLLATE "default", (d)::timestamp without time zone, (d_e)::timestamp without time zone) = 1) AND (datediff_internal('day'::text COLLATE "default", (dto)::timestamp without time zone, (dto_e)::timestamp without time zone) = 1))
+~~END~~
+
+
+EXPLAIN (COSTS OFF) SELECT id FROM master_dbo.inline_sql_date_functions_t
+WHERE sys.datediff_big('day', d, d_e) = 1 AND sys.datediff_big('day', dt, dt_e) = 1 AND sys.datediff_big('day', dt2, dt2_e) = 1
+    AND sys.datediff_big('day', sdt, sdt_e) = 1 AND sys.datediff_big('day', dto, dto_e) = 1 AND sys.datediff_big('minute', tm, tm_e) = 1;
+GO
+~~START~~
+text
+Seq Scan on inline_sql_date_functions_t
+  Filter: ((datediff_internal_big('day'::text COLLATE "default", (dt)::timestamp without time zone, (dt_e)::timestamp without time zone) = 1) AND (datediff_internal_big('day'::text COLLATE "default", (dt2)::timestamp without time zone, (dt2_e)::timestamp without time zone) = 1) AND (datediff_internal_big('day'::text COLLATE "default", (sdt)::timestamp without time zone, (sdt_e)::timestamp without time zone) = 1) AND (datediff_internal_big('minute'::text COLLATE "default", tm, tm_e) = 1) AND (datediff_internal_big('day'::text COLLATE "default", (d)::timestamp without time zone, (d_e)::timestamp without time zone) = 1) AND (datediff_internal_big('day'::text COLLATE "default", (dto)::timestamp without time zone, (dto_e)::timestamp without time zone) = 1))
+~~END~~
+
+
+EXPLAIN (COSTS OFF) SELECT id FROM master_dbo.inline_sql_date_functions_d WHERE prec = sys.max_precision();
+GO
+~~START~~
+text
+Seq Scan on inline_sql_date_functions_d
+  Filter: ((prec)::smallint = ('38'::smallint)::smallint)
+~~END~~
+
+
+SELECT set_config('babelfishpg_tsql.sql_dialect', 'postgres', false);
+RESET debug_parallel_query;
+RESET max_parallel_workers_per_gather;
+GO
+~~START~~
+text
+postgres
+~~END~~
+
+
+-- tsql
+-- DATEDIFF for each argument type and several dateparts; NULL arguments in the last row
+SELECT id, DATEDIFF(year, d, d_e) AS d_year, DATEDIFF(quarter, d, d_e) AS d_quarter, DATEDIFF(month, d, d_e) AS d_month,
+    DATEDIFF(dayofyear, d, d_e) AS d_dayofyear, DATEDIFF(day, d, d_e) AS d_day, DATEDIFF(week, d, d_e) AS d_week
+FROM inline_sql_date_functions_t
+WHERE id IN (1, 2, 4)
+ORDER BY id
+GO
+~~START~~
+int#!#int#!#int#!#int#!#int#!#int#!#int
+1#!#1#!#1#!#1#!#1#!#1#!#0
+2#!#-4#!#-16#!#-49#!#-1462#!#-1462#!#-209
+4#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+~~END~~
+
+
+SELECT id, DATEDIFF(day, dt, dt_e) AS dt_day, DATEDIFF(hour, dt, dt_e) AS dt_hour, DATEDIFF(minute, dt, dt_e) AS dt_minute,
+    DATEDIFF(second, dt, dt_e) AS dt_second, DATEDIFF(day, sdt, sdt_e) AS sdt_day, DATEDIFF(minute, sdt, sdt_e) AS sdt_minute
+FROM inline_sql_date_functions_t
+WHERE id IN (1, 2, 4)
+ORDER BY id
+GO
+~~START~~
+int#!#int#!#int#!#int#!#int#!#int#!#int
+1#!#1#!#1#!#1#!#1#!#1#!#1
+2#!#-1462#!#-35094#!#-2105610#!#-126336585#!#-1462#!#-2105610
+4#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+~~END~~
+
+
+SELECT id, DATEDIFF(year, dt2, dt2_e) AS dt2_year, DATEDIFF(minute, dt2, dt2_e) AS dt2_minute, DATEDIFF(second, dt2, dt2_e) AS dt2_second,
+    DATEDIFF(day, dto, dto_e) AS dto_day, DATEDIFF(hour, dto, dto_e) AS dto_hour, DATEDIFF(minute, dto, dto_e) AS dto_minute
+FROM inline_sql_date_functions_t
+WHERE id IN (1, 2, 4)
+ORDER BY id
+GO
+~~START~~
+int#!#int#!#int#!#int#!#int#!#int#!#int
+1#!#0#!#0#!#0#!#-1#!#-14#!#-810
+2#!#-4#!#-2105610#!#-126336585#!#-1462#!#-35089#!#-2105310
+4#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+~~END~~
+
+
+SELECT id, DATEDIFF(hour, tm, tm_e) AS tm_hour, DATEDIFF(minute, tm, tm_e) AS tm_minute, DATEDIFF(second, tm, tm_e) AS tm_second,
+    DATEDIFF(millisecond, tm, tm_e) AS tm_ms
+FROM inline_sql_date_functions_t
+WHERE id IN (1, 2, 4)
+ORDER BY id
+GO
+~~START~~
+int#!#int#!#int#!#int#!#int
+1#!#-23#!#-1439#!#-86399#!#-86399999
+2#!#-6#!#-330#!#-19785#!#-19784500
+4#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+~~END~~
+
+
+-- DATEDIFF_BIG for each argument type, over the widest ranges in row 3
+SELECT id, DATEDIFF_BIG(day, d, d_e) AS d_day, DATEDIFF_BIG(millisecond, d, d_e) AS d_ms, DATEDIFF_BIG(second, dt, dt_e) AS dt_second,
+    DATEDIFF_BIG(millisecond, dt, dt_e) AS dt_ms, DATEDIFF_BIG(minute, sdt, sdt_e) AS sdt_minute
+FROM inline_sql_date_functions_t
+ORDER BY id
+GO
+~~START~~
+int#!#bigint#!#bigint#!#bigint#!#bigint#!#bigint
+1#!#1#!#86400000#!#1#!#3#!#1
+2#!#-1462#!#-126316800000#!#-126336585#!#-126336584877#!#-2105610
+3#!#3012153#!#260250019200000#!#260250105599#!#260250105599997#!#94371839
+4#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+~~END~~
+
+
+SELECT id, DATEDIFF_BIG(second, dt2, dt2_e) AS dt2_second, DATEDIFF_BIG(microsecond, dt2, dt2_e) AS dt2_us,
+    DATEDIFF_BIG(second, dto, dto_e) AS dto_second, DATEDIFF_BIG(microsecond, tm, tm_e) AS tm_us, DATEDIFF_BIG(nanosecond, tm, tm_e) AS tm_ns
+FROM inline_sql_date_functions_t
+ORDER BY id
+GO
+~~START~~
+int#!#bigint#!#bigint#!#bigint#!#bigint#!#bigint
+1#!#0#!#0#!#-48600#!#-86399999999#!#-86399999999000
+2#!#-126336585#!#-126336584358025#!#-126318585#!#-19784500000#!#-19784500000000
+3#!#315537897599#!#315537897599999999#!#315537897599#!#86399999999#!#86399999999000
+4#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+~~END~~
+
+
+-- mixed argument types, string literals and variables
+DECLARE @a DATETIME = '2024-01-01 10:00:00'
+DECLARE @b DATETIME2 = '2024-03-01 09:59:59.9999999'
+SELECT DATEDIFF(day, '2024-01-01', '2024-03-01') AS literals, DATEDIFF(day, d, dt_e) AS date_datetime,
+    DATEDIFF(hour, dt, dto_e) AS datetime_offset, DATEDIFF(day, d, '2024-01-10') AS date_literal,
+    DATEDIFF(hour, @a, @b) AS variables, DATEDIFF_BIG(millisecond, @a, @b) AS variables_big,
+    DATEDIFF(day, NULL, d) AS null_start, DATEDIFF(day, d, NULL) AS null_end
+FROM inline_sql_date_functions_t
+WHERE id = 1
+GO
+~~START~~
+int#!#int#!#int#!#int#!#int#!#bigint#!#int#!#int
+60#!#1#!#-5#!#10#!#1440#!#5184000000#!#<NULL>#!#<NULL>
+~~END~~
+
+
+-- overflow over a column, outside and inside TRY/CATCH
+SELECT DATEDIFF(second, dt2, dt2_e) FROM inline_sql_date_functions_t WHERE id = 3
+GO
+~~START~~
+int
+~~ERROR (Code: 535)~~
+
+~~ERROR (Message: The datediff function resulted in an overflow. The number of dateparts separating two date/time instances is too large. Try to use datediff with a less precise datepart.)~~
+
+
+SELECT DATEDIFF(millisecond, dt, dt_e) FROM inline_sql_date_functions_t WHERE id = 3
+GO
+~~START~~
+int
+~~ERROR (Code: 535)~~
+
+~~ERROR (Message: The datediff function resulted in an overflow. The number of dateparts separating two date/time instances is too large. Try to use datediff with a less precise datepart.)~~
+
+
+BEGIN TRY
+    SELECT DATEDIFF(minute, dto, dto_e) FROM inline_sql_date_functions_t WHERE id = 3
+END TRY
+BEGIN CATCH
+    SELECT ERROR_NUMBER() AS error_number, ERROR_MESSAGE() AS error_message
+END CATCH
+GO
+~~START~~
+int
+~~END~~
+
+~~START~~
+int#!#nvarchar
+535#!#The datediff function resulted in an overflow. The number of dateparts separating two date/time instances is too large. Try to use datediff with a less precise datepart.
+~~END~~
+
+
+BEGIN TRY
+    SELECT DATEDIFF_BIG(nanosecond, dt2, dt2_e) FROM inline_sql_date_functions_t WHERE id = 3
+END TRY
+BEGIN CATCH
+    SELECT ERROR_NUMBER() AS error_number, ERROR_MESSAGE() AS error_message
+END CATCH
+GO
+~~START~~
+bigint
+~~END~~
+
+~~START~~
+int#!#nvarchar
+535#!#The datediff_big function resulted in an overflow. The number of dateparts separating two date/time instances is too large. Try to use datediff_big with a less precise datepart.
+~~END~~
+
+
+-- overflow with constant arguments, outside and inside TRY/CATCH
+SELECT DATEDIFF(second, CAST('1900-01-01' AS DATETIME), CAST('2100-01-01' AS DATETIME))
+GO
+~~ERROR (Code: 535)~~
+
+~~ERROR (Message: The datediff function resulted in an overflow. The number of dateparts separating two date/time instances is too large. Try to use datediff with a less precise datepart.)~~
+
+
+BEGIN TRY
+    SELECT DATEDIFF(millisecond, CAST('1900-01-01' AS DATE), CAST('2100-01-01' AS DATE))
+END TRY
+BEGIN CATCH
+    SELECT ERROR_NUMBER() AS error_number, ERROR_MESSAGE() AS error_message
+END CATCH
+GO
+~~START~~
+int#!#nvarchar
+535#!#The datediff function resulted in an overflow. The number of dateparts separating two date/time instances is too large. Try to use datediff with a less precise datepart.
+~~END~~
+
+
+BEGIN TRY
+    SELECT DATEDIFF_BIG(nanosecond, CAST('0001-01-01' AS DATETIME2), CAST('9999-12-31' AS DATETIME2))
+END TRY
+BEGIN CATCH
+    SELECT ERROR_NUMBER() AS error_number, ERROR_MESSAGE() AS error_message
+END CATCH
+GO
+~~START~~
+int#!#nvarchar
+535#!#The datediff_big function resulted in an overflow. The number of dateparts separating two date/time instances is too large. Try to use datediff_big with a less precise datepart.
+~~END~~
+
+
+-- transaction state after an overflow with constant arguments
+BEGIN TRANSACTION
+GO
+
+BEGIN TRY
+    SELECT DATEDIFF(second, CAST('1900-01-01' AS DATETIME2), CAST('2100-01-01' AS DATETIME2))
+END TRY
+BEGIN CATCH
+    SELECT ERROR_NUMBER() AS error_number, XACT_STATE() AS xact_state, @@TRANCOUNT AS trancount
+END CATCH
+GO
+~~START~~
+int#!#smallint#!#int
+535#!#1#!#1
+~~END~~
+
+
+SELECT XACT_STATE() AS xact_state, @@TRANCOUNT AS trancount
+GO
+~~START~~
+smallint#!#int
+1#!#1
+~~END~~
+
+
+IF @@TRANCOUNT > 0
+    ROLLBACK TRANSACTION
+GO
+
+BEGIN TRANSACTION
+GO
+
+SELECT DATEDIFF(second, CAST('1900-01-01' AS SMALLDATETIME), CAST('2079-01-01' AS SMALLDATETIME))
+GO
+~~ERROR (Code: 535)~~
+
+~~ERROR (Message: The datediff function resulted in an overflow. The number of dateparts separating two date/time instances is too large. Try to use datediff with a less precise datepart.)~~
+
+
+SELECT XACT_STATE() AS xact_state, @@TRANCOUNT AS trancount
+GO
+~~START~~
+smallint#!#int
+1#!#1
+~~END~~
+
+
+IF @@TRANCOUNT > 0
+    ROLLBACK TRANSACTION
+GO
+
+-- QUOTED_IDENTIFIER OFF: in a batch, and in the procedure created with it OFF
+SET QUOTED_IDENTIFIER OFF
+GO
+
+SELECT DATEDIFF(day, d, d_e) AS d_day, DATEDIFF_BIG(second, dt, dt_e) AS dt_second, DATEDIFF(minute, tm, tm_e) AS tm_minute, "quoted" AS s
+FROM inline_sql_date_functions_t
+WHERE id = 2
+GO
+~~START~~
+int#!#bigint#!#int#!#varchar
+-1462#!#-126336585#!#-330#!#quoted
+~~END~~
+
+
+EXEC inline_sql_date_functions_p 2
+GO
+~~START~~
+int#!#bigint#!#varchar
+-126336585#!#-126336585#!#quoted
+~~END~~
+
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+EXEC inline_sql_date_functions_p 1
+GO
+~~START~~
+int#!#bigint#!#varchar
+0#!#0#!#quoted
+~~END~~
+
+
+EXEC inline_sql_date_functions_p 3
+GO
+~~START~~
+int#!#bigint#!#varchar
+~~END~~
+
+~~START~~
+int#!#nvarchar
+535#!#The datediff function resulted in an overflow. The number of dateparts separating two date/time instances is too large. Try to use datediff with a less precise datepart.
+~~END~~
+
+
+-- @@MAX_PRECISION
+SELECT @@MAX_PRECISION AS max_precision, @@MAX_PRECISION + 1 AS plus_one
+GO
+~~START~~
+tinyint#!#int
+38#!#39
+~~END~~
+
+
+SELECT id, @@MAX_PRECISION AS max_precision FROM inline_sql_date_functions_t WHERE id <= 2 ORDER BY id
+GO
+~~START~~
+int#!#tinyint
+1#!#38
+2#!#38
+~~END~~
+
+
+-- objects created on the base version: view, computed columns, check constraint, defaults and function
+SELECT * FROM inline_sql_date_functions_v ORDER BY id
+GO
+~~START~~
+int#!#int#!#int#!#int#!#int#!#int#!#int#!#bigint#!#bigint#!#bigint#!#bigint
+1#!#1#!#1#!#0#!#1#!#-810#!#-86399#!#86400000#!#1#!#0#!#-86399999999
+2#!#-1462#!#-35094#!#-2105610#!#-49#!#-2105310#!#-19785#!#-126316800000#!#-126336585#!#-126336584358025000#!#-19784500000
+4#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+~~END~~
+
+
+SELECT d, d_e, days, seconds FROM inline_sql_date_functions_cc ORDER BY d
+GO
+~~START~~
+date#!#date#!#int#!#bigint
+2024-02-28#!#2024-03-01#!#2#!#172800
+~~END~~
+
+
+INSERT INTO inline_sql_date_functions_cc (d, d_e) VALUES ('2023-01-01', '2024-01-01'), (NULL, '2024-01-01')
+GO
+~~ROW COUNT: 2~~
+
+
+INSERT INTO inline_sql_date_functions_cc (d, d_e) VALUES ('2024-01-02', '2024-01-01')
+GO
+~~ERROR (Code: 547)~~
+
+~~ERROR (Message: new row for relation "inline_sql_date_functions_cc" violates check constraint "inline_sql_date_functions_cc_chk")~~
+
+
+SELECT d, d_e, days, seconds FROM inline_sql_date_functions_cc ORDER BY d
+GO
+~~START~~
+date#!#date#!#int#!#bigint
+<NULL>#!#2024-01-01#!#<NULL>#!#<NULL>
+2023-01-01#!#2024-01-01#!#365#!#31536000
+2024-02-28#!#2024-03-01#!#2#!#172800
+~~END~~
+
+
+DELETE FROM inline_sql_date_functions_cc WHERE d IS NULL OR d < '2024-01-01'
+GO
+~~ROW COUNT: 2~~
+
+
+INSERT INTO inline_sql_date_functions_d (id) VALUES (1)
+GO
+~~ROW COUNT: 1~~
+
+
+SELECT id, days, prec FROM inline_sql_date_functions_d ORDER BY id
+GO
+~~START~~
+int#!#int#!#tinyint
+1#!#60#!#38
+~~END~~
+
+
+DELETE FROM inline_sql_date_functions_d
+GO
+~~ROW COUNT: 1~~
+
+
+SELECT dbo.inline_sql_date_functions_f('2024-01-01', '2024-03-01 12:00:00') AS f1,
+    dbo.inline_sql_date_functions_f('2024-03-01', '2024-01-01') AS f2, dbo.inline_sql_date_functions_f(NULL, '2024-01-01') AS fnull
+GO
+~~START~~
+bigint#!#bigint#!#bigint
+60001452#!#-60001440#!#<NULL>
+~~END~~
+

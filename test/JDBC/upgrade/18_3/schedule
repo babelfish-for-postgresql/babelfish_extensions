@@ -693,4 +693,6 @@ long-identifiers-objects-before-18_6
 forxml-namespaces-before-18_6
 xml-methods-namespaces-before-18_6
 sys-rand
+inline_sql_date_functions
+inline_sql_string_functions
 babel_collation_latin1_general_bin_ks_ws
