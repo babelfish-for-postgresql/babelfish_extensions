@@ -205,6 +205,7 @@ collation_tests_arabic
 collation_tests_greek
 collation_tests_mongolian
 collation_tests_polish
+babel_collation_latin1_general_versioned
 column_domain_usage
 constraint_column_usage
 date_time_empty_input_tests
@@ -260,6 +261,7 @@ openjson
 orderby
 object_id_index_conflict
 routines_definition
+routines_type_and_names
 rowcount
 schema_resolution_func
 schema_resolution_proc
@@ -276,6 +278,8 @@ sys_all_objects
 sys_all_objects-dep
 sys-all_parameters
 sys-all_parameters-dep
+sys-parameters
+sys-parameters-dep
 sys-all_sql_modules
 sys-all_sql_modules-dep
 sys-all_views
@@ -306,6 +310,9 @@ sys-data_spaces
 sys-datefirst
 sys-default_constraints
 sys-default_constraints-dep
+default-constraint-names
+default-constraint-stored-names
+default-constraint-upgrade-orphans
 sys-dm_exec_connections
 sys-dm_exec_connections-dep
 sys-dm_exec_sessions
@@ -690,6 +697,7 @@ xml_query
 forxml-auto
 BABEL-5264
 BABEL-6037
+BABEL-7295
 babel_sqlvariant_coerce_type
 temp_table_long_name_enr
 BABEL-login-db-long-identifiers
@@ -700,8 +708,13 @@ long-identifiers-trigger-func-proc
 xml_nodes
 forxml-namespaces
 xml-methods-namespaces
+forxml-namespaces-stored
 fk-cascade-trigger
 exec_tvf_named_args
 sp_helpdb-upgrade
 sysdatabases-wrapper-deps
 sys-rand
+alter-table-alter-column-collate
+babel_collation_latin1_general_bin_ks_ws
+uuidv7
+GROUPING_ID

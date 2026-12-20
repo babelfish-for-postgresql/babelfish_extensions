@@ -44,9 +44,7 @@ typedef struct OpenJson_Col_Def
 	bool		asJson;
 } OpenJson_Col_Def;
 
-extern bool output_update_transformation;
 extern bool output_into_insert_transformation;
-extern char *update_delete_target_alias;
 extern PLtsql_execstate *get_current_tsql_estate(void);
 
 static Node *makeTSQLHexStringConst(char *str, int location);
@@ -92,10 +90,8 @@ static Node *makeToTSQueryFuncCall(Node *search_expr, Node *pgconfig);
 
 char	   *construct_unique_index_name(char *index_name, char *relation_name);
 
-static Node *tsql_update_delete_stmt_with_join(Node *n, List *from_clause, Node *where_clause, Node *top_clause, RangeVar *relation,
-											   core_yyscan_t yyscanner);
-static void tsql_reset_update_delete_globals(void);
-static void tsql_update_delete_stmt_from_clause_alias(RangeVar *relation, List *from_clause);
+static List *tsql_output_returning_options(void);
+static List *tsql_output_into_select_list(void);
 static Node *tsql_insert_output_into_cte_transformation(WithClause *opt_with_clause, Node *opt_top_clause, RangeVar *insert_target,
 														List *insert_column_list, List *tsql_output_clause, RangeVar *output_target, List *tsql_output_into_target_columns,
 														InsertStmt *tsql_output_insert_rest, int select_location, core_yyscan_t yyscanner);
@@ -103,13 +99,10 @@ static Node *tsql_delete_output_into_cte_transformation(WithClause *opt_with_cla
 														RangeVar *relation_expr_opt_alias, List *tsql_output_clause, RangeVar *insert_target,
 														List *tsql_output_into_target_columns, List *from_clause, Node *where_or_current_clause,
 														core_yyscan_t yyscanner);
-static void tsql_check_update_output_transformation(List *tsql_output_clause);
 static Node *tsql_update_output_into_cte_transformation(WithClause *opt_with_clause, Node *opt_top_clause,
 														RangeVar *relation_expr_opt_alias, List *set_clause_list,
 														List *tsql_output_clause, RangeVar *insert_target, List *tsql_output_into_target_columns,
 														List *from_clause, Node *where_or_current_clause, core_yyscan_t yyscanner);
-static List *get_transformed_output_list(List *tsql_output_clause);
-static bool returning_list_has_column_name(List *existing_colnames, char *current_colname);
 static void tsql_index_nulls_order(List *indexParams, const char *accessMethod);
 static void check_server_role_and_throw_if_unsupported(const char* serverrole, int position, core_yyscan_t yyscanner);
 static void tsql_check_top_percent_support(SelectLimit *top_clause, const char *dml_stmt_type, int location, core_yyscan_t yyscanner);

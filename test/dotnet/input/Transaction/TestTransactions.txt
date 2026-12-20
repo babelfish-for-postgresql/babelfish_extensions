@@ -172,7 +172,7 @@ txn#!#rollback#!#sp1
 txn#!#commit
 select c1 from txntable1;
 
-# negative test cases for begin transaction
+# begin transaction with names that are not regular identifiers
 txn#!#begin#!#1txn
 select @@trancount;
 txn#!#commit

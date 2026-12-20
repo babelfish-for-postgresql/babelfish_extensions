@@ -3,8 +3,12 @@
 #include "access/table.h"
 #include "catalog/namespace.h"
 #include "catalog/pg_class.h"
+#include "catalog/pg_depend.h"
+#include "catalog/pg_shdepend.h"
 #include "parser/parser.h"
 #include "storage/itemptr.h"
+#include "storage/sinval.h"
+#include "utils/inval.h"
 #include "utils/queryenvironment.h"
 #include "utils/rel.h"
 #include "utils/syscache.h"
@@ -254,5 +258,95 @@ test_enr_drop_tuple_invalid_tid_errors(void)
 	TEST_ASSERT_TESTCASE(!dropped, testResult);
 	TEST_ASSERT(ENR drop of tuple without heap TID raises ERROR, testResult);
 
+	return testResult;
+}
+
+/*
+ * BABEL-6656: T-SQL temp tables and table variables keep their pg_depend and
+ * pg_shdepend rows in ENR lists, which are read without a snapshot. A change
+ * to such a row must not send a snapshot invalidation.
+ *
+ * The test counts the snapshot invalidation messages that the current
+ * transaction would send at commit, so it needs neither a TDS connection nor
+ * access to the WAL. It must run at the top level of the transaction, before
+ * anything in that transaction changed pg_depend or pg_shdepend.
+ */
+
+/* Number of pending snapshot invalidation messages for the catalog relid */
+static int
+count_snapshot_invals(Oid relid)
+{
+	SharedInvalidationMessage *msgs;
+	bool		relcache_init_file_inval;
+	int			nmsgs;
+	int			count = 0;
+
+	nmsgs = xactGetCommittedInvalidationMessages(&msgs, &relcache_init_file_inval);
+	for (int i = 0; i < nmsgs; i++)
+	{
+		if (msgs[i].id == SHAREDINVALSNAPSHOT_ID && msgs[i].sn.relId == relid)
+			count++;
+	}
+	if (msgs)
+		pfree(msgs);
+	return count;
+}
+
+/* A tuple of the catalog with all columns set to zero */
+static HeapTuple
+make_zero_tuple(Relation rel)
+{
+	TupleDesc	tupdesc = RelationGetDescr(rel);
+	Datum	   *values = palloc0(tupdesc->natts * sizeof(Datum));
+	bool	   *nulls = palloc0(tupdesc->natts * sizeof(bool));
+	HeapTuple	tup = heap_form_tuple(tupdesc, values, nulls);
+
+	pfree(values);
+	pfree(nulls);
+	return tup;
+}
+
+/*
+ * An ENR change to pg_depend or pg_shdepend registers no snapshot
+ * invalidation. The same change through the regular path still registers
+ * one, which shows that the messages are counted.
+ */
+TestResult *
+test_enr_snapshot_inval_skipped(void)
+{
+	TestResult *testResult = palloc0(sizeof(TestResult));
+	Oid			catalogs[] = {DependRelationId, SharedDependRelationId};
+
+	testResult->result = true;
+
+	for (int i = 0; i < lengthof(catalogs); i++)
+	{
+		Relation	rel = table_open(catalogs[i], RowExclusiveLock);
+		HeapTuple	tup = make_zero_tuple(rel);
+		int			before = count_snapshot_invals(catalogs[i]);
+		int			after_enr;
+		int			after_regular;
+
+		CacheInvalidateENRHeapTuple(rel, tup, NULL);
+		after_enr = count_snapshot_invals(catalogs[i]);
+
+		CacheInvalidateHeapTuple(rel, tup, NULL);
+		after_regular = count_snapshot_invals(catalogs[i]);
+
+		/* A pending message from earlier in the transaction would hide one */
+		TEST_ASSERT_TESTCASE(before == 0, testResult);
+		TEST_ASSERT_TESTCASE(after_enr == 0, testResult);
+		TEST_ASSERT_TESTCASE(after_regular == 1, testResult);
+
+		if (!testResult->result && testResult->testcase_message[0] == '\0')
+			snprintf(testResult->testcase_message, MAX_TEST_MESSAGE_LENGTH,
+					 "%s: snapshot invalidations before %d, after ENR change %d, after regular change %d",
+					 RelationGetRelationName(rel), before, after_enr, after_regular);
+
+		heap_freetuple(tup);
+		table_close(rel, RowExclusiveLock);
+	}
+
+	TEST_ASSERT(ENR change sends no snapshot invalidation, testResult);
 	return testResult;
 }

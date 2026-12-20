@@ -14,6 +14,8 @@ CREATE PROCEDURE rename_from_pg_guc_p2 AS SELECT 1;
 GO
 CREATE PROCEDURE rename_from_pg_guc_p3 AS SELECT 1;
 GO
+CREATE TABLE rename_from_pg_guc_t1 (id INT);
+GO
 
 -- psql
 GRANT CREATE ON SCHEMA public TO rename_from_pg_guc_u_neg;
@@ -36,6 +38,14 @@ GO
 ~~ERROR (Code: 0)~~
 
 ~~ERROR (Message: ERROR: ALTER .. SET SCHEMA .. is blocked in PG dialect on TSQL object "master_dbo.rename_from_pg_guc_p2" from schema "master_dbo".
+    Server SQLState: 0A000)~~
+
+
+ALTER TABLE master_dbo.rename_from_pg_guc_t1 SET SCHEMA public;
+GO
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: ERROR: ALTER .. SET SCHEMA .. is blocked in PG dialect on TSQL object "rename_from_pg_guc_t1" from schema "master_dbo".
     Server SQLState: 0A000)~~
 
 
@@ -76,6 +86,11 @@ GO
 ALTER PROCEDURE master_dbo.rename_from_pg_guc_p2 SET SCHEMA public;
 GO
 ALTER PROCEDURE public.rename_from_pg_guc_p2 SET SCHEMA master_dbo;
+GO
+
+ALTER TABLE master_dbo.rename_from_pg_guc_t1 SET SCHEMA public;
+GO
+ALTER TABLE public.rename_from_pg_guc_t1 SET SCHEMA master_dbo;
 GO
 
 -- these will still fail, not because of our block, but because sp_rename
@@ -130,6 +145,8 @@ GO
 DROP PROCEDURE rename_from_pg_guc_p2;
 GO
 DROP PROCEDURE rename_from_pg_guc_p3;
+GO
+DROP TABLE rename_from_pg_guc_t1;
 GO
 DROP LOGIN rename_from_pg_guc_u_neg;
 GO

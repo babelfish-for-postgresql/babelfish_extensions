@@ -399,6 +399,13 @@ prepare_select_plan_for_scalar_func(PLtsql_execstate *estate, PLtsql_expr *expr,
 	pfree(new_query.data);
 }
 
+/*
+ * FOR XML namespace declarations of the query being prepared, when the query
+ * carries its own (a cursor's query). The backend grammar takes them ahead
+ * of those of the executing statement.
+ */
+const char *pltsql_preparing_xml_namespace_decls = NULL;
+
 /* ----------
  * Generate a prepared plan
  * ----------
@@ -408,7 +415,8 @@ exec_prepare_plan(PLtsql_execstate *estate,
 				  PLtsql_expr *expr, int cursorOptions,
 				  bool keepplan)
 {
-	SPIPlanPtr	plan;
+	SPIPlanPtr	plan = NULL;
+	const char *save_decls = pltsql_preparing_xml_namespace_decls;
 
 	/*
 	 * The grammar can't conveniently set expr->func while building the parse
@@ -417,12 +425,23 @@ exec_prepare_plan(PLtsql_execstate *estate,
 	expr->func = estate->func;
 
 	/*
-	 * Generate and save the plan
+	 * Generate and save the plan. Preparing a query runs no T-SQL code, so no
+	 * other prepare can be under way here.
 	 */
-	plan = SPI_prepare_params(expr->query,
-							  (ParserSetupHook) pltsql_parser_setup,
-							  (void *) expr,
-							  cursorOptions);
+	Assert(pltsql_preparing_xml_namespace_decls == NULL);
+	pltsql_preparing_xml_namespace_decls = expr->xml_namespace_decls;
+	PG_TRY();
+	{
+		plan = SPI_prepare_params(expr->query,
+								  (ParserSetupHook) pltsql_parser_setup,
+								  (void *) expr,
+								  cursorOptions);
+	}
+	PG_FINALLY();
+	{
+		pltsql_preparing_xml_namespace_decls = save_decls;
+	}
+	PG_END_TRY();
 	if (plan == NULL)
 		elog(ERROR, "SPI_prepare_params failed for \"%s\": %s",
 			 expr->query, SPI_result_code_string(SPI_result));
@@ -654,17 +673,29 @@ prepare_exec_codes(PLtsql_function *func, ExecCodes *exec_codes)
 	{
 		case PLTSQL_STMT_EXECSQL:
 			{
+				PLtsql_stmt_execsql *execsql = (PLtsql_stmt_execsql *) stmt;
+				char	   *save_expr_decls = execsql->sqlstmt->xml_namespace_decls;
+
 				pltsql_estate_setup(&estate, func, NULL, NULL);
 				copy_pltsql_datums(&estate, func);
+
+				/*
+				 * The backend grammar finds the FOR XML namespace
+				 * declarations on the executing statement, and this statement
+				 * is not executing; hand them over as for a cursor's query.
+				 * Every sp_execute reuses the plan made here.
+				 */
+				execsql->sqlstmt->xml_namespace_decls = execsql->xml_namespace_decls;
 				PG_TRY();
 				{
-					plan = prepare_stmt_execsql(&estate, func, (PLtsql_stmt_execsql *) stmt, true);
+					plan = prepare_stmt_execsql(&estate, func, execsql, true);
 					/* Clean up any leftover temporary memory */
 					pltsql_destroy_econtext(&estate);
 					exec_eval_cleanup(&estate);
 				}
 				PG_FINALLY();
 				{
+					execsql->sqlstmt->xml_namespace_decls = save_expr_decls;
 					pltsql_estate_cleanup();
 				}
 				PG_END_TRY();

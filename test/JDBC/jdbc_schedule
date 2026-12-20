@@ -576,6 +576,10 @@ ignore#!#translate-before-18_1-vu-cleanup
 ignore#!#xml_exist-before-16_5-vu-prepare
 ignore#!#xml_exist-before-16_5-vu-verify
 ignore#!#xml_exist-before-16_5-vu-cleanup
+# needs objects created by a version without the nodes() column check
+ignore#!#xml_nodes_column_view-vu-prepare
+ignore#!#xml_nodes_column_view-vu-verify
+ignore#!#xml_nodes_column_view-vu-cleanup
 ignore#!#BABEL-3166-before-16_5-or-15_9-vu-prepare
 ignore#!#BABEL-3166-before-16_5-or-15_9-vu-verify
 ignore#!#forjsonauto-before-16_5-vu-prepare
@@ -594,6 +598,9 @@ ignore#!#bbf_view_def_before_16_5-vu-cleanup
 ignore#!#routines_definition_before_16_5-vu-prepare
 ignore#!#routines_definition_before_16_5-vu-verify
 ignore#!#routines_definition_before_16_5-vu-cleanup
+ignore#!#routines_type_and_names-before-18_7-vu-prepare
+ignore#!#routines_type_and_names-before-18_7-vu-verify
+ignore#!#routines_type_and_names-before-18_7-vu-cleanup
 ignore#!#sys-all_sql_modules_before_16_5-vu-prepare
 ignore#!#sys-all_sql_modules_before_16_5-vu-verify
 ignore#!#sys-all_sql_modules_before_16_5-vu-cleanup
@@ -796,6 +803,9 @@ ignore#!#forxml-namespaces-before-18_6-vu-cleanup
 ignore#!#xml-methods-namespaces-before-18_6-vu-prepare
 ignore#!#xml-methods-namespaces-before-18_6-vu-verify
 ignore#!#xml-methods-namespaces-before-18_6-vu-cleanup
+ignore#!#forxml-namespaces-upgrade-18_7-vu-prepare
+ignore#!#forxml-namespaces-upgrade-18_7-vu-verify
+ignore#!#forxml-namespaces-upgrade-18_7-vu-cleanup
 ignore#!#babel_sqlvariant_coerce_type_before_16_14-or-17_10-or-18_4-vu-prepare
 ignore#!#babel_sqlvariant_coerce_type_before_16_14-or-17_10-or-18_4-vu-verify
 ignore#!#babel_sqlvariant_coerce_type_before_16_14-or-17_10-or-18_4-vu-cleanup

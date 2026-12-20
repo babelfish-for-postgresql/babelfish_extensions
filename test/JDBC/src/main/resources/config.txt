@@ -56,3 +56,28 @@ defaultSLA = 40000
 
 # WHETHER THE CONNECTION SHOULD BE ALLOWED TO RESET AFTER EACH TEST OR CLOSED AFTER EACH TEST
 allowConnectionReset = false
+
+########################################## CONCURRENT RUN ############################################
+
+# true: run the tests on concurrentWorkers runner JVMs against one engine (see ConcurrentRun.java).
+# The tests are grouped into units: a test file and the files that must run with it.
+# false: run the test files one after the other.
+# This is unrelated to isParallelQueryMode, which runs the queries of a test in parallel.
+# As for the rest of this file, an environment variable or -D of the same name overrides it.
+runConcurrently = false
+# runner JVMs that run units from the shared queue
+concurrentWorkers = 4
+# comma-separated inputFilesPath values that run concurrently; others run serially
+concurrentInputs = input
+# file that puts tests in the first, non_concurrent or last phase (one <tag>#!#<test name> per
+# line, a line starting with '#' is a comment); a relative path is taken in testFileRoot
+concurrentScheduleFile = ./concurrent_schedule
+# file of chains: each line names test files (TAB or space separated) that run one after the
+# other on the same runner; 'default' = concurrent_groups in the directory of the schedule file,
+# if it exists. A relative path is taken in the directory of the schedule file
+concurrentGroupsFile = default
+# serialise principal/database DDL across the runner JVMs (DdlLock)
+concurrentDdlLock = true
+# minutes a phase may run before its runner JVMs are thread-dumped and stopped, and the
+# run is reported invalid and fails; 0 = no limit
+concurrentPhaseTimeout = 240

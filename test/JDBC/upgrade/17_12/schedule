@@ -206,6 +206,7 @@ collation_tests_arabic
 collation_tests_greek
 collation_tests_mongolian
 collation_tests_polish
+babel_collation_latin1_general_versioned
 column_domain_usage
 constraint_column_usage
 date_time_empty_input_tests
@@ -261,6 +262,7 @@ openjson
 orderby
 object_id_index_conflict
 routines_definition
+routines_type_and_names-before-18_7
 rowcount
 schema_resolution_func
 schema_resolution_proc
@@ -277,6 +279,7 @@ sys_all_objects
 sys_all_objects-dep
 sys-all_parameters
 sys-all_parameters-dep
+sys-parameters
 sys-all_sql_modules
 sys-all_sql_modules-dep
 sys-all_views
@@ -693,3 +696,5 @@ forxml-namespaces-before-18_6
 xml-methods-namespaces-before-18_6
 fk-cascade-trigger
 exec_tvf_named_args
+alter-table-alter-column-collate
+babel_collation_latin1_general_bin_ks_ws

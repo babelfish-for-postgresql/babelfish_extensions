@@ -1,0 +1,19 @@
+-- psql
+DROP PROCEDURE master_dbo.forxml_ns_stored_p1();
+go
+DROP PROCEDURE master_dbo.forxml_ns_stored_p2();
+go
+DROP PROCEDURE master_dbo.forxml_ns_stored_p3();
+go
+DROP PROCEDURE master_dbo.forxml_ns_stored_p4();
+go
+DROP PROCEDURE master_dbo.forxml_ns_stored_p5();
+go
+DROP PROCEDURE master_dbo.forxml_ns_stored_p6();
+go
+DROP PROCEDURE master_dbo.forxml_ns_stored_p7();
+go
+DROP PROCEDURE master_dbo.forxml_ns_stored_p8();
+go
+DROP FUNCTION master_dbo.forxml_ns_stored_f1();
+go

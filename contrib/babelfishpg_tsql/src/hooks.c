@@ -171,9 +171,7 @@ char** fetch_func_input_arg_names(HeapTuple func_tuple);
  * 			Analyzer Hooks
  *****************************************/
 static int	pltsql_set_target_table_alternative(ParseState *pstate, Node *stmt, CmdType command);
-static void set_output_clause_transformation_info(bool enabled);
-static bool get_output_clause_transformation_info(void);
-static Node *output_update_self_join_transformation(ParseState *pstate, UpdateStmt *stmt, Query *query);
+static Node *pltsql_transform_update_qual(ParseState *pstate, UpdateStmt *stmt, Query *query);
 static void post_transform_delete(ParseState *pstate, DeleteStmt *stmt, Query *query);
 static void handle_returning_qualifiers(Query *query, ReturningClause *returningClause, ParseState *pstate);
 static void check_insert_row(List *icolumns, List *exprList, Oid relid);
@@ -302,6 +300,7 @@ bool TEST_persist_temp_oid_buffer_start_disable_catalog_update = false;
 static void pltsql_GetNewObjectId(VariableCache variableCache);
 static Oid  pltsql_GetNewTempObjectId(void);
 static Oid 	pltsql_GetNewTempOidWithIndex(Relation relation, Oid indexId, AttrNumber oidcolumn);
+static XLogRecPtr pltsql_GetNextAttributeVersion(char relpersistence);
 static bool set_and_persist_temp_oid_buffer_start(Oid new_oid);
 static bool pltsql_is_local_only_inval_msg(const SharedInvalidationMessage *msg);
 static EphemeralNamedRelation find_object_in_enr(Oid catalog_oid, Oid object_id, QueryEnvironment *qe);
@@ -347,6 +346,7 @@ static ExecutorEnd_hook_type prev_ExecutorEnd = NULL;
 static GetNewObjectId_hook_type prev_GetNewObjectId_hook = NULL;
 static GetNewTempObjectId_hook_type prev_GetNewTempObjectId_hook = NULL;
 static GetNewTempOidWithIndex_hook_type prev_GetNewTempOidWithIndex_hook = NULL;
+static GetNextAttributeVersion_hook_type prev_GetNextAttributeVersion_hook = NULL;
 static pltsql_is_local_only_inval_msg_hook_type prev_pltsql_is_local_only_inval_msg_hook = NULL;
 static find_object_in_enr_hook_type prev_find_object_in_enr_hook = NULL;
 static is_enr_to_sys_object_dependency_hook_type prev_is_enr_to_sys_object_dependency_hook = NULL;
@@ -420,8 +420,7 @@ InstallExtendedHooks(void)
 	core_yylex_hook = pgtsql_core_yylex;
 
 	set_target_table_alternative_hook = pltsql_set_target_table_alternative;
-	get_output_clause_status_hook = get_output_clause_transformation_info;
-	pre_output_clause_transformation_hook = output_update_self_join_transformation;
+	pre_output_clause_transformation_hook = pltsql_transform_update_qual;
 
 	post_transform_delete_hook = post_transform_delete;
 
@@ -498,6 +497,9 @@ InstallExtendedHooks(void)
 
 	prev_GetNewTempOidWithIndex_hook = GetNewTempOidWithIndex_hook;
 	GetNewTempOidWithIndex_hook = pltsql_GetNewTempOidWithIndex;
+
+	prev_GetNextAttributeVersion_hook = GetNextAttributeVersion_hook;
+	GetNextAttributeVersion_hook = pltsql_GetNextAttributeVersion;
 
 	prev_pltsql_is_local_only_inval_msg_hook = pltsql_is_local_only_inval_msg_hook;
 	pltsql_is_local_only_inval_msg_hook = pltsql_is_local_only_inval_msg;
@@ -713,6 +715,7 @@ UninstallExtendedHooks(void)
 	GetNewObjectId_hook = prev_GetNewObjectId_hook;
 	GetNewTempObjectId_hook = prev_GetNewTempObjectId_hook;
 	GetNewTempOidWithIndex_hook = prev_GetNewTempOidWithIndex_hook;
+	GetNextAttributeVersion_hook = prev_GetNextAttributeVersion_hook;
 	find_object_in_enr_hook = prev_find_object_in_enr_hook;
 	is_enr_to_sys_object_dependency_hook = prev_is_enr_to_sys_object_dependency_hook;
 	inherit_view_constraints_from_table_hook = prev_inherit_view_constraints_from_table;
@@ -1159,6 +1162,36 @@ pltsql_GetNewTempOidWithIndex(Relation relation, Oid indexId, AttrNumber oidcolu
 	} while (collides);
 
 	return newOid;
+}
+
+/*
+ * Supply the attribute version for a T-SQL temp table or table variable.
+ *
+ * The engine's own source cannot serve these relations on either node type.
+ * On a read replica it is not available at all: no LSN is allocated there, so
+ * asking for one aborts the backend. On a writer it is available but does not
+ * advance for them, because their catalog rows live in session memory and are
+ * never WAL-logged; two temp DDLs with no WAL in between would be handed the
+ * same version and fail the monotonicity check.
+ *
+ * Such a relation, its rowtype and every datum of that rowtype belong to one
+ * session and die with it. So a counter private to the backend gives all the
+ * guarantees versions need: it never repeats, it only grows (a rollback does
+ * not reset it, which is what keeps a datum left over from a dropped relation
+ * that reused a rowtype OID detectable), and its values are never compared
+ * with versions from another backend.
+ *
+ * Any other relation is the engine's to version, so decline those.
+ */
+static XLogRecPtr
+pltsql_GetNextAttributeVersion(char relpersistence)
+{
+	static XLogRecPtr tsql_temp_attversion = InvalidXLogRecPtr;
+
+	if (!IsTsqlTempTable(relpersistence))
+		return InvalidXLogRecPtr;
+
+	return ++tsql_temp_attversion;
 }
 
 static AclResult
@@ -1890,26 +1923,15 @@ pgstat_init_function_usage_wrapper(FunctionCallInfo fcinfo,
 }
 
 static Node *
-output_update_self_join_transformation(ParseState *pstate, UpdateStmt *stmt, Query *query)
+pltsql_transform_update_qual(ParseState *pstate, UpdateStmt *stmt, Query *query)
 {
-	Node	   *qual = NULL,
-			   *pre_transform_qual = NULL;
-	RangeVar   *from_table = NULL;
-	ColumnRef  *l_expr,
-			   *r_expr;
-	A_Expr	   *where_ctid = NULL;
-	Node	   *where_clone = NULL;
+	Node	   *qual;
 
-	/*
-	 * Invoke transformWhereClause() to check for ambiguities in column name
-	 * of the original query before self-join transformation.
-	 */
-	where_clone = copyObject(stmt->whereClause);
-	pre_transform_qual = transformWhereClause(pstate, stmt->whereClause,
-											  EXPR_KIND_WHERE, "WHERE");
+	qual = transformWhereClause(pstate, stmt->whereClause,
+								EXPR_KIND_WHERE, "WHERE");
 
 	if (sql_dialect != SQL_DIALECT_TSQL)
-		return pre_transform_qual;
+		return qual;
 
 	/* Support Update w/ TOP */
 	query->limitCount = transformLimitClause(pstate, stmt->limitCount,
@@ -1917,77 +1939,24 @@ output_update_self_join_transformation(ParseState *pstate, UpdateStmt *stmt, Que
 								LIMIT_OPTION_COUNT);
 	query->limitOption = LIMIT_OPTION_COUNT;
 
-	if (get_output_clause_transformation_info())
-	{
-		/*
-		 * Unset the OUTPUT clause info variable to prevent unintended
-		 * side-effects
-		 */
-		set_output_clause_transformation_info(false);
-
-		/* Add target table with deleted alias to the from clause */
-		from_table = makeRangeVar(NULL, stmt->relation->relname, -1);
-		from_table->alias = makeAlias("deleted", NIL);
-		stmt->fromClause = list_make1(from_table);
-		transformFromClause(pstate, stmt->fromClause);
-
-		/*
-		 * Hide unqualified columns on the "deleted" alias so that bare column
-		 * names in the OUTPUT clause resolve to the UPDATE target rather than
-		 * the alias.  transformFromClause appended "deleted" as the only FROM
-		 * entry so llast() is guaranteed to refer to it.  Qualified references
-		 * like DELETED.col and INSERTED.col still resolve correctly.
-		 */
-		((ParseNamespaceItem *) llast(pstate->p_namespace))->p_cols_visible = false;
-
-		/* Create the self-join condition based on ctid */
-		l_expr = makeNode(ColumnRef);
-		l_expr->fields = list_make2(makeString(stmt->relation->relname), makeString("ctid"));
-		l_expr->location = -1;
-
-		r_expr = makeNode(ColumnRef);
-		r_expr->fields = list_make2(makeString("deleted"), makeString("ctid"));
-		r_expr->location = -1;
-		where_ctid = makeA_Expr(AEXPR_OP, list_make1(makeString("=")), (Node *) l_expr, (Node *) r_expr, -1);
-
-		/* Add the self-join condition to the where clause */
-		if (where_clone)
-		{
-			BoolExpr   *self_join_condition;
-
-			self_join_condition = (BoolExpr *) makeBoolExpr(AND_EXPR, list_make2(where_clone, where_ctid), -1);
-			stmt->whereClause = (Node *) self_join_condition;
-		}
-		else
-			stmt->whereClause = (Node *) where_ctid;
-
-		/*
-		 * Set the OUTPUT clause info variable to be used in
-		 * transformColumnRef()
-		 */
-		set_output_clause_transformation_info(true);
-
-		/*
-		 * We let transformWhereClause() be called before the invokation of
-		 * this hook to handle ambiguity errors. If there are any ambiguous
-		 * references in the query an error is thrown. At this point, we have
-		 * cleared that check and know that there are no ambiguities.
-		 * Therefore, we can go ahead with the where clause transformation
-		 * without worrying about ambiguous references.
-		 */
-		qual = transformWhereClause(pstate, stmt->whereClause,
-									EXPR_KIND_WHERE, "WHERE");
-
-		/*
-		 * Unset the OUTPUT clause info variable because we do not need it
-		 * anymore
-		 */
-		set_output_clause_transformation_info(false);
-	}
-	else
-		qual = pre_transform_qual;
-
+	/*
+	 * The engine calls pre_transform_returning_hook only for INSERT and
+	 * DELETE, so UPDATE handles OUTPUT here. handle_returning_qualifiers()
+	 * hides tables named inserted and deleted; analyzing RETURNING here lets
+	 * us show them again before the SET list is analyzed. Setting
+	 * returningClause to NULL keeps the engine from analyzing it again.
+	 */
 	handle_returning_qualifiers(query, stmt->returningClause, pstate);
+
+	/* SET is analyzed after RETURNING; show the tables hidden above again */
+	transformReturningClause(pstate, query, stmt->returningClause, EXPR_KIND_RETURNING);
+	stmt->returningClause = NULL;
+	foreach_ptr(ParseNamespaceItem, nsitem, pstate->p_namespace)
+	{
+		if (strcmp(nsitem->p_names->aliasname, "inserted") == 0 ||
+			strcmp(nsitem->p_names->aliasname, "deleted") == 0)
+			nsitem->p_rel_visible = true;
+	}
 	return qual;
 }
 
@@ -2005,30 +1974,76 @@ post_transform_delete(ParseState *pstate, DeleteStmt *stmt, Query *query)
 	query->limitOption = LIMIT_OPTION_COUNT;
 }
 
-static void
-set_output_clause_transformation_info(bool enabled)
+/* Is colname a column of nsitem? Its system columns do not count. */
+static bool
+nsitem_has_column(ParseNamespaceItem *nsitem, const char *colname)
 {
-	output_update_transformation = enabled;
+	foreach_node(String, name, nsitem->p_names->colnames)
+	{
+		if (strcmp(strVal(name), colname) == 0)
+			return true;
+	}
+	return false;
 }
 
+/*
+ * Reject what PostgreSQL's RETURNING allows but T-SQL's OUTPUT does not:
+ * subqueries, whole-row references, system columns, the default old and new
+ * aliases and, in OUTPUT INTO, t.col for the target t.
+ */
 static bool
-get_output_clause_transformation_info(void)
+output_expr_walker(Node *node, ParseState *pstate)
 {
-	return output_update_transformation;
+	if (node == NULL)
+		return false;
+	if (IsA(node, SubLink))
+		ereport(ERROR,
+				(errcode(ERRCODE_FEATURE_NOT_SUPPORTED),
+				 errmsg("Subqueries are not allowed in the OUTPUT clause.")));
+	if (IsA(node, ColumnRef))
+	{
+		List	   *fields = ((ColumnRef *) node)->fields;
+		int			nfields = list_length(fields);
+		char	   *last = IsA(llast(fields), String) ? strVal(llast(fields)) : NULL;
+
+		/* the table name or alias in front of the column; for a name alone, that name */
+		char	   *qual = nfields > 1 ? strVal(list_nth(fields, nfields - 2)) : last;
+		bool		pseudo = qual && (strcmp(qual, "inserted") == 0 || strcmp(qual, "deleted") == 0);
+		ParseNamespaceItem *nsitem = qual ? refnameNamespaceItem(pstate, NULL, qual, -1, NULL) : NULL;
+		bool		is_column = true;
+
+		/* inserted and deleted have the columns of the target */
+		if (last && nfields > 1 && (nsitem || pseudo))
+			is_column = nsitem_has_column(nsitem ? nsitem : pstate->p_target_nsitem, last);
+		else if (last && nfields == 1)
+		{
+			is_column = false;
+			foreach_ptr(ParseNamespaceItem, item, pstate->p_namespace)
+				is_column = is_column || (item->p_cols_visible && nsitem_has_column(item, last));
+		}
+
+		/* a system column, or a table name alone, which would be a whole row */
+		if (!is_column && (SystemAttributeByName(last) != NULL || (nfields == 1 && (nsitem || pseudo))))
+			ereport(ERROR,
+					(errcode(ERRCODE_UNDEFINED_COLUMN),
+					 errmsg("Invalid column name '%s'.", last)));
+
+		/* old.col and new.col, and the target's t.col in OUTPUT INTO, which is analyzed as a CTE */
+		if (nfields == 2 &&
+			(nsitem == NULL ? (strcmp(qual, "old") == 0 || strcmp(qual, "new") == 0) :
+			 (pstate->p_parent_cte != NULL && nsitem->p_rte == pstate->p_target_nsitem->p_rte)))
+			ereport(ERROR,
+					(errcode(ERRCODE_UNDEFINED_TABLE),
+					 errmsg("The multi-part identifier \"%s\" could not be bound.",
+							NameListToString(fields))));
+		return false;
+	}
+	return raw_expression_tree_walker(node, output_expr_walker, pstate);
 }
 
 static void
 handle_returning_qualifiers(Query *query, ReturningClause *returningClause, ParseState *pstate)
 {
-	ListCell   *o_target,
-			   *expr;
-	Node	   *field1;
-	char	   *qualifier = NULL;
-	ParseNamespaceItem *nsitem = NULL;
-	int			levels_up;
-	bool		inserted = false,
-				deleted = false;
-	List	   *queue = NIL;
 	CmdType		command = query->commandType;
 
 	if (prev_pre_transform_returning_hook)
@@ -2045,13 +2060,13 @@ handle_returning_qualifiers(Query *query, ReturningClause *returningClause, Pars
 	 * triggered by all INSERT/UPDATE/DELETE statements.
 	 */
 	if (command == CMD_DELETE || command == CMD_UPDATE)
-		pltsql_update_query_result_relation(query, pstate->p_target_relation, pstate->p_rtable);
+		pltsql_update_query_result_relation(query, pstate);
 
 	/*
 	 * MERGE never reaches this hook: T-SQL OUTPUT on MERGE is rejected up
 	 * front, and the engine calls pre_transform_returning_hook only from
 	 * transformInsertStmt() and transformDeleteStmt(); the UPDATE path
-	 * arrives through output_update_self_join_transformation() instead.
+	 * arrives through pltsql_transform_update_qual() instead.
 	 * transformMergeStmt() has no such call, so OUTPUT for MERGE needs an
 	 * engine-side hook call first, and this function would then have to
 	 * map the inserted and deleted pseudo-tables onto the new and old rows
@@ -2060,182 +2075,37 @@ handle_returning_qualifiers(Query *query, ReturningClause *returningClause, Pars
 	if (returningClause == NULL)
 		return;
 
-	if (command == CMD_INSERT || command == CMD_DELETE)
+	/* UPDATE or DELETE t ... FROM tbl t: build OLD and NEW from that FROM entry */
+	if (pstate->p_target_nsitem->p_rte != rt_fetch(query->resultRelation, pstate->p_rtable))
 	{
-		foreach(o_target, returningClause->exprs)
-		{
-			ResTarget  *res = (ResTarget *) lfirst(o_target);
+		ParseNamespaceItem *nsitem = GetNSItemByRangeTablePosn(pstate, query->resultRelation, 0);
+		ParseNamespaceItem *target = palloc(sizeof(ParseNamespaceItem));
 
-			queue = NIL;
-			queue = list_make1(res->val);
-
-			foreach(expr, queue)
-			{
-				Node	   *node = (Node *) lfirst(expr);
-
-				if (IsA(node, ColumnRef))
-				{
-					ColumnRef  *cref = (ColumnRef *) node;
-
-					if (command == CMD_INSERT)
-						nsitem = refnameNamespaceItem(pstate, NULL, "inserted",
-													  cref->location,
-													  &levels_up);
-
-					if (command == CMD_DELETE)
-						nsitem = refnameNamespaceItem(pstate, NULL, "deleted",
-													  cref->location,
-													  &levels_up);
-
-					if (nsitem)
-						return;
-
-					if (list_length(cref->fields) == 2)
-					{
-						field1 = (Node *) linitial(cref->fields);
-						qualifier = strVal(field1);
-
-						if (command == CMD_INSERT && !strcmp(qualifier, "inserted"))
-							cref->fields = list_delete_first(cref->fields);
-						else if (command == CMD_DELETE && !strcmp(qualifier, "deleted"))
-						{
-							Assert(pstate->p_target_nsitem->p_names->aliasname);
-							linitial(cref->fields) = makeString(pstate->p_target_nsitem->p_names->aliasname);
-						}
-					}
-				}
-				else if (IsA(node, A_Expr))
-				{
-					A_Expr	   *a_expr = (A_Expr *) node;
-
-					if (a_expr->lexpr)
-						queue = lappend(queue, a_expr->lexpr);
-					if (a_expr->rexpr)
-						queue = lappend(queue, a_expr->rexpr);
-				}
-				else if (IsA(node, FuncCall))
-				{
-					FuncCall   *func_call = (FuncCall *) node;
-
-					if (func_call->args)
-						queue = list_concat(queue, func_call->args);
-				}
-			}
-		}
+		*target = *pstate->p_target_nsitem;
+		target->p_rte = nsitem->p_rte;
+		target->p_rtindex = nsitem->p_rtindex;
+		target->p_nscolumns = nsitem->p_nscolumns;
+		pstate->p_target_nsitem = target;
 	}
-	else if (command == CMD_UPDATE)
+
+	/*
+	 * Drop deleted in INSERT and inserted in DELETE.  OUTPUT inserted and
+	 * deleted win over a table of that name, so hide such a table.
+	 */
+	foreach_node(ReturningOption, option, returningClause->options)
 	{
-		foreach(o_target, returningClause->exprs)
-		{
-			ResTarget  *res = (ResTarget *) lfirst(o_target);
+		ParseNamespaceItem *nsitem;
 
-			queue = NIL;
-			queue = list_make1(res->val);
-
-			foreach(expr, queue)
-			{
-				Node	   *node = (Node *) lfirst(expr);
-
-				if (IsA(node, ColumnRef))
-				{
-					/*
-					 * Checks for RTEs could have been performed outside of
-					 * the loop but we need to perform them inside the loop so
-					 * that we can pass cref->location to
-					 * refnameRangeTblEntry() and keep error messages correct.
-					 */
-					ColumnRef  *cref = (ColumnRef *) node;
-
-					nsitem = refnameNamespaceItem(pstate, NULL, "inserted",
-												  cref->location,
-												  &levels_up);
-
-					if (nsitem)
-						inserted = true;
-
-					nsitem = refnameNamespaceItem(pstate, NULL, "deleted",
-												  cref->location,
-												  &levels_up);
-					if (nsitem)
-						deleted = true;
-
-					if (inserted && deleted)
-						break;
-				}
-				else if (IsA(node, A_Expr))
-				{
-					A_Expr	   *a_expr = (A_Expr *) node;
-
-					if (a_expr->lexpr)
-						queue = lappend(queue, a_expr->lexpr);
-					if (a_expr->rexpr)
-						queue = lappend(queue, a_expr->rexpr);
-				}
-				else if (IsA(node, FuncCall))
-				{
-					FuncCall   *func_call = (FuncCall *) node;
-
-					if (func_call->args)
-						queue = list_concat(queue, func_call->args);
-				}
-			}
-		}
-		foreach(o_target, returningClause->exprs)
-		{
-			ResTarget  *res = (ResTarget *) lfirst(o_target);
-
-			queue = NIL;
-			queue = list_make1(res->val);
-
-			foreach(expr, queue)
-			{
-				Node	   *node = (Node *) lfirst(expr);
-
-				if (IsA(node, ColumnRef))
-				{
-					ColumnRef  *cref = (ColumnRef *) node;
-
-					if (list_length(cref->fields) == 2)
-					{
-						field1 = (Node *) linitial(cref->fields);
-						qualifier = strVal(field1);
-
-						if ((!inserted && !strcmp(qualifier, "inserted")) || (!deleted && !strcmp(qualifier, "deleted")))
-						{
-							if (update_delete_target_alias)
-
-								/*
-								 * If target relation is specified by an alias
-								 * in FROM clause, we should use the alias
-								 * instead of the relation name, because
-								 * otherwise "inserted" will still show the
-								 * previous value.
-								 */
-								linitial(cref->fields) = makeString(update_delete_target_alias);
-							else
-								linitial(cref->fields) = makeString(RelationGetRelationName(pstate->p_target_relation));
-						}
-					}
-				}
-				else if (IsA(node, A_Expr))
-				{
-					A_Expr	   *a_expr = (A_Expr *) node;
-
-					if (a_expr->lexpr)
-						queue = lappend(queue, a_expr->lexpr);
-					if (a_expr->rexpr)
-						queue = lappend(queue, a_expr->rexpr);
-				}
-				else if (IsA(node, FuncCall))
-				{
-					FuncCall   *func_call = (FuncCall *) node;
-
-					if (func_call->args)
-						queue = list_concat(queue, func_call->args);
-				}
-			}
-		}
+		if ((command == CMD_INSERT && option->option == RETURNING_OPTION_OLD) ||
+			(command == CMD_DELETE && option->option == RETURNING_OPTION_NEW))
+			returningClause->options = foreach_delete_current(returningClause->options, option);
+		else if ((nsitem = refnameNamespaceItem(pstate, NULL, option->value, -1, NULL)) != NULL)
+			nsitem->p_rel_visible = false;
 	}
+
+	/* SET @var = ... also arrives as RETURNING; only OUTPUT has options */
+	if (returningClause->options != NIL)
+		output_expr_walker((Node *) returningClause->exprs, pstate);
 }
 
 static void
@@ -3761,7 +3631,11 @@ bbf_object_access_hook(ObjectAccessType access, Oid classId, Oid objectId, int s
 		}
 	}
 	if (sql_dialect != SQL_DIALECT_TSQL)
+	{
+		if (access == OAT_DROP && classId == RelationRelationId)
+			delete_bbf_ident_mapping_on_drop(objectId, subId, arg);
 		return;
+	}
 
 	if (access == OAT_DROP && classId == AuthIdRelationId)
 		drop_bbf_roles(access, classId, objectId, subId, arg);
@@ -4072,6 +3946,14 @@ pltsql_store_view_definition(const char *queryString, ObjectAddress address)
 		is_strong_view = true;
 
 	if (sql_dialect != SQL_DIALECT_TSQL)
+		return;
+
+	/*
+	 * Skip the scratch view of sp_describe_first_result_set: it lives in the
+	 * session's temporary namespace and is dropped before the call returns.
+	 */
+	if (sp_describe_first_result_set_inprogress &&
+		isAnyTempNamespace(get_rel_namespace(address.objectId)))
 		return;
 
 	/* Skip if it is for sysdatabases while creating logical database */
@@ -4575,8 +4457,14 @@ pltsql_store_func_default_positions(ObjectAddress address, List *parameters, con
 				   form_proctup->pronargs * sizeof(Oid));
 		}
 
-		/* Look up the compiled function in the hash table */
+		/*
+		 * Look up the compiled function in the hash table. Without a body
+		 * check (check_function_bodies off) the entry can still hold the
+		 * previous definition; do not store its parse tree.
+		 */
 		function = pltsql_HashTableLookup(&hashkey);
+		if (function && !pltsql_function_matches_proctup(function, proctup))
+			function = NULL;
 
 		pltsql_fill_antlr_parse_cache_columns(function,
 											  new_record, new_record_nulls, new_record_replaces);
@@ -6122,6 +6010,13 @@ pltsql_planner_hook(Query *parse, const char *query_string, int cursorOptions, P
 	if (IS_TDS_CLIENT() && !InSecurityRestrictedOperation())
 		update_rte_perms_info_walker((Node *) parse, NULL);
 
+	/*
+	 * Views, rules and policies created before the nodes() column check are
+	 * only seen after rewrite
+	 */
+	if (sql_dialect == SQL_DIALECT_TSQL)
+		check_xmlnodes_column_usage(parse, NULL);
+
 	if (pltsql_explain_analyze)
 	{
 		estate = get_current_tsql_estate();
@@ -6384,7 +6279,7 @@ pltsql_set_target_table_alternative(ParseState *pstate, Node *stmt, CmdType comm
 				inh = delete_stmt->relation->inh;
 				requiredPerms = ACL_DELETE;
 
-				if (sql_dialect != SQL_DIALECT_TSQL || output_update_transformation)
+				if (sql_dialect != SQL_DIALECT_TSQL)
 					break;
 
 				target = pltsql_get_target_table(relation, delete_stmt->usingClause);
@@ -6402,8 +6297,7 @@ pltsql_set_target_table_alternative(ParseState *pstate, Node *stmt, CmdType comm
 				if (sql_dialect != SQL_DIALECT_TSQL)
 					break;
 
-				if (!output_update_transformation)
-					target = pltsql_get_target_table(relation, update_stmt->fromClause);
+				target = pltsql_get_target_table(relation, update_stmt->fromClause);
 
 				/*
 				 * Special handling when target table contains a rowversion
@@ -6565,14 +6459,26 @@ make_restarget_from_cstr_list(List * l)
 }
 
 /*
- * The PIVOT source query runs as text through SPI in sys.bbf_pivot(), so its
- * T-SQL variables and parameters (@name) become $1..$n there and their values
- * are passed to sys.bbf_pivot() as extra arguments.
+ * The PIVOT source query runs as text through SPI in sys.bbf_pivot(), so the
+ * T-SQL variables and parameters it uses become $1..$n there, and the
+ * variables themselves are passed to sys.bbf_pivot() as extra arguments.
  */
 
-/* Collect the distinct @name references of a raw tree, ignoring case. */
+/* The variables of a PIVOT source query, in the order of $1..$n */
+typedef struct pivot_params
+{
+	ParseState *pstate;			/* outer statement that knows the variables */
+	List	   *refs;			/* how the source query names each variable */
+	List	   *paramids;		/* the outer statement's paramid of each one */
+} pivot_params;
+
+/*
+ * Collect each distinct variable the raw source query refers to. A name is
+ * resolved the way the outer statement would resolve it, so a [@name] column
+ * that is not a variable is left alone.
+ */
 static bool
-pivot_collect_variable_refs(Node *node, List **colrefs)
+pivot_collect_params(Node *node, pivot_params *params)
 {
 	if (node == NULL)
 		return false;
@@ -6580,56 +6486,37 @@ pivot_collect_variable_refs(Node *node, List **colrefs)
 	if (IsA(node, ColumnRef))
 	{
 		ColumnRef  *cref = (ColumnRef *) node;
-		char	   *name;
-		ListCell   *lc;
+		ParseState *pstate = params->pstate;
+		Node	   *ref = NULL;
 
 		if (list_length(cref->fields) != 1 ||
-			!IsA(linitial(cref->fields), String))
+			!IsA(linitial(cref->fields), String) ||
+			strVal(linitial(cref->fields))[0] != '@')
 			return false;
 
-		name = strVal(linitial(cref->fields));
-		if (name[0] != '@')
-			return false;
+		if (pstate->p_pre_columnref_hook)
+			ref = pstate->p_pre_columnref_hook(pstate, cref);
+		if (ref == NULL && pstate->p_post_columnref_hook)
+			ref = pstate->p_post_columnref_hook(pstate, cref, NULL);
 
-		foreach(lc, *colrefs)
+		if (ref != NULL && IsA(ref, Param) &&
+			((Param *) ref)->paramkind == PARAM_EXTERN &&
+			!list_member_int(params->paramids, ((Param *) ref)->paramid))
 		{
-			ColumnRef  *seen = (ColumnRef *) lfirst(lc);
-
-			if (pg_strcasecmp(strVal(linitial(seen->fields)), name) == 0)
-				return false;
+			params->refs = lappend(params->refs, copyObject(cref));
+			params->paramids = lappend_int(params->paramids,
+										   ((Param *) ref)->paramid);
 		}
-		*colrefs = lappend(*colrefs, cref);
 		return false;
 	}
 
-	return raw_expression_tree_walker(node,
-									  pivot_collect_variable_refs,
-									  (void *) colrefs);
+	return raw_expression_tree_walker(node, pivot_collect_params,
+									  (void *) params);
 }
 
-/* Give a parse state the @name resolution hooks of the outer statement. */
-static void
-pivot_src_parser_setup(ParseState *pstate, void *arg)
-{
-	ParseState *outer = (ParseState *) arg;
-
-	pstate->p_pre_columnref_hook = outer->p_pre_columnref_hook;
-	pstate->p_post_columnref_hook = outer->p_post_columnref_hook;
-	pstate->p_paramref_hook = outer->p_paramref_hook;
-	pstate->p_coerce_param_hook = outer->p_coerce_param_hook;
-	pstate->p_ref_hook_state = outer->p_ref_hook_state;
-}
-
-/* paramids[i] is the outer statement's paramid of $(i + 1) */
-typedef struct pivot_param_map
-{
-	int			nparams;
-	int		   *paramids;
-} pivot_param_map;
-
-/* Renumber the external parameters of an analyzed query to $1..$n. */
+/* Renumber the variables of the analyzed source query to $1..$n. */
 static Node *
-pivot_renumber_params_mutator(Node *node, pivot_param_map *map)
+pivot_renumber_params_mutator(Node *node, List *paramids)
 {
 	if (node == NULL)
 		return NULL;
@@ -6637,12 +6524,13 @@ pivot_renumber_params_mutator(Node *node, pivot_param_map *map)
 	if (IsA(node, Param) && ((Param *) node)->paramkind == PARAM_EXTERN)
 	{
 		Param	   *param = (Param *) copyObject(node);
+		ListCell   *lc;
 
-		for (int i = 0; i < map->nparams; i++)
+		foreach(lc, paramids)
 		{
-			if (map->paramids[i] == param->paramid)
+			if (lfirst_int(lc) == param->paramid)
 			{
-				param->paramid = i + 1;
+				param->paramid = foreach_current_index(lc) + 1;
 				return (Node *) param;
 			}
 		}
@@ -6653,63 +6541,35 @@ pivot_renumber_params_mutator(Node *node, pivot_param_map *map)
 	if (IsA(node, Query))
 		return (Node *) query_tree_mutator((Query *) node,
 										   pivot_renumber_params_mutator,
-										   (void *) map, 0);
+										   (void *) paramids, 0);
 
 	return expression_tree_mutator(node, pivot_renumber_params_mutator,
-								   (void *) map);
+								   (void *) paramids);
 }
 
 /*
- * Analyze the PIVOT source query with its @name references as $1..$n, and
- * return those references in *param_args. Each @name is resolved again in a
- * throwaway parse state to learn its paramid in the outer statement.
+ * Return the PIVOT source query to run as text, and in *param_args the
+ * variables it uses, which it refers to as $1..$n. The caller passes the
+ * source query as already analyzed inside the outer statement, where its
+ * variables are resolved. A query that uses no variable is analyzed on its
+ * own, exactly as before variables were supported.
  */
 static Query *
-pivot_analyze_src_query(ParseState *pstate, RawStmt *rawstmt, List **param_args)
+pivot_analyze_src_query(ParseState *pstate, RawStmt *rawstmt,
+						Query *analyzed, List **param_args)
 {
-	List	   *colrefs = NIL;
-	Query	   *query;
-	pivot_param_map map;
-	ListCell   *lc;
+	pivot_params params = {pstate, NIL, NIL};
 
-	*param_args = NIL;
-	pivot_collect_variable_refs(rawstmt->stmt, &colrefs);
+	pivot_collect_params(rawstmt->stmt, &params);
+	*param_args = params.refs;
 
-	if (colrefs == NIL || pstate->p_pre_columnref_hook == NULL)
+	if (params.refs == NIL)
 		return parse_analyze_fixedparams(rawstmt,
 										 pstrdup(pstate->p_sourcetext),
 										 NULL, 0, NULL);
 
-	query = parse_analyze_withcb(rawstmt, pstrdup(pstate->p_sourcetext),
-								 pivot_src_parser_setup, (void *) pstate, NULL);
-
-	/* find out which parameter each @name became */
-	map.nparams = 0;
-	map.paramids = palloc(sizeof(int) * list_length(colrefs));
-	foreach(lc, colrefs)
-	{
-		ParseState *refstate = make_parsestate(NULL);
-		ColumnRef  *cref = copyObject(lfirst(lc));
-		Node	   *ref = NULL;
-
-		refstate->p_sourcetext = pstate->p_sourcetext;
-		pivot_src_parser_setup(refstate, pstate);
-		if (refstate->p_pre_columnref_hook)
-			ref = refstate->p_pre_columnref_hook(refstate, cref);
-		if (ref == NULL && refstate->p_post_columnref_hook)
-			ref = refstate->p_post_columnref_hook(refstate, cref, NULL);
-		free_parsestate(refstate);
-
-		/* a [@name] column of the source query is not a variable */
-		if (ref != NULL && IsA(ref, Param) &&
-			((Param *) ref)->paramkind == PARAM_EXTERN)
-		{
-			map.paramids[map.nparams++] = ((Param *) ref)->paramid;
-			*param_args = lappend(*param_args, copyObject(lfirst(lc)));
-		}
-	}
-
-	return (Query *) pivot_renumber_params_mutator((Node *) query, &map);
+	return (Query *) pivot_renumber_params_mutator((Node *) analyzed,
+												   params.paramids);
 }
 
 static void 
@@ -6905,7 +6765,7 @@ transform_pivot_clause(ParseState *pstate, SelectStmt *stmt)
 	/* get psql-text of src_sql and cat_sql */
 	src_sql_query = pivot_analyze_src_query(pstate,
 											copyObject(src_sql_rawstmt),
-											&param_args);
+											temp_src_query, &param_args);
 	src_sql_string = pg_get_querydef(src_sql_query, true);
 
 	cat_sql_query = parse_analyze_fixedparams((RawStmt *) copyObject(cat_sql_rawstmt), 
@@ -8267,20 +8127,27 @@ fetch_table_schema(RangeVar *relation, Node *flag)
 			if (att->attisdropped || att->attnum <= 0 || att->attidentity)
 				continue;
 			
-			/* Get original column name from attoptions */
+			/*
+			 * Get the original column name from attoptions, falling back to
+			 * attname when the option is absent. Keying the fallback off the
+			 * option rather than off a NULL attoptions array matters: the
+			 * engine stores a reserved attribute version on every column, so
+			 * attoptions is never NULL and a column that has no
+			 * bbf_original_name would otherwise leave colname NULL.
+			 */
+			colname = NULL;
 			datum = heap_getattr(tuple, Anum_pg_attribute_attoptions,
 								 RelationGetDescr(attrel), &isnull);
-			
+
 			if (!isnull)
 			{
 				attoptions = DatumGetArrayTypeP(datum);
 				colname = get_value_by_name_from_array(attoptions, ATTOPTION_BBF_ORIGINAL_NAME);
 			}
-			else
-			{
+
+			if (colname == NULL)
 				colname = pstrdup(NameStr(att->attname));
-			}
-			
+
 			/* Create a column definition */
 			fc = makeNode(RangeTableFuncCol);
 			fc->colname = pstrdup(colname);
