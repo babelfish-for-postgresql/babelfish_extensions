@@ -1,0 +1,71 @@
+DROP TABLE babel_7411_t14;
+GO
+
+DROP TABLE babel_7411_t13;
+GO
+
+DROP VIEW babel_7411_v3;
+GO
+
+DROP TABLE babel_7411_len;
+GO
+
+DROP PROCEDURE babel_7411_p2;
+GO
+
+DROP VIEW babel_7411_v2;
+GO
+
+DROP TABLE babel_7411_t12;
+GO
+
+DROP TABLE babel_7411_t11;
+GO
+
+DROP TABLE babel_7411_t10;
+GO
+
+DROP TABLE babel_7411_t9;
+GO
+
+DROP TABLE babel_7411_t8;
+GO
+
+DROP FUNCTION babel_7411_f2;
+GO
+
+DROP FUNCTION babel_7411_f1;
+GO
+
+DROP PROCEDURE babel_7411_p1;
+GO
+
+DROP TABLE babel_7411_t7;
+GO
+
+DROP VIEW babel_7411_v1;
+GO
+
+DROP TABLE babel_7411_t6;
+GO
+
+DROP TABLE babel_7411_src;
+GO
+
+DROP TYPE babel_7411_udt;
+GO
+
+DROP TABLE babel_7411_t5;
+GO
+
+DROP TABLE babel_7411_t4;
+GO
+
+DROP TABLE babel_7411_t3;
+GO
+
+DROP TABLE babel_7411_t2;
+GO
+
+DROP TABLE babel_7411_t1;
+GO

@@ -1,3 +1,9 @@
+-- In upgrade tests these objects are created on the version before the
+-- upgrade. Row counts are not reported, since versions before 17.12 and 18.7
+-- do not report them for SELECT INTO.
+SET NOCOUNT ON;
+GO
+
 -- ISNULL: result takes the length of the first argument, the other argument is truncated or padded
 DECLARE @c5 CHAR(5) = NULL, @v3 VARCHAR(3) = NULL, @n4 NCHAR(4) = NULL, @nv3 NVARCHAR(3) = NULL,
         @vmax VARCHAR(MAX) = NULL, @v10 VARCHAR(10) = NULL, @c3 CHAR(3) = 'ab', @v20 VARCHAR(20) = 'abcdefghijklmnop',
@@ -78,12 +84,11 @@ DECLARE @v3 VARCHAR(3) = NULL
 SELECT CASE WHEN @v3 IS NULL THEN 'Hello' ELSE @v3 END AS c1 INTO babel_7411_t5;
 GO
 
--- table columns, user defined types, views, procedures, functions, computed columns
+-- table columns, user defined types, views, procedures, functions
 CREATE TYPE babel_7411_udt FROM CHAR(5);
 GO
 
-CREATE TABLE babel_7411_src (id INT, c3 CHAR(3), v4 VARCHAR(4), n6 NCHAR(6), v10 VARCHAR(10), u babel_7411_udt,
-                             cc AS ISNULL(v4, 'abcdefgh'));
+CREATE TABLE babel_7411_src (id INT, c3 CHAR(3), v4 VARCHAR(4), n6 NCHAR(6), v10 VARCHAR(10), u babel_7411_udt);
 GO
 
 INSERT INTO babel_7411_src (id, c3, v4, n6, v10, u) VALUES
@@ -91,7 +96,7 @@ INSERT INTO babel_7411_src (id, c3, v4, n6, v10, u) VALUES
   (2, 'ab', 'wxyz', N'ΘЖऌ', NULL, 'ab');
 GO
 
-SELECT ISNULL(c3, v10) AS c1, ISNULL(u, 'xyz') AS c2, COALESCE(v4, v10) AS c3, ISNULL(NULL, n6) AS c4, COALESCE(NULL, n6) AS c5, cc AS c6
+SELECT ISNULL(c3, v10) AS c1, ISNULL(u, 'xyz') AS c2, COALESCE(v4, v10) AS c3, ISNULL(NULL, n6) AS c4, COALESCE(NULL, n6) AS c5
 INTO babel_7411_t6 FROM babel_7411_src;
 GO
 

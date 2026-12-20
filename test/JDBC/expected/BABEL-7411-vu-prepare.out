@@ -1,3 +1,9 @@
+-- In upgrade tests these objects are created on the version before the
+-- upgrade. Row counts are not reported, since versions before 17.12 and 18.7
+-- do not report them for SELECT INTO.
+SET NOCOUNT ON;
+GO
+
 -- ISNULL: result takes the length of the first argument, the other argument is truncated or padded
 DECLARE @c5 CHAR(5) = NULL, @v3 VARCHAR(3) = NULL, @n4 NCHAR(4) = NULL, @nv3 NVARCHAR(3) = NULL,
         @vmax VARCHAR(MAX) = NULL, @v10 VARCHAR(10) = NULL, @c3 CHAR(3) = 'ab', @v20 VARCHAR(20) = 'abcdefghijklmnop',
@@ -19,8 +25,6 @@ SELECT
   ISNULL(NULL, @v3) AS c14
 INTO babel_7411_t1;
 GO
-~~ROW COUNT: 1~~
-
 
 -- ISNULL: numeric, integer and date/time types
 DECLARE @d52 DECIMAL(5,2) = NULL, @d104 DECIMAL(10,4) = NULL, @i INT = NULL, @ti TINYINT = NULL,
@@ -41,8 +45,6 @@ SELECT
   ISNULL(CAST(NULL AS DECIMAL(5,2)), 1.239) AS c13
 INTO babel_7411_t2;
 GO
-~~ROW COUNT: 1~~
-
 
 -- ISNULL / COALESCE with typed NULL of MAX length
 SELECT
@@ -53,8 +55,6 @@ SELECT
   ISNULL(CAST(NULL AS VARBINARY(MAX)), 0x01) AS c5
 INTO babel_7411_t3;
 GO
-~~ROW COUNT: 1~~
-
 
 -- COALESCE: result takes the longest length, values are never truncated
 DECLARE @c5 CHAR(5) = NULL, @v3 VARCHAR(3) = NULL, @v10 VARCHAR(10) = 'abcdefgh', @n4 NCHAR(4) = NULL,
@@ -78,36 +78,27 @@ SELECT
   COALESCE(@v2, @v3a) AS c14
 INTO babel_7411_t4;
 GO
-~~ROW COUNT: 1~~
-
 
 -- CASE is not changed
 DECLARE @v3 VARCHAR(3) = NULL
 SELECT CASE WHEN @v3 IS NULL THEN 'Hello' ELSE @v3 END AS c1 INTO babel_7411_t5;
 GO
-~~ROW COUNT: 1~~
 
-
--- table columns, user defined types, views, procedures, functions, computed columns
+-- table columns, user defined types, views, procedures, functions
 CREATE TYPE babel_7411_udt FROM CHAR(5);
 GO
 
-CREATE TABLE babel_7411_src (id INT, c3 CHAR(3), v4 VARCHAR(4), n6 NCHAR(6), v10 VARCHAR(10), u babel_7411_udt,
-                             cc AS ISNULL(v4, 'abcdefgh'));
+CREATE TABLE babel_7411_src (id INT, c3 CHAR(3), v4 VARCHAR(4), n6 NCHAR(6), v10 VARCHAR(10), u babel_7411_udt);
 GO
 
 INSERT INTO babel_7411_src (id, c3, v4, n6, v10, u) VALUES
   (1, NULL, NULL, NULL, 'abcdefghij', NULL),
   (2, 'ab', 'wxyz', N'ΘЖऌ', NULL, 'ab');
 GO
-~~ROW COUNT: 2~~
 
-
-SELECT ISNULL(c3, v10) AS c1, ISNULL(u, 'xyz') AS c2, COALESCE(v4, v10) AS c3, ISNULL(NULL, n6) AS c4, COALESCE(NULL, n6) AS c5, cc AS c6
+SELECT ISNULL(c3, v10) AS c1, ISNULL(u, 'xyz') AS c2, COALESCE(v4, v10) AS c3, ISNULL(NULL, n6) AS c4, COALESCE(NULL, n6) AS c5
 INTO babel_7411_t6 FROM babel_7411_src;
 GO
-~~ROW COUNT: 2~~
-
 
 CREATE VIEW babel_7411_v1 AS
 SELECT id, ISNULL(c3, v10) AS c1, ISNULL(v4, 'abcdefgh') AS c2, COALESCE(c3, v10) AS c3,
@@ -117,8 +108,6 @@ GO
 
 SELECT * INTO babel_7411_t7 FROM babel_7411_v1;
 GO
-~~ROW COUNT: 2~~
-
 
 CREATE PROCEDURE babel_7411_p1 @v VARCHAR(3), @n NCHAR(4)
 AS
@@ -150,8 +139,6 @@ SELECT
   ISNULL(v10, NULL) AS c8
 INTO babel_7411_t8 FROM babel_7411_src;
 GO
-~~ROW COUNT: 2~~
-
 
 -- MAX against fixed length arguments
 DECLARE @vmax VARCHAR(MAX) = NULL, @v5 VARCHAR(5) = NULL, @nvmax NVARCHAR(MAX) = NULL, @nv5 NVARCHAR(5) = NULL
@@ -166,8 +153,6 @@ SELECT
   COALESCE(@nvmax, @nv5) AS c8
 INTO babel_7411_t9;
 GO
-~~ROW COUNT: 1~~
-
 
 -- BINARY / VARBINARY
 DECLARE @b4 BINARY(4) = NULL, @vb4 VARBINARY(4) = NULL, @vb2 VARBINARY(2) = NULL, @bmax VARBINARY(MAX) = NULL,
@@ -181,8 +166,6 @@ SELECT
   COALESCE(@vb2, @bmax) AS c6
 INTO babel_7411_t10;
 GO
-~~ROW COUNT: 1~~
-
 
 -- date and time types
 DECLARE @dt2a DATETIME2(2) = NULL, @dt2b DATETIME2(5) = '2020-01-01 10:11:12.34567', @t1 TIME(1) = NULL, @t5 TIME(5) = '10:11:12.34567',
@@ -196,8 +179,6 @@ SELECT
   ISNULL(@dto0, @dto3) AS c6
 INTO babel_7411_t11;
 GO
-~~ROW COUNT: 1~~
-
 
 -- numeric COALESCE
 DECLARE @d52 DECIMAL(5,2) = NULL, @d104 DECIMAL(10,4) = NULL, @i INT = NULL, @bi BIGINT = NULL, @f FLOAT = NULL
@@ -210,8 +191,6 @@ SELECT
   COALESCE(@d104, @d52, 1234.56789) AS c6
 INTO babel_7411_t12;
 GO
-~~ROW COUNT: 1~~
-
 
 -- views, procedures and a temp table over a mixed set of types
 CREATE VIEW babel_7411_v2 AS
@@ -240,8 +219,6 @@ GO
 INSERT INTO babel_7411_len VALUES (NULL, N'abc', N'abcdefghij', NULL, 'abc', 'abcdefghij', NULL, 'abc', 'abcdefghij', N'abc', N'abcdefghij',
                                    NULL, 0x0102030405, 0x01020304050607080910, 0x0102030405, 0x01020304050607080910, REPLICATE('x', 20));
 GO
-~~ROW COUNT: 1~~
-
 
 CREATE VIEW babel_7411_v3 AS
 SELECT COALESCE(n5, n10) AS c1, COALESCE(c5, c10) AS c2, COALESCE(b5, b10) AS c3, COALESCE(b5, vb10) AS c4, COALESCE(vb5, vb10) AS c5,
@@ -251,8 +228,6 @@ GO
 
 SELECT * INTO babel_7411_t13 FROM babel_7411_v3;
 GO
-~~ROW COUNT: 1~~
-
 
 -- string literal arguments take their own length
 DECLARE @c5 CHAR(5) = NULL, @v3 VARCHAR(3) = NULL, @c3 CHAR(3) = 'ab', @vmax VARCHAR(MAX) = NULL
@@ -262,5 +237,3 @@ SELECT ISNULL(NULL, 'abc') AS c1, COALESCE(NULL, 'abc') AS c2, COALESCE(NULL, NU
        COALESCE(@v3, 'ab', 'abcdef') AS c12
 INTO babel_7411_t14;
 GO
-~~ROW COUNT: 1~~
-

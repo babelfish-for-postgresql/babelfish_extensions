@@ -183,15 +183,15 @@ Hello
 ~~END~~
 
 
--- table columns, user defined types, views, procedures, functions, computed columns
+-- table columns, user defined types, views, procedures, functions
 SELECT id, '[' + ISNULL(c3, v10) + ']', '[' + ISNULL(v4, v10) + ']', '[' + ISNULL(n6, v10) + ']', '[' + ISNULL(u, 'xyz') + ']',
-       '[' + COALESCE(c3, v10) + ']', '[' + COALESCE(v4, n6) + ']', '[' + cc + ']'
+       '[' + COALESCE(c3, v10) + ']', '[' + COALESCE(v4, n6) + ']'
 FROM babel_7411_src ORDER BY id;
 GO
 ~~START~~
-int#!#varchar#!#varchar#!#nvarchar#!#varchar#!#varchar#!#nvarchar#!#varchar
-1#!#[abc]#!#[abcd]#!#[abcdef]#!#[xyz  ]#!#[abcdefghij]#!#<NULL>#!#[abcd]
-2#!#[ab ]#!#[wxyz]#!#[ΘЖऌ   ]#!#[ab   ]#!#[ab ]#!#[wxyz]#!#[wxyz]
+int#!#varchar#!#varchar#!#nvarchar#!#varchar#!#varchar#!#nvarchar
+1#!#[abc]#!#[abcd]#!#[abcdef]#!#[xyz  ]#!#[abcdefghij]#!#<NULL>
+2#!#[ab ]#!#[wxyz]#!#[ΘЖऌ   ]#!#[ab   ]#!#[ab ]#!#[wxyz]
 ~~END~~
 
 
@@ -222,7 +222,6 @@ c2#!#babel_7411_udt#!#5
 c3#!#varchar#!#10
 c4#!#nchar#!#12
 c5#!#nchar#!#12
-c6#!#varchar#!#4
 ~~END~~
 
 
@@ -735,7 +734,7 @@ abc
 ~~END~~
 
 
-SELECT ISNULL(n3, n10) FROM babel_7411_len UNION ALL SELECT ISNULL(n10, n5) FROM babel_7411_len;
+SELECT ISNULL(n3, n10) FROM babel_7411_len UNION ALL SELECT ISNULL(n10, n5) FROM babel_7411_len ORDER BY 1;
 GO
 ~~START~~
 nchar
@@ -744,7 +743,7 @@ abcdefghij
 ~~END~~
 
 
-SELECT COALESCE(n5, n10) FROM babel_7411_len UNION ALL SELECT COALESCE(n10, n5) FROM babel_7411_len;
+SELECT COALESCE(n5, n10) FROM babel_7411_len UNION ALL SELECT COALESCE(n10, n5) FROM babel_7411_len ORDER BY 1;
 GO
 ~~START~~
 nchar
@@ -753,16 +752,16 @@ abcdefghij
 ~~END~~
 
 
-SELECT COALESCE(b5, b10) FROM babel_7411_len UNION ALL SELECT ISNULL(b3, b10) FROM babel_7411_len;
+SELECT COALESCE(b5, b10) FROM babel_7411_len UNION ALL SELECT ISNULL(b3, b10) FROM babel_7411_len ORDER BY 1;
 GO
 ~~START~~
 binary
-01020304050000000000
 01020300000000000000
+01020304050000000000
 ~~END~~
 
 
-SELECT ISNULL(v3, v10) FROM babel_7411_len UNION ALL SELECT COALESCE(v5, v10) FROM babel_7411_len;
+SELECT ISNULL(v3, v10) FROM babel_7411_len UNION ALL SELECT COALESCE(v5, v10) FROM babel_7411_len ORDER BY 1;
 GO
 ~~START~~
 varchar

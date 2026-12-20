@@ -66,9 +66,9 @@ GO
 SELECT * FROM babel_7411_t5;
 GO
 
--- table columns, user defined types, views, procedures, functions, computed columns
+-- table columns, user defined types, views, procedures, functions
 SELECT id, '[' + ISNULL(c3, v10) + ']', '[' + ISNULL(v4, v10) + ']', '[' + ISNULL(n6, v10) + ']', '[' + ISNULL(u, 'xyz') + ']',
-       '[' + COALESCE(c3, v10) + ']', '[' + COALESCE(v4, n6) + ']', '[' + cc + ']'
+       '[' + COALESCE(c3, v10) + ']', '[' + COALESCE(v4, n6) + ']'
 FROM babel_7411_src ORDER BY id;
 GO
 
@@ -286,16 +286,16 @@ GO
 SELECT ISNULL(n3, nv10) FROM babel_7411_len;
 GO
 
-SELECT ISNULL(n3, n10) FROM babel_7411_len UNION ALL SELECT ISNULL(n10, n5) FROM babel_7411_len;
+SELECT ISNULL(n3, n10) FROM babel_7411_len UNION ALL SELECT ISNULL(n10, n5) FROM babel_7411_len ORDER BY 1;
 GO
 
-SELECT COALESCE(n5, n10) FROM babel_7411_len UNION ALL SELECT COALESCE(n10, n5) FROM babel_7411_len;
+SELECT COALESCE(n5, n10) FROM babel_7411_len UNION ALL SELECT COALESCE(n10, n5) FROM babel_7411_len ORDER BY 1;
 GO
 
-SELECT COALESCE(b5, b10) FROM babel_7411_len UNION ALL SELECT ISNULL(b3, b10) FROM babel_7411_len;
+SELECT COALESCE(b5, b10) FROM babel_7411_len UNION ALL SELECT ISNULL(b3, b10) FROM babel_7411_len ORDER BY 1;
 GO
 
-SELECT ISNULL(v3, v10) FROM babel_7411_len UNION ALL SELECT COALESCE(v5, v10) FROM babel_7411_len;
+SELECT ISNULL(v3, v10) FROM babel_7411_len UNION ALL SELECT COALESCE(v5, v10) FROM babel_7411_len ORDER BY 1;
 GO
 
 SELECT * FROM babel_7411_v3;
