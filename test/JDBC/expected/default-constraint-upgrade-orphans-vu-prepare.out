@@ -1,0 +1,23 @@
+-- tsql
+-- 6.3.0 stored a pg_constraint mapping row for a long DEFAULT name; the
+-- 6.3.0 to 6.4.0 upgrade script deletes such rows. A long CHECK name keeps
+-- its row, as do long PRIMARY KEY, UNIQUE and FOREIGN KEY names. On a base
+-- that stores DEFAULT names, no row is made for the DEFAULT names.
+CREATE TABLE babel_6221_up_t (
+	a INT CONSTRAINT babel_6221_up_a_very_long_default_constraint_name_well_over_sixty_four_bytes DEFAULT 1,
+	b INT CONSTRAINT babel_6221_up_a_very_long_check_constraint_name_well_over_sixty_four_bytes CHECK (b > 0))
+GO
+
+CREATE TYPE babel_6221_up_tt AS TABLE (
+	y INT CONSTRAINT babel_6221_up_a_very_long_table_type_default_name_well_over_sixty_four_bytes DEFAULT 8)
+GO
+
+CREATE TABLE babel_6221_up_k (
+	id INT CONSTRAINT babel_6221_up_a_very_long_primary_key_constraint_name_well_over_sixty_four_bytes PRIMARY KEY,
+	u INT CONSTRAINT babel_6221_up_a_very_long_unique_constraint_name_well_over_sixty_four_bytes UNIQUE)
+GO
+
+CREATE TABLE babel_6221_up_f (
+	k INT CONSTRAINT babel_6221_up_a_very_long_foreign_key_constraint_name_well_over_sixty_four_bytes
+		REFERENCES babel_6221_up_k (id))
+GO

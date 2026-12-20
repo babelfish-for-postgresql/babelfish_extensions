@@ -152,6 +152,8 @@ void	   *get_host_id(void);
 
 Datum 		datepart_internal(char *field , Timestamp timestamp , float8 df_tz, bool general_integer_datatype);
 static HTAB *load_categories_hash(const char *sourcetext, MemoryContext per_query_ctx);
+static bool get_object_from_pg_attrdef(Oid object_id, Oid user_id, int *type,
+									   Oid *schema_id, char **object_name);
 static Tuplestorestate *get_bbf_pivot_tuplestore(const char 	*sourcetext,
 												 const char 	*funcName,
 												 HTAB 			*bbf_pivot_hash,
@@ -2390,6 +2392,7 @@ object_id(PG_FUNCTION_ARGS)
 	char	   *physical_schema_name;
 	char	   *input;
 	char	   *object_type = NULL;
+	char	   *default_name;
 	Oid			schema_oid;
 	Oid			user_id = GetUserId();
 	Oid result = InvalidOid;
@@ -2435,6 +2438,17 @@ object_id(PG_FUNCTION_ARGS)
 	 * and return the db_name, schema_name and object_name.
 	 */
 	downcase_truncate_split_object_name(input, NULL, &db_name, &schema_name, &object_name);
+
+	/* a DEFAULT is stored by its whole name, which the split cuts when long */
+	default_name = object_name;
+	if (i >= NAMEDATALEN && pltsql_enable_default_constraint_names &&
+		(object_type == NULL || strcmp(object_type, "d") == 0))
+	{
+		char	  **parts = split_object_name(input);
+
+		default_name = downcase_identifier(parts[3], strlen(parts[3]),
+										   false, false);
+	}
 
 	pfree(input);
 
@@ -2569,6 +2583,9 @@ object_id(PG_FUNCTION_ARGS)
 					result = relid;
 				}
 			}
+			/* PostgreSQL keeps no DEFAULT names, so they are looked up apart */
+			else if (!strcmp(object_type, "d") && pltsql_enable_default_constraint_names)
+				result = get_default_constraint_oid(default_name, schema_oid, user_id);
 			else if (!strcmp(object_type, "c") || !strcmp(object_type, "d") || !strcmp(object_type, "f") ||
 					 !strcmp(object_type, "pk") || !strcmp(object_type, "uq"))
 			{
@@ -2670,6 +2687,11 @@ object_id(PG_FUNCTION_ARGS)
 				/* search in pg_constraint by name and schema oid */
 				result = tsql_get_constraint_oid(object_name, schema_oid, user_id);
 			}
+
+			/* DEFAULT names are not in pg_constraint, so they come last */
+			if (!OidIsValid(result) && pltsql_enable_default_constraint_names)
+				result = get_default_constraint_oid(default_name, schema_oid,
+													user_id);
 		}
 	}
 
@@ -3017,6 +3039,22 @@ object_name(PG_FUNCTION_ARGS)
 			}
 			ReleaseSysCache(tuple);
 			found = true;
+		}
+	}
+
+	if (!found && pltsql_enable_default_constraint_names)
+	{
+		/* the object may be a DEFAULT, whose name is kept apart */
+		int			type = OBJECT_TYPE_UNKNOWN;
+
+		if (get_object_from_pg_attrdef(object_id, user_id, &type, &schema_id,
+									   NULL) &&
+			type == OBJECT_TYPE_DEFAULT_CONSTRAINT)
+		{
+			char	   *name = get_default_constraint_name(object_id);
+
+			if (name)
+				result_text = cstring_to_text(name);
 		}
 	}
 
@@ -4140,6 +4178,14 @@ object_schema_name(PG_FUNCTION_ARGS)
 	{							/* if not found earlier */
 		/* Lookup namespace_oid in pg_constraint */
 		namespace_oid = tsql_get_constraint_nsp_oid(object_id, user_id);
+	}
+	if (!OidIsValid(namespace_oid) && pltsql_enable_default_constraint_names)
+	{							/* if not found earlier */
+		/* a DEFAULT is in the schema of its table */
+		int			type;
+
+		(void) get_object_from_pg_attrdef(object_id, user_id, &type,
+										  &namespace_oid, NULL);
 	}
 
 	/* Find schema name from namespace_oid */

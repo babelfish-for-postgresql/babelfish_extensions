@@ -26,19 +26,29 @@
 #include "access/htup_details.h"
 #include "access/stratnum.h"
 #include "access/table.h"
+#include "catalog/dependency.h"
 #include "catalog/indexing.h"
 #include "catalog/namespace.h"
+#include "catalog/objectaccess.h"
+#include "catalog/objectaddress.h"
+#include "catalog/pg_am.h"
+#include "catalog/pg_attrdef.h"
+#include "catalog/pg_attribute.h"
 #include "catalog/pg_class.h"
 #include "catalog/pg_constraint.h"
 #include "catalog/pg_proc.h"
 #include "catalog/pg_type.h"
+#include "commands/defrem.h"
+#include "commands/extension.h"
 #include "commands/tablecmds.h"
+#include "mb/pg_wchar.h"
 #include "nodes/makefuncs.h"
 #include "nodes/parsenodes.h"
 #include "parser/analyze.h"
 #include "parser/scansup.h"
 #include "tcop/dest.h"
 #include "tcop/utility.h"
+#include "utils/acl.h"
 #include "utils/builtins.h"
 #include "utils/fmgroids.h"
 #include "utils/lsyscache.h"
@@ -46,6 +56,7 @@
 #include "utils/syscache.h"
 
 #include "catalog.h"
+#include "multidb.h"
 #include "pltsql.h"
 
 extern bool babelfish_dump_restore;
@@ -70,6 +81,15 @@ get_bbf_ident_mapping_idx_oid(void)
 	return bbf_ident_mapping_idx_oid;
 }
 
+static Oid
+get_bbf_ident_mapping_name_idx_oid(void)
+{
+	if (!OidIsValid(bbf_ident_mapping_name_idx_oid))
+		bbf_ident_mapping_name_idx_oid = get_relname_relid(BBF_IDENT_MAPPING_NAME_IDX_NAME,
+														   get_namespace_oid("sys", false));
+	return bbf_ident_mapping_name_idx_oid;
+}
+
 /*
  * bbf_ident_mapping_catalog_oid - Map a BbfIdentMappingObjType to the
  * pg_catalog_type OID stored in the mapping catalog. Centralizes the
@@ -89,6 +109,8 @@ bbf_ident_mapping_catalog_oid(BbfIdentMappingObjType objtype)
 			return TypeRelationId;
 		case BBF_IDENT_PARAMETER:
 			return ProcedureRelationId;
+		case BBF_IDENT_DEFAULT:
+			return AttrDefaultRelationId;
 	}
 	/* Should be unreachable; keep the compiler happy. */
 	elog(ERROR, "unexpected babelfish_identifier_mapping object type: %d",
@@ -97,9 +119,42 @@ bbf_ident_mapping_catalog_oid(BbfIdentMappingObjType objtype)
 }
 
 /*
- * insert_bbf_ident_mapping - Insert an entry mapping truncated name
- * to its original name. Only inserts if original name differs from the
- * physical (truncated/downcased) name.
+ * Every scan of the mapping catalog matches the leading nkeys columns of its
+ * primary key (schema, object type, parent, name), so the keys are built in
+ * one place. Arguments past the last key are not read, and a missing parent
+ * is an empty name. The keys point into names, which must outlive the scan.
+ */
+static void
+init_bbf_ident_mapping_keys(ScanKey skey, NameData *names, int nkeys,
+							const char *nspname,
+							BbfIdentMappingObjType objtype,
+							const char *parent_name,
+							const char *truncated_name)
+{
+	namestrcpy(&names[0], nspname);
+	ScanKeyInit(&skey[0], Anum_bbf_ident_mapping_nspname,
+				BTEqualStrategyNumber, F_NAMEEQ, NameGetDatum(&names[0]));
+	if (nkeys > 1)
+		ScanKeyInit(&skey[1], Anum_bbf_ident_mapping_pg_catalog_type,
+					BTEqualStrategyNumber, F_OIDEQ,
+					ObjectIdGetDatum(bbf_ident_mapping_catalog_oid(objtype)));
+	if (nkeys > 2)
+	{
+		namestrcpy(&names[1], parent_name ? parent_name : "");
+		ScanKeyInit(&skey[2], Anum_bbf_ident_mapping_parent_name,
+					BTEqualStrategyNumber, F_NAMEEQ, NameGetDatum(&names[1]));
+	}
+	if (nkeys > 3)
+	{
+		namestrcpy(&names[2], truncated_name);
+		ScanKeyInit(&skey[3], Anum_bbf_ident_mapping_truncated_name,
+					BTEqualStrategyNumber, F_NAMEEQ, NameGetDatum(&names[2]));
+	}
+}
+
+/*
+ * Records the name to show for an object whose name was cut to fit, or for
+ * the DEFAULT of a column.
  */
 void
 insert_bbf_ident_mapping(const char *truncated_name,
@@ -109,22 +164,24 @@ insert_bbf_ident_mapping(const char *truncated_name,
 								const char *parent_name)
 {
 	Relation	rel;
+	SysScanDesc scan;
+	ScanKeyData scanKey[4];
+	NameData	names[3];
+	HeapTuple	oldtup;
 	HeapTuple	tuple;
-	Oid			pg_catalog_type = bbf_ident_mapping_catalog_oid(objtype);
+	bool		same = false;
 	Datum		values[BBF_IDENT_MAPPING_NUM_COLS];
 	bool		nulls[BBF_IDENT_MAPPING_NUM_COLS];
-	NameData	truncated_namedata;
-	NameData	nspname_data;
-	NameData	parent_namedata;
+	bool		replaces[BBF_IDENT_MAPPING_NUM_COLS];
 
 	/*
-	 * This catalog only tracks identifiers that were physically truncated
-	 * because they exceeded NAMEDATALEN; callers gate on the original name's
-	 * length before calling. As a safety net, skip when original_name is NULL
-	 * or already equal to the stored physical (truncated/downcased) name so we
-	 * never insert a redundant self-mapping.
+	 * Most rows exist only for names cut to fit NAMEDATALEN, so a name equal
+	 * to its key needs no row. A DEFAULT row keys on its column instead, and
+	 * its name may equal the column's name.
 	 */
-	if (original_name == NULL || strcmp(original_name, truncated_name) == 0)
+	if (original_name == NULL ||
+		(objtype != BBF_IDENT_DEFAULT &&
+		 strcmp(original_name, truncated_name) == 0))
 		return;
 
 	/*
@@ -145,72 +202,70 @@ insert_bbf_ident_mapping(const char *truncated_name,
 		return;
 
 	/*
-	 * If a row for this key already exists, decide between a no-op and an
-	 * overwrite based on its stored original name.
-	 *
-	 * The primary key is (truncated_name, nspname, pg_catalog_type,
-	 * parent_name). Two situations reach this point:
-	 *
-	 *  1. The exact same object is being (re)stored -- e.g. CREATE OR REPLACE
-	 *     of a function/type, or a utility hook that fires more than once for
-	 *     the same statement. The existing original name matches the new one,
-	 *     so we simply skip (re-inserting would raise a spurious duplicate-key
-	 *     error that aborts otherwise-valid DDL).
-	 *
-	 *  2. A stale row was left behind by a drop that bypassed the T-SQL DROP
-	 *     cleanup. This can only happen through interoperability paths (a drop
-	 *     issued in the PG dialect, a cascaded drop, DROP OWNED BY / REASSIGN
-	 *     OWNED, or DROP EXTENSION) -- a pure T-SQL workload always cleans the
-	 *     row on DROP. The catalog is also SELECT-only to users, so no user can
-	 *     inject such a row. In that rare case a new object whose physical name
-	 *     collides with the orphan is being created with a DIFFERENT original
-	 *     name; we must not keep displaying the old object's name, so overwrite
-	 *     the row with the new original name instead of skipping.
-	 *
-	 * Distinguish the two by comparing the stored original name: identical =>
-	 * skip; different => overwrite (delete the stale row, then insert below).
+	 * A row with this key may exist already. If it holds the same name, the
+	 * object is being stored again (CREATE OR REPLACE) and there is nothing
+	 * to do. A different name was left by a drop made outside T-SQL, and the
+	 * new object must not show it, so it is replaced.
 	 */
+	rel = table_open(get_bbf_ident_mapping_oid(), RowExclusiveLock);
+	init_bbf_ident_mapping_keys(scanKey, names, 4, nspname, objtype,
+								parent_name, truncated_name);
+	scan = systable_beginscan(rel, get_bbf_ident_mapping_idx_oid(), true,
+							  NULL, 4, scanKey);
+	oldtup = systable_getnext(scan);
+	if (HeapTupleIsValid(oldtup))
 	{
-		char *existing = lookup_bbf_ident_mapping(truncated_name, nspname,
-												  objtype, parent_name);
-		if (existing)
+		bool		isNull;
+		Datum		stored = heap_getattr(oldtup,
+										  Anum_bbf_ident_mapping_original_name,
+										  RelationGetDescr(rel), &isNull);
+
+		if (!isNull)
 		{
-			bool identical = (strcmp(existing, original_name) == 0);
+			char	   *old_name = TextDatumGetCString(stored);
 
-			pfree(existing);
-			if (identical)
-				return;
-
-			/*
-			 * Stale row masking a new object's name: remove it so the insert
-			 * below records the correct current original name.
-			 */
-			delete_bbf_ident_mapping(truncated_name, nspname, objtype,
-									 parent_name);
+			same = strcmp(old_name, original_name) == 0;
+			pfree(old_name);
 		}
 	}
 
-	rel = table_open(get_bbf_ident_mapping_oid(), RowExclusiveLock);
+	if (!same)
+	{
+		MemSet(nulls, false, sizeof(nulls));
+		values[Anum_bbf_ident_mapping_original_name - 1] = CStringGetTextDatum(original_name);
+		if (HeapTupleIsValid(oldtup))
+		{
+			MemSet(replaces, false, sizeof(replaces));
+			replaces[Anum_bbf_ident_mapping_original_name - 1] = true;
+			tuple = heap_modify_tuple(oldtup, RelationGetDescr(rel), values,
+									  nulls, replaces);
+			CatalogTupleUpdate(rel, &oldtup->t_self, tuple);
+		}
+		else
+		{
+			NameData	nspname_data;
+			NameData	truncated_namedata;
+			NameData	parent_namedata;
 
-	MemSet(nulls, false, sizeof(nulls));
+			namestrcpy(&nspname_data, nspname);
+			namestrcpy(&truncated_namedata, truncated_name);
+			namestrcpy(&parent_namedata, parent_name ? parent_name : "");
+			values[Anum_bbf_ident_mapping_nspname - 1] = NameGetDatum(&nspname_data);
+			values[Anum_bbf_ident_mapping_pg_catalog_type - 1] =
+				ObjectIdGetDatum(bbf_ident_mapping_catalog_oid(objtype));
+			values[Anum_bbf_ident_mapping_truncated_name - 1] = NameGetDatum(&truncated_namedata);
+			values[Anum_bbf_ident_mapping_parent_name - 1] = NameGetDatum(&parent_namedata);
+			tuple = heap_form_tuple(RelationGetDescr(rel), values, nulls);
+			CatalogTupleInsert(rel, tuple);
+		}
+		heap_freetuple(tuple);
+	}
 
-	namestrcpy(&nspname_data, nspname);
-	namestrcpy(&truncated_namedata, truncated_name);
-	namestrcpy(&parent_namedata, parent_name ? parent_name : "");
-
-	values[Anum_bbf_ident_mapping_nspname - 1] = NameGetDatum(&nspname_data);
-	values[Anum_bbf_ident_mapping_pg_catalog_type - 1] = ObjectIdGetDatum(pg_catalog_type);
-	values[Anum_bbf_ident_mapping_truncated_name - 1] = NameGetDatum(&truncated_namedata);
-	values[Anum_bbf_ident_mapping_original_name - 1] = CStringGetTextDatum(original_name);
-	values[Anum_bbf_ident_mapping_parent_name - 1] = NameGetDatum(&parent_namedata);
-
-	tuple = heap_form_tuple(RelationGetDescr(rel), values, nulls);
-	CatalogTupleInsert(rel, tuple);
-
-	heap_freetuple(tuple);
+	systable_endscan(scan);
 	table_close(rel, RowExclusiveLock);
 
-	CommandCounterIncrement();
+	if (!same)
+		CommandCounterIncrement();
 }
 
 /*
@@ -228,17 +283,10 @@ lookup_bbf_ident_mapping(const char *truncated_name,
 	ScanKeyData scanKey[4];
 	HeapTuple	tuple;
 	char	   *result = NULL;
-	Oid			pg_catalog_type = bbf_ident_mapping_catalog_oid(objtype);
-	NameData	truncated_namedata;
-	NameData	nspname_data;
-	NameData	parent_namedata;
+	NameData	names[3];
 
 	if (!OidIsValid(get_bbf_ident_mapping_oid()))
 		return NULL;
-
-	namestrcpy(&truncated_namedata, truncated_name);
-	namestrcpy(&nspname_data, nspname);
-	namestrcpy(&parent_namedata, parent_name ? parent_name : "");
 
 	rel = table_open(get_bbf_ident_mapping_oid(), AccessShareLock);
 
@@ -249,23 +297,8 @@ lookup_bbf_ident_mapping(const char *truncated_name,
 	 * hot path, so a direct catalog lookup is preferable to a dedicated
 	 * syscache.
 	 */
-	ScanKeyInit(&scanKey[0],
-				Anum_bbf_ident_mapping_nspname,
-				BTEqualStrategyNumber, F_NAMEEQ,
-				NameGetDatum(&nspname_data));
-	ScanKeyInit(&scanKey[1],
-				Anum_bbf_ident_mapping_pg_catalog_type,
-				BTEqualStrategyNumber, F_OIDEQ,
-				ObjectIdGetDatum(pg_catalog_type));
-	ScanKeyInit(&scanKey[2],
-				Anum_bbf_ident_mapping_parent_name,
-				BTEqualStrategyNumber, F_NAMEEQ,
-				NameGetDatum(&parent_namedata));
-	ScanKeyInit(&scanKey[3],
-				Anum_bbf_ident_mapping_truncated_name,
-				BTEqualStrategyNumber, F_NAMEEQ,
-				NameGetDatum(&truncated_namedata));
-
+	init_bbf_ident_mapping_keys(scanKey, names, 4, nspname, objtype,
+								parent_name, truncated_name);
 	scan = systable_beginscan(rel, get_bbf_ident_mapping_idx_oid(), true,
 							  NULL, 4, scanKey);
 
@@ -305,91 +338,28 @@ delete_bbf_ident_mapping(const char *truncated_name,
 								const char *parent_name)
 {
 	Relation	rel;
+	SysScanDesc scan;
+	ScanKeyData scanKey[4];
+	NameData	names[3];
 	HeapTuple	tuple;
-	NameData	truncated_namedata;
-	NameData	nspname_data;
-	NameData	parent_namedata;
-	Oid			pg_catalog_type = bbf_ident_mapping_catalog_oid(objtype);
-	bool		by_parent = (truncated_name == NULL);
+	int			nkeys = truncated_name ? 4 : 3;
 
 	if (!OidIsValid(get_bbf_ident_mapping_oid()))
 		return;
 
-	namestrcpy(&nspname_data, nspname);
-	namestrcpy(&parent_namedata, parent_name ? parent_name : "");
-
 	rel = table_open(get_bbf_ident_mapping_oid(), RowExclusiveLock);
 
-	if (!by_parent)
-	{
-		SysScanDesc scan;
-		ScanKeyData scanKey[4];
-
-		/*
-		 * All four key columns are known, so use the primary-key index for an
-		 * exact match. Only reached on DDL paths (DROP/rename of the mapped
-		 * object), so a direct catalog lookup is preferable to a syscache.
-		 */
-		namestrcpy(&truncated_namedata, truncated_name);
-		ScanKeyInit(&scanKey[0],
-					Anum_bbf_ident_mapping_nspname,
-					BTEqualStrategyNumber, F_NAMEEQ,
-					NameGetDatum(&nspname_data));
-		ScanKeyInit(&scanKey[1],
-					Anum_bbf_ident_mapping_pg_catalog_type,
-					BTEqualStrategyNumber, F_OIDEQ,
-					ObjectIdGetDatum(pg_catalog_type));
-		ScanKeyInit(&scanKey[2],
-					Anum_bbf_ident_mapping_parent_name,
-					BTEqualStrategyNumber, F_NAMEEQ,
-					NameGetDatum(&parent_namedata));
-		ScanKeyInit(&scanKey[3],
-					Anum_bbf_ident_mapping_truncated_name,
-					BTEqualStrategyNumber, F_NAMEEQ,
-					NameGetDatum(&truncated_namedata));
-
-		scan = systable_beginscan(rel, get_bbf_ident_mapping_idx_oid(), true,
-								  NULL, 4, scanKey);
-
-		tuple = systable_getnext(scan);
-		if (HeapTupleIsValid(tuple))
-			CatalogTupleDelete(rel, &tuple->t_self);
-
-		systable_endscan(scan);
-	}
-	else
-	{
-		SysScanDesc scan;
-		ScanKeyData scanKey[3];
-
-		/*
-		 * Key the scan on (nspname, pg_catalog_type, parent_name) so we don't
-		 * walk the entire catalog on every DROP. These are the leading three
-		 * columns of the primary key, so the PK index serves this prefix scan
-		 * directly; truncated_identifier_name (the trailing PK column) is not
-		 * known here and is simply left unconstrained.
-		 */
-		ScanKeyInit(&scanKey[0],
-					Anum_bbf_ident_mapping_nspname,
-					BTEqualStrategyNumber, F_NAMEEQ,
-					NameGetDatum(&nspname_data));
-		ScanKeyInit(&scanKey[1],
-					Anum_bbf_ident_mapping_pg_catalog_type,
-					BTEqualStrategyNumber, F_OIDEQ,
-					ObjectIdGetDatum(pg_catalog_type));
-		ScanKeyInit(&scanKey[2],
-					Anum_bbf_ident_mapping_parent_name,
-					BTEqualStrategyNumber, F_NAMEEQ,
-					NameGetDatum(&parent_namedata));
-
-		scan = systable_beginscan(rel, get_bbf_ident_mapping_idx_oid(), true,
-								  NULL, 3, scanKey);
-
-		while (HeapTupleIsValid(tuple = systable_getnext(scan)))
-			CatalogTupleDelete(rel, &tuple->t_self);
-
-		systable_endscan(scan);
-	}
+	/*
+	 * One object and all objects of a parent both match a leading part of the
+	 * primary key, so the index finds them without reading the whole catalog.
+	 */
+	init_bbf_ident_mapping_keys(scanKey, names, nkeys, nspname, objtype,
+								parent_name, truncated_name);
+	scan = systable_beginscan(rel, get_bbf_ident_mapping_idx_oid(), true,
+							  NULL, nkeys, scanKey);
+	while (HeapTupleIsValid(tuple = systable_getnext(scan)))
+		CatalogTupleDelete(rel, &tuple->t_self);
+	systable_endscan(scan);
 
 	table_close(rel, RowExclusiveLock);
 
@@ -423,9 +393,11 @@ delete_bbf_ident_mapping_for_drop(ObjectType removeType,
 	switch (removeType)
 	{
 		case OBJECT_TABLE:
-			/* All constraints of the table, keyed on the table as parent. */
+			/* All constraints and DEFAULT names of the table. */
 			delete_bbf_ident_mapping(NULL, schema_name,
 									 BBF_IDENT_CONSTRAINT, major_name);
+			delete_bbf_ident_mapping(NULL, schema_name,
+									 BBF_IDENT_DEFAULT, major_name);
 			break;
 		case OBJECT_SEQUENCE:
 			/* The sequence itself. */
@@ -450,28 +422,28 @@ delete_bbf_ident_mapping_for_drop(ObjectType removeType,
 }
 
 /*
- * update_bbf_ident_mapping_parent - Re-point all entries matching
- * nspname + pg_catalog_type + old_parent_name to new_parent_name. Used when a
- * parent object is renamed (e.g. sp_rename on a table), so that constraint
- * mapping rows continue to match the parent's new physical name at DROP time.
- * Without this, a rename orphans the rows (their parent_name still holds the
- * old physical name) and DROP-time cleanup misses them, leaking a stale row
- * that could later resolve to the wrong original name.
+ * Rows key on the physical names of their parent and, for a DEFAULT, of its
+ * column, so a rename must move them; otherwise a later drop misses them and a
+ * new object of the old name shows a stale name. Renaming a parent moves all
+ * of its rows, and renaming one keyed object moves only its own row.
  */
 void
-update_bbf_ident_mapping_parent(const char *nspname,
-								BbfIdentMappingObjType objtype,
-								const char *old_parent_name,
-								const char *new_parent_name)
+update_bbf_ident_mapping_key(const char *truncated_name,
+							 const char *new_name,
+							 const char *nspname,
+							 BbfIdentMappingObjType objtype,
+							 const char *parent_name)
 {
 	Relation	rel;
 	SysScanDesc scan;
-	ScanKeyData scanKey[3];
+	ScanKeyData scanKey[4];
 	HeapTuple	tuple;
-	NameData	nspname_data;
-	NameData	old_parent_data;
-	NameData	new_parent_data;
-	Oid			pg_catalog_type = bbf_ident_mapping_catalog_oid(objtype);
+	NameData	names[3];
+	NameData	new_name_data;
+	int			nkeys = truncated_name ? 4 : 3;
+	const char *old_key = truncated_name ? truncated_name : parent_name;
+	int			attno = truncated_name ? Anum_bbf_ident_mapping_truncated_name :
+		Anum_bbf_ident_mapping_parent_name;
 	Datum		values[BBF_IDENT_MAPPING_NUM_COLS];
 	bool		nulls[BBF_IDENT_MAPPING_NUM_COLS];
 	bool		replaces[BBF_IDENT_MAPPING_NUM_COLS];
@@ -479,44 +451,25 @@ update_bbf_ident_mapping_parent(const char *nspname,
 	if (!OidIsValid(get_bbf_ident_mapping_oid()))
 		return;
 
-	/* Nothing to do if the physical parent name did not change. */
-	if (old_parent_name && new_parent_name &&
-		strcmp(old_parent_name, new_parent_name) == 0)
+	/* Nothing to do if the physical name did not change. */
+	if (old_key && new_name && strcmp(old_key, new_name) == 0)
 		return;
 
-	namestrcpy(&nspname_data, nspname);
-	namestrcpy(&old_parent_data, old_parent_name ? old_parent_name : "");
-	namestrcpy(&new_parent_data, new_parent_name ? new_parent_name : "");
+	namestrcpy(&new_name_data, new_name ? new_name : "");
 
 	rel = table_open(get_bbf_ident_mapping_oid(), RowExclusiveLock);
-
-	ScanKeyInit(&scanKey[0],
-				Anum_bbf_ident_mapping_nspname,
-				BTEqualStrategyNumber, F_NAMEEQ,
-				NameGetDatum(&nspname_data));
-	ScanKeyInit(&scanKey[1],
-				Anum_bbf_ident_mapping_pg_catalog_type,
-				BTEqualStrategyNumber, F_OIDEQ,
-				ObjectIdGetDatum(pg_catalog_type));
-	ScanKeyInit(&scanKey[2],
-				Anum_bbf_ident_mapping_parent_name,
-				BTEqualStrategyNumber, F_NAMEEQ,
-				NameGetDatum(&old_parent_data));
-
+	init_bbf_ident_mapping_keys(scanKey, names, nkeys, nspname, objtype,
+								parent_name, truncated_name);
 	scan = systable_beginscan(rel, get_bbf_ident_mapping_idx_oid(), true,
-							  NULL, 3, scanKey);
+							  NULL, nkeys, scanKey);
 
-	/*
-	 * Every matching row gets the same single-column update (parent_name ->
-	 * new_parent_data), so the values/nulls/replaces arrays are identical
-	 * across iterations and can be set up once outside the loop.
-	 */
+	/* every row gets the same change, so it is built once */
 	MemSet(values, 0, sizeof(values));
 	MemSet(nulls, false, sizeof(nulls));
 	MemSet(replaces, false, sizeof(replaces));
 
-	values[Anum_bbf_ident_mapping_parent_name - 1] = NameGetDatum(&new_parent_data);
-	replaces[Anum_bbf_ident_mapping_parent_name - 1] = true;
+	values[attno - 1] = NameGetDatum(&new_name_data);
+	replaces[attno - 1] = true;
 
 	while (HeapTupleIsValid(tuple = systable_getnext(scan)))
 	{
@@ -543,7 +496,7 @@ update_bbf_ident_mapping_nspname(const char *old_nspname,
 	SysScanDesc scan;
 	ScanKeyData scanKey[1];
 	HeapTuple	tuple;
-	NameData	old_nspname_data;
+	NameData	names[1];
 	NameData	new_nspname_data;
 	Datum		values[BBF_IDENT_MAPPING_NUM_COLS];
 	bool		nulls[BBF_IDENT_MAPPING_NUM_COLS];
@@ -556,16 +509,11 @@ update_bbf_ident_mapping_nspname(const char *old_nspname,
 		strcmp(old_nspname, new_nspname) == 0)
 		return;
 
-	namestrcpy(&old_nspname_data, old_nspname);
 	namestrcpy(&new_nspname_data, new_nspname);
 
 	rel = table_open(get_bbf_ident_mapping_oid(), RowExclusiveLock);
-
-	ScanKeyInit(&scanKey[0],
-				Anum_bbf_ident_mapping_nspname,
-				BTEqualStrategyNumber, F_NAMEEQ,
-				NameGetDatum(&old_nspname_data));
-
+	init_bbf_ident_mapping_keys(scanKey, names, 1, old_nspname,
+								BBF_IDENT_CONSTRAINT, NULL, NULL);
 	scan = systable_beginscan(rel, get_bbf_ident_mapping_idx_oid(), true,
 							  NULL, 1, scanKey);
 
@@ -604,20 +552,14 @@ clean_up_bbf_ident_mapping(const char *nspname)
 	SysScanDesc scan;
 	ScanKeyData scanKey[1];
 	HeapTuple	tuple;
-	NameData	nspname_data;
+	NameData	names[1];
 
 	if (!OidIsValid(get_bbf_ident_mapping_oid()))
 		return;
 
-	namestrcpy(&nspname_data, nspname);
-
 	rel = table_open(get_bbf_ident_mapping_oid(), RowExclusiveLock);
-
-	ScanKeyInit(&scanKey[0],
-				Anum_bbf_ident_mapping_nspname,
-				BTEqualStrategyNumber, F_NAMEEQ,
-				NameGetDatum(&nspname_data));
-
+	init_bbf_ident_mapping_keys(scanKey, names, 1, nspname,
+								BBF_IDENT_CONSTRAINT, NULL, NULL);
 	scan = systable_beginscan(rel, get_bbf_ident_mapping_idx_oid(), true,
 							  NULL, 1, scanKey);
 
@@ -1053,6 +995,24 @@ skip_collist_separators(const char *p)
 }
 
 /*
+ * The parser downcases and cuts a long name, so the name as written is read
+ * back from the statement text after the CONSTRAINT keyword at location.
+ * Returns NULL when location does not point at that keyword.
+ */
+char *
+constraint_original_name(const char *queryString, int location)
+{
+	if (queryString == NULL || location < 0 ||
+		(size_t) location + CONSTRAINT_KEYWORD_LEN >= strlen(queryString) ||
+		pg_strncasecmp(queryString + location, "CONSTRAINT",
+					   CONSTRAINT_KEYWORD_LEN) != 0)
+		return NULL;
+	return extract_identifier(skip_collist_separators(queryString + location +
+													  CONSTRAINT_KEYWORD_LEN),
+							  NULL);
+}
+
+/*
  * store_table_constraint_original_names
  *
  * For a CREATE TABLE statement, scan the table- and column-level constraints
@@ -1071,7 +1031,6 @@ store_table_constraint_original_names(CreateStmt *create_stmt, RangeVar *rel,
 	const char *nspname;
 	const char *phys_relname;
 	Oid			relOid = RangeVarGetRelid(rel, NoLock, true);
-	size_t		qlen;
 
 	/*
 	 * Always resolve the PHYSICAL namespace and relation name from the created
@@ -1098,8 +1057,6 @@ store_table_constraint_original_names(CreateStmt *create_stmt, RangeVar *rel,
 		return;
 	}
 
-	qlen = strlen(queryString);
-
 	foreach(lc, create_stmt->tableElts)
 	{
 		Node *elt = (Node *) lfirst(lc);
@@ -1108,15 +1065,10 @@ store_table_constraint_original_names(CreateStmt *create_stmt, RangeVar *rel,
 		{
 			Constraint *con = (Constraint *) elt;
 
-			if (con->conname && con->location >= 0 &&
-				(size_t) con->location + CONSTRAINT_KEYWORD_LEN < qlen &&
-				pg_strncasecmp(queryString + con->location, "CONSTRAINT",
-							   CONSTRAINT_KEYWORD_LEN) == 0)
+			if (con->conname)
 			{
-				const char *start = skip_collist_separators(queryString + con->location + CONSTRAINT_KEYWORD_LEN);
-				char *original_name;
-
-				original_name = extract_identifier(start, NULL);
+				char	   *original_name = constraint_original_name(queryString,
+																	 con->location);
 
 				/* Only store when the name is long enough to be truncated. */
 				if (original_name && strlen(original_name) >= NAMEDATALEN)
@@ -1142,15 +1094,37 @@ store_table_constraint_original_names(CreateStmt *create_stmt, RangeVar *rel,
 			{
 				Constraint *con = (Constraint *) lfirst(clc);
 
-				if (IsA(con, Constraint) && con->conname && con->location >= 0 &&
-					(size_t) con->location + CONSTRAINT_KEYWORD_LEN < qlen &&
-					pg_strncasecmp(queryString + con->location, "CONSTRAINT",
-								   CONSTRAINT_KEYWORD_LEN) == 0)
+				/*
+				 * PostgreSQL keeps no name for a default, so every named
+				 * DEFAULT gets a row. The table exists by now, so a name its
+				 * other constraints use is caught. Table types get none, as
+				 * dropping the type would leave the row behind.
+				 */
+				if (IsA(con, Constraint) && con->contype == CONSTR_DEFAULT &&
+					pltsql_enable_default_constraint_names)
 				{
-					const char *start = skip_collist_separators(queryString + con->location + CONSTRAINT_KEYWORD_LEN);
-					char *original_name;
+					if (con->conname && coldef->colname &&
+						!create_stmt->tsql_tabletype)
+					{
+						char	   *original_name;
 
-					original_name = extract_identifier(start, NULL);
+						original_name = constraint_original_name(queryString,
+																 con->location);
+						store_default_constraint_name(relOid, nspname,
+													  phys_relname,
+													  coldef->colname,
+													  con->conname,
+													  original_name);
+						if (original_name)
+							pfree(original_name);
+					}
+					continue;
+				}
+
+				if (IsA(con, Constraint) && con->conname)
+				{
+					char	   *original_name = constraint_original_name(queryString,
+																		 con->location);
 
 					/* Only store when the name is long enough to be truncated. */
 					if (original_name && strlen(original_name) >= NAMEDATALEN)
@@ -1469,4 +1443,318 @@ block_bbf_original_name_reloption(Node *parsetree)
 		default:
 			break;
 	}
+}
+
+
+/*
+ * Named DEFAULT constraints
+ *
+ * PostgreSQL defaults have no name, so the name of a T-SQL DEFAULT is kept in
+ * a mapping row keyed by schema, table and column. It is stored downcased and,
+ * when long, whole. Every change holds the table's lock, so the check that a
+ * name is free cannot race with another session storing it.
+ */
+
+/*
+ * A long name is stored whole but looked up by the cut name the parser gives,
+ * so it is cut the same way before the two are compared.
+ */
+static char *
+default_name_key(const char *name, size_t len)
+{
+	char	   *key = downcase_identifier(name, (int) len, false, false);
+
+	truncate_tsql_identifier(key);
+	return key;
+}
+
+/* A short stored name must equal the key; a long one must cut to it. */
+static bool
+default_name_matches(const char *name, size_t len, const char *key,
+					 size_t keylen)
+{
+	bool		result;
+	char	   *norm;
+
+	if (len < NAMEDATALEN)
+		return len == keylen && memcmp(name, key, keylen) == 0;
+
+	norm = default_name_key(name, len);
+	result = strcmp(norm, key) == 0;
+	pfree(norm);
+	return result;
+}
+
+/* T-SQL's error for a constraint name that another object of the table uses */
+void
+report_name_in_use(const char *name)
+{
+	ereport(ERROR,
+			(errcode(ERRCODE_DUPLICATE_OBJECT),
+			 errmsg("There is already an object named '%s' in the database.",
+					name)));
+}
+
+/*
+ * Finds the column whose DEFAULT has this name. Rows key on the column, so
+ * all DEFAULT rows of the table are read; the caller's table lock keeps them
+ * from changing meanwhile.
+ */
+char *
+get_default_constraint_column(const char *nspname, const char *relname,
+							  const char *key)
+{
+	Relation	rel;
+	SysScanDesc scan;
+	ScanKeyData skey[3];
+	NameData	names[3];
+	HeapTuple	tuple;
+	size_t		keylen;
+	char	   *result = NULL;
+
+	if (key == NULL)
+		return NULL;
+	keylen = strlen(key);
+
+	rel = table_open(get_bbf_ident_mapping_oid(), AccessShareLock);
+	init_bbf_ident_mapping_keys(skey, names, 3, nspname, BBF_IDENT_DEFAULT,
+								relname, NULL);
+	scan = systable_beginscan(rel, get_bbf_ident_mapping_idx_oid(), true,
+							  NULL, 3, skey);
+	while (result == NULL && HeapTupleIsValid(tuple = systable_getnext(scan)))
+	{
+		bool		isnull;
+		text	   *name = DatumGetTextPP(heap_getattr(tuple,
+													   Anum_bbf_ident_mapping_original_name,
+													   RelationGetDescr(rel),
+													   &isnull));
+
+		if (default_name_matches(VARDATA_ANY(name), VARSIZE_ANY_EXHDR(name),
+								 key, keylen))
+			result = pstrdup(NameStr(*DatumGetName(heap_getattr(tuple,
+																Anum_bbf_ident_mapping_truncated_name,
+																RelationGetDescr(rel),
+																&isnull))));
+	}
+	systable_endscan(scan);
+	table_close(rel, AccessShareLock);
+
+	return result;
+}
+
+/*
+ * Records the name of a column's DEFAULT. The parser cuts a long name, so the
+ * whole name is taken from the statement text when there is one.
+ */
+void
+store_default_constraint_name(Oid relid, const char *nspname,
+							  const char *relname, const char *attname,
+							  const char *key, const char *original_name)
+{
+	char		relkind;
+	const char *name = key;
+	char	   *full = NULL;
+	char	   *holder;
+
+	if (babelfish_dump_restore || attname == NULL || key == NULL)
+		return;
+
+	/*
+	 * Temp tables go away without a T-SQL drop and their schema is reused, so
+	 * a row would outlive them. ALTER TABLE can give a view a default, but a
+	 * view has no constraints to name.
+	 */
+	relkind = get_rel_relkind(relid);
+	if (get_rel_persistence(relid) == RELPERSISTENCE_TEMP ||
+		(relkind != RELKIND_RELATION && relkind != RELKIND_PARTITIONED_TABLE))
+		return;
+
+	/* a constraint or another column's DEFAULT may already have the name */
+	holder = get_default_constraint_column(nspname, relname, key);
+	if ((holder && strcmp(holder, attname) != 0) ||
+		OidIsValid(get_relation_constraint_oid(relid, key, true)))
+		report_name_in_use(key);
+	if (holder)
+		pfree(holder);
+
+	if (original_name && strlen(original_name) >= NAMEDATALEN)
+	{
+		full = downcase_identifier(original_name, strlen(original_name),
+								   false, false);
+		/* the text is used only if it is the same name the parser read */
+		if (default_name_matches(full, strlen(full), key, strlen(key)))
+			name = full;
+	}
+
+	insert_bbf_ident_mapping(attname, name, nspname, BBF_IDENT_DEFAULT,
+							 relname);
+	if (full)
+		pfree(full);
+}
+
+/*
+ * Finds a DEFAULT by schema and the whole name the user wrote. The name index
+ * compares names the way T-SQL does, through the collation of the stored name.
+ * Several tables of the schema may use the name, so the first DEFAULT on a
+ * table the user may read counts.
+ */
+Oid
+get_default_constraint_oid(const char *name, Oid nspoid, Oid user_id)
+{
+	static Oid	name_eq_proc = InvalidOid;
+	Relation	rel;
+	Form_pg_attribute attr;
+	SysScanDesc scan;
+	ScanKeyData skey[3];
+	HeapTuple	tuple;
+	NameData	names[3];
+	char	   *nspname;
+	Oid			result = InvalidOid;
+
+	if (name == NULL || !OidIsValid(nspoid) || !OidIsValid(get_bbf_ident_mapping_oid()))
+		return InvalidOid;
+	nspname = get_namespace_name(nspoid);
+	if (nspname == NULL)
+		return InvalidOid;
+
+	rel = table_open(get_bbf_ident_mapping_oid(), AccessShareLock);
+	attr = TupleDescAttr(RelationGetDescr(rel),
+						 Anum_bbf_ident_mapping_original_name - 1);
+
+	/* the stored name is a T-SQL string, so its type's own equality is used */
+	if (!OidIsValid(name_eq_proc))
+	{
+		Oid			opclass = GetDefaultOpClass(attr->atttypid, BTREE_AM_OID);
+		Oid			opcintype = get_opclass_input_type(opclass);
+
+		name_eq_proc = get_opcode(get_opfamily_member(get_opclass_family(opclass),
+													  opcintype, opcintype,
+													  BTEqualStrategyNumber));
+	}
+
+	init_bbf_ident_mapping_keys(skey, names, 2, nspname, BBF_IDENT_DEFAULT,
+								NULL, NULL);
+	ScanKeyEntryInitialize(&skey[2], 0, Anum_bbf_ident_mapping_original_name,
+						   BTEqualStrategyNumber, InvalidOid,
+						   attr->attcollation, name_eq_proc,
+						   CStringGetTextDatum(name));
+
+	scan = systable_beginscan(rel, get_bbf_ident_mapping_name_idx_oid(), true,
+							  NULL, 3, skey);
+	while (!OidIsValid(result) &&
+		   HeapTupleIsValid(tuple = systable_getnext(scan)))
+	{
+		bool		isnull;
+		const char *att = NameStr(*DatumGetName(heap_getattr(tuple,
+															 Anum_bbf_ident_mapping_truncated_name,
+															 RelationGetDescr(rel),
+															 &isnull)));
+		const char *parent = NameStr(*DatumGetName(heap_getattr(tuple,
+																Anum_bbf_ident_mapping_parent_name,
+																RelationGetDescr(rel),
+																&isnull)));
+		Oid			relid;
+		AttrNumber	attnum;
+
+		relid = get_relname_relid(parent, nspoid);
+		if (!OidIsValid(relid) ||
+			(attnum = get_attnum(relid, att)) == InvalidAttrNumber ||
+			pg_class_aclcheck(relid, user_id, ACL_SELECT) != ACLCHECK_OK)
+			continue;
+		result = GetAttrDefaultOid(relid, attnum);
+	}
+	systable_endscan(scan);
+	table_close(rel, AccessShareLock);
+	pfree(nspname);
+
+	return result;
+}
+
+/*
+ * Finds the name of a DEFAULT from its OID through its column. The caller has
+ * already checked that the user may see it.
+ */
+char *
+get_default_constraint_name(Oid attrdef_oid)
+{
+	ObjectAddress col = GetAttrDefaultColumnAddress(attrdef_oid);
+	Oid			relid = col.objectId;
+	char	   *att;
+	char	   *nspname;
+	char	   *relname;
+	char	   *result = NULL;
+
+	if (!OidIsValid(relid) ||
+		(att = get_attname(relid, col.objectSubId, true)) == NULL)
+		return NULL;
+
+	/* no lock is held, so the table may be gone by now */
+	nspname = get_namespace_name(get_rel_namespace(relid));
+	relname = get_rel_name(relid);
+	if (nspname && relname)
+		result = lookup_bbf_ident_mapping(att, nspname, BBF_IDENT_DEFAULT,
+										  relname);
+	if (nspname)
+		pfree(nspname);
+	if (relname)
+		pfree(relname);
+	pfree(att);
+	return result;
+}
+
+/*
+ * A table or column dropped from the PostgreSQL endpoint must lose its rows,
+ * or a new object of the same name would show the old names. T-SQL drops
+ * clean up in their own handlers, and internal drops remove nothing the user
+ * made.
+ */
+void
+delete_bbf_ident_mapping_on_drop(Oid relid, int subId, void *arg)
+{
+	int			dropflags = arg ? ((ObjectAccessDrop *) arg)->dropflags : 0;
+	char		relkind;
+	Oid			mapping;
+	char	   *nspname;
+	char	   *relname;
+	char	   *att;
+
+	if ((dropflags & PERFORM_DELETION_INTERNAL) || babelfish_dump_restore ||
+		IsBinaryUpgrade)
+		return;
+	relkind = get_rel_relkind(relid);
+	if ((relkind != RELKIND_RELATION && relkind != RELKIND_PARTITIONED_TABLE) ||
+		get_rel_persistence(relid) == RELPERSISTENCE_TEMP)
+		return;
+
+	/* only tables in a schema of a Babelfish database have names */
+	nspname = get_namespace_name(get_rel_namespace(relid));
+	if (nspname == NULL ||
+		!DbidIsValid(get_dbid_from_physical_schema_name(nspname, true)))
+	{
+		if (nspname)
+			pfree(nspname);
+		return;
+	}
+
+	/* DROP EXTENSION can drop the catalog before the objects it lists */
+	mapping = get_bbf_ident_mapping_oid();
+	if (!OidIsValid(mapping) || relid == mapping ||
+		!SearchSysCacheExists1(RELOID, ObjectIdGetDatum(mapping)) ||
+		!SearchSysCacheExists1(RELOID,
+							   ObjectIdGetDatum(get_bbf_ident_mapping_idx_oid())))
+	{
+		pfree(nspname);
+		return;
+	}
+
+	relname = get_rel_name(relid);
+	if (subId == 0)
+		delete_bbf_ident_mapping_for_drop(OBJECT_TABLE, nspname, relname);
+	else if ((att = get_attname(relid, subId, true)) != NULL)
+	{
+		delete_bbf_ident_mapping(att, nspname, BBF_IDENT_DEFAULT, relname);
+		pfree(att);
+	}
+	pfree(nspname);
+	pfree(relname);
 }
