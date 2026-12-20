@@ -2437,6 +2437,13 @@ extern char *get_default_constraint_name(Oid attrdef_oid);
 pg_noreturn extern void report_name_in_use(const char *name);
 extern void delete_bbf_ident_mapping_on_drop(Oid relid, int subId,
 											 void *arg);
+extern int	find_default_constraints(Oid nspoid, const char *key, Oid *relid,
+									 char **attname, List **matches);
+extern bool default_constraint_name_taken(Oid nspoid, const char *key);
+extern void rename_default_constraint_name(Oid relid, const char *attname,
+										   const char *new_key, const char *new_name);
+extern bool default_constraint_is_system_named(Oid relid, const char *attname);
+extern bool is_table_type_relation(Oid relid);
 extern void store_table_constraint_original_names(CreateStmt *create_stmt,
 												  RangeVar *rel,
 												  const char *queryString);
@@ -2456,6 +2463,9 @@ extern char *extract_index_original_name(IndexStmt *stmt,
 										 const char *queryString);
 extern int	extract_and_strip_view_collist_loc(ViewStmt *stmt);
 extern void store_view_original_name(ViewStmt *stmt, const char *queryString);
+
+/* functions in procedures.c */
+extern void clear_key_constraint_original_name(Oid indexoid, const char *old_name);
 
 /* functions in pltsql_utils.c */
 extern char *get_original_relname(Oid relid, bool check_permission);
