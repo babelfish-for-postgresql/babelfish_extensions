@@ -3654,3 +3654,49 @@ int#!#nvarchar
 8#!#😀😀
 ~~END~~
 
+
+-- Test varchar(max) values in double-byte code pages (CP936, CP932, CP949)
+-- whose PLP chunk header lands 5 bytes before the end of a 4096-byte TDS
+-- packet, so the 1 data byte that fits there is only the lead byte of a
+-- character
+SELECT LEN(d) AS len_d, CAST(d AS NVARCHAR(MAX)) AS d FROM OPENQUERY(bbf_server, 'SELECT CAST(REPLICATE(''x'', 4035) AS VARCHAR(8000)) AS p, CAST(CAST(N''中文'' AS NVARCHAR(MAX)) COLLATE Chinese_PRC_CI_AS AS VARCHAR(MAX)) AS d')
+GO
+~~START~~
+int#!#nvarchar
+2#!#中文
+~~END~~
+
+
+SELECT LEN(d) AS len_d, CAST(d AS NVARCHAR(MAX)) AS d FROM OPENQUERY(bbf_server, 'SELECT CAST(REPLICATE(''x'', 4035) AS VARCHAR(8000)) AS p, CAST(CAST(N''日本'' AS NVARCHAR(MAX)) COLLATE Japanese_CI_AS AS VARCHAR(MAX)) AS d')
+GO
+~~START~~
+int#!#nvarchar
+2#!#日本
+~~END~~
+
+
+SELECT LEN(d) AS len_d, CAST(d AS NVARCHAR(MAX)) AS d FROM OPENQUERY(bbf_server, 'SELECT CAST(REPLICATE(''x'', 4035) AS VARCHAR(8000)) AS p, CAST(CAST(N''한국'' AS NVARCHAR(MAX)) COLLATE Korean_Wansung_CI_AS AS VARCHAR(MAX)) AS d')
+GO
+~~START~~
+int#!#nvarchar
+2#!#한국
+~~END~~
+
+
+SELECT LEN(d) AS len_d, CAST(LEFT(d, 3) AS NVARCHAR(10)) AS head_d, CAST(RIGHT(d, 3) AS NVARCHAR(10)) AS tail_d FROM OPENQUERY(bbf_server, 'SELECT CAST(REPLICATE(''x'', 4035) AS VARCHAR(8000)) AS p, CAST(REPLICATE(CAST(N''中文'' AS NVARCHAR(MAX)), 1500) COLLATE Chinese_PRC_CI_AS AS VARCHAR(MAX)) AS d')
+GO
+~~START~~
+int#!#nvarchar#!#nvarchar
+3000#!#中文中#!#文中文
+~~END~~
+
+
+-- Test a varchar(max) value that mixes 1-byte and 2-byte characters, so
+-- chunks split at packet boundaries can end between the bytes of a character
+SELECT LEN(d) AS len_d, CAST(LEFT(d, 3) AS NVARCHAR(10)) AS head_d, CAST(RIGHT(d, 3) AS NVARCHAR(10)) AS tail_d FROM OPENQUERY(bbf_server, 'SELECT CAST(REPLICATE(''x'', 4035) AS VARCHAR(8000)) AS p, CAST(REPLICATE(CAST(N''a日本'' AS NVARCHAR(MAX)), 1000) COLLATE Japanese_CI_AS AS VARCHAR(MAX)) AS d')
+GO
+~~START~~
+int#!#nvarchar#!#nvarchar
+3000#!#a日本#!#a日本
+~~END~~
+
