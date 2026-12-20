@@ -561,6 +561,120 @@ DECLARE @c5 CHAR(5) = NULL, @v3 VARCHAR(3) = NULL
 SELECT ISNULL(NULL, 'abc'), COALESCE(@c5, 'abcdefgh'), COALESCE(@v3, 'Hello'), ISNULL(@v3, 'Hello');
 GO
 
+-- NCHAR mixed with VARCHAR or a string literal gives NVARCHAR, in COALESCE, CASE, UNION and VALUES
+CREATE TABLE babel7411_mix (n6 NCHAR(6), c3 CHAR(3), v4 VARCHAR(4), v2 VARCHAR(2), nv4 NVARCHAR(4));
+GO
+
+INSERT INTO babel7411_mix VALUES (NULL, NULL, 'wxyz', 'ab', N'wxyz');
+GO
+
+SELECT COALESCE(n6, v4) FROM babel7411_mix;
+GO
+
+SELECT COALESCE(v4, n6) FROM babel7411_mix;
+GO
+
+SELECT COALESCE(n6, 'abc') FROM babel7411_mix;
+GO
+
+SELECT CASE WHEN n6 IS NOT NULL THEN n6 ELSE v4 END FROM babel7411_mix;
+GO
+
+SELECT n6 FROM babel7411_mix UNION ALL SELECT v4 FROM babel7411_mix ORDER BY 1;
+GO
+
+SELECT COALESCE(c3, v2), COALESCE(n6, nv4), COALESCE(c3, nv4) FROM babel7411_mix;
+GO
+
+SELECT COALESCE(n6, v4) AS m1, COALESCE(v4, n6) AS m2, COALESCE(n6, 'abc') AS m3,
+       CASE WHEN n6 IS NOT NULL THEN n6 ELSE v4 END AS m4, COALESCE(c3, v2) AS m5, COALESCE(n6, nv4) AS m6
+INTO babel7411_mix_t FROM babel7411_mix;
+GO
+
+SELECT n6 AS u1 INTO babel7411_mix_u FROM babel7411_mix UNION ALL SELECT v4 FROM babel7411_mix;
+GO
+
+SELECT * INTO babel7411_mix_v FROM (VALUES (CAST(N'ab' AS NCHAR(6))), (CAST('wxyz' AS VARCHAR(4)))) AS t(x);
+GO
+
+SELECT c.name, t.name AS type, c.max_length
+FROM sys.columns c JOIN sys.types t ON c.user_type_id = t.user_type_id
+WHERE c.object_id IN (OBJECT_ID('babel7411_mix_t'), OBJECT_ID('babel7411_mix_u'))
+ORDER BY c.object_id, c.column_id;
+GO
+
+SELECT '[' + m1 + ']', '[' + m2 + ']', '[' + m3 + ']', '[' + m4 + ']', '[' + m5 + ']', '[' + m6 + ']' FROM babel7411_mix_t;
+GO
+
+SELECT '[' + x + ']' FROM babel7411_mix_v ORDER BY 1;
+GO
+
+DROP TABLE babel7411_mix_v;
+GO
+
+DROP TABLE babel7411_mix_u;
+GO
+
+DROP TABLE babel7411_mix_t;
+GO
+
+DROP TABLE babel7411_mix;
+GO
+
+-- DATETIME2, DATETIMEOFFSET and TIME take the largest precision in COALESCE, CASE, UNION and VALUES
+DECLARE @a DATETIME2(2) = '2020-01-01 10:11:12.34', @b DATETIME2(5) = '2020-01-01 10:11:12.34567',
+        @t1 TIME(1) = '10:11:12.3', @t5 TIME(5) = '10:11:12.34567',
+        @o0 DATETIMEOFFSET(0) = '2020-01-01 10:11:12 +05:30', @o3 DATETIMEOFFSET(3) = '2020-01-01 10:11:12.789 +05:30'
+SELECT CASE WHEN 1 = 0 THEN @a ELSE @b END AS c1, CASE WHEN 1 = 0 THEN @t1 ELSE @t5 END AS c2,
+       CASE WHEN 1 = 0 THEN @o0 ELSE @o3 END AS c3, COALESCE(@a, @b) AS c4, COALESCE(NULL, @t1, @t5) AS c5
+INTO babel7411_prec_c;
+SELECT @a AS u1, @t1 AS u2, @o0 AS u3 INTO babel7411_prec_u UNION ALL SELECT @b, @t5, @o3;
+GO
+
+SELECT * INTO babel7411_prec_v FROM (VALUES (CAST('2020-01-01 10:11:12.34' AS DATETIME2(2))), (CAST('2020-01-01 10:11:12.34567' AS DATETIME2(5)))) AS t(x);
+GO
+
+SELECT c.name, t.name AS type, c.max_length, c.precision, c.scale
+FROM sys.columns c JOIN sys.types t ON c.user_type_id = t.user_type_id
+WHERE c.object_id IN (OBJECT_ID('babel7411_prec_c'), OBJECT_ID('babel7411_prec_u'), OBJECT_ID('babel7411_prec_v'))
+ORDER BY c.object_id, c.column_id;
+GO
+
+SELECT * FROM babel7411_prec_c;
+GO
+
+SELECT * FROM babel7411_prec_u ORDER BY 1;
+GO
+
+SELECT * FROM babel7411_prec_v ORDER BY 1;
+GO
+
+DROP TABLE babel7411_prec_v;
+GO
+
+DROP TABLE babel7411_prec_u;
+GO
+
+DROP TABLE babel7411_prec_c;
+GO
+
+-- numeric COALESCE, CASE and UNION take the precision and scale that fit every argument
+DECLARE @d52 DECIMAL(5,2) = NULL, @d104 DECIMAL(10,4) = 1.2345, @i INT = NULL
+SELECT COALESCE(@d52, @d104) AS c1, COALESCE(@i, @d52, 1.5) AS c2, CASE WHEN 1 = 0 THEN @d52 ELSE @d104 END AS c3
+INTO babel7411_num;
+GO
+
+SELECT c.name, t.name AS type, c.max_length, c.precision, c.scale
+FROM sys.columns c JOIN sys.types t ON c.user_type_id = t.user_type_id
+WHERE c.object_id = OBJECT_ID('babel7411_num') ORDER BY c.column_id;
+GO
+
+SELECT * FROM babel7411_num;
+GO
+
+DROP TABLE babel7411_num;
+GO
+
 DROP TABLE babel7411_t14;
 GO
 

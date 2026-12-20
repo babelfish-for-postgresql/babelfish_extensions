@@ -65,9 +65,8 @@ extern func_select_candidate_hook_type func_select_candidate_hook;
 extern coerce_string_literal_hook_type coerce_string_literal_hook;
 extern select_common_type_hook_type select_common_type_hook;
 extern select_common_typmod_hook_type select_common_typmod_hook;
-extern handle_constant_literals_hook_type handle_constant_literals_hook;
 extern set_common_typmod_case_expr_hook_type set_common_typmod_case_expr_hook;
-extern set_common_typmod_coalesce_expr_hook_type set_common_typmod_coalesce_expr_hook;
+extern coerce_coalesce_args_hook_type coerce_coalesce_args_hook;
 extern resolve_unknwon_literal_hook_type resolve_unknwon_literal_hook;
 
 extern bool babelfish_dump_restore;
@@ -2890,6 +2889,50 @@ expr_is_var_max(Node *expr)
 }
 
 /*
+ * SQL Server returns a variable length type when a fixed length string type
+ * is mixed with a variable length one, for example NVARCHAR for NCHAR and
+ * VARCHAR. Returns that type when result_type is CHAR or NCHAR and one of
+ * the expressions has a variable length string type.
+ */
+static Oid
+tsql_variable_length_result_type(List *exprs, Oid result_type)
+{
+	common_utility_plugin *utilptr = common_utility_plugin_ptr;
+	bool		is_nchar = utilptr->is_tsql_nchar_datatype(result_type);
+	ListCell   *lc;
+
+	if (!is_nchar && !utilptr->is_tsql_bpchar_datatype(result_type))
+		return result_type;
+
+	foreach(lc, exprs)
+	{
+		Node	   *expr = (Node *) lfirst(lc);
+		Oid			type;
+		Oid			base_type;
+
+		if (expr_is_null(expr))
+			continue;
+
+		type = exprType(expr);
+		if (!is_tsql_str_const(expr))
+		{
+			base_type = get_immediate_base_type_of_UDT_internal(type);
+			if (OidIsValid(base_type))
+				type = base_type;
+		}
+
+		if (is_tsql_str_const(expr) ||
+			utilptr->is_tsql_varchar_datatype(type) ||
+			utilptr->is_tsql_nvarchar_datatype(type) ||
+			utilptr->is_tsql_sysname_datatype(type))
+			return is_nchar ? utilptr->lookup_tsql_datatype_oid("nvarchar") :
+				get_sys_varcharoid();
+	}
+
+	return result_type;
+}
+
+/*
  * Returns type of expression. If expression is a String literal
  * return its type as sys.VARCHAR
  */
@@ -3129,12 +3172,11 @@ tsql_select_common_type_hook(ParseState *pstate, List *exprs, const char *contex
 }
 
 /*
- * Hook to handle constant string literal inputs for
- * COALESCE function. This function also handles empty and
- * white space string literals.
+ * Handles constant string literal inputs for COALESCE function.
+ * This function also handles empty and white space string literals.
  */
 static Node*
-tsql_handle_constant_literals_hook(ParseState *pstate, Node *e)
+tsql_coerce_coalesce_literal(ParseState *pstate, Node *e)
 {
 	Const	   *con;
 	char	   *val;
@@ -3248,6 +3290,8 @@ select_common_type_setop(ParseState *pstate, List *exprs, Node **which_expr, con
 		}
 	}
 
+	result_type = tsql_variable_length_result_type(exprs, result_type);
+
 	if (which_expr)
 		*which_expr = result_expr;
 	return result_type;
@@ -3270,12 +3314,12 @@ select_common_type_for_isnull(ParseState *pstate, List *exprs)
 	ptype = exprType(pexpr);
 
 	/* Check if first arg (check_expression) is NULL literal */
-	if (IsA(pexpr, Const) && ((Const *) pexpr)->constisnull && ptype == UNKNOWNOID)
+	if (expr_is_null(pexpr))
 	{
 		Node *nexpr = (Node *) lfirst(list_second_cell(exprs));
 		Oid ntype = exprType(nexpr);
 		/* Check if second arg (replace_expression) is NULL literal */
-		if (IsA(nexpr, Const) && ((Const *) nexpr)->constisnull && ntype == UNKNOWNOID)
+		if (expr_is_null(nexpr))
 		{
 			return INT4OID;
 		}
@@ -3356,8 +3400,8 @@ select_common_type_for_coalesce_function(ParseState *pstate, List *exprs)
 		ereport(ERROR,
 				(errcode(ERRCODE_INVALID_PARAMETER_VALUE),
 				 errmsg("At least one of the arguments to COALESCE must be a non-NULL constant")));
-	
-	return commontype;
+
+	return tsql_variable_length_result_type(exprs, commontype);
 }
 
 static bool
@@ -3393,6 +3437,29 @@ tsql_select_common_typmod_hook(ParseState *pstate, List *exprs, Oid common_type)
 
 	if (sql_dialect != SQL_DIALECT_TSQL)
 		return -1;
+
+	/*
+	 * DATETIME2, DATETIMEOFFSET and TIME take the largest precision of the
+	 * expressions. NULL literals are ignored.
+	 */
+	if (utilptr->is_tsql_datetime2_datatype(common_type) ||
+		utilptr->is_tsql_datetimeoffset_datatype(common_type) ||
+		common_type == TIMEOID)
+	{
+		int32		typmod = -1;
+
+		foreach(lc, exprs)
+		{
+			Node	   *expr = (Node *) lfirst(lc);
+
+			if (expr_is_null(expr))
+				continue;
+			if (exprType(expr) != common_type || exprTypmod(expr) < 0)
+				return -1;
+			typmod = Max(typmod, exprTypmod(expr));
+		}
+		return typmod;
+	}
 
 	if (!is_tsql_char_type_with_len(common_type, false) &&
 			 !utilptr->is_tsql_binary_datatype(common_type) &&
@@ -3433,6 +3500,14 @@ tsql_select_common_typmod_hook(ParseState *pstate, List *exprs, Oid common_type)
 			{
 				precision = SMALLMONEY_PRECISION;
 				scale = FIXEDDECIMAL_SCALE;
+			}
+			else if (getBaseType(type) == FLOAT4OID || getBaseType(type) == FLOAT8OID)
+			{
+				/*
+				 * REAL and FLOAT values have no fixed precision and scale, so
+				 * the precision and scale of the result are unknown.
+				 */
+				return -1;
 			}
 			else
 			{
@@ -3567,145 +3642,103 @@ tsql_set_common_typmod_case_expr_hook(ParseState *pstate, List *exprs, CaseExpr 
 }
 
 /*
- * Returns true if the expression is a NULL literal written without a type.
- */
-static bool
-is_tsql_bare_null(Node *expr)
-{
-	return IsA(expr, Const) && ((Const *) expr)->constisnull &&
-		exprType(expr) == UNKNOWNOID;
-}
-
-/*
- * Returns true if the given type is CHAR or NCHAR.
- */
-static bool
-is_tsql_fixed_char_type(Oid type)
-{
-	return (*common_utility_plugin_ptr->is_tsql_bpchar_datatype) (type) ||
-		(*common_utility_plugin_ptr->is_tsql_nchar_datatype) (type);
-}
-
-/*
- * For ISNULL and COALESCE expressions, this function sets the result length
- * and converts every argument to it, so the values are cut or padded to the
+ * For ISNULL and COALESCE expressions, this function converts the arguments
+ * to the result type and length, so the values are cut or padded to the
  * result length.
  *
  * ISNULL takes the length of its first argument, or of its second argument
- * when the first one is a NULL literal. COALESCE takes the longest length of
- * its arguments. When the length is MAX or unknown, the arguments are set to
- * MAX so that constant folding cannot narrow the result to the length of a
- * remaining argument.
+ * when the first one is a NULL literal. COALESCE takes the length that CASE
+ * takes for the same arguments. When the length is MAX or unknown, the
+ * arguments are set to MAX so that constant folding cannot narrow the result
+ * to the length of a remaining argument.
  *
- * exprs are the arguments before they were converted to the common type.
+ * exprs are the arguments before they are converted to the result type.
  */
-static void
-tsql_set_common_typmod_coalesce_expr_hook(ParseState *pstate, List *exprs, CoalesceExpr *newc)
+static List *
+tsql_coerce_coalesce_args_hook(ParseState *pstate, List *exprs, CoalesceExpr *newc)
 {
 	Oid			type = newc->coalescetype;
-	int32		typmod;
+	int32		typmod = -1;
 	List	   *newargs = NIL;
 	ListCell   *lc;
 
 	/* user defined types keep their own length handling */
-	if (OidIsValid(get_immediate_base_type_of_UDT_internal(type)))
-		return;
+	bool		set_length = !OidIsValid(get_immediate_base_type_of_UDT_internal(type));
 
-	if (newc->tsql_is_null)
+	if (set_length && newc->tsql_is_null)
 	{
-		Node	   *arg;
+		Node	   *arg = linitial(exprs);
 
-		if (list_length(exprs) != 2)
-			return;
-
-		arg = is_tsql_bare_null(linitial(exprs)) ? lsecond(exprs) : linitial(exprs);
-		if (is_tsql_bare_null(arg))
-			return;
+		if (expr_is_null(arg) && list_length(exprs) == 2)
+			arg = lsecond(exprs);
 
 		/* numeric keeps the precision and scale of the argument */
-		if (getBaseType(type) == NUMERICOID)
+		if (expr_is_null(arg))
+			typmod = -1;
+		else if (getBaseType(type) == NUMERICOID)
 			typmod = exprTypmod(arg);
 		else
 			typmod = select_common_typmod(pstate, list_make1(arg), type);
 	}
-	else
+	else if (set_length)
 	{
 		List	   *typedexprs = NIL;
 
-		/* numeric results are handled by resolve_numeric_typmod_from_exp */
-		if (getBaseType(type) == NUMERICOID)
-			return;
-
 		foreach(lc, exprs)
 		{
-			Node	   *arg = (Node *) lfirst(lc);
-
-			if (is_tsql_bare_null(arg))
-				continue;
-
-			/*
-			 * A CHAR or NCHAR result mixed with variable length arguments
-			 * keeps the current behavior. SQL Server returns a variable
-			 * length type in this case, so converting the arguments to the
-			 * fixed length type would pad values with spaces.
-			 */
-			if (is_tsql_fixed_char_type(type) && !is_tsql_str_const(arg) &&
-				!is_tsql_fixed_char_type(getBaseType(exprType(arg))))
-				return;
-
-			typedexprs = lappend(typedexprs, arg);
+			if (!expr_is_null(lfirst(lc)))
+				typedexprs = lappend(typedexprs, lfirst(lc));
 		}
 
-		if (typedexprs == NIL)
-			return;
+		if (typedexprs != NIL)
+			typmod = select_common_typmod(pstate, typedexprs, type);
+	}
 
-		typmod = select_common_typmod(pstate, typedexprs, type);
+	foreach(lc, exprs)
+	{
+		Node	   *e = (Node *) lfirst(lc);
+		Node	   *newe;
 
 		/*
-		 * Types with a precision, such as DATETIME2 and TIME, take the
-		 * largest precision of the arguments.
+		 * T-SQL treats constant string literals as VARCHAR. Hence, coercing
+		 * into VARCHAR before coercing it to the common type.
 		 */
-		if (typmod < 0 &&
-			!is_tsql_datatype_with_max_scale_expr_allowed(getBaseType(type)))
+		if (!newc->tsql_is_null)
+			e = tsql_coerce_coalesce_literal(pstate, e);
+
+		newe = coerce_to_common_type(pstate, e, type, "COALESCE");
+
+		/*
+		 * If we get a RelabelType node, we would need to adjust its typmod as
+		 * coerce_to_common_type function does not do length-coercion. This is
+		 * required when coercing a domain to its base type and since domains
+		 * are allowed to have typmod in TSQL mode, we should preserve the
+		 * typmod in this case.
+		 */
+		if (IsA(newe, RelabelType) && exprTypmod(newe) != exprTypmod(e))
+			((RelabelType *) newe)->resulttypmod = exprTypmod(e);
+
+		if (set_length && typmod >= 0 && exprTypmod(newe) != typmod)
 		{
-			foreach(lc, typedexprs)
-			{
-				Node	   *arg = (Node *) lfirst(lc);
+			Node	   *lengthe = coerce_to_target_type(pstate, newe, type,
+														type, typmod,
+														COERCION_EXPLICIT,
+														COERCE_IMPLICIT_CAST,
+														-1);
 
-				if (exprType(arg) != type || exprTypmod(arg) < 0)
-				{
-					typmod = -1;
-					break;
-				}
-				typmod = Max(typmod, exprTypmod(arg));
-			}
+			if (lengthe)
+				newe = lengthe;
 		}
-	}
-
-	foreach(lc, newc->args)
-	{
-		Node	   *arg = (Node *) lfirst(lc);
-
-		if (typmod >= 0 && exprTypmod(arg) != typmod)
-		{
-			Node	   *newarg = coerce_to_target_type(pstate, arg, exprType(arg),
-													   type, typmod,
-													   COERCION_EXPLICIT,
-													   COERCE_IMPLICIT_CAST,
-													   -1);
-
-			if (newarg)
-				arg = newarg;
-		}
-		else if (typmod < 0 && exprTypmod(arg) >= 0 &&
+		else if (set_length && typmod < 0 && exprTypmod(newe) >= 0 &&
 				 is_tsql_datatype_with_max_scale_expr_allowed(getBaseType(type)))
-			arg = (Node *) makeRelabelType((Expr *) arg, exprType(arg), -1,
-										   exprCollation(arg),
-										   COERCE_IMPLICIT_CAST);
+			newe = (Node *) makeRelabelType((Expr *) newe, type, -1,
+											exprCollation(newe),
+											COERCE_IMPLICIT_CAST);
 
-		newargs = lappend(newargs, arg);
+		newargs = lappend(newargs, newe);
 	}
-	newc->args = newargs;
+
+	return newargs;
 }
 
 Datum
@@ -3727,9 +3760,8 @@ init_tsql_datatype_precedence_hash_tab(PG_FUNCTION_ARGS)
 	coerce_string_literal_hook = tsql_coerce_string_literal_hook;
 	select_common_type_hook = tsql_select_common_type_hook;
 	select_common_typmod_hook = tsql_select_common_typmod_hook;
-	handle_constant_literals_hook = tsql_handle_constant_literals_hook;
 	set_common_typmod_case_expr_hook = tsql_set_common_typmod_case_expr_hook;
-	set_common_typmod_coalesce_expr_hook = tsql_set_common_typmod_coalesce_expr_hook;
+	coerce_coalesce_args_hook = tsql_coerce_coalesce_args_hook;
 	resolve_unknwon_literal_hook = tsql_resolve_unknwon_literal_hook;
 
 	if (!OidIsValid(sys_nspoid))
