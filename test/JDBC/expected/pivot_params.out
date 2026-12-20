@@ -331,6 +331,36 @@ GO
 
 ~~ERROR (Message: Incorrect syntax near '@x'.)~~
 
+-- variable with a schema-qualified source table, in dbo and in a user schema
+CREATE SCHEMA pivot_param_sch;
+GO
+CREATE TABLE pivot_param_sch.t (k INT, yr INT, sales INT);
+INSERT INTO pivot_param_sch.t VALUES (1, 2023, 10), (1, 2024, 20), (2, 2023, 30);
+GO
+~~ROW COUNT: 3~~
+
+DECLARE @v INT = 15;
+SELECT * FROM (SELECT k, yr, sales FROM pivot_param_sch.t WHERE sales > @v) AS s PIVOT (SUM(sales) FOR yr IN ([2023], [2024])) AS p ORDER BY k;
+GO
+~~START~~
+int#!#int#!#int
+1#!#<NULL>#!#20
+2#!#30#!#<NULL>
+~~END~~
+
+DECLARE @v INT = 100;
+SELECT product, [2023], [2024] FROM (SELECT product, yr, sales FROM dbo.pivot_param_sales WHERE sales >= @v) AS s PIVOT (SUM(sales) FOR yr IN ([2023], [2024])) AS p ORDER BY product;
+GO
+~~START~~
+varchar#!#int#!#int
+Apple#!#100#!#120
+Orange#!#150#!#130
+~~END~~
+
+DROP TABLE pivot_param_sch.t;
+GO
+DROP SCHEMA pivot_param_sch;
+GO
 DROP FUNCTION pivot_param_itvf;
 GO
 DROP FUNCTION pivot_param_mstvf;

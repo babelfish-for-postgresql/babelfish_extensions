@@ -135,6 +135,22 @@ SELECT [2023], [2024] FROM (SELECT yr, sales FROM pivot_param_sales) AS s PIVOT 
 GO
 EXEC sp_executesql N'SELECT [2023], [2024] FROM (SELECT yr, sales FROM pivot_param_sales) AS s PIVOT (MAX(@x) FOR yr IN ([2023], [2024])) AS p', N'@x VARCHAR(10)', @x = 'a';
 GO
+-- variable with a schema-qualified source table, in dbo and in a user schema
+CREATE SCHEMA pivot_param_sch;
+GO
+CREATE TABLE pivot_param_sch.t (k INT, yr INT, sales INT);
+INSERT INTO pivot_param_sch.t VALUES (1, 2023, 10), (1, 2024, 20), (2, 2023, 30);
+GO
+DECLARE @v INT = 15;
+SELECT * FROM (SELECT k, yr, sales FROM pivot_param_sch.t WHERE sales > @v) AS s PIVOT (SUM(sales) FOR yr IN ([2023], [2024])) AS p ORDER BY k;
+GO
+DECLARE @v INT = 100;
+SELECT product, [2023], [2024] FROM (SELECT product, yr, sales FROM dbo.pivot_param_sales WHERE sales >= @v) AS s PIVOT (SUM(sales) FOR yr IN ([2023], [2024])) AS p ORDER BY product;
+GO
+DROP TABLE pivot_param_sch.t;
+GO
+DROP SCHEMA pivot_param_sch;
+GO
 DROP FUNCTION pivot_param_itvf;
 GO
 DROP FUNCTION pivot_param_mstvf;

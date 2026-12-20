@@ -5359,14 +5359,23 @@ bbf_pivot(PG_FUNCTION_ARGS)
 		ereport(ERROR,
 				(errcode(ERRCODE_FEATURE_NOT_SUPPORTED),
 				 errmsg("materialize mode required, but it is not allowed in this context")));
-	
+
+	/*
+	 * The function is not strict, because a NULL variable must still reach
+	 * the source query, so the pivot metadata has to be checked here.
+	 */
+	if (PG_ARGISNULL(0) || PG_ARGISNULL(1) || PG_ARGISNULL(2))
+		ereport(ERROR,
+				(errcode(ERRCODE_CHECK_VIOLATION),
+				 errmsg("Babelfish PIVOT is not properly initialized.")));
+
 	src_sql_string = text_to_cstring(PG_GETARG_TEXT_PP(0));
 	cat_sql_string = text_to_cstring(PG_GETARG_TEXT_PP(1));
 	funcName = text_to_cstring(PG_GETARG_TEXT_PP(2));
 
 	/* check if babelfish pivot metadata is complete */
-	if (src_sql_string == NULL || cat_sql_string == NULL || funcName == NULL 
-		|| strlen(src_sql_string) == 0 || strlen(src_sql_string) == 0 || strlen(funcName) == 0)
+	if (strlen(src_sql_string) == 0 || strlen(cat_sql_string) == 0 ||
+		strlen(funcName) == 0)
 	{
 		ereport(ERROR,
 			(errcode(ERRCODE_CHECK_VIOLATION),
