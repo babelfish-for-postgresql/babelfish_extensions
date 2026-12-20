@@ -10734,23 +10734,18 @@ LANGUAGE plpgsql
 IMMUTABLE;
 
 -- convertion to varchar
+-- The CONVERT(..., [N][VAR]CHAR) entry points are implemented in C
+-- (runtime/conv_helpers.c).  Money and plain casts are done there; style
+-- dependent date/time/float/binary formatting is passed on to the PL/pgSQL
+-- sys.babelfish_conv_to_varchar(TEXT, ANYELEMENT, NUMERIC, BOOLEAN) below.
 CREATE OR REPLACE FUNCTION sys.babelfish_conv_helper_to_varchar(IN typename TEXT,
                                                         IN arg TEXT,
                                                         IN try BOOL,
                                                         IN p_style NUMERIC DEFAULT -1,
                                                         IN p_style_specified BOOLEAN DEFAULT FALSE)
 RETURNS sys.VARCHAR
-AS
-$BODY$
-BEGIN
-	IF try THEN
-	    RETURN sys.babelfish_try_conv_to_varchar(typename, arg, p_style);
-    ELSE
-	    RETURN sys.babelfish_conv_to_varchar(typename, arg, p_style);
-    END IF;
-END;
-$BODY$
-LANGUAGE plpgsql
+AS 'babelfishpg_tsql', 'babelfish_conv_helper_to_varchar_text'
+LANGUAGE C
 STABLE;
 
 CREATE OR REPLACE FUNCTION sys.babelfish_conv_helper_to_varchar(IN typename TEXT,
@@ -10759,30 +10754,16 @@ CREATE OR REPLACE FUNCTION sys.babelfish_conv_helper_to_varchar(IN typename TEXT
                                                         IN p_style NUMERIC DEFAULT -1,
                                                         IN p_style_specified BOOLEAN DEFAULT FALSE)
 RETURNS sys.VARCHAR
-AS
-$BODY$
-BEGIN
-	IF try THEN
-	    RETURN sys.babelfish_try_conv_to_varchar(typename, arg, p_style, p_style_specified);
-    ELSE
-	    RETURN sys.babelfish_conv_to_varchar(typename, arg, p_style,  p_style_specified);
-    END IF;
-END;
-$BODY$
-LANGUAGE plpgsql
+AS 'babelfishpg_tsql', 'babelfish_conv_helper_to_varchar'
+LANGUAGE C
 STABLE;
 
 CREATE OR REPLACE FUNCTION sys.babelfish_conv_to_varchar(IN typename TEXT,
 														IN arg TEXT,
 														IN p_style NUMERIC DEFAULT -1)
 RETURNS sys.VARCHAR
-AS
-$BODY$
-BEGIN
-    RETURN CAST(arg AS sys.VARCHAR);
-END;
-$BODY$
-LANGUAGE plpgsql
+AS 'babelfishpg_tsql', 'babelfish_conv_to_varchar_text'
+LANGUAGE C
 STABLE;
 
 CREATE OR REPLACE FUNCTION sys.babelfish_conv_to_varchar(IN typename TEXT,
@@ -10936,66 +10917,8 @@ CREATE OR REPLACE FUNCTION sys.babelfish_conv_money_to_string(IN p_datatype TEXT
 														IN p_moneyval NUMERIC,
 														IN p_style NUMERIC DEFAULT 0)
 RETURNS TEXT
-AS
-$BODY$
-DECLARE
-    v_style SMALLINT;
-	v_format VARCHAR COLLATE "C";
-	v_moneyval NUMERIC(19,4) := p_moneyval::NUMERIC(19,4);
-	v_moneysign NUMERIC(19,4) := sign(v_moneyval);
-	v_moneyabs NUMERIC(19,4) := abs(v_moneyval);
-	v_digits SMALLINT;
-	v_integral_digits SMALLINT;
-	v_decimal_digits SMALLINT;
-	v_result TEXT;
-    v_varchar_length TEXT;
-    v_default_format VARCHAR COLLATE "C" = '999,999,999,999,990.99';
-BEGIN
-    v_style := floor(p_style)::SMALLINT;
-    v_digits := length(v_moneyabs::TEXT);
-    v_decimal_digits := scale(v_moneyabs);
-
-    IF (scale(p_style) > 0) THEN
-        RAISE USING MESSAGE := pg_catalog.format('Argument data type numeric is invalid for argument 3 of convert function.'),
-                    DETAIL := 'Use of incorrect "style" parameter value during conversion process.',
-                    HINT := 'Change "style" parameter to the proper value and try again.';
-    END IF;
-
-    IF (v_decimal_digits > 0) THEN
-        v_integral_digits := v_digits - v_decimal_digits - 1;
-    ELSE
-        v_integral_digits := v_digits;
-    END IF;
-
-    IF (v_style = 0) THEN
-        v_format := (pow(10, v_integral_digits) - 10)::TEXT || 'D99';
-        v_result := pg_catalog.btrim(to_char(v_moneyval, v_format));
-    ELSIF (v_style = 2 OR v_style = 126) THEN
-        v_format := (pow(10, v_integral_digits) - 10)::TEXT || 'D9999';
-        v_result := pg_catalog.btrim(to_char(v_moneyval, v_format));
-    ELSE
-        v_result := pg_catalog.btrim(to_char(v_moneyval, v_default_format));
-    END IF;
-
-    IF (v_moneysign = -1 AND pg_catalog.left(ltrim(v_result), 1) COLLATE "C" != '-' COLLATE "C") THEN
-        v_result := '-' || pg_catalog.ltrim(v_result);
-    ELSIF (v_moneysign != -1 AND pg_catalog.left(ltrim(v_result), 1) COLLATE "C" = '-' COLLATE "C") THEN
-        v_result := pg_catalog.ltrim(v_result, '-');
-    END IF;
-
-    IF (pg_catalog.lower(p_datatype) LIKE '%varchar%(%' OR pg_catalog.lower(p_datatype) LIKE '%char%(%') THEN
-        v_varchar_length := substring(p_datatype COLLATE "C" FROM '\(([0-9]+|MAX)\)'::TEXT);
-        IF (v_varchar_length IS NOT NULL AND v_varchar_length <> 'MAX' AND char_length(v_result) > v_varchar_length::SMALLINT) THEN
-            RAISE USING MESSAGE := pg_catalog.format('There is insufficient result space to convert a money value to varchar.'),
-                        DETAIL := 'The converted money value exceeds the specified varchar length.',
-                        HINT := 'Use a larger varchar size or a different conversion style.';
-        END IF;
-    END IF;
-
-    RETURN v_result;
-END;
-$BODY$
-LANGUAGE plpgsql
+AS 'babelfishpg_tsql', 'babelfish_conv_money_to_string'
+LANGUAGE C
 STABLE
 RETURNS NULL ON NULL INPUT;
 

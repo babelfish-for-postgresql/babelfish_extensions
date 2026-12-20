@@ -1,0 +1,69 @@
+-- psql
+-- Both casts use one C function after the upgrade.
+SELECT p.proname, pg_catalog.pg_get_function_identity_arguments(p.oid) AS args, p.prorettype::regtype AS rettype,
+    l.lanname, p.prosrc, p.provolatile, p.proisstrict, p.proparallel
+FROM pg_catalog.pg_proc p
+JOIN pg_catalog.pg_language l ON l.oid = p.prolang
+WHERE p.pronamespace = 'sys'::regnamespace
+    AND p.proname IN ('bit2datetime', 'bit2smalldatetime')
+ORDER BY p.proname;
+GO
+
+-- tsql
+-- bit to datetime and smalldatetime: 1900-01-01 for 0, the next day for 1, NULL for NULL
+SELECT id, b, CAST(b AS DATETIME) AS b_datetime, CAST(b AS SMALLDATETIME) AS b_smalldatetime,
+    CONVERT(DATETIME, b) AS b_convert
+FROM bit_datetime_casts_t
+ORDER BY id
+GO
+
+SELECT CAST(CAST(0 AS BIT) AS DATETIME) AS d0, CAST(CAST(1 AS BIT) AS DATETIME) AS d1,
+    CAST(CAST(5 AS BIT) AS SMALLDATETIME) AS s5, CAST(CAST(NULL AS BIT) AS DATETIME) AS dnull
+GO
+
+-- implicit casts: variables, INSERT ... SELECT and UPDATE
+DECLARE @b BIT = 1
+DECLARE @dt DATETIME = @b
+DECLARE @sdt SMALLDATETIME
+SET @sdt = @b
+SELECT @dt AS dt, @sdt AS sdt
+GO
+
+INSERT INTO bit_datetime_casts_i (id, dt, sdt)
+SELECT id, b, b FROM bit_datetime_casts_t
+GO
+
+UPDATE bit_datetime_casts_i SET dt = CAST(0 AS BIT), sdt = CAST(1 AS BIT) WHERE id = 3
+GO
+
+SELECT id, dt, sdt FROM bit_datetime_casts_i ORDER BY id
+GO
+
+-- column defaults created on the base version
+INSERT INTO bit_datetime_casts_i (id) VALUES (100)
+GO
+
+SELECT id, dt, sdt FROM bit_datetime_casts_i WHERE id = 100
+GO
+
+DELETE FROM bit_datetime_casts_i
+GO
+
+-- objects created on the base version: view, computed columns and function
+SELECT * FROM bit_datetime_casts_v ORDER BY id
+GO
+
+SELECT b, b_datetime, b_smalldatetime FROM bit_datetime_casts_cc ORDER BY b
+GO
+
+INSERT INTO bit_datetime_casts_cc (b) VALUES (0), (NULL)
+GO
+
+SELECT b, b_datetime, b_smalldatetime FROM bit_datetime_casts_cc ORDER BY b
+GO
+
+DELETE FROM bit_datetime_casts_cc WHERE b = 0 OR b IS NULL
+GO
+
+SELECT dbo.bit_datetime_casts_f(1) AS f1, dbo.bit_datetime_casts_f(0) AS f0, dbo.bit_datetime_casts_f(NULL) AS fnull
+GO

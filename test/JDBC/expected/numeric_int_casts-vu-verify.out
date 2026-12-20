@@ -1,0 +1,421 @@
+-- psql
+-- The cast functions are C functions after the upgrade.
+SELECT p.proname, pg_catalog.pg_get_function_identity_arguments(p.oid) AS args, p.prorettype::regtype AS rettype,
+    l.lanname, p.prosrc, p.provolatile, p.proisstrict, p.proparallel
+FROM pg_catalog.pg_proc p
+JOIN pg_catalog.pg_language l ON l.oid = p.prolang
+WHERE p.pronamespace = 'sys'::regnamespace
+    AND p.proname IN ('_trunc_numeric_to_int2', '_trunc_numeric_to_int4', '_trunc_numeric_to_int8')
+ORDER BY p.proname;
+GO
+~~START~~
+name#!#text#!#regtype#!#name#!#text#!#char#!#bool#!#char
+_trunc_numeric_to_int2#!#arg numeric#!#smallint#!#c#!#numeric_trunc_int2#!#s#!#t#!#u
+_trunc_numeric_to_int4#!#arg numeric#!#integer#!#c#!#numeric_trunc_int4#!#s#!#t#!#u
+_trunc_numeric_to_int8#!#arg numeric#!#bigint#!#c#!#numeric_trunc_int8#!#s#!#t#!#u
+~~END~~
+
+
+-- tsql
+-- numeric and decimal to smallint, int and bigint truncate towards zero; NULL in the last row
+SELECT id, n, CAST(n AS SMALLINT) AS n_smallint, CAST(n AS INT) AS n_int, CAST(n AS BIGINT) AS n_bigint,
+    d, CAST(d AS INT) AS d_int, CONVERT(BIGINT, d) AS d_bigint
+FROM numeric_int_casts_t
+WHERE id IN (1, 2, 3, 4, 11)
+ORDER BY id
+GO
+~~START~~
+int#!#numeric#!#smallint#!#int#!#bigint#!#numeric#!#int#!#bigint
+1#!#12.9000000000#!#12#!#12#!#12#!#12.900#!#12#!#12
+2#!#-12.9000000000#!#-12#!#-12#!#-12#!#-12.900#!#-12#!#-12
+3#!#0.5000000000#!#0#!#0#!#0#!#0.500#!#0#!#0
+4#!#-0.5000000000#!#0#!#0#!#0#!#-0.500#!#0#!#0
+11#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+~~END~~
+
+
+-- boundaries of smallint, int and bigint: the fraction is dropped before the range check
+EXEC numeric_int_casts_p 32767.9999999999
+GO
+~~START~~
+varchar#!#bigint#!#int#!#varchar
+smallint#!#32767#!#<NULL>#!#<NULL>
+int#!#32767#!#<NULL>#!#<NULL>
+bigint#!#32767#!#<NULL>#!#<NULL>
+~~END~~
+
+
+EXEC numeric_int_casts_p 32768
+GO
+~~START~~
+varchar#!#bigint#!#int#!#varchar
+smallint#!#<NULL>#!#220#!#smallint out of range
+int#!#32768#!#<NULL>#!#<NULL>
+bigint#!#32768#!#<NULL>#!#<NULL>
+~~END~~
+
+
+EXEC numeric_int_casts_p -32768.9999999999
+GO
+~~START~~
+varchar#!#bigint#!#int#!#varchar
+smallint#!#-32768#!#<NULL>#!#<NULL>
+int#!#-32768#!#<NULL>#!#<NULL>
+bigint#!#-32768#!#<NULL>#!#<NULL>
+~~END~~
+
+
+EXEC numeric_int_casts_p -32769
+GO
+~~START~~
+varchar#!#bigint#!#int#!#varchar
+smallint#!#<NULL>#!#220#!#smallint out of range
+int#!#-32769#!#<NULL>#!#<NULL>
+bigint#!#-32769#!#<NULL>#!#<NULL>
+~~END~~
+
+
+EXEC numeric_int_casts_p 2147483647.9999999999
+GO
+~~START~~
+varchar#!#bigint#!#int#!#varchar
+smallint#!#<NULL>#!#220#!#smallint out of range
+int#!#2147483647#!#<NULL>#!#<NULL>
+bigint#!#2147483647#!#<NULL>#!#<NULL>
+~~END~~
+
+
+EXEC numeric_int_casts_p 2147483648
+GO
+~~START~~
+varchar#!#bigint#!#int#!#varchar
+smallint#!#<NULL>#!#220#!#smallint out of range
+int#!#<NULL>#!#8115#!#integer out of range
+bigint#!#2147483648#!#<NULL>#!#<NULL>
+~~END~~
+
+
+EXEC numeric_int_casts_p -2147483648.9999999999
+GO
+~~START~~
+varchar#!#bigint#!#int#!#varchar
+smallint#!#<NULL>#!#220#!#smallint out of range
+int#!#-2147483648#!#<NULL>#!#<NULL>
+bigint#!#-2147483648#!#<NULL>#!#<NULL>
+~~END~~
+
+
+EXEC numeric_int_casts_p -2147483649
+GO
+~~START~~
+varchar#!#bigint#!#int#!#varchar
+smallint#!#<NULL>#!#220#!#smallint out of range
+int#!#<NULL>#!#8115#!#integer out of range
+bigint#!#-2147483649#!#<NULL>#!#<NULL>
+~~END~~
+
+
+EXEC numeric_int_casts_p 9223372036854775807.9999999999
+GO
+~~START~~
+varchar#!#bigint#!#int#!#varchar
+smallint#!#<NULL>#!#220#!#smallint out of range
+int#!#<NULL>#!#8115#!#integer out of range
+bigint#!#9223372036854775807#!#<NULL>#!#<NULL>
+~~END~~
+
+
+EXEC numeric_int_casts_p 9223372036854775808
+GO
+~~START~~
+varchar#!#bigint#!#int#!#varchar
+smallint#!#<NULL>#!#220#!#smallint out of range
+int#!#<NULL>#!#8115#!#integer out of range
+bigint#!#<NULL>#!#8115#!#bigint out of range
+~~END~~
+
+
+EXEC numeric_int_casts_p -9223372036854775808.9999999999
+GO
+~~START~~
+varchar#!#bigint#!#int#!#varchar
+smallint#!#<NULL>#!#220#!#smallint out of range
+int#!#<NULL>#!#8115#!#integer out of range
+bigint#!#-9223372036854775808#!#<NULL>#!#<NULL>
+~~END~~
+
+
+EXEC numeric_int_casts_p -9223372036854775809
+GO
+~~START~~
+varchar#!#bigint#!#int#!#varchar
+smallint#!#<NULL>#!#220#!#smallint out of range
+int#!#<NULL>#!#8115#!#integer out of range
+bigint#!#<NULL>#!#8115#!#bigint out of range
+~~END~~
+
+
+EXEC numeric_int_casts_p 0.9999999999
+GO
+~~START~~
+varchar#!#bigint#!#int#!#varchar
+smallint#!#0#!#<NULL>#!#<NULL>
+int#!#0#!#<NULL>#!#<NULL>
+bigint#!#0#!#<NULL>#!#<NULL>
+~~END~~
+
+
+EXEC numeric_int_casts_p NULL
+GO
+~~START~~
+varchar#!#bigint#!#int#!#varchar
+smallint#!#<NULL>#!#<NULL>#!#<NULL>
+int#!#<NULL>#!#<NULL>#!#<NULL>
+bigint#!#<NULL>#!#<NULL>#!#<NULL>
+~~END~~
+
+
+-- overflow with constant arguments, outside and inside TRY/CATCH
+SELECT CAST(CAST(32768 AS NUMERIC(10, 2)) AS SMALLINT)
+GO
+~~START~~
+smallint
+~~ERROR (Code: 220)~~
+
+~~ERROR (Message: smallint out of range)~~
+
+
+SELECT CAST(2147483648.5 AS INT)
+GO
+~~START~~
+int
+~~ERROR (Code: 8115)~~
+
+~~ERROR (Message: integer out of range)~~
+
+
+SELECT CAST(CAST(9223372036854775808 AS NUMERIC(20, 0)) AS BIGINT)
+GO
+~~START~~
+bigint
+~~ERROR (Code: 8115)~~
+
+~~ERROR (Message: bigint out of range)~~
+
+
+BEGIN TRY
+    SELECT CAST(CAST(-32769 AS NUMERIC(10, 2)) AS SMALLINT)
+END TRY
+BEGIN CATCH
+    SELECT ERROR_NUMBER() AS error_number, ERROR_MESSAGE() AS error_message
+END CATCH
+GO
+~~START~~
+smallint
+~~END~~
+
+~~START~~
+int#!#nvarchar
+220#!#smallint out of range
+~~END~~
+
+
+BEGIN TRY
+    SELECT CAST(-2147483649.5 AS INT)
+END TRY
+BEGIN CATCH
+    SELECT ERROR_NUMBER() AS error_number, ERROR_MESSAGE() AS error_message
+END CATCH
+GO
+~~START~~
+int
+~~END~~
+
+~~START~~
+int#!#nvarchar
+8115#!#integer out of range
+~~END~~
+
+
+-- transaction state after an overflow with a constant argument
+BEGIN TRANSACTION
+GO
+
+BEGIN TRY
+    SELECT CAST(2147483648.5 AS INT)
+END TRY
+BEGIN CATCH
+    SELECT ERROR_NUMBER() AS error_number, XACT_STATE() AS xact_state, @@TRANCOUNT AS trancount
+END CATCH
+GO
+~~START~~
+int
+~~END~~
+
+~~START~~
+int#!#smallint#!#int
+8115#!#1#!#1
+~~END~~
+
+
+IF @@TRANCOUNT > 0
+    ROLLBACK TRANSACTION
+GO
+
+-- overflow over a column
+SELECT CAST(n AS SMALLINT) FROM numeric_int_casts_t WHERE id = 5
+GO
+~~START~~
+smallint
+32767
+~~END~~
+
+
+SELECT CAST(n AS SMALLINT) FROM numeric_int_casts_t WHERE id = 7
+GO
+~~START~~
+smallint
+~~ERROR (Code: 220)~~
+
+~~ERROR (Message: smallint out of range)~~
+
+
+SELECT CAST(n AS INT) FROM numeric_int_casts_t WHERE id = 9
+GO
+~~START~~
+int
+~~ERROR (Code: 8115)~~
+
+~~ERROR (Message: integer out of range)~~
+
+
+SELECT CAST(n AS BIGINT) FROM numeric_int_casts_t WHERE id = 12
+GO
+~~START~~
+bigint
+~~ERROR (Code: 8115)~~
+
+~~ERROR (Message: bigint out of range)~~
+
+
+SELECT id, CAST(n AS SMALLINT) AS n_smallint FROM numeric_int_casts_t WHERE id IN (5, 6) ORDER BY id
+GO
+~~START~~
+int#!#smallint
+5#!#32767
+6#!#-32768
+~~END~~
+
+
+SELECT id, CAST(n AS INT) AS n_int FROM numeric_int_casts_t WHERE id IN (7, 8) ORDER BY id
+GO
+~~START~~
+int#!#int
+7#!#2147483647
+8#!#-2147483648
+~~END~~
+
+
+SELECT id, CAST(n AS BIGINT) AS n_bigint FROM numeric_int_casts_t WHERE id IN (9, 10) ORDER BY id
+GO
+~~START~~
+int#!#bigint
+9#!#9223372036854775807
+10#!#-9223372036854775808
+~~END~~
+
+
+-- implicit casts: variables, INSERT ... SELECT and UPDATE
+DECLARE @si SMALLINT = CAST(12.9 AS NUMERIC(5, 1))
+DECLARE @i INT
+DECLARE @bi BIGINT
+DECLARE @n NUMERIC(20, 5) = -99999.99999
+SET @i = @n
+SELECT @bi = n FROM numeric_int_casts_t WHERE id = 10
+SELECT @si AS si, @i AS i, @bi AS bi
+GO
+~~START~~
+smallint#!#int#!#bigint
+12#!#-99999#!#-9223372036854775808
+~~END~~
+
+
+INSERT INTO numeric_int_casts_i (id, si, i, bi)
+SELECT id, d, d, n FROM numeric_int_casts_t WHERE id IN (1, 2, 4, 11)
+GO
+~~ROW COUNT: 4~~
+
+
+UPDATE numeric_int_casts_i SET i = CAST(-0.9 AS NUMERIC(5, 1)) WHERE id = 1
+GO
+~~ROW COUNT: 1~~
+
+
+SELECT id, si, i, bi FROM numeric_int_casts_i ORDER BY id
+GO
+~~START~~
+int#!#smallint#!#int#!#bigint
+1#!#12#!#0#!#12
+2#!#-12#!#-12#!#-12
+4#!#0#!#0#!#0
+11#!#<NULL>#!#<NULL>#!#<NULL>
+~~END~~
+
+
+INSERT INTO numeric_int_casts_i (id, si)
+SELECT id, n FROM numeric_int_casts_t WHERE id = 7
+GO
+~~ERROR (Code: 220)~~
+
+~~ERROR (Message: smallint out of range)~~
+
+
+-- column defaults created on the base version
+INSERT INTO numeric_int_casts_i (id) VALUES (100)
+GO
+~~ROW COUNT: 1~~
+
+
+SELECT id, si, i, bi FROM numeric_int_casts_i WHERE id = 100
+GO
+~~START~~
+int#!#smallint#!#int#!#bigint
+100#!#12#!#-12#!#0
+~~END~~
+
+
+DELETE FROM numeric_int_casts_i
+GO
+~~ROW COUNT: 5~~
+
+
+-- objects created on the base version: view and function
+SELECT * FROM numeric_int_casts_v ORDER BY id
+GO
+~~START~~
+int#!#smallint#!#int#!#bigint#!#int
+1#!#12#!#12#!#12#!#12
+2#!#-12#!#-12#!#-12#!#-12
+3#!#0#!#0#!#0#!#0
+4#!#0#!#0#!#0#!#0
+11#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+~~END~~
+
+
+SELECT dbo.numeric_int_casts_f(12.99999) AS f1, dbo.numeric_int_casts_f(-12.99999) AS f2,
+    dbo.numeric_int_casts_f(NULL) AS fnull
+GO
+~~START~~
+int#!#int#!#int
+12#!#-12#!#<NULL>
+~~END~~
+
+
+SELECT dbo.numeric_int_casts_f(2147483648)
+GO
+~~START~~
+int
+~~ERROR (Code: 8115)~~
+
+~~ERROR (Message: integer out of range)~~
+

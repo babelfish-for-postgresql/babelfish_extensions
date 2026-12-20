@@ -1,0 +1,171 @@
+-- psql
+-- The cast functions are C functions after the upgrade.
+SELECT p.proname, pg_catalog.pg_get_function_identity_arguments(p.oid) AS args, p.prorettype::regtype AS rettype,
+    l.lanname, p.prosrc, p.provolatile, p.proisstrict, p.proparallel
+FROM pg_catalog.pg_proc p
+JOIN pg_catalog.pg_language l ON l.oid = p.prolang
+WHERE p.pronamespace = 'sys'::regnamespace
+    AND p.proname IN ('_trunc_numeric_to_int2', '_trunc_numeric_to_int4', '_trunc_numeric_to_int8')
+ORDER BY p.proname;
+GO
+
+-- tsql
+-- numeric and decimal to smallint, int and bigint truncate towards zero; NULL in the last row
+SELECT id, n, CAST(n AS SMALLINT) AS n_smallint, CAST(n AS INT) AS n_int, CAST(n AS BIGINT) AS n_bigint,
+    d, CAST(d AS INT) AS d_int, CONVERT(BIGINT, d) AS d_bigint
+FROM numeric_int_casts_t
+WHERE id IN (1, 2, 3, 4, 11)
+ORDER BY id
+GO
+
+-- boundaries of smallint, int and bigint: the fraction is dropped before the range check
+EXEC numeric_int_casts_p 32767.9999999999
+GO
+
+EXEC numeric_int_casts_p 32768
+GO
+
+EXEC numeric_int_casts_p -32768.9999999999
+GO
+
+EXEC numeric_int_casts_p -32769
+GO
+
+EXEC numeric_int_casts_p 2147483647.9999999999
+GO
+
+EXEC numeric_int_casts_p 2147483648
+GO
+
+EXEC numeric_int_casts_p -2147483648.9999999999
+GO
+
+EXEC numeric_int_casts_p -2147483649
+GO
+
+EXEC numeric_int_casts_p 9223372036854775807.9999999999
+GO
+
+EXEC numeric_int_casts_p 9223372036854775808
+GO
+
+EXEC numeric_int_casts_p -9223372036854775808.9999999999
+GO
+
+EXEC numeric_int_casts_p -9223372036854775809
+GO
+
+EXEC numeric_int_casts_p 0.9999999999
+GO
+
+EXEC numeric_int_casts_p NULL
+GO
+
+-- overflow with constant arguments, outside and inside TRY/CATCH
+SELECT CAST(CAST(32768 AS NUMERIC(10, 2)) AS SMALLINT)
+GO
+
+SELECT CAST(2147483648.5 AS INT)
+GO
+
+SELECT CAST(CAST(9223372036854775808 AS NUMERIC(20, 0)) AS BIGINT)
+GO
+
+BEGIN TRY
+    SELECT CAST(CAST(-32769 AS NUMERIC(10, 2)) AS SMALLINT)
+END TRY
+BEGIN CATCH
+    SELECT ERROR_NUMBER() AS error_number, ERROR_MESSAGE() AS error_message
+END CATCH
+GO
+
+BEGIN TRY
+    SELECT CAST(-2147483649.5 AS INT)
+END TRY
+BEGIN CATCH
+    SELECT ERROR_NUMBER() AS error_number, ERROR_MESSAGE() AS error_message
+END CATCH
+GO
+
+-- transaction state after an overflow with a constant argument
+BEGIN TRANSACTION
+GO
+
+BEGIN TRY
+    SELECT CAST(2147483648.5 AS INT)
+END TRY
+BEGIN CATCH
+    SELECT ERROR_NUMBER() AS error_number, XACT_STATE() AS xact_state, @@TRANCOUNT AS trancount
+END CATCH
+GO
+
+IF @@TRANCOUNT > 0
+    ROLLBACK TRANSACTION
+GO
+
+-- overflow over a column
+SELECT CAST(n AS SMALLINT) FROM numeric_int_casts_t WHERE id = 5
+GO
+
+SELECT CAST(n AS SMALLINT) FROM numeric_int_casts_t WHERE id = 7
+GO
+
+SELECT CAST(n AS INT) FROM numeric_int_casts_t WHERE id = 9
+GO
+
+SELECT CAST(n AS BIGINT) FROM numeric_int_casts_t WHERE id = 12
+GO
+
+SELECT id, CAST(n AS SMALLINT) AS n_smallint FROM numeric_int_casts_t WHERE id IN (5, 6) ORDER BY id
+GO
+
+SELECT id, CAST(n AS INT) AS n_int FROM numeric_int_casts_t WHERE id IN (7, 8) ORDER BY id
+GO
+
+SELECT id, CAST(n AS BIGINT) AS n_bigint FROM numeric_int_casts_t WHERE id IN (9, 10) ORDER BY id
+GO
+
+-- implicit casts: variables, INSERT ... SELECT and UPDATE
+DECLARE @si SMALLINT = CAST(12.9 AS NUMERIC(5, 1))
+DECLARE @i INT
+DECLARE @bi BIGINT
+DECLARE @n NUMERIC(20, 5) = -99999.99999
+SET @i = @n
+SELECT @bi = n FROM numeric_int_casts_t WHERE id = 10
+SELECT @si AS si, @i AS i, @bi AS bi
+GO
+
+INSERT INTO numeric_int_casts_i (id, si, i, bi)
+SELECT id, d, d, n FROM numeric_int_casts_t WHERE id IN (1, 2, 4, 11)
+GO
+
+UPDATE numeric_int_casts_i SET i = CAST(-0.9 AS NUMERIC(5, 1)) WHERE id = 1
+GO
+
+SELECT id, si, i, bi FROM numeric_int_casts_i ORDER BY id
+GO
+
+INSERT INTO numeric_int_casts_i (id, si)
+SELECT id, n FROM numeric_int_casts_t WHERE id = 7
+GO
+
+-- column defaults created on the base version
+INSERT INTO numeric_int_casts_i (id) VALUES (100)
+GO
+
+SELECT id, si, i, bi FROM numeric_int_casts_i WHERE id = 100
+GO
+
+DELETE FROM numeric_int_casts_i
+GO
+
+-- objects created on the base version: view and function
+SELECT * FROM numeric_int_casts_v ORDER BY id
+GO
+
+SELECT dbo.numeric_int_casts_f(12.99999) AS f1, dbo.numeric_int_casts_f(-12.99999) AS f2,
+    dbo.numeric_int_casts_f(NULL) AS fnull
+GO
+
+SELECT dbo.numeric_int_casts_f(2147483648)
+GO

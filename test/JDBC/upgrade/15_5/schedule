@@ -596,3 +596,6 @@ xml-methods-namespaces-before-18_6
 BABEL-login-db-long-identifiers
 sys-rand
 babel_collation_latin1_general_bin_ks_ws
+convert_money_varchar_helpers
+numeric_int_casts
+bit_datetime_casts
