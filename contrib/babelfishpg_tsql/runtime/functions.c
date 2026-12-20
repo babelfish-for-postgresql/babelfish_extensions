@@ -2392,6 +2392,7 @@ object_id(PG_FUNCTION_ARGS)
 	char	   *physical_schema_name;
 	char	   *input;
 	char	   *object_type = NULL;
+	char	   *default_name;
 	Oid			schema_oid;
 	Oid			user_id = GetUserId();
 	Oid result = InvalidOid;
@@ -2437,6 +2438,17 @@ object_id(PG_FUNCTION_ARGS)
 	 * and return the db_name, schema_name and object_name.
 	 */
 	downcase_truncate_split_object_name(input, NULL, &db_name, &schema_name, &object_name);
+
+	/* a DEFAULT is stored by its whole name, which the split cuts when long */
+	default_name = object_name;
+	if (i >= NAMEDATALEN && pltsql_enable_default_constraint_names &&
+		(object_type == NULL || strcmp(object_type, "d") == 0))
+	{
+		char	  **parts = split_object_name(input);
+
+		default_name = downcase_identifier(parts[3], strlen(parts[3]),
+										   false, false);
+	}
 
 	pfree(input);
 
@@ -2573,7 +2585,7 @@ object_id(PG_FUNCTION_ARGS)
 			}
 			/* PostgreSQL keeps no DEFAULT names, so they are looked up apart */
 			else if (!strcmp(object_type, "d") && pltsql_enable_default_constraint_names)
-				result = get_default_constraint_oid(object_name, schema_oid, user_id);
+				result = get_default_constraint_oid(default_name, schema_oid, user_id);
 			else if (!strcmp(object_type, "c") || !strcmp(object_type, "d") || !strcmp(object_type, "f") ||
 					 !strcmp(object_type, "pk") || !strcmp(object_type, "uq"))
 			{
@@ -2678,7 +2690,7 @@ object_id(PG_FUNCTION_ARGS)
 
 			/* DEFAULT names are not in pg_constraint, so they come last */
 			if (!OidIsValid(result) && pltsql_enable_default_constraint_names)
-				result = get_default_constraint_oid(object_name, schema_oid,
+				result = get_default_constraint_oid(default_name, schema_oid,
 													user_id);
 		}
 	}

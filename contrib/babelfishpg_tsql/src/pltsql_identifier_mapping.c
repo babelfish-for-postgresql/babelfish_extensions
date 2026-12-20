@@ -31,12 +31,14 @@
 #include "catalog/namespace.h"
 #include "catalog/objectaccess.h"
 #include "catalog/objectaddress.h"
+#include "catalog/pg_am.h"
 #include "catalog/pg_attrdef.h"
 #include "catalog/pg_attribute.h"
 #include "catalog/pg_class.h"
 #include "catalog/pg_constraint.h"
 #include "catalog/pg_proc.h"
 #include "catalog/pg_type.h"
+#include "commands/defrem.h"
 #include "commands/extension.h"
 #include "commands/tablecmds.h"
 #include "mb/pg_wchar.h"
@@ -77,6 +79,15 @@ get_bbf_ident_mapping_idx_oid(void)
 		bbf_ident_mapping_idx_oid = get_relname_relid(BBF_IDENT_MAPPING_IDX_NAME,
 													  get_namespace_oid("sys", false));
 	return bbf_ident_mapping_idx_oid;
+}
+
+static Oid
+get_bbf_ident_mapping_name_idx_oid(void)
+{
+	if (!OidIsValid(bbf_ident_mapping_name_idx_oid))
+		bbf_ident_mapping_name_idx_oid = get_relname_relid(BBF_IDENT_MAPPING_NAME_IDX_NAME,
+														   get_namespace_oid("sys", false));
+	return bbf_ident_mapping_name_idx_oid;
 }
 
 /*
@@ -1582,42 +1593,58 @@ store_default_constraint_name(Oid relid, const char *nspname,
 }
 
 /*
- * Finds a DEFAULT by schema and name. Rows key on the column, so every DEFAULT
- * of the schema is read, and only one on a table the user may read counts.
+ * Finds a DEFAULT by schema and the whole name the user wrote. The name index
+ * compares names the way T-SQL does, through the collation of the stored name.
+ * Several tables of the schema may use the name, so the first DEFAULT on a
+ * table the user may read counts.
  */
 Oid
-get_default_constraint_oid(const char *key, Oid nspoid, Oid user_id)
+get_default_constraint_oid(const char *name, Oid nspoid, Oid user_id)
 {
+	static Oid	name_eq_proc = InvalidOid;
 	Relation	rel;
+	Form_pg_attribute attr;
 	SysScanDesc scan;
 	ScanKeyData skey[3];
 	HeapTuple	tuple;
 	NameData	names[3];
 	char	   *nspname;
-	size_t		keylen;
 	Oid			result = InvalidOid;
 
-	if (key == NULL || !OidIsValid(nspoid) || !OidIsValid(get_bbf_ident_mapping_oid()))
+	if (name == NULL || !OidIsValid(nspoid) || !OidIsValid(get_bbf_ident_mapping_oid()))
 		return InvalidOid;
 	nspname = get_namespace_name(nspoid);
 	if (nspname == NULL)
 		return InvalidOid;
-	keylen = strlen(key);
+
+	rel = table_open(get_bbf_ident_mapping_oid(), AccessShareLock);
+	attr = TupleDescAttr(RelationGetDescr(rel),
+						 Anum_bbf_ident_mapping_original_name - 1);
+
+	/* the stored name is a T-SQL string, so its type's own equality is used */
+	if (!OidIsValid(name_eq_proc))
+	{
+		Oid			opclass = GetDefaultOpClass(attr->atttypid, BTREE_AM_OID);
+		Oid			opcintype = get_opclass_input_type(opclass);
+
+		name_eq_proc = get_opcode(get_opfamily_member(get_opclass_family(opclass),
+													  opcintype, opcintype,
+													  BTEqualStrategyNumber));
+	}
 
 	init_bbf_ident_mapping_keys(skey, names, 2, nspname, BBF_IDENT_DEFAULT,
 								NULL, NULL);
-	rel = table_open(get_bbf_ident_mapping_oid(), AccessShareLock);
+	ScanKeyEntryInitialize(&skey[2], 0, Anum_bbf_ident_mapping_original_name,
+						   BTEqualStrategyNumber, InvalidOid,
+						   attr->attcollation, name_eq_proc,
+						   CStringGetTextDatum(name));
 
-	scan = systable_beginscan(rel, get_bbf_ident_mapping_idx_oid(), true,
-							  NULL, 2, skey);
+	scan = systable_beginscan(rel, get_bbf_ident_mapping_name_idx_oid(), true,
+							  NULL, 3, skey);
 	while (!OidIsValid(result) &&
 		   HeapTupleIsValid(tuple = systable_getnext(scan)))
 	{
 		bool		isnull;
-		text	   *name = DatumGetTextPP(heap_getattr(tuple,
-													   Anum_bbf_ident_mapping_original_name,
-													   RelationGetDescr(rel),
-													   &isnull));
 		const char *att = NameStr(*DatumGetName(heap_getattr(tuple,
 															 Anum_bbf_ident_mapping_truncated_name,
 															 RelationGetDescr(rel),
@@ -1629,9 +1656,6 @@ get_default_constraint_oid(const char *key, Oid nspoid, Oid user_id)
 		Oid			relid;
 		AttrNumber	attnum;
 
-		if (!default_name_matches(VARDATA_ANY(name), VARSIZE_ANY_EXHDR(name),
-								  key, keylen))
-			continue;
 		relid = get_relname_relid(parent, nspoid);
 		if (!OidIsValid(relid) ||
 			(attnum = get_attnum(relid, att)) == InvalidAttrNumber ||

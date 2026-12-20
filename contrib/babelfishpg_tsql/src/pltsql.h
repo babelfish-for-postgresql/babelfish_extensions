@@ -2431,7 +2431,7 @@ extern void store_default_constraint_name(Oid relid, const char *nspname,
 extern char *get_default_constraint_column(const char *nspname,
 										   const char *relname,
 										   const char *key);
-extern Oid	get_default_constraint_oid(const char *key, Oid nspoid,
+extern Oid	get_default_constraint_oid(const char *name, Oid nspoid,
 									   Oid user_id);
 extern char *get_default_constraint_name(Oid attrdef_oid);
 pg_noreturn extern void report_name_in_use(const char *name);
