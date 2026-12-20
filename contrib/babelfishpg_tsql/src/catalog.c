@@ -100,6 +100,7 @@ Oid			bbf_function_ext_idx_oid;
  *****************************************/
 Oid			bbf_ident_mapping_oid;
 Oid			bbf_ident_mapping_idx_oid;
+Oid			bbf_ident_mapping_name_idx_oid;
 
 /*****************************************
  *			SCHEMA
@@ -244,6 +245,8 @@ init_catalog(PG_FUNCTION_ARGS)
 	/* bbf_ident_mapping */
 	bbf_ident_mapping_oid = get_relname_relid(BBF_IDENT_MAPPING_TABLE_NAME, sys_schema_oid);
 	bbf_ident_mapping_idx_oid = get_relname_relid(BBF_IDENT_MAPPING_IDX_NAME, sys_schema_oid);
+	bbf_ident_mapping_name_idx_oid = get_relname_relid(BBF_IDENT_MAPPING_NAME_IDX_NAME,
+													   sys_schema_oid);
 
 	/* user ext */
 	bbf_authid_user_ext_oid = get_relname_relid(BBF_AUTHID_USER_EXT_TABLE_NAME,

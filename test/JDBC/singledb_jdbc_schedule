@@ -13,6 +13,7 @@ ignore#!#test_db_collation-vu-cleanup
 ignore#!#babel_collation_latin1_general_bin_ks_ws_db
 ignore#!#BABEL-CROSS-DB
 ignore#!#sp_describe_first_result_set_low_priv_crossdb
+ignore#!#default-constraint-name-index-collation
 ignore#!#BABEL-SYS-DATABASES
 ignore#!#Test-sp_reset_connection
 ignore#!#db_owner-vu-prepare

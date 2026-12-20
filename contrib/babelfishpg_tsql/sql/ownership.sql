@@ -65,7 +65,8 @@ GRANT SELECT ON sys.babelfish_namespace_ext TO PUBLIC;
 -- BABELFISH_IDENTIFIER_MAPPING
 --
 -- Stores the original (untruncated) T-SQL identifier for database objects whose
--- PostgreSQL name had to be truncated to fit the 63-byte NAMEDATALEN limit.
+-- PostgreSQL name had to be truncated to fit the 63-byte NAMEDATALEN limit,
+-- and the name of every named DEFAULT of a T-SQL table (see pg_attrdef below).
 -- SQL Server allows identifiers up to 128 bytes (sysname); when a T-SQL name
 -- exceeds the PG limit its physical name is rewritten (truncated with a hash
 -- suffix), which would otherwise surface to users through the sys.* catalog
@@ -75,7 +76,13 @@ GRANT SELECT ON sys.babelfish_namespace_ext TO PUBLIC;
 -- Scope: this catalog stores mappings ONLY for the following object classes
 -- (identified by the pg_catalog_type column):
 --   * Constraints              (pg_constraint) - PRIMARY KEY, FOREIGN KEY,
---                                                CHECK, UNIQUE and DEFAULT
+--                                                CHECK and UNIQUE
+--   * DEFAULT constraints      (pg_attrdef)    - every named DEFAULT of a
+--                                                T-SQL table, whatever its
+--                                                length, since PostgreSQL
+--                                                keeps no name for a default.
+--                                                Keyed by column, with the
+--                                                table as parent.
 --   * Sequences                (pg_class)
 --   * User-defined types        (pg_type)      - CREATE TYPE ... FROM ...
 --   * Procedure/function params (pg_proc)
@@ -95,11 +102,12 @@ GRANT SELECT ON sys.babelfish_namespace_ext TO PUBLIC;
 --                               object lives in; disambiguates same-named
 --                               objects across schemas/databases.
 --   pg_catalog_type           - OID of the PG catalog the object belongs to:
---                               pg_constraint (constraints), pg_class
---                               (sequences), pg_type (types), pg_proc
---                               (parameters). Lets one table serve every
---                               supported object class.
---   truncated_identifier_name - the physical PG name (the lookup key).
+--                               pg_constraint (constraints), pg_attrdef
+--                               (defaults), pg_class (sequences), pg_type
+--                               (types), pg_proc (parameters). Lets one
+--                               table serve every supported object class.
+--   truncated_identifier_name - the physical PG name (the lookup key); for a
+--                               DEFAULT, the physical column name.
 --   original_identifier_name  - the original full-length T-SQL name to display.
 --   parent_name               - physical name of the owning object (table for
 --                               a constraint, procedure/function for a
@@ -118,6 +126,10 @@ CREATE TABLE sys.babelfish_identifier_mapping (
 	parent_name NAME NOT NULL DEFAULT '',
 	PRIMARY KEY (nspname, pg_catalog_type, parent_name, truncated_identifier_name)
 );
+-- OBJECT_ID finds a DEFAULT by name alone, and without this it would read
+-- every named DEFAULT of the schema.
+CREATE INDEX babelfish_identifier_mapping_name_idx ON sys.babelfish_identifier_mapping
+	(nspname, pg_catalog_type, original_identifier_name);
 GRANT SELECT ON sys.babelfish_identifier_mapping TO PUBLIC;
 SELECT pg_catalog.pg_extension_config_dump('sys.babelfish_identifier_mapping', '');
 
