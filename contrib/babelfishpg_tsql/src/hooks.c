@@ -3631,7 +3631,11 @@ bbf_object_access_hook(ObjectAccessType access, Oid classId, Oid objectId, int s
 		}
 	}
 	if (sql_dialect != SQL_DIALECT_TSQL)
+	{
+		if (access == OAT_DROP && classId == RelationRelationId)
+			delete_bbf_ident_mapping_on_drop(objectId, subId, arg);
 		return;
+	}
 
 	if (access == OAT_DROP && classId == AuthIdRelationId)
 		drop_bbf_roles(access, classId, objectId, subId, arg);

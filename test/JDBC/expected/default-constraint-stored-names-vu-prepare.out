@@ -1,0 +1,29 @@
+-- tsql
+-- A named DEFAULT has its name stored when it is created, and keeps it through
+-- table and column renames, dump/restore and major version upgrade. An unnamed
+-- default has no stored name; it shows DF_<table>_<object id>.
+-- This prepare step needs a base build that stores DEFAULT names: on an older
+-- base the user-given name below is not stored.
+CREATE TABLE babel_6221_n_t1 (a INT DEFAULT 1, b INT CONSTRAINT DF_babel_6221_n_user DEFAULT 2, c INT)
+GO
+
+ALTER TABLE babel_6221_n_t1 ADD DEFAULT 3 FOR c
+GO
+
+ALTER TABLE babel_6221_n_t1 ADD d INT DEFAULT 4
+GO
+
+CREATE TABLE babel_6221_n_t2 (a INT DEFAULT 5)
+GO
+
+-- renamed after its default was created
+EXEC sp_rename 'babel_6221_n_t2', 'babel_6221_n_t2_renamed', 'OBJECT'
+GO
+
+-- the names after all renames, compared with the names shown in the verify step
+SELECT CAST(OBJECT_NAME(d.parent_object_id) AS sys.sysname) AS tabname, d.parent_column_id AS col, d.name
+INTO babel_6221_n_saved
+FROM sys.default_constraints AS d WHERE d.parent_object_id IN (OBJECT_ID('babel_6221_n_t1'), OBJECT_ID('babel_6221_n_t2_renamed'))
+GO
+~~ROW COUNT: 5~~
+
