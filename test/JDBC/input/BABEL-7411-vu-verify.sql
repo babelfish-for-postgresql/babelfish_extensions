@@ -251,3 +251,78 @@ DECLARE @v2 VARCHAR(2) = NULL, @v6 VARCHAR(6) = NULL, @v4 VARCHAR(4) = NULL
 SELECT '[' + COALESCE(@v2, @v6, @v4, 'abcdefghij') + ']', '[' + COALESCE(@v2, @v6, @v4, 'ab') + ']',
        '[' + ISNULL(COALESCE(@v6, @v4), 'abcdefghij') + ']', '[' + COALESCE(@v2, ISNULL(@v4, 'abcdefghij')) + ']';
 GO
+
+-- arguments of different lengths, returned as they are
+SELECT COALESCE(n5, n10) FROM babel_7411_len;
+GO
+
+SELECT COALESCE(c5, c10) FROM babel_7411_len;
+GO
+
+SELECT COALESCE(b5, b10) FROM babel_7411_len;
+GO
+
+SELECT COALESCE(b5, vb10) FROM babel_7411_len;
+GO
+
+SELECT COALESCE(vb5, vb10) FROM babel_7411_len;
+GO
+
+SELECT COALESCE(v5, v10), COALESCE(nv5, nv10), COALESCE(v5, vmax) FROM babel_7411_len;
+GO
+
+SELECT ISNULL(n3, n10) FROM babel_7411_len;
+GO
+
+SELECT ISNULL(c3, c10) FROM babel_7411_len;
+GO
+
+SELECT ISNULL(v3, v10) FROM babel_7411_len;
+GO
+
+SELECT ISNULL(b3, b10) FROM babel_7411_len;
+GO
+
+SELECT ISNULL(n3, nv10) FROM babel_7411_len;
+GO
+
+SELECT ISNULL(n3, n10) FROM babel_7411_len UNION ALL SELECT ISNULL(n10, n5) FROM babel_7411_len;
+GO
+
+SELECT COALESCE(n5, n10) FROM babel_7411_len UNION ALL SELECT COALESCE(n10, n5) FROM babel_7411_len;
+GO
+
+SELECT COALESCE(b5, b10) FROM babel_7411_len UNION ALL SELECT ISNULL(b3, b10) FROM babel_7411_len;
+GO
+
+SELECT ISNULL(v3, v10) FROM babel_7411_len UNION ALL SELECT COALESCE(v5, v10) FROM babel_7411_len;
+GO
+
+SELECT * FROM babel_7411_v3;
+GO
+
+SELECT c.name, t.name AS type, c.max_length
+FROM sys.columns c JOIN sys.types t ON c.user_type_id = t.user_type_id
+WHERE c.object_id = OBJECT_ID('babel_7411_v3') ORDER BY c.column_id;
+GO
+
+SELECT * FROM babel_7411_t13;
+GO
+
+SELECT c.name, t.name AS type, c.max_length
+FROM sys.columns c JOIN sys.types t ON c.user_type_id = t.user_type_id
+WHERE c.object_id = OBJECT_ID('babel_7411_t13') ORDER BY c.column_id;
+GO
+
+-- string literal arguments take their own length
+SELECT * FROM babel_7411_t14;
+GO
+
+SELECT c.name, t.name AS type, c.max_length
+FROM sys.columns c JOIN sys.types t ON c.user_type_id = t.user_type_id
+WHERE c.object_id = OBJECT_ID('babel_7411_t14') ORDER BY c.column_id;
+GO
+
+DECLARE @c5 CHAR(5) = NULL, @v3 VARCHAR(3) = NULL
+SELECT ISNULL(NULL, 'abc'), COALESCE(@c5, 'abcdefgh'), COALESCE(@v3, 'Hello'), ISNULL(@v3, 'Hello');
+GO

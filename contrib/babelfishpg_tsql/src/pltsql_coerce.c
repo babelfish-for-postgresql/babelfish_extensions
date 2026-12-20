@@ -67,6 +67,7 @@ extern select_common_type_hook_type select_common_type_hook;
 extern select_common_typmod_hook_type select_common_typmod_hook;
 extern handle_constant_literals_hook_type handle_constant_literals_hook;
 extern set_common_typmod_case_expr_hook_type set_common_typmod_case_expr_hook;
+extern set_common_typmod_coalesce_expr_hook_type set_common_typmod_coalesce_expr_hook;
 extern resolve_unknwon_literal_hook_type resolve_unknwon_literal_hook;
 
 extern bool babelfish_dump_restore;
@@ -2915,48 +2916,6 @@ get_resolved_expr_type(Node *expr)
 	return expr_type;
 }
 
-static Bitmapset *coalesce_bare_null_args = NULL;
-static int	coalesce_bare_null_nargs = -1;
-
-/*
- * Records which ISNULL/COALESCE arguments are bare NULL literals, before type
- * resolution makes them indistinguishable from typed NULLs.
- */
-static void
-record_coalesce_bare_null_args(List *exprs)
-{
-	MemoryContext oldcxt;
-	ListCell   *lc;
-	int			i = 0;
-
-	bms_free(coalesce_bare_null_args);
-	coalesce_bare_null_args = NULL;
-
-	oldcxt = MemoryContextSwitchTo(TopMemoryContext);
-	foreach(lc, exprs)
-	{
-		Node	   *e = (Node *) lfirst(lc);
-
-		if (IsA(e, Const) && ((Const *) e)->constisnull &&
-			exprType(e) == UNKNOWNOID)
-			coalesce_bare_null_args = bms_add_member(coalesce_bare_null_args, i);
-		i++;
-	}
-	MemoryContextSwitchTo(oldcxt);
-	coalesce_bare_null_nargs = list_length(exprs);
-}
-
-/*
- * Returns true if argument argno of the most recently resolved ISNULL/COALESCE
- * with nargs arguments was a bare NULL literal.
- */
-bool
-tsql_coalesce_arg_is_bare_null(int nargs, int argno)
-{
-	return nargs == coalesce_bare_null_nargs &&
-		bms_is_member(argno, coalesce_bare_null_args);
-}
-
 /* 
  * Handles special cases for finding a type when two or more need to be merged
  * Splits handling between cases with setops and values, and for ISNULL
@@ -2975,15 +2934,9 @@ tsql_select_common_type_for_special(ParseState *pstate, List *exprs, const char 
 	len = strlen(context);
 	
 	if (len == 6 && strncmp(context, "ISNULL", 6) == 0)
-	{
-		record_coalesce_bare_null_args(exprs);
 		return select_common_type_for_isnull(pstate, exprs);
-	}
 	else if(len == 13 && strncmp(context, "TSQL_COALESCE", 13) == 0)
-	{
-		record_coalesce_bare_null_args(exprs);
 		return select_common_type_for_coalesce_function(pstate, exprs);
-	}
 	else if ((len == 5 && strncmp(context, "UNION", 5) == 0) || 
             (len == 9 && strncmp(context, "INTERSECT", 9) == 0) ||
             (len == 6 && strncmp(context, "EXCEPT", 6) == 0) ||
@@ -3613,6 +3566,148 @@ tsql_set_common_typmod_case_expr_hook(ParseState *pstate, List *exprs, CaseExpr 
         }
 }
 
+/*
+ * Returns true if the expression is a NULL literal written without a type.
+ */
+static bool
+is_tsql_bare_null(Node *expr)
+{
+	return IsA(expr, Const) && ((Const *) expr)->constisnull &&
+		exprType(expr) == UNKNOWNOID;
+}
+
+/*
+ * Returns true if the given type is CHAR or NCHAR.
+ */
+static bool
+is_tsql_fixed_char_type(Oid type)
+{
+	return (*common_utility_plugin_ptr->is_tsql_bpchar_datatype) (type) ||
+		(*common_utility_plugin_ptr->is_tsql_nchar_datatype) (type);
+}
+
+/*
+ * For ISNULL and COALESCE expressions, this function sets the result length
+ * and converts every argument to it, so the values are cut or padded to the
+ * result length.
+ *
+ * ISNULL takes the length of its first argument, or of its second argument
+ * when the first one is a NULL literal. COALESCE takes the longest length of
+ * its arguments. When the length is MAX or unknown, the arguments are set to
+ * MAX so that constant folding cannot narrow the result to the length of a
+ * remaining argument.
+ *
+ * exprs are the arguments before they were converted to the common type.
+ */
+static void
+tsql_set_common_typmod_coalesce_expr_hook(ParseState *pstate, List *exprs, CoalesceExpr *newc)
+{
+	Oid			type = newc->coalescetype;
+	int32		typmod;
+	List	   *newargs = NIL;
+	ListCell   *lc;
+
+	/* user defined types keep their own length handling */
+	if (OidIsValid(get_immediate_base_type_of_UDT_internal(type)))
+		return;
+
+	if (newc->tsql_is_null)
+	{
+		Node	   *arg;
+
+		if (list_length(exprs) != 2)
+			return;
+
+		arg = is_tsql_bare_null(linitial(exprs)) ? lsecond(exprs) : linitial(exprs);
+		if (is_tsql_bare_null(arg))
+			return;
+
+		/* numeric keeps the precision and scale of the argument */
+		if (getBaseType(type) == NUMERICOID)
+			typmod = exprTypmod(arg);
+		else
+			typmod = select_common_typmod(pstate, list_make1(arg), type);
+	}
+	else
+	{
+		List	   *typedexprs = NIL;
+
+		/* numeric results are handled by resolve_numeric_typmod_from_exp */
+		if (getBaseType(type) == NUMERICOID)
+			return;
+
+		foreach(lc, exprs)
+		{
+			Node	   *arg = (Node *) lfirst(lc);
+
+			if (is_tsql_bare_null(arg))
+				continue;
+
+			/*
+			 * A CHAR or NCHAR result mixed with variable length arguments
+			 * keeps the current behavior. SQL Server returns a variable
+			 * length type in this case, so converting the arguments to the
+			 * fixed length type would pad values with spaces.
+			 */
+			if (is_tsql_fixed_char_type(type) && !is_tsql_str_const(arg) &&
+				!is_tsql_fixed_char_type(getBaseType(exprType(arg))))
+				return;
+
+			typedexprs = lappend(typedexprs, arg);
+		}
+
+		if (typedexprs == NIL)
+			return;
+
+		typmod = select_common_typmod(pstate, typedexprs, type);
+
+		/*
+		 * Types with a precision, such as DATETIME2 and TIME, take the
+		 * largest precision of the arguments.
+		 */
+		if (typmod < 0 &&
+			!is_tsql_datatype_with_max_scale_expr_allowed(getBaseType(type)))
+		{
+			foreach(lc, typedexprs)
+			{
+				Node	   *arg = (Node *) lfirst(lc);
+
+				if (exprType(arg) != type || exprTypmod(arg) < 0)
+				{
+					typmod = -1;
+					break;
+				}
+				typmod = Max(typmod, exprTypmod(arg));
+			}
+		}
+	}
+
+	foreach(lc, newc->args)
+	{
+		Node	   *arg = (Node *) lfirst(lc);
+
+		if (typmod >= 0 && exprTypmod(arg) != typmod)
+		{
+			Node	   *newarg = coerce_to_target_type(pstate, arg, exprType(arg),
+													   type, typmod,
+													   COERCION_EXPLICIT,
+													   COERCE_IMPLICIT_CAST,
+													   -1);
+
+			if (newarg)
+				arg = newarg;
+		}
+		else if (typmod < 0 && exprTypmod(arg) >= 0 &&
+				 is_tsql_datatype_with_max_scale_expr_allowed(getBaseType(type)))
+			arg = (Node *) makeRelabelType((Expr *) arg, exprType(arg), -1,
+										   exprCollation(arg),
+										   COERCE_IMPLICIT_CAST);
+
+		newargs = lappend(newargs, arg);
+	}
+	newc->args = newargs;
+}
+
 Datum
 init_tsql_datatype_precedence_hash_tab(PG_FUNCTION_ARGS)
 {
@@ -3634,6 +3729,7 @@ init_tsql_datatype_precedence_hash_tab(PG_FUNCTION_ARGS)
 	select_common_typmod_hook = tsql_select_common_typmod_hook;
 	handle_constant_literals_hook = tsql_handle_constant_literals_hook;
 	set_common_typmod_case_expr_hook = tsql_set_common_typmod_case_expr_hook;
+	set_common_typmod_coalesce_expr_hook = tsql_set_common_typmod_coalesce_expr_hook;
 	resolve_unknwon_literal_hook = tsql_resolve_unknwon_literal_hook;
 
 	if (!OidIsValid(sys_nspoid))

@@ -1,3 +1,15 @@
+DROP TABLE babel_7411_t14;
+GO
+
+DROP TABLE babel_7411_t13;
+GO
+
+DROP VIEW babel_7411_v3;
+GO
+
+DROP TABLE babel_7411_len;
+GO
+
 DROP PROCEDURE babel_7411_p2;
 GO
 

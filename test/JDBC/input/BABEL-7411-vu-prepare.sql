@@ -204,3 +204,31 @@ SELECT ISNULL(NULL, CAST(N'abc' AS NCHAR(15))) AS c1, ISNULL(NULL, CAST('abc' AS
        ISNULL(NULL, CAST(0xfe AS BINARY(4))) AS c3, COALESCE(NULL, c3, 'abcdefgh') AS c4
 FROM babel_7411_src WHERE id = 2;
 GO
+
+-- arguments of different lengths
+CREATE TABLE babel_7411_len (n3 NCHAR(3), n5 NCHAR(5), n10 NCHAR(10), c3 CHAR(3), c5 CHAR(5), c10 CHAR(10),
+                             v3 VARCHAR(3), v5 VARCHAR(5), v10 VARCHAR(10), nv5 NVARCHAR(5), nv10 NVARCHAR(10),
+                             b3 BINARY(3), b5 BINARY(5), b10 BINARY(10), vb5 VARBINARY(5), vb10 VARBINARY(10), vmax VARCHAR(MAX));
+GO
+
+INSERT INTO babel_7411_len VALUES (NULL, N'abc', N'abcdefghij', NULL, 'abc', 'abcdefghij', NULL, 'abc', 'abcdefghij', N'abc', N'abcdefghij',
+                                   NULL, 0x0102030405, 0x01020304050607080910, 0x0102030405, 0x01020304050607080910, REPLICATE('x', 20));
+GO
+
+CREATE VIEW babel_7411_v3 AS
+SELECT COALESCE(n5, n10) AS c1, COALESCE(c5, c10) AS c2, COALESCE(b5, b10) AS c3, COALESCE(b5, vb10) AS c4, COALESCE(vb5, vb10) AS c5,
+       ISNULL(n3, n10) AS c6, ISNULL(c3, c10) AS c7, ISNULL(v3, v10) AS c8, ISNULL(b3, b10) AS c9, ISNULL(n3, nv10) AS c10
+FROM babel_7411_len;
+GO
+
+SELECT * INTO babel_7411_t13 FROM babel_7411_v3;
+GO
+
+-- string literal arguments take their own length
+DECLARE @c5 CHAR(5) = NULL, @v3 VARCHAR(3) = NULL, @c3 CHAR(3) = 'ab', @vmax VARCHAR(MAX) = NULL
+SELECT ISNULL(NULL, 'abc') AS c1, COALESCE(NULL, 'abc') AS c2, COALESCE(NULL, NULL, 'abc') AS c3, COALESCE(@c5, 'abcdefgh') AS c4,
+       COALESCE(@v3, 'Hello') AS c5, COALESCE(@c3, 'xyz') AS c6, ISNULL('abc', CAST(NULL AS VARCHAR(MAX))) AS c7,
+       COALESCE('abc', @vmax) AS c8, ISNULL(@v3, 'Hello') AS c9, COALESCE(NULL, N'abc') AS c10, ISNULL(NULL, N'abc') AS c11,
+       COALESCE(@v3, 'ab', 'abcdef') AS c12
+INTO babel_7411_t14;
+GO
