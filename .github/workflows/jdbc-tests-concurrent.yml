@@ -1,0 +1,179 @@
+name: JDBC Tests In Concurrent Mode
+on:
+  push:
+    branches:
+      - BABEL_*_DEV
+      - BABEL_*_STABLE
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Informational: the test step has continue-on-error, so a failing or invalid concurrent
+# run is reported in the job summary and as a warning but does not fail the job.
+jobs:
+  run-babelfish-jdbc-tests-in-concurrent-mode:
+    env:
+      INSTALL_DIR: psql
+      # concurrentPhaseTimeout (this value minus 10, set in the test step) must fire before
+      # GitHub kills the step, so a hung run still writes thread dumps and the INVALID line.
+      JDBC_TEST_TIMEOUT_MINUTES: 60
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v2
+        id: checkout
+
+      - name: Install Dependencies
+        id: install-dependencies
+        if: always()
+        uses: ./.github/composite-actions/install-dependencies
+
+      - name: Build Modified Postgres
+        id: build-modified-postgres
+        if: always() && steps.install-dependencies.outcome == 'success'
+        uses: ./.github/composite-actions/build-modified-postgres
+        with:
+          install_dir: 'psql'
+
+      - name: Compile ANTLR
+        id: compile-antlr
+        if: always() && steps.build-modified-postgres.outcome == 'success'
+        uses: ./.github/composite-actions/compile-antlr
+
+      - name: Build Extensions
+        id: build-extensions
+        if: always() && steps.compile-antlr.outcome == 'success'
+        uses: ./.github/composite-actions/build-extensions
+
+      - name: Build tds_fdw Extension
+        id: build-tds_fdw-extension
+        if: always() && steps.build-extensions.outcome == 'success'
+        uses: ./.github/composite-actions/build-tds_fdw-extension
+
+      - name: Build vector Extension
+        id: build-vector-extension
+        if: always() && steps.build-tds_fdw-extension.outcome == 'success'
+        uses: ./.github/composite-actions/build-vector-extension
+
+      - name: Build PostGIS Extension
+        id: build-postgis-extension
+        if: always() && steps.build-vector-extension.outcome == 'success'
+        uses: ./.github/composite-actions/build-postgis-extension
+
+      - name: Install Extensions
+        id: install-extensions
+        if: always() && steps.build-postgis-extension.outcome == 'success'
+        uses: ./.github/composite-actions/install-extensions
+
+      - name: Run JDBC Tests In Concurrent Mode
+        id: jdbc
+        if: always() && steps.install-extensions.outcome == 'success'
+        timeout-minutes: ${{ fromJSON(env.JDBC_TEST_TIMEOUT_MINUTES) }}
+        continue-on-error: true
+        shell: bash
+        run: |
+          export PATH=~/${{env.INSTALL_DIR}}/bin:$PATH
+          export PG_SRC=~/work/babelfish_extensions/postgresql_modified_for_babelfish
+          export runConcurrently=true
+          export concurrentWorkers=4
+          export concurrentPhaseTimeout=$((JDBC_TEST_TIMEOUT_MINUTES - 10))
+          nproc; free -g
+          echo "jdbc_start=$(date +%s)" >> "$GITHUB_ENV"
+          trap 'echo "jdbc_end=$(date +%s)" >> "$GITHUB_ENV"' EXIT
+          cd test/JDBC/
+          mvn -B -ntp test 2>&1 | tee "$RUNNER_TEMP/jdbc-console.log"
+
+      - name: Upload Log
+        if: always() && steps.jdbc.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: concurrent-postgres-log-jdbc
+          path: ~/psql/data/logfile
+
+      - name: Check for unexpected warnings
+        if: always()
+        id: check-warnings
+        continue-on-error: true
+        run: |
+            bash ./.github/scripts/scan-warnings.sh
+
+      - name: Upload Unexpected Warning
+        if: always() && steps.check-warnings.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: concurrent-unexpected_warnings.log
+          path: |
+            actual-leak-warnings.out
+
+      # The test summary files contain paths with ':' characters, which is not allowed with the upload-artifact actions
+      - name: Rename Test Summary Files
+        id: test-file-rename
+        if: always() && steps.jdbc.outcome == 'failure'
+        continue-on-error: true
+        run: |
+          cd test/JDBC/Info
+          timestamp=`ls -Art | tail -n 1`
+          cd $timestamp
+          mv $timestamp.diff ../output-diff.diff
+          mv "$timestamp"_runSummary.log ../run-summary.log
+
+      - name: Upload Run Summary
+        if: always() && steps.test-file-rename.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: concurrent-run-summary.log
+          path: test/JDBC/Info/run-summary.log
+
+      - name: Upload Output Diff
+        if: always() && steps.jdbc.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: concurrent-jdbc-output-diff.diff
+          path: test/JDBC/Info/output-diff.diff
+
+      # Run directory and runner log names contain ':', which upload-artifact does not allow
+      - name: Copy Concurrent Run Files
+        if: always()
+        run: |
+          cp -r test/JDBC/Info/*/concurrent "$RUNNER_TEMP/concurrent-run-files"
+          find "$RUNNER_TEMP/concurrent-run-files" -depth -name '*:*' -execdir bash -c 'mv "$1" "${1//:/-}"' _ {} \;
+
+      # plan, queue log, runner consoles and thread dumps of the concurrent run
+      - name: Upload Concurrent Run Files
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: concurrent-run-files
+          path: ${{ runner.temp }}/concurrent-run-files/
+
+      # gdb in this action fails when /var/coredumps is empty, which must not fail the job
+      - name: Check and upload coredumps
+        if: always() && steps.jdbc.outcome == 'failure'
+        continue-on-error: true
+        uses: ./.github/composite-actions/upload-coredump
+
+      - name: Summarize Concurrent Run
+        if: always()
+        shell: bash
+        run: |
+          set +e
+          console="$RUNNER_TEMP/jdbc-console.log"
+          summary=$(ls test/JDBC/Info/*/*_runSummary.log test/JDBC/Info/run-summary.log 2>/dev/null | head -n 1)
+          invalid=$(grep -h 'Concurrent run INVALID' "$console" "$summary" 2>/dev/null | head -n 1)
+          cores=$(ls /var/coredumps 2>/dev/null | wc -l)
+          secs=$(( ${jdbc_end:-$(date +%s)} - ${jdbc_start:-$(date +%s)} ))
+          {
+            if [ -n "$invalid" ]; then echo "**INVALID RUN:** $invalid"
+            elif [ "$cores" -gt 0 ]; then echo "**Engine crashed:** $cores file(s) in /var/coredumps"
+            else echo "Run valid: no INVALID line, no coredumps."; fi
+            echo
+            echo "- Test step: ${{ steps.jdbc.outcome }}, wall time $((secs / 60)) min $((secs % 60)) s, 4 workers"
+            echo "- Passed: $(grep -h 'TESTS PASSED' "$summary" 2>/dev/null | awk '{print $NF}'), failed: $(grep -h 'TESTS FAILED' "$summary" 2>/dev/null | awk '{print $NF}')"
+            echo "- Unexpected warnings check: ${{ steps.check-warnings.outcome }}"
+            echo "- Failed files:"
+            grep -hE '^[^ ]+: +Failed!' "$summary" 2>/dev/null | cut -d: -f1 | head -n 100 | sed 's/^/  - /'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "${{ steps.jdbc.outcome }}" = failure ] || [ -n "$invalid" ] || [ "$cores" -gt 0 ]; then
+            echo "::warning::JDBC tests in concurrent mode: failed or invalid run (informational), see the job summary and the concurrent-* artifacts"
+          fi
