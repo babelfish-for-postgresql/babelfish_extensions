@@ -1562,6 +1562,16 @@ INSERT INTO sprn6257_dp (a) VALUES (15);
 SELECT a, b FROM sprn6257_dp;
 GO
 
+-- a direct call on one of its partitions is not found
+DECLARE @p SYSNAME;
+SELECT @p = c.relname FROM pg_catalog.pg_inherits i INNER JOIN pg_catalog.pg_class c ON c.oid = i.inhrelid
+WHERE i.inhparent = OBJECT_ID('sprn6257_dp') AND c.relname LIKE '%[_]partition[_]0';
+EXEC sys.babelfish_sp_rename_internal 'b', 'sprn6257_dp_df3', 'dbo', 'D', @p;
+GO
+
+SELECT name FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('sprn6257_dp');
+GO
+
 DROP TABLE sprn6257_dp;
 GO
 

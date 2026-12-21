@@ -4401,7 +4401,15 @@ sp_rename_default(const char *attname, const char *new_name,
 	char	   *new_key;
 	char	   *holder;
 
-	if (OidIsValid(relid))
+	/*
+	 * Only a table sys.default_constraints shows: no view, partition or temp
+	 * table, where no name would be stored.
+	 */
+	if (OidIsValid(relid) &&
+		(get_rel_relkind(relid) == RELKIND_RELATION ||
+		 get_rel_relkind(relid) == RELKIND_PARTITIONED_TABLE) &&
+		!get_rel_relispartition(relid) &&
+		get_rel_persistence(relid) != RELPERSISTENCE_TEMP)
 	{
 		check_rename_rights(relid, nspoid, "OBJECT", false);
 		attnum = get_attnum(relid, phys_att);

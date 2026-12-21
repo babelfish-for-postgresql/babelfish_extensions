@@ -2749,6 +2749,25 @@ int#!#int
 ~~END~~
 
 
+-- a direct call on one of its partitions is not found
+DECLARE @p SYSNAME;
+SELECT @p = c.relname FROM pg_catalog.pg_inherits i INNER JOIN pg_catalog.pg_class c ON c.oid = i.inhrelid
+WHERE i.inhparent = OBJECT_ID('sprn6257_dp') AND c.relname LIKE '%[_]partition[_]0';
+EXEC sys.babelfish_sp_rename_internal 'b', 'sprn6257_dp_df3', 'dbo', 'D', @p;
+GO
+~~ERROR (Code: 15248)~~
+
+~~ERROR (Message: Either the parameter @objname is ambiguous or the claimed @objtype (OBJECT) is wrong.)~~
+
+
+SELECT name FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('sprn6257_dp');
+GO
+~~START~~
+varchar
+sprn6257_dp_df2
+~~END~~
+
+
 DROP TABLE sprn6257_dp;
 GO
 
