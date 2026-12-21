@@ -16,6 +16,7 @@
 #define ANTLR_BATCH_PARSE_CACHE_H
 
 #include "postgres.h"
+#include "lib/stringinfo.h"
 #include "port/atomics.h"
 #include "storage/lwlock.h"
 #include "storage/s_lock.h"
@@ -141,6 +142,7 @@ extern void antlr_batch_parse_cache_shmem_startup(void);
  */
 struct InlineCodeBlockArgs;
 extern bool antlr_batch_parse_cache_enabled(struct InlineCodeBlockArgs *args);
+extern uint64 antlr_batch_parse_cache_settings(StringInfo buf);
 extern int	antlr_batch_parse_cache_get_or_parse(const char *proc_source,
 												 struct InlineCodeBlockArgs *args);
 

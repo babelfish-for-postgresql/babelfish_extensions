@@ -43,11 +43,23 @@ LANGUAGE plpgsql;
  * final behaviour.
  */
 
--- BABEL-7236: settings signature for the routine ANTLR parse cache.
--- Existing rows get NULL, which is a cache miss: the routine is re-parsed and re-cached on its next EXEC.
+-- BABEL-7236: parse-affecting session settings for the routine ANTLR parse cache.
+-- Existing rows get NULL. They were cached by an older version, so they miss on antlr_parse_cache_bbf_version anyway.
 SET allow_system_table_mods = on;
-ALTER TABLE sys.babelfish_function_ext ADD COLUMN IF NOT EXISTS antlr_parse_cache_settings_sig BIGINT DEFAULT NULL;
+ALTER TABLE sys.babelfish_function_ext ADD COLUMN IF NOT EXISTS antlr_parse_cache_settings BYTEA DEFAULT NULL;
 RESET allow_system_table_mods;
+
+-- Session settings that change the ANTLR parse, to find why a parse cache lookup misses.
+-- With a routine OID, also the values stored with its cached parse tree.
+CREATE OR REPLACE FUNCTION sys.antlr_parse_cache_settings(
+    IN routine_oid OID DEFAULT NULL,
+    OUT setting_name TEXT,
+    OUT session_value TEXT,
+    OUT cached_value TEXT,
+    OUT is_match BOOLEAN
+) RETURNS SETOF RECORD
+AS 'babelfishpg_tsql', 'antlr_parse_cache_settings'
+LANGUAGE C VOLATILE PARALLEL RESTRICTED;
 
 CREATE OR REPLACE FUNCTION sys.babelfish_update_server_collation_name() RETURNS VOID
 LANGUAGE C

@@ -1045,6 +1045,20 @@ antlr_batch_parse_cache_enabled(InlineCodeBlockArgs *args)
 }
 
 /*
+ * antlr_batch_parse_cache_settings - append to buf the settings a batch entry
+ * stores, and return their hash. pltsql_compile_inline() sets
+ * pltsql_check_syntax from check_function_bodies, and the parse makes extra
+ * checks when it is on. It goes first; pltsql_antlr_parse_settings_image()
+ * follows.
+ */
+uint64
+antlr_batch_parse_cache_settings(StringInfo buf)
+{
+	appendStringInfoChar(buf, (char) pltsql_check_syntax);
+	return pltsql_antlr_parse_settings_image(buf);
+}
+
+/*
  * antlr_batch_parse_cache_get_or_parse - parse proc_source using the cache.
  *
  * On a hit, pltsql_parse_result and the datums come from the cache. On a
@@ -1065,14 +1079,8 @@ antlr_batch_parse_cache_get_or_parse(const char *proc_source, InlineCodeBlockArg
 															  args->argtypes,
 															  args->argmodes,
 															  args->argnames);
-	/*
-	 * pltsql_compile_inline() sets pltsql_check_syntax from
-	 * check_function_bodies, and the parse makes extra checks when it is on.
-	 * It goes first; the settings image and its hash follow.
-	 */
 	initStringInfo(&settings);
-	appendStringInfoChar(&settings, (char) pltsql_check_syntax);
-	ctx.settings_sig = pltsql_antlr_parse_settings_image(&settings);
+	ctx.settings_sig = antlr_batch_parse_cache_settings(&settings);
 	if (pltsql_antlr_batch_parse_cache_fixed_settings_sig)
 		ctx.settings_sig = 0;
 	ctx.settings = settings.data;

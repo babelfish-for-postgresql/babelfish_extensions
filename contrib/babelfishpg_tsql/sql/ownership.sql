@@ -46,7 +46,7 @@ CREATE TABLE sys.babelfish_function_ext (
 	antlr_parse_cache_datums TEXT DEFAULT NULL, -- Native PG nodeToString() serialized datums array
 	antlr_parse_cache_bbf_version TEXT DEFAULT NULL,
 	antlr_parse_cache_enabled BOOL DEFAULT NULL, -- Toggled by sys.enable_antlr_parse_cache function
-	antlr_parse_cache_settings_sig BIGINT DEFAULT NULL, -- Hash of parse-affecting session settings at parse time
+	antlr_parse_cache_settings BYTEA DEFAULT NULL, -- Parse-affecting session settings at parse time
 	PRIMARY KEY(funcname, nspname, funcsignature)
 );
 GRANT SELECT ON sys.babelfish_function_ext TO PUBLIC;

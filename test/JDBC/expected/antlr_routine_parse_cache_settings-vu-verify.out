@@ -427,7 +427,7 @@ GO
 -- terminate-tsql-conn
 
 -- psql
-SELECT antlr_parse_cache_tree IS NULL AS tree_is_null, antlr_parse_cache_settings_sig IS NULL AS sig_is_null
+SELECT antlr_parse_cache_tree IS NULL AS tree_is_null, antlr_parse_cache_settings IS NULL AS settings_is_null
 FROM sys.babelfish_function_ext
 WHERE funcname = 'babel_rpcs_r2' AND nspname = 'master_dbo';
 GO
@@ -471,7 +471,7 @@ bit
 -- terminate-tsql-conn
 
 -- psql
-SELECT antlr_parse_cache_tree IS NULL AS tree_is_null, antlr_parse_cache_settings_sig IS NULL AS sig_is_null
+SELECT antlr_parse_cache_tree IS NULL AS tree_is_null, antlr_parse_cache_settings IS NULL AS settings_is_null
 FROM sys.babelfish_function_ext
 WHERE funcname = 'babel_rpcs_r2' AND nspname = 'master_dbo';
 GO

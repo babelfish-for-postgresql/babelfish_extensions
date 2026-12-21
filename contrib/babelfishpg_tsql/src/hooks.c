@@ -47,6 +47,7 @@
 #include "executor/nodeFunctionscan.h"
 #include "executor/spi.h"
 #include "executor/spi_priv.h"
+#include "common/hashfn.h"
 #include "funcapi.h"
 #include "libpq/libpq.h"
 #include "miscadmin.h"
@@ -102,6 +103,7 @@
 #include "pl_explain.h"
 #include "catalog.h"
 #include "babelfish_version.h"
+#include "antlr_batch_parse_cache.h"
 #include "dbcmds.h"
 #include "rolecmds.h"
 #include "session.h"
@@ -4672,17 +4674,24 @@ deserialize_with_error_handling(const char *str,
 	return result;
 }
 
-/* Hash of the parse-affecting session settings, for the routine cache row */
-static uint64
-routine_antlr_parse_settings_sig(void)
+/*
+ * The parse-affecting session settings, as stored in the routine cache row:
+ * the bytes of pltsql_antlr_parse_settings_image(), the same layout the batch
+ * cache stores.
+ */
+static bytea *
+routine_antlr_parse_settings(void)
 {
 	StringInfoData buf;
-	uint64		sig;
+	bytea	   *result;
 
 	initStringInfo(&buf);
-	sig = pltsql_antlr_parse_settings_image(&buf);
+	(void) pltsql_antlr_parse_settings_image(&buf);
+	result = (bytea *) palloc(VARHDRSZ + buf.len);
+	SET_VARSIZE(result, VARHDRSZ + buf.len);
+	memcpy(VARDATA(result), buf.data, buf.len);
 	pfree(buf.data);
-	return sig;
+	return result;
 }
 
 /*
@@ -4707,8 +4716,8 @@ pltsql_fill_antlr_parse_cache_columns(PLtsql_function *function,
 	new_record_replaces[Anum_bbf_function_ext_antlr_parse_cache_datums - 1] = true;
 	new_record_nulls[Anum_bbf_function_ext_antlr_parse_cache_bbf_version - 1] = true;
 	new_record_replaces[Anum_bbf_function_ext_antlr_parse_cache_bbf_version - 1] = true;
-	new_record_nulls[Anum_bbf_function_ext_antlr_parse_cache_settings_sig - 1] = true;
-	new_record_replaces[Anum_bbf_function_ext_antlr_parse_cache_settings_sig - 1] = true;
+	new_record_nulls[Anum_bbf_function_ext_antlr_parse_cache_settings - 1] = true;
+	new_record_replaces[Anum_bbf_function_ext_antlr_parse_cache_settings - 1] = true;
 
 	/* If function is NULL or has no action, leave columns as NULL */
 	if (function == NULL || function->action == NULL)
@@ -4781,9 +4790,9 @@ pltsql_fill_antlr_parse_cache_columns(PLtsql_function *function,
 	 * routine: a session with other settings misses and re-parses, but leaves
 	 * this row as it is (see pltsql_restore_antlr_parse_cache_result).
 	 */
-	new_record[Anum_bbf_function_ext_antlr_parse_cache_settings_sig - 1] =
-		Int64GetDatum((int64) routine_antlr_parse_settings_sig());
-	new_record_nulls[Anum_bbf_function_ext_antlr_parse_cache_settings_sig - 1] = false;
+	new_record[Anum_bbf_function_ext_antlr_parse_cache_settings - 1] =
+		PointerGetDatum(routine_antlr_parse_settings());
+	new_record_nulls[Anum_bbf_function_ext_antlr_parse_cache_settings - 1] = false;
 
 	pltsql_antlr_parse_cache_stat_writes++;
 }
@@ -4842,10 +4851,10 @@ pltsql_update_func_antlr_parse_cache(HeapTuple proctup, PLtsql_function *functio
 	dsc = RelationGetDescr(rel);
 
 	/*
-	 * Before the upgrade script adds the settings_sig column, a tree written
+	 * Before the upgrade script adds the settings column, a tree written
 	 * here would have no signature and could never be served: skip it.
 	 */
-	if (dsc->natts < Anum_bbf_function_ext_antlr_parse_cache_settings_sig)
+	if (dsc->natts < Anum_bbf_function_ext_antlr_parse_cache_settings)
 		goto done;
 
 	/*
@@ -4947,7 +4956,7 @@ cached_datum_types_are_current(List *datum_list)
 
 /*
  * Descriptor of babelfish_function_ext once this backend has seen the
- * settings_sig column, kept for the backend. Columns are only added, never
+ * settings column, kept for the backend. Columns are only added, never
  * dropped or moved, so the copy stays valid for reading the column. Only the
  * "column present" case is kept: a backend that started before the upgrade
  * script added the column opens the table again on each restore until it
@@ -4965,7 +4974,7 @@ get_bbf_function_ext_sig_desc(void)
 		return bbf_function_ext_sig_desc;
 
 	rel = table_open(get_bbf_function_ext_oid(), AccessShareLock);
-	if (RelationGetDescr(rel)->natts >= Anum_bbf_function_ext_antlr_parse_cache_settings_sig)
+	if (RelationGetDescr(rel)->natts >= Anum_bbf_function_ext_antlr_parse_cache_settings)
 	{
 		oldcxt = MemoryContextSwitchTo(TopMemoryContext);
 		bbf_function_ext_sig_desc = CreateTupleDescCopy(RelationGetDescr(rel));
@@ -4997,6 +5006,9 @@ pltsql_restore_antlr_parse_cache_result(HeapTuple proctup,
 	MemoryContext oldcontext = CurrentMemoryContext;
 	MemoryContext restore_cxt = NULL;
 	List	   *datum_list = NIL;
+	bytea	   *cur_settings;
+	bytea	   *stored_settings;
+	bool		settings_match;
 
 	/* Initialize output parameters */
 	*out_cache_enabled = false;
@@ -5038,7 +5050,7 @@ pltsql_restore_antlr_parse_cache_result(HeapTuple proctup,
 	pfree(str);
 
 	/*
-	 * The settings_sig column comes with the 6.4.0 to 6.5.0 upgrade script.
+	 * The settings column comes with the 6.4.0 to 6.5.0 upgrade script.
 	 * A catalog without it is a miss. Read it with the relation's descriptor:
 	 * the syscache keeps the descriptor it had when this backend first used
 	 * it, so it lacks the column if that was before the script ran.
@@ -5046,12 +5058,12 @@ pltsql_restore_antlr_parse_cache_result(HeapTuple proctup,
 	sigdesc = get_bbf_function_ext_sig_desc();
 	if (sigdesc == NULL)
 		goto cleanup;
-	attr = heap_getattr(bbffunctuple, Anum_bbf_function_ext_antlr_parse_cache_settings_sig,
+	attr = heap_getattr(bbffunctuple, Anum_bbf_function_ext_antlr_parse_cache_settings,
 						sigdesc, &isnull);
 
 	/*
-	 * Check 2: settings_sig must match the current parse-affecting session
-	 * settings (escape hatches, QUOTED_IDENTIFIER, ...). A tree parsed under
+	 * Check 2: the stored settings must equal the current parse-affecting
+	 * session settings (escape hatches, QUOTED_IDENTIFIER, ...). A tree parsed under
 	 * other settings can skip an error or mean something else. NULL (row
 	 * cached before this column existed) is a miss; the caller re-parses and
 	 * writes the cached columns. A mismatch is a miss too, but the stored tree
@@ -5061,7 +5073,13 @@ pltsql_restore_antlr_parse_cache_result(HeapTuple proctup,
 	 */
 	if (isnull)
 		goto cleanup;
-	if (DatumGetInt64(attr) != (int64) routine_antlr_parse_settings_sig())
+	cur_settings = routine_antlr_parse_settings();
+	stored_settings = DatumGetByteaPP(attr);
+	settings_match = VARSIZE_ANY_EXHDR(stored_settings) == VARSIZE_ANY_EXHDR(cur_settings) &&
+		memcmp(VARDATA_ANY(stored_settings), VARDATA_ANY(cur_settings),
+			   VARSIZE_ANY_EXHDR(cur_settings)) == 0;
+	pfree(cur_settings);
+	if (!settings_match)
 	{
 		*out_keep_row = !heap_attisnull(bbffunctuple,
 										Anum_bbf_function_ext_antlr_parse_cache_tree,
@@ -5148,6 +5166,152 @@ cleanup:
 	if (HeapTupleIsValid(bbffunctuple))
 		heap_freetuple(bbffunctuple);
 	return NULL;
+}
+
+/* One row of sys.antlr_parse_cache_settings() */
+static void
+put_antlr_parse_cache_setting(ReturnSetInfo *rsinfo, const char *name,
+							  char *session_value, char *cached_value,
+							  bool is_routine)
+{
+	Datum		values[4];
+	bool		nulls[4] = {false, false, false, false};
+
+	values[0] = CStringGetTextDatum(name);
+	values[1] = CStringGetTextDatum(session_value);
+	if (cached_value != NULL)
+	{
+		values[2] = CStringGetTextDatum(cached_value);
+		values[3] = BoolGetDatum(strcmp(session_value, cached_value) == 0);
+	}
+	else
+	{
+		nulls[2] = true;
+		/* A routine without a cached tree misses whatever the settings are */
+		nulls[3] = !is_routine;
+		values[3] = BoolGetDatum(false);
+	}
+	tuplestore_putvalues(rsinfo->setResult, rsinfo->setDesc, values, nulls);
+}
+
+/*
+ * antlr_parse_cache_settings
+ *
+ * SQL-callable: SELECT * FROM sys.antlr_parse_cache_settings([routine_oid])
+ *
+ * Shows why a parse cache lookup misses: one row per parse-affecting setting
+ * with its value in this session. For a routine, also its value when the
+ * cached tree was parsed, and whether the two match; the routine cache misses
+ * unless every row matches. Without a routine, the rows are the settings the
+ * next batch is keyed on. The last row is the hash of all of them.
+ */
+PG_FUNCTION_INFO_V1(antlr_parse_cache_settings);
+Datum
+antlr_parse_cache_settings(PG_FUNCTION_ARGS)
+{
+	ReturnSetInfo *rsinfo = (ReturnSetInfo *) fcinfo->resultinfo;
+	StringInfoData session;
+	const char *session_image;
+	int			session_len;
+	const char *cached_image = NULL;
+	int			cached_len = 0;
+	char	   *cached_version = NULL;
+	bool		is_routine = !PG_ARGISNULL(0);
+	uint64		session_sig;
+	int			i;
+
+	InitMaterializedSRF(fcinfo, MAT_SRF_USE_EXPECTED_DESC | MAT_SRF_BLESS);
+
+	initStringInfo(&session);
+	if (is_routine)
+	{
+		Oid			routine_id = PG_GETARG_OID(0);
+		HeapTuple	proctup;
+		HeapTuple	bbffunctuple;
+		TupleDesc	desc;
+		Datum		attr;
+		bool		isnull;
+
+		proctup = SearchSysCache1(PROCOID, ObjectIdGetDatum(routine_id));
+		if (!HeapTupleIsValid(proctup))
+			ereport(ERROR,
+					(errcode(ERRCODE_UNDEFINED_OBJECT),
+					 errmsg("function with OID %u does not exist", routine_id)));
+
+		/*
+		 * The stored settings are in babelfish_function_ext, which everyone
+		 * can read. Ask for EXECUTE, so the rows are about a routine the
+		 * caller can run.
+		 */
+		if (object_aclcheck(ProcedureRelationId, routine_id, GetUserId(),
+							ACL_EXECUTE) != ACLCHECK_OK)
+			aclcheck_error(ACLCHECK_NO_PRIV, OBJECT_FUNCTION,
+						   NameStr(((Form_pg_proc) GETSTRUCT(proctup))->proname));
+
+		bbffunctuple = get_bbf_function_tuple_from_proctuple(proctup);
+		ReleaseSysCache(proctup);
+		if (!HeapTupleIsValid(bbffunctuple))
+			ereport(ERROR,
+					(errcode(ERRCODE_UNDEFINED_OBJECT),
+					 errmsg("function with OID %u is not a TSQL function", routine_id)));
+
+		attr = SysCacheGetAttr(PROCNAMENSPSIGNATURE, bbffunctuple,
+							   Anum_bbf_function_ext_antlr_parse_cache_bbf_version, &isnull);
+		if (!isnull)
+			cached_version = TextDatumGetCString(attr);
+
+		desc = get_bbf_function_ext_sig_desc();
+		if (desc != NULL)
+		{
+			attr = heap_getattr(bbffunctuple, Anum_bbf_function_ext_antlr_parse_cache_settings,
+								desc, &isnull);
+			if (!isnull)
+			{
+				bytea	   *stored = DatumGetByteaPCopy(attr);
+
+				cached_image = VARDATA(stored);
+				cached_len = VARSIZE(stored) - VARHDRSZ;
+			}
+		}
+		heap_freetuple(bbffunctuple);
+
+		session_sig = pltsql_antlr_parse_settings_image(&session);
+		put_antlr_parse_cache_setting(rsinfo, "babelfish_version",
+									  pstrdup(BABELFISH_VERSION_STR),
+									  cached_version, true);
+		session_image = session.data;
+		session_len = session.len;
+	}
+	else
+	{
+		session_sig = antlr_batch_parse_cache_settings(&session);
+		put_antlr_parse_cache_setting(rsinfo, "check_function_bodies",
+									  pstrdup(session.data[0] ? "on" : "off"),
+									  NULL, false);
+		session_image = session.data + 1;
+		session_len = session.len - 1;
+	}
+
+	for (i = 0; i < pltsql_antlr_parse_settings_count(); i++)
+	{
+		char	   *session_value;
+		char	   *cached_value;
+		const char *name;
+
+		name = pltsql_antlr_parse_setting(session_image, session_len, i, &session_value);
+		(void) pltsql_antlr_parse_setting(cached_image, cached_len, i, &cached_value);
+		put_antlr_parse_cache_setting(rsinfo, name, session_value, cached_value, is_routine);
+	}
+
+	put_antlr_parse_cache_setting(rsinfo, "signature",
+								  psprintf("%016llx", (unsigned long long) session_sig),
+								  cached_image == NULL ? NULL :
+								  psprintf("%016llx", (unsigned long long)
+										   DatumGetUInt64(hash_any_extended((const unsigned char *) cached_image,
+																			cached_len, 0))),
+								  is_routine);
+
+	return (Datum) 0;
 }
 
 /*

@@ -1209,10 +1209,10 @@ GO
 -- terminate-tsql-conn
 
 -- psql
-UPDATE sys.babelfish_function_ext SET antlr_parse_cache_settings_sig = NULL
+UPDATE sys.babelfish_function_ext SET antlr_parse_cache_settings = NULL
 WHERE funcname = 'babel_7236_null' AND nspname = 'master_dbo';
 GO
-SELECT antlr_parse_cache_tree IS NOT NULL AS has_tree, antlr_parse_cache_settings_sig IS NULL AS sig_is_null
+SELECT antlr_parse_cache_tree IS NOT NULL AS has_tree, antlr_parse_cache_settings IS NULL AS settings_is_null
 FROM sys.babelfish_function_ext
 WHERE funcname = 'babel_7236_null' AND nspname = 'master_dbo';
 GO
@@ -1227,7 +1227,7 @@ GO
 SELECT * FROM sys.antlr_parse_cache_stats();
 GO
 SELECT CASE WHEN antlr_parse_cache_tree IS NOT NULL THEN 'cached' ELSE 'not cached' END AS cache_status,
-    CASE WHEN antlr_parse_cache_settings_sig IS NOT NULL THEN 'sig set' ELSE 'sig NULL' END AS sig_status
+    CASE WHEN antlr_parse_cache_settings IS NOT NULL THEN 'settings set' ELSE 'settings NULL' END AS settings_status
 FROM sys.babelfish_function_ext
 WHERE funcname = 'babel_7236_null' AND nspname = 'master_dbo';
 GO
