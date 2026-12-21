@@ -1,0 +1,197 @@
+-- psql
+-- Close the sessions of the test login before dropping it
+SELECT COUNT(pg_terminate_backend(pid)) >= 0 AS closed FROM pg_stat_get_activity(NULL)
+WHERE sys.suser_name(usesysid) = 'fk_permissions_vu_prepare_l1' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
+GO
+~~START~~
+bool
+t
+~~END~~
+
+-- Wait to sync with another session
+SELECT pg_sleep(1);
+GO
+~~START~~
+void
+
+~~END~~
+
+
+-- tsql
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_c19
+GO
+
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_p19
+GO
+
+-- psql
+DROP FUNCTION IF EXISTS master_dbo.fk_permissions_vu_prepare_f19(int);
+DROP TABLE IF EXISTS public.fk_permissions_vu_prepare_t19;
+GO
+
+-- tsql
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_c18
+GO
+
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_p18
+GO
+
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_c17
+GO
+
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_p17
+GO
+
+DROP FUNCTION IF EXISTS fk_permissions_vu_prepare_f18
+GO
+
+DROP FUNCTION IF EXISTS fk_permissions_vu_prepare_f17
+GO
+
+DROP FUNCTION IF EXISTS fk_permissions_vu_prepare_s2.g17
+GO
+
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_c16
+GO
+
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_p16
+GO
+
+DROP FUNCTION IF EXISTS fk_permissions_vu_prepare_f16
+GO
+
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_c16n
+GO
+
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_p16n
+GO
+
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_g15
+GO
+
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_c15
+GO
+
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_p15
+GO
+
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_s1.t14_inval
+GO
+
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_c14
+GO
+
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_p14
+GO
+
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_t14
+GO
+
+-- psql
+DROP DOMAIN IF EXISTS master_fk_permissions_vu_prepare_s2.d14;
+DROP FUNCTION IF EXISTS master_fk_permissions_vu_prepare_s2.f14();
+GO
+
+-- tsql
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_c13
+GO
+
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_p13
+GO
+
+DROP FUNCTION IF EXISTS fk_permissions_vu_prepare_s2.f13
+GO
+
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_c12
+GO
+
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_p12
+GO
+
+DROP FUNCTION IF EXISTS fk_permissions_vu_prepare_s2.f12
+GO
+
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_c11
+GO
+
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_p11
+GO
+
+DROP FUNCTION IF EXISTS fk_permissions_vu_prepare_s2.f11
+GO
+
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_c10
+GO
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_p10
+GO
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_c9
+GO
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_p9
+GO
+DROP FUNCTION IF EXISTS fk_permissions_vu_prepare_f10
+GO
+DROP FUNCTION IF EXISTS fk_permissions_vu_prepare_f9
+GO
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_s2.t10
+GO
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_t9
+GO
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_c8
+GO
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_p8
+GO
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_c7
+GO
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_p7
+GO
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_s2.a8
+GO
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_a7
+GO
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_c6
+GO
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_p6
+GO
+IF EXISTS (SELECT 1 FROM sys.partition_schemes WHERE name = 'fk_permissions_vu_prepare_ps')
+    DROP PARTITION SCHEME fk_permissions_vu_prepare_ps
+GO
+IF EXISTS (SELECT 1 FROM sys.partition_functions WHERE name = 'fk_permissions_vu_prepare_pf')
+    DROP PARTITION FUNCTION fk_permissions_vu_prepare_pf
+GO
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_c5
+GO
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_p5
+GO
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_c4
+GO
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_s2.p4
+GO
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_c3n
+GO
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_c3
+GO
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_p3
+GO
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_c2
+GO
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_p2
+GO
+DROP PROCEDURE IF EXISTS fk_permissions_vu_prepare_ins
+GO
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_c1
+GO
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_p1
+GO
+DROP SCHEMA IF EXISTS fk_permissions_vu_prepare_s2
+GO
+
+DROP SCHEMA IF EXISTS fk_permissions_vu_prepare_s1
+GO
+DROP USER IF EXISTS fk_permissions_vu_prepare_u2
+GO
+DROP LOGIN fk_permissions_vu_prepare_l2
+GO
+DROP USER IF EXISTS fk_permissions_vu_prepare_u1
+GO
+DROP LOGIN fk_permissions_vu_prepare_l1
+GO

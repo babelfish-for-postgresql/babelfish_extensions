@@ -644,31 +644,20 @@ antlr_batch_parse_cache_flush(void)
 static bool
 antlr_batch_parse_cache_type_is_cacheable(PLtsql_type *dtype)
 {
-	HeapTuple	tp;
 	Oid			nsp;
 
 	if (dtype == NULL)
 		return false;
 
-	tp = SearchSysCache1(TYPEOID, ObjectIdGetDatum(dtype->typoid));
-	if (!HeapTupleIsValid(tp))
-		return false;
-	nsp = ((Form_pg_type) GETSTRUCT(tp))->typnamespace;
-	ReleaseSysCache(tp);
-	if (!is_namespace_sys_or_pg_catalog(nsp))
+	if (!get_type_or_collation_namespace(TYPEOID, dtype->typoid, &nsp, NULL) ||
+		!is_namespace_sys_or_pg_catalog(nsp))
 		return false;
 
 	/* InvalidOid collation = none/default, which is safe */
-	if (OidIsValid(dtype->collation))
-	{
-		tp = SearchSysCache1(COLLOID, ObjectIdGetDatum(dtype->collation));
-		if (!HeapTupleIsValid(tp))
-			return false;
-		nsp = ((Form_pg_collation) GETSTRUCT(tp))->collnamespace;
-		ReleaseSysCache(tp);
-		if (!is_namespace_sys_or_pg_catalog(nsp))
-			return false;
-	}
+	if (OidIsValid(dtype->collation) &&
+		(!get_type_or_collation_namespace(COLLOID, dtype->collation, &nsp, NULL) ||
+		 !is_namespace_sys_or_pg_catalog(nsp)))
+		return false;
 
 	return true;
 }

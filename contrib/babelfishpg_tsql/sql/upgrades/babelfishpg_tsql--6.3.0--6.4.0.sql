@@ -1418,11 +1418,6 @@ END;
 $$ LANGUAGE pltsql;
 GRANT EXECUTE ON PROCEDURE sys.sp_procedure_params_100_managed TO PUBLIC;
 
--- BABEL-7236: settings signature for the routine ANTLR parse cache.
--- Existing rows get NULL, which is a cache miss: the routine is re-parsed and re-cached on its next EXEC.
-SET allow_system_table_mods = on;
-ALTER TABLE sys.babelfish_function_ext ADD COLUMN IF NOT EXISTS antlr_parse_cache_settings_sig BIGINT DEFAULT NULL;
-RESET allow_system_table_mods;
 -- PostgreSQL keeps no names for defaults, so the views below read the names of
 -- named DEFAULTs from sys.babelfish_identifier_mapping.
 create or replace view sys.default_constraints
@@ -1907,8 +1902,10 @@ DELETE FROM sys.babelfish_identifier_mapping m
 
 -- OBJECT_ID finds a DEFAULT by name alone, and without this it would read
 -- every named DEFAULT of the schema.
+SET allow_system_table_mods = on;
 CREATE INDEX IF NOT EXISTS babelfish_identifier_mapping_name_idx ON sys.babelfish_identifier_mapping
 	(nspname, pg_catalog_type, original_identifier_name);
+RESET allow_system_table_mods;
 
 -- Drops the temporary procedure used by the upgrade script.
 -- Please have this be one of the last statements executed in this upgrade script.

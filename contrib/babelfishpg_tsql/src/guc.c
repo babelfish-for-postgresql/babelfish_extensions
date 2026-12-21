@@ -6,7 +6,6 @@
 #include "parser/scansup.h"		/* downcase_identifier */
 #include "utils/guc.h"
 #include "utils/guc_tables.h"
-#include "utils/memutils.h"
 #include "miscadmin.h"
 
 #include "guc.h"
@@ -1423,6 +1422,11 @@ int 		escape_hatch_identity_function = EH_STRICT;
 int 		escape_hatch_insert_bulk_options = EH_IGNORE;
 int 		escape_hatch_spatial_index = EH_STRICT;
 
+#ifdef USE_ASSERT_CHECKING
+static void check_escape_hatch_values(void);
+#endif
+
+/* Add each new escape hatch to escape_hatch_values as well */
 void
 define_escape_hatch_variables(void)
 {
@@ -1828,6 +1832,10 @@ define_escape_hatch_variables(void)
 							 PGC_USERSET,
 							 GUC_NOT_IN_SAMPLE | GUC_DISALLOW_IN_FILE | GUC_DISALLOW_IN_AUTO_FILE,
 							 NULL, NULL, NULL);
+
+#ifdef USE_ASSERT_CHECKING
+	check_escape_hatch_values();
+#endif
 }
 
 void
@@ -1866,42 +1874,80 @@ metadata_inconsistency_check_enabled(void)
  * 	ANTLR parse settings signature
  ************************************/
 
+/*
+ * The variable of every babelfishpg_tsql.escape_hatch_* GUC. Keep it in GUC
+ * name order: in an assert build, check_escape_hatch_values() compares it
+ * with the name-sorted GUC list once the escape hatches are defined.
+ */
+static int *const escape_hatch_values[] = {
+	&escape_hatch_checkpoint,
+	&escape_hatch_constraint_name_for_default,
+	&escape_hatch_database_misc_options,
+	&escape_hatch_for_replication,
+	&escape_hatch_fulltext,
+	&escape_hatch_identity_function,
+	&escape_hatch_ignore_dup_key,
+	&escape_hatch_index_clustering,
+	&escape_hatch_index_columnstore,
+	&escape_hatch_inline_function_option,
+	&escape_hatch_insert_bulk_options,
+	&escape_hatch_join_hints,
+	&escape_hatch_language_non_english,
+	&escape_hatch_login_hashed_password,
+	&escape_hatch_login_misc_options,
+	&escape_hatch_login_old_password,
+	&escape_hatch_login_password_must_change,
+	&escape_hatch_login_password_unlock,
+	&escape_hatch_nocheck_add_constraint,
+	&escape_hatch_nocheck_existing_constraint,
+	&escape_hatch_query_hints,
+	&escape_hatch_rowguidcol_column,
+	&escape_hatch_rowversion,
+	&escape_hatch_schemabinding_function,
+	&escape_hatch_schemabinding_procedure,
+	&escape_hatch_schemabinding_trigger,
+	&escape_hatch_schemabinding_view,
+	&escape_hatch_session_settings,
+	&escape_hatch_set_transaction_isolation_level,
+	&escape_hatch_showplan_all,
+	&escape_hatch_spatial_index,
+	&escape_hatch_storage_on_partition,
+	&escape_hatch_storage_options,
+	&escape_hatch_table_hints,
+};
+
+#ifdef USE_ASSERT_CHECKING
 #define PLTSQL_ESCAPE_HATCH_PREFIX "babelfishpg_tsql.escape_hatch_"
 
-static int **escape_hatch_values = NULL;	/* pointers to the GUC variables */
-static int	num_escape_hatch_values = -1;	/* -1 until collected */
-
 /*
- * Collect every babelfishpg_tsql.escape_hatch_* enum GUC by name, once per
- * backend. All of them are defined in define_escape_hatch_variables(), so the
- * set cannot change afterwards. get_guc_variables() sorts by name, so the
- * order is the same in every backend.
+ * Check that escape_hatch_values lists the variable of every
+ * babelfishpg_tsql.escape_hatch_* enum GUC, in name order.
+ * get_guc_variables() returns the GUCs sorted by name.
  */
 static void
-collect_escape_hatch_values(void)
+check_escape_hatch_values(void)
 {
 	struct config_generic **gucs;
 	int			num_gucs;
 	int			i;
 	int			n = 0;
-	size_t		prefix_len = strlen(PLTSQL_ESCAPE_HATCH_PREFIX);
-	int		  **values;
 
 	gucs = get_guc_variables(&num_gucs);
-	values = (int **) MemoryContextAlloc(TopMemoryContext,
-										 sizeof(int *) * Max(num_gucs, 1));
-
 	for (i = 0; i < num_gucs; i++)
 	{
 		if (gucs[i]->vartype == PGC_ENUM &&
-			strncmp(gucs[i]->name, PLTSQL_ESCAPE_HATCH_PREFIX, prefix_len) == 0)
-			values[n++] = ((struct config_enum *) gucs[i])->variable;
+			strncmp(gucs[i]->name, PLTSQL_ESCAPE_HATCH_PREFIX,
+					strlen(PLTSQL_ESCAPE_HATCH_PREFIX)) == 0)
+		{
+			Assert(n < lengthof(escape_hatch_values));
+			Assert(((struct config_enum *) gucs[i])->variable == escape_hatch_values[n]);
+			n++;
+		}
 	}
-
+	Assert(n == lengthof(escape_hatch_values));
 	pfree(gucs);
-	escape_hatch_values = values;
-	num_escape_hatch_values = n;
 }
+#endif
 
 /*
  * pltsql_antlr_parse_settings_sig - hash of the session settings that change
@@ -1914,8 +1960,8 @@ collect_escape_hatch_values(void)
  * - QUOTED_IDENTIFIER: a lexer predicate in TSqlLexer.g4. "x" is an
  *   identifier when ON and a string literal when OFF.
  * - Every babelfishpg_tsql.escape_hatch_* GUC: strict raises an error during
- *   the parse, ignore drops the clause. Found by name prefix, so a new escape
- *   hatch is covered with no change here. A few are read only at execution;
+ *   the parse, ignore drops the clause. Read through escape_hatch_values, so
+ *   a new escape hatch must be added there. A few are read only at execution;
  *   including them costs a cache split when they change, never a wrong tree.
  * - enable_tsql_information_schema: rewrites INFORMATION_SCHEMA names.
  * - enable_hint_mapping: translates query, table and join hints.
@@ -1941,9 +1987,6 @@ pltsql_antlr_parse_settings_sig(void)
 	uint64		sig = 0;
 	int			i;
 
-	if (num_escape_hatch_values < 0)
-		collect_escape_hatch_values();
-
 	sig = hash_combine64(sig, (uint64) pltsql_quoted_identifier);
 	sig = hash_combine64(sig, (uint64) pltsql_enable_tsql_information_schema);
 	sig = hash_combine64(sig, (uint64) enable_hint_mapping);
@@ -1951,7 +1994,7 @@ pltsql_antlr_parse_settings_sig(void)
 	sig = hash_combine64(sig, (uint64) pltsql_enable_linked_servers);
 	sig = hash_combine64(sig, (uint64) pltsql_allow_antlr_to_unsupported_grammar_for_testing);
 
-	for (i = 0; i < num_escape_hatch_values; i++)
+	for (i = 0; i < lengthof(escape_hatch_values); i++)
 		sig = hash_combine64(sig, (uint64) (uint32) *escape_hatch_values[i]);
 
 	if (namespace_search_path)

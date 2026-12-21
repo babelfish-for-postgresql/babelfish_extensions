@@ -344,6 +344,10 @@ static ExecutorStart_hook_type prev_ExecutorStart = NULL;
 static ExecutorRun_hook_type prev_ExecutorRun = NULL;
 static ExecutorFinish_hook_type prev_ExecutorFinish = NULL;
 static ExecutorEnd_hook_type prev_ExecutorEnd = NULL;
+
+/* True while a foreign key query runs (see ri_PerformCheck) */
+static bool in_fk_query = false;
+
 static GetNewObjectId_hook_type prev_GetNewObjectId_hook = NULL;
 static GetNewTempObjectId_hook_type prev_GetNewTempObjectId_hook = NULL;
 static GetNewTempOidWithIndex_hook_type prev_GetNewTempOidWithIndex_hook = NULL;
@@ -1226,6 +1230,14 @@ pltsql_ExecFuncProc_AclCheck(Oid funcid, Expr *expr)
 			}
 			else
 			{
+				/*
+				 * A foreign key query runs as the table owner (see
+				 * ri_PerformCheck). Check a function it runs against the
+				 * login, like the tables it reads.
+				 */
+				if (in_fk_query)
+					userid = GetSessionUserId();
+
 				/* If user already has the permission then return */
 				if (object_aclcheck(ProcedureRelationId, funcid, userid, ACL_EXECUTE) == ACLCHECK_OK)
 					return ACLCHECK_OK;
@@ -1464,6 +1476,7 @@ static void
 pltsql_ExecutorStart(QueryDesc *queryDesc, int eflags)
 {
 	int			ef = pltsql_explain_only ? EXEC_FLAG_EXPLAIN_ONLY : eflags;
+	bool		save_in_fk_query = in_fk_query;
 
 	if (pltsql_explain_analyze)
 	{
@@ -1493,6 +1506,14 @@ pltsql_ExecutorStart(QueryDesc *queryDesc, int eflags)
 	if (IS_TDS_CLIENT() && queryDesc->plannedstmt != NULL && !InSecurityRestrictedOperation())
 	{
 		ListCell	*lc;
+
+		/*
+		 * A foreign key check that starts inside a foreign key query is
+		 * checked against the login, like any query there. Change a copy, so
+		 * that the login does not stay in the cached plan of that check.
+		 */
+		if (in_fk_query)
+			queryDesc->plannedstmt = copyObject(queryDesc->plannedstmt);
 
 		foreach(lc, queryDesc->plannedstmt->permInfos)
 		{
@@ -1524,19 +1545,31 @@ pltsql_ExecutorStart(QueryDesc *queryDesc, int eflags)
 					{
 						Oid relOwner = get_rel_owner(relOid);
 
+						/*
+						 * A foreign key check runs as the owner of the table
+						 * it queries (see ri_PerformCheck); checkAsUser stays
+						 * unset for that table. A query that runs inside the
+						 * foreign key query is checked as usual.
+						 */
+						bool is_fk_check = InNoForceRLSOperation() && !in_fk_query &&
+							relOwner == GetUserId();
+
 						if (OidIsValid(perminfo->checkAsUser) && !isTempNamespace(schema_id))
 						{
 							Oid loginId = get_login_for_user(perminfo->checkAsUser, nspname);
 							if (OidIsValid(loginId))
 								perminfo->checkAsUser = loginId;
 						}
-						else
+						else if (!is_fk_check)
 							perminfo->checkAsUser = GetSessionUserId();
 						if (pltsql_enable_ownership_chaining && is_valid_func_ownership_chain(perminfo, relOwner))
 						{
 							perminfo->checkAsUser = relOwner;
 						}
 					}
+					/* Inside a foreign key query, a shared schema is checked against the login too */
+					else if (nspname != NULL && in_fk_query && !OidIsValid(perminfo->checkAsUser))
+						perminfo->checkAsUser = GetSessionUserId();
 					if (nspname)
 						pfree(nspname);
 				}
@@ -1560,10 +1593,21 @@ pltsql_ExecutorStart(QueryDesc *queryDesc, int eflags)
 		replace_params_in_plan_tree(queryDesc->plannedstmt->planTree, &context);
 	}
 
-	if (prev_ExecutorStart)
-		prev_ExecutorStart(queryDesc, ef);
-	else
-		standard_ExecutorStart(queryDesc, ef);
+	/* Starting a query can run user code too, such as a reloaded domain CHECK */
+	if (InNoForceRLSOperation())
+		in_fk_query = true;
+	PG_TRY();
+	{
+		if (prev_ExecutorStart)
+			prev_ExecutorStart(queryDesc, ef);
+		else
+			standard_ExecutorStart(queryDesc, ef);
+	}
+	PG_FINALLY();
+	{
+		in_fk_query = save_in_fk_query;
+	}
+	PG_END_TRY();
 
 	if (is_explain_analyze_mode() && !queryDesc->totaltime)
 	{
@@ -1583,6 +1627,8 @@ pltsql_ExecutorStart(QueryDesc *queryDesc, int eflags)
 static void
 pltsql_ExecutorRun(QueryDesc *queryDesc, ScanDirection direction, uint64 count)
 {
+	bool		save_in_fk_query = in_fk_query;
+
 	if (pltsql_explain_only)
 	{
 		EState	   *estate;
@@ -1617,22 +1663,44 @@ pltsql_ExecutorRun(QueryDesc *queryDesc, ScanDirection direction, uint64 count)
 		 && sql_dialect == SQL_DIALECT_TSQL)
 		count = pltsql_rowcount;
 
-	if (prev_ExecutorRun)
-		prev_ExecutorRun(queryDesc, direction, count);
-	else
-		standard_ExecutorRun(queryDesc, direction, count);
+	if (InNoForceRLSOperation())
+		in_fk_query = true;
+	PG_TRY();
+	{
+		if (prev_ExecutorRun)
+			prev_ExecutorRun(queryDesc, direction, count);
+		else
+			standard_ExecutorRun(queryDesc, direction, count);
+	}
+	PG_FINALLY();
+	{
+		in_fk_query = save_in_fk_query;
+	}
+	PG_END_TRY();
 }
 
 static void
 pltsql_ExecutorFinish(QueryDesc *queryDesc)
 {
+	bool		save_in_fk_query = in_fk_query;
+
 	if (pltsql_explain_only)
 		return;
 
-	if (prev_ExecutorFinish)
-		prev_ExecutorFinish(queryDesc);
-	else
-		standard_ExecutorFinish(queryDesc);
+	if (InNoForceRLSOperation())
+		in_fk_query = true;
+	PG_TRY();
+	{
+		if (prev_ExecutorFinish)
+			prev_ExecutorFinish(queryDesc);
+		else
+			standard_ExecutorFinish(queryDesc);
+	}
+	PG_FINALLY();
+	{
+		in_fk_query = save_in_fk_query;
+	}
+	PG_END_TRY();
 }
 
 static void
@@ -4810,25 +4878,18 @@ done:
 static bool
 cached_datum_type_is_current(PLtsql_type *dtype)
 {
-	HeapTuple	tp;
-	bool		same_name;
+	NameData	typname;
 
 	/* Table variable with an inline column list: no type OID */
 	if (dtype == NULL || !OidIsValid(dtype->typoid))
 		return true;
 
-	tp = SearchSysCache1(TYPEOID, ObjectIdGetDatum(dtype->typoid));
-	if (!HeapTupleIsValid(tp))
-		return false;
-	same_name = (dtype->typname == NULL ||
-				 strcmp(NameStr(((Form_pg_type) GETSTRUCT(tp))->typname),
-						dtype->typname) == 0);
-	ReleaseSysCache(tp);
-	if (!same_name)
+	if (!get_type_or_collation_namespace(TYPEOID, dtype->typoid, NULL, &typname) ||
+		(dtype->typname != NULL && strcmp(NameStr(typname), dtype->typname) != 0))
 		return false;
 
 	if (OidIsValid(dtype->collation) &&
-		!SearchSysCacheExists1(COLLOID, ObjectIdGetDatum(dtype->collation)))
+		!get_type_or_collation_namespace(COLLOID, dtype->collation, NULL, NULL))
 		return false;
 
 	return true;
@@ -4853,15 +4914,15 @@ cached_datum_types_are_current(List *datum_list)
 			case PLTSQL_DTYPE_TBL:
 				if (!cached_datum_type_is_current(((PLtsql_tbl *) d)->datatype) ||
 					(OidIsValid(((PLtsql_tbl *) d)->tbltypeid) &&
-					 !SearchSysCacheExists1(TYPEOID,
-											ObjectIdGetDatum(((PLtsql_tbl *) d)->tbltypeid))))
+					 !get_type_or_collation_namespace(TYPEOID, ((PLtsql_tbl *) d)->tbltypeid,
+													  NULL, NULL)))
 					return false;
 				break;
 			case PLTSQL_DTYPE_REC:
 				if (!cached_datum_type_is_current(((PLtsql_rec *) d)->datatype) ||
 					(OidIsValid(((PLtsql_rec *) d)->rectypeid) &&
-					 !SearchSysCacheExists1(TYPEOID,
-											ObjectIdGetDatum(((PLtsql_rec *) d)->rectypeid))))
+					 !get_type_or_collation_namespace(TYPEOID, ((PLtsql_rec *) d)->rectypeid,
+													  NULL, NULL)))
 					return false;
 				break;
 			default:
@@ -4869,6 +4930,37 @@ cached_datum_types_are_current(List *datum_list)
 		}
 	}
 	return true;
+}
+
+/*
+ * Descriptor of babelfish_function_ext once this backend has seen the
+ * settings_sig column, kept for the backend. Columns are only added, never
+ * dropped or moved, so the copy stays valid for reading the column. Only the
+ * "column present" case is kept: a backend that started before the upgrade
+ * script added the column opens the table again on each restore until it
+ * sees the column.
+ */
+static TupleDesc bbf_function_ext_sig_desc = NULL;
+
+static TupleDesc
+get_bbf_function_ext_sig_desc(void)
+{
+	Relation	rel;
+	MemoryContext oldcxt;
+
+	if (bbf_function_ext_sig_desc != NULL)
+		return bbf_function_ext_sig_desc;
+
+	rel = table_open(get_bbf_function_ext_oid(), AccessShareLock);
+	if (RelationGetDescr(rel)->natts >= Anum_bbf_function_ext_antlr_parse_cache_settings_sig)
+	{
+		oldcxt = MemoryContextSwitchTo(TopMemoryContext);
+		bbf_function_ext_sig_desc = CreateTupleDescCopy(RelationGetDescr(rel));
+		MemoryContextSwitchTo(oldcxt);
+	}
+	table_close(rel, AccessShareLock);
+
+	return bbf_function_ext_sig_desc;
 }
 
 /*
@@ -4883,13 +4975,15 @@ pltsql_restore_antlr_parse_cache_result(HeapTuple proctup,
 								 bool *out_keep_row)
 {
 	HeapTuple	bbffunctuple = NULL;
-	Relation	bbffuncrel;
+	TupleDesc	sigdesc;
 	Datum		attr;
 	bool		isnull;
 	char	   *str;
 	PLtsql_cached_parse_result *result = NULL;
 	PLtsql_stmt_block *block = NULL;
 	MemoryContext oldcontext = CurrentMemoryContext;
+	MemoryContext restore_cxt = NULL;
+	List	   *datum_list = NIL;
 
 	/* Initialize output parameters */
 	*out_cache_enabled = false;
@@ -4931,21 +5025,16 @@ pltsql_restore_antlr_parse_cache_result(HeapTuple proctup,
 	pfree(str);
 
 	/*
-	 * The settings_sig column comes with the 6.3.0 to 6.4.0 upgrade script.
+	 * The settings_sig column comes with the 6.4.0 to 6.5.0 upgrade script.
 	 * A catalog without it is a miss. Read it with the relation's descriptor:
 	 * the syscache keeps the descriptor it had when this backend first used
 	 * it, so it lacks the column if that was before the script ran.
 	 */
-	bbffuncrel = table_open(get_bbf_function_ext_oid(), AccessShareLock);
-	if (RelationGetDescr(bbffuncrel)->natts <
-		Anum_bbf_function_ext_antlr_parse_cache_settings_sig)
-	{
-		table_close(bbffuncrel, AccessShareLock);
+	sigdesc = get_bbf_function_ext_sig_desc();
+	if (sigdesc == NULL)
 		goto cleanup;
-	}
 	attr = heap_getattr(bbffunctuple, Anum_bbf_function_ext_antlr_parse_cache_settings_sig,
-						RelationGetDescr(bbffuncrel), &isnull);
-	table_close(bbffuncrel, AccessShareLock);
+						sigdesc, &isnull);
 
 	/*
 	 * Check 2: settings_sig must match the current parse-affecting session
@@ -4967,6 +5056,37 @@ pltsql_restore_antlr_parse_cache_result(HeapTuple proctup,
 		goto cleanup;
 	}
 
+	/*
+	 * Restore the datums first and check their types, so a miss never
+	 * restores the tree. They go into a small child of the caller's context,
+	 * deleted on a miss; on a hit it lives as long as the caller's context.
+	 */
+	attr = SysCacheGetAttr(PROCNAMENSPSIGNATURE, bbffunctuple,
+							Anum_bbf_function_ext_antlr_parse_cache_datums, &isnull);
+	if (!isnull)
+	{
+		char	   *datums_text;
+
+		restore_cxt = AllocSetContextCreate(oldcontext, "PLtsql cached parse datums",
+											ALLOCSET_SMALL_SIZES);
+		MemoryContextSwitchTo(restore_cxt);
+		datums_text = TextDatumGetCString(attr);
+		datum_list = (List *) deserialize_with_error_handling(datums_text,
+															   "datums",
+															   "pltsql_enable_antlr_parse_cache",
+															   "restore",
+															   oldcontext);
+		pfree(datums_text);
+		MemoryContextSwitchTo(oldcontext);
+
+		/*
+		 * Check 3: a declared type that was dropped (or dropped and created
+		 * again) since the tree was cached is a miss; the caller re-parses.
+		 */
+		if (datum_list != NIL && !cached_datum_types_are_current(datum_list))
+			goto cleanup;
+	}
+
 	/* Deserialize parse tree text from antlr_parse_cache_tree column */
 	attr = SysCacheGetAttr(PROCNAMENSPSIGNATURE, bbffunctuple,
 							Anum_bbf_function_ext_antlr_parse_cache_tree, &isnull);
@@ -4983,65 +5103,35 @@ pltsql_restore_antlr_parse_cache_result(HeapTuple proctup,
 																   "pltsql_enable_antlr_parse_cache",
 																   "restore",
 																   oldcontext);
-
+	pfree(str);
 	if (block == NULL)
-	{
-		pfree(str);
 		goto cleanup;
-	}
 
 	result = (PLtsql_cached_parse_result *) palloc(sizeof(PLtsql_cached_parse_result));
 	result->parse_tree = block;
 	result->ndatums = 0;
 	result->datums = NULL;
-	pfree(str);
 
-	/* Deserialize datums from antlr_parse_cache_datums column text */
-	attr = SysCacheGetAttr(PROCNAMENSPSIGNATURE, bbffunctuple,
-							Anum_bbf_function_ext_antlr_parse_cache_datums, &isnull);
-	if (!isnull)
+	if (datum_list != NIL)
 	{
-		char   *datums_text = TextDatumGetCString(attr);
-		List   *datum_list = NIL;
+		int			ndatums = list_length(datum_list);
+		ListCell   *lc;
+		int			i = 0;
 
-		datum_list = (List *) deserialize_with_error_handling(datums_text,
-															   "datums",
-															   "pltsql_enable_antlr_parse_cache",
-															   "restore",
-															   oldcontext);
-
-		/*
-		 * Check 3: a declared type that was dropped (or dropped and created
-		 * again) since the tree was cached is a miss; the caller re-parses.
-		 */
-		if (datum_list != NIL && !cached_datum_types_are_current(datum_list))
+		result->ndatums = ndatums;
+		result->datums = (PLtsql_datum **) palloc(sizeof(PLtsql_datum *) * ndatums);
+		foreach(lc, datum_list)
 		{
-			pfree(datums_text);
-			pfree(result);
-			result = NULL;
-			goto cleanup;
+			result->datums[i++] = (PLtsql_datum *) lfirst(lc);
 		}
-
-		if (datum_list != NIL)
-		{
-			int			ndatums = list_length(datum_list);
-			ListCell   *lc;
-			int			i = 0;
-
-			result->ndatums = ndatums;
-			result->datums = (PLtsql_datum **) palloc(sizeof(PLtsql_datum *) * ndatums);
-			foreach(lc, datum_list)
-			{
-				result->datums[i++] = (PLtsql_datum *) lfirst(lc);
-			}
-		}
-		pfree(datums_text);
 	}
 
 	heap_freetuple(bbffunctuple);
 	return result;
 
 cleanup:
+	if (restore_cxt != NULL)
+		MemoryContextDelete(restore_cxt);
 	if (HeapTupleIsValid(bbffunctuple))
 		heap_freetuple(bbffunctuple);
 	return NULL;
@@ -6169,6 +6259,7 @@ pltsql_planner_hook(Query *parse, const char *query_string, int cursorOptions, P
 {
 	PlannedStmt *plan;
 	PLtsql_execstate *estate = NULL;
+	bool		save_in_fk_query = in_fk_query;
 
 	if (IS_TDS_CLIENT() && !InSecurityRestrictedOperation())
 		update_rte_perms_info_walker((Node *) parse, NULL);
@@ -6186,10 +6277,21 @@ pltsql_planner_hook(Query *parse, const char *query_string, int cursorOptions, P
 		Assert(estate != NULL);
 		INSTR_TIME_SET_CURRENT(estate->planning_start);
 	}
-	if (prev_planner_hook)
-		plan = prev_planner_hook(parse, query_string, cursorOptions, boundParams);
-	else
-		plan = standard_planner(parse, query_string, cursorOptions, boundParams);
+	/* Functions the planner evaluates are not part of the foreign key query */
+	if (InNoForceRLSOperation())
+		in_fk_query = true;
+	PG_TRY();
+	{
+		if (prev_planner_hook)
+			plan = prev_planner_hook(parse, query_string, cursorOptions, boundParams);
+		else
+			plan = standard_planner(parse, query_string, cursorOptions, boundParams);
+	}
+	PG_FINALLY();
+	{
+		in_fk_query = save_in_fk_query;
+	}
+	PG_END_TRY();
 	if (pltsql_explain_analyze)
 	{
 		INSTR_TIME_SET_CURRENT(estate->planning_end);
