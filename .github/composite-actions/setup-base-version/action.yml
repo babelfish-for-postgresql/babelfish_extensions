@@ -187,6 +187,21 @@ runs:
       run: |
         cd test/JDBC/
         echo "all" > dummy_schedule
+        # A failing test phase is recorded and does not stop the job: the upgrade or restore and the
+        # later test phases still run, and the last step of the workflow fails if FAILED_TEST_PHASES is set.
+        failed="${FAILED_TEST_PHASES:-}"
+        record_failed_phase() {
+          failed="${failed:+$failed, }$1"
+          echo "FAILED_TEST_PHASES=$failed" >> "$GITHUB_ENV"
+          # Keep the logs now: later checkouts clean test/JDBC/Info
+          ts=$(ls -Art Info 2>/dev/null | tail -n 1 || true)
+          mkdir -p ~/upgrade ~/failed-testscript-outputs
+          cp "Info/$ts/$ts.diff" ~/upgrade/"$1-output-diff.diff" 2>/dev/null || true
+          cp "Info/$ts/${ts}_runSummary.log" ~/upgrade/"$1-run-summary.log" 2>/dev/null || true
+          for f in $(grep "[A-Za-z_\-]*:[ ]*Failed" "Info/$ts/${ts}_runSummary.log" 2>/dev/null | cut -d ":" -f 1); do
+            cp output/"$f".out output/*__"$f".out ~/failed-testscript-outputs/ 2>/dev/null || true
+          done
+        }
         export scheduleFile=dummy_schedule
         if [[ ${{ inputs.server_collation_name }} != "default" ]]; then
           export serverCollationName=${{ inputs.server_collation_name }}
@@ -201,7 +216,7 @@ runs:
         fi
 
         export inputFilesPath=upgrade/$base_dir/preparation
-        mvn -B -ntp test
+        mvn -B -ntp test || record_failed_phase preparation
 
         # Skip test BABEL-404 for previous versions while testing dump/restore since it specifies
         # contraint column ordering which is expected to fail after fix for BABEL-4888
@@ -238,7 +253,7 @@ runs:
         fi
         
         export scheduleFile=upgrade/$base_dir/schedule
-        mvn -B -ntp test
+        mvn -B -ntp test || record_failed_phase prepare-tests
       shell: bash
 
     - uses: actions/checkout@v2
@@ -268,6 +283,7 @@ runs:
       if: always() && steps.configure-python-environment.outcome == 'success'
       run: |
         cd test/python
+        # A failing check is recorded and does not stop the job (see FAILED_TEST_PHASES in the test steps above)
         provider="PostgreSQL Unicode" \
         fileGenerator_URL=localhost \
         fileGenerator_port=5432 \
@@ -275,18 +291,27 @@ runs:
         fileGenerator_user=jdbc_user \
         fileGenerator_password=12345678 \
         LD_LIBRARY_PATH=/usr/lib/x86_64-linux-gnu/odbc/ \
-        python3 upgrade_validation.py
+        python3 upgrade_validation.py || {
+          echo "FAILED_TEST_PHASES=${FAILED_TEST_PHASES:+$FAILED_TEST_PHASES, }dependency-check" >> "$GITHUB_ENV"
+          mkdir -p ~/upgrade
+          cp output/upgrade_validation/* logs/log_*/*.diff ~/upgrade 2>/dev/null || true
+        }
       shell: bash
 
     - name: Run Babelfish metadata inconsistency check
       id: check-babelfish-inconsistency
-      if: always() && steps.run-dependency-check.outcome == 'success'
+      if: always() && steps.configure-python-environment.outcome == 'success'
+      continue-on-error: true
       uses: ./.github/composite-actions/check-babelfish-inconsistency
-      
+
+    # The check above does not fail the job: its outcome is 'failure' but its conclusion is 'success'
+    - name: Record failed inconsistency check
+      if: always() && steps.check-babelfish-inconsistency.outcome == 'failure'
+      run: echo "FAILED_TEST_PHASES=${FAILED_TEST_PHASES:+$FAILED_TEST_PHASES, }inconsistency-check" >> "$GITHUB_ENV"
+      shell: bash
+
     - name: Upload artifacts
-      if: |
-        always() && (steps.run-dependency-check.outcome == 'failure'
-        || steps.check-babelfish-inconsistency.outcome == 'failure')
+      if: always() && steps.check-babelfish-inconsistency.outcome == 'failure'
       run: |
         mkdir -p ~/upgrade
         cp test/python/output/upgrade_validation/* ~/upgrade
