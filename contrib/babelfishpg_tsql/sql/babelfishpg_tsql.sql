@@ -3494,6 +3494,19 @@ BEGIN
 							SELECT @curr_relname = relname FROM pg_catalog.pg_trigger tr LEFT JOIN pg_catalog.pg_class c ON tr.tgrelid = c.oid LEFT JOIN pg_catalog.pg_namespace n ON c.relnamespace = n.oid 
 							WHERE tr.tgname = @subname AND n.nspname = @physical_schema_name;
 						END
+					IF @currtype IN ('C', 'D', 'F', 'PK', 'UQ')
+						BEGIN
+							-- the rename works on the table of the constraint, and a DEFAULT
+							-- is named by its column
+							DECLARE @parent_id INT;
+							DECLARE @con_id INT;
+							SELECT @parent_id = o1.parent_object_id, @con_id = o1.object_id FROM sys.objects o1 INNER JOIN sys.schemas s1 ON o1.schema_id = s1.schema_id
+							WHERE s1.name = @schemaname AND o1.type = @currtype AND (o1.name = @subname OR o1.object_id = OBJECT_ID(sys.babelfish_truncate_identifier(pg_catalog.lower(@schemaname)) + '.' + sys.babelfish_truncate_identifier(pg_catalog.lower(@subname))));
+							SELECT @curr_relname = c.relname FROM pg_catalog.pg_class c WHERE c.oid = @parent_id;
+							IF @currtype = 'D'
+								SELECT @subname = a.attname FROM pg_catalog.pg_attrdef d INNER JOIN pg_catalog.pg_attribute a ON a.attrelid = d.adrelid AND a.attnum = d.adnum
+								WHERE d.oid = @con_id;
+						END
 				END
 			ELSE
 				BEGIN

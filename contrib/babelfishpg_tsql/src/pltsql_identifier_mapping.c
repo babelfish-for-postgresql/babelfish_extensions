@@ -36,7 +36,6 @@
 #include "catalog/pg_attribute.h"
 #include "catalog/pg_class.h"
 #include "catalog/pg_constraint.h"
-#include "catalog/pg_depend.h"
 #include "catalog/pg_proc.h"
 #include "catalog/pg_type.h"
 #include "commands/defrem.h"
@@ -1761,55 +1760,6 @@ delete_bbf_ident_mapping_on_drop(Oid relid, int subId, void *arg)
 	pfree(relname);
 }
 
-/*
- * Whether relid is an ordinary table with an internal dependency on its
- * composite type, as sys.table_types_internal decides.
- */
-static bool
-is_table_type_relation(Oid relid)
-{
-	Relation	deprel;
-	ScanKeyData skey[2];
-	SysScanDesc scan;
-	HeapTuple	tup;
-	bool		result = false;
-
-	if (get_rel_relkind(relid) != RELKIND_RELATION)
-		return false;
-
-	deprel = table_open(DependRelationId, AccessShareLock);
-	ScanKeyInit(&skey[0], Anum_pg_depend_classid, BTEqualStrategyNumber,
-				F_OIDEQ, ObjectIdGetDatum(RelationRelationId));
-	ScanKeyInit(&skey[1], Anum_pg_depend_objid, BTEqualStrategyNumber,
-				F_OIDEQ, ObjectIdGetDatum(relid));
-	scan = systable_beginscan(deprel, DependDependerIndexId, true, NULL, 2, skey);
-	while (!result && HeapTupleIsValid(tup = systable_getnext(scan)))
-	{
-		Form_pg_depend dep = (Form_pg_depend) GETSTRUCT(tup);
-
-		result = dep->refclassid == TypeRelationId &&
-			dep->deptype == DEPENDENCY_INTERNAL;
-	}
-	systable_endscan(scan);
-	table_close(deprel, AccessShareLock);
-
-	return result;
-}
-
-/*
- * Does sys.default_constraints show relid's defaults (sys.tables only)?
- */
-static bool
-default_relation_shown(Oid relid)
-{
-	char		relkind = get_rel_relkind(relid);
-
-	return (relkind == RELKIND_RELATION || relkind == RELKIND_PARTITIONED_TABLE) &&
-		!get_rel_relispartition(relid) &&
-		get_rel_persistence(relid) != RELPERSISTENCE_TEMP &&
-		!is_table_type_relation(relid);
-}
-
 /* Does relid.attname currently carry a default? */
 static bool
 column_has_default(Oid relid, const char *attname)
@@ -1827,27 +1777,6 @@ column_has_default(Oid relid, const char *attname)
 		ReleaseSysCache(atttup);
 	}
 	return result;
-}
-
-/* length of the MD5 hash pltsql_truncate_identifier appends */
-#define TRUNCATED_NAME_HASH_LEN 32
-/* shortest prefix it keeps: 31 bytes, cut back to a character boundary */
-#define TRUNCATED_NAME_MIN_PREFIX_LEN \
-	(NAMEDATALEN - TRUNCATED_NAME_HASH_LEN - 1 - (MAX_MULTIBYTE_CHAR_LEN - 1))
-
-/*
- * Could key be a hashed name of 64 bytes or more?
- */
-static bool
-key_may_be_hashed_name(const char *key, size_t keylen)
-{
-	if (keylen < TRUNCATED_NAME_MIN_PREFIX_LEN + TRUNCATED_NAME_HASH_LEN ||
-		keylen >= NAMEDATALEN)
-		return false;
-	for (size_t i = keylen - TRUNCATED_NAME_HASH_LEN; i < keylen; i++)
-		if (!((key[i] >= '0' && key[i] <= '9') || (key[i] >= 'a' && key[i] <= 'f')))
-			return false;
-	return true;
 }
 
 /*
@@ -1930,20 +1859,6 @@ system_default_name_matches(Oid relid, Oid attrdef_oid, AttrNumber attnum,
 	return att;
 }
 
-/* Count a match of find_default_constraints(). */
-static void
-count_default_match(int *found, Oid *relid, char **attname, List **matches,
-					Oid match_relid, char *match_att)
-{
-	(*found)++;
-	if (matches)
-		*matches = lappend_oid(*matches, match_relid);
-	*relid = match_relid;
-	if (*attname)
-		pfree(*attname);
-	*attname = match_att;
-}
-
 /*
  * Is key (scanner form) the shown name of an unnamed default of relid, other
  * than the one of column skip_attnum?
@@ -1981,140 +1896,4 @@ generated_default_name_in_use(Oid relid, const char *key, AttrNumber skip_attnum
 	systable_endscan(scan);
 	table_close(rel, AccessShareLock);
 	return result;
-}
-
-/*
- * Count the defaults of nspoid named key (scanner form), by stored or shown
- * name. Returns the last one's table and palloc'd column; if matches is not
- * NULL, appends each table to it.
- */
-int
-find_default_constraints(Oid nspoid, const char *key, Oid *relid, char **attname,
-						 List **matches)
-{
-	char	   *nspname;
-	Relation	rel;
-	SysScanDesc scan;
-	ScanKeyData skey[2];
-	HeapTuple	tuple;
-	NameData	names[3];
-	size_t		keylen = strlen(key);
-	int			found = 0;
-
-	*relid = InvalidOid;
-	*attname = NULL;
-	if (!OidIsValid(nspoid) || !OidIsValid(get_bbf_ident_mapping_oid()) ||
-		(nspname = get_namespace_name(nspoid)) == NULL)
-		return 0;
-
-	rel = table_open(get_bbf_ident_mapping_oid(), AccessShareLock);
-	init_bbf_ident_mapping_keys(skey, names, 2, nspname, BBF_IDENT_DEFAULT,
-								NULL, NULL);
-	scan = systable_beginscan(rel, get_bbf_ident_mapping_idx_oid(), true,
-							  NULL, 2, skey);
-	while (HeapTupleIsValid(tuple = systable_getnext(scan)))
-	{
-		bool		isnull;
-		Datum		datum = heap_getattr(tuple, Anum_bbf_ident_mapping_original_name,
-										 RelationGetDescr(rel), &isnull);
-		text	   *name;
-		const char *att;
-		Oid			parent_relid;
-
-		if (isnull)
-			continue;
-		name = DatumGetTextPP(datum);
-		if (!default_name_matches(VARDATA_ANY(name), VARSIZE_ANY_EXHDR(name),
-								  key, keylen))
-			continue;
-		att = NameStr(*DatumGetName(heap_getattr(tuple, Anum_bbf_ident_mapping_truncated_name,
-												 RelationGetDescr(rel), &isnull)));
-		parent_relid = get_relname_relid(NameStr(*DatumGetName(heap_getattr(tuple,
-																			Anum_bbf_ident_mapping_parent_name,
-																			RelationGetDescr(rel),
-																			&isnull))),
-										 nspoid);
-		if (!OidIsValid(parent_relid) || !default_relation_shown(parent_relid) ||
-			!column_has_default(parent_relid, att))
-			continue;
-		count_default_match(&found, relid, attname, matches, parent_relid,
-							pstrdup(att));
-	}
-	systable_endscan(scan);
-	table_close(rel, AccessShareLock);
-
-	/*
-	 * An unnamed default answers to its DF_<table>_<oid> name. An uncut key
-	 * ends with the pg_attrdef oid; a hashed key has lost it, so try the
-	 * tables whose name starts as the key does.
-	 */
-	if (found == 0 && keylen >= 3 && strncmp(key, "df_", 3) == 0)
-	{
-		if (!key_may_be_hashed_name(key, keylen))
-		{
-			const char *p = strrchr(key, '_');
-			char	   *end = NULL;
-			unsigned long oid = 0;
-
-			if (p != NULL && p[1] >= '0' && p[1] <= '9')
-			{
-				errno = 0;
-				oid = strtoul(p + 1, &end, 10);
-				if (errno != 0 || *end != '\0' || oid > PG_UINT32_MAX)
-					p = NULL;
-			}
-			else
-				p = NULL;
-			if (p != NULL)
-			{
-				ObjectAddress col = GetAttrDefaultColumnAddress((Oid) oid);
-				char	   *att;
-
-				if (OidIsValid(col.objectId) &&
-					get_rel_namespace(col.objectId) == nspoid &&
-					default_relation_shown(col.objectId) &&
-					(att = system_default_name_matches(col.objectId, (Oid) oid,
-													   col.objectSubId, key)) != NULL)
-					count_default_match(&found, relid, attname, matches,
-										col.objectId, att);
-			}
-		}
-		else
-		{
-			size_t		prefixlen = Min(keylen - TRUNCATED_NAME_HASH_LEN - 3, 24);
-			Relation	adrel = table_open(AttrDefaultRelationId, AccessShareLock);
-
-			scan = systable_beginscan(adrel, InvalidOid, false, NULL, 0, NULL);
-			while (HeapTupleIsValid(tuple = systable_getnext(scan)))
-			{
-				Form_pg_attrdef ad = (Form_pg_attrdef) GETSTRUCT(tuple);
-				HeapTuple	reltup;
-				bool		candidate;
-				char	   *att;
-
-				reltup = SearchSysCache1(RELOID, ObjectIdGetDatum(ad->adrelid));
-				if (!HeapTupleIsValid(reltup))
-					continue;
-				{
-					Form_pg_class relform = (Form_pg_class) GETSTRUCT(reltup);
-
-					candidate = relform->relnamespace == nspoid &&
-						strlen(NameStr(relform->relname)) >= prefixlen &&
-						pg_strncasecmp(NameStr(relform->relname), key + 3,
-									   prefixlen) == 0;
-				}
-				ReleaseSysCache(reltup);
-				if (candidate && default_relation_shown(ad->adrelid) &&
-					(att = system_default_name_matches(ad->adrelid, ad->oid,
-													   ad->adnum, key)) != NULL)
-					count_default_match(&found, relid, attname, matches,
-										ad->adrelid, att);
-			}
-			systable_endscan(scan);
-			table_close(adrel, AccessShareLock);
-		}
-	}
-
-	pfree(nspname);
-	return found;
 }

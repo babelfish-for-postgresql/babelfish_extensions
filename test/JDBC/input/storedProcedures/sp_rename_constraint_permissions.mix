@@ -109,7 +109,7 @@ EXEC sp_rename 'dbo.sprn6257_t_ck2', 'sprn6257_x', 'OBJECT';
 GO
 EXEC sp_rename 'sprn6257_own.sprn6257_o_ck3', 'sprn6257_x', 'OBJECT';
 GO
-EXEC sys.babelfish_sp_rename_internal 'sprn6257_o_ck3', 'sprn6257_x', 'sprn6257_own', 'C';
+EXEC sys.babelfish_sp_rename_internal 'sprn6257_o_ck3', 'sprn6257_x', 'sprn6257_own', 'C', 'sprn6257_o';
 GO
 -- as INDEX of a table it cannot see: the same error whether or not the name exists
 EXEC sp_rename 'dbo.sprn6257_t.sprn6257_t_pk2', 'sprn6257_x', 'INDEX';
@@ -162,7 +162,7 @@ GO
 -- tsql user=sprn6257_l_other password=12345678 database=sprn6257_db
 EXEC sp_rename 'dbo.sprn6257_dt_df2', 'sprn6257_x', 'OBJECT';
 GO
-EXEC sys.babelfish_sp_rename_internal 'sprn6257_do_df2', 'sprn6257_x', 'sprn6257_own', 'D';
+EXEC sys.babelfish_sp_rename_internal 'a', 'sprn6257_x', 'sprn6257_own', 'D', 'sprn6257_do';
 GO
 
 -- tsql
@@ -172,9 +172,9 @@ GO
 EXEC sys.babelfish_sp_rename_internal 'sprn6257_dt_dfa', 'sprn6257_x', NULL, 'D';
 GO
 -- a direct call with a name longer than 128 characters: the parameter type refuses it
-EXEC sys.babelfish_sp_rename_internal 'sprn6257_dt_dfa', 'sprn6257_ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', 'dbo', 'D';
+EXEC sys.babelfish_sp_rename_internal 'a', 'sprn6257_ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', 'dbo', 'D', 'sprn6257_dt';
 GO
-EXEC sys.babelfish_sp_rename_internal 'sprn6257_t_ck2', 'sprn6257_ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', 'dbo', 'C';
+EXEC sys.babelfish_sp_rename_internal 'sprn6257_t_ck2', 'sprn6257_ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', 'dbo', 'C', 'sprn6257_t';
 GO
 DROP TABLE dbo.sprn6257_dt;
 GO
@@ -193,18 +193,24 @@ GRANT SELECT ON dbo.sprn6257_dupa TO sprn6257_u_plain;
 GO
 
 -- tsql user=sprn6257_l_other password=12345678 database=sprn6257_db
--- a direct call by a user with no rights on either table: 15248, not "multiple objects"
-EXEC sys.babelfish_sp_rename_internal 'sprn6257_dup_ck', 'sprn6257_x', 'dbo', 'C';
+-- a direct call names the table; here one the user has no rights on
+EXEC sys.babelfish_sp_rename_internal 'sprn6257_dup_ck', 'sprn6257_x', 'dbo', 'C', 'sprn6257_dupa';
 GO
 
 -- tsql user=sprn6257_l_plain password=12345678 database=sprn6257_db
--- a privilege on one of the two tables only: still 15248
-EXEC sys.babelfish_sp_rename_internal 'sprn6257_dup_ck', 'sprn6257_x', 'dbo', 'C';
+-- a privilege on the table, but not its owner
+EXEC sys.babelfish_sp_rename_internal 'sprn6257_dup_ck', 'sprn6257_x', 'dbo', 'C', 'sprn6257_dupa';
+GO
+EXEC sp_rename 'dbo.sprn6257_dup_ck', 'sprn6257_x', 'OBJECT';
 GO
 
 -- tsql
--- with rights on both tables: "multiple objects"
-EXEC sys.babelfish_sp_rename_internal 'sprn6257_dup_ck', 'sprn6257_x', 'dbo', 'C';
+-- sp_rename reports the ambiguity; a direct call renames on its table only
+EXEC sp_rename 'dbo.sprn6257_dup_ck', 'sprn6257_x', 'OBJECT';
+GO
+EXEC sys.babelfish_sp_rename_internal 'sprn6257_dup_ck', 'sprn6257_x', 'dbo', 'C', 'sprn6257_dupb';
+GO
+SELECT OBJECT_NAME(parent_object_id) AS t, name FROM sys.check_constraints WHERE parent_object_id IN (OBJECT_ID('dbo.sprn6257_dupa'), OBJECT_ID('dbo.sprn6257_dupb')) ORDER BY t;
 GO
 DROP TABLE dbo.sprn6257_dupa;
 GO

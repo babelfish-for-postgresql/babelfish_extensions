@@ -705,8 +705,8 @@ GO
 DROP PARTITION FUNCTION sprn6257_pf;
 GO
 
--- two tables of one schema with the same CHECK name: sp_rename and the
--- internal procedure both report the ambiguity
+-- two tables of one schema with the same CHECK name: sp_rename reports the
+-- ambiguity; the internal procedure needs the table, and renames on it only
 CREATE TABLE sprn6257_d1 (a INT CONSTRAINT sprn6257_dup_ck CHECK (a > 0));
 GO
 
@@ -717,6 +717,12 @@ EXEC sp_rename 'sprn6257_dup_ck', 'sprn6257_dup_ck_new', 'OBJECT';
 GO
 
 EXEC sys.babelfish_sp_rename_internal 'sprn6257_dup_ck', 'sprn6257_dup_ck_new', 'dbo', 'C';
+GO
+
+EXEC sys.babelfish_sp_rename_internal 'sprn6257_dup_ck', 'sprn6257_dup_ck_new', 'dbo', 'C', 'sprn6257_d2';
+GO
+
+SELECT OBJECT_NAME(parent_object_id) AS t, name FROM sys.check_constraints WHERE name LIKE 'sprn6257_dup_ck%' ORDER BY t;
 GO
 
 DROP TABLE sprn6257_d1;
@@ -739,7 +745,11 @@ DROP TABLE #sprn6257_tmp;
 GO
 
 -- direct calls of the internal procedure: shared schemas are not searched
-EXEC sys.babelfish_sp_rename_internal 'babelfish_sysdatabases_pkey', 'sprn6257_x', 'sys', 'PK';
+EXEC sys.babelfish_sp_rename_internal 'babelfish_sysdatabases_pkey', 'sprn6257_x', 'sys', 'PK', 'babelfish_sysdatabases';
+GO
+
+-- and a constraint of another table is not found
+EXEC sys.babelfish_sp_rename_internal 'sprn6257_pk', 'sprn6257_x', 'dbo', 'PK', 'sprn6257_f';
 GO
 
 -- edge constraints do not exist in Babelfish

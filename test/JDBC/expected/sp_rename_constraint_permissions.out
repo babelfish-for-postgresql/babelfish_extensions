@@ -141,7 +141,7 @@ GO
 
 ~~ERROR (Message: Either the parameter @objname is ambiguous or the claimed @objtype (OBJECT) is wrong.)~~
 
-EXEC sys.babelfish_sp_rename_internal 'sprn6257_o_ck3', 'sprn6257_x', 'sprn6257_own', 'C';
+EXEC sys.babelfish_sp_rename_internal 'sprn6257_o_ck3', 'sprn6257_x', 'sprn6257_own', 'C', 'sprn6257_o';
 GO
 ~~ERROR (Code: 15248)~~
 
@@ -248,7 +248,7 @@ GO
 
 ~~ERROR (Message: There is no object with the given @objname.)~~
 
-EXEC sys.babelfish_sp_rename_internal 'sprn6257_do_df2', 'sprn6257_x', 'sprn6257_own', 'D';
+EXEC sys.babelfish_sp_rename_internal 'a', 'sprn6257_x', 'sprn6257_own', 'D', 'sprn6257_do';
 GO
 ~~ERROR (Code: 15248)~~
 
@@ -266,13 +266,13 @@ GO
 ~~ERROR (Message: Procedure or function 'sp_rename' expects parameter '@schemaname', which was not supplied.)~~
 
 -- a direct call with a name longer than 128 characters: the parameter type refuses it
-EXEC sys.babelfish_sp_rename_internal 'sprn6257_dt_dfa', 'sprn6257_ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', 'dbo', 'D';
+EXEC sys.babelfish_sp_rename_internal 'a', 'sprn6257_ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', 'dbo', 'D', 'sprn6257_dt';
 GO
 ~~ERROR (Code: 8152)~~
 
 ~~ERROR (Message: value too long for type character varying(128))~~
 
-EXEC sys.babelfish_sp_rename_internal 'sprn6257_t_ck2', 'sprn6257_ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', 'dbo', 'C';
+EXEC sys.babelfish_sp_rename_internal 'sprn6257_t_ck2', 'sprn6257_ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', 'dbo', 'C', 'sprn6257_t';
 GO
 ~~ERROR (Code: 8152)~~
 
@@ -295,8 +295,8 @@ GRANT SELECT ON dbo.sprn6257_dupa TO sprn6257_u_plain;
 GO
 
 -- tsql user=sprn6257_l_other password=12345678 database=sprn6257_db
--- a direct call by a user with no rights on either table: 15248, not "multiple objects"
-EXEC sys.babelfish_sp_rename_internal 'sprn6257_dup_ck', 'sprn6257_x', 'dbo', 'C';
+-- a direct call names the table; here one the user has no rights on
+EXEC sys.babelfish_sp_rename_internal 'sprn6257_dup_ck', 'sprn6257_x', 'dbo', 'C', 'sprn6257_dupa';
 GO
 ~~ERROR (Code: 15248)~~
 
@@ -304,21 +304,37 @@ GO
 
 
 -- tsql user=sprn6257_l_plain password=12345678 database=sprn6257_db
--- a privilege on one of the two tables only: still 15248
-EXEC sys.babelfish_sp_rename_internal 'sprn6257_dup_ck', 'sprn6257_x', 'dbo', 'C';
+-- a privilege on the table, but not its owner
+EXEC sys.babelfish_sp_rename_internal 'sprn6257_dup_ck', 'sprn6257_x', 'dbo', 'C', 'sprn6257_dupa';
 GO
-~~ERROR (Code: 15248)~~
+~~ERROR (Code: 297)~~
 
-~~ERROR (Message: Either the parameter @objname is ambiguous or the claimed @objtype (OBJECT) is wrong.)~~
+~~ERROR (Message: The user does not have permission to perform this action.)~~
 
-
--- tsql
--- with rights on both tables: "multiple objects"
-EXEC sys.babelfish_sp_rename_internal 'sprn6257_dup_ck', 'sprn6257_x', 'dbo', 'C';
+EXEC sp_rename 'dbo.sprn6257_dup_ck', 'sprn6257_x', 'OBJECT';
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: There are multiple objects with the given @objname.)~~
+
+
+-- tsql
+-- sp_rename reports the ambiguity; a direct call renames on its table only
+EXEC sp_rename 'dbo.sprn6257_dup_ck', 'sprn6257_x', 'OBJECT';
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: There are multiple objects with the given @objname.)~~
+
+EXEC sys.babelfish_sp_rename_internal 'sprn6257_dup_ck', 'sprn6257_x', 'dbo', 'C', 'sprn6257_dupb';
+GO
+SELECT OBJECT_NAME(parent_object_id) AS t, name FROM sys.check_constraints WHERE parent_object_id IN (OBJECT_ID('dbo.sprn6257_dupa'), OBJECT_ID('dbo.sprn6257_dupb')) ORDER BY t;
+GO
+~~START~~
+varchar#!#varchar
+sprn6257_dupa#!#sprn6257_dup_ck
+sprn6257_dupb#!#sprn6257_x
+~~END~~
 
 DROP TABLE dbo.sprn6257_dupa;
 GO
