@@ -1198,8 +1198,8 @@ SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'off', false);
 GO
 
 
--- === Test 34: A row with NULL settings_sig (cached before the column existed) is never served ===
-PRINT '=== Test 34: NULL settings_sig is a miss and is repopulated ===';
+-- === Test 34: A row with a tree but no settings is never served ===
+PRINT '=== Test 34: NULL settings is a miss and is repopulated ===';
 GO
 SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'on', false);
 GO
@@ -1220,7 +1220,7 @@ GO
 -- tsql
 SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'on', false);
 GO
--- New session: NULL sig, miss; re-parse and write
+-- New session: NULL settings, miss; re-parse and write
 EXEC dbo.babel_7236_null;
 GO
 -- expect hits=0, misses=1, writes=1

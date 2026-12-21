@@ -1887,8 +1887,8 @@ metadata_inconsistency_check_enabled(void)
  ************************************/
 
 /*
- * The flags that change the ANTLR output, in the order
- * pltsql_antlr_parse_settings_image() writes them (see there).
+ * The flags that change the ANTLR output, in the order the settings bytes hold
+ * them. The names are what the diagnostic function shows.
  */
 static const struct
 {
@@ -1904,9 +1904,9 @@ static const struct
 };
 
 /*
- * The variable of every babelfishpg_tsql.escape_hatch_* GUC. Keep it in GUC
- * name order: in an assert build, check_escape_hatch_values() compares it
- * with the name-sorted GUC list once the escape hatches are defined.
+ * Every escape hatch setting, in name order. An assert build checks this
+ * list against the defined settings at startup, so a new escape hatch that is
+ * missing here, or listed under the wrong name, fails there.
  */
 static const struct
 {
@@ -1953,9 +1953,9 @@ static const struct
 #define PLTSQL_ESCAPE_HATCH_PREFIX "babelfishpg_tsql.escape_hatch_"
 
 /*
- * Check that escape_hatch_values lists the variable of every
- * babelfishpg_tsql.escape_hatch_* enum GUC, in name order.
- * get_guc_variables() returns the GUCs sorted by name.
+ * The settings list comes back sorted by name, so the escape hatches appear
+ * in the same order as the fixed list, and each must match by variable and
+ * by name.
  */
 static void
 check_escape_hatch_values(void)
@@ -1974,6 +1974,8 @@ check_escape_hatch_values(void)
 		{
 			Assert(n < lengthof(escape_hatch_values));
 			Assert(((struct config_enum *) gucs[i])->variable == escape_hatch_values[n].value);
+			Assert(strcmp(gucs[i]->name + strlen("babelfishpg_tsql."),
+						  escape_hatch_values[n].name) == 0);
 			n++;
 		}
 	}
@@ -1983,12 +1985,12 @@ check_escape_hatch_values(void)
 #endif
 
 /*
- * pltsql_antlr_parse_settings_image - append to buf the values of the session
- * settings that change the ANTLR output for the same T-SQL text, and return
- * the hash of all of buf. A parse tree built under one value must not be
- * reused under another, so a parse cache puts the hash in its key, and the
- * batch cache compares the bytes as well: one byte per flag and per escape
- * hatch, then the search_path string. The escape hatch list is fixed, so the
+ * Append to buf the values of the session settings that change the ANTLR
+ * output for the same T-SQL text, and return the hash of all of buf. A parse
+ * tree built under one value must not be reused under another, so both parse
+ * caches store these bytes with the tree and compare them exactly; the batch
+ * cache also puts the hash in its key. The bytes are one per flag and per
+ * escape hatch, then the search_path string. Both lists are fixed, so the
  * layout is the same in every backend.
  *
  * Included:
@@ -2016,12 +2018,11 @@ check_escape_hatch_values(void)
  *   its result.
  * - quote_all_identifiers changes only the quoting of names the translator
  *   writes, not what they refer to.
- * - pltsql_check_syntax (check_function_bodies in a batch) turns on checks
- *   during the parse, such as the FOR XML prefix check (error 6846). A
- *   stored routine is always compiled to run with it off, so only the batch
- *   cache adds it to its key.
- * - SET PARSEONLY is not a GUC. antlr_batch_parse_cache_enabled() bypasses
- *   the cache while it or babelfishpg_tsql.dump_restore is on.
+ * - check_function_bodies turns on checks during a batch parse, such as the
+ *   FOR XML namespace prefix check. A stored routine is always compiled with
+ *   them off, so only the batch cache adds it, in front of these bytes.
+ * - SET PARSEONLY is not a setting. The batch cache is skipped while it or
+ *   dump_restore is on.
  *
  * Add any new setting that the ANTLR translator reads here.
  */
@@ -2045,10 +2046,9 @@ pltsql_antlr_parse_settings_image(StringInfo buf)
 }
 
 /*
- * pltsql_antlr_parse_setting - name of setting i of a
- * pltsql_antlr_parse_settings_image() buffer, for i from 0 to
- * pltsql_antlr_parse_settings_count() - 1, and its value in image as text, or
- * NULL when image is NULL or too short. The last setting is search_path.
+ * Name of setting i in the settings bytes, and its value there as text. The
+ * value is NULL when there are no bytes or they are too short, as for a
+ * routine with no cached tree. The last setting is search_path.
  */
 const char *
 pltsql_antlr_parse_setting(const char *image, int len, int i, char **value)
@@ -2080,7 +2080,7 @@ pltsql_antlr_parse_setting(const char *image, int len, int i, char **value)
 	return name;
 }
 
-/* Number of settings pltsql_antlr_parse_setting() can name */
+/* Number of settings in the settings bytes, search_path included */
 int
 pltsql_antlr_parse_settings_count(void)
 {

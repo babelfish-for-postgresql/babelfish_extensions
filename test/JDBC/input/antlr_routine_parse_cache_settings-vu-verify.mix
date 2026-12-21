@@ -1,5 +1,5 @@
 -- tsql
--- The routine parse cache stores the settings signature with the tree and
+-- The routine parse cache stores the session settings with the tree and
 -- checks it, and the declared types, before it reuses the tree. Every EXEC
 -- runs in a new connection so the routine is compiled (restored or parsed)
 -- again. sys.antlr_parse_cache_stats() counts per connection.
@@ -166,7 +166,7 @@ GO
 -- tsql
 SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'on', false);
 GO
--- jdbc_user: the row still has its signature (the failed parse wrote nothing): hit, 'abc'
+-- jdbc_user: the row still has its settings (the failed parse wrote nothing): hit, 'abc'
 EXEC dbo.babel_rpcs_sp;
 GO
 -- expect hits=1, misses=0, writes=0
@@ -175,7 +175,7 @@ GO
 -- terminate-tsql-conn
 
 -- ============================================================================
--- P9: ALTER writes the signature of the session that runs it
+-- P9: ALTER writes the settings of the session that runs it
 -- ============================================================================
 -- tsql
 PRINT '=== P9: ALTER under QUOTED_IDENTIFIER OFF ===';
@@ -221,7 +221,7 @@ SELECT * FROM sys.antlr_parse_cache_stats();
 GO
 
 -- ============================================================================
--- P10: rename and the per-routine switch clear the signature with the tree
+-- P10: rename and the per-routine switch clear the settings with the tree
 -- ============================================================================
 PRINT '=== P10: rename and sys.enable_antlr_parse_cache(oid, false) ===';
 GO
@@ -241,7 +241,7 @@ GO
 -- tsql
 SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'on', false);
 GO
--- no tree: miss, re-parse, written with a signature
+-- no tree: miss, re-parse, written with its settings
 EXEC dbo.babel_rpcs_r2;
 GO
 -- expect hits=0, misses=1, writes=1

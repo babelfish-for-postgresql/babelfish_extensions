@@ -86,8 +86,8 @@ typedef struct AntlrBatchParseCacheCtx
 	const char *query_text;
 	AntlrBatchParseCacheKey key;
 	uint64		param_sig;
-	uint64		settings_sig;	/* hash of settings */
-	const char *settings;		/* pltsql_antlr_parse_settings_image() */
+	uint64		settings_sig;	/* hash of the settings bytes */
+	const char *settings;		/* session settings that change the parse */
 	int			settings_len;
 	int16		db_id;
 	int			pre_cache_nDatums;	/* datums created before ANTLR */
@@ -204,9 +204,8 @@ compute_antlr_batch_parse_cache_param_sig(int numargs, const Oid *argtypes,
 }
 
 /*
- * Cache key: hash of query text, db_id, parameter signature and settings
- * signature (pltsql_antlr_parse_settings_image()). The entry also stores the
- * query text, db_id, parameter signature and the settings bytes, so a key
+ * Cache key: hash of query text, database, parameter signature and settings
+ * hash. The entry also stores each of them and the settings bytes, so a key
  * collision is a miss, not another session's tree.
  */
 static AntlrBatchParseCacheKey
@@ -1045,11 +1044,10 @@ antlr_batch_parse_cache_enabled(InlineCodeBlockArgs *args)
 }
 
 /*
- * antlr_batch_parse_cache_settings - append to buf the settings a batch entry
- * stores, and return their hash. pltsql_compile_inline() sets
- * pltsql_check_syntax from check_function_bodies, and the parse makes extra
- * checks when it is on. It goes first; pltsql_antlr_parse_settings_image()
- * follows.
+ * Append to buf the settings a batch entry stores, and return their hash. A
+ * batch is parsed with extra checks when check_function_bodies is on, so that
+ * flag goes first. A stored routine is always compiled without those checks,
+ * which is why the routine cache leaves it out.
  */
 uint64
 antlr_batch_parse_cache_settings(StringInfo buf)

@@ -4675,23 +4675,20 @@ deserialize_with_error_handling(const char *str,
 }
 
 /*
- * The parse-affecting session settings, as stored in the routine cache row:
- * the bytes of pltsql_antlr_parse_settings_image(), the same layout the batch
- * cache stores.
+ * The session settings that change the parse, as the routine cache row keeps
+ * them: the same bytes the batch cache stores, built behind a varlena header
+ * so the buffer is the value and needs no copy.
  */
 static bytea *
 routine_antlr_parse_settings(void)
 {
 	StringInfoData buf;
-	bytea	   *result;
 
 	initStringInfo(&buf);
+	appendStringInfoSpaces(&buf, VARHDRSZ);
 	(void) pltsql_antlr_parse_settings_image(&buf);
-	result = (bytea *) palloc(VARHDRSZ + buf.len);
-	SET_VARSIZE(result, VARHDRSZ + buf.len);
-	memcpy(VARDATA(result), buf.data, buf.len);
-	pfree(buf.data);
-	return result;
+	SET_VARSIZE(buf.data, buf.len);
+	return (bytea *) buf.data;
 }
 
 /*
@@ -4743,10 +4740,8 @@ pltsql_fill_antlr_parse_cache_columns(PLtsql_function *function,
 		list_free(datum_list);
 	}
 
-	/* Both serializations succeeded — fill the columns */
-
 	/* CREATE-time round-trip validation: deserialize and compare with original */
-	if (pltsql_validate_antlr_parse_cache && function != NULL && function->action != NULL)
+	if (pltsql_validate_antlr_parse_cache)
 	{
 		PLtsql_stmt_block *roundtrip = NULL;
 
@@ -4785,10 +4780,8 @@ pltsql_fill_antlr_parse_cache_columns(PLtsql_function *function,
 	new_record_nulls[Anum_bbf_function_ext_antlr_parse_cache_bbf_version - 1] = false;
 
 	/*
-	 * Settings the tree was parsed under; the tree was built in this
-	 * statement, so the current values are the parse-time values. One row per
-	 * routine: a session with other settings misses and re-parses, but leaves
-	 * this row as it is (see pltsql_restore_antlr_parse_cache_result).
+	 * The tree was parsed in this statement, so the current settings are the
+	 * ones it was parsed under.
 	 */
 	new_record[Anum_bbf_function_ext_antlr_parse_cache_settings - 1] =
 		PointerGetDatum(routine_antlr_parse_settings());
@@ -4851,8 +4844,8 @@ pltsql_update_func_antlr_parse_cache(HeapTuple proctup, PLtsql_function *functio
 	dsc = RelationGetDescr(rel);
 
 	/*
-	 * Before the upgrade script adds the settings column, a tree written
-	 * here would have no signature and could never be served: skip it.
+	 * Before the upgrade script adds the settings column, a tree written here
+	 * could never be served, so skip it.
 	 */
 	if (dsc->natts < Anum_bbf_function_ext_antlr_parse_cache_settings)
 		goto done;
@@ -4934,18 +4927,26 @@ cached_datum_types_are_current(List *datum_list)
 					return false;
 				break;
 			case PLTSQL_DTYPE_TBL:
-				if (!cached_datum_type_is_current(((PLtsql_tbl *) d)->datatype) ||
-					(OidIsValid(((PLtsql_tbl *) d)->tbltypeid) &&
-					 !lookup_type_or_collation(TYPEOID, ((PLtsql_tbl *) d)->tbltypeid,
-													  NULL, NULL)))
-					return false;
-				break;
 			case PLTSQL_DTYPE_REC:
-				if (!cached_datum_type_is_current(((PLtsql_rec *) d)->datatype) ||
-					(OidIsValid(((PLtsql_rec *) d)->rectypeid) &&
-					 !lookup_type_or_collation(TYPEOID, ((PLtsql_rec *) d)->rectypeid,
-													  NULL, NULL)))
-					return false;
+				{
+					PLtsql_type *dtype;
+					Oid			compositeoid;
+
+					if (d->dtype == PLTSQL_DTYPE_TBL)
+					{
+						dtype = ((PLtsql_tbl *) d)->datatype;
+						compositeoid = ((PLtsql_tbl *) d)->tbltypeid;
+					}
+					else
+					{
+						dtype = ((PLtsql_rec *) d)->datatype;
+						compositeoid = ((PLtsql_rec *) d)->rectypeid;
+					}
+					if (!cached_datum_type_is_current(dtype) ||
+						(OidIsValid(compositeoid) &&
+						 !lookup_type_or_collation(TYPEOID, compositeoid, NULL, NULL)))
+						return false;
+				}
 				break;
 			default:
 				break;
@@ -4988,8 +4989,8 @@ get_bbf_function_ext_sig_desc(void)
 /*
  * Restore cached ANTLR parse tree and datums from babelfish_function_ext.
  * Returns routine's cached result on success, NULL on cache miss or validation failure.
- * Sets *out_keep_row when the row holds a tree for this version that was parsed
- * under other session settings: the caller re-parses but must not overwrite it.
+ * Sets *out_keep_row when the row holds a tree that is still right for callers
+ * with other settings, so the caller parses again but leaves the row alone.
  */
 PLtsql_cached_parse_result *
 pltsql_restore_antlr_parse_cache_result(HeapTuple proctup,
@@ -5062,14 +5063,12 @@ pltsql_restore_antlr_parse_cache_result(HeapTuple proctup,
 						sigdesc, &isnull);
 
 	/*
-	 * Check 2: the stored settings must equal the current parse-affecting
-	 * session settings (escape hatches, QUOTED_IDENTIFIER, ...). A tree parsed under
-	 * other settings can skip an error or mean something else. NULL (row
-	 * cached before this column existed) is a miss; the caller re-parses and
-	 * writes the cached columns. A mismatch is a miss too, but the stored tree
-	 * stays valid for callers with its settings, so the caller keeps the row:
-	 * rewriting it would make the one row per routine a lock point shared by
-	 * callers whose settings differ.
+	 * Check 2: a tree parsed under other session settings can skip an error or
+	 * read a name differently, so the stored settings must equal this
+	 * session's. A row without settings holds no tree, and the caller parses
+	 * and writes it. On a mismatch the stored tree is still right for callers
+	 * with its settings, so the caller keeps the row; rewriting it would make
+	 * callers with different settings take turns rewriting one row.
 	 */
 	if (isnull)
 		goto cleanup;
