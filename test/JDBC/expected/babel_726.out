@@ -265,15 +265,15 @@ float
 select coalesce(a9, a10) from babel_726_t1
 GO
 ~~START~~
-numeric
-1.04999995
+real
+1.05
 ~~END~~
 
 select coalesce(a10, a9) from babel_726_t1
 GO
 ~~START~~
-numeric
-123.00000000
+real
+123.0
 ~~END~~
 
 

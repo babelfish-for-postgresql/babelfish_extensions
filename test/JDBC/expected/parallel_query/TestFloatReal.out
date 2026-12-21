@@ -4448,11 +4448,11 @@ WITH NullTestCTE AS (
 SELECT * FROM NullTestCTE ORDER BY id;
 GO
 ~~START~~
-int#!#varchar#!#varchar#!#numeric#!#float
-1#!#Unknown#!#Unknown#!#100.12345600#!#100.123456
-2#!#Unknown#!#Unknown#!#-100.12345600#!#-100.123456
-3#!#Unknown#!#Unknown#!#0E-8#!#<NULL>
-4#!#Unknown#!#Unknown#!#1000000.12345600#!#1000000.123456
+int#!#varchar#!#varchar#!#float#!#float
+1#!#Unknown#!#Unknown#!#100.123456#!#100.123456
+2#!#Unknown#!#Unknown#!#-100.123456#!#-100.123456
+3#!#Unknown#!#Unknown#!#0.0#!#<NULL>
+4#!#Unknown#!#Unknown#!#1000000.123456#!#1000000.123456
 ~~END~~
 
 

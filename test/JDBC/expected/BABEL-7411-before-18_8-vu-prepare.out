@@ -237,3 +237,16 @@ SELECT ISNULL(NULL, 'abc') AS c1, COALESCE(NULL, 'abc') AS c2, COALESCE(NULL, NU
        COALESCE(@v3, 'ab', 'abcdef') AS c12
 INTO babel_7411_t14;
 GO
+
+-- ISNULL over CHAR and NCHAR columns in a view. The first argument has its
+-- full length, so every version stores a view that returns the same value.
+CREATE TABLE babel_7411_full (c5 CHAR(5), n5 NCHAR(5), v5 VARCHAR(5));
+GO
+
+INSERT INTO babel_7411_full VALUES ('abcde', N'abcde', 'abcde');
+GO
+
+CREATE VIEW babel_7411_v4 AS
+SELECT ISNULL(c5, '') AS i1, ISNULL(n5, N'') AS i2, ISNULL(c5, v5) AS i3, ISNULL(n5, 'x') AS i4
+FROM babel_7411_full;
+GO

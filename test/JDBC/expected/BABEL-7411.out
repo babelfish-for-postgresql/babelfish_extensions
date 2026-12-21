@@ -1534,6 +1534,45 @@ varchar#!#nvarchar#!#varchar#!#varchar#!#varchar#!#int#!#numeric
 DROP TABLE babel7411_isnull_kinds;
 GO
 
+-- an empty string literal has length 1, REAL and FLOAT outrank DECIMAL in COALESCE,
+-- and a constant first argument is measured in characters
+DECLARE @v10 VARCHAR(10) = NULL, @d52 DECIMAL(5,2) = 1.25, @real REAL = 2.5, @float FLOAT = 3.5
+SELECT ISNULL('', NULL) AS e1, ISNULL('', @v10) AS e2, COALESCE('', @v10) AS e3, COALESCE(@d52, @real) AS e4,
+       COALESCE(@d52, @float) AS e5, COALESCE(@real, @d52) AS e6, ISNULL(@d52, @real) AS e7,
+       COALESCE('日本語', @v10) AS e8
+INTO babel7411_review;
+GO
+~~ROW COUNT: 1~~
+
+
+SELECT c.name, t.name AS type, c.max_length, c.precision, c.scale
+FROM sys.columns c JOIN sys.types t ON c.user_type_id = t.user_type_id
+WHERE c.object_id = OBJECT_ID('babel7411_review') ORDER BY c.column_id;
+GO
+~~START~~
+varchar#!#varchar#!#smallint#!#tinyint#!#tinyint
+e1#!#varchar#!#1#!#0#!#0
+e2#!#varchar#!#1#!#0#!#0
+e3#!#varchar#!#1#!#0#!#0
+e4#!#real#!#4#!#24#!#0
+e5#!#float#!#8#!#53#!#0
+e6#!#real#!#4#!#24#!#0
+e7#!#decimal#!#5#!#5#!#2
+e8#!#varchar#!#3#!#0#!#0
+~~END~~
+
+
+SELECT '[' + e1 + ']', '[' + e2 + ']', '[' + e3 + ']', e4, e5, e6, e7 FROM babel7411_review;
+GO
+~~START~~
+varchar#!#varchar#!#varchar#!#real#!#float#!#real#!#numeric
+[]#!#[]#!#[]#!#1.25#!#1.25#!#2.5#!#1.25
+~~END~~
+
+
+DROP TABLE babel7411_review;
+GO
+
 -- DATETIME2 and TIME arguments with the default precision give the default precision
 CREATE TABLE babel7411_dt_src (dt7 DATETIME2(7), dt2 DATETIME2(2), tm7 TIME(7), tm2 TIME(2));
 GO

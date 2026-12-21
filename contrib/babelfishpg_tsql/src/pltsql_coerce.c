@@ -3399,6 +3399,14 @@ select_common_type_for_coalesce_function(ParseState *pstate, List *exprs)
 
 		temp_precedence = tsql_get_type_precedence(ptype);
 
+		/*
+		 * DECIMAL is a domain over NUMERIC and has no precedence of its own,
+		 * so it takes the precedence of NUMERIC. Otherwise it would outrank
+		 * every other type, REAL and FLOAT included.
+		 */
+		if (temp_precedence == -1 && getBaseType(ptype) == NUMERICOID)
+			temp_precedence = tsql_get_type_precedence(NUMERICOID);
+
 		if (commontype == InvalidOid || temp_precedence < curr_precedence)
 		{
 			commontype = ptype;
@@ -3513,14 +3521,6 @@ tsql_select_common_typmod_hook(ParseState *pstate, List *exprs, Oid common_type)
 				precision = SMALLMONEY_PRECISION;
 				scale = FIXEDDECIMAL_SCALE;
 			}
-			else if (getBaseType(type) == FLOAT4OID || getBaseType(type) == FLOAT8OID)
-			{
-				/*
-				 * REAL and FLOAT values have no fixed precision and scale, so
-				 * the precision and scale of the result are unknown.
-				 */
-				return -1;
-			}
 			else
 			{
 				if (typmod == -1)
@@ -3591,8 +3591,9 @@ tsql_select_common_typmod_hook(ParseState *pstate, List *exprs, Oid common_type)
 			if ((*common_utility_plugin_ptr->is_tsql_sysname_datatype) (type))
 				typmod = SYSNAME_TYPMOD + VARHDRSZ;
 
+			/* An empty string literal has length 1, as in TSQL. */
 			if (is_tsql_str_const(expr))
-				typmod = strlen(DatumGetCString( ((Const*)expr)->constvalue )) + VARHDRSZ;
+				typmod = Max(strlen(DatumGetCString(((Const *) expr)->constvalue)), 1) + VARHDRSZ;
 
 			/* 
 			 * This conditon is for the datatype with MAX typmod.
@@ -3757,7 +3758,7 @@ tsql_coalesce_first_constant(List *exprs, Oid result_type, int32 result_typmod,
 		int			len;
 
 		if (con->consttype == UNKNOWNOID)
-			len = strlen(DatumGetCString(con->constvalue));
+			len = pg_mbstrlen(DatumGetCString(con->constvalue));
 		else if (con->constlen == -1 && tsql_char_binary_family(const_type) == 3)
 			len = VARSIZE_ANY_EXHDR(DatumGetPointer(con->constvalue));
 		else if (con->constlen == -1)
