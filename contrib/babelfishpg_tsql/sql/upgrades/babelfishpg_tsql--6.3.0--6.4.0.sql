@@ -1950,21 +1950,18 @@ $$;
 -- acting as the schema owner through guest membership. Remove it. Grants to
 -- roles are kept; re-grant to a role if needed. Superusers and rds_superuser
 -- members (the cluster administrator) keep theirs.
--- Entries recorded under another grantor (a login that held the grant option
--- through guest membership) are revoked as that grantor. REVOKE ... GRANTED BY
--- must name the current user, so the block switches to the grantor for that
--- revoke. The grantor acts through its own entry only when it holds the grant
--- option directly; otherwise it is given the option for the revoke and its
--- previous state is restored afterwards. Entries are read again before each
--- revoke, and the scan repeats until a pass removes nothing.
+-- Entries recorded under another login (an onward grant made with the grant
+-- option) are revoked as that grantor while it still holds the grant option.
+-- REVOKE ... GRANTED BY must name the current user, so the block switches to
+-- the grantor for that revoke and then restores the previous role. An entry
+-- whose grantor has lost its own grant is left in place. Entries are read
+-- again before each revoke, and the scan repeats until a pass removes nothing.
 DO $$
 DECLARE
     r RECORD;
     removed integer;
     pass integer := 0;
     prev_role text := pg_catalog.current_setting('role');
-    had_option boolean;
-    had_create boolean;
 BEGIN
     LOOP
         pass := pass + 1;
@@ -2001,19 +1998,15 @@ BEGIN
                 EXECUTE pg_catalog.format('REVOKE CREATE ON SCHEMA %I FROM %I CASCADE',
                                           r.schema_name, r.grantee);
             ELSE
-                SELECT bool_or(a.is_grantable), count(*) > 0
-                  INTO had_option, had_create
+                -- Without its own grant option the grantor cannot revoke this entry
+                PERFORM 1
                 FROM pg_catalog.pg_namespace n
                 CROSS JOIN LATERAL pg_catalog.aclexplode(n.nspacl) a
                 WHERE n.nspname = r.schema_name
                   AND a.grantee = (SELECT oid FROM pg_catalog.pg_roles WHERE rolname = r.grantor)
-                  AND a.privilege_type = 'CREATE';
-                had_option := COALESCE(had_option, false);
-
-                IF NOT had_option THEN
-                    EXECUTE pg_catalog.format('GRANT CREATE ON SCHEMA %I TO %I WITH GRANT OPTION',
-                                              r.schema_name, r.grantor);
-                END IF;
+                  AND a.privilege_type = 'CREATE'
+                  AND a.is_grantable;
+                CONTINUE WHEN NOT FOUND;
 
                 EXECUTE pg_catalog.format('SET LOCAL ROLE %I', r.grantor);
                 EXECUTE pg_catalog.format('REVOKE CREATE ON SCHEMA %I FROM %I GRANTED BY %I CASCADE',
@@ -2022,16 +2015,6 @@ BEGIN
                     SET LOCAL ROLE NONE;
                 ELSE
                     EXECUTE pg_catalog.format('SET LOCAL ROLE %I', prev_role);
-                END IF;
-
-                IF NOT had_option THEN
-                    IF had_create THEN
-                        EXECUTE pg_catalog.format('REVOKE GRANT OPTION FOR CREATE ON SCHEMA %I FROM %I',
-                                                  r.schema_name, r.grantor);
-                    ELSE
-                        EXECUTE pg_catalog.format('REVOKE CREATE ON SCHEMA %I FROM %I',
-                                                  r.schema_name, r.grantor);
-                    END IF;
                 END IF;
             END IF;
             removed := removed + 1;
