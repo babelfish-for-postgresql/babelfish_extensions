@@ -146,8 +146,6 @@ static bool rename_caller_sees_relation(Oid relid, Oid nspoid);
 static void check_rename_endpoint(void);
 static void check_rename_permission_all(List *matches, Oid nspoid,
 										const char *objtype);
-static void check_constraint_rename_permission(Oid relid, Oid nspoid,
-											   const char *objtype);
 static void report_rename_not_found(const char *objtype);
 static void lock_for_rename(Oid relid, Oid nspoid, const char *name);
 static bool index_name_in_use_on_table(Oid relid, Oid skip_indexoid,
@@ -3847,9 +3845,7 @@ sp_rename_internal(PG_FUNCTION_ARGS)
 							errmsg("Procedure or function 'sp_rename' expects parameter '@newname', which was not supplied.")));
 
 		/*
-		 * @schemaname is dereferenced below (strlen). sys.sp_rename always
-		 * passes it, but this procedure is granted to PUBLIC and can be
-		 * called directly with NULL, which crashed the backend.
+		 * Granted to PUBLIC and callable directly, so @schemaname may be NULL.
 		 */
 		if (schema_name == NULL)
 			ereport(ERROR, (errcode(ERRCODE_NULL_VALUE_NOT_ALLOWED),
@@ -3941,10 +3937,7 @@ sp_rename_internal(PG_FUNCTION_ARGS)
 		else if (strcmp(objtype, "C") == 0 || strcmp(objtype, "F") == 0 ||
 				 strcmp(objtype, "PK") == 0 || strcmp(objtype, "UQ") == 0)
 		{
-			/*
-			 * CHECK, FOREIGN KEY, PRIMARY KEY and UNIQUE constraints, renamed
-			 * by sp_rename_constraint() below.
-			 */
+			/* CHECK, FOREIGN KEY, PRIMARY KEY and UNIQUE constraints */
 			objtype_code = OBJECT_TABCONSTRAINT;
 			process_util_querystr = "(ALTER TABLE )";
 		}
@@ -3995,11 +3988,7 @@ sp_rename_internal(PG_FUNCTION_ARGS)
 		else if (objtype_code == OBJECT_INDEX &&
 				 is_key_constraint_index(obj_name, schema_name, curr_relname, &key_relid))
 		{
-			/*
-			 * The index of a PRIMARY KEY or UNIQUE constraint has the
-			 * constraint's name, not a mangled one. As in T-SQL, renaming it
-			 * renames the constraint too.
-			 */
+			/* As in T-SQL, renaming a PK/UQ index renames its constraint. */
 			sp_rename_constraint(obj_name, new_name, schema_name, key_relid);
 			parsetree_list = NIL;
 		}
@@ -4154,12 +4143,8 @@ sp_rename_internal(PG_FUNCTION_ARGS)
 /*
  * rename_fk_partition_copies
  *
- * A FOREIGN KEY on a partitioned table has a copy on each partition (and on
- * their partitions), linked through conparentid. PostgreSQL's RENAME
- * CONSTRAINT leaves the copies alone, so rename every copy that still has
- * the parent's old name, which a later rename or DROP of the parent's name
- * finds. Copies with another name
- * (PostgreSQL picks one when the old name was taken) are left as they are.
+ * RENAME CONSTRAINT leaves the partition copies of a FOREIGN KEY alone; rename
+ * those that still have the parent's old name.
  */
 static void
 rename_fk_partition_copies(Oid parent_conoid, const char *old_conname,
@@ -4199,10 +4184,7 @@ rename_fk_partition_copies(Oid parent_conoid, const char *old_conname,
 			Oid			copyid = linitial_oid((List *) lfirst(lc));
 			Oid			copyrelid = lsecond_oid((List *) lfirst(lc));
 
-			/*
-			 * Partitions can have their own owner; check each one as RENAME
-			 * CONSTRAINT does for CHECK copies, then lock it the same way.
-			 */
+			/* Check and lock each partition as RENAME CONSTRAINT does. */
 			if (!object_ownercheck(RelationRelationId, copyrelid, GetUserId()) &&
 				!IS_BBF_DB_DDLADMIN(get_rel_namespace(copyrelid)))
 				ereport(ERROR,
@@ -4221,13 +4203,9 @@ rename_fk_partition_copies(Oid parent_conoid, const char *old_conname,
 /*
  * constraint_new_name_in_use
  *
- * Whether new_conname (a physical name) is taken in the schema nspoid by
- * something sys.objects shows with that name: a CHECK, FOREIGN KEY, PRIMARY
- * KEY, UNIQUE or DEFAULT constraint, a relation, or a routine (which
- * includes trigger functions). PostgreSQL itself only checks the constraints of one table.
- * NOT NULL and domain constraints are not in sys.objects and do not count.
- * A table type is not in sys.objects either, so with allow_table_type (a
- * CHECK or FOREIGN KEY, which has no relation of its own) its name is free.
+ * Whether new_conname is taken in schema nspoid by an object sys.objects
+ * shows. A table type is not in sys.objects, so with allow_table_type its name
+ * is free.
  */
 static bool
 constraint_new_name_in_use(const char *new_conname, Oid nspoid,
@@ -4259,11 +4237,9 @@ constraint_new_name_in_use(const char *new_conname, Oid nspoid,
 			continue;
 
 		/*
-		 * The copies PostgreSQL makes on partitions (CHECK: not local;
-		 * FOREIGN KEY: with a parent constraint) are not shown in
-		 * sys.objects, so their names are free, as in the views, except on
-		 * the renamed constraint's table and its partitions, where PostgreSQL
-		 * itself refuses a constraint name used twice.
+		 * Partition copies are not in sys.objects; they count only on the
+		 * renamed constraint's table tree, where PostgreSQL refuses a
+		 * duplicate.
 		 */
 		hidden_copy = (con->contype == CONSTRAINT_CHECK && !con->conislocal) ||
 			(con->contype == CONSTRAINT_FOREIGN && OidIsValid(con->conparentid));
@@ -4283,10 +4259,7 @@ constraint_new_name_in_use(const char *new_conname, Oid nspoid,
 			!(allow_table_type && is_table_type_relation(rel_oid));
 	}
 
-	/*
-	 * a DEFAULT's name, kept in the identifier mapping, or the DF_ name shown
-	 * for a default with no stored name
-	 */
+	/* a DEFAULT's stored name, or the DF_ name of an unnamed one */
 	if (!in_use)
 		in_use = default_constraint_name_taken(nspoid, new_conname);
 	if (!in_use && pg_strncasecmp(new_conname, "df_", 3) == 0)
@@ -4317,9 +4290,8 @@ constraint_new_name_in_use(const char *new_conname, Oid nspoid,
 /*
  * index_name_in_use_on_table
  *
- * Whether an index of table relid other than skip_indexoid has the T-SQL
- * name new_name (compared without case, as sys.indexes names are). Other
- * indexes are physically mangled, so PostgreSQL would not see the clash.
+ * Whether another index of relid has the T-SQL name new_name; physical names
+ * are mangled, so PostgreSQL would not see the clash.
  */
 static bool
 index_name_in_use_on_table(Oid relid, Oid skip_indexoid, const char *new_name)
@@ -4356,9 +4328,7 @@ index_name_in_use_on_table(Oid relid, Oid skip_indexoid, const char *new_name)
 /*
  * reset_original_index_name
  *
- * Remove the bbf_original_rel_name reloption from the index idxname of the
- * physical schema schemaname (no error if it is not set). The counterpart of
- * exec_add_original_index_name, built as a parse node like it.
+ * The counterpart of exec_add_original_index_name.
  */
 static void
 reset_original_index_name(char *idxname, char *schemaname)
@@ -4388,12 +4358,9 @@ reset_original_index_name(char *idxname, char *schemaname)
 /*
  * clear_key_constraint_original_name
  *
- * A PRIMARY KEY or UNIQUE constraint or its index indexoid was renamed from
- * the PostgreSQL endpoint, from old_name. Drop the long-name mapping row
- * keyed on old_name and the index's bbf_original_rel_name, so that
- * sys.key_constraints and sys.indexes both show the new physical name. Both
- * stay when the new physical name is still the one the stored name gives,
- * as after sys.babelfish_repair_constraint_index_names.
+ * After a PostgreSQL-endpoint rename of a PK/UQ or its index, drop the long
+ * name stored under old_name and the index's bbf_original_rel_name, unless the
+ * new physical name still matches the stored one.
  */
 void
 clear_key_constraint_original_name(Oid indexoid, const char *old_name)
@@ -4432,16 +4399,12 @@ clear_key_constraint_original_name(Oid indexoid, const char *old_name)
 	delete_bbf_ident_mapping(old_name, nspname, BBF_IDENT_CONSTRAINT, relname);
 
 	/*
-	 * Not for a partitioned index: its reloption can be reset only from a TDS
-	 * connection, so trying would make the PostgreSQL rename fail. It then
-	 * keeps showing its T-SQL name in sys.indexes.
+	 * A partitioned index's reloption can be reset only from TDS; skip it so
+	 * the rename does not fail.
 	 */
 	if (orig != NULL && get_rel_relkind(indexoid) == RELKIND_INDEX)
 	{
-		/*
-		 * The PostgreSQL dialect refuses this reloption; sp_rename resets it
-		 * in the T-SQL dialect, so do the same here.
-		 */
+		/* The PostgreSQL dialect refuses this reloption. */
 		int			saved_dialect = sql_dialect;
 
 		PG_TRY();
@@ -4460,8 +4423,7 @@ clear_key_constraint_original_name(Oid indexoid, const char *old_name)
 /*
  * is_key_constraint_index
  *
- * Whether obj_name is the index of a PRIMARY KEY or UNIQUE constraint of the
- * table relname in the logical schema schema_name; if so, set *relid.
+ * Whether obj_name is a PK/UQ index of relname; if so, set *relid.
  */
 static bool
 is_key_constraint_index(const char *obj_name, const char *schema_name,
@@ -4502,10 +4464,7 @@ is_key_constraint_index(const char *obj_name, const char *schema_name,
 	if (contype != CONSTRAINT_PRIMARY && contype != CONSTRAINT_UNIQUE)
 		return false;
 
-	/*
-	 * An ordinary index can share the constraint's name here (its physical
-	 * name is mangled), which T-SQL never allows; do not guess which one.
-	 */
+	/* An ordinary index may share the name; do not guess which one. */
 	if (index_name_in_use_on_table(*relid, get_constraint_index(conoid), obj_name))
 		report_rename_not_found("INDEX");
 
@@ -4515,15 +4474,8 @@ is_key_constraint_index(const char *obj_name, const char *schema_name,
 /*
  * sp_rename_constraint
  *
- * Rename the CHECK, FOREIGN KEY, PRIMARY KEY or UNIQUE constraint obj_name of
- * the logical schema schema_name to new_name. sys.sp_rename has already found
- * exactly one such object in sys.objects; here we find its table through
- * pg_constraint and run PostgreSQL's ALTER TABLE ... RENAME CONSTRAINT, which
- * also renames the backing index of a PK/UQ (as T-SQL does) and checks
- * that the caller owns the table. As in T-SQL, the new name must not be
- * used by another object of the schema. If only_relid is valid (@objtype
- * INDEX), only that table's constraints are searched. Errors use T-SQL's
- * numbers: 15248 when nothing is found, 15335 when the name is taken.
+ * Rename a CHECK, FOREIGN KEY, PRIMARY KEY or UNIQUE constraint with RENAME
+ * CONSTRAINT. only_relid (@objtype INDEX) limits the search to one table.
  */
 static void
 sp_rename_constraint(const char *obj_name, const char *new_name,
@@ -4547,10 +4499,8 @@ sp_rename_constraint(const char *obj_name, const char *new_name,
 	const char *objtype = OidIsValid(only_relid) ? "INDEX" : "OBJECT";
 
 	/*
-	 * The schema must be a user schema of the current database that the
-	 * caller may use: sys.babelfish_sp_rename_internal is granted to PUBLIC
-	 * and can be called directly, so neither the shared schemas (sys,
-	 * pg_catalog, ...) nor a schema the caller cannot see are searched.
+	 * Callable directly by PUBLIC: search only user schemas the caller may
+	 * use.
 	 */
 	if (physical_schema == NULL ||
 		is_shared_schema(physical_schema) ||
@@ -4580,10 +4530,7 @@ sp_rename_constraint(const char *obj_name, const char *new_name,
 			 con->contype != CONSTRAINT_PRIMARY && con->contype != CONSTRAINT_UNIQUE))
 			continue;
 
-		/*
-		 * Skip the copies PostgreSQL keeps on the partitions of a partitioned
-		 * table; they are renamed with the parent's constraint below.
-		 */
+		/* Partition copies are renamed with their parent below. */
 		if (!con->conislocal || OidIsValid(con->conparentid))
 			continue;
 
@@ -4603,12 +4550,8 @@ sp_rename_constraint(const char *obj_name, const char *new_name,
 		report_rename_not_found(objtype);
 
 	/*
-	 * Check that the caller may alter the table before checking the new name
-	 * or taking a lock. This is the check RENAME CONSTRAINT makes
-	 * (renameatt_check); it also covers the case-only rename, which skips
-	 * RENAME CONSTRAINT below. It is made on every match before "multiple
-	 * objects", so that a caller without rights does not learn that the name
-	 * is used more than once.
+	 * Check every match before any name check or lock, so a caller without
+	 * rights does not learn of duplicates.
 	 */
 	check_rename_permission_all(matches, nspoid, objtype);
 	if (found > 1)
@@ -4618,11 +4561,7 @@ sp_rename_constraint(const char *obj_name, const char *new_name,
 
 	relname = get_rel_name(relid);
 
-	/*
-	 * Lock the table as RENAME CONSTRAINT does, and make sure the constraint
-	 * found above was not dropped or moved to another schema meanwhile, so
-	 * the checks below hold.
-	 */
+	/* Lock, then re-check that the constraint was not dropped or moved. */
 	lock_for_rename(relid, InvalidOid, NULL);
 	tup = SearchSysCache1(CONSTROID, ObjectIdGetDatum(conoid));
 	if (!HeapTupleIsValid(tup))
@@ -4642,12 +4581,8 @@ sp_rename_constraint(const char *obj_name, const char *new_name,
 	relname = get_rel_name(relid);
 
 	/*
-	 * T-SQL rejects a new name already used by another object of the schema
-	 * (Msg 15335), or for a PK/UQ by another index of the table; the message
-	 * names the @objtype given. A rename that only changes the case keeps the
-	 * physical name and is allowed. The name lock makes a concurrent
-	 * sp_rename to the same name wait until this transaction ends; CREATE and
-	 * ALTER TABLE take only the table lock (see lock_for_rename).
+	 * Msg 15335 if another object of the schema, or for a PK/UQ another index
+	 * of the table, has the name. A case-only rename is allowed.
 	 */
 	if (strcmp(old_conname, new_conname) != 0)
 		lock_for_rename(InvalidOid, nspoid, new_conname);
@@ -4686,11 +4621,7 @@ sp_rename_constraint(const char *obj_name, const char *new_name,
 		wrapper->stmt_location = 0;
 		wrapper->stmt_len = 16;
 
-		/*
-		 * RenameConstraint checks the caller again. It renames the CHECK
-		 * copies on partitions and the PK/UQ index, but not the FOREIGN KEY
-		 * copies on partitions.
-		 */
+		/* RenameConstraint does not rename FOREIGN KEY partition copies. */
 		ProcessUtility(wrapper, "(ALTER TABLE )", false, PROCESS_UTILITY_QUERY,
 					   NULL, NULL, None_Receiver, NULL);
 		CommandCounterIncrement();
@@ -4706,11 +4637,8 @@ sp_rename_constraint(const char *obj_name, const char *new_name,
 								 BBF_IDENT_CONSTRAINT, relname);
 
 	/*
-	 * PostgreSQL renamed the PK/UQ backing index with the constraint. As on
-	 * CREATE, the index keeps the original name in its bbf_original_rel_name
-	 * reloption (shown by sys.indexes) only when the name is long; otherwise
-	 * drop any old one. A short name must not be stored there: a later table
-	 * rename would take the index for a Babelfish-mangled one and rename it.
+	 * As on CREATE, only a long name is kept in bbf_original_rel_name; a
+	 * short one would make a later table rename treat the index as mangled.
 	 */
 	if (contype == CONSTRAINT_PRIMARY || contype == CONSTRAINT_UNIQUE)
 	{
@@ -4729,10 +4657,8 @@ sp_rename_constraint(const char *obj_name, const char *new_name,
 /*
  * sp_rename_default
  *
- * Rename the DEFAULT constraint obj_name of the logical schema schema_name
- * to new_name. pg_attrdef has no name: the name is kept in
- * babelfish_identifier_mapping, so only those rows change. Lookup,
- * permission, locking and errors are as in sp_rename_constraint().
+ * Rename the DEFAULT obj_name of schema_name; its name lives only in
+ * babelfish_identifier_mapping.
  */
 static void
 sp_rename_default(const char *obj_name, const char *new_name,
@@ -4763,10 +4689,7 @@ sp_rename_default(const char *obj_name, const char *new_name,
 	if (found == 0)
 		report_rename_not_found("OBJECT");
 
-	/*
-	 * The permission check comes first, on every match, so that a caller
-	 * without rights does not learn that the name is used more than once.
-	 */
+	/* As in sp_rename_constraint, check every match first. */
 	check_rename_permission_all(matches, nspoid, "OBJECT");
 	if (found > 1)
 		ereport(ERROR,
@@ -4774,9 +4697,7 @@ sp_rename_default(const char *obj_name, const char *new_name,
 				 errmsg("There are multiple objects with the given @objname.")));
 
 	/*
-	 * Lock the table, as ALTER TABLE does: DROP CONSTRAINT, a column change
-	 * and another rename of this default wait. Then look again, since the
-	 * default may have been dropped or renamed meanwhile.
+	 * Lock the table, then look again in case the default changed meanwhile.
 	 */
 	lock_for_rename(relid, InvalidOid, NULL);
 	found = find_default_constraints(nspoid, old_key, &relid2, &attname2, NULL);
@@ -4785,9 +4706,7 @@ sp_rename_default(const char *obj_name, const char *new_name,
 	pfree(attname2);
 
 	/*
-	 * A rename that only changes the case keeps a user-given name, which is
-	 * in lower case like every other constraint name; a generated name is
-	 * stored again as the user's.
+	 * A case-only rename keeps a user-given name; a generated one is stored.
 	 */
 	if (strcmp(old_key, new_key) == 0)
 	{
@@ -4797,10 +4716,8 @@ sp_rename_default(const char *obj_name, const char *new_name,
 	else
 	{
 		/*
-		 * T-SQL rejects a name used by another object of the schema (Msg
-		 * 15335). A named NOT NULL counts too: DROP CONSTRAINT would find it
-		 * before the DEFAULT. A DEFAULT, like a CHECK, has no relation, so it
-		 * may take a table type's name.
+		 * Msg 15335. A named NOT NULL counts: DROP CONSTRAINT would find it
+		 * first.
 		 */
 		lock_for_rename(InvalidOid, nspoid, new_key);
 		if (constraint_new_name_in_use(new_key, nspoid, true, InvalidOid) ||
@@ -4822,12 +4739,9 @@ sp_rename_default(const char *obj_name, const char *new_name,
 /*
  * sp_rename_default_visible
  *
- * sys.babelfish_sp_rename_default_visible(@name, @schemaname): 1 when the
- * logical schema has exactly one DEFAULT named @name and the caller would
- * not be refused with 15248 (it owns the table, is db_ddladmin or db_owner,
- * or has some privilege on it). sys.sp_rename asks this when sys.objects
- * shows no such object: sys.objects lists a DEFAULT only to a caller with a
- * privilege on its column, but T-SQL lets db_ddladmin rename it.
+ * 1 when the schema has exactly one DEFAULT @name and the caller would not be
+ * refused with 15248; sys.objects hides it from db_ddladmin without column
+ * privileges.
  */
 Datum
 sp_rename_default_visible(PG_FUNCTION_ARGS)
@@ -4866,11 +4780,8 @@ sp_rename_default_visible(PG_FUNCTION_ARGS)
 /*
  * sp_rename_relation_visible
  *
- * sys.babelfish_sp_rename_relation_visible(@relid): 1 when relid is a
- * relation of a user schema the caller may use and the caller would not be
- * refused with 15248 (rename_caller_sees_relation). sys.sp_rename asks this
- * before it looks for a COLUMN or INDEX, so that a caller with no rights on
- * the table gets the same 15248 whether or not the column or index exists.
+ * 1 when the caller sees relid, so a COLUMN or INDEX lookup gives the same
+ * 15248 whether or not the column or index exists.
  */
 Datum
 sp_rename_relation_visible(PG_FUNCTION_ARGS)
@@ -4896,7 +4807,7 @@ sp_rename_relation_visible(PG_FUNCTION_ARGS)
 /*
  * not_null_constraint_name_in_use
  *
- * Whether a NOT NULL constraint of a table in schema nspoid is named conname.
+ * Whether a NOT NULL constraint in schema nspoid is named conname.
  */
 static bool
 not_null_constraint_name_in_use(const char *conname, Oid nspoid)
@@ -4927,14 +4838,8 @@ not_null_constraint_name_in_use(const char *conname, Oid nspoid)
 /*
  * constraint_name_on_table_tree
  *
- * Whether relid, or with recurse a table that inherits from it, has a
- * constraint named conname of any type, NOT NULL included. Those are the
- * tables the rename works on (RENAME CONSTRAINT recurses for an inheritable
- * CHECK, rename_fk_partition_copies for the FOREIGN KEY copies on the
- * partitions of a partitioned table), where
- * PostgreSQL refuses a duplicate name. NOT NULL names are not T-SQL objects,
- * so other tables' ones are not checked. The inheritors are locked as the
- * rename would lock them, so none can take the name before the rename.
+ * Whether relid, or with recurse an inheritor (locked), has a constraint
+ * conname, NOT NULL included: PostgreSQL refuses duplicates there.
  */
 static bool
 constraint_name_on_table_tree(Oid relid, const char *conname, bool recurse)
@@ -4961,8 +4866,7 @@ constraint_name_on_table_tree(Oid relid, const char *conname, bool recurse)
 /*
  * report_rename_not_found
  *
- * T-SQL's Msg 15248 for a name sp_rename cannot resolve; mapped to 15248 in
- * the TDS error mapping, so it ends only the statement.
+ * Msg 15248 for a name sp_rename cannot resolve.
  */
 static void
 report_rename_not_found(const char *objtype)
@@ -4976,8 +4880,7 @@ report_rename_not_found(const char *objtype)
 /*
  * check_rename_endpoint
  *
- * sp_rename may only be called from the T-SQL endpoint, unless the
- * PostgreSQL-endpoint rename is enabled, during a restore, or by a superuser.
+ * T-SQL endpoint only, unless enabled, restoring, or superuser.
  */
 static void
 check_rename_endpoint(void)
@@ -4991,10 +4894,7 @@ check_rename_endpoint(void)
 /*
  * sp_rename_check_endpoint
  *
- * sys.babelfish_sp_rename_check_endpoint(): sys.sp_rename makes the endpoint
- * check of sys.babelfish_sp_rename_internal first, so that a call from the
- * PostgreSQL endpoint gets that error and not one of the lookup errors,
- * which cannot see T-SQL objects from there.
+ * Lets sys.sp_rename report the endpoint error before any lookup error.
  */
 Datum
 sp_rename_check_endpoint(PG_FUNCTION_ARGS)
@@ -5006,15 +4906,8 @@ sp_rename_check_endpoint(PG_FUNCTION_ARGS)
 /*
  * sp_rename_raise_not_found
  *
- * sys.babelfish_sp_rename_raise_not_found(@objtype, @objname, @objtype_null,
- * @error) lets sys.sp_rename raise T-SQL's errors for a name it cannot use;
- * THROW refuses numbers below 50000:
- *	- 15223 for a NULL @objname;
- *	- 15225 when @objtype_null is set (itemtype '(null)') or @error is 15225
- *	  (itemtype @objtype);
- *	- 15253 when @error is 15253 (@objname cannot be parsed);
- *	- 15333 when @error is 15333 (@objname is then the database name);
- *	- 15248 otherwise.
+ * Raise 15223, 15225, 15253, 15333 or 15248 for sys.sp_rename, since THROW
+ * refuses numbers below 50000.
  */
 Datum
 sp_rename_raise_not_found(PG_FUNCTION_ARGS)
@@ -5050,10 +4943,8 @@ sp_rename_raise_not_found(PG_FUNCTION_ARGS)
 /*
  * rename_caller_sees_relation
  *
- * Whether sp_rename tells the caller about table relid of schema nspoid
- * (anything else is reported as not found, 15248): the caller owns it, is
- * db_ddladmin or db_owner, or has some privilege on the table or one of its
- * columns.
+ * Whether the caller owns relid, is db_ddladmin or db_owner, or has any
+ * privilege on it or its columns; otherwise sp_rename reports 15248.
  */
 static bool
 rename_caller_sees_relation(Oid relid, Oid nspoid)
@@ -5067,9 +4958,8 @@ rename_caller_sees_relation(Oid relid, Oid nspoid)
 /*
  * check_rename_permission_all
  *
- * check_constraint_rename_permission for each table in matches: 15248 if the
- * caller may not see one of them, else 297 if it may not alter one of them.
- * The result does not depend on the order of the matches.
+ * The caller must own each match or be db_ddladmin. 15248 for a caller with
+ * no privilege on one of them comes before 297, whatever their order.
  */
 static void
 check_rename_permission_all(List *matches, Oid nspoid, const char *objtype)
@@ -5082,39 +4972,21 @@ check_rename_permission_all(List *matches, Oid nspoid, const char *objtype)
 			report_rename_not_found(objtype);
 	}
 	foreach(lc, matches)
-		check_constraint_rename_permission(lfirst_oid(lc), nspoid, objtype);
-}
-
-/*
- * check_constraint_rename_permission
- *
- * The caller must own table relid or be db_ddladmin, as for other Babelfish
- * DDL (RENAME CONSTRAINT makes the same check). As in T-SQL, a caller with no
- * permission at all on the table is told the object does not exist (15248),
- * and one with some permission gets Msg 297.
- */
-static void
-check_constraint_rename_permission(Oid relid, Oid nspoid, const char *objtype)
-{
-	if (object_ownercheck(RelationRelationId, relid, GetUserId()) ||
-		IS_BBF_DB_DDLADMIN(nspoid))
-		return;
-	if (!rename_caller_sees_relation(relid, nspoid))
-		report_rename_not_found(objtype);
-	ereport(ERROR,
-			(errcode(ERRCODE_INSUFFICIENT_PRIVILEGE),
-			 errmsg("The user does not have permission to perform this action.")));
+	{
+		if (!object_ownercheck(RelationRelationId, lfirst_oid(lc), GetUserId()) &&
+			!IS_BBF_DB_DDLADMIN(nspoid))
+			ereport(ERROR,
+					(errcode(ERRCODE_INSUFFICIENT_PRIVILEGE),
+					 errmsg("The user does not have permission to perform this action.")));
+	}
 }
 
 /*
  * lock_for_rename
  *
- * Take AccessExclusiveLock on relation relid or, if relid is invalid, an
- * exclusive lock on constraint name name in schema nspoid, so that two
- * renames to the same name, of constraints of different tables, cannot both
- * find the name free and take it. DDL takes only the table lock, since it
- * checks a constraint name within its table. A lock timeout is reported with
- * the T-SQL Msg 1222 text, mapped to 1222.
+ * Lock relid, or if invalid the name in nspoid, so that two sp_rename calls to
+ * one name cannot both find it free; CREATE and ALTER TABLE take only the
+ * table lock. A timeout raises Msg 1222.
  */
 static void
 lock_for_rename(Oid relid, Oid nspoid, const char *name)
@@ -5160,9 +5032,8 @@ lock_for_rename(Oid relid, Oid nspoid, const char *name)
 /*
  * is_table_type_relation
  *
- * Whether relid is the relation behind a T-SQL table type: an ordinary table
- * with an internal dependency on its composite type, the rule
- * sys.table_types_internal uses.
+ * Whether relid is an ordinary table with an internal dependency on its
+ * composite type, as sys.table_types_internal decides.
  */
 bool
 is_table_type_relation(Oid relid)
@@ -5310,10 +5181,7 @@ remangle_table_indexes_after_rename(const char *schema_name,
 			strcmp(orig_index_name, cur_index_name) == 0)
 			continue;
 
-		/*
-		 * A PRIMARY KEY or UNIQUE index is named after its constraint, not
-		 * mangled; a long constraint name only stores the original name here.
-		 */
+		/* A PK/UQ index has its constraint's name, not a mangled one. */
 		if (OidIsValid(get_index_constraint(indexoid)))
 			continue;
 

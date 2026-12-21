@@ -6447,10 +6447,7 @@ bbf_ProcessUtility(PlannedStmt *pstmt,
 				if (sql_dialect == SQL_DIALECT_PG && !babelfish_dump_restore && !pltsql_enable_rename_from_pg && !superuser())
 					restrict_rename_stmt(stmt);
 
-				/*
-				 * ALTER INDEX ... RENAME, or ALTER TABLE ... RENAME of an
-				 * index
-				 */
+				/* ALTER INDEX or ALTER TABLE ... RENAME of an index */
 				if (sql_dialect != SQL_DIALECT_TSQL && !babelfish_dump_restore &&
 					(stmt->renameType == OBJECT_INDEX || stmt->renameType == OBJECT_TABLE) &&
 					stmt->relation)
@@ -6479,10 +6476,8 @@ bbf_ProcessUtility(PlannedStmt *pstmt,
 				}
 
 				/*
-				 * A constraint renamed from the PostgreSQL endpoint no longer
-				 * has the physical name its long-name mapping row is keyed
-				 * on; drop the row so that the views show the new physical
-				 * name instead of the stale original one.
+				 * Drop the long-name mapping row keyed on the old physical
+				 * name.
 				 */
 				if (stmt->renameType == OBJECT_TABCONSTRAINT && stmt->relation &&
 					strcmp(stmt->subname, stmt->newname) != 0)
@@ -6504,10 +6499,7 @@ bbf_ProcessUtility(PlannedStmt *pstmt,
 					}
 				}
 
-				/*
-				 * Renaming the index of a PRIMARY KEY or UNIQUE constraint
-				 * renames the constraint too.
-				 */
+				/* Renaming a PK/UQ index renames its constraint too. */
 				if (OidIsValid(renamed_index) && strcmp(stmt->relation->relname, stmt->newname) != 0)
 					clear_key_constraint_original_name(renamed_index, stmt->relation->relname);
 				check_extra_schema_restrictions(parsetree);

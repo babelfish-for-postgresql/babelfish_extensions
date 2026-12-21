@@ -1761,8 +1761,7 @@ delete_bbf_ident_mapping_on_drop(Oid relid, int subId, void *arg)
 }
 
 /*
- * Does sys.default_constraints show the defaults of relid? Only for a T-SQL
- * table (sys.tables): not a view, partition, temp table or table type.
+ * Does sys.default_constraints show relid's defaults (sys.tables only)?
  */
 static bool
 default_relation_shown(Oid relid)
@@ -1795,38 +1794,23 @@ column_has_default(Oid relid, const char *attname)
 }
 
 /*
- * The physical schema and table names that key the DEFAULT rows of relid,
- * palloc'd, or false for a relation whose DEFAULTs have no stored names (as
- * in store_default_constraint_name).
+ * The mapping keys of relid's DEFAULT rows, palloc'd; false, with the outputs
+ * undefined, if they have none.
  */
 static bool
 default_mapping_keys(Oid relid, char **nspname, char **relname)
 {
-	char		relkind;
+	char		relkind = get_rel_relkind(relid);
 
 	*nspname = NULL;
 	*relname = NULL;
 	if (!OidIsValid(get_bbf_ident_mapping_oid()) ||
-		!SearchSysCacheExists1(RELOID, ObjectIdGetDatum(relid)))
+		(relkind != RELKIND_RELATION && relkind != RELKIND_PARTITIONED_TABLE) ||
+		get_rel_persistence(relid) == RELPERSISTENCE_TEMP)
 		return false;
-	relkind = get_rel_relkind(relid);
-	if (get_rel_persistence(relid) == RELPERSISTENCE_TEMP ||
-		(relkind != RELKIND_RELATION && relkind != RELKIND_PARTITIONED_TABLE))
-		return false;
-
 	*nspname = get_namespace_name(get_rel_namespace(relid));
 	*relname = get_rel_name(relid);
-	if (*nspname == NULL || *relname == NULL)
-	{
-		if (*nspname)
-			pfree(*nspname);
-		if (*relname)
-			pfree(*relname);
-		*nspname = NULL;
-		*relname = NULL;
-		return false;
-	}
-	return true;
+	return *nspname != NULL && *relname != NULL;
 }
 
 /* length of the MD5 hash pltsql_truncate_identifier appends */
@@ -1836,8 +1820,7 @@ default_mapping_keys(Oid relid, char **nspname, char **relname)
 	(NAMEDATALEN - TRUNCATED_NAME_HASH_LEN - 1 - (MAX_MULTIBYTE_CHAR_LEN - 1))
 
 /*
- * Could key be the scanner form of a name of 64 bytes or more? Such a key
- * is cut the T-SQL way (28 to 31 bytes, then a 32-character MD5 hash).
+ * Could key be a hashed name of 64 bytes or more?
  */
 static bool
 key_may_be_hashed_name(const char *key, size_t keylen)
@@ -1852,9 +1835,7 @@ key_may_be_hashed_name(const char *key, size_t keylen)
 }
 
 /*
- * The name of a default with no stored name, as sys.default_constraints
- * shows it: 'DF_' || <table name as sys.tables shows it> || '_' ||
- * <pg_attrdef oid>, cut to 128 characters by the sys.sysname cast; palloc'd.
+ * The DF_<table>_<oid> name sys.default_constraints shows; palloc'd.
  */
 static char *
 system_default_name(Oid relid, Oid attrdef_oid)
@@ -1890,9 +1871,7 @@ system_default_name(Oid relid, Oid attrdef_oid)
 }
 
 /*
- * Does key name the default of relid.attnum, whose pg_attrdef oid is
- * attrdef_oid, by the name it has when no name is stored? Returns the
- * column name, or NULL.
+ * Is key the shown name of unnamed default relid.attnum? Returns the column.
  */
 static char *
 system_default_name_matches(Oid relid, Oid attrdef_oid, AttrNumber attnum,
@@ -1935,9 +1914,7 @@ system_default_name_matches(Oid relid, Oid attrdef_oid, AttrNumber attnum,
 }
 
 /*
- * Begin a scan of the DEFAULT rows of schema nspname. A DEFAULT name need
- * only be unique within its table, so every row of the schema is read and
- * each is checked with default_row_named. names must outlive the scan.
+ * Scan all DEFAULT rows of schema nspname; names must outlive the scan.
  */
 static SysScanDesc
 begin_default_name_scan(Relation rel, ScanKey skey, NameData *names,
@@ -1990,11 +1967,9 @@ count_default_match(int *found, Oid *relid, char **attname, List **matches,
 }
 
 /*
- * sp_rename of a DEFAULT: count the defaults of schema nspoid named key
- * (scanner form), by stored name or, for a default with no stored name, by
- * the name sys.default_constraints shows for it. The table and column of the
- * last one found are returned in *relid and *attname (palloc'd); if matches
- * is not NULL, the table of each one found is appended to *matches.
+ * Count the defaults of nspoid named key (scanner form), by stored or shown
+ * name. Returns the last one's table and palloc'd column; if matches is not
+ * NULL, appends each table to it.
  */
 int
 find_default_constraints(Oid nspoid, const char *key, Oid *relid, char **attname,
@@ -2037,10 +2012,8 @@ find_default_constraints(Oid nspoid, const char *key, Oid *relid, char **attname
 	table_close(rel, AccessShareLock);
 
 	/*
-	 * A default with no stored name answers to its shown name
-	 * 'DF_<table>_<oid>' (system_default_name). An uncut key ends with the
-	 * pg_attrdef oid; a hashed key has lost it, so the defaults of tables of
-	 * the schema whose name starts as the key does are tried.
+	 * An uncut DF_<table>_<oid> key ends with the pg_attrdef oid; a hashed
+	 * key has lost it, so try the tables whose name starts as the key does.
 	 */
 	if (found == 0 && keylen >= 3 && strncmp(key, "df_", 3) == 0)
 	{
@@ -2114,9 +2087,9 @@ find_default_constraints(Oid nspoid, const char *key, Oid *relid, char **attname
 }
 
 /*
- * Is key (scanner form) the stored name of a DEFAULT in schema nspoid? A
- * DEFAULT name need only be unique within its table, but sp_rename, as in
- * T-SQL, refuses a new name that any object of the schema has.
+ * Is key the stored name of a DEFAULT in schema nspoid? sp_rename refuses a
+ * name any object of the schema has, though a DEFAULT name need only be unique
+ * in its table.
  */
 bool
 default_constraint_name_taken(Oid nspoid, const char *key)
@@ -2157,11 +2130,8 @@ default_constraint_name_taken(Oid nspoid, const char *key)
 }
 
 /*
- * sp_rename of a DEFAULT: store new_name as the name of the default of
- * relid.attname, as store_default_constraint_name() does for a named
- * DEFAULT: one row, holding the name downcased, whole when it is 64 bytes
- * or more. new_key is its scanner form. pg_attrdef has no name, so only the
- * mapping row changes.
+ * Store new_name for the default of relid.attname, as
+ * store_default_constraint_name() does.
  */
 void
 rename_default_constraint_name(Oid relid, const char *attname,
@@ -2199,8 +2169,7 @@ rename_default_constraint_name(Oid relid, const char *attname,
 }
 
 /*
- * Is the DEFAULT of relid.attname shown with a generated name, that is, has
- * it no stored name?
+ * Has the DEFAULT of relid.attname no stored name?
  */
 bool
 default_constraint_is_system_named(Oid relid, const char *attname)
