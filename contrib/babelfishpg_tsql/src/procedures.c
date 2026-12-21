@@ -4738,6 +4738,14 @@ remangle_table_indexes_after_rename(const char *schema_name,
 			continue;
 
 		/*
+		 * A PRIMARY KEY or UNIQUE index has its constraint's name, which is
+		 * not mangled with the table name; renaming it would rename the
+		 * constraint too and lose its long-name mapping.
+		 */
+		if (OidIsValid(get_index_constraint(indexoid)))
+			continue;
+
+		/*
 		 * Recover the original (user-provided) index name from the
 		 * bbf_original_rel_name reloption via the shared helper. For indexes
 		 * get_original_relname() always reads the reloption (its length gate
