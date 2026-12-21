@@ -2573,6 +2573,7 @@ typedef struct
 
 extern ANTLR_result antlr_parser_cpp(const char *sourceText);
 extern void report_antlr_error(ANTLR_result result);
+extern bool pltsql_parseonly_enabled(void);
 
 /*
  *  Configurations for iterative executor
