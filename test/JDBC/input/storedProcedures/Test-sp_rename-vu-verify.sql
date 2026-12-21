@@ -559,6 +559,17 @@ GO
 EXEC sp_rename 'sprn6257_ck', 'sprn6257_uq', 'OBJECT';
 GO
 
+-- 15335 is caught and leaves the transaction open
+BEGIN TRAN;
+BEGIN TRY
+    EXEC sp_rename 'sprn6257_ck', 'sprn6257_uq', 'OBJECT';
+END TRY
+BEGIN CATCH
+    SELECT ERROR_NUMBER() AS err, @@TRANCOUNT AS trancount, XACT_STATE() AS xact_state;
+END CATCH
+ROLLBACK;
+GO
+
 EXEC sp_rename 'sprn6257_pk', 'sprn6257_f', 'OBJECT';
 GO
 

@@ -1101,9 +1101,25 @@ GO
 -- name too) by a table
 EXEC sp_rename 'sprn6257_ck', 'sprn6257_uq', 'OBJECT';
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 15335)~~
 
-~~ERROR (Message: constraint "sprn6257_uq" for relation "sprn6257_p" already exists)~~
+~~ERROR (Message: Error: The new name 'sprn6257_uq' is already in use as a OBJECT name and would cause a duplicate that is not permitted.)~~
+
+
+-- 15335 is caught and leaves the transaction open
+BEGIN TRAN;
+BEGIN TRY
+    EXEC sp_rename 'sprn6257_ck', 'sprn6257_uq', 'OBJECT';
+END TRY
+BEGIN CATCH
+    SELECT ERROR_NUMBER() AS err, @@TRANCOUNT AS trancount, XACT_STATE() AS xact_state;
+END CATCH
+ROLLBACK;
+GO
+~~START~~
+int#!#int#!#smallint
+15335#!#1#!#1
+~~END~~
 
 
 EXEC sp_rename 'sprn6257_pk', 'sprn6257_f', 'OBJECT';
@@ -2246,16 +2262,16 @@ GO
 -- names in use on the same table: CHECK, PRIMARY KEY
 EXEC sp_rename 'sprn6257_d_df', 'sprn6257_d_ck', 'OBJECT';
 GO
-~~ERROR (Code: 2714)~~
+~~ERROR (Code: 15335)~~
 
-~~ERROR (Message: There is already an object named 'sprn6257_d_ck' in the database.)~~
+~~ERROR (Message: Error: The new name 'sprn6257_d_ck' is already in use as a OBJECT name and would cause a duplicate that is not permitted.)~~
 
 
 EXEC sp_rename 'sprn6257_d_df', 'sprn6257_d_pk', 'OBJECT';
 GO
-~~ERROR (Code: 2714)~~
+~~ERROR (Code: 15335)~~
 
-~~ERROR (Message: There is already an object named 'sprn6257_d_pk' in the database.)~~
+~~ERROR (Message: Error: The new name 'sprn6257_d_pk' is already in use as a OBJECT name and would cause a duplicate that is not permitted.)~~
 
 
 -- and a CHECK to the DEFAULT's name
@@ -2442,7 +2458,7 @@ END CATCH
 GO
 ~~START~~
 int#!#int
-2714#!#16
+15335#!#11
 ~~END~~
 
 

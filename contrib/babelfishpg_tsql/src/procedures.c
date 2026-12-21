@@ -4404,12 +4404,13 @@ sp_rename_constraint(const char *obj_name, const char *new_name,
 	relname = get_rel_name(relid);
 
 	/*
-	 * RENAME CONSTRAINT checks the table's constraints, but not its DEFAULT
-	 * names, which are only mapping rows, and index names are mangled, so it
-	 * would not see another index of the table with the name.
+	 * As T-SQL: 15335 for a name in use on the table. RENAME CONSTRAINT would
+	 * see only the table's constraints, and as a PostgreSQL error; DEFAULT
+	 * names are only mapping rows, and index names are mangled.
 	 */
 	if (strcmp(old_conname, new_conname) != 0 &&
-		(get_default_constraint_column(physical_schema, relname,
+		(OidIsValid(get_relation_constraint_oid(relid, new_conname, true)) ||
+		 get_default_constraint_column(physical_schema, relname,
 									   new_conname) != NULL ||
 		 ((contype == CONSTRAINT_PRIMARY || contype == CONSTRAINT_UNIQUE) &&
 		  index_name_in_use_on_table(relid, get_constraint_index(conoid), new_name))))
@@ -4523,15 +4524,32 @@ sp_rename_default(const char *obj_name, const char *new_name,
 		report_rename_not_found("OBJECT");
 	pfree(attname2);
 
-	/* the stored name is folded, so a case-only rename changes nothing */
+	relname = get_rel_name(relid);
 	if (strcmp(old_key, new_key) != 0)
 	{
-		relname = get_rel_name(relid);
+		char	   *holder = get_default_constraint_column(physical_schema,
+														   relname, new_key);
+
+		/* as T-SQL: 15335 for a name in use on the table */
+		if ((holder && strcmp(holder, attname) != 0) ||
+			OidIsValid(get_relation_constraint_oid(relid, new_key, true)))
+			ereport(ERROR,
+					(errcode(ERRCODE_DUPLICATE_OBJECT),
+					 errmsg("Error: The new name '%s' is already in use as a %s name and would cause a duplicate that is not permitted.",
+							new_name, "OBJECT")));
 		store_default_constraint_name(relid, physical_schema, relname, attname,
 									  new_key, new_name);
 		CommandCounterIncrement();
-		pfree(relname);
 	}
+	else if (get_default_constraint_column(physical_schema, relname,
+										   old_key) == NULL)
+	{
+		/* a case-only rename of a generated name stores it as given */
+		store_default_constraint_name(relid, physical_schema, relname, attname,
+									  new_key, new_name);
+		CommandCounterIncrement();
+	}
+	pfree(relname);
 
 	pfree(attname);
 	pfree(old_key);
