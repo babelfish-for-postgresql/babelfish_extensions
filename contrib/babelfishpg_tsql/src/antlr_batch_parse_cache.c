@@ -86,7 +86,9 @@ typedef struct AntlrBatchParseCacheCtx
 	const char *query_text;
 	AntlrBatchParseCacheKey key;
 	uint64		param_sig;
-	uint64		settings_sig;	/* pltsql_antlr_parse_settings_sig() */
+	uint64		settings_sig;	/* hash of settings */
+	const char *settings;		/* pltsql_antlr_parse_settings_image() */
+	int			settings_len;
 	int16		db_id;
 	int			pre_cache_nDatums;	/* datums created before ANTLR */
 } AntlrBatchParseCacheCtx;
@@ -203,8 +205,9 @@ compute_antlr_batch_parse_cache_param_sig(int numargs, const Oid *argtypes,
 
 /*
  * Cache key: hash of query text, db_id, parameter signature and settings
- * signature (pltsql_antlr_parse_settings_sig()). The entry also stores each
- * of them, so a key collision is a miss, not another session's tree.
+ * signature (pltsql_antlr_parse_settings_image()). The entry also stores the
+ * query text, db_id, parameter signature and the settings bytes, so a key
+ * collision is a miss, not another session's tree.
  */
 static AntlrBatchParseCacheKey
 compute_antlr_batch_parse_cache_key(const char *query_text, int16 db_id,
@@ -326,7 +329,7 @@ antlr_batch_parse_cache_hash_evict_lru(AntlrBatchParseCacheEntry **entries_arr)
 	}
 }
 
-/* Parts of the entry's data area: text, then tree, then datums */
+/* Parts of the entry's data area: text, tree, datums, then settings */
 static inline char *
 antlr_batch_parse_cache_entry_text(AntlrBatchParseCacheEntry *entry)
 {
@@ -345,7 +348,13 @@ antlr_batch_parse_cache_entry_datums(AntlrBatchParseCacheEntry *entry)
 	return antlr_batch_parse_cache_entry_tree(entry) + entry->parse_tree_len + 1;
 }
 
-/* True if the entry holds this query text, database and both signatures */
+static inline char *
+antlr_batch_parse_cache_entry_settings(AntlrBatchParseCacheEntry *entry)
+{
+	return antlr_batch_parse_cache_entry_datums(entry) + entry->parse_datums_len + 1;
+}
+
+/* True if the entry holds this query text, database, parameters and settings */
 static bool
 antlr_batch_parse_cache_entry_matches(AntlrBatchParseCacheEntry *entry,
 									  const AntlrBatchParseCacheCtx *ctx, int query_len)
@@ -354,7 +363,10 @@ antlr_batch_parse_cache_entry_matches(AntlrBatchParseCacheEntry *entry,
 		strncmp(antlr_batch_parse_cache_entry_text(entry), ctx->query_text, query_len) == 0 &&
 		entry->param_sig == ctx->param_sig &&
 		entry->settings_sig == ctx->settings_sig &&
-		entry->db_id == ctx->db_id;
+		entry->db_id == ctx->db_id &&
+		entry->settings_len == ctx->settings_len &&
+		memcmp(antlr_batch_parse_cache_entry_settings(entry), ctx->settings,
+			   ctx->settings_len) == 0;
 }
 
 /* Update: mark the entry as just used. Safe under a shared lock. */
@@ -380,6 +392,7 @@ antlr_batch_parse_cache_entry_fill(AntlrBatchParseCacheEntry *entry, bool found,
 	entry->query_text_len = query_len;
 	entry->parse_tree_len = tree_len;
 	entry->parse_datums_len = datums_len;
+	entry->settings_len = ctx->settings_len;
 
 	dst = antlr_batch_parse_cache_entry_text(entry);
 	memcpy(dst, query_text, query_len);
@@ -393,6 +406,9 @@ antlr_batch_parse_cache_entry_fill(AntlrBatchParseCacheEntry *entry, bool found,
 	if (datums_len > 0)
 		memcpy(dst, datums_str, datums_len);
 	dst[datums_len] = '\0';
+
+	memcpy(antlr_batch_parse_cache_entry_settings(entry), ctx->settings,
+		   ctx->settings_len);
 
 	strlcpy(entry->bbf_version, BABELFISH_VERSION_STR, sizeof(entry->bbf_version));
 	entry->param_sig = ctx->param_sig;
@@ -444,19 +460,24 @@ antlr_batch_parse_cache_free_result(AntlrBatchParseCacheLookupResult *result)
 	pfree(result);
 }
 
-/* True if text, tree and datums together fit a slot and the min/max size GUCs */
+/*
+ * True if text, tree and datums together fit a slot and the min/max size
+ * GUCs. The settings bytes are stored too, but do not count towards the GUCs.
+ */
 static bool
-antlr_batch_parse_cache_entry_size_ok(int query_len, int tree_len, int datums_len)
+antlr_batch_parse_cache_entry_size_ok(int query_len, int tree_len, int datums_len,
+									  int settings_len)
 {
 	int64		total_data_len = (int64) query_len + tree_len + datums_len;
 	int64		min_bytes = (int64) pltsql_antlr_batch_parse_cache_min_entry_size * 1024;
 	int64		max_bytes = (int64) pltsql_antlr_batch_parse_cache_max_entry_size * 1024;
 
-	/* One NUL terminator per part */
-	if (total_data_len + 3 > antlr_batch_parse_cache_state->data_capacity)
+	/* One NUL terminator per text part */
+	if (total_data_len + 3 + settings_len > antlr_batch_parse_cache_state->data_capacity)
 	{
-		elog(DEBUG1, "antlr_batch_parse_cache: entry does not fit in a slot (query=%d tree=%d datums=%d, slot capacity %d bytes), skipping",
-			 query_len, tree_len, datums_len, antlr_batch_parse_cache_state->data_capacity);
+		elog(DEBUG1, "antlr_batch_parse_cache: entry does not fit in a slot (query=%d tree=%d datums=%d settings=%d, slot capacity %d bytes), skipping",
+			 query_len, tree_len, datums_len, settings_len,
+			 antlr_batch_parse_cache_state->data_capacity);
 		return false;
 	}
 
@@ -550,7 +571,8 @@ antlr_batch_parse_cache_put(const AntlrBatchParseCacheCtx *ctx, const char *tree
 	tree_len = strlen(tree_str);
 	datums_len = datums_str ? strlen(datums_str) : 0;
 
-	if (!antlr_batch_parse_cache_entry_size_ok(query_len, tree_len, datums_len))
+	if (!antlr_batch_parse_cache_entry_size_ok(query_len, tree_len, datums_len,
+											   ctx->settings_len))
 		return false;
 
 	/* Allocate before locking to keep the exclusive section short */
@@ -1044,6 +1066,7 @@ int
 antlr_batch_parse_cache_get_or_parse(const char *proc_source, InlineCodeBlockArgs *args)
 {
 	AntlrBatchParseCacheCtx ctx;
+	StringInfoData settings;
 	int			parse_rc;
 
 	ctx.query_text = proc_source;
@@ -1053,13 +1076,27 @@ antlr_batch_parse_cache_get_or_parse(const char *proc_source, InlineCodeBlockArg
 															  args->argtypes,
 															  args->argmodes,
 															  args->argnames);
-	ctx.settings_sig = pltsql_antlr_parse_settings_sig();
+	/*
+	 * pltsql_compile_inline() sets pltsql_check_syntax from
+	 * check_function_bodies, and the parse makes extra checks when it is on.
+	 * It goes first; the settings image and its hash follow.
+	 */
+	initStringInfo(&settings);
+	appendStringInfoChar(&settings, (char) pltsql_check_syntax);
+	ctx.settings_sig = pltsql_antlr_parse_settings_image(&settings);
+	if (pltsql_antlr_batch_parse_cache_fixed_settings_sig)
+		ctx.settings_sig = 0;
+	ctx.settings = settings.data;
+	ctx.settings_len = settings.len;
 	ctx.db_id = get_cur_db_id();
 	ctx.key = compute_antlr_batch_parse_cache_key(proc_source, ctx.db_id,
 												  ctx.param_sig, ctx.settings_sig);
 
 	if (antlr_batch_parse_cache_read(&ctx, proc_source))
+	{
+		pfree(settings.data);
 		return 0;
+	}
 
 	parse_rc = antlr_batch_parse_cache_antlr_parse(proc_source);
 
@@ -1070,6 +1107,7 @@ antlr_batch_parse_cache_get_or_parse(const char *proc_source, InlineCodeBlockArg
 	if (parse_rc == 0 && !pltsql_parseonly_enabled())
 		antlr_batch_parse_cache_write(&ctx);
 
+	pfree(settings.data);
 	return parse_rc;
 }
 

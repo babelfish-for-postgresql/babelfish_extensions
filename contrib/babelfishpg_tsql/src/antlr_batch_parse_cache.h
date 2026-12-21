@@ -5,8 +5,8 @@
  *
  * Key: query text + database id + parameter signature (parameter
  * count, type names, modes and names) + settings signature (session
- * settings that change the parse, see pltsql_antlr_parse_settings_sig()
- * in guc.c). Query text is kept only for
+ * settings that change the parse, see pltsql_antlr_parse_settings_image()
+ * in guc.c). Query text and settings are kept only for
  * collision checks; sys.antlr_batch_parse_cache_entries() exposes metadata
  * (sizes, timestamps, version), not the query text or parse tree.
  *
@@ -70,10 +70,11 @@ typedef struct AntlrBatchParseCacheEntry
 	int			query_text_len;
 	int			parse_tree_len;
 	int			parse_datums_len;
+	int			settings_len;	/* bytes of pltsql_antlr_parse_settings_image() */
 
 	char		bbf_version[32];
 	uint64		param_sig;		/* parameter signature */
-	uint64		settings_sig;	/* settings signature */
+	uint64		settings_sig;	/* hash of the settings bytes */
 	int16		db_id;
 	int			pre_cache_nDatums;	/* datums before ANTLR; must match on hit */
 	TimestampTz created_at;
@@ -82,7 +83,8 @@ typedef struct AntlrBatchParseCacheEntry
 
 	/*
 	 * Query text, serialized tree and serialized datums, each NUL-terminated,
-	 * stored back to back. Fills the rest of the slot.
+	 * then the settings bytes, stored back to back. Fills the rest of the
+	 * slot.
 	 */
 	char		data[FLEXIBLE_ARRAY_MEMBER];
 } AntlrBatchParseCacheEntry;
