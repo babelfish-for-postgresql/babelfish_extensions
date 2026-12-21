@@ -7,6 +7,8 @@ CREATE LOGIN babel_rpcie_user WITH PASSWORD = '12345678';
 GO
 CREATE USER babel_rpcie_user FOR LOGIN babel_rpcie_user;
 GO
+CREATE SCHEMA babel_rpcie_s;
+GO
 SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'on', false);
 GO
 CREATE PROCEDURE dbo.babel_rpcie_get @min INT = 0 AS
@@ -62,14 +64,14 @@ GO
 CREATE PROCEDURE dbo.babel_rpcie_grant AS
 BEGIN
     GRANT CONNECT TO babel_rpcie_user;
-    GRANT SELECT ON SCHEMA::dbo TO babel_rpcie_user;
+    GRANT SELECT ON SCHEMA::babel_rpcie_s TO babel_rpcie_user;
     SELECT 'granted' AS r;
 END
 GO
 CREATE PROCEDURE dbo.babel_rpcie_revoke AS
 BEGIN
     REVOKE CONNECT FROM babel_rpcie_user;
-    REVOKE SELECT ON SCHEMA::dbo FROM babel_rpcie_user;
+    REVOKE SELECT ON SCHEMA::babel_rpcie_s FROM babel_rpcie_user;
     SELECT 'revoked' AS r;
 END
 GO
@@ -132,6 +134,8 @@ GO
 DROP PROCEDURE dbo.babel_rpcie_temp;
 GO
 DROP PROCEDURE dbo.babel_rpcie_get;
+GO
+DROP SCHEMA babel_rpcie_s;
 GO
 DROP USER babel_rpcie_user;
 GO

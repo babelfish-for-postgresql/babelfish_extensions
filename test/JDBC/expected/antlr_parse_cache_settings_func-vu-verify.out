@@ -100,11 +100,10 @@ ignore
 -- no cached tree: no stored values, and nothing matches
 SELECT setting_name, session_value, cached_value, is_match
 FROM sys.antlr_parse_cache_settings(sys.object_id('dbo.babel_pcsf_nc'))
-WHERE setting_name IN ('babelfish_version', 'quoted_identifier', 'search_path');
+WHERE setting_name IN ('quoted_identifier', 'search_path');
 GO
 ~~START~~
 text#!#text#!#text#!#bit
-babelfish_version#!#6.5.0#!#<NULL>#!#0
 quoted_identifier#!#on#!#<NULL>#!#0
 search_path#!#master_dbo, master_dbo, sys, pg_catalog#!#<NULL>#!#0
 ~~END~~

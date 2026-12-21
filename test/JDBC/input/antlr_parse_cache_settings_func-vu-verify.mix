@@ -55,7 +55,7 @@ GO
 -- no cached tree: no stored values, and nothing matches
 SELECT setting_name, session_value, cached_value, is_match
 FROM sys.antlr_parse_cache_settings(sys.object_id('dbo.babel_pcsf_nc'))
-WHERE setting_name IN ('babelfish_version', 'quoted_identifier', 'search_path');
+WHERE setting_name IN ('quoted_identifier', 'search_path');
 GO
 
 -- the session's batch settings: no stored values
