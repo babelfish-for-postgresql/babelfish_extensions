@@ -800,6 +800,38 @@ GO
 DROP TABLE babel7411_review;
 GO
 
+-- ISNULL views over CHAR and NCHAR columns with a literal or shorter second argument:
+-- read directly, the columns keep the length of the first argument and the second
+-- argument is padded or cut to it
+CREATE TABLE babel7411_cv_t (id INT, c5 CHAR(5), n5 NCHAR(5), v5 VARCHAR(5), v8 VARCHAR(8));
+GO
+
+INSERT INTO babel7411_cv_t VALUES (1, 'abcde', N'abcde', 'abcde', 'abcdefgh'), (2, NULL, NULL, 'xy', 'abcdefgh');
+GO
+
+CREATE VIEW babel7411_cv_v AS
+SELECT id, ISNULL(c5, '') AS i1, ISNULL(n5, N'') AS i2, ISNULL(c5, v5) AS i3, ISNULL(n5, 'x') AS i4,
+       ISNULL(c5, v8) AS i5
+FROM babel7411_cv_t;
+GO
+
+SELECT i1, i2, i3, i4, i5 FROM babel7411_cv_v ORDER BY id;
+GO
+
+SELECT id, '[' + i1 + ']', '[' + i2 + ']', '[' + i3 + ']', '[' + i4 + ']', '[' + i5 + ']' FROM babel7411_cv_v ORDER BY id;
+GO
+
+SELECT c.name, t.name AS type, c.max_length
+FROM sys.columns c JOIN sys.types t ON c.user_type_id = t.user_type_id
+WHERE c.object_id = OBJECT_ID('babel7411_cv_v') AND c.name <> 'id' ORDER BY c.column_id;
+GO
+
+DROP VIEW babel7411_cv_v;
+GO
+
+DROP TABLE babel7411_cv_t;
+GO
+
 -- DATETIME2 and TIME arguments with the default precision give the default precision
 CREATE TABLE babel7411_dt_src (dt7 DATETIME2(7), dt2 DATETIME2(2), tm7 TIME(7), tm2 TIME(2));
 GO

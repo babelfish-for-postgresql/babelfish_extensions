@@ -175,11 +175,3 @@ GO
 
 EXEC babel_7411_p2;
 GO
-
--- the CHAR and NCHAR columns of an ISNULL view created before the upgrade are
--- returned with the length the view had
-SELECT i1, i2, i3, i4 FROM babel_7411_v4;
-GO
-
-SELECT '[' + i1 + ']', '[' + i2 + ']', '[' + i3 + ']', '[' + i4 + ']' FROM babel_7411_v4;
-GO

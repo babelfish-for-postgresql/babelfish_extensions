@@ -488,7 +488,8 @@ BABEL_4330
 kill
 set_tran_isolvl
 BABEL-4217
-Test_ISNULL
+Test_ISNULL-before-18_8
+BABEL-7411-before-18_8
 BABEL-4270
 BABEL-4410
 BABEL-4231-before-18_6

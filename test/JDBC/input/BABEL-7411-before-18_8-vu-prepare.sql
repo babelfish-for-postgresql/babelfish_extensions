@@ -229,6 +229,10 @@ GO
 SELECT * INTO babel_7411_t13 FROM babel_7411_v3;
 GO
 
+-- An ISNULL view over CHAR or NCHAR columns created before the upgrade is not
+-- read here: after a major version upgrade or dump/restore it loses its ISNULL
+-- semantics and its result length (BABEL-7436). Such views created with the
+-- fix are covered in BABEL-7411.sql.
 -- string literal arguments take their own length
 DECLARE @c5 CHAR(5) = NULL, @v3 VARCHAR(3) = NULL, @c3 CHAR(3) = 'ab', @vmax VARCHAR(MAX) = NULL
 SELECT ISNULL(NULL, 'abc') AS c1, COALESCE(NULL, 'abc') AS c2, COALESCE(NULL, NULL, 'abc') AS c3, COALESCE(@c5, 'abcdefgh') AS c4,
@@ -236,17 +240,4 @@ SELECT ISNULL(NULL, 'abc') AS c1, COALESCE(NULL, 'abc') AS c2, COALESCE(NULL, NU
        COALESCE('abc', @vmax) AS c8, ISNULL(@v3, 'Hello') AS c9, COALESCE(NULL, N'abc') AS c10, ISNULL(NULL, N'abc') AS c11,
        COALESCE(@v3, 'ab', 'abcdef') AS c12
 INTO babel_7411_t14;
-GO
-
--- ISNULL over CHAR and NCHAR columns in a view. The first argument has its
--- full length, so every version stores a view that returns the same value.
-CREATE TABLE babel_7411_full (c5 CHAR(5), n5 NCHAR(5), v5 VARCHAR(5));
-GO
-
-INSERT INTO babel_7411_full VALUES ('abcde', N'abcde', 'abcde');
-GO
-
-CREATE VIEW babel_7411_v4 AS
-SELECT ISNULL(c5, '') AS i1, ISNULL(n5, N'') AS i2, ISNULL(c5, v5) AS i3, ISNULL(n5, 'x') AS i4
-FROM babel_7411_full;
 GO

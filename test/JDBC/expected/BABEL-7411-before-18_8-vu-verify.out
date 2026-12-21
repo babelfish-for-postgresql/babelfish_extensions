@@ -331,21 +331,3 @@ nchar#!#varchar#!#binary#!#varchar
 abc            #!#abc#!#FE000000#!#ab 
 ~~END~~
 
-
--- the CHAR and NCHAR columns of an ISNULL view created before the upgrade are
--- returned with the length the view had
-SELECT i1, i2, i3, i4 FROM babel_7411_v4;
-GO
-~~START~~
-char#!#nchar#!#char#!#nchar
-abcde#!#abcde#!#abcde#!#abcde
-~~END~~
-
-
-SELECT '[' + i1 + ']', '[' + i2 + ']', '[' + i3 + ']', '[' + i4 + ']' FROM babel_7411_v4;
-GO
-~~START~~
-varchar#!#nvarchar#!#varchar#!#nvarchar
-[abcde]#!#[abcde]#!#[abcde]#!#[abcde]
-~~END~~
-

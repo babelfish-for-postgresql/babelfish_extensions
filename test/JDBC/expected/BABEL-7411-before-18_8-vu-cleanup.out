@@ -1,9 +1,3 @@
-DROP VIEW babel_7411_v4;
-GO
-
-DROP TABLE babel_7411_full;
-GO
-
 DROP TABLE babel_7411_t14;
 GO
 
