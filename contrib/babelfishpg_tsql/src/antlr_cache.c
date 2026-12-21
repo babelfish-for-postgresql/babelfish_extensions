@@ -1781,7 +1781,6 @@ pltsql_restore_antlr_parse_cache_result(HeapTuple proctup,
 	PLtsql_cached_parse_result *result = NULL;
 	PLtsql_stmt_block *block = NULL;
 	MemoryContext oldcontext = CurrentMemoryContext;
-	MemoryContext restore_cxt = NULL;
 	List	   *datum_list = NIL;
 	bytea	   *cur_settings;
 	bytea	   *stored_settings;
@@ -1875,26 +1874,22 @@ pltsql_restore_antlr_parse_cache_result(HeapTuple proctup,
 
 	/*
 	 * Restore the datums first and check their types, so a miss never
-	 * restores the tree. They go into a small child of the caller's context,
-	 * deleted on a miss; on a hit it lives as long as the caller's context.
+	 * restores the tree. They go into the caller's context, like the tree: a
+	 * context of their own would cost more on every hit than the rare type
+	 * miss leaves behind.
 	 */
 	attr = SysCacheGetAttr(PROCNAMENSPSIGNATURE, bbffunctuple,
 							Anum_bbf_function_ext_antlr_parse_cache_datums, &isnull);
 	if (!isnull)
 	{
-		char	   *datums_text;
+		char	   *datums_text = TextDatumGetCString(attr);
 
-		restore_cxt = AllocSetContextCreate(oldcontext, "PLtsql cached parse datums",
-											ALLOCSET_SMALL_SIZES);
-		MemoryContextSwitchTo(restore_cxt);
-		datums_text = TextDatumGetCString(attr);
 		datum_list = (List *) deserialize_with_error_handling(datums_text,
 															   "datums",
 															   "pltsql_enable_antlr_parse_cache",
 															   "restore",
 															   oldcontext);
 		pfree(datums_text);
-		MemoryContextSwitchTo(oldcontext);
 
 		/*
 		 * Check 3: a declared type that was dropped (or dropped and created
@@ -1947,8 +1942,6 @@ pltsql_restore_antlr_parse_cache_result(HeapTuple proctup,
 	return result;
 
 cleanup:
-	if (restore_cxt != NULL)
-		MemoryContextDelete(restore_cxt);
 	if (HeapTupleIsValid(bbffunctuple))
 		heap_freetuple(bbffunctuple);
 	return NULL;
