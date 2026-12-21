@@ -1198,7 +1198,7 @@ typedef struct PLtsql_stmt_grantdb
 	PLtsql_stmt_type cmd_type;
 	int			lineno;
 	bool		is_grant;
-	List	   *grantees;		/* list of users */
+	List	   *grantees;		/* list of user name String nodes */
 } PLtsql_stmt_grantdb;
 
 /*
@@ -1253,7 +1253,7 @@ typedef struct PLtsql_stmt_grantschema
 	int			lineno;
 	bool		is_grant;
 	int		privileges;
-	List		*grantees;		/* list of users */
+	List		*grantees;		/* list of user name String nodes */
 	bool 		with_grant_option;
 	char		*schema_name;	/* schema name */
 } PLtsql_stmt_grantschema;
