@@ -15,7 +15,6 @@
 #include "miscadmin.h"
 #include "catalog/pg_authid.h"
 #include "catalog/pg_cast.h"
-#include "catalog/pg_collation.h"
 #include "catalog/pg_type.h"
 #include "catalog/pg_proc.h"
 #include "catalog/pg_namespace.h"
@@ -1260,43 +1259,6 @@ is_namespace_sys_or_pg_catalog(Oid nspoid)
 		return true;
 
 	return false;
-}
-
-/*
- * True if the type (cacheid TYPEOID) or collation (COLLOID) with this OID
- * exists. Also sets its namespace in *nspid and its name in *name, for each
- * one that is not NULL, so a caller that only checks existence passes NULL
- * for both. The routine and batch parse caches use it to check cached
- * datums, each with its own rule.
- */
-bool
-lookup_type_or_collation(int cacheid, Oid oid, Oid *nspid, NameData *name)
-{
-	HeapTuple	tp;
-	Oid			nsp;
-	const char *nm;
-
-	Assert(cacheid == TYPEOID || cacheid == COLLOID);
-	tp = SearchSysCache1(cacheid, ObjectIdGetDatum(oid));
-	if (!HeapTupleIsValid(tp))
-		return false;
-	if (cacheid == TYPEOID)
-	{
-		nsp = ((Form_pg_type) GETSTRUCT(tp))->typnamespace;
-		nm = NameStr(((Form_pg_type) GETSTRUCT(tp))->typname);
-	}
-	else
-	{
-		nsp = ((Form_pg_collation) GETSTRUCT(tp))->collnamespace;
-		nm = NameStr(((Form_pg_collation) GETSTRUCT(tp))->collname);
-	}
-	if (nspid != NULL)
-		*nspid = nsp;
-	if (name != NULL)
-		namestrcpy(name, nm);
-	ReleaseSysCache(tp);
-
-	return true;
 }
 
 /* 

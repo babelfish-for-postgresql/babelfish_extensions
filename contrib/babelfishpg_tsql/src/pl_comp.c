@@ -54,6 +54,7 @@
 #include "multidb.h"
 #include "collation.h"
 #include "antlr_batch_parse_cache.h"
+#include "antlr_parse_cache.h"
 
 /* ----------
  * Our own local and global variables

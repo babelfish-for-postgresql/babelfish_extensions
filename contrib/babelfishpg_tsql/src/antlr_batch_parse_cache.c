@@ -40,6 +40,7 @@
 #include "guc.h"
 #include "session.h"
 #include "antlr_batch_parse_cache.h"
+#include "antlr_parse_cache.h"
 #include "babelfish_version.h"
 #include "pltsql_node/pltsql_serialize.h"
 

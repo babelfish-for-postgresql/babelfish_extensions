@@ -57,6 +57,7 @@ OBJS += src/guc.o
 OBJS += src/catalog.o
 OBJS += src/planner_support.o
 OBJS += src/antlr_batch_parse_cache.o
+OBJS += src/antlr_parse_cache.o
 OBJS += src/pltsql_identifier_mapping.o
 OBJS += src/schemacmds.o
 OBJS += src/hooks.o
