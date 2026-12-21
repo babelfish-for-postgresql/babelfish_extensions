@@ -567,8 +567,7 @@ GO
 EXEC sp_rename 'sprn6257_nosuch', 'sprn6257_x', 'OBJECT';
 GO
 
--- the new name is in use on the same table, or for a PK (its index takes the
--- name too) by a table
+-- a new name in use on the same table gives 15335
 EXEC sp_rename 'sprn6257_ck', 'sprn6257_uq', 'OBJECT';
 GO
 
@@ -583,6 +582,7 @@ END CATCH
 ROLLBACK;
 GO
 
+-- a PK or UQ renamed to a table's name gives 2714: its index takes the name too
 EXEC sp_rename 'sprn6257_pk', 'sprn6257_f', 'OBJECT';
 GO
 

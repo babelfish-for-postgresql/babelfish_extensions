@@ -128,7 +128,7 @@ static void rename_fk_partition_copies(Oid parent_conoid, const char *old_connam
 static bool rename_caller_sees_relation(Oid relid, Oid nspoid);
 static void check_rename_permission_all(List *matches, Oid nspoid,
 										const char *objtype);
-static void report_rename_not_found(const char *objtype);
+pg_noreturn static void report_rename_not_found(const char *objtype);
 static bool index_name_in_use_on_table(Oid relid, Oid skip_indexoid,
 									   const char *new_name);
 static void reset_original_index_name(char *idxname, char *schemaname);
