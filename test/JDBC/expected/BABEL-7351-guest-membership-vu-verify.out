@@ -69,8 +69,9 @@ tempdb_guest#!#tempdb_guest
 ~~END~~
 
 
--- No login has CREATE on any guest schema. A direct grant to a login on the
--- old version path is removed by the upgrade; a fresh install never had one.
+-- No login has CREATE on any guest schema. On the old version path the
+-- upgrade removes direct grants to logins, including the one recorded under
+-- a login as grantor; a fresh install never had one.
 SELECT n.nspname, g.rolname AS grantee
 FROM sys.babelfish_namespace_ext ext
 JOIN pg_catalog.pg_namespace n ON n.nspname::pg_catalog.text COLLATE "C" = ext.nspname::pg_catalog.text COLLATE "C"

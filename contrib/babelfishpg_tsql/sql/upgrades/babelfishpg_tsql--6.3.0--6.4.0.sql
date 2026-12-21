@@ -1950,26 +1950,93 @@ $$;
 -- acting as the schema owner through guest membership. Remove it. Grants to
 -- roles are kept; re-grant to a role if needed. Superusers and rds_superuser
 -- members (the cluster administrator) keep theirs.
+-- Entries recorded under another grantor (a login that held the grant option
+-- through guest membership) are revoked as that grantor. REVOKE ... GRANTED BY
+-- must name the current user, so the block switches to the grantor for that
+-- revoke. The grantor acts through its own entry only when it holds the grant
+-- option directly; otherwise it is given the option for the revoke and its
+-- previous state is restored afterwards. Entries are read again before each
+-- revoke, and the scan repeats until a pass removes nothing.
 DO $$
 DECLARE
     r RECORD;
+    removed integer;
+    pass integer := 0;
+    prev_role text := pg_catalog.current_setting('role');
+    had_option boolean;
+    had_create boolean;
 BEGIN
-    FOR r IN
-        SELECT DISTINCT n.nspname AS schema_name, g.rolname AS grantee
-        FROM sys.babelfish_namespace_ext ext
-        JOIN pg_catalog.pg_namespace n
-          ON n.nspname::pg_catalog.text COLLATE "C" = ext.nspname::pg_catalog.text COLLATE "C"
-        CROSS JOIN LATERAL pg_catalog.aclexplode(n.nspacl) a
-        JOIN pg_catalog.pg_roles g ON g.oid = a.grantee
-        JOIN sys.babelfish_authid_login_ext l
-          ON l.rolname::pg_catalog.text COLLATE "C" = g.rolname::pg_catalog.text COLLATE "C"
-        LEFT JOIN pg_catalog.pg_roles rs ON rs.rolname = 'rds_superuser'
-        WHERE ext.orig_name::pg_catalog.text COLLATE "C" = 'guest'
-          AND a.privilege_type = 'CREATE'
-          AND NOT g.rolsuper
-          AND NOT (rs.oid IS NOT NULL AND pg_catalog.pg_has_role(g.oid, rs.oid, 'MEMBER'))
     LOOP
-        EXECUTE pg_catalog.format('REVOKE CREATE ON SCHEMA %I FROM %I CASCADE', r.schema_name, r.grantee);
+        pass := pass + 1;
+        removed := 0;
+        FOR r IN
+            SELECT DISTINCT n.nspname AS schema_name, g.rolname AS grantee, gr.rolname AS grantor,
+                            (a.grantor = n.nspowner) AS by_owner
+            FROM sys.babelfish_namespace_ext ext
+            JOIN pg_catalog.pg_namespace n
+              ON n.nspname::pg_catalog.text COLLATE "C" = ext.nspname::pg_catalog.text COLLATE "C"
+            CROSS JOIN LATERAL pg_catalog.aclexplode(n.nspacl) a
+            JOIN pg_catalog.pg_roles g ON g.oid = a.grantee
+            JOIN pg_catalog.pg_roles gr ON gr.oid = a.grantor
+            JOIN sys.babelfish_authid_login_ext l
+              ON l.rolname::pg_catalog.text COLLATE "C" = g.rolname::pg_catalog.text COLLATE "C"
+            LEFT JOIN pg_catalog.pg_roles rs ON rs.rolname = 'rds_superuser'
+            WHERE ext.orig_name::pg_catalog.text COLLATE "C" = 'guest'
+              AND a.privilege_type = 'CREATE'
+              AND NOT g.rolsuper
+              AND NOT (rs.oid IS NOT NULL AND pg_catalog.pg_has_role(g.oid, rs.oid, 'MEMBER'))
+            ORDER BY 4, 1, 2, 3
+        LOOP
+            -- An earlier revoke may already have removed this entry
+            PERFORM 1
+            FROM pg_catalog.pg_namespace n
+            CROSS JOIN LATERAL pg_catalog.aclexplode(n.nspacl) a
+            WHERE n.nspname = r.schema_name
+              AND a.grantee = (SELECT oid FROM pg_catalog.pg_roles WHERE rolname = r.grantee)
+              AND a.grantor = (SELECT oid FROM pg_catalog.pg_roles WHERE rolname = r.grantor)
+              AND a.privilege_type = 'CREATE';
+            CONTINUE WHEN NOT FOUND;
+
+            IF r.by_owner THEN
+                EXECUTE pg_catalog.format('REVOKE CREATE ON SCHEMA %I FROM %I CASCADE',
+                                          r.schema_name, r.grantee);
+            ELSE
+                SELECT bool_or(a.is_grantable), count(*) > 0
+                  INTO had_option, had_create
+                FROM pg_catalog.pg_namespace n
+                CROSS JOIN LATERAL pg_catalog.aclexplode(n.nspacl) a
+                WHERE n.nspname = r.schema_name
+                  AND a.grantee = (SELECT oid FROM pg_catalog.pg_roles WHERE rolname = r.grantor)
+                  AND a.privilege_type = 'CREATE';
+                had_option := COALESCE(had_option, false);
+
+                IF NOT had_option THEN
+                    EXECUTE pg_catalog.format('GRANT CREATE ON SCHEMA %I TO %I WITH GRANT OPTION',
+                                              r.schema_name, r.grantor);
+                END IF;
+
+                EXECUTE pg_catalog.format('SET LOCAL ROLE %I', r.grantor);
+                EXECUTE pg_catalog.format('REVOKE CREATE ON SCHEMA %I FROM %I GRANTED BY %I CASCADE',
+                                          r.schema_name, r.grantee, r.grantor);
+                IF prev_role = 'none' THEN
+                    SET LOCAL ROLE NONE;
+                ELSE
+                    EXECUTE pg_catalog.format('SET LOCAL ROLE %I', prev_role);
+                END IF;
+
+                IF NOT had_option THEN
+                    IF had_create THEN
+                        EXECUTE pg_catalog.format('REVOKE GRANT OPTION FOR CREATE ON SCHEMA %I FROM %I',
+                                                  r.schema_name, r.grantor);
+                    ELSE
+                        EXECUTE pg_catalog.format('REVOKE CREATE ON SCHEMA %I FROM %I',
+                                                  r.schema_name, r.grantor);
+                    END IF;
+                END IF;
+            END IF;
+            removed := removed + 1;
+        END LOOP;
+        EXIT WHEN removed = 0 OR pass >= 5;
     END LOOP;
 END
 $$;
