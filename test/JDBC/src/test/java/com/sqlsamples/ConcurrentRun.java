@@ -20,6 +20,7 @@ import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
@@ -36,6 +37,8 @@ import static java.nio.file.StandardOpenOption.CREATE;
  *  - queue: concurrentWorkers children claim units from one ConcurrentQueue file,
  *    with DdlLock on when concurrentDdlLock is set;
  *  - serial and last: one child each, a static schedule.
+ * With concurrentPoison (default) poison() creates objects with the prefix concurrent_poison_
+ * before the queue phase and unpoison() drops them after it, before the serial phase.
  * Every phase runs in a child JVM, the static ones too: the runner keeps its run
  * state in static fields and an 08S01 error calls System.exit, so a child keeps
  * that away from the merged results here, for about one JVM start per phase.
@@ -151,6 +154,8 @@ final class ConcurrentRun {
     final List<String> missing = new ArrayList<>();
     final List<Child> children = new ArrayList<>();
     String invalid = null;
+    volatile List<String> poisonLeftover = Collections.emptyList();   // what unpoison() could not remove
+    volatile int poisonFailed = 0;   // how many statements of poison() failed
     ConcurrentPlan plan;
     final File dir;
     final Logger log;
@@ -159,6 +164,8 @@ final class ConcurrentRun {
     final AtomicInteger failsInRow = new AtomicInteger();
     volatile String lastError = null;
     volatile String phase = null;
+    boolean poisoned = false;
+    Connection poisonSession;
 
     ConcurrentRun(String runDir, Logger log) {
         this.dir = new File(runDir, "concurrent").getAbsoluteFile();
@@ -246,7 +253,10 @@ final class ConcurrentRun {
         }
 
         // no child outlives this JVM: on System.exit, SIGTERM or SIGINT, and on any exception here
-        Thread hook = new Thread(this::killAll, "concurrent-kill");
+        Thread hook = new Thread(() -> {
+            killAll();
+            unpoison(HOOK_UNPOISON_MS);
+        }, "concurrent-kill");
         Runtime.getRuntime().addShutdownHook(hook);
         try {
             phases(procs);
@@ -285,14 +295,18 @@ final class ConcurrentRun {
                 log.info("Concurrent run: phase " + ph + ": " + plan.phases.get(ph).size() + " units, " + plan.phaseFiles(ph) + " files");
                 long t0 = System.currentTimeMillis();
                 phase = ph;
+                boolean q = ph.equals("queue");
+                if (q && concurrentPoison) poison();
                 List<Child> cs = runPhase(ph, procs);
                 phase = null;
-                log.info(String.format("Concurrent run: phase %s done in %.1fs", ph, (System.currentTimeMillis() - t0) / 1000.0));
                 if (invalid == null) invalid = afterPhase(ph, cs, started);   // else it timed out
+                if (q) unpoison();   // after afterPhase: it sets `down`, which skips the drop; before the next phase
+                log.info(String.format("Concurrent run: phase %s done in %.1fs", ph, (System.currentTimeMillis() - t0) / 1000.0));
                 if (invalid != null) return;
             }
         } finally {
             health.interrupt();
+            unpoison();   // after an abort in the queue phase; does nothing when not poisoned
         }
     }
 
@@ -563,6 +577,312 @@ final class ConcurrentRun {
         }
     }
 
+    // ---- poison ------------------------------------------------------------
+    //
+    // Before the queue phase poison() creates objects that a test sees only when it lists server-wide or
+    // database-wide state without filtering to its own names (logins, databases, users, roles, schemas, objects,
+    // sessions): such a test fails on every concurrent run instead of flaking. unpoison() drops them after the
+    // queue phase, so the serial and last phases see a clean server. Both run between phases, when no runner JVM
+    // is running, so the principal and database DDL needs no DdlLock. Every name has the prefix concurrent_poison_,
+    // which no test uses. Not poisoned: server-wide settings (sp_configure, GUCs), which change the output of
+    // correct tests, and what Babelfish lacks (ALTER DATABASE SET options, CREATE SYNONYM, a non-default database
+    // collation). The only settings that differ are those of the poison logins (disabled, default database).
+    // In isSingleDbMode there is no poison database (it would take the one user database that tests may create) and
+    // no DEFAULT_DATABASE option; the objects are made in master only. shortcut: that mode was not run concurrently;
+    // a failed statement is logged as a warning and the poison is then incomplete.
+
+    // T-SQL, run in master
+    static final String[] POISON_SERVER = {
+        "CREATE LOGIN concurrent_poison_login1 WITH PASSWORD = 'Cp0ison_pw_1'",
+        "CREATE DATABASE concurrent_poison_db",
+        "CREATE LOGIN concurrent_poison_login2 WITH PASSWORD = 'Cp0ison_pw_2', DEFAULT_DATABASE = concurrent_poison_db",
+        "ALTER LOGIN concurrent_poison_login2 DISABLE",
+        "ALTER SERVER ROLE dbcreator ADD MEMBER concurrent_poison_login1",
+        "ALTER SERVER ROLE securityadmin ADD MEMBER concurrent_poison_login2",
+    };
+    // T-SQL, run in master and in concurrent_poison_db
+    static final String[] POISON_DB = {
+        "CREATE USER concurrent_poison_user1 FOR LOGIN concurrent_poison_login1",
+        "CREATE USER concurrent_poison_user2 FOR LOGIN concurrent_poison_login2",
+        "CREATE ROLE concurrent_poison_role",
+        "ALTER ROLE concurrent_poison_role ADD MEMBER concurrent_poison_user1",
+        "CREATE SCHEMA concurrent_poison_schema",
+    };
+    // T-SQL, run in master and in concurrent_poison_db, once for dbo and once for concurrent_poison_schema ({S})
+    static final String[] POISON_OBJECTS = {
+        "CREATE TABLE {S}.concurrent_poison_t (concurrent_poison_c1 int PRIMARY KEY, concurrent_poison_c2 varchar(20), "
+            + "concurrent_poison_c3 datetime2 DEFAULT getdate(), concurrent_poison_c4 decimal(10,2) CHECK (concurrent_poison_c4 > 0))",
+        "CREATE VIEW {S}.concurrent_poison_v AS SELECT concurrent_poison_c1, concurrent_poison_c2 FROM {S}.concurrent_poison_t",
+        "CREATE PROCEDURE {S}.concurrent_poison_p @a int AS SELECT @a",
+        "CREATE FUNCTION {S}.concurrent_poison_f (@a int) RETURNS int AS BEGIN RETURN @a END",
+        "CREATE TYPE {S}.concurrent_poison_ty FROM varchar(10)",
+        "CREATE TYPE {S}.concurrent_poison_tt AS TABLE (concurrent_poison_c1 int)",
+        "CREATE SEQUENCE {S}.concurrent_poison_s START WITH 1",
+        "CREATE TRIGGER {S}.concurrent_poison_trg ON {S}.concurrent_poison_t AFTER INSERT AS SET NOCOUNT ON",
+        "EXEC sp_addextendedproperty @name = N'concurrent_poison_prop', @value = N'x', @level0type = N'Schema', "
+            + "@level0name = N'{S}', @level1type = N'Table', @level1name = N'concurrent_poison_t'",
+    };
+    // PostgreSQL side, over the psql port
+    static final String[] POISON_PG = {
+        "CREATE ROLE concurrent_poison_pg_role",
+        "CREATE SCHEMA concurrent_poison_pg_schema",
+    };
+
+    // the counterparts, in the order they run; a statement for something that is not there fails and is ignored
+    static final String[] CLEAN_OBJECTS = {
+        "DROP TRIGGER IF EXISTS {S}.concurrent_poison_trg",
+        "DROP VIEW IF EXISTS {S}.concurrent_poison_v",
+        "DROP PROCEDURE IF EXISTS {S}.concurrent_poison_p",
+        "DROP FUNCTION IF EXISTS {S}.concurrent_poison_f",
+        "DROP TABLE IF EXISTS {S}.concurrent_poison_t",
+        "DROP TYPE IF EXISTS {S}.concurrent_poison_ty",
+        "DROP TYPE IF EXISTS {S}.concurrent_poison_tt",
+        "DROP SEQUENCE IF EXISTS {S}.concurrent_poison_s",
+    };
+    static final String[] CLEAN_DB = {
+        "ALTER ROLE concurrent_poison_role DROP MEMBER concurrent_poison_user1",
+        "DROP ROLE IF EXISTS concurrent_poison_role",
+        "DROP SCHEMA IF EXISTS concurrent_poison_schema",
+        "DROP USER IF EXISTS concurrent_poison_user1",
+        "DROP USER IF EXISTS concurrent_poison_user2",
+    };
+    // in master, after the objects of master: the database goes with everything in it
+    static final String[] CLEAN_SERVER = {
+        "DROP DATABASE IF EXISTS concurrent_poison_db",
+        "ALTER SERVER ROLE dbcreator DROP MEMBER concurrent_poison_login1",
+        "ALTER SERVER ROLE securityadmin DROP MEMBER concurrent_poison_login2",
+        "DROP LOGIN concurrent_poison_login1",
+        "DROP LOGIN concurrent_poison_login2",
+    };
+    static final String[] CLEAN_PG = {
+        "DROP SCHEMA IF EXISTS concurrent_poison_pg_schema",
+        "DROP ROLE IF EXISTS concurrent_poison_pg_role",
+    };
+
+    // what unpoison() checks, as {catalog, column} pairs; none may have a name with the prefix
+    static final String[][] LEFT_TSQL = {{"sys.databases", "name"}, {"sys.server_principals", "name"},
+        {"sys.dm_exec_sessions", "login_name"}, {"sys.database_principals", "name"}, {"sys.schemas", "name"},
+        {"sys.all_objects", "name"}, {"sys.extended_properties", "name"}};
+    static final String[][] LEFT_PG = {{"pg_roles", "rolname"}, {"pg_namespace", "nspname"}, {"pg_class", "relname"},
+        {"pg_proc", "proname"}, {"pg_type", "typname"}, {"pg_stat_activity", "usename"}};
+
+    static final String POISON_PREFIX = "concurrent_poison_";
+    static final String POISON_DATABASE = POISON_PREFIX + "db";
+    static final String POISON_CHECK = "concurrent poison objects";   // the failed entry when unpoison() leaves objects
+    static final String POISON_INCOMPLETE = "concurrent poison incomplete";   // the failed entry when poison() has failed statements
+    static final long HOOK_UNPOISON_MS = 60_000;   // the time bound of unpoison() in the shutdown hook
+
+    /*
+     * The failure message for a test file in the queue phase whose output shows poison objects (a name with
+     * POISON_PREFIX, any case), or null when it shows none. The runner fails the file even when its diff is empty.
+     */
+    static String poisonFailure(String file, File outputFile) throws IOException {
+        return poisonFailure(file, new String(Files.readAllBytes(outputFile.toPath()), StandardCharsets.ISO_8859_1));   // reads every byte
+    }
+
+    static String poisonFailure(String file, String output) {
+        Matcher m = Pattern.compile(Pattern.quote(POISON_PREFIX) + "\\w*", Pattern.CASE_INSENSITIVE).matcher(output);
+        Set<String> names = new LinkedHashSet<>();
+        while (m.find()) names.add(m.group().toLowerCase());
+        if (names.isEmpty()) return null;
+        List<String> shown = new ArrayList<>(names).subList(0, Math.min(names.size(), 5));
+        return file + ": output shows poison objects (" + String.join(", ", shown) + (names.size() > 5 ? ", ..." : "")
+                + "): the test reads server-wide or database-wide state; filter to its own names or list it as non_concurrent in concurrent_schedule";
+    }
+
+    static String tsqlUrl(String db, String user, String password) {
+        return createSQLServerConnectionString(properties.getProperty("URL"), properties.getProperty("tsql_port"), db, user, password);
+    }
+
+    static String tsqlUrl(String db) {
+        return tsqlUrl(db, properties.getProperty("user"), properties.getProperty("password"));
+    }
+
+    /* POISON_SERVER; without the poison database and the login option that names it in isSingleDbMode. */
+    static List<String> serverCreate(boolean singleDb) {
+        List<String> out = new ArrayList<>();
+        for (String st : POISON_SERVER) {
+            if (singleDb) {
+                if (st.equals("CREATE DATABASE " + POISON_DATABASE)) continue;
+                st = st.replace(", DEFAULT_DATABASE = " + POISON_DATABASE, "");
+            }
+            out.add(st);
+        }
+        return out;
+    }
+
+    /* The databases the poison objects go in. */
+    static String[] poisonDatabases() {
+        return isSingleDbMode ? new String[] {"master"} : new String[] {"master", POISON_DATABASE};
+    }
+
+    /* The statements once for dbo and once for concurrent_poison_schema. */
+    static List<String> perSchema(String[] templates) {
+        List<String> out = new ArrayList<>();
+        for (String s : new String[] {"dbo", "concurrent_poison_schema"})
+            for (String t : templates) out.add(t.replace("{S}", s));
+        return out;
+    }
+
+    static List<String> dbCreate() {
+        List<String> out = new ArrayList<>(Arrays.asList(POISON_DB));
+        out.addAll(perSchema(POISON_OBJECTS));
+        return out;
+    }
+
+    static List<String> dbClean() {
+        List<String> out = perSchema(CLEAN_OBJECTS);
+        out.addAll(Arrays.asList(CLEAN_DB));
+        return out;
+    }
+
+    /* Runs the statements one after the other on one connection; returns "statement: error" for each that failed, throws nothing. */
+    static List<String> exec(String url, List<String> statements) {
+        return exec(url, statements, Long.MAX_VALUE);
+    }
+
+    /* As above; no statement starts after deadline (epoch ms), and one that is running gets at most the time left. */
+    static List<String> exec(String url, List<String> statements, long deadline) {
+        List<String> failed = new ArrayList<>();
+        if (System.currentTimeMillis() >= deadline) {
+            failed.add("time bound reached: " + statements.size() + " statement(s) not run");
+            return failed;
+        }
+        try (Connection c = open(url); Statement s = c.createStatement()) {
+            for (int i = 0; i < statements.size(); i++) {
+                long left = deadline - System.currentTimeMillis();
+                if (left <= 0) {
+                    failed.add("time bound reached: " + (statements.size() - i) + " statement(s) not run");
+                    break;
+                }
+                try {
+                    s.setQueryTimeout((int) Math.max(1, Math.min(60, left / 1000)));
+                    s.execute(statements.get(i));
+                } catch (SQLException e) {
+                    failed.add(statements.get(i) + ": " + e.getMessage());
+                }
+            }
+        } catch (SQLException e) {
+            failed.add("connect: " + e.getMessage());
+        }
+        return failed;
+    }
+
+    /* What is left of the poison: "<n> x <catalog>" per catalog with a name that has the prefix, or why a catalog cannot be read. */
+    static List<String> poisonLeft() {
+        List<String> out = new ArrayList<>();
+        for (int pg = 0; pg < 2; pg++) {
+            String[][] cats = pg == 0 ? LEFT_TSQL : LEFT_PG;
+            try (Connection c = open(pg == 0 ? tsqlUrl("master") : pgUrl()); Statement s = c.createStatement()) {
+                s.setQueryTimeout(30);
+                for (String[] cat : cats) {
+                    String like = pg == 0 ? "like 'concurrent[_]poison[_]%'" : "like '%concurrent!_poison!_%' escape '!'";
+                    try (ResultSet r = s.executeQuery("select count(*) from " + cat[0] + " where " + cat[1] + " " + like)) {
+                        if (r.next() && r.getInt(1) > 0) out.add(r.getInt(1) + " x " + cat[0]);
+                    } catch (SQLException e) {
+                        out.add("cannot read " + cat[0] + ": " + e.getMessage());
+                    }
+                }
+            } catch (SQLException e) {
+                out.add("cannot connect: " + e.getMessage());
+            }
+        }
+        return out;
+    }
+
+    /* Drops what poison() makes, ignoring what is not there; the errors are returned. */
+    List<String> poisonDrop(long deadline) {
+        try {
+            if (poisonSession != null) poisonSession.close();   // before its login goes
+        } catch (SQLException e) {
+            // closed anyway
+        }
+        poisonSession = null;
+        List<String> failed = exec(tsqlUrl("master"), dbClean(), deadline);
+        failed.addAll(exec(tsqlUrl("master"), Arrays.asList(CLEAN_SERVER), deadline));
+        failed.addAll(exec(pgUrl(), Arrays.asList(CLEAN_PG), deadline));
+        return failed;
+    }
+
+    /* Creates the poison objects (listed above) and opens a session of a poison login that holds a temp table. */
+    void poison() {
+        long t0 = System.currentTimeMillis();
+        List<String> old = poisonLeft();
+        if (!old.isEmpty()) {
+            log.warn("Concurrent run: poison: objects of an earlier run are left, dropping them: " + old);
+            poisonDrop(Long.MAX_VALUE);
+        }
+        poisoned = true;
+        List<String> failed = exec(tsqlUrl("master"), serverCreate(isSingleDbMode));
+        for (String db : poisonDatabases()) failed.addAll(exec(tsqlUrl(db), dbCreate()));
+        failed.addAll(exec(pgUrl(), Arrays.asList(POISON_PG)));
+        try {
+            poisonSession = open(tsqlUrl("master", "concurrent_poison_login1", "Cp0ison_pw_1"));
+            try (Statement s = poisonSession.createStatement()) {
+                s.execute("CREATE TABLE #concurrent_poison_t (concurrent_poison_c1 int)");
+            }
+        } catch (SQLException e) {
+            failed.add("session of concurrent_poison_login1: " + e.getMessage());
+        }
+        int n = serverCreate(isSingleDbMode).size() + poisonDatabases().length * dbCreate().size() + POISON_PG.length + 2;
+        log.info("Concurrent run: poison: " + (n - failed.size()) + " of " + n + " statements done in "
+                + (System.currentTimeMillis() - t0) + " ms (2 logins, " + poisonDatabases().length + " database(s) with objects, "
+                + "a PostgreSQL role and schema, 1 open session)");
+        if (!failed.isEmpty()) {
+            poisonFailed = failed.size();
+            log.warn("Concurrent run: poison: " + failed.size() + " statement(s) failed, so the poison is incomplete and counted as "
+                    + "a failed test (" + POISON_INCOMPLETE + "): " + failed);
+        }
+    }
+
+    /*
+     * Drops the poison and checks that none is left: a leftover would change the serial phase, so it counts as
+     * a failed test (POISON_CHECK, see collect()) and does not replace any other reason the run fails.
+     * Safe after a poison() that stopped halfway, and does nothing when there is no poison.
+     * synchronized: the shutdown hook calls it too (best effort when the run is stopped).
+     */
+    void unpoison() {
+        unpoison(Long.MAX_VALUE);
+    }
+
+    /* As above; no statement starts more than budgetMs after the call, so the shutdown hook cannot hang on a slow engine. */
+    synchronized void unpoison(long budgetMs) {
+        if (!poisoned) return;
+        poisoned = false;
+        if (down) {
+            log.warn("Concurrent run: unpoison: the engine is down, the poison objects are not dropped");
+            return;
+        }
+        long t0 = System.currentTimeMillis();
+        long deadline = budgetMs == Long.MAX_VALUE ? Long.MAX_VALUE : t0 + budgetMs;
+        List<String> failed = poisonDrop(deadline);
+        if (System.currentTimeMillis() >= deadline) {
+            log.warn("Concurrent run: unpoison: the time bound of " + budgetMs + " ms is reached, what is left is not checked: " + failed);
+            return;
+        }
+        List<String> left = poisonLeft();
+        // a closed session's backend ends a moment later
+        for (int i = 0; i < 10 && System.currentTimeMillis() < deadline && !left.isEmpty()
+                && left.stream().noneMatch(x -> x.startsWith("cannot")); i++) {
+            try {
+                Thread.sleep(500);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                break;
+            }
+            left = poisonLeft();
+        }
+        // the engine cannot be reached: afterPhase reports that, not a leftover
+        boolean unreachable = left.removeIf(x -> x.startsWith("cannot connect"));
+        if (unreachable) log.warn("Concurrent run: unpoison: the engine cannot be reached, so what is left is not known");
+        log.info("Concurrent run: unpoison: " + (left.isEmpty() ? "nothing left" : "LEFT: " + left) + " after " + (System.currentTimeMillis() - t0)
+                + " ms; " + failed.size() + " statement(s) failed (ignored)");
+        if (!left.isEmpty()) {
+            log.warn("Concurrent run: unpoison: failed statements: " + failed);
+            poisonLeftover = left;
+        }
+    }
+
     // ---- results -----------------------------------------------------------
 
     static List<String> lines(File f) {
@@ -602,6 +922,16 @@ final class ConcurrentRun {
             }
         }
         for (Deque<Result> d : new TreeMap<>(got).values()) results.addAll(d);   // names not in the plan
+        if (!poisonLeftover.isEmpty()) {
+            log.error("Concurrent run: poison objects left after the queue phase, counted as a failed test (" + POISON_CHECK + "): "
+                    + poisonLeftover);
+            results.add(new Result(POISON_CHECK, false, 0, defaultSLA));
+        }
+        if (poisonFailed > 0) {
+            String name = POISON_INCOMPLETE + " (" + poisonFailed + " statement(s) failed)";
+            log.error("Concurrent run: " + name + ", counted as a failed test: the poison is not complete, see the warning of poison()");
+            results.add(new Result(name, false, 0, defaultSLA));
+        }
         if (!missing.isEmpty())
             log.error("Concurrent run: " + missing.size() + " planned file(s) have no result (runner JVM ended or phase skipped), "
                     + "counted as failed; see console_summary.log in the child directories of " + dir + ": "
