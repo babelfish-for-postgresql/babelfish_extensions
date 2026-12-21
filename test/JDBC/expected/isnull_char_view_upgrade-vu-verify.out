@@ -1,0 +1,16 @@
+-- after the upgrade
+SELECT i1, i2, i3, i4 FROM isnull_char_view_upgrade_v;
+GO
+~~START~~
+char#!#nchar#!#char#!#nchar
+abcde#!#abcde#!#abcde#!#abcde
+~~END~~
+
+
+SELECT '[' + i1 + ']', '[' + i2 + ']', '[' + i3 + ']', '[' + i4 + ']' FROM isnull_char_view_upgrade_v;
+GO
+~~START~~
+varchar#!#nvarchar#!#varchar#!#nvarchar
+[abcde]#!#[abcde]#!#[abcde]#!#[abcde]
+~~END~~
+

@@ -490,6 +490,7 @@ kill
 set_tran_isolvl
 BABEL-4217
 Test_ISNULL
+isnull_char_view_upgrade
 BABEL-4270
 BABEL-4410
 BABEL-4231-before-18_6
