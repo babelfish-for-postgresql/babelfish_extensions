@@ -670,6 +670,9 @@ final class ConcurrentRun {
     static final String POISON_DATABASE = POISON_PREFIX + "db";
     static final String POISON_CHECK = "concurrent poison objects";   // the failed entry when unpoison() leaves objects
     static final String POISON_INCOMPLETE = "concurrent poison incomplete";   // the failed entry when poison() has failed statements
+    static final long POISON_LOGIN_WAIT_MS = 10_000;   // how long poisonDrop() waits for a closed session's backend, and retries DROP LOGIN
+    static final long POISON_POLL_MS = 250;
+    static final String LOGIN_IN_USE = "currently logged in";   // the error of DROP LOGIN while a backend of the login is left
     static final long HOOK_UNPOISON_MS = 60_000;   // the time bound of unpoison() in the shutdown hook
 
     /*
@@ -798,10 +801,62 @@ final class ConcurrentRun {
             // closed anyway
         }
         poisonSession = null;
+        long until = Math.min(deadline, System.currentTimeMillis() + POISON_LOGIN_WAIT_MS);
+        waitForLoginBackends(until);
         List<String> failed = exec(tsqlUrl("master"), dbClean(), deadline);
-        failed.addAll(exec(tsqlUrl("master"), Arrays.asList(CLEAN_SERVER), deadline));
+        List<String> server = exec(tsqlUrl("master"), Arrays.asList(CLEAN_SERVER), deadline);
+        // a backend that is still ending makes DROP LOGIN fail; repeat only those drops, within the same bound
+        for (int i = 0; i < POISON_LOGIN_WAIT_MS / POISON_POLL_MS && System.currentTimeMillis() < until; i++) {
+            List<String> again = new ArrayList<>();
+            for (String f : server)
+                if (f.startsWith("DROP LOGIN ") && f.contains(LOGIN_IN_USE)) again.add(f.substring(0, f.indexOf(':')));
+            if (again.isEmpty()) break;
+            server.removeIf(f -> again.stream().anyMatch(a -> f.startsWith(a + ":")));
+            if (!sleep(POISON_POLL_MS)) {
+                server.addAll(again);   // interrupted: not retried
+                break;
+            }
+            log.info("Concurrent run: unpoison: retrying " + again);
+            server.addAll(exec(tsqlUrl("master"), again, deadline));
+        }
+        failed.addAll(server);
         failed.addAll(exec(pgUrl(), Arrays.asList(CLEAN_PG), deadline));
         return failed;
+    }
+
+    /* Sleeps; false when interrupted (the flag stays set). */
+    static boolean sleep(long ms) {
+        try {
+            Thread.sleep(ms);
+            return true;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return false;
+        }
+    }
+
+    /*
+     * Waits until no backend of a poison login is left, or until the time `until` (epoch ms): DROP LOGIN fails while the
+     * backend of a closed session is still ending. Does not throw; when the backends cannot be counted, it returns at once
+     * and the drop is retried instead.
+     */
+    void waitForLoginBackends(long until) {
+        long t0 = System.currentTimeMillis();
+        int n = -1;
+        try (Connection c = open(pgUrl()); Statement s = c.createStatement()) {
+            s.setQueryTimeout(30);
+            do {
+                try (ResultSet r = s.executeQuery("select count(*) from pg_stat_activity where usename like '"
+                        + POISON_PREFIX.replace("_", "!_") + "login%' escape '!'")) {
+                    n = r.next() ? r.getInt(1) : -1;
+                }
+            } while (n > 0 && System.currentTimeMillis() < until && sleep(POISON_POLL_MS));
+        } catch (SQLException e) {
+            log.warn("Concurrent run: unpoison: cannot count the backends of the poison logins: " + e.getMessage());
+            return;
+        }
+        log.info("Concurrent run: unpoison: waited " + (System.currentTimeMillis() - t0) + " ms for the backends of the poison logins; "
+                + (n == 0 ? "none left" : n + " left"));
     }
 
     /* Creates the poison objects (listed above) and opens a session of a poison login that holds a temp table. */
