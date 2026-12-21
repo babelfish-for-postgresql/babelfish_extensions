@@ -3,6 +3,7 @@
 #include "commands/explain.h"
 #include "commands/explain_state.h"
 #include "common/hashfn.h"
+#include "lib/stringinfo.h"
 #include "parser/scansup.h"		/* downcase_identifier */
 #include "utils/guc.h"
 #include "utils/guc_tables.h"
@@ -59,6 +60,7 @@ bool		pltsql_allow_fulltext_parser = false;
 int			pltsql_antlr_batch_parse_cache_min_entry_size = 16;
 int			pltsql_antlr_batch_parse_cache_max_entry_size = 256;
 bool		pltsql_validate_antlr_batch_parse_cache = false;
+bool		pltsql_antlr_batch_parse_cache_fixed_settings_sig = false;
 bool		pltsql_enable_tsql_merge = false;
 
 bool		pltsql_xact_abort = false;
@@ -661,6 +663,16 @@ define_antlr_batch_parse_cache_variables(void)
 							 gettext_noop("Enables validation of cached batch query parse trees against fresh ANTLR parse."),
 							 gettext_noop("When enabled, cached parse trees are compared with fresh parse for correctness verification."),
 							 &pltsql_validate_antlr_batch_parse_cache,
+							 false,
+							 PGC_SUSET,
+							 GUC_NO_SHOW_ALL | GUC_NOT_IN_SAMPLE | GUC_DISALLOW_IN_FILE | GUC_DISALLOW_IN_AUTO_FILE,
+							 NULL, NULL, NULL);
+
+	/* Test only */
+	DefineCustomBoolVariable("babelfishpg_tsql.antlr_batch_parse_cache_fixed_settings_sig",
+							 gettext_noop("Uses 0 as the settings signature in the batch query parse cache key."),
+							 gettext_noop("For tests: entries for different settings then share a key, and only the stored settings tell them apart."),
+							 &pltsql_antlr_batch_parse_cache_fixed_settings_sig,
 							 false,
 							 PGC_SUSET,
 							 GUC_NO_SHOW_ALL | GUC_NOT_IN_SAMPLE | GUC_DISALLOW_IN_FILE | GUC_DISALLOW_IN_AUTO_FILE,
@@ -1950,11 +1962,13 @@ check_escape_hatch_values(void)
 #endif
 
 /*
- * pltsql_antlr_parse_settings_sig - hash of the session settings that change
- * the ANTLR output for the same T-SQL text. A parse tree built under one
- * value must not be reused under another. The batch cache puts this in its
- * key; the routine cache stores it in babelfish_function_ext and compares it
- * on restore.
+ * pltsql_antlr_parse_settings_image - append to buf the values of the session
+ * settings that change the ANTLR output for the same T-SQL text, and return
+ * the hash of all of buf. A parse tree built under one value must not be
+ * reused under another, so a parse cache puts the hash in its key, and the
+ * batch cache compares the bytes as well: one byte per flag and per escape
+ * hatch, then the search_path string. The escape hatch list is fixed, so the
+ * layout is the same in every backend.
  *
  * Included:
  * - QUOTED_IDENTIFIER: a lexer predicate in TSqlLexer.g4. "x" is an
@@ -1975,33 +1989,40 @@ check_escape_hatch_values(void)
  *   schema names, and the resolved list adds the per-backend temp schema,
  *   which would stop sessions from sharing entries.
  *
- * Not included: enable_sll_parse_mode and enable_antlr_detailed_log change
- * how the parse runs or what it logs, not its result. SET PARSEONLY is not a
- * GUC: antlr_batch_parse_cache_enabled() bypasses the cache while it is on.
+ * Not included:
+ * - enable_sll_parse_mode, enable_antlr_detailed_log and
+ *   dump_antlr_query_graph change how the parse runs or what it logs, not
+ *   its result.
+ * - quote_all_identifiers changes only the quoting of names the translator
+ *   writes, not what they refer to.
+ * - pltsql_check_syntax (check_function_bodies in a batch) turns on checks
+ *   during the parse, such as the FOR XML prefix check (error 6846). A
+ *   stored routine is always compiled to run with it off, so only the batch
+ *   cache adds it to its key.
+ * - SET PARSEONLY is not a GUC. antlr_batch_parse_cache_enabled() bypasses
+ *   the cache while it or babelfishpg_tsql.dump_restore is on.
  *
  * Add any new setting that the ANTLR translator reads here.
  */
 uint64
-pltsql_antlr_parse_settings_sig(void)
+pltsql_antlr_parse_settings_image(StringInfo buf)
 {
-	uint64		sig = 0;
 	int			i;
 
-	sig = hash_combine64(sig, (uint64) pltsql_quoted_identifier);
-	sig = hash_combine64(sig, (uint64) pltsql_enable_tsql_information_schema);
-	sig = hash_combine64(sig, (uint64) enable_hint_mapping);
-	sig = hash_combine64(sig, (uint64) pltsql_enable_tsql_merge);
-	sig = hash_combine64(sig, (uint64) pltsql_enable_linked_servers);
-	sig = hash_combine64(sig, (uint64) pltsql_allow_antlr_to_unsupported_grammar_for_testing);
+	appendStringInfoChar(buf, (char) pltsql_quoted_identifier);
+	appendStringInfoChar(buf, (char) pltsql_enable_tsql_information_schema);
+	appendStringInfoChar(buf, (char) enable_hint_mapping);
+	appendStringInfoChar(buf, (char) pltsql_enable_tsql_merge);
+	appendStringInfoChar(buf, (char) pltsql_enable_linked_servers);
+	appendStringInfoChar(buf, (char) pltsql_allow_antlr_to_unsupported_grammar_for_testing);
 
+	/* Escape hatch values are EscapeHatchOption, so each fits in a byte */
 	for (i = 0; i < lengthof(escape_hatch_values); i++)
-		sig = hash_combine64(sig, (uint64) (uint32) *escape_hatch_values[i]);
+		appendStringInfoChar(buf, (char) *escape_hatch_values[i]);
 
 	if (namespace_search_path)
-		sig = hash_combine64(sig,
-							 DatumGetUInt64(hash_any_extended((const unsigned char *) namespace_search_path,
-															  strlen(namespace_search_path),
-															  0)));
+		appendStringInfoString(buf, namespace_search_path);
 
-	return sig;
+	return DatumGetUInt64(hash_any_extended((const unsigned char *) buf->data,
+											buf->len, 0));
 }

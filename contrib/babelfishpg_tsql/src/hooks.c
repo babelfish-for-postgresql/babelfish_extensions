@@ -4672,6 +4672,19 @@ deserialize_with_error_handling(const char *str,
 	return result;
 }
 
+/* Hash of the parse-affecting session settings, for the routine cache row */
+static uint64
+routine_antlr_parse_settings_sig(void)
+{
+	StringInfoData buf;
+	uint64		sig;
+
+	initStringInfo(&buf);
+	sig = pltsql_antlr_parse_settings_image(&buf);
+	pfree(buf.data);
+	return sig;
+}
+
 /*
  * Serialize function ANTLR parse tree and datums into babelfish_function_ext catalog record arrays.
  * Populates antlr parse cache columns in caller's Datum/nulls/replaces arrays.
@@ -4769,7 +4782,7 @@ pltsql_fill_antlr_parse_cache_columns(PLtsql_function *function,
 	 * this row as it is (see pltsql_restore_antlr_parse_cache_result).
 	 */
 	new_record[Anum_bbf_function_ext_antlr_parse_cache_settings_sig - 1] =
-		Int64GetDatum((int64) pltsql_antlr_parse_settings_sig());
+		Int64GetDatum((int64) routine_antlr_parse_settings_sig());
 	new_record_nulls[Anum_bbf_function_ext_antlr_parse_cache_settings_sig - 1] = false;
 
 	pltsql_antlr_parse_cache_stat_writes++;
@@ -5048,7 +5061,7 @@ pltsql_restore_antlr_parse_cache_result(HeapTuple proctup,
 	 */
 	if (isnull)
 		goto cleanup;
-	if (DatumGetInt64(attr) != (int64) pltsql_antlr_parse_settings_sig())
+	if (DatumGetInt64(attr) != (int64) routine_antlr_parse_settings_sig())
 	{
 		*out_keep_row = !heap_attisnull(bbffunctuple,
 										Anum_bbf_function_ext_antlr_parse_cache_tree,

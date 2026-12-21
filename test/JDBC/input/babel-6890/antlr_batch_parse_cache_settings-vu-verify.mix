@@ -409,5 +409,92 @@ GO
 SELECT sys.flush_antlr_batch_parse_cache();
 GO
 
+-- ============================================================================
+-- B14: check_function_bodies. With it on, the parse raises error 6846 for a
+-- FOR XML RAW, TYPE alias whose namespace prefix is not declared; with it
+-- off, the parse skips that check. A tree cached with it off must not be
+-- reused with it on.
+-- ============================================================================
+PRINT '=== B14: check_function_bodies off vs on ===';
+GO
+SELECT set_config('babelfishpg_tsql.antlr_batch_parse_cache_min_entry_size', '0', false);
+GO
+SELECT set_config('check_function_bodies', 'off', false);
+GO
+-- off: miss + write, <row ns:a="1"/>
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p1 INT', N'SELECT @p1 AS ''ns:a'' FOR XML RAW, TYPE', @p1 = 1
+GO
+-- terminate-tsql-conn
+
+-- tsql
+SELECT set_config('babelfishpg_tsql.antlr_batch_parse_cache_min_entry_size', '0', false);
+GO
+-- on (the connection default): other key, miss, error 6846, not written
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p1 INT', N'SELECT @p1 AS ''ns:a'' FOR XML RAW, TYPE', @p1 = 2
+GO
+SELECT set_config('check_function_bodies', 'off', false);
+GO
+-- off again: hit, <row ns:a="3"/>
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p1 INT', N'SELECT @p1 AS ''ns:a'' FOR XML RAW, TYPE', @p1 = 3
+GO
+-- Expect: hits=1, misses=2, writes=1, entries=1
+SELECT * FROM sys.antlr_batch_parse_cache_stats();
+GO
+SELECT set_config('check_function_bodies', 'on', false);
+GO
+SELECT sys.flush_antlr_batch_parse_cache();
+GO
+
+-- ============================================================================
+-- B15: equal signatures, other settings. The test-only GUC
+-- antlr_batch_parse_cache_fixed_settings_sig makes every settings signature
+-- 0, so QUOTED_IDENTIFIER ON and OFF share a key. The entry stores the
+-- settings themselves, so the second session must still miss.
+-- ============================================================================
+PRINT '=== B15: equal settings signatures, other settings ===';
+GO
+
+-- psql
+ALTER ROLE babel_bpcs_user SET babelfishpg_tsql.antlr_batch_parse_cache_fixed_settings_sig = on;
+GO
+
+-- A role setting applies from the next login, so drop the earlier connection
+-- terminate-tsql-conn user=babel_bpcs_user password=12345678
+
+-- tsql      user=babel_bpcs_user password=12345678
+SELECT set_config('babelfishpg_tsql.antlr_batch_parse_cache_min_entry_size', '0', false);
+GO
+-- QI ON: miss + write, 'col'
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p1 INT', N'SELECT "v" AS r, @p1 AS p FROM (SELECT ''col'' AS v) t', @p1 = 1
+GO
+SET QUOTED_IDENTIFIER OFF;
+GO
+-- QI OFF, same key: miss, 'v'; not written over the QI ON entry
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p1 INT', N'SELECT "v" AS r, @p1 AS p FROM (SELECT ''col'' AS v) t', @p1 = 2
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+-- QI ON again: hit, 'col'
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p1 INT', N'SELECT "v" AS r, @p1 AS p FROM (SELECT ''col'' AS v) t', @p1 = 3
+GO
+-- terminate-tsql-conn user=babel_bpcs_user password=12345678
+
+-- psql
+ALTER ROLE babel_bpcs_user RESET babelfishpg_tsql.antlr_batch_parse_cache_fixed_settings_sig;
+GO
+
+-- tsql
+-- Expect: hits=1, misses=2, writes=1, errors=1 (the refused write), entries=1
+SELECT * FROM sys.antlr_batch_parse_cache_stats();
+GO
+SELECT sys.flush_antlr_batch_parse_cache();
+GO
+
 PRINT 'antlr_batch_parse_cache_settings verify completed';
 GO

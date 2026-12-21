@@ -818,5 +818,171 @@ bit
 ~~END~~
 
 
+-- ============================================================================
+-- B14: check_function_bodies. With it on, the parse raises error 6846 for a
+-- FOR XML RAW, TYPE alias whose namespace prefix is not declared; with it
+-- off, the parse skips that check. A tree cached with it off must not be
+-- reused with it on.
+-- ============================================================================
+PRINT '=== B14: check_function_bodies off vs on ===';
+GO
+SELECT set_config('babelfishpg_tsql.antlr_batch_parse_cache_min_entry_size', '0', false);
+GO
+~~START~~
+text
+0
+~~END~~
+
+SELECT set_config('check_function_bodies', 'off', false);
+GO
+~~START~~
+text
+off
+~~END~~
+
+-- off: miss + write, <row ns:a="1"/>
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p1 INT', N'SELECT @p1 AS ''ns:a'' FOR XML RAW, TYPE', @p1 = 1
+GO
+~~START~~
+xml
+<row ns:a="1"/>
+~~END~~
+
+-- terminate-tsql-conn
+
+-- tsql
+SELECT set_config('babelfishpg_tsql.antlr_batch_parse_cache_min_entry_size', '0', false);
+GO
+~~START~~
+text
+0
+~~END~~
+
+-- on (the connection default): other key, miss, error 6846, not written
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p1 INT', N'SELECT @p1 AS ''ns:a'' FOR XML RAW, TYPE', @p1 = 2
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: XML name space prefix 'ns' declaration is missing for FOR XML column name 'ns:a'.)~~
+
+SELECT set_config('check_function_bodies', 'off', false);
+GO
+~~START~~
+text
+off
+~~END~~
+
+-- off again: hit, <row ns:a="3"/>
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p1 INT', N'SELECT @p1 AS ''ns:a'' FOR XML RAW, TYPE', @p1 = 3
+GO
+~~START~~
+xml
+<row ns:a="3"/>
+~~END~~
+
+-- Expect: hits=1, misses=2, writes=1, entries=1
+SELECT * FROM sys.antlr_batch_parse_cache_stats();
+GO
+~~START~~
+bigint#!#bigint#!#bigint#!#bigint#!#bigint#!#bigint
+1#!#2#!#1#!#0#!#0#!#1
+~~END~~
+
+SELECT set_config('check_function_bodies', 'on', false);
+GO
+~~START~~
+text
+on
+~~END~~
+
+SELECT sys.flush_antlr_batch_parse_cache();
+GO
+~~START~~
+bit
+1
+~~END~~
+
+
+-- ============================================================================
+-- B15: equal signatures, other settings. The test-only GUC
+-- antlr_batch_parse_cache_fixed_settings_sig makes every settings signature
+-- 0, so QUOTED_IDENTIFIER ON and OFF share a key. The entry stores the
+-- settings themselves, so the second session must still miss.
+-- ============================================================================
+PRINT '=== B15: equal settings signatures, other settings ===';
+GO
+
+-- psql
+ALTER ROLE babel_bpcs_user SET babelfishpg_tsql.antlr_batch_parse_cache_fixed_settings_sig = on;
+GO
+
+-- terminate-tsql-conn user=babel_bpcs_user password=12345678
+
+-- tsql      user=babel_bpcs_user password=12345678
+-- A role setting applies from the next login, so drop the earlier connection
+SELECT set_config('babelfishpg_tsql.antlr_batch_parse_cache_min_entry_size', '0', false);
+GO
+~~START~~
+text
+0
+~~END~~
+
+-- QI ON: miss + write, 'col'
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p1 INT', N'SELECT "v" AS r, @p1 AS p FROM (SELECT ''col'' AS v) t', @p1 = 1
+GO
+~~START~~
+varchar#!#int
+col#!#1
+~~END~~
+
+SET QUOTED_IDENTIFIER OFF;
+GO
+-- QI OFF, same key: miss, 'v'; not written over the QI ON entry
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p1 INT', N'SELECT "v" AS r, @p1 AS p FROM (SELECT ''col'' AS v) t', @p1 = 2
+GO
+~~START~~
+varchar#!#int
+v#!#2
+~~END~~
+
+SET QUOTED_IDENTIFIER ON;
+GO
+-- QI ON again: hit, 'col'
+DECLARE @h INT
+EXEC sp_prepexec @h OUTPUT, N'@p1 INT', N'SELECT "v" AS r, @p1 AS p FROM (SELECT ''col'' AS v) t', @p1 = 3
+GO
+~~START~~
+varchar#!#int
+col#!#3
+~~END~~
+
+-- terminate-tsql-conn user=babel_bpcs_user password=12345678
+
+-- psql
+ALTER ROLE babel_bpcs_user RESET babelfishpg_tsql.antlr_batch_parse_cache_fixed_settings_sig;
+GO
+
+-- tsql
+-- Expect: hits=1, misses=2, writes=1, errors=1 (the refused write), entries=1
+SELECT * FROM sys.antlr_batch_parse_cache_stats();
+GO
+~~START~~
+bigint#!#bigint#!#bigint#!#bigint#!#bigint#!#bigint
+1#!#2#!#1#!#0#!#1#!#1
+~~END~~
+
+SELECT sys.flush_antlr_batch_parse_cache();
+GO
+~~START~~
+bit
+1
+~~END~~
+
+
 PRINT 'antlr_batch_parse_cache_settings verify completed';
 GO
