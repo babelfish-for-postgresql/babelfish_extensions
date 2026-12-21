@@ -125,6 +125,9 @@
   engine_branch: BABEL_3_16_STABLE__PG_15_20
   extension_branch: BABEL_3_16_STABLE
 '15.21':
+  engine_branch: BABEL_3_17_STABLE__PG_15_21
+  extension_branch: BABEL_3_17_STABLE
+'15.22':
   engine_branch: BABEL_3_X_DEV__PG_15_X
   extension_branch: BABEL_3_X_DEV
 '16.1':
@@ -166,6 +169,9 @@
 '16.16':
   engine_branch: BABEL_4_12_STABLE__PG_16_16
   extension_branch: BABEL_4_12_STABLE
+'16.17':
+  engine_branch: BABEL_4_13_STABLE__PG_16_17
+  extension_branch: BABEL_4_13_STABLE
 'source.latest':
   engine_branch: latest
   extension_branch: latest
