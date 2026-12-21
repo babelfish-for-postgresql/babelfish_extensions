@@ -100,7 +100,7 @@ my @nodetag_only_files;
 # In HEAD, these variables should be left undef, since we don't promise
 # ABI stability during development.
 
-my $last_nodetag = 'InsertExecInfo';
+my $last_nodetag = 'PLtsql_stmt_restore_ctx_partial';
 my $last_nodetag_no = 10082;
 
 # output file names

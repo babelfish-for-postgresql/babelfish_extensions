@@ -9,8 +9,20 @@
  * babelfishpg_tsql.enable_antlr_parse_cache is enabled).
  */
 
-/* INSERT EXEC info, defined after the other nodes (see below) */
-typedef struct InsertExecInfo InsertExecInfo;
+/*
+ * INSERT EXEC info - shared by PLtsql_stmt_exec, PLtsql_stmt_exec_sp,
+ * and PLtsql_stmt_exec_batch. A node, so that the routine parse cache can
+ * serialize the statements that point to it.
+ */
+typedef struct InsertExecInfo
+{
+	pg_node_attr(no_copy, no_query_jumble)
+	NodeTag		type;
+	char		*target;			/* Target table name (bare name only, no schema/db prefix) */
+	char		*schema;			/* Schema name, or NULL if not specified */
+	char		*db_name;			/* Database name, or NULL if not specified */
+	List		*columns;			/* List of column name String nodes, or NIL */
+} InsertExecInfo;
 
 /*
  * PRINT statement
@@ -358,22 +370,6 @@ typedef struct PLtsql_stmt_restore_ctx_partial
 	PLtsql_stmt_type cmd_type;
 	int			lineno pg_node_attr(equal_ignore);
 } PLtsql_stmt_restore_ctx_partial;
-
-/*
- * INSERT EXEC info - shared by PLtsql_stmt_exec, PLtsql_stmt_exec_sp,
- * and PLtsql_stmt_exec_batch. A node, so that the routine parse cache can
- * serialize the statements that point to it. It is the last node in this
- * file so that the other nodes keep their tag numbers.
- */
-struct InsertExecInfo
-{
-	pg_node_attr(no_copy, no_query_jumble)
-	NodeTag		type;
-	char		*target;			/* Target table name (bare name only, no schema/db prefix) */
-	char		*schema;			/* Schema name, or NULL if not specified */
-	char		*db_name;			/* Database name, or NULL if not specified */
-	List		*columns;			/* List of column name String nodes, or NIL */
-};
 
 extern char *yytext;
 
