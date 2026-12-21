@@ -2660,7 +2660,7 @@ extern int32    resolve_numeric_typmod_from_exp(Plan *plan, Node *expr, bool *fo
 extern Oid      get_immediate_base_type_of_UDT_internal(Oid oid);
 extern bool 	is_numeric_datatype(Oid typid);
 extern bool 	is_namespace_sys_or_pg_catalog(Oid nspoid);
-extern bool		get_type_or_collation_namespace(int cacheid, Oid oid, Oid *nspid, NameData *name);
+extern bool		lookup_type_or_collation(int cacheid, Oid oid, Oid *nspid, NameData *name);
 
 /*
  * Function in pltsql_ruleutils.c

@@ -671,13 +671,13 @@ antlr_batch_parse_cache_type_is_cacheable(PLtsql_type *dtype)
 	if (dtype == NULL)
 		return false;
 
-	if (!get_type_or_collation_namespace(TYPEOID, dtype->typoid, &nsp, NULL) ||
+	if (!lookup_type_or_collation(TYPEOID, dtype->typoid, &nsp, NULL) ||
 		!is_namespace_sys_or_pg_catalog(nsp))
 		return false;
 
 	/* InvalidOid collation = none/default, which is safe */
 	if (OidIsValid(dtype->collation) &&
-		(!get_type_or_collation_namespace(COLLOID, dtype->collation, &nsp, NULL) ||
+		(!lookup_type_or_collation(COLLOID, dtype->collation, &nsp, NULL) ||
 		 !is_namespace_sys_or_pg_catalog(nsp)))
 		return false;
 

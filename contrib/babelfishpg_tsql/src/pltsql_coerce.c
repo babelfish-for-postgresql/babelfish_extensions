@@ -1263,13 +1263,14 @@ is_namespace_sys_or_pg_catalog(Oid nspoid)
 }
 
 /*
- * Look up a type (cacheid TYPEOID) or collation (COLLOID): false if the OID
- * no longer exists, else set *nspid and *name when they are not NULL. The
- * routine and batch parse caches use it to check cached datums, each with
- * its own rule.
+ * True if the type (cacheid TYPEOID) or collation (COLLOID) with this OID
+ * exists. Also sets its namespace in *nspid and its name in *name, for each
+ * one that is not NULL, so a caller that only checks existence passes NULL
+ * for both. The routine and batch parse caches use it to check cached
+ * datums, each with its own rule.
  */
 bool
-get_type_or_collation_namespace(int cacheid, Oid oid, Oid *nspid, NameData *name)
+lookup_type_or_collation(int cacheid, Oid oid, Oid *nspid, NameData *name)
 {
 	HeapTuple	tp;
 	Oid			nsp;

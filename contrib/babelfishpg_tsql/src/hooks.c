@@ -4897,12 +4897,12 @@ cached_datum_type_is_current(PLtsql_type *dtype)
 	if (dtype == NULL || !OidIsValid(dtype->typoid))
 		return true;
 
-	if (!get_type_or_collation_namespace(TYPEOID, dtype->typoid, NULL, &typname) ||
+	if (!lookup_type_or_collation(TYPEOID, dtype->typoid, NULL, &typname) ||
 		(dtype->typname != NULL && strcmp(NameStr(typname), dtype->typname) != 0))
 		return false;
 
 	if (OidIsValid(dtype->collation) &&
-		!get_type_or_collation_namespace(COLLOID, dtype->collation, NULL, NULL))
+		!lookup_type_or_collation(COLLOID, dtype->collation, NULL, NULL))
 		return false;
 
 	return true;
@@ -4927,14 +4927,14 @@ cached_datum_types_are_current(List *datum_list)
 			case PLTSQL_DTYPE_TBL:
 				if (!cached_datum_type_is_current(((PLtsql_tbl *) d)->datatype) ||
 					(OidIsValid(((PLtsql_tbl *) d)->tbltypeid) &&
-					 !get_type_or_collation_namespace(TYPEOID, ((PLtsql_tbl *) d)->tbltypeid,
+					 !lookup_type_or_collation(TYPEOID, ((PLtsql_tbl *) d)->tbltypeid,
 													  NULL, NULL)))
 					return false;
 				break;
 			case PLTSQL_DTYPE_REC:
 				if (!cached_datum_type_is_current(((PLtsql_rec *) d)->datatype) ||
 					(OidIsValid(((PLtsql_rec *) d)->rectypeid) &&
-					 !get_type_or_collation_namespace(TYPEOID, ((PLtsql_rec *) d)->rectypeid,
+					 !lookup_type_or_collation(TYPEOID, ((PLtsql_rec *) d)->rectypeid,
 													  NULL, NULL)))
 					return false;
 				break;
