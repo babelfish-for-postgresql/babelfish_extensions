@@ -1538,6 +1538,27 @@ pltsql_fill_antlr_parse_cache_columns(PLtsql_function *function,
 }
 
 /*
+ * True if proctup is still the routine's latest pg_proc row. Call it after
+ * reading the babelfish_function_ext row, so both see the same catalog state.
+ */
+static bool
+routine_tuple_is_current(HeapTuple proctup)
+{
+	HeapTuple	cur;
+	bool		same;
+
+	cur = SearchSysCache1(PROCOID,
+						  ObjectIdGetDatum(((Form_pg_proc) GETSTRUCT(proctup))->oid));
+	if (!HeapTupleIsValid(cur))
+		return false;
+	same = HeapTupleHeaderGetRawXmin(cur->t_data) == HeapTupleHeaderGetRawXmin(proctup->t_data) &&
+		ItemPointerEquals(&cur->t_self, &proctup->t_self);
+	ReleaseSysCache(cur);
+
+	return same;
+}
+
+/*
  * Re-populate bbf_function_ext antlr parse cache columns at routine execution time after fresh ANTLR parse.
  * Called from do_compile when session cache (`PLtsqlHashTable`) miss triggers new parsing.
  */
@@ -1610,6 +1631,14 @@ pltsql_update_func_antlr_parse_cache(HeapTuple proctup, PLtsql_function *functio
 	if (BufferIsValid(lockbuf))
 		ReleaseBuffer(lockbuf);
 	if (lockres != TM_Ok)
+		goto done;
+
+	/*
+	 * An ALTER that committed while this session parsed has stored the new
+	 * body's row; a tree of the old body written over it would be served to
+	 * every new session.
+	 */
+	if (!routine_tuple_is_current(proctup))
 		goto done;
 
 	MemSet(new_record, 0, sizeof(new_record));
@@ -1779,6 +1808,17 @@ pltsql_restore_antlr_parse_cache_result(HeapTuple proctup,
 	*out_cache_enabled = is_antlr_parse_cache_enabled_for_routine(proctup, bbffunctuple);
 	if (!(*out_cache_enabled))
 		goto cleanup;
+
+	/*
+	 * An ALTER that committed after this compile read the routine stores a
+	 * tree for the new body, which does not fit the old one being compiled.
+	 * The row is right for the new body, so keep it.
+	 */
+	if (!routine_tuple_is_current(proctup))
+	{
+		*out_keep_row = true;
+		goto cleanup;
+	}
 
 	/*
 	 * Check 1: bbf_version must match current BABELFISH_VERSION_STR.
