@@ -63,6 +63,16 @@ GRANT SELECT ON dbo.public_view TO PUBLIC
 GO
 GRANT SELECT ON dbo.private_table TO babel_7421_viewer_user
 GO
+CREATE TABLE dbo.column_table (id INT, note VARCHAR(50))
+GO
+INSERT INTO dbo.column_table VALUES (1, 'column-secret')
+GO
+~~ROW COUNT: 1~~
+
+GRANT SELECT (id) ON dbo.column_table TO PUBLIC
+GO
+GRANT UPDATE (note) ON dbo.column_table TO PUBLIC
+GO
 -- terminate-tsql-conn user=babel_7421_owner password=12345678
 
 -- tsql user=babel_7421_viewer password=12345678
@@ -110,6 +120,19 @@ GO
 
 ~~ERROR (Message: permission denied for table private_table)~~
 
+-- Column-level PUBLIC grants must be denied too.
+SELECT id FROM babel_7421_db.dbo.column_table
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: permission denied for table column_table)~~
+
+UPDATE babel_7421_db.dbo.column_table SET note = 'attacker'
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: permission denied for table column_table)~~
+
 -- Same-database PUBLIC access is unchanged.
 SELECT * FROM dbo.babel_7421_local_public
 GO
@@ -151,6 +174,18 @@ int#!#varchar
 1#!#private-secret
 ~~END~~
 
+-- Column-level PUBLIC grants still work for a login with a user there.
+SELECT id FROM babel_7421_db.dbo.column_table
+GO
+~~START~~
+int
+1
+~~END~~
+
+UPDATE babel_7421_db.dbo.column_table SET note = 'viewer'
+GO
+~~ROW COUNT: 1~~
+
 -- terminate-tsql-conn user=babel_7421_viewer password=12345678
 
 -- tsql user=babel_7421_owner password=12345678
@@ -168,12 +203,20 @@ GO
 -- terminate-tsql-conn user=babel_7421_owner password=12345678
 
 -- tsql
--- Sysadmin keeps its access.
+-- Sysadmin keeps its access. The column table shows only the viewer's update
+-- landed.
 SELECT * FROM babel_7421_db.dbo.public_table
 GO
 ~~START~~
 int#!#varchar
 1#!#public-secret
+~~END~~
+
+SELECT * FROM babel_7421_db.dbo.column_table
+GO
+~~START~~
+int#!#varchar
+1#!#viewer
 ~~END~~
 
 

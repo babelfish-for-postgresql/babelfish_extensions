@@ -1330,52 +1330,11 @@ bbf_db_access_mark_checked(List **checked, int16 dbid, Oid check_as_user)
 }
 
 /*
- * bbf_public_grants_cover
- *
- * Return true if the relation's ACL has a PUBLIC (grantee 0) entry that
- * grants any of the privileges in requiredPerms. Only relation-level ACL
- * entries are examined; column-level PUBLIC grants are not.
- */
-static bool
-bbf_public_grants_cover(Oid relid, AclMode requiredPerms)
-{
-	HeapTuple	tuple;
-	Datum		aclDatum;
-	bool		isNull;
-	bool		covered = false;
-
-	tuple = SearchSysCache1(RELOID, ObjectIdGetDatum(relid));
-	if (!HeapTupleIsValid(tuple))
-		return false;
-
-	aclDatum = SysCacheGetAttr(RELOID, tuple, Anum_pg_class_relacl, &isNull);
-	if (!isNull)
-	{
-		Acl		   *acl = DatumGetAclP(aclDatum);
-		AclItem    *aidat = ACL_DAT(acl);
-		int			i;
-
-		for (i = 0; i < ACL_NUM(acl); i++)
-		{
-			if (aidat[i].ai_grantee == ACL_ID_PUBLIC &&
-				(ACLITEM_GET_PRIVS(aidat[i]) & requiredPerms) != 0)
-			{
-				covered = true;
-				break;
-			}
-		}
-	}
-
-	ReleaseSysCache(tuple);
-	return covered;
-}
-
-/*
  * bbf_check_cross_database_relation
  *
- * Enforce the logical-database access boundary for one relation, but only
- * when the relation is reachable through a PUBLIC grant. Other grants are
- * left to the normal ACL checks. The caller keeps a list of database ids and
+ * Enforce the logical-database access boundary for one relation in another
+ * logical database, whatever grant (table, column, PUBLIC or other) let the
+ * normal ACL check pass. The caller keeps a list of database ids and
  * identities already checked for this query.
  */
 static bool
@@ -1384,16 +1343,17 @@ bbf_check_cross_database_relation(Oid relid, AclMode requiredPerms,
 							  List **checked,
 							  bool ereport_on_violation)
 {
-	int16		dbid = bbf_get_relation_dbid(relid);
+	int16		dbid;
 
+	/* Same as ExecCheckOneRelPerms: nothing is required, nothing to check. */
+	if (requiredPerms == 0)
+		return true;
+
+	dbid = bbf_get_relation_dbid(relid);
 	if (!DbidIsValid(dbid) || dbid == get_cur_db_id())
 		return true;
 
 	if (bbf_db_access_already_checked(*checked, dbid, check_as_user))
-		return true;
-
-	/* Only PUBLIC-granted access is in scope. */
-	if (!bbf_public_grants_cover(relid, requiredPerms))
 		return true;
 
 	if (!bbf_identity_has_db_access(check_as_user, dbid))
@@ -1414,8 +1374,9 @@ bbf_check_cross_database_relation(Oid relid, AclMode requiredPerms,
  *
  * Runs after the engine's own per-relation ACL checks. For TDS sessions only,
  * reject access to relations of a logical database the identity used for the
- * ACL check cannot access, even if the ACL would allow it (e.g. through a
- * PUBLIC grant). Native PostgreSQL endpoint behavior is unchanged.
+ * ACL check cannot access, even if the ACL would allow it (for example
+ * through a PUBLIC table or column grant). Native PostgreSQL endpoint
+ * behavior is unchanged.
  */
 #if PG_VERSION_NUM >= 160000
 static bool

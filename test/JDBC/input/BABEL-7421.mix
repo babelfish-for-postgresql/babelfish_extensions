@@ -57,6 +57,14 @@ GRANT SELECT ON dbo.public_view TO PUBLIC
 GO
 GRANT SELECT ON dbo.private_table TO babel_7421_viewer_user
 GO
+CREATE TABLE dbo.column_table (id INT, note VARCHAR(50))
+GO
+INSERT INTO dbo.column_table VALUES (1, 'column-secret')
+GO
+GRANT SELECT (id) ON dbo.column_table TO PUBLIC
+GO
+GRANT UPDATE (note) ON dbo.column_table TO PUBLIC
+GO
 -- terminate-tsql-conn user=babel_7421_owner password=12345678
 
 -- tsql user=babel_7421_viewer password=12345678
@@ -88,6 +96,11 @@ GO
 -- A non-PUBLIC table is still denied by the normal ACL check.
 SELECT * FROM babel_7421_db.dbo.private_table
 GO
+-- Column-level PUBLIC grants must be denied too.
+SELECT id FROM babel_7421_db.dbo.column_table
+GO
+UPDATE babel_7421_db.dbo.column_table SET note = 'attacker'
+GO
 -- Same-database PUBLIC access is unchanged.
 SELECT * FROM dbo.babel_7421_local_public
 GO
@@ -106,6 +119,11 @@ GO
 -- An explicit grant on a non-PUBLIC table still works.
 SELECT * FROM babel_7421_db.dbo.private_table
 GO
+-- Column-level PUBLIC grants still work for a login with a user there.
+SELECT id FROM babel_7421_db.dbo.column_table
+GO
+UPDATE babel_7421_db.dbo.column_table SET note = 'viewer'
+GO
 -- terminate-tsql-conn user=babel_7421_viewer password=12345678
 
 -- tsql user=babel_7421_owner password=12345678
@@ -116,8 +134,11 @@ GO
 -- terminate-tsql-conn user=babel_7421_owner password=12345678
 
 -- tsql
--- Sysadmin keeps its access.
+-- Sysadmin keeps its access. The column table shows only the viewer's update
+-- landed.
 SELECT * FROM babel_7421_db.dbo.public_table
+GO
+SELECT * FROM babel_7421_db.dbo.column_table
 GO
 
 -- psql
