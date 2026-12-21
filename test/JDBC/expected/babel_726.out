@@ -487,15 +487,17 @@ a
 -- nchar and varchar
 select coalesce(a23, a24) from babel_726_t1
 GO
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: The string size for the given CHAR/NCHAR data is not defined. Please use an explicit CAST or CONVERT to CHAR(n)/NCHAR(n))~~
+~~START~~
+nvarchar
+a              
+~~END~~
 
 select coalesce(a24, a23) from babel_726_t1
 GO
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: The string size for the given CHAR/NCHAR data is not defined. Please use an explicit CAST or CONVERT to CHAR(n)/NCHAR(n))~~
+~~START~~
+nvarchar
+asdfg
+~~END~~
 
 
 -- varchar and char
@@ -517,15 +519,18 @@ b
 -- char and varbinary
 select coalesce(a25, a26) from babel_726_t1
 GO
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: The string size for the given CHAR/NCHAR data is not defined. Please use an explicit CAST or CONVERT to CHAR(n)/NCHAR(n))~~
+~~START~~
+varchar
+b              
+~~END~~
 
 select coalesce(a26, a25) from babel_726_t1
 GO
+~~START~~
+varchar
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: The string size for the given CHAR/NCHAR data is not defined. Please use an explicit CAST or CONVERT to CHAR(n)/NCHAR(n))~~
+~~ERROR (Message: Failed to convert from data type varbinary to varchar, invalid byte sequence for encoding "WIN1252": 0x00)~~
 
 
 -- varbinary and binary
@@ -549,7 +554,7 @@ select coalesce(a28, a24) from babel_726_t1
 GO
 ~~START~~
 numeric
-235.00000000
+235
 ~~END~~
 
 select coalesce(a24, a28) from babel_726_t1

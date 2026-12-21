@@ -561,7 +561,7 @@ DECLARE @c5 CHAR(5) = NULL, @v3 VARCHAR(3) = NULL
 SELECT ISNULL(NULL, 'abc'), COALESCE(@c5, 'abcdefgh'), COALESCE(@v3, 'Hello'), ISNULL(@v3, 'Hello');
 GO
 
--- NCHAR mixed with VARCHAR or a string literal gives NVARCHAR, in COALESCE, CASE, UNION and VALUES
+-- NCHAR mixed with VARCHAR or a string literal gives NVARCHAR, in COALESCE and UNION
 CREATE TABLE babel7411_mix (n6 NCHAR(6), c3 CHAR(3), v4 VARCHAR(4), v2 VARCHAR(2), nv4 NVARCHAR(4));
 GO
 
@@ -577,9 +577,6 @@ GO
 SELECT COALESCE(n6, 'abc') FROM babel7411_mix;
 GO
 
-SELECT CASE WHEN n6 IS NOT NULL THEN n6 ELSE v4 END FROM babel7411_mix;
-GO
-
 SELECT n6 FROM babel7411_mix UNION ALL SELECT v4 FROM babel7411_mix ORDER BY 1;
 GO
 
@@ -587,14 +584,11 @@ SELECT COALESCE(c3, v2), COALESCE(n6, nv4), COALESCE(c3, nv4) FROM babel7411_mix
 GO
 
 SELECT COALESCE(n6, v4) AS m1, COALESCE(v4, n6) AS m2, COALESCE(n6, 'abc') AS m3,
-       CASE WHEN n6 IS NOT NULL THEN n6 ELSE v4 END AS m4, COALESCE(c3, v2) AS m5, COALESCE(n6, nv4) AS m6
+       COALESCE(c3, v2) AS m5, COALESCE(n6, nv4) AS m6
 INTO babel7411_mix_t FROM babel7411_mix;
 GO
 
 SELECT n6 AS u1 INTO babel7411_mix_u FROM babel7411_mix UNION ALL SELECT v4 FROM babel7411_mix;
-GO
-
-SELECT * INTO babel7411_mix_v FROM (VALUES (CAST(N'ab' AS NCHAR(6))), (CAST('wxyz' AS VARCHAR(4)))) AS t(x);
 GO
 
 SELECT c.name, t.name AS type, c.max_length
@@ -603,13 +597,7 @@ WHERE c.object_id IN (OBJECT_ID('babel7411_mix_t'), OBJECT_ID('babel7411_mix_u')
 ORDER BY c.object_id, c.column_id;
 GO
 
-SELECT '[' + m1 + ']', '[' + m2 + ']', '[' + m3 + ']', '[' + m4 + ']', '[' + m5 + ']', '[' + m6 + ']' FROM babel7411_mix_t;
-GO
-
-SELECT '[' + x + ']' FROM babel7411_mix_v ORDER BY 1;
-GO
-
-DROP TABLE babel7411_mix_v;
+SELECT '[' + m1 + ']', '[' + m2 + ']', '[' + m3 + ']', '[' + m5 + ']', '[' + m6 + ']' FROM babel7411_mix_t;
 GO
 
 DROP TABLE babel7411_mix_u;
@@ -673,6 +661,137 @@ SELECT * FROM babel7411_num;
 GO
 
 DROP TABLE babel7411_num;
+GO
+
+-- integer arguments count with the precision of their type in a DECIMAL result
+CREATE TABLE babel7411_int_src (d DECIMAL(5,2), i INT, b BIGINT, s SMALLINT, t TINYINT);
+GO
+INSERT INTO babel7411_int_src VALUES (NULL, 1000000, 9000000000000000000, 30000, 200);
+GO
+
+SELECT COALESCE(d, i) AS c1, COALESCE(d, b) AS c2, COALESCE(d, s) AS c3, COALESCE(d, t) AS c4,
+       COALESCE(i, d) AS c5, CASE WHEN d IS NULL THEN i ELSE d END AS c6
+INTO babel7411_int
+FROM babel7411_int_src;
+GO
+
+SELECT c.name, t.name AS type, c.precision, c.scale
+FROM sys.columns c JOIN sys.types t ON c.user_type_id = t.user_type_id
+WHERE c.object_id = OBJECT_ID('babel7411_int') ORDER BY c.column_id;
+GO
+
+SELECT * FROM babel7411_int;
+GO
+
+-- ISNULL keeps the type of its first argument, so the value does not fit
+SELECT ISNULL(d, i) FROM babel7411_int_src;
+GO
+
+DROP TABLE babel7411_int;
+GO
+
+DROP TABLE babel7411_int_src;
+GO
+
+-- CHAR or NCHAR mixed with VARBINARY gives VARCHAR or NVARCHAR, mixed with BINARY keeps the fixed length type
+DECLARE @c15 CHAR(15) = 'b', @n10 NCHAR(10) = N'n', @vb20 VARBINARY(20) = 0x41, @vb5 VARBINARY(5) = 0x41,
+        @vbmax VARBINARY(MAX) = 0x41, @bin4 BINARY(4) = 0x41
+SELECT COALESCE(@c15, @vb20) AS c1, COALESCE(@c15, @vb5) AS c2, COALESCE(@n10, @vb20) AS c3,
+       COALESCE(@n10, @vb5) AS c4, COALESCE(@c15, @vbmax) AS c5, COALESCE(@c15, @bin4) AS c6
+INTO babel7411_bin;
+GO
+
+SELECT c.name, t.name AS type, c.max_length
+FROM sys.columns c JOIN sys.types t ON c.user_type_id = t.user_type_id
+WHERE c.object_id = OBJECT_ID('babel7411_bin') ORDER BY c.column_id;
+GO
+
+SELECT '[' + c1 + ']', '[' + c2 + ']', '[' + c3 + ']', '[' + c4 + ']', '[' + c5 + ']', '[' + c6 + ']'
+FROM babel7411_bin;
+GO
+
+DROP TABLE babel7411_bin;
+GO
+
+-- a COALESCE whose first argument is a string or binary constant keeps the type and length of the constant
+-- when the result is a variable length type of the same family
+CREATE TABLE babel7411_const_src (v VARCHAR(10), nv NVARCHAR(10), n NCHAR(5), c CHAR(5), vb VARBINARY(10),
+                                  b BINARY(5), vm VARCHAR(MAX));
+GO
+INSERT INTO babel7411_const_src (v) VALUES (NULL);
+GO
+
+SELECT COALESCE('a', v) AS c1,
+       COALESCE('a', 'abcdef') AS c2,
+       COALESCE(NULL, NULL, 'a', v) AS c3,
+       COALESCE('a', c) AS c4,
+       COALESCE(CAST('a' AS VARCHAR(3)), v) AS c5,
+       COALESCE(N'a', v) AS c6,
+       COALESCE(CAST('a' AS CHAR(2)), v) AS c7,
+       COALESCE(CAST('x' AS CHAR(20)), b, vb) AS c8,
+       COALESCE(CAST(N'x' AS NCHAR(4)), nv) AS c9,
+       COALESCE(CAST(0x41 AS BINARY(2)), vb) AS c10,
+       COALESCE(CAST('a' AS CHAR(2)), c) AS c11,
+       COALESCE('a', n) AS c12,
+       COALESCE('a', nv) AS c13,
+       COALESCE('a', vm) AS c14,
+       COALESCE(CAST(NULL AS VARCHAR(5)), 'abcdef') AS c15,
+       COALESCE(v, 'abcdef') AS c16
+INTO babel7411_const
+FROM babel7411_const_src;
+GO
+
+SELECT c.name, t.name AS type, c.max_length
+FROM sys.columns c JOIN sys.types t ON c.user_type_id = t.user_type_id
+WHERE c.object_id = OBJECT_ID('babel7411_const') ORDER BY c.column_id;
+GO
+
+SELECT '[' + c1 + ']', '[' + c2 + ']', '[' + c3 + ']', '[' + c4 + ']', '[' + c5 + ']', '[' + c6 + ']',
+       '[' + c7 + ']', '[' + c8 + ']', '[' + c9 + ']', c10, '[' + c11 + ']', '[' + c12 + ']', '[' + c13 + ']',
+       '[' + c14 + ']', '[' + c15 + ']', c16
+FROM babel7411_const;
+GO
+
+DROP TABLE babel7411_const;
+GO
+
+DROP TABLE babel7411_const_src;
+GO
+
+-- ISNULL keeps the type and length of its first argument for the same kinds of arguments:
+-- VARBINARY, a constant first argument, integer and DECIMAL
+DECLARE @c15 CHAR(15) = NULL, @n10 NCHAR(10) = NULL, @vb20 VARBINARY(20) = 0x41,
+        @v VARCHAR(10) = NULL, @i INT = NULL, @d DECIMAL(5,2) = 1.25, @s SMALLINT = 7
+SELECT ISNULL(@c15, @vb20) AS i1, ISNULL(@n10, @vb20) AS i2, ISNULL('a', @v) AS i3,
+       ISNULL(CAST('x' AS CHAR(20)), @vb20) AS i4, ISNULL(NULL, 'abc') AS i5,
+       ISNULL(@i, @d) AS i6, ISNULL(@d, @s) AS i7
+INTO babel7411_isnull_kinds;
+GO
+
+SELECT c.name, t.name AS type, c.max_length, c.precision, c.scale
+FROM sys.columns c JOIN sys.types t ON c.user_type_id = t.user_type_id
+WHERE c.object_id = OBJECT_ID('babel7411_isnull_kinds') ORDER BY c.column_id;
+GO
+
+SELECT '[' + i1 + ']', '[' + i2 + ']', '[' + i3 + ']', '[' + i4 + ']', '[' + i5 + ']', i6, i7
+FROM babel7411_isnull_kinds;
+GO
+
+DROP TABLE babel7411_isnull_kinds;
+GO
+
+-- DATETIME2 and TIME arguments with the default precision give the default precision
+CREATE TABLE babel7411_dt_src (dt7 DATETIME2(7), dt2 DATETIME2(2), tm7 TIME(7), tm2 TIME(2));
+GO
+INSERT INTO babel7411_dt_src VALUES (NULL, '2020-01-01 10:11:12.34', NULL, '10:11:12.34');
+GO
+
+SELECT COALESCE(dt7, dt2) AS c1, COALESCE(dt2, dt7) AS c2, ISNULL(dt7, dt2) AS c3, ISNULL(dt2, dt7) AS c4,
+       COALESCE(tm7, tm2) AS c5
+FROM babel7411_dt_src;
+GO
+
+DROP TABLE babel7411_dt_src;
 GO
 
 DROP TABLE babel7411_t14;

@@ -2889,10 +2889,10 @@ expr_is_var_max(Node *expr)
 }
 
 /*
- * SQL Server returns a variable length type when a fixed length string type
+ * TSQL returns a variable length type when a fixed length string type
  * is mixed with a variable length one, for example NVARCHAR for NCHAR and
  * VARCHAR. Returns that type when result_type is CHAR or NCHAR and one of
- * the expressions has a variable length string type.
+ * the expressions has a variable length string or binary type.
  */
 static Oid
 tsql_variable_length_result_type(List *exprs, Oid result_type)
@@ -2924,7 +2924,9 @@ tsql_variable_length_result_type(List *exprs, Oid result_type)
 		if (is_tsql_str_const(expr) ||
 			utilptr->is_tsql_varchar_datatype(type) ||
 			utilptr->is_tsql_nvarchar_datatype(type) ||
-			utilptr->is_tsql_sysname_datatype(type))
+			utilptr->is_tsql_sysname_datatype(type) ||
+			utilptr->is_tsql_varbinary_datatype(type) ||
+			utilptr->is_tsql_sys_varbinary_datatype(type))
 			return is_nchar ? utilptr->lookup_tsql_datatype_oid("nvarchar") :
 				get_sys_varcharoid();
 	}
@@ -3290,7 +3292,15 @@ select_common_type_setop(ParseState *pstate, List *exprs, Node **which_expr, con
 		}
 	}
 
-	result_type = tsql_variable_length_result_type(exprs, result_type);
+	/*
+	 * UNION, INTERSECT and EXCEPT return NVARCHAR or VARCHAR when NCHAR or
+	 * CHAR is mixed with a variable length type, as TSQL does. CASE is left
+	 * out because TSQL keeps the type of the branch it chooses
+	 * when the condition is a constant, and VALUES because the result would
+	 * lose its length.
+	 */
+	if (!is_case_expr && !(strlen(context) == 6 && strncmp(context, "VALUES", 6) == 0))
+		result_type = tsql_variable_length_result_type(exprs, result_type);
 
 	if (which_expr)
 		*which_expr = result_expr;
@@ -3440,7 +3450,9 @@ tsql_select_common_typmod_hook(ParseState *pstate, List *exprs, Oid common_type)
 
 	/*
 	 * DATETIME2, DATETIMEOFFSET and TIME take the largest precision of the
-	 * expressions. NULL literals are ignored.
+	 * expressions. NULL literals are ignored. An expression without a
+	 * precision has the default precision, which is the largest one, so the
+	 * result has no precision either.
 	 */
 	if (utilptr->is_tsql_datetime2_datatype(common_type) ||
 		utilptr->is_tsql_datetimeoffset_datatype(common_type) ||
@@ -3513,6 +3525,12 @@ tsql_select_common_typmod_hook(ParseState *pstate, List *exprs, Oid common_type)
 			{
 				if (typmod == -1)
 					typmod = resolve_numeric_typmod_from_exp(NULL, expr, NULL);
+				/*
+				 * Integer columns and variables have no typmod. Use the
+				 * precision of the integer type, as TSQL does.
+				 */
+				if (typmod == -1)
+					typmod = get_default_typmod_for_fixedsize_dataypes(type);
 				if (typmod == -1 || !is_tsql_exact_numeric_type(type))
 					continue;
 
@@ -3642,28 +3660,151 @@ tsql_set_common_typmod_case_expr_hook(ParseState *pstate, List *exprs, CaseExpr 
 }
 
 /*
- * For ISNULL and COALESCE expressions, this function converts the arguments
- * to the result type and length, so the values are cut or padded to the
- * result length.
+ * Returns the string or binary family of a type: 1 for CHAR and VARCHAR,
+ * 2 for NCHAR and NVARCHAR, 3 for BINARY and VARBINARY, 0 for other types.
+ */
+static int
+tsql_char_binary_family(Oid type)
+{
+	common_utility_plugin *utilptr = common_utility_plugin_ptr;
+
+	if (utilptr->is_tsql_bpchar_datatype(type) ||
+		utilptr->is_tsql_varchar_datatype(type))
+		return 1;
+	if (utilptr->is_tsql_nchar_datatype(type) ||
+		utilptr->is_tsql_nvarchar_datatype(type))
+		return 2;
+	if (utilptr->is_tsql_binary_datatype(type) ||
+		utilptr->is_tsql_sys_binary_datatype(type) ||
+		utilptr->is_tsql_varbinary_datatype(type) ||
+		utilptr->is_tsql_sys_varbinary_datatype(type))
+		return 3;
+	return 0;
+}
+
+/*
+ * TSQL folds a COALESCE whose first argument, after any NULL literals,
+ * is a constant: when the constant only needs a relabel to reach the result
+ * type, the result keeps the type and length of the constant. That is the
+ * case when the result is VARCHAR, NVARCHAR or VARBINARY with a length, and
+ * the constant is in the same string or binary family.
+ *
+ * A constant is a literal or a CAST or CONVERT of a literal. If the first
+ * argument is such a constant, sets *type and *typmod to its type and length
+ * and returns true.
+ */
+static bool
+tsql_coalesce_first_constant(List *exprs, Oid result_type, int32 result_typmod,
+							 Oid *type, int32 *typmod)
+{
+	common_utility_plugin *utilptr = common_utility_plugin_ptr;
+	Node	   *first = NULL;
+	Node	   *node;
+	Oid			const_type;
+	int32		const_typmod;
+	ListCell   *lc;
+
+	if (result_typmod < 0 ||
+		utilptr->is_tsql_sysname_datatype(result_type) ||
+		!(utilptr->is_tsql_varchar_datatype(result_type) ||
+		  utilptr->is_tsql_nvarchar_datatype(result_type) ||
+		  utilptr->is_tsql_varbinary_datatype(result_type) ||
+		  utilptr->is_tsql_sys_varbinary_datatype(result_type)))
+		return false;
+
+	foreach(lc, exprs)
+	{
+		if (!expr_is_null(lfirst(lc)))
+		{
+			first = (Node *) lfirst(lc);
+			break;
+		}
+	}
+	if (first == NULL)
+		return false;
+
+	/* Look through casts down to the literal. */
+	node = first;
+	for (;;)
+	{
+		if (IsA(node, FuncExpr) &&
+			(((FuncExpr *) node)->funcformat == COERCE_EXPLICIT_CAST ||
+			 ((FuncExpr *) node)->funcformat == COERCE_IMPLICIT_CAST) &&
+			((FuncExpr *) node)->args != NIL)
+			node = (Node *) linitial(((FuncExpr *) node)->args);
+		else if (IsA(node, RelabelType))
+			node = (Node *) ((RelabelType *) node)->arg;
+		else if (IsA(node, CoerceViaIO))
+			node = (Node *) ((CoerceViaIO *) node)->arg;
+		else if (IsA(node, CoerceToDomain))
+			node = (Node *) ((CoerceToDomain *) node)->arg;
+		else
+			break;
+	}
+	if (!IsA(node, Const) || ((Const *) node)->constisnull)
+		return false;
+
+	const_type = is_tsql_str_const(first) ? get_sys_varcharoid() : exprType(first);
+	if (tsql_char_binary_family(const_type) == 0 ||
+		tsql_char_binary_family(const_type) != tsql_char_binary_family(result_type))
+		return false;
+
+	const_typmod = is_tsql_str_const(first) ? -1 : exprTypmod(first);
+	if (const_typmod < 0 && first == node)
+	{
+		/* A literal without a length takes the length of its value. */
+		Const	   *con = (Const *) node;
+		int			len;
+
+		if (con->consttype == UNKNOWNOID)
+			len = strlen(DatumGetCString(con->constvalue));
+		else if (con->constlen == -1 && tsql_char_binary_family(const_type) == 3)
+			len = VARSIZE_ANY_EXHDR(DatumGetPointer(con->constvalue));
+		else if (con->constlen == -1)
+			len = pg_mbstrlen_with_len(VARDATA_ANY(DatumGetPointer(con->constvalue)),
+									   VARSIZE_ANY_EXHDR(DatumGetPointer(con->constvalue)));
+		else
+			return false;
+		const_typmod = Max(len, 1) + VARHDRSZ;
+	}
+	if (const_typmod < 0)
+		return false;
+
+	*type = const_type;
+	*typmod = const_typmod;
+	return true;
+}
+
+/*
+ * Chooses the result type of an ISNULL or COALESCE expression, stores it in
+ * newc, and returns the arguments converted to that type and length, so the
+ * values are cut or padded to the result length.
  *
  * ISNULL takes the length of its first argument, or of its second argument
  * when the first one is a NULL literal. COALESCE takes the length that CASE
- * takes for the same arguments. When the length is MAX or unknown, the
- * arguments are set to MAX so that constant folding cannot narrow the result
- * to the length of a remaining argument.
+ * takes for the same arguments, unless its first argument is a constant that
+ * TSQL folds (see tsql_coalesce_first_constant). When the length is
+ * MAX or unknown, the arguments are set to MAX so that constant folding
+ * cannot narrow the result to the length of a remaining argument.
  *
  * exprs are the arguments before they are converted to the result type.
  */
 static List *
 tsql_coerce_coalesce_args_hook(ParseState *pstate, List *exprs, CoalesceExpr *newc)
 {
-	Oid			type = newc->coalescetype;
+	Oid			type;
 	int32		typmod = -1;
+	bool		set_length;
+	bool		default_precision = false;
 	List	   *newargs = NIL;
 	ListCell   *lc;
 
+	type = select_common_type(pstate, exprs,
+							  newc->tsql_is_null ? "ISNULL" : "TSQL_COALESCE",
+							  NULL);
+
 	/* user defined types keep their own length handling */
-	bool		set_length = !OidIsValid(get_immediate_base_type_of_UDT_internal(type));
+	set_length = !OidIsValid(get_immediate_base_type_of_UDT_internal(type));
 
 	if (set_length && newc->tsql_is_null)
 	{
@@ -3683,6 +3824,8 @@ tsql_coerce_coalesce_args_hook(ParseState *pstate, List *exprs, CoalesceExpr *ne
 	else if (set_length)
 	{
 		List	   *typedexprs = NIL;
+		Oid			const_type;
+		int32		const_typmod;
 
 		foreach(lc, exprs)
 		{
@@ -3692,6 +3835,48 @@ tsql_coerce_coalesce_args_hook(ParseState *pstate, List *exprs, CoalesceExpr *ne
 
 		if (typedexprs != NIL)
 			typmod = select_common_typmod(pstate, typedexprs, type);
+
+		if (tsql_coalesce_first_constant(exprs, type, typmod,
+										 &const_type, &const_typmod))
+		{
+			bool		all_coercible = true;
+
+			/* Fold only if every argument converts to the constant's type. */
+			foreach(lc, exprs)
+			{
+				Oid			argtype = exprType(lfirst(lc));
+
+				if (argtype != const_type &&
+					!can_coerce_type(1, &argtype, &const_type, COERCION_IMPLICIT))
+					all_coercible = false;
+			}
+			if (all_coercible)
+			{
+				type = const_type;
+				typmod = const_typmod;
+			}
+		}
+	}
+
+	newc->coalescetype = type;
+
+	/*
+	 * A DATETIME2, DATETIMEOFFSET or TIME argument without a precision has
+	 * the default precision, the largest one. The other arguments are set to
+	 * it too.
+	 */
+	if (set_length && typmod < 0 &&
+		(common_utility_plugin_ptr->is_tsql_datetime2_datatype(type) ||
+		 common_utility_plugin_ptr->is_tsql_datetimeoffset_datatype(type) ||
+		 type == TIMEOID))
+	{
+		foreach(lc, exprs)
+		{
+			Node	   *e = (Node *) lfirst(lc);
+
+			if (!expr_is_null(e) && exprType(e) == type && exprTypmod(e) < 0)
+				default_precision = true;
+		}
 	}
 
 	foreach(lc, exprs)
@@ -3706,17 +3891,13 @@ tsql_coerce_coalesce_args_hook(ParseState *pstate, List *exprs, CoalesceExpr *ne
 		if (!newc->tsql_is_null)
 			e = tsql_coerce_coalesce_literal(pstate, e);
 
-		newe = coerce_to_common_type(pstate, e, type, "COALESCE");
-
 		/*
-		 * If we get a RelabelType node, we would need to adjust its typmod as
-		 * coerce_to_common_type function does not do length-coercion. This is
-		 * required when coercing a domain to its base type and since domains
-		 * are allowed to have typmod in TSQL mode, we should preserve the
-		 * typmod in this case.
+		 * The type conversion is implicit, so it uses the same casts as
+		 * other T-SQL expressions. The length conversion is explicit, so a
+		 * longer value is cut instead of raising an error. One conversion
+		 * cannot do both.
 		 */
-		if (IsA(newe, RelabelType) && exprTypmod(newe) != exprTypmod(e))
-			((RelabelType *) newe)->resulttypmod = exprTypmod(e);
+		newe = coerce_to_common_type(pstate, e, type, "COALESCE");
 
 		if (set_length && typmod >= 0 && exprTypmod(newe) != typmod)
 		{
@@ -3730,7 +3911,8 @@ tsql_coerce_coalesce_args_hook(ParseState *pstate, List *exprs, CoalesceExpr *ne
 				newe = lengthe;
 		}
 		else if (set_length && typmod < 0 && exprTypmod(newe) >= 0 &&
-				 is_tsql_datatype_with_max_scale_expr_allowed(getBaseType(type)))
+				 (is_tsql_datatype_with_max_scale_expr_allowed(getBaseType(type)) ||
+				  default_precision))
 			newe = (Node *) makeRelabelType((Expr *) newe, type, -1,
 											exprCollation(newe),
 											COERCE_IMPLICIT_CAST);
