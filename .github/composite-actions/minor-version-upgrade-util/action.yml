@@ -82,29 +82,14 @@ runs:
         sudo ~/${{ inputs.install_dir}}/bin/psql -v ON_ERROR_STOP=1 -d babelfish_db -U runner -c "SELECT pg_reload_conf();"
       shell: bash
 
-    - name: Run JDBC Verify Tests
-      id: jdbc-verify-tests
+    - name: "JDBC verify tests: verification-cleanup"
+      id: jdbc-verification-cleanup
       if: always() && steps.change-migration-mode.outcome == 'success' && inputs.is_final_ver == 'true'
       env:
         base_dir: ${{ matrix.upgrade-path.path[0] }}
         tar_dir: ${{ matrix.upgrade-path.last_version }}
       run: |
         cd test/JDBC/
-        # A failing test phase is recorded and does not stop the job: the upgrade or restore and the
-        # later test phases still run, and the last step of the workflow fails if FAILED_TEST_PHASES is set.
-        failed="${FAILED_TEST_PHASES:-}"
-        record_failed_phase() {
-          failed="${failed:+$failed, }$1"
-          echo "FAILED_TEST_PHASES=$failed" >> "$GITHUB_ENV"
-          # Keep the logs now: later checkouts clean test/JDBC/Info
-          ts=$(ls -Art Info 2>/dev/null | tail -n 1 || true)
-          mkdir -p ~/upgrade ~/failed-testscript-outputs
-          cp "Info/$ts/$ts.diff" ~/upgrade/"$1-output-diff.diff" 2>/dev/null || true
-          cp "Info/$ts/${ts}_runSummary.log" ~/upgrade/"$1-run-summary.log" 2>/dev/null || true
-          for f in $(grep "[A-Za-z_\-]*:[ ]*Failed" "Info/$ts/${ts}_runSummary.log" 2>/dev/null | cut -d ":" -f 1); do
-            cp output/"$f".out output/*__"$f".out ~/failed-testscript-outputs/ 2>/dev/null || true
-          done
-        }
         if [[ ${{ inputs.server_collation_name }} != "default" ]]; then
           export serverCollationName=${{ inputs.server_collation_name }}
         fi
@@ -117,11 +102,54 @@ runs:
           tar_dir="latest"
         fi
         export inputFilesPath=upgrade/$tar_dir/verification_cleanup/$base_dir
-        mvn -B -ntp test || record_failed_phase verification-cleanup
+        mvn -B -ntp test
+      shell: bash
+
+    # Keep the logs now: a later checkout cleans test/JDBC/Info
+    - name: "Keep logs of JDBC verify tests: verification-cleanup"
+      if: ${{ !cancelled() && steps.jdbc-verification-cleanup.outcome == 'failure' }}
+      run: |
+        cd test/JDBC/
+        ts=$(ls -Art Info 2>/dev/null | tail -n 1 || true)
+        mkdir -p ~/upgrade ~/failed-testscript-outputs
+        cp "Info/$ts/$ts.diff" ~/upgrade/verification-cleanup-output-diff.diff 2>/dev/null || true
+        cp "Info/$ts/${ts}_runSummary.log" ~/upgrade/verification-cleanup-run-summary.log 2>/dev/null || true
+        for f in $(grep "[A-Za-z_\-]*:[ ]*Failed" "Info/$ts/${ts}_runSummary.log" 2>/dev/null | cut -d ":" -f 1); do
+          cp output/"$f".out output/*__"$f".out ~/failed-testscript-outputs/ 2>/dev/null || true
+        done
+      shell: bash
+
+    - name: "JDBC verify tests: verify-tests"
+      id: jdbc-verify-tests
+      if: ${{ !cancelled() && steps.change-migration-mode.outcome == 'success' && inputs.is_final_ver == 'true' }}
+      env:
+        base_dir: ${{ matrix.upgrade-path.path[0] }}
+      run: |
+        cd test/JDBC/
+        if [[ ${{ inputs.server_collation_name }} != "default" ]]; then
+          export serverCollationName=${{ inputs.server_collation_name }}
+        fi
+        base_dir=${{ matrix.upgrade-path.path[0] }}
+        if [[ "$base_dir" == *"latest"* ]]; then
+          base_dir="latest"
+        fi
         export inputFilesPath=input
         for filename in $(grep -v "^ignore.*\|^#.*\|^cmd.*\|^all.*\|^$" upgrade/$base_dir/schedule); do
           sed -i "s/\b$filename[ ]*\b$/$filename-vu-verify\\n$filename-vu-cleanup/g" upgrade/$base_dir/schedule
         done
         export scheduleFile=upgrade/$base_dir/schedule
-        mvn -B -ntp test || record_failed_phase verify-tests
+        mvn -B -ntp test
+      shell: bash
+
+    - name: "Keep logs of JDBC verify tests: verify-tests"
+      if: ${{ !cancelled() && steps.jdbc-verify-tests.outcome == 'failure' }}
+      run: |
+        cd test/JDBC/
+        ts=$(ls -Art Info 2>/dev/null | tail -n 1 || true)
+        mkdir -p ~/upgrade ~/failed-testscript-outputs
+        cp "Info/$ts/$ts.diff" ~/upgrade/verify-tests-output-diff.diff 2>/dev/null || true
+        cp "Info/$ts/${ts}_runSummary.log" ~/upgrade/verify-tests-run-summary.log 2>/dev/null || true
+        for f in $(grep "[A-Za-z_\-]*:[ ]*Failed" "Info/$ts/${ts}_runSummary.log" 2>/dev/null | cut -d ":" -f 1); do
+          cp output/"$f".out output/*__"$f".out ~/failed-testscript-outputs/ 2>/dev/null || true
+        done
       shell: bash      

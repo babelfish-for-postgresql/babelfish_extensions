@@ -81,7 +81,7 @@ jobs:
 
       - name: Setup Upgrade Version Composite Action
         id: setup-upgrade-ver-ca
-        if: always() && steps.install-yq.outcome == 'success' && steps.setup-base-version.outcome == 'success'
+        if: ${{ !cancelled() && steps.install-yq.outcome == 'success' && steps.setup-base-version.outputs.ready == 'true' }}
         uses: ./.github/composite-actions/setup-upgrade-version-ca
         with: 
           base_version: ${{ steps.read-base-and-final-version.outputs.base-version }}
@@ -95,7 +95,7 @@ jobs:
       # Due to some action/checkout's in previous step the dynamically generated upgrade-version composite action isn't available,
       # hence to avoid error in post action step recreated the upgrade-version composite action
       - name: Recreate Upgrade Version Composite Action
-        if: always() && steps.install-yq.outcome == 'success' && steps.setup-base-version.outcome == 'success'
+        if: ${{ !cancelled() && steps.install-yq.outcome == 'success' && steps.setup-base-version.outputs.ready == 'true' }}
         uses: ./.github/composite-actions/setup-upgrade-version-ca
         with: 
           base_version: ${{ steps.read-base-and-final-version.outputs.base-version }}
@@ -134,7 +134,7 @@ jobs:
           done
  
       - name: Upload Logs
-        if: always() && (steps.setup-base-version.outcome == 'failure' || steps.upgrade-and-test.outcome == 'failure' || env.FAILED_TEST_PHASES != '')
+        if: always() && (steps.setup-base-version.outcome == 'failure' || steps.upgrade-and-test.outcome == 'failure')
         uses: actions/upload-artifact@v4
         with:
           name: upgrade-logs-${{ matrix.upgrade-path.title }}
@@ -148,12 +148,6 @@ jobs:
             ~/failed-testscript-outputs
       
       - name: Check and upload coredumps
-        if: always() && (steps.setup-base-version.outcome == 'failure' || steps.upgrade-and-test.outcome == 'failure' || env.FAILED_TEST_PHASES != '')
+        if: always() && (steps.setup-base-version.outcome == 'failure' || steps.upgrade-and-test.outcome == 'failure')
         uses: ./.github/composite-actions/upload-coredump
             
-
-      - name: Fail the job if any test phase failed
-        if: always() && env.FAILED_TEST_PHASES != ''
-        run: |
-          echo "::error::Test phases with failing tests: $FAILED_TEST_PHASES"
-          exit 1

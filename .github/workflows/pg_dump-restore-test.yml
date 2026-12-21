@@ -88,7 +88,7 @@ jobs:
 
       - name: Setup Dump Restore Composite Action
         id: setup-dump-restore-ca
-        if: always() && steps.install-yq.outcome == 'success' && steps.setup-base-version.outcome == 'success'
+        if: ${{ !cancelled() && steps.install-yq.outcome == 'success' && steps.setup-base-version.outputs.ready == 'true' }}
         uses: ./.github/composite-actions/setup-dump-restore-ca
         with: 
           base_version: ${{ steps.read-base-and-final-version.outputs.base-version }}
@@ -103,7 +103,7 @@ jobs:
       # Due to some action/checkout's in previous step the dynamically generated dump-restore composite action isn't available,
       # hence to avoid error in post action step recreated the dump-restore composite action
       - name: Recreate Dump Restore Composite Action
-        if: always() && steps.install-yq.outcome == 'success' && steps.setup-base-version.outcome == 'success'
+        if: ${{ !cancelled() && steps.install-yq.outcome == 'success' && steps.setup-base-version.outputs.ready == 'true' }}
         uses: ./.github/composite-actions/setup-dump-restore-ca
         with: 
           base_version: ${{ steps.read-base-and-final-version.outputs.base-version }}
@@ -143,7 +143,7 @@ jobs:
           done
  
       - name: Upload Logs
-        if: always() && (steps.setup-base-version.outcome == 'failure' || steps.dump-restore-and-test.outcome == 'failure' || env.FAILED_TEST_PHASES != '')
+        if: always() && (steps.setup-base-version.outcome == 'failure' || steps.dump-restore-and-test.outcome == 'failure')
         uses: actions/upload-artifact@v4
         with:
           name: dump-restore-logs-${{ matrix.upgrade-path.dump_method }}-${{ matrix.upgrade-path.title }}-${{ matrix.upgrade-path.dump_format }}-${{ matrix.upgrade-path.type }}
@@ -151,9 +151,4 @@ jobs:
             ~/upgrade/*
             ~/psql*/data/logfile
             ~/failed-testscript-outputs
-
-      - name: Fail the job if any test phase failed
-        if: always() && env.FAILED_TEST_PHASES != ''
-        run: |
-          echo "::error::Test phases with failing tests: $FAILED_TEST_PHASES"
-          exit 1
+            
