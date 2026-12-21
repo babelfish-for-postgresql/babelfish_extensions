@@ -1902,8 +1902,10 @@ DELETE FROM sys.babelfish_identifier_mapping m
 
 -- OBJECT_ID finds a DEFAULT by name alone, and without this it would read
 -- every named DEFAULT of the schema.
+SET allow_system_table_mods = on;
 CREATE INDEX IF NOT EXISTS babelfish_identifier_mapping_name_idx ON sys.babelfish_identifier_mapping
 	(nspname, pg_catalog_type, original_identifier_name);
+RESET allow_system_table_mods;
 
 -- Drops the temporary procedure used by the upgrade script.
 -- Please have this be one of the last statements executed in this upgrade script.
