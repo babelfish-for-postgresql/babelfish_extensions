@@ -466,7 +466,7 @@ GO
 
 ~~ERROR (Message: ERROR: sp_rename is not supported from PostgreSQL endpoint.
   Where: SQL statement "EXEC sys.babelfish_sp_rename_internal @subname, @newname, @schemaname, @currtype, @curr_relname"
-PL/tsql function sp_rename(nvarchar,sysname,"varchar") line 132 at EXEC
+PL/tsql function sp_rename(nvarchar,sysname,"varchar") line 145 at EXEC
     Server SQLState: 0A000)~~
 
 
@@ -619,7 +619,7 @@ GO
 
 ~~ERROR (Message: ERROR: sp_rename is not supported from PostgreSQL endpoint.
   Where: SQL statement "EXEC sys.babelfish_sp_rename_internal @subname, @newname, @schemaname, @currtype, @curr_relname"
-PL/tsql function sp_rename(nvarchar,sysname,"varchar") line 132 at EXEC
+PL/tsql function sp_rename(nvarchar,sysname,"varchar") line 145 at EXEC
     Server SQLState: 0A000)~~
 
 
@@ -629,7 +629,7 @@ GO
 
 ~~ERROR (Message: ERROR: sp_rename is not supported from PostgreSQL endpoint.
   Where: SQL statement "EXEC sys.babelfish_sp_rename_internal @subname, @newname, @schemaname, @currtype, @curr_relname"
-PL/tsql function sp_rename(nvarchar,sysname,"varchar") line 132 at EXEC
+PL/tsql function sp_rename(nvarchar,sysname,"varchar") line 145 at EXEC
     Server SQLState: 0A000)~~
 
 
@@ -642,7 +642,7 @@ GO
 
 ~~ERROR (Message: ERROR: sp_rename is not supported from PostgreSQL endpoint.
   Where: SQL statement "EXEC sys.babelfish_sp_rename_internal @subname, @newname, @schemaname, @currtype, @curr_relname"
-PL/tsql function sp_rename(nvarchar,sysname,"varchar") line 132 at EXEC
+PL/tsql function sp_rename(nvarchar,sysname,"varchar") line 145 at EXEC
     Server SQLState: 0A000)~~
 
 
@@ -652,7 +652,7 @@ GO
 
 ~~ERROR (Message: ERROR: sp_rename is not supported from PostgreSQL endpoint.
   Where: SQL statement "EXEC sys.babelfish_sp_rename_internal @subname, @newname, @schemaname, @currtype, @curr_relname"
-PL/tsql function sp_rename(nvarchar,sysname,"varchar") line 132 at EXEC
+PL/tsql function sp_rename(nvarchar,sysname,"varchar") line 145 at EXEC
     Server SQLState: 0A000)~~
 
 
