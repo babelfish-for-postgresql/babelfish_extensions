@@ -3876,10 +3876,10 @@ sp_rename_internal(PG_FUNCTION_ARGS)
 			ereport(ERROR, (errcode(ERRCODE_NULL_VALUE_NOT_ALLOWED),
 							errmsg("Procedure or function 'sp_rename' expects parameter '@newname', which was not supplied.")));
 		/*
-		 * For TRIGGER (TA/TR), INDEX (IX), COLUMN (CO) and constraint (C, D, F,
-		 * PK, UQ) renames the containing relation name (@curr_relname) is
-		 * required: it is dereferenced later
-		 * via downcase_truncate_identifier(curr_relname, strlen(curr_relname)).
+		 * For TRIGGER (TA/TR), INDEX (IX), COLUMN (CO) and constraint (C, D,
+		 * F, PK, UQ) renames the containing relation name (@curr_relname) is
+		 * required: it is dereferenced later via
+		 * downcase_truncate_identifier(curr_relname, strlen(curr_relname)).
 		 * @curr_relname defaults to NULL and this procedure is granted to
 		 * PUBLIC, so a missing value would otherwise crash the backend on
 		 * strlen(NULL). Reject it here alongside the other required parameters.
@@ -4041,20 +4041,20 @@ sp_rename_internal(PG_FUNCTION_ARGS)
 								 obj_name, new_name);
 
 		/*
-		 * Maintain babelfish_identifier_mapping on rename for SEQUENCE / TYPE,
-		 * and for a constraint, whose rows are kept per table.
-		 * Both the delete of the old entry and the insert of the new entry are
-		 * keyed on the PHYSICAL schema (matching store_sequence_original_name /
-		 * the CREATE DOMAIN path and how the sys views resolve names). Doing
-		 * both here with a single physical-schema resolution keeps the delete
-		 * and insert consistent; renaming to a shorter name still removes any
+		 * Maintain babelfish_identifier_mapping on rename for SEQUENCE /
+		 * TYPE, and for a constraint, whose rows are kept per table. Both the
+		 * delete of the old entry and the insert of the new entry are keyed
+		 * on the PHYSICAL schema (matching store_sequence_original_name / the
+		 * CREATE DOMAIN path and how the sys views resolve names). Doing both
+		 * here with a single physical-schema resolution keeps the delete and
+		 * insert consistent; renaming to a shorter name still removes any
 		 * stale long-name row.
 		 */
 		if ((objtype_code == OBJECT_SEQUENCE || objtype_code == OBJECT_TYPE ||
 			 objtype_code == OBJECT_TABCONSTRAINT) &&
 			schema_name != NULL)
 		{
-			BbfIdentMappingObjType	catalog_type = (objtype_code == OBJECT_SEQUENCE) ? BBF_IDENT_SEQUENCE :
+			BbfIdentMappingObjType catalog_type = (objtype_code == OBJECT_SEQUENCE) ? BBF_IDENT_SEQUENCE :
 				(objtype_code == OBJECT_TYPE) ? BBF_IDENT_TYPE : BBF_IDENT_CONSTRAINT;
 			const char *parent = (objtype_code == OBJECT_TABCONSTRAINT) ? cr.relname : NULL;
 			char	   *physical_schema = get_physical_schema_from_logical(schema_name);
