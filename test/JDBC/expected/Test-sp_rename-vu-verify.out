@@ -2258,6 +2258,14 @@ GO
 ~~ERROR (Message: There is already an object named 'sprn6257_d_pk' in the database.)~~
 
 
+-- and a CHECK to the DEFAULT's name
+EXEC sp_rename 'sprn6257_d_ck', 'sprn6257_d_df', 'OBJECT';
+GO
+~~ERROR (Code: 15335)~~
+
+~~ERROR (Message: Error: The new name 'sprn6257_d_df' is already in use as a OBJECT name and would cause a duplicate that is not permitted.)~~
+
+
 -- not found
 EXEC sp_rename 'sprn6257_nosuch_df', 'x', 'OBJECT';
 GO

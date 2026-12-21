@@ -1255,6 +1255,10 @@ GO
 EXEC sp_rename 'sprn6257_d_df', 'sprn6257_d_pk', 'OBJECT';
 GO
 
+-- and a CHECK to the DEFAULT's name
+EXEC sp_rename 'sprn6257_d_ck', 'sprn6257_d_df', 'OBJECT';
+GO
+
 -- not found
 EXEC sp_rename 'sprn6257_nosuch_df', 'x', 'OBJECT';
 GO

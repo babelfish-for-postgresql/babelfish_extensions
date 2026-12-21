@@ -4404,12 +4404,15 @@ sp_rename_constraint(const char *obj_name, const char *new_name,
 	relname = get_rel_name(relid);
 
 	/*
-	 * RENAME CONSTRAINT checks the table's constraints, but index names are
-	 * mangled, so it would not see another index of the table with the name.
+	 * RENAME CONSTRAINT checks the table's constraints, but not its DEFAULT
+	 * names, which are only mapping rows, and index names are mangled, so it
+	 * would not see another index of the table with the name.
 	 */
 	if (strcmp(old_conname, new_conname) != 0 &&
-		(contype == CONSTRAINT_PRIMARY || contype == CONSTRAINT_UNIQUE) &&
-		index_name_in_use_on_table(relid, get_constraint_index(conoid), new_name))
+		(get_default_constraint_column(physical_schema, relname,
+									   new_conname) != NULL ||
+		 ((contype == CONSTRAINT_PRIMARY || contype == CONSTRAINT_UNIQUE) &&
+		  index_name_in_use_on_table(relid, get_constraint_index(conoid), new_name))))
 		ereport(ERROR,
 				(errcode(ERRCODE_DUPLICATE_OBJECT),
 				 errmsg("Error: The new name '%s' is already in use as a %s name and would cause a duplicate that is not permitted.",
