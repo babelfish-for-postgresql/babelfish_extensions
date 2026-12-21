@@ -8,7 +8,7 @@
  *-------------------------------------------------------------------------
  */
 
-#define BABELFISH_VERSION_STR "3.17.0"
-#define BABELFISH_INTERNAL_VERSION_STR "Babelfish 15.21.0.0"
+#define BABELFISH_VERSION_STR "3.18.0"
+#define BABELFISH_INTERNAL_VERSION_STR "Babelfish 15.22.0.0"
 #define BABEL_COMPATIBILITY_VERSION "12.0.2000.8"
 #define BABEL_COMPATIBILITY_MAJOR_VERSION "12"
