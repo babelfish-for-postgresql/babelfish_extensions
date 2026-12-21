@@ -24,7 +24,7 @@
 #include "src/include/tds_secure.h"
 #include "src/include/faultinjection.h"
 #include "src/include/guc.h"
-#include "src/antlr_batch_parse_cache.h"
+#include "src/antlr_cache.h"
 
 /* Global variables */
 int			pe_port;

@@ -14,7 +14,7 @@
 #include "pltsql_instr.h"
 #include "pltsql.h"
 #include "pl_explain.h"
-#include "antlr_batch_parse_cache.h"
+#include "antlr_cache.h"
 #include "miscadmin.h"
 #include "access/parallel.h"
 

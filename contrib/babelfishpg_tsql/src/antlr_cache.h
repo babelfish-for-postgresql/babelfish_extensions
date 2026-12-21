@@ -1,6 +1,6 @@
 /*-------------------------------------------------------------------------
  *
- * antlr_batch_parse_cache.h
+ * antlr_cache.h
  *    Shared memory ANTLR parse tree cache for batch T-SQL queries.
  *
  * Key: query text + database id + parameter signature (parameter
@@ -12,8 +12,8 @@
  *
  *-------------------------------------------------------------------------
  */
-#ifndef ANTLR_BATCH_PARSE_CACHE_H
-#define ANTLR_BATCH_PARSE_CACHE_H
+#ifndef ANTLR_CACHE_H
+#define ANTLR_CACHE_H
 
 #include "postgres.h"
 #include "lib/stringinfo.h"
@@ -151,4 +151,4 @@ extern Datum antlr_batch_parse_cache_stats(PG_FUNCTION_ARGS);
 extern Datum flush_antlr_batch_parse_cache(PG_FUNCTION_ARGS);
 extern Datum antlr_batch_parse_cache_entries(PG_FUNCTION_ARGS);
 
-#endif							/* ANTLR_BATCH_PARSE_CACHE_H */
+#endif							/* ANTLR_CACHE_H */
