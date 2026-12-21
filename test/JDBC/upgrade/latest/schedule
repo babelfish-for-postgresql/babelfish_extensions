@@ -687,6 +687,7 @@ BABEL-5788
 BABEL-6814
 BABEL-1664
 BABEL-6890
+antlr_batch_parse_cache_settings
 sys-fn_varbintohexstr
 babel_string_to_money_reg
 string_aggregate

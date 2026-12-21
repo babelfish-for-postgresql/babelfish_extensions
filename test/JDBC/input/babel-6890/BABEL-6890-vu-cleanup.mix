@@ -54,5 +54,9 @@ IF EXISTS (SELECT * FROM sys.schemas WHERE name = 'babel_6890_s2')
     DROP SCHEMA babel_6890_s2;
 GO
 
+-- Drop the table from the settings test (46)
+DROP TABLE IF EXISTS dbo.babel_6890_is;
+GO
+
 PRINT 'BABEL-6890 cleanup completed';
 GO
