@@ -4016,10 +4016,33 @@ sp_rename_internal(PG_FUNCTION_ARGS)
 				char	   *old_phys = downcase_truncate_identifier(obj_name, strlen(obj_name), false);
 				char	   *new_phys = downcase_truncate_identifier(new_name, strlen(new_name), false);
 
-				update_bbf_ident_mapping_parent(physical_schema, BBF_IDENT_CONSTRAINT,
-												old_phys, new_phys);
+				update_bbf_ident_mapping_key(NULL, new_phys, physical_schema,
+											 BBF_IDENT_CONSTRAINT, old_phys);
+				/* DEFAULT names are kept per table as well */
+				update_bbf_ident_mapping_key(NULL, new_phys, physical_schema,
+											 BBF_IDENT_DEFAULT, old_phys);
 				pfree(old_phys);
 				pfree(new_phys);
+				pfree(physical_schema);
+			}
+		}
+
+		/* a DEFAULT name is kept per column, so it moves with the column */
+		if (objtype_code == OBJECT_COLUMN && schema_name != NULL)
+		{
+			char	   *physical_schema = get_physical_schema_from_logical(schema_name);
+
+			if (physical_schema)
+			{
+				char	   *phys_rel = downcase_truncate_identifier(curr_relname, strlen(curr_relname), false);
+				char	   *old_att = downcase_truncate_identifier(obj_name, strlen(obj_name), false);
+				char	   *new_att = downcase_truncate_identifier(new_name, strlen(new_name), false);
+
+				update_bbf_ident_mapping_key(old_att, new_att, physical_schema,
+											 BBF_IDENT_DEFAULT, phys_rel);
+				pfree(phys_rel);
+				pfree(old_att);
+				pfree(new_att);
 				pfree(physical_schema);
 			}
 		}
