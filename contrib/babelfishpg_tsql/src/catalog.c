@@ -3174,6 +3174,8 @@ alter_user_can_connect(bool is_grant, char *user_name, char *db_name)
 	Datum		new_record_user_ext[BBF_AUTHID_USER_EXT_NUM_COLS];
 	bool		new_record_nulls_user_ext[BBF_AUTHID_USER_EXT_NUM_COLS];
 	bool		new_record_repl_user_ext[BBF_AUTHID_USER_EXT_NUM_COLS];
+	bool		is_guest = (strcmp(user_name, GUEST) == 0);
+	bool		skip_update = false;
 
 	bbf_authid_user_ext_rel = table_open(get_authid_user_ext_oid(),
 										 RowExclusiveLock);
@@ -3204,10 +3206,14 @@ alter_user_can_connect(bool is_grant, char *user_name, char *db_name)
 				 errmsg("Cannot find the user \"%s\", because it does not exist or you do not have permission.", user_name)));
 
 	/*
-	 * Read the current value so we can skip the membership update when
-	 * user_can_connect does not change (e.g. GRANT CONNECT run twice).
-	 * Duplicate grants would create extra pg_auth_members rows with a
-	 * different grantor, which has caused dump-ordering failures on MVU.
+	 * Read the current value so we can skip work when user_can_connect does
+	 * not change. A repeated GRANT CONNECT on guest returns early: running it
+	 * again would add duplicate pg_auth_members rows with a different
+	 * grantor, which has caused dump-ordering failures on MVU. A repeated
+	 * REVOKE CONNECT only deletes existing rows, so it always runs the
+	 * membership cleanup below (this removes stale rows); only the catalog
+	 * update is skipped because the row would not change. Non-guest
+	 * principals intentionally still run the full path.
 	 */
 	{
 		bool		is_null;
@@ -3217,40 +3223,41 @@ alter_user_can_connect(bool is_grant, char *user_name, char *db_name)
 		int32		old_connect = is_null ? -1 : DatumGetInt32(old_val);
 		int32		new_connect = is_grant ? 1 : 0;
 
-		if (old_connect == new_connect && strcmp(user_name, GUEST) == 0)
+		if (old_connect == new_connect && is_guest)
 		{
-			/*
-			 * Only skip a repeated same-state GRANT/REVOKE CONNECT on guest,
-			 * to avoid creating duplicate membership rows. Non-guest
-			 * principals intentionally still run the full path below, which
-			 * prevents membership drift for them.
-			 */
-			table_endscan(tblscan);
-			table_close(bbf_authid_user_ext_rel, RowExclusiveLock);
-			return;
+			if (is_grant)
+			{
+				table_endscan(tblscan);
+				table_close(bbf_authid_user_ext_rel, RowExclusiveLock);
+				return;
+			}
+			skip_update = true;
 		}
 	}
 
-	/*
-	 * Update the column user_can_connect to 1 in case of GRANT and to 0 in
-	 * case of REVOKE
-	 */
-	if (is_grant)
-		new_record_user_ext[USER_EXT_USER_CAN_CONNECT] = Int32GetDatum(1);
-	else
-		new_record_user_ext[USER_EXT_USER_CAN_CONNECT] = Int32GetDatum(0);
+	if (!skip_update)
+	{
+		/*
+		 * Update the column user_can_connect to 1 in case of GRANT and to 0
+		 * in case of REVOKE
+		 */
+		if (is_grant)
+			new_record_user_ext[USER_EXT_USER_CAN_CONNECT] = Int32GetDatum(1);
+		else
+			new_record_user_ext[USER_EXT_USER_CAN_CONNECT] = Int32GetDatum(0);
 
-	new_record_repl_user_ext[USER_EXT_USER_CAN_CONNECT] = true;
+		new_record_repl_user_ext[USER_EXT_USER_CAN_CONNECT] = true;
 
-	new_tuple = heap_modify_tuple(usertuple,
-								  bbf_authid_user_ext_dsc,
-								  new_record_user_ext,
-								  new_record_nulls_user_ext,
-								  new_record_repl_user_ext);
+		new_tuple = heap_modify_tuple(usertuple,
+									  bbf_authid_user_ext_dsc,
+									  new_record_user_ext,
+									  new_record_nulls_user_ext,
+									  new_record_repl_user_ext);
 
-	CatalogTupleUpdate(bbf_authid_user_ext_rel, &new_tuple->t_self, new_tuple);
+		CatalogTupleUpdate(bbf_authid_user_ext_rel, &new_tuple->t_self, new_tuple);
 
-	heap_freetuple(new_tuple);
+		heap_freetuple(new_tuple);
+	}
 
 	table_endscan(tblscan);
 	table_close(bbf_authid_user_ext_rel, RowExclusiveLock);
@@ -3259,9 +3266,10 @@ alter_user_can_connect(bool is_grant, char *user_name, char *db_name)
 	 * A login without a user acts as guest only while guest may connect, so
 	 * enabling or disabling guest also grants or revokes guest membership.
 	 */
-	if (strcmp(user_name, GUEST) == 0)
+	if (is_guest)
 	{
-		CommandCounterIncrement();
+		if (!skip_update)
+			CommandCounterIncrement();
 		set_guest_membership_for_logins(db_name, is_grant);
 	}
 }

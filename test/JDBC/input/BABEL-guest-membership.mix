@@ -661,6 +661,62 @@ SELECT pg_catalog.pg_has_role('babel_7351_l1', 'babel_7351_db_guest', 'MEMBER') 
        pg_catalog.pg_has_role('babel_7351_l2', 'babel_7351_db_guest', 'MEMBER') AS l2;
 GO
 
+-- A repeated REVOKE CONNECT FROM guest still removes a stale guest role row.
+-- tsql
+USE babel_7351_db;
+GO
+
+REVOKE CONNECT FROM guest;
+GO
+
+-- psql
+-- Seed a stale membership of an unmapped login while guest is disabled
+GRANT babel_7351_db_guest TO babel_7351_l2;
+GO
+
+SELECT count(*) AS stale_rows
+FROM pg_catalog.pg_auth_members am
+JOIN pg_catalog.pg_roles r ON r.oid = am.roleid
+JOIN pg_catalog.pg_roles m ON m.oid = am.member
+WHERE r.rolname = 'babel_7351_db_guest' AND m.rolname = 'babel_7351_l2';
+GO
+
+-- tsql
+USE babel_7351_db;
+GO
+
+REVOKE CONNECT FROM guest;
+GO
+
+-- psql
+SELECT count(*) AS rows_left
+FROM pg_catalog.pg_auth_members am
+JOIN pg_catalog.pg_roles r ON r.oid = am.roleid
+JOIN pg_catalog.pg_roles m ON m.oid = am.member
+WHERE r.rolname = 'babel_7351_db_guest' AND m.rolname = 'babel_7351_l2';
+GO
+
+-- A repeated GRANT CONNECT TO guest adds no duplicate rows: one row per login
+-- tsql
+USE babel_7351_db;
+GO
+
+GRANT CONNECT TO guest;
+GO
+
+GRANT CONNECT TO guest;
+GO
+
+-- psql
+SELECT m.rolname, count(*) AS member_rows
+FROM pg_catalog.pg_auth_members am
+JOIN pg_catalog.pg_roles r ON r.oid = am.roleid
+JOIN pg_catalog.pg_roles m ON m.oid = am.member
+WHERE r.rolname = 'babel_7351_db_guest'
+  AND m.rolname IN ('babel_7351_l1', 'babel_7351_l2')
+GROUP BY m.rolname ORDER BY m.rolname;
+GO
+
 -- tsql
 USE master;
 GO
