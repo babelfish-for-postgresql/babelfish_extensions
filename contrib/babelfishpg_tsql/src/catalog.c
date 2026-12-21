@@ -6484,6 +6484,15 @@ get_tvp_typename_typeschemaname(char *proc_name, char *target_arg_name, char **t
 		MemoryContextSwitchTo(oldContext);
 		ReleaseSysCache(tuple);
 	}
+	else if (HeapTupleIsValid(tuple))
+	{
+		/*
+		 * No USAGE on the type. Raise an error, otherwise the output
+		 * parameters stay unset and the caller uses them uninitialized.
+		 */
+		ReleaseSysCache(tuple);
+		aclcheck_error_type(ACLCHECK_NO_PRIV, tvp_proargtype);
+	}
 
 	if(!xactStarted)
 		CommitTransactionCommand();

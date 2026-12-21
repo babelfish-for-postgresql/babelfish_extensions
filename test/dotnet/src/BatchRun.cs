@@ -27,6 +27,13 @@ namespace BabelfishDotnetFramework
 			DbCommand bblCmd = testUtils.CreateDbCommand(null, bblCnn);
 			DbTransaction bblTransaction = null;
 
+			/*
+			 * Connection of the login set by the "dotnet_login" directive. bblCnn keeps pointing at the
+			 * connection of the login from config.txt, so it can be restored with "dotnet_login#!#reset".
+			 */
+			DbConnection masterCnn = bblCnn;
+			DbConnection loginCnn = null;
+
 			bool testFlag = true;
 
 			bool isSql = queryFilePath.Substring( queryFilePath.Length - 3).Equals("sql");
@@ -256,6 +263,30 @@ namespace BabelfishDotnetFramework
 							testUtils.PrintToLogsOrConsole("####################### END OF PROCEDURE ########################", logger, "information");
 							testUtils.PrintToLogsOrConsole("#################################################################\n", logger, "information");
 						}
+						/*
+						 * Case for running the statements that follow as another login.
+						 * dotnet_login#!#user|-|<login>#!#pwd|-|<password> switches to that login,
+						 * dotnet_login#!#reset switches back to the login from config.txt.
+						 */
+						else if (strLine.ToLowerInvariant().StartsWith("dotnet_login"))
+						{
+							bblCmd?.Dispose();
+							loginCnn?.Dispose();
+							loginCnn = null;
+							if (strLine.ToLowerInvariant().Contains("#!#reset"))
+							{
+								bblCnn = masterCnn;
+							}
+							else
+							{
+								loginCnn = testUtils.GetDbConnection(testUtils.AuthHelper(strLine));
+								loginCnn.Open();
+								bblCnn = loginCnn;
+							}
+							bblCmd = testUtils.CreateDbCommand(null, bblCnn);
+							stCount--;
+							testCaseCount--;
+						}
 						/* Case for Authentication Steps. */
 						else if (strLine.ToLowerInvariant().StartsWith("dotnet_auth"))
 						{
@@ -365,6 +396,7 @@ namespace BabelfishDotnetFramework
 			finally
 			{
 				bblCmd?.Dispose();
+				loginCnn?.Dispose();
 			}
 
 			testUtils.PrintToLogsOrConsole("###########################################################################", logger, "information");

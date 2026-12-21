@@ -162,3 +162,20 @@ drop type this_schema_name_is_also_very_looooooooooooooooooooooooooooooooooooooo
 drop schema this_schema_name_is_also_very_loooooooooooooooooooooooooooooooooooooooooong
 use master
 drop database db1
+
+# a user with execute on the procedure but no permission on the table type, with and without passing tvpTypeName
+create type tvp_noperm_t as table (a int)
+create table tvp_noperm_tab(a int)
+create procedure tvp_noperm_proc @t2 as tvp_noperm_t readonly as begin set nocount on; insert into tvp_noperm_tab (a) select a from @t2 end
+create login tvp_noperm_login with password = 'Tvp@noperm1234'
+create user tvp_noperm_user for login tvp_noperm_login
+exec('grant execute on tvp_noperm_proc to tvp_noperm_user')
+dotnet_login#!#user|-|tvp_noperm_login#!#pwd|-|Tvp@noperm1234#!#others|-|Encrypt=false;Pooling=false
+storedproc#!#prep#!#tvp_noperm_proc#!#tvp|-|t2|-|tvp_noperm_t|-|../../../utils/tvp-test-dotnet.csv
+storedproc#!#prep#!#tvp_noperm_proc#!#tvp|-|t2|-| |-|../../../utils/tvp-test-dotnet.csv
+dotnet_login#!#reset
+drop user tvp_noperm_user
+drop login tvp_noperm_login
+drop procedure tvp_noperm_proc
+drop table tvp_noperm_tab
+drop type tvp_noperm_t
