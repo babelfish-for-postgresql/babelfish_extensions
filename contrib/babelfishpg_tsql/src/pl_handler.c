@@ -6438,7 +6438,6 @@ bbf_ProcessUtility(PlannedStmt *pstmt,
 		case T_RenameStmt:
 			{
 				RenameStmt *stmt = (RenameStmt *) parsetree;
-				Oid			renamed_index = InvalidOid;
 
 				/*
 				 * Block RENAME TSQL functions/procedures, and RENAME of the
@@ -6446,18 +6445,6 @@ bbf_ProcessUtility(PlannedStmt *pstmt,
 				 */
 				if (sql_dialect == SQL_DIALECT_PG && !babelfish_dump_restore && !pltsql_enable_rename_from_pg && !superuser())
 					restrict_rename_stmt(stmt);
-
-				/* ALTER INDEX or ALTER TABLE ... RENAME of an index */
-				if (sql_dialect != SQL_DIALECT_TSQL && !babelfish_dump_restore &&
-					(stmt->renameType == OBJECT_INDEX || stmt->renameType == OBJECT_TABLE) &&
-					stmt->relation)
-				{
-					renamed_index = RangeVarGetRelid(stmt->relation, NoLock, true);
-					if (OidIsValid(renamed_index) &&
-						get_rel_relkind(renamed_index) != RELKIND_INDEX &&
-						get_rel_relkind(renamed_index) != RELKIND_PARTITIONED_INDEX)
-						renamed_index = InvalidOid;
-				}
 
 				if (prev_ProcessUtility)
 					prev_ProcessUtility(pstmt, queryString, readOnlyTree, context,
@@ -6474,34 +6461,6 @@ bbf_ProcessUtility(PlannedStmt *pstmt,
 					/* Clean up. Restore previous state. */
 					return;
 				}
-
-				/*
-				 * Drop the long-name mapping row keyed on the old physical
-				 * name.
-				 */
-				if (stmt->renameType == OBJECT_TABCONSTRAINT && stmt->relation &&
-					strcmp(stmt->subname, stmt->newname) != 0)
-				{
-					Oid			relid = RangeVarGetRelid(stmt->relation, NoLock, true);
-
-					if (OidIsValid(relid))
-					{
-						Oid			conoid = get_relation_constraint_oid(relid, stmt->newname, true);
-
-						delete_bbf_ident_mapping(stmt->subname,
-												 get_namespace_name(get_rel_namespace(relid)),
-												 BBF_IDENT_CONSTRAINT, get_rel_name(relid));
-						/* a PRIMARY KEY or UNIQUE index is renamed with it */
-						if (!babelfish_dump_restore && OidIsValid(conoid) &&
-							OidIsValid(get_constraint_index(conoid)))
-							clear_key_constraint_original_name(get_constraint_index(conoid),
-															   stmt->subname);
-					}
-				}
-
-				/* Renaming a PK/UQ index renames its constraint too. */
-				if (OidIsValid(renamed_index) && strcmp(stmt->relation->relname, stmt->newname) != 0)
-					clear_key_constraint_original_name(renamed_index, stmt->relation->relname);
 				check_extra_schema_restrictions(parsetree);
 
 				return;

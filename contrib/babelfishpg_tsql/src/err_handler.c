@@ -139,11 +139,6 @@ is_ignorable_error(int pg_error_code, uint8_t override_flag)
 		case SQL_ERROR_15003:
 		case SQL_ERROR_15335:
 		case SQL_ERROR_15248:
-		case SQL_ERROR_15225:
-		case SQL_ERROR_15223:
-		case SQL_ERROR_15253:
-		case SQL_ERROR_15333:
-		case SQL_ERROR_1222:
 			{
 				elog(DEBUG1, "TSQL TXN is_ignorable_error %d", latest_error_code);
 				return true;
@@ -313,10 +308,6 @@ ignore_xact_abort_error(int pg_error_code, uint8_t override_flag)
 		case SQL_ERROR_15003:
 		case SQL_ERROR_15335:
 		case SQL_ERROR_15248:
-		case SQL_ERROR_15225:
-		case SQL_ERROR_15223:
-		case SQL_ERROR_15253:
-		case SQL_ERROR_15333:
 			{
 				elog(DEBUG1, "TSQL TXN ignore_xact_abort_error %d", latest_error_code);
 				return true;

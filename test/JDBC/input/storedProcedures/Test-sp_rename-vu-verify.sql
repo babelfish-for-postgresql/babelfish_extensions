@@ -157,8 +157,7 @@ FROM sys.babelfish_view_def WHERE object_name LIKE '%sp_rename_vu%'
 ORDER BY schema_name, object_name
 GO
 
--- Null input for objtype: looked up as an object (or table.column) in the
--- default schema; this view is in another schema, so 15225
+-- Null input for objtype: Error temporarily, as only OBJECT type is supported
 EXEC sp_rename 'sp_rename_vu_view1_new', 'sp_rename_vu_view1';
 GO
 
@@ -548,65 +547,19 @@ GO
 EXEC sp_rename 'sprn6257_s.[dbo.sprn6257_s_ck]', 'sprn6257_s_ck', 'OBJECT';
 GO
 
+EXEC sp_rename 'sprn6257_s.sprn6257_s_pk_new', 'sprn6257_s_pk', 'OBJECT';
+GO
+
 -- missing constraint
 EXEC sp_rename 'sprn6257_nosuch', 'sprn6257_x', 'OBJECT';
 GO
 
--- the new name is in use: same table, another table, a table
+-- the new name is in use on the same table, or for a PK (its index takes the
+-- name too) by a table
 EXEC sp_rename 'sprn6257_ck', 'sprn6257_uq', 'OBJECT';
 GO
 
-EXEC sp_rename 'sprn6257_ck', 'sprn6257_ck2', 'OBJECT';
-GO
-
 EXEC sp_rename 'sprn6257_pk', 'sprn6257_f', 'OBJECT';
-GO
-
--- the new name is in use by a procedure
-CREATE PROCEDURE sprn6257_proc AS SELECT 1;
-GO
-
-EXEC sp_rename 'sprn6257_ck', 'sprn6257_proc', 'OBJECT';
-GO
-
-DROP PROCEDURE sprn6257_proc;
-GO
-
--- NOT NULL constraints are not in sys.objects, so their names are not a
--- collision with another table's constraint
-SELECT conname FROM pg_catalog.pg_constraint WHERE conname = 'sprn6257_p_a_not_null' ORDER BY 1;
-GO
-
-EXEC sp_rename 'sprn6257_ck2', 'sprn6257_p_a_not_null', 'OBJECT';
-GO
-
-SELECT name FROM sys.check_constraints WHERE parent_object_id = OBJECT_ID('sprn6257_f') ORDER BY 1;
-GO
-
-EXEC sp_rename 'sprn6257_p_a_not_null', 'sprn6257_ck2', 'OBJECT';
-GO
-
--- the same name in another schema is not a collision
-EXEC sp_rename 'sprn6257_s.sprn6257_s_pk_new', 'sprn6257_pk', 'OBJECT';
-GO
-
-EXEC sp_rename 'sprn6257_s.sprn6257_pk', 'sprn6257_s_pk', 'OBJECT';
-GO
-
-SELECT name, type FROM sys.objects WHERE name LIKE 'sprn6257%' AND type IN ('C', 'F', 'PK', 'UQ') ORDER BY name;
-GO
-
--- a DEFAULT made by vu-prepare, renamed by the name sys.default_constraints
--- shows (the user name, or after an upgrade from a release that did not
--- store it, the generated one)
-DECLARE @df_name sys.sysname = 'sprn6257_s.' + (SELECT name FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('sprn6257_s.sprn6257_st'));
-EXEC sp_rename @df_name, 'sprn6257_s_df_new', 'OBJECT';
-GO
-
-SELECT name, is_system_named, COL_NAME(parent_object_id, parent_column_id) AS col FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('sprn6257_s.sprn6257_st');
-GO
-
-EXEC sp_rename 'sprn6257_s.sprn6257_s_df_new', 'sprn6257_s_df', 'OBJECT';
 GO
 
 -- long names (64 bytes or more) go through the identifier mapping
@@ -686,15 +639,9 @@ GO
 SELECT name FROM sys.indexes WHERE object_id = OBJECT_ID('sprn6257_pt') AND name IS NOT NULL ORDER BY name;
 GO
 
--- the catalog views list a CHECK or FOREIGN KEY of a partitioned table once,
--- as in T-SQL, and renaming it renames its partition copies too
+-- sys.objects lists a CHECK or FOREIGN KEY of a partitioned table once, as in
+-- T-SQL, and renaming it renames its partition copies too
 SELECT name, type FROM sys.objects WHERE name LIKE 'sprn6257_pt_%' ORDER BY name;
-GO
-
-SELECT name FROM sys.check_constraints WHERE name LIKE 'sprn6257_pt_%';
-GO
-
-SELECT name FROM sys.foreign_keys WHERE name LIKE 'sprn6257_pt_%';
 GO
 
 SELECT name, type FROM sys.all_objects WHERE name LIKE 'sprn6257_pt_%' ORDER BY name;
@@ -703,16 +650,10 @@ GO
 EXEC sp_rename 'sprn6257_pt_ck', 'sprn6257_pt_ck_new', 'OBJECT';
 GO
 
-EXEC sp_rename 'sprn6257_pt_fk', 'sprn6257_pt_fk_new';
+EXEC sp_rename 'sprn6257_pt_fk', 'sprn6257_pt_fk_new', 'OBJECT';
 GO
 
 SELECT name, type FROM sys.objects WHERE name LIKE 'sprn6257_pt_%' ORDER BY name;
-GO
-
-SELECT COUNT(*) FROM sys.check_constraints WHERE name = 'sprn6257_pt_ck_new';
-GO
-
-SELECT COUNT(*) FROM sys.foreign_keys WHERE name = 'sprn6257_pt_fk_new';
 GO
 
 INSERT INTO sprn6257_pt VALUES (5, 1, 99);
@@ -763,76 +704,12 @@ GO
 DROP TABLE #sprn6257_tmp;
 GO
 
--- direct calls of the internal procedure: shared schemas are not searched,
--- and a NULL @schemaname is an error
+-- direct calls of the internal procedure: shared schemas are not searched
 EXEC sys.babelfish_sp_rename_internal 'babelfish_sysdatabases_pkey', 'sprn6257_x', 'sys', 'PK';
-GO
-
-EXEC sys.babelfish_sp_rename_internal 'sprn6257_ck', 'sprn6257_x', NULL, 'C';
 GO
 
 -- edge constraints do not exist in Babelfish
 EXEC sys.babelfish_sp_rename_internal 'sprn6257_ec', 'sprn6257_ec_new', 'dbo', 'EC';
-GO
-
--- a long PRIMARY KEY name and a long index name are kept when the table is
--- renamed
-CREATE TABLE sprnlong6257_t (
-    a INT CONSTRAINT sprnlong6257_pk_abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz PRIMARY KEY,
-    b INT);
-GO
-
-CREATE INDEX sprnlong6257_ix_abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz ON sprnlong6257_t (b);
-GO
-
-EXEC sp_rename 'sprnlong6257_t', 'sprnlong6257_t2', 'OBJECT';
-GO
-
-SELECT name, type FROM sys.objects WHERE parent_object_id = OBJECT_ID('sprnlong6257_t2') ORDER BY name;
-GO
-
-SELECT name FROM sys.indexes WHERE object_id = OBJECT_ID('sprnlong6257_t2') AND name IS NOT NULL ORDER BY 1;
-GO
-
-EXEC sp_rename 'sprnlong6257_t2', 'sprnlong6257_t', 'OBJECT';
-GO
-
-SELECT name, type FROM sys.objects WHERE parent_object_id = OBJECT_ID('sprnlong6257_t') ORDER BY name;
-GO
-
-SELECT name FROM sys.indexes WHERE object_id = OBJECT_ID('sprnlong6257_t') AND name IS NOT NULL ORDER BY 1;
-GO
-
-DROP TABLE sprnlong6257_t;
-GO
-
--- a PK/UQ renamed to a long name keeps it when the table is renamed, and can
--- be dropped by that name
-CREATE TABLE sprn6257_lt (a INT CONSTRAINT sprn6257_lt_pk PRIMARY KEY, b INT CONSTRAINT sprn6257_lt_uq UNIQUE);
-GO
-
-EXEC sp_rename 'sprn6257_lt_pk', 'Sprn6257_Lt_Pk_ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz', 'OBJECT';
-GO
-
-EXEC sp_rename 'sprn6257_lt_uq', 'sprn6257_lt_uq_abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz', 'OBJECT';
-GO
-
-EXEC sp_rename 'sprn6257_lt', 'sprn6257_lt2', 'OBJECT';
-GO
-
-SELECT name, type FROM sys.objects WHERE parent_object_id = OBJECT_ID('sprn6257_lt2') ORDER BY name;
-GO
-
-SELECT name FROM sys.indexes WHERE object_id = OBJECT_ID('sprn6257_lt2') AND name IS NOT NULL ORDER BY 1;
-GO
-
-ALTER TABLE sprn6257_lt2 DROP CONSTRAINT sprn6257_lt_uq_abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz;
-GO
-
-SELECT name, type FROM sys.objects WHERE parent_object_id = OBJECT_ID('sprn6257_lt2') ORDER BY name;
-GO
-
-DROP TABLE sprn6257_lt2;
 GO
 
 -- name forms: brackets, double quotes, spaces, special and non-ASCII
@@ -933,13 +810,6 @@ GO
 SELECT name, is_primary_key, is_unique_constraint FROM sys.indexes WHERE object_id = OBJECT_ID('sprn6257_p') AND name IS NOT NULL ORDER BY name;
 GO
 
--- the name check applies, and the index must be on the table given
-EXEC sp_rename 'sprn6257_p.sprn6257_pk_ix', 'sprn6257_fk', 'INDEX';
-GO
-
-EXEC sp_rename 'sprn6257_f.sprn6257_pk_ix', 'sprn6257_pk', 'INDEX';
-GO
-
 EXEC sp_rename 'sprn6257_p.sprn6257_pk_ix', 'sprn6257_pk', 'INDEX';
 GO
 
@@ -982,81 +852,6 @@ DROP INDEX sprn6257_ix ON sprn6257_p;
 GO
 
 DROP INDEX sprn6257_f_ix ON sprn6257_f;
-GO
-
--- more names in use: view, function, sequence, trigger, the table itself, and
--- a constraint name in other case; an alias type is not in sys.objects
-CREATE VIEW sprn6257_v AS SELECT 1 AS a;
-GO
-
-CREATE FUNCTION sprn6257_fn () RETURNS INT AS BEGIN RETURN 1; END;
-GO
-
-CREATE SEQUENCE sprn6257_seq START WITH 1;
-GO
-
-CREATE TRIGGER sprn6257_trg ON sprn6257_f AFTER INSERT AS SELECT 1;
-GO
-
-CREATE TYPE sprn6257_typ FROM INT;
-GO
-
-EXEC sp_rename 'sprn6257_ck', 'sprn6257_v', 'OBJECT';
-GO
-
-EXEC sp_rename 'sprn6257_ck', 'sprn6257_fn', 'OBJECT';
-GO
-
-EXEC sp_rename 'sprn6257_ck', 'sprn6257_seq', 'OBJECT';
-GO
-
-EXEC sp_rename 'sprn6257_ck', 'sprn6257_trg', 'OBJECT';
-GO
-
-EXEC sp_rename 'sprn6257_ck', 'sprn6257_p', 'OBJECT';
-GO
-
-EXEC sp_rename 'sprn6257_ck', 'SPRN6257_FK', 'OBJECT';
-GO
-
-EXEC sp_rename 'sprn6257_ck', 'sprn6257_typ', 'OBJECT';
-GO
-
-SELECT name FROM sys.check_constraints WHERE parent_object_id = OBJECT_ID('sprn6257_p') ORDER BY 1;
-GO
-
-EXEC sp_rename 'sprn6257_typ', 'sprn6257_ck', 'OBJECT';
-GO
-
-DROP TRIGGER sprn6257_trg;
-GO
-
-DROP VIEW sprn6257_v;
-GO
-
-DROP FUNCTION sprn6257_fn;
-GO
-
-DROP SEQUENCE sprn6257_seq;
-GO
-
-DROP TYPE sprn6257_typ;
-GO
-
--- a DEFAULT's name is in use too: 15335
-CREATE TABLE sprn6257_df (a INT CONSTRAINT sprn6257_df_df DEFAULT 0);
-GO
-
-EXEC sp_rename 'sprn6257_ck', 'sprn6257_df_df', 'OBJECT';
-GO
-
-EXEC sp_rename 'sprn6257_pk', 'sprn6257_df_df', 'OBJECT';
-GO
-
-SELECT name, type FROM sys.objects WHERE name = 'sprn6257_df_df';
-GO
-
-DROP TABLE sprn6257_df;
 GO
 
 -- DROP CONSTRAINT by the old name fails, by the new name works
@@ -1284,14 +1079,11 @@ DECLARE @sprn6257_tv TABLE (a INT CONSTRAINT sprn6257_tv_pk PRIMARY KEY);
 EXEC sp_rename 'sprn6257_tv_pk', 'sprn6257_tv_pk2', 'OBJECT';
 GO
 
--- missing @newname, and a missing @objname
+-- missing @newname
 EXEC sp_rename 'sprn6257_ck', NULL, 'OBJECT';
 GO
 
 EXEC sp_rename 'sprn6257_ck', '', 'OBJECT';
-GO
-
-EXEC sp_rename NULL, 'sprn6257_x', 'OBJECT';
 GO
 
 SELECT name, type FROM sys.objects WHERE name LIKE 'sprn6257%' AND type IN ('C', 'F', 'PK', 'UQ') ORDER BY name;
@@ -1319,14 +1111,14 @@ GO
 
 -- the name clash is error 15335 (severity 11): TRY/CATCH catches it, and as
 -- in T-SQL it ends only the statement, not the batch or the transaction
-CREATE TABLE sprn6257_e1 (a INT CONSTRAINT sprn6257_e1_ck CHECK (a > 0));
+CREATE TABLE sprn6257_e1 (a INT CONSTRAINT sprn6257_e1_pk PRIMARY KEY, b INT);
 GO
 
-CREATE TABLE sprn6257_e2 (a INT CONSTRAINT sprn6257_e2_ck CHECK (a > 0));
+CREATE INDEX sprn6257_e1_ix ON sprn6257_e1 (b);
 GO
 
 BEGIN TRY
-    EXEC sp_rename 'sprn6257_e1_ck', 'sprn6257_e2_ck', 'OBJECT';
+    EXEC sp_rename 'sprn6257_e1_pk', 'sprn6257_e1_ix', 'OBJECT';
     SELECT 'not reached';
 END TRY
 BEGIN CATCH
@@ -1335,7 +1127,7 @@ END CATCH
 GO
 
 BEGIN TRY
-    EXEC sp_rename 'sprn6257_p.sprn6257_pk', 'sprn6257_e2_ck', 'INDEX';
+    EXEC sp_rename 'sprn6257_e1.sprn6257_e1_pk', 'sprn6257_e1_ix', 'INDEX';
 END TRY
 BEGIN CATCH
     SELECT ERROR_NUMBER() AS num, ERROR_MESSAGE() AS msg;
@@ -1343,9 +1135,9 @@ END CATCH
 GO
 
 BEGIN TRAN;
-EXEC sp_rename 'sprn6257_e1_ck', 'sprn6257_e2_ck', 'OBJECT';
+EXEC sp_rename 'sprn6257_e1_pk', 'sprn6257_e1_ix', 'OBJECT';
 SELECT @@TRANCOUNT AS trancount, XACT_STATE() AS xact_state;
-EXEC sp_rename 'sprn6257_e1_ck', 'sprn6257_e1_ck2', 'OBJECT';
+EXEC sp_rename 'sprn6257_e1_pk', 'sprn6257_e1_pk2', 'OBJECT';
 COMMIT;
 GO
 
@@ -1353,7 +1145,7 @@ SET XACT_ABORT ON;
 GO
 
 BEGIN TRAN;
-EXEC sp_rename 'sprn6257_e1_ck2', 'sprn6257_e2_ck', 'OBJECT';
+EXEC sp_rename 'sprn6257_e1_pk2', 'sprn6257_e1_ix', 'OBJECT';
 SELECT @@TRANCOUNT AS trancount, XACT_STATE() AS xact_state;
 COMMIT;
 GO
@@ -1364,112 +1156,19 @@ GO
 SELECT name FROM sys.objects WHERE name LIKE 'sprn6257_e%' ORDER BY name;
 GO
 
-DROP TABLE sprn6257_e1;
-GO
-
-DROP TABLE sprn6257_e2;
-GO
-
--- @objtype NULL: an object, else a table.column; neither gives 15225
-CREATE TABLE sprn6257_n (a INT CONSTRAINT sprn6257_n_ck CHECK (a > 0), b INT,
-    CONSTRAINT sprn6257_n_pk PRIMARY KEY (b));
-GO
-
-EXEC sp_rename 'sprn6257_n_ck', 'sprn6257_n_ck2';
-GO
-
-EXEC sp_rename 'dbo.sprn6257_n_pk', 'sprn6257_n_pk2', NULL;
-GO
-
-EXEC sp_rename 'sprn6257_n.a', 'a2';
-GO
-
-SELECT name FROM sys.objects WHERE parent_object_id = OBJECT_ID('sprn6257_n') ORDER BY name;
-GO
-
-SELECT name FROM sys.columns WHERE object_id = OBJECT_ID('sprn6257_n') ORDER BY name;
-GO
-
-EXEC sp_rename 'sprn6257_nosuch', 'sprn6257_x';
-GO
-
-EXEC sp_rename 'dbo.sprn6257_n.nosuch', 'sprn6257_x';
-GO
-
--- not found (15248) and NULL @objname (15223) end only the statement, and
--- TRY/CATCH catches them
-BEGIN TRY
-    EXEC sp_rename 'sprn6257_nosuch', 'sprn6257_x', 'OBJECT';
-END TRY
-BEGIN CATCH
-    SELECT ERROR_NUMBER() AS num, ERROR_SEVERITY() AS sev, ERROR_MESSAGE() AS msg;
-END CATCH
-GO
-
-EXEC sp_rename 'sprn6257_nosuch', 'sprn6257_x', 'object';
-SELECT 'batch continues' AS r, @@TRANCOUNT AS trancount;
-GO
-
-BEGIN TRAN;
-EXEC sp_rename 'sprn6257_nosuch', 'sprn6257_x';
-EXEC sp_rename NULL, 'sprn6257_x', 'OBJECT';
-SELECT @@TRANCOUNT AS trancount, XACT_STATE() AS xact_state;
-COMMIT;
-GO
-
-EXEC sp_rename 'sprn6257_n.nosuch', 'sprn6257_x', 'COLUMN';
-GO
-
-EXEC sp_rename 'sprn6257_n.nosuch', 'sprn6257_x', 'INDEX';
-GO
-
--- a CHECK or FOREIGN KEY may take the name of a table type, as in T-SQL; a
--- PRIMARY KEY or UNIQUE may not, since its index would need that name too
-CREATE TYPE sprn6257_tt AS TABLE (a INT);
-GO
-
-EXEC sp_rename 'sprn6257_n_ck2', 'sprn6257_tt';
-GO
-
-EXEC sp_rename 'sprn6257_n_pk2', 'sprn6257_tt';
-GO
-
-SELECT name, type FROM sys.objects WHERE parent_object_id = OBJECT_ID('sprn6257_n') ORDER BY name;
-GO
-
-SELECT name FROM sys.table_types WHERE name = 'sprn6257_tt';
-GO
-
-EXEC sp_rename 'sprn6257_tt', 'sprn6257_n_ck';
-GO
-
-SELECT name FROM sys.check_constraints WHERE parent_object_id = OBJECT_ID('sprn6257_n');
-GO
-
-DROP TABLE sprn6257_n;
-GO
-
-DROP TYPE sprn6257_tt;
-GO
-
 -- sp_rename returns 1 after an error it reports at statement level, as in T-SQL
-CREATE TABLE sprn6257_rc (a INT CONSTRAINT sprn6257_rc_ck CHECK (a > 0), b INT CONSTRAINT sprn6257_rc_ck2 CHECK (b > 0));
-GO
-
 DECLARE @rc INT = -1;
-EXEC @rc = sp_rename 'sprn6257_rc_ck', 'sprn6257_rc_ck2';
+EXEC @rc = sp_rename 'sprn6257_e1_pk2', 'sprn6257_e1_ix', 'OBJECT';
 SELECT @rc AS clash_rc;
-EXEC @rc = sp_rename 'sprn6257_rc_nosuch', 'sprn6257_rc_ck3', 'OBJECT';
-SELECT @rc AS notfound_rc;
-EXEC @rc = sp_rename 'sprn6257_rc_ck', 'sprn6257_rc_ck3';
+EXEC @rc = sp_rename 'sprn6257_e1_pk2', 'sprn6257_e1_pk', 'OBJECT';
 SELECT @rc AS ok_rc;
 GO
 
-DROP TABLE sprn6257_rc;
+DROP TABLE sprn6257_e1;
 GO
 
 -- a FOREIGN KEY that references a partitioned table: PostgreSQL adds a copy
--- per partition, which the catalog views do not show
+-- per partition, which sys.objects does not show
 CREATE PARTITION FUNCTION sprn6257_fkpf (INT) AS RANGE RIGHT FOR VALUES (10, 20);
 GO
 
@@ -1482,19 +1181,10 @@ GO
 CREATE TABLE sprn6257_fkr (x INT CONSTRAINT sprn6257_fkr_fk REFERENCES sprn6257_fkp (a), y INT CONSTRAINT sprn6257_fkr_ck CHECK (y > 0));
 GO
 
-EXEC sp_rename 'sprn6257_fkr_fk', 'sprn6257_fkr_fk2';
+EXEC sp_rename 'sprn6257_fkr_fk', 'sprn6257_fkr_fk2', 'OBJECT';
 GO
 
-SELECT 'foreign_keys' AS v, COUNT(*) AS n FROM sys.foreign_keys WHERE parent_object_id = OBJECT_ID('sprn6257_fkr')
-UNION ALL SELECT 'foreign_key_columns', COUNT(*) FROM sys.foreign_key_columns WHERE parent_object_id = OBJECT_ID('sprn6257_fkr')
-UNION ALL SELECT 'sysforeignkeys', COUNT(*) FROM sys.sysforeignkeys WHERE fkeyid = OBJECT_ID('sprn6257_fkr')
-UNION ALL SELECT 'objects', COUNT(*) FROM sys.objects WHERE parent_object_id = OBJECT_ID('sprn6257_fkr')
-UNION ALL SELECT 'table_constraints', COUNT(*) FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS WHERE TABLE_NAME = 'sprn6257_fkr'
-UNION ALL SELECT 'key_column_usage', COUNT(*) FROM INFORMATION_SCHEMA.KEY_COLUMN_USAGE WHERE TABLE_NAME = 'sprn6257_fkr'
-UNION ALL SELECT 'constraint_column_usage', COUNT(*) FROM INFORMATION_SCHEMA.CONSTRAINT_COLUMN_USAGE WHERE TABLE_NAME = 'sprn6257_fkr';
-GO
-
-SELECT CONSTRAINT_NAME, CONSTRAINT_TYPE FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS WHERE TABLE_NAME = 'sprn6257_fkr' ORDER BY 1;
+SELECT name, type FROM sys.objects WHERE parent_object_id = OBJECT_ID('sprn6257_fkr') ORDER BY name;
 GO
 
 INSERT INTO sprn6257_fkr VALUES (5, 1);
@@ -1521,14 +1211,14 @@ CREATE TABLE sprn6257_d (
 CREATE TABLE sprn6257_d2 (a INT CONSTRAINT sprn6257_d2_df DEFAULT 5);
 GO
 
--- @objtype OBJECT, NULL and omitted; schema-qualified and bracketed
+-- schema-qualified and bracketed names
 EXEC sp_rename 'sprn6257_d_df', 'sprn6257_d_df2', 'OBJECT';
 GO
 
-EXEC sp_rename 'dbo.sprn6257_d_df2', 'sprn6257_d_df3', NULL;
+EXEC sp_rename 'dbo.sprn6257_d_df2', 'sprn6257_d_df3', 'OBJECT';
 GO
 
-EXEC sp_rename '[dbo].[sprn6257_d_df3]', 'sprn6257_d_df4';
+EXEC sp_rename '[dbo].[sprn6257_d_df3]', 'sprn6257_d_df4', 'OBJECT';
 GO
 
 SELECT name, is_system_named, COL_NAME(parent_object_id, parent_column_id) AS col FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('sprn6257_d') AND is_system_named = 0;
@@ -1558,59 +1248,18 @@ GO
 ALTER TABLE sprn6257_d ADD CONSTRAINT sprn6257_d_df DEFAULT 1 FOR a;
 GO
 
--- a system-named DEFAULT, renamed by its shown name, is user-named afterwards
-DECLARE @n sys.sysname = (SELECT name FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('sprn6257_d') AND COL_NAME(parent_object_id, parent_column_id) = 'b');
-EXEC sp_rename @n, 'sprn6257_d_bdf';
-GO
-
-SELECT name, is_system_named FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('sprn6257_d') ORDER BY parent_column_id;
-GO
-
--- names in use: CHECK, PRIMARY KEY, table, another DEFAULT, procedure
-CREATE PROCEDURE sprn6257_d_proc AS SELECT 1;
-GO
-
+-- names in use on the same table: CHECK, PRIMARY KEY
 EXEC sp_rename 'sprn6257_d_df', 'sprn6257_d_ck', 'OBJECT';
 GO
 
 EXEC sp_rename 'sprn6257_d_df', 'sprn6257_d_pk', 'OBJECT';
 GO
 
-EXEC sp_rename 'sprn6257_d_df', 'sprn6257_d2', 'OBJECT';
-GO
-
-EXEC sp_rename 'sprn6257_d_df', 'sprn6257_d2_df', 'OBJECT';
-GO
-
-EXEC sp_rename 'sprn6257_d_df', 'sprn6257_d_proc', 'OBJECT';
-GO
-
--- and the other way: CHECK and PRIMARY KEY to a DEFAULT's name
-EXEC sp_rename 'sprn6257_d_ck', 'sprn6257_d2_df', 'OBJECT';
-GO
-
-EXEC sp_rename 'sprn6257_d_pk', 'sprn6257_d2_df', 'OBJECT';
-GO
-
-DROP PROCEDURE sprn6257_d_proc;
-GO
-
 -- not found
 EXEC sp_rename 'sprn6257_nosuch_df', 'x', 'OBJECT';
 GO
 
-EXEC sp_rename 'sprn6257_nosuch_df', 'x';
-GO
-
-EXEC sp_rename 'sprn6257_d_df', 'x', 'INDEX';
-GO
-
 -- return codes
-DECLARE @rc INT;
-EXEC @rc = sp_rename 'sprn6257_d_df', 'sprn6257_d_ck', 'OBJECT';
-SELECT @rc AS rc_15335;
-GO
-
 DECLARE @rc INT;
 EXEC @rc = sp_rename 'sprn6257_d_df', 'sprn6257_d_dfr', 'OBJECT';
 SELECT @rc AS rc_ok;
@@ -1645,13 +1294,13 @@ GO
 EXEC sp_rename 'sprn6257_d_df_llllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll', 'sprn6257_d_df_mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm2', 'OBJECT';
 GO
 
-EXEC sp_rename 'sprn6257_d', 'sprn6257_dr';
+EXEC sp_rename 'sprn6257_d', 'sprn6257_dr', 'OBJECT';
 GO
 
 SELECT LEN(name) AS len, RIGHT(name, 6) AS tail FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('sprn6257_dr') AND COL_NAME(parent_object_id, parent_column_id) = 'a';
 GO
 
-EXEC sp_rename 'sprn6257_dr', 'sprn6257_d';
+EXEC sp_rename 'sprn6257_dr', 'sprn6257_d', 'OBJECT';
 GO
 
 -- the old long name is free again
@@ -1718,18 +1367,6 @@ BEGIN CATCH
 END CATCH
 GO
 
-SET XACT_ABORT ON;
-GO
-
-BEGIN TRAN;
-EXEC sp_rename 'sprn6257_d_df', 'sprn6257_d_ck', 'OBJECT';
-SELECT XACT_STATE() AS xact_state_after_15335;
-COMMIT;
-GO
-
-SET XACT_ABORT OFF;
-GO
-
 -- inside a procedure and dynamic SQL
 CREATE PROCEDURE sprn6257_d_p AS EXEC sp_rename 'sprn6257_d_df', 'sprn6257_d_dfp', 'OBJECT';
 GO
@@ -1764,7 +1401,7 @@ GO
 ALTER TABLE sprn6257_d2 ADD CONSTRAINT sprn6257_d2_df2 DEFAULT 7 FOR a;
 GO
 
-EXEC sp_rename 'sprn6257_d2_df2', 'sprn6257_d2_df3';
+EXEC sp_rename 'sprn6257_d2_df2', 'sprn6257_d2_df3', 'OBJECT';
 GO
 
 ALTER TABLE sprn6257_d2 ADD CONSTRAINT sprn6257_d2_df3 CHECK (a < 100);
@@ -1826,226 +1463,4 @@ DROP TABLE sprn6257_d2;
 GO
 
 DROP TABLE sprn6257_d;
-GO
-
--- names are split as T-SQL does: ]] is unescaped, an empty schema
--- (db..name) is the default schema, and other databases and malformed names
--- get T-SQL's errors
-CREATE TABLE sprn6257_n (a INT, b INT, c INT CONSTRAINT sprn6257_n_ck CHECK (c > 0));
-GO
-
-CREATE INDEX sprn6257_n_ix ON sprn6257_n (b);
-GO
-
-EXEC sp_rename 'sprn6257_n_ck', '[sprn6257_n_ckb]', 'OBJECT';
-GO
-
-EXEC sp_rename '[[sprn6257_n_ckb]]]', 'sprn6257_n_ck2', 'OBJECT';
-GO
-
-DECLARE @o sys.nvarchar(400) = DB_NAME() + '..sprn6257_n_ck2';
-EXEC sp_rename @o, 'sprn6257_n_ck3', 'OBJECT';
-GO
-
-EXEC sp_rename '..sprn6257_n_ck3', 'sprn6257_n_ck4';
-GO
-
-EXEC sp_rename '.sprn6257_n_ck4', 'sprn6257_n_ck', 'OBJECT';
-GO
-
-DECLARE @o sys.nvarchar(400) = DB_NAME() + '..sprn6257_n.b';
-EXEC sp_rename @o, 'b2', 'COLUMN';
-GO
-
-EXEC sp_rename '.sprn6257_n.b2', 'b', 'COLUMN';
-GO
-
-SELECT name FROM sys.objects WHERE parent_object_id = OBJECT_ID('sprn6257_n') ORDER BY name;
-SELECT name FROM sys.columns WHERE object_id = OBJECT_ID('sprn6257_n') ORDER BY name;
-GO
-
--- another database: 15248 for an object, 15225 with no @objtype
-EXEC sp_rename 'sprn6257_nodb.dbo.sprn6257_n_ck', 'sprn6257_x', 'OBJECT';
-GO
-
-EXEC sp_rename 'sprn6257_nodb.dbo.sprn6257_n_ck', 'sprn6257_x';
-GO
-
--- and 15333 for a column or index
-EXEC sp_rename 'sprn6257_nodb.dbo.sprn6257_n.b', 'sprn6257_x', 'COLUMN';
-GO
-
-EXEC sp_rename 'sprn6257_nodb..sprn6257_n.sprn6257_n_ix', 'sprn6257_x', 'INDEX';
-GO
-
--- a four-part object name: 15225
-EXEC sp_rename 'srv.sprn6257_nodb.dbo.sprn6257_n_ck', 'sprn6257_x', 'OBJECT';
-GO
-
-EXEC sp_rename 'srv.sprn6257_nodb.dbo.sprn6257_n_ck', 'sprn6257_x';
-GO
-
--- with no @objtype, a name in another database gives 15225 in every form
-EXEC sp_rename 'sprn6257_nodb..sprn6257_n_ck', 'sprn6257_x';
-GO
-
-EXEC sp_rename 'srv.sprn6257_nodb..sprn6257_n_ck', 'sprn6257_x';
-GO
-
-EXEC sp_rename 'srv...sprn6257_n_ck', 'sprn6257_x';
-GO
-
-EXEC sp_rename '...sprn6257_n_ck', 'sprn6257_x';
-GO
-
--- a NULL name with a NULL new name keeps its earlier error
-EXEC sp_rename NULL, NULL;
-GO
-
--- five parts or an unclosed bracket: 15253
-EXEC sp_rename 'a.b.c.d.sprn6257_n_ck', 'sprn6257_x', 'OBJECT';
-GO
-
-EXEC sp_rename 'srv.db.dbo.sprn6257_n.b', 'sprn6257_x', 'COLUMN';
-GO
-
-EXEC sp_rename '[sprn6257_n_ck', 'sprn6257_x';
-GO
-
--- the errors are statement-level and caught
-DECLARE @rc INT;
-BEGIN TRY
-	EXEC @rc = sp_rename 'a.b.c.d.sprn6257_n_ck', 'sprn6257_x', 'OBJECT';
-END TRY
-BEGIN CATCH
-	SELECT ERROR_NUMBER() AS num, ERROR_SEVERITY() AS sev;
-END CATCH
-EXEC @rc = sp_rename 'sprn6257_nodb.dbo.sprn6257_n.b', 'sprn6257_x', 'COLUMN';
-SELECT @rc AS rc;
-GO
-
-SELECT name FROM sys.objects WHERE parent_object_id = OBJECT_ID('sprn6257_n') ORDER BY name;
-GO
-
-DROP TABLE sprn6257_n;
-GO
-
--- the name of a FOREIGN KEY copy that PostgreSQL keeps for a referenced
--- partitioned table is not shown in sys.objects, so another table's CHECK may
--- take it
-CREATE PARTITION FUNCTION sprn6257_cpf (INT) AS RANGE RIGHT FOR VALUES (10, 20);
-GO
-
-CREATE PARTITION SCHEME sprn6257_cps AS PARTITION sprn6257_cpf ALL TO ([PRIMARY]);
-GO
-
-CREATE TABLE sprn6257_cp (a INT NOT NULL, CONSTRAINT sprn6257_cp_pk PRIMARY KEY (a)) ON sprn6257_cps (a);
-GO
-
-CREATE TABLE sprn6257_cf (a INT CONSTRAINT sprn6257_cf_fk REFERENCES sprn6257_cp (a));
-GO
-
-CREATE TABLE sprn6257_cc (c INT CONSTRAINT sprn6257_cc_ck CHECK (c > 0));
-GO
-
-SELECT COUNT(*) AS hidden_copies FROM pg_catalog.pg_constraint WHERE conrelid = OBJECT_ID('sprn6257_cf') AND conname = 'sprn6257_cf_fk_1';
-GO
-
--- on the copy's own table the name is taken: 15335
-ALTER TABLE sprn6257_cf ADD CONSTRAINT sprn6257_cf_ck CHECK (a > 0);
-GO
-
-EXEC sp_rename 'sprn6257_cf_ck', 'sprn6257_cf_fk_2', 'OBJECT';
-GO
-
-SELECT name FROM sys.objects WHERE parent_object_id = OBJECT_ID('sprn6257_cf') ORDER BY name;
-GO
-
-EXEC sp_rename 'sprn6257_cc_ck', 'sprn6257_cf_fk_1', 'OBJECT';
-GO
-
-SELECT name FROM sys.objects WHERE parent_object_id IN (OBJECT_ID('sprn6257_cc'), OBJECT_ID('sprn6257_cf')) ORDER BY name;
-GO
-
-INSERT INTO sprn6257_cc VALUES (0);
-GO
-
-DROP TABLE sprn6257_cc;
-GO
-
-DROP TABLE sprn6257_cf;
-GO
-
-DROP TABLE sprn6257_cp;
-GO
-
-DROP PARTITION SCHEME sprn6257_cps;
-GO
-
-DROP PARTITION FUNCTION sprn6257_cpf;
-GO
-
--- A new name used by a NOT NULL constraint of the same table gives 15335 and
--- ends only the statement, so the transaction stays open
-CREATE TABLE sprn6257_nn (a int NOT NULL CONSTRAINT sprn6257_nn_ck CHECK (a > 0));
-GO
-
-BEGIN TRAN;
-EXEC sp_rename 'sprn6257_nn_ck', 'sprn6257_nn_a_not_null', 'OBJECT';
-SELECT @@TRANCOUNT AS trancount;
-ROLLBACK;
-GO
-
-SELECT name FROM sys.check_constraints WHERE parent_object_id = OBJECT_ID('sprn6257_nn');
-GO
-
-DROP TABLE sprn6257_nn;
-GO
-
--- The helper routines sys.sp_rename calls exist after an upgrade and work
--- from the TDS endpoint; the repair procedure cannot be run from T-SQL.
-CREATE TABLE sprn6257_helper_t (a int CONSTRAINT sprn6257_helper_df DEFAULT 0);
-GO
-
-SELECT sys.babelfish_sp_rename_relation_visible(OBJECT_ID('sprn6257_helper_t')) AS relation_visible,
-	sys.babelfish_sp_rename_default_visible(N'sprn6257_helper_df', N'dbo') AS default_visible,
-	sys.babelfish_sp_rename_default_visible(N'sprn6257_no_such_df', N'dbo') AS missing_default_visible;
-GO
-
-EXEC sys.babelfish_sp_rename_check_endpoint;
-GO
-
-EXEC sys.babelfish_sp_rename_raise_not_found 'OBJECT', N'sprn6257_no_such_object';
-GO
-
-EXEC sys.babelfish_repair_constraint_index_names;
-GO
-
-DROP TABLE sprn6257_helper_t;
-GO
-
--- Table and column names with an upper-case non-ASCII letter: identifiers
--- fold only A to Z, so the table is stored as sprn6257_tÉ_t.
-CREATE TABLE dbo.[sprn6257_TÉ_t] (a INT, [ÉCOL] INT, [ÉD] INT, c INT);
-GO
-CREATE INDEX sprn6257_te_ix ON dbo.[sprn6257_TÉ_t] (a);
-GO
-EXEC sp_rename N'dbo.sprn6257_TÉ_t.sprn6257_te_ix', 'sprn6257_te_ix2', 'INDEX';
-GO
-EXEC sp_rename N'dbo.sprn6257_TÉ_t.c', 'c2', 'COLUMN';
-GO
-EXEC sp_rename N'dbo.sprn6257_TÉ_t.ÉD', 'ed2', 'COLUMN';
-GO
--- a NULL @objtype finds the column too
-EXEC sp_rename N'dbo.sprn6257_TÉ_t.a', 'a2';
-GO
-EXEC sp_rename N'dbo.sprn6257_TÉ_t.ÉCOL', 'ecol2';
-GO
-SELECT CAST(i.name AS NVARCHAR(100)) AS name FROM sys.indexes i INNER JOIN sys.tables t ON i.object_id = t.object_id
-WHERE t.name = N'sprn6257_TÉ_t' AND i.index_id > 0;
-GO
-SELECT CAST(c.name AS NVARCHAR(100)) AS name FROM sys.columns c INNER JOIN sys.tables t ON c.object_id = t.object_id
-WHERE t.name = N'sprn6257_TÉ_t' ORDER BY c.column_id;
-GO
-DROP TABLE dbo.[sprn6257_TÉ_t];
 GO

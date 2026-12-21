@@ -131,6 +131,5 @@ GO
 
 CREATE TABLE sprn6257_s.sprn6257_st (
     a INT CONSTRAINT sprn6257_s_pk PRIMARY KEY,
-    b INT CONSTRAINT sprn6257_s_ck CHECK (b > 0),
-    c INT CONSTRAINT sprn6257_s_df DEFAULT 0);
+    b INT CONSTRAINT sprn6257_s_ck CHECK (b > 0));
 GO

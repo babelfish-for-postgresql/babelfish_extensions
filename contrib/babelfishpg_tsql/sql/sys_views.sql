@@ -746,7 +746,7 @@ SELECT DISTINCT
   ,CAST(c.confrelid AS INT) AS referenced_object_id
   ,CAST((UNNEST(c.confkey)) AS INT) AS referenced_column_id
 FROM pg_constraint c
-WHERE c.contype = 'f' AND c.conparentid = 0
+WHERE c.contype = 'f'
 AND (c.connamespace IN (SELECT schema_id FROM sys.schemas));
 GRANT SELECT ON sys.foreign_key_columns TO PUBLIC;
 
@@ -1043,7 +1043,7 @@ select
 from pg_constraint c
 inner join pg_attribute a_con on a_con.attrelid = c.conrelid and a_con.attnum = any(c.conkey)
 inner join pg_attribute a_conf on a_conf.attrelid = c.confrelid and a_conf.attnum = any(c.confkey)
-where c.contype = 'f' and c.conparentid = 0
+where c.contype = 'f'
 and (c.connamespace in (select schema_id from sys.schemas));
 GRANT SELECT ON sys.sysforeignkeys TO PUBLIC;
 
