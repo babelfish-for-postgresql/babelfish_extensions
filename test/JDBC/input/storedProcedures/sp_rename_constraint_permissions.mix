@@ -35,6 +35,8 @@ CREATE SCHEMA sprn6257_other AUTHORIZATION sprn6257_u_other;
 GO
 CREATE TABLE dbo.sprn6257_t (a INT CONSTRAINT sprn6257_t_pk PRIMARY KEY, b INT CONSTRAINT sprn6257_t_uq UNIQUE, c INT CONSTRAINT sprn6257_t_ck CHECK (c > 0));
 GO
+CREATE INDEX sprn6257_t_ix ON dbo.sprn6257_t (c);
+GO
 CREATE TABLE dbo.sprn6257_tf (a INT CONSTRAINT sprn6257_tf_fk REFERENCES dbo.sprn6257_t(a));
 GO
 CREATE TABLE sprn6257_own.sprn6257_o (a INT CONSTRAINT sprn6257_o_pk PRIMARY KEY, b INT CONSTRAINT sprn6257_o_ck CHECK (b > 0));
@@ -92,6 +94,15 @@ EXEC sp_rename 'sprn6257_own.sprn6257_o_ck3', 'sprn6257_x', 'OBJECT';
 GO
 EXEC sys.babelfish_sp_rename_internal 'sprn6257_o_ck3', 'sprn6257_x', 'sprn6257_own', 'C';
 GO
+-- as INDEX of a table it cannot see: the same error whether or not the name exists
+EXEC sp_rename 'dbo.sprn6257_t.sprn6257_t_pk2', 'sprn6257_x', 'INDEX';
+GO
+EXEC sp_rename 'dbo.sprn6257_t.sprn6257_t_nope', 'sprn6257_x', 'INDEX';
+GO
+EXEC sp_rename 'dbo.sprn6257_t.sprn6257_t_ix', 'sprn6257_x', 'INDEX';
+GO
+EXEC sys.babelfish_sp_rename_internal 'sprn6257_t_nope', 'sprn6257_x', 'dbo', 'IX', 'sprn6257_t';
+GO
 
 -- tsql
 USE sprn6257_db;
@@ -139,6 +150,9 @@ GO
 
 -- tsql
 USE sprn6257_db;
+GO
+-- a direct call without @schemaname
+EXEC sys.babelfish_sp_rename_internal 'sprn6257_dt_dfa', 'sprn6257_x', NULL, 'D';
 GO
 -- a direct call with a name longer than 128 characters: the parameter type refuses it
 EXEC sys.babelfish_sp_rename_internal 'sprn6257_dt_dfa', 'sprn6257_ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', 'dbo', 'D';

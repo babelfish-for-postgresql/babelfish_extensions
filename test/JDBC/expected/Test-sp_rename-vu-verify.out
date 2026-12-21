@@ -1326,6 +1326,31 @@ sprn6257_pt_uq_new#!#UQ
 ~~END~~
 
 
+-- the other catalog views of foreign keys do not list partition copies either
+SELECT COUNT(*) AS fkc_copies FROM sys.foreign_key_columns WHERE constraint_object_id NOT IN (SELECT object_id FROM sys.foreign_keys);
+GO
+~~START~~
+int
+0
+~~END~~
+
+
+SELECT COUNT(*) AS sysfk_copies FROM sys.sysforeignkeys WHERE constid NOT IN (SELECT object_id FROM sys.foreign_keys);
+GO
+~~START~~
+int
+0
+~~END~~
+
+
+EXEC sp_fkeys @fktable_name = 'sprn6257_pt';
+GO
+~~START~~
+varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#smallint#!#smallint#!#smallint#!#varchar#!#varchar#!#smallint
+master#!#dbo#!#sprn6257_p#!#a#!#master#!#dbo#!#sprn6257_pt#!#c#!#1#!#1#!#1#!#sprn6257_pt_fk_new#!#sprn6257_pk#!#7
+~~END~~
+
+
 INSERT INTO sprn6257_pt VALUES (5, 1, 99);
 GO
 ~~ERROR (Code: 547)~~
@@ -2178,6 +2203,31 @@ GO
 varchar#!#char
 sprn6257_fkr_ck#!#C 
 sprn6257_fkr_fk2#!#F 
+~~END~~
+
+
+-- the other catalog views of foreign keys do not list partition copies either
+SELECT COUNT(*) AS fkc_copies FROM sys.foreign_key_columns WHERE constraint_object_id NOT IN (SELECT object_id FROM sys.foreign_keys);
+GO
+~~START~~
+int
+0
+~~END~~
+
+
+SELECT COUNT(*) AS sysfk_copies FROM sys.sysforeignkeys WHERE constid NOT IN (SELECT object_id FROM sys.foreign_keys);
+GO
+~~START~~
+int
+0
+~~END~~
+
+
+EXEC sp_fkeys @fktable_name = 'sprn6257_fkr';
+GO
+~~START~~
+varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#smallint#!#smallint#!#smallint#!#varchar#!#varchar#!#smallint
+master#!#dbo#!#sprn6257_fkp#!#a#!#master#!#dbo#!#sprn6257_fkr#!#x#!#1#!#1#!#1#!#sprn6257_fkr_fk2#!#sprn6257_fkp_pk#!#7
 ~~END~~
 
 

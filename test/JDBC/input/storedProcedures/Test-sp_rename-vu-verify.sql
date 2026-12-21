@@ -680,6 +680,16 @@ GO
 SELECT name, type FROM sys.objects WHERE name LIKE 'sprn6257_pt_%' ORDER BY name;
 GO
 
+-- the other catalog views of foreign keys do not list partition copies either
+SELECT COUNT(*) AS fkc_copies FROM sys.foreign_key_columns WHERE constraint_object_id NOT IN (SELECT object_id FROM sys.foreign_keys);
+GO
+
+SELECT COUNT(*) AS sysfk_copies FROM sys.sysforeignkeys WHERE constid NOT IN (SELECT object_id FROM sys.foreign_keys);
+GO
+
+EXEC sp_fkeys @fktable_name = 'sprn6257_pt';
+GO
+
 INSERT INTO sprn6257_pt VALUES (5, 1, 99);
 GO
 
@@ -1209,6 +1219,16 @@ EXEC sp_rename 'sprn6257_fkr_fk', 'sprn6257_fkr_fk2', 'OBJECT';
 GO
 
 SELECT name, type FROM sys.objects WHERE parent_object_id = OBJECT_ID('sprn6257_fkr') ORDER BY name;
+GO
+
+-- the other catalog views of foreign keys do not list partition copies either
+SELECT COUNT(*) AS fkc_copies FROM sys.foreign_key_columns WHERE constraint_object_id NOT IN (SELECT object_id FROM sys.foreign_keys);
+GO
+
+SELECT COUNT(*) AS sysfk_copies FROM sys.sysforeignkeys WHERE constid NOT IN (SELECT object_id FROM sys.foreign_keys);
+GO
+
+EXEC sp_fkeys @fktable_name = 'sprn6257_fkr';
 GO
 
 INSERT INTO sprn6257_fkr VALUES (5, 1);

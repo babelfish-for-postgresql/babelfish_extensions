@@ -3827,6 +3827,9 @@ sp_rename_internal(PG_FUNCTION_ARGS)
 		if (new_name == NULL)
 			ereport(ERROR, (errcode(ERRCODE_NULL_VALUE_NOT_ALLOWED),
 							errmsg("Procedure or function 'sp_rename' expects parameter '@newname', which was not supplied.")));
+		if (schema_name == NULL)
+			ereport(ERROR, (errcode(ERRCODE_NULL_VALUE_NOT_ALLOWED),
+							errmsg("Procedure or function 'sp_rename' expects parameter '@schemaname', which was not supplied.")));
 		if (objtype == NULL)
 			objtype = "OBJECT";
 
@@ -4264,15 +4267,33 @@ is_key_constraint_index(const char *obj_name, const char *schema_name,
 	if (physical_schema == NULL)
 		return false;
 	nspoid = get_namespace_oid(physical_schema, true);
-	pfree(physical_schema);
 	if (!OidIsValid(nspoid))
+	{
+		pfree(physical_schema);
 		return false;
+	}
 
 	lower_relname = downcase_truncate_identifier(relname, strlen(relname), false);
-	lower_name = downcase_truncate_identifier(obj_name, strlen(obj_name), false);
 	*relid = get_relname_relid(lower_relname, nspoid);
-	if (OidIsValid(*relid))
-		conoid = get_relation_constraint_oid(*relid, lower_name, true);
+	pfree(lower_relname);
+	if (!OidIsValid(*relid))
+	{
+		pfree(physical_schema);
+		return false;
+	}
+
+	/*
+	 * As sp_rename_constraint: a caller who cannot see the table gets 15248
+	 * before any lock or name lookup, whether or not the name exists.
+	 */
+	if (is_shared_schema(physical_schema) ||
+		object_aclcheck(NamespaceRelationId, nspoid, GetUserId(), ACL_USAGE) != ACLCHECK_OK ||
+		!rename_caller_sees_relation(*relid, nspoid))
+		report_rename_not_found("INDEX");
+	pfree(physical_schema);
+
+	lower_name = downcase_truncate_identifier(obj_name, strlen(obj_name), false);
+	conoid = get_relation_constraint_oid(*relid, lower_name, true);
 	if (OidIsValid(conoid))
 	{
 		HeapTuple	tup = SearchSysCache1(CONSTROID, ObjectIdGetDatum(conoid));
@@ -4283,7 +4304,6 @@ is_key_constraint_index(const char *obj_name, const char *schema_name,
 			ReleaseSysCache(tup);
 		}
 	}
-	pfree(lower_relname);
 	pfree(lower_name);
 
 	if (contype != CONSTRAINT_PRIMARY && contype != CONSTRAINT_UNIQUE)

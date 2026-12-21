@@ -1120,7 +1120,7 @@ FROM (pg_constraint const1
 -- join with nsp_Ext to get constraints in current namespace
 JOIN sys.pg_namespace_ext nsp_ext ON nsp_ext.oid = const1.connamespace
 --get the table names corresponding to foreign keys
-JOIN pg_class c ON const1.conrelid = c.oid AND const1.contype ='f'
+JOIN pg_class c ON const1.conrelid = c.oid AND const1.contype ='f' AND const1.conparentid = 0
 -- join wiht bbf_nsp to get all constraint related to tsql endpoint and the owner of foreign key
 JOIN sys.babelfish_namespace_ext bbf_nsp ON bbf_nsp.nspname = nsp_ext.nspname AND bbf_nsp.dbid = sys.db_id()
 -- lateral join to use the conkey and confkey to join with pg_attribute to get column names
@@ -1905,7 +1905,36 @@ DELETE FROM sys.babelfish_identifier_mapping m
 CREATE INDEX IF NOT EXISTS babelfish_identifier_mapping_name_idx ON sys.babelfish_identifier_mapping
 	(nspname, pg_catalog_type, original_identifier_name);
 
--- CHECK and FOREIGN KEY partition copies are not shown in sys.objects.
+-- CHECK and FOREIGN KEY partition copies are not shown in sys.objects or the
+-- foreign key views.
+CREATE OR replace view sys.foreign_key_columns as
+SELECT DISTINCT
+  CAST(c.oid AS INT) AS constraint_object_id
+  ,CAST((generate_series(1,ARRAY_LENGTH(c.conkey,1))) AS INT) AS constraint_column_id
+  ,CAST(c.conrelid AS INT) AS parent_object_id
+  ,CAST((UNNEST (c.conkey)) AS INT) AS parent_column_id
+  ,CAST(c.confrelid AS INT) AS referenced_object_id
+  ,CAST((UNNEST(c.confkey)) AS INT) AS referenced_column_id
+FROM pg_constraint c
+WHERE c.contype = 'f' AND c.conparentid = 0
+AND (c.connamespace IN (SELECT schema_id FROM sys.schemas));
+GRANT SELECT ON sys.foreign_key_columns TO PUBLIC;
+
+create or replace view sys.sysforeignkeys as
+select
+  CAST(c.oid as int) as constid
+  , CAST(c.conrelid as int) as fkeyid
+  , CAST(c.confrelid as int) as rkeyid
+  , a_con.attnum as fkey
+  , a_conf.attnum as rkey
+  , a_conf.attnum as keyno
+from pg_constraint c
+inner join pg_attribute a_con on a_con.attrelid = c.conrelid and a_con.attnum = any(c.conkey)
+inner join pg_attribute a_conf on a_conf.attrelid = c.confrelid and a_conf.attnum = any(c.confkey)
+where c.contype = 'f' and c.conparentid = 0
+and (c.connamespace in (select schema_id from sys.schemas));
+GRANT SELECT ON sys.sysforeignkeys TO PUBLIC;
+
 CREATE OR replace view sys.foreign_keys AS
 SELECT
   CAST(COALESCE(CASE WHEN pg_catalog.octet_length(c.conname) >= 60 THEN (SELECT pg_catalog.lower(bim.original_identifier_name COLLATE "C") FROM sys.babelfish_identifier_mapping bim WHERE bim.truncated_identifier_name = c.conname AND bim.nspname = c.connamespace::regnamespace::name AND bim.pg_catalog_type = 'pg_constraint'::regclass::oid AND ((SELECT relname FROM pg_catalog.pg_class WHERE oid = c.conrelid) IS NULL OR bim.parent_name = (SELECT relname FROM pg_catalog.pg_class WHERE oid = c.conrelid)) LIMIT 1) END, c.conname::text) AS sys.sysname) AS name

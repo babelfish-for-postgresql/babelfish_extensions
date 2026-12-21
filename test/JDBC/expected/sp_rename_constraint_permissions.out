@@ -35,6 +35,8 @@ CREATE SCHEMA sprn6257_other AUTHORIZATION sprn6257_u_other;
 GO
 CREATE TABLE dbo.sprn6257_t (a INT CONSTRAINT sprn6257_t_pk PRIMARY KEY, b INT CONSTRAINT sprn6257_t_uq UNIQUE, c INT CONSTRAINT sprn6257_t_ck CHECK (c > 0));
 GO
+CREATE INDEX sprn6257_t_ix ON dbo.sprn6257_t (c);
+GO
 CREATE TABLE dbo.sprn6257_tf (a INT CONSTRAINT sprn6257_tf_fk REFERENCES dbo.sprn6257_t(a));
 GO
 CREATE TABLE sprn6257_own.sprn6257_o (a INT CONSTRAINT sprn6257_o_pk PRIMARY KEY, b INT CONSTRAINT sprn6257_o_ck CHECK (b > 0));
@@ -124,6 +126,31 @@ GO
 
 ~~ERROR (Message: Either the parameter @objname is ambiguous or the claimed @objtype (OBJECT) is wrong.)~~
 
+-- as INDEX of a table it cannot see: the same error whether or not the name exists
+EXEC sp_rename 'dbo.sprn6257_t.sprn6257_t_pk2', 'sprn6257_x', 'INDEX';
+GO
+~~ERROR (Code: 15248)~~
+
+~~ERROR (Message: Either the parameter @objname is ambiguous or the claimed @objtype (INDEX) is wrong.)~~
+
+EXEC sp_rename 'dbo.sprn6257_t.sprn6257_t_nope', 'sprn6257_x', 'INDEX';
+GO
+~~ERROR (Code: 15248)~~
+
+~~ERROR (Message: Either the parameter @objname is ambiguous or the claimed @objtype (INDEX) is wrong.)~~
+
+EXEC sp_rename 'dbo.sprn6257_t.sprn6257_t_ix', 'sprn6257_x', 'INDEX';
+GO
+~~ERROR (Code: 15248)~~
+
+~~ERROR (Message: Either the parameter @objname is ambiguous or the claimed @objtype (INDEX) is wrong.)~~
+
+EXEC sys.babelfish_sp_rename_internal 'sprn6257_t_nope', 'sprn6257_x', 'dbo', 'IX', 'sprn6257_t';
+GO
+~~ERROR (Code: 15248)~~
+
+~~ERROR (Message: Either the parameter @objname is ambiguous or the claimed @objtype (INDEX) is wrong.)~~
+
 
 -- tsql
 USE sprn6257_db;
@@ -145,6 +172,7 @@ GO
 ~~START~~
 varchar
 sprn6257_o_pk4
+sprn6257_t_ix
 sprn6257_t_pk2
 sprn6257_t_uq3
 ~~END~~
@@ -209,6 +237,13 @@ GO
 -- tsql
 USE sprn6257_db;
 GO
+-- a direct call without @schemaname
+EXEC sys.babelfish_sp_rename_internal 'sprn6257_dt_dfa', 'sprn6257_x', NULL, 'D';
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: Procedure or function 'sp_rename' expects parameter '@schemaname', which was not supplied.)~~
+
 -- a direct call with a name longer than 128 characters: the parameter type refuses it
 EXEC sys.babelfish_sp_rename_internal 'sprn6257_dt_dfa', 'sprn6257_ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', 'dbo', 'D';
 GO
