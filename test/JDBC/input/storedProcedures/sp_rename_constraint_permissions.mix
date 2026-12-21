@@ -87,6 +87,23 @@ GO
 EXEC sp_rename 'dbo.sprn6257_tf_fk2', 'sprn6257_x', 'OBJECT';
 GO
 
+-- tsql
+USE sprn6257_db;
+GO
+CREATE INDEX sprn6257_t_pk2 ON dbo.sprn6257_t (b);
+GO
+
+-- tsql user=sprn6257_l_plain password=12345678 database=sprn6257_db
+-- an ordinary index of the same name does not change the answer
+EXEC sp_rename 'dbo.sprn6257_t.sprn6257_t_pk2', 'sprn6257_x', 'INDEX';
+GO
+
+-- tsql
+USE sprn6257_db;
+GO
+DROP INDEX sprn6257_t_pk2 ON dbo.sprn6257_t;
+GO
+
 -- tsql user=sprn6257_l_other password=12345678 database=sprn6257_db
 EXEC sp_rename 'dbo.sprn6257_t_ck2', 'sprn6257_x', 'OBJECT';
 GO

@@ -4273,24 +4273,23 @@ is_key_constraint_index(const char *obj_name, const char *schema_name,
 		return false;
 	}
 
+	/*
+	 * As sp_rename_constraint: a caller who cannot see the table gets 15248
+	 * before any lock or name lookup, whether or not the table or the name
+	 * exists.
+	 */
+	if (is_shared_schema(physical_schema) ||
+		object_aclcheck(NamespaceRelationId, nspoid, GetUserId(), ACL_USAGE) != ACLCHECK_OK)
+		report_rename_not_found("INDEX");
+	pfree(physical_schema);
+
 	lower_relname = downcase_truncate_identifier(relname, strlen(relname), false);
 	*relid = get_relname_relid(lower_relname, nspoid);
 	pfree(lower_relname);
 	if (!OidIsValid(*relid))
-	{
-		pfree(physical_schema);
 		return false;
-	}
-
-	/*
-	 * As sp_rename_constraint: a caller who cannot see the table gets 15248
-	 * before any lock or name lookup, whether or not the name exists.
-	 */
-	if (is_shared_schema(physical_schema) ||
-		object_aclcheck(NamespaceRelationId, nspoid, GetUserId(), ACL_USAGE) != ACLCHECK_OK ||
-		!rename_caller_sees_relation(*relid, nspoid))
+	if (!rename_caller_sees_relation(*relid, nspoid))
 		report_rename_not_found("INDEX");
-	pfree(physical_schema);
 
 	lower_name = downcase_truncate_identifier(obj_name, strlen(obj_name), false);
 	conoid = get_relation_constraint_oid(*relid, lower_name, true);
@@ -4308,6 +4307,9 @@ is_key_constraint_index(const char *obj_name, const char *schema_name,
 
 	if (contype != CONSTRAINT_PRIMARY && contype != CONSTRAINT_UNIQUE)
 		return false;
+
+	/* 297 for a caller who may not alter the table, before the name check */
+	check_rename_permission_all(list_make1_oid(*relid), nspoid, "INDEX");
 
 	/* An ordinary index may share the name; do not guess which one. */
 	if (index_name_in_use_on_table(*relid, get_constraint_index(conoid), obj_name))

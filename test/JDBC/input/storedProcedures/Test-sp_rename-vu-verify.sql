@@ -681,10 +681,10 @@ SELECT name, type FROM sys.objects WHERE name LIKE 'sprn6257_pt_%' ORDER BY name
 GO
 
 -- the other catalog views of foreign keys do not list partition copies either
-SELECT COUNT(*) AS fkc_copies FROM sys.foreign_key_columns WHERE constraint_object_id NOT IN (SELECT object_id FROM sys.foreign_keys);
+SELECT COUNT(*) AS fkc_rows, COUNT(DISTINCT constraint_object_id) AS fkc_keys FROM sys.foreign_key_columns WHERE referenced_object_id = OBJECT_ID('sprn6257_p');
 GO
 
-SELECT COUNT(*) AS sysfk_copies FROM sys.sysforeignkeys WHERE constid NOT IN (SELECT object_id FROM sys.foreign_keys);
+SELECT COUNT(*) AS sysfk_rows FROM sys.sysforeignkeys WHERE rkeyid = OBJECT_ID('sprn6257_p');
 GO
 
 EXEC sp_fkeys @fktable_name = 'sprn6257_pt';
@@ -1222,10 +1222,10 @@ SELECT name, type FROM sys.objects WHERE parent_object_id = OBJECT_ID('sprn6257_
 GO
 
 -- the other catalog views of foreign keys do not list partition copies either
-SELECT COUNT(*) AS fkc_copies FROM sys.foreign_key_columns WHERE constraint_object_id NOT IN (SELECT object_id FROM sys.foreign_keys);
+SELECT COUNT(*) AS fkc_rows, COUNT(DISTINCT constraint_object_id) AS fkc_keys FROM sys.foreign_key_columns WHERE parent_object_id = OBJECT_ID('sprn6257_fkr');
 GO
 
-SELECT COUNT(*) AS sysfk_copies FROM sys.sysforeignkeys WHERE constid NOT IN (SELECT object_id FROM sys.foreign_keys);
+SELECT COUNT(*) AS sysfk_rows FROM sys.sysforeignkeys WHERE fkeyid = OBJECT_ID('sprn6257_fkr');
 GO
 
 EXEC sp_fkeys @fktable_name = 'sprn6257_fkr';

@@ -107,6 +107,27 @@ GO
 ~~ERROR (Message: Either the parameter @objname is ambiguous or the claimed @objtype (OBJECT) is wrong.)~~
 
 
+-- tsql
+USE sprn6257_db;
+GO
+CREATE INDEX sprn6257_t_pk2 ON dbo.sprn6257_t (b);
+GO
+
+-- tsql user=sprn6257_l_plain password=12345678 database=sprn6257_db
+-- an ordinary index of the same name does not change the answer
+EXEC sp_rename 'dbo.sprn6257_t.sprn6257_t_pk2', 'sprn6257_x', 'INDEX';
+GO
+~~ERROR (Code: 297)~~
+
+~~ERROR (Message: The user does not have permission to perform this action.)~~
+
+
+-- tsql
+USE sprn6257_db;
+GO
+DROP INDEX sprn6257_t_pk2 ON dbo.sprn6257_t;
+GO
+
 -- tsql user=sprn6257_l_other password=12345678 database=sprn6257_db
 EXEC sp_rename 'dbo.sprn6257_t_ck2', 'sprn6257_x', 'OBJECT';
 GO
