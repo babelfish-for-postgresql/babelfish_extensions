@@ -1946,6 +1946,34 @@ BEGIN
 END
 $$;
 
+-- CREATE granted directly to a login on a guest schema came from the login
+-- acting as the schema owner through guest membership. Remove it. Grants to
+-- roles are kept; re-grant to a role if needed. Superusers and rds_superuser
+-- members (the cluster administrator) keep theirs.
+DO $$
+DECLARE
+    r RECORD;
+BEGIN
+    FOR r IN
+        SELECT DISTINCT n.nspname AS schema_name, g.rolname AS grantee
+        FROM sys.babelfish_namespace_ext ext
+        JOIN pg_catalog.pg_namespace n
+          ON n.nspname::pg_catalog.text COLLATE "C" = ext.nspname::pg_catalog.text COLLATE "C"
+        CROSS JOIN LATERAL pg_catalog.aclexplode(n.nspacl) a
+        JOIN pg_catalog.pg_roles g ON g.oid = a.grantee
+        JOIN sys.babelfish_authid_login_ext l
+          ON l.rolname::pg_catalog.text COLLATE "C" = g.rolname::pg_catalog.text COLLATE "C"
+        LEFT JOIN pg_catalog.pg_roles rs ON rs.rolname = 'rds_superuser'
+        WHERE ext.orig_name::pg_catalog.text COLLATE "C" = 'guest'
+          AND a.privilege_type = 'CREATE'
+          AND NOT g.rolsuper
+          AND NOT (rs.oid IS NOT NULL AND pg_catalog.pg_has_role(g.oid, rs.oid, 'MEMBER'))
+    LOOP
+        EXECUTE pg_catalog.format('REVOKE CREATE ON SCHEMA %I FROM %I CASCADE', r.schema_name, r.grantee);
+    END LOOP;
+END
+$$;
+
 -- Drops the temporary procedure used by the upgrade script.
 -- Please have this be one of the last statements executed in this upgrade script.
 DROP PROCEDURE sys.babelfish_drop_deprecated_object(varchar, varchar, varchar, varchar);

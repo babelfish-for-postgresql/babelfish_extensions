@@ -69,14 +69,31 @@ tempdb_guest#!#tempdb_guest
 ~~END~~
 
 
--- A CREATE grant to a specific role is kept. It was seeded only on the old
--- version path (marked by the other_grantor role), so the result is true on
--- both install paths.
+-- No login has CREATE on any guest schema. A direct grant to a login on the
+-- old version path is removed by the upgrade; a fresh install never had one.
+SELECT n.nspname, g.rolname AS grantee
+FROM sys.babelfish_namespace_ext ext
+JOIN pg_catalog.pg_namespace n ON n.nspname::pg_catalog.text COLLATE "C" = ext.nspname::pg_catalog.text COLLATE "C"
+CROSS JOIN LATERAL pg_catalog.aclexplode(n.nspacl) a
+JOIN pg_catalog.pg_roles g ON g.oid = a.grantee
+JOIN sys.babelfish_authid_login_ext l ON l.rolname::pg_catalog.text COLLATE "C" = g.rolname::pg_catalog.text COLLATE "C"
+WHERE ext.orig_name::pg_catalog.text COLLATE "C" = 'guest'
+  AND a.privilege_type = 'CREATE'
+  AND NOT g.rolsuper
+ORDER BY 1, 2;
+GO
+~~START~~
+name#!#name
+~~END~~
+
+
+-- A CREATE grant to a plain role is kept. The role and its grants exist only
+-- on the old version path, so the result is true on both install paths.
 SELECT n.nspname,
-       (NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'babel_7351_vu_other_grantor')
+       (NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'babel_7351_vu_role')
         OR EXISTS (SELECT 1 FROM pg_catalog.aclexplode(n.nspacl) a
                    WHERE a.privilege_type = 'CREATE'
-                     AND a.grantee = 'babel_7351_vu_l1'::pg_catalog.regrole)) AS specific_grant_kept
+                     AND a.grantee = (SELECT oid FROM pg_catalog.pg_roles WHERE rolname = 'babel_7351_vu_role'))) AS plain_role_grant_kept
 FROM pg_catalog.pg_namespace n
 WHERE n.nspname IN ('master_guest', 'babel_7351_vu_db_on_guest')
 ORDER BY 1;
