@@ -16,9 +16,11 @@
 #include "postgres.h"
 
 #include "access/attnum.h"
+#include "access/genam.h"
 #include "access/relation.h"
 #include "access/htup_details.h"
 #include "access/parallel.h"
+#include "access/skey.h"
 #include "access/table.h"
 #include "catalog/heap.h"
 #include "catalog/indexing.h"
@@ -69,6 +71,7 @@
 #include "tcop/tcopprot.h"
 #include "tcop/utility.h"
 #include "utils/acl.h"
+#include "utils/fmgroids.h"
 #include "utils/builtins.h"
 #include "utils/guc_tables.h"
 #include "utils/inval.h"
@@ -4410,6 +4413,78 @@ check_restrict_guest_schema_create_grant(GrantStmt *grant,
 	}
 }
 
+/*
+ * check_restrict_guest_schema_reassign_owned
+ *		Error out if REASSIGN OWNED BY would move a Babelfish guest schema
+ *		away from the role that owns it, unless the caller is a superuser,
+ *		an extension script is running, or a dump/restore is in progress.
+ *		Controlled by babelfishpg_tsql.restrict_guest_schema_create_grant.
+ *
+ *		REASSIGN OWNED changes schema ownership without going through ALTER
+ *		SCHEMA ... OWNER TO, so it is checked here as well. Babelfish's own
+ *		internal statements are exempt, with the same condition as the
+ *		GRANT and RENAME checks (see is_bbf_internal_subcommand()).
+ */
+static void
+check_restrict_guest_schema_reassign_owned(ReassignOwnedStmt *stmt,
+										   ProcessUtilityContext context)
+{
+	ListCell   *lc;
+
+	if (!restrict_guest_schema_create_grant ||
+		superuser() ||
+		creating_extension ||
+		babelfish_dump_restore ||
+		is_bbf_internal_subcommand(context))
+		return;
+
+	foreach(lc, stmt->roles)
+	{
+		RoleSpec   *rolespec = lfirst_node(RoleSpec, lc);
+		Oid			roleid = get_rolespec_oid(rolespec, true);
+		Relation	rel;
+		SysScanDesc sscan;
+		ScanKeyData skey;
+		HeapTuple	tuple;
+
+		/* A missing role is reported by REASSIGN OWNED itself. */
+		if (!OidIsValid(roleid))
+			continue;
+
+		rel = table_open(NamespaceRelationId, AccessShareLock);
+		ScanKeyInit(&skey,
+					Anum_pg_namespace_nspowner,
+					BTEqualStrategyNumber, F_OIDEQ,
+					ObjectIdGetDatum(roleid));
+		sscan = systable_beginscan(rel, InvalidOid, false, NULL, 1, &skey);
+
+		while (HeapTupleIsValid(tuple = systable_getnext(sscan)))
+		{
+			Form_pg_namespace nspform = (Form_pg_namespace) GETSTRUCT(tuple);
+			char	   *nspname = pstrdup(NameStr(nspform->nspname));
+			char	   *rolname = GetUserNameFromId(roleid, true);
+
+			if (is_babelfish_guest_schema(nspname))
+			{
+				/* Release the catalog scan before raising the error. */
+				systable_endscan(sscan);
+				table_close(rel, AccessShareLock);
+				ereport(ERROR,
+						(errcode(ERRCODE_INSUFFICIENT_PRIVILEGE),
+						 errmsg("permission denied to reassign objects owned by role \"%s\"",
+								rolname ? rolname : "(unknown)"),
+						 errdetail("Role \"%s\" owns Babelfish guest schema \"%s\".",
+								   rolname ? rolname : "(unknown)", nspname),
+						 errhint("Only a superuser can reassign a Babelfish guest schema while babelfishpg_tsql.restrict_guest_schema_create_grant is on.")));
+			}
+			pfree(nspname);
+		}
+
+		systable_endscan(sscan);
+		table_close(rel, AccessShareLock);
+	}
+}
+
 static void
 bbf_ProcessUtility(PlannedStmt *pstmt,
 				   const char *queryString,
@@ -4547,6 +4622,16 @@ bbf_ProcessUtility(PlannedStmt *pstmt,
 
 	switch (nodeTag(parsetree))
 	{
+		case T_ReassignOwnedStmt:
+			{
+				/*
+				 * Keep Babelfish guest schemas with their owner. This runs
+				 * for every dialect and client, before the statement does.
+				 */
+				check_restrict_guest_schema_reassign_owned((ReassignOwnedStmt *) parsetree,
+														   context);
+				break;
+			}
 		case T_AlterFunctionStmt:
 			{
 				if (sql_dialect == SQL_DIALECT_TSQL)
