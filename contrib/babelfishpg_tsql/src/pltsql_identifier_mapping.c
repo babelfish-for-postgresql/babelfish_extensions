@@ -52,6 +52,7 @@
 #include "utils/acl.h"
 #include "utils/builtins.h"
 #include "utils/fmgroids.h"
+#include "utils/formatting.h"
 #include "utils/lsyscache.h"
 #include "utils/rel.h"
 #include "utils/syscache.h"
@@ -1828,10 +1829,164 @@ column_has_default(Oid relid, const char *attname)
 	return result;
 }
 
+/* length of the MD5 hash pltsql_truncate_identifier appends */
+#define TRUNCATED_NAME_HASH_LEN 32
+/* shortest prefix it keeps: 31 bytes, cut back to a character boundary */
+#define TRUNCATED_NAME_MIN_PREFIX_LEN \
+	(NAMEDATALEN - TRUNCATED_NAME_HASH_LEN - 1 - (MAX_MULTIBYTE_CHAR_LEN - 1))
+
 /*
- * Count the defaults of nspoid whose stored name is key (scanner form).
- * Returns the last one's table and palloc'd column; if matches is not NULL,
- * appends each table to it.
+ * Could key be a hashed name of 64 bytes or more?
+ */
+static bool
+key_may_be_hashed_name(const char *key, size_t keylen)
+{
+	if (keylen < TRUNCATED_NAME_MIN_PREFIX_LEN + TRUNCATED_NAME_HASH_LEN ||
+		keylen >= NAMEDATALEN)
+		return false;
+	for (size_t i = keylen - TRUNCATED_NAME_HASH_LEN; i < keylen; i++)
+		if (!((key[i] >= '0' && key[i] <= '9') || (key[i] >= 'a' && key[i] <= 'f')))
+			return false;
+	return true;
+}
+
+/*
+ * The DF_<table>_<oid> name sys.default_constraints shows; palloc'd.
+ */
+static char *
+system_default_name(Oid relid, Oid attrdef_oid)
+{
+	char	   *relname = get_rel_name(relid);
+	char	   *tabname;
+	char	   *name;
+	int			len;
+
+	if (relname == NULL)
+		return NULL;
+
+	/* sys.tables: lower(bbf_original_rel_name) for a long physical name */
+	if (strlen(relname) >= BBF_ORIGINAL_NAME_LOOKUP_THRESHOLD)
+	{
+		char	   *orig = get_original_relname(relid, false);
+
+		tabname = orig ? asc_tolower(orig, strlen(orig)) : pstrdup(relname);
+		if (orig)
+			pfree(orig);
+	}
+	else
+		tabname = pstrdup(relname);
+
+	name = psprintf("DF_%s_%u", tabname, attrdef_oid);
+	len = strlen(name);
+	if (pg_mbstrlen_with_len(name, len) > 128)
+		name[pg_mbcharcliplen(name, len, 128)] = '\0';
+
+	pfree(tabname);
+	pfree(relname);
+	return name;
+}
+
+/*
+ * Is key the shown name of the unnamed default of relid.attnum? Returns the
+ * column, palloc'd.
+ */
+static char *
+system_default_name_matches(Oid relid, Oid attrdef_oid, AttrNumber attnum,
+							const char *key)
+{
+	char	   *sysname = system_default_name(relid, attrdef_oid);
+	char	   *syskey;
+	char	   *att = NULL;
+
+	if (sysname == NULL)
+		return NULL;
+	syskey = default_name_key(sysname, strlen(sysname));
+	if (strcmp(syskey, key) == 0 &&
+		(att = get_attname(relid, attnum, true)) != NULL)
+	{
+		char	   *nspname = get_namespace_name(get_rel_namespace(relid));
+		char	   *relname = get_rel_name(relid);
+		char	   *stored = NULL;
+
+		if (nspname && relname)
+			stored = lookup_bbf_ident_mapping(att, nspname, BBF_IDENT_DEFAULT,
+											  relname);
+
+		/* a default with a stored name answers only to that name */
+		if (stored || !column_has_default(relid, att))
+		{
+			pfree(att);
+			att = NULL;
+		}
+		if (stored)
+			pfree(stored);
+		if (nspname)
+			pfree(nspname);
+		if (relname)
+			pfree(relname);
+	}
+	pfree(syskey);
+	pfree(sysname);
+	return att;
+}
+
+/* Count a match of find_default_constraints(). */
+static void
+count_default_match(int *found, Oid *relid, char **attname, List **matches,
+					Oid match_relid, char *match_att)
+{
+	(*found)++;
+	if (matches)
+		*matches = lappend_oid(*matches, match_relid);
+	*relid = match_relid;
+	if (*attname)
+		pfree(*attname);
+	*attname = match_att;
+}
+
+/*
+ * Is key (scanner form) the shown name of an unnamed default of relid, other
+ * than the one of column skip_attnum?
+ */
+bool
+generated_default_name_in_use(Oid relid, const char *key, AttrNumber skip_attnum)
+{
+	Relation	rel;
+	ScanKeyData scankey;
+	SysScanDesc scan;
+	HeapTuple	tuple;
+	bool		result = false;
+
+	if (strncmp(key, "df_", 3) != 0)
+		return false;
+
+	rel = table_open(AttrDefaultRelationId, AccessShareLock);
+	ScanKeyInit(&scankey, Anum_pg_attrdef_adrelid, BTEqualStrategyNumber,
+				F_OIDEQ, ObjectIdGetDatum(relid));
+	scan = systable_beginscan(rel, AttrDefaultIndexId, true, NULL, 1, &scankey);
+	while (!result && HeapTupleIsValid(tuple = systable_getnext(scan)))
+	{
+		Form_pg_attrdef ad = (Form_pg_attrdef) GETSTRUCT(tuple);
+		char	   *att;
+
+		if (ad->adnum == skip_attnum)
+			continue;
+		att = system_default_name_matches(relid, ad->oid, ad->adnum, key);
+		if (att)
+		{
+			result = true;
+			pfree(att);
+		}
+	}
+	systable_endscan(scan);
+	table_close(rel, AccessShareLock);
+	return result;
+}
+
+/*
+ * Count the defaults of nspoid named key (scanner form), by stored or shown
+ * name. Returns the last one's table and palloc'd column; if matches is not
+ * NULL, appends each table to it.
  */
 int
 find_default_constraints(Oid nspoid, const char *key, Oid *relid, char **attname,
@@ -1882,16 +2037,83 @@ find_default_constraints(Oid nspoid, const char *key, Oid *relid, char **attname
 		if (!OidIsValid(parent_relid) || !default_relation_shown(parent_relid) ||
 			!column_has_default(parent_relid, att))
 			continue;
-		found++;
-		if (matches)
-			*matches = lappend_oid(*matches, parent_relid);
-		*relid = parent_relid;
-		if (*attname)
-			pfree(*attname);
-		*attname = pstrdup(att);
+		count_default_match(&found, relid, attname, matches, parent_relid,
+							pstrdup(att));
 	}
 	systable_endscan(scan);
 	table_close(rel, AccessShareLock);
+
+	/*
+	 * An unnamed default answers to its DF_<table>_<oid> name. An uncut key
+	 * ends with the pg_attrdef oid; a hashed key has lost it, so try the
+	 * tables whose name starts as the key does.
+	 */
+	if (found == 0 && keylen >= 3 && strncmp(key, "df_", 3) == 0)
+	{
+		if (!key_may_be_hashed_name(key, keylen))
+		{
+			const char *p = strrchr(key, '_');
+			char	   *end = NULL;
+			unsigned long oid = 0;
+
+			if (p != NULL && p[1] >= '0' && p[1] <= '9')
+			{
+				errno = 0;
+				oid = strtoul(p + 1, &end, 10);
+				if (errno != 0 || *end != '\0' || oid > PG_UINT32_MAX)
+					p = NULL;
+			}
+			else
+				p = NULL;
+			if (p != NULL)
+			{
+				ObjectAddress col = GetAttrDefaultColumnAddress((Oid) oid);
+				char	   *att;
+
+				if (OidIsValid(col.objectId) &&
+					get_rel_namespace(col.objectId) == nspoid &&
+					default_relation_shown(col.objectId) &&
+					(att = system_default_name_matches(col.objectId, (Oid) oid,
+													   col.objectSubId, key)) != NULL)
+					count_default_match(&found, relid, attname, matches,
+										col.objectId, att);
+			}
+		}
+		else
+		{
+			size_t		prefixlen = Min(keylen - TRUNCATED_NAME_HASH_LEN - 3, 24);
+			Relation	adrel = table_open(AttrDefaultRelationId, AccessShareLock);
+
+			scan = systable_beginscan(adrel, InvalidOid, false, NULL, 0, NULL);
+			while (HeapTupleIsValid(tuple = systable_getnext(scan)))
+			{
+				Form_pg_attrdef ad = (Form_pg_attrdef) GETSTRUCT(tuple);
+				HeapTuple	reltup;
+				bool		candidate;
+				char	   *att;
+
+				reltup = SearchSysCache1(RELOID, ObjectIdGetDatum(ad->adrelid));
+				if (!HeapTupleIsValid(reltup))
+					continue;
+				{
+					Form_pg_class relform = (Form_pg_class) GETSTRUCT(reltup);
+
+					candidate = relform->relnamespace == nspoid &&
+						strlen(NameStr(relform->relname)) >= prefixlen &&
+						pg_strncasecmp(NameStr(relform->relname), key + 3,
+									   prefixlen) == 0;
+				}
+				ReleaseSysCache(reltup);
+				if (candidate && default_relation_shown(ad->adrelid) &&
+					(att = system_default_name_matches(ad->adrelid, ad->oid,
+													   ad->adnum, key)) != NULL)
+					count_default_match(&found, relid, attname, matches,
+										ad->adrelid, att);
+			}
+			systable_endscan(scan);
+			table_close(adrel, AccessShareLock);
+		}
+	}
 
 	pfree(nspname);
 	return found;

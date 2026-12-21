@@ -550,6 +550,19 @@ GO
 EXEC sp_rename 'sprn6257_s.sprn6257_s_pk_new', 'sprn6257_s_pk', 'OBJECT';
 GO
 
+-- a DEFAULT made by vu-prepare, renamed by the name sys.default_constraints
+-- shows (the user name, or after an upgrade from a release that did not
+-- store it, the generated one)
+DECLARE @df_name sys.sysname = 'sprn6257_s.' + (SELECT name FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('sprn6257_s.sprn6257_st'));
+EXEC sp_rename @df_name, 'sprn6257_s_df_new', 'OBJECT';
+GO
+
+SELECT name, is_system_named, COL_NAME(parent_object_id, parent_column_id) AS col FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('sprn6257_s.sprn6257_st');
+GO
+
+EXEC sp_rename 'sprn6257_s.sprn6257_s_df_new', 'sprn6257_s_df', 'OBJECT';
+GO
+
 -- missing constraint
 EXEC sp_rename 'sprn6257_nosuch', 'sprn6257_x', 'OBJECT';
 GO
@@ -1257,6 +1270,60 @@ ALTER TABLE sprn6257_d DROP CONSTRAINT sprn6257_d_df4;
 GO
 
 ALTER TABLE sprn6257_d ADD CONSTRAINT sprn6257_d_df DEFAULT 1 FOR a;
+GO
+
+-- a system-named DEFAULT, renamed by its shown name, is user-named afterwards
+DECLARE @n sys.sysname = (SELECT name FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('sprn6257_d') AND COL_NAME(parent_object_id, parent_column_id) = 'b');
+EXEC sp_rename @n, 'sprn6257_d_bdf', 'OBJECT';
+GO
+
+SELECT name, is_system_named FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('sprn6257_d') ORDER BY parent_column_id;
+GO
+
+-- a case-only rename of a generated name stores it (no longer system-named)
+CREATE TABLE sprn6257_dg (a INT DEFAULT 0);
+GO
+
+DECLARE @n sys.sysname = (SELECT UPPER(name) FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('sprn6257_dg'));
+EXEC sp_rename @n, @n, 'OBJECT';
+GO
+
+SELECT LEFT(name, 15) AS name_without_oid, is_system_named FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('sprn6257_dg');
+GO
+
+DROP TABLE sprn6257_dg;
+GO
+
+-- a generated name of 64 bytes or more (a long table name) is found too
+CREATE TABLE sprn6257_dlong_tttttttttttttttttttttttttttttttttttttttttttttttttt (a INT DEFAULT 0);
+GO
+
+DECLARE @n sys.sysname = (SELECT name FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('sprn6257_dlong_tttttttttttttttttttttttttttttttttttttttttttttttttt'));
+EXEC sp_rename @n, 'sprn6257_dlong_df', 'OBJECT';
+GO
+
+SELECT name, is_system_named FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('sprn6257_dlong_tttttttttttttttttttttttttttttttttttttttttttttttttt');
+GO
+
+DROP TABLE sprn6257_dlong_tttttttttttttttttttttttttttttttttttttttttttttttttt;
+GO
+
+-- a generated name of another DEFAULT of the table is in use
+CREATE TABLE sprn6257_dgg (a INT DEFAULT 0, b INT DEFAULT 1, c INT CONSTRAINT sprn6257_dgg_ck CHECK (c > 0));
+GO
+
+DECLARE @a sys.sysname = (SELECT name FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('sprn6257_dgg') AND parent_column_id = 1);
+DECLARE @b sys.sysname = (SELECT name FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('sprn6257_dgg') AND parent_column_id = 2);
+BEGIN TRY EXEC sp_rename @a, @b, 'OBJECT'; END TRY
+BEGIN CATCH SELECT ERROR_NUMBER() AS error, ERROR_SEVERITY() AS severity; END CATCH
+BEGIN TRY EXEC sp_rename 'sprn6257_dgg_ck', @b, 'OBJECT'; END TRY
+BEGIN CATCH SELECT ERROR_NUMBER() AS error, ERROR_SEVERITY() AS severity; END CATCH
+GO
+
+SELECT COUNT(*) AS objects, COUNT(DISTINCT name) AS names FROM sys.objects WHERE parent_object_id = OBJECT_ID('sprn6257_dgg');
+GO
+
+DROP TABLE sprn6257_dgg;
 GO
 
 -- names in use on the same table: CHECK, PRIMARY KEY

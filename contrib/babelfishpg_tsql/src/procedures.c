@@ -4412,6 +4412,7 @@ sp_rename_constraint(const char *obj_name, const char *new_name,
 		(OidIsValid(get_relation_constraint_oid(relid, new_conname, true)) ||
 		 get_default_constraint_column(physical_schema, relname,
 									   new_conname) != NULL ||
+		 generated_default_name_in_use(relid, new_conname, InvalidAttrNumber) ||
 		 ((contype == CONSTRAINT_PRIMARY || contype == CONSTRAINT_UNIQUE) &&
 		  index_name_in_use_on_table(relid, get_constraint_index(conoid), new_name))))
 		ereport(ERROR,
@@ -4532,7 +4533,9 @@ sp_rename_default(const char *obj_name, const char *new_name,
 
 		/* as T-SQL: 15335 for a name in use on the table */
 		if ((holder && strcmp(holder, attname) != 0) ||
-			OidIsValid(get_relation_constraint_oid(relid, new_key, true)))
+			OidIsValid(get_relation_constraint_oid(relid, new_key, true)) ||
+			generated_default_name_in_use(relid, new_key,
+										  get_attnum(relid, attname)))
 			ereport(ERROR,
 					(errcode(ERRCODE_DUPLICATE_OBJECT),
 					 errmsg("Error: The new name '%s' is already in use as a %s name and would cause a duplicate that is not permitted.",
@@ -4544,7 +4547,10 @@ sp_rename_default(const char *obj_name, const char *new_name,
 	else if (get_default_constraint_column(physical_schema, relname,
 										   old_key) == NULL)
 	{
-		/* a case-only rename of a generated name stores it as given */
+		/*
+		 * a case-only rename of a generated name stores it, so it is no
+		 * longer system-named; stored names are lowercase, as before
+		 */
 		store_default_constraint_name(relid, physical_schema, relname, attname,
 									  new_key, new_name);
 		CommandCounterIncrement();
