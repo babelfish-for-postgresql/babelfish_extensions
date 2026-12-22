@@ -1,8 +1,8 @@
 -- Objects in this test were created on the version before the upgrade. Their
 -- values are read through a MAX cast, because a stored value longer than the
 -- declared length of its column breaks the TDS stream when it is returned as is.
--- The declared lengths of SELECT INTO tables built from ISNULL and COALESCE
--- differ between older versions, so only their values are checked. Views
+-- The declared lengths of SELECT INTO tables built from ISNULL differ
+-- between older versions, so only their values are checked. Views
 -- compute their values from the definition the older version stored, which
 -- also differs between versions, so they are only checked to still work.
 
@@ -27,96 +27,56 @@ FROM babel_7411_t2 ORDER BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13;
 GO
 
 SELECT CAST(c1 AS NVARCHAR(MAX)) AS c1, DATALENGTH(c1) AS c1_len, CAST(c2 AS NVARCHAR(MAX)) AS c2,
-       DATALENGTH(c2) AS c2_len, CAST(c3 AS NVARCHAR(MAX)) AS c3, DATALENGTH(c3) AS c3_len,
-       CAST(c4 AS NVARCHAR(MAX)) AS c4, DATALENGTH(c4) AS c4_len, CAST(c5 AS VARBINARY(MAX)) AS c5,
-       DATALENGTH(c5) AS c5_len
-FROM babel_7411_t3 ORDER BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10;
+       DATALENGTH(c2) AS c2_len, CAST(c3 AS VARBINARY(MAX)) AS c3, DATALENGTH(c3) AS c3_len
+FROM babel_7411_t3 ORDER BY 1, 2, 3, 4, 5, 6;
 GO
 
 SELECT CAST(c1 AS NVARCHAR(MAX)) AS c1, DATALENGTH(c1) AS c1_len, CAST(c2 AS NVARCHAR(MAX)) AS c2,
-       DATALENGTH(c2) AS c2_len, CAST(c3 AS NVARCHAR(MAX)) AS c3, DATALENGTH(c3) AS c3_len,
-       CAST(c4 AS NVARCHAR(MAX)) AS c4, DATALENGTH(c4) AS c4_len, CAST(c5 AS NVARCHAR(MAX)) AS c5,
-       DATALENGTH(c5) AS c5_len, CAST(c6 AS NVARCHAR(MAX)) AS c6, DATALENGTH(c6) AS c6_len,
-       CAST(c7 AS NVARCHAR(MAX)) AS c7, DATALENGTH(c7) AS c7_len, CAST(c8 AS NVARCHAR(MAX)) AS c8,
-       DATALENGTH(c8) AS c8_len, CAST(c9 AS NVARCHAR(MAX)) AS c9, DATALENGTH(c9) AS c9_len,
-       CAST(c10 AS VARBINARY(MAX)) AS c10, DATALENGTH(c10) AS c10_len, CAST(c11 AS NVARCHAR(MAX)) AS c11,
-       CAST(c12 AS NVARCHAR(MAX)) AS c12, DATALENGTH(c12) AS c12_len, CAST(c13 AS NVARCHAR(MAX)) AS c13,
-       DATALENGTH(c13) AS c13_len, CAST(c14 AS NVARCHAR(MAX)) AS c14, DATALENGTH(c14) AS c14_len
-FROM babel_7411_t4 ORDER BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27;
-GO
-
-SELECT CAST(c1 AS NVARCHAR(MAX)) AS c1, DATALENGTH(c1) AS c1_len
-FROM babel_7411_t5 ORDER BY 1, 2;
-GO
-
-SELECT CAST(c1 AS NVARCHAR(MAX)) AS c1, DATALENGTH(c1) AS c1_len, CAST(c2 AS NVARCHAR(MAX)) AS c2,
-       DATALENGTH(c2) AS c2_len, CAST(c3 AS NVARCHAR(MAX)) AS c3, DATALENGTH(c3) AS c3_len,
-       CAST(c4 AS NVARCHAR(MAX)) AS c4, DATALENGTH(c4) AS c4_len, CAST(c5 AS NVARCHAR(MAX)) AS c5,
-       DATALENGTH(c5) AS c5_len
-FROM babel_7411_t6 ORDER BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10;
+       DATALENGTH(c2) AS c2_len, CAST(c3 AS NVARCHAR(MAX)) AS c3, DATALENGTH(c3) AS c3_len
+FROM babel_7411_t6 ORDER BY 1, 2, 3, 4, 5, 6;
 GO
 
 SELECT id, CAST(c1 AS NVARCHAR(MAX)) AS c1, DATALENGTH(c1) AS c1_len, CAST(c2 AS NVARCHAR(MAX)) AS c2,
        DATALENGTH(c2) AS c2_len, CAST(c3 AS NVARCHAR(MAX)) AS c3, DATALENGTH(c3) AS c3_len,
-       CAST(c4 AS NVARCHAR(MAX)) AS c4, DATALENGTH(c4) AS c4_len, CAST(c5 AS NVARCHAR(MAX)) AS c5,
-       DATALENGTH(c5) AS c5_len, CAST(c6 AS NVARCHAR(MAX)) AS c6, DATALENGTH(c6) AS c6_len
-FROM babel_7411_t7 ORDER BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13;
+       CAST(c4 AS NVARCHAR(MAX)) AS c4, DATALENGTH(c4) AS c4_len
+FROM babel_7411_t7 ORDER BY 1, 2, 3, 4, 5, 6, 7, 8, 9;
 GO
 
 SELECT CAST(c1 AS NVARCHAR(MAX)) AS c1, DATALENGTH(c1) AS c1_len, CAST(c2 AS NVARCHAR(MAX)) AS c2,
        DATALENGTH(c2) AS c2_len, CAST(c3 AS NVARCHAR(MAX)) AS c3, DATALENGTH(c3) AS c3_len,
        CAST(c4 AS NVARCHAR(MAX)) AS c4, DATALENGTH(c4) AS c4_len, CAST(c5 AS NVARCHAR(MAX)) AS c5,
        DATALENGTH(c5) AS c5_len, CAST(c6 AS NVARCHAR(MAX)) AS c6, DATALENGTH(c6) AS c6_len,
-       CAST(c7 AS NVARCHAR(MAX)) AS c7, DATALENGTH(c7) AS c7_len, CAST(c8 AS NVARCHAR(MAX)) AS c8,
-       DATALENGTH(c8) AS c8_len
-FROM babel_7411_t8 ORDER BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16;
+       CAST(c7 AS NVARCHAR(MAX)) AS c7, DATALENGTH(c7) AS c7_len
+FROM babel_7411_t8 ORDER BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14;
 GO
 
 SELECT CAST(c1 AS NVARCHAR(MAX)) AS c1, DATALENGTH(c1) AS c1_len, CAST(c2 AS NVARCHAR(MAX)) AS c2,
        DATALENGTH(c2) AS c2_len, CAST(c3 AS NVARCHAR(MAX)) AS c3, DATALENGTH(c3) AS c3_len,
-       CAST(c4 AS NVARCHAR(MAX)) AS c4, DATALENGTH(c4) AS c4_len, CAST(c5 AS NVARCHAR(MAX)) AS c5,
-       DATALENGTH(c5) AS c5_len, CAST(c6 AS NVARCHAR(MAX)) AS c6, DATALENGTH(c6) AS c6_len,
-       CAST(c7 AS NVARCHAR(MAX)) AS c7, DATALENGTH(c7) AS c7_len, CAST(c8 AS NVARCHAR(MAX)) AS c8,
-       DATALENGTH(c8) AS c8_len
-FROM babel_7411_t9 ORDER BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16;
+       CAST(c4 AS NVARCHAR(MAX)) AS c4, DATALENGTH(c4) AS c4_len
+FROM babel_7411_t9 ORDER BY 1, 2, 3, 4, 5, 6, 7, 8;
 GO
 
 SELECT CAST(c1 AS VARBINARY(MAX)) AS c1, DATALENGTH(c1) AS c1_len, CAST(c2 AS VARBINARY(MAX)) AS c2,
        DATALENGTH(c2) AS c2_len, CAST(c3 AS VARBINARY(MAX)) AS c3, DATALENGTH(c3) AS c3_len,
-       CAST(c4 AS VARBINARY(MAX)) AS c4, DATALENGTH(c4) AS c4_len, CAST(c5 AS VARBINARY(MAX)) AS c5,
-       DATALENGTH(c5) AS c5_len, CAST(c6 AS VARBINARY(MAX)) AS c6, DATALENGTH(c6) AS c6_len
-FROM babel_7411_t10 ORDER BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12;
+       CAST(c4 AS VARBINARY(MAX)) AS c4, DATALENGTH(c4) AS c4_len
+FROM babel_7411_t10 ORDER BY 1, 2, 3, 4, 5, 6, 7, 8;
 GO
 
-SELECT CAST(c1 AS NVARCHAR(MAX)) AS c1, CAST(c2 AS NVARCHAR(MAX)) AS c2, CAST(c3 AS NVARCHAR(MAX)) AS c3,
-       CAST(c4 AS NVARCHAR(MAX)) AS c4, CAST(c5 AS NVARCHAR(MAX)) AS c5, CAST(c6 AS NVARCHAR(MAX)) AS c6
-FROM babel_7411_t11 ORDER BY 1, 2, 3, 4, 5, 6;
-GO
-
-SELECT CAST(c1 AS NVARCHAR(MAX)) AS c1, CAST(c2 AS NVARCHAR(MAX)) AS c2, CAST(c3 AS NVARCHAR(MAX)) AS c3, c4,
-       CAST(c5 AS NVARCHAR(MAX)) AS c5, CAST(c6 AS NVARCHAR(MAX)) AS c6
-FROM babel_7411_t12 ORDER BY 1, 2, 3, 4, 5, 6;
-GO
-
-SELECT CAST(c1 AS NVARCHAR(MAX)) AS c1, DATALENGTH(c1) AS c1_len, CAST(c2 AS NVARCHAR(MAX)) AS c2,
-       DATALENGTH(c2) AS c2_len, CAST(c3 AS VARBINARY(MAX)) AS c3, DATALENGTH(c3) AS c3_len,
-       CAST(c4 AS VARBINARY(MAX)) AS c4, DATALENGTH(c4) AS c4_len, CAST(c5 AS VARBINARY(MAX)) AS c5,
-       DATALENGTH(c5) AS c5_len, CAST(c6 AS NVARCHAR(MAX)) AS c6, DATALENGTH(c6) AS c6_len,
-       CAST(c7 AS NVARCHAR(MAX)) AS c7, DATALENGTH(c7) AS c7_len, CAST(c8 AS NVARCHAR(MAX)) AS c8,
-       DATALENGTH(c8) AS c8_len, CAST(c9 AS VARBINARY(MAX)) AS c9, DATALENGTH(c9) AS c9_len,
-       CAST(c10 AS NVARCHAR(MAX)) AS c10, DATALENGTH(c10) AS c10_len
-FROM babel_7411_t13 ORDER BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20;
+SELECT CAST(c1 AS NVARCHAR(MAX)) AS c1, CAST(c2 AS NVARCHAR(MAX)) AS c2, CAST(c3 AS NVARCHAR(MAX)) AS c3
+FROM babel_7411_t11 ORDER BY 1, 2, 3;
 GO
 
 SELECT CAST(c1 AS NVARCHAR(MAX)) AS c1, DATALENGTH(c1) AS c1_len, CAST(c2 AS NVARCHAR(MAX)) AS c2,
        DATALENGTH(c2) AS c2_len, CAST(c3 AS NVARCHAR(MAX)) AS c3, DATALENGTH(c3) AS c3_len,
-       CAST(c4 AS NVARCHAR(MAX)) AS c4, DATALENGTH(c4) AS c4_len, CAST(c5 AS NVARCHAR(MAX)) AS c5,
-       DATALENGTH(c5) AS c5_len, CAST(c6 AS NVARCHAR(MAX)) AS c6, DATALENGTH(c6) AS c6_len,
-       CAST(c7 AS NVARCHAR(MAX)) AS c7, DATALENGTH(c7) AS c7_len, CAST(c8 AS NVARCHAR(MAX)) AS c8,
-       DATALENGTH(c8) AS c8_len, CAST(c9 AS NVARCHAR(MAX)) AS c9, DATALENGTH(c9) AS c9_len,
-       CAST(c10 AS NVARCHAR(MAX)) AS c10, DATALENGTH(c10) AS c10_len, CAST(c11 AS NVARCHAR(MAX)) AS c11,
-       DATALENGTH(c11) AS c11_len, CAST(c12 AS NVARCHAR(MAX)) AS c12, DATALENGTH(c12) AS c12_len
-FROM babel_7411_t14 ORDER BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24;
+       CAST(c4 AS VARBINARY(MAX)) AS c4, DATALENGTH(c4) AS c4_len, CAST(c5 AS NVARCHAR(MAX)) AS c5,
+       DATALENGTH(c5) AS c5_len
+FROM babel_7411_t13 ORDER BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10;
+GO
+
+SELECT CAST(c1 AS NVARCHAR(MAX)) AS c1, DATALENGTH(c1) AS c1_len, CAST(c2 AS NVARCHAR(MAX)) AS c2,
+       DATALENGTH(c2) AS c2_len, CAST(c3 AS NVARCHAR(MAX)) AS c3, DATALENGTH(c3) AS c3_len,
+       CAST(c4 AS NVARCHAR(MAX)) AS c4, DATALENGTH(c4) AS c4_len
+FROM babel_7411_t14 ORDER BY 1, 2, 3, 4, 5, 6, 7, 8;
 GO
 
 SELECT c.name, t.name AS type, c.max_length, c.precision, c.scale

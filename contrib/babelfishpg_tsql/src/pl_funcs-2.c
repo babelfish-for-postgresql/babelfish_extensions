@@ -382,9 +382,6 @@ pltsql_convert_ident(const char *s, char **output, int numidents)
 int32
 coalesce_typmod_hook_impl(const CoalesceExpr *cexpr)
 {
-	Oid			nspoid,
-				pg_catalog_numericoid,
-				sys_decimaloid;
 	int32		typmod;
 	ListCell   *arg;
 
@@ -416,18 +413,12 @@ coalesce_typmod_hook_impl(const CoalesceExpr *cexpr)
 	 * columns and defaults, have arguments that were not converted to the
 	 * result length. For them the typmod is the one of the first argument,
 	 * as the older version reported.
-	 */
-	nspoid = get_namespace_oid("pg_catalog", false);
-	pg_catalog_numericoid = GetSysCacheOid2(TYPENAMENSP, Anum_pg_type_oid, CStringGetDatum("numeric"), ObjectIdGetDatum(nspoid));
-
-	nspoid = get_namespace_oid("sys", false);
-	sys_decimaloid = GetSysCacheOid2(TYPENAMENSP, Anum_pg_type_oid, CStringGetDatum("decimal"), ObjectIdGetDatum(nspoid));
-
-	/*
+	 *
 	 * If data type is numeric/decimal, resolve_numeric_typmod_from_exp will
 	 * figure out the precision and scale.
 	 */
-	if (cexpr->coalescetype == pg_catalog_numericoid || cexpr->coalescetype == sys_decimaloid)
+	if (cexpr->coalescetype == NUMERICOID ||
+		(*common_utility_plugin_ptr->is_tsql_decimal_datatype) (cexpr->coalescetype))
 		return -1;
 
 	if (exprType((Node *) linitial(cexpr->args)) != cexpr->coalescetype)

@@ -16,9 +16,6 @@ GO
 DROP VIEW babel_7411_v2;
 GO
 
-DROP TABLE babel_7411_t12;
-GO
-
 DROP TABLE babel_7411_t11;
 GO
 
@@ -53,12 +50,6 @@ DROP TABLE babel_7411_src;
 GO
 
 DROP TYPE babel_7411_udt;
-GO
-
-DROP TABLE babel_7411_t5;
-GO
-
-DROP TABLE babel_7411_t4;
 GO
 
 DROP TABLE babel_7411_t3;

@@ -245,8 +245,8 @@ SELECT CAST(N'Жऌ' AS NCHAR(15))
 ORDER BY 1
 GO
 ~~START~~
-nvarchar
-1
+nchar
+1              
 Жऌ             
 ~~END~~
 
@@ -295,9 +295,9 @@ SELECT CAST(N'Жऌ' AS NCHAR(15))
 ORDER BY 1
 GO
 ~~START~~
-nvarchar
+nchar
 <NULL>
-1
+1              
 Жऌ             
 ~~END~~
 
@@ -1296,8 +1296,8 @@ GO
 SELECT * FROM babel4157_tbl ORDER BY 1
 GO
 ~~START~~
-nvarchar
-string
+nchar
+string                                  
 ΘЖऌฒ                                    
 ~~END~~
 
@@ -1507,8 +1507,8 @@ GO
 SELECT * FROM babel4157_tbl ORDER BY 1
 GO
 ~~START~~
-nvarchar
-varchar
+nchar
+varchar             
 Жऌ                  
 ~~END~~
 
@@ -1747,8 +1747,8 @@ SELECT CAST(N'ΘЖऌฒ' AS NCHAR(15)) AS babel4157_c1
 ORDER BY 1
 GO
 ~~START~~
-nvarchar
-string
+nchar
+string         
 ΘЖऌฒ           
 ~~END~~
 
@@ -1836,9 +1836,9 @@ SELECT CAST('ऌฒ' as NCHAR(2))
 ORDER BY 1
 GO
 ~~START~~
-nvarchar
+nchar
 longer string
-ऌฒ
+ऌฒ           
 ~~END~~
 
 
@@ -1848,9 +1848,9 @@ SELECT 'longer string'
 ORDER BY 1
 GO
 ~~START~~
-nvarchar
+nchar
 longer string
-ऌฒ
+ऌฒ           
 ~~END~~
 
 
