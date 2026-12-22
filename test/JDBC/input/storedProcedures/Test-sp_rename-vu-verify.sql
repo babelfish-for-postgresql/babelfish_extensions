@@ -663,9 +663,8 @@ GO
 SELECT name FROM sys.indexes WHERE object_id = OBJECT_ID('sprn6257_pt') AND name IS NOT NULL ORDER BY name;
 GO
 
--- sys.objects still lists the CHECK and FOREIGN KEY copies of the partitions, so
--- sp_rename reports more than one object; the internal procedure, given the
--- table, renames the constraint and its partition copies
+-- the internal procedure, given the table, renames a CHECK or FOREIGN KEY and
+-- its partition copies
 EXEC sys.babelfish_sp_rename_internal 'sprn6257_pt_ck', 'sprn6257_pt_ck_new', 'dbo', 'C', 'sprn6257_pt';
 GO
 
