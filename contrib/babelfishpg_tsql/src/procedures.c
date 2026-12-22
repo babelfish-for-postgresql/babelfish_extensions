@@ -4416,11 +4416,19 @@ sp_rename_default(const char *attname, const char *new_name,
 	}
 	if (attnum == InvalidAttrNumber || !OidIsValid(GetAttrDefaultOid(relid, attnum)))
 		report_rename_not_found("OBJECT");
+	check_rename_rights(relid, nspoid, "OBJECT", true);
+
+	/*
+	 * relid was found without a lock, so a concurrent DROP may have removed
+	 * the table or its DEFAULT; read the names only once the lock is held.
+	 */
+	LockRelationOid(relid, AccessExclusiveLock);
 	physical_schema = get_namespace_name(nspoid);
 	phys_rel = get_rel_name(relid);
-
-	check_rename_rights(relid, nspoid, "OBJECT", true);
-	LockRelationOid(relid, AccessExclusiveLock);
+	if (physical_schema == NULL || phys_rel == NULL ||
+		get_attnum(relid, phys_att) != attnum ||
+		!OidIsValid(GetAttrDefaultOid(relid, attnum)))
+		report_rename_not_found("OBJECT");
 
 	/* the stored form: folded and truncated as the T-SQL scanner does */
 	new_key = downcase_truncate_identifier(new_name, strlen(new_name), false);
