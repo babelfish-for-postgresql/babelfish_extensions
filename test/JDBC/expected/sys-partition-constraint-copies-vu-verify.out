@@ -7,7 +7,7 @@ sys_partition_constraint_copies_pk_pk#!#PK
 sys_partition_constraint_copies_pk_uq#!#UQ
 sys_partition_constraint_copies_pt_ck#!#C 
 sys_partition_constraint_copies_pt_fk#!#F 
-sys_partition_constraint_copies_ref_pkey#!#PK
+sys_partition_constraint_copies_ref_pk#!#PK
 ~~END~~
 
 
@@ -19,7 +19,7 @@ sys_partition_constraint_copies_fr_fk#!#F
 sys_partition_constraint_copies_pk_pk#!#PK
 sys_partition_constraint_copies_pt_ck#!#C 
 sys_partition_constraint_copies_pt_fk#!#F 
-sys_partition_constraint_copies_ref_pkey#!#PK
+sys_partition_constraint_copies_ref_pk#!#PK
 ~~END~~
 
 
@@ -46,7 +46,7 @@ GO
 varchar#!#char#!#varchar
 sys_partition_constraint_copies_pk_pk#!#PK#!#sys_partition_constraint_copies_pk
 sys_partition_constraint_copies_pk_uq#!#UQ#!#sys_partition_constraint_copies_pk
-sys_partition_constraint_copies_ref_pkey#!#PK#!#sys_partition_constraint_copies_ref
+sys_partition_constraint_copies_ref_pk#!#PK#!#sys_partition_constraint_copies_ref
 ~~END~~
 
 
@@ -95,7 +95,7 @@ sys_partition_constraint_copies_pk_pk#!#sys_partition_constraint_copies_pk#!#PRI
 sys_partition_constraint_copies_pk_uq#!#sys_partition_constraint_copies_pk#!#UNIQUE
 sys_partition_constraint_copies_pt_ck#!#sys_partition_constraint_copies_pt#!#CHECK
 sys_partition_constraint_copies_pt_fk#!#sys_partition_constraint_copies_pt#!#FOREIGN KEY
-sys_partition_constraint_copies_ref_pkey#!#sys_partition_constraint_copies_ref#!#PRIMARY KEY
+sys_partition_constraint_copies_ref_pk#!#sys_partition_constraint_copies_ref#!#PRIMARY KEY
 ~~END~~
 
 
@@ -109,7 +109,7 @@ sys_partition_constraint_copies_pk_uq#!#sys_partition_constraint_copies_pk#!#a
 sys_partition_constraint_copies_pk_uq#!#sys_partition_constraint_copies_pk#!#b
 sys_partition_constraint_copies_pt_ck#!#sys_partition_constraint_copies_pt#!#b
 sys_partition_constraint_copies_pt_fk#!#sys_partition_constraint_copies_pt#!#c
-sys_partition_constraint_copies_ref_pkey#!#sys_partition_constraint_copies_ref#!#a
+sys_partition_constraint_copies_ref_pk#!#sys_partition_constraint_copies_ref#!#a
 ~~END~~
 
 
@@ -122,7 +122,7 @@ sys_partition_constraint_copies_pk_pk#!#sys_partition_constraint_copies_pk#!#a#!
 sys_partition_constraint_copies_pk_uq#!#sys_partition_constraint_copies_pk#!#a#!#1
 sys_partition_constraint_copies_pk_uq#!#sys_partition_constraint_copies_pk#!#b#!#2
 sys_partition_constraint_copies_pt_fk#!#sys_partition_constraint_copies_pt#!#c#!#1
-sys_partition_constraint_copies_ref_pkey#!#sys_partition_constraint_copies_ref#!#a#!#1
+sys_partition_constraint_copies_ref_pk#!#sys_partition_constraint_copies_ref#!#a#!#1
 ~~END~~
 
 
@@ -130,7 +130,7 @@ EXEC sp_fkeys @fktable_name = 'sys_partition_constraint_copies_pt';
 GO
 ~~START~~
 varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#smallint#!#smallint#!#smallint#!#varchar#!#varchar#!#smallint
-master#!#dbo#!#sys_partition_constraint_copies_ref#!#a#!#master#!#dbo#!#sys_partition_constraint_copies_pt#!#c#!#1#!#1#!#1#!#sys_partition_constraint_copies_pt_fk#!#sys_partition_constraint_copies_ref_pkey#!#7
+master#!#dbo#!#sys_partition_constraint_copies_ref#!#a#!#master#!#dbo#!#sys_partition_constraint_copies_pt#!#c#!#1#!#1#!#1#!#sys_partition_constraint_copies_pt_fk#!#sys_partition_constraint_copies_ref_pk#!#7
 ~~END~~
 
 

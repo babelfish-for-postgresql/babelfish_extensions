@@ -1,7 +1,7 @@
 -- PostgreSQL keeps a copy of each CHECK, FOREIGN KEY, PRIMARY KEY and UNIQUE
 -- constraint per partition; the catalog views list the constraint once, as
 -- T-SQL does
-CREATE TABLE sys_partition_constraint_copies_ref (a INT PRIMARY KEY);
+CREATE TABLE sys_partition_constraint_copies_ref (a INT CONSTRAINT sys_partition_constraint_copies_ref_pk PRIMARY KEY);
 GO
 
 CREATE PARTITION FUNCTION sys_partition_constraint_copies_pf (INT) AS RANGE RIGHT FOR VALUES (10, 20);
