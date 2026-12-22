@@ -113,7 +113,7 @@ jobs:
         if: always() && (steps.setup-base-version.outcome == 'failure' || steps.dump-restore-and-test.outcome == 'failure')
         run: |
           cd ~/work/babelfish_extensions/babelfish_extensions/
-          cd test/JDBC/Info
+          cd test/JDBC/Info 2>/dev/null || exit 0
           timestamp=`ls -Art | tail -n 1`
           cd $timestamp
           mkdir -p ~/upgrade
