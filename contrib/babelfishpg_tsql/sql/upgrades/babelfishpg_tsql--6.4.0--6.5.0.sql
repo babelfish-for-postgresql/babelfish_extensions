@@ -74,8 +74,9 @@ $$
 $$;
 
 
--- CHECK and FOREIGN KEY partition copies are not shown in sys.objects or the
--- foreign key views; the parent constraint is listed once.
+-- Partition copies of CHECK, FOREIGN KEY, PRIMARY KEY and UNIQUE constraints,
+-- and the copies of a FOREIGN KEY that references a partitioned table, are not
+-- shown in the catalog views below; the parent constraint is listed once.
 CREATE OR REPLACE VIEW sys.sp_fkeys_view AS
 SELECT
 CAST(nsp_ext2.dbname AS sys.sysname) AS PKTABLE_QUALIFIER,
