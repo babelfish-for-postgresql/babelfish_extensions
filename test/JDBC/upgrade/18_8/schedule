@@ -637,6 +637,7 @@ test_like_index
 unpivot
 forjson-escape
 round_return_type_test
+abs_return_type_test
 alter-view
 test_conv_int_to_varbinary_binary
 babel_varbinary
