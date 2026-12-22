@@ -1952,7 +1952,7 @@ check_escape_hatch_values(void)
 					strlen(PLTSQL_ESCAPE_HATCH_PREFIX)) == 0)
 		{
 			Assert(n < lengthof(escape_hatch_values));
-			Assert(((struct config_enum *) gucs[i])->variable == escape_hatch_values[n]);
+			Assert(gucs[i]->_enum.variable == escape_hatch_values[n]);
 			n++;
 		}
 	}
