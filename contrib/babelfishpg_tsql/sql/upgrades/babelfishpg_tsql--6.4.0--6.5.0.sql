@@ -76,7 +76,11 @@ $$;
 
 -- Partition copies of CHECK, FOREIGN KEY, PRIMARY KEY and UNIQUE constraints,
 -- and the copies of a FOREIGN KEY that references a partitioned table, are not
--- shown in the catalog views below; the parent constraint is listed once.
+-- shown; the parent constraint is listed once. Recreated below: sp_fkeys_view,
+-- sys.all_objects, sys.sysforeignkeys, sys.foreign_key_columns,
+-- sys.foreign_keys, sys.check_constraints, sys.key_constraints, and in
+-- information_schema_tsql table_constraints_internal(), CONSTRAINT_COLUMN_USAGE
+-- and key_column_usage.
 CREATE OR REPLACE VIEW sys.sp_fkeys_view AS
 SELECT
 CAST(nsp_ext2.dbname AS sys.sysname) AS PKTABLE_QUALIFIER,
