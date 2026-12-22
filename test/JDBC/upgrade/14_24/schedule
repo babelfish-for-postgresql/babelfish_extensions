@@ -456,6 +456,7 @@ upper_lower-before-15_8-or-16_4
 substring-before-15_8-or-16_4
 translate-before-15_8-or-16_4
 babel_726-before-16_10-or-17_6
+isnull_char_view_upgrade
 BABEL-3401
 reverse-before-15_8-or-16_4
 stuff-before-15_8-or-16_4
