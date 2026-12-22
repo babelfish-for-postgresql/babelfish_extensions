@@ -73,7 +73,7 @@ jobs:
         id: test-file-rename
         if: always() && ( steps.upgrade-and-verify.outcome == 'failure' || steps.setup-base-version.outcome == 'failure' )
         run: |
-          cd test/JDBC/Info
+          cd test/JDBC/Info 2>/dev/null || exit 0
           timestamp=`ls -Art | tail -n 1`
           cd $timestamp
           cp $timestamp.diff ~/upgrade/output-diff.diff

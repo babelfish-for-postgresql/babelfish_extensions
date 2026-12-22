@@ -89,6 +89,7 @@ runs:
         base_dir: ${{ matrix.upgrade-path.path[0] }}
         tar_dir: ${{ matrix.upgrade-path.last_version }}
       run: |
+        touch "$RUNNER_TEMP/jdbc-verification-cleanup.start"
         cd test/JDBC/
         if [[ ${{ inputs.server_collation_name }} != "default" ]]; then
           export serverCollationName=${{ inputs.server_collation_name }}
@@ -110,7 +111,11 @@ runs:
       if: ${{ !cancelled() && steps.jdbc-verification-cleanup.outcome == 'failure' }}
       run: |
         cd test/JDBC/
-        ts=$(ls -Art Info 2>/dev/null | tail -n 1 || true)
+        ts=$(find Info -mindepth 1 -maxdepth 1 -type d -newer "$RUNNER_TEMP/jdbc-verification-cleanup.start" -printf '%T@ %f\n' 2>/dev/null | sort -n | tail -n 1 | cut -d' ' -f2) || true
+        if [[ -z "$ts" ]]; then
+          echo "No JDBC run directory for verification-cleanup"
+          exit 0
+        fi
         mkdir -p ~/upgrade ~/failed-testscript-outputs
         cp "Info/$ts/$ts.diff" ~/upgrade/verification-cleanup-output-diff.diff 2>/dev/null || true
         cp "Info/$ts/${ts}_runSummary.log" ~/upgrade/verification-cleanup-run-summary.log 2>/dev/null || true
@@ -125,6 +130,7 @@ runs:
       env:
         base_dir: ${{ matrix.upgrade-path.path[0] }}
       run: |
+        touch "$RUNNER_TEMP/jdbc-verify-tests.start"
         cd test/JDBC/
         if [[ ${{ inputs.server_collation_name }} != "default" ]]; then
           export serverCollationName=${{ inputs.server_collation_name }}
@@ -145,7 +151,11 @@ runs:
       if: ${{ !cancelled() && steps.jdbc-verify-tests.outcome == 'failure' }}
       run: |
         cd test/JDBC/
-        ts=$(ls -Art Info 2>/dev/null | tail -n 1 || true)
+        ts=$(find Info -mindepth 1 -maxdepth 1 -type d -newer "$RUNNER_TEMP/jdbc-verify-tests.start" -printf '%T@ %f\n' 2>/dev/null | sort -n | tail -n 1 | cut -d' ' -f2) || true
+        if [[ -z "$ts" ]]; then
+          echo "No JDBC run directory for verify-tests"
+          exit 0
+        fi
         mkdir -p ~/upgrade ~/failed-testscript-outputs
         cp "Info/$ts/$ts.diff" ~/upgrade/verify-tests-output-diff.diff 2>/dev/null || true
         cp "Info/$ts/${ts}_runSummary.log" ~/upgrade/verify-tests-run-summary.log 2>/dev/null || true

@@ -199,6 +199,7 @@ runs:
       env:
         migr_mode: ${{ inputs.migration_mode }}
       run: |
+        touch "$RUNNER_TEMP/jdbc-preparation.start"
         cd test/JDBC/
         echo "all" > dummy_schedule
         export scheduleFile=dummy_schedule
@@ -222,7 +223,11 @@ runs:
       if: ${{ !cancelled() && steps.jdbc-preparation.outcome == 'failure' }}
       run: |
         cd test/JDBC/
-        ts=$(ls -Art Info 2>/dev/null | tail -n 1 || true)
+        ts=$(find Info -mindepth 1 -maxdepth 1 -type d -newer "$RUNNER_TEMP/jdbc-preparation.start" -printf '%T@ %f\n' 2>/dev/null | sort -n | tail -n 1 | cut -d' ' -f2) || true
+        if [[ -z "$ts" ]]; then
+          echo "No JDBC run directory for preparation"
+          exit 0
+        fi
         mkdir -p ~/upgrade ~/failed-testscript-outputs
         cp "Info/$ts/$ts.diff" ~/upgrade/preparation-output-diff.diff 2>/dev/null || true
         cp "Info/$ts/${ts}_runSummary.log" ~/upgrade/preparation-run-summary.log 2>/dev/null || true
@@ -237,6 +242,7 @@ runs:
       env:
         migr_mode: ${{ inputs.migration_mode }}
       run: |
+        touch "$RUNNER_TEMP/jdbc-prepare-tests.start"
         cd test/JDBC/
         if [[ ${{ inputs.server_collation_name }} != "default" ]]; then
           export serverCollationName=${{ inputs.server_collation_name }}
@@ -292,7 +298,11 @@ runs:
       if: ${{ !cancelled() && steps.jdbc-prepare-tests.outcome == 'failure' }}
       run: |
         cd test/JDBC/
-        ts=$(ls -Art Info 2>/dev/null | tail -n 1 || true)
+        ts=$(find Info -mindepth 1 -maxdepth 1 -type d -newer "$RUNNER_TEMP/jdbc-prepare-tests.start" -printf '%T@ %f\n' 2>/dev/null | sort -n | tail -n 1 | cut -d' ' -f2) || true
+        if [[ -z "$ts" ]]; then
+          echo "No JDBC run directory for prepare-tests"
+          exit 0
+        fi
         mkdir -p ~/upgrade ~/failed-testscript-outputs
         cp "Info/$ts/$ts.diff" ~/upgrade/prepare-tests-output-diff.diff 2>/dev/null || true
         cp "Info/$ts/${ts}_runSummary.log" ~/upgrade/prepare-tests-run-summary.log 2>/dev/null || true

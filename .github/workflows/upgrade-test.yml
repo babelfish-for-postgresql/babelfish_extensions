@@ -104,7 +104,7 @@ jobs:
         id: test-file-rename
         if: always() && (steps.setup-base-version.outcome == 'failure' || steps.upgrade-and-test.outcome == 'failure')
         run: |
-          cd test/JDBC/Info
+          cd test/JDBC/Info 2>/dev/null || exit 0
           timestamp=`ls -Art | tail -n 1`
           cd $timestamp
           mkdir -p ~/upgrade
