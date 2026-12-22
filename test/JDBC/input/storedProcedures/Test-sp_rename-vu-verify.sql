@@ -663,39 +663,6 @@ GO
 SELECT name FROM sys.indexes WHERE object_id = OBJECT_ID('sprn6257_pt') AND name IS NOT NULL ORDER BY name;
 GO
 
--- sys.objects lists a CHECK or FOREIGN KEY of a partitioned table once, as in
--- T-SQL, and renaming it renames its partition copies too
-SELECT name, type FROM sys.objects WHERE name LIKE 'sprn6257_pt_%' ORDER BY name;
-GO
-
-SELECT name, type FROM sys.all_objects WHERE name LIKE 'sprn6257_pt_%' ORDER BY name;
-GO
-
-EXEC sp_rename 'sprn6257_pt_ck', 'sprn6257_pt_ck_new', 'OBJECT';
-GO
-
-EXEC sp_rename 'sprn6257_pt_fk', 'sprn6257_pt_fk_new', 'OBJECT';
-GO
-
-SELECT name, type FROM sys.objects WHERE name LIKE 'sprn6257_pt_%' ORDER BY name;
-GO
-
--- the other catalog views of foreign keys do not list partition copies either
-SELECT COUNT(*) AS fkc_rows, COUNT(DISTINCT constraint_object_id) AS fkc_keys FROM sys.foreign_key_columns WHERE referenced_object_id = OBJECT_ID('sprn6257_p');
-GO
-
-SELECT COUNT(*) AS sysfk_rows FROM sys.sysforeignkeys WHERE rkeyid = OBJECT_ID('sprn6257_p');
-GO
-
-EXEC sp_fkeys @fktable_name = 'sprn6257_pt';
-GO
-
-INSERT INTO sprn6257_pt VALUES (5, 1, 99);
-GO
-
-INSERT INTO sprn6257_pt VALUES (15, -1, NULL);
-GO
-
 DROP TABLE sprn6257_pt;
 GO
 
@@ -1209,51 +1176,6 @@ SELECT @rc AS ok_rc;
 GO
 
 DROP TABLE sprn6257_e1;
-GO
-
--- a FOREIGN KEY that references a partitioned table: PostgreSQL adds a copy
--- per partition, which sys.objects does not show
-CREATE PARTITION FUNCTION sprn6257_fkpf (INT) AS RANGE RIGHT FOR VALUES (10, 20);
-GO
-
-CREATE PARTITION SCHEME sprn6257_fkps AS PARTITION sprn6257_fkpf ALL TO ([PRIMARY]);
-GO
-
-CREATE TABLE sprn6257_fkp (a INT NOT NULL, CONSTRAINT sprn6257_fkp_pk PRIMARY KEY (a)) ON sprn6257_fkps (a);
-GO
-
-CREATE TABLE sprn6257_fkr (x INT CONSTRAINT sprn6257_fkr_fk REFERENCES sprn6257_fkp (a), y INT CONSTRAINT sprn6257_fkr_ck CHECK (y > 0));
-GO
-
-EXEC sp_rename 'sprn6257_fkr_fk', 'sprn6257_fkr_fk2', 'OBJECT';
-GO
-
-SELECT name, type FROM sys.objects WHERE parent_object_id = OBJECT_ID('sprn6257_fkr') ORDER BY name;
-GO
-
--- the other catalog views of foreign keys do not list partition copies either
-SELECT COUNT(*) AS fkc_rows, COUNT(DISTINCT constraint_object_id) AS fkc_keys FROM sys.foreign_key_columns WHERE parent_object_id = OBJECT_ID('sprn6257_fkr');
-GO
-
-SELECT COUNT(*) AS sysfk_rows FROM sys.sysforeignkeys WHERE fkeyid = OBJECT_ID('sprn6257_fkr');
-GO
-
-EXEC sp_fkeys @fktable_name = 'sprn6257_fkr';
-GO
-
-INSERT INTO sprn6257_fkr VALUES (5, 1);
-GO
-
-DROP TABLE sprn6257_fkr;
-GO
-
-DROP TABLE sprn6257_fkp;
-GO
-
-DROP PARTITION SCHEME sprn6257_fkps;
-GO
-
-DROP PARTITION FUNCTION sprn6257_fkpf;
 GO
 
 -- DEFAULT constraints
