@@ -3128,8 +3128,9 @@ tsql_select_common_type_hook(ParseState *pstate, List *exprs, const char *contex
 }
 
 /*
- * Handles constant string literal inputs for COALESCE function.
- * This function also handles empty and white space string literals.
+ * Converts a non-empty string literal argument of COALESCE to VARCHAR.
+ * Empty and white space literals stay untyped, so they convert to the
+ * result type as in TSQL, for example '' to 0 for INT.
  */
 static Node*
 tsql_coerce_coalesce_literal(ParseState *pstate, Node *e)
@@ -3496,7 +3497,11 @@ tsql_select_common_typmod_hook(ParseState *pstate, List *exprs, Oid common_type)
 			if ((*common_utility_plugin_ptr->is_tsql_sysname_datatype) (type))
 				typmod = SYSNAME_TYPMOD + VARHDRSZ;
 
-			/* An empty string literal has length 1, as in TSQL. */
+			/*
+			 * A string literal has the length of its value, at least 1 as in
+			 * TSQL. One longer than the largest VARCHAR gives a MAX result
+			 * below.
+			 */
 			if (is_tsql_str_const(expr))
 				typmod = Max(strlen(DatumGetCString(((Const *) expr)->constvalue)), 1) + VARHDRSZ;
 
@@ -3515,6 +3520,9 @@ tsql_select_common_typmod_hook(ParseState *pstate, List *exprs, Oid common_type)
 				else if (is_tsql_datatype_with_max_scale_expr_allowed(common_type))
 					return -1;
 			}
+			else if (is_tsql_str_const(expr) && typmod - VARHDRSZ > BPCHAR_MAX_TYPMOD &&
+					 is_tsql_datatype_with_max_scale_expr_allowed(common_type))
+				return -1;
 
 			if (lc == list_head(exprs))
 				max_typmods = typmod;
@@ -3569,9 +3577,10 @@ tsql_set_common_typmod_case_expr_hook(ParseState *pstate, List *exprs, CaseExpr 
  * Chooses the result type of an ISNULL or COALESCE expression, stores it in
  * newc, and returns the arguments converted to that type.
  *
- * ISNULL takes the length of its first argument, or of its second argument
- * when the first one is a NULL literal, and its arguments are cut or padded
- * to that length. COALESCE arguments keep their own lengths.
+ * ISNULL takes the typmod of its first argument, or of its second argument
+ * when the first one is a NULL literal, and its arguments are converted to
+ * that typmod, so strings and binary values are cut or padded. COALESCE
+ * arguments keep their own typmods.
  *
  * exprs are the arguments before they are converted to the result type.
  */
@@ -3642,9 +3651,15 @@ tsql_coerce_coalesce_args_hook(ParseState *pstate, List *exprs, CoalesceExpr *ne
 		}
 		else if (set_length && typmod < 0 && exprTypmod(newe) >= 0 &&
 				 is_tsql_datatype_with_max_scale_expr_allowed(getBaseType(type)))
+		{
+			/*
+			 * A MAX result: no argument keeps a length, so the arguments
+			 * agree and the result is not narrowed to one of them.
+			 */
 			newe = (Node *) makeRelabelType((Expr *) newe, type, -1,
 											exprCollation(newe),
 											COERCE_IMPLICIT_CAST);
+		}
 		else if (IsA(newe, RelabelType) &&
 				 exprTypmod(newe) != exprTypmod(e))
 		{

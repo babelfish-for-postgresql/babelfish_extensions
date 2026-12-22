@@ -10842,20 +10842,46 @@ int#!#numeric#!#numeric#!#numeric#!#numeric#!#numeric
 
 -- 2. Extended ISNULL Tests
 -- Test ISNULL with various combinations and calculations
+SELECT id, ISNULL(val1, val2) AS isnull_basic
+FROM numeric_test1
+ORDER BY id;
+GO
+~~START~~
+int#!#numeric
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: numeric field overflow)~~
+
+
+SELECT id, ISNULL(val1, ISNULL(val2, ISNULL(val3, 0))) AS isnull_nested
+FROM numeric_test1
+ORDER BY id;
+GO
+~~START~~
+int#!#numeric
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: numeric field overflow)~~
+
+
 SELECT 
     id,
-    ISNULL(val1, val2) AS isnull_basic,
-    ISNULL(val1, ISNULL(val2, ISNULL(val3, 0))) AS isnull_nested,
     ISNULL(val1 * val2, val3 * val4) AS isnull_multiplication,
     ISNULL(val1 / NULLIF(val2, 0), 0) AS isnull_division_safe
 FROM numeric_test1
 ORDER BY id;
 GO
 ~~START~~
-int#!#numeric#!#numeric#!#numeric#!#numeric
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: numeric field overflow)~~
+int#!#numeric#!#numeric
+1#!#152407.394910#!#0.0999945081995
+2#!#<NULL>#!#0E-13
+3#!#<NULL>#!#0E-13
+4#!#9999899.900001#!#0.0999990009999
+5#!#9999899.900001#!#0.0999990009999
+6#!#0.000001#!#100.0000000000000
+7#!#<NULL>#!#0E-13
+8#!#3086388.858025#!#0.0999990009999
+~~END~~
 
 
 -- 3. Extended INTERSECT Tests

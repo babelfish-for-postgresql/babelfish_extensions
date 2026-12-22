@@ -527,6 +527,68 @@ GO
 DROP TABLE babel7411_dt_src;
 GO
 
+-- a literal second argument longer than the largest length of the type gives MAX
+DECLARE @s NVARCHAR(MAX) =
+    N'SELECT ISNULL(NULL, ''' + REPLICATE(CAST('a' AS VARCHAR(MAX)), 8001) + N''') AS c1, '
+  + N'ISNULL(NULL, ''' + REPLICATE(CAST('a' AS VARCHAR(MAX)), 8000) + N''') AS c2, '
+  + N'ISNULL(NULL, N''' + REPLICATE(CAST(N'b' AS NVARCHAR(MAX)), 4001) + N''') AS c3, '
+  + N'ISNULL(NULL, N''' + REPLICATE(CAST(N'b' AS NVARCHAR(MAX)), 4000) + N''') AS c4, '
+  + N'ISNULL(CAST(NULL AS VARCHAR(10)), ''' + REPLICATE(CAST('a' AS VARCHAR(MAX)), 8001) + N''') AS c5 '
+  + N'INTO babel7411_long';
+EXEC(@s);
+GO
+
+SELECT c.name, t.name AS type, c.max_length
+FROM sys.columns c JOIN sys.types t ON c.user_type_id = t.user_type_id
+WHERE c.object_id = OBJECT_ID('babel7411_long') ORDER BY c.column_id;
+GO
+
+SELECT LEN(c1), DATALENGTH(c1), LEN(c2), DATALENGTH(c2), LEN(c3), DATALENGTH(c3), LEN(c4), DATALENGTH(c4),
+       c5, DATALENGTH(c5)
+FROM babel7411_long;
+GO
+
+DROP TABLE babel7411_long;
+GO
+
+-- CASE and UNION with a literal longer than the largest VARCHAR also give MAX
+CREATE TABLE babel7411_long_src (i INT, v VARCHAR(10), c CHAR(5), nv NVARCHAR(10));
+GO
+INSERT INTO babel7411_long_src VALUES (1, NULL, 'ab', NULL);
+GO
+
+DECLARE @s NVARCHAR(MAX) =
+    N'SELECT CASE WHEN i = 1 THEN ''' + REPLICATE(CAST('a' AS VARCHAR(MAX)), 8001) + N''' ELSE v END AS k1, '
+  + N'CASE WHEN i = 1 THEN ''' + REPLICATE(CAST('a' AS VARCHAR(MAX)), 8000) + N''' ELSE v END AS k2, '
+  + N'CASE WHEN i = 1 THEN c ELSE ''' + REPLICATE(CAST('a' AS VARCHAR(MAX)), 8001) + N''' END AS k3, '
+  + N'CASE WHEN i = 1 THEN nv ELSE ''' + REPLICATE(CAST('a' AS VARCHAR(MAX)), 8001) + N''' END AS k4 '
+  + N'INTO babel7411_long_case FROM babel7411_long_src; '
+  + N'SELECT x AS u1 INTO babel7411_long_union FROM (SELECT ''' + REPLICATE(CAST('a' AS VARCHAR(MAX)), 8001)
+  + N''' AS x UNION ALL SELECT v FROM babel7411_long_src) t;';
+EXEC(@s);
+GO
+
+SELECT c.name, t.name AS type, c.max_length
+FROM sys.columns c JOIN sys.types t ON c.user_type_id = t.user_type_id
+WHERE c.object_id IN (OBJECT_ID('babel7411_long_case'), OBJECT_ID('babel7411_long_union'))
+ORDER BY c.object_id, c.column_id;
+GO
+
+SELECT LEN(k1), LEN(k2), LEN(k3), LEN(k4) FROM babel7411_long_case;
+GO
+
+SELECT LEN(u1) FROM babel7411_long_union ORDER BY 1;
+GO
+
+DROP TABLE babel7411_long_union;
+GO
+
+DROP TABLE babel7411_long_case;
+GO
+
+DROP TABLE babel7411_long_src;
+GO
+
 -- COALESCE keeps its existing behavior: string literals, empty and white space
 -- literals, BINARY and user defined types keep the types and lengths they had before
 CREATE TYPE babel7411_cudt FROM CHAR(5);

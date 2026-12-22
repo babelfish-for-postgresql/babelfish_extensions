@@ -386,7 +386,7 @@ coalesce_typmod_hook_impl(const CoalesceExpr *cexpr)
 	ListCell   *arg;
 
 	/*
-	 * ISNULL arguments are converted to the result type and length when the
+	 * ISNULL arguments are converted to the result type and typmod when the
 	 * expression is parsed, so they all have the result typmod.
 	 */
 	typmod = exprTypmod((Node *) linitial(cexpr->args));
@@ -409,10 +409,10 @@ coalesce_typmod_hook_impl(const CoalesceExpr *cexpr)
 	}
 
 	/*
-	 * ISNULL expressions stored by an older version, in views, computed
-	 * columns and defaults, have arguments that were not converted to the
-	 * result length. For them the typmod is the one of the first argument,
-	 * as the older version reported.
+	 * Otherwise the result has no typmod, or the expression was stored by an
+	 * older version, in a view, computed column or default, with arguments
+	 * that were not converted. The typmod is the one of the first argument,
+	 * as older versions reported.
 	 *
 	 * If data type is numeric/decimal, resolve_numeric_typmod_from_exp will
 	 * figure out the precision and scale.
