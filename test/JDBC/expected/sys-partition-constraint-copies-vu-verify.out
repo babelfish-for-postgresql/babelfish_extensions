@@ -1,20 +1,25 @@
-SELECT name, type FROM sys.objects WHERE name LIKE 'sys[_]partition[_]constraint[_]copies[_]%' AND type IN ('C', 'F') ORDER BY name;
+SELECT name, type FROM sys.objects WHERE name LIKE 'sys[_]partition[_]constraint[_]copies[_]%' AND type IN ('C', 'F', 'PK', 'UQ') ORDER BY name;
 GO
 ~~START~~
 varchar#!#char
 sys_partition_constraint_copies_fr_fk#!#F 
+sys_partition_constraint_copies_pk_pk#!#PK
+sys_partition_constraint_copies_pk_uq#!#UQ
 sys_partition_constraint_copies_pt_ck#!#C 
 sys_partition_constraint_copies_pt_fk#!#F 
+sys_partition_constraint_copies_ref_pkey#!#PK
 ~~END~~
 
 
-SELECT name, type FROM sys.all_objects WHERE name LIKE 'sys[_]partition[_]constraint[_]copies[_]%' AND type IN ('C', 'F') ORDER BY name;
+SELECT name, type FROM sys.all_objects WHERE name LIKE 'sys[_]partition[_]constraint[_]copies[_]%' AND type IN ('C', 'F', 'PK', 'UQ') ORDER BY name;
 GO
 ~~START~~
 varchar#!#char
 sys_partition_constraint_copies_fr_fk#!#F 
+sys_partition_constraint_copies_pk_pk#!#PK
 sys_partition_constraint_copies_pt_ck#!#C 
 sys_partition_constraint_copies_pt_fk#!#F 
+sys_partition_constraint_copies_ref_pkey#!#PK
 ~~END~~
 
 
@@ -35,6 +40,34 @@ sys_partition_constraint_copies_pt_ck#!#sys_partition_constraint_copies_pt
 ~~END~~
 
 
+SELECT name, type, OBJECT_NAME(parent_object_id) AS parent FROM sys.key_constraints WHERE name LIKE 'sys[_]partition[_]constraint[_]copies[_]%' ORDER BY name;
+GO
+~~START~~
+varchar#!#char#!#varchar
+sys_partition_constraint_copies_pk_pk#!#PK#!#sys_partition_constraint_copies_pk
+sys_partition_constraint_copies_pk_uq#!#UQ#!#sys_partition_constraint_copies_pk
+sys_partition_constraint_copies_ref_pkey#!#PK#!#sys_partition_constraint_copies_ref
+~~END~~
+
+
+-- the partitions of a table are named after the MD5 of the table name; no
+-- key constraint is listed on them
+SELECT COUNT(*) AS partition_key_copies FROM sys.key_constraints WHERE name LIKE SUBSTRING(sys.fn_varbintohexstr(HASHBYTES('MD5', 'sys_partition_constraint_copies_pk')), 3, 32) + '[_]%';
+GO
+~~START~~
+int
+0
+~~END~~
+
+
+SELECT COUNT(*) AS partition_key_copies FROM sys.objects WHERE type IN ('PK', 'UQ') AND name LIKE SUBSTRING(sys.fn_varbintohexstr(HASHBYTES('MD5', 'sys_partition_constraint_copies_pk')), 3, 32) + '[_]%';
+GO
+~~START~~
+int
+0
+~~END~~
+
+
 SELECT OBJECT_NAME(constraint_object_id) AS name, OBJECT_NAME(parent_object_id) AS parent, OBJECT_NAME(referenced_object_id) AS referenced FROM sys.foreign_key_columns WHERE OBJECT_NAME(constraint_object_id) LIKE 'sys[_]partition[_]constraint[_]copies[_]%' ORDER BY name;
 GO
 ~~START~~
@@ -50,6 +83,46 @@ GO
 varchar#!#varchar#!#varchar
 sys_partition_constraint_copies_fr_fk#!#sys_partition_constraint_copies_fr#!#sys_partition_constraint_copies_pk
 sys_partition_constraint_copies_pt_fk#!#sys_partition_constraint_copies_pt#!#sys_partition_constraint_copies_ref
+~~END~~
+
+
+SELECT CONSTRAINT_NAME, TABLE_NAME, CONSTRAINT_TYPE FROM information_schema.table_constraints WHERE CONSTRAINT_NAME LIKE 'sys[_]partition[_]constraint[_]copies[_]%' ORDER BY CONSTRAINT_NAME;
+GO
+~~START~~
+varchar#!#varchar#!#varchar
+sys_partition_constraint_copies_fr_fk#!#sys_partition_constraint_copies_fr#!#FOREIGN KEY
+sys_partition_constraint_copies_pk_pk#!#sys_partition_constraint_copies_pk#!#PRIMARY KEY
+sys_partition_constraint_copies_pk_uq#!#sys_partition_constraint_copies_pk#!#UNIQUE
+sys_partition_constraint_copies_pt_ck#!#sys_partition_constraint_copies_pt#!#CHECK
+sys_partition_constraint_copies_pt_fk#!#sys_partition_constraint_copies_pt#!#FOREIGN KEY
+sys_partition_constraint_copies_ref_pkey#!#sys_partition_constraint_copies_ref#!#PRIMARY KEY
+~~END~~
+
+
+SELECT CONSTRAINT_NAME, TABLE_NAME, COLUMN_NAME FROM information_schema.constraint_column_usage WHERE CONSTRAINT_NAME LIKE 'sys[_]partition[_]constraint[_]copies[_]%' ORDER BY CONSTRAINT_NAME, COLUMN_NAME;
+GO
+~~START~~
+nvarchar#!#nvarchar#!#nvarchar
+sys_partition_constraint_copies_fr_fk#!#sys_partition_constraint_copies_fr#!#x
+sys_partition_constraint_copies_pk_pk#!#sys_partition_constraint_copies_pk#!#a
+sys_partition_constraint_copies_pk_uq#!#sys_partition_constraint_copies_pk#!#a
+sys_partition_constraint_copies_pk_uq#!#sys_partition_constraint_copies_pk#!#b
+sys_partition_constraint_copies_pt_ck#!#sys_partition_constraint_copies_pt#!#b
+sys_partition_constraint_copies_pt_fk#!#sys_partition_constraint_copies_pt#!#c
+sys_partition_constraint_copies_ref_pkey#!#sys_partition_constraint_copies_ref#!#a
+~~END~~
+
+
+SELECT CONSTRAINT_NAME, TABLE_NAME, COLUMN_NAME, ORDINAL_POSITION FROM information_schema.key_column_usage WHERE CONSTRAINT_NAME LIKE 'sys[_]partition[_]constraint[_]copies[_]%' ORDER BY CONSTRAINT_NAME, ORDINAL_POSITION;
+GO
+~~START~~
+nvarchar#!#nvarchar#!#nvarchar#!#int
+sys_partition_constraint_copies_fr_fk#!#sys_partition_constraint_copies_fr#!#x#!#1
+sys_partition_constraint_copies_pk_pk#!#sys_partition_constraint_copies_pk#!#a#!#1
+sys_partition_constraint_copies_pk_uq#!#sys_partition_constraint_copies_pk#!#a#!#1
+sys_partition_constraint_copies_pk_uq#!#sys_partition_constraint_copies_pk#!#b#!#2
+sys_partition_constraint_copies_pt_fk#!#sys_partition_constraint_copies_pt#!#c#!#1
+sys_partition_constraint_copies_ref_pkey#!#sys_partition_constraint_copies_ref#!#a#!#1
 ~~END~~
 
 

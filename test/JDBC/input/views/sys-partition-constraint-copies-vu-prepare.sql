@@ -1,5 +1,6 @@
--- PostgreSQL keeps a copy of each CHECK and FOREIGN KEY per partition; the
--- catalog views list the constraint once, as T-SQL does
+-- PostgreSQL keeps a copy of each CHECK, FOREIGN KEY, PRIMARY KEY and UNIQUE
+-- constraint per partition; the catalog views list the constraint once, as
+-- T-SQL does
 CREATE TABLE sys_partition_constraint_copies_ref (a INT PRIMARY KEY);
 GO
 
@@ -12,12 +13,19 @@ GO
 -- a partitioned table with a CHECK and a FOREIGN KEY
 CREATE TABLE sys_partition_constraint_copies_pt (
     a INT, b INT CONSTRAINT sys_partition_constraint_copies_pt_ck CHECK (b > 0),
-    c INT CONSTRAINT sys_partition_constraint_copies_pt_fk REFERENCES sys_partition_constraint_copies_ref (a)) ON sys_partition_constraint_copies_ps (a);
+    c INT CONSTRAINT sys_partition_constraint_copies_pt_fk REFERENCES sys_partition_constraint_copies_ref (a))
+    ON sys_partition_constraint_copies_ps (a);
 GO
 
--- a FOREIGN KEY that references a partitioned table
-CREATE TABLE sys_partition_constraint_copies_pk (a INT NOT NULL, CONSTRAINT sys_partition_constraint_copies_pk_pk PRIMARY KEY (a)) ON sys_partition_constraint_copies_ps (a);
+-- a partitioned table with a PRIMARY KEY and a UNIQUE constraint, referenced
+-- by a FOREIGN KEY
+CREATE TABLE sys_partition_constraint_copies_pk (
+    a INT NOT NULL, b INT,
+    CONSTRAINT sys_partition_constraint_copies_pk_pk PRIMARY KEY (a),
+    CONSTRAINT sys_partition_constraint_copies_pk_uq UNIQUE (a, b))
+    ON sys_partition_constraint_copies_ps (a);
 GO
 
-CREATE TABLE sys_partition_constraint_copies_fr (x INT CONSTRAINT sys_partition_constraint_copies_fr_fk REFERENCES sys_partition_constraint_copies_pk (a));
+CREATE TABLE sys_partition_constraint_copies_fr (
+    x INT CONSTRAINT sys_partition_constraint_copies_fr_fk REFERENCES sys_partition_constraint_copies_pk (a));
 GO

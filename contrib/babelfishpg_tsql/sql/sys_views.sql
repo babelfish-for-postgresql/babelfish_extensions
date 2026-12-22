@@ -986,7 +986,7 @@ SELECT
 FROM pg_constraint c
 INNER JOIN sys.schemas sch ON sch.schema_id = c.connamespace
 WHERE 
-c.contype IN ('p', 'u');
+c.contype IN ('p', 'u') AND c.conparentid = 0;
 GRANT SELECT ON sys.key_constraints TO PUBLIC;
 
 create or replace view sys.procedures as
@@ -1539,7 +1539,7 @@ inner join pg_namespace s on s.oid = c.connamespace
 left join sys.babelfish_namespace_ext ext on (s.nspname = ext.nspname and ext.dbid = sys.db_id())
 left join sys.shipped_objects_not_in_sys nis on nis.name = c.conname and nis.schemaid = s.oid and nis.type = 'PK'
 where 
-c.contype = 'p'
+c.contype = 'p' and c.conparentid = 0
 and (s.nspname = 'sys' or ext.nspname is not null)
 union all
 -- details of system defined procedures
