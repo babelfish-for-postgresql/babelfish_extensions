@@ -2333,6 +2333,7 @@ TdsRecvTypeTable(const char *message, const ParameterToken token)
 		char	   *nulls;
 		Oid		   *argtypes;
 		int			paramIndex = 0;
+		StringInfoData rowValues;
 
 		/*
 		 * pg_mul_s32_overflow guards colCount * rowCount, ensuring nargs
@@ -2348,18 +2349,24 @@ TdsRecvTypeTable(const char *message, const ParameterToken token)
 		nulls = palloc_array(char, nargs);
 		argtypes = palloc_array(Oid, nargs);
 
-		query = " ";
-
 		if (!xactStarted)
 			StartTransactionCommand();
 		PushActiveSnapshot(GetTransactionSnapshot());
+
+		/*
+		 * Build all rows into one buffer. Building a new string for each
+		 * value copies the whole query again every time, which needs memory
+		 * that grows with the square of the row count.
+		 */
+		initStringInfo(&rowValues);
 
 		while (row)				/* Create the prep/exec query to insert the
 								 * rows. */
 		{
 			TdsIoFunctionInfo tempFuncInfo;
 			int			currentColumn = 0;
-			char	   *currentQuery = pstrdup(" ");
+
+			appendStringInfoString(&rowValues, rowValues.len == 0 ? "(" : ",(");
 
 			while (currentColumn != token->tvpInfo->colCount)
 			{
@@ -2426,28 +2433,21 @@ TdsRecvTypeTable(const char *message, const ParameterToken token)
 							break; 
 					}
 				/* Build a string for bind parameters. */
-				currentQuery = psprintf("%s,$%d", currentQuery, paramIndex + 1);
+				appendStringInfo(&rowValues, "%s$%d",
+								 currentColumn == 0 ? "" : ",", paramIndex + 1);
 				nulls[paramIndex] = row->isNull[currentColumn];
 				paramIndex++;
 				currentColumn++;
 			}
 			row = row->nextRow;
-			currentQuery[1] = ' ';	/* Convert the first ',' into a blank
-									 * space. */
-
-			/*
-			 * Add each row values in a single insert query so that we call
-			 * SPI only once.
-			 */
-			query = psprintf("%s,(%s)", query, currentQuery);
+			appendStringInfoChar(&rowValues, ')');
 		}
 
 		if (token->tvpInfo->rowData)	/* If any row in TVP */
 		{
-			query[1] = ' ';		/* Convert the first ',' into a blank space. */
-
+			/* Insert all rows with a single query so that we call SPI only once. */
 			src = psprintf("Insert into %s values %s",
-						   quote_identifier(finalTableName), query);
+						   quote_identifier(finalTableName), rowValues.data);
 			if ((rc = SPI_connect()) < 0)
 				elog(ERROR, "SPI_connect() failed in TDS Listener "
 					 "with return code %d", rc);
