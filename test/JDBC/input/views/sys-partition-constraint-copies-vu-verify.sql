@@ -1,27 +1,4 @@
-CREATE PARTITION FUNCTION sys_partition_constraint_copies_pf (INT) AS RANGE RIGHT FOR VALUES (10, 20);
-GO
-
-CREATE PARTITION SCHEME sys_partition_constraint_copies_ps AS PARTITION sys_partition_constraint_copies_pf ALL TO ([PRIMARY]);
-GO
-
--- a partitioned table with a CHECK and a FOREIGN KEY
-CREATE TABLE sys_partition_constraint_copies_pt (
-    a INT, b INT CONSTRAINT sys_partition_constraint_copies_pt_ck CHECK (b > 0),
-    c INT CONSTRAINT sys_partition_constraint_copies_pt_fk REFERENCES sys_partition_constraint_copies_ref (a))
-    ON sys_partition_constraint_copies_ps (a);
-GO
-
--- a partitioned table with a PRIMARY KEY and a UNIQUE constraint, referenced
--- by a FOREIGN KEY
-CREATE TABLE sys_partition_constraint_copies_pk (
-    a INT NOT NULL, b INT,
-    CONSTRAINT sys_partition_constraint_copies_pk_pk PRIMARY KEY (a),
-    CONSTRAINT sys_partition_constraint_copies_pk_uq UNIQUE (a, b))
-    ON sys_partition_constraint_copies_ps (a);
-GO
-
-CREATE TABLE sys_partition_constraint_copies_fr (
-    x INT CONSTRAINT sys_partition_constraint_copies_fr_fk REFERENCES sys_partition_constraint_copies_pk (a));
+USE sys_partition_constraint_copies_db;
 GO
 
 SELECT name, type FROM sys.objects WHERE name LIKE 'sys[_]partition[_]constraint[_]copies[_]%' AND type IN ('C', 'F', 'PK', 'UQ') ORDER BY name;
@@ -74,17 +51,5 @@ GO
 EXEC sp_fkeys @pktable_name = 'sys_partition_constraint_copies_pk';
 GO
 
-DROP TABLE sys_partition_constraint_copies_fr;
-GO
-
-DROP TABLE sys_partition_constraint_copies_pk;
-GO
-
-DROP TABLE sys_partition_constraint_copies_pt;
-GO
-
-DROP PARTITION SCHEME sys_partition_constraint_copies_ps;
-GO
-
-DROP PARTITION FUNCTION sys_partition_constraint_copies_pf;
+USE master;
 GO
