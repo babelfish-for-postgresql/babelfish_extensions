@@ -162,10 +162,10 @@ go
 select sb.name, vd.schema_name, vd.object_name, vd.definition from babelfish_view_def vd left join sys.sysdatabases sb on vd.dbid=sb.dbid where vd.object_name like ('%def_v%') order by vd.dbid, vd.schema_name, vd.object_name, vd.definition;
 go
 
-create database db1;
+create database hebbe73_db1;
 go
 
-use db1;
+use hebbe73_db1;
 go
 
 create view db1_v1 as select 1;
@@ -188,15 +188,15 @@ go
 drop schema def_sch1;
 go
 
-drop database db1;
+drop database hebbe73_db1;
 go
 
 -- tsql
 -- CASE: create view in different db
-create database db1 COLLATE BBF_Unicode_CP1_CI_AI;;
+create database hebbe73_db1 COLLATE BBF_Unicode_CP1_CI_AI;;
 go
 
-use db1;
+use hebbe73_db1;
 go
 
 create view db1_v1 as select 1;
@@ -214,7 +214,7 @@ go
 use master;
 go
 
-drop database db1;
+drop database hebbe73_db1;
 go
 
 select sb.name, vd.schema_name, vd.object_name, vd.definition from babelfish_view_def vd left join sys.sysdatabases sb on vd.dbid=sb.dbid where vd.object_name like ('%db1_v%') order by vd.dbid, vd.schema_name, vd.object_name, vd.definition;

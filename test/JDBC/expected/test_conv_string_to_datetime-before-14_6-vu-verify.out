@@ -3326,21 +3326,21 @@ datetime
 
 
 -- Dependent objects
-SELECT * FROM test_conv_string_to_datetime_v1
+SELECT * FROM hab6c70_test_conv_string_to_datetime_v1
 GO
 ~~START~~
 datetime
 2017-08-25 13:01:59.0
 ~~END~~
 
-EXEC test_conv_string_to_datetime_p1
+EXEC hab6c70_test_conv_string_to_datetime_p1
 GO
 ~~START~~
 datetime
 2017-08-25 13:01:59.0
 ~~END~~
 
-SELECT test_conv_string_to_datetime_f1()
+SELECT hab6c70_test_conv_string_to_datetime_f1()
 GO
 ~~START~~
 datetime
@@ -3348,21 +3348,21 @@ datetime
 ~~END~~
 
 
-SELECT * FROM test_conv_string_to_datetime_v2
+SELECT * FROM hab6c70_test_conv_string_to_datetime_v2
 GO
 ~~START~~
 datetime
 1900-01-01 13:01:59.0
 ~~END~~
 
-EXEC test_conv_string_to_datetime_p2
+EXEC hab6c70_test_conv_string_to_datetime_p2
 GO
 ~~START~~
 datetime
 1900-01-01 13:01:59.0
 ~~END~~
 
-SELECT test_conv_string_to_datetime_f2()
+SELECT hab6c70_test_conv_string_to_datetime_f2()
 GO
 ~~START~~
 datetime
@@ -3370,21 +3370,21 @@ datetime
 ~~END~~
 
 
-SELECT * FROM test_conv_string_to_datetime_v3
+SELECT * FROM hab6c70_test_conv_string_to_datetime_v3
 GO
 ~~START~~
 datetime
 1753-01-01 00:01:59.0
 ~~END~~
 
-EXEC test_conv_string_to_datetime_p3
+EXEC hab6c70_test_conv_string_to_datetime_p3
 GO
 ~~START~~
 datetime
 1753-01-01 00:01:59.0
 ~~END~~
 
-SELECT test_conv_string_to_datetime_f3()
+SELECT hab6c70_test_conv_string_to_datetime_f3()
 GO
 ~~START~~
 datetime
@@ -3392,43 +3392,21 @@ datetime
 ~~END~~
 
 
-SELECT * FROM test_conv_string_to_datetime_v4
+SELECT * FROM hab6c70_test_conv_string_to_datetime_v4
 GO
 ~~START~~
 datetime
 2017-08-25 13:01:59.0
 ~~END~~
 
-EXEC test_conv_string_to_datetime_p4
+EXEC hab6c70_test_conv_string_to_datetime_p4
 GO
 ~~START~~
 datetime
 2017-08-25 13:01:59.0
 ~~END~~
 
-SELECT test_conv_string_to_datetime_f4()
-GO
-~~START~~
-datetime
-2017-08-25 13:01:59.0
-~~END~~
-
-
-SELECT * FROM test_conv_string_to_datetime_v5
-GO
-~~START~~
-datetime
-2017-08-25 13:01:59.0
-~~END~~
-
-EXEC test_conv_string_to_datetime_p5
-GO
-~~START~~
-datetime
-2017-08-25 13:01:59.0
-~~END~~
-
-SELECT test_conv_string_to_datetime_f5()
+SELECT hab6c70_test_conv_string_to_datetime_f4()
 GO
 ~~START~~
 datetime
@@ -3436,43 +3414,21 @@ datetime
 ~~END~~
 
 
-SELECT * FROM test_conv_string_to_datetime_v6
+SELECT * FROM hab6c70_test_conv_string_to_datetime_v5
 GO
 ~~START~~
 datetime
 2017-08-25 13:01:59.0
 ~~END~~
 
-EXEC test_conv_string_to_datetime_p6
+EXEC hab6c70_test_conv_string_to_datetime_p5
 GO
 ~~START~~
 datetime
 2017-08-25 13:01:59.0
 ~~END~~
 
-SELECT test_conv_string_to_datetime_f6()
-GO
-~~START~~
-datetime
-2017-08-25 13:01:59.0
-~~END~~
-
-
-SELECT * FROM test_conv_string_to_datetime_v7
-GO
-~~START~~
-datetime
-2017-08-25 13:01:59.0
-~~END~~
-
-EXEC test_conv_string_to_datetime_p7
-GO
-~~START~~
-datetime
-2017-08-25 13:01:59.0
-~~END~~
-
-SELECT test_conv_string_to_datetime_f7()
+SELECT hab6c70_test_conv_string_to_datetime_f5()
 GO
 ~~START~~
 datetime
@@ -3480,7 +3436,51 @@ datetime
 ~~END~~
 
 
-SELECT * FROM test_conv_string_to_datetime_v8
+SELECT * FROM hab6c70_test_conv_string_to_datetime_v6
+GO
+~~START~~
+datetime
+2017-08-25 13:01:59.0
+~~END~~
+
+EXEC hab6c70_test_conv_string_to_datetime_p6
+GO
+~~START~~
+datetime
+2017-08-25 13:01:59.0
+~~END~~
+
+SELECT hab6c70_test_conv_string_to_datetime_f6()
+GO
+~~START~~
+datetime
+2017-08-25 13:01:59.0
+~~END~~
+
+
+SELECT * FROM hab6c70_test_conv_string_to_datetime_v7
+GO
+~~START~~
+datetime
+2017-08-25 13:01:59.0
+~~END~~
+
+EXEC hab6c70_test_conv_string_to_datetime_p7
+GO
+~~START~~
+datetime
+2017-08-25 13:01:59.0
+~~END~~
+
+SELECT hab6c70_test_conv_string_to_datetime_f7()
+GO
+~~START~~
+datetime
+2017-08-25 13:01:59.0
+~~END~~
+
+
+SELECT * FROM hab6c70_test_conv_string_to_datetime_v8
 GO
 ~~START~~
 datetime
@@ -3488,14 +3488,14 @@ datetime
 
 ~~ERROR (Message: cannot cast type integer to timestamp without time zone)~~
 
-EXEC test_conv_string_to_datetime_p8
+EXEC hab6c70_test_conv_string_to_datetime_p8
 GO
 ~~START~~
 datetime
 1905-07-11 00:00:00.0
 ~~END~~
 
-SELECT test_conv_string_to_datetime_f8()
+SELECT hab6c70_test_conv_string_to_datetime_f8()
 GO
 ~~START~~
 datetime
@@ -3503,21 +3503,21 @@ datetime
 ~~END~~
 
 
-SELECT * FROM test_conv_string_to_datetime_v9
+SELECT * FROM hab6c70_test_conv_string_to_datetime_v9
 GO
 ~~START~~
 datetime
 2017-08-25 13:01:59.0
 ~~END~~
 
-EXEC test_conv_string_to_datetime_p9
+EXEC hab6c70_test_conv_string_to_datetime_p9
 GO
 ~~START~~
 datetime
 2017-08-25 13:01:59.0
 ~~END~~
 
-SELECT test_conv_string_to_datetime_f9()
+SELECT hab6c70_test_conv_string_to_datetime_f9()
 GO
 ~~START~~
 datetime
@@ -3525,7 +3525,7 @@ datetime
 ~~END~~
 
 
-SELECT * FROM test_conv_string_to_datetime_v10
+SELECT * FROM hab6c70_test_conv_string_to_datetime_v10
 GO
 ~~START~~
 datetime
@@ -3533,7 +3533,7 @@ datetime
 ~~END~~
 
 
-SELECT * FROM test_conv_string_to_datetime_v11
+SELECT * FROM hab6c70_test_conv_string_to_datetime_v11
 GO
 ~~START~~
 datetime

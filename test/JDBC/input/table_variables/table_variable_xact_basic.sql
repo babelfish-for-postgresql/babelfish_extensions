@@ -12,7 +12,7 @@ GO
 -------------------------------------------------------------------------------
 -- Setup
 -------------------------------------------------------------------------------
-CREATE VIEW enr_view AS
+CREATE VIEW h13cc9a_enr_view AS
     SELECT
         CASE
             WHEN relname LIKE '@pg_toast%' AND relname LIKE '%index%' THEN '@pg_toast_#oid_masked#_index'
@@ -26,20 +26,20 @@ GO
 -- Test BABEL-579 Use Case 1: Explicit ROLLBACK
 -- Repeat with COMMIT
 -------------------------------------------------------------------------------
-CREATE TYPE tableType AS TABLE(i INT, j INT);
+CREATE TYPE h13cc9a_tableType AS TABLE(i INT, j INT);
 GO
 
-DECLARE @tv1 tableType;
+DECLARE @tv1 h13cc9a_tableType;
 BEGIN TRANSACTION
     INSERT @tv1 VALUES (1,2), (2,1);
 ROLLBACK
     SELECT * FROM @tv1
-SELECT * FROM enr_view
+SELECT * FROM h13cc9a_enr_view
 GO
 
-CREATE PROCEDURE rcv_tv3 AS
+CREATE PROCEDURE h13cc9a_rcv_tv3 AS
 BEGIN
-    DECLARE @tv tableType;
+    DECLARE @tv h13cc9a_tableType;
     BEGIN TRAN;
         INSERT INTO @tv values (1,2);
     ROLLBACK;
@@ -47,23 +47,23 @@ BEGIN
 END
 GO
 
-EXEC rcv_tv3
+EXEC h13cc9a_rcv_tv3
 GO
 
-DROP PROCEDURE rcv_tv3
+DROP PROCEDURE h13cc9a_rcv_tv3
 GO
 
-DECLARE @tv1 tableType;
+DECLARE @tv1 h13cc9a_tableType;
 BEGIN TRANSACTION
     INSERT @tv1 VALUES (1,2), (2,1);
 COMMIT TRANSACTION
     SELECT * FROM @tv1
-SELECT * FROM enr_view
+SELECT * FROM h13cc9a_enr_view
 GO
 
-CREATE PROCEDURE rcv_tv3 AS
+CREATE PROCEDURE h13cc9a_rcv_tv3 AS
 BEGIN
-    DECLARE @tv tableType;
+    DECLARE @tv h13cc9a_tableType;
     BEGIN TRAN;
         INSERT INTO @tv values (1,2);
     COMMIT;
@@ -71,42 +71,42 @@ BEGIN
 END
 GO
 
-DROP PROCEDURE rcv_tv3
+DROP PROCEDURE h13cc9a_rcv_tv3
 GO
 
-DROP TYPE tableType
+DROP TYPE h13cc9a_tableType
 GO
 
 -------------------------------------------------------------------------------
 -- Test BABEL-579 Use Case 3: Error scenario leads to Implicit ROLLBACK
 -------------------------------------------------------------------------------
-CREATE TYPE empDates AS TABLE (start_date DATE, end_date DATE);
+CREATE TYPE h13cc9a_empDates AS TABLE (start_date DATE, end_date DATE);
 GO
 
-DECLARE @empJobHist empDates;
+DECLARE @empJobHist h13cc9a_empDates;
 INSERT INTO @empJobHist VALUES ('1983-01-01', '1988-11-01'), ('1982-11-29', '1988', '1988-06-30');
 GO
 
-DECLARE @empJobHist empDates;
+DECLARE @empJobHist h13cc9a_empDates;
 insert into @empJobHist VALUES ('1983-01-01', '1988-11-01'), ('1982-11-29', '1988-06-30');
 GO
 
-DROP TYPE empDates
+DROP TYPE h13cc9a_empDates
 GO
 
 -------------------------------------------------------------------------------
 -- Test BABEL-3968
 -------------------------------------------------------------------------------
-CREATE TYPE tabvar_type_function_error AS TABLE(a int)
+CREATE TYPE h13cc9a_tabvar_type_function_error AS TABLE(a int)
 GO
 
-CREATE PROCEDURE tabvar_select(@tvp tabvar_type_function_error READONLY) AS
+CREATE PROCEDURE h13cc9a_tabvar_select(@tvp h13cc9a_tabvar_type_function_error READONLY) AS
 BEGIN
     SELECT * from @tvp
 END
 GO
 
-CREATE FUNCTION f_batch_tran_abort(@tvp tabvar_type_function_error READONLY)
+CREATE FUNCTION h13cc9a_f_batch_tran_abort(@tvp h13cc9a_tabvar_type_function_error READONLY)
 RETURNS smallmoney AS
 BEGIN
     DECLARE @i smallmoney = 1;
@@ -115,24 +115,24 @@ BEGIN
 END
 GO
 
-DECLARE @tvp2 tabvar_type_function_error;
+DECLARE @tvp2 h13cc9a_tabvar_type_function_error;
 INSERT INTO @tvp2 values (1);
-SELECT dbo.f_batch_tran_abort(@tvp2);
+SELECT dbo.h13cc9a_f_batch_tran_abort(@tvp2);
 GO
 
-DECLARE @tvp2 tabvar_type_function_error
+DECLARE @tvp2 h13cc9a_tabvar_type_function_error
 INSERT INTO @tvp2 values (2)
-EXEC tabvar_select @tvp2
-SELECT * FROM enr_view
+EXEC h13cc9a_tabvar_select @tvp2
+SELECT * FROM h13cc9a_enr_view
 GO
 
-DROP FUNCTION f_batch_tran_abort
+DROP FUNCTION h13cc9a_f_batch_tran_abort
 GO
 
-DROP PROCEDURE tabvar_select
+DROP PROCEDURE h13cc9a_tabvar_select
 GO
 
-DROP TYPE tabvar_type_function_error
+DROP TYPE h13cc9a_tabvar_type_function_error
 GO
 -------------------------------------------------------------------------------
 -- Test 1: Simple INSERT INTO Table Variable with ROLLBACK
@@ -256,11 +256,11 @@ GO
 -- Test 6: Table Variable with Primary Key
 -- should not show rows inserted by failed transaction
 -------------------------------------------------------------------------------
-CREATE TYPE tv_table_primary_key AS
+CREATE TYPE h13cc9a_tv_table_primary_key AS
 TABLE(c1 INT PRIMARY KEY, b INT, c CHAR(15) DEFAULT 'Whoops!')
 GO
 
-DECLARE @tv1 tv_table_primary_key;
+DECLARE @tv1 h13cc9a_tv_table_primary_key;
 INSERT INTO @tv1 VALUES(1, 1, 'First')
 INSERT INTO @tv1 VALUES(1, 1, 'Second')         -- Heap insert succeeds, index insert fails.
 SELECT * FROM @tv1                              -- Should only show one record
@@ -270,7 +270,7 @@ GO
 -- Test 7: Primary Key metadata should be accessible after rollback
 -------------------------------------------------------------------------------
 BEGIN TRANSACTION
-    DECLARE @tv1 tv_table_primary_key;
+    DECLARE @tv1 h13cc9a_tv_table_primary_key;
     INSERT INTO @tv1 VALUES(1, 1, 'First')
     INSERT INTO @tv1 VALUES(1, 1, 'Second')     -- Heap insert succeeds, index insert fails.
 ROLLBACK
@@ -278,28 +278,28 @@ INSERT INTO @tv1 VALUES(1, 1, 'Second')         -- index still valid. should fai
 SELECT * FROM @tv1                              -- Should only show one record
 GO
 
-DROP TYPE tv_table_primary_key
+DROP TYPE h13cc9a_tv_table_primary_key
 GO
 -------------------------------------------------------------------------------
 -- Test 8: Similar as above but with Unique Key constraint instead of Primary Key
 -------------------------------------------------------------------------------
-CREATE TYPE tv_table_constraint AS
+CREATE TYPE h13cc9a_tv_table_constraint AS
 TABLE(a VARCHAR(15) UNIQUE NOT NULL, b INT, c CHAR(15) DEFAULT 'Whoops!')
 GO
 
-DECLARE @tv1 tv_table_constraint;
+DECLARE @tv1 h13cc9a_tv_table_constraint;
 INSERT INTO @tv1 VALUES(1, 1, 'First')
 INSERT INTO @tv1 VALUES(2, 2, 'Second')
 UPDATE @tv1 SET a = 1 WHERE a = 2               -- Duplicate Key
 SELECT * FROM @tv1                              -- Should show the two original records
-SELECT * FROM enr_view
+SELECT * FROM h13cc9a_enr_view
 GO
 
 -------------------------------------------------------------------------------
 -- Test 9: Unique Key constraint metadata should be accessible after rollback
 -------------------------------------------------------------------------------
 BEGIN TRANSACTION
-    DECLARE @tv1 tv_table_constraint;
+    DECLARE @tv1 h13cc9a_tv_table_constraint;
     INSERT INTO @tv1 VALUES(1, 1, 'First')
     INSERT INTO @tv1 VALUES(2, 2, 'Second')
     UPDATE @tv1 SET a = 1 WHERE a = 2           -- Duplicate Key
@@ -308,7 +308,7 @@ UPDATE @tv1 SET a = 1 WHERE a = 2               -- Duplicate Key
 SELECT * FROM @tv1                              -- Should show the two original records
 GO
 
-DROP TYPE tv_table_constraint
+DROP TYPE h13cc9a_tv_table_constraint
 GO
 
 -------------------------------------------------------------------------------
@@ -352,26 +352,26 @@ GO
 -- Test 12: Table Variable used with OUTPUT clause
 -------------------------------------------------------------------------------
 
-CREATE TABLE TestTable (ID INT, TEXTVal VARCHAR(100))
-INSERT TestTable (ID, TEXTVal) VALUES (1,'FirstVal'), (2, 'SecondVal')
+CREATE TABLE h13cc9a_TestTable (ID INT, TEXTVal VARCHAR(100))
+INSERT h13cc9a_TestTable (ID, TEXTVal) VALUES (1,'FirstVal'), (2, 'SecondVal')
 
 BEGIN TRANSACTION
 DECLARE @TmpTable TABLE (ID_New INT, TEXTVal_New VARCHAR(100),ID_Old INT, TEXTVal_Old VARCHAR(100))
 
-UPDATE TestTable SET TEXTVal = 'NewValue'
+UPDATE h13cc9a_TestTable SET TEXTVal = 'NewValue'
 OUTPUT Inserted.ID, Inserted.TEXTVal, Deleted.ID, Deleted.TEXTVal INTO @TmpTable
 WHERE ID IN (1,2)
 
 SELECT * FROM @TmpTable
-SELECT * FROM TestTable
+SELECT * FROM h13cc9a_TestTable
 ROLLBACK
 
 -- Table Variable should keep values after rollback
 SELECT * FROM @TmpTable
-SELECT * FROM TestTable
+SELECT * FROM h13cc9a_TestTable
 GO
 
-DROP TABLE TestTable
+DROP TABLE h13cc9a_TestTable
 GO
 
 -------------------------------------------------------------------------------
@@ -406,20 +406,20 @@ GO
 -------------------------------------------------------------------------------
 -- Test 14: BABEL-4267 Table Variables with Identity Columns
 -------------------------------------------------------------------------------
-CREATE TABLE numbers (number INT NOT NULL)
+CREATE TABLE h13cc9a_numbers (number INT NOT NULL)
 GO
 
 DECLARE @FirstString nVarchar(255)
 DECLARE @PseudoMatrix TABLE(location int identity primary key, c2 int)
 SELECT number, SUBSTRING(@FirstString,number,1) AS ch
-    FROM numbers WHERE number <= LEN(@FirstString) union all Select 0, Char(0)
+    FROM h13cc9a_numbers WHERE number <= LEN(@FirstString) union all Select 0, Char(0)
 GO
 
-DROP TABLE numbers
+DROP TABLE h13cc9a_numbers
 GO
 
 -------------------------------------------------------------------------------
 -- Cleanup
 -------------------------------------------------------------------------------
-DROP VIEW enr_view
+DROP VIEW h13cc9a_enr_view
 GO

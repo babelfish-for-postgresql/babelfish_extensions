@@ -84,7 +84,7 @@ DROP VIEW IF EXISTS alter_v26;
 GO
 
 -- Drop the tables
-DROP TABLE IF EXISTS alter_t;
+DROP TABLE IF EXISTS h4efa57_alter_t;
 GO
 
 DROP TABLE IF EXISTS alter_t1;

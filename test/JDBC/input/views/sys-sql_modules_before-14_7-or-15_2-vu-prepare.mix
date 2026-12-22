@@ -1,12 +1,12 @@
 -- Setup
-CREATE DATABASE sys_sql_modules_vu_prepare_db
+CREATE DATABASE hee1d71_sys_sql_modules_vu_prepare_db
 GO
 
-CREATE VIEW sys_sql_modules_vu_prepare_v1 AS -- This view should not be seen as we will be using a different database for the test
+CREATE VIEW hee1d71_sys_sql_modules_vu_prepare_v1 AS -- This view should not be seen as we will be using a different database for the test
 SELECT 1
 GO
 
-USE sys_sql_modules_vu_prepare_db
+USE hee1d71_sys_sql_modules_vu_prepare_db
 GO
 
 CREATE TABLE sys_sql_modules_vu_prepare_t1(a int)
@@ -39,10 +39,10 @@ SELECT 1
 GO
 
 -- Test permission for all_sql_modules (query should not have any results)
-CREATE LOGIN sys_sql_modules_vu_prepare_user WITH PASSWORD='test'
+CREATE LOGIN hee1d71_sys_sql_modules_vu_prepare_user WITH PASSWORD='test'
 GO
 
-CREATE USER sys_sql_modules_vu_prepare_user FOR LOGIN sys_sql_modules_vu_prepare_user
+CREATE USER hee1d71_sys_sql_modules_vu_prepare_user FOR LOGIN hee1d71_sys_sql_modules_vu_prepare_user
 GO
 
 USE master

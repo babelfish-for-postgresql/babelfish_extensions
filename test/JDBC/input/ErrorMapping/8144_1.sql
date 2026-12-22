@@ -38,11 +38,11 @@ GO
 
 -- simple batch end
 
-create schema error_mapping;
+create schema hed30b7_error_mapping;
 GO
 -- Next portion is to check if error is being raised during parse analysis phase
 
-create table error_mapping.temp1 (a int)
+create table hed30b7_error_mapping.hed30b7_temp1 (a int)
 GO
 
 create procedure p8144 @a int as
@@ -51,39 +51,39 @@ select @a
 end
 GO
 
-create procedure error_mapping.ErrorHandling1 as
+create procedure hed30b7_error_mapping.hed30b7_ErrorHandling1 as
 begin
-insert into error_mapping.temp1 values(1)
+insert into hed30b7_error_mapping.hed30b7_temp1 values(1)
 EXEC p8144 1, 2
 end
 GO
 
-create table error_mapping.temp2 (a int)
+create table hed30b7_error_mapping.hed30b7_temp2 (a int)
 GO
 
-insert into error_mapping.temp2 values(1)
+insert into hed30b7_error_mapping.hed30b7_temp2 values(1)
 EXEC p8144 1, 2
 GO
 
 -- Here we are assuming that error_mapping.ErrorHandling1 is created with no error
-create table error_mapping.temp3 (a int)
+create table hed30b7_error_mapping.hed30b7_temp3 (a int)
 GO
 
-insert into error_mapping.temp3 values(1)
-exec error_mapping.ErrorHandling1;
+insert into hed30b7_error_mapping.hed30b7_temp3 values(1)
+exec hed30b7_error_mapping.hed30b7_ErrorHandling1;
 GO
 
 drop procedure p8144
 GO
 
-if ((select count(*) from error_mapping.temp1) = 0 and (select count(*) from error_mapping.temp2) = 0 and (select count(*) from error_mapping.temp3) > 0) select cast('parse analysis phase error' as text)
+if ((select count(*) from hed30b7_error_mapping.hed30b7_temp1) = 0 and (select count(*) from hed30b7_error_mapping.hed30b7_temp2) = 0 and (select count(*) from hed30b7_error_mapping.hed30b7_temp3) > 0) select cast('parse analysis phase error' as text)
 GO
 
-drop procedure error_mapping.ErrorHandling1;
+drop procedure hed30b7_error_mapping.hed30b7_ErrorHandling1;
 GO
-drop table error_mapping.temp1;
-drop table error_mapping.temp2;
-drop table error_mapping.temp3;
+drop table hed30b7_error_mapping.hed30b7_temp1;
+drop table hed30b7_error_mapping.hed30b7_temp2;
+drop table hed30b7_error_mapping.hed30b7_temp3;
 GO
 
 -- Parse analysis phase end
@@ -97,7 +97,7 @@ select @a
 end
 GO
 
-create procedure error_mapping.ErrorHandling1 as
+create procedure hed30b7_error_mapping.hed30b7_ErrorHandling1 as
 begin
 EXEC p8144 1, 2
 if @@error > 0 select cast('STATEMENT TERMINATING ERROR' as text);
@@ -107,7 +107,7 @@ GO
 
 if @@error > 0 select cast('Compile time error' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure error_mapping.ErrorHandling1;
+drop procedure hed30b7_error_mapping.hed30b7_ErrorHandling1;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
@@ -124,7 +124,7 @@ GO
 begin transaction
 GO
 -- Executing test error_mapping.ErrorHandling1
-create procedure error_mapping.ErrorHandling1 as
+create procedure hed30b7_error_mapping.hed30b7_ErrorHandling1 as
 begin
 EXEC p8144 1, 2
 if @@error > 0 select cast('STATEMENT TERMINATING ERROR' as text);
@@ -133,7 +133,7 @@ GO
 
 declare @err int = @@error; if (@err > 0 and @@trancount > 0) select cast('BATCH ONLY TERMINATING' as text) else if @err > 0 select cast('BATCH TERMINATING\ txn rolledback' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure error_mapping.ErrorHandling1;
+drop procedure hed30b7_error_mapping.hed30b7_ErrorHandling1;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
@@ -153,7 +153,7 @@ GO
 begin transaction
 GO
 -- Executing test error_mapping.ErrorHandling1
-create procedure error_mapping.ErrorHandling1 as
+create procedure hed30b7_error_mapping.hed30b7_ErrorHandling1 as
 begin
 EXEC p8144 1, 2
 if @@error > 0 select cast('STATEMENT TERMINATING ERROR' as text);
@@ -162,7 +162,7 @@ GO
 
 declare @err int = @@error; if (@err > 0 and @@trancount > 0) select cast('BATCH ONLY TERMINATING' as text) else if @err > 0 select cast('BATCH TERMINATING\ txn rolledback' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure error_mapping.ErrorHandling1;
+drop procedure hed30b7_error_mapping.hed30b7_ErrorHandling1;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
@@ -182,7 +182,7 @@ select @a
 end
 GO
 
-create procedure error_mapping.ErrorHandling1 as
+create procedure hed30b7_error_mapping.hed30b7_ErrorHandling1 as
 begin
 EXEC p8144 1, 2
 if @@error > 0 select cast('STATEMENT TERMINATING ERROR' as text);
@@ -192,21 +192,21 @@ GO
 
 if @@error > 0 select cast('CURRENT BATCH TERMINATING ERROR' as text);
 GO
-create procedure error_mapping.ErrorHandling2 as
+create procedure hed30b7_error_mapping.hed30b7_ErrorHandling2 as
 begin
-exec error_mapping.ErrorHandling1;
+exec hed30b7_error_mapping.hed30b7_ErrorHandling1;
 if @@error > 0 select cast('CURRENT BATCH TERMINATING ERROR' as text);
 end
 GO
 
 begin transaction;
 GO
-exec error_mapping.ErrorHandling2;
+exec hed30b7_error_mapping.hed30b7_ErrorHandling2;
 GO
 declare @err int = @@error; if (@err > 0 and @@trancount > 0) select cast('BATCH ONLY TERMINATING' as text) else if @err > 0 select cast('BATCH TERMINATING\ txn rolledback' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure error_mapping.ErrorHandling1;
-drop procedure error_mapping.ErrorHandling2;
+drop procedure hed30b7_error_mapping.hed30b7_ErrorHandling1;
+drop procedure hed30b7_error_mapping.hed30b7_ErrorHandling2;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
@@ -222,7 +222,7 @@ select @a
 end
 GO
 
-create procedure error_mapping.ErrorHandling1 as
+create procedure hed30b7_error_mapping.hed30b7_ErrorHandling1 as
 begin
 EXEC p8144 1, 2
 if @@error > 0 select cast('STATEMENT TERMINATING ERROR' as text);
@@ -232,21 +232,21 @@ GO
 
 if @@error > 0 select cast('CURRENT BATCH TERMINATING ERROR' as text);
 GO
-create procedure error_mapping.ErrorHandling2 as
+create procedure hed30b7_error_mapping.hed30b7_ErrorHandling2 as
 begin
-exec error_mapping.ErrorHandling1;
+exec hed30b7_error_mapping.hed30b7_ErrorHandling1;
 if @@error > 0 select cast('CURRENT BATCH TERMINATING ERROR' as text);
 end
 GO
 
 begin transaction;
 GO
-exec error_mapping.ErrorHandling2;
+exec hed30b7_error_mapping.hed30b7_ErrorHandling2;
 GO
 declare @err int = @@error; if (@err > 0 and @@trancount > 0) select cast('BATCH ONLY TERMINATING' as text) else if @err > 0 select cast('BATCH TERMINATING\ txn rolledback' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure error_mapping.ErrorHandling1;
-drop procedure error_mapping.ErrorHandling2;
+drop procedure hed30b7_error_mapping.hed30b7_ErrorHandling1;
+drop procedure hed30b7_error_mapping.hed30b7_ErrorHandling2;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
@@ -274,13 +274,13 @@ begin catch
 end catch
 
 if @@trancount > 0 rollback transaction;
-drop procedure error_mapping.ErrorHandling1;
-drop procedure error_mapping.ErrorHandling2;
+drop procedure hed30b7_error_mapping.hed30b7_ErrorHandling1;
+drop procedure hed30b7_error_mapping.hed30b7_ErrorHandling2;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
 drop procedure p8144
 GO
 
-drop schema error_mapping;
+drop schema hed30b7_error_mapping;
 GO

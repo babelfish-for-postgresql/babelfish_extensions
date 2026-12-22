@@ -3,9 +3,9 @@ CREATE LOGIN objectproperty_login_1 WITH PASSWORD = '12345678'
 go
 
 -- Global setup for tests
-CREATE DATABASE db1
+CREATE DATABASE ha00596_db1
 GO
-USE db1
+USE ha00596_db1
 GO
 
 create user objectproperty_login_1
@@ -140,7 +140,7 @@ USE master;
 go
 
 -- tsql user=objectproperty_login_1 password=12345678
-USE db1
+USE ha00596_db1
 GO
 
 select user_name()
@@ -173,7 +173,7 @@ int
 
 -- tsql
 -- Cleanup
-USE db1
+USE ha00596_db1
 GO
 
 DROP TABLE isdefaultcnst_table
@@ -240,7 +240,7 @@ int
 
 
 -- tsql user=objectproperty_login_1 password=12345678
-use db1
+use ha00596_db1
 go
 
 -- user does not have permission on the object (should return NULL)
@@ -270,7 +270,7 @@ int
 
 
 -- tsql
-use db1
+use ha00596_db1
 go
 -- Cleanup
 DROP PROC execisquotedident_proc_on
@@ -314,7 +314,7 @@ int
 
 
 -- tsql user=objectproperty_login_1 password=12345678
-use db1
+use ha00596_db1
 go
 -- user does not have permission on the object (should return NULL)
 SELECT OBJECTPROPERTY(OBJECT_ID('is_ms_shipped_table'), 'IsMSShipped')
@@ -335,7 +335,7 @@ int
 
 
 -- tsql
-use db1
+use ha00596_db1
 go
 
 -- Cleanup
@@ -381,7 +381,7 @@ int
 
 
 -- tsql user=objectproperty_login_1 password=12345678
-use db1
+use ha00596_db1
 go
 
 -- user does not have permission on the object (should return NULL)
@@ -403,7 +403,7 @@ int
 
 
 -- tsql
-use db1
+use ha00596_db1
 go
 
 -- Cleanup
@@ -452,7 +452,7 @@ int
 
 
 -- tsql user=objectproperty_login_1 password=12345678
-use db1
+use ha00596_db1
 go
 
 -- user does not have permission on the object (should return NULL)
@@ -474,7 +474,7 @@ int
 
 
 -- tsql
-use db1
+use ha00596_db1
 go
 
 -- Cleanup
@@ -543,7 +543,7 @@ int
 
 
 -- tsql user=objectproperty_login_1 password=12345678
-use db1
+use ha00596_db1
 go
 
 -- user does not have permission on the object (should return NULL)
@@ -574,7 +574,7 @@ int
 
 
 -- tsql
-use db1
+use ha00596_db1
 go
 
 -- Cleanup
@@ -657,7 +657,7 @@ int
 
 
 -- tsql user=objectproperty_login_1 password=12345678
-use db1
+use ha00596_db1
 go
 
 -- user does not have permission on the object (should return NULL)
@@ -678,7 +678,7 @@ int
 
 
 -- tsql
-use db1
+use ha00596_db1
 go
 
 -- Cleanup
@@ -751,7 +751,7 @@ int
 
 
 -- tsql user=objectproperty_login_1 password=12345678
-use db1
+use ha00596_db1
 go
 
 -- user does not have permission on the object (should return NULL)
@@ -782,7 +782,7 @@ int
 
 
 -- tsql
-use db1
+use ha00596_db1
 go
 
 
@@ -833,7 +833,7 @@ int
 
 
 -- tsql user=objectproperty_login_1 password=12345678
-use db1
+use ha00596_db1
 go
 
 -- user does not have permission on the object (should return NULL)
@@ -855,7 +855,7 @@ int
 
 
 -- tsql
-use db1
+use ha00596_db1
 go
 
 -- Cleanup
@@ -902,7 +902,7 @@ int
 
 
 -- tsql user=objectproperty_login_1 password=12345678
-use db1
+use ha00596_db1
 go
 
 -- user does not have permission on the object (should return NULL)
@@ -924,7 +924,7 @@ int
 
 
 -- tsql
-use db1
+use ha00596_db1
 go
 
 -- Cleanup
@@ -971,7 +971,7 @@ int
 
 
 -- tsql user=objectproperty_login_1 password=12345678
-use db1
+use ha00596_db1
 go
 
 -- user does not have permission on the object (should return NULL)
@@ -993,7 +993,7 @@ int
 
 
 -- tsql
-use db1
+use ha00596_db1
 go
 
 -- Cleanup
@@ -1039,7 +1039,7 @@ int
 
 
 -- tsql user=objectproperty_login_1 password=12345678
-use db1
+use ha00596_db1
 go
 
 -- user does not have permission on the object (should return NULL)
@@ -1061,7 +1061,7 @@ int
 
 
 -- tsql
-use db1
+use ha00596_db1
 go
 
 -- Cleanup
@@ -1142,7 +1142,7 @@ int
 
 
 -- tsql user=objectproperty_login_1 password=12345678
-use db1
+use ha00596_db1
 go
 
 -- user does not have permission on the object (should return NULL)
@@ -1173,7 +1173,7 @@ int
 
 
 -- tsql
-use db1
+use ha00596_db1
 go
 
 -- Cleanup
@@ -1231,7 +1231,7 @@ int
 
 
 -- tsql user=objectproperty_login_1 password=12345678
-use db1
+use ha00596_db1
 go
 
 -- user does not have permission on the object (should return NULL)
@@ -1253,7 +1253,7 @@ int
 
 
 -- tsql
-use db1
+use ha00596_db1
 go
 
 -- Cleanup
@@ -1304,7 +1304,7 @@ int
 
 
 -- tsql user=objectproperty_login_1 password=12345678
-use db1
+use ha00596_db1
 go
 
 -- user does not have permission on the object (should return NULL)
@@ -1326,7 +1326,7 @@ int
 
 
 -- tsql
-use db1
+use ha00596_db1
 go
 
 -- Cleanup
@@ -1369,7 +1369,7 @@ int
 
 
 -- tsql user=objectproperty_login_1 password=12345678
-use db1
+use ha00596_db1
 go
 
 -- user does not have permission on the object (should return NULL)
@@ -1382,7 +1382,7 @@ int
 
 
 -- tsql
-use db1
+use ha00596_db1
 go
 
 -- Cleanup
@@ -1425,7 +1425,7 @@ int
 
 
 -- tsql user=objectproperty_login_1 password=12345678
-use db1
+use ha00596_db1
 go
 
 -- user does not have permission on the object (should return NULL)
@@ -1447,7 +1447,7 @@ int
 
 
 -- tsql
-use db1
+use ha00596_db1
 go
 
 -- Cleanup
@@ -1483,7 +1483,7 @@ int
 
 
 -- tsql user=objectproperty_login_1 password=12345678
-use db1
+use ha00596_db1
 go
 
 -- user does not have permission on the object (should return NULL)
@@ -1496,7 +1496,7 @@ int
 
 
 -- tsql
-use db1
+use ha00596_db1
 go
 
 -- Cleanup
@@ -1529,7 +1529,7 @@ int
 
 
 -- tsql user=objectproperty_login_1 password=12345678
-use db1
+use ha00596_db1
 go
 
 -- user does not have permission on the object (should return NULL)
@@ -1542,7 +1542,7 @@ int
 
 
 -- tsql
-use db1
+use ha00596_db1
 go
 
 -- Cleanup
@@ -1590,7 +1590,7 @@ int
 
 
 -- tsql user=objectproperty_login_1 password=12345678
-use db1
+use ha00596_db1
 go
 
 -- user does not have permission on the object (should return NULL)
@@ -1615,7 +1615,7 @@ USE master
 GO
 
 -- tsql
-use db1
+use ha00596_db1
 go
 
 -- Cleanup
@@ -1634,13 +1634,13 @@ int
 ~~END~~
 
 
-DROP DATABASE db1
+DROP DATABASE ha00596_db1
 GO
 
 -- Global setup for tests
-CREATE DATABASE db1 COLLATE BBF_Unicode_CP1_CI_AI
+CREATE DATABASE ha00596_db1 COLLATE BBF_Unicode_CP1_CI_AI
 GO
-USE db1
+USE ha00596_db1
 GO
 
 create user objectproperty_login_1
@@ -1775,7 +1775,7 @@ USE master;
 go
 
 -- tsql user=objectproperty_login_1 password=12345678
-USE db1
+USE ha00596_db1
 GO
 
 select user_name()
@@ -1808,7 +1808,7 @@ int
 
 -- tsql
 -- Cleanup
-USE db1
+USE ha00596_db1
 GO
 
 DROP TABLE isdefaultcnst_table
@@ -1875,7 +1875,7 @@ int
 
 
 -- tsql user=objectproperty_login_1 password=12345678
-use db1
+use ha00596_db1
 go
 
 -- user does not have permission on the object (should return NULL)
@@ -1905,7 +1905,7 @@ int
 
 
 -- tsql
-use db1
+use ha00596_db1
 go
 -- Cleanup
 DROP PROC execisquotedident_proc_on
@@ -1949,7 +1949,7 @@ int
 
 
 -- tsql user=objectproperty_login_1 password=12345678
-use db1
+use ha00596_db1
 go
 -- user does not have permission on the object (should return NULL)
 SELECT OBJECTPROPERTY(OBJECT_ID('is_ms_shipped_table'), 'IsMSShipped')
@@ -1970,7 +1970,7 @@ int
 
 
 -- tsql
-use db1
+use ha00596_db1
 go
 
 -- Cleanup
@@ -2016,7 +2016,7 @@ int
 
 
 -- tsql user=objectproperty_login_1 password=12345678
-use db1
+use ha00596_db1
 go
 
 -- user does not have permission on the object (should return NULL)
@@ -2038,7 +2038,7 @@ int
 
 
 -- tsql
-use db1
+use ha00596_db1
 go
 
 -- Cleanup
@@ -2087,7 +2087,7 @@ int
 
 
 -- tsql user=objectproperty_login_1 password=12345678
-use db1
+use ha00596_db1
 go
 
 -- user does not have permission on the object (should return NULL)
@@ -2109,7 +2109,7 @@ int
 
 
 -- tsql
-use db1
+use ha00596_db1
 go
 
 -- Cleanup
@@ -2178,7 +2178,7 @@ int
 
 
 -- tsql user=objectproperty_login_1 password=12345678
-use db1
+use ha00596_db1
 go
 
 -- user does not have permission on the object (should return NULL)
@@ -2209,7 +2209,7 @@ int
 
 
 -- tsql
-use db1
+use ha00596_db1
 go
 
 -- Cleanup
@@ -2292,7 +2292,7 @@ int
 
 
 -- tsql user=objectproperty_login_1 password=12345678
-use db1
+use ha00596_db1
 go
 
 -- user does not have permission on the object (should return NULL)
@@ -2313,7 +2313,7 @@ int
 
 
 -- tsql
-use db1
+use ha00596_db1
 go
 
 -- Cleanup
@@ -2386,7 +2386,7 @@ int
 
 
 -- tsql user=objectproperty_login_1 password=12345678
-use db1
+use ha00596_db1
 go
 
 -- user does not have permission on the object (should return NULL)
@@ -2417,7 +2417,7 @@ int
 
 
 -- tsql
-use db1
+use ha00596_db1
 go
 
 
@@ -2468,7 +2468,7 @@ int
 
 
 -- tsql user=objectproperty_login_1 password=12345678
-use db1
+use ha00596_db1
 go
 
 -- user does not have permission on the object (should return NULL)
@@ -2490,7 +2490,7 @@ int
 
 
 -- tsql
-use db1
+use ha00596_db1
 go
 
 -- Cleanup
@@ -2537,7 +2537,7 @@ int
 
 
 -- tsql user=objectproperty_login_1 password=12345678
-use db1
+use ha00596_db1
 go
 
 -- user does not have permission on the object (should return NULL)
@@ -2559,7 +2559,7 @@ int
 
 
 -- tsql
-use db1
+use ha00596_db1
 go
 
 -- Cleanup
@@ -2606,7 +2606,7 @@ int
 
 
 -- tsql user=objectproperty_login_1 password=12345678
-use db1
+use ha00596_db1
 go
 
 -- user does not have permission on the object (should return NULL)
@@ -2628,7 +2628,7 @@ int
 
 
 -- tsql
-use db1
+use ha00596_db1
 go
 
 -- Cleanup
@@ -2674,7 +2674,7 @@ int
 
 
 -- tsql user=objectproperty_login_1 password=12345678
-use db1
+use ha00596_db1
 go
 
 -- user does not have permission on the object (should return NULL)
@@ -2696,7 +2696,7 @@ int
 
 
 -- tsql
-use db1
+use ha00596_db1
 go
 
 -- Cleanup
@@ -2777,7 +2777,7 @@ int
 
 
 -- tsql user=objectproperty_login_1 password=12345678
-use db1
+use ha00596_db1
 go
 
 -- user does not have permission on the object (should return NULL)
@@ -2808,7 +2808,7 @@ int
 
 
 -- tsql
-use db1
+use ha00596_db1
 go
 
 -- Cleanup
@@ -2866,7 +2866,7 @@ int
 
 
 -- tsql user=objectproperty_login_1 password=12345678
-use db1
+use ha00596_db1
 go
 
 -- user does not have permission on the object (should return NULL)
@@ -2888,7 +2888,7 @@ int
 
 
 -- tsql
-use db1
+use ha00596_db1
 go
 
 -- Cleanup
@@ -2939,7 +2939,7 @@ int
 
 
 -- tsql user=objectproperty_login_1 password=12345678
-use db1
+use ha00596_db1
 go
 
 -- user does not have permission on the object (should return NULL)
@@ -2961,7 +2961,7 @@ int
 
 
 -- tsql
-use db1
+use ha00596_db1
 go
 
 -- Cleanup
@@ -3004,7 +3004,7 @@ int
 
 
 -- tsql user=objectproperty_login_1 password=12345678
-use db1
+use ha00596_db1
 go
 
 -- user does not have permission on the object (should return NULL)
@@ -3017,7 +3017,7 @@ int
 
 
 -- tsql
-use db1
+use ha00596_db1
 go
 
 -- Cleanup
@@ -3060,7 +3060,7 @@ int
 
 
 -- tsql user=objectproperty_login_1 password=12345678
-use db1
+use ha00596_db1
 go
 
 -- user does not have permission on the object (should return NULL)
@@ -3082,7 +3082,7 @@ int
 
 
 -- tsql
-use db1
+use ha00596_db1
 go
 
 -- Cleanup
@@ -3118,7 +3118,7 @@ int
 
 
 -- tsql user=objectproperty_login_1 password=12345678
-use db1
+use ha00596_db1
 go
 
 -- user does not have permission on the object (should return NULL)
@@ -3131,7 +3131,7 @@ int
 
 
 -- tsql
-use db1
+use ha00596_db1
 go
 
 -- Cleanup
@@ -3164,7 +3164,7 @@ int
 
 
 -- tsql user=objectproperty_login_1 password=12345678
-use db1
+use ha00596_db1
 go
 
 -- user does not have permission on the object (should return NULL)
@@ -3177,7 +3177,7 @@ int
 
 
 -- tsql
-use db1
+use ha00596_db1
 go
 
 -- Cleanup
@@ -3225,7 +3225,7 @@ int
 
 
 -- tsql user=objectproperty_login_1 password=12345678
-use db1
+use ha00596_db1
 go
 
 -- user does not have permission on the object (should return NULL)
@@ -3250,7 +3250,7 @@ USE master
 GO
 
 -- tsql
-use db1
+use ha00596_db1
 go
 
 -- Cleanup
@@ -3299,5 +3299,5 @@ GO
 drop login objectproperty_login_1
 go
 
-DROP DATABASE db1
+DROP DATABASE ha00596_db1
 GO

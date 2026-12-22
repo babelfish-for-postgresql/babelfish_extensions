@@ -1,4 +1,4 @@
-SELECT * FROM babel_4078_vu_prepare_view1
+SELECT * FROM h186fdf_babel_4078_vu_prepare_view1
 GO
 ~~START~~
 nvarchar
@@ -6,7 +6,7 @@ nvarchar
 ~~END~~
 
 
-SELECT * FROM babel_4078_vu_prepare_view11
+SELECT * FROM h186fdf_babel_4078_vu_prepare_view11
 GO
 ~~START~~
 nvarchar
@@ -14,7 +14,7 @@ nvarchar
 ~~END~~
 
 
-SELECT * FROM babel_4078_vu_prepare_view2
+SELECT * FROM h186fdf_babel_4078_vu_prepare_view2
 GO
 ~~START~~
 nvarchar
@@ -22,7 +22,7 @@ nvarchar
 ~~END~~
 
 
-SELECT * FROM babel_4078_vu_prepare_view22
+SELECT * FROM h186fdf_babel_4078_vu_prepare_view22
 GO
 ~~START~~
 nvarchar
@@ -30,7 +30,7 @@ nvarchar
 ~~END~~
 
 
-EXEC babel_4078_vu_prepare_proc1
+EXEC h186fdf_babel_4078_vu_prepare_proc1
 GO
 ~~START~~
 nvarchar
@@ -38,7 +38,7 @@ nvarchar
 ~~END~~
 
 
-EXEC babel_4078_vu_prepare_proc11
+EXEC h186fdf_babel_4078_vu_prepare_proc11
 GO
 ~~START~~
 nvarchar
@@ -46,7 +46,7 @@ nvarchar
 ~~END~~
 
 
-EXEC babel_4078_vu_prepare_proc2
+EXEC h186fdf_babel_4078_vu_prepare_proc2
 GO
 ~~START~~
 nvarchar
@@ -54,7 +54,7 @@ nvarchar
 ~~END~~
 
 
-EXEC babel_4078_vu_prepare_proc22
+EXEC h186fdf_babel_4078_vu_prepare_proc22
 GO
 ~~START~~
 nvarchar
@@ -62,7 +62,7 @@ nvarchar
 ~~END~~
 
 
-SELECT * FROM babel_4078_vu_prepare_func1()
+SELECT * FROM h186fdf_babel_4078_vu_prepare_func1()
 GO
 ~~START~~
 nvarchar
@@ -70,7 +70,7 @@ nvarchar
 ~~END~~
 
 
-SELECT * FROM babel_4078_vu_prepare_func11()
+SELECT * FROM h186fdf_babel_4078_vu_prepare_func11()
 GO
 ~~START~~
 nvarchar
@@ -78,7 +78,7 @@ nvarchar
 ~~END~~
 
 
-SELECT * FROM babel_4078_vu_prepare_func2()
+SELECT * FROM h186fdf_babel_4078_vu_prepare_func2()
 GO
 ~~START~~
 nvarchar
@@ -86,7 +86,7 @@ nvarchar
 ~~END~~
 
 
-SELECT * FROM babel_4078_vu_prepare_func22()
+SELECT * FROM h186fdf_babel_4078_vu_prepare_func22()
 GO
 ~~START~~
 nvarchar
@@ -94,7 +94,7 @@ nvarchar
 ~~END~~
 
 
-SELECT * FROM babel_4078_vu_prepare_view3
+SELECT * FROM h186fdf_babel_4078_vu_prepare_view3
 GO
 ~~START~~
 varchar
@@ -102,7 +102,7 @@ true
 ~~END~~
 
 
-SELECT * FROM babel_4078_vu_prepare_view4
+SELECT * FROM h186fdf_babel_4078_vu_prepare_view4
 GO
 ~~START~~
 varchar
@@ -110,7 +110,7 @@ true
 ~~END~~
 
 
-SELECT * FROM babel_4078_vu_prepare_view5
+SELECT * FROM h186fdf_babel_4078_vu_prepare_view5
 GO
 ~~START~~
 varchar
@@ -118,7 +118,7 @@ true
 ~~END~~
 
 
-SELECT * FROM babel_4078_vu_prepare_view6
+SELECT * FROM h186fdf_babel_4078_vu_prepare_view6
 GO
 ~~START~~
 varchar
@@ -126,7 +126,7 @@ true
 ~~END~~
 
 
-SELECT * FROM babel_4078_vu_prepare_view7
+SELECT * FROM h186fdf_babel_4078_vu_prepare_view7
 GO
 ~~START~~
 varchar

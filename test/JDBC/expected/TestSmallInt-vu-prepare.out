@@ -1,5 +1,5 @@
-CREATE TABLE SMALLINT_dt (a SMALLINT)
-prepst#!# INSERT INTO SMALLINT_dt(a) values(?) #!#SMALLINT|-|a|-|0
+CREATE TABLE hf78f3d_SMALLINT_dt (a SMALLINT)
+prepst#!# INSERT INTO hf78f3d_SMALLINT_dt(a) values(?) #!#SMALLINT|-|a|-|0
 ~~ROW COUNT: 1~~
 
 prepst#!#exec#!#SMALLINT|-|a|-|-10
@@ -29,33 +29,33 @@ prepst#!#exec#!#SMALLINT|-|a|-|32767
 prepst#!#exec#!#SMALLINT|-|a|-|<NULL>
 ~~ROW COUNT: 1~~
 
-INSERT INTO SMALLINT_dt(a) values(0)
+INSERT INTO hf78f3d_SMALLINT_dt(a) values(0)
 ~~ROW COUNT: 1~~
 
-INSERT INTO SMALLINT_dt(a) values(-10)
+INSERT INTO hf78f3d_SMALLINT_dt(a) values(-10)
 ~~ROW COUNT: 1~~
 
-INSERT INTO SMALLINT_dt(a) values(100)
+INSERT INTO hf78f3d_SMALLINT_dt(a) values(100)
 ~~ROW COUNT: 1~~
 
-INSERT INTO SMALLINT_dt(a) values(002)
+INSERT INTO hf78f3d_SMALLINT_dt(a) values(002)
 ~~ROW COUNT: 1~~
 
-INSERT INTO SMALLINT_dt(a) values(-029)
+INSERT INTO hf78f3d_SMALLINT_dt(a) values(-029)
 ~~ROW COUNT: 1~~
 
-INSERT INTO SMALLINT_dt(a) values(-1234)
+INSERT INTO hf78f3d_SMALLINT_dt(a) values(-1234)
 ~~ROW COUNT: 1~~
 
-INSERT INTO SMALLINT_dt(a) values(876)
+INSERT INTO hf78f3d_SMALLINT_dt(a) values(876)
 ~~ROW COUNT: 1~~
 
-INSERT INTO SMALLINT_dt(a) values(-32768)
+INSERT INTO hf78f3d_SMALLINT_dt(a) values(-32768)
 ~~ROW COUNT: 1~~
 
-INSERT INTO SMALLINT_dt(a) values(32767)
+INSERT INTO hf78f3d_SMALLINT_dt(a) values(32767)
 ~~ROW COUNT: 1~~
 
-INSERT INTO SMALLINT_dt(a) values(NULL)
+INSERT INTO hf78f3d_SMALLINT_dt(a) values(NULL)
 ~~ROW COUNT: 1~~
 

@@ -2,7 +2,7 @@
 CREATE TABLE #temp_table1(col1 int , col2 DATE DEFAULT GETDATE());
 GO
 
-INSERT INTO #temp_table1(col1) SELECT col1 FROM perm_table;
+INSERT INTO #temp_table1(col1) SELECT col1 FROM h0457c4_perm_table;
 GO
 
 ALTER TABLE #temp_table1 ALTER COLUMN col1 BIGINT;

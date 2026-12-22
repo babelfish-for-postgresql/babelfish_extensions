@@ -33,10 +33,10 @@ go
 create schema babel_4344_s1;
 go
 
-create schema "BAbel_4344 S1";
+create schema "BAbel_4344 h9f0557_S1";
 go
 
-create table "babel_4344 s1"."babel_4344 t1"(a int);
+create table "babel_4344 h9f0557_s1"."babel_4344 h9f0557_t1"(a int);
 go
 
 create schema αγάπη;
@@ -343,7 +343,7 @@ go
 -- GRANT OBJECT privilege
 use babel_4344_d1;
 go
-grant SELECT on schema::"bAbel_4344 s1" to BABEL_4344_U1;
+grant SELECT on schema::"bAbel_4344 h9f0557_s1" to BABEL_4344_U1;
 go
 grant SELECT on schema::"update pg_class set oid = 0 where relname = 'babel_4344_t1'" to BABEL_4344_U1;
 go
@@ -736,7 +736,7 @@ int
 16
 ~~END~~
 
-select * from "bAbel_4344 s1"."bAbel_4344 t1";
+select * from "bAbel_4344 h9f0557_s1"."bAbel_4344 h9f0557_t1";
 go
 ~~START~~
 int
@@ -750,7 +750,7 @@ go
 use babel_4344_d1;
 go
 
-REVOKE SELECT on schema::"bAbel_4344 s1" from "BABEL_4344_U1";
+REVOKE SELECT on schema::"bAbel_4344 h9f0557_s1" from "BABEL_4344_U1";
 go
 REVOKE SELECT on schema::"update pg_class set oid = 0 where relname = 'babel_4344_t1'" from BABEL_4344_U1;
 go
@@ -1082,10 +1082,10 @@ go
 drop schema スキーマ;
 go
 
-drop table "babel_4344 s1"."babel_4344 t1";
+drop table "babel_4344 h9f0557_s1"."babel_4344 h9f0557_t1";
 go
 
-drop schema "BAbel_4344 s1";
+drop schema "BAbel_4344 h9f0557_s1";
 go
 
 drop user babel_4344_u1;
@@ -1151,10 +1151,10 @@ go
 create schema babel_4344_s1;
 go
 
-create schema "BAbel_4344 S1";
+create schema "BAbel_4344 h9f0557_S1";
 go
 
-create table "babel_4344 s1"."babel_4344 t1"(a int);
+create table "babel_4344 h9f0557_s1"."babel_4344 h9f0557_t1"(a int);
 go
 
 create schema αγάπη;
@@ -1489,7 +1489,7 @@ go
 -- GRANT OBJECT privilege
 use babel_4344_d1;
 go
-grant SELECT on schema::"bAbel_4344 s1" to BABEL_4344_U1;
+grant SELECT on schema::"bAbel_4344 h9f0557_s1" to BABEL_4344_U1;
 go
 grant SELECT on schema::"update pg_class set oid = 0 where relname = 'babel_4344_t1'" to BABEL_4344_U1;
 go
@@ -1882,7 +1882,7 @@ int
 16
 ~~END~~
 
-select * from "bAbel_4344 s1"."bAbel_4344 t1";
+select * from "bAbel_4344 h9f0557_s1"."bAbel_4344 h9f0557_t1";
 go
 ~~START~~
 int
@@ -1896,7 +1896,7 @@ go
 use babel_4344_d1;
 go
 
-REVOKE SELECT on schema::"bAbel_4344 s1" from "BABEL_4344_U1";
+REVOKE SELECT on schema::"bAbel_4344 h9f0557_s1" from "BABEL_4344_U1";
 go
 REVOKE SELECT on schema::"update pg_class set oid = 0 where relname = 'babel_4344_t1'" from BABEL_4344_U1;
 go
@@ -2228,10 +2228,10 @@ go
 drop schema スキーマ;
 go
 
-drop table "babel_4344 s1"."babel_4344 t1";
+drop table "babel_4344 h9f0557_s1"."babel_4344 h9f0557_t1";
 go
 
-drop schema "BAbel_4344 s1";
+drop schema "BAbel_4344 h9f0557_s1";
 go
 
 drop user babel_4344_u1;
@@ -2324,18 +2324,18 @@ go
 -- tsql
 -- Test group 1 [guest users and dbo schema]
 -- create objects
-create login l1 with password = '12345678'
+create login h9f0557_l1 with password = '12345678'
 go
-create table t1(a int);
+create table h9f0557_t1(a int);
 go
-create view v1 as select 2;
+create view h9f0557_v1 as select 2;
 go
-create proc p1 as select 1;
+create proc h9f0557_p1 as select 1;
 go
-create function f1() returns int begin declare @a int; set @a = 1; return @a; end 
+create function h9f0557_f1() returns int begin declare @a int; set @a = 1; return @a; end 
 go
 
--- tsql user=l1 password=12345678
+-- tsql user=h9f0557_l1 password=12345678
 -- guest user should have no permission
 select current_user;
 go
@@ -2344,38 +2344,38 @@ varchar
 guest
 ~~END~~
 
-select * from dbo.t1;
+select * from dbo.h9f0557_t1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-select * from dbo.v1;
+select * from dbo.h9f0557_v1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for view v1)~~
+~~ERROR (Message: permission denied for view h9f0557_v1)~~
 
-exec dbo.p1;
+exec dbo.h9f0557_p1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for procedure p1)~~
+~~ERROR (Message: permission denied for procedure h9f0557_p1)~~
 
-select * from dbo.f1()
+select * from dbo.h9f0557_f1()
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for function f1)~~
+~~ERROR (Message: permission denied for function h9f0557_f1)~~
 
 
 -- tsql
 grant select, execute on schema::dbo to guest;
 go
-create function f2() returns int begin declare @a int; set @a = 1; return @a; end 
+create function h9f0557_f2() returns int begin declare @a int; set @a = 1; return @a; end 
 go
 
--- tsql user=l1 password=12345678
+-- tsql user=h9f0557_l1 password=12345678
 -- guest user should have select and EXECUTE permission
 select current_user;
 go
@@ -2384,34 +2384,34 @@ varchar
 guest
 ~~END~~
 
-select * from dbo.t1;
+select * from dbo.h9f0557_t1;
 go
 ~~START~~
 int
 ~~END~~
 
-select * from dbo.v1;
+select * from dbo.h9f0557_v1;
 go
 ~~START~~
 int
 2
 ~~END~~
 
-exec dbo.p1;
+exec dbo.h9f0557_p1;
 go
 ~~START~~
 int
 1
 ~~END~~
 
-select * from dbo.f1()
+select * from dbo.h9f0557_f1()
 go
 ~~START~~
 int
 1
 ~~END~~
 
-select * from dbo.f2()
+select * from dbo.h9f0557_f2()
 go
 ~~START~~
 int
@@ -2420,12 +2420,12 @@ int
 
 
 -- tsql
-grant select on dbo.t1 to guest;
+grant select on dbo.h9f0557_t1 to guest;
 go
-grant execute on dbo.f1 to guest;
+grant execute on dbo.h9f0557_f1 to guest;
 go
 
--- tsql user=l1 password=12345678
+-- tsql user=h9f0557_l1 password=12345678
 -- guest user should have select and EXECUTE permission
 select current_user;
 go
@@ -2434,34 +2434,34 @@ varchar
 guest
 ~~END~~
 
-select * from dbo.t1;
+select * from dbo.h9f0557_t1;
 go
 ~~START~~
 int
 ~~END~~
 
-select * from dbo.v1;
+select * from dbo.h9f0557_v1;
 go
 ~~START~~
 int
 2
 ~~END~~
 
-exec dbo.p1;
+exec dbo.h9f0557_p1;
 go
 ~~START~~
 int
 1
 ~~END~~
 
-select * from dbo.f1()
+select * from dbo.h9f0557_f1()
 go
 ~~START~~
 int
 1
 ~~END~~
 
-select * from dbo.f2()
+select * from dbo.h9f0557_f2()
 go
 ~~START~~
 int
@@ -2470,14 +2470,14 @@ int
 
 
 -- tsql
-revoke select on dbo.t1 from guest;
+revoke select on dbo.h9f0557_t1 from guest;
 go
-revoke execute on dbo.f1 from guest;
+revoke execute on dbo.h9f0557_f1 from guest;
 go
 revoke select, execute on schema::dbo to guest;
 go
 
--- tsql user=l1 password=12345678
+-- tsql user=h9f0557_l1 password=12345678
 -- guest user should have no permission
 select current_user;
 go
@@ -2486,54 +2486,54 @@ varchar
 guest
 ~~END~~
 
-select * from dbo.t1;
+select * from dbo.h9f0557_t1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-select * from dbo.v1;
+select * from dbo.h9f0557_v1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for view v1)~~
+~~ERROR (Message: permission denied for view h9f0557_v1)~~
 
-exec dbo.p1;
+exec dbo.h9f0557_p1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for procedure p1)~~
+~~ERROR (Message: permission denied for procedure h9f0557_p1)~~
 
-select * from dbo.f1()
+select * from dbo.h9f0557_f1()
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for function f1)~~
+~~ERROR (Message: permission denied for function h9f0557_f1)~~
 
-select * from dbo.f2()
+select * from dbo.h9f0557_f2()
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for function f2)~~
+~~ERROR (Message: permission denied for function h9f0557_f2)~~
 
 
 -- tsql
 -- drop objects
-drop table t1;
+drop table h9f0557_t1;
 go
-drop view v1;
+drop view h9f0557_v1;
 go
-drop procedure p1;
+drop procedure h9f0557_p1;
 go
-drop function f1;
+drop function h9f0557_f1;
 go
-drop function f2;
+drop function h9f0557_f2;
 go
 
 -- psql
 -- Need to terminate active session before cleaning up the login
 SELECT pg_terminate_backend(pid) FROM pg_stat_get_activity(NULL)
-WHERE sys.suser_name(usesysid) = 'l1' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
+WHERE sys.suser_name(usesysid) = 'h9f0557_l1' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
 go
 ~~START~~
 bool
@@ -2551,167 +2551,167 @@ void
 
 
 -- tsql
-drop login l1;
+drop login h9f0557_l1;
 go
 
 -- tsql
 -- Create objects for tests in a user defined schema
-create schema s1;
+create schema h9f0557_s1;
 go
-create login l1 with password = '123';
+create login h9f0557_l1 with password = '123';
 go
-create user u1 for login l1;
+create user h9f0557_u1 for login h9f0557_l1;
 go
-create login l2 with password = '123';
+create login h9f0557_l2 with password = '123';
 go
-create user u2 for login l2;
+create user h9f0557_u2 for login h9f0557_l2;
 go
-create table s1.t1(a int);
+create table h9f0557_s1.h9f0557_t1(a int);
 go
-create view s1.v1 as select 1;
+create view h9f0557_s1.h9f0557_v1 as select 1;
 go
-create procedure s1.p1 as select 1;
+create procedure h9f0557_s1.h9f0557_p1 as select 1;
 go
-create function s1.f1() returns int begin declare @a int; set @a = 1; return @a; end
+create function h9f0557_s1.h9f0557_f1() returns int begin declare @a int; set @a = 1; return @a; end
 go
-create trigger s1.tr1 ON s1.t1 for insert as begin 
+create trigger h9f0557_s1.h9f0557_tr1 ON h9f0557_s1.h9f0557_t1 for insert as begin 
 select 'insert successful' end
 go
-create trigger s1.tr2 ON s1.t1 for insert as begin 
-grant select on s1.t1 to u1 end
+create trigger h9f0557_s1.h9f0557_tr2 ON h9f0557_s1.h9f0557_t1 for insert as begin 
+grant select on h9f0557_s1.h9f0557_t1 to h9f0557_u1 end
 go
-create sequence s1.sq1 start with 1 increment by 1 ;
+create sequence h9f0557_s1.h9f0557_sq1 start with 1 increment by 1 ;
 go
 
--- tsql user=l1 password=123
+-- tsql user=h9f0557_l1 password=123
 -- Test Group 2 [users have no default permission]
 select current_user;
 go
 ~~START~~
 varchar
-u1
+h9f0557_u1
 ~~END~~
 
-select * from s1.t1;
+select * from h9f0557_s1.h9f0557_t1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-insert into s1.t1 values (1);
+insert into h9f0557_s1.h9f0557_t1 values (1);
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-insert into s1.t1 (a) values (next value for s1.sq1);
+insert into h9f0557_s1.h9f0557_t1 (a) values (next value for h9f0557_s1.h9f0557_sq1);
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-update s1.t1 set a = 2 where a = 1;
+update h9f0557_s1.h9f0557_t1 set a = 2 where a = 1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-select * from s1.v1;
+select * from h9f0557_s1.h9f0557_v1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for view v1)~~
+~~ERROR (Message: permission denied for view h9f0557_v1)~~
 
-exec s1.p1;
+exec h9f0557_s1.h9f0557_p1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for procedure p1)~~
+~~ERROR (Message: permission denied for procedure h9f0557_p1)~~
 
-select * from s1.f1()
+select * from h9f0557_s1.h9f0557_f1()
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for function f1)~~
+~~ERROR (Message: permission denied for function h9f0557_f1)~~
 
 
--- tsql user=l2 password=123
+-- tsql user=h9f0557_l2 password=123
 select current_user;
 go
 ~~START~~
 varchar
-u2
+h9f0557_u2
 ~~END~~
 
-select * from s1.t1;
+select * from h9f0557_s1.h9f0557_t1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-insert into s1.t1 values (1);
+insert into h9f0557_s1.h9f0557_t1 values (1);
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-insert into s1.t1 (a) values (next value for s1.sq1);
+insert into h9f0557_s1.h9f0557_t1 (a) values (next value for h9f0557_s1.h9f0557_sq1);
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-update s1.t1 set a = 2 where a = 1;
+update h9f0557_s1.h9f0557_t1 set a = 2 where a = 1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-select * from s1.v1;
+select * from h9f0557_s1.h9f0557_v1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for view v1)~~
+~~ERROR (Message: permission denied for view h9f0557_v1)~~
 
-exec s1.p1;
+exec h9f0557_s1.h9f0557_p1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for procedure p1)~~
+~~ERROR (Message: permission denied for procedure h9f0557_p1)~~
 
-select * from s1.f1()
+select * from h9f0557_s1.h9f0557_f1()
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for function f1)~~
+~~ERROR (Message: permission denied for function h9f0557_f1)~~
 
 
 -- tsql
-grant select on schema::s1 to u1;
+grant select on schema::h9f0557_s1 to h9f0557_u1;
 go
-grant insert on schema::s1 to u1;
+grant insert on schema::h9f0557_s1 to h9f0557_u1;
 go
-grant delete on schema::s1 to u1;
+grant delete on schema::h9f0557_s1 to h9f0557_u1;
 go
-grant update on schema::s1 to u1;
+grant update on schema::h9f0557_s1 to h9f0557_u1;
 go
 
--- tsql user=l1 password=123
+-- tsql user=h9f0557_l1 password=123
 -- Test Group 3 [user u1 has select, insert, update, delete privilege on the schema]
 select current_user;
 go
 ~~START~~
 varchar
-u1
+h9f0557_u1
 ~~END~~
 
-select * from s1.t1;
+select * from h9f0557_s1.h9f0557_t1;
 go
 ~~START~~
 int
 ~~END~~
 
-insert into s1.t1 values (1);
+insert into h9f0557_s1.h9f0557_t1 values (1);
 go
 ~~START~~
 varchar
@@ -2720,117 +2720,117 @@ insert successful
 
 ~~ROW COUNT: 1~~
 
-insert into s1.t1 (a) values (next value for s1.sq1);
+insert into h9f0557_s1.h9f0557_t1 (a) values (next value for h9f0557_s1.h9f0557_sq1);
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for sequence sq1)~~
+~~ERROR (Message: permission denied for sequence h9f0557_sq1)~~
 
-update s1.t1 set a = 2 where a = 1;
+update h9f0557_s1.h9f0557_t1 set a = 2 where a = 1;
 go
 ~~ROW COUNT: 1~~
 
-delete from s1.t1 where a = 2;
+delete from h9f0557_s1.h9f0557_t1 where a = 2;
 go
 ~~ROW COUNT: 1~~
 
-select * from s1.v1;
+select * from h9f0557_s1.h9f0557_v1;
 go
 ~~START~~
 int
 1
 ~~END~~
 
-exec s1.p1;
+exec h9f0557_s1.h9f0557_p1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for procedure p1)~~
+~~ERROR (Message: permission denied for procedure h9f0557_p1)~~
 
-select * from s1.f1()
+select * from h9f0557_s1.h9f0557_f1()
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for function f1)~~
+~~ERROR (Message: permission denied for function h9f0557_f1)~~
 
 
--- tsql user=l2 password=123
+-- tsql user=h9f0557_l2 password=123
 select current_user;
 go
 ~~START~~
 varchar
-u2
+h9f0557_u2
 ~~END~~
 
-select * from s1.t1;
+select * from h9f0557_s1.h9f0557_t1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-insert into s1.t1 values (1);
+insert into h9f0557_s1.h9f0557_t1 values (1);
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-insert into s1.t1 (a) values (next value for s1.sq1);
+insert into h9f0557_s1.h9f0557_t1 (a) values (next value for h9f0557_s1.h9f0557_sq1);
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-update s1.t1 set a = 2 where a = 1;
+update h9f0557_s1.h9f0557_t1 set a = 2 where a = 1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-delete from s1.t1 where a = 1;
+delete from h9f0557_s1.h9f0557_t1 where a = 1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-select * from s1.v1;
+select * from h9f0557_s1.h9f0557_v1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for view v1)~~
+~~ERROR (Message: permission denied for view h9f0557_v1)~~
 
-exec s1.p1;
+exec h9f0557_s1.h9f0557_p1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for procedure p1)~~
+~~ERROR (Message: permission denied for procedure h9f0557_p1)~~
 
-select * from s1.f1()
+select * from h9f0557_s1.h9f0557_f1()
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for function f1)~~
+~~ERROR (Message: permission denied for function h9f0557_f1)~~
 
 
 -- tsql
-grant execute on schema::s1 to u1;
+grant execute on schema::h9f0557_s1 to h9f0557_u1;
 go
 
--- tsql user=l1 password=123
+-- tsql user=h9f0557_l1 password=123
 -- Test Group 4 [user u1 has select, insert, update, delete and execute privilege on the schema]
 select current_user;
 go
 ~~START~~
 varchar
-u1
+h9f0557_u1
 ~~END~~
 
-select * from s1.t1;
+select * from h9f0557_s1.h9f0557_t1;
 go
 ~~START~~
 int
 ~~END~~
 
-insert into s1.t1 values (1);
+insert into h9f0557_s1.h9f0557_t1 values (1);
 go
 ~~START~~
 varchar
@@ -2839,35 +2839,35 @@ insert successful
 
 ~~ROW COUNT: 1~~
 
-insert into s1.t1 (a) values (next value for s1.sq1);
+insert into h9f0557_s1.h9f0557_t1 (a) values (next value for h9f0557_s1.h9f0557_sq1);
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for sequence sq1)~~
+~~ERROR (Message: permission denied for sequence h9f0557_sq1)~~
 
-update s1.t1 set a = 2 where a = 1;
+update h9f0557_s1.h9f0557_t1 set a = 2 where a = 1;
 go
 ~~ROW COUNT: 1~~
 
-delete from s1.t1 where a = 2;
+delete from h9f0557_s1.h9f0557_t1 where a = 2;
 go
 ~~ROW COUNT: 1~~
 
-select * from s1.v1;
+select * from h9f0557_s1.h9f0557_v1;
 go
 ~~START~~
 int
 1
 ~~END~~
 
-exec s1.p1;
+exec h9f0557_s1.h9f0557_p1;
 go
 ~~START~~
 int
 1
 ~~END~~
 
-select * from s1.f1()
+select * from h9f0557_s1.h9f0557_f1()
 go
 ~~START~~
 int
@@ -2875,116 +2875,116 @@ int
 ~~END~~
 
 
--- tsql user=l2 password=123
+-- tsql user=h9f0557_l2 password=123
 select current_user;
 go
 ~~START~~
 varchar
-u2
+h9f0557_u2
 ~~END~~
 
-select * from s1.t1;
+select * from h9f0557_s1.h9f0557_t1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-insert into s1.t1 values (1);
+insert into h9f0557_s1.h9f0557_t1 values (1);
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-insert into s1.t1 (a) values (next value for s1.sq1);
+insert into h9f0557_s1.h9f0557_t1 (a) values (next value for h9f0557_s1.h9f0557_sq1);
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-update s1.t1 set a = 2 where a = 1;
+update h9f0557_s1.h9f0557_t1 set a = 2 where a = 1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-delete from s1.t1 where a = 1;
+delete from h9f0557_s1.h9f0557_t1 where a = 1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-select * from s1.v1;
+select * from h9f0557_s1.h9f0557_v1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for view v1)~~
+~~ERROR (Message: permission denied for view h9f0557_v1)~~
 
-exec s1.p1;
+exec h9f0557_s1.h9f0557_p1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for procedure p1)~~
+~~ERROR (Message: permission denied for procedure h9f0557_p1)~~
 
-select * from s1.f1()
+select * from h9f0557_s1.h9f0557_f1()
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for function f1)~~
+~~ERROR (Message: permission denied for function h9f0557_f1)~~
 
 
 -- tsql
 -- create new objects in the schema s1
-create table s1.t2(a int);
+create table h9f0557_s1.h9f0557_t2(a int);
 go
-create view s1.v2 as select 1;
+create view h9f0557_s1.h9f0557_v2 as select 1;
 go
-create procedure s1.p2 as select 1;
+create procedure h9f0557_s1.h9f0557_p2 as select 1;
 go
-create function s1.f2() returns int begin declare @a int; set @a = 1; return @a; end
+create function h9f0557_s1.h9f0557_f2() returns int begin declare @a int; set @a = 1; return @a; end
 go
 
--- tsql user=l1 password=123
+-- tsql user=h9f0557_l1 password=123
 -- Test Group 5 [u1 has select, insert, update, delete and execute privilege on the schema]
 select current_user;
 go
 ~~START~~
 varchar
-u1
+h9f0557_u1
 ~~END~~
 
-select * from s1.t2;
+select * from h9f0557_s1.h9f0557_t2;
 go
 ~~START~~
 int
 ~~END~~
 
-insert into s1.t2 values (1);
+insert into h9f0557_s1.h9f0557_t2 values (1);
 go
 ~~ROW COUNT: 1~~
 
-update s1.t2 set a = 2 where a = 1;
+update h9f0557_s1.h9f0557_t2 set a = 2 where a = 1;
 go
 ~~ROW COUNT: 1~~
 
-delete from s1.t2 where a = 2;
+delete from h9f0557_s1.h9f0557_t2 where a = 2;
 go
 ~~ROW COUNT: 1~~
 
-select * from s1.v2;
+select * from h9f0557_s1.h9f0557_v2;
 go
 ~~START~~
 int
 1
 ~~END~~
 
-exec s1.p2;
+exec h9f0557_s1.h9f0557_p2;
 go
 ~~START~~
 int
 1
 ~~END~~
 
-select * from s1.f2()
+select * from h9f0557_s1.h9f0557_f2()
 go
 ~~START~~
 int
@@ -2992,159 +2992,159 @@ int
 ~~END~~
 
 
--- tsql user=l2 password=123
+-- tsql user=h9f0557_l2 password=123
 select current_user;
 go
 ~~START~~
 varchar
-u2
+h9f0557_u2
 ~~END~~
 
-select * from s1.t2;
+select * from h9f0557_s1.h9f0557_t2;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t2)~~
+~~ERROR (Message: permission denied for table h9f0557_t2)~~
 
-insert into s1.t2 values (1);
+insert into h9f0557_s1.h9f0557_t2 values (1);
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t2)~~
+~~ERROR (Message: permission denied for table h9f0557_t2)~~
 
-update s1.t2 set a = 2 where a = 1;
+update h9f0557_s1.h9f0557_t2 set a = 2 where a = 1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t2)~~
+~~ERROR (Message: permission denied for table h9f0557_t2)~~
 
-delete from s1.t2 where a = 1;
+delete from h9f0557_s1.h9f0557_t2 where a = 1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t2)~~
+~~ERROR (Message: permission denied for table h9f0557_t2)~~
 
-select * from s1.v2;
+select * from h9f0557_s1.h9f0557_v2;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for view v2)~~
+~~ERROR (Message: permission denied for view h9f0557_v2)~~
 
-exec s1.p2;
+exec h9f0557_s1.h9f0557_p2;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for procedure p2)~~
+~~ERROR (Message: permission denied for procedure h9f0557_p2)~~
 
-select * from s1.f2()
+select * from h9f0557_s1.h9f0557_f2()
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for function f2)~~
+~~ERROR (Message: permission denied for function h9f0557_f2)~~
 
 
 -- tsql
-revoke select on schema::s1 from u1;
+revoke select on schema::h9f0557_s1 from h9f0557_u1;
 go
-revoke insert on schema::s1 from u1;
+revoke insert on schema::h9f0557_s1 from h9f0557_u1;
 go
-revoke delete on schema::s1 from u1;
+revoke delete on schema::h9f0557_s1 from h9f0557_u1;
 go
-revoke update on schema::s1 from u1;
+revoke update on schema::h9f0557_s1 from h9f0557_u1;
 go
 
--- tsql user=l1 password=123
+-- tsql user=h9f0557_l1 password=123
 -- Test Group 6 
 -- [user u1 has execute privilege on the schema, u1 has select privilege on s1.t1 via trigger]
 select current_user;
 go
 ~~START~~
 varchar
-u1
+h9f0557_u1
 ~~END~~
 
-select * from s1.t1;
+select * from h9f0557_s1.h9f0557_t1;
 go
 ~~START~~
 int
 ~~END~~
 
-insert into s1.t1 values (1);
+insert into h9f0557_s1.h9f0557_t1 values (1);
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-insert into s1.t1 (a) values (next value for s1.sq1);
+insert into h9f0557_s1.h9f0557_t1 (a) values (next value for h9f0557_s1.h9f0557_sq1);
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-update s1.t1 set a = 2 where a = 1;
+update h9f0557_s1.h9f0557_t1 set a = 2 where a = 1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-delete from s1.t1 where a = 2;
+delete from h9f0557_s1.h9f0557_t1 where a = 2;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-select * from s1.v1;
+select * from h9f0557_s1.h9f0557_v1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for view v1)~~
+~~ERROR (Message: permission denied for view h9f0557_v1)~~
 
-exec s1.p1;
-go
-~~START~~
-int
-1
-~~END~~
-
-select * from s1.f1()
+exec h9f0557_s1.h9f0557_p1;
 go
 ~~START~~
 int
 1
 ~~END~~
 
-select * from s1.t2;
-go
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: permission denied for table t2)~~
-
-insert into s1.t2 values (1);
-go
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: permission denied for table t2)~~
-
-delete from s1.t2 where a = 1;
-go
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: permission denied for table t2)~~
-
-select * from s1.v2;
-go
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: permission denied for view v2)~~
-
-exec s1.p2;
+select * from h9f0557_s1.h9f0557_f1()
 go
 ~~START~~
 int
 1
 ~~END~~
 
-select * from s1.f2()
+select * from h9f0557_s1.h9f0557_t2;
+go
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: permission denied for table h9f0557_t2)~~
+
+insert into h9f0557_s1.h9f0557_t2 values (1);
+go
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: permission denied for table h9f0557_t2)~~
+
+delete from h9f0557_s1.h9f0557_t2 where a = 1;
+go
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: permission denied for table h9f0557_t2)~~
+
+select * from h9f0557_s1.h9f0557_v2;
+go
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: permission denied for view h9f0557_v2)~~
+
+exec h9f0557_s1.h9f0557_p2;
+go
+~~START~~
+int
+1
+~~END~~
+
+select * from h9f0557_s1.h9f0557_f2()
 go
 ~~START~~
 int
@@ -3152,321 +3152,321 @@ int
 ~~END~~
 
 
--- tsql user=l2 password=123
+-- tsql user=h9f0557_l2 password=123
 select current_user;
 go
 ~~START~~
 varchar
-u2
+h9f0557_u2
 ~~END~~
 
-select * from s1.t1;
+select * from h9f0557_s1.h9f0557_t1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-insert into s1.t1 values (1);
+insert into h9f0557_s1.h9f0557_t1 values (1);
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-insert into s1.t1 (a) values (next value for s1.sq1);
+insert into h9f0557_s1.h9f0557_t1 (a) values (next value for h9f0557_s1.h9f0557_sq1);
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-update s1.t1 set a = 2 where a = 1;
+update h9f0557_s1.h9f0557_t1 set a = 2 where a = 1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-delete from s1.t1 where a = 1;
+delete from h9f0557_s1.h9f0557_t1 where a = 1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-select * from s1.v1;
+select * from h9f0557_s1.h9f0557_v1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for view v1)~~
+~~ERROR (Message: permission denied for view h9f0557_v1)~~
 
-exec s1.p1;
+exec h9f0557_s1.h9f0557_p1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for procedure p1)~~
+~~ERROR (Message: permission denied for procedure h9f0557_p1)~~
 
-select * from s1.f1()
+select * from h9f0557_s1.h9f0557_f1()
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for function f1)~~
+~~ERROR (Message: permission denied for function h9f0557_f1)~~
 
-select * from s1.t2;
+select * from h9f0557_s1.h9f0557_t2;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t2)~~
+~~ERROR (Message: permission denied for table h9f0557_t2)~~
 
-insert into s1.t2 values (1);
+insert into h9f0557_s1.h9f0557_t2 values (1);
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t2)~~
+~~ERROR (Message: permission denied for table h9f0557_t2)~~
 
-delete from s1.t2 where a = 1;
+delete from h9f0557_s1.h9f0557_t2 where a = 1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t2)~~
+~~ERROR (Message: permission denied for table h9f0557_t2)~~
 
-select * from s1.v2;
+select * from h9f0557_s1.h9f0557_v2;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for view v2)~~
+~~ERROR (Message: permission denied for view h9f0557_v2)~~
 
-exec s1.p2;
+exec h9f0557_s1.h9f0557_p2;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for procedure p2)~~
+~~ERROR (Message: permission denied for procedure h9f0557_p2)~~
 
-select * from s1.f2()
+select * from h9f0557_s1.h9f0557_f2()
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for function f2)~~
+~~ERROR (Message: permission denied for function h9f0557_f2)~~
 
 
 -- tsql
-revoke execute on schema::s1 from u1;
+revoke execute on schema::h9f0557_s1 from h9f0557_u1;
 go
 
--- tsql user=l1 password=123
+-- tsql user=h9f0557_l1 password=123
 -- Test Group 7
 -- [user u1 and u2 have no privilege on the schema, u1 has select privilege on table s1.t1 via trigger]
 select current_user;
 go
 ~~START~~
 varchar
-u1
+h9f0557_u1
 ~~END~~
 
-select * from s1.t1;
+select * from h9f0557_s1.h9f0557_t1;
 go
 ~~START~~
 int
 ~~END~~
 
-insert into s1.t1 values (1);
+insert into h9f0557_s1.h9f0557_t1 values (1);
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-insert into s1.t1 (a) values (next value for s1.sq1);
+insert into h9f0557_s1.h9f0557_t1 (a) values (next value for h9f0557_s1.h9f0557_sq1);
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-update s1.t1 set a = 2 where a = 1;
+update h9f0557_s1.h9f0557_t1 set a = 2 where a = 1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-delete from s1.t1 where a = 1;
+delete from h9f0557_s1.h9f0557_t1 where a = 1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-select * from s1.v1;
+select * from h9f0557_s1.h9f0557_v1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for view v1)~~
+~~ERROR (Message: permission denied for view h9f0557_v1)~~
 
-exec s1.p1;
+exec h9f0557_s1.h9f0557_p1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for procedure p1)~~
+~~ERROR (Message: permission denied for procedure h9f0557_p1)~~
 
-select * from s1.f1()
+select * from h9f0557_s1.h9f0557_f1()
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for function f1)~~
+~~ERROR (Message: permission denied for function h9f0557_f1)~~
 
-select * from s1.t2;
+select * from h9f0557_s1.h9f0557_t2;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t2)~~
+~~ERROR (Message: permission denied for table h9f0557_t2)~~
 
-insert into s1.t2 values (1);
+insert into h9f0557_s1.h9f0557_t2 values (1);
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t2)~~
+~~ERROR (Message: permission denied for table h9f0557_t2)~~
 
-delete from s1.t2 where a = 1;
+delete from h9f0557_s1.h9f0557_t2 where a = 1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t2)~~
+~~ERROR (Message: permission denied for table h9f0557_t2)~~
 
-select * from s1.v2;
+select * from h9f0557_s1.h9f0557_v2;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for view v2)~~
+~~ERROR (Message: permission denied for view h9f0557_v2)~~
 
-exec s1.p2;
+exec h9f0557_s1.h9f0557_p2;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for procedure p2)~~
+~~ERROR (Message: permission denied for procedure h9f0557_p2)~~
 
-select * from s1.f2()
+select * from h9f0557_s1.h9f0557_f2()
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for function f2)~~
+~~ERROR (Message: permission denied for function h9f0557_f2)~~
 
 
--- tsql user=l2 password=123
+-- tsql user=h9f0557_l2 password=123
 select current_user;
 go
 ~~START~~
 varchar
-u2
+h9f0557_u2
 ~~END~~
 
-select * from s1.t1;
+select * from h9f0557_s1.h9f0557_t1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-insert into s1.t1 values (1);
+insert into h9f0557_s1.h9f0557_t1 values (1);
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-insert into s1.t1 (a) values (next value for s1.sq1);
+insert into h9f0557_s1.h9f0557_t1 (a) values (next value for h9f0557_s1.h9f0557_sq1);
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-update s1.t1 set a = 2 where a = 1;
+update h9f0557_s1.h9f0557_t1 set a = 2 where a = 1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-delete from s1.t1 where a = 1;
+delete from h9f0557_s1.h9f0557_t1 where a = 1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-select * from s1.v1;
+select * from h9f0557_s1.h9f0557_v1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for view v1)~~
+~~ERROR (Message: permission denied for view h9f0557_v1)~~
 
-exec s1.p1;
+exec h9f0557_s1.h9f0557_p1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for procedure p1)~~
+~~ERROR (Message: permission denied for procedure h9f0557_p1)~~
 
-select * from s1.f1()
+select * from h9f0557_s1.h9f0557_f1()
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for function f1)~~
+~~ERROR (Message: permission denied for function h9f0557_f1)~~
 
-select * from s1.t2;
+select * from h9f0557_s1.h9f0557_t2;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t2)~~
+~~ERROR (Message: permission denied for table h9f0557_t2)~~
 
-insert into s1.t2 values (1);
+insert into h9f0557_s1.h9f0557_t2 values (1);
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t2)~~
+~~ERROR (Message: permission denied for table h9f0557_t2)~~
 
-delete from s1.t2 where a = 1;
+delete from h9f0557_s1.h9f0557_t2 where a = 1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t2)~~
+~~ERROR (Message: permission denied for table h9f0557_t2)~~
 
-select * from s1.v2;
+select * from h9f0557_s1.h9f0557_v2;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for view v2)~~
+~~ERROR (Message: permission denied for view h9f0557_v2)~~
 
-exec s1.p2;
+exec h9f0557_s1.h9f0557_p2;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for procedure p2)~~
+~~ERROR (Message: permission denied for procedure h9f0557_p2)~~
 
-select * from s1.f2()
+select * from h9f0557_s1.h9f0557_f2()
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for function f2)~~
+~~ERROR (Message: permission denied for function h9f0557_f2)~~
 
 
 -- tsql
-grant select on s1.t1 to u1;
+grant select on h9f0557_s1.h9f0557_t1 to h9f0557_u1;
 go
-grant insert on s1.t1 to u1;
+grant insert on h9f0557_s1.h9f0557_t1 to h9f0557_u1;
 go
-grant delete on s1.t1 to u1;
+grant delete on h9f0557_s1.h9f0557_t1 to h9f0557_u1;
 go
-grant select on s1.v1 to u1;
+grant select on h9f0557_s1.h9f0557_v1 to h9f0557_u1;
 go
-grant execute on s1.p1 to u1;
+grant execute on h9f0557_s1.h9f0557_p1 to h9f0557_u1;
 go
-grant execute on s1.f1 to u1;
+grant execute on h9f0557_s1.h9f0557_f1 to h9f0557_u1;
 go
 
--- tsql user=l1 password=123
+-- tsql user=h9f0557_l1 password=123
 -- Test Group 8 [user u1 has select, insert, delete, execute privilege on these objects]
 select current_user;
 go
 ~~START~~
 varchar
-u1
+h9f0557_u1
 ~~END~~
 
-select * from s1.t1;
+select * from h9f0557_s1.h9f0557_t1;
 go
 ~~START~~
 int
 ~~END~~
 
-insert into s1.t1 values (1);
+insert into h9f0557_s1.h9f0557_t1 values (1);
 go
 ~~START~~
 varchar
@@ -3475,37 +3475,37 @@ insert successful
 
 ~~ROW COUNT: 1~~
 
-insert into s1.t1 (a) values (next value for s1.sq1);
+insert into h9f0557_s1.h9f0557_t1 (a) values (next value for h9f0557_s1.h9f0557_sq1);
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for sequence sq1)~~
+~~ERROR (Message: permission denied for sequence h9f0557_sq1)~~
 
-update s1.t1 set a = 2 where a = 1;
+update h9f0557_s1.h9f0557_t1 set a = 2 where a = 1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-delete from s1.t1 where a = 1;
+delete from h9f0557_s1.h9f0557_t1 where a = 1;
 go
 ~~ROW COUNT: 1~~
 
-select * from s1.v1;
+select * from h9f0557_s1.h9f0557_v1;
 go
 ~~START~~
 int
 1
 ~~END~~
 
-exec s1.p1;
+exec h9f0557_s1.h9f0557_p1;
 go
 ~~START~~
 int
 1
 ~~END~~
 
-select * from s1.f1()
+select * from h9f0557_s1.h9f0557_f1()
 go
 ~~START~~
 int
@@ -3513,92 +3513,92 @@ int
 ~~END~~
 
 
--- tsql user=l2 password=123
+-- tsql user=h9f0557_l2 password=123
 select current_user;
 go
 ~~START~~
 varchar
-u2
+h9f0557_u2
 ~~END~~
 
-select * from s1.t1;
+select * from h9f0557_s1.h9f0557_t1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-insert into s1.t1 values (1);
+insert into h9f0557_s1.h9f0557_t1 values (1);
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-insert into s1.t1 (a) values (next value for s1.sq1);
+insert into h9f0557_s1.h9f0557_t1 (a) values (next value for h9f0557_s1.h9f0557_sq1);
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-update s1.t1 set a = 2 where a = 1;
+update h9f0557_s1.h9f0557_t1 set a = 2 where a = 1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-delete from s1.t1 where a = 1;
+delete from h9f0557_s1.h9f0557_t1 where a = 1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-select * from s1.v1;
+select * from h9f0557_s1.h9f0557_v1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for view v1)~~
+~~ERROR (Message: permission denied for view h9f0557_v1)~~
 
-exec s1.p1;
+exec h9f0557_s1.h9f0557_p1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for procedure p1)~~
+~~ERROR (Message: permission denied for procedure h9f0557_p1)~~
 
-select * from s1.f1()
+select * from h9f0557_s1.h9f0557_f1()
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for function f1)~~
+~~ERROR (Message: permission denied for function h9f0557_f1)~~
 
 
 -- tsql
-grant select on s1.t1 to PUBLIC;
+grant select on h9f0557_s1.h9f0557_t1 to PUBLIC;
 go
-grant insert, delete on s1.t1 to PUBLIC;
+grant insert, delete on h9f0557_s1.h9f0557_t1 to PUBLIC;
 go
-grant select on s1.v1 to PUBLIC;
+grant select on h9f0557_s1.h9f0557_v1 to PUBLIC;
 go
-grant execute on s1.p1 to PUBLIC;
+grant execute on h9f0557_s1.h9f0557_p1 to PUBLIC;
 go
-grant execute on s1.f1 to PUBLIC;
+grant execute on h9f0557_s1.h9f0557_f1 to PUBLIC;
 go
 
--- tsql user=l1 password=123
+-- tsql user=h9f0557_l1 password=123
 -- Test Group 9 [select, insert, execute privilege on these objects to PUBLIC]
 -- [Also, u1 has select, insert and execute privilege on these objects]
 select current_user;
 go
 ~~START~~
 varchar
-u1
+h9f0557_u1
 ~~END~~
 
-select * from s1.t1;
+select * from h9f0557_s1.h9f0557_t1;
 go
 ~~START~~
 int
 ~~END~~
 
-insert into s1.t1 values (1);
+insert into h9f0557_s1.h9f0557_t1 values (1);
 go
 ~~START~~
 varchar
@@ -3607,37 +3607,37 @@ insert successful
 
 ~~ROW COUNT: 1~~
 
-insert into s1.t1 (a) values (next value for s1.sq1);
+insert into h9f0557_s1.h9f0557_t1 (a) values (next value for h9f0557_s1.h9f0557_sq1);
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for sequence sq1)~~
+~~ERROR (Message: permission denied for sequence h9f0557_sq1)~~
 
-update s1.t1 set a = 2 where a = 1;
+update h9f0557_s1.h9f0557_t1 set a = 2 where a = 1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-delete from s1.t1 where a = 1;
+delete from h9f0557_s1.h9f0557_t1 where a = 1;
 go
 ~~ROW COUNT: 1~~
 
-select * from s1.v1;
+select * from h9f0557_s1.h9f0557_v1;
 go
 ~~START~~
 int
 1
 ~~END~~
 
-exec s1.p1;
+exec h9f0557_s1.h9f0557_p1;
 go
 ~~START~~
 int
 1
 ~~END~~
 
-select * from s1.f1()
+select * from h9f0557_s1.h9f0557_f1()
 go
 ~~START~~
 int
@@ -3645,21 +3645,21 @@ int
 ~~END~~
 
 
--- tsql user=l2 password=123
+-- tsql user=h9f0557_l2 password=123
 select current_user;
 go
 ~~START~~
 varchar
-u2
+h9f0557_u2
 ~~END~~
 
-select * from s1.t1;
+select * from h9f0557_s1.h9f0557_t1;
 go
 ~~START~~
 int
 ~~END~~
 
-insert into s1.t1 values (1);
+insert into h9f0557_s1.h9f0557_t1 values (1);
 go
 ~~START~~
 varchar
@@ -3668,37 +3668,37 @@ insert successful
 
 ~~ROW COUNT: 1~~
 
-insert into s1.t1 (a) values (next value for s1.sq1);
+insert into h9f0557_s1.h9f0557_t1 (a) values (next value for h9f0557_s1.h9f0557_sq1);
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for sequence sq1)~~
+~~ERROR (Message: permission denied for sequence h9f0557_sq1)~~
 
-update s1.t1 set a = 2 where a = 1;
+update h9f0557_s1.h9f0557_t1 set a = 2 where a = 1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-delete from s1.t1 where a = 1;
+delete from h9f0557_s1.h9f0557_t1 where a = 1;
 go
 ~~ROW COUNT: 1~~
 
-select * from s1.v1;
+select * from h9f0557_s1.h9f0557_v1;
 go
 ~~START~~
 int
 1
 ~~END~~
 
-exec s1.p1;
+exec h9f0557_s1.h9f0557_p1;
 go
 ~~START~~
 int
 1
 ~~END~~
 
-select * from s1.f1()
+select * from h9f0557_s1.h9f0557_f1()
 go
 ~~START~~
 int
@@ -3707,33 +3707,33 @@ int
 
 
 -- tsql
-revoke select on s1.t1 from u1;
+revoke select on h9f0557_s1.h9f0557_t1 from h9f0557_u1;
 go
-revoke insert, delete on s1.t1 from u1;
+revoke insert, delete on h9f0557_s1.h9f0557_t1 from h9f0557_u1;
 go
-revoke select on s1.v1 from u1;
+revoke select on h9f0557_s1.h9f0557_v1 from h9f0557_u1;
 go
-revoke execute on s1.p1 from u1;
+revoke execute on h9f0557_s1.h9f0557_p1 from h9f0557_u1;
 go
-revoke execute on s1.f1 from u1;
+revoke execute on h9f0557_s1.h9f0557_f1 from h9f0557_u1;
 go
 
--- tsql user=l1 password=123
+-- tsql user=h9f0557_l1 password=123
 -- Test Group 10 [select, insert, delete, execute privilege on these objects to PUBLIC]
 select current_user;
 go
 ~~START~~
 varchar
-u1
+h9f0557_u1
 ~~END~~
 
-select * from s1.t1;
+select * from h9f0557_s1.h9f0557_t1;
 go
 ~~START~~
 int
 ~~END~~
 
-insert into s1.t1 values (1);
+insert into h9f0557_s1.h9f0557_t1 values (1);
 go
 ~~START~~
 varchar
@@ -3742,37 +3742,37 @@ insert successful
 
 ~~ROW COUNT: 1~~
 
-insert into s1.t1 (a) values (next value for s1.sq1);
+insert into h9f0557_s1.h9f0557_t1 (a) values (next value for h9f0557_s1.h9f0557_sq1);
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for sequence sq1)~~
+~~ERROR (Message: permission denied for sequence h9f0557_sq1)~~
 
-update s1.t1 set a = 2 where a = 1;
+update h9f0557_s1.h9f0557_t1 set a = 2 where a = 1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-delete from s1.t1 where a = 1;
+delete from h9f0557_s1.h9f0557_t1 where a = 1;
 go
 ~~ROW COUNT: 1~~
 
-select * from s1.v1;
+select * from h9f0557_s1.h9f0557_v1;
 go
 ~~START~~
 int
 1
 ~~END~~
 
-exec s1.p1;
+exec h9f0557_s1.h9f0557_p1;
 go
 ~~START~~
 int
 1
 ~~END~~
 
-select * from s1.f1()
+select * from h9f0557_s1.h9f0557_f1()
 go
 ~~START~~
 int
@@ -3780,21 +3780,21 @@ int
 ~~END~~
 
 
--- tsql user=l2 password=123
+-- tsql user=h9f0557_l2 password=123
 select current_user;
 go
 ~~START~~
 varchar
-u2
+h9f0557_u2
 ~~END~~
 
-select * from s1.t1;
+select * from h9f0557_s1.h9f0557_t1;
 go
 ~~START~~
 int
 ~~END~~
 
-insert into s1.t1 values (1);
+insert into h9f0557_s1.h9f0557_t1 values (1);
 go
 ~~START~~
 varchar
@@ -3803,37 +3803,37 @@ insert successful
 
 ~~ROW COUNT: 1~~
 
-insert into s1.t1 (a) values (next value for s1.sq1);
+insert into h9f0557_s1.h9f0557_t1 (a) values (next value for h9f0557_s1.h9f0557_sq1);
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for sequence sq1)~~
+~~ERROR (Message: permission denied for sequence h9f0557_sq1)~~
 
-update s1.t1 set a = 2 where a = 1;
+update h9f0557_s1.h9f0557_t1 set a = 2 where a = 1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-delete from s1.t1 where a = 1;
+delete from h9f0557_s1.h9f0557_t1 where a = 1;
 go
 ~~ROW COUNT: 1~~
 
-select * from s1.v1;
+select * from h9f0557_s1.h9f0557_v1;
 go
 ~~START~~
 int
 1
 ~~END~~
 
-exec s1.p1;
+exec h9f0557_s1.h9f0557_p1;
 go
 ~~START~~
 int
 1
 ~~END~~
 
-select * from s1.f1()
+select * from h9f0557_s1.h9f0557_f1()
 go
 ~~START~~
 int
@@ -3842,45 +3842,45 @@ int
 
 
 -- tsql
-grant select on s1.t1 to u1;
+grant select on h9f0557_s1.h9f0557_t1 to h9f0557_u1;
 go
-grant insert on s1.t1 to u1;
+grant insert on h9f0557_s1.h9f0557_t1 to h9f0557_u1;
 go
-grant delete on s1.t1 to u1;
+grant delete on h9f0557_s1.h9f0557_t1 to h9f0557_u1;
 go
-grant select on s1.v1 to u1;
+grant select on h9f0557_s1.h9f0557_v1 to h9f0557_u1;
 go
-grant execute on s1.p1 to u1;
+grant execute on h9f0557_s1.h9f0557_p1 to h9f0557_u1;
 go
-grant execute on s1.f1 to u1;
+grant execute on h9f0557_s1.h9f0557_f1 to h9f0557_u1;
 go
-revoke select on s1.t1 from public;
+revoke select on h9f0557_s1.h9f0557_t1 from public;
 go
-revoke insert, delete on s1.t1 from public;
+revoke insert, delete on h9f0557_s1.h9f0557_t1 from public;
 go
-revoke select on s1.v1 from public;
+revoke select on h9f0557_s1.h9f0557_v1 from public;
 go
-revoke execute on s1.p1 from public;
+revoke execute on h9f0557_s1.h9f0557_p1 from public;
 go
-revoke execute on s1.f1 from public;
+revoke execute on h9f0557_s1.h9f0557_f1 from public;
 go
 
--- tsql user=l1 password=123
+-- tsql user=h9f0557_l1 password=123
 -- Test Group 11 [select, insert, delete, execute privilege on these objects to u1]
 select current_user;
 go
 ~~START~~
 varchar
-u1
+h9f0557_u1
 ~~END~~
 
-select * from s1.t1;
+select * from h9f0557_s1.h9f0557_t1;
 go
 ~~START~~
 int
 ~~END~~
 
-insert into s1.t1 values (1);
+insert into h9f0557_s1.h9f0557_t1 values (1);
 go
 ~~START~~
 varchar
@@ -3889,37 +3889,37 @@ insert successful
 
 ~~ROW COUNT: 1~~
 
-insert into s1.t1 (a) values (next value for s1.sq1);
+insert into h9f0557_s1.h9f0557_t1 (a) values (next value for h9f0557_s1.h9f0557_sq1);
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for sequence sq1)~~
+~~ERROR (Message: permission denied for sequence h9f0557_sq1)~~
 
-update s1.t1 set a = 2 where a = 1;
+update h9f0557_s1.h9f0557_t1 set a = 2 where a = 1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-delete from s1.t1 where a = 1;
+delete from h9f0557_s1.h9f0557_t1 where a = 1;
 go
 ~~ROW COUNT: 1~~
 
-select * from s1.v1;
+select * from h9f0557_s1.h9f0557_v1;
 go
 ~~START~~
 int
 1
 ~~END~~
 
-exec s1.p1;
+exec h9f0557_s1.h9f0557_p1;
 go
 ~~START~~
 int
 1
 ~~END~~
 
-select * from s1.f1()
+select * from h9f0557_s1.h9f0557_f1()
 go
 ~~START~~
 int
@@ -3927,70 +3927,70 @@ int
 ~~END~~
 
 
--- tsql user=l2 password=123
+-- tsql user=h9f0557_l2 password=123
 select current_user;
 go
 ~~START~~
 varchar
-u2
+h9f0557_u2
 ~~END~~
 
-select * from s1.t1;
+select * from h9f0557_s1.h9f0557_t1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-insert into s1.t1 values (1);
+insert into h9f0557_s1.h9f0557_t1 values (1);
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-insert into s1.t1 (a) values (next value for s1.sq1);
+insert into h9f0557_s1.h9f0557_t1 (a) values (next value for h9f0557_s1.h9f0557_sq1);
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-update s1.t1 set a = 2 where a = 1;
+update h9f0557_s1.h9f0557_t1 set a = 2 where a = 1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-delete from s1.t1 where a = 1;
+delete from h9f0557_s1.h9f0557_t1 where a = 1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-select * from s1.v1;
+select * from h9f0557_s1.h9f0557_v1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for view v1)~~
+~~ERROR (Message: permission denied for view h9f0557_v1)~~
 
-exec s1.p1;
+exec h9f0557_s1.h9f0557_p1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for procedure p1)~~
+~~ERROR (Message: permission denied for procedure h9f0557_p1)~~
 
-select * from s1.f1()
+select * from h9f0557_s1.h9f0557_f1()
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for function f1)~~
+~~ERROR (Message: permission denied for function h9f0557_f1)~~
 
 
 -- tsql
-grant select, insert, delete, execute on schema::s1 to public;
+grant select, insert, delete, execute on schema::h9f0557_s1 to public;
 go
-grant select, insert, delete, execute on schema::s1 to u1;
+grant select, insert, delete, execute on schema::h9f0557_s1 to h9f0557_u1;
 go
 
--- tsql user=l1 password=123
+-- tsql user=h9f0557_l1 password=123
 -- Test Group 12
 -- [select, insert, delete, execute privilege on these objects to u1]
 -- [select, insert, delete, execute privilege on schema to public, u1]
@@ -3998,16 +3998,16 @@ select current_user;
 go
 ~~START~~
 varchar
-u1
+h9f0557_u1
 ~~END~~
 
-select * from s1.t1;
+select * from h9f0557_s1.h9f0557_t1;
 go
 ~~START~~
 int
 ~~END~~
 
-insert into s1.t1 values (1);
+insert into h9f0557_s1.h9f0557_t1 values (1);
 go
 ~~START~~
 varchar
@@ -4016,37 +4016,37 @@ insert successful
 
 ~~ROW COUNT: 1~~
 
-insert into s1.t1 (a) values (next value for s1.sq1);
+insert into h9f0557_s1.h9f0557_t1 (a) values (next value for h9f0557_s1.h9f0557_sq1);
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for sequence sq1)~~
+~~ERROR (Message: permission denied for sequence h9f0557_sq1)~~
 
-update s1.t1 set a = 2 where a = 1;
+update h9f0557_s1.h9f0557_t1 set a = 2 where a = 1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-delete from s1.t1 where a = 1;
+delete from h9f0557_s1.h9f0557_t1 where a = 1;
 go
 ~~ROW COUNT: 1~~
 
-select * from s1.v1;
+select * from h9f0557_s1.h9f0557_v1;
 go
 ~~START~~
 int
 1
 ~~END~~
 
-exec s1.p1;
+exec h9f0557_s1.h9f0557_p1;
 go
 ~~START~~
 int
 1
 ~~END~~
 
-select * from s1.f1()
+select * from h9f0557_s1.h9f0557_f1()
 go
 ~~START~~
 int
@@ -4054,21 +4054,21 @@ int
 ~~END~~
 
 
--- tsql user=l2 password=123
+-- tsql user=h9f0557_l2 password=123
 select current_user;
 go
 ~~START~~
 varchar
-u2
+h9f0557_u2
 ~~END~~
 
-select * from s1.t1;
+select * from h9f0557_s1.h9f0557_t1;
 go
 ~~START~~
 int
 ~~END~~
 
-insert into s1.t1 values (1);
+insert into h9f0557_s1.h9f0557_t1 values (1);
 go
 ~~START~~
 varchar
@@ -4077,37 +4077,37 @@ insert successful
 
 ~~ROW COUNT: 1~~
 
-insert into s1.t1 (a) values (next value for s1.sq1);
+insert into h9f0557_s1.h9f0557_t1 (a) values (next value for h9f0557_s1.h9f0557_sq1);
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for sequence sq1)~~
+~~ERROR (Message: permission denied for sequence h9f0557_sq1)~~
 
-update s1.t1 set a = 2 where a = 1;
+update h9f0557_s1.h9f0557_t1 set a = 2 where a = 1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-delete from s1.t1 where a = 1;
+delete from h9f0557_s1.h9f0557_t1 where a = 1;
 go
 ~~ROW COUNT: 1~~
 
-select * from s1.v1;
+select * from h9f0557_s1.h9f0557_v1;
 go
 ~~START~~
 int
 1
 ~~END~~
 
-exec s1.p1;
+exec h9f0557_s1.h9f0557_p1;
 go
 ~~START~~
 int
 1
 ~~END~~
 
-select * from s1.f1()
+select * from h9f0557_s1.h9f0557_f1()
 go
 ~~START~~
 int
@@ -4116,10 +4116,10 @@ int
 
 
 -- tsql
-revoke select, insert, delete, execute on schema::s1 from u1;
+revoke select, insert, delete, execute on schema::h9f0557_s1 from h9f0557_u1;
 go
 
--- tsql user=l1 password=123
+-- tsql user=h9f0557_l1 password=123
 -- Test Group 13
 -- [select, insert, delete, execute privilege on these objects to u1]
 -- [select, insert, delete, execute privilege on schema to public]
@@ -4127,16 +4127,16 @@ select current_user;
 go
 ~~START~~
 varchar
-u1
+h9f0557_u1
 ~~END~~
 
-select * from s1.t1;
+select * from h9f0557_s1.h9f0557_t1;
 go
 ~~START~~
 int
 ~~END~~
 
-insert into s1.t1 values (1);
+insert into h9f0557_s1.h9f0557_t1 values (1);
 go
 ~~START~~
 varchar
@@ -4145,37 +4145,37 @@ insert successful
 
 ~~ROW COUNT: 1~~
 
-insert into s1.t1 (a) values (next value for s1.sq1);
+insert into h9f0557_s1.h9f0557_t1 (a) values (next value for h9f0557_s1.h9f0557_sq1);
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for sequence sq1)~~
+~~ERROR (Message: permission denied for sequence h9f0557_sq1)~~
 
-update s1.t1 set a = 2 where a = 1;
+update h9f0557_s1.h9f0557_t1 set a = 2 where a = 1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-delete from s1.t1 where a = 1;
+delete from h9f0557_s1.h9f0557_t1 where a = 1;
 go
 ~~ROW COUNT: 1~~
 
-select * from s1.v1;
+select * from h9f0557_s1.h9f0557_v1;
 go
 ~~START~~
 int
 1
 ~~END~~
 
-exec s1.p1;
+exec h9f0557_s1.h9f0557_p1;
 go
 ~~START~~
 int
 1
 ~~END~~
 
-select * from s1.f1()
+select * from h9f0557_s1.h9f0557_f1()
 go
 ~~START~~
 int
@@ -4183,21 +4183,21 @@ int
 ~~END~~
 
 
--- tsql user=l2 password=123
+-- tsql user=h9f0557_l2 password=123
 select current_user;
 go
 ~~START~~
 varchar
-u2
+h9f0557_u2
 ~~END~~
 
-select * from s1.t1;
+select * from h9f0557_s1.h9f0557_t1;
 go
 ~~START~~
 int
 ~~END~~
 
-insert into s1.t1 values (1);
+insert into h9f0557_s1.h9f0557_t1 values (1);
 go
 ~~START~~
 varchar
@@ -4206,37 +4206,37 @@ insert successful
 
 ~~ROW COUNT: 1~~
 
-insert into s1.t1 (a) values (next value for s1.sq1);
+insert into h9f0557_s1.h9f0557_t1 (a) values (next value for h9f0557_s1.h9f0557_sq1);
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for sequence sq1)~~
+~~ERROR (Message: permission denied for sequence h9f0557_sq1)~~
 
-update s1.t1 set a = 2 where a = 1;
+update h9f0557_s1.h9f0557_t1 set a = 2 where a = 1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-delete from s1.t1 where a = 1;
+delete from h9f0557_s1.h9f0557_t1 where a = 1;
 go
 ~~ROW COUNT: 1~~
 
-select * from s1.v1;
+select * from h9f0557_s1.h9f0557_v1;
 go
 ~~START~~
 int
 1
 ~~END~~
 
-exec s1.p1;
+exec h9f0557_s1.h9f0557_p1;
 go
 ~~START~~
 int
 1
 ~~END~~
 
-select * from s1.f1()
+select * from h9f0557_s1.h9f0557_f1()
 go
 ~~START~~
 int
@@ -4245,34 +4245,34 @@ int
 
 
 -- tsql
-revoke select on s1.t1 from u1;
+revoke select on h9f0557_s1.h9f0557_t1 from h9f0557_u1;
 go
-revoke insert, delete on s1.t1 from u1;
+revoke insert, delete on h9f0557_s1.h9f0557_t1 from h9f0557_u1;
 go
-revoke select on s1.v1 from u1;
+revoke select on h9f0557_s1.h9f0557_v1 from h9f0557_u1;
 go
-revoke execute on s1.p1 from u1;
+revoke execute on h9f0557_s1.h9f0557_p1 from h9f0557_u1;
 go
-revoke execute on s1.f1 from u1;
+revoke execute on h9f0557_s1.h9f0557_f1 from h9f0557_u1;
 go
 
--- tsql user=l1 password=123
+-- tsql user=h9f0557_l1 password=123
 -- Test Group 14
 -- [select, insert, delete, execute privilege on schema to public]
 select current_user;
 go
 ~~START~~
 varchar
-u1
+h9f0557_u1
 ~~END~~
 
-select * from s1.t1;
+select * from h9f0557_s1.h9f0557_t1;
 go
 ~~START~~
 int
 ~~END~~
 
-insert into s1.t1 values (1);
+insert into h9f0557_s1.h9f0557_t1 values (1);
 go
 ~~START~~
 varchar
@@ -4281,37 +4281,37 @@ insert successful
 
 ~~ROW COUNT: 1~~
 
-insert into s1.t1 (a) values (next value for s1.sq1);
+insert into h9f0557_s1.h9f0557_t1 (a) values (next value for h9f0557_s1.h9f0557_sq1);
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for sequence sq1)~~
+~~ERROR (Message: permission denied for sequence h9f0557_sq1)~~
 
-update s1.t1 set a = 2 where a = 1;
+update h9f0557_s1.h9f0557_t1 set a = 2 where a = 1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-delete from s1.t1 where a = 1;
+delete from h9f0557_s1.h9f0557_t1 where a = 1;
 go
 ~~ROW COUNT: 1~~
 
-select * from s1.v1;
+select * from h9f0557_s1.h9f0557_v1;
 go
 ~~START~~
 int
 1
 ~~END~~
 
-exec s1.p1;
+exec h9f0557_s1.h9f0557_p1;
 go
 ~~START~~
 int
 1
 ~~END~~
 
-select * from s1.f1()
+select * from h9f0557_s1.h9f0557_f1()
 go
 ~~START~~
 int
@@ -4319,21 +4319,21 @@ int
 ~~END~~
 
 
--- tsql user=l2 password=123
+-- tsql user=h9f0557_l2 password=123
 select current_user;
 go
 ~~START~~
 varchar
-u2
+h9f0557_u2
 ~~END~~
 
-select * from s1.t1;
+select * from h9f0557_s1.h9f0557_t1;
 go
 ~~START~~
 int
 ~~END~~
 
-insert into s1.t1 values (1);
+insert into h9f0557_s1.h9f0557_t1 values (1);
 go
 ~~START~~
 varchar
@@ -4342,37 +4342,37 @@ insert successful
 
 ~~ROW COUNT: 1~~
 
-insert into s1.t1 (a) values (next value for s1.sq1);
+insert into h9f0557_s1.h9f0557_t1 (a) values (next value for h9f0557_s1.h9f0557_sq1);
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for sequence sq1)~~
+~~ERROR (Message: permission denied for sequence h9f0557_sq1)~~
 
-update s1.t1 set a = 2 where a = 1;
+update h9f0557_s1.h9f0557_t1 set a = 2 where a = 1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-delete from s1.t1 where a = 1;
+delete from h9f0557_s1.h9f0557_t1 where a = 1;
 go
 ~~ROW COUNT: 1~~
 
-select * from s1.v1;
+select * from h9f0557_s1.h9f0557_v1;
 go
 ~~START~~
 int
 1
 ~~END~~
 
-exec s1.p1;
+exec h9f0557_s1.h9f0557_p1;
 go
 ~~START~~
 int
 1
 ~~END~~
 
-select * from s1.f1()
+select * from h9f0557_s1.h9f0557_f1()
 go
 ~~START~~
 int
@@ -4381,146 +4381,146 @@ int
 
 
 -- tsql
-revoke select, insert, delete, execute on schema::s1 from public;
+revoke select, insert, delete, execute on schema::h9f0557_s1 from public;
 go
 
--- tsql user=l1 password=123
+-- tsql user=h9f0557_l1 password=123
 -- Test Group 15 [No privilege on these objects]
 select current_user;
 go
 ~~START~~
 varchar
-u1
+h9f0557_u1
 ~~END~~
 
-select * from s1.t1;
+select * from h9f0557_s1.h9f0557_t1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-insert into s1.t1 values (1);
+insert into h9f0557_s1.h9f0557_t1 values (1);
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-insert into s1.t1 (a) values (next value for s1.sq1);
+insert into h9f0557_s1.h9f0557_t1 (a) values (next value for h9f0557_s1.h9f0557_sq1);
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-update s1.t1 set a = 2 where a = 1;
+update h9f0557_s1.h9f0557_t1 set a = 2 where a = 1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-delete from s1.t1 where a = 1;
+delete from h9f0557_s1.h9f0557_t1 where a = 1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-select * from s1.v1;
+select * from h9f0557_s1.h9f0557_v1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for view v1)~~
+~~ERROR (Message: permission denied for view h9f0557_v1)~~
 
-exec s1.p1;
+exec h9f0557_s1.h9f0557_p1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for procedure p1)~~
+~~ERROR (Message: permission denied for procedure h9f0557_p1)~~
 
-select * from s1.f1()
+select * from h9f0557_s1.h9f0557_f1()
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for function f1)~~
+~~ERROR (Message: permission denied for function h9f0557_f1)~~
 
 
--- tsql user=l2 password=123
+-- tsql user=h9f0557_l2 password=123
 select current_user;
 go
 ~~START~~
 varchar
-u2
+h9f0557_u2
 ~~END~~
 
-select * from s1.t1;
+select * from h9f0557_s1.h9f0557_t1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-insert into s1.t1 values (1);
+insert into h9f0557_s1.h9f0557_t1 values (1);
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-insert into s1.t1 (a) values (next value for s1.sq1);
+insert into h9f0557_s1.h9f0557_t1 (a) values (next value for h9f0557_s1.h9f0557_sq1);
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-update s1.t1 set a = 2 where a = 1;
+update h9f0557_s1.h9f0557_t1 set a = 2 where a = 1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-delete from s1.t1 where a = 1;
+delete from h9f0557_s1.h9f0557_t1 where a = 1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-select * from s1.v1;
+select * from h9f0557_s1.h9f0557_v1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for view v1)~~
+~~ERROR (Message: permission denied for view h9f0557_v1)~~
 
-exec s1.p1;
+exec h9f0557_s1.h9f0557_p1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for procedure p1)~~
+~~ERROR (Message: permission denied for procedure h9f0557_p1)~~
 
-select * from s1.f1()
+select * from h9f0557_s1.h9f0557_f1()
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for function f1)~~
+~~ERROR (Message: permission denied for function h9f0557_f1)~~
 
 
 -- tsql
 -- Test Group 16 [Cross database queries]
-create database db1;
+create database h9f0557_db1;
 go
-use db1
+use h9f0557_db1
 go
-create user u1 for login l1;
+create user h9f0557_u1 for login h9f0557_l1;
 go
 
 -- create objects in db1 database
-create schema s1;
+create schema h9f0557_s1;
 go
-create table s1.t1(a int);
+create table h9f0557_s1.h9f0557_t1(a int);
 go
-create view s1.v1 as select 2;
+create view h9f0557_s1.h9f0557_v1 as select 2;
 go
-create proc s1.p1 as select 1;
+create proc h9f0557_s1.h9f0557_p1 as select 1;
 go
-create function s1.f1() returns int begin declare @a int; set @a = 1; return @a; end 
+create function h9f0557_s1.h9f0557_f1() returns int begin declare @a int; set @a = 1; return @a; end 
 go
 
--- tsql user=l1 password=123
+-- tsql user=h9f0557_l1 password=123
 -- try to access the objects which belong to db1
 use master
 go
@@ -4528,43 +4528,43 @@ select current_user;
 go
 ~~START~~
 varchar
-u1
+h9f0557_u1
 ~~END~~
 
-select * from db1.s1.t1;
+select * from h9f0557_db1.h9f0557_s1.h9f0557_t1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-select * from db1.s1.v1;
+select * from h9f0557_db1.h9f0557_s1.h9f0557_v1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for view v1)~~
+~~ERROR (Message: permission denied for view h9f0557_v1)~~
 
-exec db1.s1.p1;
+exec h9f0557_db1.h9f0557_s1.h9f0557_p1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for procedure p1)~~
+~~ERROR (Message: permission denied for procedure h9f0557_p1)~~
 
-select * from db1.s1.f1();
+select * from h9f0557_db1.h9f0557_s1.h9f0557_f1();
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for function f1)~~
+~~ERROR (Message: permission denied for function h9f0557_f1)~~
 
 
 -- tsql
-use db1
+use h9f0557_db1
 go
-grant select on schema::s1 to u1;
+grant select on schema::h9f0557_s1 to h9f0557_u1;
 go
-grant execute on schema::s1 to u1;
+grant execute on schema::h9f0557_s1 to h9f0557_u1;
 go
 
--- tsql user=l1 password=123
+-- tsql user=h9f0557_l1 password=123
 -- try to access the objects which belong to db1
 use master
 go
@@ -4572,30 +4572,30 @@ select current_user;
 go
 ~~START~~
 varchar
-u1
+h9f0557_u1
 ~~END~~
 
-select * from db1.s1.t1;
+select * from h9f0557_db1.h9f0557_s1.h9f0557_t1;
 go
 ~~START~~
 int
 ~~END~~
 
-select * from db1.s1.v1;
+select * from h9f0557_db1.h9f0557_s1.h9f0557_v1;
 go
 ~~START~~
 int
 2
 ~~END~~
 
-exec db1.s1.p1;
+exec h9f0557_db1.h9f0557_s1.h9f0557_p1;
 go
 ~~START~~
 int
 1
 ~~END~~
 
-select db1.s1.f1();
+select h9f0557_db1.h9f0557_s1.h9f0557_f1();
 go
 ~~START~~
 int
@@ -4604,12 +4604,12 @@ int
 
 
 -- tsql
-revoke select on schema::s1 to u1;
+revoke select on schema::h9f0557_s1 to h9f0557_u1;
 go
-revoke execute on schema::s1 to u1;
+revoke execute on schema::h9f0557_s1 to h9f0557_u1;
 go
 
--- tsql user=l1 password=123
+-- tsql user=h9f0557_l1 password=123
 -- try to access the objects which belong to db1
 use master
 go
@@ -4617,78 +4617,78 @@ select current_user;
 go
 ~~START~~
 varchar
-u1
+h9f0557_u1
 ~~END~~
 
-select * from db1.s1.t1;
+select * from h9f0557_db1.h9f0557_s1.h9f0557_t1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-select * from db1.s1.v1;
+select * from h9f0557_db1.h9f0557_s1.h9f0557_v1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for view v1)~~
+~~ERROR (Message: permission denied for view h9f0557_v1)~~
 
-exec db1.s1.p1;
+exec h9f0557_db1.h9f0557_s1.h9f0557_p1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for procedure p1)~~
+~~ERROR (Message: permission denied for procedure h9f0557_p1)~~
 
-select * from db1.s1.f1();
+select * from h9f0557_db1.h9f0557_s1.h9f0557_f1();
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for function f1)~~
+~~ERROR (Message: permission denied for function h9f0557_f1)~~
 
 
 -- tsql
 -- drop objects
-use db1
+use h9f0557_db1
 go
-drop table s1.t1;
+drop table h9f0557_s1.h9f0557_t1;
 go
-drop view s1.v1
+drop view h9f0557_s1.h9f0557_v1
 go
-drop procedure s1.p1
+drop procedure h9f0557_s1.h9f0557_p1
 go
-drop function s1.f1
+drop function h9f0557_s1.h9f0557_f1
 go
-drop schema s1;
+drop schema h9f0557_s1;
 go
-drop user u1;
+drop user h9f0557_u1;
 go
 
 use master
 go
-drop database db1
+drop database h9f0557_db1
 go
 
 -- tsql
 -- Using Collation BBF_Unicode_CP1_CI_AI
-create database db1 collate BBF_Unicode_CP1_CI_AI;
+create database h9f0557_db1 collate BBF_Unicode_CP1_CI_AI;
 go
-use db1
+use h9f0557_db1
 go
-create user u1 for login l1;
+create user h9f0557_u1 for login h9f0557_l1;
 go
 
 -- create objects in db1 database
-create schema s1;
+create schema h9f0557_s1;
 go
-create table s1.t1(a int);
+create table h9f0557_s1.h9f0557_t1(a int);
 go
-create view s1.v1 as select 2;
+create view h9f0557_s1.h9f0557_v1 as select 2;
 go
-create proc s1.p1 as select 1;
+create proc h9f0557_s1.h9f0557_p1 as select 1;
 go
-create function s1.f1() returns int begin declare @a int; set @a = 1; return @a; end 
+create function h9f0557_s1.h9f0557_f1() returns int begin declare @a int; set @a = 1; return @a; end 
 go
 
--- tsql user=l1 password=123
+-- tsql user=h9f0557_l1 password=123
 -- try to access the objects which belong to db1
 use master
 go
@@ -4696,43 +4696,43 @@ select current_user;
 go
 ~~START~~
 varchar
-u1
+h9f0557_u1
 ~~END~~
 
-select * from db1.s1.t1;
+select * from h9f0557_db1.h9f0557_s1.h9f0557_t1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-select * from db1.s1.v1;
+select * from h9f0557_db1.h9f0557_s1.h9f0557_v1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for view v1)~~
+~~ERROR (Message: permission denied for view h9f0557_v1)~~
 
-exec db1.s1.p1;
+exec h9f0557_db1.h9f0557_s1.h9f0557_p1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for procedure p1)~~
+~~ERROR (Message: permission denied for procedure h9f0557_p1)~~
 
-select * from db1.s1.f1();
+select * from h9f0557_db1.h9f0557_s1.h9f0557_f1();
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for function f1)~~
+~~ERROR (Message: permission denied for function h9f0557_f1)~~
 
 
 -- tsql
-use db1
+use h9f0557_db1
 go
-grant select on schema::s1 to u1;
+grant select on schema::h9f0557_s1 to h9f0557_u1;
 go
-grant execute on schema::s1 to u1;
+grant execute on schema::h9f0557_s1 to h9f0557_u1;
 go
 
--- tsql user=l1 password=123
+-- tsql user=h9f0557_l1 password=123
 -- try to access the objects which belong to db1
 use master
 go
@@ -4740,30 +4740,30 @@ select current_user;
 go
 ~~START~~
 varchar
-u1
+h9f0557_u1
 ~~END~~
 
-select * from db1.s1.t1;
+select * from h9f0557_db1.h9f0557_s1.h9f0557_t1;
 go
 ~~START~~
 int
 ~~END~~
 
-select * from db1.s1.v1;
+select * from h9f0557_db1.h9f0557_s1.h9f0557_v1;
 go
 ~~START~~
 int
 2
 ~~END~~
 
-exec db1.s1.p1;
+exec h9f0557_db1.h9f0557_s1.h9f0557_p1;
 go
 ~~START~~
 int
 1
 ~~END~~
 
-select db1.s1.f1();
+select h9f0557_db1.h9f0557_s1.h9f0557_f1();
 go
 ~~START~~
 int
@@ -4772,12 +4772,12 @@ int
 
 
 -- tsql
-revoke select on schema::s1 to u1;
+revoke select on schema::h9f0557_s1 to h9f0557_u1;
 go
-revoke execute on schema::s1 to u1;
+revoke execute on schema::h9f0557_s1 to h9f0557_u1;
 go
 
--- tsql user=l1 password=123
+-- tsql user=h9f0557_l1 password=123
 -- try to access the objects which belong to db1
 use master
 go
@@ -4785,88 +4785,88 @@ select current_user;
 go
 ~~START~~
 varchar
-u1
+h9f0557_u1
 ~~END~~
 
-select * from db1.s1.t1;
+select * from h9f0557_db1.h9f0557_s1.h9f0557_t1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
-select * from db1.s1.v1;
+select * from h9f0557_db1.h9f0557_s1.h9f0557_v1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for view v1)~~
+~~ERROR (Message: permission denied for view h9f0557_v1)~~
 
-exec db1.s1.p1;
+exec h9f0557_db1.h9f0557_s1.h9f0557_p1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for procedure p1)~~
+~~ERROR (Message: permission denied for procedure h9f0557_p1)~~
 
-select * from db1.s1.f1();
+select * from h9f0557_db1.h9f0557_s1.h9f0557_f1();
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for function f1)~~
+~~ERROR (Message: permission denied for function h9f0557_f1)~~
 
 
 -- tsql
 -- drop objects
-use db1
+use h9f0557_db1
 go
-drop table s1.t1;
+drop table h9f0557_s1.h9f0557_t1;
 go
-drop view s1.v1
+drop view h9f0557_s1.h9f0557_v1
 go
-drop procedure s1.p1
+drop procedure h9f0557_s1.h9f0557_p1
 go
-drop function s1.f1
+drop function h9f0557_s1.h9f0557_f1
 go
-drop schema s1;
+drop schema h9f0557_s1;
 go
-drop user u1;
+drop user h9f0557_u1;
 go
 
 use master
 go
-drop database db1
+drop database h9f0557_db1
 go
-drop trigger s1.tr1;
+drop trigger h9f0557_s1.h9f0557_tr1;
 go
-drop trigger s1.tr2;
+drop trigger h9f0557_s1.h9f0557_tr2;
 go
-drop sequence s1.sq1;
+drop sequence h9f0557_s1.h9f0557_sq1;
 go
-drop table s1.t1;
+drop table h9f0557_s1.h9f0557_t1;
 go
-drop table s1.t2;
+drop table h9f0557_s1.h9f0557_t2;
 go
-drop view s1.v1;
+drop view h9f0557_s1.h9f0557_v1;
 go
-drop view s1.v2;
+drop view h9f0557_s1.h9f0557_v2;
 go
-drop procedure s1.p1;
+drop procedure h9f0557_s1.h9f0557_p1;
 go
-drop procedure s1.p2;
+drop procedure h9f0557_s1.h9f0557_p2;
 go
-drop function s1.f1;
+drop function h9f0557_s1.h9f0557_f1;
 go
-drop function s1.f2;
+drop function h9f0557_s1.h9f0557_f2;
 go
-drop schema s1;
+drop schema h9f0557_s1;
 go
-drop user u1;
+drop user h9f0557_u1;
 go
-drop user u2;
+drop user h9f0557_u2;
 go
 
 -- psql
 -- Need to terminate active session before cleaning up the login
 SELECT pg_terminate_backend(pid) FROM pg_stat_get_activity(NULL)
-WHERE sys.suser_name(usesysid) = 'l1' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
+WHERE sys.suser_name(usesysid) = 'h9f0557_l1' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
 go
 ~~START~~
 bool
@@ -4885,7 +4885,7 @@ void
 
 -- Need to terminate active session before cleaning up the login
 SELECT pg_terminate_backend(pid) FROM pg_stat_get_activity(NULL)
-WHERE sys.suser_name(usesysid) = 'l2' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
+WHERE sys.suser_name(usesysid) = 'h9f0557_l2' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
 go
 ~~START~~
 bool
@@ -4903,122 +4903,122 @@ void
 
 
 -- tsql
-drop login l1;
+drop login h9f0557_l1;
 go
 
-drop login l2;
+drop login h9f0557_l2;
 go
 
 -- tsql
 -- Test group 17 [nested tests]
 -- create objects
-create schema s1;
+create schema h9f0557_s1;
 go
-create schema s2;
+create schema h9f0557_s2;
 go
-create login l3 with password = '123'
+create login h9f0557_l3 with password = '123'
 go
-create user u3 for login l3
+create user h9f0557_u3 for login h9f0557_l3
 go
 create login l4 with password = '123'
 go
 create user u4 for login l4
 go
-create table s1.t1(a int);
+create table h9f0557_s1.h9f0557_t1(a int);
 go
-create view s2.v1 as select a from s1.t1; -- table inside a view
+create view h9f0557_s2.h9f0557_v1 as select a from h9f0557_s1.h9f0557_t1; -- table inside a view
 go
-create proc s2.p1 as select a from s1.t1; -- table inside a proc
+create proc h9f0557_s2.h9f0557_p1 as select a from h9f0557_s1.h9f0557_t1; -- table inside a proc
 go
-create function s2.f1() returns table as return (select * from s1.t1); -- table inside a function
+create function h9f0557_s2.h9f0557_f1() returns table as return (select * from h9f0557_s1.h9f0557_t1); -- table inside a function
 go
-create proc s1.p1 as select * from s2.v1; -- view inside a proc
+create proc h9f0557_s1.h9f0557_p1 as select * from h9f0557_s2.h9f0557_v1; -- view inside a proc
 go
-create function s1.f1() returns table as return (select * from s2.v1); -- view inside a function
+create function h9f0557_s1.h9f0557_f1() returns table as return (select * from h9f0557_s2.h9f0557_v1); -- view inside a function
 go
 -- calling a user defined stored proc inside a view is not allowed
 -- calling a user defined stored proc inside a function is not allowed
-create view s2.v2 as select * from s1.f1(); -- function inside a view
+create view h9f0557_s2.h9f0557_v2 as select * from h9f0557_s1.h9f0557_f1(); -- function inside a view
 go
-create proc s2.p2 as select * from s1.f1(); -- function inside a proc
+create proc h9f0557_s2.h9f0557_p2 as select * from h9f0557_s1.h9f0557_f1(); -- function inside a proc
 go
-create view s1.v3 as select * from s2.v1; -- view inside a view
+create view h9f0557_s1.h9f0557_v3 as select * from h9f0557_s2.h9f0557_v1; -- view inside a view
 go
-create proc s2.p3 as begin exec s1.p1 end; -- procedure inside a procedure
+create proc h9f0557_s2.h9f0557_p3 as begin exec h9f0557_s1.h9f0557_p1 end; -- procedure inside a procedure
 go
-create function s1.f2() returns int as begin declare @a int set @a = 1 return @a end
+create function h9f0557_s1.h9f0557_f2() returns int as begin declare @a int set @a = 1 return @a end
 go
-create function s2.f2() returns int as begin declare @a int set @a = (select s1.f2()) return @a end -- function inside a function
+create function h9f0557_s2.h9f0557_f2() returns int as begin declare @a int set @a = (select h9f0557_s1.h9f0557_f2()) return @a end -- function inside a function
 go
 
--- tsql user=l3 password=123
+-- tsql user=h9f0557_l3 password=123
 -- [u3 and u4 have no privilege]
 select current_user;
 go
 ~~START~~
 varchar
-u3
+h9f0557_u3
 ~~END~~
 
-select * from s2.v1
+select * from h9f0557_s2.h9f0557_v1
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for view v1)~~
+~~ERROR (Message: permission denied for view h9f0557_v1)~~
 
-select * from s2.v2
+select * from h9f0557_s2.h9f0557_v2
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for view v2)~~
+~~ERROR (Message: permission denied for view h9f0557_v2)~~
 
-select * from s1.v3
+select * from h9f0557_s1.h9f0557_v3
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for view v3)~~
+~~ERROR (Message: permission denied for view h9f0557_v3)~~
 
-exec s2.p3;
+exec h9f0557_s2.h9f0557_p3;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for procedure p3)~~
+~~ERROR (Message: permission denied for procedure h9f0557_p3)~~
 
-exec s1.p1;
+exec h9f0557_s1.h9f0557_p1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for procedure p1)~~
+~~ERROR (Message: permission denied for procedure h9f0557_p1)~~
 
-exec s2.p1;
+exec h9f0557_s2.h9f0557_p1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for procedure p1)~~
+~~ERROR (Message: permission denied for procedure h9f0557_p1)~~
 
-exec s2.p2;
+exec h9f0557_s2.h9f0557_p2;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for procedure p2)~~
+~~ERROR (Message: permission denied for procedure h9f0557_p2)~~
 
-select s1.f1();
+select h9f0557_s1.h9f0557_f1();
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for function f1)~~
+~~ERROR (Message: permission denied for function h9f0557_f1)~~
 
-select s2.f1();
+select h9f0557_s2.h9f0557_f1();
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for function f1)~~
+~~ERROR (Message: permission denied for function h9f0557_f1)~~
 
-select s2.f2();
+select h9f0557_s2.h9f0557_f2();
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for function f2)~~
+~~ERROR (Message: permission denied for function h9f0557_f2)~~
 
 
 -- tsql user=l4 password=123
@@ -5029,265 +5029,265 @@ varchar
 u4
 ~~END~~
 
-select * from s2.v1
+select * from h9f0557_s2.h9f0557_v1
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for view v1)~~
+~~ERROR (Message: permission denied for view h9f0557_v1)~~
 
-select * from s2.v2
+select * from h9f0557_s2.h9f0557_v2
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for view v2)~~
+~~ERROR (Message: permission denied for view h9f0557_v2)~~
 
-select * from s1.v3
+select * from h9f0557_s1.h9f0557_v3
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for view v3)~~
+~~ERROR (Message: permission denied for view h9f0557_v3)~~
 
-exec s2.p3;
+exec h9f0557_s2.h9f0557_p3;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for procedure p3)~~
+~~ERROR (Message: permission denied for procedure h9f0557_p3)~~
 
-exec s1.p1;
+exec h9f0557_s1.h9f0557_p1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for procedure p1)~~
+~~ERROR (Message: permission denied for procedure h9f0557_p1)~~
 
-exec s2.p1;
+exec h9f0557_s2.h9f0557_p1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for procedure p1)~~
+~~ERROR (Message: permission denied for procedure h9f0557_p1)~~
 
-exec s2.p2;
+exec h9f0557_s2.h9f0557_p2;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for procedure p2)~~
+~~ERROR (Message: permission denied for procedure h9f0557_p2)~~
 
-select s1.f1();
+select h9f0557_s1.h9f0557_f1();
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for function f1)~~
+~~ERROR (Message: permission denied for function h9f0557_f1)~~
 
-select s2.f1();
+select h9f0557_s2.h9f0557_f1();
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for function f1)~~
+~~ERROR (Message: permission denied for function h9f0557_f1)~~
 
-select s2.f2();
+select h9f0557_s2.h9f0557_f2();
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for function f2)~~
+~~ERROR (Message: permission denied for function h9f0557_f2)~~
 
 
 -- tsql
-grant select on schema::s1 to u3;
+grant select on schema::h9f0557_s1 to h9f0557_u3;
 go
-grant execute on schema::s1 to u3;
+grant execute on schema::h9f0557_s1 to h9f0557_u3;
 go
 
--- tsql user=l3 password=123
+-- tsql user=h9f0557_l3 password=123
 -- u3 has select and execute privilege on s1
-select * from s2.v1
+select * from h9f0557_s2.h9f0557_v1
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for view v1)~~
+~~ERROR (Message: permission denied for view h9f0557_v1)~~
 
-select * from s2.v2
+select * from h9f0557_s2.h9f0557_v2
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for view v2)~~
+~~ERROR (Message: permission denied for view h9f0557_v2)~~
 
-select * from s1.v3
+select * from h9f0557_s1.h9f0557_v3
 go
 ~~START~~
 int
 ~~END~~
 
-exec s2.p3;
+exec h9f0557_s2.h9f0557_p3;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for procedure p3)~~
+~~ERROR (Message: permission denied for procedure h9f0557_p3)~~
 
-exec s1.p1;
+exec h9f0557_s1.h9f0557_p1;
 go
 ~~START~~
 int
 ~~END~~
 
-exec s2.p1;
+exec h9f0557_s2.h9f0557_p1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for procedure p1)~~
+~~ERROR (Message: permission denied for procedure h9f0557_p1)~~
 
-exec s2.p2;
+exec h9f0557_s2.h9f0557_p2;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for procedure p2)~~
+~~ERROR (Message: permission denied for procedure h9f0557_p2)~~
 
-select s1.f1();
+select h9f0557_s1.h9f0557_f1();
 go
 ~~START~~
 int
 ~~END~~
 
-select s2.f1();
+select h9f0557_s2.h9f0557_f1();
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for function f1)~~
+~~ERROR (Message: permission denied for function h9f0557_f1)~~
 
-select s2.f2();
+select h9f0557_s2.h9f0557_f2();
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for function f2)~~
+~~ERROR (Message: permission denied for function h9f0557_f2)~~
 
 
 -- tsql user=l4 password=123
-select * from s2.v1
+select * from h9f0557_s2.h9f0557_v1
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for view v1)~~
+~~ERROR (Message: permission denied for view h9f0557_v1)~~
 
-select * from s2.v2
+select * from h9f0557_s2.h9f0557_v2
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for view v2)~~
+~~ERROR (Message: permission denied for view h9f0557_v2)~~
 
-select * from s1.v3
+select * from h9f0557_s1.h9f0557_v3
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for view v3)~~
+~~ERROR (Message: permission denied for view h9f0557_v3)~~
 
-exec s2.p3;
+exec h9f0557_s2.h9f0557_p3;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for procedure p3)~~
+~~ERROR (Message: permission denied for procedure h9f0557_p3)~~
 
-exec s1.p1;
+exec h9f0557_s1.h9f0557_p1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for procedure p1)~~
+~~ERROR (Message: permission denied for procedure h9f0557_p1)~~
 
-exec s2.p1;
+exec h9f0557_s2.h9f0557_p1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for procedure p1)~~
+~~ERROR (Message: permission denied for procedure h9f0557_p1)~~
 
-exec s2.p2;
+exec h9f0557_s2.h9f0557_p2;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for procedure p2)~~
+~~ERROR (Message: permission denied for procedure h9f0557_p2)~~
 
-select s1.f1();
+select h9f0557_s1.h9f0557_f1();
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for function f1)~~
+~~ERROR (Message: permission denied for function h9f0557_f1)~~
 
-select s2.f1();
+select h9f0557_s2.h9f0557_f1();
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for function f1)~~
+~~ERROR (Message: permission denied for function h9f0557_f1)~~
 
-select s2.f2();
+select h9f0557_s2.h9f0557_f2();
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for function f2)~~
+~~ERROR (Message: permission denied for function h9f0557_f2)~~
 
 
 -- tsql
-revoke select on schema::s1 to u3;
+revoke select on schema::h9f0557_s1 to h9f0557_u3;
 go
-revoke execute on schema::s1 to u3;
+revoke execute on schema::h9f0557_s1 to h9f0557_u3;
 go
-grant select on schema::s2 to u3;
+grant select on schema::h9f0557_s2 to h9f0557_u3;
 go
-grant execute on schema::s2 to u3;
+grant execute on schema::h9f0557_s2 to h9f0557_u3;
 go
 
--- tsql user=l3 password=123
+-- tsql user=h9f0557_l3 password=123
 -- u3 has select and execute privilege on s2
-select * from s2.v1
+select * from h9f0557_s2.h9f0557_v1
 go
 ~~START~~
 int
 ~~END~~
 
-select * from s2.v2
+select * from h9f0557_s2.h9f0557_v2
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for function f1)~~
+~~ERROR (Message: permission denied for function h9f0557_f1)~~
 
-select * from s1.v3
+select * from h9f0557_s1.h9f0557_v3
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for view v3)~~
+~~ERROR (Message: permission denied for view h9f0557_v3)~~
 
-exec s2.p3;
+exec h9f0557_s2.h9f0557_p3;
 go
 ~~START~~
 int
 ~~END~~
 
-exec s1.p1;
+exec h9f0557_s1.h9f0557_p1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for procedure p1)~~
+~~ERROR (Message: permission denied for procedure h9f0557_p1)~~
 
-exec s2.p1;
+exec h9f0557_s2.h9f0557_p1;
 go
 ~~START~~
 int
 ~~END~~
 
-exec s2.p2;
+exec h9f0557_s2.h9f0557_p2;
 go
 ~~START~~
 int
 ~~END~~
 
-select s1.f1();
+select h9f0557_s1.h9f0557_f1();
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for function f1)~~
+~~ERROR (Message: permission denied for function h9f0557_f1)~~
 
-select s2.f1();
+select h9f0557_s2.h9f0557_f1();
 go
 ~~START~~
 int
 ~~END~~
 
-select s2.f2();
+select h9f0557_s2.h9f0557_f2();
 go
 ~~START~~
 int
@@ -5296,71 +5296,71 @@ int
 
 
 -- tsql user=l4 password=123
-select * from s2.v1
+select * from h9f0557_s2.h9f0557_v1
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for view v1)~~
+~~ERROR (Message: permission denied for view h9f0557_v1)~~
 
-select * from s2.v2
+select * from h9f0557_s2.h9f0557_v2
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for view v2)~~
+~~ERROR (Message: permission denied for view h9f0557_v2)~~
 
-select * from s1.v3
+select * from h9f0557_s1.h9f0557_v3
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for view v3)~~
+~~ERROR (Message: permission denied for view h9f0557_v3)~~
 
-exec s2.p3;
+exec h9f0557_s2.h9f0557_p3;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for procedure p3)~~
+~~ERROR (Message: permission denied for procedure h9f0557_p3)~~
 
-exec s1.p1;
+exec h9f0557_s1.h9f0557_p1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for procedure p1)~~
+~~ERROR (Message: permission denied for procedure h9f0557_p1)~~
 
-exec s2.p1;
+exec h9f0557_s2.h9f0557_p1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for procedure p1)~~
+~~ERROR (Message: permission denied for procedure h9f0557_p1)~~
 
-exec s2.p2;
+exec h9f0557_s2.h9f0557_p2;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for procedure p2)~~
+~~ERROR (Message: permission denied for procedure h9f0557_p2)~~
 
-select s1.f1();
+select h9f0557_s1.h9f0557_f1();
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for function f1)~~
+~~ERROR (Message: permission denied for function h9f0557_f1)~~
 
-select s2.f1();
+select h9f0557_s2.h9f0557_f1();
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for function f1)~~
+~~ERROR (Message: permission denied for function h9f0557_f1)~~
 
-select s2.f2();
+select h9f0557_s2.h9f0557_f2();
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for function f2)~~
+~~ERROR (Message: permission denied for function h9f0557_f2)~~
 
 
 -- tsql
-grant select on schema::s1 to u3;
+grant select on schema::h9f0557_s1 to h9f0557_u3;
 go
-grant execute on schema::s1 to u3;
+grant execute on schema::h9f0557_s1 to h9f0557_u3;
 go
 -- check for inconsistent metadata
 select COUNT(*) FROM sys.babelfish_inconsistent_metadata();
@@ -5371,63 +5371,63 @@ int
 ~~END~~
 
 
--- tsql user=l3 password=123
+-- tsql user=h9f0557_l3 password=123
 -- u3 has select and execute privilege on s1 and s2
-select * from s2.v1
+select * from h9f0557_s2.h9f0557_v1
 go
 ~~START~~
 int
 ~~END~~
 
-select * from s2.v2
+select * from h9f0557_s2.h9f0557_v2
 go
 ~~START~~
 int
 ~~END~~
 
-select * from s1.v3
+select * from h9f0557_s1.h9f0557_v3
 go
 ~~START~~
 int
 ~~END~~
 
-exec s2.p3;
+exec h9f0557_s2.h9f0557_p3;
 go
 ~~START~~
 int
 ~~END~~
 
-exec s1.p1;
+exec h9f0557_s1.h9f0557_p1;
 go
 ~~START~~
 int
 ~~END~~
 
-exec s2.p1;
+exec h9f0557_s2.h9f0557_p1;
 go
 ~~START~~
 int
 ~~END~~
 
-exec s2.p2;
+exec h9f0557_s2.h9f0557_p2;
 go
 ~~START~~
 int
 ~~END~~
 
-select s1.f1();
+select h9f0557_s1.h9f0557_f1();
 go
 ~~START~~
 int
 ~~END~~
 
-select s2.f1();
+select h9f0557_s2.h9f0557_f1();
 go
 ~~START~~
 int
 ~~END~~
 
-select s2.f2();
+select h9f0557_s2.h9f0557_f2();
 go
 ~~START~~
 int
@@ -5436,145 +5436,145 @@ int
 
 
 -- tsql user=l4 password=123
-select * from s2.v1
+select * from h9f0557_s2.h9f0557_v1
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for view v1)~~
+~~ERROR (Message: permission denied for view h9f0557_v1)~~
 
-select * from s2.v2
+select * from h9f0557_s2.h9f0557_v2
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for view v2)~~
+~~ERROR (Message: permission denied for view h9f0557_v2)~~
 
-select * from s1.v3
+select * from h9f0557_s1.h9f0557_v3
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for view v3)~~
+~~ERROR (Message: permission denied for view h9f0557_v3)~~
 
-exec s2.p3;
+exec h9f0557_s2.h9f0557_p3;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for procedure p3)~~
+~~ERROR (Message: permission denied for procedure h9f0557_p3)~~
 
-exec s1.p1;
+exec h9f0557_s1.h9f0557_p1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for procedure p1)~~
+~~ERROR (Message: permission denied for procedure h9f0557_p1)~~
 
-exec s2.p1;
+exec h9f0557_s2.h9f0557_p1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for procedure p1)~~
+~~ERROR (Message: permission denied for procedure h9f0557_p1)~~
 
-exec s2.p2;
+exec h9f0557_s2.h9f0557_p2;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for procedure p2)~~
+~~ERROR (Message: permission denied for procedure h9f0557_p2)~~
 
-select s1.f1();
+select h9f0557_s1.h9f0557_f1();
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for function f1)~~
+~~ERROR (Message: permission denied for function h9f0557_f1)~~
 
-select s2.f1();
+select h9f0557_s2.h9f0557_f1();
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for function f1)~~
+~~ERROR (Message: permission denied for function h9f0557_f1)~~
 
-select s2.f2();
+select h9f0557_s2.h9f0557_f2();
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for function f2)~~
+~~ERROR (Message: permission denied for function h9f0557_f2)~~
 
 
 -- tsql
-revoke select on schema::s2 to u3;
+revoke select on schema::h9f0557_s2 to h9f0557_u3;
 go
-revoke execute on schema::s2 to u3;
+revoke execute on schema::h9f0557_s2 to h9f0557_u3;
 go
-revoke select on schema::s1 to u3;
+revoke select on schema::h9f0557_s1 to h9f0557_u3;
 go
-revoke execute on schema::s1 to u3;
+revoke execute on schema::h9f0557_s1 to h9f0557_u3;
 go
 
--- tsql user=l3 password=123
+-- tsql user=h9f0557_l3 password=123
 -- [u3 and u4 have no privilege]
 select current_user;
 go
 ~~START~~
 varchar
-u3
+h9f0557_u3
 ~~END~~
 
-select * from s2.v1
+select * from h9f0557_s2.h9f0557_v1
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for view v1)~~
+~~ERROR (Message: permission denied for view h9f0557_v1)~~
 
-select * from s2.v2
+select * from h9f0557_s2.h9f0557_v2
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for view v2)~~
+~~ERROR (Message: permission denied for view h9f0557_v2)~~
 
-select * from s1.v3
+select * from h9f0557_s1.h9f0557_v3
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for view v3)~~
+~~ERROR (Message: permission denied for view h9f0557_v3)~~
 
-exec s2.p3;
+exec h9f0557_s2.h9f0557_p3;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for procedure p3)~~
+~~ERROR (Message: permission denied for procedure h9f0557_p3)~~
 
-exec s1.p1;
+exec h9f0557_s1.h9f0557_p1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for procedure p1)~~
+~~ERROR (Message: permission denied for procedure h9f0557_p1)~~
 
-exec s2.p1;
+exec h9f0557_s2.h9f0557_p1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for procedure p1)~~
+~~ERROR (Message: permission denied for procedure h9f0557_p1)~~
 
-exec s2.p2;
+exec h9f0557_s2.h9f0557_p2;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for procedure p2)~~
+~~ERROR (Message: permission denied for procedure h9f0557_p2)~~
 
-select s1.f1();
+select h9f0557_s1.h9f0557_f1();
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for function f1)~~
+~~ERROR (Message: permission denied for function h9f0557_f1)~~
 
-select s2.f1();
+select h9f0557_s2.h9f0557_f1();
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for function f1)~~
+~~ERROR (Message: permission denied for function h9f0557_f1)~~
 
-select s2.f2();
+select h9f0557_s2.h9f0557_f2();
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for function f2)~~
+~~ERROR (Message: permission denied for function h9f0557_f2)~~
 
 
 -- tsql user=l4 password=123
@@ -5585,100 +5585,100 @@ varchar
 u4
 ~~END~~
 
-select * from s2.v1
+select * from h9f0557_s2.h9f0557_v1
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for view v1)~~
+~~ERROR (Message: permission denied for view h9f0557_v1)~~
 
-select * from s2.v2
+select * from h9f0557_s2.h9f0557_v2
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for view v2)~~
+~~ERROR (Message: permission denied for view h9f0557_v2)~~
 
-select * from s1.v3
+select * from h9f0557_s1.h9f0557_v3
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for view v3)~~
+~~ERROR (Message: permission denied for view h9f0557_v3)~~
 
-exec s2.p3;
+exec h9f0557_s2.h9f0557_p3;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for procedure p3)~~
+~~ERROR (Message: permission denied for procedure h9f0557_p3)~~
 
-exec s1.p1;
+exec h9f0557_s1.h9f0557_p1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for procedure p1)~~
+~~ERROR (Message: permission denied for procedure h9f0557_p1)~~
 
-exec s2.p1;
+exec h9f0557_s2.h9f0557_p1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for procedure p1)~~
+~~ERROR (Message: permission denied for procedure h9f0557_p1)~~
 
-exec s2.p2;
+exec h9f0557_s2.h9f0557_p2;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for procedure p2)~~
+~~ERROR (Message: permission denied for procedure h9f0557_p2)~~
 
-select s1.f1();
+select h9f0557_s1.h9f0557_f1();
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for function f1)~~
+~~ERROR (Message: permission denied for function h9f0557_f1)~~
 
-select s2.f1();
+select h9f0557_s2.h9f0557_f1();
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for function f1)~~
+~~ERROR (Message: permission denied for function h9f0557_f1)~~
 
-select s2.f2();
+select h9f0557_s2.h9f0557_f2();
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for function f2)~~
+~~ERROR (Message: permission denied for function h9f0557_f2)~~
 
 
 -- tsql
 -- drop objects
 use master
 go
-drop view s1.v3;
+drop view h9f0557_s1.h9f0557_v3;
 go
-drop view s2.v1;
+drop view h9f0557_s2.h9f0557_v1;
 go
-drop procedure s1.p1;
+drop procedure h9f0557_s1.h9f0557_p1;
 go
-drop procedure s2.p1;
+drop procedure h9f0557_s2.h9f0557_p1;
 go
-drop view s2.v2;
+drop view h9f0557_s2.h9f0557_v2;
 go
-drop table s1.t1;
+drop table h9f0557_s1.h9f0557_t1;
 go
-drop function s1.f1;
+drop function h9f0557_s1.h9f0557_f1;
 go
-drop function s2.f1;
+drop function h9f0557_s2.h9f0557_f1;
 go
-drop function s1.f2;
+drop function h9f0557_s1.h9f0557_f2;
 go
-drop function s2.f2;
+drop function h9f0557_s2.h9f0557_f2;
 go
-drop procedure s2.p2;
+drop procedure h9f0557_s2.h9f0557_p2;
 go
-drop procedure s2.p3;
+drop procedure h9f0557_s2.h9f0557_p3;
 go
-drop schema s1;
+drop schema h9f0557_s1;
 go
-drop schema s2;
+drop schema h9f0557_s2;
 go
-drop user u3;
+drop user h9f0557_u3;
 go
 drop user u4;
 go
@@ -5686,7 +5686,7 @@ go
 -- psql
 -- Need to terminate active session before cleaning up the login
 SELECT pg_terminate_backend(pid) FROM pg_stat_get_activity(NULL)
-WHERE sys.suser_name(usesysid) = 'l3' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
+WHERE sys.suser_name(usesysid) = 'h9f0557_l3' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
 go
 ~~START~~
 bool
@@ -5723,7 +5723,7 @@ void
 
 
 -- tsql
-drop login l3;
+drop login h9f0557_l3;
 go
 
 drop login l4;
@@ -5739,9 +5739,9 @@ alter role sysadmin add member l5;
 go
 
 -- tsql user=l5 password=123
-create database db1
+create database h9f0557_db1
 go
-use db1
+use h9f0557_db1
 go
 select current_user
 go
@@ -5750,9 +5750,9 @@ varchar
 dbo
 ~~END~~
 
-create schema s1;
+create schema h9f0557_s1;
 go
-create table s1.t1(a int);
+create table h9f0557_s1.h9f0557_t1(a int);
 go
 use master
 go
@@ -5762,7 +5762,7 @@ alter role sysadmin drop member l5;
 go
 
 -- tsql user=l5 password=123
-use db1
+use h9f0557_db1
 go
 select current_user
 go
@@ -5771,21 +5771,21 @@ varchar
 dbo
 ~~END~~
 
-grant select on schema::s1 to guest;
+grant select on schema::h9f0557_s1 to guest;
 go
 use master
 go
 
 -- tsql user=l6 password=123
-use db1
+use h9f0557_db1
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: The server principal "l6" is not able to access the database "db1" under the current security context)~~
+~~ERROR (Message: The server principal "l6" is not able to access the database "h9f0557_db1" under the current security context)~~
 
 
 -- tsql user=l5 password=123
-use db1
+use h9f0557_db1
 go
 select current_user
 go
@@ -5801,9 +5801,9 @@ go
 
 -- tsql user=l6 password=123
 -- connect permission on database, select permission on schema
-use db1
+use h9f0557_db1
 go
-select * from s1.t1;
+select * from h9f0557_s1.h9f0557_t1;
 go
 ~~START~~
 int
@@ -5813,7 +5813,7 @@ use master
 go
 
 -- tsql user=l5 password=123
-use db1
+use h9f0557_db1
 go
 select current_user
 go
@@ -5822,26 +5822,26 @@ varchar
 dbo
 ~~END~~
 
-revoke select on schema::s1 from guest
+revoke select on schema::h9f0557_s1 from guest
 go
 use master
 go
 
 -- tsql user=l6 password=123
 -- only connect permission on database
-use db1
+use h9f0557_db1
 go
-select * from s1.t1;
+select * from h9f0557_s1.h9f0557_t1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
 use master
 go
 
 -- tsql user=l5 password=123
-use db1
+use h9f0557_db1
 go
 select current_user
 go
@@ -5856,11 +5856,11 @@ use master
 go
 
 -- tsql user=l5 password=123
-use db1
+use h9f0557_db1
 go
-drop table s1.t1;
+drop table h9f0557_s1.h9f0557_t1;
 go
-drop schema s1;
+drop schema h9f0557_s1;
 go
 use master
 go
@@ -5868,16 +5868,16 @@ go
 -- tsql
 use master
 go
-drop database db1
+drop database h9f0557_db1
 go
 alter role sysadmin add member l5;
 go
 
 -- tsql user=l5 password=123
 -- Using Collation BBF_Unicode_CP1_CI_AI
-create database db1 collate BBF_Unicode_CP1_CI_AI
+create database h9f0557_db1 collate BBF_Unicode_CP1_CI_AI
 go
-use db1
+use h9f0557_db1
 go
 select current_user
 go
@@ -5886,9 +5886,9 @@ varchar
 dbo
 ~~END~~
 
-create schema s1;
+create schema h9f0557_s1;
 go
-create table s1.t1(a int);
+create table h9f0557_s1.h9f0557_t1(a int);
 go
 use master
 go
@@ -5898,7 +5898,7 @@ alter role sysadmin drop member l5;
 go
 
 -- tsql user=l5 password=123
-use db1
+use h9f0557_db1
 go
 select current_user
 go
@@ -5907,21 +5907,21 @@ varchar
 dbo
 ~~END~~
 
-grant select on schema::s1 to guest;
+grant select on schema::h9f0557_s1 to guest;
 go
 use master
 go
 
 -- tsql user=l6 password=123
-use db1
+use h9f0557_db1
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: The server principal "l6" is not able to access the database "db1" under the current security context)~~
+~~ERROR (Message: The server principal "l6" is not able to access the database "h9f0557_db1" under the current security context)~~
 
 
 -- tsql user=l5 password=123
-use db1
+use h9f0557_db1
 go
 select current_user
 go
@@ -5937,9 +5937,9 @@ go
 
 -- tsql user=l6 password=123
 -- connect permission on database, select permission on schema
-use db1
+use h9f0557_db1
 go
-select * from s1.t1;
+select * from h9f0557_s1.h9f0557_t1;
 go
 ~~START~~
 int
@@ -5949,7 +5949,7 @@ use master
 go
 
 -- tsql user=l5 password=123
-use db1
+use h9f0557_db1
 go
 select current_user
 go
@@ -5958,26 +5958,26 @@ varchar
 dbo
 ~~END~~
 
-revoke select on schema::s1 from guest
+revoke select on schema::h9f0557_s1 from guest
 go
 use master
 go
 
 -- tsql user=l6 password=123
 -- only connect permission on database
-use db1
+use h9f0557_db1
 go
-select * from s1.t1;
+select * from h9f0557_s1.h9f0557_t1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
 use master
 go
 
 -- tsql user=l5 password=123
-use db1
+use h9f0557_db1
 go
 select current_user
 go
@@ -5992,11 +5992,11 @@ use master
 go
 
 -- tsql user=l5 password=123
-use db1
+use h9f0557_db1
 go
-drop table s1.t1;
+drop table h9f0557_s1.h9f0557_t1;
 go
-drop schema s1;
+drop schema h9f0557_s1;
 go
 use master
 go
@@ -6004,7 +6004,7 @@ go
 -- tsql
 use master
 go
-drop database db1
+drop database h9f0557_db1
 go
 -- psql
 -- Need to terminate active session before cleaning up the login
@@ -6154,22 +6154,22 @@ GO
 
 -- tsql
 -- create database, login, users
-create database babel_5172_db
+create database h9f0557_babel_5172_db
 go
 
-use babel_5172_db
+use h9f0557_babel_5172_db
 go
 
-create login babel_5172_l1 with password = '123'
+create login h9f0557_babel_5172_l1 with password = '123'
 go
 
-create user babel_5172_u1 for login babel_5172_l1;
+create user babel_5172_u1 for login h9f0557_babel_5172_l1;
 go
 
-create login babel_5172_l2 with password = '123';
+create login h9f0557_babel_5172_l2 with password = '123';
 go
 
-create user babel_5172_u2 for login babel_5172_l2;
+create user babel_5172_u2 for login h9f0557_babel_5172_l2;
 go
 
 -- create schema with authorization
@@ -6177,44 +6177,44 @@ create schema babel_5172_s1 authorization babel_5172_u1
 go
 
 -- create objects with dbo user
-create table babel_5172_s1.t1(a int);
+create table babel_5172_s1.h9f0557_t1(a int);
 go
 
-create view babel_5172_s1.v1 as select 1;
+create view babel_5172_s1.h9f0557_v1 as select 1;
 go
 
-create proc babel_5172_s1.p1 as select 1;
+create proc babel_5172_s1.h9f0557_p1 as select 1;
 go
 
-create function babel_5172_s1.f1() returns int begin declare @a int; set @a = 1; return @a; end 
-go
-
-use master
-go
-
--- tsql user=babel_5172_l1 password=123
--- create objects with babel_5172_u1 user
-use babel_5172_db
-go
-
-create table babel_5172_s1.t2(a int);
-go
-
-create view babel_5172_s1.v2 as select 1;
-go
-
-create proc babel_5172_s1.p2 as select 1;
-go
-
-create function babel_5172_s1.f2() returns int begin declare @a int; set @a = 1; return @a; end 
+create function babel_5172_s1.h9f0557_f1() returns int begin declare @a int; set @a = 1; return @a; end 
 go
 
 use master
 go
 
--- tsql user=babel_5172_l1 password=123
+-- tsql user=h9f0557_babel_5172_l1 password=123
 -- create objects with babel_5172_u1 user
-use babel_5172_db
+use h9f0557_babel_5172_db
+go
+
+create table babel_5172_s1.h9f0557_t2(a int);
+go
+
+create view babel_5172_s1.h9f0557_v2 as select 1;
+go
+
+create proc babel_5172_s1.h9f0557_p2 as select 1;
+go
+
+create function babel_5172_s1.h9f0557_f2() returns int begin declare @a int; set @a = 1; return @a; end 
+go
+
+use master
+go
+
+-- tsql user=h9f0557_babel_5172_l1 password=123
+-- create objects with babel_5172_u1 user
+use h9f0557_babel_5172_db
 go
 
 -- grant select privilege on the schema with user babel_5172_u1
@@ -6224,27 +6224,19 @@ go
 use master;
 go
 
--- tsql user=babel_5172_l2 password=123
+-- tsql user=h9f0557_babel_5172_l2 password=123
 -- objects created by dbo should be accessible
-use babel_5172_db;
+use h9f0557_babel_5172_db;
 go
 
-select * from babel_5172_s1.t1;
+select * from babel_5172_s1.h9f0557_t1;
 go
 ~~START~~
 int
 ~~END~~
 
 
-select * from babel_5172_s1.v1;
-go
-~~START~~
-int
-1
-~~END~~
-
-
-exec babel_5172_s1.p1;
+select * from babel_5172_s1.h9f0557_v1;
 go
 ~~START~~
 int
@@ -6252,7 +6244,15 @@ int
 ~~END~~
 
 
-select babel_5172_s1.f1();
+exec babel_5172_s1.h9f0557_p1;
+go
+~~START~~
+int
+1
+~~END~~
+
+
+select babel_5172_s1.h9f0557_f1();
 go
 ~~START~~
 int
@@ -6261,22 +6261,14 @@ int
 
 
 -- objects created by babel_5172_u1 should be accessible
-select * from babel_5172_s1.t2;
+select * from babel_5172_s1.h9f0557_t2;
 go
 ~~START~~
 int
 ~~END~~
 
 
-select * from babel_5172_s1.v2;
-go
-~~START~~
-int
-1
-~~END~~
-
-
-exec babel_5172_s1.p2;
+select * from babel_5172_s1.h9f0557_v2;
 go
 ~~START~~
 int
@@ -6284,7 +6276,15 @@ int
 ~~END~~
 
 
-select babel_5172_s1.f2();
+exec babel_5172_s1.h9f0557_p2;
+go
+~~START~~
+int
+1
+~~END~~
+
+
+select babel_5172_s1.h9f0557_f2();
 go
 ~~START~~
 int
@@ -6297,16 +6297,16 @@ go
 
 -- tsql
 -- create new objects using dbo
-use babel_5172_db
+use h9f0557_babel_5172_db
 go
 
 create table babel_5172_s1.t3(a int);
 go
 
-create view babel_5172_s1.v3 as select 1;
+create view babel_5172_s1.h9f0557_v3 as select 1;
 go
 
-create proc babel_5172_s1.p3 as select 1;
+create proc babel_5172_s1.h9f0557_p3 as select 1;
 go
 
 create function babel_5172_s1.f3() returns int begin declare @a int; set @a = 1; return @a; end 
@@ -6315,9 +6315,9 @@ go
 use master
 go
 
--- tsql user=babel_5172_l1 password=123
+-- tsql user=h9f0557_babel_5172_l1 password=123
 -- create new objects using babel_5172_u1 user
-use babel_5172_db
+use h9f0557_babel_5172_db
 go
 
 create table babel_5172_s1.t4(a int);
@@ -6335,9 +6335,9 @@ go
 use master;
 go
 
--- tsql user=babel_5172_l2 password=123
+-- tsql user=h9f0557_babel_5172_l2 password=123
 -- new objects created by dbo should be accessible
-use babel_5172_db;
+use h9f0557_babel_5172_db;
 go
 
 select * from babel_5172_s1.t3;
@@ -6347,7 +6347,7 @@ int
 ~~END~~
 
 
-select * from babel_5172_s1.v3;
+select * from babel_5172_s1.h9f0557_v3;
 go
 ~~START~~
 int
@@ -6355,7 +6355,7 @@ int
 ~~END~~
 
 
-exec babel_5172_s1.p3;
+exec babel_5172_s1.h9f0557_p3;
 go
 ~~START~~
 int
@@ -6406,9 +6406,9 @@ int
 use master
 go
 
--- tsql user=babel_5172_l1 password=123
+-- tsql user=h9f0557_babel_5172_l1 password=123
 -- revoke privilege from the schema
-use babel_5172_db;
+use h9f0557_babel_5172_db;
 go
 
 -- revoke select privilege on the schema with user babel_5172_u1
@@ -6418,65 +6418,65 @@ go
 use master;
 go
 
--- tsql user=babel_5172_l2 password=123
+-- tsql user=h9f0557_babel_5172_l2 password=123
 -- no objects should be accessible, since schema privilege is revoked
-use babel_5172_db;
+use h9f0557_babel_5172_db;
 go
 
-select * from babel_5172_s1.t1;
-go
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: permission denied for table t1)~~
-
-
-select * from babel_5172_s1.v1;
+select * from babel_5172_s1.h9f0557_t1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for view v1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
 
-exec babel_5172_s1.p1;
+select * from babel_5172_s1.h9f0557_v1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for procedure p1)~~
+~~ERROR (Message: permission denied for view h9f0557_v1)~~
 
 
-select babel_5172_s1.f1();
+exec babel_5172_s1.h9f0557_p1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for function f1)~~
+~~ERROR (Message: permission denied for procedure h9f0557_p1)~~
 
 
-select * from babel_5172_s1.t2;
+select babel_5172_s1.h9f0557_f1();
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t2)~~
+~~ERROR (Message: permission denied for function h9f0557_f1)~~
 
 
-select * from babel_5172_s1.v2;
+select * from babel_5172_s1.h9f0557_t2;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for view v2)~~
+~~ERROR (Message: permission denied for table h9f0557_t2)~~
 
 
-exec babel_5172_s1.p2;
+select * from babel_5172_s1.h9f0557_v2;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for procedure p2)~~
+~~ERROR (Message: permission denied for view h9f0557_v2)~~
 
 
-select babel_5172_s1.f2();
+exec babel_5172_s1.h9f0557_p2;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for function f2)~~
+~~ERROR (Message: permission denied for procedure h9f0557_p2)~~
+
+
+select babel_5172_s1.h9f0557_f2();
+go
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: permission denied for function h9f0557_f2)~~
 
 
 select * from babel_5172_s1.t3;
@@ -6486,18 +6486,18 @@ go
 ~~ERROR (Message: permission denied for table t3)~~
 
 
-select * from babel_5172_s1.v3;
+select * from babel_5172_s1.h9f0557_v3;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for view v3)~~
+~~ERROR (Message: permission denied for view h9f0557_v3)~~
 
 
-exec babel_5172_s1.p3;
+exec babel_5172_s1.h9f0557_p3;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for procedure p3)~~
+~~ERROR (Message: permission denied for procedure h9f0557_p3)~~
 
 
 select babel_5172_s1.f3();
@@ -6540,13 +6540,13 @@ go
 
 -- tsql
 -- drop objects
-use babel_5172_db
+use h9f0557_babel_5172_db
 go
 
-drop table babel_5172_s1.t1
+drop table babel_5172_s1.h9f0557_t1
 go
 
-drop table babel_5172_s1.t2
+drop table babel_5172_s1.h9f0557_t2
 go
 
 drop table babel_5172_s1.t3
@@ -6555,34 +6555,34 @@ go
 drop table babel_5172_s1.t4
 go
 
-drop view babel_5172_s1.v1
+drop view babel_5172_s1.h9f0557_v1
 go
 
-drop view babel_5172_s1.v2
+drop view babel_5172_s1.h9f0557_v2
 go
 
-drop view babel_5172_s1.v3
+drop view babel_5172_s1.h9f0557_v3
 go
 
 drop view babel_5172_s1.v4
 go
 
-drop procedure babel_5172_s1.p1
+drop procedure babel_5172_s1.h9f0557_p1
 go
 
-drop procedure babel_5172_s1.p2
+drop procedure babel_5172_s1.h9f0557_p2
 go
 
-drop procedure babel_5172_s1.p3
+drop procedure babel_5172_s1.h9f0557_p3
 go
 
 drop procedure babel_5172_s1.p4
 go
 
-drop function babel_5172_s1.f1
+drop function babel_5172_s1.h9f0557_f1
 go
 
-drop function babel_5172_s1.f2
+drop function babel_5172_s1.h9f0557_f2
 go
 
 drop function babel_5172_s1.f3
@@ -6606,7 +6606,7 @@ go
 -- psql
 -- Need to terminate active session before cleaning up the login
 SELECT pg_terminate_backend(pid) FROM pg_stat_get_activity(NULL)
-WHERE sys.suser_name(usesysid) = 'babel_5172_l1' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
+WHERE sys.suser_name(usesysid) = 'h9f0557_babel_5172_l1' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
 go
 ~~START~~
 bool
@@ -6625,7 +6625,7 @@ void
 
 -- Need to terminate active session before cleaning up the login
 SELECT pg_terminate_backend(pid) FROM pg_stat_get_activity(NULL)
-WHERE sys.suser_name(usesysid) = 'babel_5172_l2' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
+WHERE sys.suser_name(usesysid) = 'h9f0557_babel_5172_l2' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
 go
 ~~START~~
 bool
@@ -6643,45 +6643,45 @@ void
 
 
 -- tsql
-drop login babel_5172_l1;
+drop login h9f0557_babel_5172_l1;
 go
 
-drop login babel_5172_l2;
+drop login h9f0557_babel_5172_l2;
 go
 
-drop database babel_5172_db
+drop database h9f0557_babel_5172_db
 go
 
 -- check the catalog entry when the table name and proc name are same.
-create proc GRANT_SCHEMA_t1 as select 1;
+create proc h9f0557_GRANT_SCHEMA_t1 as select 1;
 go
-grant execute on GRANT_SCHEMA_t1 to guest;
+grant execute on h9f0557_GRANT_SCHEMA_t1 to guest;
 go
-create table GRANT_SCHEMA_t1(a int);
+create table h9f0557_GRANT_SCHEMA_t1(a int);
 go
-grant select on GRANT_SCHEMA_t1 to guest;
-go
-
--- psql
-select schema_name, object_name, permission, grantee, grantor from sys.babelfish_schema_permissions
-where object_name = 'GRANT_SCHEMA_t1' collate sys.database_default;
-go
-~~START~~
-"sys"."varchar"#!#"sys"."varchar"#!#int4#!#"sys"."varchar"#!#"sys"."varchar"
-dbo#!#grant_schema_t1#!#128#!#master_guest#!#<NULL>
-dbo#!#grant_schema_t1#!#2#!#master_guest#!#<NULL>
-~~END~~
-
-
--- tsql
-drop table GRANT_SCHEMA_t1;
-go
-drop proc GRANT_SCHEMA_t1;
+grant select on h9f0557_GRANT_SCHEMA_t1 to guest;
 go
 
 -- psql
 select schema_name, object_name, permission, grantee, grantor from sys.babelfish_schema_permissions
-where object_name = 'GRANT_SCHEMA_t1' collate sys.database_default;
+where object_name = 'h9f0557_GRANT_SCHEMA_t1' collate sys.database_default;
+go
+~~START~~
+"sys"."varchar"#!#"sys"."varchar"#!#int4#!#"sys"."varchar"#!#"sys"."varchar"
+dbo#!#h9f0557_grant_schema_t1#!#128#!#master_guest#!#<NULL>
+dbo#!#h9f0557_grant_schema_t1#!#2#!#master_guest#!#<NULL>
+~~END~~
+
+
+-- tsql
+drop table h9f0557_GRANT_SCHEMA_t1;
+go
+drop proc h9f0557_GRANT_SCHEMA_t1;
+go
+
+-- psql
+select schema_name, object_name, permission, grantee, grantor from sys.babelfish_schema_permissions
+where object_name = 'h9f0557_GRANT_SCHEMA_t1' collate sys.database_default;
 go
 ~~START~~
 "sys"."varchar"#!#"sys"."varchar"#!#int4#!#"sys"."varchar"#!#"sys"."varchar"
@@ -6689,30 +6689,30 @@ go
 
 
 -- tsql
-create schema sch;
+create schema h9f0557_sch;
 go
-create table sch.t1(a int)
+create table h9f0557_sch.h9f0557_t1(a int)
 go
-create login l with password = '123';create user u for login l;
+create login h9f0557_l with password = '123';create user h9f0557_u for login h9f0557_l;
 go
 
 --Case 1 : when perms on schema and object are overlapping(i.e not mutually exclusive)
-grant select on schema::sch to u
+grant select on schema::h9f0557_sch to h9f0557_u
 go
-grant select, insert on sch.t1 to u;
+grant select, insert on h9f0557_sch.h9f0557_t1 to h9f0557_u;
 go
 -- psql 
 select * from sys.babelfish_schema_permissions;
 go
 ~~START~~
 int2#!#"sys"."varchar"#!#"sys"."varchar"#!#int4#!#"sys"."varchar"#!#bpchar#!#text#!#"sys"."varchar"
-1#!#sch#!#ALL#!#2#!#master_u#!#s#!#<NULL>#!#<NULL>
-1#!#sch#!#t1#!#3#!#master_u#!#r#!#<NULL>#!#<NULL>
+1#!#h9f0557_sch#!#ALL#!#2#!#master_h9f0557_u#!#s#!#<NULL>#!#<NULL>
+1#!#h9f0557_sch#!#h9f0557_t1#!#3#!#master_h9f0557_u#!#r#!#<NULL>#!#<NULL>
 ~~END~~
 
 
 -- tsql
-revoke select, insert on sch.t1 to u;
+revoke select, insert on h9f0557_sch.h9f0557_t1 to h9f0557_u;
 go
 
 -- psql 
@@ -6720,33 +6720,33 @@ select * from sys.babelfish_schema_permissions;
 go
 ~~START~~
 int2#!#"sys"."varchar"#!#"sys"."varchar"#!#int4#!#"sys"."varchar"#!#bpchar#!#text#!#"sys"."varchar"
-1#!#sch#!#ALL#!#2#!#master_u#!#s#!#<NULL>#!#<NULL>
+1#!#h9f0557_sch#!#ALL#!#2#!#master_h9f0557_u#!#s#!#<NULL>#!#<NULL>
 ~~END~~
 
 
--- tsql user=l password=123
-select * from sch.t1
+-- tsql user=h9f0557_l password=123
+select * from h9f0557_sch.h9f0557_t1
 go
 ~~START~~
 int
 ~~END~~
 
-insert into sch.t1 values (1)
+insert into h9f0557_sch.h9f0557_t1 values (1)
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
--- terminate-tsql-conn user=l password=123
+-- terminate-tsql-conn user=h9f0557_l password=123
 
 -- tsql
-drop table sch.t1
+drop table h9f0557_sch.h9f0557_t1
 go
-drop schema sch
+drop schema h9f0557_sch
 go
-drop user u
+drop user h9f0557_u
 go
-drop login l
+drop login h9f0557_l
 go
 
 -- tsql
@@ -6760,11 +6760,11 @@ go
 create schema babel_test_s1;
 go
 
-create table babel_test_s1.t1(a int);
+create table babel_test_s1.h9f0557_t1(a int);
 go
 
 -- Grant table and schema permissions
-grant select, insert on babel_test_s1.t1 to babel_test_u1;
+grant select, insert on babel_test_s1.h9f0557_t1 to babel_test_u1;
 go
 
 grant select on schema::babel_test_s1 to babel_test_u1;
@@ -6773,46 +6773,46 @@ go
 -- Revoke all permissions from table
 SELECT relname, relacl 
 FROM pg_class 
-WHERE relname = 't1'
+WHERE relname = 'h9f0557_t1'
 go
 ~~START~~
 varchar#!#varchar
-t1#!#{master_dbo=arwdDxtm/master_dbo,master_db_datareader=r/master_dbo,master_db_datawriter=awd/master_dbo,master_db_ddladmin=D/master_dbo,master_babel_test_u1=ar/master_dbo}
+h9f0557_t1#!#{master_dbo=arwdDxtm/master_dbo,master_db_datareader=r/master_dbo,master_db_datawriter=awd/master_dbo,master_db_ddladmin=D/master_dbo,master_babel_test_u1=ar/master_dbo}
 ~~END~~
 
-revoke all on babel_test_s1.t1 from babel_test_u1;
+revoke all on babel_test_s1.h9f0557_t1 from babel_test_u1;
 go
 
 SELECT relname, relacl 
 FROM pg_class 
-WHERE relname = 't1'
+WHERE relname = 'h9f0557_t1'
 go
 ~~START~~
 varchar#!#varchar
-t1#!#{master_dbo=arwdDxtm/master_dbo,master_db_datareader=r/master_dbo,master_db_datawriter=awd/master_dbo,master_db_ddladmin=D/master_dbo,master_babel_test_u1=r/master_dbo}
+h9f0557_t1#!#{master_dbo=arwdDxtm/master_dbo,master_db_datareader=r/master_dbo,master_db_datawriter=awd/master_dbo,master_db_ddladmin=D/master_dbo,master_babel_test_u1=r/master_dbo}
 ~~END~~
 
 
 -- tsql user=babel_test_l1 password=123
 -- Try to insert into table (should fail due to revoked permissions)
-select * from babel_test_s1.t1;
+select * from babel_test_s1.h9f0557_t1;
 go
 ~~START~~
 int
 ~~END~~
 
 
-insert into babel_test_s1.t1 values (1);
+insert into babel_test_s1.h9f0557_t1 values (1);
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t1)~~
+~~ERROR (Message: permission denied for table h9f0557_t1)~~
 
 -- terminate-tsql-conn user=babel_test_l1 password=123
 
 -- tsql
 -- Cleanup
-drop table babel_test_s1.t1;
+drop table babel_test_s1.h9f0557_t1;
 go
 
 drop schema babel_test_s1;

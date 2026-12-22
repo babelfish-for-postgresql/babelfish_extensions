@@ -12,8 +12,8 @@ GO
 -- SELECT * FROM openquery_vu_prepare__openquery_view
 GO
 
-EXEC openquery_upgrd_vu_prepare__openquery_proc
+EXEC hb82a47_openquery_upgrd_vu_prepare__openquery_proc
 GO
 
-SELECT openquery_upgrd_vu_prepare__openquery_func()
+SELECT hb82a47_openquery_upgrd_vu_prepare__openquery_func()
 GO

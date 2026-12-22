@@ -1,8 +1,8 @@
 -- psql
-CREATE SCHEMA s1
+CREATE SCHEMA hcbb905_s1
 GO
 
-CREATE TABLE s1.babel_4982_t (id VARCHAR(100))
+CREATE TABLE hcbb905_s1.babel_4982_t (id VARCHAR(100))
 GO
 
 
@@ -15,7 +15,7 @@ INSERT INTO babel_4982_t VALUES (current_setting('search_path'));
 END;
 $$
 SECURITY DEFINER
-SET search_path = s1, pg_catalog, pg_temp
+SET search_path = hcbb905_s1, pg_catalog, pg_temp
 LANGUAGE plpgsql;
 CREATE EVENT TRIGGER babel_4982_ddl_trigger
 	ON ddl_command_end
@@ -73,12 +73,12 @@ COMMIT
 GO
 
 -- two entries since two DDLs after trigger was created
-SELECT * FROM s1.babel_4982_t
+SELECT * FROM hcbb905_s1.babel_4982_t
 GO
 ~~START~~
 varchar
-s1, pg_catalog, pg_temp
-s1, pg_catalog, pg_temp
+hcbb905_s1, pg_catalog, pg_temp
+hcbb905_s1, pg_catalog, pg_temp
 ~~END~~
 
 
@@ -88,8 +88,8 @@ GO
 DROP FUNCTION babel_4982_ddl_trigger
 GO
 
-DROP TABLE s1.babel_4982_t
+DROP TABLE hcbb905_s1.babel_4982_t
 GO
 
-DROP SCHEMA s1
+DROP SCHEMA hcbb905_s1
 GO

@@ -255,10 +255,10 @@ INSERT INTO product_performance VALUES
     (4, 'Phone', NULL, 0, NULL, 0, 'West');
 GO
 
-CREATE SCHEMA sales;
+CREATE SCHEMA h7e39d2_sales;
 GO
 
-CREATE TABLE sales.quarterly_data (
+CREATE TABLE h7e39d2_sales.quarterly_data (
     product_id INT,
     product_name VARCHAR(50),
     q1_sales DECIMAL(10,2),
@@ -268,13 +268,13 @@ CREATE TABLE sales.quarterly_data (
 );
 GO
 
-INSERT INTO sales.quarterly_data VALUES
+INSERT INTO h7e39d2_sales.quarterly_data VALUES
 (1, 'Product A', 0.50, 150.75, 200.25, 175.50),
 (2, 'Product B', 200.00, 300.00, 0, NULL),
 (3, 'Product C', 175.25, 225.75, NULL, 250.00);
 GO
 
-CREATE VIEW sales.quarterly_view AS
+CREATE VIEW h7e39d2_sales.quarterly_view AS
 SELECT customer_id, q1 AS q1_sales, q2, q3, q4 
 FROM customer_turnover;
 GO

@@ -1,5 +1,5 @@
 DROP TABLE insertTest;
 GO
 
-DROP TABLE Purchasing;
+DROP TABLE h72f43a_Purchasing;
 GO

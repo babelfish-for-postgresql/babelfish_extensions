@@ -1,8 +1,8 @@
 -- tsql
-create database jira_babel_3504_dbone;
+create database hde5239_jira_babel_3504_dbone;
 go
 
-Use jira_babel_3504_dbone;
+Use hde5239_jira_babel_3504_dbone;
 go
 
 create schema jira_babel_3504_sch1;

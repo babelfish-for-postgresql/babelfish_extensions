@@ -1,5 +1,5 @@
 -- basic return 
-CREATE PROCEDURE my_test1 AS
+CREATE PROCEDURE h599547_my_test1 AS
 BEGIN
 	DECLARE @a INT
 	SET @a = 1
@@ -10,7 +10,7 @@ END
 GO
 
 -- return from loop
-CREATE PROCEDURE my_test2 AS
+CREATE PROCEDURE h599547_my_test2 AS
 BEGIN
 	DECLARE @a INT
 	SET @a = 1
@@ -24,7 +24,7 @@ END
 GO
 
 -- return from try-catch
-CREATE PROCEDURE my_test3 AS
+CREATE PROCEDURE h599547_my_test3 AS
 BEGIN
 	BEGIN TRY
 		RETURN
@@ -35,7 +35,7 @@ BEGIN
 END
 GO
 
-CREATE PROCEDURE my_test4 AS
+CREATE PROCEDURE h599547_my_test4 AS
 BEGIN
 	BEGIN TRY
 		SELECT 1/0
@@ -115,7 +115,7 @@ BEGIN
 END
 GO
 
-EXEC my_test1
+EXEC h599547_my_test1
 GO
 ~~START~~
 int
@@ -123,7 +123,7 @@ int
 ~~END~~
 
 
-EXEC my_test2
+EXEC h599547_my_test2
 GO
 ~~START~~
 int
@@ -131,10 +131,10 @@ int
 ~~END~~
 
 
-EXEC my_test3
+EXEC h599547_my_test3
 GO
 
-EXEC my_test4
+EXEC h599547_my_test4
 GO
 
 EXEC my_test5
@@ -149,16 +149,16 @@ GO
 EXEC my_test8
 GO
 
-DROP PROCEDURE my_test1;
+DROP PROCEDURE h599547_my_test1;
 GO
 
-DROP PROCEDURE my_test2;
+DROP PROCEDURE h599547_my_test2;
 GO
 
-DROP PROCEDURE my_test3;
+DROP PROCEDURE h599547_my_test3;
 GO
 
-DROP PROCEDURE my_test4;
+DROP PROCEDURE h599547_my_test4;
 GO
 
 DROP PROCEDURE my_test5;

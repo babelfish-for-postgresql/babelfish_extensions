@@ -9,10 +9,10 @@ GO
 
 -- tsql
 -- reset the login password
-ALTER LOGIN owner WITH PASSWORD = '12345678';
+ALTER LOGIN heb1f8f_owner WITH PASSWORD = '12345678';
 GO
 
--- tsql user=owner password=12345678
+-- tsql user=heb1f8f_owner password=12345678
 USE babel_extended_properties_db
 GO
 
@@ -2592,7 +2592,7 @@ GO
 ~~ERROR (Message: Cannot find the object "babel_extended_properties_schema1.babel_extended_properties_type1" because it does not exist or you do not have permissions.)~~
 
 
--- tsql user=owner password=12345678
+-- tsql user=heb1f8f_owner password=12345678
 USE babel_extended_properties_db
 GO
 
@@ -2627,7 +2627,7 @@ tinyint#!#nvarchar#!#int#!#int#!#varchar#!#sql_variant
 ~~END~~
 
 
--- tsql user=owner password=12345678
+-- tsql user=heb1f8f_owner password=12345678
 USE babel_extended_properties_db
 GO
 

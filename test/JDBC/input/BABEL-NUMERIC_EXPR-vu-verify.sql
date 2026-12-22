@@ -386,17 +386,17 @@ GO
 SELECT 
     CASE WHEN IntCol > 150 THEN FloatCol ELSE SmallIntCol END AS result,
     NumericCol + UDTCol AS sum_result
-FROM TestTypes
+FROM h0a2759_TestTypes
 UNION ALL
 SELECT 
     CAST(NumericCol AS float) AS result,
     IntCol + FloatCol AS sum_result
-FROM TestTypes
+FROM h0a2759_TestTypes
 UNION ALL
 SELECT 
     COALESCE(SmallIntCol, 0) AS result,
     CAST(UDTCol AS numeric(12,6)) + NumericCol AS sum_result
-FROM TestTypes
+FROM h0a2759_TestTypes
 ORDER BY sum_result, result;
 GO
 
@@ -404,10 +404,10 @@ GO
 SELECT outer_result + inner_result AS final_result
 FROM (
     SELECT
-        (SELECT AVG(NumericCol) FROM TestTypes) AS outer_result,
+        (SELECT AVG(NumericCol) FROM h0a2759_TestTypes) AS outer_result,
         (
             SELECT TOP 1 UDTCol + FloatCol 
-            FROM TestTypes 
+            FROM h0a2759_TestTypes 
             ORDER BY IntCol DESC
         ) AS inner_result
 ) AS nested_query
@@ -418,12 +418,12 @@ GO
 SELECT 
     CAST(12345.6789 AS decimal(10,4)) + NumericCol AS dec_num_sum,
     CAST(12345.6789 AS decimal(10,4)) * NumericCol AS dec_num_product
-FROM TestTypes
+FROM h0a2759_TestTypes
 UNION ALL
 SELECT 
     CAST(9876.54321 AS numeric(12,8)) + UDTCol,
     CAST(9876.54321 AS numeric(12,8)) * UDTCol
-FROM TestTypes
+FROM h0a2759_TestTypes
 ORDER BY dec_num_sum;
 GO
 
@@ -432,7 +432,7 @@ SELECT
     UDTCol + IntCol AS udt_int_sum,
     UDTCol * FloatCol AS udt_float_product,
     UDTCol / NULLIF(SmallIntCol, 0) AS udt_smallint_div
-FROM TestTypes;
+FROM h0a2759_TestTypes;
 GO
 
 -- Test Case 5: Mixed type operations with CAST
@@ -440,13 +440,13 @@ SELECT
     CAST(IntCol AS decimal(10,2)) + FloatCol AS int_float_sum,
     CAST(SmallIntCol AS numeric(8,4)) * NumericCol AS smallint_numeric_product,
     CAST(UDTCol AS float) / NULLIF(IntCol, 0) AS udt_int_div
-FROM TestTypes
+FROM h0a2759_TestTypes
 UNION ALL
 SELECT 
     CAST(12.34 AS decimal(5,2)) + CAST(56.78 AS numeric(6,3)),
     CAST(100 AS smallint) * CAST(2.5 AS float),
     CAST(1000 AS numeric(10,4)) / NULLIF(CAST(3 AS int), 0)
-FROM TestTypes
+FROM h0a2759_TestTypes
 ORDER BY int_float_sum;
 GO
 
@@ -458,21 +458,21 @@ SELECT
     CAST(NumericCol AS float) / NULLIF(IntCol, 0) AS division,
     POWER(FloatCol, 2) AS exponentiation,
     IntCol % 3 AS modulo
-FROM TestTypes;
+FROM h0a2759_TestTypes;
 GO
 
 -- Test Case 7: UNION with different scales and precisions
 SELECT CAST(IntCol AS decimal(10,2)) AS result
-FROM TestTypes
+FROM h0a2759_TestTypes
 UNION
 SELECT CAST(FloatCol AS decimal(12,4))
-FROM TestTypes
+FROM h0a2759_TestTypes
 UNION
 SELECT NumericCol
-FROM TestTypes
+FROM h0a2759_TestTypes
 UNION
 SELECT UDTCol
-FROM TestTypes
+FROM h0a2759_TestTypes
 ORDER BY result;
 GO
 
@@ -532,7 +532,7 @@ SELECT
     NumericCol,
     UDTCol,
     AVG(NumericCol) OVER (ORDER BY IntCol ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING) AS moving_avg
-FROM TestTypes
+FROM h0a2759_TestTypes
 ORDER BY IntCol;
 GO
 
@@ -546,10 +546,10 @@ SELECT
     AVG(NumericCol) OVER (ORDER BY IntCol ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING) AS moving_avg
 FROM (
     SELECT IntCol, FloatCol, SmallIntCol, NumericCol, UDTCol
-    FROM TestTypes
+    FROM h0a2759_TestTypes
     UNION ALL
     SELECT IntCol + 1000, FloatCol + 1000, SmallIntCol + 100, NumericCol + 1000, UDTCol + 1000
-    FROM TestTypes
+    FROM h0a2759_TestTypes
 ) AS combined_data
 ORDER BY IntCol;
 GO

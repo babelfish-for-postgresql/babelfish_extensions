@@ -1,7 +1,7 @@
 USE MASTER;
 GO
 
-CREATE TABLE [order] (
+CREATE TABLE [hdc188e_order] (
     pkorder INT IDENTITY(25001000,1) PRIMARY KEY,
     screatedby sys.varchar(255)
 );
@@ -14,7 +14,7 @@ CREATE TABLE orderitem (
 );
 GO
 
-ALTER TABLE [dbo].[OrderItem] ADD CONSTRAINT [FK_OrderItem_Order] FOREIGN KEY([fkOrder])REFERENCES [dbo].[Order] ([pkOrder]);
+ALTER TABLE [dbo].[OrderItem] ADD CONSTRAINT [FK_OrderItem_Order] FOREIGN KEY([fkOrder])REFERENCES [dbo].[hdc188e_Order] ([pkOrder]);
 GO
 
 
@@ -57,7 +57,7 @@ DECLARE @OrderItemList TABLE
     END
 GO
 
-INSERT INTO [dbo].[order] (sCreatedBy) VALUES('test');
+INSERT INTO [dbo].[hdc188e_order] (sCreatedBy) VALUES('test');
 GO
 ~~ROW COUNT: 1~~
 
@@ -71,22 +71,22 @@ GO
 CREATE TABLE GrandParent (ID INT PRIMARY KEY);
 GO
 
-CREATE TABLE Parent (
+CREATE TABLE hdc188e_Parent (
     ID INT PRIMARY KEY,
     GrandParentID INT
 );
 GO
 
-ALTER TABLE [dbo].[Parent] ADD CONSTRAINT [FK_Parent_GrandParent] FOREIGN KEY ([GrandParentID]) REFERENCES [dbo].[GrandParent] ([ID]);
+ALTER TABLE [dbo].[hdc188e_Parent] ADD CONSTRAINT [FK_Parent_GrandParent] FOREIGN KEY ([GrandParentID]) REFERENCES [dbo].[GrandParent] ([ID]);
 GO
 
-CREATE TABLE Child (
+CREATE TABLE hdc188e_Child (
     ID INT PRIMARY KEY,
     ParentID INT
 );
 GO
 
-ALTER TABLE [dbo].[Child] ADD CONSTRAINT [FK_Child_Parent] FOREIGN KEY ([ParentID]) REFERENCES [dbo].[Parent] ([ID]);
+ALTER TABLE [dbo].[hdc188e_Child] ADD CONSTRAINT [FK_Child_Parent] FOREIGN KEY ([ParentID]) REFERENCES [dbo].[hdc188e_Parent] ([ID]);
 GO
 
 -- Create special character tables
@@ -108,7 +108,7 @@ GO
 ~~ROW COUNT: 2~~
 
 
-INSERT INTO Parent VALUES (1, 1), (2, 2);
+INSERT INTO hdc188e_Parent VALUES (1, 1), (2, 2);
 GO
 ~~ROW COUNT: 2~~
 
@@ -119,33 +119,33 @@ GO
 
 
 -- Create multi-level tables for nesting tests
-CREATE TABLE Level1 (ID INT PRIMARY KEY);
+CREATE TABLE hdc188e_Level1 (ID INT PRIMARY KEY);
 GO
 
-CREATE TABLE Level2 (
+CREATE TABLE hdc188e_Level2 (
     ID INT PRIMARY KEY,
     Level1ID INT
 );
 GO
 
-ALTER TABLE [dbo].[Level2] ADD CONSTRAINT [FK_Level2_Level1] FOREIGN KEY ([Level1ID]) REFERENCES [dbo].[Level1] ([ID]);
+ALTER TABLE [dbo].[hdc188e_Level2] ADD CONSTRAINT [FK_Level2_Level1] FOREIGN KEY ([Level1ID]) REFERENCES [dbo].[hdc188e_Level1] ([ID]);
 GO
 
-CREATE TABLE Level3 (
+CREATE TABLE hdc188e_Level3 (
     ID INT PRIMARY KEY,
     Level2ID INT
 );
 GO
 
-ALTER TABLE [dbo].[Level3] ADD CONSTRAINT [FK_Level3_Level2] FOREIGN KEY ([Level2ID]) REFERENCES [dbo].[Level2] ([ID]);
+ALTER TABLE [dbo].[hdc188e_Level3] ADD CONSTRAINT [FK_Level3_Level2] FOREIGN KEY ([Level2ID]) REFERENCES [dbo].[hdc188e_Level2] ([ID]);
 GO
 
-INSERT INTO Level1 VALUES (1), (2);
+INSERT INTO hdc188e_Level1 VALUES (1), (2);
 GO
 ~~ROW COUNT: 2~~
 
 
-INSERT INTO Level2 VALUES (1, 1), (2, 2);
+INSERT INTO hdc188e_Level2 VALUES (1, 1), (2, 2);
 GO
 ~~ROW COUNT: 2~~
 

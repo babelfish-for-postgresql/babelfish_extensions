@@ -1,10 +1,10 @@
-SELECT * FROM sys_sysdatabases_vu_prepare_view
+SELECT * FROM hd9db7b_sys_sysdatabases_vu_prepare_view
 GO
 
-EXEC sys_sysdatabases_vu_prepare_proc
+EXEC hd9db7b_sys_sysdatabases_vu_prepare_proc
 GO
 
-SELECT sys_sysdatabases_vu_prepare_func()
+SELECT hd9db7b_sys_sysdatabases_vu_prepare_func()
 GO
 
 -- BABEL-3441: Ensure that sys.databases.compatibilty_level and sysdatabases.cmptlevel is equal 

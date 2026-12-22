@@ -1,5 +1,5 @@
 -- sla 60000
-USE sys_all_sql_modules_vu_prepare_db
+USE hd6d4f0_sys_all_sql_modules_vu_prepare_db
 GO
 
 -- Test for function
@@ -131,15 +131,15 @@ SELECT
    execute_as_principal_id,
    uses_native_compilation
 FROM sys.all_sql_modules
-WHERE object_id = OBJECT_ID('sys_all_sql_modules_vu_prepare_v1', 'V')
+WHERE object_id = OBJECT_ID('hd6d4f0_sys_all_sql_modules_vu_prepare_v1', 'V')
 GO
 
 USE master
 GO
 
--- tsql user=sys_all_sql_modules_vu_prepare_user password=test
+-- tsql user=hd6d4f0_sys_all_sql_modules_vu_prepare_user password=test
 
-USE sys_all_sql_modules_vu_prepare_db
+USE hd6d4f0_sys_all_sql_modules_vu_prepare_db
 GO
 
 SELECT

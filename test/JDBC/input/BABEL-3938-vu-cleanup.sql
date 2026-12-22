@@ -1,32 +1,32 @@
-DROP VIEW babel_3938_vu_prepare_view1
+DROP VIEW h4b9ff1_babel_3938_vu_prepare_view1
 GO
 
-DROP VIEW babel_3938_vu_prepare_view2
+DROP VIEW h4b9ff1_babel_3938_vu_prepare_view2
 GO
 
-DROP PROCEDURE babel_3938_vu_prepare_proc1
+DROP PROCEDURE h4b9ff1_babel_3938_vu_prepare_proc1
 GO
 
-DROP PROCEDURE babel_3938_vu_prepare_proc2
+DROP PROCEDURE h4b9ff1_babel_3938_vu_prepare_proc2
 GO
 
-DROP FUNCTION babel_3938_vu_prepare_func1
+DROP FUNCTION h4b9ff1_babel_3938_vu_prepare_func1
 GO
 
-DROP FUNCTION babel_3938_vu_prepare_func2
+DROP FUNCTION h4b9ff1_babel_3938_vu_prepare_func2
 GO
 
-DROP VIEW babel_3938_vu_prepare_view3
+DROP VIEW h4b9ff1_babel_3938_vu_prepare_view3
 GO
 
-DROP VIEW babel_3938_vu_prepare_view4
+DROP VIEW h4b9ff1_babel_3938_vu_prepare_view4
 GO
 
-DROP VIEW babel_3938_vu_prepare_view5
+DROP VIEW h4b9ff1_babel_3938_vu_prepare_view5
 GO
 
-DROP VIEW babel_3938_vu_prepare_view6
+DROP VIEW h4b9ff1_babel_3938_vu_prepare_view6
 GO
 
-DROP VIEW babel_3938_vu_prepare_view7
+DROP VIEW h4b9ff1_babel_3938_vu_prepare_view7
 GO

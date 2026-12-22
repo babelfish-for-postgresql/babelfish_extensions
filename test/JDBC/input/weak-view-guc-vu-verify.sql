@@ -2,40 +2,40 @@
 EXEC sp_babelfish_configure;
 GO
 
-DROP TABLE TV1;
+DROP TABLE he9f655_TV1;
 GO
 
-DROP VIEW V1;
+DROP VIEW he9f655_V1;
 GO
 
 -- Turn on GUC for weak view binding
 EXEC sp_babelfish_configure 'babelfishpg_tsql.weak_view_binding', 'on';
 GO
 
-ALTER VIEW V1 AS SELECT a, b FROM TV1;
+ALTER VIEW he9f655_V1 AS SELECT a, b FROM he9f655_TV1;
 GO
 
-ALTER VIEW V3 AS SELECT a FROM TV1 JOIN TV2 ON TV1.a = TV2.id;
+ALTER VIEW he9f655_V3 AS SELECT a FROM he9f655_TV1 JOIN he9f655_TV2 ON he9f655_TV1.a = he9f655_TV2.id;
 GO
 
-DROP TABLE TV1;
+DROP TABLE he9f655_TV1;
 GO
 
-CREATE TABLE TV1 (a int, b int);
+CREATE TABLE he9f655_TV1 (a int, b int);
 GO
 
-SELECT * FROM V1;
+SELECT * FROM he9f655_V1;
 GO
 
-SELECT * FROM V2;
+SELECT * FROM he9f655_V2;
 GO
 
 -- Turn off GUC for weak view binding
 EXEC sp_babelfish_configure 'babelfishpg_tsql.weak_view_binding', 'off';
 GO
 
-CREATE VIEW V4 AS SELECT a, b FROM TV1;
+CREATE VIEW he9f655_V4 AS SELECT a, b FROM he9f655_TV1;
 GO
 
-DROP TABLE TV1;
+DROP TABLE he9f655_TV1;
 GO

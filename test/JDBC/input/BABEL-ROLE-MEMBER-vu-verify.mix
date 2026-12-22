@@ -1,4 +1,4 @@
-USE BABEL_ROLE_MEMBER_vu_prepare_db
+USE h9df4a5_BABEL_ROLE_MEMBER_vu_prepare_db
 go
 
 SELECT DB_NAME()
@@ -152,13 +152,13 @@ SELECT IS_MEMBER('Public')
 GO
 
 -- reset the login password
-ALTER LOGIN BABEL_ROLE_MEMBER_vu_prepare_login1 WITH PASSWORD = '123'
+ALTER LOGIN h9df4a5_BABEL_ROLE_MEMBER_vu_prepare_login1 WITH PASSWORD = '123'
 GO
 
 -- Connect with different logins to test membership view permission
 -- Test on user1
--- tsql      user=BABEL_ROLE_MEMBER_vu_prepare_login1      password=123
-USE BABEL_ROLE_MEMBER_vu_prepare_db
+-- tsql      user=h9df4a5_BABEL_ROLE_MEMBER_vu_prepare_login1      password=123
+USE h9df4a5_BABEL_ROLE_MEMBER_vu_prepare_db
 GO
 SELECT USER_NAME()
 GO
@@ -188,12 +188,12 @@ GO
 
 -- tsql
 -- reset the login password
-ALTER LOGIN BABEL_ROLE_MEMBER_vu_prepare_login2 WITH PASSWORD = '123'
+ALTER LOGIN h9df4a5_BABEL_ROLE_MEMBER_vu_prepare_login2 WITH PASSWORD = '123'
 GO
 
 -- Test on user2
--- tsql      user=BABEL_ROLE_MEMBER_vu_prepare_login2      password=123
-USE BABEL_ROLE_MEMBER_vu_prepare_db
+-- tsql      user=h9df4a5_BABEL_ROLE_MEMBER_vu_prepare_login2      password=123
+USE h9df4a5_BABEL_ROLE_MEMBER_vu_prepare_db
 GO
 SELECT USER_NAME()
 GO
@@ -225,12 +225,12 @@ GO
 
 -- tsql
 -- reset the login password
-ALTER LOGIN BABEL_ROLE_MEMBER_vu_prepare_login3 WITH PASSWORD = '123'
+ALTER LOGIN h9df4a5_BABEL_ROLE_MEMBER_vu_prepare_login3 WITH PASSWORD = '123'
 GO
 
 -- Test on user3
--- tsql      user=BABEL_ROLE_MEMBER_vu_prepare_login3      password=123
-USE BABEL_ROLE_MEMBER_vu_prepare_db
+-- tsql      user=h9df4a5_BABEL_ROLE_MEMBER_vu_prepare_login3      password=123
+USE h9df4a5_BABEL_ROLE_MEMBER_vu_prepare_db
 GO
 SELECT USER_NAME()
 GO

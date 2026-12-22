@@ -1,12 +1,12 @@
 -- recursive procedure
 -- should fail with stack depth reached error
-CREATE PROC p1 AS
+CREATE PROC hee6669_p1 AS
 BEGIN
-    exec p1
+    exec hee6669_p1
 END
 GO
 
-exec p1
+exec hee6669_p1
 go
 ~~ERROR (Code: 217)~~
 
@@ -36,5 +36,5 @@ go
 drop table table2_1963;
 go
 
-drop procedure p1
+drop procedure hee6669_p1
 go

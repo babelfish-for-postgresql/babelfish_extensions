@@ -4,7 +4,7 @@ SELECT r.rolname AS parent_role
 FROM pg_auth_members m
 JOIN pg_roles r ON (m.roleid = r.oid)
 JOIN pg_roles mr ON (m.member = mr.oid)
-WHERE mr.rolname = 'dbowner__main_db_dbowner__u1_bbfobj'
+WHERE mr.rolname = 'ha90e4b_dbowner__main_db_dbowner__u1_bbfobj'
 ORDER BY r.rolname;
 go
 
@@ -12,7 +12,7 @@ SELECT r.rolname AS parent_role
 FROM pg_auth_members m
 JOIN pg_roles r ON (m.roleid = r.oid)
 JOIN pg_roles mr ON (m.member = mr.oid)
-WHERE mr.rolname = 'dbowner__main_db_dbowner__u1'
+WHERE mr.rolname = 'ha90e4b_dbowner__main_db_dbowner__u1'
 ORDER BY r.rolname;
 go
 
@@ -20,7 +20,7 @@ SELECT r.rolname AS parent_role
 FROM pg_auth_members m
 JOIN pg_roles r ON (m.roleid = r.oid)
 JOIN pg_roles mr ON (m.member = mr.oid)
-WHERE mr.rolname = 'dbowner__main_db_db_owner'
+WHERE mr.rolname = 'ha90e4b_dbowner__main_db_db_owner'
 ORDER BY r.rolname;
 go
 
@@ -28,28 +28,28 @@ SELECT r.rolname AS parent_role
 FROM pg_auth_members m
 JOIN pg_roles r ON (m.roleid = r.oid)
 JOIN pg_roles mr ON (m.member = mr.oid)
-WHERE mr.rolname = 'dbowner__main_db_dbo'
+WHERE mr.rolname = 'ha90e4b_dbowner__main_db_dbo'
 ORDER BY r.rolname;
 go
 
 -- tsql
-alter login dbowner__l1 with password = '123'
+alter login ha90e4b_dbowner__l1 with password = '123'
 go
-alter login dbowner__l2 with password = '123'
+alter login ha90e4b_dbowner__l2 with password = '123'
 go
-alter login dbowner__temp with password = '123'
+alter login ha90e4b_dbowner__temp with password = '123'
 go
 
 -- Testing for name clash
-create login dbowner__main_db_dbowner__u1_bbfobj with password = '123'
+create login ha90e4b_dbowner__main_db_dbowner__u1_bbfobj with password = '123'
 go
-use dbowner__main_db
+use ha90e4b_dbowner__main_db
 go
-create login dbowner__nameclash with password = '123'
+create login ha90e4b_dbowner__nameclash with password = '123'
 go
-create user dbowner__u1_bbfobj for login dbowner__nameclash
+create user dbowner__u1_bbfobj for login ha90e4b_dbowner__nameclash
 go
-drop login dbowner__nameclash
+drop login ha90e4b_dbowner__nameclash
 go
 use master
 go
@@ -61,20 +61,20 @@ alter role db_owner drop member a_very_invalid_username
 go
 
 -- CASE 0: Should not be able to manipulate server level objects
--- tsql user=dbowner__l1 password=123
-use dbowner__main_db
+-- tsql user=ha90e4b_dbowner__l1 password=123
+use ha90e4b_dbowner__main_db
 go
 select is_member('db_owner')
 go
-create database dbowner_try_db_create
+create database ha90e4b_dbowner_try_db_create
 go
-create login dbowner_try_login_create with password = '123'
+create login ha90e4b_dbowner_try_login_create with password = '123'
 go
-drop login dbowner__l1
+drop login ha90e4b_dbowner__l1
 go
-drop login dbowner__l2
+drop login ha90e4b_dbowner__l2
 go
-alter server role sysadmin add member dbowner__temp
+alter server role sysadmin add member ha90e4b_dbowner__temp
 go
 
 -- CASE 1: Able to access all objects in its own database
@@ -174,7 +174,7 @@ go
 SELECT proname,
        proowner::regrole
 FROM pg_proc
-WHERE pronamespace::regnamespace::text = 'dbowner__main_db_dbo'
+WHERE pronamespace::regnamespace::text = 'ha90e4b_dbowner__main_db_dbo'
 AND proname LIKE 'dbowner__%'
 ORDER BY proname;
 GO
@@ -195,13 +195,13 @@ SELECT
     pg_catalog.pg_get_userbyid(c.relowner) AS owner
 FROM pg_catalog.pg_class c
 LEFT JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
-WHERE n.nspname = 'dbowner__main_db_dbo'
+WHERE n.nspname = 'ha90e4b_dbowner__main_db_dbo'
 AND c.relname LIKE 'dbowner__%'
 AND c.relkind IN ('r', 'v', 'm', 'i', 'S', 's', 'f')
 ORDER BY n.nspname, c.relkind, c.relname;
 GO
 
--- tsql user=dbowner__l1 password=123
+-- tsql user=ha90e4b_dbowner__l1 password=123
 exec sp_rename 'dbo.dbowner__t0_renamed', 'dbowner__t0', 'object'
 go
 exec sp_rename 'dbo.dbowner__t0.x_renamed', 'x', 'column'
@@ -256,8 +256,8 @@ go
 SELECT proname,
        proowner::regrole
 FROM pg_proc
-WHERE pronamespace::regnamespace::text = 'dbowner__main_db_dbowner__s1'
-OR pronamespace::regnamespace::text = 'dbowner__main_db_dbowner__s3'
+WHERE pronamespace::regnamespace::text = 'ha90e4b_dbowner__main_db_dbowner__s1'
+OR pronamespace::regnamespace::text = 'ha90e4b_dbowner__main_db_dbowner__s3'
 ORDER BY proname;
 GO
 
@@ -277,12 +277,12 @@ SELECT
     pg_catalog.pg_get_userbyid(c.relowner) AS owner
 FROM pg_catalog.pg_class c
 LEFT JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
-WHERE (n.nspname = 'dbowner__main_db_dbowner__s1' OR n.nspname = 'dbowner__main_db_dbowner__s3')
+WHERE (n.nspname = 'ha90e4b_dbowner__main_db_dbowner__s1' OR n.nspname = 'ha90e4b_dbowner__main_db_dbowner__s3')
 AND c.relkind IN ('r', 'v', 'm', 'i', 'S', 's', 'f')
 ORDER BY n.nspname, c.relkind, c.relname;
 GO
 
--- tsql user=dbowner__l1 password=123
+-- tsql user=ha90e4b_dbowner__l1 password=123
 exec sp_rename 'dbowner__s1.dbowner__t1_renamed', 'dbowner__t1', 'object'
 go
 exec sp_rename 'dbowner__s1.dbowner__t1.a_renamed', 'a', 'column'
@@ -335,7 +335,7 @@ go
 SELECT proname,
        proowner::regrole
 FROM pg_proc
-WHERE pronamespace::regnamespace::text = 'dbowner__main_db_dbowner__s2'
+WHERE pronamespace::regnamespace::text = 'ha90e4b_dbowner__main_db_dbowner__s2'
 ORDER BY proname;
 GO
 
@@ -355,12 +355,12 @@ SELECT
     pg_catalog.pg_get_userbyid(c.relowner) AS owner
 FROM pg_catalog.pg_class c
 LEFT JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
-WHERE n.nspname = 'dbowner__main_db_dbowner__s2'
+WHERE n.nspname = 'ha90e4b_dbowner__main_db_dbowner__s2'
 AND c.relkind IN ('r', 'v', 'm', 'i', 'S', 's', 'f')
 ORDER BY n.nspname, c.relkind, c.relname;
 GO
 
--- tsql user=dbowner__l1 password=123
+-- tsql user=ha90e4b_dbowner__l1 password=123
 exec sp_rename 'dbowner__s2.dbowner__t2_renamed', 'dbowner__t2', 'object'
 go
 exec sp_rename 'dbowner__s2.dbowner__t2.a_renamed', 'a', 'column'
@@ -400,10 +400,10 @@ go
 
 -- psql
 select schema_name, object_name, permission, grantee, grantor from sys.babelfish_schema_permissions
-where grantee IN ('dbowner__main_db_guest', 'dbowner__main_db_dbowner__u1', 'dbowner__main_db_dbowner__u2') order by permission;
+where grantee IN ('ha90e4b_dbowner__main_db_guest', 'ha90e4b_dbowner__main_db_dbowner__u1', 'ha90e4b_dbowner__main_db_dbowner__u2') order by permission;
 GO
 
--- tsql user=dbowner__l1 password=123
+-- tsql user=ha90e4b_dbowner__l1 password=123
 revoke select on schema::dbowner__s1 to dbowner__u2
 go
 revoke insert on schema::dbowner__s2 to guest
@@ -427,7 +427,7 @@ go
 
 -- Adding a member to db_owner role should not affect other user's privileges
 -- tsql
-use dbowner__main_db
+use ha90e4b_dbowner__main_db
 go
 alter role db_owner drop member dbowner__u1
 go
@@ -453,8 +453,8 @@ DROP TABLE #db_owner_roles;
 go
 
 -- GRANT on dbowner__u2 should allow it to still access objects in schema
--- tsql user=dbowner__l2 password=123
-use dbowner__main_db
+-- tsql user=ha90e4b_dbowner__l2 password=123
+use ha90e4b_dbowner__main_db
 go
 select * from dbowner__s0.dbowner__t00
 go
@@ -471,46 +471,46 @@ go
 
 -- psql
 select schema_name, object_name, permission, grantee, grantor from sys.babelfish_schema_permissions
-where grantee IN ('dbowner__main_db_guest', 'dbowner__main_db_dbowner__u1', 'dbowner__main_db_dbowner__u2') order by permission;
+where grantee IN ('ha90e4b_dbowner__main_db_guest', 'ha90e4b_dbowner__main_db_dbowner__u1', 'ha90e4b_dbowner__main_db_dbowner__u2') order by permission;
 GO
 
 -- CASE 4: Able to ALTER ANY USER
--- tsql user=dbowner__l1 password=123
-select rolname, login_name, default_schema_name, default_language_name from babelfish_authid_user_ext where rolname in ('dbowner__main_db_dbowner__u1', 'dbowner__main_db_new_dbowner__u2') order by rolname
+-- tsql user=ha90e4b_dbowner__l1 password=123
+select rolname, login_name, default_schema_name, default_language_name from babelfish_authid_user_ext where rolname in ('ha90e4b_dbowner__main_db_dbowner__u1', 'ha90e4b_dbowner__main_db_new_dbowner__u2') order by rolname
 go
 alter user dbowner__u1 with default_schema = dbowner__s1
 go
 alter user dbowner__u2 with default_schema = dbo
 go
-alter user dbowner__u2 with login = dbowner__temp
+alter user dbowner__u2 with login = ha90e4b_dbowner__temp
 go
 alter user dbowner__u2 with name = new_dbowner__u2
 go
-select rolname, login_name, default_schema_name, default_language_name from babelfish_authid_user_ext where rolname in ('dbowner__main_db_dbowner__u1', 'dbowner__main_db_new_dbowner__u2') order by rolname
+select rolname, login_name, default_schema_name, default_language_name from babelfish_authid_user_ext where rolname in ('ha90e4b_dbowner__main_db_dbowner__u1', 'ha90e4b_dbowner__main_db_new_dbowner__u2') order by rolname
 go
 select sys.user_name(), sys.suser_name(), is_member('db_owner')
 go
 alter user new_dbowner__u2 with default_schema = dbo
 go
-alter user new_dbowner__u2 with login = dbowner__l2
+alter user new_dbowner__u2 with login = ha90e4b_dbowner__l2
 go
 alter user new_dbowner__u2 with name = dbowner__u2
 go
-alter user dbowner__u1 with login = dbowner__temp
+alter user dbowner__u1 with login = ha90e4b_dbowner__temp
 go
 select sys.user_name(), sys.suser_name(), is_member('db_owner')
 go
-select rolname, login_name, default_schema_name, default_language_name from babelfish_authid_user_ext where rolname in ('dbowner__main_db_dbowner__u1', 'dbowner__main_db_new_dbowner__u2') order by rolname
+select rolname, login_name, default_schema_name, default_language_name from babelfish_authid_user_ext where rolname in ('ha90e4b_dbowner__main_db_dbowner__u1', 'ha90e4b_dbowner__main_db_new_dbowner__u2') order by rolname
 go
-alter user dbowner__u1 with login = dbowner__l1
+alter user dbowner__u1 with login = ha90e4b_dbowner__l1
 go
-select rolname, login_name, default_schema_name, default_language_name from babelfish_authid_user_ext where rolname in ('dbowner__main_db_dbowner__u1', 'dbowner__main_db_new_dbowner__u2') order by rolname
+select rolname, login_name, default_schema_name, default_language_name from babelfish_authid_user_ext where rolname in ('ha90e4b_dbowner__main_db_dbowner__u1', 'ha90e4b_dbowner__main_db_new_dbowner__u2') order by rolname
 go
 select name from sys.database_principals order by name
 go
 
 -- tsql
-use dbowner__main_db
+use ha90e4b_dbowner__main_db
 go
 exec sp_droprolemember 'db_owner', 'dbowner__u1'
 go
@@ -529,23 +529,23 @@ exec sp_addrolemember 'db_owner', 'dbowner__u1' -- adding again should not throw
 go
 exec sp_addrolemember 'db_owner', 'dbowner__u1' -- adding again should not throw error
 go
-alter user dbowner__u1 with login = dbowner__l1
+alter user dbowner__u1 with login = ha90e4b_dbowner__l1
 go
 
--- terminate-tsql-conn user=dbowner__l1 password=123
+-- terminate-tsql-conn user=ha90e4b_dbowner__l1 password=123
 
--- tsql user=dbowner__l1 password=123
-use dbowner__main_db
+-- tsql user=ha90e4b_dbowner__l1 password=123
+use ha90e4b_dbowner__main_db
 go
 select sys.user_name(), is_member('db_owner')
 go
-select rolname, login_name, default_schema_name, default_language_name from babelfish_authid_user_ext where rolname in ('dbowner__main_db_dbowner__u1', 'dbowner__main_db_new_dbowner__u2') order by rolname
+select rolname, login_name, default_schema_name, default_language_name from babelfish_authid_user_ext where rolname in ('ha90e4b_dbowner__main_db_dbowner__u1', 'ha90e4b_dbowner__main_db_new_dbowner__u2') order by rolname
 go
 select name from sys.database_principals order by name
 go
 
--- tsql user=dbowner__l2 password=123
-use dbowner__main_db
+-- tsql user=ha90e4b_dbowner__l2 password=123
+use ha90e4b_dbowner__main_db
 go
 select is_member('db_owner')
 go
@@ -600,8 +600,8 @@ go
 SELECT proname,
        proowner::regrole
 FROM pg_proc
-WHERE pronamespace::regnamespace::text = 'dbowner__main_db_dbowner__s1'
-OR pronamespace::regnamespace::text = 'dbowner__main_db_dbowner__s3'
+WHERE pronamespace::regnamespace::text = 'ha90e4b_dbowner__main_db_dbowner__s1'
+OR pronamespace::regnamespace::text = 'ha90e4b_dbowner__main_db_dbowner__s3'
 ORDER BY proname;
 GO
 
@@ -621,7 +621,7 @@ SELECT
     pg_catalog.pg_get_userbyid(c.relowner) AS owner
 FROM pg_catalog.pg_class c
 LEFT JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
-WHERE (n.nspname = 'dbowner__main_db_dbowner__s1' OR n.nspname = 'dbowner__main_db_dbowner__s3')
+WHERE (n.nspname = 'ha90e4b_dbowner__main_db_dbowner__s1' OR n.nspname = 'ha90e4b_dbowner__main_db_dbowner__s3')
 AND c.relkind IN ('r', 'v', 'm', 'i', 'S', 's', 'f')
 ORDER BY n.nspname, c.relkind, c.relname;
 GO
@@ -637,7 +637,7 @@ JOIN
 ON
     ns.nspowner = r.oid
 WHERE
-    ns.nspname IN ('dbowner__main_db_dbowner__s1', 'dbowner__main_db_dbowner__s3', 'dbowner__main_db_dbowner__sch_u2', 'dbowner__main_db_dbowner__sch_db_owner')
+    ns.nspname IN ('ha90e4b_dbowner__main_db_dbowner__s1', 'ha90e4b_dbowner__main_db_dbowner__s3', 'ha90e4b_dbowner__main_db_dbowner__sch_u2', 'ha90e4b_dbowner__main_db_dbowner__sch_db_owner')
 ORDER BY ns.nspname;
 GO
 
@@ -698,7 +698,7 @@ JOIN
 ON
     ns.nspowner = r.oid
 WHERE
-    ns.nspname = 'dbowner__main_db_dbowner__sch_u1'
+    ns.nspname = 'ha90e4b_dbowner__main_db_dbowner__sch_u1'
 ORDER BY ns.nspname;
 GO
 
@@ -711,14 +711,14 @@ go
 
 -- psql
 -- Before anything, let's check if internal role linking/delinking got reverted as expected
-SELECT rolname FROM pg_roles WHERE rolname = 'dbowner__main_db_dbowner__u1_bbfobj'; -- "_bbfobj" role should not exist
+SELECT rolname FROM pg_roles WHERE rolname = 'ha90e4b_dbowner__main_db_dbowner__u1_bbfobj'; -- "_bbfobj" role should not exist
 go
 
 SELECT r.rolname AS parent_role
 FROM pg_auth_members m
 JOIN pg_roles r ON (m.roleid = r.oid)
 JOIN pg_roles mr ON (m.member = mr.oid)
-WHERE mr.rolname = 'dbowner__main_db_dbowner__u1'
+WHERE mr.rolname = 'ha90e4b_dbowner__main_db_dbowner__u1'
 ORDER BY r.rolname;
 
 go
@@ -727,7 +727,7 @@ SELECT r.rolname AS parent_role
 FROM pg_auth_members m
 JOIN pg_roles r ON (m.roleid = r.oid)
 JOIN pg_roles mr ON (m.member = mr.oid)
-WHERE mr.rolname = 'dbowner__main_db_db_owner'
+WHERE mr.rolname = 'ha90e4b_dbowner__main_db_db_owner'
 ORDER BY r.rolname;
 go
 
@@ -735,11 +735,11 @@ SELECT r.rolname AS parent_role
 FROM pg_auth_members m
 JOIN pg_roles r ON (m.roleid = r.oid)
 JOIN pg_roles mr ON (m.member = mr.oid)
-WHERE mr.rolname = 'dbowner__main_db_dbo'
+WHERE mr.rolname = 'ha90e4b_dbowner__main_db_dbo'
 ORDER BY r.rolname;
 go
 
--- tsql user=dbowner__l1 password=123
+-- tsql user=ha90e4b_dbowner__l1 password=123
 select is_member('db_owner')
 go
 select * from dbo.dbowner__t0
@@ -796,7 +796,7 @@ create role dbowner__r3
 go
 create role dbowner__r4
 go
-create user dbowner__temp for login dbowner__temp
+create user ha90e4b_dbowner__temp for login ha90e4b_dbowner__temp
 go
 alter role dbowner__r1 add member dbowner__u2
 go
@@ -812,8 +812,8 @@ go
 SELECT proname,
        proowner::regrole
 FROM pg_proc
-WHERE pronamespace::regnamespace::text = 'dbowner__main_db_dbowner__s1'
-OR pronamespace::regnamespace::text = 'dbowner__main_db_dbowner__s3'
+WHERE pronamespace::regnamespace::text = 'ha90e4b_dbowner__main_db_dbowner__s1'
+OR pronamespace::regnamespace::text = 'ha90e4b_dbowner__main_db_dbowner__s3'
 ORDER BY proname;
 GO
 
@@ -833,7 +833,7 @@ SELECT
     pg_catalog.pg_get_userbyid(c.relowner) AS owner
 FROM pg_catalog.pg_class c
 LEFT JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
-WHERE (n.nspname = 'dbowner__main_db_dbowner__s1' OR n.nspname = 'dbowner__main_db_dbowner__s3')
+WHERE (n.nspname = 'ha90e4b_dbowner__main_db_dbowner__s1' OR n.nspname = 'ha90e4b_dbowner__main_db_dbowner__s3')
 AND c.relkind IN ('r', 'v', 'm', 'i', 'S', 's', 'f')
 ORDER BY n.nspname, c.relkind, c.relname;
 GO
@@ -849,7 +849,7 @@ JOIN
 ON
     ns.nspowner = r.oid
 WHERE
-    ns.nspname IN ('dbowner__main_db_dbowner__s1', 'dbowner__main_db_dbowner__s3', 'dbowner__main_db_dbowner__sch_u1', 'dbowner__main_db_dbowner__sch_u2', 'dbowner__main_db_dbowner__sch_db_owner')
+    ns.nspname IN ('ha90e4b_dbowner__main_db_dbowner__s1', 'ha90e4b_dbowner__main_db_dbowner__s3', 'ha90e4b_dbowner__main_db_dbowner__sch_u1', 'ha90e4b_dbowner__main_db_dbowner__sch_u2', 'ha90e4b_dbowner__main_db_dbowner__sch_db_owner')
 ORDER BY ns.nspname;
 GO
 
@@ -860,13 +860,13 @@ go
 -- psql
 -- Need to terminate active session before cleaning up the login
 SELECT pg_terminate_backend(pid) FROM pg_stat_get_activity(NULL) 
-WHERE sys.suser_name(usesysid) = 'dbowner__l2' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
+WHERE sys.suser_name(usesysid) = 'ha90e4b_dbowner__l2' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
 GO
 -- Wait to sync with another session
 SELECT pg_sleep(1);
 GO
 
--- tsql user=dbowner__l1 password=123
+-- tsql user=ha90e4b_dbowner__l1 password=123
 select is_member('db_owner')
 go
 
@@ -875,17 +875,17 @@ create role dbowner__r3
 go
 create role dbowner__r4
 go
-create user dbowner__temp for login dbowner__temp
+create user ha90e4b_dbowner__temp for login ha90e4b_dbowner__temp
 go
-alter role dbowner__r1 add member dbowner__temp
+alter role dbowner__r1 add member ha90e4b_dbowner__temp
 go
-alter role dbowner__r3 add member dbowner__temp
+alter role dbowner__r3 add member ha90e4b_dbowner__temp
 go
 alter role dbowner__r3 add member dbowner__r1
 go
 alter role dbowner__r4 add member dbowner__r2
 go
-drop user dbowner__temp
+drop user ha90e4b_dbowner__temp
 go
 drop role dbowner__r1
 go
@@ -985,49 +985,49 @@ go
 alter role db_owner drop member dbowner__u1
 go
 
--- tsql user=dbowner__l1 password=123
+-- tsql user=ha90e4b_dbowner__l1 password=123
 select is_member('db_owner')
 go
 
 -- CASE 7: Check if db_owner can drop the database
 -- tsql
-create database dbowner__test_db
+create database ha90e4b_dbowner__test_db
 go
-use dbowner__test_db
+use ha90e4b_dbowner__test_db
 go
-create user dbowner__test_db_dbowner__u1 for login dbowner__l1
+create user dbowner__test_db_dbowner__u1 for login ha90e4b_dbowner__l1
 go
 alter role db_owner add member dbowner__test_db_dbowner__u1
 go
-use dbowner__main_db
+use ha90e4b_dbowner__main_db
 go
 
--- tsql user=dbowner__l1 password=123
+-- tsql user=ha90e4b_dbowner__l1 password=123
 select sys.user_name()
 go
 select is_member('db_owner')
 go
-drop database dbowner__test_db
+drop database ha90e4b_dbowner__test_db
 go
 
 -- CASE 8: Check if there can be multiple db_owners
 -- tsql
-create database dbowner__test_db
+create database ha90e4b_dbowner__test_db
 go
-use dbowner__test_db
+use ha90e4b_dbowner__test_db
 go
-create user dbowner__test_db_dbowner__u1 for login dbowner__l1
+create user dbowner__test_db_dbowner__u1 for login ha90e4b_dbowner__l1
 go
 alter role db_owner add member dbowner__test_db_dbowner__u1
 go
 
 -- CASE 9: Should be able to add other users to db_owner role as a member of db_owner
--- tsql user=dbowner__l1 password=123
-use dbowner__test_db
+-- tsql user=ha90e4b_dbowner__l1 password=123
+use ha90e4b_dbowner__test_db
 go
 select is_member('db_owner')
 go
-create user dbowner__test_db_dbowner__u2 for login dbowner__l2
+create user dbowner__test_db_dbowner__u2 for login ha90e4b_dbowner__l2
 go
 alter role db_owner add member dbowner__test_db_dbowner__u2
 go
@@ -1049,7 +1049,7 @@ go
 -- psql
 -- Need to terminate active session before cleaning up the login
 SELECT pg_terminate_backend(pid) FROM pg_stat_get_activity(NULL) 
-WHERE sys.suser_name(usesysid) = 'dbowner__l1' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
+WHERE sys.suser_name(usesysid) = 'ha90e4b_dbowner__l1' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
 GO
 -- Wait to sync with another session
 SELECT pg_sleep(1);
@@ -1058,36 +1058,36 @@ GO
 
 -- Check if dropping user, also drops the linked "_bbfobj" role
 -- psql
-select rolname from pg_authid where rolname like 'dbowner__test_db_%' order by rolname;
+select rolname from pg_authid where rolname like 'ha90e4b_dbowner__test_db_%' order by rolname;
 go
 
 -- tsql
-use dbowner__test_db
+use ha90e4b_dbowner__test_db
 go
 drop user dbowner__test_db_dbowner__u1
 go
 drop user dbowner__test_db_dbowner__u2
 go
-use dbowner__main_db
+use ha90e4b_dbowner__main_db
 go
 
 -- psql
-select rolname from pg_authid where rolname like 'dbowner__test_db_%' order by rolname;
+select rolname from pg_authid where rolname like 'ha90e4b_dbowner__test_db_%' order by rolname;
 go
 
 -- tsql
 -- CASE 11: Check if long database names and long user names work with db_owner role
-create database dbowner_averyveryveryveryveryveryveryveryveryveryverylongdatabasename -- 70 characters
+create database ha90e4b_dbowner_averyveryveryveryveryveryveryveryverylongdatabasename -- 70 characters
 go
-use dbowner_averyveryveryveryveryveryveryveryveryveryverylongdatabasename
+use ha90e4b_dbowner_averyveryveryveryveryveryveryveryverylongdatabasename
 go
-create user dbowner_averyveryveryveryveryveryveryveryveryveryverylongusername for login dbowner__temp -- 66 characters
+create user dbowner_averyveryveryveryveryveryveryveryveryveryverylongusername for login ha90e4b_dbowner__temp -- 66 characters
 go
 alter role db_owner add member dbowner_averyveryveryveryveryveryveryveryveryveryverylongusername
 go
 
--- tsql user=dbowner__temp password=123
-use dbowner_averyveryveryveryveryveryveryveryveryveryverylongdatabasename
+-- tsql user=ha90e4b_dbowner__temp password=123
+use ha90e4b_dbowner_averyveryveryveryveryveryveryveryverylongdatabasename
 go
 select is_member('db_owner')
 go
@@ -1123,7 +1123,7 @@ drop user dbowner_averyveryveryveryveryveryveryveryveryveryverylongusername
 go
 use master
 go
-drop database dbowner_averyveryveryveryveryveryveryveryveryveryverylongdatabasename
+drop database ha90e4b_dbowner_averyveryveryveryveryveryveryveryverylongdatabasename
 go
 
 -- Check for windows login

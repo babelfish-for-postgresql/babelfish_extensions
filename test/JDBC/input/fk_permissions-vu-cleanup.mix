@@ -122,7 +122,7 @@ DROP FUNCTION IF EXISTS fk_permissions_vu_prepare_f10
 GO
 DROP FUNCTION IF EXISTS fk_permissions_vu_prepare_f9
 GO
-DROP TABLE IF EXISTS fk_permissions_vu_prepare_s2.t10
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_s2.h4cdc76_t10
 GO
 DROP TABLE IF EXISTS fk_permissions_vu_prepare_t9
 GO
@@ -134,7 +134,7 @@ DROP TABLE IF EXISTS fk_permissions_vu_prepare_c7
 GO
 DROP TABLE IF EXISTS fk_permissions_vu_prepare_p7
 GO
-DROP TABLE IF EXISTS fk_permissions_vu_prepare_s2.a8
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_s2.h4cdc76_a8
 GO
 DROP TABLE IF EXISTS fk_permissions_vu_prepare_a7
 GO
@@ -154,7 +154,7 @@ DROP TABLE IF EXISTS fk_permissions_vu_prepare_p5
 GO
 DROP TABLE IF EXISTS fk_permissions_vu_prepare_c4
 GO
-DROP TABLE IF EXISTS fk_permissions_vu_prepare_s2.p4
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_s2.h4cdc76_p4
 GO
 DROP TABLE IF EXISTS fk_permissions_vu_prepare_c3n
 GO

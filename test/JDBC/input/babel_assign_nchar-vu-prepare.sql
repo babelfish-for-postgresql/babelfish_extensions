@@ -3,9 +3,9 @@
 ---------------------------
 
 CREATE TYPE nchar_type FROM NCHAR(30);
-CREATE TYPE nvarchar_type FROM NVARCHAR(30);
+CREATE TYPE h1ccf7a_nvarchar_type FROM NVARCHAR(30);
 CREATE TYPE char_type FROM CHAR(30);
-CREATE TYPE varchar_type FROM VARCHAR(30);
+CREATE TYPE h1ccf7a_varchar_type FROM VARCHAR(30);
 CREATE TYPE binary_type FROM BINARY(10);
 CREATE TYPE varbinary_type FROM VARBINARY(10);
 GO

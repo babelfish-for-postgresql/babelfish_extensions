@@ -31,13 +31,13 @@
 
 -- Test UPDATE
 DECLARE @sum INT = 0;
-UPDATE jira_babel_update_with_var_assign.test_int SET val = val, @sum = @sum + val;
+UPDATE jira_babel_update_with_var_assign.hfc7343_test_int SET val = val, @sum = @sum + val;
 SELECT @sum AS result; -- Expected: 60
 GO
 
 -- Test SELECT
 DECLARE @sum2 INT = 0;
-SELECT @sum2 = @sum2 + val FROM jira_babel_update_with_var_assign.test_int;
+SELECT @sum2 = @sum2 + val FROM jira_babel_update_with_var_assign.hfc7343_test_int;
 SELECT @sum2 AS result; -- Expected: 60
 GO
 
@@ -55,7 +55,7 @@ GO
 
 -- Test UPDATE with multiple variables
 DECLARE @sum INT = 0, @concat VARCHAR(200) = '', @count INT = 0;
-UPDATE jira_babel_update_with_var_assign.test_multi 
+UPDATE jira_babel_update_with_var_assign.hfc7343_test_multi 
 SET val = val, 
     @sum = @sum + val, 
     @concat = @concat + name + '|',
@@ -80,13 +80,13 @@ GO
 
 -- Test with NULL values in numeric column
 DECLARE @sum INT = 0;
-UPDATE jira_babel_update_with_var_assign.test_null SET val = val, @sum = @sum + ISNULL(val, 0);
+UPDATE jira_babel_update_with_var_assign.hfc7343_test_null SET val = val, @sum = @sum + ISNULL(val, 0);
 SELECT @sum AS result; -- Expected: 80
 GO
 
 -- Test with NULL values in string column
 DECLARE @concat VARCHAR(200) = '';
-UPDATE jira_babel_update_with_var_assign.test_null SET name = name, @concat = @concat + ISNULL(name, '');
+UPDATE jira_babel_update_with_var_assign.hfc7343_test_null SET name = name, @concat = @concat + ISNULL(name, '');
 SELECT @concat AS result; -- Expected: 'ABD'
 GO
 
@@ -110,18 +110,18 @@ GO
 
 -- Test with DECIMAL
 DECLARE @dec_sum DECIMAL(10,2) = 0;
-UPDATE jira_babel_update_with_var_assign.test_numeric SET int_val = int_val, @dec_sum = @dec_sum + decimal_val;
+UPDATE jira_babel_update_with_var_assign.hfc7343_test_numeric SET int_val = int_val, @dec_sum = @dec_sum + decimal_val;
 SELECT @dec_sum AS result; -- Expected: 31.00
 
 -- Test with FLOAT
 DECLARE @float_sum FLOAT = 0;
-UPDATE jira_babel_update_with_var_assign.test_numeric SET int_val = int_val, @float_sum = @float_sum + float_val;
+UPDATE jira_babel_update_with_var_assign.hfc7343_test_numeric SET int_val = int_val, @float_sum = @float_sum + float_val;
 SELECT @float_sum AS result; -- Expected: 30.5
 GO
 
 -- Test with BIGINT
 DECLARE @bigint_sum BIGINT = 0;
-UPDATE jira_babel_update_with_var_assign.test_numeric SET int_val = int_val, @bigint_sum = @bigint_sum + bigint_val;
+UPDATE jira_babel_update_with_var_assign.hfc7343_test_numeric SET int_val = int_val, @bigint_sum = @bigint_sum + bigint_val;
 SELECT @bigint_sum AS result; -- Expected: 3000000000
 GO
 
@@ -203,7 +203,7 @@ GO
 
 -- Test UPDATE with CASE
 DECLARE @sum_a INT = 0, @sum_b INT = 0;
-UPDATE jira_babel_update_with_var_assign.test_case 
+UPDATE jira_babel_update_with_var_assign.hfc7343_test_case 
 SET val = val,
     @sum_a = CASE WHEN category = 'A' THEN @sum_a + val ELSE @sum_a END,
     @sum_b = CASE WHEN category = 'B' THEN @sum_b + val ELSE @sum_b END;
@@ -240,7 +240,7 @@ GO
 
 -- Test with datetime
 DECLARE @date DATETIME = '2024-01-01', @total_days INT = 0;
-UPDATE jira_babel_update_with_var_assign.test_datetime 
+UPDATE jira_babel_update_with_var_assign.hfc7343_test_datetime 
 SET days_to_add = days_to_add, 
     @total_days = @total_days + days_to_add;
 SELECT @total_days AS result; -- Expected: 6
@@ -318,8 +318,8 @@ SELECT @max_so_far AS result;
 GO
 
 -- Cross-database UPDATE with variables (if applicable)
-CREATE DATABASE test;
-USE test;
+CREATE DATABASE hfc7343_test;
+USE hfc7343_test;
 DECLARE @sum INT = 0;
 UPDATE master.dbo.jira_babel_update_with_var_assign.test_cross_db 
 SET val = val, 
@@ -380,7 +380,7 @@ GO
 
 -- Variable assignment with computed columns
 DECLARE @sum INT = 0;
-UPDATE jira_babel_update_with_var_assign.test_computed 
+UPDATE jira_babel_update_with_var_assign.hfc7343_test_computed 
 SET base_val = base_val,
     @sum = @sum + computed_col;
 SELECT @sum AS result;

@@ -75,17 +75,17 @@ END
 GO
 
 -- Triggers
-CREATE TABLE tb(i INT);
+CREATE TABLE h608fcb_tb(i INT);
 GO
 
-CREATE TRIGGER t ON tb
+CREATE TRIGGER t ON h608fcb_tb
 FOR INSERT AS BEGIN
     USE db;
 	INSERT INTo t VALUES(1);
 END
 GO
 
-CREATE TRIGGER t ON tb
+CREATE TRIGGER t ON h608fcb_tb
 AFTER DELETE AS
     DECLARE @cnt INT = 0
 	WHILE @cnt < @total
@@ -101,7 +101,7 @@ AFTER DELETE AS
 	END
 GO
 
-DROP TABLE tb;
+DROP TABLE h608fcb_tb;
 GO
 
 -- Functions

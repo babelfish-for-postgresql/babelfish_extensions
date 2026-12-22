@@ -1,4 +1,4 @@
-DROP LOGIN PassWordUser;
+DROP LOGIN hac32de_PassWordUser;
 GO
 
 DROP LOGIN [ad\Aduser];
@@ -19,5 +19,5 @@ GO
 DROP LOGIN [ad\Aduseroption];
 GO
 
-DROP DATABASE ad_db;
+DROP DATABASE hac32de_ad_db;
 GO

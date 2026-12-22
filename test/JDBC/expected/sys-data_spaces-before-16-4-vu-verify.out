@@ -6,7 +6,7 @@ PRIMARY#!#1#!#FG#!#ROWS_FILEGROUP#!#1#!#0
 ~~END~~
 
 
-SELECT * FROM sys_data_spaces_vu_prepare_view
+SELECT * FROM h0b5311_sys_data_spaces_vu_prepare_view
 GO
 ~~START~~
 varchar#!#int#!#char#!#nvarchar#!#bit#!#bit
@@ -14,7 +14,7 @@ PRIMARY#!#1#!#FG#!#ROWS_FILEGROUP#!#1#!#0
 ~~END~~
 
 
-EXEC sys_data_spaces_vu_prepare_proc
+EXEC h0b5311_sys_data_spaces_vu_prepare_proc
 GO
 ~~START~~
 nvarchar#!#int#!#char#!#nvarchar#!#bit#!#bit
@@ -22,7 +22,7 @@ PRIMARY#!#1#!#FG#!#ROWS_FILEGROUP#!#1#!#0
 ~~END~~
 
 
-SELECT dbo.sys_data_spaces_vu_prepare_func()
+SELECT dbo.h0b5311_sys_data_spaces_vu_prepare_func()
 GO
 ~~START~~
 int

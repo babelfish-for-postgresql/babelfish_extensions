@@ -2,8 +2,8 @@
 CREATE SCHEMA jira_babel_update_with_var_assign;
 GO
 
-CREATE TABLE jira_babel_update_with_var_assign.test_int (id INT, val INT);
-INSERT INTO jira_babel_update_with_var_assign.test_int VALUES (1, 10), (2, 20), (3, 30);
+CREATE TABLE jira_babel_update_with_var_assign.hfc7343_test_int (id INT, val INT);
+INSERT INTO jira_babel_update_with_var_assign.hfc7343_test_int VALUES (1, 10), (2, 20), (3, 30);
 GO
 
 
@@ -12,8 +12,8 @@ INSERT INTO jira_babel_update_with_var_assign.test_str VALUES (1, 'A'), (2, 'B')
 GO
 
 
-CREATE TABLE jira_babel_update_with_var_assign.test_multi (id INT, val INT, name VARCHAR(20));
-INSERT INTO jira_babel_update_with_var_assign.test_multi VALUES (1, 100, 'First'), (2, 200, 'Second'), (3, 300, 'Third');
+CREATE TABLE jira_babel_update_with_var_assign.hfc7343_test_multi (id INT, val INT, name VARCHAR(20));
+INSERT INTO jira_babel_update_with_var_assign.hfc7343_test_multi VALUES (1, 100, 'First'), (2, 200, 'Second'), (3, 300, 'Third');
 GO
 
 
@@ -22,8 +22,8 @@ INSERT INTO jira_babel_update_with_var_assign.test_where VALUES (1, 10, 'active'
 GO
 
 
-CREATE TABLE jira_babel_update_with_var_assign.test_null (id INT, val INT, name VARCHAR(20));
-INSERT INTO jira_babel_update_with_var_assign.test_null VALUES (1, 10, 'A'), (2, NULL, 'B'), (3, 30, NULL), (4, 40, 'D');
+CREATE TABLE jira_babel_update_with_var_assign.hfc7343_test_null (id INT, val INT, name VARCHAR(20));
+INSERT INTO jira_babel_update_with_var_assign.hfc7343_test_null VALUES (1, 10, 'A'), (2, NULL, 'B'), (3, 30, NULL), (4, 40, 'D');
 GO
 
 
@@ -36,14 +36,14 @@ INSERT INTO jira_babel_update_with_var_assign.test_single VALUES (1, 50);
 GO
 
 
-CREATE TABLE jira_babel_update_with_var_assign.test_numeric (
+CREATE TABLE jira_babel_update_with_var_assign.hfc7343_test_numeric (
     id INT, 
     int_val INT, 
     decimal_val DECIMAL(10,2), 
     float_val FLOAT,
     bigint_val BIGINT
 );
-INSERT INTO jira_babel_update_with_var_assign.test_numeric VALUES 
+INSERT INTO jira_babel_update_with_var_assign.hfc7343_test_numeric VALUES 
     (1, 10, 10.5, 10.25, 1000000000),
     (2, 20, 20.5, 20.25, 2000000000);
 GO
@@ -75,8 +75,8 @@ INSERT INTO jira_babel_update_with_var_assign.test_str_complex VALUES (1, 'A', '
 GO
 
 
-CREATE TABLE jira_babel_update_with_var_assign.test_case (id INT, val INT, category VARCHAR(10));
-INSERT INTO jira_babel_update_with_var_assign.test_case VALUES (1, 10, 'A'), (2, 20, 'B'), (3, 30, 'A'), (4, 40, 'B');
+CREATE TABLE jira_babel_update_with_var_assign.hfc7343_test_case (id INT, val INT, category VARCHAR(10));
+INSERT INTO jira_babel_update_with_var_assign.hfc7343_test_case VALUES (1, 10, 'A'), (2, 20, 'B'), (3, 30, 'A'), (4, 40, 'B');
 GO
 
 
@@ -95,8 +95,8 @@ INSERT INTO jira_babel_update_with_var_assign.test_self VALUES (1, 10), (2, 20),
 GO
 
 
-CREATE TABLE jira_babel_update_with_var_assign.test_datetime (id INT, days_to_add INT);
-INSERT INTO jira_babel_update_with_var_assign.test_datetime VALUES (1, 1), (2, 2), (3, 3);
+CREATE TABLE jira_babel_update_with_var_assign.hfc7343_test_datetime (id INT, days_to_add INT);
+INSERT INTO jira_babel_update_with_var_assign.hfc7343_test_datetime VALUES (1, 1), (2, 2), (3, 3);
 GO
 
 
@@ -181,8 +181,8 @@ CREATE TABLE jira_babel_update_with_var_assign.test_unicode (name VARCHAR(10), u
 INSERT INTO jira_babel_update_with_var_assign.test_unicode VALUES ('A', N'α'), ('B', N'β');
 GO
 
-CREATE TABLE jira_babel_update_with_var_assign.test_computed (base_val INT, computed_col AS (base_val * 2));
-INSERT INTO jira_babel_update_with_var_assign.test_computed (base_val) VALUES (10), (20);
+CREATE TABLE jira_babel_update_with_var_assign.hfc7343_test_computed (base_val INT, computed_col AS (base_val * 2));
+INSERT INTO jira_babel_update_with_var_assign.hfc7343_test_computed (base_val) VALUES (10), (20);
 GO
 
 CREATE TABLE jira_babel_update_with_var_assign.test_recursive (id INT, val INT, parent_id INT, processed BIT DEFAULT 0);

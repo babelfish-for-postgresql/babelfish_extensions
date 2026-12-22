@@ -1,38 +1,38 @@
-CREATE TABLE employeeData( ID INT IDENTITY (1,1) PRIMARY KEY,Emp_First_name VARCHAR (50))
+CREATE TABLE hfbd03f_employeeData( ID INT IDENTITY (1,1) PRIMARY KEY,Emp_First_name VARCHAR (50))
 GO
 
-CREATE TRIGGER updEmployeeData  ON employeeData  AFTER INSERT AS    
+CREATE TRIGGER hfbd03f_updEmployeeData  ON hfbd03f_employeeData  AFTER INSERT AS    
    select count(*) from deleted;
 GO
 
-insert into employeeData values ('a'),('b'),('c'),('d');
+insert into hfbd03f_employeeData values ('a'),('b'),('c'),('d');
 GO
 
-drop trigger updEmployeeData;
+drop trigger hfbd03f_updEmployeeData;
 GO
 
-insert into employeeData values ('a'),('b'),('c'),('d');
+insert into hfbd03f_employeeData values ('a'),('b'),('c'),('d');
 GO
 
-CREATE TRIGGER updEmployeeData  ON employeeData  AFTER DELETE AS    
+CREATE TRIGGER hfbd03f_updEmployeeData  ON hfbd03f_employeeData  AFTER DELETE AS    
    select count(*) from inserted;
 GO
 
-delete from employeeData where Emp_First_name = 'a';
+delete from hfbd03f_employeeData where Emp_First_name = 'a';
 GO
 
-drop trigger updEmployeeData;
+drop trigger hfbd03f_updEmployeeData;
 GO
 
-CREATE TRIGGER updEmployeeData  ON employeeData  INSTEAD OF INSERT AS    
+CREATE TRIGGER hfbd03f_updEmployeeData  ON hfbd03f_employeeData  INSTEAD OF INSERT AS    
    select count(*) from deleted;
 GO
 
-insert into employeeData values ('bbb');
+insert into hfbd03f_employeeData values ('bbb');
 GO
 
-drop trigger updEmployeeData;
+drop trigger hfbd03f_updEmployeeData;
 GO
 
-drop table employeeData
+drop table hfbd03f_employeeData
 GO

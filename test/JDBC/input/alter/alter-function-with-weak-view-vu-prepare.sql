@@ -1,10 +1,10 @@
-CREATE TABLE orders (
+CREATE TABLE h7aa210_orders (
     order_id INT PRIMARY KEY,
     total_amount DECIMAL(18,2)
 )
 GO
 
-INSERT INTO orders (order_id, total_amount) VALUES 
+INSERT INTO h7aa210_orders (order_id, total_amount) VALUES 
 (1, 100.00),
 (2, 200.00),
 (3, 500.00),
@@ -26,13 +26,13 @@ SELECT
     dbo.calculate_tax(total_amount) AS tax_amount,
     total_amount + dbo.calculate_tax(total_amount) AS total_with_tax
 FROM 
-    orders
+    h7aa210_orders
 GO
 ------------------------------------------------------------------------------
 ------------------------------------------------------------------------------
 
 -- Multiple Views Depending on Same Function
-CREATE FUNCTION dbo.calculate_discount(@amount DECIMAL(18,2))
+CREATE FUNCTION dbo.h7aa210_calculate_discount(@amount DECIMAL(18,2))
 RETURNS DECIMAL(18,2)
 AS
 BEGIN
@@ -80,14 +80,14 @@ GO
 ------------------------------------------------------------------------------
 ------------------------------------------------------------------------------
 
-ALTER TABLE orders ADD transaction_date DATE
+ALTER TABLE h7aa210_orders ADD transaction_date DATE
 GO
-ALTER TABLE orders ADD customer_type VARCHAR(10)
+ALTER TABLE h7aa210_orders ADD customer_type VARCHAR(10)
 GO
-ALTER TABLE orders ADD category VARCHAR(20)
+ALTER TABLE h7aa210_orders ADD category VARCHAR(20)
 GO
 
-UPDATE orders SET 
+UPDATE h7aa210_orders SET 
     transaction_date = DATEADD(day, order_id, '2024-01-01'),
     customer_type = CASE WHEN order_id % 2 = 0 THEN 'Premium' ELSE 'Regular' END,
     category = CASE 
@@ -105,7 +105,7 @@ AS
 BEGIN
     DECLARE @avg_amount DECIMAL(18,2)
     SELECT @avg_amount = AVG(total_amount)
-    FROM orders
+    FROM h7aa210_orders
     WHERE category = @category
     RETURN ISNULL(@avg_amount, 0)
 END
@@ -158,7 +158,7 @@ RETURN
         customer_type,
         category
     FROM 
-        orders
+        h7aa210_orders
     WHERE 
         total_amount >= @min_amount
 )
@@ -182,7 +182,7 @@ BEGIN
         SUM(total_amount) as total_amount,
         AVG(total_amount) as avg_amount
     FROM 
-        orders
+        h7aa210_orders
     WHERE 
         category = @category
     GROUP BY 

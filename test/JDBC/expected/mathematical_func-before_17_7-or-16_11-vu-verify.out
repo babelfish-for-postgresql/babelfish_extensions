@@ -1,5 +1,5 @@
 --Degrees Test
-SELECT * FROM BABEL_3914_vu_prepare_t_1
+SELECT * FROM h62abae_BABEL_3914_vu_prepare_t_1
 GO
 ~~START~~
 numeric
@@ -7,7 +7,7 @@ numeric
 ~~END~~
 
 
-SELECT * FROM BABEL_3914_vu_prepare_t_2
+SELECT * FROM h62abae_BABEL_3914_vu_prepare_t_2
 GO
 ~~START~~
 numeric
@@ -15,7 +15,7 @@ numeric
 ~~END~~
 
 
-SELECT * FROM BABEL_3914_vu_prepare_t_3
+SELECT * FROM h62abae_BABEL_3914_vu_prepare_t_3
 GO
 ~~START~~
 numeric
@@ -23,7 +23,7 @@ numeric
 ~~END~~
 
 
-SELECT * FROM BABEL_3914_vu_prepare_t_4
+SELECT * FROM h62abae_BABEL_3914_vu_prepare_t_4
 GO
 ~~START~~
 numeric
@@ -31,7 +31,7 @@ numeric
 ~~END~~
 
 
-SELECT * FROM BABEL_3914_vu_prepare_t_5
+SELECT * FROM h62abae_BABEL_3914_vu_prepare_t_5
 GO
 ~~START~~
 numeric
@@ -39,7 +39,7 @@ numeric
 ~~END~~
 
 
-EXECUTE BABEL_3914_vu_prepare_t_p1
+EXECUTE h62abae_BABEL_3914_vu_prepare_t_p1
 GO
 ~~START~~
 numeric
@@ -47,7 +47,7 @@ numeric
 ~~END~~
 
 
-EXECUTE BABEL_3914_vu_prepare_t_p2
+EXECUTE h62abae_BABEL_3914_vu_prepare_t_p2
 GO
 ~~START~~
 numeric
@@ -55,7 +55,7 @@ numeric
 ~~END~~
 
 
-EXECUTE BABEL_3914_vu_prepare_t_p3
+EXECUTE h62abae_BABEL_3914_vu_prepare_t_p3
 GO
 ~~START~~
 numeric
@@ -63,7 +63,7 @@ numeric
 ~~END~~
 
 
-EXECUTE BABEL_3914_vu_prepare_t_p4
+EXECUTE h62abae_BABEL_3914_vu_prepare_t_p4
 GO
 ~~START~~
 numeric
@@ -71,7 +71,7 @@ numeric
 ~~END~~
 
 
-EXECUTE BABEL_3914_vu_prepare_t_p5
+EXECUTE h62abae_BABEL_3914_vu_prepare_t_p5
 GO
 ~~START~~
 numeric
@@ -79,7 +79,7 @@ numeric
 ~~END~~
 
 
-EXECUTE BABEL_3914_vu_prepare_t_p11
+EXECUTE h62abae_BABEL_3914_vu_prepare_t_p11
 GO
 ~~ERROR (Code: 33557097)~~
 
@@ -88,7 +88,7 @@ GO
 
 
 ---Radians Test
-SELECT * FROM BABEL_3914_vu_prepare_t_6
+SELECT * FROM h62abae_BABEL_3914_vu_prepare_t_6
 GO
 ~~START~~
 numeric
@@ -96,7 +96,7 @@ numeric
 ~~END~~
 
 
-SELECT * FROM BABEL_3914_vu_prepare_t_7
+SELECT * FROM h62abae_BABEL_3914_vu_prepare_t_7
 GO
 ~~START~~
 numeric
@@ -104,7 +104,7 @@ numeric
 ~~END~~
 
 
-SELECT * FROM BABEL_3914_vu_prepare_t_8
+SELECT * FROM h62abae_BABEL_3914_vu_prepare_t_8
 GO
 ~~START~~
 numeric
@@ -112,7 +112,7 @@ numeric
 ~~END~~
 
 
-SELECT * FROM BABEL_3914_vu_prepare_t_9
+SELECT * FROM h62abae_BABEL_3914_vu_prepare_t_9
 GO
 ~~START~~
 numeric
@@ -120,7 +120,7 @@ numeric
 ~~END~~
 
 
-SELECT * FROM BABEL_3914_vu_prepare_t_10
+SELECT * FROM h62abae_BABEL_3914_vu_prepare_t_10
 GO
 ~~START~~
 numeric
@@ -128,7 +128,7 @@ numeric
 ~~END~~
 
 
-EXECUTE BABEL_3914_vu_prepare_t_p6
+EXECUTE h62abae_BABEL_3914_vu_prepare_t_p6
 GO
 ~~START~~
 numeric
@@ -136,7 +136,7 @@ numeric
 ~~END~~
 
 
-EXECUTE BABEL_3914_vu_prepare_t_p7
+EXECUTE h62abae_BABEL_3914_vu_prepare_t_p7
 GO
 ~~START~~
 numeric
@@ -144,7 +144,7 @@ numeric
 ~~END~~
 
 
-EXECUTE BABEL_3914_vu_prepare_t_p8
+EXECUTE h62abae_BABEL_3914_vu_prepare_t_p8
 GO
 ~~START~~
 numeric
@@ -152,7 +152,7 @@ numeric
 ~~END~~
 
 
-EXECUTE BABEL_3914_vu_prepare_t_p9
+EXECUTE h62abae_BABEL_3914_vu_prepare_t_p9
 GO
 ~~START~~
 numeric
@@ -160,7 +160,7 @@ numeric
 ~~END~~
 
 
-EXECUTE BABEL_3914_vu_prepare_t_p10
+EXECUTE h62abae_BABEL_3914_vu_prepare_t_p10
 GO
 ~~START~~
 numeric
@@ -168,7 +168,7 @@ numeric
 ~~END~~
 
 
-EXECUTE BABEL_3914_vu_prepare_t_p12
+EXECUTE h62abae_BABEL_3914_vu_prepare_t_p12
 GO
 ~~ERROR (Code: 33557097)~~
 
@@ -473,7 +473,7 @@ money
 
 
 --Degrees Test with money/smallmoney in views and procedures
-SELECT * FROM BABEL_5748_vu_prepare_t_1
+SELECT * FROM h62abae_BABEL_5748_vu_prepare_t_1
 GO
 ~~START~~
 float
@@ -481,7 +481,7 @@ float
 ~~END~~
 
 
-SELECT * FROM BABEL_5748_vu_prepare_t_2
+SELECT * FROM h62abae_BABEL_5748_vu_prepare_t_2
 GO
 ~~START~~
 float
@@ -489,7 +489,7 @@ float
 ~~END~~
 
 
-SELECT * FROM BABEL_5748_vu_prepare_t_3
+SELECT * FROM h62abae_BABEL_5748_vu_prepare_t_3
 GO
 ~~START~~
 float
@@ -497,7 +497,7 @@ float
 ~~END~~
 
 
-SELECT * FROM BABEL_5748_vu_prepare_t_4
+SELECT * FROM h62abae_BABEL_5748_vu_prepare_t_4
 GO
 ~~START~~
 float
@@ -505,7 +505,7 @@ float
 ~~END~~
 
 
-SELECT * FROM BABEL_5748_vu_prepare_t_5
+SELECT * FROM h62abae_BABEL_5748_vu_prepare_t_5
 GO
 ~~START~~
 float
@@ -513,7 +513,7 @@ float
 ~~END~~
 
 
-EXECUTE BABEL_5748_vu_prepare_t_p1
+EXECUTE h62abae_BABEL_5748_vu_prepare_t_p1
 GO
 ~~START~~
 money
@@ -521,7 +521,7 @@ money
 ~~END~~
 
 
-EXECUTE BABEL_5748_vu_prepare_t_p2
+EXECUTE h62abae_BABEL_5748_vu_prepare_t_p2
 GO
 ~~START~~
 money
@@ -529,7 +529,7 @@ money
 ~~END~~
 
 
-EXECUTE BABEL_5748_vu_prepare_t_p3
+EXECUTE h62abae_BABEL_5748_vu_prepare_t_p3
 GO
 ~~START~~
 money
@@ -537,7 +537,7 @@ money
 ~~END~~
 
 
-EXECUTE BABEL_5748_vu_prepare_t_p4
+EXECUTE h62abae_BABEL_5748_vu_prepare_t_p4
 GO
 ~~START~~
 money
@@ -545,7 +545,7 @@ money
 ~~END~~
 
 
-EXECUTE BABEL_5748_vu_prepare_t_p5
+EXECUTE h62abae_BABEL_5748_vu_prepare_t_p5
 GO
 ~~START~~
 money
@@ -553,7 +553,7 @@ money
 ~~END~~
 
 
-EXECUTE BABEL_5748_vu_prepare_t_p6
+EXECUTE h62abae_BABEL_5748_vu_prepare_t_p6
 GO
 ~~START~~
 money
@@ -561,7 +561,7 @@ money
 ~~END~~
 
 
-SELECT * FROM BABEL_5748_vu_prepare_t_6
+SELECT * FROM h62abae_BABEL_5748_vu_prepare_t_6
 GO
 ~~START~~
 float
@@ -569,7 +569,7 @@ float
 ~~END~~
 
 
-SELECT * FROM BABEL_5748_vu_prepare_t_7
+SELECT * FROM h62abae_BABEL_5748_vu_prepare_t_7
 GO
 ~~START~~
 float
@@ -577,7 +577,7 @@ float
 ~~END~~
 
 
-SELECT * FROM BABEL_5748_vu_prepare_t_8
+SELECT * FROM h62abae_BABEL_5748_vu_prepare_t_8
 GO
 ~~START~~
 float
@@ -585,7 +585,7 @@ float
 ~~END~~
 
 
-SELECT * FROM BABEL_5748_vu_prepare_t_9
+SELECT * FROM h62abae_BABEL_5748_vu_prepare_t_9
 GO
 ~~START~~
 float
@@ -593,7 +593,7 @@ float
 ~~END~~
 
 
-SELECT * FROM BABEL_5748_vu_prepare_t_10
+SELECT * FROM h62abae_BABEL_5748_vu_prepare_t_10
 GO
 ~~START~~
 float
@@ -601,7 +601,7 @@ float
 ~~END~~
 
 
-EXECUTE BABEL_5748_vu_prepare_t_p7
+EXECUTE h62abae_BABEL_5748_vu_prepare_t_p7
 GO
 ~~START~~
 money
@@ -609,7 +609,7 @@ money
 ~~END~~
 
 
-EXECUTE BABEL_5748_vu_prepare_t_p8
+EXECUTE h62abae_BABEL_5748_vu_prepare_t_p8
 GO
 ~~START~~
 money
@@ -617,7 +617,7 @@ money
 ~~END~~
 
 
-EXECUTE BABEL_5748_vu_prepare_t_p9
+EXECUTE h62abae_BABEL_5748_vu_prepare_t_p9
 GO
 ~~START~~
 money
@@ -625,7 +625,7 @@ money
 ~~END~~
 
 
-EXECUTE BABEL_5748_vu_prepare_t_p10
+EXECUTE h62abae_BABEL_5748_vu_prepare_t_p10
 GO
 ~~START~~
 money
@@ -633,7 +633,7 @@ money
 ~~END~~
 
 
-EXECUTE BABEL_5748_vu_prepare_t_p11
+EXECUTE h62abae_BABEL_5748_vu_prepare_t_p11
 GO
 ~~START~~
 money
@@ -641,7 +641,7 @@ money
 ~~END~~
 
 
-EXECUTE BABEL_5748_vu_prepare_t_p12
+EXECUTE h62abae_BABEL_5748_vu_prepare_t_p12
 GO
 ~~START~~
 money
@@ -650,7 +650,7 @@ money
 ~~ERROR (Message: value for domain smallmoney violates check constraint "smallmoney_check")~~
 
 
-SELECT * FROM BABEL_5748_vu_prepare_t_table1;
+SELECT * FROM h62abae_BABEL_5748_vu_prepare_t_table1;
 GO
 ~~START~~
 int#!#money
@@ -658,7 +658,7 @@ int#!#money
 ~~END~~
 
 
-SELECT * FROM BABEL_5748_vu_prepare_t_table2;
+SELECT * FROM h62abae_BABEL_5748_vu_prepare_t_table2;
 GO
 ~~START~~
 int#!#money
@@ -666,7 +666,7 @@ int#!#money
 ~~END~~
 
 
-SELECT * FROM BABEL_5748_vu_prepare_t_table3;
+SELECT * FROM h62abae_BABEL_5748_vu_prepare_t_table3;
 GO
 ~~START~~
 int#!#money
@@ -674,7 +674,7 @@ int#!#money
 ~~END~~
 
 
-SELECT * FROM BABEL_5748_vu_prepare_t_table4;
+SELECT * FROM h62abae_BABEL_5748_vu_prepare_t_table4;
 GO
 ~~START~~
 int#!#money
@@ -682,21 +682,21 @@ int#!#money
 ~~END~~
 
 
-SELECT * FROM BABEL_5748_vu_prepare_t_table5;
+SELECT * FROM h62abae_BABEL_5748_vu_prepare_t_table5;
 GO
 ~~START~~
 int#!#smallmoney
 ~~END~~
 
 
-SELECT * FROM BABEL_5748_vu_prepare_t_table6;
+SELECT * FROM h62abae_BABEL_5748_vu_prepare_t_table6;
 GO
 ~~START~~
 int#!#smallmoney
 ~~END~~
 
 
-SELECT * FROM BABEL_5748_vu_prepare_t_table7;
+SELECT * FROM h62abae_BABEL_5748_vu_prepare_t_table7;
 GO
 ~~START~~
 int#!#smallmoney
@@ -705,7 +705,7 @@ int#!#smallmoney
 
 
 ---Radians Test with money/smallmoney in views, procedures and tables
-SELECT * FROM BABEL_5748_vu_prepare_t_11
+SELECT * FROM h62abae_BABEL_5748_vu_prepare_t_11
 GO
 ~~START~~
 float
@@ -713,7 +713,7 @@ float
 ~~END~~
 
 
-SELECT * FROM BABEL_5748_vu_prepare_t_12
+SELECT * FROM h62abae_BABEL_5748_vu_prepare_t_12
 GO
 ~~START~~
 float
@@ -721,7 +721,7 @@ float
 ~~END~~
 
 
-SELECT * FROM BABEL_5748_vu_prepare_t_13
+SELECT * FROM h62abae_BABEL_5748_vu_prepare_t_13
 GO
 ~~START~~
 float
@@ -729,7 +729,7 @@ float
 ~~END~~
 
 
-SELECT * FROM BABEL_5748_vu_prepare_t_14
+SELECT * FROM h62abae_BABEL_5748_vu_prepare_t_14
 GO
 ~~START~~
 float
@@ -737,7 +737,7 @@ float
 ~~END~~
 
 
-SELECT * FROM BABEL_5748_vu_prepare_t_15
+SELECT * FROM h62abae_BABEL_5748_vu_prepare_t_15
 GO
 ~~START~~
 float
@@ -745,7 +745,7 @@ float
 ~~END~~
 
 
-EXECUTE BABEL_5748_vu_prepare_t_p13
+EXECUTE h62abae_BABEL_5748_vu_prepare_t_p13
 GO
 ~~START~~
 money
@@ -753,7 +753,7 @@ money
 ~~END~~
 
 
-EXECUTE BABEL_5748_vu_prepare_t_p14
+EXECUTE h62abae_BABEL_5748_vu_prepare_t_p14
 GO
 ~~START~~
 money
@@ -761,7 +761,7 @@ money
 ~~END~~
 
 
-EXECUTE BABEL_5748_vu_prepare_t_p15
+EXECUTE h62abae_BABEL_5748_vu_prepare_t_p15
 GO
 ~~START~~
 money
@@ -769,7 +769,7 @@ money
 ~~END~~
 
 
-EXECUTE BABEL_5748_vu_prepare_t_p16
+EXECUTE h62abae_BABEL_5748_vu_prepare_t_p16
 GO
 ~~START~~
 money
@@ -777,7 +777,7 @@ money
 ~~END~~
 
 
-EXECUTE BABEL_5748_vu_prepare_t_p17
+EXECUTE h62abae_BABEL_5748_vu_prepare_t_p17
 GO
 ~~START~~
 money
@@ -785,7 +785,7 @@ money
 ~~END~~
 
 
-EXECUTE BABEL_5748_vu_prepare_t_p18
+EXECUTE h62abae_BABEL_5748_vu_prepare_t_p18
 GO
 ~~START~~
 money
@@ -793,7 +793,7 @@ money
 ~~END~~
 
 
-SELECT * FROM BABEL_5748_vu_prepare_t_16
+SELECT * FROM h62abae_BABEL_5748_vu_prepare_t_16
 GO
 ~~START~~
 float
@@ -801,7 +801,7 @@ float
 ~~END~~
 
 
-SELECT * FROM BABEL_5748_vu_prepare_t_17
+SELECT * FROM h62abae_BABEL_5748_vu_prepare_t_17
 GO
 ~~START~~
 float
@@ -809,7 +809,7 @@ float
 ~~END~~
 
 
-SELECT * FROM BABEL_5748_vu_prepare_t_18
+SELECT * FROM h62abae_BABEL_5748_vu_prepare_t_18
 GO
 ~~START~~
 float
@@ -817,7 +817,7 @@ float
 ~~END~~
 
 
-SELECT * FROM BABEL_5748_vu_prepare_t_19
+SELECT * FROM h62abae_BABEL_5748_vu_prepare_t_19
 GO
 ~~START~~
 float
@@ -825,7 +825,7 @@ float
 ~~END~~
 
 
-SELECT * FROM BABEL_5748_vu_prepare_t_20
+SELECT * FROM h62abae_BABEL_5748_vu_prepare_t_20
 GO
 ~~START~~
 float
@@ -833,7 +833,7 @@ float
 ~~END~~
 
 
-EXECUTE BABEL_5748_vu_prepare_t_p19
+EXECUTE h62abae_BABEL_5748_vu_prepare_t_p19
 GO
 ~~START~~
 money
@@ -841,7 +841,7 @@ money
 ~~END~~
 
 
-EXECUTE BABEL_5748_vu_prepare_t_p20
+EXECUTE h62abae_BABEL_5748_vu_prepare_t_p20
 GO
 ~~START~~
 money
@@ -849,7 +849,7 @@ money
 ~~END~~
 
 
-EXECUTE BABEL_5748_vu_prepare_t_p21
+EXECUTE h62abae_BABEL_5748_vu_prepare_t_p21
 GO
 ~~START~~
 money
@@ -857,7 +857,7 @@ money
 ~~END~~
 
 
-EXECUTE BABEL_5748_vu_prepare_t_p22
+EXECUTE h62abae_BABEL_5748_vu_prepare_t_p22
 GO
 ~~START~~
 money
@@ -865,7 +865,7 @@ money
 ~~END~~
 
 
-EXECUTE BABEL_5748_vu_prepare_t_p23
+EXECUTE h62abae_BABEL_5748_vu_prepare_t_p23
 GO
 ~~START~~
 money
@@ -873,7 +873,7 @@ money
 ~~END~~
 
 
-EXECUTE BABEL_5748_vu_prepare_t_p24
+EXECUTE h62abae_BABEL_5748_vu_prepare_t_p24
 GO
 ~~START~~
 money
@@ -882,7 +882,7 @@ money
 ~~ERROR (Message: value for domain smallmoney violates check constraint "smallmoney_check")~~
 
 
-SELECT * FROM BABEL_5748_vu_prepare_t_table8;
+SELECT * FROM h62abae_BABEL_5748_vu_prepare_t_table8;
 GO
 ~~START~~
 int#!#money
@@ -890,7 +890,7 @@ int#!#money
 ~~END~~
 
 
-SELECT * FROM BABEL_5748_vu_prepare_t_table9;
+SELECT * FROM h62abae_BABEL_5748_vu_prepare_t_table9;
 GO
 ~~START~~
 int#!#money
@@ -898,7 +898,7 @@ int#!#money
 ~~END~~
 
 
-SELECT * FROM BABEL_5748_vu_prepare_t_table10;
+SELECT * FROM h62abae_BABEL_5748_vu_prepare_t_table10;
 GO
 ~~START~~
 int#!#money
@@ -906,7 +906,7 @@ int#!#money
 ~~END~~
 
 
-SELECT * FROM BABEL_5748_vu_prepare_t_table11;
+SELECT * FROM h62abae_BABEL_5748_vu_prepare_t_table11;
 GO
 ~~START~~
 int#!#smallmoney
@@ -914,7 +914,7 @@ int#!#smallmoney
 ~~END~~
 
 
-SELECT * FROM BABEL_5748_vu_prepare_t_table12;
+SELECT * FROM h62abae_BABEL_5748_vu_prepare_t_table12;
 GO
 ~~START~~
 int#!#smallmoney
@@ -922,7 +922,7 @@ int#!#smallmoney
 ~~END~~
 
 
-SELECT * FROM BABEL_5748_vu_prepare_t_table13;
+SELECT * FROM h62abae_BABEL_5748_vu_prepare_t_table13;
 GO
 ~~START~~
 int#!#smallmoney

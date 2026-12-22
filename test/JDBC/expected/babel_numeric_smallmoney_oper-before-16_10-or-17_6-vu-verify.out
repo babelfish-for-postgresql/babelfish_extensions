@@ -1,5 +1,5 @@
 -- psql
-analyse master_dbo.babel_test_numeric_smallmoney_vu_prepare;
+analyse master_dbo.h59c4a4_babel_test_numeric_smallmoney_vu_prepare;
 GO
 
 -- tsql
@@ -28,14 +28,14 @@ off
 SET BABELFISH_SHOWPLAN_ALL on
 GO
 
-exec babel_test_numeric_smallmoney_p0;
+exec h59c4a4_babel_test_numeric_smallmoney_p0;
 GO
 ~~START~~
 text
-Query Text: EXEC babel_test_numeric_smallmoney_p0
-  Query Text: select count(*) from babel_test_numeric_smallmoney_vu_prepare where a = cast(1 as smallmoney)
+Query Text: EXEC h59c4a4_babel_test_numeric_smallmoney_p0
+  Query Text: select count(*) from h59c4a4_babel_test_numeric_smallmoney_vu_prepare where a = cast(1 as smallmoney)
   ->  Aggregate
-        ->  Index Only Scan using babel_test_numeric_smallmoney_v94fa06bc45ea9fdb2673b798a908ae3f on babel_test_numeric_smallmoney_vu_prepare
+        ->  Index Only Scan using babel_test_numeric_smallmoney_v1d1fed7612f69fd732f74fa6c6e60ca0 on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
               Index Cond: (a = (('1.0000'::fixeddecimal(10,4))::smallmoney(655368))::fixeddecimal)
 ~~END~~
 
@@ -44,14 +44,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 106.041 ms
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p00;
+exec h59c4a4_babel_test_numeric_smallmoney_p00;
 GO
 ~~START~~
 text
-Query Text: EXEC babel_test_numeric_smallmoney_p00
-  Query Text: select count(*) from babel_test_numeric_smallmoney_vu_prepare where cast(1 as smallmoney) = a
+Query Text: EXEC h59c4a4_babel_test_numeric_smallmoney_p00
+  Query Text: select count(*) from h59c4a4_babel_test_numeric_smallmoney_vu_prepare where cast(1 as smallmoney) = a
   ->  Aggregate
-        ->  Index Only Scan using babel_test_numeric_smallmoney_v94fa06bc45ea9fdb2673b798a908ae3f on babel_test_numeric_smallmoney_vu_prepare
+        ->  Index Only Scan using babel_test_numeric_smallmoney_v1d1fed7612f69fd732f74fa6c6e60ca0 on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
               Index Cond: (a = (('1.0000'::fixeddecimal(10,4))::smallmoney(655368))::fixeddecimal)
 ~~END~~
 
@@ -60,14 +60,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 6.214 ms
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p1;
+exec h59c4a4_babel_test_numeric_smallmoney_p1;
 GO
 ~~START~~
 text
-Query Text: EXEC babel_test_numeric_smallmoney_p1
-  Query Text: select count(*) from babel_test_numeric_smallmoney_vu_prepare where a IS NULL
+Query Text: EXEC h59c4a4_babel_test_numeric_smallmoney_p1
+  Query Text: select count(*) from h59c4a4_babel_test_numeric_smallmoney_vu_prepare where a IS NULL
   ->  Aggregate
-        ->  Index Only Scan using babel_test_numeric_smallmoney_v94fa06bc45ea9fdb2673b798a908ae3f on babel_test_numeric_smallmoney_vu_prepare
+        ->  Index Only Scan using babel_test_numeric_smallmoney_v1d1fed7612f69fd732f74fa6c6e60ca0 on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
               Index Cond: (a IS NULL)
 ~~END~~
 
@@ -76,14 +76,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 2.829 ms
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p2;
+exec h59c4a4_babel_test_numeric_smallmoney_p2;
 GO
 ~~START~~
 text
-Query Text: EXEC babel_test_numeric_smallmoney_p2
-  Query Text: select count(*) from babel_test_numeric_smallmoney_vu_prepare where a <> cast(5 as smallmoney)
+Query Text: EXEC h59c4a4_babel_test_numeric_smallmoney_p2
+  Query Text: select count(*) from h59c4a4_babel_test_numeric_smallmoney_vu_prepare where a <> cast(5 as smallmoney)
   ->  Aggregate
-        ->  Seq Scan on babel_test_numeric_smallmoney_vu_prepare
+        ->  Seq Scan on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
               Filter: (a <> (('5.0000'::fixeddecimal(10,4))::smallmoney(655368))::fixeddecimal)
 ~~END~~
 
@@ -92,14 +92,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 1.080 ms
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p3;
+exec h59c4a4_babel_test_numeric_smallmoney_p3;
 GO
 ~~START~~
 text
-Query Text: EXEC babel_test_numeric_smallmoney_p3
-  Query Text: select count(*) from babel_test_numeric_smallmoney_vu_prepare where cast(5 as smallmoney) <> a
+Query Text: EXEC h59c4a4_babel_test_numeric_smallmoney_p3
+  Query Text: select count(*) from h59c4a4_babel_test_numeric_smallmoney_vu_prepare where cast(5 as smallmoney) <> a
   ->  Aggregate
-        ->  Seq Scan on babel_test_numeric_smallmoney_vu_prepare
+        ->  Seq Scan on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
               Filter: ((('5.0000'::fixeddecimal(10,4))::smallmoney(655368))::fixeddecimal <> a)
 ~~END~~
 
@@ -108,14 +108,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.547 ms
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p4;
+exec h59c4a4_babel_test_numeric_smallmoney_p4;
 GO
 ~~START~~
 text
-Query Text: EXEC babel_test_numeric_smallmoney_p4
-  Query Text: select count(*) from babel_test_numeric_smallmoney_vu_prepare where a < cast(5 as smallmoney)
+Query Text: EXEC h59c4a4_babel_test_numeric_smallmoney_p4
+  Query Text: select count(*) from h59c4a4_babel_test_numeric_smallmoney_vu_prepare where a < cast(5 as smallmoney)
   ->  Aggregate
-        ->  Index Only Scan using babel_test_numeric_smallmoney_v94fa06bc45ea9fdb2673b798a908ae3f on babel_test_numeric_smallmoney_vu_prepare
+        ->  Index Only Scan using babel_test_numeric_smallmoney_v1d1fed7612f69fd732f74fa6c6e60ca0 on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
               Index Cond: (a < (('5.0000'::fixeddecimal(10,4))::smallmoney(655368))::fixeddecimal)
 ~~END~~
 
@@ -124,14 +124,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 2.595 ms
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p5;
+exec h59c4a4_babel_test_numeric_smallmoney_p5;
 GO
 ~~START~~
 text
-Query Text: EXEC babel_test_numeric_smallmoney_p5
-  Query Text: select count(*) from babel_test_numeric_smallmoney_vu_prepare where cast(5 as smallmoney) > a
+Query Text: EXEC h59c4a4_babel_test_numeric_smallmoney_p5
+  Query Text: select count(*) from h59c4a4_babel_test_numeric_smallmoney_vu_prepare where cast(5 as smallmoney) > a
   ->  Aggregate
-        ->  Index Only Scan using babel_test_numeric_smallmoney_v94fa06bc45ea9fdb2673b798a908ae3f on babel_test_numeric_smallmoney_vu_prepare
+        ->  Index Only Scan using babel_test_numeric_smallmoney_v1d1fed7612f69fd732f74fa6c6e60ca0 on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
               Index Cond: (a < (('5.0000'::fixeddecimal(10,4))::smallmoney(655368))::fixeddecimal)
 ~~END~~
 
@@ -140,14 +140,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 3.101 ms
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p6;
+exec h59c4a4_babel_test_numeric_smallmoney_p6;
 GO
 ~~START~~
 text
-Query Text: EXEC babel_test_numeric_smallmoney_p6
-  Query Text: select count(*) from babel_test_numeric_smallmoney_vu_prepare where a < cast(-214748.3648 as smallmoney)
+Query Text: EXEC h59c4a4_babel_test_numeric_smallmoney_p6
+  Query Text: select count(*) from h59c4a4_babel_test_numeric_smallmoney_vu_prepare where a < cast(-214748.3648 as smallmoney)
   ->  Aggregate
-        ->  Index Only Scan using babel_test_numeric_smallmoney_v94fa06bc45ea9fdb2673b798a908ae3f on babel_test_numeric_smallmoney_vu_prepare
+        ->  Index Only Scan using babel_test_numeric_smallmoney_v1d1fed7612f69fd732f74fa6c6e60ca0 on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
               Index Cond: (a < (('-214748.3648'::fixeddecimal(10,4))::smallmoney(655368))::fixeddecimal)
 ~~END~~
 
@@ -156,14 +156,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 8.694 ms
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p7;
+exec h59c4a4_babel_test_numeric_smallmoney_p7;
 GO
 ~~START~~
 text
-Query Text: EXEC babel_test_numeric_smallmoney_p7
-  Query Text: select count(*) from babel_test_numeric_smallmoney_vu_prepare where cast(-214748.3648 as smallmoney) > a
+Query Text: EXEC h59c4a4_babel_test_numeric_smallmoney_p7
+  Query Text: select count(*) from h59c4a4_babel_test_numeric_smallmoney_vu_prepare where cast(-214748.3648 as smallmoney) > a
   ->  Aggregate
-        ->  Index Only Scan using babel_test_numeric_smallmoney_v94fa06bc45ea9fdb2673b798a908ae3f on babel_test_numeric_smallmoney_vu_prepare
+        ->  Index Only Scan using babel_test_numeric_smallmoney_v1d1fed7612f69fd732f74fa6c6e60ca0 on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
               Index Cond: (a < (('-214748.3648'::fixeddecimal(10,4))::smallmoney(655368))::fixeddecimal)
 ~~END~~
 
@@ -172,14 +172,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 2.453 ms
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p8;
+exec h59c4a4_babel_test_numeric_smallmoney_p8;
 GO
 ~~START~~
 text
-Query Text: EXEC babel_test_numeric_smallmoney_p8
-  Query Text: select count(*) from babel_test_numeric_smallmoney_vu_prepare where a <= cast(5 as smallmoney)
+Query Text: EXEC h59c4a4_babel_test_numeric_smallmoney_p8
+  Query Text: select count(*) from h59c4a4_babel_test_numeric_smallmoney_vu_prepare where a <= cast(5 as smallmoney)
   ->  Aggregate
-        ->  Index Only Scan using babel_test_numeric_smallmoney_v94fa06bc45ea9fdb2673b798a908ae3f on babel_test_numeric_smallmoney_vu_prepare
+        ->  Index Only Scan using babel_test_numeric_smallmoney_v1d1fed7612f69fd732f74fa6c6e60ca0 on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
               Index Cond: (a <= (('5.0000'::fixeddecimal(10,4))::smallmoney(655368))::fixeddecimal)
 ~~END~~
 
@@ -188,14 +188,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.533 ms
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p9;
+exec h59c4a4_babel_test_numeric_smallmoney_p9;
 GO
 ~~START~~
 text
-Query Text: EXEC babel_test_numeric_smallmoney_p9
-  Query Text: select count(*) from babel_test_numeric_smallmoney_vu_prepare where cast(5 as smallmoney) >= a
+Query Text: EXEC h59c4a4_babel_test_numeric_smallmoney_p9
+  Query Text: select count(*) from h59c4a4_babel_test_numeric_smallmoney_vu_prepare where cast(5 as smallmoney) >= a
   ->  Aggregate
-        ->  Index Only Scan using babel_test_numeric_smallmoney_v94fa06bc45ea9fdb2673b798a908ae3f on babel_test_numeric_smallmoney_vu_prepare
+        ->  Index Only Scan using babel_test_numeric_smallmoney_v1d1fed7612f69fd732f74fa6c6e60ca0 on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
               Index Cond: (a <= (('5.0000'::fixeddecimal(10,4))::smallmoney(655368))::fixeddecimal)
 ~~END~~
 
@@ -204,14 +204,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 1.064 ms
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p10;
+exec h59c4a4_babel_test_numeric_smallmoney_p10;
 GO
 ~~START~~
 text
-Query Text: EXEC babel_test_numeric_smallmoney_p10
-  Query Text: select count(*) from babel_test_numeric_smallmoney_vu_prepare where a > cast(99995 as smallmoney)
+Query Text: EXEC h59c4a4_babel_test_numeric_smallmoney_p10
+  Query Text: select count(*) from h59c4a4_babel_test_numeric_smallmoney_vu_prepare where a > cast(99995 as smallmoney)
   ->  Aggregate
-        ->  Index Only Scan using babel_test_numeric_smallmoney_v94fa06bc45ea9fdb2673b798a908ae3f on babel_test_numeric_smallmoney_vu_prepare
+        ->  Index Only Scan using babel_test_numeric_smallmoney_v1d1fed7612f69fd732f74fa6c6e60ca0 on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
               Index Cond: (a > (('99995.0000'::fixeddecimal(10,4))::smallmoney(655368))::fixeddecimal)
 ~~END~~
 
@@ -220,14 +220,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 3.092 ms
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p11;
+exec h59c4a4_babel_test_numeric_smallmoney_p11;
 GO
 ~~START~~
 text
-Query Text: EXEC babel_test_numeric_smallmoney_p11
-  Query Text: select count(*) from babel_test_numeric_smallmoney_vu_prepare where cast(99995 as smallmoney) < a
+Query Text: EXEC h59c4a4_babel_test_numeric_smallmoney_p11
+  Query Text: select count(*) from h59c4a4_babel_test_numeric_smallmoney_vu_prepare where cast(99995 as smallmoney) < a
   ->  Aggregate
-        ->  Index Only Scan using babel_test_numeric_smallmoney_v94fa06bc45ea9fdb2673b798a908ae3f on babel_test_numeric_smallmoney_vu_prepare
+        ->  Index Only Scan using babel_test_numeric_smallmoney_v1d1fed7612f69fd732f74fa6c6e60ca0 on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
               Index Cond: (a > (('99995.0000'::fixeddecimal(10,4))::smallmoney(655368))::fixeddecimal)
 ~~END~~
 
@@ -236,14 +236,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 2.538 ms
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p12;
+exec h59c4a4_babel_test_numeric_smallmoney_p12;
 GO
 ~~START~~
 text
-Query Text: EXEC babel_test_numeric_smallmoney_p12
-  Query Text: select count(*) from babel_test_numeric_smallmoney_vu_prepare where a >= cast(99995 as smallmoney)
+Query Text: EXEC h59c4a4_babel_test_numeric_smallmoney_p12
+  Query Text: select count(*) from h59c4a4_babel_test_numeric_smallmoney_vu_prepare where a >= cast(99995 as smallmoney)
   ->  Aggregate
-        ->  Index Only Scan using babel_test_numeric_smallmoney_v94fa06bc45ea9fdb2673b798a908ae3f on babel_test_numeric_smallmoney_vu_prepare
+        ->  Index Only Scan using babel_test_numeric_smallmoney_v1d1fed7612f69fd732f74fa6c6e60ca0 on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
               Index Cond: (a >= (('99995.0000'::fixeddecimal(10,4))::smallmoney(655368))::fixeddecimal)
 ~~END~~
 
@@ -252,14 +252,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.257 ms
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p13;
+exec h59c4a4_babel_test_numeric_smallmoney_p13;
 GO
 ~~START~~
 text
-Query Text: EXEC babel_test_numeric_smallmoney_p13
-  Query Text: select count(*) from babel_test_numeric_smallmoney_vu_prepare where cast(99995 as smallmoney) <= a
+Query Text: EXEC h59c4a4_babel_test_numeric_smallmoney_p13
+  Query Text: select count(*) from h59c4a4_babel_test_numeric_smallmoney_vu_prepare where cast(99995 as smallmoney) <= a
   ->  Aggregate
-        ->  Index Only Scan using babel_test_numeric_smallmoney_v94fa06bc45ea9fdb2673b798a908ae3f on babel_test_numeric_smallmoney_vu_prepare
+        ->  Index Only Scan using babel_test_numeric_smallmoney_v1d1fed7612f69fd732f74fa6c6e60ca0 on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
               Index Cond: (a >= (('99995.0000'::fixeddecimal(10,4))::smallmoney(655368))::fixeddecimal)
 ~~END~~
 
@@ -268,14 +268,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.110 ms
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p14;
+exec h59c4a4_babel_test_numeric_smallmoney_p14;
 GO
 ~~START~~
 text
-Query Text: EXEC babel_test_numeric_smallmoney_p14
-  Query Text: select count(*) from babel_test_numeric_smallmoney_vu_prepare where a > cast(214748.3647 as smallmoney)
+Query Text: EXEC h59c4a4_babel_test_numeric_smallmoney_p14
+  Query Text: select count(*) from h59c4a4_babel_test_numeric_smallmoney_vu_prepare where a > cast(214748.3647 as smallmoney)
   ->  Aggregate
-        ->  Index Only Scan using babel_test_numeric_smallmoney_v94fa06bc45ea9fdb2673b798a908ae3f on babel_test_numeric_smallmoney_vu_prepare
+        ->  Index Only Scan using babel_test_numeric_smallmoney_v1d1fed7612f69fd732f74fa6c6e60ca0 on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
               Index Cond: (a > (('214748.3647'::fixeddecimal(10,4))::smallmoney(655368))::fixeddecimal)
 ~~END~~
 
@@ -284,14 +284,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.154 ms
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p15;
+exec h59c4a4_babel_test_numeric_smallmoney_p15;
 GO
 ~~START~~
 text
-Query Text: EXEC babel_test_numeric_smallmoney_p15
-  Query Text: select count(*) from babel_test_numeric_smallmoney_vu_prepare where cast(214748.3647 as smallmoney) < a
+Query Text: EXEC h59c4a4_babel_test_numeric_smallmoney_p15
+  Query Text: select count(*) from h59c4a4_babel_test_numeric_smallmoney_vu_prepare where cast(214748.3647 as smallmoney) < a
   ->  Aggregate
-        ->  Index Only Scan using babel_test_numeric_smallmoney_v94fa06bc45ea9fdb2673b798a908ae3f on babel_test_numeric_smallmoney_vu_prepare
+        ->  Index Only Scan using babel_test_numeric_smallmoney_v1d1fed7612f69fd732f74fa6c6e60ca0 on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
               Index Cond: (a > (('214748.3647'::fixeddecimal(10,4))::smallmoney(655368))::fixeddecimal)
 ~~END~~
 
@@ -300,14 +300,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.516 ms
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p16;
+exec h59c4a4_babel_test_numeric_smallmoney_p16;
 GO
 ~~START~~
 text
-Query Text: EXEC babel_test_numeric_smallmoney_p16
-  Query Text: select count(*) from babel_test_numeric_smallmoney_vu_prepare where a > cast(5 as smallmoney)
+Query Text: EXEC h59c4a4_babel_test_numeric_smallmoney_p16
+  Query Text: select count(*) from h59c4a4_babel_test_numeric_smallmoney_vu_prepare where a > cast(5 as smallmoney)
   ->  Aggregate
-        ->  Seq Scan on babel_test_numeric_smallmoney_vu_prepare
+        ->  Seq Scan on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
               Filter: (a > (('5.0000'::fixeddecimal(10,4))::smallmoney(655368))::fixeddecimal)
 ~~END~~
 
@@ -316,14 +316,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.251 ms
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p17;
+exec h59c4a4_babel_test_numeric_smallmoney_p17;
 GO
 ~~START~~
 text
-Query Text: EXEC babel_test_numeric_smallmoney_p17
-  Query Text: select count(*) from babel_test_numeric_smallmoney_vu_prepare where cast(5 as smallmoney) < a
+Query Text: EXEC h59c4a4_babel_test_numeric_smallmoney_p17
+  Query Text: select count(*) from h59c4a4_babel_test_numeric_smallmoney_vu_prepare where cast(5 as smallmoney) < a
   ->  Aggregate
-        ->  Seq Scan on babel_test_numeric_smallmoney_vu_prepare
+        ->  Seq Scan on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
               Filter: ((('5.0000'::fixeddecimal(10,4))::smallmoney(655368))::fixeddecimal < a)
 ~~END~~
 
@@ -332,14 +332,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.107 ms
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p18;
+exec h59c4a4_babel_test_numeric_smallmoney_p18;
 GO
 ~~START~~
 text
-Query Text: EXEC babel_test_numeric_smallmoney_p18
-  Query Text: select count(*) from babel_test_numeric_smallmoney_vu_prepare where a between cast(5 as smallmoney) and cast(10 as smallmoney)
+Query Text: EXEC h59c4a4_babel_test_numeric_smallmoney_p18
+  Query Text: select count(*) from h59c4a4_babel_test_numeric_smallmoney_vu_prepare where a between cast(5 as smallmoney) and cast(10 as smallmoney)
   ->  Aggregate
-        ->  Index Only Scan using babel_test_numeric_smallmoney_v94fa06bc45ea9fdb2673b798a908ae3f on babel_test_numeric_smallmoney_vu_prepare
+        ->  Index Only Scan using babel_test_numeric_smallmoney_v1d1fed7612f69fd732f74fa6c6e60ca0 on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
               Index Cond: ((a >= (('5.0000'::fixeddecimal(10,4))::smallmoney(655368))::fixeddecimal) AND (a <= (('10.0000'::fixeddecimal(10,4))::smallmoney(655368))::fixeddecimal))
 ~~END~~
 
@@ -348,14 +348,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 4.216 ms
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p19;
+exec h59c4a4_babel_test_numeric_smallmoney_p19;
 GO
 ~~START~~
 text
-Query Text: EXEC babel_test_numeric_smallmoney_p19
-  Query Text: select count(*) from babel_test_numeric_smallmoney_vu_prepare where a between cast(5 as smallmoney) and cast(214748.3647 as smallmoney)
+Query Text: EXEC h59c4a4_babel_test_numeric_smallmoney_p19
+  Query Text: select count(*) from h59c4a4_babel_test_numeric_smallmoney_vu_prepare where a between cast(5 as smallmoney) and cast(214748.3647 as smallmoney)
   ->  Aggregate
-        ->  Seq Scan on babel_test_numeric_smallmoney_vu_prepare
+        ->  Seq Scan on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
               Filter: ((a >= (('5.0000'::fixeddecimal(10,4))::smallmoney(655368))::fixeddecimal) AND (a <= (('214748.3647'::fixeddecimal(10,4))::smallmoney(655368))::fixeddecimal))
 ~~END~~
 
@@ -364,14 +364,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.124 ms
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p20;
+exec h59c4a4_babel_test_numeric_smallmoney_p20;
 GO
 ~~START~~
 text
-Query Text: EXEC babel_test_numeric_smallmoney_p20
-  Query Text: select count(*) from babel_test_numeric_smallmoney_vu_prepare where (a between cast(5 as smallmoney) and cast(99995 as smallmoney)) and a = cast(10 as smallmoney)
+Query Text: EXEC h59c4a4_babel_test_numeric_smallmoney_p20
+  Query Text: select count(*) from h59c4a4_babel_test_numeric_smallmoney_vu_prepare where (a between cast(5 as smallmoney) and cast(99995 as smallmoney)) and a = cast(10 as smallmoney)
   ->  Aggregate
-        ->  Index Only Scan using babel_test_numeric_smallmoney_v94fa06bc45ea9fdb2673b798a908ae3f on babel_test_numeric_smallmoney_vu_prepare
+        ->  Index Only Scan using babel_test_numeric_smallmoney_v1d1fed7612f69fd732f74fa6c6e60ca0 on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
               Index Cond: ((a >= (('5.0000'::fixeddecimal(10,4))::smallmoney(655368))::fixeddecimal) AND (a <= (('99995.0000'::fixeddecimal(10,4))::smallmoney(655368))::fixeddecimal) AND (a = (('10.0000'::fixeddecimal(10,4))::smallmoney(655368))::fixeddecimal))
 ~~END~~
 
@@ -380,14 +380,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 8.313 ms
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p21;
+exec h59c4a4_babel_test_numeric_smallmoney_p21;
 GO
 ~~START~~
 text
-Query Text: EXEC babel_test_numeric_smallmoney_p21
-  Query Text: select count(*) from babel_test_numeric_smallmoney_vu_prepare where a > cast(5 as smallmoney) and a < cast(7 as smallmoney)
+Query Text: EXEC h59c4a4_babel_test_numeric_smallmoney_p21
+  Query Text: select count(*) from h59c4a4_babel_test_numeric_smallmoney_vu_prepare where a > cast(5 as smallmoney) and a < cast(7 as smallmoney)
   ->  Aggregate
-        ->  Index Only Scan using babel_test_numeric_smallmoney_v94fa06bc45ea9fdb2673b798a908ae3f on babel_test_numeric_smallmoney_vu_prepare
+        ->  Index Only Scan using babel_test_numeric_smallmoney_v1d1fed7612f69fd732f74fa6c6e60ca0 on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
               Index Cond: ((a > (('5.0000'::fixeddecimal(10,4))::smallmoney(655368))::fixeddecimal) AND (a < (('7.0000'::fixeddecimal(10,4))::smallmoney(655368))::fixeddecimal))
 ~~END~~
 
@@ -396,14 +396,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.170 ms
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p22;
+exec h59c4a4_babel_test_numeric_smallmoney_p22;
 GO
 ~~START~~
 text
-Query Text: EXEC babel_test_numeric_smallmoney_p22
-  Query Text: select count(*) from babel_test_numeric_smallmoney_vu_prepare where cast(5 as smallmoney) < a and cast(7 as smallmoney) > a
+Query Text: EXEC h59c4a4_babel_test_numeric_smallmoney_p22
+  Query Text: select count(*) from h59c4a4_babel_test_numeric_smallmoney_vu_prepare where cast(5 as smallmoney) < a and cast(7 as smallmoney) > a
   ->  Aggregate
-        ->  Index Only Scan using babel_test_numeric_smallmoney_v94fa06bc45ea9fdb2673b798a908ae3f on babel_test_numeric_smallmoney_vu_prepare
+        ->  Index Only Scan using babel_test_numeric_smallmoney_v1d1fed7612f69fd732f74fa6c6e60ca0 on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
               Index Cond: ((a > (('5.0000'::fixeddecimal(10,4))::smallmoney(655368))::fixeddecimal) AND (a < (('7.0000'::fixeddecimal(10,4))::smallmoney(655368))::fixeddecimal))
 ~~END~~
 
@@ -412,14 +412,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.193 ms
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p23;
+exec h59c4a4_babel_test_numeric_smallmoney_p23;
 GO
 ~~START~~
 text
-Query Text: EXEC babel_test_numeric_smallmoney_p23
-  Query Text: select count(*) from babel_test_numeric_smallmoney_vu_prepare where a <> cast(5 as smallmoney)
+Query Text: EXEC h59c4a4_babel_test_numeric_smallmoney_p23
+  Query Text: select count(*) from h59c4a4_babel_test_numeric_smallmoney_vu_prepare where a <> cast(5 as smallmoney)
   ->  Aggregate
-        ->  Seq Scan on babel_test_numeric_smallmoney_vu_prepare
+        ->  Seq Scan on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
               Filter: (a <> (('5.0000'::fixeddecimal(10,4))::smallmoney(655368))::fixeddecimal)
 ~~END~~
 
@@ -428,14 +428,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.110 ms
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p24;
+exec h59c4a4_babel_test_numeric_smallmoney_p24;
 GO
 ~~START~~
 text
-Query Text: EXEC babel_test_numeric_smallmoney_p24
-  Query Text: select count(*) from babel_test_numeric_smallmoney_vu_prepare where a < cast(5 as smallmoney)
+Query Text: EXEC h59c4a4_babel_test_numeric_smallmoney_p24
+  Query Text: select count(*) from h59c4a4_babel_test_numeric_smallmoney_vu_prepare where a < cast(5 as smallmoney)
   ->  Aggregate
-        ->  Index Only Scan using babel_test_numeric_smallmoney_v94fa06bc45ea9fdb2673b798a908ae3f on babel_test_numeric_smallmoney_vu_prepare
+        ->  Index Only Scan using babel_test_numeric_smallmoney_v1d1fed7612f69fd732f74fa6c6e60ca0 on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
               Index Cond: (a < (('5.0000'::fixeddecimal(10,4))::smallmoney(655368))::fixeddecimal)
 ~~END~~
 
@@ -444,14 +444,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.107 ms
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p25;
+exec h59c4a4_babel_test_numeric_smallmoney_p25;
 GO
 ~~START~~
 text
-Query Text: EXEC babel_test_numeric_smallmoney_p25
-  Query Text: select count(*) from babel_test_numeric_smallmoney_vu_prepare where a < cast(-214748.3648 as smallmoney)
+Query Text: EXEC h59c4a4_babel_test_numeric_smallmoney_p25
+  Query Text: select count(*) from h59c4a4_babel_test_numeric_smallmoney_vu_prepare where a < cast(-214748.3648 as smallmoney)
   ->  Aggregate
-        ->  Index Only Scan using babel_test_numeric_smallmoney_v94fa06bc45ea9fdb2673b798a908ae3f on babel_test_numeric_smallmoney_vu_prepare
+        ->  Index Only Scan using babel_test_numeric_smallmoney_v1d1fed7612f69fd732f74fa6c6e60ca0 on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
               Index Cond: (a < (('-214748.3648'::fixeddecimal(10,4))::smallmoney(655368))::fixeddecimal)
 ~~END~~
 
@@ -460,14 +460,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.109 ms
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p26;
+exec h59c4a4_babel_test_numeric_smallmoney_p26;
 GO
 ~~START~~
 text
-Query Text: EXEC babel_test_numeric_smallmoney_p26
-  Query Text: select count(*) from babel_test_numeric_smallmoney_vu_prepare where a <= cast(5 as smallmoney)
+Query Text: EXEC h59c4a4_babel_test_numeric_smallmoney_p26
+  Query Text: select count(*) from h59c4a4_babel_test_numeric_smallmoney_vu_prepare where a <= cast(5 as smallmoney)
   ->  Aggregate
-        ->  Index Only Scan using babel_test_numeric_smallmoney_v94fa06bc45ea9fdb2673b798a908ae3f on babel_test_numeric_smallmoney_vu_prepare
+        ->  Index Only Scan using babel_test_numeric_smallmoney_v1d1fed7612f69fd732f74fa6c6e60ca0 on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
               Index Cond: (a <= (('5.0000'::fixeddecimal(10,4))::smallmoney(655368))::fixeddecimal)
 ~~END~~
 
@@ -476,14 +476,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.106 ms
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p27;
+exec h59c4a4_babel_test_numeric_smallmoney_p27;
 GO
 ~~START~~
 text
-Query Text: EXEC babel_test_numeric_smallmoney_p27
-  Query Text: select count(*) from babel_test_numeric_smallmoney_vu_prepare where a > cast(99995 as smallmoney)
+Query Text: EXEC h59c4a4_babel_test_numeric_smallmoney_p27
+  Query Text: select count(*) from h59c4a4_babel_test_numeric_smallmoney_vu_prepare where a > cast(99995 as smallmoney)
   ->  Aggregate
-        ->  Index Only Scan using babel_test_numeric_smallmoney_v94fa06bc45ea9fdb2673b798a908ae3f on babel_test_numeric_smallmoney_vu_prepare
+        ->  Index Only Scan using babel_test_numeric_smallmoney_v1d1fed7612f69fd732f74fa6c6e60ca0 on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
               Index Cond: (a > (('99995.0000'::fixeddecimal(10,4))::smallmoney(655368))::fixeddecimal)
 ~~END~~
 
@@ -492,14 +492,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.107 ms
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p28;
+exec h59c4a4_babel_test_numeric_smallmoney_p28;
 GO
 ~~START~~
 text
-Query Text: EXEC babel_test_numeric_smallmoney_p28
-  Query Text: select count(*) from babel_test_numeric_smallmoney_vu_prepare where a >= cast(99995 as smallmoney)
+Query Text: EXEC h59c4a4_babel_test_numeric_smallmoney_p28
+  Query Text: select count(*) from h59c4a4_babel_test_numeric_smallmoney_vu_prepare where a >= cast(99995 as smallmoney)
   ->  Aggregate
-        ->  Index Only Scan using babel_test_numeric_smallmoney_v94fa06bc45ea9fdb2673b798a908ae3f on babel_test_numeric_smallmoney_vu_prepare
+        ->  Index Only Scan using babel_test_numeric_smallmoney_v1d1fed7612f69fd732f74fa6c6e60ca0 on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
               Index Cond: (a >= (('99995.0000'::fixeddecimal(10,4))::smallmoney(655368))::fixeddecimal)
 ~~END~~
 
@@ -508,14 +508,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.106 ms
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p29;
+exec h59c4a4_babel_test_numeric_smallmoney_p29;
 GO
 ~~START~~
 text
-Query Text: EXEC babel_test_numeric_smallmoney_p29
-  Query Text: select count(*) from babel_test_numeric_smallmoney_vu_prepare where a > cast(214748.3647 as smallmoney)
+Query Text: EXEC h59c4a4_babel_test_numeric_smallmoney_p29
+  Query Text: select count(*) from h59c4a4_babel_test_numeric_smallmoney_vu_prepare where a > cast(214748.3647 as smallmoney)
   ->  Aggregate
-        ->  Index Only Scan using babel_test_numeric_smallmoney_v94fa06bc45ea9fdb2673b798a908ae3f on babel_test_numeric_smallmoney_vu_prepare
+        ->  Index Only Scan using babel_test_numeric_smallmoney_v1d1fed7612f69fd732f74fa6c6e60ca0 on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
               Index Cond: (a > (('214748.3647'::fixeddecimal(10,4))::smallmoney(655368))::fixeddecimal)
 ~~END~~
 
@@ -524,14 +524,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.106 ms
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p30;
+exec h59c4a4_babel_test_numeric_smallmoney_p30;
 GO
 ~~START~~
 text
-Query Text: EXEC babel_test_numeric_smallmoney_p30
-  Query Text: select count(*) from babel_test_numeric_smallmoney_vu_prepare where a > cast(5 as smallmoney)
+Query Text: EXEC h59c4a4_babel_test_numeric_smallmoney_p30
+  Query Text: select count(*) from h59c4a4_babel_test_numeric_smallmoney_vu_prepare where a > cast(5 as smallmoney)
   ->  Aggregate
-        ->  Seq Scan on babel_test_numeric_smallmoney_vu_prepare
+        ->  Seq Scan on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
               Filter: (a > (('5.0000'::fixeddecimal(10,4))::smallmoney(655368))::fixeddecimal)
 ~~END~~
 
@@ -544,224 +544,224 @@ Babelfish T-SQL Batch Parsing Time: 0.105 ms
 SET BABELFISH_SHOWPLAN_ALL off
 GO
 
-exec babel_test_numeric_smallmoney_p0;
+exec h59c4a4_babel_test_numeric_smallmoney_p0;
 GO
 ~~START~~
 int
 1
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p00;
+exec h59c4a4_babel_test_numeric_smallmoney_p00;
 GO
 ~~START~~
 int
 1
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p1;
+exec h59c4a4_babel_test_numeric_smallmoney_p1;
 GO
 ~~START~~
 int
 1
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p2;
+exec h59c4a4_babel_test_numeric_smallmoney_p2;
 GO
 ~~START~~
 int
 100001
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p3;
+exec h59c4a4_babel_test_numeric_smallmoney_p3;
 GO
 ~~START~~
 int
 100001
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p4;
+exec h59c4a4_babel_test_numeric_smallmoney_p4;
 GO
 ~~START~~
 int
 5
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p5;
+exec h59c4a4_babel_test_numeric_smallmoney_p5;
 GO
 ~~START~~
 int
 5
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p6;
+exec h59c4a4_babel_test_numeric_smallmoney_p6;
 GO
 ~~START~~
 int
 0
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p7;
+exec h59c4a4_babel_test_numeric_smallmoney_p7;
 GO
 ~~START~~
 int
 0
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p8;
+exec h59c4a4_babel_test_numeric_smallmoney_p8;
 GO
 ~~START~~
 int
 6
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p9;
+exec h59c4a4_babel_test_numeric_smallmoney_p9;
 GO
 ~~START~~
 int
 6
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p10;
+exec h59c4a4_babel_test_numeric_smallmoney_p10;
 GO
 ~~START~~
 int
 6
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p11;
+exec h59c4a4_babel_test_numeric_smallmoney_p11;
 GO
 ~~START~~
 int
 6
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p12;
+exec h59c4a4_babel_test_numeric_smallmoney_p12;
 GO
 ~~START~~
 int
 7
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p13;
+exec h59c4a4_babel_test_numeric_smallmoney_p13;
 GO
 ~~START~~
 int
 7
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p14;
+exec h59c4a4_babel_test_numeric_smallmoney_p14;
 GO
 ~~START~~
 int
 0
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p15;
+exec h59c4a4_babel_test_numeric_smallmoney_p15;
 GO
 ~~START~~
 int
 0
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p16;
+exec h59c4a4_babel_test_numeric_smallmoney_p16;
 GO
 ~~START~~
 int
 99996
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p17;
+exec h59c4a4_babel_test_numeric_smallmoney_p17;
 GO
 ~~START~~
 int
 99996
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p18;
+exec h59c4a4_babel_test_numeric_smallmoney_p18;
 GO
 ~~START~~
 int
 6
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p19;
+exec h59c4a4_babel_test_numeric_smallmoney_p19;
 GO
 ~~START~~
 int
 99997
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p20;
+exec h59c4a4_babel_test_numeric_smallmoney_p20;
 GO
 ~~START~~
 int
 1
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p21;
+exec h59c4a4_babel_test_numeric_smallmoney_p21;
 GO
 ~~START~~
 int
 1
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p22;
+exec h59c4a4_babel_test_numeric_smallmoney_p22;
 GO
 ~~START~~
 int
 1
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p23;
+exec h59c4a4_babel_test_numeric_smallmoney_p23;
 GO
 ~~START~~
 int
 100001
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p24;
+exec h59c4a4_babel_test_numeric_smallmoney_p24;
 GO
 ~~START~~
 int
 5
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p25;
+exec h59c4a4_babel_test_numeric_smallmoney_p25;
 GO
 ~~START~~
 int
 0
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p26;
+exec h59c4a4_babel_test_numeric_smallmoney_p26;
 GO
 ~~START~~
 int
 6
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p27;
+exec h59c4a4_babel_test_numeric_smallmoney_p27;
 GO
 ~~START~~
 int
 6
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p28;
+exec h59c4a4_babel_test_numeric_smallmoney_p28;
 GO
 ~~START~~
 int
 7
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p29;
+exec h59c4a4_babel_test_numeric_smallmoney_p29;
 GO
 ~~START~~
 int
 0
 ~~END~~
 
-exec babel_test_numeric_smallmoney_p30;
+exec h59c4a4_babel_test_numeric_smallmoney_p30;
 GO
 ~~START~~
 int
@@ -772,13 +772,13 @@ int
 SET BABELFISH_SHOWPLAN_ALL on
 GO
 
-select * from babel_test_numeric_smallmoney_v0;
+select * from h59c4a4_babel_test_numeric_smallmoney_v0;
 GO
 ~~START~~
 text
-Query Text: select * from babel_test_numeric_smallmoney_v0
+Query Text: select * from h59c4a4_babel_test_numeric_smallmoney_v0
 Aggregate
-  ->  Index Only Scan using babel_test_numeric_smallmoney_v94fa06bc45ea9fdb2673b798a908ae3f on babel_test_numeric_smallmoney_vu_prepare
+  ->  Index Only Scan using babel_test_numeric_smallmoney_v1d1fed7612f69fd732f74fa6c6e60ca0 on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
         Index Cond: (a = (('1.0000'::fixeddecimal)::smallmoney)::fixeddecimal)
 ~~END~~
 
@@ -787,13 +787,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.592 ms
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v00;
+select * from h59c4a4_babel_test_numeric_smallmoney_v00;
 GO
 ~~START~~
 text
-Query Text: select * from babel_test_numeric_smallmoney_v00
+Query Text: select * from h59c4a4_babel_test_numeric_smallmoney_v00
 Aggregate
-  ->  Index Only Scan using babel_test_numeric_smallmoney_v94fa06bc45ea9fdb2673b798a908ae3f on babel_test_numeric_smallmoney_vu_prepare
+  ->  Index Only Scan using babel_test_numeric_smallmoney_v1d1fed7612f69fd732f74fa6c6e60ca0 on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
         Index Cond: (a = (('1.0000'::fixeddecimal)::smallmoney)::fixeddecimal)
 ~~END~~
 
@@ -802,13 +802,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.066 ms
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v1;
+select * from h59c4a4_babel_test_numeric_smallmoney_v1;
 GO
 ~~START~~
 text
-Query Text: select * from babel_test_numeric_smallmoney_v1
+Query Text: select * from h59c4a4_babel_test_numeric_smallmoney_v1
 Aggregate
-  ->  Index Only Scan using babel_test_numeric_smallmoney_v94fa06bc45ea9fdb2673b798a908ae3f on babel_test_numeric_smallmoney_vu_prepare
+  ->  Index Only Scan using babel_test_numeric_smallmoney_v1d1fed7612f69fd732f74fa6c6e60ca0 on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
         Index Cond: (a IS NULL)
 ~~END~~
 
@@ -817,13 +817,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.059 ms
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v2;
+select * from h59c4a4_babel_test_numeric_smallmoney_v2;
 GO
 ~~START~~
 text
-Query Text: select * from babel_test_numeric_smallmoney_v2
+Query Text: select * from h59c4a4_babel_test_numeric_smallmoney_v2
 Aggregate
-  ->  Seq Scan on babel_test_numeric_smallmoney_vu_prepare
+  ->  Seq Scan on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
         Filter: (a <> (('5.0000'::fixeddecimal)::smallmoney)::fixeddecimal)
 ~~END~~
 
@@ -832,13 +832,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.059 ms
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v3;
+select * from h59c4a4_babel_test_numeric_smallmoney_v3;
 GO
 ~~START~~
 text
-Query Text: select * from babel_test_numeric_smallmoney_v3
+Query Text: select * from h59c4a4_babel_test_numeric_smallmoney_v3
 Aggregate
-  ->  Seq Scan on babel_test_numeric_smallmoney_vu_prepare
+  ->  Seq Scan on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
         Filter: ((('5.0000'::fixeddecimal)::smallmoney)::fixeddecimal <> a)
 ~~END~~
 
@@ -847,13 +847,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.058 ms
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v4;
+select * from h59c4a4_babel_test_numeric_smallmoney_v4;
 GO
 ~~START~~
 text
-Query Text: select * from babel_test_numeric_smallmoney_v4
+Query Text: select * from h59c4a4_babel_test_numeric_smallmoney_v4
 Aggregate
-  ->  Index Only Scan using babel_test_numeric_smallmoney_v94fa06bc45ea9fdb2673b798a908ae3f on babel_test_numeric_smallmoney_vu_prepare
+  ->  Index Only Scan using babel_test_numeric_smallmoney_v1d1fed7612f69fd732f74fa6c6e60ca0 on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
         Index Cond: (a < (('5.0000'::fixeddecimal)::smallmoney)::fixeddecimal)
 ~~END~~
 
@@ -862,13 +862,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.059 ms
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v5;
+select * from h59c4a4_babel_test_numeric_smallmoney_v5;
 GO
 ~~START~~
 text
-Query Text: select * from babel_test_numeric_smallmoney_v5
+Query Text: select * from h59c4a4_babel_test_numeric_smallmoney_v5
 Aggregate
-  ->  Index Only Scan using babel_test_numeric_smallmoney_v94fa06bc45ea9fdb2673b798a908ae3f on babel_test_numeric_smallmoney_vu_prepare
+  ->  Index Only Scan using babel_test_numeric_smallmoney_v1d1fed7612f69fd732f74fa6c6e60ca0 on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
         Index Cond: (a < (('5.0000'::fixeddecimal)::smallmoney)::fixeddecimal)
 ~~END~~
 
@@ -877,13 +877,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.057 ms
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v6;
+select * from h59c4a4_babel_test_numeric_smallmoney_v6;
 GO
 ~~START~~
 text
-Query Text: select * from babel_test_numeric_smallmoney_v6
+Query Text: select * from h59c4a4_babel_test_numeric_smallmoney_v6
 Aggregate
-  ->  Index Only Scan using babel_test_numeric_smallmoney_v94fa06bc45ea9fdb2673b798a908ae3f on babel_test_numeric_smallmoney_vu_prepare
+  ->  Index Only Scan using babel_test_numeric_smallmoney_v1d1fed7612f69fd732f74fa6c6e60ca0 on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
         Index Cond: (a < (('-214748.3648'::fixeddecimal)::smallmoney)::fixeddecimal)
 ~~END~~
 
@@ -892,13 +892,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.058 ms
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v7;
+select * from h59c4a4_babel_test_numeric_smallmoney_v7;
 GO
 ~~START~~
 text
-Query Text: select * from babel_test_numeric_smallmoney_v7
+Query Text: select * from h59c4a4_babel_test_numeric_smallmoney_v7
 Aggregate
-  ->  Index Only Scan using babel_test_numeric_smallmoney_v94fa06bc45ea9fdb2673b798a908ae3f on babel_test_numeric_smallmoney_vu_prepare
+  ->  Index Only Scan using babel_test_numeric_smallmoney_v1d1fed7612f69fd732f74fa6c6e60ca0 on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
         Index Cond: (a < (('-214748.3648'::fixeddecimal)::smallmoney)::fixeddecimal)
 ~~END~~
 
@@ -907,13 +907,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.058 ms
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v8;
+select * from h59c4a4_babel_test_numeric_smallmoney_v8;
 GO
 ~~START~~
 text
-Query Text: select * from babel_test_numeric_smallmoney_v8
+Query Text: select * from h59c4a4_babel_test_numeric_smallmoney_v8
 Aggregate
-  ->  Index Only Scan using babel_test_numeric_smallmoney_v94fa06bc45ea9fdb2673b798a908ae3f on babel_test_numeric_smallmoney_vu_prepare
+  ->  Index Only Scan using babel_test_numeric_smallmoney_v1d1fed7612f69fd732f74fa6c6e60ca0 on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
         Index Cond: (a <= (('5.0000'::fixeddecimal)::smallmoney)::fixeddecimal)
 ~~END~~
 
@@ -922,13 +922,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.058 ms
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v9;
+select * from h59c4a4_babel_test_numeric_smallmoney_v9;
 GO
 ~~START~~
 text
-Query Text: select * from babel_test_numeric_smallmoney_v9
+Query Text: select * from h59c4a4_babel_test_numeric_smallmoney_v9
 Aggregate
-  ->  Index Only Scan using babel_test_numeric_smallmoney_v94fa06bc45ea9fdb2673b798a908ae3f on babel_test_numeric_smallmoney_vu_prepare
+  ->  Index Only Scan using babel_test_numeric_smallmoney_v1d1fed7612f69fd732f74fa6c6e60ca0 on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
         Index Cond: (a <= (('5.0000'::fixeddecimal)::smallmoney)::fixeddecimal)
 ~~END~~
 
@@ -937,13 +937,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.057 ms
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v10;
+select * from h59c4a4_babel_test_numeric_smallmoney_v10;
 GO
 ~~START~~
 text
-Query Text: select * from babel_test_numeric_smallmoney_v10
+Query Text: select * from h59c4a4_babel_test_numeric_smallmoney_v10
 Aggregate
-  ->  Index Only Scan using babel_test_numeric_smallmoney_v94fa06bc45ea9fdb2673b798a908ae3f on babel_test_numeric_smallmoney_vu_prepare
+  ->  Index Only Scan using babel_test_numeric_smallmoney_v1d1fed7612f69fd732f74fa6c6e60ca0 on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
         Index Cond: (a > (('99995.0000'::fixeddecimal)::smallmoney)::fixeddecimal)
 ~~END~~
 
@@ -952,13 +952,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.059 ms
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v11;
+select * from h59c4a4_babel_test_numeric_smallmoney_v11;
 GO
 ~~START~~
 text
-Query Text: select * from babel_test_numeric_smallmoney_v11
+Query Text: select * from h59c4a4_babel_test_numeric_smallmoney_v11
 Aggregate
-  ->  Index Only Scan using babel_test_numeric_smallmoney_v94fa06bc45ea9fdb2673b798a908ae3f on babel_test_numeric_smallmoney_vu_prepare
+  ->  Index Only Scan using babel_test_numeric_smallmoney_v1d1fed7612f69fd732f74fa6c6e60ca0 on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
         Index Cond: (a > (('99995.0000'::fixeddecimal)::smallmoney)::fixeddecimal)
 ~~END~~
 
@@ -967,13 +967,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.059 ms
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v12;
+select * from h59c4a4_babel_test_numeric_smallmoney_v12;
 GO
 ~~START~~
 text
-Query Text: select * from babel_test_numeric_smallmoney_v12
+Query Text: select * from h59c4a4_babel_test_numeric_smallmoney_v12
 Aggregate
-  ->  Index Only Scan using babel_test_numeric_smallmoney_v94fa06bc45ea9fdb2673b798a908ae3f on babel_test_numeric_smallmoney_vu_prepare
+  ->  Index Only Scan using babel_test_numeric_smallmoney_v1d1fed7612f69fd732f74fa6c6e60ca0 on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
         Index Cond: (a >= (('99995.0000'::fixeddecimal)::smallmoney)::fixeddecimal)
 ~~END~~
 
@@ -982,13 +982,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.058 ms
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v13;
+select * from h59c4a4_babel_test_numeric_smallmoney_v13;
 GO
 ~~START~~
 text
-Query Text: select * from babel_test_numeric_smallmoney_v13
+Query Text: select * from h59c4a4_babel_test_numeric_smallmoney_v13
 Aggregate
-  ->  Index Only Scan using babel_test_numeric_smallmoney_v94fa06bc45ea9fdb2673b798a908ae3f on babel_test_numeric_smallmoney_vu_prepare
+  ->  Index Only Scan using babel_test_numeric_smallmoney_v1d1fed7612f69fd732f74fa6c6e60ca0 on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
         Index Cond: (a >= (('99995.0000'::fixeddecimal)::smallmoney)::fixeddecimal)
 ~~END~~
 
@@ -997,13 +997,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.057 ms
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v14;
+select * from h59c4a4_babel_test_numeric_smallmoney_v14;
 GO
 ~~START~~
 text
-Query Text: select * from babel_test_numeric_smallmoney_v14
+Query Text: select * from h59c4a4_babel_test_numeric_smallmoney_v14
 Aggregate
-  ->  Index Only Scan using babel_test_numeric_smallmoney_v94fa06bc45ea9fdb2673b798a908ae3f on babel_test_numeric_smallmoney_vu_prepare
+  ->  Index Only Scan using babel_test_numeric_smallmoney_v1d1fed7612f69fd732f74fa6c6e60ca0 on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
         Index Cond: (a > (('214748.3647'::fixeddecimal)::smallmoney)::fixeddecimal)
 ~~END~~
 
@@ -1012,13 +1012,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.065 ms
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v15;
+select * from h59c4a4_babel_test_numeric_smallmoney_v15;
 GO
 ~~START~~
 text
-Query Text: select * from babel_test_numeric_smallmoney_v15
+Query Text: select * from h59c4a4_babel_test_numeric_smallmoney_v15
 Aggregate
-  ->  Index Only Scan using babel_test_numeric_smallmoney_v94fa06bc45ea9fdb2673b798a908ae3f on babel_test_numeric_smallmoney_vu_prepare
+  ->  Index Only Scan using babel_test_numeric_smallmoney_v1d1fed7612f69fd732f74fa6c6e60ca0 on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
         Index Cond: (a > (('214748.3647'::fixeddecimal)::smallmoney)::fixeddecimal)
 ~~END~~
 
@@ -1027,13 +1027,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.063 ms
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v16;
+select * from h59c4a4_babel_test_numeric_smallmoney_v16;
 GO
 ~~START~~
 text
-Query Text: select * from babel_test_numeric_smallmoney_v16
+Query Text: select * from h59c4a4_babel_test_numeric_smallmoney_v16
 Aggregate
-  ->  Seq Scan on babel_test_numeric_smallmoney_vu_prepare
+  ->  Seq Scan on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
         Filter: (a > (('5.0000'::fixeddecimal)::smallmoney)::fixeddecimal)
 ~~END~~
 
@@ -1042,13 +1042,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.057 ms
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v17;
+select * from h59c4a4_babel_test_numeric_smallmoney_v17;
 GO
 ~~START~~
 text
-Query Text: select * from babel_test_numeric_smallmoney_v17
+Query Text: select * from h59c4a4_babel_test_numeric_smallmoney_v17
 Aggregate
-  ->  Seq Scan on babel_test_numeric_smallmoney_vu_prepare
+  ->  Seq Scan on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
         Filter: ((('5.0000'::fixeddecimal)::smallmoney)::fixeddecimal < a)
 ~~END~~
 
@@ -1057,13 +1057,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.057 ms
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v18;
+select * from h59c4a4_babel_test_numeric_smallmoney_v18;
 GO
 ~~START~~
 text
-Query Text: select * from babel_test_numeric_smallmoney_v18
+Query Text: select * from h59c4a4_babel_test_numeric_smallmoney_v18
 Aggregate
-  ->  Index Only Scan using babel_test_numeric_smallmoney_v94fa06bc45ea9fdb2673b798a908ae3f on babel_test_numeric_smallmoney_vu_prepare
+  ->  Index Only Scan using babel_test_numeric_smallmoney_v1d1fed7612f69fd732f74fa6c6e60ca0 on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
         Index Cond: ((a >= (('5.0000'::fixeddecimal)::smallmoney)::fixeddecimal) AND (a <= (('10.0000'::fixeddecimal)::smallmoney)::fixeddecimal))
 ~~END~~
 
@@ -1072,13 +1072,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.057 ms
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v19;
+select * from h59c4a4_babel_test_numeric_smallmoney_v19;
 GO
 ~~START~~
 text
-Query Text: select * from babel_test_numeric_smallmoney_v19
+Query Text: select * from h59c4a4_babel_test_numeric_smallmoney_v19
 Aggregate
-  ->  Seq Scan on babel_test_numeric_smallmoney_vu_prepare
+  ->  Seq Scan on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
         Filter: ((a >= (('5.0000'::fixeddecimal)::smallmoney)::fixeddecimal) AND (a <= (('214748.3647'::fixeddecimal)::smallmoney)::fixeddecimal))
 ~~END~~
 
@@ -1087,13 +1087,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.059 ms
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v20;
+select * from h59c4a4_babel_test_numeric_smallmoney_v20;
 GO
 ~~START~~
 text
-Query Text: select * from babel_test_numeric_smallmoney_v20
+Query Text: select * from h59c4a4_babel_test_numeric_smallmoney_v20
 Aggregate
-  ->  Index Only Scan using babel_test_numeric_smallmoney_v94fa06bc45ea9fdb2673b798a908ae3f on babel_test_numeric_smallmoney_vu_prepare
+  ->  Index Only Scan using babel_test_numeric_smallmoney_v1d1fed7612f69fd732f74fa6c6e60ca0 on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
         Index Cond: ((a >= (('5.0000'::fixeddecimal)::smallmoney)::fixeddecimal) AND (a <= (('99995.0000'::fixeddecimal)::smallmoney)::fixeddecimal) AND (a = (('10.0000'::fixeddecimal)::smallmoney)::fixeddecimal))
 ~~END~~
 
@@ -1102,13 +1102,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.061 ms
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v21;
+select * from h59c4a4_babel_test_numeric_smallmoney_v21;
 GO
 ~~START~~
 text
-Query Text: select * from babel_test_numeric_smallmoney_v21
+Query Text: select * from h59c4a4_babel_test_numeric_smallmoney_v21
 Aggregate
-  ->  Index Only Scan using babel_test_numeric_smallmoney_v94fa06bc45ea9fdb2673b798a908ae3f on babel_test_numeric_smallmoney_vu_prepare
+  ->  Index Only Scan using babel_test_numeric_smallmoney_v1d1fed7612f69fd732f74fa6c6e60ca0 on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
         Index Cond: ((a > (('5.0000'::fixeddecimal)::smallmoney)::fixeddecimal) AND (a < (('7.0000'::fixeddecimal)::smallmoney)::fixeddecimal))
 ~~END~~
 
@@ -1117,13 +1117,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.057 ms
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v22;
+select * from h59c4a4_babel_test_numeric_smallmoney_v22;
 GO
 ~~START~~
 text
-Query Text: select * from babel_test_numeric_smallmoney_v22
+Query Text: select * from h59c4a4_babel_test_numeric_smallmoney_v22
 Aggregate
-  ->  Index Only Scan using babel_test_numeric_smallmoney_v94fa06bc45ea9fdb2673b798a908ae3f on babel_test_numeric_smallmoney_vu_prepare
+  ->  Index Only Scan using babel_test_numeric_smallmoney_v1d1fed7612f69fd732f74fa6c6e60ca0 on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
         Index Cond: ((a > (('5.0000'::fixeddecimal)::smallmoney)::fixeddecimal) AND (a < (('7.0000'::fixeddecimal)::smallmoney)::fixeddecimal))
 ~~END~~
 
@@ -1132,13 +1132,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.058 ms
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v23;
+select * from h59c4a4_babel_test_numeric_smallmoney_v23;
 GO
 ~~START~~
 text
-Query Text: select * from babel_test_numeric_smallmoney_v23
+Query Text: select * from h59c4a4_babel_test_numeric_smallmoney_v23
 Aggregate
-  ->  Seq Scan on babel_test_numeric_smallmoney_vu_prepare
+  ->  Seq Scan on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
         Filter: (a <> (('5.0000'::fixeddecimal)::smallmoney)::fixeddecimal)
 ~~END~~
 
@@ -1147,13 +1147,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.068 ms
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v24;
+select * from h59c4a4_babel_test_numeric_smallmoney_v24;
 GO
 ~~START~~
 text
-Query Text: select * from babel_test_numeric_smallmoney_v24
+Query Text: select * from h59c4a4_babel_test_numeric_smallmoney_v24
 Aggregate
-  ->  Index Only Scan using babel_test_numeric_smallmoney_v94fa06bc45ea9fdb2673b798a908ae3f on babel_test_numeric_smallmoney_vu_prepare
+  ->  Index Only Scan using babel_test_numeric_smallmoney_v1d1fed7612f69fd732f74fa6c6e60ca0 on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
         Index Cond: (a < (('5.0000'::fixeddecimal)::smallmoney)::fixeddecimal)
 ~~END~~
 
@@ -1162,13 +1162,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.057 ms
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v25;
+select * from h59c4a4_babel_test_numeric_smallmoney_v25;
 GO
 ~~START~~
 text
-Query Text: select * from babel_test_numeric_smallmoney_v25
+Query Text: select * from h59c4a4_babel_test_numeric_smallmoney_v25
 Aggregate
-  ->  Index Only Scan using babel_test_numeric_smallmoney_v94fa06bc45ea9fdb2673b798a908ae3f on babel_test_numeric_smallmoney_vu_prepare
+  ->  Index Only Scan using babel_test_numeric_smallmoney_v1d1fed7612f69fd732f74fa6c6e60ca0 on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
         Index Cond: (a < (('-214748.3648'::fixeddecimal)::smallmoney)::fixeddecimal)
 ~~END~~
 
@@ -1177,13 +1177,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.057 ms
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v26;
+select * from h59c4a4_babel_test_numeric_smallmoney_v26;
 GO
 ~~START~~
 text
-Query Text: select * from babel_test_numeric_smallmoney_v26
+Query Text: select * from h59c4a4_babel_test_numeric_smallmoney_v26
 Aggregate
-  ->  Index Only Scan using babel_test_numeric_smallmoney_v94fa06bc45ea9fdb2673b798a908ae3f on babel_test_numeric_smallmoney_vu_prepare
+  ->  Index Only Scan using babel_test_numeric_smallmoney_v1d1fed7612f69fd732f74fa6c6e60ca0 on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
         Index Cond: (a <= (('5.0000'::fixeddecimal)::smallmoney)::fixeddecimal)
 ~~END~~
 
@@ -1192,13 +1192,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.057 ms
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v27;
+select * from h59c4a4_babel_test_numeric_smallmoney_v27;
 GO
 ~~START~~
 text
-Query Text: select * from babel_test_numeric_smallmoney_v27
+Query Text: select * from h59c4a4_babel_test_numeric_smallmoney_v27
 Aggregate
-  ->  Index Only Scan using babel_test_numeric_smallmoney_v94fa06bc45ea9fdb2673b798a908ae3f on babel_test_numeric_smallmoney_vu_prepare
+  ->  Index Only Scan using babel_test_numeric_smallmoney_v1d1fed7612f69fd732f74fa6c6e60ca0 on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
         Index Cond: (a > (('99995.0000'::fixeddecimal)::smallmoney)::fixeddecimal)
 ~~END~~
 
@@ -1207,13 +1207,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.057 ms
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v28;
+select * from h59c4a4_babel_test_numeric_smallmoney_v28;
 GO
 ~~START~~
 text
-Query Text: select * from babel_test_numeric_smallmoney_v28
+Query Text: select * from h59c4a4_babel_test_numeric_smallmoney_v28
 Aggregate
-  ->  Index Only Scan using babel_test_numeric_smallmoney_v94fa06bc45ea9fdb2673b798a908ae3f on babel_test_numeric_smallmoney_vu_prepare
+  ->  Index Only Scan using babel_test_numeric_smallmoney_v1d1fed7612f69fd732f74fa6c6e60ca0 on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
         Index Cond: (a >= (('99995.0000'::fixeddecimal)::smallmoney)::fixeddecimal)
 ~~END~~
 
@@ -1222,13 +1222,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.056 ms
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v29;
+select * from h59c4a4_babel_test_numeric_smallmoney_v29;
 GO
 ~~START~~
 text
-Query Text: select * from babel_test_numeric_smallmoney_v29
+Query Text: select * from h59c4a4_babel_test_numeric_smallmoney_v29
 Aggregate
-  ->  Index Only Scan using babel_test_numeric_smallmoney_v94fa06bc45ea9fdb2673b798a908ae3f on babel_test_numeric_smallmoney_vu_prepare
+  ->  Index Only Scan using babel_test_numeric_smallmoney_v1d1fed7612f69fd732f74fa6c6e60ca0 on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
         Index Cond: (a > (('214748.3647'::fixeddecimal)::smallmoney)::fixeddecimal)
 ~~END~~
 
@@ -1237,13 +1237,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.057 ms
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v30;
+select * from h59c4a4_babel_test_numeric_smallmoney_v30;
 GO
 ~~START~~
 text
-Query Text: select * from babel_test_numeric_smallmoney_v30
+Query Text: select * from h59c4a4_babel_test_numeric_smallmoney_v30
 Aggregate
-  ->  Seq Scan on babel_test_numeric_smallmoney_vu_prepare
+  ->  Seq Scan on h59c4a4_babel_test_numeric_smallmoney_vu_prepare
         Filter: (a > (('5.0000'::fixeddecimal)::smallmoney)::fixeddecimal)
 ~~END~~
 
@@ -1256,224 +1256,224 @@ Babelfish T-SQL Batch Parsing Time: 0.055 ms
 SET BABELFISH_SHOWPLAN_ALL off
 GO
 
-select * from babel_test_numeric_smallmoney_v0;
+select * from h59c4a4_babel_test_numeric_smallmoney_v0;
 GO
 ~~START~~
 int
 1
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v00;
+select * from h59c4a4_babel_test_numeric_smallmoney_v00;
 GO
 ~~START~~
 int
 1
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v1;
+select * from h59c4a4_babel_test_numeric_smallmoney_v1;
 GO
 ~~START~~
 int
 1
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v2;
+select * from h59c4a4_babel_test_numeric_smallmoney_v2;
 GO
 ~~START~~
 int
 100001
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v3;
+select * from h59c4a4_babel_test_numeric_smallmoney_v3;
 GO
 ~~START~~
 int
 100001
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v4;
+select * from h59c4a4_babel_test_numeric_smallmoney_v4;
 GO
 ~~START~~
 int
 5
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v5;
+select * from h59c4a4_babel_test_numeric_smallmoney_v5;
 GO
 ~~START~~
 int
 5
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v6;
+select * from h59c4a4_babel_test_numeric_smallmoney_v6;
 GO
 ~~START~~
 int
 0
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v7;
+select * from h59c4a4_babel_test_numeric_smallmoney_v7;
 GO
 ~~START~~
 int
 0
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v8;
+select * from h59c4a4_babel_test_numeric_smallmoney_v8;
 GO
 ~~START~~
 int
 6
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v9;
+select * from h59c4a4_babel_test_numeric_smallmoney_v9;
 GO
 ~~START~~
 int
 6
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v10;
+select * from h59c4a4_babel_test_numeric_smallmoney_v10;
 GO
 ~~START~~
 int
 6
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v11;
+select * from h59c4a4_babel_test_numeric_smallmoney_v11;
 GO
 ~~START~~
 int
 6
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v12;
+select * from h59c4a4_babel_test_numeric_smallmoney_v12;
 GO
 ~~START~~
 int
 7
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v13;
+select * from h59c4a4_babel_test_numeric_smallmoney_v13;
 GO
 ~~START~~
 int
 7
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v14;
+select * from h59c4a4_babel_test_numeric_smallmoney_v14;
 GO
 ~~START~~
 int
 0
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v15;
+select * from h59c4a4_babel_test_numeric_smallmoney_v15;
 GO
 ~~START~~
 int
 0
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v16;
+select * from h59c4a4_babel_test_numeric_smallmoney_v16;
 GO
 ~~START~~
 int
 99996
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v17;
+select * from h59c4a4_babel_test_numeric_smallmoney_v17;
 GO
 ~~START~~
 int
 99996
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v18;
+select * from h59c4a4_babel_test_numeric_smallmoney_v18;
 GO
 ~~START~~
 int
 6
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v19;
+select * from h59c4a4_babel_test_numeric_smallmoney_v19;
 GO
 ~~START~~
 int
 99997
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v20;
+select * from h59c4a4_babel_test_numeric_smallmoney_v20;
 GO
 ~~START~~
 int
 1
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v21;
+select * from h59c4a4_babel_test_numeric_smallmoney_v21;
 GO
 ~~START~~
 int
 1
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v22;
+select * from h59c4a4_babel_test_numeric_smallmoney_v22;
 GO
 ~~START~~
 int
 1
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v23;
+select * from h59c4a4_babel_test_numeric_smallmoney_v23;
 GO
 ~~START~~
 int
 100001
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v24;
+select * from h59c4a4_babel_test_numeric_smallmoney_v24;
 GO
 ~~START~~
 int
 5
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v25;
+select * from h59c4a4_babel_test_numeric_smallmoney_v25;
 GO
 ~~START~~
 int
 0
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v26;
+select * from h59c4a4_babel_test_numeric_smallmoney_v26;
 GO
 ~~START~~
 int
 6
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v27;
+select * from h59c4a4_babel_test_numeric_smallmoney_v27;
 GO
 ~~START~~
 int
 6
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v28;
+select * from h59c4a4_babel_test_numeric_smallmoney_v28;
 GO
 ~~START~~
 int
 7
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v29;
+select * from h59c4a4_babel_test_numeric_smallmoney_v29;
 GO
 ~~START~~
 int
 0
 ~~END~~
 
-select * from babel_test_numeric_smallmoney_v30;
+select * from h59c4a4_babel_test_numeric_smallmoney_v30;
 GO
 ~~START~~
 int
@@ -1484,224 +1484,224 @@ int
 SET BABELFISH_SHOWPLAN_ALL off
 GO
 
-select babel_test_numeric_smallmoney_f0();
+select h59c4a4_babel_test_numeric_smallmoney_f0();
 GO
 ~~START~~
 int
 1
 ~~END~~
 
-select babel_test_numeric_smallmoney_f00();
+select h59c4a4_babel_test_numeric_smallmoney_f00();
 GO
 ~~START~~
 int
 1
 ~~END~~
 
-select babel_test_numeric_smallmoney_f1();
+select h59c4a4_babel_test_numeric_smallmoney_f1();
 GO
 ~~START~~
 int
 1
 ~~END~~
 
-select babel_test_numeric_smallmoney_f2();
+select h59c4a4_babel_test_numeric_smallmoney_f2();
 GO
 ~~START~~
 int
 100001
 ~~END~~
 
-select babel_test_numeric_smallmoney_f3();
+select h59c4a4_babel_test_numeric_smallmoney_f3();
 GO
 ~~START~~
 int
 100001
 ~~END~~
 
-select babel_test_numeric_smallmoney_f4();
+select h59c4a4_babel_test_numeric_smallmoney_f4();
 GO
 ~~START~~
 int
 5
 ~~END~~
 
-select babel_test_numeric_smallmoney_f5();
+select h59c4a4_babel_test_numeric_smallmoney_f5();
 GO
 ~~START~~
 int
 5
 ~~END~~
 
-select babel_test_numeric_smallmoney_f6();
+select h59c4a4_babel_test_numeric_smallmoney_f6();
 GO
 ~~START~~
 int
 0
 ~~END~~
 
-select babel_test_numeric_smallmoney_f7();
+select h59c4a4_babel_test_numeric_smallmoney_f7();
 GO
 ~~START~~
 int
 0
 ~~END~~
 
-select babel_test_numeric_smallmoney_f8();
+select h59c4a4_babel_test_numeric_smallmoney_f8();
 GO
 ~~START~~
 int
 6
 ~~END~~
 
-select babel_test_numeric_smallmoney_f9();
+select h59c4a4_babel_test_numeric_smallmoney_f9();
 GO
 ~~START~~
 int
 6
 ~~END~~
 
-select babel_test_numeric_smallmoney_f10();
+select h59c4a4_babel_test_numeric_smallmoney_f10();
 GO
 ~~START~~
 int
 6
 ~~END~~
 
-select babel_test_numeric_smallmoney_f11();
+select h59c4a4_babel_test_numeric_smallmoney_f11();
 GO
 ~~START~~
 int
 6
 ~~END~~
 
-select babel_test_numeric_smallmoney_f12();
+select h59c4a4_babel_test_numeric_smallmoney_f12();
 GO
 ~~START~~
 int
 7
 ~~END~~
 
-select babel_test_numeric_smallmoney_f13();
+select h59c4a4_babel_test_numeric_smallmoney_f13();
 GO
 ~~START~~
 int
 7
 ~~END~~
 
-select babel_test_numeric_smallmoney_f14();
+select h59c4a4_babel_test_numeric_smallmoney_f14();
 GO
 ~~START~~
 int
 0
 ~~END~~
 
-select babel_test_numeric_smallmoney_f15();
+select h59c4a4_babel_test_numeric_smallmoney_f15();
 GO
 ~~START~~
 int
 0
 ~~END~~
 
-select babel_test_numeric_smallmoney_f16();
+select h59c4a4_babel_test_numeric_smallmoney_f16();
 GO
 ~~START~~
 int
 99996
 ~~END~~
 
-select babel_test_numeric_smallmoney_f17();
+select h59c4a4_babel_test_numeric_smallmoney_f17();
 GO
 ~~START~~
 int
 99996
 ~~END~~
 
-select babel_test_numeric_smallmoney_f18();
+select h59c4a4_babel_test_numeric_smallmoney_f18();
 GO
 ~~START~~
 int
 6
 ~~END~~
 
-select babel_test_numeric_smallmoney_f19();
+select h59c4a4_babel_test_numeric_smallmoney_f19();
 GO
 ~~START~~
 int
 99997
 ~~END~~
 
-select babel_test_numeric_smallmoney_f20();
+select h59c4a4_babel_test_numeric_smallmoney_f20();
 GO
 ~~START~~
 int
 1
 ~~END~~
 
-select babel_test_numeric_smallmoney_f21();
+select h59c4a4_babel_test_numeric_smallmoney_f21();
 GO
 ~~START~~
 int
 1
 ~~END~~
 
-select babel_test_numeric_smallmoney_f22();
+select h59c4a4_babel_test_numeric_smallmoney_f22();
 GO
 ~~START~~
 int
 1
 ~~END~~
 
-select babel_test_numeric_smallmoney_f23();
+select h59c4a4_babel_test_numeric_smallmoney_f23();
 GO
 ~~START~~
 int
 100001
 ~~END~~
 
-select babel_test_numeric_smallmoney_f24();
+select h59c4a4_babel_test_numeric_smallmoney_f24();
 GO
 ~~START~~
 int
 5
 ~~END~~
 
-select babel_test_numeric_smallmoney_f25();
+select h59c4a4_babel_test_numeric_smallmoney_f25();
 GO
 ~~START~~
 int
 0
 ~~END~~
 
-select babel_test_numeric_smallmoney_f26();
+select h59c4a4_babel_test_numeric_smallmoney_f26();
 GO
 ~~START~~
 int
 6
 ~~END~~
 
-select babel_test_numeric_smallmoney_f27();
+select h59c4a4_babel_test_numeric_smallmoney_f27();
 GO
 ~~START~~
 int
 6
 ~~END~~
 
-select babel_test_numeric_smallmoney_f28();
+select h59c4a4_babel_test_numeric_smallmoney_f28();
 GO
 ~~START~~
 int
 7
 ~~END~~
 
-select babel_test_numeric_smallmoney_f29();
+select h59c4a4_babel_test_numeric_smallmoney_f29();
 GO
 ~~START~~
 int
 0
 ~~END~~
 
-select babel_test_numeric_smallmoney_f30();
+select h59c4a4_babel_test_numeric_smallmoney_f30();
 GO
 ~~START~~
 int

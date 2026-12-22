@@ -1,19 +1,19 @@
-create table t1 (a uniqueidentifier, b uniqueidentifier, c uniqueidentifier, primary key(a));
+create table h39d30d_t1 (a uniqueidentifier, b uniqueidentifier, c uniqueidentifier, primary key(a));
 GO
 
-insert into t1(a) values ('6F9619FF-8B86-D011-B42D-00C04FC964FF');
+insert into h39d30d_t1(a) values ('6F9619FF-8B86-D011-B42D-00C04FC964FF');
 GO
 ~~ROW COUNT: 1~~
 
 
-insert into t1(a) values ('6F9619FF-8B86-D011-B42D-00C04FC964FF');  -- trigger error
+insert into h39d30d_t1(a) values ('6F9619FF-8B86-D011-B42D-00C04FC964FF');  -- trigger error
 GO
 ~~ERROR (Code: 2627)~~
 
-~~ERROR (Message: duplicate key value violates unique constraint "t1_pkey")~~
+~~ERROR (Message: duplicate key value violates unique constraint "h39d30d_t1_pkey")~~
 
 
-select * from t1;
+select * from h39d30d_t1;
 GO
 ~~START~~
 uniqueidentifier#!#uniqueidentifier#!#uniqueidentifier
@@ -21,12 +21,12 @@ uniqueidentifier#!#uniqueidentifier#!#uniqueidentifier
 ~~END~~
 
 
-insert into t1 values ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', newid(), newid());
+insert into h39d30d_t1 values ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', newid(), newid());
 GO
 ~~ROW COUNT: 1~~
 
 
-select * from t1 where a = '6F9619FF-8B86-D011-B42D-00C04FC964FF'; -- test PK
+select * from h39d30d_t1 where a = '6F9619FF-8B86-D011-B42D-00C04FC964FF'; -- test PK
 GO
 ~~START~~
 uniqueidentifier#!#uniqueidentifier#!#uniqueidentifier
@@ -34,42 +34,42 @@ uniqueidentifier#!#uniqueidentifier#!#uniqueidentifier
 ~~END~~
 
 
-select count(*) from t1 where a = '6F9619FF-8B86-D011-B42D-00C04FC964FF';
+select count(*) from h39d30d_t1 where a = '6F9619FF-8B86-D011-B42D-00C04FC964FF';
 GO
 ~~START~~
 int
 1
 ~~END~~
 
-select count(*) from t1 where a > '6F9619FF-8B86-D011-B42D-00C04FC964FF';
+select count(*) from h39d30d_t1 where a > '6F9619FF-8B86-D011-B42D-00C04FC964FF';
 GO
 ~~START~~
 int
 1
 ~~END~~
 
-select count(*) from t1 where a >= '6F9619FF-8B86-D011-B42D-00C04FC964FF';
+select count(*) from h39d30d_t1 where a >= '6F9619FF-8B86-D011-B42D-00C04FC964FF';
 GO
 ~~START~~
 int
 2
 ~~END~~
 
-select count(*) from t1 where a < 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11';
+select count(*) from h39d30d_t1 where a < 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11';
 GO
 ~~START~~
 int
 1
 ~~END~~
 
-select count(*) from t1 where a <= 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11';
+select count(*) from h39d30d_t1 where a <= 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11';
 GO
 ~~START~~
 int
 2
 ~~END~~
 
-select count(*) from t1 where a <> 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11';
+select count(*) from h39d30d_t1 where a <> 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11';
 GO
 ~~START~~
 int
@@ -78,10 +78,10 @@ int
 
 
 -- newid's value could not be verified
-insert into t1 values (newid(), newid(), newid());
-insert into t1 values (newid(), newid(), newid());
-insert into t1 values (newid(), newid(), newid());
-select count(a) from t1;
+insert into h39d30d_t1 values (newid(), newid(), newid());
+insert into h39d30d_t1 values (newid(), newid(), newid());
+insert into h39d30d_t1 values (newid(), newid(), newid());
+select count(a) from h39d30d_t1;
 GO
 ~~ROW COUNT: 1~~
 
@@ -95,9 +95,9 @@ int
 ~~END~~
 
 
-create table t2 (a uniqueidentifier, b uniqueidentifier, c uniqueidentifier, primary key(a));
-insert into t2 select * from t1 order by a;
-select count(distinct a) from t2;
+create table h39d30d_t2 (a uniqueidentifier, b uniqueidentifier, c uniqueidentifier, primary key(a));
+insert into h39d30d_t2 select * from h39d30d_t1 order by a;
+select count(distinct a) from h39d30d_t2;
 GO
 ~~ROW COUNT: 5~~
 
@@ -108,13 +108,13 @@ int
 
 
 -- test index (need more data)
-create table t3 ( a uniqueidentifier, b uniqueidentifier);
+create table h39d30d_t3 ( a uniqueidentifier, b uniqueidentifier);
 GO
 -- create inital distinct values
-insert into t3 values (newid(), newid());
-insert into t3 values (newid(), newid());
-insert into t3 values (newid(), newid());
-insert into t3 values (newid(), newid());
+insert into h39d30d_t3 values (newid(), newid());
+insert into h39d30d_t3 values (newid(), newid());
+insert into h39d30d_t3 values (newid(), newid());
+insert into h39d30d_t3 values (newid(), newid());
 GO
 ~~ROW COUNT: 1~~
 
@@ -125,44 +125,44 @@ GO
 ~~ROW COUNT: 1~~
 
 
-create index t3_a on t3 (a);
+create index t3_a on h39d30d_t3 (a);
 GO
 
-create index t3_b on t3 (b);
+create index t3_b on h39d30d_t3 (b);
 GO
 
 -- test truncate feature of uniqueidentifier_in
-create table t4 ( a uniqueidentifier);
+create table h39d30d_t4 ( a uniqueidentifier);
 GO
 
-insert into t4 values ('6F9619FF-8B86-D011-B42D-00C04FC964FF');
-GO
-~~ROW COUNT: 1~~
-
-
-insert into t4 values ('6F9619FF-8B86-D011-B42D-00C04FC964FFwrong'); -- characters exceeding are truncated
+insert into h39d30d_t4 values ('6F9619FF-8B86-D011-B42D-00C04FC964FF');
 GO
 ~~ROW COUNT: 1~~
 
 
-insert into t4 values ('{6F9619FF-8B86-D011-B42D-00C04FC964FF}'); -- with braces
+insert into h39d30d_t4 values ('6F9619FF-8B86-D011-B42D-00C04FC964FFwrong'); -- characters exceeding are truncated
 GO
 ~~ROW COUNT: 1~~
 
 
-insert into t4 values ('{6F9619FF-8B86-D011-B42D-00C04FC964FFwrong'); -- error due to no matching brace
+insert into h39d30d_t4 values ('{6F9619FF-8B86-D011-B42D-00C04FC964FF}'); -- with braces
+GO
+~~ROW COUNT: 1~~
+
+
+insert into h39d30d_t4 values ('{6F9619FF-8B86-D011-B42D-00C04FC964FFwrong'); -- error due to no matching brace
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: invalid input syntax for type uuid: "{6F9619FF-8B86-D011-B42D-00C04FC964FFwrong")~~
 
 
-insert into t4 values ('6F9619FF-8B86-D011-B42D-00C04FC964FF}'); -- single brace at the end are truncated
+insert into h39d30d_t4 values ('6F9619FF-8B86-D011-B42D-00C04FC964FF}'); -- single brace at the end are truncated
 GO
 ~~ROW COUNT: 1~~
 
 
-select * from t4;
+select * from h39d30d_t4;
 GO
 ~~START~~
 uniqueidentifier
@@ -205,13 +205,13 @@ enable_bitmapscan#!#off
 enable_seqscan#!#off
 ~~END~~
 
-select * from t3 where a = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'; -- test btree index
+select * from h39d30d_t3 where a = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'; -- test btree index
 GO
 ~~START~~
 uniqueidentifier#!#uniqueidentifier
 ~~END~~
 
-select * from t3 where b = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'; -- test hash index
+select * from h39d30d_t3 where b = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'; -- test hash index
 GO
 ~~START~~
 uniqueidentifier#!#uniqueidentifier
@@ -219,54 +219,54 @@ uniqueidentifier#!#uniqueidentifier
 
 
 -- assignment cast, should have same behavior as normal insert
-create table t5 ( a uniqueidentifier);
-insert into t5 values (cast('6F9619FF-8B86-D011-B42D-00C04FC964FF' as varchar(50)));
+create table h39d30d_t5 ( a uniqueidentifier);
+insert into h39d30d_t5 values (cast('6F9619FF-8B86-D011-B42D-00C04FC964FF' as varchar(50)));
 GO
 ~~ROW COUNT: 1~~
 
-insert into t5 values (cast('6F9619FF-8B86-D011-B42D-00C04FC964FFwrong' as varchar(50))); -- characters exceeding are truncated
+insert into h39d30d_t5 values (cast('6F9619FF-8B86-D011-B42D-00C04FC964FFwrong' as varchar(50))); -- characters exceeding are truncated
 GO
 ~~ROW COUNT: 1~~
 
-insert into t5 values (cast('{6F9619FF-8B86-D011-B42D-00C04FC964FF}' as varchar(50))); -- with braces
+insert into h39d30d_t5 values (cast('{6F9619FF-8B86-D011-B42D-00C04FC964FF}' as varchar(50))); -- with braces
 GO
 ~~ROW COUNT: 1~~
 
-insert into t5 values (cast('{6F9619FF-8B86-D011-B42D-00C04FC964FFwrong' as varchar(50))); -- error due to no matching brace
+insert into h39d30d_t5 values (cast('{6F9619FF-8B86-D011-B42D-00C04FC964FFwrong' as varchar(50))); -- error due to no matching brace
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: invalid input syntax for type uuid: "{6F9619FF-8B86-D011-B42D-00C04FC964FFwrong")~~
 
-insert into t5 values (cast('6F9619FF-8B86-D011-B42D-00C04FC964FF}' as varchar(50))); -- single brace at the end are truncated
+insert into h39d30d_t5 values (cast('6F9619FF-8B86-D011-B42D-00C04FC964FF}' as varchar(50))); -- single brace at the end are truncated
 GO
 ~~ROW COUNT: 1~~
 
-insert into t5 values (cast('6F9619FF-8B86-D011-B42D-00C04FC964FF' as nvarchar(50)));
+insert into h39d30d_t5 values (cast('6F9619FF-8B86-D011-B42D-00C04FC964FF' as nvarchar(50)));
 GO
 ~~ROW COUNT: 1~~
 
-insert into t5 values (cast('6F9619FF-8B86-D011-B42D-00C04FC964FFwrong' as nvarchar(50))); -- characters exceeding are truncated
+insert into h39d30d_t5 values (cast('6F9619FF-8B86-D011-B42D-00C04FC964FFwrong' as nvarchar(50))); -- characters exceeding are truncated
 GO
 ~~ROW COUNT: 1~~
 
-insert into t5 values (cast('{6F9619FF-8B86-D011-B42D-00C04FC964FF}' as nvarchar(50))); -- with braces
+insert into h39d30d_t5 values (cast('{6F9619FF-8B86-D011-B42D-00C04FC964FF}' as nvarchar(50))); -- with braces
 GO
 ~~ROW COUNT: 1~~
 
-insert into t5 values (cast('{6F9619FF-8B86-D011-B42D-00C04FC964FFwrong' as nvarchar(50))); -- error due to no matching brace
+insert into h39d30d_t5 values (cast('{6F9619FF-8B86-D011-B42D-00C04FC964FFwrong' as nvarchar(50))); -- error due to no matching brace
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: invalid input syntax for type uuid: "{6F9619FF-8B86-D011-B42D-00C04FC964FFwrong")~~
 
-insert into t5 values (cast('6F9619FF-8B86-D011-B42D-00C04FC964FF}' as nvarchar(50))); -- single brace at the end are truncated
+insert into h39d30d_t5 values (cast('6F9619FF-8B86-D011-B42D-00C04FC964FF}' as nvarchar(50))); -- single brace at the end are truncated
 GO
 ~~ROW COUNT: 1~~
 
 
 -- error cases, implicit cast not supported
-select * from t5 where a = cast('6F9619FF-8B86-D011-B42D-00C04FC964FF' as varchar(50));
+select * from h39d30d_t5 where a = cast('6F9619FF-8B86-D011-B42D-00C04FC964FF' as varchar(50));
 GO
 ~~START~~
 uniqueidentifier
@@ -280,7 +280,7 @@ uniqueidentifier
 6F9619FF-8B86-D011-B42D-00C04FC964FF
 ~~END~~
 
-select * from t5 where a = cast('6F9619FF-8B86-D011-B42D-00C04FC964FF' as nvarchar(50));
+select * from h39d30d_t5 where a = cast('6F9619FF-8B86-D011-B42D-00C04FC964FF' as nvarchar(50));
 GO
 ~~START~~
 uniqueidentifier
@@ -311,13 +311,13 @@ on
 ~~END~~
 
 
-drop table t1;
+drop table h39d30d_t1;
 GO
-drop table t2;
+drop table h39d30d_t2;
 GO
-drop table t3;
+drop table h39d30d_t3;
 GO
-drop table t4;
+drop table h39d30d_t4;
 GO
-drop table t5;
+drop table h39d30d_t5;
 GO

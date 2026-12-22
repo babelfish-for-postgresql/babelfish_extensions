@@ -13,28 +13,28 @@ GO
 DROP SCHEMA typeid_typename_vu_prepare_s1
 GO
 
-DROP TYPE "ab.d"."my.type"
+DROP TYPE "h88ff10_ab.d"."my.type"
 GO
 
-DROP TYPE "ab.d".type
+DROP TYPE "h88ff10_ab.d".type
 GO
 
-DROP TYPE ab."my.type"
+DROP TYPE h88ff10_ab."my.type"
 GO
 
-DROP TYPE ab.type
+DROP TYPE h88ff10_ab.type
 GO
 
 DROP TYPE "my.type"
 GO
 
-DROP SCHEMA "ab.d"
+DROP SCHEMA "h88ff10_ab.d"
 GO
 
-DROP SCHEMA ab
+DROP SCHEMA h88ff10_ab
 GO
 
-DROP TYPE abCDE
+DROP TYPE h88ff10_abCDE
 GO
 
 DROP TYPE " my.,-][type "

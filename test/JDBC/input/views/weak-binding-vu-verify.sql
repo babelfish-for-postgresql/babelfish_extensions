@@ -11,17 +11,17 @@ DROP VIEW view_test.strong_view1;
 GO
 
 -- [view_test.base_table1] has dependent views [view_test.strong_view1] and [view_test.strong_view2] [ERROR]
-DROP TABLE view_test.base_table1;
+DROP TABLE view_test.ha72f7b_base_table1;
 GO
 
 SELECT set_config('babelfishpg_tsql.weak_view_binding', 'true', false)
 GO
 
 ALTER VIEW view_test.strong_view1 AS 
-    SELECT * FROM view_test.base_table1;
+    SELECT * FROM view_test.ha72f7b_base_table1;
 GO
 
-DROP TABLE view_test.base_table1;
+DROP TABLE view_test.ha72f7b_base_table1;
 GO
 
 SELECT * FROM view_test.strong_view1;
@@ -31,7 +31,7 @@ SELECT * FROM view_test.strong_view2;
 GO
 
 -- Recreate the base table
-CREATE TABLE view_test.base_table1 (
+CREATE TABLE view_test.ha72f7b_base_table1 (
     id INT,
     name VARCHAR(50)
 );
@@ -306,14 +306,14 @@ GO
 USE master;
 GO
 
-CREATE TABLE t (a INT PRIMARY KEY,b VARCHAR(50),c VARCHAR(50), d INT);
+CREATE TABLE ha72f7b_t (a INT PRIMARY KEY,b VARCHAR(50),c VARCHAR(50), d INT);
 GO
 
 CREATE VIEW master_v1 AS
-    SELECT a, b FROM t WHERE d = 1;
+    SELECT a, b FROM ha72f7b_t WHERE d = 1;
 GO
 
-DROP TABLE t;
+DROP TABLE ha72f7b_t;
 GO
 
 SELECT OBJECT_DEFINITION (OBJECT_ID(N'master_v1'))
@@ -368,7 +368,7 @@ USE master;
 GO
 
 -- Create a new base table for testing with binary data
-CREATE TABLE view_test.binary_test_table (
+CREATE TABLE view_test.ha72f7b_binary_test_table (
     id INT PRIMARY KEY,
     binary_data VARBINARY(50)
 );
@@ -382,11 +382,11 @@ GO
 -- test comment 1
 -- test comment 2
 CREATE VIEW view_test.weak_binary_view AS
-SELECT id, binary_data FROM view_test.binary_test_table;
+SELECT id, binary_data FROM view_test.ha72f7b_binary_test_table;
 GO
 
 -- Insert some binary data
-INSERT INTO view_test.binary_test_table 
+INSERT INTO view_test.ha72f7b_binary_test_table 
 VALUES (1, 0x48656C6C6F), (2, 0x576F726C64);
 GO
 
@@ -394,18 +394,18 @@ GO
 SELECT * FROM view_test.weak_binary_view;
 GO
 
-DROP TABLE view_test.binary_test_table;
+DROP TABLE view_test.ha72f7b_binary_test_table;
 GO
 
 -- Recreate the table with a different data type
-CREATE TABLE view_test.binary_test_table (
+CREATE TABLE view_test.ha72f7b_binary_test_table (
     id INT PRIMARY KEY,
     binary_data VARCHAR(50)  -- Changed from VARBINARY to VARCHAR
 );
 GO
 
 -- Insert hexadecimal strings
-INSERT INTO view_test.binary_test_table 
+INSERT INTO view_test.ha72f7b_binary_test_table 
 VALUES (1, '0x48656C6C6F'), (2, '0x576F726C64');
 GO
 
@@ -423,88 +423,88 @@ GO
 
 -- 1. Test Case: Date/Time Conversions
 ------------------------------------
-CREATE TABLE view_test.datetime_test (
+CREATE TABLE view_test.ha72f7b_datetime_test (
     id INT PRIMARY KEY,
     date_col DATETIME
 );
 GO
 
-CREATE VIEW view_test.datetime_view AS
-SELECT id, date_col FROM view_test.datetime_test;
+CREATE VIEW view_test.ha72f7b_datetime_view AS
+SELECT id, date_col FROM view_test.ha72f7b_datetime_test;
 GO
 
-CREATE VIEW view_test.datetime_view1 AS
-SELECT id, date_col FROM view_test.datetime_view;
+CREATE VIEW view_test.ha72f7b_datetime_view1 AS
+SELECT id, date_col FROM view_test.ha72f7b_datetime_view;
 GO
 
 -- Insert valid datetime
-INSERT INTO view_test.datetime_test VALUES (1, '2024-01-01 12:00:00');
+INSERT INTO view_test.ha72f7b_datetime_test VALUES (1, '2024-01-01 12:00:00');
 GO
 
 -- View initial data
-SELECT * FROM view_test.datetime_view;
+SELECT * FROM view_test.ha72f7b_datetime_view;
 GO
 
-SELECT * FROM view_test.datetime_view1;
+SELECT * FROM view_test.ha72f7b_datetime_view1;
 GO
 
 -- Change to VARCHAR
-DROP TABLE view_test.datetime_test;
+DROP TABLE view_test.ha72f7b_datetime_test;
 GO
 
-CREATE TABLE view_test.datetime_test (
+CREATE TABLE view_test.ha72f7b_datetime_test (
     id INT PRIMARY KEY,
     date_col VARCHAR(50)
 );
 GO
 
 -- This should work (valid date string)
-INSERT INTO view_test.datetime_test VALUES (1, '2024-01-01 12:00:00');
+INSERT INTO view_test.ha72f7b_datetime_test VALUES (1, '2024-01-01 12:00:00');
 GO
 
-INSERT INTO view_test.datetime_test VALUES (2, 'not a date');
+INSERT INTO view_test.ha72f7b_datetime_test VALUES (2, 'not a date');
 GO
 
-SELECT * from view_test.datetime_view
+SELECT * from view_test.ha72f7b_datetime_view
 GO
 
-SELECT * FROM view_test.datetime_view1;
+SELECT * FROM view_test.ha72f7b_datetime_view1;
 GO
 
 -- 2. Test Case: Numeric Precision Changes
 ----------------------------------------
-CREATE TABLE view_test.numeric_test (
+CREATE TABLE view_test.ha72f7b_numeric_test (
     id INT PRIMARY KEY,
     num_col DECIMAL(10,2)
 );
 GO
 
 CREATE VIEW view_test.numeric_view AS
-SELECT id, num_col FROM view_test.numeric_test;
+SELECT id, num_col FROM view_test.ha72f7b_numeric_test;
 GO
 
-INSERT INTO view_test.numeric_test VALUES (1, 123.45);
+INSERT INTO view_test.ha72f7b_numeric_test VALUES (1, 123.45);
 GO
 
 SELECT * FROM view_test.numeric_view
 GO
 
 -- Change precision
-DROP TABLE view_test.numeric_test;
+DROP TABLE view_test.ha72f7b_numeric_test;
 GO
 
-CREATE TABLE view_test.numeric_test (
+CREATE TABLE view_test.ha72f7b_numeric_test (
     id INT PRIMARY KEY,
     num_col DECIMAL(5,1)  -- Smaller precision
 );
 GO
 
 -- This should work
-INSERT INTO view_test.numeric_test VALUES (1, 123.4);
+INSERT INTO view_test.ha72f7b_numeric_test VALUES (1, 123.4);
 GO
 
 -- This should fail (overflow)
-INSERT INTO view_test.numeric_test VALUES (2, 12345.67);
+INSERT INTO view_test.ha72f7b_numeric_test VALUES (2, 12345.67);
 GO
 
 SELECT * FROM view_test.numeric_view
@@ -862,24 +862,24 @@ GO
 
 -- INSERT
 
-CREATE TABLE t (a INT PRIMARY KEY,b VARCHAR(50),c VARCHAR(50), d INT);
+CREATE TABLE ha72f7b_t (a INT PRIMARY KEY,b VARCHAR(50),c VARCHAR(50), d INT);
 GO
 
 select set_config('babelfishpg_tsql.weak_view_binding', 'true', false)
 GO
 
 CREATE VIEW insert_v1 AS
-    SELECT a, b FROM t;
+    SELECT a, b FROM ha72f7b_t;
 GO
 
 CREATE VIEW insert_v2 AS
     SELECT * FROM insert_v1;
 GO
 
-DROP TABLE t;
+DROP TABLE ha72f7b_t;
 GO
 
-CREATE TABLE t (a INT PRIMARY KEY,b VARCHAR(50),c VARCHAR(50));
+CREATE TABLE ha72f7b_t (a INT PRIMARY KEY,b VARCHAR(50),c VARCHAR(50));
 GO
 
 INSERT INTO insert_v1 VALUES (1,'b')
@@ -897,26 +897,26 @@ GO
 DROP VIEW insert_v1;
 GO
 
-DROP TABLE t;
+DROP TABLE ha72f7b_t;
 GO
 
 -- UPDATE
 
-CREATE TABLE t (a INT PRIMARY KEY, b VARCHAR(50), c VARCHAR(50), d INT);
+CREATE TABLE ha72f7b_t (a INT PRIMARY KEY, b VARCHAR(50), c VARCHAR(50), d INT);
 GO
 
 CREATE VIEW update_v1 AS
-    SELECT a, b, d FROM t;
+    SELECT a, b, d FROM ha72f7b_t;
 GO
 
 CREATE VIEW update_v2 AS
     SELECT * FROM update_v1;
 GO
 
-DROP TABLE t;
+DROP TABLE ha72f7b_t;
 GO
 
-CREATE TABLE t (a INT PRIMARY KEY, b VARCHAR(50), c VARCHAR(50), d INT);
+CREATE TABLE ha72f7b_t (a INT PRIMARY KEY, b VARCHAR(50), c VARCHAR(50), d INT);
 GO
 
 UPDATE update_v1 SET b = 'updated_b';
@@ -934,7 +934,7 @@ GO
 DROP VIEW update_v1;
 GO
 
-DROP TABLE t;
+DROP TABLE ha72f7b_t;
 GO
 
 ---------------------------------------------------------------
@@ -944,21 +944,21 @@ GO
 
 -- DELETE
 
-CREATE TABLE t (a INT PRIMARY KEY, b VARCHAR(50), c VARCHAR(50), d INT);
+CREATE TABLE ha72f7b_t (a INT PRIMARY KEY, b VARCHAR(50), c VARCHAR(50), d INT);
 GO
 
 CREATE VIEW delete_v1 AS
-    SELECT a, b, d FROM t;
+    SELECT a, b, d FROM ha72f7b_t;
 GO
 
 CREATE VIEW delete_v2 AS
     SELECT * FROM delete_v1;
 GO
 
-DROP TABLE t;
+DROP TABLE ha72f7b_t;
 GO
 
-CREATE TABLE t (a INT PRIMARY KEY, b VARCHAR(50), c VARCHAR(50), d INT);
+CREATE TABLE ha72f7b_t (a INT PRIMARY KEY, b VARCHAR(50), c VARCHAR(50), d INT);
 GO
 
 DELETE FROM delete_v1 WHERE a = 2;
@@ -1006,27 +1006,27 @@ GO
 ALTER VIEW vw_fnc_check AS
     SELECT customer_id,
         fnc_dependancy_check(customer_name, 'Code', 'Desc') AS code_desc
-    FROM customer;
+    FROM ha72f7b_customer;
 GO
 
 DROP FUNCTION fnc_dependancy_check;
 GO
 
-ALTER VIEW test_view AS
+ALTER VIEW ha72f7b_test_view AS
 SELECT c.customer_id, c.customer_name, o.order_id, o.order_date
-FROM customer c
+FROM ha72f7b_customer c
 JOIN test_ord o ON c.customer_id = o.customer_id;
 GO
 
-DROP VIEW test_view;
+DROP VIEW ha72f7b_test_view;
 GO
 
 SELECT * FROM dependent_view;
 GO
 
-CREATE VIEW test_view AS
+CREATE VIEW ha72f7b_test_view AS
 SELECT c.customer_id, c.customer_name, o.order_id, o.order_date
-FROM customer c
+FROM ha72f7b_customer c
 JOIN test_ord o ON c.customer_id = o.customer_id;
 GO
 
@@ -1288,31 +1288,31 @@ GO
 
 CREATE VIEW avg_d_per_c AS
 SELECT c, AVG(d) AS avg_d
-FROM t
+FROM ha72f7b_t
 GROUP BY c;
 GO
 
 CREATE VIEW above_avg_d AS
-SELECT t.a, t.b, t.c, t.d
-FROM t
-JOIN avg_d_per_c ON t.c = avg_d_per_c.c
-WHERE t.d > avg_d_per_c.avg_d;
+SELECT ha72f7b_t.a, ha72f7b_t.b, ha72f7b_t.c, ha72f7b_t.d
+FROM ha72f7b_t
+JOIN avg_d_per_c ON ha72f7b_t.c = avg_d_per_c.c
+WHERE ha72f7b_t.d > avg_d_per_c.avg_d;
 GO
 
 CREATE VIEW complex_nested_view AS
 SELECT 
-    t.a,
-    t.b,
-    t.c,
-    t.d,
+    ha72f7b_t.a,
+    ha72f7b_t.b,
+    ha72f7b_t.c,
+    ha72f7b_t.d,
     (SELECT AVG(avg_d) FROM avg_d_per_c) AS overall_avg_d
-FROM t
-WHERE t.a IN (
+FROM ha72f7b_t
+WHERE ha72f7b_t.a IN (
     SELECT a
     FROM above_avg_d
     WHERE above_avg_d.d > (
         SELECT AVG(d)
-        FROM t AS t2
+        FROM ha72f7b_t AS t2
         WHERE t2.c IN (
             SELECT c
             FROM avg_d_per_c
@@ -1331,7 +1331,7 @@ GO
 -- Recreate the base table
 CREATE VIEW avg_d_per_c AS
 SELECT c, AVG(d) AS avg_d
-FROM t
+FROM ha72f7b_t
 GROUP BY c;
 GO
 

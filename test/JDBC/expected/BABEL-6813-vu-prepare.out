@@ -4,7 +4,7 @@
 CREATE TABLE babel_6813_t1 (
     id int,
     val DECIMAL(10,2),
-    CONSTRAINT chk_val CHECK (CAST(val AS INT) > 0)
+    CONSTRAINT h487946_chk_val CHECK (CAST(val AS INT) > 0)
 )
 GO
 

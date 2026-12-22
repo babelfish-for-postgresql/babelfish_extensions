@@ -118,45 +118,45 @@ SELECT '|' + TRIM(@charSet FROM @inputString) COLLATE CHINESE_PRC_CI_AS + '|'
 GO
 
 -- with table column of type varchar with collation chinese_prc_ci_as
-SELECT '|' + TRIM(b FROM a) + '|' FROM babel_4489_trim_chinese_prc_ci_as
+SELECT '|' + TRIM(b FROM a) + '|' FROM ha70ffe_babel_4489_trim_chinese_prc_ci_as
 GO
 
-SELECT '|' + TRIM(b FROM a) COLLATE CHINESE_PRC_CI_AS + '|' FROM babel_4489_trim_chinese_prc_ci_as
+SELECT '|' + TRIM(b FROM a) COLLATE CHINESE_PRC_CI_AS + '|' FROM ha70ffe_babel_4489_trim_chinese_prc_ci_as
 GO
 
 -- with table column of type varchar with collation chinese_prc_cs_as
-SELECT '|' + TRIM(b FROM a) + '|' FROM babel_4489_trim_chinese_prc_cs_as
+SELECT '|' + TRIM(b FROM a) + '|' FROM ha70ffe_babel_4489_trim_chinese_prc_cs_as
 GO
 
-SELECT '|' + TRIM(b FROM a) COLLATE CHINESE_PRC_CS_AS + '|' FROM babel_4489_trim_chinese_prc_cs_as
+SELECT '|' + TRIM(b FROM a) COLLATE CHINESE_PRC_CS_AS + '|' FROM ha70ffe_babel_4489_trim_chinese_prc_cs_as
 GO
 
 -- with table column of type varchar with collation chinese_prc_ci_ai
-SELECT '|' + TRIM(b FROM a) + '|' FROM babel_4489_trim_chinese_prc_ci_ai
+SELECT '|' + TRIM(b FROM a) + '|' FROM ha70ffe_babel_4489_trim_chinese_prc_ci_ai
 GO
 
-SELECT '|' + TRIM(b FROM a) COLLATE CHINESE_PRC_CI_AI + '|' FROM babel_4489_trim_chinese_prc_ci_ai
+SELECT '|' + TRIM(b FROM a) COLLATE CHINESE_PRC_CI_AI + '|' FROM ha70ffe_babel_4489_trim_chinese_prc_ci_ai
 GO
 
 -- with table column of type varchar with collation arabic_prc_ci_as
-SELECT '|' + TRIM(b FROM a) + '|' FROM babel_4489_trim_arabic_ci_as
+SELECT '|' + TRIM(b FROM a) + '|' FROM ha70ffe_babel_4489_trim_arabic_ci_as
 GO
 
-SELECT '|' + TRIM(b FROM a) COLLATE ARABIC_CI_AS + '|' FROM babel_4489_trim_arabic_ci_as
+SELECT '|' + TRIM(b FROM a) COLLATE ARABIC_CI_AS + '|' FROM ha70ffe_babel_4489_trim_arabic_ci_as
 GO
 
 -- with table column of type varchar with collation arabic_prc_cs_as
-SELECT '|' + TRIM(b FROM a) + '|' FROM babel_4489_trim_arabic_cs_as
+SELECT '|' + TRIM(b FROM a) + '|' FROM ha70ffe_babel_4489_trim_arabic_cs_as
 GO
 
-SELECT '|' + TRIM(b FROM a) COLLATE ARABIC_CS_AS + '|' FROM babel_4489_trim_arabic_cs_as
+SELECT '|' + TRIM(b FROM a) COLLATE ARABIC_CS_AS + '|' FROM ha70ffe_babel_4489_trim_arabic_cs_as
 GO
 
 -- with table column of type varchar with collation arabic_prc_ci_ai
-SELECT '|' + TRIM(b FROM a) + '|' FROM babel_4489_trim_arabic_ci_ai
+SELECT '|' + TRIM(b FROM a) + '|' FROM ha70ffe_babel_4489_trim_arabic_ci_ai
 GO
 
-SELECT '|' + TRIM(b FROM a) COLLATE ARABIC_CI_AI + '|' FROM babel_4489_trim_arabic_ci_ai
+SELECT '|' + TRIM(b FROM a) COLLATE ARABIC_CI_AI + '|' FROM ha70ffe_babel_4489_trim_arabic_ci_ai
 GO
 
 -- input type nchar
@@ -181,7 +181,7 @@ SELECT '|' + TRIM(@charSet FROM @inputString) + '|'
 GO
 
 -- with table column of type nchar
-SELECT '|' + TRIM(b FROM a) + '|' FROM babel_4489_trim_t1 
+SELECT '|' + TRIM(b FROM a) + '|' FROM ha70ffe_babel_4489_trim_t1 
 GO
 
 -- input type nvarchar
@@ -209,34 +209,34 @@ SELECT '|' + TRIM(@charSet FROM @inputString) + '|'
 GO
 
 -- dependent objects
-SELECT * FROM babel_4489_trim_dep_view
+SELECT * FROM ha70ffe_babel_4489_trim_dep_view
 GO
 
-EXEC babel_4489_trim_dep_proc
+EXEC ha70ffe_babel_4489_trim_dep_proc
 GO
 
-SELECT * FROM babel_4489_trim_dep_func()
+SELECT * FROM ha70ffe_babel_4489_trim_dep_func()
 GO
 
-SELECT * FROM babel_4489_trim_itvf_func()
+SELECT * FROM ha70ffe_babel_4489_trim_itvf_func()
 GO
 
-SELECT * FROM babel_4489_trim_dep_view_1
+SELECT * FROM ha70ffe_babel_4489_trim_dep_view_1
 GO
 
-SELECT * FROM babel_4489_trim_dep_view_2
+SELECT * FROM ha70ffe_babel_4489_trim_dep_view_2
 GO
 
-SELECT * FROM babel_4489_trim_dep_view_3
+SELECT * FROM ha70ffe_babel_4489_trim_dep_view_3
 GO
 
-SELECT * FROM babel_4489_trim_dep_view_4
+SELECT * FROM ha70ffe_babel_4489_trim_dep_view_4
 GO
 
-SELECT * FROM babel_4489_trim_dep_view_5
+SELECT * FROM ha70ffe_babel_4489_trim_dep_view_5
 GO
 
-SELECT * FROM babel_4489_trim_dep_view_6
+SELECT * FROM ha70ffe_babel_4489_trim_dep_view_6
 GO
 
 -- different datatypes of inputString and charSet
@@ -434,18 +434,18 @@ GO
 
 -- input type UDT
 -- -- in table babel_4489_trim_UDT, col 'a' has basetype image and col 'b' has basetype varchar
-SELECT TRIM(a) FROM babel_4489_trim_UDT
+SELECT TRIM(a) FROM ha70ffe_babel_4489_trim_UDT
 GO
 
-SELECT TRIM(b) FROM babel_4489_trim_UDT
-GO
-
-DECLARE @charSet VARCHAR(10) = 'ab'
-SELECT TRIM(@charSet FROM a) FROM babel_4489_trim_UDT
+SELECT TRIM(b) FROM ha70ffe_babel_4489_trim_UDT
 GO
 
 DECLARE @charSet VARCHAR(10) = 'ab'
-SELECT TRIM(@charSet FROM b) FROM babel_4489_trim_UDT
+SELECT TRIM(@charSet FROM a) FROM ha70ffe_babel_4489_trim_UDT
+GO
+
+DECLARE @charSet VARCHAR(10) = 'ab'
+SELECT TRIM(@charSet FROM b) FROM ha70ffe_babel_4489_trim_UDT
 GO
 
 -- other different datatypes, all of these should be blocked
@@ -556,24 +556,24 @@ DECLARE @charSet VARCHAR(10) = '6F';
 SELECT TRIM(@inputString FROM @inputString)
 GO
 
-SELECT TRIM(a FROM a) FROM babel_4489_trim_image;
+SELECT TRIM(a FROM a) FROM ha70ffe_babel_4489_trim_image;
 GO
 
 DECLARE @charSet VARCHAR(10) = '6F';
-SELECT TRIM(@charSet FROM a) from babel_4489_trim_image;
+SELECT TRIM(@charSet FROM a) from ha70ffe_babel_4489_trim_image;
 GO
 
-SELECT TRIM(a FROM b) FROM babel_4489_trim_text
+SELECT TRIM(a FROM b) FROM ha70ffe_babel_4489_trim_text
 GO
-SELECT TRIM(b FROM a) FROM babel_4489_trim_text
-GO
-
-DECLARE @charSet VARCHAR(20) = 'ab? '
-SELECT TRIM(@charSet FROM a) FROM babel_4489_trim_text
+SELECT TRIM(b FROM a) FROM ha70ffe_babel_4489_trim_text
 GO
 
 DECLARE @charSet VARCHAR(20) = 'ab? '
-SELECT TRIM(@charSet FROM b) FROM babel_4489_trim_text
+SELECT TRIM(@charSet FROM a) FROM ha70ffe_babel_4489_trim_text
+GO
+
+DECLARE @charSet VARCHAR(20) = 'ab? '
+SELECT TRIM(@charSet FROM b) FROM ha70ffe_babel_4489_trim_text
 GO
 
 DECLARE @inputString sql_variant = CAST ('6F9619FF-8B86-D011-B42D-00C04FC964FF' AS sql_variant)

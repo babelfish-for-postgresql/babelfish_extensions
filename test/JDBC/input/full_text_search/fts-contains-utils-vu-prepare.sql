@@ -166,7 +166,7 @@ VALUES (N'Row 40: English column with system and 🌍 extended text for full-tex
 GO
 
 -- Test cases for fts_table
-CREATE UNIQUE INDEX ucid ON fts_table(id)
+CREATE UNIQUE INDEX h76e54f_ucid ON fts_table(id)
 GO
 
 CREATE FULLTEXT INDEX ON fts_table(
@@ -175,7 +175,7 @@ CREATE FULLTEXT INDEX ON fts_table(
         varchar_column,
         nvarchar_column,
         ntext_column,
-        nchar_column) KEY INDEX ucid
+        nchar_column) KEY INDEX h76e54f_ucid
 GO
 
 -- disable FULLTEXT

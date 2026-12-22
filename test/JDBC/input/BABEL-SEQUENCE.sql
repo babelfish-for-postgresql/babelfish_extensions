@@ -181,17 +181,17 @@ ALTER TABLE babel_sequence_alter DROP COLUMN id_decimal;
 go
 
 -- Test sequences
-CREATE SEQUENCE seq_tinyint
+CREATE SEQUENCE hfa13ec_seq_tinyint
 AS [tinyint]
 START WITH 1
 INCREMENT BY 1
 CACHE  50
 go
-SELECT nextval('seq_tinyint');
+SELECT nextval('hfa13ec_seq_tinyint');
 go
-SELECT setval('seq_tinyint', 255);
+SELECT setval('hfa13ec_seq_tinyint', 255);
 go
-SELECT nextval('seq_tinyint');
+SELECT nextval('hfa13ec_seq_tinyint');
 go
 
 CREATE SEQUENCE seq_smallint
@@ -296,5 +296,5 @@ DROP PROC insert_babel_sequence_tinyint_id, insert_babel_sequence_int_id, insert
 go
 DROP TABLE babel_sequence_tinyint, babel_sequence_tinyint_dec, babel_sequence_smallint, babel_sequence_int, babel_sequence_bigint, babel_sequence_numeric, babel_sequence_decimal, babel_sequence_alter;
 go
-DROP SEQUENCE seq_tinyint, seq_smallint, seq_int, seq_bigint, seq_numeric, seq_decimal;
+DROP SEQUENCE hfa13ec_seq_tinyint, seq_smallint, seq_int, seq_bigint, seq_numeric, seq_decimal;
 go

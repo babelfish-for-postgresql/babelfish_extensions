@@ -1,124 +1,124 @@
 -- Drop Views
-DROP VIEW BABEL_5597_binary_test_view1;
+DROP VIEW h355adf_BABEL_5597_binary_test_view1;
 GO
-DROP VIEW BABEL_5597_binary_test_view2;
+DROP VIEW h355adf_BABEL_5597_binary_test_view2;
 GO
-DROP VIEW BABEL_5597_binary_test_view3;
+DROP VIEW h355adf_BABEL_5597_binary_test_view3;
 GO
-DROP VIEW BABEL_5597_binary_test_view4;
+DROP VIEW h355adf_BABEL_5597_binary_test_view4;
 GO
-DROP VIEW BABEL_5597_binary_test_view5;
+DROP VIEW h355adf_BABEL_5597_binary_test_view5;
 GO
-DROP VIEW BABEL_5597_binary_test_view6;
+DROP VIEW h355adf_BABEL_5597_binary_test_view6;
 GO
-DROP VIEW BABEL_5597_binary_test_view7;
+DROP VIEW h355adf_BABEL_5597_binary_test_view7;
 GO
-DROP VIEW BABEL_5597_binary_test_view8;
+DROP VIEW h355adf_BABEL_5597_binary_test_view8;
 GO
-DROP VIEW BABEL_5597_mixed_test_view1;
+DROP VIEW h355adf_BABEL_5597_mixed_test_view1;
 GO
-DROP VIEW BABEL_5597_mixed_test_view2;
+DROP VIEW h355adf_BABEL_5597_mixed_test_view2;
 GO
-DROP VIEW BABEL_5597_mixed_test_view3;
+DROP VIEW h355adf_BABEL_5597_mixed_test_view3;
 GO
-DROP VIEW BABEL_5597_mixed_test_view4;
+DROP VIEW h355adf_BABEL_5597_mixed_test_view4;
 GO
-DROP VIEW BABEL_5597_mixed_test_view5;
+DROP VIEW h355adf_BABEL_5597_mixed_test_view5;
 GO
-DROP VIEW BABEL_5597_mixed_test_view6;
+DROP VIEW h355adf_BABEL_5597_mixed_test_view6;
 GO
-DROP VIEW BABEL_5597_mixed_test_view7;
+DROP VIEW h355adf_BABEL_5597_mixed_test_view7;
 GO
-DROP VIEW BABEL_5597_mixed_test_view8;
+DROP VIEW h355adf_BABEL_5597_mixed_test_view8;
 GO
 
 -- Drop Functions
-DROP FUNCTION BABEL_5597_binary_test_func1;
+DROP FUNCTION h355adf_BABEL_5597_binary_test_func1;
 GO
-DROP FUNCTION BABEL_5597_binary_test_func2;
+DROP FUNCTION h355adf_BABEL_5597_binary_test_func2;
 GO
-DROP FUNCTION BABEL_5597_binary_test_func3;
+DROP FUNCTION h355adf_BABEL_5597_binary_test_func3;
 GO
-DROP FUNCTION BABEL_5597_binary_test_func4;
+DROP FUNCTION h355adf_BABEL_5597_binary_test_func4;
 GO
-DROP FUNCTION BABEL_5597_binary_test_func5;
+DROP FUNCTION h355adf_BABEL_5597_binary_test_func5;
 GO
-DROP FUNCTION BABEL_5597_binary_test_func6;
+DROP FUNCTION h355adf_BABEL_5597_binary_test_func6;
 GO
-DROP FUNCTION BABEL_5597_binary_test_func7;
+DROP FUNCTION h355adf_BABEL_5597_binary_test_func7;
 GO
-DROP FUNCTION BABEL_5597_binary_test_func8;
+DROP FUNCTION h355adf_BABEL_5597_binary_test_func8;
 GO
-DROP FUNCTION BABEL_5597_binary_test_func9;
+DROP FUNCTION h355adf_BABEL_5597_binary_test_func9;
 GO
-DROP FUNCTION BABEL_5597_mixed_test_func1;
+DROP FUNCTION h355adf_BABEL_5597_mixed_test_func1;
 GO
-DROP FUNCTION BABEL_5597_mixed_test_func2;
+DROP FUNCTION h355adf_BABEL_5597_mixed_test_func2;
 GO
-DROP FUNCTION BABEL_5597_mixed_test_func3;
+DROP FUNCTION h355adf_BABEL_5597_mixed_test_func3;
 GO
-DROP FUNCTION BABEL_5597_mixed_test_func4;
+DROP FUNCTION h355adf_BABEL_5597_mixed_test_func4;
 GO
-DROP FUNCTION BABEL_5597_mixed_test_func5;
+DROP FUNCTION h355adf_BABEL_5597_mixed_test_func5;
 GO
-DROP FUNCTION BABEL_5597_mixed_test_func6;
+DROP FUNCTION h355adf_BABEL_5597_mixed_test_func6;
 GO
-DROP FUNCTION BABEL_5597_mixed_test_func7;
+DROP FUNCTION h355adf_BABEL_5597_mixed_test_func7;
 GO
-DROP FUNCTION BABEL_5597_mixed_test_func8;
+DROP FUNCTION h355adf_BABEL_5597_mixed_test_func8;
 GO
-DROP FUNCTION BABEL_5597_mixed_test_func9;
+DROP FUNCTION h355adf_BABEL_5597_mixed_test_func9;
 GO
 
 -- Drop Procedures
-DROP PROCEDURE BABEL_5597_binary_test_proc1;
+DROP PROCEDURE h355adf_BABEL_5597_binary_test_proc1;
 GO
-DROP PROCEDURE BABEL_5597_binary_test_proc2;
+DROP PROCEDURE h355adf_BABEL_5597_binary_test_proc2;
 GO
-DROP PROCEDURE BABEL_5597_binary_test_proc3;
+DROP PROCEDURE h355adf_BABEL_5597_binary_test_proc3;
 GO
-DROP PROCEDURE BABEL_5597_binary_test_proc4;
+DROP PROCEDURE h355adf_BABEL_5597_binary_test_proc4;
 GO
-DROP PROCEDURE BABEL_5597_binary_test_proc5;
+DROP PROCEDURE h355adf_BABEL_5597_binary_test_proc5;
 GO
-DROP PROCEDURE BABEL_5597_binary_test_proc6;
+DROP PROCEDURE h355adf_BABEL_5597_binary_test_proc6;
 GO
-DROP PROCEDURE BABEL_5597_binary_test_proc7;
+DROP PROCEDURE h355adf_BABEL_5597_binary_test_proc7;
 GO
-DROP PROCEDURE BABEL_5597_mixed_test_proc1;
+DROP PROCEDURE h355adf_BABEL_5597_mixed_test_proc1;
 GO
-DROP PROCEDURE BABEL_5597_mixed_test_proc2;
+DROP PROCEDURE h355adf_BABEL_5597_mixed_test_proc2;
 GO
-DROP PROCEDURE BABEL_5597_mixed_test_proc3;
+DROP PROCEDURE h355adf_BABEL_5597_mixed_test_proc3;
 GO
-DROP PROCEDURE BABEL_5597_mixed_test_proc4;
+DROP PROCEDURE h355adf_BABEL_5597_mixed_test_proc4;
 GO
-DROP PROCEDURE BABEL_5597_mixed_test_proc5;
+DROP PROCEDURE h355adf_BABEL_5597_mixed_test_proc5;
 GO
-DROP PROCEDURE BABEL_5597_mixed_test_proc6;
+DROP PROCEDURE h355adf_BABEL_5597_mixed_test_proc6;
 GO
-DROP PROCEDURE BABEL_5597_mixed_test_proc7;
+DROP PROCEDURE h355adf_BABEL_5597_mixed_test_proc7;
 GO
 
 -- Drop indexes
-DROP INDEX BABEL_5597_binary_ind ON BABEL_5597_binary_test;
+DROP INDEX h355adf_BABEL_5597_binary_ind ON h355adf_BABEL_5597_binary_test;
 GO
 
 
 -- Drop Tables
-DROP TABLE BABEL_5597_binary_test_table;
+DROP TABLE h355adf_BABEL_5597_binary_test_table;
 GO
-DROP TABLE BABEL_5597_mixed_test_table;
+DROP TABLE h355adf_BABEL_5597_mixed_test_table;
 GO
-DROP TABLE BABEL_5597_binary_test;
+DROP TABLE h355adf_BABEL_5597_binary_test;
 GO
 
 -- Drop UDTs
-DROP TYPE FIXEDLEN_BINARY
+DROP TYPE h355adf_FIXEDLEN_BINARY
 GO
-DROP TYPE MAXLEN_BINARY
+DROP TYPE h355adf_MAXLEN_BINARY
 GO
-DROP TYPE FIXEDLEN_VARBINARY
+DROP TYPE h355adf_FIXEDLEN_VARBINARY
 GO
-DROP TYPE MAXLEN_VARBINARY
+DROP TYPE h355adf_MAXLEN_VARBINARY
 GO

@@ -2,29 +2,29 @@
 -- SECTION: Cleanup
 -- ============================================
 
-DROP VIEW forxml_ns_view1;
+DROP VIEW he4dcfc_forxml_ns_view1;
 GO
 
-DROP VIEW forxml_ns_view2;
+DROP VIEW he4dcfc_forxml_ns_view2;
 GO
 
-DROP TABLE forxml_ns_employees;
+DROP TABLE he4dcfc_forxml_ns_employees;
 GO
 
-DROP TABLE forxml_ns_orders;
+DROP TABLE he4dcfc_forxml_ns_orders;
 GO
 
-DROP TABLE forxml_ns_simple;
+DROP TABLE he4dcfc_forxml_ns_simple;
 GO
 
-DROP TABLE forxml_ns_nullable;
+DROP TABLE he4dcfc_forxml_ns_nullable;
 GO
 
-DROP TABLE forxml_ns_types;
+DROP TABLE he4dcfc_forxml_ns_types;
 GO
 
-DROP TABLE forxml_ns_special;
+DROP TABLE he4dcfc_forxml_ns_special;
 GO
 
-DROP TABLE forxml_ns_unicode;
+DROP TABLE he4dcfc_forxml_ns_unicode;
 GO

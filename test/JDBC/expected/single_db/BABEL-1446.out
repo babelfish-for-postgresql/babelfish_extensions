@@ -8,7 +8,7 @@ int
 ~~END~~
 
 
-CREATE DATABASE db1;
+CREATE DATABASE h11fdc4_db1;
 GO
 
 SELECT COUNT(*) FROM pg_auth_members
@@ -21,12 +21,12 @@ int
 ~~END~~
 
 
-CREATE LOGIN login1 WITH PASSWORD = '123';
+CREATE LOGIN h11fdc4_login1 WITH PASSWORD = '123';
 GO
 
 SELECT COUNT(*) FROM pg_auth_members
 WHERE roleid = (SELECT oid FROM pg_roles WHERE rolname = 'guest')
-AND "member" = (SELECT oid FROM pg_roles WHERE rolname = 'login1');
+AND "member" = (SELECT oid FROM pg_roles WHERE rolname = 'h11fdc4_login1');
 GO
 ~~START~~
 int
@@ -47,12 +47,12 @@ int
 ~~END~~
 
 
-DROP LOGIN login1;
+DROP LOGIN h11fdc4_login1;
 GO
 
 SELECT COUNT(*) FROM pg_auth_members
 WHERE roleid = (SELECT oid FROM pg_roles WHERE rolname = 'guest')
-AND "member" = (SELECT oid FROM pg_roles WHERE rolname = 'login1');
+AND "member" = (SELECT oid FROM pg_roles WHERE rolname = 'h11fdc4_login1');
 GO
 ~~START~~
 int
@@ -73,7 +73,7 @@ int
 ~~END~~
 
 
-DROP DATABASE db1;
+DROP DATABASE h11fdc4_db1;
 GO
 
 SELECT COUNT(*) FROM pg_auth_members
@@ -87,12 +87,12 @@ int
 
 
 -- test multi-db mode
-CREATE DATABASE db1;
+CREATE DATABASE h11fdc4_db1;
 GO
 
 SELECT COUNT(*) FROM pg_auth_members
-WHERE roleid = (SELECT oid FROM pg_roles WHERE rolname = 'db1_guest')
-AND "member" = (SELECT oid FROM pg_roles WHERE rolname = 'db1_db_owner');
+WHERE roleid = (SELECT oid FROM pg_roles WHERE rolname = 'h11fdc4_db1_guest')
+AND "member" = (SELECT oid FROM pg_roles WHERE rolname = 'h11fdc4_db1_db_owner');
 GO
 ~~START~~
 int
@@ -100,16 +100,16 @@ int
 ~~END~~
 
 
-CREATE DATABASE db2;
+CREATE DATABASE h11fdc4_db2;
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: Only one user database allowed under single-db mode. User database "db1" already exists)~~
+~~ERROR (Message: Only one user database allowed under single-db mode. User database "h11fdc4_db1" already exists)~~
 
 
 SELECT COUNT(*) FROM pg_auth_members
-WHERE roleid = (SELECT oid FROM pg_roles WHERE rolname = 'db2_guest')
-AND "member" = (SELECT oid FROM pg_roles WHERE rolname = 'db2_db_owner');
+WHERE roleid = (SELECT oid FROM pg_roles WHERE rolname = 'h11fdc4_db2_guest')
+AND "member" = (SELECT oid FROM pg_roles WHERE rolname = 'h11fdc4_db2_db_owner');
 GO
 ~~START~~
 int
@@ -117,12 +117,12 @@ int
 ~~END~~
 
 
-DROP DATABASE db1;
+DROP DATABASE h11fdc4_db1;
 GO
 
 SELECT COUNT(*) FROM pg_auth_members
-WHERE roleid = (SELECT oid FROM pg_roles WHERE rolname = 'db1_guest')
-AND "member" = (SELECT oid FROM pg_roles WHERE rolname = 'db1_db_owner');
+WHERE roleid = (SELECT oid FROM pg_roles WHERE rolname = 'h11fdc4_db1_guest')
+AND "member" = (SELECT oid FROM pg_roles WHERE rolname = 'h11fdc4_db1_db_owner');
 GO
 ~~START~~
 int
@@ -130,23 +130,23 @@ int
 ~~END~~
 
 
-DROP DATABASE db2;
+DROP DATABASE h11fdc4_db2;
 GO
 ~~ERROR (Code: 911)~~
 
-~~ERROR (Message: database "db2" does not exist)~~
+~~ERROR (Message: database "h11fdc4_db2" does not exist)~~
 
 
 SELECT COUNT(*) FROM pg_auth_members
-WHERE roleid = (SELECT oid FROM pg_roles WHERE rolname = 'db2_guest')
-AND "member" = (SELECT oid FROM pg_roles WHERE rolname = 'db2_db_owner');
+WHERE roleid = (SELECT oid FROM pg_roles WHERE rolname = 'h11fdc4_db2_guest')
+AND "member" = (SELECT oid FROM pg_roles WHERE rolname = 'h11fdc4_db2_db_owner');
 GO
 ~~START~~
 int
 0
 ~~END~~
 
-CREATE DATABASE db1 COLLATE BBF_Unicode_CP1_CI_AI;
+CREATE DATABASE h11fdc4_db1 COLLATE BBF_Unicode_CP1_CI_AI;
 GO
 
 SELECT COUNT(*) FROM pg_auth_members
@@ -159,12 +159,12 @@ int
 ~~END~~
 
 
-CREATE LOGIN login1 WITH PASSWORD = '123';
+CREATE LOGIN h11fdc4_login1 WITH PASSWORD = '123';
 GO
 
 SELECT COUNT(*) FROM pg_auth_members
 WHERE roleid = (SELECT oid FROM pg_roles WHERE rolname = 'guest')
-AND "member" = (SELECT oid FROM pg_roles WHERE rolname = 'login1');
+AND "member" = (SELECT oid FROM pg_roles WHERE rolname = 'h11fdc4_login1');
 GO
 ~~START~~
 int
@@ -185,12 +185,12 @@ int
 ~~END~~
 
 
-DROP LOGIN login1;
+DROP LOGIN h11fdc4_login1;
 GO
 
 SELECT COUNT(*) FROM pg_auth_members
 WHERE roleid = (SELECT oid FROM pg_roles WHERE rolname = 'guest')
-AND "member" = (SELECT oid FROM pg_roles WHERE rolname = 'login1');
+AND "member" = (SELECT oid FROM pg_roles WHERE rolname = 'h11fdc4_login1');
 GO
 ~~START~~
 int
@@ -211,7 +211,7 @@ int
 ~~END~~
 
 
-DROP DATABASE db1;
+DROP DATABASE h11fdc4_db1;
 GO
 
 SELECT COUNT(*) FROM pg_auth_members
@@ -225,12 +225,12 @@ int
 
 
 -- test multi-db mode
-CREATE DATABASE db1 COLLATE BBF_Unicode_CP1_CI_AI;
+CREATE DATABASE h11fdc4_db1 COLLATE BBF_Unicode_CP1_CI_AI;
 GO
 
 SELECT COUNT(*) FROM pg_auth_members
-WHERE roleid = (SELECT oid FROM pg_roles WHERE rolname = 'db1_guest')
-AND "member" = (SELECT oid FROM pg_roles WHERE rolname = 'db1_db_owner');
+WHERE roleid = (SELECT oid FROM pg_roles WHERE rolname = 'h11fdc4_db1_guest')
+AND "member" = (SELECT oid FROM pg_roles WHERE rolname = 'h11fdc4_db1_db_owner');
 GO
 ~~START~~
 int
@@ -238,16 +238,16 @@ int
 ~~END~~
 
 
-CREATE DATABASE db2 COLLATE BBF_Unicode_CP1_CI_AI;
+CREATE DATABASE h11fdc4_db2 COLLATE BBF_Unicode_CP1_CI_AI;
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: Only one user database allowed under single-db mode. User database "db1" already exists)~~
+~~ERROR (Message: Only one user database allowed under single-db mode. User database "h11fdc4_db1" already exists)~~
 
 
 SELECT COUNT(*) FROM pg_auth_members
-WHERE roleid = (SELECT oid FROM pg_roles WHERE rolname = 'db2_guest')
-AND "member" = (SELECT oid FROM pg_roles WHERE rolname = 'db2_db_owner');
+WHERE roleid = (SELECT oid FROM pg_roles WHERE rolname = 'h11fdc4_db2_guest')
+AND "member" = (SELECT oid FROM pg_roles WHERE rolname = 'h11fdc4_db2_db_owner');
 GO
 ~~START~~
 int
@@ -255,12 +255,12 @@ int
 ~~END~~
 
 
-DROP DATABASE db1;
+DROP DATABASE h11fdc4_db1;
 GO
 
 SELECT COUNT(*) FROM pg_auth_members
-WHERE roleid = (SELECT oid FROM pg_roles WHERE rolname = 'db1_guest')
-AND "member" = (SELECT oid FROM pg_roles WHERE rolname = 'db1_db_owner');
+WHERE roleid = (SELECT oid FROM pg_roles WHERE rolname = 'h11fdc4_db1_guest')
+AND "member" = (SELECT oid FROM pg_roles WHERE rolname = 'h11fdc4_db1_db_owner');
 GO
 ~~START~~
 int
@@ -268,16 +268,16 @@ int
 ~~END~~
 
 
-DROP DATABASE db2;
+DROP DATABASE h11fdc4_db2;
 GO
 ~~ERROR (Code: 911)~~
 
-~~ERROR (Message: database "db2" does not exist)~~
+~~ERROR (Message: database "h11fdc4_db2" does not exist)~~
 
 
 SELECT COUNT(*) FROM pg_auth_members
-WHERE roleid = (SELECT oid FROM pg_roles WHERE rolname = 'db2_guest')
-AND "member" = (SELECT oid FROM pg_roles WHERE rolname = 'db2_db_owner');
+WHERE roleid = (SELECT oid FROM pg_roles WHERE rolname = 'h11fdc4_db2_guest')
+AND "member" = (SELECT oid FROM pg_roles WHERE rolname = 'h11fdc4_db2_db_owner');
 GO
 ~~START~~
 int

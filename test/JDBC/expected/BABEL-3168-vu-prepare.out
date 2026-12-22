@@ -5,13 +5,13 @@ go
 
 create procedure p3168_2 as begin
 create table #t (id int identity primary key)
-create index i on #t(id)
+create index h651e48_i on #t(id)
 end
 go
 
 create procedure p3168_3 as begin
 create table #t (id int)
-create index i on #t(id)
+create index h651e48_i on #t(id)
 end
 go
 
@@ -20,6 +20,6 @@ go
 
 create procedure p3168_4 as begin
 create table #t(id typ3168 primary key)
-create index i on #t(id)
+create index h651e48_i on #t(id)
 end
 go

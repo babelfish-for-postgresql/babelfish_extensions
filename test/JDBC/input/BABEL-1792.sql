@@ -2,10 +2,10 @@
 USE MASTER;
 GO
 
-CREATE DATABASE db1;
+CREATE DATABASE hf54dcb_db1;
 GO
 
-USE db1;
+USE hf54dcb_db1;
 GO
 
 CREATE TABLE t1 (id INT, c1 INT);
@@ -24,7 +24,7 @@ GO
 BEGIN TRAN;
 GO
 
-USE db1;
+USE hf54dcb_db1;
 GO
 
 INSERT INTO t1 (id, c1) VALUES (3, 8);
@@ -48,14 +48,14 @@ GO
 USE MASTER;
 GO
 
-DROP DATABASE db1;
+DROP DATABASE hf54dcb_db1;
 GO
 
 -- Tests for db level collation
-CREATE DATABASE db1 COLLATE BBF_Unicode_CP1_CI_AI;
+CREATE DATABASE hf54dcb_db1 COLLATE BBF_Unicode_CP1_CI_AI;
 GO
 
-USE db1;
+USE hf54dcb_db1;
 GO
 
 CREATE TABLE t1 (id INT, c1 INT);
@@ -74,7 +74,7 @@ GO
 BEGIN TRAN;
 GO
 
-USE db1;
+USE hf54dcb_db1;
 GO
 
 INSERT INTO t1 (id, c1) VALUES (3, 8);
@@ -98,5 +98,5 @@ GO
 USE MASTER;
 GO
 
-DROP DATABASE db1;
+DROP DATABASE hf54dcb_db1;
 GO

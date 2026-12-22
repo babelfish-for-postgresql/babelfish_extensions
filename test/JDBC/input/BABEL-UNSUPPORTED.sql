@@ -1121,7 +1121,7 @@ GO
 
 CREATE TABLE t_unsupported_cd1(a int, b int);
 GO
-ALTER TABLE t_unsupported_cd1 ADD CONSTRAINT d1 DEFAULT 99 FOR a;
+ALTER TABLE t_unsupported_cd1 ADD CONSTRAINT he33f5e_d1 DEFAULT 99 FOR a;
 GO
 INSERT INTO t_unsupported_cd1(b) VALUES (1);
 GO
@@ -1135,7 +1135,7 @@ GO
 
 CREATE TABLE t_unsupported_cd1(a int, b int);
 GO
-ALTER TABLE t_unsupported_cd1 ADD CONSTRAINT d1 DEFAULT 99 FOR a;
+ALTER TABLE t_unsupported_cd1 ADD CONSTRAINT he33f5e_d1 DEFAULT 99 FOR a;
 GO
 INSERT INTO t_unsupported_cd1(b) VALUES (1);
 GO
@@ -1401,11 +1401,11 @@ GO
 -- alter schema transfer (33144)
 CREATE SCHEMA s33144;
 GO
-CREATE TABLE t33144(a int);
+CREATE TABLE he33f5e_t33144(a int);
 GO
-ALTER SCHEMA s33144 TRANSFER t33144;
+ALTER SCHEMA s33144 TRANSFER he33f5e_t33144;
 GO
-DROP TABLE t33144;
+DROP TABLE he33f5e_t33144;
 GO
 DROP SCHEMA s33144;
 GO
@@ -1629,15 +1629,15 @@ DROP PROCEDURE proc_hierarchyid;
 GO
 
 -- INILNE INDEX should throw unsupported error
-CREATE TABLE babel_3571 (id1 INT, id2 VARCHAR(30), id3 VARBINARY(30), INDEX babel_3571_idx_inline CLUSTERED (id1, id2))
+CREATE TABLE he33f5e_babel_3571 (id1 INT, id2 VARCHAR(30), id3 VARBINARY(30), INDEX babel_3571_idx_inline CLUSTERED (id1, id2))
 GO
-CREATE TABLE babel_3571 (id1 INT, id2 VARCHAR(30) INDEX babel_3571_idx_inline UNIQUE (id1, id2), id3 VARBINARY(30))
+CREATE TABLE he33f5e_babel_3571 (id1 INT, id2 VARCHAR(30) INDEX babel_3571_idx_inline UNIQUE (id1, id2), id3 VARBINARY(30))
 GO
-CREATE TABLE babel_3571 (id1 INT, id2 VARCHAR(30) UNIQUE NOT NULL INDEX babel_3571_idx_inline UNIQUE (id1, id2), id3 VARBINARY(30))
+CREATE TABLE he33f5e_babel_3571 (id1 INT, id2 VARCHAR(30) UNIQUE NOT NULL INDEX babel_3571_idx_inline UNIQUE (id1, id2), id3 VARBINARY(30))
 GO
-CREATE TABLE babel_3571 (id1 INT, id2 VARCHAR(30) PRIMARY KEY INDEX babel_3571_idx_inline (id1, id2), id3 VARBINARY(30))
+CREATE TABLE he33f5e_babel_3571 (id1 INT, id2 VARCHAR(30) PRIMARY KEY INDEX babel_3571_idx_inline (id1, id2), id3 VARBINARY(30))
 GO
-CREATE TABLE babel_3571 (id1 INT, id2 VARCHAR(30), id3 VARBINARY(30), INDEX babel_3571_idx_inline_1 (id1), INDEX babel_3571_idx_inline_2 (id2))
+CREATE TABLE he33f5e_babel_3571 (id1 INT, id2 VARCHAR(30), id3 VARBINARY(30), INDEX babel_3571_idx_inline_1 (id1), INDEX babel_3571_idx_inline_2 (id2))
 GO
 CREATE TABLE #babel_3571 (id1 INT, id2 VARCHAR(30), id3 VARBINARY(30), INDEX babel_3571_idx_inline CLUSTERED (id1, id2))
 GO
@@ -1731,7 +1731,7 @@ exec babelfish_remove_domain_mapping_entry 'dummydomain'
 GO
 
 -- INSERT BULK is No op. No point in failing this 
-INSERT BULK babel_3571 (
+INSERT BULK he33f5e_babel_3571 (
     ID INT PRIMARY KEY NOT NULL IDENTITY(1,1),
     FIRSTNAME VARCHAR(50) INDEX babel_3571_idx_inline_1 (ID, FIRSTNAME)
 );

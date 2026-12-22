@@ -549,11 +549,11 @@ UTS
 CREATE FUNCTION pgss_f1(@a INT) RETURNS INT AS BEGIN RETURN (@a + 1) END; 
 go
 
-CREATE SEQUENCE [dbo].[newCounter] AS int START WITH 5 increment by 5 
+CREATE SEQUENCE [dbo].[h8b6361_newCounter] AS int START WITH 5 increment by 5 
 go
 
 -- this will show up as select nextval() in the view
-SELECT NEXT VALUE FOR [dbo].[newCounter]
+SELECT NEXT VALUE FOR [dbo].[h8b6361_newCounter]
 go
 ~~START~~
 bigint
@@ -561,7 +561,7 @@ bigint
 ~~END~~
 
 
-DROP SEQUENCE [dbo].[newCounter]
+DROP SEQUENCE [dbo].[h8b6361_newCounter]
 go
 
 -- Inline table-valued function
@@ -611,7 +611,7 @@ bit#!#text#!#bigint#!#bigint#!#bigint
 1#!#CREATE FUNCTION [dbo].[getCustomers](@age int) returns table as return <newline>(select pgss_cust.customerid, pgss_cust.name, pgss_cust.age from pgss_cust<newline>where age >= @age)#!#1#!#0#!#0
 1#!#CREATE FUNCTION pgss_f1(@a INT) RETURNS INT AS BEGIN RETURN (@a + 1) END;#!#1#!#0#!#0
 1#!#CREATE PROC pgss_p1 @a INT, @b FLOAT AS SELECT @a, @b;#!#1#!#0#!#0
-1#!#CREATE SEQUENCE [dbo].[newCounter] AS int START WITH 5 increment by 5#!#1#!#0#!#0
+1#!#CREATE SEQUENCE [dbo].[h8b6361_newCounter] AS int START WITH 5 increment by 5#!#1#!#0#!#0
 1#!#CREATE TABLE #pgss_demo(age int)#!#1#!#0#!#0
 1#!#CREATE TABLE pgss_cust(customerid int not null, name varchar(22), age int, check (age>=18), primary key(customerid))#!#1#!#0#!#0
 1#!#CREATE TABLE pgss_orders(orderid int not null, customerid int, country varchar(20) default 'INDIA', primary key(orderid), foreign key(customerid) references pgss_cust(customerid))#!#1#!#0#!#0
@@ -621,7 +621,7 @@ bit#!#text#!#bigint#!#bigint#!#bigint
 1#!#DROP FUNCTION [dbo].[getCustomers]#!#1#!#0#!#0
 1#!#DROP FUNCTION pgss_f1#!#1#!#0#!#0
 1#!#DROP PROCEDURE pgss_p1#!#1#!#0#!#0
-1#!#DROP SEQUENCE [dbo].[newCounter]#!#1#!#0#!#0
+1#!#DROP SEQUENCE [dbo].[h8b6361_newCounter]#!#1#!#0#!#0
 1#!#DROP TABLE pgss_cust#!#1#!#0#!#0
 1#!#DROP TABLE pgss_orders#!#1#!#0#!#0
 1#!#DROP TABLE pgss_test#!#2#!#0#!#0

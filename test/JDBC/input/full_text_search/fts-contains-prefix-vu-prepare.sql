@@ -640,7 +640,7 @@ INSERT INTO fts_char_prefix_t values(102, 'River dynamics change', @cx, 'Sedimen
 GO
 
 -- Create a unique index
-CREATE UNIQUE INDEX uid ON fts_char_prefix_t(id)
+CREATE UNIQUE INDEX h5b2c8b_uid ON fts_char_prefix_t(id)
 GO
 
 -- Create a full-text index
@@ -649,7 +649,7 @@ CREATE FULLTEXT INDEX ON fts_char_prefix_t(
         industry_update,
         local_news,
         tech_highlight,
-        community_event) KEY INDEX uid
+        community_event) KEY INDEX h5b2c8b_uid
 GO
 
 CREATE VIEW fts_char_prefix_t_v1 AS (SELECT * FROM fts_char_prefix_t)

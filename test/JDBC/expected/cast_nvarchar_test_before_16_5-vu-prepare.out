@@ -1,4 +1,4 @@
-CREATE TABLE TestHash(
+CREATE TABLE h84cc87_TestHash(
 nvarchar_data nvarchar(32) NOT NULL,
 varchar_data varchar(32) NOT NULL,
 cast_hashbytes_nvarchar_data  AS (cast ( hashbytes('sha1', nvarchar_data) AS varbinary(20) )) PERSISTED NOT NULL,
@@ -9,7 +9,7 @@ convert_hashbytes_varchar_data AS (convert( varbinary(20),  hashbytes('sha1',var
 GO
 
 -- Function to cast NVARCHAR to VARBINARY
-CREATE FUNCTION dbo.CastNVarcharToVarbinary
+CREATE FUNCTION dbo.h84cc87_CastNVarcharToVarbinary
 (
     @Input NVARCHAR(MAX)
 )
@@ -21,7 +21,7 @@ END
 GO
 
 -- Function to cast VARBINARY to NVARCHAR
-CREATE FUNCTION dbo.CastVarbinaryToNVarchar
+CREATE FUNCTION dbo.h84cc87_CastVarbinaryToNVarchar
 (
     @Input VARBINARY(MAX)
 )
@@ -33,16 +33,16 @@ END
 GO
 
 -- View that demonstrates both casts
-CREATE VIEW dbo.CastDemoView
+CREATE VIEW dbo.h84cc87_CastDemoView
 AS
 SELECT 
-    dbo.CastNVarcharToVarbinary(N'Hello, World!') AS NVarcharToVarbinary,
-    dbo.CastVarbinaryToNVarchar(0x48656C6C6F2C20576F726C6421) AS VarbinaryToNVarchar
+    dbo.h84cc87_CastNVarcharToVarbinary(N'Hello, World!') AS NVarcharToVarbinary,
+    dbo.h84cc87_CastVarbinaryToNVarchar(0x48656C6C6F2C20576F726C6421) AS VarbinaryToNVarchar
 GO
 
 
 -- Function to hash different input types
-CREATE FUNCTION dbo.HashMultipleTypes
+CREATE FUNCTION dbo.h84cc87_HashMultipleTypes
 (
     @VarcharInput VARCHAR(MAX),
     @NVarcharInput NVARCHAR(MAX),
@@ -61,7 +61,7 @@ GO
 
 
 -- View to demonstrate hashing
-CREATE VIEW dbo.HashDemoView
+CREATE VIEW dbo.h84cc87_HashDemoView
 AS
 SELECT 
     HASHBYTES('SHA2_256', CAST('Hello' AS VARCHAR(MAX))) AS VarcharHash,

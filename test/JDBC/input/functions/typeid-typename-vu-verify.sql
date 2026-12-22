@@ -70,43 +70,43 @@ GO
 SELECT TYPE_NAME(TYPE_ID('text     '));
 GO
 
-SELECT TYPE_NAME(TYPE_ID('"ab.d"."my.type"'));
+SELECT TYPE_NAME(TYPE_ID('"h88ff10_ab.d"."my.type"'));
 GO
 
-SELECT TYPE_NAME(TYPE_ID('"ab.d".[my.type]'));
+SELECT TYPE_NAME(TYPE_ID('"h88ff10_ab.d".[my.type]'));
 GO
 
-SELECT TYPE_NAME(TYPE_ID('[ab.d].[my.type]'));
+SELECT TYPE_NAME(TYPE_ID('[h88ff10_ab.d].[my.type]'));
 GO
 
-SELECT TYPE_NAME(TYPE_ID('[ab.d]."my.type"'));
+SELECT TYPE_NAME(TYPE_ID('[h88ff10_ab.d]."my.type"'));
 GO
 
-SELECT TYPE_NAME(TYPE_ID('"ab.d".type'));
+SELECT TYPE_NAME(TYPE_ID('"h88ff10_ab.d".type'));
 GO
 
-SELECT TYPE_NAME(TYPE_ID('[ab.d].type'));
+SELECT TYPE_NAME(TYPE_ID('[h88ff10_ab.d].type'));
 GO
 
-SELECT TYPE_NAME(TYPE_ID('ab."my.type"'));
+SELECT TYPE_NAME(TYPE_ID('h88ff10_ab."my.type"'));
 GO
 
-SELECT TYPE_NAME(TYPE_ID('ab.[my.type]'));
+SELECT TYPE_NAME(TYPE_ID('h88ff10_ab.[my.type]'));
 GO
 
-SELECT TYPE_NAME(TYPE_ID('ab.type'));
+SELECT TYPE_NAME(TYPE_ID('h88ff10_ab.type'));
 GO
 
 SELECT TYPE_NAME(TYPE_ID('"my.type"'));
 GO
 
-SELECT TYPE_NAME(TYPE_ID('abCDE'));
+SELECT TYPE_NAME(TYPE_ID('h88ff10_abCDE'));
 GO
 
-SELECT TYPE_NAME(TYPE_ID('abcde'));
+SELECT TYPE_NAME(TYPE_ID('h88ff10_abcde'));
 GO
 
-SELECT TYPE_NAME(TYPE_ID('ABCDE'));
+SELECT TYPE_NAME(TYPE_ID('h88ff10_ABCDE'));
 GO
 
 SELECT TYPE_NAME(TYPE_ID('" my.,-][type "'));

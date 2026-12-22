@@ -1,87 +1,87 @@
 -- MAX()
-EXEC get_column_info_p1 'ResultTable1';
+EXEC h190eec_get_column_info_p1 'h190eec_ResultTable1';
 GO
 
 -- MIN()
-EXEC get_column_info_p1 'ResultTable2';
+EXEC h190eec_get_column_info_p1 'h190eec_ResultTable2';
 GO
 
 -- AVG()
-EXEC get_column_info_p1 'ResultTable3';
+EXEC h190eec_get_column_info_p1 'h190eec_ResultTable3';
 GO
 
 -- SUM()
-EXEC get_column_info_p1 'ResultTable4';
+EXEC h190eec_get_column_info_p1 'h190eec_ResultTable4';
 GO
 
 -- COUNT()
-EXEC get_column_info_p1 'ResultTable5';
+EXEC h190eec_get_column_info_p1 'h190eec_ResultTable5';
 GO
 
 -- Mix of different aggregates (MAX, MIN, AVG, SUM, COUNT)
-EXEC get_column_info_p1 'ResultTable6';
+EXEC h190eec_get_column_info_p1 'h190eec_ResultTable6';
 GO
 
 -- MAX() with GROUP BY clause
-EXEC get_column_info_p1 'ResultTable7';
+EXEC h190eec_get_column_info_p1 'h190eec_ResultTable7';
 GO
 
 -- Aggregation with subquery
-EXEC get_column_info_p1 'ResultTable8';
+EXEC h190eec_get_column_info_p1 'h190eec_ResultTable8';
 GO
 
 -- Aggregation with HAVING clause
-EXEC get_column_info_p1 'ResultTable9';
+EXEC h190eec_get_column_info_p1 'h190eec_ResultTable9';
 GO
 
 -- Aggregation with calculated MONEY column
-EXEC get_column_info_p1 'ResultTable10';
+EXEC h190eec_get_column_info_p1 'h190eec_ResultTable10';
 GO
 
 -- Negative Test Case: Empty table
-EXEC get_column_info_p1 'ResultTableEmpty';
+EXEC h190eec_get_column_info_p1 'h190eec_ResultTableEmpty';
 GO
 
 -- Negative Test Case: Trying to aggregate non-MONEY column as MONEY
-EXEC get_column_info_p1 'ResultTableNonMoney';
+EXEC h190eec_get_column_info_p1 'h190eec_ResultTableNonMoney';
 GO
 
 -- Edge Test Case: Extreme values
-EXEC get_column_info_p1 'ResultTableExtreme';
+EXEC h190eec_get_column_info_p1 'h190eec_ResultTableExtreme';
 GO
 
 -- Arbitrary Test Case: Mixing NULL and non-NULL values
-EXEC get_column_info_p1 'ResultTableMixedNull';
+EXEC h190eec_get_column_info_p1 'h190eec_ResultTableMixedNull';
 GO
 
 -- Edge Test Case: Aggregating calculated values that exceed MONEY range
-EXEC get_column_info_p1 'ResultTableOverflow';
+EXEC h190eec_get_column_info_p1 'h190eec_ResultTableOverflow';
 GO
 
 -- Verify Check Constraint Test
-EXEC get_column_info_p1 'ResultTableCheck';
+EXEC h190eec_get_column_info_p1 'h190eec_ResultTableCheck';
 GO
 
 -- Verify Complex Dependent Objects Tests
-EXEC get_column_info_p1 'ResultTableView';
+EXEC h190eec_get_column_info_p1 'h190eec_ResultTableView';
 GO
 
-EXEC get_column_info_p1 'ResultTableFunction';
+EXEC h190eec_get_column_info_p1 'h190eec_ResultTableFunction';
 GO
 
 -- Verify Indexed View Test
-EXEC get_column_info_p1 'ResultTableIndexedView';
+EXEC h190eec_get_column_info_p1 'h190eec_ResultTableIndexedView';
 GO
 
 -- Verify currency symbol test results
-EXEC get_column_info_p1 'ResultTableCurrency1'
+EXEC h190eec_get_column_info_p1 'h190eec_ResultTableCurrency1'
 GO
 
-EXEC get_column_info_p1 'ResultTableCurrency2'
+EXEC h190eec_get_column_info_p1 'h190eec_ResultTableCurrency2'
 GO
 
-EXEC get_column_info_p1 'ResultTableCurrency3'
+EXEC h190eec_get_column_info_p1 'h190eec_ResultTableCurrency3'
 GO
 
-EXEC get_column_info_p1 'ResultTableCurrency4'
+EXEC h190eec_get_column_info_p1 'h190eec_ResultTableCurrency4'
 GO

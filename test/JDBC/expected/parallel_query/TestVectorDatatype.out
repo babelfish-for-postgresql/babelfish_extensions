@@ -10,20 +10,20 @@ go
 exec sp_execute_postgresql 'create extension vector with schema sys';
 go
 
-create login vector_login with password='12345678'
+create login he9965d_vector_login with password='12345678'
 go
 
-Alter server role sysadmin add member vector_login
+Alter server role sysadmin add member he9965d_vector_login
 go
 
-create database vector_db;
+create database he9965d_vector_db;
 go
 
-use vector_db
+use he9965d_vector_db
 go
 
--- tsql user=vector_login password=12345678
-use vector_db;
+-- tsql user=he9965d_vector_login password=12345678
+use he9965d_vector_db;
 go
 
 select set_config('babelfishpg_tsql.explain_costs', 'off', false);
@@ -1581,9 +1581,9 @@ exec sp_sproc_columns_100 @procedure_name= 'vector_proc_1'
 go
 ~~START~~
 varchar#!#varchar#!#nvarchar#!#varchar#!#smallint#!#smallint#!#varchar#!#int#!#int#!#smallint#!#smallint#!#smallint#!#varchar#!#nvarchar#!#smallint#!#smallint#!#int#!#int#!#varchar#!#tinyint
-vector_db#!#dbo#!#vector_proc_1;1#!#@RETURN_VALUE#!#5#!#4#!#int#!#10#!#4#!#0#!#10#!#0#!#<NULL>#!#<NULL>#!#4#!#<NULL>#!#<NULL>#!#0#!#NO#!#56
-vector_db#!#dbo#!#vector_proc_1;1#!#@a#!#1#!#<NULL>#!#vector#!#0#!#-1#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#1#!#NO#!#<NULL>
-vector_db#!#dbo#!#vector_proc_1;1#!#@b#!#1#!#12#!#varchar#!#0#!#8000#!#0#!#<NULL>#!#1#!#<NULL>#!#<NULL>#!#12#!#<NULL>#!#<NULL>#!#2#!#YES#!#39
+he9965d_vector_db#!#dbo#!#vector_proc_1;1#!#@RETURN_VALUE#!#5#!#4#!#int#!#10#!#4#!#0#!#10#!#0#!#<NULL>#!#<NULL>#!#4#!#<NULL>#!#<NULL>#!#0#!#NO#!#56
+he9965d_vector_db#!#dbo#!#vector_proc_1;1#!#@a#!#1#!#<NULL>#!#vector#!#0#!#-1#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#1#!#NO#!#<NULL>
+he9965d_vector_db#!#dbo#!#vector_proc_1;1#!#@b#!#1#!#12#!#varchar#!#0#!#8000#!#0#!#<NULL>#!#1#!#<NULL>#!#<NULL>#!#12#!#<NULL>#!#<NULL>#!#2#!#YES#!#39
 ~~END~~
 
 
@@ -1596,8 +1596,8 @@ select * from information_schema.columns where table_name = 't' ORDER BY COLUMN_
 go
 ~~START~~
 nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#int#!#nvarchar#!#varchar#!#nvarchar#!#int#!#int#!#tinyint#!#smallint#!#int#!#smallint#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar
-vector_db#!#dbo#!#t#!#a#!#1#!#<NULL>#!#YES#!#vector#!#-1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
-vector_db#!#dbo#!#t#!#b#!#2#!#<NULL>#!#YES#!#varchar#!#-1#!#-1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#bbf_unicode_cp1_ci_as#!#<NULL>#!#<NULL>#!#<NULL>
+he9965d_vector_db#!#dbo#!#t#!#a#!#1#!#<NULL>#!#YES#!#vector#!#-1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+he9965d_vector_db#!#dbo#!#t#!#b#!#2#!#<NULL>#!#YES#!#varchar#!#-1#!#-1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#bbf_unicode_cp1_ci_as#!#<NULL>#!#<NULL>#!#<NULL>
 ~~END~~
 
 select count(*) from sys.columns where object_id = sys.object_id('t')
@@ -1729,17 +1729,17 @@ go
 use master 
 go
 
-drop database vector_db;
+drop database he9965d_vector_db;
 go
 -- Using collation BBF_Unicode_CP1_CI_AI
-create database vector_db collate BBF_Unicode_CP1_CI_AI;
+create database he9965d_vector_db collate BBF_Unicode_CP1_CI_AI;
 go
 
-use vector_db
+use he9965d_vector_db
 go
 
--- tsql user=vector_login password=12345678
-use vector_db;
+-- tsql user=he9965d_vector_login password=12345678
+use he9965d_vector_db;
 go
 
 select set_config('babelfishpg_tsql.explain_costs', 'off', false);
@@ -3297,9 +3297,9 @@ exec sp_sproc_columns_100 @procedure_name= 'vector_proc_1'
 go
 ~~START~~
 varchar#!#varchar#!#nvarchar#!#varchar#!#smallint#!#smallint#!#varchar#!#int#!#int#!#smallint#!#smallint#!#smallint#!#varchar#!#nvarchar#!#smallint#!#smallint#!#int#!#int#!#varchar#!#tinyint
-vector_db#!#dbo#!#vector_proc_1;1#!#@RETURN_VALUE#!#5#!#4#!#int#!#10#!#4#!#0#!#10#!#0#!#<NULL>#!#<NULL>#!#4#!#<NULL>#!#<NULL>#!#0#!#NO#!#56
-vector_db#!#dbo#!#vector_proc_1;1#!#@a#!#1#!#<NULL>#!#vector#!#0#!#-1#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#1#!#NO#!#<NULL>
-vector_db#!#dbo#!#vector_proc_1;1#!#@b#!#1#!#12#!#varchar#!#0#!#8000#!#0#!#<NULL>#!#1#!#<NULL>#!#<NULL>#!#12#!#<NULL>#!#<NULL>#!#2#!#YES#!#39
+he9965d_vector_db#!#dbo#!#vector_proc_1;1#!#@RETURN_VALUE#!#5#!#4#!#int#!#10#!#4#!#0#!#10#!#0#!#<NULL>#!#<NULL>#!#4#!#<NULL>#!#<NULL>#!#0#!#NO#!#56
+he9965d_vector_db#!#dbo#!#vector_proc_1;1#!#@a#!#1#!#<NULL>#!#vector#!#0#!#-1#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#1#!#NO#!#<NULL>
+he9965d_vector_db#!#dbo#!#vector_proc_1;1#!#@b#!#1#!#12#!#varchar#!#0#!#8000#!#0#!#<NULL>#!#1#!#<NULL>#!#<NULL>#!#12#!#<NULL>#!#<NULL>#!#2#!#YES#!#39
 ~~END~~
 
 
@@ -3312,8 +3312,8 @@ select * from information_schema.columns where table_name = 't' ORDER BY COLUMN_
 go
 ~~START~~
 nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#int#!#nvarchar#!#varchar#!#nvarchar#!#int#!#int#!#tinyint#!#smallint#!#int#!#smallint#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar
-vector_db#!#dbo#!#t#!#a#!#1#!#<NULL>#!#YES#!#vector#!#-1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
-vector_db#!#dbo#!#t#!#b#!#2#!#<NULL>#!#YES#!#varchar#!#-1#!#-1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#bbf_unicode_cp1_ci_ai#!#<NULL>#!#<NULL>#!#<NULL>
+he9965d_vector_db#!#dbo#!#t#!#a#!#1#!#<NULL>#!#YES#!#vector#!#-1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+he9965d_vector_db#!#dbo#!#t#!#b#!#2#!#<NULL>#!#YES#!#varchar#!#-1#!#-1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#bbf_unicode_cp1_ci_ai#!#<NULL>#!#<NULL>#!#<NULL>
 ~~END~~
 
 select count(*) from sys.columns where object_id = sys.object_id('t')
@@ -3442,7 +3442,7 @@ go
 -- psql
 -- Need to terminate active session before cleaning up the login
 SELECT pg_terminate_backend(pid) FROM pg_stat_get_activity(NULL) 
-WHERE sys.suser_name(usesysid) = 'vector_login' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
+WHERE sys.suser_name(usesysid) = 'he9965d_vector_login' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
 GO
 ~~START~~
 bool
@@ -3457,8 +3457,8 @@ go
 exec sp_execute_postgresql 'drop extension vector';
 go
 
-drop login vector_login
+drop login he9965d_vector_login
 go
 
-drop database vector_db;
+drop database he9965d_vector_db;
 go

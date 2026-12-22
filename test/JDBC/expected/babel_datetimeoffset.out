@@ -95,13 +95,13 @@ datetimeoffset
 
 
 -- Test datetimeoffset default value
-create table t1 (a datetimeoffset, b int);
+create table h679b3c_t1 (a datetimeoffset, b int);
 go
-insert into t1 (b) values (1);
+insert into h679b3c_t1 (b) values (1);
 go
 ~~ROW COUNT: 1~~
 
-select a from t1 where b = 1;
+select a from h679b3c_t1 where b = 1;
 go
 ~~START~~
 datetimeoffset
@@ -1054,7 +1054,7 @@ datetime
 -- Clean up
 drop table datetimeoffset_testing;
 go
-drop table t1;
+drop table h679b3c_t1;
 go
 drop table implicit_cast;
 go

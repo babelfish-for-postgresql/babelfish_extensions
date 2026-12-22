@@ -85,16 +85,16 @@ abc\test#!#WINDOWS_LOGIN
 
 
 -- reset the login password
-alter login [test_login1] with password = '12345678';
+alter login [h1b21ab_test_login1] with password = '12345678';
 GO
 
--- tsql user=test_login1 password=12345678
+-- tsql user=h1b21ab_test_login1 password=12345678
 -- test_login1 should not be able to add mapping
 exec sys.babelfish_add_domain_mapping_entry 'xyz', 'xyz.babel';
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: Current login test_login1 does not have permission to add new domain mapping entry)~~
+~~ERROR (Message: Current login h1b21ab_test_login1 does not have permission to add new domain mapping entry)~~
 
 
 -- tsql
@@ -139,7 +139,7 @@ GO
 -- psql
 -- Need to terminate active session before cleaning up the login
 SELECT pg_terminate_backend(pid) FROM pg_stat_get_activity(NULL)
-WHERE sys.suser_name(usesysid) = 'test_login1' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
+WHERE sys.suser_name(usesysid) = 'h1b21ab_test_login1' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
 GO
 ~~START~~
 bool
@@ -157,7 +157,7 @@ void
 
 
 -- tsql
-DROP LOGIN test_login1;
+DROP LOGIN h1b21ab_test_login1;
 GO
 
 -- tsql

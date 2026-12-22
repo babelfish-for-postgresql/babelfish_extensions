@@ -164,10 +164,10 @@ END
 GO
 
 -- Create a test table for use with TestDynamicSQL
-CREATE TABLE TestTable (ID INT)
+CREATE TABLE h3f4ec3_TestTable (ID INT)
 GO
 
-INSERT INTO TestTable VALUES (1), (2), (3)
+INSERT INTO h3f4ec3_TestTable VALUES (1), (2), (3)
 GO
 
 EXEC sp_babelfish_configure 'babelfishpg_tsql.escape_hatch_inline_function_option', 'strict';

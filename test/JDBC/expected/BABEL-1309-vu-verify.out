@@ -42,9 +42,9 @@ go
 ~~ERROR (Message: "@random_option" is not an parameter for procedure sp_updatestats.)~~
 
 
--- tsql user=user1 password=abc
+-- tsql user=h734d1a_user1 password=abc
 -- Case when user other than database owner executes, it should throw error
-use db1;
+use h734d1a_db1;
 go
 
 exec sys.sp_updatestats;

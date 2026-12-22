@@ -3,7 +3,7 @@ AS
 PRINT @a + @b
 GO
 
-CREATE PROCEDURE caller @a int, @b int
+CREATE PROCEDURE h4839e5_caller @a int, @b int
 AS
 EXEC my_test(@a,@b)
 GO

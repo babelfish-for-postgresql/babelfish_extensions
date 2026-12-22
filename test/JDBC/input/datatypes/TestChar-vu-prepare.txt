@@ -1,13 +1,13 @@
-CREATE TABLE testCHAR_dt (a CHAR(24), b NCHAR(24))
-prepst#!# INSERT INTO testCHAR_dt(a, b) values(@a, @b) #!#CHAR|-|a|-|Dipesh#!#NCHAR|-|b|-|Dhameliya
+CREATE TABLE h7d6b18_testCHAR_dt (a CHAR(24), b NCHAR(24))
+prepst#!# INSERT INTO h7d6b18_testCHAR_dt(a, b) values(@a, @b) #!#CHAR|-|a|-|Dipesh#!#NCHAR|-|b|-|Dhameliya
 prepst#!#exec#!#CHAR|-|a|-| Dipesh #!#NCHAR|-|b|-| Dhameliya
 prepst#!#exec#!#CHAR|-|a|-|   D#!#NCHAR|-|b|-|   🤣😃
 prepst#!#exec#!#CHAR|-|a|-| #!#NCHAR|-|b|-| 
 prepst#!#exec#!#CHAR|-|a|-| #!#NCHAR|-|b|-|😊😋😎😍😅😆
 prepst#!#exec#!#CHAR|-|a|-|<NULL>#!#NCHAR|-|b|-|<NULL>
-INSERT INTO testCHAR_dt(a,b) values('Dipesh','Dhameliya')
-INSERT INTO testCHAR_dt(a,b) values(' Dipesh',' Dhameliya')
-#INSERT INTO testCHAR_dt(a,b) values('   D',N'   🤣😃')
-INSERT INTO testCHAR_dt(a,b) values(' ',' ')
-#INSERT INTO testCHAR_dt(a,b) values(' ',N'😊😋😎😍😅😆')
-INSERT INTO testCHAR_dt(a,b) values(NULL,NULL)
+INSERT INTO h7d6b18_testCHAR_dt(a,b) values('Dipesh','Dhameliya')
+INSERT INTO h7d6b18_testCHAR_dt(a,b) values(' Dipesh',' Dhameliya')
+#INSERT INTO h7d6b18_testCHAR_dt(a,b) values('   D',N'   🤣😃')
+INSERT INTO h7d6b18_testCHAR_dt(a,b) values(' ',' ')
+#INSERT INTO h7d6b18_testCHAR_dt(a,b) values(' ',N'😊😋😎😍😅😆')
+INSERT INTO h7d6b18_testCHAR_dt(a,b) values(NULL,NULL)

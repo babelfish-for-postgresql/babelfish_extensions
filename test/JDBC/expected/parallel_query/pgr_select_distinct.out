@@ -6,7 +6,7 @@
 --
 -- awk '{print $3;}' onek.data | sort -n | uniq
 --
-SELECT DISTINCT two FROM onek ORDER BY 1;
+SELECT DISTINCT two FROM h4d7636_onek ORDER BY 1;
 GO
 ~~START~~
 int
@@ -18,7 +18,7 @@ int
 --
 -- awk '{print $5;}' onek.data | sort -n | uniq
 --
-SELECT DISTINCT ten FROM onek ORDER BY 1;
+SELECT DISTINCT ten FROM h4d7636_onek ORDER BY 1;
 GO
 ~~START~~
 int
@@ -38,7 +38,7 @@ int
 --
 -- awk '{print $16;}' onek.data | sort -d | uniq
 --
-SELECT DISTINCT string4 FROM onek ORDER BY 1;
+SELECT DISTINCT string4 FROM h4d7636_onek ORDER BY 1;
 GO
 ~~START~~
 varchar
@@ -54,7 +54,7 @@ VVVVxx
 -- sort +0n -1 +1d -2 +2n -3
 --
 SELECT DISTINCT two, string4, ten
-   FROM onek
+   FROM h4d7636_onek
    ORDER BY two asc, string4 asc, ten asc;
 GO
 ~~START~~
@@ -128,20 +128,20 @@ off
 SET BABELFISH_SHOWPLAN_ALL ON;
 GO
 
-SELECT count(*) FROM (SELECT DISTINCT two, four, two FROM tenk1) ss;
+SELECT count(*) FROM (SELECT DISTINCT two, four, two FROM h4d7636_tenk1) ss;
 GO
 ~~START~~
 text
-Query Text: SELECT count(*) FROM (SELECT DISTINCT two, four, two FROM tenk1) ss
+Query Text: SELECT count(*) FROM (SELECT DISTINCT two, four, two FROM h4d7636_tenk1) ss
 Aggregate
   ->  Unique
         ->  Gather Merge
               Workers Planned: 4
               ->  Sort
-                    Sort Key: tenk1.two, tenk1.four
+                    Sort Key: h4d7636_tenk1.two, h4d7636_tenk1.four
                     ->  HashAggregate
-                          Group Key: tenk1.two, tenk1.four
-                          ->  Parallel Seq Scan on tenk1
+                          Group Key: h4d7636_tenk1.two, h4d7636_tenk1.four
+                          ->  Parallel Seq Scan on h4d7636_tenk1
 ~~END~~
 
 ~~START~~
@@ -151,21 +151,21 @@ Babelfish T-SQL Batch Parsing Time: 75.252 ms
 
 
 SELECT count(*) FROM
-  (SELECT DISTINCT two, four, two FROM tenk1) ss;
+  (SELECT DISTINCT two, four, two FROM h4d7636_tenk1) ss;
 GO
 ~~START~~
 text
 Query Text: SELECT count(*) FROM
-  (SELECT DISTINCT two, four, two FROM tenk1) ss
+  (SELECT DISTINCT two, four, two FROM h4d7636_tenk1) ss
 Aggregate
   ->  Unique
         ->  Gather Merge
               Workers Planned: 4
               ->  Sort
-                    Sort Key: tenk1.two, tenk1.four
+                    Sort Key: h4d7636_tenk1.two, h4d7636_tenk1.four
                     ->  HashAggregate
-                          Group Key: tenk1.two, tenk1.four
-                          ->  Parallel Seq Scan on tenk1
+                          Group Key: h4d7636_tenk1.two, h4d7636_tenk1.four
+                          ->  Parallel Seq Scan on h4d7636_tenk1
 ~~END~~
 
 ~~START~~
@@ -406,11 +406,11 @@ off
 SET BABELFISH_SHOWPLAN_ALL ON;
 GO
 
-SELECT DISTINCT four FROM tenk1;
+SELECT DISTINCT four FROM h4d7636_tenk1;
 GO
 ~~START~~
 text
-Query Text: SELECT DISTINCT four FROM tenk1
+Query Text: SELECT DISTINCT four FROM h4d7636_tenk1
 Unique
   ->  Gather Merge
         Workers Planned: 2
@@ -418,7 +418,7 @@ Unique
               Sort Key: four
               ->  HashAggregate
                     Group Key: four
-                    ->  Parallel Seq Scan on tenk1
+                    ->  Parallel Seq Scan on h4d7636_tenk1
 ~~END~~
 
 ~~START~~
@@ -431,7 +431,7 @@ SET BABELFISH_SHOWPLAN_ALL OFF;
 GO
 
 -- Ensure the parallel plan produces the correct results
-SELECT DISTINCT four FROM tenk1;
+SELECT DISTINCT four FROM h4d7636_tenk1;
 GO
 ~~START~~
 int
@@ -446,7 +446,7 @@ int
 -- psql
 -- Since Tsql function does not support specify parallel safe mode, we execute the following tests in psql
 -- Ensure the parallel plan produces the correct results
-SELECT DISTINCT four FROM master_dbo.tenk1;
+SELECT DISTINCT four FROM master_dbo.h4d7636_tenk1;
 GO
 ~~START~~
 int4
@@ -466,14 +466,14 @@ GO
 
 -- Ensure we don't do parallel distinct with a parallel unsafe function
 EXPLAIN (COSTS OFF)
-SELECT DISTINCT distinct_func(1) FROM master_dbo.tenk1;
+SELECT DISTINCT distinct_func(1) FROM master_dbo.h4d7636_tenk1;
 GO
 ~~START~~
 text
 Unique
   ->  Sort
         Sort Key: (distinct_func(1))
-        ->  Seq Scan on tenk1
+        ->  Seq Scan on h4d7636_tenk1
 ~~END~~
 
 
@@ -487,7 +487,7 @@ GO
 
 -- Ensure we do parallel distinct now that the function is parallel safe
 EXPLAIN (COSTS OFF)
-SELECT DISTINCT distinct_func(1) FROM master_dbo.tenk1;
+SELECT DISTINCT distinct_func(1) FROM master_dbo.h4d7636_tenk1;
 GO
 ~~START~~
 text
@@ -497,7 +497,7 @@ Unique
         ->  Unique
               ->  Sort
                     Sort Key: (distinct_func(1))
-                    ->  Parallel Seq Scan on tenk1
+                    ->  Parallel Seq Scan on h4d7636_tenk1
 ~~END~~
 
 

@@ -56,44 +56,44 @@ SELECT DATALENGTH('哈哈12345')
 GO
 
 -- additional tests for DATALENGTH (more types, nullvalues)
-CREATE table t1 (a binary(10), b image, c varbinary(10), d char(10),
+CREATE table h565707_t1 (a binary(10), b image, c varbinary(10), d char(10),
 			     e varchar(10), f text, g nchar(10), h nvarchar(10), i ntext)
 GO
 
-INSERT into t1 values (cast('abc' as binary(10)), cast('abc' as image), cast('abc' as varbinary(10)),'abc','abc','abc','abc','abc','abc')
+INSERT into h565707_t1 values (cast('abc' as binary(10)), cast('abc' as image), cast('abc' as varbinary(10)),'abc','abc','abc','abc','abc','abc')
 GO
 
-INSERT into t1 values (null, null, null, null, null, null,null, null, null)
+INSERT into h565707_t1 values (null, null, null, null, null, null,null, null, null)
 GO
 
 SELECT datalength(a), datalength(b),datalength(c),datalength(d),datalength(e),
-       datalength(f),datalength(g),datalength(h),datalength(i) FROM t1
+       datalength(f),datalength(g),datalength(h),datalength(i) FROM h565707_t1
 GO
 
-CREATE table t2 (a integer, b bigint, c bit, d smallint, e tinyint, f decimal, g numeric, h float, i real)
+CREATE table h565707_t2 (a integer, b bigint, c bit, d smallint, e tinyint, f decimal, g numeric, h float, i real)
 GO
 
-INSERT into t2 values (1, 1, 1, 1, 1, 1, 1, 1, 1)
+INSERT into h565707_t2 values (1, 1, 1, 1, 1, 1, 1, 1, 1)
 GO
 
-INSERT into t2 values (null, null, null, null, null, null,null, null, null)
+INSERT into h565707_t2 values (null, null, null, null, null, null,null, null, null)
 GO
 
-SELECT datalength(a), datalength(b),datalength(c),datalength(d),datalength(e), datalength(f),datalength(g),datalength(h),datalength(i) FROM t2
+SELECT datalength(a), datalength(b),datalength(c),datalength(d),datalength(e), datalength(f),datalength(g),datalength(h),datalength(i) FROM h565707_t2
 GO
 
-CREATE table t3 (a smallmoney, b money, c date, d datetime, e datetime2, f smalldatetime, g time, h uniqueidentifier)
+CREATE table h565707_t3 (a smallmoney, b money, c date, d datetime, e datetime2, f smalldatetime, g time, h uniqueidentifier)
 GO
 
-INSERT into t3 values (cast(1 as smallmoney), cast(1 as money), cast('2020-02-20' as date), cast('2020-02-20 20:20:20.888' as datetime), 
+INSERT into h565707_t3 values (cast(1 as smallmoney), cast(1 as money), cast('2020-02-20' as date), cast('2020-02-20 20:20:20.888' as datetime), 
                         cast('2020-02-20 20:20:20.88888' as datetime2), cast('2020-02-20 20:20:20' as smalldatetime), cast('20:20:20.888' as time), 
                         cast('6F9619FF-8B86-D011-B42D-00C04FC964FF' as uniqueidentifier))
 GO
 
-INSERT into t3 values (null, null, null, null, null, null,null, null)
+INSERT into h565707_t3 values (null, null, null, null, null, null,null, null)
 GO
 
-SELECT datalength(a), datalength(b),datalength(c),datalength(d),datalength(e), datalength(f),datalength(g),datalength(h) FROM t3
+SELECT datalength(a), datalength(b),datalength(c),datalength(d),datalength(e), datalength(f),datalength(g),datalength(h) FROM h565707_t3
 GO
 
 -- test quotename function
@@ -322,6 +322,6 @@ consectetur adipiscing elit', 'json')
 GO
 
 -- clean up
-DROP table t1, t2, t3
+DROP table h565707_t1, h565707_t2, h565707_t3
 GO
 

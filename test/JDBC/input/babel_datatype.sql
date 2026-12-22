@@ -19,29 +19,29 @@ select CAST('$100,123.4567' AS money);
 GO
 
 -- Test numeric types with brackets
-create table testing1 (a [tinyint]);
+create table hc06937_testing1 (a [tinyint]);
 GO
-drop table testing1;
+drop table hc06937_testing1;
 GO
-create table testing1 (a [smallint]);
+create table hc06937_testing1 (a [smallint]);
 GO
-drop table testing1;
+drop table hc06937_testing1;
 GO
-create table testing1 (a [int]);
+create table hc06937_testing1 (a [int]);
 GO
-drop table testing1;
+drop table hc06937_testing1;
 GO
-create table testing1 (a [bigint]);
+create table hc06937_testing1 (a [bigint]);
 GO
-drop table testing1;
+drop table hc06937_testing1;
 GO
-create table testing1 (a [real]);
+create table hc06937_testing1 (a [real]);
 GO
-drop table testing1;
+drop table hc06937_testing1;
 GO
-create table testing1 (a [float]);
+create table hc06937_testing1 (a [float]);
 GO
-drop table testing1;
+drop table hc06937_testing1;
 GO
 
 
@@ -51,19 +51,19 @@ GO
 select CAST('$100,123.4567' AS smallmoney);
 GO
 
-create table testing1(mon money, smon smallmoney);
+create table hc06937_testing1(mon money, smon smallmoney);
 GO
-insert into testing1 (mon, smon) values ('$100,123.4567', '$123.9999');
-insert into testing1 (mon, smon) values ($100123.4567, $123.9999);
+insert into hc06937_testing1 (mon, smon) values ('$100,123.4567', '$123.9999');
+insert into hc06937_testing1 (mon, smon) values ($100123.4567, $123.9999);
 GO
-select * from testing1;
+select * from hc06937_testing1;
 GO
-select avg(CAST(mon AS numeric(38,4))), avg(CAST(smon AS numeric(38,4))) from testing1;
+select avg(CAST(mon AS numeric(38,4))), avg(CAST(smon AS numeric(38,4))) from hc06937_testing1;
 GO
-select mon+smon as total from testing1;
+select mon+smon as total from hc06937_testing1;
 GO
 -- Comma separated format without quote is not allowed in sql server
-insert into testing1 (mon, smon) values ($100,123.4567, $123.9999);
+insert into hc06937_testing1 (mon, smon) values ($100,123.4567, $123.9999);
 GO
 
 -- Test other allowed currency symbols with/without quote
@@ -166,7 +166,7 @@ select CAST(100 AS money)/CAST(339 AS money)*CAST(10000 AS money);
 GO
 
 -- Clean up
-drop table testing1;
+drop table hc06937_testing1;
 GO
 
 
@@ -246,12 +246,12 @@ GO
 -- precision
 select CAST('2020-03-15 09:00:00+8' AS datetimeoffset(7)) ;
 GO
-create table testing1(ts DATETIME, tstz DATETIMEOFFSET(7));
+create table hc06937_testing1(ts DATETIME, tstz DATETIMEOFFSET(7));
 GO
 
-insert into testing1 (ts, tstz) values ('2020-03-15 09:00:00', '2020-03-15 09:00:00+8');
-select * from testing1;
-drop table testing1;
+insert into hc06937_testing1 (ts, tstz) values ('2020-03-15 09:00:00', '2020-03-15 09:00:00+8');
+select * from hc06937_testing1;
+drop table hc06937_testing1;
 GO
 
 select CAST('2020-03-15 09:00:00' AS datetime2(7));
@@ -261,11 +261,11 @@ GO
 select CAST('2020-03-15 09:00:00.123456' AS datetime2(0));
 GO
 
-create table testing1(ts DATETIME, tstz DATETIME2(7));
-insert into testing1 (ts, tstz) values ('2020-03-15 09:00:00', '2020-03-15 09:00:00');
-select * from testing1;
+create table hc06937_testing1(ts DATETIME, tstz DATETIME2(7));
+insert into hc06937_testing1 (ts, tstz) values ('2020-03-15 09:00:00', '2020-03-15 09:00:00');
+select * from hc06937_testing1;
 GO
-drop table testing1;
+drop table hc06937_testing1;
 GO
 
 -- DATETIME, DATETIMEOFFSET, DATETIME2 and SMALLDATETIME are not defined in
@@ -274,46 +274,46 @@ SELECT set_config('babelfishpg_tsql.sql_dialect', 'postgres', false);
 GO
 select CAST('2020-03-15 09:00:00+8' AS datetimeoffset);
 GO
-create table testing1(tstz DATETIMEOFFSET);
+create table hc06937_testing1(tstz DATETIMEOFFSET);
 GO
 select CAST('2020-03-15 09:00:00' AS datetime2);
 GO
 
 -- Test DATETIME, DATETIMEOFFSET, DATETIME2 and SMALLDATETIME can be used as identifier
-select * from testing1;
+select * from hc06937_testing1;
 GO
-drop table testing1;
-GO
-
-create table testing1(DATETIMEOFFSET int);
-GO
-insert into testing1 (DATETIMEOFFSET) values (1);
-GO
-select * from testing1;
-GO
-drop table testing1;
+drop table hc06937_testing1;
 GO
 
-create table testing1(DATETIME2 int);
+create table hc06937_testing1(DATETIMEOFFSET int);
 GO
-insert into testing1 (DATETIME2) values (1);
+insert into hc06937_testing1 (DATETIMEOFFSET) values (1);
 GO
-select * from testing1;
+select * from hc06937_testing1;
 GO
-drop table testing1;
-GO
-
-create table testing1(SMALLDATETIME int);
-GO
-insert into testing1 (SMALLDATETIME) values (1);
-GO
-select * from testing1;
+drop table hc06937_testing1;
 GO
 
-
-insert into testing1 (SMALLDATETIME) values (2);
+create table hc06937_testing1(DATETIME2 int);
 GO
-select * from testing1;
+insert into hc06937_testing1 (DATETIME2) values (1);
+GO
+select * from hc06937_testing1;
+GO
+drop table hc06937_testing1;
+GO
+
+create table hc06937_testing1(SMALLDATETIME int);
+GO
+insert into hc06937_testing1 (SMALLDATETIME) values (1);
+GO
+select * from hc06937_testing1;
+GO
+
+
+insert into hc06937_testing1 (SMALLDATETIME) values (2);
+GO
+select * from hc06937_testing1;
 GO
 
 -- Test conversion between DATE and other date/time types
@@ -327,7 +327,7 @@ select CAST(CAST('2020-03-15' AS date) AS datetime2(3));
 GO
 
 -- Clean up
-drop table testing1;
+drop table hc06937_testing1;
 GO
 
 -- Test SYS.NCHAR, SYS.NVARCHAR and SYS.VARCHAR
@@ -377,49 +377,49 @@ GO
 
 
 -- default length of nchar/char is 1 in tsql (and pg)
-create table testing1(col nchar);
+create table hc06937_testing1(col nchar);
 GO
-SELECT * FROM testing1;
+SELECT * FROM hc06937_testing1;
 GO
 
 
 -- check length at insert
-insert into testing1 (col) select 'a';
-insert into testing1 (col) select '£';
-insert into testing1 (col) select 'ab';
+insert into hc06937_testing1 (col) select 'a';
+insert into hc06937_testing1 (col) select '£';
+insert into hc06937_testing1 (col) select 'ab';
 GO
 
 -- space is automatically truncated
-insert into testing1 (col) select 'c ';
-select * from testing1;
+insert into hc06937_testing1 (col) select 'c ';
+select * from hc06937_testing1;
 GO
 
 -- default length of nvarchar in tsql is 1
-create table testing2(col nvarchar);
+create table hc06937_testing2(col nvarchar);
 GO
 
-insert into testing2 (col) select 'a';
-insert into testing2 (col) select '£';
-insert into testing2 (col) select 'ab';
+insert into hc06937_testing2 (col) select 'a';
+insert into hc06937_testing2 (col) select '£';
+insert into hc06937_testing2 (col) select 'ab';
 GO
 
 -- space is automatically truncated
-insert into testing2 (col) select 'c ';
-select * from testing2;
+insert into hc06937_testing2 (col) select 'c ';
+select * from hc06937_testing2;
 GO
 
 -- default length of varchar in tsql is 1
-create table testing4(col sys.varchar);
+create table hc06937_testing4(col sys.varchar);
 GO
 
-insert into testing4 (col) select 'a';
-insert into testing4 (col) select '£';
-insert into testing4 (col) select 'ab';
+insert into hc06937_testing4 (col) select 'a';
+insert into hc06937_testing4 (col) select '£';
+insert into hc06937_testing4 (col) select 'ab';
 GO
 -- space is automatically truncated
-insert into testing4 (col) select 'c ';
-insert into testing2 (col) select '£ ';
-select * from testing4;
+insert into hc06937_testing4 (col) select 'c ';
+insert into hc06937_testing2 (col) select '£ ';
+select * from hc06937_testing4;
 GO
 
 -- test sys.varchar(max) and sys.nvarchar(max) syntax is allowed in tsql dialect
@@ -464,50 +464,50 @@ GO
 
 -- test column type nvarchar(max)
 
-create table testing5(col nvarchar(max));
+create table hc06937_testing5(col nvarchar(max));
 GO
-SELECT * FROM testing5
+SELECT * FROM hc06937_testing5
 GO
 
-insert into testing5 (col) select 'ab';
-insert into testing5 (col) select 'abcdefghijklmn';
-select * from testing5;
+insert into hc06937_testing5 (col) select 'ab';
+insert into hc06937_testing5 (col) select 'abcdefghijklmn';
+select * from hc06937_testing5;
 GO
 
 
 -- [BABEL-220] test varchar(max) as a column
-drop table testing5;
+drop table hc06937_testing5;
 GO
 
-create table testing5(col varchar(max));
+create table hc06937_testing5(col varchar(max));
 GO
 
-insert into testing5 (col) select 'ab';
-insert into testing5 (col) select 'abcdefghijklmn';
-select * from testing5;
+insert into hc06937_testing5 (col) select 'ab';
+insert into hc06937_testing5 (col) select 'abcdefghijklmn';
+select * from hc06937_testing5;
 GO
 
 -- test type modifer persist if babelfishpg_tsql.sql_dialect changes
-create table testing3(col nvarchar(2));
+create table hc06937_testing3(col nvarchar(2));
 GO
 
-insert into testing3 (col) select 'ab';
-insert into testing3 (col) select 'a£';
-insert into testing3 (col) select 'a😀';
-insert into testing3 (col) select 'abc';
+insert into hc06937_testing3 (col) select 'ab';
+insert into hc06937_testing3 (col) select 'a£';
+insert into hc06937_testing3 (col) select 'a😀';
+insert into hc06937_testing3 (col) select 'abc';
 GO
 
-insert into testing3 (col) select 'ab';
-insert into testing3 (col) select 'a£';
-insert into testing3 (col) select 'a😀';
-insert into testing3 (col) select 'abc';
+insert into hc06937_testing3 (col) select 'ab';
+insert into hc06937_testing3 (col) select 'a£';
+insert into hc06937_testing3 (col) select 'a😀';
+insert into hc06937_testing3 (col) select 'abc';
 GO
 
 
-insert into testing3 (col) select 'ab';
-insert into testing3 (col) select 'a£';
-insert into testing3 (col) select 'a😀';
-insert into testing3 (col) select 'abc';
+insert into hc06937_testing3 (col) select 'ab';
+insert into hc06937_testing3 (col) select 'a£';
+insert into hc06937_testing3 (col) select 'a😀';
+insert into hc06937_testing3 (col) select 'abc';
 GO
 
 -- test normal create domain works when apg_enable_domain_typmod is enabled
@@ -610,16 +610,16 @@ select CAST(1.5 AS pg_catalog.bit);
 GO
 
 -- Test varchar is mapped to sys.varchar in a new schema and a new table
-CREATE SCHEMA s1;
+CREATE SCHEMA hc06937_s1;
 GO
 
-create table s1.test1 (col varchar);
+create table hc06937_s1.hc06937_test1 (col varchar);
 GO
 -- Test sys.varchar is created for test1.col, expect an error
 -- because sys.varchar defaults to sys.varchar(1)
-insert into s1.test1 values('abc');
-insert into s1.test1 values('a');
-select * from s1.test1;
+insert into hc06937_s1.hc06937_test1 values('abc');
+insert into hc06937_s1.hc06937_test1 values('a');
+select * from hc06937_s1.hc06937_test1;
 GO
 SELECT set_config('babelfishpg_tsql.sql_dialect', 'postgres', false);
 GO
@@ -1195,21 +1195,21 @@ GO
 
 
 -- clean up
-drop table testing1;
+drop table hc06937_testing1;
 GO
-drop table testing2;
+drop table hc06937_testing2;
 GO
-drop table testing3;
+drop table hc06937_testing3;
 GO
-drop table testing4;
+drop table hc06937_testing4;
 GO
-drop table testing5;
+drop table hc06937_testing5;
 GO
 drop table testing6;
 GO
 drop table test_sysname;
 GO
-drop table s1.test1;
+drop table hc06937_s1.hc06937_test1;
 GO
-drop schema s1;
+drop schema hc06937_s1;
 GO

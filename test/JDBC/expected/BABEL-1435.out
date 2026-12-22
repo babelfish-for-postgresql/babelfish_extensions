@@ -78,14 +78,14 @@ int
 
 
 -- Test Create User Database
-CREATE DATABASE db1;
+CREATE DATABASE h3a6784_db1;
 GO
 
 SELECT name FROM sys.sysdatabases ORDER BY name;
 GO
 ~~START~~
 nvarchar
-db1
+h3a6784_db1
 master
 msdb
 tempdb
@@ -93,11 +93,11 @@ tempdb
 
 
 -- test error
-CREATE DATABASE db1;
+CREATE DATABASE h3a6784_db1;
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: Database 'db1' already exists. Choose a different database name.)~~
+~~ERROR (Message: Database 'h3a6784_db1' already exists. Choose a different database name.)~~
 
 
 -- single-db
@@ -122,9 +122,9 @@ int
 
 
 -- multi-db
-SELECT COUNT(*) FROM pg_roles where rolname = 'db1_dbo';
-SELECT COUNT(*) FROM pg_roles where rolname = 'db1_db_owner';
-SELECT COUNT(*) FROM pg_namespace where nspname = 'db1_dbo';
+SELECT COUNT(*) FROM pg_roles where rolname = 'h3a6784_db1_dbo';
+SELECT COUNT(*) FROM pg_roles where rolname = 'h3a6784_db1_db_owner';
+SELECT COUNT(*) FROM pg_namespace where nspname = 'h3a6784_db1_dbo';
 GO
 ~~START~~
 int
@@ -143,13 +143,13 @@ int
 
 
 -- should raise error in single-db
-CREATE DATABASE db2;
+CREATE DATABASE h3a6784_db2;
 GO
 
-USE db1;
+USE h3a6784_db1;
 GO
 
-SELECT (case when db_id() = db_id('db1') then 'true' else 'false' end) result;
+SELECT (case when db_id() = db_id('h3a6784_db1') then 'true' else 'false' end) result;
 GO
 ~~START~~
 varchar
@@ -169,10 +169,10 @@ true
 
 
 -- should raise error in single-db
-USE db2;
+USE h3a6784_db2;
 GO
 
-DROP DATABASE db1;
+DROP DATABASE h3a6784_db1;
 GO
 
 
@@ -180,34 +180,34 @@ SELECT name FROM sys.sysdatabases ORDER BY name;
 GO
 ~~START~~
 nvarchar
-db2
+h3a6784_db2
 master
 msdb
 tempdb
 ~~END~~
 
 
-CREATE DATABASE db1;
+CREATE DATABASE h3a6784_db1;
 GO
 
 -- test error
-CREATE DATABASE db1;
+CREATE DATABASE h3a6784_db1;
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: Database 'db1' already exists. Choose a different database name.)~~
+~~ERROR (Message: Database 'h3a6784_db1' already exists. Choose a different database name.)~~
 
 
-CREATE DATABASE db2;
+CREATE DATABASE h3a6784_db2;
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: Database 'db2' already exists. Choose a different database name.)~~
+~~ERROR (Message: Database 'h3a6784_db2' already exists. Choose a different database name.)~~
 
 
-SELECT COUNT(*) FROM pg_roles where rolname = 'db1_dbo';
-SELECT COUNT(*) FROM pg_roles where rolname = 'db1_db_owner';
-SELECT COUNT(*) FROM pg_namespace where nspname = 'db1_dbo';
+SELECT COUNT(*) FROM pg_roles where rolname = 'h3a6784_db1_dbo';
+SELECT COUNT(*) FROM pg_roles where rolname = 'h3a6784_db1_db_owner';
+SELECT COUNT(*) FROM pg_namespace where nspname = 'h3a6784_db1_dbo';
 GO
 ~~START~~
 int
@@ -225,9 +225,9 @@ int
 ~~END~~
 
 
-SELECT COUNT(*) FROM pg_roles where rolname = 'db2_dbo';
-SELECT COUNT(*) FROM pg_roles where rolname = 'db2_db_owner';
-SELECT COUNT(*) FROM pg_namespace where nspname = 'db2_dbo';
+SELECT COUNT(*) FROM pg_roles where rolname = 'h3a6784_db2_dbo';
+SELECT COUNT(*) FROM pg_roles where rolname = 'h3a6784_db2_db_owner';
+SELECT COUNT(*) FROM pg_namespace where nspname = 'h3a6784_db2_dbo';
 GO
 ~~START~~
 int
@@ -245,13 +245,13 @@ int
 ~~END~~
 
 
-DROP DATABASE db1;
+DROP DATABASE h3a6784_db1;
 GO
 
 USE master;
 GO
 
-DROP DATABASE db2;
+DROP DATABASE h3a6784_db2;
 GO
 
 -- Tests for db level collation
@@ -334,14 +334,14 @@ int
 
 
 -- Test Create User Database
-CREATE DATABASE db1 COLLATE BBF_Unicode_CP1_CI_AI;
+CREATE DATABASE h3a6784_db1 COLLATE BBF_Unicode_CP1_CI_AI;
 GO
 
 SELECT name FROM sys.sysdatabases ORDER BY name;
 GO
 ~~START~~
 nvarchar
-db1
+h3a6784_db1
 master
 msdb
 tempdb
@@ -349,11 +349,11 @@ tempdb
 
 
 -- test error
-CREATE DATABASE db1 COLLATE BBF_Unicode_CP1_CI_AI;
+CREATE DATABASE h3a6784_db1 COLLATE BBF_Unicode_CP1_CI_AI;
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: Database 'db1' already exists. Choose a different database name.)~~
+~~ERROR (Message: Database 'h3a6784_db1' already exists. Choose a different database name.)~~
 
 
 -- single-db
@@ -378,9 +378,9 @@ int
 
 
 -- multi-db
-SELECT COUNT(*) FROM pg_roles where rolname = 'db1_dbo';
-SELECT COUNT(*) FROM pg_roles where rolname = 'db1_db_owner';
-SELECT COUNT(*) FROM pg_namespace where nspname = 'db1_dbo';
+SELECT COUNT(*) FROM pg_roles where rolname = 'h3a6784_db1_dbo';
+SELECT COUNT(*) FROM pg_roles where rolname = 'h3a6784_db1_db_owner';
+SELECT COUNT(*) FROM pg_namespace where nspname = 'h3a6784_db1_dbo';
 GO
 ~~START~~
 int
@@ -399,13 +399,13 @@ int
 
 
 -- should raise error in single-db
-CREATE DATABASE db2 COLLATE BBF_Unicode_CP1_CI_AI;
+CREATE DATABASE h3a6784_db2 COLLATE BBF_Unicode_CP1_CI_AI;
 GO
 
-USE db1;
+USE h3a6784_db1;
 GO
 
-SELECT (case when db_id() = db_id('db1') then 'true' else 'false' end) result;
+SELECT (case when db_id() = db_id('h3a6784_db1') then 'true' else 'false' end) result;
 GO
 ~~START~~
 varchar
@@ -425,10 +425,10 @@ true
 
 
 -- should raise error in single-db
-USE db2;
+USE h3a6784_db2;
 GO
 
-DROP DATABASE db1;
+DROP DATABASE h3a6784_db1;
 GO
 
 
@@ -436,34 +436,34 @@ SELECT name FROM sys.sysdatabases ORDER BY name;
 GO
 ~~START~~
 nvarchar
-db2
+h3a6784_db2
 master
 msdb
 tempdb
 ~~END~~
 
 
-CREATE DATABASE db1 COLLATE BBF_Unicode_CP1_CI_AI;
+CREATE DATABASE h3a6784_db1 COLLATE BBF_Unicode_CP1_CI_AI;
 GO
 
 -- test error
-CREATE DATABASE db1 COLLATE BBF_Unicode_CP1_CI_AI;
+CREATE DATABASE h3a6784_db1 COLLATE BBF_Unicode_CP1_CI_AI;
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: Database 'db1' already exists. Choose a different database name.)~~
+~~ERROR (Message: Database 'h3a6784_db1' already exists. Choose a different database name.)~~
 
 
-CREATE DATABASE db2 COLLATE BBF_Unicode_CP1_CI_AI;
+CREATE DATABASE h3a6784_db2 COLLATE BBF_Unicode_CP1_CI_AI;
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: Database 'db2' already exists. Choose a different database name.)~~
+~~ERROR (Message: Database 'h3a6784_db2' already exists. Choose a different database name.)~~
 
 
-SELECT COUNT(*) FROM pg_roles where rolname = 'db1_dbo';
-SELECT COUNT(*) FROM pg_roles where rolname = 'db1_db_owner';
-SELECT COUNT(*) FROM pg_namespace where nspname = 'db1_dbo';
+SELECT COUNT(*) FROM pg_roles where rolname = 'h3a6784_db1_dbo';
+SELECT COUNT(*) FROM pg_roles where rolname = 'h3a6784_db1_db_owner';
+SELECT COUNT(*) FROM pg_namespace where nspname = 'h3a6784_db1_dbo';
 GO
 ~~START~~
 int
@@ -481,9 +481,9 @@ int
 ~~END~~
 
 
-SELECT COUNT(*) FROM pg_roles where rolname = 'db2_dbo';
-SELECT COUNT(*) FROM pg_roles where rolname = 'db2_db_owner';
-SELECT COUNT(*) FROM pg_namespace where nspname = 'db2_dbo';
+SELECT COUNT(*) FROM pg_roles where rolname = 'h3a6784_db2_dbo';
+SELECT COUNT(*) FROM pg_roles where rolname = 'h3a6784_db2_db_owner';
+SELECT COUNT(*) FROM pg_namespace where nspname = 'h3a6784_db2_dbo';
 GO
 ~~START~~
 int
@@ -501,11 +501,11 @@ int
 ~~END~~
 
 
-DROP DATABASE db1;
+DROP DATABASE h3a6784_db1;
 GO
 
 USE master;
 GO
 
-DROP DATABASE db2;
+DROP DATABASE h3a6784_db2;
 GO

@@ -1,6 +1,6 @@
 -- tsql
 -- SEQUENCE OWNER IS SCHEMA OWNER WHICH IS DBO. DBO CAN DROP THE SEQUENCE.
-use jira_babel_3504_dbone;
+use hde5239_jira_babel_3504_dbone;
 go
 
 drop sequence jira_babel_3504_seq1;
@@ -10,22 +10,22 @@ go
 DO $$
 DECLARE
     schema_name TEXT = 'dbo';
-    db_name TEXT = 'jira_babel_3504_dbone';
+    db_name TEXT = 'hde5239_jira_babel_3504_dbone';
 BEGIN
     -- In multi-db mode, prepend the database name to the schema name
     IF current_setting('babelfishpg_tsql.migration_mode') = 'multi-db' THEN
         schema_name := db_name || '_' || schema_name;
     END IF;
     
-    EXECUTE 'REVOKE CREATE ON SCHEMA ' || schema_name || ' FROM jira_babel_3504_dbone_jira_babel_3504_usr1';
-    EXECUTE 'REVOKE USAGE ON TYPE ' || schema_name || '.jira_babel_3504_bigint2 FROM jira_babel_3504_dbone_jira_babel_3504_usr1';
+    EXECUTE 'REVOKE CREATE ON SCHEMA ' || schema_name || ' FROM hde5239_jira_babel_3504_dbone_jira_babel_3504_usr1';
+    EXECUTE 'REVOKE USAGE ON TYPE ' || schema_name || '.jira_babel_3504_bigint2 FROM hde5239_jira_babel_3504_dbone_jira_babel_3504_usr1';
 END $$;
 go
 
 -- tsql
 
 --cleanup
-use jira_babel_3504_dbone;
+use hde5239_jira_babel_3504_dbone;
 go
 
 drop sequence jira_babel_3504_sch1.jira_babel_3504_seq1;
@@ -98,10 +98,10 @@ drop schema jira_babel_3504_sch2;
 go
 
 -- tsql 
-use jira_babel_3504_dbone;
+use hde5239_jira_babel_3504_dbone;
 go
 
-drop login jira_babel_3504_log1;
+drop login hde5239_jira_babel_3504_log1;
 go
 
 drop user jira_babel_3504_usr1;
@@ -110,5 +110,5 @@ go
 use master;
 go
 
-drop database jira_babel_3504_dbone;
+drop database hde5239_jira_babel_3504_dbone;
 go

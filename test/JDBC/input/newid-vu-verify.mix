@@ -1,35 +1,35 @@
 -- tsql
 -- should still show 5
-EXEC babel_4923_newid_proc
+EXEC hba5532_babel_4923_newid_proc
 GO
 
 -- should fail because primary key already exists before upgrade
-ALTER TABLE babel_4923_newid_tab2 ADD uuid UNIQUEIDENTIFIER NOT NULL DEFAULT NEWID() PRIMARY KEY;
+ALTER TABLE hba5532_babel_4923_newid_tab2 ADD uuid UNIQUEIDENTIFIER NOT NULL DEFAULT NEWID() PRIMARY KEY;
 GO
 
-ALTER TABLE babel_4923_newid_tab2 DROP COLUMN uuid
+ALTER TABLE hba5532_babel_4923_newid_tab2 DROP COLUMN uuid
 GO
 
-ALTER TABLE babel_4923_newid_tab2 ADD uuid UNIQUEIDENTIFIER NOT NULL DEFAULT NEWID() PRIMARY KEY;
+ALTER TABLE hba5532_babel_4923_newid_tab2 ADD uuid UNIQUEIDENTIFIER NOT NULL DEFAULT NEWID() PRIMARY KEY;
 GO
 
-SELECT COUNT(DISTINCT uuid) FROM babel_4923_newid_tab2
+SELECT COUNT(DISTINCT uuid) FROM hba5532_babel_4923_newid_tab2
 GO
 
-ALTER TABLE babel_4923_newid_tab2 DROP COLUMN uuid
+ALTER TABLE hba5532_babel_4923_newid_tab2 DROP COLUMN uuid
 GO
 
-ALTER TABLE babel_4923_newid_tab2 ADD uuid UNIQUEIDENTIFIER NOT NULL DEFAULT NEWSEQUENTIALID() PRIMARY KEY;
+ALTER TABLE hba5532_babel_4923_newid_tab2 ADD uuid UNIQUEIDENTIFIER NOT NULL DEFAULT NEWSEQUENTIALID() PRIMARY KEY;
 GO
 
-SELECT COUNT(DISTINCT uuid) FROM babel_4923_newid_tab2
+SELECT COUNT(DISTINCT uuid) FROM hba5532_babel_4923_newid_tab2
 GO
 
 -- psql
-ANALYZE master_dbo.babel_4923_newid_tab3
+ANALYZE master_dbo.hba5532_babel_4923_newid_tab3
 GO
 
-ANALYZE master_dbo.babel_4923_newid_tab4
+ANALYZE master_dbo.hba5532_babel_4923_newid_tab4
 GO
 
 -- tsql
@@ -40,10 +40,10 @@ GO
 SET BABELFISH_SHOWPLAN_ALL ON
 
 -- should still show seqscan after upgrade otherwise something changed
-SELECT * FROM babel_4923_newid_tab3 WHERE uuid=NEWID()
+SELECT * FROM hba5532_babel_4923_newid_tab3 WHERE uuid=NEWID()
 GO
 
-SELECT * FROM babel_4923_newid_tab4 WHERE uuid=NEWID()
+SELECT * FROM hba5532_babel_4923_newid_tab4 WHERE uuid=NEWID()
 GO
 
 SET BABELFISH_SHOWPLAN_ALL OFF

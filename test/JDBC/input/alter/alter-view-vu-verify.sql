@@ -1,40 +1,40 @@
 -- Basic Alter View
-CREATE OR ALTER VIEW alter_v1 AS SELECT a, b FROM alter_t;
+CREATE OR ALTER VIEW alter_v1 AS SELECT a, b FROM h4efa57_alter_t;
 GO
 SELECT * FROM alter_v1;
 GO
 
-CREATE OR ALTER VIEW alter_v2 AS SELECT a, b, c, d, e, f FROM alter_t;
+CREATE OR ALTER VIEW alter_v2 AS SELECT a, b, c, d, e, f FROM h4efa57_alter_t;
 GO
 SELECT * FROM alter_v2;
 GO
 
 -- Alter View with Additional Columns
-CREATE OR ALTER VIEW alter_v3 AS SELECT a, b, c FROM alter_t;
+CREATE OR ALTER VIEW alter_v3 AS SELECT a, b, c FROM h4efa57_alter_t;
 GO
 SELECT * FROM alter_v3;
 GO
 
 -- Alter View with Less Columns
-CREATE OR ALTER VIEW alter_v4 AS SELECT a FROM alter_t;
+CREATE OR ALTER VIEW alter_v4 AS SELECT a FROM h4efa57_alter_t;
 GO
 SELECT * FROM alter_v4;
 GO
 
 -- Alter View with Different Column Order
-CREATE OR ALTER VIEW alter_v5 AS SELECT c, b, a FROM alter_t;
+CREATE OR ALTER VIEW alter_v5 AS SELECT c, b, a FROM h4efa57_alter_t;
 GO
 SELECT * FROM alter_v5;
 GO
 
 -- Alter View with Column Aliases
-CREATE OR ALTER VIEW alter_v6 AS SELECT a AS col1, b AS col2, c AS col3 FROM alter_t;
+CREATE OR ALTER VIEW alter_v6 AS SELECT a AS col1, b AS col2, c AS col3 FROM h4efa57_alter_t;
 GO
 SELECT * FROM alter_v6;
 GO
 
 -- Alter View with Complex Query
-CREATE OR ALTER VIEW alter_v7 AS SELECT a, b, c, (SELECT COUNT(*) FROM alter_t) AS cnt FROM alter_t;
+CREATE OR ALTER VIEW alter_v7 AS SELECT a, b, c, (SELECT COUNT(*) FROM h4efa57_alter_t) AS cnt FROM h4efa57_alter_t;
 GO
 SELECT * FROM alter_v7;
 GO
@@ -46,25 +46,25 @@ SELECT * FROM alter_v8;
 GO
 
 -- Alter View with Subquery
-CREATE OR ALTER VIEW alter_v9 AS SELECT a, b, (SELECT MAX(d) FROM alter_t) AS max_d FROM alter_t;
+CREATE OR ALTER VIEW alter_v9 AS SELECT a, b, (SELECT MAX(d) FROM h4efa57_alter_t) AS max_d FROM h4efa57_alter_t;
 GO
 SELECT * FROM alter_v9;
 GO
 
 -- Alter View with Aggregation
-CREATE OR ALTER VIEW alter_v10 AS SELECT a, b, SUM(d) AS total_d FROM alter_t GROUP BY a, b ORDER BY a DESC, b DESC;
+CREATE OR ALTER VIEW alter_v10 AS SELECT a, b, SUM(d) AS total_d FROM h4efa57_alter_t GROUP BY a, b ORDER BY a DESC, b DESC;
 GO
 SELECT * FROM alter_v10;
 GO
 
 -- Alter View with Window Function
-CREATE OR ALTER VIEW alter_v11 AS SELECT a, b, ROW_NUMBER() OVER (PARTITION BY a ORDER BY b) AS row_num FROM alter_t;
+CREATE OR ALTER VIEW alter_v11 AS SELECT a, b, ROW_NUMBER() OVER (PARTITION BY a ORDER BY b) AS row_num FROM h4efa57_alter_t;
 GO
 SELECT * FROM alter_v11;
 GO
 
 -- Alter View with Case Statement
-CREATE OR ALTER VIEW alter_v12 AS SELECT a, b, CASE WHEN d > 10 THEN 'High' ELSE 'Low' END AS d_category FROM alter_t;
+CREATE OR ALTER VIEW alter_v12 AS SELECT a, b, CASE WHEN d > 10 THEN 'High' ELSE 'Low' END AS d_category FROM h4efa57_alter_t;
 GO
 SELECT * FROM alter_v12;
 GO
@@ -76,25 +76,25 @@ SELECT * FROM alter_v13;;
 GO
 
 -- Alter View with Nested Subqueries
-CREATE OR ALTER VIEW alter_v14 AS SELECT a, b, (SELECT MAX(d) FROM (SELECT d FROM alter_t WHERE d > 5) sub) AS max_d FROM alter_t;
+CREATE OR ALTER VIEW alter_v14 AS SELECT a, b, (SELECT MAX(d) FROM (SELECT d FROM h4efa57_alter_t WHERE d > 5) sub) AS max_d FROM h4efa57_alter_t;
 GO
 SELECT * FROM alter_v14;
 GO
 
 -- Alter View with Union
-CREATE OR ALTER VIEW alter_v15 AS SELECT a, b FROM alter_t UNION SELECT a, b FROM alter_t1 ORDER BY a DESC, b ASC;
+CREATE OR ALTER VIEW alter_v15 AS SELECT a, b FROM h4efa57_alter_t UNION SELECT a, b FROM alter_t1 ORDER BY a DESC, b ASC;
 GO
 SELECT * FROM alter_v15;
 GO
 
 -- Alter View with Intersect
-CREATE OR ALTER VIEW alter_v16 AS SELECT a, b FROM alter_t INTERSECT SELECT a, b FROM alter_t1 ORDER BY a, b ASC;
+CREATE OR ALTER VIEW alter_v16 AS SELECT a, b FROM h4efa57_alter_t INTERSECT SELECT a, b FROM alter_t1 ORDER BY a, b ASC;
 GO
 SELECT * FROM alter_v16;
 GO
 
 -- Alter View with Except
-CREATE OR ALTER VIEW alter_v17 AS SELECT a, b FROM alter_t EXCEPT SELECT a, b FROM alter_t1 ORDER BY a, b ASC;
+CREATE OR ALTER VIEW alter_v17 AS SELECT a, b FROM h4efa57_alter_t EXCEPT SELECT a, b FROM alter_t1 ORDER BY a, b ASC;
 GO
 SELECT * FROM alter_v17;
 GO
@@ -103,30 +103,30 @@ GO
 Drop view alter_v1;
 GO
 
-CREATE OR ALTER VIEW alter_v1 AS SELECT a, b FROM alter_t;
+CREATE OR ALTER VIEW alter_v1 AS SELECT a, b FROM h4efa57_alter_t;
 GO
 
 -- Create view with existing object name [Error]
-CREATE VIEW alter_v1 AS SELECT a, b FROM alter_t;
+CREATE VIEW alter_v1 AS SELECT a, b FROM h4efa57_alter_t;
 GO
 
 -- Error as dependent view exists
-Drop table alter_t;
+Drop table h4efa57_alter_t;
 GO
 
 -- Alter non-exisitng view [Error]
-Alter view non_existent_view AS SELECT a, b FROM alter_t;
+Alter view non_existent_view AS SELECT a, b FROM h4efa57_alter_t;
 GO
 
-GRANT SELECT on alter_t TO guest;
+GRANT SELECT on h4efa57_alter_t TO guest;
 GO
 -- Alter View with Schema name (Checking views with same name in different schemas)
-CREATE OR ALTER VIEW guest.alter_v1 AS SELECT a, b, c FROM alter_t;
+CREATE OR ALTER VIEW guest.alter_v1 AS SELECT a, b, c FROM h4efa57_alter_t;
 GO
 SELECT * FROM guest.alter_v1;
 GO
 
-ALTER VIEW guest.alter_v1 AS SELECT a FROM alter_t;
+ALTER VIEW guest.alter_v1 AS SELECT a FROM h4efa57_alter_t;
 GO
 SELECT * FROM guest.alter_v1;
 GO
@@ -135,7 +135,7 @@ SELECT * FROM dbo.alter_v1;
 GO
 
 -- Alter View having dependent view [Error]
-ALTER VIEW alter_v24 AS SELECT a,b FROM alter_t;
+ALTER VIEW alter_v24 AS SELECT a,b FROM h4efa57_alter_t;
 GO
 
 SELECT * FROM alter_v24;
@@ -227,16 +227,16 @@ GO
 
 -- Alter View with a Long Select Statement
 CREATE OR ALTER VIEW alter_v5 AS
-SELECT alter_t.a, alter_t.b, alter_t.c, alter_t.d, alter_t1.b AS t1_b, alter_t2.d AS t2_d, alter_t3.f AS alter_t3_f
-FROM alter_t
-JOIN alter_t1 ON alter_t.a = alter_t1.a
-JOIN alter_t2 ON alter_t.a = alter_t2.c
-JOIN alter_t3 ON alter_t.a = alter_t3.e
-WHERE alter_t.a IN (SELECT a FROM alter_t WHERE d > 5)
-AND alter_t.b IN (SELECT b FROM alter_t1 WHERE b LIKE 'f%')
-AND alter_t.c IN (SELECT c FROM alter_t WHERE c IS NOT NULL)
-AND alter_t.d IN (SELECT d FROM alter_t WHERE d BETWEEN 1 AND 10)
-ORDER BY alter_t.a, alter_t.b, alter_t.c, alter_t.d, alter_t1.b, alter_t2.d, alter_t3.f;
+SELECT h4efa57_alter_t.a, h4efa57_alter_t.b, h4efa57_alter_t.c, h4efa57_alter_t.d, alter_t1.b AS t1_b, alter_t2.d AS t2_d, alter_t3.f AS alter_t3_f
+FROM h4efa57_alter_t
+JOIN alter_t1 ON h4efa57_alter_t.a = alter_t1.a
+JOIN alter_t2 ON h4efa57_alter_t.a = alter_t2.c
+JOIN alter_t3 ON h4efa57_alter_t.a = alter_t3.e
+WHERE h4efa57_alter_t.a IN (SELECT a FROM h4efa57_alter_t WHERE d > 5)
+AND h4efa57_alter_t.b IN (SELECT b FROM alter_t1 WHERE b LIKE 'f%')
+AND h4efa57_alter_t.c IN (SELECT c FROM h4efa57_alter_t WHERE c IS NOT NULL)
+AND h4efa57_alter_t.d IN (SELECT d FROM h4efa57_alter_t WHERE d BETWEEN 1 AND 10)
+ORDER BY h4efa57_alter_t.a, h4efa57_alter_t.b, h4efa57_alter_t.c, h4efa57_alter_t.d, alter_t1.b, alter_t2.d, alter_t3.f;
 GO
 SELECT * FROM alter_v5;
 GO
@@ -246,7 +246,7 @@ GO
 BEGIN TRANSACTION;
 GO
 
-CREATE OR ALTER view alter_v23 as select a,b from alter_t;
+CREATE OR ALTER view alter_v23 as select a,b from h4efa57_alter_t;
 GO
 
 ROLLBACK;
@@ -259,7 +259,7 @@ GO
 BEGIN TRANSACTION;
 GO
 
-CREATE OR ALTER view alter_v10 as select a,b from alter_t;
+CREATE OR ALTER view alter_v10 as select a,b from h4efa57_alter_t;
 GO
 
 COMMIT;
@@ -273,14 +273,14 @@ BEGIN TRANSACTION;
 GO
 
 -- Perform the view alteration
-CREATE OR ALTER VIEW alter_v21 AS SELECT a, b FROM alter_t;
+CREATE OR ALTER VIEW alter_v21 AS SELECT a, b FROM h4efa57_alter_t;
 GO
 
 DROP TABLE non_existent_table; -- This will cause an error
 GO
 
 -- Perform another view alteration
-CREATE OR ALTER VIEW alter_v22 AS SELECT a, b,c FROM alter_t;
+CREATE OR ALTER VIEW alter_v22 AS SELECT a, b,c FROM h4efa57_alter_t;
 GO
 
 -- Commit the outer transaction

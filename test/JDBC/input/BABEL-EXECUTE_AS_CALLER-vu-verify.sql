@@ -29,7 +29,7 @@ EXEC babel_execute_as_caller_procedure_6 6, 'test', 0
 GO
 
 -- triggers
-INSERT INTO babel_execute_as_caller_table values (2);
+INSERT INTO hd26457_babel_execute_as_caller_table values (2);
 GO
 SELECT * FROM babel_execute_as_caller_table_1;
 GO

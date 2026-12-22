@@ -9,14 +9,14 @@ set ANSI_NULL_DFLT_OFF OFF;
 go
 
 -- Test a table column is nullable with the above settings (which is also the default setting)
-create table t1 (c1 int);
+create table h2da6c4_t1 (c1 int);
 go
 
-insert into t1 values (NULL);
+insert into h2da6c4_t1 values (NULL);
 go
 
 -- Expect one row of NULL value
-select c1 from t1;
+select c1 from h2da6c4_t1;
 go
 
 -- Test that ANSI_NULL_DFLT_ON can not be set to OFF and ANSI_NULL_DFLT_OFF can not be set to ON
@@ -27,7 +27,7 @@ set ANSI_NULL_DFLT_OFF ON;
 go
 
 -- Clean up
-drop table if exists t1;
+drop table if exists h2da6c4_t1;
 go
 
 -- reset to default

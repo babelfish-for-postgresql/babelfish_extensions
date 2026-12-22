@@ -12,7 +12,7 @@ CREATE TABLE object_id_conflict_parent_t (
 GO
 
 -- Case 1: Primary Key constraint
-ALTER TABLE object_id_conflict_t ADD CONSTRAINT pk_id PRIMARY KEY (id);
+ALTER TABLE object_id_conflict_t ADD CONSTRAINT h12c032_pk_id PRIMARY KEY (id);
 GO
 
 -- Case 2: Foreign key constraint

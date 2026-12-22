@@ -1,4 +1,4 @@
--- tsql user=testLogin password=abc
+-- tsql user=h5dbc35_testLogin password=abc
 USE master;
 GO
 
@@ -121,7 +121,7 @@ GO
 -- psql
 -- Need to terminate active session before cleaning up the login
 SELECT pg_terminate_backend(pid) FROM pg_stat_get_activity(NULL) 
-WHERE sys.suser_name(usesysid) = 'testLogin' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
+WHERE sys.suser_name(usesysid) = 'h5dbc35_testLogin' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
 GO
 ~~START~~
 bool
@@ -138,7 +138,7 @@ void
 
 
 -- tsql
-DROP LOGIN testLogin;
+DROP LOGIN h5dbc35_testLogin;
 GO
 
 -- disable FULLTEXT

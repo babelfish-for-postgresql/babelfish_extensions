@@ -5,10 +5,10 @@ go
 create table tbl_fk(b int primary key, a int, foreign key (a) references tbl_pk(a));
 go
 
-create database db1;
+create database h9983ca_db1;
 go
 
-use db1;
+use h9983ca_db1;
 go
 
 create table db1_tbl_pk(a int primary key, c int not null unique, d int default 1, check(d > 0));
@@ -21,19 +21,19 @@ use master
 go
 
 -- Check for constraints created under schema
-create schema sch1;
+create schema h9983ca_sch1;
 go
 
-create table sch1.tbl_pk(a int primary key, c int not null unique, d int default 1, check(d > 0));
+create table h9983ca_sch1.tbl_pk(a int primary key, c int not null unique, d int default 1, check(d > 0));
 go
 
-create table sch1.tbl_fk(b int primary key, a int, foreign key (a) references sch1.tbl_pk(a));
+create table h9983ca_sch1.tbl_fk(b int primary key, a int, foreign key (a) references h9983ca_sch1.tbl_pk(a));
 go
 
 create login user_tbl_const with password='123456789';
 go
 
-use db1;
+use h9983ca_db1;
 go
 
 create user user_tbl_const for login user_tbl_const;

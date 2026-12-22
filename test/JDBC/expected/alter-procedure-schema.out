@@ -50,7 +50,7 @@ go
 create schema alter_proc_schema1
 go
 
-create proc alter_proc_schema1.p1 @l int as select (@l * 100);
+create proc alter_proc_schema1.h49036c_p1 @l int as select (@l * 100);
 go
 
 -- psql
@@ -62,7 +62,7 @@ go
 
 
 -- tsql user=alter_proc_l1 password=12345678
-exec alter_proc_schema1.p1 @l = 1
+exec alter_proc_schema1.h49036c_p1 @l = 1
 go
 ~~START~~
 int
@@ -70,10 +70,10 @@ int
 ~~END~~
 
 
-alter procedure alter_proc_schema1.p1 @l int as select (@l + 2);
+alter procedure alter_proc_schema1.h49036c_p1 @l int as select (@l + 2);
 go
 
-exec alter_proc_schema1.p1 @l = 1
+exec alter_proc_schema1.h49036c_p1 @l = 1
 go
 ~~START~~
 int
@@ -81,7 +81,7 @@ int
 ~~END~~
 
 
-drop proc alter_proc_schema1.p1
+drop proc alter_proc_schema1.h49036c_p1
 go
 
 -- psql
@@ -111,7 +111,7 @@ go
 create schema alter_proc_schema1
 go
 
-create proc alter_proc_schema1.p1 @l int as select (@l * 100);
+create proc alter_proc_schema1.h49036c_p1 @l int as select (@l * 100);
 go
 
 -- psql
@@ -123,7 +123,7 @@ go
 
 
 -- tsql user=alter_proc_l1 password=12345678
-exec alter_proc_schema1.p1 @l = 1
+exec alter_proc_schema1.h49036c_p1 @l = 1
 go
 ~~START~~
 int
@@ -131,10 +131,10 @@ int
 ~~END~~
 
 
-alter procedure alter_proc_schema1.p1 @l int as select (@l + 2);
+alter procedure alter_proc_schema1.h49036c_p1 @l int as select (@l + 2);
 go
 
-exec alter_proc_schema1.p1 @l = 1
+exec alter_proc_schema1.h49036c_p1 @l = 1
 go
 ~~START~~
 int
@@ -142,7 +142,7 @@ int
 ~~END~~
 
 
-drop proc alter_proc_schema1.p1
+drop proc alter_proc_schema1.h49036c_p1
 go
 
 -- psql
@@ -196,27 +196,27 @@ go
 create user alter_proc_u2 for login alter_proc_l2
 go
 
-create proc alter_proc_schema2.p2 @l int as select 1;
+create proc alter_proc_schema2.h49036c_p2 @l int as select 1;
 go
 
 
 -- tsql user=alter_proc_l2 password=12345678
-exec alter_proc_schema2.p2 @l = 1
+exec alter_proc_schema2.h49036c_p2 @l = 1
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for procedure p2)~~
+~~ERROR (Message: permission denied for procedure h49036c_p2)~~
 
 
 -- tsql
-GRANT EXECUTE ON alter_proc_schema2.p2 TO alter_proc_u2
+GRANT EXECUTE ON alter_proc_schema2.h49036c_p2 TO alter_proc_u2
 GO
 
 GRANT EXECUTE ON SCHEMA::alter_proc_schema2 TO alter_proc_u2
 GO
 
 -- tsql user=alter_proc_l2 password=12345678
-exec alter_proc_schema2.p2 @l = 1
+exec alter_proc_schema2.h49036c_p2 @l = 1
 go
 ~~START~~
 int
@@ -224,7 +224,7 @@ int
 ~~END~~
 
 
-alter procedure alter_proc_schema2.p2 @l datetimeoffset(2), @z int as select 2;
+alter procedure alter_proc_schema2.h49036c_p2 @l datetimeoffset(2), @z int as select 2;
 go
 ~~ERROR (Code: 33557097)~~
 
@@ -232,7 +232,7 @@ go
 
 
 -- tsql
-drop proc alter_proc_schema2.p2
+drop proc alter_proc_schema2.h49036c_p2
 go
 
 drop schema alter_proc_schema2;
@@ -283,10 +283,10 @@ go
 create schema alter_proc_schema3
 go
 
-create proc alter_proc_schema3.p1 @l int as select (@l * 100);
+create proc alter_proc_schema3.h49036c_p1 @l int as select (@l * 100);
 go
 
-create proc alter_proc_schema3.p2 as select 5;
+create proc alter_proc_schema3.h49036c_p2 as select 5;
 go
 
 -- psql
@@ -298,7 +298,7 @@ go
 
 
 -- tsql user=alter_proc_l3 password=12345678
-exec alter_proc_schema3.p1 @l = 1
+exec alter_proc_schema3.h49036c_p1 @l = 1
 go
 ~~START~~
 int
@@ -306,13 +306,13 @@ int
 ~~END~~
 
 
-alter procedure alter_proc_schema3.p1 @l int as select (@l + 2);
+alter procedure alter_proc_schema3.h49036c_p1 @l int as select (@l + 2);
 go
 
-alter procedure alter_proc_schema3.p2 @param int as select @param
+alter procedure alter_proc_schema3.h49036c_p2 @param int as select @param
 go
 
-exec alter_proc_schema3.p1 @l = 1
+exec alter_proc_schema3.h49036c_p1 @l = 1
 go
 ~~START~~
 int
@@ -320,7 +320,7 @@ int
 ~~END~~
 
 
-exec alter_proc_schema3.p2 @param = 200
+exec alter_proc_schema3.h49036c_p2 @param = 200
 go
 ~~START~~
 int
@@ -328,10 +328,10 @@ int
 ~~END~~
 
 
-drop proc alter_proc_schema3.p1
+drop proc alter_proc_schema3.h49036c_p1
 go
 
-drop proc alter_proc_schema3.p2
+drop proc alter_proc_schema3.h49036c_p2
 go
 
 -- psql
@@ -361,10 +361,10 @@ go
 create schema alter_proc_schema3
 go
 
-create proc alter_proc_schema3.p1 @l int as select (@l * 100);
+create proc alter_proc_schema3.h49036c_p1 @l int as select (@l * 100);
 go
 
-create proc alter_proc_schema3.p2 as select 5;
+create proc alter_proc_schema3.h49036c_p2 as select 5;
 go
 
 -- psql
@@ -376,7 +376,7 @@ go
 
 
 -- tsql user=alter_proc_l3 password=12345678
-exec alter_proc_schema3.p1 @l = 1
+exec alter_proc_schema3.h49036c_p1 @l = 1
 go
 ~~START~~
 int
@@ -384,13 +384,13 @@ int
 ~~END~~
 
 
-alter procedure alter_proc_schema3.p1 @l int as select (@l + 2);
+alter procedure alter_proc_schema3.h49036c_p1 @l int as select (@l + 2);
 go
 
-alter procedure alter_proc_schema3.p2 @param int as select @param
+alter procedure alter_proc_schema3.h49036c_p2 @param int as select @param
 go
 
-exec alter_proc_schema3.p1 @l = 1
+exec alter_proc_schema3.h49036c_p1 @l = 1
 go
 ~~START~~
 int
@@ -398,7 +398,7 @@ int
 ~~END~~
 
 
-exec alter_proc_schema3.p2 @param = 200
+exec alter_proc_schema3.h49036c_p2 @param = 200
 go
 ~~START~~
 int
@@ -406,10 +406,10 @@ int
 ~~END~~
 
 
-drop proc alter_proc_schema3.p1
+drop proc alter_proc_schema3.h49036c_p1
 go
 
-drop proc alter_proc_schema3.p2
+drop proc alter_proc_schema3.h49036c_p2
 go
 
 -- psql
@@ -474,15 +474,15 @@ go
 create schema alter_proc_schema5
 go
 
-create proc alter_proc_schema4.p1 @l int as select @l;
+create proc alter_proc_schema4.h49036c_p1 @l int as select @l;
 go
 
-create proc alter_proc_schema5.p1 @l int as select @l;
+create proc alter_proc_schema5.h49036c_p1 @l int as select @l;
 go
 
 -- tsql user=alter_proc_l4 password=12345678
 
-exec alter_proc_schema4.p1 @l = 10
+exec alter_proc_schema4.h49036c_p1 @l = 10
 go
 ~~START~~
 int
@@ -490,7 +490,7 @@ int
 ~~END~~
 
 
-exec alter_proc_schema5.p1 @l = 10
+exec alter_proc_schema5.h49036c_p1 @l = 10
 go
 ~~START~~
 int
@@ -498,21 +498,13 @@ int
 ~~END~~
 
 
-alter proc alter_proc_schema4.p1 @z nvarchar(10) as select @z
+alter proc alter_proc_schema4.h49036c_p1 @z nvarchar(10) as select @z
 go
 
-alter proc alter_proc_schema5.p1 @z nvarchar(10) as select @z
+alter proc alter_proc_schema5.h49036c_p1 @z nvarchar(10) as select @z
 go
 
-exec alter_proc_schema4.p1 @z = 'test'
-go
-~~START~~
-nvarchar
-test
-~~END~~
-
-
-exec alter_proc_schema5.p1 @z = 'test'
+exec alter_proc_schema4.h49036c_p1 @z = 'test'
 go
 ~~START~~
 nvarchar
@@ -520,10 +512,18 @@ test
 ~~END~~
 
 
-drop proc alter_proc_schema4.p1
+exec alter_proc_schema5.h49036c_p1 @z = 'test'
+go
+~~START~~
+nvarchar
+test
+~~END~~
+
+
+drop proc alter_proc_schema4.h49036c_p1
 go
 
-drop proc alter_proc_schema5.p1
+drop proc alter_proc_schema5.h49036c_p1
 go
 
 -- tsql user=alter_proc_l4 password=12345678
@@ -551,15 +551,15 @@ go
 create schema alter_proc_schema5
 go
 
-create proc alter_proc_schema4.p1 @l int as select @l;
+create proc alter_proc_schema4.h49036c_p1 @l int as select @l;
 go
 
-create proc alter_proc_schema5.p1 @l int as select @l;
+create proc alter_proc_schema5.h49036c_p1 @l int as select @l;
 go
 
 -- tsql user=alter_proc_l4 password=12345678
 
-exec alter_proc_schema4.p1 @l = 10
+exec alter_proc_schema4.h49036c_p1 @l = 10
 go
 ~~START~~
 int
@@ -567,7 +567,7 @@ int
 ~~END~~
 
 
-exec alter_proc_schema5.p1 @l = 10
+exec alter_proc_schema5.h49036c_p1 @l = 10
 go
 ~~START~~
 int
@@ -575,21 +575,13 @@ int
 ~~END~~
 
 
-alter proc alter_proc_schema4.p1 @z nvarchar(10) as select @z
+alter proc alter_proc_schema4.h49036c_p1 @z nvarchar(10) as select @z
 go
 
-alter proc alter_proc_schema5.p1 @z nvarchar(10) as select @z
+alter proc alter_proc_schema5.h49036c_p1 @z nvarchar(10) as select @z
 go
 
-exec alter_proc_schema4.p1 @z = 'test'
-go
-~~START~~
-nvarchar
-test
-~~END~~
-
-
-exec alter_proc_schema5.p1 @z = 'test'
+exec alter_proc_schema4.h49036c_p1 @z = 'test'
 go
 ~~START~~
 nvarchar
@@ -597,10 +589,18 @@ test
 ~~END~~
 
 
-drop proc alter_proc_schema4.p1
+exec alter_proc_schema5.h49036c_p1 @z = 'test'
+go
+~~START~~
+nvarchar
+test
+~~END~~
+
+
+drop proc alter_proc_schema4.h49036c_p1
 go
 
-drop proc alter_proc_schema5.p1
+drop proc alter_proc_schema5.h49036c_p1
 go
 
 -- tsql user=alter_proc_l4 password=12345678
@@ -643,13 +643,13 @@ go
 -- psql currentSchema=master_dbo,public
 -- Test psql procedures altered with security definer do not throw StartTransactionCommand: unexpected state STARTED error 
 -- Test alter procedure using tsql dialect in PSQL port throws error
-CREATE PROCEDURE master_dbo.p1() AS $$ BEGIN SELECT 1; END $$ LANGUAGE plpgsql;
+CREATE PROCEDURE master_dbo.h49036c_p1() AS $$ BEGIN SELECT 1; END $$ LANGUAGE plpgsql;
 go
 
-alter procedure master_dbo.p1 security definer;
+alter procedure master_dbo.h49036c_p1 security definer;
 go
 
-drop procedure master_dbo.p1;
+drop procedure master_dbo.h49036c_p1;
 go
 
 set babelfishpg_tsql.sql_dialect = "tsql";

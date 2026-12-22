@@ -1,2 +1,2 @@
-DROP TABLE [dbo].[alter_table_check_constraint]
+DROP TABLE [dbo].[had559a_alter_table_check_constraint]
 GO

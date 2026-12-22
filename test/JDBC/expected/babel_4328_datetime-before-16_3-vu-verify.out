@@ -746,7 +746,7 @@ datetime
 ~~END~~
 
 
-exec babel_4328_datetime_p1
+exec h039cdf_babel_4328_datetime_p1
 go
 ~~START~~
 datetime
@@ -754,7 +754,7 @@ datetime
 ~~END~~
 
 
-select babel_4328_datetime_f1()
+select h039cdf_babel_4328_datetime_f1()
 go
 ~~START~~
 datetime
@@ -762,7 +762,7 @@ datetime
 ~~END~~
 
 
-select * from babel_4328_datetime_v2
+select * from h039cdf_babel_4328_datetime_v2
 go
 ~~START~~
 datetime
@@ -770,7 +770,7 @@ datetime
 ~~END~~
 
 
-exec babel_4328_datetime_p2
+exec h039cdf_babel_4328_datetime_p2
 go
 ~~START~~
 datetime
@@ -778,7 +778,7 @@ datetime
 ~~END~~
 
 
-select babel_4328_datetime_f2()
+select h039cdf_babel_4328_datetime_f2()
 go
 ~~START~~
 datetime
@@ -786,7 +786,7 @@ datetime
 ~~END~~
 
 
-select * from babel_4328_datetime_v3
+select * from h039cdf_babel_4328_datetime_v3
 go
 ~~START~~
 datetime
@@ -794,7 +794,7 @@ datetime
 ~~END~~
 
 
-exec babel_4328_datetime_p3
+exec h039cdf_babel_4328_datetime_p3
 go
 ~~START~~
 datetime
@@ -802,7 +802,7 @@ datetime
 ~~END~~
 
 
-select babel_4328_datetime_f3()
+select h039cdf_babel_4328_datetime_f3()
 go
 ~~START~~
 datetime
@@ -810,7 +810,7 @@ datetime
 ~~END~~
 
 
-exec babel_4328_datetime_p4
+exec h039cdf_babel_4328_datetime_p4
 go
 ~~START~~
 datetime
@@ -818,7 +818,7 @@ datetime
 ~~END~~
 
 
-select babel_4328_datetime_f4()
+select h039cdf_babel_4328_datetime_f4()
 go
 ~~START~~
 datetime
@@ -826,7 +826,7 @@ datetime
 ~~END~~
 
 
-select * from babel_4328_datetime_v5
+select * from h039cdf_babel_4328_datetime_v5
 go
 ~~START~~
 datetime
@@ -834,7 +834,7 @@ datetime
 ~~END~~
 
 
-exec babel_4328_datetime_p5
+exec h039cdf_babel_4328_datetime_p5
 go
 ~~START~~
 datetime
@@ -842,7 +842,7 @@ datetime
 ~~END~~
 
 
-select babel_4328_datetime_f5()
+select h039cdf_babel_4328_datetime_f5()
 go
 ~~START~~
 datetime
@@ -850,7 +850,7 @@ datetime
 ~~END~~
 
 
-select * from babel_4328_datetime_v6
+select * from h039cdf_babel_4328_datetime_v6
 go
 ~~START~~
 datetime
@@ -858,7 +858,7 @@ datetime
 ~~END~~
 
 
-exec babel_4328_datetime_p6
+exec h039cdf_babel_4328_datetime_p6
 go
 ~~START~~
 datetime
@@ -866,7 +866,7 @@ datetime
 ~~END~~
 
 
-select babel_4328_datetime_f6()
+select h039cdf_babel_4328_datetime_f6()
 go
 ~~START~~
 datetime

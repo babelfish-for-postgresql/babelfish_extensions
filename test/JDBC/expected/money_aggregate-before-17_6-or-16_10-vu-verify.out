@@ -1,5 +1,5 @@
 -- MAX()
-EXEC get_column_info_p1 'ResultTable1';
+EXEC h292fc1_get_column_info_p1 'h292fc1_ResultTable1';
 GO
 ~~START~~
 varchar#!#varchar#!#smallint#!#tinyint#!#tinyint
@@ -8,7 +8,7 @@ maxamount#!#money#!#8#!#19#!#4
 
 
 -- MIN()
-EXEC get_column_info_p1 'ResultTable2';
+EXEC h292fc1_get_column_info_p1 'h292fc1_ResultTable2';
 GO
 ~~START~~
 varchar#!#varchar#!#smallint#!#tinyint#!#tinyint
@@ -17,7 +17,7 @@ minamount#!#money#!#8#!#19#!#4
 
 
 -- AVG()
-EXEC get_column_info_p1 'ResultTable3';
+EXEC h292fc1_get_column_info_p1 'h292fc1_ResultTable3';
 GO
 ~~START~~
 varchar#!#varchar#!#smallint#!#tinyint#!#tinyint
@@ -26,7 +26,7 @@ avgamount#!#money#!#8#!#19#!#4
 
 
 -- SUM()
-EXEC get_column_info_p1 'ResultTable4';
+EXEC h292fc1_get_column_info_p1 'h292fc1_ResultTable4';
 GO
 ~~START~~
 varchar#!#varchar#!#smallint#!#tinyint#!#tinyint
@@ -35,7 +35,7 @@ totalamount#!#money#!#8#!#19#!#4
 
 
 -- COUNT()
-EXEC get_column_info_p1 'ResultTable5';
+EXEC h292fc1_get_column_info_p1 'h292fc1_ResultTable5';
 GO
 ~~START~~
 varchar#!#varchar#!#smallint#!#tinyint#!#tinyint
@@ -44,7 +44,7 @@ countamount#!#int#!#4#!#10#!#0
 
 
 -- Mix of different aggregates (MAX, MIN, AVG, SUM, COUNT)
-EXEC get_column_info_p1 'ResultTable6';
+EXEC h292fc1_get_column_info_p1 'h292fc1_ResultTable6';
 GO
 ~~START~~
 varchar#!#varchar#!#smallint#!#tinyint#!#tinyint
@@ -57,7 +57,7 @@ totalamount#!#money#!#8#!#19#!#4
 
 
 -- MAX() with GROUP BY clause
-EXEC get_column_info_p1 'ResultTable7';
+EXEC h292fc1_get_column_info_p1 'h292fc1_ResultTable7';
 GO
 ~~START~~
 varchar#!#varchar#!#smallint#!#tinyint#!#tinyint
@@ -67,7 +67,7 @@ maxamount#!#money#!#8#!#19#!#4
 
 
 -- Aggregation with subquery
-EXEC get_column_info_p1 'ResultTable8';
+EXEC h292fc1_get_column_info_p1 'h292fc1_ResultTable8';
 GO
 ~~START~~
 varchar#!#varchar#!#smallint#!#tinyint#!#tinyint
@@ -76,7 +76,7 @@ maxamount#!#money#!#8#!#19#!#4
 
 
 -- Aggregation with HAVING clause
-EXEC get_column_info_p1 'ResultTable9';
+EXEC h292fc1_get_column_info_p1 'h292fc1_ResultTable9';
 GO
 ~~START~~
 varchar#!#varchar#!#smallint#!#tinyint#!#tinyint
@@ -86,7 +86,7 @@ maxamount#!#money#!#8#!#19#!#4
 
 
 -- Aggregation with calculated MONEY column
-EXEC get_column_info_p1 'ResultTable10';
+EXEC h292fc1_get_column_info_p1 'h292fc1_ResultTable10';
 GO
 ~~START~~
 varchar#!#varchar#!#smallint#!#tinyint#!#tinyint
@@ -95,7 +95,7 @@ doublemaxamount#!#money#!#8#!#19#!#4
 
 
 -- Negative Test Case: Empty table
-EXEC get_column_info_p1 'ResultTableEmpty';
+EXEC h292fc1_get_column_info_p1 'h292fc1_ResultTableEmpty';
 GO
 ~~START~~
 varchar#!#varchar#!#smallint#!#tinyint#!#tinyint
@@ -104,7 +104,7 @@ maxamount#!#money#!#8#!#19#!#4
 
 
 -- Negative Test Case: Trying to aggregate non-MONEY column as MONEY
-EXEC get_column_info_p1 'ResultTableNonMoney';
+EXEC h292fc1_get_column_info_p1 'h292fc1_ResultTableNonMoney';
 GO
 ~~START~~
 varchar#!#varchar#!#smallint#!#tinyint#!#tinyint
@@ -113,7 +113,7 @@ totalamount#!#money#!#8#!#19#!#4
 
 
 -- Edge Test Case: Extreme values
-EXEC get_column_info_p1 'ResultTableExtreme';
+EXEC h292fc1_get_column_info_p1 'h292fc1_ResultTableExtreme';
 GO
 ~~START~~
 varchar#!#varchar#!#smallint#!#tinyint#!#tinyint
@@ -123,7 +123,7 @@ minamount#!#money#!#8#!#19#!#4
 
 
 -- Arbitrary Test Case: Mixing NULL and non-NULL values
-EXEC get_column_info_p1 'ResultTableMixedNull';
+EXEC h292fc1_get_column_info_p1 'h292fc1_ResultTableMixedNull';
 GO
 ~~START~~
 varchar#!#varchar#!#smallint#!#tinyint#!#tinyint
@@ -135,7 +135,7 @@ totalamount#!#money#!#8#!#19#!#4
 
 
 -- Edge Test Case: Aggregating calculated values that exceed MONEY range
-EXEC get_column_info_p1 'ResultTableOverflow';
+EXEC h292fc1_get_column_info_p1 'h292fc1_ResultTableOverflow';
 GO
 ~~START~~
 varchar#!#varchar#!#smallint#!#tinyint#!#tinyint
@@ -143,7 +143,7 @@ varchar#!#varchar#!#smallint#!#tinyint#!#tinyint
 
 
 -- Verify Check Constraint Test
-EXEC get_column_info_p1 'ResultTableCheck';
+EXEC h292fc1_get_column_info_p1 'h292fc1_ResultTableCheck';
 GO
 ~~START~~
 varchar#!#varchar#!#smallint#!#tinyint#!#tinyint
@@ -152,7 +152,7 @@ maxcheckamount#!#money#!#8#!#19#!#4
 
 
 -- Verify Complex Dependent Objects Tests
-EXEC get_column_info_p1 'ResultTableView';
+EXEC h292fc1_get_column_info_p1 'h292fc1_ResultTableView';
 GO
 ~~START~~
 varchar#!#varchar#!#smallint#!#tinyint#!#tinyint
@@ -160,7 +160,7 @@ maxviewamount#!#money#!#8#!#19#!#4
 ~~END~~
 
 
-EXEC get_column_info_p1 'ResultTableFunction';
+EXEC h292fc1_get_column_info_p1 'h292fc1_ResultTableFunction';
 GO
 ~~START~~
 varchar#!#varchar#!#smallint#!#tinyint#!#tinyint
@@ -169,7 +169,7 @@ totalfunctionamount#!#money#!#8#!#19#!#4
 
 
 -- Verify Indexed View Test
-EXEC get_column_info_p1 'ResultTableIndexedView';
+EXEC h292fc1_get_column_info_p1 'h292fc1_ResultTableIndexedView';
 GO
 ~~START~~
 varchar#!#varchar#!#smallint#!#tinyint#!#tinyint
@@ -178,7 +178,7 @@ maxindexedviewamount#!#money#!#8#!#19#!#4
 
 
 -- Verify currency symbol test results
-EXEC get_column_info_p1 'ResultTableCurrency1'
+EXEC h292fc1_get_column_info_p1 'h292fc1_ResultTableCurrency1'
 GO
 ~~START~~
 varchar#!#varchar#!#smallint#!#tinyint#!#tinyint
@@ -186,7 +186,7 @@ maxamount#!#money#!#8#!#19#!#4
 ~~END~~
 
 
-EXEC get_column_info_p1 'ResultTableCurrency2'
+EXEC h292fc1_get_column_info_p1 'h292fc1_ResultTableCurrency2'
 GO
 ~~START~~
 varchar#!#varchar#!#smallint#!#tinyint#!#tinyint
@@ -194,7 +194,7 @@ minamount#!#money#!#8#!#19#!#4
 ~~END~~
 
 
-EXEC get_column_info_p1 'ResultTableCurrency3'
+EXEC h292fc1_get_column_info_p1 'h292fc1_ResultTableCurrency3'
 GO
 ~~START~~
 varchar#!#varchar#!#smallint#!#tinyint#!#tinyint
@@ -202,7 +202,7 @@ totalamount#!#money#!#8#!#19#!#4
 ~~END~~
 
 
-EXEC get_column_info_p1 'ResultTableCurrency4'
+EXEC h292fc1_get_column_info_p1 'h292fc1_ResultTableCurrency4'
 GO
 ~~START~~
 varchar#!#varchar#!#smallint#!#tinyint#!#tinyint

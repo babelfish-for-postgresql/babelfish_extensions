@@ -1,16 +1,16 @@
 -- verify log function return value datatype
-SELECT * INTO test_log FROM
+SELECT * INTO hcb4141_test_log FROM
          (
             SELECT log(5) AS log, log(100, 10) AS log_2args, log10(100) AS log10
          )AS p
 GO
 
-SELECT * FROM test_log
+SELECT * FROM hcb4141_test_log
 GO
 
 SELECT TABLE_CATALOG, TABLE_NAME, COLUMN_NAME, DATA_TYPE
 FROM INFORMATION_SCHEMA.COLUMNS
-WHERE table_name = 'test_log'
+WHERE table_name = 'hcb4141_test_log'
 GO
 
 -- test natural log with zero/negtive value/postive value/float value
@@ -83,23 +83,23 @@ SELECT log10(100)
 GO
 
 -- test user defined function with log function
-SELECT TestLogFunction(5)
+SELECT hcb4141_TestLogFunction(5)
 GO
 
-SELECT TestLogFunctionWithBase(100, 10)
+SELECT hcb4141_TestLogFunctionWithBase(100, 10)
 GO
 
-SELECT TestLog10Function(100)
+SELECT hcb4141_TestLog10Function(100)
 GO
 
 -- test user defined procedure with log function
-EXECUTE TestLogProcedure 5
+EXECUTE hcb4141_TestLogProcedure 5
 GO
 
-EXECUTE TestLogProcedureWithBase 100, 10
+EXECUTE hcb4141_TestLogProcedureWithBase 100, 10
 GO
 
-EXECUTE TestLog10Procedure 100
+EXECUTE hcb4141_TestLog10Procedure 100
 GO
 
 

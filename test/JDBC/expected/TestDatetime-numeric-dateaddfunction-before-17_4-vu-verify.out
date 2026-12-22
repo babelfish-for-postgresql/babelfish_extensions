@@ -1,127 +1,127 @@
 -- output from SQL Server :
 -- 1900-01-02 00:00:00.000	1900-01-04 00:00:00.000	1900-01-03 12:00:00.000	1900-01-03 12:00:00.000	1900-01-03 12:00:00.000	1900-01-03 00:00:00.000	1900-01-03 00:00:00.000	1900-01-03 00:00:00.000	1900-01-03 00:00:00.000	1900-01-03 12:00:00.000	1900-01-03 12:00:00.000	1900-01-02 00:00:00.000	1899-12-29 00:00:00.000	1899-12-29 12:00:00.000	1899-12-29 12:00:00.000	1899-12-29 12:00:00.000	1899-12-30 00:00:00.000	1899-12-30 00:00:00.000	1899-12-30 00:00:00.000	1899-12-29 12:00:00.000	1899-12-29 12:00:00.000	null
-SELECT * FROM Datetime_view3
+SELECT * FROM h41bbc6_Datetime_view3
 GO
 ~~START~~
 datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime
 1900-01-02 00:00:00.0#!#1900-01-04 00:00:00.0#!#1900-01-03 12:00:00.0#!#1900-01-03 12:00:00.0#!#1900-01-03 12:00:00.0#!#1900-01-03 00:00:00.0#!#1900-01-03 00:00:00.0#!#1900-01-03 00:00:00.0#!#1900-01-03 00:00:00.0#!#1900-01-03 12:00:00.0#!#1900-01-03 12:00:00.0#!#1900-01-02 00:00:00.0#!#1899-12-29 00:00:00.0#!#1899-12-29 12:00:00.0#!#1899-12-29 12:00:00.0#!#1899-12-29 12:00:00.0#!#1899-12-30 00:00:00.0#!#1899-12-30 00:00:00.0#!#1899-12-30 00:00:00.0#!#1899-12-29 12:00:00.0#!#1899-12-29 12:00:00.0#!#<NULL>
 ~~END~~
 
-DROP VIEW Datetime_view3
+DROP VIEW h41bbc6_Datetime_view3
 GO
 
 -- output from SQL Server :
 -- 1900-01-02 00:00	1900-01-04 00:00	1900-01-03 12:00	1900-01-03 12:00	1900-01-03 12:00	1900-01-03 00:00	1900-01-03 00:00	1900-01-03 00:00	1900-01-03 00:00	1900-01-03 12:00	1900-01-03 12:00	1900-01-02 00:00	null
-SELECT * FROM Datetime_view4
+SELECT * FROM h41bbc6_Datetime_view4
 GO
 ~~START~~
 smalldatetime#!#smalldatetime#!#smalldatetime#!#smalldatetime#!#smalldatetime#!#smalldatetime#!#smalldatetime#!#smalldatetime#!#smalldatetime#!#smalldatetime#!#smalldatetime#!#smalldatetime#!#smalldatetime
 1900-01-02 00:00:00.0#!#1900-01-04 00:00:00.0#!#1900-01-03 12:00:00.0#!#1900-01-03 12:00:00.0#!#1900-01-03 12:00:00.0#!#1900-01-03 00:00:00.0#!#1900-01-03 00:00:00.0#!#1900-01-03 00:00:00.0#!#1900-01-03 00:00:00.0#!#1900-01-03 12:00:00.0#!#1900-01-03 12:00:00.0#!#1900-01-02 00:00:00.0#!#<NULL>
 ~~END~~
 
-DROP VIEW Datetime_view4
+DROP VIEW h41bbc6_Datetime_view4
 GO
 
 -- output from SQL Server :
 -- 1900-01-04 00:01:00.000	1900-01-03 12:01:00.000	1900-01-03 12:01:00.000	1900-01-03 12:01:00.000	1900-01-03 00:01:00.000	1900-01-03 00:01:00.000	1900-01-03 00:01:00.000	1900-01-03 00:01:00.000	1900-01-03 12:01:00.000	1900-01-03 12:01:00.000	1899-12-28 23:59:00.000	1899-12-29 11:59:00.000	1899-12-29 11:59:00.000	1899-12-29 11:59:00.000	1899-12-29 23:59:00.000	1899-12-29 23:59:00.000	1899-12-29 23:59:00.000	1899-12-29 11:59:00.000	1899-12-29 11:59:00.000
-SELECT * FROM Datetime_view5
+SELECT * FROM h41bbc6_Datetime_view5
 GO
 ~~START~~
 datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime
 1900-01-04 00:01:00.0#!#1900-01-03 12:01:00.0#!#1900-01-03 12:01:00.0#!#1900-01-03 12:01:00.0#!#1900-01-03 00:01:00.0#!#1900-01-03 00:01:00.0#!#1900-01-03 00:01:00.0#!#1900-01-03 00:01:00.0#!#1900-01-03 12:01:00.0#!#1900-01-03 12:01:00.0#!#1900-01-02 00:01:00.0#!#1899-12-29 00:01:00.0#!#1899-12-29 12:01:00.0#!#1899-12-29 12:01:00.0#!#1899-12-29 12:01:00.0#!#1899-12-30 00:01:00.0#!#1899-12-30 00:01:00.0#!#1899-12-30 00:01:00.0#!#1899-12-29 12:01:00.0#!#1899-12-29 12:01:00.0#!#1900-01-02 00:01:00.0
 ~~END~~
 
-DROP VIEW Datetime_view5
+DROP VIEW h41bbc6_Datetime_view5
 GO
 
 -- output from SQL Server :
 -- 4	3	3	3	3	3	3	3	3	3	2	29	29	29	29	30	30	30	29	29	2
-SELECT * FROM Datetime_view7
+SELECT * FROM h41bbc6_Datetime_view7
 GO
 ~~START~~
 text#!#text#!#text#!#text#!#text#!#text#!#text#!#text#!#text#!#text#!#text#!#text#!#text#!#text#!#text#!#text#!#text#!#text#!#text#!#text#!#text
 4#!#3#!#3#!#3#!#3#!#3#!#3#!#3#!#3#!#3#!#2#!#29#!#29#!#29#!#29#!#30#!#30#!#30#!#29#!#29#!#2
 ~~END~~
 
-DROP VIEW Datetime_view7
+DROP VIEW h41bbc6_Datetime_view7
 GO
 
 -- output from SQL Server :
 -- 4	3	3	3	3	3	3	3	3	3	2	29	29	29	29	30	30	30	29	29	2
-SELECT * FROM Datetime_view8
+SELECT * FROM h41bbc6_Datetime_view8
 GO
 ~~START~~
 int#!#int#!#int#!#int#!#int#!#int#!#int#!#int#!#int#!#int#!#int#!#int#!#int#!#int#!#int#!#int#!#int#!#int#!#int#!#int#!#int
 4#!#3#!#3#!#3#!#3#!#3#!#3#!#3#!#3#!#3#!#2#!#29#!#29#!#29#!#29#!#30#!#30#!#30#!#29#!#29#!#2
 ~~END~~
 
-DROP VIEW Datetime_view8
+DROP VIEW h41bbc6_Datetime_view8
 GO
 
 -- Procedures
-EXEC Datetime_proc1 '1900-01-02 00:00:00', 3.1
+EXEC h41bbc6_Datetime_proc1 '1900-01-02 00:00:00', 3.1
 GO
 ~~START~~
 varchar
 pass
 ~~END~~
 
-EXEC Datetime_proc1 '1900-01-02 00:00:00', 2
+EXEC h41bbc6_Datetime_proc1 '1900-01-02 00:00:00', 2
 GO
 ~~START~~
 varchar
 pass
 ~~END~~
 
-EXEC Datetime_proc1 '1900-01-01 00:00:00', 0
+EXEC h41bbc6_Datetime_proc1 '1900-01-01 00:00:00', 0
 GO
 ~~START~~
 varchar
 pass
 ~~END~~
 
-EXEC Datetime_proc1 '1900-01-02 00:00:00', -3.1
+EXEC h41bbc6_Datetime_proc1 '1900-01-02 00:00:00', -3.1
 GO
 ~~START~~
 varchar
 pass
 ~~END~~
 
-DROP PROCEDURE Datetime_proc1
+DROP PROCEDURE h41bbc6_Datetime_proc1
 GO
 
-EXEC SMALLDatetime_proc1 '1900-01-02 00:00:00', 3.1
-GO
-~~START~~
-varchar
-pass
-~~END~~
-
-EXEC SMALLDatetime_proc1 '1900-01-02 00:00:00', 2
+EXEC h41bbc6_SMALLDatetime_proc1 '1900-01-02 00:00:00', 3.1
 GO
 ~~START~~
 varchar
 pass
 ~~END~~
 
-EXEC SMALLDatetime_proc1 '1900-01-01 00:00:00', 0
+EXEC h41bbc6_SMALLDatetime_proc1 '1900-01-02 00:00:00', 2
 GO
 ~~START~~
 varchar
 pass
 ~~END~~
 
-EXEC SMALLDatetime_proc1 '1900-01-02 00:00:00', -3.1
+EXEC h41bbc6_SMALLDatetime_proc1 '1900-01-01 00:00:00', 0
 GO
 ~~START~~
 varchar
 pass
 ~~END~~
 
-DROP PROCEDURE SMALLDatetime_proc1
+EXEC h41bbc6_SMALLDatetime_proc1 '1900-01-02 00:00:00', -3.1
+GO
+~~START~~
+varchar
+pass
+~~END~~
+
+DROP PROCEDURE h41bbc6_SMALLDatetime_proc1
 GO
 
-SELECT * FROM dateadd_numeric_representation_helper_year_view
+SELECT * FROM h41bbc6_dateadd_numeric_representation_helper_year_view
 GO
 ~~START~~
 datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime
@@ -129,10 +129,10 @@ datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#dat
 ~~END~~
 
 
-DROP VIEW dateadd_numeric_representation_helper_year_view
+DROP VIEW h41bbc6_dateadd_numeric_representation_helper_year_view
 GO
 
-SELECT * FROM dateadd_numeric_representation_helper_quarter_view
+SELECT * FROM h41bbc6_dateadd_numeric_representation_helper_quarter_view
 GO
 ~~START~~
 datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime
@@ -140,10 +140,10 @@ datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#dat
 ~~END~~
 
 
-DROP VIEW dateadd_numeric_representation_helper_quarter_view
+DROP VIEW h41bbc6_dateadd_numeric_representation_helper_quarter_view
 GO
 
-SELECT * FROM dateadd_numeric_representation_helper_month_view
+SELECT * FROM h41bbc6_dateadd_numeric_representation_helper_month_view
 GO
 ~~START~~
 datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime
@@ -151,21 +151,10 @@ datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#dat
 ~~END~~
 
 
-DROP VIEW dateadd_numeric_representation_helper_month_view
+DROP VIEW h41bbc6_dateadd_numeric_representation_helper_month_view
 GO
 
-SELECT * FROM dateadd_numeric_representation_helper_dayofyear_view
-GO
-~~START~~
-datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime
-1900-01-03 00:00:00.0#!#1900-01-03 00:00:00.0#!#1900-01-03 00:00:00.0#!#1900-01-03 00:00:00.0#!#1900-01-04 00:00:00.0#!#1900-01-03 12:00:00.0#!#1900-01-03 12:00:00.0#!#1900-01-03 12:00:00.0#!#1900-01-03 12:00:00.0
-~~END~~
-
-
-DROP VIEW dateadd_numeric_representation_helper_dayofyear_view
-GO
-
-SELECT * FROM dateadd_numeric_representation_helper_day_view
+SELECT * FROM h41bbc6_dateadd_numeric_representation_helper_dayofyear_view
 GO
 ~~START~~
 datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime
@@ -173,10 +162,21 @@ datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#dat
 ~~END~~
 
 
-DROP VIEW dateadd_numeric_representation_helper_day_view
+DROP VIEW h41bbc6_dateadd_numeric_representation_helper_dayofyear_view
 GO
 
-SELECT * FROM dateadd_numeric_representation_helper_week_view
+SELECT * FROM h41bbc6_dateadd_numeric_representation_helper_day_view
+GO
+~~START~~
+datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime
+1900-01-03 00:00:00.0#!#1900-01-03 00:00:00.0#!#1900-01-03 00:00:00.0#!#1900-01-03 00:00:00.0#!#1900-01-04 00:00:00.0#!#1900-01-03 12:00:00.0#!#1900-01-03 12:00:00.0#!#1900-01-03 12:00:00.0#!#1900-01-03 12:00:00.0
+~~END~~
+
+
+DROP VIEW h41bbc6_dateadd_numeric_representation_helper_day_view
+GO
+
+SELECT * FROM h41bbc6_dateadd_numeric_representation_helper_week_view
 GO
 ~~START~~
 datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime
@@ -184,10 +184,10 @@ datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#dat
 ~~END~~
 
 
-DROP VIEW dateadd_numeric_representation_helper_week_view
+DROP VIEW h41bbc6_dateadd_numeric_representation_helper_week_view
 GO
 
-SELECT * FROM dateadd_numeric_representation_helper_weekday_view
+SELECT * FROM h41bbc6_dateadd_numeric_representation_helper_weekday_view
 GO
 ~~START~~
 datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime
@@ -195,10 +195,10 @@ datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#dat
 ~~END~~
 
 
-DROP VIEW dateadd_numeric_representation_helper_weekday_view
+DROP VIEW h41bbc6_dateadd_numeric_representation_helper_weekday_view
 GO
 
-SELECT * FROM dateadd_numeric_representation_helper_hour_view
+SELECT * FROM h41bbc6_dateadd_numeric_representation_helper_hour_view
 GO
 ~~START~~
 datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime
@@ -206,10 +206,10 @@ datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#dat
 ~~END~~
 
 
-DROP VIEW dateadd_numeric_representation_helper_hour_view
+DROP VIEW h41bbc6_dateadd_numeric_representation_helper_hour_view
 GO
 
-SELECT * FROM dateadd_numeric_representation_helper_minute_view
+SELECT * FROM h41bbc6_dateadd_numeric_representation_helper_minute_view
 GO
 ~~START~~
 datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime
@@ -217,10 +217,10 @@ datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#dat
 ~~END~~
 
 
-DROP VIEW dateadd_numeric_representation_helper_minute_view
+DROP VIEW h41bbc6_dateadd_numeric_representation_helper_minute_view
 GO
 
-SELECT * FROM dateadd_numeric_representation_helper_second_view
+SELECT * FROM h41bbc6_dateadd_numeric_representation_helper_second_view
 GO
 ~~START~~
 datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime
@@ -228,10 +228,10 @@ datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#dat
 ~~END~~
 
 
-DROP VIEW dateadd_numeric_representation_helper_second_view
+DROP VIEW h41bbc6_dateadd_numeric_representation_helper_second_view
 GO
 
-SELECT * FROM dateadd_numeric_representation_helper_millisecond_view
+SELECT * FROM h41bbc6_dateadd_numeric_representation_helper_millisecond_view
 GO
 ~~START~~
 datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime
@@ -239,21 +239,10 @@ datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#datetime#!#dat
 ~~END~~
 
 
-DROP VIEW dateadd_numeric_representation_helper_millisecond_view
+DROP VIEW h41bbc6_dateadd_numeric_representation_helper_millisecond_view
 GO
 
-SELECT * FROM dateadd_view_1
-GO
-~~START~~
-datetime
-1901-01-02 12:00:00.0
-~~END~~
-
-
-DROP VIEW dateadd_view_1
-GO
-
-SELECT * FROM dateadd_view_2
+SELECT * FROM h41bbc6_dateadd_view_1
 GO
 ~~START~~
 datetime
@@ -261,10 +250,21 @@ datetime
 ~~END~~
 
 
-DROP VIEW dateadd_view_2
+DROP VIEW h41bbc6_dateadd_view_1
 GO
 
-SELECT * FROM dateadd_view_3
+SELECT * FROM h41bbc6_dateadd_view_2
+GO
+~~START~~
+datetime
+1901-01-02 12:00:00.0
+~~END~~
+
+
+DROP VIEW h41bbc6_dateadd_view_2
+GO
+
+SELECT * FROM h41bbc6_dateadd_view_3
 GO
 ~~START~~
 datetime
@@ -272,10 +272,10 @@ datetime
 ~~END~~
 
 
-DROP VIEW dateadd_view_3
+DROP VIEW h41bbc6_dateadd_view_3
 GO
 
-SELECT * FROM dateadd_view_4
+SELECT * FROM h41bbc6_dateadd_view_4
 GO
 ~~START~~
 datetime
@@ -283,21 +283,10 @@ datetime
 ~~END~~
 
 
-DROP VIEW dateadd_view_4
+DROP VIEW h41bbc6_dateadd_view_4
 GO
 
-SELECT * FROM dateadd_view_5
-GO
-~~START~~
-datetime
-1901-01-02 12:00:00.0
-~~END~~
-
-
-DROP VIEW dateadd_view_5
-GO
-
-SELECT * FROM dateadd_view_6
+SELECT * FROM h41bbc6_dateadd_view_5
 GO
 ~~START~~
 datetime
@@ -305,5 +294,16 @@ datetime
 ~~END~~
 
 
-DROP VIEW dateadd_view_6
+DROP VIEW h41bbc6_dateadd_view_5
+GO
+
+SELECT * FROM h41bbc6_dateadd_view_6
+GO
+~~START~~
+datetime
+1901-01-02 12:00:00.0
+~~END~~
+
+
+DROP VIEW h41bbc6_dateadd_view_6
 GO

@@ -3,51 +3,51 @@
 -- psql
 ALTER SYSTEM SET babelfishpg_tsql.allow_antlr_to_unsupported_grammar_for_testing = true;
 SELECT pg_reload_conf();
-CREATE USER foo WITH LOGIN PASSWORD 'abc';
-CREATE USER su_user WITH SUPERUSER LOGIN PASSWORD 'abc';
+CREATE USER ha19876_foo WITH LOGIN PASSWORD 'abc';
+CREATE USER ha19876_su_user WITH SUPERUSER LOGIN PASSWORD 'abc';
 GO
 SELECT pg_sleep(1);
 GO
 
--- tsql      user=foo      password=abc
+-- tsql      user=ha19876_foo      password=abc
 -- Login with non babelfish user should fail
 go
 
 -- Login with a superuser should succeed
--- tsql      user=su_user      password=abc
+-- tsql      user=ha19876_su_user      password=abc
 SELECT 1;
 go
 
 -- psql
-DROP USER IF EXISTS foo;
+DROP USER IF EXISTS ha19876_foo;
 go
 
 SET enable_drop_babelfish_role = true;
 go
-DROP USER IF EXISTS su_user;
+DROP USER IF EXISTS ha19876_su_user;
 go
 SET enable_drop_babelfish_role = false;
 go
 
 -- Create Login through tsql
 -- tsql
-CREATE LOGIN r1 WITH PASSWORD = 'abc';
+CREATE LOGIN ha19876_r1 WITH PASSWORD = 'abc';
 go
 
-CREATE USER r1;
+CREATE USER ha19876_r1;
 go
 
-CREATE LOGIN r2 WITH password = 'abc';
+CREATE LOGIN ha19876_r2 WITH password = 'abc';
 go
 
-CREATE SCHEMA sch2;
+CREATE SCHEMA ha19876_sch2;
 go
 
-CREATE USER r2 WITH DEFAULT_SCHEMA = sch2;
+CREATE USER ha19876_r2 WITH DEFAULT_SCHEMA = ha19876_sch2;
 go
 
 -- Login with a Babelfish user should succeed
--- tsql      user=r1      password=abc
+-- tsql      user=ha19876_r1      password=abc
 SELECT db_name();
 go
 
@@ -56,7 +56,7 @@ go
 
 SELECT rolname, orig_username, login_name, database_name, default_schema_name
 FROM sys.babelfish_authid_user_ext
-WHERE orig_username = 'r1';
+WHERE orig_username = 'ha19876_r1';
 go
 
 SELECT session_user;
@@ -68,34 +68,34 @@ go
 SELECT user_name(user_id());
 go
 
-ALTER USER r1 WITH DEFAULT_SCHEMA = sch2;
+ALTER USER ha19876_r1 WITH DEFAULT_SCHEMA = ha19876_sch2;
 go
 
 SELECT rolname, orig_username, login_name, database_name, default_schema_name
 FROM sys.babelfish_authid_user_ext
-WHERE orig_username = 'r1';
+WHERE orig_username = 'ha19876_r1';
 go
 
-ALTER USER r1 WITH NAME = new_r1;
-go
-
-SELECT rolname, orig_username, login_name, database_name, default_schema_name
-FROM sys.babelfish_authid_user_ext
-WHERE orig_username = 'new_r1' or orig_username = 'r1';
-go
-
-ALTER USER r2 WITH DEFAULT_SCHEMA = NULL;
-go
-
-ALTER USER r2 WITH NAME = new_r2;
+ALTER USER ha19876_r1 WITH NAME = ha19876_new_r1;
 go
 
 SELECT rolname, orig_username, login_name, database_name, default_schema_name
 FROM sys.babelfish_authid_user_ext
-WHERE orig_username = 'r2';
+WHERE orig_username = 'ha19876_new_r1' or orig_username = 'ha19876_r1';
 go
 
--- tsql      user=r2      password=abc
+ALTER USER ha19876_r2 WITH DEFAULT_SCHEMA = NULL;
+go
+
+ALTER USER ha19876_r2 WITH NAME = ha19876_new_r2;
+go
+
+SELECT rolname, orig_username, login_name, database_name, default_schema_name
+FROM sys.babelfish_authid_user_ext
+WHERE orig_username = 'ha19876_r2';
+go
+
+-- tsql      user=ha19876_r2      password=abc
 SELECT db_name();
 go
 
@@ -104,7 +104,7 @@ go
 
 SELECT rolname, orig_username, login_name, database_name, default_schema_name
 FROM sys.babelfish_authid_user_ext
-WHERE orig_username = 'r2';
+WHERE orig_username = 'ha19876_r2';
 go
 
 SELECT session_user;
@@ -117,82 +117,82 @@ SELECT user_name(user_id());
 go
 
 -- tsql
-DROP USER r1;
+DROP USER ha19876_r1;
 go
 
 -- psql
 -- Need to terminate active session before cleaning up the login
 SELECT pg_terminate_backend(pid) FROM pg_stat_get_activity(NULL)
-WHERE sys.suser_name(usesysid) = 'r1' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
+WHERE sys.suser_name(usesysid) = 'ha19876_r1' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
 GO
 -- Wait to sync with another session
 SELECT pg_sleep(1);
 GO
 
 -- tsql
-DROP LOGIN r1;
+DROP LOGIN ha19876_r1;
 go
 
-DROP USER r2;
+DROP USER ha19876_r2;
 go
 
-DROP SCHEMA sch2;
+DROP SCHEMA ha19876_sch2;
 go
 
 -- psql
 -- Need to terminate active session before cleaning up the login
 SELECT pg_terminate_backend(pid) FROM pg_stat_get_activity(NULL)
-WHERE sys.suser_name(usesysid) = 'r2' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
+WHERE sys.suser_name(usesysid) = 'ha19876_r2' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
 GO
 -- Wait to sync with another session
 SELECT pg_sleep(1);
 GO
 
 -- tsql
-DROP LOGIN r2;
+DROP LOGIN ha19876_r2;
 go
 
 -- Test initialization
-SELECT COUNT(*) FROM sys.babelfish_authid_login_ext;
+SELECT COUNT(*) FROM sys.babelfish_authid_login_ext WHERE rolname LIKE 'ha19876_r%';
 go
 
-CREATE LOGIN r1 WITH PASSWORD = 'abc';
+CREATE LOGIN ha19876_r1 WITH PASSWORD = 'abc';
 go
 
-SELECT COUNT(*) FROM sys.babelfish_authid_login_ext;
+SELECT COUNT(*) FROM sys.babelfish_authid_login_ext WHERE rolname LIKE 'ha19876_r%';
 go
 
 -- Test initialization with password
-CREATE LOGIN r2 WITH PASSWORD = '123'
+CREATE LOGIN ha19876_r2 WITH PASSWORD = '123'
 go
 
-SELECT COUNT(*) FROM sys.babelfish_authid_login_ext;
+SELECT COUNT(*) FROM sys.babelfish_authid_login_ext WHERE rolname LIKE 'ha19876_r%';
 go
 
 -- Test altering the login ability
-SELECT rolcanlogin FROM pg_catalog.pg_roles WHERE rolname = 'r1';
+SELECT rolcanlogin FROM pg_catalog.pg_roles WHERE rolname = 'ha19876_r1';
 go
-SELECT name, is_disabled FROM sys.server_principals WHERE name = 'r1';
-go
-
-ALTER LOGIN r1 disable;
+SELECT name, is_disabled FROM sys.server_principals WHERE name = 'ha19876_r1';
 go
 
-SELECT rolcanlogin FROM pg_catalog.pg_roles WHERE rolname = 'r1';
-go
-SELECT name, is_disabled FROM sys.server_principals WHERE name = 'r1';
+ALTER LOGIN ha19876_r1 disable;
 go
 
-ALTER LOGIN r1 enable;
+SELECT rolcanlogin FROM pg_catalog.pg_roles WHERE rolname = 'ha19876_r1';
+go
+SELECT name, is_disabled FROM sys.server_principals WHERE name = 'ha19876_r1';
 go
 
-SELECT rolcanlogin FROM pg_catalog.pg_roles WHERE rolname = 'r1';
+ALTER LOGIN ha19876_r1 enable;
 go
-SELECT name, is_disabled FROM sys.server_principals WHERE name = 'r1';
+
+SELECT rolcanlogin FROM pg_catalog.pg_roles WHERE rolname = 'ha19876_r1';
+go
+SELECT name, is_disabled FROM sys.server_principals WHERE name = 'ha19876_r1';
 go
 
 -- Test altering the password
-ALTER LOGIN r2 WITH PASSWORD = '456'
+ALTER LOGIN ha19876_r2 WITH PASSWORD = '456'
 go
 
 -- Test dropping
@@ -200,109 +200,109 @@ go
 -- psql
 -- Need to terminate active session before cleaning up the login
 SELECT pg_terminate_backend(pid) FROM pg_stat_get_activity(NULL)
-WHERE sys.suser_name(usesysid) = 'r1' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
+WHERE sys.suser_name(usesysid) = 'ha19876_r1' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
 GO
 -- Wait to sync with another session
 SELECT pg_sleep(1);
 GO
 
 -- tsql
-DROP LOGIN r1;
+DROP LOGIN ha19876_r1;
 go
 
-SELECT COUNT(*) FROM sys.babelfish_authid_login_ext;
+SELECT COUNT(*) FROM sys.babelfish_authid_login_ext WHERE rolname LIKE 'ha19876_r%';
 go
 
 -- psql
 -- Need to terminate active session before cleaning up the login
 SELECT pg_terminate_backend(pid) FROM pg_stat_get_activity(NULL)
-WHERE sys.suser_name(usesysid) = 'r2' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
+WHERE sys.suser_name(usesysid) = 'ha19876_r2' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
 GO
 -- Wait to sync with another session
 SELECT pg_sleep(1);
 GO
 
 -- tsql
-DROP LOGIN r2;
+DROP LOGIN ha19876_r2;
 go
 
-SELECT COUNT(*) FROM sys.babelfish_authid_login_ext;
+SELECT COUNT(*) FROM sys.babelfish_authid_login_ext WHERE rolname LIKE 'ha19876_r%';
 go
 
 -- Test membership
-CREATE LOGIN r3 WITH PASSWORD = '789';
+CREATE LOGIN ha19876_r3 WITH PASSWORD = '789';
 GO
 
 SELECT COUNT(*) FROM pg_auth_members
 WHERE roleid = (SELECT oid FROM pg_roles WHERE rolname = 'sysadmin')
-AND "member" = (SELECT oid FROM pg_roles WHERE rolname = 'r3');
+AND "member" = (SELECT oid FROM pg_roles WHERE rolname = 'ha19876_r3');
 GO
 
-ALTER SERVER ROLE sysadmin ADD MEMBER r3;
-GO
-
-SELECT COUNT(*) FROM pg_auth_members
-WHERE roleid = (SELECT oid FROM pg_roles WHERE rolname = 'sysadmin')
-AND "member" = (SELECT oid FROM pg_roles WHERE rolname = 'r3');
-GO
-
-ALTER SERVER ROLE sysadmin DROP MEMBER r3;
+ALTER SERVER ROLE sysadmin ADD MEMBER ha19876_r3;
 GO
 
 SELECT COUNT(*) FROM pg_auth_members
 WHERE roleid = (SELECT oid FROM pg_roles WHERE rolname = 'sysadmin')
-AND "member" = (SELECT oid FROM pg_roles WHERE rolname = 'r3');
+AND "member" = (SELECT oid FROM pg_roles WHERE rolname = 'ha19876_r3');
+GO
+
+ALTER SERVER ROLE sysadmin DROP MEMBER ha19876_r3;
+GO
+
+SELECT COUNT(*) FROM pg_auth_members
+WHERE roleid = (SELECT oid FROM pg_roles WHERE rolname = 'sysadmin')
+AND "member" = (SELECT oid FROM pg_roles WHERE rolname = 'ha19876_r3');
 GO
 
 -- psql
 -- Need to terminate active session before cleaning up the login
 SELECT pg_terminate_backend(pid) FROM pg_stat_get_activity(NULL)
-WHERE sys.suser_name(usesysid) = 'r3' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
+WHERE sys.suser_name(usesysid) = 'ha19876_r3' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
 GO
 -- Wait to sync with another session
 SELECT pg_sleep(1);
 GO
 
 -- tsql
-DROP LOGIN r3;
+DROP LOGIN ha19876_r3;
 GO
 
 -- Test error cases
-ALTER SERVER ROLE db_owner ADD MEMBER dummy;
+ALTER SERVER ROLE db_owner ADD MEMBER ha19876_dummy;
 GO
 
-ALTER SERVER ROLE db_owner DROP MEMBER dummy;
+ALTER SERVER ROLE db_owner DROP MEMBER ha19876_dummy;
 GO
 
-CREATE LOGIN err_user WITH PASSWORD = '123';
+CREATE LOGIN ha19876_err_user WITH PASSWORD = '123';
 GO
 
-CREATE USER err_user;
+CREATE USER ha19876_err_user;
 GO
 
--- tsql      user=err_user      password=123
+-- tsql      user=ha19876_err_user      password=123
 -- Should fail, does not have permission to alter sysadmin
-ALTER SERVER ROLE sysadmin ADD MEMBER err_user
+ALTER SERVER ROLE sysadmin ADD MEMBER ha19876_err_user
 GO
 
 -- Shoud fail, does not have permission to create login
-CREATE LOGIN dummy WITH PASSWORD = '123';
+CREATE LOGIN ha19876_dummy WITH PASSWORD = '123';
 GO
 
 -- psql
 -- Need to terminate active session before cleaning up the login
 SELECT pg_terminate_backend(pid) FROM pg_stat_get_activity(NULL)
-WHERE sys.suser_name(usesysid) = 'err_user' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
+WHERE sys.suser_name(usesysid) = 'ha19876_err_user' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
 GO
 -- Wait to sync with another session
 SELECT pg_sleep(1);
 GO
 
 -- tsql
-DROP USER err_user;
+DROP USER ha19876_err_user;
 GO
 
-DROP LOGIN err_user;
+DROP LOGIN ha19876_err_user;
 GO
 
 -- Test User functions
@@ -360,14 +360,15 @@ GO
 SELECT rolname FROM pg_roles WHERE oid = user_id('guest');
 GO
 
-CREATE DATABASE db1;
+CREATE DATABASE ha19876_db1;
 GO
 
-USE db1;
+USE ha19876_db1;
 GO
 
 SELECT rolname, orig_username, login_name, database_name, default_schema_name
 FROM sys.babelfish_authid_user_ext
+WHERE database_name LIKE 'ha19876_%' OR orig_username LIKE 'ha19876_%' OR (database_name IN ('master', 'msdb', 'tempdb') AND orig_username IN ('db_accessadmin', 'db_datareader', 'db_datawriter', 'db_ddladmin', 'db_owner', 'db_securityadmin', 'dbo', 'guest'))
 ORDER BY rolname;
 GO
 
@@ -388,20 +389,20 @@ SELECT user_id('master_dbo');
 GO
 
 -- Test Login functions
-CREATE LOGIN LoGiN1 WITH PASSWORD = '456';
+CREATE LOGIN ha19876_LoGiN1 WITH PASSWORD = '456';
 GO
 
-SELECT name FROM sys.server_principals WHERE principal_id = suser_id('lOgIn1');
+SELECT name FROM sys.server_principals WHERE principal_id = suser_id('ha19876_lOgIn1');
 GO
 
-SELECT name FROM sys.server_principals WHERE principal_id = suser_id('login1    ');
+SELECT name FROM sys.server_principals WHERE principal_id = suser_id('ha19876_login1    ');
 GO
 
-SELECT name FROM sys.server_principals WHERE principal_id = suser_id('LOGIN1');
+SELECT name FROM sys.server_principals WHERE principal_id = suser_id('ha19876_LOGIN1');
 GO
 
 -- Expect NULL
-SELECT suser_id(' login1');
+SELECT suser_id(' ha19876_login1');
 GO
 
 SELECT name FROM sys.server_principals WHERE name = suser_name(suser_id());
@@ -415,10 +416,10 @@ GO
 SELECT suser_id(NULL);
 GO
 
-SELECT name FROM sys.server_principals WHERE name = suser_name(suser_id('login1'));
+SELECT name FROM sys.server_principals WHERE name = suser_name(suser_id('ha19876_login1'));
 GO
 
-SELECT name FROM sys.server_principals WHERE name = suser_name(suser_id('LOGIN1'));
+SELECT name FROM sys.server_principals WHERE name = suser_name(suser_id('ha19876_LOGIN1'));
 GO
 
 SELECT name FROM sys.server_principals WHERE name = suser_name();
@@ -435,25 +436,26 @@ GO
 USE MASTER;
 GO
 
-DROP DATABASE db1;
+DROP DATABASE ha19876_db1;
 GO
 
 SELECT rolname, orig_username, login_name, database_name, default_schema_name
 FROM sys.babelfish_authid_user_ext
+WHERE database_name LIKE 'ha19876_%' OR orig_username LIKE 'ha19876_%' OR (database_name IN ('master', 'msdb', 'tempdb') AND orig_username IN ('db_accessadmin', 'db_datareader', 'db_datawriter', 'db_ddladmin', 'db_owner', 'db_securityadmin', 'dbo', 'guest'))
 ORDER BY rolname;
 GO
 
 -- psql
 -- Need to terminate active session before cleaning up the login
 SELECT pg_terminate_backend(pid) FROM pg_stat_get_activity(NULL)
-WHERE sys.suser_name(usesysid) = 'login1' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
+WHERE sys.suser_name(usesysid) = 'ha19876_login1' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
 GO
 -- Wait to sync with another session
 SELECT pg_sleep(1);
 GO
 
 -- tsql
-DROP LOGIN login1;
+DROP LOGIN ha19876_login1;
 GO
 
 -- tsql
@@ -461,28 +463,30 @@ GO
 USE master;
 GO
 
-CREATE DATABASE db1;
+CREATE DATABASE ha19876_db1;
 GO
 
-CREATE DATABASE db2;
+CREATE DATABASE ha19876_db2;
 GO
 
 SELECT rolname, login_name, orig_username, database_name, default_schema_name
 FROM sys.babelfish_authid_user_ext
+WHERE database_name LIKE 'ha19876_%' OR orig_username LIKE 'ha19876_%' OR (database_name IN ('master', 'msdb', 'tempdb') AND orig_username IN ('db_accessadmin', 'db_datareader', 'db_datawriter', 'db_ddladmin', 'db_owner', 'db_securityadmin', 'dbo', 'guest'))
 ORDER BY rolname;
 GO
 
 SELECT name, default_schema_name
 FROM sys.database_principals
+WHERE name IN ('guest', 'dbo', 'db_accessadmin', 'db_datareader', 'db_datawriter', 'db_ddladmin', 'db_owner', 'db_securityadmin', 'INFORMATION_SCHEMA', 'public', 'sys') OR name LIKE 'ha19876_%'
 ORDER BY default_schema_name DESC, name;
 GO
 
 SELECT rolname, rolcreaterole FROM pg_roles
-WHERE rolname LIKE '%dbo'
+WHERE rolname LIKE '%dbo' AND (rolname LIKE 'ha19876_%' OR rolname IN ('dbo', 'master_dbo', 'msdb_dbo', 'tempdb_dbo'))
 ORDER BY rolname;
 GO
 
-USE db1;
+USE ha19876_db1;
 GO
 
 SELECT name, default_schema_name
@@ -502,7 +506,7 @@ GO
 SELECT rolname FROM pg_roles WHERE oid = user_id('guest');
 GO
 
-USE db2;
+USE ha19876_db2;
 GO
 
 SELECT user_name(user_id('dbo'));
@@ -538,42 +542,44 @@ GO
 SELECT rolname FROM pg_roles WHERE oid = user_id('guest');
 GO
 
-DROP DATABASE db1;
+DROP DATABASE ha19876_db1;
 GO
 
 SELECT rolname, orig_username, login_name, database_name, default_schema_name
 FROM sys.babelfish_authid_user_ext
+WHERE database_name LIKE 'ha19876_%' OR orig_username LIKE 'ha19876_%' OR (database_name IN ('master', 'msdb', 'tempdb') AND orig_username IN ('db_accessadmin', 'db_datareader', 'db_datawriter', 'db_ddladmin', 'db_owner', 'db_securityadmin', 'dbo', 'guest'))
 ORDER BY rolname;
 GO
 
-DROP DATABASE db2;
+DROP DATABASE ha19876_db2;
 GO
 
 SELECT rolname, orig_username, login_name, database_name, default_schema_name
 FROM sys.babelfish_authid_user_ext
+WHERE database_name LIKE 'ha19876_%' OR orig_username LIKE 'ha19876_%' OR (database_name IN ('master', 'msdb', 'tempdb') AND orig_username IN ('db_accessadmin', 'db_datareader', 'db_datawriter', 'db_ddladmin', 'db_owner', 'db_securityadmin', 'dbo', 'guest'))
 ORDER BY rolname;
 GO
 
 -- BABEL-2978 - Prevent login from accessing database without creating DB user after DROP/CREATE login 
-CREATE LOGIN lgn_2978 WITH PASSWORD='123';
+CREATE LOGIN ha19876_lgn_2978 WITH PASSWORD='123';
 GO
 
-CREATE DATABASE db1;
+CREATE DATABASE ha19876_db1;
 GO
 
-USE db1;
+USE ha19876_db1;
 GO
 
-CREATE USER lgn_2978;
+CREATE USER ha19876_lgn_2978;
 GO
 
-CREATE DATABASE db2;
+CREATE DATABASE ha19876_db2;
 GO
 
-USE db2;
+USE ha19876_db2;
 GO
 
-CREATE USER lgn_2978_2 FROM LOGIN lgn_2978;
+CREATE USER ha19876_lgn_2978_2 FROM LOGIN ha19876_lgn_2978;
 GO
 
 USE master;
@@ -581,15 +587,15 @@ GO
 
 SELECT rolname, orig_username, login_name, database_name, default_schema_name
 FROM sys.babelfish_authid_user_ext
-WHERE login_name LIKE 'lgn_2978%'
+WHERE login_name LIKE 'ha19876_lgn_2978%'
 ORDER BY rolname;
 GO
 
 -- Login should be succeded
-java_auth#!#database|-|db1#!#user|-|lgn_2978#!#password|-|123
-java_auth#!#database|-|db2#!#user|-|lgn_2978#!#password|-|123
-java_auth#!#user|-|lgn_2978#!#password|-|123
-java_auth#!#user|-|lgn_2978#!#password|-|123
+java_auth#!#database|-|ha19876_db1#!#user|-|ha19876_lgn_2978#!#password|-|123
+java_auth#!#database|-|ha19876_db2#!#user|-|ha19876_lgn_2978#!#password|-|123
+java_auth#!#user|-|ha19876_lgn_2978#!#password|-|123
+java_auth#!#user|-|ha19876_lgn_2978#!#password|-|123
 
 -- tsql
 USE master;
@@ -601,38 +607,38 @@ SELECT pg_sleep(1);
 GO
 
 -- tsql
-DROP LOGIN lgn_2978;
+DROP LOGIN ha19876_lgn_2978;
 GO
 
--- lgn_2978 login entries should have been invalidated
+-- ha19876_lgn_2978 login entries should have been invalidated
 SELECT rolname, orig_username, login_name, database_name, default_schema_name
 FROM sys.babelfish_authid_user_ext
-WHERE login_name LIKE 'lgn_2978%' OR rolname LIKE '%lgn_2978%'
+WHERE login_name LIKE 'ha19876_lgn_2978%' OR rolname LIKE '%ha19876_lgn_2978%'
 ORDER BY rolname;
 GO
 
 -- tsql
 -- recreate the login with same name
-CREATE LOGIN lgn_2978 WITH PASSWORD='123';
+CREATE LOGIN ha19876_lgn_2978 WITH PASSWORD='123';
 GO
 
--- verify that USER lgn_2978 should have "" as LOGIN since it is dropped
+-- verify that USER ha19876_lgn_2978 should have "" as LOGIN since it is dropped
 SELECT rolname, orig_username, login_name, database_name, default_schema_name
 FROM sys.babelfish_authid_user_ext
-WHERE login_name LIKE 'lgn_2978%'
+WHERE login_name LIKE 'ha19876_lgn_2978%'
 ORDER BY rolname;
 GO
 
 -- It should be failed since there is no relevant login
 
-java_auth#!#database|-|db1#!#user|-|lgn_2978#!#password|-|123
-java_auth#!#database|-|db2#!#user|-|lgn_2978#!#password|-|123
+java_auth#!#database|-|ha19876_db1#!#user|-|ha19876_lgn_2978#!#password|-|123
+java_auth#!#database|-|ha19876_db2#!#user|-|ha19876_lgn_2978#!#password|-|123
 
--- tsql      user=lgn_2978      password=123
-USE db1;
+-- tsql      user=ha19876_lgn_2978      password=123
+USE ha19876_db1;
 GO
 
-USE db2;
+USE ha19876_db2;
 GO
 
 USE master;
@@ -644,7 +650,7 @@ GO
 -- psql
 -- Need to terminate active session before cleaning up the login
 SELECT pg_terminate_backend(pid) FROM pg_stat_get_activity(NULL)
-WHERE sys.suser_name(usesysid) = 'lgn_2978' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
+WHERE sys.suser_name(usesysid) = 'ha19876_lgn_2978' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
 GO
 -- Wait to sync with another session
 SELECT pg_sleep(1);
@@ -654,45 +660,45 @@ GO
 USE master;
 GO
 
-DROP LOGIN lgn_2978;
+DROP LOGIN ha19876_lgn_2978;
 GO
 
-DROP DATABASE db1;
+DROP DATABASE ha19876_db1;
 GO
 
-DROP DATABASE db2;
+DROP DATABASE ha19876_db2;
 GO
 
 -- Prevent dropping active login
-CREATE LOGIN lgn_3232 WITH PASSWORD='123';
+CREATE LOGIN ha19876_lgn_3232 WITH PASSWORD='123';
 GO
 
-CREATE USER lgn_3232; 
+CREATE USER ha19876_lgn_3232; 
 GO
 
 -- Session 1
--- tsql		user=lgn_3232		password=123
--- Logged into Session 1 with lgn_3232 login
+-- tsql		user=ha19876_lgn_3232		password=123
+-- Logged into Session 1 with ha19876_lgn_3232 login
 
--- Session 2 - Try to drop lgn_3232 which is active on Session 1
+-- Session 2 - Try to drop ha19876_lgn_3232 which is active on Session 1
 -- tsql
-DROP LOGIN lgn_3232;
+DROP LOGIN ha19876_lgn_3232;
 GO
 
 -- psql
 -- Need to terminate active session before cleaning up the login
 SELECT pg_terminate_backend(pid) FROM pg_stat_get_activity(NULL)
-WHERE sys.suser_name(usesysid) = 'lgn_3232' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
+WHERE sys.suser_name(usesysid) = 'ha19876_lgn_3232' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
 GO
 -- Wait to sync with another session
 SELECT pg_sleep(1);
 GO
 
 -- tsql
-DROP LOGIN lgn_3232;
+DROP LOGIN ha19876_lgn_3232;
 GO
 
-DROP USER lgn_3232;
+DROP USER ha19876_lgn_3232;
 GO
 
 -- psql
@@ -711,23 +717,23 @@ USE babel_4935_db
 GO
 
 -- Login that is member sysadmin
-CREATE LOGIN babel_4935_sysadmin WITH PASSWORD = '123'
+CREATE LOGIN ha19876_babel_4935_sysadmin WITH PASSWORD = '123'
 GO
 
-ALTER ROLE sysadmin ADD MEMBER babel_4935_sysadmin
+ALTER ROLE sysadmin ADD MEMBER ha19876_babel_4935_sysadmin
 GO
 
 -- Logins that are not a member of sysadmin but have users associated
-CREATE LOGIN babel_4935_no_sysadmin1 WITH PASSWORD = '123'
-CREATE LOGIN babel_4935_no_sysadmin2 WITH PASSWORD = '123'
+CREATE LOGIN ha19876_babel_4935_no_sysadmin1 WITH PASSWORD = '123'
+CREATE LOGIN ha19876_babel_4935_no_sysadmin2 WITH PASSWORD = '123'
 GO
 
-CREATE USER babel_4935_no_sysadmin1
-CREATE USER babel_4935_no_sysadmin2
+CREATE USER ha19876_babel_4935_no_sysadmin1
+CREATE USER ha19876_babel_4935_no_sysadmin2
 GO
 
 -- Login that is not a member of sysadmin and has no user associated
-CREATE LOGIN babel_4935_guest WITH PASSWORD = '123'
+CREATE LOGIN ha19876_babel_4935_guest WITH PASSWORD = '123'
 GO
 
 GRANT CONNECT TO guest
@@ -737,17 +743,17 @@ GO
 SELECT name FROM sys.database_principals ORDER BY name
 GO
 
--- tsql user=babel_4935_sysadmin password=123 database=babel_4935_db
+-- tsql user=ha19876_babel_4935_sysadmin password=123 database=babel_4935_db
 -- login is member of sysadmin so should see all the users
 SELECT name FROM sys.database_principals ORDER BY name
 GO
 
--- tsql user=babel_4935_no_sysadmin1 password=123 database=babel_4935_db
+-- tsql user=ha19876_babel_4935_no_sysadmin1 password=123 database=babel_4935_db
 -- login is not member of sysadmin so should see all the system users and only it's own user
 SELECT name FROM sys.database_principals ORDER BY name
 GO
 
--- tsql user=babel_4935_guest password=123 database=babel_4935_db
+-- tsql user=ha19876_babel_4935_guest password=123 database=babel_4935_db
 -- login is not member of sysadmin and no user associated so should only see system users
 SELECT name FROM sys.database_principals ORDER BY name
 GO
@@ -755,15 +761,15 @@ GO
 -- psql
 -- Need to terminate active session before cleaning up the login
 SELECT pg_terminate_backend(pid) FROM pg_stat_get_activity(NULL)
-WHERE sys.suser_name(usesysid) = 'babel_4935_sysadmin' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
+WHERE sys.suser_name(usesysid) = 'ha19876_babel_4935_sysadmin' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
 GO
 
 SELECT pg_terminate_backend(pid) FROM pg_stat_get_activity(NULL)
-WHERE sys.suser_name(usesysid) = 'babel_4935_no_sysadmin1' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
+WHERE sys.suser_name(usesysid) = 'ha19876_babel_4935_no_sysadmin1' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
 GO
 
 SELECT pg_terminate_backend(pid) FROM pg_stat_get_activity(NULL)
-WHERE sys.suser_name(usesysid) = 'babel_4935_guest' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
+WHERE sys.suser_name(usesysid) = 'ha19876_babel_4935_guest' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
 GO
 
 -- Wait to sync with another session
@@ -777,8 +783,8 @@ GO
 DROP DATABASE babel_4935_db
 GO
 
-DROP LOGIN babel_4935_sysadmin
-DROP LOGIN babel_4935_no_sysadmin1
-DROP LOGIN babel_4935_no_sysadmin2
-DROP LOGIN babel_4935_guest
+DROP LOGIN ha19876_babel_4935_sysadmin
+DROP LOGIN ha19876_babel_4935_no_sysadmin1
+DROP LOGIN ha19876_babel_4935_no_sysadmin2
+DROP LOGIN ha19876_babel_4935_guest
 GO

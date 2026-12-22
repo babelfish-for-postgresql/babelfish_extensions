@@ -1,5 +1,5 @@
 -- tsql
-CREATE LOGIN ownership_restrictions_from_pg_login1 WITH password = '12345678';
+CREATE LOGIN h1290ac_ownership_restrictions_from_pg_login1 WITH password = '12345678';
 GO
 
 CREATE LOGIN ownership_restrictions_from_pg_login2 WITH password = '12345678';
@@ -110,7 +110,7 @@ go
 DROP DATABASE ownership_restrictions_from_pg_login2_db1;
 go
 
-CREATE ROLE ownership_restrictions_from_pg_role1;
+CREATE ROLE h1290ac_ownership_restrictions_from_pg_role1;
 GO
 
 CREATE DATABASE ownership_restrictions_from_pg_db;
@@ -120,15 +120,15 @@ DECLARE @ownership_restrictions_from_pg_test_variable  int = 100;
 GO
 
 -- psql
-CREATE USER ownership_restrictions_from_pg_test_user WITH PASSWORD '12345678' inherit;
+CREATE USER h1290ac_ownership_restrictions_from_pg_test_user WITH PASSWORD '12345678' inherit;
 go
 
--- psql user=ownership_restrictions_from_pg_login1 password=12345678
+-- psql user=h1290ac_ownership_restrictions_from_pg_login1 password=12345678
 -- If tsql login connected through psql Alter ROLE of an bbf created logins for password,
 -- connection limit and valid until should be working fine
 -- and the rest of alter role operations and all alter role operations for bbf created users/roles
 -- should throw an error.
-DROP ROLE master_ownership_restrictions_from_pg_role1;
+DROP ROLE master_h1290ac_ownership_restrictions_from_pg_role1;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -136,7 +136,7 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE master_ownership_restrictions_from_pg_role1 VALID UNTIL 'infinity';
+ALTER ROLE master_h1290ac_ownership_restrictions_from_pg_role1 VALID UNTIL 'infinity';
 GO
 ~~ERROR (Code: 0)~~
 
@@ -144,7 +144,7 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE master_ownership_restrictions_from_pg_role1 rename to master_ownership_restrictions_from_pg_role5;
+ALTER ROLE master_h1290ac_ownership_restrictions_from_pg_role1 rename to master_ownership_restrictions_from_pg_role5;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -152,7 +152,7 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE master_ownership_restrictions_from_pg_role1 with ENCRYPTED password '12345678';
+ALTER ROLE master_h1290ac_ownership_restrictions_from_pg_role1 with ENCRYPTED password '12345678';
 GO
 ~~ERROR (Code: 0)~~
 
@@ -160,7 +160,7 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE master_ownership_restrictions_from_pg_role1 with password '12345678';
+ALTER ROLE master_h1290ac_ownership_restrictions_from_pg_role1 with password '12345678';
 GO
 ~~ERROR (Code: 0)~~
 
@@ -168,7 +168,7 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE master_ownership_restrictions_from_pg_role1 with password NULL;
+ALTER ROLE master_h1290ac_ownership_restrictions_from_pg_role1 with password NULL;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -176,7 +176,7 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE master_ownership_restrictions_from_pg_role1 NOCREATEROLE;
+ALTER ROLE master_h1290ac_ownership_restrictions_from_pg_role1 NOCREATEROLE;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -184,7 +184,7 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE master_ownership_restrictions_from_pg_role1 CREATEROLE;
+ALTER ROLE master_h1290ac_ownership_restrictions_from_pg_role1 CREATEROLE;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -192,7 +192,7 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE master_ownership_restrictions_from_pg_role1 NOCREATEDB;
+ALTER ROLE master_h1290ac_ownership_restrictions_from_pg_role1 NOCREATEDB;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -200,7 +200,7 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE master_ownership_restrictions_from_pg_role1 CREATEDB;
+ALTER ROLE master_h1290ac_ownership_restrictions_from_pg_role1 CREATEDB;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -208,7 +208,7 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE master_ownership_restrictions_from_pg_role1 NOLOGIN;
+ALTER ROLE master_h1290ac_ownership_restrictions_from_pg_role1 NOLOGIN;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -216,7 +216,7 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE master_ownership_restrictions_from_pg_role1 LOGIN;
+ALTER ROLE master_h1290ac_ownership_restrictions_from_pg_role1 LOGIN;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -224,7 +224,7 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE master_ownership_restrictions_from_pg_role1 NOSUPERUSER;
+ALTER ROLE master_h1290ac_ownership_restrictions_from_pg_role1 NOSUPERUSER;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -232,7 +232,7 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE master_ownership_restrictions_from_pg_role1 SUPERUSER;
+ALTER ROLE master_h1290ac_ownership_restrictions_from_pg_role1 SUPERUSER;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -240,7 +240,7 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE master_ownership_restrictions_from_pg_role1 NOINHERIT;
+ALTER ROLE master_h1290ac_ownership_restrictions_from_pg_role1 NOINHERIT;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -248,7 +248,7 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE master_ownership_restrictions_from_pg_role1 INHERIT;
+ALTER ROLE master_h1290ac_ownership_restrictions_from_pg_role1 INHERIT;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -256,7 +256,7 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE master_ownership_restrictions_from_pg_role1 REPLICATION;
+ALTER ROLE master_h1290ac_ownership_restrictions_from_pg_role1 REPLICATION;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -264,7 +264,7 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE master_ownership_restrictions_from_pg_role1 NOREPLICATION;
+ALTER ROLE master_h1290ac_ownership_restrictions_from_pg_role1 NOREPLICATION;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -272,7 +272,7 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE master_ownership_restrictions_from_pg_role1 BYPASSRLS;
+ALTER ROLE master_h1290ac_ownership_restrictions_from_pg_role1 BYPASSRLS;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -280,7 +280,7 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE master_ownership_restrictions_from_pg_role1 NOBYPASSRLS;
+ALTER ROLE master_h1290ac_ownership_restrictions_from_pg_role1 NOBYPASSRLS;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -288,7 +288,7 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE master_ownership_restrictions_from_pg_role1 WITH CONNECTION LIMIT 1;
+ALTER ROLE master_h1290ac_ownership_restrictions_from_pg_role1 WITH CONNECTION LIMIT 1;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -304,7 +304,7 @@ GO
     Server SQLState: 3D000)~~
 
 
-ALTER ROLE master_ownership_restrictions_from_pg_role1 set babelfishpg_tsql.ownership_restrictions_from_pg_test_variable = 101;
+ALTER ROLE master_h1290ac_ownership_restrictions_from_pg_role1 set babelfishpg_tsql.ownership_restrictions_from_pg_test_variable = 101;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -312,7 +312,7 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE master_ownership_restrictions_from_pg_role1 IN DATABASE ownership_restrictions_from_pg_db set babelfishpg_tsql.ownership_restrictions_from_pg_test_variable = 101;
+ALTER ROLE master_h1290ac_ownership_restrictions_from_pg_role1 IN DATABASE ownership_restrictions_from_pg_db set babelfishpg_tsql.ownership_restrictions_from_pg_test_variable = 101;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -344,16 +344,16 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE ownership_restrictions_from_pg_login1 VALID UNTIL 'infinity';
+ALTER ROLE h1290ac_ownership_restrictions_from_pg_login1 VALID UNTIL 'infinity';
 GO
 ~~ERROR (Code: 0)~~
 
 ~~ERROR (Message: ERROR: permission denied to alter role
-  Detail: Only roles with the CREATEROLE attribute and the ADMIN option on role "ownership_restrictions_from_pg_login1" may alter this role.
+  Detail: Only roles with the CREATEROLE attribute and the ADMIN option on role "h1290ac_ownership_restrictions_from_pg_login1" may alter this role.
     Server SQLState: 42501)~~
 
 
-ALTER ROLE ownership_restrictions_from_pg_login1 rename to master_ownership_restrictions_from_pg_role5;
+ALTER ROLE h1290ac_ownership_restrictions_from_pg_login1 rename to master_ownership_restrictions_from_pg_role5;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -361,24 +361,16 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE ownership_restrictions_from_pg_login1 with ENCRYPTED password '12345678';
+ALTER ROLE h1290ac_ownership_restrictions_from_pg_login1 with ENCRYPTED password '12345678';
 GO
 
-ALTER ROLE ownership_restrictions_from_pg_login1 with password NULL;
+ALTER ROLE h1290ac_ownership_restrictions_from_pg_login1 with password NULL;
 GO
 
-ALTER ROLE ownership_restrictions_from_pg_login1 with password '12345678';
+ALTER ROLE h1290ac_ownership_restrictions_from_pg_login1 with password '12345678';
 GO
 
-ALTER ROLE ownership_restrictions_from_pg_login1 NOCREATEROLE;
-GO
-~~ERROR (Code: 0)~~
-
-~~ERROR (Message: ERROR: Babelfish-created logins/users/roles cannot be altered outside of a Babelfish session
-    Server SQLState: 42501)~~
-
-
-ALTER ROLE ownership_restrictions_from_pg_login1 CREATEROLE;
+ALTER ROLE h1290ac_ownership_restrictions_from_pg_login1 NOCREATEROLE;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -386,7 +378,7 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE ownership_restrictions_from_pg_login1 NOCREATEDB;
+ALTER ROLE h1290ac_ownership_restrictions_from_pg_login1 CREATEROLE;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -394,7 +386,7 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE ownership_restrictions_from_pg_login1 CREATEDB;
+ALTER ROLE h1290ac_ownership_restrictions_from_pg_login1 NOCREATEDB;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -402,7 +394,7 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE ownership_restrictions_from_pg_login1 NOLOGIN;
+ALTER ROLE h1290ac_ownership_restrictions_from_pg_login1 CREATEDB;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -410,7 +402,7 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE ownership_restrictions_from_pg_login1 LOGIN;
+ALTER ROLE h1290ac_ownership_restrictions_from_pg_login1 NOLOGIN;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -418,7 +410,7 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE ownership_restrictions_from_pg_login1 NOSUPERUSER;
+ALTER ROLE h1290ac_ownership_restrictions_from_pg_login1 LOGIN;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -426,7 +418,7 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE ownership_restrictions_from_pg_login1 SUPERUSER;
+ALTER ROLE h1290ac_ownership_restrictions_from_pg_login1 NOSUPERUSER;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -434,7 +426,7 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE ownership_restrictions_from_pg_login1 NOINHERIT;
+ALTER ROLE h1290ac_ownership_restrictions_from_pg_login1 SUPERUSER;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -442,7 +434,7 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE ownership_restrictions_from_pg_login1 INHERIT;
+ALTER ROLE h1290ac_ownership_restrictions_from_pg_login1 NOINHERIT;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -450,7 +442,7 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE ownership_restrictions_from_pg_login1 REPLICATION;
+ALTER ROLE h1290ac_ownership_restrictions_from_pg_login1 INHERIT;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -458,7 +450,7 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE ownership_restrictions_from_pg_login1 NOREPLICATION;
+ALTER ROLE h1290ac_ownership_restrictions_from_pg_login1 REPLICATION;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -466,7 +458,7 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE ownership_restrictions_from_pg_login1 BYPASSRLS;
+ALTER ROLE h1290ac_ownership_restrictions_from_pg_login1 NOREPLICATION;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -474,7 +466,7 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE ownership_restrictions_from_pg_login1 NOBYPASSRLS;
+ALTER ROLE h1290ac_ownership_restrictions_from_pg_login1 BYPASSRLS;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -482,17 +474,25 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE ownership_restrictions_from_pg_login1 WITH CONNECTION LIMIT 1;
+ALTER ROLE h1290ac_ownership_restrictions_from_pg_login1 NOBYPASSRLS;
+GO
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: ERROR: Babelfish-created logins/users/roles cannot be altered outside of a Babelfish session
+    Server SQLState: 42501)~~
+
+
+ALTER ROLE h1290ac_ownership_restrictions_from_pg_login1 WITH CONNECTION LIMIT 1;
 GO
 ~~ERROR (Code: 0)~~
 
 ~~ERROR (Message: ERROR: permission denied to alter role
-  Detail: Only roles with the CREATEROLE attribute and the ADMIN option on role "ownership_restrictions_from_pg_login1" may alter this role.
+  Detail: Only roles with the CREATEROLE attribute and the ADMIN option on role "h1290ac_ownership_restrictions_from_pg_login1" may alter this role.
     Server SQLState: 42501)~~
 
 
--- psql user=ownership_restrictions_from_pg_login1 password=12345678
-ALTER ROLE ownership_restrictions_from_pg_login1 set babelfishpg_tsql.ownership_restrictions_from_pg_test_variable = 101;
+-- psql user=h1290ac_ownership_restrictions_from_pg_login1 password=12345678
+ALTER ROLE h1290ac_ownership_restrictions_from_pg_login1 set babelfishpg_tsql.ownership_restrictions_from_pg_test_variable = 101;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -500,7 +500,7 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE ownership_restrictions_from_pg_login1 IN DATABASE ownership_restrictions_from_pg_db set babelfishpg_tsql.ownership_restrictions_from_pg_test_variable = 101;
+ALTER ROLE h1290ac_ownership_restrictions_from_pg_login1 IN DATABASE ownership_restrictions_from_pg_db set babelfishpg_tsql.ownership_restrictions_from_pg_test_variable = 101;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -509,7 +509,7 @@ GO
 
 
 -- If the stmt contains a non-allowed option then altering of role not allowed
-ALTER ROLE master_ownership_restrictions_from_pg_role1 WITH NOCREATEDB CONNECTION LIMIT 1  password '12345678';
+ALTER ROLE master_h1290ac_ownership_restrictions_from_pg_role1 WITH NOCREATEDB CONNECTION LIMIT 1  password '12345678';
 GO
 ~~ERROR (Code: 0)~~
 
@@ -517,7 +517,7 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE ownership_restrictions_from_pg_login1 WITH NOCREATEDB CONNECTION LIMIT 1  password '12345678';
+ALTER ROLE h1290ac_ownership_restrictions_from_pg_login1 WITH NOCREATEDB CONNECTION LIMIT 1  password '12345678';
 GO
 ~~ERROR (Code: 0)~~
 
@@ -525,12 +525,12 @@ GO
     Server SQLState: 42501)~~
 
 
--- psql user=ownership_restrictions_from_pg_test_user password=12345678
+-- psql user=h1290ac_ownership_restrictions_from_pg_test_user password=12345678
 -- For plain psql user Alter ROLE of an bbf created logins for password,
 -- connection limit and valid until should be working fine
 -- and the rest of alter role operations and all alter role operations for bbf created users/roles
 -- should throw an error.
-DROP ROLE master_ownership_restrictions_from_pg_role1;
+DROP ROLE master_h1290ac_ownership_restrictions_from_pg_role1;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -538,7 +538,7 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE master_ownership_restrictions_from_pg_role1 VALID UNTIL 'infinity';
+ALTER ROLE master_h1290ac_ownership_restrictions_from_pg_role1 VALID UNTIL 'infinity';
 GO
 ~~ERROR (Code: 0)~~
 
@@ -546,7 +546,7 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE master_ownership_restrictions_from_pg_role1 rename to master_ownership_restrictions_from_pg_role5;
+ALTER ROLE master_h1290ac_ownership_restrictions_from_pg_role1 rename to master_ownership_restrictions_from_pg_role5;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -554,7 +554,7 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE master_ownership_restrictions_from_pg_role1 with ENCRYPTED password '12345678';
+ALTER ROLE master_h1290ac_ownership_restrictions_from_pg_role1 with ENCRYPTED password '12345678';
 GO
 ~~ERROR (Code: 0)~~
 
@@ -562,7 +562,7 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE master_ownership_restrictions_from_pg_role1 with password '12345678';
+ALTER ROLE master_h1290ac_ownership_restrictions_from_pg_role1 with password '12345678';
 GO
 ~~ERROR (Code: 0)~~
 
@@ -570,7 +570,7 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE master_ownership_restrictions_from_pg_role1 with password NULL;
+ALTER ROLE master_h1290ac_ownership_restrictions_from_pg_role1 with password NULL;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -578,7 +578,7 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE master_ownership_restrictions_from_pg_role1 NOCREATEROLE;
+ALTER ROLE master_h1290ac_ownership_restrictions_from_pg_role1 NOCREATEROLE;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -586,7 +586,7 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE master_ownership_restrictions_from_pg_role1 CREATEROLE;
+ALTER ROLE master_h1290ac_ownership_restrictions_from_pg_role1 CREATEROLE;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -594,7 +594,7 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE master_ownership_restrictions_from_pg_role1 NOCREATEDB;
+ALTER ROLE master_h1290ac_ownership_restrictions_from_pg_role1 NOCREATEDB;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -602,7 +602,7 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE master_ownership_restrictions_from_pg_role1 CREATEDB;
+ALTER ROLE master_h1290ac_ownership_restrictions_from_pg_role1 CREATEDB;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -610,7 +610,7 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE master_ownership_restrictions_from_pg_role1 NOLOGIN;
+ALTER ROLE master_h1290ac_ownership_restrictions_from_pg_role1 NOLOGIN;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -618,7 +618,7 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE master_ownership_restrictions_from_pg_role1 LOGIN;
+ALTER ROLE master_h1290ac_ownership_restrictions_from_pg_role1 LOGIN;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -626,7 +626,7 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE master_ownership_restrictions_from_pg_role1 NOSUPERUSER;
+ALTER ROLE master_h1290ac_ownership_restrictions_from_pg_role1 NOSUPERUSER;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -634,7 +634,7 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE master_ownership_restrictions_from_pg_role1 SUPERUSER;
+ALTER ROLE master_h1290ac_ownership_restrictions_from_pg_role1 SUPERUSER;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -642,7 +642,7 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE master_ownership_restrictions_from_pg_role1 NOINHERIT;
+ALTER ROLE master_h1290ac_ownership_restrictions_from_pg_role1 NOINHERIT;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -650,7 +650,7 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE master_ownership_restrictions_from_pg_role1 INHERIT;
+ALTER ROLE master_h1290ac_ownership_restrictions_from_pg_role1 INHERIT;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -658,7 +658,7 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE master_ownership_restrictions_from_pg_role1 REPLICATION;
+ALTER ROLE master_h1290ac_ownership_restrictions_from_pg_role1 REPLICATION;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -666,7 +666,7 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE master_ownership_restrictions_from_pg_role1 NOREPLICATION;
+ALTER ROLE master_h1290ac_ownership_restrictions_from_pg_role1 NOREPLICATION;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -674,7 +674,7 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE master_ownership_restrictions_from_pg_role1 BYPASSRLS;
+ALTER ROLE master_h1290ac_ownership_restrictions_from_pg_role1 BYPASSRLS;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -682,7 +682,7 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE master_ownership_restrictions_from_pg_role1 NOBYPASSRLS;
+ALTER ROLE master_h1290ac_ownership_restrictions_from_pg_role1 NOBYPASSRLS;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -690,7 +690,7 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE master_ownership_restrictions_from_pg_role1 WITH CONNECTION LIMIT 1;
+ALTER ROLE master_h1290ac_ownership_restrictions_from_pg_role1 WITH CONNECTION LIMIT 1;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -706,7 +706,7 @@ GO
     Server SQLState: 3D000)~~
 
 
-ALTER ROLE master_ownership_restrictions_from_pg_role1 set babelfishpg_tsql.ownership_restrictions_from_pg_test_variable = 101;
+ALTER ROLE master_h1290ac_ownership_restrictions_from_pg_role1 set babelfishpg_tsql.ownership_restrictions_from_pg_test_variable = 101;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -714,7 +714,7 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE master_ownership_restrictions_from_pg_role1 IN DATABASE ownership_restrictions_from_pg_db set babelfishpg_tsql.ownership_restrictions_from_pg_test_variable = 101;
+ALTER ROLE master_h1290ac_ownership_restrictions_from_pg_role1 IN DATABASE ownership_restrictions_from_pg_db set babelfishpg_tsql.ownership_restrictions_from_pg_test_variable = 101;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -746,16 +746,16 @@ GO
     Server SQLState: 3D000)~~
 
 
-ALTER ROLE ownership_restrictions_from_pg_login1 VALID UNTIL 'infinity';
+ALTER ROLE h1290ac_ownership_restrictions_from_pg_login1 VALID UNTIL 'infinity';
 GO
 ~~ERROR (Code: 0)~~
 
 ~~ERROR (Message: ERROR: permission denied to alter role
-  Detail: Only roles with the CREATEROLE attribute and the ADMIN option on role "ownership_restrictions_from_pg_login1" may alter this role.
+  Detail: Only roles with the CREATEROLE attribute and the ADMIN option on role "h1290ac_ownership_restrictions_from_pg_login1" may alter this role.
     Server SQLState: 42501)~~
 
 
-ALTER ROLE ownership_restrictions_from_pg_login1 rename to master_ownership_restrictions_from_pg_role5;
+ALTER ROLE h1290ac_ownership_restrictions_from_pg_login1 rename to master_ownership_restrictions_from_pg_role5;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -763,16 +763,7 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE ownership_restrictions_from_pg_login1 with ENCRYPTED password '12345678';
-GO
-~~ERROR (Code: 0)~~
-
-~~ERROR (Message: ERROR: permission denied to alter role
-  Detail: To change another role's password, the current user must have the CREATEROLE attribute and the ADMIN option on the role.
-    Server SQLState: 42501)~~
-
-
-ALTER ROLE ownership_restrictions_from_pg_login1 with password NULL;
+ALTER ROLE h1290ac_ownership_restrictions_from_pg_login1 with ENCRYPTED password '12345678';
 GO
 ~~ERROR (Code: 0)~~
 
@@ -781,7 +772,7 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE ownership_restrictions_from_pg_login1 with password '12345678';
+ALTER ROLE h1290ac_ownership_restrictions_from_pg_login1 with password NULL;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -790,128 +781,16 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE ownership_restrictions_from_pg_login1 NOCREATEROLE;
-GO
-~~ERROR (Code: 0)~~
-
-~~ERROR (Message: ERROR: Babelfish-created logins/users/roles cannot be altered outside of a Babelfish session
-    Server SQLState: 42501)~~
-
-
-ALTER ROLE ownership_restrictions_from_pg_login1 CREATEROLE;
-GO
-~~ERROR (Code: 0)~~
-
-~~ERROR (Message: ERROR: Babelfish-created logins/users/roles cannot be altered outside of a Babelfish session
-    Server SQLState: 42501)~~
-
-
-ALTER ROLE ownership_restrictions_from_pg_login1 NOCREATEDB;
-GO
-~~ERROR (Code: 0)~~
-
-~~ERROR (Message: ERROR: Babelfish-created logins/users/roles cannot be altered outside of a Babelfish session
-    Server SQLState: 42501)~~
-
-
-ALTER ROLE ownership_restrictions_from_pg_login1 CREATEDB;
-GO
-~~ERROR (Code: 0)~~
-
-~~ERROR (Message: ERROR: Babelfish-created logins/users/roles cannot be altered outside of a Babelfish session
-    Server SQLState: 42501)~~
-
-
-ALTER ROLE ownership_restrictions_from_pg_login1 NOLOGIN;
-GO
-~~ERROR (Code: 0)~~
-
-~~ERROR (Message: ERROR: Babelfish-created logins/users/roles cannot be altered outside of a Babelfish session
-    Server SQLState: 42501)~~
-
-
-ALTER ROLE ownership_restrictions_from_pg_login1 LOGIN;
-GO
-~~ERROR (Code: 0)~~
-
-~~ERROR (Message: ERROR: Babelfish-created logins/users/roles cannot be altered outside of a Babelfish session
-    Server SQLState: 42501)~~
-
-
-ALTER ROLE ownership_restrictions_from_pg_login1 NOSUPERUSER;
-GO
-~~ERROR (Code: 0)~~
-
-~~ERROR (Message: ERROR: Babelfish-created logins/users/roles cannot be altered outside of a Babelfish session
-    Server SQLState: 42501)~~
-
-
-ALTER ROLE ownership_restrictions_from_pg_login1 SUPERUSER;
-GO
-~~ERROR (Code: 0)~~
-
-~~ERROR (Message: ERROR: Babelfish-created logins/users/roles cannot be altered outside of a Babelfish session
-    Server SQLState: 42501)~~
-
-
-ALTER ROLE ownership_restrictions_from_pg_login1 NOINHERIT;
-GO
-~~ERROR (Code: 0)~~
-
-~~ERROR (Message: ERROR: Babelfish-created logins/users/roles cannot be altered outside of a Babelfish session
-    Server SQLState: 42501)~~
-
-
-ALTER ROLE ownership_restrictions_from_pg_login1 INHERIT;
-GO
-~~ERROR (Code: 0)~~
-
-~~ERROR (Message: ERROR: Babelfish-created logins/users/roles cannot be altered outside of a Babelfish session
-    Server SQLState: 42501)~~
-
-
-ALTER ROLE ownership_restrictions_from_pg_login1 REPLICATION;
-GO
-~~ERROR (Code: 0)~~
-
-~~ERROR (Message: ERROR: Babelfish-created logins/users/roles cannot be altered outside of a Babelfish session
-    Server SQLState: 42501)~~
-
-
-ALTER ROLE ownership_restrictions_from_pg_login1 NOREPLICATION;
-GO
-~~ERROR (Code: 0)~~
-
-~~ERROR (Message: ERROR: Babelfish-created logins/users/roles cannot be altered outside of a Babelfish session
-    Server SQLState: 42501)~~
-
-
-ALTER ROLE ownership_restrictions_from_pg_login1 BYPASSRLS;
-GO
-~~ERROR (Code: 0)~~
-
-~~ERROR (Message: ERROR: Babelfish-created logins/users/roles cannot be altered outside of a Babelfish session
-    Server SQLState: 42501)~~
-
-
-ALTER ROLE ownership_restrictions_from_pg_login1 NOBYPASSRLS;
-GO
-~~ERROR (Code: 0)~~
-
-~~ERROR (Message: ERROR: Babelfish-created logins/users/roles cannot be altered outside of a Babelfish session
-    Server SQLState: 42501)~~
-
-
-ALTER ROLE ownership_restrictions_from_pg_login1 WITH CONNECTION LIMIT 1;
+ALTER ROLE h1290ac_ownership_restrictions_from_pg_login1 with password '12345678';
 GO
 ~~ERROR (Code: 0)~~
 
 ~~ERROR (Message: ERROR: permission denied to alter role
-  Detail: Only roles with the CREATEROLE attribute and the ADMIN option on role "ownership_restrictions_from_pg_login1" may alter this role.
+  Detail: To change another role's password, the current user must have the CREATEROLE attribute and the ADMIN option on the role.
     Server SQLState: 42501)~~
 
 
-ALTER ROLE ownership_restrictions_from_pg_login1 set babelfishpg_tsql.ownership_restrictions_from_pg_test_variable = 101;
+ALTER ROLE h1290ac_ownership_restrictions_from_pg_login1 NOCREATEROLE;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -919,7 +798,128 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE ownership_restrictions_from_pg_login1 IN DATABASE ownership_restrictions_from_pg_db set babelfishpg_tsql.ownership_restrictions_from_pg_test_variable = 101;
+ALTER ROLE h1290ac_ownership_restrictions_from_pg_login1 CREATEROLE;
+GO
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: ERROR: Babelfish-created logins/users/roles cannot be altered outside of a Babelfish session
+    Server SQLState: 42501)~~
+
+
+ALTER ROLE h1290ac_ownership_restrictions_from_pg_login1 NOCREATEDB;
+GO
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: ERROR: Babelfish-created logins/users/roles cannot be altered outside of a Babelfish session
+    Server SQLState: 42501)~~
+
+
+ALTER ROLE h1290ac_ownership_restrictions_from_pg_login1 CREATEDB;
+GO
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: ERROR: Babelfish-created logins/users/roles cannot be altered outside of a Babelfish session
+    Server SQLState: 42501)~~
+
+
+ALTER ROLE h1290ac_ownership_restrictions_from_pg_login1 NOLOGIN;
+GO
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: ERROR: Babelfish-created logins/users/roles cannot be altered outside of a Babelfish session
+    Server SQLState: 42501)~~
+
+
+ALTER ROLE h1290ac_ownership_restrictions_from_pg_login1 LOGIN;
+GO
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: ERROR: Babelfish-created logins/users/roles cannot be altered outside of a Babelfish session
+    Server SQLState: 42501)~~
+
+
+ALTER ROLE h1290ac_ownership_restrictions_from_pg_login1 NOSUPERUSER;
+GO
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: ERROR: Babelfish-created logins/users/roles cannot be altered outside of a Babelfish session
+    Server SQLState: 42501)~~
+
+
+ALTER ROLE h1290ac_ownership_restrictions_from_pg_login1 SUPERUSER;
+GO
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: ERROR: Babelfish-created logins/users/roles cannot be altered outside of a Babelfish session
+    Server SQLState: 42501)~~
+
+
+ALTER ROLE h1290ac_ownership_restrictions_from_pg_login1 NOINHERIT;
+GO
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: ERROR: Babelfish-created logins/users/roles cannot be altered outside of a Babelfish session
+    Server SQLState: 42501)~~
+
+
+ALTER ROLE h1290ac_ownership_restrictions_from_pg_login1 INHERIT;
+GO
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: ERROR: Babelfish-created logins/users/roles cannot be altered outside of a Babelfish session
+    Server SQLState: 42501)~~
+
+
+ALTER ROLE h1290ac_ownership_restrictions_from_pg_login1 REPLICATION;
+GO
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: ERROR: Babelfish-created logins/users/roles cannot be altered outside of a Babelfish session
+    Server SQLState: 42501)~~
+
+
+ALTER ROLE h1290ac_ownership_restrictions_from_pg_login1 NOREPLICATION;
+GO
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: ERROR: Babelfish-created logins/users/roles cannot be altered outside of a Babelfish session
+    Server SQLState: 42501)~~
+
+
+ALTER ROLE h1290ac_ownership_restrictions_from_pg_login1 BYPASSRLS;
+GO
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: ERROR: Babelfish-created logins/users/roles cannot be altered outside of a Babelfish session
+    Server SQLState: 42501)~~
+
+
+ALTER ROLE h1290ac_ownership_restrictions_from_pg_login1 NOBYPASSRLS;
+GO
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: ERROR: Babelfish-created logins/users/roles cannot be altered outside of a Babelfish session
+    Server SQLState: 42501)~~
+
+
+ALTER ROLE h1290ac_ownership_restrictions_from_pg_login1 WITH CONNECTION LIMIT 1;
+GO
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: ERROR: permission denied to alter role
+  Detail: Only roles with the CREATEROLE attribute and the ADMIN option on role "h1290ac_ownership_restrictions_from_pg_login1" may alter this role.
+    Server SQLState: 42501)~~
+
+
+ALTER ROLE h1290ac_ownership_restrictions_from_pg_login1 set babelfishpg_tsql.ownership_restrictions_from_pg_test_variable = 101;
+GO
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: ERROR: Babelfish-created logins/users/roles cannot be altered outside of a Babelfish session
+    Server SQLState: 42501)~~
+
+
+ALTER ROLE h1290ac_ownership_restrictions_from_pg_login1 IN DATABASE ownership_restrictions_from_pg_db set babelfishpg_tsql.ownership_restrictions_from_pg_test_variable = 101;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -928,7 +928,7 @@ GO
 
 
 -- If the stmt contains a non-allowed option then altering of role not allowed
-ALTER ROLE master_ownership_restrictions_from_pg_role1 WITH NOCREATEDB CONNECTION LIMIT 1  password '12345678';
+ALTER ROLE master_h1290ac_ownership_restrictions_from_pg_role1 WITH NOCREATEDB CONNECTION LIMIT 1  password '12345678';
 GO
 ~~ERROR (Code: 0)~~
 
@@ -936,7 +936,7 @@ GO
     Server SQLState: 42501)~~
 
 
-ALTER ROLE ownership_restrictions_from_pg_login1 WITH NOCREATEDB CONNECTION LIMIT 1  password '12345678';
+ALTER ROLE h1290ac_ownership_restrictions_from_pg_login1 WITH NOCREATEDB CONNECTION LIMIT 1  password '12345678';
 GO
 ~~ERROR (Code: 0)~~
 
@@ -945,12 +945,12 @@ GO
 
 
 -- psql
-DROP USER ownership_restrictions_from_pg_test_user;
+DROP USER h1290ac_ownership_restrictions_from_pg_test_user;
 GO
 
 -- Need to terminate active session before cleaning up the login
 SELECT pg_terminate_backend(pid) FROM pg_stat_get_activity(NULL) 
-WHERE sys.suser_name(usesysid) = 'ownership_restrictions_from_pg_login1' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
+WHERE sys.suser_name(usesysid) = 'h1290ac_ownership_restrictions_from_pg_login1' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
 GO
 ~~START~~
 bool
@@ -969,7 +969,7 @@ t
 
 -- tsql
 DROP DATABASE ownership_restrictions_from_pg_db;
-DROP ROLE ownership_restrictions_from_pg_role1;
-DROP LOGIN ownership_restrictions_from_pg_login1;
+DROP ROLE h1290ac_ownership_restrictions_from_pg_role1;
+DROP LOGIN h1290ac_ownership_restrictions_from_pg_login1;
 DROP LOGIN ownership_restrictions_from_pg_login2;
 GO

@@ -1,8 +1,8 @@
-DROP VIEW enr_view;
+DROP VIEW h933964_enr_view;
 GO
 
-DROP PROCEDURE test_nested_rollback_in_proc
+DROP PROCEDURE h933964_test_nested_rollback_in_proc
 GO
 
-DROP PROCEDURE implicit_rollback_in_proc
+DROP PROCEDURE h933964_implicit_rollback_in_proc
 GO

@@ -1,9 +1,9 @@
 -- tsql
 
-create table tab1(id1 int)
+create table h946954_tab1(id1 int)
 go
 
-create trigger trig1 on tab1
+create trigger h946954_trig1 on h946954_tab1
 for update
 as begin
   return;
@@ -24,36 +24,36 @@ end;'
   language 'plpgsql' volatile
 go
 
-create trigger trig2 before update
+create trigger h946954_trig2 before update
   on tab2 for each row
   execute procedure func2();
 go
 
-comment on trigger trig1 on master_dbo.tab1 is 'hello1'
+comment on trigger h946954_trig1 on master_dbo.h946954_tab1 is 'hello1'
 go
-comment on trigger trig2 on tab2 is 'hello2'
+comment on trigger h946954_trig2 on tab2 is 'hello2'
 go
 
 select description 
 from pg_description 
 join pg_trigger
 on pg_description.objoid = pg_trigger.oid 
-where tgname = 'trig1'
-or tgname = 'trig2'
+where tgname = 'h946954_trig1'
+or tgname = 'h946954_trig2'
 go
 
 
 -- tsql
 
-drop trigger trig1
+drop trigger h946954_trig1
 go
-drop table tab1
+drop table h946954_tab1
 go
 
 
 -- psql
 
-drop trigger trig2 on tab2
+drop trigger h946954_trig2 on tab2
 go
 drop function func2
 go

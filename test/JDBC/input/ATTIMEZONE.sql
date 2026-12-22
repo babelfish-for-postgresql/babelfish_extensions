@@ -61,15 +61,15 @@ GO
 Select convert(datetime2,'2002-01-01 02:01:00.000 +00:00') aT   TiMe   ZoNE 'Eastern Standard Time'
 GO
 
-DROP TABLE IF EXISTS test
-Create table test( a datetime)
-insert into test(a) values(cast('1999-02-16' as datetime))
+DROP TABLE IF EXISTS hefa0e8_test
+Create table hefa0e8_test( a datetime)
+insert into hefa0e8_test(a) values(cast('1999-02-16' as datetime))
 GO
 DECLARE @testzone nvarchar(128) = 'Central European Standard Time';
-Select a AT TIME ZONE @testzone from test
+Select a AT TIME ZONE @testzone from hefa0e8_test
 GO
 
-DROP TABLE IF EXISTS test
+DROP TABLE IF EXISTS hefa0e8_test
 GO
 
 Select convert(smalldatetime,'2022-10-29 20:01:24.426') AT TIME ZONE 'Eastern Standard Time'

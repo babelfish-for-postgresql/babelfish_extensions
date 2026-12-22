@@ -1,7 +1,7 @@
 -- Global setup for tests
-CREATE DATABASE db1
+CREATE DATABASE h2e72ab_db1
 GO
-USE db1
+USE h2e72ab_db1
 GO
 
 -- Test to see if the underlying OBJECTPROPERTY function call is working
@@ -111,13 +111,13 @@ GO
 -- Global cleanup for tests
 USE master
 GO
-DROP DATABASE db1
+DROP DATABASE h2e72ab_db1
 GO
 
 -- Global setup for tests
-CREATE DATABASE db1 COLLATE BBF_Unicode_CP1_CI_AI
+CREATE DATABASE h2e72ab_db1 COLLATE BBF_Unicode_CP1_CI_AI
 GO
-USE db1
+USE h2e72ab_db1
 GO
 
 -- Test to see if the underlying OBJECTPROPERTY function call is working
@@ -227,5 +227,5 @@ GO
 -- Global cleanup for tests
 USE master
 GO
-DROP DATABASE db1
+DROP DATABASE h2e72ab_db1
 GO

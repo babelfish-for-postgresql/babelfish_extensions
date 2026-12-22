@@ -1,6 +1,6 @@
 SET xact_abort ON
 
-CREATE VIEW enr_view AS
+CREATE VIEW h6da299_enr_view AS
     SELECT
         CASE
             WHEN relname LIKE '#pg_toast%' AND relname LIKE '%index%' THEN '#pg_toast_#oid_masked#_index'
@@ -39,7 +39,7 @@ GO
 
 
 
-CREATE PROCEDURE implicit_rollback_in_proc AS 
+CREATE PROCEDURE h6da299_implicit_rollback_in_proc AS 
 BEGIN
     CREATE TABLE #t1(a int)
     ALTER TABLE #t1 ADD b varchar(50)
@@ -175,7 +175,7 @@ END
 GO
 
 -- Cross Query Env Tests (BABEL-6268)
-CREATE PROC p_drop AS DROP TABLE #test
+CREATE PROC h6da299_p_drop AS DROP TABLE #test
 GO
 
 CREATE PROC p_drop_multi AS 
@@ -184,10 +184,10 @@ BEGIN
 END 
 GO
 
-CREATE PROC p_inner AS DROP TABLE #nested_test
+CREATE PROC h6da299_p_inner AS DROP TABLE #nested_test
 GO
 
-CREATE PROC p_outer AS EXEC p_inner
+CREATE PROC h6da299_p_outer AS EXEC h6da299_p_inner
 GO
 
 CREATE PROC p_trans_drop AS 
@@ -591,7 +591,7 @@ GO
 -------------------------------
 BEGIN TRAN
 CREATE TABLE #temp_table_rollback_t1(a int identity primary key, b int)
-select * from enr_view
+select * from h6da299_enr_view
 ROLLBACK
 GO
 ~~START~~
@@ -603,7 +603,7 @@ text
 
 
 -- Should be empty
-select * from enr_view
+select * from h6da299_enr_view
 GO
 ~~START~~
 text
@@ -702,7 +702,7 @@ ROLLBACK
 go
 
 -- Should still exist
-select * from enr_view
+select * from h6da299_enr_view
 GO
 ~~START~~
 text
@@ -774,7 +774,7 @@ ROLLBACK
 GO
 
 -- Tables are still visible and usable
-select * from enr_view
+select * from h6da299_enr_view
 GO
 ~~START~~
 text
@@ -826,7 +826,7 @@ BEGIN TRAN
     ROLLBACK
 GO
 
-SELECT * FROM enr_view
+SELECT * FROM h6da299_enr_view
 go
 ~~START~~
 text
@@ -972,7 +972,7 @@ DROP TABLE #temp_table_rollback_t2
 COMMIT
 GO
 
-SELECT * FROM enr_view;
+SELECT * FROM h6da299_enr_view;
 GO
 ~~START~~
 text
@@ -1131,7 +1131,7 @@ int#!#varchar#!#int#!#int
 ~~END~~
 
 
-SELECT * FROM enr_view
+SELECT * FROM h6da299_enr_view
 GO
 ~~START~~
 text
@@ -1267,7 +1267,7 @@ int#!#varchar#!#int#!#int
 DROP TABLE #temp_table_rollback_t5
 GO
 
-SELECT * FROM enr_view
+SELECT * FROM h6da299_enr_view
 GO
 ~~START~~
 text
@@ -1388,8 +1388,8 @@ int
 
 BEGIN TRANSACTION
     CREATE TABLE #outer_tab1(a int)
-    SELECT * FROM enr_view
-    exec implicit_rollback_in_proc
+    SELECT * FROM h6da299_enr_view
+    exec h6da299_implicit_rollback_in_proc
     select * from #outer_tab1
 ROLLBACK
 GO
@@ -1520,7 +1520,7 @@ GO
 
 -- Everything should be rolled back due to error
 -- Nothing from the proc should be here either
-SELECT * FROM enr_view
+SELECT * FROM h6da299_enr_view
 GO
 ~~START~~
 text
@@ -1538,7 +1538,7 @@ BEGIN TRAN
 ROLLBACK
 GO
 
-SELECT * FROM enr_view
+SELECT * FROM h6da299_enr_view
 GO
 ~~START~~
 text
@@ -1547,27 +1547,27 @@ text
 
 -- Mixed insert rollback
 DECLARE @tv TABLE (a1 int)
-CREATE TABLE perm_table(a2 int)
+CREATE TABLE h6da299_perm_table(a2 int)
 CREATE TABLE #temp_table(a3 int)
 CREATE TABLE #temp_table_nonenr(a3 temp_table_type)
 BEGIN TRAN
     INSERT INTO @tv VALUES (1)
-    INSERT INTO perm_table VALUES(2)
+    INSERT INTO h6da299_perm_table VALUES(2)
     INSERT INTO #temp_table VALUES(3)
     INSERT INTO #temp_table_nonenr VALUES (4)
     SELECT * FROM @tv
-    SELECT * FROM perm_table
+    SELECT * FROM h6da299_perm_table
     SELECT * FROM #temp_table
     SELECT * FROM #temp_table_nonenr
 ROLLBACK
 -- Unaffected by rollback
 SELECT * FROM @tv
 -- Correctly rolled back
-SELECT * FROM perm_table
+SELECT * FROM h6da299_perm_table
 -- Correctly rolled back
 SELECT * FROM #temp_table
 SELECT * FROM #temp_table_nonenr
-SELECT * FROM enr_view
+SELECT * FROM h6da299_enr_view
 GO
 ~~ROW COUNT: 1~~
 
@@ -1621,10 +1621,10 @@ text
 ~~END~~
 
 
-SELECT * FROM enr_view
+SELECT * FROM h6da299_enr_view
 DROP TABLE #temp_table
 DROP TABLE #temp_table_nonenr
-DROP TABLE perm_table
+DROP TABLE h6da299_perm_table
 GO
 ~~START~~
 text
@@ -1634,17 +1634,17 @@ text
 
 -- Mixed drop rollback
 CREATE TABLE #temp_table(a int)
-CREATE TABLE perm_table(a int)
+CREATE TABLE h6da299_perm_table(a int)
 CREATE TABLE #temp_table_nonenr(a3 temp_table_type)
 GO
 
 BEGIN TRAN
     DECLARE @tv TABLE(a int)
-    SELECT * FROM enr_view
+    SELECT * FROM h6da299_enr_view
     DROP TABLE #temp_table
-    DROP TABLE perm_table
+    DROP TABLE h6da299_perm_table
     DROP TABLE #temp_table_nonenr
-    SELECT * FROM enr_view
+    SELECT * FROM h6da299_enr_view
 ROLLBACK
 GO
 ~~START~~
@@ -1659,7 +1659,7 @@ text
 ~~END~~
 
 
-SELECT * FROM enr_view
+SELECT * FROM h6da299_enr_view
 GO
 ~~START~~
 text
@@ -1668,7 +1668,7 @@ text
 
 
 DROP TABLE #temp_table
-DROP TABLE perm_table
+DROP TABLE h6da299_perm_table
 DROP TABLE #temp_table_nonenr
 GO
 
@@ -1830,7 +1830,7 @@ CREATE TABLE #t1(a int)
 CREATE TABLE #t2(a int)
 INSERT INTO #t1 VALUES (1)
 ROLLBACK
-SELECT * FROM enr_view
+SELECT * FROM h6da299_enr_view
 GO
 ~~ROW COUNT: 1~~
 
@@ -3588,7 +3588,7 @@ int#!#varchar#!#int
 ~~END~~
 
 
-SELECT * FROM enr_view ORDER BY relname
+SELECT * FROM h6da299_enr_view ORDER BY relname
 GO
 ~~START~~
 text
@@ -3617,7 +3617,7 @@ int#!#varchar#!#int
 DROP TABLE #t_alter_idx
 GO
 
-SELECT * FROM enr_view ORDER BY relname
+SELECT * FROM h6da299_enr_view ORDER BY relname
 GO
 ~~START~~
 text
@@ -3663,7 +3663,7 @@ int#!#varchar
 ~~END~~
 
 
-SELECT * FROM enr_view ORDER BY relname
+SELECT * FROM h6da299_enr_view ORDER BY relname
 GO
 ~~START~~
 text
@@ -3735,7 +3735,7 @@ int#!#int#!#int#!#varchar
 ~~END~~
 
 
-SELECT * FROM enr_view ORDER BY relname
+SELECT * FROM h6da299_enr_view ORDER BY relname
 GO
 ~~START~~
 text
@@ -3817,7 +3817,7 @@ int#!#varchar
 ~~END~~
 
 
-SELECT * FROM enr_view ORDER BY relname
+SELECT * FROM h6da299_enr_view ORDER BY relname
 GO
 ~~START~~
 text
@@ -3889,7 +3889,7 @@ int#!#int#!#int
 ~~END~~
 
 
-SELECT * FROM enr_view ORDER BY relname
+SELECT * FROM h6da299_enr_view ORDER BY relname
 GO
 ~~START~~
 text
@@ -3980,7 +3980,7 @@ int#!#int#!#int#!#int
 ~~END~~
 
 
-SELECT * FROM enr_view ORDER BY relname
+SELECT * FROM h6da299_enr_view ORDER BY relname
 GO
 ~~START~~
 text
@@ -3997,7 +3997,7 @@ idx_cyc3
 DROP TABLE #t_cycle
 GO
 
-SELECT * FROM enr_view ORDER BY relname
+SELECT * FROM h6da299_enr_view ORDER BY relname
 GO
 ~~START~~
 text
@@ -4061,7 +4061,7 @@ int#!#varchar#!#int
 DROP TABLE #t_collation
 GO
 
-SELECT * FROM enr_view ORDER BY relname
+SELECT * FROM h6da299_enr_view ORDER BY relname
 GO
 ~~START~~
 text
@@ -4091,7 +4091,7 @@ int#!#varchar#!#int
 ~~END~~
 
 
-SELECT * FROM enr_view ORDER BY relname
+SELECT * FROM h6da299_enr_view ORDER BY relname
 GO
 ~~START~~
 text
@@ -4109,7 +4109,7 @@ text
 CREATE TABLE #test(a int) 
 GO
 
-EXEC p_drop
+EXEC h6da299_p_drop
 GO
 
 CREATE TABLE #test(a int)         -- should not crash
@@ -4150,7 +4150,7 @@ GO
 ~~ROW COUNT: 1~~
 
 
-EXEC p_outer
+EXEC h6da299_p_outer
 GO
 
 CREATE TABLE #nested_test(val int, descr varchar(20)) 
@@ -4943,7 +4943,7 @@ GO
 DROP TABLE #t
 DROP TABLE #t1
 GO
-DROP VIEW enr_view
+DROP VIEW h6da299_enr_view
 GO
 
 DROP TYPE temp_table_type
@@ -4952,7 +4952,7 @@ GO
 DROP PROCEDURE test_rollback_in_proc
 GO
 
-DROP PROCEDURE implicit_rollback_in_proc
+DROP PROCEDURE h6da299_implicit_rollback_in_proc
 GO
 
 DROP PROCEDURE tv_base_rollback
@@ -4983,16 +4983,16 @@ DROP PROCEDURE test_alter_index_truncate_cache_fix
 GO
 
 
-DROP PROC p_drop
+DROP PROC h6da299_p_drop
 GO
 
 DROP PROC p_drop_multi
 GO
 
-DROP PROC p_outer
+DROP PROC h6da299_p_outer
 GO
 
-DROP PROC p_inner
+DROP PROC h6da299_p_inner
 GO
 
 DROP PROC p_trans_drop

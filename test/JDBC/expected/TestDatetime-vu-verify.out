@@ -1,4 +1,4 @@
-SELECT * FROM TestDatetime_vu_prepare_dt;
+SELECT * FROM h358e2b_TestDatetime_vu_prepare_dt;
 ~~START~~
 datetime
 2000-12-13 12:58:23.123

@@ -1,4 +1,4 @@
-USE pivot_test;
+USE hdca758_pivot_test;
 GO
 
 DROP VIEW PIVOT_VIEW2
@@ -121,5 +121,5 @@ GO
 USE master;
 GO
 
-DROP DATABASE pivot_test;
+DROP DATABASE hdca758_pivot_test;
 GO

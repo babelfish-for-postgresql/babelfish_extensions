@@ -1,13 +1,13 @@
 -- psql
 select rolname, orig_loginname, type, default_database_name, default_language_name from sys.babelfish_authid_login_ext
-where rolname in ('aduser@BABEL','babeluser') order by rolname;
+where rolname in ('aduser@BABEL','h216c5c_babeluser') order by rolname;
 GO
 
 select count(*) from pg_roles where rolname = 'aduser@BABEL';
 GO
-select count(*) from pg_roles where rolname = 'babeluser';
+select count(*) from pg_roles where rolname = 'h216c5c_babeluser';
 GO
-select count(*) from pg_roles where rolname = 'babel\babeluser';
+select count(*) from pg_roles where rolname = 'babel\h216c5c_babeluser';
 GO
-select count(*) from pg_roles where rolname = 'babeluser@BABEL';
+select count(*) from pg_roles where rolname = 'h216c5c_babeluser@BABEL';
 GO

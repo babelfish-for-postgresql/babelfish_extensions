@@ -646,35 +646,35 @@ GO
 
 -- test for helpuser
 -- tsql
-CREATE TABLE temp_sp_helpuser(RoleName sys.sysname, Role_id int,
+CREATE TABLE h780bbe_temp_sp_helpuser(RoleName sys.sysname, Role_id int,
 Users_in_role sys.sysname, UserID int);
 GO
 
-GRANT INSERT,SELECT ON temp_sp_helpuser TO PUBLIC;
+GRANT INSERT,SELECT ON h780bbe_temp_sp_helpuser TO PUBLIC;
 GO
 
 -- tsql user=babel_5135_dbsecadmin_l1 password=12345678
-INSERT INTO temp_sp_helpuser(RoleName, Role_id, Users_in_role, UserID) EXEC sp_helpuser 'db_securityadmin';
+INSERT INTO h780bbe_temp_sp_helpuser(RoleName, Role_id, Users_in_role, UserID) EXEC sp_helpuser 'db_securityadmin';
 GO
 
-SELECT Rolename, sys.user_name(Role_id), Users_in_role, sys.user_name(UserID) FROM temp_sp_helpuser
+SELECT Rolename, sys.user_name(Role_id), Users_in_role, sys.user_name(UserID) FROM h780bbe_temp_sp_helpuser
 WHERE Rolename = 'db_securityadmin' ORDER BY Users_in_role;
 GO
 
 -- tsql
-TRUNCATE TABLE temp_sp_helpuser;
+TRUNCATE TABLE h780bbe_temp_sp_helpuser;
 GO
 
 -- tsql
-INSERT INTO temp_sp_helpuser(RoleName, Role_id, Users_in_role, UserID) EXEC sp_helpuser 'db_securityadmin';
+INSERT INTO h780bbe_temp_sp_helpuser(RoleName, Role_id, Users_in_role, UserID) EXEC sp_helpuser 'db_securityadmin';
 GO
 
-SELECT Rolename, sys.user_name(Role_id), Users_in_role, sys.user_name(UserID) FROM temp_sp_helpuser
+SELECT Rolename, sys.user_name(Role_id), Users_in_role, sys.user_name(UserID) FROM h780bbe_temp_sp_helpuser
 WHERE Rolename = 'db_securityadmin' ORDER BY Users_in_role;
 GO
 
 -- tsql
-DROP TABLE temp_sp_helpuser;
+DROP TABLE h780bbe_temp_sp_helpuser;
 GO
 
 -- test for sp_helprole

@@ -1,52 +1,52 @@
 -- psql     currentSchema=master_dbo,public
-CREATE PROCEDURE psql_interop_proc1()
+CREATE PROCEDURE hd1bacd_psql_interop_proc1()
 AS
 $$
 BEGIN
-    CREATE TABLE triggerTab1(c1 int, c2 varchar(30));
-    CREATE TABLE triggerTab2(c1 int);
-    INSERT INTO triggerTab1 VALUES(1, 'first');
-    INSERT INTO triggerTab2 VALUES(1);
+    CREATE TABLE hd1bacd_triggerTab1(c1 int, c2 varchar(30));
+    CREATE TABLE hd1bacd_triggerTab2(c1 int);
+    INSERT INTO hd1bacd_triggerTab1 VALUES(1, 'first');
+    INSERT INTO hd1bacd_triggerTab2 VALUES(1);
 END
 $$ LANGUAGE PLPGSQL;
 GO
 
 -- tsql
-EXEC psql_interop_proc1
+EXEC hd1bacd_psql_interop_proc1
 GO
 
-CREATE TRIGGER txnTrig1 ON triggerTab1 AFTER INSERT AS
-INSERT INTO triggerTab2 VALUES(4);
-UPDATE triggerTab2 set c1 = c1+2;
+CREATE TRIGGER hd1bacd_txnTrig1 ON hd1bacd_triggerTab1 AFTER INSERT AS
+INSERT INTO hd1bacd_triggerTab2 VALUES(4);
+UPDATE hd1bacd_triggerTab2 set c1 = c1+2;
 GO
 
-CREATE TRIGGER txnTrig2 ON triggerTab2 FOR UPDATE AS
-INSERT INTO triggerTab2 VALUES(2);
-UPDATE triggerTab1 set c1 = c1+2;
-DELETE FROM triggerTab2;
-INSERT INTO triggerTab2 values(2);
+CREATE TRIGGER hd1bacd_txnTrig2 ON hd1bacd_triggerTab2 FOR UPDATE AS
+INSERT INTO hd1bacd_triggerTab2 VALUES(2);
+UPDATE hd1bacd_triggerTab1 set c1 = c1+2;
+DELETE FROM hd1bacd_triggerTab2;
+INSERT INTO hd1bacd_triggerTab2 values(2);
 GO
 
 -- psql     currentSchema=master_dbo,public
-CREATE PROCEDURE psql_interop_proc2()
+CREATE PROCEDURE hd1bacd_psql_interop_proc2()
 AS
 $$
 BEGIN
-    INSERT INTO triggerTab1 VALUES(2, 'second');
-    INSERT INTO triggerTab1 VALUES(3, 'third');
+    INSERT INTO hd1bacd_triggerTab1 VALUES(2, 'second');
+    INSERT INTO hd1bacd_triggerTab1 VALUES(3, 'third');
 END
 $$ LANGUAGE PLPGSQL;
 GO
 
 -- tsql
-CREATE PROCEDURE tsql_interop_proc
+CREATE PROCEDURE hd1bacd_tsql_interop_proc
 AS
-INSERT INTO triggerTab1 VALUES(2, 'second');
-INSERT INTO triggerTab1 VALUES(3, 'third');
+INSERT INTO hd1bacd_triggerTab1 VALUES(2, 'second');
+INSERT INTO hd1bacd_triggerTab1 VALUES(3, 'third');
 GO
 
 -- tsql
-EXEC tsql_interop_proc
+EXEC hd1bacd_tsql_interop_proc
 GO
 ~~ROW COUNT: 1~~
 
@@ -76,7 +76,7 @@ GO
 
 ~~ROW COUNT: 1~~
 
-SELECT * from triggerTab1 ORDER BY c1;
+SELECT * from hd1bacd_triggerTab1 ORDER BY c1;
 GO
 ~~START~~
 int#!#varchar
@@ -86,13 +86,13 @@ int#!#varchar
 ~~END~~
 
 
-EXEC psql_interop_proc2
+EXEC hd1bacd_psql_interop_proc2
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: T-SQL trigger can not be executed from PostgreSQL function, procedure or trigger.)~~
 
-SELECT * from triggerTab2 ORDER BY c1;
+SELECT * from hd1bacd_triggerTab2 ORDER BY c1;
 GO
 ~~START~~
 int
@@ -101,16 +101,16 @@ int
 
 
 -- psql     currentSchema=master_dbo,public
-CALL tsql_interop_proc();
+CALL hd1bacd_tsql_interop_proc();
 GO
 ~~ERROR (Code: 0)~~
 
 ~~ERROR (Message: ERROR: T-SQL trigger can not be executed from PostgreSQL function, procedure or trigger.
-  Where: SQL statement "INSERT INTO triggerTab1 VALUES(2, 'second');"
-PL/tsql function tsql_interop_proc() line 1 at SQL statement
+  Where: SQL statement "INSERT INTO hd1bacd_triggerTab1 VALUES(2, 'second');"
+PL/tsql function hd1bacd_tsql_interop_proc() line 1 at SQL statement
     Server SQLState: 0A000)~~
 
-SELECT * from triggerTab1 ORDER BY c1;
+SELECT * from hd1bacd_triggerTab1 ORDER BY c1;
 GO
 ~~START~~
 int4#!#varchar
@@ -120,16 +120,16 @@ int4#!#varchar
 ~~END~~
 
 
-CALL psql_interop_proc2();
+CALL hd1bacd_psql_interop_proc2();
 GO
 ~~ERROR (Code: 0)~~
 
 ~~ERROR (Message: ERROR: T-SQL trigger can not be executed from PostgreSQL function, procedure or trigger.
-  Where: SQL statement "INSERT INTO triggerTab1 VALUES(2, 'second')"
-PL/pgSQL function psql_interop_proc2() line 3 at SQL statement
+  Where: SQL statement "INSERT INTO hd1bacd_triggerTab1 VALUES(2, 'second')"
+PL/pgSQL function hd1bacd_psql_interop_proc2() line 3 at SQL statement
     Server SQLState: 0A000)~~
 
-SELECT * from triggerTab2 ORDER BY c1;
+SELECT * from hd1bacd_triggerTab2 ORDER BY c1;
 GO
 ~~START~~
 int4
@@ -140,7 +140,7 @@ int4
 -- tsql
 BEGIN TRANSACTION
 GO
-EXEC tsql_interop_proc
+EXEC hd1bacd_tsql_interop_proc
 GO
 ~~ROW COUNT: 1~~
 
@@ -170,7 +170,7 @@ GO
 
 ~~ROW COUNT: 1~~
 
-SELECT * from triggerTab1 ORDER BY c1;
+SELECT * from hd1bacd_triggerTab1 ORDER BY c1;
 GO
 ~~START~~
 int#!#varchar
@@ -187,16 +187,16 @@ GO
 -- psql     currentSchema=master_dbo,public
 BEGIN TRANSACTION
 GO
-CALL tsql_interop_proc();
+CALL hd1bacd_tsql_interop_proc();
 GO
 ~~ERROR (Code: 0)~~
 
 ~~ERROR (Message: ERROR: T-SQL trigger can not be executed from PostgreSQL function, procedure or trigger.
-  Where: SQL statement "INSERT INTO triggerTab1 VALUES(2, 'second');"
-PL/tsql function tsql_interop_proc() line 1 at SQL statement
+  Where: SQL statement "INSERT INTO hd1bacd_triggerTab1 VALUES(2, 'second');"
+PL/tsql function hd1bacd_tsql_interop_proc() line 1 at SQL statement
     Server SQLState: 0A000)~~
 
-SELECT * from triggerTab1 ORDER BY c1;
+SELECT * from hd1bacd_triggerTab1 ORDER BY c1;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -209,13 +209,13 @@ GO
 -- tsql
 BEGIN TRANSACTION
 GO
-EXEC psql_interop_proc2
+EXEC hd1bacd_psql_interop_proc2
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: T-SQL trigger can not be executed from PostgreSQL function, procedure or trigger.)~~
 
-SELECT * from triggerTab2 ORDER BY c1;
+SELECT * from hd1bacd_triggerTab2 ORDER BY c1;
 GO
 ~~START~~
 int
@@ -232,16 +232,16 @@ GO
 -- psql     currentSchema=master_dbo,public
 BEGIN TRANSACTION
 GO
-CALL psql_interop_proc2();
+CALL hd1bacd_psql_interop_proc2();
 GO
 ~~ERROR (Code: 0)~~
 
 ~~ERROR (Message: ERROR: T-SQL trigger can not be executed from PostgreSQL function, procedure or trigger.
-  Where: SQL statement "INSERT INTO triggerTab1 VALUES(2, 'second')"
-PL/pgSQL function psql_interop_proc2() line 3 at SQL statement
+  Where: SQL statement "INSERT INTO hd1bacd_triggerTab1 VALUES(2, 'second')"
+PL/pgSQL function hd1bacd_psql_interop_proc2() line 3 at SQL statement
     Server SQLState: 0A000)~~
 
-SELECT * from triggerTab2 ORDER BY c1;
+SELECT * from hd1bacd_triggerTab2 ORDER BY c1;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -256,7 +256,7 @@ BEGIN TRANSACTION
 GO
 SAVE TRANSACTION sp1;
 GO
-EXEC psql_interop_proc2
+EXEC hd1bacd_psql_interop_proc2
 GO
 ~~ERROR (Code: 33557097)~~
 
@@ -268,7 +268,7 @@ GO
 
 ~~ERROR (Message: ROLLBACK TO SAVEPOINT can only be used in transaction blocks)~~
 
-SELECT * from triggerTab1 ORDER BY c1;
+SELECT * from hd1bacd_triggerTab1 ORDER BY c1;
 GO
 ~~START~~
 int#!#varchar
@@ -291,7 +291,7 @@ BEGIN TRANSACTION
 GO
 SAVE TRANSACTION sp1;
 GO
-EXEC tsql_interop_proc
+EXEC hd1bacd_tsql_interop_proc
 GO
 ~~ROW COUNT: 1~~
 
@@ -323,7 +323,7 @@ GO
 
 ROLLBACK TRANSACTION sp1;
 GO
-SELECT * from triggerTab2 ORDER BY c1;
+SELECT * from hd1bacd_triggerTab2 ORDER BY c1;
 GO
 ~~START~~
 int
@@ -338,18 +338,18 @@ BEGIN TRANSACTION
 GO
 SAVEPOINT sp1;
 GO
-CALL tsql_interop_proc();
+CALL hd1bacd_tsql_interop_proc();
 GO
 ~~ERROR (Code: 0)~~
 
 ~~ERROR (Message: ERROR: T-SQL trigger can not be executed from PostgreSQL function, procedure or trigger.
-  Where: SQL statement "INSERT INTO triggerTab1 VALUES(2, 'second');"
-PL/tsql function tsql_interop_proc() line 1 at SQL statement
+  Where: SQL statement "INSERT INTO hd1bacd_triggerTab1 VALUES(2, 'second');"
+PL/tsql function hd1bacd_tsql_interop_proc() line 1 at SQL statement
     Server SQLState: 0A000)~~
 
 ROLLBACK TO sp1;
 GO
-SELECT * from triggerTab2 ORDER BY c1;
+SELECT * from hd1bacd_triggerTab2 ORDER BY c1;
 GO
 ~~START~~
 int4
@@ -360,18 +360,18 @@ COMMIT
 GO
 
 -- tsql
-DROP PROCEDURE tsql_interop_proc;
+DROP PROCEDURE hd1bacd_tsql_interop_proc;
 GO
 
-CREATE PROCEDURE tsql_interop_proc
+CREATE PROCEDURE hd1bacd_tsql_interop_proc
 AS
 BEGIN TRANSACTION;
-INSERT INTO triggerTab1 VALUES(2, 'second');
+INSERT INTO hd1bacd_triggerTab1 VALUES(2, 'second');
 COMMIT;
 GO
 
 -- tsql
-EXEC tsql_interop_proc
+EXEC hd1bacd_tsql_interop_proc
 GO
 ~~ROW COUNT: 1~~
 
@@ -387,7 +387,7 @@ GO
 
 ~~ROW COUNT: 1~~
 
-SELECT * from triggerTab1 ORDER BY c1;
+SELECT * from hd1bacd_triggerTab1 ORDER BY c1;
 GO
 ~~START~~
 int#!#varchar
@@ -401,15 +401,15 @@ int#!#varchar
 
 
 -- psql     currentSchema=master_dbo,public
-CALL tsql_interop_proc();
+CALL hd1bacd_tsql_interop_proc();
 GO
 ~~ERROR (Code: 0)~~
 
 ~~ERROR (Message: ERROR: invalid transaction command
-  Where: PL/tsql function tsql_interop_proc() line 1 at SQL statement
+  Where: PL/tsql function hd1bacd_tsql_interop_proc() line 1 at SQL statement
     Server SQLState: 2D000)~~
 
-SELECT * from triggerTab2 ORDER BY c1;
+SELECT * from hd1bacd_triggerTab2 ORDER BY c1;
 GO
 ~~START~~
 int4
@@ -418,19 +418,19 @@ int4
 
 
 -- tsql
-DROP PROCEDURE tsql_interop_proc;
+DROP PROCEDURE hd1bacd_tsql_interop_proc;
 GO
 
-CREATE PROCEDURE tsql_interop_proc
+CREATE PROCEDURE hd1bacd_tsql_interop_proc
 AS
 BEGIN TRANSACTION;
-INSERT INTO triggerTab1 VALUES(2, 'second');
+INSERT INTO hd1bacd_triggerTab1 VALUES(2, 'second');
 ROLLBACK;
-INSERT INTO triggerTab1 VALUES(3, 'third');
+INSERT INTO hd1bacd_triggerTab1 VALUES(3, 'third');
 GO
 
 -- tsql
-EXEC tsql_interop_proc
+EXEC hd1bacd_tsql_interop_proc
 GO
 ~~ROW COUNT: 1~~
 
@@ -460,7 +460,7 @@ GO
 
 ~~ROW COUNT: 1~~
 
-SELECT * from triggerTab1 ORDER BY c1;
+SELECT * from hd1bacd_triggerTab1 ORDER BY c1;
 GO
 ~~START~~
 int#!#varchar
@@ -475,15 +475,15 @@ int#!#varchar
 
 
 -- psql     currentSchema=master_dbo,public
-CALL tsql_interop_proc();
+CALL hd1bacd_tsql_interop_proc();
 GO
 ~~ERROR (Code: 0)~~
 
 ~~ERROR (Message: ERROR: invalid transaction command
-  Where: PL/tsql function tsql_interop_proc() line 1 at SQL statement
+  Where: PL/tsql function hd1bacd_tsql_interop_proc() line 1 at SQL statement
     Server SQLState: 2D000)~~
 
-SELECT * from triggerTab2 ORDER BY c1;
+SELECT * from hd1bacd_triggerTab2 ORDER BY c1;
 GO
 ~~START~~
 int4
@@ -492,21 +492,21 @@ int4
 
 
 -- tsql
-DROP PROCEDURE tsql_interop_proc;
+DROP PROCEDURE hd1bacd_tsql_interop_proc;
 GO
 
-CREATE PROCEDURE tsql_interop_proc
+CREATE PROCEDURE hd1bacd_tsql_interop_proc
 AS
 BEGIN TRANSACTION;
-INSERT INTO triggerTab1 VALUES(2, 'second');
+INSERT INTO hd1bacd_triggerTab1 VALUES(2, 'second');
 SAVE TRANSACTION sp1;
-INSERT INTO triggerTab1 VALUES(3, 'third');
+INSERT INTO hd1bacd_triggerTab1 VALUES(3, 'third');
 ROLLBACK TRANSACTION sp1;
 COMMIT;
 GO
 
 -- tsql
-EXEC tsql_interop_proc
+EXEC hd1bacd_tsql_interop_proc
 GO
 ~~ROW COUNT: 1~~
 
@@ -536,7 +536,7 @@ GO
 
 ~~ROW COUNT: 1~~
 
-SELECT * FROM triggerTab1 ORDER BY c1;
+SELECT * FROM hd1bacd_triggerTab1 ORDER BY c1;
 GO
 ~~START~~
 int#!#varchar
@@ -552,15 +552,15 @@ int#!#varchar
 
 
 -- psql     currentSchema=master_dbo,public
-CALL tsql_interop_proc();
+CALL hd1bacd_tsql_interop_proc();
 GO
 ~~ERROR (Code: 0)~~
 
 ~~ERROR (Message: ERROR: invalid transaction command
-  Where: PL/tsql function tsql_interop_proc() line 1 at SQL statement
+  Where: PL/tsql function hd1bacd_tsql_interop_proc() line 1 at SQL statement
     Server SQLState: 2D000)~~
 
-SELECT * FROM triggerTab2 ORDER BY c1;
+SELECT * FROM hd1bacd_triggerTab2 ORDER BY c1;
 GO
 ~~START~~
 int4
@@ -569,20 +569,20 @@ int4
 
 
 -- tsql
-DROP TRIGGER txnTrig1;
+DROP TRIGGER hd1bacd_txnTrig1;
 GO
-DROP TRIGGER txnTrig2;
+DROP TRIGGER hd1bacd_txnTrig2;
 GO
-DROP TABLE triggerTab1;
+DROP TABLE hd1bacd_triggerTab1;
 GO
-DROP TABLE triggerTab2;
+DROP TABLE hd1bacd_triggerTab2;
 GO
 CREATE PROCEDURE tsql_create_table
 AS
-    CREATE TABLE triggerTab1(c1 int, c2 varchar(30));
-    CREATE TABLE triggerTab2(c1 int);
-    INSERT INTO triggerTab1 VALUES(1, 'first');
-    INSERT INTO triggerTab2 VALUES(1);
+    CREATE TABLE hd1bacd_triggerTab1(c1 int, c2 varchar(30));
+    CREATE TABLE hd1bacd_triggerTab2(c1 int);
+    INSERT INTO hd1bacd_triggerTab1 VALUES(1, 'first');
+    INSERT INTO hd1bacd_triggerTab2 VALUES(1);
 GO
 EXEC tsql_create_table;
 GO
@@ -597,43 +597,43 @@ CREATE FUNCTION trigger_txnTrig3()
    LANGUAGE PLPGSQL
 AS $$
 BEGIN
-    UPDATE triggerTab1 set c1 = c1/2;
-    DELETE FROM triggerTab2;
+    UPDATE hd1bacd_triggerTab1 set c1 = c1/2;
+    DELETE FROM hd1bacd_triggerTab2;
     RETURN NEW;
 END;
 $$
 GO
 
-CREATE TRIGGER txnTrig3
-AFTER DELETE ON triggerTab1
+CREATE TRIGGER hd1bacd_txnTrig3
+AFTER DELETE ON hd1bacd_triggerTab1
 FOR EACH ROW
 EXECUTE PROCEDURE trigger_txnTrig3();
 GO
 
 -- tsql
-CREATE TRIGGER txnTrig1 ON triggerTab1 AFTER INSERT AS
-INSERT INTO triggerTab2 VALUES(4);
-UPDATE triggerTab2 set c1 = c1+2;
+CREATE TRIGGER hd1bacd_txnTrig1 ON hd1bacd_triggerTab1 AFTER INSERT AS
+INSERT INTO hd1bacd_triggerTab2 VALUES(4);
+UPDATE hd1bacd_triggerTab2 set c1 = c1+2;
 GO
 
-CREATE TRIGGER txnTrig2 ON triggerTab2 FOR UPDATE AS
-INSERT INTO triggerTab2 VALUES(2);
-UPDATE triggerTab1 set c1 = c1+2;
-DELETE FROM triggerTab2;
-INSERT INTO triggerTab2 values(2);
+CREATE TRIGGER hd1bacd_txnTrig2 ON hd1bacd_triggerTab2 FOR UPDATE AS
+INSERT INTO hd1bacd_triggerTab2 VALUES(2);
+UPDATE hd1bacd_triggerTab1 set c1 = c1+2;
+DELETE FROM hd1bacd_triggerTab2;
+INSERT INTO hd1bacd_triggerTab2 values(2);
 GO
 
 -- psql     currentSchema=master_dbo,public
-CALL psql_interop_proc2();
+CALL hd1bacd_psql_interop_proc2();
 GO
 ~~ERROR (Code: 0)~~
 
 ~~ERROR (Message: ERROR: T-SQL trigger can not be executed from PostgreSQL function, procedure or trigger.
-  Where: SQL statement "INSERT INTO triggerTab1 VALUES(2, 'second')"
-PL/pgSQL function psql_interop_proc2() line 3 at SQL statement
+  Where: SQL statement "INSERT INTO hd1bacd_triggerTab1 VALUES(2, 'second')"
+PL/pgSQL function hd1bacd_psql_interop_proc2() line 3 at SQL statement
     Server SQLState: 0A000)~~
 
-SELECT * FROM triggerTab1 ORDER BY c1;
+SELECT * FROM hd1bacd_triggerTab1 ORDER BY c1;
 GO
 ~~START~~
 int4#!#"sys"."varchar"
@@ -644,13 +644,13 @@ int4#!#"sys"."varchar"
 -- tsql
 BEGIN TRANSACTION
 GO
-EXEC psql_interop_proc2;
+EXEC hd1bacd_psql_interop_proc2;
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: T-SQL trigger can not be executed from PostgreSQL function, procedure or trigger.)~~
 
-SELECT * FROM triggerTab2 ORDER BY c1;
+SELECT * FROM hd1bacd_triggerTab2 ORDER BY c1;
 GO
 ~~START~~
 int
@@ -665,38 +665,38 @@ GO
 
 
 -- tsql
-DROP TRIGGER txnTrig1;
+DROP TRIGGER hd1bacd_txnTrig1;
 GO
-DROP TRIGGER txnTrig2;
+DROP TRIGGER hd1bacd_txnTrig2;
 GO
-DROP TRIGGER txnTrig3;
+DROP TRIGGER hd1bacd_txnTrig3;
 GO
 DROP FUNCTION trigger_txnTrig3;
 GO
 
 -- tsql
-CREATE TRIGGER txnTrig1 ON triggerTab1 AFTER INSERT AS
+CREATE TRIGGER hd1bacd_txnTrig1 ON hd1bacd_triggerTab1 AFTER INSERT AS
 SELECT * FROM inserted;
-UPDATE triggerTab2 set c1 = c1+2;
+UPDATE hd1bacd_triggerTab2 set c1 = c1+2;
 COMMIT;
 GO
 
-CREATE TRIGGER txnTrig2 ON triggerTab2 FOR UPDATE AS
-INSERT INTO triggerTab2 VALUES(2);
+CREATE TRIGGER hd1bacd_txnTrig2 ON hd1bacd_triggerTab2 FOR UPDATE AS
+INSERT INTO hd1bacd_triggerTab2 VALUES(2);
 SELECT * FROM deleted;
-DELETE FROM triggerTab1;
+DELETE FROM hd1bacd_triggerTab1;
 GO
 
-DROP PROCEDURE tsql_interop_proc
+DROP PROCEDURE hd1bacd_tsql_interop_proc
 GO
-CREATE PROCEDURE tsql_interop_proc
+CREATE PROCEDURE hd1bacd_tsql_interop_proc
 AS
 BEGIN TRANSACTION;
-INSERT INTO triggerTab1 VALUES(3, 'third');
+INSERT INTO hd1bacd_triggerTab1 VALUES(3, 'third');
 GO
 
 -- tsql
-EXEC tsql_interop_proc
+EXEC hd1bacd_tsql_interop_proc
 GO
 ~~START~~
 int#!#varchar
@@ -718,7 +718,7 @@ int
 
 ~~ERROR (Message: The transaction ended in the trigger. The batch has been aborted.)~~
 
-SELECT * from triggerTab1 ORDER BY c1;
+SELECT * from hd1bacd_triggerTab1 ORDER BY c1;
 GO
 ~~START~~
 int#!#varchar
@@ -726,15 +726,15 @@ int#!#varchar
 
 
 -- psql     currentSchema=master_dbo,public
-CALL tsql_interop_proc();
+CALL hd1bacd_tsql_interop_proc();
 GO
 ~~ERROR (Code: 0)~~
 
 ~~ERROR (Message: ERROR: invalid transaction command
-  Where: PL/tsql function tsql_interop_proc() line 1 at SQL statement
+  Where: PL/tsql function hd1bacd_tsql_interop_proc() line 1 at SQL statement
     Server SQLState: 2D000)~~
 
-SELECT * from triggerTab1 ORDER BY c1;
+SELECT * from hd1bacd_triggerTab1 ORDER BY c1;
 GO
 ~~START~~
 int4#!#"sys"."varchar"
@@ -742,23 +742,23 @@ int4#!#"sys"."varchar"
 
 
 -- tsql
-DROP TRIGGER txnTrig1;
+DROP TRIGGER hd1bacd_txnTrig1;
 GO
-CREATE TRIGGER txnTrig1 ON triggerTab1 AFTER INSERT AS
+CREATE TRIGGER hd1bacd_txnTrig1 ON hd1bacd_triggerTab1 AFTER INSERT AS
 BEGIN TRANSACTION;
-UPDATE triggerTab2 set c1 = c1+2;
+UPDATE hd1bacd_triggerTab2 set c1 = c1+2;
 COMMIT;
 GO
 
-DROP PROCEDURE tsql_interop_proc;
+DROP PROCEDURE hd1bacd_tsql_interop_proc;
 GO
-CREATE PROCEDURE tsql_interop_proc
+CREATE PROCEDURE hd1bacd_tsql_interop_proc
 AS
-INSERT INTO triggerTab1 VALUES(2, 'second');
+INSERT INTO hd1bacd_triggerTab1 VALUES(2, 'second');
 GO
 
 -- tsql
-EXEC tsql_interop_proc
+EXEC hd1bacd_tsql_interop_proc
 GO
 ~~ROW COUNT: 1~~
 
@@ -774,7 +774,7 @@ int
 
 ~~ROW COUNT: 1~~
 
-SELECT * from triggerTab2 ORDER BY c1;
+SELECT * from hd1bacd_triggerTab2 ORDER BY c1;
 GO
 ~~START~~
 int
@@ -785,16 +785,16 @@ int
 
 
 -- psql     currentSchema=master_dbo,public
-CALL tsql_interop_proc();
+CALL hd1bacd_tsql_interop_proc();
 GO
 ~~ERROR (Code: 0)~~
 
 ~~ERROR (Message: ERROR: T-SQL trigger can not be executed from PostgreSQL function, procedure or trigger.
-  Where: SQL statement "INSERT INTO triggerTab1 VALUES(2, 'second');"
-PL/tsql function tsql_interop_proc() line 1 at SQL statement
+  Where: SQL statement "INSERT INTO hd1bacd_triggerTab1 VALUES(2, 'second');"
+PL/tsql function hd1bacd_tsql_interop_proc() line 1 at SQL statement
     Server SQLState: 0A000)~~
 
-SELECT * from triggerTab2 ORDER BY c1;
+SELECT * from hd1bacd_triggerTab2 ORDER BY c1;
 GO
 ~~START~~
 int4
@@ -805,28 +805,28 @@ int4
 
 
 -- tsql
-DROP TRIGGER txnTrig1;
+DROP TRIGGER hd1bacd_txnTrig1;
 GO
 
-CREATE TRIGGER txnTrig1 ON triggerTab1 AFTER INSERT AS
+CREATE TRIGGER hd1bacd_txnTrig1 ON hd1bacd_triggerTab1 AFTER INSERT AS
 BEGIN TRANSACTION;
 SELECT * FROM inserted;
-UPDATE triggerTab2 set c1 = c1+2;
+UPDATE hd1bacd_triggerTab2 set c1 = c1+2;
 GO
 
-DROP PROCEDURE tsql_interop_proc;
+DROP PROCEDURE hd1bacd_tsql_interop_proc;
 GO
-CREATE PROCEDURE tsql_interop_proc
+CREATE PROCEDURE hd1bacd_tsql_interop_proc
 AS
-INSERT INTO triggerTab1 VALUES(3, 'third');
+INSERT INTO hd1bacd_triggerTab1 VALUES(3, 'third');
 SAVE TRANSACTION sp1;
-INSERT INTO triggerTab2 VALUES(3);
+INSERT INTO hd1bacd_triggerTab2 VALUES(3);
 ROLLBACK TRANSACTION sp1;
 COMMIT;
 GO
 
 -- tsql
-EXEC tsql_interop_proc
+EXEC hd1bacd_tsql_interop_proc
 GO
 ~~START~~
 int#!#varchar
@@ -850,7 +850,7 @@ int
 
 ~~ROW COUNT: 1~~
 
-SELECT * from triggerTab2 ORDER BY c1;
+SELECT * from hd1bacd_triggerTab2 ORDER BY c1;
 GO
 ~~START~~
 int
@@ -862,16 +862,16 @@ int
 
 
 -- psql     currentSchema=master_dbo,public
-CALL tsql_interop_proc();
+CALL hd1bacd_tsql_interop_proc();
 GO
 ~~ERROR (Code: 0)~~
 
 ~~ERROR (Message: ERROR: T-SQL trigger can not be executed from PostgreSQL function, procedure or trigger.
-  Where: SQL statement "INSERT INTO triggerTab1 VALUES(3, 'third');"
-PL/tsql function tsql_interop_proc() line 1 at SQL statement
+  Where: SQL statement "INSERT INTO hd1bacd_triggerTab1 VALUES(3, 'third');"
+PL/tsql function hd1bacd_tsql_interop_proc() line 1 at SQL statement
     Server SQLState: 0A000)~~
 
-SELECT * from triggerTab1 ORDER BY c1;
+SELECT * from hd1bacd_triggerTab1 ORDER BY c1;
 GO
 ~~START~~
 int4#!#"sys"."varchar"
@@ -879,28 +879,28 @@ int4#!#"sys"."varchar"
 
 
 -- tsql
-DROP TRIGGER txnTrig1;
+DROP TRIGGER hd1bacd_txnTrig1;
 GO
 
-CREATE TRIGGER txnTrig1 ON triggerTab1 AFTER INSERT AS
+CREATE TRIGGER hd1bacd_txnTrig1 ON hd1bacd_triggerTab1 AFTER INSERT AS
 SAVE TRANSACTION sp1;
 SELECT * FROM inserted;
-UPDATE triggerTab2 set c1 = c1+2;
+UPDATE hd1bacd_triggerTab2 set c1 = c1+2;
 GO
 
-DROP PROCEDURE tsql_interop_proc;
+DROP PROCEDURE hd1bacd_tsql_interop_proc;
 GO
-CREATE PROCEDURE tsql_interop_proc
+CREATE PROCEDURE hd1bacd_tsql_interop_proc
 AS
 BEGIN TRANSACTION;
-INSERT INTO triggerTab1 VALUES(3, 'third');
-INSERT INTO triggerTab2 VALUES(3);
+INSERT INTO hd1bacd_triggerTab1 VALUES(3, 'third');
+INSERT INTO hd1bacd_triggerTab2 VALUES(3);
 ROLLBACK TRANSACTION sp1;
 COMMIT;
 GO
 
 -- tsql
-EXEC tsql_interop_proc
+EXEC hd1bacd_tsql_interop_proc
 GO
 ~~START~~
 int#!#varchar
@@ -925,7 +925,7 @@ int
 
 ~~ROW COUNT: 1~~
 
-SELECT * from triggerTab2 ORDER BY c1;
+SELECT * from hd1bacd_triggerTab2 ORDER BY c1;
 GO
 ~~START~~
 int
@@ -937,15 +937,15 @@ int
 
 
 -- psql     currentSchema=master_dbo,public
-CALL tsql_interop_proc();
+CALL hd1bacd_tsql_interop_proc();
 GO
 ~~ERROR (Code: 0)~~
 
 ~~ERROR (Message: ERROR: invalid transaction command
-  Where: PL/tsql function tsql_interop_proc() line 1 at SQL statement
+  Where: PL/tsql function hd1bacd_tsql_interop_proc() line 1 at SQL statement
     Server SQLState: 2D000)~~
 
-SELECT * from triggerTab1 ORDER BY c1;
+SELECT * from hd1bacd_triggerTab1 ORDER BY c1;
 GO
 ~~START~~
 int4#!#"sys"."varchar"
@@ -954,27 +954,27 @@ int4#!#"sys"."varchar"
 
 
 -- tsql
-DROP TRIGGER txnTrig1;
+DROP TRIGGER hd1bacd_txnTrig1;
 GO
 
-CREATE TRIGGER txnTrig1 ON triggerTab1 AFTER INSERT AS
+CREATE TRIGGER hd1bacd_txnTrig1 ON hd1bacd_triggerTab1 AFTER INSERT AS
 ROLLBACK TRANSACTION sp1;
-UPDATE triggerTab2 set c1 = c1+2;
+UPDATE hd1bacd_triggerTab2 set c1 = c1+2;
 GO
 
-DROP PROCEDURE tsql_interop_proc;
+DROP PROCEDURE hd1bacd_tsql_interop_proc;
 GO
-CREATE PROCEDURE tsql_interop_proc
+CREATE PROCEDURE hd1bacd_tsql_interop_proc
 AS
 BEGIN TRANSACTION;
 SAVE TRANSACTION sp1;
-INSERT INTO triggerTab1 VALUES(3, 'third');
-INSERT INTO triggerTab2 VALUES(3);
+INSERT INTO hd1bacd_triggerTab1 VALUES(3, 'third');
+INSERT INTO hd1bacd_triggerTab2 VALUES(3);
 COMMIT;
 GO
 
 -- tsql
-EXEC tsql_interop_proc
+EXEC hd1bacd_tsql_interop_proc
 GO
 ~~ROW COUNT: 1~~
 
@@ -994,7 +994,7 @@ int
 
 ~~ROW COUNT: 1~~
 
-SELECT * from triggerTab2 ORDER BY c1;
+SELECT * from hd1bacd_triggerTab2 ORDER BY c1;
 GO
 ~~START~~
 int
@@ -1008,15 +1008,15 @@ int
 
 
 -- psql     currentSchema=master_dbo,public
-CALL tsql_interop_proc();
+CALL hd1bacd_tsql_interop_proc();
 GO
 ~~ERROR (Code: 0)~~
 
 ~~ERROR (Message: ERROR: invalid transaction command
-  Where: PL/tsql function tsql_interop_proc() line 1 at SQL statement
+  Where: PL/tsql function hd1bacd_tsql_interop_proc() line 1 at SQL statement
     Server SQLState: 2D000)~~
 
-SELECT * from triggerTab1 ORDER BY c1;
+SELECT * from hd1bacd_triggerTab1 ORDER BY c1;
 GO
 ~~START~~
 int4#!#"sys"."varchar"
@@ -1024,28 +1024,28 @@ int4#!#"sys"."varchar"
 
 
 -- tsql
-DROP TRIGGER txnTrig1;
+DROP TRIGGER hd1bacd_txnTrig1;
 GO
 
-CREATE TRIGGER txnTrig1 ON triggerTab1 AFTER INSERT AS
+CREATE TRIGGER hd1bacd_txnTrig1 ON hd1bacd_triggerTab1 AFTER INSERT AS
 SELECT * FROM inserted;
 SAVE TRANSACTION sp1;
-UPDATE triggerTab2 set c1 = c1+2;
+UPDATE hd1bacd_triggerTab2 set c1 = c1+2;
 ROLLBACK TRANSACTION sp1;
 GO
 
-DROP PROCEDURE tsql_interop_proc;
+DROP PROCEDURE hd1bacd_tsql_interop_proc;
 GO
-CREATE PROCEDURE tsql_interop_proc
+CREATE PROCEDURE hd1bacd_tsql_interop_proc
 AS
 BEGIN TRANSACTION;
-INSERT INTO triggerTab1 VALUES(3, 'third');
-INSERT INTO triggerTab2 VALUES(3);
+INSERT INTO hd1bacd_triggerTab1 VALUES(3, 'third');
+INSERT INTO hd1bacd_triggerTab2 VALUES(3);
 COMMIT;
 GO
 
 -- tsql
-EXEC tsql_interop_proc
+EXEC hd1bacd_tsql_interop_proc
 GO
 ~~START~~
 int#!#varchar
@@ -1072,7 +1072,7 @@ int
 
 ~~ROW COUNT: 1~~
 
-SELECT * from triggerTab2 ORDER BY c1;
+SELECT * from hd1bacd_triggerTab2 ORDER BY c1;
 GO
 ~~START~~
 int
@@ -1087,15 +1087,15 @@ int
 
 
 -- psql     currentSchema=master_dbo,public
-CALL tsql_interop_proc();
+CALL hd1bacd_tsql_interop_proc();
 GO
 ~~ERROR (Code: 0)~~
 
 ~~ERROR (Message: ERROR: invalid transaction command
-  Where: PL/tsql function tsql_interop_proc() line 1 at SQL statement
+  Where: PL/tsql function hd1bacd_tsql_interop_proc() line 1 at SQL statement
     Server SQLState: 2D000)~~
 
-SELECT * from triggerTab1 ORDER BY c1;
+SELECT * from hd1bacd_triggerTab1 ORDER BY c1;
 GO
 ~~START~~
 int4#!#"sys"."varchar"
@@ -1104,27 +1104,27 @@ int4#!#"sys"."varchar"
 
 
 -- tsql
-DROP TRIGGER txnTrig1;
+DROP TRIGGER hd1bacd_txnTrig1;
 GO
 
-CREATE TRIGGER txnTrig1 ON triggerTab1 AFTER INSERT AS
+CREATE TRIGGER hd1bacd_txnTrig1 ON hd1bacd_triggerTab1 AFTER INSERT AS
 SELECT * FROM inserted;
 SAVE TRANSACTION sp1;
-UPDATE triggerTab2 set c1 = c1+2;
+UPDATE hd1bacd_triggerTab2 set c1 = c1+2;
 COMMIT;
 GO
 
-DROP PROCEDURE tsql_interop_proc;
+DROP PROCEDURE hd1bacd_tsql_interop_proc;
 GO
-CREATE PROCEDURE tsql_interop_proc
+CREATE PROCEDURE hd1bacd_tsql_interop_proc
 AS
 BEGIN TRANSACTION;
-INSERT INTO triggerTab1 VALUES(3, 'third');
-INSERT INTO triggerTab2 VALUES(3);
+INSERT INTO hd1bacd_triggerTab1 VALUES(3, 'third');
+INSERT INTO hd1bacd_triggerTab2 VALUES(3);
 GO
 
 -- tsql
-EXEC tsql_interop_proc
+EXEC hd1bacd_tsql_interop_proc
 GO
 ~~START~~
 int#!#varchar
@@ -1152,7 +1152,7 @@ int
 
 ~~ERROR (Message: The transaction ended in the trigger. The batch has been aborted.)~~
 
-SELECT * from triggerTab2 ORDER BY c1;
+SELECT * from hd1bacd_triggerTab2 ORDER BY c1;
 GO
 ~~START~~
 int
@@ -1168,15 +1168,15 @@ int
 
 
 -- psql     currentSchema=master_dbo,public
-CALL tsql_interop_proc();
+CALL hd1bacd_tsql_interop_proc();
 GO
 ~~ERROR (Code: 0)~~
 
 ~~ERROR (Message: ERROR: invalid transaction command
-  Where: PL/tsql function tsql_interop_proc() line 1 at SQL statement
+  Where: PL/tsql function hd1bacd_tsql_interop_proc() line 1 at SQL statement
     Server SQLState: 2D000)~~
 
-SELECT * from triggerTab1 ORDER BY c1;
+SELECT * from hd1bacd_triggerTab1 ORDER BY c1;
 GO
 ~~START~~
 int4#!#"sys"."varchar"
@@ -1184,40 +1184,40 @@ int4#!#"sys"."varchar"
 
 
 -- tsql
-DROP TRIGGER txnTrig1;
+DROP TRIGGER hd1bacd_txnTrig1;
 GO
-DROP TRIGGER txnTrig2;
+DROP TRIGGER hd1bacd_txnTrig2;
 GO
 
-CREATE TRIGGER txnTrig1 ON triggerTab1 AFTER INSERT AS
+CREATE TRIGGER hd1bacd_txnTrig1 ON hd1bacd_triggerTab1 AFTER INSERT AS
 SELECT * FROM inserted;
 SAVE TRANSACTION sp1;
 SELECT dateadd(year, 2, CAST('20060830' AS datetime));
-UPDATE triggerTab2 set c1 = c1+2;
+UPDATE hd1bacd_triggerTab2 set c1 = c1+2;
 GO
 
-CREATE TRIGGER txnTrig2 ON triggerTab2 FOR UPDATE AS
+CREATE TRIGGER hd1bacd_txnTrig2 ON hd1bacd_triggerTab2 FOR UPDATE AS
 SELECT * FROM inserted;
-INSERT INTO triggerTab2 VALUES(2);
+INSERT INTO hd1bacd_triggerTab2 VALUES(2);
 SELECT * FROM deleted;
-EXEC tsql_interop_proc1;
+EXEC hd1bacd_tsql_interop_proc1;
 SELECT * FROM table_interop('tsql_interop','psql_interop');
 ROLLBACK TRANSACTION sp1;
-DELETE FROM triggerTab1;
+DELETE FROM hd1bacd_triggerTab1;
 GO
 
-CREATE PROCEDURE tsql_interop_proc1
+CREATE PROCEDURE hd1bacd_tsql_interop_proc1
 AS
 SELECT datepart(week, CAST('2007-04-21' AS date)), datepart(weekday, CAST('2007-04-21' AS date));
 GO
 
-DROP PROCEDURE tsql_interop_proc;
+DROP PROCEDURE hd1bacd_tsql_interop_proc;
 GO
-CREATE PROCEDURE tsql_interop_proc
+CREATE PROCEDURE hd1bacd_tsql_interop_proc
 AS
 BEGIN TRANSACTION;
-INSERT INTO triggerTab1 VALUES(3, 'third');
-INSERT INTO triggerTab2 VALUES(3);
+INSERT INTO hd1bacd_triggerTab1 VALUES(3, 'third');
+INSERT INTO hd1bacd_triggerTab2 VALUES(3);
 COMMIT;
 GO
 
@@ -1227,7 +1227,7 @@ RETURNS TABLE AS RETURN
 GO
 
 -- tsql
-EXEC tsql_interop_proc
+EXEC hd1bacd_tsql_interop_proc
 GO
 ~~START~~
 int#!#varchar
@@ -1283,7 +1283,7 @@ tsql_#!#psql_inter
 
 ~~ROW COUNT: 1~~
 
-SELECT * from triggerTab2 ORDER BY c1;
+SELECT * from hd1bacd_triggerTab2 ORDER BY c1;
 GO
 ~~START~~
 int
@@ -1298,15 +1298,15 @@ int
 11
 ~~END~~
 
-DROP TRIGGER txnTrig1;
+DROP TRIGGER hd1bacd_txnTrig1;
 GO
-DROP TRIGGER txnTrig2;
+DROP TRIGGER hd1bacd_txnTrig2;
 GO
 
 -- psql     currentSchema=master_dbo,public
-DROP PROCEDURE psql_interop_proc1;
+DROP PROCEDURE hd1bacd_psql_interop_proc1;
 GO
-DROP PROCEDURE psql_interop_proc2;
+DROP PROCEDURE hd1bacd_psql_interop_proc2;
 GO
 
 -- tsql
@@ -1314,11 +1314,11 @@ DROP FUNCTION table_interop;
 GO
 DROP PROCEDURE tsql_create_table;
 GO
-DROP PROCEDURE tsql_interop_proc;
+DROP PROCEDURE hd1bacd_tsql_interop_proc;
 GO
-DROP PROCEDURE tsql_interop_proc1;
+DROP PROCEDURE hd1bacd_tsql_interop_proc1;
 GO
-DROP TABLE triggerTab1;
+DROP TABLE hd1bacd_triggerTab1;
 GO
-DROP TABLE triggerTab2;
+DROP TABLE hd1bacd_triggerTab2;
 GO

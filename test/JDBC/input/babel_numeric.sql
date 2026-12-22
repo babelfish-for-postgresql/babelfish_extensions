@@ -17,49 +17,49 @@ select cast(1.123 as dec(39, 10));
 go
 
 -- Test numeric in create table
-create table t1 (col numeric(38,37));
-drop table t1;
+create table h4213fd_t1 (col numeric(38,37));
+drop table h4213fd_t1;
 go
 
-create table t1 (col numeric(39, 37));
+create table h4213fd_t1 (col numeric(39, 37));
 go
 
 -- Test decimal in create table
-create table t1 (col decimal(38,37));
-drop table t1;
+create table h4213fd_t1 (col decimal(38,37));
+drop table h4213fd_t1;
 go
 
-create table t1 (col decimal(39, 37));
+create table h4213fd_t1 (col decimal(39, 37));
 go
 
 -- Test dec in create table
-create table t1 (col decimal(38,37));
-drop table t1;
+create table h4213fd_t1 (col decimal(38,37));
+drop table h4213fd_t1;
 go
 
-create table t1 (col decimal(39, 37));
+create table h4213fd_t1 (col decimal(39, 37));
 go
 
 -- Test default precision and scale is set to 18, 0
-create table t1 (col numeric);
-insert into t1 values (1.2);
-insert into t1 values (123456789012345678);
-select * from t1;
+create table h4213fd_t1 (col numeric);
+insert into h4213fd_t1 values (1.2);
+insert into h4213fd_t1 values (123456789012345678);
+select * from h4213fd_t1;
 go
-insert into t1 values (1234567890123456789);
-select * from t1;
+insert into h4213fd_t1 values (1234567890123456789);
+select * from h4213fd_t1;
 go
 
-drop table t1;
+drop table h4213fd_t1;
 go
 
 -- Test default scale is set to 0 if only precision is specified
-create table t1 (col numeric(4));
-insert into t1 values (1.2);
-select * from t1;
+create table h4213fd_t1 (col numeric(4));
+insert into h4213fd_t1 values (1.2);
+select * from h4213fd_t1;
 go
 
-drop table t1;
+drop table h4213fd_t1;
 go
 
 select * from 
@@ -86,7 +86,7 @@ select * from
 ) dummy order by col;
 go
 
-create type decimal_18_2 from decimal(18,2);
+create type h4213fd_decimal_18_2 from decimal(18,2);
 go
 
 create type decimal_7_2 from decimal(7,2);
@@ -94,7 +94,7 @@ go
 
 select * from 
 (
-    select cast(1.23 as decimal_18_2) as col
+    select cast(1.23 as h4213fd_decimal_18_2) as col
     union all
     select cast(1.23 as decimal_7_2) as col
 ) dummy order by col;
@@ -102,7 +102,7 @@ go
 
 select * from 
 (
-    select cast(1.23 as decimal_18_2) as col
+    select cast(1.23 as h4213fd_decimal_18_2) as col
     union all
     select cast(NULL as decimal_7_2) as col
 ) dummy order by col;
@@ -110,13 +110,13 @@ go
 
 select * from 
 (
-    select cast(9999999999999999.99 as decimal_18_2) as col
+    select cast(9999999999999999.99 as h4213fd_decimal_18_2) as col
     union all
     select cast(99999.99 as decimal_7_2) as col
 ) dummy order by col;
 go
 
-create table babel_5086_t1 (a decimal(18,2), b decimal(7,2), c decimal_18_2, d decimal_7_2);
+create table babel_5086_t1 (a decimal(18,2), b decimal(7,2), c h4213fd_decimal_18_2, d decimal_7_2);
 go
 
 insert into babel_5086_t1 values (1.23, 1.23, 1.23, 1.23);
@@ -168,7 +168,7 @@ select * from
 ) dummy order by col;
 go
 
-create type numeric_18_2 from numeric(18,2);
+create type h4213fd_numeric_18_2 from numeric(18,2);
 go
 
 create type numeric_7_2 from numeric(7,2);
@@ -176,7 +176,7 @@ go
 
 select * from 
 (
-    select cast(1.23 as numeric_18_2) as col
+    select cast(1.23 as h4213fd_numeric_18_2) as col
     union all
     select cast(1.23 as numeric_7_2) as col
 ) dummy order by col;
@@ -184,13 +184,13 @@ go
 
 select * from 
 (
-    select cast(12344.234 as numeric_18_2) as col
+    select cast(12344.234 as h4213fd_numeric_18_2) as col
     union all
     select cast(1.23 as numeric_7_2) as col
 ) dummy order by col;
 go
 
-create table babel_5086_t2 (a numeric(18,2), b numeric(7,2), c numeric_18_2, d numeric_7_2);
+create table babel_5086_t2 (a numeric(18,2), b numeric(7,2), c h4213fd_numeric_18_2, d numeric_7_2);
 go
 
 insert into babel_5086_t2 values (1.23, 1.23, 1.23, 1.23);
@@ -249,9 +249,9 @@ go
 drop  table babel_5086_t2;
 go
 
-drop type decimal_18_2;
+drop type h4213fd_decimal_18_2;
 drop type decimal_7_2;
-drop type numeric_18_2;
+drop type h4213fd_numeric_18_2;
 drop type numeric_7_2;
 go
 
@@ -568,13 +568,13 @@ GO
 DROP TABLE agg_test_table;
 GO
 
-create type numeric_18_2 from numeric(18,2);
+create type h4213fd_numeric_18_2 from numeric(18,2);
 go
 
 create type numeric_7_2 from numeric(7,2);
 go
 
-CREATE TABLE agg_test_table (a numeric_18_2, b numeric_7_2);
+CREATE TABLE agg_test_table (a h4213fd_numeric_18_2, b numeric_7_2);
 GO
 
 INSERT INTO agg_test_table VALUES (1.1234567890, 1.1234567890);
@@ -683,7 +683,7 @@ GO
 DROP TABLE agg_test_table;
 GO
 
-DROP TYPE numeric_18_2;
+DROP TYPE h4213fd_numeric_18_2;
 GO
 
 drop TYPE numeric_7_2;
@@ -711,7 +711,7 @@ go
 drop table avg_t
 go
 
-CREATE TABLE decimal_test (
+CREATE TABLE h4213fd_decimal_test (
     id INT,
     value1 DECIMAL(10,2),
     value2 DECIMAL(15,4),
@@ -719,7 +719,7 @@ CREATE TABLE decimal_test (
 )
 GO
 
-INSERT INTO decimal_test VALUES
+INSERT INTO h4213fd_decimal_test VALUES
 (1, 123.45, 123.4567, 1),
 (1, 234.56, 234.5678, 1),
 (2, 345.67, 345.6789, 2),
@@ -732,7 +732,7 @@ SELECT
     AVG(value2) as avg_value2,
     AVG(value1) * 1.000 as avg_value1_mul
 INTO avg_results
-FROM decimal_test
+FROM h4213fd_decimal_test
 GROUP BY id
 GO
 
@@ -752,7 +752,7 @@ SELECT
     SUM(value2) as sum_value2,
     SUM(value2) / 1.0000 as sum_value2_div
 INTO sum_results
-FROM decimal_test
+FROM h4213fd_decimal_test
 GROUP BY category
 GO
 
@@ -772,7 +772,7 @@ SELECT
     AVG(value1 * value2) as product_avg,
     SUM(value1) * SUM(value2) / 1.0000 as product_sum_div
 INTO calc_results
-FROM decimal_test
+FROM h4213fd_decimal_test
 GROUP BY id
 GO
 
@@ -787,14 +787,14 @@ table_name IN ('calc_results')
 ORDER BY COLUMN_NAME;
 GO
 
-CREATE TABLE numeric_test (
+CREATE TABLE h4213fd_numeric_test (
     id INT,
     num1 NUMERIC(12,4),
     num2 NUMERIC(16,6)
 )
 GO
 
-INSERT INTO numeric_test VALUES
+INSERT INTO h4213fd_numeric_test VALUES
 (1, 1234.5678, 1234.567890),
 (1, 2345.6789, 2345.678901),
 (2, 3456.7890, 3456.789012),
@@ -807,8 +807,8 @@ SELECT
     AVG(num1) as avg_num1,
     AVG(num2) as avg_num2,
     SUM(num2) * AVG(num1) as sum_num2_div
-INTO numeric_results
-FROM numeric_test
+INTO h4213fd_numeric_results
+FROM h4213fd_numeric_test
 GROUP BY id
 GO
 
@@ -819,7 +819,7 @@ select
     NUMERIC_SCALE
 from information_schema.columns
 where
-table_name IN ('numeric_results')
+table_name IN ('h4213fd_numeric_results')
 ORDER BY COLUMN_NAME;
 GO
 
@@ -828,7 +828,7 @@ SELECT
     MAX(value2) - MIN(value2) as value2_range,
     MAX(value2) * MIN(value2) as value2_product
 INTO range_results
-FROM decimal_test
+FROM h4213fd_decimal_test
 GROUP BY id
 GO
 
@@ -849,7 +849,7 @@ SELECT
     SUM(value2)/COUNT(*) as manual_avg2,
     AVG(value2) as builtin_avg2
 INTO precision_test
-FROM decimal_test
+FROM h4213fd_decimal_test
 GROUP BY id
 GO
 
@@ -872,7 +872,7 @@ SELECT
     MAX(value1) as max1,
     COUNT(*) * AVG(value1) * 1.0000 as count_mul
 INTO multi_agg_results
-FROM decimal_test
+FROM h4213fd_decimal_test
 GROUP BY category
 GO
 
@@ -919,10 +919,10 @@ table_name IN ('zero_value_results')
 ORDER BY COLUMN_NAME;
 GO
 
-DROP TABLE decimal_test
+DROP TABLE h4213fd_decimal_test
 GO
 
-DROP TABLE numeric_test
+DROP TABLE h4213fd_numeric_test
 GO
 
 DROP TABLE decimal_zero_test
@@ -937,7 +937,7 @@ GO
 DROP TABLE calc_results
 GO
 
-DROP TABLE numeric_results
+DROP TABLE h4213fd_numeric_results
 GO
 
 DROP TABLE range_results

@@ -7,13 +7,13 @@ GO
 DROP VIEW test_validcurrency;
 GO
 
-DROP VIEW test1;
+DROP VIEW hd54a2e_test1;
 GO
 
 DROP FUNCTION IF EXISTS money_func;
 GO
 
-DROP TABLE IF EXISTS transactions;
+DROP TABLE IF EXISTS hd54a2e_transactions;
 GO
 
 DROP FUNCTION IF EXISTS fn_SmallToMoney;

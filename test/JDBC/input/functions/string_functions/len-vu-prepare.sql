@@ -82,21 +82,21 @@ CREATE TYPE BinaryUDT FROM BINARY(10)
 GO
 
 -- Create User-Defined Data Types
-CREATE TYPE EmailAddress FROM VARCHAR(255);
+CREATE TYPE hf5a8e9_EmailAddress FROM VARCHAR(255);
 GO
-CREATE TYPE PhoneNumber FROM CHAR(10);
+CREATE TYPE hf5a8e9_PhoneNumber FROM CHAR(10);
 GO
-CREATE TYPE FullName FROM NVARCHAR(100);
+CREATE TYPE hf5a8e9_FullName FROM NVARCHAR(100);
 GO
-CREATE TYPE Description FROM TEXT;
+CREATE TYPE hf5a8e9_Description FROM TEXT;
 GO
-CREATE TYPE Unicode_Description FROM NTEXT;
+CREATE TYPE hf5a8e9_Unicode_Description FROM NTEXT;
 GO
-CREATE TYPE ShortCode FROM CHAR(5);
+CREATE TYPE hf5a8e9_ShortCode FROM CHAR(5);
 GO
-CREATE TYPE LongText FROM VARCHAR(MAX);
+CREATE TYPE hf5a8e9_LongText FROM VARCHAR(MAX);
 GO
-CREATE TYPE UnicodeCode FROM NCHAR(10);
+CREATE TYPE hf5a8e9_UnicodeCode FROM NCHAR(10);
 GO
 
 -- Create Base Tables
@@ -123,14 +123,14 @@ GO
 
 CREATE TABLE len_udt_t3 (
     ID INT PRIMARY KEY,
-    Email EmailAddress,
-    Phone PhoneNumber,
-    Name FullName,
-    Desc1 Description,
-    Desc2 Unicode_Description,
-    Code ShortCode,
-    Details LongText,
-    UCode UnicodeCode
+    Email hf5a8e9_EmailAddress,
+    Phone hf5a8e9_PhoneNumber,
+    Name hf5a8e9_FullName,
+    Desc1 hf5a8e9_Description,
+    Desc2 hf5a8e9_Unicode_Description,
+    Code hf5a8e9_ShortCode,
+    Details hf5a8e9_LongText,
+    UCode hf5a8e9_UnicodeCode
 );
 GO
 
@@ -155,8 +155,8 @@ CREATE TABLE len_source_data (
     ID INT PRIMARY KEY,
     StringData VARCHAR(100),
     UnicodeData NVARCHAR(100),
-    EmailData EmailAddress,
-    CodeData ShortCode
+    EmailData hf5a8e9_EmailAddress,
+    CodeData hf5a8e9_ShortCode
 );
 GO
 
@@ -280,8 +280,8 @@ END;
 GO
 
 CREATE PROCEDURE len_sp_ValidateAndInsert
-    @Email EmailAddress,
-    @Name FullName
+    @Email hf5a8e9_EmailAddress,
+    @Name hf5a8e9_FullName
 AS
 BEGIN
     IF LEN(@Email) < 5 OR LEN(@Name) < 2
@@ -314,8 +314,8 @@ GO
 -- 40. Create Tables with Computed Columns
 CREATE TABLE len_computed_test (
     ID INT PRIMARY KEY,
-    Email EmailAddress,
-    Name FullName,
+    Email hf5a8e9_EmailAddress,
+    Name hf5a8e9_FullName,
     EmailLength AS LEN(Email) PERSISTED,
     NameLength AS LEN(Name) PERSISTED,
     TotalLength AS LEN(Email) + LEN(Name) PERSISTED,
@@ -330,11 +330,11 @@ GO
 -- 41. Create Table with Check Constraints
 CREATE TABLE len_constrained_test (
     ID INT PRIMARY KEY,
-    Email EmailAddress
+    Email hf5a8e9_EmailAddress
         CONSTRAINT CHK_Email_Length CHECK (LEN(Email) BETWEEN 5 AND 255),
-    Name FullName
+    Name hf5a8e9_FullName
         CONSTRAINT CHK_Name_Length CHECK (LEN(Name) > 0),
-    Code ShortCode
+    Code hf5a8e9_ShortCode
         CONSTRAINT CHK_Code_Length CHECK (LEN(Code) = 5)
 );
 GO

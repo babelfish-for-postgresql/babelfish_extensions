@@ -4,7 +4,7 @@ GO
 -- This file contains test cases to test un-mapped compile time error against Babelfish server.
 GO
 
-CREATE SCHEMA error_mapping;
+CREATE SCHEMA h1fed61_error_mapping;
 GO
 
 -- Example 1
@@ -39,7 +39,7 @@ GO
 begin transaction
 GO
 -- Executing test error_mapping.ErrorHandling1
-create procedure error_mapping.ErrorHandling1 as
+create procedure h1fed61_error_mapping.h1fed61_ErrorHandling1 as
 begin
 DECLARE @xml XML = '<Root><Child1>Value1</Child1><Child2>Value2</Child2></Root>';
 SET @xml.modify('replace value of (/Root/Child2/text())[1] with "NewValue"');
@@ -51,7 +51,7 @@ GO
 
 declare @err int = @@error; if (@err > 0 and @@trancount > 0) select cast('BATCH ONLY TERMINATING' as text) else if @err > 0 select cast('BATCH TERMINATING\ txn rolledback' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure error_mapping.ErrorHandling1;
+drop procedure h1fed61_error_mapping.h1fed61_ErrorHandling1;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
@@ -69,7 +69,7 @@ GO
 begin transaction
 GO
 -- Executing test error_mapping.ErrorHandling1
-create procedure error_mapping.ErrorHandling1 as
+create procedure h1fed61_error_mapping.h1fed61_ErrorHandling1 as
 begin
 DECLARE @xml XML = '<Root><Child1>Value1</Child1><Child2>Value2</Child2></Root>';
 SET @xml.modify('replace value of (/Root/Child2/text())[1] with "NewValue"');
@@ -81,7 +81,7 @@ GO
 
 declare @err int = @@error; if (@err > 0 and @@trancount > 0) select cast('BATCH ONLY TERMINATING' as text) else if @err > 0 select cast('BATCH TERMINATING\ txn rolledback' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure error_mapping.ErrorHandling1;
+drop procedure h1fed61_error_mapping.h1fed61_ErrorHandling1;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
@@ -123,7 +123,7 @@ GO
 begin transaction
 GO
 -- Executing test error_mapping.ErrorHandling1
-create procedure error_mapping.ErrorHandling1 as
+create procedure h1fed61_error_mapping.h1fed61_ErrorHandling1 as
 begin
 DECLARE @xml XML
 SET @xml = CONVERT(XML, '<Root>  
@@ -140,7 +140,7 @@ GO
 
 declare @err int = @@error; if (@err > 0 and @@trancount > 0) select cast('BATCH ONLY TERMINATING' as text) else if @err > 0 select cast('BATCH TERMINATING\ txn rolledback' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure error_mapping.ErrorHandling1;
+drop procedure h1fed61_error_mapping.h1fed61_ErrorHandling1;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
@@ -158,7 +158,7 @@ GO
 begin transaction
 GO
 -- Executing test error_mapping.ErrorHandling1
-create procedure error_mapping.ErrorHandling1 as
+create procedure h1fed61_error_mapping.h1fed61_ErrorHandling1 as
 begin
 DECLARE @xml XML
 SET @xml = CONVERT(XML, '<Root>  
@@ -175,7 +175,7 @@ GO
 
 declare @err int = @@error; if (@err > 0 and @@trancount > 0) select cast('BATCH ONLY TERMINATING' as text) else if @err > 0 select cast('BATCH TERMINATING\ txn rolledback' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure error_mapping.ErrorHandling1;
+drop procedure h1fed61_error_mapping.h1fed61_ErrorHandling1;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
@@ -187,6 +187,6 @@ set xact_abort OFF;
 GO
 
 
-DROP SCHEMA error_mapping;
+DROP SCHEMA h1fed61_error_mapping;
 GO
 

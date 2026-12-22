@@ -1,11 +1,11 @@
 -- dependent objects
-SELECT * FROM fn_varbintohexsubstring_vu_prepare_view
+SELECT * FROM hc97a76_fn_varbintohexsubstring_vu_prepare_view
 GO
 
-EXEC fn_varbintohexsubstring_vu_prepare_proc
+EXEC hc97a76_fn_varbintohexsubstring_vu_prepare_proc
 GO
 
-SELECT * FROM fn_varbintohexsubstring_vu_prepare_func()
+SELECT * FROM hc97a76_fn_varbintohexsubstring_vu_prepare_func()
 GO
 
 -- NULL expression results in NULL output
@@ -85,27 +85,27 @@ SELECT sys.fn_varbintohexsubstring(1,'1A2B3C4D', 2, 4);
 GO
 
 -- validate check constraint
-INSERT INTO babel_5654_t1 VALUES (0,0x123486534659789876435656,1,4)
+INSERT INTO hc97a76_babel_5654_t1 VALUES (0,0x123486534659789876435656,1,4)
 GO
-INSERT INTO babel_5654_t1 VALUES (1,0x123486534659789876435656,1,4)
+INSERT INTO hc97a76_babel_5654_t1 VALUES (1,0x123486534659789876435656,1,4)
 GO
-INSERT INTO babel_5654_t1 VALUES (1,0x123486534659789876435656,3,4)
+INSERT INTO hc97a76_babel_5654_t1 VALUES (1,0x123486534659789876435656,3,4)
 GO
 
-SELECT * FROM babel_5654_t1
+SELECT * FROM hc97a76_babel_5654_t1
 GO
 
 -- computed columns
-INSERT INTO babel_5654_t2 VALUES (1,0x23486534659789876435656,3,4)
+INSERT INTO hc97a76_babel_5654_t2 VALUES (1,0x23486534659789876435656,3,4)
 GO
 
-SELECT * FROM babel_5654_t2 WHERE [varbintohexsubstring] = sys.fn_varbintohexsubstring(1,0x23486534659789876435656,3,4)
+SELECT * FROM hc97a76_babel_5654_t2 WHERE [varbintohexsubstring] = sys.fn_varbintohexsubstring(1,0x23486534659789876435656,3,4)
 GO
 
 -- computed columns with user defined datatypes
-INSERT INTO babel_5654_t3 VALUES (1,0x23486534659789876435656,3,4)
+INSERT INTO hc97a76_babel_5654_t3 VALUES (1,0x23486534659789876435656,3,4)
 GO
 
-SELECT * FROM babel_5654_t3 WHERE [varbintohexsubstring] = sys.fn_varbintohexsubstring(1,0x23486534659789876435656,3,4)
+SELECT * FROM hc97a76_babel_5654_t3 WHERE [varbintohexsubstring] = sys.fn_varbintohexsubstring(1,0x23486534659789876435656,3,4)
 GO
  

@@ -1,5 +1,5 @@
 -- nvarchar is not supported in PG
-create table testing1(col nvarchar(60)); -- expect this to fail in the Postgres dialect
+create table h24522d_testing1(col nvarchar(60)); -- expect this to fail in the Postgres dialect
 GO
 
 -- check the babelfish version
@@ -16,11 +16,11 @@ valid
 ~~END~~
 
 -- nvarchar is supported in tsql dialect
-insert into testing1 (col) select N'Muffler';
-insert into testing1 (col) select N'Mülle';
-insert into testing1 (col) select N'MX Systems';
-insert into testing1 (col) select N'Magic';
-select * from testing1 order by col;
+insert into h24522d_testing1 (col) select N'Muffler';
+insert into h24522d_testing1 (col) select N'Mülle';
+insert into h24522d_testing1 (col) select N'MX Systems';
+insert into h24522d_testing1 (col) select N'Magic';
+select * from h24522d_testing1 order by col;
 GO
 ~~ROW COUNT: 1~~
 
@@ -40,14 +40,14 @@ MX Systems
 
 
 -- test case insensitive collation
-create table testing2 (col varchar(20) collate SQL_Latin1_General_CP1_CI_AS);
+create table h24522d_testing2 (col varchar(20) collate SQL_Latin1_General_CP1_CI_AS);
 GO
 
-insert into testing2 values ('JONES');
-insert into testing2 values ('jones');
-insert into testing2 values ('Jones');
-insert into testing2 values ('JoNes');
-insert into testing2 values ('JoNés');
+insert into h24522d_testing2 values ('JONES');
+insert into h24522d_testing2 values ('jones');
+insert into h24522d_testing2 values ('Jones');
+insert into h24522d_testing2 values ('JoNes');
+insert into h24522d_testing2 values ('JoNés');
 GO
 ~~ROW COUNT: 1~~
 
@@ -60,14 +60,14 @@ GO
 ~~ROW COUNT: 1~~
 
 
-select * from testing2 where col collate BBF_Unicode_General_CS_AS = 'JoNes';
+select * from h24522d_testing2 where col collate BBF_Unicode_General_CS_AS = 'JoNes';
 GO
 ~~START~~
 varchar
 JoNes
 ~~END~~
 
-select * from testing2 where col collate BBF_Unicode_General_CI_AS = 'JoNes';
+select * from h24522d_testing2 where col collate BBF_Unicode_General_CI_AS = 'JoNes';
 GO
 ~~START~~
 varchar
@@ -77,7 +77,7 @@ Jones
 JoNes
 ~~END~~
 
-select * from testing2 where col collate BBF_Unicode_General_CI_AI = 'JoNes';
+select * from h24522d_testing2 where col collate BBF_Unicode_General_CI_AI = 'JoNes';
 GO
 ~~START~~
 varchar
@@ -88,7 +88,7 @@ JoNes
 JoNés
 ~~END~~
 
-select * from testing2 where col collate BBF_Unicode_General_CS_AI = 'JoNes';
+select * from h24522d_testing2 where col collate BBF_Unicode_General_CS_AI = 'JoNes';
 GO
 ~~START~~
 varchar
@@ -98,12 +98,12 @@ JoNés
 
 
 -- test case insensitivity for default collation
-create table testing3 (c1 varchar(20), c2 char(20), c3 nvarchar(20));
+create table h24522d_testing3 (c1 varchar(20), c2 char(20), c3 nvarchar(20));
 GO
 
-insert into testing3 values ('JONES','JONES','JONES');
-insert into testing3 values ('JoneS','JoneS','JoneS');
-insert into testing3 values ('jOnes','jOnes','jOnes');
+insert into h24522d_testing3 values ('JONES','JONES','JONES');
+insert into h24522d_testing3 values ('JoneS','JoneS','JoneS');
+insert into h24522d_testing3 values ('jOnes','jOnes','jOnes');
 GO
 ~~ROW COUNT: 1~~
 
@@ -112,7 +112,7 @@ GO
 ~~ROW COUNT: 1~~
 
 
-select c1 from testing3 where c1='jones';
+select c1 from h24522d_testing3 where c1='jones';
 GO
 ~~START~~
 varchar
@@ -121,7 +121,7 @@ JoneS
 jOnes
 ~~END~~
 
-select c2 from testing3 where c2='jones';
+select c2 from h24522d_testing3 where c2='jones';
 GO
 ~~START~~
 char
@@ -130,7 +130,7 @@ JoneS
 jOnes               
 ~~END~~
 
-select c3 from testing3 where c3='jones';
+select c3 from h24522d_testing3 where c3='jones';
 GO
 ~~START~~
 nvarchar
@@ -141,15 +141,15 @@ jOnes
 
 
 -- test LIKE to ILIKE transformation
-create table testing4 (c1 varchar(20), c2 char(20), c3 nvarchar(20));
-create index c1_idx on testing4 (c1);
+create table h24522d_testing4 (c1 varchar(20), c2 char(20), c3 nvarchar(20));
+create index c1_idx on h24522d_testing4 (c1);
 GO
 
-insert into testing4 values ('JONES','JONES','JONES');
-insert into testing4 values ('JoneS','JoneS','JoneS');
-insert into testing4 values ('jOnes','jOnes','jOnes');
-insert into testing4 values ('abcD','AbcD','ABCd');
-insert into testing4 values ('äbĆD','äḃcD','äƀCd');
+insert into h24522d_testing4 values ('JONES','JONES','JONES');
+insert into h24522d_testing4 values ('JoneS','JoneS','JoneS');
+insert into h24522d_testing4 values ('jOnes','jOnes','jOnes');
+insert into h24522d_testing4 values ('abcD','AbcD','ABCd');
+insert into h24522d_testing4 values ('äbĆD','äḃcD','äƀCd');
 GO
 ~~ROW COUNT: 1~~
 
@@ -178,15 +178,15 @@ off
 SET babelfish_showplan_all ON;
 GO
 -- test that like is case-insenstive
-select c1 from testing4 where c1 LIKE 'jones'; -- this gets converted to '='
+select c1 from h24522d_testing4 where c1 LIKE 'jones'; -- this gets converted to '='
 GO
 ~~START~~
 text
-Query Text: select c1 from testing4 where c1 LIKE 'jones'
-Bitmap Heap Scan on testing4  (cost=4.17..11.29 rows=1 width=32)
+Query Text: select c1 from h24522d_testing4 where c1 LIKE 'jones'
+Bitmap Heap Scan on h24522d_testing4  (cost=4.17..11.29 rows=1 width=32)
   Recheck Cond: (c1 = 'jones'::"varchar")
   Filter: ((c1)::text ~~* 'jones'::text COLLATE chinese_prc_cs_as)
-  ->  Bitmap Index Scan on c1_idxtesting49a168d73f3ba5aacdfd495b931b8d187  (cost=0.00..4.17 rows=3 width=0)
+  ->  Bitmap Index Scan on c1_idxh24522d_testing49a168d73f3ba5aacdfd495b931b8d187  (cost=0.00..4.17 rows=3 width=0)
         Index Cond: (c1 = 'jones'::"varchar")
 ~~END~~
 
@@ -196,15 +196,15 @@ Babelfish T-SQL Batch Parsing Time: 2.856 ms
 ~~END~~
 
 
-select c1 from testing4 where c1 LIKE 'Jon%';
+select c1 from h24522d_testing4 where c1 LIKE 'Jon%';
 GO
 ~~START~~
 text
-Query Text: select c1 from testing4 where c1 LIKE 'Jon%'
-Bitmap Heap Scan on testing4  (cost=4.18..11.30 rows=1 width=32)
+Query Text: select c1 from h24522d_testing4 where c1 LIKE 'Jon%'
+Bitmap Heap Scan on h24522d_testing4  (cost=4.18..11.30 rows=1 width=32)
   Recheck Cond: ((c1 >= 'Jon'::"varchar") AND (c1 < 'Jon?'::"varchar"))
   Filter: ((c1)::text ~~* 'Jon%'::text COLLATE chinese_prc_cs_as)
-  ->  Bitmap Index Scan on c1_idxtesting49a168d73f3ba5aacdfd495b931b8d187  (cost=0.00..4.18 rows=3 width=0)
+  ->  Bitmap Index Scan on c1_idxh24522d_testing49a168d73f3ba5aacdfd495b931b8d187  (cost=0.00..4.18 rows=3 width=0)
         Index Cond: ((c1 >= 'Jon'::"varchar") AND (c1 < 'Jon?'::"varchar"))
 ~~END~~
 
@@ -214,15 +214,15 @@ Babelfish T-SQL Batch Parsing Time: 0.092 ms
 ~~END~~
 
 
-select c1 from testing4 where c1 LIKE 'jone_';
+select c1 from h24522d_testing4 where c1 LIKE 'jone_';
 GO
 ~~START~~
 text
-Query Text: select c1 from testing4 where c1 LIKE 'jone_'
-Bitmap Heap Scan on testing4  (cost=4.18..11.30 rows=1 width=32)
+Query Text: select c1 from h24522d_testing4 where c1 LIKE 'jone_'
+Bitmap Heap Scan on h24522d_testing4  (cost=4.18..11.30 rows=1 width=32)
   Recheck Cond: ((c1 >= 'jone'::"varchar") AND (c1 < 'jone?'::"varchar"))
   Filter: ((c1)::text ~~* 'jone_'::text COLLATE chinese_prc_cs_as)
-  ->  Bitmap Index Scan on c1_idxtesting49a168d73f3ba5aacdfd495b931b8d187  (cost=0.00..4.18 rows=3 width=0)
+  ->  Bitmap Index Scan on c1_idxh24522d_testing49a168d73f3ba5aacdfd495b931b8d187  (cost=0.00..4.18 rows=3 width=0)
         Index Cond: ((c1 >= 'jone'::"varchar") AND (c1 < 'jone?'::"varchar"))
 ~~END~~
 
@@ -232,14 +232,14 @@ Babelfish T-SQL Batch Parsing Time: 0.084 ms
 ~~END~~
 
 
-select c1 from testing4 where c1 LIKE '_one_';
+select c1 from h24522d_testing4 where c1 LIKE '_one_';
 GO
 ~~START~~
 text
-Query Text: select c1 from testing4 where c1 LIKE '_one_'
-Bitmap Heap Scan on testing4  (cost=11.40..29.53 rows=5 width=32)
+Query Text: select c1 from h24522d_testing4 where c1 LIKE '_one_'
+Bitmap Heap Scan on h24522d_testing4  (cost=11.40..29.53 rows=5 width=32)
   Filter: ((c1)::text ~~* '_one_'::text COLLATE chinese_prc_cs_as)
-  ->  Bitmap Index Scan on c1_idxtesting49a168d73f3ba5aacdfd495b931b8d187  (cost=0.00..11.40 rows=650 width=0)
+  ->  Bitmap Index Scan on c1_idxh24522d_testing49a168d73f3ba5aacdfd495b931b8d187  (cost=0.00..11.40 rows=650 width=0)
 ~~END~~
 
 ~~START~~
@@ -248,14 +248,14 @@ Babelfish T-SQL Batch Parsing Time: 0.079 ms
 ~~END~~
 
 
-select c1 from testing4 where c1 LIKE '%on%s';
+select c1 from h24522d_testing4 where c1 LIKE '%on%s';
 GO
 ~~START~~
 text
-Query Text: select c1 from testing4 where c1 LIKE '%on%s'
-Bitmap Heap Scan on testing4  (cost=11.41..29.53 rows=26 width=32)
+Query Text: select c1 from h24522d_testing4 where c1 LIKE '%on%s'
+Bitmap Heap Scan on h24522d_testing4  (cost=11.41..29.53 rows=26 width=32)
   Filter: ((c1)::text ~~* '%on%s'::text COLLATE chinese_prc_cs_as)
-  ->  Bitmap Index Scan on c1_idxtesting49a168d73f3ba5aacdfd495b931b8d187  (cost=0.00..11.40 rows=650 width=0)
+  ->  Bitmap Index Scan on c1_idxh24522d_testing49a168d73f3ba5aacdfd495b931b8d187  (cost=0.00..11.40 rows=650 width=0)
 ~~END~~
 
 ~~START~~
@@ -265,15 +265,15 @@ Babelfish T-SQL Batch Parsing Time: 0.084 ms
 
 
 -- test that like is accent-senstive for CI_AS collation
-select c1 from testing4 where c1 LIKE 'ab%';
+select c1 from h24522d_testing4 where c1 LIKE 'ab%';
 GO
 ~~START~~
 text
-Query Text: select c1 from testing4 where c1 LIKE 'ab%'
-Bitmap Heap Scan on testing4  (cost=4.18..11.30 rows=1 width=32)
+Query Text: select c1 from h24522d_testing4 where c1 LIKE 'ab%'
+Bitmap Heap Scan on h24522d_testing4  (cost=4.18..11.30 rows=1 width=32)
   Recheck Cond: ((c1 >= 'ab'::"varchar") AND (c1 < 'ab?'::"varchar"))
   Filter: ((c1)::text ~~* 'ab%'::text COLLATE chinese_prc_cs_as)
-  ->  Bitmap Index Scan on c1_idxtesting49a168d73f3ba5aacdfd495b931b8d187  (cost=0.00..4.18 rows=3 width=0)
+  ->  Bitmap Index Scan on c1_idxh24522d_testing49a168d73f3ba5aacdfd495b931b8d187  (cost=0.00..4.18 rows=3 width=0)
         Index Cond: ((c1 >= 'ab'::"varchar") AND (c1 < 'ab?'::"varchar"))
 ~~END~~
 
@@ -282,15 +282,15 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.093 ms
 ~~END~~
 
-select c1 from testing4 where c1 LIKE 'äb%';
+select c1 from h24522d_testing4 where c1 LIKE 'äb%';
 GO
 ~~START~~
 text
-Query Text: select c1 from testing4 where c1 LIKE '?b%'
-Bitmap Heap Scan on testing4  (cost=4.18..11.30 rows=1 width=32)
+Query Text: select c1 from h24522d_testing4 where c1 LIKE '?b%'
+Bitmap Heap Scan on h24522d_testing4  (cost=4.18..11.30 rows=1 width=32)
   Recheck Cond: ((c1 >= '?b'::"varchar") AND (c1 < '?b?'::"varchar"))
   Filter: ((c1)::text ~~* '?b%'::text COLLATE chinese_prc_cs_as)
-  ->  Bitmap Index Scan on c1_idxtesting49a168d73f3ba5aacdfd495b931b8d187  (cost=0.00..4.18 rows=3 width=0)
+  ->  Bitmap Index Scan on c1_idxh24522d_testing49a168d73f3ba5aacdfd495b931b8d187  (cost=0.00..4.18 rows=3 width=0)
         Index Cond: ((c1 >= '?b'::"varchar") AND (c1 < '?b?'::"varchar"))
 ~~END~~
 
@@ -299,15 +299,15 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.086 ms
 ~~END~~
 
-select c1 from testing4 where c1 LIKE 'äḃĆ_';
+select c1 from h24522d_testing4 where c1 LIKE 'äḃĆ_';
 GO
 ~~START~~
 text
-Query Text: select c1 from testing4 where c1 LIKE '???_'
-Bitmap Heap Scan on testing4  (cost=4.18..11.30 rows=1 width=32)
+Query Text: select c1 from h24522d_testing4 where c1 LIKE '???_'
+Bitmap Heap Scan on h24522d_testing4  (cost=4.18..11.30 rows=1 width=32)
   Recheck Cond: ((c1 >= '???'::"varchar") AND (c1 < '????'::"varchar"))
   Filter: ((c1)::text ~~* '???_'::text COLLATE chinese_prc_cs_as)
-  ->  Bitmap Index Scan on c1_idxtesting49a168d73f3ba5aacdfd495b931b8d187  (cost=0.00..4.18 rows=3 width=0)
+  ->  Bitmap Index Scan on c1_idxh24522d_testing49a168d73f3ba5aacdfd495b931b8d187  (cost=0.00..4.18 rows=3 width=0)
         Index Cond: ((c1 >= '???'::"varchar") AND (c1 < '????'::"varchar"))
 ~~END~~
 
@@ -318,14 +318,14 @@ Babelfish T-SQL Batch Parsing Time: 0.088 ms
 
 
 -- test not like
-select c1 from testing4 where c1 NOT LIKE 'jones';
+select c1 from h24522d_testing4 where c1 NOT LIKE 'jones';
 GO
 ~~START~~
 text
-Query Text: select c1 from testing4 where c1 NOT LIKE 'jones'
-Bitmap Heap Scan on testing4  (cost=11.56..31.31 rows=647 width=32)
+Query Text: select c1 from h24522d_testing4 where c1 NOT LIKE 'jones'
+Bitmap Heap Scan on h24522d_testing4  (cost=11.56..31.31 rows=647 width=32)
   Filter: ((c1 <> 'jones'::"varchar") AND ((c1)::text !~~* 'jones'::text COLLATE chinese_prc_cs_as))
-  ->  Bitmap Index Scan on c1_idxtesting49a168d73f3ba5aacdfd495b931b8d187  (cost=0.00..11.40 rows=650 width=0)
+  ->  Bitmap Index Scan on c1_idxh24522d_testing49a168d73f3ba5aacdfd495b931b8d187  (cost=0.00..11.40 rows=650 width=0)
 ~~END~~
 
 ~~START~~
@@ -334,14 +334,14 @@ Babelfish T-SQL Batch Parsing Time: 0.575 ms
 ~~END~~
 
 
-select c1 from testing4 where c1 NOT LIKE 'jone%';
+select c1 from h24522d_testing4 where c1 NOT LIKE 'jone%';
 GO
 ~~START~~
 text
-Query Text: select c1 from testing4 where c1 NOT LIKE 'jone%'
-Bitmap Heap Scan on testing4  (cost=11.56..32.94 rows=648 width=32)
+Query Text: select c1 from h24522d_testing4 where c1 NOT LIKE 'jone%'
+Bitmap Heap Scan on h24522d_testing4  (cost=11.56..32.94 rows=648 width=32)
   Filter: (((c1)::text !~~* 'jone%'::text COLLATE chinese_prc_cs_as) OR (c1 < 'jone'::"varchar") OR (c1 >= 'jone?'::"varchar"))
-  ->  Bitmap Index Scan on c1_idxtesting49a168d73f3ba5aacdfd495b931b8d187  (cost=0.00..11.40 rows=650 width=0)
+  ->  Bitmap Index Scan on c1_idxh24522d_testing49a168d73f3ba5aacdfd495b931b8d187  (cost=0.00..11.40 rows=650 width=0)
 ~~END~~
 
 ~~START~~
@@ -350,14 +350,14 @@ Babelfish T-SQL Batch Parsing Time: 0.087 ms
 ~~END~~
 
 
-select c1 from testing4 where c1 NOT LIKE 'ä%';
+select c1 from h24522d_testing4 where c1 NOT LIKE 'ä%';
 GO
 ~~START~~
 text
-Query Text: select c1 from testing4 where c1 NOT LIKE '?%'
-Bitmap Heap Scan on testing4  (cost=11.55..32.92 rows=592 width=32)
+Query Text: select c1 from h24522d_testing4 where c1 NOT LIKE '?%'
+Bitmap Heap Scan on h24522d_testing4  (cost=11.55..32.92 rows=592 width=32)
   Filter: (((c1)::text !~~* '?%'::text COLLATE chinese_prc_cs_as) OR (c1 < '?'::"varchar") OR (c1 >= '??'::"varchar"))
-  ->  Bitmap Index Scan on c1_idxtesting49a168d73f3ba5aacdfd495b931b8d187  (cost=0.00..11.40 rows=650 width=0)
+  ->  Bitmap Index Scan on c1_idxh24522d_testing49a168d73f3ba5aacdfd495b931b8d187  (cost=0.00..11.40 rows=650 width=0)
 ~~END~~
 
 ~~START~~
@@ -368,15 +368,15 @@ Babelfish T-SQL Batch Parsing Time: 0.086 ms
 
 
 -- wild card literals are transformed to equal
-select c1 from testing4 where c1 LIKE '\%ones';
+select c1 from h24522d_testing4 where c1 LIKE '\%ones';
 GO
 ~~START~~
 text
-Query Text: select c1 from testing4 where c1 LIKE '\%ones'
-Bitmap Heap Scan on testing4  (cost=4.18..11.30 rows=1 width=32)
+Query Text: select c1 from h24522d_testing4 where c1 LIKE '\%ones'
+Bitmap Heap Scan on h24522d_testing4  (cost=4.18..11.30 rows=1 width=32)
   Recheck Cond: ((c1 >= '\'::"varchar") AND (c1 < '\?'::"varchar"))
   Filter: ((c1)::text ~~* '\%ones'::text COLLATE chinese_prc_cs_as)
-  ->  Bitmap Index Scan on c1_idxtesting49a168d73f3ba5aacdfd495b931b8d187  (cost=0.00..4.18 rows=3 width=0)
+  ->  Bitmap Index Scan on c1_idxh24522d_testing49a168d73f3ba5aacdfd495b931b8d187  (cost=0.00..4.18 rows=3 width=0)
         Index Cond: ((c1 >= '\'::"varchar") AND (c1 < '\?'::"varchar"))
 ~~END~~
 
@@ -386,15 +386,15 @@ Babelfish T-SQL Batch Parsing Time: 0.143 ms
 ~~END~~
 
 
-select c1 from testing4 where c1 LIKE '\_ones';
+select c1 from h24522d_testing4 where c1 LIKE '\_ones';
 GO
 ~~START~~
 text
-Query Text: select c1 from testing4 where c1 LIKE '\_ones'
-Bitmap Heap Scan on testing4  (cost=4.18..11.30 rows=1 width=32)
+Query Text: select c1 from h24522d_testing4 where c1 LIKE '\_ones'
+Bitmap Heap Scan on h24522d_testing4  (cost=4.18..11.30 rows=1 width=32)
   Recheck Cond: ((c1 >= '\'::"varchar") AND (c1 < '\?'::"varchar"))
   Filter: ((c1)::text ~~* '\_ones'::text COLLATE chinese_prc_cs_as)
-  ->  Bitmap Index Scan on c1_idxtesting49a168d73f3ba5aacdfd495b931b8d187  (cost=0.00..4.18 rows=3 width=0)
+  ->  Bitmap Index Scan on c1_idxh24522d_testing49a168d73f3ba5aacdfd495b931b8d187  (cost=0.00..4.18 rows=3 width=0)
         Index Cond: ((c1 >= '\'::"varchar") AND (c1 < '\?'::"varchar"))
 ~~END~~
 
@@ -407,7 +407,7 @@ Babelfish T-SQL Batch Parsing Time: 0.085 ms
 SET babelfish_showplan_all OFF;
 GO
 -- test combining with other string functions
-select c1 from testing4 where c1 LIKE lower('_ones');
+select c1 from h24522d_testing4 where c1 LIKE lower('_ones');
 GO
 ~~START~~
 varchar
@@ -416,7 +416,7 @@ JoneS
 jOnes
 ~~END~~
 
-select c1 from testing4 where c1 LIKE upper('_ones');
+select c1 from h24522d_testing4 where c1 LIKE upper('_ones');
 GO
 ~~START~~
 varchar
@@ -425,7 +425,7 @@ JoneS
 jOnes
 ~~END~~
 
-select c1 from testing4 where c1 LIKE concat('_on','_s');
+select c1 from h24522d_testing4 where c1 LIKE concat('_on','_s');
 GO
 ~~START~~
 varchar
@@ -434,14 +434,14 @@ JoneS
 jOnes
 ~~END~~
 
-select c1 from testing4 where c1 LIKE concat('a','%d');
+select c1 from h24522d_testing4 where c1 LIKE concat('a','%d');
 GO
 ~~START~~
 varchar
 abcD
 ~~END~~
 
-select c1 from testing4 where c1 NOT LIKE lower('%s') COLLATE sql_latin1_general_cp1_ci_as;
+select c1 from h24522d_testing4 where c1 NOT LIKE lower('%s') COLLATE sql_latin1_general_cp1_ci_as;
 GO
 ~~START~~
 varchar
@@ -450,14 +450,14 @@ abcD
 ~~END~~
 
 -- test sub-queries
-Select * from testing4 where c1 LIKE (select c1 from testing4 where c1 LIKE 'AbcD');
+Select * from h24522d_testing4 where c1 LIKE (select c1 from h24522d_testing4 where c1 LIKE 'AbcD');
 GO
 ~~START~~
 varchar#!#char#!#nvarchar
 abcD#!#AbcD                #!#ABCd
 ~~END~~
 
-Select * from testing4 where c2 NOT LIKE (select c2 from testing4 where c2 NOT LIKE 'jo%' AND c2 NOT LIKE 'ä%');
+Select * from h24522d_testing4 where c2 NOT LIKE (select c2 from h24522d_testing4 where c2 NOT LIKE 'jo%' AND c2 NOT LIKE 'ä%');
 GO
 ~~START~~
 varchar#!#char#!#nvarchar
@@ -465,15 +465,15 @@ varchar#!#char#!#nvarchar
 
 ~~ERROR (Message: more than one row returned by a subquery used as an expression)~~
 
-Select * from testing4 where c3 LIKE (select c3 from testing4 where c3 NOT LIKE'jo%' AND c3 NOT LIKE 'ä%');
+Select * from h24522d_testing4 where c3 LIKE (select c3 from h24522d_testing4 where c3 NOT LIKE'jo%' AND c3 NOT LIKE 'ä%');
 GO
 ~~START~~
 varchar#!#char#!#nvarchar
 abcD#!#AbcD                #!#ABCd
 ~~END~~
 
-with p1 as (select c1 from testing4 where c1 LIKE '__Ć_'),
-p2 as (select c3 from testing4 where c3 LIKE 'äƀ__')
+with p1 as (select c1 from h24522d_testing4 where c1 LIKE '__Ć_'),
+p2 as (select c3 from h24522d_testing4 where c3 LIKE 'äƀ__')
 select * from p1 union all select * from p2;
 GO
 ~~START~~
@@ -483,7 +483,7 @@ nvarchar
 ~~END~~
 
 -- test case expression
-select c2,(case when c2 LIKE '_bc%' then 1 when c2 LIKE 'jon%' then 2 when c3 LIKE 'ä%' then 3 end) from testing4;
+select c2,(case when c2 LIKE '_bc%' then 1 when c2 LIKE 'jon%' then 2 when c3 LIKE 'ä%' then 3 end) from h24522d_testing4;
 GO
 ~~START~~
 char#!#int
@@ -495,12 +495,12 @@ AbcD                #!#1
 ~~END~~
 
 -- test that LIKE transformation is applied only for CI_AS column
-create table testing5(c1 varchar(20) COLLATE SQL_Latin1_General_CP1_CS_AS);
+create table h24522d_testing5(c1 varchar(20) COLLATE SQL_Latin1_General_CP1_CS_AS);
 GO
-insert into testing5 values ('JONES');
-insert into testing5 values ('JoneS');
-insert into testing5 values ('abcD');
-insert into testing5 values ('äbĆD');
+insert into h24522d_testing5 values ('JONES');
+insert into h24522d_testing5 values ('JoneS');
+insert into h24522d_testing5 values ('abcD');
+insert into h24522d_testing5 values ('äbĆD');
 GO
 ~~ROW COUNT: 1~~
 
@@ -511,7 +511,7 @@ GO
 ~~ROW COUNT: 1~~
 
 
-select * from testing5 where c1 LIKE 'jo%'; -- does not use the transformation
+select * from h24522d_testing5 where c1 LIKE 'jo%'; -- does not use the transformation
 GO
 ~~START~~
 varchar
@@ -519,12 +519,12 @@ varchar
 
 SET babelfish_showplan_all ON;
 GO
-select * from testing5 where c1 LIKE 'jo%';
+select * from h24522d_testing5 where c1 LIKE 'jo%';
 GO
 ~~START~~
 text
-Query Text: select * from testing5 where c1 LIKE 'jo%'
-Seq Scan on testing5  (cost=0.00..33.80 rows=1 width=32)
+Query Text: select * from h24522d_testing5 where c1 LIKE 'jo%'
+Seq Scan on h24522d_testing5  (cost=0.00..33.80 rows=1 width=32)
   Disabled: true
   Filter: (((c1)::text ~~ 'jo%'::text COLLATE bbf_unicode_cp1_cs_as) AND (c1 >= 'jo'::"varchar" COLLATE bbf_unicode_cp1_cs_as) AND (c1 < 'jo?'::"varchar" COLLATE bbf_unicode_cp1_cs_as))
 ~~END~~
@@ -536,7 +536,7 @@ Babelfish T-SQL Batch Parsing Time: 0.079 ms
 
 SET babelfish_showplan_all OFF;
 GO
-select * from testing5 where c1 NOT LIKE 'j%';
+select * from h24522d_testing5 where c1 NOT LIKE 'j%';
 GO
 ~~START~~
 varchar
@@ -546,14 +546,14 @@ abcD
 äb?D
 ~~END~~
 
-select * from testing5 where c1 LIKE 'AB%';
+select * from h24522d_testing5 where c1 LIKE 'AB%';
 GO
 ~~START~~
 varchar
 ~~END~~
 
 
-SELECT * from testing5 where c1 like '';
+SELECT * from h24522d_testing5 where c1 like '';
 GO
 ~~START~~
 varchar
@@ -561,12 +561,12 @@ varchar
 
 SET babelfish_showplan_all ON;
 GO
-SELECT * from testing5 where c1 like '';
+SELECT * from h24522d_testing5 where c1 like '';
 GO
 ~~START~~
 text
-Query Text: SELECT * from testing5 where c1 like ''
-Seq Scan on testing5  (cost=0.00..30.40 rows=1 width=32)
+Query Text: SELECT * from h24522d_testing5 where c1 like ''
+Seq Scan on h24522d_testing5  (cost=0.00..30.40 rows=1 width=32)
   Disabled: true
   Filter: (((c1)::text ~~ ''::text COLLATE bbf_unicode_cp1_cs_as) AND (c1 = ''::"varchar" COLLATE bbf_unicode_cp1_cs_as))
 ~~END~~
@@ -578,7 +578,7 @@ Babelfish T-SQL Batch Parsing Time: 0.076 ms
 
 SET babelfish_showplan_all OFF;
 GO
-SELECT * from testing5 where c1 like NULL;
+SELECT * from h24522d_testing5 where c1 like NULL;
 GO
 ~~START~~
 varchar
@@ -586,11 +586,11 @@ varchar
 
 SET babelfish_showplan_all ON;
 GO
-SELECT * from testing5 where c1 like NULL;
+SELECT * from h24522d_testing5 where c1 like NULL;
 GO
 ~~START~~
 text
-Query Text: SELECT * from testing5 where c1 like NULL
+Query Text: SELECT * from h24522d_testing5 where c1 like NULL
 Result  (cost=0.00..0.00 rows=0 width=0)
   One-Time Filter: false
 ~~END~~
@@ -603,7 +603,7 @@ Babelfish T-SQL Batch Parsing Time: 0.078 ms
 SET babelfish_showplan_all OFF;
 GO
 
-SELECT * FROM testing5 where c1 COLLATE French_CI_AS like 'jo%' ;
+SELECT * FROM h24522d_testing5 where c1 COLLATE French_CI_AS like 'jo%' ;
 GO
 ~~START~~
 varchar
@@ -613,12 +613,12 @@ JoneS
 
 SET babelfish_showplan_all ON;
 GO
-SELECT * FROM testing5 where c1 COLLATE French_CI_AS like 'jo%' ;
+SELECT * FROM h24522d_testing5 where c1 COLLATE French_CI_AS like 'jo%' ;
 GO
 ~~START~~
 text
-Query Text: SELECT * FROM testing5 where c1 COLLATE French_CI_AS like 'jo%'
-Seq Scan on testing5  (cost=0.00..33.80 rows=1 width=32)
+Query Text: SELECT * FROM h24522d_testing5 where c1 COLLATE French_CI_AS like 'jo%'
+Seq Scan on h24522d_testing5  (cost=0.00..33.80 rows=1 width=32)
   Disabled: true
   Filter: (((c1)::text ~~* 'jo%'::text COLLATE french_cs_as) AND (c1 >= 'jo'::"varchar" COLLATE french_ci_as) AND (c1 < 'jo?'::"varchar" COLLATE french_ci_as))
 ~~END~~
@@ -630,7 +630,7 @@ Babelfish T-SQL Batch Parsing Time: 0.094 ms
 
 SET babelfish_showplan_all OFF;
 GO
-SELECT * FROM testing5 where c1 COLLATE Chinese_PRC_CI_AS like 'jo%' ;
+SELECT * FROM h24522d_testing5 where c1 COLLATE Chinese_PRC_CI_AS like 'jo%' ;
 GO
 ~~START~~
 varchar
@@ -640,12 +640,12 @@ JoneS
 
 SET babelfish_showplan_all ON;
 GO
-SELECT * FROM testing5 where c1 COLLATE Chinese_PRC_CI_AS like 'jo%' ;
+SELECT * FROM h24522d_testing5 where c1 COLLATE Chinese_PRC_CI_AS like 'jo%' ;
 GO
 ~~START~~
 text
-Query Text: SELECT * FROM testing5 where c1 COLLATE Chinese_PRC_CI_AS like 'jo%'
-Seq Scan on testing5  (cost=0.00..33.80 rows=1 width=32)
+Query Text: SELECT * FROM h24522d_testing5 where c1 COLLATE Chinese_PRC_CI_AS like 'jo%'
+Seq Scan on h24522d_testing5  (cost=0.00..33.80 rows=1 width=32)
   Disabled: true
   Filter: (((c1)::text ~~* 'jo%'::text COLLATE chinese_prc_cs_as) AND (c1 >= 'jo'::"varchar") AND (c1 < 'jo?'::"varchar"))
 ~~END~~
@@ -659,7 +659,7 @@ SET babelfish_showplan_all OFF;
 GO
 
 -- expect different result order from previous select
-select * from testing1 order by col;
+select * from h24522d_testing1 order by col;
 GO
 ~~START~~
 nvarchar
@@ -670,7 +670,7 @@ MX Systems
 ~~END~~
 
 -- test expression level collate, expect the same result order
-select * from testing1 order by col collate Finnish_Swedish_CS_AS;
+select * from h24522d_testing1 order by col collate Finnish_Swedish_CS_AS;
 GO
 ~~START~~
 nvarchar
@@ -960,13 +960,13 @@ vietnamese_cs_as#!#1066#!#0#!#196608#!#0#!#12
 ~~END~~
 
 -- clean up
-drop table testing1;
+drop table h24522d_testing1;
 GO
-drop table testing2;
+drop table h24522d_testing2;
 GO
-drop table testing3;
+drop table h24522d_testing3;
 GO
-drop table testing4;
+drop table h24522d_testing4;
 GO
-drop table testing5;
+drop table h24522d_testing5;
 GO

@@ -1,113 +1,113 @@
-DROP PROCEDURE IF EXISTS get_column_info_p1;
+DROP PROCEDURE IF EXISTS h25d620_get_column_info_p1;
 GO
 
-DROP TABLE IF EXISTS ResultTable1;
+DROP TABLE IF EXISTS h25d620_ResultTable1;
 GO
 
-DROP TABLE IF EXISTS ResultTable2;
+DROP TABLE IF EXISTS h25d620_ResultTable2;
 GO
 
-DROP TABLE IF EXISTS ResultTable3;
+DROP TABLE IF EXISTS h25d620_ResultTable3;
 GO
 
-DROP TABLE IF EXISTS ResultTable4;
+DROP TABLE IF EXISTS h25d620_ResultTable4;
 GO
 
-DROP TABLE IF EXISTS ResultTable5;
+DROP TABLE IF EXISTS h25d620_ResultTable5;
 GO
 
-DROP TABLE IF EXISTS ResultTable6;
+DROP TABLE IF EXISTS h25d620_ResultTable6;
 GO
 
-DROP TABLE IF EXISTS ResultTable7;
+DROP TABLE IF EXISTS h25d620_ResultTable7;
 GO
 
-DROP TABLE IF EXISTS ResultTable8;
+DROP TABLE IF EXISTS h25d620_ResultTable8;
 GO
 
-DROP TABLE IF EXISTS ResultTable9;
+DROP TABLE IF EXISTS h25d620_ResultTable9;
 GO
 
-DROP TABLE IF EXISTS ResultTable10;
+DROP TABLE IF EXISTS h25d620_ResultTable10;
 GO
 
-DROP TABLE IF EXISTS EmptyMoneyTable;
+DROP TABLE IF EXISTS h25d620_EmptyMoneyTable;
 GO
 
-DROP TABLE IF EXISTS ResultTableEmpty;
+DROP TABLE IF EXISTS h25d620_ResultTableEmpty;
 GO
 
-DROP TABLE IF EXISTS ExtremeMoneyTable;
+DROP TABLE IF EXISTS h25d620_ExtremeMoneyTable;
 GO
 
-DROP TABLE IF EXISTS ResultTableExtreme;
+DROP TABLE IF EXISTS h25d620_ResultTableExtreme;
 GO
 
-DROP TABLE IF EXISTS MixedNullMoneyTable;
+DROP TABLE IF EXISTS h25d620_MixedNullMoneyTable;
 GO
 
-DROP TABLE IF EXISTS ResultTableMixedNull;
+DROP TABLE IF EXISTS h25d620_ResultTableMixedNull;
 GO
 
-DROP TABLE IF EXISTS OverflowMoneyTable;
+DROP TABLE IF EXISTS h25d620_OverflowMoneyTable;
 GO
 
-DROP TABLE IF EXISTS ResultTableOverflow;
+DROP TABLE IF EXISTS h25d620_ResultTableOverflow;
 GO
 
-DROP TABLE IF EXISTS NonMoneyTable;
+DROP TABLE IF EXISTS h25d620_NonMoneyTable;
 GO
 
-DROP TABLE IF EXISTS ResultTableNonMoney;
+DROP TABLE IF EXISTS h25d620_ResultTableNonMoney;
 GO
 
 -- Clean up Check Constraint Test
-DROP TABLE IF EXISTS ResultTableCheck;
+DROP TABLE IF EXISTS h25d620_ResultTableCheck;
 GO
 
-DROP TABLE IF EXISTS CheckConstraintMoneyTable;
+DROP TABLE IF EXISTS h25d620_CheckConstraintMoneyTable;
 GO
 
 -- Clean up Complex Dependent Objects Tests
-DROP TABLE IF EXISTS ResultTableView;
+DROP TABLE IF EXISTS h25d620_ResultTableView;
 GO
 
-DROP TABLE IF EXISTS ResultTableFunction;
+DROP TABLE IF EXISTS h25d620_ResultTableFunction;
 GO
 
-DROP VIEW IF EXISTS MoneyView;
+DROP VIEW IF EXISTS h25d620_MoneyView;
 GO
 
-DROP FUNCTION IF EXISTS GetTotalMoney;
+DROP FUNCTION IF EXISTS h25d620_GetTotalMoney;
 GO
 
-DROP PROCEDURE IF EXISTS InsertMoney;
+DROP PROCEDURE IF EXISTS h25d620_InsertMoney;
 GO
 
 -- Clean up Indexed View Test
-DROP TABLE IF EXISTS ResultTableIndexedView;
+DROP TABLE IF EXISTS h25d620_ResultTableIndexedView;
 GO
 
-DROP VIEW IF EXISTS IndexedMoneyView;
+DROP VIEW IF EXISTS h25d620_IndexedMoneyView;
 GO
 
-DROP TABLE IF EXISTS IndexedViewBaseTable;
+DROP TABLE IF EXISTS h25d620_IndexedViewBaseTable;
 GO
 
-DROP TABLE IF EXISTS CurrencyMoneyTable;
+DROP TABLE IF EXISTS h25d620_CurrencyMoneyTable;
 GO
 
-DROP TABLE IF EXISTS ResultTableCurrency1;
+DROP TABLE IF EXISTS h25d620_ResultTableCurrency1;
 GO
 
-DROP TABLE IF EXISTS ResultTableCurrency2;
+DROP TABLE IF EXISTS h25d620_ResultTableCurrency2;
 GO
 
-DROP TABLE IF EXISTS ResultTableCurrency3;
+DROP TABLE IF EXISTS h25d620_ResultTableCurrency3;
 GO
 
-DROP TABLE IF EXISTS ResultTableCurrency4;
+DROP TABLE IF EXISTS h25d620_ResultTableCurrency4;
 GO
 
-DROP TABLE IF EXISTS TestMoneyTable;
+DROP TABLE IF EXISTS h25d620_TestMoneyTable;
 GO

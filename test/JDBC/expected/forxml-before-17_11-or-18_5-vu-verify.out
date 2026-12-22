@@ -1,6 +1,6 @@
 
 
-execute forxml_vu_p_employee_select;
+execute he91c4d_forxml_vu_p_employee_select;
 go
 ~~START~~
 ntext
@@ -8,7 +8,7 @@ ntext
 ~~END~~
 
 
-execute forxml_vu_p_employee_select2 150, 300;
+execute he91c4d_forxml_vu_p_employee_select2 150, 300;
 go
 ~~START~~
 ntext
@@ -16,7 +16,7 @@ ntext
 ~~END~~
 
 
-select * from forxml_vu_view1;
+select * from he91c4d_forxml_vu_view1;
 go
 ~~START~~
 xml
@@ -25,7 +25,7 @@ xml
 
 
 -- Test for xml on view with xml column
-select * from forxml_vu_view1 for xml path;
+select * from he91c4d_forxml_vu_view1 for xml path;
 go
 ~~START~~
 ntext
@@ -33,7 +33,7 @@ ntext
 ~~END~~
 
 
-select * from forxml_vu_view2 for xml path;
+select * from he91c4d_forxml_vu_view2 for xml path;
 go
 ~~START~~
 ntext
@@ -41,7 +41,7 @@ ntext
 ~~END~~
 
 
-SELECT * FROM forxml_vu_v_cte1;
+SELECT * FROM he91c4d_forxml_vu_v_cte1;
 GO
 ~~START~~
 ntext
@@ -49,7 +49,7 @@ ntext
 ~~END~~
 
 
-SELECT * FROM forxml_vu_v_with_where
+SELECT * FROM he91c4d_forxml_vu_v_with_where
 GO
 ~~START~~
 ntext
@@ -57,7 +57,7 @@ ntext
 ~~END~~
 
 
-SELECT * FROM forxml_vu_v_with
+SELECT * FROM he91c4d_forxml_vu_v_with
 GO
 ~~START~~
 int#!#varchar#!#int
@@ -71,7 +71,7 @@ int#!#varchar#!#int
 ~~END~~
 
 
-exec forxml_vu_p_datalength 1;
+exec he91c4d_forxml_vu_p_datalength 1;
 go
 ~~START~~
 ntext
@@ -79,7 +79,7 @@ ntext
 ~~END~~
 
 
-exec forxml_vu_p_strvar 1, 't1_a1';
+exec he91c4d_forxml_vu_p_strvar 1, 't1_a1';
 go
 ~~START~~
 ntext
@@ -87,22 +87,14 @@ ntext
 ~~END~~
 
 -- test NULL parameter
-exec forxml_vu_p_strvar 1, NULL;
+exec he91c4d_forxml_vu_p_strvar 1, NULL;
 go
 ~~START~~
 ntext
 ~~END~~
 
 
-exec forxml_vu_p_nullval1
-go
-~~START~~
-ntext
-<row/>
-~~END~~
-
-
-exec forxml_vu_p_nullval2
+exec he91c4d_forxml_vu_p_nullval1
 go
 ~~START~~
 ntext
@@ -110,7 +102,7 @@ ntext
 ~~END~~
 
 
-exec forxml_vu_p_nullval3
+exec he91c4d_forxml_vu_p_nullval2
 go
 ~~START~~
 ntext
@@ -118,7 +110,15 @@ ntext
 ~~END~~
 
 
-exec forxml_vu_p_nullval4
+exec he91c4d_forxml_vu_p_nullval3
+go
+~~START~~
+ntext
+<row/>
+~~END~~
+
+
+exec he91c4d_forxml_vu_p_nullval4
 go
 ~~START~~
 ntext

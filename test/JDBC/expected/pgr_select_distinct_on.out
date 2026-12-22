@@ -3,7 +3,7 @@
 -- SELECT_DISTINCT_ON
 --
 SELECT DISTINCT ON (string4) string4, two, ten
-   FROM master_dbo.onek
+   FROM master_dbo.h4d7636_onek
    ORDER BY string4 asc, two desc, ten asc;
 GO
 ~~START~~
@@ -17,7 +17,7 @@ VVVVxx#!#1#!#1
 
 -- this will fail due to conflict of ordering requirements
 SELECT DISTINCT ON (string4, ten) string4, two, ten
-   FROM master_dbo.onek
+   FROM master_dbo.h4d7636_onek
    ORDER BY string4 asc, two asc, ten asc;
 GO
 ~~ERROR (Code: 0)~~
@@ -28,7 +28,7 @@ GO
 
 
 SELECT DISTINCT ON (string4, ten) string4, ten, two
-   FROM master_dbo.onek
+   FROM master_dbo.h4d7636_onek
    ORDER BY string4 asc, ten desc, two asc;
 GO
 ~~START~~

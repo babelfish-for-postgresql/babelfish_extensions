@@ -1,4 +1,4 @@
-SELECT * FROM VARCHAR_dt1;
+SELECT * FROM h9a1d28_VARCHAR_dt1;
 ~~START~~
 varchar#!#nvarchar
 Dipesh#!#Dhameliya
@@ -21,7 +21,7 @@ abcdefghijklmnopqrst#!#abcdefghijklmnopqrstuvwx
 <NULL>#!#<NULL>
 ~~END~~
 
-SELECT * FROM VARCHAR_dt2;
+SELECT * FROM h9a1d28_VARCHAR_dt2;
 ~~START~~
 varchar#!#nvarchar
 hello#!#hello😃
@@ -32,13 +32,13 @@ hello#!#hello😃
 <NULL>#!#<NULL>
 ~~END~~
 
-SELECT * FROM VARCHAR_dt3;
+SELECT * FROM h9a1d28_VARCHAR_dt3;
 ~~START~~
 varchar#!#int#!#int#!#int#!#int#!#int#!#int#!#int#!#int
 <NULL>#!#1#!#2#!#3#!#4#!#5#!#6#!#7#!#8
 ~~END~~
 
-SELECT * FROM VARCHAR_dt4;
+SELECT * FROM h9a1d28_VARCHAR_dt4;
 ~~START~~
 varchar#!#int#!#int#!#int#!#int#!#int#!#int#!#int#!#int
 <NULL>#!#1#!#2#!#3#!#4#!#5#!#6#!#7#!#8

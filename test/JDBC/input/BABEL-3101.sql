@@ -25,7 +25,7 @@ GO
 select * from my_splitstring_3101('this,is,split')
 GO
 
-CREATE FUNCTION ISOweek_3101 (@date datetime)
+CREATE FUNCTION hdcb55f_ISOweek_3101 (@date datetime)
 RETURNS tinyint
 AS
 BEGIN
@@ -41,11 +41,11 @@ BEGIN
 END
 GO
 
-SELECT ISOWeek_3101(CAST('25 July 2022 01:23:45' AS datetime))
+SELECT hdcb55f_ISOWeek_3101(CAST('25 July 2022 01:23:45' AS datetime))
 GO
 
 -- should error out as expected
-SELECT ISOWeek_3101('01-01-1790')
+SELECT hdcb55f_ISOWeek_3101('01-01-1790')
 GO
 
 CREATE FUNCTION table_3101_2()
@@ -85,7 +85,7 @@ GO
 DROP FUNCTION my_splitstring_3101
 GO
 
-DROP FUNCTION ISOWeek_3101
+DROP FUNCTION hdcb55f_ISOWeek_3101
 GO
 
 DROP FUNCTION table_3101_0

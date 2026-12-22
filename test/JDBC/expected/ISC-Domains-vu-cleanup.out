@@ -1,13 +1,13 @@
 -- cleanup
-DROP TYPE isc_domains_vu_prepare_s.char_t
-DROP TYPE isc_domains_vu_prepare_s.nchar_t
-DROP TYPE isc_domains_vu_prepare_s.varchar_t
-DROP TYPE isc_domains_vu_prepare_s.nvarchar_t
-DROP TYPE isc_domains_vu_prepare_s.text_t
-DROP TYPE isc_domains_vu_prepare_s.ntext_t
-DROP TYPE isc_domains_vu_prepare_s.varbinary_t
-DROP TYPE isc_domains_vu_prepare_s.binary_t
-DROP TYPE isc_domains_vu_prepare_s.image_t
+DROP TYPE isc_domains_vu_prepare_s.h9ba69e_char_t
+DROP TYPE isc_domains_vu_prepare_s.h9ba69e_nchar_t
+DROP TYPE isc_domains_vu_prepare_s.h9ba69e_varchar_t
+DROP TYPE isc_domains_vu_prepare_s.h9ba69e_nvarchar_t
+DROP TYPE isc_domains_vu_prepare_s.h9ba69e_text_t
+DROP TYPE isc_domains_vu_prepare_s.h9ba69e_ntext_t
+DROP TYPE isc_domains_vu_prepare_s.h9ba69e_varbinary_t
+DROP TYPE isc_domains_vu_prepare_s.h9ba69e_binary_t
+DROP TYPE isc_domains_vu_prepare_s.h9ba69e_image_t
 DROP TYPE isc_domains_vu_prepare_s.int_t
 DROP TYPE isc_domains_vu_prepare_s.smallint_t
 DROP TYPE isc_domains_vu_prepare_s.tinyint_t
@@ -24,7 +24,7 @@ DROP TYPE isc_domains_vu_prepare_s.datetime2_t
 DROP TYPE isc_domains_vu_prepare_s.smalldatetime_t
 DROP TYPE isc_domains_vu_prepare_s.datetimeoffset_t
 DROP TYPE isc_domains_vu_prepare_s.sql_variant_t
-DROP TYPE isc_domains_vu_prepare_s.my_tbl_type 
+DROP TYPE isc_domains_vu_prepare_s.h9ba69e_my_tbl_type 
 DROP TYPE isc_domains_vu_prepare_s.nvarchar_json_t
 DROP SCHEMA isc_domains_vu_prepare_s
 DROP DATABASE isc_domains_vu_prepare_db

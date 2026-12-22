@@ -2046,7 +2046,7 @@ smalldatetime
 
 -- 1. Create User-Defined Data Types based on SMALLDATETIME
 CREATE TYPE BusinessSmallDateTime FROM SMALLDATETIME;
-CREATE TYPE HistoricalSmallDateTime FROM SMALLDATETIME;
+CREATE TYPE hcbc848_HistoricalSmallDateTime FROM SMALLDATETIME;
 GO
 
 -- 2. Create a table using the User-Defined Data Types
@@ -2054,7 +2054,7 @@ CREATE TABLE UDDTSmallDateTimeTest (
     ID INT PRIMARY KEY,
     RegularSmallDateTime SMALLDATETIME,
     BusinessSmallDateTimeCol BusinessSmallDateTime,
-    HistoricalSmallDateTimeCol HistoricalSmallDateTime
+    HistoricalSmallDateTimeCol hcbc848_HistoricalSmallDateTime
 );
 GO
 
@@ -2164,7 +2164,7 @@ GO
 -- 9. Create a stored procedure that uses the UDDTs
 CREATE PROCEDURE TestUDDTSmallDateTimeProc
     @BusinessSmallDateTime BusinessSmallDateTime,
-    @HistoricalSmallDateTime HistoricalSmallDateTime
+    @HistoricalSmallDateTime hcbc848_HistoricalSmallDateTime
 AS
 BEGIN
     SELECT 
@@ -2190,11 +2190,11 @@ smalldatetime#!#smalldatetime#!#int#!#smalldatetime
 -- 10. Test implicit conversions
 DECLARE @RegularSmallDateTime SMALLDATETIME = '2023-06-16 14:30';
 DECLARE @BusinessSmallDateTime BusinessSmallDateTime = @RegularSmallDateTime;
-DECLARE @HistoricalSmallDateTime HistoricalSmallDateTime = '1900-07-04 12:00';
+DECLARE @HistoricalSmallDateTime hcbc848_HistoricalSmallDateTime = '1900-07-04 12:00';
 SELECT 
     @RegularSmallDateTime AS RegularSmallDateTime,
     @BusinessSmallDateTime AS BusinessSmallDateTime,
-    @HistoricalSmallDateTime AS HistoricalSmallDateTime;
+    @HistoricalSmallDateTime AS hcbc848_HistoricalSmallDateTime;
 GO
 ~~START~~
 smalldatetime#!#smalldatetime#!#smalldatetime
@@ -11621,7 +11621,7 @@ DROP PROCEDURE InsertSmallDateTimeZoneTest;
 DROP TABLE UDDTSmallDateTimeTest;
 DROP PROCEDURE TestUDDTSmallDateTimeProc;
 DROP TYPE BusinessSmallDateTime;
-DROP TYPE HistoricalSmallDateTime;
+DROP TYPE hcbc848_HistoricalSmallDateTime;
 DROP FUNCTION dbo.TestSmallDateTimeFunction;
 DROP TABLE SmallDateTimeImplicitConversionTest;
 DROP PROCEDURE InsertSmallDateTimeTestResult;

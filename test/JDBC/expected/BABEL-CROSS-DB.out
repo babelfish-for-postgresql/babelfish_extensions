@@ -2,7 +2,7 @@
 USE MASTER;
 GO
 
-CREATE SCHEMA myschema;
+CREATE SCHEMA h7739e8_myschema;
 GO
 
 CREATE TABLE dbo.master_t1 (id int identity, a int);
@@ -14,7 +14,7 @@ SELECT a FROM dbo.master_t1;
 GO
 
 -- TVF
-CREATE FUNCTION myschema.cross_db_babel_5792_tvf()
+CREATE FUNCTION h7739e8_myschema.cross_db_babel_5792_tvf()
 RETURNS TABLE
 AS
 RETURN
@@ -22,18 +22,18 @@ RETURN
 GO
 
 
-CREATE TABLE myschema.tab1( a int);
+CREATE TABLE h7739e8_myschema.h7739e8_tab1( a int);
 GO
  
-CREATE PROCEDURE myschema.proc1
+CREATE PROCEDURE h7739e8_myschema.h7739e8_proc1
 AS
-INSERT INTO tab1 values(1);
-SELECT * from tab1;
+INSERT INTO h7739e8_tab1 values(1);
+SELECT * from h7739e8_tab1;
 GO
 
-CREATE PROCEDURE myschema.proc2
+CREATE PROCEDURE h7739e8_myschema.h7739e8_proc2
 AS
-CREATE TABLE tab1(a int, b int);
+CREATE TABLE h7739e8_tab1(a int, b int);
 GO
 
 CREATE PROCEDURE dbo.master_p2
@@ -46,10 +46,10 @@ AS
 SELECT 1/0;
 GO
 
-CREATE DATABASE db1;
+CREATE DATABASE h7739e8_db1;
 GO
 
-USE db1;
+USE h7739e8_db1;
 GO
 
 -- TVF
@@ -57,7 +57,7 @@ CREATE FUNCTION dbo.nested_babel_5792_tvf()
 RETURNS TABLE 
 AS
 RETURN
-    SELECT master.myschema.cross_db_babel_5792_tvf()
+    SELECT master.h7739e8_myschema.cross_db_babel_5792_tvf()
 GO
 
 SELECT current_user;
@@ -115,7 +115,7 @@ int
 
 -- access on TVF as current user is dbo.
 -- should work
-SELECT master.myschema.cross_db_babel_5792_tvf();
+SELECT master.h7739e8_myschema.cross_db_babel_5792_tvf();
 go
 ~~START~~
 varchar
@@ -124,7 +124,7 @@ Accessible
 
 
 -- tab1 resolves to master.myschema.tab1
-EXEC master.myschema.proc1
+EXEC master.h7739e8_myschema.h7739e8_proc1
 GO
 ~~ROW COUNT: 1~~
 
@@ -135,10 +135,10 @@ int
 
 
 -- tab1 resolves to master.dbo.tab1
-EXEC master.myschema.proc2
+EXEC master.h7739e8_myschema.h7739e8_proc2
 GO
 
-SELECT * from master.dbo.tab1;
+SELECT * from master.dbo.h7739e8_tab1;
 GO
 ~~START~~
 int#!#int
@@ -295,15 +295,15 @@ int#!#int
 USE MASTER;
 GO
 
-CREATE database db2;
+CREATE database h7739e8_db2;
 GO
 
-USE db2
+USE h7739e8_db2
 GO
 
 -- access on outer and inner TVFs as current user is dbo.
 -- should work
-SELECT db1.dbo.nested_babel_5792_tvf()
+SELECT h7739e8_db1.dbo.nested_babel_5792_tvf()
 GO
 ~~START~~
 varchar
@@ -314,10 +314,10 @@ Accessible
 USE master
 GO
 
-DROP database db2
+DROP database h7739e8_db2
 GO
 
-SELECT * FROM db1.dbo.db1_t1 ORDER BY a;
+SELECT * FROM h7739e8_db1.dbo.db1_t1 ORDER BY a;
 GO
 ~~START~~
 int
@@ -336,19 +336,19 @@ int
 USE MASTER;
 GO
 
-CREATE LOGIN johndoe WITH PASSWORD = '12345678';
+CREATE LOGIN h7739e8_johndoe WITH PASSWORD = '12345678';
 GO
 
-CREATE USER master_janedoe FOR LOGIN johndoe;
+CREATE USER master_janedoe FOR LOGIN h7739e8_johndoe;
 GO
 
-USE db1;
+USE h7739e8_db1;
 GO
 
-CREATE USER db1_janedoe FOR LOGIN johndoe;
+CREATE USER db1_janedoe FOR LOGIN h7739e8_johndoe;
 GO
 
--- tsql    user=johndoe    password=12345678
+-- tsql    user=h7739e8_johndoe    password=12345678
 USE MASTER;
 GO
 
@@ -360,7 +360,7 @@ master_janedoe
 ~~END~~
 
 
-SELECT * FROM db1.dbo.db1_t1 ORDER BY a;
+SELECT * FROM h7739e8_db1.dbo.db1_t1 ORDER BY a;
 GO
 ~~ERROR (Code: 33557097)~~
 
@@ -369,18 +369,18 @@ GO
 
 -- user has no access on TVF.
 -- should give permission denied
-SELECT db1.dbo.nested_babel_5792_tvf()
+SELECT h7739e8_db1.dbo.nested_babel_5792_tvf()
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: permission denied for function nested_babel_5792_tvf)~~
 
 
-USE db1;
+USE h7739e8_db1;
 GO
 
 -- should give permission denied
-SELECT master.myschema.cross_db_babel_5792_tvf();
+SELECT master.h7739e8_myschema.cross_db_babel_5792_tvf();
 go
 ~~ERROR (Code: 33557097)~~
 
@@ -408,7 +408,7 @@ GO
 
 ~~ERROR (Message: permission denied for table master_t1)~~
 
--- terminate-tsql-conn user=johndoe password=12345678
+-- terminate-tsql-conn user=h7739e8_johndoe password=12345678
 
 -- tsql
 USE MASTER;
@@ -420,22 +420,22 @@ GO
 GRANT EXECUTE ON dbo.master_p2 TO master_janedoe;
 GO
 
-GRANT EXECUTE ON myschema.cross_db_babel_5792_tvf TO master_janedoe;
+GRANT EXECUTE ON h7739e8_myschema.cross_db_babel_5792_tvf TO master_janedoe;
 GO
 
-USE db1;
+USE h7739e8_db1;
 GO
 
 GRANT SELECT ON dbo.db1_t1 TO db1_janedoe;
 GO
 
--- tsql user=johndoe password=12345678
-USE db1;
+-- tsql user=h7739e8_johndoe password=12345678
+USE h7739e8_db1;
 GO
 
 -- user has access on base TVF
 -- should work
-SELECT master.myschema.cross_db_babel_5792_tvf();
+SELECT master.h7739e8_myschema.cross_db_babel_5792_tvf();
 go
 ~~START~~
 varchar
@@ -448,7 +448,7 @@ GO
 
 -- user doesn't have access on outer TVF
 -- should give permission denied
-SELECT db1.dbo.nested_babel_5792_tvf()
+SELECT h7739e8_db1.dbo.nested_babel_5792_tvf()
 GO
 ~~ERROR (Code: 33557097)~~
 
@@ -477,28 +477,28 @@ int#!#int
 
 USE master;
 GO
--- terminate-tsql-conn user=johndoe password=12345678
+-- terminate-tsql-conn user=h7739e8_johndoe password=12345678
 
 -- tsql
 USE master;
 GO
 
-REVOKE EXECUTE ON myschema.cross_db_babel_5792_tvf FROM master_janedoe;
+REVOKE EXECUTE ON h7739e8_myschema.cross_db_babel_5792_tvf FROM master_janedoe;
 GO
 
-use db1
+use h7739e8_db1
 GO
 
 GRANT EXECUTE ON nested_babel_5792_tvf TO db1_janedoe;
 GO
 
--- tsql user=johndoe password=12345678
+-- tsql user=h7739e8_johndoe password=12345678
 USE MASTER;
 GO
 
 -- user doesn't have access on inner TVF but has on outer.
 -- should give permission denied
-SELECT db1.dbo.nested_babel_5792_tvf()
+SELECT h7739e8_db1.dbo.nested_babel_5792_tvf()
 GO
 ~~START~~
 varchar
@@ -507,29 +507,29 @@ varchar
 ~~ERROR (Message: permission denied for function cross_db_babel_5792_tvf)~~
 
 
--- terminate-tsql-conn user=johndoe password=12345678
+-- terminate-tsql-conn user=h7739e8_johndoe password=12345678
 
 -- tsql
 USE master;
 GO
 
-CREATE DATABASE db2
+CREATE DATABASE h7739e8_db2
 GO
 
-USE db2
+USE h7739e8_db2
 GO
 
-CREATE USER db2_janedoe FOR LOGIN johndoe;
+CREATE USER db2_janedoe FOR LOGIN h7739e8_johndoe;
 GO
 
 USE MASTER;
 GO
 
-GRANT EXECUTE ON myschema.cross_db_babel_5792_tvf TO master_janedoe;
+GRANT EXECUTE ON h7739e8_myschema.cross_db_babel_5792_tvf TO master_janedoe;
 GO
 
--- tsql user=johndoe password=12345678
-USE db2
+-- tsql user=h7739e8_johndoe password=12345678
+USE h7739e8_db2
 GO
 
 select current_user;
@@ -542,7 +542,7 @@ db2_janedoe
 
 -- user has access on outer and inner both TVF
 -- should work
-SELECT db1.dbo.nested_babel_5792_tvf()
+SELECT h7739e8_db1.dbo.nested_babel_5792_tvf()
 GO
 ~~START~~
 varchar
@@ -550,19 +550,19 @@ Accessible
 ~~END~~
 
 
--- terminate-tsql-conn user=johndoe password=12345678
+-- terminate-tsql-conn user=h7739e8_johndoe password=12345678
 
 -- tsql
-USE db2;
+USE h7739e8_db2;
 GO
 
 DROP USER db2_janedoe;
 GO
 
-USE db1;
+USE h7739e8_db1;
 GO
 
-DROP database db2;
+DROP database h7739e8_db2;
 GO
 
 REVOKE EXECUTE ON nested_babel_5792_tvf FROM db1_janedoe;
@@ -577,13 +577,13 @@ GO
 USE MASTER;
 GO
 
-REVOKE EXECUTE ON myschema.cross_db_babel_5792_tvf FROM master_janedoe;
+REVOKE EXECUTE ON h7739e8_myschema.cross_db_babel_5792_tvf FROM master_janedoe;
 GO
 
-DROP DATABASE db1;
+DROP DATABASE h7739e8_db1;
 GO
 
-DROP TABLE tab1
+DROP TABLE h7739e8_tab1
 GO
 
 DELETE FROM master.dbo.master_t1
@@ -592,10 +592,10 @@ GO
 
 
 -- REPEATING SAME TESTS FOR "db1" BUT CREATED THROUGH COLLATE CLAUSE
-CREATE DATABASE db1 COLLATE BBF_Unicode_CP1_CI_AI;
+CREATE DATABASE h7739e8_db1 COLLATE BBF_Unicode_CP1_CI_AI;
 GO
 
-USE db1;
+USE h7739e8_db1;
 GO
 
 SELECT current_user;
@@ -652,7 +652,7 @@ int
 
 
 -- tab1 resolves to master.myschema.tab1
-EXEC master.myschema.proc1
+EXEC master.h7739e8_myschema.h7739e8_proc1
 GO
 ~~ROW COUNT: 1~~
 
@@ -664,10 +664,10 @@ int
 
 
 -- tab1 resolves to master.dbo.tab1
-EXEC master.myschema.proc2
+EXEC master.h7739e8_myschema.h7739e8_proc2
 GO
 
-SELECT * from master.dbo.tab1;
+SELECT * from master.dbo.h7739e8_tab1;
 GO
 ~~START~~
 int#!#int
@@ -817,13 +817,13 @@ USE MASTER;
 GO
 
 --tsql
-USE db1;
+USE h7739e8_db1;
 GO
 
-CREATE USER db1_janedoe FOR LOGIN johndoe;
+CREATE USER db1_janedoe FOR LOGIN h7739e8_johndoe;
 GO
 
--- tsql    user=johndoe    password=12345678
+-- tsql    user=h7739e8_johndoe    password=12345678
 USE MASTER;
 GO
 
@@ -835,14 +835,14 @@ master_janedoe
 ~~END~~
 
 
-SELECT * FROM db1.dbo.db1_t1 ORDER BY a;
+SELECT * FROM h7739e8_db1.dbo.db1_t1 ORDER BY a;
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: permission denied for table db1_t1)~~
 
 
-USE db1;
+USE h7739e8_db1;
 GO
 
 EXEC master.dbo.master_p2
@@ -873,7 +873,7 @@ int#!#int
 12#!#20
 ~~END~~
 
--- terminate-tsql-conn user=johndoe password=12345678
+-- terminate-tsql-conn user=h7739e8_johndoe password=12345678
 
 -- tsql
 USE MASTER;
@@ -885,17 +885,17 @@ GO
 GRANT EXECUTE ON dbo.master_p2 TO master_janedoe;
 GO
 
-USE db1;
+USE h7739e8_db1;
 GO
 
 GRANT SELECT ON dbo.db1_t1 TO db1_janedoe;
 GO
 
--- tsql user=johndoe password=12345678
+-- tsql user=h7739e8_johndoe password=12345678
 USE MASTER;
 GO
 
-SELECT * FROM db1.dbo.db1_t1 ORDER BY a;
+SELECT * FROM h7739e8_db1.dbo.db1_t1 ORDER BY a;
 GO
 ~~START~~
 int
@@ -912,7 +912,7 @@ int
 ~~END~~
 
 
-USE db1;
+USE h7739e8_db1;
 GO
 
 EXEC master.dbo.master_p2
@@ -940,7 +940,7 @@ USE master;
 GO
 
 -- tsql
-USE db1;
+USE h7739e8_db1;
 GO
 
 REVOKE SELECT ON dbo.db1_t1 FROM db1_janedoe;
@@ -949,13 +949,13 @@ GO
 USE MASTER;
 GO
 
-DROP DATABASE db1;
+DROP DATABASE h7739e8_db1;
 GO
 
 DROP TABLE dbo.master_t1;
 GO
 
-DROP FUNCTION myschema.cross_db_babel_5792_tvf;
+DROP FUNCTION h7739e8_myschema.cross_db_babel_5792_tvf;
 GO
 
 DROP PROC dbo.master_p1;
@@ -967,19 +967,19 @@ GO
 DROP PROC dbo.master_p3;
 GO
 
-DROP PROC myschema.proc1;
+DROP PROC h7739e8_myschema.h7739e8_proc1;
 GO
 
-DROP PROC myschema.proc2;
+DROP PROC h7739e8_myschema.h7739e8_proc2;
 go
 
-DROP TABLE tab1;
+DROP TABLE h7739e8_tab1;
 go
 
-DROP TABLE myschema.tab1;
+DROP TABLE h7739e8_myschema.h7739e8_tab1;
 GO
 
-DROP SCHEMA myschema;
+DROP SCHEMA h7739e8_myschema;
 GO
 
 DROP USER master_janedoe;
@@ -989,7 +989,7 @@ GO
 
 -- Need to terminate active session before cleaning up the login
 SELECT pg_terminate_backend(pid) FROM pg_stat_get_activity(NULL) 
-WHERE sys.suser_name(usesysid) = 'johndoe' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
+WHERE sys.suser_name(usesysid) = 'h7739e8_johndoe' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
 GO
 ~~START~~
 bool
@@ -1006,42 +1006,42 @@ void
 
 
 -- tsql
-DROP LOGIN johndoe;
+DROP LOGIN h7739e8_johndoe;
 GO
 
 -- tsql
 USE master;
 GO
 
-CREATE DATABASE db1;
+CREATE DATABASE h7739e8_db1;
 GO
 
-CREATE DATABASE db2;
+CREATE DATABASE h7739e8_db2;
 GO
 
-USE db1;
+USE h7739e8_db1;
 GO
 
 CREATE PROCEDURE p1
 AS
-EXEC('USE db1');
+EXEC('USE h7739e8_db1');
 SELECT 10;
 GO
 
 CREATE TABLE dbo.db1_t1 (id int identity, a int);
 GO
 
-USE db2;
+USE h7739e8_db2;
 GO
 
-INSERT INTO db1.dbo.db1_t1 (a) VALUES (10);
+INSERT INTO h7739e8_db1.dbo.db1_t1 (a) VALUES (10);
 GO
 ~~ROW COUNT: 1~~
 
 
 CREATE PROCEDURE p1
 AS
-INSERT INTO db1.dbo.db1_t1 VALUES (1);
+INSERT INTO h7739e8_db1.dbo.db1_t1 VALUES (1);
 GO
 
 EXEC p1;
@@ -1058,7 +1058,7 @@ CREATE TABLE dbo.db2_t1 (b int);
 GO
 
 INSERT INTO dbo.db2_t1 (b)
-SELECT a FROM db1.dbo.db1_t1
+SELECT a FROM h7739e8_db1.dbo.db1_t1
 WHERE id = 1;
 GO
 ~~ROW COUNT: 1~~
@@ -1072,7 +1072,7 @@ int
 ~~END~~
 
 
-EXEC db1.dbo.p1;
+EXEC h7739e8_db1.dbo.p1;
 GO
 ~~START~~
 int
@@ -1084,7 +1084,7 @@ DROP PROCEDURE p1
 GO
 
 -- tsql
-USE db1;
+USE h7739e8_db1;
 GO
 
 DROP TABLE db1_t1;
@@ -1093,42 +1093,42 @@ GO
 USE master;
 GO
 
-DROP DATABASE db1;
+DROP DATABASE h7739e8_db1;
 GO
 
-DROP DATABASE db2;
+DROP DATABASE h7739e8_db2;
 GO
 
 -- Repeating tests with AI collated database
-CREATE DATABASE db1 COLLATE BBF_Unicode_CP1_CI_AI;
+CREATE DATABASE h7739e8_db1 COLLATE BBF_Unicode_CP1_CI_AI;
 GO
 
-CREATE DATABASE db2 COLLATE BBF_Unicode_CP1_CI_AI;
+CREATE DATABASE h7739e8_db2 COLLATE BBF_Unicode_CP1_CI_AI;
 GO
 
-USE db1;
+USE h7739e8_db1;
 GO
 
 CREATE PROCEDURE p1
 AS
-EXEC('USE db1');
+EXEC('USE h7739e8_db1');
 SELECT 10;
 GO
 
 CREATE TABLE dbo.db1_t1 (id int identity, a int);
 GO
 
-USE db2;
+USE h7739e8_db2;
 GO
 
-INSERT INTO db1.dbo.db1_t1 (a) VALUES (10);
+INSERT INTO h7739e8_db1.dbo.db1_t1 (a) VALUES (10);
 GO
 ~~ROW COUNT: 1~~
 
 
 CREATE PROCEDURE p1
 AS
-INSERT INTO db1.dbo.db1_t1 VALUES (1);
+INSERT INTO h7739e8_db1.dbo.db1_t1 VALUES (1);
 GO
 
 EXEC p1;
@@ -1145,7 +1145,7 @@ CREATE TABLE dbo.db2_t1 (b int);
 GO
 
 INSERT INTO dbo.db2_t1 (b)
-SELECT a FROM db1.dbo.db1_t1
+SELECT a FROM h7739e8_db1.dbo.db1_t1
 WHERE id = 1;
 GO
 ~~ROW COUNT: 1~~
@@ -1159,7 +1159,7 @@ int
 ~~END~~
 
 
-EXEC db1.dbo.p1;
+EXEC h7739e8_db1.dbo.p1;
 GO
 ~~START~~
 int
@@ -1171,7 +1171,7 @@ DROP PROCEDURE p1
 GO
 
 -- tsql
-USE db1;
+USE h7739e8_db1;
 GO
 
 DROP TABLE db1_t1;
@@ -1180,10 +1180,10 @@ GO
 USE master;
 GO
 
-DROP DATABASE db1;
+DROP DATABASE h7739e8_db1;
 GO
 
-DROP DATABASE db2;
+DROP DATABASE h7739e8_db2;
 GO
 
 ------------------ BABEL-5448 ------------------
@@ -1219,7 +1219,7 @@ GO
 
 CREATE PROCEDURE dbo.babel_5448_p1 AS
 BEGIN
-    SELECT 'This is the incorrect database: babel_5448_db2.dbo.sp_test_babel_5448_1';
+    SELECT 'This is the incorrect database: babel_5448_db2.dbo.h7739e8_sp_test_babel_5448_1';
 END;
 GO
 
@@ -1259,33 +1259,33 @@ This is correct: babel_5448_db1.dbo.babel_5448_p1
 USE babel_5448_db1;
 GO
 
-CREATE PROCEDURE dbo.sp_test_babel_5448_1 AS
+CREATE PROCEDURE dbo.h7739e8_sp_test_babel_5448_1 AS
 BEGIN
-SELECT N'This is correct: babel_5448_db1.dbo.sp_test_babel_5448_1'
+SELECT N'This is correct: babel_5448_db1.dbo.h7739e8_sp_test_babel_5448_1'
 END;
 GO
 
-CREATE PROCEDURE dbo.sp_test_babel_5448_2 AS
+CREATE PROCEDURE dbo.h7739e8_sp_test_babel_5448_2 AS
 BEGIN
-EXECUTE babel_5448_db1..sp_test_babel_5448_1;
-EXECUTE sp_test_babel_5448_1;
-EXECUTE dbo.sp_test_babel_5448_1;
-EXECUTE babel_5448_db1.dbo.sp_test_babel_5448_1;
+EXECUTE babel_5448_db1..h7739e8_sp_test_babel_5448_1;
+EXECUTE h7739e8_sp_test_babel_5448_1;
+EXECUTE dbo.h7739e8_sp_test_babel_5448_1;
+EXECUTE babel_5448_db1.dbo.h7739e8_sp_test_babel_5448_1;
 END;
 GO
 
 USE babel_5448_db2;
 GO
 
-CREATE PROCEDURE dbo.sp_test_babel_5448_1 AS
+CREATE PROCEDURE dbo.h7739e8_sp_test_babel_5448_1 AS
 BEGIN
-SELECT N'This is the incorrect database: babel_5448_db2.dbo.sp_test_babel_5448_1';
+SELECT N'This is the incorrect database: babel_5448_db2.dbo.h7739e8_sp_test_babel_5448_1';
 END;
 GO
 
 CREATE PROCEDURE dbo.sp_test_babel_5448_3 AS
 BEGIN
-EXECUTE babel_5448_db1.dbo.sp_test_babel_5448_2;
+EXECUTE babel_5448_db1.dbo.h7739e8_sp_test_babel_5448_2;
 END;
 GO
 
@@ -1293,22 +1293,22 @@ EXECUTE dbo.sp_test_babel_5448_3;
 GO
 ~~START~~
 nvarchar
-This is correct: babel_5448_db1.dbo.sp_test_babel_5448_1
+This is correct: babel_5448_db1.dbo.h7739e8_sp_test_babel_5448_1
 ~~END~~
 
 ~~START~~
 nvarchar
-This is correct: babel_5448_db1.dbo.sp_test_babel_5448_1
+This is correct: babel_5448_db1.dbo.h7739e8_sp_test_babel_5448_1
 ~~END~~
 
 ~~START~~
 nvarchar
-This is correct: babel_5448_db1.dbo.sp_test_babel_5448_1
+This is correct: babel_5448_db1.dbo.h7739e8_sp_test_babel_5448_1
 ~~END~~
 
 ~~START~~
 nvarchar
-This is correct: babel_5448_db1.dbo.sp_test_babel_5448_1
+This is correct: babel_5448_db1.dbo.h7739e8_sp_test_babel_5448_1
 ~~END~~
 
 

@@ -18,25 +18,25 @@ GO
 drop login [babel\aduser2];
 GO
 
-drop user [abc];
+drop user [hf57a7f_abc];
 GO
 
 drop login [babel\aduser3];
 GO
 
-drop user pass;
+drop user hf57a7f_pass;
 GO
 
-drop login pass;
+drop login hf57a7f_pass;
 GO
 
-drop user pass2;
+drop user hf57a7f_pass2;
 GO
 
-drop login pass2;
+drop login hf57a7f_pass2;
 GO
 
-use testdb;
+use hf57a7f_testdb;
 GO
 
 drop user [babel\testuser];
@@ -48,9 +48,9 @@ GO
 use master;
 GO
 
-drop role test_role;
+drop role hf57a7f_test_role;
 GO
 
-drop database testdb;
+drop database hf57a7f_testdb;
 GO
 

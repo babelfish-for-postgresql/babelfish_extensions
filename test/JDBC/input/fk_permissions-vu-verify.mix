@@ -88,7 +88,7 @@ BEGIN CATCH
     SELECT ERROR_NUMBER() AS error_number
 END CATCH
 GO
-SELECT COUNT(*) FROM fk_permissions_vu_prepare_s2.p4
+SELECT COUNT(*) FROM fk_permissions_vu_prepare_s2.h4cdc76_p4
 GO
 
 -- Two-column key
@@ -134,7 +134,7 @@ GO
 -- of the child's owner or a table of another owner.
 CREATE TABLE fk_permissions_vu_prepare_a7 (msg VARCHAR(50))
 GO
-CREATE TABLE fk_permissions_vu_prepare_s2.a8 (msg VARCHAR(50))
+CREATE TABLE fk_permissions_vu_prepare_s2.h4cdc76_a8 (msg VARCHAR(50))
 GO
 CREATE TABLE fk_permissions_vu_prepare_p7 (pid INT PRIMARY KEY)
 GO
@@ -152,7 +152,7 @@ CREATE TABLE fk_permissions_vu_prepare_c8 (cid INT, pid INT,
 GO
 CREATE TRIGGER fk_permissions_vu_prepare_trg8 ON fk_permissions_vu_prepare_c8 AFTER DELETE
 AS
-    INSERT INTO fk_permissions_vu_prepare_s2.a8 SELECT 'deleted c8 ' + CAST(cid AS VARCHAR(10)) FROM deleted
+    INSERT INTO fk_permissions_vu_prepare_s2.h4cdc76_a8 SELECT 'deleted c8 ' + CAST(cid AS VARCHAR(10)) FROM deleted
 GO
 INSERT INTO fk_permissions_vu_prepare_p7 VALUES (1), (2)
 INSERT INTO fk_permissions_vu_prepare_c7 VALUES (10, 1)
@@ -161,10 +161,10 @@ INSERT INTO fk_permissions_vu_prepare_c8 VALUES (10, 1)
 GO
 CREATE TABLE fk_permissions_vu_prepare_t9 (lim INT)
 GO
-CREATE TABLE fk_permissions_vu_prepare_s2.t10 (lim INT)
+CREATE TABLE fk_permissions_vu_prepare_s2.h4cdc76_t10 (lim INT)
 GO
 INSERT INTO fk_permissions_vu_prepare_t9 VALUES (1000)
-INSERT INTO fk_permissions_vu_prepare_s2.t10 VALUES (1000)
+INSERT INTO fk_permissions_vu_prepare_s2.h4cdc76_t10 VALUES (1000)
 GO
 CREATE FUNCTION fk_permissions_vu_prepare_f9 (@v INT) RETURNS INT
 AS
@@ -175,7 +175,7 @@ GO
 CREATE FUNCTION fk_permissions_vu_prepare_f10 (@v INT) RETURNS INT
 AS
 BEGIN
-    RETURN (SELECT CASE WHEN @v < lim THEN 1 ELSE 0 END FROM fk_permissions_vu_prepare_s2.t10)
+    RETURN (SELECT CASE WHEN @v < lim THEN 1 ELSE 0 END FROM fk_permissions_vu_prepare_s2.h4cdc76_t10)
 END
 GO
 CREATE TABLE fk_permissions_vu_prepare_p9 (pid INT PRIMARY KEY)
@@ -315,7 +315,7 @@ SELECT cid, pid FROM fk_permissions_vu_prepare_c6 ORDER BY cid
 GO
 SELECT msg FROM fk_permissions_vu_prepare_a7
 GO
-SELECT msg FROM fk_permissions_vu_prepare_s2.a8
+SELECT msg FROM fk_permissions_vu_prepare_s2.h4cdc76_a8
 GO
 SELECT pid FROM fk_permissions_vu_prepare_p8 ORDER BY pid
 GO

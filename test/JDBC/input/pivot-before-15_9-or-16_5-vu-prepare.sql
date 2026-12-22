@@ -1,7 +1,7 @@
-create database pivot_test
+create database heaae59_pivot_test
 GO
 
-use pivot_test
+use heaae59_pivot_test
 GO
 
 create table StoreReceipt (

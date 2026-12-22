@@ -1,33 +1,33 @@
 -- psql
-CREATE USER su_user WITH SUPERUSER CREATEDB LOGIN PASSWORD 'abc';
+CREATE USER h6b0f81_su_user WITH SUPERUSER CREATEDB LOGIN PASSWORD 'abc';
 GO
 
 -- tsql      user=jdbc_user      password=12345678
-create database db1
+create database h6b0f81_db1
 go
 
 -- starting a new session 
--- tsql      user=su_user      password=abc
+-- tsql      user=h6b0f81_su_user      password=abc
 -- load the syscache entry for sysdatabase for db1
-use db1
+use h6b0f81_db1
 go
 -- drop and re-create db1 should succeed
 use master
 go
-drop database db1
+drop database h6b0f81_db1
 go
-create database db1
+create database h6b0f81_db1
 go
 
 -- tsql      user=jdbc_user      password=12345678
 -- cleanup
-drop database db1
+drop database h6b0f81_db1
 go
 
 -- psql
 SET enable_drop_babelfish_role = true;
 go
-DROP USER IF EXISTS su_user;
+DROP USER IF EXISTS h6b0f81_su_user;
 go
 SET enable_drop_babelfish_role = false;
 go

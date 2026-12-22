@@ -1,38 +1,38 @@
-CREATE TABLE BINARY_dt(a BINARY(5), b VARBINARY(10));
+CREATE TABLE h4265bf_BINARY_dt(a BINARY(5), b VARBINARY(10));
 #inserting random values
-INSERT INTO BINARY_dt(a, b) values (1234, 12345);
+INSERT INTO h4265bf_BINARY_dt(a, b) values (1234, 12345);
 ~~ROW COUNT: 1~~
 
-INSERT INTO BINARY_dt(a, b) values (NULL, NULL);
+INSERT INTO h4265bf_BINARY_dt(a, b) values (NULL, NULL);
 ~~ROW COUNT: 1~~
 
-INSERT INTO BINARY_dt(a, b) values (0x31323334, 0x3132333435);
+INSERT INTO h4265bf_BINARY_dt(a, b) values (0x31323334, 0x3132333435);
 ~~ROW COUNT: 1~~
 
-INSERT INTO BINARY_dt(a, b) values (0x31323334, 0x00);
+INSERT INTO h4265bf_BINARY_dt(a, b) values (0x31323334, 0x00);
 ~~ROW COUNT: 1~~
 
-INSERT INTO BINARY_dt(a, b) values (0x00, 0x3132333435);
+INSERT INTO h4265bf_BINARY_dt(a, b) values (0x00, 0x3132333435);
 ~~ROW COUNT: 1~~
 
-INSERT INTO BINARY_dt(a, b) values (0x31323334, 0x);
+INSERT INTO h4265bf_BINARY_dt(a, b) values (0x31323334, 0x);
 ~~ROW COUNT: 1~~
 
-INSERT INTO BINARY_dt(a, b) values (0x, 0x3132333435);
+INSERT INTO h4265bf_BINARY_dt(a, b) values (0x, 0x3132333435);
 ~~ROW COUNT: 1~~
 
 
 #boundary conditions
-INSERT INTO BINARY_dt(a, b) values (0x3132333435, 0x31323334353637383940);
+INSERT INTO h4265bf_BINARY_dt(a, b) values (0x3132333435, 0x31323334353637383940);
 ~~ROW COUNT: 1~~
 
-INSERT INTO BINARY_dt(a, b) values (0x313233343536, 0x31323334353637383940);
+INSERT INTO h4265bf_BINARY_dt(a, b) values (0x313233343536, 0x31323334353637383940);
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: String or binary data would be truncated.
 The statement has been terminated.)~~
 
-INSERT INTO BINARY_dt(a, b) values (0x3132333435, 0x3132333435363738394041);
+INSERT INTO h4265bf_BINARY_dt(a, b) values (0x3132333435, 0x3132333435363738394041);
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: String or binary data would be truncated.
@@ -40,13 +40,13 @@ The statement has been terminated.)~~
 
 
 #string to binary insert / test left padding
-INSERT INTO BINARY_dt(a, b) values ('abc ', ' abc ');
+INSERT INTO h4265bf_BINARY_dt(a, b) values ('abc ', ' abc ');
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: cannot coerce string literal to binary datatype)~~
 
 
-SELECT * FROM BINARY_dt order by a;
+SELECT * FROM h4265bf_BINARY_dt order by a;
 ~~START~~
 binary#!#varbinary
 <NULL>#!#<NULL>
@@ -60,7 +60,7 @@ binary#!#varbinary
 ~~END~~
 
 
-prepst#!# INSERT INTO BINARY_dt(a, b) values(?, ?) #!#binary|-|a|-|1234#!#varbinary|-|b|-|12345
+prepst#!# INSERT INTO h4265bf_BINARY_dt(a, b) values(?, ?) #!#binary|-|a|-|1234#!#varbinary|-|b|-|12345
 ~~ROW COUNT: 1~~
 
 prepst#!#exec#!#binary|-|a|-|12345678#!#varbinary|-|b|-|12345
@@ -79,7 +79,7 @@ prepst#!#exec#!#binary|-|a|-|<NULL>#!#varbinary|-|b|-|<NULL>
 ~~ROW COUNT: 1~~
 
 
-SELECT * FROM BINARY_dt order by a;
+SELECT * FROM h4265bf_BINARY_dt order by a;
 ~~START~~
 binary#!#varbinary
 <NULL>#!#<NULL>
@@ -94,5 +94,5 @@ binary#!#varbinary
 3132333435#!#31323334353637383940
 ~~END~~
 
-DROP TABLE BINARY_dt;
+DROP TABLE h4265bf_BINARY_dt;
 

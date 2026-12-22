@@ -1,60 +1,60 @@
-DROP VIEW test_conv_string_to_datetime2_v1
+DROP VIEW h2c62fb_test_conv_string_to_datetime2_v1
 GO
-DROP PROCEDURE test_conv_string_to_datetime2_p1
+DROP PROCEDURE h2c62fb_test_conv_string_to_datetime2_p1
 GO
-DROP FUNCTION test_conv_string_to_datetime2_f1()
-GO
-
-DROP VIEW test_conv_string_to_datetime2_v2
-GO
-DROP PROCEDURE test_conv_string_to_datetime2_p2
-GO
-DROP FUNCTION test_conv_string_to_datetime2_f2()
+DROP FUNCTION h2c62fb_test_conv_string_to_datetime2_f1()
 GO
 
-DROP PROCEDURE test_conv_string_to_datetime2_p2_2
+DROP VIEW h2c62fb_test_conv_string_to_datetime2_v2
 GO
-DROP FUNCTION test_conv_string_to_datetime2_f2_2()
+DROP PROCEDURE h2c62fb_test_conv_string_to_datetime2_p2
 GO
-
-DROP VIEW test_conv_string_to_datetime2_v3
-GO
-DROP PROCEDURE test_conv_string_to_datetime2_p3
-GO
-DROP FUNCTION test_conv_string_to_datetime2_f3()
+DROP FUNCTION h2c62fb_test_conv_string_to_datetime2_f2()
 GO
 
-DROP VIEW test_conv_string_to_datetime2_v4
+DROP PROCEDURE h2c62fb_test_conv_string_to_datetime2_p2_2
 GO
-DROP PROCEDURE test_conv_string_to_datetime2_p4
-GO
-DROP FUNCTION test_conv_string_to_datetime2_f4()
+DROP FUNCTION h2c62fb_test_conv_string_to_datetime2_f2_2()
 GO
 
-DROP VIEW test_conv_string_to_datetime2_v5
+DROP VIEW h2c62fb_test_conv_string_to_datetime2_v3
 GO
-DROP PROCEDURE test_conv_string_to_datetime2_p5
+DROP PROCEDURE h2c62fb_test_conv_string_to_datetime2_p3
 GO
-DROP FUNCTION test_conv_string_to_datetime2_f5()
-GO
-
-DROP VIEW test_conv_string_to_datetime2_v6
-GO
-DROP PROCEDURE test_conv_string_to_datetime2_p6
-GO
-DROP FUNCTION test_conv_string_to_datetime2_f6()
+DROP FUNCTION h2c62fb_test_conv_string_to_datetime2_f3()
 GO
 
-DROP VIEW test_conv_string_to_datetime2_v7
+DROP VIEW h2c62fb_test_conv_string_to_datetime2_v4
 GO
-DROP PROCEDURE test_conv_string_to_datetime2_p7
+DROP PROCEDURE h2c62fb_test_conv_string_to_datetime2_p4
 GO
-DROP FUNCTION test_conv_string_to_datetime2_f7()
+DROP FUNCTION h2c62fb_test_conv_string_to_datetime2_f4()
 GO
 
-DROP VIEW test_conv_string_to_datetime2_v8
+DROP VIEW h2c62fb_test_conv_string_to_datetime2_v5
 GO
-DROP PROCEDURE test_conv_string_to_datetime2_p8
+DROP PROCEDURE h2c62fb_test_conv_string_to_datetime2_p5
 GO
-DROP FUNCTION test_conv_string_to_datetime2_f8()
+DROP FUNCTION h2c62fb_test_conv_string_to_datetime2_f5()
+GO
+
+DROP VIEW h2c62fb_test_conv_string_to_datetime2_v6
+GO
+DROP PROCEDURE h2c62fb_test_conv_string_to_datetime2_p6
+GO
+DROP FUNCTION h2c62fb_test_conv_string_to_datetime2_f6()
+GO
+
+DROP VIEW h2c62fb_test_conv_string_to_datetime2_v7
+GO
+DROP PROCEDURE h2c62fb_test_conv_string_to_datetime2_p7
+GO
+DROP FUNCTION h2c62fb_test_conv_string_to_datetime2_f7()
+GO
+
+DROP VIEW h2c62fb_test_conv_string_to_datetime2_v8
+GO
+DROP PROCEDURE h2c62fb_test_conv_string_to_datetime2_p8
+GO
+DROP FUNCTION h2c62fb_test_conv_string_to_datetime2_f8()
 GO

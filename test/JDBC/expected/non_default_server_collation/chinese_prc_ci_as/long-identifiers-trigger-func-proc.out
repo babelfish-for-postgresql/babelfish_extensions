@@ -1,58 +1,58 @@
 -- tsql
 
 -- Setup: Create objects with long names for trigger/func/proc testing
-CREATE TABLE babel5975_trigger_test_table (id INT NOT NULL, name NVARCHAR(100));
+CREATE TABLE h33b8e8_babel5975_trigger_test_table (id INT NOT NULL, name NVARCHAR(100));
 GO
 
-CREATE FUNCTION Very_Long_Function_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars_For_Testing(@a INT)
+CREATE FUNCTION h33b8e8_Very_Long_Function_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars_For_Testing(@a INT)
 RETURNS INT AS BEGIN RETURN @a + 1 END;
 GO
 
-CREATE PROCEDURE Very_Long_Procedure_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars_For_Testing
+CREATE PROCEDURE h33b8e8_Very_Long_Procedure_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars_For_Testing
     @Very_Long_Parameter_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Characters INT
 AS BEGIN SELECT @Very_Long_Parameter_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Characters END;
 GO
 
-CREATE TRIGGER Very_Long_Trigger_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars_For_Testing
-ON babel5975_trigger_test_table
+CREATE TRIGGER h33b8e8_Very_Long_Trigger_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars_For_Testing
+ON h33b8e8_babel5975_trigger_test_table
 FOR INSERT AS BEGIN SELECT 1 END;
 GO
 
-CREATE FUNCTION babel5975_multi_param_func(
+CREATE FUNCTION h33b8e8_babel5975_multi_param_func(
     @Very_Long_Parameter_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Characters_P1 INT,
     @Very_Long_Parameter_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Characters_P2 INT
 ) RETURNS INT AS BEGIN RETURN @Very_Long_Parameter_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Characters_P1 + @Very_Long_Parameter_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Characters_P2 END;
 GO
 -- tsql
 -- Verify function name
-SELECT name FROM sys.all_objects WHERE name LIKE 'Very_Long_Function_Name%' AND type = 'FN';
+SELECT name FROM sys.all_objects WHERE name LIKE 'h33b8e8_Very_Long_Function_Name%' AND type = 'FN';
 GO
 ~~START~~
 varchar
-very_long_function_name_that_exceeds_postgresql_limit_of_sixty_three_chars_for_testing
+h33b8e8_very_long_function_name_that_exceeds_postgresql_limit_of_sixty_three_chars_for_testing
 ~~END~~
 
 
 -- Verify procedure name
-SELECT name FROM sys.procedures WHERE name LIKE 'Very_Long_Procedure_Name%';
+SELECT name FROM sys.procedures WHERE name LIKE 'h33b8e8_Very_Long_Procedure_Name%';
 GO
 ~~START~~
 varchar
-Very_Long_Procedure_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars_For_Testing
+h33b8e8_Very_Long_Procedure_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars_For_Testing
 ~~END~~
 
 
 -- Verify trigger name
-SELECT name FROM sys.triggers WHERE name LIKE 'Very_Long_Trigger_Name%';
+SELECT name FROM sys.triggers WHERE name LIKE 'h33b8e8_Very_Long_Trigger_Name%';
 GO
 ~~START~~
 varchar
-Very_Long_Trigger_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars_For_Testing
+h33b8e8_Very_Long_Trigger_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars_For_Testing
 ~~END~~
 
 
 -- Verify function execution
-SELECT dbo.Very_Long_Function_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars_For_Testing(5);
+SELECT dbo.h33b8e8_Very_Long_Function_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars_For_Testing(5);
 GO
 ~~START~~
 int
@@ -61,7 +61,7 @@ int
 
 
 -- Verify procedure execution
-EXEC Very_Long_Procedure_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars_For_Testing @Very_Long_Parameter_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Characters = 42;
+EXEC h33b8e8_Very_Long_Procedure_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars_For_Testing @Very_Long_Parameter_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Characters = 42;
 GO
 ~~START~~
 int
@@ -70,106 +70,106 @@ int
 
 
 -- sp_rename FUNCTION
-EXEC sp_rename 'Very_Long_Function_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars_For_Testing',
-    'Very_Long_Renamed_Func_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Characters', 'OBJECT';
+EXEC sp_rename 'h33b8e8_Very_Long_Function_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars_For_Testing',
+    'h33b8e8_Very_Long_Renamed_Func_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Characters', 'OBJECT';
 GO
 
 -- Verify renamed function
-SELECT name FROM sys.all_objects WHERE name LIKE 'Very_Long_Renamed_Func%' AND type = 'FN';
+SELECT name FROM sys.all_objects WHERE name LIKE 'h33b8e8_Very_Long_Renamed_Func%' AND type = 'FN';
 GO
 ~~START~~
 varchar
-very_long_renamed_func_name_that_exceeds_postgresql_limit_of_sixty_three_characters
+h33b8e8_very_long_renamed_func_name_that_exceeds_postgresql_limit_of_sixty_three_characters
 ~~END~~
 
 
 -- Rename back
-EXEC sp_rename 'Very_Long_Renamed_Func_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Characters',
-    'Very_Long_Function_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars_For_Testing', 'OBJECT';
+EXEC sp_rename 'h33b8e8_Very_Long_Renamed_Func_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Characters',
+    'h33b8e8_Very_Long_Function_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars_For_Testing', 'OBJECT';
 GO
 
 -- Mixed case procedure
-CREATE PROCEDURE MixedCase_Very_Long_Procedure_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars AS SELECT 1;
+CREATE PROCEDURE h33b8e8_MixedCase_Very_Long_Procedure_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars AS SELECT 1;
 GO
-SELECT name FROM sys.procedures WHERE name LIKE 'MixedCase_Very_Long_Proc%';
+SELECT name FROM sys.procedures WHERE name LIKE 'h33b8e8_MixedCase_Very_Long_Proc%';
 GO
 ~~START~~
 varchar
-MixedCase_Very_Long_Procedure_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars
+h33b8e8_MixedCase_Very_Long_Procedure_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars
 ~~END~~
 
-DROP PROCEDURE MixedCase_Very_Long_Procedure_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars;
+DROP PROCEDURE h33b8e8_MixedCase_Very_Long_Procedure_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars;
 GO
 
 -- Mixed case trigger
-CREATE TABLE babel5975_trig_case_test (id INT);
+CREATE TABLE h33b8e8_babel5975_trig_case_test (id INT);
 GO
-CREATE TRIGGER MixedCase_Very_Long_Trigger_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Characters
-ON babel5975_trig_case_test FOR INSERT AS BEGIN SELECT 1 END;
+CREATE TRIGGER h33b8e8_MixedCase_Very_Long_Trigger_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Characters
+ON h33b8e8_babel5975_trig_case_test FOR INSERT AS BEGIN SELECT 1 END;
 GO
-SELECT name FROM sys.triggers WHERE name LIKE 'MixedCase_Very_Long_Trig%';
+SELECT name FROM sys.triggers WHERE name LIKE 'h33b8e8_MixedCase_Very_Long_Trig%';
 GO
 ~~START~~
 varchar
-MixedCase_Very_Long_Trigger_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Characters
+h33b8e8_MixedCase_Very_Long_Trigger_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Characters
 ~~END~~
 
-DROP TRIGGER MixedCase_Very_Long_Trigger_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Characters;
+DROP TRIGGER h33b8e8_MixedCase_Very_Long_Trigger_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Characters;
 GO
-DROP TABLE babel5975_trig_case_test;
+DROP TABLE h33b8e8_babel5975_trig_case_test;
 GO
 
 -- Multibyte procedure name
-CREATE PROCEDURE プロシージャ_非常に長い名前_PostgreSQLの制限を超える場合のテスト AS SELECT 1;
+CREATE PROCEDURE h33b8e8_プロシージャ_非常に長い名前_PostgreSQLの制限を超える場合のテスト AS SELECT 1;
 GO
-SELECT name FROM sys.procedures WHERE name LIKE 'プロシージャ%';
+SELECT name FROM sys.procedures WHERE name LIKE 'h33b8e8_プロシージャ%';
 GO
 ~~START~~
 varchar
-プロシージャ_非常に長い名前_PostgreSQLの制限を超える場合のテスト
+h33b8e8_プロシージャ_非常に長い名前_PostgreSQLの制限を超える場合のテスト
 ~~END~~
 
-DROP PROCEDURE プロシージャ_非常に長い名前_PostgreSQLの制限を超える場合のテスト;
+DROP PROCEDURE h33b8e8_プロシージャ_非常に長い名前_PostgreSQLの制限を超える場合のテスト;
 GO
 
 -- Multibyte trigger name
-CREATE TABLE babel5975_trig_mb_test (id INT);
+CREATE TABLE h33b8e8_babel5975_trig_mb_test (id INT);
 GO
-CREATE TRIGGER トリガー_非常に長い名前_PostgreSQLの制限を超える場合のテスト_識別子処理
-ON babel5975_trig_mb_test FOR INSERT AS BEGIN SELECT 1 END;
+CREATE TRIGGER h33b8e8_トリガー_非常に長い名前_PostgreSQLの制限を超える場合のテスト_識別子処理
+ON h33b8e8_babel5975_trig_mb_test FOR INSERT AS BEGIN SELECT 1 END;
 GO
-SELECT name FROM sys.triggers WHERE name LIKE 'トリガー%';
+SELECT name FROM sys.triggers WHERE name LIKE 'h33b8e8_トリガー%';
 GO
 ~~START~~
 varchar
-トリガー_非常に長い名前_PostgreSQLの制限を超える場合のテスト_識別子処理
+h33b8e8_トリガー_非常に長い名前_PostgreSQLの制限を超える場合のテスト_識別子処理
 ~~END~~
 
-DROP TRIGGER トリガー_非常に長い名前_PostgreSQLの制限を超える場合のテスト_識別子処理;
+DROP TRIGGER h33b8e8_トリガー_非常に長い名前_PostgreSQLの制限を超える場合のテスト_識別子処理;
 GO
-DROP TABLE babel5975_trig_mb_test;
+DROP TABLE h33b8e8_babel5975_trig_mb_test;
 GO
 
 -- Bracket delimited function
-CREATE FUNCTION [Very Long Function Name With Spaces That Exceeds PostgreSQL Limit Of Sixty Three Characters](@a INT)
+CREATE FUNCTION [h33b8e8_Very Long Function Name With Spaces That Exceeds PostgreSQL Limit Of Sixty Three Characters](@a INT)
 RETURNS INT AS BEGIN RETURN @a END;
 GO
-SELECT orig_name FROM sys.babelfish_function_ext WHERE orig_name LIKE 'Very Long Function%';
+SELECT orig_name FROM sys.babelfish_function_ext WHERE orig_name LIKE 'h33b8e8_Very Long Function%';
 GO
 ~~START~~
 nvarchar
-Very Long Function Name With Spaces That Exceeds PostgreSQL Limit Of Sixty Three Characters
+h33b8e8_Very Long Function Name With Spaces That Exceeds PostgreSQL Limit Of Sixty Three Characters
 ~~END~~
 
-DROP FUNCTION [Very Long Function Name With Spaces That Exceeds PostgreSQL Limit Of Sixty Three Characters];
+DROP FUNCTION [h33b8e8_Very Long Function Name With Spaces That Exceeds PostgreSQL Limit Of Sixty Three Characters];
 GO
 
 -- sp_stored_procedures with long name
-EXEC sp_stored_procedures @sp_name = 'Very_Long_Procedure_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars_For_Testing';
+EXEC sp_stored_procedures @sp_name = 'h33b8e8_Very_Long_Procedure_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars_For_Testing';
 GO
 ~~START~~
 varchar#!#varchar#!#nvarchar#!#int#!#int#!#int#!#varchar#!#smallint
-master#!#dbo#!#very_long_procedure_name_that_exceeds_postgresql_limit_of_sixty_three_chars_for_testing;1#!#-1#!#-1#!#-1#!#<NULL>#!#2
+master#!#dbo#!#h33b8e8_very_long_procedure_name_that_exceeds_postgresql_limit_of_sixty_three_chars_for_testing;1#!#-1#!#-1#!#-1#!#<NULL>#!#2
 ~~END~~
 
 
@@ -177,36 +177,36 @@ master#!#dbo#!#very_long_procedure_name_that_exceeds_postgresql_limit_of_sixty_t
 -- supplies the MD5-truncated physical name, and must return the full original
 -- name in PROCEDURE_NAME. The truncated name is non-deterministic (contains an
 -- MD5 hash), so compute it at runtime and assert on the returned PROCEDURE_NAME.
-DECLARE @trunc_proc sys.sysname = sys.babelfish_truncate_identifier(LOWER('Very_Long_Procedure_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars_For_Testing'));
+DECLARE @trunc_proc sys.sysname = sys.babelfish_truncate_identifier(LOWER('h33b8e8_Very_Long_Procedure_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars_For_Testing'));
 DECLARE @sp_res TABLE (a sys.sysname, b sys.sysname, procedure_name sys.nvarchar(134), d int, e int, f int, g sys.nvarchar(254), h smallint);
 INSERT INTO @sp_res EXEC sys.sp_stored_procedures @sp_name = @trunc_proc;
-SELECT procedure_name FROM @sp_res WHERE procedure_name LIKE 'Very_Long_Procedure_Name%';
+SELECT procedure_name FROM @sp_res WHERE procedure_name LIKE 'h33b8e8_Very_Long_Procedure_Name%';
 GO
 ~~ROW COUNT: 1~~
 
 ~~START~~
 nvarchar
-very_long_procedure_name_that_exceeds_postgresql_limit_of_sixty_three_chars_for_testing;1
+h33b8e8_very_long_procedure_name_that_exceeds_postgresql_limit_of_sixty_three_chars_for_testing;1
 ~~END~~
 
 
 -- BABEL-5321 / BABEL-5975: sp_sproc_columns must display the full original
 -- procedure name and match both the full and the truncated name.
 -- (a) full name
-SELECT DISTINCT PROCEDURE_NAME FROM sys.sp_sproc_columns_view WHERE original_procedure_name LIKE 'Very_Long_Procedure_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars_For_Testing';
+SELECT DISTINCT PROCEDURE_NAME FROM sys.sp_sproc_columns_view WHERE original_procedure_name LIKE 'h33b8e8_Very_Long_Procedure_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars_For_Testing';
 GO
 ~~START~~
 nvarchar
-very_long_procedure_name_that_exceeds_postgresql_limit_of_sixty_three_chars_for_testing;1
+h33b8e8_very_long_procedure_name_that_exceeds_postgresql_limit_of_sixty_three_chars_for_testing;1
 ~~END~~
 
 -- (b) truncated name resolves to the same (full) PROCEDURE_NAME
-DECLARE @trunc_sc sys.sysname = sys.babelfish_truncate_identifier(LOWER('Very_Long_Procedure_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars_For_Testing'));
-SELECT DISTINCT PROCEDURE_NAME FROM sys.sp_sproc_columns_view WHERE sys.babelfish_truncate_identifier(pg_catalog.lower(original_procedure_name)) = @trunc_sc AND PROCEDURE_NAME LIKE 'Very_Long_Procedure_Name%';
+DECLARE @trunc_sc sys.sysname = sys.babelfish_truncate_identifier(LOWER('h33b8e8_Very_Long_Procedure_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars_For_Testing'));
+SELECT DISTINCT PROCEDURE_NAME FROM sys.sp_sproc_columns_view WHERE sys.babelfish_truncate_identifier(pg_catalog.lower(original_procedure_name)) = @trunc_sc AND PROCEDURE_NAME LIKE 'h33b8e8_Very_Long_Procedure_Name%';
 GO
 ~~START~~
 nvarchar
-very_long_procedure_name_that_exceeds_postgresql_limit_of_sixty_three_chars_for_testing;1
+h33b8e8_very_long_procedure_name_that_exceeds_postgresql_limit_of_sixty_three_chars_for_testing;1
 ~~END~~
 
 
@@ -237,13 +237,13 @@ DROP PROCEDURE dbo.babel5975_pp_long_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty
 GO
 
 -- ALTER PROCEDURE with long name
-ALTER PROCEDURE Very_Long_Procedure_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars_For_Testing
+ALTER PROCEDURE h33b8e8_Very_Long_Procedure_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars_For_Testing
     @Very_Long_Parameter_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Characters INT
 AS BEGIN SELECT @Very_Long_Parameter_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Characters * 2 END;
 GO
 
 -- Verify altered procedure
-EXEC Very_Long_Procedure_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars_For_Testing @Very_Long_Parameter_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Characters = 10;
+EXEC h33b8e8_Very_Long_Procedure_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars_For_Testing @Very_Long_Parameter_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Characters = 10;
 GO
 ~~START~~
 int
@@ -252,36 +252,36 @@ int
 
 
 -- sp_rename PROCEDURE
-EXEC sp_rename 'Very_Long_Procedure_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars_For_Testing',
-    'Very_Long_Renamed_Proc_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Characters', 'OBJECT';
+EXEC sp_rename 'h33b8e8_Very_Long_Procedure_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars_For_Testing',
+    'h33b8e8_Very_Long_Renamed_Proc_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Characters', 'OBJECT';
 GO
 
 -- Verify renamed procedure
-SELECT name FROM sys.procedures WHERE name LIKE 'Very_Long_Renamed_Proc%';
+SELECT name FROM sys.procedures WHERE name LIKE 'h33b8e8_Very_Long_Renamed_Proc%';
 GO
 ~~START~~
 varchar
-Very_Long_Renamed_Proc_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Characters
+h33b8e8_Very_Long_Renamed_Proc_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Characters
 ~~END~~
 
 
 -- Rename back
-EXEC sp_rename 'Very_Long_Renamed_Proc_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Characters',
-    'Very_Long_Procedure_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars_For_Testing', 'OBJECT';
+EXEC sp_rename 'h33b8e8_Very_Long_Renamed_Proc_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Characters',
+    'h33b8e8_Very_Long_Procedure_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars_For_Testing', 'OBJECT';
 GO
 
 -- Verify all orig_names in babelfish_function_ext
 SELECT orig_name FROM sys.babelfish_function_ext
-WHERE orig_name LIKE 'Very_Long_Function%'
-   OR orig_name LIKE 'Very_Long_Procedure%'
-   OR orig_name LIKE 'Very_Long_Trigger%'
+WHERE orig_name LIKE 'h33b8e8_Very_Long_Function%'
+   OR orig_name LIKE 'h33b8e8_Very_Long_Procedure%'
+   OR orig_name LIKE 'h33b8e8_Very_Long_Trigger%'
 ORDER BY orig_name;
 GO
 ~~START~~
 nvarchar
-Very_Long_Function_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars_For_Testing
-Very_Long_Procedure_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars_For_Testing
-Very_Long_Trigger_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars_For_Testing
+h33b8e8_Very_Long_Function_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars_For_Testing
+h33b8e8_Very_Long_Procedure_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars_For_Testing
+h33b8e8_Very_Long_Trigger_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars_For_Testing
 ~~END~~
 
 
@@ -582,27 +582,27 @@ GO
 -- information_schema.routines (long identifiers)
 -- ===========================================
 -- Long scalar function ROUTINE_NAME / SPECIFIC_NAME
-SELECT ROUTINE_NAME FROM information_schema.routines WHERE ROUTINE_NAME LIKE 'Very_Long_Function_Name%';
+SELECT ROUTINE_NAME FROM information_schema.routines WHERE ROUTINE_NAME LIKE 'h33b8e8_Very_Long_Function_Name%';
 GO
 ~~START~~
 nvarchar
-Very_Long_Function_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars_For_Testing
+h33b8e8_Very_Long_Function_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars_For_Testing
 ~~END~~
 
-SELECT SPECIFIC_NAME FROM information_schema.routines WHERE SPECIFIC_NAME LIKE 'Very_Long_Function_Name%';
+SELECT SPECIFIC_NAME FROM information_schema.routines WHERE SPECIFIC_NAME LIKE 'h33b8e8_Very_Long_Function_Name%';
 GO
 ~~START~~
 nvarchar
-Very_Long_Function_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars_For_Testing
+h33b8e8_Very_Long_Function_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars_For_Testing
 ~~END~~
 
 
 -- Long procedure ROUTINE_NAME
-SELECT ROUTINE_NAME FROM information_schema.routines WHERE ROUTINE_NAME LIKE 'Very_Long_Procedure_Name%';
+SELECT ROUTINE_NAME FROM information_schema.routines WHERE ROUTINE_NAME LIKE 'h33b8e8_Very_Long_Procedure_Name%';
 GO
 ~~START~~
 nvarchar
-Very_Long_Procedure_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars_For_Testing
+h33b8e8_Very_Long_Procedure_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars_For_Testing
 ~~END~~
 
 
@@ -618,26 +618,26 @@ Very_Long_Inline_Table_Valued_Function_Name_Exceeding_Sixty_Three_Chars
 -- ===========================================
 -- sys.objects for long scalar function
 -- ===========================================
-SELECT name FROM sys.objects WHERE name LIKE 'Very_Long_Function_Name%' AND type = 'FN';
+SELECT name FROM sys.objects WHERE name LIKE 'h33b8e8_Very_Long_Function_Name%' AND type = 'FN';
 GO
 ~~START~~
 varchar
-Very_Long_Function_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars_For_Testing
+h33b8e8_Very_Long_Function_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars_For_Testing
 ~~END~~
 
 
 -- tsql
-DROP TRIGGER Very_Long_Trigger_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars_For_Testing;
+DROP TRIGGER h33b8e8_Very_Long_Trigger_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars_For_Testing;
 GO
-DROP FUNCTION Very_Long_Function_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars_For_Testing;
+DROP FUNCTION h33b8e8_Very_Long_Function_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars_For_Testing;
 GO
-DROP FUNCTION babel5975_multi_param_func;
+DROP FUNCTION h33b8e8_babel5975_multi_param_func;
 GO
 DROP FUNCTION Very_Long_Inline_Table_Valued_Function_Name_Exceeding_Sixty_Three_Chars;
 GO
 DROP FUNCTION Very_Long_Multi_Statement_Table_Valued_Function_Name_Exceeding_63_Ch;
 GO
-DROP PROCEDURE Very_Long_Procedure_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars_For_Testing;
+DROP PROCEDURE h33b8e8_Very_Long_Procedure_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars_For_Testing;
 GO
-DROP TABLE babel5975_trigger_test_table;
+DROP TABLE h33b8e8_babel5975_trigger_test_table;
 GO

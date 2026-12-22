@@ -3,150 +3,150 @@ use master
 go
 
 -- tests with '[schema_name.]table_name.index_name' syntax
-create table dbo.t1_drop_index(a int)
+create table dbo.h9b3245_t1_drop_index(a int)
 go
-create index ix1 on dbo.t1_drop_index(a)
+create index h9b3245_ix1 on dbo.h9b3245_t1_drop_index(a)
 go
-select db_name(), object_name(id), object_schema_name(id), name from sysindexes where name like 'ix1%' order by 1,2,3,4
-go
-
-create table guest.t1_drop_index(a int)
-go
-create index ix1 on guest.t1_drop_index(a)
-go
-select db_name(), object_name(id), object_schema_name(id), name from sysindexes where name like 'ix1%' order by 1,2,3,4
+select db_name(), object_name(id), object_schema_name(id), name from sysindexes where name like 'h9b3245_ix1%' order by 1,2,3,4
 go
 
-drop index guest.t1_drop_index.ix1
+create table guest.h9b3245_t1_drop_index(a int)
 go
-select db_name(), object_name(id), object_schema_name(id), name from sysindexes where name like 'ix1%' order by 1,2,3,4
+create index h9b3245_ix1 on guest.h9b3245_t1_drop_index(a)
 go
-drop index guest.t1_drop_index.ix1
-go
-drop index if exists guest.t1_drop_index.ix1
-go
-drop index guest.t1_drop_index.ix2
-go
-drop index if exists guest.t1_drop_index.ix2
+select db_name(), object_name(id), object_schema_name(id), name from sysindexes where name like 'h9b3245_ix1%' order by 1,2,3,4
 go
 
-drop index dbo.t1_drop_index.ix1
+drop index guest.h9b3245_t1_drop_index.h9b3245_ix1
 go
-select db_name(), object_name(id), object_schema_name(id), name from sysindexes where name like 'ix1%' order by 1,2,3,4
+select db_name(), object_name(id), object_schema_name(id), name from sysindexes where name like 'h9b3245_ix1%' order by 1,2,3,4
 go
-drop index dbo.t1_drop_index.ix1
+drop index guest.h9b3245_t1_drop_index.h9b3245_ix1
 go
-drop index if exists dbo.t1_drop_index.ix1
+drop index if exists guest.h9b3245_t1_drop_index.h9b3245_ix1
 go
-drop index dbo.t1_drop_index.ix2
+drop index guest.h9b3245_t1_drop_index.ix2
 go
-drop index if exists dbo.t1_drop_index.ix2
-go
-
-create index ix1 on dbo.t1_drop_index(a)
-go
-create index ix1 on guest.t1_drop_index(a)
-go
-select db_name(), object_name(id), object_schema_name(id), name from sysindexes where name like 'ix1%' order by 1,2,3,4
+drop index if exists guest.h9b3245_t1_drop_index.ix2
 go
 
-drop index t1_drop_index.ix1
+drop index dbo.h9b3245_t1_drop_index.h9b3245_ix1
 go
-select db_name(), object_name(id), object_schema_name(id), name from sysindexes where name like 'ix1%' order by 1,2,3,4
+select db_name(), object_name(id), object_schema_name(id), name from sysindexes where name like 'h9b3245_ix1%' order by 1,2,3,4
 go
-drop index t1_drop_index.ix1
+drop index dbo.h9b3245_t1_drop_index.h9b3245_ix1
 go
-drop index if exists t1_drop_index.ix1
+drop index if exists dbo.h9b3245_t1_drop_index.h9b3245_ix1
+go
+drop index dbo.h9b3245_t1_drop_index.ix2
+go
+drop index if exists dbo.h9b3245_t1_drop_index.ix2
+go
+
+create index h9b3245_ix1 on dbo.h9b3245_t1_drop_index(a)
+go
+create index h9b3245_ix1 on guest.h9b3245_t1_drop_index(a)
+go
+select db_name(), object_name(id), object_schema_name(id), name from sysindexes where name like 'h9b3245_ix1%' order by 1,2,3,4
+go
+
+drop index h9b3245_t1_drop_index.h9b3245_ix1
+go
+select db_name(), object_name(id), object_schema_name(id), name from sysindexes where name like 'h9b3245_ix1%' order by 1,2,3,4
+go
+drop index h9b3245_t1_drop_index.h9b3245_ix1
+go
+drop index if exists h9b3245_t1_drop_index.h9b3245_ix1
 go
 
 -- dynamic SQL
-create index ix1 on dbo.t1_drop_index(a)
+create index h9b3245_ix1 on dbo.h9b3245_t1_drop_index(a)
 go
-select db_name(), object_name(id), object_schema_name(id), name from sysindexes where name like 'ix1%' order by 1,2,3,4
+select db_name(), object_name(id), object_schema_name(id), name from sysindexes where name like 'h9b3245_ix1%' order by 1,2,3,4
 go
-execute('drop index guest.t1_drop_index.ix1')
+execute('drop index guest.h9b3245_t1_drop_index.h9b3245_ix1')
 go
-select db_name(), object_name(id), object_schema_name(id), name from sysindexes where name like 'ix1%' order by 1,2,3,4
+select db_name(), object_name(id), object_schema_name(id), name from sysindexes where name like 'h9b3245_ix1%' order by 1,2,3,4
 go
-execute('drop index guest.t1_drop_index.ix1')
+execute('drop index guest.h9b3245_t1_drop_index.h9b3245_ix1')
 go
-execute('drop index if exists guest.t1_drop_index.ix1')
+execute('drop index if exists guest.h9b3245_t1_drop_index.h9b3245_ix1')
 go
 
-execute('drop index t1_drop_index.ix1')
+execute('drop index h9b3245_t1_drop_index.h9b3245_ix1')
 go
-select db_name(), object_name(id), object_schema_name(id), name from sysindexes where name like 'ix1%' order by 1,2,3,4
+select db_name(), object_name(id), object_schema_name(id), name from sysindexes where name like 'h9b3245_ix1%' order by 1,2,3,4
 go
-execute('drop index t1_drop_index.ix1')
+execute('drop index h9b3245_t1_drop_index.h9b3245_ix1')
 go
-execute('drop index if exists t1_drop_index.ix1')
+execute('drop index if exists h9b3245_t1_drop_index.h9b3245_ix1')
 go
 
 -- stored proc
-create index ix1 on dbo.t1_drop_index(a)
+create index h9b3245_ix1 on dbo.h9b3245_t1_drop_index(a)
 go
-create index ix1 on guest.t1_drop_index(a)
+create index h9b3245_ix1 on guest.h9b3245_t1_drop_index(a)
 go
-execute p1_drop_index
+execute h9b3245_p1_drop_index
 go
-execute p1_drop_index
+execute h9b3245_p1_drop_index
 go
-execute p1_drop_index 1
+execute h9b3245_p1_drop_index 1
 go
 
 -- non-existing schema/table
-drop index nosuchtable.ix1
+drop index nosuchtable.h9b3245_ix1
 go
-drop index if exists nosuchtable.ix1
+drop index if exists nosuchtable.h9b3245_ix1
 go
-drop index nosuchschema.nosuchtable.ix1
+drop index nosuchschema.nosuchtable.h9b3245_ix1
 go
-drop index if exists nosuchschema.nosuchtable.ix1
+drop index if exists nosuchschema.nosuchtable.h9b3245_ix1
 go
 
 
 use master
 go
-create index ix1 on guest.t1_drop_index(a)
+create index h9b3245_ix1 on guest.h9b3245_t1_drop_index(a)
 go
 
 use tempdb
 go
-create table dbo.t1_drop_index(a int)
+create table dbo.h9b3245_t1_drop_index(a int)
 go
-create index ix1 on dbo.t1_drop_index(a)
+create index h9b3245_ix1 on dbo.h9b3245_t1_drop_index(a)
 go
-create table guest.t1_drop_index(a int)
+create table guest.h9b3245_t1_drop_index(a int)
 go
-create index ix1 on guest.t1_drop_index(a)
+create index h9b3245_ix1 on guest.h9b3245_t1_drop_index(a)
 go
-select db_name(), object_name(id), object_schema_name(id), name from sysindexes where name like 'ix1%' order by 1,2,3,4	
+select db_name(), object_name(id), object_schema_name(id), name from sysindexes where name like 'h9b3245_ix1%' order by 1,2,3,4	
 go
-drop index guest.t1_drop_index.ix1
+drop index guest.h9b3245_t1_drop_index.h9b3245_ix1
 go
-select db_name(), object_name(id), object_schema_name(id), name from sysindexes where name like 'ix1%' order by 1,2,3,4	
-go
-use master
-go
-select db_name(), object_name(id), object_schema_name(id), name from sysindexes where name like 'ix1%' order by 1,2,3,4	
-go
-drop index dbo.t1_drop_index.ix1
-go
-select db_name(), object_name(id), object_schema_name(id), name from sysindexes where name like 'ix1%' order by 1,2,3,4	
-go
-use tempdb
-go
-select db_name(), object_name(id), object_schema_name(id), name from sysindexes where name like 'ix1%' order by 1,2,3,4	
+select db_name(), object_name(id), object_schema_name(id), name from sysindexes where name like 'h9b3245_ix1%' order by 1,2,3,4	
 go
 use master
 go
-drop index guest.t1_drop_index.ix1
+select db_name(), object_name(id), object_schema_name(id), name from sysindexes where name like 'h9b3245_ix1%' order by 1,2,3,4	
 go
-select db_name(), object_name(id), object_schema_name(id), name from sysindexes where name like 'ix1%' order by 1,2,3,4	
+drop index dbo.h9b3245_t1_drop_index.h9b3245_ix1
+go
+select db_name(), object_name(id), object_schema_name(id), name from sysindexes where name like 'h9b3245_ix1%' order by 1,2,3,4	
 go
 use tempdb
 go
-select db_name(), object_name(id), object_schema_name(id), name from sysindexes where name like 'ix1%' order by 1,2,3,4	
+select db_name(), object_name(id), object_schema_name(id), name from sysindexes where name like 'h9b3245_ix1%' order by 1,2,3,4	
+go
+use master
+go
+drop index guest.h9b3245_t1_drop_index.h9b3245_ix1
+go
+select db_name(), object_name(id), object_schema_name(id), name from sysindexes where name like 'h9b3245_ix1%' order by 1,2,3,4	
+go
+use tempdb
+go
+select db_name(), object_name(id), object_schema_name(id), name from sysindexes where name like 'h9b3245_ix1%' order by 1,2,3,4	
 go
 
 -- cross-db reference: always error with 3-part table name
@@ -161,110 +161,110 @@ go
 
 use master
 go
-drop table dbo.t1_drop_index
+drop table dbo.h9b3245_t1_drop_index
 go
-drop table guest.t1_drop_index
-go
-
-create table dbo.t1_drop_index(a int)
-go
-create index ix1 on dbo.t1_drop_index(a)
-go
-select db_name(), object_name(id), object_schema_name(id), name from sysindexes where name like 'ix1%' order by 1,2,3,4
+drop table guest.h9b3245_t1_drop_index
 go
 
-create table guest.t1_drop_index(a int)
+create table dbo.h9b3245_t1_drop_index(a int)
 go
-create index ix1 on guest.t1_drop_index(a)
+create index h9b3245_ix1 on dbo.h9b3245_t1_drop_index(a)
 go
-select db_name(), object_name(id), object_schema_name(id), name from sysindexes where name like 'ix1%' order by 1,2,3,4
-go
-
-drop index ix1 on guest.t1_drop_index
-go
-select db_name(), object_name(id), object_schema_name(id), name from sysindexes where name like 'ix1%' order by 1,2,3,4
-go
-drop index ix1 on guest.t1_drop_index
-go
-drop index if exists ix1 on guest.t1_drop_index
-go
-drop index ix2 on guest.t1_drop_index
-go
-drop index if exists ix2 on guest.t1_drop_index
+select db_name(), object_name(id), object_schema_name(id), name from sysindexes where name like 'h9b3245_ix1%' order by 1,2,3,4
 go
 
-drop index ix1 on dbo.t1_drop_index
+create table guest.h9b3245_t1_drop_index(a int)
 go
-select db_name(), object_name(id), object_schema_name(id), name from sysindexes where name like 'ix1%' order by 1,2,3,4
+create index h9b3245_ix1 on guest.h9b3245_t1_drop_index(a)
 go
-drop index ix1 on dbo.t1_drop_index
-go
-drop index if exists ix1 on dbo.t1_drop_index
-go
-drop index ix2 on dbo.t1_drop_index
-go
-drop index if exists ix2 on dbo.t1_drop_index
+select db_name(), object_name(id), object_schema_name(id), name from sysindexes where name like 'h9b3245_ix1%' order by 1,2,3,4
 go
 
-create index ix1 on dbo.t1_drop_index(a)
+drop index h9b3245_ix1 on guest.h9b3245_t1_drop_index
 go
-create index ix1 on guest.t1_drop_index(a)
+select db_name(), object_name(id), object_schema_name(id), name from sysindexes where name like 'h9b3245_ix1%' order by 1,2,3,4
 go
-select db_name(), object_name(id), object_schema_name(id), name from sysindexes where name like 'ix1%' order by 1,2,3,4
+drop index h9b3245_ix1 on guest.h9b3245_t1_drop_index
+go
+drop index if exists h9b3245_ix1 on guest.h9b3245_t1_drop_index
+go
+drop index ix2 on guest.h9b3245_t1_drop_index
+go
+drop index if exists ix2 on guest.h9b3245_t1_drop_index
 go
 
-drop index ix1 on t1_drop_index
+drop index h9b3245_ix1 on dbo.h9b3245_t1_drop_index
 go
-select db_name(), object_name(id), object_schema_name(id), name from sysindexes where name like 'ix1%' order by 1,2,3,4
+select db_name(), object_name(id), object_schema_name(id), name from sysindexes where name like 'h9b3245_ix1%' order by 1,2,3,4
 go
-drop index ix1 on t1_drop_index
+drop index h9b3245_ix1 on dbo.h9b3245_t1_drop_index
 go
-drop index if exists ix1 on t1_drop_index
+drop index if exists h9b3245_ix1 on dbo.h9b3245_t1_drop_index
+go
+drop index ix2 on dbo.h9b3245_t1_drop_index
+go
+drop index if exists ix2 on dbo.h9b3245_t1_drop_index
+go
+
+create index h9b3245_ix1 on dbo.h9b3245_t1_drop_index(a)
+go
+create index h9b3245_ix1 on guest.h9b3245_t1_drop_index(a)
+go
+select db_name(), object_name(id), object_schema_name(id), name from sysindexes where name like 'h9b3245_ix1%' order by 1,2,3,4
+go
+
+drop index h9b3245_ix1 on h9b3245_t1_drop_index
+go
+select db_name(), object_name(id), object_schema_name(id), name from sysindexes where name like 'h9b3245_ix1%' order by 1,2,3,4
+go
+drop index h9b3245_ix1 on h9b3245_t1_drop_index
+go
+drop index if exists h9b3245_ix1 on h9b3245_t1_drop_index
 go
 
 -- dynamic SQL
-create index ix1 on dbo.t1_drop_index(a)
+create index h9b3245_ix1 on dbo.h9b3245_t1_drop_index(a)
 go
-select db_name(), object_name(id), object_schema_name(id), name from sysindexes where name like 'ix1%' order by 1,2,3,4
+select db_name(), object_name(id), object_schema_name(id), name from sysindexes where name like 'h9b3245_ix1%' order by 1,2,3,4
 go
-execute('drop index ix1 on guest.t1_drop_index')
+execute('drop index h9b3245_ix1 on guest.h9b3245_t1_drop_index')
 go
-select db_name(), object_name(id), object_schema_name(id), name from sysindexes where name like 'ix1%' order by 1,2,3,4
+select db_name(), object_name(id), object_schema_name(id), name from sysindexes where name like 'h9b3245_ix1%' order by 1,2,3,4
 go
-execute('drop index ix1 on guest.t1_drop_index')
+execute('drop index h9b3245_ix1 on guest.h9b3245_t1_drop_index')
 go
-execute('drop index if exists ix1 on guest.t1_drop_index')
+execute('drop index if exists h9b3245_ix1 on guest.h9b3245_t1_drop_index')
 go
 
-execute('drop index ix1 on t1_drop_index')
+execute('drop index h9b3245_ix1 on h9b3245_t1_drop_index')
 go
-select db_name(), object_name(id), object_schema_name(id), name from sysindexes where name like 'ix1%' order by 1,2,3,4
+select db_name(), object_name(id), object_schema_name(id), name from sysindexes where name like 'h9b3245_ix1%' order by 1,2,3,4
 go
-execute('drop index ix1 on t1_drop_index')
+execute('drop index h9b3245_ix1 on h9b3245_t1_drop_index')
 go
-execute('drop index if exists ix1 on t1_drop_index')
+execute('drop index if exists h9b3245_ix1 on h9b3245_t1_drop_index')
 go
 
 -- stored proc
-create index ix1 on dbo.t1_drop_index(a)
+create index h9b3245_ix1 on dbo.h9b3245_t1_drop_index(a)
 go
-create index ix1 on guest.t1_drop_index(a)
+create index h9b3245_ix1 on guest.h9b3245_t1_drop_index(a)
 go
-execute p2_drop_index
+execute h9b3245_p2_drop_index
 go
-execute p2_drop_index
+execute h9b3245_p2_drop_index
 go
-execute p2_drop_index 1
+execute h9b3245_p2_drop_index 1
 go
 
 -- non-existing schema/table
-drop index ix1 on nosuchtable
+drop index h9b3245_ix1 on nosuchtable
 go
-drop index if exists ix1 on nosuchtable
+drop index if exists h9b3245_ix1 on nosuchtable
 go
-drop index ix1 on nosuchschema.nosuchtable
+drop index h9b3245_ix1 on nosuchschema.nosuchtable
 go
-drop index if exists ix1 on nosuchschema.nosuchtable
+drop index if exists h9b3245_ix1 on nosuchschema.nosuchtable
 go
 
 -- always error with cross-db syntax (3-part table name) and remote syntax (4-part table name)

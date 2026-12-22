@@ -1789,21 +1789,21 @@ smalldatetime
 
 
 -- Dependent objects
-SELECT * FROM test_conv_string_to_smalldatetime_v1
+SELECT * FROM hc756f5_test_conv_string_to_smalldatetime_v1
 GO
 ~~START~~
 smalldatetime
 2017-08-25 13:02:00.0
 ~~END~~
 
-EXEC test_conv_string_to_smalldatetime_p1
+EXEC hc756f5_test_conv_string_to_smalldatetime_p1
 GO
 ~~START~~
 smalldatetime
 2017-08-25 13:02:00.0
 ~~END~~
 
-SELECT test_conv_string_to_smalldatetime_f1()
+SELECT hc756f5_test_conv_string_to_smalldatetime_f1()
 GO
 ~~START~~
 smalldatetime
@@ -1811,21 +1811,21 @@ smalldatetime
 ~~END~~
 
 
-SELECT * FROM test_conv_string_to_smalldatetime_v2
+SELECT * FROM hc756f5_test_conv_string_to_smalldatetime_v2
 GO
 ~~START~~
 smalldatetime
 1900-01-01 13:02:00.0
 ~~END~~
 
-EXEC test_conv_string_to_smalldatetime_p2
+EXEC hc756f5_test_conv_string_to_smalldatetime_p2
 GO
 ~~START~~
 smalldatetime
 1900-01-01 13:02:00.0
 ~~END~~
 
-SELECT test_conv_string_to_smalldatetime_f2()
+SELECT hc756f5_test_conv_string_to_smalldatetime_f2()
 GO
 ~~START~~
 smalldatetime
@@ -1833,43 +1833,21 @@ smalldatetime
 ~~END~~
 
 
-SELECT * FROM test_conv_string_to_smalldatetime_v3
+SELECT * FROM hc756f5_test_conv_string_to_smalldatetime_v3
 GO
 ~~START~~
 smalldatetime
 2017-08-25 13:02:00.0
 ~~END~~
 
-EXEC test_conv_string_to_smalldatetime_p3
+EXEC hc756f5_test_conv_string_to_smalldatetime_p3
 GO
 ~~START~~
 smalldatetime
 2017-08-25 13:02:00.0
 ~~END~~
 
-SELECT test_conv_string_to_smalldatetime_f3()
-GO
-~~START~~
-smalldatetime
-2017-08-25 13:02:00.0
-~~END~~
-
-
-SELECT * FROM test_conv_string_to_smalldatetime_v4
-GO
-~~START~~
-smalldatetime
-2017-08-25 13:02:00.0
-~~END~~
-
-EXEC test_conv_string_to_smalldatetime_p4
-GO
-~~START~~
-smalldatetime
-2017-08-25 13:02:00.0
-~~END~~
-
-SELECT test_conv_string_to_smalldatetime_f4()
+SELECT hc756f5_test_conv_string_to_smalldatetime_f3()
 GO
 ~~START~~
 smalldatetime
@@ -1877,43 +1855,21 @@ smalldatetime
 ~~END~~
 
 
-SELECT * FROM test_conv_string_to_smalldatetime_v5
+SELECT * FROM hc756f5_test_conv_string_to_smalldatetime_v4
 GO
 ~~START~~
 smalldatetime
 2017-08-25 13:02:00.0
 ~~END~~
 
-EXEC test_conv_string_to_smalldatetime_p5
+EXEC hc756f5_test_conv_string_to_smalldatetime_p4
 GO
 ~~START~~
 smalldatetime
 2017-08-25 13:02:00.0
 ~~END~~
 
-SELECT test_conv_string_to_smalldatetime_f5()
-GO
-~~START~~
-smalldatetime
-2017-08-25 13:02:00.0
-~~END~~
-
-
-SELECT * FROM test_conv_string_to_smalldatetime_v6
-GO
-~~START~~
-smalldatetime
-2017-08-25 13:02:00.0
-~~END~~
-
-EXEC test_conv_string_to_smalldatetime_p6
-GO
-~~START~~
-smalldatetime
-2017-08-25 13:02:00.0
-~~END~~
-
-SELECT test_conv_string_to_smalldatetime_f6()
+SELECT hc756f5_test_conv_string_to_smalldatetime_f4()
 GO
 ~~START~~
 smalldatetime
@@ -1921,21 +1877,65 @@ smalldatetime
 ~~END~~
 
 
-SELECT * FROM test_conv_string_to_smalldatetime_v7
+SELECT * FROM hc756f5_test_conv_string_to_smalldatetime_v5
+GO
+~~START~~
+smalldatetime
+2017-08-25 13:02:00.0
+~~END~~
+
+EXEC hc756f5_test_conv_string_to_smalldatetime_p5
+GO
+~~START~~
+smalldatetime
+2017-08-25 13:02:00.0
+~~END~~
+
+SELECT hc756f5_test_conv_string_to_smalldatetime_f5()
+GO
+~~START~~
+smalldatetime
+2017-08-25 13:02:00.0
+~~END~~
+
+
+SELECT * FROM hc756f5_test_conv_string_to_smalldatetime_v6
+GO
+~~START~~
+smalldatetime
+2017-08-25 13:02:00.0
+~~END~~
+
+EXEC hc756f5_test_conv_string_to_smalldatetime_p6
+GO
+~~START~~
+smalldatetime
+2017-08-25 13:02:00.0
+~~END~~
+
+SELECT hc756f5_test_conv_string_to_smalldatetime_f6()
+GO
+~~START~~
+smalldatetime
+2017-08-25 13:02:00.0
+~~END~~
+
+
+SELECT * FROM hc756f5_test_conv_string_to_smalldatetime_v7
 GO
 ~~START~~
 smalldatetime
 1905-07-11 00:00:00.0
 ~~END~~
 
-EXEC test_conv_string_to_smalldatetime_p7
+EXEC hc756f5_test_conv_string_to_smalldatetime_p7
 GO
 ~~START~~
 smalldatetime
 1905-07-11 00:00:00.0
 ~~END~~
 
-SELECT test_conv_string_to_smalldatetime_f7()
+SELECT hc756f5_test_conv_string_to_smalldatetime_f7()
 GO
 ~~START~~
 smalldatetime

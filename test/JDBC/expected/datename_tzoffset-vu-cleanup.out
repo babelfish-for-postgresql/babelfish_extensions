@@ -1,8 +1,8 @@
-DROP TABLE datename_tzoffset_test_cases;
+DROP TABLE h747364_datename_tzoffset_test_cases;
 GO
 
-DROP TABLE datename_stability_test;
+DROP TABLE h747364_datename_stability_test;
 GO
 
-DROP VIEW datename_tzoffset_no_offset_tests_view;
+DROP VIEW h747364_datename_tzoffset_no_offset_tests_view;
 GO

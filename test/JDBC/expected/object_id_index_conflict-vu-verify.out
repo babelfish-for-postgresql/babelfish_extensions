@@ -1,6 +1,6 @@
 SELECT 
 CASE 
-    WHEN OBJECT_ID('pk_id') = OBJECT_ID('pk_id', 'pk')
+    WHEN OBJECT_ID('h12c032_pk_id') = OBJECT_ID('h12c032_pk_id', 'pk')
     THEN 'Match'
     ELSE 'No Match'
 END AS Result;

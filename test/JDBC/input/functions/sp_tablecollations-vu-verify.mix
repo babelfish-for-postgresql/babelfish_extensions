@@ -1,4 +1,4 @@
-exec sp_tablecollations_100 'foo'
+exec sp_tablecollations_100 'ha65d25_foo'
 GO
 
 -- psql

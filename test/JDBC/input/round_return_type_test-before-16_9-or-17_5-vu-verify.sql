@@ -1,9 +1,9 @@
 -- TEST CASE 1: Basic rounding with different data types
-INSERT INTO TestRound (numeric_data, int_data, bigint_data, decimal_data, float_data, money_data) 
+INSERT INTO h1f8b9e_TestRound (numeric_data, int_data, bigint_data, decimal_data, float_data, money_data) 
 VALUES (3.14159, 3, 3, 3.14159, 3.14159, 3.14);
 GO
 
-SELECT * FROM TestRound;
+SELECT * FROM h1f8b9e_TestRound;
 GO
 
 -- TEST CASE 2: Testing ROUND with different data types and decimal places
@@ -48,25 +48,25 @@ GO
 
 -- TEST CASE 7: Testing the RoundFloat function
 SELECT 
-    dbo.RoundFloat(3.14159, 2) as pi_rounded,
-    dbo.RoundFloat(2.71828, 3) as e_rounded;
+    dbo.h1f8b9e_RoundFloat(3.14159, 2) as pi_rounded,
+    dbo.h1f8b9e_RoundFloat(2.71828, 3) as e_rounded;
 GO
 
 -- TEST CASE 8: Testing the RoundDecimal function
 SELECT 
-    dbo.RoundDecimal(3.14159, 2) as pi_rounded,
-    dbo.RoundDecimal(2.71828, 3) as e_rounded;
+    dbo.h1f8b9e_RoundDecimal(3.14159, 2) as pi_rounded,
+    dbo.h1f8b9e_RoundDecimal(2.71828, 3) as e_rounded;
 GO
 
 -- TEST CASE 9: Testing views
-SELECT * FROM dbo.RoundDemoView;
+SELECT * FROM dbo.h1f8b9e_RoundDemoView;
 GO
 
-SELECT * FROM dbo.TestRoundView;
+SELECT * FROM dbo.h1f8b9e_TestRoundView;
 GO
 
 -- TEST CASE 10: Testing RoundMultipleTypes function
-SELECT * FROM dbo.RoundMultipleTypes(3.14159, 3.14159, 3, 2);
+SELECT * FROM dbo.h1f8b9e_RoundMultipleTypes(3.14159, 3.14159, 3, 2);
 GO
 
 -- TEST CASE 11: Testing with expressions
@@ -107,7 +107,7 @@ SELECT
     round_float_2,
     round_decimal_2,
     round_int_2
-FROM TestRound;
+FROM h1f8b9e_TestRound;
 GO
 
 -- TEST CASE 15: Testing type conversion with ROUND

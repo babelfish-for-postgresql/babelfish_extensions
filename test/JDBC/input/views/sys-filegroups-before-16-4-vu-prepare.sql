@@ -1,15 +1,15 @@
 USE master
 GO
 
-CREATE VIEW sys_filegroups_vu_prepare_view AS
+CREATE VIEW h6ba800_sys_filegroups_vu_prepare_view AS
 SELECT * FROM sys.filegroups
 GO
 
-CREATE PROC sys_filegroups_vu_prepare_proc AS
+CREATE PROC h6ba800_sys_filegroups_vu_prepare_proc AS
 SELECT * FROM sys.filegroups
 GO
 
-CREATE FUNCTION dbo.sys_filegroups_vu_prepare_func()
+CREATE FUNCTION dbo.h6ba800_sys_filegroups_vu_prepare_func()
 RETURNS INT
 AS
 BEGIN

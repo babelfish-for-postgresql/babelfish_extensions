@@ -1,11 +1,11 @@
 use master
 go
 
-create table t1 (a numeric(6,4), b numeric(6,3));
-insert into t1 values (4, 16);
-insert into t1 values (10.1234, 10.123);
-insert into t1 values (1.2, 6);
-insert into t1 values (NULL, 101.123);
+create table h21ccb8_t1 (a numeric(6,4), b numeric(6,3));
+insert into h21ccb8_t1 values (4, 16);
+insert into h21ccb8_t1 values (10.1234, 10.123);
+insert into h21ccb8_t1 values (1.2, 6);
+insert into h21ccb8_t1 values (NULL, 101.123);
 go
 ~~ROW COUNT: 1~~
 
@@ -17,7 +17,7 @@ go
 
 
 -- test selection of numeric Var
-select * from t1;
+select * from h21ccb8_t1;
 go
 ~~START~~
 numeric#!#numeric
@@ -29,7 +29,7 @@ numeric#!#numeric
 
 
 -- test operations on numeric var
-select a+b, a-b, a*b, a/b, +a, -a from t1;
+select a+b, a-b, a*b, a/b, +a, -a from h21ccb8_t1;
 go
 ~~START~~
 numeric#!#numeric#!#numeric#!#numeric#!#numeric#!#numeric
@@ -41,7 +41,7 @@ numeric#!#numeric#!#numeric#!#numeric#!#numeric#!#numeric
 
 
 -- test functions that returns numeric value
-select round(a, 2) from t1;
+select round(a, 2) from h21ccb8_t1;
 go
 ~~START~~
 numeric
@@ -52,7 +52,7 @@ numeric
 ~~END~~
 
 
-select power(a, b) from t1;
+select power(a, b) from h21ccb8_t1;
 go
 ~~START~~
 numeric
@@ -63,7 +63,7 @@ numeric
 ~~END~~
 
 
-select sqrt(a) from t1;
+select sqrt(a) from h21ccb8_t1;
 go
 ~~START~~
 float
@@ -74,7 +74,7 @@ float
 ~~END~~
 
 
-select abs(a) from t1;
+select abs(a) from h21ccb8_t1;
 go
 ~~START~~
 numeric
@@ -95,7 +95,7 @@ go
 
 
 -- test Nullif expression
-select nullif(a, b) from t1;
+select nullif(a, b) from h21ccb8_t1;
 go
 ~~START~~
 numeric
@@ -120,7 +120,7 @@ select a, b,
 case when a>5 then a
 	 when a<=5 then b
 end
-	 from t1;
+	 from h21ccb8_t1;
 go
 ~~START~~
 numeric#!#numeric#!#numeric
@@ -132,7 +132,7 @@ numeric#!#numeric#!#numeric
 
 
 -- test Aggref expr
-select min(a), max(a), min(b), max(b) from t1;
+select min(a), max(a), min(b), max(b) from h21ccb8_t1;
 go
 ~~START~~
 numeric#!#numeric#!#numeric#!#numeric
@@ -142,7 +142,7 @@ numeric#!#numeric#!#numeric#!#numeric
 
 -- test Coalesece expr
 -- BABEL-2656
-select coalesce(a, b) from t1;
+select coalesce(a, b) from h21ccb8_t1;
 go
 ~~START~~
 numeric
@@ -156,8 +156,8 @@ numeric
 -- test Union All
 select * from 
 	(
-		select a as col from t1 Union All
-		select b as col from t1
+		select a as col from h21ccb8_t1 Union All
+		select b as col from h21ccb8_t1
 	) dummy
 order by col
 go
@@ -175,22 +175,22 @@ numeric
 
 
 -- test overflow from multiplication of columns
-create table t2 (a numeric(38, 1), b numeric(38, 1))
-insert into t1 values (1234567890123456789012345678901234567.1), (1234567890123456789012345678901234567.2)
+create table h21ccb8_t2 (a numeric(38, 1), b numeric(38, 1))
+insert into h21ccb8_t1 values (1234567890123456789012345678901234567.1), (1234567890123456789012345678901234567.2)
 go
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: Number of given values does not match target table definition)~~
 
 
-select * from t2
+select * from h21ccb8_t2
 go
 ~~START~~
 numeric#!#numeric
 ~~END~~
 
 
-select a * b from t2;
+select a * b from h21ccb8_t2;
 go
 ~~START~~
 numeric
@@ -198,6 +198,6 @@ numeric
 
 
 -- clean up
-drop table t1;
-drop table t2;
+drop table h21ccb8_t1;
+drop table h21ccb8_t2;
 go

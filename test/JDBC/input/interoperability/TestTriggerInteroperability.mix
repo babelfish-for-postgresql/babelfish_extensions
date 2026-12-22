@@ -110,7 +110,7 @@ INSERT INTO test_tbl_trig_bbf_1 VALUES(4);
 GO
 
 -- psql
-CREATE PROCEDURE master_dbo.psql_interop_proc1()
+CREATE PROCEDURE master_dbo.h4e00ef_psql_interop_proc1()
 AS
 $$
 BEGIN
@@ -143,7 +143,7 @@ select count(*) from psql_tbl_1;
 GO
 
 -- PG proc --> insert --> tsql trigger --> should result in error 
-exec psql_interop_proc1
+exec h4e00ef_psql_interop_proc1
 GO
 
 -- begin tsql insert -> tsql trigger -> pg trigger (error)
@@ -171,14 +171,14 @@ GO
 -- psql
 truncate table master_dbo.psql_tbl_1;
 truncate table master_dbo.psql_tbl_2;
-drop procedure master_dbo.psql_interop_proc1;
+drop procedure master_dbo.h4e00ef_psql_interop_proc1;
 GO
 
 -- tsql
 create table test_tbl_trig_bbf_4(a int);
 GO
 
-CREATE PROCEDURE tsql_interop_proc
+CREATE PROCEDURE h4e00ef_tsql_interop_proc
 AS
 insert into test_tbl_trig_bbf_4 values (1);
 GO
@@ -226,11 +226,11 @@ GO
 
 -- tsql proc --> insert --> PG trigger --> tsql trigger (should result in error)
 -- tsql
-exec tsql_interop_proc;
+exec h4e00ef_tsql_interop_proc;
 GO
 
 -- tsql
-drop procedure tsql_interop_proc;
+drop procedure h4e00ef_tsql_interop_proc;
 
 -- begin TSQL insert -> PG trigger -> TSQL trigger -> PG trigger (error)
 begin tran

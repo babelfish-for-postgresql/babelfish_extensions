@@ -1,6 +1,6 @@
 SELECT
        CASE WHEN xtype LIKE 'TT'
-            THEN substring(name, 4, 26)
+            THEN substring(name, 4, 34)
             ELSE name
        END,
        xtype,

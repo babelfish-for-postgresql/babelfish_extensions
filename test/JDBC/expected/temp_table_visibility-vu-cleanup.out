@@ -34,10 +34,10 @@ go
 drop procedure p_index_create
 go
 
-drop procedure p_drop
+drop procedure he4d13f_p_drop
 go
 
-drop view enr_view
+drop view he4d13f_enr_view
 go
 
 drop function custom_adder;

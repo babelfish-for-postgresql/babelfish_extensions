@@ -74,7 +74,7 @@ int#!#varchar#!#int
 
 
 -- triggers
-INSERT INTO babel_execute_as_caller_table values (2);
+INSERT INTO hd26457_babel_execute_as_caller_table values (2);
 GO
 ~~ROW COUNT: 1~~
 

@@ -1,4 +1,4 @@
-CREATE VIEW enr_view AS
+CREATE VIEW h933964_enr_view AS
     SELECT
         CASE
             WHEN relname LIKE '#pg_toast%' AND relname LIKE '%index%' THEN '#pg_toast_#oid_masked#_index'
@@ -8,7 +8,7 @@ CREATE VIEW enr_view AS
     FROM sys.babelfish_get_enr_list()
 GO
 
-CREATE PROCEDURE test_nested_rollback_in_proc AS
+CREATE PROCEDURE h933964_test_nested_rollback_in_proc AS
 BEGIN
     CREATE TABLE #t1_proc1(a int)
     INSERT INTO #t1_proc1 values (6)
@@ -44,7 +44,7 @@ BEGIN
 END
 GO
 
-CREATE PROCEDURE implicit_rollback_in_proc AS 
+CREATE PROCEDURE h933964_implicit_rollback_in_proc AS 
 BEGIN
     BEGIN TRAN
         SAVE TRAN S1

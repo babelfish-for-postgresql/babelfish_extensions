@@ -122,33 +122,33 @@ dbo#!#babel_4768_v1#!#2#!#master_babel_4768_u1#!#r#!#<NULL>#!#<NULL>
 CREATE SCHEMA babel_4768_schema_longer_than_64_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 go
 
-CREATE TABLE babel_4768_schema_longer_than_64_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.t1 (a int)
+CREATE TABLE babel_4768_schema_longer_than_64_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.hf6bed4_t1 (a int)
 go
 
-GRANT SELECT ON babel_4768_schema_longer_than_64_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.t1 TO babel_4768_u1
+GRANT SELECT ON babel_4768_schema_longer_than_64_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.hf6bed4_t1 TO babel_4768_u1
 go
 
 -- to test perms of multiple objects in same schema
 CREATE SCHEMA babel_4768_s2
 GO
 
-CREATE TABLE babel_4768_s2.t1 (a int)
+CREATE TABLE babel_4768_s2.hf6bed4_t1 (a int)
 go
 
-create view babel_4768_s2.v1 as select 1;
+create view babel_4768_s2.hf6bed4_v1 as select 1;
 go
 
-create proc babel_4768_s2.p1 as select 1;
+create proc babel_4768_s2.hf6bed4_p1 as select 1;
 go
 
-GRANT SELECT ON babel_4768_s2.t1 TO babel_4768_u1
+GRANT SELECT ON babel_4768_s2.hf6bed4_t1 TO babel_4768_u1
 go
 
-GRANT SELECT ON babel_4768_s2.v1 TO babel_4768_u1
+GRANT SELECT ON babel_4768_s2.hf6bed4_v1 TO babel_4768_u1
 go
 
 
-GRANT EXECUTE ON babel_4768_s2.p1 TO babel_4768_u1
+GRANT EXECUTE ON babel_4768_s2.hf6bed4_p1 TO babel_4768_u1
 go
 
 -- to test consistency in case of special characters in schema name
@@ -161,22 +161,22 @@ GO
 CREATE SCHEMA [babel_4768유니코드스키마👻]
 GO
 
-CREATE TABLE babel_4768ログイαιώνια.t1 (a int)
+CREATE TABLE babel_4768ログイαιώνια.hf6bed4_t1 (a int)
 go
 
-GRANT SELECT ON  babel_4768ログイαιώνια.t1 TO babel_4768_u1
+GRANT SELECT ON  babel_4768ログイαιώνια.hf6bed4_t1 TO babel_4768_u1
 go
 
-CREATE TABLE "babel_4768 😎$chem@ #123 🌍rder".t1 (a int)
+CREATE TABLE "babel_4768 😎$chem@ #123 🌍rder".hf6bed4_t1 (a int)
 go
 
-GRANT SELECT ON "babel_4768 😎$chem@ #123 🌍rder".t1 TO babel_4768_u1
+GRANT SELECT ON "babel_4768 😎$chem@ #123 🌍rder".hf6bed4_t1 TO babel_4768_u1
 go
 
-CREATE TABLE [babel_4768유니코드스키마👻].t1 (a int)
+CREATE TABLE [babel_4768유니코드스키마👻].hf6bed4_t1 (a int)
 go
 
-GRANT SELECT ON  [babel_4768유니코드스키마👻].t1 TO babel_4768_u1
+GRANT SELECT ON  [babel_4768유니코드스키마👻].hf6bed4_t1 TO babel_4768_u1
 go
 
 

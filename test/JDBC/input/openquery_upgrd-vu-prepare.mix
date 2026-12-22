@@ -81,10 +81,10 @@ GO
 -- CREATE VIEW openquery_vu_prepare__openquery_view AS SELECT * FROM OPENQUERY(bbf_server, 'SELECT 1')
 GO
 
-CREATE PROCEDURE openquery_upgrd_vu_prepare__openquery_proc AS SELECT * FROM OPENQUERY(bbf_server, 'SELECT 2')
+CREATE PROCEDURE hb82a47_openquery_upgrd_vu_prepare__openquery_proc AS SELECT * FROM OPENQUERY(bbf_server, 'SELECT 2')
 GO
 
-CREATE FUNCTION openquery_upgrd_vu_prepare__openquery_func()
+CREATE FUNCTION hb82a47_openquery_upgrd_vu_prepare__openquery_func()
 RETURNS INT
 AS
 BEGIN

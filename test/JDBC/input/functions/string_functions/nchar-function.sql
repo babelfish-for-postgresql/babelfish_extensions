@@ -425,19 +425,19 @@ go
 select nchar(65536)
 go
 -- Test with UDF named char in a schema other than sys
-CREATE SCHEMA test_schema;
+CREATE SCHEMA h6bf130_test_schema;
 GO
-create function test_schema.nchar(@x int)
+create function h6bf130_test_schema.nchar(@x int)
 returns integer as 
 BEGIN
     return 1;
 END;
 GO
-select test_schema.nchar(255);
+select h6bf130_test_schema.nchar(255);
 GO
-drop function test_schema.nchar;
+drop function h6bf130_test_schema.nchar;
 GO
-drop schema test_schema;
+drop schema h6bf130_test_schema;
 go
 select Nchar(63535)
 go

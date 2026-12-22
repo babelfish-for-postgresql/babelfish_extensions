@@ -213,47 +213,47 @@ GO
 DROP TABLE #TestDatetime;
 GO
 
-SELECT * FROM datetime2fromparts_vu_prepare_v1
+SELECT * FROM h39e296_datetime2fromparts_vu_prepare_v1
 GO
-DROP VIEW datetime2fromparts_vu_prepare_v1
-GO
-
-SELECT * FROM datetime2fromparts_vu_prepare_v2
-GO
-DROP VIEW datetime2fromparts_vu_prepare_v2
+DROP VIEW h39e296_datetime2fromparts_vu_prepare_v1
 GO
 
-SELECT * FROM datetime2fromparts_vu_prepare_v3
+SELECT * FROM h39e296_datetime2fromparts_vu_prepare_v2
 GO
-DROP VIEW datetime2fromparts_vu_prepare_v3
-GO
-
-EXEC datetime2fromparts_vu_prepare_p1
-GO
-DROP PROCEDURE datetime2fromparts_vu_prepare_p1
+DROP VIEW h39e296_datetime2fromparts_vu_prepare_v2
 GO
 
-EXEC datetime2fromparts_vu_prepare_p2
+SELECT * FROM h39e296_datetime2fromparts_vu_prepare_v3
 GO
-DROP PROCEDURE datetime2fromparts_vu_prepare_p2
-GO
-
-EXEC datetime2fromparts_vu_prepare_p3
-GO
-DROP PROCEDURE datetime2fromparts_vu_prepare_p3
+DROP VIEW h39e296_datetime2fromparts_vu_prepare_v3
 GO
 
-EXEC datetime2fromparts_vu_prepare_p4
+EXEC h39e296_datetime2fromparts_vu_prepare_p1
 GO
-DROP PROCEDURE datetime2fromparts_vu_prepare_p4
-GO
-
-SELECT datetime2fromparts_vu_prepare_f1()
-GO
-DROP FUNCTION datetime2fromparts_vu_prepare_f1()
+DROP PROCEDURE h39e296_datetime2fromparts_vu_prepare_p1
 GO
 
-SELECT datetime2fromparts_vu_prepare_f2()
+EXEC h39e296_datetime2fromparts_vu_prepare_p2
 GO
-DROP FUNCTION datetime2fromparts_vu_prepare_f2()
+DROP PROCEDURE h39e296_datetime2fromparts_vu_prepare_p2
+GO
+
+EXEC h39e296_datetime2fromparts_vu_prepare_p3
+GO
+DROP PROCEDURE h39e296_datetime2fromparts_vu_prepare_p3
+GO
+
+EXEC h39e296_datetime2fromparts_vu_prepare_p4
+GO
+DROP PROCEDURE h39e296_datetime2fromparts_vu_prepare_p4
+GO
+
+SELECT h39e296_datetime2fromparts_vu_prepare_f1()
+GO
+DROP FUNCTION h39e296_datetime2fromparts_vu_prepare_f1()
+GO
+
+SELECT h39e296_datetime2fromparts_vu_prepare_f2()
+GO
+DROP FUNCTION h39e296_datetime2fromparts_vu_prepare_f2()
 GO

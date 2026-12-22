@@ -1,17 +1,17 @@
 -- single_db_mode_expected
-CREATE LOGIN test1 WITH PASSWORD = 'abc';
+CREATE LOGIN h9a3ea8_test1 WITH PASSWORD = 'abc';
 GO
 
-CREATE LOGIN test2 WITH PASSWORD = 'abc';
+CREATE LOGIN h9a3ea8_test2 WITH PASSWORD = 'abc';
 GO
 
-CREATE LOGIN test3 WITH PASSWORD = 'abc';
+CREATE LOGIN h9a3ea8_test3 WITH PASSWORD = 'abc';
 GO
 
-CREATE LOGIN test4 WITH PASSWORD = 'abc';
+CREATE LOGIN h9a3ea8_test4 WITH PASSWORD = 'abc';
 GO
 
-CREATE USER test5 WITHOUT LOGIN
+CREATE USER h9a3ea8_test5 WITHOUT LOGIN
 GO
 
 CREATE USER test6 WITHOUT LOGIN DEFAULT_SCHEMA=[dbo]
@@ -24,7 +24,7 @@ SELECT DB_NAME();
 GO
 
 -- Check for default users
-CREATE DATABASE db1;
+CREATE DATABASE h9a3ea8_db1;
 GO
 
 SELECT rolname, login_name, orig_username, database_name, default_schema_name
@@ -43,41 +43,41 @@ ORDER BY rolname;
 GO
 
 -- Test default create user
-CREATE USER test1;
+CREATE USER h9a3ea8_test1;
 GO
 
 SELECT rolname, login_name, orig_username, database_name, default_schema_name
 FROM sys.babelfish_authid_user_ext
-WHERE orig_username = 'test1';
+WHERE orig_username = 'h9a3ea8_test1';
 GO
 
 SELECT name, default_schema_name
 FROM sys.database_principals
-WHERE name = 'test1';
+WHERE name = 'h9a3ea8_test1';
 GO
 
-SELECT user_name(user_id('test1'));
+SELECT user_name(user_id('h9a3ea8_test1'));
 GO
 
 -- Test create user with login uniqueness in the database
-CREATE USER test2 FOR LOGIN test2;
+CREATE USER h9a3ea8_test2 FOR LOGIN h9a3ea8_test2;
 GO
 
-CREATE USER test3 FOR LOGIN test2;
+CREATE USER h9a3ea8_test3 FOR LOGIN h9a3ea8_test2;
 GO
 
 SELECT rolname, login_name, orig_username, database_name, default_schema_name
 FROM sys.babelfish_authid_user_ext
-WHERE orig_username = 'test2';
+WHERE orig_username = 'h9a3ea8_test2';
 GO
 
 SELECT name, default_schema_name
 FROM sys.database_principals
-WHERE name = 'test2';
+WHERE name = 'h9a3ea8_test2';
 GO
 
 -- Test create user with schema option
-CREATE USER test3 WITH DEFAULT_SCHEMA = sch3;
+CREATE USER h9a3ea8_test3 WITH DEFAULT_SCHEMA = sch3;
 GO
 
 CREATE SCHEMA sch3;
@@ -85,22 +85,22 @@ GO
 
 SELECT rolname, login_name, orig_username, database_name, default_schema_name
 FROM sys.babelfish_authid_user_ext
-WHERE orig_username = 'test3';
+WHERE orig_username = 'h9a3ea8_test3';
 GO
 
 SELECT name, default_schema_name
 FROM sys.database_principals
-WHERE name = 'test3';
+WHERE name = 'h9a3ea8_test3';
 GO
 
 -- Test create user with invalid login
-CREATE USER test4 FOR LOGIN fake_login WITH DEFAULT_SCHEMA = dbo;
+CREATE USER h9a3ea8_test4 FOR LOGIN fake_login WITH DEFAULT_SCHEMA = dbo;
 GO
 
 -- Test with long name
 -- 65 character length name
 CREATE USER AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-FOR LOGIN test4;
+FOR LOGIN h9a3ea8_test4;
 GO
 
 SELECT rolname, login_name, orig_username, database_name, default_schema_name
@@ -114,33 +114,33 @@ WHERE name = 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'
 GO
 
 -- Test alter user
-ALTER USER test1 WITH DEFAULT_SCHEMA = sch3;
+ALTER USER h9a3ea8_test1 WITH DEFAULT_SCHEMA = sch3;
 GO
 
 SELECT rolname, login_name, orig_username, database_name, default_schema_name
 FROM sys.babelfish_authid_user_ext
-WHERE orig_username = 'test1';
+WHERE orig_username = 'h9a3ea8_test1';
 GO
 
 SELECT name, default_schema_name
 FROM sys.database_principals
-WHERE name = 'test1';
+WHERE name = 'h9a3ea8_test1';
 GO
 
-ALTER USER test1 WITH DEFAULT_SCHEMA = NULL;
+ALTER USER h9a3ea8_test1 WITH DEFAULT_SCHEMA = NULL;
 GO
 
 SELECT rolname, login_name, orig_username, database_name, default_schema_name
 FROM sys.babelfish_authid_user_ext
-WHERE orig_username = 'test1';
+WHERE orig_username = 'h9a3ea8_test1';
 GO
 
 SELECT name, default_schema_name
 FROM sys.database_principals
-WHERE name = 'test1';
+WHERE name = 'h9a3ea8_test1';
 GO
 
-ALTER USER test1 WITH NAME = new_test1;
+ALTER USER h9a3ea8_test1 WITH NAME = new_test1;
 GO
 
 SELECT rolname, login_name, orig_username, database_name, default_schema_name
@@ -172,23 +172,23 @@ GO
 
 SELECT name, default_schema_name
 FROM sys.database_principals
-WHERE name = 'test1';
+WHERE name = 'h9a3ea8_test1';
 GO
 
-DROP USER IF EXISTS test2;
-GO
-
-SELECT name, default_schema_name
-FROM sys.database_principals
-WHERE name = 'test2';
-GO
-
-DROP USER test3;
+DROP USER IF EXISTS h9a3ea8_test2;
 GO
 
 SELECT name, default_schema_name
 FROM sys.database_principals
-WHERE name = 'test3';
+WHERE name = 'h9a3ea8_test2';
+GO
+
+DROP USER h9a3ea8_test3;
+GO
+
+SELECT name, default_schema_name
+FROM sys.database_principals
+WHERE name = 'h9a3ea8_test3';
 GO
 
 DROP USER AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA;
@@ -202,17 +202,17 @@ GO
 DROP SCHEMA sch3;
 GO
 
-DROP LOGIN test1;
+DROP LOGIN h9a3ea8_test1;
 GO
 
-DROP LOGIN test2;
+DROP LOGIN h9a3ea8_test2;
 GO
 
-DROP LOGIN test3;
+DROP LOGIN h9a3ea8_test3;
 GO
 
-DROP LOGIN test4;
+DROP LOGIN h9a3ea8_test4;
 GO
 
-DROP DATABASE db1;
+DROP DATABASE h9a3ea8_db1;
 GO

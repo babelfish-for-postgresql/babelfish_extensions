@@ -703,31 +703,31 @@ go
 select name as txt from test_special_char_t where contains(txt, 'hello');
 go
 
-select * from new_schema_fts_t.test t where contains(t.name, 'one');
+select * from new_schema_fts_t.hd6ea7b_test t where contains(t.name, 'one');
 go
 
-select * from new_schema_fts_t.test t where contains(new_schema_fts_t.t.name, 'one');
+select * from new_schema_fts_t.hd6ea7b_test t where contains(new_schema_fts_t.t.name, 'one');
 go
 
-select * from new_schema_fts_t.test t where contains(new_schema_fts_t.test.name, 'one');
+select * from new_schema_fts_t.hd6ea7b_test t where contains(new_schema_fts_t.hd6ea7b_test.name, 'one');
 go
 
-select * from new_schema_fts_t.test where contains(name, 'one');
+select * from new_schema_fts_t.hd6ea7b_test where contains(name, 'one');
 go
 
 use fts_test_db;
 go
 
-select * from fts_test_db.new_schema_fts.test t where contains(t.name, 'one');
+select * from fts_test_db.new_schema_fts.hd6ea7b_test t where contains(t.name, 'one');
 go
 
-select * from fts_test_db.new_schema_fts.test t where contains(fts_test_db.new_schema_fts.t.name, 'one');
+select * from fts_test_db.new_schema_fts.hd6ea7b_test t where contains(fts_test_db.new_schema_fts.t.name, 'one');
 go
 
-select * from fts_test_db.new_schema_fts.test where contains(name, 'one');
+select * from fts_test_db.new_schema_fts.hd6ea7b_test where contains(name, 'one');
 go
 
-select * from fts_test_db.new_schema_fts.test where contains(fts_test_db.new_schema_fts.test.name, 'one');
+select * from fts_test_db.new_schema_fts.hd6ea7b_test where contains(fts_test_db.new_schema_fts.hd6ea7b_test.name, 'one');
 go
 
 -- Test case to check the limit of the fulltext index

@@ -1,11 +1,11 @@
-CREATE DATABASE sys_systypes_db;
+CREATE DATABASE ha7b5a2_sys_systypes_db;
 GO
 
-USE sys_systypes_db
+USE ha7b5a2_sys_systypes_db
 GO
 
 
-CREATE TYPE sys_systypes_type FROM int;
+CREATE TYPE ha7b5a2_sys_systypes_type FROM int;
 GO
 
 CREATE view sys_systypes_view1 AS
@@ -14,7 +14,7 @@ GO
 
 
 CREATE view sys_systypes_view2 AS
-select name, status, length, variable, allownulls, printfmt, collation from sys.systypes where name = 'sys_systypes_type';
+select name, status, length, variable, allownulls, printfmt, collation from sys.systypes where name = 'ha7b5a2_sys_systypes_type';
 GO
 
 

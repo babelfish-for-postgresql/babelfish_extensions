@@ -1,13 +1,13 @@
 DROP TYPE nchar_type;
 GO
 
-DROP TYPE nvarchar_type;
+DROP TYPE h1ccf7a_nvarchar_type;
 GO
 
 DROP TYPE char_type;
 GO
 
-DROP TYPE varchar_type;
+DROP TYPE h1ccf7a_varchar_type;
 GO
 
 DROP TYPE binary_type;

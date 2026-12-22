@@ -1,15 +1,15 @@
 -- tsql
-drop view v6031_new;
+drop view h4125f7_v6031_new;
 go
 
-drop view v6031_existing;
+drop view h4125f7_v6031_existing;
 go
 
-drop table t6031_1;
+drop table h4125f7_t6031_1;
 go
 
-drop user l6031_1;
+drop user h4125f7_l6031_1;
 go
 
-drop login l6031_1;
+drop login h4125f7_l6031_1;
 go

@@ -202,7 +202,7 @@ SELECT c1 FROM unionorder1
 ORDER BY u.c2;
 go
 
-create view v1 as
+create view h1e73b1_v1 as
     select u1b.c1
     from unionorder1 u1
     inner join unionorder2 u2
@@ -218,10 +218,10 @@ union
     on u1.c1 = u1b.c1
 go
 
-select * from v1;
+select * from h1e73b1_v1;
 go
 
-drop view v1;
+drop view h1e73b1_v1;
 go
 
 -- Test babel_613 UNION ALL with numeric issue

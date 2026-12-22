@@ -2,30 +2,30 @@
 -- This test file checks the changes which are ignored in the tod run
 -- As tod will not be able to create an SUPERUSER
 -- and testing on babelfish_db(where bbf is initialized) is not possible
-CREATE LOGIN ownership_restrictions_from_pg_login1 WITH password = '12345678';
+CREATE LOGIN hc09c32_ownership_restrictions_from_pg_login1 WITH password = '12345678';
 GO
 
-CREATE ROLE ownership_restrictions_from_pg_role1;
+CREATE ROLE hc09c32_ownership_restrictions_from_pg_role1;
 GO
 
 DECLARE @ownership_restrictions_from_pg_test_variable  int = 100;
 GO
 
 -- psql
-CREATE USER ownership_restrictions_from_pg_test_user WITH PASSWORD '12345678' inherit;
+CREATE USER hc09c32_ownership_restrictions_from_pg_test_user WITH PASSWORD '12345678' inherit;
 go
 
 CREATE USER ownership_restrictions_from_pg_test_su_user WITH SUPERUSER LOGIN PASSWORD '12345678';
 GO
 
--- psql user=ownership_restrictions_from_pg_login1 password=12345678
+-- psql user=hc09c32_ownership_restrictions_from_pg_login1 password=12345678
 -- If tsql login connected through psql Alter ROLE of an bbf created logins/user/roles for password,
 -- connection limit and valid until should be working fine
 -- and the rest of alter role operations should throw an error.
 ALTER ROLE ALL IN DATABASE babelfish_db set babelfishpg_tsql.ownership_restrictions_from_pg_test_variable = 101;
 GO
 
-ALTER ROLE master_ownership_restrictions_from_pg_role1 IN DATABASE babelfish_db set babelfishpg_tsql.ownership_restrictions_from_pg_test_variable = 101;
+ALTER ROLE master_hc09c32_ownership_restrictions_from_pg_role1 IN DATABASE babelfish_db set babelfishpg_tsql.ownership_restrictions_from_pg_test_variable = 101;
 GO
 
 ALTER ROLE CURRENT_ROLE IN DATABASE babelfish_db set babelfishpg_tsql.ownership_restrictions_from_pg_test_variable = 101;
@@ -37,17 +37,17 @@ GO
 ALTER ROLE SESSION_USER IN DATABASE babelfish_db set babelfishpg_tsql.ownership_restrictions_from_pg_test_variable = 101;
 GO
 
-ALTER ROLE ownership_restrictions_from_pg_login1 IN DATABASE babelfish_db set babelfishpg_tsql.ownership_restrictions_from_pg_test_variable = 101;
+ALTER ROLE hc09c32_ownership_restrictions_from_pg_login1 IN DATABASE babelfish_db set babelfishpg_tsql.ownership_restrictions_from_pg_test_variable = 101;
 GO
 
--- psql user=ownership_restrictions_from_pg_test_user password=12345678
+-- psql user=hc09c32_ownership_restrictions_from_pg_test_user password=12345678
 -- For plain psql user Alter ROLE of an bbf created logins/user/roles for password,
 -- connection limit and valid until should be working fine
 -- and the rest of alter role operations should throw an error.
 ALTER ROLE ALL IN DATABASE babelfish_db set babelfishpg_tsql.ownership_restrictions_from_pg_test_variable = 101;
 GO
 
-ALTER ROLE master_ownership_restrictions_from_pg_role1 IN DATABASE babelfish_db set babelfishpg_tsql.ownership_restrictions_from_pg_test_variable = 101;
+ALTER ROLE master_hc09c32_ownership_restrictions_from_pg_role1 IN DATABASE babelfish_db set babelfishpg_tsql.ownership_restrictions_from_pg_test_variable = 101;
 GO
 
 ALTER ROLE CURRENT_ROLE IN DATABASE babelfish_db set babelfishpg_tsql.ownership_restrictions_from_pg_test_variable = 101;
@@ -59,20 +59,20 @@ GO
 ALTER ROLE SESSION_USER IN DATABASE babelfish_db set babelfishpg_tsql.ownership_restrictions_from_pg_test_variable = 101;
 GO
 
-ALTER ROLE ownership_restrictions_from_pg_login1 IN DATABASE babelfish_db set babelfishpg_tsql.ownership_restrictions_from_pg_test_variable = 101;
+ALTER ROLE hc09c32_ownership_restrictions_from_pg_login1 IN DATABASE babelfish_db set babelfishpg_tsql.ownership_restrictions_from_pg_test_variable = 101;
 GO
 
 -- psql user=ownership_restrictions_from_pg_test_su_user password=12345678
 -- Altering of babelfish created logins/roles should suceeded for superuser
-ALTER ROLE ownership_restrictions_from_pg_login1 VALID UNTIL 'infinity';
+ALTER ROLE hc09c32_ownership_restrictions_from_pg_login1 VALID UNTIL 'infinity';
 GO
 
-ALTER ROLE master_ownership_restrictions_from_pg_role1 WITH NOCREATEDB CONNECTION LIMIT 1  password '12345678';
+ALTER ROLE master_hc09c32_ownership_restrictions_from_pg_role1 WITH NOCREATEDB CONNECTION LIMIT 1  password '12345678';
 GO
 
 -- psql
 -- Dropping login from psql port should fail for superuser
-DROP ROLE ownership_restrictions_from_pg_login1;
+DROP ROLE hc09c32_ownership_restrictions_from_pg_login1;
 GO
 
 -- Create a non babelfish role that is a member of master_guest
@@ -126,15 +126,15 @@ go
 SET enable_drop_babelfish_role = false;
 go
 
-DROP USER ownership_restrictions_from_pg_test_user;
+DROP USER hc09c32_ownership_restrictions_from_pg_test_user;
 GO
 
 -- Need to terminate active session before cleaning up the login
 SELECT pg_terminate_backend(pid) FROM pg_stat_get_activity(NULL) 
-WHERE sys.suser_name(usesysid) = 'ownership_restrictions_from_pg_login1' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
+WHERE sys.suser_name(usesysid) = 'hc09c32_ownership_restrictions_from_pg_login1' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
 GO
 
 -- tsql
-DROP ROLE ownership_restrictions_from_pg_role1;
-DROP LOGIN ownership_restrictions_from_pg_login1;
+DROP ROLE hc09c32_ownership_restrictions_from_pg_role1;
+DROP LOGIN hc09c32_ownership_restrictions_from_pg_login1;
 GO

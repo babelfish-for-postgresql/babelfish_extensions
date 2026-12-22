@@ -3,15 +3,15 @@ DROP LOGIN [babel\aduser];
 GO
 
 -- tsql
-DROP LOGIN babeluser;
+DROP LOGIN h216c5c_babeluser;
 GO
 
 -- tsql
-DROP LOGIN [babel\babeluser];
+DROP LOGIN [babel\h216c5c_babeluser];
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: Cannot drop the login 'babeluser@BABEL', because it does not exist or you do not have permission.)~~
+~~ERROR (Message: Cannot drop the login 'h216c5c_babeluser@BABEL', because it does not exist or you do not have permission.)~~
 
 
 

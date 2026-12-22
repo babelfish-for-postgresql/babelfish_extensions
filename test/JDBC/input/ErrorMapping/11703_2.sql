@@ -1,7 +1,7 @@
 -- simple batch start
 
 GO
-CREATE SEQUENCE s11703
+CREATE SEQUENCE h190ec9_s11703
     START WITH 1
     MINVALUE 5
     MAXVALUE 10
@@ -12,7 +12,7 @@ GO
 begin transaction
 GO
 GO
-CREATE SEQUENCE s11703
+CREATE SEQUENCE h190ec9_s11703
     START WITH 1
     MINVALUE 5
     MAXVALUE 10
@@ -32,19 +32,19 @@ GO
 -- simple batch end
 GO
 
-create schema error_mapping;
+create schema h190ec9_error_mapping;
 GO
 -- Next portion is to check if error is being raised during parse analysis phase
 GO
 
-create table error_mapping.temp1 (a int)
+create table h190ec9_error_mapping.h190ec9_temp1 (a int)
 GO
 
 GO
-create procedure error_mapping.ErrorHandling1 as
+create procedure h190ec9_error_mapping.h190ec9_ErrorHandling1 as
 begin
-insert into error_mapping.temp1 values(1)
-CREATE SEQUENCE s11703
+insert into h190ec9_error_mapping.h190ec9_temp1 values(1)
+CREATE SEQUENCE h190ec9_s11703
     START WITH 1
     MINVALUE 5
     MAXVALUE 10
@@ -54,12 +54,12 @@ GO
 
 GO
 
-create table error_mapping.temp2 (a int)
+create table h190ec9_error_mapping.h190ec9_temp2 (a int)
 GO
 
 GO
-insert into error_mapping.temp2 values(1)
-CREATE SEQUENCE s11703
+insert into h190ec9_error_mapping.h190ec9_temp2 values(1)
+CREATE SEQUENCE h190ec9_s11703
     START WITH 1
     MINVALUE 5
     MAXVALUE 10
@@ -71,24 +71,24 @@ GO
 -- Here we are assuming that error_mapping.ErrorHandling1 is created with no error
 GO
 
-create table error_mapping.temp3 (a int)
+create table h190ec9_error_mapping.h190ec9_temp3 (a int)
 GO
 
 GO
-insert into error_mapping.temp3 values(1)
-exec error_mapping.ErrorHandling1;
+insert into h190ec9_error_mapping.h190ec9_temp3 values(1)
+exec h190ec9_error_mapping.h190ec9_ErrorHandling1;
 GO
 
 GO
 
-if ((select count(*) from error_mapping.temp1) = 0 and (select count(*) from error_mapping.temp2) = 0 and (select count(*) from error_mapping.temp3) > 0) select cast('parse analysis phase error' as text)
+if ((select count(*) from h190ec9_error_mapping.h190ec9_temp1) = 0 and (select count(*) from h190ec9_error_mapping.h190ec9_temp2) = 0 and (select count(*) from h190ec9_error_mapping.h190ec9_temp3) > 0) select cast('parse analysis phase error' as text)
 GO
 
-drop procedure error_mapping.ErrorHandling1;
+drop procedure h190ec9_error_mapping.h190ec9_ErrorHandling1;
 GO
-drop table error_mapping.temp1;
-drop table error_mapping.temp2;
-drop table error_mapping.temp3;
+drop table h190ec9_error_mapping.h190ec9_temp1;
+drop table h190ec9_error_mapping.h190ec9_temp2;
+drop table h190ec9_error_mapping.h190ec9_temp3;
 GO
 
 -- Parse analysis phase end
@@ -99,9 +99,9 @@ GO
 -- Executing test error_mapping.ErrorHandling1
 GO
 
-create procedure error_mapping.ErrorHandling1 as
+create procedure h190ec9_error_mapping.h190ec9_ErrorHandling1 as
 begin
-CREATE SEQUENCE s11703
+CREATE SEQUENCE h190ec9_s11703
     START WITH 1
     MINVALUE 5
     MAXVALUE 10
@@ -114,7 +114,7 @@ GO
 
 if @@error > 0 select cast('Compile time error' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure error_mapping.ErrorHandling1;
+drop procedure h190ec9_error_mapping.h190ec9_ErrorHandling1;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
@@ -125,9 +125,9 @@ GO
 begin transaction
 GO
 -- Executing test error_mapping.ErrorHandling1
-create procedure error_mapping.ErrorHandling1 as
+create procedure h190ec9_error_mapping.h190ec9_ErrorHandling1 as
 begin
-CREATE SEQUENCE s11703
+CREATE SEQUENCE h190ec9_s11703
     START WITH 1
     MINVALUE 5
     MAXVALUE 10
@@ -139,7 +139,7 @@ GO
 
 declare @err int = @@error; if (@err > 0 and @@trancount > 0) select cast('BATCH ONLY TERMINATING' as text) else if @err > 0 select cast('BATCH TERMINATING\ txn rolledback' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure error_mapping.ErrorHandling1;
+drop procedure h190ec9_error_mapping.h190ec9_ErrorHandling1;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
@@ -155,9 +155,9 @@ GO
 begin transaction
 GO
 -- Executing test error_mapping.ErrorHandling1
-create procedure error_mapping.ErrorHandling1 as
+create procedure h190ec9_error_mapping.h190ec9_ErrorHandling1 as
 begin
-CREATE SEQUENCE s11703
+CREATE SEQUENCE h190ec9_s11703
     START WITH 1
     MINVALUE 5
     MAXVALUE 10
@@ -169,7 +169,7 @@ GO
 
 declare @err int = @@error; if (@err > 0 and @@trancount > 0) select cast('BATCH ONLY TERMINATING' as text) else if @err > 0 select cast('BATCH TERMINATING\ txn rolledback' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure error_mapping.ErrorHandling1;
+drop procedure h190ec9_error_mapping.h190ec9_ErrorHandling1;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
@@ -185,9 +185,9 @@ GO
 -- Executing test error_mapping.ErrorHandling10000000
 GO
 
-create procedure error_mapping.ErrorHandling1 as
+create procedure h190ec9_error_mapping.h190ec9_ErrorHandling1 as
 begin
-CREATE SEQUENCE s11703
+CREATE SEQUENCE h190ec9_s11703
     START WITH 1
     MINVALUE 5
     MAXVALUE 10
@@ -200,9 +200,9 @@ GO
 
 if @@error > 0 select cast('CURRENT BATCH TERMINATING ERROR' as text);
 GO
-create procedure error_mapping.ErrorHandling2 as
+create procedure h190ec9_error_mapping.h190ec9_ErrorHandling2 as
 begin
-exec error_mapping.ErrorHandling1;
+exec h190ec9_error_mapping.h190ec9_ErrorHandling1;
 if @@error > 0 select cast('CURRENT BATCH TERMINATING ERROR' as text);
 end
 
@@ -210,12 +210,12 @@ GO
 
 begin transaction;
 GO
-exec error_mapping.ErrorHandling2;
+exec h190ec9_error_mapping.h190ec9_ErrorHandling2;
 GO
 declare @err int = @@error; if (@err > 0 and @@trancount > 0) select cast('BATCH ONLY TERMINATING' as text) else if @err > 0 select cast('BATCH TERMINATING\ txn rolledback' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure error_mapping.ErrorHandling1;
-drop procedure error_mapping.ErrorHandling2;
+drop procedure h190ec9_error_mapping.h190ec9_ErrorHandling1;
+drop procedure h190ec9_error_mapping.h190ec9_ErrorHandling2;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
@@ -227,9 +227,9 @@ GO
 -- Executing test error_mapping.ErrorHandling10000000
 GO
 
-create procedure error_mapping.ErrorHandling1 as
+create procedure h190ec9_error_mapping.h190ec9_ErrorHandling1 as
 begin
-CREATE SEQUENCE s11703
+CREATE SEQUENCE h190ec9_s11703
     START WITH 1
     MINVALUE 5
     MAXVALUE 10
@@ -242,9 +242,9 @@ GO
 
 if @@error > 0 select cast('CURRENT BATCH TERMINATING ERROR' as text);
 GO
-create procedure error_mapping.ErrorHandling2 as
+create procedure h190ec9_error_mapping.h190ec9_ErrorHandling2 as
 begin
-exec error_mapping.ErrorHandling1;
+exec h190ec9_error_mapping.h190ec9_ErrorHandling1;
 if @@error > 0 select cast('CURRENT BATCH TERMINATING ERROR' as text);
 end
 
@@ -252,12 +252,12 @@ GO
 
 begin transaction;
 GO
-exec error_mapping.ErrorHandling2;
+exec h190ec9_error_mapping.h190ec9_ErrorHandling2;
 GO
 declare @err int = @@error; if (@err > 0 and @@trancount > 0) select cast('BATCH ONLY TERMINATING' as text) else if @err > 0 select cast('BATCH TERMINATING\ txn rolledback' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure error_mapping.ErrorHandling1;
-drop procedure error_mapping.ErrorHandling2;
+drop procedure h190ec9_error_mapping.h190ec9_ErrorHandling1;
+drop procedure h190ec9_error_mapping.h190ec9_ErrorHandling2;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
@@ -275,7 +275,7 @@ GO
 
 begin try
 select 1
-CREATE SEQUENCE s11703
+CREATE SEQUENCE h190ec9_s11703
     START WITH 1
     MINVALUE 5
     MAXVALUE 10
@@ -286,8 +286,8 @@ begin catch
 end catch
 
 if @@trancount > 0 rollback transaction;
-drop procedure error_mapping.ErrorHandling1;
-drop procedure error_mapping.ErrorHandling2;
+drop procedure h190ec9_error_mapping.h190ec9_ErrorHandling1;
+drop procedure h190ec9_error_mapping.h190ec9_ErrorHandling2;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
@@ -296,5 +296,5 @@ GO
 
 
 GO
-drop schema error_mapping;
+drop schema h190ec9_error_mapping;
 GO

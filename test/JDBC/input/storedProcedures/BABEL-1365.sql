@@ -17,7 +17,7 @@ go
 -- Test case: @v = SP_EXECUTESQL 'SQL' where 'SQL' statement does not return result set
 DECLARE @SQLString NVARCHAR(100);
 DECLARE @P0 int;
-set @SQLString = N'CREATE TABLE t(a INT); DROP TABLE t;';
+set @SQLString = N'CREATE TABLE hdc3727_t(a INT); DROP TABLE hdc3727_t;';
 EXEC @P0 = sp_executesql @SQLString;
 SELECT @P0;
 go

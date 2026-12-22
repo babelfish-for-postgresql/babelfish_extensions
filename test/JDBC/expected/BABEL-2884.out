@@ -17,7 +17,7 @@ FROM inserted where inserted.Id = mytest.Id;
 end;
 go
 
-CREATE TABLE Persons
+CREATE TABLE h319513_Persons
 ( PersonId       INT
   PRIMARY KEY IDENTITY(1, 1) NOT NULL, 
   PersonName     VARCHAR(100) NULL, 
@@ -28,11 +28,11 @@ CREATE TABLE Persons
 GO
 
 CREATE TRIGGER mypersontrig
-ON Persons
+ON h319513_Persons
 FOR UPDATE
 AS
 begin
-UPDATE Persons SET  Persons.PersonCityName='updated' from Inserted  where Persons.PersonId = inserted.PersonId
+UPDATE h319513_Persons SET  h319513_Persons.PersonCityName='updated' from Inserted  where h319513_Persons.PersonId = inserted.PersonId
 end;
 go
 
@@ -45,7 +45,7 @@ CREATE TABLE  AddressList(
  
 GO
  
-INSERT INTO Persons
+INSERT INTO h319513_Persons
 (PersonName, PersonLastName )
 VALUES
 (N'Salvador', N'Williams'),
@@ -77,6 +77,6 @@ go
 drop trigger mytrig
 drop table mytest
 drop trigger mypersontrig
-drop table Persons
+drop table h319513_Persons
 drop table AddressList
 go

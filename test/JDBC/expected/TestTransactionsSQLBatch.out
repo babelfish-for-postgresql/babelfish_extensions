@@ -1,4 +1,4 @@
-create table TxnTable(c1 int);
+create table h9f36cb_TxnTable(c1 int);
 
 # Begin transaction -> commit transaction
 begin transaction;
@@ -18,7 +18,7 @@ int
 
 #show transaction_isolation;
 #show default_transaction_isolation;
-insert into TxnTable values(1);
+insert into h9f36cb_TxnTable values(1);
 ~~ROW COUNT: 1~~
 
 commit transaction;
@@ -35,7 +35,7 @@ int
 0
 ~~END~~
 
-select c1 from TxnTable;
+select c1 from h9f36cb_TxnTable;
 ~~START~~
 int
 1
@@ -44,11 +44,11 @@ int
 
 # Begin transaction -> rollback transaction
 begin transaction;
-insert into TxnTable values(2);
+insert into h9f36cb_TxnTable values(2);
 ~~ROW COUNT: 1~~
 
 rollback transaction;
-select c1 from TxnTable;
+select c1 from h9f36cb_TxnTable;
 ~~START~~
 int
 1
@@ -57,11 +57,11 @@ int
 
 #Begin tran -> commit tran
 begin tran;
-insert into TxnTable values(2);
+insert into h9f36cb_TxnTable values(2);
 ~~ROW COUNT: 1~~
 
 commit tran;
-select c1 from TxnTable;
+select c1 from h9f36cb_TxnTable;
 ~~START~~
 int
 1
@@ -81,7 +81,7 @@ int
 begin tran;
 #show transaction_isolation;
 #show default_transaction_isolation;
-insert into TxnTable values(3);
+insert into h9f36cb_TxnTable values(3);
 ~~ROW COUNT: 1~~
 
 select @@trancount;
@@ -97,7 +97,7 @@ int
 0
 ~~END~~
 
-select c1 from TxnTable;
+select c1 from h9f36cb_TxnTable;
 ~~START~~
 int
 1
@@ -115,11 +115,11 @@ set transaction isolation level repeatable read;
 
 # Begin transaction -> commit
 begin transaction;
-insert into TxnTable values(4);
+insert into h9f36cb_TxnTable values(4);
 ~~ROW COUNT: 1~~
 
 commit;
-select c1 from TxnTable;
+select c1 from h9f36cb_TxnTable;
 ~~START~~
 int
 1
@@ -130,11 +130,11 @@ int
 
 # Begin transaction -> commit work
 begin transaction;
-insert into TxnTable values(5);
+insert into h9f36cb_TxnTable values(5);
 ~~ROW COUNT: 1~~
 
 commit work;
-select c1 from TxnTable;
+select c1 from h9f36cb_TxnTable;
 ~~START~~
 int
 1
@@ -146,11 +146,11 @@ int
 
 # Begin transaction -> rollback
 begin transaction;
-insert into TxnTable values(6);
+insert into h9f36cb_TxnTable values(6);
 ~~ROW COUNT: 1~~
 
 rollback;
-select c1 from TxnTable;
+select c1 from h9f36cb_TxnTable;
 ~~START~~
 int
 1
@@ -162,11 +162,11 @@ int
 
 # Begin transaction -> rollback work
 begin transaction;
-insert into TxnTable values(7);
+insert into h9f36cb_TxnTable values(7);
 ~~ROW COUNT: 1~~
 
 rollback work;
-select c1 from TxnTable;
+select c1 from h9f36cb_TxnTable;
 ~~START~~
 int
 1
@@ -178,11 +178,11 @@ int
 
 # Begin transaction name -> commit transaction name
 begin transaction txn1;
-insert into TxnTable values(8);
+insert into h9f36cb_TxnTable values(8);
 ~~ROW COUNT: 1~~
 
 commit transaction txn1;
-select c1 from TxnTable;
+select c1 from h9f36cb_TxnTable;
 ~~START~~
 int
 1
@@ -195,11 +195,11 @@ int
 
 # Begin transaction name -> rollback transaction name
 begin transaction txn1;
-insert into TxnTable values(9);
+insert into h9f36cb_TxnTable values(9);
 ~~ROW COUNT: 1~~
 
 rollback transaction txn1;
-select c1 from TxnTable;
+select c1 from h9f36cb_TxnTable;
 ~~START~~
 int
 1
@@ -212,11 +212,11 @@ int
 
 # Begin tran name -> commit tran name
 begin tran txn1;
-insert into TxnTable values(10);
+insert into h9f36cb_TxnTable values(10);
 ~~ROW COUNT: 1~~
 
 commit tran txn1;
-select c1 from TxnTable;
+select c1 from h9f36cb_TxnTable;
 ~~START~~
 int
 1
@@ -230,11 +230,11 @@ int
 
 # Begin tran name -> rollback tran name
 begin tran txn1;
-insert into TxnTable values(10);
+insert into h9f36cb_TxnTable values(10);
 ~~ROW COUNT: 1~~
 
 rollback tran txn1;
-select c1 from TxnTable;
+select c1 from h9f36cb_TxnTable;
 ~~START~~
 int
 1
@@ -246,14 +246,14 @@ int
 ~~END~~
 
 
-truncate table TxnTable;
+truncate table h9f36cb_TxnTable;
 
 # save tran name -> rollback tran name
 set transaction isolation level snapshot;
 #show transaction_isolation;
 #show default_transaction_isolation;
 begin transaction txn1;
-insert into TxnTable values(1);
+insert into h9f36cb_TxnTable values(1);
 ~~ROW COUNT: 1~~
 
 save transaction sp1;
@@ -263,11 +263,11 @@ int
 1
 ~~END~~
 
-insert into TxnTable values(2);
+insert into h9f36cb_TxnTable values(2);
 ~~ROW COUNT: 1~~
 
 save tran sp2;
-insert into TxnTable values(3);
+insert into h9f36cb_TxnTable values(3);
 ~~ROW COUNT: 1~~
 
 save tran sp2;
@@ -277,10 +277,10 @@ int
 1
 ~~END~~
 
-insert into TxnTable values(4);
+insert into h9f36cb_TxnTable values(4);
 ~~ROW COUNT: 1~~
 
-select c1 from TxnTable;
+select c1 from h9f36cb_TxnTable;
 ~~START~~
 int
 1
@@ -296,7 +296,7 @@ int
 1
 ~~END~~
 
-select c1 from TxnTable;
+select c1 from h9f36cb_TxnTable;
 ~~START~~
 int
 1
@@ -311,7 +311,7 @@ int
 1
 ~~END~~
 
-select c1 from TxnTable;
+select c1 from h9f36cb_TxnTable;
 ~~START~~
 int
 1
@@ -325,7 +325,7 @@ int
 1
 ~~END~~
 
-select c1 from TxnTable;
+select c1 from h9f36cb_TxnTable;
 ~~START~~
 int
 1
@@ -338,7 +338,7 @@ int
 0
 ~~END~~
 
-select c1 from TxnTable;
+select c1 from h9f36cb_TxnTable;
 ~~START~~
 int
 ~~END~~
@@ -346,25 +346,25 @@ int
 
 # begin transaction name -> save transaction name -> rollback to first savepoint
 begin transaction txn1;
-insert into TxnTable values(1);
+insert into h9f36cb_TxnTable values(1);
 ~~ROW COUNT: 1~~
 
 save transaction sp1;
-insert into TxnTable values(2);
+insert into h9f36cb_TxnTable values(2);
 ~~ROW COUNT: 1~~
 
 save transaction sp2;
-insert into TxnTable values(3);
+insert into h9f36cb_TxnTable values(3);
 ~~ROW COUNT: 1~~
 
 save transaction sp3;
-insert into TxnTable values(4);
+insert into h9f36cb_TxnTable values(4);
 ~~ROW COUNT: 1~~
 
 rollback tran sp1;
 #rollback tran sp1; -- this will give an error
 rollback tran;
-select c1 from TxnTable;
+select c1 from h9f36cb_TxnTable;
 ~~START~~
 int
 ~~END~~
@@ -379,16 +379,16 @@ set transaction isolation level serializable;
 #show transaction_isolation;
 #show default_transaction_isolation;
 begin transaction txn1;
-insert into TxnTable values(1);
+insert into h9f36cb_TxnTable values(1);
 ~~ROW COUNT: 1~~
 
 save transaction sp1;
 begin transaction txn1;
-insert into TxnTable values(2);
+insert into h9f36cb_TxnTable values(2);
 ~~ROW COUNT: 1~~
 
 save transaction sp1;
-insert into TxnTable values(3);
+insert into h9f36cb_TxnTable values(3);
 ~~ROW COUNT: 1~~
 
 select @@trancount;
@@ -404,7 +404,7 @@ int
 0
 ~~END~~
 
-select c1 from TxnTable;
+select c1 from h9f36cb_TxnTable;
 ~~START~~
 int
 ~~END~~
@@ -412,14 +412,14 @@ int
 
 # begin transaction -> save transaction name -> rollback to savepoint, commit transaction
 begin transaction txn1;
-insert into TxnTable values(1);
+insert into h9f36cb_TxnTable values(1);
 ~~ROW COUNT: 1~~
 
 save transaction sp1;
-insert into TxnTable values(2);
+insert into h9f36cb_TxnTable values(2);
 ~~ROW COUNT: 1~~
 
-select c1 from TxnTable;
+select c1 from h9f36cb_TxnTable;
 ~~START~~
 int
 1
@@ -428,7 +428,7 @@ int
 
 rollback tran sp1;
 commit transaction;
-select c1 from TxnTable;
+select c1 from h9f36cb_TxnTable;
 ~~START~~
 int
 1
@@ -438,14 +438,14 @@ int
 # begin transaction -> save transaction name -> rollback to savepoint
 # save transaction name -> commit transaction
 begin transaction txn1;
-insert into TxnTable values(3);
+insert into h9f36cb_TxnTable values(3);
 ~~ROW COUNT: 1~~
 
 save transaction sp1;
-insert into TxnTable values(4);
+insert into h9f36cb_TxnTable values(4);
 ~~ROW COUNT: 1~~
 
-select c1 from TxnTable;
+select c1 from h9f36cb_TxnTable;
 ~~START~~
 int
 1
@@ -455,11 +455,11 @@ int
 
 rollback tran sp1;
 save transaction sp2;
-insert into TxnTable values(5);
+insert into h9f36cb_TxnTable values(5);
 ~~ROW COUNT: 1~~
 
 commit transaction;
-select c1 from TxnTable;
+select c1 from h9f36cb_TxnTable;
 ~~START~~
 int
 1
@@ -471,17 +471,17 @@ int
 # begin transaction -> save transaction name -> error -> rollback to savepoint
 # commit transaction
 begin transaction txn1;
-insert into TxnTable values(6);
+insert into h9f36cb_TxnTable values(6);
 ~~ROW COUNT: 1~~
 
 save transaction sp1;
-insert into TxnTable values(7);
+insert into h9f36cb_TxnTable values(7);
 ~~ROW COUNT: 1~~
 
-#select c1 frm TxnTable; -- error
+#select c1 frm h9f36cb_TxnTable; -- error
 rollback tran sp1;
 commit transaction;
-select c1 from TxnTable;
+select c1 from h9f36cb_TxnTable;
 ~~START~~
 int
 1
@@ -491,4 +491,4 @@ int
 ~~END~~
 
 
-Drop table TxnTable;
+Drop table h9f36cb_TxnTable;

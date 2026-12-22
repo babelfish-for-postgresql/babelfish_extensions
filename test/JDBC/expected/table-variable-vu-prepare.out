@@ -209,16 +209,16 @@ end
 go
 
 -- BABEL-3967 - table variable in sp_executesql
-create type table_variable_vu_type as table (a text not null, b int primary key, c int, d int)
+create type h9878b5_table_variable_vu_type as table (a text not null, b int primary key, c int, d int)
 go
 
-create proc table_variable_vu_proc1 (@x table_variable_vu_type readonly) as
+create proc h9878b5_table_variable_vu_proc1 (@x h9878b5_table_variable_vu_type readonly) as
 begin
 	select tvp.b from @x tvp
 end
 go
 
-create function table_variable_vu_tvp_function (@tvp table_variable_vu_type READONLY) returns int as 
+create function table_variable_vu_tvp_function (@tvp h9878b5_table_variable_vu_type READONLY) returns int as 
 begin 
 	declare @result int 
 	select @result = count(*) from @tvp 
@@ -229,7 +229,7 @@ go
 create schema table_variable_vu_schema
 go
 
-create type table_variable_vu_schema.table_variable_vu_type as table (a nvarchar, b ntext)
+create type table_variable_vu_schema.h9878b5_table_variable_vu_type as table (a nvarchar, b ntext)
 go
 
 create function table_variable_vu_func2 () returns @SomeTable table (col1 int, col2 varchar(16))

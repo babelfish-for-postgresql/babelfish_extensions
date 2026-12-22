@@ -1,26 +1,26 @@
 -- Testing rounding behaviour when inserting into the table
-create table smalldatetime_testing ( sm smalldatetime );
-INSERT INTO smalldatetime_testing VALUES('23:40:29.998');
-INSERT INTO smalldatetime_testing VALUES('1992-05-23 23:40:29.998');
-INSERT INTO smalldatetime_testing VALUES('1992-05-23 23:40:29.998');
-INSERT INTO smalldatetime_testing VALUES('1992-05-23 23:40:29.999');
-INSERT INTO smalldatetime_testing VALUES('1992-05-23 23:40:30.000');
-INSERT INTO smalldatetime_testing VALUES('2002-05-23 23:41:29.998');
-INSERT INTO smalldatetime_testing VALUES('2002-05-23 23:41:29.999');
-INSERT INTO smalldatetime_testing VALUES('2002-05-23 23:41:30.000');
-INSERT INTO smalldatetime_testing VALUES('2000-01-01 00:00:29.998');
-INSERT INTO smalldatetime_testing VALUES('2000-01-01 00:00:29.999');
-INSERT INTO smalldatetime_testing VALUES('1999-12-31 23:59:30.000');
-INSERT INTO smalldatetime_testing VALUES('1999-12-31 23:59:29.999');
-INSERT INTO smalldatetime_testing VALUES('1999-12-31 23:59:29.998');
-select * from smalldatetime_testing;
+create table h219ab5_smalldatetime_testing ( sm smalldatetime );
+INSERT INTO h219ab5_smalldatetime_testing VALUES('23:40:29.998');
+INSERT INTO h219ab5_smalldatetime_testing VALUES('1992-05-23 23:40:29.998');
+INSERT INTO h219ab5_smalldatetime_testing VALUES('1992-05-23 23:40:29.998');
+INSERT INTO h219ab5_smalldatetime_testing VALUES('1992-05-23 23:40:29.999');
+INSERT INTO h219ab5_smalldatetime_testing VALUES('1992-05-23 23:40:30.000');
+INSERT INTO h219ab5_smalldatetime_testing VALUES('2002-05-23 23:41:29.998');
+INSERT INTO h219ab5_smalldatetime_testing VALUES('2002-05-23 23:41:29.999');
+INSERT INTO h219ab5_smalldatetime_testing VALUES('2002-05-23 23:41:30.000');
+INSERT INTO h219ab5_smalldatetime_testing VALUES('2000-01-01 00:00:29.998');
+INSERT INTO h219ab5_smalldatetime_testing VALUES('2000-01-01 00:00:29.999');
+INSERT INTO h219ab5_smalldatetime_testing VALUES('1999-12-31 23:59:30.000');
+INSERT INTO h219ab5_smalldatetime_testing VALUES('1999-12-31 23:59:29.999');
+INSERT INTO h219ab5_smalldatetime_testing VALUES('1999-12-31 23:59:29.998');
+select * from h219ab5_smalldatetime_testing;
 go
 
 -- Test comparision with datetime/smalldatetime/date
-select * from smalldatetime_testing where sm >= cast('2000-01-01 00:00:59' as smalldatetime);
-select * from smalldatetime_testing where sm >= cast('1992-05-23 23:40:00' as datetime) 
+select * from h219ab5_smalldatetime_testing where sm >= cast('2000-01-01 00:00:59' as smalldatetime);
+select * from h219ab5_smalldatetime_testing where sm >= cast('1992-05-23 23:40:00' as datetime) 
                     and sm < cast('1992-05-23 23:41:00' as datetime);
-select * from smalldatetime_testing where sm < cast(cast('1992-05-24' as date) as smalldatetime);
+select * from h219ab5_smalldatetime_testing where sm < cast(cast('1992-05-24' as date) as smalldatetime);
 go
 
 -- Test rounding for 23:59:59
@@ -77,9 +77,9 @@ select CAST(CAST('2099-03-15 23:59:29.998 +6:00' AS datetimeoffset) AS smalldate
 go
 
 -- Test smalldatetime default value
-create table t1 (a smalldatetime, b int);
-insert into t1 (b) values (1);
-select a from t1 where b = 1;
+create table h219ab5_t1 (a smalldatetime, b int);
+insert into h219ab5_t1 (b) values (1);
+select a from h219ab5_t1 where b = 1;
 go
 
 -- Test smalldatetime as parameter for time related functions
@@ -99,6 +99,6 @@ select dateadd(year, 150, cast('2016-12-26 23:29:29' as smalldatetime)); -- Expe
 go
 
 -- Clean up
-drop table smalldatetime_testing;
-drop table t1;
+drop table h219ab5_smalldatetime_testing;
+drop table h219ab5_t1;
 go

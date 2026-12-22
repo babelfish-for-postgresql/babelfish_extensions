@@ -42,7 +42,7 @@ go
 ~~ERROR (Message: "@random_option" is not an parameter for procedure sp_updatestats.)~~
 
 
-create login user1 with password = 'abc';
+create login h734d1a_user1 with password = 'abc';
 go
 
 -- psql
@@ -55,21 +55,21 @@ go
 
 
 -- tsql
-create database db1;
+create database h734d1a_db1;
 go
 
-use db1;
+use h734d1a_db1;
 go
 
-create user user1 for login user1;
+create user h734d1a_user1 for login h734d1a_user1;
 go
 
 use master;
 go
 
--- tsql user=user1 password=abc
+-- tsql user=h734d1a_user1 password=abc
 -- Case when user other than database owner executes, it should throw error
-use db1;
+use h734d1a_db1;
 go
 
 exec sys.sp_updatestats;
@@ -90,13 +90,13 @@ go
 
 
 -- tsql
-drop database db1;
+drop database h734d1a_db1;
 go
 
 -- psql
 -- Need to terminate active session before cleaning up the login
 SELECT pg_terminate_backend(pid) FROM pg_stat_get_activity(NULL) 
-WHERE sys.suser_name(usesysid) = 'user1' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
+WHERE sys.suser_name(usesysid) = 'h734d1a_user1' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
 GO
 ~~START~~
 bool
@@ -113,5 +113,5 @@ void
 
 
 -- tsql
-drop login user1;
+drop login h734d1a_user1;
 go

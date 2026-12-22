@@ -1,4 +1,4 @@
-Select * from SalesData 
+Select * from h60c476_SalesData 
 ORDER BY Product, SalesAmount;
 GO
 
@@ -15,22 +15,22 @@ SELECT * FROM v3_SalesData
 GO
 
 SELECT STDEV(SalesAmount) AS SalesAmount
-FROM SalesData;
+FROM h60c476_SalesData;
 GO
 
 -- This should throw an error since STDEV cannot be applied to a non-numeric data type
 SELECT STDEV(Product) AS ProductStdev
-FROM SalesData;
+FROM h60c476_SalesData;
 GO
 
 SELECT VAR(SalesAmount) AS SalesAmountStdev
-FROM SalesData
+FROM h60c476_SalesData
 GROUP BY Product
 ORDER BY Product ASC;
 GO
 
 SELECT VARP(SalesAmount) AS SalesAmountStdev
-FROM SalesData
+FROM h60c476_SalesData
 GROUP BY Product
 ORDER BY Product ASC;
 GO

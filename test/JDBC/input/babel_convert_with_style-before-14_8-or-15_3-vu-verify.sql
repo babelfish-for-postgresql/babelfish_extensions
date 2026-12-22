@@ -3,7 +3,7 @@ SELECT test_value, style_number,
        CONVERT(VARCHAR, test_value, CAST(style_number AS INT)) AS converted_value,
        TRY_CONVERT(VARCHAR, test_value, CAST(style_number AS INT)) AS try_converted_value,
        description
-FROM money_style_conversion_test
+FROM h66f16d_money_style_conversion_test
 ORDER BY id;
 GO
 
@@ -11,70 +11,70 @@ SELECT test_value, style_number,
        CONVERT(VARCHAR, test_value, CAST(style_number AS INT)) AS converted_value,
        TRY_CONVERT(VARCHAR, test_value, CAST(style_number AS INT)) AS try_converted_value,
        description
-FROM smallmoney_style_conversion_test
+FROM h66f16d_smallmoney_style_conversion_test
 ORDER BY id;
 GO
 
 -- Test views
-SELECT * FROM money_style_test_v1;
+SELECT * FROM h66f16d_money_style_test_v1;
 GO
 
-SELECT * FROM money_style_test_v2;
+SELECT * FROM h66f16d_money_style_test_v2;
 GO
 
-SELECT * FROM money_style_test_v3;
+SELECT * FROM h66f16d_money_style_test_v3;
 GO
 
-SELECT * FROM money_style_test_v4;
+SELECT * FROM h66f16d_money_style_test_v4;
 GO
 
-SELECT * FROM money_style_test_v5;
+SELECT * FROM h66f16d_money_style_test_v5;
 GO
 
-SELECT * FROM smallmoney_style_test_v1;
+SELECT * FROM h66f16d_smallmoney_style_test_v1;
 GO
 
-SELECT * FROM smallmoney_style_test_v2;
+SELECT * FROM h66f16d_smallmoney_style_test_v2;
 GO
 
-SELECT * FROM smallmoney_style_test_v3;
+SELECT * FROM h66f16d_smallmoney_style_test_v3;
 GO
 
-SELECT * FROM smallmoney_style_test_v4;
+SELECT * FROM h66f16d_smallmoney_style_test_v4;
 GO
 
-SELECT * FROM smallmoney_style_test_v5;
+SELECT * FROM h66f16d_smallmoney_style_test_v5;
 GO
 
 -- Test procedures
-EXECUTE money_style_test_p1;
+EXECUTE h66f16d_money_style_test_p1;
 GO
 
-EXECUTE money_style_test_p2;
+EXECUTE h66f16d_money_style_test_p2;
 GO
 
-EXECUTE money_style_test_p3;
+EXECUTE h66f16d_money_style_test_p3;
 GO
 
-EXECUTE money_style_test_p4;
+EXECUTE h66f16d_money_style_test_p4;
 GO
 
-EXECUTE money_style_test_p5;
+EXECUTE h66f16d_money_style_test_p5;
 GO
 
-EXECUTE smallmoney_style_test_p1;
+EXECUTE h66f16d_smallmoney_style_test_p1;
 GO
 
-EXECUTE smallmoney_style_test_p2;
+EXECUTE h66f16d_smallmoney_style_test_p2;
 GO
 
-EXECUTE smallmoney_style_test_p3;
+EXECUTE h66f16d_smallmoney_style_test_p3;
 GO
 
-EXECUTE smallmoney_style_test_p4;
+EXECUTE h66f16d_smallmoney_style_test_p4;
 GO
 
-EXECUTE smallmoney_style_test_p5;
+EXECUTE h66f16d_smallmoney_style_test_p5;
 GO
 
 -- Test decimal style (should fail)
@@ -288,7 +288,7 @@ SELECT
         ELSE CONVERT(VARCHAR, test_value, CAST(style_number AS INT))
     END AS CONVERT_RESULTS,
     description
-FROM datetime_style_conversion_test
+FROM h66f16d_datetime_style_conversion_test
 ORDER BY id;
 GO
 
@@ -304,7 +304,7 @@ SELECT
         ELSE CONVERT(VARCHAR, test_value, CAST(style_number AS INT))
     END AS CONVERT_RESULTS,
     description
-FROM date_style_conversion_test
+FROM h66f16d_date_style_conversion_test
 ORDER BY id;
 GO
 
@@ -320,7 +320,7 @@ SELECT
         ELSE CONVERT(VARCHAR, test_value, CAST(style_number AS INT))
     END AS CONVERT_RESULTS,
     description
-FROM time_style_conversion_test
+FROM h66f16d_time_style_conversion_test
 ORDER BY id;
 GO
 
@@ -351,43 +351,43 @@ SELECT CONVERT(TIME, 'invalid_time', 0) AS invalid_time;
 GO
 
 -- Test DATETIME procedures
-EXEC datetime_style_test_p1 '2023-09-25 14:30:45.123', 0;
+EXEC h66f16d_datetime_style_test_p1 '2023-09-25 14:30:45.123', 0;
 GO
 
-EXEC datetime_style_test_p1 '2023-09-25 14:30:45.123', -1;
+EXEC h66f16d_datetime_style_test_p1 '2023-09-25 14:30:45.123', -1;
 GO
 
 -- Test DATE procedures
-EXEC date_style_test_p1 '2023-09-25', 0;
+EXEC h66f16d_date_style_test_p1 '2023-09-25', 0;
 GO
 
-EXEC date_style_test_p1 '2023-09-25', -1;
+EXEC h66f16d_date_style_test_p1 '2023-09-25', -1;
 GO
 
 -- Test TIME procedures
-EXEC time_style_test_p1 '14:30:45.1234510', 0;
+EXEC h66f16d_time_style_test_p1 '14:30:45.1234510', 0;
 GO
 
-EXEC time_style_test_p1 '14:30:45.1234510', -1;
+EXEC h66f16d_time_style_test_p1 '14:30:45.1234510', -1;
 GO
 
 -- Test views
-SELECT * FROM datetime_style_test_v1;
+SELECT * FROM h66f16d_datetime_style_test_v1;
 GO
 
-SELECT * FROM datetime_style_test_v2;
+SELECT * FROM h66f16d_datetime_style_test_v2;
 GO
 
-SELECT * FROM datetime_style_test_v3;
+SELECT * FROM h66f16d_datetime_style_test_v3;
 GO
 
-SELECT * FROM date_style_test_v1;
+SELECT * FROM h66f16d_date_style_test_v1;
 GO
 
-SELECT * FROM date_style_test_v2;
+SELECT * FROM h66f16d_date_style_test_v2;
 GO
 
-SELECT * FROM time_style_test_v1;
+SELECT * FROM h66f16d_time_style_test_v1;
 GO
 
 SELECT CONVERT(VARCHAR(10),CAST(1234.1234 AS MONEY),1.8);
@@ -536,7 +536,7 @@ SELECT
     style_number,
     TRY_CONVERT(VARCHAR, test_value, CAST(style_number AS INT)) AS try_convert_result,
     description
-FROM negative_decimal_style_test
+FROM h66f16d_negative_decimal_style_test
 ORDER BY id;
 GO
 
@@ -555,7 +555,7 @@ SELECT
     CONVERT(VARCHAR(30), smallmoney_val, 0) AS smallmoney_convert_style0,
     TRY_CONVERT(VARCHAR(30), smallmoney_val, 0) AS smallmoney_try_convert_style0,
     description
-FROM money_smallmoney_table 
+FROM h66f16d_money_smallmoney_table 
 ORDER BY id;
 GO
 
@@ -577,7 +577,7 @@ SELECT
     CONVERT(VARCHAR(30), time_val, 8) AS time_convert_style8,
     TRY_CONVERT(VARCHAR(30), time_val, 8) AS time_try_convert_style8,
     description
-FROM datetime_date_time_data 
+FROM h66f16d_datetime_date_time_data 
 ORDER BY id;
 GO
 
@@ -596,7 +596,7 @@ SELECT
     CONVERT(NVARCHAR(30), datetime_val, 23) AS datetime_to_nvarchar_style23,
     TRY_CONVERT(NVARCHAR(30), datetime_val, 23) AS datetime_try_to_nvarchar_style23,
     description
-FROM char_conversion_test 
+FROM h66f16d_char_conversion_test 
 ORDER BY id;
 GO
 
@@ -606,7 +606,7 @@ SELECT
     style_number,
     TRY_CONVERT(VARCHAR, test_value, style_number) AS try_convert_result,
     description
-FROM edge_style_test
+FROM h66f16d_edge_style_test
 ORDER BY id;
 GO
 
@@ -619,7 +619,7 @@ SELECT
     CONVERT(VARCHAR(30), date_val, 23) AS date_style23,
     CONVERT(VARCHAR(30), time_val, 8) AS time_style8,
     description
-FROM combined_conversion_test
+FROM h66f16d_combined_conversion_test
 ORDER BY id;
 GO
 
@@ -632,7 +632,7 @@ SELECT
     TRY_CONVERT(VARCHAR(30), date_val, CAST(style_number AS INT)) AS date_try_convert,
     TRY_CONVERT(VARCHAR(30), time_val, CAST(style_number AS INT)) AS time_try_convert,
     description
-FROM null_overflow_test
+FROM h66f16d_null_overflow_test
 ORDER BY id;
 GO
 
@@ -648,36 +648,36 @@ GO
 
 
 -- Test views
-SELECT * FROM money_smallmoney_conversions ORDER BY id;
+SELECT * FROM h66f16d_money_smallmoney_conversions ORDER BY id;
 GO
 
-SELECT * FROM datetime_date_time_conversions ORDER BY id;
+SELECT * FROM h66f16d_datetime_date_time_conversions ORDER BY id;
 GO
 
-SELECT * FROM string_conversions ;
+SELECT * FROM h66f16d_string_conversions ;
 GO
 
 -- Test procedures with UDT
-DECLARE @money_ranges MoneyRange;
+DECLARE @money_ranges h66f16d_MoneyRange;
 INSERT INTO @money_ranges VALUES 
 (0.00, 1000.00, 0),
 (-1000.00, 0.00, 1),
 (1000.00, 2000.00, 2);
 
-EXEC convert_money_range @money_ranges;
+EXEC h66f16d_convert_money_range @money_ranges;
 GO
 
-DECLARE @datetime_ranges DateTimeRange;
+DECLARE @datetime_ranges h66f16d_DateTimeRange;
 INSERT INTO @datetime_ranges VALUES 
 ('2023-01-01', '2023-12-31', 20),
 ('2024-01-01', '2024-12-31', 21),
 ('2025-01-01', '2025-12-31', 23);
 
-EXEC convert_datetime_range @datetime_ranges;
+EXEC h66f16d_convert_datetime_range @datetime_ranges;
 GO
 
 -- Test comprehensive conversion procedure
-EXEC test_convert_with_style_all_types 
+EXEC h66f16d_test_convert_with_style_all_types 
     @money_val = 1234.56,
     @smallmoney_val = 123.45,
     @date_val = '2023-12-25',
@@ -687,7 +687,7 @@ EXEC test_convert_with_style_all_types
 GO
 
 -- Test error cases
-EXEC test_convert_with_style_all_types 
+EXEC h66f16d_test_convert_with_style_all_types 
     @money_val = 1234.56,
     @smallmoney_val = 123.45,
     @date_val = '2023-12-25',
@@ -729,7 +729,7 @@ GO
 SELECT TRY_CONVERT(CHAR(3), CAST(12.34 AS SMALLMONEY), 0) AS smallmoney_char3;
 GO
 
-EXEC test_all_conversions 
+EXEC h66f16d_test_all_conversions 
     @money_val = 1234.56,
     @smallmoney_val = 123.45,
     @date_val = '2023-12-25',
@@ -738,7 +738,7 @@ EXEC test_all_conversions
     @style = 1;
 GO
 
-EXEC test_all_conversions 
+EXEC h66f16d_test_all_conversions 
     @money_val = -5678.90,
     @smallmoney_val = -234.56,
     @date_val = '2024-02-29',
@@ -746,5 +746,5 @@ EXEC test_all_conversions
     @time_val = '23:59:59.997';
 GO
 
-SELECT * FROM string_conversions;
+SELECT * FROM h66f16d_string_conversions;
 GO

@@ -131,13 +131,13 @@ SELECT @original AS original, @binary_val AS binary_val;
 GO
 
 -- Test Case 17: Table UPDATE with datetime to binary conversion
-UPDATE test_datetime_binary 
+UPDATE he0809c_test_datetime_binary 
 SET bin_col = CONVERT(BINARY(8), dt_col) 
 WHERE dt_col IS NOT NULL;
 GO
 
 -- Test Case 18: SELECT table data with binary conversion
-SELECT id, dt_col, bin_col FROM test_datetime_binary ORDER BY id;
+SELECT id, dt_col, bin_col FROM he0809c_test_datetime_binary ORDER BY id;
 GO
 
 -- Test Case 19: CAST computed datetime expression (DATEADD) to BINARY(8)
@@ -157,26 +157,26 @@ SELECT
 GO
 
 -- Test Case 22: WHERE clause with datetime to binary comparison
-SELECT * FROM test_datetime_binary 
+SELECT * FROM he0809c_test_datetime_binary 
 WHERE CAST(dt_col AS BINARY(8)) = CAST(CAST('2023-01-01 12:30:45.123' AS DATETIME) AS BINARY(8));
 GO
 
 -- Test Case 23: Subqueries with MIN/MAX datetime to binary conversion
 SELECT 
-    (SELECT CAST(MAX(dt_col) AS BINARY(8)) FROM test_datetime_binary) AS max_dt_binary,
-    (SELECT CAST(MIN(dt_col) AS BINARY(8)) FROM test_datetime_binary) AS min_dt_binary;
+    (SELECT CAST(MAX(dt_col) AS BINARY(8)) FROM he0809c_test_datetime_binary) AS max_dt_binary,
+    (SELECT CAST(MIN(dt_col) AS BINARY(8)) FROM he0809c_test_datetime_binary) AS min_dt_binary;
 GO
 
 -- Test Case 24: JOIN operations with datetime to binary conversion
 SELECT t1.id, t1.dt_col, CAST(t1.dt_col AS BINARY(8)) AS dt_binary
-FROM test_datetime_binary t1
-INNER JOIN test_datetime_binary t2 ON CAST(t1.dt_col AS BINARY(8)) = CAST(t2.dt_col AS BINARY(8))
+FROM he0809c_test_datetime_binary t1
+INNER JOIN he0809c_test_datetime_binary t2 ON CAST(t1.dt_col AS BINARY(8)) = CAST(t2.dt_col AS BINARY(8))
 WHERE t1.dt_col IS NOT NULL;
 GO
 
 -- Test Case 25: Aggregation function with datetime to binary conversion
 SELECT COUNT(CAST(dt_col AS BINARY(8))) AS binary_count
-FROM test_datetime_binary
+FROM he0809c_test_datetime_binary
 WHERE dt_col IS NOT NULL;
 GO
 
@@ -225,7 +225,7 @@ FROM (
     SELECT 
         'dt_' + CAST(id AS VARCHAR(10)) AS pivot_col,
         CAST(dt_col AS BINARY(8)) AS binary_val
-    FROM test_datetime_binary
+    FROM he0809c_test_datetime_binary
     WHERE dt_col IS NOT NULL
 ) AS source_table
 PIVOT (
@@ -240,7 +240,7 @@ SELECT
     dt_col,
     CAST(dt_col AS BINARY(8)) AS dt_binary,
     ROW_NUMBER() OVER (ORDER BY CAST(dt_col AS BINARY(8))) AS row_num
-FROM test_datetime_binary
+FROM he0809c_test_datetime_binary
 WHERE dt_col IS NOT NULL;
 GO
 
@@ -289,25 +289,25 @@ GO
 
 
 -- Test Case 40: Table-Valued Function with datetime range
-SELECT * FROM dbo.fn_get_datetime_binary_range('1900-01-01', '2050-01-01');
+SELECT * FROM dbo.he0809c_fn_get_datetime_binary_range('1900-01-01', '2050-01-01');
 GO
 
 -- Test Case 47: Check Constraint test with valid data
-INSERT INTO test_constraint_binary VALUES (1, '2023-01-01 12:00:00');
-INSERT INTO test_constraint_binary VALUES (2, NULL);
+INSERT INTO he0809c_test_constraint_binary VALUES (1, '2023-01-01 12:00:00');
+INSERT INTO he0809c_test_constraint_binary VALUES (2, NULL);
 GO
 
 -- Test Case 48: Check Constraint verification
-SELECT * FROM test_constraint_binary;
+SELECT * FROM he0809c_test_constraint_binary;
 GO
 
 -- Test Case 49: Default Constraint test
-INSERT INTO test_default_binary (id) VALUES (1);
-INSERT INTO test_default_binary (id, dt_col) VALUES (2, '2023-05-15 09:30:15.456');
+INSERT INTO he0809c_test_default_binary (id) VALUES (1);
+INSERT INTO he0809c_test_default_binary (id, dt_col) VALUES (2, '2023-05-15 09:30:15.456');
 GO
 
 -- Test Case 50: Default Constraint verification
-SELECT id, dt_col, bin_col FROM test_default_binary;
+SELECT id, dt_col, bin_col FROM he0809c_test_default_binary;
 GO
 
 -- Test Case 51: Basic CAST datetime to BINARY( Typmod = 0)

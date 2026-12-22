@@ -1,9 +1,9 @@
-CREATE TYPE type_int FROM INT NOT NULL
+CREATE TYPE haa05d2_type_int FROM INT NOT NULL
 go
 
 CREATE TABLE t_sksql(
         c1      int not null
-        , c2 type_int
+        , c2 haa05d2_type_int
 )
 go
 
@@ -19,8 +19,8 @@ ORDER BY T.name
 go
 ~~START~~
 varchar#!#varchar#!#varchar#!#varchar
+haa05d2_type_int#!#int#!#int4#!#haa05d2_type_int
 int#!#int#!#int4#!#int4
-type_int#!#int#!#int4#!#type_int
 ~~END~~
 
 
@@ -31,7 +31,7 @@ go
 Use BABEL2875
 go
 
-Select count(*) from sys.types where name = 'type_int'
+Select count(*) from sys.types where name = 'haa05d2_type_int'
 go
 ~~START~~
 int
@@ -53,7 +53,7 @@ go
 Use BABEL2875
 go
 
-Select count(*) from sys.types where name = 'type_int'
+Select count(*) from sys.types where name = 'haa05d2_type_int'
 go
 ~~START~~
 int
@@ -65,6 +65,6 @@ use master
 go
 
 drop table t_sksql
-drop type type_int
+drop type haa05d2_type_int
 drop database BABEL2875
 go

@@ -3,11 +3,11 @@ DROP LOGIN [babel\aduser];
 GO
 
 -- tsql
-DROP LOGIN babeluser;
+DROP LOGIN h216c5c_babeluser;
 GO
 
 -- tsql
-DROP LOGIN [babel\babeluser];
+DROP LOGIN [babel\h216c5c_babeluser];
 GO
 
 

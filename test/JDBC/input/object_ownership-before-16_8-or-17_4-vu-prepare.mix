@@ -1,13 +1,13 @@
 /** CREATE DATABASE **/
-create database object_ownership_db;
+create database h1cdcb5_object_ownership_db;
 go
-use object_ownership_db;
+use h1cdcb5_object_ownership_db;
 go
 
 /** CREATE LOGIN, USER AND ROLE **/
-create login object_ownership_l1 with password = '123';
+create login h1cdcb5_object_ownership_l1 with password = '123';
 go
-create user object_ownership_u1 for login object_ownership_l1;
+create user object_ownership_u1 for login h1cdcb5_object_ownership_l1;
 go
 create role object_ownership_r1;
 go
@@ -110,8 +110,8 @@ go
 
 /*** CREATE OBJECTS IN DIFFERENT SCHEMAS WITH USER OTHER THAN DBO ***/
 /*** OBJECT OWNER MAY NOT BE SAME AS SCHEMA OWNER ***/
--- tsql user=object_ownership_l1 password=123
-use object_ownership_db;
+-- tsql user=h1cdcb5_object_ownership_l1 password=123
+use h1cdcb5_object_ownership_db;
 go
 select current_user
 go

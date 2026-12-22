@@ -1,5 +1,5 @@
-CREATE SCHEMA test authorization guest
+CREATE SCHEMA h967594_test authorization guest
 GO
 
-DROP SCHEMA test;
+DROP SCHEMA h967594_test;
 GO

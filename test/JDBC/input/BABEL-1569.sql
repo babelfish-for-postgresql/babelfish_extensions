@@ -45,13 +45,13 @@ DROP TABLE check_charindex_case_sensitive;
 GO
 
 -- Test CHECKSUM function with computed columns
-CREATE TABLE country(name VARCHAR(64), cs as CHECKSUM(name))
+CREATE TABLE h025f28_country(name VARCHAR(64), cs as CHECKSUM(name))
 GO
 
-INSERT INTO country VALUES ('India');
-INSERT INTO country VALUES ('US');
-INSERT INTO country VALUES ('China');
+INSERT INTO h025f28_country VALUES ('India');
+INSERT INTO h025f28_country VALUES ('US');
+INSERT INTO h025f28_country VALUES ('China');
 GO
 
-DROP TABLE country;
+DROP TABLE h025f28_country;
 GO

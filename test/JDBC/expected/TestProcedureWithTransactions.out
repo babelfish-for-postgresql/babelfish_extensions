@@ -1,34 +1,34 @@
 -- tsql
-CREATE PROCEDURE tsql_interop_proc1
+CREATE PROCEDURE ha6b674_tsql_interop_proc1
 AS
-UPDATE procTab1 SET c1=10 where c2='b';
-INSERT INTO procTab1 values(1,'a');
-INSERT INTO procTab1 values(2,'b');
-EXEC psql_interop_proc2;
+UPDATE ha6b674_procTab1 SET c1=10 where c2='b';
+INSERT INTO ha6b674_procTab1 values(1,'a');
+INSERT INTO ha6b674_procTab1 values(2,'b');
+EXEC ha6b674_psql_interop_proc2;
 GO
 
 -- psql     currentSchema=master_dbo,public
-CREATE PROCEDURE psql_interop_proc1()
+CREATE PROCEDURE ha6b674_psql_interop_proc1()
 AS
 $$
 BEGIN
-    CREATE TABLE procTab1(c1 int);
-    ALTER TABLE procTab1 OWNER TO master_dbo;
-    INSERT INTO procTab1 values (5);
-    ALTER TABLE procTab1 ADD c2 char;
-    CALL tsql_interop_proc1();
+    CREATE TABLE ha6b674_procTab1(c1 int);
+    ALTER TABLE ha6b674_procTab1 OWNER TO master_dbo;
+    INSERT INTO ha6b674_procTab1 values (5);
+    ALTER TABLE ha6b674_procTab1 ADD c2 char;
+    CALL ha6b674_tsql_interop_proc1();
 END
 $$ LANGUAGE PLPGSQL;
 GO
 
-CREATE PROCEDURE psql_interop_proc2()
+CREATE PROCEDURE ha6b674_psql_interop_proc2()
 AS
 $$
 BEGIN
-    INSERT INTO procTab1(c1,c2) values (3,'c');
-    UPDATE procTab1 SET c1=10 where c2='b';
-    INSERT INTO procTab1(c1,c2) values (4,'d');
-    DELETE FROM procTab1 where c2='a';
+    INSERT INTO ha6b674_procTab1(c1,c2) values (3,'c');
+    UPDATE ha6b674_procTab1 SET c1=10 where c2='b';
+    INSERT INTO ha6b674_procTab1(c1,c2) values (4,'d');
+    DELETE FROM ha6b674_procTab1 where c2='a';
 END
 $$ LANGUAGE PLPGSQL;
 GO
@@ -36,7 +36,7 @@ GO
 -- tsql
 BEGIN TRANSACTION
 GO
-EXEC psql_interop_proc1
+EXEC ha6b674_psql_interop_proc1
 GO
 ~~ROW COUNT: 1~~
 
@@ -44,7 +44,7 @@ GO
 
 COMMIT 
 GO
-SELECT * FROM procTab1 order by c1
+SELECT * FROM ha6b674_procTab1 order by c1
 GO
 ~~START~~
 int#!#char
@@ -58,11 +58,11 @@ int#!#char
 -- psql     currentSchema=master_dbo,public
 BEGIN TRANSACTION
 GO
-CALL tsql_interop_proc1()
+CALL ha6b674_tsql_interop_proc1()
 GO
 COMMIT  
 GO
-SELECT * FROM procTab1
+SELECT * FROM ha6b674_procTab1
 GO
 ~~START~~
 int4#!#bpchar
@@ -79,11 +79,11 @@ int4#!#bpchar
 -- psql     currentSchema=master_dbo,public
 BEGIN TRANSACTION
 GO
-CALL tsql_interop_proc1()
+CALL ha6b674_tsql_interop_proc1()
 GO
 ROLLBACK 
 GO
-SELECT * FROM procTab1
+SELECT * FROM ha6b674_procTab1
 GO
 ~~START~~
 int4#!#bpchar
@@ -102,7 +102,7 @@ BEGIN TRANSACTION
 GO
 SAVE TRANSACTION sp1
 GO
-EXEC tsql_interop_proc1
+EXEC ha6b674_tsql_interop_proc1
 GO
 ~~ROW COUNT: 2~~
 
@@ -110,13 +110,13 @@ GO
 
 ~~ROW COUNT: 1~~
 
-INSERT INTO procTab1(c1,c2) values(11,'e')
+INSERT INTO ha6b674_procTab1(c1,c2) values(11,'e')
 GO
 ~~ROW COUNT: 1~~
 
 ROLLBACK TRANSACTION sp1 
 GO
-SELECT * FROM procTab1
+SELECT * FROM ha6b674_procTab1
 GO
 ~~START~~
 int#!#char
@@ -131,7 +131,7 @@ int#!#char
 
 ROLLBACK 
 GO
-SELECT * FROM procTab1
+SELECT * FROM ha6b674_procTab1
 GO
 ~~START~~
 int#!#char
@@ -146,21 +146,21 @@ int#!#char
 
 
 -- tsql
-DROP TABLE procTab1
+DROP TABLE ha6b674_procTab1
 GO
 
 -- psql     currentSchema=master_dbo,public
-DROP PROCEDURE psql_interop_proc2
+DROP PROCEDURE ha6b674_psql_interop_proc2
 GO
 
 -- psql     currentSchema=master_dbo,public
-CREATE PROCEDURE psql_interop_proc2()
+CREATE PROCEDURE ha6b674_psql_interop_proc2()
 AS
 $$
 DECLARE myvar varchar(1) = 'f';
 BEGIN
-    UPDATE procTab1 SET c2=myvar WHERE c1 BETWEEN 2 AND 10;
-    INSERT INTO procTab1(c1,c2) values(12,'x');
+    UPDATE ha6b674_procTab1 SET c2=myvar WHERE c1 BETWEEN 2 AND 10;
+    INSERT INTO ha6b674_procTab1(c1,c2) values(12,'x');
     COMMIT;
 END
 $$ LANGUAGE PLPGSQL;
@@ -169,7 +169,7 @@ GO
 -- tsql
 BEGIN TRANSACTION
 GO
-EXEC psql_interop_proc1
+EXEC ha6b674_psql_interop_proc1
 GO
 ~~ROW COUNT: 1~~
 
@@ -179,23 +179,23 @@ GO
 
 ~~ERROR (Message: invalid transaction termination)~~
 
-SELECT * FROM procTab1
+SELECT * FROM ha6b674_procTab1
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: relation "proctab1" does not exist)~~
+~~ERROR (Message: relation "ha6b674_proctab1" does not exist)~~
 
-DROP PROCEDURE psql_interop_proc2
+DROP PROCEDURE ha6b674_psql_interop_proc2
 GO
 
 -- psql     currentSchema=master_dbo,public
-CREATE PROCEDURE psql_interop_proc2()
+CREATE PROCEDURE ha6b674_psql_interop_proc2()
 AS
 $$
 BEGIN
-    UPDATE procTab1 SET c1=c1+2 WHERE c1 BETWEEN 2 AND 10;
+    UPDATE ha6b674_procTab1 SET c1=c1+2 WHERE c1 BETWEEN 2 AND 10;
     SAVEPOINT sp1;
-    INSERT INTO procTab1(c1,c2) values(13,'w');
+    INSERT INTO ha6b674_procTab1(c1,c2) values(13,'w');
     EXECUTE "ROLLBACK TO $1" USING sp1;
     ROLLBACK;
 END
@@ -205,7 +205,7 @@ GO
 -- tsql
 BEGIN TRANSACTION
 GO
-EXEC psql_interop_proc1
+EXEC ha6b674_psql_interop_proc1
 GO
 ~~ROW COUNT: 1~~
 
@@ -215,24 +215,24 @@ GO
 
 ~~ERROR (Message: unsupported transaction command in PL/pgSQL)~~
 
-SELECT * FROM procTab1
+SELECT * FROM ha6b674_procTab1
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: relation "proctab1" does not exist)~~
+~~ERROR (Message: relation "ha6b674_proctab1" does not exist)~~
 
 
 -- psql     currentSchema=master_dbo,public
-DROP PROCEDURE psql_interop_proc2
+DROP PROCEDURE ha6b674_psql_interop_proc2
 GO
 
 -- psql     currentSchema=master_dbo,public
-CREATE PROCEDURE psql_interop_proc2()
+CREATE PROCEDURE ha6b674_psql_interop_proc2()
 AS
 $$
 BEGIN
-    UPDATE procTab1 SET c1=c1+2 WHERE c1 BETWEEN 2 AND 10;
-    INSERT INTO procTab1(c1,c2) values(13,'w');
+    UPDATE ha6b674_procTab1 SET c1=c1+2 WHERE c1 BETWEEN 2 AND 10;
+    INSERT INTO ha6b674_procTab1(c1,c2) values(13,'w');
     ROLLBACK;
 END
 $$ LANGUAGE PLPGSQL;
@@ -241,7 +241,7 @@ GO
 -- tsql
 BEGIN TRANSACTION
 GO
-EXEC psql_interop_proc1
+EXEC ha6b674_psql_interop_proc1
 GO
 ~~ROW COUNT: 1~~
 
@@ -251,11 +251,11 @@ GO
 
 ~~ERROR (Message: invalid transaction termination)~~
 
-SELECT * FROM procTab1
+SELECT * FROM ha6b674_procTab1
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: relation "proctab1" does not exist)~~
+~~ERROR (Message: relation "ha6b674_proctab1" does not exist)~~
 
 
 -- tsql
@@ -263,7 +263,7 @@ BEGIN TRANSACTION
 GO
 SAVE TRANSACTION sp1;
 GO
-EXEC psql_interop_proc1
+EXEC ha6b674_psql_interop_proc1
 GO
 ~~ROW COUNT: 1~~
 
@@ -273,17 +273,17 @@ GO
 
 ~~ERROR (Message: invalid transaction termination)~~
 
-SELECT * FROM procTab1
+SELECT * FROM ha6b674_procTab1
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: relation "proctab1" does not exist)~~
+~~ERROR (Message: relation "ha6b674_proctab1" does not exist)~~
 
 
 -- tsql
 BEGIN TRANSACTION
 GO
-EXEC psql_interop_proc1
+EXEC ha6b674_psql_interop_proc1
 GO
 ~~ROW COUNT: 1~~
 
@@ -293,187 +293,187 @@ GO
 
 ~~ERROR (Message: invalid transaction termination)~~
 
-SELECT * FROM procTab1
+SELECT * FROM ha6b674_procTab1
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: relation "proctab1" does not exist)~~
+~~ERROR (Message: relation "ha6b674_proctab1" does not exist)~~
 
 
 -- psql     currentSchema=master_dbo,public
-DROP PROCEDURE psql_interop_proc2
+DROP PROCEDURE ha6b674_psql_interop_proc2
 GO
 
 -- tsql
-DROP PROCEDURE tsql_interop_proc1
+DROP PROCEDURE ha6b674_tsql_interop_proc1
 GO
 
 -- tsql
-CREATE PROCEDURE tsql_interop_proc1
+CREATE PROCEDURE ha6b674_tsql_interop_proc1
 AS
 BEGIN TRANSACTION;
-UPDATE procTab1 SET c1=10 where c2='b';
-INSERT INTO procTab1 values(1,'a');
-INSERT INTO procTab1 values(2,'b');
-EXEC psql_interop_proc2;
+UPDATE ha6b674_procTab1 SET c1=10 where c2='b';
+INSERT INTO ha6b674_procTab1 values(1,'a');
+INSERT INTO ha6b674_procTab1 values(2,'b');
+EXEC ha6b674_psql_interop_proc2;
 GO
 
 -- psql     currentSchema=master_dbo,public
-CREATE PROCEDURE psql_interop_proc2()
+CREATE PROCEDURE ha6b674_psql_interop_proc2()
 AS
 $$
 BEGIN
-    UPDATE procTab1 SET c1=c1+2 WHERE c1 BETWEEN 2 AND 10;
+    UPDATE ha6b674_procTab1 SET c1=c1+2 WHERE c1 BETWEEN 2 AND 10;
     SAVEPOINT sp1;
-    INSERT INTO procTab1(c1,c2) values(13,'w');
+    INSERT INTO ha6b674_procTab1(c1,c2) values(13,'w');
     EXECUTE "ROLLBACK TO $1" USING sp1;
     COMMIT;
 END
 $$ LANGUAGE PLPGSQL;
 GO
 
-CREATE OR REPLACE PROCEDURE psql_interop_proc1()
+CREATE OR REPLACE PROCEDURE ha6b674_psql_interop_proc1()
 AS
 $$
 BEGIN
-    CREATE TABLE procTab1(c1 int);
-    ALTER TABLE procTab1 OWNER TO master_dbo;
-    INSERT INTO procTab1 values (5);
-    ALTER TABLE procTab1 ADD c2 char;
-    CALL tsql_interop_proc1();
+    CREATE TABLE ha6b674_procTab1(c1 int);
+    ALTER TABLE ha6b674_procTab1 OWNER TO master_dbo;
+    INSERT INTO ha6b674_procTab1 values (5);
+    ALTER TABLE ha6b674_procTab1 ADD c2 char;
+    CALL ha6b674_tsql_interop_proc1();
 END
 $$ LANGUAGE PLPGSQL;
 GO
 
 -- tsql
-EXEC psql_interop_proc1
+EXEC ha6b674_psql_interop_proc1
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: invalid transaction command)~~
 
-SELECT * FROM procTab1
+SELECT * FROM ha6b674_procTab1
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: relation "proctab1" does not exist)~~
+~~ERROR (Message: relation "ha6b674_proctab1" does not exist)~~
 
 
 -- psql     currentSchema=master_dbo,public
-DROP PROCEDURE psql_interop_proc2
+DROP PROCEDURE ha6b674_psql_interop_proc2
 GO
 
 -- tsql
-DROP PROCEDURE tsql_interop_proc1
+DROP PROCEDURE ha6b674_tsql_interop_proc1
 GO
 
 -- tsql
-CREATE PROCEDURE tsql_interop_proc1
+CREATE PROCEDURE ha6b674_tsql_interop_proc1
 AS
 BEGIN TRANSACTION;
-UPDATE procTab1 SET c1=10 where c2='b';
+UPDATE ha6b674_procTab1 SET c1=10 where c2='b';
 SAVE TRANSACTION sp1;
-INSERT INTO procTab1 values(1,'a');
+INSERT INTO ha6b674_procTab1 values(1,'a');
 ROLLBACK TRANSACTION sp1;
-INSERT INTO procTab1 values(2,'b');
-EXEC psql_interop_proc2;
+INSERT INTO ha6b674_procTab1 values(2,'b');
+EXEC ha6b674_psql_interop_proc2;
 GO
 
 -- psql     currentSchema=master_dbo,public
-CREATE PROCEDURE psql_interop_proc2()
+CREATE PROCEDURE ha6b674_psql_interop_proc2()
 AS
 $$
 BEGIN
-    UPDATE procTab1 SET c1=c1+2 WHERE c1 BETWEEN 2 AND 10;
+    UPDATE ha6b674_procTab1 SET c1=c1+2 WHERE c1 BETWEEN 2 AND 10;
     SAVEPOINT sp2;
-    INSERT INTO procTab1(c1,c2) values(13,'w');
+    INSERT INTO ha6b674_procTab1(c1,c2) values(13,'w');
     EXECUTE "ROLLBACK TO $1" USING sp2;
     COMMIT;
 END
 $$ LANGUAGE PLPGSQL;
 GO
 
-CREATE OR REPLACE PROCEDURE psql_interop_proc1()
+CREATE OR REPLACE PROCEDURE ha6b674_psql_interop_proc1()
 AS
 $$
 BEGIN
-    CREATE TABLE procTab1(c1 int);
-    ALTER TABLE procTab1 OWNER TO master_dbo;
-    INSERT INTO procTab1 values (5);
-    ALTER TABLE procTab1 ADD c2 char;
-    CALL tsql_interop_proc1();
+    CREATE TABLE ha6b674_procTab1(c1 int);
+    ALTER TABLE ha6b674_procTab1 OWNER TO master_dbo;
+    INSERT INTO ha6b674_procTab1 values (5);
+    ALTER TABLE ha6b674_procTab1 ADD c2 char;
+    CALL ha6b674_tsql_interop_proc1();
 END
 $$ LANGUAGE PLPGSQL;
 GO
 
 -- tsql
-EXEC psql_interop_proc1
+EXEC ha6b674_psql_interop_proc1
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: invalid transaction command)~~
 
-SELECT * FROM procTab1
+SELECT * FROM ha6b674_procTab1
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: relation "proctab1" does not exist)~~
+~~ERROR (Message: relation "ha6b674_proctab1" does not exist)~~
 
 
 -- psql     currentSchema=master_dbo,public
-DROP PROCEDURE psql_interop_proc2
+DROP PROCEDURE ha6b674_psql_interop_proc2
 GO
 
 -- psql     currentSchema=master_dbo,public
-CREATE PROCEDURE psql_interop_proc2()
+CREATE PROCEDURE ha6b674_psql_interop_proc2()
 AS
 $$
 BEGIN
-    UPDATE procTab1 SET c1=c1+2 WHERE c1 BETWEEN 2 AND 10;
-    INSERT INTO procTab1(c1,c2) values(13,'w');
+    UPDATE ha6b674_procTab1 SET c1=c1+2 WHERE c1 BETWEEN 2 AND 10;
+    INSERT INTO ha6b674_procTab1(c1,c2) values(13,'w');
     COMMIT;
 END
 $$ LANGUAGE PLPGSQL;
 GO
 
-CREATE OR REPLACE PROCEDURE psql_interop_proc1()
+CREATE OR REPLACE PROCEDURE ha6b674_psql_interop_proc1()
 AS
 $$
 BEGIN
-    CREATE TABLE procTab1(c1 int);
-    ALTER TABLE procTab1 OWNER TO master_dbo;
-    INSERT INTO procTab1 values (5);
-    ALTER TABLE procTab1 ADD c2 char;
-    CALL tsql_interop_proc1();
+    CREATE TABLE ha6b674_procTab1(c1 int);
+    ALTER TABLE ha6b674_procTab1 OWNER TO master_dbo;
+    INSERT INTO ha6b674_procTab1 values (5);
+    ALTER TABLE ha6b674_procTab1 ADD c2 char;
+    CALL ha6b674_tsql_interop_proc1();
 END
 $$ LANGUAGE PLPGSQL;
 GO
 
 -- tsql
-EXEC psql_interop_proc1
+EXEC ha6b674_psql_interop_proc1
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: invalid transaction command)~~
 
-SELECT * FROM procTab1
+SELECT * FROM ha6b674_procTab1
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: relation "proctab1" does not exist)~~
+~~ERROR (Message: relation "ha6b674_proctab1" does not exist)~~
 
-DROP PROCEDURE tsql_interop_proc1
+DROP PROCEDURE ha6b674_tsql_interop_proc1
 GO
 
 -- tsql
-CREATE PROCEDURE tsql_interop_proc1
+CREATE PROCEDURE ha6b674_tsql_interop_proc1
 AS
 DECLARE @dt DATETIME = '2019-12-31 14:43:35.863';
-CREATE TABLE procTab1(c1 int, c2 char);
+CREATE TABLE ha6b674_procTab1(c1 int, c2 char);
 SELECT CONVERT(varchar(30), @dt, 1);
-INSERT INTO procTab1 values(1,'a');
+INSERT INTO ha6b674_procTab1 values(1,'a');
 ROLLBACK TRANSACTION sp1;
-INSERT INTO procTab1 values(2,'b');
+INSERT INTO ha6b674_procTab1 values(2,'b');
 SELECT CONVERT(varchar(30), CAST('2017-08-25' AS date), 102);
 GO
 
@@ -482,21 +482,21 @@ BEGIN TRANSACTION
 GO
 SAVEPOINT sp1
 GO
-CALL tsql_interop_proc1()
+CALL ha6b674_tsql_interop_proc1()
 GO
 ~~ERROR (Code: 0)~~
 
 ~~ERROR (Message: ERROR: invalid transaction command
-  Where: PL/tsql function tsql_interop_proc1() line 5 at SQL statement
+  Where: PL/tsql function ha6b674_tsql_interop_proc1() line 5 at SQL statement
     Server SQLState: 2D000)~~
 
 COMMIT
 GO
-SELECT * FROM procTab1
+SELECT * FROM ha6b674_procTab1
 GO
 ~~ERROR (Code: 0)~~
 
-~~ERROR (Message: ERROR: relation "proctab1" does not exist
+~~ERROR (Message: ERROR: relation "ha6b674_proctab1" does not exist
   Position: 15
     Server SQLState: 42P01)~~
 
@@ -506,7 +506,7 @@ BEGIN TRANSACTION
 GO
 SAVE TRANSACTION sp1
 GO
-EXEC tsql_interop_proc1
+EXEC ha6b674_tsql_interop_proc1
 GO
 ~~START~~
 varchar
@@ -517,7 +517,7 @@ varchar
 
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: relation "proctab1" does not exist)~~
+~~ERROR (Message: relation "ha6b674_proctab1" does not exist)~~
 
 ROLLBACK
 GO
@@ -525,15 +525,15 @@ GO
 
 ~~ERROR (Message: ROLLBACK can only be used in transaction blocks)~~
 
-SELECT * FROM procTab1
+SELECT * FROM ha6b674_procTab1
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: relation "proctab1" does not exist)~~
+~~ERROR (Message: relation "ha6b674_proctab1" does not exist)~~
 
 
 -- tsql
-CREATE PROCEDURE tsql_interop_proc
+CREATE PROCEDURE ha6b674_tsql_interop_proc
 AS
 DECLARE @handle int;
 EXEC SP_PREPEXEC @handle OUT, NULL, 'SELECT ''OK'''
@@ -544,11 +544,11 @@ EXEC ('select datetimefromparts(2016, 12, 26, 23, 30, 5, 32);')
 GO
 
 -- psql     currentSchema=master_dbo,public
-CREATE PROCEDURE psql_interop_proc()
+CREATE PROCEDURE ha6b674_psql_interop_proc()
 AS
 $$
 BEGIN
-CALL tsql_interop_proc();
+CALL ha6b674_tsql_interop_proc();
 END
 $$ LANGUAGE PLPGSQL;
 GO
@@ -556,7 +556,7 @@ GO
 -- tsql
 BEGIN TRANSACTION
 GO
-EXEC psql_interop_proc;
+EXEC ha6b674_psql_interop_proc;
 GO
 ~~START~~
 varchar
@@ -580,15 +580,15 @@ datetime
 
 COMMIT 
 GO
-DROP PROCEDURE tsql_interop_proc
+DROP PROCEDURE ha6b674_tsql_interop_proc
 GO
 
 -- tsql
-CREATE PROCEDURE tsql_interop_proc
+CREATE PROCEDURE ha6b674_tsql_interop_proc
 AS
 DECLARE @handle INT;
 DECLARE @batch VARCHAR(500);
-SET @batch = 'begin transaction; insert into t1 values(1); commit;'
+SET @batch = 'begin transaction; insert into ha6b674_t1 values(1); commit;'
 EXEC sp_prepare @handle OUT, NULL, @batch
 EXEC sp_execute @handle
 BEGIN TRANSACTION;
@@ -598,38 +598,38 @@ EXEC SP_UNPREPARE @handle;
 GO
 
 -- psql     currentSchema=master_dbo,public
-CREATE OR REPLACE PROCEDURE psql_interop_proc()
+CREATE OR REPLACE PROCEDURE ha6b674_psql_interop_proc()
 AS
 $$
 BEGIN
-CALL tsql_interop_proc();
+CALL ha6b674_tsql_interop_proc();
 END
 $$ LANGUAGE PLPGSQL;
 GO
 
 -- tsql
-CREATE TABLE t1 (a INT);
+CREATE TABLE ha6b674_t1 (a INT);
 GO
-EXEC psql_interop_proc;
+EXEC ha6b674_psql_interop_proc;
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: invalid transaction command)~~
 
-SELECT count(*) FROM t1;
+SELECT count(*) FROM ha6b674_t1;
 GO
 ~~START~~
 int
 0
 ~~END~~
 
-DROP PROCEDURE tsql_interop_proc
+DROP PROCEDURE ha6b674_tsql_interop_proc
 GO
-DROP TABLE t1
+DROP TABLE ha6b674_t1
 GO
 
 -- tsql
-CREATE PROCEDURE tsql_interop_proc
+CREATE PROCEDURE ha6b674_tsql_interop_proc
 AS
 DECLARE @handle int;
 DECLARE @inner_handle int;
@@ -645,17 +645,17 @@ EXEC SP_UNPREPARE @handle
 GO
 
 -- psql     currentSchema=master_dbo,public
-CREATE OR REPLACE PROCEDURE psql_interop_proc()
+CREATE OR REPLACE PROCEDURE ha6b674_psql_interop_proc()
 AS
 $$
 BEGIN
-CALL tsql_interop_proc();
+CALL ha6b674_tsql_interop_proc();
 END
 $$ LANGUAGE PLPGSQL;
 GO
 
 -- tsql
-EXEC psql_interop_proc;
+EXEC ha6b674_psql_interop_proc;
 GO
 ~~START~~
 int
@@ -665,18 +665,18 @@ int
 
 ~~ERROR (Message: invalid transaction command)~~
 
-DROP PROCEDURE tsql_interop_proc
+DROP PROCEDURE ha6b674_tsql_interop_proc
 GO
 
 -- tsql
-CREATE PROCEDURE tsql_interop_proc
+CREATE PROCEDURE ha6b674_tsql_interop_proc
 AS
-CREATE TABLE cursorTab(a INT, b SMALLINT, c BIGINT, d TINYINT, e BIT);
-INSERT INTO cursorTab values(0, 0, 0, 0, 0);
-INSERT INTO cursorTab values(1, 2, 3, 4, 1);
-INSERT INTO cursorTab values(4, 5, 6, 7, 4);
+CREATE TABLE ha6b674_cursorTab(a INT, b SMALLINT, c BIGINT, d TINYINT, e BIT);
+INSERT INTO ha6b674_cursorTab values(0, 0, 0, 0, 0);
+INSERT INTO ha6b674_cursorTab values(1, 2, 3, 4, 1);
+INSERT INTO ha6b674_cursorTab values(4, 5, 6, 7, 4);
 DECLARE @cursor_handle int;
-EXEC sp_cursoropen @cursor_handle OUTPUT, 'select a,b,c,d from cursorTab', 2, 1;
+EXEC sp_cursoropen @cursor_handle OUTPUT, 'select a,b,c,d from ha6b674_cursorTab', 2, 1;
 EXEC sp_cursorfetch @cursor_handle, 2, 0, 2;
 EXEC sp_cursoroption @cursor_handle, 1, 2;
 BEGIN TRANSACTION;
@@ -686,17 +686,17 @@ EXEC sp_cursorclose @cursor_handle;
 GO
 
 -- psql     currentSchema=master_dbo,public
-CREATE OR REPLACE PROCEDURE psql_interop_proc()
+CREATE OR REPLACE PROCEDURE ha6b674_psql_interop_proc()
 AS
 $$
 BEGIN
-CALL tsql_interop_proc();
+CALL ha6b674_tsql_interop_proc();
 END
 $$ LANGUAGE PLPGSQL;
 GO
 
 -- tsql
-EXEC psql_interop_proc;
+EXEC ha6b674_psql_interop_proc;
 GO
 ~~ROW COUNT: 1~~
 
@@ -714,11 +714,11 @@ int#!#smallint#!#bigint#!#tinyint
 
 ~~ERROR (Message: invalid transaction command)~~
 
-DROP PROCEDURE tsql_interop_proc
+DROP PROCEDURE ha6b674_tsql_interop_proc
 GO
 
 -- tsql
-CREATE PROCEDURE tsql_interop_proc
+CREATE PROCEDURE ha6b674_tsql_interop_proc
 AS
 SELECT DATEPART(weekday, CAST( '2021-12-31' as DATE));
 SELECT DATENAME(year, cast('2002-05-23 23:41:29.998' as smalldatetime));
@@ -737,7 +737,7 @@ SELECT cast(cast('2021-08-15 ' as char(11)) as sys.smalldatetime);
 COMMIT;
 GO
 
-EXEC tsql_interop_proc;
+EXEC ha6b674_tsql_interop_proc;
 GO
 ~~START~~
 int
@@ -771,17 +771,17 @@ smalldatetime
 
 
 -- psql     currentSchema=master_dbo,public
-CREATE OR REPLACE PROCEDURE psql_interop_proc()
+CREATE OR REPLACE PROCEDURE ha6b674_psql_interop_proc()
 AS
 $$
 BEGIN
-CALL tsql_interop_proc();
+CALL ha6b674_tsql_interop_proc();
 END
 $$ LANGUAGE PLPGSQL;
 GO
 
 -- tsql
-EXEC psql_interop_proc;
+EXEC ha6b674_psql_interop_proc;
 GO
 ~~START~~
 int
@@ -812,19 +812,19 @@ a    #!#a #!#0#!#97#!#5#!#5#!#3
 
 ~~ERROR (Message: invalid transaction command)~~
 
-DROP PROCEDURE tsql_interop_proc
+DROP PROCEDURE ha6b674_tsql_interop_proc
 GO
 
 -- psql     currentSchema=master_dbo,public
-DROP PROCEDURE psql_interop_proc1
+DROP PROCEDURE ha6b674_psql_interop_proc1
 GO
-DROP PROCEDURE psql_interop_proc2
+DROP PROCEDURE ha6b674_psql_interop_proc2
 GO
 
 -- tsql
-DROP PROCEDURE tsql_interop_proc1
+DROP PROCEDURE ha6b674_tsql_interop_proc1
 GO
 
 -- psql     currentSchema=master_dbo,public
-DROP PROCEDURE psql_interop_proc
+DROP PROCEDURE ha6b674_psql_interop_proc
 GO

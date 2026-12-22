@@ -1,7 +1,7 @@
-create database pivot_test
+create database hdca758_pivot_test
 GO
 
-use pivot_test
+use hdca758_pivot_test
 GO
 
 create table StoreReceipt (

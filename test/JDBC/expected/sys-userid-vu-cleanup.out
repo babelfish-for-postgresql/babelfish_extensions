@@ -31,10 +31,10 @@ GO
 DROP VIEW view_db_owner_principal_id_v1;
 GO
 
-DROP LOGIN testuser;
+DROP LOGIN ha5c63d_testuser;
 GO
 
-DROP USER testuser;
+DROP USER ha5c63d_testuser;
 GO
 
 DROP ROLE roletest;

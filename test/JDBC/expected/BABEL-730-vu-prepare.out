@@ -1,4 +1,4 @@
-CREATE FUNCTION TestLogFunction(@input float)
+CREATE FUNCTION hcb4141_TestLogFunction(@input float)
 RETURNS float
 AS
 BEGIN
@@ -8,7 +8,7 @@ BEGIN
 END
 GO
 
-CREATE FUNCTION TestLogFunctionWithBase(@input float, @base float)
+CREATE FUNCTION hcb4141_TestLogFunctionWithBase(@input float, @base float)
 RETURNS float
 AS
 BEGIN
@@ -18,7 +18,7 @@ BEGIN
 END
 GO
 
-CREATE FUNCTION TestLog10Function(@input float)
+CREATE FUNCTION hcb4141_TestLog10Function(@input float)
 RETURNS float
 AS
 BEGIN
@@ -28,21 +28,21 @@ BEGIN
 END
 GO
 
-CREATE PROCEDURE TestLogProcedure(@input float)
+CREATE PROCEDURE hcb4141_TestLogProcedure(@input float)
 AS
 BEGIN
     SELECT log(@input)
 END
 GO
 
-CREATE PROCEDURE TestLogProcedureWithBase(@input float, @base float)
+CREATE PROCEDURE hcb4141_TestLogProcedureWithBase(@input float, @base float)
 AS
 BEGIN
     SELECT log(@input, @base)
 END
 GO
 
-CREATE PROCEDURE TestLog10Procedure(@input float)
+CREATE PROCEDURE hcb4141_TestLog10Procedure(@input float)
 AS
 BEGIN
     SELECT log10(@input)

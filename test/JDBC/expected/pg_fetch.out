@@ -1,9 +1,9 @@
 -- psql
 
-create table t1( a int);
+create table ha153fc_t1( a int);
 GO
 
-insert into t1 select generate_series(1,5); 
+insert into ha153fc_t1 select generate_series(1,5); 
 GO
 ~~ROW COUNT: 5~~
 
@@ -11,7 +11,7 @@ GO
 begin;
 GO
 
-DECLARE _test_cursor CURSOR FOR SELECT a from only t1;
+DECLARE _test_cursor CURSOR FOR SELECT a from only ha153fc_t1;
 GO
 
 FETCH 2 from _test_cursor; 
@@ -35,6 +35,6 @@ int4
 commit;
 GO
 
-drop table t1;
+drop table ha153fc_t1;
 GO
 

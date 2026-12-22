@@ -31,5 +31,5 @@ GO
 CREATE SCHEMA babel_6221_vu_s
 GO
 
-CREATE TABLE babel_6221_vu_s.t5 (a INT CONSTRAINT babel_6221_vu_df6 DEFAULT 6)
+CREATE TABLE babel_6221_vu_s.ha286da_t5 (a INT CONSTRAINT babel_6221_vu_df6 DEFAULT 6)
 GO

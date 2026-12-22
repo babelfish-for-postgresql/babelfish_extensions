@@ -40,80 +40,80 @@ GO
 DROP TABLE dbo.babel_4838_stuff_psql_t14
 GO
 
-DROP FUNCTION babel_4838_stuff_itvf_func
+DROP FUNCTION hc13d88_babel_4838_stuff_itvf_func
 GO
 
-DROP FUNCTION babel_4838_stuff_dep_func
+DROP FUNCTION hc13d88_babel_4838_stuff_dep_func
 GO
 
-DROP PROCEDURE babel_4838_stuff_dep_proc
+DROP PROCEDURE hc13d88_babel_4838_stuff_dep_proc
 GO
 
-DROP VIEW babel_4838_stuff_dep_view
+DROP VIEW hc13d88_babel_4838_stuff_dep_view
 GO
 
-DROP TABLE babel_4838_stuff_UDT
+DROP TABLE hc13d88_babel_4838_stuff_UDT
 GO
 
-DROP VIEW babel_4838_stuff_dep_view_1
+DROP VIEW hc13d88_babel_4838_stuff_dep_view_1
 GO
 
-DROP VIEW babel_4838_stuff_dep_view_2
+DROP VIEW hc13d88_babel_4838_stuff_dep_view_2
 GO
 
-DROP VIEW babel_4838_stuff_dep_view_3
+DROP VIEW hc13d88_babel_4838_stuff_dep_view_3
 GO
 
-DROP VIEW babel_4838_stuff_dep_view_4
+DROP VIEW hc13d88_babel_4838_stuff_dep_view_4
 GO
 
-DROP VIEW babel_4838_stuff_dep_view_5
+DROP VIEW hc13d88_babel_4838_stuff_dep_view_5
 GO
 
 DROP VIEW babel_4838_stuff_dep_view_6
 GO
 
-DROP TYPE dbo.babel_4838_stuff_varUDT
+DROP TYPE dbo.hc13d88_babel_4838_stuff_varUDT
 GO
 
-DROP TYPE dbo.babel_4838_stuff_imageUDT
+DROP TYPE dbo.hc13d88_babel_4838_stuff_imageUDT
 GO
 
-DROP TABLE babel_4838_stuff_text
+DROP TABLE hc13d88_babel_4838_stuff_text
 GO
 
-DROP TABLE babel_4838_stuff_image
+DROP TABLE hc13d88_babel_4838_stuff_image
 GO
 
-DROP TABLE babel_4838_stuff_arabic_ci_ai
+DROP TABLE hc13d88_babel_4838_stuff_arabic_ci_ai
 GO
 
-DROP TABLE babel_4838_stuff_arabic_cs_as
+DROP TABLE hc13d88_babel_4838_stuff_arabic_cs_as
 GO
 
-DROP TABLE babel_4838_stuff_arabic_ci_as
+DROP TABLE hc13d88_babel_4838_stuff_arabic_ci_as
 GO
 
-DROP TABLE babel_4838_stuff_chinese_prc_ci_ai
+DROP TABLE hc13d88_babel_4838_stuff_chinese_prc_ci_ai
 GO
 
-DROP TABLE babel_4838_stuff_chinese_prc_cs_as
+DROP TABLE hc13d88_babel_4838_stuff_chinese_prc_cs_as
 GO
 
-DROP TABLE babel_4838_stuff_chinese_prc_ci_as
+DROP TABLE hc13d88_babel_4838_stuff_chinese_prc_ci_as
 GO
 
-DROP TABLE babel_4838_stuff_t5
+DROP TABLE hc13d88_babel_4838_stuff_t5
 GO
 
-DROP TABLE babel_4838_stuff_t4
+DROP TABLE hc13d88_babel_4838_stuff_t4
 GO
 
-DROP TABLE babel_4838_stuff_t3
+DROP TABLE hc13d88_babel_4838_stuff_t3
 GO
 
-DROP TABLE babel_4838_stuff_t2
+DROP TABLE hc13d88_babel_4838_stuff_t2
 GO
 
-DROP TABLE babel_4838_stuff_t1
+DROP TABLE hc13d88_babel_4838_stuff_t1
 GO

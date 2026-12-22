@@ -1,4 +1,4 @@
-CREATE VIEW enr_view AS
+CREATE VIEW h6da299_enr_view AS
     SELECT
         CASE
             WHEN relname LIKE '#pg_toast%' AND relname LIKE '%index%' THEN '#pg_toast_#oid_masked#_index'
@@ -37,7 +37,7 @@ GO
 
 
 
-CREATE PROCEDURE implicit_rollback_in_proc AS 
+CREATE PROCEDURE h6da299_implicit_rollback_in_proc AS 
 BEGIN
     CREATE TABLE #t1(a int)
     ALTER TABLE #t1 ADD b varchar(50)
@@ -173,7 +173,7 @@ END
 GO
 
 -- Cross Query Env Tests (BABEL-6268)
-CREATE PROC p_drop AS DROP TABLE #test
+CREATE PROC h6da299_p_drop AS DROP TABLE #test
 GO
 
 CREATE PROC p_drop_multi AS 
@@ -182,10 +182,10 @@ BEGIN
 END 
 GO
 
-CREATE PROC p_inner AS DROP TABLE #nested_test
+CREATE PROC h6da299_p_inner AS DROP TABLE #nested_test
 GO
 
-CREATE PROC p_outer AS EXEC p_inner
+CREATE PROC h6da299_p_outer AS EXEC h6da299_p_inner
 GO
 
 CREATE PROC p_trans_drop AS 

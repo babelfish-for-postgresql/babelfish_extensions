@@ -53,10 +53,10 @@ GO
 DROP TABLE IF EXISTS view_test.computed_table;
 GO
 
-DROP VIEW IF EXISTS view_test.datetime_view1;
+DROP VIEW IF EXISTS view_test.ha72f7b_datetime_view1;
 GO
 
-DROP VIEW IF EXISTS view_test.datetime_view;
+DROP VIEW IF EXISTS view_test.ha72f7b_datetime_view;
 GO
 
 DROP VIEW IF EXISTS view_test.numeric_view;
@@ -74,10 +74,10 @@ GO
 DROP VIEW IF EXISTS view_test.compute_view;
 GO
 
-DROP TABLE IF EXISTS view_test.datetime_test;
+DROP TABLE IF EXISTS view_test.ha72f7b_datetime_test;
 GO
 
-DROP TABLE IF EXISTS view_test.numeric_test;
+DROP TABLE IF EXISTS view_test.ha72f7b_numeric_test;
 GO
 
 DROP TABLE IF EXISTS view_test.doc_test;
@@ -93,7 +93,7 @@ DROP TABLE IF EXISTS view_test.compute_test;
 GO
 
 -- Drop views in master database
-DROP VIEW IF EXISTS test_view;
+DROP VIEW IF EXISTS ha72f7b_test_view;
 GO
 
 DROP VIEW IF EXISTS test_view2;
@@ -141,7 +141,7 @@ GO
 DROP VIEW IF EXISTS dependent_view;
 GO
 
-DROP VIEW IF EXISTS test_view;
+DROP VIEW IF EXISTS ha72f7b_test_view;
 GO
 
 DROP VIEW IF EXISTS vw_fnc_check;
@@ -169,7 +169,7 @@ USE master;
 GO
 
 -- Drop tables in view_test schema
-DROP TABLE IF EXISTS view_test.base_table1;
+DROP TABLE IF EXISTS view_test.ha72f7b_base_table1;
 GO
 
 DROP TABLE IF EXISTS view_test.base_table2;
@@ -184,7 +184,7 @@ GO
 DROP TABLE IF EXISTS test_table_for_strong_view;
 GO
 
-DROP TABLE IF EXISTS view_test.binary_test_table
+DROP TABLE IF EXISTS view_test.ha72f7b_binary_test_table
 GO
 
 DROP TABLE IF EXISTS self_ref_t1;
@@ -193,13 +193,13 @@ GO
 DROP TABLE IF EXISTS test_ord;
 GO
 
-DROP TABLE IF EXISTS customer;
+DROP TABLE IF EXISTS ha72f7b_customer;
 GO
 
 DROP TABLE IF EXISTS test_table;
 GO
 
-DROP TABLE IF EXISTS t;
+DROP TABLE IF EXISTS ha72f7b_t;
 GO
 
 DROP TABLE IF EXISTS dml_test_table;

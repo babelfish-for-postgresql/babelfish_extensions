@@ -1,5 +1,5 @@
 --Test case to print specific Timezone
-CREATE VIEW dbo.vw_UTC
+CREATE VIEW dbo.hf595c3_vw_UTC
 AS
     SELECT 
         name AS timezone_name,
@@ -8,12 +8,12 @@ AS
     WHERE name = 'UTC'
 GO
 --Test case to print IST
-CREATE VIEW v_test AS
+CREATE VIEW hf595c3_v_test AS
 SELECT name FROM sys.time_zone_info 
 WHERE name = 'India Standard Time';
 GO
 --Function that returns UTC zones with their offset
-CREATE FUNCTION dbo.fn_GetUTCZonesWithOffset()
+CREATE FUNCTION dbo.hf595c3_fn_GetUTCZonesWithOffset()
 RETURNS TABLE
 AS
 RETURN
@@ -33,13 +33,13 @@ RETURN
 );
 GO
 --Function to count the timezones
-CREATE VIEW dbo.vw_TimeZoneCount
+CREATE VIEW dbo.hf595c3_vw_TimeZoneCount
 AS
     SELECT COUNT(*) as total_time_zones
     FROM sys.time_zone_info;
 GO
 -- This function validates whether a specific timezone has the expected UTC offsets during both DST and non-DST periods
-CREATE FUNCTION test_timezone_offset
+CREATE FUNCTION hf595c3_test_timezone_offset
 (
     @timezone nvarchar(128),
     @expected_dst_offset nvarchar(12),
@@ -64,7 +64,7 @@ BEGIN
 END;
 GO
 --Test case to validate if timezone exists
-CREATE PROCEDURE sp_ValidateTimeZoneData
+CREATE PROCEDURE hf595c3_sp_ValidateTimeZoneData
     @timezone NVARCHAR(128)   
 AS
 BEGIN
@@ -81,7 +81,7 @@ BEGIN
 END;
 GO
 --Test to validate the utc offset format
-CREATE FUNCTION dbo.validate_utc_offset
+CREATE FUNCTION dbo.hf595c3_validate_utc_offset
 (
     @offset nvarchar(12)
 )

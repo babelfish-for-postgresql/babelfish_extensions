@@ -11,6 +11,6 @@ GO
 drop login pass_sp_helpuser;
 GO
 
-drop table temp_sp_helpuser;
+drop table h8fea17_temp_sp_helpuser;
 GO
 

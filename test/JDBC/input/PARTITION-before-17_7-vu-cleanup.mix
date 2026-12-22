@@ -1,438 +1,438 @@
-DROP VIEW GetPartitionFunctionMetadataView
+DROP VIEW ha28d6b_GetPartitionFunctionMetadataView
 GO
 
-DROP VIEW GetRangeMetadataView
+DROP VIEW ha28d6b_GetRangeMetadataView
 GO
 
-DROP VIEW GetRangeMetadataVarBinaryFunctionView
+DROP VIEW ha28d6b_GetRangeMetadataVarBinaryFunctionView
 GO
 
-DROP VIEW GetParameterMetadataView
+DROP VIEW ha28d6b_GetParameterMetadataView
 GO
 
-DROP VIEW GetPartitionSchemesMetadataView
+DROP VIEW ha28d6b_GetPartitionSchemesMetadataView
 GO
 
-DROP VIEW GetPartitionedTableListFromSysTablesView
+DROP VIEW ha28d6b_GetPartitionedTableListFromSysTablesView
 GO
 
-DROP VIEW GetPartitionedIndexListFromSysIndexesView
+DROP VIEW ha28d6b_GetPartitionedIndexListFromSysIndexesView
 GO
 
-DROP FUNCTION PartitionFunctionContainsDuplicateName
+DROP FUNCTION ha28d6b_PartitionFunctionContainsDuplicateName
 GO
 
-DROP FUNCTION PartitionFunctionContainsDuplicateIDs
+DROP FUNCTION ha28d6b_PartitionFunctionContainsDuplicateIDs
 GO
 
-DROP FUNCTION PartitionSchemeContainsDuplicateName
+DROP FUNCTION ha28d6b_PartitionSchemeContainsDuplicateName
 GO
 
-DROP FUNCTION PartitionSchemeContainsDuplicateIDs
+DROP FUNCTION ha28d6b_PartitionSchemeContainsDuplicateIDs
 GO
 
-DROP VIEW GetPartitionSchemeOrFilegroupForTableOrIndex
+DROP VIEW ha28d6b_GetPartitionSchemeOrFilegroupForTableOrIndex
 GO
 
-DROP VIEW GetFileGroupMappingOfPartitionScheme
+DROP VIEW ha28d6b_GetFileGroupMappingOfPartitionScheme
 GO
 
-DROP VIEW GetPartitionedTablePartitioningColumn
+DROP VIEW ha28d6b_GetPartitionedTablePartitioningColumn
 GO
 
-DROP VIEW GetPartitionedIndexPartitioningColumn
+DROP VIEW ha28d6b_GetPartitionedIndexPartitioningColumn
 GO
 
-DROP VIEW GetSysPartitionsMetadata
+DROP VIEW ha28d6b_GetSysPartitionsMetadata
 GO
 
-DROP VIEW DollarPartitionFunctionView
+DROP VIEW ha28d6b_DollarPartitionFunctionView
 GO
 
-DROP PROCEDURE DollarPartitionFunctionProc
+DROP PROCEDURE ha28d6b_DollarPartitionFunctionProc
 GO
 
-DROP FUNCTION DollarPartitionFunctionFunc
+DROP FUNCTION ha28d6b_DollarPartitionFunctionFunc
 GO
 
-DROP VIEW DollarPartitionFunctionNullView
+DROP VIEW ha28d6b_DollarPartitionFunctionNullView
 GO
 
-DROP PROCEDURE DollarPartitionFunctionNullProc
+DROP PROCEDURE ha28d6b_DollarPartitionFunctionNullProc
 GO
 
-DROP FUNCTION DollarPartitionFunctionNullFunc
+DROP FUNCTION ha28d6b_DollarPartitionFunctionNullFunc
 GO
 
-DROP VIEW SysSearchPartitionDepView
+DROP VIEW ha28d6b_SysSearchPartitionDepView
 GO
 
-DROP VIEW SysSearchPartitionNULLDepView
+DROP VIEW ha28d6b_SysSearchPartitionNULLDepView
 GO
 --------------------------------------------------
 --- DROP Partitioned Index
 --------------------------------------------------
-DROP INDEX partition_vu_prepare_uniqueidentifier_index_new ON partition_vu_prepare_uniqueidentifier_table;
+DROP INDEX ha28d6b_partition_vu_prepare_uniqueidentifier_index_new ON ha28d6b_partition_vu_prepare_uniqueidentifier_table;
 GO
 
-DROP INDEX partition_vu_prepare_varbinary_index_new ON partition_vu_prepare_varbinary_table;
+DROP INDEX ha28d6b_partition_vu_prepare_varbinary_index_new ON ha28d6b_partition_vu_prepare_varbinary_table;
 GO
 
-DROP INDEX partition_vu_prepare_binary_index_new ON partition_vu_prepare_binary_table;
+DROP INDEX ha28d6b_partition_vu_prepare_binary_index_new ON ha28d6b_partition_vu_prepare_binary_table;
 GO
 
-DROP INDEX partition_vu_prepare_nchar_index_new ON partition_vu_prepare_nchar_table;
+DROP INDEX ha28d6b_partition_vu_prepare_nchar_index_new ON ha28d6b_partition_vu_prepare_nchar_table;
 GO
 
-DROP INDEX partition_vu_prepare_nvarchar_index_new ON partition_vu_prepare_nvarchar_table;
+DROP INDEX ha28d6b_partition_vu_prepare_nvarchar_index_new ON ha28d6b_partition_vu_prepare_nvarchar_table;
 GO
 
-DROP INDEX partition_vu_prepare_varchar_index_new ON partition_vu_prepare_varchar_table;
+DROP INDEX ha28d6b_partition_vu_prepare_varchar_index_new ON ha28d6b_partition_vu_prepare_varchar_table;
 GO
 
-DROP INDEX partition_vu_prepare_char_index_new ON partition_vu_prepare_char_table;
+DROP INDEX ha28d6b_partition_vu_prepare_char_index_new ON ha28d6b_partition_vu_prepare_char_table;
 GO
 
-DROP INDEX partition_vu_prepare_smalldatetime_index_new ON partition_vu_prepare_smalldatetime_table;
+DROP INDEX ha28d6b_partition_vu_prepare_smalldatetime_index_new ON ha28d6b_partition_vu_prepare_smalldatetime_table;
 GO
 
-DROP INDEX partition_vu_prepare_datetime2_index_new ON partition_vu_prepare_datetime2_table;
+DROP INDEX ha28d6b_partition_vu_prepare_datetime2_index_new ON ha28d6b_partition_vu_prepare_datetime2_table;
 GO
 
-DROP INDEX partition_vu_prepare_datetime_index_new ON partition_vu_prepare_datetime_table;
+DROP INDEX ha28d6b_partition_vu_prepare_datetime_index_new ON ha28d6b_partition_vu_prepare_datetime_table;
 GO
 
-DROP INDEX partition_vu_prepare_date_index_new ON partition_vu_prepare_date_table;
+DROP INDEX ha28d6b_partition_vu_prepare_date_index_new ON ha28d6b_partition_vu_prepare_date_table;
 GO
 
-DROP INDEX partition_vu_prepare_smallmoney_index_new ON partition_vu_prepare_smallmoney_table;
+DROP INDEX ha28d6b_partition_vu_prepare_smallmoney_index_new ON ha28d6b_partition_vu_prepare_smallmoney_table;
 GO
 
-DROP INDEX partition_vu_prepare_money_index_new ON partition_vu_prepare_money_table;
+DROP INDEX ha28d6b_partition_vu_prepare_money_index_new ON ha28d6b_partition_vu_prepare_money_table;
 GO
 
-DROP INDEX partition_vu_prepare_numeric_index_new ON partition_vu_prepare_numeric_table;
+DROP INDEX ha28d6b_partition_vu_prepare_numeric_index_new ON ha28d6b_partition_vu_prepare_numeric_table;
 GO
 
-DROP INDEX partition_vu_prepare_decimal_index_new ON partition_vu_prepare_decimal_table;
+DROP INDEX ha28d6b_partition_vu_prepare_decimal_index_new ON ha28d6b_partition_vu_prepare_decimal_table;
 GO
 
-DROP INDEX partition_vu_prepare_tinyint_index_new ON partition_vu_prepare_tinyint_table;
+DROP INDEX ha28d6b_partition_vu_prepare_tinyint_index_new ON ha28d6b_partition_vu_prepare_tinyint_table;
 GO
 
-DROP INDEX partition_vu_prepare_smallint_index_new ON partition_vu_prepare_smallint_table;
+DROP INDEX ha28d6b_partition_vu_prepare_smallint_index_new ON ha28d6b_partition_vu_prepare_smallint_table;
 GO
 
-DROP INDEX partition_vu_prepare_bigint_index_new ON partition_vu_prepare_bigint_table;
+DROP INDEX ha28d6b_partition_vu_prepare_bigint_index_new ON ha28d6b_partition_vu_prepare_bigint_table;
 GO
 
-DROP INDEX partition_vu_prepare_int_index_new ON partition_vu_prepare_int_table;
+DROP INDEX ha28d6b_partition_vu_prepare_int_index_new ON ha28d6b_partition_vu_prepare_int_table;
 GO
 
-DROP INDEX PARTITION_INDEXログインαιώνια ON PARTITION_TABLEログインαιώνια
+DROP INDEX ha28d6b_PARTITION_INDEXログインαιώνια ON ha28d6b_PARTITION_TABLEログインαιώνια
 GO
 
-DROP INDEX [PARTITION_INDEX 유니코드스키마👻  ] ON [PARTITION_TABLE  유니코드스키마👻  ]
+DROP INDEX [ha28d6b_PARTITION_INDEX 유니코드스키마👻  ] ON [ha28d6b_PARTITION_TABLE  유니코드스키마👻  ]
 GO
 
-DROP INDEX partition_vu_prepare_normal_index_new ON partition_vu_prepare_normal_table
+DROP INDEX ha28d6b_partition_vu_prepare_normal_index_new ON ha28d6b_partition_vu_prepare_normal_table
 GO
 
 
 SET QUOTED_IDENTIFIER ON;
 GO
 
-DROP INDEX "PARTITION_INDEX 😎$@ #123 🌍rder  " ON "PARTITION_TABLE 😎$@ #123 🌍rder  "
+DROP INDEX "ha28d6b_PARTITION_INDEX 😎$@ #123 🌍rder  " ON "ha28d6b_PARTITION_TABLE 😎$@ #123 🌍rder  "
 GO
 
 SET QUOTED_IDENTIFIER OFF;
 GO
 
-DROP INDEX PartitionIndexNameLessThan128abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyabcdefghijklmnopq
-ON PartitionSchemaNameGreaterThan64abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz.PartitionTableNameLessThan128abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyabcdefghijklmnopq
+DROP INDEX ha28d6b_PartitionIndexNameLessThan128abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyabcdefghi
+ON ha28d6b_PartitionSchemaNameGreaterThan64abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz.ha28d6b_PartitionTableNameLessThan128abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyabcdefghi
 GO
 
-DROP INDEX PartitionIndexNameLessThan128abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyabcdefghijklmnopq
-ON PartitionSchemaNameGreaterThan64abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz.PartitionTableNameGreaterThan64AndLessThan128HavingEmoji😎$123🌍rder
+DROP INDEX ha28d6b_PartitionIndexNameLessThan128abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyabcdefghi
+ON ha28d6b_PartitionSchemaNameGreaterThan64abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz.ha28d6b_PartitionTableNameGreaterThan64AndLessThan128HavingEmoji😎$123🌍rder
 GO
 --------------------------------------------------
 --- DROP Partitioned Table
 --------------------------------------------------
-DROP TABLE partition_vu_prepare_uniqueidentifier_table;
+DROP TABLE ha28d6b_partition_vu_prepare_uniqueidentifier_table;
 GO
 
-DROP TABLE partition_vu_prepare_varbinary_table;
+DROP TABLE ha28d6b_partition_vu_prepare_varbinary_table;
 GO
 
-DROP TABLE partition_vu_prepare_binary_table;
+DROP TABLE ha28d6b_partition_vu_prepare_binary_table;
 GO
 
-DROP TABLE partition_vu_prepare_nchar_table;
+DROP TABLE ha28d6b_partition_vu_prepare_nchar_table;
 GO
 
-DROP TABLE partition_vu_prepare_nvarchar_table;
+DROP TABLE ha28d6b_partition_vu_prepare_nvarchar_table;
 GO
 
-DROP TABLE partition_vu_prepare_varchar_table;
+DROP TABLE ha28d6b_partition_vu_prepare_varchar_table;
 GO
 
-DROP TABLE partition_vu_prepare_char_table;
+DROP TABLE ha28d6b_partition_vu_prepare_char_table;
 GO
 
-DROP TABLE partition_vu_prepare_smalldatetime_table;
+DROP TABLE ha28d6b_partition_vu_prepare_smalldatetime_table;
 GO
 
-DROP TABLE partition_vu_prepare_datetime2_table;
+DROP TABLE ha28d6b_partition_vu_prepare_datetime2_table;
 GO
 
-DROP TABLE partition_vu_prepare_datetime_table;
+DROP TABLE ha28d6b_partition_vu_prepare_datetime_table;
 GO
 
-DROP TABLE partition_vu_prepare_date_table;
+DROP TABLE ha28d6b_partition_vu_prepare_date_table;
 GO
 
-DROP TABLE partition_vu_prepare_smallmoney_table;
+DROP TABLE ha28d6b_partition_vu_prepare_smallmoney_table;
 GO
 
-DROP TABLE partition_vu_prepare_money_table;
+DROP TABLE ha28d6b_partition_vu_prepare_money_table;
 GO
 
-DROP TABLE partition_vu_prepare_numeric_table;
+DROP TABLE ha28d6b_partition_vu_prepare_numeric_table;
 GO
 
-DROP TABLE partition_vu_prepare_decimal_table;
+DROP TABLE ha28d6b_partition_vu_prepare_decimal_table;
 GO
 
-DROP TABLE partition_vu_prepare_tinyint_table;
+DROP TABLE ha28d6b_partition_vu_prepare_tinyint_table;
 GO
 
-DROP TABLE partition_vu_prepare_smallint_table;
+DROP TABLE ha28d6b_partition_vu_prepare_smallint_table;
 GO
 
-DROP TABLE partition_vu_prepare_bigint_table;
+DROP TABLE ha28d6b_partition_vu_prepare_bigint_table;
 GO
 
-DROP TABLE partition_vu_prepare_int_table;
+DROP TABLE ha28d6b_partition_vu_prepare_int_table;
 GO
 
-DROP TABLE PartitionTableNameGreaterThan64AndLessThan128abcdefghijklmnopqrstuvwxyz
+DROP TABLE ha28d6b_PartitionTableNameGreaterThan64AndLessThan128abcdefghijklmnopqrstuvwxyz
 GO
 
-DROP TABLE PARTITION_TABLEログインαιώνια
+DROP TABLE ha28d6b_PARTITION_TABLEログインαιώνια
 GO
 
-DROP TABLE [PARTITION_TABLE  유니코드스키마👻  ]
+DROP TABLE [ha28d6b_PARTITION_TABLE  유니코드스키마👻  ]
 GO
 
-DROP TABLE partition_vu_prepare_normal_table
+DROP TABLE ha28d6b_partition_vu_prepare_normal_table
 GO
 
 SET QUOTED_IDENTIFIER ON;
 GO
 
-DROP TABLE "PARTITION_TABLE 😎$@ #123 🌍rder  "
+DROP TABLE "ha28d6b_PARTITION_TABLE 😎$@ #123 🌍rder  "
 GO
 
 SET QUOTED_IDENTIFIER OFF;
 GO
 
-DROP TABLE PartitionSchemaNameGreaterThan64abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz.PartitionTableNameLessThan128abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyabcdefghijklmnopq
+DROP TABLE ha28d6b_PartitionSchemaNameGreaterThan64abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz.ha28d6b_PartitionTableNameLessThan128abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyabcdefghi
 GO
 
-DROP TABLE PartitionSchemaNameGreaterThan64abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz.PartitionTableNameGreaterThan64AndLessThan128HavingEmoji😎$123🌍rder
+DROP TABLE ha28d6b_PartitionSchemaNameGreaterThan64abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz.ha28d6b_PartitionTableNameGreaterThan64AndLessThan128HavingEmoji😎$123🌍rder
 GO
 
-DROP SCHEMA PartitionSchemaNameGreaterThan64abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz
+DROP SCHEMA ha28d6b_PartitionSchemaNameGreaterThan64abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz
 GO
 --------------------------------------------------
 --- DROP Partition Scheme
 --------------------------------------------------
-DROP PARTITION SCHEME IntPartitionScheme
+DROP PARTITION SCHEME ha28d6b_IntPartitionScheme
 GO
 
-DROP PARTITION SCHEME BigIntPartitionScheme
+DROP PARTITION SCHEME ha28d6b_BigIntPartitionScheme
 GO
 
-DROP PARTITION SCHEME SmallIntPartitionScheme
+DROP PARTITION SCHEME ha28d6b_SmallIntPartitionScheme
 GO
 
-DROP PARTITION SCHEME TinyIntPartitionScheme
+DROP PARTITION SCHEME ha28d6b_TinyIntPartitionScheme
 GO
 
-DROP PARTITION SCHEME DecimalPartitionScheme
+DROP PARTITION SCHEME ha28d6b_DecimalPartitionScheme
 GO
 
-DROP PARTITION SCHEME NumericPartitionScheme
+DROP PARTITION SCHEME ha28d6b_NumericPartitionScheme
 GO
 
-DROP PARTITION SCHEME MoneyPartitionScheme
+DROP PARTITION SCHEME ha28d6b_MoneyPartitionScheme
 GO
 
-DROP PARTITION SCHEME SmallMoneyPartitionScheme
+DROP PARTITION SCHEME ha28d6b_SmallMoneyPartitionScheme
 GO
 
-DROP PARTITION SCHEME DatePartitionScheme
+DROP PARTITION SCHEME ha28d6b_DatePartitionScheme
 GO
 
-DROP PARTITION SCHEME DateTimePartitionScheme
+DROP PARTITION SCHEME ha28d6b_DateTimePartitionScheme
 GO
 
-DROP PARTITION SCHEME DateTime2PartitionScheme
+DROP PARTITION SCHEME ha28d6b_DateTime2PartitionScheme
 GO
 
-DROP PARTITION SCHEME SmallDateTimePartitionScheme
+DROP PARTITION SCHEME ha28d6b_SmallDateTimePartitionScheme
 GO
 
-DROP PARTITION SCHEME CharPartitionScheme
+DROP PARTITION SCHEME ha28d6b_CharPartitionScheme
 GO
 
-DROP PARTITION SCHEME VarCharPartitionScheme
+DROP PARTITION SCHEME ha28d6b_VarCharPartitionScheme
 GO
 
-DROP PARTITION SCHEME NVarCharPartitionScheme
+DROP PARTITION SCHEME ha28d6b_NVarCharPartitionScheme
 GO
 
-DROP PARTITION SCHEME NCharPartitionScheme
+DROP PARTITION SCHEME ha28d6b_NCharPartitionScheme
 GO
 
-DROP PARTITION SCHEME BinaryPartitionScheme
+DROP PARTITION SCHEME ha28d6b_BinaryPartitionScheme
 GO
 
-DROP PARTITION SCHEME VarBinaryPartitionScheme
+DROP PARTITION SCHEME ha28d6b_VarBinaryPartitionScheme
 GO
 
-DROP PARTITION SCHEME UniqueIdentifierPartitionScheme
+DROP PARTITION SCHEME ha28d6b_UniqueIdentifierPartitionScheme
 GO
 
-DROP PARTITION SCHEME PartitionSchemeNameGreaterThan64AndLessThan128abcdefghijklmnopqrstuvwxyz
+DROP PARTITION SCHEME ha28d6b_PartitionSchemeNameGreaterThan64AndLessThan128abcdefghijklmnopqrstuvwxyz
 GO
 
-DROP PARTITION SCHEME PARTITION_SCHEMEログインαιώνια
+DROP PARTITION SCHEME ha28d6b_PARTITION_SCHEMEログインαιώνια
 GO
 
-DROP PARTITION SCHEME [PARTITION_SCHEME  유니코드스키마👻  ]
+DROP PARTITION SCHEME [ha28d6b_PARTITION_SCHEME  유니코드스키마👻  ]
 GO
 
 SET QUOTED_IDENTIFIER ON;
 GO
 
-DROP PARTITION SCHEME "PARTITION_SCHEME 😎$@ #123 🌍rder  "
+DROP PARTITION SCHEME "ha28d6b_PARTITION_SCHEME 😎$@ #123 🌍rder  "
 Go
 
 SET QUOTED_IDENTIFIER OFF;
 GO
 
-DROP PARTITION SCHEME PartitionSchemeNameGreaterThan64AndLessThan128HavingEmoji😎$123🌍rder
+DROP PARTITION SCHEME ha28d6b_PartitionSchemeNameGreaterThan64AndLessThan128HavingEmoji😎$123🌍rder
 GO
 
 -------------------------------------------
 --- DROP Partition Function
 -------------------------------------------
-DROP PARTITION FUNCTION IntPartitionFunction 
+DROP PARTITION FUNCTION ha28d6b_IntPartitionFunction 
 GO
 
-DROP PARTITION FUNCTION BigIntPartitionFunction 
+DROP PARTITION FUNCTION ha28d6b_BigIntPartitionFunction 
 GO
 
-DROP PARTITION FUNCTION SmallIntPartitionFunction 
+DROP PARTITION FUNCTION ha28d6b_SmallIntPartitionFunction 
 GO
 
-DROP PARTITION FUNCTION TinyIntPartitionFunction 
+DROP PARTITION FUNCTION ha28d6b_TinyIntPartitionFunction 
 GO
 
-DROP PARTITION FUNCTION DecimalPartitionFunction 
+DROP PARTITION FUNCTION ha28d6b_DecimalPartitionFunction 
 GO
 
-DROP PARTITION FUNCTION NumericPartitionFunction 
+DROP PARTITION FUNCTION ha28d6b_NumericPartitionFunction 
 GO
 
-DROP PARTITION FUNCTION MoneyPartitionFunction 
+DROP PARTITION FUNCTION ha28d6b_MoneyPartitionFunction 
 GO
 
-DROP PARTITION FUNCTION SmallMoneyPartitionFunction 
+DROP PARTITION FUNCTION ha28d6b_SmallMoneyPartitionFunction 
 GO
 
-DROP PARTITION FUNCTION DatePartitionFunction 
+DROP PARTITION FUNCTION ha28d6b_DatePartitionFunction 
 GO
 
-DROP PARTITION FUNCTION DateTimePartitionFunction 
+DROP PARTITION FUNCTION ha28d6b_DateTimePartitionFunction 
 GO
 
-DROP PARTITION FUNCTION DateTime2PartitionFunction 
+DROP PARTITION FUNCTION ha28d6b_DateTime2PartitionFunction 
 GO
 
-DROP PARTITION FUNCTION SmallDateTimePartitionFunction 
+DROP PARTITION FUNCTION ha28d6b_SmallDateTimePartitionFunction 
 GO
 
-DROP PARTITION FUNCTION CharPartitionFunction 
+DROP PARTITION FUNCTION ha28d6b_CharPartitionFunction 
 GO
 
-DROP PARTITION FUNCTION VarCharPartitionFunction 
+DROP PARTITION FUNCTION ha28d6b_VarCharPartitionFunction 
 GO
 
-DROP PARTITION FUNCTION NVarCharPartitionFunction 
+DROP PARTITION FUNCTION ha28d6b_NVarCharPartitionFunction 
 GO
 
-DROP PARTITION FUNCTION NCharPartitionFunction 
+DROP PARTITION FUNCTION ha28d6b_NCharPartitionFunction 
 GO
 
-DROP PARTITION FUNCTION BinaryPartitionFunction 
+DROP PARTITION FUNCTION ha28d6b_BinaryPartitionFunction 
 GO
 
-DROP PARTITION FUNCTION VarBinaryPartitionFunction 
+DROP PARTITION FUNCTION ha28d6b_VarBinaryPartitionFunction 
 GO
 
-DROP PARTITION FUNCTION UniqueIdentifierPartitionFunction 
+DROP PARTITION FUNCTION ha28d6b_UniqueIdentifierPartitionFunction 
 GO
 
-DROP PARTITION FUNCTION PartitionFunctionNameGreaterThan64AndLessThan128abcdefghijklmnopqrstuvwxyz
+DROP PARTITION FUNCTION ha28d6b_PartitionFunctionNameGreaterThan64AndLessThan128abcdefghijklmnopqrstuvwxyz
 GO
 
-DROP PARTITION FUNCTION PartitionFunctionHavingDifferentCollationInput
+DROP PARTITION FUNCTION ha28d6b_PartitionFunctionHavingDifferentCollationInput
 GO
 
-DROP PARTITION FUNCTION PARTITION_FUNCTIONログインαιώνια
+DROP PARTITION FUNCTION ha28d6b_PARTITION_FUNCTIONログインαιώνια
 GO
 
-DROP PARTITION FUNCTION [PARTITION_FUNCTION  유니코드스키마👻  ]
+DROP PARTITION FUNCTION [ha28d6b_PARTITION_FUNCTION  유니코드스키마👻  ]
 GO
 
-DROP PARTITION FUNCTION PartitionFunctionNameGreaterThan64AndLessThan128HavingEmoji😎$123🌍rder
+DROP PARTITION FUNCTION ha28d6b_PartitionFunctionNameGreaterThan64AndLessThan128HavingEmoji😎$123🌍rder
 GO
 
 ---------------------------
 --- DROP Procedures
 ---------------------------
 
-DROP PROCEDURE PartitionProcedureCreatePartitionFunction
+DROP PROCEDURE ha28d6b_PartitionProcedureCreatePartitionFunction
 GO
 
-DROP PROCEDURE PartitionProcedureCreatePartitionScheme
+DROP PROCEDURE ha28d6b_PartitionProcedureCreatePartitionScheme
 GO
 
-DROP PROCEDURE PartitionProcedureCreatePartitionTable
+DROP PROCEDURE ha28d6b_PartitionProcedureCreatePartitionTable
 GO
 
-DROP PROCEDURE PartitionProcedureCreatePartitionFunctionSchemeAndTable
+DROP PROCEDURE ha28d6b_PartitionProcedureCreatePartitionFunctionSchemeAndTable
 GO
 
-DROP PROCEDURE PartitionProcedureDropPartitionFunction
+DROP PROCEDURE ha28d6b_PartitionProcedureDropPartitionFunction
 GO
 
-DROP PROCEDURE PartitionProcedureDropPartitionScheme
+DROP PROCEDURE ha28d6b_PartitionProcedureDropPartitionScheme
 GO
 
-DROP PROCEDURE PartitionProcedureDropPartitionTable
+DROP PROCEDURE ha28d6b_PartitionProcedureDropPartitionTable
 GO
 
-DROP PROCEDURE PartitionProcedureDropPartitionFunctionSchemeAndTable
+DROP PROCEDURE ha28d6b_PartitionProcedureDropPartitionFunctionSchemeAndTable
 GO
 
 
 SET QUOTED_IDENTIFIER ON;
 GO
 
-DROP PARTITION FUNCTION "PARTITION_FUNCTION 😎$@ #123 🌍rder  "
+DROP PARTITION FUNCTION "ha28d6b_PARTITION_FUNCTION 😎$@ #123 🌍rder  "
 Go
 
 SET QUOTED_IDENTIFIER OFF;
@@ -441,17 +441,17 @@ GO
 USE master
 go
 
-DROP LOGIN partition_l2
+DROP LOGIN ha28d6b_partition_l2
 GO
 
-DROP DATABASE PartitionDb
+DROP DATABASE ha28d6b_PartitionDb
 go
 
-DROP LOGIN partition_l1;
+DROP LOGIN ha28d6b_partition_l1;
 GO
 
-DROP TABLE partition_float_real_partitioned_test;
-DROP TABLE partition_float_real_partitioned_computed_test;
-DROP PARTITION SCHEME partition_float_real_range_partition_scheme;
-DROP PARTITION FUNCTION partition_float_real_range_partition_func;
+DROP TABLE ha28d6b_partition_float_real_partitioned_test;
+DROP TABLE ha28d6b_partition_float_real_partitioned_computed_test;
+DROP PARTITION SCHEME ha28d6b_partition_float_real_range_partition_scheme;
+DROP PARTITION FUNCTION ha28d6b_partition_float_real_range_partition_func;
 GO

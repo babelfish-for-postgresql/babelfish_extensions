@@ -7,7 +7,7 @@ AS
 RETURN SELECT * FROM DATEPART(mm, @date_str);
 GO
 
-CREATE FUNCTION ISOweek_3101 (@date datetime)
+CREATE FUNCTION h3b47dc_ISOweek_3101 (@date datetime)
 RETURNS tinyint
 AS
 BEGIN

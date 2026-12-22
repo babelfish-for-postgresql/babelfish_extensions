@@ -1,29 +1,29 @@
-CREATE TABLE t(c1 int)
+CREATE TABLE hc526ce_t(c1 int)
 GO
 
-CREATE TRIGGER trfjk ON t
+CREATE TRIGGER trfjk ON hc526ce_t
 instead of INSERT
 AS
 DECLARE @a int
 CREATE TABLE #t2(c1 int) --This one is causing the problem
 GO
 
-INSERT INTO t(c1) VALUES(1) 
+INSERT INTO hc526ce_t(c1) VALUES(1) 
 GO
 ~~ROW COUNT: 1~~
 
 
-CREATE TABLE t2(c1 int)
+CREATE TABLE hc526ce_t2(c1 int)
 GO
 
-CREATE TRIGGER trfjk2 ON t2
+CREATE TRIGGER trfjk2 ON hc526ce_t2
 instead of UPDATE
 AS
 DECLARE @a int
 CREATE TABLE #t2(c1 int) --This one is causing the problem
 GO
 
-INSERT INTO t2(c1) VALUES(1) 
+INSERT INTO hc526ce_t2(c1) VALUES(1) 
 GO
 ~~ROW COUNT: 1~~
 
@@ -34,8 +34,8 @@ go
 drop trigger trfjk2
 go
 
-drop table t
+drop table hc526ce_t
 GO
 
-drop table t2
+drop table hc526ce_t2
 GO

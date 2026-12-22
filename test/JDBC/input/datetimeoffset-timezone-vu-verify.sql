@@ -3,11 +3,11 @@ GO
 
 select current_setting('TIMEZONE');
 GO
-insert gh_1412_t1 values (3, '2000-06-01 00:00:00', default, 'custom time zone after update');
+insert hd5e0a1_gh_1412_t1 values (3, '2000-06-01 00:00:00', default, 'custom time zone after update');
 GO
-select * from gh_1412_t1 order by id;
+select * from hd5e0a1_gh_1412_t1 order by id;
 GO
-select * from gh_1412_v1;
+select * from hd5e0a1_gh_1412_v1;
 GO
 -- time zone in plus op with months (input months or years, fixed in gh#1418)
 select cast('2000-06-01 00:00:00 +00' as datetimeoffset) + make_interval(1, 0);
@@ -37,11 +37,11 @@ GO
 SELECT set_config('timezone', 'UTC', false)
 GO
 
-insert gh_1412_t1 values (4, '2000-06-01 00:00:00', default, 'default time zone after update');
+insert hd5e0a1_gh_1412_t1 values (4, '2000-06-01 00:00:00', default, 'default time zone after update');
 GO
-select * from gh_1412_t1 order by id;
+select * from hd5e0a1_gh_1412_t1 order by id;
 GO
-select * from gh_1412_v1;
+select * from hd5e0a1_gh_1412_v1;
 GO
 -- time zone in plus op with months (input months or years, fixed in gh#1418)
 select cast('2000-06-01 00:00:00 +00' as datetimeoffset) + make_interval(1, 0);

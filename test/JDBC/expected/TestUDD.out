@@ -1,12 +1,12 @@
-CREATE TYPE udd_varchar from varchar(15);
-CREATE TYPE udd_nvarchar from nvarchar(15);
-CREATE TYPE udd_int from int;
-CREATE TYPE udd_char from char(25);
-CREATE TYPE udd_nchar from nchar(20) NOT NULL;
-CREATE TYPE udd_datetime from datetime;
-CREATE TYPE udd_numeric from numeric(4,1);
+CREATE TYPE h397f9c_udd_varchar from varchar(15);
+CREATE TYPE h397f9c_udd_nvarchar from nvarchar(15);
+CREATE TYPE h397f9c_udd_int from int;
+CREATE TYPE h397f9c_udd_char from char(25);
+CREATE TYPE h397f9c_udd_nchar from nchar(20) NOT NULL;
+CREATE TYPE h397f9c_udd_datetime from datetime;
+CREATE TYPE h397f9c_udd_numeric from numeric(4,1);
 
-CREATE TABLE udd_dt (a udd_varchar UNIQUE, b udd_nvarchar, c udd_int PRIMARY KEY, d udd_char DEFAULT 'Whoops!', e udd_nchar, f udd_datetime, g udd_numeric CHECK (g >= 103.5))
+CREATE TABLE udd_dt (a h397f9c_udd_varchar UNIQUE, b h397f9c_udd_nvarchar, c h397f9c_udd_int PRIMARY KEY, d h397f9c_udd_char DEFAULT 'Whoops!', e h397f9c_udd_nchar, f h397f9c_udd_datetime, g h397f9c_udd_numeric CHECK (g >= 103.5))
 
 INSERT INTO udd_dt VALUES ('Apple', N'red', 1, 'Delhi', N'Sad😞',  '2000-12-13 12:58:23.123', 123.1);
 ~~ROW COUNT: 1~~
@@ -42,11 +42,11 @@ INSERT INTO udd_dt(a, b, c, e, f, g) VALUES ('Orange', NULL, 3, N'Happy😀',  '
 
 
 #passing a NULL value in column e
-#throws error: domain udd_nchar does not allow null values
+#throws error: domain h397f9c_udd_nchar does not allow null values
 INSERT INTO udd_dt VALUES ('Kiwi', N'purple', 4, 'Kolkata', NULL,  '1907-05-09 11:14:13.749', 874.0);
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: domain udd_nchar does not allow null values)~~
+~~ERROR (Message: domain h397f9c_udd_nchar does not allow null values)~~
 
 
 #passing a value less than 103.5 in column g
@@ -67,7 +67,7 @@ Orange#!#<NULL>#!#3#!#Whoops!                  #!#Happy😀             #!#1900-
 
 DROP TABLE udd_dt;
 
-CREATE TABLE udd_dt (a udd_varchar UNIQUE, b udd_nvarchar, c udd_int PRIMARY KEY, d udd_char DEFAULT 'Whoops!', e udd_nchar, f udd_datetime, g udd_numeric CHECK (g >= 103.5))
+CREATE TABLE udd_dt (a h397f9c_udd_varchar UNIQUE, b h397f9c_udd_nvarchar, c h397f9c_udd_int PRIMARY KEY, d h397f9c_udd_char DEFAULT 'Whoops!', e h397f9c_udd_nchar, f h397f9c_udd_datetime, g h397f9c_udd_numeric CHECK (g >= 103.5))
 
 prepst#!#INSERT INTO udd_dt VALUES (?, ?, ?, ?, ?, ?, ?)#!#varchar|-|a|-|Apple#!#nvarchar|-|b|-|red#!#int|-|c|-|1#!#char|-|d|-|Delhi#!#nchar|-|e|-|Sad😞#!#datetime|-|f|-|2000-12-13 12:58:23.123#!#numeric|-|g|-|123.1|-|4|-|1
 ~~ROW COUNT: 1~~
@@ -98,11 +98,11 @@ prepst#!#exec#!#varchar|-|a|-|Guava#!#nvarchar|-|b|-|yellow#!#int|-|c|-|<NULL>#!
 
 
 #passing a NULL value in column e
-#throws error: domain udd_nchar does not allow null values
+#throws error: domain h397f9c_udd_nchar does not allow null values
 prepst#!#exec#!#varchar|-|a|-|Kiwi#!#nvarchar|-|b|-|purple#!#int|-|c|-|4#!#char|-|d|-|Kolkata#!#nchar|-|e|-|<NULL>#!#datetime|-|f|-|1907-05-09 11:14:13.749#!#numeric|-|g|-|874.0|-|4|-|1
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: domain udd_nchar does not allow null values)~~
+~~ERROR (Message: domain h397f9c_udd_nchar does not allow null values)~~
 
 
 #passing a value less than 103.5 in column g
@@ -128,10 +128,10 @@ Orange#!#<NULL>#!#5#!#Whoops!                  #!#Happy😀             #!#1900-
 
 DROP TABLE udd_dt;
 
-DROP TYPE udd_varchar
-DROP TYPE udd_nvarchar
-DROP TYPE udd_int
-DROP TYPE udd_char
-DROP TYPE udd_nchar
-DROP TYPE udd_datetime
-DROP TYPE udd_numeric
+DROP TYPE h397f9c_udd_varchar
+DROP TYPE h397f9c_udd_nvarchar
+DROP TYPE h397f9c_udd_int
+DROP TYPE h397f9c_udd_char
+DROP TYPE h397f9c_udd_nchar
+DROP TYPE h397f9c_udd_datetime
+DROP TYPE h397f9c_udd_numeric

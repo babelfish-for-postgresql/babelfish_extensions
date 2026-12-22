@@ -1,4 +1,4 @@
-use pivot_test
+use hdca758_pivot_test
 GO
 
 -- 2 column in src table pivot

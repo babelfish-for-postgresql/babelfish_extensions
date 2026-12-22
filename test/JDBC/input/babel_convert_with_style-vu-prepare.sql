@@ -1,12 +1,12 @@
 -- Create a table to test convert function with various inputs and styles for MONEY and SMALLMONEY types
-CREATE TABLE money_style_conversion_test (
+CREATE TABLE h310e6c_money_style_conversion_test (
     id INT IDENTITY(1,1) PRIMARY KEY,
     test_value MONEY,
     style_number SQL_VARIANT,
     description VARCHAR(100)
 );
 
-INSERT INTO money_style_conversion_test (test_value, style_number, description) VALUES
+INSERT INTO h310e6c_money_style_conversion_test (test_value, style_number, description) VALUES
 -- Basic test cases
 (1234.1357, 0, 'Basic decimal - style 0'),
 (1234.1357, 1, 'Basic decimal - style 1'),
@@ -53,14 +53,14 @@ INSERT INTO money_style_conversion_test (test_value, style_number, description) 
 (-$123.45, 1, 'Negative currency symbol value');
 GO
 
-CREATE TABLE smallmoney_style_conversion_test (
+CREATE TABLE h310e6c_smallmoney_style_conversion_test (
     id INT IDENTITY(1,1) PRIMARY KEY,
     test_value SMALLMONEY,
     style_number SQL_VARIANT,
     description VARCHAR(100)
 );
 
-INSERT INTO smallmoney_style_conversion_test (test_value, style_number, description) VALUES
+INSERT INTO h310e6c_smallmoney_style_conversion_test (test_value, style_number, description) VALUES
 -- Basic test cases
 (1234.1357, 0, 'Basic decimal - style 0'),
 (1234.1357, 1, 'Basic decimal - style 1'),
@@ -104,82 +104,82 @@ INSERT INTO smallmoney_style_conversion_test (test_value, style_number, descript
 GO
 
 -- Create views for MONEY tests
-CREATE VIEW money_style_test_v1 AS 
+CREATE VIEW h310e6c_money_style_test_v1 AS 
     SELECT CONVERT(VARCHAR, CAST(1234.1357 AS MONEY)) AS converted_value;
 GO
 
-CREATE VIEW money_style_test_v2 AS 
+CREATE VIEW h310e6c_money_style_test_v2 AS 
     SELECT CONVERT(VARCHAR, CAST(1234.1357 AS MONEY), 0) AS converted_value;
 GO
 
-CREATE VIEW money_style_test_v3 AS 
+CREATE VIEW h310e6c_money_style_test_v3 AS 
     SELECT CONVERT(VARCHAR, CAST(1234.1357 AS MONEY), 1) AS converted_value;
 GO
 
-CREATE VIEW money_style_test_v4 AS 
+CREATE VIEW h310e6c_money_style_test_v4 AS 
     SELECT CONVERT(VARCHAR, CAST(1234.1357 AS MONEY), 2) AS converted_value;
 GO
 
-CREATE VIEW money_style_test_v5 AS 
+CREATE VIEW h310e6c_money_style_test_v5 AS 
     SELECT CONVERT(VARCHAR, CAST(1234.1357 AS MONEY), 126) AS converted_value;
 GO
 
 -- Create views for SMALLMONEY tests
-CREATE VIEW smallmoney_style_test_v1 AS 
+CREATE VIEW h310e6c_smallmoney_style_test_v1 AS 
     SELECT CONVERT(VARCHAR, CAST(1234.1357 AS SMALLMONEY)) AS converted_value;
 GO
 
-CREATE VIEW smallmoney_style_test_v2 AS 
+CREATE VIEW h310e6c_smallmoney_style_test_v2 AS 
     SELECT CONVERT(VARCHAR, CAST(1234.1357 AS SMALLMONEY), 0) AS converted_value;
 GO
 
-CREATE VIEW smallmoney_style_test_v3 AS 
+CREATE VIEW h310e6c_smallmoney_style_test_v3 AS 
     SELECT CONVERT(VARCHAR, CAST(1234.1357 AS SMALLMONEY), 1) AS converted_value;
 GO
 
-CREATE VIEW smallmoney_style_test_v4 AS 
+CREATE VIEW h310e6c_smallmoney_style_test_v4 AS 
     SELECT CONVERT(VARCHAR, CAST(1234.1357 AS SMALLMONEY), 2) AS converted_value;
 GO
 
-CREATE VIEW smallmoney_style_test_v5 AS 
+CREATE VIEW h310e6c_smallmoney_style_test_v5 AS 
     SELECT CONVERT(VARCHAR, CAST(1234.1357 AS SMALLMONEY), 126) AS converted_value;
 GO
 
 -- Create procedures for MONEY tests
-CREATE PROCEDURE money_style_test_p1 AS SELECT CONVERT(VARCHAR, CAST(1234.1357 AS MONEY));
+CREATE PROCEDURE h310e6c_money_style_test_p1 AS SELECT CONVERT(VARCHAR, CAST(1234.1357 AS MONEY));
 GO
 
-CREATE PROCEDURE money_style_test_p2 AS SELECT CONVERT(VARCHAR, CAST(1234.1357 AS MONEY), -1);
+CREATE PROCEDURE h310e6c_money_style_test_p2 AS SELECT CONVERT(VARCHAR, CAST(1234.1357 AS MONEY), -1);
 GO
 
-CREATE PROCEDURE money_style_test_p3 AS SELECT CONVERT(VARCHAR, CAST(1234.1357 AS MONEY), -126);
+CREATE PROCEDURE h310e6c_money_style_test_p3 AS SELECT CONVERT(VARCHAR, CAST(1234.1357 AS MONEY), -126);
 GO
 
-CREATE PROCEDURE money_style_test_p4 AS SELECT CONVERT(VARCHAR, CAST(1234.1357 AS MONEY), 1.8);
+CREATE PROCEDURE h310e6c_money_style_test_p4 AS SELECT CONVERT(VARCHAR, CAST(1234.1357 AS MONEY), 1.8);
 GO
 
-CREATE PROCEDURE money_style_test_p5 AS SELECT CONVERT(VARCHAR, CAST($23.12 AS MONEY), 16);
+CREATE PROCEDURE h310e6c_money_style_test_p5 AS SELECT CONVERT(VARCHAR, CAST($23.12 AS MONEY), 16);
 GO
 
 -- Create procedures for SMALLMONEY tests
-CREATE PROCEDURE smallmoney_style_test_p1 AS SELECT CONVERT(VARCHAR, CAST(1234.1357 AS SMALLMONEY), -2);
+CREATE PROCEDURE h310e6c_smallmoney_style_test_p1 AS SELECT CONVERT(VARCHAR, CAST(1234.1357 AS SMALLMONEY), -2);
 GO
 
-CREATE PROCEDURE smallmoney_style_test_p2 AS SELECT CONVERT(VARCHAR, CAST(-1234.1357 AS SMALLMONEY), -126);
+CREATE PROCEDURE h310e6c_smallmoney_style_test_p2 AS SELECT CONVERT(VARCHAR, CAST(-1234.1357 AS SMALLMONEY), -126);
 GO
 
-CREATE PROCEDURE smallmoney_style_test_p3 AS SELECT CONVERT(VARCHAR, CAST(214748.3647 AS SMALLMONEY), -1);
+CREATE PROCEDURE h310e6c_smallmoney_style_test_p3 AS SELECT CONVERT(VARCHAR, CAST(214748.3647 AS SMALLMONEY), -1);
 GO
 
-CREATE PROCEDURE smallmoney_style_test_p4 AS SELECT CONVERT(VARCHAR, CAST(-214748.3648 AS SMALLMONEY), -1.8);
+CREATE PROCEDURE h310e6c_smallmoney_style_test_p4 AS SELECT CONVERT(VARCHAR, CAST(-214748.3648 AS SMALLMONEY), -1.8);
 GO
 
-CREATE PROCEDURE smallmoney_style_test_p5 AS SELECT CONVERT(VARCHAR, CAST(0.00 AS SMALLMONEY));
+CREATE PROCEDURE h310e6c_smallmoney_style_test_p5 AS SELECT CONVERT(VARCHAR, CAST(0.00 AS SMALLMONEY));
 GO
 
 --datetime to string conversion with style
 
-CREATE TABLE datetime_style_conversion_test (
+CREATE TABLE h310e6c_datetime_style_conversion_test (
     id INT IDENTITY(1,1) PRIMARY KEY,
     test_value DATETIME,
     style_number SQL_VARIANT,
@@ -188,7 +188,7 @@ CREATE TABLE datetime_style_conversion_test (
 GO
 
 -- Insert test cases for DATETIME
-INSERT INTO datetime_style_conversion_test (test_value, style_number, description) VALUES
+INSERT INTO h310e6c_datetime_style_conversion_test (test_value, style_number, description) VALUES
 -- Default style
 (CAST('2023-09-25 14:30:45.123' AS DATETIME), NULL, 'Default style (NULL)'),
 
@@ -229,7 +229,7 @@ INSERT INTO datetime_style_conversion_test (test_value, style_number, descriptio
 GO
 
 --date to string conversion with style
-CREATE TABLE date_style_conversion_test (
+CREATE TABLE h310e6c_date_style_conversion_test (
     id INT IDENTITY(1,1) PRIMARY KEY,
     test_value DATE,
     style_number SQL_VARIANT,
@@ -238,7 +238,7 @@ CREATE TABLE date_style_conversion_test (
 GO
 
 -- Insert test cases for DATE
-INSERT INTO date_style_conversion_test (test_value, style_number, description) VALUES
+INSERT INTO h310e6c_date_style_conversion_test (test_value, style_number, description) VALUES
 -- Default style
 (CAST('2023-09-25' AS DATE), NULL, 'Default style (NULL)'),
 
@@ -268,7 +268,7 @@ INSERT INTO date_style_conversion_test (test_value, style_number, description) V
 GO
 
 --time to string conversion with style
-CREATE TABLE time_style_conversion_test (
+CREATE TABLE h310e6c_time_style_conversion_test (
     id INT IDENTITY(1,1) PRIMARY KEY,
     test_value TIME,
     style_number SQL_VARIANT,
@@ -276,7 +276,7 @@ CREATE TABLE time_style_conversion_test (
 );
 GO
 
-INSERT INTO time_style_conversion_test (test_value, style_number, description) VALUES
+INSERT INTO h310e6c_time_style_conversion_test (test_value, style_number, description) VALUES
 -- Default style
 ('14:30:45.1234567', NULL, 'Default style (NULL)'),
 
@@ -295,42 +295,42 @@ INSERT INTO time_style_conversion_test (test_value, style_number, description) V
 GO
 
 -- Create views for DATETIME tests
-CREATE VIEW datetime_style_test_v1 AS 
+CREATE VIEW h310e6c_datetime_style_test_v1 AS 
     SELECT CONVERT(VARCHAR, CAST('2023-09-25 14:30:45.123' AS DATETIME)) AS default_style,
            CONVERT(VARCHAR, CAST('2023-09-25 14:30:45.123' AS DATETIME), 0) AS style_0,
            CONVERT(VARCHAR, CAST('2023-09-25 14:30:45.123' AS DATETIME), 1) AS style_1;
 GO
 
-CREATE VIEW datetime_style_test_v2 AS 
+CREATE VIEW h310e6c_datetime_style_test_v2 AS 
     SELECT CONVERT(VARCHAR, CAST('2023-09-25 14:30:45.123' AS DATETIME), 20) AS style_20,
            CONVERT(VARCHAR, CAST('2023-09-25 14:30:45.123' AS DATETIME), 21) AS style_21,
            CONVERT(VARCHAR, CAST('2023-09-25 14:30:45.123' AS DATETIME), 22) AS style_22;
 GO
 
-CREATE VIEW datetime_style_test_v3 AS 
+CREATE VIEW h310e6c_datetime_style_test_v3 AS 
     SELECT CONVERT(VARCHAR, CAST('9999-12-31 23:59:59.997' AS DATETIME), 0) AS max_datetime,
            CONVERT(VARCHAR, CAST('1753-01-01 00:00:00.000' AS DATETIME), 0) AS min_datetime;
 GO
 
 -- Create views for DATE tests
-CREATE VIEW date_style_test_v1 AS 
+CREATE VIEW h310e6c_date_style_test_v1 AS 
     SELECT CONVERT(VARCHAR, CAST('2023-09-25' AS DATE)) AS default_style,
            CONVERT(VARCHAR, CAST('2023-09-25' AS DATE), 0) AS style_0,
            CONVERT(VARCHAR, CAST('2023-09-25' AS DATE), 1) AS style_1;
 GO
 
-CREATE VIEW date_style_test_v2 AS 
+CREATE VIEW h310e6c_date_style_test_v2 AS 
     SELECT CONVERT(VARCHAR, CAST('2023-09-25' AS DATE), 23) AS style_23,
            CONVERT(VARCHAR, CAST('2024-02-29' AS DATE), 23) AS leap_year;
 GO
 
 -- Create views for TIME tests
-CREATE VIEW time_style_test_v1 AS 
+CREATE VIEW h310e6c_time_style_test_v1 AS 
     SELECT CONVERT(VARCHAR, CAST('14:30:45.123451' AS TIME(6)), 8) AS style_8;
 GO
 
 -- For DATETIME
-CREATE PROCEDURE datetime_style_test_p1
+CREATE PROCEDURE h310e6c_datetime_style_test_p1
     @input DATETIME,
     @style INT = NULL
 AS
@@ -356,7 +356,7 @@ END;
 GO
 
 -- For DATE
-CREATE PROCEDURE date_style_test_p1
+CREATE PROCEDURE h310e6c_date_style_test_p1
     @input DATE,
     @style INT = NULL
 AS
@@ -384,7 +384,7 @@ END;
 GO
 
 -- For TIME
-CREATE PROCEDURE time_style_test_p1
+CREATE PROCEDURE h310e6c_time_style_test_p1
     @input TIME,
     @style INT = NULL
 AS
@@ -414,14 +414,14 @@ GO
 -- dependent tests
 
 -- Create User-Defined Types
-CREATE TYPE MoneyRange AS TABLE (
+CREATE TYPE h310e6c_MoneyRange AS TABLE (
     min_value MONEY,
     max_value MONEY,
     style INT
 );
 GO
 
-CREATE TYPE DateTimeRange AS TABLE (
+CREATE TYPE h310e6c_DateTimeRange AS TABLE (
     start_date DATETIME,
     end_date DATETIME,
     style INT
@@ -429,7 +429,7 @@ CREATE TYPE DateTimeRange AS TABLE (
 GO
 
 -- Create base tables for views
-CREATE TABLE money_smallmoney_table (
+CREATE TABLE h310e6c_money_smallmoney_table (
     id INT PRIMARY KEY,
     money_val MONEY,
     smallmoney_val SMALLMONEY,
@@ -437,13 +437,13 @@ CREATE TABLE money_smallmoney_table (
 );
 GO
 
-INSERT INTO money_smallmoney_table (id, money_val, smallmoney_val, description) VALUES
+INSERT INTO h310e6c_money_smallmoney_table (id, money_val, smallmoney_val, description) VALUES
 (1, 1234.56, 123.45, 'Test case 1'),
 (2, -5678.90, -234.56, 'Test case 2'),
 (3, 0.00, 0.00, 'Zero values');
 GO
 
-CREATE TABLE datetime_date_time_data (
+CREATE TABLE h310e6c_datetime_date_time_data (
     id INT PRIMARY KEY,
     date_val DATE,
     datetime_val DATETIME,
@@ -452,13 +452,13 @@ CREATE TABLE datetime_date_time_data (
 );
 GO
 
-INSERT INTO datetime_date_time_data (id, date_val, datetime_val, time_val, description) VALUES
+INSERT INTO h310e6c_datetime_date_time_data (id, date_val, datetime_val, time_val, description) VALUES
 (1, '2023-12-25', '2023-12-25 12:34:56.789', '12:34:56.789', 'Christmas'),
 (2, '2024-02-29', '2024-02-29 23:59:59.997', '23:59:59.997', 'Leap Year');
 GO
 
 -- Create views with conversion dependencies
-CREATE VIEW money_smallmoney_conversions AS
+CREATE VIEW h310e6c_money_smallmoney_conversions AS
 SELECT 
     id,
     money_val,
@@ -473,10 +473,10 @@ SELECT
     TRY_CONVERT(VARCHAR(30), smallmoney_val) AS smallmoney_try_convert_default,
     CONVERT(VARCHAR(30), smallmoney_val, 0) AS smallmoney_convert_style0,
     TRY_CONVERT(VARCHAR(30), smallmoney_val, 0) AS smallmoney_try_convert_style0
-FROM money_smallmoney_table;
+FROM h310e6c_money_smallmoney_table;
 GO
 
-CREATE VIEW datetime_date_time_conversions AS
+CREATE VIEW h310e6c_datetime_date_time_conversions AS
 SELECT 
     id,
     date_val,
@@ -494,11 +494,11 @@ SELECT
     TRY_CONVERT(VARCHAR(30), time_val) AS time_try_convert_default,
     CONVERT(VARCHAR(30), time_val, 8) AS time_convert_style8,
     TRY_CONVERT(VARCHAR(30), time_val, 8) AS time_try_convert_style8
-FROM datetime_date_time_data;
+FROM h310e6c_datetime_date_time_data;
 GO
 
 -- Test negative decimal style parameters
-CREATE TABLE negative_decimal_style_test (
+CREATE TABLE h310e6c_negative_decimal_style_test (
     id INT IDENTITY(1,1) PRIMARY KEY,
     test_value MONEY,
     style_number DECIMAL(5,2),
@@ -506,7 +506,7 @@ CREATE TABLE negative_decimal_style_test (
 );
 GO
 
-INSERT INTO negative_decimal_style_test (test_value, style_number, description) VALUES
+INSERT INTO h310e6c_negative_decimal_style_test (test_value, style_number, description) VALUES
 (CAST(1234.56 AS MONEY), -1.5, 'Negative decimal style -1.5'),
 (CAST(1234.56 AS MONEY), -2.8, 'Negative decimal style -2.8'),
 (CAST(1234.56 AS MONEY), 1.8, 'Positive decimal style 1.8'),
@@ -514,7 +514,7 @@ INSERT INTO negative_decimal_style_test (test_value, style_number, description) 
 GO
 
 -- Test edge style values below -126 and beyond 126
-CREATE TABLE edge_style_test (
+CREATE TABLE h310e6c_edge_style_test (
     id INT IDENTITY(1,1) PRIMARY KEY,
     test_value MONEY,
     style_number INT,
@@ -522,7 +522,7 @@ CREATE TABLE edge_style_test (
 );
 GO
 
-INSERT INTO edge_style_test (test_value, style_number, description) VALUES
+INSERT INTO h310e6c_edge_style_test (test_value, style_number, description) VALUES
 (CAST(1234.56 AS MONEY), -127, 'Style below -126: -127'),
 (CAST(1234.56 AS MONEY), -200, 'Very negative style: -200'),
 (CAST(1234.56 AS MONEY), -32768, 'Min INT style'),
@@ -533,7 +533,7 @@ INSERT INTO edge_style_test (test_value, style_number, description) VALUES
 GO
 
 -- Test combining money/smallmoney + datetime/date/time conversions in same query
-CREATE TABLE combined_conversion_test (
+CREATE TABLE h310e6c_combined_conversion_test (
     id INT IDENTITY(1,1) PRIMARY KEY,
     money_val MONEY,
     smallmoney_val SMALLMONEY,
@@ -544,14 +544,14 @@ CREATE TABLE combined_conversion_test (
 );
 GO
 
-INSERT INTO combined_conversion_test (money_val, smallmoney_val, datetime_val, date_val, time_val, description) VALUES
+INSERT INTO h310e6c_combined_conversion_test (money_val, smallmoney_val, datetime_val, date_val, time_val, description) VALUES
 (CAST(1234.56 AS MONEY), CAST(123.45 AS SMALLMONEY), CAST('2023-12-25 14:30:45.123' AS DATETIME), CAST('2023-12-25' AS DATE), CAST('14:30:45.123' AS TIME), 'Combined test 1'),
 (CAST(-5678.90 AS MONEY), CAST(-234.56 AS SMALLMONEY), CAST('2024-02-29 23:59:59.997' AS DATETIME), CAST('2024-02-29' AS DATE), CAST('23:59:59.997' AS TIME), 'Combined test 2'),
 (CAST(0.00 AS MONEY), CAST(0.00 AS SMALLMONEY), CAST('1753-01-01 00:00:00.000' AS DATETIME), CAST('0001-01-01' AS DATE), CAST('00:00:00.000' AS TIME), 'Combined test 3');
 GO
 
 -- Test NULL style and style overflow/underflow with different datatypes
-CREATE TABLE null_overflow_test (
+CREATE TABLE h310e6c_null_overflow_test (
     id INT IDENTITY(1,1) PRIMARY KEY,
     money_val MONEY,
     smallmoney_val SMALLMONEY,
@@ -563,14 +563,14 @@ CREATE TABLE null_overflow_test (
 );
 GO
 
-INSERT INTO null_overflow_test (money_val, smallmoney_val, datetime_val, date_val, time_val, style_number, description) VALUES
+INSERT INTO h310e6c_null_overflow_test (money_val, smallmoney_val, datetime_val, date_val, time_val, style_number, description) VALUES
 (CAST(1234.56 AS MONEY), CAST(123.45 AS SMALLMONEY), CAST('2023-12-25 14:30:45.123' AS DATETIME), CAST('2023-12-25' AS DATE), CAST('14:30:45.123' AS TIME), NULL, 'NULL style test'),
 (CAST(1234.56 AS MONEY), CAST(123.45 AS SMALLMONEY), CAST('2023-12-25 14:30:45.123' AS DATETIME), CAST('2023-12-25' AS DATE), CAST('14:30:45.123' AS TIME), 999999999, 'Overflow style test'),
 (CAST(1234.56 AS MONEY), CAST(123.45 AS SMALLMONEY), CAST('2023-12-25 14:30:45.123' AS DATETIME), CAST('2023-12-25' AS DATE), CAST('14:30:45.123' AS TIME), -999999999, 'Underflow style test');
 GO
 
 -- Test convert to char/nchar/nvarchar
-CREATE TABLE char_conversion_test (
+CREATE TABLE h310e6c_char_conversion_test (
     id INT IDENTITY(1,1) PRIMARY KEY,
     money_val MONEY,
     datetime_val DATETIME,
@@ -578,14 +578,14 @@ CREATE TABLE char_conversion_test (
 );
 GO
 
-INSERT INTO char_conversion_test (money_val, datetime_val, description) VALUES
+INSERT INTO h310e6c_char_conversion_test (money_val, datetime_val, description) VALUES
 (CAST(1234.56 AS MONEY), CAST('2023-12-25 14:30:45.123' AS DATETIME), 'Char conversion test 1'),
 (CAST(-5678.90 AS MONEY), CAST('2024-02-29 23:59:59.997' AS DATETIME), 'Char conversion test 2'),
 (CAST(0.00 AS MONEY), CAST('1753-01-01 00:00:00.000' AS DATETIME), 'Char conversion test 3');
 GO
 
 -- Create view for string conversions
-CREATE VIEW string_conversions AS
+CREATE VIEW h310e6c_string_conversions AS
 SELECT 
     id,
     money_val,
@@ -607,12 +607,12 @@ SELECT
     TRY_CONVERT(VARCHAR(30), 'Test String', 0) AS try_convert_style0,
     CONVERT(VARCHAR(30), 'Invalid Date', 101) AS convert_style101,
     TRY_CONVERT(VARCHAR(30), 'Invalid Date', 101) AS try_convert_style101
-FROM char_conversion_test;
+FROM h310e6c_char_conversion_test;
 GO
 
 -- Create procedures for UDT testing
-CREATE PROCEDURE convert_money_range
-    @money_ranges MoneyRange READONLY
+CREATE PROCEDURE h310e6c_convert_money_range
+    @money_ranges h310e6c_MoneyRange READONLY
 AS
 BEGIN
     SELECT 
@@ -627,8 +627,8 @@ BEGIN
 END;
 GO
 
-CREATE PROCEDURE convert_datetime_range
-    @datetime_ranges DateTimeRange READONLY
+CREATE PROCEDURE h310e6c_convert_datetime_range
+    @datetime_ranges h310e6c_DateTimeRange READONLY
 AS
 BEGIN
     SELECT 
@@ -643,7 +643,7 @@ BEGIN
 END;
 GO
 
-CREATE PROCEDURE test_convert_with_style_all_types
+CREATE PROCEDURE h310e6c_test_convert_with_style_all_types
     @money_val MONEY,
     @smallmoney_val SMALLMONEY,
     @date_val DATE,
@@ -696,12 +696,12 @@ BEGIN
         time_val,
         CONVERT(VARCHAR(30), time_val) AS time_convert_default,
         TRY_CONVERT(VARCHAR(30), time_val) AS time_try_convert_default
-    FROM datetime_date_time_data;
+    FROM h310e6c_datetime_date_time_data;
 END;
 GO
 
 
-CREATE PROCEDURE test_all_conversions
+CREATE PROCEDURE h310e6c_test_all_conversions
     @money_val MONEY,
     @smallmoney_val SMALLMONEY,
     @date_val DATE,

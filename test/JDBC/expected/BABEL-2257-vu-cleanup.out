@@ -10,7 +10,7 @@ GO
 drop table babel_2257_vu_prepare_t2;
 GO
 
-drop procedure babel_2257_vu_prepare_error_mapping.ErrorHandling1;
+drop procedure babel_2257_vu_prepare_error_mapping.h516fe0_ErrorHandling1;
 GO
 
 drop schema babel_2257_vu_prepare_error_mapping;

@@ -1,17 +1,17 @@
 -- psql
 select rolname, orig_loginname, type, default_database_name, default_language_name from sys.babelfish_authid_login_ext
-where rolname in ('passworduser','aduser@AD','aduserdb@AD','aduserdbenglish@AD','userpassword','duplicate@BABEL','duplicatedefaultdb@BABEL',
+where rolname in ('h8d8575_passworduser','aduser@AD','aduserdb@AD','aduserdbenglish@AD','h8d8575_userpassword','duplicate@BABEL','duplicatedefaultdb@BABEL',
 'كلب@BABEL','өглөө@BABEL','ελπίδα@BABEL','爱@BABEL') order by rolname;
 GO
 ~~START~~
 name#!#"sys"."varchar"#!#bpchar#!#"sys"."varchar"#!#"sys"."varchar"
 aduser@AD#!#ad\Aduser#!#U#!#master#!#English
-aduserdb@AD#!#ad\Aduserdb#!#U#!#ad_db#!#English
-aduserdbenglish@AD#!#ad\AduserdbEnglish#!#U#!#ad_db#!#English
+aduserdb@AD#!#ad\Aduserdb#!#U#!#h8d8575_ad_db#!#English
+aduserdbenglish@AD#!#ad\AduserdbEnglish#!#U#!#h8d8575_ad_db#!#English
 duplicate@BABEL#!#babel\duplicate#!#U#!#master#!#English
 duplicatedefaultdb@BABEL#!#babel\duplicatedefaultdb#!#U#!#master#!#English
-passworduser#!#PassWordUser#!#S#!#master#!#English
-userpassword#!#usErpassWord#!#S#!#master#!#English
+h8d8575_passworduser#!#h8d8575_PassWordUser#!#S#!#master#!#English
+h8d8575_userpassword#!#h8d8575_usErpassWord#!#S#!#master#!#English
 ελπίδα@BABEL#!#babel\ελπίδα#!#U#!#master#!#English
 өглөө@BABEL#!#babel\өглөө#!#U#!#master#!#English
 كلب@BABEL#!#babel\كلب#!#U#!#master#!#English
@@ -21,16 +21,16 @@ userpassword#!#usErpassWord#!#S#!#master#!#English
 
 -- tsql
 select rolname, orig_loginname, default_database_name, default_language_name from sys.babelfish_authid_login_ext
-where orig_loginname in ('PassWordUser','ad\Aduser','ad\AduserdbEnglish','usErpassWord','babel\duplicate','babel\duplicatedefaultdb') order by rolname;
+where orig_loginname in ('h8d8575_PassWordUser','ad\Aduser','ad\AduserdbEnglish','h8d8575_usErpassWord','babel\duplicate','babel\duplicatedefaultdb') order by rolname;
 GO
 ~~START~~
 varchar#!#nvarchar#!#nvarchar#!#nvarchar
 aduser@AD#!#ad\Aduser#!#master#!#English
-aduserdbenglish@AD#!#ad\AduserdbEnglish#!#ad_db#!#English
+aduserdbenglish@AD#!#ad\AduserdbEnglish#!#h8d8575_ad_db#!#English
 duplicate@BABEL#!#babel\duplicate#!#master#!#English
 duplicatedefaultdb@BABEL#!#babel\duplicatedefaultdb#!#master#!#English
-passworduser#!#PassWordUser#!#master#!#English
-userpassword#!#usErpassWord#!#master#!#English
+h8d8575_passworduser#!#h8d8575_PassWordUser#!#master#!#English
+h8d8575_userpassword#!#h8d8575_usErpassWord#!#master#!#English
 ~~END~~
 
 
@@ -73,7 +73,7 @@ int
 0
 ~~END~~
 
-select count(*) from sys.server_principals where name = 'passworduser';
+select count(*) from sys.server_principals where name = 'h8d8575_passworduser';
 GO
 ~~START~~
 int
@@ -101,7 +101,7 @@ int
 1
 ~~END~~
 
-select count(*) from sys.server_principals where name = 'userpassword';
+select count(*) from sys.server_principals where name = 'h8d8575_userpassword';
 GO
 ~~START~~
 int
@@ -131,7 +131,7 @@ int8
 0
 ~~END~~
 
-select count(*) from pg_roles where rolname = 'passworduser';
+select count(*) from pg_roles where rolname = 'h8d8575_passworduser';
 GO
 ~~START~~
 int8
@@ -159,7 +159,7 @@ int8
 1
 ~~END~~
 
-select count(*) from pg_roles where rolname = 'userpassword';
+select count(*) from pg_roles where rolname = 'h8d8575_userpassword';
 GO
 ~~START~~
 int8

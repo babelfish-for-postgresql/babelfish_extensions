@@ -920,7 +920,7 @@ GO
 ~~ERROR (Message: invalid input syntax for type datetime2: "2011-08-15 14:30.00 -8:00")~~
 
 
-exec babel_4328_datetime2_p1
+exec h42df84_babel_4328_datetime2_p1
 go
 ~~START~~
 datetime
@@ -928,7 +928,7 @@ datetime
 ~~END~~
 
 
-select babel_4328_datetime2_f1()
+select h42df84_babel_4328_datetime2_f1()
 go
 ~~START~~
 datetime
@@ -936,7 +936,7 @@ datetime
 ~~END~~
 
 
-select * from babel_4328_datetime2_v2
+select * from h42df84_babel_4328_datetime2_v2
 go
 ~~START~~
 datetime
@@ -944,7 +944,7 @@ datetime
 ~~END~~
 
 
-exec babel_4328_datetime2_p2
+exec h42df84_babel_4328_datetime2_p2
 go
 ~~START~~
 datetime
@@ -952,7 +952,7 @@ datetime
 ~~END~~
 
 
-select babel_4328_datetime2_f2()
+select h42df84_babel_4328_datetime2_f2()
 go
 ~~START~~
 datetime
@@ -960,7 +960,7 @@ datetime
 ~~END~~
 
 
-select * from babel_4328_datetime2_v3
+select * from h42df84_babel_4328_datetime2_v3
 go
 ~~START~~
 datetime
@@ -968,7 +968,7 @@ datetime
 ~~END~~
 
 
-exec babel_4328_datetime2_p3
+exec h42df84_babel_4328_datetime2_p3
 go
 ~~START~~
 datetime
@@ -976,7 +976,7 @@ datetime
 ~~END~~
 
 
-select babel_4328_datetime2_f3()
+select h42df84_babel_4328_datetime2_f3()
 go
 ~~START~~
 datetime
@@ -984,7 +984,7 @@ datetime
 ~~END~~
 
 
-exec babel_4328_datetime2_p4
+exec h42df84_babel_4328_datetime2_p4
 go
 ~~START~~
 datetime
@@ -992,7 +992,7 @@ datetime
 ~~END~~
 
 
-select babel_4328_datetime2_f4()
+select h42df84_babel_4328_datetime2_f4()
 go
 ~~START~~
 datetime
@@ -1000,7 +1000,7 @@ datetime
 ~~END~~
 
 
-select * from babel_4328_datetime2_v5
+select * from h42df84_babel_4328_datetime2_v5
 go
 ~~START~~
 datetime
@@ -1008,7 +1008,7 @@ datetime
 ~~END~~
 
 
-exec babel_4328_datetime2_p5
+exec h42df84_babel_4328_datetime2_p5
 go
 ~~START~~
 datetime
@@ -1016,7 +1016,7 @@ datetime
 ~~END~~
 
 
-select babel_4328_datetime2_f5()
+select h42df84_babel_4328_datetime2_f5()
 go
 ~~START~~
 datetime
@@ -1024,7 +1024,7 @@ datetime
 ~~END~~
 
 
-select * from babel_4328_datetime2_v6
+select * from h42df84_babel_4328_datetime2_v6
 go
 ~~START~~
 datetime
@@ -1032,7 +1032,7 @@ datetime
 ~~END~~
 
 
-exec babel_4328_datetime2_p6
+exec h42df84_babel_4328_datetime2_p6
 go
 ~~START~~
 datetime
@@ -1040,7 +1040,7 @@ datetime
 ~~END~~
 
 
-select babel_4328_datetime2_f6()
+select h42df84_babel_4328_datetime2_f6()
 go
 ~~START~~
 datetime

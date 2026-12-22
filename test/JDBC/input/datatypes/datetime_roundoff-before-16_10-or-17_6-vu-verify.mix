@@ -25,7 +25,7 @@ SELECT
         WHEN test_name = 'basic_008' AND CAST(dt_value AS VARCHAR(30)) LIKE '%.007' THEN 'PASS'
         WHEN test_name = 'basic_009' AND CAST(dt_value AS VARCHAR(30)) LIKE '%.010' THEN 'PASS'
     END as test_result
-FROM datetime_storage_test 
+FROM hd991f9_datetime_storage_test 
 WHERE test_name LIKE 'basic_%'
 ORDER BY test_name;
 GO
@@ -45,7 +45,7 @@ SELECT
         WHEN test_name = 'edge_day_rollover' AND DATEPART(day, dt_value) = 1 AND DATEPART(hour, dt_value) = 0 THEN 'PASS'
         ELSE 'NEEDS_REVIEW'
     END as test_result
-FROM datetime_storage_test 
+FROM hd991f9_datetime_storage_test 
 WHERE test_name LIKE 'edge_%'
 ORDER BY test_name;
 GO
@@ -55,7 +55,7 @@ SELECT 'Test 3: New insertions with rounding' as test_case;
 GO
 
 -- Insert new values to test current rounding behavior
-INSERT INTO datetime_storage_test (test_name, dt_value, description) VALUES
+INSERT INTO hd991f9_datetime_storage_test (test_name, dt_value, description) VALUES
 ('new_466', '2024-03-12 12:00:34.466', 'Should round to .467'),
 ('new_149', '2024-03-12 12:00:34.149', 'Should round to .150'),
 ('new_555', '2024-03-12 12:00:34.555', 'Should round to .557');
@@ -66,7 +66,7 @@ SELECT
     dt_value,
     CAST(dt_value AS VARCHAR(30)) as stored_string,
     description
-FROM datetime_storage_test 
+FROM hd991f9_datetime_storage_test 
 WHERE test_name LIKE 'new_%'
 ORDER BY test_name;
 GO
@@ -84,7 +84,7 @@ SELECT
         WHEN COUNT(*) > COUNT(DISTINCT event_time) THEN 'VALUES_NOW_EQUAL'
         ELSE 'VALUES_STILL_DISTINCT'
     END as comparison_result
-FROM datetime_comparison_test;
+FROM hd991f9_datetime_comparison_test;
 GO
 
 -- Show the actual values
@@ -93,7 +93,7 @@ SELECT
     event_time,
     CAST(event_time AS VARCHAR(30)) as time_string,
     event_type
-FROM datetime_comparison_test
+FROM hd991f9_datetime_comparison_test
 ORDER BY event_time, id;
 GO
 
@@ -107,7 +107,7 @@ SELECT
     COUNT(*) as record_count,
     SUM(amount) as total_amount,
     AVG(amount) as avg_amount
-FROM datetime_aggregation_test
+FROM hd991f9_datetime_aggregation_test
 GROUP BY process_time
 ORDER BY process_time;
 GO
@@ -117,7 +117,7 @@ SELECT 'Test 6: Index behavior verification' as test_case;
 GO
 
 -- psql
-ANALYZE master_dbo.datetime_index_test;
+ANALYZE master_dbo.hd991f9_datetime_index_test;
 GO
 
 -- tsql
@@ -137,7 +137,7 @@ GO
 
 -- Test range queries that might be affected by rounding
 SELECT COUNT(*) as records_in_range
-FROM datetime_index_test
+FROM hd991f9_datetime_index_test
 WHERE created_at BETWEEN '2024-01-15 10:30:45.001' AND '2024-01-15 10:30:45.003';
 GO
 
@@ -145,7 +145,7 @@ SELECT
     created_at,
     CAST(created_at AS VARCHAR(30)) as time_string,
     data
-FROM datetime_index_test
+FROM hd991f9_datetime_index_test
 WHERE created_at = '2024-01-15 10:30:45.002';
 GO
 
@@ -167,9 +167,9 @@ GO
 SELECT 'Test 7: Stored procedure behavior verification' as test_case;
 GO
 
-EXEC test_datetime_parameter '2024-03-12 12:00:34.466';
+EXEC hd991f9_test_datetime_parameter '2024-03-12 12:00:34.466';
 GO
-EXEC test_datetime_parameter '2024-03-12 12:00:34.149';
+EXEC hd991f9_test_datetime_parameter '2024-03-12 12:00:34.149';
 GO
 
 -- Test Case 8: Function behavior
@@ -178,22 +178,22 @@ GO
 
 SELECT 
     'Function test' as test_type,
-    dbo.get_rounded_datetime('2024-03-12 12:00:34.466') as function_result,
-    CAST(dbo.get_rounded_datetime('2024-03-12 12:00:34.466') AS VARCHAR(30)) as result_string;
+    dbo.hd991f9_get_rounded_datetime('2024-03-12 12:00:34.466') as function_result,
+    CAST(dbo.hd991f9_get_rounded_datetime('2024-03-12 12:00:34.466') AS VARCHAR(30)) as result_string;
 GO
 
 -- Test Case 9: View behavior
 SELECT 'Test 9: View behavior verification' as test_case;
 GO
 
-SELECT COUNT(*) as view_record_count FROM datetime_view;
+SELECT COUNT(*) as view_record_count FROM hd991f9_datetime_view;
 GO
 
 SELECT TOP 5 
     id,
     dt_value,
     dt_string
-FROM datetime_view
+FROM hd991f9_datetime_view
 ORDER BY id;
 GO
 
@@ -202,7 +202,7 @@ SELECT 'Test 10: Trigger behavior verification' as test_case;
 GO
 
 -- Insert a record to trigger the audit
-INSERT INTO datetime_storage_test (test_name, dt_value, description) 
+INSERT INTO hd991f9_datetime_storage_test (test_name, dt_value, description) 
 VALUES ('trigger_test', '2024-03-12 12:00:34.999', 'Testing trigger behavior');
 GO
 
@@ -214,14 +214,14 @@ GO
 SELECT 
     'Date equality' as test_type,
     COUNT(*) as matching_records
-FROM datetime_storage_test 
+FROM hd991f9_datetime_storage_test 
 WHERE dt_value = '2024-01-15 10:30:45.003';
 GO
 
 SELECT 
     'Date range' as test_type,
     COUNT(*) as records_in_range
-FROM datetime_storage_test 
+FROM hd991f9_datetime_storage_test 
 WHERE dt_value BETWEEN '2024-01-15 10:30:45.000' AND '2024-01-15 10:30:45.010';
 GO
 
@@ -260,41 +260,41 @@ GO
 SELECT 
     'Total test records' as metric,
     COUNT(*) as value
-FROM datetime_storage_test;
+FROM hd991f9_datetime_storage_test;
 GO
 
 SELECT 
     'Records with .000 precision' as metric,
     COUNT(*) as value
-FROM datetime_storage_test
+FROM hd991f9_datetime_storage_test
 WHERE CAST(dt_value AS VARCHAR(30)) LIKE '%.000';
 GO
 
 SELECT 
     'Records with .003 precision' as metric,
     COUNT(*) as value
-FROM datetime_storage_test
+FROM hd991f9_datetime_storage_test
 WHERE CAST(dt_value AS VARCHAR(30)) LIKE '%.003';
 GO
 
 SELECT 
     'Records with .007 precision' as metric,
     COUNT(*) as value
-FROM datetime_storage_test
+FROM hd991f9_datetime_storage_test
 WHERE CAST(dt_value AS VARCHAR(30)) LIKE '%.007';
 GO
 
 -- BASIC UPGRADE TESTING
-select date_time1, date_time2 from datetime_test where date_time1 = '2014-03-12 12:00:34.467'
+select date_time1, date_time2 from hd991f9_datetime_test where date_time1 = '2014-03-12 12:00:34.467'
 GO
 
-select date_time1, date_time2 from datetime_test where date_time1 = '2014-03-12 12:00:34.466'
+select date_time1, date_time2 from hd991f9_datetime_test where date_time1 = '2014-03-12 12:00:34.466'
 GO
 
-select date_time1, date_time2 from datetime_test where date_time1 <= '2014-03-12 12:00:34.467'
+select date_time1, date_time2 from hd991f9_datetime_test where date_time1 <= '2014-03-12 12:00:34.467'
 GO
 
-select date_time1, date_time2 from datetime_test where date_time1 <= '2014-03-12 12:00:34.466'
+select date_time1, date_time2 from hd991f9_datetime_test where date_time1 <= '2014-03-12 12:00:34.466'
 GO
 
 select cast('2014-03-12 12:00:34.462' as datetime)
@@ -308,71 +308,71 @@ GO
 select cast('2014-03-12 12:00:34.462' as datetime) + cast('2014-03-12 12:00:34.466' as datetime)
 GO
 
-INSERT INTO datetime_test (date_time1, date_time2)  VALUES ('2014-03-12 12:00:34.466', '2010-03-04 12:55:41.149');
-INSERT INTO datetime_test (date_time1, date_time2)  VALUES ('2014-03-12 12:00:34.467', '2010-03-04 12:55:41.150');
+INSERT INTO hd991f9_datetime_test (date_time1, date_time2)  VALUES ('2014-03-12 12:00:34.466', '2010-03-04 12:55:41.149');
+INSERT INTO hd991f9_datetime_test (date_time1, date_time2)  VALUES ('2014-03-12 12:00:34.467', '2010-03-04 12:55:41.150');
 GO
 
-select date_time1, date_time2 from datetime_test where date_time1 <= '2014-03-12 12:00:34.467'
+select date_time1, date_time2 from hd991f9_datetime_test where date_time1 <= '2014-03-12 12:00:34.467'
 GO
 
-select date_time1, date_time2 from datetime_test where date_time1 <= '2014-03-12 12:00:34.466'
+select date_time1, date_time2 from hd991f9_datetime_test where date_time1 <= '2014-03-12 12:00:34.466'
 GO
 
-SELECT * INTO datetime_test_new FROM datetime_test;
+SELECT * INTO hd991f9_datetime_test_new FROM hd991f9_datetime_test;
 GO
 
-UPDATE datetime_test SET date_time1 = date_time1, date_time2 = date_time2;
+UPDATE hd991f9_datetime_test SET date_time1 = date_time1, date_time2 = date_time2;
 GO
 
-select date_time1, date_time2 FROM datetime_test;
+select date_time1, date_time2 FROM hd991f9_datetime_test;
 GO
 
-select date_time1, date_time2 FROM datetime_test_new;
+select date_time1, date_time2 FROM hd991f9_datetime_test_new;
 GO
 
-select date_time1, date_time2 from datetime_test_new where date_time1 = '2014-03-12 12:00:34.467'
+select date_time1, date_time2 from hd991f9_datetime_test_new where date_time1 = '2014-03-12 12:00:34.467'
 GO
 
-select date_time1, date_time2 from datetime_test_new where date_time1 = '2014-03-12 12:00:34.466'
+select date_time1, date_time2 from hd991f9_datetime_test_new where date_time1 = '2014-03-12 12:00:34.466'
 GO
 
 -- psql
-select date_time1, date_time2 FROM master_dbo.datetime_test_new;
+select date_time1, date_time2 FROM master_dbo.hd991f9_datetime_test_new;
 GO
 
-select date_time1, date_time2 FROM master_dbo.datetime_test;
+select date_time1, date_time2 FROM master_dbo.hd991f9_datetime_test;
 GO
 
 -- tsql
-UPDATE datetime_test SET date_time1 = cast(date_time1 as datetime), date_time2 = cast(date_time2 as datetime);
+UPDATE hd991f9_datetime_test SET date_time1 = cast(date_time1 as datetime), date_time2 = cast(date_time2 as datetime);
 GO
 
 -- psql
-select date_time1, date_time2 FROM master_dbo.datetime_test;
+select date_time1, date_time2 FROM master_dbo.hd991f9_datetime_test;
 GO
 
 -- tsql
 -- should be updated to rounded values (workaround for existing data)
-UPDATE datetime_test SET date_time1 = cast(cast(date_time1 as varchar) as datetime), date_time2 = cast(cast(date_time2 as varchar) as datetime);
+UPDATE hd991f9_datetime_test SET date_time1 = cast(cast(date_time1 as varchar) as datetime), date_time2 = cast(cast(date_time2 as varchar) as datetime);
 GO
 
 -- psql
-select date_time1, date_time2 FROM master_dbo.datetime_test;
+select date_time1, date_time2 FROM master_dbo.hd991f9_datetime_test;
 GO
 
 -- tsql
 -- UNIQUE INDEX (using primary key)
-UPDATE datetime_unique_index SET datetime_unique_index_col = cast(cast(datetime_unique_index_col as varchar) as datetime);
+UPDATE hd991f9_datetime_unique_index SET datetime_unique_index_col = cast(cast(datetime_unique_index_col as varchar) as datetime);
 GO
 
-INSERT INTO datetime_unique_index VALUES('2014-03-12 12:00:34.467');
+INSERT INTO hd991f9_datetime_unique_index VALUES('2014-03-12 12:00:34.467');
 GO
 
-TRUNCATE TABLE datetime_unique_index;
+TRUNCATE TABLE hd991f9_datetime_unique_index;
 GO
 
-INSERT INTO datetime_unique_index VALUES('2014-03-12 12:00:34.467');
+INSERT INTO hd991f9_datetime_unique_index VALUES('2014-03-12 12:00:34.467');
 GO
 
-SELECT * FROM datetime_unique_index WHERE datetime_unique_index_col = '2014-03-12 12:00:34.466'
+SELECT * FROM hd991f9_datetime_unique_index WHERE datetime_unique_index_col = '2014-03-12 12:00:34.466'
 GO

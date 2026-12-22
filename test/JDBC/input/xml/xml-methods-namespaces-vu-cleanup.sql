@@ -20,17 +20,17 @@ DROP TABLE xmlns_methods_upg_trig_t;
 GO
 DROP TABLE xmlns_methods_upg_log;
 GO
-DROP VIEW xmlns_methods_view1;
+DROP VIEW hb3512b_xmlns_methods_view1;
 GO
 
-DROP TABLE xmlns_methods_t1;
+DROP TABLE hb3512b_xmlns_methods_t1;
 GO
 
-DROP TABLE xmlns_methods_t2;
+DROP TABLE hb3512b_xmlns_methods_t2;
 GO
 
-DROP TABLE xmlns_methods_orders;
+DROP TABLE hb3512b_xmlns_methods_orders;
 GO
 
-DROP TABLE xmlns_methods_comments;
+DROP TABLE hb3512b_xmlns_methods_comments;
 GO

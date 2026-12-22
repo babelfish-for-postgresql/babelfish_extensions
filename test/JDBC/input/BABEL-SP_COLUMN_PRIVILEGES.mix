@@ -1,12 +1,12 @@
 -- sla 60000
 -- tsql
-CREATE DATABASE db1
+CREATE DATABASE hd185b2_db1
 GO
 
-USE db1
+USE hd185b2_db1
 GO
 
-CREATE TABLE t1(a int, primary key(a))
+CREATE TABLE hd185b2_t1(a int, primary key(a))
 GO
 
 CREATE TABLE t2(a int, b int, c int)
@@ -34,7 +34,7 @@ GO
 -- psql
 DO $$
 DECLARE
-    db_name TEXT = 'db1';
+    db_name TEXT = 'hd185b2_db1';
     schema_name TEXT = 'dbo';
     role_name TEXT = 'dbo';
 BEGIN
@@ -51,23 +51,23 @@ END $$;
 GO
 
 -- tsql
-EXEC sp_column_privileges @table_name = 't1'
+EXEC sp_column_privileges @table_name = 'hd185b2_t1'
 GO
 
-EXEC sp_column_privileges @table_name = 't2', @table_qualifier = 'db1', @COLUMN_NAME='c'
+EXEC sp_column_privileges @table_name = 't2', @table_qualifier = 'hd185b2_db1', @COLUMN_NAME='c'
 GO
 
 EXEC sp_column_privileges @table_name = 't3', @table_owner = 'dbo'
 GO
 
 -- unnamed invocation
-EXEC sp_column_privileges 't1', 'dbo', 'db1', 'a'
+EXEC sp_column_privileges 'hd185b2_t1', 'dbo', 'hd185b2_db1', 'a'
 GO
 
 -- psql
 DO $$
 DECLARE
-    db_name TEXT = 'db1';
+    db_name TEXT = 'hd185b2_db1';
     schema_name TEXT = 'dbo';
     role_name TEXT = 'dbo';
 BEGIN
@@ -83,18 +83,18 @@ GO
 
 -- tsql
 -- case-insensitive invocation
-EXEC SP_COLUMN_PRIVILEGES @TABLE_NAME = 't2', @TABLE_OWNER = 'dbo', @TABLE_QUALIFIER = 'db1'
+EXEC SP_COLUMN_PRIVILEGES @TABLE_NAME = 't2', @TABLE_OWNER = 'dbo', @TABLE_QUALIFIER = 'hd185b2_db1'
 GO
 
 -- case-insensitive parameters
-EXEC SP_COLUMN_PRIVILEGES 'T2', 'DBO', 'DB1', 'A'
+EXEC SP_COLUMN_PRIVILEGES 'T2', 'DBO', 'hd185b2_DB1', 'A'
 GO
 
 -- [] delimiter invocation test
-EXEC [sp_column_privileges] 't2', 'dbo', 'db1', 'a'
+EXEC [sp_column_privileges] 't2', 'dbo', 'hd185b2_db1', 'a'
 GO
 
-EXEC [sys].[sp_column_privileges] 't2', 'dbo', 'db1', 'a'
+EXEC [sys].[sp_column_privileges] 't2', 'dbo', 'hd185b2_db1', 'a'
 GO
 
 -- mix-cased table tests
@@ -147,26 +147,26 @@ GO
 USE master
 GO
 
-CREATE TABLE t1(z int)
+CREATE TABLE hd185b2_t1(z int)
 GO
 
-USE db1
+USE hd185b2_db1
 GO
 
-EXEC sp_column_privileges 't1', 'dbo', 'db1', 'a'
+EXEC sp_column_privileges 'hd185b2_t1', 'dbo', 'hd185b2_db1', 'a'
 GO
 
 USE master
 GO
 
-DROP TABLE t1
+DROP TABLE hd185b2_t1
 GO
 
-USE db1
+USE hd185b2_db1
 
 -- cleanup
 
-DROP TABLE t1
+DROP TABLE hd185b2_t1
 GO
 
 DROP TABLE t2
@@ -187,16 +187,16 @@ GO
 USE master
 GO
 
-DROP DATABASE db1
+DROP DATABASE hd185b2_db1
 GO
 
-CREATE DATABASE db1 COLLATE bbf_unicode_cp1_ci_ai;
+CREATE DATABASE hd185b2_db1 COLLATE bbf_unicode_cp1_ci_ai;
 GO
 
-USE db1
+USE hd185b2_db1
 GO
 
-CREATE TABLE t1(a int, primary key(a))
+CREATE TABLE hd185b2_t1(a int, primary key(a))
 GO
 
 CREATE TABLE t2(a int, b int, c int)
@@ -224,7 +224,7 @@ GO
 -- psql
 DO $$
 DECLARE
-    db_name TEXT = 'db1';
+    db_name TEXT = 'hd185b2_db1';
     schema_name TEXT = 'dbo';
     role_name TEXT = 'dbo';
 BEGIN
@@ -241,23 +241,23 @@ END $$;
 GO
 
 -- tsql
-EXEC sp_column_privileges @table_name = 't1'
+EXEC sp_column_privileges @table_name = 'hd185b2_t1'
 GO
 
-EXEC sp_column_privileges @table_name = 't2', @table_qualifier = 'db1', @COLUMN_NAME='c'
+EXEC sp_column_privileges @table_name = 't2', @table_qualifier = 'hd185b2_db1', @COLUMN_NAME='c'
 GO
 
 EXEC sp_column_privileges @table_name = 't3', @table_owner = 'dbo'
 GO
 
 -- unnamed invocation
-EXEC sp_column_privileges 't1', 'dbo', 'db1', 'a'
+EXEC sp_column_privileges 'hd185b2_t1', 'dbo', 'hd185b2_db1', 'a'
 GO
 
 -- psql
 DO $$
 DECLARE
-    db_name TEXT = 'db1';
+    db_name TEXT = 'hd185b2_db1';
     schema_name TEXT = 'dbo';
     role_name TEXT = 'dbo';
 BEGIN
@@ -273,18 +273,18 @@ GO
 
 -- tsql
 -- case-insensitive invocation
-EXEC SP_COLUMN_PRIVILEGES @TABLE_NAME = 't2', @TABLE_OWNER = 'dbo', @TABLE_QUALIFIER = 'db1'
+EXEC SP_COLUMN_PRIVILEGES @TABLE_NAME = 't2', @TABLE_OWNER = 'dbo', @TABLE_QUALIFIER = 'hd185b2_db1'
 GO
 
 -- case-insensitive parameters
-EXEC SP_COLUMN_PRIVILEGES 'T2', 'DBO', 'DB1', 'A'
+EXEC SP_COLUMN_PRIVILEGES 'T2', 'DBO', 'hd185b2_DB1', 'A'
 GO
 
 -- [] delimiter invocation test
-EXEC [sp_column_privileges] 't2', 'dbo', 'db1', 'a'
+EXEC [sp_column_privileges] 't2', 'dbo', 'hd185b2_db1', 'a'
 GO
 
-EXEC [sys].[sp_column_privileges] 't2', 'dbo', 'db1', 'a'
+EXEC [sys].[sp_column_privileges] 't2', 'dbo', 'hd185b2_db1', 'a'
 GO
 
 -- mix-cased table tests
@@ -337,26 +337,26 @@ GO
 USE master
 GO
 
-CREATE TABLE t1(z int)
+CREATE TABLE hd185b2_t1(z int)
 GO
 
-USE db1
+USE hd185b2_db1
 GO
 
-EXEC sp_column_privileges 't1', 'dbo', 'db1', 'a'
+EXEC sp_column_privileges 'hd185b2_t1', 'dbo', 'hd185b2_db1', 'a'
 GO
 
 USE master
 GO
 
-DROP TABLE t1
+DROP TABLE hd185b2_t1
 GO
 
-USE db1
+USE hd185b2_db1
 
 -- cleanup
 
-DROP TABLE t1
+DROP TABLE hd185b2_t1
 GO
 
 DROP TABLE t2
@@ -377,5 +377,5 @@ GO
 USE master
 GO
 
-DROP DATABASE db1
+DROP DATABASE hd185b2_db1
 GO

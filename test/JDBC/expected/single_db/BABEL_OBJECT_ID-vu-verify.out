@@ -1,38 +1,38 @@
 -- tsql
 -- test table, trigger, procedure, function
-SELECT * FROM babel_object_id_t1_view
+SELECT * FROM h1cc428_babel_object_id_t1_view
 GO
 ~~START~~
 varchar
-babel_object_id_t1
+h1cc428_babel_object_id_t1
 ~~END~~
 
 
-SELECT * FROM babel_object_id_proc1_view
+SELECT * FROM h1cc428_babel_object_id_proc1_view
 GO
 ~~START~~
 varchar
-babel_object_id_proc1
+h1cc428_babel_object_id_proc1
 ~~END~~
 
 
-SELECT * FROM babel_object_id_func1_view
+SELECT * FROM h1cc428_babel_object_id_func1_view
 GO
 ~~START~~
 varchar
-babel_object_id_func1
+h1cc428_babel_object_id_func1
 ~~END~~
 
 
-SELECT * FROM babel_object_id_v1_view
+SELECT * FROM h1cc428_babel_object_id_v1_view
 GO
 ~~START~~
 varchar
-babel_object_id_v1
+h1cc428_babel_object_id_v1
 ~~END~~
 
 
-SELECT * FROM babel_object_id_trg_view
+SELECT * FROM h1cc428_babel_object_id_trg_view
 GO
 ~~START~~
 varchar
@@ -41,49 +41,49 @@ true
 
 
 -- We can also specify object_type as parameter
-SELECT OBJECT_NAME(OBJECT_ID('babel_object_id_t1', 'U'))
+SELECT OBJECT_NAME(OBJECT_ID('h1cc428_babel_object_id_t1', 'U'))
 GO
 ~~START~~
 varchar
-babel_object_id_t1
+h1cc428_babel_object_id_t1
 ~~END~~
 
 
-SELECT OBJECT_NAME(OBJECT_ID('babel_object_id_proc1', 'P'))
+SELECT OBJECT_NAME(OBJECT_ID('h1cc428_babel_object_id_proc1', 'P'))
 GO
 ~~START~~
 varchar
-babel_object_id_proc1
+h1cc428_babel_object_id_proc1
 ~~END~~
 
 
-SELECT OBJECT_NAME(OBJECT_ID('babel_object_id_func1', 'FN'))
+SELECT OBJECT_NAME(OBJECT_ID('h1cc428_babel_object_id_func1', 'FN'))
 GO
 ~~START~~
 varchar
-babel_object_id_func1
+h1cc428_babel_object_id_func1
 ~~END~~
 
 
-SELECT OBJECT_NAME(OBJECT_ID('babel_object_id_v1', 'V'))
+SELECT OBJECT_NAME(OBJECT_ID('h1cc428_babel_object_id_v1', 'V'))
 GO
 ~~START~~
 varchar
-babel_object_id_v1
+h1cc428_babel_object_id_v1
 ~~END~~
 
 
 -- traling spaces in object type param should pass within allowed length 
-SELECT OBJECT_NAME(OBJECT_ID('babel_object_id_t1', 'U '))
+SELECT OBJECT_NAME(OBJECT_ID('h1cc428_babel_object_id_t1', 'U '))
 GO
 ~~START~~
 varchar
-babel_object_id_t1
+h1cc428_babel_object_id_t1
 ~~END~~
 
 
 -- should fail, as object type length is more than 2
-SELECT OBJECT_ID('babel_object_id_t1', 'U  ')
+SELECT OBJECT_ID('h1cc428_babel_object_id_t1', 'U  ')
 GO
 ~~START~~
 int
@@ -92,20 +92,20 @@ int
 
 
 -- traling spaces
-SELECT OBJECT_NAME(OBJECT_ID('babel_object_id_t1    '))
+SELECT OBJECT_NAME(OBJECT_ID('h1cc428_babel_object_id_t1    '))
 GO
 ~~START~~
 varchar
-babel_object_id_t1
+h1cc428_babel_object_id_t1
 ~~END~~
 
 
 -- case insensitive
-SELECT OBJECT_NAME(OBJECT_ID('Babel_Object_ID_t1'))
+SELECT OBJECT_NAME(OBJECT_ID('h1cc428_Babel_Object_ID_t1'))
 GO
 ~~START~~
 varchar
-babel_object_id_t1
+h1cc428_babel_object_id_t1
 ~~END~~
 
 
@@ -120,7 +120,7 @@ int
 ~~ERROR (Message: input value is too long for object name)~~
 
 
-SELECT OBJECT_ID('babel_object_id_t1', '')
+SELECT OBJECT_ID('h1cc428_babel_object_id_t1', '')
 GO
 ~~START~~
 int
@@ -153,7 +153,7 @@ int
 
 
 -- leading spaces should fail
-SELECT (CASE WHEN OBJECT_NAME(OBJECT_ID('   babel_object_id_t1')) = 'babel_object_id_t1' THEN 'true' ELSE 'false' END) result;
+SELECT (CASE WHEN OBJECT_NAME(OBJECT_ID('   h1cc428_babel_object_id_t1')) = 'h1cc428_babel_object_id_t1' THEN 'true' ELSE 'false' END) result;
 GO
 ~~START~~
 varchar
@@ -162,51 +162,51 @@ false
 
 
 -- testing different scenarios of 3-part name 
-SELECT OBJECT_NAME(OBJECT_ID('dbo.babel_object_id_t1'))
+SELECT OBJECT_NAME(OBJECT_ID('dbo.h1cc428_babel_object_id_t1'))
 GO
 ~~START~~
 varchar
-babel_object_id_t1
+h1cc428_babel_object_id_t1
 ~~END~~
 
 
-SELECT OBJECT_NAME(OBJECT_ID('..babel_object_id_t1'))
+SELECT OBJECT_NAME(OBJECT_ID('..h1cc428_babel_object_id_t1'))
 GO
 ~~START~~
 varchar
-babel_object_id_t1
+h1cc428_babel_object_id_t1
 ~~END~~
 
 
-SELECT OBJECT_NAME(OBJECT_ID('master.dbo.babel_object_id_t1'))
+SELECT OBJECT_NAME(OBJECT_ID('master.dbo.h1cc428_babel_object_id_t1'))
 GO
 ~~START~~
 varchar
-babel_object_id_t1
+h1cc428_babel_object_id_t1
 ~~END~~
 
 
-SELECT OBJECT_NAME(OBJECT_ID('[master]."dbo".[babel_object_id_t1]'))
+SELECT OBJECT_NAME(OBJECT_ID('[master]."dbo".[h1cc428_babel_object_id_t1]'))
 GO
 ~~START~~
 varchar
-babel_object_id_t1
+h1cc428_babel_object_id_t1
 ~~END~~
 
 
-SELECT OBJECT_NAME(OBJECT_ID('"master".[dbo]."babel_object_id_t1"'))
+SELECT OBJECT_NAME(OBJECT_ID('"master".[dbo]."h1cc428_babel_object_id_t1"'))
 GO
 ~~START~~
 varchar
-babel_object_id_t1
+h1cc428_babel_object_id_t1
 ~~END~~
 
 
-SELECT OBJECT_NAME(OBJECT_ID('master..babel_object_id_t1'))
+SELECT OBJECT_NAME(OBJECT_ID('master..h1cc428_babel_object_id_t1'))
 GO
 ~~START~~
 varchar
-babel_object_id_t1
+h1cc428_babel_object_id_t1
 ~~END~~
 
 
@@ -256,7 +256,7 @@ varchar
 
 
 -- Test temp objects not in ENR
-CREATE TABLE #babel_object_id_temp_t2(a babel_object_id_type);
+CREATE TABLE #babel_object_id_temp_t2(a h1cc428_babel_object_id_type);
 GO
 
 SELECT OBJECT_NAME(OBJECT_ID('#babel_object_id_temp_t2'))
@@ -280,10 +280,10 @@ DROP TABLE #babel_object_id_temp_t1;
 go
 
 -- reset the login password
-ALTER LOGIN babel_object_id_login1 WITH PASSWORD = '12345678';
+ALTER LOGIN h1cc428_babel_object_id_login1 WITH PASSWORD = '12345678';
 GO
 
--- tsql      user=babel_object_id_login1 password=12345678
+-- tsql      user=h1cc428_babel_object_id_login1 password=12345678
 -- test dependency of user's permission on object
 USE master
 GO
@@ -292,13 +292,13 @@ SELECT current_user;
 GO
 ~~START~~
 varchar
-babel_object_id_master_user1
+h1cc428_babel_object_id_master_user1
 ~~END~~
 
 
 -- by default user will not access to any objects
 -- following should return NULL
-SELECT OBJECT_ID('babel_object_id_t1')
+SELECT OBJECT_ID('h1cc428_babel_object_id_t1')
 GO
 ~~START~~
 int
@@ -306,7 +306,7 @@ int
 ~~END~~
 
 
-SELECT OBJECT_ID('babel_object_id_proc1')
+SELECT OBJECT_ID('h1cc428_babel_object_id_proc1')
 GO
 ~~START~~
 int
@@ -314,7 +314,7 @@ int
 ~~END~~
 
 
-SELECT OBJECT_ID('babel_object_id_func1')
+SELECT OBJECT_ID('h1cc428_babel_object_id_func1')
 GO
 ~~START~~
 int
@@ -322,7 +322,7 @@ int
 ~~END~~
 
 
-SELECT OBJECT_ID('babel_object_id_v1')
+SELECT OBJECT_ID('h1cc428_babel_object_id_v1')
 GO
 ~~START~~
 int
@@ -330,7 +330,7 @@ int
 ~~END~~
 
 
-SELECT OBJECT_ID('babel_object_id_trg')
+SELECT OBJECT_ID('h1cc428_babel_object_id_trg')
 GO
 ~~START~~
 int
@@ -340,61 +340,61 @@ int
 
 -- tsql
 -- Grant permission to user
-GRANT SELECT ON babel_object_id_t1 TO babel_object_id_master_user1;
+GRANT SELECT ON h1cc428_babel_object_id_t1 TO h1cc428_babel_object_id_master_user1;
 GO
 
-GRANT EXECUTE ON babel_object_id_proc1 TO babel_object_id_master_user1;
+GRANT EXECUTE ON h1cc428_babel_object_id_proc1 TO h1cc428_babel_object_id_master_user1;
 GO
 
-GRANT EXECUTE ON babel_object_id_func1 TO babel_object_id_master_user1;
+GRANT EXECUTE ON h1cc428_babel_object_id_func1 TO h1cc428_babel_object_id_master_user1;
 GO
 
-GRANT SELECT ON babel_object_id_v1 TO babel_object_id_master_user1;
+GRANT SELECT ON h1cc428_babel_object_id_v1 TO h1cc428_babel_object_id_master_user1;
 GO
 
--- tsql      user=babel_object_id_login1 password=12345678
+-- tsql      user=h1cc428_babel_object_id_login1 password=12345678
 -- Note: for triggers and constraint it will check permission of table it belongs
 SELECT current_user;
 GO
 ~~START~~
 varchar
-babel_object_id_master_user1
+h1cc428_babel_object_id_master_user1
 ~~END~~
 
 
-SELECT OBJECT_NAME(OBJECT_ID('babel_object_id_t1'))
+SELECT OBJECT_NAME(OBJECT_ID('h1cc428_babel_object_id_t1'))
 GO
 ~~START~~
 varchar
-babel_object_id_t1
+h1cc428_babel_object_id_t1
 ~~END~~
 
 
-SELECT OBJECT_NAME(OBJECT_ID('babel_object_id_proc1'))
+SELECT OBJECT_NAME(OBJECT_ID('h1cc428_babel_object_id_proc1'))
 GO
 ~~START~~
 varchar
-babel_object_id_proc1
+h1cc428_babel_object_id_proc1
 ~~END~~
 
 
-SELECT OBJECT_NAME(OBJECT_ID('babel_object_id_func1'))
+SELECT OBJECT_NAME(OBJECT_ID('h1cc428_babel_object_id_func1'))
 GO
 ~~START~~
 varchar
-babel_object_id_func1
+h1cc428_babel_object_id_func1
 ~~END~~
 
 
-SELECT OBJECT_NAME(OBJECT_ID('babel_object_id_v1'))
+SELECT OBJECT_NAME(OBJECT_ID('h1cc428_babel_object_id_v1'))
 GO
 ~~START~~
 varchar
-babel_object_id_v1
+h1cc428_babel_object_id_v1
 ~~END~~
 
 
-SELECT (CASE WHEN OBJECT_ID('babel_object_id_trg') = NULL THEN 'false' ELSE 'true' END) result;
+SELECT (CASE WHEN OBJECT_ID('h1cc428_babel_object_id_trg') = NULL THEN 'false' ELSE 'true' END) result;
 GO
 ~~START~~
 varchar
@@ -405,22 +405,22 @@ true
 
 -- tsql
 -- Revoke permission from user
-REVOKE SELECT ON babel_object_id_t1 FROM babel_object_id_master_user1;
+REVOKE SELECT ON h1cc428_babel_object_id_t1 FROM h1cc428_babel_object_id_master_user1;
 GO
 
-REVOKE EXECUTE ON babel_object_id_proc1 FROM babel_object_id_master_user1;
+REVOKE EXECUTE ON h1cc428_babel_object_id_proc1 FROM h1cc428_babel_object_id_master_user1;
 GO
 
-REVOKE EXECUTE ON babel_object_id_func1 FROM babel_object_id_master_user1;
+REVOKE EXECUTE ON h1cc428_babel_object_id_func1 FROM h1cc428_babel_object_id_master_user1;
 GO
 
-REVOKE SELECT ON babel_object_id_v1 FROM babel_object_id_master_user1;
+REVOKE SELECT ON h1cc428_babel_object_id_v1 FROM h1cc428_babel_object_id_master_user1;
 GO
 
 
--- tsql  user=babel_object_id_login1 password=12345678
+-- tsql  user=h1cc428_babel_object_id_login1 password=12345678
 -- test cross database lookup
-USE babel_object_id_db;
+USE h1cc428_babel_object_id_db;
 GO
 
 SELECT current_user;
@@ -432,7 +432,7 @@ babel_object_id_user2
 
 
 -- following should return NULL, as user in master corresponding to current login still don't have permission
-SELECT OBJECT_ID('master..babel_object_id_t1')
+SELECT OBJECT_ID('master..h1cc428_babel_object_id_t1')
 GO
 ~~START~~
 int
@@ -440,7 +440,7 @@ int
 ~~END~~
 
 
-SELECT OBJECT_ID('master..babel_object_id_proc1')
+SELECT OBJECT_ID('master..h1cc428_babel_object_id_proc1')
 GO
 ~~START~~
 int
@@ -448,7 +448,7 @@ int
 ~~END~~
 
 
-SELECT OBJECT_ID('master..babel_object_id_func1')
+SELECT OBJECT_ID('master..h1cc428_babel_object_id_func1')
 GO
 ~~START~~
 int
@@ -456,7 +456,7 @@ int
 ~~END~~
 
 
-SELECT OBJECT_ID('master..babel_object_id_v1')
+SELECT OBJECT_ID('master..h1cc428_babel_object_id_v1')
 GO
 ~~START~~
 int
@@ -464,7 +464,7 @@ int
 ~~END~~
 
 
-SELECT OBJECT_ID('master..babel_object_id_trg')
+SELECT OBJECT_ID('master..h1cc428_babel_object_id_trg')
 GO
 ~~START~~
 int
@@ -477,20 +477,20 @@ int
 USE master
 GO
 
-GRANT SELECT ON babel_object_id_t1 TO babel_object_id_master_user1;
+GRANT SELECT ON h1cc428_babel_object_id_t1 TO h1cc428_babel_object_id_master_user1;
 GO
 
-GRANT EXECUTE ON babel_object_id_proc1 TO babel_object_id_master_user1;
+GRANT EXECUTE ON h1cc428_babel_object_id_proc1 TO h1cc428_babel_object_id_master_user1;
 GO
 
-GRANT EXECUTE ON babel_object_id_func1 TO babel_object_id_master_user1;
+GRANT EXECUTE ON h1cc428_babel_object_id_func1 TO h1cc428_babel_object_id_master_user1;
 GO
 
-GRANT SELECT ON babel_object_id_v1 TO babel_object_id_master_user1;
+GRANT SELECT ON h1cc428_babel_object_id_v1 TO h1cc428_babel_object_id_master_user1;
 GO
 
--- tsql    user=babel_object_id_login1 password=12345678
-USE babel_object_id_db;
+-- tsql    user=h1cc428_babel_object_id_login1 password=12345678
+USE h1cc428_babel_object_id_db;
 GO
 
 SELECT current_user;
@@ -502,39 +502,39 @@ babel_object_id_user2
 
 
 -- Now we can access, to verify name using object_name we have to provide db_id for cross-db lookup 
-SELECT OBJECT_NAME(OBJECT_ID('master..babel_object_id_t1'), DB_ID('master'))
+SELECT OBJECT_NAME(OBJECT_ID('master..h1cc428_babel_object_id_t1'), DB_ID('master'))
 GO
 ~~START~~
 varchar
-babel_object_id_t1
+h1cc428_babel_object_id_t1
 ~~END~~
 
 
-SELECT OBJECT_NAME(OBJECT_ID('master..babel_object_id_proc1'), DB_ID('master'))
+SELECT OBJECT_NAME(OBJECT_ID('master..h1cc428_babel_object_id_proc1'), DB_ID('master'))
 GO
 ~~START~~
 varchar
-babel_object_id_proc1
+h1cc428_babel_object_id_proc1
 ~~END~~
 
 
-SELECT OBJECT_NAME(OBJECT_ID('master..babel_object_id_func1'), DB_ID('master'))
+SELECT OBJECT_NAME(OBJECT_ID('master..h1cc428_babel_object_id_func1'), DB_ID('master'))
 GO
 ~~START~~
 varchar
-babel_object_id_func1
+h1cc428_babel_object_id_func1
 ~~END~~
 
 
-SELECT OBJECT_NAME(OBJECT_ID('master..babel_object_id_v1'), DB_ID('master'))
+SELECT OBJECT_NAME(OBJECT_ID('master..h1cc428_babel_object_id_v1'), DB_ID('master'))
 GO
 ~~START~~
 varchar
-babel_object_id_v1
+h1cc428_babel_object_id_v1
 ~~END~~
 
 
-SELECT (CASE WHEN OBJECT_ID('master..babel_object_id_trg') = NULL THEN 'false' ELSE 'true' END) result;
+SELECT (CASE WHEN OBJECT_ID('master..h1cc428_babel_object_id_trg') = NULL THEN 'false' ELSE 'true' END) result;
 GO
 ~~START~~
 varchar
@@ -546,19 +546,19 @@ true
 USE master
 GO
 
-REVOKE SELECT ON babel_object_id_t1 FROM babel_object_id_master_user1;
+REVOKE SELECT ON h1cc428_babel_object_id_t1 FROM h1cc428_babel_object_id_master_user1;
 GO
 
-REVOKE EXECUTE ON babel_object_id_proc1 FROM babel_object_id_master_user1;
+REVOKE EXECUTE ON h1cc428_babel_object_id_proc1 FROM h1cc428_babel_object_id_master_user1;
 GO
 
-REVOKE EXECUTE ON babel_object_id_func1 FROM babel_object_id_master_user1;
+REVOKE EXECUTE ON h1cc428_babel_object_id_func1 FROM h1cc428_babel_object_id_master_user1;
 GO
 
-REVOKE SELECT ON babel_object_id_v1 FROM babel_object_id_master_user1;
+REVOKE SELECT ON h1cc428_babel_object_id_v1 FROM h1cc428_babel_object_id_master_user1;
 GO
 
--- tsql    user=babel_object_id_login1 password=12345678
+-- tsql    user=h1cc428_babel_object_id_login1 password=12345678
 -- test if it is looking in user's default schema, in case no schema name is specified
 SELECT OBJECT_NAME(OBJECT_ID('babel_object_id_schema2.babel_object_id_db_t2'))
 GO
@@ -579,15 +579,15 @@ int
 
 -- tsql 
 -- now change the default schema
-USE babel_object_id_db;
+USE h1cc428_babel_object_id_db;
 GO
 
 ALTER USER babel_object_id_user2 WITH DEFAULT_SCHEMA = babel_object_id_schema2;
 GO
 
--- tsql    user=babel_object_id_login1 password=12345678
+-- tsql    user=h1cc428_babel_object_id_login1 password=12345678
 -- now it will search in default schema
-USE babel_object_id_db;
+USE h1cc428_babel_object_id_db;
 GO
 
 SELECT current_user;
@@ -608,7 +608,7 @@ babel_object_id_db_t2
 
 -- tsql
 -- to test that it is looking in guest schema by default for guest user
-USE babel_object_id_db
+USE h1cc428_babel_object_id_db
 GO
 
 CREATE TABLE dbo.babel_object_id_table_in_dbo_schema (a int);
@@ -618,11 +618,11 @@ grant connect to guest
 GO
 
 -- reset the login password
-ALTER LOGIN babel_object_id_login2 WITH PASSWORD = '12345678';
+ALTER LOGIN h1cc428_babel_object_id_login2 WITH PASSWORD = '12345678';
 GO
 
--- tsql      user=babel_object_id_login2 password=12345678
-USE babel_object_id_db
+-- tsql      user=h1cc428_babel_object_id_login2 password=12345678
+USE h1cc428_babel_object_id_db
 GO
 
 -- guest user
@@ -668,7 +668,7 @@ varchar
 
 
 -- tsql
-USE babel_object_id_db;
+USE h1cc428_babel_object_id_db;
 GO
 
 DROP TABLE dbo.babel_object_id_table_in_dbo_schema;

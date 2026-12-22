@@ -598,7 +598,7 @@ GO
 BEGIN TRY
     SELECT xact_state();
     INSERT INTO ErrorWithTryCatchTable VALUES ('Apple', N'red', 1, 'Delhi', N'Sad😞',  '2000-12-13 12:58:23.123', 123.1);
-    ALTER TABLE t1752_2 ADD CONSTRAINT constraint1752 DEFAULT 'test' FOR c3;
+    ALTER TABLE t1752_2 ADD CONSTRAINT h5167c2_constraint1752 DEFAULT 'test' FOR c3;
 END TRY
 BEGIN CATCH
     SELECT xact_state();
@@ -615,7 +615,7 @@ BEGIN TRY
     BEGIN TRAN
         SELECT xact_state();
         INSERT INTO ErrorWithTryCatchTable VALUES ('Apple', N'red', 1, 'Delhi', N'Sad😞',  '2000-12-13 12:58:23.123', 123.1);
-        ALTER TABLE t1752_2 ADD CONSTRAINT constraint1752 DEFAULT 'test' FOR c3;
+        ALTER TABLE t1752_2 ADD CONSTRAINT h5167c2_constraint1752 DEFAULT 'test' FOR c3;
 END TRY
 BEGIN CATCH
     SELECT xact_state();
@@ -633,7 +633,7 @@ GO
 CREATE PROCEDURE errorWithTryCatchProc1
 AS
 INSERT INTO ErrorWithTryCatchTable VALUES ('Apple', N'red', 1, 'Delhi', N'Sad😞',  '2000-12-13 12:58:23.123', 123.1);
-ALTER TABLE t1752_2 ADD CONSTRAINT constraint1752 DEFAULT 'test' FOR c3;
+ALTER TABLE t1752_2 ADD CONSTRAINT h5167c2_constraint1752 DEFAULT 'test' FOR c3;
 GO
 BEGIN TRY
     SELECT xact_state();
@@ -655,7 +655,7 @@ GO
 CREATE PROCEDURE errorWithTryCatchProc1
 AS
 INSERT INTO ErrorWithTryCatchTable VALUES ('Apple', N'red', 1, 'Delhi', N'Sad😞',  '2000-12-13 12:58:23.123', 123.1);
-ALTER TABLE t1752_2 ADD CONSTRAINT constraint1752 DEFAULT 'test' FOR c3;
+ALTER TABLE t1752_2 ADD CONSTRAINT h5167c2_constraint1752 DEFAULT 'test' FOR c3;
 GO
 BEGIN TRY
     BEGIN TRAN
@@ -682,7 +682,7 @@ AS
 BEGIN
     BEGIN TRAN
         INSERT INTO ErrorWithTryCatchTable VALUES ('Apple', N'red', 1, 'Delhi', N'Sad😞',  '2000-12-13 12:58:23.123', 123.1);
-        ALTER TABLE t1752_2 ADD CONSTRAINT constraint1752 DEFAULT 'test' FOR c3;
+        ALTER TABLE t1752_2 ADD CONSTRAINT h5167c2_constraint1752 DEFAULT 'test' FOR c3;
     COMMIT TRAN
 END
 GO
@@ -710,7 +710,7 @@ AS
 BEGIN
     BEGIN TRAN
         INSERT INTO ErrorWithTryCatchTable VALUES ('Apple', N'red', 1, 'Delhi', N'Sad😞',  '2000-12-13 12:58:23.123', 123.1);
-        ALTER TABLE t1752_2 ADD CONSTRAINT constraint1752 DEFAULT 'test' FOR c3;
+        ALTER TABLE t1752_2 ADD CONSTRAINT h5167c2_constraint1752 DEFAULT 'test' FOR c3;
     COMMIT TRAN
 END
 GO

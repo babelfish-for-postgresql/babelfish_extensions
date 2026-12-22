@@ -45,7 +45,7 @@ GO
 
 -- tsql
 -- test_login1 is not part of sysadmin
-create login [test_login1] with password = '12345678';
+create login [h1b21ab_test_login1] with password = '12345678';
 GO
 
 -- tsql

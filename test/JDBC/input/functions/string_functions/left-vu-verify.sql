@@ -91,45 +91,45 @@ SELECT LEFT(@inputString, 50)
 GO
 
 -- with table column of type varchar with collation chinese_prc_ci_as
-SELECT LEFT(a, 4) FROM babel_4489_left_chinese_prc_ci_as
+SELECT LEFT(a, 4) FROM h811882_babel_4489_left_chinese_prc_ci_as
 GO
 
-SELECT LEFT(a, 4) COLLATE CHINESE_PRC_CI_AS FROM babel_4489_left_chinese_prc_ci_as
+SELECT LEFT(a, 4) COLLATE CHINESE_PRC_CI_AS FROM h811882_babel_4489_left_chinese_prc_ci_as
 GO
 
 -- with table column of type varchar with collation chinese_prc_cs_as
-SELECT LEFT(a, 4) FROM babel_4489_left_chinese_prc_cs_as
+SELECT LEFT(a, 4) FROM h811882_babel_4489_left_chinese_prc_cs_as
 GO
 
-SELECT LEFT(a, 4) COLLATE CHINESE_PRC_CS_AS FROM babel_4489_left_chinese_prc_cs_as
+SELECT LEFT(a, 4) COLLATE CHINESE_PRC_CS_AS FROM h811882_babel_4489_left_chinese_prc_cs_as
 GO
 
 -- with table column of type varchar with collation chinese_prc_ci_ai
-SELECT LEFT(a, 4) FROM babel_4489_left_chinese_prc_ci_ai
+SELECT LEFT(a, 4) FROM h811882_babel_4489_left_chinese_prc_ci_ai
 GO
 
-SELECT LEFT(a, 4) COLLATE CHINESE_PRC_CI_AI FROM babel_4489_left_chinese_prc_ci_ai
+SELECT LEFT(a, 4) COLLATE CHINESE_PRC_CI_AI FROM h811882_babel_4489_left_chinese_prc_ci_ai
 GO
 
 -- with table column of type varchar with collation arabic_prc_ci_as
-SELECT LEFT(a, 4) FROM babel_4489_left_arabic_ci_as
+SELECT LEFT(a, 4) FROM h811882_babel_4489_left_arabic_ci_as
 GO
 
-SELECT LEFT(a, 4) COLLATE ARABIC_CI_AS FROM babel_4489_left_arabic_ci_as
+SELECT LEFT(a, 4) COLLATE ARABIC_CI_AS FROM h811882_babel_4489_left_arabic_ci_as
 GO
 
 -- with table column of type varchar with collation arabic_prc_cs_as
-SELECT LEFT(a, 4) FROM babel_4489_left_arabic_cs_as
+SELECT LEFT(a, 4) FROM h811882_babel_4489_left_arabic_cs_as
 GO
 
-SELECT LEFT(a, 4) COLLATE ARABIC_CS_AS FROM babel_4489_left_arabic_cs_as
+SELECT LEFT(a, 4) COLLATE ARABIC_CS_AS FROM h811882_babel_4489_left_arabic_cs_as
 GO
 
 -- with table column of type varchar with collation arabic_prc_ci_ai
-SELECT LEFT(a, 4) FROM babel_4489_left_arabic_ci_ai
+SELECT LEFT(a, 4) FROM h811882_babel_4489_left_arabic_ci_ai
 GO
 
-SELECT LEFT(a, 4) COLLATE ARABIC_CI_AI FROM babel_4489_left_arabic_ci_ai
+SELECT LEFT(a, 4) COLLATE ARABIC_CI_AI FROM h811882_babel_4489_left_arabic_ci_ai
 GO
 
 -- input type nchar
@@ -146,7 +146,7 @@ SELECT '|' + LEFT(@inputString, 50) + '|'
 GO
 
 -- with table column of type nchar
-SELECT '|' + LEFT(a, 5) + '|' FROM babel_4489_left_t1 
+SELECT '|' + LEFT(a, 5) + '|' FROM h811882_babel_4489_left_t1 
 GO
 
 -- input type nvarchar
@@ -173,45 +173,45 @@ SELECT LEFT(@inputString, 4)
 GO
 
 -- dependent objects
-SELECT * FROM babel_4489_left_dep_view
+SELECT * FROM h811882_babel_4489_left_dep_view
 GO
 
-EXEC babel_4489_left_dep_proc
+EXEC h811882_babel_4489_left_dep_proc
 GO
 
-SELECT * FROM babel_4489_left_dep_func()
+SELECT * FROM h811882_babel_4489_left_dep_func()
 GO
 
-SELECT * FROM babel_4489_left_itvf_func()
+SELECT * FROM h811882_babel_4489_left_itvf_func()
 GO
 
-SELECT * FROM babel_4489_left_dep_view_1
+SELECT * FROM h811882_babel_4489_left_dep_view_1
 GO
 
-SELECT * FROM babel_4489_left_dep_view_2
+SELECT * FROM h811882_babel_4489_left_dep_view_2
 GO
 
-SELECT * FROM babel_4489_left_dep_view_3
+SELECT * FROM h811882_babel_4489_left_dep_view_3
 GO
 
-SELECT * FROM babel_4489_left_dep_view_4
+SELECT * FROM h811882_babel_4489_left_dep_view_4
 GO
 
-SELECT * FROM babel_4489_left_dep_view_5
+SELECT * FROM h811882_babel_4489_left_dep_view_5
 GO
 
-SELECT * FROM babel_4489_left_dep_view_6
+SELECT * FROM h811882_babel_4489_left_dep_view_6
 GO
 
-SELECT * FROM babel_4489_left_dep_view_7
+SELECT * FROM h811882_babel_4489_left_dep_view_7
 GO
 
 -- input type UDT
 -- -- in table babel_4489_left_UDT, col 'a' has basetype image and col 'b' has basetype varchar
-SELECT LEFT(a, 3) FROM babel_4489_left_UDT
+SELECT LEFT(a, 3) FROM h811882_babel_4489_left_UDT
 GO
 
-SELECT LEFT(b, 3) FROM babel_4489_left_UDT
+SELECT LEFT(b, 3) FROM h811882_babel_4489_left_UDT
 GO
 
 -- Arguments with pg datatypes
@@ -335,15 +335,15 @@ DECLARE @inputString uniqueidentifier = CAST ('6F9619FF-8B86-D011-B42D-00C04FC96
 SELECT LEFT(@inputString, 3)
 GO
 
-SELECT LEFT(a, 5) from babel_4489_left_image;
+SELECT LEFT(a, 5) from h811882_babel_4489_left_image;
 GO
 
 -- input datatype text
-SELECT LEFT(a, 5) FROM babel_4489_left_text
+SELECT LEFT(a, 5) FROM h811882_babel_4489_left_text
 GO
 
 -- input datatype ntext
-SELECT LEFT(b, 5) FROM babel_4489_left_text
+SELECT LEFT(b, 5) FROM h811882_babel_4489_left_text
 GO
 
 DECLARE @inputString sql_variant = CAST ('6F9619FF-8B86-D011-B42D-00C04FC964FF' AS sql_variant)

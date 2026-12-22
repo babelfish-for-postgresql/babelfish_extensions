@@ -1,11 +1,11 @@
 -- tsql
-CREATE PROCEDURE tsql_interop_proc
+CREATE PROCEDURE h9ed581_tsql_interop_proc
 AS
-CREATE TABLE procTab1(c1 money, c2 char);
+CREATE TABLE h9ed581_procTab1(c1 money, c2 char);
 BEGIN TRY
     SELECT xact_state();
-    INSERT INTO procTab1 values($1,'a');
-    INSERT INTO procTab1 values('i','a');
+    INSERT INTO h9ed581_procTab1 values($1,'a');
+    INSERT INTO h9ed581_procTab1 values('i','a');
 END TRY
 BEGIN CATCH
     SELECT xact_state();
@@ -14,35 +14,35 @@ END CATCH
 GO
 
 -- psql
-CREATE PROCEDURE psql_interop_proc()
+CREATE PROCEDURE h9ed581_psql_interop_proc()
 AS
 $$
 BEGIN
-    CALL master_dbo.tsql_interop_proc();
+    CALL master_dbo.h9ed581_tsql_interop_proc();
 END
 $$ LANGUAGE PLPGSQL;
 GO
 
 -- tsql
-EXEC [public].psql_interop_proc
+EXEC [public].h9ed581_psql_interop_proc
 GO
-SELECT * FROM procTab1
+SELECT * FROM h9ed581_procTab1
 GO
-EXEC tsql_interop_proc
+EXEC h9ed581_tsql_interop_proc
 GO
-SELECT * FROM procTab1
+SELECT * FROM h9ed581_procTab1
 GO
-DROP TABLE procTab1
+DROP TABLE h9ed581_procTab1
 GO
 BEGIN TRANSACTION
 GO
-EXEC [public].psql_interop_proc
+EXEC [public].h9ed581_psql_interop_proc
 GO
-SELECT * FROM procTab1
+SELECT * FROM h9ed581_procTab1
 GO
 COMMIT
 GO
-DROP TABLE procTab1
+DROP TABLE h9ed581_procTab1
 GO
 
 /* TODO: BABEL-2377 */
@@ -55,25 +55,25 @@ GO
 -- tsql
 SET IMPLICIT_TRANSACTIONS ON
 GO
-EXEC [public].psql_interop_proc
+EXEC [public].h9ed581_psql_interop_proc
 GO
-SELECT * FROM procTab1
+SELECT * FROM h9ed581_procTab1
 GO
 IF @@TRANCOUNT > 0 ROLLBACK;
 GO
 SET IMPLICIT_TRANSACTIONS OFF
 GO
-DROP PROCEDURE tsql_interop_proc
+DROP PROCEDURE h9ed581_tsql_interop_proc
 GO
 
 -- tsql
-CREATE PROCEDURE tsql_interop_proc
+CREATE PROCEDURE h9ed581_tsql_interop_proc
 AS
-CREATE TABLE procTab1(c1 money, c2 char);
+CREATE TABLE h9ed581_procTab1(c1 money, c2 char);
 BEGIN TRY
     SELECT xact_state();
-    INSERT INTO procTab1 values($1,'a');
-    EXEC psql_interop_proc1;
+    INSERT INTO h9ed581_procTab1 values($1,'a');
+    EXEC h9ed581_psql_interop_proc1;
 END TRY
 BEGIN CATCH
     SELECT xact_state();
@@ -82,11 +82,11 @@ END CATCH
 GO
 
 -- psql
-CREATE PROCEDURE psql_interop_proc1()
+CREATE PROCEDURE h9ed581_psql_interop_proc1()
 AS
 $$
 BEGIN
-    INSERT INTO procTab1(c1,c2) values('i','a');
+    INSERT INTO h9ed581_procTab1(c1,c2) values('i','a');
 END
 $$ LANGUAGE PLPGSQL;
 GO
@@ -98,29 +98,29 @@ GO
 /* GO */
 
 -- psql
-CREATE OR REPLACE PROCEDURE psql_interop_proc()
+CREATE OR REPLACE PROCEDURE h9ed581_psql_interop_proc()
 AS
 $$
 BEGIN
-    CALL master_dbo.tsql_interop_proc();
+    CALL master_dbo.h9ed581_tsql_interop_proc();
 END
 $$ LANGUAGE PLPGSQL;
 GO
 
 -- tsql
-EXEC [public].psql_interop_proc;
+EXEC [public].h9ed581_psql_interop_proc;
 GO
-SELECT * FROM procTab1
+SELECT * FROM h9ed581_procTab1
 GO
-DROP PROCEDURE tsql_interop_proc
+DROP PROCEDURE h9ed581_tsql_interop_proc
 GO
 
 -- psql
-DROP PROCEDURE psql_interop_proc1
+DROP PROCEDURE h9ed581_psql_interop_proc1
 GO
 
 -- tsql
-CREATE PROCEDURE tsql_interop_proc
+CREATE PROCEDURE h9ed581_tsql_interop_proc
 AS
 BEGIN TRY
 	RAISERROR ('raiserror 16', 16, 1);
@@ -139,28 +139,28 @@ END CATCH
 GO
 
 -- psql
-CREATE OR REPLACE PROCEDURE psql_interop_proc()
+CREATE OR REPLACE PROCEDURE h9ed581_psql_interop_proc()
 AS
 $$
 BEGIN
-    CALL master_dbo.tsql_interop_proc();
+    CALL master_dbo.h9ed581_tsql_interop_proc();
 END
 $$ LANGUAGE PLPGSQL;
 GO
 
 -- tsql
-EXEC [public].psql_interop_proc;
+EXEC [public].h9ed581_psql_interop_proc;
 GO
 
 /* -- psql */
 /* CALL psql_interop_proc(); */
 /* GO */
 
-DROP PROCEDURE tsql_interop_proc
+DROP PROCEDURE h9ed581_tsql_interop_proc
 GO
 
 -- tsql
-CREATE PROCEDURE tsql_interop_proc2
+CREATE PROCEDURE h9ed581_tsql_interop_proc2
 AS
 BEGIN TRY
 	RAISERROR ('raiserror 16', 16, 1);
@@ -179,10 +179,10 @@ BEGIN CATCH
 END CATCH
 GO
 
-CREATE PROCEDURE tsql_interop_proc
+CREATE PROCEDURE h9ed581_tsql_interop_proc
 AS
 BEGIN TRY
-	EXEC tsql_interop_proc2;
+	EXEC h9ed581_tsql_interop_proc2;
 END TRY
 BEGIN CATCH
 	SELECT 'CATCH in Procedure 2';
@@ -196,34 +196,34 @@ END CATCH
 GO
 
 -- psql
-CREATE OR REPLACE PROCEDURE psql_interop_proc()
+CREATE OR REPLACE PROCEDURE h9ed581_psql_interop_proc()
 AS
 $$
 BEGIN
-    CALL master_dbo.tsql_interop_proc();
+    CALL master_dbo.h9ed581_tsql_interop_proc();
 END
 $$ LANGUAGE PLPGSQL;
 GO
 
 -- tsql
-EXEC [public].psql_interop_proc;
+EXEC [public].h9ed581_psql_interop_proc;
 GO
 
 /* -- psql */
 /* CALL psql_interop_proc(); */
 /* GO */
 
-DROP PROCEDURE tsql_interop_proc2
+DROP PROCEDURE h9ed581_tsql_interop_proc2
 GO
 
 -- tsql
-CREATE PROCEDURE tsql_interop_proc2
+CREATE PROCEDURE h9ed581_tsql_interop_proc2
 AS
-    EXEC [public].psql_interop_proc2;
+    EXEC [public].h9ed581_psql_interop_proc2;
 GO
 
 -- psql
-CREATE PROCEDURE psql_interop_proc2()
+CREATE PROCEDURE h9ed581_psql_interop_proc2()
 AS
 $$
 BEGIN
@@ -233,17 +233,17 @@ $$ LANGUAGE PLPGSQL;
 GO
 
 -- psql
-CREATE OR REPLACE PROCEDURE psql_interop_proc()
+CREATE OR REPLACE PROCEDURE h9ed581_psql_interop_proc()
 AS
 $$
 BEGIN
-    CALL master_dbo.tsql_interop_proc();
+    CALL master_dbo.h9ed581_tsql_interop_proc();
 END
 $$ LANGUAGE PLPGSQL;
 GO
 
 -- tsql
-EXEC [public].psql_interop_proc;
+EXEC [public].h9ed581_psql_interop_proc;
 GO
 
 /* -- psql */
@@ -251,17 +251,17 @@ GO
 /* GO */
 
 -- psql
-DROP PROCEDURE psql_interop_proc2
+DROP PROCEDURE h9ed581_psql_interop_proc2
 GO
 
 -- tsql
-DROP PROCEDURE tsql_interop_proc
+DROP PROCEDURE h9ed581_tsql_interop_proc
 GO
-DROP PROCEDURE tsql_interop_proc2
+DROP PROCEDURE h9ed581_tsql_interop_proc2
 GO
 
 -- tsql
-CREATE PROCEDURE tsql_interop_proc
+CREATE PROCEDURE h9ed581_tsql_interop_proc
 AS
 BEGIN TRY
     SELECT 100/0;
@@ -273,17 +273,17 @@ END CATCH
 GO
 
 -- psql
-CREATE OR REPLACE PROCEDURE psql_interop_proc()
+CREATE OR REPLACE PROCEDURE h9ed581_psql_interop_proc()
 AS
 $$
 BEGIN
-    CALL master_dbo.tsql_interop_proc();
+    CALL master_dbo.h9ed581_tsql_interop_proc();
 END
 $$ LANGUAGE PLPGSQL;
 GO
 
 -- tsql
-EXEC [public].psql_interop_proc;
+EXEC [public].h9ed581_psql_interop_proc;
 GO
 
 /* -- psql */
@@ -293,15 +293,15 @@ GO
 -- tsql
 SET XACT_ABORT OFF;
 GO
-EXEC [public].psql_interop_proc
+EXEC [public].h9ed581_psql_interop_proc
 GO
 SET XACT_ABORT ON;
 GO
-DROP PROCEDURE tsql_interop_proc
+DROP PROCEDURE h9ed581_tsql_interop_proc
 GO
 
 -- tsql
-CREATE PROCEDURE tsql_interop_proc
+CREATE PROCEDURE h9ed581_tsql_interop_proc
 AS
     RAISERROR('Hello %s', 16, 1, 'World');
     SELECT xact_state();
@@ -309,21 +309,21 @@ AS
 GO
 
 -- psql
-CREATE OR REPLACE PROCEDURE psql_interop_proc()
+CREATE OR REPLACE PROCEDURE h9ed581_psql_interop_proc()
 AS
 $$
 BEGIN
-    CALL master_dbo.tsql_interop_proc();
+    CALL master_dbo.h9ed581_tsql_interop_proc();
 END
 $$ LANGUAGE PLPGSQL;
 GO
 
 -- tsql
-EXEC [public].psql_interop_proc
+EXEC [public].h9ed581_psql_interop_proc
 GO
 
 -- psql
-CALL psql_interop_proc();
+CALL h9ed581_psql_interop_proc();
 GO
 
 -- tsql
@@ -331,13 +331,13 @@ SET XACT_ABORT OFF;
 GO
 SET IMPLICIT_TRANSACTIONS ON
 GO
-EXEC [public].psql_interop_proc
+EXEC [public].h9ed581_psql_interop_proc
 GO
-EXEC tsql_interop_proc
+EXEC h9ed581_tsql_interop_proc
 GO
 
 -- psql
-CALL psql_interop_proc();
+CALL h9ed581_psql_interop_proc();
 GO
 
 -- tsql
@@ -347,9 +347,9 @@ SET XACT_ABORT ON;
 GO
 
 -- psql
-DROP PROCEDURE psql_interop_proc
+DROP PROCEDURE h9ed581_psql_interop_proc
 GO
 
 -- tsql
-DROP PROCEDURE tsql_interop_proc
+DROP PROCEDURE h9ed581_tsql_interop_proc
 GO

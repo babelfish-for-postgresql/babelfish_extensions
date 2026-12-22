@@ -3,14 +3,14 @@ GO
 INSERT INTO babel_4863_t1 VALUES(1)
 GO
 
-create function babel_4863_func()
+create function h0c6cee_babel_4863_func()
 	returns table as return 
 	(
 		select 'value' = '1'
 	)
 go
 
-create function babel_4863_func1()
+create function h0c6cee_babel_4863_func1()
 returns table as return 
 (
     SELECT CASE WHEN 1=1  THEN 1 ELSE 0 END[this is a $.^ test], 
@@ -19,7 +19,7 @@ returns table as return
 )
 GO
 
-CREATE PROCEDURE babel_4863_proc @a INT
+CREATE PROCEDURE h0c6cee_babel_4863_proc @a INT
 AS BEGIN 
 DECLARE @v1 int = CASE WHEN @a=1  THEN 1 ELSE 0 END;
 DECLARE @v2 int = CASE WHEN @a=1  THEN 1 ELSE 0 END;
@@ -28,7 +28,7 @@ SELECT @v1[this is a $.^ test], @v2'this is a $.^ test1', @v3"this is a $.^ test
 END;
 GO
 
-CREATE VIEW babel_4863_view AS 
+CREATE VIEW h0c6cee_babel_4863_view AS 
 SELECT CASE WHEN 1=1  THEN 1 ELSE 0 END[this is a $.^ test], 
     CASE WHEN 1=1  THEN 1 ELSE 0 END'this is a $.^ test1', 
     CASE WHEN 1=1  THEN 1 ELSE 0 END"this is a $.^ test2";
