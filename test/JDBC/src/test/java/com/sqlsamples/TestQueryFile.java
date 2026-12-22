@@ -3,10 +3,15 @@ package com.sqlsamples;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.LogManager;
 import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.parallel.Execution;
+import org.junit.jupiter.api.parallel.ExecutionMode;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.NullSource;
 import java.io.*;
+import java.nio.file.Files;
+import java.nio.file.StandardOpenOption;
 import java.sql.*;
 import java.text.SimpleDateFormat;
 import java.util.*;
@@ -38,6 +43,8 @@ public class TestQueryFile {
     static ArrayList<String> testsToRun = new ArrayList();
     static HashSet<String> testsToIgnore = new HashSet();
     static File diffFile;
+    // a concurrent run's child JVM writes to the directory its parent gives it
+    static String testRunDir = ConcurrentRun.isChild() ? System.getenv("CONCURRENT_RUN_DIR") : "Info/" + timestamp + "/";
     
     String inputFileName;
     static Connection connection_bbl;  // connection object for Babel instance
@@ -165,21 +172,34 @@ public class TestQueryFile {
     }
 
     // test data is seeded from here
-    static Stream<String> inputFileNames() {
+    static Stream<?> inputFileNames() throws Exception {
+        // concurrent run: the files run in child JVMs, see concurrentRun()
+        if (ConcurrentRun.active()) return concurrentRun();
+        if (ConcurrentRun.requested())
+            summaryLogger.info("runConcurrently is on, running serially: " + ConcurrentRun.serialReason());
+        List<String> files = scheduledFiles();
+        return ConcurrentQueue.enabled() ? queueUnits() : files.stream();
+    }
+
+    // the files of the schedule in use, in run order (testsToIgnore filled, not applied)
+    static List<String> scheduledFiles() {
         File dir = new File(inputFilesDirectoryPath);
         File scheduleFile = new File(scheduleFileName);
         File parallelQueryTestIgnoreFile = new File(parallelQueryTestIgnoreFileName);
         File dbCollationIgnoreFile = new File(dbCollationIgnoreFileName);
         File singleDBIgnoreFile = new File(singleDBIgnoreFileName);
-        
-        try (BufferedReader br = new BufferedReader(new FileReader(scheduleFile))) {
-            String line;
-            while ((line = br.readLine()) != null) {
-                if (!line.startsWith("#") && line.trim().length() > 0)
-                    testsToRun.add(line);
+
+        // queue mode: the units come from the queue file (queueUnits), not from the schedule
+        if (!ConcurrentQueue.enabled()) {
+            try (BufferedReader br = new BufferedReader(new FileReader(scheduleFile))) {
+                String line;
+                while ((line = br.readLine()) != null) {
+                    if (!line.startsWith("#") && line.trim().length() > 0)
+                        testsToRun.add(line);
+                }
+            } catch (IOException e) {
+                e.printStackTrace();
             }
-        } catch (IOException e) {
-            e.printStackTrace();
         }
 
         /* Ignore tests in case of parallel query mode on */
@@ -248,24 +268,24 @@ public class TestQueryFile {
             });
         // }
 
-        return fileList.stream();
+        return fileList;
     }
 
     // configure logger for summary file and setup initial directory structure
     @BeforeAll
     public static void setup() throws IOException {
-        String testRunDir = "Info/" + timestamp + "/";
         new File(testRunDir).mkdirs();
         
         new File(outputFilesDirectoryPath).mkdirs();
-        diffFile = new File(testRunDir + timestamp + ".diff");
+        diffFile = new File(testRunDir + (ConcurrentRun.isChild() ? ConcurrentRun.CHILD_DIFF : timestamp + ".diff"));
         diffFile.createNewFile();
         
-        String logSummaryFile = testRunDir + timestamp + "_runSummary";
+        String logSummaryFile = testRunDir + (ConcurrentRun.isChild() ? ConcurrentRun.CHILD_SUMMARY : timestamp + "_runSummary");
         configureSummaryLogger(logSummaryFile, summaryLogger);
 
         String logFile = testRunDir + timestamp;
         configureLogger(logFile, logger);
+        if (ConcurrentRun.isChild()) ConcurrentRun.exitWithParent();
 
         String URL = properties.getProperty("URL");
         String tsql_port = properties.getProperty("tsql_port");
@@ -366,6 +386,8 @@ public class TestQueryFile {
 
         summaryLogger.info("All tests executed successfully!");
 
+        // ConcurrentRun.ChildConsole finds this block in a child's console by its header and
+        // its TESTS FAILED line: keep their text
         summaryLogger.info("###########################################################################");
         summaryLogger.info("################################  SUMMARY  ################################");
         summaryLogger.info("###########################################################################");
@@ -416,12 +438,12 @@ public class TestQueryFile {
         }
         
         // print absolute path to file containing diff
-        if(failed > 0) {
+        if(failed > 0 && !ConcurrentRun.isChild()) {
             summaryLogger.info("Output diff can be found in '" + diffFile.getAbsolutePath() + "'");
         }
 
-        // displays content of file holding diff to console
-        if(printLogsToConsole) {
+        // displays content of file holding diff to console (a concurrent run's parent shows the merged diff)
+        if(printLogsToConsole && !ConcurrentRun.isChild()) {
             System.out.println("############################# DIFF STARTS HERE #############################");
             try (BufferedReader br = new BufferedReader(new FileReader(diffFile))) {
                 String line;
@@ -445,8 +467,6 @@ public class TestQueryFile {
                 put(connectionString, stats);
             }
         };
-
-        String testRunDir = "Info/" + timestamp + "/";
 
         String CSVFileName = testRunDir + timestamp + "_performanceReport";
         com.sqlsamples.ExportResults.createCSVFile(CSVFileName, statisticsHashMap);
@@ -578,12 +598,133 @@ public class TestQueryFile {
         return false;
     }
 
+    // Adds a file's result (execution time and SLA in ms) to the summary. A concurrent
+    // run's child also appends it to its results file at once, so that the results of
+    // the files it finished survive when the JVM is killed.
+    static void record(String file, boolean pass, long execMs, long slaMs) {
+        summaryMap.add(new AbstractMap.SimpleEntry<>(file, pass));
+        slaMap.add(new AbstractMap.SimpleEntry<>(file, new ArrayList<>(Arrays.asList(execMs, slaMs))));
+        if (ConcurrentRun.isChild()) ConcurrentRun.writeResult(testRunDir, file, pass, execMs, slaMs);
+    }
+
+    // concurrent run (runConcurrently, see ConcurrentRun): child JVMs run the files and their
+    // results go into this JVM's summary and diff as if it had run them. There is one
+    // TestQueryBatch invocation per file, which checks its merged result as a serial
+    // run would fail, and "concurrent run", which fails when the run is invalid, a child
+    // JVM did not finish cleanly or a planned file has no result.
+    static final String CONCURRENT_CHECK = "concurrent run";
+    static Map<String, Boolean> concurrentPass;   // file -> merged result; null unless this JVM runs the parent
+    static List<String> concurrentProblems = new ArrayList<>();
+
+    static Stream<Arguments> concurrentRun() throws Exception {
+        List<String> files = new ArrayList<>();
+        for (String f : scheduledFiles()) {
+            if (f.startsWith("cmd#!#"))
+                throw new IllegalStateException("runConcurrently: the schedule has a cmd#!# line, which has no place in a concurrent run: " + f);
+            if (!testsToIgnore.contains(f)) files.add(f);
+        }
+        ConcurrentRun concurrent = new ConcurrentRun(testRunDir, summaryLogger);
+        concurrent.run(files, filePaths);
+        concurrentPass = new LinkedHashMap<>();
+        for (ConcurrentRun.Result r : concurrent.results) {
+            record(r.file, r.pass, r.execMs, r.slaMs);
+            concurrentPass.merge(r.file, r.pass, Boolean::logicalAnd);
+        }
+        for (File d : concurrent.diffs())
+            Files.write(diffFile.toPath(), Files.readAllBytes(d.toPath()), StandardOpenOption.APPEND);
+        concurrentProblems = concurrent.problems();
+        return Stream.concat(concurrentPass.keySet().stream(), Stream.of(CONCURRENT_CHECK)).map(Arguments::of);
+    }
+
+    // queue mode (CONCURRENT_QUEUE, see ConcurrentQueue): one TestQueryBatch invocation per
+    // unit. The argument is the marker, the unit's line index and its name (the test name).
+    // A unit is claimed when JUnit asks for the next argument, after the previous
+    // invocation has run on this thread (see @Execution on TestQueryBatch).
+    static final String QUEUE_UNIT = "queue-unit#!#";
+
+    // the order of a serial run: by prefix, then prepare, verify, cleanup; ties by name
+    static final Comparator<String> RUNNER_ORDER = Comparator.comparing(TestQueryFile::getFileNamePrefix)
+            .thenComparingInt(TestQueryFile::getFileOrderUtil).thenComparing(Comparator.naturalOrder());
+
+    static Stream<Arguments> queueUnits() {
+        return Stream.generate(TestQueryFile::claimUnit).takeWhile(Objects::nonNull);
+    }
+
+    // the next unit, or null when the queue is empty
+    static Arguments claimUnit() {
+        try {
+            int i = ConcurrentQueue.claim();
+            if (i < 0) return null;
+            return Arguments.of(QUEUE_UNIT + i + "#!#" + ConcurrentQueue.unitName(ConcurrentQueue.lines().get(i)));
+        } catch (IOException e) {
+            // not null: a failed claim must not look like an empty queue
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    // Runs one unit's files as a schedule would, records every file in the
+    // summary, and leaves no connection or per-file state behind.
+    void runUnit(String line) throws Throwable {
+        long start = System.currentTimeMillis();
+        Throwable first = null;
+        try {
+            fileList.clear();
+            testsToRun.clear();
+            testsToRun.addAll(ConcurrentQueue.entries(line));
+            createTestFilesList(new File(inputFilesDirectoryPath).getAbsolutePath());
+            fileList.sort(RUNNER_ORDER);
+            for (String file : fileList) {
+                int recorded = summaryMap.size();
+                try {
+                    TestQueryBatch(file);
+                } catch (Throwable t) {
+                    if (first == null) first = t;
+                    if (summaryMap.size() == recorded) {
+                        // failed before it was recorded (e.g. no connection): record it here
+                        summaryLogger.error(file + " FAILED: " + t);
+                        record(file, false, 0L, defaultSLA);
+                    }
+                    // the server crashed: the rest of the unit cannot run
+                    if (t instanceof ConcurrentQueue.UnitAbort) break;
+                } finally {
+                    sla = 0L;
+                    // every file gets a fresh session
+                    try {
+                        if (connection_bbl != null) connection_bbl.close();
+                    } catch (SQLException e) {
+                        summaryLogger.warn(file + ": close failed: " + e.getMessage());
+                    }
+                    connection_bbl = null;
+                }
+            }
+        } catch (Throwable t) {
+            if (first == null) first = t;
+            summaryLogger.error("Queue unit " + ConcurrentQueue.unitName(line) + " FAILED: " + t);
+        } finally {
+            ConcurrentQueue.log(ConcurrentQueue.unitName(line), start, System.currentTimeMillis(), first == null);
+        }
+        if (first != null) throw first;
+    }
+
     // parameterized test
     @ParameterizedTest(name="{0}")
     @NullSource
     @MethodSource("inputFileNames")
+    @Execution(ExecutionMode.SAME_THREAD)   // the runner state is static; queue units are claimed lazily
     public void TestQueryBatch(String inputFileName) throws SQLException, ClassNotFoundException, Throwable {
         if(inputFileName == null) return;
+        if (concurrentPass != null) {
+            if (inputFileName.equals(CONCURRENT_CHECK))
+                Assertions.assertTrue(concurrentProblems.isEmpty(), String.join("; ", concurrentProblems));
+            else
+                Assertions.assertTrue(concurrentPass.get(inputFileName), "Assertion Error in " + inputFileName);
+            return;
+        }
+        if (inputFileName.startsWith(QUEUE_UNIT)) {
+            String idx = inputFileName.substring(QUEUE_UNIT.length());
+            runUnit(ConcurrentQueue.lines().get(Integer.parseInt(idx.substring(0, idx.indexOf("#!#")))));
+            return;
+        }
 
         // if it is a command and not a fileName
         if (inputFileName.startsWith("cmd#!#")) {
@@ -631,7 +772,11 @@ public class TestQueryFile {
             BabelOutputClauseConcurrencyTest.runTest(bw, logger);
             sla = defaultSLA*1000000L * 3; /* Increase SLA for concurrency test */
         } else {
-            batch_run.batch_run_sql(connection_bbl, bw, testFilePath, logger);
+            try {
+                batch_run.batch_run_sql(connection_bbl, bw, testFilePath, logger);
+            } finally {
+                DdlLock.endOfFile(logger);
+            }
         }
         bw.close();
         if(sla == 0){
@@ -685,11 +830,16 @@ public class TestQueryFile {
             result = false;
         }
 
-        ArrayList<Long> tempSla = new ArrayList<>();
-        tempSla.add(curr_exec_time/1000000L);
-        tempSla.add(sla/1000000L);
-        summaryMap.add(new AbstractMap.SimpleEntry<>(inputFileName, result && !timeout)); //add test name and result to map
-        slaMap.add(new AbstractMap.SimpleEntry<>(inputFileName, tempSla)); //add execution time and SLA
+        // queue phase with poison: output that shows a poison object fails the file even when the diff is empty
+        // (the message also goes to the diff file, which the parent merges)
+        String poisonMsg = ConcurrentQueue.enabled() && concurrentPoison ? ConcurrentRun.poisonFailure(inputFileName, outputFile) : null;
+        if (poisonMsg != null) {
+            result = false;
+            summaryLogger.error(poisonMsg);
+            Files.write(diffFile.toPath(), (poisonMsg + "\n").getBytes(), StandardOpenOption.APPEND);
+        }
+
+        record(inputFileName, result && !timeout, curr_exec_time/1000000L, sla/1000000L);
         sla = 0L;
 
         try {

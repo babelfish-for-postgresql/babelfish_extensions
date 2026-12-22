@@ -310,6 +310,9 @@ sys-data_spaces
 sys-datefirst
 sys-default_constraints
 sys-default_constraints-dep
+default-constraint-names
+default-constraint-stored-names
+default-constraint-upgrade-orphans
 sys-dm_exec_connections
 sys-dm_exec_connections-dep
 sys-dm_exec_sessions
@@ -684,6 +687,7 @@ BABEL-5788
 BABEL-6814
 BABEL-1664
 BABEL-6890
+antlr_batch_parse_cache_settings
 sys-fn_varbintohexstr
 babel_string_to_money_reg
 string_aggregate
@@ -706,6 +710,7 @@ long-identifiers-trigger-func-proc
 xml_nodes
 forxml-namespaces
 xml-methods-namespaces
+forxml-namespaces-stored
 fk-cascade-trigger
 exec_tvf_named_args
 sp_helpdb-upgrade
@@ -715,3 +720,4 @@ alter-table-alter-column-collate
 babel_collation_latin1_general_bin_ks_ws
 uuidv7
 GROUPING_ID
+fk_permissions

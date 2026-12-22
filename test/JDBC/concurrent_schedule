@@ -1,0 +1,24 @@
+# Schedule file for a concurrent JDBC run (runConcurrently=true, see README.md)
+# 1. Lines starting with '#' are comments
+# 2. One test per line, without extension, after a tag:
+#      first#!#<test name>           runs before everything else, alone
+#      non_concurrent#!#<test name>  runs after the queue, alone
+#      last#!#<test name>            runs after everything else, alone
+# 3. A listed test puts its whole unit (same prefix, dep/common family) in that phase
+# 4. A test not listed goes to first by a 0_ or 1_ prefix, to last by a z_ prefix,
+#    and to the queue otherwise
+#
+# Examples:
+#   first#!#1_GRANT_SCHEMA-vu-prepare
+#   non_concurrent#!#pg_stat_statements_tsql
+#   last#!#z_sp_helplogins-vu-verify
+
+# Tests that run first
+# The batch query parse cache and its counters are shared by the whole server,
+# and BABEL-6890-vu-prepare expects the cache to be empty when it starts
+first#!#BABEL-6890-vu-verify
+first#!#antlr_batch_parse_cache_settings-vu-verify
+
+# Tests that run after the queue, with nothing else running
+
+# Tests that run last

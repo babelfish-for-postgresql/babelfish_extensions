@@ -100,6 +100,7 @@ Oid			bbf_function_ext_idx_oid;
  *****************************************/
 Oid			bbf_ident_mapping_oid;
 Oid			bbf_ident_mapping_idx_oid;
+Oid			bbf_ident_mapping_name_idx_oid;
 
 /*****************************************
  *			SCHEMA
@@ -244,6 +245,8 @@ init_catalog(PG_FUNCTION_ARGS)
 	/* bbf_ident_mapping */
 	bbf_ident_mapping_oid = get_relname_relid(BBF_IDENT_MAPPING_TABLE_NAME, sys_schema_oid);
 	bbf_ident_mapping_idx_oid = get_relname_relid(BBF_IDENT_MAPPING_IDX_NAME, sys_schema_oid);
+	bbf_ident_mapping_name_idx_oid = get_relname_relid(BBF_IDENT_MAPPING_NAME_IDX_NAME,
+													   sys_schema_oid);
 
 	/* user ext */
 	bbf_authid_user_ext_oid = get_relname_relid(BBF_AUTHID_USER_EXT_TABLE_NAME,
@@ -6691,6 +6694,15 @@ get_tvp_typename_typeschemaname(char *proc_name, char *target_arg_name, char **t
 		*tvp_type_schema_name = pstrdup((char *) get_logical_schema_name(typnamespace, true));
 		MemoryContextSwitchTo(oldContext);
 		ReleaseSysCache(tuple);
+	}
+	else if (HeapTupleIsValid(tuple))
+	{
+		/*
+		 * No USAGE on the type. Raise an error, otherwise the output
+		 * parameters stay unset and the caller uses them uninitialized.
+		 */
+		ReleaseSysCache(tuple);
+		aclcheck_error_type(ACLCHECK_NO_PRIV, tvp_proargtype);
 	}
 
 	if(!xactStarted)

@@ -385,6 +385,13 @@ typedef struct PLtsql_expr
 	/* here for itvf? queries with all idents replaced with NULLs */
 	char	   *itvf_query;
 	/* make sure always set to NULL */
+
+	/*
+	 * FOR XML namespace declarations from the WITH XMLNAMESPACES clause of a
+	 * query that is planned apart from its statement, such as a cursor's
+	 * query, formatted as in PLtsql_stmt_execsql.
+	 */
+	char	   *xml_namespace_decls;
 } PLtsql_expr;
 
 /*
@@ -1146,7 +1153,13 @@ typedef struct PLtsql_stmt_return_query
 	PLtsql_expr *query;			/* if static query */
 	PLtsql_expr *dynquery;		/* if dynamic query (RETURN QUERY EXECUTE) */
 	List	   *params;			/* USING arguments for dynamic query */
+	char	   *xml_namespace_decls;	/* FOR XML namespace declarations of
+										 * an inline table-valued function
+										 * body, as in PLtsql_stmt_execsql */
 } PLtsql_stmt_return_query;
+
+/* FOR XML namespace declarations of the query being prepared; see prepare.c */
+extern const char *pltsql_preparing_xml_namespace_decls;
 
 /*
  * RAISE statement
@@ -2377,7 +2390,8 @@ typedef enum BbfIdentMappingObjType
 	BBF_IDENT_CONSTRAINT,		/* pg_constraint */
 	BBF_IDENT_SEQUENCE,			/* pg_class      */
 	BBF_IDENT_TYPE,				/* pg_type       */
-	BBF_IDENT_PARAMETER			/* pg_proc       */
+	BBF_IDENT_PARAMETER,		/* pg_proc       */
+	BBF_IDENT_DEFAULT			/* pg_attrdef, keyed by column name */
 } BbfIdentMappingObjType;
 
 extern Oid	get_bbf_ident_mapping_oid(void);
@@ -2398,15 +2412,31 @@ extern void delete_bbf_ident_mapping(const char *truncated_name,
 extern void delete_bbf_ident_mapping_for_drop(ObjectType removeType,
 											  const char *schema_name,
 											  const char *major_name);
-extern void update_bbf_ident_mapping_parent(const char *nspname,
-											 BbfIdentMappingObjType objtype,
-											 const char *old_parent_name,
-											 const char *new_parent_name);
+extern void update_bbf_ident_mapping_key(const char *truncated_name,
+										 const char *new_name,
+										 const char *nspname,
+										 BbfIdentMappingObjType objtype,
+										 const char *parent_name);
 extern void update_bbf_ident_mapping_nspname(const char *old_nspname,
 											 const char *new_nspname);
 extern void clean_up_bbf_ident_mapping(const char *nspname);
 extern void clean_up_bbf_ident_mapping_for_db(int16 dbid);
 extern const char *skip_collist_separators(const char *p);
+extern char *constraint_original_name(const char *queryString, int location);
+extern void store_default_constraint_name(Oid relid, const char *nspname,
+										  const char *relname,
+										  const char *attname,
+										  const char *key,
+										  const char *original_name);
+extern char *get_default_constraint_column(const char *nspname,
+										   const char *relname,
+										   const char *key);
+extern Oid	get_default_constraint_oid(const char *name, Oid nspoid,
+									   Oid user_id);
+extern char *get_default_constraint_name(Oid attrdef_oid);
+pg_noreturn extern void report_name_in_use(const char *name);
+extern void delete_bbf_ident_mapping_on_drop(Oid relid, int subId,
+											 void *arg);
 extern void store_table_constraint_original_names(CreateStmt *create_stmt,
 												  RangeVar *rel,
 												  const char *queryString);
@@ -2542,6 +2572,7 @@ typedef struct
 
 extern ANTLR_result antlr_parser_cpp(const char *sourceText);
 extern void report_antlr_error(ANTLR_result result);
+extern bool pltsql_parseonly_enabled(void);
 
 /*
  *  Configurations for iterative executor

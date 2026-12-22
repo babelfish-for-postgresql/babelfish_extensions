@@ -343,6 +343,10 @@ static ExecutorStart_hook_type prev_ExecutorStart = NULL;
 static ExecutorRun_hook_type prev_ExecutorRun = NULL;
 static ExecutorFinish_hook_type prev_ExecutorFinish = NULL;
 static ExecutorEnd_hook_type prev_ExecutorEnd = NULL;
+
+/* True while a foreign key query runs (see ri_PerformCheck) */
+static bool in_fk_query = false;
+
 static GetNewObjectId_hook_type prev_GetNewObjectId_hook = NULL;
 static GetNewTempObjectId_hook_type prev_GetNewTempObjectId_hook = NULL;
 static GetNewTempOidWithIndex_hook_type prev_GetNewTempOidWithIndex_hook = NULL;
@@ -1225,6 +1229,14 @@ pltsql_ExecFuncProc_AclCheck(Oid funcid, Expr *expr)
 			}
 			else
 			{
+				/*
+				 * A foreign key query runs as the table owner (see
+				 * ri_PerformCheck). Check a function it runs against the
+				 * login, like the tables it reads.
+				 */
+				if (in_fk_query)
+					userid = GetSessionUserId();
+
 				/* If user already has the permission then return */
 				if (object_aclcheck(ProcedureRelationId, funcid, userid, ACL_EXECUTE) == ACLCHECK_OK)
 					return ACLCHECK_OK;
@@ -1463,6 +1475,7 @@ static void
 pltsql_ExecutorStart(QueryDesc *queryDesc, int eflags)
 {
 	int			ef = pltsql_explain_only ? EXEC_FLAG_EXPLAIN_ONLY : eflags;
+	bool		save_in_fk_query = in_fk_query;
 
 	if (pltsql_explain_analyze)
 	{
@@ -1492,6 +1505,14 @@ pltsql_ExecutorStart(QueryDesc *queryDesc, int eflags)
 	if (IS_TDS_CLIENT() && queryDesc->plannedstmt != NULL && !InSecurityRestrictedOperation())
 	{
 		ListCell	*lc;
+
+		/*
+		 * A foreign key check that starts inside a foreign key query is
+		 * checked against the login, like any query there. Change a copy, so
+		 * that the login does not stay in the cached plan of that check.
+		 */
+		if (in_fk_query)
+			queryDesc->plannedstmt = copyObject(queryDesc->plannedstmt);
 
 		foreach(lc, queryDesc->plannedstmt->permInfos)
 		{
@@ -1523,19 +1544,31 @@ pltsql_ExecutorStart(QueryDesc *queryDesc, int eflags)
 					{
 						Oid relOwner = get_rel_owner(relOid);
 
+						/*
+						 * A foreign key check runs as the owner of the table
+						 * it queries (see ri_PerformCheck); checkAsUser stays
+						 * unset for that table. A query that runs inside the
+						 * foreign key query is checked as usual.
+						 */
+						bool is_fk_check = InNoForceRLSOperation() && !in_fk_query &&
+							relOwner == GetUserId();
+
 						if (OidIsValid(perminfo->checkAsUser) && !isTempNamespace(schema_id))
 						{
 							Oid loginId = get_login_for_user(perminfo->checkAsUser, nspname);
 							if (OidIsValid(loginId))
 								perminfo->checkAsUser = loginId;
 						}
-						else
+						else if (!is_fk_check)
 							perminfo->checkAsUser = GetSessionUserId();
 						if (pltsql_enable_ownership_chaining && is_valid_func_ownership_chain(perminfo, relOwner))
 						{
 							perminfo->checkAsUser = relOwner;
 						}
 					}
+					/* Inside a foreign key query, a shared schema is checked against the login too */
+					else if (nspname != NULL && in_fk_query && !OidIsValid(perminfo->checkAsUser))
+						perminfo->checkAsUser = GetSessionUserId();
 					if (nspname)
 						pfree(nspname);
 				}
@@ -1559,10 +1592,21 @@ pltsql_ExecutorStart(QueryDesc *queryDesc, int eflags)
 		replace_params_in_plan_tree(queryDesc->plannedstmt->planTree, &context);
 	}
 
-	if (prev_ExecutorStart)
-		prev_ExecutorStart(queryDesc, ef);
-	else
-		standard_ExecutorStart(queryDesc, ef);
+	/* Starting a query can run user code too, such as a reloaded domain CHECK */
+	if (InNoForceRLSOperation())
+		in_fk_query = true;
+	PG_TRY();
+	{
+		if (prev_ExecutorStart)
+			prev_ExecutorStart(queryDesc, ef);
+		else
+			standard_ExecutorStart(queryDesc, ef);
+	}
+	PG_FINALLY();
+	{
+		in_fk_query = save_in_fk_query;
+	}
+	PG_END_TRY();
 
 	if (is_explain_analyze_mode() && !queryDesc->totaltime)
 	{
@@ -1582,6 +1626,8 @@ pltsql_ExecutorStart(QueryDesc *queryDesc, int eflags)
 static void
 pltsql_ExecutorRun(QueryDesc *queryDesc, ScanDirection direction, uint64 count)
 {
+	bool		save_in_fk_query = in_fk_query;
+
 	if (pltsql_explain_only)
 	{
 		EState	   *estate;
@@ -1616,22 +1662,44 @@ pltsql_ExecutorRun(QueryDesc *queryDesc, ScanDirection direction, uint64 count)
 		 && sql_dialect == SQL_DIALECT_TSQL)
 		count = pltsql_rowcount;
 
-	if (prev_ExecutorRun)
-		prev_ExecutorRun(queryDesc, direction, count);
-	else
-		standard_ExecutorRun(queryDesc, direction, count);
+	if (InNoForceRLSOperation())
+		in_fk_query = true;
+	PG_TRY();
+	{
+		if (prev_ExecutorRun)
+			prev_ExecutorRun(queryDesc, direction, count);
+		else
+			standard_ExecutorRun(queryDesc, direction, count);
+	}
+	PG_FINALLY();
+	{
+		in_fk_query = save_in_fk_query;
+	}
+	PG_END_TRY();
 }
 
 static void
 pltsql_ExecutorFinish(QueryDesc *queryDesc)
 {
+	bool		save_in_fk_query = in_fk_query;
+
 	if (pltsql_explain_only)
 		return;
 
-	if (prev_ExecutorFinish)
-		prev_ExecutorFinish(queryDesc);
-	else
-		standard_ExecutorFinish(queryDesc);
+	if (InNoForceRLSOperation())
+		in_fk_query = true;
+	PG_TRY();
+	{
+		if (prev_ExecutorFinish)
+			prev_ExecutorFinish(queryDesc);
+		else
+			standard_ExecutorFinish(queryDesc);
+	}
+	PG_FINALLY();
+	{
+		in_fk_query = save_in_fk_query;
+	}
+	PG_END_TRY();
 }
 
 static void
@@ -3631,7 +3699,11 @@ bbf_object_access_hook(ObjectAccessType access, Oid classId, Oid objectId, int s
 		}
 	}
 	if (sql_dialect != SQL_DIALECT_TSQL)
+	{
+		if (access == OAT_DROP && classId == RelationRelationId)
+			delete_bbf_ident_mapping_on_drop(objectId, subId, arg);
 		return;
+	}
 
 	if (access == OAT_DROP && classId == AuthIdRelationId)
 		drop_bbf_roles(access, classId, objectId, subId, arg);
@@ -6002,6 +6074,7 @@ pltsql_planner_hook(Query *parse, const char *query_string, int cursorOptions, P
 {
 	PlannedStmt *plan;
 	PLtsql_execstate *estate = NULL;
+	bool		save_in_fk_query = in_fk_query;
 
 	if (IS_TDS_CLIENT() && !InSecurityRestrictedOperation())
 		update_rte_perms_info_walker((Node *) parse, NULL);
@@ -6019,10 +6092,21 @@ pltsql_planner_hook(Query *parse, const char *query_string, int cursorOptions, P
 		Assert(estate != NULL);
 		INSTR_TIME_SET_CURRENT(estate->planning_start);
 	}
-	if (prev_planner_hook)
-		plan = prev_planner_hook(parse, query_string, cursorOptions, boundParams);
-	else
-		plan = standard_planner(parse, query_string, cursorOptions, boundParams);
+	/* Functions the planner evaluates are not part of the foreign key query */
+	if (InNoForceRLSOperation())
+		in_fk_query = true;
+	PG_TRY();
+	{
+		if (prev_planner_hook)
+			plan = prev_planner_hook(parse, query_string, cursorOptions, boundParams);
+		else
+			plan = standard_planner(parse, query_string, cursorOptions, boundParams);
+	}
+	PG_FINALLY();
+	{
+		in_fk_query = save_in_fk_query;
+	}
+	PG_END_TRY();
 	if (pltsql_explain_analyze)
 	{
 		INSTR_TIME_SET_CURRENT(estate->planning_end);
