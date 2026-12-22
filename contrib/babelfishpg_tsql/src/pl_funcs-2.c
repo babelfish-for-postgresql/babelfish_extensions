@@ -860,7 +860,7 @@ get_grantees_names(List *grantees, StringInfo grantees_names)
 {
 	for (int i = 0; i < list_length(grantees); i++)
 	{
-		char	   *grantee_name = (char *) list_nth(grantees, i);
+		char	   *grantee_name = strVal(list_nth(grantees, i));
 
 		if (i < list_length(grantees) - 1)
 			appendStringInfo(grantees_names, "%s, ", grantee_name);

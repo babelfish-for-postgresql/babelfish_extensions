@@ -1,0 +1,13 @@
+-- tsql
+DROP PROCEDURE IF EXISTS dbo.babel_pcsf_qi;
+GO
+DROP PROCEDURE IF EXISTS dbo.babel_pcsf_p;
+GO
+DROP PROCEDURE IF EXISTS dbo.babel_pcsf_nc;
+GO
+DROP USER IF EXISTS babel_pcsf_user;
+GO
+DROP LOGIN babel_pcsf_user;
+GO
+DROP SCHEMA babel_pcsf_s1;
+GO
