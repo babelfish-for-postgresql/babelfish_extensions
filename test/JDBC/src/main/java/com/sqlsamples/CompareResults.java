@@ -158,6 +158,12 @@ public class CompareResults {
                     updateCount = stmt.getUpdateCount();
                 } catch (SQLException e) {
                     handleSQLExceptionWithFile(e, bw, logger);
+                    // a closed statement fails every call, so retrying would never end
+                    try {
+                        if (stmt.isClosed()) return;
+                    } catch (SQLException ce) {
+                        return;
+                    }
                 }
                 resultsProcessed++;
             } while (exceptionOccurred);
