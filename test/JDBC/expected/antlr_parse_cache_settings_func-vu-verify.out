@@ -1,0 +1,160 @@
+-- tsql
+
+-- sys.antlr_parse_cache_settings() lists the settings a parse cache lookup
+-- compares: for a routine, the value in this session and the value stored
+-- with its cached tree; without a routine, the settings of this session's
+-- batches.
+-- An Instance-level dump/restore drops login passwords, so reset the one
+-- this test connects with
+ALTER LOGIN babel_pcsf_user WITH PASSWORD = '12345678';
+GO
+SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'on', false);
+GO
+~~START~~
+text
+on
+~~END~~
+
+SET QUOTED_IDENTIFIER OFF;
+GO
+CREATE PROCEDURE dbo.babel_pcsf_qi AS SELECT "x" AS v;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE PROCEDURE dbo.babel_pcsf_p AS SELECT 1 AS v;
+GO
+GRANT EXECUTE ON dbo.babel_pcsf_p TO babel_pcsf_user;
+GO
+SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'off', false);
+GO
+~~START~~
+text
+off
+~~END~~
+
+CREATE PROCEDURE dbo.babel_pcsf_nc AS SELECT 2 AS v;
+GO
+
+-- one row per setting, plus babelfish_version for a routine and
+-- check_function_bodies for a batch, and the signature
+SELECT COUNT(*) AS routine_rows FROM sys.antlr_parse_cache_settings(sys.object_id('dbo.babel_pcsf_p'));
+GO
+~~START~~
+int
+43
+~~END~~
+
+SELECT COUNT(*) AS batch_rows FROM sys.antlr_parse_cache_settings();
+GO
+~~START~~
+int
+43
+~~END~~
+
+
+-- same settings as at CREATE: every row matches
+SELECT COUNT(*) AS matching_rows FROM sys.antlr_parse_cache_settings(sys.object_id('dbo.babel_pcsf_p')) WHERE is_match = 1;
+GO
+~~START~~
+int
+43
+~~END~~
+
+
+-- created under QUOTED_IDENTIFIER OFF, looked up under ON
+SELECT setting_name, session_value, cached_value, is_match
+FROM sys.antlr_parse_cache_settings(sys.object_id('dbo.babel_pcsf_qi'))
+WHERE is_match = 0 AND setting_name <> 'signature';
+GO
+~~START~~
+text#!#text#!#text#!#bit
+quoted_identifier#!#on#!#off#!#0
+~~END~~
+
+
+-- an escape hatch set differently from CREATE
+SELECT set_config('babelfishpg_tsql.escape_hatch_storage_options', 'strict', false);
+GO
+~~START~~
+text
+strict
+~~END~~
+
+SELECT setting_name, session_value, cached_value, is_match
+FROM sys.antlr_parse_cache_settings(sys.object_id('dbo.babel_pcsf_p'))
+WHERE is_match = 0 AND setting_name <> 'signature';
+GO
+~~START~~
+text#!#text#!#text#!#bit
+escape_hatch_storage_options#!#strict#!#ignore#!#0
+~~END~~
+
+SELECT set_config('babelfishpg_tsql.escape_hatch_storage_options', 'ignore', false);
+GO
+~~START~~
+text
+ignore
+~~END~~
+
+
+-- no cached tree: no stored values, and nothing matches
+SELECT setting_name, session_value, cached_value, is_match
+FROM sys.antlr_parse_cache_settings(sys.object_id('dbo.babel_pcsf_nc'))
+WHERE setting_name IN ('quoted_identifier', 'search_path');
+GO
+~~START~~
+text#!#text#!#text#!#bit
+quoted_identifier#!#on#!#<NULL>#!#0
+search_path#!#master_dbo, master_dbo, sys, pg_catalog#!#<NULL>#!#0
+~~END~~
+
+
+-- the session's batch settings: no stored values
+SELECT setting_name, session_value, cached_value, is_match
+FROM sys.antlr_parse_cache_settings()
+WHERE setting_name IN ('check_function_bodies', 'quoted_identifier', 'search_path');
+GO
+~~START~~
+text#!#text#!#text#!#bit
+check_function_bodies#!#off#!#<NULL>#!#<NULL>
+quoted_identifier#!#on#!#<NULL>#!#<NULL>
+search_path#!#master_dbo, master_dbo, sys, pg_catalog#!#<NULL>#!#<NULL>
+~~END~~
+
+SET QUOTED_IDENTIFIER OFF;
+GO
+SELECT setting_name, session_value
+FROM sys.antlr_parse_cache_settings()
+WHERE setting_name = 'quoted_identifier';
+GO
+~~START~~
+text#!#text
+quoted_identifier#!#off
+~~END~~
+
+SET QUOTED_IDENTIFIER ON;
+GO
+
+-- no such routine
+SELECT COUNT(*) FROM sys.antlr_parse_cache_settings(0);
+GO
+~~START~~
+int
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: function with OID 0 does not exist)~~
+
+-- terminate-tsql-conn
+
+-- tsql      user=babel_pcsf_user password=12345678
+-- a caller whose default schema differs from the creator's
+SELECT setting_name, session_value, cached_value, is_match
+FROM sys.antlr_parse_cache_settings(sys.object_id('dbo.babel_pcsf_p'))
+WHERE is_match = 0 AND setting_name <> 'signature';
+GO
+~~START~~
+text#!#text#!#text#!#bit
+search_path#!#master_babel_pcsf_s1, master_dbo, sys, pg_catalog#!#master_dbo, master_dbo, sys, pg_catalog#!#0
+~~END~~
+
+-- terminate-tsql-conn user=babel_pcsf_user password=12345678

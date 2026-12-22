@@ -53,7 +53,7 @@
 #include "iterative_exec.h"
 #include "multidb.h"
 #include "collation.h"
-#include "antlr_batch_parse_cache.h"
+#include "antlr_cache.h"
 
 /* ----------
  * Our own local and global variables
@@ -353,6 +353,7 @@ do_compile(FunctionCallInfo fcinfo,
 	int		   *typmods = NULL; /* typmod of each argument if available */
 	CompileContext *cmpl_ctx = create_compile_context();
 	bool		antlr_parse_cache_enabled_for_func = false;
+	bool		antlr_parse_cache_keep_row = false;
 
 	/* saved for validate_parse_cache ANTLR parse tree comparison */
 	PLtsql_stmt_block *validation_cached_tree = NULL;  
@@ -964,7 +965,8 @@ do_compile(FunctionCallInfo fcinfo,
 			}
 
 			cached_result = pltsql_restore_antlr_parse_cache_result(procTup,
-															 &antlr_parse_cache_enabled_for_func);
+															 &antlr_parse_cache_enabled_for_func,
+															 &antlr_parse_cache_keep_row);
 
 			/* Restore original context */
 			MemoryContextSwitchTo(save_cxt);
@@ -1162,8 +1164,10 @@ skip_antlr_parsing:
 	 *
 	 * Skip during CREATE/ALTER (forValidator) to avoid conflicts with
 	 * pltsql_store_func_default_positions that handles cache writes for DDL.
+	 * Also skip when the row holds a valid tree parsed under other session
+	 * settings: it stays for the callers it fits.
 	 */
-	if (!forValidator && !function->from_cache)
+	if (!forValidator && !function->from_cache && !antlr_parse_cache_keep_row)
 		pltsql_update_func_antlr_parse_cache(procTup, function);
 
 	/* Debug dump for completed functions */
