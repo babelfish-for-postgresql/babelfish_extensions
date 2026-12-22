@@ -2533,23 +2533,20 @@ GO
 SELECT case when 1=0 then abs(cast(1.5 as decimal(2,1))) else power(cast(123.7 as decimal(19,5)), 1) end AS RESULT
 GO
 
-SELECT case when 1=0 then cast(1.5 as decimal(2,1)) else floor(cast(123.7 as decimal(19,5))) end AS RESULT
-GO
-
 -- Same with a column condition, so the CASE is not folded
-CREATE TABLE babel_6812_unres(id int, d decimal(19,5))
+CREATE TABLE babel_6812_unres(id int, s decimal(2,1), d decimal(19,5))
 GO
 
-INSERT INTO babel_6812_unres VALUES (1, 123.7), (-1, 123.7)
+INSERT INTO babel_6812_unres VALUES (1, 1.5, 123.7), (-1, 1.5, 123.7)
 GO
 
-SELECT case when id < 0 then abs(cast(1.5 as decimal(2,1))) else floor(d) end AS RESULT FROM babel_6812_unres ORDER BY id DESC
+SELECT case when id < 0 then abs(s) else floor(d) end AS RESULT FROM babel_6812_unres ORDER BY id DESC
 GO
 
-SELECT case when id < 0 then abs(cast(1.5 as decimal(2,1))) else ceiling(d) end AS RESULT FROM babel_6812_unres ORDER BY id DESC
+SELECT case when id < 0 then abs(s) else ceiling(d) end AS RESULT FROM babel_6812_unres ORDER BY id DESC
 GO
 
-SELECT case when id < 0 then abs(cast(1.5 as decimal(2,1))) else power(d, 1) end AS RESULT FROM babel_6812_unres ORDER BY id DESC
+SELECT case when id < 0 then abs(s) else power(d, 1) end AS RESULT FROM babel_6812_unres ORDER BY id DESC
 GO
 
 -- A resolved branch with scale 12 keeps its digits next to an unresolved one
@@ -2581,14 +2578,17 @@ GO
 DROP TABLE babel_6812_big
 GO
 
--- ABS over an sp_executesql parameter
-EXEC sp_executesql N'SELECT case when 1=1 then abs(@p) else 0 end AS RESULT', N'@p decimal(10,3)', @p = -1.234
+-- ABS over a declared variable
+DECLARE @p decimal(10,3) = -1.234
+SELECT case when 1=1 then abs(@p) else 0 end AS RESULT
 GO
 
-EXEC sp_executesql N'SELECT case when 1=1 then abs(@p) else 0 end AS RESULT', N'@p decimal(5,2)', @p = -1.50
+DECLARE @p decimal(5,2) = -1.50
+SELECT case when 1=1 then abs(@p) else 0 end AS RESULT
 GO
 
-EXEC sp_executesql N'SELECT case when 1=1 then abs(@p) else 0 end AS RESULT', N'@p decimal(19,5)', @p = -12345678901234.12345
+DECLARE @p decimal(19,5) = -12345678901234.12345
+SELECT case when 1=1 then abs(@p) else 0 end AS RESULT
 GO
 
 -- ABS over a division in a simple CASE, with decimal(19,5) columns

@@ -111,6 +111,9 @@ static Node* tsql_resolve_unknwon_literal_hook(ParseState *pstate, Node *expr, O
 int		tds_default_numeric_precision = 38;
 int		tds_default_numeric_scale = 8;
 
+/* Set while resolving a numeric typmod as before ABS had one. */
+static bool skip_abs_typmod = false;
+
 static Oid tsql_fixeddecimal_numeric_oid = InvalidOid;
 static Oid tsql_numeric_fixeddecimal_oid = InvalidOid;
 static Oid tsql_bit_numeric_oid = InvalidOid;
@@ -1261,6 +1264,32 @@ is_namespace_sys_or_pg_catalog(Oid nspoid)
 	return false;
 }
 
+/*
+ * Resolve as before ABS had a typmod, with integer branches skipped:
+ * the common typmod of exprs if given, else the typmod of expr.
+ */
+static int32
+resolve_typmod_skip_abs(Plan *plan, Node *expr, List *exprs, bool *found)
+{
+	volatile int32 typmod = -1;
+	bool		   saved = skip_abs_typmod;
+
+	skip_abs_typmod = true;
+	PG_TRY();
+	{
+		if (exprs != NIL)
+			typmod = tsql_select_common_typmod_hook(NULL, exprs, NUMERICOID);
+		else
+			typmod = resolve_numeric_typmod_from_exp(plan, expr, found);
+	}
+	PG_FINALLY();
+	{
+		skip_abs_typmod = saved;
+	}
+	PG_END_TRY();
+	return typmod;
+}
+
 /* 
  * Look for a typmod to return from a numeric expression,
  * also for cases where we cannot compute the expression typmod return -1 and set found as false.
@@ -1743,7 +1772,7 @@ resolve_numeric_typmod_from_exp(Plan *plan, Node *expr, bool *found)
 						 * pg_catalog.abs(numeric), so a rename cannot break it.
 						 */
 						if ((strlen(funcName) == 5 && (strncmp(funcName, "round", 5) == 0)) ||
-							func_oid == F_ABS_NUMERIC)
+							(func_oid == F_ABS_NUMERIC && !skip_abs_typmod))
 						{
 							if (list_length(func->args) >= 1)
 							{
@@ -1804,7 +1833,6 @@ resolve_numeric_typmod_from_exp(Plan *plan, Node *expr, bool *found)
 				ListCell	*lc;
 				Node		*arg;
 				int32		arg_typmod;
-				int32		result_precision;
 				uint8_t		precision,
 						max_integral_precision = 0,
 						scale,
@@ -1837,15 +1865,10 @@ resolve_numeric_typmod_from_exp(Plan *plan, Node *expr, bool *found)
 					max_scale = Max(scale, max_scale);
 					max_integral_precision = Max(precision - scale, max_integral_precision);
 				}
-				result_precision = (int32) max_integral_precision + (int32) max_scale;
-
-				/* Unknown, rather than truncate values to fit 38 digits. */
-				if (result_precision > TDS_MAX_NUM_PRECISION)
-				{
-					if (found != NULL) *found = false;
-					return -1;
-				}
-				return ((result_precision << 16) | max_scale) + VARHDRSZ;
+				/* More than 38 digits: resolve as before. */
+				if (max_integral_precision + max_scale > TDS_MAX_NUM_PRECISION && !skip_abs_typmod)
+					return resolve_typmod_skip_abs(plan, expr, NIL, found);
+				return (((max_integral_precision + max_scale) << 16) | max_scale) + VARHDRSZ;
 			}
 		case T_CaseExpr:
 			{
@@ -3456,15 +3479,19 @@ tsql_select_common_typmod_hook(ParseState *pstate, List *exprs, Oid common_type)
 				if (!is_tsql_exact_numeric_type(type))
 					continue;
 
-				if (typmod == -1)
+				/* Integers count with the digits of their largest value. */
+				if (typmod == -1 && !skip_abs_typmod &&
+					!(IsA(expr, Const) && ((Const *) expr)->constisnull))
 				{
-					/* Skip NULL constants and integers. */
-					if (!is_numeric_datatype(type) ||
-						(IsA(expr, Const) && ((Const *) expr)->constisnull))
-						continue;
-					unresolved_numeric = true;
-					continue;
+					if (is_numeric_datatype(type))
+						unresolved_numeric = true;
+					else if ((*common_utility_plugin_ptr->is_tsql_bit_datatype) (getBaseType(type)))
+						typmod = ((1 << 16) | 0) + VARHDRSZ;
+					else
+						typmod = get_default_typmod_for_fixedsize_dataypes(type);
 				}
+				if (typmod == -1)
+					continue;
 
 				scale = (typmod - VARHDRSZ) & 0xffff;
 				precision = ((typmod - VARHDRSZ) >> 16) & 0xffff;
@@ -3551,13 +3578,9 @@ tsql_select_common_typmod_hook(ParseState *pstate, List *exprs, Oid common_type)
 
 	if (common_type == NUMERICOID || getBaseType(common_type) == NUMERICOID)
 	{
-		/*
-		 * A numeric branch with unknown typmod: keep the largest known scale,
-		 * but at least the default, and leave the rest for integer digits.
-		 */
+		/* A decimal branch with unknown typmod: resolve as before. */
 		if (unresolved_numeric)
-			return ((TDS_MAX_NUM_PRECISION << 16) |
-					Max(max_scale, tds_default_numeric_scale)) + VARHDRSZ;
+			return resolve_typmod_skip_abs(NULL, NULL, exprs, NULL);
 		return numeric_result_typmod;
 	}
 		
