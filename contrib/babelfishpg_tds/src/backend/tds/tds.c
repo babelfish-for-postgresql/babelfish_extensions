@@ -25,7 +25,7 @@
 #include "src/include/tds_int.h"
 #include "src/include/tds_secure.h"
 #include "src/include/tds_instr.h"
-#include "src/antlr_batch_parse_cache.h"
+#include "src/antlr_cache.h"
 #include "commands/defrem.h"
 #include "fmgr.h"
 #include "pgstat.h"

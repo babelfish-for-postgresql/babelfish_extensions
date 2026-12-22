@@ -37,7 +37,8 @@ typedef struct PLtsql_cached_parse_result
 } PLtsql_cached_parse_result;
 
 extern PLtsql_cached_parse_result *pltsql_restore_antlr_parse_cache_result(HeapTuple proctup,
-																	bool *out_cache_enabled);
+																	bool *out_cache_enabled,
+																	bool *out_keep_row);
 extern bool is_antlr_parse_cache_enabled_for_routine(HeapTuple proctup, HeapTuple bbftup);
 extern void pltsql_fill_antlr_parse_cache_columns(PLtsql_function *function,
 												  Datum *new_record,

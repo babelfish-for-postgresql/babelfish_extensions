@@ -104,7 +104,7 @@
 #include "schemacmds.h"
 #include "session.h"
 #include "pltsql.h"
-#include "antlr_batch_parse_cache.h"
+#include "antlr_cache.h"
 #include "pltsql_partition.h"
 #include "pltsql_permissions.h"
 #include "pl_explain.h"

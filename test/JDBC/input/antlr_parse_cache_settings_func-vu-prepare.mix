@@ -1,0 +1,11 @@
+-- tsql
+-- Objects for antlr_parse_cache_settings_func-vu-verify: a login whose
+-- default schema differs from dbo. The cached routines are created in the
+-- verify script, so the output does not depend on the version that wrote
+-- the cache.
+CREATE SCHEMA babel_pcsf_s1;
+GO
+CREATE LOGIN babel_pcsf_user WITH PASSWORD = '12345678';
+GO
+CREATE USER babel_pcsf_user FOR LOGIN babel_pcsf_user WITH DEFAULT_SCHEMA = babel_pcsf_s1;
+GO

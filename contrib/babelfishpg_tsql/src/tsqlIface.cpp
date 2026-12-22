@@ -1989,7 +1989,7 @@ validate_forxml_column_alias_prefixes(TSqlParser::Select_listContext *selectList
 static InsertExecInfo *
 get_insert_exec_info(TSqlParser::Dml_statementContext *ctx)
 {
-	InsertExecInfo *info = (InsertExecInfo *) palloc0(sizeof(InsertExecInfo));
+	InsertExecInfo *info = makeNode(InsertExecInfo);
 	char *tbl_name = NULL;
 	char *tbl_schema = NULL;
 	char *tbl_db = NULL;
@@ -2030,7 +2030,7 @@ get_insert_exec_info(TSqlParser::Dml_statementContext *ctx)
 				std::string col_name = stripQuoteFromId(ids.back());
 				if (!col_name.empty())
 					column_list = lappend(column_list,
-						downcase_truncate_identifier(col_name.c_str(), col_name.length(), true));
+						makeString(downcase_truncate_identifier(col_name.c_str(), col_name.length(), true)));
 			}
 		}
 	}
@@ -8485,12 +8485,12 @@ makeGrantdbStatement(TSqlParser::Security_statementContext *ctx)
 						{
 							std::string id_str = ::getFullText(prin->id());
 							char *grantee_name = pstrdup(downcase_truncate_identifier(id_str.c_str(), id_str.length(), true));
-							grantee_list = lappend(grantee_list, grantee_name);
+							grantee_list = lappend(grantee_list, makeString(grantee_name));
 						}
 						if (prin->PUBLIC())
 						{
 							char *grantee_name = pstrdup(PUBLIC_ROLE_NAME);
-							grantee_list = lappend(grantee_list, grantee_name);
+							grantee_list = lappend(grantee_list, makeString(grantee_name));
 						}
 					}
 					result->grantees = grantee_list;
@@ -8521,12 +8521,12 @@ makeGrantdbStatement(TSqlParser::Security_statementContext *ctx)
 					{
 						std::string id_str = stripQuoteFromId(prin->id());
 						char *grantee_name = pstrdup(downcase_truncate_identifier(id_str.c_str(), id_str.length(), true));
-						grantee_list = lappend(grantee_list, grantee_name);
+						grantee_list = lappend(grantee_list, makeString(grantee_name));
 					}
 					if (prin->PUBLIC())
 					{
 						char *grantee_name = pstrdup(PUBLIC_ROLE_NAME);
-						grantee_list = lappend(grantee_list, grantee_name);
+						grantee_list = lappend(grantee_list, makeString(grantee_name));
 					}
 				}
 				int privileges = 0;
@@ -8579,12 +8579,12 @@ makeGrantdbStatement(TSqlParser::Security_statementContext *ctx)
 						{
 							std::string id_str = ::getFullText(prin->id());
 							char *grantee_name = pstrdup(downcase_truncate_identifier(id_str.c_str(), id_str.length(), true));
-							grantee_list = lappend(grantee_list, grantee_name);
+							grantee_list = lappend(grantee_list, makeString(grantee_name));
 						}
 						if (prin->PUBLIC())
 						{
 							char *grantee_name = pstrdup(PUBLIC_ROLE_NAME);
-							grantee_list = lappend(grantee_list, grantee_name);
+							grantee_list = lappend(grantee_list, makeString(grantee_name));
 						}
 					}
 					result->grantees = grantee_list;
@@ -8614,12 +8614,12 @@ makeGrantdbStatement(TSqlParser::Security_statementContext *ctx)
 					{
 						std::string id_str = stripQuoteFromId(prin->id());
 						char *grantee_name = pstrdup(downcase_truncate_identifier(id_str.c_str(), id_str.length(), true));
-						grantee_list = lappend(grantee_list, grantee_name);
+						grantee_list = lappend(grantee_list, makeString(grantee_name));
 					}
 					if (prin->PUBLIC())
 					{
 						char *grantee_name = pstrdup(PUBLIC_ROLE_NAME);
-						grantee_list = lappend(grantee_list, grantee_name);
+						grantee_list = lappend(grantee_list, makeString(grantee_name));
 					}
 				}
 				int privileges = 0;
