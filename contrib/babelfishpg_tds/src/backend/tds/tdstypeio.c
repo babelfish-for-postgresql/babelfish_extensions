@@ -2235,6 +2235,7 @@ TdsRecvTypeTable(const char *message, const ParameterToken token)
 	TvpRowData *row = token->tvpInfo->rowData;
 	TvpColMetaData *colMetaData = token->tvpInfo->colMetaData;
 	bool		xactStarted = IsTransactionOrTransactionBlock();
+	MemoryContext oldContext = CurrentMemoryContext;
 	char	   *finalTableName;
 	char	   *tvpTypeName;
 	TvpLookupItem *item;
@@ -2324,7 +2325,11 @@ TdsRecvTypeTable(const char *message, const ParameterToken token)
 	SPI_finish();
 	PopActiveSnapshot();
 	if (!xactStarted)
+	{
 		CommitTransactionCommand();
+		/* Commit leaves TopMemoryContext current; return to the caller's. */
+		MemoryContextSwitchTo(oldContext);
+	}
 
 	{
 		char	   *src;
@@ -2467,7 +2472,10 @@ TdsRecvTypeTable(const char *message, const ParameterToken token)
 
 		PopActiveSnapshot();
 		if (!xactStarted)
+		{
 			CommitTransactionCommand();
+			MemoryContextSwitchTo(oldContext);
+		}
 
 	}
 	}
