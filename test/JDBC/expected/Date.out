@@ -1956,8 +1956,6 @@ date
 
 SELECT CAST(CAST('2023-06-16' AS char(5)) AS DATE);
 GO
-~~START~~
-date
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: invalid input syntax for type date: "2023-")~~
@@ -1971,8 +1969,6 @@ date
 
 SELECT CAST(CAST('invalid' AS char) AS DATE); -- Negative: Will raise an error
 GO
-~~START~~
-date
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: invalid input syntax for type date: "invalid                       ")~~
@@ -1988,9 +1984,8 @@ SELECT CAST(CAST('' AS char) AS DATE);
 GO
 ~~START~~
 date
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: invalid input syntax for type date: "                              ")~~
+1900-01-01
+~~END~~
 
 
 -- varchar
@@ -2059,8 +2054,6 @@ date
 
 SELECT CAST(CAST(N'2023-06-16' AS NCHAR(5)) AS DATE);
 GO
-~~START~~
-date
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: invalid input syntax for type date: "2023-")~~
@@ -2074,8 +2067,6 @@ date
 
 SELECT CAST(CAST(N'0000-12-31' AS NCHAR) AS DATE); -- Negative: Will raise an error
 GO
-~~START~~
-date
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: date/time field value out of range: "0000-12-31                    ")~~
@@ -2091,9 +2082,8 @@ SELECT CAST(CAST(N'' AS nchar) AS DATE);
 GO
 ~~START~~
 date
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: invalid input syntax for type date: "                              ")~~
+1900-01-01
+~~END~~
 
 
 -- nvarchar

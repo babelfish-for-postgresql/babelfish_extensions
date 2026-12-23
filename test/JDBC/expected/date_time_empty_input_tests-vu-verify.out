@@ -292,9 +292,8 @@ SELECT
 GO
 ~~START~~
 date#!#time#!#date#!#time
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: invalid input syntax for type date: "	         ")~~
+1900-01-01#!#00:00:00.0000000#!#1900-01-01#!#00:00:00.0000000
+~~END~~
 
 
 DECLARE @varchar_tab varchar(10) = CHAR(9);
@@ -365,9 +364,8 @@ SELECT
 GO
 ~~START~~
 date#!#date#!#time#!#time
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: invalid input syntax for type date: "          ")~~
+1900-01-01#!#1900-01-01#!#00:00:00.0000000#!#00:00:00.0000000
+~~END~~
 
 
 

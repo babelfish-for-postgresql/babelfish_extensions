@@ -78,18 +78,16 @@ BEGIN
 END
 GO
 
--- Filtered indexes whose WHERE clause has a date string.  These two are unique,
--- so a second insert of an id shows whether the first row is in the index.
-CREATE TABLE set_dateformat_t_filter (id INT, id2 INT, d DATE)
+-- A filtered index whose WHERE clause has a date string.  It is unique, so a
+-- second insert of an id shows whether the first row is in the index.  One with
+-- CONVERT is tested in set_dateformat_guc, because pg_upgrade can't restore it.
+CREATE TABLE set_dateformat_t_filter (id INT, d DATE)
 GO
 
-CREATE UNIQUE INDEX set_dateformat_i_cast ON set_dateformat_t_filter (id) WHERE d >= N'01/02/2026'
+CREATE UNIQUE INDEX set_dateformat_i_filter ON set_dateformat_t_filter (id) WHERE d >= N'01/02/2026'
 GO
 
-CREATE UNIQUE INDEX set_dateformat_i_convert ON set_dateformat_t_filter (id2) WHERE d >= CONVERT(DATE, '01/02/2026')
-GO
-
-INSERT INTO set_dateformat_t_filter VALUES (1, 1, '2026-01-15')
+INSERT INTO set_dateformat_t_filter VALUES (1, '2026-01-15')
 GO
 ~~ROW COUNT: 1~~
 

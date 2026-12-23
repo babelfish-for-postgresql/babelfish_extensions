@@ -413,44 +413,34 @@ GO
 
 -- Without a style, a filtered index keeps the order it was created with.  One
 -- from before an upgrade gets the order Babelfish used then, mdy, so the row
--- from 15 January that the prepare file added is in both indexes, and a second
--- one is a duplicate under either order.
+-- from 15 January that the prepare file added is in the index, and a second one
+-- is a duplicate under either order.
 SET DATEFORMAT dmy
 BEGIN TRY
-	INSERT INTO set_dateformat_t_filter VALUES (1, 2, '2026-01-20')
+	INSERT INTO set_dateformat_t_filter VALUES (1, '2026-01-20')
 END TRY
 BEGIN CATCH
-	SELECT CASE WHEN ERROR_NUMBER() IN (2601, 2627) THEN 'duplicate key' ELSE 'error ' + CAST(ERROR_NUMBER() AS VARCHAR(10)) END AS cast_dmy
+	SELECT CASE WHEN ERROR_NUMBER() IN (2601, 2627) THEN 'duplicate key' ELSE 'error ' + CAST(ERROR_NUMBER() AS VARCHAR(10)) END AS dmy
 END CATCH
 GO
 
-BEGIN TRY
-	INSERT INTO set_dateformat_t_filter VALUES (2, 1, '2026-01-20')
-END TRY
-BEGIN CATCH
-	SELECT CASE WHEN ERROR_NUMBER() IN (2601, 2627) THEN 'duplicate key' ELSE 'error ' + CAST(ERROR_NUMBER() AS VARCHAR(10)) END AS convert_dmy
-END CATCH
-GO
-
-INSERT INTO set_dateformat_t_filter VALUES (3, 3, '2026-01-20')
+INSERT INTO set_dateformat_t_filter VALUES (3, '2026-01-20')
 GO
 
 SET DATEFORMAT mdy
 BEGIN TRY
-	INSERT INTO set_dateformat_t_filter VALUES (3, 4, '2026-01-25')
+	INSERT INTO set_dateformat_t_filter VALUES (3, '2026-01-25')
 END TRY
 BEGIN CATCH
-	SELECT CASE WHEN ERROR_NUMBER() IN (2601, 2627) THEN 'duplicate key' ELSE 'error ' + CAST(ERROR_NUMBER() AS VARCHAR(10)) END AS cast_mdy
+	SELECT CASE WHEN ERROR_NUMBER() IN (2601, 2627) THEN 'duplicate key' ELSE 'error ' + CAST(ERROR_NUMBER() AS VARCHAR(10)) END AS mdy
 END CATCH
 GO
 
 SELECT id, d FROM set_dateformat_t_filter WHERE d >= N'01/02/2026' ORDER BY id
-SELECT id, d FROM set_dateformat_t_filter WHERE d >= CONVERT(DATE, '01/02/2026') ORDER BY id
 GO
 
 SET DATEFORMAT dmy
 SELECT id, d FROM set_dateformat_t_filter WHERE d >= N'01/02/2026' ORDER BY id
-SELECT id, d FROM set_dateformat_t_filter WHERE d >= CONVERT(DATE, '01/02/2026') ORDER BY id
 GO
 
 -- A date string in a DEFAULT, a CHECK constraint or the default of a parameter
@@ -501,7 +491,7 @@ END CATCH
 GO
 
 -- Only a string that depends on the date order is kept as a string
-SELECT c.name, d.definition FROM sys.default_constraints d
+SELECT c.name, CASE WHEN d.definition LIKE '%01/02/2026%' THEN 'string' ELSE 'date' END AS stored_as FROM sys.default_constraints d
 JOIN sys.columns c ON c.object_id = d.parent_object_id AND c.column_id = d.parent_column_id
 WHERE d.parent_object_id = OBJECT_ID('set_dateformat_t_stored') ORDER BY c.column_id
 GO

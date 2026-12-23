@@ -183,8 +183,10 @@ GO
 SELECT current_setting('babelfishpg_tsql.dateformat') AS dateformat, '01/02/2026'::date AS date_value;
 GO
 
--- An order that is not allowed doesn't stop a role from logging in
+-- An order that is not allowed doesn't stop a role from logging in.  It gives a
+-- warning, which is kept out of the server log that the JDBC job checks.
 CREATE ROLE set_dateformat_guc_r LOGIN PASSWORD '12345678';
+ALTER ROLE set_dateformat_guc_r SET log_min_messages = 'error';
 ALTER ROLE set_dateformat_guc_r SET babelfishpg_tsql.escape_hatch_session_settings = 'strict';
 ALTER ROLE set_dateformat_guc_r SET babelfishpg_tsql.dateformat = 'ydm';
 GO

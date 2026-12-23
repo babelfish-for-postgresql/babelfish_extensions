@@ -27,7 +27,7 @@ isc_check_constraints_db1#!#dbo#!#constraint2#!#(((a <= 20) AND (b > a) AND ((a 
 isc_check_constraints_db1#!#dbo#!#test_datetime_c_date_check#!#((c_date < '2001-01-01'))
 isc_check_constraints_db1#!#dbo#!#test_datetime_c_datetime_check#!#((c_datetime < '2020-10-20 09:00:00'))
 isc_check_constraints_db1#!#dbo#!#test_datetime_c_datetime2_check#!#(((c_datetime2 < '2020-10-20 09:00:00') AND (c_datetime2 < CAST('2020-10-20 09:00:00' AS datetime2(6)))))
-isc_check_constraints_db1#!#dbo#!#test_datetime_c_datetimeoffset_check#!#(((c_datetimeoffset < '2025-12-10 12:32:10 +01:00') AND (c_datetimeoffset < CAST('2025-12-10 12:32:10 +01:00' AS datetimeoffset(4)))))
+isc_check_constraints_db1#!#dbo#!#test_datetime_c_datetimeoffset_check#!#(((c_datetimeoffset < CAST(('12-10-25 12:32:10 +01:00') AS datetimeoffset)) AND (c_datetimeoffset < CAST(('12-10-25 12:32:10 +01:00') AS datetimeoffset(4)))))
 isc_check_constraints_db1#!#dbo#!#test_datetime_c_smalldatetime_check#!#((c_smalldatetime < '2007-05-08 12:35:00'))
 isc_check_constraints_db1#!#dbo#!#test_datetime_c_time_check#!#(((c_time < '09:00:00') AND (c_time < CAST('09:00:00' AS time(6)))))
 isc_check_constraints_db1#!#dbo#!#test_functioncall_col1_check#!#((isjson(col1) > 0))
