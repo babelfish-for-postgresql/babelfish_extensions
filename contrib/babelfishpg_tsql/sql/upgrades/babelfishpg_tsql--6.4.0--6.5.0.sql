@@ -142,7 +142,7 @@ BEGIN
 			ELSE IF @objtype = 'OBJECT'
 				BEGIN
 					DECLARE @count INT;
-					SELECT type INTO #tempTable FROM sys.objects o1 INNER JOIN sys.schemas s1 ON o1.schema_id = s1.schema_id 
+					SELECT o1.type, o1.object_id, o1.parent_object_id INTO #tempTable FROM sys.objects o1 INNER JOIN sys.schemas s1 ON o1.schema_id = s1.schema_id 
 					WHERE s1.name = @schemaname AND (o1.name = @subname OR o1.object_id = OBJECT_ID(sys.babelfish_truncate_identifier(pg_catalog.lower(@schemaname)) + '.' + sys.babelfish_truncate_identifier(pg_catalog.lower(@subname))));
 					SELECT @count = COUNT(*) FROM #tempTable;
 
@@ -157,7 +157,7 @@ BEGIN
 											WHEN p.prokind = 'a' THEN 'AF'
 											WHEN format_type(p.prorettype, NULL) = 'trigger' THEN 'TR'
 											ELSE 'FN'
-										END as sys.bpchar(2)) AS type INTO #tempTable
+										END as sys.bpchar(2)) AS type, CAST(NULL AS INT) AS object_id, CAST(NULL AS INT) AS parent_object_id INTO #tempTable
 							FROM pg_proc p INNER JOIN sys.schemas s1 ON p.pronamespace = s1.schema_id
 							WHERE s1.name = @schemaname AND CAST(p.proname AS sys.sysname) = sys.babelfish_truncate_identifier(pg_catalog.lower(@subname));
 							SELECT @count = COUNT(*) FROM #tempTable;
@@ -198,11 +198,10 @@ BEGIN
 					IF @currtype IN ('C', 'D', 'F', 'PK', 'UQ')
 						BEGIN
 							-- the rename works on the table of the constraint, and a DEFAULT
-							-- is named by its column
+							-- is named by its column; the row is the one found above
 							DECLARE @parent_id INT;
 							DECLARE @con_id INT;
-							SELECT @parent_id = o1.parent_object_id, @con_id = o1.object_id FROM sys.objects o1 INNER JOIN sys.schemas s1 ON o1.schema_id = s1.schema_id
-							WHERE s1.name = @schemaname AND o1.type = @currtype AND (o1.name = @subname OR o1.object_id = OBJECT_ID(sys.babelfish_truncate_identifier(pg_catalog.lower(@schemaname)) + '.' + sys.babelfish_truncate_identifier(pg_catalog.lower(@subname))));
+							SELECT @parent_id = parent_object_id, @con_id = object_id FROM #tempTable;
 							SELECT @curr_relname = c.relname FROM pg_catalog.pg_class c WHERE c.oid = @parent_id;
 							IF @currtype = 'D'
 								SELECT @subname = a.attname FROM pg_catalog.pg_attrdef d INNER JOIN pg_catalog.pg_attribute a ON a.attrelid = d.adrelid AND a.attnum = d.adnum
