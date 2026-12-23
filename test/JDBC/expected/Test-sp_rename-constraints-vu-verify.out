@@ -426,8 +426,9 @@ sprn6257_pt_uq_new
 ~~END~~
 
 
--- the internal procedure, given the table, renames a CHECK or FOREIGN KEY and
--- its partition copies
+-- the internal procedure, given the table, renames a CHECK with its partition
+-- copies, and a FOREIGN KEY on the table only: RENAME CONSTRAINT leaves the
+-- copies of a FOREIGN KEY their old name, which OBJECT_ID still finds
 EXEC sys.babelfish_sp_rename_internal 'sprn6257_pt_ck', 'sprn6257_pt_ck_new', 'dbo', 'C', 'sprn6257_pt';
 GO
 
@@ -440,7 +441,16 @@ GO
 ~~START~~
 varchar#!#int
 sprn6257_pt_ck_new#!#4
-sprn6257_pt_fk_new#!#4
+sprn6257_pt_fk#!#3
+sprn6257_pt_fk_new#!#1
+~~END~~
+
+
+SELECT CASE WHEN OBJECT_ID('dbo.sprn6257_pt_fk') IS NULL THEN 'not found' ELSE 'found' END AS old_fk_name;
+GO
+~~START~~
+varchar
+found
 ~~END~~
 
 
@@ -1472,6 +1482,27 @@ GO
 
 ~~ERROR (Message: Error: The new name 'sprn6257_d_df' is already in use as a OBJECT name and would cause a duplicate that is not permitted.)~~
 
+
+-- as T-SQL: a DEFAULT may not take the name of an index of its table, while a
+-- CHECK may
+CREATE INDEX sprn6257_d_ix ON sprn6257_d (c);
+GO
+
+EXEC sp_rename 'sprn6257_d_df', 'sprn6257_d_ix', 'OBJECT';
+GO
+~~ERROR (Code: 15335)~~
+
+~~ERROR (Message: Error: The new name 'sprn6257_d_ix' is already in use as a OBJECT name and would cause a duplicate that is not permitted.)~~
+
+
+EXEC sp_rename 'sprn6257_d_ck', 'sprn6257_d_ix', 'OBJECT';
+GO
+
+EXEC sp_rename 'sprn6257_d_ix', 'sprn6257_d_ck', 'OBJECT';
+GO
+
+DROP INDEX sprn6257_d_ix ON sprn6257_d;
+GO
 
 -- not found
 EXEC sp_rename 'sprn6257_nosuch_df', 'x', 'OBJECT';

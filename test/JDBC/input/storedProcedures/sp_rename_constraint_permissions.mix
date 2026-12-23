@@ -187,8 +187,8 @@ GO
 -- tsql user=sprn6257_l_plain password=12345678 database=sprn6257_db
 EXEC sp_rename 'dbo.sprn6257_dt_dfa', 'sprn6257_x', 'OBJECT';
 GO
--- a direct call without the table, as sys.sp_rename makes only for db_ddladmin:
--- the same answer whether or not the DEFAULT exists
+-- a direct call without the table is refused before any lookup: the same
+-- answer whether or not the DEFAULT exists
 EXEC sys.babelfish_sp_rename_internal 'sprn6257_dt_dfa', 'sprn6257_x', 'dbo', 'D';
 GO
 EXEC sys.babelfish_sp_rename_internal 'sprn6257_nosuch_df', 'sprn6257_x', 'dbo', 'D';
@@ -277,7 +277,7 @@ EXECUTE format('CREATE OPERATOR %I.= (LEFTARG = int4, RIGHTARG = int4, FUNCTION 
 END $$;
 GO
 
--- the elevated reads of sys.default_constraints do not use the caller's operators:
+-- nothing a rename reads runs as bbf_role_admin, so it never runs the operator:
 -- the generated-name check of a rename to a DF_ name, and the by-name lookup for db_ddladmin
 -- tsql user=sprn6257_l_dbo password=12345678 database=sprn6257_db
 EXEC sp_rename 'dbo.sprn6257_sh_ck', 'DF_sprn6257_shx', 'OBJECT';

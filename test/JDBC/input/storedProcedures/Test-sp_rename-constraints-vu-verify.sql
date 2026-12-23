@@ -239,8 +239,9 @@ GO
 SELECT name FROM sys.indexes WHERE object_id = OBJECT_ID('sprn6257_pt') AND name IS NOT NULL ORDER BY name;
 GO
 
--- the internal procedure, given the table, renames a CHECK or FOREIGN KEY and
--- its partition copies
+-- the internal procedure, given the table, renames a CHECK with its partition
+-- copies, and a FOREIGN KEY on the table only: RENAME CONSTRAINT leaves the
+-- copies of a FOREIGN KEY their old name, which OBJECT_ID still finds
 EXEC sys.babelfish_sp_rename_internal 'sprn6257_pt_ck', 'sprn6257_pt_ck_new', 'dbo', 'C', 'sprn6257_pt';
 GO
 
@@ -249,6 +250,9 @@ GO
 
 SELECT c.conname, COUNT(*) AS copies FROM pg_catalog.pg_constraint c
 WHERE c.conname LIKE 'sprn6257[_]pt[_]%' AND c.contype IN ('c', 'f') GROUP BY c.conname ORDER BY c.conname;
+GO
+
+SELECT CASE WHEN OBJECT_ID('dbo.sprn6257_pt_fk') IS NULL THEN 'not found' ELSE 'found' END AS old_fk_name;
 GO
 
 DROP TABLE sprn6257_pt;
@@ -879,6 +883,23 @@ GO
 
 -- and a CHECK to the DEFAULT's name
 EXEC sp_rename 'sprn6257_d_ck', 'sprn6257_d_df', 'OBJECT';
+GO
+
+-- as T-SQL: a DEFAULT may not take the name of an index of its table, while a
+-- CHECK may
+CREATE INDEX sprn6257_d_ix ON sprn6257_d (c);
+GO
+
+EXEC sp_rename 'sprn6257_d_df', 'sprn6257_d_ix', 'OBJECT';
+GO
+
+EXEC sp_rename 'sprn6257_d_ck', 'sprn6257_d_ix', 'OBJECT';
+GO
+
+EXEC sp_rename 'sprn6257_d_ix', 'sprn6257_d_ck', 'OBJECT';
+GO
+
+DROP INDEX sprn6257_d_ix ON sprn6257_d;
 GO
 
 -- not found

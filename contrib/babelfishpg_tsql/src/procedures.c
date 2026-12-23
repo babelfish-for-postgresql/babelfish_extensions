@@ -39,7 +39,6 @@
 #include "utils/acl.h"
 #include "utils/builtins.h"
 #include "utils/guc.h"
-#include "utils/inval.h"
 #include "utils/lsyscache.h"
 #include "utils/rel.h"
 #include "utils/syscache.h"
@@ -52,7 +51,6 @@
 #include "parser/parse_target.h"
 #include "parser/parse_relation.h"
 #include "parser/scansup.h"
-#include "storage/lmgr.h"
 #include "tcop/pquery.h"
 #include "tcop/tcopprot.h"
 #include "tcop/utility.h"
@@ -129,27 +127,32 @@ typedef struct ConstraintRename
 	char	   *new_conname;
 } ConstraintRename;
 
+/* The constraint or index a rename works on, for the rights check. */
+typedef struct RenameTarget
+{
+	const char *objtype;		/* as the messages name it */
+	const char *index_name;		/* for an INDEX, its name */
+} RenameTarget;
+
 static List *gen_sp_rename_constraint_subcmds(const char *obj_name,
 											  const char *new_name,
 											  const char *schema_name,
 											  Oid relid, const char *objtype,
+											  bool generated_name_in_use,
 											  ConstraintRename *cr);
+static RawStmt *make_sp_rename_rawstmt(Node *stmt);
 static void sp_rename_default(const char *attname, const char *new_name,
-							  const char *schema_name, const char *relname);
-static Oid	rename_target_schema(const char *schema_name, const char *objtype);
+							  Oid relid, bool generated_name_in_use);
 static Oid	rename_target_relation(const char *schema_name, const char *relname,
-								   const char *objtype, Oid *nspoid);
-static int	read_default_constraints(const char *query, Oid arg1,
-									 const char *name, AttrNumber arg3,
-									 Oid *relid, AttrNumber *attnum);
-static bool generated_default_name_taken(Oid relid, const char *new_name,
-										 AttrNumber skip_attnum);
-static void check_rename_rights(Oid relid, Oid nspoid, const char *objtype,
-								bool need_owner);
-static bool is_key_constraint_index(const char *obj_name, const char *schema_name,
-									const char *relname, Oid *relid);
-static void rename_fk_partition_copies(Oid parent_conoid, const char *old_conname,
-									   const char *new_conname);
+								   RenameTarget *target);
+static void rename_target_callback(const RangeVar *rv, Oid relid,
+								   Oid oldrelid, void *arg);
+static Oid	key_constraint_of_index(Oid relid, const char *index_name);
+static void report_if_name_in_use(Oid relid, const char *new_name,
+								  const char *objtype,
+								  bool generated_name_in_use,
+								  const char *skip_att, bool check_indexes,
+								  Oid skip_index);
 pg_noreturn static void report_rename_not_found(const char *objtype);
 static bool index_name_in_use_on_table(Oid relid, Oid skip_indexoid,
 									   const char *new_name);
@@ -3815,7 +3818,9 @@ sp_rename_internal(PG_FUNCTION_ARGS)
 			   *curr_relname,
 			   *process_util_querystr;
 	ObjectType	objtype_code;
-	Oid			key_relid = InvalidOid;
+	bool		generated_name_in_use;
+	Oid			relid = InvalidOid;
+	Oid			key_conoid;
 	ConstraintRename cr = {0};
 	size_t		len;
 	List	   *parsetree_list;
@@ -3840,6 +3845,8 @@ sp_rename_internal(PG_FUNCTION_ARGS)
 		schema_name = PG_ARGISNULL(2) ? NULL : text_to_cstring(PG_GETARG_TEXT_PP(2));
 		objtype = PG_ARGISNULL(3) ? NULL : text_to_cstring(PG_GETARG_TEXT_PP(3));
 		curr_relname = PG_ARGISNULL(4) ? NULL : text_to_cstring(PG_GETARG_TEXT_PP(4));
+		/* sys.sp_rename reads the generated DEFAULT names for this */
+		generated_name_in_use = PG_NARGS() > 5 && !PG_ARGISNULL(5) && PG_GETARG_BOOL(5);
 
 		/* 3. check if the input arguments are valid, and parse the objname */
 		/* objname can have at most 3 parts */
@@ -3889,13 +3896,15 @@ sp_rename_internal(PG_FUNCTION_ARGS)
 		 * @curr_relname defaults to NULL and this procedure is granted to
 		 * PUBLIC, so a missing value would otherwise crash the backend on
 		 * strlen(NULL). Reject it here alongside the other required
-		 * parameters. A DEFAULT without it is looked up by name.
+		 * parameters; for a DEFAULT it names the table, and @objname the
+		 * column.
 		 */
 		if (curr_relname == NULL &&
 			(strcmp(objtype, "TR") == 0 || strcmp(objtype, "TA") == 0 ||
 			 strcmp(objtype, "IX") == 0 || strcmp(objtype, "CO") == 0 ||
 			 strcmp(objtype, "C") == 0 || strcmp(objtype, "F") == 0 ||
-			 strcmp(objtype, "PK") == 0 || strcmp(objtype, "UQ") == 0))
+			 strcmp(objtype, "PK") == 0 || strcmp(objtype, "UQ") == 0 ||
+			 strcmp(objtype, "D") == 0))
 			ereport(ERROR, (errcode(ERRCODE_NULL_VALUE_NOT_ALLOWED),
 							errmsg("Procedure or function 'sp_rename' expects parameter '@curr_relname', which was not supplied.")));
 
@@ -3980,35 +3989,49 @@ sp_rename_internal(PG_FUNCTION_ARGS)
 		/* Advance cmd counter to make the delete visible */
 		CommandCounterIncrement();
 
-		if (objtype_code == OBJECT_TABCONSTRAINT)
-		{
-			/* sys.sp_rename passes the constraint's table */
-			Oid			nspoid;
-			Oid			relid = rename_target_relation(schema_name, curr_relname,
-													   "OBJECT", &nspoid);
+		/*
+		 * While DEFAULT names are not kept, sp_rename finds none, as OBJECT_ID
+		 * and DROP CONSTRAINT do not.
+		 */
+		if (objtype_code == OBJECT_DEFAULT && !pltsql_enable_default_constraint_names)
+			report_rename_not_found("OBJECT");
 
-			if (!OidIsValid(relid))
-				report_rename_not_found("OBJECT");
-			check_rename_rights(relid, nspoid, "OBJECT", true);
-			parsetree_list = gen_sp_rename_constraint_subcmds(obj_name, new_name, schema_name,
-															  relid, "OBJECT", &cr);
+		/* sys.sp_rename passes the table of a constraint or index */
+		if (objtype_code == OBJECT_TABCONSTRAINT || objtype_code == OBJECT_DEFAULT ||
+			objtype_code == OBJECT_INDEX)
+		{
+			RenameTarget target = {"OBJECT", NULL};
+
+			if (objtype_code == OBJECT_INDEX)
+			{
+				target.objtype = "INDEX";
+				target.index_name = obj_name;
+			}
+			relid = rename_target_relation(schema_name, curr_relname, &target);
 		}
+
+		if (objtype_code == OBJECT_TABCONSTRAINT)
+			parsetree_list = gen_sp_rename_constraint_subcmds(obj_name, new_name, schema_name,
+															  relid, "OBJECT",
+															  generated_name_in_use, &cr);
 		else if (objtype_code == OBJECT_DEFAULT)
 		{
-			/*
-			 * sys.sp_rename passes the DEFAULT's table and column, or for
-			 * db_ddladmin, who may not see it in sys.objects, its name
-			 */
-			sp_rename_default(obj_name, new_name, schema_name, curr_relname);
+			/* sys.sp_rename passes the DEFAULT's column as its name */
+			sp_rename_default(obj_name, new_name, relid, generated_name_in_use);
 			parsetree_list = NIL;
 		}
 		else if (objtype_code == OBJECT_INDEX &&
-				 is_key_constraint_index(obj_name, schema_name, curr_relname, &key_relid))
+				 OidIsValid(key_conoid = key_constraint_of_index(relid, obj_name)))
 		{
+			/* An ordinary index may share the name; do not guess which one. */
+			if (index_name_in_use_on_table(relid, get_constraint_index(key_conoid), obj_name))
+				report_rename_not_found("INDEX");
+
 			/* As in T-SQL, renaming a PK/UQ index renames its constraint. */
 			objtype_code = OBJECT_TABCONSTRAINT;
 			parsetree_list = gen_sp_rename_constraint_subcmds(obj_name, new_name, schema_name,
-															  key_relid, "INDEX", &cr);
+															  relid, "INDEX",
+															  generated_name_in_use, &cr);
 		}
 		else
 			parsetree_list = gen_sp_rename_subcmds(obj_name, new_name, schema_name, objtype_code, curr_relname);
@@ -4040,11 +4063,6 @@ sp_rename_internal(PG_FUNCTION_ARGS)
 			/* make sure later steps can see the object created here */
 			CommandCounterIncrement();
 		}
-
-		/* RENAME CONSTRAINT leaves the partition copies of a FOREIGN KEY */
-		if (objtype_code == OBJECT_TABCONSTRAINT && cr.contype == CONSTRAINT_FOREIGN &&
-			strcmp(cr.old_conname, cr.new_conname) != 0)
-			rename_fk_partition_copies(cr.conoid, cr.old_conname, cr.new_conname);
 
 		rename_extended_property(objtype_code, schema_name, curr_relname,
 								 obj_name, new_name);
@@ -4168,66 +4186,6 @@ sp_rename_internal(PG_FUNCTION_ARGS)
 }
 
 /*
- * rename_fk_partition_copies
- *
- * RENAME CONSTRAINT leaves the partition copies of a FOREIGN KEY alone; rename
- * those that still have the parent's old name.
- */
-static void
-rename_fk_partition_copies(Oid parent_conoid, const char *old_conname,
-						   const char *new_conname)
-{
-	List	   *parents = list_make1_oid(parent_conoid);
-
-	while (parents != NIL)
-	{
-		Oid			parentid = linitial_oid(parents);
-		List	   *copies = NIL;
-		Relation	conrel;
-		ScanKeyData skey;
-		SysScanDesc scan;
-		HeapTuple	tup;
-		ListCell   *lc;
-
-		parents = list_delete_first(parents);
-
-		conrel = table_open(ConstraintRelationId, AccessShareLock);
-		ScanKeyInit(&skey, Anum_pg_constraint_conparentid, BTEqualStrategyNumber,
-					F_OIDEQ, ObjectIdGetDatum(parentid));
-		scan = systable_beginscan(conrel, ConstraintParentIndexId, true, NULL, 1, &skey);
-		while (HeapTupleIsValid(tup = systable_getnext(scan)))
-		{
-			Form_pg_constraint con = (Form_pg_constraint) GETSTRUCT(tup);
-
-			if (con->contype == CONSTRAINT_FOREIGN &&
-				strcmp(NameStr(con->conname), old_conname) == 0)
-				copies = lappend(copies, list_make2_oid(con->oid, con->conrelid));
-		}
-		systable_endscan(scan);
-		table_close(conrel, AccessShareLock);
-
-		foreach(lc, copies)
-		{
-			Oid			copyid = linitial_oid((List *) lfirst(lc));
-			Oid			copyrelid = lsecond_oid((List *) lfirst(lc));
-
-			/* Check and lock each partition as RENAME CONSTRAINT does. */
-			if (!object_ownercheck(RelationRelationId, copyrelid, GetUserId()) &&
-				!IS_BBF_DB_DDLADMIN(get_rel_namespace(copyrelid)))
-				ereport(ERROR,
-						(errcode(ERRCODE_INSUFFICIENT_PRIVILEGE),
-						 errmsg("User does not have permission to rename this object.")));
-			LockRelationOid(copyrelid, AccessExclusiveLock);
-			RenameConstraintById(copyid, new_conname);
-			CacheInvalidateRelcacheByRelid(copyrelid);
-			parents = lappend_oid(parents, copyid);
-		}
-		list_free_deep(copies);
-		CommandCounterIncrement();
-	}
-}
-
-/*
  * index_name_in_use_on_table
  *
  * Whether another index of relid has the T-SQL name new_name; physical names
@@ -4266,189 +4224,122 @@ index_name_in_use_on_table(Oid relid, Oid skip_indexoid, const char *new_name)
 }
 
 /*
- * rename_target_schema
+ * key_constraint_of_index
  *
- * The physical schema of logical schema_name that a constraint rename works
- * in. The internal procedure is granted to PUBLIC, so a shared schema, or one
- * the caller may not use, gives 15248.
+ * The PRIMARY KEY or UNIQUE constraint of table relid that index_name names,
+ * or InvalidOid.
  */
 static Oid
-rename_target_schema(const char *schema_name, const char *objtype)
+key_constraint_of_index(Oid relid, const char *index_name)
 {
-	char	   *physical_schema = get_physical_schema_from_logical(schema_name);
-	Oid			nspoid;
+	char	   *lower_name = downcase_truncate_identifier(index_name, strlen(index_name), false);
+	Oid			conoid = get_relation_constraint_oid(relid, lower_name, true);
+	char		contype = OidIsValid(conoid) ? get_constraint_type(conoid) : 0;
 
-	if (physical_schema == NULL)
-		return InvalidOid;
-	nspoid = get_namespace_oid(physical_schema, true);
-	if (OidIsValid(nspoid) &&
-		(is_shared_schema(physical_schema) ||
-		 object_aclcheck(NamespaceRelationId, nspoid, GetUserId(), ACL_USAGE) != ACLCHECK_OK))
-		report_rename_not_found(objtype);
-	pfree(physical_schema);
-	return nspoid;
+	pfree(lower_name);
+	return (contype == CONSTRAINT_PRIMARY || contype == CONSTRAINT_UNIQUE) ? conoid : InvalidOid;
 }
 
 /*
- * read_default_constraints
+ * rename_target_callback
  *
- * Runs query, with $1 arg1, $2 name and $3 arg3, on sys.default_constraints
- * and returns how many rows it gives, with the table and column of the first
- * in *relid and *attnum. The view holds the rule for the names of unnamed
- * DEFAULTs, but shows a DEFAULT only to a user with a privilege on its table
- * and column, which db_ddladmin need not have; so it is read as
- * bbf_role_admin, and the caller checks the user's rights on what it finds.
+ * The rights check of a constraint or index rename, made as
+ * RangeVarGetRelidExtended finds the table and before it locks it. As T-SQL:
+ * 15248 for a caller with no privilege on the table or its columns, as if it
+ * did not exist; to rename a constraint, 297 unless the caller owns the table
+ * or is db_ddladmin. Any other index needs only the privilege here, and ALTER
+ * INDEX checks the owner as before.
  */
-static int
-read_default_constraints(const char *query, Oid arg1, const char *name,
-						 AttrNumber arg3, Oid *relid, AttrNumber *attnum)
+static void
+rename_target_callback(const RangeVar *rv, Oid relid, Oid oldrelid, void *arg)
 {
-	Oid			argtypes[3] = {INT4OID, TEXTOID, INT4OID};
-	Datum		values[3];
-	Oid			save_userid;
-	int			save_sec_context;
-	int			save_dialect = sql_dialect;
-	int			save_nestlevel;
-	int			rc;
-	int			nrows = 0;
+	RenameTarget *target = (RenameTarget *) arg;
+	bool		may_alter;
 
-	values[0] = Int32GetDatum((int32) arg1);
-	values[1] = CStringGetTextDatum(name);
-	values[2] = Int32GetDatum((int32) arg3);
-	*relid = InvalidOid;
-	*attnum = InvalidAttrNumber;
-
-	GetUserIdAndSecContext(&save_userid, &save_sec_context);
-	save_nestlevel = NewGUCNestLevel();
-	PG_TRY();
-	{
-		/*
-		 * The query is parsed as bbf_role_admin: resolve its operators and
-		 * functions in sys and pg_catalog only, not in the caller's schemas.
-		 */
-		set_config_option("search_path", "sys, pg_catalog",
-						  PGC_USERSET, PGC_S_SESSION,
-						  GUC_ACTION_SAVE, true, 0, false);
-		SetUserIdAndSecContext(get_bbf_role_admin_oid(),
-							   save_sec_context | SECURITY_LOCAL_USERID_CHANGE |
-							   SECURITY_RESTRICTED_OPERATION);
-		sql_dialect = SQL_DIALECT_PG;
-		if ((rc = SPI_connect()) != SPI_OK_CONNECT)
-			elog(ERROR, "SPI_connect failed: %s", SPI_result_code_string(rc));
-		rc = SPI_execute_with_args(query, 3, argtypes, values, NULL, true, 0);
-		if (rc != SPI_OK_SELECT)
-			elog(ERROR, "SPI_execute_with_args failed: %s", SPI_result_code_string(rc));
-		nrows = (int) SPI_processed;
-		if (nrows > 0)
-		{
-			bool		isnull;
-			Datum		d;
-
-			d = SPI_getbinval(SPI_tuptable->vals[0], SPI_tuptable->tupdesc, 1, &isnull);
-			if (!isnull)
-				*relid = (Oid) DatumGetInt32(d);
-			d = SPI_getbinval(SPI_tuptable->vals[0], SPI_tuptable->tupdesc, 2, &isnull);
-			if (!isnull)
-				*attnum = (AttrNumber) DatumGetInt32(d);
-		}
-		if ((rc = SPI_finish()) != SPI_OK_FINISH)
-			elog(ERROR, "SPI_finish failed: %s", SPI_result_code_string(rc));
-	}
-	PG_FINALLY();
-	{
-		sql_dialect = save_dialect;
-		SetUserIdAndSecContext(save_userid, save_sec_context);
-		AtEOXact_GUC(false, save_nestlevel);
-	}
-	PG_END_TRY();
-
-	return nrows;
-}
-
-/*
- * generated_default_name_taken
- *
- * Whether new_name is the name sys.default_constraints shows for an unnamed
- * DEFAULT of relid, other than the one of column skip_attnum.
- */
-static bool
-generated_default_name_taken(Oid relid, const char *new_name,
-							 AttrNumber skip_attnum)
-{
-	Oid			found_rel;
-	AttrNumber	found_att;
-
-	if (pg_strncasecmp(new_name, "DF_", 3) != 0)
-		return false;
-	return read_default_constraints("SELECT parent_object_id, parent_column_id"
-									" FROM sys.default_constraints"
-									" WHERE parent_object_id = $1 AND is_system_named = 1"
-									" AND parent_column_id <> $3"
-									" AND name = CAST($2 AS sys.sysname)",
-									relid, new_name, skip_attnum,
-									&found_rel, &found_att) > 0;
+	if (!OidIsValid(relid))
+		return;
+	may_alter = object_ownercheck(RelationRelationId, relid, GetUserId()) ||
+		IS_BBF_DB_DDLADMIN(get_rel_namespace(relid));
+	if (!may_alter &&
+		pg_class_aclmask(relid, GetUserId(), ACL_ALL_RIGHTS_RELATION, ACLMASK_ANY) == 0 &&
+		pg_attribute_aclcheck_all(relid, GetUserId(), ACL_ALL_RIGHTS_COLUMN,
+								  ACLMASK_ANY) != ACLCHECK_OK)
+		report_rename_not_found(target->objtype);
+	if (!may_alter &&
+		(target->index_name == NULL ||
+		 OidIsValid(key_constraint_of_index(relid, target->index_name))))
+		ereport(ERROR,
+				(errcode(ERRCODE_INSUFFICIENT_PRIVILEGE),
+				 errmsg("User does not have permission to rename this object.")));
 }
 
 /*
  * rename_target_relation
  *
- * The table relname of logical schema_name that a constraint rename works
- * on, and its schema in *nspoid. The internal procedure is granted to
- * PUBLIC, so a shared schema, or one the caller may not use, gives 15248.
+ * The table relname of logical schema_name that a constraint or index rename
+ * works on, with the rights checked and the lock the rename needs held. The
+ * lock is taken before anything else is read, so a table dropped meanwhile
+ * gives 15248, as a missing one does. The internal procedure is granted to
+ * PUBLIC, so a shared schema, or one the caller may not use, gives 15248 too.
  */
 static Oid
 rename_target_relation(const char *schema_name, const char *relname,
-					   const char *objtype, Oid *nspoid)
+					   RenameTarget *target)
 {
-	char	   *phys_rel;
+	char	   *physical_schema = get_physical_schema_from_logical(schema_name);
+	Oid			nspoid = physical_schema ? get_namespace_oid(physical_schema, true) : InvalidOid;
 	Oid			relid;
 
-	*nspoid = rename_target_schema(schema_name, objtype);
-	if (!OidIsValid(*nspoid))
-		return InvalidOid;
+	if (!OidIsValid(nspoid) || is_shared_schema(physical_schema) ||
+		object_aclcheck(NamespaceRelationId, nspoid, GetUserId(), ACL_USAGE) != ACLCHECK_OK)
+		report_rename_not_found(target->objtype);
 
-	phys_rel = downcase_truncate_identifier(relname, strlen(relname), false);
-	relid = get_relname_relid(phys_rel, *nspoid);
-	pfree(phys_rel);
+	relid = RangeVarGetRelidExtended(makeRangeVar(physical_schema,
+												  downcase_truncate_identifier(relname, strlen(relname), false),
+												  -1),
+									 AccessExclusiveLock, RVR_MISSING_OK,
+									 rename_target_callback, target);
+	if (!OidIsValid(relid))
+		report_rename_not_found(target->objtype);
 	return relid;
 }
 
 /*
- * is_key_constraint_index
+ * report_if_name_in_use
  *
- * Whether obj_name is a PK/UQ index of relname; if so, set *relid.
+ * As T-SQL: 15335 when new_name is in use on table relid as a constraint, a
+ * DEFAULT's stored name (while those are kept) or, as sys.sp_rename found, a
+ * generated one; with check_indexes, also as another index's name.
+ * RENAME CONSTRAINT would see only the table's constraints, and as a
+ * PostgreSQL error; DEFAULT names are only mapping rows, and index names are
+ * mangled. skip_att is the column of a DEFAULT renamed, skip_index the index
+ * of a key renamed.
  */
-static bool
-is_key_constraint_index(const char *obj_name, const char *schema_name,
-						const char *relname, Oid *relid)
+static void
+report_if_name_in_use(Oid relid, const char *new_name, const char *objtype,
+					  bool generated_name_in_use, const char *skip_att,
+					  bool check_indexes, Oid skip_index)
 {
-	Oid			nspoid;
-	char	   *lower_name;
-	Oid			conoid;
-	char		contype = 0;
-	bool		is_key;
+	char	   *physical_schema = get_namespace_name(get_rel_namespace(relid));
+	char	   *phys_rel = get_rel_name(relid);
+	char	   *new_key = downcase_truncate_identifier(new_name, strlen(new_name), false);
+	char	   *holder = NULL;
 
-	*relid = rename_target_relation(schema_name, relname, "INDEX", &nspoid);
-	if (!OidIsValid(*relid))
-		return false;
-
-	lower_name = downcase_truncate_identifier(obj_name, strlen(obj_name), false);
-	conoid = get_relation_constraint_oid(*relid, lower_name, true);
-	pfree(lower_name);
-	if (OidIsValid(conoid))
-		contype = get_constraint_type(conoid);
-	is_key = (contype == CONSTRAINT_PRIMARY || contype == CONSTRAINT_UNIQUE);
-
-	/* renaming the constraint needs the owner; any index, a privilege */
-	check_rename_rights(*relid, nspoid, "INDEX", is_key);
-	if (!is_key)
-		return false;
-
-	/* An ordinary index may share the name; do not guess which one. */
-	if (index_name_in_use_on_table(*relid, get_constraint_index(conoid), obj_name))
-		report_rename_not_found("INDEX");
-
-	return true;
+	if (pltsql_enable_default_constraint_names)
+		holder = get_default_constraint_column(physical_schema, phys_rel, new_key);
+	if (generated_name_in_use ||
+		OidIsValid(get_relation_constraint_oid(relid, new_key, true)) ||
+		(holder && (skip_att == NULL || strcmp(holder, skip_att) != 0)) ||
+		(check_indexes && index_name_in_use_on_table(relid, skip_index, new_name)))
+		ereport(ERROR,
+				(errcode(ERRCODE_DUPLICATE_OBJECT),
+				 errmsg("Error: The new name '%s' is already in use as a %s name and would cause a duplicate that is not permitted.",
+						new_name, objtype)));
+	if (holder)
+		pfree(holder);
+	pfree(new_key);
+	pfree(phys_rel);
+	pfree(physical_schema);
 }
 
 /*
@@ -4460,10 +4351,13 @@ is_key_constraint_index(const char *obj_name, const char *schema_name,
 static List *
 gen_sp_rename_constraint_subcmds(const char *obj_name, const char *new_name,
 								 const char *schema_name, Oid relid,
-								 const char *objtype, ConstraintRename *cr)
+								 const char *objtype,
+								 bool generated_name_in_use,
+								 ConstraintRename *cr)
 {
-	char	   *physical_schema = get_physical_schema_from_logical(schema_name);
-	List	   *res;
+	char	   *schema = str_tolower(schema_name, strlen(schema_name), DEFAULT_COLLATION_OID);
+	bool		is_key;
+	List	   *res = NIL;
 
 	/* Physical names, folded and truncated the way CREATE stored them. */
 	cr->relname = get_rel_name(relid);
@@ -4471,184 +4365,113 @@ gen_sp_rename_constraint_subcmds(const char *obj_name, const char *new_name,
 	cr->new_conname = downcase_truncate_identifier(new_name, strlen(new_name), false);
 	cr->conoid = get_relation_constraint_oid(relid, cr->old_conname, true);
 	cr->contype = OidIsValid(cr->conoid) ? get_constraint_type(cr->conoid) : 0;
-	if (physical_schema == NULL || cr->relname == NULL ||
-		(cr->contype != CONSTRAINT_CHECK && cr->contype != CONSTRAINT_FOREIGN &&
-		 cr->contype != CONSTRAINT_PRIMARY && cr->contype != CONSTRAINT_UNIQUE))
+	if (cr->contype != CONSTRAINT_CHECK && cr->contype != CONSTRAINT_FOREIGN &&
+		cr->contype != CONSTRAINT_PRIMARY && cr->contype != CONSTRAINT_UNIQUE)
 		report_rename_not_found(objtype);
+	is_key = (cr->contype == CONSTRAINT_PRIMARY || cr->contype == CONSTRAINT_UNIQUE);
+
+	/* RENAME CONSTRAINT to the same physical name would fail */
+	if (strcmp(cr->old_conname, cr->new_conname) != 0)
+	{
+		RenameStmt *rename = makeNode(RenameStmt);
+
+		report_if_name_in_use(relid, new_name, objtype, generated_name_in_use,
+							  NULL, is_key,
+							  is_key ? get_constraint_index(cr->conoid) : InvalidOid);
+		rename->renameType = OBJECT_TABCONSTRAINT;
+		rename->relationType = OBJECT_TABLE;
+		rename->relation = makeRangeVar(schema, pstrdup(cr->relname), -1);
+		rename->subname = cr->old_conname;
+		rename->newname = cr->new_conname;
+		rewrite_object_refs((Node *) rename);
+		res = lappend(res, make_sp_rename_rawstmt((Node *) rename));
+	}
 
 	/*
-	 * As T-SQL: 15335 for a name in use on the table. RENAME CONSTRAINT would
-	 * see only the table's constraints, and as a PostgreSQL error; DEFAULT
-	 * names are only mapping rows, and index names are mangled.
+	 * The index of a PRIMARY KEY or UNIQUE keeps the whole name of a long
+	 * one for sys.indexes, as on CREATE.
 	 */
-	if (strcmp(cr->old_conname, cr->new_conname) != 0 &&
-		(OidIsValid(get_relation_constraint_oid(relid, cr->new_conname, true)) ||
-		 get_default_constraint_column(physical_schema, cr->relname,
-									   cr->new_conname) != NULL ||
-		 generated_default_name_taken(relid, new_name, InvalidAttrNumber) ||
-		 ((cr->contype == CONSTRAINT_PRIMARY || cr->contype == CONSTRAINT_UNIQUE) &&
-		  index_name_in_use_on_table(relid, get_constraint_index(cr->conoid), new_name))))
-		ereport(ERROR,
-				(errcode(ERRCODE_DUPLICATE_OBJECT),
-				 errmsg("Error: The new name '%s' is already in use as a %s name and would cause a duplicate that is not permitted.",
-						new_name, objtype)));
-	pfree(physical_schema);
+	if (is_key)
+	{
+		AlterTableStmt *alter = makeNode(AlterTableStmt);
+		AlterTableCmd *cmd = makeNode(AlterTableCmd);
 
-	res = gen_sp_rename_subcmds(obj_name, new_name, schema_name,
-								OBJECT_TABCONSTRAINT, cr->relname);
-
-	/* only a PRIMARY KEY or UNIQUE has an index to keep the name on */
-	if (cr->contype != CONSTRAINT_PRIMARY && cr->contype != CONSTRAINT_UNIQUE)
-		res = list_truncate(res, 1);
-	/* RENAME CONSTRAINT to the same physical name would fail */
-	if (strcmp(cr->old_conname, cr->new_conname) == 0)
-		res = list_delete_first(res);
+		cmd->subtype = AT_SetRelOptions;
+		cmd->def = (Node *) list_make1(makeDefElem(pstrdup(ATTOPTION_BBF_ORIGINAL_TABLE_NAME),
+												   (Node *) makeString(strlen(new_name) >= NAMEDATALEN ? pstrdup(new_name) : cr->new_conname),
+												   -1));
+		alter->relation = makeRangeVar(schema, cr->new_conname, -1);
+		alter->cmds = list_make1(cmd);
+		alter->objtype = OBJECT_INDEX;
+		rewrite_object_refs((Node *) alter);
+		res = lappend(res, make_sp_rename_rawstmt((Node *) alter));
+	}
 
 	return res;
 }
 
 /*
+ * make_sp_rename_rawstmt
+ *
+ * stmt as the parser would return it, for the steps sp_rename runs.
+ */
+static RawStmt *
+make_sp_rename_rawstmt(Node *stmt)
+{
+	RawStmt    *raw = makeNode(RawStmt);
+
+	raw->stmt = stmt;
+	return raw;
+}
+
+/*
  * sp_rename_default
  *
- * Rename the DEFAULT of relname.attname (sys.sp_rename passes both), or with
- * no relname the DEFAULT named name; its name lives only in
+ * Rename the DEFAULT of column attname of table relid; its name lives only in
  * babelfish_identifier_mapping.
  */
 static void
-sp_rename_default(const char *name, const char *new_name,
-				  const char *schema_name, const char *relname)
+sp_rename_default(const char *attname, const char *new_name, Oid relid,
+				  bool generated_name_in_use)
 {
-	Oid			nspoid;
-	Oid			relid;
+	char		relkind = get_rel_relkind(relid);
 	AttrNumber	attnum = InvalidAttrNumber;
 	char	   *physical_schema;
 	char	   *phys_rel;
-	char	   *phys_att;
+	char	   *phys_att = downcase_truncate_identifier(attname, strlen(attname), false);
 	char	   *new_key;
-	char	   *holder;
-
-	if (relname != NULL)
-	{
-		relid = rename_target_relation(schema_name, relname, "OBJECT", &nspoid);
-		phys_att = downcase_truncate_identifier(name, strlen(name), false);
-	}
-	else
-	{
-		/* as sys.sp_rename reports a name it cannot resolve */
-		int			found = 0;
-
-		nspoid = rename_target_schema(schema_name, "OBJECT");
-		relid = InvalidOid;
-
-		/*
-		 * sys.sp_rename comes here only for db_ddladmin; anyone else gets its
-		 * answer for a missing name, before the DEFAULTs are read, so that a
-		 * direct call does not tell whether the name exists.
-		 */
-		if (OidIsValid(nspoid) && !IS_BBF_DB_DDLADMIN(nspoid))
-			ereport(ERROR,
-					(errcode(ERRCODE_UNDEFINED_OBJECT),
-					 errmsg("There is no object with the given @objname.")));
-		if (OidIsValid(nspoid))
-			found = read_default_constraints("SELECT parent_object_id, parent_column_id"
-											 " FROM sys.default_constraints"
-											 " WHERE schema_id = $1 AND parent_column_id <> $3"
-											 " AND name = CAST($2 AS sys.sysname)",
-											 nspoid, name, InvalidAttrNumber,
-											 &relid, &attnum);
-		if (found > 1)
-			ereport(ERROR,
-					(errcode(ERRCODE_UNDEFINED_OBJECT),
-					 errmsg("There are multiple objects with the given @objname.")));
-		if (found == 0)
-			ereport(ERROR,
-					(errcode(ERRCODE_UNDEFINED_OBJECT),
-					 errmsg("There is no object with the given @objname.")));
-		phys_att = get_attname(relid, attnum, true);
-		if (phys_att == NULL)
-			report_rename_not_found("OBJECT");
-		attnum = InvalidAttrNumber;
-	}
 
 	/*
 	 * Only a table sys.default_constraints shows: no view, partition or temp
 	 * table, where no name would be stored.
 	 */
-	if (OidIsValid(relid) &&
-		(get_rel_relkind(relid) == RELKIND_RELATION ||
-		 get_rel_relkind(relid) == RELKIND_PARTITIONED_TABLE) &&
+	if ((relkind == RELKIND_RELATION || relkind == RELKIND_PARTITIONED_TABLE) &&
 		!get_rel_relispartition(relid) &&
 		get_rel_persistence(relid) != RELPERSISTENCE_TEMP)
 		attnum = get_attnum(relid, phys_att);
 	if (attnum == InvalidAttrNumber || !OidIsValid(GetAttrDefaultOid(relid, attnum)))
 		report_rename_not_found("OBJECT");
 
-	/* 15248 without a privilege, as for a missing name; 297 without rights */
-	check_rename_rights(relid, nspoid, "OBJECT", true);
-
-	/*
-	 * relid was found without a lock, so a concurrent DROP may have removed
-	 * the table or its DEFAULT; read the names only once the lock is held.
-	 */
-	LockRelationOid(relid, AccessExclusiveLock);
-	physical_schema = get_namespace_name(nspoid);
-	phys_rel = get_rel_name(relid);
-	if (physical_schema == NULL || phys_rel == NULL ||
-		get_attnum(relid, phys_att) != attnum ||
-		!OidIsValid(GetAttrDefaultOid(relid, attnum)))
-		report_rename_not_found("OBJECT");
-
-	/* the stored form: folded and truncated as the T-SQL scanner does */
-	new_key = downcase_truncate_identifier(new_name, strlen(new_name), false);
-
-	/* as T-SQL: 15335 for a name in use on the table */
-	holder = get_default_constraint_column(physical_schema, phys_rel, new_key);
-	if ((holder && strcmp(holder, phys_att) != 0) ||
-		OidIsValid(get_relation_constraint_oid(relid, new_key, true)) ||
-		generated_default_name_taken(relid, new_name, attnum))
-		ereport(ERROR,
-				(errcode(ERRCODE_DUPLICATE_OBJECT),
-				 errmsg("Error: The new name '%s' is already in use as a %s name and would cause a duplicate that is not permitted.",
-						new_name, "OBJECT")));
+	/* as T-SQL, an index name counts too */
+	report_if_name_in_use(relid, new_name, "OBJECT", generated_name_in_use,
+						  phys_att, true, InvalidOid);
 
 	/*
 	 * Also for a case-only rename: a generated name is then stored, so it is
-	 * no longer system-named; stored names are lowercase, as before.
+	 * no longer system-named; stored names are lowercase, as before. The
+	 * stored form is folded and truncated as the T-SQL scanner does.
 	 */
+	physical_schema = get_namespace_name(get_rel_namespace(relid));
+	phys_rel = get_rel_name(relid);
+	new_key = downcase_truncate_identifier(new_name, strlen(new_name), false);
 	store_default_constraint_name(relid, physical_schema, phys_rel, phys_att,
 								  new_key, new_name);
 	CommandCounterIncrement();
 
-	if (holder)
-		pfree(holder);
 	pfree(new_key);
 	pfree(phys_att);
 	pfree(phys_rel);
 	pfree(physical_schema);
-}
-
-/*
- * check_rename_rights
- *
- * As T-SQL: 15248 for a caller with no privilege on relid or its columns,
- * as if it did not exist; with need_owner, 297 unless the caller owns it or
- * is db_ddladmin.
- */
-static void
-check_rename_rights(Oid relid, Oid nspoid, const char *objtype, bool need_owner)
-{
-	bool		may_alter = object_ownercheck(RelationRelationId, relid, GetUserId()) ||
-		IS_BBF_DB_DDLADMIN(nspoid);
-
-	if (!may_alter &&
-		pg_class_aclmask(relid, GetUserId(), ACL_ALL_RIGHTS_RELATION, ACLMASK_ANY) == 0 &&
-		pg_attribute_aclcheck_all(relid, GetUserId(), ACL_ALL_RIGHTS_COLUMN,
-								  ACLMASK_ANY) != ACLCHECK_OK)
-		report_rename_not_found(objtype);
-	if (need_owner && !may_alter)
-		ereport(ERROR,
-				(errcode(ERRCODE_INSUFFICIENT_PRIVILEGE),
-				 errmsg("User does not have permission to rename this object.")));
 }
 
 /*
@@ -4955,10 +4778,6 @@ gen_sp_rename_subcmds(const char *objname, const char *newname, const char *sche
 			appendStringInfo(&query, "ALTER TRIGGER dummy ON dummy RENAME TO dummy; ");
 			appendStringInfo(&query, "ALTER FUNCTION dummy RENAME TO dummy; ");
 			break;
-		case OBJECT_TABCONSTRAINT:
-			appendStringInfo(&query, "ALTER TABLE dummy RENAME CONSTRAINT dummy TO dummy; ");
-			appendStringInfo(&query, "ALTER INDEX dummy SET (dummy = 'dummy'); ");
-			break;
 		case OBJECT_COLUMN:
 			appendStringInfo(&query, "ALTER TABLE dummy RENAME COLUMN dummy TO dummy; ");
 			appendStringInfo(&query, "ALTER TABLE dummy ALTER COLUMN dummy SET (dummy = 'dummy'); ");
@@ -4985,7 +4804,6 @@ gen_sp_rename_subcmds(const char *objname, const char *newname, const char *sche
 		(objtype != OBJECT_VIEW) &&
 		(objtype != OBJECT_COLUMN) &&
 		(objtype != OBJECT_TRIGGER) &&
-		(objtype != OBJECT_TABCONSTRAINT) &&
 		(list_length(res) != 1))
 		ereport(ERROR,
 				(errcode(ERRCODE_SYNTAX_ERROR),
@@ -5042,35 +4860,6 @@ gen_sp_rename_subcmds(const char *objname, const char *newname, const char *sche
 			cmd = (AlterTableCmd *) lfirst(lc);
 			cmd->def = (Node *) list_make1(makeDefElem(pstrdup(ATTOPTION_BBF_ORIGINAL_TABLE_NAME), (Node *) makeString(pstrdup(newname)), -1));
 		}
-	}
-	else if (objtype == OBJECT_TABCONSTRAINT)
-	{
-		/* curr_relname is the physical table name */
-		char	   *newconname = downcase_truncate_identifier(newname, strlen(newname), false);
-		AlterTableStmt *altertablestmt;
-		AlterTableCmd *cmd;
-
-		renamestmt->renameType = objtype;
-		renamestmt->relation->schemaname = str_tolower(schemaname, strlen(schemaname), DEFAULT_COLLATION_OID);
-		renamestmt->relation->relname = pstrdup(curr_relname);
-		renamestmt->subname = downcase_truncate_identifier(objname, strlen(objname), false);
-		renamestmt->newname = newconname;
-		rewrite_object_refs(stmt);
-
-		/*
-		 * The index of a PRIMARY KEY or UNIQUE keeps the whole name of a long
-		 * one for sys.indexes, as on CREATE; the caller drops this for others.
-		 */
-		stmt = parsetree_nth_stmt(res, 1);
-		altertablestmt = (AlterTableStmt *) stmt;
-		if (!IsA(altertablestmt, AlterTableStmt))
-			ereport(ERROR, (errcode(ERRCODE_SYNTAX_ERROR), errmsg("query is not a AlterTableStmt")));
-		altertablestmt->relation->schemaname = str_tolower(schemaname, strlen(schemaname), DEFAULT_COLLATION_OID);
-		altertablestmt->relation->relname = newconname;
-		cmd = (AlterTableCmd *) linitial(altertablestmt->cmds);
-		cmd->def = (Node *) list_make1(makeDefElem(pstrdup(ATTOPTION_BBF_ORIGINAL_TABLE_NAME),
-												   (Node *) makeString(strlen(newname) >= NAMEDATALEN ? pstrdup(newname) : newconname),
-												   -1));
 	}
 	else if ((objtype == OBJECT_PROCEDURE) || (objtype == OBJECT_FUNCTION))
 	{
