@@ -1,0 +1,184 @@
+-- tsql
+-- A COALESCE that the planner reduces to one argument keeps that argument's
+-- type length. The arguments differ in length or type, so the COALESCE itself
+-- has no length.
+CREATE TABLE babel_7492_t (c5 CHAR(5), c10 CHAR(10), n5 NCHAR(5), n10 NCHAR(10),
+    v5 VARCHAR(5), v10 VARCHAR(10), b5 BINARY(5));
+GO
+INSERT INTO babel_7492_t VALUES ('ab', 'abcdefgh', N'ab', N'abcdefgh', 'ab', 'abcdefgh', 0x0102);
+GO
+~~ROW COUNT: 1~~
+
+CREATE TABLE babel_7492_sort (v VARCHAR(5));
+GO
+INSERT INTO babel_7492_sort VALUES ('a'), ('B'), ('c');
+GO
+~~ROW COUNT: 3~~
+
+
+-- Leading NULL dropped, one column left
+SELECT COALESCE(NULL, c5) AS r1, DATALENGTH(COALESCE(NULL, c5)) AS r1_len FROM babel_7492_t;
+GO
+~~START~~
+char#!#int
+ab   #!#5
+~~END~~
+
+SELECT COALESCE(NULL, n5) AS r2 FROM babel_7492_t;
+GO
+~~START~~
+nchar
+ab   
+~~END~~
+
+SELECT COALESCE(NULL, NULL, n10) AS r3 FROM babel_7492_t;
+GO
+~~START~~
+nchar
+abcdefgh  
+~~END~~
+
+SELECT COALESCE(NULL, b5) AS r4, DATALENGTH(COALESCE(NULL, b5)) AS r4_len FROM babel_7492_t;
+GO
+~~START~~
+binary#!#int
+0102000000#!#5
+~~END~~
+
+
+-- Non-NULL constant first, later arguments dropped
+SELECT COALESCE(CAST('x' AS CHAR(3)), c10) AS r5 FROM babel_7492_t;
+GO
+~~START~~
+char
+x  
+~~END~~
+
+SELECT COALESCE(NULL, CAST('abc' AS CHAR(10))) AS r6;
+GO
+~~START~~
+char
+abc       
+~~END~~
+
+SELECT COALESCE(CAST('Fixed' AS CHAR(20)), CAST(0x414243 AS BINARY(10)), CAST(0x414243 AS VARBINARY(50))) AS r7;
+GO
+~~START~~
+char
+Fixed               
+~~END~~
+
+
+-- Lengths of created columns
+SELECT COALESCE(NULL, c5) AS r1, COALESCE(NULL, n5) AS r2, COALESCE(NULL, v5) AS r3,
+    COALESCE(NULL, b5) AS r4, COALESCE(CAST('x' AS CHAR(3)), c10) AS r5
+INTO babel_7492_into FROM babel_7492_t;
+GO
+~~ROW COUNT: 1~~
+
+SELECT c.name, t.name AS type_name, c.max_length FROM sys.columns c
+JOIN sys.types t ON c.user_type_id = t.user_type_id
+WHERE c.object_id = OBJECT_ID('babel_7492_into') ORDER BY c.column_id;
+GO
+~~START~~
+varchar#!#varchar#!#smallint
+r1#!#char#!#5
+r2#!#nchar#!#10
+r3#!#varchar#!#5
+r4#!#binary#!#5
+r5#!#char#!#3
+~~END~~
+
+
+DECLARE @v10 VARCHAR(10) = 'abcdefghij';
+SELECT COALESCE(CAST(NULL AS VARCHAR(5)), @v10) AS r INTO babel_7492_into2;
+GO
+~~ROW COUNT: 1~~
+
+SELECT c.name, t.name AS type_name, c.max_length FROM sys.columns c
+JOIN sys.types t ON c.user_type_id = t.user_type_id
+WHERE c.object_id = OBJECT_ID('babel_7492_into2') ORDER BY c.column_id;
+GO
+~~START~~
+varchar#!#varchar#!#smallint
+r#!#varchar#!#10
+~~END~~
+
+
+-- Procedure parameter
+CREATE PROCEDURE babel_7492_p @p CHAR(5) AS
+SELECT COALESCE(NULL, @p) AS r FROM babel_7492_t;
+GO
+EXEC babel_7492_p 'zz';
+GO
+~~START~~
+char
+zz   
+~~END~~
+
+
+-- The surviving argument still gets the COALESCE's collation
+SELECT COALESCE(NULL, v COLLATE Latin1_General_BIN2) AS r FROM babel_7492_sort
+ORDER BY COALESCE(NULL, v COLLATE Latin1_General_BIN2);
+GO
+~~START~~
+varchar
+B
+a
+c
+~~END~~
+
+
+-- ISNULL keeps the ISNULL's length
+SELECT ISNULL(NULL, c5) AS i1, ISNULL(c5, c10) AS i2, ISNULL(n5, n10) AS i3
+INTO babel_7492_into3 FROM babel_7492_t;
+GO
+~~ROW COUNT: 1~~
+
+SELECT c.name, t.name AS type_name, c.max_length FROM sys.columns c
+JOIN sys.types t ON c.user_type_id = t.user_type_id
+WHERE c.object_id = OBJECT_ID('babel_7492_into3') ORDER BY c.column_id;
+GO
+~~START~~
+varchar#!#varchar#!#smallint
+i1#!#char#!#5
+i2#!#char#!#5
+i3#!#nchar#!#10
+~~END~~
+
+
+-- View over a reduced COALESCE, read in T-SQL and over the PostgreSQL port
+CREATE VIEW babel_7492_v AS SELECT COALESCE(NULL, c5) AS r FROM babel_7492_t;
+GO
+SELECT r FROM babel_7492_v;
+GO
+~~START~~
+char
+ab   
+~~END~~
+
+
+-- psql currentSchema=master_dbo,public
+SELECT r FROM babel_7492_v;
+GO
+~~START~~
+"sys"."bpchar"
+ab   
+~~END~~
+
+
+-- tsql
+DROP VIEW babel_7492_v;
+GO
+DROP PROCEDURE babel_7492_p;
+GO
+DROP TABLE babel_7492_into3;
+GO
+DROP TABLE babel_7492_into2;
+GO
+DROP TABLE babel_7492_into;
+GO
+DROP TABLE babel_7492_sort;
+GO
+DROP TABLE babel_7492_t;
+GO

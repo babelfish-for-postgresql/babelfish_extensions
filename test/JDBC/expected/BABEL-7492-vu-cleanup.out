@@ -1,0 +1,8 @@
+DROP PROCEDURE babel_7492_vu_p
+GO
+DROP VIEW babel_7492_vu_v2
+GO
+DROP VIEW babel_7492_vu_v1
+GO
+DROP TABLE babel_7492_vu_t
+GO
