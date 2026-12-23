@@ -175,6 +175,14 @@ BEGIN
 								BEGIN
 									THROW 33557097, N'There are multiple objects with the given @objname.', 1;
 								END
+							ELSE IF @count < 1 AND @subname IS NOT NULL AND IS_MEMBER('db_ddladmin') = 1 AND IS_MEMBER('db_owner') = 0
+								BEGIN
+									-- sys.objects shows a DEFAULT only to a user with a privilege on
+									-- its table and column, which db_ddladmin need not have (db_owner
+									-- sees them all); the internal procedure looks the name up among
+									-- the DEFAULTs
+									SET @currtype = 'D';
+								END
 							ELSE IF @count < 1
 								BEGIN
 									THROW 33557097, N'There is no object with the given @objname.', 1;
@@ -198,7 +206,8 @@ BEGIN
 					IF @currtype IN ('C', 'D', 'F', 'PK', 'UQ')
 						BEGIN
 							-- the rename works on the table of the constraint, and a DEFAULT
-							-- is named by its column; the row is the one found above
+							-- is named by its column; with no row (a DEFAULT looked up for
+							-- db_ddladmin) the internal procedure finds both
 							DECLARE @parent_id INT;
 							DECLARE @con_id INT;
 							SELECT @parent_id = parent_object_id, @con_id = object_id FROM #tempTable;

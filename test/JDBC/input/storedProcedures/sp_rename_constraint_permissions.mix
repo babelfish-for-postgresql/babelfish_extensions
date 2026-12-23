@@ -133,7 +133,14 @@ GO
 -- tsql
 USE sprn6257_db;
 GO
-CREATE TABLE dbo.sprn6257_dt (a INT CONSTRAINT sprn6257_dt_df DEFAULT 0, b INT CONSTRAINT sprn6257_dt_df2 DEFAULT 0, c INT);
+CREATE TABLE dbo.sprn6257_dt (a INT CONSTRAINT sprn6257_dt_df DEFAULT 0, b INT CONSTRAINT sprn6257_dt_df2 DEFAULT 0, c INT, d INT DEFAULT 0, e INT DEFAULT 0);
+GO
+-- the generated names of the two unnamed DEFAULTs, for a user who cannot see them
+CREATE TABLE dbo.sprn6257_dn (col sys.sysname, n sys.sysname);
+GO
+INSERT INTO dbo.sprn6257_dn SELECT COL_NAME(parent_object_id, parent_column_id), name FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('dbo.sprn6257_dt') AND is_system_named = 1;
+GO
+GRANT SELECT ON dbo.sprn6257_dn TO sprn6257_u_ddl;
 GO
 CREATE TABLE sprn6257_own.sprn6257_do (a INT CONSTRAINT sprn6257_do_df DEFAULT 0);
 GO
@@ -150,9 +157,31 @@ GO
 EXEC sp_rename 'dbo.sprn6257_dt_df', 'sprn6257_dt_dfa', 'OBJECT';
 GO
 
--- db_ddladmin with no privilege on the column does not see the DEFAULT
+-- db_ddladmin renames a DEFAULT that sys.objects does not show it, with
+-- no privilege on the table or the column
 -- tsql user=sprn6257_l_ddl password=12345678 database=sprn6257_db
+SELECT COUNT(*) FROM sys.objects WHERE name LIKE 'sprn6257[_]d%' AND type = 'D';
+GO
 EXEC sp_rename 'sprn6257_own.sprn6257_do_df2', 'sprn6257_do_df3', 'OBJECT';
+GO
+-- a system-named one too, by the name it cannot read from sys.objects
+DECLARE @o sys.nvarchar(776) = 'dbo.' + (SELECT n FROM dbo.sprn6257_dn WHERE col = 'd');
+EXEC sp_rename @o, 'sprn6257_dt_dfd', 'OBJECT';
+GO
+-- a name in use on the table is refused, also a generated one it cannot see
+EXEC sp_rename 'dbo.sprn6257_dt_dfd', 'sprn6257_dt_dfa', 'OBJECT';
+GO
+-- (the message names the generated name, so only the number is shown)
+DECLARE @n sys.sysname = (SELECT n FROM dbo.sprn6257_dn WHERE col = 'e');
+BEGIN TRY
+	EXEC sp_rename 'dbo.sprn6257_dt_dfd', @n, 'OBJECT';
+END TRY
+BEGIN CATCH
+	SELECT ERROR_NUMBER();
+END CATCH
+GO
+-- and a missing name gives the same answer as before
+EXEC sp_rename 'dbo.sprn6257_nosuch_df', 'sprn6257_x', 'OBJECT';
 GO
 
 -- tsql user=sprn6257_l_plain password=12345678 database=sprn6257_db
@@ -175,6 +204,10 @@ GO
 EXEC sys.babelfish_sp_rename_internal 'a', 'sprn6257_ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', 'dbo', 'D', 'sprn6257_dt';
 GO
 EXEC sys.babelfish_sp_rename_internal 'sprn6257_t_ck2', 'sprn6257_ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', 'dbo', 'C', 'sprn6257_t';
+GO
+SELECT OBJECT_NAME(parent_object_id) AS t, COL_NAME(parent_object_id, parent_column_id) AS col, CASE WHEN is_system_named = 1 THEN 'generated' ELSE name END AS name FROM sys.default_constraints WHERE parent_object_id IN (OBJECT_ID('dbo.sprn6257_dt'), OBJECT_ID('sprn6257_own.sprn6257_do')) ORDER BY t, col;
+GO
+DROP TABLE dbo.sprn6257_dn;
 GO
 DROP TABLE dbo.sprn6257_dt;
 GO

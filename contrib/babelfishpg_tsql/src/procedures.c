@@ -136,6 +136,7 @@ static List *gen_sp_rename_constraint_subcmds(const char *obj_name,
 											  ConstraintRename *cr);
 static void sp_rename_default(const char *attname, const char *new_name,
 							  const char *schema_name, const char *relname);
+static Oid	rename_target_schema(const char *schema_name, const char *objtype);
 static Oid	rename_target_relation(const char *schema_name, const char *relname,
 								   const char *objtype, Oid *nspoid);
 static int	read_default_constraints(const char *query, Oid arg1,
@@ -3881,20 +3882,20 @@ sp_rename_internal(PG_FUNCTION_ARGS)
 			ereport(ERROR, (errcode(ERRCODE_NULL_VALUE_NOT_ALLOWED),
 							errmsg("Procedure or function 'sp_rename' expects parameter '@newname', which was not supplied.")));
 		/*
-		 * For TRIGGER (TA/TR), INDEX (IX), COLUMN (CO) and constraint (C, D,
-		 * F, PK, UQ) renames the containing relation name (@curr_relname) is
+		 * For TRIGGER (TA/TR), INDEX (IX), COLUMN (CO) and constraint (C, F,
+		 * PK, UQ) renames the containing relation name (@curr_relname) is
 		 * required: it is dereferenced later via
 		 * downcase_truncate_identifier(curr_relname, strlen(curr_relname)).
 		 * @curr_relname defaults to NULL and this procedure is granted to
 		 * PUBLIC, so a missing value would otherwise crash the backend on
-		 * strlen(NULL). Reject it here alongside the other required parameters.
+		 * strlen(NULL). Reject it here alongside the other required
+		 * parameters. A DEFAULT without it is looked up by name.
 		 */
 		if (curr_relname == NULL &&
 			(strcmp(objtype, "TR") == 0 || strcmp(objtype, "TA") == 0 ||
 			 strcmp(objtype, "IX") == 0 || strcmp(objtype, "CO") == 0 ||
-			 strcmp(objtype, "C") == 0 || strcmp(objtype, "D") == 0 ||
-			 strcmp(objtype, "F") == 0 || strcmp(objtype, "PK") == 0 ||
-			 strcmp(objtype, "UQ") == 0))
+			 strcmp(objtype, "C") == 0 || strcmp(objtype, "F") == 0 ||
+			 strcmp(objtype, "PK") == 0 || strcmp(objtype, "UQ") == 0))
 			ereport(ERROR, (errcode(ERRCODE_NULL_VALUE_NOT_ALLOWED),
 							errmsg("Procedure or function 'sp_rename' expects parameter '@curr_relname', which was not supplied.")));
 
@@ -3994,7 +3995,10 @@ sp_rename_internal(PG_FUNCTION_ARGS)
 		}
 		else if (objtype_code == OBJECT_DEFAULT)
 		{
-			/* sys.sp_rename passes the DEFAULT's table and column */
+			/*
+			 * sys.sp_rename passes the DEFAULT's table and column, or for
+			 * db_ddladmin, who may not see it in sys.objects, its name
+			 */
 			sp_rename_default(obj_name, new_name, schema_name, curr_relname);
 			parsetree_list = NIL;
 		}
@@ -4262,6 +4266,30 @@ index_name_in_use_on_table(Oid relid, Oid skip_indexoid, const char *new_name)
 }
 
 /*
+ * rename_target_schema
+ *
+ * The physical schema of logical schema_name that a constraint rename works
+ * in. The internal procedure is granted to PUBLIC, so a shared schema, or one
+ * the caller may not use, gives 15248.
+ */
+static Oid
+rename_target_schema(const char *schema_name, const char *objtype)
+{
+	char	   *physical_schema = get_physical_schema_from_logical(schema_name);
+	Oid			nspoid;
+
+	if (physical_schema == NULL)
+		return InvalidOid;
+	nspoid = get_namespace_oid(physical_schema, true);
+	if (OidIsValid(nspoid) &&
+		(is_shared_schema(physical_schema) ||
+		 object_aclcheck(NamespaceRelationId, nspoid, GetUserId(), ACL_USAGE) != ACLCHECK_OK))
+		report_rename_not_found(objtype);
+	pfree(physical_schema);
+	return nspoid;
+}
+
+/*
  * read_default_constraints
  *
  * Runs query, with $1 arg1, $2 name and $3 arg3, on sys.default_constraints
@@ -4361,23 +4389,12 @@ static Oid
 rename_target_relation(const char *schema_name, const char *relname,
 					   const char *objtype, Oid *nspoid)
 {
-	char	   *physical_schema = get_physical_schema_from_logical(schema_name);
 	char	   *phys_rel;
 	Oid			relid;
 
-	*nspoid = InvalidOid;
-	if (physical_schema == NULL)
-		return InvalidOid;
-	*nspoid = get_namespace_oid(physical_schema, true);
+	*nspoid = rename_target_schema(schema_name, objtype);
 	if (!OidIsValid(*nspoid))
-	{
-		pfree(physical_schema);
 		return InvalidOid;
-	}
-	if (is_shared_schema(physical_schema) ||
-		object_aclcheck(NamespaceRelationId, *nspoid, GetUserId(), ACL_USAGE) != ACLCHECK_OK)
-		report_rename_not_found(objtype);
-	pfree(physical_schema);
 
 	phys_rel = downcase_truncate_identifier(relname, strlen(relname), false);
 	relid = get_relname_relid(phys_rel, *nspoid);
@@ -4479,21 +4496,55 @@ gen_sp_rename_constraint_subcmds(const char *obj_name, const char *new_name,
 /*
  * sp_rename_default
  *
- * Rename the DEFAULT of relname.attname (sys.sp_rename passes both); its name
- * lives only in babelfish_identifier_mapping.
+ * Rename the DEFAULT of relname.attname (sys.sp_rename passes both), or with
+ * no relname the DEFAULT named name; its name lives only in
+ * babelfish_identifier_mapping.
  */
 static void
-sp_rename_default(const char *attname, const char *new_name,
+sp_rename_default(const char *name, const char *new_name,
 				  const char *schema_name, const char *relname)
 {
 	Oid			nspoid;
-	Oid			relid = rename_target_relation(schema_name, relname, "OBJECT", &nspoid);
+	Oid			relid;
 	AttrNumber	attnum = InvalidAttrNumber;
 	char	   *physical_schema;
 	char	   *phys_rel;
-	char	   *phys_att = downcase_truncate_identifier(attname, strlen(attname), false);
+	char	   *phys_att;
 	char	   *new_key;
 	char	   *holder;
+
+	if (relname != NULL)
+	{
+		relid = rename_target_relation(schema_name, relname, "OBJECT", &nspoid);
+		phys_att = downcase_truncate_identifier(name, strlen(name), false);
+	}
+	else
+	{
+		/* as sys.sp_rename reports a name it cannot resolve */
+		int			found = 0;
+
+		nspoid = rename_target_schema(schema_name, "OBJECT");
+		relid = InvalidOid;
+		if (OidIsValid(nspoid))
+			found = read_default_constraints("SELECT parent_object_id, parent_column_id"
+											 " FROM sys.default_constraints"
+											 " WHERE schema_id = $1 AND parent_column_id <> $3"
+											 " AND name = CAST($2 AS sys.sysname)",
+											 nspoid, name, InvalidAttrNumber,
+											 &relid, &attnum);
+		if (found > 1)
+			ereport(ERROR,
+					(errcode(ERRCODE_UNDEFINED_OBJECT),
+					 errmsg("There are multiple objects with the given @objname.")));
+		if (found == 0)
+			ereport(ERROR,
+					(errcode(ERRCODE_UNDEFINED_OBJECT),
+					 errmsg("There is no object with the given @objname.")));
+		phys_att = get_attname(relid, attnum, true);
+		if (phys_att == NULL)
+			report_rename_not_found("OBJECT");
+		attnum = InvalidAttrNumber;
+	}
 
 	/*
 	 * Only a table sys.default_constraints shows: no view, partition or temp
