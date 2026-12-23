@@ -1,21 +1,21 @@
-SELECT * FROM testdecimal_table1;
+SELECT * FROM hfbef4b_testdecimal_table1;
 
-SELECT * FROM testdecimal_table2;
+SELECT * FROM hfbef4b_testdecimal_table2;
 
 # JIRA 507, WORKING FOR BABEL
-SELECT * FROM testdecimal_table3;
+SELECT * FROM hfbef4b_testdecimal_table3;
 
-SELECT * FROM testdecimal_table4;
+SELECT * FROM hfbef4b_testdecimal_table4;
 
-SELECT * FROM testdecimal_table5;
+SELECT * FROM hfbef4b_testdecimal_table5;
 
-SELECT * FROM testdecimal_table6;
+SELECT * FROM hfbef4b_testdecimal_table6;
 
-SELECT * FROM testdecimal_table7;
+SELECT * FROM hfbef4b_testdecimal_table7;
 
-SELECT * FROM testdecimal_table8;
+SELECT * FROM hfbef4b_testdecimal_table8;
 
-SELECT * FROM testdecimal_table9;
+SELECT * FROM hfbef4b_testdecimal_table9;
 
 # BABEL-3074
 SELECT count(*), sum(amount) FROM testdecimal_overflow_test1;

@@ -75,7 +75,7 @@ select * into testrowversion_t3 from testrowversion_t1, testrowversion_t2;
 go
 
 -- Can't add default constraint on rowversion column.
-alter table testrowversion_t11 add constraint df DEFAULT 2 for rv;
+alter table testrowversion_t11 add constraint h01adb7_df DEFAULT 2 for rv;
 go
 
 -- Changing type of a column to rowversion should not be allowed
@@ -96,12 +96,12 @@ select case when (rv >= @last_dbts) and (@cur_dbts > rv) then 'ok'
 go
 
 select case when dbts_after_insert > prev_dbts then 'increasing' else 'not increasing' end
-    from (select dbts_after_insert, lag(dbts_after_insert) over (order by c1) as prev_dbts from babel_3139_t) t
+    from (select dbts_after_insert, lag(dbts_after_insert) over (order by c1) as prev_dbts from h01adb7_babel_3139_t) t
     where prev_dbts is not null;
 go
 
 -- tests for BABEL-3819
-select case when CAST(rv as int) = CAST(CAST(xmin AS varchar) AS int) then 'equal' else 'not-equal' end from babel_3139_t;
+select case when CAST(rv as int) = CAST(CAST(xmin AS varchar) AS int) then 'equal' else 'not-equal' end from h01adb7_babel_3139_t;
 go
 
 select case when CAST(timestamp as int) = CAST(CAST(xmin AS varchar) AS int) then 'equal' else 'not-equal' end from babel_3819_t;

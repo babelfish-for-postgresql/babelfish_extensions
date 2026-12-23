@@ -1,47 +1,47 @@
 -- Testing inserting into the table
-create table TestDatetimeoffset_vu_prepare_testing (df datetimeoffset);
+create table h3ab400_TestDatetimeoffset_vu_prepare_testing (df datetimeoffset);
 go
-INSERT INTO TestDatetimeoffset_vu_prepare_testing VALUES('23:40:29.998');
-go
-~~ROW COUNT: 1~~
-
-INSERT INTO TestDatetimeoffset_vu_prepare_testing VALUES('1900-01-01 00:00+0:00');
+INSERT INTO h3ab400_TestDatetimeoffset_vu_prepare_testing VALUES('23:40:29.998');
 go
 ~~ROW COUNT: 1~~
 
-INSERT INTO TestDatetimeoffset_vu_prepare_testing VALUES('0001-01-01 00:00:00 +0:00');
+INSERT INTO h3ab400_TestDatetimeoffset_vu_prepare_testing VALUES('1900-01-01 00:00+0:00');
 go
 ~~ROW COUNT: 1~~
 
-INSERT INTO TestDatetimeoffset_vu_prepare_testing VALUES('2020-03-15 09:00:00 +8:00');
+INSERT INTO h3ab400_TestDatetimeoffset_vu_prepare_testing VALUES('0001-01-01 00:00:00 +0:00');
 go
 ~~ROW COUNT: 1~~
 
-INSERT INTO TestDatetimeoffset_vu_prepare_testing VALUES('2020-03-15 09:00:00 +9:00');
+INSERT INTO h3ab400_TestDatetimeoffset_vu_prepare_testing VALUES('2020-03-15 09:00:00 +8:00');
 go
 ~~ROW COUNT: 1~~
 
-INSERT INTO TestDatetimeoffset_vu_prepare_testing VALUES('1800-03-15 09:00:00 +12:00');
+INSERT INTO h3ab400_TestDatetimeoffset_vu_prepare_testing VALUES('2020-03-15 09:00:00 +9:00');
 go
 ~~ROW COUNT: 1~~
 
-INSERT INTO TestDatetimeoffset_vu_prepare_testing VALUES('2020-03-15 09:00:00 -8:20');
+INSERT INTO h3ab400_TestDatetimeoffset_vu_prepare_testing VALUES('1800-03-15 09:00:00 +12:00');
 go
 ~~ROW COUNT: 1~~
 
-INSERT INTO TestDatetimeoffset_vu_prepare_testing VALUES('1992-03-15 09:00:00');
+INSERT INTO h3ab400_TestDatetimeoffset_vu_prepare_testing VALUES('2020-03-15 09:00:00 -8:20');
+go
+~~ROW COUNT: 1~~
+
+INSERT INTO h3ab400_TestDatetimeoffset_vu_prepare_testing VALUES('1992-03-15 09:00:00');
 go
 ~~ROW COUNT: 1~~
 
 -- out of range
-INSERT INTO TestDatetimeoffset_vu_prepare_testing VALUES('10000-01-01 00:00:00 +0:00');
+INSERT INTO h3ab400_TestDatetimeoffset_vu_prepare_testing VALUES('10000-01-01 00:00:00 +0:00');
 go
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: invalid input syntax for type datetimeoffset: "10000-01-01 00:00:00 +0:00")~~
 
 
-CREATE INDEX TestDatetimeoffset_vu_prepare_idx ON TestDatetimeoffset_vu_prepare_testing (df);
+CREATE INDEX TestDatetimeoffset_vu_prepare_idx ON h3ab400_TestDatetimeoffset_vu_prepare_testing (df);
 go
 
 -- Test datetimeoffset default value

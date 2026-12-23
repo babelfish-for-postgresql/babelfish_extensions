@@ -1,1 +1,1 @@
-SELECT * FROM uniqueidentifier_dt;
+SELECT * FROM h50a809_uniqueidentifier_dt;

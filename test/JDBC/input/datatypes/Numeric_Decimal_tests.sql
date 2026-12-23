@@ -4152,7 +4152,7 @@ GO
 CREATE TYPE MoneyAmount FROM DECIMAL(19,4);
 GO
 
-CREATE TYPE Percentage FROM NUMERIC(5,4);
+CREATE TYPE h3713a8_Percentage FROM NUMERIC(5,4);
 GO
 
 CREATE TYPE ScientificValue FROM NUMERIC(30,10);
@@ -4237,7 +4237,7 @@ GO
 CREATE TABLE udt_complex_test (
     id INT IDENTITY(1,1) PRIMARY KEY,
     price MoneyAmount,
-    discount_rate Percentage,
+    discount_rate h3713a8_Percentage,
     scientific_measure ScientificValue,
     small_measure TinyValue,
     description VARCHAR(100)
@@ -4281,10 +4281,10 @@ GO
 ---- 12.3 UDT Function Tests
 ------------------------------------------------------------------------
 
-CREATE FUNCTION calculate_discount
+CREATE FUNCTION h3713a8_calculate_discount
 (
     @price MoneyAmount,
-    @rate Percentage
+    @rate h3713a8_Percentage
 )
 RETURNS MoneyAmount
 AS
@@ -4295,11 +4295,11 @@ GO
 
 -- Test function with known values
 DECLARE @test_price MoneyAmount = 100.0000;
-DECLARE @test_rate Percentage = 0.2500;
+DECLARE @test_rate h3713a8_Percentage = 0.2500;
 DECLARE @expected_result MoneyAmount = 25.0000;
 DECLARE @actual_result MoneyAmount;
 
-SET @actual_result = dbo.calculate_discount(@test_price, @test_rate);
+SET @actual_result = dbo.h3713a8_calculate_discount(@test_price, @test_rate);
 
 SELECT CASE 
     WHEN @actual_result = @expected_result THEN 'Function test passed'
@@ -4342,7 +4342,7 @@ GO
 CREATE TABLE udt_constraint_test (
     id INT IDENTITY(1,1) PRIMARY KEY,
     price MoneyAmount CHECK (price >= 0),
-    discount_rate Percentage CHECK (discount_rate BETWEEN 0 AND 1),
+    discount_rate h3713a8_Percentage CHECK (discount_rate BETWEEN 0 AND 1),
     CONSTRAINT valid_price_range CHECK (price <= 1000000)
 );
 GO
@@ -4375,7 +4375,7 @@ GO
 CREATE TABLE udt_computed_test (
     id INT IDENTITY(1,1) PRIMARY KEY,
     base_price MoneyAmount,
-    tax_rate Percentage,
+    tax_rate h3713a8_Percentage,
     tax_amount AS (base_price * tax_rate) PERSISTED,
     final_price AS (base_price + (base_price * tax_rate)) PERSISTED
 );
@@ -4411,7 +4411,7 @@ DROP TABLE udt_computed_test;
 GO
 
 -- Drop all functions
-DROP FUNCTION calculate_discount;
+DROP FUNCTION h3713a8_calculate_discount;
 GO
 
 -- Drop all user-defined types
@@ -4425,7 +4425,7 @@ DROP TYPE WholeNumber;
 GO
 DROP TYPE MoneyAmount;
 GO
-DROP TYPE Percentage;
+DROP TYPE h3713a8_Percentage;
 GO
 DROP TYPE ScientificValue;
 GO
