@@ -517,6 +517,7 @@ atatuservar
 exec_sp_in_udf
 BABEL-4217
 Test_ISNULL
+BABEL-7411
 BABEL-4270
 BABEL-4410
 BABEL-4231
@@ -699,6 +700,8 @@ forxml-auto
 BABEL-5264
 BABEL-6037
 BABEL-7295
+antlr_routine_parse_cache_settings
+antlr_parse_cache_settings_func
 babel_sqlvariant_coerce_type
 temp_table_long_name_enr
 BABEL-login-db-long-identifiers
