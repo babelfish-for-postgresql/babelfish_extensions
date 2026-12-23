@@ -177,7 +177,7 @@ XX000 ERRCODE_INTERNAL_ERROR	"The table-valued parameter \"%s\" must be declared
 42710 ERRCODE_DUPLICATE_OBJECT	"There is already an object named '%s' in the database."	SQL_ERROR_2714	16
 42710 ERRCODE_DUPLICATE_OBJECT	"Error: The new name '%s' is already in use as a %s name and would cause a duplicate that is not permitted."	SQL_ERROR_15335	11
 42704 ERRCODE_UNDEFINED_OBJECT	"Either the parameter @objname is ambiguous or the claimed @objtype (%s) is wrong."	SQL_ERROR_15248	11
-42501 ERRCODE_INSUFFICIENT_PRIVILEGE	"The user does not have permission to perform this action."	SQL_ERROR_297	16
+42501 ERRCODE_INSUFFICIENT_PRIVILEGE	"User does not have permission to rename this object."	SQL_ERROR_297	16
 23503 ERRCODE_FOREIGN_KEY_VIOLATION	"update or delete on table \"%s\" violates foreign key constraint \"%s\" on table \"%s\""	SQL_ERROR_547	16
 22001 ERRCODE_STRING_DATA_RIGHT_TRUNCATION	"value too long for type character(%d)"	SQL_ERROR_8152	16
 22001 ERRCODE_STRING_DATA_RIGHT_TRUNCATION	"value too long for type character varying(%d)"	SQL_ERROR_8152	16

@@ -4216,7 +4216,7 @@ rename_fk_partition_copies(Oid parent_conoid, const char *old_conname,
 				!IS_BBF_DB_DDLADMIN(get_rel_namespace(copyrelid)))
 				ereport(ERROR,
 						(errcode(ERRCODE_INSUFFICIENT_PRIVILEGE),
-						 errmsg("The user does not have permission to perform this action.")));
+						 errmsg("User does not have permission to rename this object.")));
 			LockRelationOid(copyrelid, AccessExclusiveLock);
 			RenameConstraintById(copyid, new_conname);
 			CacheInvalidateRelcacheByRelid(copyrelid);
@@ -4627,7 +4627,7 @@ check_rename_rights(Oid relid, Oid nspoid, const char *objtype, bool need_owner)
 	if (need_owner && !may_alter)
 		ereport(ERROR,
 				(errcode(ERRCODE_INSUFFICIENT_PRIVILEGE),
-				 errmsg("The user does not have permission to perform this action.")));
+				 errmsg("User does not have permission to rename this object.")));
 }
 
 /*

@@ -91,13 +91,13 @@ EXEC sp_rename 'dbo.sprn6257_t_ck2', 'sprn6257_x', 'OBJECT';
 GO
 ~~ERROR (Code: 297)~~
 
-~~ERROR (Message: The user does not have permission to perform this action.)~~
+~~ERROR (Message: User does not have permission to rename this object.)~~
 
 EXEC sp_rename 'dbo.sprn6257_t.sprn6257_t_pk2', 'sprn6257_x', 'INDEX';
 GO
 ~~ERROR (Code: 297)~~
 
-~~ERROR (Message: The user does not have permission to perform this action.)~~
+~~ERROR (Message: User does not have permission to rename this object.)~~
 
 -- and so is the owner of another schema; neither is told the name exists
 EXEC sp_rename 'dbo.sprn6257_tf_fk2', 'sprn6257_x', 'OBJECT';
@@ -119,7 +119,7 @@ EXEC sp_rename 'dbo.sprn6257_t.sprn6257_t_pk2', 'sprn6257_x', 'INDEX';
 GO
 ~~ERROR (Code: 297)~~
 
-~~ERROR (Message: The user does not have permission to perform this action.)~~
+~~ERROR (Message: User does not have permission to rename this object.)~~
 
 
 -- tsql
@@ -283,7 +283,7 @@ EXEC sp_rename 'dbo.sprn6257_dt_dfa', 'sprn6257_x', 'OBJECT';
 GO
 ~~ERROR (Code: 297)~~
 
-~~ERROR (Message: The user does not have permission to perform this action.)~~
+~~ERROR (Message: User does not have permission to rename this object.)~~
 
 
 -- tsql user=sprn6257_l_other password=12345678 database=sprn6257_db
@@ -367,7 +367,7 @@ EXEC sys.babelfish_sp_rename_internal 'sprn6257_dup_ck', 'sprn6257_x', 'dbo', 'C
 GO
 ~~ERROR (Code: 297)~~
 
-~~ERROR (Message: The user does not have permission to perform this action.)~~
+~~ERROR (Message: User does not have permission to rename this object.)~~
 
 EXEC sp_rename 'dbo.sprn6257_dup_ck', 'sprn6257_x', 'OBJECT';
 GO
