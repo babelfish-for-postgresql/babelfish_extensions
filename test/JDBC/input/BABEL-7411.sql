@@ -589,6 +589,27 @@ GO
 DROP TABLE babel7411_long_src;
 GO
 
+-- a value of another type is converted to a string first argument with one cast, as CAST does
+DECLARE @v3 VARCHAR(3) = NULL, @c3 CHAR(3) = NULL, @n3 NVARCHAR(3) = NULL, @i INT = 12, @d DECIMAL(3,1) = 1.5,
+        @f FLOAT = 1.5, @dt DATETIME = '2020-01-01', @dd DATE = '2020-01-01', @bit BIT = 1, @vb VARBINARY(5) = 0x4142434445
+SELECT '[' + ISNULL(@v3, @i) + ']', '[' + ISNULL(@c3, @i) + ']', '[' + ISNULL(@n3, @i) + ']', '[' + ISNULL(@v3, @d) + ']',
+       '[' + ISNULL(@v3, @f) + ']', '[' + ISNULL(@v3, @dt) + ']', '[' + ISNULL(@n3, @dt) + ']', '[' + ISNULL(@v3, @dd) + ']',
+       '[' + ISNULL(@v3, @bit) + ']', '[' + ISNULL(@v3, @vb) + ']';
+GO
+
+-- a value that does not fit raises an error instead of being cut
+DECLARE @v3 VARCHAR(3) = NULL, @f FLOAT = 12345.6
+SELECT ISNULL(@v3, @f);
+GO
+
+DECLARE @v3 VARCHAR(3) = NULL, @m MONEY = 12345.67
+SELECT ISNULL(@v3, @m);
+GO
+
+DECLARE @c3 CHAR(3) = NULL, @m MONEY = 1
+SELECT ISNULL(@c3, @m);
+GO
+
 -- COALESCE keeps its existing behavior: string literals, empty and white space
 -- literals, BINARY and user defined types keep the types and lengths they had before
 CREATE TYPE babel7411_cudt FROM CHAR(5);

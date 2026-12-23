@@ -3588,6 +3588,7 @@ static List *
 tsql_coerce_coalesce_args_hook(ParseState *pstate, List *exprs, CoalesceExpr *newc)
 {
 	Oid			type;
+	Oid			basetype;
 	int32		typmod = -1;
 	bool		set_length = false;
 	List	   *newargs = NIL;
@@ -3597,6 +3598,7 @@ tsql_coerce_coalesce_args_hook(ParseState *pstate, List *exprs, CoalesceExpr *ne
 							  newc->tsql_is_null ? "ISNULL" : "TSQL_COALESCE",
 							  NULL);
 	newc->coalescetype = type;
+	basetype = getBaseType(type);
 
 	/* user defined types keep their own length handling */
 	if (OidIsValid(get_immediate_base_type_of_UDT_internal(type)))
@@ -3622,6 +3624,8 @@ tsql_coerce_coalesce_args_hook(ParseState *pstate, List *exprs, CoalesceExpr *ne
 	{
 		Node	   *e = (Node *) lfirst(lc);
 		Node	   *newe;
+		Oid			argtype;
+		Oid			argbase;
 
 		/*
 		 * T-SQL treats constant string literals as VARCHAR. Hence, coercing
@@ -3629,6 +3633,32 @@ tsql_coerce_coalesce_args_hook(ParseState *pstate, List *exprs, CoalesceExpr *ne
 		 */
 		if (!newc->tsql_is_null)
 			e = tsql_coerce_coalesce_literal(pstate, e);
+
+		/*
+		 * A value of another type is converted to a string or binary result
+		 * in one explicit cast, as CAST does, so a value that does not fit
+		 * the length raises the same error instead of being cut. Like TSQL,
+		 * this is done only for a type with an implicit conversion to the
+		 * result type.
+		 */
+		argtype = exprType(e);
+		argbase = getBaseType(argtype);
+		if (set_length && typmod >= 0 && argtype != UNKNOWNOID &&
+			(is_tsql_char_type_with_len(basetype, true) ||
+			 is_tsql_binary_family_datatype(basetype)) &&
+			!(is_tsql_char_type_with_len(argbase, true) ||
+			  is_tsql_binary_family_datatype(argbase)) &&
+			can_coerce_type(1, &argtype, &type, COERCION_IMPLICIT))
+		{
+			newe = coerce_to_target_type(pstate, e, argtype, type, typmod,
+										 COERCION_EXPLICIT, COERCE_IMPLICIT_CAST,
+										 -1);
+			if (newe)
+			{
+				newargs = lappend(newargs, newe);
+				continue;
+			}
+		}
 
 		/*
 		 * The type conversion is implicit, so it uses the same casts as
