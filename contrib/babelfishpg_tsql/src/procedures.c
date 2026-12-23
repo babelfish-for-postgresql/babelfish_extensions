@@ -4415,20 +4415,23 @@ is_key_constraint_index(const char *obj_name, const char *schema_name,
 	char	   *lower_name;
 	Oid			conoid;
 	char		contype = 0;
+	bool		is_key;
 
 	*relid = rename_target_relation(schema_name, relname, "INDEX", &nspoid);
 	if (!OidIsValid(*relid))
 		return false;
-	check_rename_rights(*relid, nspoid, "INDEX", false);
 
 	lower_name = downcase_truncate_identifier(obj_name, strlen(obj_name), false);
 	conoid = get_relation_constraint_oid(*relid, lower_name, true);
 	pfree(lower_name);
 	if (OidIsValid(conoid))
 		contype = get_constraint_type(conoid);
-	if (contype != CONSTRAINT_PRIMARY && contype != CONSTRAINT_UNIQUE)
+	is_key = (contype == CONSTRAINT_PRIMARY || contype == CONSTRAINT_UNIQUE);
+
+	/* renaming the constraint needs the owner; any index, a privilege */
+	check_rename_rights(*relid, nspoid, "INDEX", is_key);
+	if (!is_key)
 		return false;
-	check_rename_rights(*relid, nspoid, "INDEX", true);
 
 	/* An ordinary index may share the name; do not guess which one. */
 	if (index_name_in_use_on_table(*relid, get_constraint_index(conoid), obj_name))
@@ -4555,12 +4558,11 @@ sp_rename_default(const char *name, const char *new_name,
 		 get_rel_relkind(relid) == RELKIND_PARTITIONED_TABLE) &&
 		!get_rel_relispartition(relid) &&
 		get_rel_persistence(relid) != RELPERSISTENCE_TEMP)
-	{
-		check_rename_rights(relid, nspoid, "OBJECT", false);
 		attnum = get_attnum(relid, phys_att);
-	}
 	if (attnum == InvalidAttrNumber || !OidIsValid(GetAttrDefaultOid(relid, attnum)))
 		report_rename_not_found("OBJECT");
+
+	/* 15248 without a privilege, as for a missing name; 297 without rights */
 	check_rename_rights(relid, nspoid, "OBJECT", true);
 
 	/*
