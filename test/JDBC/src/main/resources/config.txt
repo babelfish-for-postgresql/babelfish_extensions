@@ -1,10 +1,10 @@
 # SET THIS CONNECTION STRING TO GENERATE THE EXPECTED OUTPUT FILE
-URL = 127.0.0.1
-tsql_port = 14460
-psql_port = 5460
+URL = localhost
+tsql_port = 1433
+psql_port = 5432
 databaseName = master
 physicalDatabaseName = babelfish_db
-user = babelfish_user
+user = jdbc_user
 password = 12345678
 
 # PATH TO INPUT TEST FILES FOLDER
