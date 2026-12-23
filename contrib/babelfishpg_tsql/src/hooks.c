@@ -14,6 +14,7 @@
 #include "catalog/catalog.h"
 #include "catalog/dependency.h"
 #include "catalog/heap.h"
+#include "catalog/index.h"
 #include "catalog/namespace.h"
 #include "catalog/objectaccess.h"
 #include "catalog/pg_aggregate.h"
@@ -76,6 +77,7 @@
 #include "replication/logical.h"
 #include "rewrite/rewriteHandler.h"
 #include "rewrite/rewriteSupport.h"
+#include "storage/lmgr.h"
 #include "storage/lock.h"
 #include "storage/sinvaladt.h"
 #include "tcop/utility.h"
@@ -110,6 +112,7 @@
 #include "table_variable_mvcc.h"
 #include "bbf_parallel_query.h"
 #include "extendedproperty.h"
+#include "guc.h"
 
 #ifdef USE_LIBXML
 #include <libxml/tree.h>
@@ -286,6 +289,7 @@ static const char *remove_db_name_in_schema(const char *schema_name, const char 
 static int32 pltsql_exprTypmod(Plan *plan, Node *expr);
 static Node* pltsql_post_transform_expr_recurse(ParseState *pstate, Node *expr);
 static Node *fold_index_predicate_constants(Node *node, void *context);
+static void fold_filtered_index_predicate(Oid indexrelid);
 static Oid get_domain_typmodin(Type typ);
 static void pre_transform_openxml_columns(ParseState *pstate, RangeTableFunc *rtf);
 #ifdef USE_LIBXML
@@ -9535,7 +9539,18 @@ pltsql_post_transform_expr_recurse(ParseState *pstate, Node *expr)
 {
 
 	if (sql_dialect != SQL_DIALECT_TSQL)
+	{
+		/*
+		 * A dump made before SET DATEFORMAT was supported can hold a filtered
+		 * index with a date string in its WHERE clause; see below.  For
+		 * pg_upgrade, babelfish_fold_filtered_index_predicates() does this
+		 * when the extension is updated.
+		 */
+		if (babelfish_dump_restore && !IsBinaryUpgrade &&
+			pstate->p_expr_kind == EXPR_KIND_INDEX_PREDICATE)
+			return fold_index_predicate_constants(expr, pstate);
 		return expr;
+	}
 
 	Assert(expr);
 
@@ -9601,6 +9616,9 @@ pltsql_post_transform_expr_recurse(ParseState *pstate, Node *expr)
  * Fold each part of an index predicate that doesn't refer to a column.  This
  * runs for every node, because the casts that a comparison adds to its
  * constant side are only there once the comparison is transformed.
+ *
+ * The context is the ParseState, or NULL for a predicate that is already
+ * stored, whose collations are assigned.
  */
 static Node *
 fold_index_predicate_constants(Node *node, void *context)
@@ -9614,8 +9632,137 @@ fold_index_predicate_constants(Node *node, void *context)
 		return expression_tree_mutator(node, fold_index_predicate_constants, context);
 
 	/* Collations are otherwise assigned after the whole clause */
-	assign_expr_collations(pstate, node);
+	if (pstate != NULL)
+		assign_expr_collations(pstate, node);
 	return eval_const_expressions(NULL, node);
+}
+
+PG_FUNCTION_INFO_V1(babelfish_fold_filtered_index_predicates);
+
+/*
+ * Fold the constant parts in the WHERE clause of the T-SQL filtered indexes
+ * that were created before SET DATEFORMAT was supported.  Only used by the
+ * upgrade script.
+ *
+ * All rows in such an index were added with the date orders in effect before
+ * the upgrade, which no session could change with SET DATEFORMAT.  Folding
+ * with the same orders therefore gives a predicate that selects the same rows,
+ * so the index doesn't have to be built again.
+ */
+Datum
+babelfish_fold_filtered_index_predicates(PG_FUNCTION_ARGS)
+{
+	Relation	pg_index;
+	SysScanDesc scan;
+	HeapTuple	tuple;
+	List	   *indexes = NIL;
+	int			save_nestlevel;
+
+	if (!superuser())
+		ereport(ERROR,
+				(errcode(ERRCODE_INSUFFICIENT_PRIVILEGE),
+				 errmsg("must be superuser to fold filtered index predicates")));
+
+	pg_index = table_open(IndexRelationId, AccessShareLock);
+	scan = systable_beginscan(pg_index, InvalidOid, false, NULL, 0, NULL);
+	while (HeapTupleIsValid(tuple = systable_getnext(scan)))
+	{
+		Form_pg_index index = (Form_pg_index) GETSTRUCT(tuple);
+		char	   *nspname;
+
+		if (heap_attisnull(tuple, Anum_pg_index_indpred, NULL))
+			continue;
+
+		/* Leave indexes outside the T-SQL schemas alone */
+		nspname = get_namespace_name(get_rel_namespace(index->indrelid));
+		if (nspname != NULL && get_logical_schema_name(nspname, true) != NULL)
+			indexes = lappend_oid(indexes, index->indexrelid);
+	}
+	systable_endscan(scan);
+	table_close(pg_index, AccessShareLock);
+
+	save_nestlevel = pltsql_use_date_orders_before_dateformat();
+
+	foreach_oid(indexrelid, indexes)
+	{
+		MemoryContext oldcontext = CurrentMemoryContext;
+		ResourceOwner oldowner = CurrentResourceOwner;
+
+		/*
+		 * A constant that can't be converted already makes every use of the
+		 * index fail.  Report it, but don't let it fail the upgrade.
+		 */
+		BeginInternalSubTransaction(NULL);
+		MemoryContextSwitchTo(oldcontext);
+		PG_TRY();
+		{
+			fold_filtered_index_predicate(indexrelid);
+			ReleaseCurrentSubTransaction();
+			MemoryContextSwitchTo(oldcontext);
+			CurrentResourceOwner = oldowner;
+		}
+		PG_CATCH();
+		{
+			ErrorData  *edata;
+
+			MemoryContextSwitchTo(oldcontext);
+			edata = CopyErrorData();
+			FlushErrorState();
+			RollbackAndReleaseCurrentSubTransaction();
+			MemoryContextSwitchTo(oldcontext);
+			CurrentResourceOwner = oldowner;
+
+			ereport(WARNING,
+					(errmsg("could not evaluate the WHERE clause of filtered index \"%s\": %s",
+							get_rel_name(indexrelid), edata->message),
+					 errhint("Drop the index, and create it again with a valid constant.")));
+			FreeErrorData(edata);
+		}
+		PG_END_TRY();
+	}
+
+	AtEOXact_GUC(false, save_nestlevel);
+
+	PG_RETURN_VOID();
+}
+
+static void
+fold_filtered_index_predicate(Oid indexrelid)
+{
+	Oid			relid = IndexGetRelation(indexrelid, false);
+	Relation	pg_index;
+	HeapTuple	tuple;
+	Node	   *predicate;
+	Node	   *folded;
+
+	LockRelationOid(relid, ShareUpdateExclusiveLock);
+
+	pg_index = table_open(IndexRelationId, RowExclusiveLock);
+	tuple = SearchSysCacheCopy1(INDEXRELID, ObjectIdGetDatum(indexrelid));
+	if (!HeapTupleIsValid(tuple))
+		elog(ERROR, "cache lookup failed for index %u", indexrelid);
+
+	predicate = stringToNode(TextDatumGetCString(SysCacheGetAttrNotNull(INDEXRELID, tuple,
+																		Anum_pg_index_indpred)));
+	folded = fold_index_predicate_constants(predicate, NULL);
+
+	if (!equal(predicate, folded))
+	{
+		Datum		values[Natts_pg_index] = {0};
+		bool		nulls[Natts_pg_index] = {0};
+		bool		replaces[Natts_pg_index] = {0};
+
+		values[Anum_pg_index_indpred - 1] = CStringGetTextDatum(nodeToString(folded));
+		replaces[Anum_pg_index_indpred - 1] = true;
+		tuple = heap_modify_tuple(tuple, RelationGetDescr(pg_index),
+								  values, nulls, replaces);
+		CatalogTupleUpdate(pg_index, &tuple->t_self, tuple);
+
+		/* Cached plans may have used the old predicate */
+		CacheInvalidateRelcacheByRelid(relid);
+	}
+
+	table_close(pg_index, RowExclusiveLock);
 }
 
 static IndexClause *

@@ -2094,6 +2094,17 @@ end
 $body$
 language 'plpgsql' STABLE;
 
+-- Fold the constants in the WHERE clause of existing filtered indexes, so that
+-- a date string there doesn't follow each session's SET DATEFORMAT. This has to
+-- come after the date conversion helpers above.
+CREATE OR REPLACE FUNCTION sys.babelfish_fold_filtered_index_predicates() RETURNS VOID
+AS 'babelfishpg_tsql', 'babelfish_fold_filtered_index_predicates'
+LANGUAGE C;
+
+SELECT sys.babelfish_fold_filtered_index_predicates();
+
+DROP FUNCTION sys.babelfish_fold_filtered_index_predicates();
+
 -- Drops the temporary procedure used by the upgrade script.
 -- Please have this be one of the last statements executed in this upgrade script.
 DROP PROCEDURE sys.babelfish_drop_deprecated_object(varchar, varchar, varchar, varchar);

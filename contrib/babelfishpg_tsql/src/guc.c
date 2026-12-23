@@ -764,6 +764,24 @@ pltsql_get_dateformat(void)
 	return assigned_dateformat;
 }
 
+/*
+ * Until the caller ends the GUC nest level this returns, read date strings the
+ * way Babelfish did before SET DATEFORMAT was supported: CONVERT without a
+ * style as mdy, and everything else in the order from DateStyle.
+ */
+int
+pltsql_use_date_orders_before_dateformat(void)
+{
+	int			save_nestlevel = NewGUCNestLevel();
+
+	(void) set_config_option("babelfishpg_tsql.dateformat", "mdy",
+							 PGC_USERSET, PGC_S_SESSION,
+							 GUC_ACTION_SAVE, true, 0, false);
+	DateOrder = datestyle_date_order;
+
+	return save_nestlevel;
+}
+
 static void
 pltsql_assign_datestyle(const char *newval, void *extra)
 {

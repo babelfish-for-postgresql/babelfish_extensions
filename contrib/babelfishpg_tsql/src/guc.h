@@ -50,6 +50,7 @@ extern int escape_hatch_insert_bulk_options;
 
 extern void define_custom_variables(void);
 extern const char *pltsql_get_dateformat(void);
+extern int	pltsql_use_date_orders_before_dateformat(void);
 extern void pltsql_validate_set_config_function(char *name, char *value);
 
 /*************************************
