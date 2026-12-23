@@ -36,6 +36,7 @@
 #include "miscadmin.h"
 #include "nodes/makefuncs.h"
 #include "nodes/value.h"
+#include "storage/lmgr.h"
 #include "utils/acl.h"
 #include "utils/builtins.h"
 #include "utils/guc.h"
@@ -4286,15 +4287,16 @@ rename_target_callback(const RangeVar *rv, Oid relid, Oid oldrelid, void *arg)
  *
  * The table relname of logical schema_name that a constraint or index rename
  * works on, with the rights checked and the lock the rename needs held. The
- * lock is taken before anything else is read, so a table dropped meanwhile
- * gives 15248, as a missing one does. A plain INDEX takes only
+ * lock is taken before the table is otherwise read, so a table dropped
+ * meanwhile gives 15248, as a missing one does. A plain INDEX takes only
  * ShareUpdateExclusiveLock, as ALTER INDEX RENAME does, so readers are not
  * blocked. A PRIMARY KEY or UNIQUE named as an INDEX is renamed with RENAME
  * CONSTRAINT, so its table gets AccessExclusiveLock at once: raising a weaker
  * lock held meanwhile could deadlock with another session. Which one an
- * INDEX name is, is read before the lock and checked again by the caller
- * under it. The internal procedure is granted to PUBLIC, so a shared schema,
- * or one the caller may not use, gives 15248 too.
+ * INDEX name is, is read before the lock and again under it; if it became a
+ * key meanwhile, the weaker lock is let go and the stronger one taken. The
+ * internal procedure is granted to PUBLIC, so a shared schema, or one the
+ * caller may not use, gives 15248 too.
  */
 static Oid
 rename_target_relation(const char *schema_name, const char *relname,
@@ -4323,6 +4325,13 @@ rename_target_relation(const char *schema_name, const char *relname,
 
 	relid = RangeVarGetRelidExtended(rv, lockmode, RVR_MISSING_OK,
 									 rename_target_callback, target);
+	if (OidIsValid(relid) && lockmode == ShareUpdateExclusiveLock &&
+		OidIsValid(key_constraint_of_index(relid, target->index_name)))
+	{
+		UnlockRelationOid(relid, ShareUpdateExclusiveLock);
+		relid = RangeVarGetRelidExtended(rv, AccessExclusiveLock, RVR_MISSING_OK,
+										 rename_target_callback, target);
+	}
 	if (!OidIsValid(relid))
 		report_rename_not_found(target->objtype);
 	return relid;
