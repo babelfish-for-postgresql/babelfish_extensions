@@ -1,7 +1,7 @@
 # SET THIS CONNECTION STRING TO GENERATE THE EXPECTED OUTPUT FILE
-URL = 127.0.0.1
-tsql_port = 46465
-psql_port = 46464
+URL = localhost
+tsql_port = 1433
+psql_port = 5432
 databaseName = master
 physicalDatabaseName = babelfish_db
 user = jdbc_user
@@ -34,7 +34,7 @@ outputErrorCode = true
 ############################################ WHICH TEST TO RUN ############################################
 
 # PLEASE LOOK AT THE jdbc_schedule FILE
-scheduleFile = /local/home/amjj/babel-6257-v2/tools/sched-g-verify
+scheduleFile = ./jdbc_schedule
 
 # WHETHER TEST MODE IS PARALLEL QUERY MODE ON
 isParallelQueryMode = false
