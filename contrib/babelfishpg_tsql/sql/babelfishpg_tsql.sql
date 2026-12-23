@@ -3480,7 +3480,7 @@ BEGIN
 									-- its table and column, which db_ddladmin need not have (db_owner
 									-- sees them all); the internal procedure looks the name up among
 									-- the DEFAULTs. Roles are only known with a current database.
-									IF IS_MEMBER('db_ddladmin') = 1 AND IS_MEMBER('db_owner') = 0
+									IF sys.is_member('db_ddladmin') = 1 AND sys.is_member('db_owner') = 0
 										SET @currtype = 'D';
 									ELSE
 										THROW 33557097, N'There is no object with the given @objname.', 1;
