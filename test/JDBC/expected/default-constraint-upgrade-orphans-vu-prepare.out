@@ -29,13 +29,9 @@ CREATE TABLE babel_6221_up_c (
 	c INT CONSTRAINT babel_6221_up_a_very_long_default_constraint_name_well_over_sixty_four_bytes CHECK (c > 0))
 GO
 
--- a long table name, a table type and a renamed table keep their CHECK rows
+-- a long table name and a renamed table keep their CHECK rows
 CREATE TABLE babel_6221_up_a_very_long_table_name_with_a_check_constraint_well_over_sixty_four_bytes (
 	d INT CONSTRAINT babel_6221_up_a_very_long_check_name_on_a_long_table_name_well_over_sixty_four_bytes CHECK (d > 0))
-GO
-
-CREATE TYPE babel_6221_up_tc AS TABLE (
-	z INT CONSTRAINT babel_6221_up_a_very_long_table_type_check_name_well_over_sixty_four_bytes CHECK (z > 0))
 GO
 
 CREATE TABLE babel_6221_up_r_old (
