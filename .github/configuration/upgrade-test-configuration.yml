@@ -229,6 +229,18 @@ upgrade-version: [{
 {
   upgrade-path: [
     {
+      version: 18.8,
+      upgrade-type: null
+    },
+    { 
+      version: target.latest,
+      upgrade-type: major
+    }
+  ]
+},
+{
+  upgrade-path: [
+    {
       version: 13.6,
       upgrade-type: null
     },
