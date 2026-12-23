@@ -2334,18 +2334,16 @@ TdsSendLoginAck(Port *port)
 		 */
 		if (port->user_name != NULL && port->user_name[0] != '\0')
 		{
-			bool		login_exist;
-
 			StartTransactionCommand();
 			roleid = get_role_oid(port->user_name, false);
-			login_exist = pltsql_plugin_handler_ptr->pltsql_is_login(roleid);
-			CommitTransactionCommand();
 
 			/* Throw error if this user is not one of the type mentioned above */
-			if (!login_exist && !superuser_arg(roleid))
+			if (!pltsql_plugin_handler_ptr->pltsql_is_login(roleid) &&
+				!superuser_arg(roleid))
 				ereport(ERROR,
 						(errcode(ERRCODE_UNDEFINED_OBJECT),
 						 errmsg("\"%s\" is not a Babelfish user", port->user_name)));
+			CommitTransactionCommand();
 		}
 
 		TdsSetDbContext();
