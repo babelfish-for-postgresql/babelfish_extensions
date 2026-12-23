@@ -230,6 +230,8 @@ get_common_utility_plugin(void)
 		common_utility_plugin_var.roundoff_datetime = &roundoff_datetime;
 		common_utility_plugin_var.UpdateToNextDayHelper = &UpdateToNextDayHelper;
 		common_utility_plugin_var.isEmptyOrWhitespace = &isEmptyOrWhitespace;
+		common_utility_plugin_var.find_numeric_date = &find_numeric_date;
+		common_utility_plugin_var.expand_ymd_year = &expand_ymd_year;
 	#ifdef ENABLE_SPATIAL_TYPES
 		common_utility_plugin_var.bytea_from_geometry = &bytea_from_geometry;
 		common_utility_plugin_var.bytea_from_geography = &bytea_from_geography;

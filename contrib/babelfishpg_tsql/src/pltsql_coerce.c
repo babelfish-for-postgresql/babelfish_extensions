@@ -517,6 +517,33 @@ is_tsql_binary_family_datatype(Oid oid)
 	return false;
 }
 
+/*
+ * CHAR and NCHAR have no cast to DATE and TIME of their own.  PG would call the
+ * input function of date or time, which doesn't read a two-digit year first
+ * under SET DATEFORMAT ymd, so use the casts from sys.varchar.  Their functions
+ * can take a sys.bpchar, because the two types are stored the same way.
+ */
+static CoercionPathType
+find_char_to_date_or_time_pathway(Oid sourceTypeId, Oid targetTypeId, Oid *funcid)
+{
+	HeapTuple	tuple;
+
+	if ((targetTypeId != DATEOID && targetTypeId != TIMEOID) ||
+		!(*common_utility_plugin_ptr->is_tsql_bpchar_datatype) (sourceTypeId))
+		return COERCION_PATH_NONE;
+
+	tuple = SearchSysCache2(CASTSOURCETARGET,
+							ObjectIdGetDatum((*common_utility_plugin_ptr->lookup_tsql_datatype_oid) ("varchar")),
+							ObjectIdGetDatum(targetTypeId));
+	if (!HeapTupleIsValid(tuple))
+		return COERCION_PATH_NONE;
+
+	*funcid = ((Form_pg_cast) GETSTRUCT(tuple))->castfunc;
+	ReleaseSysCache(tuple);
+
+	return OidIsValid(*funcid) ? COERCION_PATH_FUNC : COERCION_PATH_NONE;
+}
+
 static CoercionPathType
 tsql_find_coercion_pathway(Oid sourceTypeId, Oid targetTypeId, CoercionContext ccontext, Oid *funcid)
 {
@@ -641,7 +668,11 @@ tsql_find_coercion_pathway(Oid sourceTypeId, Oid targetTypeId, CoercionContext c
 
 	entry = (tsql_cast_info_entry_t *) hash_search(ht_tsql_cast_info, &key, HASH_FIND, NULL);
 	if (entry == NULL)
+	{
+		if (ccontext >= COERCION_ASSIGNMENT)
+			return find_char_to_date_or_time_pathway(sourceTypeId, targetTypeId, funcid);
 		return COERCION_PATH_NONE;
+	}
 
 	switch (entry->castcontext)
 	{
@@ -2851,6 +2882,9 @@ tsql_coerce_string_literal_hook(Oid targetTypeId,
 		}
 		else
 		{
+			/* date and time are PG's types, so handle ymd here */
+			if (baseTypeId == DATEOID || baseTypeId == TIMEOID)
+				value = (*common_utility_plugin_ptr->expand_ymd_year) (value);
 			newcon->constvalue = stringTypeDatum(baseType, value, inputTypeMod);
 		}
 	}

@@ -87,7 +87,7 @@ smalldatetime_in_str(char *str, Node *escontext)
 		PG_RETURN_TIMESTAMP(result);
 	}
 
-	dterr = ParseDateTime(str, workbuf, sizeof(workbuf),
+	dterr = ParseDateTime(expand_ymd_year(str), workbuf, sizeof(workbuf),
 						  field, ftype, MAXDATEFIELDS, &nf);
 
 	if (dterr == 0)

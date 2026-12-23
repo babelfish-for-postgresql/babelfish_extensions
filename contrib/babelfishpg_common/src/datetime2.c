@@ -285,7 +285,7 @@ datetime2_in_str(char *str, int32 typmod, Node *escontext)
 
 	modified_str = clean_input_str(str, &contains_extra_spaces, DATE_TIME_2);
 
-	dterr = ParseDateTime(modified_str, workbuf, sizeof(workbuf),
+	dterr = ParseDateTime(expand_ymd_year(modified_str), workbuf, sizeof(workbuf),
 						  field, ftype, MAXDATEFIELDS, &nf);
 
 	if (tsql_decode_datetime2_fields(str, modified_str, field, nf, ftype, 

@@ -629,6 +629,13 @@ assign_datefirst(int newval, void *extra)
  * '01/02/2026' through PG's DateOrder, and CONVERT without a style reads
  * babelfishpg_tsql.dateformat itself (see sys_function_helpers.sql).
  *
+ * Under ymd, T-SQL reads a string that has its four-digit year last, such as
+ * '01/02/2026', as month, day, year.  PG's mdy order does the same, and like
+ * every order it reads a leading four-digit year as year, month, day, so ymd
+ * sets DateOrder to mdy.  The dates with a one- or two-digit year, which T-SQL
+ * reads as year, month, day, are handled by expand_ymd_year() in
+ * babelfishpg_common.
+ *
  * DateOrder only has ymd, dmy and mdy, so ydm, myd and dym are unsupported.
  * When the escape hatch lets them through, CONVERT still handles them
  * exactly, and DateOrder gets the order that starts with the same date part.
@@ -676,14 +683,12 @@ date_order_to_dateformat(int order)
 static int
 dateformat_to_date_order(const char *dateformat)
 {
-	/* The first date part decides; see above for ydm, myd and dym */
 	switch (dateformat[0])
 	{
-		case 'y':
-			return DATEORDER_YMD;
 		case 'd':
 			return DATEORDER_DMY;
 		case 'm':
+		case 'y':				/* see above */
 			return DATEORDER_MDY;
 		default:
 			return datestyle_date_order;
@@ -729,6 +734,7 @@ assign_dateformat(const char *newval, void *extra)
 {
 	strlcpy(assigned_dateformat, newval, sizeof(assigned_dateformat));
 	DateOrder = dateformat_to_date_order(newval);
+	common_utility_plugin_ptr->dateformat_is_ymd = (newval[0] == 'y');
 }
 
 /*
