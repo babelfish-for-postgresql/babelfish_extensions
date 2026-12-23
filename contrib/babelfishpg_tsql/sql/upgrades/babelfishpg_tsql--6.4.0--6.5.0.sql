@@ -63,7 +63,8 @@ DROP FUNCTION sys.babelfish_update_server_collation_name();
 
 -- sys.sp_rename passes the internal procedure whether the new name is the
 -- generated name of another DEFAULT of the table.
-DROP PROCEDURE IF EXISTS sys.babelfish_sp_rename_internal(sys.nvarchar, sys.SYSNAME, sys.nvarchar, char, sys.nvarchar);
+ALTER PROCEDURE sys.babelfish_sp_rename_internal(sys.nvarchar, sys.SYSNAME, sys.nvarchar, char, sys.nvarchar) RENAME TO babelfish_sp_rename_internal_deprecated_in_6_5_0;
+CALL sys.babelfish_drop_deprecated_object('procedure', 'sys', 'babelfish_sp_rename_internal_deprecated_in_6_5_0');
 CREATE OR REPLACE PROCEDURE sys.babelfish_sp_rename_internal(
 	IN "@objname" sys.nvarchar(776),
 	IN "@newname" sys.SYSNAME,
