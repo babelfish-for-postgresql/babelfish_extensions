@@ -138,6 +138,11 @@ static void sp_rename_default(const char *attname, const char *new_name,
 							  const char *schema_name, const char *relname);
 static Oid	rename_target_relation(const char *schema_name, const char *relname,
 								   const char *objtype, Oid *nspoid);
+static int	read_default_constraints(const char *query, Oid arg1,
+									 const char *name, AttrNumber arg3,
+									 Oid *relid, AttrNumber *attnum);
+static bool generated_default_name_taken(Oid relid, const char *new_name,
+										 AttrNumber skip_attnum);
 static void check_rename_rights(Oid relid, Oid nspoid, const char *objtype,
 								bool need_owner);
 static bool is_key_constraint_index(const char *obj_name, const char *schema_name,
@@ -4257,6 +4262,95 @@ index_name_in_use_on_table(Oid relid, Oid skip_indexoid, const char *new_name)
 }
 
 /*
+ * read_default_constraints
+ *
+ * Runs query, with $1 arg1, $2 name and $3 arg3, on sys.default_constraints
+ * and returns how many rows it gives, with the table and column of the first
+ * in *relid and *attnum. The view holds the rule for the names of unnamed
+ * DEFAULTs, but shows a DEFAULT only to a user with a privilege on its table
+ * and column, which db_ddladmin need not have; so it is read as
+ * bbf_role_admin, and the caller checks the user's rights on what it finds.
+ */
+static int
+read_default_constraints(const char *query, Oid arg1, const char *name,
+						 AttrNumber arg3, Oid *relid, AttrNumber *attnum)
+{
+	Oid			argtypes[3] = {INT4OID, TEXTOID, INT4OID};
+	Datum		values[3];
+	Oid			save_userid;
+	int			save_sec_context;
+	int			save_dialect = sql_dialect;
+	int			rc;
+	int			nrows = 0;
+
+	values[0] = Int32GetDatum((int32) arg1);
+	values[1] = CStringGetTextDatum(name);
+	values[2] = Int32GetDatum((int32) arg3);
+	*relid = InvalidOid;
+	*attnum = InvalidAttrNumber;
+
+	GetUserIdAndSecContext(&save_userid, &save_sec_context);
+	PG_TRY();
+	{
+		SetUserIdAndSecContext(get_bbf_role_admin_oid(),
+							   save_sec_context | SECURITY_LOCAL_USERID_CHANGE);
+		sql_dialect = SQL_DIALECT_PG;
+		if ((rc = SPI_connect()) != SPI_OK_CONNECT)
+			elog(ERROR, "SPI_connect failed: %s", SPI_result_code_string(rc));
+		rc = SPI_execute_with_args(query, 3, argtypes, values, NULL, true, 0);
+		if (rc != SPI_OK_SELECT)
+			elog(ERROR, "SPI_execute_with_args failed: %s", SPI_result_code_string(rc));
+		nrows = (int) SPI_processed;
+		if (nrows > 0)
+		{
+			bool		isnull;
+			Datum		d;
+
+			d = SPI_getbinval(SPI_tuptable->vals[0], SPI_tuptable->tupdesc, 1, &isnull);
+			if (!isnull)
+				*relid = (Oid) DatumGetInt32(d);
+			d = SPI_getbinval(SPI_tuptable->vals[0], SPI_tuptable->tupdesc, 2, &isnull);
+			if (!isnull)
+				*attnum = (AttrNumber) DatumGetInt32(d);
+		}
+		if ((rc = SPI_finish()) != SPI_OK_FINISH)
+			elog(ERROR, "SPI_finish failed: %s", SPI_result_code_string(rc));
+	}
+	PG_FINALLY();
+	{
+		sql_dialect = save_dialect;
+		SetUserIdAndSecContext(save_userid, save_sec_context);
+	}
+	PG_END_TRY();
+
+	return nrows;
+}
+
+/*
+ * generated_default_name_taken
+ *
+ * Whether new_name is the name sys.default_constraints shows for an unnamed
+ * DEFAULT of relid, other than the one of column skip_attnum.
+ */
+static bool
+generated_default_name_taken(Oid relid, const char *new_name,
+							 AttrNumber skip_attnum)
+{
+	Oid			found_rel;
+	AttrNumber	found_att;
+
+	if (pg_strncasecmp(new_name, "DF_", 3) != 0)
+		return false;
+	return read_default_constraints("SELECT parent_object_id, parent_column_id"
+									" FROM sys.default_constraints"
+									" WHERE parent_object_id = $1 AND is_system_named = 1"
+									" AND parent_column_id <> $3"
+									" AND name = CAST($2 AS sys.sysname)",
+									relid, new_name, skip_attnum,
+									&found_rel, &found_att) > 0;
+}
+
+/*
  * rename_target_relation
  *
  * The table relname of logical schema_name that a constraint rename works
@@ -4360,7 +4454,7 @@ gen_sp_rename_constraint_subcmds(const char *obj_name, const char *new_name,
 		(OidIsValid(get_relation_constraint_oid(relid, cr->new_conname, true)) ||
 		 get_default_constraint_column(physical_schema, cr->relname,
 									   cr->new_conname) != NULL ||
-		 generated_default_name_in_use(relid, cr->new_conname, InvalidAttrNumber) ||
+		 generated_default_name_taken(relid, new_name, InvalidAttrNumber) ||
 		 ((cr->contype == CONSTRAINT_PRIMARY || cr->contype == CONSTRAINT_UNIQUE) &&
 		  index_name_in_use_on_table(relid, get_constraint_index(cr->conoid), new_name))))
 		ereport(ERROR,
@@ -4437,7 +4531,7 @@ sp_rename_default(const char *attname, const char *new_name,
 	holder = get_default_constraint_column(physical_schema, phys_rel, new_key);
 	if ((holder && strcmp(holder, phys_att) != 0) ||
 		OidIsValid(get_relation_constraint_oid(relid, new_key, true)) ||
-		generated_default_name_in_use(relid, new_key, attnum))
+		generated_default_name_taken(relid, new_name, attnum))
 		ereport(ERROR,
 				(errcode(ERRCODE_DUPLICATE_OBJECT),
 				 errmsg("Error: The new name '%s' is already in use as a %s name and would cause a duplicate that is not permitted.",

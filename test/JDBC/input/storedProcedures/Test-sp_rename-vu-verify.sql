@@ -1282,6 +1282,10 @@ BEGIN TRY EXEC sp_rename @a, @b, 'OBJECT'; END TRY
 BEGIN CATCH SELECT ERROR_NUMBER() AS error, ERROR_SEVERITY() AS severity; END CATCH
 BEGIN TRY EXEC sp_rename 'sprn6257_dgg_ck', @b, 'OBJECT'; END TRY
 BEGIN CATCH SELECT ERROR_NUMBER() AS error, ERROR_SEVERITY() AS severity; END CATCH
+-- in any case
+DECLARE @lb sys.sysname = LOWER(@b);
+BEGIN TRY EXEC sp_rename 'sprn6257_dgg_ck', @lb, 'OBJECT'; END TRY
+BEGIN CATCH SELECT ERROR_NUMBER() AS error, ERROR_SEVERITY() AS severity; END CATCH
 GO
 
 SELECT COUNT(*) AS objects, COUNT(DISTINCT name) AS names FROM sys.objects WHERE parent_object_id = OBJECT_ID('sprn6257_dgg');

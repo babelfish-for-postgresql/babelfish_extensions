@@ -2437,8 +2437,6 @@ extern char *get_default_constraint_name(Oid attrdef_oid);
 pg_noreturn extern void report_name_in_use(const char *name);
 extern void delete_bbf_ident_mapping_on_drop(Oid relid, int subId,
 											 void *arg);
-extern bool generated_default_name_in_use(Oid relid, const char *key,
-										  AttrNumber skip_attnum);
 extern void store_table_constraint_original_names(CreateStmt *create_stmt,
 												  RangeVar *rel,
 												  const char *queryString);
