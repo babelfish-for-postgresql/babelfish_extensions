@@ -4227,15 +4227,22 @@ index_name_in_use_on_table(Oid relid, Oid skip_indexoid, const char *new_name)
  * key_constraint_of_index
  *
  * The PRIMARY KEY or UNIQUE constraint of table relid that index_name names,
- * or InvalidOid.
+ * or InvalidOid. It may run before relid is locked, so a constraint dropped
+ * meanwhile gives InvalidOid, not an error.
  */
 static Oid
 key_constraint_of_index(Oid relid, const char *index_name)
 {
 	char	   *lower_name = downcase_truncate_identifier(index_name, strlen(index_name), false);
 	Oid			conoid = get_relation_constraint_oid(relid, lower_name, true);
-	char		contype = OidIsValid(conoid) ? get_constraint_type(conoid) : 0;
+	HeapTuple	tup = OidIsValid(conoid) ? SearchSysCache1(CONSTROID, ObjectIdGetDatum(conoid)) : NULL;
+	char		contype = 0;
 
+	if (HeapTupleIsValid(tup))
+	{
+		contype = ((Form_pg_constraint) GETSTRUCT(tup))->contype;
+		ReleaseSysCache(tup);
+	}
 	pfree(lower_name);
 	return (contype == CONSTRAINT_PRIMARY || contype == CONSTRAINT_UNIQUE) ? conoid : InvalidOid;
 }
@@ -4280,11 +4287,14 @@ rename_target_callback(const RangeVar *rv, Oid relid, Oid oldrelid, void *arg)
  * The table relname of logical schema_name that a constraint or index rename
  * works on, with the rights checked and the lock the rename needs held. The
  * lock is taken before anything else is read, so a table dropped meanwhile
- * gives 15248, as a missing one does. An INDEX takes only
- * ShareUpdateExclusiveLock, which does not block readers: a plain index needs
- * no more, and as the lock conflicts with itself, the PRIMARY KEY or UNIQUE
- * path can raise it for RENAME CONSTRAINT without a deadlock between renames. The internal procedure is granted to
- * PUBLIC, so a shared schema, or one the caller may not use, gives 15248 too.
+ * gives 15248, as a missing one does. A plain INDEX takes only
+ * ShareUpdateExclusiveLock, as ALTER INDEX RENAME does, so readers are not
+ * blocked. A PRIMARY KEY or UNIQUE named as an INDEX is renamed with RENAME
+ * CONSTRAINT, so its table gets AccessExclusiveLock at once: raising a weaker
+ * lock held meanwhile could deadlock with another session. Which one an
+ * INDEX name is, is read before the lock and checked again by the caller
+ * under it. The internal procedure is granted to PUBLIC, so a shared schema,
+ * or one the caller may not use, gives 15248 too.
  */
 static Oid
 rename_target_relation(const char *schema_name, const char *relname,
@@ -4292,17 +4302,26 @@ rename_target_relation(const char *schema_name, const char *relname,
 {
 	char	   *physical_schema = get_physical_schema_from_logical(schema_name);
 	Oid			nspoid = physical_schema ? get_namespace_oid(physical_schema, true) : InvalidOid;
+	RangeVar   *rv;
+	LOCKMODE	lockmode = AccessExclusiveLock;
 	Oid			relid;
 
 	if (!OidIsValid(nspoid) || is_shared_schema(physical_schema) ||
 		object_aclcheck(NamespaceRelationId, nspoid, GetUserId(), ACL_USAGE) != ACLCHECK_OK)
 		report_rename_not_found(target->objtype);
 
-	relid = RangeVarGetRelidExtended(makeRangeVar(physical_schema,
-												  downcase_truncate_identifier(relname, strlen(relname), false),
-												  -1),
-									 target->index_name ? ShareUpdateExclusiveLock : AccessExclusiveLock,
-									 RVR_MISSING_OK,
+	rv = makeRangeVar(physical_schema,
+					  downcase_truncate_identifier(relname, strlen(relname), false),
+					  -1);
+	if (target->index_name)
+	{
+		relid = RangeVarGetRelid(rv, NoLock, true);
+		if (!OidIsValid(relid) ||
+			!OidIsValid(key_constraint_of_index(relid, target->index_name)))
+			lockmode = ShareUpdateExclusiveLock;
+	}
+
+	relid = RangeVarGetRelidExtended(rv, lockmode, RVR_MISSING_OK,
 									 rename_target_callback, target);
 	if (!OidIsValid(relid))
 		report_rename_not_found(target->objtype);
