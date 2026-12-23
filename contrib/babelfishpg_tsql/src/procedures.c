@@ -4308,6 +4308,7 @@ read_default_constraints(const char *query, Oid arg1, const char *name,
 	Oid			save_userid;
 	int			save_sec_context;
 	int			save_dialect = sql_dialect;
+	int			save_nestlevel;
 	int			rc;
 	int			nrows = 0;
 
@@ -4318,10 +4319,19 @@ read_default_constraints(const char *query, Oid arg1, const char *name,
 	*attnum = InvalidAttrNumber;
 
 	GetUserIdAndSecContext(&save_userid, &save_sec_context);
+	save_nestlevel = NewGUCNestLevel();
 	PG_TRY();
 	{
+		/*
+		 * The query is parsed as bbf_role_admin: resolve its operators and
+		 * functions in sys and pg_catalog only, not in the caller's schemas.
+		 */
+		set_config_option("search_path", "sys, pg_catalog",
+						  PGC_USERSET, PGC_S_SESSION,
+						  GUC_ACTION_SAVE, true, 0, false);
 		SetUserIdAndSecContext(get_bbf_role_admin_oid(),
-							   save_sec_context | SECURITY_LOCAL_USERID_CHANGE);
+							   save_sec_context | SECURITY_LOCAL_USERID_CHANGE |
+							   SECURITY_RESTRICTED_OPERATION);
 		sql_dialect = SQL_DIALECT_PG;
 		if ((rc = SPI_connect()) != SPI_OK_CONNECT)
 			elog(ERROR, "SPI_connect failed: %s", SPI_result_code_string(rc));
@@ -4348,6 +4358,7 @@ read_default_constraints(const char *query, Oid arg1, const char *name,
 	{
 		sql_dialect = save_dialect;
 		SetUserIdAndSecContext(save_userid, save_sec_context);
+		AtEOXact_GUC(false, save_nestlevel);
 	}
 	PG_END_TRY();
 

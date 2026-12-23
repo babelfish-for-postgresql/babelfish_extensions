@@ -426,6 +426,56 @@ DROP TABLE dbo.sprn6257_dupb;
 GO
 
 -- tsql
+USE sprn6257_db;
+GO
+CREATE TABLE dbo.sprn6257_sh (a INT CONSTRAINT sprn6257_sh_ck CHECK (a > 0), b INT CONSTRAINT sprn6257_sh_df DEFAULT 0);
+GO
+
+-- psql
+-- an = (int4, int4) in the schema of dbo, which comes first in the callers'
+-- search_path; it fails if it runs as bbf_role_admin
+DO $$
+DECLARE s name := (SELECT n.nspname FROM sys.babelfish_namespace_ext n JOIN sys.babelfish_sysdatabases d ON d.dbid = n.dbid WHERE d.name = 'sprn6257_db' AND n.orig_name = 'dbo');
+BEGIN
+EXECUTE format('CREATE FUNCTION %I.sprn6257_eq(int4, int4) RETURNS bool LANGUAGE plpgsql AS $f$ BEGIN IF current_user = ''bbf_role_admin'' THEN RAISE EXCEPTION ''shadowing = ran as bbf_role_admin''; END IF; RETURN $1 OPERATOR(pg_catalog.=) $2; END $f$', s);
+EXECUTE format('CREATE OPERATOR %I.= (LEFTARG = int4, RIGHTARG = int4, FUNCTION = %I.sprn6257_eq)', s, s);
+END $$;
+GO
+
+-- tsql user=sprn6257_l_dbo password=12345678 database=sprn6257_db
+-- the elevated reads of sys.default_constraints do not use the caller's operators:
+-- the generated-name check of a rename to a DF_ name, and the by-name lookup for db_ddladmin
+EXEC sp_rename 'dbo.sprn6257_sh_ck', 'DF_sprn6257_shx', 'OBJECT';
+GO
+
+-- tsql user=sprn6257_l_ddl password=12345678 database=sprn6257_db
+EXEC sp_rename 'dbo.sprn6257_sh_df', 'sprn6257_sh_df2', 'OBJECT';
+GO
+
+-- psql
+DO $$
+DECLARE s name := (SELECT n.nspname FROM sys.babelfish_namespace_ext n JOIN sys.babelfish_sysdatabases d ON d.dbid = n.dbid WHERE d.name = 'sprn6257_db' AND n.orig_name = 'dbo');
+BEGIN
+EXECUTE format('DROP OPERATOR %I.= (int4, int4)', s);
+EXECUTE format('DROP FUNCTION %I.sprn6257_eq(int4, int4)', s);
+END $$;
+GO
+
+-- tsql
+USE sprn6257_db;
+GO
+SELECT name FROM sys.objects WHERE parent_object_id = OBJECT_ID('dbo.sprn6257_sh') ORDER BY 1;
+GO
+~~START~~
+varchar
+df_sprn6257_shx
+sprn6257_sh_df2
+~~END~~
+
+DROP TABLE dbo.sprn6257_sh;
+GO
+
+-- tsql
 DROP TABLE dbo.sprn6257_tf;
 GO
 DROP TABLE dbo.sprn6257_t;
