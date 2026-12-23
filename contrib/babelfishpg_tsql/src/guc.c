@@ -636,9 +636,8 @@ assign_datefirst(int newval, void *extra)
  * reads as year, month, day, are handled by expand_ymd_year() in
  * babelfishpg_common.
  *
- * DateOrder only has ymd, dmy and mdy, so ydm, myd and dym are unsupported.
- * When the escape hatch lets them through, CONVERT still handles them
- * exactly, and DateOrder gets the order that starts with the same date part.
+ * DateOrder has no ydm, myd and dym, so they are unsupported.  When the escape
+ * hatch ignores them, the order stays as it was for both CAST and CONVERT.
  *
  * PG's DateStyle also sets DateOrder, and sets it again whenever DateStyle
  * is set, reset or reloaded from the configuration file, so its assign hook
@@ -698,6 +697,8 @@ dateformat_to_date_order(const char *dateformat)
 static bool
 check_dateformat(char **newval, void **extra, GucSource source)
 {
+	char	   *current;
+
 	/*
 	 * Nothing to check for the default, or in a parallel worker, which gets a
 	 * value the leader has accepted even if the escape hatch has changed
@@ -712,16 +713,28 @@ check_dateformat(char **newval, void **extra, GucSource source)
 	{
 		TSQLInstrumentation(INSTR_UNSUPPORTED_TSQL_OPTION_DATEFORMAT);
 		if (escape_hatch_session_settings != EH_IGNORE)
-			ereport(ERROR,
-					(errcode(ERRCODE_FEATURE_NOT_SUPPORTED),
-					 errmsg("Settings other than \"mdy\", \"dmy\" and \"ymd\" are not allowed for option DATEFORMAT. Please use babelfishpg_tsql.escape_hatch_session_settings to ignore")));
+		{
+			GUC_check_errcode(ERRCODE_FEATURE_NOT_SUPPORTED);
+			GUC_check_errmsg("Settings other than \"mdy\", \"dmy\" and \"ymd\" are not allowed for option DATEFORMAT. Please use babelfishpg_tsql.escape_hatch_session_settings to ignore");
+			return false;
+		}
+
+		/* Ignore it: keep the order in effect */
+		current = guc_strdup(LOG, assigned_dateformat);
+		if (current == NULL)
+			return false;
+		guc_free(*newval);
+		*newval = current;
+		return true;
 	}
 	else if (pg_strcasecmp(*newval, "mdy") != 0 &&
 			 pg_strcasecmp(*newval, "dmy") != 0 &&
 			 pg_strcasecmp(*newval, "ymd") != 0)
-		ereport(ERROR,
-				(errcode(ERRCODE_INVALID_PARAMETER_VALUE),
-				 errmsg("SET DATEFORMAT date order '%s' is invalid.", *newval)));
+	{
+		GUC_check_errcode(ERRCODE_INVALID_PARAMETER_VALUE);
+		GUC_check_errmsg("SET DATEFORMAT date order '%s' is invalid.", *newval);
+		return false;
+	}
 
 	/* Store the value in lower case, the way T-SQL reports it */
 	for (char *p = *newval; *p; p++)
