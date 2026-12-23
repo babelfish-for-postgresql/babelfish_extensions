@@ -20,9 +20,12 @@
 #include "parser/scansup.h"
 #include "common/int.h"
 #include "miscadmin.h"
+#include "babelfishpg_common.h"
 #include "datetime.h"
 #include "datetime2.h"
 
+
+extern common_utility_plugin common_utility_plugin_var;
 
 PG_FUNCTION_INFO_V1(datetime_in);
 PG_FUNCTION_INFO_V1(datetime_out);
@@ -608,6 +611,86 @@ roundoff_datetime(Timestamp timestamp)
 	return result;
 }
 
+/*
+ * Find a date written as three numbers, such as '1/2/2026', in a date/time
+ * string.  Returns its start and the number of digits in each number, or NULL
+ * if there is none.  PG and T-SQL differ in the separators they accept, so
+ * this allows any that PG does, and leaves it to the caller's parser to reject
+ * them.
+ */
+const char *
+find_numeric_date(const char *str, int ndigits[3])
+{
+	for (const char *start = str; *start; start++)
+	{
+		const char *cp = start;
+		int			part;
+
+		/* With a month name, unlike AM or PM, the numbers aren't a date */
+		if (isalpha((unsigned char) start[0]) &&
+			isalpha((unsigned char) start[1]) &&
+			isalpha((unsigned char) start[2]))
+			return NULL;
+
+		/* The date is at the start, or follows a time and a space */
+		if (!isdigit((unsigned char) *cp) ||
+			(start > str && !isspace((unsigned char) start[-1])))
+			continue;
+
+		for (part = 0; part < 3; part++)
+		{
+			if (part > 0)
+			{
+				int			nseparators = strspn(cp, "/-., \t\n\r\f\v");
+
+				if (nseparators == 0)
+					break;
+				cp += nseparators;
+			}
+			ndigits[part] = strspn(cp, "0123456789");
+			if (ndigits[part] < 1 || ndigits[part] > 4)
+				break;
+			cp += ndigits[part];
+		}
+
+		/* A colon means that the last number is the hour */
+		if (part == 3 && *cp != ':')
+			return start;
+	}
+
+	return NULL;
+}
+
+/*
+ * Under SET DATEFORMAT ymd, give a date without a four-digit year, such as
+ * '26/01/02', the four-digit year PG reads for it ('2026/01/02').  Any other
+ * string is returned as it is.
+ *
+ * babelfishpg_tsql keeps DateOrder at mdy for ymd, because that is how T-SQL
+ * reads a year at the end of the string ('01/02/2026') under ymd, and PG reads
+ * a leading four-digit year as year, month, day in every order.  That leaves
+ * only the dates whose year has one or two digits.
+ */
+char *
+expand_ymd_year(char *str)
+{
+	const char *date;
+	int			ndigits[3];
+	int			year;
+
+	if (!common_utility_plugin_var.dateformat_is_ymd)
+		return str;
+
+	date = find_numeric_date(str, ndigits);
+	if (date == NULL || ndigits[0] > 2 || ndigits[1] > 2 || ndigits[2] > 2)
+		return str;
+
+	/* The same rule as for two-digit years in ValidateDate() */
+	year = atoi(date);
+	year += (year < 70) ? 2000 : 1900;
+	return psprintf("%.*s%d%s", (int) (date - str), str, year, date + ndigits[0]);
+}
+
 Datum
 datetime_in_str(char *str, Node *escontext)
 {
@@ -646,7 +729,7 @@ datetime_in_str(char *str, Node *escontext)
 
 	modified_str = clean_input_str(str, &contains_extra_spaces, DATE_TIME);
 
-	dterr = ParseDateTime(modified_str, workbuf, sizeof(workbuf),
+	dterr = ParseDateTime(expand_ymd_year(modified_str), workbuf, sizeof(workbuf),
 						  field, ftype, MAXDATEFIELDS, &nf);
 
 	/*

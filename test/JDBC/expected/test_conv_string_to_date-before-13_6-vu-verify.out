@@ -790,15 +790,16 @@ SELECT CONVERT(DATE, '2-3-4')
 GO
 ~~START~~
 date
-2004-02-03
+2004-03-02
 ~~END~~
 
 
 SELECT CONVERT(DATE, '22-03-2024')
 GO
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: The conversion of a varchar data type to a date data type resulted in an out-of-range value.)~~
+~~START~~
+date
+2024-03-22
+~~END~~
 
 
 SET DATEFORMAT 'YMD'
@@ -808,7 +809,7 @@ SELECT CONVERT(DATE, '2-3-4')
 GO
 ~~START~~
 date
-2004-02-03
+2002-03-04
 ~~END~~
 
 
@@ -827,7 +828,7 @@ SELECT CONVERT(DATE, '2-3-4')
 GO
 ~~START~~
 date
-2004-02-03
+2002-03-04
 ~~END~~
 
 
@@ -845,7 +846,7 @@ SELECT CONVERT(DATE, '2-3-4')
 GO
 ~~START~~
 date
-2004-02-03
+2002-03-04
 ~~END~~
 
 
@@ -865,7 +866,7 @@ SELECT CONVERT(DATE, '2-3-4')
 GO
 ~~START~~
 date
-2004-02-03
+2002-03-04
 ~~END~~
 
 

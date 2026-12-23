@@ -213,7 +213,7 @@ dateadd_internal_df
 datediff_big
 datediff
 dateadd
-datename_tzoffset
+datename_tzoffset-before-18_9
 datepart
 datetime2fromparts-after-15-2
 fk_trigger_temp
@@ -718,3 +718,4 @@ alter-table-alter-column-collate
 babel_collation_latin1_general_bin_ks_ws
 uuidv7
 GROUPING_ID
+set_dateformat

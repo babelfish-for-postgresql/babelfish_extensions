@@ -109,8 +109,13 @@ typedef struct common_utility_plugin
 	Timestamp	(*roundoff_datetime) (Timestamp timestamp);
 	void		(*UpdateToNextDayHelper) (struct pg_tm *tm);
 	void 		(*handle_type_and_collation) (struct Node *node, Oid typid, Oid collationid);
+	const char *(*find_numeric_date) (const char *str, int ndigits[3]);
+	char	   *(*expand_ymd_year) (char *str);
 	Datum       (*bytea_from_geometry) (PG_FUNCTION_ARGS);
 	Datum       (*bytea_from_geography) (PG_FUNCTION_ARGS);
 	Datum       (*geometry_from_bytea) (PG_FUNCTION_ARGS);
 	Datum       (*geography_from_bytea) (PG_FUNCTION_ARGS);
+
+	/* True while SET DATEFORMAT ymd is in effect, set by babelfishpg_tsql */
+	bool		dateformat_is_ymd;
 } common_utility_plugin;

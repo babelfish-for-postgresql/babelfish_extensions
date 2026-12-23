@@ -4082,6 +4082,7 @@ SELECT CAST('15/06/2023' AS DATE);
 GO
 
 -- Test with different centuries
+SET DATEFORMAT mdy;
 SELECT 
     CAST('06/15/23' AS DATE) AS [Interpreted as 2023],
     CAST('06/15/1923' AS DATE) AS [Explicitly 1923];

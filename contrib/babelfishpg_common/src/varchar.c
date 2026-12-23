@@ -1070,7 +1070,7 @@ varchar2date(PG_FUNCTION_ARGS)
 	if (isEmptyOrWhitespace(str))
 		date = initializeToDefaultDate();
 	else
-		date = DatumGetDateADT(DirectFunctionCall1(date_in, CStringGetDatum(str)));
+		date = DatumGetDateADT(DirectFunctionCall1(date_in, CStringGetDatum(expand_ymd_year(str))));
 	pfree(str);
 	PG_RETURN_DATEADT(date);
 }
@@ -1094,7 +1094,7 @@ varchar2time(PG_FUNCTION_ARGS)
 	if (isEmptyOrWhitespace(str))
 		time = initializeToDefaultTime(typmod);
 	else
-		time = DatumGetTimeADT(DirectFunctionCall3(time_in, CStringGetDatum(str), InvalidOid, typmod));
+		time = DatumGetTimeADT(DirectFunctionCall3(time_in, CStringGetDatum(expand_ymd_year(str)), InvalidOid, typmod));
 	pfree(str);
 	PG_RETURN_TIMEADT(time);
 }

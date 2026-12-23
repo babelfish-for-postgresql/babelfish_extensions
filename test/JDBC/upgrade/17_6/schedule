@@ -214,7 +214,7 @@ dateadd_internal_df
 datediff_big
 datediff
 dateadd
-datename_tzoffset
+datename_tzoffset-before-18_9
 datepart
 datetime2fromparts-after-15-2
 fk_trigger_temp
@@ -679,4 +679,5 @@ xml_query-before-17_11-or-18_5
 forxml-before-17_11-or-18_5
 forxml-auto-before-17_11-or-18_5
 BABEL-login-db-long-identifiers
+set_dateformat
 babel_collation_latin1_general_bin_ks_ws

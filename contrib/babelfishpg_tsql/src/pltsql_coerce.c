@@ -517,6 +517,33 @@ is_tsql_binary_family_datatype(Oid oid)
 	return false;
 }
 
+/*
+ * CHAR and NCHAR have no cast to DATE and TIME of their own.  PG would call the
+ * input function of date or time, which doesn't read a two-digit year first
+ * under SET DATEFORMAT ymd, so use the casts from sys.varchar.  Their functions
+ * can take a sys.bpchar, because the two types are stored the same way.
+ */
+static CoercionPathType
+find_char_to_date_or_time_pathway(Oid sourceTypeId, Oid targetTypeId, Oid *funcid)
+{
+	HeapTuple	tuple;
+
+	if ((targetTypeId != DATEOID && targetTypeId != TIMEOID) ||
+		!(*common_utility_plugin_ptr->is_tsql_bpchar_datatype) (sourceTypeId))
+		return COERCION_PATH_NONE;
+
+	tuple = SearchSysCache2(CASTSOURCETARGET,
+							ObjectIdGetDatum((*common_utility_plugin_ptr->lookup_tsql_datatype_oid) ("varchar")),
+							ObjectIdGetDatum(targetTypeId));
+	if (!HeapTupleIsValid(tuple))
+		return COERCION_PATH_NONE;
+
+	*funcid = ((Form_pg_cast) GETSTRUCT(tuple))->castfunc;
+	ReleaseSysCache(tuple);
+
+	return OidIsValid(*funcid) ? COERCION_PATH_FUNC : COERCION_PATH_NONE;
+}
+
 static CoercionPathType
 tsql_find_coercion_pathway(Oid sourceTypeId, Oid targetTypeId, CoercionContext ccontext, Oid *funcid)
 {
@@ -641,7 +668,11 @@ tsql_find_coercion_pathway(Oid sourceTypeId, Oid targetTypeId, CoercionContext c
 
 	entry = (tsql_cast_info_entry_t *) hash_search(ht_tsql_cast_info, &key, HASH_FIND, NULL);
 	if (entry == NULL)
+	{
+		if (ccontext >= COERCION_ASSIGNMENT)
+			return find_char_to_date_or_time_pathway(sourceTypeId, targetTypeId, funcid);
 		return COERCION_PATH_NONE;
+	}
 
 	switch (entry->castcontext)
 	{
@@ -2636,6 +2667,48 @@ starts_with(const char *text, const char *pat)
 	return true;
 }
 
+/*
+ * Whether DATEFORMAT decides how a date string is read.  It does when the
+ * string has a numeric date that doesn't start with a four-digit year.  Other
+ * formats, such as '2026-01-02', '20260102' and '2 Jan 2026', are read the
+ * same way under every order.
+ */
+static bool
+date_string_depends_on_dateformat(const char *str)
+{
+	int			ndigits[3];
+
+	return (*common_utility_plugin_ptr->find_numeric_date) (str, ndigits) != NULL &&
+		ndigits[0] <= 2;
+}
+
+/* What the literal that is being coerced is part of */
+ParseExprKind pltsql_literal_expr_kind = EXPR_KIND_NONE;
+
+/*
+ * The expressions that are stored, and that T-SQL reads with the settings of
+ * the session that uses them.  Computed columns and filtered indexes are also
+ * stored, but they need immutable expressions, so they keep the value from when
+ * they are created.
+ */
+static bool
+literal_follows_user_session(void)
+{
+	return pltsql_literal_expr_kind == EXPR_KIND_COLUMN_DEFAULT ||
+		pltsql_literal_expr_kind == EXPR_KIND_CHECK_CONSTRAINT ||
+		pltsql_literal_expr_kind == EXPR_KIND_FUNCTION_DEFAULT;
+}
+
+static bool
+is_type_with_date(Oid typeId)
+{
+	return typeId == DATEOID ||
+		typeId == (*common_utility_plugin_ptr->lookup_tsql_datatype_oid) ("datetime") ||
+		(*common_utility_plugin_ptr->is_tsql_datetime2_datatype) (typeId) ||
+		(*common_utility_plugin_ptr->is_tsql_smalldatetime_datatype) (typeId) ||
+		(*common_utility_plugin_ptr->is_tsql_datetimeoffset_datatype) (typeId);
+}
+
 static Node *
 tsql_coerce_string_literal_hook(Oid targetTypeId,
 								int32 targetTypeMod, int32 baseTypeMod,
@@ -2849,8 +2922,46 @@ tsql_coerce_string_literal_hook(Oid targetTypeId,
 					newcon->constvalue = stringTypeDatum(baseType, value, inputTypeMod);
 			}
 		}
+		else if (literal_follows_user_session() &&
+				 is_type_with_date(baseTypeId) &&
+				 date_string_depends_on_dateformat(value))
+		{
+			/*
+			 * Keep the string and convert it when it is used, so that a
+			 * DEFAULT, a CHECK constraint or the default of a procedure
+			 * parameter follows the DATEFORMAT of the session that uses it,
+			 * not of the one that created it.  Elsewhere the literal is
+			 * converted here: the casts to datetime, datetime2 and
+			 * smalldatetime are volatile, so a query that kept the string
+			 * couldn't use an index.
+			 */
+			TypeName   *varcharTypeName = makeTypeNameFromNameList(list_make2(makeString("sys"),
+																			  makeString("varchar")));
+			Oid			varcharTypeId;
+			int32		varcharTypeMod;
+			Const	   *varcharcon;
+
+			typenameTypeIdAndMod(NULL, varcharTypeName, &varcharTypeId, &varcharTypeMod);
+			varcharcon = makeConst(varcharTypeId, -1,
+								   tsql_get_database_or_server_collation_oid_internal(false),
+								   -1, PointerGetDatum(cstring_to_text(value)),
+								   false, false);
+			varcharcon->location = newcon->location;
+
+			ReleaseSysCache(baseType);
+
+			/* Our caller applies the typmod */
+			return coerce_to_target_type(NULL, (Node *) varcharcon, varcharTypeId,
+										 targetTypeId, -1,
+										 COERCION_EXPLICIT,
+										 COERCE_EXPLICIT_CAST,
+										 location);
+		}
 		else
 		{
+			/* date and time are PG's types, so handle ymd here */
+			if (baseTypeId == DATEOID || baseTypeId == TIMEOID)
+				value = (*common_utility_plugin_ptr->expand_ymd_year) (value);
 			newcon->constvalue = stringTypeDatum(baseType, value, inputTypeMod);
 		}
 	}

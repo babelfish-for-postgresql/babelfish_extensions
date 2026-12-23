@@ -48,6 +48,7 @@ bool		pltsql_nocount = false;
 char	   *pltsql_database_name = NULL;
 char	   *pltsql_version = NULL;
 int			pltsql_datefirst = 7;
+char	   *pltsql_dateformat = NULL;
 int			pltsql_rowcount = 0;
 char	   *pltsql_language = NULL;
 char	   *pltsql_psql_logical_babelfish_db_name = NULL;
@@ -133,6 +134,8 @@ static void assign_concat_null_yields_null(bool newval, void *extra);
 static void assign_language(const char *newval, void *extra);
 static void assign_lock_timeout(int newval, void *extra);
 static void assign_datefirst(int newval, void *extra);
+static bool check_dateformat(char **newval, void **extra, GucSource source);
+static void assign_dateformat(const char *newval, void *extra);
 static bool check_no_browsetable(bool *newval, void **extra, GucSource source);
 static void assign_enable_pg_hint(bool newval, void *extra);
 int			escape_hatch_session_settings;	/* forward declaration */
@@ -627,6 +630,192 @@ assign_datefirst(int newval, void *extra)
 }
 
 /*
+ * SET DATEFORMAT.  CAST and implicit conversions read date strings such as
+ * '01/02/2026' through PG's DateOrder, and CONVERT without a style reads
+ * babelfishpg_tsql.dateformat itself (see sys_function_helpers.sql).
+ *
+ * Under ymd, T-SQL reads a string that has its four-digit year last, such as
+ * '01/02/2026', as month, day, year.  PG's mdy order does the same, and like
+ * every order it reads a leading four-digit year as year, month, day, so ymd
+ * sets DateOrder to mdy.  The dates with a one- or two-digit year, which T-SQL
+ * reads as year, month, day, are handled by expand_ymd_year() in
+ * babelfishpg_common.
+ *
+ * DateOrder has no ydm, myd and dym, so they are unsupported.  When the escape
+ * hatch ignores them, the order stays as it was for both CAST and CONVERT.
+ *
+ * PG's DateStyle also sets DateOrder, and sets it again whenever DateStyle
+ * is set, reset or reloaded from the configuration file, so its assign hook
+ * is wrapped to keep the order from SET DATEFORMAT.  The default, an empty
+ * string, means no SET DATEFORMAT is in effect, and the order is the one
+ * from DateStyle.
+ *
+ * The hooks keep no "extra" state: the engine's extra_field_used() does not
+ * look at the Babelfish session_stack, so an extra could be freed while a
+ * procedure-level SET still refers to it.  They don't read pltsql_dateformat
+ * either, because a parallel worker frees it before calling
+ * assign_dateformat().
+ */
+
+/* The value last passed to assign_dateformat() */
+static char assigned_dateformat[DATEFORMAT_BUFSIZE] = "";
+
+/* The order DateStyle sets */
+static int	datestyle_date_order;
+
+static GucStringAssignHook prev_assign_datestyle = NULL;
+
+/* The DATEFORMAT name of a DateOrder value */
+static const char *
+date_order_to_dateformat(int order)
+{
+	switch (order)
+	{
+		case DATEORDER_YMD:
+			return "ymd";
+		case DATEORDER_DMY:
+			return "dmy";
+		default:
+			return "mdy";
+	}
+}
+
+/*
+ * The DateOrder for a DATEFORMAT value, or the order from DateStyle when no
+ * SET DATEFORMAT is in effect
+ */
+static int
+dateformat_to_date_order(const char *dateformat)
+{
+	switch (dateformat[0])
+	{
+		case 'd':
+			return DATEORDER_DMY;
+		case 'm':
+		case 'y':				/* see above */
+			return DATEORDER_MDY;
+		default:
+			return datestyle_date_order;
+	}
+}
+
+static bool
+check_dateformat(char **newval, void **extra, GucSource source)
+{
+	char	   *current;
+
+	/*
+	 * Nothing to check for the default, or in a parallel worker, which gets a
+	 * value the leader has accepted even if the escape hatch has changed
+	 * since.
+	 */
+	if (source == PGC_S_DEFAULT || InitializingParallelWorker)
+		return true;
+
+	if (pg_strcasecmp(*newval, "ydm") == 0 ||
+		pg_strcasecmp(*newval, "myd") == 0 ||
+		pg_strcasecmp(*newval, "dym") == 0)
+	{
+		TSQLInstrumentation(INSTR_UNSUPPORTED_TSQL_OPTION_DATEFORMAT);
+		if (escape_hatch_session_settings != EH_IGNORE)
+		{
+			GUC_check_errcode(ERRCODE_FEATURE_NOT_SUPPORTED);
+			GUC_check_errmsg("Settings other than \"mdy\", \"dmy\" and \"ymd\" are not allowed for option DATEFORMAT. Please use babelfishpg_tsql.escape_hatch_session_settings to ignore");
+			return false;
+		}
+
+		/* Ignore it: keep the order in effect */
+		current = guc_strdup(LOG, assigned_dateformat);
+		if (current == NULL)
+			return false;
+		guc_free(*newval);
+		*newval = current;
+		return true;
+	}
+	else if (pg_strcasecmp(*newval, "mdy") != 0 &&
+			 pg_strcasecmp(*newval, "dmy") != 0 &&
+			 pg_strcasecmp(*newval, "ymd") != 0)
+	{
+		GUC_check_errcode(ERRCODE_INVALID_PARAMETER_VALUE);
+		GUC_check_errmsg("SET DATEFORMAT date order '%s' is invalid.", *newval);
+		return false;
+	}
+
+	/* Store the value in lower case, the way T-SQL reports it */
+	for (char *p = *newval; *p; p++)
+		*p = pg_tolower((unsigned char) *p);
+	return true;
+}
+
+static void
+assign_dateformat(const char *newval, void *extra)
+{
+	strlcpy(assigned_dateformat, newval, sizeof(assigned_dateformat));
+	DateOrder = dateformat_to_date_order(newval);
+	common_utility_plugin_ptr->dateformat_is_ymd = (newval[0] == 'y');
+}
+
+/*
+ * The setting in effect, which is also what SHOW reports.  plan_inval.c
+ * records it with each cached plan, so that a plan is parsed again when it
+ * has changed.
+ */
+const char *
+pltsql_get_dateformat(void)
+{
+	/* Without SET DATEFORMAT, show the order from DateStyle */
+	if (assigned_dateformat[0] == '\0')
+		return date_order_to_dateformat(DateOrder);
+	return assigned_dateformat;
+}
+
+/*
+ * Until the caller ends the GUC nest level this returns, read date strings the
+ * way Babelfish did before SET DATEFORMAT was supported: CONVERT without a
+ * style as mdy, and everything else in the order from DateStyle.
+ */
+int
+pltsql_use_date_orders_before_dateformat(void)
+{
+	int			save_nestlevel = NewGUCNestLevel();
+
+	(void) set_config_option("babelfishpg_tsql.dateformat", "mdy",
+							 PGC_USERSET, PGC_S_SESSION,
+							 GUC_ACTION_SAVE, true, 0, false);
+	DateOrder = datestyle_date_order;
+
+	return save_nestlevel;
+}
+
+static void
+pltsql_assign_datestyle(const char *newval, void *extra)
+{
+	if (prev_assign_datestyle)
+		prev_assign_datestyle(newval, extra);
+	datestyle_date_order = DateOrder;
+	DateOrder = dateformat_to_date_order(assigned_dateformat);
+}
+
+/*
+ * Called before babelfishpg_tsql.dateformat is defined, so that its first
+ * assign_dateformat() gets the order from DateStyle.
+ */
+static void
+wrap_assign_datestyle(void)
+{
+	struct config_string *datestyle;
+
+	datestyle = (struct config_string *) find_option("datestyle", false, false, ERROR);
+	if (datestyle->gen.vartype != PGC_STRING)
+		elog(ERROR, "DateStyle is not a string setting");
+	if (datestyle->assign_hook == pltsql_assign_datestyle)
+		return;
+	datestyle_date_order = DateOrder;
+	prev_assign_datestyle = datestyle->assign_hook;
+	datestyle->assign_hook = pltsql_assign_datestyle;
+}
+
+/*
  * GUCs for the batch query ANTLR parse cache. The feature itself is turned on
  * by babelfishpg_tds.enable_antlr_batch_parse_cache (PGC_POSTMASTER, defined in
  * babelfishpg_tds); these only tune it.
@@ -923,6 +1112,16 @@ define_custom_variables(void)
 							PGC_USERSET,
 							GUC_NOT_IN_SAMPLE | GUC_DISALLOW_IN_FILE | GUC_DISALLOW_IN_AUTO_FILE,
 							NULL, assign_datefirst, NULL);
+
+	wrap_assign_datestyle();
+	DefineCustomStringVariable("babelfishpg_tsql.dateformat",
+							   gettext_noop("Sets the order of the month, day and year date parts for interpreting date character strings."),
+							   NULL,
+							   &pltsql_dateformat,
+							   "",
+							   PGC_USERSET,
+							   GUC_NOT_IN_SAMPLE | GUC_DISALLOW_IN_FILE | GUC_DISALLOW_IN_AUTO_FILE,
+							   check_dateformat, assign_dateformat, pltsql_get_dateformat);
 
 	DefineCustomIntVariable("babelfishpg_tsql.rowcount",
 							gettext_noop("Causes the DB engine to stop processing the query after the "

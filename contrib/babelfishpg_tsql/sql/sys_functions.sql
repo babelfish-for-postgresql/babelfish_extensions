@@ -1704,10 +1704,11 @@ returns integer
 as
 $body$
 begin
-    if v is NULL THEN
+    if v is NULL or pg_catalog.btrim(v) = '' THEN
         return 0;
     else
-        perform v::date;
+        -- through sys.varchar, which follows SET DATEFORMAT ymd
+        perform v::sys.varchar::date;
         return 1;
     end if;
     EXCEPTION WHEN others THEN
@@ -2179,14 +2180,14 @@ DECLARE
     datetimeoffset_value sys.datetimeoffset;
 BEGIN
     IF dp = 'month'::text THEN
-        result := to_char(arg::date, 'TMMonth');
+        result := to_char(arg::sys.varchar::date, 'TMMonth');
     -- '1969-12-28' is a Sunday
     ELSIF dp = 'dow'::text THEN
-        result := to_char(arg::date, 'TMDay');
+        result := to_char(arg::sys.varchar::date, 'TMDay');
     ELSIF dp = 'tzoffset'::text THEN
         -- Explicitly cast to datetimeoffset to validate
         -- This will throw an error if the timezone offset is invalid
-        datetimeoffset_value := arg::datetimeoffset;
+        datetimeoffset_value := arg::sys.varchar::datetimeoffset;
         result := PG_CATALOG.RIGHT(datetimeoffset_value::PG_CATALOG.TEXT, 6);
     ELSE
         result := sys.datepart(dp, arg)::TEXT;

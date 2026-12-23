@@ -43,6 +43,8 @@ extern Timestamp initializeToDefaultDatetime(void);
 extern DateADT initializeToDefaultDate(void);
 extern TimeADT initializeToDefaultTime(int32 typmod);
 extern bool isEmptyOrWhitespace(const char *str);
+extern const char *find_numeric_date(const char *str, int ndigits[3]);
+extern char *expand_ymd_year(char *str);
 
 /** Utility function to calculate days from '1900-01-01 00:00:00' */
 extern double calculateDaysFromDefaultDatetime(Timestamp timestamp_left); 
