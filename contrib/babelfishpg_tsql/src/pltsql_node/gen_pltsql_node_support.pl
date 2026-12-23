@@ -101,7 +101,7 @@ my @nodetag_only_files;
 # ABI stability during development.
 
 my $last_nodetag = 'PLtsql_stmt_restore_ctx_partial';
-my $last_nodetag_no = 10081;
+my $last_nodetag_no = 10082;
 
 # output file names
 my @output_files;
