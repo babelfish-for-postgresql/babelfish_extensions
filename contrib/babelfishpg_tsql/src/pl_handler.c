@@ -4485,6 +4485,45 @@ check_restrict_guest_schema_reassign_owned(ReassignOwnedStmt *stmt,
 	}
 }
 
+/*
+ * check_restrict_guest_schema_alter_owner
+ *		Error out if ALTER SCHEMA ... OWNER TO targets a Babelfish guest
+ *		schema, unless the caller is a superuser, an extension script is
+ *		running, or a dump/restore is in progress.
+ *		Controlled by babelfishpg_tsql.restrict_guest_schema_create_grant.
+ *
+ *		restrict_alter_owner_stmt() only runs for sql_dialect = postgres, so
+ *		this check runs for every dialect. The guest schema is identified
+ *		through babelfish_namespace_ext, not by name. Babelfish's own
+ *		ALTER SCHEMA ... OWNER TO statements (db_owner add/drop member in
+ *		rolecmds.c) run as bbf_role_admin subcommands and are exempt, with
+ *		the same condition as the GRANT, RENAME and REASSIGN checks.
+ */
+static void
+check_restrict_guest_schema_alter_owner(AlterOwnerStmt *stmt,
+										ProcessUtilityContext context)
+{
+	const char *nspname;
+
+	if (stmt->objectType != OBJECT_SCHEMA ||
+		!IsA(stmt->object, String) ||
+		!restrict_guest_schema_create_grant ||
+		superuser() ||
+		creating_extension ||
+		babelfish_dump_restore ||
+		is_bbf_internal_subcommand(context))
+		return;
+
+	nspname = strVal(stmt->object);
+
+	if (is_babelfish_guest_schema(nspname))
+		ereport(ERROR,
+				(errcode(ERRCODE_INSUFFICIENT_PRIVILEGE),
+				 errmsg("permission denied to change the owner of Babelfish guest schema \"%s\"",
+						nspname),
+				 errhint("Only a superuser can change the owner of a Babelfish guest schema while babelfishpg_tsql.restrict_guest_schema_create_grant is on.")));
+}
+
 static void
 bbf_ProcessUtility(PlannedStmt *pstmt,
 				   const char *queryString,
@@ -5197,6 +5236,13 @@ bbf_ProcessUtility(PlannedStmt *pstmt,
 			}
 			case T_AlterOwnerStmt:
 			{
+				/*
+				 * Keep Babelfish guest schemas with their owner in every
+				 * dialect. The check below only covers sql_dialect = postgres.
+				 */
+				check_restrict_guest_schema_alter_owner((AlterOwnerStmt *) parsetree,
+														context);
+
 				/*
 				 * Block ALTER .. OWNER TO .. statements from PG dialect
 				 * executed on TSQL objects except superuser.

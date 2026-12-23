@@ -3268,9 +3268,20 @@ alter_user_can_connect(bool is_grant, char *user_name, char *db_name)
 	 */
 	if (is_guest)
 	{
-		if (!skip_update)
+		if (skip_update)
+		{
+			/*
+			 * Repeated REVOKE: guest was read as disabled before taking the
+			 * guest role lock. A GRANT CONNECT may have committed while we
+			 * waited, so decide again after the lock.
+			 */
+			revoke_guest_membership_for_logins_if_disabled(db_name);
+		}
+		else
+		{
 			CommandCounterIncrement();
-		set_guest_membership_for_logins(db_name, is_grant);
+			set_guest_membership_for_logins(db_name, is_grant);
+		}
 	}
 }
 

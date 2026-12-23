@@ -1096,6 +1096,19 @@ set_guest_membership_for_logins(const char *db_name, bool is_grant)
 	apply_guest_membership_for_logins(db_name, is_grant, false, true);
 }
 
+/*
+ * revoke_guest_membership_for_logins_if_disabled
+ * Revoke db_name's guest role from every login that has no user in db_name,
+ * but only if guest is still disabled once the guest role lock is held.
+ * For a repeated REVOKE CONNECT on guest, which read guest as disabled before
+ * the lock: a GRANT CONNECT that committed in the meantime must win.
+ */
+void
+revoke_guest_membership_for_logins_if_disabled(const char *db_name)
+{
+	apply_guest_membership_for_logins(db_name, false, true, true);
+}
+
 static List *
 gen_droplogin_subcmds(const char *login)
 {
