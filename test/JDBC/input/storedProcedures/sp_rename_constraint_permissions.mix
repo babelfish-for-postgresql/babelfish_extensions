@@ -277,8 +277,8 @@ EXECUTE format('CREATE OPERATOR %I.= (LEFTARG = int4, RIGHTARG = int4, FUNCTION 
 END $$;
 GO
 
--- nothing a rename reads runs as bbf_role_admin, so it never runs the operator:
--- the generated-name check of a rename to a DF_ name, and the by-name lookup for db_ddladmin
+-- nothing in a rename runs as bbf_role_admin, so the operator never runs with its
+-- rights: neither for the generated-name check nor for the db_ddladmin lookup by name
 -- tsql user=sprn6257_l_dbo password=12345678 database=sprn6257_db
 EXEC sp_rename 'dbo.sprn6257_sh_ck', 'DF_sprn6257_shx', 'OBJECT';
 GO

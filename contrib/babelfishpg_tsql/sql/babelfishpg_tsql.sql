@@ -3403,7 +3403,7 @@ BEGIN
 				SELECT CAST(d.oid AS INT) AS object_id, CAST(d.adrelid AS INT) AS parent_object_id,
 					CAST(COALESCE(CAST(bim.original_identifier_name AS sys.nvarchar(128)),
 						'DF_' + COALESCE(CASE WHEN pg_catalog.octet_length(c.relname) >= 60 THEN
-							(SELECT TOP 1 pg_catalog.substring(opt, 23) FROM pg_catalog.unnest(c.reloptions) AS opt
+							(SELECT TOP 1 pg_catalog.lower(pg_catalog.substring(opt, 23)) FROM pg_catalog.unnest(c.reloptions) AS opt
 							WHERE opt LIKE 'bbf_original_rel_name=%') END,
 						CAST(c.relname AS sys.nvarchar(128))) + '_' + CAST(d.oid AS sys.varchar(10))) AS sys.sysname)
 						COLLATE DATABASE_DEFAULT AS name,

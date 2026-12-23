@@ -4256,7 +4256,8 @@ rename_target_callback(const RangeVar *rv, Oid relid, Oid oldrelid, void *arg)
 	RenameTarget *target = (RenameTarget *) arg;
 	bool		may_alter;
 
-	if (!OidIsValid(relid))
+	/* a table dropped meanwhile is reported once the lookup is repeated */
+	if (!OidIsValid(relid) || !SearchSysCacheExists1(RELOID, ObjectIdGetDatum(relid)))
 		return;
 	may_alter = object_ownercheck(RelationRelationId, relid, GetUserId()) ||
 		IS_BBF_DB_DDLADMIN(get_rel_namespace(relid));
@@ -4279,7 +4280,10 @@ rename_target_callback(const RangeVar *rv, Oid relid, Oid oldrelid, void *arg)
  * The table relname of logical schema_name that a constraint or index rename
  * works on, with the rights checked and the lock the rename needs held. The
  * lock is taken before anything else is read, so a table dropped meanwhile
- * gives 15248, as a missing one does. The internal procedure is granted to
+ * gives 15248, as a missing one does. An INDEX takes only
+ * ShareUpdateExclusiveLock, which does not block readers: a plain index needs
+ * no more, and as the lock conflicts with itself, the PRIMARY KEY or UNIQUE
+ * path can raise it for RENAME CONSTRAINT without a deadlock between renames. The internal procedure is granted to
  * PUBLIC, so a shared schema, or one the caller may not use, gives 15248 too.
  */
 static Oid
@@ -4297,7 +4301,8 @@ rename_target_relation(const char *schema_name, const char *relname,
 	relid = RangeVarGetRelidExtended(makeRangeVar(physical_schema,
 												  downcase_truncate_identifier(relname, strlen(relname), false),
 												  -1),
-									 AccessExclusiveLock, RVR_MISSING_OK,
+									 target->index_name ? ShareUpdateExclusiveLock : AccessExclusiveLock,
+									 RVR_MISSING_OK,
 									 rename_target_callback, target);
 	if (!OidIsValid(relid))
 		report_rename_not_found(target->objtype);
