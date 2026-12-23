@@ -1892,13 +1892,17 @@ GRANT SELECT ON sys.all_objects TO PUBLIC;
 
 -- 6.3.0 stored long DEFAULT names as pg_constraint rows. Those rows match no
 -- constraint and do not record the column, so they cannot be moved to the new
--- form and are deleted.
+-- form and are deleted. A row is kept only when its own table (parent_name,
+-- the physical table name) has a constraint of that name, so a DEFAULT row is
+-- deleted even when another table of the schema has a same-named constraint.
 DELETE FROM sys.babelfish_identifier_mapping m
  WHERE m.pg_catalog_type = 'pg_constraint'::regclass::oid
    AND NOT EXISTS (SELECT 1 FROM pg_catalog.pg_constraint c
                    JOIN pg_catalog.pg_namespace n ON n.oid = c.connamespace
+                   JOIN pg_catalog.pg_class r ON r.oid = c.conrelid
                    WHERE n.nspname = m.nspname
-                     AND c.conname = m.truncated_identifier_name);
+                     AND c.conname = m.truncated_identifier_name
+                     AND r.relname = m.parent_name);
 
 -- OBJECT_ID finds a DEFAULT by name alone, and without this it would read
 -- every named DEFAULT of the schema.

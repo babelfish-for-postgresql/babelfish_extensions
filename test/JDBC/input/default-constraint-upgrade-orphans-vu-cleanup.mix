@@ -10,3 +10,15 @@ GO
 
 DROP TYPE babel_6221_up_tt
 GO
+
+DROP TABLE babel_6221_up_c
+GO
+
+DROP TABLE babel_6221_up_a_very_long_table_name_with_a_check_constraint_well_over_sixty_four_bytes
+GO
+
+DROP TYPE babel_6221_up_tc
+GO
+
+DROP TABLE babel_6221_up_r
+GO
