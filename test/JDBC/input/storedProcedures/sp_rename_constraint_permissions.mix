@@ -187,11 +187,21 @@ GO
 -- tsql user=sprn6257_l_plain password=12345678 database=sprn6257_db
 EXEC sp_rename 'dbo.sprn6257_dt_dfa', 'sprn6257_x', 'OBJECT';
 GO
+-- a direct call without the table, as sys.sp_rename makes only for db_ddladmin:
+-- the same answer whether or not the DEFAULT exists
+EXEC sys.babelfish_sp_rename_internal 'sprn6257_dt_dfa', 'sprn6257_x', 'dbo', 'D';
+GO
+EXEC sys.babelfish_sp_rename_internal 'sprn6257_nosuch_df', 'sprn6257_x', 'dbo', 'D';
+GO
 
 -- tsql user=sprn6257_l_other password=12345678 database=sprn6257_db
 EXEC sp_rename 'dbo.sprn6257_dt_df2', 'sprn6257_x', 'OBJECT';
 GO
 EXEC sys.babelfish_sp_rename_internal 'a', 'sprn6257_x', 'sprn6257_own', 'D', 'sprn6257_do';
+GO
+EXEC sys.babelfish_sp_rename_internal 'sprn6257_dt_df2', 'sprn6257_x', 'dbo', 'D';
+GO
+EXEC sys.babelfish_sp_rename_internal 'sprn6257_nosuch_df', 'sprn6257_x', 'dbo', 'D';
 GO
 
 -- tsql

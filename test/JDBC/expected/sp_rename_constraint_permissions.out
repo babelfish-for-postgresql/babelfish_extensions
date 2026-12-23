@@ -285,6 +285,20 @@ GO
 
 ~~ERROR (Message: User does not have permission to rename this object.)~~
 
+-- a direct call without the table, as sys.sp_rename makes only for db_ddladmin:
+-- the same answer whether or not the DEFAULT exists
+EXEC sys.babelfish_sp_rename_internal 'sprn6257_dt_dfa', 'sprn6257_x', 'dbo', 'D';
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: There is no object with the given @objname.)~~
+
+EXEC sys.babelfish_sp_rename_internal 'sprn6257_nosuch_df', 'sprn6257_x', 'dbo', 'D';
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: There is no object with the given @objname.)~~
+
 
 -- tsql user=sprn6257_l_other password=12345678 database=sprn6257_db
 EXEC sp_rename 'dbo.sprn6257_dt_df2', 'sprn6257_x', 'OBJECT';
@@ -298,6 +312,18 @@ GO
 ~~ERROR (Code: 15248)~~
 
 ~~ERROR (Message: Either the parameter @objname is ambiguous or the claimed @objtype (OBJECT) is wrong.)~~
+
+EXEC sys.babelfish_sp_rename_internal 'sprn6257_dt_df2', 'sprn6257_x', 'dbo', 'D';
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: There is no object with the given @objname.)~~
+
+EXEC sys.babelfish_sp_rename_internal 'sprn6257_nosuch_df', 'sprn6257_x', 'dbo', 'D';
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: There is no object with the given @objname.)~~
 
 
 -- tsql

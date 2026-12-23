@@ -3474,13 +3474,16 @@ BEGIN
 								BEGIN
 									THROW 33557097, N'There are multiple objects with the given @objname.', 1;
 								END
-							ELSE IF @count < 1 AND @subname IS NOT NULL AND IS_MEMBER('db_ddladmin') = 1 AND IS_MEMBER('db_owner') = 0
+							ELSE IF @count < 1 AND @subname IS NOT NULL AND sys.db_name() IS NOT NULL
 								BEGIN
 									-- sys.objects shows a DEFAULT only to a user with a privilege on
 									-- its table and column, which db_ddladmin need not have (db_owner
 									-- sees them all); the internal procedure looks the name up among
-									-- the DEFAULTs
-									SET @currtype = 'D';
+									-- the DEFAULTs. Roles are only known with a current database.
+									IF IS_MEMBER('db_ddladmin') = 1 AND IS_MEMBER('db_owner') = 0
+										SET @currtype = 'D';
+									ELSE
+										THROW 33557097, N'There is no object with the given @objname.', 1;
 								END
 							ELSE IF @count < 1
 								BEGIN

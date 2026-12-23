@@ -4528,6 +4528,16 @@ sp_rename_default(const char *name, const char *new_name,
 
 		nspoid = rename_target_schema(schema_name, "OBJECT");
 		relid = InvalidOid;
+
+		/*
+		 * sys.sp_rename comes here only for db_ddladmin; anyone else gets its
+		 * answer for a missing name, before the DEFAULTs are read, so that a
+		 * direct call does not tell whether the name exists.
+		 */
+		if (OidIsValid(nspoid) && !IS_BBF_DB_DDLADMIN(nspoid))
+			ereport(ERROR,
+					(errcode(ERRCODE_UNDEFINED_OBJECT),
+					 errmsg("There is no object with the given @objname.")));
 		if (OidIsValid(nspoid))
 			found = read_default_constraints("SELECT parent_object_id, parent_column_id"
 											 " FROM sys.default_constraints"
