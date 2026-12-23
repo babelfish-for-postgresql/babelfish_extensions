@@ -379,31 +379,46 @@ pltsql_convert_ident(const char *s, char **output, int numidents)
 			 sstart);
 }
 
-
 int32
 coalesce_typmod_hook_impl(const CoalesceExpr *cexpr)
 {
+	int32		typmod;
+	ListCell   *arg;
+
 	/*
-	 * For T-SQL ISNULL, the typmod depends only on the first argument of the
-	 * function unlike PG COALESCE, which checks whether all the data types
-	 * and their typmods are in agreement.
+	 * ISNULL arguments are converted to the result type and typmod when the
+	 * expression is parsed, so they all have the result typmod.
 	 */
+	typmod = exprTypmod((Node *) linitial(cexpr->args));
+	if (typmod >= 0)
+	{
+		bool		agree = true;
 
-	Oid			nspoid,
-				pg_catalog_numericoid,
-				sys_decimaloid;
+		foreach(arg, cexpr->args)
+		{
+			Node	   *e = (Node *) lfirst(arg);
 
-	nspoid = get_namespace_oid("pg_catalog", false);
-	pg_catalog_numericoid = GetSysCacheOid2(TYPENAMENSP, Anum_pg_type_oid, CStringGetDatum("numeric"), ObjectIdGetDatum(nspoid));
-
-	nspoid = get_namespace_oid("sys", false);
-	sys_decimaloid = GetSysCacheOid2(TYPENAMENSP, Anum_pg_type_oid, CStringGetDatum("decimal"), ObjectIdGetDatum(nspoid));
+			if (exprType(e) != cexpr->coalescetype || exprTypmod(e) != typmod)
+			{
+				agree = false;
+				break;
+			}
+		}
+		if (agree)
+			return typmod;
+	}
 
 	/*
+	 * Otherwise the result has no typmod, or the expression was stored by an
+	 * older version, in a view, computed column or default, with arguments
+	 * that were not converted. The typmod is the one of the first argument,
+	 * as older versions reported.
+	 *
 	 * If data type is numeric/decimal, resolve_numeric_typmod_from_exp will
 	 * figure out the precision and scale.
 	 */
-	if (cexpr->coalescetype == pg_catalog_numericoid || cexpr->coalescetype == sys_decimaloid)
+	if (cexpr->coalescetype == NUMERICOID ||
+		(*common_utility_plugin_ptr->is_tsql_decimal_datatype) (cexpr->coalescetype))
 		return -1;
 
 	if (exprType((Node *) linitial(cexpr->args)) != cexpr->coalescetype)
