@@ -3990,8 +3990,8 @@ sp_rename_internal(PG_FUNCTION_ARGS)
 		CommandCounterIncrement();
 
 		/*
-		 * While DEFAULT names are not kept, sp_rename finds none, as OBJECT_ID
-		 * and DROP CONSTRAINT do not.
+		 * While DEFAULT names are not kept, sp_rename finds none, as
+		 * OBJECT_ID and DROP CONSTRAINT do not.
 		 */
 		if (objtype_code == OBJECT_DEFAULT && !pltsql_enable_default_constraint_names)
 			report_rename_not_found("OBJECT");
@@ -4388,8 +4388,8 @@ gen_sp_rename_constraint_subcmds(const char *obj_name, const char *new_name,
 	}
 
 	/*
-	 * The index of a PRIMARY KEY or UNIQUE keeps the whole name of a long
-	 * one for sys.indexes, as on CREATE.
+	 * The index of a PRIMARY KEY or UNIQUE keeps the whole name of a long one
+	 * for sys.indexes, as on CREATE.
 	 */
 	if (is_key)
 	{
