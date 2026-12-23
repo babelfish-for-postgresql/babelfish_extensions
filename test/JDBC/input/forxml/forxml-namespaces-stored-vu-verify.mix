@@ -1,0 +1,40 @@
+-- tsql
+-- Stored bodies with an empty prefix restored; each call is rejected,
+-- as the same text is in a batch
+EXEC forxml_ns_stored_p1;
+go
+EXEC forxml_ns_stored_p2;
+go
+EXEC forxml_ns_stored_p3;
+go
+EXEC forxml_ns_stored_p4;
+go
+EXEC forxml_ns_stored_p5;
+go
+EXEC forxml_ns_stored_p6;
+go
+SELECT * FROM forxml_ns_stored_f1();
+go
+-- whitespace-only URI: error when called
+EXEC forxml_ns_stored_p7;
+go
+EXEC forxml_ns_stored_p8;
+go
+
+-- A new CREATE or ALTER, and a batch, still reject an empty prefix
+CREATE PROCEDURE forxml_ns_stored_new AS WITH XMLNAMESPACES('urn:a' AS []) SELECT 1 AS a FOR XML RAW;
+go
+ALTER PROCEDURE forxml_ns_stored_p1 AS WITH XMLNAMESPACES('urn:a' AS []) SELECT 1 AS a FOR XML RAW;
+go
+CREATE FUNCTION forxml_ns_stored_fnew() RETURNS TABLE AS RETURN (WITH XMLNAMESPACES('urn:a' AS []) SELECT 1 AS a FOR XML RAW);
+go
+WITH XMLNAMESPACES('urn:a' AS []) SELECT 1 AS a FOR XML RAW;
+go
+-- the ALTER above failed, so p1 is unchanged (and still rejected)
+EXEC forxml_ns_stored_p1;
+go
+
+-- psql
+-- Outside a restore, a pltsql body is checked when created
+CREATE PROCEDURE master_dbo.forxml_ns_stored_new2() LANGUAGE pltsql AS '{"version_num": "1", "typmod_array": [], "original_probin": ""}', $$WITH XMLNAMESPACES('urn:a' AS []) SELECT 1 AS a FOR XML RAW;$$;
+go

@@ -52,6 +52,18 @@ get_cur_db_id(void)
 	return current_db_id;
 }
 
+/*
+ * The database that sys.db_id() returns: the database named by
+ * psql_logical_babelfish_db_name for a non-TDS client, else the current one.
+ */
+int16
+get_effective_db_id(void)
+{
+	if (!IS_TDS_CLIENT() && pltsql_psql_logical_babelfish_db_name)
+		return get_db_id(pltsql_psql_logical_babelfish_db_name);
+	return current_db_id;
+}
+
 /* same as get_current_pltsql_db_name but reurn value is palloc'd */
 char *
 get_cur_db_name(void)
@@ -320,13 +332,8 @@ babelfish_db_id(PG_FUNCTION_ARGS)
 		dbid = get_db_id(str);
 	}
 	else
-	{
-		if (!IS_TDS_CLIENT() && pltsql_psql_logical_babelfish_db_name)
-			dbid = get_db_id(pltsql_psql_logical_babelfish_db_name);
-		else 
-			dbid = current_db_id;
-	}
-		
+		dbid = get_effective_db_id();
+
 
 	if (!DbidIsValid(dbid))
 	{

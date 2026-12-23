@@ -1297,10 +1297,17 @@ GRANT SELECT ON sys.table_types TO PUBLIC;
 
 create or replace view sys.default_constraints
 AS
-select CAST(('DF_' || tab.name || '_' || d.oid) as sys.sysname) as name
+-- a named DEFAULT shows its stored name, an unnamed one a generated name
+select CAST(COALESCE(bim.original_identifier_name::text,
+      'DF_' || COALESCE(CASE WHEN pg_catalog.octet_length(c.relname) >= 60 THEN
+          (SELECT pg_catalog.lower(pg_catalog.substring(opt, 23) COLLATE "C")
+           FROM pg_catalog.unnest(c.reloptions) opt
+           WHERE opt LIKE 'bbf_original_rel_name=%'
+           LIMIT 1)
+        END, c.relname::text) || '_' || d.oid) as sys.sysname) as name
   , CAST(d.oid as int) as object_id
   , CAST(null as int) as principal_id
-  , CAST(tab.schema_id as int) as schema_id
+  , CAST(c.relnamespace as int) as schema_id
   , CAST(d.adrelid as int) as parent_object_id
   , CAST('D' as sys.bpchar(2)) as type
   , CAST('DEFAULT_CONSTRAINT' as sys.nvarchar(60)) AS type_desc
@@ -1311,11 +1318,25 @@ select CAST(('DF_' || tab.name || '_' || d.oid) as sys.sysname) as name
   , CAST(0 as sys.bit) as is_schema_published
   , CAST(d.adnum as int) as parent_column_id
   , CAST(tsql_get_expr(d.adbin, d.adrelid) as sys.nvarchar) as definition
-  , CAST(1 as sys.bit) as is_system_named
+  , CAST(CASE WHEN bim.original_identifier_name IS NULL THEN 1 ELSE 0 END as sys.bit) as is_system_named
 from pg_catalog.pg_attrdef as d
 inner join pg_attribute a on a.attrelid = d.adrelid and d.adnum = a.attnum
-inner join sys.tables tab on d.adrelid = tab.object_id
+inner join pg_catalog.pg_class c on c.oid = d.adrelid
+inner join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+-- a schema of the current database
+inner join sys.babelfish_namespace_ext ext on ext.nspname = n.nspname
+  and ext.dbid = sys.db_id()
+left join sys.babelfish_identifier_mapping bim on bim.nspname = n.nspname
+  and bim.pg_catalog_type = 'pg_attrdef'::regclass::oid
+  and bim.parent_name = c.relname and bim.truncated_identifier_name = a.attname
 WHERE a.attgenerated = ''
+-- only the tables sys.tables lists, so partitions and table types are left out
+AND c.relkind in ('r', 'p') AND NOT c.relispartition
+AND NOT EXISTS (SELECT 1 FROM pg_catalog.pg_depend dep
+  WHERE dep.classid = 'pg_class'::regclass AND dep.objid = c.oid
+  AND dep.objsubid = 0 AND dep.refclassid = 'pg_type'::regclass
+  AND dep.deptype = 'i')
+AND has_table_privilege(c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,TRIGGER')
 AND has_column_privilege(a.attrelid, a.attname, 'SELECT,INSERT,UPDATE,REFERENCES');
 GRANT SELECT ON sys.default_constraints TO PUBLIC;
 
@@ -1675,7 +1696,8 @@ and has_function_privilege(p.oid, 'EXECUTE')
 union all
 -- details of all default constraints
 select
-    ('DF_' || COALESCE(
+    COALESCE(bim.original_identifier_name::text,
+      'DF_' || COALESCE(
         CASE WHEN pg_catalog.octet_length(o.relname) >= 60 THEN
             (SELECT pg_catalog.lower(pg_catalog.substring(opt, 23) COLLATE "C")
              FROM pg_catalog.unnest(o.reloptions) opt
@@ -1700,6 +1722,9 @@ inner join pg_class o on d.adrelid = o.oid
 inner join pg_namespace s on s.oid = o.relnamespace
 left join sys.babelfish_namespace_ext ext on (s.nspname = ext.nspname and ext.dbid = sys.db_id())
 left join sys.shipped_objects_not_in_sys nis on nis.name = ('DF_' || o.relname || '_' || d.oid) and nis.schemaid = s.oid and nis.type = 'D'
+left join sys.babelfish_identifier_mapping bim on bim.nspname = s.nspname
+  and bim.pg_catalog_type = 'pg_attrdef'::regclass::oid
+  and bim.parent_name = o.relname and bim.truncated_identifier_name = a.attname
 where a.attgenerated = ''
 and (s.nspname = 'sys' or ext.nspname is not null)
 and has_column_privilege(a.attrelid, a.attname, 'SELECT,INSERT,UPDATE,REFERENCES')
@@ -3385,6 +3410,7 @@ SELECT
       CASE
         WHEN st.is_table_type = 1 THEN -1 -- TVP case
         WHEN st.is_user_defined = 1 THEN st.max_length -- UDT case
+        WHEN t.oid = 'sys.cursor'::regtype THEN st.max_length -- CURSOR is described as int
         ELSE sys.tsql_type_max_length_helper(st.name, t.typlen, typmod, true, true)
       END
     AS smallint) AS max_length
@@ -3409,12 +3435,12 @@ SELECT
         ELSE 0
       END 
     AS sys.bit) AS is_output
-  , CAST(0 AS sys.bit) AS is_cursor_ref
+  , CAST(CASE WHEN t.oid = 'sys.cursor'::regtype THEN 1 ELSE 0 END AS sys.bit) AS is_cursor_ref
   , CAST(0 AS sys.bit) AS has_default_value
   , CAST(0 AS sys.bit) AS is_xml_document
   , CAST(NULL AS sys.sql_variant) AS default_value
   , CAST(0 AS int) AS xml_collection_id
-  , CAST(0 AS sys.bit) AS is_readonly
+  , CAST(CASE WHEN st.is_table_type = 1 THEN 1 ELSE 0 END AS sys.bit) AS is_readonly -- TVPs are READONLY
   , CAST(1 AS sys.bit) AS is_nullable
   , CAST(NULL AS int) AS encryption_type
   , CAST(NULL AS sys.nvarchar(64)) AS encryption_type_desc
@@ -3422,7 +3448,9 @@ SELECT
   , CAST(NULL AS int) AS column_encryption_key_id
   , CAST(NULL AS sys.sysname) AS column_encryption_key_database_name
 FROM pg_type t
-  INNER JOIN sys.types st ON st.user_type_id = t.oid
+  -- A CURSOR parameter is described with the int type
+  INNER JOIN sys.types st ON st.user_type_id =
+    CASE WHEN t.oid = 'sys.cursor'::regtype THEN 'pg_catalog.int4'::regtype ELSE t.oid END
   INNER JOIN 
   (
     SELECT
@@ -3458,6 +3486,40 @@ WHERE ( -- If it is a Table function, we only want the inputs
       return_type NOT LIKE 'TABLE(%' OR 
       (return_type LIKE 'TABLE(%' AND ss.proargmodes[(ss.x).n] = 'i'));
 GRANT SELECT ON sys.all_parameters TO PUBLIC;
+
+CREATE OR REPLACE VIEW sys.parameters
+AS
+SELECT
+    ap.object_id
+  , ap.name
+  , ap.parameter_id
+  , ap.system_type_id
+  , ap.user_type_id
+  , ap.max_length
+  , ap.precision
+  , ap.scale
+  , ap.is_output
+  , ap.is_cursor_ref
+  , ap.has_default_value
+  , ap.is_xml_document
+  , ap.default_value
+  , ap.xml_collection_id
+  , ap.is_readonly
+  , ap.is_nullable
+  , ap.encryption_type
+  , ap.encryption_type_desc
+  , ap.encryption_algorithm_name
+  , ap.column_encryption_key_id
+  , ap.column_encryption_key_database_name
+FROM sys.all_parameters AS ap
+INNER JOIN pg_catalog.pg_proc AS p ON p.oid = CAST(ap.object_id AS oid)
+INNER JOIN pg_catalog.pg_namespace AS s ON s.oid = p.pronamespace
+-- User objects only: not in the sys schema and not a shipped object in another schema
+WHERE s.nspname <> 'sys'
+  AND NOT EXISTS (SELECT 1 FROM sys.shipped_objects_not_in_sys AS nis
+                  WHERE nis.schemaid = p.pronamespace AND nis.name = p.proname
+                    AND nis.type IN ('P', 'FN', 'IF', 'TF', 'AF'));
+GRANT SELECT ON sys.parameters TO PUBLIC;
 
 CREATE OR REPLACE VIEW sys.numbered_procedures
 AS

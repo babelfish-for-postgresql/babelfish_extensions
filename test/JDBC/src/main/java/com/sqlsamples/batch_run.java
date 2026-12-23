@@ -186,6 +186,7 @@ public class batch_run {
                         logger.error("Unrecognized Transaction! Either statement syntax is " +
                                 "invalid or the test suite does not handle this query at the time");
                     }
+                    DdlLock.recheck(con_bbl, logger);   // a JDBC commit/rollback may end a DDL transaction
                     // assuming transactions don't return a result set
                     bw.write("~~SUCCESS~~");
                     bw.newLine();
@@ -290,6 +291,7 @@ public class batch_run {
                     } else if (psqlDialect) {
                         jdbcCrossDialect.terminatePsqlConnection(strLine, bw, logger);
                     }
+                    DdlLock.recheck(null, logger);      // a closed connection no longer holds the lock
                 } else {
                     customSLA = strLine.toLowerCase().startsWith("-- sla");
                     if (!customSLAWithParallelQueryEnforced && customSLA){
@@ -369,7 +371,15 @@ public class batch_run {
 
                     jdbcStatement.closeStatements(bw, logger);
                     jdbcStatement.createStatements(con_bbl, bw, logger);
-                    jdbcStatement.testStatementWithFile(SQL, bw, strLine, logger, filterConditions);
+                    // waiting for the lock does not count as execution time
+                    long lockWaitStart = System.nanoTime();
+                    boolean ddl = DdlLock.before(SQL, testFilePath, logger);
+                    startTime += System.nanoTime() - lockWaitStart;
+                    try {
+                        jdbcStatement.testStatementWithFile(SQL, bw, strLine, logger, filterConditions);
+                    } finally {
+                        DdlLock.after(con_bbl, SQL, ddl, logger);
+                    }
                 }
                 // reset certain objects after first sql batch
                 if (strLine.equalsIgnoreCase("GO")) {
@@ -382,15 +392,17 @@ public class batch_run {
             }
         } catch (IOException ioe) {
             logger.error("IO Exception: " + ioe.getMessage(), ioe);
-        }
-        
-        // close existing statements if any
-        jdbcStatement.closeStatements(bw, logger);
-        jdbcPreparedStatement.closePreparedStatements(bw, logger);
-        jdbcCallableStatement.closeCallableStatements(bw, logger);
+        } finally {
+            // also on an unchecked exception, so a queue runner does not leak connections;
+            // a close error is reported, not thrown, except UnitAbort after a server crash
+            // close existing statements if any
+            jdbcStatement.closeStatements(bw, logger);
+            jdbcPreparedStatement.closePreparedStatements(bw, logger);
+            jdbcCallableStatement.closeCallableStatements(bw, logger);
 
-        // close connection used for cross dialect queries
-        if (jdbcCrossDialect != null)
-            jdbcCrossDialect.closeConnections(bw, logger);
+            // close connection used for cross dialect queries
+            if (jdbcCrossDialect != null)
+                jdbcCrossDialect.closeConnections(bw, logger);
+        }
     }
 }

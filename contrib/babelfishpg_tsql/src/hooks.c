@@ -48,6 +48,7 @@
 #include "executor/nodeFunctionscan.h"
 #include "executor/spi.h"
 #include "executor/spi_priv.h"
+#include "common/hashfn.h"
 #include "funcapi.h"
 #include "libpq/libpq.h"
 #include "miscadmin.h"
@@ -99,11 +100,13 @@
 #include "backend_parser/scanner.h"
 #include "hooks.h"
 #include "pltsql.h"
+#include "guc.h"
 #include "pltsql_node/pltsql_serialize.h"
 #include "pltsql_permissions.h"
 #include "pl_explain.h"
 #include "catalog.h"
 #include "babelfish_version.h"
+#include "antlr_cache.h"
 #include "dbcmds.h"
 #include "rolecmds.h"
 #include "session.h"
@@ -175,9 +178,7 @@ char** fetch_func_input_arg_names(HeapTuple func_tuple);
  * 			Analyzer Hooks
  *****************************************/
 static int	pltsql_set_target_table_alternative(ParseState *pstate, Node *stmt, CmdType command);
-static void set_output_clause_transformation_info(bool enabled);
-static bool get_output_clause_transformation_info(void);
-static Node *output_update_self_join_transformation(ParseState *pstate, UpdateStmt *stmt, Query *query);
+static Node *pltsql_transform_update_qual(ParseState *pstate, UpdateStmt *stmt, Query *query);
 static void post_transform_delete(ParseState *pstate, DeleteStmt *stmt, Query *query);
 static void handle_returning_qualifiers(Query *query, ReturningClause *returningClause, ParseState *pstate);
 static void check_insert_row(List *icolumns, List *exprList, Oid relid);
@@ -308,6 +309,7 @@ bool TEST_persist_temp_oid_buffer_start_disable_catalog_update = false;
 static void pltsql_GetNewObjectId(VariableCache variableCache);
 static Oid  pltsql_GetNewTempObjectId(void);
 static Oid 	pltsql_GetNewTempOidWithIndex(Relation relation, Oid indexId, AttrNumber oidcolumn);
+static XLogRecPtr pltsql_GetNextAttributeVersion(char relpersistence);
 static bool set_and_persist_temp_oid_buffer_start(Oid new_oid);
 static bool pltsql_is_local_only_inval_msg(const SharedInvalidationMessage *msg);
 static EphemeralNamedRelation find_object_in_enr(Oid catalog_oid, Oid object_id, QueryEnvironment *qe);
@@ -350,9 +352,14 @@ static ExecutorStart_hook_type prev_ExecutorStart = NULL;
 static ExecutorRun_hook_type prev_ExecutorRun = NULL;
 static ExecutorFinish_hook_type prev_ExecutorFinish = NULL;
 static ExecutorEnd_hook_type prev_ExecutorEnd = NULL;
+
+/* True while a foreign key query runs (see ri_PerformCheck) */
+static bool in_fk_query = false;
+
 static GetNewObjectId_hook_type prev_GetNewObjectId_hook = NULL;
 static GetNewTempObjectId_hook_type prev_GetNewTempObjectId_hook = NULL;
 static GetNewTempOidWithIndex_hook_type prev_GetNewTempOidWithIndex_hook = NULL;
+static GetNextAttributeVersion_hook_type prev_GetNextAttributeVersion_hook = NULL;
 static pltsql_is_local_only_inval_msg_hook_type prev_pltsql_is_local_only_inval_msg_hook = NULL;
 static find_object_in_enr_hook_type prev_find_object_in_enr_hook = NULL;
 static is_enr_to_sys_object_dependency_hook_type prev_is_enr_to_sys_object_dependency_hook = NULL;
@@ -426,8 +433,7 @@ InstallExtendedHooks(void)
 	core_yylex_hook = pgtsql_core_yylex;
 
 	set_target_table_alternative_hook = pltsql_set_target_table_alternative;
-	get_output_clause_status_hook = get_output_clause_transformation_info;
-	pre_output_clause_transformation_hook = output_update_self_join_transformation;
+	pre_output_clause_transformation_hook = pltsql_transform_update_qual;
 
 	post_transform_delete_hook = post_transform_delete;
 
@@ -504,6 +510,9 @@ InstallExtendedHooks(void)
 
 	prev_GetNewTempOidWithIndex_hook = GetNewTempOidWithIndex_hook;
 	GetNewTempOidWithIndex_hook = pltsql_GetNewTempOidWithIndex;
+
+	prev_GetNextAttributeVersion_hook = GetNextAttributeVersion_hook;
+	GetNextAttributeVersion_hook = pltsql_GetNextAttributeVersion;
 
 	prev_pltsql_is_local_only_inval_msg_hook = pltsql_is_local_only_inval_msg_hook;
 	pltsql_is_local_only_inval_msg_hook = pltsql_is_local_only_inval_msg;
@@ -719,6 +728,7 @@ UninstallExtendedHooks(void)
 	GetNewObjectId_hook = prev_GetNewObjectId_hook;
 	GetNewTempObjectId_hook = prev_GetNewTempObjectId_hook;
 	GetNewTempOidWithIndex_hook = prev_GetNewTempOidWithIndex_hook;
+	GetNextAttributeVersion_hook = prev_GetNextAttributeVersion_hook;
 	find_object_in_enr_hook = prev_find_object_in_enr_hook;
 	is_enr_to_sys_object_dependency_hook = prev_is_enr_to_sys_object_dependency_hook;
 	inherit_view_constraints_from_table_hook = prev_inherit_view_constraints_from_table;
@@ -1167,6 +1177,36 @@ pltsql_GetNewTempOidWithIndex(Relation relation, Oid indexId, AttrNumber oidcolu
 	return newOid;
 }
 
+/*
+ * Supply the attribute version for a T-SQL temp table or table variable.
+ *
+ * The engine's own source cannot serve these relations on either node type.
+ * On a read replica it is not available at all: no LSN is allocated there, so
+ * asking for one aborts the backend. On a writer it is available but does not
+ * advance for them, because their catalog rows live in session memory and are
+ * never WAL-logged; two temp DDLs with no WAL in between would be handed the
+ * same version and fail the monotonicity check.
+ *
+ * Such a relation, its rowtype and every datum of that rowtype belong to one
+ * session and die with it. So a counter private to the backend gives all the
+ * guarantees versions need: it never repeats, it only grows (a rollback does
+ * not reset it, which is what keeps a datum left over from a dropped relation
+ * that reused a rowtype OID detectable), and its values are never compared
+ * with versions from another backend.
+ *
+ * Any other relation is the engine's to version, so decline those.
+ */
+static XLogRecPtr
+pltsql_GetNextAttributeVersion(char relpersistence)
+{
+	static XLogRecPtr tsql_temp_attversion = InvalidXLogRecPtr;
+
+	if (!IsTsqlTempTable(relpersistence))
+		return InvalidXLogRecPtr;
+
+	return ++tsql_temp_attversion;
+}
+
 static AclResult
 pltsql_ExecFuncProc_AclCheck(Oid funcid, Expr *expr)
 {
@@ -1198,6 +1238,14 @@ pltsql_ExecFuncProc_AclCheck(Oid funcid, Expr *expr)
 			}
 			else
 			{
+				/*
+				 * A foreign key query runs as the table owner (see
+				 * ri_PerformCheck). Check a function it runs against the
+				 * login, like the tables it reads.
+				 */
+				if (in_fk_query)
+					userid = GetSessionUserId();
+
 				/* If user already has the permission then return */
 				if (object_aclcheck(ProcedureRelationId, funcid, userid, ACL_EXECUTE) == ACLCHECK_OK)
 					return ACLCHECK_OK;
@@ -1436,6 +1484,7 @@ static void
 pltsql_ExecutorStart(QueryDesc *queryDesc, int eflags)
 {
 	int			ef = pltsql_explain_only ? EXEC_FLAG_EXPLAIN_ONLY : eflags;
+	bool		save_in_fk_query = in_fk_query;
 
 	if (pltsql_explain_analyze)
 	{
@@ -1465,6 +1514,14 @@ pltsql_ExecutorStart(QueryDesc *queryDesc, int eflags)
 	if (IS_TDS_CLIENT() && queryDesc->plannedstmt != NULL && !InSecurityRestrictedOperation())
 	{
 		ListCell	*lc;
+
+		/*
+		 * A foreign key check that starts inside a foreign key query is
+		 * checked against the login, like any query there. Change a copy, so
+		 * that the login does not stay in the cached plan of that check.
+		 */
+		if (in_fk_query)
+			queryDesc->plannedstmt = copyObject(queryDesc->plannedstmt);
 
 		foreach(lc, queryDesc->plannedstmt->permInfos)
 		{
@@ -1496,19 +1553,31 @@ pltsql_ExecutorStart(QueryDesc *queryDesc, int eflags)
 					{
 						Oid relOwner = get_rel_owner(relOid);
 
+						/*
+						 * A foreign key check runs as the owner of the table
+						 * it queries (see ri_PerformCheck); checkAsUser stays
+						 * unset for that table. A query that runs inside the
+						 * foreign key query is checked as usual.
+						 */
+						bool is_fk_check = InNoForceRLSOperation() && !in_fk_query &&
+							relOwner == GetUserId();
+
 						if (OidIsValid(perminfo->checkAsUser) && !isTempNamespace(schema_id))
 						{
 							Oid loginId = get_login_for_user(perminfo->checkAsUser, nspname);
 							if (OidIsValid(loginId))
 								perminfo->checkAsUser = loginId;
 						}
-						else
+						else if (!is_fk_check)
 							perminfo->checkAsUser = GetSessionUserId();
 						if (pltsql_enable_ownership_chaining && is_valid_func_ownership_chain(perminfo, relOwner))
 						{
 							perminfo->checkAsUser = relOwner;
 						}
 					}
+					/* Inside a foreign key query, a shared schema is checked against the login too */
+					else if (nspname != NULL && in_fk_query && !OidIsValid(perminfo->checkAsUser))
+						perminfo->checkAsUser = GetSessionUserId();
 					if (nspname)
 						pfree(nspname);
 				}
@@ -1532,10 +1601,21 @@ pltsql_ExecutorStart(QueryDesc *queryDesc, int eflags)
 		replace_params_in_plan_tree(queryDesc->plannedstmt->planTree, &context);
 	}
 
-	if (prev_ExecutorStart)
-		prev_ExecutorStart(queryDesc, ef);
-	else
-		standard_ExecutorStart(queryDesc, ef);
+	/* Starting a query can run user code too, such as a reloaded domain CHECK */
+	if (InNoForceRLSOperation())
+		in_fk_query = true;
+	PG_TRY();
+	{
+		if (prev_ExecutorStart)
+			prev_ExecutorStart(queryDesc, ef);
+		else
+			standard_ExecutorStart(queryDesc, ef);
+	}
+	PG_FINALLY();
+	{
+		in_fk_query = save_in_fk_query;
+	}
+	PG_END_TRY();
 
 	if (is_explain_analyze_mode() && !queryDesc->totaltime)
 	{
@@ -1555,6 +1635,8 @@ pltsql_ExecutorStart(QueryDesc *queryDesc, int eflags)
 static void
 pltsql_ExecutorRun(QueryDesc *queryDesc, ScanDirection direction, uint64 count)
 {
+	bool		save_in_fk_query = in_fk_query;
+
 	if (pltsql_explain_only)
 	{
 		EState	   *estate;
@@ -1589,22 +1671,44 @@ pltsql_ExecutorRun(QueryDesc *queryDesc, ScanDirection direction, uint64 count)
 		 && sql_dialect == SQL_DIALECT_TSQL)
 		count = pltsql_rowcount;
 
-	if (prev_ExecutorRun)
-		prev_ExecutorRun(queryDesc, direction, count);
-	else
-		standard_ExecutorRun(queryDesc, direction, count);
+	if (InNoForceRLSOperation())
+		in_fk_query = true;
+	PG_TRY();
+	{
+		if (prev_ExecutorRun)
+			prev_ExecutorRun(queryDesc, direction, count);
+		else
+			standard_ExecutorRun(queryDesc, direction, count);
+	}
+	PG_FINALLY();
+	{
+		in_fk_query = save_in_fk_query;
+	}
+	PG_END_TRY();
 }
 
 static void
 pltsql_ExecutorFinish(QueryDesc *queryDesc)
 {
+	bool		save_in_fk_query = in_fk_query;
+
 	if (pltsql_explain_only)
 		return;
 
-	if (prev_ExecutorFinish)
-		prev_ExecutorFinish(queryDesc);
-	else
-		standard_ExecutorFinish(queryDesc);
+	if (InNoForceRLSOperation())
+		in_fk_query = true;
+	PG_TRY();
+	{
+		if (prev_ExecutorFinish)
+			prev_ExecutorFinish(queryDesc);
+		else
+			standard_ExecutorFinish(queryDesc);
+	}
+	PG_FINALLY();
+	{
+		in_fk_query = save_in_fk_query;
+	}
+	PG_END_TRY();
 }
 
 static void
@@ -1896,26 +2000,15 @@ pgstat_init_function_usage_wrapper(FunctionCallInfo fcinfo,
 }
 
 static Node *
-output_update_self_join_transformation(ParseState *pstate, UpdateStmt *stmt, Query *query)
+pltsql_transform_update_qual(ParseState *pstate, UpdateStmt *stmt, Query *query)
 {
-	Node	   *qual = NULL,
-			   *pre_transform_qual = NULL;
-	RangeVar   *from_table = NULL;
-	ColumnRef  *l_expr,
-			   *r_expr;
-	A_Expr	   *where_ctid = NULL;
-	Node	   *where_clone = NULL;
+	Node	   *qual;
 
-	/*
-	 * Invoke transformWhereClause() to check for ambiguities in column name
-	 * of the original query before self-join transformation.
-	 */
-	where_clone = copyObject(stmt->whereClause);
-	pre_transform_qual = transformWhereClause(pstate, stmt->whereClause,
-											  EXPR_KIND_WHERE, "WHERE");
+	qual = transformWhereClause(pstate, stmt->whereClause,
+								EXPR_KIND_WHERE, "WHERE");
 
 	if (sql_dialect != SQL_DIALECT_TSQL)
-		return pre_transform_qual;
+		return qual;
 
 	/* Support Update w/ TOP */
 	query->limitCount = transformLimitClause(pstate, stmt->limitCount,
@@ -1923,77 +2016,24 @@ output_update_self_join_transformation(ParseState *pstate, UpdateStmt *stmt, Que
 								LIMIT_OPTION_COUNT);
 	query->limitOption = LIMIT_OPTION_COUNT;
 
-	if (get_output_clause_transformation_info())
-	{
-		/*
-		 * Unset the OUTPUT clause info variable to prevent unintended
-		 * side-effects
-		 */
-		set_output_clause_transformation_info(false);
-
-		/* Add target table with deleted alias to the from clause */
-		from_table = makeRangeVar(NULL, stmt->relation->relname, -1);
-		from_table->alias = makeAlias("deleted", NIL);
-		stmt->fromClause = list_make1(from_table);
-		transformFromClause(pstate, stmt->fromClause);
-
-		/*
-		 * Hide unqualified columns on the "deleted" alias so that bare column
-		 * names in the OUTPUT clause resolve to the UPDATE target rather than
-		 * the alias.  transformFromClause appended "deleted" as the only FROM
-		 * entry so llast() is guaranteed to refer to it.  Qualified references
-		 * like DELETED.col and INSERTED.col still resolve correctly.
-		 */
-		((ParseNamespaceItem *) llast(pstate->p_namespace))->p_cols_visible = false;
-
-		/* Create the self-join condition based on ctid */
-		l_expr = makeNode(ColumnRef);
-		l_expr->fields = list_make2(makeString(stmt->relation->relname), makeString("ctid"));
-		l_expr->location = -1;
-
-		r_expr = makeNode(ColumnRef);
-		r_expr->fields = list_make2(makeString("deleted"), makeString("ctid"));
-		r_expr->location = -1;
-		where_ctid = makeA_Expr(AEXPR_OP, list_make1(makeString("=")), (Node *) l_expr, (Node *) r_expr, -1);
-
-		/* Add the self-join condition to the where clause */
-		if (where_clone)
-		{
-			BoolExpr   *self_join_condition;
-
-			self_join_condition = (BoolExpr *) makeBoolExpr(AND_EXPR, list_make2(where_clone, where_ctid), -1);
-			stmt->whereClause = (Node *) self_join_condition;
-		}
-		else
-			stmt->whereClause = (Node *) where_ctid;
-
-		/*
-		 * Set the OUTPUT clause info variable to be used in
-		 * transformColumnRef()
-		 */
-		set_output_clause_transformation_info(true);
-
-		/*
-		 * We let transformWhereClause() be called before the invokation of
-		 * this hook to handle ambiguity errors. If there are any ambiguous
-		 * references in the query an error is thrown. At this point, we have
-		 * cleared that check and know that there are no ambiguities.
-		 * Therefore, we can go ahead with the where clause transformation
-		 * without worrying about ambiguous references.
-		 */
-		qual = transformWhereClause(pstate, stmt->whereClause,
-									EXPR_KIND_WHERE, "WHERE");
-
-		/*
-		 * Unset the OUTPUT clause info variable because we do not need it
-		 * anymore
-		 */
-		set_output_clause_transformation_info(false);
-	}
-	else
-		qual = pre_transform_qual;
-
+	/*
+	 * The engine calls pre_transform_returning_hook only for INSERT and
+	 * DELETE, so UPDATE handles OUTPUT here. handle_returning_qualifiers()
+	 * hides tables named inserted and deleted; analyzing RETURNING here lets
+	 * us show them again before the SET list is analyzed. Setting
+	 * returningClause to NULL keeps the engine from analyzing it again.
+	 */
 	handle_returning_qualifiers(query, stmt->returningClause, pstate);
+
+	/* SET is analyzed after RETURNING; show the tables hidden above again */
+	transformReturningClause(pstate, query, stmt->returningClause, EXPR_KIND_RETURNING);
+	stmt->returningClause = NULL;
+	foreach_ptr(ParseNamespaceItem, nsitem, pstate->p_namespace)
+	{
+		if (strcmp(nsitem->p_names->aliasname, "inserted") == 0 ||
+			strcmp(nsitem->p_names->aliasname, "deleted") == 0)
+			nsitem->p_rel_visible = true;
+	}
 	return qual;
 }
 
@@ -2011,30 +2051,76 @@ post_transform_delete(ParseState *pstate, DeleteStmt *stmt, Query *query)
 	query->limitOption = LIMIT_OPTION_COUNT;
 }
 
-static void
-set_output_clause_transformation_info(bool enabled)
+/* Is colname a column of nsitem? Its system columns do not count. */
+static bool
+nsitem_has_column(ParseNamespaceItem *nsitem, const char *colname)
 {
-	output_update_transformation = enabled;
+	foreach_node(String, name, nsitem->p_names->colnames)
+	{
+		if (strcmp(strVal(name), colname) == 0)
+			return true;
+	}
+	return false;
 }
 
+/*
+ * Reject what PostgreSQL's RETURNING allows but T-SQL's OUTPUT does not:
+ * subqueries, whole-row references, system columns, the default old and new
+ * aliases and, in OUTPUT INTO, t.col for the target t.
+ */
 static bool
-get_output_clause_transformation_info(void)
+output_expr_walker(Node *node, ParseState *pstate)
 {
-	return output_update_transformation;
+	if (node == NULL)
+		return false;
+	if (IsA(node, SubLink))
+		ereport(ERROR,
+				(errcode(ERRCODE_FEATURE_NOT_SUPPORTED),
+				 errmsg("Subqueries are not allowed in the OUTPUT clause.")));
+	if (IsA(node, ColumnRef))
+	{
+		List	   *fields = ((ColumnRef *) node)->fields;
+		int			nfields = list_length(fields);
+		char	   *last = IsA(llast(fields), String) ? strVal(llast(fields)) : NULL;
+
+		/* the table name or alias in front of the column; for a name alone, that name */
+		char	   *qual = nfields > 1 ? strVal(list_nth(fields, nfields - 2)) : last;
+		bool		pseudo = qual && (strcmp(qual, "inserted") == 0 || strcmp(qual, "deleted") == 0);
+		ParseNamespaceItem *nsitem = qual ? refnameNamespaceItem(pstate, NULL, qual, -1, NULL) : NULL;
+		bool		is_column = true;
+
+		/* inserted and deleted have the columns of the target */
+		if (last && nfields > 1 && (nsitem || pseudo))
+			is_column = nsitem_has_column(nsitem ? nsitem : pstate->p_target_nsitem, last);
+		else if (last && nfields == 1)
+		{
+			is_column = false;
+			foreach_ptr(ParseNamespaceItem, item, pstate->p_namespace)
+				is_column = is_column || (item->p_cols_visible && nsitem_has_column(item, last));
+		}
+
+		/* a system column, or a table name alone, which would be a whole row */
+		if (!is_column && (SystemAttributeByName(last) != NULL || (nfields == 1 && (nsitem || pseudo))))
+			ereport(ERROR,
+					(errcode(ERRCODE_UNDEFINED_COLUMN),
+					 errmsg("Invalid column name '%s'.", last)));
+
+		/* old.col and new.col, and the target's t.col in OUTPUT INTO, which is analyzed as a CTE */
+		if (nfields == 2 &&
+			(nsitem == NULL ? (strcmp(qual, "old") == 0 || strcmp(qual, "new") == 0) :
+			 (pstate->p_parent_cte != NULL && nsitem->p_rte == pstate->p_target_nsitem->p_rte)))
+			ereport(ERROR,
+					(errcode(ERRCODE_UNDEFINED_TABLE),
+					 errmsg("The multi-part identifier \"%s\" could not be bound.",
+							NameListToString(fields))));
+		return false;
+	}
+	return raw_expression_tree_walker(node, output_expr_walker, pstate);
 }
 
 static void
 handle_returning_qualifiers(Query *query, ReturningClause *returningClause, ParseState *pstate)
 {
-	ListCell   *o_target,
-			   *expr;
-	Node	   *field1;
-	char	   *qualifier = NULL;
-	ParseNamespaceItem *nsitem = NULL;
-	int			levels_up;
-	bool		inserted = false,
-				deleted = false;
-	List	   *queue = NIL;
 	CmdType		command = query->commandType;
 
 	if (prev_pre_transform_returning_hook)
@@ -2051,13 +2137,13 @@ handle_returning_qualifiers(Query *query, ReturningClause *returningClause, Pars
 	 * triggered by all INSERT/UPDATE/DELETE statements.
 	 */
 	if (command == CMD_DELETE || command == CMD_UPDATE)
-		pltsql_update_query_result_relation(query, pstate->p_target_relation, pstate->p_rtable);
+		pltsql_update_query_result_relation(query, pstate);
 
 	/*
 	 * MERGE never reaches this hook: T-SQL OUTPUT on MERGE is rejected up
 	 * front, and the engine calls pre_transform_returning_hook only from
 	 * transformInsertStmt() and transformDeleteStmt(); the UPDATE path
-	 * arrives through output_update_self_join_transformation() instead.
+	 * arrives through pltsql_transform_update_qual() instead.
 	 * transformMergeStmt() has no such call, so OUTPUT for MERGE needs an
 	 * engine-side hook call first, and this function would then have to
 	 * map the inserted and deleted pseudo-tables onto the new and old rows
@@ -2066,182 +2152,37 @@ handle_returning_qualifiers(Query *query, ReturningClause *returningClause, Pars
 	if (returningClause == NULL)
 		return;
 
-	if (command == CMD_INSERT || command == CMD_DELETE)
+	/* UPDATE or DELETE t ... FROM tbl t: build OLD and NEW from that FROM entry */
+	if (pstate->p_target_nsitem->p_rte != rt_fetch(query->resultRelation, pstate->p_rtable))
 	{
-		foreach(o_target, returningClause->exprs)
-		{
-			ResTarget  *res = (ResTarget *) lfirst(o_target);
+		ParseNamespaceItem *nsitem = GetNSItemByRangeTablePosn(pstate, query->resultRelation, 0);
+		ParseNamespaceItem *target = palloc(sizeof(ParseNamespaceItem));
 
-			queue = NIL;
-			queue = list_make1(res->val);
-
-			foreach(expr, queue)
-			{
-				Node	   *node = (Node *) lfirst(expr);
-
-				if (IsA(node, ColumnRef))
-				{
-					ColumnRef  *cref = (ColumnRef *) node;
-
-					if (command == CMD_INSERT)
-						nsitem = refnameNamespaceItem(pstate, NULL, "inserted",
-													  cref->location,
-													  &levels_up);
-
-					if (command == CMD_DELETE)
-						nsitem = refnameNamespaceItem(pstate, NULL, "deleted",
-													  cref->location,
-													  &levels_up);
-
-					if (nsitem)
-						return;
-
-					if (list_length(cref->fields) == 2)
-					{
-						field1 = (Node *) linitial(cref->fields);
-						qualifier = strVal(field1);
-
-						if (command == CMD_INSERT && !strcmp(qualifier, "inserted"))
-							cref->fields = list_delete_first(cref->fields);
-						else if (command == CMD_DELETE && !strcmp(qualifier, "deleted"))
-						{
-							Assert(pstate->p_target_nsitem->p_names->aliasname);
-							linitial(cref->fields) = makeString(pstate->p_target_nsitem->p_names->aliasname);
-						}
-					}
-				}
-				else if (IsA(node, A_Expr))
-				{
-					A_Expr	   *a_expr = (A_Expr *) node;
-
-					if (a_expr->lexpr)
-						queue = lappend(queue, a_expr->lexpr);
-					if (a_expr->rexpr)
-						queue = lappend(queue, a_expr->rexpr);
-				}
-				else if (IsA(node, FuncCall))
-				{
-					FuncCall   *func_call = (FuncCall *) node;
-
-					if (func_call->args)
-						queue = list_concat(queue, func_call->args);
-				}
-			}
-		}
+		*target = *pstate->p_target_nsitem;
+		target->p_rte = nsitem->p_rte;
+		target->p_rtindex = nsitem->p_rtindex;
+		target->p_nscolumns = nsitem->p_nscolumns;
+		pstate->p_target_nsitem = target;
 	}
-	else if (command == CMD_UPDATE)
+
+	/*
+	 * Drop deleted in INSERT and inserted in DELETE.  OUTPUT inserted and
+	 * deleted win over a table of that name, so hide such a table.
+	 */
+	foreach_node(ReturningOption, option, returningClause->options)
 	{
-		foreach(o_target, returningClause->exprs)
-		{
-			ResTarget  *res = (ResTarget *) lfirst(o_target);
+		ParseNamespaceItem *nsitem;
 
-			queue = NIL;
-			queue = list_make1(res->val);
-
-			foreach(expr, queue)
-			{
-				Node	   *node = (Node *) lfirst(expr);
-
-				if (IsA(node, ColumnRef))
-				{
-					/*
-					 * Checks for RTEs could have been performed outside of
-					 * the loop but we need to perform them inside the loop so
-					 * that we can pass cref->location to
-					 * refnameRangeTblEntry() and keep error messages correct.
-					 */
-					ColumnRef  *cref = (ColumnRef *) node;
-
-					nsitem = refnameNamespaceItem(pstate, NULL, "inserted",
-												  cref->location,
-												  &levels_up);
-
-					if (nsitem)
-						inserted = true;
-
-					nsitem = refnameNamespaceItem(pstate, NULL, "deleted",
-												  cref->location,
-												  &levels_up);
-					if (nsitem)
-						deleted = true;
-
-					if (inserted && deleted)
-						break;
-				}
-				else if (IsA(node, A_Expr))
-				{
-					A_Expr	   *a_expr = (A_Expr *) node;
-
-					if (a_expr->lexpr)
-						queue = lappend(queue, a_expr->lexpr);
-					if (a_expr->rexpr)
-						queue = lappend(queue, a_expr->rexpr);
-				}
-				else if (IsA(node, FuncCall))
-				{
-					FuncCall   *func_call = (FuncCall *) node;
-
-					if (func_call->args)
-						queue = list_concat(queue, func_call->args);
-				}
-			}
-		}
-		foreach(o_target, returningClause->exprs)
-		{
-			ResTarget  *res = (ResTarget *) lfirst(o_target);
-
-			queue = NIL;
-			queue = list_make1(res->val);
-
-			foreach(expr, queue)
-			{
-				Node	   *node = (Node *) lfirst(expr);
-
-				if (IsA(node, ColumnRef))
-				{
-					ColumnRef  *cref = (ColumnRef *) node;
-
-					if (list_length(cref->fields) == 2)
-					{
-						field1 = (Node *) linitial(cref->fields);
-						qualifier = strVal(field1);
-
-						if ((!inserted && !strcmp(qualifier, "inserted")) || (!deleted && !strcmp(qualifier, "deleted")))
-						{
-							if (update_delete_target_alias)
-
-								/*
-								 * If target relation is specified by an alias
-								 * in FROM clause, we should use the alias
-								 * instead of the relation name, because
-								 * otherwise "inserted" will still show the
-								 * previous value.
-								 */
-								linitial(cref->fields) = makeString(update_delete_target_alias);
-							else
-								linitial(cref->fields) = makeString(RelationGetRelationName(pstate->p_target_relation));
-						}
-					}
-				}
-				else if (IsA(node, A_Expr))
-				{
-					A_Expr	   *a_expr = (A_Expr *) node;
-
-					if (a_expr->lexpr)
-						queue = lappend(queue, a_expr->lexpr);
-					if (a_expr->rexpr)
-						queue = lappend(queue, a_expr->rexpr);
-				}
-				else if (IsA(node, FuncCall))
-				{
-					FuncCall   *func_call = (FuncCall *) node;
-
-					if (func_call->args)
-						queue = list_concat(queue, func_call->args);
-				}
-			}
-		}
+		if ((command == CMD_INSERT && option->option == RETURNING_OPTION_OLD) ||
+			(command == CMD_DELETE && option->option == RETURNING_OPTION_NEW))
+			returningClause->options = foreach_delete_current(returningClause->options, option);
+		else if ((nsitem = refnameNamespaceItem(pstate, NULL, option->value, -1, NULL)) != NULL)
+			nsitem->p_rel_visible = false;
 	}
+
+	/* SET @var = ... also arrives as RETURNING; only OUTPUT has options */
+	if (returningClause->options != NIL)
+		output_expr_walker((Node *) returningClause->exprs, pstate);
 }
 
 static void
@@ -3767,7 +3708,11 @@ bbf_object_access_hook(ObjectAccessType access, Oid classId, Oid objectId, int s
 		}
 	}
 	if (sql_dialect != SQL_DIALECT_TSQL)
+	{
+		if (access == OAT_DROP && classId == RelationRelationId)
+			delete_bbf_ident_mapping_on_drop(objectId, subId, arg);
 		return;
+	}
 
 	if (access == OAT_DROP && classId == AuthIdRelationId)
 		drop_bbf_roles(access, classId, objectId, subId, arg);
@@ -4080,6 +4025,14 @@ pltsql_store_view_definition(const char *queryString, ObjectAddress address)
 	if (sql_dialect != SQL_DIALECT_TSQL)
 		return;
 
+	/*
+	 * Skip the scratch view of sp_describe_first_result_set: it lives in the
+	 * session's temporary namespace and is dropped before the call returns.
+	 */
+	if (sp_describe_first_result_set_inprogress &&
+		isAnyTempNamespace(get_rel_namespace(address.objectId)))
+		return;
+
 	/* Skip if it is for sysdatabases while creating logical database */
 	if (strcmp(CREATE_LOGICAL_DATABASE, queryString) == 0)
 		return;
@@ -4324,56 +4277,6 @@ pltsql_detect_numeric_overflow(int weight, int dscale, int first_block, int nume
 }
 
 /*
- * Check if ANTLR parse cache is enabled for a routine.
- * Returns true if cross-session caching should be used, false otherwise.
- */
-bool
-is_antlr_parse_cache_enabled_for_routine(HeapTuple proctup, HeapTuple bbftup)
-{
-	Form_pg_proc procStruct;
-	Datum		cache_flag;
-	bool		isnull;
-
-	/* Only for TDS connections with T-SQL dialect */
-	if (sql_dialect != SQL_DIALECT_TSQL || !IS_TDS_CONN())
-		return false;
-
-	/* Not during dump/restore operations */
-	if (babelfish_dump_restore)
-		return false;
-
-	/* Triggers and event triggers are not cached currently */
-	procStruct = (Form_pg_proc) GETSTRUCT(proctup);
-	if (procStruct->prorettype == TRIGGEROID || procStruct->prorettype == EVENT_TRIGGEROID)
-		return false;
-
-	/*
-	 * ITVFs (Inline Table-Valued Functions) are not cached due to datum layout mismatch.
-	 * ITVFs have their pg_proc entry rewritten after validation to inject TABLE columns,
-	 * causing CREATE-time and EXEC-time datum layouts to differ.
-	 */
-	if (procStruct->prokind == PROKIND_FUNCTION &&
-		procStruct->proretset &&
-		get_typtype(procStruct->prorettype) != TYPTYPE_COMPOSITE)
-		return false;
-
-	/*
-	 * If bbftup is NULL, this is a new function (CREATE, not ALTER).
-	 * Return the session GUC value since there's no per-function override yet.
-	 */
-	if (!HeapTupleIsValid(bbftup))
-		return pltsql_enable_antlr_parse_cache;
-
-	cache_flag = SysCacheGetAttr(PROCNAMENSPSIGNATURE, bbftup,
-								 Anum_bbf_function_ext_antlr_parse_cache_enabled,
-								 &isnull);
-
-	if (!isnull)
-		return DatumGetBool(cache_flag);	/* per-function column overrides session GUC */
-	return pltsql_enable_antlr_parse_cache;	/* default to session GUC */
-}
-
-/*
  * Stores argument positions of default values of a PL/tsql function to bbf_function_ext catalog
  * Updates the existing catalog entry if it already exists.
  */
@@ -4581,8 +4484,14 @@ pltsql_store_func_default_positions(ObjectAddress address, List *parameters, con
 				   form_proctup->pronargs * sizeof(Oid));
 		}
 
-		/* Look up the compiled function in the hash table */
+		/*
+		 * Look up the compiled function in the hash table. Without a body
+		 * check (check_function_bodies off) the entry can still hold the
+		 * previous definition; do not store its parse tree.
+		 */
 		function = pltsql_HashTableLookup(&hashkey);
+		if (function && !pltsql_function_matches_proctup(function, proctup))
+			function = NULL;
 
 		pltsql_fill_antlr_parse_cache_columns(function,
 											  new_record, new_record_nulls, new_record_replaces);
@@ -4648,358 +4557,6 @@ pltsql_store_func_default_positions(ObjectAddress address, List *parameters, con
 	ReleaseSysCache(proctup);
 	heap_freetuple(tuple);
 	table_close(bbf_function_ext_rel, RowExclusiveLock);
-}
-
-/*
- * Serialize object (PLtsql_stmt_block/PLtsql_datum) to string with error handling.
- * Returns serialized string of ANTLR parse result, throws ERROR on failure of `pltsql_nodeToString` call.
- */
-static char *
-serialize_with_error_handling(const void *obj, const char *description)
-{
-	MemoryContext oldcontext = CurrentMemoryContext;
-	char	   *result = NULL;
-
-	PG_TRY();
-	{
-		result = pltsql_nodeToString(obj);
-	}
-	PG_CATCH();
-	{
-		ErrorData  *edata;
-
-		MemoryContextSwitchTo(oldcontext);
-		edata = CopyErrorData();
-		FlushErrorState();
-		pltsql_antlr_parse_cache_stat_errors++;
-		elog(WARNING, "pltsql_enable_antlr_parse_cache[FAIL]: %s serialization failed: %s",
-			 description, edata->message);
-
-		ereport(ERROR,
-				(errcode(edata->sqlerrcode),
-				 errmsg("failed to cache ANTLR parse tree, %s", edata->message)));
-	}
-	PG_END_TRY();
-
-	return result;
-}
-
-/*
- * Deserialize string to object (PLtsql node) with error handling.
- * Returns deserialized object, throws ERROR on failure of `pltsql_stringToNode` call.
- */
-static void *
-deserialize_with_error_handling(const char *str,
-								 const char *description,
-								 const char *guc_name,
-								 const char *error_action,
-								 MemoryContext oldcontext)
-{
-	void	   *result = NULL;
-
-	PG_TRY();
-	{
-		result = pltsql_stringToNode(str);
-	}
-	PG_CATCH();
-	{
-		ErrorData  *edata;
-
-		MemoryContextSwitchTo(oldcontext);
-		edata = CopyErrorData();
-		FlushErrorState();
-		pltsql_antlr_parse_cache_stat_errors++;
-		elog(WARNING, "%s[FAIL]: %s deserialization failed: %s",
-			 guc_name, description, edata->message);
-
-		ereport(ERROR,
-				(errcode(edata->sqlerrcode),
-				 errmsg("failed to %s cached ANTLR parse tree, %s", error_action, edata->message)));
-	}
-	PG_END_TRY();
-
-	return result;
-}
-
-/*
- * Serialize function ANTLR parse tree and datums into babelfish_function_ext catalog record arrays.
- * Populates antlr parse cache columns in caller's Datum/nulls/replaces arrays.
- */
-void
-pltsql_fill_antlr_parse_cache_columns(PLtsql_function *function,
-						  Datum *new_record, bool *new_record_nulls,
-						  bool *new_record_replaces)
-{
-	int			i;
-	char	   *tree_str = NULL;
-	char	   *datums_str = NULL;
-	List	   *datum_list = NIL;
-	MemoryContext oldcontext = CurrentMemoryContext;
-
-	/* Initialize cache columns as NULL by default */
-	new_record_nulls[Anum_bbf_function_ext_antlr_parse_cache_tree - 1] = true;
-	new_record_replaces[Anum_bbf_function_ext_antlr_parse_cache_tree - 1] = true;
-	new_record_nulls[Anum_bbf_function_ext_antlr_parse_cache_datums - 1] = true;
-	new_record_replaces[Anum_bbf_function_ext_antlr_parse_cache_datums - 1] = true;
-	new_record_nulls[Anum_bbf_function_ext_antlr_parse_cache_bbf_version - 1] = true;
-	new_record_replaces[Anum_bbf_function_ext_antlr_parse_cache_bbf_version - 1] = true;
-
-	/* If function is NULL or has no action, leave columns as NULL */
-	if (function == NULL || function->action == NULL)
-		return;
-
-	/* Serialize parse tree */
-	tree_str = serialize_with_error_handling(function->action,
-											  psprintf("parse tree for %s", function->fn_signature));
-
-	/* Serialize datums */
-	for (i = 0; i < function->ndatums; i++)
-	{
-		if (function->datums[i] != NULL)
-			datum_list = lappend(datum_list, function->datums[i]);
-	}
-
-	/* Serialize parse tree datums */
-	if (datum_list != NIL)
-	{
-		datums_str = serialize_with_error_handling(datum_list,
-													psprintf("datums for %s", function->fn_signature));
-
-		list_free(datum_list);
-	}
-
-	/* Both serializations succeeded — fill the columns */
-
-	/* CREATE-time round-trip validation: deserialize and compare with original */
-	if (pltsql_validate_antlr_parse_cache && function != NULL && function->action != NULL)
-	{
-		PLtsql_stmt_block *roundtrip = NULL;
-
-		roundtrip = (PLtsql_stmt_block *) deserialize_with_error_handling(tree_str,
-																		  "validation parse tree",
-																		  "pltsql_validate_antlr_parse_cache",
-																		  "validate",
-																		  oldcontext);
-
-		if (roundtrip != NULL)
-		{
-			bool match = pltsql_compare_parse_trees(function->action, roundtrip);
-			elog(match ? DEBUG1 : WARNING, "pltsql_validate_antlr_parse_cache[%s]: %s ANTLR parse tree validation at CREATE/ALTER",
-				 match ? "PASS" : "FAIL", function->fn_signature);
-		}
-		else
-		{
-			elog(WARNING, "pltsql_validate_antlr_parse_cache[FAIL]: %s ANTLR parse tree validation encountered deserialization error at CREATE/ALTER",
-				 function->fn_signature);
-		}
-	}
-
-	/* Update cache columns with serialized values */
-	new_record[Anum_bbf_function_ext_antlr_parse_cache_tree - 1] = CStringGetTextDatum(tree_str);
-	new_record_nulls[Anum_bbf_function_ext_antlr_parse_cache_tree - 1] = false;
-	pfree(tree_str);
-
-	if (datums_str != NULL)
-	{
-		new_record[Anum_bbf_function_ext_antlr_parse_cache_datums - 1] = CStringGetTextDatum(datums_str);
-		new_record_nulls[Anum_bbf_function_ext_antlr_parse_cache_datums - 1] = false;
-		pfree(datums_str);
-	}
-
-	new_record[Anum_bbf_function_ext_antlr_parse_cache_bbf_version - 1] = CStringGetTextDatum(BABELFISH_VERSION_STR);
-	new_record_nulls[Anum_bbf_function_ext_antlr_parse_cache_bbf_version - 1] = false;
-
-	pltsql_antlr_parse_cache_stat_writes++;
-}
-
-/*
- * Re-populate bbf_function_ext antlr parse cache columns at routine execution time after fresh ANTLR parse.
- * Called from do_compile when session cache (`PLtsqlHashTable`) miss triggers new parsing.
- */
-void
-pltsql_update_func_antlr_parse_cache(HeapTuple proctup, PLtsql_function *function)
-{
-	Relation	rel;
-	TupleDesc	dsc;
-	HeapTuple	oldtup;
-	HeapTuple	newtup;
-	Datum		new_record[BBF_FUNCTION_EXT_NUM_COLS];
-	bool		new_record_nulls[BBF_FUNCTION_EXT_NUM_COLS];
-	bool		new_record_replaces[BBF_FUNCTION_EXT_NUM_COLS];
-	bool		snapshot_pushed = false;
-
-	/*
-	 * Skip cache write in read-only transactions (e.g., SELECT dbo.func()).
-	 * The function still executes correctly; cache gets populated on next
-	 * read-write exec.
-	 */
-	if (XactReadOnly)
-		return;
-
-	if (!OidIsValid(get_bbf_function_ext_idx_oid()))
-		return;
-
-	oldtup = get_bbf_function_tuple_from_proctuple(proctup);
-	if (!HeapTupleIsValid(oldtup))
-		return;
-
-	/* Check if caching is enabled for this routine, reusing oldtup */
-	if (!is_antlr_parse_cache_enabled_for_routine(proctup, oldtup))
-		return;
-
-	/*
-	 * CatalogTupleUpdate requires an active snapshot. During after-trigger
-	 * execution the snapshot may already have been popped, so push one if
-	 * needed. This mirrors the pattern at pltsql_store_func_default_positions.
-	 */
-	if (!ActiveSnapshotSet())
-	{
-		PushActiveSnapshot(GetTransactionSnapshot());
-		snapshot_pushed = true;
-	}
-
-	rel = table_open(get_bbf_function_ext_oid(), RowExclusiveLock);
-	dsc = RelationGetDescr(rel);
-
-	MemSet(new_record, 0, sizeof(new_record));
-	MemSet(new_record_nulls, false, sizeof(new_record_nulls));
-	MemSet(new_record_replaces, false, sizeof(new_record_replaces));
-
-	pltsql_fill_antlr_parse_cache_columns(function,
-							  new_record, new_record_nulls, new_record_replaces);
-
-	newtup = heap_modify_tuple(oldtup, dsc,
-							   new_record, new_record_nulls, new_record_replaces);
-	CatalogTupleUpdate(rel, &newtup->t_self, newtup);
-
-	heap_freetuple(oldtup);
-	heap_freetuple(newtup);
-	table_close(rel, RowExclusiveLock);
-
-	if (snapshot_pushed)
-		PopActiveSnapshot();
-}
-
-/*
- * Restore cached ANTLR parse tree and datums from babelfish_function_ext.
- * Returns routine's cached result on success, NULL on cache miss or validation failure.
- */
-PLtsql_cached_parse_result *
-pltsql_restore_antlr_parse_cache_result(HeapTuple proctup,
-								 bool *out_cache_enabled)
-{
-	HeapTuple	bbffunctuple = NULL;
-	Datum		attr;
-	bool		isnull;
-	char	   *str;
-	PLtsql_cached_parse_result *result = NULL;
-	PLtsql_stmt_block *block = NULL;
-	MemoryContext oldcontext = CurrentMemoryContext;
-
-	/* Initialize output parameters */
-	*out_cache_enabled = false;
-
-	/* Only for TDS connections with T-SQL dialect */
-	if (sql_dialect != SQL_DIALECT_TSQL || !IS_TDS_CONN())
-		return NULL;
-
-	/* Disallow during restore */
-	if (babelfish_dump_restore)
-		return NULL;
-
-	/* Fetch the babelfish_function_ext tuple. */
-	bbffunctuple = get_bbf_function_tuple_from_proctuple(proctup);
-	if (!HeapTupleIsValid(bbffunctuple))
-		return NULL;
-
-	/* Check if caching is enabled, reusing the tuple we just fetched */
-	*out_cache_enabled = is_antlr_parse_cache_enabled_for_routine(proctup, bbffunctuple);
-	if (!(*out_cache_enabled))
-		goto cleanup;
-
-	/*
-	 * Check 1: bbf_version must match current BABELFISH_VERSION_STR.
-	 * A NULL or mismatched version means the cache was produced by a different
-	 * Babelfish release (e.g., pre-MVU) and the serialization format may differ.
-	 */
-	attr = SysCacheGetAttr(PROCNAMENSPSIGNATURE, bbffunctuple,
-							Anum_bbf_function_ext_antlr_parse_cache_bbf_version, &isnull);
-	if (isnull)
-		goto cleanup;
-	str = TextDatumGetCString(attr);
-	if (strcmp(str, BABELFISH_VERSION_STR) != 0)
-	{
-		pfree(str);
-		goto cleanup;
-	}
-	pfree(str);
-
-	/* Deserialize parse tree text from antlr_parse_cache_tree column */
-	attr = SysCacheGetAttr(PROCNAMENSPSIGNATURE, bbffunctuple,
-							Anum_bbf_function_ext_antlr_parse_cache_tree, &isnull);
-	if (isnull)
-	{
-		/* No cached parse tree found */
-		goto cleanup;
-	}
-
-	str = TextDatumGetCString(attr);
-
-	block = (PLtsql_stmt_block *) deserialize_with_error_handling(str,
-																   "parse tree",
-																   "pltsql_enable_antlr_parse_cache",
-																   "restore",
-																   oldcontext);
-
-	if (block == NULL)
-	{
-		pfree(str);
-		goto cleanup;
-	}
-
-	result = (PLtsql_cached_parse_result *) palloc(sizeof(PLtsql_cached_parse_result));
-	result->parse_tree = block;
-	result->ndatums = 0;
-	result->datums = NULL;
-	pfree(str);
-
-	/* Deserialize datums from antlr_parse_cache_datums column text */
-	attr = SysCacheGetAttr(PROCNAMENSPSIGNATURE, bbffunctuple,
-							Anum_bbf_function_ext_antlr_parse_cache_datums, &isnull);
-	if (!isnull)
-	{
-		char   *datums_text = TextDatumGetCString(attr);
-		List   *datum_list = NIL;
-
-		datum_list = (List *) deserialize_with_error_handling(datums_text,
-															   "datums",
-															   "pltsql_enable_antlr_parse_cache",
-															   "restore",
-															   oldcontext);
-
-		if (datum_list != NIL)
-		{
-			int			ndatums = list_length(datum_list);
-			ListCell   *lc;
-			int			i = 0;
-
-			result->ndatums = ndatums;
-			result->datums = (PLtsql_datum **) palloc(sizeof(PLtsql_datum *) * ndatums);
-			foreach(lc, datum_list)
-			{
-				result->datums[i++] = (PLtsql_datum *) lfirst(lc);
-			}
-		}
-		pfree(datums_text);
-	}
-
-	heap_freetuple(bbffunctuple);
-	return result;
-
-cleanup:
-	if (HeapTupleIsValid(bbffunctuple))
-		heap_freetuple(bbffunctuple);
-	return NULL;
 }
 
 /*
@@ -6124,9 +5681,17 @@ pltsql_planner_hook(Query *parse, const char *query_string, int cursorOptions, P
 {
 	PlannedStmt *plan;
 	PLtsql_execstate *estate = NULL;
+	bool		save_in_fk_query = in_fk_query;
 
 	if (IS_TDS_CLIENT() && !InSecurityRestrictedOperation())
 		update_rte_perms_info_walker((Node *) parse, NULL);
+
+	/*
+	 * Views, rules and policies created before the nodes() column check are
+	 * only seen after rewrite
+	 */
+	if (sql_dialect == SQL_DIALECT_TSQL)
+		check_xmlnodes_column_usage(parse, NULL);
 
 	if (pltsql_explain_analyze)
 	{
@@ -6134,10 +5699,21 @@ pltsql_planner_hook(Query *parse, const char *query_string, int cursorOptions, P
 		Assert(estate != NULL);
 		INSTR_TIME_SET_CURRENT(estate->planning_start);
 	}
-	if (prev_planner_hook)
-		plan = prev_planner_hook(parse, query_string, cursorOptions, boundParams);
-	else
-		plan = standard_planner(parse, query_string, cursorOptions, boundParams);
+	/* Functions the planner evaluates are not part of the foreign key query */
+	if (InNoForceRLSOperation())
+		in_fk_query = true;
+	PG_TRY();
+	{
+		if (prev_planner_hook)
+			plan = prev_planner_hook(parse, query_string, cursorOptions, boundParams);
+		else
+			plan = standard_planner(parse, query_string, cursorOptions, boundParams);
+	}
+	PG_FINALLY();
+	{
+		in_fk_query = save_in_fk_query;
+	}
+	PG_END_TRY();
 	if (pltsql_explain_analyze)
 	{
 		INSTR_TIME_SET_CURRENT(estate->planning_end);
@@ -6390,7 +5966,7 @@ pltsql_set_target_table_alternative(ParseState *pstate, Node *stmt, CmdType comm
 				inh = delete_stmt->relation->inh;
 				requiredPerms = ACL_DELETE;
 
-				if (sql_dialect != SQL_DIALECT_TSQL || output_update_transformation)
+				if (sql_dialect != SQL_DIALECT_TSQL)
 					break;
 
 				target = pltsql_get_target_table(relation, delete_stmt->usingClause);
@@ -6408,8 +5984,7 @@ pltsql_set_target_table_alternative(ParseState *pstate, Node *stmt, CmdType comm
 				if (sql_dialect != SQL_DIALECT_TSQL)
 					break;
 
-				if (!output_update_transformation)
-					target = pltsql_get_target_table(relation, update_stmt->fromClause);
+				target = pltsql_get_target_table(relation, update_stmt->fromClause);
 
 				/*
 				 * Special handling when target table contains a rowversion
@@ -8106,20 +7681,27 @@ fetch_table_schema(RangeVar *relation, Node *flag)
 			if (att->attisdropped || att->attnum <= 0 || att->attidentity)
 				continue;
 			
-			/* Get original column name from attoptions */
+			/*
+			 * Get the original column name from attoptions, falling back to
+			 * attname when the option is absent. Keying the fallback off the
+			 * option rather than off a NULL attoptions array matters: the
+			 * engine stores a reserved attribute version on every column, so
+			 * attoptions is never NULL and a column that has no
+			 * bbf_original_name would otherwise leave colname NULL.
+			 */
+			colname = NULL;
 			datum = heap_getattr(tuple, Anum_pg_attribute_attoptions,
 								 RelationGetDescr(attrel), &isnull);
-			
+
 			if (!isnull)
 			{
 				attoptions = DatumGetArrayTypeP(datum);
 				colname = get_value_by_name_from_array(attoptions, ATTOPTION_BBF_ORIGINAL_NAME);
 			}
-			else
-			{
+
+			if (colname == NULL)
 				colname = pstrdup(NameStr(att->attname));
-			}
-			
+
 			/* Create a column definition */
 			fc = makeNode(RangeTableFuncCol);
 			fc->colname = pstrdup(colname);

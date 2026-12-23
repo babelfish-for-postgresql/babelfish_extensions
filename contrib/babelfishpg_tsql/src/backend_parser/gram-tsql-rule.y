@@ -1401,7 +1401,6 @@ tsql_UpdateStmt: opt_with_clause UPDATE opt_top_clause relation_expr_opt_alias
 				{
 					UpdateStmt *n = makeNode(UpdateStmt);
 					SelectLimit *top_stmt = (SelectLimit *)$3;
-					tsql_reset_update_delete_globals();
 					n->withClause = $1;
 					n->limitCount = top_stmt->limitCount;
 					tsql_check_top_percent_support(top_stmt, "UPDATE", @3, yyscanner);
@@ -1421,25 +1420,13 @@ tsql_UpdateStmt: opt_with_clause UPDATE opt_top_clause relation_expr_opt_alias
 				where_or_current_clause
 					{
 						UpdateStmt *n = makeNode(UpdateStmt);
-						tsql_reset_update_delete_globals();
+						SelectLimit *top_stmt = (SelectLimit *)$3;
+						n->limitCount = top_stmt->limitCount;
+						tsql_check_top_percent_support(top_stmt, "UPDATE", @3, yyscanner);
 						n->relation = $4;
-						tsql_update_delete_stmt_from_clause_alias(n->relation, $9);
 						n->targetList = $7;
-						if ($9 != NULL && IsA(linitial($9), JoinExpr))
-						{
-							n = (UpdateStmt*)tsql_update_delete_stmt_with_join(
-												(Node*)n, $9, $10, $3, $4,
-												yyscanner);
-						}
-						else
-						{
-							SelectLimit *top_stmt = (SelectLimit *)$3;
-							n->limitCount = top_stmt->limitCount;
-							tsql_check_top_percent_support(top_stmt, "UPDATE", @3, yyscanner);
-							n->fromClause = $9;
-							n->whereClause = $10;
-						}
-						tsql_check_update_output_transformation(((ReturningClause *)$8)->exprs);
+						n->fromClause = $9;
+						n->whereClause = $10;
 						n->returningClause = (ReturningClause *) $8;
 						n->withClause = $1;
 						$$ = (Node *)n;
@@ -2591,7 +2578,7 @@ tsql_output_clause:
 				TSQL_OUTPUT tsql_output_target_list
 					{
 						ReturningClause *n = makeNode(ReturningClause);
-						n->options = NIL;
+						n->options = tsql_output_returning_options();
 						n->exprs = $2;
 						$$ = (Node *) n;
 					}
@@ -3150,8 +3137,8 @@ tsql_constraint_check:
 		;
 
 tsql_opt_constraint_name:
-			CONSTRAINT name
-			| /* EMPTY */
+			CONSTRAINT name							{ $$ = $2; }
+			| /* EMPTY */							{ $$ = NULL; }
 		;
 
 /*
@@ -3806,7 +3793,6 @@ tsql_DeleteStmt: opt_with_clause DELETE_P opt_top_clause opt_from relation_expr_
 				{
 					DeleteStmt *n = makeNode(DeleteStmt);
 					SelectLimit *top_stmt = (SelectLimit *)$3;
-					tsql_reset_update_delete_globals();
 					n->relation = $5;
 					n->limitCount = top_stmt->limitCount;
 					tsql_check_top_percent_support(top_stmt, "DELETE", @3, yyscanner);
@@ -4833,14 +4819,34 @@ tsql_alter_table_cmd:
 								(errcode(ERRCODE_SYNTAX_ERROR),
 								 errmsg("This syntax is only valid when babelfishpg_tsql.sql_dialect is TSQL"),
 								 parser_errposition(@1)));
-					else
+					else if ($2 == NULL || !pltsql_enable_default_constraint_names)
 						ereport(NOTICE,
 								errmsg("DEFAULT added. To drop the default, use ALTER TABLE...ALTER COLUMN..."
 									"DROP DEFAULT; it cannot be dropped by name"));
 
-					n->subtype = AT_ColumnDefault;
-					n->name = $6;
-					n->def = $4;
+					/*
+					 * A named DEFAULT gets the ADD CONSTRAINT shape PostgreSQL
+					 * gives other named constraints, so that its name and its
+					 * place in the text reach the code that keeps names.
+					 */
+					if ($2)
+					{
+						Constraint *c = makeNode(Constraint);
+
+						c->contype = CONSTR_DEFAULT;
+						c->conname = $2;
+						c->raw_expr = $4;
+						c->keys = list_make1(makeString($6));
+						c->location = @2;
+						n->subtype = AT_AddConstraint;
+						n->def = (Node *) c;
+					}
+					else
+					{
+						n->subtype = AT_ColumnDefault;
+						n->name = $6;
+						n->def = $4;
+					}
 					$$ = (Node *)n;
 				}
 			/*

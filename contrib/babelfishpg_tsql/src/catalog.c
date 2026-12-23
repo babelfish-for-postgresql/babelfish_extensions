@@ -100,6 +100,7 @@ Oid			bbf_function_ext_idx_oid;
  *****************************************/
 Oid			bbf_ident_mapping_oid;
 Oid			bbf_ident_mapping_idx_oid;
+Oid			bbf_ident_mapping_name_idx_oid;
 
 /*****************************************
  *			SCHEMA
@@ -244,6 +245,8 @@ init_catalog(PG_FUNCTION_ARGS)
 	/* bbf_ident_mapping */
 	bbf_ident_mapping_oid = get_relname_relid(BBF_IDENT_MAPPING_TABLE_NAME, sys_schema_oid);
 	bbf_ident_mapping_idx_oid = get_relname_relid(BBF_IDENT_MAPPING_IDX_NAME, sys_schema_oid);
+	bbf_ident_mapping_name_idx_oid = get_relname_relid(BBF_IDENT_MAPPING_NAME_IDX_NAME,
+													   sys_schema_oid);
 
 	/* user ext */
 	bbf_authid_user_ext_oid = get_relname_relid(BBF_AUTHID_USER_EXT_TABLE_NAME,
@@ -779,6 +782,71 @@ get_dbid_from_physical_schema_name(const char *physical_schema_name, bool missin
 	ReleaseSysCache(tuple);
 
 	return dbid;
+}
+
+/* small per-query cache of answers, kept in fn_extra */
+#define NSP_CACHE_SIZE 64
+typedef struct NamespaceCache
+{
+	int16		dbid;
+	int			n;
+	Oid			oids[NSP_CACHE_SIZE];
+	bool		results[NSP_CACHE_SIZE];
+} NamespaceCache;
+
+/*
+ * is_current_db_namespace(oid)
+ *
+ * True when the schema belongs to the current Babelfish database.  It is the
+ * same test the catalog views do by joining pg_namespace to
+ * sys.babelfish_namespace_ext on nspname with dbid = sys.db_id().
+ *
+ * Its planner support function (is_current_db_namespace_support() in
+ * planner_support.c) estimates the selectivity from the MCV list of
+ * the argument column (for example pg_proc.pronamespace).  A join to
+ * babelfish_namespace_ext cannot do that: eqjoinsel() uses MCV lists only when
+ * both sides have one, and pg_namespace.oid is unique, so the join is estimated
+ * as if objects were spread evenly over all schemas.
+ */
+PG_FUNCTION_INFO_V1(is_current_db_namespace);
+Datum
+is_current_db_namespace(PG_FUNCTION_ARGS)
+{
+	Oid			nspoid = PG_GETARG_OID(0);
+	int16		dbid = get_effective_db_id();
+	NamespaceCache *cache = (NamespaceCache *) fcinfo->flinfo->fn_extra;
+	bool		result;
+
+	if (!DbidIsValid(dbid))
+		PG_RETURN_BOOL(false);
+
+	if (cache == NULL)
+	{
+		cache = MemoryContextAlloc(fcinfo->flinfo->fn_mcxt, sizeof(NamespaceCache));
+		cache->dbid = dbid;
+		cache->n = 0;
+		fcinfo->flinfo->fn_extra = cache;
+	}
+	else if (cache->dbid != dbid)
+	{
+		cache->dbid = dbid;
+		cache->n = 0;
+	}
+
+	for (int i = 0; i < cache->n; i++)
+	{
+		if (cache->oids[i] == nspoid)
+			PG_RETURN_BOOL(cache->results[i]);
+	}
+
+	result = is_schema_from_db(nspoid, dbid);
+	if (cache->n < NSP_CACHE_SIZE)
+	{
+		cache->oids[cache->n] = nspoid;
+		cache->results[cache->n] = result;
+		cache->n++;
+	}
+	PG_RETURN_BOOL(result);
 }
 
 /*****************************************
@@ -3774,6 +3842,8 @@ rename_procfunc_update_bbf_catalog(RenameStmt *stmt)
 	new_record_repl_func_ext[Anum_bbf_function_ext_antlr_parse_cache_datums - 1] = true;
 	new_record_nulls_func_ext[Anum_bbf_function_ext_antlr_parse_cache_bbf_version - 1] = true;
 	new_record_repl_func_ext[Anum_bbf_function_ext_antlr_parse_cache_bbf_version - 1] = true;
+	new_record_nulls_func_ext[Anum_bbf_function_ext_antlr_parse_cache_settings - 1] = true;
+	new_record_repl_func_ext[Anum_bbf_function_ext_antlr_parse_cache_settings - 1] = true;
 	/*
 	 * antlr_parse_cache_enabled column is intentionally NOT reset here — it is
 	 * a per-function policy flag across sessions (user's intent), not cache state.
@@ -6627,6 +6697,15 @@ get_tvp_typename_typeschemaname(char *proc_name, char *target_arg_name, char **t
 		MemoryContextSwitchTo(oldContext);
 		ReleaseSysCache(tuple);
 	}
+	else if (HeapTupleIsValid(tuple))
+	{
+		/*
+		 * No USAGE on the type. Raise an error, otherwise the output
+		 * parameters stay unset and the caller uses them uninitialized.
+		 */
+		ReleaseSysCache(tuple);
+		aclcheck_error_type(ACLCHECK_NO_PRIV, tvp_proargtype);
+	}
 
 	if(!xactStarted)
 		CommitTransactionCommand();
@@ -6730,6 +6809,8 @@ update_bbf_function_antlr_parse_cache(HeapTuple bbffunctuple, bool use_antlr_par
 		new_record_replaces[Anum_bbf_function_ext_antlr_parse_cache_datums - 1] = true;
 		new_record_nulls[Anum_bbf_function_ext_antlr_parse_cache_bbf_version - 1] = true;
 		new_record_replaces[Anum_bbf_function_ext_antlr_parse_cache_bbf_version - 1] = true;
+		new_record_nulls[Anum_bbf_function_ext_antlr_parse_cache_settings - 1] = true;
+		new_record_replaces[Anum_bbf_function_ext_antlr_parse_cache_settings - 1] = true;
 		pltsql_antlr_parse_cache_stat_evictions++;
 	}
 

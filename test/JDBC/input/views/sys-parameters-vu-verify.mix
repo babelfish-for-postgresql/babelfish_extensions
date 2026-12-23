@@ -1,0 +1,116 @@
+-- sla 120000
+-- tsql
+-- reset the login password
+ALTER LOGIN sys_parameters_vu_prepare_login WITH PASSWORD = '12345678'
+GO
+
+-- every column of every parameter of the test objects
+SELECT OBJECT_SCHEMA_NAME(p.object_id) AS sch, OBJECT_NAME(p.object_id) AS obj, p.name, p.parameter_id,
+       TYPE_NAME(p.user_type_id) AS type_name, p.max_length, p.precision, p.scale,
+       p.is_output, p.is_cursor_ref, p.has_default_value, p.is_xml_document, p.default_value,
+       p.xml_collection_id, p.is_readonly, p.is_nullable, p.encryption_type, p.encryption_type_desc,
+       p.encryption_algorithm_name, p.column_encryption_key_id, p.column_encryption_key_database_name
+FROM sys.parameters AS p
+WHERE OBJECT_NAME(p.object_id) LIKE 'sys_parameters_vu_prepare%'
+ORDER BY sch, obj, p.parameter_id
+GO
+
+-- a procedure without parameters has no rows
+SELECT COUNT(*) AS noparams_rows
+FROM sys.parameters AS p
+WHERE p.object_id = OBJECT_ID('sys_parameters_vu_prepare_noparams')
+GO
+
+-- lookup used by ORMs, as a batch and through sp_executesql
+DECLARE @Name NVARCHAR(256) = N'dbo.sys_parameters_vu_prepare_modes'
+SELECT ParameterName = p.name, TypeName = t.name, IsOutput = p.is_output
+FROM sys.parameters AS p
+LEFT JOIN sys.types AS t ON (p.user_type_id = t.user_type_id)
+WHERE p.object_id = OBJECT_ID(@Name)
+ORDER BY ParameterName
+GO
+
+EXEC sp_executesql N'SELECT ParameterName = p.name, TypeName = t.name, IsOutput = p.is_output
+FROM sys.parameters AS p
+LEFT JOIN sys.types AS t ON (p.user_type_id = t.user_type_id)
+WHERE p.object_id = OBJECT_ID(@Name)
+ORDER BY ParameterName', N'@Name NVARCHAR(256)', @Name = N'sys_parameters_vu_prepare_sch.sys_parameters_vu_prepare_same'
+GO
+
+-- object name forms
+SELECT v.k, v.form, COUNT(p.object_id) AS rows_found
+FROM (VALUES (1, 'sys_parameters_vu_prepare_modes'), (2, 'dbo.sys_parameters_vu_prepare_modes'),
+             (3, '[dbo].[sys_parameters_vu_prepare_modes]'), (4, '"dbo"."sys_parameters_vu_prepare_modes"'),
+             (5, 'DBO.SYS_PARAMETERS_VU_PREPARE_MODES'), (6, '[dbo].[sys_parameters_vu_prepare_with space]'),
+             (7, 'sys_parameters_vu_prepare_sch.sys_parameters_vu_prepare_same'),
+             (8, 'sys_parameters_vu_prepare_same'), (9, 'dbo.sys_parameters_vu_prepare_no_such_object')) AS v(k, form)
+LEFT JOIN sys.parameters AS p ON p.object_id = OBJECT_ID(v.form)
+GROUP BY v.k, v.form
+ORDER BY v.k
+GO
+
+-- user rows are the same rows in sys.all_parameters
+SELECT
+    (SELECT COUNT(*) FROM sys.parameters AS p
+     WHERE OBJECT_NAME(p.object_id) LIKE 'sys_parameters_vu_prepare%') AS user_rows,
+    (SELECT COUNT(*) FROM sys.all_parameters AS a
+     WHERE OBJECT_NAME(a.object_id) LIKE 'sys_parameters_vu_prepare%') AS all_rows
+GO
+
+SELECT COUNT(*) AS rows_differing_from_all_parameters
+FROM (SELECT p.object_id, p.parameter_id, p.name, p.max_length, p.precision, p.scale,
+             p.is_output, p.is_readonly, p.is_cursor_ref
+      FROM sys.parameters AS p WHERE OBJECT_NAME(p.object_id) LIKE 'sys_parameters_vu_prepare%'
+      EXCEPT
+      SELECT a.object_id, a.parameter_id, a.name, a.max_length, a.precision, a.scale,
+             a.is_output, a.is_readonly, a.is_cursor_ref
+      FROM sys.all_parameters AS a WHERE OBJECT_NAME(a.object_id) LIKE 'sys_parameters_vu_prepare%') AS x
+GO
+
+-- system procedures are in sys.all_parameters but not in sys.parameters
+SELECT
+    (SELECT COUNT(*) FROM sys.parameters AS p
+     WHERE p.object_id IN (OBJECT_ID('sys.sp_sproc_columns'), OBJECT_ID('sys.sp_columns'), OBJECT_ID('sys.sp_tables'))) AS user_rows,
+    (SELECT COUNT(*) FROM sys.all_parameters AS a
+     WHERE a.object_id IN (OBJECT_ID('sys.sp_sproc_columns'), OBJECT_ID('sys.sp_columns'), OBJECT_ID('sys.sp_tables'))) AS all_rows
+GO
+
+-- joins, CTE, GROUP BY, CASE and a window function over the view
+WITH c AS (SELECT p.object_id, p.is_output FROM sys.parameters AS p)
+SELECT o.name, COUNT(*) AS n, SUM(CASE WHEN c.is_output = 1 THEN 1 ELSE 0 END) AS n_out
+FROM c INNER JOIN sys.objects AS o ON o.object_id = c.object_id
+WHERE o.name IN ('sys_parameters_vu_prepare_modes', 'sys_parameters_vu_prepare_scalar', 'sys_parameters_vu_prepare_tvf')
+GROUP BY o.name
+ORDER BY o.name
+GO
+
+SELECT p.name, ROW_NUMBER() OVER (ORDER BY p.parameter_id DESC) AS rn
+FROM sys.parameters AS p INNER JOIN sys.procedures AS pr ON pr.object_id = p.object_id
+WHERE pr.name = 'sys_parameters_vu_prepare_modes'
+ORDER BY rn
+GO
+
+-- another database sees only its own user objects
+USE tempdb
+GO
+
+SELECT COUNT(*) AS test_rows_in_tempdb
+FROM sys.parameters AS p
+WHERE OBJECT_NAME(p.object_id) LIKE 'sys_parameters_vu_prepare%'
+GO
+
+USE master
+GO
+
+-- a user sees parameters only of objects it has a permission on
+-- tsql user=sys_parameters_vu_prepare_login password=12345678
+SELECT OBJECT_NAME(p.object_id) AS obj, p.name
+FROM sys.parameters AS p
+WHERE OBJECT_NAME(p.object_id) LIKE 'sys_parameters_vu_prepare%'
+ORDER BY obj, p.parameter_id
+GO
+
+SELECT COUNT(*) AS visible_in_all_parameters
+FROM sys.all_parameters AS a
+WHERE OBJECT_NAME(a.object_id) LIKE 'sys_parameters_vu_prepare%'
+GO

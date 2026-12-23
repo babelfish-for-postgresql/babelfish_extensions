@@ -206,6 +206,7 @@ collation_tests_arabic
 collation_tests_greek
 collation_tests_mongolian
 collation_tests_polish
+babel_collation_latin1_general_versioned
 column_domain_usage
 constraint_column_usage
 dateadd_internal_df
@@ -653,3 +654,4 @@ xml_query-before-17_11-or-18_5
 forxml-before-17_11-or-18_5
 forxml-auto-before-17_11-or-18_5
 BABEL-login-db-long-identifiers
+babel_collation_latin1_general_bin_ks_ws

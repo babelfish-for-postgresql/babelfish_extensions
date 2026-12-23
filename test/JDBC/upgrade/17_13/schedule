@@ -213,7 +213,7 @@ dateadd_internal_df
 datediff_big
 datediff
 dateadd
-datename_tzoffset-before-18_8
+datename_tzoffset-before-18_9
 datepart
 datetime2fromparts-after-15-2
 fk_trigger_temp
@@ -261,6 +261,7 @@ openjson
 orderby
 object_id_index_conflict
 routines_definition
+routines_type_and_names-before-18_7
 rowcount
 schema_resolution_func
 schema_resolution_proc
@@ -277,6 +278,7 @@ sys_all_objects
 sys_all_objects-dep
 sys-all_parameters
 sys-all_parameters-dep
+sys-parameters
 sys-all_sql_modules
 sys-all_sql_modules-dep
 sys-all_views
@@ -697,3 +699,7 @@ set_dateformat
 sp_helpdb-upgrade
 sysdatabases-wrapper-deps
 sys-rand
+alter-table-alter-column-collate
+babel_collation_latin1_general_bin_ks_ws
+babel_collation_latin1_general_versioned
+fk_permissions

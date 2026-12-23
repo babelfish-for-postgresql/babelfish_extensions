@@ -26,6 +26,9 @@ public class JDBCCrossDialect {
     HashMap<String, Connection> tsqlConnectionMap = new HashMap<>();
     HashMap<String, Connection> psqlConnectionMap = new HashMap<>();
 
+    // The connection the test run shares across files, which must stay open
+    Connection sharedConnection;
+
     String newUser = null;
     String newPassword = null;
     String newDatabase = null;
@@ -34,6 +37,7 @@ public class JDBCCrossDialect {
     String newPort = null;
 
     JDBCCrossDialect (Connection connection) {
+        sharedConnection = connection;
 
         // Add already established connection to appropriate hash map
         if (JDBCDriver.equalsIgnoreCase("sqlserver"))
@@ -163,20 +167,15 @@ public class JDBCCrossDialect {
 
     void closeConnectionsUtil (HashMap<String, Connection> connectionMap, BufferedWriter bw, Logger logger) {
         boolean needSkipFirst = (majorVersion > 16) || (majorVersion == 16 && minorVersion >= 6) ? true : false;
-        Iterator<Map.Entry<String, Connection>> iterator = connectionMap.entrySet().iterator();
 
-        while (iterator.hasNext()) {
-            Map.Entry<String, Connection> entry = iterator.next();
-            Connection connection = entry.getValue();
-            if (!needSkipFirst) {
-                try {
-                    connection.close();
-                } catch (SQLException e) {
-                    handleSQLExceptionWithFile(e, bw, logger);
-                }
-            }
-            else {
-                needSkipFirst = false;
+        for (Connection connection : connectionMap.values()) {
+            if (needSkipFirst && connection == sharedConnection)
+                continue;
+
+            try {
+                connection.close();
+            } catch (SQLException e) {
+                handleSQLExceptionWithFile(e, bw, logger);
             }
         }
     }
@@ -192,18 +191,18 @@ public class JDBCCrossDialect {
         if (newPort == null)
             newPort = tsql_port;
 
-        if (tsqlConnectionMap.containsKey(newUser + newPassword + newDatabase + newPort)) {
-            Connection connection = tsqlConnectionMap.get(newUser + newPassword + newDatabase + newPort);
-            if (connection != null) {
-                try {
-                    connection.close();
-                } catch (SQLException e) {
-                    handleSQLExceptionWithFile(e, bw, logger);
-                }
-            }
+        // reset even when the key is missing (e.g. that login failed), so the
+        // terminate line's user and port do not leak into the next directive
+        String key = newUser + newPassword + newDatabase + newPort;
+        resetConnectionAttributes();
 
-            tsqlConnectionMap.remove(newUser + newPassword + newDatabase + newPort);
-            resetConnectionAttributes();
+        Connection connection = tsqlConnectionMap.remove(key);
+        if (connection != null) {
+            try {
+                connection.close();
+            } catch (SQLException e) {
+                handleSQLExceptionWithFile(e, bw, logger);
+            }
         }
     }
 
@@ -213,18 +212,18 @@ public class JDBCCrossDialect {
         if (newPort == null)
             newPort = psql_port;
 
-        if (psqlConnectionMap.containsKey(newUser + newPassword + newPhysicalDatabase + searchPath + newPort)) {
-            Connection connection = psqlConnectionMap.get(newUser + newPassword + newPhysicalDatabase + searchPath + newPort);
-            if (connection != null) {
-                try {
-                    connection.close();
-                } catch (SQLException e) {
-                    handleSQLExceptionWithFile(e, bw, logger);
-                }
-            }
+        // same key as getPsqlConnection; reset even when the key is missing,
+        // otherwise the psql port leaks into the next -- tsql connection
+        String key = newUser + newPassword + newPhysicalDatabase + searchPath + newPort;
+        resetConnectionAttributes();
 
-            psqlConnectionMap.remove(newUser + newPassword + newDatabase + newPort);
-            resetConnectionAttributes();
+        Connection connection = psqlConnectionMap.remove(key);
+        if (connection != null) {
+            try {
+                connection.close();
+            } catch (SQLException e) {
+                handleSQLExceptionWithFile(e, bw, logger);
+            }
         }
     }
 }

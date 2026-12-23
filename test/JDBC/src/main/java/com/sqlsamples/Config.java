@@ -10,13 +10,23 @@ import org.apache.logging.log4j.core.config.LoggerConfig;
 import org.apache.logging.log4j.core.layout.PatternLayout;
 
 import java.io.*;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Properties;
+import java.util.Set;
 
 import static java.util.Objects.isNull;
 
 public class Config {
     
+    // The settings of a concurrent run (ConcurrentRun). The environment and -D can set them
+    // even when a custom config file lacks them. Declared before properties, which
+    // readConfig fills.
+    static final List<String> CONCURRENT_KEYS = Arrays.asList("runConcurrently", "concurrentWorkers", "concurrentInputs",
+            "concurrentScheduleFile", "concurrentGroupsFile", "concurrentDdlLock", "concurrentPhaseTimeout", "concurrentPoison");
+    static String configFilePath;    // the config file read (passed on to child runner JVMs)
     static Properties properties = readConfig();
     static String inputFilesDirectoryPath = properties.getProperty("inputFilesPath");
     static boolean printLogsToConsole = Boolean.parseBoolean(properties.getProperty("printLogsToConsole"));
@@ -43,6 +53,33 @@ public class Config {
 
     static String connectionString = constructConnectionString();
 
+    // defaults for a config file that lacks the keys; a malformed number is reported
+    // when a concurrent run starts, so it does not fail a serial run
+    static boolean runConcurrently = Boolean.parseBoolean(properties.getProperty("runConcurrently"));
+    static int concurrentWorkers = intOrMinus1(properties.getProperty("concurrentWorkers", "4"));
+    static String concurrentInputs = properties.getProperty("concurrentInputs", "input");
+    static String concurrentScheduleFile = properties.getProperty("concurrentScheduleFile", "./concurrent_schedule");
+    static String concurrentGroupsFile = properties.getProperty("concurrentGroupsFile", "default");
+    static boolean concurrentDdlLock = Boolean.parseBoolean(properties.getProperty("concurrentDdlLock", "true"));
+    static int concurrentPhaseTimeout = intOrMinus1(properties.getProperty("concurrentPhaseTimeout", "240"));
+    static boolean concurrentPoison = Boolean.parseBoolean(properties.getProperty("concurrentPoison", "true"));
+
+    static int intOrMinus1(String v) {
+        try {
+            return Integer.parseInt(v.trim());
+        } catch (NumberFormatException e) {
+            return -1;
+        }
+    }
+
+    // a setting given outside config.txt: the environment variable, else the system
+    // property of the same name; null when neither is set or both are empty
+    static String setting(String name) {
+        String v = System.getenv(name);
+        if (v == null || v.isEmpty()) v = System.getProperty(name);
+        return (v == null || v.isEmpty()) ? null : v;
+    }
+
     // read configuration from text file "config.txt" and load it as properties
     static Properties readConfig() {
         Properties prop = new Properties();
@@ -55,20 +92,22 @@ public class Config {
             File file = new File(filePath);
             FileInputStream fis;
 
-            if (file.isFile()) {
-                fis = new FileInputStream(file);
-            } else {
+            if (!file.isFile()) {
                 // try alternate path
-                fis = new FileInputStream("src/main/resources/config.txt");
+                file = new File("src/main/resources/config.txt");
             }
+            fis = new FileInputStream(file);
+            configFilePath = file.getAbsolutePath();
 
             prop.load(fis);
 
             // override configuration if system environment variables are defined
             String env, property;
 
-            for(Map.Entry<Object, Object> entry : prop.entrySet()){
-                property = entry.getKey().toString();
+            Set<Object> keys = new HashSet<>(prop.keySet());
+            keys.addAll(CONCURRENT_KEYS);
+            for(Object key : keys){
+                property = key.toString();
                 env = System.getenv(property);
                 if (isNull(env)) {
                     env = System.getProperty(property);
@@ -77,6 +116,11 @@ public class Config {
                 if(!isNull(env)) {
                     prop.put(property, env);
                 }
+            }
+
+            // a trailing space would make e.g. 'concurrentInputs = input ' match nothing
+            for (String k : CONCURRENT_KEYS) {
+                if (prop.getProperty(k) != null) prop.put(k, prop.getProperty(k).trim());
             }
         } catch (IOException e) {
             e.printStackTrace();

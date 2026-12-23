@@ -17,7 +17,6 @@ extern void UninstallExtendedHooks(void);
 
 void pre_wrapper_pgstat_init_function_usage(const char *);
 pg_locale_t *collation_cache_entry_hook_function(Oid ,pg_locale_t *);
-extern bool output_update_transformation;
 extern bool output_into_insert_transformation;
 extern char *gen_func_arg_list(Oid objectId);
 extern char * gen_func_arg_list_from_params(List* parameters);
@@ -39,7 +38,8 @@ typedef struct PLtsql_cached_parse_result
 } PLtsql_cached_parse_result;
 
 extern PLtsql_cached_parse_result *pltsql_restore_antlr_parse_cache_result(HeapTuple proctup,
-																	bool *out_cache_enabled);
+																	bool *out_cache_enabled,
+																	bool *out_keep_row);
 extern bool is_antlr_parse_cache_enabled_for_routine(HeapTuple proctup, HeapTuple bbftup);
 extern void pltsql_fill_antlr_parse_cache_columns(PLtsql_function *function,
 												  Datum *new_record,
@@ -62,7 +62,6 @@ extern void check_bbf_default_positions_consistent(HeapTuple proctup,
 												   const List *default_positions,
 												   const List *argdefaults);
 
-extern char *update_delete_target_alias;
 extern bool sp_describe_first_result_set_inprogress;
 extern bool handle_bbf_view_binding_on_object_drop(const ObjectAddress *droppedObject, bool is_alter_view);
 extern bool check_view_binding_dependencies(Query *viewParse);

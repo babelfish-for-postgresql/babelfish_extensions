@@ -211,7 +211,7 @@ dateadd_internal_df
 datediff_big
 datediff
 dateadd
-datename_tzoffset-before-18_8
+datename_tzoffset-before-18_9
 datepart
 datetime2fromparts-after-15-2
 fk_trigger_temp
@@ -259,6 +259,7 @@ openjson
 orderby
 object_id_index_conflict
 routines_definition
+routines_type_and_names
 rowcount
 schema_resolution_func
 schema_resolution_proc
@@ -275,6 +276,7 @@ sys_all_objects
 sys_all_objects-dep
 sys-all_parameters
 sys-all_parameters-dep
+sys-parameters
 sys-all_sql_modules
 sys-all_sql_modules-dep
 sys-all_views
@@ -682,7 +684,10 @@ forxml-raw-elements
 forxml-raw-elements-1gb-limit
 forxml-path-elements
 xml_query
+xml_nodes_column_view
 forxml-auto
+forxml-namespaces-stored
+forxml-namespaces-upgrade-18_7
 BABEL-5264
 antlr_parse_cache_version
 babel_sqlvariant_coerce_type
@@ -694,3 +699,8 @@ set_dateformat
 sp_helpdb-upgrade
 sysdatabases-wrapper-deps
 sys-rand
+alter-table-alter-column-collate
+babel_collation_latin1_general_bin_ks_ws
+babel_collation_latin1_general_versioned
+default-constraint-upgrade-orphans
+fk_permissions

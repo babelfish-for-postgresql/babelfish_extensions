@@ -1,0 +1,117 @@
+-- sp_describe_first_result_set for callers that are not db_owner.
+-- The scratch view is created in the session's temporary schema, so the
+-- caller needs no permission on any schema. Column names and types are
+-- catalog data, so a table without SELECT is described as well.
+-- Described columns use int, smallint and bigint only: their type ids are
+-- fixed and they carry no collation, so the output does not depend on the
+-- server collation or on how the database was created or upgraded.
+-- tsql
+CREATE DATABASE dfrs_db;
+GO
+CREATE LOGIN dfrs_ro WITH PASSWORD = '12345678';
+CREATE LOGIN dfrs_ddl WITH PASSWORD = '12345678';
+CREATE LOGIN dfrs_own WITH PASSWORD = '12345678';
+GO
+USE dfrs_db;
+GO
+CREATE TABLE dbo.t1 (id int IDENTITY PRIMARY KEY, qty smallint NOT NULL, v bigint);
+CREATE TABLE dbo.t2 (secret int);
+GO
+CREATE USER dfrs_ro FOR LOGIN dfrs_ro;
+CREATE USER dfrs_ddl FOR LOGIN dfrs_ddl;
+CREATE USER dfrs_own FOR LOGIN dfrs_own;
+GO
+ALTER ROLE db_ddladmin ADD MEMBER dfrs_ddl;
+ALTER ROLE db_owner ADD MEMBER dfrs_own;
+GO
+GRANT SELECT ON dbo.t1 TO dfrs_ro, dfrs_ddl;
+GO
+
+-- tsql user=dfrs_ro password=12345678 database=dfrs_db
+SELECT USER_NAME(), IS_MEMBER('db_owner');
+GO
+EXEC sp_describe_first_result_set N'SELECT 1 AS test_value';
+GO
+EXEC sp_describe_first_result_set N'SELECT id, qty, v FROM dbo.t1';
+GO
+-- no SELECT on t2
+EXEC sp_describe_first_result_set N'SELECT secret FROM dbo.t2';
+GO
+-- repeat calls work
+EXEC sp_describe_first_result_set N'SELECT qty FROM dbo.t1';
+GO
+EXEC sp_describe_first_result_set N'SELECT qty FROM dbo.t1';
+GO
+-- inside a transaction
+BEGIN TRANSACTION;
+EXEC sp_describe_first_result_set N'SELECT id FROM dbo.t1';
+SELECT @@TRANCOUNT;
+COMMIT;
+GO
+-- an error inside a transaction leaves no scratch view behind
+BEGIN TRANSACTION;
+GO
+EXEC sp_describe_first_result_set N'SELECT x FROM dbo.no_such_table';
+GO
+SELECT @@TRANCOUNT;
+GO
+IF @@TRANCOUNT > 0 COMMIT;
+GO
+-- a #temp table of the caller
+CREATE TABLE #t (k int);
+GO
+EXEC sp_describe_first_result_set N'SELECT k FROM #t';
+GO
+DROP TABLE #t;
+GO
+-- FMTONLY uses the same procedure
+SET FMTONLY ON;
+GO
+SELECT id, qty FROM dbo.t1;
+GO
+SET FMTONLY OFF;
+GO
+-- repeat calls inside one transaction
+BEGIN TRANSACTION;
+EXEC sp_describe_first_result_set N'SELECT id FROM dbo.t1';
+EXEC sp_describe_first_result_set N'SELECT qty FROM dbo.t1';
+COMMIT;
+GO
+
+-- tsql user=dfrs_ddl password=12345678 database=dfrs_db
+EXEC sp_describe_first_result_set N'SELECT id, qty, v FROM dbo.t1';
+GO
+EXEC sp_describe_first_result_set N'SELECT secret FROM dbo.t2';
+GO
+EXEC sp_describe_first_result_set N'SELECT id FROM dbo.t1';
+GO
+
+-- tsql user=dfrs_own password=12345678 database=dfrs_db
+EXEC sp_describe_first_result_set N'SELECT id, qty, v FROM dbo.t1';
+GO
+EXEC sp_describe_first_result_set N'SELECT secret FROM dbo.t2';
+GO
+
+-- psql
+-- no scratch view in any schema, no stored view definition
+SELECT COUNT(*) FROM pg_catalog.pg_class WHERE relname LIKE 'sp_describe_first_result_set_view%';
+GO
+SELECT COUNT(*) FROM sys.babelfish_view_def WHERE object_name LIKE 'sp_describe_first_result_set_view%';
+GO
+-- Need to terminate active sessions before cleaning up the logins
+SELECT pg_terminate_backend(pid) FROM pg_stat_get_activity(NULL)
+WHERE sys.suser_name(usesysid) IN ('dfrs_ro', 'dfrs_ddl', 'dfrs_own') AND backend_type = 'client backend' AND usesysid IS NOT NULL;
+GO
+-- Wait to sync with another session
+SELECT pg_sleep(1);
+GO
+
+-- tsql
+USE master;
+GO
+DROP DATABASE dfrs_db;
+GO
+DROP LOGIN dfrs_ro;
+DROP LOGIN dfrs_ddl;
+DROP LOGIN dfrs_own;
+GO

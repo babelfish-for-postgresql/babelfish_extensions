@@ -206,6 +206,7 @@ collation_tests_arabic
 collation_tests_greek
 collation_tests_mongolian
 collation_tests_polish
+babel_collation_latin1_general_versioned
 column_domain_usage
 constraint_column_usage
 date_time_empty_input_tests
@@ -213,7 +214,7 @@ dateadd_internal_df
 datediff_big
 datediff
 dateadd
-datename_tzoffset-before-18_8
+datename_tzoffset-before-18_9
 datepart
 datetime2fromparts-after-15-2
 fk_trigger_temp
@@ -277,6 +278,7 @@ sys_all_objects
 sys_all_objects-dep
 sys-all_parameters
 sys-all_parameters-dep
+sys-parameters
 sys-all_sql_modules
 sys-all_sql_modules-dep
 sys-all_views
@@ -696,3 +698,5 @@ xml-methods-namespaces-before-18_6
 fk-cascade-trigger
 exec_tvf_named_args
 set_dateformat
+alter-table-alter-column-collate
+babel_collation_latin1_general_bin_ks_ws

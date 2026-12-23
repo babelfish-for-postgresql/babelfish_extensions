@@ -681,1320 +681,6 @@ $$
 LANGUAGE 'pltsql';
 GRANT EXECUTE on PROCEDURE sys.sp_stored_procedures TO PUBLIC;
 
--- CONVERT without a style follows SET DATEFORMAT (babelfishpg_tsql.dateformat)
--- Following function can be used to convert string literal to DATE, TIME and DATETIME2.
-CREATE OR REPLACE FUNCTION sys.babelfish_conv_string_to_datetime2(IN p_datatype TEXT,
-                                                                        IN p_datetimestring TEXT,
-                                                                        IN p_style NUMERIC DEFAULT 0)
-RETURNS TIMESTAMP WITHOUT TIME ZONE
-AS
-$BODY$
-DECLARE
-    v_day VARCHAR COLLATE "C";
-    v_year VARCHAR COLLATE "C";
-    v_month VARCHAR COLLATE "C";
-    v_style SMALLINT;
-    v_scale SMALLINT;
-    v_hours VARCHAR COLLATE "C";
-    v_hijridate DATE;
-    v_minutes VARCHAR COLLATE "C";
-    v_seconds VARCHAR COLLATE "C";
-    v_fseconds VARCHAR COLLATE "C";
-    v_sign VARCHAR COLLATE "C" = NULL::VARCHAR;
-    v_offhours VARCHAR COLLATE "C" = NULL::VARCHAR;
-    v_offminutes VARCHAR COLLATE "C" = NULL::VARCHAR;
-    v_datatype VARCHAR COLLATE "C";
-    v_timepart VARCHAR COLLATE "C";
-    v_leftpart VARCHAR COLLATE "C";
-    v_middlepart VARCHAR COLLATE "C";
-    v_rightpart VARCHAR COLLATE "C";
-    v_datestring VARCHAR COLLATE "C";
-    v_err_message VARCHAR COLLATE "C";
-    v_date_format VARCHAR COLLATE "C";
-    v_res_datatype VARCHAR COLLATE "C";
-    v_datetimestring VARCHAR COLLATE "C";
-    v_datatype_groups TEXT[];
-    v_regmatch_groups TEXT[];
-    v_lang_metadata_json JSONB;
-    v_compmonth_regexp VARCHAR COLLATE "C";
-    v_resdatetime TIMESTAMP(6) WITHOUT TIME ZONE;
-    v_language VARCHAR COLLATE "C";
-    CONVERSION_LANG CONSTANT VARCHAR COLLATE "C" := '';
-    DATE_FORMAT CONSTANT VARCHAR COLLATE "C" := '';
-    DAYMM_REGEXP CONSTANT VARCHAR COLLATE "C" := '(\d{1,2})';
-    FULLYEAR_REGEXP CONSTANT VARCHAR COLLATE "C" := '(\d{4})';
-    SHORTYEAR_REGEXP CONSTANT VARCHAR COLLATE "C" := '(\d{1,2})';
-    COMPYEAR_REGEXP CONSTANT VARCHAR COLLATE "C" := '(\d{1,2}|\d{4})';
-    AMPM_REGEXP CONSTANT VARCHAR COLLATE "C" := '(?:[AP]M)';
-    MASKSEP_REGEXP CONSTANT VARCHAR COLLATE "C" := '(?:\.|-|/)';
-    TIMEUNIT_REGEXP CONSTANT VARCHAR COLLATE "C" := '\s*\d{1,2}\s*';
-    FRACTSECS_REGEXP CONSTANT VARCHAR COLLATE "C" := '\s*\d{1,9}\s*';
-    DATATYPE_REGEXP CONSTANT VARCHAR COLLATE "C" := '^(DATE|TIME|DATETIME2|DATETIMEOFFSET)\s*(?:\()?\s*((?:-)?\d+)?\s*(?:\))?$';
-    TIME_OFFSET_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('\s*((\-|\+)\s*(', TIMEUNIT_REGEXP, ')\s*\:\s*(', TIMEUNIT_REGEXP, ')|Z)\s*');
-    HHMMSSFSOFF_PART_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('(', TIMEUNIT_REGEXP, AMPM_REGEXP, '|',
-                                                    TIMEUNIT_REGEXP, '\:', TIMEUNIT_REGEXP, AMPM_REGEXP, '?|',
-                                                    TIMEUNIT_REGEXP, '\:', TIMEUNIT_REGEXP, '\:', TIMEUNIT_REGEXP, AMPM_REGEXP, '?|',
-                                                    TIMEUNIT_REGEXP, '\:', TIMEUNIT_REGEXP, '\:', TIMEUNIT_REGEXP, '(?:\.|\:)', FRACTSECS_REGEXP, AMPM_REGEXP, '?)(', TIME_OFFSET_REGEXP, ')?');
-    HHMMSSFSOFF_DOT_PART_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('(', TIMEUNIT_REGEXP, AMPM_REGEXP, '|',
-                                                        TIMEUNIT_REGEXP, '\:', TIMEUNIT_REGEXP, AMPM_REGEXP, '?|',
-                                                        TIMEUNIT_REGEXP, '\:', TIMEUNIT_REGEXP, '\:', TIMEUNIT_REGEXP, AMPM_REGEXP, '?|',
-                                                        TIMEUNIT_REGEXP, '\:', TIMEUNIT_REGEXP, '\:', TIMEUNIT_REGEXP, '(?:\.)', FRACTSECS_REGEXP, AMPM_REGEXP, '?)(', TIME_OFFSET_REGEXP, ')?');
-    HHMMSSFSOFF_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^(', HHMMSSFSOFF_PART_REGEXP, ')$');
-    DEFMASK1_0_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', '($comp_month$)\s*', DAYMM_REGEXP, '\s+', COMPYEAR_REGEXP, '\s*(\s+', '(', HHMMSSFSOFF_PART_REGEXP, ')', ')?$');
-    DEFMASK1_1_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', '($comp_month$)\s*', DAYMM_REGEXP, '\s+', COMPYEAR_REGEXP, '$');    
-    DEFMASK2_0_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', DAYMM_REGEXP, '\s*($comp_month$)\s*,?\s*', COMPYEAR_REGEXP, '\s*(\s+', '(', HHMMSSFSOFF_PART_REGEXP, ')', ')?$');
-    DEFMASK2_1_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', DAYMM_REGEXP, '\s*($comp_month$)\s*,?\s*', COMPYEAR_REGEXP, '$');
-    DEFMASK3_0_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', FULLYEAR_REGEXP, '\s*($comp_month$)\s*', DAYMM_REGEXP, '\s*(\s+', '(', HHMMSSFSOFF_PART_REGEXP, ')', ')?$');
-    DEFMASK3_1_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', FULLYEAR_REGEXP, '\s*($comp_month$)\s*', DAYMM_REGEXP, '$');
-    DEFMASK4_0_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', FULLYEAR_REGEXP, '\s+', DAYMM_REGEXP, '\s*($comp_month$)', '\s*(', HHMMSSFSOFF_PART_REGEXP, ')?$');
-    DEFMASK4_1_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', FULLYEAR_REGEXP, '\s+', DAYMM_REGEXP, '\s*($comp_month$)$');
-    DEFMASK5_0_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', DAYMM_REGEXP, '\s+', COMPYEAR_REGEXP, '\s*($comp_month$)', '\s*(', HHMMSSFSOFF_PART_REGEXP, ')?$');
-    DEFMASK5_1_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', DAYMM_REGEXP, '\s+', COMPYEAR_REGEXP, '\s*($comp_month$)$');
-    DEFMASK6_0_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', '($comp_month$)\s*', FULLYEAR_REGEXP, '\s+', DAYMM_REGEXP, '\s*(\s+', '(', HHMMSSFSOFF_PART_REGEXP, ')', ')?$');
-    DEFMASK6_1_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', '($comp_month$)\s*', FULLYEAR_REGEXP, '\s+', DAYMM_REGEXP, '$');
-    DEFMASK7_0_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', '($comp_month$)\s*', DAYMM_REGEXP, '\s*,\s*', COMPYEAR_REGEXP, '\s*(\s+', '(', HHMMSSFSOFF_PART_REGEXP, ')', ')?$');
-    DEFMASK7_1_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', '($comp_month$)\s*', DAYMM_REGEXP, '\s*,\s*', COMPYEAR_REGEXP, '$');
-    DEFMASK8_0_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', COMPYEAR_REGEXP, '\s*($comp_month$)', '\s*(', HHMMSSFSOFF_PART_REGEXP, ')?$');
-    DEFMASK8_1_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', COMPYEAR_REGEXP, '\s*($comp_month$)$');
-    DEFMASK8_2_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', SHORTYEAR_REGEXP, '\s*($comp_month$)$');
-    DEFMASK9_0_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', '($comp_month$)\s*,?\s*', COMPYEAR_REGEXP, '\s*(\s+', '(', HHMMSSFSOFF_PART_REGEXP, ')', ')?$');
-    DEFMASK9_1_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', '($comp_month$)\s*\,?\s*', COMPYEAR_REGEXP, '$');
-    DEFMASK9_2_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', '($comp_month$)\s*', SHORTYEAR_REGEXP, '$');
-    DEFMASK9_3_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', '($comp_month$)\s*\,?\s*', FULLYEAR_REGEXP, '$');
-    DEFMASK10_0_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', DAYMM_REGEXP, '\s*', MASKSEP_REGEXP, '\s*($comp_month$)\s*', MASKSEP_REGEXP, '\s*', COMPYEAR_REGEXP, '\s*(\s+', '(', HHMMSSFSOFF_PART_REGEXP, ')', ')?$');
-    DEFMASK10_1_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', DAYMM_REGEXP, '\s*', MASKSEP_REGEXP, '\s*($comp_month$)\s*', MASKSEP_REGEXP, '\s*', COMPYEAR_REGEXP, '$');
-    DEFMASK10_2_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', DAYMM_REGEXP, '\s*-\s*($comp_month$)\s*-\s*', COMPYEAR_REGEXP, '$');
-    DEFMASK10_3_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', DAYMM_REGEXP, '\s*\/\s*($comp_month$)\s*\/\s*', COMPYEAR_REGEXP, '$');
-    DEFMASK10_4_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', DAYMM_REGEXP, '\s*\.\s*($comp_month$)\s*\.\s*', COMPYEAR_REGEXP, '$');
-    DOT_SLASH_DASH_COMPYEAR1_0_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', DAYMM_REGEXP, '\s*', MASKSEP_REGEXP, '\s*', DAYMM_REGEXP, '\s*', MASKSEP_REGEXP, '\s*', COMPYEAR_REGEXP, '\s*(\s+', '(', HHMMSSFSOFF_PART_REGEXP, ')', ')?$');
-    DOT_SLASH_DASH_COMPYEAR1_1_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', DAYMM_REGEXP, '\s*', MASKSEP_REGEXP, '\s*', DAYMM_REGEXP, '\s*', MASKSEP_REGEXP, '\s*', COMPYEAR_REGEXP, '$');
-    DASH_COMPYEAR1_1_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', DAYMM_REGEXP, '\s*-\s*', DAYMM_REGEXP, '\s*-\s*', COMPYEAR_REGEXP, '$');
-    SLASH_COMPYEAR1_1_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', DAYMM_REGEXP, '\s*\/\s*', DAYMM_REGEXP, '\s*\/\s*', COMPYEAR_REGEXP, '$');
-    DOT_COMPYEAR1_1_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', DAYMM_REGEXP, '\s*\.\s*', DAYMM_REGEXP, '\s*\.\s*', COMPYEAR_REGEXP, '$');
-    DOT_SLASH_DASH_SHORTYEAR_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', DAYMM_REGEXP, '\s*', MASKSEP_REGEXP, '\s*', DAYMM_REGEXP, '\s*', MASKSEP_REGEXP, '\s*', SHORTYEAR_REGEXP, '$');
-    DOT_SLASH_DASH_FULLYEAR1_0_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', DAYMM_REGEXP, '\s*', MASKSEP_REGEXP, '\s*', DAYMM_REGEXP, '\s*', MASKSEP_REGEXP, '\s*', FULLYEAR_REGEXP, '\s*(\s+', '(', HHMMSSFSOFF_PART_REGEXP, ')', ')?$');
-    DOT_SLASH_DASH_FULLYEAR1_1_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', DAYMM_REGEXP, '\s*', MASKSEP_REGEXP, '\s*', DAYMM_REGEXP, '\s*', MASKSEP_REGEXP, '\s*', FULLYEAR_REGEXP, '$');
-    FULLYEAR_DOT_SLASH_DASH1_0_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', FULLYEAR_REGEXP, '\s*', MASKSEP_REGEXP, '\s*', DAYMM_REGEXP, '\s*', MASKSEP_REGEXP, '\s*', DAYMM_REGEXP, '\s*(\s+', '(', HHMMSSFSOFF_PART_REGEXP, ')', ')?$');
-    FULLYEAR_DOT_SLASH_DASH1_1_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', FULLYEAR_REGEXP, '\s*', MASKSEP_REGEXP, '\s*', DAYMM_REGEXP, '\s*', MASKSEP_REGEXP, '\s*', DAYMM_REGEXP, '$');
-    FULLYEAR_DASH1_1_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', FULLYEAR_REGEXP, '\s*-\s*', DAYMM_REGEXP, '\s*-\s*', DAYMM_REGEXP, '$');
-    FULLYEAR_SLASH1_1_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', FULLYEAR_REGEXP, '\s*\/\s*', DAYMM_REGEXP, '\s*\/\s*', DAYMM_REGEXP, '$');
-    FULLYEAR_DOT1_1_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', FULLYEAR_REGEXP, '\s*\.\s*', DAYMM_REGEXP, '\s*\.\s*', DAYMM_REGEXP, '$');
-    DOT_SLASH_DASH_FULLYEAR_DOT_SLASH_DASH1_0_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', DAYMM_REGEXP, '\s*', MASKSEP_REGEXP, '\s*', FULLYEAR_REGEXP, '\s*', MASKSEP_REGEXP, '\s*', DAYMM_REGEXP, '\s*(\s+', '(', HHMMSSFSOFF_PART_REGEXP, ')', ')?$');
-    DOT_SLASH_DASH_FULLYEAR_DOT_SLASH_DASH1_1_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', DAYMM_REGEXP, '\s*', MASKSEP_REGEXP, '\s*', FULLYEAR_REGEXP, '\s*', MASKSEP_REGEXP, '\s*', DAYMM_REGEXP, '$');
-    DASH_FULLYEAR_DASH1_1_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', DAYMM_REGEXP, '\s*-\s*', FULLYEAR_REGEXP, '\s*-\s*', DAYMM_REGEXP, '$');
-    SLASH_FULLYEAR_SLASH1_1_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', DAYMM_REGEXP, '\s*\/\s*', FULLYEAR_REGEXP, '\s*\/\s*', DAYMM_REGEXP, '$');
-    DOT_FULLYEAR_DOT1_1_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', DAYMM_REGEXP, '\s*\.\s*', FULLYEAR_REGEXP, '\s*\.\s*', DAYMM_REGEXP, '$');
-    FULLYEAR_DIGITMASK1_0_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', '\s*\d{4}', '(\s+(', HHMMSSFSOFF_PART_REGEXP, '))?$');
-    SHORT_DIGITMASK1_0_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', '\s*\d{6}', '(\s+(', HHMMSSFSOFF_PART_REGEXP, '))?$');
-    FULL_DIGITMASK1_0_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', '\s*\d{8}', '(\s+(', HHMMSSFSOFF_PART_REGEXP, '))?$');
-    W3C_XML_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', FULLYEAR_REGEXP, '-', DAYMM_REGEXP, '-', DAYMM_REGEXP, '(', '(\-|\+)', '(\d{2})', '\:', '(\d{2})', '|', 'Z', ')','$');                                                        
-    W3C_XML_Z_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', FULLYEAR_REGEXP, '-', DAYMM_REGEXP, '-', DAYMM_REGEXP, 'Z','$');
-    ISO_8601_DATETIMEOFFSET_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', FULLYEAR_REGEXP, '-', DAYMM_REGEXP, '-', DAYMM_REGEXP, 'T', '\d{2}', '\:', '\d{1,2}', '\:', '\d{1,2}', '(?:\.', '\d{1,9}', ')?', '((\-|\+)', '\d{2}', '\:', '\d{2}','|Z)?$');
-BEGIN
-    v_datatype := pg_catalog.btrim(p_datatype);
-    v_datetimestring := pg_catalog.upper(pg_catalog.btrim(p_datetimestring));
-    v_style := floor(p_style)::SMALLINT;
-
-    v_datatype_groups := regexp_matches(v_datatype, DATATYPE_REGEXP, 'gi');
-
-    v_res_datatype := pg_catalog.upper(v_datatype_groups[1]);
-    v_scale := v_datatype_groups[2]::SMALLINT;
-
-    IF (v_res_datatype IS NULL) THEN
-        RAISE datatype_mismatch;
-    ELSIF (v_res_datatype = 'DATE' AND v_scale IS NOT NULL)
-    THEN
-        RAISE invalid_indicator_parameter_value;
-    ELSIF (coalesce(v_scale, 0) NOT BETWEEN 0 AND 7)
-    THEN
-        RAISE interval_field_overflow;
-    ELSIF (v_scale IS NULL) THEN
-        -- currently datetime2, datetimeoffset and time only support factional seconds
-        -- upto 6 digits hence set v_scale to 6 to get consistent behaviour in datetime2(7) and datetime2
-        v_scale := 6;
-    END IF;
-
-    IF (scale(p_style) > 0) THEN
-        RAISE most_specific_type_mismatch;
-    ELSIF (NOT ((v_style BETWEEN 0 AND 14) OR
-             (v_style BETWEEN 20 AND 25) OR
-             (v_style BETWEEN 100 AND 114) OR
-             (v_style IN (120, 121, 126, 127, 130, 131))))
-    THEN
-        RAISE invalid_parameter_value;
-    END IF;
-
-    -- For W3C_XML_REGEXP, there is no need of maintaining v_timepart and v_datestring
-    IF (v_datetimestring ~* W3C_XML_REGEXP)
-    THEN
-        v_timepart := NULL;
-        v_datestring := NULL;
-    ELSE
-        v_timepart := pg_catalog.btrim(substring(v_datetimestring, PG_CATALOG.concat('(', HHMMSSFSOFF_PART_REGEXP, ')')));
-        v_datestring := pg_catalog.btrim(regexp_replace(v_datetimestring, PG_CATALOG.concat('T?', '(', HHMMSSFSOFF_PART_REGEXP, ')'), '', 'gi'));
-    END IF;
-
-    v_language := CASE
-                    WHEN (v_style IN (130, 131)) THEN 'HIJRI'
-                    ELSE CONVERSION_LANG
-                  END;
-
-    BEGIN
-        v_lang_metadata_json := sys.babelfish_get_lang_metadata_json(v_language);
-    EXCEPTION
-        WHEN OTHERS THEN
-        RAISE invalid_escape_sequence;
-    END;
-
-    v_date_format := coalesce(nullif(DATE_FORMAT, ''), pg_catalog.upper(pg_catalog.current_setting('babelfishpg_tsql.dateformat', true)), v_lang_metadata_json ->> 'date_format');
-
-    v_compmonth_regexp := array_to_string(array_cat(ARRAY(SELECT jsonb_array_elements_text(v_lang_metadata_json -> 'months_shortnames')),
-                                                    ARRAY(SELECT jsonb_array_elements_text(v_lang_metadata_json -> 'months_names'))), '|');
-
-    -- If datetime string has some part as 'AMZ' or 'PMZ' then its invalid datetime format
-    IF (v_datetimestring ~* pg_catalog.concat(AMPM_REGEXP, 'Z'))
-    THEN
-        RAISE invalid_datetime_format;
-    END IF;
-
-    IF (v_datetimestring ~* pg_catalog.replace(DEFMASK1_0_REGEXP, '$comp_month$', v_compmonth_regexp) OR
-        v_datetimestring ~* pg_catalog.replace(DEFMASK2_0_REGEXP, '$comp_month$', v_compmonth_regexp) OR
-        v_datetimestring ~* pg_catalog.replace(DEFMASK3_0_REGEXP, '$comp_month$', v_compmonth_regexp) OR
-        v_datetimestring ~* pg_catalog.replace(DEFMASK4_0_REGEXP, '$comp_month$', v_compmonth_regexp) OR
-        v_datetimestring ~* pg_catalog.replace(DEFMASK5_0_REGEXP, '$comp_month$', v_compmonth_regexp) OR
-        v_datetimestring ~* pg_catalog.replace(DEFMASK6_0_REGEXP, '$comp_month$', v_compmonth_regexp) OR
-        v_datetimestring ~* pg_catalog.replace(DEFMASK7_0_REGEXP, '$comp_month$', v_compmonth_regexp) OR
-        v_datetimestring ~* pg_catalog.replace(DEFMASK8_0_REGEXP, '$comp_month$', v_compmonth_regexp) OR
-        v_datetimestring ~* pg_catalog.replace(DEFMASK9_0_REGEXP, '$comp_month$', v_compmonth_regexp) OR
-        v_datetimestring ~* pg_catalog.replace(DEFMASK10_0_REGEXP, '$comp_month$', v_compmonth_regexp))
-    THEN
-        IF (v_datestring ~* pg_catalog.replace(DEFMASK1_1_REGEXP, '$comp_month$', v_compmonth_regexp))
-        THEN
-            v_regmatch_groups := regexp_matches(v_datestring, pg_catalog.replace(DEFMASK1_1_REGEXP, '$comp_month$', v_compmonth_regexp), 'gi');
-            v_day := v_regmatch_groups[2];
-            v_month := sys.babelfish_get_monthnum_by_name(v_regmatch_groups[1], v_lang_metadata_json);
-            v_year := sys.babelfish_get_full_year(v_regmatch_groups[3]);
-
-        ELSIF (v_datestring ~* pg_catalog.replace(DEFMASK2_1_REGEXP, '$comp_month$', v_compmonth_regexp))
-        THEN
-            v_regmatch_groups := regexp_matches(v_datestring, pg_catalog.replace(DEFMASK2_1_REGEXP, '$comp_month$', v_compmonth_regexp), 'gi');
-            v_day := v_regmatch_groups[1];
-            v_month := sys.babelfish_get_monthnum_by_name(v_regmatch_groups[2], v_lang_metadata_json);
-            v_year := sys.babelfish_get_full_year(v_regmatch_groups[3]);
-
-        ELSIF (v_datestring ~* pg_catalog.replace(DEFMASK3_1_REGEXP, '$comp_month$', v_compmonth_regexp))
-        THEN
-            v_regmatch_groups := regexp_matches(v_datestring, pg_catalog.replace(DEFMASK3_1_REGEXP, '$comp_month$', v_compmonth_regexp), 'gi');
-            v_day := v_regmatch_groups[3];
-            v_month := sys.babelfish_get_monthnum_by_name(v_regmatch_groups[2], v_lang_metadata_json);
-            v_year := v_regmatch_groups[1];
-
-        ELSIF (v_datestring ~* pg_catalog.replace(DEFMASK4_1_REGEXP, '$comp_month$', v_compmonth_regexp))
-        THEN
-            v_regmatch_groups := regexp_matches(v_datestring, pg_catalog.replace(DEFMASK4_1_REGEXP, '$comp_month$', v_compmonth_regexp), 'gi');
-            v_day := v_regmatch_groups[2];
-            v_month := sys.babelfish_get_monthnum_by_name(v_regmatch_groups[3], v_lang_metadata_json);
-            v_year := v_regmatch_groups[1];
-
-        ELSIF (v_datestring ~* pg_catalog.replace(DEFMASK5_1_REGEXP, '$comp_month$', v_compmonth_regexp))
-        THEN
-            v_regmatch_groups := regexp_matches(v_datestring, pg_catalog.replace(DEFMASK5_1_REGEXP, '$comp_month$', v_compmonth_regexp), 'gi');
-            v_day := v_regmatch_groups[1];
-            v_month := sys.babelfish_get_monthnum_by_name(v_regmatch_groups[3], v_lang_metadata_json);
-            v_year := sys.babelfish_get_full_year(v_regmatch_groups[2]);
-
-        ELSIF (v_datestring ~* pg_catalog.replace(DEFMASK6_1_REGEXP, '$comp_month$', v_compmonth_regexp))
-        THEN
-            v_regmatch_groups := regexp_matches(v_datestring, pg_catalog.replace(DEFMASK6_1_REGEXP, '$comp_month$', v_compmonth_regexp), 'gi');
-            v_day := v_regmatch_groups[3];
-            v_month := sys.babelfish_get_monthnum_by_name(v_regmatch_groups[1], v_lang_metadata_json);
-            v_year := v_regmatch_groups[2];
-
-        ELSIF (v_datestring ~* pg_catalog.replace(DEFMASK7_1_REGEXP, '$comp_month$', v_compmonth_regexp))
-        THEN
-            v_regmatch_groups := regexp_matches(v_datestring, pg_catalog.replace(DEFMASK7_1_REGEXP, '$comp_month$', v_compmonth_regexp), 'gi');
-            v_day := v_regmatch_groups[2];
-            v_month := sys.babelfish_get_monthnum_by_name(v_regmatch_groups[1], v_lang_metadata_json);
-            v_year := sys.babelfish_get_full_year(v_regmatch_groups[3]);
-
-        ELSIF (v_datestring ~* pg_catalog.replace(DEFMASK8_1_REGEXP, '$comp_month$', v_compmonth_regexp))
-        THEN
-            IF (v_datetimestring ~* pg_catalog.replace(DEFMASK8_2_REGEXP, '$comp_month$', v_compmonth_regexp))
-            THEN
-                RAISE invalid_datetime_format;      
-            END IF;
-
-            v_regmatch_groups := regexp_matches(v_datestring, pg_catalog.replace(DEFMASK8_1_REGEXP, '$comp_month$', v_compmonth_regexp), 'gi');
-            v_day := '01';
-            v_month := sys.babelfish_get_monthnum_by_name(v_regmatch_groups[2], v_lang_metadata_json);
-            v_year := sys.babelfish_get_full_year(v_regmatch_groups[1]);
-
-        ELSIF (v_datestring ~* pg_catalog.replace(DEFMASK9_1_REGEXP, '$comp_month$', v_compmonth_regexp))
-        THEN
-            IF (v_datetimestring ~* pg_catalog.replace(DEFMASK9_2_REGEXP, '$comp_month$', v_compmonth_regexp) OR
-                    (v_datestring !~* pg_catalog.replace(DEFMASK9_2_REGEXP, '$comp_month$', v_compmonth_regexp) AND
-                     v_datestring !~* pg_catalog.replace(DEFMASK9_3_REGEXP, '$comp_month$', v_compmonth_regexp)))
-            THEN
-                RAISE invalid_datetime_format;
-            END IF;
-
-            v_regmatch_groups := regexp_matches(v_datestring, pg_catalog.replace(DEFMASK9_1_REGEXP, '$comp_month$', v_compmonth_regexp), 'gi');
-            v_day := '01';
-            v_month := sys.babelfish_get_monthnum_by_name(v_regmatch_groups[1], v_lang_metadata_json);
-            v_year := sys.babelfish_get_full_year(v_regmatch_groups[2]);
-        ELSE
-            IF ((v_datestring !~* pg_catalog.replace(DEFMASK10_2_REGEXP, '$comp_month$', v_compmonth_regexp)) AND
-                (v_datestring !~* pg_catalog.replace(DEFMASK10_3_REGEXP, '$comp_month$', v_compmonth_regexp)) AND
-                (v_datestring !~* pg_catalog.replace(DEFMASK10_4_REGEXP, '$comp_month$', v_compmonth_regexp)))
-            THEN
-                RAISE invalid_datetime_format;
-            END IF;
-
-            v_regmatch_groups := regexp_matches(v_datestring, pg_catalog.replace(DEFMASK10_1_REGEXP, '$comp_month$', v_compmonth_regexp), 'gi');
-            v_day := v_regmatch_groups[1];
-            v_month := sys.babelfish_get_monthnum_by_name(v_regmatch_groups[2], v_lang_metadata_json);
-            v_year := sys.babelfish_get_full_year(v_regmatch_groups[3]);
-        END IF;
-    ELSIF (v_datetimestring ~* DOT_SLASH_DASH_COMPYEAR1_0_REGEXP)
-    THEN
-        IF ((v_datestring !~* DASH_COMPYEAR1_1_REGEXP) AND
-            (v_datestring !~* SLASH_COMPYEAR1_1_REGEXP) AND
-            (v_datestring !~* DOT_COMPYEAR1_1_REGEXP))
-        THEN
-            RAISE invalid_datetime_format;
-        END IF;
-
-        IF (v_style IN (6, 7, 8, 9, 12, 13, 14, 24, 100, 106, 107, 108, 109, 112, 113, 114, 130))
-        THEN
-            RAISE invalid_regular_expression;
-        END IF;
-
-        v_regmatch_groups := regexp_matches(v_datestring, DOT_SLASH_DASH_COMPYEAR1_1_REGEXP, 'gi');
-        v_leftpart := v_regmatch_groups[1];
-        v_middlepart := v_regmatch_groups[2];
-        v_rightpart := v_regmatch_groups[3];
-
-        IF (v_datestring ~* DOT_SLASH_DASH_SHORTYEAR_REGEXP)
-        THEN
-            IF ((v_style IN (1, 10, 22)) OR
-                ((v_style IS NULL OR v_style = 0) AND v_date_format = 'MDY'))
-            THEN
-                v_day := v_middlepart;
-                v_month := v_leftpart;
-                v_year := sys.babelfish_get_full_year(v_rightpart);
-
-            ELSIF ((v_style IN (2, 11)) OR
-                   ((v_style IS NULL OR v_style = 0) AND v_date_format = 'YMD'))
-            THEN
-                v_day := v_rightpart;
-                v_month := v_middlepart;
-                v_year := sys.babelfish_get_full_year(v_leftpart);
-
-            ELSIF ((v_style IN (3, 4, 5)) OR
-                   ((v_style IS NULL OR v_style = 0) AND v_date_format = 'DMY'))
-            THEN
-                v_day := v_leftpart;
-                v_month := v_middlepart;
-                v_year := sys.babelfish_get_full_year(v_rightpart);
-
-            ELSIF ((v_style IS NULL OR v_style = 0) AND v_date_format = 'DYM')
-            THEN
-                v_day = v_leftpart;
-                v_month = v_rightpart;
-                v_year = sys.babelfish_get_full_year(v_middlepart);
-
-            ELSIF ((v_style IS NULL OR v_style = 0) AND v_date_format = 'MYD')
-            THEN
-                v_day := v_rightpart;
-                v_month := v_leftpart;
-                v_year = sys.babelfish_get_full_year(v_middlepart);
-
-            ELSIF ((v_style IS NULL OR v_style = 0) AND v_date_format = 'YDM')
-            THEN
-                    RAISE character_not_in_repertoire;
-            ELSE
-                RAISE invalid_datetime_format;
-            END IF;
-        ELSIF (v_datestring ~* DOT_SLASH_DASH_FULLYEAR1_1_REGEXP)
-        THEN
-            v_year := v_rightpart;
-            IF ((v_style IN (103, 104, 105, 131)) OR
-                ((v_style IS NULL OR v_style = 0) AND v_date_format = 'DMY'))
-            THEN
-                v_day := v_leftpart;
-                v_month := v_middlepart;
-
-            ELSIF ((v_style IN (101, 110)) OR
-                    ((v_style IS NULL OR v_style = 0) AND v_date_format IN ('MDY', 'YMD')))
-            THEN
-                v_day := v_middlepart;
-                v_month := v_leftpart;
-            ELSE
-                RAISE invalid_datetime_format;
-            END IF;
-        END IF;
-    ELSIF (v_datetimestring ~* FULLYEAR_DOT_SLASH_DASH1_0_REGEXP)
-    THEN
-        IF ((v_datestring !~* FULLYEAR_DASH1_1_REGEXP) AND
-            (v_datestring !~* FULLYEAR_SLASH1_1_REGEXP) AND
-            (v_datestring !~* FULLYEAR_DOT1_1_REGEXP))
-        THEN
-            RAISE invalid_datetime_format;
-        END IF;
-
-        IF (v_style IN (6, 7, 8, 9, 12, 13, 14, 24, 100, 106, 107, 108, 109, 112, 113, 114, 130))
-        THEN
-            RAISE invalid_regular_expression;
-        ELSIF (v_style IN (1, 2, 3, 4, 5, 10, 11, 22, 101, 103, 104, 105, 110, 131)) THEN
-            RAISE invalid_datetime_format;
-        END IF;
-
-        v_regmatch_groups := regexp_matches(v_datestring, FULLYEAR_DOT_SLASH_DASH1_1_REGEXP, 'gi');
-        -- DATEFORMAT 'YDM' is not supported hence only applicable dateformat can be used here is YMD
-        v_year := v_regmatch_groups[1];
-        v_day := v_regmatch_groups[3];
-        v_month := v_regmatch_groups[2];
-    ELSIF (v_datetimestring ~* DOT_SLASH_DASH_FULLYEAR_DOT_SLASH_DASH1_0_REGEXP)
-    THEN
-        IF ((v_datestring !~* DASH_FULLYEAR_DASH1_1_REGEXP) AND
-            (v_datestring !~* SLASH_FULLYEAR_SLASH1_1_REGEXP) AND
-            (v_datestring !~* DOT_FULLYEAR_DOT1_1_REGEXP))
-        THEN
-            RAISE invalid_datetime_format;
-        END IF;
-
-        IF (v_style IN (6, 7, 8, 9, 12, 13, 14, 24, 100, 106, 107, 108, 109, 112, 113, 114, 130))
-        THEN
-            RAISE invalid_regular_expression;
-        ELSIF (v_style IN (1, 2, 3, 4, 5, 10, 11, 20, 21, 22, 23, 25, 101, 102, 103, 104, 105, 110, 111, 120, 121, 126, 127, 131)) THEN
-            RAISE invalid_datetime_format;
-        END IF;
-
-        v_regmatch_groups := regexp_matches(v_datestring, DOT_SLASH_DASH_FULLYEAR_DOT_SLASH_DASH1_1_REGEXP, 'gi');
-        v_leftpart := v_regmatch_groups[1];
-        v_year := v_regmatch_groups[2];
-        v_rightpart := v_regmatch_groups[3];
-
-        IF ((v_style IS NULL OR v_style = 0) AND v_date_format = 'MYD')
-        THEN
-            v_day := v_rightpart;
-            v_month := v_leftpart;
-        ELSIF ((v_style IS NULL OR v_style = 0) AND v_date_format = 'DYM')
-        THEN
-            v_day := v_leftpart;
-            v_month := v_rightpart;
-        ELSE
-            RAISE invalid_datetime_format;
-        END IF;
-    ELSIF ((v_datetimestring ~* FULLYEAR_DIGITMASK1_0_REGEXP OR
-           v_datetimestring ~* SHORT_DIGITMASK1_0_REGEXP OR
-           v_datetimestring ~* FULL_DIGITMASK1_0_REGEXP))
-    THEN
-        IF (v_datestring ~* '^\d{4}$')
-        THEN
-            v_day := '01';
-            v_month := '01';
-            v_year := substr(v_datestring, 1, 4);
-
-        ELSIF (v_datestring ~* '^\d{6}$')
-        THEN
-            v_day := substr(v_datestring, 5, 2);
-            v_month := substr(v_datestring, 3, 2);
-            v_year := sys.babelfish_get_full_year(substr(v_datestring, 1, 2));
-
-        ELSIF (v_datestring ~* '^\d{8}$')
-        THEN
-            v_day := substr(v_datestring, 7, 2);
-            v_month := substr(v_datestring, 5, 2);
-            v_year := substr(v_datestring, 1, 4);
-        END IF;
-    ELSIF (v_datetimestring ~* HHMMSSFSOFF_REGEXP OR length(v_datetimestring) = 0)
-    THEN
-        v_day := '01';
-        v_month := '01';
-        v_year := '1900';
-    ELSIF (v_datetimestring ~* W3C_XML_REGEXP)
-    THEN
-        v_regmatch_groups := regexp_matches(v_datetimestring, W3C_XML_REGEXP, 'gi');
-        v_day := v_regmatch_groups[3];
-        v_month := v_regmatch_groups[2];
-        v_year := v_regmatch_groups[1];
-
-        IF (v_datetimestring !~* W3C_XML_Z_REGEXP)
-        THEN
-            v_sign := v_regmatch_groups[5];
-            v_offhours := v_regmatch_groups[6];
-            v_offminutes := v_regmatch_groups[7];
-            IF ((v_offhours::SMALLINT NOT BETWEEN 0 AND 14) OR
-                (v_offminutes::SMALLINT NOT BETWEEN 0 AND 59) OR
-                (v_offhours::SMALLINT = 14 AND v_offminutes::SMALLINT != 0))
-            THEN
-                RAISE invalid_datetime_format;
-            END IF;
-        ELSE
-            v_sign := '+';
-            v_offhours := '0';
-            v_offminutes := '0';
-        END IF;
-    ELSIF (v_datetimestring ~* ISO_8601_DATETIMEOFFSET_REGEXP)
-    THEN
-        v_regmatch_groups := regexp_matches(v_datetimestring, ISO_8601_DATETIMEOFFSET_REGEXP, 'gi');
-        
-        v_day := v_regmatch_groups[3];
-        v_month := v_regmatch_groups[2];
-        v_year := v_regmatch_groups[1];
-    ELSE
-        RAISE invalid_datetime_format;
-    END IF;
-
-    IF (v_style IN (130, 131))
-    THEN
-        -- validate date according to hijri date format
-        IF ((v_month::SMALLINT NOT BETWEEN 1 AND 12) OR
-            (v_day::SMALLINT NOT BETWEEN 1 AND 30) OR
-            ((MOD(v_month::SMALLINT, 2) = 0 AND v_month::SMALLINT != 12) AND v_day::SMALLINT = 30))
-        THEN
-            RAISE invalid_character_value_for_cast;
-        END IF;
-
-        -- for hijri leap year
-        IF (v_month::SMALLINT = 12)
-        THEN
-            -- check for a leap year
-            IF (MOD(v_year::SMALLINT, 30) IN (2, 5, 7, 10, 13, 16, 18, 21, 24, 26, 29))
-            THEN
-                IF (v_day::SMALLINT NOT BETWEEN 1 AND 30)
-                THEN
-                    RAISE invalid_character_value_for_cast;
-                END IF;
-            ELSE
-                IF (v_day::SMALLINT NOT BETWEEN 1 AND 29)
-                THEN
-                    RAISE invalid_character_value_for_cast;
-                END IF;
-            END IF;
-        END IF;
-
-        v_hijridate := sys.babelfish_conv_hijri_to_greg(v_day, v_month, v_year) - 1;
-        v_day = to_char(v_hijridate, 'DD');
-        v_month = to_char(v_hijridate, 'MM');
-        v_year = to_char(v_hijridate, 'YYYY');
-    END IF;
-
-    BEGIN
-        v_hours := coalesce(sys.babelfish_get_timeunit_from_string(v_timepart, 'HOURS'), '0');
-        v_minutes := coalesce(sys.babelfish_get_timeunit_from_string(v_timepart, 'MINUTES'), '0');
-        v_seconds := coalesce(sys.babelfish_get_timeunit_from_string(v_timepart, 'SECONDS'), '0');
-        v_fseconds := coalesce(sys.babelfish_get_timeunit_from_string(v_timepart, 'FRACTSECONDS'), '0');
-
-        -- v_offhours and v_offminutes will be already set for W3C_XML datetime string format
-        v_sign := coalesce(v_sign, sys.babelfish_get_timeunit_from_string(v_timepart, 'OFFSIGN'), '+');
-        v_offhours := coalesce(v_offhours, sys.babelfish_get_timeunit_from_string(v_timepart, 'OFFHOURS'), '0');
-        v_offminutes := coalesce(v_offminutes, sys.babelfish_get_timeunit_from_string(v_timepart, 'OFFMINUTES'), '0');
-    EXCEPTION
-        WHEN OTHERS THEN
-            RAISE invalid_character_value_for_cast;
-    END;
-
-    -- validate time and offset
-    IF ((v_hours::SMALLINT NOT BETWEEN 0 AND 23) OR
-        (v_minutes::SMALLINT NOT BETWEEN 0 AND 59) OR
-        (v_seconds::SMALLINT NOT BETWEEN 0 AND 59) OR
-        (v_offhours::SMALLINT NOT BETWEEN 0 AND 14) OR
-        (v_offminutes::SMALLINT NOT BETWEEN 0 AND 59) OR
-        (v_offhours::SMALLINT = 14 AND v_offminutes::SMALLINT != 0))
-    THEN
-        RAISE invalid_character_value_for_cast;
-    END IF;
-
-    -- validate date according to gregorian date format    
-    IF ((v_year::SMALLINT NOT BETWEEN 1 AND 9999) OR
-        (v_month::SMALLINT NOT BETWEEN 1 AND 12) OR
-        ((v_month::SMALLINT IN (1,3,5,7,8,10,12)) AND (v_day::SMALLINT NOT BETWEEN 1 AND 31)) OR
-        ((v_month::SMALLINT IN (4,6,9,11)) AND (v_day::SMALLINT NOT BETWEEN 1 AND 30)))
-    THEN
-        RAISE invalid_character_value_for_cast;
-    ELSIF (v_month::SMALLINT = 2)
-    THEN
-        -- check for a leap year
-        IF ((v_year::SMALLINT % 4 = 0) AND ((v_year::SMALLINT % 100 <> 0) or (v_year::SMALLINT % 400 = 0)))
-        THEN
-            IF (v_day::SMALLINT NOT BETWEEN 1 AND 29)
-            THEN
-                RAISE invalid_character_value_for_cast;
-            END IF;
-        ELSE
-            IF (v_day::SMALLINT NOT BETWEEN 1 AND 28)
-            THEN
-                RAISE invalid_character_value_for_cast;
-            END IF;
-        END IF;
-    END IF;
-    
-    IF (v_timepart !~* PG_CATALOG.concat('^(', HHMMSSFSOFF_DOT_PART_REGEXP, ')$') AND char_length(v_fseconds) > 3)
-    THEN
-        RAISE invalid_datetime_format;
-    END IF;
-
-    IF (v_timepart !~* PG_CATALOG.concat('^(', HHMMSSFSOFF_DOT_PART_REGEXP, ')$')) THEN
-        -- if before fractional seconds there is a ':'
-        v_fseconds := lpad(v_fseconds, 3, '0');
-    END IF;
-
-    IF (v_scale = 0) THEN
-        v_seconds := pg_catalog.concat_ws('.', v_seconds, v_fseconds);
-        v_seconds := round(v_seconds::NUMERIC, 0)::TEXT;
-    ELSE
-        v_fseconds := sys.babelfish_get_microsecs_from_fractsecs_v2(v_fseconds, v_scale);
-        
-        -- Following condition will handle overflow of fractsecs
-        IF (v_fseconds::INTEGER < 0) THEN
-            v_fseconds := PG_CATALOG.repeat('0', LEAST(v_scale, 6));
-            v_seconds := (v_seconds::INTEGER + 1)::TEXT;
-        END IF;
-
-        v_seconds := pg_catalog.concat_ws('.', v_seconds, v_fseconds);
-    END IF;
-
-    IF (v_res_datatype = 'DATE')
-    THEN
-        v_resdatetime := make_timestamp(v_year::SMALLINT, v_month::SMALLINT, v_day::SMALLINT,0,0,0);
-    ELSIF (v_res_datatype = 'TIME')
-    THEN
-        v_resdatetime := make_timestamp(9999, 12, 31, v_hours::SMALLINT, v_minutes::SMALLINT, v_seconds::NUMERIC);        
-    ELSE
-        v_resdatetime := make_timestamp(v_year::SMALLINT, v_month::SMALLINT, v_day::SMALLINT,
-                                            v_hours::SMALLINT, v_minutes::SMALLINT, v_seconds::NUMERIC);
-    END IF;
-
-    IF (v_resdatetime > make_timestamp(9999, 12, 31, 23, 59, 59.999999)) THEN
-        -- if rounding of fractional seconds caused the date and time to go out of range 
-        -- then max date and time that can be stored for p_datatype will be used
-        v_resdatetime := make_timestamp(9999, 12, 31, 23, 59, pg_catalog.concat_ws('.', '59', PG_CATALOG.repeat('9', LEAST(v_scale, 6)))::NUMERIC); 
-    END IF;
-
-    RETURN v_resdatetime;
-EXCEPTION
-    WHEN most_specific_type_mismatch THEN
-        RAISE USING MESSAGE := 'Argument data type numeric is invalid for argument 3 of conv_string_to_datetime2 function.',
-                    DETAIL := 'Use of incorrect "style" parameter value during conversion process.',
-                    HINT := 'Change "style" parameter to the proper value and try again.';
-
-    WHEN invalid_parameter_value THEN
-        RAISE USING MESSAGE := pg_catalog.format('The style %s is not supported for conversions from varchar to %s.', v_style, PG_CATALOG.lower(v_res_datatype)),
-                    DETAIL := 'Use of incorrect "style" parameter value during conversion process.',
-                    HINT := 'Change "style" parameter to the proper value and try again.';
-
-    WHEN invalid_regular_expression THEN
-        RAISE USING MESSAGE := pg_catalog.format('The input character string does not follow style %s, either change the input character string or use a different style.', v_style),
-                    DETAIL := 'Selected "style" param value isn''t valid for conversion of passed character string.',
-                    HINT := 'Either change the input character string or use a different style.';
-
-    WHEN datatype_mismatch THEN
-        RAISE USING MESSAGE := 'Data type should be one of these values: ''DATE'', ''TIME''/''TIME(n)'', ''DATETIME2''/''DATETIME2(n)'', ''DATETIMEOFFSET''/''DATETIMEOFFSET(n)''.',
-                    DETAIL := 'Use of incorrect "datatype" parameter value during conversion process.',
-                    HINT := 'Change "datatype" parameter to the proper value and try again.';
-
-    WHEN invalid_indicator_parameter_value THEN
-        RAISE USING MESSAGE := pg_catalog.format('CAST or CONVERT: invalid attributes specified for type ''%s''', v_res_datatype),
-                    DETAIL := 'Use of incorrect scale value, which is not corresponding to specified data type.',
-                    HINT := 'Change data type scale component or select different data type and try again.';
-
-    WHEN interval_field_overflow THEN
-        RAISE USING MESSAGE := pg_catalog.format('Specified scale %s is invalid.', v_scale),
-                    DETAIL := 'Use of incorrect data type scale value during conversion process.',
-                    HINT := 'Change scale component of data type parameter to be in range [0..7] and try again.';
-
-    WHEN invalid_datetime_format THEN
-        RAISE USING MESSAGE := 'Conversion failed when converting date and/or time from character string.',
-                    DETAIL := 'Incorrect using of pair of input parameters values during conversion process.',
-                    HINT := 'Check the input parameters values, correct them if needed, and try again.';
-
-    WHEN invalid_character_value_for_cast THEN
-        RAISE USING MESSAGE :=  pg_catalog.format('The conversion of a varchar data type to a %s data type resulted in an out-of-range value.', PG_CATALOG.lower(v_res_datatype)),
-                    DETAIL := 'Use of incorrect pair of input parameter values during conversion process.',
-                    HINT := 'Check input parameter values, correct them if needed, and try again.';
-
-    WHEN character_not_in_repertoire THEN
-        RAISE USING MESSAGE := 'This session''s YDM date format is not supported when converting from this character string format to date, time, datetime2 or datetimeoffset. Change the session''s date format or provide a style to the explicit conversion.',
-                    DETAIL := 'Use of incorrect DATE_FORMAT constant value regarding string format parameter during conversion process.',
-                    HINT := 'Change DATE_FORMAT constant to one of these values: MDY|DMY|DYM, recompile function and try again.';
-
-    WHEN invalid_escape_sequence THEN
-        RAISE USING MESSAGE := pg_catalog.format('Invalid CONVERSION_LANG constant value - ''%s''. Allowed values are: ''English'', ''Deutsch'', etc.',
-                                      CONVERSION_LANG),
-                    DETAIL := 'Compiled incorrect CONVERSION_LANG constant value in function''s body.',
-                    HINT := 'Correct CONVERSION_LANG constant value in function''s body, recompile it and try again.';
-END;
-$BODY$
-LANGUAGE plpgsql
-IMMUTABLE
-RETURNS NULL ON NULL INPUT;
-
--- Following function can be used to convert string literal to DATETIME and SMALLDATETIME
-CREATE OR REPLACE FUNCTION sys.babelfish_conv_string_to_datetime_v2(IN p_datatype TEXT,
-                                                                     IN p_datetimestring TEXT,
-                                                                     IN p_style NUMERIC DEFAULT 0)
-RETURNS TIMESTAMP WITHOUT TIME ZONE
-AS
-$BODY$
-DECLARE
-    v_day VARCHAR COLLATE "C";
-    v_year VARCHAR COLLATE "C";
-    v_month VARCHAR COLLATE "C";
-    v_style SMALLINT;
-    v_scale SMALLINT;
-    v_hours VARCHAR COLLATE "C";
-    v_hijridate DATE;
-    v_minutes VARCHAR COLLATE "C";
-    v_seconds VARCHAR COLLATE "C";
-    v_fseconds VARCHAR COLLATE "C";
-    v_datatype VARCHAR COLLATE "C";
-    v_timepart VARCHAR COLLATE "C";
-    v_leftpart VARCHAR COLLATE "C";
-    v_middlepart VARCHAR COLLATE "C";
-    v_rightpart VARCHAR COLLATE "C";
-    v_datestring VARCHAR COLLATE "C";
-    v_err_message VARCHAR COLLATE "C";
-    v_date_format VARCHAR COLLATE "C";
-    v_res_datatype VARCHAR COLLATE "C";
-    v_datetimestring VARCHAR COLLATE "C";
-    v_datatype_groups TEXT[];
-    v_regmatch_groups TEXT[];
-    v_lang_metadata_json JSONB;
-    v_compmonth_regexp VARCHAR COLLATE "C";
-    v_resdatetime TIMESTAMP(6) WITHOUT TIME ZONE;
-    v_language VARCHAR COLLATE "C";
-    CONVERSION_LANG CONSTANT VARCHAR COLLATE "C" := '';
-    DATE_FORMAT CONSTANT VARCHAR COLLATE "C" := '';
-    DAYMM_REGEXP CONSTANT VARCHAR COLLATE "C" := '(\d{1,2})';
-    FULLYEAR_REGEXP CONSTANT VARCHAR COLLATE "C" := '(\d{4})';
-    SHORTYEAR_REGEXP CONSTANT VARCHAR COLLATE "C" := '(\d{1,2})';
-    COMPYEAR_REGEXP CONSTANT VARCHAR COLLATE "C" := '(\d{1,2}|\d{4})';
-    AMPM_REGEXP CONSTANT VARCHAR COLLATE "C" := '(?:[AP]M)';
-    MASKSEP_REGEXP CONSTANT VARCHAR COLLATE "C" := '(?:\.|-|/)';
-    TIMEUNIT_REGEXP CONSTANT VARCHAR COLLATE "C" := '\s*\d{1,2}\s*';
-    FRACTSECS_REGEXP CONSTANT VARCHAR COLLATE "C" := '\s*\d{1,3}\s*';
-    DATATYPE_REGEXP CONSTANT VARCHAR COLLATE "C" := '^(DATETIME|SMALLDATETIME)\s*(?:\()?\s*((?:-)?\d+)?\s*(?:\))?$';
-    HHMMSSFS_PART_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat( TIMEUNIT_REGEXP, AMPM_REGEXP, '|',
-                                                    TIMEUNIT_REGEXP, '\:', TIMEUNIT_REGEXP, AMPM_REGEXP, '?|',
-                                                    TIMEUNIT_REGEXP, '\:', TIMEUNIT_REGEXP, '\.', FRACTSECS_REGEXP, AMPM_REGEXP, '?|',
-                                                    TIMEUNIT_REGEXP, '\:', TIMEUNIT_REGEXP, '\:', TIMEUNIT_REGEXP, AMPM_REGEXP, '?|',
-                                                    TIMEUNIT_REGEXP, '\:', TIMEUNIT_REGEXP, '\:', TIMEUNIT_REGEXP, '(?:\.|\:)', FRACTSECS_REGEXP, AMPM_REGEXP, '?');
-    HHMMSSFS_DOT_PART_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat( TIMEUNIT_REGEXP, AMPM_REGEXP, '|',
-                                                        TIMEUNIT_REGEXP, '\:', TIMEUNIT_REGEXP, AMPM_REGEXP, '?|',
-                                                        TIMEUNIT_REGEXP, '\:', TIMEUNIT_REGEXP, '\.', FRACTSECS_REGEXP, AMPM_REGEXP, '?|',
-                                                        TIMEUNIT_REGEXP, '\:', TIMEUNIT_REGEXP, '\:', TIMEUNIT_REGEXP, AMPM_REGEXP, '?|',
-                                                        TIMEUNIT_REGEXP, '\:', TIMEUNIT_REGEXP, '\:', TIMEUNIT_REGEXP, '(?:\.)', FRACTSECS_REGEXP, AMPM_REGEXP, '?');
-    HHMMSSFS_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^(', HHMMSSFS_PART_REGEXP, ')$');
-    DEFMASK1_0_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^(', '(', HHMMSSFS_PART_REGEXP, ')', '\s+)?\s*',
-                                                 MASKSEP_REGEXP, '?\s*($comp_month$)\s*,?\s*', DAYMM_REGEXP, '\s+', COMPYEAR_REGEXP,
-                                                 '\s*(\s+', '(', HHMMSSFS_PART_REGEXP, ')', ')?$');
-    DEFMASK1_1_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', MASKSEP_REGEXP, '?\s*($comp_month$)\s*,?\s*', DAYMM_REGEXP, '\s+', COMPYEAR_REGEXP, '$');
-    DEFMASK1_2_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', MASKSEP_REGEXP, '\s*($comp_month$)\s*,?\s*', DAYMM_REGEXP, '\s+', COMPYEAR_REGEXP, '$');
-    DEFMASK1_3_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', MASKSEP_REGEXP, '?\s*($comp_month$)\s*,\s*', DAYMM_REGEXP, '\s+', COMPYEAR_REGEXP, '$');
-    DEFMASK2_0_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^(', '(', HHMMSSFS_PART_REGEXP, ')', '\s+)?\s*',
-                                                 DAYMM_REGEXP, '\s*(?:,|', MASKSEP_REGEXP, ')', '?\s*($comp_month$)\s*,?\s*', COMPYEAR_REGEXP,
-                                                 '\s*(\s+', '(', HHMMSSFS_PART_REGEXP, ')', ')?$');
-    DEFMASK2_1_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', DAYMM_REGEXP, '\s*(?:,|', MASKSEP_REGEXP, ')', '?\s*($comp_month$)\s*,?\s*', COMPYEAR_REGEXP, '$');
-    DEFMASK2_2_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', DAYMM_REGEXP, '\s*(?:,|', MASKSEP_REGEXP, ')', '\s*($comp_month$)\s*,?\s*', COMPYEAR_REGEXP, '$');
-    DEFMASK3_0_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^(', '(', HHMMSSFS_PART_REGEXP, ')', '\s+)?\s*',
-                                                 FULLYEAR_REGEXP, '\s*', MASKSEP_REGEXP, '?\s*($comp_month$)\s*,?\s*', DAYMM_REGEXP,
-                                                 '\s*(\s+', '(', HHMMSSFS_PART_REGEXP, ')', ')?$');
-    DEFMASK3_1_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', FULLYEAR_REGEXP, '\s*', MASKSEP_REGEXP, '?\s*($comp_month$)\s*,?\s*', DAYMM_REGEXP, '$');
-    DEFMASK3_2_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', FULLYEAR_REGEXP, '\s*', MASKSEP_REGEXP, '\s*($comp_month$)\s*,?\s*', DAYMM_REGEXP, '$');
-    DEFMASK3_3_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', FULLYEAR_REGEXP, '\s*', MASKSEP_REGEXP, '?\s*($comp_month$)\s*,\s*', DAYMM_REGEXP, '$');
-    DEFMASK4_0_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^(', '(', HHMMSSFS_PART_REGEXP, ')', '\s+)?\s*',
-                                                 FULLYEAR_REGEXP, '\s+', DAYMM_REGEXP, '\s*', '\s*(?:,|', MASKSEP_REGEXP, ')', '?\s*($comp_month$)',
-                                                 '\s*(', HHMMSSFS_PART_REGEXP, ')?$');
-    DEFMASK4_1_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', FULLYEAR_REGEXP, '\s+', DAYMM_REGEXP, '\s*(?:,|', MASKSEP_REGEXP, ')', '?\s*($comp_month$)$');
-    DEFMASK4_2_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', FULLYEAR_REGEXP, '\s+', DAYMM_REGEXP, '\s*(?:,|', MASKSEP_REGEXP, ')', '\s*($comp_month$)$');
-    DEFMASK5_0_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^(', '(', HHMMSSFS_PART_REGEXP, ')', '\s+)?\s*',
-                                                 DAYMM_REGEXP, '(?:\s+|\s*,\s*)', COMPYEAR_REGEXP, '\s*', MASKSEP_REGEXP, '?\s*($comp_month$)',
-                                                 '\s*(', HHMMSSFS_PART_REGEXP, ')?$');
-    DEFMASK5_1_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', DAYMM_REGEXP, '(?:\s+|\s*,\s*)', COMPYEAR_REGEXP, '\s*', MASKSEP_REGEXP, '?\s*($comp_month$)$');
-    DEFMASK5_2_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', DAYMM_REGEXP, '(?:\s+|\s*,\s*)', COMPYEAR_REGEXP, '\s*', MASKSEP_REGEXP, '\s*($comp_month$)$');
-    DEFMASK5_3_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', DAYMM_REGEXP, '(?:\s*,\s*)', COMPYEAR_REGEXP, '\s*', MASKSEP_REGEXP, '?\s*($comp_month$)$');
-    DEFMASK6_0_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^(', HHMMSSFS_PART_REGEXP, ')?\s*',
-                                                 MASKSEP_REGEXP, '?\s*($comp_month$)\s*,?\s*', FULLYEAR_REGEXP, '\s+', DAYMM_REGEXP,
-                                                 '\s*(\s+', '(', HHMMSSFS_PART_REGEXP, ')', ')?$');
-    DEFMASK6_1_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', MASKSEP_REGEXP, '?\s*($comp_month$)\s*,?\s*', FULLYEAR_REGEXP, '\s+', DAYMM_REGEXP, '$');
-    DEFMASK6_2_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', MASKSEP_REGEXP, '\s*($comp_month$)\s*,?\s*', FULLYEAR_REGEXP, '\s+', DAYMM_REGEXP, '$');
-    DEFMASK6_3_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', MASKSEP_REGEXP, '?\s*($comp_month$)\s*,\s*', FULLYEAR_REGEXP, '\s+', DAYMM_REGEXP, '$');
-    DEFMASK7_0_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^(', HHMMSSFS_PART_REGEXP, ')?\s*',
-                                                 MASKSEP_REGEXP, '?\s*($comp_month$)\s*,?\s*', DAYMM_REGEXP, '\s*,\s*', COMPYEAR_REGEXP,
-                                                 '\s*(\s+', '(', HHMMSSFS_PART_REGEXP, ')', ')?$');
-    DEFMASK7_1_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', MASKSEP_REGEXP, '?\s*($comp_month$)\s*,?\s*', DAYMM_REGEXP, '\s*,\s*', COMPYEAR_REGEXP, '$');
-    DEFMASK7_2_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', MASKSEP_REGEXP, '\s*($comp_month$)\s*,?\s*', DAYMM_REGEXP, '\s*,\s*', COMPYEAR_REGEXP, '$');
-    DEFMASK7_3_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', MASKSEP_REGEXP, '?\s*($comp_month$)\s*,\s*', DAYMM_REGEXP, '\s*,\s*', COMPYEAR_REGEXP, '$');
-    DEFMASK8_0_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^(', '(', HHMMSSFS_PART_REGEXP, ')', '\s+)?\s*',
-                                                 FULLYEAR_REGEXP, '\s*', MASKSEP_REGEXP, '?\s*($comp_month$)',
-                                                 '\s*(', HHMMSSFS_PART_REGEXP, ')?$');
-    DEFMASK8_1_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', FULLYEAR_REGEXP, '\s*', MASKSEP_REGEXP, '?\s*($comp_month$)$');
-    DEFMASK8_2_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', FULLYEAR_REGEXP, '\s*', MASKSEP_REGEXP, '\s*($comp_month$)$');
-    DEFMASK9_0_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^(', HHMMSSFS_PART_REGEXP, ')?\s*',
-                                                 MASKSEP_REGEXP, '?\s*($comp_month$)\s*,?\s*', FULLYEAR_REGEXP,
-                                                 '\s*(\s+', '(', HHMMSSFS_PART_REGEXP, ')', ')?$');
-    DEFMASK9_1_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', MASKSEP_REGEXP, '?\s*($comp_month$)\s*,?\s*', FULLYEAR_REGEXP, '$');
-    DEFMASK9_2_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', MASKSEP_REGEXP, '\s*($comp_month$)\s*,?\s*', FULLYEAR_REGEXP, '$');
-    DEFMASK10_0_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^(', '(', HHMMSSFS_PART_REGEXP, ')', '\s+)?\s*',
-                                                  DAYMM_REGEXP, '\s*', MASKSEP_REGEXP, '\s*($comp_month$)\s*', MASKSEP_REGEXP, '\s*', COMPYEAR_REGEXP,
-                                                  '\s*(\s+', '(', HHMMSSFS_PART_REGEXP, ')', ')?$');
-    DEFMASK10_1_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', DAYMM_REGEXP, '\s*', MASKSEP_REGEXP, '\s*($comp_month$)\s*', MASKSEP_REGEXP, '\s*', COMPYEAR_REGEXP, '$');
-    DEFMASK10_2_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', DAYMM_REGEXP, '\s*-\s*($comp_month$)\s*-\s*', COMPYEAR_REGEXP, '$');
-    DEFMASK10_3_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', DAYMM_REGEXP, '\s*\/\s*($comp_month$)\s*\/\s*', COMPYEAR_REGEXP, '$');
-    DEFMASK10_4_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', DAYMM_REGEXP, '\s*\.\s*($comp_month$)\s*\.\s*', COMPYEAR_REGEXP, '$');
-    DOT_SLASH_DASH_COMPYEAR1_0_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^(', '(', HHMMSSFS_PART_REGEXP, ')', '\s+)?\s*',
-                                                                 DAYMM_REGEXP, '\s*(?:\.|/|-)\s*', DAYMM_REGEXP, '\s*(?:\.|/|-)\s*', COMPYEAR_REGEXP,
-                                                                 '\s*(\s+', '(', HHMMSSFS_PART_REGEXP, ')', ')?$');
-    DOT_SLASH_DASH_COMPYEAR1_1_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', DAYMM_REGEXP, '\s*', MASKSEP_REGEXP, '\s*', DAYMM_REGEXP, '\s*', MASKSEP_REGEXP, '\s*', COMPYEAR_REGEXP, '$');
-    DOT_SLASH_DASH_SHORTYEAR_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', DAYMM_REGEXP, '\s*', MASKSEP_REGEXP, '\s*', DAYMM_REGEXP, '\s*', MASKSEP_REGEXP, '\s*', SHORTYEAR_REGEXP, '$');
-    DOT_SLASH_DASH_FULLYEAR1_0_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^(', '(', HHMMSSFS_PART_REGEXP, ')', '\s+)?\s*',
-                                                                 DAYMM_REGEXP, '\s*(?:\.|/|-)\s*', DAYMM_REGEXP, '\s*(?:\.|/|-)\s*', FULLYEAR_REGEXP,
-                                                                 '\s*(\s+', '(', HHMMSSFS_PART_REGEXP, ')', ')?$');
-    DOT_SLASH_DASH_FULLYEAR1_1_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', DAYMM_REGEXP, '\s*', MASKSEP_REGEXP, '\s*', DAYMM_REGEXP, '\s*', MASKSEP_REGEXP, '\s*', FULLYEAR_REGEXP, '$');
-    
-    FULLYEAR_DOT_SLASH_DASH1_0_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^(', '(', HHMMSSFS_PART_REGEXP, ')', '\s+)?\s*',
-                                                                 FULLYEAR_REGEXP, '\s*', MASKSEP_REGEXP, '\s*', DAYMM_REGEXP, '\s*', MASKSEP_REGEXP, '\s*', DAYMM_REGEXP,
-                                                                 '\s*(\s+', '(', HHMMSSFS_PART_REGEXP, ')', ')?$');
-    FULLYEAR_DOT_SLASH_DASH1_1_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', FULLYEAR_REGEXP, '\s*', MASKSEP_REGEXP, '\s*', DAYMM_REGEXP, '\s*', MASKSEP_REGEXP, '\s*', DAYMM_REGEXP, '$');
-
-    DOT_SLASH_DASH_FULLYEAR_DOT_SLASH_DASH1_0_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^(', '(', HHMMSSFS_PART_REGEXP, ')', '\s+)?\s*',
-                                                                 DAYMM_REGEXP, '\s*', MASKSEP_REGEXP, '\s*', FULLYEAR_REGEXP, '\s*', MASKSEP_REGEXP, '\s*', DAYMM_REGEXP,
-                                                                 '\s*(\s+', '(', HHMMSSFS_PART_REGEXP, ')', ')?$');
-    DOT_SLASH_DASH_FULLYEAR_DOT_SLASH_DASH1_1_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', DAYMM_REGEXP, '\s*', MASKSEP_REGEXP, '\s*', FULLYEAR_REGEXP, '\s*', MASKSEP_REGEXP, '\s*', DAYMM_REGEXP, '$');
-  
-    FULLYEAR_DIGITMASK1_0_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^(', '(', HHMMSSFS_PART_REGEXP, ')', '\s+)?\s*\d{4}\s*(\s+', '(', HHMMSSFS_PART_REGEXP, ')', ')?$');
-    SHORT_DIGITMASK1_0_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^(', '(', HHMMSSFS_PART_REGEXP, ')', '\s+)?\s*\d{6}\s*(\s+', '(', HHMMSSFS_PART_REGEXP, ')', ')?$');
-    FULL_DIGITMASK1_0_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^(', '(', HHMMSSFS_PART_REGEXP, ')', '\s+)?\s*\d{8}\s*(\s+', '(', HHMMSSFS_PART_REGEXP, ')', ')?$');
-    ISO_8601_DATETIME_REGEXP CONSTANT VARCHAR COLLATE "C" := pg_catalog.concat('^', FULLYEAR_REGEXP, '-', '(\d{2})', '-', '(\d{2})', 'T', '\d{2}', '\:', '\d{2}', '\:', '\d{2}', '(?:\.', FRACTSECS_REGEXP, ')?','$');
-BEGIN
-    v_datatype := pg_catalog.btrim(p_datatype);
-    v_datetimestring := pg_catalog.upper(pg_catalog.btrim(p_datetimestring));
-    v_style := floor(p_style)::SMALLINT;
-
-    v_datatype_groups := regexp_matches(v_datatype, DATATYPE_REGEXP, 'gi');
-
-    v_res_datatype := pg_catalog.upper(v_datatype_groups[1]);
-    v_scale := v_datatype_groups[2]::SMALLINT;
-
-    IF (v_res_datatype IS NULL) THEN
-        RAISE datatype_mismatch;
-    ELSIF (v_scale IS NOT NULL)
-    THEN
-        RAISE invalid_indicator_parameter_value;
-    ELSIF (v_scale IS NULL) THEN
-        v_scale := 7;
-    END IF;
-
-    IF (scale(p_style) > 0) THEN
-        RAISE most_specific_type_mismatch;
-    END IF;
-
-    v_timepart := pg_catalog.btrim(substring(v_datetimestring, PG_CATALOG.concat('(', HHMMSSFS_PART_REGEXP, ')')));
-    v_datestring := pg_catalog.btrim(regexp_replace(v_datetimestring, PG_CATALOG.concat('T?', '(', HHMMSSFS_PART_REGEXP, ')'), '', 'gi'));
-
-    v_language := CASE
-                    WHEN (v_style IN (130, 131)) THEN 'HIJRI'
-                    ELSE CONVERSION_LANG
-                  END;
-
-    BEGIN
-        v_lang_metadata_json := sys.babelfish_get_lang_metadata_json(v_language);
-    EXCEPTION
-        WHEN OTHERS THEN
-        RAISE invalid_escape_sequence;
-    END;
-
-    v_date_format := coalesce(nullif(DATE_FORMAT, ''), pg_catalog.upper(pg_catalog.current_setting('babelfishpg_tsql.dateformat', true)), v_lang_metadata_json ->> 'date_format');
-
-    v_compmonth_regexp := array_to_string(array_cat(ARRAY(SELECT jsonb_array_elements_text(v_lang_metadata_json -> 'months_shortnames')),
-                                                    ARRAY(SELECT jsonb_array_elements_text(v_lang_metadata_json -> 'months_names'))), '|');
-
-    IF (v_datetimestring ~* pg_catalog.replace(DEFMASK1_0_REGEXP, '$comp_month$', v_compmonth_regexp) OR
-        v_datetimestring ~* pg_catalog.replace(DEFMASK2_0_REGEXP, '$comp_month$', v_compmonth_regexp) OR
-        v_datetimestring ~* pg_catalog.replace(DEFMASK3_0_REGEXP, '$comp_month$', v_compmonth_regexp) OR
-        v_datetimestring ~* pg_catalog.replace(DEFMASK4_0_REGEXP, '$comp_month$', v_compmonth_regexp) OR
-        v_datetimestring ~* pg_catalog.replace(DEFMASK5_0_REGEXP, '$comp_month$', v_compmonth_regexp) OR
-        v_datetimestring ~* pg_catalog.replace(DEFMASK6_0_REGEXP, '$comp_month$', v_compmonth_regexp) OR
-        v_datetimestring ~* pg_catalog.replace(DEFMASK7_0_REGEXP, '$comp_month$', v_compmonth_regexp) OR
-        v_datetimestring ~* pg_catalog.replace(DEFMASK8_0_REGEXP, '$comp_month$', v_compmonth_regexp) OR
-        v_datetimestring ~* pg_catalog.replace(DEFMASK9_0_REGEXP, '$comp_month$', v_compmonth_regexp) OR
-        v_datetimestring ~* pg_catalog.replace(DEFMASK10_0_REGEXP, '$comp_month$', v_compmonth_regexp))
-    THEN
-        IF (v_style = 127) THEN
-            RAISE invalid_datetime_format;
-        END IF;
-
-        IF (v_datestring ~* pg_catalog.replace(DEFMASK1_1_REGEXP, '$comp_month$', v_compmonth_regexp))
-        THEN
-            v_regmatch_groups := regexp_matches(v_datestring, pg_catalog.replace(DEFMASK1_1_REGEXP, '$comp_month$', v_compmonth_regexp), 'gi');
-            v_day := v_regmatch_groups[2];
-            v_month := sys.babelfish_get_monthnum_by_name(v_regmatch_groups[1], v_lang_metadata_json);
-            
-            -- For v_style 130 and 131, 1 or 2 digit year is out of range
-            IF (v_style IN (130, 131) AND v_regmatch_groups[3]::SMALLINT <= 99)
-            THEN
-                RAISE invalid_character_value_for_cast;
-            END IF;
-            v_year := sys.babelfish_get_full_year(v_regmatch_groups[3]);
-
-        ELSIF (v_datestring ~* pg_catalog.replace(DEFMASK2_1_REGEXP, '$comp_month$', v_compmonth_regexp))
-        THEN
-            v_regmatch_groups := regexp_matches(v_datestring, pg_catalog.replace(DEFMASK2_1_REGEXP, '$comp_month$', v_compmonth_regexp), 'gi');
-            v_day := v_regmatch_groups[1];
-            v_month := sys.babelfish_get_monthnum_by_name(v_regmatch_groups[2], v_lang_metadata_json);
-            
-            -- For v_style 130 and 131, 1 or 2 digit year is out of range
-            IF (v_style IN (130, 131) AND v_regmatch_groups[3]::SMALLINT <= 99)
-            THEN
-                RAISE invalid_character_value_for_cast;
-            END IF;
-            v_year := sys.babelfish_get_full_year(v_regmatch_groups[3]);
-
-        ELSIF (v_datestring ~* pg_catalog.replace(DEFMASK3_1_REGEXP, '$comp_month$', v_compmonth_regexp))
-        THEN
-            v_regmatch_groups := regexp_matches(v_datestring, pg_catalog.replace(DEFMASK3_1_REGEXP, '$comp_month$', v_compmonth_regexp), 'gi');
-            v_day := v_regmatch_groups[3];
-            v_month := sys.babelfish_get_monthnum_by_name(v_regmatch_groups[2], v_lang_metadata_json);
-            v_year := v_regmatch_groups[1];
-
-        ELSIF (v_datestring ~* pg_catalog.replace(DEFMASK4_1_REGEXP, '$comp_month$', v_compmonth_regexp))
-        THEN
-            v_regmatch_groups := regexp_matches(v_datestring, pg_catalog.replace(DEFMASK4_1_REGEXP, '$comp_month$', v_compmonth_regexp), 'gi');
-            v_day := v_regmatch_groups[2];
-            v_month := sys.babelfish_get_monthnum_by_name(v_regmatch_groups[3], v_lang_metadata_json);
-            v_year := v_regmatch_groups[1];
-
-        ELSIF (v_datestring ~* pg_catalog.replace(DEFMASK5_1_REGEXP, '$comp_month$', v_compmonth_regexp))
-        THEN
-            v_regmatch_groups := regexp_matches(v_datestring, pg_catalog.replace(DEFMASK5_1_REGEXP, '$comp_month$', v_compmonth_regexp), 'gi');
-            v_day := v_regmatch_groups[1];
-            v_month := sys.babelfish_get_monthnum_by_name(v_regmatch_groups[3], v_lang_metadata_json);
-
-            -- For v_style 130 and 131, 1 or 2 digit year is out of range
-            IF (v_style IN (130, 131) AND v_regmatch_groups[2]::SMALLINT <= 99)
-            THEN
-                RAISE invalid_character_value_for_cast;
-            END IF;
-            v_year := sys.babelfish_get_full_year(v_regmatch_groups[2]);
-
-        ELSIF (v_datestring ~* pg_catalog.replace(DEFMASK6_1_REGEXP, '$comp_month$', v_compmonth_regexp))
-        THEN
-            v_regmatch_groups := regexp_matches(v_datestring, pg_catalog.replace(DEFMASK6_1_REGEXP, '$comp_month$', v_compmonth_regexp), 'gi');
-            v_day := v_regmatch_groups[3];
-            v_month := sys.babelfish_get_monthnum_by_name(v_regmatch_groups[1], v_lang_metadata_json);
-            v_year := v_regmatch_groups[2];
-
-        ELSIF (v_datestring ~* pg_catalog.replace(DEFMASK7_1_REGEXP, '$comp_month$', v_compmonth_regexp))
-        THEN
-            v_regmatch_groups := regexp_matches(v_datestring, pg_catalog.replace(DEFMASK7_1_REGEXP, '$comp_month$', v_compmonth_regexp), 'gi');
-            v_day := v_regmatch_groups[2];
-            v_month := sys.babelfish_get_monthnum_by_name(v_regmatch_groups[1], v_lang_metadata_json);
-
-            -- For v_style 130 and 131, 1 or 2 digit year is out of range
-            IF (v_style IN (130, 131) AND v_regmatch_groups[3]::SMALLINT <= 99)
-            THEN
-                RAISE invalid_character_value_for_cast;
-            END IF;
-            v_year := sys.babelfish_get_full_year(v_regmatch_groups[3]);
-
-        ELSIF (v_datestring ~* pg_catalog.replace(DEFMASK8_1_REGEXP, '$comp_month$', v_compmonth_regexp))
-        THEN
-            v_regmatch_groups := regexp_matches(v_datestring, pg_catalog.replace(DEFMASK8_1_REGEXP, '$comp_month$', v_compmonth_regexp), 'gi');
-            v_day := '01';
-            v_month := sys.babelfish_get_monthnum_by_name(v_regmatch_groups[2], v_lang_metadata_json);
-            v_year := v_regmatch_groups[1];
-
-        ELSIF (v_datestring ~* pg_catalog.replace(DEFMASK9_1_REGEXP, '$comp_month$', v_compmonth_regexp))
-        THEN
-            v_regmatch_groups := regexp_matches(v_datestring, pg_catalog.replace(DEFMASK9_1_REGEXP, '$comp_month$', v_compmonth_regexp), 'gi');
-            v_day := '01';
-            v_month := sys.babelfish_get_monthnum_by_name(v_regmatch_groups[1], v_lang_metadata_json);
-            v_year := v_regmatch_groups[2];
-
-        ELSIF (v_datestring ~* pg_catalog.replace(DEFMASK10_1_REGEXP, '$comp_month$', v_compmonth_regexp))
-        THEN
-            v_regmatch_groups := regexp_matches(v_datestring, pg_catalog.replace(DEFMASK10_1_REGEXP, '$comp_month$', v_compmonth_regexp), 'gi');
-            v_day := v_regmatch_groups[1];
-            v_month := sys.babelfish_get_monthnum_by_name(v_regmatch_groups[2], v_lang_metadata_json);
-
-            -- For v_style 130 and 131, 1 or 2 digit year is out of range
-            IF (v_style IN (130, 131) AND v_regmatch_groups[3]::SMALLINT <= 99)
-            THEN
-                RAISE invalid_character_value_for_cast;
-            END IF;
-            v_year := sys.babelfish_get_full_year(v_regmatch_groups[3]);
-        ELSE
-            RAISE invalid_character_value_for_cast;
-        END IF;
-    ELSIF (v_datetimestring ~* DOT_SLASH_DASH_COMPYEAR1_0_REGEXP)
-    THEN
-        v_regmatch_groups := regexp_matches(v_datestring, DOT_SLASH_DASH_COMPYEAR1_1_REGEXP, 'gi');
-        v_leftpart := v_regmatch_groups[1];
-        v_middlepart := v_regmatch_groups[2];
-        v_rightpart := v_regmatch_groups[3];
-
-        IF (v_datestring ~* DOT_SLASH_DASH_SHORTYEAR_REGEXP)
-        THEN
-            IF (v_style NOT IN (0, 1, 2, 3, 4, 5, 10, 11))
-            THEN
-                RAISE invalid_datetime_format;
-            END IF;
-
-            IF ((v_style IN (1, 10)) OR
-                ((v_style IS NULL OR v_style = 0) AND v_date_format = 'MDY'))
-            THEN
-                v_day := v_middlepart;
-                v_month := v_leftpart;
-                v_year := sys.babelfish_get_full_year(v_rightpart);
-
-            ELSIF ((v_style IN (2, 11)) OR
-                   ((v_style IS NULL OR v_style = 0) AND v_date_format = 'YMD'))
-            THEN
-                v_day := v_rightpart;
-                v_month := v_middlepart;
-                v_year := sys.babelfish_get_full_year(v_leftpart);
-
-            ELSIF ((v_style IN (3, 4, 5)) OR
-                   ((v_style IS NULL OR v_style = 0) AND v_date_format = 'DMY'))
-            THEN
-                v_day := v_leftpart;
-                v_month := v_middlepart;
-                v_year := sys.babelfish_get_full_year(v_rightpart);
-
-            ELSIF ((v_style IS NULL OR v_style = 0) AND v_date_format = 'DYM')
-            THEN
-                v_day = v_leftpart;
-                v_month = v_rightpart;
-                v_year = sys.babelfish_get_full_year(v_middlepart);
-
-            ELSIF ((v_style IS NULL OR v_style = 0) AND v_date_format = 'MYD')
-            THEN
-                v_day := v_rightpart;
-                v_month := v_leftpart;
-                v_year = sys.babelfish_get_full_year(v_middlepart);
-
-            ELSIF ((v_style IS NULL OR v_style = 0) AND v_date_format = 'YDM')
-            THEN
-                v_day := v_middlepart;
-                v_month := v_rightpart;
-                v_year := sys.babelfish_get_full_year(v_leftpart);
-            END IF;
-        ELSIF (v_datestring ~* DOT_SLASH_DASH_FULLYEAR1_1_REGEXP)
-        THEN
-            IF (v_style NOT IN (0, 20, 21, 101, 102, 103, 104, 105, 110, 111, 120, 121, 130, 131))
-            THEN
-                RAISE invalid_datetime_format;
-            END IF;
-
-            v_year := v_rightpart;
-            IF ((v_style IN (103, 104, 105, 130, 131)) OR
-                ((v_style IS NULL OR v_style = 0) AND v_date_format IN ('DMY', 'DYM', 'YDM')))
-            THEN
-                v_day := v_leftpart;
-                v_month := v_middlepart;
-
-            ELSIF ((v_style IN (20, 21, 101, 102, 110, 111, 120, 121)) OR
-                    ((v_style IS NULL OR v_style = 0) AND v_date_format IN ('MDY', 'MYD', 'YMD')))
-            THEN
-                v_day := v_middlepart;
-                v_month := v_leftpart;
-            END IF;
-        END IF;
-    ELSIF (v_datetimestring ~* FULLYEAR_DOT_SLASH_DASH1_0_REGEXP)
-    THEN
-        IF (v_style NOT IN (0, 20, 21, 101, 102, 103, 104, 105, 110, 111, 120, 121, 130, 131))
-        THEN
-            RAISE invalid_datetime_format;
-        ELSIF (v_style IN (130, 131) AND v_res_datatype = 'SMALLDATETIME')
-        THEN
-            RAISE invalid_character_value_for_cast;
-        END IF;
-
-        v_regmatch_groups := regexp_matches(v_datestring, FULLYEAR_DOT_SLASH_DASH1_1_REGEXP, 'gi');
-        v_year := v_regmatch_groups[1];
-        v_middlepart := v_regmatch_groups[2];
-        v_rightpart := v_regmatch_groups[3];
-
-        IF ((v_style IN (20, 21, 101, 102, 110, 111, 120, 121)) OR
-            ((v_style IS NULL OR v_style = 0) AND v_date_format IN ('MDY', 'MYD', 'YMD')))
-        THEN
-            v_day := v_rightpart;
-            v_month := v_middlepart;
-
-        ELSIF ((v_style IN (103, 104, 105, 130, 131)) OR
-               ((v_style IS NULL OR v_style = 0) AND v_date_format IN ('DMY', 'DYM', 'YDM')))
-        THEN
-            v_day := v_middlepart;
-            v_month := v_rightpart;
-        END IF;
-    ELSIF (v_datetimestring ~* DOT_SLASH_DASH_FULLYEAR_DOT_SLASH_DASH1_0_REGEXP)
-    THEN
-        IF (v_style IS NOT NULL AND v_style != 0)
-        THEN
-            RAISE invalid_datetime_format;
-        ELSIF (v_style IN (130, 131) AND v_res_datatype = 'SMALLDATETIME')
-        THEN
-            RAISE invalid_character_value_for_cast;
-        END IF;
-
-        v_regmatch_groups := regexp_matches(v_datestring, DOT_SLASH_DASH_FULLYEAR_DOT_SLASH_DASH1_1_REGEXP, 'gi');
-        v_leftpart := v_regmatch_groups[1];
-        v_year := v_regmatch_groups[2];
-        v_rightpart := v_regmatch_groups[3];
-
-        IF (v_date_format IN ('MYD', 'MDY', 'YMD'))
-        THEN
-            v_day := v_rightpart;
-            v_month := v_leftpart;
-        ELSIF (v_date_format IN ('DYM', 'DMY', 'YDM'))
-        THEN
-            v_day := v_leftpart;
-            v_month := v_rightpart;
-        ELSE
-            RAISE invalid_datetime_format;
-        END IF;
-    ELSIF (v_datetimestring ~* FULLYEAR_DIGITMASK1_0_REGEXP OR
-           v_datetimestring ~* SHORT_DIGITMASK1_0_REGEXP OR
-           v_datetimestring ~* FULL_DIGITMASK1_0_REGEXP)
-    THEN
-        IF (v_style = 127 AND v_datestring !~* '^\d{4}$')
-        THEN
-            RAISE invalid_datetime_format;
-        ELSIF (v_style IN (130, 131) AND v_res_datatype = 'SMALLDATETIME')
-        THEN
-            RAISE invalid_character_value_for_cast;
-        END IF;
-
-        IF (v_datestring ~* '^\d{4}$')
-        THEN
-            v_day := '01';
-            v_month := '01';
-            v_year := substr(v_datestring, 1, 4);
-
-        ELSIF (v_datestring ~* '^\d{6}$')
-        THEN
-            v_day := substr(v_datestring, 5, 2);
-            v_month := substr(v_datestring, 3, 2);
-            v_year := sys.babelfish_get_full_year(substr(v_datestring, 1, 2));
-
-        ELSIF (v_datestring ~* '^\d{8}$')
-        THEN
-            v_day := substr(v_datestring, 7, 2);
-            v_month := substr(v_datestring, 5, 2);
-            v_year := substr(v_datestring, 1, 4);
-        END IF;
-    ELSIF (v_datetimestring ~* HHMMSSFS_REGEXP OR length(v_datetimestring) = 0)
-    THEN
-        v_day := '01';
-        v_month := '01';
-        v_year := '1900';
-    ELSIF (v_datetimestring ~* ISO_8601_DATETIME_REGEXP)
-    THEN
-        IF (v_style IN (130, 131))
-        THEN
-            RAISE invalid_character_value_for_cast;
-        END IF;
-        v_regmatch_groups := regexp_matches(v_datetimestring, ISO_8601_DATETIME_REGEXP, 'gi');
-
-        v_day := v_regmatch_groups[3];
-        v_month := v_regmatch_groups[2];
-        v_year := v_regmatch_groups[1];
-    ELSE
-        RAISE invalid_datetime_format;
-    END IF;
-
-    -- DATETIME/SMALLDATETIME supports time part in either left or right side of date part, 
-    -- but having time on both side of date part should throw error
-    IF ((SELECT COUNT(*) FROM regexp_matches(v_datetimestring, HHMMSSFS_PART_REGEXP)) > 1)
-    THEN
-        RAISE invalid_character_value_for_cast;
-    END IF;
-
-    IF ((v_datetimestring !~* HHMMSSFS_REGEXP AND
-         length(v_datetimestring) != 0) AND
-        v_style IN (130, 131))
-    THEN
-        -- validate date according to hijri date format
-        IF ((v_month::SMALLINT NOT BETWEEN 1 AND 12) OR
-            (v_day::SMALLINT NOT BETWEEN 1 AND 30) OR
-            ((MOD(v_month::SMALLINT, 2) = 0 AND v_month::SMALLINT != 12) AND v_day::SMALLINT = 30))
-        THEN
-            RAISE invalid_character_value_for_cast;
-        END IF;
-
-        -- for hijri leap year
-        IF (v_month::SMALLINT = 12)
-        THEN
-            -- check for a leap year
-            IF (MOD(v_year::SMALLINT, 30) IN (2, 5, 7, 10, 13, 16, 18, 21, 24, 26, 29))
-            THEN
-                IF (v_day::SMALLINT NOT BETWEEN 1 AND 30)
-                THEN
-                    RAISE invalid_character_value_for_cast;
-                END IF;
-            ELSE
-                IF (v_day::SMALLINT NOT BETWEEN 1 AND 29)
-                THEN
-                    RAISE invalid_character_value_for_cast;
-                END IF;
-            END IF;
-        END IF;
-
-        v_hijridate := sys.babelfish_conv_hijri_to_greg(v_day, v_month, v_year) - 1;
-        v_day = to_char(v_hijridate, 'DD');
-        v_month = to_char(v_hijridate, 'MM');
-        v_year = to_char(v_hijridate, 'YYYY');
-    END IF;
-
-    BEGIN
-        v_hours := coalesce(sys.babelfish_get_timeunit_from_string(v_timepart, 'HOURS'), '0');
-        v_minutes := coalesce(sys.babelfish_get_timeunit_from_string(v_timepart, 'MINUTES'), '0');
-        v_seconds := coalesce(sys.babelfish_get_timeunit_from_string(v_timepart, 'SECONDS'), '0');
-        v_fseconds := coalesce(sys.babelfish_get_timeunit_from_string(v_timepart, 'FRACTSECONDS'), '0');
-    EXCEPTION
-        WHEN OTHERS THEN
-            RAISE invalid_character_value_for_cast;
-    END;
-    
-    -- validate time
-    IF ((v_hours::SMALLINT NOT BETWEEN 0 AND 23) OR
-        (v_minutes::SMALLINT NOT BETWEEN 0 AND 59) OR
-        (v_seconds::SMALLINT NOT BETWEEN 0 AND 59))
-    THEN
-        RAISE invalid_character_value_for_cast;
-    END IF;
-
-    -- validate date according to gregorian date format    
-    IF ((v_year::SMALLINT NOT BETWEEN 1 AND 9999) OR
-        (v_month::SMALLINT NOT BETWEEN 1 AND 12) OR
-        ((v_month::SMALLINT IN (1,3,5,7,8,10,12)) AND (v_day::SMALLINT NOT BETWEEN 1 AND 31)) OR
-        ((v_month::SMALLINT IN (4,6,9,11)) AND (v_day::SMALLINT NOT BETWEEN 1 AND 30)) OR
-        ((v_res_datatype = 'DATETIME') AND (v_year::SMALLINT NOT BETWEEN 1753 AND 9999)) OR
-        ((v_res_datatype = 'SMALLDATETIME') AND 
-            ((v_year::SMALLINT NOT BETWEEN 1900 AND 2079) OR
-             (v_year::SMALLINT = 2079 AND 
-                ((v_month::SMALLINT NOT BETWEEN 1 AND 6) OR (v_day::SMALLINT NOT BETWEEN 1 AND 6))))))
-    THEN
-        RAISE invalid_character_value_for_cast;
-    ELSIF (v_month::SMALLINT = 2)
-    THEN
-        -- check for a leap year
-        IF ((v_year::SMALLINT % 4 = 0) AND ((v_year::SMALLINT % 100 <> 0) or (v_year::SMALLINT % 400 = 0)))
-        THEN
-            IF (v_day::SMALLINT NOT BETWEEN 1 AND 29)
-            THEN
-                RAISE invalid_character_value_for_cast;
-            END IF;
-        ELSE
-            IF (v_day::SMALLINT NOT BETWEEN 1 AND 28)
-            THEN
-                RAISE invalid_character_value_for_cast;
-            END IF;
-        END IF;
-    END IF;
-
-    -- validate boundary condition for date and time
-    IF ((v_res_datatype = 'SMALLDATETIME' AND 
-         (v_year::SMALLINT = 2079 AND v_month::SMALLINT = 6 AND v_day::SMALLINT = 6 AND 
-            v_hours::SMALLINT = 23 AND v_minutes::SMALLINT = 59 AND 
-                (v_seconds::SMALLINT > 29 OR (v_seconds::SMALLINT = 29 AND v_fseconds::SMALLINT > 998)))) OR
-        (v_res_datatype = 'DATETIME' AND 
-         (v_year::SMALLINT = 9999 AND v_month::SMALLINT = 12 AND v_day::SMALLINT = 31 AND 
-            v_hours::SMALLINT = 23 AND v_minutes::SMALLINT = 59 AND v_seconds::SMALLINT = 59 AND v_fseconds::SMALLINT > 998))
-        )
-    THEN
-        RAISE invalid_character_value_for_cast;
-    END IF;
-
-    IF (v_timepart ~* PG_CATALOG.concat('^(', HHMMSSFS_DOT_PART_REGEXP, ')$')) THEN
-        -- if before fractional seconds there is a '.'
-        v_resdatetime := sys.datetimefromparts(v_year, v_month, v_day,
-                                                            v_hours, v_minutes, v_seconds,
-                                                            rpad(v_fseconds, 3, '0'));
-    ELSE
-        -- if before fractional seconds there is a ':'
-        v_resdatetime := sys.datetimefromparts(v_year, v_month, v_day,
-                                                            v_hours, v_minutes, v_seconds,
-                                                            lpad(v_fseconds, 3, '0'));
-    END IF;
-
-    IF (v_res_datatype = 'SMALLDATETIME' AND
-        to_char(v_resdatetime, 'SS') <> '00')
-    THEN
-        IF (to_char(v_resdatetime, 'SS')::SMALLINT >= 30) THEN
-            v_resdatetime := v_resdatetime + INTERVAL '1 minute';
-        END IF;
-
-        v_resdatetime := to_timestamp(to_char(v_resdatetime, 'DD.MM.YYYY.HH24.MI'), 'DD.MM.YYYY.HH24.MI');
-    END IF;
-
-    RETURN v_resdatetime;
-EXCEPTION
-    WHEN most_specific_type_mismatch THEN
-        RAISE USING MESSAGE := 'Argument data type numeric is invalid for argument 3 of convert function.',
-                    DETAIL := 'Use of incorrect "style" parameter value during conversion process.',
-                    HINT := 'Change "style" parameter to the proper value and try again.';
-
-    WHEN invalid_parameter_value THEN
-        RAISE USING MESSAGE := pg_catalog.format('The style %s is not supported for conversions from varchar to %s.', v_style, PG_CATALOG.lower(v_res_datatype)),
-                    DETAIL := 'Use of incorrect "style" parameter value during conversion process.',
-                    HINT := 'Change "style" parameter to the proper value and try again.';
-
-    WHEN invalid_regular_expression THEN
-        RAISE USING MESSAGE := pg_catalog.format('The input character string does not follow style %s, either change the input character string or use a different style.', v_style),
-                    DETAIL := 'Selected "style" param value isn''t valid for conversion of passed character string.',
-                    HINT := 'Either change the input character string or use a different style.';
-
-    WHEN datatype_mismatch THEN
-        RAISE USING MESSAGE := 'Data type should be one of these values: ''DATETIME'', ''SMALLDATETIME''.',
-                    DETAIL := 'Use of incorrect "datatype" parameter value during conversion process.',
-                    HINT := 'Change "datatype" parameter to the proper value and try again.';
-
-    WHEN invalid_indicator_parameter_value THEN
-        RAISE USING MESSAGE := pg_catalog.format('CAST or CONVERT: invalid attributes specified for type ''%s''', PG_CATALOG.lower(v_res_datatype)),
-                    DETAIL := 'Use of incorrect scale value, which is not corresponding to specified data type.',
-                    HINT := 'Change data type scale component or select different data type and try again.';
-
-    WHEN interval_field_overflow THEN
-        RAISE USING MESSAGE := pg_catalog.format('Specified scale %s is invalid.', v_scale),
-                    DETAIL := 'Use of incorrect data type scale value during conversion process.',
-                    HINT := 'Change scale component of data type parameter to be in range [0..7] and try again.';
-
-    WHEN invalid_datetime_format THEN
-        RAISE USING MESSAGE := CASE v_res_datatype
-                                  WHEN 'SMALLDATETIME' THEN 'Conversion failed when converting character string to smalldatetime data type.'
-                                  ELSE 'Conversion failed when converting date and/or time from character string.'
-                               END,
-                    DETAIL := 'Incorrect using of pair of input parameters values during conversion process.',
-                    HINT := 'Check the input parameters values, correct them if needed, and try again.';
-
-    WHEN invalid_character_value_for_cast THEN
-        RAISE USING MESSAGE := pg_catalog.format('The conversion of a varchar data type to a %s data type resulted in an out-of-range value.', PG_CATALOG.lower(v_res_datatype)),
-                    DETAIL := 'Use of incorrect pair of input parameter values during conversion process.',
-                    HINT := 'Check input parameter values, correct them if needed, and try again.';
-
-    WHEN invalid_escape_sequence THEN
-        RAISE USING MESSAGE := pg_catalog.format('Invalid CONVERSION_LANG constant value - ''%s''. Allowed values are: ''English'', ''Deutsch'', etc.',
-                                      CONVERSION_LANG),
-                    DETAIL := 'Compiled incorrect CONVERSION_LANG constant value in function''s body.',
-                    HINT := 'Correct CONVERSION_LANG constant value in function''s body, recompile it and try again.';
-
-    WHEN invalid_text_representation THEN
-        GET STACKED DIAGNOSTICS v_err_message = MESSAGE_TEXT;
-        v_err_message := substring(pg_catalog.lower(v_err_message), 'integer\:\s\"(.*)\"');
-
-        RAISE USING MESSAGE := pg_catalog.format('Error while trying to convert "%s" value to SMALLINT data type.',
-                                      v_err_message),
-                    DETAIL := 'Passed argument value contains illegal characters.',
-                    HINT := 'Correct passed argument value, remove all illegal characters.';
-END;
-$BODY$
-LANGUAGE plpgsql
-IMMUTABLE
-RETURNS NULL ON NULL INPUT;
-
 -- Global batch query antlr parse cache statistics
 CREATE OR REPLACE FUNCTION sys.antlr_batch_parse_cache_stats(
     OUT cache_hits BIGINT,
@@ -2033,77 +719,1193 @@ LANGUAGE C VOLATILE PARALLEL RESTRICTED;
 CREATE OR REPLACE FUNCTION sys.rand() RETURNS FLOAT
 AS 'drandom' LANGUAGE INTERNAL STABLE STRICT PARALLEL RESTRICTED;
 
-CREATE OR REPLACE FUNCTION sys.babelfish_try_cast_to_any(IN arg ANYCOMPATIBLE, INOUT output ANYELEMENT, IN typmod INT)
-RETURNS ANYELEMENT
-AS $BODY$ BEGIN
-    -- date and time are read by the input functions of PG, unless the string is
-    -- a sys.varchar, whose casts follow SET DATEFORMAT ymd
-    EXECUTE pg_catalog.format('SELECT CAST(CAST(%L AS %s) AS %s)', arg,
-                              CASE WHEN pg_typeof(output) IN ('date'::regtype, 'time'::regtype)
-                                        AND pg_catalog.current_setting('babelfishpg_tsql.dateformat', true) = 'ymd'
-                                   THEN 'sys.varchar' ELSE format_type(pg_typeof(arg), NULL) END,
-                              format_type(pg_typeof(output), typmod)) INTO output;
-    EXCEPTION
-        WHEN cannot_coerce THEN
-            RAISE USING MESSAGE := pg_catalog.format('cannot cast type %s to %s.', pg_typeof(arg),
-                                      pg_typeof(output));
-        WHEN OTHERS THEN
-            -- Do nothing. Output carries NULL.
-END; $BODY$
-LANGUAGE plpgsql;
+CREATE OR REPLACE FUNCTION sys.is_current_db_namespace_support(internal) RETURNS internal
+AS 'babelfishpg_tsql', 'is_current_db_namespace_support'
+LANGUAGE C STRICT;
 
-CREATE OR REPLACE FUNCTION sys.datename(IN dp PG_CATALOG.TEXT, IN arg TEXT) RETURNS TEXT AS
-$BODY$
-DECLARE
-    result TEXT;
-    datetimeoffset_value sys.datetimeoffset;
+CREATE OR REPLACE FUNCTION sys.is_current_db_namespace(oid) RETURNS boolean
+AS 'babelfishpg_tsql', 'is_current_db_namespace'
+LANGUAGE C STABLE STRICT PARALLEL SAFE
+SUPPORT sys.is_current_db_namespace_support;
+
+
+/*
+ *ISC routines view
+ */
+CREATE OR REPLACE VIEW information_schema_tsql.routines AS
+    SELECT CAST((SELECT COALESCE(db.orig_name, CAST(db.name AS sys.NVARCHAR(128))) FROM sys.babelfish_sysdatabases db WHERE db.dbid = sys.db_id()) AS sys.nvarchar(128)) AS "SPECIFIC_CATALOG",
+           CAST(sch.orig_name AS sys.nvarchar(128)) AS "SPECIFIC_SCHEMA",
+           CAST(coalesce(f.orig_name, p.proname::sys.nvarchar(128)) AS sys.nvarchar(128)) AS "SPECIFIC_NAME",
+           CAST((SELECT COALESCE(db.orig_name, CAST(db.name AS sys.NVARCHAR(128))) FROM sys.babelfish_sysdatabases db WHERE db.dbid = sys.db_id()) AS sys.nvarchar(128)) AS "ROUTINE_CATALOG",
+           CAST(sch.orig_name AS sys.nvarchar(128)) AS "ROUTINE_SCHEMA",
+           CAST(coalesce(f.orig_name, p.proname::sys.nvarchar(128)) AS sys.nvarchar(128)) AS "ROUTINE_NAME",
+           CAST(rt.routine_type
+           	 AS sys.nvarchar(20)) AS "ROUTINE_TYPE",
+           CAST(NULL AS sys.nvarchar(128)) AS "MODULE_CATALOG",
+           CAST(NULL AS sys.nvarchar(128)) AS "MODULE_SCHEMA",
+           CAST(NULL AS sys.nvarchar(128)) AS "MODULE_NAME",
+           CAST(NULL AS sys.nvarchar(128)) AS "UDT_CATALOG",
+           CAST(NULL AS sys.nvarchar(128)) AS "UDT_SCHEMA",
+           CAST(NULL AS sys.nvarchar(128)) AS "UDT_NAME",
+	   CAST(case when is_tbl_type THEN 'table' when p.prokind = 'p' THEN NULL ELSE tsql_type_name END AS sys.nvarchar(128)) AS "DATA_TYPE",
+           CAST(information_schema_tsql._pgtsql_char_max_length_for_routines(tsql_type_name, true_typmod)
+                 AS int)
+           AS "CHARACTER_MAXIMUM_LENGTH",
+           CAST(information_schema_tsql._pgtsql_char_octet_length_for_routines(tsql_type_name, true_typmod)
+                 AS int)
+           AS "CHARACTER_OCTET_LENGTH",
+           CAST(NULL AS sys.nvarchar(128)) AS "COLLATION_CATALOG",
+           CAST(NULL AS sys.nvarchar(128)) AS "COLLATION_SCHEMA",
+           CAST(
+                 CASE co.collname
+                       WHEN 'default' THEN current_setting('babelfishpg_tsql.server_collation_name')
+                       ELSE co.collname
+                 END
+            AS sys.nvarchar(128)) AS "COLLATION_NAME",
+            CAST(NULL AS sys.nvarchar(128)) AS "CHARACTER_SET_CATALOG",
+            CAST(NULL AS sys.nvarchar(128)) AS "CHARACTER_SET_SCHEMA",
+	    /*
+                 * TODO: We need to first create mapping of collation name to char-set name;
+                 * Until then return null.
+            */
+	    CAST(case when tsql_type_name IN ('nchar','nvarchar') THEN 'UNICODE' when tsql_type_name IN ('char','varchar') THEN 'iso_1' ELSE NULL END AS sys.nvarchar(128)) AS "CHARACTER_SET_NAME",
+	    CAST(information_schema_tsql._pgtsql_numeric_precision(tsql_type_name, t.oid, true_typmod)
+                        AS smallint)
+            AS "NUMERIC_PRECISION",
+	    CAST(information_schema_tsql._pgtsql_numeric_precision_radix(tsql_type_name, case when t.typtype = 'd' THEN t.typbasetype ELSE t.oid END, true_typmod)
+                        AS smallint)
+            AS "NUMERIC_PRECISION_RADIX",
+            CAST(information_schema_tsql._pgtsql_numeric_scale(tsql_type_name, t.oid, true_typmod)
+                        AS smallint)
+            AS "NUMERIC_SCALE",
+            CAST(information_schema_tsql._pgtsql_datetime_precision(tsql_type_name, true_typmod)
+                        AS smallint)
+            AS "DATETIME_PRECISION",
+	    CAST(NULL AS sys.nvarchar(30)) AS "INTERVAL_TYPE",
+            CAST(NULL AS smallint) AS "INTERVAL_PRECISION",
+            CAST(NULL AS sys.nvarchar(128)) AS "TYPE_UDT_CATALOG",
+            CAST(NULL AS sys.nvarchar(128)) AS "TYPE_UDT_SCHEMA",
+            CAST(NULL AS sys.nvarchar(128)) AS "TYPE_UDT_NAME",
+            CAST(NULL AS sys.nvarchar(128)) AS "SCOPE_CATALOG",
+            CAST(NULL AS sys.nvarchar(128)) AS "SCOPE_SCHEMA",
+            CAST(NULL AS sys.nvarchar(128)) AS "SCOPE_NAME",
+            CAST(NULL AS bigint) AS "MAXIMUM_CARDINALITY",
+            CAST(NULL AS sys.nvarchar(128)) AS "DTD_IDENTIFIER",
+            CAST(CASE WHEN l.lanname = 'sql' THEN 'SQL' WHEN l.lanname = 'pltsql' THEN 'SQL' ELSE 'EXTERNAL' END AS sys.nvarchar(30)) AS "ROUTINE_BODY",
+            CAST(f.definition AS sys.nvarchar(4000)) AS "ROUTINE_DEFINITION",
+            CAST(NULL AS sys.nvarchar(128)) AS "EXTERNAL_NAME",
+            CAST(NULL AS sys.nvarchar(30)) AS "EXTERNAL_LANGUAGE",
+            CAST(NULL AS sys.nvarchar(30)) AS "PARAMETER_STYLE",
+            CAST(CASE WHEN p.provolatile = 'i' THEN 'YES' ELSE 'NO' END AS sys.nvarchar(10)) AS "IS_DETERMINISTIC",
+	    CAST(CASE p.prokind WHEN 'p' THEN 'MODIFIES' ELSE 'READS' END AS sys.nvarchar(30)) AS "SQL_DATA_ACCESS",
+            CAST(CASE WHEN p.prokind <> 'p' THEN
+              CASE WHEN p.proisstrict THEN 'YES' ELSE 'NO' END END AS sys.nvarchar(10)) AS "IS_NULL_CALL",
+            CAST(NULL AS sys.nvarchar(128)) AS "SQL_PATH",
+            CAST('YES' AS sys.nvarchar(10)) AS "SCHEMA_LEVEL_ROUTINE",
+            CAST(CASE p.prokind WHEN 'f' THEN 0 WHEN 'p' THEN -1 END AS smallint) AS "MAX_DYNAMIC_RESULT_SETS",
+            CAST('NO' AS sys.nvarchar(10)) AS "IS_USER_DEFINED_CAST",
+            CAST('NO' AS sys.nvarchar(10)) AS "IS_IMPLICITLY_INVOCABLE",
+            CAST(NULL AS sys.datetime) AS "CREATED",
+            CAST(NULL AS sys.datetime) AS "LAST_ALTERED"
+
+       FROM pg_proc p
+		LEFT JOIN pg_catalog.pg_namespace nsp ON nsp.oid = p.pronamespace
+		LEFT JOIN LATERAL (SELECT ext.orig_name FROM sys.babelfish_namespace_ext ext WHERE ext.nspname = nsp.nspname OFFSET 0) sch ON true
+		LEFT JOIN sys.babelfish_function_ext f ON p.proname = f.funcname AND p.pronamespace::regnamespace::name = f.nspname
+			AND sys.babelfish_get_pltsql_function_signature(p.oid) = f.funcsignature COLLATE "C"
+		LEFT JOIN (VALUES ('f'::"char", 'FUNCTION'::text), ('p'::"char", 'PROCEDURE'::text)) AS rt(prokind, routine_type)
+			ON rt.prokind = p.prokind,
+            pg_language l,
+            pg_type t LEFT JOIN pg_collation co ON t.typcollation = co.oid,
+            sys.translate_pg_type_to_tsql(t.oid) AS tsql_type_name,
+            sys.tsql_get_returnTypmodValue(p.oid) AS true_typmod,
+	    sys.is_table_type(t.typrelid) as is_tbl_type
+
+       WHERE
+            sys.is_current_db_namespace(p.pronamespace)
+            AND p.prokind <> 'a'
+            AND (p.prokind = 'p' OR p.prorettype <> 'pg_catalog.trigger'::regtype)
+            AND has_function_privilege(p.oid, 'EXECUTE')
+            AND (pg_has_role(t.typowner, 'USAGE')
+            OR has_type_privilege(t.oid, 'USAGE'))
+	    AND p.prolang = l.oid
+            AND p.prorettype = t.oid
+	    /*
+	     * Exclude shipped routines that live in user-visible schemas. This is the same
+	     * list sys.all_objects uses to compute is_ms_shipped for pg_proc rows, but
+	     * probing it directly avoids evaluating the whole sys.all_objects UNION ALL.
+	     */
+	    AND NOT EXISTS (SELECT 1 FROM sys.shipped_objects_not_in_sys nis
+	                    WHERE nis.name = p.proname AND nis.schemaid = p.pronamespace
+	                      AND nis.type = (CASE p.prokind
+	                                        WHEN 'p' THEN 'P'::char(2)
+	                                        WHEN 'a' THEN 'AF'::char(2)
+	                                        ELSE
+	                                          CASE
+	                                            WHEN t.typname = 'trigger'
+	                                              THEN 'TR'::char(2)
+	                                            WHEN p.proretset THEN
+	                                              CASE
+	                                                WHEN t.typtype = 'c'
+	                                                  THEN 'TF'::char(2)
+	                                                ELSE 'IF'::char(2)
+	                                              END
+	                                            ELSE 'FN'::char(2)
+	                                          END
+	                                      END));
+
+GRANT SELECT ON information_schema_tsql.routines TO PUBLIC;
+
+-- PostgreSQL stores a reserved pg_attver entry first in pg_attribute.attoptions,
+-- so read bbf_original_name from attoptions by name, not from attoptions[1].
+
+CREATE OR REPLACE FUNCTION sys.sp_column_privileges_internal()
+RETURNS TABLE (
+    TABLE_QUALIFIER sys.sysname,
+    TABLE_OWNER sys.sysname,
+    TABLE_NAME sys.sysname,
+    COLUMN_NAME sys.sysname,
+    GRANTOR sys.sysname,
+    GRANTEE sys.sysname,
+    PRIVILEGE sys.varchar(32),
+    IS_GRANTABLE sys.varchar(3)
+) AS $$
 BEGIN
-    IF dp = 'month'::text THEN
-        result := to_char(arg::sys.varchar::date, 'TMMonth');
-    -- '1969-12-28' is a Sunday
-    ELSIF dp = 'dow'::text THEN
-        result := to_char(arg::sys.varchar::date, 'TMDay');
-    ELSIF dp = 'tzoffset'::text THEN
-        -- Explicitly cast to datetimeoffset to validate
-        -- This will throw an error if the timezone offset is invalid
-        datetimeoffset_value := arg::sys.varchar::datetimeoffset;
-        result := PG_CATALOG.RIGHT(datetimeoffset_value::PG_CATALOG.TEXT, 6);
-    ELSE
-        result := sys.datepart(dp, arg)::TEXT;
-    END IF;
-    RETURN result;
+    RETURN QUERY
+    SELECT
+        CAST(t2.dbname AS sys.sysname) AS TABLE_QUALIFIER,
+        CAST(s1.name AS sys.sysname) AS TABLE_OWNER,
+        CAST(COALESCE(
+            CASE WHEN pg_catalog.octet_length(t1.relname) >= 60 THEN
+                (SELECT pg_catalog.lower(pg_catalog.substring(opt, 23) COLLATE "C")
+                 FROM pg_catalog.unnest(t1.reloptions) opt
+                 WHERE opt LIKE 'bbf_original_rel_name=%'
+                 LIMIT 1)
+            END,
+            t1.relname::text) AS sys.sysname) AS TABLE_NAME,
+        CAST(COALESCE(
+            (SELECT pg_catalog.substring(opt, pg_catalog.length('bbf_original_name=') + 1) COLLATE "C"
+             FROM pg_catalog.unnest(t6.attoptions) opt
+             WHERE opt LIKE 'bbf_original_name=%'
+             LIMIT 1),
+            t5.column_name) AS sys.sysname) AS COLUMN_NAME,
+        CAST((SELECT orig_username FROM sys.babelfish_authid_user_ext WHERE rolname = t5.grantor::name) AS sys.sysname) AS GRANTOR,
+        CAST((SELECT orig_username FROM sys.babelfish_authid_user_ext WHERE rolname = t5.grantee::name) AS sys.sysname) AS GRANTEE,
+        CAST(t5.privilege_type AS sys.varchar(32)) COLLATE sys.database_default AS PRIVILEGE,
+        CAST(t5.is_grantable AS sys.varchar(3)) COLLATE sys.database_default AS IS_GRANTABLE
+    FROM pg_catalog.pg_class t1 
+        JOIN sys.pg_namespace_ext t2 ON t1.relnamespace = t2.oid
+        JOIN sys.schemas s1 ON s1.schema_id = t1.relnamespace
+        JOIN information_schema.column_privileges t5 ON t1.relname = t5.table_name AND t2.nspname = t5.table_schema
+        JOIN pg_attribute t6 ON t6.attrelid = t1.oid AND t6.attname = t5.column_name;
 END;
-$BODY$
-LANGUAGE plpgsql IMMUTABLE;
+$$ LANGUAGE plpgsql STABLE PARALLEL SAFE;
 
-create or replace function sys.isdate(v text)
-returns integer
-as
-$body$
-begin
-    if v is NULL or pg_catalog.btrim(v) = '' THEN
-        return 0;
-    else
-        -- through sys.varchar, which follows SET DATEFORMAT ymd
-        perform v::sys.varchar::date;
-        return 1;
-    end if;
-    EXCEPTION WHEN others THEN
-    RETURN 0;
-end
-$body$
-language 'plpgsql' STABLE;
+CREATE OR REPLACE VIEW sys.spt_columns_view_managed AS
+SELECT
+    c.object_id                     AS OBJECT_ID,
+    CAST(isc."TABLE_CATALOG" AS sys.sysname) COLLATE "C"               AS TABLE_CATALOG,
+    CAST(isc."TABLE_SCHEMA" AS sys.sysname) COLLATE "C"                AS TABLE_SCHEMA,
+    CAST(COALESCE(
+        CASE WHEN pg_catalog.octet_length(o.relname) >= 60 THEN
+            (SELECT pg_catalog.lower(pg_catalog.substring(opt, 23) COLLATE "C")
+             FROM pg_catalog.unnest(o.reloptions) opt
+             WHERE opt LIKE 'bbf_original_rel_name=%'
+             LIMIT 1)
+        END,
+        o.relname::text) AS sys.sysname)                                 AS TABLE_NAME,
+    c.name                          AS COLUMN_NAME,
+    isc."ORDINAL_POSITION"::information_schema.cardinal_number           AS ORDINAL_POSITION,
+    isc."COLUMN_DEFAULT"::information_schema.character_data              AS COLUMN_DEFAULT,
+    isc."IS_NULLABLE"::information_schema.yes_or_no                      AS IS_NULLABLE,
+    isc."DATA_TYPE"::information_schema.character_data                   AS DATA_TYPE,
 
--- Fold the constants in the WHERE clause of existing filtered indexes, so that
--- a date string there doesn't follow each session's SET DATEFORMAT. This has to
--- come after the date conversion helpers above.
-CREATE OR REPLACE FUNCTION sys.babelfish_fold_filtered_index_predicates() RETURNS VOID
-AS 'babelfishpg_tsql', 'babelfish_fold_filtered_index_predicates'
-LANGUAGE C;
+    CAST (CASE WHEN isc."CHARACTER_MAXIMUM_LENGTH" < 0 THEN 0 ELSE isc."CHARACTER_MAXIMUM_LENGTH" END
+		AS information_schema.cardinal_number) AS CHARACTER_MAXIMUM_LENGTH,
 
-SELECT sys.babelfish_fold_filtered_index_predicates();
+    CAST (CASE WHEN isc."CHARACTER_OCTET_LENGTH" < 0 THEN 0 ELSE isc."CHARACTER_OCTET_LENGTH" END
+		AS information_schema.cardinal_number)      AS CHARACTER_OCTET_LENGTH,
 
-DROP FUNCTION sys.babelfish_fold_filtered_index_predicates();
+    CAST (CASE WHEN isc."NUMERIC_PRECISION" < 0 THEN 0 ELSE isc."NUMERIC_PRECISION" END
+		AS information_schema.cardinal_number)      AS NUMERIC_PRECISION,
+
+    CAST (CASE WHEN isc."NUMERIC_PRECISION_RADIX" < 0 THEN 0 ELSE isc."NUMERIC_PRECISION_RADIX" END
+		AS information_schema.cardinal_number)      AS NUMERIC_PRECISION_RADIX,
+
+    CAST (CASE WHEN isc."NUMERIC_SCALE" < 0 THEN 0 ELSE isc."NUMERIC_SCALE" END
+		AS information_schema.cardinal_number)      AS NUMERIC_SCALE,
+
+    CAST (CASE WHEN isc."DATETIME_PRECISION" < 0 THEN 0 ELSE isc."DATETIME_PRECISION" END
+		AS information_schema.cardinal_number)      AS DATETIME_PRECISION,
+
+    isc."CHARACTER_SET_CATALOG"::information_schema.sql_identifier       AS CHARACTER_SET_CATALOG,
+    isc."CHARACTER_SET_SCHEMA"::information_schema.sql_identifier        AS CHARACTER_SET_SCHEMA,
+    isc."CHARACTER_SET_NAME"::information_schema.sql_identifier          AS CHARACTER_SET_NAME,
+    isc."COLLATION_CATALOG"::information_schema.sql_identifier           AS COLLATION_CATALOG,
+    isc."COLLATION_SCHEMA"::information_schema.sql_identifier            AS COLLATION_SCHEMA,
+    c.collation_name                                                     AS COLLATION_NAME,
+    CAST(isc."DOMAIN_CATALOG" AS sys.sysname) COLLATE "C"              AS DOMAIN_CATALOG,
+    CAST(isc."DOMAIN_SCHEMA" AS sys.sysname) COLLATE "C"               AS DOMAIN_SCHEMA,
+    CAST(isc."DOMAIN_NAME" AS sys.sysname) COLLATE "C"                 AS DOMAIN_NAME,
+    c.is_sparse                     AS IS_SPARSE,
+    c.is_column_set                 AS IS_COLUMN_SET,
+    c.is_filestream                 AS IS_FILESTREAM
+FROM
+    -- The WHERE filters keep the same tables and views as sys.tables and sys.views.
+    sys.columns c JOIN pg_catalog.pg_class o ON o.oid = c.object_id
+    LEFT JOIN information_schema_tsql.columns_internal isc ON
+        (
+            c.object_id = isc."TABLE_OID" AND
+            c.name = isc."COLUMN_NAME"
+        )
+    WHERE CAST("COLUMN_NAME" AS sys.nvarchar(128)) NOT IN ('cmin', 'cmax', 'xmin', 'xmax', 'ctid', 'tableoid')
+    AND o.relkind IN ('r', 'p', 'v')
+    AND NOT o.relispartition
+    AND o.relnamespace <> 'sys'::regnamespace
+    AND pg_catalog.has_table_privilege(o.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,TRIGGER')
+    -- sys.tables leaves out the tables behind table types, and sys.views leaves
+    -- out the shipped views that are not in the sys schema.
+    AND o.oid NOT IN (SELECT tt.typrelid FROM sys.table_types_internal tt)
+    AND (o.relkind <> 'v' OR
+         (o.relname::text, o.relnamespace) NOT IN
+            (SELECT nis.name, nis.schemaid FROM sys.shipped_objects_not_in_sys nis WHERE nis.type = 'V'));
+GRANT SELECT ON sys.spt_columns_view_managed TO PUBLIC;
+
+CREATE OR REPLACE VIEW sys.sp_special_columns_view AS
+SELECT
+CAST(1 AS SMALLINT) AS SCOPE,
+-- get original column name if exists
+CAST(coalesce(
+    (SELECT pg_catalog.substring(opt, pg_catalog.length('bbf_original_name=') + 1) COLLATE "C"
+     FROM pg_catalog.unnest(a.attoptions) opt
+     WHERE opt LIKE 'bbf_original_name=%'
+     LIMIT 1),
+    a.attname) AS sys.sysname) AS COLUMN_NAME,
+CAST(t6.data_type AS SMALLINT) AS DATA_TYPE,
+
+CASE -- cases for when they are of type identity. 
+	WHEN  a.attidentity <> ''::"char" AND (t1.name = 'decimal' OR t1.name = 'numeric')
+	THEN CAST(PG_CATALOG.CONCAT(t1.name, '() identity') AS sys.sysname)
+	WHEN  a.attidentity <> ''::"char" AND (t1.name != 'decimal' AND t1.name != 'numeric')
+	THEN CAST(PG_CATALOG.CONCAT(t1.name, ' identity') AS sys.sysname)
+	ELSE CAST(t1.name AS sys.sysname)
+END AS TYPE_NAME,
+
+CAST(sys.sp_special_columns_precision_helper(COALESCE(tsql_type_name, tsql_base_type_name), c1.precision, c1.max_length, t6."PRECISION") AS INT) AS PRECISION,
+CAST(sys.sp_special_columns_length_helper(coalesce(tsql_type_name, tsql_base_type_name), c1.precision, c1.max_length, t6."PRECISION") AS INT) AS LENGTH,
+CAST(sys.sp_special_columns_scale_helper(coalesce(tsql_type_name, tsql_base_type_name), c1.scale) AS SMALLINT) AS SCALE,
+CAST(1 AS smallint) AS PSEUDO_COLUMN,
+CASE
+	WHEN a.attnotnull
+	THEN CAST(0 AS INT)
+	ELSE CAST(1 AS INT) END
+AS IS_NULLABLE,
+CAST(nsp_ext.dbname AS sys.sysname) AS TABLE_QUALIFIER,
+CAST(s1.name AS sys.sysname) AS TABLE_OWNER,
+COALESCE(
+    CASE WHEN pg_catalog.octet_length(C.relname) >= 60 THEN
+        (SELECT pg_catalog.lower(pg_catalog.substring(opt, 23) COLLATE "C")
+         FROM pg_catalog.unnest(C.reloptions) opt
+         WHERE opt LIKE 'bbf_original_rel_name=%'
+         LIMIT 1)
+    END,
+    C.relname::text)::sys.sysname AS TABLE_NAME,
+
+CASE 
+	WHEN X.indisprimary
+	THEN CAST('p' AS sys.sysname)
+	ELSE CAST('u' AS sys.sysname) -- if it is a unique index, then we should cast it as 'u' for filtering purposes
+END AS CONSTRAINT_TYPE,
+CAST(I.relname AS sys.sysname) CONSTRAINT_NAME,
+CAST(X.indexrelid AS int) AS INDEX_ID
+
+FROM( pg_index X
+JOIN pg_class C ON X.indrelid = C.oid
+JOIN pg_class I ON I.oid = X.indexrelid
+CROSS JOIN LATERAL unnest(X.indkey) AS ak(k)
+        LEFT JOIN pg_attribute a
+                       ON (a.attrelid = X.indrelid AND a.attnum = ak.k)
+)
+LEFT JOIN sys.pg_namespace_ext nsp_ext ON C.relnamespace = nsp_ext.oid
+LEFT JOIN sys.schemas s1 ON s1.schema_id = C.relnamespace
+LEFT JOIN sys.columns c1 ON c1.object_id = X.indrelid AND cast(a.attname AS sys.sysname) = c1.name COLLATE sys.database_default
+LEFT JOIN pg_catalog.pg_type AS T ON T.oid = c1.system_type_id
+LEFT JOIN sys.types AS t1 ON a.atttypid = t1.user_type_id
+LEFT JOIN sys.sp_datatype_info_helper(2::smallint, false) AS t6 ON T.typname = t6.pg_type_name OR T.typname = t6.type_name --need in order to get accurate DATA_TYPE value
+, sys.translate_pg_type_to_tsql(t1.user_type_id) AS tsql_type_name
+, sys.translate_pg_type_to_tsql(t1.system_type_id) AS tsql_base_type_name
+WHERE X.indislive ;
+
+GRANT SELECT ON sys.sp_special_columns_view TO PUBLIC;
+
+CREATE OR REPLACE VIEW sys.sp_fkeys_view AS
+SELECT
+CAST(nsp_ext2.dbname AS sys.sysname) AS PKTABLE_QUALIFIER,
+CAST(bbf_nsp2.orig_name AS sys.sysname) AS PKTABLE_OWNER ,
+COALESCE(
+    CASE WHEN pg_catalog.octet_length(c2.relname) >= 60 THEN
+        (SELECT pg_catalog.lower(pg_catalog.substring(opt, 23) COLLATE "C")
+         FROM pg_catalog.unnest(c2.reloptions) opt
+         WHERE opt LIKE 'bbf_original_rel_name=%'
+         LIMIT 1)
+    END,
+    c2.relname::text)::sys.sysname AS PKTABLE_NAME,
+CAST(COALESCE(
+    (SELECT pg_catalog.substring(opt, pg_catalog.length('bbf_original_name=') + 1) COLLATE "C"
+     FROM pg_catalog.unnest(a2.attoptions) opt
+     WHERE opt LIKE 'bbf_original_name=%'
+     LIMIT 1),
+    a2.attname) AS sys.sysname) AS PKCOLUMN_NAME,
+CAST(nsp_ext.dbname AS sys.sysname) AS FKTABLE_QUALIFIER,
+CAST(bbf_nsp.orig_name AS sys.sysname) AS FKTABLE_OWNER ,
+COALESCE(
+    CASE WHEN pg_catalog.octet_length(c.relname) >= 60 THEN
+        (SELECT pg_catalog.lower(pg_catalog.substring(opt, 23) COLLATE "C")
+         FROM pg_catalog.unnest(c.reloptions) opt
+         WHERE opt LIKE 'bbf_original_rel_name=%'
+         LIMIT 1)
+    END,
+    c.relname::text)::sys.sysname AS FKTABLE_NAME,
+CAST(COALESCE(
+    (SELECT pg_catalog.substring(opt, pg_catalog.length('bbf_original_name=') + 1) COLLATE "C"
+     FROM pg_catalog.unnest(a.attoptions) opt
+     WHERE opt LIKE 'bbf_original_name=%'
+     LIMIT 1),
+    a.attname) AS sys.sysname) AS FKCOLUMN_NAME,
+CAST(nr AS smallint) AS KEY_SEQ,
+CASE
+   WHEN const1.confupdtype = 'c' THEN CAST(0 AS smallint) -- cascade
+   WHEN const1.confupdtype = 'a' THEN CAST(1 AS smallint) -- no action
+   WHEN const1.confupdtype = 'n' THEN CAST(2 AS smallint) -- set null
+   WHEN const1.confupdtype = 'd' THEN CAST(3 AS smallint) -- set default
+END AS UPDATE_RULE,
+
+CASE
+   WHEN const1.confdeltype = 'c' THEN CAST(0 AS smallint) -- cascade
+   WHEN const1.confdeltype = 'a' THEN CAST(1 AS smallint) -- no action
+   WHEN const1.confdeltype = 'n' THEN CAST(2 AS smallint) -- set null
+   WHEN const1.confdeltype = 'd' THEN CAST(3 AS smallint) -- set default
+   ELSE CAST(0 AS smallint)
+END AS DELETE_RULE,
+CAST(COALESCE(
+		CASE WHEN octet_length(const1.conname) >= 60 THEN
+			(SELECT pg_catalog.lower(m.original_identifier_name COLLATE "C")
+			 FROM sys.babelfish_identifier_mapping m
+			 WHERE m.truncated_identifier_name = const1.conname
+				 AND m.nspname = nsp_ext.nspname
+				 AND m.pg_catalog_type = 'pg_constraint'::regclass::oid
+				 AND m.parent_name = c.relname
+			 LIMIT 1)
+		END,
+		const1.conname::text) AS sys.sysname) AS FK_NAME,
+CAST(COALESCE(
+		CASE WHEN octet_length(const2.conname) >= 60 THEN
+			(SELECT pg_catalog.lower(m.original_identifier_name COLLATE "C")
+			 FROM sys.babelfish_identifier_mapping m
+			 WHERE m.truncated_identifier_name = const2.conname
+				 AND m.nspname = nsp_ext2.nspname
+				 AND m.pg_catalog_type = 'pg_constraint'::regclass::oid
+				 AND m.parent_name = c2.relname
+			 LIMIT 1)
+		END,
+		const2.conname::text) AS sys.sysname) AS PK_NAME,
+CASE
+   WHEN const1.condeferrable = false THEN CAST(7 as smallint) -- not deferrable
+   ELSE (CASE WHEN const1.condeferred = false THEN CAST(6 as smallint) --  not deferred by default
+              ELSE CAST(5 as smallint) -- deferred by default
+         END)
+END AS DEFERRABILITY
+
+FROM (pg_constraint const1
+-- join with nsp_Ext to get constraints in current namespace
+JOIN sys.pg_namespace_ext nsp_ext ON nsp_ext.oid = const1.connamespace
+--get the table names corresponding to foreign keys
+JOIN pg_class c ON const1.conrelid = c.oid AND const1.contype ='f'
+-- join wiht bbf_nsp to get all constraint related to tsql endpoint and the owner of foreign key
+JOIN sys.babelfish_namespace_ext bbf_nsp ON bbf_nsp.nspname = nsp_ext.nspname AND bbf_nsp.dbid = sys.db_id()
+-- lateral join to use the conkey and confkey to join with pg_attribute to get column names
+CROSS JOIN LATERAL unnest(const1.conkey,const1.confkey) WITH ORDINALITY AS ak(j, k, nr)
+            LEFT JOIN pg_attribute a
+                       ON (a.attrelid = const1.conrelid AND a.attnum = ak.j)
+            LEFT JOIN pg_attribute a2
+                       ON (a2.attrelid = const1.confrelid AND a2.attnum = ak.k)
+)
+-- get the index that foreign key depends on
+LEFT JOIN pg_depend d1 ON d1.objid = const1.oid AND d1.classid = 'pg_constraint'::regclass
+           AND d1.refclassid = 'pg_class'::regclass AND d1.refobjsubid = 0
+-- get the pkey/ukey constraint for this index
+LEFT JOIN pg_depend d2 ON d2.refclassid = 'pg_constraint'::regclass AND d2.classid = 'pg_class'::regclass AND d2.objid = d1.refobjid AND d2.objsubid = 0 AND d2.deptype = 'i'
+-- get the constraint name from new pg_constraint
+LEFT JOIN pg_constraint const2 ON const2.oid = d2.refobjid AND const2.contype IN ('p', 'u') AND const2.conrelid = const1.confrelid
+-- get the namespace name for primary key
+LEFT JOIN sys.pg_namespace_ext nsp_ext2 ON const2.connamespace = nsp_ext2.oid
+-- get the owner name for primary key
+LEFT JOIN sys.babelfish_namespace_ext bbf_nsp2 ON bbf_nsp2.nspname = nsp_ext2.nspname AND bbf_nsp2.dbid = sys.db_id()
+-- get the table name for primary key
+LEFT JOIN pg_class c2 ON const2.conrelid = c2.oid AND const2.contype IN ('p', 'u');
+
+GRANT SELECT ON sys.sp_fkeys_view TO PUBLIC;
+
+-- Latin1_General_100, Latin1_General_BIN and Latin1_General_CI_AS_KS_WS collations,
+-- translated like the other Latin1_General names
+-- (latin1_general_ci_as_ks_ws maps to bbf_unicode_cp1_ci_as, which ignores kana type and width,
+-- so its description says kanatype-insensitive, width-insensitive)
+INSERT INTO sys.babelfish_helpcollation (name, description)
+SELECT v.name, v.description
+FROM (VALUES
+    (N'latin1_general_100_ci_ai', N'Virtual, default locale, code page 1252, case-insensitive, accent-insensitive, kanatype-insensitive, width-insensitive'),
+    (N'latin1_general_100_ci_as', N'Virtual, default locale, code page 1252, case-insensitive, accent-sensitive, kanatype-insensitive, width-insensitive'),
+    (N'latin1_general_100_cs_ai', N'Virtual, default locale, code page 1252, case-sensitive, accent-insensitive, kanatype-insensitive, width-insensitive'),
+    (N'latin1_general_100_cs_as', N'Virtual, default locale, code page 1252, case-sensitive, accent-sensitive, kanatype-insensitive, width-insensitive'),
+    (N'latin1_general_bin', N'Virtual, Unicode-General, case-sensitive, accent-sensitive, kanatype-insensitive, width-insensitive'),
+    (N'latin1_general_ci_as_ks_ws', N'Virtual, default locale, code page 1252, case-insensitive, accent-sensitive, kanatype-insensitive, width-insensitive')
+) AS v(name, description)
+WHERE NOT EXISTS (SELECT 1 FROM sys.babelfish_helpcollation h WHERE h.name = v.name);
+
+CREATE OR REPLACE VIEW sys.all_parameters
+AS
+SELECT
+    CAST(ss.p_oid AS INT) AS object_id
+  , CAST(COALESCE(
+      COALESCE(CASE WHEN pg_catalog.octet_length(ss.proargnames[(ss.x).n]) >= 60 THEN (SELECT pg_catalog.lower(bim.original_identifier_name COLLATE "C") FROM sys.babelfish_identifier_mapping bim WHERE bim.truncated_identifier_name = ss.proargnames[(ss.x).n] AND bim.nspname = ss.pronspname AND bim.pg_catalog_type = 'pg_proc'::regclass::oid AND (ss.proname IS NULL OR bim.parent_name = ss.proname) LIMIT 1) END, ss.proargnames[(ss.x).n]::text),
+      ss.proargnames[(ss.x).n], '') AS sys.SYSNAME) AS name
+  , CAST(
+      CASE 
+        WHEN is_out_scalar = 1 THEN 0 -- param_id = 0 for output of scalar function
+        ELSE (ss.x).n
+      END 
+    AS INT) AS parameter_id
+  -- 'system_type_id' is specified as type INT here, and not TINYINT per SQL Server documentation.
+  -- This is because the IDs of system type values generated by
+  -- Babelfish installation will exceed the size of TINYINT
+  , CAST(st.system_type_id AS INT) AS system_type_id
+  , CAST(st.user_type_id AS INT) AS user_type_id
+  , CAST( 
+      CASE
+        WHEN st.is_table_type = 1 THEN -1 -- TVP case
+        WHEN st.is_user_defined = 1 THEN st.max_length -- UDT case
+        WHEN t.oid = 'sys.cursor'::regtype THEN st.max_length -- CURSOR is described as int
+        ELSE sys.tsql_type_max_length_helper(st.name, t.typlen, typmod, true, true)
+      END
+    AS smallint) AS max_length
+  , CAST(
+      CASE
+        WHEN st.is_table_type = 1 THEN 0 -- TVP case
+        WHEN st.is_user_defined = 1  THEN st.precision -- UDT case
+        ELSE sys.tsql_type_precision_helper(st.name, typmod)
+      END
+    AS sys.tinyint) AS precision
+  , CAST(
+      CASE 
+        WHEN st.is_table_type = 1 THEN 0 -- TVP case
+        WHEN st.is_user_defined = 1  THEN st.scale
+        ELSE sys.tsql_type_scale_helper(st.name, typmod,false)
+      END
+    AS sys.tinyint) AS scale
+  , CAST(
+      CASE
+        WHEN is_out_scalar = 1 THEN 1 -- Output of a scalar function
+        WHEN ss.proargmodes[(ss.x).n] in ('o', 'b', 't') THEN 1
+        ELSE 0
+      END 
+    AS sys.bit) AS is_output
+  , CAST(CASE WHEN t.oid = 'sys.cursor'::regtype THEN 1 ELSE 0 END AS sys.bit) AS is_cursor_ref
+  , CAST(0 AS sys.bit) AS has_default_value
+  , CAST(0 AS sys.bit) AS is_xml_document
+  , CAST(NULL AS sys.sql_variant) AS default_value
+  , CAST(0 AS int) AS xml_collection_id
+  , CAST(CASE WHEN st.is_table_type = 1 THEN 1 ELSE 0 END AS sys.bit) AS is_readonly -- TVPs are READONLY
+  , CAST(1 AS sys.bit) AS is_nullable
+  , CAST(NULL AS int) AS encryption_type
+  , CAST(NULL AS sys.nvarchar(64)) AS encryption_type_desc
+  , CAST(NULL AS sys.sysname) AS encryption_algorithm_name
+  , CAST(NULL AS int) AS column_encryption_key_id
+  , CAST(NULL AS sys.sysname) AS column_encryption_key_database_name
+FROM pg_type t
+  -- A CURSOR parameter is described with the int type
+  INNER JOIN sys.types st ON st.user_type_id =
+    CASE WHEN t.oid = 'sys.cursor'::regtype THEN 'pg_catalog.int4'::regtype ELSE t.oid END
+  INNER JOIN 
+  (
+    SELECT
+      p.oid AS p_oid,
+      p.proname,
+      p.pronamespace::regnamespace::name AS pronspname,
+      p.proargnames,
+      p.proargmodes,
+      p.prokind,
+      json_extract_path(CAST(p.probin as json), 'typmod_array') AS typmod_array,
+      information_schema._pg_expandarray(
+      COALESCE(p.proallargtypes,
+        CASE 
+          WHEN p.prokind = 'f' THEN (CAST( p.proargtypes AS oid[]) || p.prorettype) -- Adds return type if not present on proallargtypes
+          ELSE CAST(p.proargtypes AS oid[])
+        END
+      )) AS x
+    FROM pg_proc p
+    WHERE (
+      p.pronamespace in (select schema_id from sys.schemas union all select oid from pg_namespace where nspname = 'sys')
+      AND (pg_has_role(p.proowner, 'USAGE') OR has_function_privilege(p.oid, 'EXECUTE'))
+      AND p.probin like '{%typmod_array%}') -- Needs to have a typmod array in JSON format
+  ) ss ON t.oid = (ss.x).x,
+  COALESCE(pg_get_function_result(ss.p_oid), '') AS return_type,
+  CAST(ss.typmod_array->>(ss.x).n-1 AS INT) AS typmod, 
+  CAST(
+    CASE
+      WHEN ss.prokind = 'f' AND ss.proargnames[(ss.x).n] IS NULL THEN 1 -- checks if param is output of scalar function
+      ELSE 0
+    END 
+  AS INT) AS is_out_scalar
+WHERE ( -- If it is a Table function, we only want the inputs
+      return_type NOT LIKE 'TABLE(%' OR 
+      (return_type LIKE 'TABLE(%' AND ss.proargmodes[(ss.x).n] = 'i'));
+GRANT SELECT ON sys.all_parameters TO PUBLIC;
+
+CREATE OR REPLACE VIEW sys.parameters
+AS
+SELECT
+    ap.object_id
+  , ap.name
+  , ap.parameter_id
+  , ap.system_type_id
+  , ap.user_type_id
+  , ap.max_length
+  , ap.precision
+  , ap.scale
+  , ap.is_output
+  , ap.is_cursor_ref
+  , ap.has_default_value
+  , ap.is_xml_document
+  , ap.default_value
+  , ap.xml_collection_id
+  , ap.is_readonly
+  , ap.is_nullable
+  , ap.encryption_type
+  , ap.encryption_type_desc
+  , ap.encryption_algorithm_name
+  , ap.column_encryption_key_id
+  , ap.column_encryption_key_database_name
+FROM sys.all_parameters AS ap
+INNER JOIN pg_catalog.pg_proc AS p ON p.oid = CAST(ap.object_id AS oid)
+INNER JOIN pg_catalog.pg_namespace AS s ON s.oid = p.pronamespace
+-- User objects only: not in the sys schema and not a shipped object in another schema
+WHERE s.nspname <> 'sys'
+  AND NOT EXISTS (SELECT 1 FROM sys.shipped_objects_not_in_sys AS nis
+                  WHERE nis.schemaid = p.pronamespace AND nis.name = p.proname
+                    AND nis.type IN ('P', 'FN', 'IF', 'TF', 'AF'));
+GRANT SELECT ON sys.parameters TO PUBLIC;
+
+CREATE OR REPLACE PROCEDURE sys.sp_procedure_params_100_managed(IN "@procedure_name" sys.sysname, 
+                                                                IN "@group_number" integer DEFAULT 1, 
+                                                                IN "@procedure_schema" sys.sysname DEFAULT NULL, 
+                                                                IN "@parameter_name" sys.sysname DEFAULT NULL)
+AS $$
+BEGIN
+	IF @procedure_schema IS NULL OR @procedure_schema = ''
+		BEGIN
+			SELECT @procedure_schema = default_schema_name from sys.babelfish_authid_user_ext WHERE orig_username = user_name() AND database_name = sys.bbf_cur_db() collate database_default;
+		END
+
+        SELECT 	v.column_name AS [PARAMETER_NAME],
+		CAST (CASE v.column_type
+			WHEN 5 THEN 4
+                        WHEN 3 THEN 4
+                        ELSE v.column_type END
+                     	AS smallint) AS [PARAMETER_TYPE],
+        	CAST (CASE
+			WHEN p.is_readonly = 1 THEN 30 -- table-valued parameter
+			ELSE CASE bt.type_name
+			WHEN 'int' THEN 8
+                        WHEN 'nchar' THEN 10
+                        WHEN 'char' THEN 3
+                        WHEN 'date' THEN 31
+                        WHEN 'nvarchar' THEN 12
+                        WHEN 'varchar' THEN 22
+                        WHEN 'table' THEN 23
+                        WHEN 'datetime' THEN 4
+                        WHEN 'datetime2' THEN 33
+                        WHEN 'datetimeoffset' THEN 34
+                        WHEN 'smalldatetime' THEN 15
+			WHEN 'time' THEN 32
+                        WHEN 'decimal' THEN 5
+			WHEN 'numeric' THEN 5
+                        WHEN 'float' THEN 6
+                        WHEN 'real' THEN 13
+                        WHEN 'nchar' THEN 10
+                        WHEN 'flag' THEN 2
+                        WHEN 'money' THEN 9
+                        WHEN 'smallmoney' THEN 17
+                        WHEN 'tinyint' THEN 20
+                        WHEN 'smallint' THEN 16
+                        WHEN 'bigint' THEN 0
+                        WHEN 'bit' THEN 2
+			WHEN 'text' THEN 18
+			WHEN 'ntext' THEN 11
+			WHEN 'binary' THEN 1
+			WHEN 'varbinary' THEN 21
+			WHEN 'image' THEN 7
+			WHEN 'uniqueidentifier' THEN 14
+			WHEN 'sql_variant' THEN 23
+			WHEN 'xml' THEN 25
+			WHEN 'timestamp' THEN 19
+			WHEN 'rowversion' THEN 19
+                        ELSE 0 END END
+                	AS smallint) AS [MANAGED_DATA_TYPE],
+        	CAST (CASE 
+			WHEN bt.type_name IN (N'nchar', N'nvarchar') AND p.max_length <> -1 THEN p.max_length / 2
+			WHEN bt.type_name IN (N'char', N'varchar', N'binary', N'varbinary', N'timestamp', N'rowversion') AND p.max_length <> -1 THEN p.max_length
+			WHEN bt.type_name IN (N'nvarchar', N'varchar', N'varbinary') AND p.max_length = -1 THEN 0
+                	WHEN bt.type_name IN (N'text', N'image') THEN 2147483647
+                	WHEN bt.type_name = 'ntext' THEN 1073741823
+                	ELSE NULL END 
+			AS INT) AS [CHARACTER_MAXIMUM_LENGTH],
+        	CAST(CASE 
+			WHEN bt.type_name = N'float' THEN 15
+			WHEN bt.type_name = N'real' THEN 7
+			WHEN bt.type_name IN (N'int', N'smallint', N'bigint', N'tinyint', N'decimal', N'numeric', N'money', N'smallmoney') 
+				THEN COALESCE(p.precision, v.PRECISION)
+			ELSE NULL END 
+			AS smallint) AS [NUMERIC_PRECISION],
+        	CAST(CASE 
+			WHEN bt.type_name IN (N'decimal', N'numeric') THEN COALESCE(p.scale, v.SCALE)
+			ELSE NULL END 
+			AS smallint ) AS [NUMERIC_SCALE],
+        	CAST(CASE WHEN p.is_readonly = 1 THEN DB_NAME() ELSE NULL END
+			AS sys.nvarchar(128)) AS [TYPE_CATALOG_NAME],
+        	CAST(CASE WHEN p.is_readonly = 1
+				THEN SCHEMA_NAME((SELECT t.schema_id FROM sys.types AS t WHERE t.user_type_id = p.user_type_id))
+			ELSE NULL END
+			AS sys.nvarchar(128)) AS [TYPE_SCHEMA_NAME],
+        	CAST(CASE
+			WHEN p.is_cursor_ref = 1 THEN 'int'
+			WHEN p.is_readonly = 1 THEN v.TYPE_NAME
+			WHEN v.TYPE_NAME = 'sysname' THEN bt.type_name
+			WHEN bt.type_name <> v.TYPE_NAME THEN NULL -- alias type
+			ELSE v.TYPE_NAME END
+			AS sys.nvarchar(128)) AS [TYPE_NAME],
+        	CAST(NULL AS sys.nvarchar(128)) AS XML_CATALOGNAME,
+        	CAST(NULL AS sys.nvarchar(128)) AS XML_SCHEMANAME,
+        	CAST(NULL AS sys.nvarchar(128)) AS XML_SCHEMACOLLECTIONNAME,
+        	CAST(CASE
+			WHEN bt.type_name = 'datetime' THEN 3
+                    	WHEN bt.type_name IN (N'datetime2', N'datetimeoffset', N'time')
+				THEN CASE WHEN tm.typmod >= 0 THEN tm.typmod -- declared scale
+					ELSE 7 END -- no scale declared: the T-SQL default
+			WHEN bt.type_name IN (N'date', N'smalldatetime') THEN 0
+                    	ELSE NULL END AS int) AS [SS_DATETIME_PRECISION]
+   	FROM sys.sp_sproc_columns_view v
+   	LEFT OUTER JOIN sys.all_parameters AS p 
+	ON (v.column_name = p.name OR (v.column_name = '@RETURN_VALUE' AND p.parameter_id = 0))
+	AND p.object_id = object_id(PG_CATALOG.CONCAT(@procedure_schema, '.', @procedure_name))
+	-- alias types are described by their base type (a CURSOR parameter's is int). sysname is
+	-- described as nvarchar(128), as in SQL Server, because sys.types lists it as a base type.
+	CROSS APPLY (SELECT CAST(CASE WHEN TYPE_NAME(p.system_type_id) = 'sysname' THEN 'nvarchar'
+		ELSE COALESCE(TYPE_NAME(p.system_type_id), v.type_name) END AS sys.sysname)) AS bt(type_name)
+	-- declared typmod (-1 when none was declared): an alias type's own, else the parameter's,
+	-- where the return value comes after the arguments
+	OUTER APPLY (SELECT CASE WHEN bt.type_name <> v.type_name
+			THEN (SELECT ut.typtypmod FROM pg_catalog.pg_type AS ut WHERE ut.oid = CAST(p.user_type_id AS oid))
+			ELSE (SELECT CAST(pg_catalog.json_array_element_text(
+				pg_catalog.json_extract_path(CAST(pr.probin AS pg_catalog.json), 'typmod_array'),
+				CASE WHEN p.parameter_id = 0 THEN pr.pronargs ELSE p.parameter_id - 1 END) AS INT)
+				FROM pg_catalog.pg_proc AS pr WHERE pr.oid = CAST(p.object_id AS oid)) END) AS tm(typmod)
+   	WHERE (v.original_procedure_name = @procedure_name OR sys.babelfish_truncate_identifier(pg_catalog.lower(v.original_procedure_name)) = pg_catalog.lower(@procedure_name))
+    	AND v.procedure_owner = @procedure_schema
+	AND (@parameter_name IS NULL OR column_name = @parameter_name)
+	AND @group_number = 1
+    	ORDER BY PROCEDURE_OWNER, PROCEDURE_NAME, ORDINAL_POSITION;
+END;
+$$ LANGUAGE pltsql;
+GRANT EXECUTE ON PROCEDURE sys.sp_procedure_params_100_managed TO PUBLIC;
+
+-- PostgreSQL keeps no names for defaults, so the views below read the names of
+-- named DEFAULTs from sys.babelfish_identifier_mapping.
+create or replace view sys.default_constraints
+AS
+-- a named DEFAULT shows its stored name, an unnamed one a generated name
+select CAST(COALESCE(bim.original_identifier_name::text,
+      'DF_' || COALESCE(CASE WHEN pg_catalog.octet_length(c.relname) >= 60 THEN
+          (SELECT pg_catalog.lower(pg_catalog.substring(opt, 23) COLLATE "C")
+           FROM pg_catalog.unnest(c.reloptions) opt
+           WHERE opt LIKE 'bbf_original_rel_name=%'
+           LIMIT 1)
+        END, c.relname::text) || '_' || d.oid) as sys.sysname) as name
+  , CAST(d.oid as int) as object_id
+  , CAST(null as int) as principal_id
+  , CAST(c.relnamespace as int) as schema_id
+  , CAST(d.adrelid as int) as parent_object_id
+  , CAST('D' as sys.bpchar(2)) as type
+  , CAST('DEFAULT_CONSTRAINT' as sys.nvarchar(60)) AS type_desc
+  , CAST(null as sys.datetime) as create_date
+  , CAST(null as sys.datetime) as modified_date
+  , CAST(0 as sys.bit) as is_ms_shipped
+  , CAST(0 as sys.bit) as is_published
+  , CAST(0 as sys.bit) as is_schema_published
+  , CAST(d.adnum as int) as parent_column_id
+  , CAST(tsql_get_expr(d.adbin, d.adrelid) as sys.nvarchar) as definition
+  , CAST(CASE WHEN bim.original_identifier_name IS NULL THEN 1 ELSE 0 END as sys.bit) as is_system_named
+from pg_catalog.pg_attrdef as d
+inner join pg_attribute a on a.attrelid = d.adrelid and d.adnum = a.attnum
+inner join pg_catalog.pg_class c on c.oid = d.adrelid
+inner join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+-- a schema of the current database
+inner join sys.babelfish_namespace_ext ext on ext.nspname = n.nspname
+  and ext.dbid = sys.db_id()
+left join sys.babelfish_identifier_mapping bim on bim.nspname = n.nspname
+  and bim.pg_catalog_type = 'pg_attrdef'::regclass::oid
+  and bim.parent_name = c.relname and bim.truncated_identifier_name = a.attname
+WHERE a.attgenerated = ''
+-- only the tables sys.tables lists, so partitions and table types are left out
+AND c.relkind in ('r', 'p') AND NOT c.relispartition
+AND NOT EXISTS (SELECT 1 FROM pg_catalog.pg_depend dep
+  WHERE dep.classid = 'pg_class'::regclass AND dep.objid = c.oid
+  AND dep.objsubid = 0 AND dep.refclassid = 'pg_type'::regclass
+  AND dep.deptype = 'i')
+AND has_table_privilege(c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,TRIGGER')
+AND has_column_privilege(a.attrelid, a.attname, 'SELECT,INSERT,UPDATE,REFERENCES');
+GRANT SELECT ON sys.default_constraints TO PUBLIC;
+
+create or replace view sys.all_objects as
+WITH tt_internal AS MATERIALIZED (
+  SELECT typrelid FROM sys.table_types_internal
+)
+select 
+    name collate sys.database_default
+  , cast (object_id as integer) 
+  , cast ( principal_id as integer)
+  , cast (schema_id as integer)
+  , cast (parent_object_id as integer)
+  , type collate sys.database_default
+  , cast (type_desc as sys.nvarchar(60))
+  , cast (create_date as sys.datetime)
+  , cast (modify_date as sys.datetime)
+  , is_ms_shipped
+  , cast (is_published as sys.bit)
+  , cast (is_schema_published as sys.bit)
+from
+(
+-- Currently for pg_class, pg_proc UNIONs, we separated user defined objects and system objects because the 
+-- optimiser will be able to make a better estimation of number of rows(in case the query contains a filter on 
+-- is_ms_shipped column) and in turn chooses a better query plan. 
+
+-- details of system tables
+select
+    t.relname::sys.sysname as name
+  , t.oid as object_id
+  , null::integer as principal_id
+  , s.oid as schema_id
+  , 0 as parent_object_id
+  , 'U'::char(2) as type
+  , 'USER_TABLE' as type_desc
+  , null::timestamp as create_date
+  , null::timestamp as modify_date
+  , 1::sys.bit as is_ms_shipped
+  , 0 as is_published
+  , 0 as is_schema_published
+from pg_class t inner join pg_namespace s on s.oid = t.relnamespace
+left join tt_internal tt on t.oid = tt.typrelid
+left join sys.babelfish_namespace_ext ext on (s.nspname = ext.nspname and ext.dbid = sys.db_id())
+left join sys.shipped_objects_not_in_sys nis on nis.name = t.relname and nis.schemaid = s.oid and nis.type = 'U'
+where t.relpersistence in ('p', 'u', 't')
+and t.relkind = 'r'
+and (s.nspname = 'sys' or (nis.name is not null and ext.nspname is not null))
+and tt.typrelid is null
+and has_table_privilege(t.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,TRIGGER')
+ 
+union all
+-- details of user defined tables
+select
+    COALESCE(
+        CASE WHEN pg_catalog.octet_length(t.relname) >= 60 THEN
+            (SELECT pg_catalog.lower(pg_catalog.substring(opt, 23) COLLATE "C")
+             FROM pg_catalog.unnest(t.reloptions) opt
+             WHERE opt LIKE 'bbf_original_rel_name=%'
+             LIMIT 1)
+        END,
+        t.relname::text)::sys.sysname as name
+  , t.oid as object_id
+  , null::integer as principal_id
+  , s.oid as schema_id
+  , 0 as parent_object_id
+  , 'U'::char(2) as type
+  , 'USER_TABLE' as type_desc
+  , null::timestamp as create_date
+  , null::timestamp as modify_date
+  , 0::sys.bit as is_ms_shipped
+  , 0 as is_published
+  , 0 as is_schema_published
+from pg_class t inner join pg_namespace s on s.oid = t.relnamespace
+left join tt_internal tt on t.oid = tt.typrelid
+left join sys.babelfish_namespace_ext ext on (s.nspname = ext.nspname and ext.dbid = sys.db_id())
+left join sys.shipped_objects_not_in_sys nis on nis.name = t.relname and nis.schemaid = s.oid and nis.type = 'U'
+where t.relpersistence in ('p', 'u', 't')
+and (t.relkind = 'r' or t.relkind = 'p')
+and t.relispartition = false
+and s.nspname <> 'sys' and nis.name is null
+and ext.nspname is not null
+and tt.typrelid is null
+and has_table_privilege(t.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,TRIGGER')
+ 
+union all
+-- details of system views
+select
+    t.relname::sys.sysname as name
+  , t.oid as object_id
+  , null::integer as principal_id
+  , s.oid as schema_id
+  , 0 as parent_object_id
+  , 'V'::char(2) as type
+  , 'VIEW'::varchar(60) as type_desc
+  , null::timestamp as create_date
+  , null::timestamp as modify_date
+  , 1::sys.bit as is_ms_shipped
+  , 0 as is_published
+  , 0 as is_schema_published
+from pg_class t inner join pg_namespace s on s.oid = t.relnamespace
+left join sys.babelfish_namespace_ext ext on (s.nspname = ext.nspname and ext.dbid = sys.db_id())
+left join sys.shipped_objects_not_in_sys nis on nis.name = t.relname and nis.schemaid = s.oid and nis.type = 'V'
+where t.relkind = 'v'
+and (s.nspname = 'sys' or (nis.name is not null and ext.nspname is not null))
+and has_table_privilege(t.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,TRIGGER')
+union all
+-- Details of user defined views
+select
+    COALESCE(
+        CASE WHEN pg_catalog.octet_length(t.relname) >= 60 THEN
+            (SELECT pg_catalog.lower(pg_catalog.substring(opt, 23) COLLATE "C")
+             FROM pg_catalog.unnest(t.reloptions) opt
+             WHERE opt LIKE 'bbf_original_rel_name=%'
+             LIMIT 1)
+        END,
+        t.relname::text)::sys.sysname as name
+  , t.oid as object_id
+  , null::integer as principal_id
+  , s.oid as schema_id
+  , 0 as parent_object_id
+  , 'V'::char(2) as type
+  , 'VIEW'::varchar(60) as type_desc
+  , null::timestamp as create_date
+  , null::timestamp as modify_date
+  , 0::sys.bit as is_ms_shipped
+  , 0 as is_published
+  , 0 as is_schema_published
+from pg_class t inner join pg_namespace s on s.oid = t.relnamespace
+left join sys.babelfish_namespace_ext ext on (s.nspname = ext.nspname and ext.dbid = sys.db_id())
+left join sys.shipped_objects_not_in_sys nis on nis.name = t.relname and nis.schemaid = s.oid and nis.type = 'V'
+where t.relkind = 'v'
+and s.nspname <> 'sys' and nis.name is null
+and ext.nspname is not null
+and has_table_privilege(t.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,TRIGGER')
+union all
+-- details of user defined and system foreign key constraints
+select
+    COALESCE(CASE WHEN pg_catalog.octet_length(c.conname) >= 60 THEN (SELECT pg_catalog.lower(bim.original_identifier_name COLLATE "C") FROM sys.babelfish_identifier_mapping bim WHERE bim.truncated_identifier_name = c.conname AND bim.nspname = c.connamespace::regnamespace::name AND bim.pg_catalog_type = 'pg_constraint'::regclass::oid AND ((SELECT relname FROM pg_catalog.pg_class WHERE oid = c.conrelid) IS NULL OR bim.parent_name = (SELECT relname FROM pg_catalog.pg_class WHERE oid = c.conrelid)) LIMIT 1) END, c.conname::text)::sys.sysname as name
+  , c.oid as object_id
+  , null::integer as principal_id
+  , s.oid as schema_id
+  , c.conrelid as parent_object_id
+  , 'F'::char(2) as type
+  , 'FOREIGN_KEY_CONSTRAINT'
+  , null::timestamp as create_date
+  , null::timestamp as modify_date
+  , CAST ((s.nspname = 'sys' or nis.name is not null) as sys.bit ) as is_ms_shipped
+  , 0 as is_published
+  , 0 as is_schema_published
+from pg_constraint c
+inner join pg_namespace s on s.oid = c.connamespace
+left join sys.babelfish_namespace_ext ext on (s.nspname = ext.nspname and ext.dbid = sys.db_id())
+left join sys.shipped_objects_not_in_sys nis on nis.name = c.conname and nis.schemaid = s.oid and nis.type = 'F'
+where 
+c.contype = 'f'
+and (s.nspname = 'sys' or ext.nspname is not null)
+union all
+-- details of user defined and system primary key constraints
+select
+    COALESCE(CASE WHEN pg_catalog.octet_length(c.conname) >= 60 THEN (SELECT pg_catalog.lower(bim.original_identifier_name COLLATE "C") FROM sys.babelfish_identifier_mapping bim WHERE bim.truncated_identifier_name = c.conname AND bim.nspname = c.connamespace::regnamespace::name AND bim.pg_catalog_type = 'pg_constraint'::regclass::oid AND ((SELECT relname FROM pg_catalog.pg_class WHERE oid = c.conrelid) IS NULL OR bim.parent_name = (SELECT relname FROM pg_catalog.pg_class WHERE oid = c.conrelid)) LIMIT 1) END, c.conname::text)::sys.sysname as name
+  , c.oid as object_id
+  , null::integer as principal_id
+  , s.oid as schema_id
+  , c.conrelid as parent_object_id
+  , 'PK'::char(2) as type
+  , 'PRIMARY_KEY_CONSTRAINT' as type_desc
+  , null::timestamp as create_date
+  , null::timestamp as modify_date
+  , CAST ((s.nspname = 'sys' or nis.name is not null) as sys.bit) as is_ms_shipped
+  , 0 as is_published
+  , 0 as is_schema_published
+from pg_constraint c
+inner join pg_namespace s on s.oid = c.connamespace
+left join sys.babelfish_namespace_ext ext on (s.nspname = ext.nspname and ext.dbid = sys.db_id())
+left join sys.shipped_objects_not_in_sys nis on nis.name = c.conname and nis.schemaid = s.oid and nis.type = 'PK'
+where 
+c.contype = 'p'
+and (s.nspname = 'sys' or ext.nspname is not null)
+union all
+-- details of system defined procedures
+select
+    p.proname::sys.sysname as name 
+  , case
+    when t.typname = 'trigger' then tr.oid else p.oid
+  end as object_id
+  , null::integer as principal_id
+  , s.oid as schema_id
+  , cast (case when tr.tgrelid is not null 
+  		       then tr.tgrelid 
+  		       else 0 end as int) 
+    as parent_object_id
+  , case p.prokind
+      when 'p' then 'P'::char(2)
+      when 'a' then 'AF'::char(2)
+      else
+        case 
+          when t.typname = 'trigger'
+            then 'TR'::char(2)
+          when p.proretset then
+            case 
+              when t.typtype = 'c'
+                then 'TF'::char(2)
+              else 'IF'::char(2)
+            end
+          else 'FN'::char(2)
+        end
+    end as type
+  , case p.prokind
+      when 'p' then 'SQL_STORED_PROCEDURE'::varchar(60)
+      when 'a' then 'AGGREGATE_FUNCTION'::varchar(60)
+      else
+        case 
+          when t.typname = 'trigger'
+            then 'SQL_TRIGGER'::varchar(60)
+          when p.proretset then
+            case 
+              when t.typtype = 'c'
+                then 'SQL_TABLE_VALUED_FUNCTION'::varchar(60)
+              else 'SQL_INLINE_TABLE_VALUED_FUNCTION'::varchar(60)
+            end
+          else 'SQL_SCALAR_FUNCTION'::varchar(60)
+        end
+    end as type_desc
+  , null::timestamp as create_date
+  , null::timestamp as modify_date
+  , 1::sys.bit as is_ms_shipped
+  , 0 as is_published
+  , 0 as is_schema_published
+from pg_proc p
+inner join pg_namespace s on s.oid = p.pronamespace
+inner join pg_catalog.pg_type t on t.oid = p.prorettype
+left join pg_trigger tr on tr.tgfoid = p.oid
+left join sys.babelfish_namespace_ext ext on (s.nspname = ext.nspname and ext.dbid = sys.db_id())
+left join sys.shipped_objects_not_in_sys nis on nis.name = p.proname and nis.schemaid = s.oid 
+and nis.type = (case p.prokind
+      when 'p' then 'P'::char(2)
+      when 'a' then 'AF'::char(2)
+      else
+        case 
+          when t.typname = 'trigger'
+            then 'TR'::char(2)
+          when p.proretset then
+            case 
+              when t.typtype = 'c'
+                then 'TF'::char(2)
+              else 'IF'::char(2)
+            end
+          else 'FN'::char(2)
+        end
+    end)
+where (s.nspname = 'sys' or (nis.name is not null and ext.nspname is not null))
+and has_function_privilege(p.oid, 'EXECUTE')
+and p.proname != 'pltsql_call_handler'
+ 
+union all
+-- details of user defined procedures
+select
+    COALESCE(CASE WHEN pg_catalog.octet_length(p.proname) >= 60 THEN (SELECT pg_catalog.lower(bfe.orig_name COLLATE "C") FROM sys.babelfish_function_ext bfe WHERE bfe.funcname = p.proname AND bfe.nspname = s.nspname LIMIT 1) END, p.proname::text)::sys.sysname as name 
+  , case
+      when t.typname = 'trigger' then tr.oid else p.oid
+    end as object_id
+  , null::integer as principal_id
+  , s.oid as schema_id
+  , cast (case when tr.tgrelid is not null 
+  		       then tr.tgrelid 
+  		       else 0 end as int) 
+    as parent_object_id
+  , case p.prokind
+      when 'p' then 'P'::char(2)
+      when 'a' then 'AF'::char(2)
+      else
+        case 
+          when t.typname = 'trigger'
+            then 'TR'::char(2)
+          when p.proretset then
+            case 
+              when t.typtype = 'c'
+                then 'TF'::char(2)
+              else 'IF'::char(2)
+            end
+          else 'FN'::char(2)
+        end
+    end as type
+  , case p.prokind
+      when 'p' then 'SQL_STORED_PROCEDURE'::varchar(60)
+      when 'a' then 'AGGREGATE_FUNCTION'::varchar(60)
+      else
+        case 
+          when t.typname = 'trigger'
+            then 'SQL_TRIGGER'::varchar(60)
+          when p.proretset then
+            case 
+              when t.typtype = 'c'
+                then 'SQL_TABLE_VALUED_FUNCTION'::varchar(60)
+              else 'SQL_INLINE_TABLE_VALUED_FUNCTION'::varchar(60)
+            end
+          else 'SQL_SCALAR_FUNCTION'::varchar(60)
+        end
+    end as type_desc
+  , null::timestamp as create_date
+  , null::timestamp as modify_date
+  , 0::sys.bit as is_ms_shipped
+  , 0 as is_published
+  , 0 as is_schema_published
+from pg_proc p
+inner join pg_namespace s on s.oid = p.pronamespace
+inner join pg_catalog.pg_type t on t.oid = p.prorettype
+left join pg_trigger tr on tr.tgfoid = p.oid
+left join sys.babelfish_namespace_ext ext on (s.nspname = ext.nspname and ext.dbid = sys.db_id())
+left join sys.shipped_objects_not_in_sys nis on nis.name = p.proname and nis.schemaid = s.oid 
+and nis.type = (case p.prokind
+      when 'p' then 'P'::char(2)
+      when 'a' then 'AF'::char(2)
+      else
+        case 
+          when t.typname = 'trigger'
+            then 'TR'::char(2)
+          when p.proretset then
+            case 
+              when t.typtype = 'c'
+                then 'TF'::char(2)
+              else 'IF'::char(2)
+            end
+          else 'FN'::char(2)
+        end
+    end)
+where s.nspname <> 'sys' and nis.name is null
+and ext.nspname is not null
+and has_function_privilege(p.oid, 'EXECUTE')
+ 
+union all
+-- details of all default constraints
+select
+    COALESCE(bim.original_identifier_name::text,
+      'DF_' || COALESCE(
+        CASE WHEN pg_catalog.octet_length(o.relname) >= 60 THEN
+            (SELECT pg_catalog.lower(pg_catalog.substring(opt, 23) COLLATE "C")
+             FROM pg_catalog.unnest(o.reloptions) opt
+             WHERE opt LIKE 'bbf_original_rel_name=%'
+             LIMIT 1)
+        END,
+        o.relname::text) || '_' || d.oid)::sys.sysname as name
+  , d.oid as object_id
+  , null::int as principal_id
+  , o.relnamespace as schema_id
+  , d.adrelid as parent_object_id
+  , 'D'::char(2) as type
+  , 'DEFAULT_CONSTRAINT'::sys.nvarchar(60) AS type_desc
+  , null::timestamp as create_date
+  , null::timestamp as modify_date
+  , CAST ((s.nspname = 'sys' or nis.name is not null) as sys.bit) as is_ms_shipped
+  , 0 as is_published
+  , 0 as is_schema_published
+from pg_catalog.pg_attrdef d
+inner join pg_attribute a on a.attrelid = d.adrelid and d.adnum = a.attnum
+inner join pg_class o on d.adrelid = o.oid
+inner join pg_namespace s on s.oid = o.relnamespace
+left join sys.babelfish_namespace_ext ext on (s.nspname = ext.nspname and ext.dbid = sys.db_id())
+left join sys.shipped_objects_not_in_sys nis on nis.name = ('DF_' || o.relname || '_' || d.oid) and nis.schemaid = s.oid and nis.type = 'D'
+left join sys.babelfish_identifier_mapping bim on bim.nspname = s.nspname
+  and bim.pg_catalog_type = 'pg_attrdef'::regclass::oid
+  and bim.parent_name = o.relname and bim.truncated_identifier_name = a.attname
+where a.attgenerated = ''
+and (s.nspname = 'sys' or ext.nspname is not null)
+and has_column_privilege(a.attrelid, a.attname, 'SELECT,INSERT,UPDATE,REFERENCES')
+union all
+-- details of all check constraints
+select
+    COALESCE(CASE WHEN pg_catalog.octet_length(c.conname) >= 60 THEN (SELECT pg_catalog.lower(bim.original_identifier_name COLLATE "C") FROM sys.babelfish_identifier_mapping bim WHERE bim.truncated_identifier_name = c.conname AND bim.nspname = c.connamespace::regnamespace::name AND bim.pg_catalog_type = 'pg_constraint'::regclass::oid AND ((SELECT relname FROM pg_catalog.pg_class WHERE oid = c.conrelid) IS NULL OR bim.parent_name = (SELECT relname FROM pg_catalog.pg_class WHERE oid = c.conrelid)) LIMIT 1) END, c.conname::text)::sys.sysname
+  , c.oid::integer as object_id
+  , NULL::integer as principal_id 
+  , s.oid as schema_id
+  , c.conrelid::integer as parent_object_id
+  , 'C'::char(2) as type
+  , 'CHECK_CONSTRAINT'::sys.nvarchar(60) as type_desc
+  , null::sys.datetime as create_date
+  , null::sys.datetime as modify_date
+  , CAST ((s.nspname = 'sys' or nis.name is not null) as sys.bit) as is_ms_shipped
+  , 0 as is_published
+  , 0 as is_schema_published
+from pg_catalog.pg_constraint as c
+inner join pg_namespace s on s.oid = c.connamespace
+left join sys.babelfish_namespace_ext ext on (s.nspname = ext.nspname and ext.dbid = sys.db_id())
+left join sys.shipped_objects_not_in_sys nis on nis.name = c.conname and nis.schemaid = s.oid and nis.type = 'C'
+where 
+c.contype = 'c' and c.conrelid != 0
+and (s.nspname = 'sys' or ext.nspname is not null)
+union all
+-- details of user defined and system defined sequence objects
+select
+  COALESCE(CASE WHEN pg_catalog.octet_length(p.relname) >= 60 THEN (SELECT pg_catalog.lower(bim.original_identifier_name COLLATE "C") FROM sys.babelfish_identifier_mapping bim WHERE bim.truncated_identifier_name = p.relname AND bim.nspname = p.relnamespace::regnamespace::name AND bim.pg_catalog_type = 'pg_class'::regclass::oid AND bim.parent_name = '' LIMIT 1) END, p.relname::text)::sys.sysname as name
+  , p.oid as object_id
+  , null::integer as principal_id
+  , s.oid as schema_id
+  , 0 as parent_object_id
+  , 'SO'::char(2) as type
+  , 'SEQUENCE_OBJECT'::varchar(60) as type_desc
+  , null::timestamp as create_date
+  , null::timestamp as modify_date
+  , CAST ((s.nspname = 'sys' or nis.name is not null) as sys.bit ) as is_ms_shipped
+  , 0 as is_published
+  , 0 as is_schema_published
+from pg_class p
+inner join pg_namespace s on s.oid = p.relnamespace
+left join sys.babelfish_namespace_ext ext on (s.nspname = ext.nspname and ext.dbid = sys.db_id())
+left join sys.shipped_objects_not_in_sys nis on nis.name = p.relname and nis.schemaid = s.oid and nis.type = 'SO'
+where p.relkind = 'S'
+and (s.nspname = 'sys' or ext.nspname is not null)
+union all
+-- details of user defined table types
+select
+    ('TT_' || tt.name || '_' || tt.type_table_object_id)::sys.sysname as name
+  , tt.type_table_object_id as object_id
+  , tt.principal_id as principal_id
+  , tt.schema_id as schema_id
+  , 0 as parent_object_id
+  , 'TT'::char(2) as type
+  , 'TABLE_TYPE'::varchar(60) as type_desc
+  , null::timestamp as create_date
+  , null::timestamp as modify_date
+  , CAST ((tt.schema_id::regnamespace::text = 'sys' or nis.name is not null) as sys.bit ) as is_ms_shipped
+  , 0 as is_published
+  , 0 as is_schema_published
+from sys.table_types tt
+left join sys.shipped_objects_not_in_sys nis on nis.name = ('TT_' || tt.name || '_' || tt.type_table_object_id)::name and nis.schemaid = tt.schema_id and nis.type = 'TT'
+) ot;
+GRANT SELECT ON sys.all_objects TO PUBLIC;
+
+-- 6.3.0 stored long DEFAULT names as pg_constraint rows. Those rows match no
+-- constraint and do not record the column, so they cannot be moved to the new
+-- form and are deleted.
+DELETE FROM sys.babelfish_identifier_mapping m
+ WHERE m.pg_catalog_type = 'pg_constraint'::regclass::oid
+   AND NOT EXISTS (SELECT 1 FROM pg_catalog.pg_constraint c
+                   JOIN pg_catalog.pg_namespace n ON n.oid = c.connamespace
+                   WHERE n.nspname = m.nspname
+                     AND c.conname = m.truncated_identifier_name);
+
+-- OBJECT_ID finds a DEFAULT by name alone, and without this it would read
+-- every named DEFAULT of the schema.
+SET allow_system_table_mods = on;
+CREATE INDEX IF NOT EXISTS babelfish_identifier_mapping_name_idx ON sys.babelfish_identifier_mapping
+	(nspname, pg_catalog_type, original_identifier_name);
+RESET allow_system_table_mods;
 
 -- Drops the temporary procedure used by the upgrade script.
 -- Please have this be one of the last statements executed in this upgrade script.

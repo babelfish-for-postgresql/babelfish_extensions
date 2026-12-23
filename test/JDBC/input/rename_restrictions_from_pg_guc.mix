@@ -15,6 +15,8 @@ CREATE PROCEDURE rename_from_pg_guc_p2 AS SELECT 1;
 GO
 CREATE PROCEDURE rename_from_pg_guc_p3 AS SELECT 1;
 GO
+CREATE TABLE rename_from_pg_guc_t1 (id INT);
+GO
 
 -- psql
 GRANT CREATE ON SCHEMA public TO rename_from_pg_guc_u_neg;
@@ -28,6 +30,9 @@ ALTER PROCEDURE master_dbo.rename_from_pg_guc_p1 RENAME TO rename_from_pg_guc_p1
 GO
 
 ALTER PROCEDURE master_dbo.rename_from_pg_guc_p2 SET SCHEMA public;
+GO
+
+ALTER TABLE master_dbo.rename_from_pg_guc_t1 SET SCHEMA public;
 GO
 
 SET psql_logical_babelfish_db_name = 'master';
@@ -55,6 +60,11 @@ GO
 ALTER PROCEDURE master_dbo.rename_from_pg_guc_p2 SET SCHEMA public;
 GO
 ALTER PROCEDURE public.rename_from_pg_guc_p2 SET SCHEMA master_dbo;
+GO
+
+ALTER TABLE master_dbo.rename_from_pg_guc_t1 SET SCHEMA public;
+GO
+ALTER TABLE public.rename_from_pg_guc_t1 SET SCHEMA master_dbo;
 GO
 
 -- these will still fail, not because of our block, but because sp_rename
@@ -91,6 +101,8 @@ GO
 DROP PROCEDURE rename_from_pg_guc_p2;
 GO
 DROP PROCEDURE rename_from_pg_guc_p3;
+GO
+DROP TABLE rename_from_pg_guc_t1;
 GO
 DROP LOGIN rename_from_pg_guc_u_neg;
 GO

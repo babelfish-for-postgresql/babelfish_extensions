@@ -382,6 +382,39 @@ SELECT * FROM str_computed_t1;
 GO
 
 -- =============================================
+-- STRING CONCATENATION WITH STR() (GitHub Issue #4297)
+-- =============================================
+-- STR() result should not truncate strings appended after it
+SELECT 'distance:' + STR(123, 4, 0) + ' mi';
+GO
+
+SELECT 'val=' + STR(42, 2, 0) + ',done';
+GO
+
+SELECT STR(1, 1, 0) + ' suffix';
+GO
+
+-- The result is exactly length characters long
+SELECT DATALENGTH(STR(123, 4, 0)), DATALENGTH(STR(123)), DATALENGTH(STR(1.5, 5, 2));
+GO
+
+-- Rounding carry, overflow and decimal padding, followed by a suffix
+SELECT '[' + STR(999.9, 4, 0) + ']', '[' + STR(9999.998, 7, 2) + ']', '[' + STR(-1234, 4) + ']';
+GO
+
+SELECT '[' + STR(1234.5678, 8, 4) + ']', '[' + STR(1.1234, 8, 6) + ']', '[' + STR(4, 3, 1) + ']';
+GO
+
+SELECT '[' + STR(0.123456789012345678, 20, 18) + ']';
+GO
+
+SELECT STR(123, 4, 0) + ',' + STR(45, 3, 0), CONCAT(STR(7, 3, 0), '|', STR(8.25, 6, 2));
+GO
+
+SELECT REVERSE(STR(123, 5, 1)), RIGHT(STR(123, 6, 1), 3);
+GO
+
+-- =============================================
 -- CLEANUP
 -- =============================================
 

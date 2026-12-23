@@ -10,6 +10,36 @@ go
 drop procedure babel_3254_p4
 go
 
+drop procedure babel_3254_p8
+go
+
+drop type babel_3254_tt
+go
+
+drop procedure babel_3254_p10
+go
+
+drop procedure babel_3254_p11
+go
+
+drop function babel_3254_f1
+go
+
+drop type babel_3254_ud_dt2
+go
+
+drop type babel_3254_ud_dt2_3
+go
+
+drop type babel_3254_ud_time
+go
+
+drop type babel_3254_ud_vc
+go
+
+drop type babel_3254_ud_dec
+go
+
 drop procedure babel_3254_p5
 go
 

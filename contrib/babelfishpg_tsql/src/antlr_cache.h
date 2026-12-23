@@ -1,19 +1,22 @@
 /*-------------------------------------------------------------------------
  *
- * antlr_batch_parse_cache.h
+ * antlr_cache.h
  *    Shared memory ANTLR parse tree cache for batch T-SQL queries.
  *
  * Key: query text + database id + parameter signature (parameter
- * count, type names, modes and names). Query text is kept only for
+ * count, type names, modes and names) + settings signature (session
+ * settings that change the parse, see pltsql_antlr_parse_settings_image()
+ * in guc.c). Query text and settings are kept only for
  * collision checks; sys.antlr_batch_parse_cache_entries() exposes metadata
  * (sizes, timestamps, version), not the query text or parse tree.
  *
  *-------------------------------------------------------------------------
  */
-#ifndef ANTLR_BATCH_PARSE_CACHE_H
-#define ANTLR_BATCH_PARSE_CACHE_H
+#ifndef ANTLR_CACHE_H
+#define ANTLR_CACHE_H
 
 #include "postgres.h"
+#include "lib/stringinfo.h"
 #include "port/atomics.h"
 #include "storage/lwlock.h"
 #include "storage/s_lock.h"
@@ -56,7 +59,7 @@
  *    HASH KEY
  *****************************************/
 typedef uint64 AntlrBatchParseCacheKey; /* hash of query text, db_id,
-										 * param_sig */
+										 * param_sig, settings_sig */
 
 /*****************************************
  *    HASH ENTRY
@@ -68,9 +71,12 @@ typedef struct AntlrBatchParseCacheEntry
 	int			query_text_len;
 	int			parse_tree_len;
 	int			parse_datums_len;
+	int			settings_len;	/* bytes of pltsql_antlr_parse_settings_image() */
 
 	char		bbf_version[32];
 	uint64		param_sig;		/* parameter signature */
+	uint64		settings_sig;	/* hash of the settings bytes */
+	int16		db_id;
 	int			pre_cache_nDatums;	/* datums before ANTLR; must match on hit */
 	TimestampTz created_at;
 	TimestampTz last_used_at;	/* LRU key */
@@ -78,7 +84,8 @@ typedef struct AntlrBatchParseCacheEntry
 
 	/*
 	 * Query text, serialized tree and serialized datums, each NUL-terminated,
-	 * stored back to back. Fills the rest of the slot.
+	 * then the settings bytes, stored back to back. Fills the rest of the
+	 * slot.
 	 */
 	char		data[FLEXIBLE_ARRAY_MEMBER];
 } AntlrBatchParseCacheEntry;
@@ -135,6 +142,7 @@ extern void antlr_batch_parse_cache_shmem_startup(void);
  */
 struct InlineCodeBlockArgs;
 extern bool antlr_batch_parse_cache_enabled(struct InlineCodeBlockArgs *args);
+extern uint64 antlr_batch_parse_cache_settings(StringInfo buf);
 extern int	antlr_batch_parse_cache_get_or_parse(const char *proc_source,
 												 struct InlineCodeBlockArgs *args);
 
@@ -143,4 +151,4 @@ extern Datum antlr_batch_parse_cache_stats(PG_FUNCTION_ARGS);
 extern Datum flush_antlr_batch_parse_cache(PG_FUNCTION_ARGS);
 extern Datum antlr_batch_parse_cache_entries(PG_FUNCTION_ARGS);
 
-#endif							/* ANTLR_BATCH_PARSE_CACHE_H */
+#endif							/* ANTLR_CACHE_H */

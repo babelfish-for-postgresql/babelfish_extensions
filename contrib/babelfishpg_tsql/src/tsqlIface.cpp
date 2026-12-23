@@ -49,6 +49,7 @@ extern "C" {
 #include "catalog/pg_proc.h"
 #include "parser/scansup.h"
 #include "utils/builtins.h"
+#include "miscadmin.h"
 
 #include "guc.h"
 
@@ -83,6 +84,8 @@ extern "C"
 	extern bool pltsql_enable_sll_parse_mode;
 
 	extern bool pltsql_enable_tsql_information_schema;
+
+	extern bool babelfish_dump_restore;
 
 	extern char *column_names_to_be_delimited[];
 	extern char *pg_reserved_keywords_to_be_delimited[];
@@ -188,6 +191,7 @@ static bool is_quotation_needed_for_column_alias(TSqlParser::Column_aliasContext
 static bool is_compiling_create_function();
 static void process_query_specification(TSqlParser::Query_specificationContext *qctx, PLtsql_expr_query_mutator *mutator, bool process_local_id_assignment);
 static void process_select_statement(TSqlParser::Select_statementContext *selectCtx, PLtsql_expr_query_mutator *mutator);
+static void validate_forxml_clause(TSqlParser::Select_statementContext *selectCtx);
 static void process_select_statement_standalone(TSqlParser::Select_statement_standaloneContext *standaloneCtx, PLtsql_expr_query_mutator *mutator, tsqlBuilder &builder);
 template <class T> static std::string rewrite_object_name_with_omitted_db_and_schema_name(T ctx, GetCtxFunc<T> getDatabase, GetCtxFunc<T> getSchema, GetCtxFunc<T> getObject);
 template <class T> static std::string rewrite_information_schema_to_information_schema_tsql(T ctx, GetCtxFunc<T> getSchema);
@@ -294,7 +298,7 @@ static std::map<size_t, std::string> local_id_positions;
 /*
  * WITH XMLNAMESPACES context for the current statement.
  *
- * All four fields form a single logical unit: they are populated together by
+ * All fields form a single logical unit: they are populated together by
  * enterAnother_statement / enterWith_expression, cleared together at statement
  * boundaries (clear()), and saved/restored together across a nested statement
  * rewrite cycle (see enterAnother_statement). Keeping them in one struct means
@@ -310,7 +314,7 @@ struct XmlNamespaceContext
 	std::string array_literal;
 	/*
 	 * For FOR XML output (RAW/PATH/AUTO): 'xmlns:p="u"' string emitted on the
-	 * row/root element.
+	 * row/root element. Leaves out 'xml', so it can be empty.
 	 */
 	std::string decls_for_forxml;
 	/*
@@ -324,6 +328,8 @@ struct XmlNamespaceContext
 	 * xsi/XSINIL conflict check does not have to re-parse the array literal.
 	 */
 	std::string xsi_declared_uri;
+	/* A namespace other than 'xml' (a prefix or DEFAULT) is declared */
+	bool non_xml_namespace_declared = false;
 
 	void clear()
 	{
@@ -331,9 +337,19 @@ struct XmlNamespaceContext
 		decls_for_forxml.clear();
 		declared_prefixes.clear();
 		xsi_declared_uri.clear();
+		non_xml_namespace_declared = false;
 	}
 };
 static XmlNamespaceContext xmlnamespace_ctx;
+
+/*
+ * Contexts that xml_method_namespace_array built, by the clause's parse tree
+ * node, so each clause is built once however many XML methods it covers.
+ * Cleared with the other rewrite state, which every parse does first, so no
+ * key outlives the tree it points into.
+ */
+static std::map<const antlr4::tree::ParseTree *, XmlNamespaceContext>
+			xmlnamespace_ctx_by_clause;
 
 // For user-defined variables like @@var or @var# in the RETURN clause of an ITVF
 static std::map<size_t, std::string> local_id_positions_atatuservar;
@@ -851,6 +867,7 @@ clear_rewritten_query_fragment()
 	rewritten_query_fragment.clear();
 	local_id_positions.clear();
 	xmlnamespace_ctx.clear();
+	xmlnamespace_ctx_by_clause.clear();
 }
 
 static void
@@ -916,10 +933,43 @@ strip_string_literal(const std::string &literal)
 }
 
 /*
- * Escape a URI string for embedding inside a PG string-form array literal.
+ * Apply the xs:anyURI whitespace collapse that T-SQL applies to a
+ * WITH XMLNAMESPACES URI: TAB, LF and CR become a space, runs of spaces become
+ * one, and leading and trailing spaces are dropped. A whitespace-only URI thus
+ * becomes empty and is rejected like ''.
  *
- * The literal is spliced into the rewritten SQL as '{...}'::_text, so there are
- * two nested levels to satisfy:
+ * Only those four ASCII characters count. isspace() is not used because it
+ * also matches \v and \f and depends on the locale, and U+00A0 is kept as
+ * T-SQL keeps it.
+ */
+static std::string
+collapse_uri_whitespace(const std::string &s)
+{
+	std::string out;
+	bool pending_space = false;
+
+	out.reserve(s.size());
+	for (char c : s)
+	{
+		if (c == ' ' || c == '\t' || c == '\n' || c == '\r')
+		{
+			pending_space = true;
+			continue;
+		}
+		if (pending_space && !out.empty())
+			out += ' ';
+		pending_space = false;
+		out += c;
+	}
+	return out;
+}
+
+/*
+ * Escape a prefix or URI for embedding inside a PG string-form array literal.
+ *
+ * The literal is spliced into the rewritten SQL as
+ * CAST('{...}' AS pg_catalog._text), so
+ * there are two nested levels to satisfy:
  *
  * - The array parser reads double-quoted elements, where " and \ have to be
  *   backslash-escaped. Without this a URI containing '"' produces a malformed
@@ -978,24 +1028,33 @@ xml_escape_attr_value(const std::string &in)
  * One pass over the declarations produces both representations the rewrite
  * needs, so the parse tree is walked and the literals are stripped only once:
  *
- *   array_literal      '{{"ns","http://a"},{"","http://d"}}'::_text
+ *   array_literal      CAST('{{"ns","http://a"},{"","http://d"}}'
+ *                           AS pg_catalog._text)
  *                      appended to the rewritten XML data type method calls and
  *                      passed on to xpath(). The string form is used rather
  *                      than ARRAY[...] because the T-SQL dialect reads square
- *                      brackets as identifier delimiters.
+ *                      brackets as identifier delimiters, and CAST rather than
+ *                      '::' because a routine body is re-parsed by the T-SQL
+ *                      grammar, which has no '::' cast.
  *
  *   decls_for_forxml   xmlns:ns="http://a" xmlns="http://d"
  *                      emitted on the FOR XML row/root element, in REVERSE
- *                      declaration order to match SQL Server's output.
+ *                      declaration order to match T-SQL's output.
+ *                      A declared 'xml' is left out, as T-SQL never emits it.
  *
  * It also records declared_prefixes (excluding DEFAULT) for FOR XML column
  * alias validation, and xsi_declared_uri for the ELEMENTS XSINIL conflict
  * check.
  *
- * Rejects an empty URI, a prefix that is not a valid XML NCName, a duplicate
- * prefix or a second DEFAULT, the reserved 'xmlns' prefix, and 'xml' bound to
- * any URI other than the xml namespace URI (or that URI bound to any other
- * prefix).
+ * Rejects an empty URI (after the xs:anyURI whitespace collapse), a URI with a
+ * character XML does not allow and an empty prefix (these three except during
+ * a restore, see below; a literally empty URI is always rejected, except with
+ * an empty prefix during a restore), a prefix that is not a valid
+ * XML NCName, a duplicate prefix or a second DEFAULT, the reserved 'xmlns'
+ * prefix, and 'xml' bound to any URI other than the xml namespace URI (or that
+ * URI bound to any other prefix).
+ *
+ * The result goes to 'out'.
  *
  * Note: a declared xsi prefix IS included in decls_for_forxml. Deduplication
  * with the xmlns:xsi declaration that ELEMENTS XSINIL emits is handled
@@ -1003,36 +1062,67 @@ xml_escape_attr_value(const std::string &in)
  * present in ns_decls and suppresses the redundant per-row XSINIL declaration.
  */
 static void
-build_xmlnamespace_context(const std::vector<TSqlParser::Xml_declarationContext *> &decls)
+build_xmlnamespace_context(
+	const std::vector<TSqlParser::Xml_declarationContext *> &decls,
+	XmlNamespaceContext &out)
 {
 	static const std::string xml_ns_uri = "http://www.w3.org/XML/1998/namespace";
+
+	/*
+	 * Earlier versions took a whitespace-only URI and one with a character
+	 * XML does not allow, which T-SQL rejects at CREATE. A restore (and so a
+	 * major version upgrade) keeps such a URI as written, so the database
+	 * restores; anything that compiles the T-SQL again, a call of the
+	 * stored routine included, gets the error. An empty prefix is treated
+	 * the same way.
+	 */
+	bool		restoring = babelfish_dump_restore;
 	std::set<std::string> seen_prefixes;
 	bool has_default = false;
 	/* (prefix, uri) in declaration order; prefix is empty for DEFAULT */
 	std::vector<std::pair<std::string, std::string>> parsed;
 
-	xmlnamespace_ctx.clear();
+	out.clear();
 	if (decls.empty())
 		return;
 
 	for (auto *decl : decls)
 	{
 		std::string prefix;
+		std::string written;	/* the URI as written */
 		std::string uri;
 		bool is_default = (decl->DEFAULT() != nullptr);
 
+		/* All checks below and both outputs use the collapsed URI */
 		if (is_default)
-			uri = strip_string_literal(::getFullText(decl->char_string()));
+			written = strip_string_literal(::getFullText(decl->char_string()));
 		else
 		{
-			uri = strip_string_literal(::getFullText(decl->xml_namespace_uri));
+			written = strip_string_literal(
+				::getFullText(decl->xml_namespace_uri));
 			prefix = stripQuoteFromId(decl->id());
 		}
+		uri = collapse_uri_whitespace(written);
 
-		/* Empty URI is not allowed */
-		if (uri.empty())
-			throw PGErrorWrapperException(ERROR, ERRCODE_SYNTAX_ERROR,
-				"Empty URI is not allowed in WITH XMLNAMESPACES clause.", 0, 0);
+		/*
+		 * [] and "" strip to an empty prefix, which the NCName loop below
+		 * would let through. A restore keeps it as written, with no further
+		 * checks on the declaration, so the database restores; the outputs
+		 * then hold it as a DEFAULT (with a DEFAULT as well, twice), which
+		 * is never run during a restore. A call compiles the body again and
+		 * gets the error.
+		 */
+		if (!is_default && prefix.empty())
+		{
+			if (!restoring)
+				throw PGErrorWrapperException(ERROR, ERRCODE_SYNTAX_ERROR,
+					"An object or column name is missing or empty. For SELECT INTO "
+					"statements, verify each column has a name. For other statements, "
+					"look for empty alias names. Aliases defined as \"\" or [] are not "
+					"allowed. Change the alias to a valid name.", 0, 0);
+			parsed.emplace_back(prefix, written);
+			continue;
+		}
 
 		if (is_default)
 		{
@@ -1056,7 +1146,7 @@ build_xmlnamespace_context(const std::vector<TSqlParser::Xml_declarationContext 
 			 * for the W3C NameStartChar set).
 			 * NameChar: NameStartChar | digit | '-' | '.'.
 			 *
-			 * Report the first invalid character, mirroring SQL Server's
+			 * Report the first invalid character, mirroring T-SQL's
 			 * error message format. ':' is reported via its own message
 			 * because T-SQL's check is colon-specific.
 			 */
@@ -1111,32 +1201,112 @@ build_xmlnamespace_context(const std::vector<TSqlParser::Xml_declarationContext 
 			 * assembled array literal.
 			 */
 			if (prefix == "xsi")
-				xmlnamespace_ctx.xsi_declared_uri = uri;
+				out.xsi_declared_uri = uri;
 		}
+
+		/*
+		 * The URI must consist of XML 1.0 characters: C0 controls other than
+		 * TAB, LF and CR (already collapsed to spaces) and U+FFFE/U+FFFF are
+		 * rejected, the first one is reported. T-SQL checks this after the
+		 * prefix, so it sits here.
+		 *
+		 * T-SQL shows a message argument that holds U+FFFF cut right after
+		 * it, with its last three characters turned into dots.
+		 *
+		 * The URI is a substring of the batch text, which the server has
+		 * already verified as UTF-8, cut only at ASCII bytes. So EF BF is
+		 * always followed by its third byte here.
+		 */
+		auto shown = [](const std::string &s) {
+			size_t		cut = s.find("\xEF\xBF\xBF");
+			std::string t;
+			int			dots = 0;
+
+			if (cut == std::string::npos)
+				return s;
+			t = s.substr(0, cut + 3);
+			while (dots < 3 && !t.empty())
+			{
+				size_t		j = t.size() - 1;
+
+				while (j > 0 && ((unsigned char) t[j] & 0xC0) == 0x80)
+					j--;
+				t.erase(j);
+				dots++;
+			}
+			return t + std::string(dots, '.');
+		};
+
+		for (size_t i = 0; i < uri.size(); i++)
+		{
+			unsigned char c = (unsigned char) uri[i];
+			bool is_nonchar = (c == 0xEF && i + 2 < uri.size() &&
+							   (unsigned char) uri[i + 1] == 0xBF &&
+							   ((unsigned char) uri[i + 2] == 0xBE ||
+								(unsigned char) uri[i + 2] == 0xBF));
+
+			if ((c < 0x20 || is_nonchar) && restoring)
+			{
+				uri = written;
+				break;
+			}
+			if (c < 0x20 || is_nonchar)
+			{
+				std::string bad = shown(uri.substr(i, is_nonchar ? 3 : 1));
+				std::string uri_shown = shown(uri);
+				/* The code shown with %04X, at most 0xFFFF */
+				unsigned int code = is_nonchar ?
+					(0xFFC0 | ((unsigned char) uri[i + 2] & 0x3F)) : c;
+
+				throw PGErrorWrapperException(ERROR, ERRCODE_SYNTAX_ERROR,
+					format_errmsg("URI '%s' used in WITH XMLNAMESPACES is invalid. "
+						"'%s'(0x%04X) is the first character at fault.",
+						uri_shown.c_str(), bad.c_str(), code), 0, 0);
+			}
+		}
+
+		/*
+		 * Checked last: T-SQL reports a problem with the prefix, or a second
+		 * DEFAULT, ahead of an empty URI in the same declaration.
+		 */
+		if (uri.empty() && restoring)
+			uri = written;
+		if (uri.empty())
+			throw PGErrorWrapperException(ERROR, ERRCODE_SYNTAX_ERROR,
+				"Empty URI is not allowed in WITH XMLNAMESPACES clause.", 0, 0);
 
 		parsed.emplace_back(prefix, uri);
 	}
 
 	/* Namespace array for xpath(), in declaration order */
-	std::string array_literal = "'{{";
+	std::string array_literal = "CAST('{{";
 	bool first = true;
 	for (const auto &entry : parsed)
 	{
 		if (!first)
 			array_literal += "},{";
 		first = false;
-		array_literal += "\"" + entry.first + "\",\"" +
-			escape_for_pg_array_literal(entry.second) + "\"";
+		array_literal += "\"" + escape_for_pg_array_literal(entry.first) +
+			"\",\"" + escape_for_pg_array_literal(entry.second) + "\"";
 	}
-	array_literal += "}}'::_text";
+	/*
+	 * Qualified, so a type named _text in a schema ahead of pg_catalog on the
+	 * search path (dbo, for one) is not picked instead.
+	 */
+	array_literal += "}}' AS pg_catalog._text)";
 
 	/*
 	 * xmlns declarations for FOR XML, in reverse declaration order. Exactly one
-	 * space between declarations, none leading or trailing.
+	 * space between declarations, none leading or trailing. 'xml' is bound
+	 * implicitly, and T-SQL never emits xmlns:xml.
 	 */
 	std::string decls_string;
+	bool non_xml_declared = false;
 	for (auto it = parsed.rbegin(); it != parsed.rend(); ++it)
 	{
+		if (it->first == "xml")
+			continue;
+		non_xml_declared = true;
 		if (!decls_string.empty())
 			decls_string += " ";
 		std::string escaped_uri = xml_escape_attr_value(it->second);
@@ -1146,9 +1316,296 @@ build_xmlnamespace_context(const std::vector<TSqlParser::Xml_declarationContext 
 			decls_string += "xmlns:" + it->first + "=\"" + escaped_uri + "\"";
 	}
 
-	xmlnamespace_ctx.array_literal = array_literal;
-	xmlnamespace_ctx.decls_for_forxml = decls_string;
-	xmlnamespace_ctx.declared_prefixes = seen_prefixes;
+	out.array_literal = array_literal;
+	out.decls_for_forxml = decls_string;
+	out.declared_prefixes = seen_prefixes;
+	out.non_xml_namespace_declared = non_xml_declared;
+}
+
+/*
+ * The WITH XMLNAMESPACES clause owned by a statement node, or nullptr. Only
+ * these five rules carry a with_expression.
+ */
+static TSqlParser::With_expressionContext *
+owned_xmlnamespaces_clause(antlr4::tree::ParseTree *node)
+{
+	TSqlParser::With_expressionContext *wctx = nullptr;
+
+	if (auto *sel =
+		dynamic_cast<TSqlParser::Select_statement_standaloneContext *>(node))
+		wctx = sel->with_expression();
+	else if (auto *ins =
+			 dynamic_cast<TSqlParser::Insert_statementContext *>(node))
+		wctx = ins->with_expression();
+	else if (auto *upd =
+			 dynamic_cast<TSqlParser::Update_statementContext *>(node))
+		wctx = upd->with_expression();
+	else if (auto *del =
+			 dynamic_cast<TSqlParser::Delete_statementContext *>(node))
+		wctx = del->with_expression();
+	else if (auto *mrg =
+			 dynamic_cast<TSqlParser::Merge_statementContext *>(node))
+		wctx = mrg->with_expression();
+
+	return (wctx && wctx->XMLNAMESPACES()) ? wctx : nullptr;
+}
+
+/*
+ * The namespace array to append to an XML data type method call, or "" when
+ * no WITH XMLNAMESPACES applies to it. 'declared' (optional) receives the
+ * prefixes that clause binds, DEFAULT excluded.
+ *
+ * The tsqlBuilder walk has already built the statement's context. The
+ * batch-level walk of CREATE/ALTER PROCEDURE/FUNCTION/TRIGGER runs only
+ * tsqlCommonMutator, which never builds it, yet its rewrite is what gets
+ * stored as the routine body. So find the clause of the enclosing statement
+ * here instead; that also keeps the bindings to that one statement. For
+ * CREATE/ALTER VIEW the batch-level path builds the context itself.
+ */
+static std::string
+xml_method_namespace_array(antlr4::ParserRuleContext *ctx,
+						   std::set<std::string> *declared = nullptr)
+{
+	if (!xmlnamespace_ctx.array_literal.empty())
+	{
+		if (declared)
+			*declared = xmlnamespace_ctx.declared_prefixes;
+		return xmlnamespace_ctx.array_literal;
+	}
+
+	for (antlr4::tree::ParseTree *node = ctx->parent; node; node = node->parent)
+	{
+		TSqlParser::With_expressionContext *wctx;
+		TSqlParser::Declare_xmlnamespaces_statementContext *dctx;
+		std::vector<TSqlParser::Xml_declarationContext *> decls;
+		antlr4::tree::ParseTree *clause = nullptr;
+
+		/* a clause never reaches past the statement that carries it */
+		if (dynamic_cast<TSqlParser::Sql_clausesContext *>(node))
+			break;
+
+		/* the call is inside one of the clause's CTEs */
+		wctx = dynamic_cast<TSqlParser::With_expressionContext *>(node);
+		if (wctx && wctx->XMLNAMESPACES())
+		{
+			decls = wctx->xml_dec;
+			clause = wctx;
+		}
+
+		dctx = dynamic_cast<
+			TSqlParser::Declare_xmlnamespaces_statementContext *>(node);
+		if (decls.empty() && dctx)
+		{
+			decls = dctx->xml_dec;
+			clause = dctx;
+		}
+
+		/* the call is in the statement that carries the clause */
+		if (decls.empty())
+		{
+			TSqlParser::With_expressionContext *owned =
+				owned_xmlnamespaces_clause(node);
+
+			if (owned)
+			{
+				decls = owned->xml_dec;
+				clause = owned;
+			}
+		}
+
+		if (!decls.empty())
+		{
+			auto		cached = xmlnamespace_ctx_by_clause.find(clause);
+			XmlNamespaceContext found;
+
+			if (cached != xmlnamespace_ctx_by_clause.end())
+			{
+				if (declared)
+					*declared = cached->second.declared_prefixes;
+				return cached->second.array_literal;
+			}
+
+			/*
+			 * Fragments collected so far would be left behind for the next
+			 * statement, so drop them on the way out (as in
+			 * process_select_statement).
+			 */
+			try
+			{
+				build_xmlnamespace_context(decls, found);
+			}
+			catch (PGErrorWrapperException &e)
+			{
+				clear_rewritten_query_fragment();
+				throw;
+			}
+			if (declared)
+				*declared = found.declared_prefixes;
+			xmlnamespace_ctx_by_clause[clause] = found;
+			return found.array_literal;
+		}
+	}
+	return "";
+}
+
+/*
+ * T-SQL binds every prefix of an XML method's XQuery when the batch or the
+ * routine is compiled, and raises 2229 for one that is not bound. Bound are
+ * the clause's prefixes ('declared') and the prefixes XQuery predefines.
+ * String literals and variable names hold no prefix.
+ *
+ * Only XPath 1.0 is supported. A query that holds an XQuery-only construct
+ * (a prolog, a comment, a direct constructor or a doubled quote in a string
+ * literal) is not checked here, so that it gets the runtime "invalid XPath
+ * expression" error rather than a 2229 that a prolog or a constructor could
+ * have made wrong.
+ */
+static void
+check_xquery_prefixes(const std::string &xq,
+					  const std::set<std::string> &declared,
+					  const char *method, antlr4::ParserRuleContext *where)
+{
+	std::set<std::string> bound = declared;
+	std::string unbound;		/* the first prefix that is not bound */
+	bool		found = false;
+	char		last = '\0';	/* last significant character */
+	bool		after_keyword = false;	/* last token is a keyword */
+	size_t		n = xq.size();
+	size_t		i = 0;
+	auto at = [&](size_t k) -> unsigned char {
+		return k < n ? (unsigned char) xq[k] : '\0';
+	};
+	auto name_start = [](unsigned char c) {
+		return isalpha(c) || c == '_' || c >= 0x80;
+	};
+	auto name_char = [&](unsigned char c) {
+		return name_start(c) || isdigit(c) || c == '-' || c == '.';
+	};
+	auto read_name = [&](size_t k) {
+		while (k < n && name_char(at(k)))
+			k++;
+		return k;
+	};
+	auto operand_ends = [&]() {
+		return last != '\0' && (name_char((unsigned char) last) ||
+								strchr(")]*\"'", last) != NULL);
+	};
+
+	/*
+	 * Words after which "<name" starts a constructor, not a comparison. A word
+	 * is a keyword only where an operand ends before it; elsewhere it is a
+	 * name test, as div in "/r[a and div<b]" or "/r/div <b".
+	 */
+	static const std::set<std::string> expr_keywords = {
+		"return", "then", "else", "in", "satisfies", "and", "or", "div",
+		"idiv", "mod", "eq", "ne", "lt", "le", "gt", "ge", "is", "to",
+		"union", "intersect", "except"
+	};
+
+	for (const char *p : {"xml", "xs", "xsi", "fn", "xdt", "sql"})
+		bound.insert(p);
+
+	while (i < n)
+	{
+		unsigned char c = at(i);
+
+		/* a prolog separator, an enclosed expression or a comment */
+		if (c == ';' || c == '{' || c == '}' || (c == '(' && at(i + 1) == ':'))
+			return;
+		/* a direct constructor, comment, CDATA section or PI */
+		if (c == '<' && (name_start(at(i + 1)) || at(i + 1) == '!' ||
+						 at(i + 1) == '?') &&
+			(after_keyword || !operand_ends()))
+			return;
+		if (!isspace(c))
+			after_keyword = false;
+
+		if (c == '"' || c == '\'')
+		{
+			size_t		q = xq.find((char) c, i + 1);
+
+			/* a doubled quote */
+			if (q != std::string::npos && at(q + 1) == c)
+				return;
+			i = (q == std::string::npos) ? n : q + 1;
+			last = (char) c;
+		}
+		else if (c == '$')
+		{
+			i++;
+			while (i < n && (name_char(at(i)) || at(i) == ':'))
+				i++;
+			last = 'v';
+		}
+		else if (name_start(c) && (i == 0 || !name_char(at(i - 1))))
+		{
+			size_t		end = read_name(i);
+			std::string name = xq.substr(i, end - i);
+
+			if (at(end) == ':' && at(end + 1) == ':')
+			{
+				/* an axis: the name after it is a name test */
+				i = end + 2;
+				last = ':';
+				continue;
+			}
+			if (at(end) == ':' &&
+				(name_start(at(end + 1)) || at(end + 1) == '*'))
+			{
+				if (!found && bound.count(name) == 0)
+				{
+					unbound = name;
+					found = true;
+				}
+				i = (at(end + 1) == '*') ? end + 2 : read_name(end + 1);
+			}
+			else
+			{
+				i = end;
+				after_keyword = expr_keywords.count(name) > 0 && operand_ends();
+			}
+			last = after_keyword ? '+' : 'n';	/* an operator, or an operand */
+		}
+		else
+		{
+			if (!isspace(c))
+				last = (char) c;
+			i++;
+		}
+	}
+
+	if (found)
+		throw PGErrorWrapperException(ERROR, ERRCODE_SYNTAX_ERROR,
+			format_errmsg("XQuery [%s()]: The name \"%s\" does not denote a "
+				"namespace.", method, unbound.c_str()),
+			getLineAndPos(where));
+}
+
+/*
+ * Run check_xquery_prefixes for the string literal XQuery of an exist(),
+ * value() or query() call. A non-literal argument has already been rejected
+ * by validateXMLFunctionArgs.
+ */
+static void
+check_xml_method_prefixes(TSqlParser::Xml_func_argContext *fn,
+						  TSqlParser::Expression_listContext *args,
+						  const std::set<std::string> &declared)
+{
+	const char *method = fn->EXIST() ? "exist" : fn->VALUE() ? "value" :
+		fn->QUERY() ? "query" : nullptr;
+	TSqlParser::Constant_exprContext *cexpr;
+
+	if (!method || !args || args->expression().empty())
+		return;
+	cexpr = dynamic_cast<TSqlParser::Constant_exprContext *>(
+		args->expression()[0]);
+	if (cexpr && cexpr->constant()->char_string())
+	{
+		TSqlParser::Char_stringContext *xq = cexpr->constant()->char_string();
+
+		check_xquery_prefixes(strip_string_literal(::getFullText(xq)), declared,
+							  method, xq);
+	}
 }
 
 /*
@@ -1176,6 +1633,73 @@ subtree_declares_xmlnamespaces(antlr4::tree::ParseTree *node)
 			return true;
 	}
 	return false;
+}
+
+/*
+ * Validate every WITH XMLNAMESPACES clause below 'node', in source order.
+ */
+static void
+validate_subtree_xmlnamespaces(antlr4::tree::ParseTree *node)
+{
+	/* a C++ exception, since an ereport would skip the destructors */
+	if (stack_is_too_deep())
+		throw PGErrorWrapperException(ERROR, ERRCODE_STATEMENT_TOO_COMPLEX,
+			"stack depth limit exceeded", 0, 0);
+
+	for (auto *child : node->children)
+	{
+		TSqlParser::Declare_xmlnamespaces_statementContext *dctx;
+		TSqlParser::With_expressionContext *wctx;
+
+		dctx = dynamic_cast<
+			TSqlParser::Declare_xmlnamespaces_statementContext *>(child);
+		if (dctx)
+		{
+			XmlNamespaceContext tmp;
+
+			build_xmlnamespace_context(dctx->xml_dec, tmp);
+		}
+
+		wctx = dynamic_cast<TSqlParser::With_expressionContext *>(child);
+		if (wctx && wctx->XMLNAMESPACES())
+		{
+			XmlNamespaceContext tmp;
+
+			build_xmlnamespace_context(wctx->xml_dec, tmp);
+		}
+
+		validate_subtree_xmlnamespaces(child);
+	}
+}
+
+/*
+ * Strip the XMLNAMESPACES clause from the SQL text sent to PG.
+ * Grammar: WITH (XMLNAMESPACES(...) COMMA?)? (CTEs)*
+ *
+ * If CTEs follow, strip "XMLNAMESPACES(...) ," leaving "WITH cte AS(...)".
+ * If no CTEs follow, strip "WITH XMLNAMESPACES(...)" entirely.
+ */
+static void
+strip_xmlnamespaces_clause(TSqlParser::With_expressionContext *ctx)
+{
+	size_t strip_start;
+	size_t strip_end;
+	if (!ctx->ctes.empty())
+	{
+		/* CTEs present: strip from XMLNAMESPACES up to the first CTE */
+		strip_start = ctx->XMLNAMESPACES()->getSymbol()->getStartIndex();
+		strip_end = ctx->ctes[0]->start->getStartIndex();
+	}
+	else
+	{
+		/* No CTEs: strip from WITH to end of RR_BRACKET */
+		strip_start = ctx->WITH()->getSymbol()->getStartIndex();
+		strip_end = ctx->RR_BRACKET()->getSymbol()->getStopIndex() + 1;
+	}
+	std::string original_text = ctx->start->getInputStream()->getText(
+		antlr4::misc::Interval(strip_start, strip_end - 1));
+	rewritten_query_fragment.emplace(std::make_pair(strip_start,
+		std::make_pair(original_text, "")));
 }
 
 /*
@@ -1207,18 +1731,22 @@ defer_forxml_prefix_validation(antlr4::ParserRuleContext *ctx)
 
 /*
  * Raise T-SQL's error 6846 when a FOR XML identifier carries a namespace prefix
- * that WITH XMLNAMESPACES did not declare.
+ * that WITH XMLNAMESPACES did not declare, and 6850 when an 'xml' name has an
+ * empty local part or a further colon.
  *
  * 'probe' is the name the prefix is read from and 'reported_name' the name that
  * goes into the message: they differ for a PATH attribute alias, where the
  * leading '@' is not part of the prefix but is still echoed back by T-SQL.
  * 'name_kind' is the position the identifier was used in ("column name",
  * "row name", "ROOT name"), which T-SQL spells out in the message.
+ * 'invalid_kind' starts the 6850 message ("Column", "Row", "ROOT", or "" for a
+ * RAW/AUTO column name, as T-SQL leaves the position out).
  */
 static void
 validate_forxml_name_prefix(const std::string &probe,
 							const std::string &reported_name,
-							const char *name_kind)
+							const char *name_kind,
+							const char *invalid_kind)
 {
 	size_t colon = probe.find(':');
 
@@ -1234,6 +1762,20 @@ validate_forxml_name_prefix(const std::string &probe,
 		return;
 
 	std::string prefix = probe.substr(0, colon);
+
+	/* 'xml' is always bound; its local part must be non-empty, with no colon */
+	if (prefix == "xml")
+	{
+		std::string local = probe.substr(colon + 1);
+
+		if (local.empty() || local.find(':') != std::string::npos)
+			throw PGErrorWrapperException(ERROR, ERRCODE_SYNTAX_ERROR,
+				format_errmsg("%s name '%s' contains an invalid XML identifier "
+					"as required by FOR XML; ':'(0x003A) is the first "
+					"character at fault.",
+					invalid_kind, reported_name.c_str()), 0, 0);
+		return;
+	}
 
 	if (xmlnamespace_ctx.declared_prefixes.count(prefix) == 0)
 		throw PGErrorWrapperException(ERROR, ERRCODE_SYNTAX_ERROR,
@@ -1290,7 +1832,7 @@ validate_forxml_row_and_root_prefixes(TSqlParser::For_clauseContext *forCtx)
 			{
 				std::string row_name = strip_string_literal(::getFullText(str));
 
-				validate_forxml_name_prefix(row_name, row_name, "row name");
+				validate_forxml_name_prefix(row_name, row_name, "row name", "Row");
 			}
 			row_name_next = false;
 			continue;
@@ -1302,10 +1844,30 @@ validate_forxml_row_and_root_prefixes(TSqlParser::For_clauseContext *forCtx)
 			{
 				std::string root_name = strip_string_literal(::getFullText(dir->char_string()));
 
-				validate_forxml_name_prefix(root_name, root_name, "ROOT name");
+				validate_forxml_name_prefix(root_name, root_name, "ROOT name", "ROOT");
 			}
 		}
 	}
+}
+
+/*
+ * Does the FOR XML clause carry the TYPE directive? With TYPE the result is
+ * an xml value, so T-SQL checks the RAW/AUTO column alias prefixes even when
+ * no WITH XMLNAMESPACES clause is in scope (6846).
+ *
+ * Only when the statement is validated (a batch, or CREATE and ALTER), not
+ * when a stored routine is compiled to run or restored: a routine stored
+ * before this check existed keeps running.
+ */
+static bool
+forxml_has_type(TSqlParser::For_clauseContext *fc)
+{
+	if (!fc || !pltsql_check_syntax || babelfish_dump_restore)
+		return false;
+	for (auto *d : fc->xml_common_directives())
+		if (d->TYPE())
+			return true;
+	return false;
 }
 
 /*
@@ -1313,29 +1875,37 @@ validate_forxml_row_and_root_prefixes(TSqlParser::For_clauseContext *forCtx)
  *
  * For every SELECT list alias of the form 'prefix:local' (only the char_string
  * form can carry a colon since 'id' aliases reject it), check that 'prefix' was
- * declared via WITH XMLNAMESPACES. If not, raise SQL Server's error 6846 message.
- *
- * The check is skipped when the namespace context is empty (no WITH XMLNAMESPACES
- * clause) — in that case the alias passes through unchanged and there is nothing
- * to validate.
+ * declared via WITH XMLNAMESPACES or is 'xml'; raise 6846 or 6850 if not.
+ * As in T-SQL, PATH always checks; RAW and AUTO check when a namespace other
+ * than 'xml' is declared, and otherwise, with TYPE, only undeclared prefixes.
  *
  * Helper handles both alias positions in select_list_elem:
  *   - SELECT col AS 'ns:Name'           -> expression_elem->as_column_alias
  *   - SELECT 'ns:Name' = col            -> expression_elem->column_alias (left side)
  */
 static void
-validate_forxml_column_alias_prefixes(TSqlParser::Select_listContext *selectList, bool is_path)
+validate_forxml_column_alias_prefixes(TSqlParser::Select_listContext *selectList, bool is_path,
+									  bool is_type = false)
 {
 	/*
 	 * For PATH mode, T-SQL always validates prefixed aliases (and errors when
 	 * the prefix isn't declared) regardless of whether WITH XMLNAMESPACES is
-	 * present. For RAW/AUTO, validation only applies when declarations exist.
+	 * present. For RAW/AUTO, validation applies when a namespace other than
+	 * 'xml' is declared or the output is TYPE.
 	 */
-	if (!is_path && xmlnamespace_ctx.declared_prefixes.empty() && xmlnamespace_ctx.decls_for_forxml.empty())
+	bool		no_declarations = !xmlnamespace_ctx.non_xml_namespace_declared;
+
+	if (!is_path && !is_type && no_declarations)
 		return;
+
+	/*
+	 * Checked only because of TYPE: the predefined 'xml' prefix is always
+	 * bound, so an alias such as xml:lang is valid there.
+	 */
+	bool		type_only = !is_path && is_type && no_declarations;
 	if (!selectList)
 		return;
-	auto check_alias = [is_path](TSqlParser::Column_aliasContext *alias_ctx) {
+	auto check_alias = [is_path, type_only](TSqlParser::Column_aliasContext *alias_ctx) {
 		if (!alias_ctx)
 			return;
 		std::string raw;
@@ -1393,7 +1963,10 @@ validate_forxml_column_alias_prefixes(TSqlParser::Select_listContext *selectList
 		 */
 		if (probe.find('/') != std::string::npos || probe.find('@') != std::string::npos)
 			return;
-		validate_forxml_name_prefix(probe, name, "column name");
+		if (type_only && probe.compare(0, 4, "xml:") == 0)
+			return;
+		validate_forxml_name_prefix(probe, name, "column name",
+									is_path ? "Column" : "");
 	};
 	for (auto *elem : selectList->select_list_elem())
 	{
@@ -1416,7 +1989,7 @@ validate_forxml_column_alias_prefixes(TSqlParser::Select_listContext *selectList
 static InsertExecInfo *
 get_insert_exec_info(TSqlParser::Dml_statementContext *ctx)
 {
-	InsertExecInfo *info = (InsertExecInfo *) palloc0(sizeof(InsertExecInfo));
+	InsertExecInfo *info = makeNode(InsertExecInfo);
 	char *tbl_name = NULL;
 	char *tbl_schema = NULL;
 	char *tbl_db = NULL;
@@ -1457,7 +2030,7 @@ get_insert_exec_info(TSqlParser::Dml_statementContext *ctx)
 				std::string col_name = stripQuoteFromId(ids.back());
 				if (!col_name.empty())
 					column_list = lappend(column_list,
-						downcase_truncate_identifier(col_name.c_str(), col_name.length(), true));
+						makeString(downcase_truncate_identifier(col_name.c_str(), col_name.length(), true)));
 			}
 		}
 	}
@@ -1770,6 +2343,17 @@ public:
 			rewritten_query_fragment.emplace(std::make_pair(ctx->id().back()->start->getStartIndex(), std::make_pair(::getFullText(ctx->id().back()), delimit_identifier(ctx->id().back()))));
 	}
 
+	/*
+	 * PG's multi-argument GROUPING() returns the same bitmask as T-SQL
+	 * GROUPING_ID(), so only the function name needs rewriting.
+	 */
+	void exitAggregate_windowed_function(TSqlParser::Aggregate_windowed_functionContext *ctx) override
+	{
+		if (ctx->GROUPING_ID())
+			rewritten_query_fragment.emplace(std::make_pair(ctx->GROUPING_ID()->getSymbol()->getStartIndex(),
+				std::make_pair(::getFullText(ctx->GROUPING_ID()), "GROUPING")));
+	}
+
 	void exitFunction_call(TSqlParser::Function_callContext *ctx) override
 	{
 		handleGeospatialFunctionsInFunctionCall(ctx);
@@ -1883,8 +2467,14 @@ public:
 		 * overload is resolved.
 		 */
 		std::string nodes_tail = ", " + expr;
-		if (!xmlnamespace_ctx.array_literal.empty())
-			nodes_tail += ", " + xmlnamespace_ctx.array_literal;
+		std::set<std::string> declared;
+		std::string ns_array = xml_method_namespace_array(ctx, &declared);
+		if (ctx->xquery)
+			check_xquery_prefixes(
+				strip_string_literal(::getFullText(ctx->xquery)),
+				declared, "nodes", ctx->xquery);
+		if (!ns_array.empty())
+			nodes_tail += ", " + ns_array;
 		rewritten_query_fragment.emplace(std::make_pair(ctx->RR_BRACKET()->getSymbol()->getStartIndex(), std::make_pair("", nodes_tail)));		
 	}
 	
@@ -3091,6 +3681,19 @@ public:
 	{
 		if (statementMutator)
 			process_select_statement(selectCtx, statementMutator.get());
+		else if (in_func_body_return_select_body &&
+				 pltsql_check_syntax && !babelfish_dump_restore &&
+				 selectCtx->for_clause() && selectCtx->for_clause()->XML())
+		{
+			/*
+			 * An inline table-valued function body is built by handleITVFBody
+			 * without a statement mutator, so make its FOR XML checks here.
+			 * Only when CREATE or ALTER validates the body, as T-SQL does: a
+			 * function stored before these checks existed still restores and
+			 * runs. The clause's URI checks still apply when it is called.
+			 */
+			validate_forxml_clause(selectCtx);
+		}
 	}
 
 	void enterBatch_level_statement(TSqlParser::Batch_level_statementContext *ctx) override
@@ -3357,32 +3960,8 @@ public:
 			std::vector<TSqlParser::Xml_declarationContext *> decls;
 			for (auto *d : ctx->xml_dec)
 				decls.push_back(d);
-			build_xmlnamespace_context(decls);
-			/*
-			 * Strip the XMLNAMESPACES clause from the SQL text sent to PG.
-			 * Grammar: WITH (XMLNAMESPACES(...) COMMA?)? (CTEs)*
-			 *
-			 * If CTEs follow, strip "XMLNAMESPACES(...) ," leaving "WITH cte AS(...)".
-			 * If no CTEs follow, strip "WITH XMLNAMESPACES(...)" entirely.
-			 */
-			size_t strip_start;
-			size_t strip_end;
-			if (!ctx->ctes.empty())
-			{
-				/* CTEs present: strip from XMLNAMESPACES token to just before first CTE */
-				strip_start = ctx->XMLNAMESPACES()->getSymbol()->getStartIndex();
-				strip_end = ctx->ctes[0]->start->getStartIndex();
-			}
-			else
-			{
-				/* No CTEs: strip from WITH to end of RR_BRACKET */
-				strip_start = ctx->WITH()->getSymbol()->getStartIndex();
-				strip_end = ctx->RR_BRACKET()->getSymbol()->getStopIndex() + 1;
-			}
-			std::string original_text = ctx->start->getInputStream()->getText(
-				antlr4::misc::Interval(strip_start, strip_end - 1));
-			rewritten_query_fragment.emplace(std::make_pair(strip_start,
-				std::make_pair(original_text, "")));
+			build_xmlnamespace_context(decls, xmlnamespace_ctx);
+			strip_xmlnamespaces_clause(ctx);
 		}
 	}
 
@@ -3410,7 +3989,7 @@ public:
 			std::vector<TSqlParser::Xml_declarationContext *> decls;
 			for (auto *d : xmlns_ctx->xml_dec)
 				decls.push_back(d);
-			build_xmlnamespace_context(decls);
+			build_xmlnamespace_context(decls, xmlnamespace_ctx);
 			/* Find the inner DML and create a PLtsql_stmt for it */
 			ParserRuleContext *inner_dml = nullptr;
 			if (xmlns_ctx->select_statement())
@@ -3559,6 +4138,15 @@ public:
 	// NB: similar code is in tsqlMutator
 	void exitChar_string(TSqlParser::Char_stringContext *ctx) override
 	{
+		/*
+		 * A WITH XMLNAMESPACES URI never reaches the backend: the clause is
+		 * taken out of the query text and the URI is read from the parse
+		 * tree, which handles a double-quoted literal itself. Rewriting it
+		 * here would put a second mutation inside the stripped range.
+		 */
+		if (dynamic_cast<TSqlParser::Xml_declarationContext *>(ctx->parent))
+			return;
+
 		std::string str = getFullText(ctx);
 
 		if (str.front() == 'N')
@@ -3862,6 +4450,26 @@ public:
 			rewritten_query_fragment.emplace(std::make_pair(ctx->FOR()->getSymbol()->getStartIndex(), std::make_pair(::getFullText(ctx->FOR()), "")));
 			rewritten_query_fragment.emplace(std::make_pair(ctx->full_object_name()->start->getStartIndex(), std::make_pair(::getFullText(ctx->full_object_name()), nextval_string)));
 		}
+		/*
+		 * The generic function call alternative accepts an OVER clause so that
+		 * user-defined aggregates can be used as window functions. T-SQL only
+		 * allows OVER on aggregate and ranking functions, and a user-defined
+		 * aggregate is always invoked with a schema-qualified name, so an
+		 * unqualified name followed by OVER is a built-in function that is not
+		 * an aggregate (e.g. ISNULL). Raise the T-SQL error here instead of
+		 * letting the backend report a PostgreSQL-specific one.
+		 */
+		if (ctx->over_clause() && ctx->func_proc_name_server_database_schema())
+		{
+			auto fpnsds = ctx->func_proc_name_server_database_schema();
+
+			if (fpnsds->DOT().empty())
+				throw PGErrorWrapperException(ERROR, ERRCODE_WRONG_OBJECT_TYPE,
+											  format_errmsg("The function '%s' is not a valid windowing function, and cannot be used with the OVER clause.",
+															::stripQuoteFromId(fpnsds->id().back()).c_str()),
+											  getLineAndPos(ctx->over_clause()));
+		}
+
 		if (ctx->analytic_windowed_function())
 		{
 			auto actx = ctx->analytic_windowed_function();
@@ -4819,7 +5427,12 @@ static void process_query_specification(
 			if (!nse)
 				throw PGErrorWrapperException(ERROR, ERRCODE_SYNTAX_ERROR, format_errmsg("\"%s\" is not a known variable", ::getFullText(elem->LOCAL_ID()).c_str()), getLineAndPos(elem));
 
-			/* Rewrite @var = expr to @var=sys.pltsql_assign_var(dno, cast((expr) as type)) */
+			/*
+			 * Rewrite @var = expr to @var=sys.pltsql_assign_var(dno, cast((expr) as type)).
+			 * assigned_xmlnodes_column() in pl_handler.c finds expr by its position in
+			 * this text and in the compound form below; keep them in step (tests in
+			 * xml_nodes_column_usage).
+			 */
 			repl_text = psprintf("sys.pltsql_assign_var(%d, %s)",
 									nse->itemno,
 									rewrite_assignment_expression((PLtsql_var *) pltsql_Datums[nse->itemno],
@@ -4897,6 +5510,72 @@ static void process_select_statement_standalone(
 }
 
 /*
+ * The checks T-SQL makes on a FOR XML clause when the statement is compiled:
+ * an xsi prefix bound elsewhere together with ELEMENTS XSINIL, and the
+ * prefixes of the row name, the ROOT name and the column aliases.
+ */
+static void
+validate_forxml_clause(TSqlParser::Select_statementContext *selectCtx)
+{
+	/*
+	 * Validate xsi prefix conflict with ELEMENTS XSINIL.
+	 * If XSINIL is specified and the user declared the 'xsi' prefix
+	 * via WITH XMLNAMESPACES to a URI other than the schema-instance
+	 * URI, reject the statement. The xsi binding is captured directly
+	 * in build_xmlnamespace_context (source of truth) so this check is
+	 * a simple string compare with no re-parsing.
+	 */
+	if (!xmlnamespace_ctx.xsi_declared_uri.empty() &&
+		!selectCtx->for_clause()->XSINIL().empty() &&
+		xmlnamespace_ctx.xsi_declared_uri != "http://www.w3.org/2001/XMLSchema-instance")
+	{
+		throw PGErrorWrapperException(ERROR,
+			ERRCODE_SYNTAX_ERROR,
+			"Redefinition of 'xsi' XML namespace prefix is not supported "
+			"with ELEMENTS XSINIL option of FOR XML.",
+			0, 0);
+	}
+	/* Left to the walk of the body's own parse tree where applicable */
+	if (!defer_forxml_prefix_validation(selectCtx))
+	{
+		/*
+		 * Rewrite fragments collected so far are keyed by position in
+		 * this statement. Throwing out of the walk would leave them
+		 * behind for the next statement to trip over, so drop them on
+		 * the way out (same handling as exitDml_statement).
+		 */
+		try
+		{
+			/*
+			 * Validate the prefixes on the row name and the ROOT name.
+			 * This is checked ahead of the column aliases to match the
+			 * order T-SQL reports them in, and is not conditional on a
+			 * WITH XMLNAMESPACES clause being present.
+			 */
+			validate_forxml_row_and_root_prefixes(selectCtx->for_clause());
+			/*
+			 * Validate prefixed FOR XML column aliases against the
+			 * declared namespace prefixes. T-SQL raises error 6846
+			 * when an alias references a prefix not in the
+			 * WITH XMLNAMESPACES declaration. PATH mode validates even
+			 * without WITH XMLNAMESPACES; RAW/AUTO validate when a
+			 * namespace other than 'xml' is declared or the output is TYPE.
+			 */
+			TSqlParser::Query_specificationContext *qctx = get_query_specification(selectCtx);
+			if (qctx && qctx->select_list())
+				validate_forxml_column_alias_prefixes(qctx->select_list(),
+					selectCtx->for_clause()->PATH() != nullptr,
+					forxml_has_type(selectCtx->for_clause()));
+		}
+		catch (PGErrorWrapperException &e)
+		{
+			clear_rewritten_query_fragment();
+			throw;
+		}
+	}
+}
+
+/*
  * Necessary mutations for select_statement
  */
 static void process_select_statement(
@@ -4910,61 +5589,7 @@ static void process_select_statement(
 		if (selectCtx->for_clause()->XML()) // FOR XML
 		{
 			Assert(selectCtx->for_clause()->RAW() || selectCtx->for_clause()->PATH() || selectCtx->for_clause()->AUTO());
-			/*
-			 * Validate xsi prefix conflict with ELEMENTS XSINIL.
-			 * If XSINIL is specified and the user declared the 'xsi' prefix
-			 * via WITH XMLNAMESPACES to a URI other than the schema-instance
-			 * URI, reject the statement. The xsi binding is captured directly
-			 * in build_xmlnamespace_context (source of truth) so this check is
-			 * a simple string compare with no re-parsing.
-			 */
-			if (!xmlnamespace_ctx.xsi_declared_uri.empty() &&
-				!selectCtx->for_clause()->XSINIL().empty() &&
-				xmlnamespace_ctx.xsi_declared_uri != "http://www.w3.org/2001/XMLSchema-instance")
-			{
-				throw PGErrorWrapperException(ERROR,
-					ERRCODE_SYNTAX_ERROR,
-					"Redefinition of 'xsi' XML namespace prefix is not supported "
-					"with ELEMENTS XSINIL option of FOR XML.",
-					0, 0);
-			}
-			/* Left to the walk of the body's own parse tree where applicable */
-			if (!defer_forxml_prefix_validation(selectCtx))
-			{
-				/*
-				 * Rewrite fragments collected so far are keyed by position in
-				 * this statement. Throwing out of the walk would leave them
-				 * behind for the next statement to trip over, so drop them on
-				 * the way out (same handling as exitDml_statement).
-				 */
-				try
-				{
-					/*
-					 * Validate the prefixes on the row name and the ROOT name.
-					 * This is checked ahead of the column aliases to match the
-					 * order T-SQL reports them in, and is not conditional on a
-					 * WITH XMLNAMESPACES clause being present.
-					 */
-					validate_forxml_row_and_root_prefixes(selectCtx->for_clause());
-					/*
-					 * Validate prefixed FOR XML column aliases against the
-					 * declared namespace prefixes. SQL Server raises error 6846
-					 * when an alias references a prefix not in the
-					 * WITH XMLNAMESPACES declaration. PATH mode validates even
-					 * without WITH XMLNAMESPACES; RAW/AUTO only validate when
-					 * declarations are present.
-					 */
-					TSqlParser::Query_specificationContext *qctx = get_query_specification(selectCtx);
-					if (qctx && qctx->select_list())
-						validate_forxml_column_alias_prefixes(qctx->select_list(),
-							selectCtx->for_clause()->PATH() != nullptr);
-				}
-				catch (PGErrorWrapperException &e)
-				{
-					clear_rewritten_query_fragment();
-					throw;
-				}
-			}
+			validate_forxml_clause(selectCtx);
 			/*
 			 * Attach namespace declarations to the enclosing exec stmt so the
 			 * backend parser can include them as the last (10th) aggregate
@@ -5096,6 +5721,13 @@ antlr_parse_query(const char *sourceText, bool useSLLParsing) {
 	{
 		// TSqlParser::Tsql_fileContext *tree = parser.tsql_file();
 		tree::ParseTree *tree = nullptr;
+
+		/*
+		 * Rewrite state belongs to one parse. A parse that failed part-way
+		 * through can leave it set, and this parse would apply it to its own
+		 * text.
+		 */
+		clear_rewritten_query_fragment();
 
 		/*
 		 * The semantic of "RETURN SELECT ..." depends on whether it is used in Inlined Table Value Function or not.
@@ -5475,6 +6107,31 @@ rewriteBatchLevelStatement(
 		if (ctx->create_or_alter_trigger()->create_or_alter_dml_trigger()->for_replication())
 			removeCtxStringFromQuery(expr, ctx->create_or_alter_trigger()->create_or_alter_dml_trigger()->for_replication(), ctx);
 
+	/*
+	 * The backend parser reads the CREATE text before a routine body is
+	 * compiled and rejects AS [] with its own lexer error, so every clause is
+	 * checked here first, in source order.
+	 */
+	validate_subtree_xmlnamespaces(ctx);
+
+	/*
+	 * A view's SELECT is parsed only by the backend grammar, which has no
+	 * WITH XMLNAMESPACES, so the clause is taken out here and its bindings
+	 * kept for this walk, as tsqlBuilder does for other statements.
+	 */
+	if (ctx->create_or_alter_view())
+	{
+		auto *vctx = ctx->create_or_alter_view();
+		TSqlParser::With_expressionContext *vwctx =
+			owned_xmlnamespaces_clause(vctx->select_statement_standalone());
+
+		if (vwctx)
+		{
+			build_xmlnamespace_context(vwctx->xml_dec, xmlnamespace_ctx);
+			strip_xmlnamespaces_clause(vwctx);
+		}
+	}
+
 	// Run common mutator
 	tsqlCommonMutator cm;
 	antlr4::tree::ParseTreeWalker cmwalker;
@@ -5696,6 +6353,12 @@ private:
 
 extern "C"
 {
+	/* True while SET PARSEONLY is ON: every parse returns an empty block */
+	bool pltsql_parseonly_enabled(void)
+	{
+		return pltsql_parseonly;
+	}
+
 	void toDotTSql(PLtsql_stmt *tree, const char *source, const char *fileName)
 	{
 		if (!pltsql_dump_antlr_query_graph)
@@ -6630,6 +7293,18 @@ makeReturnQueryStmt(TSqlParser::Select_statement_standaloneContext *ctx, bool it
 		}
 		itvf_mutator.run();
 		result->query->itvf_query = itvf_expr->query;
+
+		/*
+		 * The body of an inline table-valued function runs as this RETURN
+		 * QUERY rather than as a PLtsql_stmt_execsql, so its WITH
+		 * XMLNAMESPACES declarations for FOR XML are kept here, where the
+		 * backend grammar finds them when the body is executed. The planning
+		 * of itvf_query at CREATE time, which only derives the column list,
+		 * does not see them; the FOR XML result type does not depend on them.
+		 */
+		if (!xmlnamespace_ctx.decls_for_forxml.empty())
+			result->xml_namespace_decls =
+				pstrdup(xmlnamespace_ctx.decls_for_forxml.c_str());
 	}
 	return result;
 }
@@ -6782,7 +7457,8 @@ validate_forxml_prefixes_in_initializer(antlr4::tree::ParseTree *node)
 			qctx = get_query_specification(sctx);
 			if (qctx && qctx->select_list())
 				validate_forxml_column_alias_prefixes(qctx->select_list(),
-					sctx->for_clause()->PATH() != nullptr);
+					sctx->for_clause()->PATH() != nullptr,
+					forxml_has_type(sctx->for_clause()));
 		}
 
 		validate_forxml_prefixes_in_initializer(child);
@@ -7119,10 +7795,28 @@ makeSetStatement(TSqlParser::Set_statementContext *ctx, tsqlBuilder &builder)
 
 		auto expr = makeTsqlExpr(sctx, false);
 
+		/*
+		 * This statement is built before the walk reaches the query, so take
+		 * its WITH XMLNAMESPACES clause out here, as for a view, and keep the
+		 * declarations on the query for FOR XML when the cursor is opened.
+		 */
+		TSqlParser::With_expressionContext *xmlns_wctx =
+			owned_xmlnamespaces_clause(sctx);
+
+		if (xmlns_wctx)
+		{
+			build_xmlnamespace_context(xmlns_wctx->xml_dec, xmlnamespace_ctx);
+			strip_xmlnamespaces_clause(xmlns_wctx);
+		}
+
 		PLtsql_expr_query_mutator mutator(expr, sctx);
 		process_select_statement_standalone(sctx, &mutator, builder);
 		add_rewritten_query_fragment_to_mutator(&mutator);
 		mutator.run();
+
+		if (xmlns_wctx && !xmlnamespace_ctx.decls_for_forxml.empty())
+			expr->xml_namespace_decls =
+				pstrdup(xmlnamespace_ctx.decls_for_forxml.c_str());
 
 		curvar->cursor_explicit_expr = expr;
 		curvar->cursor_explicit_argrow = -1;
@@ -7791,12 +8485,12 @@ makeGrantdbStatement(TSqlParser::Security_statementContext *ctx)
 						{
 							std::string id_str = ::getFullText(prin->id());
 							char *grantee_name = pstrdup(downcase_truncate_identifier(id_str.c_str(), id_str.length(), true));
-							grantee_list = lappend(grantee_list, grantee_name);
+							grantee_list = lappend(grantee_list, makeString(grantee_name));
 						}
 						if (prin->PUBLIC())
 						{
 							char *grantee_name = pstrdup(PUBLIC_ROLE_NAME);
-							grantee_list = lappend(grantee_list, grantee_name);
+							grantee_list = lappend(grantee_list, makeString(grantee_name));
 						}
 					}
 					result->grantees = grantee_list;
@@ -7827,12 +8521,12 @@ makeGrantdbStatement(TSqlParser::Security_statementContext *ctx)
 					{
 						std::string id_str = stripQuoteFromId(prin->id());
 						char *grantee_name = pstrdup(downcase_truncate_identifier(id_str.c_str(), id_str.length(), true));
-						grantee_list = lappend(grantee_list, grantee_name);
+						grantee_list = lappend(grantee_list, makeString(grantee_name));
 					}
 					if (prin->PUBLIC())
 					{
 						char *grantee_name = pstrdup(PUBLIC_ROLE_NAME);
-						grantee_list = lappend(grantee_list, grantee_name);
+						grantee_list = lappend(grantee_list, makeString(grantee_name));
 					}
 				}
 				int privileges = 0;
@@ -7885,12 +8579,12 @@ makeGrantdbStatement(TSqlParser::Security_statementContext *ctx)
 						{
 							std::string id_str = ::getFullText(prin->id());
 							char *grantee_name = pstrdup(downcase_truncate_identifier(id_str.c_str(), id_str.length(), true));
-							grantee_list = lappend(grantee_list, grantee_name);
+							grantee_list = lappend(grantee_list, makeString(grantee_name));
 						}
 						if (prin->PUBLIC())
 						{
 							char *grantee_name = pstrdup(PUBLIC_ROLE_NAME);
-							grantee_list = lappend(grantee_list, grantee_name);
+							grantee_list = lappend(grantee_list, makeString(grantee_name));
 						}
 					}
 					result->grantees = grantee_list;
@@ -7920,12 +8614,12 @@ makeGrantdbStatement(TSqlParser::Security_statementContext *ctx)
 					{
 						std::string id_str = stripQuoteFromId(prin->id());
 						char *grantee_name = pstrdup(downcase_truncate_identifier(id_str.c_str(), id_str.length(), true));
-						grantee_list = lappend(grantee_list, grantee_name);
+						grantee_list = lappend(grantee_list, makeString(grantee_name));
 					}
 					if (prin->PUBLIC())
 					{
 						char *grantee_name = pstrdup(PUBLIC_ROLE_NAME);
-						grantee_list = lappend(grantee_list, grantee_name);
+						grantee_list = lappend(grantee_list, makeString(grantee_name));
 					}
 				}
 				int privileges = 0;
@@ -9545,6 +10239,15 @@ post_process_declare_cursor_statement(PLtsql_stmt_decl_cursor *stmt, TSqlParser:
 		process_select_statement_standalone(sctx, &mutator, builder);
 		add_rewritten_query_fragment_to_mutator(&mutator);
 		mutator.run();
+
+		/*
+		 * The cursor's query is planned when the cursor is opened, under the
+		 * OPEN statement, so its WITH XMLNAMESPACES declarations for FOR XML
+		 * are kept on the query itself.
+		 */
+		if (!xmlnamespace_ctx.decls_for_forxml.empty())
+			expr->xml_namespace_decls =
+				pstrdup(xmlnamespace_ctx.decls_for_forxml.c_str());
 	}
 }
 
@@ -10893,10 +11596,18 @@ rewrite_dot_func_ref_args_query_helper(T ctx, TSqlParser::Method_callContext *me
 	std::string rewritten_exp = expr.substr((int)method->start->getStartIndex() - ctx->start->getStartIndex() + offset1, method_len + offset2) + "," + expr.substr(0, func_call_len + offset1 + 1) + ")";
 
 	/* If XML namespace context is active, inject namespace array as extra argument */
-	if (method->xml_methods() && !xmlnamespace_ctx.array_literal.empty())
+	if (method->xml_methods())
 	{
+		std::set<std::string> declared;
+		std::string ns_array = xml_method_namespace_array(method, &declared);
+
+		check_xml_method_prefixes(method->xml_methods()->xml_func_arg(),
+								  method->xml_methods()->expression_list(),
+								  declared);
 		/* Insert namespace array before the closing ')' */
-		rewritten_exp = rewritten_exp.substr(0, rewritten_exp.size() - 1) + "," + xmlnamespace_ctx.array_literal + ")";
+		if (!ns_array.empty())
+			rewritten_exp = rewritten_exp.substr(0, rewritten_exp.size() - 1) +
+				"," + ns_array + ")";
 	}
 
 	if (method->xml_methods() && method->xml_methods()->xml_func_arg()->VALUE())
@@ -11118,9 +11829,18 @@ rewrite_function_call_dot_func_ref_args(T ctx)
 	std::string rewritten_func = expr.substr((int)func_start_index - ctx->start->getStartIndex() + offset1, method_len + offset2) + "," + expr.substr(0, col_len + offset1 + 1) + ")";
 
 	/* If XML namespace context is active, inject namespace array as extra argument */
-	if (ctx->xml_proc_name_table_column() && !xmlnamespace_ctx.array_literal.empty())
+	if (ctx->xml_proc_name_table_column())
 	{
-		rewritten_func = rewritten_func.substr(0, rewritten_func.size() - 1) + "," + xmlnamespace_ctx.array_literal + ")";
+		std::set<std::string> declared;
+		std::string ns_array = xml_method_namespace_array(ctx, &declared);
+
+		check_xml_method_prefixes(
+			ctx->xml_proc_name_table_column()->xml_func_arg(),
+			ctx->expression_list(), declared);
+		if (!ns_array.empty())
+			rewritten_func =
+				rewritten_func.substr(0, rewritten_func.size() - 1) + "," +
+				ns_array + ")";
 	}
 
 	if (ctx->xml_proc_name_table_column() &&  ctx->xml_proc_name_table_column()->xml_func_arg()->VALUE())

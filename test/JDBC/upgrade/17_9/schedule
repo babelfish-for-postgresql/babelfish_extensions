@@ -206,6 +206,7 @@ collation_tests_arabic
 collation_tests_greek
 collation_tests_mongolian
 collation_tests_polish
+babel_collation_latin1_general_versioned
 column_domain_usage
 constraint_column_usage
 date_time_empty_input_tests
@@ -213,7 +214,7 @@ dateadd_internal_df
 datediff_big
 datediff
 dateadd
-datename_tzoffset-before-18_8
+datename_tzoffset-before-18_9
 datepart
 datetime2fromparts-after-15-2
 fk_trigger_temp
@@ -692,3 +693,4 @@ long-identifiers-objects-before-18_6
 forxml-namespaces-before-18_6
 xml-methods-namespaces-before-18_6
 set_dateformat
+babel_collation_latin1_general_bin_ks_ws

@@ -53,7 +53,7 @@
 #include "iterative_exec.h"
 #include "multidb.h"
 #include "collation.h"
-#include "antlr_batch_parse_cache.h"
+#include "antlr_cache.h"
 
 /* ----------
  * Our own local and global variables
@@ -211,42 +211,20 @@ recheck:
 	if (function)
 	{
 		/* We have a compiled function, but is it still valid? */
-		if (function->fn_xmin == HeapTupleHeaderGetRawXmin(procTup->t_data) &&
-			ItemPointerEquals(&function->fn_tid, &procTup->t_self) &&
+		if (pltsql_function_matches_proctup(function, procTup) &&
 			function->exec_codes_valid)
 		{
+			/*
+			 * A function restored from persistent cache is reused like any
+			 * compiled function. Changes to the session GUC or to
+			 * sys.enable_antlr_parse_cache() apply to later compiles.
+			 */
+			function_valid = true;
 			if (function->from_cache)
-			{
-				/*
-				 * For functions loaded from persistent cache, verify caching is
-				 * still enabled by consulting is_antlr_parse_cache_enabled_for_routine()
-				 * which reads the per-function antlr_parse_cache_enabled column and
-				 * falls back to the session GUC.
-				 *
-				 * A concurrent session toggling the per-function flag via
-				 * sys.enable_antlr_parse_cache() is picked up here via syscache.
-				 * ALTER/DROP of the function is already caught by the pg_proc
-				 * xmin/tid check above and forces a fresh compile.
-				 */
-				if (is_antlr_parse_cache_enabled_for_routine(procTup, NULL))
-				{
-					function_valid = true;
-					pltsql_antlr_parse_cache_stat_hits++;
-				}
-				else
-				{
-					/* caching disabled for this routine — invalidate */
-					goto invalidate_function;
-				}
-			}
-			else
-			{
-				function_valid = true;
-			}
+				pltsql_antlr_parse_cache_stat_hits++;
 		}
 		else
 		{
-invalidate_function:
 			/*
 			 * Nope, so remove it from hashtable and try to drop associated
 			 * storage (if not done already).
@@ -375,6 +353,7 @@ do_compile(FunctionCallInfo fcinfo,
 	int		   *typmods = NULL; /* typmod of each argument if available */
 	CompileContext *cmpl_ctx = create_compile_context();
 	bool		antlr_parse_cache_enabled_for_func = false;
+	bool		antlr_parse_cache_keep_row = false;
 
 	/* saved for validate_parse_cache ANTLR parse tree comparison */
 	PLtsql_stmt_block *validation_cached_tree = NULL;  
@@ -986,7 +965,8 @@ do_compile(FunctionCallInfo fcinfo,
 			}
 
 			cached_result = pltsql_restore_antlr_parse_cache_result(procTup,
-															 &antlr_parse_cache_enabled_for_func);
+															 &antlr_parse_cache_enabled_for_func,
+															 &antlr_parse_cache_keep_row);
 
 			/* Restore original context */
 			MemoryContextSwitchTo(save_cxt);
@@ -1184,8 +1164,10 @@ skip_antlr_parsing:
 	 *
 	 * Skip during CREATE/ALTER (forValidator) to avoid conflicts with
 	 * pltsql_store_func_default_positions that handles cache writes for DDL.
+	 * Also skip when the row holds a valid tree parsed under other session
+	 * settings: it stays for the callers it fits.
 	 */
-	if (!forValidator && !function->from_cache)
+	if (!forValidator && !function->from_cache && !antlr_parse_cache_keep_row)
 		pltsql_update_func_antlr_parse_cache(procTup, function);
 
 	/* Debug dump for completed functions */
@@ -3457,6 +3439,17 @@ delete_function(PLtsql_function *func)
 		pltsql_free_function_memory(func);
 }
 
+/*
+ * Whether a compiled function was built from this pg_proc tuple. A function
+ * compiled before CREATE OR ALTER/ALTER of the routine does not match.
+ */
+bool
+pltsql_function_matches_proctup(PLtsql_function *func, HeapTuple procTup)
+{
+	return func->fn_xmin == HeapTupleHeaderGetRawXmin(procTup->t_data) &&
+		ItemPointerEquals(&func->fn_tid, &procTup->t_self);
+}
+
 /* exported so we can call it from pltsql_init() */
 void
 pltsql_HashTableInit(void)
@@ -3485,25 +3478,7 @@ pltsql_HashTableLookup(PLtsql_func_hashkey *func_key)
 											HASH_FIND,
 											NULL);
 	if (hentry)
-	{
-		/*
-		 * If GUC enable_antlr_parse_cache is off and function was loaded from ext
-		 * persistent cache(from_cache), evict it so do_compile re-parses via ANTLR.
-		 *
-		 * Note: Per-function antlr_parse_cache_enabled column is not checked here
-		 * to avoid expensive syscache lookup on every call. Instead, pltsql_compile
-		 * calls is_antlr_parse_cache_enabled_for_routine() to detect per-function
-		 * overrides or concurrent toggles and invalidates stale entries.
-		 */
-		if (!pltsql_enable_antlr_parse_cache && hentry->function->from_cache)
-		{
-			pltsql_antlr_parse_cache_stat_evictions++;
-			delete_function(hentry->function);
-			return NULL;
-		}
-
 		return hentry->function;
-	}
 	else
 		return NULL;
 }
