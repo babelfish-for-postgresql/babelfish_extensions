@@ -1479,8 +1479,6 @@ time
 
 SELECT CAST(CAST('invalid' AS char) AS TIME); -- Will raise an error
 GO
-~~START~~
-time
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: invalid input syntax for type time: "invalid                       ")~~
@@ -1496,9 +1494,8 @@ SELECT CAST(CAST('' AS char) AS TIME);
 GO
 ~~START~~
 time
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: invalid input syntax for type time: "                              ")~~
+00:00:00.0000000
+~~END~~
 
 
 -- varchar
@@ -1574,8 +1571,6 @@ time
 
 SELECT CAST(CAST(N'25:00:00' AS NCHAR) AS TIME); -- Will raise an error
 GO
-~~START~~
-time
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: date/time field value out of range: "25:00:00                      ")~~
@@ -1591,9 +1586,8 @@ SELECT CAST(CAST(N'' AS nchar) AS TIME);
 GO
 ~~START~~
 time
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: invalid input syntax for type time: "                              ")~~
+00:00:00.0000000
+~~END~~
 
 
 -- nvarchar

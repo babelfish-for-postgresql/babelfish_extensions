@@ -280,7 +280,9 @@ SET DATEFORMAT dym;
 GO
 EXEC InsertDateTimeTest 'DYM Slash Full', '15/1996/04 14:30:20.123';
 GO
-~~ROW COUNT: 1~~
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: date/time field value out of range: "15/1996/04 14:30:20.123")~~
 
 EXEC InsertDateTimeTest 'DYM Slash Short', '15/96/4 14:30:20.123';
 GO
@@ -1205,7 +1207,6 @@ int#!#nvarchar#!#nvarchar#!#datetime
 17#!#YMD Period Full#!#1996.04.15 14:30:20.123#!#1996-04-15 14:30:20.123
 18#!#YMD Period Short#!#96.4.15 14:30:20.123#!#1996-04-15 14:30:20.123
 19#!#MYD Slash Full#!#04/1996/15 14:30:20.123#!#1996-04-15 14:30:20.123
-21#!#DYM Slash Full#!#15/1996/04 14:30:20.123#!#1996-04-15 14:30:20.123
 25#!#Time 24hr Full#!#1996-04-15 14:30:20.123#!#1996-04-15 14:30:20.123
 26#!#Time 24hr No Seconds#!#1996-04-15 14:30#!#1996-04-15 14:30:00.0
 27#!#Time 24hr No MS#!#1996-04-15 14:30:20#!#1996-04-15 14:30:20.0

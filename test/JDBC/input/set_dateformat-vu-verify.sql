@@ -45,12 +45,51 @@ SELECT CONVERT(DATE, '2026/01/02'), CONVERT(DATETIME2, '26/01/02'), CONVERT(DATE
 	CONVERT(DATETIME2, '01.02.2026', 104)
 GO
 
--- Known difference from T-SQL, which reads the string of a CAST as month, day, year
--- too, but Babelfish raises error 33557097
-SELECT CAST('01/02/2026' AS DATE)
+-- CAST, implicit conversions, TRY_CAST and ISDATE read it the same way
+SELECT CAST('01/02/2026' AS DATE), CAST('01/02/2026' AS DATETIME), CAST('01/02/2026' AS DATETIME2),
+	CAST('01/02/2026' AS SMALLDATETIME), CAST('01/02/2026' AS DATETIMEOFFSET), CAST('01/02/2026 10:30' AS TIME)
 GO
 
-SELECT CAST('01/02/2026' AS DATETIME)
+SELECT TRY_CAST('01/02/2026' AS DATE), TRY_CAST('01/02/2026' AS DATETIME), ISDATE('01/02/2026'), DATEPART(month, '01/02/2026')
+GO
+
+DECLARE @d DATE = '01/02/2026', @s VARCHAR(30) = '01-02-2026', @n NVARCHAR(30) = N'01.02.2026', @c CHAR(20) = '01/02/2026'
+SELECT @d, CAST(@s AS DATE), CAST(@n AS DATETIME2), CAST(@c AS DATE)
+GO
+
+-- A year with two digits is still read first
+SELECT CAST('26/01/02' AS DATE), CAST('26/01/02' AS DATETIME), CAST('26-1-2' AS DATETIME2),
+	CAST('26.01.02' AS SMALLDATETIME), CAST('26/01/02' AS DATETIMEOFFSET), CAST('26/01/02 10:30' AS TIME)
+GO
+
+SELECT TRY_CAST('26/01/02' AS DATE), TRY_CAST('26/13/02' AS DATE), TRY_CAST('26/01/02' AS DATETIME),
+	ISDATE('26/01/02'), ISDATE('26/13/02'), ISDATE(''), DATENAME(month, '26/01/02')
+GO
+
+DECLARE @d DATE = '01/02/03', @s VARCHAR(30) = '01/02/03 10:30', @n NVARCHAR(30) = N'01/02/03'
+SELECT @d, CAST(@s AS DATE), CAST(@s AS DATETIME2), CAST(@n AS DATETIME)
+GO
+
+-- CHAR and NCHAR, which PG converts with its own input functions otherwise
+DECLARE @c CHAR(20) = '26/01/02 10:30', @n NCHAR(20) = N'26/01/02 10:30', @d DATE
+SET @d = @c
+SELECT @d, CAST(@c AS DATE), CAST(@n AS DATE), TRY_CAST(@c AS DATE), CAST(@n AS TIME), CAST(@c AS DATETIME)
+GO
+
+-- A month name, or no separators, doesn't depend on the order
+SELECT CAST('Jan 2 2026' AS DATE), CAST('2 Jan 26' AS DATETIME), CAST('20260102' AS DATE), CAST('260102' AS DATETIME)
+GO
+
+-- Partition boundaries are read the same way
+CREATE PARTITION FUNCTION set_dateformat_pf (DATE) AS RANGE RIGHT FOR VALUES ('01/02/2026', '26/06/01')
+GO
+
+SELECT v.boundary_id, CAST(v.value AS DATE) AS boundary
+FROM sys.partition_range_values v JOIN sys.partition_functions f ON f.function_id = v.function_id
+WHERE f.name = 'set_dateformat_pf' ORDER BY v.boundary_id
+GO
+
+DROP PARTITION FUNCTION set_dateformat_pf
 GO
 
 -- Every date and time type follows it
@@ -280,36 +319,27 @@ GO
 SET DATEFORMAT mdy
 GO
 
--- ydm, myd and dym are accepted while escape_hatch_session_settings is
--- ignore.  CONVERT without a style reads all six orders.
+-- While escape_hatch_session_settings is ignore, ydm, myd and dym leave the
+-- order as it was, for CAST and CONVERT
 SET DATEFORMAT ydm
 GO
 
-SELECT CONVERT(DATETIME, '2-3-4'), CONVERT(DATETIME, '2026/13/02')
+SELECT CAST('01/02/2026' AS DATETIME), CONVERT(DATETIME, '01/02/2026'), CONVERT(DATE, '01/02/2026')
 GO
 
--- The date, time, datetime2 and datetimeoffset types do not allow ydm
-SELECT CONVERT(DATE, '2-3-4')
-GO
-
-BEGIN TRY
-	SELECT CONVERT(DATETIME2, '2-3-4')
-END TRY
-BEGIN CATCH
-	SELECT ERROR_NUMBER()
-END CATCH
+SET DATEFORMAT dmy
 GO
 
 SET DATEFORMAT myd
 GO
 
-SELECT CONVERT(DATETIME, '2-3-4'), CONVERT(DATE, '2-3-4')
+SELECT CAST('01/02/2026' AS DATETIME), CONVERT(DATETIME, '01/02/2026'), CONVERT(DATE, '01/02/2026')
 GO
 
 SET DATEFORMAT dym
 GO
 
-SELECT CONVERT(DATETIME, '2-3-4'), CONVERT(DATE, '2-3-4')
+SELECT CAST('01/02/2026' AS DATETIME), CONVERT(DATETIME, '01/02/2026'), CONVERT(DATE, '01/02/2026')
 GO
 
 SET DATEFORMAT mdy
@@ -330,9 +360,7 @@ SELECT CAST('01/02/2026' AS DATE)
 GO
 
 -- Styles fix the order, so PERSISTED computed columns and filtered indexes that
--- use them give the same result under every DATEFORMAT.  They are created here,
--- not in the prepare file, because a filtered index that exists before an
--- upgrade keeps the predicate it had then.
+-- use them give the same result under every DATEFORMAT
 CREATE TABLE set_dateformat_t_style (id INT, s103 VARCHAR(30), s121 VARCHAR(30), d DATE,
 	c103 AS CONVERT(DATE, s103, 103) PERSISTED, c121 AS CONVERT(DATETIME, s121, 121) PERSISTED)
 GO
@@ -383,6 +411,106 @@ GO
 DROP TABLE set_dateformat_t_style
 GO
 
+-- Without a style, a filtered index keeps the order it was created with.  One
+-- from before an upgrade gets the order Babelfish used then, mdy, so the row
+-- from 15 January that the prepare file added is in both indexes, and a second
+-- one is a duplicate under either order.
+SET DATEFORMAT dmy
+BEGIN TRY
+	INSERT INTO set_dateformat_t_filter VALUES (1, 2, '2026-01-20')
+END TRY
+BEGIN CATCH
+	SELECT CASE WHEN ERROR_NUMBER() IN (2601, 2627) THEN 'duplicate key' ELSE 'error ' + CAST(ERROR_NUMBER() AS VARCHAR(10)) END AS cast_dmy
+END CATCH
+GO
+
+BEGIN TRY
+	INSERT INTO set_dateformat_t_filter VALUES (2, 1, '2026-01-20')
+END TRY
+BEGIN CATCH
+	SELECT CASE WHEN ERROR_NUMBER() IN (2601, 2627) THEN 'duplicate key' ELSE 'error ' + CAST(ERROR_NUMBER() AS VARCHAR(10)) END AS convert_dmy
+END CATCH
+GO
+
+INSERT INTO set_dateformat_t_filter VALUES (3, 3, '2026-01-20')
+GO
+
+SET DATEFORMAT mdy
+BEGIN TRY
+	INSERT INTO set_dateformat_t_filter VALUES (3, 4, '2026-01-25')
+END TRY
+BEGIN CATCH
+	SELECT CASE WHEN ERROR_NUMBER() IN (2601, 2627) THEN 'duplicate key' ELSE 'error ' + CAST(ERROR_NUMBER() AS VARCHAR(10)) END AS cast_mdy
+END CATCH
+GO
+
+SELECT id, d FROM set_dateformat_t_filter WHERE d >= N'01/02/2026' ORDER BY id
+SELECT id, d FROM set_dateformat_t_filter WHERE d >= CONVERT(DATE, '01/02/2026') ORDER BY id
+GO
+
+SET DATEFORMAT dmy
+SELECT id, d FROM set_dateformat_t_filter WHERE d >= N'01/02/2026' ORDER BY id
+SELECT id, d FROM set_dateformat_t_filter WHERE d >= CONVERT(DATE, '01/02/2026') ORDER BY id
+GO
+
+-- A date string in a DEFAULT, a CHECK constraint or the default of a parameter
+-- is read with the date order of the session that uses it
+CREATE TABLE set_dateformat_t_stored (id INT, d DATE DEFAULT '01/02/2026', dt DATETIME DEFAULT '01/02/2026 10:30',
+	dt2 DATETIME2(3) DEFAULT CAST('01/02/2026' AS DATETIME2(3)), iso DATE DEFAULT '2026-02-01',
+	CONSTRAINT set_dateformat_ck CHECK (d <> '02/01/2026'))
+GO
+
+CREATE PROCEDURE set_dateformat_p_default @d DATE = '01/02/2026', @s VARCHAR(20) = '01/02/2026' AS SELECT @d AS d, @s AS s
+GO
+
+CREATE FUNCTION set_dateformat_f_default (@d DATE = '01/02/2026') RETURNS DATE AS BEGIN RETURN @d END
+GO
+
+INSERT INTO set_dateformat_t_stored (id) VALUES (1)
+EXEC set_dateformat_p_default
+SELECT dbo.set_dateformat_f_default(DEFAULT) AS f
+GO
+
+SET DATEFORMAT mdy
+GO
+
+INSERT INTO set_dateformat_t_stored (id) VALUES (2)
+EXEC set_dateformat_p_default
+SELECT dbo.set_dateformat_f_default(DEFAULT) AS f
+GO
+
+SELECT * FROM set_dateformat_t_stored ORDER BY id
+GO
+
+-- The CHECK constraint rejects 1 February under mdy, and 2 January under dmy
+BEGIN TRY
+	INSERT INTO set_dateformat_t_stored (id, d) VALUES (3, '2026-02-01')
+END TRY
+BEGIN CATCH
+	SELECT ERROR_NUMBER() AS mdy
+END CATCH
+GO
+
+SET DATEFORMAT dmy
+BEGIN TRY
+	INSERT INTO set_dateformat_t_stored (id, d) VALUES (3, '2026-01-02')
+END TRY
+BEGIN CATCH
+	SELECT ERROR_NUMBER() AS dmy
+END CATCH
+GO
+
+-- Only a string that depends on the date order is kept as a string
+SELECT c.name, d.definition FROM sys.default_constraints d
+JOIN sys.columns c ON c.object_id = d.parent_object_id AND c.column_id = d.parent_column_id
+WHERE d.parent_object_id = OBJECT_ID('set_dateformat_t_stored') ORDER BY c.column_id
+GO
+
+DROP FUNCTION set_dateformat_f_default
+DROP PROCEDURE set_dateformat_p_default
+DROP TABLE set_dateformat_t_stored
+GO
+
 -- A prepared statement follows the date order of each execution, for a literal
 -- in the statement as well as for a parameter
 SET DATEFORMAT mdy
@@ -403,7 +531,7 @@ GO
 prepst#!#exec#!#VARCHAR|-|s|-|01/02/2026
 GO
 
--- The same from ymd to ydm, which CONVERT reads.  CAST reads ydm as ymd.
+-- ydm is ignored, so the order stays ymd
 SET DATEFORMAT ymd
 GO
 

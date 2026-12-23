@@ -94,10 +94,9 @@ GO
 DROP TABLE set_dateformat_guc_reload;
 GO
 
--- tsql
-
--- A parallel worker takes the date order of the leader, even if the escape
--- hatch has changed since an unsupported order was accepted
+-- tsql password=12345678;applicationName=set_dateformat_guc_worker
+-- A parallel worker takes the date order of the leader, also when the only
+-- order set so far was an unsupported one that was ignored
 DECLARE @x VARCHAR(10) = (SELECT set_config('debug_parallel_query', 'on', false));
 GO
 
@@ -120,6 +119,13 @@ SET DATEFORMAT dmy;
 GO
 
 SELECT id, CAST(s AS DATE) AS cast_date FROM set_dateformat_guc_t ORDER BY id;
+GO
+
+-- The worker also takes ymd, which reads a two-digit year first
+SET DATEFORMAT ymd;
+GO
+
+SELECT id, CAST(s + '' AS DATE) AS cast_date, CAST(SUBSTRING(s, 1, 8) AS DATE) AS two_digit_year FROM set_dateformat_guc_t WHERE id = 1;
 GO
 
 -- Back to the server's setting of debug_parallel_query
@@ -177,9 +183,26 @@ GO
 SELECT current_setting('babelfishpg_tsql.dateformat') AS dateformat, '01/02/2026'::date AS date_value;
 GO
 
+-- An order that is not allowed doesn't stop a role from logging in
+CREATE ROLE set_dateformat_guc_r LOGIN PASSWORD '12345678';
+ALTER ROLE set_dateformat_guc_r SET babelfishpg_tsql.escape_hatch_session_settings = 'strict';
+ALTER ROLE set_dateformat_guc_r SET babelfishpg_tsql.dateformat = 'ydm';
+GO
+
+-- psql user=set_dateformat_guc_r password=12345678
+SELECT current_user, current_setting('babelfishpg_tsql.dateformat') AS dateformat, '01/02/2026'::date AS date_value;
+GO
+
+-- psql
+DROP ROLE set_dateformat_guc_r;
+GO
+
 -- tsql
 -- A filtered index keeps the predicate as it was when the index was created, so
 -- that sessions with another date order fill and use the index by the same rule
+SET DATEFORMAT mdy;
+GO
+
 CREATE TABLE set_dateformat_guc_fi (id INT, d DATE);
 GO
 

@@ -77,3 +77,19 @@ BEGIN
 	SELECT 'inner' AS who, CAST('01/02/2026' AS DATE) AS cast_date, CONVERT(DATETIME, '01/02/2026') AS convert_datetime
 END
 GO
+
+-- Filtered indexes whose WHERE clause has a date string.  These two are unique,
+-- so a second insert of an id shows whether the first row is in the index.
+CREATE TABLE set_dateformat_t_filter (id INT, id2 INT, d DATE)
+GO
+
+CREATE UNIQUE INDEX set_dateformat_i_cast ON set_dateformat_t_filter (id) WHERE d >= N'01/02/2026'
+GO
+
+CREATE UNIQUE INDEX set_dateformat_i_convert ON set_dateformat_t_filter (id2) WHERE d >= CONVERT(DATE, '01/02/2026')
+GO
+
+INSERT INTO set_dateformat_t_filter VALUES (1, 1, '2026-01-15')
+GO
+~~ROW COUNT: 1~~
+

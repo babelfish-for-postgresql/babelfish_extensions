@@ -1,3 +1,6 @@
+DROP TABLE IF EXISTS set_dateformat_t_filter
+GO
+
 DROP PROCEDURE IF EXISTS set_dateformat_p_scope
 GO
 
