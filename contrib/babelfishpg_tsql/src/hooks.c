@@ -9539,6 +9539,10 @@ pltsql_post_transform_expr_recurse(ParseState *pstate, Node *expr)
 
 	Assert(expr);
 
+	/* A literal is always transformed right before it is coerced */
+	if (IsA(expr, Const))
+		pltsql_literal_expr_kind = pstate->p_expr_kind;
+
 	switch (nodeTag(expr))
 	{
 		case T_OpExpr:

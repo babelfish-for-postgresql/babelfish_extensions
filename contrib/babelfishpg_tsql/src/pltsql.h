@@ -2622,6 +2622,7 @@ extern void	exec_alter_role_cmd(char *query_str, RoleSpec *role);
 /*
  * Functions in pltsql_coerce.c
  */
+extern ParseExprKind pltsql_literal_expr_kind;
 extern bool     validate_special_function(char *proc_nsname, char *proc_name, int nargs, bool num_args_match);
 extern int32    resolve_numeric_typmod_from_exp(Plan *plan, Node *expr, bool *found);
 extern Oid      get_immediate_base_type_of_UDT_internal(Oid oid);

@@ -2667,6 +2667,48 @@ starts_with(const char *text, const char *pat)
 	return true;
 }
 
+/*
+ * Whether DATEFORMAT decides how a date string is read.  It does when the
+ * string has a numeric date that doesn't start with a four-digit year.  Other
+ * formats, such as '2026-01-02', '20260102' and '2 Jan 2026', are read the
+ * same way under every order.
+ */
+static bool
+date_string_depends_on_dateformat(const char *str)
+{
+	int			ndigits[3];
+
+	return (*common_utility_plugin_ptr->find_numeric_date) (str, ndigits) != NULL &&
+		ndigits[0] <= 2;
+}
+
+/* What the literal that is being coerced is part of */
+ParseExprKind pltsql_literal_expr_kind = EXPR_KIND_NONE;
+
+/*
+ * The expressions that are stored, and that T-SQL reads with the settings of
+ * the session that uses them.  Computed columns and filtered indexes are also
+ * stored, but they need immutable expressions, so they keep the value from when
+ * they are created.
+ */
+static bool
+literal_follows_user_session(void)
+{
+	return pltsql_literal_expr_kind == EXPR_KIND_COLUMN_DEFAULT ||
+		pltsql_literal_expr_kind == EXPR_KIND_CHECK_CONSTRAINT ||
+		pltsql_literal_expr_kind == EXPR_KIND_FUNCTION_DEFAULT;
+}
+
+static bool
+is_type_with_date(Oid typeId)
+{
+	return typeId == DATEOID ||
+		typeId == (*common_utility_plugin_ptr->lookup_tsql_datatype_oid) ("datetime") ||
+		(*common_utility_plugin_ptr->is_tsql_datetime2_datatype) (typeId) ||
+		(*common_utility_plugin_ptr->is_tsql_smalldatetime_datatype) (typeId) ||
+		(*common_utility_plugin_ptr->is_tsql_datetimeoffset_datatype) (typeId);
+}
+
 static Node *
 tsql_coerce_string_literal_hook(Oid targetTypeId,
 								int32 targetTypeMod, int32 baseTypeMod,
@@ -2879,6 +2921,41 @@ tsql_coerce_string_literal_hook(Oid targetTypeId,
 				default:
 					newcon->constvalue = stringTypeDatum(baseType, value, inputTypeMod);
 			}
+		}
+		else if (literal_follows_user_session() &&
+				 is_type_with_date(baseTypeId) &&
+				 date_string_depends_on_dateformat(value))
+		{
+			/*
+			 * Keep the string and convert it when it is used, so that a
+			 * DEFAULT, a CHECK constraint or the default of a procedure
+			 * parameter follows the DATEFORMAT of the session that uses it,
+			 * not of the one that created it.  Elsewhere the literal is
+			 * converted here: the casts to datetime, datetime2 and
+			 * smalldatetime are volatile, so a query that kept the string
+			 * couldn't use an index.
+			 */
+			TypeName   *varcharTypeName = makeTypeNameFromNameList(list_make2(makeString("sys"),
+																			  makeString("varchar")));
+			Oid			varcharTypeId;
+			int32		varcharTypeMod;
+			Const	   *varcharcon;
+
+			typenameTypeIdAndMod(NULL, varcharTypeName, &varcharTypeId, &varcharTypeMod);
+			varcharcon = makeConst(varcharTypeId, -1,
+								   tsql_get_database_or_server_collation_oid_internal(false),
+								   -1, PointerGetDatum(cstring_to_text(value)),
+								   false, false);
+			varcharcon->location = newcon->location;
+
+			ReleaseSysCache(baseType);
+
+			/* Our caller applies the typmod */
+			return coerce_to_target_type(NULL, (Node *) varcharcon, varcharTypeId,
+										 targetTypeId, -1,
+										 COERCION_EXPLICIT,
+										 COERCE_EXPLICIT_CAST,
+										 location);
 		}
 		else
 		{
