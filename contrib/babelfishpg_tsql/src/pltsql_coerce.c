@@ -1606,6 +1606,11 @@ resolve_numeric_typmod_from_exp(Plan *plan, Node *expr, bool *found)
 				 * casting the operand without typmod to the other operand's
 				 * type and typmod then do the operation.
 				 */
+				/* One operand unknown: resolve as before ABS had a typmod. */
+				if (list_length(op->args) == 2 && !skip_abs_typmod &&
+					(typmod1 == -1) != (typmod2 == -1))
+					return resolve_typmod_skip_abs(plan, expr, NIL, found);
+
 				if (typmod1 == -1 && typmod2 == -1)
 				{
 					/*
@@ -1845,7 +1850,11 @@ resolve_numeric_typmod_from_exp(Plan *plan, Node *expr, bool *found)
 				foreach(lc, coale->args)
 				{
 					arg = lfirst(lc);
-					arg_typmod = resolve_numeric_typmod_from_exp(plan, arg, &found_typmod);
+					/* ISNULL takes the type of its first argument. */
+					if (coale->tsql_is_null && lc != list_head(coale->args) && !skip_abs_typmod)
+						arg_typmod = resolve_typmod_skip_abs(plan, arg, NIL, &found_typmod);
+					else
+						arg_typmod = resolve_numeric_typmod_from_exp(plan, arg, &found_typmod);
 					if (!found_typmod)
 					{
 						if (found != NULL) *found = false;
@@ -3475,7 +3484,14 @@ tsql_select_common_typmod_hook(ParseState *pstate, List *exprs, Oid common_type)
 			else
 			{
 				if (typmod == -1)
-					typmod = resolve_numeric_typmod_from_exp(NULL, expr, NULL);
+				{
+					bool		found_typmod;
+
+					typmod = resolve_numeric_typmod_from_exp(NULL, expr, &found_typmod);
+					/* A guessed typmod counts as unknown. */
+					if (!found_typmod && !skip_abs_typmod && is_numeric_datatype(type))
+						unresolved_numeric = true;
+				}
 				if (!is_tsql_exact_numeric_type(type))
 					continue;
 
@@ -3485,8 +3501,6 @@ tsql_select_common_typmod_hook(ParseState *pstate, List *exprs, Oid common_type)
 				{
 					if (is_numeric_datatype(type))
 						unresolved_numeric = true;
-					else if ((*common_utility_plugin_ptr->is_tsql_bit_datatype) (getBaseType(type)))
-						typmod = ((1 << 16) | 0) + VARHDRSZ;
 					else
 						typmod = get_default_typmod_for_fixedsize_dataypes(type);
 				}

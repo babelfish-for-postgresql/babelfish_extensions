@@ -2604,6 +2604,44 @@ GO
 DROP TABLE babel_6812_comm
 GO
 
+-- ABS inside arithmetic with a bigint column in a CASE
+CREATE TABLE babel_6812_arith(id int, qty bigint, rate decimal(6,4), r2 decimal(19,5))
+GO
+
+INSERT INTO babel_6812_arith VALUES (1, -1234567890123, -1.2345, 1.5), (2, -1234567890123, -1.2345, 1.5), (3, 11, 1.9, 1.5), (4, 11, 1.9, 1.5)
+GO
+
+INSERT INTO babel_6812_arith (id) VALUES (5)
+GO
+
+SELECT id, CASE WHEN id % 2 = 1 THEN abs(rate) - qty ELSE 0 END AS RESULT FROM babel_6812_arith ORDER BY id
+GO
+
+SELECT id, CASE WHEN id % 2 = 1 THEN abs(rate) ELSE CAST(5 AS bigint) END AS RESULT FROM babel_6812_arith ORDER BY id
+GO
+
+SELECT id, CASE WHEN id % 2 = 1 THEN rate - qty ELSE abs(rate) - abs(r2) END AS RESULT FROM babel_6812_arith ORDER BY id
+GO
+
+SELECT id, isnull(r2, abs(rate) - qty) AS RESULT FROM babel_6812_arith ORDER BY id
+GO
+
+DROP TABLE babel_6812_arith
+GO
+
+-- decimal(38,38) with a bit in UNION ALL
+CREATE TABLE babel_6812_frac(id int, f decimal(38,38), flag bit)
+GO
+
+INSERT INTO babel_6812_frac VALUES (1, 0.12345678901234567890123456789012345678, 1)
+GO
+
+SELECT v FROM (SELECT f AS v FROM babel_6812_frac UNION ALL SELECT flag FROM babel_6812_frac) x
+GO
+
+DROP TABLE babel_6812_frac
+GO
+
 SELECT abs(cast(-3.75 as decimal(19,5))) AS RESULT UNION ALL SELECT 0 ORDER BY RESULT
 GO
 
