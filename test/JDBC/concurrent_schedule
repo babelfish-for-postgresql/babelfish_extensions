@@ -24,6 +24,7 @@ first#!#antlr_batch_parse_cache_settings-vu-verify
 # privileges per column, so a column another unit drops at the same moment
 # fails the read
 non_concurrent#!#Test-sp_rename-constraints-vu-verify
+non_concurrent#!#default-constraint-names-switch
 # Same catalog-view race: these read sys.objects, which includes
 # sys.default_constraints
 non_concurrent#!#sp_rename_constraint_permissions
