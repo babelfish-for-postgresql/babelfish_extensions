@@ -81,6 +81,8 @@ TestInfo tests[]=
     {&test_enr_drop_tuple_pg_dialect_tds, true, "ENRDropTuple_PgDialectOnTds", "babelfish_enr"},
     {&test_enr_drop_tuple_invalid_tid_errors, true, "ENRDropTuple_InvalidTidErrors", "babelfish_enr"},
     {&test_enr_snapshot_inval_skipped, true, "ENRSnapshotInval_Skipped", "babelfish_enr"},
+    {&test_tds_numeric_short_values, true, "TdsNumeric_ShortValues", "babelfish_tds_numeric"},
+    {&test_tds_numeric_invalid_length_errors, true, "TdsNumeric_InvalidLengthErrors", "babelfish_tds_numeric"},
 };
 
 
