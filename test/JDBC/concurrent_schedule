@@ -20,5 +20,8 @@ first#!#BABEL-6890-vu-verify
 first#!#antlr_batch_parse_cache_settings-vu-verify
 
 # Tests that run after the queue, with nothing else running
+# Catalog-view race: sys.objects and sys.all_objects check privileges by
+# object, so an object another unit drops at the same moment fails the read
+non_concurrent#!#sys-partition-constraint-copies-vu-verify
 
 # Tests that run last
