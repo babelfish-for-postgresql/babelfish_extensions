@@ -21,3 +21,22 @@ CREATE TABLE babel_6221_up_f (
 	k INT CONSTRAINT babel_6221_up_a_very_long_foreign_key_constraint_name_well_over_sixty_four_bytes
 		REFERENCES babel_6221_up_k (id))
 GO
+
+-- The upgrade keeps a row only when its own table has a constraint of that
+-- name. Another table of the schema may use the long DEFAULT name for a CHECK,
+-- and its row must stay while the DEFAULT row is still deleted.
+CREATE TABLE babel_6221_up_c (
+	c INT CONSTRAINT babel_6221_up_a_very_long_default_constraint_name_well_over_sixty_four_bytes CHECK (c > 0))
+GO
+
+-- a long table name and a renamed table keep their CHECK rows
+CREATE TABLE babel_6221_up_a_very_long_table_name_with_a_check_constraint_well_over_sixty_four_bytes (
+	d INT CONSTRAINT babel_6221_up_a_very_long_check_name_on_a_long_table_name_well_over_sixty_four_bytes CHECK (d > 0))
+GO
+
+CREATE TABLE babel_6221_up_r_old (
+	e INT CONSTRAINT babel_6221_up_a_very_long_check_name_on_a_renamed_table_well_over_sixty_four_bytes CHECK (e > 0))
+GO
+
+EXEC sp_rename 'babel_6221_up_r_old', 'babel_6221_up_r', 'OBJECT'
+GO

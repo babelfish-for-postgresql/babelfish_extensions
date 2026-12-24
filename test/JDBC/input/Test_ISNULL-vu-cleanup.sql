@@ -33,3 +33,21 @@ GO
 
 DROP TABLE [dbo].[test_isnull_table]
 GO
+
+DROP PROCEDURE [dbo].[test_isnull_proc2];
+GO
+
+DROP VIEW [dbo].[test_isnull_view8]
+GO
+
+DROP TABLE [dbo].[test_isnull_table2]
+GO
+
+DROP TABLE [dbo].[test_isnull_table3]
+GO
+
+DROP VIEW [dbo].[test_isnull_view9]
+GO
+
+DROP TABLE [dbo].[test_isnull_nchar_t]
+GO

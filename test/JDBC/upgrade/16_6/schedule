@@ -498,7 +498,8 @@ with_recompile
 alter_proc_recompile
 catalogs_dbo_sys_schema-upgrade
 BABEL-4217
-Test_ISNULL
+Test_ISNULL-before-18_8
+BABEL-7411-before-18_8
 BABEL-4270
 BABEL-4410
 BABEL-4231-before-18_6

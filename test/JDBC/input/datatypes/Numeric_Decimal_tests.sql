@@ -5395,10 +5395,18 @@ GO
 
 -- 2. Extended ISNULL Tests
 -- Test ISNULL with various combinations and calculations
+SELECT id, ISNULL(val1, val2) AS isnull_basic
+FROM numeric_test1
+ORDER BY id;
+GO
+
+SELECT id, ISNULL(val1, ISNULL(val2, ISNULL(val3, 0))) AS isnull_nested
+FROM numeric_test1
+ORDER BY id;
+GO
+
 SELECT 
     id,
-    ISNULL(val1, val2) AS isnull_basic,
-    ISNULL(val1, ISNULL(val2, ISNULL(val3, 0))) AS isnull_nested,
     ISNULL(val1 * val2, val3 * val4) AS isnull_multiplication,
     ISNULL(val1 / NULLIF(val2, 0), 0) AS isnull_division_safe
 FROM numeric_test1
