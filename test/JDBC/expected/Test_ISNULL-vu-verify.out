@@ -202,3 +202,177 @@ int#!#varchar#!#varchar#!#varchar#!#varchar
 <NULL>#!#Unassigned#!#1#!#Unassigned#!#
 ~~END~~
 
+
+select * from [dbo].[test_isnull_view8];
+GO
+~~START~~
+nchar#!#varchar#!#binary
+abc            #!#abc#!#FE000000
+~~END~~
+
+
+select name, max_length from sys.columns where object_id = object_id('test_isnull_view8') order by name;
+GO
+~~START~~
+varchar#!#smallint
+c1#!#30
+c2#!#10
+c3#!#4
+~~END~~
+
+
+select * from [dbo].[test_isnull_table2];
+GO
+~~START~~
+nchar#!#varchar#!#binary
+abc            #!#abc#!#FE000000
+~~END~~
+
+
+select name, max_length from sys.columns where object_id = object_id('test_isnull_table2') order by name;
+GO
+~~START~~
+varchar#!#smallint
+c1#!#30
+c2#!#10
+c3#!#4
+~~END~~
+
+
+exec [dbo].[test_isnull_proc2];
+GO
+~~START~~
+nchar#!#varchar#!#binary
+abc            #!#abc#!#FE000000
+~~END~~
+
+
+SELECT ISNULL(NULL, CAST(N'ΘЖऌฒ' AS NCHAR(15)));
+GO
+~~START~~
+nchar
+ΘЖऌฒ           
+~~END~~
+
+
+SELECT ISNULL(NULL, CAST('abc' AS CHAR(10)));
+GO
+~~START~~
+char
+abc       
+~~END~~
+
+
+SELECT ISNULL(NULL, CAST('abc' AS VARCHAR(10)));
+GO
+~~START~~
+varchar
+abc
+~~END~~
+
+
+SELECT ISNULL(NULL, CAST(N'abc' AS NVARCHAR(10)));
+GO
+~~START~~
+nvarchar
+abc
+~~END~~
+
+
+SELECT ISNULL(NULL, CAST(0xfe AS BINARY(4)));
+GO
+~~START~~
+binary
+FE000000
+~~END~~
+
+
+SELECT ISNULL(NULL, CAST(0xfe AS VARBINARY(4)));
+GO
+~~START~~
+varbinary
+FE
+~~END~~
+
+
+SELECT ISNULL(NULL, NULL);
+GO
+~~START~~
+int
+<NULL>
+~~END~~
+
+
+SELECT ISNULL(CAST(NULL AS NCHAR(5)), N'abcdefgh');
+GO
+~~START~~
+nchar
+abcde
+~~END~~
+
+
+SELECT ISNULL(NULL, c) FROM [dbo].[test_isnull_nchar_t] ORDER BY 1;
+GO
+~~START~~
+nchar
+<NULL>
+abc            
+~~END~~
+
+
+SELECT * FROM [dbo].[test_isnull_view9] ORDER BY 1;
+GO
+~~START~~
+nchar
+<NULL>
+abc            
+~~END~~
+
+
+SELECT ISNULL(NULL, CAST(N'abc' AS NCHAR(15)))
+UNION ALL
+SELECT CAST(N'xyz' AS NCHAR(15))
+ORDER BY 1;
+GO
+~~START~~
+nchar
+abc            
+xyz            
+~~END~~
+
+
+SELECT ISNULL(NULL, CAST(N'abc' AS NCHAR(15)))
+UNION ALL
+SELECT ISNULL(NULL, CAST(N'xyz' AS NCHAR(15)))
+ORDER BY 1;
+GO
+~~START~~
+nchar
+abc            
+xyz            
+~~END~~
+
+
+select c1, c2, c3, c4, c5, c6, c8 from [dbo].[test_isnull_table3] order by c8;
+GO
+~~START~~
+nchar#!#char#!#varchar#!#nvarchar#!#binary#!#varbinary#!#nchar
+abc            #!#abc       #!#abc#!#abc#!#FE000000#!#FE#!#<NULL>
+abc            #!#abc       #!#abc#!#abc#!#FE000000#!#FE#!#abc            
+~~END~~
+
+
+select name, max_length from sys.columns where object_id = object_id('test_isnull_table3') order by name;
+GO
+~~START~~
+varchar#!#smallint
+c1#!#30
+c2#!#10
+c3#!#10
+c4#!#20
+c5#!#4
+c6#!#4
+c7#!#10
+c8#!#30
+~~END~~
+
