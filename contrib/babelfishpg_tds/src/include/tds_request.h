@@ -553,8 +553,8 @@ SetColMetadataForTvp(ParameterToken temp, const StringInfo message, uint64_t *of
 		}
 		else if (i == 2)
 		{
-			char			*tvp_type_name;
-			char 			*tvp_type_schema_name;
+			char			*tvp_type_name = NULL;
+			char 			*tvp_type_schema_name = NULL;
 			/*
 			 * Fetch the TVP typeName and schemaName from catalog search
 			 * based on object name and argument name.
@@ -563,6 +563,11 @@ SetColMetadataForTvp(ParameterToken temp, const StringInfo message, uint64_t *of
 																	temp->paramMeta.colName.data,
 																	&tvp_type_name,
 																	&tvp_type_schema_name);
+			if (tvp_type_name == NULL || tvp_type_schema_name == NULL)
+				ereport(ERROR,
+						(errcode(ERRCODE_UNDEFINED_OBJECT),
+						 errmsg("Table-valued parameter %d (\"%s\"): the table type could not be determined.",
+								temp->paramOrdinal + 1, temp->paramMeta.colName.data)));
 			temp->len += strlen(tvp_type_schema_name);
 			temp->tvpInfo->tvpTypeSchemaName = pstrdup(tvp_type_schema_name);
 
