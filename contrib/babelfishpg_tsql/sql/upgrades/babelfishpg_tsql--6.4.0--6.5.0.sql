@@ -237,12 +237,10 @@ BEGIN
 					THROW 33557097, N'Provided @objtype is not currently supported in Babelfish', 1;
 				END
 			-- DEFAULTs, named as sys.default_constraints names them, of the table of a
-			-- constraint renamed, also as an INDEX (all of the schema only for @find_default).
+			-- constraint or index renamed (all of the schema only for @find_default).
 			-- That view lists a DEFAULT only to a user with a privilege on its table and column,
 			-- which db_ddladmin need not have, so the catalog is read, as for routines above.
-			IF @find_default = 1 OR @currtype IN ('C', 'D', 'F', 'PK', 'UQ')
-				OR (@currtype = 'IX' AND EXISTS (SELECT 1 FROM pg_catalog.pg_constraint k WHERE k.conrelid = @relid
-					AND k.contype IN ('p', 'u') AND k.conname = sys.babelfish_truncate_identifier(pg_catalog.lower(@subname))))
+			IF @find_default = 1 OR @currtype IN ('IX', 'C', 'D', 'F', 'PK', 'UQ')
 				BEGIN
 					DECLARE @defaults_of INT = CASE WHEN @currtype = 'IX' THEN @relid ELSE @parent_id END;
 					SELECT CAST(d.oid AS INT) AS object_id, CAST(d.adrelid AS INT) AS parent_object_id,

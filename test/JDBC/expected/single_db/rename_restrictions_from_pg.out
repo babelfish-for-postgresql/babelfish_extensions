@@ -504,7 +504,7 @@ GO
 
 ~~ERROR (Message: ERROR: sp_rename is not supported from PostgreSQL endpoint.
   Where: SQL statement "EXEC sys.babelfish_sp_rename_internal @subname, @newname, @schemaname, @currtype, @curr_relname, @generated_name_in_use"
-PL/tsql function sp_rename(nvarchar,sysname,"varchar") line 208 at EXEC
+PL/tsql function sp_rename(nvarchar,sysname,"varchar") line 206 at EXEC
     Server SQLState: 0A000)~~
 
 

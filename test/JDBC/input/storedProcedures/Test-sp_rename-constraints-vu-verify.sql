@@ -874,6 +874,21 @@ GO
 DROP TABLE sprn6257_dgg;
 GO
 
+-- through INDEX too, with a non-ASCII capital in the key name
+CREATE TABLE sprn6257_dgi (a INT DEFAULT 0, b INT CONSTRAINT [sprn6257_PK_Ä] PRIMARY KEY);
+GO
+
+DECLARE @a sys.sysname = (SELECT name FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('sprn6257_dgi'));
+BEGIN TRY EXEC sp_rename 'dbo.sprn6257_dgi.sprn6257_PK_Ä', @a, 'INDEX'; END TRY
+BEGIN CATCH SELECT ERROR_NUMBER() AS error, ERROR_SEVERITY() AS severity; END CATCH
+GO
+
+SELECT COUNT(*) AS objects, COUNT(DISTINCT name) AS names FROM sys.objects WHERE parent_object_id = OBJECT_ID('sprn6257_dgi');
+GO
+
+DROP TABLE sprn6257_dgi;
+GO
+
 -- names in use on the same table: CHECK, PRIMARY KEY
 EXEC sp_rename 'sprn6257_d_df', 'sprn6257_d_ck', 'OBJECT';
 GO
