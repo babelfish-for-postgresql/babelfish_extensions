@@ -61,3 +61,5 @@ extern TestResult *test_enr_add_tuple_invalidates_tid(void);
 extern TestResult *test_enr_drop_tuple_pg_dialect_tds(void);
 extern TestResult *test_enr_drop_tuple_invalid_tid_errors(void);
 extern TestResult *test_enr_snapshot_inval_skipped(void);
+extern TestResult *test_tds_numeric_short_values(void);
+extern TestResult *test_tds_numeric_invalid_length_errors(void);

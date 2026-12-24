@@ -479,7 +479,8 @@ extern Datum TdsTypeIntegerToDatum(StringInfo buf, int maxLen);
 extern Datum TdsTypeFloatToDatum(StringInfo buf, int maxLen);
 extern Datum TdsTypeVarcharToDatum(StringInfo buf, pg_enc encoding, uint8_t tdsColDataType);
 extern Datum TdsTypeNCharToDatum(StringInfo buf);
-extern Datum TdsTypeNumericToDatum(StringInfo buf, int scale);
+/* Exported so the unit tests can call it. */
+extern PGDLLEXPORT Datum TdsTypeNumericToDatum(StringInfo buf, int scale);
 extern Datum TdsTypeVarbinaryToDatum(StringInfo buf);
 extern Datum TdsTypeDatetime2ToDatum(StringInfo buf, int scale, int len);
 extern Datum TdsTypeDatetimeToDatum(StringInfo buf);
