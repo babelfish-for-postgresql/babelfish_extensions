@@ -99,6 +99,13 @@ GO
 
 ~~ERROR (Message: User does not have permission to rename this object.)~~
 
+-- a plain index: ALTER INDEX checks the owner before it locks anything
+EXEC sp_rename 'dbo.sprn6257_t.sprn6257_t_ix', 'sprn6257_x', 'INDEX';
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: must be owner of index sprn6257_t_ixsprn6257_t1d0a2f0ce777f8ee2e5e5a6ef8b9ad7c)~~
+
 -- and so is the owner of another schema; neither is told the name exists
 EXEC sp_rename 'dbo.sprn6257_tf_fk2', 'sprn6257_x', 'OBJECT';
 GO

@@ -36,7 +36,6 @@
 #include "miscadmin.h"
 #include "nodes/makefuncs.h"
 #include "nodes/value.h"
-#include "storage/lmgr.h"
 #include "utils/acl.h"
 #include "utils/builtins.h"
 #include "utils/guc.h"
@@ -137,7 +136,6 @@ typedef struct RenameTarget
 
 static List *gen_sp_rename_constraint_subcmds(const char *obj_name,
 											  const char *new_name,
-											  const char *schema_name,
 											  Oid relid, const char *objtype,
 											  bool generated_name_in_use,
 											  ConstraintRename *cr);
@@ -4012,8 +4010,8 @@ sp_rename_internal(PG_FUNCTION_ARGS)
 		}
 
 		if (objtype_code == OBJECT_TABCONSTRAINT)
-			parsetree_list = gen_sp_rename_constraint_subcmds(obj_name, new_name, schema_name,
-															  relid, "OBJECT",
+			parsetree_list = gen_sp_rename_constraint_subcmds(obj_name, new_name, relid,
+															  "OBJECT",
 															  generated_name_in_use, &cr);
 		else if (objtype_code == OBJECT_DEFAULT)
 		{
@@ -4030,8 +4028,8 @@ sp_rename_internal(PG_FUNCTION_ARGS)
 
 			/* As in T-SQL, renaming a PK/UQ index renames its constraint. */
 			objtype_code = OBJECT_TABCONSTRAINT;
-			parsetree_list = gen_sp_rename_constraint_subcmds(obj_name, new_name, schema_name,
-															  relid, "INDEX",
+			parsetree_list = gen_sp_rename_constraint_subcmds(obj_name, new_name, relid,
+															  "INDEX",
 															  generated_name_in_use, &cr);
 		}
 		else
@@ -4288,13 +4286,11 @@ rename_target_callback(const RangeVar *rv, Oid relid, Oid oldrelid, void *arg)
  * The table relname of logical schema_name that a constraint or index rename
  * works on, with the rights checked and the lock the rename needs held. The
  * lock is taken before the table is otherwise read, so a table dropped
- * meanwhile gives 15248, as a missing one does. A plain INDEX takes only
- * ShareUpdateExclusiveLock, as ALTER INDEX RENAME does, so readers are not
- * blocked. A PRIMARY KEY or UNIQUE named as an INDEX is renamed with RENAME
- * CONSTRAINT, so its table gets AccessExclusiveLock at once: raising a weaker
- * lock held meanwhile could deadlock with another session. Which one an
- * INDEX name is, is read before the lock and again under it; if it became a
- * key meanwhile, the weaker lock is let go and the stronger one taken. The
+ * meanwhile gives 15248, as a missing one does. An INDEX is first looked up
+ * with no lock: a plain index is renamed by ALTER INDEX, which checks the
+ * owner before it locks anything, so its table is not locked here. A PRIMARY
+ * KEY or UNIQUE named as an INDEX is renamed with RENAME CONSTRAINT, so its
+ * table then gets AccessExclusiveLock, with no weaker lock held to raise. The
  * internal procedure is granted to PUBLIC, so a shared schema, or one the
  * caller may not use, gives 15248 too.
  */
@@ -4305,7 +4301,6 @@ rename_target_relation(const char *schema_name, const char *relname,
 	char	   *physical_schema = get_physical_schema_from_logical(schema_name);
 	Oid			nspoid = physical_schema ? get_namespace_oid(physical_schema, true) : InvalidOid;
 	RangeVar   *rv;
-	LOCKMODE	lockmode = AccessExclusiveLock;
 	Oid			relid;
 
 	if (!OidIsValid(nspoid) || is_shared_schema(physical_schema) ||
@@ -4315,23 +4310,12 @@ rename_target_relation(const char *schema_name, const char *relname,
 	rv = makeRangeVar(physical_schema,
 					  downcase_truncate_identifier(relname, strlen(relname), false),
 					  -1);
-	if (target->index_name)
-	{
-		relid = RangeVarGetRelid(rv, NoLock, true);
-		if (!OidIsValid(relid) ||
-			!OidIsValid(key_constraint_of_index(relid, target->index_name)))
-			lockmode = ShareUpdateExclusiveLock;
-	}
-
-	relid = RangeVarGetRelidExtended(rv, lockmode, RVR_MISSING_OK,
-									 rename_target_callback, target);
-	if (OidIsValid(relid) && lockmode == ShareUpdateExclusiveLock &&
+	relid = RangeVarGetRelidExtended(rv, target->index_name ? NoLock : AccessExclusiveLock,
+									 RVR_MISSING_OK, rename_target_callback, target);
+	if (OidIsValid(relid) && target->index_name &&
 		OidIsValid(key_constraint_of_index(relid, target->index_name)))
-	{
-		UnlockRelationOid(relid, ShareUpdateExclusiveLock);
 		relid = RangeVarGetRelidExtended(rv, AccessExclusiveLock, RVR_MISSING_OK,
 										 rename_target_callback, target);
-	}
 	if (!OidIsValid(relid))
 		report_rename_not_found(target->objtype);
 	return relid;
@@ -4383,12 +4367,13 @@ report_if_name_in_use(Oid relid, const char *new_name, const char *objtype,
  */
 static List *
 gen_sp_rename_constraint_subcmds(const char *obj_name, const char *new_name,
-								 const char *schema_name, Oid relid,
+								 Oid relid,
 								 const char *objtype,
 								 bool generated_name_in_use,
 								 ConstraintRename *cr)
 {
-	char	   *schema = str_tolower(schema_name, strlen(schema_name), DEFAULT_COLLATION_OID);
+	/* the physical schema of the table already found and locked */
+	char	   *schema = get_namespace_name(get_rel_namespace(relid));
 	bool		is_key;
 	List	   *res = NIL;
 
@@ -4416,7 +4401,6 @@ gen_sp_rename_constraint_subcmds(const char *obj_name, const char *new_name,
 		rename->relation = makeRangeVar(schema, pstrdup(cr->relname), -1);
 		rename->subname = cr->old_conname;
 		rename->newname = cr->new_conname;
-		rewrite_object_refs((Node *) rename);
 		res = lappend(res, make_sp_rename_rawstmt((Node *) rename));
 	}
 
@@ -4436,7 +4420,6 @@ gen_sp_rename_constraint_subcmds(const char *obj_name, const char *new_name,
 		alter->relation = makeRangeVar(schema, cr->new_conname, -1);
 		alter->cmds = list_make1(cmd);
 		alter->objtype = OBJECT_INDEX;
-		rewrite_object_refs((Node *) alter);
 		res = lappend(res, make_sp_rename_rawstmt((Node *) alter));
 	}
 

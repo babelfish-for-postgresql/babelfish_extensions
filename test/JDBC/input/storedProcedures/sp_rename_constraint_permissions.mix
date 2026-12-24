@@ -83,6 +83,9 @@ EXEC sp_rename 'dbo.sprn6257_t_ck2', 'sprn6257_x', 'OBJECT';
 GO
 EXEC sp_rename 'dbo.sprn6257_t.sprn6257_t_pk2', 'sprn6257_x', 'INDEX';
 GO
+-- a plain index: ALTER INDEX checks the owner before it locks anything
+EXEC sp_rename 'dbo.sprn6257_t.sprn6257_t_ix', 'sprn6257_x', 'INDEX';
+GO
 -- and so is the owner of another schema; neither is told the name exists
 EXEC sp_rename 'dbo.sprn6257_tf_fk2', 'sprn6257_x', 'OBJECT';
 GO
