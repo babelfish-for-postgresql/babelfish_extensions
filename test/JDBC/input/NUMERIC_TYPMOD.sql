@@ -2524,6 +2524,7 @@ DROP TABLE babel_6812_ops
 GO
 
 -- ABS with a branch whose typmod cannot be resolved
+-- Output matches Babelfish without the ABS typmod, not T-SQL
 SELECT case when 1=0 then abs(cast(1.5 as decimal(2,1))) else floor(cast(123.7 as decimal(19,5))) end AS RESULT
 GO
 
@@ -2534,6 +2535,7 @@ SELECT case when 1=0 then abs(cast(1.5 as decimal(2,1))) else power(cast(123.7 a
 GO
 
 -- Same with a column condition, so the CASE is not folded
+-- Output matches Babelfish without the ABS typmod, not T-SQL
 CREATE TABLE babel_6812_unres(id int, s decimal(2,1), d decimal(19,5))
 GO
 
@@ -2560,6 +2562,7 @@ DROP TABLE babel_6812_unres
 GO
 
 -- COALESCE and ISNULL of ABS where the combined typmod needs more than 38 digits
+-- Output matches Babelfish without the ABS typmod, not T-SQL
 CREATE TABLE babel_6812_big(c decimal(19,5))
 GO
 
