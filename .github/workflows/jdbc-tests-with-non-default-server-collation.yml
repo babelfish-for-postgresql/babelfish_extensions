@@ -96,7 +96,7 @@ jobs:
 
       - name: Start secondary server
         id: start-secondary
-        if: always() && steps.jdbc.outcome == 'success'
+        if: always() && steps.install-extensions.outcome == 'success'
         uses: ./.github/composite-actions/install-extensions
         with:
           psql_port: 5433
@@ -139,18 +139,14 @@ jobs:
         if: always() && (steps.jdbc.outcome == 'failure' || steps.replication.outcome == 'failure')
         run: |
           cd test/JDBC/Info
-          timestamp=`ls -Art | tail -n 1`
-          cd $timestamp
-          mv $timestamp.diff ../output-diff.diff
-          mv "$timestamp"_runSummary.log ../run-summary.log
-          cd ..
-          # get the replication output diff as well if it is present
-          dir_count=`ls | wc -l`
-          if [[ $dir_count -eq 2 ]];then
-            timestamp=`ls -rt | tail -n 2 | sort -r | tail -n 1`
-            cd $timestamp
-            mv $timestamp.diff ../replication-output-diff.diff
-            mv "$timestamp"_runSummary.log ../replication-run-summary.log
+          # The first run is the JDBC run. The second one, if it ran, is the replication run.
+          set -- $(ls -rt)
+          mv "$1/$1.diff" output-diff.diff
+          mv "$1/$1"_runSummary.log run-summary.log
+          if [[ -n "${2:-}" ]]; then
+            mv "$2/$2.diff" replication-output-diff.diff
+            mv "$2/$2"_runSummary.log replication-run-summary.log
+          fi
       
       - name: Upload Run Summary 
         if: always() && steps.test-file-rename.outcome == 'success'

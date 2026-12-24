@@ -88,7 +88,7 @@ jobs:
 
       - name: Setup Dump Restore Composite Action
         id: setup-dump-restore-ca
-        if: always() && steps.install-yq.outcome == 'success' && steps.setup-base-version.outcome == 'success'
+        if: ${{ !cancelled() && steps.install-yq.outcome == 'success' && steps.setup-base-version.outputs.ready == 'true' }}
         uses: ./.github/composite-actions/setup-dump-restore-ca
         with: 
           base_version: ${{ steps.read-base-and-final-version.outputs.base-version }}
@@ -103,7 +103,7 @@ jobs:
       # Due to some action/checkout's in previous step the dynamically generated dump-restore composite action isn't available,
       # hence to avoid error in post action step recreated the dump-restore composite action
       - name: Recreate Dump Restore Composite Action
-        if: always() && steps.install-yq.outcome == 'success' && steps.setup-base-version.outcome == 'success'
+        if: ${{ !cancelled() && steps.install-yq.outcome == 'success' && steps.setup-base-version.outputs.ready == 'true' }}
         uses: ./.github/composite-actions/setup-dump-restore-ca
         with: 
           base_version: ${{ steps.read-base-and-final-version.outputs.base-version }}
@@ -113,7 +113,7 @@ jobs:
         if: always() && (steps.setup-base-version.outcome == 'failure' || steps.dump-restore-and-test.outcome == 'failure')
         run: |
           cd ~/work/babelfish_extensions/babelfish_extensions/
-          cd test/JDBC/Info
+          cd test/JDBC/Info 2>/dev/null || exit 0
           timestamp=`ls -Art | tail -n 1`
           cd $timestamp
           mkdir -p ~/upgrade
