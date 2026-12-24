@@ -601,6 +601,12 @@ ignore#!#routines_definition_before_16_5-vu-cleanup
 ignore#!#routines_type_and_names-before-18_7-vu-prepare
 ignore#!#routines_type_and_names-before-18_7-vu-verify
 ignore#!#routines_type_and_names-before-18_7-vu-cleanup
+ignore#!#BABEL-7411-before-18_8-vu-prepare
+ignore#!#BABEL-7411-before-18_8-vu-verify
+ignore#!#BABEL-7411-before-18_8-vu-cleanup
+ignore#!#Test_ISNULL-before-18_8-vu-prepare
+ignore#!#Test_ISNULL-before-18_8-vu-verify
+ignore#!#Test_ISNULL-before-18_8-vu-cleanup
 ignore#!#sys-all_sql_modules_before_16_5-vu-prepare
 ignore#!#sys-all_sql_modules_before_16_5-vu-verify
 ignore#!#sys-all_sql_modules_before_16_5-vu-cleanup
