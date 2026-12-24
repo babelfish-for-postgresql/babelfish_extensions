@@ -612,8 +612,8 @@ SetColMetadataForTvp(ParameterToken temp, const StringInfo message, uint64_t *of
 			memcpy(&colmetadata[i].userType, &messageData[*offset], sizeof(uint32_t));
 			*offset += sizeof(uint32_t);
 			/* Flags */
-			CheckMessageBounds(*offset, sizeof(uint32), message->len);
-			memcpy(&colmetadata[i].flags, &messageData[*offset], sizeof(uint32));
+			CheckMessageBounds(*offset, sizeof(uint16), message->len);
+			memcpy(&colmetadata[i].flags, &messageData[*offset], sizeof(uint16));
 			*offset += sizeof(uint16);
 
 			/* TYPE_INFO */
