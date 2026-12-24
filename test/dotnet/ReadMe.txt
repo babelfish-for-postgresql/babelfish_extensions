@@ -116,4 +116,4 @@ testName takes a path relative to queryFolder (input/). Several files can be sep
 The result of each file is written to Output/<file>.out and compared with ExpectedOutput/<file>.out. A failing file is listed in the summary,
 and the diff is in Info/<run time>/<file>.diff.
 
-A SQL Server client library needs ICU, so do not set DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1.
+Microsoft.Data.SqlClient needs ICU, so do not set DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1.
