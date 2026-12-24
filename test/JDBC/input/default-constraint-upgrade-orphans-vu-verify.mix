@@ -1,11 +1,18 @@
 -- tsql
 -- only the long CHECK, PRIMARY KEY, UNIQUE and FOREIGN KEY names are left as
--- pg_constraint rows
+-- pg_constraint rows, each on its own table: the DEFAULT row of
+-- babel_6221_up_t is gone though babel_6221_up_c has a CHECK of that name
 SELECT parent_name, original_identifier_name FROM sys.babelfish_identifier_mapping
 WHERE pg_catalog_type = 2606 AND parent_name LIKE 'babel_6221_up%' ORDER BY 1, 2
 GO
 
 SELECT name FROM sys.check_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_up_t')
+GO
+
+SELECT OBJECT_NAME(parent_object_id), name FROM sys.check_constraints
+WHERE parent_object_id IN (OBJECT_ID('babel_6221_up_c'), OBJECT_ID('babel_6221_up_r'),
+	OBJECT_ID('babel_6221_up_a_very_long_table_name_with_a_check_constraint_well_over_sixty_four_bytes'))
+ORDER BY 1, 2
 GO
 
 SELECT name, type FROM sys.key_constraints WHERE parent_object_id = OBJECT_ID('babel_6221_up_k') ORDER BY 1
