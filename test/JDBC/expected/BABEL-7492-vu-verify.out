@@ -1,0 +1,21 @@
+SELECT r, DATALENGTH(r) AS len FROM babel_7492_vu_v1
+GO
+~~START~~
+char#!#int
+abcde#!#5
+~~END~~
+
+SELECT r, DATALENGTH(r) AS len FROM babel_7492_vu_v2
+GO
+~~START~~
+binary#!#int
+0102030405#!#5
+~~END~~
+
+EXEC babel_7492_vu_p 'zz'
+GO
+~~START~~
+char
+zz   
+~~END~~
+
