@@ -177,7 +177,9 @@ jobs:
           DROP TABLE ptab; DROP PARTITION SCHEME ps; DROP PARTITION FUNCTION pf;
           GO
           SQL
-          FREETDSCONF=/home/bbf/freetds.conf bsqldb -S bbf -U jdbc_user -P 12345678 -D master -i /home/bbf/smoke.sql
+          # A failing T-SQL smoke test is recorded, so the babelfishpg_unit tests still run
+          rc=0
+          FREETDSCONF=/home/bbf/freetds.conf bsqldb -S bbf -U jdbc_user -P 12345678 -D master -i /home/bbf/smoke.sql || rc=1
 
           # babelfishpg_unit tests
           psql -v ON_ERROR_STOP=1 -d babelfish_db -c "CREATE EXTENSION IF NOT EXISTS babelfishpg_unit"
@@ -185,6 +187,7 @@ jobs:
           failed=$(psql -At -d babelfish_db -c "SELECT count(*) FROM babelfishpg_unit.babelfishpg_unit_run_tests() WHERE status = 'fail'")
           [ "$failed" = 0 ] || { echo "$failed babelfishpg_unit test(s) failed"; exit 1; }
           pg_ctl -D "$data" -w stop
+          exit $rc
           EOF
 
       - name: Summarize compiler warnings
