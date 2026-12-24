@@ -6712,14 +6712,16 @@ get_tvp_typename_typeschemaname(char *proc_name, char *target_arg_name, char **t
 		aclcheck_error_type(ACLCHECK_NO_PRIV, tvp_proargtype);
 	}
 
-	if(!xactStarted)
+	if (!xactStarted)
+	{
 		CommitTransactionCommand();
 
-	/*
-	 * Commit leaves TopMemoryContext current. Switch back, or the rest of the
-	 * RPC (all the TVP rows) is read into memory that is never freed.
-	 */
-	MemoryContextSwitchTo(oldContext);
+		/*
+		 * Commit leaves TopMemoryContext current. Switch back, or the rest of
+		 * the RPC (all the TVP rows) is read into memory that is never freed.
+		 */
+		MemoryContextSwitchTo(oldContext);
+	}
 }
 
 /*
