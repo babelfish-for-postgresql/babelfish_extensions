@@ -358,6 +358,7 @@ sys-numbered_procedures
 sys-objects
 sys-original_login
 sys-parsename
+sys-partition-constraint-copies
 sys-partitions
 sys-partitions-dep
 sys-plan_guides
