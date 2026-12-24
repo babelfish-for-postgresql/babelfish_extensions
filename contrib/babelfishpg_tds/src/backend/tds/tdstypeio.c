@@ -1189,8 +1189,18 @@ TdsTypeNumericToDatum(StringInfo buf, int scale)
 	{
 		uint128		n128 = 0;
 
-		memcpy(&n128, &buf->data[buf->cursor], TDS_MAXLEN_NUMERIC - 1);
-		buf->cursor += TDS_MAXLEN_NUMERIC - 1;
+		/*
+		 * Clients may send 4, 8, 12 or 16 value bytes, so read only what was
+		 * sent. The bytes after a short value belong to something else.
+		 */
+		if (buf->len < 1 || (buf->len - 1) > sizeof(n128))
+			ereport(ERROR,
+					(errcode(ERRCODE_PROTOCOL_VIOLATION),
+					 errmsg("Data length %d is invalid for NUMERIC/DECIMAL data types.",
+							buf->len)));
+
+		memcpy(&n128, &buf->data[buf->cursor], buf->len - 1);
+		buf->cursor += buf->len - 1;
 
 		num = LEtoh128(n128);
 	}
@@ -2413,6 +2423,7 @@ TdsRecvTypeTable(const char *message, const ParameterToken token)
 	TvpRowData *row = token->tvpInfo->rowData;
 	TvpColMetaData *colMetaData = token->tvpInfo->colMetaData;
 	bool		xactStarted = IsTransactionOrTransactionBlock();
+	MemoryContext oldContext = CurrentMemoryContext;
 	char	   *finalTableName;
 	char	   *tvpTypeName;
 	TvpLookupItem *item;
@@ -2502,7 +2513,11 @@ TdsRecvTypeTable(const char *message, const ParameterToken token)
 	SPI_finish();
 	PopActiveSnapshot();
 	if (!xactStarted)
+	{
 		CommitTransactionCommand();
+		/* Commit leaves TopMemoryContext current; return to the caller's. */
+		MemoryContextSwitchTo(oldContext);
+	}
 
 	{
 		char	   *src;
@@ -2511,6 +2526,7 @@ TdsRecvTypeTable(const char *message, const ParameterToken token)
 		char	   *nulls;
 		Oid		   *argtypes;
 		int			paramIndex = 0;
+		StringInfoData rowValues;
 
 		/*
 		 * pg_mul_s32_overflow guards colCount * rowCount, ensuring nargs
@@ -2526,18 +2542,24 @@ TdsRecvTypeTable(const char *message, const ParameterToken token)
 		nulls = palloc_array(char, nargs);
 		argtypes = palloc_array(Oid, nargs);
 
-		query = " ";
-
 		if (!xactStarted)
 			StartTransactionCommand();
 		PushActiveSnapshot(GetTransactionSnapshot());
+
+		/*
+		 * Build all rows into one buffer. Building a new string for each
+		 * value copies the whole query again every time, which needs memory
+		 * that grows with the square of the row count.
+		 */
+		initStringInfo(&rowValues);
 
 		while (row)				/* Create the prep/exec query to insert the
 								 * rows. */
 		{
 			TdsIoFunctionInfo tempFuncInfo;
 			int			currentColumn = 0;
-			char	   *currentQuery = pstrdup(" ");
+
+			appendStringInfoString(&rowValues, rowValues.len == 0 ? "(" : ",(");
 
 			while (currentColumn != token->tvpInfo->colCount)
 			{
@@ -2604,28 +2626,21 @@ TdsRecvTypeTable(const char *message, const ParameterToken token)
 							break; 
 					}
 				/* Build a string for bind parameters. */
-				currentQuery = psprintf("%s,$%d", currentQuery, paramIndex + 1);
+				appendStringInfo(&rowValues, "%s$%d",
+								 currentColumn == 0 ? "" : ",", paramIndex + 1);
 				nulls[paramIndex] = row->isNull[currentColumn];
 				paramIndex++;
 				currentColumn++;
 			}
 			row = row->nextRow;
-			currentQuery[1] = ' ';	/* Convert the first ',' into a blank
-									 * space. */
-
-			/*
-			 * Add each row values in a single insert query so that we call
-			 * SPI only once.
-			 */
-			query = psprintf("%s,(%s)", query, currentQuery);
+			appendStringInfoChar(&rowValues, ')');
 		}
 
 		if (token->tvpInfo->rowData)	/* If any row in TVP */
 		{
-			query[1] = ' ';		/* Convert the first ',' into a blank space. */
-
+			/* Insert all rows with a single query so that we call SPI only once. */
 			src = psprintf("Insert into %s values %s",
-						   quote_identifier(finalTableName), query);
+						   quote_identifier(finalTableName), rowValues.data);
 			if ((rc = SPI_connect()) < 0)
 				elog(ERROR, "SPI_connect() failed in TDS Listener "
 					 "with return code %d", rc);
@@ -2645,7 +2660,10 @@ TdsRecvTypeTable(const char *message, const ParameterToken token)
 
 		PopActiveSnapshot();
 		if (!xactStarted)
+		{
 			CommitTransactionCommand();
+			MemoryContextSwitchTo(oldContext);
+		}
 
 	}
 	}
