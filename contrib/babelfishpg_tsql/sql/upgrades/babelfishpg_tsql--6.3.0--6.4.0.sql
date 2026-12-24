@@ -1910,6 +1910,123 @@ SET allow_system_table_mods = on;
 CREATE INDEX IF NOT EXISTS babelfish_identifier_mapping_name_idx ON sys.babelfish_identifier_mapping
 	(nspname, pg_catalog_type, original_identifier_name);
 RESET allow_system_table_mods;
+-- Logins act as guest only in databases where guest may connect. Revoke guest
+-- membership from logins in databases where guest is disabled. Windows logins
+-- in guest-enabled databases keep their pre-upgrade membership by design; the
+-- helper only removes membership where guest is disabled. This is a
+-- temporary procedure which is called once during upgrade.
+CREATE OR REPLACE PROCEDURE sys.babelfish_revoke_guest_from_logins_where_disabled()
+LANGUAGE C
+AS 'babelfishpg_tsql', 'revoke_guest_from_logins_where_disabled';
+
+CALL sys.babelfish_revoke_guest_from_logins_where_disabled();
+
+-- Drop this procedure after it gets executed once.
+DROP PROCEDURE sys.babelfish_revoke_guest_from_logins_where_disabled();
+
+-- Before babelfishpg_tsql.restrict_guest_schema_create_grant existed, a guest
+-- role (the guest schema owner) could grant CREATE on its schema to itself or
+-- to PUBLIC. Every login in the database inherits those privileges, so remove
+-- only those two from the guest schema of every database, built-in databases
+-- included. CREATE granted to specific roles is kept, since it was granted on
+-- purpose; admins can re-grant it with the GUC temporarily off. The guest
+-- schema is identified through the Babelfish catalog (logical name 'guest'),
+-- which covers both <db>_guest and the single-db name 'guest'.
+DO $$
+DECLARE
+    r RECORD;
+BEGIN
+    FOR r IN
+        SELECT DISTINCT n.nspname AS schema_name, o.rolname AS owner_name
+        FROM sys.babelfish_namespace_ext ext
+        JOIN sys.babelfish_sysdatabases db ON db.dbid = ext.dbid
+        JOIN pg_catalog.pg_namespace n ON n.nspname::pg_catalog.text COLLATE "C" = ext.nspname::pg_catalog.text COLLATE "C"
+        JOIN pg_catalog.pg_roles o ON o.oid = n.nspowner
+        WHERE ext.orig_name::pg_catalog.text COLLATE "C" = 'guest'
+    LOOP
+        EXECUTE pg_catalog.format('REVOKE CREATE ON SCHEMA %I FROM %I', r.schema_name, r.owner_name);
+        EXECUTE pg_catalog.format('REVOKE CREATE ON SCHEMA %I FROM PUBLIC', r.schema_name);
+    END LOOP;
+END
+$$;
+
+-- CREATE granted directly to a login on a guest schema came from the login
+-- acting as the schema owner through guest membership. Remove it. Grants to
+-- roles are kept; re-grant to a role if needed. Superusers and rds_superuser
+-- members (the cluster administrator) keep theirs.
+-- Entries recorded under another login (an onward grant made with the grant
+-- option) are revoked as that grantor while it still holds the grant option.
+-- REVOKE ... GRANTED BY must name the current user, so the block switches to
+-- the grantor for that revoke and then restores the previous role. An entry
+-- whose grantor has lost its own grant is left in place. Entries are read
+-- again before each revoke, and the scan repeats until a pass removes nothing.
+DO $$
+DECLARE
+    r RECORD;
+    removed integer;
+    pass integer := 0;
+    prev_role text := pg_catalog.current_setting('role');
+BEGIN
+    LOOP
+        pass := pass + 1;
+        removed := 0;
+        FOR r IN
+            SELECT DISTINCT n.nspname AS schema_name, g.rolname AS grantee, gr.rolname AS grantor,
+                            (a.grantor = n.nspowner) AS by_owner
+            FROM sys.babelfish_namespace_ext ext
+            JOIN pg_catalog.pg_namespace n
+              ON n.nspname::pg_catalog.text COLLATE "C" = ext.nspname::pg_catalog.text COLLATE "C"
+            CROSS JOIN LATERAL pg_catalog.aclexplode(n.nspacl) a
+            JOIN pg_catalog.pg_roles g ON g.oid = a.grantee
+            JOIN pg_catalog.pg_roles gr ON gr.oid = a.grantor
+            JOIN sys.babelfish_authid_login_ext l
+              ON l.rolname::pg_catalog.text COLLATE "C" = g.rolname::pg_catalog.text COLLATE "C"
+            LEFT JOIN pg_catalog.pg_roles rs ON rs.rolname = 'rds_superuser'
+            WHERE ext.orig_name::pg_catalog.text COLLATE "C" = 'guest'
+              AND a.privilege_type = 'CREATE'
+              AND NOT g.rolsuper
+              AND NOT (rs.oid IS NOT NULL AND pg_catalog.pg_has_role(g.oid, rs.oid, 'MEMBER'))
+            ORDER BY 4, 1, 2, 3
+        LOOP
+            -- An earlier revoke may already have removed this entry
+            PERFORM 1
+            FROM pg_catalog.pg_namespace n
+            CROSS JOIN LATERAL pg_catalog.aclexplode(n.nspacl) a
+            WHERE n.nspname = r.schema_name
+              AND a.grantee = (SELECT oid FROM pg_catalog.pg_roles WHERE rolname = r.grantee)
+              AND a.grantor = (SELECT oid FROM pg_catalog.pg_roles WHERE rolname = r.grantor)
+              AND a.privilege_type = 'CREATE';
+            CONTINUE WHEN NOT FOUND;
+
+            IF r.by_owner THEN
+                EXECUTE pg_catalog.format('REVOKE CREATE ON SCHEMA %I FROM %I CASCADE',
+                                          r.schema_name, r.grantee);
+            ELSE
+                -- Without its own grant option the grantor cannot revoke this entry
+                PERFORM 1
+                FROM pg_catalog.pg_namespace n
+                CROSS JOIN LATERAL pg_catalog.aclexplode(n.nspacl) a
+                WHERE n.nspname = r.schema_name
+                  AND a.grantee = (SELECT oid FROM pg_catalog.pg_roles WHERE rolname = r.grantor)
+                  AND a.privilege_type = 'CREATE'
+                  AND a.is_grantable;
+                CONTINUE WHEN NOT FOUND;
+
+                EXECUTE pg_catalog.format('SET LOCAL ROLE %I', r.grantor);
+                EXECUTE pg_catalog.format('REVOKE CREATE ON SCHEMA %I FROM %I GRANTED BY %I CASCADE',
+                                          r.schema_name, r.grantee, r.grantor);
+                IF prev_role = 'none' THEN
+                    SET LOCAL ROLE NONE;
+                ELSE
+                    EXECUTE pg_catalog.format('SET LOCAL ROLE %I', prev_role);
+                END IF;
+            END IF;
+            removed := removed + 1;
+        END LOOP;
+        EXIT WHEN removed = 0 OR pass >= 5;
+    END LOOP;
+END
+$$;
 
 -- Drops the temporary procedure used by the upgrade script.
 -- Please have this be one of the last statements executed in this upgrade script.
