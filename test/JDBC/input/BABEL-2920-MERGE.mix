@@ -541,7 +541,7 @@ go
 SELECT id, val FROM babel_2920_tx ORDER BY id
 go
 
--- a runtime MERGE error inside a transaction is catchable and leaves the transaction committable
+-- a runtime MERGE error (8672) inside a transaction is catchable; as in T-SQL it makes the transaction uncommittable (see ErrorMapping/8672_1.mix)
 CREATE TABLE babel_2920_es (id INT, val VARCHAR(20))
 go
 INSERT INTO babel_2920_es VALUES (1,'a'),(1,'b')
