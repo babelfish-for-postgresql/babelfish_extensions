@@ -343,13 +343,8 @@ static is_tsql_rowversion_or_timestamp_datatype_hook_type prev_is_tsql_rowversio
 static ExecutorStart_hook_type prev_ExecutorStart = NULL;
 static ExecutorRun_hook_type prev_ExecutorRun = NULL;
 static ExecutorCheckPerms_hook_type prev_ExecutorCheckPerms = NULL;
-#if PG_VERSION_NUM >= 160000
 static bool bbf_ExecutorCheckPerms(List *rangeTable, List *rtePermInfos,
                                    bool ereport_on_violation);
-#else
-static bool bbf_ExecutorCheckPerms(List *rangeTable,
-                                   bool ereport_on_violation);
-#endif
 static ExecutorFinish_hook_type prev_ExecutorFinish = NULL;
 static ExecutorEnd_hook_type prev_ExecutorEnd = NULL;
 
@@ -1378,76 +1373,38 @@ bbf_check_cross_database_relation(Oid relid, AclMode requiredPerms,
  * through a PUBLIC table or column grant). Native PostgreSQL endpoint
  * behavior is unchanged.
  */
-#if PG_VERSION_NUM >= 160000
 static bool
 bbf_ExecutorCheckPerms(List *rangeTable, List *rtePermInfos,
 					   bool ereport_on_violation)
-#else
-static bool
-bbf_ExecutorCheckPerms(List *rangeTable, bool ereport_on_violation)
-#endif
 {
 	List	   *checked = NIL;
+	ListCell   *lc;
 
-#if PG_VERSION_NUM >= 160000
 	if (prev_ExecutorCheckPerms &&
 		!(*prev_ExecutorCheckPerms) (rangeTable, rtePermInfos, ereport_on_violation))
 		return false;
-#else
-	if (prev_ExecutorCheckPerms &&
-		!(*prev_ExecutorCheckPerms) (rangeTable, ereport_on_violation))
-		return false;
-#endif
 
 	/* PG endpoint keeps native PostgreSQL behavior. */
 	if (!IS_TDS_CLIENT() || InSecurityRestrictedOperation() || !IsUnderPostmaster)
 		return true;
 
-#if PG_VERSION_NUM >= 160000
+	foreach(lc, rtePermInfos)
 	{
-		ListCell   *lc;
+		RTEPermissionInfo *perminfo = lfirst_node(RTEPermissionInfo, lc);
 
-		foreach(lc, rtePermInfos)
+		if (!OidIsValid(perminfo->relid))
+			continue;
+
+		if (!bbf_check_cross_database_relation(perminfo->relid,
+											   perminfo->requiredPerms,
+											   perminfo->checkAsUser,
+											   &checked,
+											   ereport_on_violation))
 		{
-			RTEPermissionInfo *perminfo = lfirst_node(RTEPermissionInfo, lc);
-
-			if (!OidIsValid(perminfo->relid))
-				continue;
-
-			if (!bbf_check_cross_database_relation(perminfo->relid,
-											  perminfo->requiredPerms,
-											  perminfo->checkAsUser,
-											  &checked,
-											  ereport_on_violation))
-			{
-				list_free(checked);
-				return false;
-			}
+			list_free(checked);
+			return false;
 		}
 	}
-#else
-	{
-		ListCell   *lc;
-
-		foreach(lc, rangeTable)
-		{
-			RangeTblEntry *rte = lfirst(lc);
-
-			if (rte->rtekind != RTE_RELATION)
-				continue;
-
-			if (!bbf_check_cross_database_relation(rte->relid,
-											  rte->requiredPerms,
-											  rte->checkAsUser,
-											  &checked,
-											  ereport_on_violation))
-			{
-				list_free(checked);
-				return false;
-			}
-		}
-	}
-#endif
 
 	list_free(checked);
 	return true;
