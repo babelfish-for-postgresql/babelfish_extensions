@@ -4292,9 +4292,9 @@ rename_target_callback(const RangeVar *rv, Oid relid, Oid oldrelid, void *arg)
  * KEY or UNIQUE named as an INDEX is renamed with RENAME CONSTRAINT, so its
  * table then gets AccessExclusiveLock, with no weaker lock held to raise. A
  * plain index whose table is dropped, or that becomes a key, after the lookup
- * gets the error of ALTER INDEX instead of 15248 or 297. The internal
- * procedure is granted to PUBLIC, so a shared schema, or one the caller may
- * not use, gives 15248 too.
+ * gets the error of ALTER INDEX or RENAME CONSTRAINT instead of 15248 or 297,
+ * or is renamed as a plain index. The internal procedure is granted to
+ * PUBLIC, so a shared schema, or one the caller may not use, gives 15248 too.
  */
 static Oid
 rename_target_relation(const char *schema_name, const char *relname,
