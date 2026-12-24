@@ -64,8 +64,8 @@ extern func_select_candidate_hook_type func_select_candidate_hook;
 extern coerce_string_literal_hook_type coerce_string_literal_hook;
 extern select_common_type_hook_type select_common_type_hook;
 extern select_common_typmod_hook_type select_common_typmod_hook;
-extern handle_constant_literals_hook_type handle_constant_literals_hook;
 extern set_common_typmod_case_expr_hook_type set_common_typmod_case_expr_hook;
+extern coerce_coalesce_args_hook_type coerce_coalesce_args_hook;
 
 extern bool babelfish_dump_restore;
 
@@ -3117,12 +3117,12 @@ tsql_select_common_type_hook(ParseState *pstate, List *exprs, const char *contex
 }
 
 /*
- * Hook to handle constant string literal inputs for
- * COALESCE function. This function also handles empty and
- * white space string literals.
+ * Converts a non-empty string literal argument of COALESCE to VARCHAR.
+ * Empty and white space literals stay untyped, so they convert to the
+ * result type as in TSQL, for example '' to 0 for INT.
  */
 static Node*
-tsql_handle_constant_literals_hook(ParseState *pstate, Node *e)
+tsql_coerce_coalesce_literal(ParseState *pstate, Node *e)
 {
 	Const	   *con;
 	char	   *val;
@@ -3486,8 +3486,13 @@ tsql_select_common_typmod_hook(ParseState *pstate, List *exprs, Oid common_type)
 			if ((*common_utility_plugin_ptr->is_tsql_sysname_datatype) (type))
 				typmod = SYSNAME_TYPMOD + VARHDRSZ;
 
+			/*
+			 * A string literal has the length of its value, at least 1 as in
+			 * TSQL. One longer than the largest VARCHAR gives a MAX result
+			 * below.
+			 */
 			if (is_tsql_str_const(expr))
-				typmod = strlen(DatumGetCString( ((Const*)expr)->constvalue )) + VARHDRSZ;
+				typmod = Max(strlen(DatumGetCString(((Const *) expr)->constvalue)), 1) + VARHDRSZ;
 
 			/* 
 			 * This conditon is for the datatype with MAX typmod.
@@ -3504,6 +3509,9 @@ tsql_select_common_typmod_hook(ParseState *pstate, List *exprs, Oid common_type)
 				else if (is_tsql_datatype_with_max_scale_expr_allowed(common_type))
 					return -1;
 			}
+			else if (is_tsql_str_const(expr) && typmod - VARHDRSZ > BPCHAR_MAX_TYPMOD &&
+					 is_tsql_datatype_with_max_scale_expr_allowed(common_type))
+				return -1;
 
 			if (lc == list_head(exprs))
 				max_typmods = typmod;
@@ -3554,6 +3562,139 @@ tsql_set_common_typmod_case_expr_hook(ParseState *pstate, List *exprs, CaseExpr 
         }
 }
 
+/*
+ * Chooses the result type of an ISNULL or COALESCE expression, stores it in
+ * newc, and returns the arguments converted to that type.
+ *
+ * ISNULL takes the typmod of its first argument, or of its second argument
+ * when the first one is a NULL literal, and its arguments are converted to
+ * that typmod, so strings and binary values are cut or padded. COALESCE
+ * arguments keep their own typmods.
+ *
+ * exprs are the arguments before they are converted to the result type.
+ */
+static List *
+tsql_coerce_coalesce_args_hook(ParseState *pstate, List *exprs, CoalesceExpr *newc)
+{
+	Oid			type;
+	Oid			basetype;
+	int32		typmod = -1;
+	bool		set_length = false;
+	List	   *newargs = NIL;
+	ListCell   *lc;
+
+	type = select_common_type(pstate, exprs,
+							  newc->tsql_is_null ? "ISNULL" : "TSQL_COALESCE",
+							  NULL);
+	newc->coalescetype = type;
+	basetype = getBaseType(type);
+
+	/* user defined types keep their own length handling */
+	if (OidIsValid(get_immediate_base_type_of_UDT_internal(type)))
+		set_length = false;
+	else if (newc->tsql_is_null)
+	{
+		Node	   *arg = linitial(exprs);
+
+		set_length = true;
+		if (expr_is_null(arg) && list_length(exprs) == 2)
+			arg = lsecond(exprs);
+
+		/* numeric keeps the precision and scale of the argument */
+		if (expr_is_null(arg))
+			typmod = -1;
+		else if (getBaseType(type) == NUMERICOID)
+			typmod = exprTypmod(arg);
+		else
+			typmod = select_common_typmod(pstate, list_make1(arg), type);
+	}
+
+	foreach(lc, exprs)
+	{
+		Node	   *e = (Node *) lfirst(lc);
+		Node	   *newe;
+		Oid			argtype;
+		Oid			argbase;
+
+		/*
+		 * T-SQL treats constant string literals as VARCHAR. Hence, coercing
+		 * into VARCHAR before coercing it to the common type.
+		 */
+		if (!newc->tsql_is_null)
+			e = tsql_coerce_coalesce_literal(pstate, e);
+
+		/*
+		 * A value of another type is converted to a string or binary result
+		 * in one explicit cast, as CAST does, so a value that does not fit
+		 * the length raises the same error instead of being cut. Like TSQL,
+		 * this is done only for a type with an implicit conversion to the
+		 * result type.
+		 */
+		argtype = exprType(e);
+		argbase = getBaseType(argtype);
+		if (set_length && typmod >= 0 && argtype != UNKNOWNOID &&
+			(is_tsql_char_type_with_len(basetype, true) ||
+			 is_tsql_binary_family_datatype(basetype)) &&
+			!(is_tsql_char_type_with_len(argbase, true) ||
+			  is_tsql_binary_family_datatype(argbase)) &&
+			can_coerce_type(1, &argtype, &type, COERCION_IMPLICIT))
+		{
+			newe = coerce_to_target_type(pstate, e, argtype, type, typmod,
+										 COERCION_EXPLICIT, COERCE_IMPLICIT_CAST,
+										 -1);
+			if (newe)
+			{
+				newargs = lappend(newargs, newe);
+				continue;
+			}
+		}
+
+		/*
+		 * The type conversion is implicit, so it uses the same casts as
+		 * other T-SQL expressions. The length conversion is explicit, so a
+		 * longer value is cut instead of raising an error. One conversion
+		 * cannot do both.
+		 */
+		newe = coerce_to_common_type(pstate, e, type, "COALESCE");
+
+		if (set_length && typmod >= 0 && exprTypmod(newe) != typmod)
+		{
+			Node	   *lengthe = coerce_to_target_type(pstate, newe, type,
+														type, typmod,
+														COERCION_EXPLICIT,
+														COERCE_IMPLICIT_CAST,
+														-1);
+
+			if (lengthe)
+				newe = lengthe;
+		}
+		else if (set_length && typmod < 0 && exprTypmod(newe) >= 0 &&
+				 is_tsql_datatype_with_max_scale_expr_allowed(getBaseType(type)))
+		{
+			/*
+			 * A MAX result: no argument keeps a length, so the arguments
+			 * agree and the result is not narrowed to one of them.
+			 */
+			newe = (Node *) makeRelabelType((Expr *) newe, type, -1,
+											exprCollation(newe),
+											COERCE_IMPLICIT_CAST);
+		}
+		else if (IsA(newe, RelabelType) &&
+				 exprTypmod(newe) != exprTypmod(e))
+		{
+			/*
+			 * Domains can have a typmod in T-SQL. coerce_to_common_type does
+			 * not convert the length, so keep the typmod of the domain.
+			 */
+			((RelabelType *) newe)->resulttypmod = exprTypmod(e);
+		}
+
+		newargs = lappend(newargs, newe);
+	}
+
+	return newargs;
+}
+
 Datum
 init_tsql_datatype_precedence_hash_tab(PG_FUNCTION_ARGS)
 {
@@ -3573,8 +3714,8 @@ init_tsql_datatype_precedence_hash_tab(PG_FUNCTION_ARGS)
 	coerce_string_literal_hook = tsql_coerce_string_literal_hook;
 	select_common_type_hook = tsql_select_common_type_hook;
 	select_common_typmod_hook = tsql_select_common_typmod_hook;
-	handle_constant_literals_hook = tsql_handle_constant_literals_hook;
 	set_common_typmod_case_expr_hook = tsql_set_common_typmod_case_expr_hook;
+	coerce_coalesce_args_hook = tsql_coerce_coalesce_args_hook;
 
 	if (!OidIsValid(sys_nspoid))
 		PG_RETURN_INT32(0);

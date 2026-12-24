@@ -701,8 +701,8 @@ WHERE char_col10 IS NULL;
 GO
 ~~START~~
 varchar#!#nvarchar#!#varchar#!#nvarchar
-<NULL>#!#<NULL>#!##!#
-<NULL>#!#<NULL>#!#Hello World#!#
+<NULL>#!#<NULL>#!#          #!#
+<NULL>#!#<NULL>#!#          Hello World#!#
 ~~END~~
 
 
