@@ -38,6 +38,7 @@
 #include "nodes/nodeFuncs.h"
 #include "utils/array.h"
 #include "utils/builtins.h"
+#include "utils/lsyscache.h"
 #include "utils/guc.h"
 #include "utils/numeric.h"
 #include "utils/sortsupport.h"
@@ -1509,3 +1510,26 @@ numeric_int8_gte(PG_FUNCTION_ARGS)
 	Datum arg2_numeric = DirectFunctionCall1(int8_numeric, PG_GETARG_DATUM(1));
 	return DirectFunctionCall2(numeric_ge, arg1_numeric, arg2_numeric);
 }
+
+/*
+ * tinyint operators: the smallint operation, then the tinyint domain check,
+ * as the former SQL bodies did.
+ */
+#define TINYINT_OP(name, func) \
+	PG_FUNCTION_INFO_V1(name); \
+	Datum \
+	name(PG_FUNCTION_ARGS) \
+	{ \
+		Datum		result = func(fcinfo); \
+		\
+		/* out of range: raise the tinyint domain error */ \
+		if (unlikely(DatumGetInt16(result) < 0 || DatumGetInt16(result) > UCHAR_MAX)) \
+			domain_check(result, false, get_func_rettype(fcinfo->flinfo->fn_oid), NULL, NULL); \
+		return result; \
+	}
+
+TINYINT_OP(tinyintpl, int2pl)
+TINYINT_OP(tinyintmi, int2mi)
+TINYINT_OP(tinyintmul, int2mul)
+TINYINT_OP(tinyintdiv, int2div)
+TINYINT_OP(tinyintum, int2um)

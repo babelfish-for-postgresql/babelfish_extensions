@@ -26,6 +26,7 @@
 #include "common/int.h"
 #include "utils/array.h"
 #include "utils/builtins.h"
+#include "utils/lsyscache.h"
 #include "utils/numeric.h"
 #include "fixeddecimal.h"
 
@@ -3326,3 +3327,49 @@ fixeddecimal_power(PG_FUNCTION_ARGS)
 
 	PG_RETURN_INT64(result);
 }
+
+/*
+ * smallmoney with tinyint operators and int2/int4/int8 divided by money: the
+ * fixeddecimal function, then the cast to the result type, as the former SQL
+ * bodies did.
+ */
+static Datum
+smallmoney_result(FunctionCallInfo fcinfo, Datum result)
+{
+	int64		val = DatumGetInt64(result);
+
+	/* out of range: raise the smallmoney domain error */
+	if (unlikely(val < PG_INT32_MIN || val > PG_INT32_MAX))
+		domain_check(result, false, get_func_rettype(fcinfo->flinfo->fn_oid), NULL, NULL);
+	return result;
+}
+
+#define SMALLMONEY_TINYINT_OP(name, expr) \
+	PG_FUNCTION_INFO_V1(name); \
+	Datum \
+	name(PG_FUNCTION_ARGS) \
+	{ \
+		return smallmoney_result(fcinfo, expr); \
+	}
+
+/* the money range is the fixeddecimal range, so there is no domain error */
+#define INT_DIV_MONEY(name, func) \
+	PG_FUNCTION_INFO_V1(name); \
+	Datum \
+	name(PG_FUNCTION_ARGS) \
+	{ \
+		return DirectFunctionCall1(dtofixeddecimal, func(fcinfo)); \
+	}
+
+SMALLMONEY_TINYINT_OP(smallmoneytinyintpl, fixeddecimalint2pl(fcinfo))
+SMALLMONEY_TINYINT_OP(smallmoneytinyintmi, fixeddecimalint2mi(fcinfo))
+SMALLMONEY_TINYINT_OP(smallmoneytinyintmul, fixeddecimalint2mul(fcinfo))
+SMALLMONEY_TINYINT_OP(smallmoneytinyintdiv, fixeddecimalint2div(fcinfo))
+SMALLMONEY_TINYINT_OP(tinyintsmallmoneypl, int2fixeddecimalpl(fcinfo))
+SMALLMONEY_TINYINT_OP(tinyintsmallmoneymi, int2fixeddecimalmi(fcinfo))
+SMALLMONEY_TINYINT_OP(tinyintsmallmoneymul, int2fixeddecimalmul(fcinfo))
+SMALLMONEY_TINYINT_OP(tinyintsmallmoneydiv, DirectFunctionCall1(dtofixeddecimal, int2fixeddecimaldiv(fcinfo)))
+
+INT_DIV_MONEY(int2fixeddecimaldiv_money, int2fixeddecimaldiv)
+INT_DIV_MONEY(int4fixeddecimaldiv_money, int4fixeddecimaldiv)
+INT_DIV_MONEY(int8fixeddecimaldiv_money, int8fixeddecimaldiv)
