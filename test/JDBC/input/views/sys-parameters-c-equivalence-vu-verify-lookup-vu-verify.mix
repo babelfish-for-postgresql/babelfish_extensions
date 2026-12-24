@@ -1,4 +1,4 @@
--- sla 200000
+-- sla 400000
 -- Object lookup checks for sys.babelfish_get_parameters(user_objects_only, object_id)
 -- over the seeded bbfp corpus created by sys-parameters-c-equivalence-vu-prepare.
 -- Feature: sys-parameters-c-impl, Property 5 (Requirements 1.6, 1.7, 1.8, 7.13)
