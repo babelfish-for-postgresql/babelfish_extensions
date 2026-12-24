@@ -125,6 +125,27 @@ dcs_t2#!#DF_<generated>#!#1
 -- sp_rename moves a stored name with its column
 EXEC sp_rename 'dcs_t1.b', 'b2', 'COLUMN';
 GO
+-- sp_rename finds no DEFAULT by its name, so stores none, and lets a CHECK
+-- take a DEFAULT's name, as ADD CONSTRAINT does
+EXEC sp_rename 'dcs_df_a', 'dcs_df_a2', 'OBJECT';
+GO
+~~ERROR (Code: 15248)~~
+
+~~ERROR (Message: Either the parameter @objname is ambiguous or the claimed @objtype (OBJECT) is wrong.)~~
+
+DECLARE @n sys.sysname = (SELECT name FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('dcs_t2') AND parent_column_id = 1);
+EXEC sp_rename @n, 'dcs_df_c2', 'OBJECT';
+GO
+~~ERROR (Code: 15248)~~
+
+~~ERROR (Message: Either the parameter @objname is ambiguous or the claimed @objtype (OBJECT) is wrong.)~~
+
+ALTER TABLE dcs_t1 ADD CONSTRAINT dcs_ck CHECK (c > 0);
+GO
+EXEC sp_rename 'dcs_ck', 'dcs_df_a', 'OBJECT';
+GO
+ALTER TABLE dcs_t1 DROP CONSTRAINT dcs_df_a;
+GO
 ALTER TABLE dcs_t1 ADD CONSTRAINT dcs_df_e DEFAULT 3 FOR c;
 GO
 -- off still forgets stored names on an unnamed SET DEFAULT and on drops

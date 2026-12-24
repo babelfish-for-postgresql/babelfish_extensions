@@ -20,5 +20,13 @@ first#!#BABEL-6890-vu-verify
 first#!#antlr_batch_parse_cache_settings-vu-verify
 
 # Tests that run after the queue, with nothing else running
+# Catalog-view race: sys.default_constraints and sys.all_objects check
+# privileges per column, so a column another unit drops at the same moment
+# fails the read
+non_concurrent#!#Test-sp_rename-constraints-vu-verify
+# Same catalog-view race: these read sys.objects, which includes
+# sys.default_constraints
+non_concurrent#!#sp_rename_constraint_permissions
+non_concurrent#!#sp_rename_long_key_names
 
 # Tests that run last

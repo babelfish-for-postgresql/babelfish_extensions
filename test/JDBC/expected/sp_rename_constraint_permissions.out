@@ -1,0 +1,526 @@
+-- tsql
+-- sp_rename of CHECK, FOREIGN KEY, PRIMARY KEY and UNIQUE constraints by
+-- the table owner, db_owner, db_ddladmin, a plain user and another schema's owner
+CREATE LOGIN sprn6257_l_own WITH PASSWORD = '12345678';
+GO
+CREATE LOGIN sprn6257_l_other WITH PASSWORD = '12345678';
+GO
+CREATE LOGIN sprn6257_l_plain WITH PASSWORD = '12345678';
+GO
+CREATE LOGIN sprn6257_l_dbo WITH PASSWORD = '12345678';
+GO
+CREATE LOGIN sprn6257_l_ddl WITH PASSWORD = '12345678';
+GO
+CREATE DATABASE sprn6257_db;
+GO
+USE sprn6257_db;
+GO
+CREATE USER sprn6257_u_own FOR LOGIN sprn6257_l_own;
+GO
+CREATE USER sprn6257_u_other FOR LOGIN sprn6257_l_other;
+GO
+CREATE USER sprn6257_u_plain FOR LOGIN sprn6257_l_plain;
+GO
+CREATE USER sprn6257_u_dbo FOR LOGIN sprn6257_l_dbo;
+GO
+CREATE USER sprn6257_u_ddl FOR LOGIN sprn6257_l_ddl;
+GO
+ALTER ROLE db_owner ADD MEMBER sprn6257_u_dbo;
+GO
+ALTER ROLE db_ddladmin ADD MEMBER sprn6257_u_ddl;
+GO
+CREATE SCHEMA sprn6257_own AUTHORIZATION sprn6257_u_own;
+GO
+CREATE SCHEMA sprn6257_other AUTHORIZATION sprn6257_u_other;
+GO
+CREATE TABLE dbo.sprn6257_t (a INT CONSTRAINT sprn6257_t_pk PRIMARY KEY, b INT CONSTRAINT sprn6257_t_uq UNIQUE, c INT CONSTRAINT sprn6257_t_ck CHECK (c > 0));
+GO
+CREATE INDEX sprn6257_t_ix ON dbo.sprn6257_t (c);
+GO
+CREATE TABLE dbo.sprn6257_tf (a INT CONSTRAINT sprn6257_tf_fk REFERENCES dbo.sprn6257_t(a));
+GO
+CREATE TABLE sprn6257_own.sprn6257_o (a INT CONSTRAINT sprn6257_o_pk PRIMARY KEY, b INT CONSTRAINT sprn6257_o_ck CHECK (b > 0));
+GO
+GRANT SELECT ON dbo.sprn6257_t TO sprn6257_u_plain;
+GO
+
+-- tsql user=sprn6257_l_own password=12345678 database=sprn6257_db
+-- the owner of a schema renames the constraints of its tables, not others
+EXEC sp_rename 'sprn6257_own.sprn6257_o_ck', 'sprn6257_o_ck2', 'OBJECT';
+GO
+EXEC sp_rename 'sprn6257_own.sprn6257_o_pk', 'sprn6257_o_pk2', 'OBJECT';
+GO
+EXEC sp_rename 'sprn6257_own.sprn6257_o.sprn6257_o_pk2', 'sprn6257_o_pk3', 'INDEX';
+GO
+-- no permission on the table: the same error as for a missing name
+EXEC sp_rename 'dbo.sprn6257_t_ck', 'sprn6257_x', 'OBJECT';
+GO
+~~ERROR (Code: 15248)~~
+
+~~ERROR (Message: Either the parameter @objname is ambiguous or the claimed @objtype (OBJECT) is wrong.)~~
+
+EXEC sp_rename 'dbo.sprn6257_nosuch', 'sprn6257_x', 'OBJECT';
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: There is no object with the given @objname.)~~
+
+
+-- tsql user=sprn6257_l_dbo password=12345678 database=sprn6257_db
+-- db_owner and db_ddladmin rename any of them
+EXEC sp_rename 'dbo.sprn6257_t_ck', 'sprn6257_t_ck2', 'OBJECT';
+GO
+EXEC sp_rename 'sprn6257_own.sprn6257_o_ck2', 'sprn6257_o_ck3', 'OBJECT';
+GO
+EXEC sp_rename 'dbo.sprn6257_tf_fk', 'sprn6257_tf_fk2', 'OBJECT';
+GO
+
+-- tsql user=sprn6257_l_ddl password=12345678 database=sprn6257_db
+EXEC sp_rename 'dbo.sprn6257_t_pk', 'sprn6257_t_pk2', 'OBJECT';
+GO
+EXEC sp_rename 'dbo.sprn6257_t_uq', 'sprn6257_t_uq2', 'OBJECT';
+GO
+EXEC sp_rename 'dbo.sprn6257_t.sprn6257_t_uq2', 'sprn6257_t_uq3', 'INDEX';
+GO
+EXEC sp_rename 'sprn6257_own.sprn6257_o_pk3', 'sprn6257_o_pk4', 'OBJECT';
+GO
+
+-- tsql user=sprn6257_l_plain password=12345678 database=sprn6257_db
+-- a user who may only read the table is refused
+EXEC sp_rename 'dbo.sprn6257_t_ck2', 'sprn6257_x', 'OBJECT';
+GO
+~~ERROR (Code: 297)~~
+
+~~ERROR (Message: User does not have permission to rename this object.)~~
+
+EXEC sp_rename 'dbo.sprn6257_t.sprn6257_t_pk2', 'sprn6257_x', 'INDEX';
+GO
+~~ERROR (Code: 297)~~
+
+~~ERROR (Message: User does not have permission to rename this object.)~~
+
+-- and so is the owner of another schema; neither is told the name exists
+EXEC sp_rename 'dbo.sprn6257_tf_fk2', 'sprn6257_x', 'OBJECT';
+GO
+~~ERROR (Code: 15248)~~
+
+~~ERROR (Message: Either the parameter @objname is ambiguous or the claimed @objtype (OBJECT) is wrong.)~~
+
+
+-- tsql
+USE sprn6257_db;
+GO
+CREATE INDEX sprn6257_t_pk2 ON dbo.sprn6257_t (b);
+GO
+
+-- tsql user=sprn6257_l_plain password=12345678 database=sprn6257_db
+-- an ordinary index of the same name does not change the answer
+EXEC sp_rename 'dbo.sprn6257_t.sprn6257_t_pk2', 'sprn6257_x', 'INDEX';
+GO
+~~ERROR (Code: 297)~~
+
+~~ERROR (Message: User does not have permission to rename this object.)~~
+
+
+-- tsql
+USE sprn6257_db;
+GO
+DROP INDEX sprn6257_t_pk2 ON dbo.sprn6257_t;
+GO
+
+-- tsql user=sprn6257_l_other password=12345678 database=sprn6257_db
+EXEC sp_rename 'dbo.sprn6257_t_ck2', 'sprn6257_x', 'OBJECT';
+GO
+~~ERROR (Code: 15248)~~
+
+~~ERROR (Message: Either the parameter @objname is ambiguous or the claimed @objtype (OBJECT) is wrong.)~~
+
+EXEC sp_rename 'sprn6257_own.sprn6257_o_ck3', 'sprn6257_x', 'OBJECT';
+GO
+~~ERROR (Code: 15248)~~
+
+~~ERROR (Message: Either the parameter @objname is ambiguous or the claimed @objtype (OBJECT) is wrong.)~~
+
+EXEC sys.babelfish_sp_rename_internal 'sprn6257_o_ck3', 'sprn6257_x', 'sprn6257_own', 'C', 'sprn6257_o';
+GO
+~~ERROR (Code: 15248)~~
+
+~~ERROR (Message: Either the parameter @objname is ambiguous or the claimed @objtype (OBJECT) is wrong.)~~
+
+-- as INDEX of a table it cannot see: the same error whether or not the name exists
+EXEC sp_rename 'dbo.sprn6257_t.sprn6257_t_pk2', 'sprn6257_x', 'INDEX';
+GO
+~~ERROR (Code: 15248)~~
+
+~~ERROR (Message: Either the parameter @objname is ambiguous or the claimed @objtype (INDEX) is wrong.)~~
+
+EXEC sp_rename 'dbo.sprn6257_t.sprn6257_t_nope', 'sprn6257_x', 'INDEX';
+GO
+~~ERROR (Code: 15248)~~
+
+~~ERROR (Message: Either the parameter @objname is ambiguous or the claimed @objtype (INDEX) is wrong.)~~
+
+EXEC sp_rename 'dbo.sprn6257_t.sprn6257_t_ix', 'sprn6257_x', 'INDEX';
+GO
+~~ERROR (Code: 15248)~~
+
+~~ERROR (Message: Either the parameter @objname is ambiguous or the claimed @objtype (INDEX) is wrong.)~~
+
+EXEC sys.babelfish_sp_rename_internal 'sprn6257_t_nope', 'sprn6257_x', 'dbo', 'IX', 'sprn6257_t';
+GO
+~~ERROR (Code: 15248)~~
+
+~~ERROR (Message: Either the parameter @objname is ambiguous or the claimed @objtype (INDEX) is wrong.)~~
+
+
+-- tsql
+USE sprn6257_db;
+GO
+SELECT s.name, o.name, o.type FROM sys.objects o JOIN sys.schemas s ON o.schema_id = s.schema_id WHERE o.name LIKE 'sprn6257%' AND o.type IN ('C', 'F', 'PK', 'UQ') ORDER BY 1, 2;
+GO
+~~START~~
+varchar#!#varchar#!#char
+dbo#!#sprn6257_t_ck2#!#C 
+dbo#!#sprn6257_t_pk2#!#PK
+dbo#!#sprn6257_t_uq3#!#UQ
+dbo#!#sprn6257_tf_fk2#!#F 
+sprn6257_own#!#sprn6257_o_ck3#!#C 
+sprn6257_own#!#sprn6257_o_pk4#!#PK
+~~END~~
+
+SELECT name FROM sys.indexes WHERE object_id IN (OBJECT_ID('dbo.sprn6257_t'), OBJECT_ID('sprn6257_own.sprn6257_o')) AND name IS NOT NULL ORDER BY 1;
+GO
+~~START~~
+varchar
+sprn6257_o_pk4
+sprn6257_t_ix
+sprn6257_t_pk2
+sprn6257_t_uq3
+~~END~~
+
+
+-- tsql
+-- DEFAULT constraints follow the same rules
+USE sprn6257_db;
+GO
+CREATE TABLE dbo.sprn6257_dt (a INT CONSTRAINT sprn6257_dt_df DEFAULT 0, b INT CONSTRAINT sprn6257_dt_df2 DEFAULT 0, c INT, d INT DEFAULT 0, e INT DEFAULT 0);
+GO
+-- the generated names of the two unnamed DEFAULTs, for a user who cannot see them
+CREATE TABLE dbo.sprn6257_dn (col sys.sysname, n sys.sysname);
+GO
+INSERT INTO dbo.sprn6257_dn SELECT COL_NAME(parent_object_id, parent_column_id), name FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('dbo.sprn6257_dt') AND is_system_named = 1;
+GO
+~~ROW COUNT: 2~~
+
+GRANT SELECT ON dbo.sprn6257_dn TO sprn6257_u_ddl;
+GO
+CREATE TABLE sprn6257_own.sprn6257_do (a INT CONSTRAINT sprn6257_do_df DEFAULT 0);
+GO
+GRANT SELECT ON dbo.sprn6257_dt TO sprn6257_u_plain;
+GO
+
+-- tsql user=sprn6257_l_own password=12345678 database=sprn6257_db
+EXEC sp_rename 'sprn6257_own.sprn6257_do_df', 'sprn6257_do_df2', 'OBJECT';
+GO
+EXEC sp_rename 'dbo.sprn6257_dt_df', 'sprn6257_x', 'OBJECT';
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: There is no object with the given @objname.)~~
+
+
+-- tsql user=sprn6257_l_dbo password=12345678 database=sprn6257_db
+EXEC sp_rename 'dbo.sprn6257_dt_df', 'sprn6257_dt_dfa', 'OBJECT';
+GO
+
+-- tsql user=sprn6257_l_ddl password=12345678 database=sprn6257_db
+-- db_ddladmin renames a DEFAULT that sys.objects does not show it, with
+-- no privilege on the table or the column
+SELECT COUNT(*) FROM sys.objects WHERE name LIKE 'sprn6257[_]d%' AND type = 'D';
+GO
+~~START~~
+int
+0
+~~END~~
+
+EXEC sp_rename 'sprn6257_own.sprn6257_do_df2', 'sprn6257_do_df3', 'OBJECT';
+GO
+-- a system-named one too, by the name it cannot read from sys.objects
+DECLARE @o sys.nvarchar(776) = 'dbo.' + (SELECT n FROM dbo.sprn6257_dn WHERE col = 'd');
+EXEC sp_rename @o, 'sprn6257_dt_dfd', 'OBJECT';
+GO
+-- a name in use on the table is refused, also a generated one it cannot see
+EXEC sp_rename 'dbo.sprn6257_dt_dfd', 'sprn6257_dt_dfa', 'OBJECT';
+GO
+~~ERROR (Code: 15335)~~
+
+~~ERROR (Message: Error: The new name 'sprn6257_dt_dfa' is already in use as a OBJECT name and would cause a duplicate that is not permitted.)~~
+
+-- (the message names the generated name, so only the number is shown)
+DECLARE @n sys.sysname = (SELECT n FROM dbo.sprn6257_dn WHERE col = 'e');
+BEGIN TRY
+	EXEC sp_rename 'dbo.sprn6257_dt_dfd', @n, 'OBJECT';
+END TRY
+BEGIN CATCH
+	SELECT ERROR_NUMBER();
+END CATCH
+GO
+~~START~~
+int
+15335
+~~END~~
+
+-- and a missing name gives the same answer as before
+EXEC sp_rename 'dbo.sprn6257_nosuch_df', 'sprn6257_x', 'OBJECT';
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: There is no object with the given @objname.)~~
+
+
+-- tsql user=sprn6257_l_plain password=12345678 database=sprn6257_db
+EXEC sp_rename 'dbo.sprn6257_dt_dfa', 'sprn6257_x', 'OBJECT';
+GO
+~~ERROR (Code: 297)~~
+
+~~ERROR (Message: User does not have permission to rename this object.)~~
+
+-- a direct call without the table is refused before any lookup: the same
+-- answer whether or not the DEFAULT exists
+EXEC sys.babelfish_sp_rename_internal 'sprn6257_dt_dfa', 'sprn6257_x', 'dbo', 'D';
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: Procedure or function 'sp_rename' expects parameter '@curr_relname', which was not supplied.)~~
+
+EXEC sys.babelfish_sp_rename_internal 'sprn6257_nosuch_df', 'sprn6257_x', 'dbo', 'D';
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: Procedure or function 'sp_rename' expects parameter '@curr_relname', which was not supplied.)~~
+
+
+-- tsql user=sprn6257_l_other password=12345678 database=sprn6257_db
+EXEC sp_rename 'dbo.sprn6257_dt_df2', 'sprn6257_x', 'OBJECT';
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: There is no object with the given @objname.)~~
+
+EXEC sys.babelfish_sp_rename_internal 'a', 'sprn6257_x', 'sprn6257_own', 'D', 'sprn6257_do';
+GO
+~~ERROR (Code: 15248)~~
+
+~~ERROR (Message: Either the parameter @objname is ambiguous or the claimed @objtype (OBJECT) is wrong.)~~
+
+EXEC sys.babelfish_sp_rename_internal 'sprn6257_dt_df2', 'sprn6257_x', 'dbo', 'D';
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: Procedure or function 'sp_rename' expects parameter '@curr_relname', which was not supplied.)~~
+
+EXEC sys.babelfish_sp_rename_internal 'sprn6257_nosuch_df', 'sprn6257_x', 'dbo', 'D';
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: Procedure or function 'sp_rename' expects parameter '@curr_relname', which was not supplied.)~~
+
+
+-- tsql
+USE sprn6257_db;
+GO
+-- a direct call without @schemaname
+EXEC sys.babelfish_sp_rename_internal 'sprn6257_dt_dfa', 'sprn6257_x', NULL, 'D';
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: Procedure or function 'sp_rename' expects parameter '@schemaname', which was not supplied.)~~
+
+-- a direct call with a name longer than 128 characters: the parameter type refuses it
+EXEC sys.babelfish_sp_rename_internal 'a', 'sprn6257_ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', 'dbo', 'D', 'sprn6257_dt';
+GO
+~~ERROR (Code: 8152)~~
+
+~~ERROR (Message: value too long for type character varying(128))~~
+
+EXEC sys.babelfish_sp_rename_internal 'sprn6257_t_ck2', 'sprn6257_ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', 'dbo', 'C', 'sprn6257_t';
+GO
+~~ERROR (Code: 8152)~~
+
+~~ERROR (Message: value too long for type character varying(128))~~
+
+SELECT OBJECT_NAME(parent_object_id) AS t, COL_NAME(parent_object_id, parent_column_id) AS col, CASE WHEN is_system_named = 1 THEN 'generated' ELSE name END AS name FROM sys.default_constraints WHERE parent_object_id IN (OBJECT_ID('dbo.sprn6257_dt'), OBJECT_ID('sprn6257_own.sprn6257_do')) ORDER BY t, col;
+GO
+~~START~~
+varchar#!#varchar#!#varchar
+sprn6257_do#!#a#!#sprn6257_do_df3
+sprn6257_dt#!#a#!#sprn6257_dt_dfa
+sprn6257_dt#!#b#!#sprn6257_dt_df2
+sprn6257_dt#!#d#!#sprn6257_dt_dfd
+sprn6257_dt#!#e#!#generated
+~~END~~
+
+DROP TABLE dbo.sprn6257_dn;
+GO
+DROP TABLE dbo.sprn6257_dt;
+GO
+DROP TABLE sprn6257_own.sprn6257_do;
+GO
+
+-- tsql
+USE sprn6257_db;
+GO
+-- the same CHECK name on two tables, which CREATE allows
+CREATE TABLE dbo.sprn6257_dupa (c INT CONSTRAINT sprn6257_dup_ck CHECK (c > 0));
+GO
+CREATE TABLE dbo.sprn6257_dupb (c INT CONSTRAINT sprn6257_dup_ck CHECK (c > 1));
+GO
+GRANT SELECT ON dbo.sprn6257_dupa TO sprn6257_u_plain;
+GO
+
+-- tsql user=sprn6257_l_other password=12345678 database=sprn6257_db
+-- a direct call names the table; here one the user has no rights on
+EXEC sys.babelfish_sp_rename_internal 'sprn6257_dup_ck', 'sprn6257_x', 'dbo', 'C', 'sprn6257_dupa';
+GO
+~~ERROR (Code: 15248)~~
+
+~~ERROR (Message: Either the parameter @objname is ambiguous or the claimed @objtype (OBJECT) is wrong.)~~
+
+
+-- tsql user=sprn6257_l_plain password=12345678 database=sprn6257_db
+-- a privilege on the table, but not its owner
+EXEC sys.babelfish_sp_rename_internal 'sprn6257_dup_ck', 'sprn6257_x', 'dbo', 'C', 'sprn6257_dupa';
+GO
+~~ERROR (Code: 297)~~
+
+~~ERROR (Message: User does not have permission to rename this object.)~~
+
+EXEC sp_rename 'dbo.sprn6257_dup_ck', 'sprn6257_x', 'OBJECT';
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: There are multiple objects with the given @objname.)~~
+
+
+-- tsql
+-- sp_rename reports the ambiguity; a direct call renames on its table only
+EXEC sp_rename 'dbo.sprn6257_dup_ck', 'sprn6257_x', 'OBJECT';
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: There are multiple objects with the given @objname.)~~
+
+EXEC sys.babelfish_sp_rename_internal 'sprn6257_dup_ck', 'sprn6257_x', 'dbo', 'C', 'sprn6257_dupb';
+GO
+SELECT OBJECT_NAME(parent_object_id) AS t, name FROM sys.check_constraints WHERE parent_object_id IN (OBJECT_ID('dbo.sprn6257_dupa'), OBJECT_ID('dbo.sprn6257_dupb')) ORDER BY t;
+GO
+~~START~~
+varchar#!#varchar
+sprn6257_dupa#!#sprn6257_dup_ck
+sprn6257_dupb#!#sprn6257_x
+~~END~~
+
+DROP TABLE dbo.sprn6257_dupa;
+GO
+DROP TABLE dbo.sprn6257_dupb;
+GO
+
+-- tsql
+USE sprn6257_db;
+GO
+CREATE TABLE dbo.sprn6257_sh (a INT CONSTRAINT sprn6257_sh_ck CHECK (a > 0), b INT CONSTRAINT sprn6257_sh_df DEFAULT 0);
+GO
+
+-- psql
+-- an = (int4, int4) in the schema of dbo, which comes first in the callers'
+-- search_path; it fails if it runs as bbf_role_admin
+DO $$
+DECLARE s name := (SELECT n.nspname FROM sys.babelfish_namespace_ext n JOIN sys.babelfish_sysdatabases d ON d.dbid = n.dbid WHERE d.name = 'sprn6257_db' AND n.orig_name = 'dbo');
+BEGIN
+EXECUTE format('CREATE FUNCTION %I.sprn6257_eq(int4, int4) RETURNS bool LANGUAGE plpgsql AS $f$ BEGIN IF current_user = ''bbf_role_admin'' THEN RAISE EXCEPTION ''shadowing = ran as bbf_role_admin''; END IF; RETURN $1 OPERATOR(pg_catalog.=) $2; END $f$', s);
+EXECUTE format('CREATE OPERATOR %I.= (LEFTARG = int4, RIGHTARG = int4, FUNCTION = %I.sprn6257_eq)', s, s);
+END $$;
+GO
+
+-- tsql user=sprn6257_l_dbo password=12345678 database=sprn6257_db
+-- nothing in a rename runs as bbf_role_admin, so the operator never runs with its
+-- rights: neither for the generated-name check nor for the db_ddladmin lookup by name
+EXEC sp_rename 'dbo.sprn6257_sh_ck', 'DF_sprn6257_shx', 'OBJECT';
+GO
+
+-- tsql user=sprn6257_l_ddl password=12345678 database=sprn6257_db
+EXEC sp_rename 'dbo.sprn6257_sh_df', 'sprn6257_sh_df2', 'OBJECT';
+GO
+
+-- psql
+DO $$
+DECLARE s name := (SELECT n.nspname FROM sys.babelfish_namespace_ext n JOIN sys.babelfish_sysdatabases d ON d.dbid = n.dbid WHERE d.name = 'sprn6257_db' AND n.orig_name = 'dbo');
+BEGIN
+EXECUTE format('DROP OPERATOR %I.= (int4, int4)', s);
+EXECUTE format('DROP FUNCTION %I.sprn6257_eq(int4, int4)', s);
+END $$;
+GO
+
+-- tsql
+USE sprn6257_db;
+GO
+SELECT name FROM sys.objects WHERE parent_object_id = OBJECT_ID('dbo.sprn6257_sh') ORDER BY 1;
+GO
+~~START~~
+varchar
+df_sprn6257_shx
+sprn6257_sh_df2
+~~END~~
+
+DROP TABLE dbo.sprn6257_sh;
+GO
+
+-- tsql
+DROP TABLE dbo.sprn6257_tf;
+GO
+DROP TABLE dbo.sprn6257_t;
+GO
+DROP TABLE sprn6257_own.sprn6257_o;
+GO
+DROP SCHEMA sprn6257_own;
+GO
+DROP SCHEMA sprn6257_other;
+GO
+USE master;
+GO
+
+-- psql
+-- terminate the test logins' sessions before dropping them
+SELECT pg_terminate_backend(pid) FROM pg_stat_get_activity(NULL)
+WHERE sys.suser_name(usesysid) LIKE 'sprn6257_l_%' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
+GO
+~~START~~
+bool
+t
+t
+t
+t
+t
+~~END~~
+
+SELECT pg_sleep(1);
+GO
+~~START~~
+void
+
+~~END~~
+
+
+-- tsql
+DROP DATABASE sprn6257_db;
+GO
+DROP LOGIN sprn6257_l_own;
+GO
+DROP LOGIN sprn6257_l_other;
+GO
+DROP LOGIN sprn6257_l_plain;
+GO
+DROP LOGIN sprn6257_l_dbo;
+GO
+DROP LOGIN sprn6257_l_ddl;
+GO

@@ -198,6 +198,9 @@ XX000#!#The table-valued parameter "%s" must be declared with the READONLY optio
 42704#!#trigger "%s" for table "%s" does not exist#!##!#4920
 42710#!#type "%s" already exists#!##!#219
 42710#!#There is already an object named '%s' in the database.#!##!#2714
+42710#!#Error: The new name '%s' is already in use as a %s name and would cause a duplicate that is not permitted.#!##!#15335
+42704#!#Either the parameter @objname is ambiguous or the claimed @objtype (%s) is wrong.#!##!#15248
+42501#!#User does not have permission to rename this object.#!##!#297
 23503#!#update or delete on table "%s" violates foreign key constraint "%s" on table "%s"#!##!#547
 22001#!#value too long for type character(%d)#!##!#8152
 22001#!#value too long for type character varying(%d)#!##!#8152
