@@ -36,3 +36,31 @@ BEGIN
     RETURN (SELECT sum(case when 1=1 then abs(a) else 0 end) FROM abs_typmod_t)
 END
 GO
+
+-- ABS next to integer, arithmetic, floor, ISNULL and COALESCE results
+CREATE TABLE abs_typmod_t2 (id int, a numeric(6,4), i int, bi bigint, d decimal(19,5));
+GO
+
+INSERT INTO abs_typmod_t2 VALUES (1, -1.2345, 2000000, -1234567890123, 123.7), (-1, 10.1234, 5, 11, 0.5);
+GO
+~~ROW COUNT: 2~~
+
+
+CREATE VIEW abs_typmod_v4 AS
+SELECT id,
+       case when id > 0 then abs(a) else i end AS c_int,
+       case when id > 0 then abs(a) - bi else 0 end AS c_arith,
+       case when id > 0 then abs(a) else floor(d) end AS c_floor,
+       isnull(i, abs(a)) AS c_isnull,
+       coalesce(abs(a), d) AS c_coalesce
+FROM abs_typmod_t2
+GO
+
+-- A computed column keeps the type it had when it was created
+CREATE TABLE abs_typmod_cc (id int, a numeric(6,4), i int, v AS (case when id > 0 then abs(a) else i end));
+GO
+
+INSERT INTO abs_typmod_cc (id, a, i) VALUES (1, -1.2345, 2000000), (-1, 10.1234, 5);
+GO
+~~ROW COUNT: 2~~
+

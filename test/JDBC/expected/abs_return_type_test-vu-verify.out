@@ -54,3 +54,41 @@ numeric
 15.3234
 ~~END~~
 
+
+SELECT c_int, c_arith, c_floor, c_isnull, c_coalesce FROM abs_typmod_v4 ORDER BY id
+GO
+~~START~~
+numeric#!#numeric#!#numeric#!#int#!#numeric
+5.0000#!#0E-8#!#0E-8#!#5#!#10.12340
+1.2345#!#1234567890124.23450000#!#1.23450000#!#2000000#!#1.23450
+~~END~~
+
+
+SELECT name, precision, scale FROM sys.columns WHERE object_id = object_id('abs_typmod_v4') AND name LIKE 'c[_]%' ORDER BY name
+GO
+~~START~~
+varchar#!#tinyint#!#tinyint
+c_arith#!#38#!#8
+c_coalesce#!#38#!#38
+c_floor#!#38#!#38
+c_int#!#14#!#4
+c_isnull#!#10#!#0
+~~END~~
+
+
+SELECT v FROM abs_typmod_cc ORDER BY id
+GO
+~~START~~
+numeric
+5.0000
+1.2345
+~~END~~
+
+
+SELECT name, precision, scale FROM sys.columns WHERE object_id = object_id('abs_typmod_cc') AND name = 'v'
+GO
+~~START~~
+varchar#!#tinyint#!#tinyint
+v#!#14#!#4
+~~END~~
+

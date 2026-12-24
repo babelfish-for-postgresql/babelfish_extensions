@@ -2617,22 +2617,64 @@ GO
 INSERT INTO babel_6812_arith (id) VALUES (5)
 GO
 
+-- Output matches Babelfish without the ABS typmod, not T-SQL
 SELECT id, CASE WHEN id % 2 = 1 THEN abs(rate) - qty ELSE 0 END AS RESULT FROM babel_6812_arith ORDER BY id
 GO
 
 SELECT id, CASE WHEN id % 2 = 1 THEN abs(rate) ELSE CAST(5 AS bigint) END AS RESULT FROM babel_6812_arith ORDER BY id
 GO
 
+-- Output matches Babelfish without the ABS typmod, not T-SQL
 SELECT id, CASE WHEN id % 2 = 1 THEN rate - qty ELSE abs(rate) - abs(r2) END AS RESULT FROM babel_6812_arith ORDER BY id
 GO
 
 SELECT id, isnull(r2, abs(rate) - qty) AS RESULT FROM babel_6812_arith ORDER BY id
 GO
 
+-- Declared precision and scale of the results above
+SELECT id,
+       CASE WHEN id % 2 = 1 THEN abs(rate) - qty ELSE 0 END AS c1,
+       CASE WHEN id % 2 = 1 THEN abs(rate) ELSE CAST(5 AS bigint) END AS c2,
+       CASE WHEN id % 2 = 1 THEN rate - qty ELSE abs(rate) - abs(r2) END AS c3,
+       isnull(r2, abs(rate) - qty) AS c4
+INTO babel_6812_arith_into FROM babel_6812_arith
+GO
+
+SELECT name, precision, scale FROM sys.columns WHERE object_id = object_id('babel_6812_arith_into') AND name LIKE 'c%' ORDER BY name
+GO
+
+DROP TABLE babel_6812_arith_into
+GO
+
 DROP TABLE babel_6812_arith
 GO
 
--- decimal(38,38) with a bit in UNION ALL
+-- An integer branch from a window function counts with the digits of its type
+CREATE TABLE babel_6812_rn(id int, s decimal(2,1))
+GO
+
+INSERT INTO babel_6812_rn VALUES (1, 1.5), (2, 1.5), (3, 1.5), (4, 1.5), (5, 1.5), (6, 1.5), (7, 1.5), (8, 1.5), (9, 1.5), (10, 1.5), (11, 1.5)
+GO
+
+SELECT id, CASE WHEN id < 0 THEN s ELSE ROW_NUMBER() OVER (ORDER BY id) END AS RESULT FROM babel_6812_rn ORDER BY id
+GO
+
+SELECT id, CASE WHEN id < 0 THEN abs(s) ELSE ROW_NUMBER() OVER (ORDER BY id) END AS RESULT FROM babel_6812_rn ORDER BY id
+GO
+
+SELECT CASE WHEN id < 0 THEN s ELSE ROW_NUMBER() OVER (ORDER BY id) END AS v INTO babel_6812_rn_into FROM babel_6812_rn
+GO
+
+SELECT precision, scale FROM sys.columns WHERE object_id = object_id('babel_6812_rn_into') AND name = 'v'
+GO
+
+DROP TABLE babel_6812_rn_into
+GO
+
+DROP TABLE babel_6812_rn
+GO
+
+-- decimal(38,38) with a bit in UNION ALL: SQL Server also raises an overflow error
 CREATE TABLE babel_6812_frac(id int, f decimal(38,38), flag bit)
 GO
 

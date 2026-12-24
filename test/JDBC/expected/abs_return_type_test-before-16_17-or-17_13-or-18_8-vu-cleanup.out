@@ -18,3 +18,12 @@ GO
 
 DROP TABLE abs_typmod_t
 GO
+
+DROP VIEW abs_typmod_v4
+GO
+
+DROP TABLE abs_typmod_t2
+GO
+
+DROP TABLE abs_typmod_cc
+GO

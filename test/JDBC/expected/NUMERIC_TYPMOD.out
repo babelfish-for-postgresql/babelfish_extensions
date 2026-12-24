@@ -4389,6 +4389,7 @@ GO
 ~~ROW COUNT: 1~~
 
 
+-- Output matches Babelfish without the ABS typmod, not T-SQL
 SELECT id, CASE WHEN id % 2 = 1 THEN abs(rate) - qty ELSE 0 END AS RESULT FROM babel_6812_arith ORDER BY id
 GO
 ~~START~~
@@ -4413,6 +4414,7 @@ int#!#numeric
 ~~END~~
 
 
+-- Output matches Babelfish without the ABS typmod, not T-SQL
 SELECT id, CASE WHEN id % 2 = 1 THEN rate - qty ELSE abs(rate) - abs(r2) END AS RESULT FROM babel_6812_arith ORDER BY id
 GO
 ~~START~~
@@ -4437,10 +4439,99 @@ int#!#numeric
 ~~END~~
 
 
+-- Declared precision and scale of the results above
+SELECT id,
+       CASE WHEN id % 2 = 1 THEN abs(rate) - qty ELSE 0 END AS c1,
+       CASE WHEN id % 2 = 1 THEN abs(rate) ELSE CAST(5 AS bigint) END AS c2,
+       CASE WHEN id % 2 = 1 THEN rate - qty ELSE abs(rate) - abs(r2) END AS c3,
+       isnull(r2, abs(rate) - qty) AS c4
+INTO babel_6812_arith_into FROM babel_6812_arith
+GO
+~~ROW COUNT: 5~~
+
+
+SELECT name, precision, scale FROM sys.columns WHERE object_id = object_id('babel_6812_arith_into') AND name LIKE 'c%' ORDER BY name
+GO
+~~START~~
+varchar#!#tinyint#!#tinyint
+c1#!#38#!#8
+c2#!#6#!#4
+c3#!#38#!#8
+c4#!#25#!#5
+~~END~~
+
+
+DROP TABLE babel_6812_arith_into
+GO
+
 DROP TABLE babel_6812_arith
 GO
 
--- decimal(38,38) with a bit in UNION ALL
+-- An integer branch from a window function counts with the digits of its type
+CREATE TABLE babel_6812_rn(id int, s decimal(2,1))
+GO
+
+INSERT INTO babel_6812_rn VALUES (1, 1.5), (2, 1.5), (3, 1.5), (4, 1.5), (5, 1.5), (6, 1.5), (7, 1.5), (8, 1.5), (9, 1.5), (10, 1.5), (11, 1.5)
+GO
+~~ROW COUNT: 11~~
+
+
+SELECT id, CASE WHEN id < 0 THEN s ELSE ROW_NUMBER() OVER (ORDER BY id) END AS RESULT FROM babel_6812_rn ORDER BY id
+GO
+~~START~~
+int#!#numeric
+1#!#1.0
+2#!#2.0
+3#!#3.0
+4#!#4.0
+5#!#5.0
+6#!#6.0
+7#!#7.0
+8#!#8.0
+9#!#9.0
+10#!#10.0
+11#!#11.0
+~~END~~
+
+
+SELECT id, CASE WHEN id < 0 THEN abs(s) ELSE ROW_NUMBER() OVER (ORDER BY id) END AS RESULT FROM babel_6812_rn ORDER BY id
+GO
+~~START~~
+int#!#numeric
+1#!#1.0
+2#!#2.0
+3#!#3.0
+4#!#4.0
+5#!#5.0
+6#!#6.0
+7#!#7.0
+8#!#8.0
+9#!#9.0
+10#!#10.0
+11#!#11.0
+~~END~~
+
+
+SELECT CASE WHEN id < 0 THEN s ELSE ROW_NUMBER() OVER (ORDER BY id) END AS v INTO babel_6812_rn_into FROM babel_6812_rn
+GO
+~~ROW COUNT: 11~~
+
+
+SELECT precision, scale FROM sys.columns WHERE object_id = object_id('babel_6812_rn_into') AND name = 'v'
+GO
+~~START~~
+tinyint#!#tinyint
+20#!#1
+~~END~~
+
+
+DROP TABLE babel_6812_rn_into
+GO
+
+DROP TABLE babel_6812_rn
+GO
+
+-- decimal(38,38) with a bit in UNION ALL: SQL Server also raises an overflow error
 CREATE TABLE babel_6812_frac(id int, f decimal(38,38), flag bit)
 GO
 

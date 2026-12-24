@@ -24,6 +24,30 @@ SELECT sum(case when 1=1 then abs(a) else 0 end) AS abs_sum
 FROM abs_typmod_t
 GO
 
+DROP VIEW abs_typmod_v4
+GO
+
+CREATE VIEW abs_typmod_v4 AS
+SELECT id,
+       case when id > 0 then abs(a) else i end AS c_int,
+       case when id > 0 then abs(a) - bi else 0 end AS c_arith,
+       case when id > 0 then abs(a) else floor(d) end AS c_floor,
+       isnull(i, abs(a)) AS c_isnull,
+       coalesce(abs(a), d) AS c_coalesce
+FROM abs_typmod_t2
+GO
+
+DROP TABLE abs_typmod_cc
+GO
+
+CREATE TABLE abs_typmod_cc (id int, a numeric(6,4), i int, v AS (case when id > 0 then abs(a) else i end));
+GO
+
+INSERT INTO abs_typmod_cc (id, a, i) VALUES (1, -1.2345, 2000000), (-1, 10.1234, 5);
+GO
+~~ROW COUNT: 2~~
+
+
 SELECT abs_a, abs_mul, abs_add FROM abs_typmod_v1 ORDER BY b
 GO
 ~~START~~
@@ -78,5 +102,43 @@ GO
 ~~START~~
 numeric
 15.3234
+~~END~~
+
+
+SELECT c_int, c_arith, c_floor, c_isnull, c_coalesce FROM abs_typmod_v4 ORDER BY id
+GO
+~~START~~
+numeric#!#numeric#!#numeric#!#int#!#numeric
+5.0000#!#0E-8#!#0E-8#!#5#!#10.12340
+1.2345#!#1234567890124.23450000#!#1.23450000#!#2000000#!#1.23450
+~~END~~
+
+
+SELECT name, precision, scale FROM sys.columns WHERE object_id = object_id('abs_typmod_v4') AND name LIKE 'c[_]%' ORDER BY name
+GO
+~~START~~
+varchar#!#tinyint#!#tinyint
+c_arith#!#38#!#8
+c_coalesce#!#38#!#38
+c_floor#!#38#!#38
+c_int#!#14#!#4
+c_isnull#!#10#!#0
+~~END~~
+
+
+SELECT v FROM abs_typmod_cc ORDER BY id
+GO
+~~START~~
+numeric
+5.0000
+1.2345
+~~END~~
+
+
+SELECT name, precision, scale FROM sys.columns WHERE object_id = object_id('abs_typmod_cc') AND name = 'v'
+GO
+~~START~~
+varchar#!#tinyint#!#tinyint
+v#!#14#!#4
 ~~END~~
 
