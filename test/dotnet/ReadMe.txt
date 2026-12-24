@@ -76,3 +76,44 @@ In Queries/config.txt:
     Where ru is READ UNCOMMITED
     Where s  is READ SERIALIZABLE
     Where ss is READ SNAPSHOT
+
+5.  For running the following statements as another login (for example to test permissions of a user other than the one in config.txt):
+
+    dotnet_login#!#user|-|<login>#!#pwd|-|<password>#!#others|-|Encrypt=false;Pooling=false
+    ... statements that run as <login> ...
+    dotnet_login#!#reset
+
+    The first line opens a second connection as <login> to the server and database from config.txt. Every statement after it, including prepst and storedproc lines,
+    runs as <login>. "dotnet_login#!#reset" goes back to the login from config.txt. The second connection is closed at the end of the file.
+    "others" is optional and takes the same connection string options as dotnet_auth. Add Encrypt=false when config.txt runs with runInRegression = true,
+    because the second connection does not copy that setting. Add Pooling=false when the file later drops <login>:
+    with pooling on, the closed connection stays open in the pool and DROP LOGIN fails.
+    Create the login, the user and the grants as the config.txt login before switching (EXECUTE AS is not supported by Babelfish).
+    Eg. see the "no permission on the table type" block at the end of input/Datatypes/TestTvp.txt.
+
+###############################################################################################################
+################################################## HOW TO RUN THEM ############################################
+###############################################################################################################
+
+Build and run from the folder that has dotnet.csproj:
+
+    dotnet restore
+    dotnet build --no-restore
+    dotnet test --no-build
+
+The settings come from config.txt. A setting can also be given as an environment variable with the same name, which takes priority over the file.
+For example, to run only the TVP tests against your own instance:
+
+    export babel_URL=<endpoint>
+    export babel_port=1433
+    export babel_databaseName=master
+    export babel_user=<master login>
+    export babel_password=<password>
+    export testName=Datatypes/TestTvp.txt
+    dotnet test --no-build --logger "console;verbosity=detailed"
+
+testName takes a path relative to queryFolder (input/). Several files can be separated with a semicolon. "all" runs every file.
+The result of each file is written to Output/<file>.out and compared with ExpectedOutput/<file>.out. A failing file is listed in the summary,
+and the diff is in Info/<run time>/<file>.diff.
+
+Microsoft.Data.SqlClient needs ICU, so do not set DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1.
