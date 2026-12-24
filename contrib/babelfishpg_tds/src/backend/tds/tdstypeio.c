@@ -1093,8 +1093,18 @@ TdsTypeNumericToDatum(StringInfo buf, int scale)
 	{
 		uint128		n128 = 0;
 
-		memcpy(&n128, &buf->data[buf->cursor], TDS_MAXLEN_NUMERIC - 1);
-		buf->cursor += TDS_MAXLEN_NUMERIC - 1;
+		/*
+		 * Clients may send 4, 8, 12 or 16 value bytes, so read only what was
+		 * sent. The bytes after a short value belong to something else.
+		 */
+		if (buf->len < 1 || (buf->len - 1) > sizeof(n128))
+			ereport(ERROR,
+					(errcode(ERRCODE_PROTOCOL_VIOLATION),
+					 errmsg("Data length %d is invalid for NUMERIC/DECIMAL data types.",
+							buf->len)));
+
+		memcpy(&n128, &buf->data[buf->cursor], buf->len - 1);
+		buf->cursor += buf->len - 1;
 
 		num = LEtoh128(n128);
 	}
