@@ -76,17 +76,20 @@ INTO babel_7492_into FROM babel_7492_t;
 GO
 ~~ROW COUNT: 1~~
 
-SELECT c.name, t.name AS type_name, c.max_length FROM sys.columns c
-JOIN sys.types t ON c.user_type_id = t.user_type_id
-WHERE c.object_id = OBJECT_ID('babel_7492_into') ORDER BY c.column_id;
+SELECT COL_LENGTH('babel_7492_into', 'r1') AS r1, COL_LENGTH('babel_7492_into', 'r2') AS r2,
+    COL_LENGTH('babel_7492_into', 'r3') AS r3, COL_LENGTH('babel_7492_into', 'r4') AS r4,
+    COL_LENGTH('babel_7492_into', 'r5') AS r5;
 GO
 ~~START~~
-varchar#!#varchar#!#smallint
-r1#!#char#!#5
-r2#!#nchar#!#10
-r3#!#varchar#!#5
-r4#!#binary#!#5
-r5#!#char#!#3
+smallint#!#smallint#!#smallint#!#smallint#!#smallint
+5#!#10#!#5#!#5#!#3
+~~END~~
+
+SELECT * FROM babel_7492_into;
+GO
+~~START~~
+char#!#nchar#!#varchar#!#binary#!#char
+ab   #!#ab   #!#ab#!#0102000000#!#x  
 ~~END~~
 
 
@@ -95,13 +98,18 @@ SELECT COALESCE(CAST(NULL AS VARCHAR(5)), @v10) AS r INTO babel_7492_into2;
 GO
 ~~ROW COUNT: 1~~
 
-SELECT c.name, t.name AS type_name, c.max_length FROM sys.columns c
-JOIN sys.types t ON c.user_type_id = t.user_type_id
-WHERE c.object_id = OBJECT_ID('babel_7492_into2') ORDER BY c.column_id;
+SELECT COL_LENGTH('babel_7492_into2', 'r') AS r;
 GO
 ~~START~~
-varchar#!#varchar#!#smallint
-r#!#varchar#!#10
+smallint
+10
+~~END~~
+
+SELECT * FROM babel_7492_into2;
+GO
+~~START~~
+varchar
+abcdefghij
 ~~END~~
 
 
@@ -135,15 +143,19 @@ INTO babel_7492_into3 FROM babel_7492_t;
 GO
 ~~ROW COUNT: 1~~
 
-SELECT c.name, t.name AS type_name, c.max_length FROM sys.columns c
-JOIN sys.types t ON c.user_type_id = t.user_type_id
-WHERE c.object_id = OBJECT_ID('babel_7492_into3') ORDER BY c.column_id;
+SELECT COL_LENGTH('babel_7492_into3', 'i1') AS i1, COL_LENGTH('babel_7492_into3', 'i2') AS i2,
+    COL_LENGTH('babel_7492_into3', 'i3') AS i3;
 GO
 ~~START~~
-varchar#!#varchar#!#smallint
-i1#!#char#!#5
-i2#!#char#!#5
-i3#!#nchar#!#10
+smallint#!#smallint#!#smallint
+5#!#5#!#10
+~~END~~
+
+SELECT * FROM babel_7492_into3;
+GO
+~~START~~
+char#!#char#!#nchar
+ab   #!#ab   #!#ab   
 ~~END~~
 
 
