@@ -74,6 +74,12 @@ runs:
           sed -i "/forxml-raw-elements-1gb-limit\>/d" upgrade/$base_dir/schedule
         fi
 
+        # Skip sys-parameters-c-equivalence for dump/restore: its reference views live in the
+        # PostgreSQL schema bbf_params_oracle, which a database-level dump does not include
+        if [[ "${{ inputs.dump_restore }}" == 'true' ]];then
+          sed -i "/^sys-parameters-c-equivalence/d" upgrade/$base_dir/schedule
+        fi
+
         for filename in $(grep -v "^ignore.*\|^#.*\|^cmd.*\|^all.*\|^$" upgrade/$base_dir/schedule); do
           sed -i "s/\b$filename[ ]*\b$/$filename-vu-verify\\n$filename-vu-cleanup/g" upgrade/$base_dir/schedule
         done

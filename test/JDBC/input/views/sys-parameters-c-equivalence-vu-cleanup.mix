@@ -1,0 +1,154 @@
+-- Drops everything sys-parameters-c-equivalence-vu-prepare creates: the second
+-- database, the bbfp_ corpus in master (routines, types, tables, users, schemas),
+-- the logins, the generator functions and the oracle schema.
+
+-- tsql
+USE master;
+GO
+
+DROP DATABASE bbfp_db2;
+GO
+
+-- Drop the corpus routines of master: every routine in bbfp_s1/bbfp_s2 and
+-- every bbfp% routine in dbo (does not depend on dbo.bbfp_routines, so it also
+-- cleans up after a partial prepare). Names are bracketed by hand because
+-- QUOTENAME returns NULL for the long multibyte routine names.
+DECLARE @t TABLE (id INT IDENTITY(1, 1), stmt NVARCHAR(MAX));
+DECLARE @i INT = 1, @n INT, @sql NVARCHAR(MAX), @errors INT = 0;
+INSERT INTO @t (stmt)
+SELECT CASE WHEN o.type = 'P' THEN N'DROP PROCEDURE ' ELSE N'DROP FUNCTION ' END
+       + N'[' + s.name + N'].[' + o.name + N']'
+FROM sys.objects AS o
+JOIN sys.schemas AS s ON s.schema_id = o.schema_id
+WHERE o.type IN ('P', 'FN', 'IF', 'TF')
+  AND (s.name IN ('bbfp_s1', 'bbfp_s2') OR (s.name = 'dbo' AND o.name LIKE 'bbfp%'))
+ORDER BY s.name, o.name;
+SELECT @n = COUNT(*) FROM @t;
+WHILE @i <= @n
+BEGIN
+    SELECT @sql = stmt FROM @t WHERE id = @i;
+    BEGIN TRY
+        EXEC (@sql);
+    END TRY
+    BEGIN CATCH
+        SET @errors = @errors + 1;
+    END CATCH
+    SET @i = @i + 1;
+END
+SELECT @errors AS errors;
+GO
+
+DROP TABLE dbo.bbfp_routines;
+GO
+
+DROP TYPE dbo.bbfp_tvp_a;
+GO
+
+DROP TYPE bbfp_s1.bbfp_tvp_b;
+GO
+
+DROP TYPE dbo.bbfp_al_int;
+GO
+
+DROP TYPE dbo.bbfp_al_sysname;
+GO
+
+DROP TYPE dbo.bbfp_al_vc20;
+GO
+
+DROP TYPE dbo.bbfp_al_nvmax;
+GO
+
+DROP TYPE dbo.bbfp_al_dec;
+GO
+
+DROP TYPE bbfp_s1.bbfp_al_dt2;
+GO
+
+DROP TYPE bbfp_s2.bbfp_al_sysname;
+GO
+
+DROP SCHEMA bbfp_s1;
+GO
+
+DROP SCHEMA bbfp_s2;
+GO
+
+DROP USER bbfp_exec_user;
+GO
+
+DROP USER bbfp_none_user;
+GO
+
+DROP LOGIN bbfp_exec_login;
+GO
+
+DROP LOGIN bbfp_none_login;
+GO
+
+-- psql
+DROP FUNCTION bbf_params_oracle.gen_cov_dyn(INT);
+GO
+
+DROP FUNCTION bbf_params_oracle.gen_corpus(INT, INT, INT, INT);
+GO
+
+DROP FUNCTION bbf_params_oracle.gen_common(INT);
+GO
+
+DROP FUNCTION bbf_params_oracle.gen_routine(INT, TEXT, TEXT, TEXT, INT, TEXT, TEXT[], TEXT[], TEXT[], TEXT[]);
+GO
+
+DROP FUNCTION bbf_params_oracle.param_def(TEXT, INT, TEXT[]);
+GO
+
+DROP FUNCTION bbf_params_oracle.param_name(INT);
+GO
+
+DROP FUNCTION bbf_params_oracle.typmod_for(TEXT);
+GO
+
+DROP FUNCTION bbf_params_oracle.pick(TEXT[]);
+GO
+
+DROP FUNCTION bbf_params_oracle.sys_type_spellings();
+GO
+
+DROP FUNCTION bbf_params_oracle.core_types();
+GO
+
+DROP FUNCTION bbf_params_oracle.mixcase(TEXT);
+GO
+
+DROP FUNCTION bbf_params_oracle.emit(INT, TEXT);
+GO
+
+DROP FUNCTION bbf_params_oracle.rnd(TEXT, INT);
+GO
+
+DROP FUNCTION bbf_params_oracle.rnd_seed(TEXT, BIGINT);
+GO
+
+DROP VIEW bbf_params_oracle.parameters_legacy;
+GO
+
+DROP VIEW bbf_params_oracle.all_parameters_legacy;
+GO
+
+DROP SCHEMA bbf_params_oracle;
+GO
+
+-- Residue check: every count must be 0
+SELECT
+    (SELECT COUNT(*) FROM pg_catalog.pg_namespace WHERE nspname LIKE '%bbfp%' OR nspname = 'bbf_params_oracle') AS schemas,
+    (SELECT COUNT(*) FROM pg_catalog.pg_proc WHERE proname LIKE 'bbfp%') AS routines,
+    (SELECT COUNT(*) FROM pg_catalog.pg_type WHERE typname LIKE '%bbfp%') AS types,
+    (SELECT COUNT(*) FROM pg_catalog.pg_class WHERE relname LIKE '%bbfp%') AS relations,
+    (SELECT COUNT(*) FROM pg_catalog.pg_roles WHERE rolname LIKE '%bbfp%') AS roles,
+    (SELECT COUNT(*) FROM sys.babelfish_sysdatabases WHERE name = 'bbfp_db2') AS babelfish_dbs,
+    (SELECT COUNT(*) FROM sys.babelfish_authid_login_ext WHERE rolname LIKE 'bbfp%') AS logins,
+    (SELECT COUNT(*) FROM sys.babelfish_authid_user_ext WHERE rolname LIKE '%bbfp%') AS users,
+    (SELECT COUNT(*) FROM sys.babelfish_namespace_ext WHERE nspname LIKE '%bbfp%') AS bbf_schemas,
+    (SELECT COUNT(*) FROM sys.babelfish_identifier_mapping WHERE nspname LIKE '%bbfp%' OR parent_name LIKE '%bbfp%' OR truncated_identifier_name LIKE '%bbfp%') AS name_mappings,
+    (SELECT COUNT(*) FROM sys.babelfish_function_ext WHERE funcname LIKE 'bbfp%') AS function_ext;
+GO

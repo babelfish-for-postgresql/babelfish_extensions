@@ -525,6 +525,112 @@ probin_json_reader(text *probin, int **typmod_arr_p, int typmod_arr_len)
 	}
 }
 
+/*
+ * Call a two-argument json function that may return SQL NULL.
+ * DirectFunctionCall2 cannot be used because it errors out on a NULL result.
+ */
+static Datum
+call_json_func2_nullable(PGFunction func, Datum arg1, Datum arg2, bool *isnull)
+{
+	LOCAL_FCINFO(fcinfo, 2);
+	Datum		result;
+
+	InitFunctionCallInfoData(*fcinfo, NULL, 2, InvalidOid, NULL, NULL);
+	fcinfo->args[0].value = arg1;
+	fcinfo->args[0].isnull = false;
+	fcinfo->args[1].value = arg2;
+	fcinfo->args[1].isnull = false;
+
+	result = (*func) (fcinfo);
+	*isnull = fcinfo->isnull;
+	return result;
+}
+
+/*
+ * probin_read_typmod_array
+ *
+ * Read the "typmod_array" entry of a probin JSON string with the same
+ * semantics as the SQL expression used by the legacy sys.all_parameters view:
+ *
+ *   json_extract_path(CAST(probin AS json), 'typmod_array') ->> idx
+ *
+ * Returns the array length and sets *elems_out to an array of that many
+ * palloc'd C strings, one per element as returned by ->> (NULL for a JSON
+ * null element). The caller converts an element with
+ * probin_typmod_array_get(), which treats any index outside the array as
+ * NULL. Elements are not converted to integers here, so an element the caller
+ * never reads cannot raise an error, as in the legacy view.
+ *
+ * A probin that is not valid JSON raises the same error as the probin::json
+ * cast (ERRCODE_INVALID_TEXT_REPRESENTATION). A missing key, a JSON null, or a
+ * typmod_array that is an object or a scalar returns 0 with *elems_out set to
+ * NULL: ->> with an integer index returns NULL for all of these.
+ */
+int
+probin_read_typmod_array(const char *probin, char ***elems_out)
+{
+	Datum		probin_json;
+	Datum		arr_json;
+	char	   *arr_type;
+	bool		isnull;
+	int			len;
+	char	  **elems;
+
+	*elems_out = NULL;
+
+	/* same input function, hence same error, as CAST(probin AS json) */
+	probin_json = DirectFunctionCall1(json_in, CStringGetDatum(probin));
+
+	/* json_extract_path with a single key is json_object_field */
+	arr_json = call_json_func2_nullable(json_object_field, probin_json,
+										PointerGetDatum(cstring_to_text(typmod_arr_key)),
+										&isnull);
+	if (isnull)
+		return 0;
+
+	arr_type = TextDatumGetCString(DirectFunctionCall1(json_typeof, arr_json));
+	if (strcmp(arr_type, "array") != 0)
+		return 0;
+
+	len = DatumGetInt32(DirectFunctionCall1(json_array_length, arr_json));
+	if (len <= 0)
+		return 0;
+
+	elems = (char **) palloc(sizeof(char *) * len);
+	for (int i = 0; i < len; i++)
+	{
+		Datum		elem;
+
+		/* json_array_element_text implements json ->> int */
+		elem = call_json_func2_nullable(json_array_element_text, arr_json,
+										Int32GetDatum(i), &isnull);
+		elems[i] = isnull ? NULL : TextDatumGetCString(elem);
+	}
+
+	*elems_out = elems;
+	return len;
+}
+
+/*
+ * probin_typmod_array_get
+ *
+ * Convert element idx of an array read by probin_read_typmod_array() with the
+ * semantics of CAST(text AS INT). Returns false, leaving *typmod_out
+ * untouched, when the element is SQL NULL: idx outside [0, len) or a JSON
+ * null element. An element that is not a valid integer raises the same error
+ * as the SQL cast (invalid_text_representation or numeric_value_out_of_range).
+ */
+bool
+probin_typmod_array_get(char **elems, int len, int idx, int32 *typmod_out)
+{
+	if (elems == NULL || idx < 0 || idx >= len || elems[idx] == NULL)
+		return false;
+
+	*typmod_out = DatumGetInt32(DirectFunctionCall1(int4in,
+													CStringGetDatum(elems[idx])));
+	return true;
+}
+
 /* adjust typmod for some spefic type */
 int
 adjustTypmod(Oid oid, int typmod)

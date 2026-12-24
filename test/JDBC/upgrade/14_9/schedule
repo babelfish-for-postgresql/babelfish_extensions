@@ -62,6 +62,7 @@ sys-host_name-before-15_8-or-16_4
 SYSTEM_USER
 indexproperty
 sys-all_parameters
+sys-parameters-c-shape
 msdb-dbo-syspolicy_configuration
 sys-all_views
 datepart

@@ -126,6 +126,8 @@ extern type_info_t get_tsql_type_info(uint8_t type_code);
 extern Datum translate_pg_type_to_tsql(PG_FUNCTION_ARGS);
 extern const char *resolve_pg_type_to_tsql(Oid oid);
 extern Oid get_tsql_datatype_oid(char *type_name);
+extern bool get_typecode_names(int index, const char **pg_typname,
+							   const char **tsql_typname);
 
 /*
  * TransMemoryContext Memory context is created to load hash table to

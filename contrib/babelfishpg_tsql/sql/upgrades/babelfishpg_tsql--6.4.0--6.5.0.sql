@@ -995,6 +995,226 @@ RETURNS setof record
 AS 'babelfishpg_tsql', 'bbf_pivot'
 LANGUAGE C STABLE;
 
+-- Replace the SQL bodies of sys.all_parameters and sys.parameters with a C
+-- implementation. Keep this text identical to sys_views.sql. The views keep
+-- their columns, so CREATE OR REPLACE VIEW keeps user views that depend on them.
+
+-- Computes the rows of sys.all_parameters (user_objects_only = 0) and
+-- sys.parameters (user_objects_only = 1) in C. A non-NULL object_id limits
+-- the result to the rows of that routine, which sys.sp_procedure_params_100_managed
+-- uses; NULL means all routines. It checks the privileges of the current user
+-- on each routine, so EXECUTE can be granted to PUBLIC.
+CREATE OR REPLACE FUNCTION sys.babelfish_get_parameters(IN user_objects_only sys.bit, IN object_id INT DEFAULT NULL)
+RETURNS TABLE (
+    object_id INT
+  , name sys.SYSNAME
+  , parameter_id INT
+  , system_type_id INT
+  , user_type_id INT
+  , max_length SMALLINT
+  , "precision" sys.TINYINT
+  , scale sys.TINYINT
+  , is_output sys.BIT
+  , is_cursor_ref sys.BIT
+  , has_default_value sys.BIT
+  , is_xml_document sys.BIT
+  , default_value sys.SQL_VARIANT
+  , xml_collection_id INT
+  , is_readonly sys.BIT
+  , is_nullable sys.BIT
+  , encryption_type INT
+  , encryption_type_desc sys.NVARCHAR(64)
+  , encryption_algorithm_name sys.SYSNAME
+  , column_encryption_key_id INT
+  , column_encryption_key_database_name sys.SYSNAME
+)
+AS 'babelfishpg_tsql', 'babelfish_get_parameters'
+LANGUAGE C STABLE PARALLEL RESTRICTED ROWS 1000;
+GRANT EXECUTE ON FUNCTION sys.babelfish_get_parameters(sys.bit, INT) TO PUBLIC;
+
+CREATE OR REPLACE VIEW sys.all_parameters
+AS
+SELECT
+    object_id
+  , name
+  , parameter_id
+  , system_type_id
+  , user_type_id
+  , max_length
+  , "precision"
+  , scale
+  , is_output
+  , is_cursor_ref
+  , has_default_value
+  , is_xml_document
+  , default_value
+  , xml_collection_id
+  , is_readonly
+  , is_nullable
+  , encryption_type
+  -- Function result columns carry no typmod, so restore nvarchar(64) here
+  , CAST(encryption_type_desc AS sys.nvarchar(64)) AS encryption_type_desc
+  , encryption_algorithm_name
+  , column_encryption_key_id
+  , column_encryption_key_database_name
+FROM sys.babelfish_get_parameters(CAST(0 AS sys.bit));
+GRANT SELECT ON sys.all_parameters TO PUBLIC;
+
+CREATE OR REPLACE VIEW sys.parameters
+AS
+SELECT
+    object_id
+  , name
+  , parameter_id
+  , system_type_id
+  , user_type_id
+  , max_length
+  , "precision"
+  , scale
+  , is_output
+  , is_cursor_ref
+  , has_default_value
+  , is_xml_document
+  , default_value
+  , xml_collection_id
+  , is_readonly
+  , is_nullable
+  , encryption_type
+  -- Function result columns carry no typmod, so restore nvarchar(64) here
+  , CAST(encryption_type_desc AS sys.nvarchar(64)) AS encryption_type_desc
+  , encryption_algorithm_name
+  , column_encryption_key_id
+  , column_encryption_key_database_name
+FROM sys.babelfish_get_parameters(CAST(1 AS sys.bit));
+GRANT SELECT ON sys.parameters TO PUBLIC;
+
+-- Reads the parameters of the named routine through sys.babelfish_get_parameters.
+CREATE OR REPLACE PROCEDURE sys.sp_procedure_params_100_managed(IN "@procedure_name" sys.sysname, 
+                                                                IN "@group_number" integer DEFAULT 1, 
+                                                                IN "@procedure_schema" sys.sysname DEFAULT NULL, 
+                                                                IN "@parameter_name" sys.sysname DEFAULT NULL)
+AS $$
+BEGIN
+	IF @procedure_schema IS NULL OR @procedure_schema = ''
+		BEGIN
+			SELECT @procedure_schema = default_schema_name from sys.babelfish_authid_user_ext WHERE orig_username = user_name() AND database_name = sys.bbf_cur_db() collate database_default;
+		END
+
+        SELECT 	v.column_name AS [PARAMETER_NAME],
+		CAST (CASE v.column_type
+			WHEN 5 THEN 4
+                        WHEN 3 THEN 4
+                        ELSE v.column_type END
+                     	AS smallint) AS [PARAMETER_TYPE],
+        	CAST (CASE
+			WHEN p.is_readonly = 1 THEN 30 -- table-valued parameter
+			ELSE CASE bt.type_name
+			WHEN 'int' THEN 8
+                        WHEN 'nchar' THEN 10
+                        WHEN 'char' THEN 3
+                        WHEN 'date' THEN 31
+                        WHEN 'nvarchar' THEN 12
+                        WHEN 'varchar' THEN 22
+                        WHEN 'table' THEN 23
+                        WHEN 'datetime' THEN 4
+                        WHEN 'datetime2' THEN 33
+                        WHEN 'datetimeoffset' THEN 34
+                        WHEN 'smalldatetime' THEN 15
+			WHEN 'time' THEN 32
+                        WHEN 'decimal' THEN 5
+			WHEN 'numeric' THEN 5
+                        WHEN 'float' THEN 6
+                        WHEN 'real' THEN 13
+                        WHEN 'nchar' THEN 10
+                        WHEN 'flag' THEN 2
+                        WHEN 'money' THEN 9
+                        WHEN 'smallmoney' THEN 17
+                        WHEN 'tinyint' THEN 20
+                        WHEN 'smallint' THEN 16
+                        WHEN 'bigint' THEN 0
+                        WHEN 'bit' THEN 2
+			WHEN 'text' THEN 18
+			WHEN 'ntext' THEN 11
+			WHEN 'binary' THEN 1
+			WHEN 'varbinary' THEN 21
+			WHEN 'image' THEN 7
+			WHEN 'uniqueidentifier' THEN 14
+			WHEN 'sql_variant' THEN 23
+			WHEN 'xml' THEN 25
+			WHEN 'timestamp' THEN 19
+			WHEN 'rowversion' THEN 19
+                        ELSE 0 END END
+                	AS smallint) AS [MANAGED_DATA_TYPE],
+        	CAST (CASE 
+			WHEN bt.type_name IN (N'nchar', N'nvarchar') AND p.max_length <> -1 THEN p.max_length / 2
+			WHEN bt.type_name IN (N'char', N'varchar', N'binary', N'varbinary', N'timestamp', N'rowversion') AND p.max_length <> -1 THEN p.max_length
+			WHEN bt.type_name IN (N'nvarchar', N'varchar', N'varbinary') AND p.max_length = -1 THEN 0
+                	WHEN bt.type_name IN (N'text', N'image') THEN 2147483647
+                	WHEN bt.type_name = 'ntext' THEN 1073741823
+                	ELSE NULL END 
+			AS INT) AS [CHARACTER_MAXIMUM_LENGTH],
+        	CAST(CASE 
+			WHEN bt.type_name = N'float' THEN 15
+			WHEN bt.type_name = N'real' THEN 7
+			WHEN bt.type_name IN (N'int', N'smallint', N'bigint', N'tinyint', N'decimal', N'numeric', N'money', N'smallmoney') 
+				THEN COALESCE(p.precision, v.PRECISION)
+			ELSE NULL END 
+			AS smallint) AS [NUMERIC_PRECISION],
+        	CAST(CASE 
+			WHEN bt.type_name IN (N'decimal', N'numeric') THEN COALESCE(p.scale, v.SCALE)
+			ELSE NULL END 
+			AS smallint ) AS [NUMERIC_SCALE],
+        	CAST(CASE WHEN p.is_readonly = 1 THEN DB_NAME() ELSE NULL END
+			AS sys.nvarchar(128)) AS [TYPE_CATALOG_NAME],
+        	CAST(CASE WHEN p.is_readonly = 1
+				THEN SCHEMA_NAME((SELECT t.schema_id FROM sys.types AS t WHERE t.user_type_id = p.user_type_id))
+			ELSE NULL END
+			AS sys.nvarchar(128)) AS [TYPE_SCHEMA_NAME],
+        	CAST(CASE
+			WHEN p.is_cursor_ref = 1 THEN 'int'
+			WHEN p.is_readonly = 1 THEN v.TYPE_NAME
+			WHEN v.TYPE_NAME = 'sysname' THEN bt.type_name
+			WHEN bt.type_name <> v.TYPE_NAME THEN NULL -- alias type
+			ELSE v.TYPE_NAME END
+			AS sys.nvarchar(128)) AS [TYPE_NAME],
+        	CAST(NULL AS sys.nvarchar(128)) AS XML_CATALOGNAME,
+        	CAST(NULL AS sys.nvarchar(128)) AS XML_SCHEMANAME,
+        	CAST(NULL AS sys.nvarchar(128)) AS XML_SCHEMACOLLECTIONNAME,
+        	CAST(CASE
+			WHEN bt.type_name = 'datetime' THEN 3
+                    	WHEN bt.type_name IN (N'datetime2', N'datetimeoffset', N'time')
+				THEN CASE WHEN tm.typmod >= 0 THEN tm.typmod -- declared scale
+					ELSE 7 END -- no scale declared: the T-SQL default
+			WHEN bt.type_name IN (N'date', N'smalldatetime') THEN 0
+                    	ELSE NULL END AS int) AS [SS_DATETIME_PRECISION]
+   	FROM sys.sp_sproc_columns_view v
+   	-- reads only the parameters of the named routine (the rows of sys.all_parameters
+	-- with that object_id). An unknown name gives object_id 0, which matches no routine,
+	-- so every p column is NULL; a NULL argument would mean all routines.
+   	LEFT OUTER JOIN sys.babelfish_get_parameters(CAST(0 AS sys.bit),
+		COALESCE(object_id(PG_CATALOG.CONCAT(@procedure_schema, '.', @procedure_name)), 0)) AS p
+	ON (v.column_name = p.name OR (v.column_name = '@RETURN_VALUE' AND p.parameter_id = 0))
+	-- alias types are described by their base type (a CURSOR parameter's is int). sysname is
+	-- described as nvarchar(128), as in SQL Server, because sys.types lists it as a base type.
+	CROSS APPLY (SELECT CAST(CASE WHEN TYPE_NAME(p.system_type_id) = 'sysname' THEN 'nvarchar'
+		ELSE COALESCE(TYPE_NAME(p.system_type_id), v.type_name) END AS sys.sysname)) AS bt(type_name)
+	-- declared typmod (-1 when none was declared): an alias type's own, else the parameter's,
+	-- where the return value comes after the arguments
+	OUTER APPLY (SELECT CASE WHEN bt.type_name <> v.type_name
+			THEN (SELECT ut.typtypmod FROM pg_catalog.pg_type AS ut WHERE ut.oid = CAST(p.user_type_id AS oid))
+			ELSE (SELECT CAST(pg_catalog.json_array_element_text(
+				pg_catalog.json_extract_path(CAST(pr.probin AS pg_catalog.json), 'typmod_array'),
+				CASE WHEN p.parameter_id = 0 THEN pr.pronargs ELSE p.parameter_id - 1 END) AS INT)
+				FROM pg_catalog.pg_proc AS pr WHERE pr.oid = CAST(p.object_id AS oid)) END) AS tm(typmod)
+   	WHERE (v.original_procedure_name = @procedure_name OR sys.babelfish_truncate_identifier(pg_catalog.lower(v.original_procedure_name)) = pg_catalog.lower(@procedure_name))
+    	AND v.procedure_owner = @procedure_schema
+	AND (@parameter_name IS NULL OR column_name = @parameter_name)
+	AND @group_number = 1
+    	ORDER BY PROCEDURE_OWNER, PROCEDURE_NAME, ORDINAL_POSITION;
+END;
+$$ LANGUAGE pltsql;
+GRANT EXECUTE ON PROCEDURE sys.sp_procedure_params_100_managed TO PUBLIC;
+
 -- Drops the temporary procedure used by the upgrade script.
 -- Please have this be one of the last statements executed in this upgrade script.
 DROP PROCEDURE sys.babelfish_drop_deprecated_object(varchar, varchar, varchar, varchar);

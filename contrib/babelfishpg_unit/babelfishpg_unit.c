@@ -83,6 +83,13 @@ TestInfo tests[]=
     {&test_enr_snapshot_inval_skipped, true, "ENRSnapshotInval_Skipped", "babelfish_enr"},
     {&test_tds_numeric_short_values, true, "TdsNumeric_ShortValues", "babelfish_tds_numeric"},
     {&test_tds_numeric_invalid_length_errors, true, "TdsNumeric_InvalidLengthErrors", "babelfish_tds_numeric"},
+    {&test_typmod_array_numerals, true, "TypmodArray_Numerals", "babelfish_probin_typmod_array"},
+    {&test_typmod_array_short, true, "TypmodArray_ShortArray", "babelfish_probin_typmod_array"},
+    {&test_typmod_array_empty_missing_not_array, true, "TypmodArray_EmptyMissingNotArray", "babelfish_probin_typmod_array"},
+    {&test_typmod_array_null_element, true, "TypmodArray_NullElement", "babelfish_probin_typmod_array"},
+    {&test_typmod_array_non_numeric, true, "TypmodArray_NonNumeric", "babelfish_probin_typmod_array"},
+    {&test_typmod_array_out_of_range, true, "TypmodArray_OutOfRange", "babelfish_probin_typmod_array"},
+    {&test_typmod_array_malformed_json, true, "TypmodArray_MalformedJson", "babelfish_probin_typmod_array"},
 };
 
 

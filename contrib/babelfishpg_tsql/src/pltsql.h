@@ -2405,6 +2405,11 @@ extern char *lookup_bbf_ident_mapping(const char *truncated_name,
 									  const char *nspname,
 									  BbfIdentMappingObjType objtype,
 									  const char *parent_name);
+extern char *lookup_bbf_ident_mapping_snapshot(const char *truncated_name,
+											   const char *nspname,
+											   BbfIdentMappingObjType objtype,
+											   const char *parent_name,
+											   Snapshot snapshot);
 extern void delete_bbf_ident_mapping(const char *truncated_name,
 									 const char *nspname,
 									 BbfIdentMappingObjType objtype,
@@ -2623,6 +2628,8 @@ void		pltsql_function_probin_writer(CreateFunctionStmt *stmt, Oid languageOid, c
 void		pltsql_function_probin_reader(ParseState *pstate,
 										  List *fargs, Oid *actual_arg_types, Oid *declared_arg_types, Oid funcid);
 extern void probin_json_reader(text *probin, int **typmod_arr_p, int typmod_arr_len);
+extern int	probin_read_typmod_array(const char *probin, char ***elems_out);
+extern bool probin_typmod_array_get(char **elems, int len, int idx, int32 *typmod_out);
 extern Datum pltsql_truncate_identifier_func(PG_FUNCTION_ARGS);
 
 /*
