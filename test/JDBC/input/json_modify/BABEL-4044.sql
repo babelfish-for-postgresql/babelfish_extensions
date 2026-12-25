@@ -1,38 +1,33 @@
--- JSON_MODIFY with a NULL new value in lax mode removes an object property,
--- but sets an array element to null instead of removing it (BABEL-4044)
-DECLARE @data NVARCHAR(4000) = N'{"Suspect": {"Hobbies": ["Eating", "Sleeping", "Base Jumping"]}}'
-SELECT JSON_MODIFY(@data, '$.Suspect.Hobbies[0]', NULL) AS first_item,
-       JSON_MODIFY(@data, '$.Suspect.Hobbies[2]', NULL) AS last_item,
-       JSON_MODIFY(@data, 'lax $.Suspect.Hobbies[1]', NULL) AS lax_item,
-       JSON_MODIFY(@data, 'strict $.Suspect.Hobbies[1]', NULL) AS strict_item
+-- JSON_MODIFY with a NULL value sets an array element to null and removes an
+-- object property (BABEL-4044)
+SELECT id, JSON_MODIFY(doc, path, NULL) AS result
+FROM (VALUES
+    (1, N'{"h": ["a", "b", "c"]}', '$.h[0]'),          -- first element
+    (2, N'{"h": ["a", "b", "c"]}', '$.h[2]'),          -- last element
+    (3, N'{"h": ["a", "b", "c"]}', 'lax $.h[1]'),
+    (4, N'{"h": ["a", "b", "c"]}', 'strict $.h[1]'),
+    (5, N'{"h": ["a", "b", "c"]}', '$.h[7]'),          -- past the end
+    (6, N'[1, 2]', '$[0]'),                            -- top-level array
+    (7, N'[[1, 2], 3]', '$[0][1]'),                    -- nested arrays
+    (8, N'[{"x": 1}, 2]', '$[0]'),                     -- object element
+    (9, N'[{"x": 1, "y": 2}]', '$[0].x'),              -- property in an element
+    (10, N'{"a": [1, 2], "b": 1}', '$.a'),             -- property holding an array
+    (11, N'{"a": [1, 2]}', '$."a"[1]'),                -- quoted name
+    (12, N'{"a": {"b": 1}}', '$.a[0]'),                -- [n] on an object
+    (13, N'{"a": 5}', '$.a[0]'),                       -- [n] on a scalar
+    (14, N'{"a": {"0": 1}}', 'strict $.a'),
+    (15, N'{"a": [1, 2]}', 'append $.a')               -- append adds a null
+) t(id, doc, path)
+ORDER BY id
 GO
 
--- An index past the end of the array leaves the document unchanged
-SELECT JSON_MODIFY(N'{"a": [1, 2, 3]}', '$.a[7]', NULL) AS missing_item
+-- In UPDATE, and chained with append
+DECLARE @t TABLE (id int, j nvarchar(100))
+INSERT @t VALUES (1, N'{"a": [1, 2]}'), (2, N'{"a": 5}')
+UPDATE @t SET j = JSON_MODIFY(j, '$.a[0]', NULL)
+SELECT id, j, JSON_MODIFY(j, 'append $.a', N'x') AS appended FROM @t ORDER BY id
 GO
 
--- Nested arrays, an array inside an object inside an array, and a top-level array
-SELECT JSON_MODIFY(N'{"o": {"arr": [{"x": 1}, [5, 6]]}}', '$.o.arr[1][0]', NULL) AS nested_array,
-       JSON_MODIFY(N'{"o": {"arr": [{"x": 1}, [5, 6]]}}', '$.o.arr[0]', NULL) AS object_item,
-       JSON_MODIFY(N'[1, 2]', '$[0]', NULL) AS top_level
-GO
-
--- Object properties are still removed, including one inside an array element
-SELECT JSON_MODIFY(N'{"o": {"arr": [{"x": 1, "y": 2}]}}', '$.o.arr[0].x', NULL) AS property_in_item,
-       JSON_MODIFY(N'{"a": [1, 2], "b": 1}', '$.a', NULL) AS array_property
-GO
-
--- A quoted property name before the index
-SELECT JSON_MODIFY(N'{"a": [1, 2, 3]}', '$."a"[1]', NULL) AS quoted_name
-GO
-
--- APPEND still adds a null to the end of the array
-SELECT JSON_MODIFY(N'{"a": [1, 2]}', 'append $.a', NULL) AS appended
-GO
-
--- [n] on a value that is not an array changes nothing
-SELECT JSON_MODIFY(N'{"a":{"b":1}}', '$.a[0]', NULL)
-GO
-
-SELECT JSON_MODIFY(N'{"a":5}', '$.a[0]', NULL)
+-- strict mode with a missing element is an error
+SELECT JSON_MODIFY(N'{"a": [1]}', 'strict $.a[3]', NULL)
 GO
