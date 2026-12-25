@@ -6,6 +6,7 @@
  *-------------------------------------------------------------------------
  */
 #include "postgres.h"
+#include "common/base64.h"
 
 #include "executor/spi.h"
 #include "fmgr.h"
@@ -19,10 +20,12 @@
 #include "utils/syscache.h"
 #include "utils/typcache.h"
 #include "utils/hsearch.h"
+#include "utils/lsyscache.h"
 #include "catalog/pg_type.h"
 #include "catalog/namespace.h"
 
 #include "tsql_for.h"
+#include "../pltsql.h"
 
 #define TABLE_SIZE 100
 
@@ -64,6 +67,8 @@ static void insert_existing_json_to_obj(JsonbValue *exists, JsonbValue* parent, 
 static void checkForDuplicateRows(JsonbValue *jsonbArray, JsonbValue* row, int maxDepth, int currDepth, int* minInsertDepth);
 
 static int compareNumeric(Numeric a, Numeric b);
+
+static bool binary_to_base64(Datum *colval, Oid *datatype_oid, bool isnull);
 
 PG_FUNCTION_INFO_V1(tsql_query_to_json_sfunc);
 
@@ -249,17 +254,12 @@ tsql_auto_row_to_json(JsonbValue* jsonbArray, Datum record, bool include_null_va
 		 * datatypes in different namespaces but with the same name. Examples:
 		 * bigint, int, etc.
 		 */
-		if (tsql_datatype_oid == datatype_oid && (!isnull || include_null_values))
+		if (binary_to_base64(&colval, &datatype_oid, isnull))
 		{
-			/* binary datatypes are not supported */
-			if (strcmp(typename, "binary") == 0 ||
-				strcmp(typename, "varbinary") == 0 ||
-				strcmp(typename, "image") == 0 ||
-				strcmp(typename, "timestamp") == 0 ||
-				strcmp(typename, "rowversion") == 0)
-				ereport(ERROR,
-						(errcode(ERRCODE_FEATURE_NOT_SUPPORTED),
-						 errmsg("binary types are not supported with FOR JSON")));
+			/* binary value replaced by its base64 text */
+		}
+		else if (tsql_datatype_oid == datatype_oid && (!isnull || include_null_values))
+		{
 			/* check for bit datatype, and if so, change type to BOOL */
 			if (strcmp(typename, "bit") == 0)
 			{
@@ -573,17 +573,12 @@ tsql_row_to_json(JsonbValue* jsonbArray, Datum record, bool include_null_values)
 		 * datatypes in different namespaces but with the same name. Examples:
 		 * bigint, int, etc.
 		 */
-		if (tsql_datatype_oid == datatype_oid)
+		if (binary_to_base64(&colval, &datatype_oid, isnull))
 		{
-			/* binary datatypes are not supported */
-			if (strcmp(typename, "binary") == 0 ||
-				strcmp(typename, "varbinary") == 0 ||
-				strcmp(typename, "image") == 0 ||
-				strcmp(typename, "timestamp") == 0 ||
-				strcmp(typename, "rowversion") == 0)
-				ereport(ERROR,
-						(errcode(ERRCODE_FEATURE_NOT_SUPPORTED),
-						 errmsg("binary types are not supported with FOR JSON")));
+			/* binary value replaced by its base64 text */
+		}
+		else if (tsql_datatype_oid == datatype_oid)
+		{
 			/* check for bit datatype, and if so, change type to BOOL */
 			if (strcmp(typename, "bit") == 0)
 			{
@@ -1128,4 +1123,45 @@ remove_index_and_alias(const char* str)
 			return (char*) (str + index);
 	}
 	return (char*) str;
+}
+
+/*
+ * T-SQL writes binary, varbinary, image and rowversion values as base64
+ * strings in FOR JSON output. If the column type (or its base type, for alias
+ * types and domains) is one of these, replace a non-NULL value with its base64
+ * cstring and return true. A NULL is left to the JSON null handling. Unlike
+ * encode(..., 'base64'), pg_b64_encode adds no line breaks.
+ */
+static bool
+binary_to_base64(Datum *colval, Oid *datatype_oid, bool isnull)
+{
+	Oid			basetype = getBaseType(*datatype_oid);
+	bytea	   *bin;
+	int			srclen;
+	char	   *dst;
+	int			len;
+
+	if (!(*common_utility_plugin_ptr->is_tsql_varbinary_datatype) (basetype) &&
+		!(*common_utility_plugin_ptr->is_tsql_binary_datatype) (basetype) &&
+		!(*common_utility_plugin_ptr->is_tsql_rowversion_or_timestamp_datatype) (basetype))
+		return false;
+
+	if (isnull)
+		return true;
+
+	bin = DatumGetByteaPP(*colval);
+	srclen = VARSIZE_ANY_EXHDR(bin);
+	dst = palloc(pg_b64_enc_len(srclen) + 1);
+	len = pg_b64_encode((const uint8 *) VARDATA_ANY(bin), srclen, dst, pg_b64_enc_len(srclen));
+	if (len < 0)
+		elog(ERROR, "could not encode binary value as base64");
+	dst[len] = '\0';
+
+	/* free the detoasted copy, if one was made */
+	if ((Pointer) bin != DatumGetPointer(*colval))
+		pfree(bin);
+
+	*colval = CStringGetDatum(dst);
+	*datatype_oid = CSTRINGOID;
+	return true;
 }
