@@ -41,7 +41,7 @@ GO
 SELECT CAST(0x4142 AS binary(3)) AS fixed, CONVERT(varbinary(max), 'hello') AS conv, CAST(N'hi' AS varbinary(10)) AS nconv FOR JSON PATH
 GO
 
-SELECT HASHBYTES('SHA2_256', 'abc') AS h FOR JSON PATH
+SELECT HASHBYTES('SHA2_256', 'abc') AS h, CAST(0x0102 AS pg_catalog.bytea) AS pg_bytea FOR JSON PATH
 GO
 
 DECLARE @v varbinary(12) = 0xdeadbeef

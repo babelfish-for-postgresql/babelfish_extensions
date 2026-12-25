@@ -87,11 +87,11 @@ nvarchar
 ~~END~~
 
 
-SELECT HASHBYTES('SHA2_256', 'abc') AS h FOR JSON PATH
+SELECT HASHBYTES('SHA2_256', 'abc') AS h, CAST(0x0102 AS pg_catalog.bytea) AS pg_bytea FOR JSON PATH
 GO
 ~~START~~
 nvarchar
-[{"h": "ungWv48Bz+pBQUDeXa4iI7ADYaOWF3qctBD/YfIAFa0="}]
+[{"h": "ungWv48Bz+pBQUDeXa4iI7ADYaOWF3qctBD/YfIAFa0=", "pg_bytea": "AQI="}]
 ~~END~~
 
 

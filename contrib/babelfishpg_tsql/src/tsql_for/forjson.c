@@ -1132,7 +1132,7 @@ remove_index_and_alias(const char* str)
 /*
  * T-SQL writes binary, varbinary, image and rowversion values as base64
  * strings in FOR JSON output. If the column type (or its base type, for alias
- * types and domains) is one of these, replace a non-NULL value with its base64
+ * types and domains) is one of these or a plain bytea, replace a non-NULL value with its base64
  * cstring and return true. A NULL is left to the JSON null handling. Unlike
  * encode(..., 'base64'), pg_b64_encode adds no line breaks.
  */
@@ -1145,7 +1145,8 @@ binary_to_base64(Datum *colval, Oid *datatype_oid, bool isnull)
 	char	   *dst;
 	int			len;
 
-	if (!(*common_utility_plugin_ptr->is_tsql_varbinary_datatype) (basetype) &&
+	if (basetype != BYTEAOID &&
+		!(*common_utility_plugin_ptr->is_tsql_varbinary_datatype) (basetype) &&
 		!(*common_utility_plugin_ptr->is_tsql_binary_datatype) (basetype) &&
 		!(*common_utility_plugin_ptr->is_tsql_rowversion_or_timestamp_datatype) (basetype))
 		return false;
