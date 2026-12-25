@@ -16,7 +16,6 @@ Could not find tests for function sys.babelfish_try_cast_to_varbinary
 Could not find tests for function sys.babelfish_try_cast_to_varchar
 Could not find tests for function sys.bbf_cur_db
 Could not find tests for function sys.bbf_is_role_member
-Could not find tests for function sys.bbf_pivot
 Could not find tests for function sys.bbf_xmlexist
 Could not find tests for function sys.bbf_xmlvalue
 Could not find tests for function sys.columns_internal

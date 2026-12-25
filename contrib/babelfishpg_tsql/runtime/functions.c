@@ -158,7 +158,11 @@ static Tuplestorestate *get_bbf_pivot_tuplestore(const char 	*sourcetext,
 												 const char 	*funcName,
 												 HTAB 			*bbf_pivot_hash,
 												 TupleDesc 		tupdesc,
-												 bool 			randomAccess);
+												 bool 			randomAccess,
+												 int			nparams,
+												 Oid			*paramtypes,
+												 Datum			*paramvalues,
+												 const char		*paramnulls);
 
 extern bool canCommitTransaction(void);
 extern bool is_ms_shipped(char *object_name, int type, Oid schema_id);
@@ -5340,6 +5344,10 @@ bbf_pivot(PG_FUNCTION_ARGS)
 	char			*src_sql_string;
 	char			*cat_sql_string;
 	char			*funcName;
+	int				nparams = PG_NARGS() - 3;
+	Oid				*paramtypes = NULL;
+	Datum			*paramvalues = NULL;
+	char			*paramnulls = NULL;
 
 	/* check to see if caller supports us returning a tuplestore */
 	if (rsinfo == NULL || !IsA(rsinfo, ReturnSetInfo))
@@ -5351,14 +5359,23 @@ bbf_pivot(PG_FUNCTION_ARGS)
 		ereport(ERROR,
 				(errcode(ERRCODE_FEATURE_NOT_SUPPORTED),
 				 errmsg("materialize mode required, but it is not allowed in this context")));
-	
+
+	/*
+	 * The function is not strict, because a NULL variable must still reach
+	 * the source query, so the pivot metadata has to be checked here.
+	 */
+	if (PG_ARGISNULL(0) || PG_ARGISNULL(1) || PG_ARGISNULL(2))
+		ereport(ERROR,
+				(errcode(ERRCODE_CHECK_VIOLATION),
+				 errmsg("Babelfish PIVOT is not properly initialized.")));
+
 	src_sql_string = text_to_cstring(PG_GETARG_TEXT_PP(0));
 	cat_sql_string = text_to_cstring(PG_GETARG_TEXT_PP(1));
 	funcName = text_to_cstring(PG_GETARG_TEXT_PP(2));
 
 	/* check if babelfish pivot metadata is complete */
-	if (src_sql_string == NULL || cat_sql_string == NULL || funcName == NULL 
-		|| strlen(src_sql_string) == 0 || strlen(src_sql_string) == 0 || strlen(funcName) == 0)
+	if (strlen(src_sql_string) == 0 || strlen(cat_sql_string) == 0 ||
+		strlen(funcName) == 0)
 	{
 		ereport(ERROR,
 			(errcode(ERRCODE_CHECK_VIOLATION),
@@ -5384,6 +5401,28 @@ bbf_pivot(PG_FUNCTION_ARGS)
 				 errmsg("query-specified return tuple and " \
 						"bbf_pivot function are not compatible")));
 
+	/*
+	 * Values of the T-SQL variables/parameters that the source query refers
+	 * to as $1..$n (see transform_pivot_clause).
+	 */
+	if (nparams > 0)
+	{
+		paramtypes = palloc(sizeof(Oid) * nparams);
+		paramvalues = palloc(sizeof(Datum) * nparams);
+		paramnulls = palloc(sizeof(char) * nparams);
+		for (int i = 0; i < nparams; i++)
+		{
+			paramtypes[i] = get_fn_expr_argtype(fcinfo->flinfo, i + 3);
+			if (!OidIsValid(paramtypes[i]))
+				elog(ERROR,
+					 "could not determine data type of argument %d of sys.bbf_pivot",
+					 i + 4);
+			paramnulls[i] = PG_ARGISNULL(i + 3) ? 'n' : ' ';
+			paramvalues[i] = PG_ARGISNULL(i + 3) ? (Datum) 0 :
+				PG_GETARG_DATUM(i + 3);
+		}
+	}
+
 	/* load up the categories hash table */
 	bbf_pivot_hash = load_categories_hash(cat_sql_string, per_query_ctx);
 
@@ -5395,7 +5434,10 @@ bbf_pivot(PG_FUNCTION_ARGS)
 												funcName,
 												bbf_pivot_hash,
 												tupdesc,
-												rsinfo->allowedModes & SFRM_Materialize_Random);
+												rsinfo->allowedModes &
+												SFRM_Materialize_Random,
+												nparams, paramtypes,
+												paramvalues, paramnulls);
 
 	/*
 	 * SFRM_Materialize mode expects us to return a NULL Datum. The actual
@@ -5510,7 +5552,11 @@ get_bbf_pivot_tuplestore(const char 	*sourcetext,
 						 const char		*funcName,
 						 HTAB 			*bbf_pivot_hash,
 						 TupleDesc 		tupdesc,
-						 bool 			randomAccess)
+						 bool 			randomAccess,
+						 int			nparams,
+						 Oid			*paramtypes,
+						 Datum			*paramvalues,
+						 const char		*paramnulls)
 {
 	Tuplestorestate *tupstore;
 	int			num_categories = hash_get_num_entries(bbf_pivot_hash);
@@ -5529,7 +5575,11 @@ get_bbf_pivot_tuplestore(const char 	*sourcetext,
 		elog(ERROR, "get_bbf_pivot_tuplestore: SPI_connect returned %d", ret);
 
 	/* Now retrieve the bbf_pivot source rows */
-	ret = SPI_execute(sourcetext, true, 0);
+	if (nparams > 0)
+		ret = SPI_execute_with_args(sourcetext, nparams, paramtypes,
+									paramvalues, paramnulls, true, 0);
+	else
+		ret = SPI_execute(sourcetext, true, 0);
 	tuple_processed = SPI_processed;
 
 	/* Check for qualifying tuples */

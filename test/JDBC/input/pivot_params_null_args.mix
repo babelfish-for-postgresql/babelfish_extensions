@@ -1,0 +1,13 @@
+-- psql
+-- sys.bbf_pivot is not strict, so NULL pivot metadata must raise an error
+SELECT * FROM sys.bbf_pivot(NULL, NULL, NULL) AS t(a int, b int);
+GO
+
+SELECT * FROM sys.bbf_pivot(NULL, NULL, NULL, 1) AS t(a int, b int);
+GO
+
+SELECT * FROM sys.bbf_pivot('SELECT 1, 2, 3', NULL, 'sum', 1) AS t(a int, b int);
+GO
+
+SELECT * FROM sys.bbf_pivot('SELECT 1, 2, 3', '', 'sum') AS t(a int, b int);
+GO
