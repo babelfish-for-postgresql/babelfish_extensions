@@ -31,5 +31,14 @@ GO
 CREATE PROCEDURE dbo.p AS SELECT dbo.short_udf(v30) AS s5, dbo.[left](v10, 2) AS l FROM dbo.t
 GO
 
+-- characters outside the BMP: Babelfish counts nvarchar/nchar lengths in characters
+CREATE TABLE dbo.e (n NVARCHAR(25), c NCHAR(25))
+GO
+
+INSERT INTO dbo.e VALUES (N'abc🙂defghi🙂🙂', N'abc🙂defghi🙂🙂')
+GO
+
+
+
 USE master
 GO

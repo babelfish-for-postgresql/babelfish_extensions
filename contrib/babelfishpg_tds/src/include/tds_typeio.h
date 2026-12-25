@@ -200,11 +200,16 @@ typedef struct TdsColumnMetaData
 	bool		attgenerated;	/* true if it is a computed column */
 
 	/*
-	 * The length was derived from the expression (PostgreSQL did not keep a
-	 * typmod). Values longer than it are clipped, as SQL Server does when it
-	 * converts to the declared type, instead of failing the row.
+	 * derivedMaxSize: the length was derived from the expression (PostgreSQL
+	 * did not keep a typmod), see TdsDerivedStringTypmod().
+	 *
+	 * clipToChars: if not 0, the derived length relies on T-SQL truncation
+	 * (scalar UDF with a declared length, ISNULL, REPLACE), and the value is
+	 * clipped to this many characters, as T-SQL does when it converts to
+	 * that type. For other derived lengths a longer value raises an error.
 	 */
-	bool		clipToMaxSize;
+	bool		derivedMaxSize;
+	int32		clipToChars;
 } TdsColumnMetaData;
 
 /* Partial Length Prefixed-bytes */

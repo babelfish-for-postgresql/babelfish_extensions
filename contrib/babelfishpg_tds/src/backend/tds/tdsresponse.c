@@ -49,13 +49,13 @@
 #include "src/include/tds_instr.h"
 #include "src/include/tds_int.h"
 #include "src/include/tds_protocol.h"
+#include "src/include/tds_request.h"
 #include "src/include/tds_response.h"
 #include "src/include/tds_timestamp.h"
 #include "src/include/guc.h"
 
 /* Declared length of string expressions (see TdsVarcharTypmodWalk) */
 static int	TdsGetGenericTypmod(Node *expr);
-static int	TdsGetUdfVarcharTypmod(PlannedStmt *plannedstmt, Node *expr);
 static int	TdsVarcharTypmodWalk(Plan *plan, Node *expr, int depth);
 
 #define SP_FLAGS_WITHRECOMP			0x01
@@ -1163,10 +1163,27 @@ SendColInfoToken(int natts, bool sendRowStat)
  * PostgreSQL does not keep a typmod for most string expressions (function
  * results, concatenation, literals, CASE, UNION branches, ...), so they reach
  * TDS with typmod -1 and would be announced as VARCHAR(MAX)/NVARCHAR(MAX).
- * SQL Server instead reports a bounded length for them. The helpers below
- * recover that length from the planned expression, following SQL Server's
- * typing rules. Any shape that is not understood returns -1, which keeps the
- * MAX metadata.
+ * T-SQL instead reports a bounded length for them. The helpers below derive
+ * that length from the planned expression. Any shape that is not understood
+ * returns -1, which keeps the MAX metadata.
+ *
+ * A derived length must be an upper bound of every value the column can
+ * send, in the unit TDS uses for the column: bytes of the (single-byte) code
+ * page for varchar, UTF-16 code units for nvarchar. Babelfish counts the
+ * length of varchar(n)/nvarchar(n)/nchar(n) and the n of LEFT/SUBSTRING in
+ * characters (code points), and a character outside the BMP takes two UTF-16
+ * units, so for nvarchar such a length n is announced as 2n. String literals
+ * are measured exactly.
+ *
+ * Only where T-SQL itself truncates the value to the type of the expression
+ * (a scalar UDF declared RETURNS varchar(n), ISNULL(a, b) typed as a,
+ * REPLACE on a non-MAX input) may the value be longer than the derived
+ * length; the column is then clipped on send, as T-SQL does. That is allowed
+ * only when such an expression is the whole column: inside another
+ * expression (for example dbo.f() + 'x') the bound of the outer expression
+ * would be wrong, so no length is derived. For every other derived length a
+ * longer value is a bug in the rules and is reported as an error instead of
+ * being clipped.
  */
 
 /* OIDs resolved once per backend, see TdsSysNamespace() and TdsStringCap() */
@@ -1175,16 +1192,31 @@ static Oid	tds_sys_nvarchar_oid = InvalidOid;
 static Oid	tds_sys_nchar_oid = InvalidOid;
 
 /*
+ * State of one derivation (TdsDerivedStringTypmod). The walk is not
+ * reentrant: it does not run queries.
+ */
+static struct
+{
+	bool		utf16;			/* lengths in UTF-16 units (nvarchar) */
+	bool		truncating;		/* the bound relies on T-SQL truncation */
+	bool		bound_params;	/* request has bound RPC parameters */
+}			tds_len;
+
+/*
  * How the result length of a built-in string function is derived.
  */
 typedef enum TdsStringLenRule
 {
 	TDS_LEN_FROM_ARG,			/* never longer than the first argument */
+	TDS_LEN_LIMIT_2ND,			/* LEFT/RIGHT(s, n): first argument, at most n */
+	TDS_LEN_LIMIT_3RD,			/* SUBSTRING(s, start, n): at most n */
+	TDS_LEN_TRIM,				/* TRIM([chars FROM] s): s is the last argument */
 	TDS_LEN_CONCAT_WRAPPER,		/* T-SQL '+': sum of the argument lengths */
 	TDS_LEN_CONCAT,				/* CONCAT(...): sum of the argument lengths */
-	TDS_LEN_ISNULL,				/* ISNULL(a, b): typed as a */
+	TDS_LEN_ISNULL,				/* ISNULL(a, b): typed as a, b truncated */
 	TDS_LEN_FIXED,				/* fixed length given in the table */
-	TDS_LEN_CAP_IF_BOUNDED		/* cap (8000/4000) unless the input is MAX */
+	TDS_LEN_REPLACE,			/* 8000/4000 unless the input is MAX, truncated */
+	TDS_LEN_STUFF				/* STUFF(s, start, len, r): len(s) + len(r) */
 }			TdsStringLenRule;
 
 typedef struct TdsStringLenRuleEntry
@@ -1195,21 +1227,18 @@ typedef struct TdsStringLenRuleEntry
 }			TdsStringLenRuleEntry;
 
 static const TdsStringLenRuleEntry tds_string_len_rules[] = {
-	{"left", TDS_LEN_FROM_ARG, 0},
-	{"right", TDS_LEN_FROM_ARG, 0},
-	{"substring", TDS_LEN_FROM_ARG, 0},
+	{"left", TDS_LEN_LIMIT_2ND, 0},
+	{"right", TDS_LEN_LIMIT_2ND, 0},
+	{"substring", TDS_LEN_LIMIT_3RD, 0},
 	{"ltrim", TDS_LEN_FROM_ARG, 0},
 	{"rtrim", TDS_LEN_FROM_ARG, 0},
-	{"trim", TDS_LEN_FROM_ARG, 0},
-	{"upper", TDS_LEN_FROM_ARG, 0},
-	{"lower", TDS_LEN_FROM_ARG, 0},
+	{"trim", TDS_LEN_TRIM, 0},
 	{"reverse", TDS_LEN_FROM_ARG, 0},
 	{"babelfish_concat_wrapper", TDS_LEN_CONCAT_WRAPPER, 0},
 	{"babelfish_concat_wrapper_outer", TDS_LEN_CONCAT_WRAPPER, 0},
 	{"concat", TDS_LEN_CONCAT, 0},
 	{"isnull", TDS_LEN_ISNULL, 0},
 	{"format", TDS_LEN_FIXED, 4000},	/* nvarchar(4000) */
-	{"datename", TDS_LEN_FIXED, 30},
 	/* functions returning sysname */
 	{"db_name", TDS_LEN_FIXED, 128},
 	{"schema_name", TDS_LEN_FIXED, 128},
@@ -1223,8 +1252,8 @@ static const TdsStringLenRuleEntry tds_string_len_rules[] = {
 	{"col_name", TDS_LEN_FIXED, 128},
 	{"type_name", TDS_LEN_FIXED, 128},
 	{"object_schema_name", TDS_LEN_FIXED, 128},
-	{"replace", TDS_LEN_CAP_IF_BOUNDED, 0},
-	{"stuff", TDS_LEN_CAP_IF_BOUNDED, 0}
+	{"replace", TDS_LEN_REPLACE, 0},
+	{"stuff", TDS_LEN_STUFF, 0}
 };
 
 /*
@@ -1264,7 +1293,7 @@ TdsIsVarlenaString(Oid typid)
 }
 
 /*
- * TdsStringCap - largest length SQL Server reports before switching to MAX:
+ * TdsStringCap - largest length T-SQL reports before switching to MAX:
  * 4000 for nvarchar/nchar, 8000 for the other string types.
  */
 static int32
@@ -1289,8 +1318,11 @@ TdsStringCap(Oid typid)
 		}
 	}
 
-	if (OidIsValid(base) &&
-		(base == tds_sys_nvarchar_oid || base == tds_sys_nchar_oid))
+	/* sys.nvarchar and sys.nchar are domains: test the type itself too */
+	if ((OidIsValid(typid) &&
+		 (typid == tds_sys_nvarchar_oid || typid == tds_sys_nchar_oid)) ||
+		(OidIsValid(base) &&
+		 (base == tds_sys_nvarchar_oid || base == tds_sys_nchar_oid)))
 		return 4000;
 	return 8000;
 }
@@ -1315,8 +1347,27 @@ TdsUtf16Units(const char *s)
 }
 
 /*
+ * TdsCharLength - typmod, in the unit of the current derivation, of a
+ * Babelfish length of n characters (a typmod, or the n of LEFT/SUBSTRING):
+ * n for varchar, 2n UTF-16 units for nvarchar. Returns -1 for n <= 0.
+ */
+static int32
+TdsCharLength(int64 n)
+{
+	if (n <= 0 || n > PG_INT32_MAX / 4)
+		return -1;
+	return (int32) (tds_len.utf16 ? 2 * n : n) + VARHDRSZ;
+}
+
+/* the same for a typmod (length + VARHDRSZ) */
+#define TdsCharTypmod(typmod) \
+	((typmod) > VARHDRSZ ? TdsCharLength((int64) (typmod) - VARHDRSZ) : -1)
+
+/*
  * TdsIsNullConst - true for a NULL literal, possibly wrapped in casts. In
- * SQL Server a NULL arm does not constrain the length of the result.
+ * T-SQL a NULL arm does not constrain the length of the result. Only cast
+ * functions are looked through: an ordinary function can map a NULL input to
+ * a non-NULL result.
  */
 static bool
 TdsIsNullConst(Node *n)
@@ -1330,7 +1381,8 @@ TdsIsNullConst(Node *n)
 		else if (IsA(n, CollateExpr))
 			n = (Node *) ((CollateExpr *) n)->arg;
 		else if (IsA(n, FuncExpr) &&
-				 ((FuncExpr *) n)->funcformat != COERCE_EXPLICIT_CALL &&
+				 (((FuncExpr *) n)->funcformat == COERCE_IMPLICIT_CAST ||
+				  ((FuncExpr *) n)->funcformat == COERCE_EXPLICIT_CAST) &&
 				 list_length(((FuncExpr *) n)->args) >= 1)
 			n = (Node *) linitial(((FuncExpr *) n)->args);
 		else
@@ -1366,7 +1418,7 @@ TdsIsBuiltinConcatOp(Oid opno)
  * TdsFindStringLenRule - length rule of a built-in string function, or NULL
  * if the function is unknown or not defined in pg_catalog/sys. Matching on
  * the name alone would apply the rules to user functions with the same name
- * (dbo.format, dbo.replace, ...) and clip their results.
+ * (dbo.format, dbo.replace, ...).
  */
 static const TdsStringLenRuleEntry *
 TdsFindStringLenRule(Oid funcid)
@@ -1393,10 +1445,29 @@ TdsFindStringLenRule(Oid funcid)
 }
 
 /*
+ * TdsBoundTypmod - typmod of a subexpression whose value must not exceed it:
+ * a length that relies on T-SQL truncation (see the comment at the top) is
+ * not accepted there.
+ */
+static int32
+TdsBoundTypmod(Plan *plan, Node *expr, int depth)
+{
+	bool		saved = tds_len.truncating;
+	int32		typmod;
+
+	tds_len.truncating = false;
+	typmod = TdsVarcharTypmodWalk(plan, expr, depth + 1);
+	if (tds_len.truncating)
+		typmod = -1;
+	tds_len.truncating = saved;
+	return typmod;
+}
+
+/*
  * TdsSumStringLengths - typmod of the concatenation of the given arguments:
- * the sum of their lengths. Returns -1 (MAX) if any argument is not a string
- * of known length, if the sum exceeds the cap of the result type, or if there
- * are no arguments. The sum is computed in 64 bits so that many long
+ * the sum of their lengths, NULL literals ignored. Returns -1 (MAX) if any
+ * argument is not a string of known length, if the sum exceeds the cap of the
+ * result type, or if no argument has a length. The sum is computed in 64 bits so that many long
  * arguments cannot wrap around into a small, wrong length.
  */
 static int32
@@ -1411,9 +1482,12 @@ TdsSumStringLengths(Plan *plan, List *args, Oid restype, int depth)
 		Node	   *a = (Node *) lfirst(lc);
 		int32		ta;
 
+		/* a NULL literal adds nothing (CONCAT) or makes the result NULL */
+		if (TdsIsNullConst(a))
+			continue;
 		if (!TdsIsVarlenaString(exprType(a)))
 			return -1;
-		ta = TdsVarcharTypmodWalk(plan, a, depth + 1);
+		ta = TdsBoundTypmod(plan, a, depth);
 		if (ta <= VARHDRSZ)
 			return -1;
 		len += (int64) ta - VARHDRSZ;
@@ -1449,6 +1523,25 @@ TdsConstLengthArg(Node *lenarg)
 }
 
 /*
+ * TdsLimitedTypmod - LEFT/RIGHT/SUBSTRING: the length of the string argument,
+ * or the constant count n of characters when that is smaller.
+ */
+static int32
+TdsLimitedTypmod(Plan *plan, Node *str, Node *count, int depth)
+{
+	int32		typmod;
+	int32		limit;
+
+	if (!TdsIsVarlenaString(exprType(str)))
+		return -1;
+	typmod = TdsBoundTypmod(plan, str, depth);
+	limit = TdsCharLength(TdsConstLengthArg(count));
+	if (typmod > 0 && limit > 0 && limit < typmod)
+		typmod = limit;
+	return typmod;
+}
+
+/*
  * TdsFuncStringTypmod - typmod of a call to a string function, from the
  * declared UDF length (pg_proc.probin) or from the rules of the built-in
  * string functions.
@@ -1460,14 +1553,23 @@ TdsFuncStringTypmod(Plan *plan, FuncExpr *fe, int depth)
 	Node	   *arg1;
 	int32		typmod;
 
-	/* scalar UDF: declared length is stored in pg_proc.probin */
+	/*
+	 * Scalar UDF: the declared length is stored in pg_proc.probin. T-SQL
+	 * truncates the returned value to it, PostgreSQL does not, so the
+	 * column is clipped to that many characters.
+	 */
 	typmod = TdsGetGenericTypmod((Node *) fe);
-	if (typmod > 0)
-		return typmod;
+	if (typmod == TSQLMaxTypmod)
+		return -1;
+	if (typmod > VARHDRSZ)
+	{
+		tds_len.truncating = true;
+		return TdsCharTypmod(typmod);
+	}
 
 	rule = TdsFindStringLenRule(fe->funcid);
 	if (rule != NULL && rule->rule == TDS_LEN_FIXED)
-		return rule->len + VARHDRSZ;	/* e.g. DB_NAME() takes no argument */
+		return TdsCharLength(rule->len);	/* e.g. DB_NAME() has no argument */
 	if (fe->args == NIL)
 		return -1;
 	arg1 = (Node *) linitial(fe->args);
@@ -1487,28 +1589,29 @@ TdsFuncStringTypmod(Plan *plan, FuncExpr *fe, int depth)
 	switch (rule->rule)
 	{
 		case TDS_LEN_FROM_ARG:
+			/* LTRIM/RTRIM(s [, chars]), REVERSE(s) */
+			if (!TdsIsVarlenaString(exprType(arg1)))
+				return -1;
+			return TdsBoundTypmod(plan, arg1, depth);
+		case TDS_LEN_TRIM:
 			{
-				int32		n = -1;
+				/* TRIM(chars FROM s) is rewritten to sys.trim(chars, s) */
+				Node	   *str = (Node *) llast(fe->args);
 
-				if (!TdsIsVarlenaString(exprType(arg1)))
+				if (!TdsIsVarlenaString(exprType(str)))
 					return -1;
-				typmod = TdsVarcharTypmodWalk(plan, arg1, depth + 1);
-
-				/*
-				 * LEFT/RIGHT(s, n) and SUBSTRING(s, start, n) with a constant
-				 * n: SQL Server uses n when it is shorter.
-				 */
-				if ((strcmp(rule->funcname, "left") == 0 ||
-					 strcmp(rule->funcname, "right") == 0) &&
-					list_length(fe->args) == 2)
-					n = TdsConstLengthArg((Node *) lsecond(fe->args));
-				else if (strcmp(rule->funcname, "substring") == 0 &&
-						 list_length(fe->args) == 3)
-					n = TdsConstLengthArg((Node *) lthird(fe->args));
-				if (typmod > 0 && n > 0 && n + VARHDRSZ < typmod)
-					typmod = n + VARHDRSZ;
-				return typmod;
+				return TdsBoundTypmod(plan, str, depth);
 			}
+		case TDS_LEN_LIMIT_2ND:
+			if (list_length(fe->args) != 2)
+				return -1;
+			return TdsLimitedTypmod(plan, arg1, (Node *) lsecond(fe->args),
+									depth);
+		case TDS_LEN_LIMIT_3RD:
+			if (list_length(fe->args) != 3)
+				return -1;
+			return TdsLimitedTypmod(plan, arg1, (Node *) lthird(fe->args),
+									depth);
 		case TDS_LEN_CONCAT_WRAPPER:
 			return TdsSumStringLengths(plan, fe->args, fe->funcresulttype,
 									   depth);
@@ -1524,17 +1627,34 @@ TdsFuncStringTypmod(Plan *plan, FuncExpr *fe, int depth)
 										   depth);
 			}
 		case TDS_LEN_ISNULL:
-			/* ISNULL(a, b): SQL Server types the result as a */
+			/* ISNULL(a, b): typed as a; T-SQL truncates a longer b */
 			if (list_length(fe->args) != 2 ||
 				!TdsIsVarlenaString(exprType(arg1)))
 				return -1;
-			return TdsVarcharTypmodWalk(plan, arg1, depth + 1);
+			typmod = TdsBoundTypmod(plan, arg1, depth);
+			if (typmod > 0)
+				tds_len.truncating = true;
+			return typmod;
 		case TDS_LEN_FIXED:
 			break;				/* handled above */
-		case TDS_LEN_CAP_IF_BOUNDED:
-			/* SQL Server: non-MAX input gives varchar(8000)/nvarchar(4000) */
+		case TDS_LEN_REPLACE:
+			/* non-MAX input: varchar(8000)/nvarchar(4000), truncated */
 			if (!TdsIsVarlenaString(exprType(arg1)) ||
-				TdsVarcharTypmodWalk(plan, arg1, depth + 1) <= 0)
+				TdsBoundTypmod(plan, arg1, depth) <= 0)
+				return -1;
+			tds_len.truncating = true;
+			return TdsStringCap(fe->funcresulttype) + VARHDRSZ;
+		case TDS_LEN_STUFF:
+
+			/*
+			 * STUFF(s, start, len, r): T-SQL reports varchar(8000) /
+			 * nvarchar(4000) for non-MAX input. That holds the value only if
+			 * s plus r fits in it; otherwise keep MAX.
+			 */
+			if (list_length(fe->args) != 4 ||
+				TdsSumStringLengths(plan,
+									list_make2(arg1, lfourth(fe->args)),
+									fe->funcresulttype, depth) <= 0)
 				return -1;
 			return TdsStringCap(fe->funcresulttype) + VARHDRSZ;
 	}
@@ -1551,8 +1671,10 @@ TdsVarTypmod(Plan *plan, Var *var, int depth)
 	Plan	   *child;
 	TargetEntry *tle;
 
+	if (var->vartypmod == TSQLMaxTypmod)
+		return -1;
 	if (var->vartypmod > 0)
-		return var->vartypmod;
+		return TdsCharTypmod(var->vartypmod);
 	if (plan == NULL || var->varattno <= 0)
 		return -1;
 
@@ -1576,7 +1698,7 @@ TdsVarTypmod(Plan *plan, Var *var, int depth)
 				return -1;
 			if (TdsIsNullConst((Node *) tle->expr))
 				continue;
-			t = TdsVarcharTypmodWalk(sub, (Node *) tle->expr, depth + 1);
+			t = TdsBoundTypmod(sub, (Node *) tle->expr, depth);
 			if (t <= 0)
 				return -1;
 			if (t > max_typmod)
@@ -1616,7 +1738,7 @@ TdsMaxArmTypmod(Plan *plan, List *arms, int depth)
 
 		if (arm == NULL || TdsIsNullConst(arm))
 			continue;
-		typmod = TdsVarcharTypmodWalk(plan, arm, depth + 1);
+		typmod = TdsBoundTypmod(plan, arm, depth);
 		if (typmod <= 0)
 			return -1;
 		if (typmod > max_typmod)
@@ -1626,9 +1748,13 @@ TdsMaxArmTypmod(Plan *plan, List *arms, int depth)
 }
 
 /*
- * TdsConstStringTypmod - a string literal: SQL Server types 'abc' as
- * varchar(3). After constant folding, CAST('x' AS varchar(max)) cannot be
- * told apart from a literal and also gets the length of the value.
+ * TdsConstStringTypmod - a string literal: T-SQL types 'abc' as varchar(3).
+ *
+ * When the request has bound RPC parameters (sp_executesql, sp_prepare /
+ * sp_execute, cursors), a custom plan folds the parameter values into Const
+ * nodes that cannot be told apart from literals. Their length would follow
+ * the value and change between executions, so no length is derived from the
+ * value then; a declared parameter length (consttypmod) is still used.
  */
 static int32
 TdsConstStringTypmod(Const *constant)
@@ -1637,32 +1763,96 @@ TdsConstStringTypmod(Const *constant)
 	Oid			output_func;
 	bool		is_varlena;
 	char	   *literal;
-	int32		typmod;
+	int32		len;
 
-	if (constant->consttypmod > 0)
-		return constant->consttypmod;
+	if (constant->consttypmod == TSQLMaxTypmod)
+		return -1;
 	if (constant->constisnull ||
 		!(constant->consttype == UNKNOWNOID ||
 		  (TypeCategory(basetype) == TYPCATEGORY_STRING &&
 		   get_typlen(basetype) == -1)))
-		return -1;
+		return constant->consttypmod > 0 ?
+			TdsCharTypmod(constant->consttypmod) : -1;
+
+	/*
+	 * A value folded from a bound parameter can change between executions:
+	 * only its declared length (if any) is used.
+	 */
+	if (tds_len.bound_params)
+		return constant->consttypmod > 0 ?
+			TdsCharTypmod(constant->consttypmod) : -1;
 
 	getTypeOutputInfo(constant->consttype, &output_func, &is_varlena);
 	literal = OidOutputFunctionCall(output_func, constant->constvalue);
-	typmod = TdsUtf16Units(literal) + VARHDRSZ;
+	/* the literal is known exactly: UTF-16 units or characters */
+	len = tds_len.utf16 ? TdsUtf16Units(literal) : pg_mbstrlen(literal);
 	pfree(literal);
-	/* '' is reported as length 1, as in SQL Server */
-	return typmod > VARHDRSZ ? typmod : VARHDRSZ + 1;
+
+	/*
+	 * A typed constant (CAST('abc' AS varchar(10)), or N'...' which Babelfish
+	 * types with its length) reports its declared length, unless the value
+	 * itself needs more UTF-16 units.
+	 */
+	if (constant->consttypmod > VARHDRSZ)
+		len = Max(len, constant->consttypmod - VARHDRSZ);
+	/* '' is reported as length 1, as in T-SQL */
+	return Max(len, 1) + VARHDRSZ;
+}
+
+/*
+ * TdsRequestHasBoundParams - true if the current TDS request is an RPC that
+ * carries bound parameters, see TdsConstStringTypmod().
+ */
+static bool
+TdsRequestHasBoundParams(void)
+{
+	TDSRequest	request;
+
+	if (TdsRequestCtrl == NULL || TdsRequestCtrl->request == NULL)
+		return false;
+	request = TdsRequestCtrl->request;
+	if (request->reqType != TDS_REQUEST_SP_NUMBER)
+		return false;
+	return ((TDSRequestSP) request)->spType != SP_CUSTOMTYPE &&
+		((TDSRequestSP) request)->nTotalParams > 0;
 }
 
 /* argument of a CoerceViaIO node */
 #define TdsCoerceViaIOArg(n) ((Node *) ((CoerceViaIO *) (n))->arg)
 
 /*
- * TdsVarcharTypmodWalk - typmod (declared length + VARHDRSZ) of a string
- * expression, or -1 if it cannot be derived. Follows OUTER_VAR/INNER_VAR and
- * SubqueryScan references down the plan to the expression that produces the
- * column. The recursion depth is bounded.
+ * TdsIsExplicitCastToMax - CAST(x AS varchar(max)) / nvarchar(max) / char
+ * types without a length: an explicit cast to a string type other than text
+ * that carries no typmod. T-SQL reports MAX for it. Casts to text are left
+ * alone: Babelfish adds them itself, e.g. for the arguments of '+'.
+ */
+static bool
+TdsIsExplicitCastToMax(Node *expr)
+{
+	Oid			restype;
+	CoercionForm format;
+
+	if (IsA(expr, RelabelType))
+		format = ((RelabelType *) expr)->relabelformat;
+	else if (IsA(expr, CoerceViaIO))
+		format = ((CoerceViaIO *) expr)->coerceformat;
+	else if (IsA(expr, FuncExpr))
+		format = ((FuncExpr *) expr)->funcformat;
+	else
+		return false;
+	if (format != COERCE_EXPLICIT_CAST || exprTypmod(expr) >= 0)
+		return false;
+	restype = getBaseType(exprType(expr));
+	return restype != TEXTOID && TypeCategory(restype) == TYPCATEGORY_STRING;
+}
+
+/*
+ * TdsVarcharTypmodWalk - typmod (derived length + VARHDRSZ) of a string
+ * expression in the unit of the current derivation, or -1 if it cannot be
+ * derived. Follows OUTER_VAR/INNER_VAR and SubqueryScan references down the
+ * plan to the expression that produces the column. The recursion depth is
+ * bounded. An explicit MAX anywhere on the way (CAST(x AS varchar(max)))
+ * keeps MAX, as in T-SQL.
  */
 static int
 TdsVarcharTypmodWalk(Plan *plan, Node *expr, int depth)
@@ -1671,6 +1861,8 @@ TdsVarcharTypmodWalk(Plan *plan, Node *expr, int depth)
 		return -1;
 	while (expr != NULL)
 	{
+		if (exprTypmod(expr) == TSQLMaxTypmod || TdsIsExplicitCastToMax(expr))
+			return -1;
 		if (IsA(expr, RelabelType))
 			expr = (Node *) ((RelabelType *) expr)->arg;
 		else if (IsA(expr, CoerceToDomain))
@@ -1685,14 +1877,34 @@ TdsVarcharTypmodWalk(Plan *plan, Node *expr, int depth)
 	}
 	if (expr == NULL)
 		return -1;
-	if (exprTypmod(expr) > 0)
-		return exprTypmod(expr);
+
+	/*
+	 * ISNULL(a, b) is a CoalesceExpr marked tsql_is_null. Babelfish types it
+	 * as a (exprTypmod gives the typmod of a), but does not truncate b, so
+	 * that typmod is not a bound of the value: handle it as ISNULL.
+	 */
+	if (IsA(expr, CoalesceExpr) && ((CoalesceExpr *) expr)->tsql_is_null)
+	{
+		CoalesceExpr *isnull = (CoalesceExpr *) expr;
+		int32		typmod;
+
+		if (list_length(isnull->args) != 2)
+			return -1;
+		typmod = TdsBoundTypmod(plan, (Node *) linitial(isnull->args), depth);
+		if (typmod > 0)
+			tds_len.truncating = true;
+		return typmod;
+	}
+
+	/* a constant is measured by TdsConstStringTypmod */
+	if (exprTypmod(expr) > 0 && !IsA(expr, Const))
+		return TdsCharTypmod(exprTypmod(expr));
 
 	switch (nodeTag(expr))
 	{
 		case T_Aggref:
 			{
-				/* MIN/MAX(string): SQL Server keeps the argument length */
+				/* MIN/MAX(string): T-SQL keeps the argument length */
 				Aggref	   *agg = (Aggref *) expr;
 				TargetEntry *ate;
 				char	   *aname;
@@ -1711,12 +1923,11 @@ TdsVarcharTypmodWalk(Plan *plan, Node *expr, int depth)
 				ate = (TargetEntry *) linitial(agg->args);
 				if (!TdsIsVarlenaString(exprType((Node *) ate->expr)))
 					return -1;
-				return TdsVarcharTypmodWalk(plan, (Node *) ate->expr,
-											depth + 1);
+				return TdsBoundTypmod(plan, (Node *) ate->expr, depth);
 			}
 		case T_NullIfExpr:
 			{
-				/* NULLIF(a, b) is typed as a */
+				/* NULLIF(a, b) is typed as a, and its value is a or NULL */
 				NullIfExpr *nullif = (NullIfExpr *) expr;
 
 				if (list_length(nullif->args) != 2)
@@ -1740,7 +1951,18 @@ TdsVarcharTypmodWalk(Plan *plan, Node *expr, int depth)
 		case T_FuncExpr:
 			if (TdsIsVarlenaString(((FuncExpr *) expr)->funcresulttype))
 				return TdsFuncStringTypmod(plan, (FuncExpr *) expr, depth);
-			return TdsGetGenericTypmod(expr);
+			if (TypeCategory(getBaseType(((FuncExpr *) expr)->funcresulttype)) ==
+				TYPCATEGORY_STRING)
+			{
+				/* char/nchar UDF: declared length, truncated as in T-SQL */
+				int32		typmod = TdsGetGenericTypmod(expr);
+
+				if (typmod <= VARHDRSZ)
+					return -1;
+				tds_len.truncating = true;
+				return TdsCharTypmod(typmod);
+			}
+			return -1;
 		case T_CoalesceExpr:
 			return TdsMaxArmTypmod(plan, ((CoalesceExpr *) expr)->args, depth);
 		case T_CaseExpr:
@@ -1768,27 +1990,6 @@ TdsVarcharTypmodWalk(Plan *plan, Node *expr, int depth)
 }
 
 /*
- * TdsGetUdfVarcharTypmod - declared length (as a typmod) of a varchar or
- * nvarchar result column whose typmod PostgreSQL did not keep, or -1 to keep
- * the MAX metadata. Only typmods that describe a positive length are
- * returned.
- */
-static int
-TdsGetUdfVarcharTypmod(PlannedStmt *plannedstmt, Node *expr)
-{
-	int32		typmod;
-
-	/*
-	 * Do not use pltsql_resolve_numeric_typmod_from_exp here: it is numeric
-	 * oriented and returns bogus lengths for string aggregates/UNION
-	 * branches.
-	 */
-	typmod = TdsVarcharTypmodWalk(plannedstmt ? plannedstmt->planTree : NULL,
-								  expr, 0);
-	return typmod > VARHDRSZ ? typmod : -1;
-}
-
-/*
  * TdsIsMultibyteCollation - true if varchar data in this collation is sent
  * in a client code page that can use more than one byte per character.
  * Derived lengths count characters, while varchar(n) is enforced in bytes of
@@ -1807,20 +2008,55 @@ TdsIsMultibyteCollation(Oid collation)
 
 /*
  * TdsDerivedStringTypmod - derived typmod for a varchar (cap 8000) or
- * nvarchar (cap 4000) result column, or -1. Only lengths between 1 and the
- * cap are accepted; anything else keeps the MAX metadata.
+ * nvarchar (cap 4000) result column whose typmod PostgreSQL did not keep, or
+ * -1 to keep the MAX metadata. Only lengths between 1 and the cap are
+ * accepted.
+ *
+ * When the length relies on T-SQL truncation, *clip_chars is set to the
+ * number of characters the value is clipped to on send (0 otherwise). It is
+ * counted in characters, as Babelfish counts the declared length, and the
+ * announced nvarchar length (2 UTF-16 units per character) always holds the
+ * clipped value: clipping never has to split, or drop, a character outside
+ * the BMP.
  */
 static int32
 TdsDerivedStringTypmod(PlannedStmt *plannedstmt, Node *expr, int32 cap,
-					   Oid collation, bool is_varchar)
+					   Oid collation, bool is_varchar, int32 *clip_chars)
 {
+	Plan	   *plan = plannedstmt ? plannedstmt->planTree : NULL;
 	int32		typmod;
+	int32		chars;
 
+	*clip_chars = 0;
 	if (is_varchar && TdsIsMultibyteCollation(collation))
 		return -1;
-	typmod = TdsGetUdfVarcharTypmod(plannedstmt, expr);
+
+	/*
+	 * Do not use pltsql_resolve_numeric_typmod_from_exp here: it is numeric
+	 * oriented and returns bogus lengths for string aggregates/UNION
+	 * branches.
+	 */
+	tds_len.utf16 = !is_varchar;
+	tds_len.truncating = false;
+	tds_len.bound_params = TdsRequestHasBoundParams();
+	typmod = TdsVarcharTypmodWalk(plan, expr, 0);
 	if (typmod <= VARHDRSZ || typmod - VARHDRSZ > cap)
 		return -1;
+	if (!tds_len.truncating)
+		return typmod;
+
+	/* clip length, in characters */
+	if (is_varchar)
+		chars = typmod;
+	else
+	{
+		tds_len.utf16 = false;
+		tds_len.truncating = false;
+		chars = TdsVarcharTypmodWalk(plan, expr, 0);
+		if (chars <= VARHDRSZ || !tds_len.truncating)
+			return -1;
+	}
+	*clip_chars = chars - VARHDRSZ;
 	return typmod;
 }
 
@@ -1923,6 +2159,7 @@ PrepareRowDescription(TupleDesc typeinfo, PlannedStmt *plannedstmt, List *target
 		uint32_t	tdsVersion = GetClientTDSVersion();
 		TargetEntry *tle = NULL;
 		coll_info_t cinfo = TdsLookupCollationTableCallback(InvalidOid);
+		bool		explicit_max;	/* declared varchar(max)/nvarchar(max) */
 
 		serverCollationOid = cinfo.oid;
 		if (unlikely(serverCollationOid == InvalidOid))
@@ -1931,7 +2168,8 @@ PrepareRowDescription(TupleDesc typeinfo, PlannedStmt *plannedstmt, List *target
 		/*
 		 * Get the IO function info from our type cache
 		 */
-		if (atttypmod == TSQLMaxTypmod)
+		explicit_max = (atttypmod == TSQLMaxTypmod);
+		if (explicit_max)
 			atttypmod = -1;
 		finfo = TdsLookupTypeFunctionsByOid(atttypid, &atttypmod);
 		/* atttypid = getBaseTypeAndTypmod(atttypid, &atttypmod); */
@@ -2053,20 +2291,22 @@ PrepareRowDescription(TupleDesc typeinfo, PlannedStmt *plannedstmt, List *target
 												att->attcollation, (atttypmod - 4) * 2);
 				break;
 			case TDS_SEND_VARCHAR:
-				if (atttypmod == -1 && tle != NULL)
+				if (atttypmod == -1 && tle != NULL && !explicit_max)
 				{
 					atttypmod = TdsDerivedStringTypmod(plannedstmt,
 													   (Node *) tle->expr,
 													   8000, att->attcollation,
-													   true);
-					col->clipToMaxSize = (atttypmod != -1);
+													   true,
+													   &col->clipToChars);
+					col->derivedMaxSize = (atttypmod != -1);
 				}
 
 				/* If this is one of the vector datatypes we should adjust the typmod. */
 				if (is_this_a_vector_datatype(col->pgTypeOid))
 				{
 					atttypmod = -1;
-					col->clipToMaxSize = false;
+					col->clipToChars = 0;
+					col->derivedMaxSize = false;
 				}
 
 				SetColMetadataForCharTypeHelper(col, TDS_TYPE_VARCHAR,
@@ -2074,13 +2314,14 @@ PrepareRowDescription(TupleDesc typeinfo, PlannedStmt *plannedstmt, List *target
 												atttypmod : (atttypmod - 4));
 				break;
 			case TDS_SEND_NVARCHAR:
-				if (atttypmod == -1 && tle != NULL)
+				if (atttypmod == -1 && tle != NULL && !explicit_max)
 				{
 					atttypmod = TdsDerivedStringTypmod(plannedstmt,
 													   (Node *) tle->expr,
 													   4000, att->attcollation,
-													   false);
-					col->clipToMaxSize = (atttypmod != -1);
+													   false,
+													   &col->clipToChars);
+					col->derivedMaxSize = (atttypmod != -1);
 				}
 
 				SetColMetadataForCharTypeHelper(col, TDS_TYPE_NVARCHAR,

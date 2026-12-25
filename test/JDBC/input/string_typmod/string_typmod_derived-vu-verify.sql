@@ -1,7 +1,7 @@
 USE string_typmod_derived_db
 GO
 
--- declared length of a scalar UDF: a longer value is clipped, as in SQL Server
+-- declared length of a scalar UDF: T-SQL truncates a longer value to it
 SELECT dbo.short_udf(v30) AS s5, dbo.nshort_udf(n15) AS n3 FROM dbo.t
 GO
 
@@ -19,6 +19,26 @@ EXEC sp_executesql N'SELECT dbo.short_udf(@s) AS s5, v10 + @s AS c FROM dbo.t', 
 GO
 
 WITH c AS (SELECT dbo.short_udf(v30) AS s FROM dbo.t) SELECT s FROM c
+GO
+
+-- inside another expression the UDF length does not bound the result
+SELECT '|' + dbo.short_udf(t.v30) + '|' AS wrapped FROM dbo.t AS t
+GO
+
+-- TRIM(chars FROM s): the length comes from s
+SELECT '|' + TRIM('0123456789' FROM t.v30) + '|' AS trimmed, TRIM('abc' FROM t.v10) AS trimmed2 FROM dbo.t AS t
+GO
+
+-- characters outside the BMP come back whole, never cut or empty
+SELECT SUBSTRING(e.n, 4, 1) AS s1, LEFT(e.n, 5) AS l5, '|' + LEFT(e.c, 50) + '|' AS lc, '|' + CONCAT(RTRIM(e.c), N'ab🙂') + '|' AS cc FROM dbo.e AS e
+GO
+
+-- built-in functions on columns (dbo.[left] shadows LEFT in this database)
+SELECT RIGHT(t.v30, 3) AS r, SUBSTRING(t.v30, 2, 4) AS s, t.v10 + t.v30 AS p, CONCAT(t.v10, NULL, t.v30) AS c, STUFF(t.v10, 2, 2, 'XYZ') AS st, REPLACE(t.v10, 'a', 'bb') AS rp, ISNULL(t.v10, t.v30) AS isn FROM dbo.t AS t
+GO
+
+-- explicit MAX
+SELECT CAST(t.v10 AS VARCHAR(MAX)) + t.v30 AS cm, CAST(t.n15 AS NVARCHAR(MAX)) AS nm FROM dbo.t AS t
 GO
 
 USE master

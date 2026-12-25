@@ -2762,7 +2762,7 @@ TdsSendTypeVarchar(FmgrInfo *finfo, Datum value, void *vMetaData)
 	{
 		if (unlikely(actualLen > maxLen))
 		{
-			if (!col->clipToMaxSize)
+			if (col->clipToChars == 0)
 				elog(ERROR, "Number of bytes for the field of varchar(n) exeeds max specified for the field.");
 			actualLen = pg_encoding_mbcliplen(col->encoding, destBuf,
 											  actualLen, maxLen);
@@ -2936,17 +2936,48 @@ TdsSendTypeNVarchar(FmgrInfo *finfo, Datum value, void *vMetaData)
 {
 
 	int			rc,
-				maxlen;
+				maxlen,
+				outlen;
 	char	   *out = OutputFunctionCall(finfo, value);
 	TdsColumnMetaData *col = (TdsColumnMetaData *) vMetaData;
 	StringInfoData buf;
 
+	/* T-SQL truncation of a derived length, in characters */
+	outlen = strlen(out);
+	if (col->clipToChars > 0)
+		outlen = pg_mbcharcliplen(out, outlen, col->clipToChars);
 	initStringInfo(&buf);
-	TdsUTF8toUTF16StringInfo(&buf, out, strlen(out));
+	TdsUTF8toUTF16StringInfo(&buf, out, outlen);
 	maxlen = col->metaEntry.type2.maxSize;
 
 	if (maxlen != 0xffff)
 	{
+
+		/*
+		 * A derived length (see TdsDerivedStringTypmod) that T-SQL enforces
+		 * by truncation was applied to the value, in characters, above. Any
+		 * other value longer than a derived length means the derived length
+		 * is wrong: report it as an error rather than dropping the
+		 * connection.
+		 */
+		if (col->derivedMaxSize && buf.len > maxlen)
+		{
+			if (col->clipToChars == 0)
+				ereport(ERROR,
+						(errcode(ERRCODE_STRING_DATA_RIGHT_TRUNCATION),
+						 errmsg("UTF16 output of nvarchar exceeds the derived column length %d",
+								maxlen / 2)));
+
+			/*
+			 * REPLACE: T-SQL truncates at 4000 UTF-16 units. Keep whole
+			 * units and do not split a surrogate pair; the derived length
+			 * is never below 2 units here, so a character is never lost.
+			 */
+			buf.len = maxlen & ~1;
+			if (buf.len >= 2 &&
+				(((unsigned char) buf.data[buf.len - 1]) & 0xFC) == 0xD8)
+				buf.len -= 2;
+		}
 
 		/*
 		 * This is a special case we are making for TDS clients. TSQL treats
@@ -2957,14 +2988,6 @@ TdsSendTypeNVarchar(FmgrInfo *finfo, Datum value, void *vMetaData)
 		 * we strip extra spaces here. The FATAL error will never happen if
 		 * the input rules are correct.
 		 */
-		if (col->clipToMaxSize && buf.len > maxlen)
-		{
-			/* keep whole UTF-16 units and do not split a surrogate pair */
-			buf.len = maxlen & ~1;
-			if (buf.len >= 2 &&
-				(((unsigned char) buf.data[buf.len - 1]) & 0xFC) == 0xD8)
-				buf.len -= 2;
-		}
 		while (buf.len > 0 && buf.len > col->metaEntry.type2.maxSize)
 		{
 			if (buf.data[buf.len - 2] != ' ' || buf.data[buf.len - 1] != '\0')

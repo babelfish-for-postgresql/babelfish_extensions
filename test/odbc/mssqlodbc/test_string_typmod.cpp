@@ -4,6 +4,7 @@
 #include <gtest/gtest.h>
 #include <sqlext.h>
 
+#include <cstring>
 #include <string>
 #include <tuple>
 #include <vector>
@@ -12,9 +13,13 @@ using std::string;
 using std::tuple;
 using std::vector;
 
-// Column metadata of string expressions must report the length SQL Server
-// would report, not VARCHAR(MAX). PostgreSQL drops the typmod of function
+// Column metadata of string expressions must report a bounded length, as
+// T-SQL does, not VARCHAR(MAX). PostgreSQL drops the typmod of function
 // results and most expressions, so the TDS layer derives it.
+//
+// Babelfish counts nvarchar(n) in characters, and a character outside the BMP
+// takes two UTF-16 units on the wire, so an nvarchar length derived from a
+// declared length n is reported as 2n. String literals are measured exactly.
 class MSSQL_String_Typmod : public testing::Test {
   void SetUp() override {
     if (!Drivers::DriverExists(ServerType::MSSQL)) {
@@ -23,12 +28,12 @@ class MSSQL_String_Typmod : public testing::Test {
     OdbcHandler odbcHandler(Drivers::GetDriver(ServerType::MSSQL));
     odbcHandler.ConnectAndExecQuery(
       "CREATE TABLE odbc_string_typmod_t (v10 VARCHAR(10), v20 VARCHAR(20), v30 VARCHAR(30), "
-      "n15 NVARCHAR(15), vmax VARCHAR(MAX), v4000 VARCHAR(4000), n2000 NVARCHAR(2000), "
+      "n15 NVARCHAR(15), vmax VARCHAR(MAX), v4000 VARCHAR(4000), n1000 NVARCHAR(1000), "
       "cjk VARCHAR(4) COLLATE chinese_prc_ci_as)");
     odbcHandler.CloseStmt();
     odbcHandler.ExecQuery(
       "INSERT INTO odbc_string_typmod_t VALUES ('a', 'b', 'c', N'd', 'e', REPLICATE('x', 4000), "
-      "REPLICATE(N'y', 2000), 'ab')");
+      "REPLICATE(N'y', 1000), 'ab')");
     odbcHandler.CloseStmt();
     odbcHandler.ExecQuery(
       "CREATE VIEW odbc_string_typmod_v AS SELECT LEFT(v30, 5) AS l5, v10 + v20 AS c30 FROM odbc_string_typmod_t");
@@ -47,6 +52,9 @@ class MSSQL_String_Typmod : public testing::Test {
     odbcHandler.CloseStmt();
     odbcHandler.ExecQuery(
       "CREATE FUNCTION odbc_string_typmod_nlong () RETURNS NVARCHAR(3) AS BEGIN RETURN N'abcdef' END");
+    odbcHandler.CloseStmt();
+    odbcHandler.ExecQuery(
+      "CREATE FUNCTION odbc_string_typmod_vmaxf (@p VARCHAR(10)) RETURNS VARCHAR(MAX) AS BEGIN RETURN @p END");
   }
 
   void TearDown() override {
@@ -70,6 +78,8 @@ class MSSQL_String_Typmod : public testing::Test {
     odbcHandler.CloseStmt();
     odbcHandler.ExecQuery("DROP FUNCTION IF EXISTS odbc_string_typmod_nlong");
     odbcHandler.CloseStmt();
+    odbcHandler.ExecQuery("DROP FUNCTION IF EXISTS odbc_string_typmod_vmaxf");
+    odbcHandler.CloseStmt();
     odbcHandler.ExecQuery("DROP TABLE IF EXISTS odbc_string_typmod_t");
   }
 };
@@ -92,9 +102,29 @@ static void CheckColumnSize(const string &query, SQLSMALLINT expected_type, SQLU
   ASSERT_TRUE(rcode == SQL_SUCCESS || rcode == SQL_NO_DATA) << odbcHandler.GetErrorMessage(SQL_HANDLE_STMT, rcode);
 }
 
+static void CheckValue(const string &query, SQLULEN expected_size, const string &expected_value) {
+  OdbcHandler odbcHandler(Drivers::GetDriver(ServerType::MSSQL));
+  SQLCHAR col_name[256];
+  SQLSMALLINT name_length, data_type, dec_digits, nullable;
+  SQLULEN col_size;
+  char value[256];
+  SQLLEN indicator;
+
+  ASSERT_NO_FATAL_FAILURE(odbcHandler.ConnectAndExecQuery(query));
+  RETCODE rcode = SQLDescribeCol(odbcHandler.GetStatementHandle(), 1, col_name, sizeof(col_name),
+                                 &name_length, &data_type, &col_size, &dec_digits, &nullable);
+  ASSERT_EQ(rcode, SQL_SUCCESS) << odbcHandler.GetErrorMessage(SQL_HANDLE_STMT, rcode);
+  EXPECT_EQ(col_size, expected_size) << query;
+  rcode = SQLFetch(odbcHandler.GetStatementHandle());
+  ASSERT_EQ(rcode, SQL_SUCCESS) << odbcHandler.GetErrorMessage(SQL_HANDLE_STMT, rcode);
+  rcode = SQLGetData(odbcHandler.GetStatementHandle(), 1, SQL_C_CHAR, value, sizeof(value), &indicator);
+  ASSERT_EQ(rcode, SQL_SUCCESS) << odbcHandler.GetErrorMessage(SQL_HANDLE_STMT, rcode);
+  EXPECT_EQ(string(value), expected_value) << query;
+}
+
 TEST_F(MSSQL_String_Typmod, ScalarUdfReturnsDeclaredLength) {
   CheckColumnSize("SELECT dbo.odbc_string_typmod_f(v30) FROM odbc_string_typmod_t", SQL_VARCHAR, 25);
-  CheckColumnSize("SELECT dbo.odbc_string_typmod_nf(n15) FROM odbc_string_typmod_t", SQL_WVARCHAR, 40);
+  CheckColumnSize("SELECT dbo.odbc_string_typmod_nf(n15) FROM odbc_string_typmod_t", SQL_WVARCHAR, 80);
 }
 
 TEST_F(MSSQL_String_Typmod, StringLiteral) {
@@ -127,13 +157,36 @@ TEST_F(MSSQL_String_Typmod, Concatenation) {
   CheckColumnSize("SELECT v10 + v20 FROM odbc_string_typmod_t", SQL_VARCHAR, 30);
   CheckColumnSize("SELECT v10 + '-' + v20 FROM odbc_string_typmod_t", SQL_VARCHAR, 31);
   CheckColumnSize("SELECT CONCAT(v10, v20) FROM odbc_string_typmod_t", SQL_VARCHAR, 30);
+  // NULL literals add no length
+  CheckColumnSize("SELECT CONCAT(NULL, v10) FROM odbc_string_typmod_t", SQL_VARCHAR, 10);
+  CheckColumnSize("SELECT CONCAT(v10, NULL, v20) FROM odbc_string_typmod_t", SQL_VARCHAR, 30);
+  // nvarchar: 2 units per declared character, literals exact
+  CheckColumnSize("SELECT n15 + N'ab' FROM odbc_string_typmod_t", SQL_WVARCHAR, 32);
 }
 
 TEST_F(MSSQL_String_Typmod, BoundedByInput) {
   CheckColumnSize("SELECT LEFT(v30, 5) FROM odbc_string_typmod_t", SQL_VARCHAR, 5);
   CheckColumnSize("SELECT SUBSTRING(v30, 2, 7) FROM odbc_string_typmod_t", SQL_VARCHAR, 7);
   CheckColumnSize("SELECT LTRIM(RTRIM(v20)) FROM odbc_string_typmod_t", SQL_VARCHAR, 20);
-  CheckColumnSize("SELECT UPPER(v10) FROM odbc_string_typmod_t", SQL_VARCHAR, 10);
+  CheckColumnSize("SELECT LEFT(n15, 5) FROM odbc_string_typmod_t", SQL_WVARCHAR, 10);
+  CheckColumnSize("SELECT LEFT(v30, NULL) FROM odbc_string_typmod_t", SQL_VARCHAR, 30);
+}
+
+// TRIM(chars FROM s) is rewritten to sys.trim(chars, s): the length comes
+// from s, the last argument, not from the characters to remove.
+TEST_F(MSSQL_String_Typmod, TrimFromUsesString) {
+  CheckColumnSize("SELECT TRIM(v20) FROM odbc_string_typmod_t", SQL_VARCHAR, 20);
+  CheckColumnSize("SELECT TRIM('ab' FROM v30) FROM odbc_string_typmod_t", SQL_VARCHAR, 30);
+  CheckValue("DECLARE @s VARCHAR(30) = 'xxMicrosoft JDBC Driver' "
+             "SELECT '|' + TRIM('0123456789.x' FROM @s) + '|'",
+             32, "|Microsoft JDBC Driver|");
+}
+
+// UPPER/LOWER can change the length of a value (full case mapping), so they
+// keep MAX and the whole value is returned.
+TEST_F(MSSQL_String_Typmod, UpperLowerStayMax) {
+  CheckColumnSize("SELECT UPPER(v10) FROM odbc_string_typmod_t", SQL_VARCHAR, 0);
+  CheckColumnSize("SELECT LOWER(n15) FROM odbc_string_typmod_t", SQL_WVARCHAR, 0);
 }
 
 TEST_F(MSSQL_String_Typmod, IsNullUsesFirstArgument) {
@@ -164,39 +217,39 @@ TEST_F(MSSQL_String_Typmod, UnknownStaysMax) {
   CheckColumnSize("SELECT ISNULL(vmax, v10) FROM odbc_string_typmod_t", SQL_VARCHAR, 0);
 }
 
-static void CheckValue(const string &query, SQLULEN expected_size, const string &expected_value) {
-  OdbcHandler odbcHandler(Drivers::GetDriver(ServerType::MSSQL));
-  SQLCHAR col_name[256];
-  SQLSMALLINT name_length, data_type, dec_digits, nullable;
-  SQLULEN col_size;
-  char value[256];
-  SQLLEN indicator;
-
-  ASSERT_NO_FATAL_FAILURE(odbcHandler.ConnectAndExecQuery(query));
-  RETCODE rcode = SQLDescribeCol(odbcHandler.GetStatementHandle(), 1, col_name, sizeof(col_name),
-                                 &name_length, &data_type, &col_size, &dec_digits, &nullable);
-  ASSERT_EQ(rcode, SQL_SUCCESS) << odbcHandler.GetErrorMessage(SQL_HANDLE_STMT, rcode);
-  EXPECT_EQ(col_size, expected_size) << query;
-  rcode = SQLFetch(odbcHandler.GetStatementHandle());
-  ASSERT_EQ(rcode, SQL_SUCCESS) << odbcHandler.GetErrorMessage(SQL_HANDLE_STMT, rcode);
-  rcode = SQLGetData(odbcHandler.GetStatementHandle(), 1, SQL_C_CHAR, value, sizeof(value), &indicator);
-  ASSERT_EQ(rcode, SQL_SUCCESS) << odbcHandler.GetErrorMessage(SQL_HANDLE_STMT, rcode);
-  EXPECT_EQ(string(value), expected_value) << query;
+// An explicit MAX cast as the column expression is kept, as in T-SQL, also
+// when the input has a declared length. Inside a larger expression the
+// planner merges it with the implicit casts around it, so the length of the
+// input is used there: the value always fits it. A cast of a literal is
+// folded into the literal and reported by its length, for the same reason.
+TEST_F(MSSQL_String_Typmod, ExplicitMaxStaysMax) {
+  CheckColumnSize("SELECT CAST(v10 AS VARCHAR(MAX)) FROM odbc_string_typmod_t", SQL_VARCHAR, 0);
+  CheckColumnSize("SELECT CAST(n15 AS NVARCHAR(MAX)) FROM odbc_string_typmod_t", SQL_WVARCHAR, 0);
+  CheckColumnSize("SELECT dbo.odbc_string_typmod_vmaxf(v10) FROM odbc_string_typmod_t", SQL_VARCHAR, 0);
 }
 
-// A value longer than the derived length is clipped to it, like SQL Server
-// does when converting to the declared type, instead of failing the row.
+// T-SQL truncates the value of a UDF to its declared type, so the column is
+// clipped to it, in characters.
 TEST_F(MSSQL_String_Typmod, LongerValueIsClipped) {
   CheckValue("SELECT dbo.odbc_string_typmod_long()", 5, "abcde");
-  CheckValue("SELECT dbo.odbc_string_typmod_nlong()", 3, "abc");
+  CheckValue("SELECT dbo.odbc_string_typmod_nlong()", 6, "abc");
+}
+
+// Inside another expression a truncated length cannot bound the result, so
+// MAX is kept and the whole value is returned, not clipped.
+TEST_F(MSSQL_String_Typmod, TruncatedLengthInsideExpressionStaysMax) {
+  CheckColumnSize("SELECT dbo.odbc_string_typmod_long() + 'x'", SQL_VARCHAR, 0);
+  CheckColumnSize("SELECT '|' + ISNULL(v10, v30) + '|' FROM odbc_string_typmod_t", SQL_VARCHAR, 0);
+  CheckColumnSize("SELECT LEFT(dbo.odbc_string_typmod_f(v30), 3) FROM odbc_string_typmod_t", SQL_VARCHAR, 0);
 }
 
 TEST_F(MSSQL_String_Typmod, OtherFunctions) {
   CheckColumnSize("SELECT NULLIF(v10, 'x') FROM odbc_string_typmod_t", SQL_VARCHAR, 10);
   CheckColumnSize("SELECT RIGHT(v30, 4) FROM odbc_string_typmod_t", SQL_VARCHAR, 4);
   CheckColumnSize("SELECT STUFF(v10, 1, 1, 'q') FROM odbc_string_typmod_t", SQL_VARCHAR, 8000);
+  CheckColumnSize("SELECT STUFF(v4000, 1, 1, v4000 + v4000) FROM odbc_string_typmod_t", SQL_VARCHAR, 0);
   CheckColumnSize("SELECT SCHEMA_NAME()", SQL_VARCHAR, 128);
-  CheckColumnSize("SELECT DB_NAME()", SQL_WVARCHAR, 128);
+  CheckColumnSize("SELECT DB_NAME()", SQL_WVARCHAR, 256);
 }
 
 // Exactly at the cap the length is reported; one more character gives MAX.
@@ -205,8 +258,8 @@ TEST_F(MSSQL_String_Typmod, CapBoundary) {
   CheckColumnSize("SELECT v4000 + v4000 + 'a' FROM odbc_string_typmod_t", SQL_VARCHAR, 0);
   CheckColumnSize("SELECT CONCAT(v4000, v4000) FROM odbc_string_typmod_t", SQL_VARCHAR, 8000);
   CheckColumnSize("SELECT CONCAT(v4000, v4000, 'a') FROM odbc_string_typmod_t", SQL_VARCHAR, 0);
-  CheckColumnSize("SELECT n2000 + n2000 FROM odbc_string_typmod_t", SQL_WVARCHAR, 4000);
-  CheckColumnSize("SELECT n2000 + n2000 + N'a' FROM odbc_string_typmod_t", SQL_WVARCHAR, 0);
+  CheckColumnSize("SELECT n1000 + n1000 FROM odbc_string_typmod_t", SQL_WVARCHAR, 4000);
+  CheckColumnSize("SELECT n1000 + n1000 + N'a' FROM odbc_string_typmod_t", SQL_WVARCHAR, 0);
 }
 
 TEST_F(MSSQL_String_Typmod, QueryShapes) {
@@ -246,11 +299,6 @@ TEST_F(MSSQL_String_Typmod, MultiByteCollationStaysMax) {
   CheckColumnSize("SELECT cjk + cjk FROM odbc_string_typmod_t", SQL_VARCHAR, 0);
 }
 
-// After constant folding CAST('x' AS VARCHAR(MAX)) cannot be told apart from
-// the literal 'x', so it reports length 1 where SQL Server reports MAX.
-TEST_F(MSSQL_String_Typmod, FoldedCastToMaxReportsLiteralLength) {
-  CheckColumnSize("SELECT CAST('x' AS VARCHAR(MAX))", SQL_VARCHAR, 1);
-}
 
 // Length of a long value returned by the first column.
 static void CheckLongValueLength(const string &query, SQLULEN expected_size, SQLLEN expected_length) {
@@ -289,4 +337,124 @@ TEST_F(MSSQL_String_Typmod, UdfNamedLikeBuiltinIsNotClipped) {
 
   CheckLongValueLength("SELECT dbo.replace(v10) FROM odbc_string_typmod_t", 0, 9000);
   CheckLongValueLength("SELECT dbo.format(v10) FROM odbc_string_typmod_t", 0, 5000);
+}
+
+// UTF-16 helpers: queries with characters outside the BMP are sent with
+// SQLExecDirectW so the driver does not convert them, and values are read
+// back as SQL_C_WCHAR.
+static void ExecW(OdbcHandler &odbcHandler, const std::u16string &query) {
+  RETCODE rcode = SQLExecDirectW(odbcHandler.GetStatementHandle(), (SQLWCHAR *) query.c_str(), SQL_NTS);
+  ASSERT_EQ(rcode, SQL_SUCCESS) << odbcHandler.GetErrorMessage(SQL_HANDLE_STMT, rcode);
+}
+
+static void CheckValueW(const std::u16string &query, SQLULEN expected_size, const std::u16string &expected_value) {
+  OdbcHandler odbcHandler(Drivers::GetDriver(ServerType::MSSQL));
+  SQLCHAR col_name[256];
+  SQLSMALLINT name_length, data_type, dec_digits, nullable;
+  SQLULEN col_size;
+  static char16_t value[8192];
+  SQLLEN indicator;
+
+  ASSERT_NO_FATAL_FAILURE(odbcHandler.Connect(true));
+  ASSERT_NO_FATAL_FAILURE(ExecW(odbcHandler, query));
+  RETCODE rcode = SQLDescribeCol(odbcHandler.GetStatementHandle(), 1, col_name, sizeof(col_name),
+                                 &name_length, &data_type, &col_size, &dec_digits, &nullable);
+  ASSERT_EQ(rcode, SQL_SUCCESS) << odbcHandler.GetErrorMessage(SQL_HANDLE_STMT, rcode);
+  EXPECT_EQ(data_type, SQL_WVARCHAR);
+  EXPECT_EQ(col_size, expected_size);
+  rcode = SQLFetch(odbcHandler.GetStatementHandle());
+  ASSERT_EQ(rcode, SQL_SUCCESS) << odbcHandler.GetErrorMessage(SQL_HANDLE_STMT, rcode);
+  rcode = SQLGetData(odbcHandler.GetStatementHandle(), 1, SQL_C_WCHAR, value, sizeof(value), &indicator);
+  ASSERT_EQ(rcode, SQL_SUCCESS) << odbcHandler.GetErrorMessage(SQL_HANDLE_STMT, rcode);
+  EXPECT_TRUE(std::u16string(value) == expected_value)
+    << "value of " << std::u16string(value).size() << " UTF-16 units, expected " << expected_value.size();
+}
+
+// LEFT/SUBSTRING count characters. A character outside the BMP must come back
+// whole: it must not be cut, or dropped so that an empty string is returned.
+TEST_F(MSSQL_String_Typmod, CharactersOutsideBmpAreNotCut) {
+  CheckValueW(u"DECLARE @s NVARCHAR(25) = N'abc\U0001F642d' SELECT SUBSTRING(@s, 4, 1)", 2, u"\U0001F642");
+  CheckValueW(u"DECLARE @s NVARCHAR(25) = N'abc\U0001F642d' SELECT LEFT(@s, 5)", 10, u"abc\U0001F642d");
+  CheckValueW(u"DECLARE @s NVARCHAR(25) = N'abc\U0001F642d' SELECT '|' + LEFT(@s, 5) + '|'", 12,
+              u"|abc\U0001F642d|");
+  CheckValueW(u"DECLARE @s NCHAR(25) = N'abc\U0001F642defghi\U0001F642\U0001F642' SELECT '|' + LEFT(@s, 50) + '|'",
+              52, u"|abc\U0001F642defghi\U0001F642\U0001F642             |");
+  CheckValueW(u"DECLARE @s NCHAR(50) = N'  abc\U0001F642defghi\U0001F642\U0001F642    ' "
+              u"SELECT '|' + CONCAT(RTRIM(@s), N'ab\U0001F642', N'x\U0001F642y') + '|'",
+              114, u"|  abc\U0001F642defghi\U0001F642\U0001F642ab\U0001F642x\U0001F642y|");
+}
+
+// REPLACE: T-SQL truncates the result at 4000 UTF-16 units. The value is
+// clipped there without splitting a character outside the BMP.
+TEST_F(MSSQL_String_Typmod, ReplaceClipKeepsCharactersOutsideBmp) {
+  std::u16string expected;
+  for (int i = 0; i < 2000; i++)
+    expected += u"\U0001F642";
+  CheckValueW(u"SELECT REPLACE(n1000, N'y', N'\U0001F642\U0001F642\U0001F642') FROM odbc_string_typmod_t",
+              4000, expected);
+  // an odd number of units left: the last character is dropped whole
+  CheckValueW(u"SELECT REPLACE(N'a' + n1000, N'y', N'\U0001F642\U0001F642\U0001F642') FROM odbc_string_typmod_t",
+              4000, u"a" + expected.substr(0, 3998));
+}
+
+// With a bound RPC parameter (sp_executesql from the driver) the value is
+// folded into the plan. The announced size must not follow the value: it is
+// the same for a short and a long value and after the plan becomes generic.
+TEST_F(MSSQL_String_Typmod, BoundParameterSizeIsStable) {
+  OdbcHandler odbcHandler(Drivers::GetDriver(ServerType::MSSQL));
+  SQLCHAR col_name[256];
+  SQLSMALLINT name_length, data_type, dec_digits, nullable;
+  SQLULEN col_size, first_size = 0;
+  char param[64];
+  SQLLEN param_len = SQL_NTS;
+  const char *values[] = {"abc", "abcdefghijklmnopqrst", "a", "abcdefghij", "ab", "abcdefghijklmnopqrstuvwxyz",
+                          "abcd", "abcdefghijklmnopqrstuvwxy"};
+
+  ASSERT_NO_FATAL_FAILURE(odbcHandler.Connect(true));
+  RETCODE rcode = SQLPrepare(odbcHandler.GetStatementHandle(), (SQLCHAR *) "SELECT ?, ? + 'x'", SQL_NTS);
+  ASSERT_EQ(rcode, SQL_SUCCESS) << odbcHandler.GetErrorMessage(SQL_HANDLE_STMT, rcode);
+  for (int p = 1; p <= 2; p++) {
+    rcode = SQLBindParameter(odbcHandler.GetStatementHandle(), p, SQL_PARAM_INPUT, SQL_C_CHAR, SQL_VARCHAR, 30, 0,
+                             param, sizeof(param), &param_len);
+    ASSERT_TRUE(SQL_SUCCEEDED(rcode)) << odbcHandler.GetErrorMessage(SQL_HANDLE_STMT, rcode);
+  }
+  for (size_t i = 0; i < sizeof(values) / sizeof(values[0]); i++) {
+    char value[64];
+    SQLLEN indicator;
+
+    strcpy(param, values[i]);
+    rcode = SQLExecute(odbcHandler.GetStatementHandle());
+    ASSERT_EQ(rcode, SQL_SUCCESS) << odbcHandler.GetErrorMessage(SQL_HANDLE_STMT, rcode);
+    for (SQLUSMALLINT c = 1; c <= 2; c++) {
+      rcode = SQLDescribeCol(odbcHandler.GetStatementHandle(), c, col_name, sizeof(col_name),
+                             &name_length, &data_type, &col_size, &dec_digits, &nullable);
+      ASSERT_EQ(rcode, SQL_SUCCESS) << odbcHandler.GetErrorMessage(SQL_HANDLE_STMT, rcode);
+      if (i == 0 && c == 1)
+        first_size = col_size;
+      if (c == 1)
+        EXPECT_EQ(col_size, first_size) << "execution " << i << " value " << values[i];
+      EXPECT_TRUE(col_size == 0 || col_size >= strlen(values[i]) + c - 1) << "execution " << i;
+    }
+    rcode = SQLFetch(odbcHandler.GetStatementHandle());
+    ASSERT_EQ(rcode, SQL_SUCCESS) << odbcHandler.GetErrorMessage(SQL_HANDLE_STMT, rcode);
+    rcode = SQLGetData(odbcHandler.GetStatementHandle(), 1, SQL_C_CHAR, value, sizeof(value), &indicator);
+    ASSERT_EQ(rcode, SQL_SUCCESS) << odbcHandler.GetErrorMessage(SQL_HANDLE_STMT, rcode);
+    EXPECT_EQ(string(value), string(values[i]));
+    SQLCloseCursor(odbcHandler.GetStatementHandle());
+  }
+}
+
+// T-SQL sp_executesql with a typed parameter: the length must not follow the
+// value. The declared length does not reach the TDS layer, so MAX is kept.
+TEST_F(MSSQL_String_Typmod, SpExecuteSqlTypedParameter) {
+  CheckColumnSize("EXEC sp_executesql N'SELECT @s', N'@s VARCHAR(30)', 'abc'", SQL_VARCHAR, 0);
+  CheckColumnSize("EXEC sp_executesql N'SELECT @s', N'@s VARCHAR(30)', 'abcdefghijklmnop'", SQL_VARCHAR, 0);
+}
+
+// Temporary tables and table variables keep the declared lengths.
+TEST_F(MSSQL_String_Typmod, TempTableAndTableVariable) {
+  CheckColumnSize("SET NOCOUNT ON; CREATE TABLE #odbc_typmod_tt (a VARCHAR(7)); INSERT INTO #odbc_typmod_tt VALUES ('x'); "
+                  "SELECT a + 'x' FROM #odbc_typmod_tt", SQL_VARCHAR, 8);
+  CheckColumnSize("SET NOCOUNT ON; DECLARE @t TABLE (a VARCHAR(7)); INSERT INTO @t VALUES ('x'); SELECT LEFT(a, 3) FROM @t",
+                  SQL_VARCHAR, 3);
 }
