@@ -487,6 +487,7 @@ BABEL-5467
 test_conv_float_to_varchar_char_before_17_4
 BABEL_OBJECT_RESOLUTION_IN_ROUTINES
 round_return_type_test-before-16_9-or-17_5
+abs_return_type_test-before-16_17-or-17_13-or-18_8
 test_conv_int_to_varbinary_binary_before_16_6_or_15_10
 MONEY_OBJECT-before-16_4
 babel_numeric_fixeddecimal_oper

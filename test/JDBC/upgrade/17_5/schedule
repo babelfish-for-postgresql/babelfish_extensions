@@ -626,6 +626,7 @@ test_constraint_like-17-5-or-16-9
 unpivot
 forjson-escape
 round_return_type_test-before-16_11-or-17_7
+abs_return_type_test-before-16_17-or-17_13-or-18_8
 alter-view
 test_conv_int_to_varbinary_binary
 test_like_index
