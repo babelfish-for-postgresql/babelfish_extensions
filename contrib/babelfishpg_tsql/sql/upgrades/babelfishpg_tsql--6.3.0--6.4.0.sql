@@ -719,12 +719,6 @@ LANGUAGE C VOLATILE PARALLEL RESTRICTED;
 CREATE OR REPLACE FUNCTION sys.rand() RETURNS FLOAT
 AS 'drandom' LANGUAGE INTERNAL STABLE STRICT PARALLEL RESTRICTED;
 
--- PIVOT whose source query refers to T-SQL variables or parameters ($1..$n)
-CREATE OR REPLACE FUNCTION sys.bbf_pivot(IN src_sql TEXT, IN cat_sql TEXT, IN agg_func TEXT, VARIADIC params "any")
-RETURNS setof record
-AS 'babelfishpg_tsql', 'bbf_pivot'
-LANGUAGE C STABLE;
-
 CREATE OR REPLACE FUNCTION sys.is_current_db_namespace_support(internal) RETURNS internal
 AS 'babelfishpg_tsql', 'is_current_db_namespace_support'
 LANGUAGE C STRICT;
