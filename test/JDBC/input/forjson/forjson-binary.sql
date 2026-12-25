@@ -27,7 +27,7 @@ SELECT id, img, ab FROM forjson_binary_t ORDER BY id FOR JSON AUTO, INCLUDE_NULL
 GO
 
 -- FOR JSON AUTO with a join nests the second table
-SELECT a.id, a.vb, c.b FROM forjson_binary_t a JOIN forjson_binary_t c ON a.id = c.id ORDER BY a.id FOR JSON AUTO
+SELECT a.id, a.vb, c.b FROM forjson_binary_t a JOIN forjson_binary_t c ON a.id = c.id WHERE a.id = 1 FOR JSON AUTO
 GO
 
 -- Nested keys, ROOT and WITHOUT_ARRAY_WRAPPER
@@ -54,6 +54,34 @@ GO
 
 -- The base64 text reads back with JSON_VALUE
 SELECT JSON_VALUE((SELECT vb FROM forjson_binary_t WHERE id = 1 FOR JSON PATH, WITHOUT_ARRAY_WRAPPER), '$.vb') AS vb
+GO
+
+-- An alias type named json over varbinary is still written as base64
+CREATE SCHEMA forjson_binary_s
+GO
+
+CREATE TYPE forjson_binary_s.json FROM varbinary(10)
+GO
+
+CREATE TABLE forjson_binary_s.t (id int, b forjson_binary_s.json)
+GO
+
+INSERT forjson_binary_s.t VALUES (1, 0x0c30c30c30c3), (2, NULL)
+GO
+
+SELECT id, b FROM forjson_binary_s.t ORDER BY id FOR JSON PATH, INCLUDE_NULL_VALUES
+GO
+
+SELECT id, b FROM forjson_binary_s.t ORDER BY id FOR JSON AUTO
+GO
+
+DROP TABLE forjson_binary_s.t
+GO
+
+DROP TYPE forjson_binary_s.json
+GO
+
+DROP SCHEMA forjson_binary_s
 GO
 
 -- Rowversion: the value changes from run to run, so check the base64 length

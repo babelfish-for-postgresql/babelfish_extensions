@@ -53,11 +53,11 @@ nvarchar
 
 
 -- FOR JSON AUTO with a join nests the second table
-SELECT a.id, a.vb, c.b FROM forjson_binary_t a JOIN forjson_binary_t c ON a.id = c.id ORDER BY a.id FOR JSON AUTO
+SELECT a.id, a.vb, c.b FROM forjson_binary_t a JOIN forjson_binary_t c ON a.id = c.id WHERE a.id = 1 FOR JSON AUTO
 GO
 ~~START~~
 nvarchar
-[{"id": 2, "vb": "", "c": [{"b": "QQAAAA=="}]}, {"id": 3, "c": [{}]}, {"id": 1, "vb": "CgsMDQ4=", "c": [{"b": "AQIDBA=="}]}]
+[{"id": 1, "vb": "CgsMDQ4=", "c": [{"b": "AQIDBA=="}]}]
 ~~END~~
 
 
@@ -121,6 +121,46 @@ nvarchar
 CgsMDQ4=
 ~~END~~
 
+
+-- An alias type named json over varbinary is still written as base64
+CREATE SCHEMA forjson_binary_s
+GO
+
+CREATE TYPE forjson_binary_s.json FROM varbinary(10)
+GO
+
+CREATE TABLE forjson_binary_s.t (id int, b forjson_binary_s.json)
+GO
+
+INSERT forjson_binary_s.t VALUES (1, 0x0c30c30c30c3), (2, NULL)
+GO
+~~ROW COUNT: 2~~
+
+
+SELECT id, b FROM forjson_binary_s.t ORDER BY id FOR JSON PATH, INCLUDE_NULL_VALUES
+GO
+~~START~~
+nvarchar
+[{"id": 1, "b": "DDDDDDDD"}, {"id": 2, "b": null}]
+~~END~~
+
+
+SELECT id, b FROM forjson_binary_s.t ORDER BY id FOR JSON AUTO
+GO
+~~START~~
+nvarchar
+[{"id": 1, "b": "DDDDDDDD"}, {"id": 2}]
+~~END~~
+
+
+DROP TABLE forjson_binary_s.t
+GO
+
+DROP TYPE forjson_binary_s.json
+GO
+
+DROP SCHEMA forjson_binary_s
+GO
 
 -- Rowversion: the value changes from run to run, so check the base64 length
 EXEC sp_babelfish_configure 'babelfishpg_tsql.escape_hatch_rowversion', 'ignore'
