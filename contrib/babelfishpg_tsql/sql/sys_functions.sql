@@ -5332,6 +5332,18 @@ CREATE OR REPLACE FUNCTION sys.antlr_parse_cache_stats(
 AS 'babelfishpg_tsql', 'antlr_parse_cache_stats'
 LANGUAGE C VOLATILE PARALLEL RESTRICTED;
 
+-- Session settings that change the ANTLR parse, to find why a parse cache lookup misses.
+-- With a routine OID, also the values stored with its cached parse tree.
+CREATE OR REPLACE FUNCTION sys.antlr_parse_cache_settings(
+    IN routine_oid OID DEFAULT NULL,
+    OUT setting_name TEXT,
+    OUT session_value TEXT,
+    OUT cached_value TEXT,
+    OUT is_match BOOLEAN
+) RETURNS SETOF RECORD
+AS 'babelfishpg_tsql', 'antlr_parse_cache_settings'
+LANGUAGE C VOLATILE PARALLEL RESTRICTED;
+
 -- Global batch query antlr parse cache statistics
 CREATE OR REPLACE FUNCTION sys.antlr_batch_parse_cache_stats(
     OUT cache_hits BIGINT,

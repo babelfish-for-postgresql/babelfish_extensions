@@ -1,0 +1,138 @@
+-- tsql
+-- Error 8672 (MERGE matched a target row more than once) ends the batch and rolls back
+-- the transaction, as in T-SQL.
+-- MERGE needs babelfishpg_tsql.enable_tsql_merge, a superuser-only setting. It is turned
+-- on only for a login of this test, which owns its own database, so tests that run at the
+-- same time are not affected.
+CREATE DATABASE t8672_1_db
+go
+CREATE LOGIN t8672_1_login WITH PASSWORD = '12345678', DEFAULT_DATABASE = t8672_1_db
+go
+USE t8672_1_db
+go
+CREATE USER t8672_1_user FOR LOGIN t8672_1_login
+go
+ALTER ROLE db_owner ADD MEMBER t8672_1_user
+go
+USE master
+go
+
+-- psql
+ALTER ROLE t8672_1_login SET babelfishpg_tsql.enable_tsql_merge = on;
+go
+
+-- tsql user=t8672_1_login password=12345678 database=t8672_1_db
+CREATE TABLE t8672_1_t (id INT PRIMARY KEY, qty INT CHECK (qty >= 0), note VARCHAR(10))
+go
+CREATE TABLE t8672_1_log (step VARCHAR(40), err INT, xact_state INT, trancount INT)
+go
+INSERT INTO t8672_1_t VALUES (1, 10, 'a'), (2, 20, 'b')
+go
+
+-- 1. Msg 8672 inside a transaction rolls back the transaction, so a later COMMIT does not save the earlier UPDATE
+BEGIN TRAN
+UPDATE t8672_1_t SET note = 'before' WHERE id = 2
+go
+MERGE INTO t8672_1_t AS t USING (SELECT 1 AS id, 5 AS qty UNION ALL SELECT 1, 6) AS s ON t.id = s.id
+WHEN MATCHED THEN UPDATE SET qty = s.qty;
+go
+SELECT @@TRANCOUNT AS trancount
+go
+IF @@TRANCOUNT > 0 COMMIT
+go
+SELECT id, qty, note FROM t8672_1_t ORDER BY id
+go
+
+-- 2. Msg 8672 ends the batch: the statement after the MERGE does not run
+MERGE INTO t8672_1_t AS t USING (SELECT 1 AS id, 5 AS qty UNION ALL SELECT 1, 6) AS s ON t.id = s.id
+WHEN MATCHED THEN UPDATE SET qty = s.qty;
+INSERT INTO t8672_1_log VALUES ('2 after 8672', NULL, NULL, NULL)
+go
+SELECT COUNT(*) AS log_rows FROM t8672_1_log
+go
+
+-- 3. Msg 8672 in TRY/CATCH inside a transaction: XACT_STATE() is -1
+DECLARE @e INT, @x INT, @tc INT
+BEGIN TRAN
+BEGIN TRY
+    MERGE INTO t8672_1_t AS t USING (SELECT 1 AS id, 5 AS qty UNION ALL SELECT 1, 6) AS s ON t.id = s.id
+    WHEN MATCHED THEN UPDATE SET qty = s.qty;
+END TRY
+BEGIN CATCH
+    SELECT @e = ERROR_NUMBER(), @x = XACT_STATE()
+END CATCH
+IF @@TRANCOUNT > 0 ROLLBACK
+SET @tc = @@TRANCOUNT
+INSERT INTO t8672_1_log VALUES ('3 8672 in try/catch', @e, @x, @tc)
+go
+SELECT step, err, xact_state, trancount FROM t8672_1_log
+go
+
+-- 4. control: a divide-by-zero from MERGE in the same position keeps the transaction
+BEGIN TRAN
+UPDATE t8672_1_t SET note = 'before' WHERE id = 2
+go
+MERGE INTO t8672_1_t AS t USING (SELECT 1 AS id, 0 AS d) AS s ON t.id = s.id
+WHEN MATCHED THEN UPDATE SET qty = 1 / s.d;
+go
+SELECT @@TRANCOUNT AS trancount
+go
+IF @@TRANCOUNT > 0 ROLLBACK
+go
+
+-- 5. Msg 8672 from MERGE inside a procedure rolls back the caller's transaction
+CREATE PROCEDURE t8672_1_p8672 AS
+    MERGE INTO t8672_1_t AS t USING (SELECT 1 AS id, 5 AS qty UNION ALL SELECT 1, 6) AS s ON t.id = s.id
+    WHEN MATCHED THEN UPDATE SET qty = s.qty;
+go
+BEGIN TRAN
+INSERT INTO t8672_1_t VALUES (5, 50, 'e')
+go
+EXEC t8672_1_p8672
+go
+SELECT @@TRANCOUNT AS trancount, (SELECT COUNT(*) FROM t8672_1_t WHERE id = 5) AS row5
+go
+IF @@TRANCOUNT > 0 ROLLBACK
+go
+DROP PROCEDURE t8672_1_p8672
+go
+
+-- 6. MATCHED DELETE only, a target row matched by two source rows. Known difference, tracked separately:
+--     T-SQL deletes the row without an error; Babelfish raises 8672, which rolls back the transaction
+BEGIN TRAN
+INSERT INTO t8672_1_t VALUES (5, 50, 'e')
+go
+MERGE INTO t8672_1_t AS t USING (SELECT 2 AS id UNION ALL SELECT 2) AS s ON t.id = s.id
+WHEN MATCHED THEN DELETE;
+go
+SELECT @@TRANCOUNT AS trancount, (SELECT COUNT(*) FROM t8672_1_t WHERE id = 5) AS row5
+go
+IF @@TRANCOUNT > 0 ROLLBACK
+go
+
+-- 7. MATCHED UPDATE and MATCHED DELETE on the same target row: 8672 rolls back the transaction, as in T-SQL
+BEGIN TRAN
+INSERT INTO t8672_1_t VALUES (5, 50, 'e')
+go
+MERGE INTO t8672_1_t AS t USING (SELECT 2 AS id, 'u' AS k UNION ALL SELECT 2, 'd') AS s ON t.id = s.id
+WHEN MATCHED AND s.k = 'u' THEN UPDATE SET qty = 99
+WHEN MATCHED THEN DELETE;
+go
+SELECT @@TRANCOUNT AS trancount, (SELECT COUNT(*) FROM t8672_1_t WHERE id = 5) AS row5
+go
+IF @@TRANCOUNT > 0 ROLLBACK
+go
+
+-- cleanup
+DROP TABLE t8672_1_log
+go
+DROP TABLE t8672_1_t
+go
+
+-- terminate-tsql-conn user=t8672_1_login password=12345678 database=t8672_1_db
+
+-- tsql
+DROP DATABASE t8672_1_db
+go
+DROP LOGIN t8672_1_login
+go

@@ -1,0 +1,237 @@
+-- tsql
+-- Error 547 (CHECK / FOREIGN KEY) raised by T-SQL MERGE ends only the MERGE statement,
+-- as for INSERT, UPDATE and DELETE (see 547_1 and 547_2).
+-- MERGE needs babelfishpg_tsql.enable_tsql_merge, a superuser-only setting. It is turned
+-- on only for a login of this test, which owns its own database, so tests that run at the
+-- same time are not affected.
+CREATE DATABASE t547_3_db
+go
+CREATE LOGIN t547_3_login WITH PASSWORD = '12345678', DEFAULT_DATABASE = t547_3_db
+go
+USE t547_3_db
+go
+CREATE USER t547_3_user FOR LOGIN t547_3_login
+go
+ALTER ROLE db_owner ADD MEMBER t547_3_user
+go
+USE master
+go
+
+-- psql
+ALTER ROLE t547_3_login SET babelfishpg_tsql.enable_tsql_merge = on;
+go
+
+-- tsql user=t547_3_login password=12345678 database=t547_3_db
+CREATE TABLE t547_3_t (id INT PRIMARY KEY, qty INT CHECK (qty >= 0), note VARCHAR(10))
+go
+CREATE TABLE t547_3_child (id INT PRIMARY KEY, parent INT REFERENCES t547_3_t (id))
+go
+CREATE TABLE t547_3_log (step VARCHAR(40), err INT, xact_state INT, trancount INT)
+go
+INSERT INTO t547_3_t VALUES (1, 10, 'a'), (2, 20, 'b')
+go
+INSERT INTO t547_3_child VALUES (1, 1)
+go
+
+-- 1. CHECK error from MERGE UPDATE inside a transaction: only the MERGE fails, the transaction and the earlier INSERT stay
+BEGIN TRAN
+INSERT INTO t547_3_t VALUES (5, 50, 'e')
+go
+MERGE INTO t547_3_t AS t USING (SELECT 1 AS id, -1 AS qty) AS s ON t.id = s.id
+WHEN MATCHED THEN UPDATE SET qty = s.qty;
+go
+SELECT @@TRANCOUNT AS trancount, (SELECT COUNT(*) FROM t547_3_t WHERE id = 5) AS row5
+go
+IF @@TRANCOUNT > 0 ROLLBACK
+go
+
+-- 2. FOREIGN KEY error from MERGE INSERT inside a transaction
+BEGIN TRAN
+INSERT INTO t547_3_t VALUES (5, 50, 'e')
+go
+MERGE INTO t547_3_child AS t USING (SELECT 2 AS id, 999 AS parent) AS s ON t.id = s.id
+WHEN NOT MATCHED THEN INSERT (id, parent) VALUES (s.id, s.parent);
+go
+SELECT @@TRANCOUNT AS trancount, (SELECT COUNT(*) FROM t547_3_t WHERE id = 5) AS row5
+go
+IF @@TRANCOUNT > 0 ROLLBACK
+go
+
+-- 3. FOREIGN KEY error from MERGE DELETE on the parent table inside a transaction
+BEGIN TRAN
+INSERT INTO t547_3_t VALUES (5, 50, 'e')
+go
+MERGE INTO t547_3_t AS t USING (SELECT 1 AS id) AS s ON t.id = s.id
+WHEN MATCHED THEN DELETE;
+go
+SELECT @@TRANCOUNT AS trancount, (SELECT COUNT(*) FROM t547_3_t WHERE id = 5) AS row5
+go
+IF @@TRANCOUNT > 0 ROLLBACK
+go
+
+-- 4. control: the same CHECK error from a plain UPDATE
+BEGIN TRAN
+INSERT INTO t547_3_t VALUES (5, 50, 'e')
+go
+UPDATE t547_3_t SET qty = -1 WHERE id = 1
+go
+SELECT @@TRANCOUNT AS trancount, (SELECT COUNT(*) FROM t547_3_t WHERE id = 5) AS row5
+go
+IF @@TRANCOUNT > 0 ROLLBACK
+go
+
+-- 5. control: a UNIQUE error from MERGE INSERT keeps the transaction
+BEGIN TRAN
+INSERT INTO t547_3_t VALUES (5, 50, 'e')
+go
+MERGE INTO t547_3_t AS t USING (SELECT 6 AS id) AS s ON t.id = s.id
+WHEN NOT MATCHED THEN INSERT (id, qty, note) VALUES (1, 1, 'dup');
+go
+SELECT @@TRANCOUNT AS trancount, (SELECT COUNT(*) FROM t547_3_t WHERE id = 5) AS row5
+go
+IF @@TRANCOUNT > 0 ROLLBACK
+go
+
+-- 6. CHECK error from MERGE in TRY/CATCH: XACT_STATE() is 1, so the CATCH path can commit the earlier INSERT
+DECLARE @e INT, @x INT, @tc INT
+BEGIN TRAN
+INSERT INTO t547_3_t VALUES (5, 50, 'e')
+BEGIN TRY
+    MERGE INTO t547_3_t AS t USING (SELECT 1 AS id, -1 AS qty) AS s ON t.id = s.id
+    WHEN MATCHED THEN UPDATE SET qty = s.qty;
+END TRY
+BEGIN CATCH
+    SELECT @e = ERROR_NUMBER(), @x = XACT_STATE()
+END CATCH
+IF XACT_STATE() = 1 COMMIT ELSE IF XACT_STATE() = -1 ROLLBACK
+SET @tc = @@TRANCOUNT
+INSERT INTO t547_3_log VALUES ('6 check in try/catch', @e, @x, @tc)
+go
+SELECT step, err, xact_state, trancount, (SELECT COUNT(*) FROM t547_3_t WHERE id = 5) AS row5_saved
+FROM t547_3_log
+go
+DELETE FROM t547_3_t WHERE id = 5
+DELETE FROM t547_3_log
+go
+
+-- 7. MERGE inside a procedure: the same CHECK error keeps the caller's transaction
+CREATE PROCEDURE t547_3_p AS
+    MERGE INTO t547_3_t AS t USING (SELECT 1 AS id, -1 AS qty) AS s ON t.id = s.id
+    WHEN MATCHED THEN UPDATE SET qty = s.qty;
+go
+BEGIN TRAN
+INSERT INTO t547_3_t VALUES (5, 50, 'e')
+go
+EXEC t547_3_p
+go
+SELECT @@TRANCOUNT AS trancount, (SELECT COUNT(*) FROM t547_3_t WHERE id = 5) AS row5
+go
+IF @@TRANCOUNT > 0 ROLLBACK
+go
+
+-- 8. XACT_ABORT ON: the CHECK error from MERGE rolls back the transaction, as for plain DML
+SET XACT_ABORT ON
+go
+BEGIN TRAN
+INSERT INTO t547_3_t VALUES (5, 50, 'e')
+go
+MERGE INTO t547_3_t AS t USING (SELECT 1 AS id, -1 AS qty) AS s ON t.id = s.id
+WHEN MATCHED THEN UPDATE SET qty = s.qty;
+go
+SELECT @@TRANCOUNT AS trancount, (SELECT COUNT(*) FROM t547_3_t WHERE id = 5) AS row5
+go
+IF @@TRANCOUNT > 0 ROLLBACK
+go
+SET XACT_ABORT OFF
+go
+
+-- 9. a CHECK error raised inside an AFTER trigger fired by MERGE rolls back the transaction
+CREATE TABLE t547_3_audit (id INT, qty INT CHECK (qty < 100))
+go
+CREATE TRIGGER t547_3_trg ON t547_3_t AFTER UPDATE AS
+    INSERT INTO t547_3_audit SELECT id, qty FROM inserted
+go
+BEGIN TRAN
+INSERT INTO t547_3_t VALUES (5, 50, 'e')
+go
+MERGE INTO t547_3_t AS t USING (SELECT 1 AS id, 500 AS qty) AS s ON t.id = s.id
+WHEN MATCHED THEN UPDATE SET qty = s.qty;
+go
+SELECT @@TRANCOUNT AS trancount, (SELECT COUNT(*) FROM t547_3_t WHERE id = 5) AS row5
+go
+IF @@TRANCOUNT > 0 ROLLBACK
+go
+DROP TRIGGER t547_3_trg
+go
+DROP TABLE t547_3_audit
+go
+
+-- 10. after a CHECK error from MERGE the next statement in the same batch still runs (statement-terminating)
+DELETE FROM t547_3_log
+go
+MERGE INTO t547_3_t AS t USING (SELECT 1 AS id, -1 AS qty) AS s ON t.id = s.id
+WHEN MATCHED THEN UPDATE SET qty = s.qty;
+INSERT INTO t547_3_log VALUES ('10 next statement ran', NULL, NULL, NULL)
+go
+SELECT step FROM t547_3_log
+go
+
+-- 11. savepoint: ROLLBACK TRAN to a savepoint after a CHECK error from MERGE keeps the work done before it
+BEGIN TRAN
+INSERT INTO t547_3_t VALUES (5, 50, 'e')
+SAVE TRAN t547_3_sp
+go
+MERGE INTO t547_3_t AS t USING (SELECT 1 AS id, -1 AS qty) AS s ON t.id = s.id
+WHEN MATCHED THEN UPDATE SET qty = s.qty;
+go
+ROLLBACK TRAN t547_3_sp
+SELECT @@TRANCOUNT AS trancount, (SELECT COUNT(*) FROM t547_3_t WHERE id = 5) AS row5
+go
+IF @@TRANCOUNT > 0 ROLLBACK
+go
+
+-- 12. nested BEGIN TRAN: a CHECK error from MERGE keeps both levels
+BEGIN TRAN
+BEGIN TRAN
+INSERT INTO t547_3_t VALUES (5, 50, 'e')
+go
+MERGE INTO t547_3_t AS t USING (SELECT 1 AS id, -1 AS qty) AS s ON t.id = s.id
+WHEN MATCHED THEN UPDATE SET qty = s.qty;
+go
+SELECT @@TRANCOUNT AS trancount, (SELECT COUNT(*) FROM t547_3_t WHERE id = 5) AS row5
+go
+WHILE @@TRANCOUNT > 0 ROLLBACK
+go
+
+-- 13. IMPLICIT_TRANSACTIONS ON: a CHECK error from MERGE keeps the implicit transaction
+SET IMPLICIT_TRANSACTIONS ON
+go
+INSERT INTO t547_3_t VALUES (5, 50, 'e')
+go
+MERGE INTO t547_3_t AS t USING (SELECT 1 AS id, -1 AS qty) AS s ON t.id = s.id
+WHEN MATCHED THEN UPDATE SET qty = s.qty;
+go
+SELECT @@TRANCOUNT AS trancount, (SELECT COUNT(*) FROM t547_3_t WHERE id = 5) AS row5
+go
+IF @@TRANCOUNT > 0 ROLLBACK
+go
+SET IMPLICIT_TRANSACTIONS OFF
+go
+
+-- cleanup
+DROP PROCEDURE t547_3_p
+go
+DROP TABLE t547_3_log
+go
+DROP TABLE t547_3_child
+go
+DROP TABLE t547_3_t
+go
+
+-- terminate-tsql-conn user=t547_3_login password=12345678 database=t547_3_db
+
+-- tsql
+DROP DATABASE t547_3_db
+go
+DROP LOGIN t547_3_login
+go

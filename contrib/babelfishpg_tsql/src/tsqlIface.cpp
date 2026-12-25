@@ -298,7 +298,7 @@ static std::map<size_t, std::string> local_id_positions;
 /*
  * WITH XMLNAMESPACES context for the current statement.
  *
- * All four fields form a single logical unit: they are populated together by
+ * All fields form a single logical unit: they are populated together by
  * enterAnother_statement / enterWith_expression, cleared together at statement
  * boundaries (clear()), and saved/restored together across a nested statement
  * rewrite cycle (see enterAnother_statement). Keeping them in one struct means
@@ -314,7 +314,7 @@ struct XmlNamespaceContext
 	std::string array_literal;
 	/*
 	 * For FOR XML output (RAW/PATH/AUTO): 'xmlns:p="u"' string emitted on the
-	 * row/root element.
+	 * row/root element. Leaves out 'xml', so it can be empty.
 	 */
 	std::string decls_for_forxml;
 	/*
@@ -328,6 +328,8 @@ struct XmlNamespaceContext
 	 * xsi/XSINIL conflict check does not have to re-parse the array literal.
 	 */
 	std::string xsi_declared_uri;
+	/* A namespace other than 'xml' (a prefix or DEFAULT) is declared */
+	bool non_xml_namespace_declared = false;
 
 	void clear()
 	{
@@ -335,6 +337,7 @@ struct XmlNamespaceContext
 		decls_for_forxml.clear();
 		declared_prefixes.clear();
 		xsi_declared_uri.clear();
+		non_xml_namespace_declared = false;
 	}
 };
 static XmlNamespaceContext xmlnamespace_ctx;
@@ -1037,6 +1040,7 @@ xml_escape_attr_value(const std::string &in)
  *   decls_for_forxml   xmlns:ns="http://a" xmlns="http://d"
  *                      emitted on the FOR XML row/root element, in REVERSE
  *                      declaration order to match T-SQL's output.
+ *                      A declared 'xml' is left out, as T-SQL never emits it.
  *
  * It also records declared_prefixes (excluding DEFAULT) for FOR XML column
  * alias validation, and xsi_declared_uri for the ELEMENTS XSINIL conflict
@@ -1293,11 +1297,16 @@ build_xmlnamespace_context(
 
 	/*
 	 * xmlns declarations for FOR XML, in reverse declaration order. Exactly one
-	 * space between declarations, none leading or trailing.
+	 * space between declarations, none leading or trailing. 'xml' is bound
+	 * implicitly, and T-SQL never emits xmlns:xml.
 	 */
 	std::string decls_string;
+	bool non_xml_declared = false;
 	for (auto it = parsed.rbegin(); it != parsed.rend(); ++it)
 	{
+		if (it->first == "xml")
+			continue;
+		non_xml_declared = true;
 		if (!decls_string.empty())
 			decls_string += " ";
 		std::string escaped_uri = xml_escape_attr_value(it->second);
@@ -1310,6 +1319,7 @@ build_xmlnamespace_context(
 	out.array_literal = array_literal;
 	out.decls_for_forxml = decls_string;
 	out.declared_prefixes = seen_prefixes;
+	out.non_xml_namespace_declared = non_xml_declared;
 }
 
 /*
@@ -1721,18 +1731,22 @@ defer_forxml_prefix_validation(antlr4::ParserRuleContext *ctx)
 
 /*
  * Raise T-SQL's error 6846 when a FOR XML identifier carries a namespace prefix
- * that WITH XMLNAMESPACES did not declare.
+ * that WITH XMLNAMESPACES did not declare, and 6850 when an 'xml' name has an
+ * empty local part or a further colon.
  *
  * 'probe' is the name the prefix is read from and 'reported_name' the name that
  * goes into the message: they differ for a PATH attribute alias, where the
  * leading '@' is not part of the prefix but is still echoed back by T-SQL.
  * 'name_kind' is the position the identifier was used in ("column name",
  * "row name", "ROOT name"), which T-SQL spells out in the message.
+ * 'invalid_kind' starts the 6850 message ("Column", "Row", "ROOT", or "" for a
+ * RAW/AUTO column name, as T-SQL leaves the position out).
  */
 static void
 validate_forxml_name_prefix(const std::string &probe,
 							const std::string &reported_name,
-							const char *name_kind)
+							const char *name_kind,
+							const char *invalid_kind)
 {
 	size_t colon = probe.find(':');
 
@@ -1748,6 +1762,20 @@ validate_forxml_name_prefix(const std::string &probe,
 		return;
 
 	std::string prefix = probe.substr(0, colon);
+
+	/* 'xml' is always bound; its local part must be non-empty, with no colon */
+	if (prefix == "xml")
+	{
+		std::string local = probe.substr(colon + 1);
+
+		if (local.empty() || local.find(':') != std::string::npos)
+			throw PGErrorWrapperException(ERROR, ERRCODE_SYNTAX_ERROR,
+				format_errmsg("%s name '%s' contains an invalid XML identifier "
+					"as required by FOR XML; ':'(0x003A) is the first "
+					"character at fault.",
+					invalid_kind, reported_name.c_str()), 0, 0);
+		return;
+	}
 
 	if (xmlnamespace_ctx.declared_prefixes.count(prefix) == 0)
 		throw PGErrorWrapperException(ERROR, ERRCODE_SYNTAX_ERROR,
@@ -1804,7 +1832,7 @@ validate_forxml_row_and_root_prefixes(TSqlParser::For_clauseContext *forCtx)
 			{
 				std::string row_name = strip_string_literal(::getFullText(str));
 
-				validate_forxml_name_prefix(row_name, row_name, "row name");
+				validate_forxml_name_prefix(row_name, row_name, "row name", "Row");
 			}
 			row_name_next = false;
 			continue;
@@ -1816,7 +1844,7 @@ validate_forxml_row_and_root_prefixes(TSqlParser::For_clauseContext *forCtx)
 			{
 				std::string root_name = strip_string_literal(::getFullText(dir->char_string()));
 
-				validate_forxml_name_prefix(root_name, root_name, "ROOT name");
+				validate_forxml_name_prefix(root_name, root_name, "ROOT name", "ROOT");
 			}
 		}
 	}
@@ -1847,11 +1875,9 @@ forxml_has_type(TSqlParser::For_clauseContext *fc)
  *
  * For every SELECT list alias of the form 'prefix:local' (only the char_string
  * form can carry a colon since 'id' aliases reject it), check that 'prefix' was
- * declared via WITH XMLNAMESPACES. If not, raise T-SQL's error 6846 message.
- *
- * PATH always checks. RAW and AUTO check when a namespace is declared or the
- * FOR XML has TYPE ('is_type'); otherwise, as in T-SQL, a prefixed alias in
- * text output passes through unchanged.
+ * declared via WITH XMLNAMESPACES or is 'xml'; raise 6846 or 6850 if not.
+ * As in T-SQL, PATH always checks; RAW and AUTO check when a namespace other
+ * than 'xml' is declared, and otherwise, with TYPE, only undeclared prefixes.
  *
  * Helper handles both alias positions in select_list_elem:
  *   - SELECT col AS 'ns:Name'           -> expression_elem->as_column_alias
@@ -1864,11 +1890,10 @@ validate_forxml_column_alias_prefixes(TSqlParser::Select_listContext *selectList
 	/*
 	 * For PATH mode, T-SQL always validates prefixed aliases (and errors when
 	 * the prefix isn't declared) regardless of whether WITH XMLNAMESPACES is
-	 * present. For RAW/AUTO, validation applies when declarations exist or
-	 * the output is TYPE.
+	 * present. For RAW/AUTO, validation applies when a namespace other than
+	 * 'xml' is declared or the output is TYPE.
 	 */
-	bool		no_declarations = xmlnamespace_ctx.declared_prefixes.empty() &&
-		xmlnamespace_ctx.decls_for_forxml.empty();
+	bool		no_declarations = !xmlnamespace_ctx.non_xml_namespace_declared;
 
 	if (!is_path && !is_type && no_declarations)
 		return;
@@ -1940,7 +1965,8 @@ validate_forxml_column_alias_prefixes(TSqlParser::Select_listContext *selectList
 			return;
 		if (type_only && probe.compare(0, 4, "xml:") == 0)
 			return;
-		validate_forxml_name_prefix(probe, name, "column name");
+		validate_forxml_name_prefix(probe, name, "column name",
+									is_path ? "Column" : "");
 	};
 	for (auto *elem : selectList->select_list_elem())
 	{
@@ -1963,7 +1989,7 @@ validate_forxml_column_alias_prefixes(TSqlParser::Select_listContext *selectList
 static InsertExecInfo *
 get_insert_exec_info(TSqlParser::Dml_statementContext *ctx)
 {
-	InsertExecInfo *info = (InsertExecInfo *) palloc0(sizeof(InsertExecInfo));
+	InsertExecInfo *info = makeNode(InsertExecInfo);
 	char *tbl_name = NULL;
 	char *tbl_schema = NULL;
 	char *tbl_db = NULL;
@@ -2004,7 +2030,7 @@ get_insert_exec_info(TSqlParser::Dml_statementContext *ctx)
 				std::string col_name = stripQuoteFromId(ids.back());
 				if (!col_name.empty())
 					column_list = lappend(column_list,
-						downcase_truncate_identifier(col_name.c_str(), col_name.length(), true));
+						makeString(downcase_truncate_identifier(col_name.c_str(), col_name.length(), true)));
 			}
 		}
 	}
@@ -5532,8 +5558,8 @@ validate_forxml_clause(TSqlParser::Select_statementContext *selectCtx)
 			 * declared namespace prefixes. T-SQL raises error 6846
 			 * when an alias references a prefix not in the
 			 * WITH XMLNAMESPACES declaration. PATH mode validates even
-			 * without WITH XMLNAMESPACES; RAW/AUTO validate when
-			 * declarations are present or the output is TYPE.
+			 * without WITH XMLNAMESPACES; RAW/AUTO validate when a
+			 * namespace other than 'xml' is declared or the output is TYPE.
 			 */
 			TSqlParser::Query_specificationContext *qctx = get_query_specification(selectCtx);
 			if (qctx && qctx->select_list())
@@ -6327,6 +6353,12 @@ private:
 
 extern "C"
 {
+	/* True while SET PARSEONLY is ON: every parse returns an empty block */
+	bool pltsql_parseonly_enabled(void)
+	{
+		return pltsql_parseonly;
+	}
+
 	void toDotTSql(PLtsql_stmt *tree, const char *source, const char *fileName)
 	{
 		if (!pltsql_dump_antlr_query_graph)
@@ -8453,12 +8485,12 @@ makeGrantdbStatement(TSqlParser::Security_statementContext *ctx)
 						{
 							std::string id_str = ::getFullText(prin->id());
 							char *grantee_name = pstrdup(downcase_truncate_identifier(id_str.c_str(), id_str.length(), true));
-							grantee_list = lappend(grantee_list, grantee_name);
+							grantee_list = lappend(grantee_list, makeString(grantee_name));
 						}
 						if (prin->PUBLIC())
 						{
 							char *grantee_name = pstrdup(PUBLIC_ROLE_NAME);
-							grantee_list = lappend(grantee_list, grantee_name);
+							grantee_list = lappend(grantee_list, makeString(grantee_name));
 						}
 					}
 					result->grantees = grantee_list;
@@ -8489,12 +8521,12 @@ makeGrantdbStatement(TSqlParser::Security_statementContext *ctx)
 					{
 						std::string id_str = stripQuoteFromId(prin->id());
 						char *grantee_name = pstrdup(downcase_truncate_identifier(id_str.c_str(), id_str.length(), true));
-						grantee_list = lappend(grantee_list, grantee_name);
+						grantee_list = lappend(grantee_list, makeString(grantee_name));
 					}
 					if (prin->PUBLIC())
 					{
 						char *grantee_name = pstrdup(PUBLIC_ROLE_NAME);
-						grantee_list = lappend(grantee_list, grantee_name);
+						grantee_list = lappend(grantee_list, makeString(grantee_name));
 					}
 				}
 				int privileges = 0;
@@ -8547,12 +8579,12 @@ makeGrantdbStatement(TSqlParser::Security_statementContext *ctx)
 						{
 							std::string id_str = ::getFullText(prin->id());
 							char *grantee_name = pstrdup(downcase_truncate_identifier(id_str.c_str(), id_str.length(), true));
-							grantee_list = lappend(grantee_list, grantee_name);
+							grantee_list = lappend(grantee_list, makeString(grantee_name));
 						}
 						if (prin->PUBLIC())
 						{
 							char *grantee_name = pstrdup(PUBLIC_ROLE_NAME);
-							grantee_list = lappend(grantee_list, grantee_name);
+							grantee_list = lappend(grantee_list, makeString(grantee_name));
 						}
 					}
 					result->grantees = grantee_list;
@@ -8582,12 +8614,12 @@ makeGrantdbStatement(TSqlParser::Security_statementContext *ctx)
 					{
 						std::string id_str = stripQuoteFromId(prin->id());
 						char *grantee_name = pstrdup(downcase_truncate_identifier(id_str.c_str(), id_str.length(), true));
-						grantee_list = lappend(grantee_list, grantee_name);
+						grantee_list = lappend(grantee_list, makeString(grantee_name));
 					}
 					if (prin->PUBLIC())
 					{
 						char *grantee_name = pstrdup(PUBLIC_ROLE_NAME);
-						grantee_list = lappend(grantee_list, grantee_name);
+						grantee_list = lappend(grantee_list, makeString(grantee_name));
 					}
 				}
 				int privileges = 0;

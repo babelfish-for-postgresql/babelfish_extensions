@@ -11,8 +11,9 @@ GO
 ~~START~~
 numeric
 10.1234
-101.1230
-~~END~~
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: numeric field overflow)~~
 
 
 -- Test ISNULL with decimal columns
@@ -21,6 +22,7 @@ GO
 ~~START~~
 numeric
 10.1234
-101.1230
-~~END~~
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: numeric field overflow)~~
 

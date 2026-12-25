@@ -3842,6 +3842,8 @@ rename_procfunc_update_bbf_catalog(RenameStmt *stmt)
 	new_record_repl_func_ext[Anum_bbf_function_ext_antlr_parse_cache_datums - 1] = true;
 	new_record_nulls_func_ext[Anum_bbf_function_ext_antlr_parse_cache_bbf_version - 1] = true;
 	new_record_repl_func_ext[Anum_bbf_function_ext_antlr_parse_cache_bbf_version - 1] = true;
+	new_record_nulls_func_ext[Anum_bbf_function_ext_antlr_parse_cache_settings - 1] = true;
+	new_record_repl_func_ext[Anum_bbf_function_ext_antlr_parse_cache_settings - 1] = true;
 	/*
 	 * antlr_parse_cache_enabled column is intentionally NOT reset here — it is
 	 * a per-function policy flag across sessions (user's intent), not cache state.
@@ -6668,7 +6670,7 @@ get_tvp_typename_typeschemaname(char *proc_name, char *target_arg_name, char **t
 	HeapTuple		tuple;
 	char 			*typnamespace;
 	char 			*curr_db;
-	MemoryContext 	oldContext;
+	MemoryContext 	oldContext = CurrentMemoryContext;
 
 	if (!xactStarted)
 		StartTransactionCommand();
@@ -6687,17 +6689,39 @@ get_tvp_typename_typeschemaname(char *proc_name, char *target_arg_name, char **t
 	if (HeapTupleIsValid(tuple) && object_aclcheck(TypeRelationId, tvp_proargtype, user_id, ACL_USAGE) == ACLCHECK_OK)
 	{
 		Form_pg_type pg_type = (Form_pg_type) GETSTRUCT(tuple);
-		*tvp_type_name = NameStr(pg_type->typname);
-		typnamespace = get_namespace_name(pg_type->typnamespace);
+		const char *logical_schema;
 
-		oldContext = MemoryContextSwitchTo(TopMemoryContext);
-		*tvp_type_schema_name = pstrdup((char *) get_logical_schema_name(typnamespace, true));
-		MemoryContextSwitchTo(oldContext);
+		typnamespace = get_namespace_name(pg_type->typnamespace);
+		logical_schema = get_logical_schema_name(typnamespace, true);
+
+		/*
+		 * Copy both names into the caller's memory, since the cache entry is
+		 * released here and the transaction memory goes away at commit.
+		 */
+		*tvp_type_name = MemoryContextStrdup(oldContext, NameStr(pg_type->typname));
+		*tvp_type_schema_name = logical_schema ? MemoryContextStrdup(oldContext, logical_schema) : NULL;
 		ReleaseSysCache(tuple);
 	}
+	else if (HeapTupleIsValid(tuple))
+	{
+		/*
+		 * No USAGE on the type. Raise an error, otherwise the output
+		 * parameters stay unset and the caller uses them uninitialized.
+		 */
+		ReleaseSysCache(tuple);
+		aclcheck_error_type(ACLCHECK_NO_PRIV, tvp_proargtype);
+	}
 
-	if(!xactStarted)
+	if (!xactStarted)
+	{
 		CommitTransactionCommand();
+
+		/*
+		 * Commit leaves TopMemoryContext current. Switch back, or the rest of
+		 * the RPC (all the TVP rows) is read into memory that is never freed.
+		 */
+		MemoryContextSwitchTo(oldContext);
+	}
 }
 
 /*
@@ -6798,6 +6822,8 @@ update_bbf_function_antlr_parse_cache(HeapTuple bbffunctuple, bool use_antlr_par
 		new_record_replaces[Anum_bbf_function_ext_antlr_parse_cache_datums - 1] = true;
 		new_record_nulls[Anum_bbf_function_ext_antlr_parse_cache_bbf_version - 1] = true;
 		new_record_replaces[Anum_bbf_function_ext_antlr_parse_cache_bbf_version - 1] = true;
+		new_record_nulls[Anum_bbf_function_ext_antlr_parse_cache_settings - 1] = true;
+		new_record_replaces[Anum_bbf_function_ext_antlr_parse_cache_settings - 1] = true;
 		pltsql_antlr_parse_cache_stat_evictions++;
 	}
 

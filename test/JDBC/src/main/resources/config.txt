@@ -81,3 +81,9 @@ concurrentDdlLock = true
 # minutes a phase may run before its runner JVMs are thread-dumped and stopped, and the
 # run is reported invalid and fails; 0 = no limit
 concurrentPhaseTimeout = 240
+# true: before the queue phase create objects with the prefix concurrent_poison_ (logins, a database,
+# users, roles, schemas, tables, a session with a temp table, ...) and drop them before the serial
+# phase, so a test that lists server or database state without filtering to its own names fails on
+# every run instead of sometimes, also when its output shows a poison name and matches the
+# expected file (see poison() in ConcurrentRun.java)
+concurrentPoison = true

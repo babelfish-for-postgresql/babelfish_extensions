@@ -830,6 +830,15 @@ public class TestQueryFile {
             result = false;
         }
 
+        // queue phase with poison: output that shows a poison object fails the file even when the diff is empty
+        // (the message also goes to the diff file, which the parent merges)
+        String poisonMsg = ConcurrentQueue.enabled() && concurrentPoison ? ConcurrentRun.poisonFailure(inputFileName, outputFile) : null;
+        if (poisonMsg != null) {
+            result = false;
+            summaryLogger.error(poisonMsg);
+            Files.write(diffFile.toPath(), (poisonMsg + "\n").getBytes(), StandardOpenOption.APPEND);
+        }
+
         record(inputFileName, result && !timeout, curr_exec_time/1000000L, sla/1000000L);
         sla = 0L;
 

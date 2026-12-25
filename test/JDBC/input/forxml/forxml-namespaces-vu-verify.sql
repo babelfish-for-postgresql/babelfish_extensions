@@ -1380,8 +1380,8 @@ DECLARE @s NVARCHAR(MAX) = N'WITH XMLNAMESPACES(''' + CHAR(9) + N'urn:x' + CHAR(
 EXEC(@s);
 GO
 -- 38.13 The xml URI rules apply after the collapse, so a padded xml namespace
--- URI may be bound to xml. Babelfish emits xmlns:xml on the row and T-SQL does
--- not; that difference is the same with an unpadded URI (BABEL-7391).
+-- URI may be bound to xml. As in T-SQL, no xmlns:xml is emitted on the row,
+-- the same as with an unpadded URI.
 WITH XMLNAMESPACES(' http://www.w3.org/XML/1998/namespace ' AS xml) SELECT 1 AS a FOR XML RAW;
 GO
 -- 38.14 ...and may not be bound to any other prefix (T-SQL 6872)
