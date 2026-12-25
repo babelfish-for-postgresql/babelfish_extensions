@@ -284,7 +284,7 @@ DROP TRIGGER pivot_param_trg;
 GO
 -- variable in the select list of the source query
 DECLARE @mult MONEY = 2;
-SELECT [2023], [2024] FROM (SELECT yr, sales * @mult AS sales FROM pivot_param_sales WHERE product = 'Apple') AS s PIVOT (SUM(sales) FOR yr IN ([2023], [2024])) AS p;
+SELECT [2023], [2024] FROM (SELECT yr, sales * @mult AS sales FROM pivot_param_sales WHERE sales BETWEEN 100 AND 120) AS s PIVOT (SUM(sales) FOR yr IN ([2023], [2024])) AS p;
 GO
 ~~START~~
 money#!#money
@@ -292,7 +292,7 @@ money#!#money
 ~~END~~
 
 -- a [@name] column of the source query is not a variable
-SELECT [@c], [2023], [2024] FROM (SELECT product AS [@c], yr, sales FROM pivot_param_sales WHERE product <> 'Kiwi') AS s PIVOT (SUM(sales) FOR yr IN ([2023], [2024])) AS p ORDER BY [@c];
+SELECT [@c], [2023], [2024] FROM (SELECT product AS [@c], yr, sales FROM pivot_param_sales WHERE sales > 5) AS s PIVOT (SUM(sales) FOR yr IN ([2023], [2024])) AS p ORDER BY [@c];
 GO
 ~~START~~
 varchar#!#int#!#int
@@ -310,7 +310,7 @@ Apple#!#<NULL>#!#120
 Orange#!#150#!#130
 ~~END~~
 
-SELECT [2023], [2024] FROM (SELECT yr, sales AS [@v] FROM pivot_param_sales WHERE product <> 'Kiwi') AS s PIVOT (SUM([@v]) FOR yr IN ([2023], [2024])) AS p;
+SELECT [2023], [2024] FROM (SELECT yr, sales AS [@v] FROM pivot_param_sales WHERE sales > 5) AS s PIVOT (SUM([@v]) FOR yr IN ([2023], [2024])) AS p;
 GO
 ~~START~~
 int#!#int

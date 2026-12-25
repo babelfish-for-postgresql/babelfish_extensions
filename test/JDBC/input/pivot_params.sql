@@ -119,15 +119,15 @@ DROP TRIGGER pivot_param_trg;
 GO
 -- variable in the select list of the source query
 DECLARE @mult MONEY = 2;
-SELECT [2023], [2024] FROM (SELECT yr, sales * @mult AS sales FROM pivot_param_sales WHERE product = 'Apple') AS s PIVOT (SUM(sales) FOR yr IN ([2023], [2024])) AS p;
+SELECT [2023], [2024] FROM (SELECT yr, sales * @mult AS sales FROM pivot_param_sales WHERE sales BETWEEN 100 AND 120) AS s PIVOT (SUM(sales) FOR yr IN ([2023], [2024])) AS p;
 GO
 -- a [@name] column of the source query is not a variable
-SELECT [@c], [2023], [2024] FROM (SELECT product AS [@c], yr, sales FROM pivot_param_sales WHERE product <> 'Kiwi') AS s PIVOT (SUM(sales) FOR yr IN ([2023], [2024])) AS p ORDER BY [@c];
+SELECT [@c], [2023], [2024] FROM (SELECT product AS [@c], yr, sales FROM pivot_param_sales WHERE sales > 5) AS s PIVOT (SUM(sales) FOR yr IN ([2023], [2024])) AS p ORDER BY [@c];
 GO
 DECLARE @lo INT = 120;
 SELECT [@c], [2023], [2024] FROM (SELECT product AS [@c], yr, sales FROM pivot_param_sales WHERE sales >= @lo) AS s PIVOT (SUM(sales) FOR yr IN ([2023], [2024])) AS p ORDER BY [@c];
 GO
-SELECT [2023], [2024] FROM (SELECT yr, sales AS [@v] FROM pivot_param_sales WHERE product <> 'Kiwi') AS s PIVOT (SUM([@v]) FOR yr IN ([2023], [2024])) AS p;
+SELECT [2023], [2024] FROM (SELECT yr, sales AS [@v] FROM pivot_param_sales WHERE sales > 5) AS s PIVOT (SUM([@v]) FOR yr IN ([2023], [2024])) AS p;
 GO
 -- variable as the aggregate argument of PIVOT is a syntax error
 DECLARE @x INT = 1;
