@@ -1,0 +1,169 @@
+-- Several FOR JSON AUTO and FOR XML AUTO subqueries in one query
+-- (BABEL-6028, BABEL-6231)
+CREATE TABLE babel_6231_cust (CustomerID varchar(5), CompanyName varchar(20))
+CREATE TABLE babel_6231_ord (OrderID int, CustomerID varchar(5), TotalAmount decimal(10, 2))
+GO
+
+INSERT babel_6231_cust VALUES ('ALFKI', 'Alfreds'), ('BERGS', 'Berglunds')
+INSERT babel_6231_ord VALUES (10249, 'BERGS', 100.50), (10250, 'ALFKI', 20.00)
+GO
+~~ROW COUNT: 2~~
+
+~~ROW COUNT: 2~~
+
+
+-- Two subqueries in the select list
+SELECT (SELECT o.OrderID FROM babel_6231_ord o WHERE o.CustomerID = 'BERGS' FOR JSON AUTO) AS a,
+       (SELECT c.CustomerID FROM babel_6231_cust c WHERE c.CustomerID = 'BERGS' FOR JSON AUTO) AS b
+GO
+~~START~~
+nvarchar#!#nvarchar
+[{"OrderID": 10249}]#!#[{"CustomerID": "BERGS"}]
+~~END~~
+
+
+-- With a CTE
+WITH totals AS (SELECT CustomerID, SUM(TotalAmount) AS TotalSpent FROM babel_6231_ord GROUP BY CustomerID),
+cust AS (SELECT c.CustomerID, c.CompanyName, t.TotalSpent FROM babel_6231_cust c JOIN totals t ON c.CustomerID = t.CustomerID)
+SELECT (SELECT cs.* FROM cust cs WHERE cs.CustomerID = 'BERGS' FOR JSON AUTO) AS CustomerJSON,
+       (SELECT o.OrderID, o.TotalAmount FROM babel_6231_ord o WHERE o.CustomerID = 'BERGS' FOR JSON AUTO) AS OrdersJSON
+GO
+~~START~~
+nvarchar#!#nvarchar
+[{"CustomerID": "BERGS", "CompanyName": "Berglunds", "TotalSpent": 100.50}]#!#[{"OrderID": 10249, "TotalAmount": 100.50}]
+~~END~~
+
+
+-- In INSERT ... VALUES
+CREATE TABLE babel_6231_json (ID int IDENTITY(1, 1), JsonData nvarchar(max))
+GO
+
+INSERT babel_6231_json (JsonData) VALUES
+  ((SELECT CustomerID, CompanyName FROM babel_6231_cust WHERE CustomerID = 'ALFKI' FOR JSON AUTO)),
+  ((SELECT CustomerID, CompanyName FROM babel_6231_cust WHERE CustomerID = 'BERGS' FOR JSON AUTO))
+GO
+~~ROW COUNT: 2~~
+
+
+SELECT * FROM babel_6231_json ORDER BY ID
+GO
+~~START~~
+int#!#nvarchar
+1#!#[{"CustomerID": "ALFKI", "CompanyName": "Alfreds"}]
+2#!#[{"CustomerID": "BERGS", "CompanyName": "Berglunds"}]
+~~END~~
+
+
+-- Correlated subqueries in a FOR JSON AUTO query
+SELECT c.CustomerID,
+       (SELECT o.OrderID FROM babel_6231_ord o WHERE o.CustomerID = c.CustomerID FOR JSON AUTO) AS o1,
+       (SELECT o.TotalAmount FROM babel_6231_ord o WHERE o.CustomerID = c.CustomerID FOR JSON AUTO) AS o2
+FROM babel_6231_cust c WHERE c.CustomerID = 'BERGS' FOR JSON AUTO
+GO
+~~START~~
+nvarchar
+[{"CustomerID": "BERGS", "o1": [{"OrderID": 10249}], "o2": [{"TotalAmount": 100.50}]}]
+~~END~~
+
+
+-- In WHERE and UNION ALL
+SELECT 1 AS k WHERE EXISTS (SELECT o.OrderID FROM babel_6231_ord o FOR JSON AUTO)
+  AND EXISTS (SELECT c.CustomerID FROM babel_6231_cust c FOR JSON AUTO)
+GO
+~~START~~
+int
+1
+~~END~~
+
+
+SELECT (SELECT o.OrderID FROM babel_6231_ord o WHERE o.OrderID = 10249 FOR JSON AUTO) AS j
+UNION ALL
+SELECT (SELECT c.CustomerID FROM babel_6231_cust c WHERE c.CustomerID = 'ALFKI' FOR JSON AUTO)
+GO
+~~START~~
+nvarchar
+[{"OrderID": 10249}]
+[{"CustomerID": "ALFKI"}]
+~~END~~
+
+
+-- FOR XML AUTO, alone and next to FOR JSON AUTO
+SELECT (SELECT o.OrderID FROM babel_6231_ord o WHERE o.OrderID = 10249 FOR XML AUTO) AS x1,
+       (SELECT c.CustomerID FROM babel_6231_cust c WHERE c.CustomerID = 'ALFKI' FOR XML AUTO) AS x2
+GO
+~~START~~
+ntext#!#ntext
+<o OrderID="10249"/>#!#<c CustomerID="ALFKI"/>
+~~END~~
+
+
+SELECT (SELECT o.OrderID FROM babel_6231_ord o WHERE o.OrderID = 10249 FOR JSON AUTO) AS j,
+       (SELECT c.CustomerID FROM babel_6231_cust c WHERE c.CustomerID = 'ALFKI' FOR XML AUTO) AS x
+GO
+~~START~~
+nvarchar#!#ntext
+[{"OrderID": 10249}]#!#<c CustomerID="ALFKI"/>
+~~END~~
+
+
+-- Next to a derived table
+SELECT d.k, (SELECT o.OrderID FROM babel_6231_ord o WHERE o.OrderID = 10249 FOR JSON AUTO) AS j1,
+       (SELECT c.CustomerID FROM babel_6231_cust c WHERE c.CustomerID = 'ALFKI' FOR JSON AUTO) AS j2
+FROM (SELECT 1 AS k) d
+GO
+~~START~~
+int#!#nvarchar#!#nvarchar
+1#!#[{"OrderID": 10249}]#!#[{"CustomerID": "ALFKI"}]
+~~END~~
+
+
+-- In a view and a procedure
+CREATE VIEW babel_6231_v AS
+SELECT (SELECT o.OrderID FROM babel_6231_ord o WHERE o.OrderID = 10249 FOR JSON AUTO) AS a,
+       (SELECT c.CustomerID FROM babel_6231_cust c WHERE c.CustomerID = 'ALFKI' FOR JSON AUTO) AS b
+GO
+
+SELECT * FROM babel_6231_v
+GO
+~~START~~
+nvarchar#!#nvarchar
+[{"OrderID": 10249}]#!#[{"CustomerID": "ALFKI"}]
+~~END~~
+
+
+CREATE PROCEDURE babel_6231_p AS
+SELECT (SELECT o.OrderID FROM babel_6231_ord o WHERE o.OrderID = 10249 FOR JSON AUTO) AS a,
+       (SELECT c.CustomerID FROM babel_6231_cust c WHERE c.CustomerID = 'ALFKI' FOR JSON AUTO) AS b
+GO
+
+EXEC babel_6231_p
+GO
+~~START~~
+nvarchar#!#nvarchar
+[{"OrderID": 10249}]#!#[{"CustomerID": "ALFKI"}]
+~~END~~
+
+
+-- The second subquery has no table
+SELECT (SELECT o.OrderID FROM babel_6231_ord o WHERE o.OrderID = 10249 FOR JSON AUTO) AS a,
+       (SELECT 1 AS k FOR JSON AUTO) AS b
+GO
+~~ERROR (Code: 13600)~~
+
+~~ERROR (Message: FOR JSON AUTO requires at least one table for generating JSON objects. Use FOR JSON PATH or add a FROM clause with a table name.)~~
+
+
+DROP PROCEDURE babel_6231_p
+GO
+
+DROP VIEW babel_6231_v
+GO
+
+DROP TABLE babel_6231_json
+GO
+
+DROP TABLE babel_6231_ord
+GO
+
+DROP TABLE babel_6231_cust
+GO
