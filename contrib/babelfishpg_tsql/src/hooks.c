@@ -244,6 +244,8 @@ static void pltsql_ExecutorStart(QueryDesc *queryDesc, int eflags);
 static void pltsql_ExecutorRun(QueryDesc *queryDesc, ScanDirection direction, uint64 count);
 static void pltsql_ExecutorFinish(QueryDesc *queryDesc);
 static void pltsql_ExecutorEnd(QueryDesc *queryDesc);
+static bool pltsql_ExecutorCheckPerms(List *rangeTable, List *rtePermInfos,
+									  bool ereport_on_violation);
 static bool pltsql_bbfViewHasInsteadofTrigger(Relation view, CmdType event);
 static Datum adjust_numeric_result(Plan *plan, Node *expr, Datum result, bool result_isnull, Oid result_type, int32 result_typmod);
 static void pltsql_ExecUpdateResultTypeTL(PlanState *planstate, TupleDesc desc);
@@ -349,9 +351,13 @@ static ExecutorStart_hook_type prev_ExecutorStart = NULL;
 static ExecutorRun_hook_type prev_ExecutorRun = NULL;
 static ExecutorFinish_hook_type prev_ExecutorFinish = NULL;
 static ExecutorEnd_hook_type prev_ExecutorEnd = NULL;
+static ExecutorCheckPerms_hook_type prev_ExecutorCheckPerms = NULL;
 
 /* True while a foreign key query runs (see ri_PerformCheck) */
 static bool in_fk_query = false;
+
+/* The permission list of the query that pltsql_ExecutorStart is starting */
+static List *exec_start_perm_infos = NIL;
 
 static GetNewObjectId_hook_type prev_GetNewObjectId_hook = NULL;
 static GetNewTempObjectId_hook_type prev_GetNewTempObjectId_hook = NULL;
@@ -489,6 +495,9 @@ InstallExtendedHooks(void)
 
 	prev_ExecutorStart = ExecutorStart_hook;
 	ExecutorStart_hook = pltsql_ExecutorStart;
+
+	prev_ExecutorCheckPerms = ExecutorCheckPerms_hook;
+	ExecutorCheckPerms_hook = pltsql_ExecutorCheckPerms;
 
 	prev_ExecutorRun = ExecutorRun_hook;
 	ExecutorRun_hook = pltsql_ExecutorRun;
@@ -719,6 +728,7 @@ UninstallExtendedHooks(void)
 	logicalrep_modify_slot_hook = prev_logicalrep_modify_slot_hook;
 	is_tsql_rowversion_or_timestamp_datatype_hook = prev_is_tsql_rowversion_or_timestamp_datatype_hook;
 	ExecutorStart_hook = prev_ExecutorStart;
+	ExecutorCheckPerms_hook = prev_ExecutorCheckPerms;
 	ExecutorRun_hook = prev_ExecutorRun;
 	ExecutorFinish_hook = prev_ExecutorFinish;
 	ExecutorEnd_hook = prev_ExecutorEnd;
@@ -1461,6 +1471,7 @@ pltsql_ExecutorStart(QueryDesc *queryDesc, int eflags)
 {
 	int			ef = pltsql_explain_only ? EXEC_FLAG_EXPLAIN_ONLY : eflags;
 	bool		save_in_fk_query = in_fk_query;
+	List	   *save_exec_start_perm_infos = exec_start_perm_infos;
 
 	if (pltsql_explain_analyze)
 	{
@@ -1590,6 +1601,7 @@ pltsql_ExecutorStart(QueryDesc *queryDesc, int eflags)
 	/* Starting a query can run user code too, such as a reloaded domain CHECK */
 	if (InNoForceRLSOperation())
 		in_fk_query = true;
+	exec_start_perm_infos = queryDesc->plannedstmt ? queryDesc->plannedstmt->permInfos : NIL;
 	PG_TRY();
 	{
 		if (prev_ExecutorStart)
@@ -1600,8 +1612,49 @@ pltsql_ExecutorStart(QueryDesc *queryDesc, int eflags)
 	PG_FINALLY();
 	{
 		in_fk_query = save_in_fk_query;
+		exec_start_perm_infos = save_exec_start_perm_infos;
 	}
 	PG_END_TRY();
+}
+
+/*
+ * PostgreSQL 19 checks a foreign key without starting a query when it can
+ * probe the referenced table's index directly (ri_FastPathCheck), so
+ * pltsql_ExecutorStart does not see that check. When it starts inside a
+ * foreign key query, check it against the login too, as pltsql_ExecutorStart
+ * does. The list of the query pltsql_ExecutorStart is starting is left alone.
+ */
+static bool
+pltsql_ExecutorCheckPerms(List *rangeTable, List *rtePermInfos,
+						  bool ereport_on_violation)
+{
+	if (IS_TDS_CLIENT() && !InSecurityRestrictedOperation() &&
+		InNoForceRLSOperation() && in_fk_query &&
+		rtePermInfos != exec_start_perm_infos)
+	{
+		List	   *login_perm_infos = copyObject(rtePermInfos);
+		bool		changed = false;
+		ListCell   *lc;
+
+		foreach(lc, login_perm_infos)
+		{
+			RTEPermissionInfo *perminfo = lfirst_node(RTEPermissionInfo, lc);
+
+			if (!OidIsValid(perminfo->checkAsUser))
+			{
+				perminfo->checkAsUser = GetSessionUserId();
+				changed = true;
+			}
+		}
+
+		/* ExecCheckPermissions calls this hook again, which then changes nothing */
+		if (changed && !ExecCheckPermissions(rangeTable, login_perm_infos, ereport_on_violation))
+			return false;
+	}
+
+	if (prev_ExecutorCheckPerms)
+		return prev_ExecutorCheckPerms(rangeTable, rtePermInfos, ereport_on_violation);
+	return true;
 }
 
 static void

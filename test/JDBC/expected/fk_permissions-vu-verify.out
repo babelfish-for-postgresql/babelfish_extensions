@@ -713,6 +713,64 @@ GO
 
 
 -- tsql
+-- The same nested check is allowed once the login has SELECT and UPDATE on
+-- p16n, which a foreign key check needs (it locks the row FOR KEY SHARE)
+GRANT SELECT, UPDATE ON fk_permissions_vu_prepare_p16n TO fk_permissions_vu_prepare_u1
+GO
+
+-- tsql user=fk_permissions_vu_prepare_l1 password=12345678
+UPDATE fk_permissions_vu_prepare_p16 SET pid = 2 WHERE pid = 1
+GO
+~~ROW COUNT: 1~~
+
+
+-- psql
+-- The same nested check against a partitioned table, which is checked with a
+-- query rather than by probing its index: denied, then allowed once the login
+-- has SELECT and UPDATE on p16pn
+CREATE FUNCTION master_dbo.fk_permissions_vu_prepare_f16p (v int) RETURNS int LANGUAGE plpgsql
+AS 'BEGIN INSERT INTO master_dbo.fk_permissions_vu_prepare_c16pn VALUES (1); RETURN 1; END';
+GO
+
+-- tsql
+CREATE TABLE fk_permissions_vu_prepare_p16pn (pid INT PRIMARY KEY) ON fk_permissions_vu_prepare_ps (pid)
+INSERT INTO fk_permissions_vu_prepare_p16pn VALUES (1)
+CREATE TABLE fk_permissions_vu_prepare_c16pn (pid INT,
+    FOREIGN KEY (pid) REFERENCES fk_permissions_vu_prepare_p16pn (pid))
+CREATE TABLE fk_permissions_vu_prepare_p16p (pid INT PRIMARY KEY)
+INSERT INTO fk_permissions_vu_prepare_p16p VALUES (1)
+CREATE TABLE fk_permissions_vu_prepare_c16p (pid INT CHECK (dbo.fk_permissions_vu_prepare_f16p(pid) = 1),
+    FOREIGN KEY (pid) REFERENCES fk_permissions_vu_prepare_p16p (pid) ON UPDATE CASCADE)
+INSERT INTO fk_permissions_vu_prepare_c16p VALUES (1)
+GRANT INSERT ON fk_permissions_vu_prepare_c16pn TO fk_permissions_vu_prepare_u1
+GRANT SELECT, UPDATE ON fk_permissions_vu_prepare_p16p TO fk_permissions_vu_prepare_u1
+GO
+~~ROW COUNT: 1~~
+
+~~ROW COUNT: 1~~
+
+~~ROW COUNT: 1~~
+
+
+-- tsql user=fk_permissions_vu_prepare_l1 password=12345678
+UPDATE fk_permissions_vu_prepare_p16p SET pid = 2 WHERE pid = 1
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: permission denied for table fk_permissions_vu_prepare_p16pn)~~
+
+
+-- tsql
+GRANT SELECT, UPDATE ON fk_permissions_vu_prepare_p16pn TO fk_permissions_vu_prepare_u1
+GO
+
+-- tsql user=fk_permissions_vu_prepare_l1 password=12345678
+UPDATE fk_permissions_vu_prepare_p16p SET pid = 2 WHERE pid = 1
+GO
+~~ROW COUNT: 1~~
+
+
+-- tsql
 -- Functions that a foreign key query runs are checked against the login: a
 -- function called by the CHECK function, and the default of SET DEFAULT
 CREATE FUNCTION fk_permissions_vu_prepare_s2.g17 (@v INT) RETURNS INT

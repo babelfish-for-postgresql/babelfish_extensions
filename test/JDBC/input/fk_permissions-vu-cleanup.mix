@@ -41,6 +41,21 @@ GO
 DROP FUNCTION IF EXISTS fk_permissions_vu_prepare_s2.g17
 GO
 
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_c16p
+GO
+
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_p16p
+GO
+
+DROP FUNCTION IF EXISTS fk_permissions_vu_prepare_f16p
+GO
+
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_c16pn
+GO
+
+DROP TABLE IF EXISTS fk_permissions_vu_prepare_p16pn
+GO
+
 DROP TABLE IF EXISTS fk_permissions_vu_prepare_c16
 GO
 
