@@ -1,0 +1,75 @@
+-- FOR JSON PATH with several columns in the same nested object
+CREATE TABLE forjson_nested_t (i int, a int, b varchar(5), s varchar(5))
+GO
+
+INSERT forjson_nested_t VALUES (NULL, 1, 'p', 'xy'), (2, 3, '', NULL)
+GO
+~~ROW COUNT: 2~~
+
+
+-- Keys at the second level after a third-level object
+SELECT i AS [x.i], a AS [x.y.a], b AS [x.y.b], s AS [x.s] FROM forjson_nested_t ORDER BY a FOR JSON PATH, INCLUDE_NULL_VALUES
+GO
+~~START~~
+nvarchar
+[{"x": {"i": null, "y": {"a": 1, "b": "p"}, "s": "xy"}}, {"x": {"i": 2, "y": {"a": 3, "b": ""}, "s": null}}]
+~~END~~
+
+
+SELECT s AS [x.s], a AS [x.y.a], b AS [x.y.b] FROM forjson_nested_t ORDER BY a FOR JSON PATH
+GO
+~~START~~
+nvarchar
+[{"x": {"s": "xy", "y": {"a": 1, "b": "p"}}}, {"x": {"y": {"a": 3, "b": ""}}}]
+~~END~~
+
+
+-- Several branches at several levels
+SELECT a AS [p.q.r], b AS [p.q.s], i AS [p.t], s AS [p.u.v], a AS [p.u.w.x], b AS [p.u.w.y], i AS [z]
+FROM forjson_nested_t ORDER BY a FOR JSON PATH, INCLUDE_NULL_VALUES, ROOT('root')
+GO
+~~START~~
+nvarchar
+{"root": [{"p": {"q": {"r": 1, "s": "p"}, "t": null, "u": {"v": "xy", "w": {"x": 1, "y": "p"}}}, "z": null}, {"p": {"q": {"r": 3, "s": ""}, "t": 2, "u": {"v": null, "w": {"x": 3, "y": ""}}}, "z": 2}]}
+~~END~~
+
+
+SELECT a AS [k1.k2.k3.k4], b AS [k1.k2.k3.k5], s AS [k1.k2.k6], i AS [k1.k7]
+FROM forjson_nested_t WHERE a = 1 FOR JSON PATH, WITHOUT_ARRAY_WRAPPER
+GO
+~~START~~
+nvarchar
+{"k1": {"k2": {"k3": {"k4": 1, "k5": "p"}, "k6": "xy"}}}
+~~END~~
+
+
+-- NULLs left out
+SELECT i AS [x.y.i], s AS [x.y.s], a AS [x.a] FROM forjson_nested_t ORDER BY a FOR JSON PATH
+GO
+~~START~~
+nvarchar
+[{"x": {"y": {"s": "xy"}, "a": 1}}, {"x": {"y": {"i": 2}, "a": 3}}]
+~~END~~
+
+
+-- The same path twice is a conflict
+SELECT a AS [x.y], b AS [x.y] FROM forjson_nested_t FOR JSON PATH
+GO
+~~START~~
+nvarchar
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: Property x.y cannot be generated in JSON output due to a conflict with another column name or alias. Use different names and aliases for each column in SELECT list.)~~
+
+
+SELECT a AS [x.y], b AS [x.y.z] FROM forjson_nested_t FOR JSON PATH
+GO
+~~START~~
+nvarchar
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: Property x.y.z cannot be generated in JSON output due to a conflict with another column name or alias. Use different names and aliases for each column in SELECT list.)~~
+
+
+DROP TABLE forjson_nested_t
+GO
