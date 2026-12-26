@@ -3083,13 +3083,64 @@ pre_transform_target_entry(ResTarget *res, ParseState *pstate,
 }
 
 /*
+ * set_udf_string_result_typmod
+ *
+ * A select-list entry that is a call of a T-SQL scalar function declared
+ * RETURNS varchar(n) / nvarchar(n) has typmod -1, because PostgreSQL does not
+ * keep the typmod of a function result: clients then see varchar(max) /
+ * nvarchar(max). The declared length is stored in pg_proc.probin, and the
+ * PL/tsql executor already casts the returned value to it (truncating, as
+ * T-SQL does), so the value always fits: a RelabelType carrying the declared
+ * typmod is enough. Done here, the length is set once in the query tree, and
+ * subqueries, CTEs, views, SELECT INTO and sp_describe_first_result_set see
+ * it as well as TDS.
+ */
+static void
+set_udf_string_result_typmod(TargetEntry *te, ParseExprKind exprKind)
+{
+	FuncExpr   *func;
+	Oid			rettype;
+	int32		typmod;
+
+	if (exprKind != EXPR_KIND_SELECT_TARGET || te->expr == NULL ||
+		!IsA(te->expr, FuncExpr))
+		return;
+
+	func = (FuncExpr *) te->expr;
+	if (func->funcretset || func->funcformat != COERCE_EXPLICIT_CALL ||
+		exprTypmod((Node *) func) != -1)
+		return;
+
+	rettype = func->funcresulttype;
+	if (!(*common_utility_plugin_ptr->is_tsql_varchar_datatype) (rettype) &&
+		!(*common_utility_plugin_ptr->is_tsql_nvarchar_datatype) (rettype))
+		return;
+
+	/*
+	 * Only PL/tsql functions store their result typmod in probin (as JSON);
+	 * for any other function this returns -1. varchar(max) / nvarchar(max)
+	 * give no positive length either.
+	 */
+	typmod = probin_read_ret_typmod(func->funcid, list_length(func->args),
+									rettype);
+	if (typmod <= VARHDRSZ)
+		return;
+
+	te->expr = (Expr *) makeRelabelType((Expr *) func, rettype, typmod,
+										func->funccollid,
+										COERCE_IMPLICIT_CAST);
+}
+
+/*
  * pltsql_post_transform_target_entry
  *
- * Post-transform hook: after a TargetEntry is created, set resorigname to
- * the full (untruncated) original identifier from the query source text
- * when the identifier was longer than NAMEDATALEN.
+ * Post-transform hook, called after a TargetEntry is created:
  *
- * Handles:
+ * - set the declared length of a scalar UDF returning varchar(n) /
+ *   nvarchar(n), see set_udf_string_result_typmod;
+ * - set resorigname to the full (untruncated) original identifier from the
+ *   query source text when the identifier was longer than NAMEDATALEN.
+ *   Handles:
  *   1. Explicit aliases (res->name_location >= 0)
  *   2. Column references without alias - looks up bbf_original_name from
  *      pg_attribute attoptions via the resolved Var.
@@ -3104,6 +3155,9 @@ pltsql_post_transform_target_entry(TargetEntry *te, ResTarget *res,
 
 	if (sql_dialect != SQL_DIALECT_TSQL)
 		return;
+
+	if (te)
+		set_udf_string_result_typmod(te, exprKind);
 
 	sourcetext = pstate->p_sourcetext;
 	if (!sourcetext || !res || !te || !te->resname)

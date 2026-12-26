@@ -1,0 +1,211 @@
+-- A scalar UDF declared RETURNS varchar(n) / nvarchar(n) reports its declared
+-- length in the result metadata, as in T-SQL, instead of varchar(max).
+CREATE DATABASE udf_string_result_typmod_db
+GO
+
+USE udf_string_result_typmod_db
+GO
+
+CREATE TABLE dbo.t (id INT, v30 VARCHAR(30), n30 NVARCHAR(30))
+GO
+
+INSERT INTO dbo.t VALUES (1, 'abcdefghijklmnopqrstuvwxyz', N'abcdefghijklmnopqrstuvwxyz'), (2, 'abc', N'a🙂')
+GO
+~~ROW COUNT: 2~~
+
+
+CREATE FUNCTION dbo.v5 (@p VARCHAR(30)) RETURNS VARCHAR(5) AS BEGIN RETURN @p END
+GO
+
+CREATE FUNCTION dbo.n3 (@p NVARCHAR(30)) RETURNS NVARCHAR(3) AS BEGIN RETURN @p END
+GO
+
+CREATE FUNCTION dbo.vmax (@p VARCHAR(30)) RETURNS VARCHAR(MAX) AS BEGIN RETURN @p END
+GO
+
+CREATE FUNCTION dbo.nmax (@p NVARCHAR(30)) RETURNS NVARCHAR(MAX) AS BEGIN RETURN @p END
+GO
+
+CREATE FUNCTION dbo.v8000 () RETURNS VARCHAR(8000) AS BEGIN RETURN REPLICATE('x', 10) END
+GO
+
+CREATE FUNCTION dbo.vdef (@p VARCHAR(30), @q INT = 2) RETURNS VARCHAR(4) AS BEGIN RETURN LEFT(@p, @q) END
+GO
+
+-- user function named like a built-in: it is a UDF, its declared length applies
+CREATE FUNCTION dbo.[left] (@p VARCHAR(30), @n INT) RETURNS VARCHAR(6) AS BEGIN RETURN @p END
+GO
+
+CREATE VIEW dbo.vw AS SELECT id, dbo.v5(v30) AS v5, dbo.n3(n30) AS n3, dbo.vmax(v30) AS vm FROM dbo.t
+GO
+
+CREATE PROCEDURE dbo.p AS SELECT dbo.v5(v30) AS v5, dbo.n3(n30) AS n3 FROM dbo.t ORDER BY id
+GO
+
+-- values are truncated to the declared length by the function itself
+SELECT id, dbo.v5(v30) AS v5, dbo.n3(n30) AS n3, dbo.vmax(v30) AS vm, dbo.nmax(n30) AS nm FROM dbo.t ORDER BY id
+GO
+~~START~~
+int#!#varchar#!#nvarchar#!#varchar#!#nvarchar
+1#!#abcde#!#abc#!#abcdefghijklmnopqrstuvwxyz#!#abcdefghijklmnopqrstuvwxyz
+2#!#abc#!#a🙂#!#abc#!#a🙂
+~~END~~
+
+
+-- declared lengths in the result metadata
+EXEC sp_describe_first_result_set N'SELECT dbo.v5(v30) AS v5, dbo.n3(n30) AS n3, dbo.vmax(v30) AS vm, dbo.nmax(n30) AS nm, dbo.v8000() AS v8000, dbo.vdef(v30, DEFAULT) AS vdef, dbo.[left](v30, 2) AS udf_left, REPLICATE(v30, 2) AS builtin FROM dbo.t'
+GO
+~~START~~
+bit#!#int#!#varchar#!#bit#!#int#!#nvarchar#!#smallint#!#tinyint#!#tinyint#!#varchar#!#int#!#varchar#!#varchar#!#varchar#!#nvarchar#!#int#!#varchar#!#varchar#!#varchar#!#bit#!#bit#!#bit#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#bit#!#bit#!#bit#!#bit#!#bit#!#smallint#!#smallint#!#smallint#!#int#!#int#!#int#!#tinyint
+0#!#1#!#v5#!#1#!#17051#!#varchar#!#5#!#0#!#0#!#bbf_unicode_cp1_ci_as#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#<NULL>#!#0#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#167#!#5#!#13632521#!#52
+0#!#2#!#n3#!#1#!#17107#!#nvarchar#!#6#!#0#!#0#!#bbf_unicode_cp1_ci_as#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#<NULL>#!#0#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#231#!#6#!#13632521#!#52
+0#!#3#!#vm#!#1#!#17051#!#varchar#!#-1#!#0#!#0#!#bbf_unicode_cp1_ci_as#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#<NULL>#!#0#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#167#!#-1#!#13632521#!#52
+0#!#4#!#nm#!#1#!#17107#!#nvarchar#!#-1#!#0#!#0#!#bbf_unicode_cp1_ci_as#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#<NULL>#!#0#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#231#!#-1#!#13632521#!#52
+0#!#5#!#v8000#!#1#!#17051#!#varchar#!#8000#!#0#!#0#!#bbf_unicode_cp1_ci_as#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#<NULL>#!#0#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#167#!#8000#!#13632521#!#52
+0#!#6#!#vdef#!#1#!#17051#!#varchar#!#4#!#0#!#0#!#bbf_unicode_cp1_ci_as#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#<NULL>#!#0#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#167#!#4#!#13632521#!#52
+0#!#7#!#udf_left#!#1#!#17051#!#varchar#!#6#!#0#!#0#!#bbf_unicode_cp1_ci_as#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#<NULL>#!#0#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#167#!#6#!#13632521#!#52
+0#!#8#!#builtin#!#1#!#17051#!#varchar#!#-1#!#0#!#0#!#bbf_unicode_cp1_ci_as#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#<NULL>#!#0#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#167#!#-1#!#13632521#!#52
+~~END~~
+
+
+-- subquery, CTE, view, procedure
+SELECT s.v5 FROM (SELECT dbo.v5(v30) AS v5 FROM dbo.t) AS s ORDER BY s.v5
+GO
+~~START~~
+varchar
+abc
+abcde
+~~END~~
+
+
+WITH c AS (SELECT dbo.n3(n30) AS n3 FROM dbo.t) SELECT n3 FROM c ORDER BY n3
+GO
+~~START~~
+nvarchar
+a🙂
+abc
+~~END~~
+
+
+SELECT * FROM dbo.vw ORDER BY id
+GO
+~~START~~
+int#!#varchar#!#nvarchar#!#varchar
+1#!#abcde#!#abc#!#abcdefghijklmnopqrstuvwxyz
+2#!#abc#!#a🙂#!#abc
+~~END~~
+
+
+EXEC dbo.p
+GO
+~~START~~
+varchar#!#nvarchar
+abcde#!#abc
+abc#!#a🙂
+~~END~~
+
+
+EXEC sp_describe_first_result_set N'SELECT v5, n3, vm FROM dbo.vw'
+GO
+~~START~~
+bit#!#int#!#varchar#!#bit#!#int#!#nvarchar#!#smallint#!#tinyint#!#tinyint#!#varchar#!#int#!#varchar#!#varchar#!#varchar#!#nvarchar#!#int#!#varchar#!#varchar#!#varchar#!#bit#!#bit#!#bit#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#bit#!#bit#!#bit#!#bit#!#bit#!#smallint#!#smallint#!#smallint#!#int#!#int#!#int#!#tinyint
+0#!#1#!#v5#!#1#!#17051#!#varchar#!#5#!#0#!#0#!#bbf_unicode_cp1_ci_as#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#<NULL>#!#0#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#167#!#5#!#13632521#!#52
+0#!#2#!#n3#!#1#!#17107#!#nvarchar#!#6#!#0#!#0#!#bbf_unicode_cp1_ci_as#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#<NULL>#!#0#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#231#!#6#!#13632521#!#52
+0#!#3#!#vm#!#1#!#17051#!#varchar#!#-1#!#0#!#0#!#bbf_unicode_cp1_ci_as#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#<NULL>#!#0#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#167#!#-1#!#13632521#!#52
+~~END~~
+
+
+-- SELECT INTO creates the columns with the declared length
+SELECT dbo.v5(v30) AS v5, dbo.n3(n30) AS n3, dbo.vmax(v30) AS vm INTO dbo.t_into FROM dbo.t
+GO
+~~ROW COUNT: 2~~
+
+
+SELECT c.name, TYPE_NAME(c.system_type_id) AS type_name, c.max_length FROM sys.columns AS c WHERE c.object_id = OBJECT_ID('dbo.t_into') ORDER BY c.column_id
+GO
+~~START~~
+varchar#!#nvarchar#!#smallint
+v5#!#varchar#!#5
+n3#!#nvarchar#!#6
+vm#!#varchar#!#-1
+~~END~~
+
+
+-- GROUP BY / ORDER BY on the call still match the select list
+SELECT dbo.v5(v30) AS v5, COUNT(*) AS cnt FROM dbo.t GROUP BY dbo.v5(v30) ORDER BY dbo.v5(v30)
+GO
+~~START~~
+varchar#!#int
+abc#!#1
+abcde#!#1
+~~END~~
+
+
+SELECT DISTINCT dbo.n3(n30) AS n3 FROM dbo.t ORDER BY 1
+GO
+~~START~~
+nvarchar
+a🙂
+abc
+~~END~~
+
+
+-- inside a larger expression the length is not derived (out of scope)
+EXEC sp_describe_first_result_set N'SELECT dbo.v5(v30) + ''x'' AS c FROM dbo.t'
+GO
+~~START~~
+bit#!#int#!#varchar#!#bit#!#int#!#nvarchar#!#smallint#!#tinyint#!#tinyint#!#varchar#!#int#!#varchar#!#varchar#!#varchar#!#nvarchar#!#int#!#varchar#!#varchar#!#varchar#!#bit#!#bit#!#bit#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#bit#!#bit#!#bit#!#bit#!#bit#!#smallint#!#smallint#!#smallint#!#int#!#int#!#int#!#tinyint
+0#!#1#!#c#!#1#!#17051#!#varchar#!#-1#!#0#!#0#!#bbf_unicode_cp1_ci_as#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#<NULL>#!#0#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#167#!#-1#!#13632521#!#52
+~~END~~
+
+
+-- EXEC on the scalar function
+EXEC dbo.v5 'abcdefgh'
+GO
+
+DECLARE @r VARCHAR(30)
+EXEC @r = dbo.v5 'abcdefgh'
+SELECT @r AS r
+GO
+~~START~~
+varchar
+abcde
+~~END~~
+
+
+DECLARE @r NVARCHAR(30)
+EXEC @r = dbo.n3 @p = N'a🙂'
+SELECT @r AS r
+GO
+~~START~~
+nvarchar
+a🙂
+~~END~~
+
+
+-- assignment to a variable and UNION
+DECLARE @v VARCHAR(30)
+SELECT @v = dbo.v5(v30) FROM dbo.t WHERE id = 1
+SELECT @v AS v
+GO
+~~START~~
+varchar
+abcde
+~~END~~
+
+
+SELECT dbo.v5(v30) AS u FROM dbo.t UNION ALL SELECT 'abcdefghij' ORDER BY 1
+GO
+~~START~~
+varchar
+abc
+abcde
+abcdefghij
+~~END~~
+
+
+USE master
+GO
+
+DROP DATABASE udf_string_result_typmod_db
+GO
