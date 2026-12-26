@@ -237,7 +237,9 @@ typedef struct ForAutoContext
 	HTAB *ctenameIdxHash;
 } ForAutoContext;
 
+static Aggref *getForAgg(List *target, ForAutoMode mode);
 static bool isForAuto(List *target, ForAutoMode mode);
+static void setForJsonColNames(Query *query);
 static bool handleForAuto(Query *query, ForAutoContext *ctx);
 void checkForAuto(Query *query);
 static bool forAutoWalker(Node *node, ForAutoContext *ctx);
@@ -2286,20 +2288,26 @@ init_for_auto_agg_oids(void)
 }
 
 /*
- * isForAuto - Check if a target list represents a FOR JSON/XML AUTO query
+ * getForAgg - Return the FOR JSON or FOR XML aggregate of a target list
  *
- * For JSON: checks resname == "json" and mode value == 0
- * For XML: checks resname == "xml" and mode value == 1
- * Also handles nested FuncExpr (type coercion wrapper).
+ * The query structure we're looking for:
+ *
+ * TargetEntry (resname = "xml" or "json")
+ * -> FuncExpr (wrapper function: xml/json output)
+ * -> args[0]: Aggref (tsql_select_for_json_agg, tsql_select_for_xml_agg or
+ *    tsql_select_for_xml_text_agg)
+ *
+ * The Aggref may also be nested inside another FuncExpr (type coercion).
+ * Returns NULL when the target list has no such aggregate.
  */
-static bool
-isForAuto(List *target, ForAutoMode mode)
+static Aggref *
+getForAgg(List *target, ForAutoMode mode)
 {
 	const char *resname = (mode == FOR_AUTO_JSON) ? "json" : "xml";
-	int mode_value = (mode == FOR_AUTO_JSON) ? 0 : 1;
-	Oid agg_oid1;
-	Oid agg_oid2;
-	Aggref *agg = NULL;
+	TargetEntry *te;
+	List	   *args;
+	Node	   *firstArg;
+	Aggref	   *agg = NULL;
 
 	/* Prefetch aggregate OIDs on first call */
 	if (!OidIsValid(for_xml_agg_oid) ||
@@ -2307,86 +2315,63 @@ isForAuto(List *target, ForAutoMode mode)
 		!OidIsValid(for_json_agg_oid))
 		init_for_auto_agg_oids();
 
+	if (target == NIL || !IsA(linitial(target), TargetEntry))
+		return NULL;
+	te = linitial_node(TargetEntry, target);
+	if (te->resname == NULL || strcmp(te->resname, resname) != 0 ||
+		te->expr == NULL || !IsA(te->expr, FuncExpr))
+		return NULL;
+
+	args = ((FuncExpr *) te->expr)->args;
+	if (args == NIL)
+		return NULL;
+	firstArg = linitial(args);
+
+	/* Extract Aggref: either direct or nested inside a FuncExpr (TYPE case) */
+	if (IsA(firstArg, Aggref))
+		agg = (Aggref *) firstArg;
+	else if (IsA(firstArg, FuncExpr))
+	{
+		List	   *innerArgs = ((FuncExpr *) firstArg)->args;
+
+		if (innerArgs != NIL && IsA(linitial(innerArgs), Aggref))
+			agg = (Aggref *) linitial(innerArgs);
+	}
+	if (agg == NULL)
+		return NULL;
+
+	/* Validate the Aggref is the expected FOR aggregate */
 	if (mode == FOR_AUTO_JSON)
 	{
-		agg_oid1 = for_json_agg_oid;
-		agg_oid2 = InvalidOid;	/* JSON mode has no text-variant aggregate */
-
-		/* If the JSON aggregate isn't resolved yet, fall back to false */
-		if (!OidIsValid(agg_oid1))
-			return false;
+		if (!OidIsValid(for_json_agg_oid) || agg->aggfnoid != for_json_agg_oid)
+			return NULL;
 	}
-	else
-	{
-		agg_oid1 = for_xml_agg_oid;
-		agg_oid2 = for_xml_text_agg_oid;
+	else if ((!OidIsValid(for_xml_agg_oid) || agg->aggfnoid != for_xml_agg_oid) &&
+			 (!OidIsValid(for_xml_text_agg_oid) || agg->aggfnoid != for_xml_text_agg_oid))
+		return NULL;
 
-		/* If neither XML aggregate is resolved yet, fall back to false */
-		if (!OidIsValid(agg_oid1) && !OidIsValid(agg_oid2))
-			return false;
-	}
+	return agg;
+}
 
-	/*
-	 * The query structure we're looking for:
-	 *
-	 * TargetEntry (resname = "xml" or "json")
-	 * -> FuncExpr (wrapper function: xml/json output)
-	 * -> args[0]: Aggref (tsql_select_for_xml_agg or tsql_select_for_xml_text_agg)
-	 * -> args[1]: TargetEntry
-	 * -> expr: Const (INT4, value = mode: 0=JSON_AUTO, 1=XML_AUTO)
-	 *
-	 * The Aggref may also be nested inside another FuncExpr (type coercion).
-	 */
+/*
+ * isForAuto - Check if a target list represents a FOR JSON/XML AUTO query
+ *
+ * The aggregate's second argument is the mode: 0 for JSON AUTO, 1 for XML
+ * AUTO.
+ */
+static bool
+isForAuto(List *target, ForAutoMode mode)
+{
+	int			mode_value = (mode == FOR_AUTO_JSON) ? 0 : 1;
+	Aggref	   *agg = getForAgg(target, mode);
+	TargetEntry *te2;
 
-	if (target != NULL && list_length(target) > 0)
-	{
-		ListCell *lc = list_head(target);
-		if (lc != NULL && nodeTag(lfirst(lc)) == T_TargetEntry)
-		{
-			TargetEntry *te = lfirst_node(TargetEntry, lc);
-			if (te && te->resname && strcmp(te->resname, resname) == 0 &&
-				te->expr != NULL && nodeTag(te->expr) == T_FuncExpr)
-			{
-				List *args = ((FuncExpr *) te->expr)->args;
-				if (args != NULL && list_length(args) > 0)
-				{
-					Node *firstArg = linitial(args);
-
-					/* Extract Aggref: either direct or nested inside a FuncExpr (TYPE case) */
-					if (nodeTag(firstArg) == T_Aggref)
-						agg = (Aggref *) firstArg;
-					else if (nodeTag(firstArg) == T_FuncExpr)
-					{
-						FuncExpr *innerFunc = (FuncExpr *) firstArg;
-						List *innerArgs = innerFunc->args;
-						if (innerArgs != NULL && list_length(innerArgs) > 0 &&
-							nodeTag(linitial(innerArgs)) == T_Aggref)
-							agg = (Aggref *) linitial(innerArgs);
-					}
-
-					/* Validate the Aggref is the expected FOR AUTO aggregate */
-					if (agg != NULL)
-					{
-						List *aggargs = agg->args;
-						if (agg->aggfnoid != agg_oid1 && agg->aggfnoid != agg_oid2)
-							return false;
-						if (aggargs != NULL && list_length(aggargs) > 1 &&
-							nodeTag(lsecond(aggargs)) == T_TargetEntry)
-						{
-							TargetEntry *te2 = lsecond_node(TargetEntry, aggargs);
-							if (te2->expr != NULL && nodeTag(te2->expr) == T_Const)
-							{
-								Const *c = (Const *) te2->expr;
-								if (c->consttype == INT4OID && c->constvalue == mode_value)
-									return true;
-							}
-						}
-					}
-				}
-			}
-		}
-	}
-	return false;
+	if (agg == NULL || list_length(agg->args) < 2)
+		return false;
+	te2 = lsecond_node(TargetEntry, agg->args);
+	return te2->expr != NULL && IsA(te2->expr, Const) &&
+		((Const *) te2->expr)->consttype == INT4OID &&
+		DatumGetInt32(((Const *) te2->expr)->constvalue) == mode_value;
 }
 
 /*
@@ -2547,6 +2532,11 @@ buildJsonEntry(int nestLevel, char* tableAlias, TargetEntry* te)
 	appendStringInfoChar(new_resname, '.');
 	appendStringInfoString(new_resname, colname);
 	te->resname = new_resname->data;
+	/*
+	 * resname holds the full JSONAUTOALIAS name, so the original alias must
+	 * not be used for the key.
+	 */
+	te->resorigname = NULL;
 	return te;
 }
 
@@ -3043,24 +3033,10 @@ processAutoColumns(Query *wrapperQuery, Query *origQuery, Alias *wrapperRteAlias
 	/* XML AUTO: inject metadata string into aggregate's 9th argument */
 	if (mode == FOR_AUTO_XML)
 	{
-		List *wTarget = wrapperQuery->targetList;
-		TargetEntry *wrapperTe = linitial_node(TargetEntry, wTarget);
-		FuncExpr *wrapperFunc = (FuncExpr *) wrapperTe->expr;
-		Node *firstArg = linitial(wrapperFunc->args);
-		Aggref *agg;
+		/* isForAuto has already found the aggregate */
+		Aggref *agg = getForAgg(wrapperQuery->targetList, FOR_AUTO_XML);
 
-		/* Handle both direct Aggref and Aggref wrapped in FuncExpr (TYPE case) */
-		if (nodeTag(firstArg) == T_Aggref)
-			agg = (Aggref *) firstArg;
-		else if (nodeTag(firstArg) == T_FuncExpr)
-		{
-			FuncExpr *innerFunc = (FuncExpr *) firstArg;
-			agg = linitial_node(Aggref, innerFunc->args);
-		}
-		else
-			ereport(ERROR,
-					(errcode(ERRCODE_INTERNAL_ERROR),
-					 errmsg("FOR XML AUTO: unexpected node type in aggregate wrapper")));
+		Assert(agg != NULL);
 
 		if (list_length(agg->args) >= 8)
 		{
@@ -3137,6 +3113,8 @@ void checkForAuto(Query *query)
 
 static bool forAutoWalker(Node *node, ForAutoContext *ctx)
 {
+	bool		result;
+
 	if (node == NULL)
 		return false;
 	if (IsA(node, Query))
@@ -3189,9 +3167,69 @@ static bool forAutoWalker(Node *node, ForAutoContext *ctx)
 		query_tree_walker(q, forAutoWalker, (void *) ctx, 0);
 
 		/* Then check if this layer has FOR JSON AUTO or FOR XML AUTO */
-		return handleForAuto(q, ctx);
+		result = handleForAuto(q, ctx);
+		setForJsonColNames(q);
+		return result;
 	}
 	return expression_tree_walker(node, forAutoWalker, (void *) ctx);
+}
+
+/*
+ * setForJsonColNames - Pass long column names to the FOR JSON aggregate
+ *
+ * FOR JSON reads its keys from the row type of the FOR JSON subquery, which
+ * keeps at most NAMEDATALEN - 1 bytes of a name. When a column name is longer,
+ * fill the aggregate's col_names argument with the full name of each column.
+ */
+static void
+setForJsonColNames(Query *query)
+{
+	Aggref	   *agg = getForAgg(query->targetList, FOR_AUTO_JSON);
+	TargetEntry *namesTe;
+	Const	   *namesConst;
+	RangeTblEntry *rte;
+	Datum	   *names;
+	int			nnames = 0;
+	bool		has_long_name = false;
+	ListCell   *lc;
+
+	if (agg == NULL || list_length(agg->args) < 6 || query->rtable == NIL)
+		return;
+	namesTe = list_nth_node(TargetEntry, agg->args, 5);
+	rte = linitial_node(RangeTblEntry, query->rtable);
+	if (!IsA(namesTe->expr, Const) || rte->rtekind != RTE_SUBQUERY ||
+		rte->subquery == NULL)
+		return;
+	namesConst = (Const *) namesTe->expr;
+	if (namesConst->consttype != TEXTARRAYOID || !namesConst->constisnull)
+		return;
+
+	foreach(lc, rte->subquery->targetList)
+	{
+		TargetEntry *te = lfirst_node(TargetEntry, lc);
+		char	   *name = te->resorigname ? te->resorigname : te->resname;
+
+		if (te->resjunk)
+			continue;
+		if (name == NULL)
+			return;
+		if (strlen(name) >= NAMEDATALEN)
+			has_long_name = true;
+	}
+	if (!has_long_name)
+		return;
+
+	names = palloc(sizeof(Datum) * list_length(rte->subquery->targetList));
+	foreach(lc, rte->subquery->targetList)
+	{
+		TargetEntry *te = lfirst_node(TargetEntry, lc);
+
+		if (!te->resjunk)
+			names[nnames++] = CStringGetTextDatum(te->resorigname ? te->resorigname : te->resname);
+	}
+
+	namesConst->constvalue = PointerGetDatum(construct_array_builtin(names, nnames, TEXTOID));
+	namesConst->constisnull = false;
 }
 
 

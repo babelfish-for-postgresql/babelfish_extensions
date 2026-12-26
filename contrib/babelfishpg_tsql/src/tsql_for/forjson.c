@@ -19,12 +19,17 @@
 #include "utils/syscache.h"
 #include "utils/typcache.h"
 #include "utils/hsearch.h"
+#include "utils/array.h"
+#include "mb/pg_wchar.h"
 #include "catalog/pg_type.h"
 #include "catalog/namespace.h"
 
 #include "tsql_for.h"
 
 #define TABLE_SIZE 100
+
+/* a T-SQL column name or alias has at most 128 characters */
+#define JSON_PATH_KEY_SIZE (128 * MAX_MULTIBYTE_CHAR_LEN + 1)
 
 // For holding information regarding the state of the FOR JSON call
 // Necessary to pass information regarding root_name & without_array-wrappers
@@ -33,19 +38,24 @@ typedef struct {
 	bool without_array_wrapper;
 	char *root_name;
 	JsonbValue* jsonbArray;
+	/* full column names, when a name is longer than the row type keeps */
+	char **col_names;
+	int ncol_names;
 } forjson_state;
 
 // Entry struct for use in HashTable
 typedef struct {
-	char path[NAMEDATALEN];
+	char path[JSON_PATH_KEY_SIZE];
 	JsonbValue *value;
 	JsonbValue *parent;
 	int idx;
 } JsonbEntry;
 
-static void tsql_row_to_json(JsonbValue* jsonbArray, Datum record, bool include_null_values);
+static void tsql_row_to_json(forjson_state *state, Datum record, bool include_null_values);
 
-static void tsql_auto_row_to_json(JsonbValue* jsonbArray, Datum record, bool include_null_values);
+static void tsql_auto_row_to_json(forjson_state *state, Datum record, bool include_null_values);
+
+static char *get_json_colname(forjson_state *state, TupleDesc tupdesc, int i);
 
 static char** determine_parts(const char* str, int *num);
 
@@ -86,11 +96,11 @@ tsql_query_to_json_sfunc(PG_FUNCTION_ARGS)
 		elog(ERROR, "aggregate function called in non-aggregate context");
 	old_context = MemoryContextSwitchTo(agg_context);
 
-	for (int i = 1; i < PG_NARGS() - 1; i++)
+	for (int i = 1; i <= 4; i++)
 	{
 		/*
-		 * only state and root_name can be null, so check the other params for
-		 * safety
+		 * only state, root_name and col_names can be null, so check the other
+		 * params for safety
 		 */
 		if (PG_ARGISNULL(i))
 				PG_RETURN_NULL();
@@ -116,6 +126,21 @@ tsql_query_to_json_sfunc(PG_FUNCTION_ARGS)
 		state->jsonbArray = jsonbArray;
 		state->without_array_wrapper = without_array_wrapper;
 		state->root_name = root_name;
+		state->col_names = NULL;
+		state->ncol_names = 0;
+
+		/* the deprecated aggregate kept for older views passes no col_names */
+		if (PG_NARGS() > 6 && !PG_ARGISNULL(6))
+		{
+			Datum	   *elems;
+			bool	   *nulls;
+
+			deconstruct_array_builtin(PG_GETARG_ARRAYTYPE_P(6), TEXTOID,
+									  &elems, &nulls, &state->ncol_names);
+			state->col_names = palloc(sizeof(char *) * state->ncol_names);
+			for (int i = 0; i < state->ncol_names; i++)
+				state->col_names[i] = nulls[i] ? NULL : TextDatumGetCString(elems[i]);
+		}
 	}
 	else
 	{
@@ -125,11 +150,11 @@ tsql_query_to_json_sfunc(PG_FUNCTION_ARGS)
 	switch (mode)
 	{
 		case TSQL_FORJSON_AUTO:
-			tsql_auto_row_to_json(jsonbArray, record, include_null_values);
+			tsql_auto_row_to_json(state, record, include_null_values);
 			break;
 		case TSQL_FORJSON_PATH: /* FOR JSON PATH */
 			/* add the current row to the state */
-			tsql_row_to_json(jsonbArray, record, include_null_values);
+			tsql_row_to_json(state, record, include_null_values);
 			break;
 		default:
 			/* Invalid mode, should not happen, report internal error */
@@ -146,8 +171,9 @@ tsql_query_to_json_sfunc(PG_FUNCTION_ARGS)
 // Creates a Jsonb row object, processes the row, determines if it should be inserted as a nested json object
 // inserts json object to row and then into the main jsonbArray.
 static void
-tsql_auto_row_to_json(JsonbValue* jsonbArray, Datum record, bool include_null_values)
+tsql_auto_row_to_json(forjson_state *state, Datum record, bool include_null_values)
 {
+	JsonbValue *jsonbArray = state->jsonbArray;
 	// HashTable
 	HTAB	   *jsonbHash;
 	HASHCTL		ct;
@@ -184,7 +210,7 @@ tsql_auto_row_to_json(JsonbValue* jsonbArray, Datum record, bool include_null_va
 
 	// Initialize the hashTable to hold information regarding the nested json objects within the row
 	memset(&ct, 0, sizeof(ct));
-	ct.keysize = NAMEDATALEN;
+	ct.keysize = JSON_PATH_KEY_SIZE;
 	ct.entrysize = sizeof(JsonbEntry);
 	jsonbHash = hash_create("JsonbHash", TABLE_SIZE, &ct, HASH_ELEM | HASH_STRINGS);
 
@@ -218,7 +244,7 @@ tsql_auto_row_to_json(JsonbValue* jsonbArray, Datum record, bool include_null_va
 		if (att->attisdropped)
 			continue;
 
-		colname = NameStr(att->attname);
+		colname = get_json_colname(state, tupdesc, i);
 
 		if (!strcmp(colname, "\?column\?")) /* When column name or alias is
 											 * not provided */
@@ -396,7 +422,7 @@ tsql_auto_row_to_json(JsonbValue* jsonbArray, Datum record, bool include_null_va
 			{
 				/* create hashEntry for this layer (hashKey == "<nesting_level>") */
 				hashEntry = (JsonbEntry *) hash_search(jsonbHash, (void *) hashKey, HASH_ENTER, NULL);
-				strlcpy(hashEntry->path, hashKey, NAMEDATALEN);
+				strlcpy(hashEntry->path, hashKey, JSON_PATH_KEY_SIZE);
 				nestedVal = create_json_array(parts[2], colname, nestedVal, &hashEntry->idx);
 				hashEntry->value = nestedVal;
 
@@ -470,8 +496,9 @@ tsql_auto_row_to_json(JsonbValue* jsonbArray, Datum record, bool include_null_va
 // Creates a Jsonb row object, processes the row, determines if it should be inserted as a nested json object
 // inserts json object to row and then into the main jsonbArray.
 static void
-tsql_row_to_json(JsonbValue* jsonbArray, Datum record, bool include_null_values)
+tsql_row_to_json(forjson_state *state, Datum record, bool include_null_values)
 {
+	JsonbValue *jsonbArray = state->jsonbArray;
 	// HashTable
 	HTAB	   *jsonbHash;
 	HASHCTL		ct;
@@ -506,7 +533,7 @@ tsql_row_to_json(JsonbValue* jsonbArray, Datum record, bool include_null_values)
 
 	// Initialize the hashTable to hold information regarding the nested json objects within the row
 	memset(&ct, 0, sizeof(ct));
-	ct.keysize = NAMEDATALEN;
+	ct.keysize = JSON_PATH_KEY_SIZE;
 	ct.entrysize = sizeof(JsonbEntry);
 	jsonbHash = hash_create("JsonbHash", TABLE_SIZE, &ct, HASH_ELEM | HASH_STRINGS);
 
@@ -540,7 +567,7 @@ tsql_row_to_json(JsonbValue* jsonbArray, Datum record, bool include_null_values)
 		if (att->attisdropped)
 			continue;
 
-		colname = NameStr(att->attname);
+		colname = get_json_colname(state, tupdesc, i);
 
 		/* When column name or alias is not provided */
 		if (!colname || !strcmp(colname, "\?column\?") || colname[0] == '\0')
@@ -685,7 +712,7 @@ tsql_row_to_json(JsonbValue* jsonbArray, Datum record, bool include_null_values)
 
 				// If it does not exist
 				hashEntry = (JsonbEntry *) hash_search(jsonbHash, (void *) hashKey, HASH_ENTER, NULL);
-				strlcpy(hashEntry->path, hashKey, NAMEDATALEN);
+				strlcpy(hashEntry->path, hashKey, JSON_PATH_KEY_SIZE);
 				hashEntry->value = nestedVal;
 				nestedVal = create_json(parts[j], nestedVal, &hashEntry->idx);
 
@@ -1128,4 +1155,17 @@ remove_index_and_alias(const char* str)
 			return (char*) (str + index);
 	}
 	return (char*) str;
+}
+
+/*
+ * Return the name of column i. The row type keeps at most NAMEDATALEN - 1
+ * bytes of a name, so a longer name comes from col_names.
+ */
+static char *
+get_json_colname(forjson_state *state, TupleDesc tupdesc, int i)
+{
+	if (state->col_names && state->ncol_names == tupdesc->natts &&
+		state->col_names[i] && state->col_names[i][0] != '\0')
+		return state->col_names[i];
+	return NameStr(TupleDescAttr(tupdesc, i)->attname);
 }
