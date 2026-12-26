@@ -1,54 +1,54 @@
-CREATE DATABASE db1;
+CREATE DATABASE h19227b_db1;
 GO
 
-USE db1;
+USE h19227b_db1;
 GO
 
-CREATE LOGIN login1 WITH PASSWORD = '123';
+CREATE LOGIN h19227b_login1 WITH PASSWORD = '123';
 GO
 
-ALTER LOGIN login1 disable;
+ALTER LOGIN h19227b_login1 disable;
 GO
 
-SELECT is_disabled FROM sys.server_principals WHERE name = 'login1';
+SELECT is_disabled FROM sys.server_principals WHERE name = 'h19227b_login1';
 GO
 
-ALTER LOGIN login1 enable;
+ALTER LOGIN h19227b_login1 enable;
 GO
 
 USE MASTER;
 GO
 
-DROP DATABASE db1;
+DROP DATABASE h19227b_db1;
 GO
 
-DROP LOGIN login1;
+DROP LOGIN h19227b_login1;
 GO
 
 -- Tests for db level collation
-CREATE DATABASE db1 COLLATE BBF_Unicode_CP1_CI_AI;
+CREATE DATABASE h19227b_db1 COLLATE BBF_Unicode_CP1_CI_AI;
 GO
 
-USE db1;
+USE h19227b_db1;
 GO
 
-CREATE LOGIN login1 WITH PASSWORD = '123';
+CREATE LOGIN h19227b_login1 WITH PASSWORD = '123';
 GO
 
-ALTER LOGIN login1 disable;
+ALTER LOGIN h19227b_login1 disable;
 GO
 
-SELECT is_disabled FROM sys.server_principals WHERE name = 'login1';
+SELECT is_disabled FROM sys.server_principals WHERE name = 'h19227b_login1';
 GO
 
-ALTER LOGIN login1 enable;
+ALTER LOGIN h19227b_login1 enable;
 GO
 
 USE MASTER;
 GO
 
-DROP DATABASE db1;
+DROP DATABASE h19227b_db1;
 GO
 
-DROP LOGIN login1;
+DROP LOGIN h19227b_login1;
 GO

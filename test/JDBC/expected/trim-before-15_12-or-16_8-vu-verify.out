@@ -299,7 +299,7 @@ varchar
 
 
 -- with table column of type varchar with collation chinese_prc_ci_as
-SELECT '|' + TRIM(b FROM a) + '|' FROM babel_4489_trim_chinese_prc_ci_as
+SELECT '|' + TRIM(b FROM a) + '|' FROM hddd6b9_babel_4489_trim_chinese_prc_ci_as
 GO
 ~~START~~
 varchar
@@ -307,7 +307,7 @@ varchar
 ~~END~~
 
 
-SELECT '|' + TRIM(b FROM a) COLLATE CHINESE_PRC_CI_AS + '|' FROM babel_4489_trim_chinese_prc_ci_as
+SELECT '|' + TRIM(b FROM a) COLLATE CHINESE_PRC_CI_AS + '|' FROM hddd6b9_babel_4489_trim_chinese_prc_ci_as
 GO
 ~~START~~
 varchar
@@ -316,7 +316,7 @@ varchar
 
 
 -- with table column of type varchar with collation chinese_prc_cs_as
-SELECT '|' + TRIM(b FROM a) + '|' FROM babel_4489_trim_chinese_prc_cs_as
+SELECT '|' + TRIM(b FROM a) + '|' FROM hddd6b9_babel_4489_trim_chinese_prc_cs_as
 GO
 ~~START~~
 varchar
@@ -324,7 +324,7 @@ varchar
 ~~END~~
 
 
-SELECT '|' + TRIM(b FROM a) COLLATE CHINESE_PRC_CS_AS + '|' FROM babel_4489_trim_chinese_prc_cs_as
+SELECT '|' + TRIM(b FROM a) COLLATE CHINESE_PRC_CS_AS + '|' FROM hddd6b9_babel_4489_trim_chinese_prc_cs_as
 GO
 ~~START~~
 varchar
@@ -333,7 +333,7 @@ varchar
 
 
 -- with table column of type varchar with collation chinese_prc_ci_ai
-SELECT '|' + TRIM(b FROM a) + '|' FROM babel_4489_trim_chinese_prc_ci_ai
+SELECT '|' + TRIM(b FROM a) + '|' FROM hddd6b9_babel_4489_trim_chinese_prc_ci_ai
 GO
 ~~START~~
 varchar
@@ -341,7 +341,7 @@ varchar
 ~~END~~
 
 
-SELECT '|' + TRIM(b FROM a) COLLATE CHINESE_PRC_CI_AI + '|' FROM babel_4489_trim_chinese_prc_ci_ai
+SELECT '|' + TRIM(b FROM a) COLLATE CHINESE_PRC_CI_AI + '|' FROM hddd6b9_babel_4489_trim_chinese_prc_ci_ai
 GO
 ~~START~~
 varchar
@@ -350,7 +350,7 @@ varchar
 
 
 -- with table column of type varchar with collation arabic_prc_ci_as
-SELECT '|' + TRIM(b FROM a) + '|' FROM babel_4489_trim_arabic_ci_as
+SELECT '|' + TRIM(b FROM a) + '|' FROM hddd6b9_babel_4489_trim_arabic_ci_as
 GO
 ~~START~~
 varchar
@@ -358,7 +358,7 @@ varchar
 ~~END~~
 
 
-SELECT '|' + TRIM(b FROM a) COLLATE ARABIC_CI_AS + '|' FROM babel_4489_trim_arabic_ci_as
+SELECT '|' + TRIM(b FROM a) COLLATE ARABIC_CI_AS + '|' FROM hddd6b9_babel_4489_trim_arabic_ci_as
 GO
 ~~START~~
 varchar
@@ -367,7 +367,7 @@ varchar
 
 
 -- with table column of type varchar with collation arabic_prc_cs_as
-SELECT '|' + TRIM(b FROM a) + '|' FROM babel_4489_trim_arabic_cs_as
+SELECT '|' + TRIM(b FROM a) + '|' FROM hddd6b9_babel_4489_trim_arabic_cs_as
 GO
 ~~START~~
 varchar
@@ -375,7 +375,7 @@ varchar
 ~~END~~
 
 
-SELECT '|' + TRIM(b FROM a) COLLATE ARABIC_CS_AS + '|' FROM babel_4489_trim_arabic_cs_as
+SELECT '|' + TRIM(b FROM a) COLLATE ARABIC_CS_AS + '|' FROM hddd6b9_babel_4489_trim_arabic_cs_as
 GO
 ~~START~~
 varchar
@@ -384,7 +384,7 @@ varchar
 
 
 -- with table column of type varchar with collation arabic_prc_ci_ai
-SELECT '|' + TRIM(b FROM a) + '|' FROM babel_4489_trim_arabic_ci_ai
+SELECT '|' + TRIM(b FROM a) + '|' FROM hddd6b9_babel_4489_trim_arabic_ci_ai
 GO
 ~~START~~
 varchar
@@ -392,7 +392,7 @@ varchar
 ~~END~~
 
 
-SELECT '|' + TRIM(b FROM a) COLLATE ARABIC_CI_AI + '|' FROM babel_4489_trim_arabic_ci_ai
+SELECT '|' + TRIM(b FROM a) COLLATE ARABIC_CI_AI + '|' FROM hddd6b9_babel_4489_trim_arabic_ci_ai
 GO
 ~~START~~
 varchar
@@ -447,7 +447,7 @@ nvarchar
 
 
 -- with table column of type nchar
-SELECT '|' + TRIM(b FROM a) + '|' FROM babel_4489_trim_t1 
+SELECT '|' + TRIM(b FROM a) + '|' FROM hddd6b9_babel_4489_trim_t1 
 GO
 ~~START~~
 nvarchar
@@ -511,7 +511,7 @@ nvarchar
 
 
 -- dependent objects
-SELECT * FROM babel_4489_trim_dep_view
+SELECT * FROM hddd6b9_babel_4489_trim_dep_view
 GO
 ~~START~~
 nvarchar
@@ -519,7 +519,7 @@ nvarchar
 ~~END~~
 
 
-EXEC babel_4489_trim_dep_proc
+EXEC hddd6b9_babel_4489_trim_dep_proc
 GO
 ~~START~~
 nvarchar
@@ -527,7 +527,7 @@ nvarchar
 ~~END~~
 
 
-SELECT * FROM babel_4489_trim_dep_func()
+SELECT * FROM hddd6b9_babel_4489_trim_dep_func()
 GO
 ~~START~~
 nvarchar
@@ -535,7 +535,7 @@ nvarchar
 ~~END~~
 
 
-SELECT * FROM babel_4489_trim_itvf_func()
+SELECT * FROM hddd6b9_babel_4489_trim_itvf_func()
 GO
 ~~START~~
 nvarchar
@@ -543,7 +543,7 @@ nvarchar
 ~~END~~
 
 
-SELECT * FROM babel_4489_trim_dep_view_1
+SELECT * FROM hddd6b9_babel_4489_trim_dep_view_1
 GO
 ~~START~~
 nvarchar
@@ -552,7 +552,7 @@ nvarchar
 ~~END~~
 
 
-SELECT * FROM babel_4489_trim_dep_view_2
+SELECT * FROM hddd6b9_babel_4489_trim_dep_view_2
 GO
 ~~START~~
 nvarchar
@@ -560,7 +560,7 @@ nvarchar
 ~~END~~
 
 
-SELECT * FROM babel_4489_trim_dep_view_3
+SELECT * FROM hddd6b9_babel_4489_trim_dep_view_3
 GO
 ~~START~~
 varchar
@@ -568,7 +568,7 @@ varchar
 ~~END~~
 
 
-SELECT * FROM babel_4489_trim_dep_view_4
+SELECT * FROM hddd6b9_babel_4489_trim_dep_view_4
 GO
 ~~START~~
 varchar
@@ -576,7 +576,7 @@ varchar
 ~~END~~
 
 
-SELECT * FROM babel_4489_trim_dep_view_5
+SELECT * FROM hddd6b9_babel_4489_trim_dep_view_5
 GO
 ~~START~~
 varchar
@@ -585,7 +585,7 @@ varchar
 ~~ERROR (Message: Argument data type varbinary is invalid for argument 1 of Trim function.)~~
 
 
-SELECT * FROM babel_4489_trim_dep_view_6
+SELECT * FROM hddd6b9_babel_4489_trim_dep_view_6
 GO
 ~~START~~
 varchar
@@ -1028,7 +1028,7 @@ varchar
 
 -- input type UDT
 -- -- in table babel_4489_trim_UDT, col 'a' has basetype image and col 'b' has basetype varchar
-SELECT TRIM(a) FROM babel_4489_trim_UDT
+SELECT TRIM(a) FROM hddd6b9_babel_4489_trim_UDT
 GO
 ~~START~~
 varchar
@@ -1036,7 +1036,7 @@ abcdef
 ~~END~~
 
 
-SELECT TRIM(b) FROM babel_4489_trim_UDT
+SELECT TRIM(b) FROM hddd6b9_babel_4489_trim_UDT
 GO
 ~~START~~
 varchar
@@ -1045,7 +1045,7 @@ abcdef
 
 
 DECLARE @charSet VARCHAR(10) = 'ab'
-SELECT TRIM(@charSet FROM a) FROM babel_4489_trim_UDT
+SELECT TRIM(@charSet FROM a) FROM hddd6b9_babel_4489_trim_UDT
 GO
 ~~START~~
 varchar
@@ -1054,7 +1054,7 @@ cdef
 
 
 DECLARE @charSet VARCHAR(10) = 'ab'
-SELECT TRIM(@charSet FROM b) FROM babel_4489_trim_UDT
+SELECT TRIM(@charSet FROM b) FROM hddd6b9_babel_4489_trim_UDT
 GO
 ~~START~~
 varchar
@@ -1063,7 +1063,7 @@ cdef
 
 
 -- Arguments with pg datatypes
-SELECT TRIM(a) FROM dbo.babel_4489_trim_psql_t1
+SELECT TRIM(a) FROM dbo.hddd6b9_babel_4489_trim_psql_t1
 GO
 ~~START~~
 varchar
@@ -1071,7 +1071,7 @@ abcdefghi
 ~~END~~
 
 
-SELECT TRIM(b FROM a) FROM dbo.babel_4489_trim_psql_t1
+SELECT TRIM(b FROM a) FROM dbo.hddd6b9_babel_4489_trim_psql_t1
 GO
 ~~START~~
 varchar
@@ -1079,7 +1079,7 @@ varchar
 ~~END~~
 
 
-SELECT TRIM(a) FROM dbo.babel_4489_trim_psql_t2
+SELECT TRIM(a) FROM dbo.hddd6b9_babel_4489_trim_psql_t2
 GO
 ~~START~~
 varchar
@@ -1087,7 +1087,7 @@ abcdefghi
 ~~END~~
 
 
-SELECT TRIM(b FROM a) FROM dbo.babel_4489_trim_psql_t2
+SELECT TRIM(b FROM a) FROM dbo.hddd6b9_babel_4489_trim_psql_t2
 GO
 ~~START~~
 varchar
@@ -1095,7 +1095,7 @@ varchar
 ~~END~~
 
 
-SELECT TRIM(a) FROM dbo.babel_4489_trim_psql_t3
+SELECT TRIM(a) FROM dbo.hddd6b9_babel_4489_trim_psql_t3
 GO
 ~~START~~
 varchar
@@ -1103,7 +1103,7 @@ abcdefghi
 ~~END~~
 
 
-SELECT TRIM(b FROM a) FROM dbo.babel_4489_trim_psql_t3
+SELECT TRIM(b FROM a) FROM dbo.hddd6b9_babel_4489_trim_psql_t3
 GO
 ~~START~~
 varchar
@@ -1111,7 +1111,7 @@ varchar
 ~~END~~
 
 
-SELECT TRIM(a) FROM dbo.babel_4489_trim_psql_t4
+SELECT TRIM(a) FROM dbo.hddd6b9_babel_4489_trim_psql_t4
 GO
 ~~START~~
 varchar
@@ -1119,7 +1119,7 @@ abcdefghi
 ~~END~~
 
 
-SELECT TRIM(b FROM a) FROM dbo.babel_4489_trim_psql_t4
+SELECT TRIM(b FROM a) FROM dbo.hddd6b9_babel_4489_trim_psql_t4
 GO
 ~~START~~
 varchar
@@ -1127,7 +1127,7 @@ cdefgh
 ~~END~~
 
 
-SELECT TRIM(a) FROM dbo.babel_4489_trim_psql_t5
+SELECT TRIM(a) FROM dbo.hddd6b9_babel_4489_trim_psql_t5
 GO
 ~~START~~
 varchar
@@ -1135,7 +1135,7 @@ abcdefghi
 ~~END~~
 
 
-SELECT TRIM(b FROM a) FROM dbo.babel_4489_trim_psql_t5
+SELECT TRIM(b FROM a) FROM dbo.hddd6b9_babel_4489_trim_psql_t5
 GO
 ~~START~~
 varchar
@@ -1143,7 +1143,7 @@ cdefgh
 ~~END~~
 
 
-SELECT TRIM(a) FROM dbo.babel_4489_trim_psql_t6
+SELECT TRIM(a) FROM dbo.hddd6b9_babel_4489_trim_psql_t6
 GO
 ~~START~~
 varchar
@@ -1151,7 +1151,7 @@ varchar
 ~~END~~
 
 
-SELECT TRIM(b FROM a) FROM dbo.babel_4489_trim_psql_t6
+SELECT TRIM(b FROM a) FROM dbo.hddd6b9_babel_4489_trim_psql_t6
 GO
 ~~START~~
 varchar
@@ -1159,7 +1159,7 @@ varchar
 ~~END~~
 
 
-SELECT TRIM(a) FROM dbo.babel_4489_trim_psql_t7
+SELECT TRIM(a) FROM dbo.hddd6b9_babel_4489_trim_psql_t7
 GO
 ~~START~~
 varchar
@@ -1167,7 +1167,7 @@ varchar
 ~~END~~
 
 
-SELECT TRIM(b FROM a) FROM dbo.babel_4489_trim_psql_t7
+SELECT TRIM(b FROM a) FROM dbo.hddd6b9_babel_4489_trim_psql_t7
 GO
 ~~START~~
 varchar
@@ -1175,21 +1175,21 @@ varchar
 ~~END~~
 
 
-SELECT TRIM(a) FROM dbo.babel_4489_trim_psql_t8
+SELECT TRIM(a) FROM dbo.hddd6b9_babel_4489_trim_psql_t8
 GO
 ~~ERROR (Code: 206)~~
 
 ~~ERROR (Message: The function sys.trim is found but cannot be used. Possibly due to datatype mismatch and implicit casting is not allowed.)~~
 
 
-SELECT TRIM(b FROM a) FROM dbo.babel_4489_trim_psql_t8
+SELECT TRIM(b FROM a) FROM dbo.hddd6b9_babel_4489_trim_psql_t8
 GO
 ~~ERROR (Code: 206)~~
 
 ~~ERROR (Message: The function sys.trim is found but cannot be used. Possibly due to datatype mismatch and implicit casting is not allowed.)~~
 
 
-SELECT TRIM(a) FROM dbo.babel_4489_trim_psql_t9
+SELECT TRIM(a) FROM dbo.hddd6b9_babel_4489_trim_psql_t9
 GO
 ~~START~~
 varchar
@@ -1197,7 +1197,7 @@ varchar
 ~~END~~
 
 
-SELECT TRIM(b FROM a) FROM dbo.babel_4489_trim_psql_t9
+SELECT TRIM(b FROM a) FROM dbo.hddd6b9_babel_4489_trim_psql_t9
 GO
 ~~START~~
 varbinary
@@ -1205,7 +1205,7 @@ varbinary
 ~~END~~
 
 
-SELECT TRIM(a) FROM dbo.babel_4489_trim_psql_t10
+SELECT TRIM(a) FROM dbo.hddd6b9_babel_4489_trim_psql_t10
 GO
 ~~START~~
 varchar
@@ -1213,7 +1213,7 @@ varchar
 ~~END~~
 
 
-SELECT TRIM(b FROM a) FROM dbo.babel_4489_trim_psql_t10
+SELECT TRIM(b FROM a) FROM dbo.hddd6b9_babel_4489_trim_psql_t10
 GO
 ~~START~~
 varchar
@@ -1221,7 +1221,7 @@ varchar
 ~~END~~
 
 
-SELECT TRIM(a) FROM dbo.babel_4489_trim_psql_t11
+SELECT TRIM(a) FROM dbo.hddd6b9_babel_4489_trim_psql_t11
 GO
 ~~START~~
 varchar
@@ -1229,7 +1229,7 @@ varchar
 ~~END~~
 
 
-SELECT TRIM(b FROM a) FROM dbo.babel_4489_trim_psql_t11
+SELECT TRIM(b FROM a) FROM dbo.hddd6b9_babel_4489_trim_psql_t11
 GO
 ~~START~~
 varchar
@@ -1237,35 +1237,35 @@ varchar
 ~~END~~
 
 
-SELECT TRIM(a) FROM dbo.babel_4489_trim_psql_t12
+SELECT TRIM(a) FROM dbo.hddd6b9_babel_4489_trim_psql_t12
 GO
 ~~ERROR (Code: 206)~~
 
 ~~ERROR (Message: The function sys.trim is found but cannot be used. Possibly due to datatype mismatch and implicit casting is not allowed.)~~
 
 
-SELECT TRIM(b FROM a) FROM dbo.babel_4489_trim_psql_t12
+SELECT TRIM(b FROM a) FROM dbo.hddd6b9_babel_4489_trim_psql_t12
 GO
 ~~ERROR (Code: 206)~~
 
 ~~ERROR (Message: The function sys.trim is found but cannot be used. Possibly due to datatype mismatch and implicit casting is not allowed.)~~
 
 
-SELECT TRIM(a) FROM dbo.babel_4489_trim_psql_t13
+SELECT TRIM(a) FROM dbo.hddd6b9_babel_4489_trim_psql_t13
 GO
 ~~ERROR (Code: 206)~~
 
 ~~ERROR (Message: The function sys.trim is found but cannot be used. Possibly due to datatype mismatch and implicit casting is not allowed.)~~
 
 
-SELECT TRIM(b FROM a) FROM dbo.babel_4489_trim_psql_t13
+SELECT TRIM(b FROM a) FROM dbo.hddd6b9_babel_4489_trim_psql_t13
 GO
 ~~ERROR (Code: 206)~~
 
 ~~ERROR (Message: The function sys.trim is found but cannot be used. Possibly due to datatype mismatch and implicit casting is not allowed.)~~
 
 
-SELECT TRIM(a) FROM dbo.babel_4489_trim_psql_t14
+SELECT TRIM(a) FROM dbo.hddd6b9_babel_4489_trim_psql_t14
 GO
 ~~ERROR (Code: 206)~~
 
@@ -1699,7 +1699,7 @@ varchar
 ~~END~~
 
 
-SELECT TRIM(a) FROM babel_4489_trim_image;
+SELECT TRIM(a) FROM hddd6b9_babel_4489_trim_image;
 GO
 ~~START~~
 varchar
@@ -1707,7 +1707,7 @@ varchar
 ~~END~~
 
 
-SELECT TRIM(a FROM a) FROM babel_4489_trim_image;
+SELECT TRIM(a FROM a) FROM hddd6b9_babel_4489_trim_image;
 GO
 ~~START~~
 varchar
@@ -1716,7 +1716,7 @@ varchar
 
 
 DECLARE @charSet VARCHAR(10) = '6F';
-SELECT TRIM(@charSet FROM a) from babel_4489_trim_image;
+SELECT TRIM(@charSet FROM a) from hddd6b9_babel_4489_trim_image;
 GO
 ~~START~~
 varchar
@@ -1724,7 +1724,7 @@ varchar
 ~~END~~
 
 
-SELECT TRIM(a) FROM babel_4489_trim_text
+SELECT TRIM(a) FROM hddd6b9_babel_4489_trim_text
 GO
 ~~START~~
 varchar
@@ -1732,7 +1732,7 @@ abc?defghi??
 ~~END~~
 
 
-SELECT TRIM(b) FROM babel_4489_trim_text
+SELECT TRIM(b) FROM hddd6b9_babel_4489_trim_text
 GO
 ~~START~~
 nvarchar
@@ -1740,14 +1740,14 @@ abc🙂defghi🙂🙂
 ~~END~~
 
 
-SELECT TRIM(a FROM b) FROM babel_4489_trim_text
+SELECT TRIM(a FROM b) FROM hddd6b9_babel_4489_trim_text
 GO
 ~~START~~
 nvarchar
 
 ~~END~~
 
-SELECT TRIM(b FROM a) FROM babel_4489_trim_text
+SELECT TRIM(b FROM a) FROM hddd6b9_babel_4489_trim_text
 GO
 ~~START~~
 varchar
@@ -1756,7 +1756,7 @@ varchar
 
 
 DECLARE @charSet VARCHAR(20) = 'ab? '
-SELECT TRIM(@charSet FROM a) FROM babel_4489_trim_text
+SELECT TRIM(@charSet FROM a) FROM hddd6b9_babel_4489_trim_text
 GO
 ~~START~~
 varchar
@@ -1765,7 +1765,7 @@ c?defghi??
 
 
 DECLARE @charSet VARCHAR(20) = 'ab? '
-SELECT TRIM(@charSet FROM b) FROM babel_4489_trim_text
+SELECT TRIM(@charSet FROM b) FROM hddd6b9_babel_4489_trim_text
 GO
 ~~START~~
 nvarchar

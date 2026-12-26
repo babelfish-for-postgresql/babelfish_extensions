@@ -1,47 +1,47 @@
-DROP TABLE babel_5222_xml_exist_udt
+DROP TABLE h0bc2b3_babel_5222_xml_exist_udt
 GO
 
-DROP TYPE dbo.babel_5222_xml_exist_xmlUDT
+DROP TYPE dbo.h0bc2b3_babel_5222_xml_exist_xmlUDT
 GO
 
-DROP TYPE dbo.babel_5222_xml_exist_varcharUDT
+DROP TYPE dbo.h0bc2b3_babel_5222_xml_exist_varcharUDT
 GO
 
-DROP TYPE dbo.babel_5222_xml_exist_imageUDT
+DROP TYPE dbo.h0bc2b3_babel_5222_xml_exist_imageUDT
 GO
 
-DROP VIEW babel_5222_xml_exist_dep_view
+DROP VIEW h0bc2b3_babel_5222_xml_exist_dep_view
 GO
 
-DROP PROCEDURE babel_5222_xml_exist_dep_proc
+DROP PROCEDURE h0bc2b3_babel_5222_xml_exist_dep_proc
 GO
 
-DROP FUNCTION dbo.babel_5222_xml_exist_func1
+DROP FUNCTION dbo.h0bc2b3_babel_5222_xml_exist_func1
 GO
 
-DROP FUNCTION babel_5222_xml_exist_dep_func
+DROP FUNCTION h0bc2b3_babel_5222_xml_exist_dep_func
 GO
 
-DROP FUNCTION babel_5222_xml_exist_itvf_func
+DROP FUNCTION h0bc2b3_babel_5222_xml_exist_itvf_func
 GO
 
-DROP TABLE babel_5222_xml_exist_compcol
+DROP TABLE h0bc2b3_babel_5222_xml_exist_compcol
 GO
 
-DROP TABLE babel_5222_xml_exist_constraint
+DROP TABLE h0bc2b3_babel_5222_xml_exist_constraint
 GO
 
-DROP TRIGGER  babel_5222_xml_exist_tr_parital_student_entry
+DROP TRIGGER  h0bc2b3_babel_5222_xml_exist_tr_parital_student_entry
 GO
 
-DROP TABLE babel_5222_xml_exist_school_details
+DROP TABLE h0bc2b3_babel_5222_xml_exist_school_details
 GO
 
-DROP TABLE babel_5222_xml_exist_t1
+DROP TABLE h0bc2b3_babel_5222_xml_exist_t1
 GO
 
-DROP TABLE babel_5222_xml_exist_t2
+DROP TABLE h0bc2b3_babel_5222_xml_exist_t2
 GO
 
-DROP TABLE babel_5222_xml_exist_text
+DROP TABLE h0bc2b3_babel_5222_xml_exist_text
 GO

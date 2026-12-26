@@ -1,13 +1,13 @@
 -- FOR JSON AUTO clause not supported
-SELECT * FROM forjson_subquery_vu_v_auto
+SELECT * FROM h6cb45d_forjson_subquery_vu_v_auto
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: relation "forjson_subquery_vu_v_auto" does not exist)~~
+~~ERROR (Message: relation "h6cb45d_forjson_subquery_vu_v_auto" does not exist)~~
 
 
 -- Alias/colname is not present
-SELECT * FROM forjson_subquery_vu_v_no_alias
+SELECT * FROM h6cb45d_forjson_subquery_vu_v_no_alias
 GO
 ~~START~~
 nvarchar
@@ -16,7 +16,7 @@ nvarchar
 ~~ERROR (Message: column expressions and data sources without names or aliases cannot be formatted as JSON text using FOR JSON clause. Add alias to the unnamed column or table)~~
 
 
-SELECT * FROM forjson_subquery_vu_v_with
+SELECT * FROM h6cb45d_forjson_subquery_vu_v_with
 GO
 ~~START~~
 nvarchar
@@ -24,7 +24,7 @@ nvarchar
 ~~END~~
 
 
-SELECT * FROM forjson_subquery_vu_v_with_order_by
+SELECT * FROM h6cb45d_forjson_subquery_vu_v_with_order_by
 GO
 ~~START~~
 nvarchar
@@ -33,7 +33,7 @@ nvarchar
 
 
 -- Binary strings
-SELECT * FROM forjson_subquery_vu_v_binary_strings
+SELECT * FROM h6cb45d_forjson_subquery_vu_v_binary_strings
 GO
 ~~START~~
 nvarchar
@@ -42,7 +42,7 @@ nvarchar
 ~~ERROR (Message: binary types are not supported with FOR JSON)~~
 
 
-SELECT * FROM forjson_subquery_vu_v_varbinary_strings
+SELECT * FROM h6cb45d_forjson_subquery_vu_v_varbinary_strings
 GO
 ~~START~~
 nvarchar
@@ -52,7 +52,7 @@ nvarchar
 
 
 -- Rowversion and timestamp
-SELECT * FROM forjson_subquery_vu_v_rowversion
+SELECT * FROM h6cb45d_forjson_subquery_vu_v_rowversion
 GO
 ~~START~~
 nvarchar
@@ -61,7 +61,7 @@ nvarchar
 ~~ERROR (Message: binary types are not supported with FOR JSON)~~
 
 
-SELECT * FROM forjson_subquery_vu_v_timestamp
+SELECT * FROM h6cb45d_forjson_subquery_vu_v_timestamp
 GO
 ~~START~~
 nvarchar
@@ -71,7 +71,7 @@ nvarchar
 
 
 -- BABEL-3569/BABEL-3690 return 0 rows for empty rowset
-EXEC forjson_subquery_vu_p_empty
+EXEC h6cb45d_forjson_subquery_vu_p_empty
 GO
 ~~START~~
 nvarchar
@@ -87,7 +87,7 @@ int
 
 
 -- exercise tsql_select_for_json_result internal function
-SELECT * FROM forjson_subquery_vu_v_internal
+SELECT * FROM h6cb45d_forjson_subquery_vu_v_internal
 GO
 ~~START~~
 nvarchar

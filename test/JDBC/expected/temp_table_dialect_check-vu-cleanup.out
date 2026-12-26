@@ -1,6 +1,6 @@
 -- tsql
-DROP TABLE IF EXISTS fakeGoodsInfo;
+DROP TABLE IF EXISTS haabe9b_fakeGoodsInfo;
 GO
 
-DROP VIEW enr_view;
+DROP VIEW haabe9b_enr_view;
 GO

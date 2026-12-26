@@ -44,12 +44,12 @@ GO
 -- simple batch end
 GO
 
-create schema error_mapping;
+create schema hc61908_error_mapping;
 GO
 -- Next portion is to check if error is being raised during parse analysis phase
 GO
 
-create table error_mapping.temp1 (a int)
+create table hc61908_error_mapping.hc61908_temp1 (a int)
 GO
 
 --134 Declare same variable name twice
@@ -57,9 +57,9 @@ GO
 ---------------------------------------------------------------------------
 --Pre
 GO
-create procedure error_mapping.ErrorHandling1 as
+create procedure hc61908_error_mapping.hc61908_ErrorHandling1 as
 begin
-insert into error_mapping.temp1 values(1)
+insert into hc61908_error_mapping.hc61908_temp1 values(1)
 ---------------------------------------------------------------------------
 --Generate the error
 
@@ -72,7 +72,7 @@ GO
 --Post
 GO
 
-create table error_mapping.temp2 (a int)
+create table hc61908_error_mapping.hc61908_temp2 (a int)
 GO
 
 --134 Declare same variable name twice
@@ -80,7 +80,7 @@ GO
 ---------------------------------------------------------------------------
 --Pre
 GO
-insert into error_mapping.temp2 values(1)
+insert into hc61908_error_mapping.hc61908_temp2 values(1)
 ---------------------------------------------------------------------------
 --Generate the error
 
@@ -95,7 +95,7 @@ GO
 -- Here we are assuming that error_mapping.ErrorHandling1 is created with no error
 GO
 
-create table error_mapping.temp3 (a int)
+create table hc61908_error_mapping.hc61908_temp3 (a int)
 GO
 
 --134 Declare same variable name twice
@@ -103,21 +103,21 @@ GO
 ---------------------------------------------------------------------------
 --Pre
 GO
-insert into error_mapping.temp3 values(1)
-exec error_mapping.ErrorHandling1;
+insert into hc61908_error_mapping.hc61908_temp3 values(1)
+exec hc61908_error_mapping.hc61908_ErrorHandling1;
 GO
 
 --Post
 GO
 
-if ((select count(*) from error_mapping.temp1) = 0 and (select count(*) from error_mapping.temp2) = 0 and (select count(*) from error_mapping.temp3) > 0) select cast('parse analysis phase error' as text)
+if ((select count(*) from hc61908_error_mapping.hc61908_temp1) = 0 and (select count(*) from hc61908_error_mapping.hc61908_temp2) = 0 and (select count(*) from hc61908_error_mapping.hc61908_temp3) > 0) select cast('parse analysis phase error' as text)
 GO
 
-drop procedure error_mapping.ErrorHandling1;
+drop procedure hc61908_error_mapping.hc61908_ErrorHandling1;
 GO
-drop table error_mapping.temp1;
-drop table error_mapping.temp2;
-drop table error_mapping.temp3;
+drop table hc61908_error_mapping.hc61908_temp1;
+drop table hc61908_error_mapping.hc61908_temp2;
+drop table hc61908_error_mapping.hc61908_temp3;
 GO
 
 -- Parse analysis phase end
@@ -132,7 +132,7 @@ GO
 --Pre
 GO
 
-create procedure error_mapping.ErrorHandling1 as
+create procedure hc61908_error_mapping.hc61908_ErrorHandling1 as
 begin
 ---------------------------------------------------------------------------
 --Generate the error
@@ -148,7 +148,7 @@ GO
 
 if @@error > 0 select cast('Compile time error' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure error_mapping.ErrorHandling1;
+drop procedure hc61908_error_mapping.hc61908_ErrorHandling1;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
@@ -164,7 +164,7 @@ GO
 begin transaction
 GO
 -- Executing test error_mapping.ErrorHandling1
-create procedure error_mapping.ErrorHandling1 as
+create procedure hc61908_error_mapping.hc61908_ErrorHandling1 as
 begin
 ---------------------------------------------------------------------------
 --Generate the error
@@ -179,7 +179,7 @@ GO
 
 declare @err int = @@error; if (@err > 0 and @@trancount > 0) select cast('BATCH ONLY TERMINATING' as text) else if @err > 0 select cast('BATCH TERMINATING\ txn rolledback' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure error_mapping.ErrorHandling1;
+drop procedure hc61908_error_mapping.hc61908_ErrorHandling1;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
@@ -200,7 +200,7 @@ GO
 begin transaction
 GO
 -- Executing test error_mapping.ErrorHandling1
-create procedure error_mapping.ErrorHandling1 as
+create procedure hc61908_error_mapping.hc61908_ErrorHandling1 as
 begin
 ---------------------------------------------------------------------------
 --Generate the error
@@ -215,7 +215,7 @@ GO
 
 declare @err int = @@error; if (@err > 0 and @@trancount > 0) select cast('BATCH ONLY TERMINATING' as text) else if @err > 0 select cast('BATCH TERMINATING\ txn rolledback' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure error_mapping.ErrorHandling1;
+drop procedure hc61908_error_mapping.hc61908_ErrorHandling1;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
@@ -361,5 +361,5 @@ if @@trancount > 0 rollback transaction;
 --
 --
 GO
-drop schema error_mapping;
+drop schema hc61908_error_mapping;
 GO

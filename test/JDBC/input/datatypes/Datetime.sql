@@ -630,7 +630,7 @@ SELECT * FROM DateTimeFormatTest ORDER BY ID;
 GO
 
 -- Create a test table
-CREATE TABLE DateTimeConversionTest (
+CREATE TABLE hdfeaae_DateTimeConversionTest (
     ID INT IDENTITY PRIMARY KEY,
     Description NVARCHAR(100),
     InputString NVARCHAR(50),
@@ -645,7 +645,7 @@ CREATE PROCEDURE InsertDateTimeConversionTest
 AS
 BEGIN
     BEGIN TRY
-        INSERT INTO DateTimeConversionTest (Description, InputString, ConvertedDateTime)
+        INSERT INTO hdfeaae_DateTimeConversionTest (Description, InputString, ConvertedDateTime)
         VALUES (@Description, @InputString, CAST(@InputString AS DATETIME));
         PRINT 'Success: ' + @Description;
     END TRY
@@ -789,7 +789,7 @@ SELECT
     InputString,
     ConvertedDateTime,
     FORMAT(ConvertedDateTime, 'yyyy-MM-dd HH:mm:ss.fff') as FormattedDateTime
-FROM DateTimeConversionTest 
+FROM hdfeaae_DateTimeConversionTest 
 ORDER BY ID;
 GO
 
@@ -988,16 +988,16 @@ SELECT @md;
 GO
 
 -- 1. Create User-Defined Data Types based on DATETIME
-CREATE TYPE BusinessDateTime FROM DATETIME;
-CREATE TYPE HistoricalDateTime FROM DATETIME;
+CREATE TYPE hdfeaae_BusinessDateTime FROM DATETIME;
+CREATE TYPE hdfeaae_HistoricalDateTime FROM DATETIME;
 GO
 
 -- 2. Create a table using the User-Defined Data Types
 CREATE TABLE UDDTDateTimeTest (
     ID INT PRIMARY KEY,
     RegularDateTime DATETIME,
-    BusinessDateTimeCol BusinessDateTime,
-    HistoricalDateTimeCol HistoricalDateTime
+    BusinessDateTimeCol hdfeaae_BusinessDateTime,
+    HistoricalDateTimeCol hdfeaae_HistoricalDateTime
 );
 GO
 
@@ -1067,8 +1067,8 @@ GO
 
 -- 9. Create a stored procedure that uses the UDDTs
 CREATE PROCEDURE TestUDDTDateTimeProc
-    @BusinessDateTime BusinessDateTime,
-    @HistoricalDateTime HistoricalDateTime
+    @BusinessDateTime hdfeaae_BusinessDateTime,
+    @HistoricalDateTime hdfeaae_HistoricalDateTime
 AS
 BEGIN
     SELECT 
@@ -1087,8 +1087,8 @@ GO
 
 -- 10. Test implicit conversions
 DECLARE @RegularDateTime DATETIME = '2023-06-16 14:30:20.123';
-DECLARE @BusinessDateTime BusinessDateTime = @RegularDateTime;
-DECLARE @HistoricalDateTime HistoricalDateTime = '1776-07-04 12:00:00';
+DECLARE @BusinessDateTime hdfeaae_BusinessDateTime = @RegularDateTime;
+DECLARE @HistoricalDateTime hdfeaae_HistoricalDateTime = '1776-07-04 12:00:00';
 
 SELECT 
     @RegularDateTime AS RegularDateTime,
@@ -4474,14 +4474,14 @@ DROP TABLE DateTimeFormatTest;
 DROP PROCEDURE InsertDateTimeTest;
 DROP PROCEDURE InsertDateTimeTest1;
 DROP PROCEDURE TestDateTimeFormat;
-DROP TABLE DateTimeConversionTest;
+DROP TABLE hdfeaae_DateTimeConversionTest;
 DROP PROCEDURE InsertDateTimeConversionTest;
 DROP TABLE DatetimeTimeZoneTest;
 DROP PROCEDURE InsertDatetimeTimeZoneTest;
 DROP TABLE UDDTDateTimeTest;
 DROP PROCEDURE TestUDDTDateTimeProc;
-DROP TYPE BusinessDateTime;
-DROP TYPE HistoricalDateTime;
+DROP TYPE hdfeaae_BusinessDateTime;
+DROP TYPE hdfeaae_HistoricalDateTime;
 DROP FUNCTION dbo.TestDateTimeFunction;
 DROP TABLE DateTimeImplicitConversionTest;
 DROP PROCEDURE InsertDateTimeTestResult;

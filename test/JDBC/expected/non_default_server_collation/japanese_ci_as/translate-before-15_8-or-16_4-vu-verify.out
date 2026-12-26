@@ -211,7 +211,7 @@ varchar
 
 
 -- with table column of type varchar with collation chinese_prc_ci_as
-SELECT '|' + TRANSLATE(a, b, c) + '|' FROM babel_4837_translate_chinese_prc_ci_as
+SELECT '|' + TRANSLATE(a, b, c) + '|' FROM h326fd1_babel_4837_translate_chinese_prc_ci_as
 GO
 ~~START~~
 varchar
@@ -219,7 +219,7 @@ varchar
 ~~END~~
 
 
-SELECT '|' + TRANSLATE(a, b, c) COLLATE CHINESE_PRC_CI_AS + '|' FROM babel_4837_translate_chinese_prc_ci_as
+SELECT '|' + TRANSLATE(a, b, c) COLLATE CHINESE_PRC_CI_AS + '|' FROM h326fd1_babel_4837_translate_chinese_prc_ci_as
 GO
 ~~START~~
 varchar
@@ -228,7 +228,7 @@ varchar
 
 
 -- with table column of type varchar with collation chinese_prc_cs_as
-SELECT '|' + TRANSLATE(a, b, c) + '|' FROM babel_4837_translate_chinese_prc_cs_as
+SELECT '|' + TRANSLATE(a, b, c) + '|' FROM h326fd1_babel_4837_translate_chinese_prc_cs_as
 GO
 ~~START~~
 varchar
@@ -236,7 +236,7 @@ varchar
 ~~END~~
 
 
-SELECT '|' + TRANSLATE(a, b, c) COLLATE CHINESE_PRC_CS_AS + '|' FROM babel_4837_translate_chinese_prc_cs_as
+SELECT '|' + TRANSLATE(a, b, c) COLLATE CHINESE_PRC_CS_AS + '|' FROM h326fd1_babel_4837_translate_chinese_prc_cs_as
 GO
 ~~START~~
 varchar
@@ -245,7 +245,7 @@ varchar
 
 
 -- with table column of type varchar with collation chinese_prc_ci_ai
-SELECT '|' + TRANSLATE(a, b, c) + '|' FROM babel_4837_translate_chinese_prc_ci_ai
+SELECT '|' + TRANSLATE(a, b, c) + '|' FROM h326fd1_babel_4837_translate_chinese_prc_ci_ai
 GO
 ~~START~~
 varchar
@@ -253,7 +253,7 @@ varchar
 ~~END~~
 
 
-SELECT '|' + TRANSLATE(a, b, c) COLLATE CHINESE_PRC_CI_AI + '|' FROM babel_4837_translate_chinese_prc_ci_ai
+SELECT '|' + TRANSLATE(a, b, c) COLLATE CHINESE_PRC_CI_AI + '|' FROM h326fd1_babel_4837_translate_chinese_prc_ci_ai
 GO
 ~~START~~
 varchar
@@ -262,7 +262,7 @@ varchar
 
 
 -- with table column of type varchar with collation arabic_prc_ci_as
-SELECT '|' + TRANSLATE(a, b, c) + '|' FROM babel_4837_translate_arabic_ci_as
+SELECT '|' + TRANSLATE(a, b, c) + '|' FROM h326fd1_babel_4837_translate_arabic_ci_as
 GO
 ~~START~~
 varchar
@@ -270,7 +270,7 @@ varchar
 ~~END~~
 
 
-SELECT '|' + TRANSLATE(a, b, c) COLLATE ARABIC_CI_AS + '|' FROM babel_4837_translate_arabic_ci_as
+SELECT '|' + TRANSLATE(a, b, c) COLLATE ARABIC_CI_AS + '|' FROM h326fd1_babel_4837_translate_arabic_ci_as
 GO
 ~~START~~
 varchar
@@ -279,7 +279,7 @@ varchar
 
 
 -- with table column of type varchar with collation arabic_prc_cs_as
-SELECT '|' + TRANSLATE(a, b, c) + '|' FROM babel_4837_translate_arabic_cs_as
+SELECT '|' + TRANSLATE(a, b, c) + '|' FROM h326fd1_babel_4837_translate_arabic_cs_as
 GO
 ~~START~~
 varchar
@@ -287,7 +287,7 @@ varchar
 ~~END~~
 
 
-SELECT '|' + TRANSLATE(a, b, c) COLLATE ARABIC_CS_AS + '|' FROM babel_4837_translate_arabic_cs_as
+SELECT '|' + TRANSLATE(a, b, c) COLLATE ARABIC_CS_AS + '|' FROM h326fd1_babel_4837_translate_arabic_cs_as
 GO
 ~~START~~
 varchar
@@ -296,7 +296,7 @@ varchar
 
 
 -- with table column of type varchar with collation arabic_prc_ci_ai
-SELECT '|' + TRANSLATE(a, b, c) + '|' FROM babel_4837_translate_arabic_ci_ai
+SELECT '|' + TRANSLATE(a, b, c) + '|' FROM h326fd1_babel_4837_translate_arabic_ci_ai
 GO
 ~~START~~
 varchar
@@ -304,7 +304,7 @@ varchar
 ~~END~~
 
 
-SELECT '|' + TRANSLATE(a, b, c) COLLATE ARABIC_CI_AI + '|' FROM babel_4837_translate_arabic_ci_ai
+SELECT '|' + TRANSLATE(a, b, c) COLLATE ARABIC_CI_AI + '|' FROM h326fd1_babel_4837_translate_arabic_ci_ai
 GO
 ~~START~~
 varchar
@@ -377,7 +377,7 @@ nvarchar
 
 
 -- with table column of type nchar
-SELECT '|' + TRANSLATE(a, b, c) + '|' FROM babel_4837_translate_t1 
+SELECT '|' + TRANSLATE(a, b, c) + '|' FROM h326fd1_babel_4837_translate_t1 
 GO
 ~~START~~
 nvarchar
@@ -469,7 +469,7 @@ nvarchar
 
 
 -- dependent objects
-SELECT * FROM babel_4837_translate_dep_view
+SELECT * FROM h326fd1_babel_4837_translate_dep_view
 GO
 ~~START~~
 varchar
@@ -477,7 +477,7 @@ varchar
 ~~END~~
 
 
-SELECT * FROM babel_4837_translate_dep_view1
+SELECT * FROM h326fd1_babel_4837_translate_dep_view1
 GO
 ~~START~~
 varchar
@@ -485,7 +485,7 @@ varchar
 ~~END~~
 
 
-EXEC babel_4837_translate_dep_proc
+EXEC h326fd1_babel_4837_translate_dep_proc
 GO
 ~~START~~
 nvarchar
@@ -493,7 +493,7 @@ nvarchar
 ~~END~~
 
 
-SELECT * FROM babel_4837_translate_dep_func()
+SELECT * FROM h326fd1_babel_4837_translate_dep_func()
 GO
 ~~START~~
 nvarchar
@@ -501,7 +501,7 @@ nvarchar
 ~~END~~
 
 
-SELECT * FROM babel_4837_translate_itvf_func()
+SELECT * FROM h326fd1_babel_4837_translate_itvf_func()
 GO
 ~~START~~
 varchar
@@ -1976,14 +1976,14 @@ GO
 
 -- input type UDT
 -- in table babel_4837_translate_UDT, col 'a' has basetype image and col 'b' and 'c' have basetype varchar
-SELECT TRANSLATE(a, b, c) FROM babel_4837_translate_UDT
+SELECT TRANSLATE(a, b, c) FROM h326fd1_babel_4837_translate_UDT
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: Argument data type image is invalid for argument 1 of translate function.)~~
 
 
-SELECT TRANSLATE(b, b, c) FROM babel_4837_translate_UDT
+SELECT TRANSLATE(b, b, c) FROM h326fd1_babel_4837_translate_UDT
 GO
 ~~START~~
 varchar
@@ -2493,21 +2493,21 @@ GO
 ~~ERROR (Message: Argument data type uniqueidentifier is invalid for argument 1 of translate function.)~~
 
 
-SELECT TRANSLATE(a, a, a) FROM babel_4837_translate_image;
+SELECT TRANSLATE(a, a, a) FROM h326fd1_babel_4837_translate_image;
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: Argument data type image is invalid for argument 1 of translate function.)~~
 
 
-SELECT TRANSLATE('a', a, 'a') FROM babel_4837_translate_image;
+SELECT TRANSLATE('a', a, 'a') FROM h326fd1_babel_4837_translate_image;
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: Argument data type image is invalid for argument 2 of translate function.)~~
 
 
-SELECT TRANSLATE('a', 'a', a) FROM babel_4837_translate_image;
+SELECT TRANSLATE('a', 'a', a) FROM h326fd1_babel_4837_translate_image;
 GO
 ~~ERROR (Code: 33557097)~~
 
@@ -2515,45 +2515,45 @@ GO
 
 
 DECLARE @characters VARCHAR(10) = '6F', @translations VARCHAR(10) = '5A';
-SELECT TRANSLATE(a, @characters, @translations) from babel_4837_translate_image;
+SELECT TRANSLATE(a, @characters, @translations) from h326fd1_babel_4837_translate_image;
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: Argument data type image is invalid for argument 1 of translate function.)~~
 
 
-SELECT TRANSLATE(a, b, c) FROM babel_4837_translate_text
+SELECT TRANSLATE(a, b, c) FROM h326fd1_babel_4837_translate_text
 GO
 ~~START~~
 varchar
   sbc?defjhi??    
 ~~END~~
 
-SELECT TRANSLATE('qw', a, 'cd') FROM babel_4837_translate_text
+SELECT TRANSLATE('qw', a, 'cd') FROM h326fd1_babel_4837_translate_text
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: The second and third arguments of the TRANSLATE built-in function must have same argument data type.)~~
 
-SELECT TRANSLATE('qw', 'ab', a) FROM babel_4837_translate_text
+SELECT TRANSLATE('qw', 'ab', a) FROM h326fd1_babel_4837_translate_text
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: The second and third arguments of the TRANSLATE built-in function must have same argument data type.)~~
 
-SELECT TRANSLATE(b, a, c) FROM babel_4837_translate_text
+SELECT TRANSLATE(b, a, c) FROM h326fd1_babel_4837_translate_text
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: The second and third arguments of the TRANSLATE built-in function must have same argument data type.)~~
 
-SELECT TRANSLATE('qw', c, 'cd') FROM babel_4837_translate_text
+SELECT TRANSLATE('qw', c, 'cd') FROM h326fd1_babel_4837_translate_text
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: The second and third arguments of the TRANSLATE built-in function must have same argument data type.)~~
 
-SELECT TRANSLATE('qw', 'ab', b) FROM babel_4837_translate_text
+SELECT TRANSLATE('qw', 'ab', b) FROM h326fd1_babel_4837_translate_text
 GO
 ~~ERROR (Code: 33557097)~~
 
@@ -2561,7 +2561,7 @@ GO
 
 
 DECLARE @characters VARCHAR(20) = 'ab?', @translations VARCHAR(10) = 'x?y';
-SELECT TRANSLATE(a, @characters, @translations) FROM babel_4837_translate_text
+SELECT TRANSLATE(a, @characters, @translations) FROM h326fd1_babel_4837_translate_text
 GO
 ~~START~~
 varchar
@@ -2570,7 +2570,7 @@ varchar
 
 
 DECLARE @characters VARCHAR(20) = 'ab?', @translations VARCHAR(10) = 'x?y';
-SELECT TRANSLATE(b, @characters, @translations) FROM babel_4837_translate_text
+SELECT TRANSLATE(b, @characters, @translations) FROM h326fd1_babel_4837_translate_text
 GO
 ~~START~~
 nvarchar

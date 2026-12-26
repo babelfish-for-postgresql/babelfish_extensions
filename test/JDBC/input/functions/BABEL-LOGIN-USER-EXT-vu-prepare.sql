@@ -1,5 +1,5 @@
-CREATE LOGIN WinstonChurchill WITH PASSWORD = 'abc';
+CREATE LOGIN ha19876_WinstonChurchill WITH PASSWORD = 'abc';
 GO
 
-CREATE USER WinstonChurchill;
+CREATE USER ha19876_WinstonChurchill;
 GO

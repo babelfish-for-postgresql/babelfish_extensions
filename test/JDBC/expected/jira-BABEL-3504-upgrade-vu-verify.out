@@ -1,6 +1,6 @@
 -- tsql 
 
-use jira_babel_3504_dbone;
+use ha67fc2_jira_babel_3504_dbone;
 go
 
 --data type of UDT sequences will be the base type of the data type 
@@ -8,35 +8,35 @@ select sequence_catalog, sequence_schema, sequence_name, data_type from informat
 go
 ~~START~~
 nvarchar#!#nvarchar#!#nvarchar#!#nvarchar
-jira_babel_3504_dbone#!#jira_babel_3504_sch1#!#jira_babel_3504_seq1#!#bigint
-jira_babel_3504_dbone#!#jira_babel_3504_sch1#!#jira_babel_3504_seq2#!#smallint
-jira_babel_3504_dbone#!#jira_babel_3504_sch1#!#jira_babel_3504_seq3#!#smallint
-jira_babel_3504_dbone#!#jira_babel_3504_sch1#!#jira_babel_3504_seq4#!#int
-jira_babel_3504_dbone#!#jira_babel_3504_sch1#!#jira_babel_3504_seq5#!#bigint
-jira_babel_3504_dbone#!#jira_babel_3504_sch1#!#jira_babel_3504_seq6#!#bigint
-jira_babel_3504_dbone#!#jira_babel_3504_sch1#!#jira_babel_3504_seq7#!#bigint
-jira_babel_3504_dbone#!#jira_babel_3504_sch2#!#jira_babel_3504_udtseq1#!#smallint
-jira_babel_3504_dbone#!#jira_babel_3504_sch2#!#jira_babel_3504_udtseq2#!#smallint
-jira_babel_3504_dbone#!#jira_babel_3504_sch2#!#jira_babel_3504_udtseq3#!#int
-jira_babel_3504_dbone#!#jira_babel_3504_sch2#!#jira_babel_3504_udtseq4#!#bigint
-jira_babel_3504_dbone#!#jira_babel_3504_sch2#!#jira_babel_3504_udtseq5#!#bigint
-jira_babel_3504_dbone#!#jira_babel_3504_sch2#!#jira_babel_3504_udtseq6#!#bigint
+ha67fc2_jira_babel_3504_dbone#!#jira_babel_3504_sch1#!#jira_babel_3504_seq1#!#bigint
+ha67fc2_jira_babel_3504_dbone#!#jira_babel_3504_sch1#!#jira_babel_3504_seq2#!#smallint
+ha67fc2_jira_babel_3504_dbone#!#jira_babel_3504_sch1#!#jira_babel_3504_seq3#!#smallint
+ha67fc2_jira_babel_3504_dbone#!#jira_babel_3504_sch1#!#jira_babel_3504_seq4#!#int
+ha67fc2_jira_babel_3504_dbone#!#jira_babel_3504_sch1#!#jira_babel_3504_seq5#!#bigint
+ha67fc2_jira_babel_3504_dbone#!#jira_babel_3504_sch1#!#jira_babel_3504_seq6#!#bigint
+ha67fc2_jira_babel_3504_dbone#!#jira_babel_3504_sch1#!#jira_babel_3504_seq7#!#bigint
+ha67fc2_jira_babel_3504_dbone#!#jira_babel_3504_sch2#!#jira_babel_3504_udtseq1#!#smallint
+ha67fc2_jira_babel_3504_dbone#!#jira_babel_3504_sch2#!#jira_babel_3504_udtseq2#!#smallint
+ha67fc2_jira_babel_3504_dbone#!#jira_babel_3504_sch2#!#jira_babel_3504_udtseq3#!#int
+ha67fc2_jira_babel_3504_dbone#!#jira_babel_3504_sch2#!#jira_babel_3504_udtseq4#!#bigint
+ha67fc2_jira_babel_3504_dbone#!#jira_babel_3504_sch2#!#jira_babel_3504_udtseq5#!#bigint
+ha67fc2_jira_babel_3504_dbone#!#jira_babel_3504_sch2#!#jira_babel_3504_udtseq6#!#bigint
 ~~END~~
 
 
 --privilege testing
-create login jira_babel_3504_log1 with password='123456789';
+create login ha67fc2_jira_babel_3504_log1 with password='123456789';
 go
 
-create user jira_babel_3504_usr1 for login jira_babel_3504_log1;
+create user jira_babel_3504_usr1 for login ha67fc2_jira_babel_3504_log1;
 go
 
 create type jira_babel_3504_bigint2 from bigint;
 go
 
--- tsql user=jira_babel_3504_log1 password=123456789
+-- tsql user=ha67fc2_jira_babel_3504_log1 password=123456789
 
-use jira_babel_3504_dbone;
+use ha67fc2_jira_babel_3504_dbone;
 go
 
 create sequence jira_babel_3504_seq1 as jira_babel_3504_bigint2 start with 1;
@@ -48,15 +48,15 @@ go
 
 -- psql
 --providing usage privilege to user via psql on as grant on type to user is not currently supported in babelfish
-grant create on schema jira_babel_3504_dbone_dbo to jira_babel_3504_dbone_jira_babel_3504_usr1;
+grant create on schema ha67fc2_jira_babel_3504_dbone_dbo to ha67fc2_jira_babel_3504_dbone_jira_babel_3504_usr1;
 go
 
-grant usage on type jira_babel_3504_dbone_dbo.jira_babel_3504_bigint2 to jira_babel_3504_dbone_jira_babel_3504_usr1;
+grant usage on type ha67fc2_jira_babel_3504_dbone_dbo.jira_babel_3504_bigint2 to ha67fc2_jira_babel_3504_dbone_jira_babel_3504_usr1;
 go
 
--- tsql user=jira_babel_3504_log1 password=123456789
+-- tsql user=ha67fc2_jira_babel_3504_log1 password=123456789
 
-use jira_babel_3504_dbone;
+use ha67fc2_jira_babel_3504_dbone;
 go
 
 create sequence jira_babel_3504_seq1 as jira_babel_3504_bigint2 start with 1;

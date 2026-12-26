@@ -24,35 +24,35 @@ SELECT * FROM temp_sp;
 DROP table temp_sp;
 DROP Procedure stored_proc1
 # input parameter
-CREATE PROCEDURE sp_test1 (@a  INT) AS BEGIN SET @a=100; Select @a as a; END;
-exec sp_test1 2
-Declare @a int;Set @a=1; exec sp_test1 @a;select @a as a;
-storedproc#!#prep#!#sp_test1#!#int|-|a|-|1|-|input
-storedproc#!#prep#!#sp_test1#!#int|-|a|-|10|-|input
-DROP PROCEDURE sp_test1
+CREATE PROCEDURE hed54b3_sp_test1 (@a  INT) AS BEGIN SET @a=100; Select @a as a; END;
+exec hed54b3_sp_test1 2
+Declare @a int;Set @a=1; exec hed54b3_sp_test1 @a;select @a as a;
+storedproc#!#prep#!#hed54b3_sp_test1#!#int|-|a|-|1|-|input
+storedproc#!#prep#!#hed54b3_sp_test1#!#int|-|a|-|10|-|input
+DROP PROCEDURE hed54b3_sp_test1
 # TESTING OUT PARAMETERS FOR ALL THE DATATYPES
 # int
-CREATE PROCEDURE sp_test1 (@a  INT OUTPUT) AS BEGIN SET @a=100; Select @a as a; END;
-#Declare @a int;Set @a=1; exec sp_test1 @a;select @a as a;
-storedproc#!#prep#!#sp_test1#!#int|-|a|-|1|-|output
-storedproc#!#prep#!#sp_test1#!#int|-|a|-|1|-|inputoutput
-DROP PROCEDURE sp_test1
+CREATE PROCEDURE hed54b3_sp_test1 (@a  INT OUTPUT) AS BEGIN SET @a=100; Select @a as a; END;
+#Declare @a int;Set @a=1; exec hed54b3_sp_test1 @a;select @a as a;
+storedproc#!#prep#!#hed54b3_sp_test1#!#int|-|a|-|1|-|output
+storedproc#!#prep#!#hed54b3_sp_test1#!#int|-|a|-|1|-|inputoutput
+DROP PROCEDURE hed54b3_sp_test1
 # smallint
-CREATE PROCEDURE sp_test2 (@a SMALLINT OUTPUT) AS BEGIN SET @a=100; Select @a as a; END;
-#Declare @a smallint;Set @a=1; exec sp_test2 @a;select @a as a;
-storedproc#!#prep#!#sp_test2#!#smallint|-|a|-|10|-|output
-storedproc#!#prep#!#sp_test2#!#smallint|-|a|-|10|-|inputoutput
-DROP PROCEDURE sp_test2
+CREATE PROCEDURE hed54b3_sp_test2 (@a SMALLINT OUTPUT) AS BEGIN SET @a=100; Select @a as a; END;
+#Declare @a smallint;Set @a=1; exec hed54b3_sp_test2 @a;select @a as a;
+storedproc#!#prep#!#hed54b3_sp_test2#!#smallint|-|a|-|10|-|output
+storedproc#!#prep#!#hed54b3_sp_test2#!#smallint|-|a|-|10|-|inputoutput
+DROP PROCEDURE hed54b3_sp_test2
 # bigint
-CREATE PROCEDURE sp_test3 (@a BIGINT OUTPUT) AS BEGIN SET @a=100; Select @a as a; END;
-storedproc#!#prep#!#sp_test3#!#bigint|-|a|-|10|-|output
-storedproc#!#prep#!#sp_test3#!#bigint|-|a|-|10|-|inputoutput
-DROP PROCEDURE sp_test3
+CREATE PROCEDURE hed54b3_sp_test3 (@a BIGINT OUTPUT) AS BEGIN SET @a=100; Select @a as a; END;
+storedproc#!#prep#!#hed54b3_sp_test3#!#bigint|-|a|-|10|-|output
+storedproc#!#prep#!#hed54b3_sp_test3#!#bigint|-|a|-|10|-|inputoutput
+DROP PROCEDURE hed54b3_sp_test3
 # tinyint
-#CREATE PROCEDURE sp_test4 (@a tinyint OUTPUT) AS BEGIN SET @a=100; Select @a as a; END;
-#storedproc#!#prep#!#sp_test4#!#tinyint|-|a|-|10|-|output
-#storedproc#!#prep#!#sp_test4#!#tinyint|-|a|-|10|-|inputoutput
-#DROP PROCEDURE sp_test4
+#CREATE PROCEDURE hed54b3_sp_test4 (@a tinyint OUTPUT) AS BEGIN SET @a=100; Select @a as a; END;
+#storedproc#!#prep#!#hed54b3_sp_test4#!#tinyint|-|a|-|10|-|output
+#storedproc#!#prep#!#hed54b3_sp_test4#!#tinyint|-|a|-|10|-|inputoutput
+#DROP PROCEDURE hed54b3_sp_test4
 # float
 CREATE PROCEDURE sp_test5 (@a float OUTPUT) AS BEGIN SET @a=100.12; Select @a as a; END;
 #Declare @a float;Set @a=1.1; exec sp_test5 @a;select @a as a;
@@ -89,19 +89,19 @@ CREATE PROCEDURE sp_test11 (@a decimal(10,4) OUTPUT) AS BEGIN SET @a=100.41; Sel
 #storedproc#!#prep#!#sp_test11#!#decimal|-|a|-|123|-|10|-|2|-|inputoutput
 DROP PROCEDURE sp_test11
 # binary 
-#CREATE PROCEDURE sp_test12 (@a binary OUTPUT) AS BEGIN SET @a=0x121; Select @a as a; END;
-#exec sp_test12 0x122
-#Declare @a binary;Set @a=0x121; exec sp_test12 @a;select @a as a;
-#storedproc#!#prep#!#sp_test12#!#binary|-|a|-|0x122|-|output
-#storedproc#!#prep#!#sp_test12#!#binary|-|a|-|0x122|-|inputoutput
-#DROP PROCEDURE sp_test12
+#CREATE PROCEDURE hed54b3_sp_test12 (@a binary OUTPUT) AS BEGIN SET @a=0x121; Select @a as a; END;
+#exec hed54b3_sp_test12 0x122
+#Declare @a binary;Set @a=0x121; exec hed54b3_sp_test12 @a;select @a as a;
+#storedproc#!#prep#!#hed54b3_sp_test12#!#binary|-|a|-|0x122|-|output
+#storedproc#!#prep#!#hed54b3_sp_test12#!#binary|-|a|-|0x122|-|inputoutput
+#DROP PROCEDURE hed54b3_sp_test12
 # varbinary BABEL-701
-#CREATE PROCEDURE sp_test13 (@a varbinary OUTPUT) AS BEGIN SET @a=0x121; Select @a as a; END;
-#exec sp_test13 0x122
-#Declare @a varbinary;Set @a=0x122; exec sp_test13 @a;select @a as a;
-#storedproc#!#prep#!#sp_test13#!#varbinary|-|a|-|0x122|-|output
-#storedproc#!#prep#!#sp_test13#!#varbinary|-|a|-|0x122|-|inputoutput
-#DROP PROCEDURE sp_test13
+#CREATE PROCEDURE hed54b3_sp_test13 (@a varbinary OUTPUT) AS BEGIN SET @a=0x121; Select @a as a; END;
+#exec hed54b3_sp_test13 0x122
+#Declare @a varbinary;Set @a=0x122; exec hed54b3_sp_test13 @a;select @a as a;
+#storedproc#!#prep#!#hed54b3_sp_test13#!#varbinary|-|a|-|0x122|-|output
+#storedproc#!#prep#!#hed54b3_sp_test13#!#varbinary|-|a|-|0x122|-|inputoutput
+#DROP PROCEDURE hed54b3_sp_test13
 # date
 CREATE PROCEDURE sp_test14 (@a date output) AS BEGIN SET @a='1999-1-3'; Select @a as a; END;
 #Declare @a DATE;Set @a='9999-12-31'; exec sp_test14 @a;select @a as a;

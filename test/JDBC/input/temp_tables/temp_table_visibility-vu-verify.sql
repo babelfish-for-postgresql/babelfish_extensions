@@ -56,7 +56,7 @@ CREATE TABLE #sys_comprehensive (
 GO
 
 -- Verify in ENR
-SELECT * FROM enr_view;
+SELECT * FROM he4d13f_enr_view;
 GO
 
 -- Insert test data with system function defaults
@@ -156,7 +156,7 @@ CREATE TABLE #advanced_columns (
 GO
 
 -- Verify in ENR
-SELECT * FROM enr_view;
+SELECT * FROM he4d13f_enr_view;
 GO
 
 -- Insert test data
@@ -264,7 +264,7 @@ CREATE INDEX IX_composite ON #indexed_dml(status, int_col)
 GO
 
 -- Verify in ENR
-SELECT * FROM enr_view;
+SELECT * FROM he4d13f_enr_view;
 GO
 
 -- Insert test data

@@ -1,5 +1,5 @@
-DROP VIEW host_id_4272_v1
+DROP VIEW h8396f1_host_id_4272_v1
 GO
 
-DROP PROCEDURE host_id_4272_p1
+DROP PROCEDURE h8396f1_host_id_4272_p1
 GO

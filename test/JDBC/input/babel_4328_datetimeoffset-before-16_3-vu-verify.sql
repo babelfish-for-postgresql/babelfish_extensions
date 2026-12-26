@@ -413,53 +413,53 @@ GO
 SELECT cast('0000-10-01 23:59:59.990 -8:00' as datetimeoffset)
 GO
 
-select * from babel_4328_datetimeoffset_v1
+select * from hcf3fbd_babel_4328_datetimeoffset_v1
 go
 
-exec babel_4328_datetimeoffset_p1
+exec hcf3fbd_babel_4328_datetimeoffset_p1
 go
 
-select babel_4328_datetimeoffset_f1()
+select hcf3fbd_babel_4328_datetimeoffset_f1()
 go
 
-select * from babel_4328_datetimeoffset_v2
+select * from hcf3fbd_babel_4328_datetimeoffset_v2
 go
 
-exec babel_4328_datetimeoffset_p2
+exec hcf3fbd_babel_4328_datetimeoffset_p2
 go
 
-select babel_4328_datetimeoffset_f2()
+select hcf3fbd_babel_4328_datetimeoffset_f2()
 go
 
-select * from babel_4328_datetimeoffset_v3
+select * from hcf3fbd_babel_4328_datetimeoffset_v3
 go
 
-exec babel_4328_datetimeoffset_p3
+exec hcf3fbd_babel_4328_datetimeoffset_p3
 go
 
-select babel_4328_datetimeoffset_f3()
+select hcf3fbd_babel_4328_datetimeoffset_f3()
 go
 
-select * from babel_4328_datetimeoffset_v4
+select * from hcf3fbd_babel_4328_datetimeoffset_v4
 go
 
-exec babel_4328_datetimeoffset_p4
+exec hcf3fbd_babel_4328_datetimeoffset_p4
 go
 
-select babel_4328_datetimeoffset_f4()
+select hcf3fbd_babel_4328_datetimeoffset_f4()
 go
 
-exec babel_4328_datetimeoffset_p5
+exec hcf3fbd_babel_4328_datetimeoffset_p5
 go
 
-select babel_4328_datetimeoffset_f5()
+select hcf3fbd_babel_4328_datetimeoffset_f5()
 go
 
-select * from babel_4328_datetimeoffset_v6
+select * from hcf3fbd_babel_4328_datetimeoffset_v6
 go
 
-exec babel_4328_datetimeoffset_p6
+exec hcf3fbd_babel_4328_datetimeoffset_p6
 go
 
-select babel_4328_datetimeoffset_f6()
+select hcf3fbd_babel_4328_datetimeoffset_f6()
 go

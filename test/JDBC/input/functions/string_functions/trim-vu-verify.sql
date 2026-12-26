@@ -131,45 +131,45 @@ SELECT '|' + TRIM(@charSet FROM @inputString) COLLATE CHINESE_PRC_CI_AS + '|'
 GO
 
 -- with table column of type varchar with collation chinese_prc_ci_as
-SELECT '|' + TRIM(b FROM a) + '|' FROM babel_4489_trim_chinese_prc_ci_as
+SELECT '|' + TRIM(b FROM a) + '|' FROM h9e2cd3_babel_4489_trim_chinese_prc_ci_as
 GO
 
-SELECT '|' + TRIM(b FROM a) COLLATE CHINESE_PRC_CI_AS + '|' FROM babel_4489_trim_chinese_prc_ci_as
+SELECT '|' + TRIM(b FROM a) COLLATE CHINESE_PRC_CI_AS + '|' FROM h9e2cd3_babel_4489_trim_chinese_prc_ci_as
 GO
 
 -- with table column of type varchar with collation chinese_prc_cs_as
-SELECT '|' + TRIM(b FROM a) + '|' FROM babel_4489_trim_chinese_prc_cs_as
+SELECT '|' + TRIM(b FROM a) + '|' FROM h9e2cd3_babel_4489_trim_chinese_prc_cs_as
 GO
 
-SELECT '|' + TRIM(b FROM a) COLLATE CHINESE_PRC_CS_AS + '|' FROM babel_4489_trim_chinese_prc_cs_as
+SELECT '|' + TRIM(b FROM a) COLLATE CHINESE_PRC_CS_AS + '|' FROM h9e2cd3_babel_4489_trim_chinese_prc_cs_as
 GO
 
 -- with table column of type varchar with collation chinese_prc_ci_ai
-SELECT '|' + TRIM(b FROM a) + '|' FROM babel_4489_trim_chinese_prc_ci_ai
+SELECT '|' + TRIM(b FROM a) + '|' FROM h9e2cd3_babel_4489_trim_chinese_prc_ci_ai
 GO
 
-SELECT '|' + TRIM(b FROM a) COLLATE CHINESE_PRC_CI_AI + '|' FROM babel_4489_trim_chinese_prc_ci_ai
+SELECT '|' + TRIM(b FROM a) COLLATE CHINESE_PRC_CI_AI + '|' FROM h9e2cd3_babel_4489_trim_chinese_prc_ci_ai
 GO
 
 -- with table column of type varchar with collation arabic_prc_ci_as
-SELECT '|' + TRIM(b FROM a) + '|' FROM babel_4489_trim_arabic_ci_as
+SELECT '|' + TRIM(b FROM a) + '|' FROM h9e2cd3_babel_4489_trim_arabic_ci_as
 GO
 
-SELECT '|' + TRIM(b FROM a) COLLATE ARABIC_CI_AS + '|' FROM babel_4489_trim_arabic_ci_as
+SELECT '|' + TRIM(b FROM a) COLLATE ARABIC_CI_AS + '|' FROM h9e2cd3_babel_4489_trim_arabic_ci_as
 GO
 
 -- with table column of type varchar with collation arabic_prc_cs_as
-SELECT '|' + TRIM(b FROM a) + '|' FROM babel_4489_trim_arabic_cs_as
+SELECT '|' + TRIM(b FROM a) + '|' FROM h9e2cd3_babel_4489_trim_arabic_cs_as
 GO
 
-SELECT '|' + TRIM(b FROM a) COLLATE ARABIC_CS_AS + '|' FROM babel_4489_trim_arabic_cs_as
+SELECT '|' + TRIM(b FROM a) COLLATE ARABIC_CS_AS + '|' FROM h9e2cd3_babel_4489_trim_arabic_cs_as
 GO
 
 -- with table column of type varchar with collation arabic_prc_ci_ai
-SELECT '|' + TRIM(b FROM a) + '|' FROM babel_4489_trim_arabic_ci_ai
+SELECT '|' + TRIM(b FROM a) + '|' FROM h9e2cd3_babel_4489_trim_arabic_ci_ai
 GO
 
-SELECT '|' + TRIM(b FROM a) COLLATE ARABIC_CI_AI + '|' FROM babel_4489_trim_arabic_ci_ai
+SELECT '|' + TRIM(b FROM a) COLLATE ARABIC_CI_AI + '|' FROM h9e2cd3_babel_4489_trim_arabic_ci_ai
 GO
 
 -- input type nchar
@@ -194,7 +194,7 @@ SELECT '|' + TRIM(@charSet FROM @inputString) + '|'
 GO
 
 -- with table column of type nchar
-SELECT '|' + TRIM(b FROM a) + '|' FROM babel_4489_trim_t1 
+SELECT '|' + TRIM(b FROM a) + '|' FROM h9e2cd3_babel_4489_trim_t1 
 GO
 
 -- input type nvarchar
@@ -222,34 +222,34 @@ SELECT '|' + TRIM(@charSet FROM @inputString) + '|'
 GO
 
 -- dependent objects
-SELECT * FROM babel_4489_trim_dep_view
+SELECT * FROM h9e2cd3_babel_4489_trim_dep_view
 GO
 
-EXEC babel_4489_trim_dep_proc
+EXEC h9e2cd3_babel_4489_trim_dep_proc
 GO
 
-SELECT * FROM babel_4489_trim_dep_func()
+SELECT * FROM h9e2cd3_babel_4489_trim_dep_func()
 GO
 
-SELECT * FROM babel_4489_trim_itvf_func()
+SELECT * FROM h9e2cd3_babel_4489_trim_itvf_func()
 GO
 
-SELECT * FROM babel_4489_trim_dep_view_1
+SELECT * FROM h9e2cd3_babel_4489_trim_dep_view_1
 GO
 
-SELECT * FROM babel_4489_trim_dep_view_2
+SELECT * FROM h9e2cd3_babel_4489_trim_dep_view_2
 GO
 
-SELECT * FROM babel_4489_trim_dep_view_3
+SELECT * FROM h9e2cd3_babel_4489_trim_dep_view_3
 GO
 
-SELECT * FROM babel_4489_trim_dep_view_4
+SELECT * FROM h9e2cd3_babel_4489_trim_dep_view_4
 GO
 
-SELECT * FROM babel_4489_trim_dep_view_5
+SELECT * FROM h9e2cd3_babel_4489_trim_dep_view_5
 GO
 
-SELECT * FROM babel_4489_trim_dep_view_6
+SELECT * FROM h9e2cd3_babel_4489_trim_dep_view_6
 GO
 
 SELECT * FROM babel_4489_trim_dep_view_7
@@ -456,100 +456,100 @@ GO
 
 -- input type UDT
 -- -- in table babel_4489_trim_UDT, col 'a' has basetype image and col 'b' has basetype varchar
-SELECT TRIM(a) FROM babel_4489_trim_UDT
+SELECT TRIM(a) FROM h9e2cd3_babel_4489_trim_UDT
 GO
 
-SELECT TRIM(b) FROM babel_4489_trim_UDT
-GO
-
-DECLARE @charSet VARCHAR(10) = 'ab'
-SELECT TRIM(@charSet FROM a) FROM babel_4489_trim_UDT
+SELECT TRIM(b) FROM h9e2cd3_babel_4489_trim_UDT
 GO
 
 DECLARE @charSet VARCHAR(10) = 'ab'
-SELECT TRIM(@charSet FROM b) FROM babel_4489_trim_UDT
+SELECT TRIM(@charSet FROM a) FROM h9e2cd3_babel_4489_trim_UDT
+GO
+
+DECLARE @charSet VARCHAR(10) = 'ab'
+SELECT TRIM(@charSet FROM b) FROM h9e2cd3_babel_4489_trim_UDT
 GO
 
 -- Arguments with pg datatypes
-SELECT TRIM(a) FROM dbo.babel_4489_trim_psql_t1
+SELECT TRIM(a) FROM dbo.h9e2cd3_babel_4489_trim_psql_t1
 GO
 
-SELECT TRIM(b FROM a) FROM dbo.babel_4489_trim_psql_t1
+SELECT TRIM(b FROM a) FROM dbo.h9e2cd3_babel_4489_trim_psql_t1
 GO
 
-SELECT TRIM(a) FROM dbo.babel_4489_trim_psql_t2
+SELECT TRIM(a) FROM dbo.h9e2cd3_babel_4489_trim_psql_t2
 GO
 
-SELECT TRIM(b FROM a) FROM dbo.babel_4489_trim_psql_t2
+SELECT TRIM(b FROM a) FROM dbo.h9e2cd3_babel_4489_trim_psql_t2
 GO
 
-SELECT TRIM(a) FROM dbo.babel_4489_trim_psql_t3
+SELECT TRIM(a) FROM dbo.h9e2cd3_babel_4489_trim_psql_t3
 GO
 
-SELECT TRIM(b FROM a) FROM dbo.babel_4489_trim_psql_t3
+SELECT TRIM(b FROM a) FROM dbo.h9e2cd3_babel_4489_trim_psql_t3
 GO
 
-SELECT TRIM(a) FROM dbo.babel_4489_trim_psql_t4
+SELECT TRIM(a) FROM dbo.h9e2cd3_babel_4489_trim_psql_t4
 GO
 
-SELECT TRIM(b FROM a) FROM dbo.babel_4489_trim_psql_t4
+SELECT TRIM(b FROM a) FROM dbo.h9e2cd3_babel_4489_trim_psql_t4
 GO
 
-SELECT TRIM(a) FROM dbo.babel_4489_trim_psql_t5
+SELECT TRIM(a) FROM dbo.h9e2cd3_babel_4489_trim_psql_t5
 GO
 
-SELECT TRIM(b FROM a) FROM dbo.babel_4489_trim_psql_t5
+SELECT TRIM(b FROM a) FROM dbo.h9e2cd3_babel_4489_trim_psql_t5
 GO
 
-SELECT TRIM(a) FROM dbo.babel_4489_trim_psql_t6
+SELECT TRIM(a) FROM dbo.h9e2cd3_babel_4489_trim_psql_t6
 GO
 
-SELECT TRIM(b FROM a) FROM dbo.babel_4489_trim_psql_t6
+SELECT TRIM(b FROM a) FROM dbo.h9e2cd3_babel_4489_trim_psql_t6
 GO
 
-SELECT TRIM(a) FROM dbo.babel_4489_trim_psql_t7
+SELECT TRIM(a) FROM dbo.h9e2cd3_babel_4489_trim_psql_t7
 GO
 
-SELECT TRIM(b FROM a) FROM dbo.babel_4489_trim_psql_t7
+SELECT TRIM(b FROM a) FROM dbo.h9e2cd3_babel_4489_trim_psql_t7
 GO
 
-SELECT TRIM(a) FROM dbo.babel_4489_trim_psql_t8
+SELECT TRIM(a) FROM dbo.h9e2cd3_babel_4489_trim_psql_t8
 GO
 
-SELECT TRIM(b FROM a) FROM dbo.babel_4489_trim_psql_t8
+SELECT TRIM(b FROM a) FROM dbo.h9e2cd3_babel_4489_trim_psql_t8
 GO
 
-SELECT TRIM(a) FROM dbo.babel_4489_trim_psql_t9
+SELECT TRIM(a) FROM dbo.h9e2cd3_babel_4489_trim_psql_t9
 GO
 
-SELECT TRIM(b FROM a) FROM dbo.babel_4489_trim_psql_t9
+SELECT TRIM(b FROM a) FROM dbo.h9e2cd3_babel_4489_trim_psql_t9
 GO
 
-SELECT TRIM(a) FROM dbo.babel_4489_trim_psql_t10
+SELECT TRIM(a) FROM dbo.h9e2cd3_babel_4489_trim_psql_t10
 GO
 
-SELECT TRIM(b FROM a) FROM dbo.babel_4489_trim_psql_t10
+SELECT TRIM(b FROM a) FROM dbo.h9e2cd3_babel_4489_trim_psql_t10
 GO
 
-SELECT TRIM(a) FROM dbo.babel_4489_trim_psql_t11
+SELECT TRIM(a) FROM dbo.h9e2cd3_babel_4489_trim_psql_t11
 GO
 
-SELECT TRIM(b FROM a) FROM dbo.babel_4489_trim_psql_t11
+SELECT TRIM(b FROM a) FROM dbo.h9e2cd3_babel_4489_trim_psql_t11
 GO
 
-SELECT TRIM(a) FROM dbo.babel_4489_trim_psql_t12
+SELECT TRIM(a) FROM dbo.h9e2cd3_babel_4489_trim_psql_t12
 GO
 
-SELECT TRIM(b FROM a) FROM dbo.babel_4489_trim_psql_t12
+SELECT TRIM(b FROM a) FROM dbo.h9e2cd3_babel_4489_trim_psql_t12
 GO
 
-SELECT TRIM(a) FROM dbo.babel_4489_trim_psql_t13
+SELECT TRIM(a) FROM dbo.h9e2cd3_babel_4489_trim_psql_t13
 GO
 
-SELECT TRIM(b FROM a) FROM dbo.babel_4489_trim_psql_t13
+SELECT TRIM(b FROM a) FROM dbo.h9e2cd3_babel_4489_trim_psql_t13
 GO
 
-SELECT TRIM(a) FROM dbo.babel_4489_trim_psql_t14
+SELECT TRIM(a) FROM dbo.h9e2cd3_babel_4489_trim_psql_t14
 GO
 
 SELECT TRIM(b FROM a) FROM dbo.babel_4489_trim_psql_t15
@@ -745,33 +745,33 @@ DECLARE @charSet VARCHAR(10) = '6F';
 SELECT TRIM(@inputString FROM @inputString)
 GO
 
-SELECT TRIM(a) FROM babel_4489_trim_image;
+SELECT TRIM(a) FROM h9e2cd3_babel_4489_trim_image;
 GO
 
-SELECT TRIM(a FROM a) FROM babel_4489_trim_image;
+SELECT TRIM(a FROM a) FROM h9e2cd3_babel_4489_trim_image;
 GO
 
 DECLARE @charSet VARCHAR(10) = '6F';
-SELECT TRIM(@charSet FROM a) from babel_4489_trim_image;
+SELECT TRIM(@charSet FROM a) from h9e2cd3_babel_4489_trim_image;
 GO
 
-SELECT TRIM(a) FROM babel_4489_trim_text
+SELECT TRIM(a) FROM h9e2cd3_babel_4489_trim_text
 GO
 
-SELECT TRIM(b) FROM babel_4489_trim_text
+SELECT TRIM(b) FROM h9e2cd3_babel_4489_trim_text
 GO
 
-SELECT TRIM(a FROM b) FROM babel_4489_trim_text
+SELECT TRIM(a FROM b) FROM h9e2cd3_babel_4489_trim_text
 GO
-SELECT TRIM(b FROM a) FROM babel_4489_trim_text
-GO
-
-DECLARE @charSet VARCHAR(20) = 'ab? '
-SELECT TRIM(@charSet FROM a) FROM babel_4489_trim_text
+SELECT TRIM(b FROM a) FROM h9e2cd3_babel_4489_trim_text
 GO
 
 DECLARE @charSet VARCHAR(20) = 'ab? '
-SELECT TRIM(@charSet FROM b) FROM babel_4489_trim_text
+SELECT TRIM(@charSet FROM a) FROM h9e2cd3_babel_4489_trim_text
+GO
+
+DECLARE @charSet VARCHAR(20) = 'ab? '
+SELECT TRIM(@charSet FROM b) FROM h9e2cd3_babel_4489_trim_text
 GO
 
 DECLARE @inputString sql_variant = CAST ('6F9619FF-8B86-D011-B42D-00C04FC964FF' AS sql_variant)

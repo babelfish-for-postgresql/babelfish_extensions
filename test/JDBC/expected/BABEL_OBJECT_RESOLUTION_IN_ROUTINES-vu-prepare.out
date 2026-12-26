@@ -199,7 +199,7 @@ AFTER INSERT AS
     SELECT '=========== END OF TRIGGER EXECUTION ========== master.babel_5448_s1'
 GO
 
-CREATE PROCEDURE dbo.babel_5448_p1
+CREATE PROCEDURE dbo.h5492f2_babel_5448_p1
 AS
     SELECT babel_5448_f(), babel_5792_tvf(), * FROM babel_5448_t;
     -- EXEC call should still resolve to dbo.babel_5448_p
@@ -210,7 +210,7 @@ AS
     SELECT * FROM babel_5448_t;
 GO
 
-CREATE PROCEDURE babel_5448_user_default_schema.babel_5448_p1
+CREATE PROCEDURE babel_5448_user_default_schema.h5492f2_babel_5448_p1
 AS
     SELECT babel_5448_f(), babel_5792_tvf(), * FROM babel_5448_t;
     -- EXEC call should still resolve to dbo.babel_5448_p
@@ -221,7 +221,7 @@ AS
     SELECT * FROM babel_5448_t;
 GO
 
-CREATE PROCEDURE babel_5448_s1.babel_5448_p1
+CREATE PROCEDURE babel_5448_s1.h5492f2_babel_5448_p1
 AS
     SELECT babel_5448_f(), babel_5792_tvf(), * FROM babel_5448_t;
     -- EXEC call should still resolve to dbo.babel_5448_p
@@ -232,17 +232,17 @@ AS
     SELECT * FROM babel_5448_t;
 GO
 
-CREATE PROC dbo.babel_5448_p2 AS
+CREATE PROC dbo.h5492f2_babel_5448_p2 AS
     SELECT babel_5448_f(), babel_5792_tvf(), babel_5448_s2.babel_5448_f(), babel_5448_s2.babel_5792_tvf(), * FROM
         babel_5448_t JOIN babel_5448_s2.babel_5448_v ON (1=1);
 GO
 
-CREATE PROC babel_5448_user_default_schema.babel_5448_p2 AS
+CREATE PROC babel_5448_user_default_schema.h5492f2_babel_5448_p2 AS
     SELECT babel_5448_f(), babel_5448_s2.babel_5448_f(), babel_5792_tvf(), babel_5448_s2.babel_5792_tvf(), * FROM
         babel_5448_t JOIN babel_5448_s2.babel_5448_v ON (1=1);
 GO
 
-CREATE PROC babel_5448_s1.babel_5448_p2 AS
+CREATE PROC babel_5448_s1.h5492f2_babel_5448_p2 AS
     SELECT babel_5448_f(), babel_5448_s2.babel_5448_f(), babel_5792_tvf(), babel_5448_s2.babel_5792_tvf(), * FROM
         babel_5448_t JOIN babel_5448_s2.babel_5448_v ON (1=1);
 GO
@@ -417,7 +417,7 @@ AFTER INSERT AS
     SELECT '=========== END OF TRIGGER EXECUTION ========== babel_5448_db.babel_5448_s1'
 GO
 
-CREATE PROCEDURE dbo.babel_5448_p1
+CREATE PROCEDURE dbo.h5492f2_babel_5448_p1
 AS
     SELECT babel_5448_f(), babel_5792_tvf(), * FROM babel_5448_t;
     -- EXEC call should still resolve to dbo.babel_5448_p
@@ -428,7 +428,7 @@ AS
     SELECT * FROM babel_5448_t;
 GO
 
-CREATE PROCEDURE babel_5448_user_default_schema.babel_5448_p1
+CREATE PROCEDURE babel_5448_user_default_schema.h5492f2_babel_5448_p1
 AS
     SELECT babel_5448_f(), babel_5792_tvf(), * FROM babel_5448_t;
     -- EXEC call should still resolve to dbo.babel_5448_p
@@ -439,7 +439,7 @@ AS
     SELECT * FROM babel_5448_t;
 GO
 
-CREATE PROCEDURE babel_5448_s1.babel_5448_p1
+CREATE PROCEDURE babel_5448_s1.h5492f2_babel_5448_p1
 AS
     SELECT babel_5448_f(), babel_5792_tvf(), * FROM babel_5448_t;
     -- EXEC call should still resolve to dbo.babel_5448_p
@@ -450,18 +450,18 @@ AS
     SELECT * FROM babel_5448_t;
 GO
 
-CREATE PROC dbo.babel_5448_p2 AS
+CREATE PROC dbo.h5492f2_babel_5448_p2 AS
     SELECT babel_5448_f(), babel_5792_tvf(), babel_5448_s2.babel_5448_f(), 
          babel_5448_s2.babel_5792_tvf(), * FROM
         babel_5448_t JOIN babel_5448_s2.babel_5448_v ON (1=1);
 GO
 
-CREATE PROC babel_5448_user_default_schema.babel_5448_p2 AS
+CREATE PROC babel_5448_user_default_schema.h5492f2_babel_5448_p2 AS
     SELECT babel_5448_f(), babel_5448_s2.babel_5448_f(), babel_5792_tvf(), babel_5448_s2.babel_5792_tvf(), * FROM
         babel_5448_t JOIN babel_5448_s2.babel_5448_v ON (1=1);
 GO
 
-CREATE PROC babel_5448_s1.babel_5448_p2 AS
+CREATE PROC babel_5448_s1.h5492f2_babel_5448_p2 AS
     SELECT babel_5448_f(), babel_5448_s2.babel_5448_f(), babel_5792_tvf(), babel_5448_s2.babel_5792_tvf(), * FROM
         babel_5448_t JOIN babel_5448_s2.babel_5448_v ON (1=1);
 GO

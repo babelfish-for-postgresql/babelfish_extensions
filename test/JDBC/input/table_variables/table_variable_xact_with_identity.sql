@@ -9,7 +9,7 @@ GO
 -------------------------------------------------------------------------------
 -- Setup
 -------------------------------------------------------------------------------
-CREATE VIEW enr_view AS
+CREATE VIEW hc6d738_enr_view AS
     SELECT
         CASE
             WHEN relname LIKE '@pg_toast%' AND relname LIKE '%index%' THEN '@pg_toast_#oid_masked#_index'
@@ -23,16 +23,16 @@ GO
 -- Test 0: BABEL-4267 Table Variables with Identity Columns
 -- Cleanup code when query error should not crash
 -------------------------------------------------------------------------------
-CREATE TABLE numbers (number INT NOT NULL)
+CREATE TABLE hc6d738_numbers (number INT NOT NULL)
 GO
 
 DECLARE @FirstString nVarchar(255)
 DECLARE @PseudoMatrix TABLE(location int identity primary key, c2 int)
 SELECT number, SUBSTRING(@FirstString,number,1) AS ch
-    FROM numbers WHERE number <= LEN(@FirstString) union all Select 0, Char(0)
+    FROM hc6d738_numbers WHERE number <= LEN(@FirstString) union all Select 0, Char(0)
 GO
 
-DROP TABLE numbers
+DROP TABLE hc6d738_numbers
 GO
 
 -------------------------------------------------------------------------------
@@ -40,20 +40,20 @@ GO
 -- Explicit ROLLBACK
 -- Repeat with COMMIT
 -------------------------------------------------------------------------------
-CREATE TYPE tableType AS TABLE(i INT IDENTITY, j INT);
+CREATE TYPE hc6d738_tableType AS TABLE(i INT IDENTITY, j INT);
 GO
 
-DECLARE @tv1 tableType;
+DECLARE @tv1 hc6d738_tableType;
 BEGIN TRANSACTION
     INSERT @tv1 VALUES (1), (2);
 ROLLBACK
     SELECT * FROM @tv1
-SELECT * FROM enr_view
+SELECT * FROM hc6d738_enr_view
 GO
 
-CREATE PROCEDURE rcv_tv3 AS
+CREATE PROCEDURE hc6d738_rcv_tv3 AS
 BEGIN
-    DECLARE @tv tableType;
+    DECLARE @tv hc6d738_tableType;
     BEGIN TRAN;
         INSERT INTO @tv values (1);
     ROLLBACK;
@@ -61,23 +61,23 @@ BEGIN
 END
 GO
 
-EXEC rcv_tv3
+EXEC hc6d738_rcv_tv3
 GO
 
-DROP PROCEDURE rcv_tv3
+DROP PROCEDURE hc6d738_rcv_tv3
 GO
 
-DECLARE @tv1 tableType;
+DECLARE @tv1 hc6d738_tableType;
 BEGIN TRANSACTION
     INSERT @tv1 VALUES (1), (2);
 COMMIT TRANSACTION
     SELECT * FROM @tv1
-SELECT * FROM enr_view
+SELECT * FROM hc6d738_enr_view
 GO
 
-CREATE PROCEDURE rcv_tv3 AS
+CREATE PROCEDURE hc6d738_rcv_tv3 AS
 BEGIN
-    DECLARE @tv tableType;
+    DECLARE @tv hc6d738_tableType;
     BEGIN TRAN;
         INSERT INTO @tv values (1);
     COMMIT;
@@ -85,42 +85,42 @@ BEGIN
 END
 GO
 
-DROP PROCEDURE rcv_tv3
+DROP PROCEDURE hc6d738_rcv_tv3
 GO
 
-DROP TYPE tableType
+DROP TYPE hc6d738_tableType
 GO
 
 -------------------------------------------------------------------------------
 -- Test 2: Error scenario leads to Implicit ROLLBACK
 -------------------------------------------------------------------------------
-CREATE TYPE empDates AS TABLE (start_date DATE, end_date DATE, c3 INT IDENTITY);
+CREATE TYPE hc6d738_empDates AS TABLE (start_date DATE, end_date DATE, c3 INT IDENTITY);
 GO
 
-DECLARE @empJobHist empDates;
+DECLARE @empJobHist hc6d738_empDates;
 INSERT INTO @empJobHist VALUES ('1983-01-01', '1988-11-01'), ('1982-11-29', '1988', '1988-06-30');
 GO
 
-DECLARE @empJobHist empDates;
+DECLARE @empJobHist hc6d738_empDates;
 insert into @empJobHist VALUES ('1983-01-01', '1988-11-01'), ('1982-11-29', '1988-06-30');
 GO
 
-DROP TYPE empDates
+DROP TYPE hc6d738_empDates
 GO
 
 -------------------------------------------------------------------------------
 -- Test 3: Error inside function where Table Variable has Identity
 -------------------------------------------------------------------------------
-CREATE TYPE tabvar_type_function_error AS TABLE(a int IDENTITY, b int)
+CREATE TYPE hc6d738_tabvar_type_function_error AS TABLE(a int IDENTITY, b int)
 GO
 
-CREATE PROCEDURE tabvar_select(@tvp tabvar_type_function_error READONLY) AS
+CREATE PROCEDURE hc6d738_tabvar_select(@tvp hc6d738_tabvar_type_function_error READONLY) AS
 BEGIN
     SELECT * from @tvp
 END
 GO
 
-CREATE FUNCTION f_batch_tran_abort(@tvp tabvar_type_function_error READONLY)
+CREATE FUNCTION hc6d738_f_batch_tran_abort(@tvp hc6d738_tabvar_type_function_error READONLY)
 RETURNS smallmoney AS
 BEGIN
     DECLARE @i smallmoney = 1;
@@ -129,24 +129,24 @@ BEGIN
 END
 GO
 
-DECLARE @tvp2 tabvar_type_function_error;
+DECLARE @tvp2 hc6d738_tabvar_type_function_error;
 INSERT INTO @tvp2 values (1);
-SELECT dbo.f_batch_tran_abort(@tvp2);
+SELECT dbo.hc6d738_f_batch_tran_abort(@tvp2);
 GO
 
-DECLARE @tvp2 tabvar_type_function_error
+DECLARE @tvp2 hc6d738_tabvar_type_function_error
 INSERT INTO @tvp2 values (2)
-EXEC tabvar_select @tvp2
-SELECT * FROM enr_view
+EXEC hc6d738_tabvar_select @tvp2
+SELECT * FROM hc6d738_enr_view
 GO
 
-DROP FUNCTION f_batch_tran_abort
+DROP FUNCTION hc6d738_f_batch_tran_abort
 GO
 
-DROP PROCEDURE tabvar_select
+DROP PROCEDURE hc6d738_tabvar_select
 GO
 
-DROP TYPE tabvar_type_function_error
+DROP TYPE hc6d738_tabvar_type_function_error
 GO
 -------------------------------------------------------------------------------
 -- Test 4: Simple INSERT INTO Table Variable with Identity
@@ -249,12 +249,12 @@ GO
 -- Test 8: Table Variable with Identity And Primary Key
 -- should not show rows inserted by failed transaction
 -------------------------------------------------------------------------------
-CREATE TYPE tv_table_primary_key AS
+CREATE TYPE hc6d738_tv_table_primary_key AS
 TABLE(c1 INT PRIMARY KEY, b INT IDENTITY, c CHAR(15) DEFAULT 'Whoops!')
 GO
 
 BEGIN TRY
-    DECLARE @tv1 tv_table_primary_key;
+    DECLARE @tv1 hc6d738_tv_table_primary_key;
     INSERT INTO @tv1 VALUES(1, 'First')
     INSERT INTO @tv1 VALUES(2, 'Second')
     UPDATE @tv1 SET c1=1 WHERE c1=2                 -- Heap insert succeeds, index insert fails.
@@ -268,17 +268,17 @@ END CATCH;
 SELECT * FROM @tv1                                  -- should be able to see all 3 rows
 GO
 
-DROP TYPE tv_table_primary_key
+DROP TYPE hc6d738_tv_table_primary_key
 GO
 -------------------------------------------------------------------------------
 -- Test 9: Similar as above but with Unique Key constraint instead of Primary Key
 -------------------------------------------------------------------------------
-CREATE TYPE tv_table_constraint AS
+CREATE TYPE hc6d738_tv_table_constraint AS
 TABLE(c1 VARCHAR(15) UNIQUE NOT NULL, b INT IDENTITY, c CHAR(15) DEFAULT 'Whoops!')
 GO
 
 BEGIN TRY
-    DECLARE @tv1 tv_table_constraint;
+    DECLARE @tv1 hc6d738_tv_table_constraint;
     INSERT INTO @tv1 VALUES(1, 'First')
     INSERT INTO @tv1 VALUES(2, 'Second')
     UPDATE @tv1 SET c1=1 WHERE c1=2                 -- Heap insert succeeds, index insert fails.
@@ -292,7 +292,7 @@ END CATCH;
 SELECT * FROM @tv1                                  -- should be able to see all 3 rows
 GO
 
-DROP TYPE tv_table_constraint
+DROP TYPE hc6d738_tv_table_constraint
 GO
 
 -------------------------------------------------------------------------------
@@ -322,34 +322,34 @@ GO
 -- Test 12: Table Variable used with OUTPUT clause
 -------------------------------------------------------------------------------
 
-CREATE TABLE TestTable (ID INT, TEXTVal VARCHAR(100))
-INSERT TestTable (ID, TEXTVal) VALUES (1,'FirstVal'), (2, 'SecondVal')
+CREATE TABLE hc6d738_TestTable (ID INT, TEXTVal VARCHAR(100))
+INSERT hc6d738_TestTable (ID, TEXTVal) VALUES (1,'FirstVal'), (2, 'SecondVal')
 
 BEGIN TRANSACTION
 DECLARE @TmpTable TABLE (c1 INT IDENTITY, ID_New INT, TEXTVal_New VARCHAR(100), ID_Old INT, TEXTVal_Old VARCHAR(100))
 
-UPDATE TestTable SET TEXTVal = 'NewValue'
+UPDATE hc6d738_TestTable SET TEXTVal = 'NewValue'
 OUTPUT Inserted.ID, Inserted.TEXTVal, Deleted.ID, Deleted.TEXTVal INTO @TmpTable
 WHERE ID IN (1,2)
 
 SELECT * FROM @TmpTable
-SELECT * FROM TestTable
+SELECT * FROM hc6d738_TestTable
 ROLLBACK
 
 -- Table Variable should keep values after rollback
 SELECT * FROM @TmpTable
-SELECT * FROM TestTable
+SELECT * FROM hc6d738_TestTable
 
 -- should be able to do DML
 INSERT @TmpTable VALUES (3,'ThirdVal', 3, 'ThirdVal')
 SELECT * FROM @TmpTable
 GO
 
-DROP TABLE TestTable
+DROP TABLE hc6d738_TestTable
 GO
 
 -------------------------------------------------------------------------------
 -- Cleanup
 -------------------------------------------------------------------------------
-DROP VIEW enr_view
+DROP VIEW hc6d738_enr_view
 GO

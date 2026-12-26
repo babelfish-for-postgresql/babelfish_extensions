@@ -1,5 +1,5 @@
-CREATE TABLE INT_dt(a INT);
-prepst#!#INSERT INTO INT_dt(a) values(?) #!#INT|-|a|-|0
+CREATE TABLE hd05670_INT_dt(a INT);
+prepst#!#INSERT INTO hd05670_INT_dt(a) values(?) #!#INT|-|a|-|0
 ~~ROW COUNT: 1~~
 
 prepst#!#exec#!#INT|-|a|-|-10
@@ -33,7 +33,7 @@ prepst#!#exec#!#INT|-|a|-|<NULL>
 ~~ROW COUNT: 1~~
 
 
-SELECT * FROM INT_dt;
+SELECT * FROM hd05670_INT_dt;
 ~~START~~
 int
 0
@@ -50,38 +50,38 @@ int
 ~~END~~
 
 
-INSERT INTO INT_dt(a) values(0)
+INSERT INTO hd05670_INT_dt(a) values(0)
 ~~ROW COUNT: 1~~
 
-INSERT INTO INT_dt(a) values(-10)
+INSERT INTO hd05670_INT_dt(a) values(-10)
 ~~ROW COUNT: 1~~
 
-INSERT INTO INT_dt(a) values(10)
+INSERT INTO hd05670_INT_dt(a) values(10)
 ~~ROW COUNT: 1~~
 
-INSERT INTO INT_dt(a) values(-12345)
+INSERT INTO hd05670_INT_dt(a) values(-12345)
 ~~ROW COUNT: 1~~
 
-INSERT INTO INT_dt(a) values(22)
+INSERT INTO hd05670_INT_dt(a) values(22)
 ~~ROW COUNT: 1~~
 
-INSERT INTO INT_dt(a) values(004)
+INSERT INTO hd05670_INT_dt(a) values(004)
 ~~ROW COUNT: 1~~
 
-INSERT INTO INT_dt(a) values(-01645)
+INSERT INTO hd05670_INT_dt(a) values(-01645)
 ~~ROW COUNT: 1~~
 
-INSERT INTO INT_dt(a) values(-2147483648)
+INSERT INTO hd05670_INT_dt(a) values(-2147483648)
 ~~ROW COUNT: 1~~
 
-INSERT INTO INT_dt(a) values(2147483647)
+INSERT INTO hd05670_INT_dt(a) values(2147483647)
 ~~ROW COUNT: 1~~
 
-INSERT INTO INT_dt(a) values(NULL)
+INSERT INTO hd05670_INT_dt(a) values(NULL)
 ~~ROW COUNT: 1~~
 
 
-SELECT * FROM INT_dt;
+SELECT * FROM hd05670_INT_dt;
 ~~START~~
 int
 0
@@ -108,4 +108,4 @@ int
 ~~END~~
 
 
-DROP TABLE INT_dt;
+DROP TABLE hd05670_INT_dt;

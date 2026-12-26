@@ -14,54 +14,54 @@
 -- SECTION: Base Tables
 -- ============================================
 
-CREATE TABLE forxml_ns_employees (
+CREATE TABLE hcc2a85_forxml_ns_employees (
     EmpID INT,
     EmpName VARCHAR(50),
     Dept VARCHAR(50)
 );
 GO
 
-INSERT INTO forxml_ns_employees VALUES (1, 'Alice', 'Sales');
-INSERT INTO forxml_ns_employees VALUES (2, 'Bob', 'IT');
-INSERT INTO forxml_ns_employees VALUES (3, NULL, 'HR');
-INSERT INTO forxml_ns_employees VALUES (4, 'Diana', NULL);
+INSERT INTO hcc2a85_forxml_ns_employees VALUES (1, 'Alice', 'Sales');
+INSERT INTO hcc2a85_forxml_ns_employees VALUES (2, 'Bob', 'IT');
+INSERT INTO hcc2a85_forxml_ns_employees VALUES (3, NULL, 'HR');
+INSERT INTO hcc2a85_forxml_ns_employees VALUES (4, 'Diana', NULL);
 GO
 
-CREATE TABLE forxml_ns_orders (
+CREATE TABLE hcc2a85_forxml_ns_orders (
     OrderID INT,
     EmpID INT,
     Amount DECIMAL(10, 2)
 );
 GO
 
-INSERT INTO forxml_ns_orders VALUES (101, 1, 100.50);
-INSERT INTO forxml_ns_orders VALUES (102, 2, 200.00);
-INSERT INTO forxml_ns_orders VALUES (103, 1, NULL);
+INSERT INTO hcc2a85_forxml_ns_orders VALUES (101, 1, 100.50);
+INSERT INTO hcc2a85_forxml_ns_orders VALUES (102, 2, 200.00);
+INSERT INTO hcc2a85_forxml_ns_orders VALUES (103, 1, NULL);
 GO
 
-CREATE TABLE forxml_ns_simple (
+CREATE TABLE hcc2a85_forxml_ns_simple (
     a INT,
     b VARCHAR(50)
 );
 GO
 
-INSERT INTO forxml_ns_simple VALUES (1, 'val1');
-INSERT INTO forxml_ns_simple VALUES (2, 'val2');
+INSERT INTO hcc2a85_forxml_ns_simple VALUES (1, 'val1');
+INSERT INTO hcc2a85_forxml_ns_simple VALUES (2, 'val2');
 GO
 
-CREATE TABLE forxml_ns_nullable (
+CREATE TABLE hcc2a85_forxml_ns_nullable (
     a INT,
     b VARCHAR(50)
 );
 GO
 
-INSERT INTO forxml_ns_nullable VALUES (NULL, NULL);
-INSERT INTO forxml_ns_nullable VALUES (1, NULL);
-INSERT INTO forxml_ns_nullable VALUES (NULL, 'x');
+INSERT INTO hcc2a85_forxml_ns_nullable VALUES (NULL, NULL);
+INSERT INTO hcc2a85_forxml_ns_nullable VALUES (1, NULL);
+INSERT INTO hcc2a85_forxml_ns_nullable VALUES (NULL, 'x');
 GO
 
 -- Table with multiple data types
-CREATE TABLE forxml_ns_types (
+CREATE TABLE hcc2a85_forxml_ns_types (
     IntCol INT,
     VarcharCol VARCHAR(50),
     BitCol BIT,
@@ -70,46 +70,46 @@ CREATE TABLE forxml_ns_types (
 );
 GO
 
-INSERT INTO forxml_ns_types VALUES (100, 'Text1', 1, 99.99, '2024-01-01');
-INSERT INTO forxml_ns_types VALUES (NULL, NULL, NULL, NULL, NULL);
-INSERT INTO forxml_ns_types VALUES (200, NULL, 0, NULL, '2024-06-15');
+INSERT INTO hcc2a85_forxml_ns_types VALUES (100, 'Text1', 1, 99.99, '2024-01-01');
+INSERT INTO hcc2a85_forxml_ns_types VALUES (NULL, NULL, NULL, NULL, NULL);
+INSERT INTO hcc2a85_forxml_ns_types VALUES (200, NULL, 0, NULL, '2024-06-15');
 GO
 
 -- Special characters table
-CREATE TABLE forxml_ns_special (
+CREATE TABLE hcc2a85_forxml_ns_special (
     ID INT,
     Value VARCHAR(100)
 );
 GO
 
-INSERT INTO forxml_ns_special VALUES (1, 'a & b');
-INSERT INTO forxml_ns_special VALUES (2, 'a < b');
-INSERT INTO forxml_ns_special VALUES (3, 'say "hello"');
-INSERT INTO forxml_ns_special VALUES (4, '<tag>x</tag>');
+INSERT INTO hcc2a85_forxml_ns_special VALUES (1, 'a & b');
+INSERT INTO hcc2a85_forxml_ns_special VALUES (2, 'a < b');
+INSERT INTO hcc2a85_forxml_ns_special VALUES (3, 'say "hello"');
+INSERT INTO hcc2a85_forxml_ns_special VALUES (4, '<tag>x</tag>');
 GO
 
 -- Unicode/multibyte values table
-CREATE TABLE forxml_ns_unicode (
+CREATE TABLE hcc2a85_forxml_ns_unicode (
     ID INT,
     Name NVARCHAR(50)
 );
 GO
 
-INSERT INTO forxml_ns_unicode VALUES (1, N'日本語');
-INSERT INTO forxml_ns_unicode VALUES (2, N'中文');
-INSERT INTO forxml_ns_unicode VALUES (3, N'한국어');
+INSERT INTO hcc2a85_forxml_ns_unicode VALUES (1, N'日本語');
+INSERT INTO hcc2a85_forxml_ns_unicode VALUES (2, N'中文');
+INSERT INTO hcc2a85_forxml_ns_unicode VALUES (3, N'한국어');
 GO
 
 -- ============================================
 -- SECTION: Dependent Views
 -- ============================================
 
-CREATE VIEW forxml_ns_view1 AS
-SELECT EmpID, EmpName FROM forxml_ns_employees;
+CREATE VIEW hcc2a85_forxml_ns_view1 AS
+SELECT EmpID, EmpName FROM hcc2a85_forxml_ns_employees;
 GO
 
-CREATE VIEW forxml_ns_view2 AS
-SELECT a, b FROM forxml_ns_simple;
+CREATE VIEW hcc2a85_forxml_ns_view2 AS
+SELECT a, b FROM hcc2a85_forxml_ns_simple;
 GO
 -- ============================================
 -- SECTION: Routines and a view that use WITH XMLNAMESPACES with FOR XML
@@ -122,11 +122,11 @@ CREATE PROCEDURE forxml_ns_upg_proc AS
 BEGIN
     ;WITH XMLNAMESPACES('urn:emp' AS e)
     SELECT EmpID AS [e:id], EmpName AS [e:name]
-    FROM forxml_ns_employees WHERE EmpID <= 2 ORDER BY EmpID
+    FROM hcc2a85_forxml_ns_employees WHERE EmpID <= 2 ORDER BY EmpID
     FOR XML RAW('e:emp');
     ;WITH XMLNAMESPACES('urn:simple' AS s)
     SELECT a AS [s:a], b AS [s:b]
-    FROM forxml_ns_simple ORDER BY a
+    FROM hcc2a85_forxml_ns_simple ORDER BY a
     FOR XML PATH('s:row'), ROOT('s:root');
 END;
 GO
@@ -134,7 +134,7 @@ GO
 -- level of a view)
 CREATE VIEW forxml_ns_upg_view AS
 WITH XMLNAMESPACES('urn:simple' AS s)
-SELECT (SELECT a AS [s:a], b AS [s:b] FROM forxml_ns_simple ORDER BY a
+SELECT (SELECT a AS [s:a], b AS [s:b] FROM hcc2a85_forxml_ns_simple ORDER BY a
         FOR XML RAW('s:r'), TYPE) AS c;
 GO
 -- Inline table-valued function, FOR XML RAW in a scalar subquery of its body
@@ -142,7 +142,7 @@ CREATE FUNCTION forxml_ns_upg_itvf(@id INT) RETURNS TABLE AS
 RETURN (
     WITH XMLNAMESPACES('urn:emp' AS e)
     SELECT (SELECT EmpID AS [e:id], EmpName AS [e:name]
-            FROM forxml_ns_employees WHERE EmpID = @id
+            FROM hcc2a85_forxml_ns_employees WHERE EmpID = @id
             FOR XML RAW('e:emp'), TYPE) AS x
 );
 GO

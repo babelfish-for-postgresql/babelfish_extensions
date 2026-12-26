@@ -1,19 +1,19 @@
 -- tsql
-create database dbowner__main_db
+create database ha90e4b_dbowner__main_db
 go
-use dbowner__main_db
+use ha90e4b_dbowner__main_db
 go
 grant connect to guest
 go
-create login dbowner__l1 with password = '123'
+create login ha90e4b_dbowner__l1 with password = '123'
 go
-create user dbowner__u1 for login dbowner__l1
+create user dbowner__u1 for login ha90e4b_dbowner__l1
 go
-create login dbowner__l2 with password = '123'
+create login ha90e4b_dbowner__l2 with password = '123'
 go
-create login dbowner__temp with password = '123'
+create login ha90e4b_dbowner__temp with password = '123'
 go
-create user dbowner__u2 for login dbowner__l2
+create user dbowner__u2 for login ha90e4b_dbowner__l2
 go
 create schema dbowner__s0
 go
@@ -69,8 +69,8 @@ go
 create role dbowner__r2
 go
 
--- tsql user=dbowner__l1 password=123
-use dbowner__main_db
+-- tsql user=ha90e4b_dbowner__l1 password=123
+use ha90e4b_dbowner__main_db
 go
 select is_member('db_owner')
 go
@@ -102,8 +102,8 @@ go
 create sequence dbowner__s1.dbowner__seq1 as int start with 3 increment by 3;
 go
 
--- tsql user=dbowner__l2 password=123
-use dbowner__main_db
+-- tsql user=ha90e4b_dbowner__l2 password=123
+use ha90e4b_dbowner__main_db
 go
 select is_member('db_owner')
 go

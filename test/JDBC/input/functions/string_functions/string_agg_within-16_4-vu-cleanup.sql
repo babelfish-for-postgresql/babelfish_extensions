@@ -1,44 +1,44 @@
-DROP TRIGGER string_agg_tr_concat_student_names
+DROP TRIGGER hc0ad43_string_agg_tr_concat_student_names
 GO
 
-DROP TABLE string_agg_school_details
+DROP TABLE hc0ad43_string_agg_school_details
 GO
 
-DROP VIEW string_agg_dep_v3
+DROP VIEW hc0ad43_string_agg_dep_v3
 GO
 
-DROP PROCEDURE string_agg_dep_p3
+DROP PROCEDURE hc0ad43_string_agg_dep_p3
 GO
 
-DROP FUNCTION string_agg_dep_f3
+DROP FUNCTION hc0ad43_string_agg_dep_f3
 GO
 
-DROP VIEW string_agg_dep_v2
+DROP VIEW hc0ad43_string_agg_dep_v2
 GO
 
-DROP PROCEDURE string_agg_dep_p2
+DROP PROCEDURE hc0ad43_string_agg_dep_p2
 GO
 
-DROP FUNCTION string_agg_dep_f2
+DROP FUNCTION hc0ad43_string_agg_dep_f2
 GO
 
-DROP VIEW string_agg_dep_v1
+DROP VIEW hc0ad43_string_agg_dep_v1
 GO
 
-DROP PROCEDURE string_agg_dep_p1
+DROP PROCEDURE hc0ad43_string_agg_dep_p1
 GO
 
-DROP FUNCTION string_agg_dep_f1
+DROP FUNCTION hc0ad43_string_agg_dep_f1
 GO
 
-DROP TABLE string_agg_multibyte_t
+DROP TABLE hc0ad43_string_agg_multibyte_t
 GO
 
-DROP TABLE string_agg_chinese_prc_ci_as
+DROP TABLE hc0ad43_string_agg_chinese_prc_ci_as
 GO
 
-DROP TABLE string_agg_t2
+DROP TABLE hc0ad43_string_agg_t2
 GO
 
-DROP TABLE string_agg_t
+DROP TABLE hc0ad43_string_agg_t
 GO

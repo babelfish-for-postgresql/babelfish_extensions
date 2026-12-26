@@ -1,7 +1,7 @@
-CREATE DATABASE db1;
+CREATE DATABASE h2b5265_db1;
 GO
 
-USE db1;
+USE h2b5265_db1;
 GO
 
 create table fk_1 (a int, primary key (a));
@@ -25,25 +25,25 @@ GO
 select count(*) from sys.foreign_keys where parent_object_id = object_id('fk_2');
 GO
 
-create table fk_3 (a int, primary key (a));
+create table h2b5265_fk_3 (a int, primary key (a));
 GO
 
-create table fk_4 (a int, b int, primary key (a), foreign key (b) references fk_3(a));
+create table h2b5265_fk_4 (a int, b int, primary key (a), foreign key (b) references h2b5265_fk_3(a));
 GO
 
-select count(*) from sys.foreign_key_columns where parent_object_id = object_id('fk_4');
+select count(*) from sys.foreign_key_columns where parent_object_id = object_id('h2b5265_fk_4');
 GO
 
-select count(*) from sys.foreign_keys where parent_object_id = object_id('fk_4');
+select count(*) from sys.foreign_keys where parent_object_id = object_id('h2b5265_fk_4');
 GO
 
-USE db1;
+USE h2b5265_db1;
 GO
 
-select count(*) from sys.foreign_key_columns where parent_object_id = object_id('fk_4');
+select count(*) from sys.foreign_key_columns where parent_object_id = object_id('h2b5265_fk_4');
 GO
 
-select count(*) from sys.foreign_keys where parent_object_id = object_id('fk_4');
+select count(*) from sys.foreign_keys where parent_object_id = object_id('h2b5265_fk_4');
 GO
 
 drop table fk_2;
@@ -55,13 +55,13 @@ GO
 USE master;
 GO
 
-drop table fk_4;
+drop table h2b5265_fk_4;
 GO
 
-drop table fk_3;
+drop table h2b5265_fk_3;
 GO
 
-USE db1;
+USE h2b5265_db1;
 GO
 
 CREATE TABLE pk_t1 (
@@ -150,13 +150,13 @@ GO
 USE master;
 GO
 
-DROP DATABASE db1;
+DROP DATABASE h2b5265_db1;
 GO
 
-CREATE DATABASE db1 COLLATE BBF_Unicode_CP1_CI_AI;
+CREATE DATABASE h2b5265_db1 COLLATE BBF_Unicode_CP1_CI_AI;
 GO
 
-USE db1;
+USE h2b5265_db1;
 GO
 
 create table fk_1 (a int, primary key (a));
@@ -180,25 +180,25 @@ GO
 select count(*) from sys.foreign_keys where parent_object_id = object_id('fk_2');
 GO
 
-create table fk_3 (a int, primary key (a));
+create table h2b5265_fk_3 (a int, primary key (a));
 GO
 
-create table fk_4 (a int, b int, primary key (a), foreign key (b) references fk_3(a));
+create table h2b5265_fk_4 (a int, b int, primary key (a), foreign key (b) references h2b5265_fk_3(a));
 GO
 
-select count(*) from sys.foreign_key_columns where parent_object_id = object_id('fk_4');
+select count(*) from sys.foreign_key_columns where parent_object_id = object_id('h2b5265_fk_4');
 GO
 
-select count(*) from sys.foreign_keys where parent_object_id = object_id('fk_4');
+select count(*) from sys.foreign_keys where parent_object_id = object_id('h2b5265_fk_4');
 GO
 
-USE db1;
+USE h2b5265_db1;
 GO
 
-select count(*) from sys.foreign_key_columns where parent_object_id = object_id('fk_4');
+select count(*) from sys.foreign_key_columns where parent_object_id = object_id('h2b5265_fk_4');
 GO
 
-select count(*) from sys.foreign_keys where parent_object_id = object_id('fk_4');
+select count(*) from sys.foreign_keys where parent_object_id = object_id('h2b5265_fk_4');
 GO
 
 drop table fk_2;
@@ -210,13 +210,13 @@ GO
 USE master;
 GO
 
-drop table fk_4;
+drop table h2b5265_fk_4;
 GO
 
-drop table fk_3;
+drop table h2b5265_fk_3;
 GO
 
-USE db1;
+USE h2b5265_db1;
 GO
 
 CREATE TABLE pk_t1 (
@@ -305,5 +305,5 @@ GO
 USE master;
 GO
 
-DROP DATABASE db1;
+DROP DATABASE h2b5265_db1;
 GO

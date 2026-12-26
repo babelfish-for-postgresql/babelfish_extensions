@@ -1,5 +1,5 @@
 -- psql
-analyse master_dbo.test_int_numeric_vu;
+analyse master_dbo.hd38d69_test_int_numeric_vu;
 GO
 
 -- tsql
@@ -28,14 +28,14 @@ off
 SET BABELFISH_SHOWPLAN_ALL on
 GO
 
-exec test_int_numeric_p0;
+exec hd38d69_test_int_numeric_p0;
 GO
 ~~START~~
 text
-Query Text: EXEC test_int_numeric_p0
-  Query Text: select count(*) from test_int_numeric_vu where a = 1.0
+Query Text: EXEC hd38d69_test_int_numeric_p0
+  Query Text: select count(*) from hd38d69_test_int_numeric_vu where a = 1.0
   ->  Aggregate
-        ->  Index Only Scan using test_int_numeric_vu_idxtest_inte1ff6152578049829de2a4411ab5b45e on test_int_numeric_vu
+        ->  Index Only Scan using hd38d69_test_int_numeric_vu_idxc34436d3195b1e0a3db3012cb90ad609 on hd38d69_test_int_numeric_vu
               Index Cond: (a = 1.0)
 ~~END~~
 
@@ -44,14 +44,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 144.019 ms
 ~~END~~
 
-exec test_int_numeric_p00;
+exec hd38d69_test_int_numeric_p00;
 GO
 ~~START~~
 text
-Query Text: EXEC test_int_numeric_p00
-  Query Text: select count(*) from test_int_numeric_vu where 1.0 = a
+Query Text: EXEC hd38d69_test_int_numeric_p00
+  Query Text: select count(*) from hd38d69_test_int_numeric_vu where 1.0 = a
   ->  Aggregate
-        ->  Index Only Scan using test_int_numeric_vu_idxtest_inte1ff6152578049829de2a4411ab5b45e on test_int_numeric_vu
+        ->  Index Only Scan using hd38d69_test_int_numeric_vu_idxc34436d3195b1e0a3db3012cb90ad609 on hd38d69_test_int_numeric_vu
               Index Cond: (a = 1.0)
 ~~END~~
 
@@ -60,14 +60,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 5.720 ms
 ~~END~~
 
-exec test_int_numeric_p1;
+exec hd38d69_test_int_numeric_p1;
 GO
 ~~START~~
 text
-Query Text: EXEC test_int_numeric_p1
-  Query Text: select count(*) from test_int_numeric_vu where a IS NULL
+Query Text: EXEC hd38d69_test_int_numeric_p1
+  Query Text: select count(*) from hd38d69_test_int_numeric_vu where a IS NULL
   ->  Aggregate
-        ->  Index Only Scan using test_int_numeric_vu_idxtest_inte1ff6152578049829de2a4411ab5b45e on test_int_numeric_vu
+        ->  Index Only Scan using hd38d69_test_int_numeric_vu_idxc34436d3195b1e0a3db3012cb90ad609 on hd38d69_test_int_numeric_vu
               Index Cond: (a IS NULL)
 ~~END~~
 
@@ -76,14 +76,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 5.035 ms
 ~~END~~
 
-exec test_int_numeric_p2;
+exec hd38d69_test_int_numeric_p2;
 GO
 ~~START~~
 text
-Query Text: EXEC test_int_numeric_p2
-  Query Text: select count(*) from test_int_numeric_vu where a <> 5.0
+Query Text: EXEC hd38d69_test_int_numeric_p2
+  Query Text: select count(*) from hd38d69_test_int_numeric_vu where a <> 5.0
   ->  Aggregate
-        ->  Seq Scan on test_int_numeric_vu
+        ->  Seq Scan on hd38d69_test_int_numeric_vu
               Filter: (a <> 5.0)
 ~~END~~
 
@@ -92,14 +92,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 2.085 ms
 ~~END~~
 
-exec test_int_numeric_p3;
+exec hd38d69_test_int_numeric_p3;
 GO
 ~~START~~
 text
-Query Text: EXEC test_int_numeric_p3
-  Query Text: select count(*) from test_int_numeric_vu where 5.0 <> a
+Query Text: EXEC hd38d69_test_int_numeric_p3
+  Query Text: select count(*) from hd38d69_test_int_numeric_vu where 5.0 <> a
   ->  Aggregate
-        ->  Seq Scan on test_int_numeric_vu
+        ->  Seq Scan on hd38d69_test_int_numeric_vu
               Filter: (5.0 <> a)
 ~~END~~
 
@@ -108,14 +108,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.856 ms
 ~~END~~
 
-exec test_int_numeric_p4;
+exec hd38d69_test_int_numeric_p4;
 GO
 ~~START~~
 text
-Query Text: EXEC test_int_numeric_p4
-  Query Text: select count(*) from test_int_numeric_vu where a < 5.0
+Query Text: EXEC hd38d69_test_int_numeric_p4
+  Query Text: select count(*) from hd38d69_test_int_numeric_vu where a < 5.0
   ->  Aggregate
-        ->  Index Only Scan using test_int_numeric_vu_idxtest_inte1ff6152578049829de2a4411ab5b45e on test_int_numeric_vu
+        ->  Index Only Scan using hd38d69_test_int_numeric_vu_idxc34436d3195b1e0a3db3012cb90ad609 on hd38d69_test_int_numeric_vu
               Index Cond: (a < 5.0)
 ~~END~~
 
@@ -124,14 +124,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 4.474 ms
 ~~END~~
 
-exec test_int_numeric_p5;
+exec hd38d69_test_int_numeric_p5;
 GO
 ~~START~~
 text
-Query Text: EXEC test_int_numeric_p5
-  Query Text: select count(*) from test_int_numeric_vu where 5.0 > a
+Query Text: EXEC hd38d69_test_int_numeric_p5
+  Query Text: select count(*) from hd38d69_test_int_numeric_vu where 5.0 > a
   ->  Aggregate
-        ->  Index Only Scan using test_int_numeric_vu_idxtest_inte1ff6152578049829de2a4411ab5b45e on test_int_numeric_vu
+        ->  Index Only Scan using hd38d69_test_int_numeric_vu_idxc34436d3195b1e0a3db3012cb90ad609 on hd38d69_test_int_numeric_vu
               Index Cond: (a < 5.0)
 ~~END~~
 
@@ -140,14 +140,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 5.423 ms
 ~~END~~
 
-exec test_int_numeric_p6;
+exec hd38d69_test_int_numeric_p6;
 GO
 ~~START~~
 text
-Query Text: EXEC test_int_numeric_p6
-  Query Text: select count(*) from test_int_numeric_vu where a < -2147483648.0
+Query Text: EXEC hd38d69_test_int_numeric_p6
+  Query Text: select count(*) from hd38d69_test_int_numeric_vu where a < -2147483648.0
   ->  Aggregate
-        ->  Index Only Scan using test_int_numeric_vu_idxtest_inte1ff6152578049829de2a4411ab5b45e on test_int_numeric_vu
+        ->  Index Only Scan using hd38d69_test_int_numeric_vu_idxc34436d3195b1e0a3db3012cb90ad609 on hd38d69_test_int_numeric_vu
               Index Cond: (a < '-2147483648.0'::numeric)
 ~~END~~
 
@@ -156,14 +156,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 19.280 ms
 ~~END~~
 
-exec test_int_numeric_p7;
+exec hd38d69_test_int_numeric_p7;
 GO
 ~~START~~
 text
-Query Text: EXEC test_int_numeric_p7
-  Query Text: select count(*) from test_int_numeric_vu where -2147483648.0 > a
+Query Text: EXEC hd38d69_test_int_numeric_p7
+  Query Text: select count(*) from hd38d69_test_int_numeric_vu where -2147483648.0 > a
   ->  Aggregate
-        ->  Index Only Scan using test_int_numeric_vu_idxtest_inte1ff6152578049829de2a4411ab5b45e on test_int_numeric_vu
+        ->  Index Only Scan using hd38d69_test_int_numeric_vu_idxc34436d3195b1e0a3db3012cb90ad609 on hd38d69_test_int_numeric_vu
               Index Cond: (a < '-2147483648.0'::numeric)
 ~~END~~
 
@@ -172,14 +172,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 3.604 ms
 ~~END~~
 
-exec test_int_numeric_p8;
+exec hd38d69_test_int_numeric_p8;
 GO
 ~~START~~
 text
-Query Text: EXEC test_int_numeric_p8
-  Query Text: select count(*) from test_int_numeric_vu where a <= 5.0
+Query Text: EXEC hd38d69_test_int_numeric_p8
+  Query Text: select count(*) from hd38d69_test_int_numeric_vu where a <= 5.0
   ->  Aggregate
-        ->  Index Only Scan using test_int_numeric_vu_idxtest_inte1ff6152578049829de2a4411ab5b45e on test_int_numeric_vu
+        ->  Index Only Scan using hd38d69_test_int_numeric_vu_idxc34436d3195b1e0a3db3012cb90ad609 on hd38d69_test_int_numeric_vu
               Index Cond: (a <= 5.0)
 ~~END~~
 
@@ -188,14 +188,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.886 ms
 ~~END~~
 
-exec test_int_numeric_p9;
+exec hd38d69_test_int_numeric_p9;
 GO
 ~~START~~
 text
-Query Text: EXEC test_int_numeric_p9
-  Query Text: select count(*) from test_int_numeric_vu where 5.0 >= a
+Query Text: EXEC hd38d69_test_int_numeric_p9
+  Query Text: select count(*) from hd38d69_test_int_numeric_vu where 5.0 >= a
   ->  Aggregate
-        ->  Index Only Scan using test_int_numeric_vu_idxtest_inte1ff6152578049829de2a4411ab5b45e on test_int_numeric_vu
+        ->  Index Only Scan using hd38d69_test_int_numeric_vu_idxc34436d3195b1e0a3db3012cb90ad609 on hd38d69_test_int_numeric_vu
               Index Cond: (a <= 5.0)
 ~~END~~
 
@@ -204,14 +204,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.900 ms
 ~~END~~
 
-exec test_int_numeric_p10;
+exec hd38d69_test_int_numeric_p10;
 GO
 ~~START~~
 text
-Query Text: EXEC test_int_numeric_p10
-  Query Text: select count(*) from test_int_numeric_vu where a > 999995.0
+Query Text: EXEC hd38d69_test_int_numeric_p10
+  Query Text: select count(*) from hd38d69_test_int_numeric_vu where a > 999995.0
   ->  Aggregate
-        ->  Index Only Scan using test_int_numeric_vu_idxtest_inte1ff6152578049829de2a4411ab5b45e on test_int_numeric_vu
+        ->  Index Only Scan using hd38d69_test_int_numeric_vu_idxc34436d3195b1e0a3db3012cb90ad609 on hd38d69_test_int_numeric_vu
               Index Cond: (a > 999995.0)
 ~~END~~
 
@@ -220,14 +220,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 6.216 ms
 ~~END~~
 
-exec test_int_numeric_p11;
+exec hd38d69_test_int_numeric_p11;
 GO
 ~~START~~
 text
-Query Text: EXEC test_int_numeric_p11
-  Query Text: select count(*) from test_int_numeric_vu where 999995.0 < a
+Query Text: EXEC hd38d69_test_int_numeric_p11
+  Query Text: select count(*) from hd38d69_test_int_numeric_vu where 999995.0 < a
   ->  Aggregate
-        ->  Index Only Scan using test_int_numeric_vu_idxtest_inte1ff6152578049829de2a4411ab5b45e on test_int_numeric_vu
+        ->  Index Only Scan using hd38d69_test_int_numeric_vu_idxc34436d3195b1e0a3db3012cb90ad609 on hd38d69_test_int_numeric_vu
               Index Cond: (a > 999995.0)
 ~~END~~
 
@@ -236,14 +236,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 4.878 ms
 ~~END~~
 
-exec test_int_numeric_p12;
+exec hd38d69_test_int_numeric_p12;
 GO
 ~~START~~
 text
-Query Text: EXEC test_int_numeric_p12
-  Query Text: select count(*) from test_int_numeric_vu where a >= 999995.0
+Query Text: EXEC hd38d69_test_int_numeric_p12
+  Query Text: select count(*) from hd38d69_test_int_numeric_vu where a >= 999995.0
   ->  Aggregate
-        ->  Index Only Scan using test_int_numeric_vu_idxtest_inte1ff6152578049829de2a4411ab5b45e on test_int_numeric_vu
+        ->  Index Only Scan using hd38d69_test_int_numeric_vu_idxc34436d3195b1e0a3db3012cb90ad609 on hd38d69_test_int_numeric_vu
               Index Cond: (a >= 999995.0)
 ~~END~~
 
@@ -252,14 +252,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.179 ms
 ~~END~~
 
-exec test_int_numeric_p13;
+exec hd38d69_test_int_numeric_p13;
 GO
 ~~START~~
 text
-Query Text: EXEC test_int_numeric_p13
-  Query Text: select count(*) from test_int_numeric_vu where 999995.0 <= a
+Query Text: EXEC hd38d69_test_int_numeric_p13
+  Query Text: select count(*) from hd38d69_test_int_numeric_vu where 999995.0 <= a
   ->  Aggregate
-        ->  Index Only Scan using test_int_numeric_vu_idxtest_inte1ff6152578049829de2a4411ab5b45e on test_int_numeric_vu
+        ->  Index Only Scan using hd38d69_test_int_numeric_vu_idxc34436d3195b1e0a3db3012cb90ad609 on hd38d69_test_int_numeric_vu
               Index Cond: (a >= 999995.0)
 ~~END~~
 
@@ -268,14 +268,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.167 ms
 ~~END~~
 
-exec test_int_numeric_p14;
+exec hd38d69_test_int_numeric_p14;
 GO
 ~~START~~
 text
-Query Text: EXEC test_int_numeric_p14
-  Query Text: select count(*) from test_int_numeric_vu where a > 2147483647.0
+Query Text: EXEC hd38d69_test_int_numeric_p14
+  Query Text: select count(*) from hd38d69_test_int_numeric_vu where a > 2147483647.0
   ->  Aggregate
-        ->  Index Only Scan using test_int_numeric_vu_idxtest_inte1ff6152578049829de2a4411ab5b45e on test_int_numeric_vu
+        ->  Index Only Scan using hd38d69_test_int_numeric_vu_idxc34436d3195b1e0a3db3012cb90ad609 on hd38d69_test_int_numeric_vu
               Index Cond: (a > 2147483647.0)
 ~~END~~
 
@@ -284,14 +284,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.135 ms
 ~~END~~
 
-exec test_int_numeric_p15;
+exec hd38d69_test_int_numeric_p15;
 GO
 ~~START~~
 text
-Query Text: EXEC test_int_numeric_p15
-  Query Text: select count(*) from test_int_numeric_vu where 2147483647.0 < a
+Query Text: EXEC hd38d69_test_int_numeric_p15
+  Query Text: select count(*) from hd38d69_test_int_numeric_vu where 2147483647.0 < a
   ->  Aggregate
-        ->  Index Only Scan using test_int_numeric_vu_idxtest_inte1ff6152578049829de2a4411ab5b45e on test_int_numeric_vu
+        ->  Index Only Scan using hd38d69_test_int_numeric_vu_idxc34436d3195b1e0a3db3012cb90ad609 on hd38d69_test_int_numeric_vu
               Index Cond: (a > 2147483647.0)
 ~~END~~
 
@@ -300,14 +300,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.128 ms
 ~~END~~
 
-exec test_int_numeric_p16;
+exec hd38d69_test_int_numeric_p16;
 GO
 ~~START~~
 text
-Query Text: EXEC test_int_numeric_p16
-  Query Text: select count(*) from test_int_numeric_vu where a > 5.0
+Query Text: EXEC hd38d69_test_int_numeric_p16
+  Query Text: select count(*) from hd38d69_test_int_numeric_vu where a > 5.0
   ->  Aggregate
-        ->  Seq Scan on test_int_numeric_vu
+        ->  Seq Scan on hd38d69_test_int_numeric_vu
               Filter: (a > 5.0)
 ~~END~~
 
@@ -316,14 +316,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.117 ms
 ~~END~~
 
-exec test_int_numeric_p17;
+exec hd38d69_test_int_numeric_p17;
 GO
 ~~START~~
 text
-Query Text: EXEC test_int_numeric_p17
-  Query Text: select count(*) from test_int_numeric_vu where 5.0 < a
+Query Text: EXEC hd38d69_test_int_numeric_p17
+  Query Text: select count(*) from hd38d69_test_int_numeric_vu where 5.0 < a
   ->  Aggregate
-        ->  Seq Scan on test_int_numeric_vu
+        ->  Seq Scan on hd38d69_test_int_numeric_vu
               Filter: (5.0 < a)
 ~~END~~
 
@@ -332,14 +332,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.112 ms
 ~~END~~
 
-exec test_int_numeric_p18;
+exec hd38d69_test_int_numeric_p18;
 GO
 ~~START~~
 text
-Query Text: EXEC test_int_numeric_p18
-  Query Text: select count(*) from test_int_numeric_vu where a between 5.0 and 10.0
+Query Text: EXEC hd38d69_test_int_numeric_p18
+  Query Text: select count(*) from hd38d69_test_int_numeric_vu where a between 5.0 and 10.0
   ->  Aggregate
-        ->  Index Only Scan using test_int_numeric_vu_idxtest_inte1ff6152578049829de2a4411ab5b45e on test_int_numeric_vu
+        ->  Index Only Scan using hd38d69_test_int_numeric_vu_idxc34436d3195b1e0a3db3012cb90ad609 on hd38d69_test_int_numeric_vu
               Index Cond: ((a >= 5.0) AND (a <= 10.0))
 ~~END~~
 
@@ -348,14 +348,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 6.559 ms
 ~~END~~
 
-exec test_int_numeric_p19;
+exec hd38d69_test_int_numeric_p19;
 GO
 ~~START~~
 text
-Query Text: EXEC test_int_numeric_p19
-  Query Text: select count(*) from test_int_numeric_vu where a between 5.0 and 999999.0
+Query Text: EXEC hd38d69_test_int_numeric_p19
+  Query Text: select count(*) from hd38d69_test_int_numeric_vu where a between 5.0 and 999999.0
   ->  Aggregate
-        ->  Seq Scan on test_int_numeric_vu
+        ->  Seq Scan on hd38d69_test_int_numeric_vu
               Filter: ((a >= 5.0) AND (a <= 999999.0))
 ~~END~~
 
@@ -364,14 +364,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.135 ms
 ~~END~~
 
-exec test_int_numeric_p20;
+exec hd38d69_test_int_numeric_p20;
 GO
 ~~START~~
 text
-Query Text: EXEC test_int_numeric_p20
-  Query Text: select count(*) from test_int_numeric_vu where (a between 5.0 and 999999.0) and a = 10
+Query Text: EXEC hd38d69_test_int_numeric_p20
+  Query Text: select count(*) from hd38d69_test_int_numeric_vu where (a between 5.0 and 999999.0) and a = 10
   ->  Aggregate
-        ->  Index Only Scan using test_int_numeric_vu_idxtest_inte1ff6152578049829de2a4411ab5b45e on test_int_numeric_vu
+        ->  Index Only Scan using hd38d69_test_int_numeric_vu_idxc34436d3195b1e0a3db3012cb90ad609 on hd38d69_test_int_numeric_vu
               Index Cond: ((a >= 5.0) AND (a <= 999999.0) AND (a = 10))
 ~~END~~
 
@@ -380,14 +380,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 11.991 ms
 ~~END~~
 
-exec test_int_numeric_p21;
+exec hd38d69_test_int_numeric_p21;
 GO
 ~~START~~
 text
-Query Text: EXEC test_int_numeric_p21
-  Query Text: select count(*) from test_int_numeric_vu where a > 5.0 and a < 7
+Query Text: EXEC hd38d69_test_int_numeric_p21
+  Query Text: select count(*) from hd38d69_test_int_numeric_vu where a > 5.0 and a < 7
   ->  Aggregate
-        ->  Index Only Scan using test_int_numeric_vu_idxtest_inte1ff6152578049829de2a4411ab5b45e on test_int_numeric_vu
+        ->  Index Only Scan using hd38d69_test_int_numeric_vu_idxc34436d3195b1e0a3db3012cb90ad609 on hd38d69_test_int_numeric_vu
               Index Cond: ((a > 5.0) AND (a < 7))
 ~~END~~
 
@@ -396,14 +396,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.273 ms
 ~~END~~
 
-exec test_int_numeric_p22;
+exec hd38d69_test_int_numeric_p22;
 GO
 ~~START~~
 text
-Query Text: EXEC test_int_numeric_p22
-  Query Text: select count(*) from test_int_numeric_vu where 5.0 < a and 7 > a
+Query Text: EXEC hd38d69_test_int_numeric_p22
+  Query Text: select count(*) from hd38d69_test_int_numeric_vu where 5.0 < a and 7 > a
   ->  Aggregate
-        ->  Index Only Scan using test_int_numeric_vu_idxtest_inte1ff6152578049829de2a4411ab5b45e on test_int_numeric_vu
+        ->  Index Only Scan using hd38d69_test_int_numeric_vu_idxc34436d3195b1e0a3db3012cb90ad609 on hd38d69_test_int_numeric_vu
               Index Cond: ((a > 5.0) AND (a < 7))
 ~~END~~
 
@@ -412,14 +412,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.773 ms
 ~~END~~
 
-exec test_int_numeric_p23;
+exec hd38d69_test_int_numeric_p23;
 GO
 ~~START~~
 text
-Query Text: EXEC test_int_numeric_p23
-  Query Text: select count(*) from test_int_numeric_vu where a <> 5
+Query Text: EXEC hd38d69_test_int_numeric_p23
+  Query Text: select count(*) from hd38d69_test_int_numeric_vu where a <> 5
   ->  Aggregate
-        ->  Seq Scan on test_int_numeric_vu
+        ->  Seq Scan on hd38d69_test_int_numeric_vu
               Filter: (a <> 5)
 ~~END~~
 
@@ -428,14 +428,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 4.923 ms
 ~~END~~
 
-exec test_int_numeric_p24;
+exec hd38d69_test_int_numeric_p24;
 GO
 ~~START~~
 text
-Query Text: EXEC test_int_numeric_p24
-  Query Text: select count(*) from test_int_numeric_vu where a < 5
+Query Text: EXEC hd38d69_test_int_numeric_p24
+  Query Text: select count(*) from hd38d69_test_int_numeric_vu where a < 5
   ->  Aggregate
-        ->  Index Only Scan using test_int_numeric_vu_idxtest_inte1ff6152578049829de2a4411ab5b45e on test_int_numeric_vu
+        ->  Index Only Scan using hd38d69_test_int_numeric_vu_idxc34436d3195b1e0a3db3012cb90ad609 on hd38d69_test_int_numeric_vu
               Index Cond: (a < 5)
 ~~END~~
 
@@ -444,14 +444,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 4.704 ms
 ~~END~~
 
-exec test_int_numeric_p25;
+exec hd38d69_test_int_numeric_p25;
 GO
 ~~START~~
 text
-Query Text: EXEC test_int_numeric_p25
-  Query Text: select count(*) from test_int_numeric_vu where a < -2147483648
+Query Text: EXEC hd38d69_test_int_numeric_p25
+  Query Text: select count(*) from hd38d69_test_int_numeric_vu where a < -2147483648
   ->  Aggregate
-        ->  Index Only Scan using test_int_numeric_vu_idxtest_inte1ff6152578049829de2a4411ab5b45e on test_int_numeric_vu
+        ->  Index Only Scan using hd38d69_test_int_numeric_vu_idxc34436d3195b1e0a3db3012cb90ad609 on hd38d69_test_int_numeric_vu
               Index Cond: (a < '-2147483648'::integer)
 ~~END~~
 
@@ -460,14 +460,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 12.811 ms
 ~~END~~
 
-exec test_int_numeric_p26;
+exec hd38d69_test_int_numeric_p26;
 GO
 ~~START~~
 text
-Query Text: EXEC test_int_numeric_p26
-  Query Text: select count(*) from test_int_numeric_vu where a <= 5
+Query Text: EXEC hd38d69_test_int_numeric_p26
+  Query Text: select count(*) from hd38d69_test_int_numeric_vu where a <= 5
   ->  Aggregate
-        ->  Index Only Scan using test_int_numeric_vu_idxtest_inte1ff6152578049829de2a4411ab5b45e on test_int_numeric_vu
+        ->  Index Only Scan using hd38d69_test_int_numeric_vu_idxc34436d3195b1e0a3db3012cb90ad609 on hd38d69_test_int_numeric_vu
               Index Cond: (a <= 5)
 ~~END~~
 
@@ -476,14 +476,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.171 ms
 ~~END~~
 
-exec test_int_numeric_p27;
+exec hd38d69_test_int_numeric_p27;
 GO
 ~~START~~
 text
-Query Text: EXEC test_int_numeric_p27
-  Query Text: select count(*) from test_int_numeric_vu where a > 999995
+Query Text: EXEC hd38d69_test_int_numeric_p27
+  Query Text: select count(*) from hd38d69_test_int_numeric_vu where a > 999995
   ->  Aggregate
-        ->  Index Only Scan using test_int_numeric_vu_idxtest_inte1ff6152578049829de2a4411ab5b45e on test_int_numeric_vu
+        ->  Index Only Scan using hd38d69_test_int_numeric_vu_idxc34436d3195b1e0a3db3012cb90ad609 on hd38d69_test_int_numeric_vu
               Index Cond: (a > 999995)
 ~~END~~
 
@@ -492,14 +492,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 4.462 ms
 ~~END~~
 
-exec test_int_numeric_p28;
+exec hd38d69_test_int_numeric_p28;
 GO
 ~~START~~
 text
-Query Text: EXEC test_int_numeric_p28
-  Query Text: select count(*) from test_int_numeric_vu where a >= 999995
+Query Text: EXEC hd38d69_test_int_numeric_p28
+  Query Text: select count(*) from hd38d69_test_int_numeric_vu where a >= 999995
   ->  Aggregate
-        ->  Index Only Scan using test_int_numeric_vu_idxtest_inte1ff6152578049829de2a4411ab5b45e on test_int_numeric_vu
+        ->  Index Only Scan using hd38d69_test_int_numeric_vu_idxc34436d3195b1e0a3db3012cb90ad609 on hd38d69_test_int_numeric_vu
               Index Cond: (a >= 999995)
 ~~END~~
 
@@ -508,14 +508,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.135 ms
 ~~END~~
 
-exec test_int_numeric_p29;
+exec hd38d69_test_int_numeric_p29;
 GO
 ~~START~~
 text
-Query Text: EXEC test_int_numeric_p29
-  Query Text: select count(*) from test_int_numeric_vu where a > 2147483647
+Query Text: EXEC hd38d69_test_int_numeric_p29
+  Query Text: select count(*) from hd38d69_test_int_numeric_vu where a > 2147483647
   ->  Aggregate
-        ->  Index Only Scan using test_int_numeric_vu_idxtest_inte1ff6152578049829de2a4411ab5b45e on test_int_numeric_vu
+        ->  Index Only Scan using hd38d69_test_int_numeric_vu_idxc34436d3195b1e0a3db3012cb90ad609 on hd38d69_test_int_numeric_vu
               Index Cond: (a > 2147483647)
 ~~END~~
 
@@ -524,14 +524,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.122 ms
 ~~END~~
 
-exec test_int_numeric_p30;
+exec hd38d69_test_int_numeric_p30;
 GO
 ~~START~~
 text
-Query Text: EXEC test_int_numeric_p30
-  Query Text: select count(*) from test_int_numeric_vu where a > 5
+Query Text: EXEC hd38d69_test_int_numeric_p30
+  Query Text: select count(*) from hd38d69_test_int_numeric_vu where a > 5
   ->  Aggregate
-        ->  Seq Scan on test_int_numeric_vu
+        ->  Seq Scan on hd38d69_test_int_numeric_vu
               Filter: (a > 5)
 ~~END~~
 
@@ -540,14 +540,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.114 ms
 ~~END~~
 
-exec test_int_numeric_p31;
+exec hd38d69_test_int_numeric_p31;
 GO
 ~~START~~
 text
-Query Text: EXEC test_int_numeric_p31
-  Query Text: select count(*) from test_int_numeric_vu where a between 5 and 10
+Query Text: EXEC hd38d69_test_int_numeric_p31
+  Query Text: select count(*) from hd38d69_test_int_numeric_vu where a between 5 and 10
   ->  Aggregate
-        ->  Index Only Scan using test_int_numeric_vu_idxtest_inte1ff6152578049829de2a4411ab5b45e on test_int_numeric_vu
+        ->  Index Only Scan using hd38d69_test_int_numeric_vu_idxc34436d3195b1e0a3db3012cb90ad609 on hd38d69_test_int_numeric_vu
               Index Cond: ((a >= 5) AND (a <= 10))
 ~~END~~
 
@@ -556,14 +556,14 @@ text
 Babelfish T-SQL Batch Parsing Time: 4.716 ms
 ~~END~~
 
-exec test_int_numeric_p32;
+exec hd38d69_test_int_numeric_p32;
 GO
 ~~START~~
 text
-Query Text: EXEC test_int_numeric_p32
-  Query Text: select count(*) from test_int_numeric_vu where a between 5 and 999999
+Query Text: EXEC hd38d69_test_int_numeric_p32
+  Query Text: select count(*) from hd38d69_test_int_numeric_vu where a between 5 and 999999
   ->  Aggregate
-        ->  Seq Scan on test_int_numeric_vu
+        ->  Seq Scan on hd38d69_test_int_numeric_vu
               Filter: ((a >= 5) AND (a <= 999999))
 ~~END~~
 
@@ -576,238 +576,238 @@ Babelfish T-SQL Batch Parsing Time: 0.145 ms
 SET BABELFISH_SHOWPLAN_ALL off
 GO
 
-exec test_int_numeric_p0;
+exec hd38d69_test_int_numeric_p0;
 GO
 ~~START~~
 int
 1
 ~~END~~
 
-exec test_int_numeric_p00;
+exec hd38d69_test_int_numeric_p00;
 GO
 ~~START~~
 int
 1
 ~~END~~
 
-exec test_int_numeric_p1;
+exec hd38d69_test_int_numeric_p1;
 GO
 ~~START~~
 int
 1
 ~~END~~
 
-exec test_int_numeric_p2;
+exec hd38d69_test_int_numeric_p2;
 GO
 ~~START~~
 int
 1000001
 ~~END~~
 
-exec test_int_numeric_p3;
+exec hd38d69_test_int_numeric_p3;
 GO
 ~~START~~
 int
 1000001
 ~~END~~
 
-exec test_int_numeric_p4;
+exec hd38d69_test_int_numeric_p4;
 GO
 ~~START~~
 int
 5
 ~~END~~
 
-exec test_int_numeric_p5;
+exec hd38d69_test_int_numeric_p5;
 GO
 ~~START~~
 int
 5
 ~~END~~
 
-exec test_int_numeric_p6;
+exec hd38d69_test_int_numeric_p6;
 GO
 ~~START~~
 int
 0
 ~~END~~
 
-exec test_int_numeric_p7;
+exec hd38d69_test_int_numeric_p7;
 GO
 ~~START~~
 int
 0
 ~~END~~
 
-exec test_int_numeric_p8;
+exec hd38d69_test_int_numeric_p8;
 GO
 ~~START~~
 int
 6
 ~~END~~
 
-exec test_int_numeric_p9;
+exec hd38d69_test_int_numeric_p9;
 GO
 ~~START~~
 int
 6
 ~~END~~
 
-exec test_int_numeric_p10;
+exec hd38d69_test_int_numeric_p10;
 GO
 ~~START~~
 int
 6
 ~~END~~
 
-exec test_int_numeric_p11;
+exec hd38d69_test_int_numeric_p11;
 GO
 ~~START~~
 int
 6
 ~~END~~
 
-exec test_int_numeric_p12;
+exec hd38d69_test_int_numeric_p12;
 GO
 ~~START~~
 int
 7
 ~~END~~
 
-exec test_int_numeric_p13;
+exec hd38d69_test_int_numeric_p13;
 GO
 ~~START~~
 int
 7
 ~~END~~
 
-exec test_int_numeric_p14;
+exec hd38d69_test_int_numeric_p14;
 GO
 ~~START~~
 int
 0
 ~~END~~
 
-exec test_int_numeric_p15;
+exec hd38d69_test_int_numeric_p15;
 GO
 ~~START~~
 int
 0
 ~~END~~
 
-exec test_int_numeric_p16;
+exec hd38d69_test_int_numeric_p16;
 GO
 ~~START~~
 int
 999996
 ~~END~~
 
-exec test_int_numeric_p17;
+exec hd38d69_test_int_numeric_p17;
 GO
 ~~START~~
 int
 999996
 ~~END~~
 
-exec test_int_numeric_p18;
+exec hd38d69_test_int_numeric_p18;
 GO
 ~~START~~
 int
 6
 ~~END~~
 
-exec test_int_numeric_p19;
+exec hd38d69_test_int_numeric_p19;
 GO
 ~~START~~
 int
 999995
 ~~END~~
 
-exec test_int_numeric_p20;
+exec hd38d69_test_int_numeric_p20;
 GO
 ~~START~~
 int
 1
 ~~END~~
 
-exec test_int_numeric_p21;
+exec hd38d69_test_int_numeric_p21;
 GO
 ~~START~~
 int
 1
 ~~END~~
 
-exec test_int_numeric_p22;
+exec hd38d69_test_int_numeric_p22;
 GO
 ~~START~~
 int
 1
 ~~END~~
 
-exec test_int_numeric_p23;
+exec hd38d69_test_int_numeric_p23;
 GO
 ~~START~~
 int
 1000001
 ~~END~~
 
-exec test_int_numeric_p24;
+exec hd38d69_test_int_numeric_p24;
 GO
 ~~START~~
 int
 5
 ~~END~~
 
-exec test_int_numeric_p25;
+exec hd38d69_test_int_numeric_p25;
 GO
 ~~START~~
 int
 0
 ~~END~~
 
-exec test_int_numeric_p26;
+exec hd38d69_test_int_numeric_p26;
 GO
 ~~START~~
 int
 6
 ~~END~~
 
-exec test_int_numeric_p27;
+exec hd38d69_test_int_numeric_p27;
 GO
 ~~START~~
 int
 6
 ~~END~~
 
-exec test_int_numeric_p28;
+exec hd38d69_test_int_numeric_p28;
 GO
 ~~START~~
 int
 7
 ~~END~~
 
-exec test_int_numeric_p29;
+exec hd38d69_test_int_numeric_p29;
 GO
 ~~START~~
 int
 0
 ~~END~~
 
-exec test_int_numeric_p30;
+exec hd38d69_test_int_numeric_p30;
 GO
 ~~START~~
 int
 999996
 ~~END~~
 
-exec test_int_numeric_p31;
+exec hd38d69_test_int_numeric_p31;
 GO
 ~~START~~
 int
 6
 ~~END~~
 
-exec test_int_numeric_p32;
+exec hd38d69_test_int_numeric_p32;
 GO
 ~~START~~
 int
@@ -815,40 +815,40 @@ int
 ~~END~~
 
 
-drop procedure test_int_numeric_p0;
-drop procedure test_int_numeric_p00;
-drop procedure test_int_numeric_p1;
-drop procedure test_int_numeric_p2;
-drop procedure test_int_numeric_p3;
-drop procedure test_int_numeric_p4;
-drop procedure test_int_numeric_p5;
-drop procedure test_int_numeric_p6;
-drop procedure test_int_numeric_p7;
-drop procedure test_int_numeric_p8;
-drop procedure test_int_numeric_p9;
-drop procedure test_int_numeric_p10;
-drop procedure test_int_numeric_p11;
-drop procedure test_int_numeric_p12;
-drop procedure test_int_numeric_p13;
-drop procedure test_int_numeric_p14;
-drop procedure test_int_numeric_p15;
-drop procedure test_int_numeric_p16;
-drop procedure test_int_numeric_p17;
-drop procedure test_int_numeric_p18;
-drop procedure test_int_numeric_p19;
-drop procedure test_int_numeric_p20;
-drop procedure test_int_numeric_p21;
-drop procedure test_int_numeric_p22;
-drop procedure test_int_numeric_p23;
-drop procedure test_int_numeric_p24;
-drop procedure test_int_numeric_p25;
-drop procedure test_int_numeric_p26;
-drop procedure test_int_numeric_p27;
-drop procedure test_int_numeric_p28;
-drop procedure test_int_numeric_p29;
-drop procedure test_int_numeric_p30;
-drop procedure test_int_numeric_p31;
-drop procedure test_int_numeric_p32;
+drop procedure hd38d69_test_int_numeric_p0;
+drop procedure hd38d69_test_int_numeric_p00;
+drop procedure hd38d69_test_int_numeric_p1;
+drop procedure hd38d69_test_int_numeric_p2;
+drop procedure hd38d69_test_int_numeric_p3;
+drop procedure hd38d69_test_int_numeric_p4;
+drop procedure hd38d69_test_int_numeric_p5;
+drop procedure hd38d69_test_int_numeric_p6;
+drop procedure hd38d69_test_int_numeric_p7;
+drop procedure hd38d69_test_int_numeric_p8;
+drop procedure hd38d69_test_int_numeric_p9;
+drop procedure hd38d69_test_int_numeric_p10;
+drop procedure hd38d69_test_int_numeric_p11;
+drop procedure hd38d69_test_int_numeric_p12;
+drop procedure hd38d69_test_int_numeric_p13;
+drop procedure hd38d69_test_int_numeric_p14;
+drop procedure hd38d69_test_int_numeric_p15;
+drop procedure hd38d69_test_int_numeric_p16;
+drop procedure hd38d69_test_int_numeric_p17;
+drop procedure hd38d69_test_int_numeric_p18;
+drop procedure hd38d69_test_int_numeric_p19;
+drop procedure hd38d69_test_int_numeric_p20;
+drop procedure hd38d69_test_int_numeric_p21;
+drop procedure hd38d69_test_int_numeric_p22;
+drop procedure hd38d69_test_int_numeric_p23;
+drop procedure hd38d69_test_int_numeric_p24;
+drop procedure hd38d69_test_int_numeric_p25;
+drop procedure hd38d69_test_int_numeric_p26;
+drop procedure hd38d69_test_int_numeric_p27;
+drop procedure hd38d69_test_int_numeric_p28;
+drop procedure hd38d69_test_int_numeric_p29;
+drop procedure hd38d69_test_int_numeric_p30;
+drop procedure hd38d69_test_int_numeric_p31;
+drop procedure hd38d69_test_int_numeric_p32;
 GO
 
 -- tsql
@@ -877,13 +877,13 @@ off
 SET BABELFISH_SHOWPLAN_ALL on
 GO
 
-select * from test_int_numeric_v0;
+select * from hd38d69_test_int_numeric_v0;
 GO
 ~~START~~
 text
-Query Text: select * from test_int_numeric_v0
+Query Text: select * from hd38d69_test_int_numeric_v0
 Aggregate
-  ->  Seq Scan on test_int_numeric_vu
+  ->  Seq Scan on hd38d69_test_int_numeric_vu
         Filter: ((a)::numeric = 1.0)
 ~~END~~
 
@@ -892,13 +892,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.794 ms
 ~~END~~
 
-select * from test_int_numeric_v00;
+select * from hd38d69_test_int_numeric_v00;
 GO
 ~~START~~
 text
-Query Text: select * from test_int_numeric_v00
+Query Text: select * from hd38d69_test_int_numeric_v00
 Aggregate
-  ->  Seq Scan on test_int_numeric_vu
+  ->  Seq Scan on hd38d69_test_int_numeric_vu
         Filter: (1.0 = (a)::numeric)
 ~~END~~
 
@@ -907,13 +907,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.079 ms
 ~~END~~
 
-select * from test_int_numeric_v1;
+select * from hd38d69_test_int_numeric_v1;
 GO
 ~~START~~
 text
-Query Text: select * from test_int_numeric_v1
+Query Text: select * from hd38d69_test_int_numeric_v1
 Aggregate
-  ->  Index Only Scan using test_int_numeric_vu_idxtest_inte1ff6152578049829de2a4411ab5b45e on test_int_numeric_vu
+  ->  Index Only Scan using hd38d69_test_int_numeric_vu_idxc34436d3195b1e0a3db3012cb90ad609 on hd38d69_test_int_numeric_vu
         Index Cond: (a IS NULL)
 ~~END~~
 
@@ -922,13 +922,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.071 ms
 ~~END~~
 
-select * from test_int_numeric_v2;
+select * from hd38d69_test_int_numeric_v2;
 GO
 ~~START~~
 text
-Query Text: select * from test_int_numeric_v2
+Query Text: select * from hd38d69_test_int_numeric_v2
 Aggregate
-  ->  Seq Scan on test_int_numeric_vu
+  ->  Seq Scan on hd38d69_test_int_numeric_vu
         Filter: ((a)::numeric <> 5.0)
 ~~END~~
 
@@ -937,13 +937,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.069 ms
 ~~END~~
 
-select * from test_int_numeric_v3;
+select * from hd38d69_test_int_numeric_v3;
 GO
 ~~START~~
 text
-Query Text: select * from test_int_numeric_v3
+Query Text: select * from hd38d69_test_int_numeric_v3
 Aggregate
-  ->  Seq Scan on test_int_numeric_vu
+  ->  Seq Scan on hd38d69_test_int_numeric_vu
         Filter: (5.0 <> (a)::numeric)
 ~~END~~
 
@@ -952,13 +952,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.069 ms
 ~~END~~
 
-select * from test_int_numeric_v4;
+select * from hd38d69_test_int_numeric_v4;
 GO
 ~~START~~
 text
-Query Text: select * from test_int_numeric_v4
+Query Text: select * from hd38d69_test_int_numeric_v4
 Aggregate
-  ->  Seq Scan on test_int_numeric_vu
+  ->  Seq Scan on hd38d69_test_int_numeric_vu
         Filter: ((a)::numeric < 5.0)
 ~~END~~
 
@@ -967,13 +967,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.070 ms
 ~~END~~
 
-select * from test_int_numeric_v5;
+select * from hd38d69_test_int_numeric_v5;
 GO
 ~~START~~
 text
-Query Text: select * from test_int_numeric_v5
+Query Text: select * from hd38d69_test_int_numeric_v5
 Aggregate
-  ->  Seq Scan on test_int_numeric_vu
+  ->  Seq Scan on hd38d69_test_int_numeric_vu
         Filter: (5.0 > (a)::numeric)
 ~~END~~
 
@@ -982,13 +982,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.067 ms
 ~~END~~
 
-select * from test_int_numeric_v6;
+select * from hd38d69_test_int_numeric_v6;
 GO
 ~~START~~
 text
-Query Text: select * from test_int_numeric_v6
+Query Text: select * from hd38d69_test_int_numeric_v6
 Aggregate
-  ->  Seq Scan on test_int_numeric_vu
+  ->  Seq Scan on hd38d69_test_int_numeric_vu
         Filter: ((a)::numeric < '-2147483648.0'::numeric)
 ~~END~~
 
@@ -997,13 +997,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.068 ms
 ~~END~~
 
-select * from test_int_numeric_v7;
+select * from hd38d69_test_int_numeric_v7;
 GO
 ~~START~~
 text
-Query Text: select * from test_int_numeric_v7
+Query Text: select * from hd38d69_test_int_numeric_v7
 Aggregate
-  ->  Seq Scan on test_int_numeric_vu
+  ->  Seq Scan on hd38d69_test_int_numeric_vu
         Filter: ('-2147483648.0'::numeric > (a)::numeric)
 ~~END~~
 
@@ -1012,13 +1012,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.067 ms
 ~~END~~
 
-select * from test_int_numeric_v8;
+select * from hd38d69_test_int_numeric_v8;
 GO
 ~~START~~
 text
-Query Text: select * from test_int_numeric_v8
+Query Text: select * from hd38d69_test_int_numeric_v8
 Aggregate
-  ->  Seq Scan on test_int_numeric_vu
+  ->  Seq Scan on hd38d69_test_int_numeric_vu
         Filter: ((a)::numeric <= 5.0)
 ~~END~~
 
@@ -1027,13 +1027,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.066 ms
 ~~END~~
 
-select * from test_int_numeric_v9;
+select * from hd38d69_test_int_numeric_v9;
 GO
 ~~START~~
 text
-Query Text: select * from test_int_numeric_v9
+Query Text: select * from hd38d69_test_int_numeric_v9
 Aggregate
-  ->  Seq Scan on test_int_numeric_vu
+  ->  Seq Scan on hd38d69_test_int_numeric_vu
         Filter: (5.0 >= (a)::numeric)
 ~~END~~
 
@@ -1042,13 +1042,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.069 ms
 ~~END~~
 
-select * from test_int_numeric_v10;
+select * from hd38d69_test_int_numeric_v10;
 GO
 ~~START~~
 text
-Query Text: select * from test_int_numeric_v10
+Query Text: select * from hd38d69_test_int_numeric_v10
 Aggregate
-  ->  Seq Scan on test_int_numeric_vu
+  ->  Seq Scan on hd38d69_test_int_numeric_vu
         Filter: ((a)::numeric > 999995.0)
 ~~END~~
 
@@ -1057,13 +1057,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.068 ms
 ~~END~~
 
-select * from test_int_numeric_v11;
+select * from hd38d69_test_int_numeric_v11;
 GO
 ~~START~~
 text
-Query Text: select * from test_int_numeric_v11
+Query Text: select * from hd38d69_test_int_numeric_v11
 Aggregate
-  ->  Seq Scan on test_int_numeric_vu
+  ->  Seq Scan on hd38d69_test_int_numeric_vu
         Filter: (999995.0 < (a)::numeric)
 ~~END~~
 
@@ -1072,13 +1072,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.068 ms
 ~~END~~
 
-select * from test_int_numeric_v12;
+select * from hd38d69_test_int_numeric_v12;
 GO
 ~~START~~
 text
-Query Text: select * from test_int_numeric_v12
+Query Text: select * from hd38d69_test_int_numeric_v12
 Aggregate
-  ->  Seq Scan on test_int_numeric_vu
+  ->  Seq Scan on hd38d69_test_int_numeric_vu
         Filter: ((a)::numeric >= 999995.0)
 ~~END~~
 
@@ -1087,13 +1087,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.066 ms
 ~~END~~
 
-select * from test_int_numeric_v13;
+select * from hd38d69_test_int_numeric_v13;
 GO
 ~~START~~
 text
-Query Text: select * from test_int_numeric_v13
+Query Text: select * from hd38d69_test_int_numeric_v13
 Aggregate
-  ->  Seq Scan on test_int_numeric_vu
+  ->  Seq Scan on hd38d69_test_int_numeric_vu
         Filter: (999995.0 <= (a)::numeric)
 ~~END~~
 
@@ -1102,13 +1102,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.067 ms
 ~~END~~
 
-select * from test_int_numeric_v14;
+select * from hd38d69_test_int_numeric_v14;
 GO
 ~~START~~
 text
-Query Text: select * from test_int_numeric_v14
+Query Text: select * from hd38d69_test_int_numeric_v14
 Aggregate
-  ->  Seq Scan on test_int_numeric_vu
+  ->  Seq Scan on hd38d69_test_int_numeric_vu
         Filter: ((a)::numeric > 2147483647.0)
 ~~END~~
 
@@ -1117,13 +1117,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.067 ms
 ~~END~~
 
-select * from test_int_numeric_v15;
+select * from hd38d69_test_int_numeric_v15;
 GO
 ~~START~~
 text
-Query Text: select * from test_int_numeric_v15
+Query Text: select * from hd38d69_test_int_numeric_v15
 Aggregate
-  ->  Seq Scan on test_int_numeric_vu
+  ->  Seq Scan on hd38d69_test_int_numeric_vu
         Filter: (2147483647.0 < (a)::numeric)
 ~~END~~
 
@@ -1132,13 +1132,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.068 ms
 ~~END~~
 
-select * from test_int_numeric_v16;
+select * from hd38d69_test_int_numeric_v16;
 GO
 ~~START~~
 text
-Query Text: select * from test_int_numeric_v16
+Query Text: select * from hd38d69_test_int_numeric_v16
 Aggregate
-  ->  Seq Scan on test_int_numeric_vu
+  ->  Seq Scan on hd38d69_test_int_numeric_vu
         Filter: ((a)::numeric > 5.0)
 ~~END~~
 
@@ -1147,13 +1147,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.067 ms
 ~~END~~
 
-select * from test_int_numeric_v17;
+select * from hd38d69_test_int_numeric_v17;
 GO
 ~~START~~
 text
-Query Text: select * from test_int_numeric_v17
+Query Text: select * from hd38d69_test_int_numeric_v17
 Aggregate
-  ->  Seq Scan on test_int_numeric_vu
+  ->  Seq Scan on hd38d69_test_int_numeric_vu
         Filter: (5.0 < (a)::numeric)
 ~~END~~
 
@@ -1162,13 +1162,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.067 ms
 ~~END~~
 
-select * from test_int_numeric_v18;
+select * from hd38d69_test_int_numeric_v18;
 GO
 ~~START~~
 text
-Query Text: select * from test_int_numeric_v18
+Query Text: select * from hd38d69_test_int_numeric_v18
 Aggregate
-  ->  Seq Scan on test_int_numeric_vu
+  ->  Seq Scan on hd38d69_test_int_numeric_vu
         Filter: (((a)::numeric >= 5.0) AND ((a)::numeric <= 10.0))
 ~~END~~
 
@@ -1177,13 +1177,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.067 ms
 ~~END~~
 
-select * from test_int_numeric_v19;
+select * from hd38d69_test_int_numeric_v19;
 GO
 ~~START~~
 text
-Query Text: select * from test_int_numeric_v19
+Query Text: select * from hd38d69_test_int_numeric_v19
 Aggregate
-  ->  Seq Scan on test_int_numeric_vu
+  ->  Seq Scan on hd38d69_test_int_numeric_vu
         Filter: (((a)::numeric >= 5.0) AND ((a)::numeric <= 999999.0))
 ~~END~~
 
@@ -1192,13 +1192,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.067 ms
 ~~END~~
 
-select * from test_int_numeric_v20;
+select * from hd38d69_test_int_numeric_v20;
 GO
 ~~START~~
 text
-Query Text: select * from test_int_numeric_v20
+Query Text: select * from hd38d69_test_int_numeric_v20
 Aggregate
-  ->  Index Only Scan using test_int_numeric_vu_idxtest_inte1ff6152578049829de2a4411ab5b45e on test_int_numeric_vu
+  ->  Index Only Scan using hd38d69_test_int_numeric_vu_idxc34436d3195b1e0a3db3012cb90ad609 on hd38d69_test_int_numeric_vu
         Index Cond: (a = 10)
         Filter: (((a)::numeric >= 5.0) AND ((a)::numeric <= 999999.0))
 ~~END~~
@@ -1208,13 +1208,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.068 ms
 ~~END~~
 
-select * from test_int_numeric_v21;
+select * from hd38d69_test_int_numeric_v21;
 GO
 ~~START~~
 text
-Query Text: select * from test_int_numeric_v21
+Query Text: select * from hd38d69_test_int_numeric_v21
 Aggregate
-  ->  Index Only Scan using test_int_numeric_vu_idxtest_inte1ff6152578049829de2a4411ab5b45e on test_int_numeric_vu
+  ->  Index Only Scan using hd38d69_test_int_numeric_vu_idxc34436d3195b1e0a3db3012cb90ad609 on hd38d69_test_int_numeric_vu
         Index Cond: (a < 7)
         Filter: ((a)::numeric > 5.0)
 ~~END~~
@@ -1224,13 +1224,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.067 ms
 ~~END~~
 
-select * from test_int_numeric_v22;
+select * from hd38d69_test_int_numeric_v22;
 GO
 ~~START~~
 text
-Query Text: select * from test_int_numeric_v22
+Query Text: select * from hd38d69_test_int_numeric_v22
 Aggregate
-  ->  Index Only Scan using test_int_numeric_vu_idxtest_inte1ff6152578049829de2a4411ab5b45e on test_int_numeric_vu
+  ->  Index Only Scan using hd38d69_test_int_numeric_vu_idxc34436d3195b1e0a3db3012cb90ad609 on hd38d69_test_int_numeric_vu
         Index Cond: (a < 7)
         Filter: (5.0 < (a)::numeric)
 ~~END~~
@@ -1240,13 +1240,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.068 ms
 ~~END~~
 
-select * from test_int_numeric_v23;
+select * from hd38d69_test_int_numeric_v23;
 GO
 ~~START~~
 text
-Query Text: select * from test_int_numeric_v23
+Query Text: select * from hd38d69_test_int_numeric_v23
 Aggregate
-  ->  Seq Scan on test_int_numeric_vu
+  ->  Seq Scan on hd38d69_test_int_numeric_vu
         Filter: (a <> 5)
 ~~END~~
 
@@ -1255,13 +1255,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.067 ms
 ~~END~~
 
-select * from test_int_numeric_v24;
+select * from hd38d69_test_int_numeric_v24;
 GO
 ~~START~~
 text
-Query Text: select * from test_int_numeric_v24
+Query Text: select * from hd38d69_test_int_numeric_v24
 Aggregate
-  ->  Index Only Scan using test_int_numeric_vu_idxtest_inte1ff6152578049829de2a4411ab5b45e on test_int_numeric_vu
+  ->  Index Only Scan using hd38d69_test_int_numeric_vu_idxc34436d3195b1e0a3db3012cb90ad609 on hd38d69_test_int_numeric_vu
         Index Cond: (a < 5)
 ~~END~~
 
@@ -1270,13 +1270,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.067 ms
 ~~END~~
 
-select * from test_int_numeric_v25;
+select * from hd38d69_test_int_numeric_v25;
 GO
 ~~START~~
 text
-Query Text: select * from test_int_numeric_v25
+Query Text: select * from hd38d69_test_int_numeric_v25
 Aggregate
-  ->  Index Only Scan using test_int_numeric_vu_idxtest_inte1ff6152578049829de2a4411ab5b45e on test_int_numeric_vu
+  ->  Index Only Scan using hd38d69_test_int_numeric_vu_idxc34436d3195b1e0a3db3012cb90ad609 on hd38d69_test_int_numeric_vu
         Index Cond: (a < '-2147483648'::integer)
 ~~END~~
 
@@ -1285,13 +1285,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.066 ms
 ~~END~~
 
-select * from test_int_numeric_v26;
+select * from hd38d69_test_int_numeric_v26;
 GO
 ~~START~~
 text
-Query Text: select * from test_int_numeric_v26
+Query Text: select * from hd38d69_test_int_numeric_v26
 Aggregate
-  ->  Index Only Scan using test_int_numeric_vu_idxtest_inte1ff6152578049829de2a4411ab5b45e on test_int_numeric_vu
+  ->  Index Only Scan using hd38d69_test_int_numeric_vu_idxc34436d3195b1e0a3db3012cb90ad609 on hd38d69_test_int_numeric_vu
         Index Cond: (a <= 5)
 ~~END~~
 
@@ -1300,13 +1300,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.069 ms
 ~~END~~
 
-select * from test_int_numeric_v27;
+select * from hd38d69_test_int_numeric_v27;
 GO
 ~~START~~
 text
-Query Text: select * from test_int_numeric_v27
+Query Text: select * from hd38d69_test_int_numeric_v27
 Aggregate
-  ->  Index Only Scan using test_int_numeric_vu_idxtest_inte1ff6152578049829de2a4411ab5b45e on test_int_numeric_vu
+  ->  Index Only Scan using hd38d69_test_int_numeric_vu_idxc34436d3195b1e0a3db3012cb90ad609 on hd38d69_test_int_numeric_vu
         Index Cond: (a > 999995)
 ~~END~~
 
@@ -1315,13 +1315,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.068 ms
 ~~END~~
 
-select * from test_int_numeric_v28;
+select * from hd38d69_test_int_numeric_v28;
 GO
 ~~START~~
 text
-Query Text: select * from test_int_numeric_v28
+Query Text: select * from hd38d69_test_int_numeric_v28
 Aggregate
-  ->  Index Only Scan using test_int_numeric_vu_idxtest_inte1ff6152578049829de2a4411ab5b45e on test_int_numeric_vu
+  ->  Index Only Scan using hd38d69_test_int_numeric_vu_idxc34436d3195b1e0a3db3012cb90ad609 on hd38d69_test_int_numeric_vu
         Index Cond: (a >= 999995)
 ~~END~~
 
@@ -1330,13 +1330,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.067 ms
 ~~END~~
 
-select * from test_int_numeric_v29;
+select * from hd38d69_test_int_numeric_v29;
 GO
 ~~START~~
 text
-Query Text: select * from test_int_numeric_v29
+Query Text: select * from hd38d69_test_int_numeric_v29
 Aggregate
-  ->  Index Only Scan using test_int_numeric_vu_idxtest_inte1ff6152578049829de2a4411ab5b45e on test_int_numeric_vu
+  ->  Index Only Scan using hd38d69_test_int_numeric_vu_idxc34436d3195b1e0a3db3012cb90ad609 on hd38d69_test_int_numeric_vu
         Index Cond: (a > 2147483647)
 ~~END~~
 
@@ -1345,13 +1345,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.068 ms
 ~~END~~
 
-select * from test_int_numeric_v30;
+select * from hd38d69_test_int_numeric_v30;
 GO
 ~~START~~
 text
-Query Text: select * from test_int_numeric_v30
+Query Text: select * from hd38d69_test_int_numeric_v30
 Aggregate
-  ->  Seq Scan on test_int_numeric_vu
+  ->  Seq Scan on hd38d69_test_int_numeric_vu
         Filter: (a > 5)
 ~~END~~
 
@@ -1360,13 +1360,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.067 ms
 ~~END~~
 
-select * from test_int_numeric_v31;
+select * from hd38d69_test_int_numeric_v31;
 GO
 ~~START~~
 text
-Query Text: select * from test_int_numeric_v31
+Query Text: select * from hd38d69_test_int_numeric_v31
 Aggregate
-  ->  Index Only Scan using test_int_numeric_vu_idxtest_inte1ff6152578049829de2a4411ab5b45e on test_int_numeric_vu
+  ->  Index Only Scan using hd38d69_test_int_numeric_vu_idxc34436d3195b1e0a3db3012cb90ad609 on hd38d69_test_int_numeric_vu
         Index Cond: ((a >= 5) AND (a <= 10))
 ~~END~~
 
@@ -1375,13 +1375,13 @@ text
 Babelfish T-SQL Batch Parsing Time: 0.066 ms
 ~~END~~
 
-select * from test_int_numeric_v32;
+select * from hd38d69_test_int_numeric_v32;
 GO
 ~~START~~
 text
-Query Text: select * from test_int_numeric_v32
+Query Text: select * from hd38d69_test_int_numeric_v32
 Aggregate
-  ->  Seq Scan on test_int_numeric_vu
+  ->  Seq Scan on hd38d69_test_int_numeric_vu
         Filter: ((a >= 5) AND (a <= 999999))
 ~~END~~
 
@@ -1394,238 +1394,238 @@ Babelfish T-SQL Batch Parsing Time: 0.069 ms
 SET BABELFISH_SHOWPLAN_ALL off
 GO
 
-select * from test_int_numeric_v0;
+select * from hd38d69_test_int_numeric_v0;
 GO
 ~~START~~
 int
 1
 ~~END~~
 
-select * from test_int_numeric_v00;
+select * from hd38d69_test_int_numeric_v00;
 GO
 ~~START~~
 int
 1
 ~~END~~
 
-select * from test_int_numeric_v1;
+select * from hd38d69_test_int_numeric_v1;
 GO
 ~~START~~
 int
 1
 ~~END~~
 
-select * from test_int_numeric_v2;
+select * from hd38d69_test_int_numeric_v2;
 GO
 ~~START~~
 int
 1000001
 ~~END~~
 
-select * from test_int_numeric_v3;
+select * from hd38d69_test_int_numeric_v3;
 GO
 ~~START~~
 int
 1000001
 ~~END~~
 
-select * from test_int_numeric_v4;
+select * from hd38d69_test_int_numeric_v4;
 GO
 ~~START~~
 int
 5
 ~~END~~
 
-select * from test_int_numeric_v5;
+select * from hd38d69_test_int_numeric_v5;
 GO
 ~~START~~
 int
 5
 ~~END~~
 
-select * from test_int_numeric_v6;
+select * from hd38d69_test_int_numeric_v6;
 GO
 ~~START~~
 int
 0
 ~~END~~
 
-select * from test_int_numeric_v7;
+select * from hd38d69_test_int_numeric_v7;
 GO
 ~~START~~
 int
 0
 ~~END~~
 
-select * from test_int_numeric_v8;
+select * from hd38d69_test_int_numeric_v8;
 GO
 ~~START~~
 int
 6
 ~~END~~
 
-select * from test_int_numeric_v9;
+select * from hd38d69_test_int_numeric_v9;
 GO
 ~~START~~
 int
 6
 ~~END~~
 
-select * from test_int_numeric_v10;
+select * from hd38d69_test_int_numeric_v10;
 GO
 ~~START~~
 int
 6
 ~~END~~
 
-select * from test_int_numeric_v11;
+select * from hd38d69_test_int_numeric_v11;
 GO
 ~~START~~
 int
 6
 ~~END~~
 
-select * from test_int_numeric_v12;
+select * from hd38d69_test_int_numeric_v12;
 GO
 ~~START~~
 int
 7
 ~~END~~
 
-select * from test_int_numeric_v13;
+select * from hd38d69_test_int_numeric_v13;
 GO
 ~~START~~
 int
 7
 ~~END~~
 
-select * from test_int_numeric_v14;
+select * from hd38d69_test_int_numeric_v14;
 GO
 ~~START~~
 int
 0
 ~~END~~
 
-select * from test_int_numeric_v15;
+select * from hd38d69_test_int_numeric_v15;
 GO
 ~~START~~
 int
 0
 ~~END~~
 
-select * from test_int_numeric_v16;
+select * from hd38d69_test_int_numeric_v16;
 GO
 ~~START~~
 int
 999996
 ~~END~~
 
-select * from test_int_numeric_v17;
+select * from hd38d69_test_int_numeric_v17;
 GO
 ~~START~~
 int
 999996
 ~~END~~
 
-select * from test_int_numeric_v18;
+select * from hd38d69_test_int_numeric_v18;
 GO
 ~~START~~
 int
 6
 ~~END~~
 
-select * from test_int_numeric_v19;
+select * from hd38d69_test_int_numeric_v19;
 GO
 ~~START~~
 int
 999995
 ~~END~~
 
-select * from test_int_numeric_v20;
+select * from hd38d69_test_int_numeric_v20;
 GO
 ~~START~~
 int
 1
 ~~END~~
 
-select * from test_int_numeric_v21;
+select * from hd38d69_test_int_numeric_v21;
 GO
 ~~START~~
 int
 1
 ~~END~~
 
-select * from test_int_numeric_v22;
+select * from hd38d69_test_int_numeric_v22;
 GO
 ~~START~~
 int
 1
 ~~END~~
 
-select * from test_int_numeric_v23;
+select * from hd38d69_test_int_numeric_v23;
 GO
 ~~START~~
 int
 1000001
 ~~END~~
 
-select * from test_int_numeric_v24;
+select * from hd38d69_test_int_numeric_v24;
 GO
 ~~START~~
 int
 5
 ~~END~~
 
-select * from test_int_numeric_v25;
+select * from hd38d69_test_int_numeric_v25;
 GO
 ~~START~~
 int
 0
 ~~END~~
 
-select * from test_int_numeric_v26;
+select * from hd38d69_test_int_numeric_v26;
 GO
 ~~START~~
 int
 6
 ~~END~~
 
-select * from test_int_numeric_v27;
+select * from hd38d69_test_int_numeric_v27;
 GO
 ~~START~~
 int
 6
 ~~END~~
 
-select * from test_int_numeric_v28;
+select * from hd38d69_test_int_numeric_v28;
 GO
 ~~START~~
 int
 7
 ~~END~~
 
-select * from test_int_numeric_v29;
+select * from hd38d69_test_int_numeric_v29;
 GO
 ~~START~~
 int
 0
 ~~END~~
 
-select * from test_int_numeric_v30;
+select * from hd38d69_test_int_numeric_v30;
 GO
 ~~START~~
 int
 999996
 ~~END~~
 
-select * from test_int_numeric_v31;
+select * from hd38d69_test_int_numeric_v31;
 GO
 ~~START~~
 int
 6
 ~~END~~
 
-select * from test_int_numeric_v32;
+select * from hd38d69_test_int_numeric_v32;
 GO
 ~~START~~
 int
@@ -1633,40 +1633,40 @@ int
 ~~END~~
 
 
-drop view test_int_numeric_v0;
-drop view test_int_numeric_v00;
-drop view test_int_numeric_v1;
-drop view test_int_numeric_v2;
-drop view test_int_numeric_v3;
-drop view test_int_numeric_v4;
-drop view test_int_numeric_v5;
-drop view test_int_numeric_v6;
-drop view test_int_numeric_v7;
-drop view test_int_numeric_v8;
-drop view test_int_numeric_v9;
-drop view test_int_numeric_v10;
-drop view test_int_numeric_v11;
-drop view test_int_numeric_v12;
-drop view test_int_numeric_v13;
-drop view test_int_numeric_v14;
-drop view test_int_numeric_v15;
-drop view test_int_numeric_v16;
-drop view test_int_numeric_v17;
-drop view test_int_numeric_v18;
-drop view test_int_numeric_v19;
-drop view test_int_numeric_v20;
-drop view test_int_numeric_v21;
-drop view test_int_numeric_v22;
-drop view test_int_numeric_v23;
-drop view test_int_numeric_v24;
-drop view test_int_numeric_v25;
-drop view test_int_numeric_v26;
-drop view test_int_numeric_v27;
-drop view test_int_numeric_v28;
-drop view test_int_numeric_v29;
-drop view test_int_numeric_v30;
-drop view test_int_numeric_v31;
-drop view test_int_numeric_v32;
+drop view hd38d69_test_int_numeric_v0;
+drop view hd38d69_test_int_numeric_v00;
+drop view hd38d69_test_int_numeric_v1;
+drop view hd38d69_test_int_numeric_v2;
+drop view hd38d69_test_int_numeric_v3;
+drop view hd38d69_test_int_numeric_v4;
+drop view hd38d69_test_int_numeric_v5;
+drop view hd38d69_test_int_numeric_v6;
+drop view hd38d69_test_int_numeric_v7;
+drop view hd38d69_test_int_numeric_v8;
+drop view hd38d69_test_int_numeric_v9;
+drop view hd38d69_test_int_numeric_v10;
+drop view hd38d69_test_int_numeric_v11;
+drop view hd38d69_test_int_numeric_v12;
+drop view hd38d69_test_int_numeric_v13;
+drop view hd38d69_test_int_numeric_v14;
+drop view hd38d69_test_int_numeric_v15;
+drop view hd38d69_test_int_numeric_v16;
+drop view hd38d69_test_int_numeric_v17;
+drop view hd38d69_test_int_numeric_v18;
+drop view hd38d69_test_int_numeric_v19;
+drop view hd38d69_test_int_numeric_v20;
+drop view hd38d69_test_int_numeric_v21;
+drop view hd38d69_test_int_numeric_v22;
+drop view hd38d69_test_int_numeric_v23;
+drop view hd38d69_test_int_numeric_v24;
+drop view hd38d69_test_int_numeric_v25;
+drop view hd38d69_test_int_numeric_v26;
+drop view hd38d69_test_int_numeric_v27;
+drop view hd38d69_test_int_numeric_v28;
+drop view hd38d69_test_int_numeric_v29;
+drop view hd38d69_test_int_numeric_v30;
+drop view hd38d69_test_int_numeric_v31;
+drop view hd38d69_test_int_numeric_v32;
 GO
 
 -- tsql
@@ -1695,238 +1695,238 @@ off
 SET BABELFISH_SHOWPLAN_ALL off
 GO
 
-select test_int_numeric_f0();
+select hd38d69_test_int_numeric_f0();
 GO
 ~~START~~
 int
 1
 ~~END~~
 
-select test_int_numeric_f00();
+select hd38d69_test_int_numeric_f00();
 GO
 ~~START~~
 int
 1
 ~~END~~
 
-select test_int_numeric_f1();
+select hd38d69_test_int_numeric_f1();
 GO
 ~~START~~
 int
 1
 ~~END~~
 
-select test_int_numeric_f2();
+select hd38d69_test_int_numeric_f2();
 GO
 ~~START~~
 int
 1000001
 ~~END~~
 
-select test_int_numeric_f3();
+select hd38d69_test_int_numeric_f3();
 GO
 ~~START~~
 int
 1000001
 ~~END~~
 
-select test_int_numeric_f4();
+select hd38d69_test_int_numeric_f4();
 GO
 ~~START~~
 int
 5
 ~~END~~
 
-select test_int_numeric_f5();
+select hd38d69_test_int_numeric_f5();
 GO
 ~~START~~
 int
 5
 ~~END~~
 
-select test_int_numeric_f6();
+select hd38d69_test_int_numeric_f6();
 GO
 ~~START~~
 int
 0
 ~~END~~
 
-select test_int_numeric_f7();
+select hd38d69_test_int_numeric_f7();
 GO
 ~~START~~
 int
 0
 ~~END~~
 
-select test_int_numeric_f8();
+select hd38d69_test_int_numeric_f8();
 GO
 ~~START~~
 int
 6
 ~~END~~
 
-select test_int_numeric_f9();
+select hd38d69_test_int_numeric_f9();
 GO
 ~~START~~
 int
 6
 ~~END~~
 
-select test_int_numeric_f10();
+select hd38d69_test_int_numeric_f10();
 GO
 ~~START~~
 int
 6
 ~~END~~
 
-select test_int_numeric_f11();
+select hd38d69_test_int_numeric_f11();
 GO
 ~~START~~
 int
 6
 ~~END~~
 
-select test_int_numeric_f12();
+select hd38d69_test_int_numeric_f12();
 GO
 ~~START~~
 int
 7
 ~~END~~
 
-select test_int_numeric_f13();
+select hd38d69_test_int_numeric_f13();
 GO
 ~~START~~
 int
 7
 ~~END~~
 
-select test_int_numeric_f14();
+select hd38d69_test_int_numeric_f14();
 GO
 ~~START~~
 int
 0
 ~~END~~
 
-select test_int_numeric_f15();
+select hd38d69_test_int_numeric_f15();
 GO
 ~~START~~
 int
 0
 ~~END~~
 
-select test_int_numeric_f16();
+select hd38d69_test_int_numeric_f16();
 GO
 ~~START~~
 int
 999996
 ~~END~~
 
-select test_int_numeric_f17();
+select hd38d69_test_int_numeric_f17();
 GO
 ~~START~~
 int
 999996
 ~~END~~
 
-select test_int_numeric_f18();
+select hd38d69_test_int_numeric_f18();
 GO
 ~~START~~
 int
 6
 ~~END~~
 
-select test_int_numeric_f19();
+select hd38d69_test_int_numeric_f19();
 GO
 ~~START~~
 int
 999995
 ~~END~~
 
-select test_int_numeric_f20();
+select hd38d69_test_int_numeric_f20();
 GO
 ~~START~~
 int
 1
 ~~END~~
 
-select test_int_numeric_f21();
+select hd38d69_test_int_numeric_f21();
 GO
 ~~START~~
 int
 1
 ~~END~~
 
-select test_int_numeric_f22();
+select hd38d69_test_int_numeric_f22();
 GO
 ~~START~~
 int
 1
 ~~END~~
 
-select test_int_numeric_f23();
+select hd38d69_test_int_numeric_f23();
 GO
 ~~START~~
 int
 1000001
 ~~END~~
 
-select test_int_numeric_f24();
+select hd38d69_test_int_numeric_f24();
 GO
 ~~START~~
 int
 5
 ~~END~~
 
-select test_int_numeric_f25();
+select hd38d69_test_int_numeric_f25();
 GO
 ~~START~~
 int
 0
 ~~END~~
 
-select test_int_numeric_f26();
+select hd38d69_test_int_numeric_f26();
 GO
 ~~START~~
 int
 6
 ~~END~~
 
-select test_int_numeric_f27();
+select hd38d69_test_int_numeric_f27();
 GO
 ~~START~~
 int
 6
 ~~END~~
 
-select test_int_numeric_f28();
+select hd38d69_test_int_numeric_f28();
 GO
 ~~START~~
 int
 7
 ~~END~~
 
-select test_int_numeric_f29();
+select hd38d69_test_int_numeric_f29();
 GO
 ~~START~~
 int
 0
 ~~END~~
 
-select test_int_numeric_f30();
+select hd38d69_test_int_numeric_f30();
 GO
 ~~START~~
 int
 999996
 ~~END~~
 
-select test_int_numeric_f31();
+select hd38d69_test_int_numeric_f31();
 GO
 ~~START~~
 int
 6
 ~~END~~
 
-select test_int_numeric_f32();
+select hd38d69_test_int_numeric_f32();
 GO
 ~~START~~
 int
@@ -1934,157 +1934,157 @@ int
 ~~END~~
 
 
-drop function test_int_numeric_f0();
-drop function test_int_numeric_f00();
-drop function test_int_numeric_f1();
-drop function test_int_numeric_f2();
-drop function test_int_numeric_f3();
-drop function test_int_numeric_f4();
-drop function test_int_numeric_f5();
-drop function test_int_numeric_f6();
-drop function test_int_numeric_f7();
-drop function test_int_numeric_f8();
-drop function test_int_numeric_f9();
-drop function test_int_numeric_f10();
-drop function test_int_numeric_f11();
-drop function test_int_numeric_f12();
-drop function test_int_numeric_f13();
-drop function test_int_numeric_f14();
-drop function test_int_numeric_f15();
-drop function test_int_numeric_f16();
-drop function test_int_numeric_f17();
-drop function test_int_numeric_f18();
-drop function test_int_numeric_f19();
-drop function test_int_numeric_f20();
-drop function test_int_numeric_f21();
-drop function test_int_numeric_f22();
-drop function test_int_numeric_f23();
-drop function test_int_numeric_f24();
-drop function test_int_numeric_f25();
-drop function test_int_numeric_f26();
-drop function test_int_numeric_f27();
-drop function test_int_numeric_f28();
-drop function test_int_numeric_f29();
-drop function test_int_numeric_f30();
-drop function test_int_numeric_f31();
-drop function test_int_numeric_f32();
+drop function hd38d69_test_int_numeric_f0();
+drop function hd38d69_test_int_numeric_f00();
+drop function hd38d69_test_int_numeric_f1();
+drop function hd38d69_test_int_numeric_f2();
+drop function hd38d69_test_int_numeric_f3();
+drop function hd38d69_test_int_numeric_f4();
+drop function hd38d69_test_int_numeric_f5();
+drop function hd38d69_test_int_numeric_f6();
+drop function hd38d69_test_int_numeric_f7();
+drop function hd38d69_test_int_numeric_f8();
+drop function hd38d69_test_int_numeric_f9();
+drop function hd38d69_test_int_numeric_f10();
+drop function hd38d69_test_int_numeric_f11();
+drop function hd38d69_test_int_numeric_f12();
+drop function hd38d69_test_int_numeric_f13();
+drop function hd38d69_test_int_numeric_f14();
+drop function hd38d69_test_int_numeric_f15();
+drop function hd38d69_test_int_numeric_f16();
+drop function hd38d69_test_int_numeric_f17();
+drop function hd38d69_test_int_numeric_f18();
+drop function hd38d69_test_int_numeric_f19();
+drop function hd38d69_test_int_numeric_f20();
+drop function hd38d69_test_int_numeric_f21();
+drop function hd38d69_test_int_numeric_f22();
+drop function hd38d69_test_int_numeric_f23();
+drop function hd38d69_test_int_numeric_f24();
+drop function hd38d69_test_int_numeric_f25();
+drop function hd38d69_test_int_numeric_f26();
+drop function hd38d69_test_int_numeric_f27();
+drop function hd38d69_test_int_numeric_f28();
+drop function hd38d69_test_int_numeric_f29();
+drop function hd38d69_test_int_numeric_f30();
+drop function hd38d69_test_int_numeric_f31();
+drop function hd38d69_test_int_numeric_f32();
 GO
 
 
 -- check constraint testing
-insert into test_int_numeric_t1 values (5, 4, 5, 6, 5, 5.0);
+insert into hd38d69_test_int_numeric_t1 values (5, 4, 5, 6, 5, 5.0);
 GO
 ~~ROW COUNT: 1~~
 
 
-insert into test_int_numeric_t1 values (4, 4, 5, 6, 5, 5.0);
+insert into hd38d69_test_int_numeric_t1 values (4, 4, 5, 6, 5, 5.0);
 GO
 ~~ERROR (Code: 547)~~
 
-~~ERROR (Message: new row for relation "test_int_numeric_t1" violates check constraint "test_int_numeric_t1_check")~~
+~~ERROR (Message: new row for relation "hd38d69_test_int_numeric_t1" violates check constraint "hd38d69_test_int_numeric_t1_check")~~
 
 
-insert into test_int_numeric_t1 values (5, 6, 5, 6, 5, 5.0);
+insert into hd38d69_test_int_numeric_t1 values (5, 6, 5, 6, 5, 5.0);
 GO
 ~~ERROR (Code: 547)~~
 
-~~ERROR (Message: new row for relation "test_int_numeric_t1" violates check constraint "test_int_numeric_t1_check1")~~
+~~ERROR (Message: new row for relation "hd38d69_test_int_numeric_t1" violates check constraint "hd38d69_test_int_numeric_t1_check1")~~
 
 
-insert into test_int_numeric_t1 values (5, 4, 7, 6, 5, 5.0);
+insert into hd38d69_test_int_numeric_t1 values (5, 4, 7, 6, 5, 5.0);
 GO
 ~~ERROR (Code: 547)~~
 
-~~ERROR (Message: new row for relation "test_int_numeric_t1" violates check constraint "test_int_numeric_t1_check2")~~
+~~ERROR (Message: new row for relation "hd38d69_test_int_numeric_t1" violates check constraint "hd38d69_test_int_numeric_t1_check2")~~
 
 
-insert into test_int_numeric_t1 values (5, 4, 5, 4, 5, 5.0);
+insert into hd38d69_test_int_numeric_t1 values (5, 4, 5, 4, 5, 5.0);
 GO
 ~~ERROR (Code: 547)~~
 
-~~ERROR (Message: new row for relation "test_int_numeric_t1" violates check constraint "test_int_numeric_t1_check3")~~
+~~ERROR (Message: new row for relation "hd38d69_test_int_numeric_t1" violates check constraint "hd38d69_test_int_numeric_t1_check3")~~
 
 
-insert into test_int_numeric_t1 values (5, 4, 5, 6, 4, 5.0);
+insert into hd38d69_test_int_numeric_t1 values (5, 4, 5, 6, 4, 5.0);
 GO
 ~~ERROR (Code: 547)~~
 
-~~ERROR (Message: new row for relation "test_int_numeric_t1" violates check constraint "test_int_numeric_t1_check4")~~
+~~ERROR (Message: new row for relation "hd38d69_test_int_numeric_t1" violates check constraint "hd38d69_test_int_numeric_t1_check4")~~
 
 
 SELECT conname, pg_get_constraintdef(c.oid) 
-FROM   pg_constraint c JOIN   pg_namespace n ON n.oid = c.connamespace WHERE  contype = 'c' AND conrelid = sys.object_id('dbo.test_int_numeric_t1')
+FROM   pg_constraint c JOIN   pg_namespace n ON n.oid = c.connamespace WHERE  contype = 'c' AND conrelid = sys.object_id('dbo.hd38d69_test_int_numeric_t1')
 ORDER  BY conname;
 GO
 ~~START~~
 varchar#!#text
-test_int_numeric_t1_check#!#CHECK (((a)::numeric = f))
-test_int_numeric_t1_check1#!#CHECK (((b)::numeric < f))
-test_int_numeric_t1_check2#!#CHECK (((c)::numeric <= f))
-test_int_numeric_t1_check3#!#CHECK (((d)::numeric > f))
-test_int_numeric_t1_check4#!#CHECK (((e)::numeric >= f))
+hd38d69_test_int_numeric_t1_check#!#CHECK (((a)::numeric = f))
+hd38d69_test_int_numeric_t1_check1#!#CHECK (((b)::numeric < f))
+hd38d69_test_int_numeric_t1_check2#!#CHECK (((c)::numeric <= f))
+hd38d69_test_int_numeric_t1_check3#!#CHECK (((d)::numeric > f))
+hd38d69_test_int_numeric_t1_check4#!#CHECK (((e)::numeric >= f))
 ~~END~~
 
 
-insert into test_int_numeric_t2 values (5.0, 4.0, 5.0, 6.0, 5.0, 5);
+insert into hd38d69_test_int_numeric_t2 values (5.0, 4.0, 5.0, 6.0, 5.0, 5);
 GO
 ~~ROW COUNT: 1~~
 
 
-insert into test_int_numeric_t2 values (4.0, 4.0, 5.0, 6.0, 5.0, 5);
+insert into hd38d69_test_int_numeric_t2 values (4.0, 4.0, 5.0, 6.0, 5.0, 5);
 GO
 ~~ERROR (Code: 547)~~
 
-~~ERROR (Message: new row for relation "test_int_numeric_t2" violates check constraint "test_int_numeric_t2_check")~~
+~~ERROR (Message: new row for relation "hd38d69_test_int_numeric_t2" violates check constraint "hd38d69_test_int_numeric_t2_check")~~
 
 
-insert into test_int_numeric_t2 values (5.0, 6.0, 5.0, 6.0, 5.0, 5);
+insert into hd38d69_test_int_numeric_t2 values (5.0, 6.0, 5.0, 6.0, 5.0, 5);
 GO
 ~~ERROR (Code: 547)~~
 
-~~ERROR (Message: new row for relation "test_int_numeric_t2" violates check constraint "test_int_numeric_t2_check1")~~
+~~ERROR (Message: new row for relation "hd38d69_test_int_numeric_t2" violates check constraint "hd38d69_test_int_numeric_t2_check1")~~
 
 
-insert into test_int_numeric_t2 values (5.0, 4.0, 7.0, 6.0, 5.0, 5);
+insert into hd38d69_test_int_numeric_t2 values (5.0, 4.0, 7.0, 6.0, 5.0, 5);
 GO
 ~~ERROR (Code: 547)~~
 
-~~ERROR (Message: new row for relation "test_int_numeric_t2" violates check constraint "test_int_numeric_t2_check2")~~
+~~ERROR (Message: new row for relation "hd38d69_test_int_numeric_t2" violates check constraint "hd38d69_test_int_numeric_t2_check2")~~
 
 
-insert into test_int_numeric_t2 values (5.0, 4.0, 5.0, 4.0, 5.0, 5);
+insert into hd38d69_test_int_numeric_t2 values (5.0, 4.0, 5.0, 4.0, 5.0, 5);
 GO
 ~~ERROR (Code: 547)~~
 
-~~ERROR (Message: new row for relation "test_int_numeric_t2" violates check constraint "test_int_numeric_t2_check3")~~
+~~ERROR (Message: new row for relation "hd38d69_test_int_numeric_t2" violates check constraint "hd38d69_test_int_numeric_t2_check3")~~
 
 
-insert into test_int_numeric_t2 values (5.0, 4.0, 5.0, 6.0, 4.0, 5);
+insert into hd38d69_test_int_numeric_t2 values (5.0, 4.0, 5.0, 6.0, 4.0, 5);
 GO
 ~~ERROR (Code: 547)~~
 
-~~ERROR (Message: new row for relation "test_int_numeric_t2" violates check constraint "test_int_numeric_t2_check4")~~
+~~ERROR (Message: new row for relation "hd38d69_test_int_numeric_t2" violates check constraint "hd38d69_test_int_numeric_t2_check4")~~
 
 
 SELECT conname, pg_get_constraintdef(c.oid) 
-FROM   pg_constraint c JOIN   pg_namespace n ON n.oid = c.connamespace WHERE  contype = 'c' AND conrelid = sys.object_id('dbo.test_int_numeric_t2')
+FROM   pg_constraint c JOIN   pg_namespace n ON n.oid = c.connamespace WHERE  contype = 'c' AND conrelid = sys.object_id('dbo.hd38d69_test_int_numeric_t2')
 ORDER  BY conname;
 GO
 ~~START~~
 varchar#!#text
-test_int_numeric_t2_check#!#CHECK ((a = (f)::numeric))
-test_int_numeric_t2_check1#!#CHECK ((b < (f)::numeric))
-test_int_numeric_t2_check2#!#CHECK ((c <= (f)::numeric))
-test_int_numeric_t2_check3#!#CHECK ((d > (f)::numeric))
-test_int_numeric_t2_check4#!#CHECK ((e >= (f)::numeric))
+hd38d69_test_int_numeric_t2_check#!#CHECK ((a = (f)::numeric))
+hd38d69_test_int_numeric_t2_check1#!#CHECK ((b < (f)::numeric))
+hd38d69_test_int_numeric_t2_check2#!#CHECK ((c <= (f)::numeric))
+hd38d69_test_int_numeric_t2_check3#!#CHECK ((d > (f)::numeric))
+hd38d69_test_int_numeric_t2_check4#!#CHECK ((e >= (f)::numeric))
 ~~END~~
 
 
-drop table test_int_numeric_t1;
+drop table hd38d69_test_int_numeric_t1;
 GO
 
-drop table test_int_numeric_t2;
+drop table hd38d69_test_int_numeric_t2;
 GO
 
-drop table test_int_numeric_vu;
+drop table hd38d69_test_int_numeric_vu;
 GO

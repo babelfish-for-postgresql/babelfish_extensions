@@ -12,10 +12,10 @@ go
 select count(*) from information_schema.table_constraints;
 go
 
-create database db1;
+create database h9983ca_db1;
 go
 
-use db1;
+use h9983ca_db1;
 go
 
 create table db1_tbl_pk(a int primary key, c int not null unique, d int default 1, check(d > 0));
@@ -34,13 +34,13 @@ select * from information_schema.table_constraints where table_name in ('tbl_pk'
 go
 
 -- Check for constraints created under schema
-create schema sch1;
+create schema h9983ca_sch1;
 go
 
-create table sch1.tbl_pk(a int primary key, c int not null unique, d int default 1, check(d > 0));
+create table h9983ca_sch1.tbl_pk(a int primary key, c int not null unique, d int default 1, check(d > 0));
 go
 
-create table sch1.tbl_fk(b int primary key, a int, foreign key (a) references sch1.tbl_pk(a));
+create table h9983ca_sch1.tbl_fk(b int primary key, a int, foreign key (a) references h9983ca_sch1.tbl_pk(a));
 go
 
 select * from information_schema.table_constraints where table_name in ('tbl_pk','tbl_fk','sch1_tbl_pk','sch1_tbl_fk') order by constraint_name, constraint_schema;
@@ -64,7 +64,7 @@ go
 create login user_tbl_const with password='123456789';
 go
 
-use db1;
+use h9983ca_db1;
 go
 
 create user user_tbl_const for login user_tbl_const;
@@ -75,7 +75,7 @@ go
 
 -- tsql user=user_tbl_const password=123456789
 -- should return 0 since user_tbl_const doesn't have any privileges
-use db1;
+use h9983ca_db1;
 go
 
 select count(*) from information_schema.table_constraints where table_name='db1_tbl_pk';
@@ -85,7 +85,7 @@ use master;
 go
 
 -- tsql
-use db1;
+use h9983ca_db1;
 go
 
 grant select on db1_tbl_pk to user_tbl_const;
@@ -96,7 +96,7 @@ go
 
 -- tsql user=user_tbl_const password=123456789
 -- should return 3 since user_tbl_const has select privilege
-use db1;
+use h9983ca_db1;
 go
 
 select count(*) from information_schema.table_constraints where table_name='db1_tbl_pk';
@@ -106,7 +106,7 @@ use master;
 go
 
 -- tsql
-use db1;
+use h9983ca_db1;
 go
 
 revoke select on db1_tbl_pk to user_tbl_const;
@@ -120,7 +120,7 @@ go
 
 -- tsql user=user_tbl_const password=123456789
 -- should return 3 since user_tbl_const has insert privilege
-use db1;
+use h9983ca_db1;
 go
 
 select count(*) from information_schema.table_constraints where table_name='db1_tbl_pk';
@@ -131,7 +131,7 @@ go
 
 -- tsql
 -- Cleanup
-use db1;
+use h9983ca_db1;
 go
 
 drop table db1_tbl_fk;
@@ -143,7 +143,7 @@ go
 use master;
 go
 
-drop database db1;
+drop database h9983ca_db1;
 go
 
 drop table tbl_fk;
@@ -152,13 +152,13 @@ go
 drop table tbl_pk;
 go
 
-drop table sch1.tbl_fk;
+drop table h9983ca_sch1.tbl_fk;
 go
 
-drop table sch1.tbl_pk;
+drop table h9983ca_sch1.tbl_pk;
 go
 
-drop schema sch1;
+drop schema h9983ca_sch1;
 go
 --Collation with BBF_Unicode_CP1_CI_AI
 create table tbl_pk(a int primary key, c int not null unique, d int default 1, check(d > 0));
@@ -174,10 +174,10 @@ go
 select count(*) from information_schema.table_constraints;
 go
 
-create database db1 collate BBF_Unicode_CP1_CI_AI;
+create database h9983ca_db1 collate BBF_Unicode_CP1_CI_AI;
 go
 
-use db1;
+use h9983ca_db1;
 go
 
 create table db1_tbl_pk(a int primary key, c int not null unique, d int default 1, check(d > 0));
@@ -196,13 +196,13 @@ select * from information_schema.table_constraints where table_name in ('tbl_pk'
 go
 
 -- Check for constraints created under schema
-create schema sch1;
+create schema h9983ca_sch1;
 go
 
-create table sch1.tbl_pk(a int primary key, c int not null unique, d int default 1, check(d > 0));
+create table h9983ca_sch1.tbl_pk(a int primary key, c int not null unique, d int default 1, check(d > 0));
 go
 
-create table sch1.tbl_fk(b int primary key, a int, foreign key (a) references sch1.tbl_pk(a));
+create table h9983ca_sch1.tbl_fk(b int primary key, a int, foreign key (a) references h9983ca_sch1.tbl_pk(a));
 go
 
 select * from information_schema.table_constraints where table_name in ('tbl_pk','tbl_fk','sch1_tbl_pk','sch1_tbl_fk') order by constraint_name, constraint_schema;
@@ -226,7 +226,7 @@ go
 create login user_tbl_const with password='123456789';
 go
 
-use db1;
+use h9983ca_db1;
 go
 
 create user user_tbl_const for login user_tbl_const;
@@ -237,7 +237,7 @@ go
 
 -- tsql user=user_tbl_const password=123456789
 -- should return 0 since user_tbl_const doesn't have any privileges
-use db1;
+use h9983ca_db1;
 go
 
 select count(*) from information_schema.table_constraints where table_name='db1_tbl_pk';
@@ -247,7 +247,7 @@ use master;
 go
 
 -- tsql
-use db1;
+use h9983ca_db1;
 go
 
 grant select on db1_tbl_pk to user_tbl_const;
@@ -258,7 +258,7 @@ go
 
 -- tsql user=user_tbl_const password=123456789
 -- should return 3 since user_tbl_const has select privilege
-use db1;
+use h9983ca_db1;
 go
 
 select count(*) from information_schema.table_constraints where table_name='db1_tbl_pk';
@@ -268,7 +268,7 @@ use master;
 go
 
 -- tsql
-use db1;
+use h9983ca_db1;
 go
 
 revoke select on db1_tbl_pk to user_tbl_const;
@@ -282,7 +282,7 @@ go
 
 -- tsql user=user_tbl_const password=123456789
 -- should return 3 since user_tbl_const has insert privilege
-use db1;
+use h9983ca_db1;
 go
 
 select count(*) from information_schema.table_constraints where table_name='db1_tbl_pk';
@@ -293,7 +293,7 @@ go
 
 -- tsql
 -- Cleanup
-use db1;
+use h9983ca_db1;
 go
 
 drop table db1_tbl_fk;
@@ -305,7 +305,7 @@ go
 use master;
 go
 
-drop database db1;
+drop database h9983ca_db1;
 go
 
 drop table tbl_fk;
@@ -314,13 +314,13 @@ go
 drop table tbl_pk;
 go
 
-drop table sch1.tbl_fk;
+drop table h9983ca_sch1.tbl_fk;
 go
 
-drop table sch1.tbl_pk;
+drop table h9983ca_sch1.tbl_pk;
 go
 
-drop schema sch1;
+drop schema h9983ca_sch1;
 go
 -- psql
 -- Need to terminate active session before cleaning up the login

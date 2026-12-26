@@ -1,11 +1,11 @@
-USE BABEL_ROLE_MEMBER_vu_prepare_db
+USE h088a61_BABEL_ROLE_MEMBER_vu_prepare_db
 go
 
 SELECT DB_NAME()
 GO
 ~~START~~
 nvarchar
-babel_role_member_vu_prepare_db
+h088a61_babel_role_member_vu_prepare_db
 ~~END~~
 
 
@@ -448,13 +448,13 @@ int
 
 
 -- reset the login password
-ALTER LOGIN BABEL_ROLE_MEMBER_vu_prepare_login1 WITH PASSWORD = '123'
+ALTER LOGIN h088a61_BABEL_ROLE_MEMBER_vu_prepare_login1 WITH PASSWORD = '123'
 GO
 
--- tsql      user=BABEL_ROLE_MEMBER_vu_prepare_login1      password=123
+-- tsql      user=h088a61_BABEL_ROLE_MEMBER_vu_prepare_login1      password=123
 -- Connect with different logins to test membership view permission
 -- Test on user1
-USE BABEL_ROLE_MEMBER_vu_prepare_db
+USE h088a61_BABEL_ROLE_MEMBER_vu_prepare_db
 GO
 SELECT USER_NAME()
 GO
@@ -524,12 +524,12 @@ GO
 
 -- tsql
 -- reset the login password
-ALTER LOGIN BABEL_ROLE_MEMBER_vu_prepare_login2 WITH PASSWORD = '123'
+ALTER LOGIN h088a61_BABEL_ROLE_MEMBER_vu_prepare_login2 WITH PASSWORD = '123'
 GO
 
--- tsql      user=BABEL_ROLE_MEMBER_vu_prepare_login2      password=123
+-- tsql      user=h088a61_BABEL_ROLE_MEMBER_vu_prepare_login2      password=123
 -- Test on user2
-USE BABEL_ROLE_MEMBER_vu_prepare_db
+USE h088a61_BABEL_ROLE_MEMBER_vu_prepare_db
 GO
 SELECT USER_NAME()
 GO
@@ -606,12 +606,12 @@ GO
 
 -- tsql
 -- reset the login password
-ALTER LOGIN BABEL_ROLE_MEMBER_vu_prepare_login3 WITH PASSWORD = '123'
+ALTER LOGIN h088a61_BABEL_ROLE_MEMBER_vu_prepare_login3 WITH PASSWORD = '123'
 GO
 
--- tsql      user=BABEL_ROLE_MEMBER_vu_prepare_login3      password=123
+-- tsql      user=h088a61_BABEL_ROLE_MEMBER_vu_prepare_login3      password=123
 -- Test on user3
-USE BABEL_ROLE_MEMBER_vu_prepare_db
+USE h088a61_BABEL_ROLE_MEMBER_vu_prepare_db
 GO
 SELECT USER_NAME()
 GO

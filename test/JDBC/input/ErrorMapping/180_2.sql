@@ -2,7 +2,7 @@
 
 
 GO
-CREATE PROC p180(
+CREATE PROC h87de8c_p180(
  @p1 int
 ,@p2 int
 ,@p3 int
@@ -2121,7 +2121,7 @@ begin transaction
 GO
 
 GO
-CREATE PROC p180(
+CREATE PROC h87de8c_p180(
  @p1 int
 ,@p2 int
 ,@p3 int

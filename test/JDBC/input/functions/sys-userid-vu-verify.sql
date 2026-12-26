@@ -41,7 +41,7 @@ GO
 SELECT user_name(DATABASE_PRINCIPAL_ID('guest'));
 GO
 
-SELECT user_name(DATABASE_PRINCIPAL_ID('testuser'));
+SELECT user_name(DATABASE_PRINCIPAL_ID('ha5c63d_testuser'));
 GO
 
 SELECT user_name(DATABASE_PRINCIPAL_ID('roletest'));

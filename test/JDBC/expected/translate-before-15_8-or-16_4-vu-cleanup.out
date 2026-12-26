@@ -1,56 +1,56 @@
-DROP FUNCTION babel_4837_translate_itvf_func
+DROP FUNCTION h326fd1_babel_4837_translate_itvf_func
 GO
 
-DROP FUNCTION babel_4837_translate_dep_func
+DROP FUNCTION h326fd1_babel_4837_translate_dep_func
 GO
 
-DROP PROCEDURE babel_4837_translate_dep_proc
+DROP PROCEDURE h326fd1_babel_4837_translate_dep_proc
 GO
 
-DROP VIEW babel_4837_translate_dep_view
+DROP VIEW h326fd1_babel_4837_translate_dep_view
 GO
 
-DROP VIEW babel_4837_translate_dep_view1
+DROP VIEW h326fd1_babel_4837_translate_dep_view1
 GO
 
-DROP TABLE babel_4837_translate_UDT
+DROP TABLE h326fd1_babel_4837_translate_UDT
 GO
 
-DROP TYPE dbo.babel_4837_translate_varUDT
+DROP TYPE dbo.h326fd1_babel_4837_translate_varUDT
 GO
 
-DROP TYPE dbo.babel_4837_translate_imageUDT
+DROP TYPE dbo.h326fd1_babel_4837_translate_imageUDT
 GO
 
-DROP TABLE babel_4837_translate_text
+DROP TABLE h326fd1_babel_4837_translate_text
 GO
 
-DROP TABLE babel_4837_translate_image
+DROP TABLE h326fd1_babel_4837_translate_image
 GO
 
-DROP TABLE babel_4837_translate_arabic_ci_ai
+DROP TABLE h326fd1_babel_4837_translate_arabic_ci_ai
 GO
 
-DROP TABLE babel_4837_translate_arabic_cs_as
+DROP TABLE h326fd1_babel_4837_translate_arabic_cs_as
 GO
 
-DROP TABLE babel_4837_translate_arabic_ci_as
+DROP TABLE h326fd1_babel_4837_translate_arabic_ci_as
 GO
 
-DROP TABLE babel_4837_translate_chinese_prc_ci_ai
+DROP TABLE h326fd1_babel_4837_translate_chinese_prc_ci_ai
 GO
 
-DROP TABLE babel_4837_translate_chinese_prc_cs_as
+DROP TABLE h326fd1_babel_4837_translate_chinese_prc_cs_as
 GO
 
-DROP TABLE babel_4837_translate_chinese_prc_ci_as
+DROP TABLE h326fd1_babel_4837_translate_chinese_prc_ci_as
 GO
 
-DROP TABLE babel_4837_translate_t3
+DROP TABLE h326fd1_babel_4837_translate_t3
 GO
 
-DROP TABLE babel_4837_translate_t2
+DROP TABLE h326fd1_babel_4837_translate_t2
 GO
 
-DROP TABLE babel_4837_translate_t1
+DROP TABLE h326fd1_babel_4837_translate_t1
 GO

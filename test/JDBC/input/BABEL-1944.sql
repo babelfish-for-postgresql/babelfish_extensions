@@ -1,25 +1,25 @@
-create table t1(a int);
+create table h7bc307_t1(a int);
 go
-create table t2(a int);
+create table h7bc307_t2(a int);
 go
 create procedure sp_trancount as
 select @@trancount;
 GO
-create procedure sp_commit_no_begin as
-insert into t1 values(3);
+create procedure h7bc307_sp_commit_no_begin as
+insert into h7bc307_t1 values(3);
 commit;
-select * from t1;
+select * from h7bc307_t1;
 GO
-create procedure sp_rollback_no_begin as
-insert into t1 values(4);
+create procedure h7bc307_sp_rollback_no_begin as
+insert into h7bc307_t1 values(4);
 rollback;
-select * from t1;
+select * from h7bc307_t1;
 GO
-create procedure sp_rollback_with_begin as
+create procedure h7bc307_sp_rollback_with_begin as
 begin tran;
-insert into t1 values(4);
+insert into h7bc307_t1 values(4);
 rollback;
-select * from t1;
+select * from h7bc307_t1;
 go
 
 select @@trancount;
@@ -28,25 +28,25 @@ go
 exec sp_trancount;
 go
 -- trancount inside INSERT-EXEC should be 1 more than outside
-insert into t1 exec sp_trancount;
+insert into h7bc307_t1 exec sp_trancount;
 go
-select * from t1;
+select * from h7bc307_t1;
 go
-delete t1;
+delete h7bc307_t1;
 go
 
 -- zero level - normal EXEC should succeed with warning for no BEGIN TRAN on the
 -- COMMIT
-exec sp_commit_no_begin;
+exec h7bc307_sp_commit_no_begin;
 go
 -- zero level - INSERT-EXEC should fail with error message about the COMMIT
 -- inside INSERT-EXEC must have a BEGIN TRAN
-delete t1;
+delete h7bc307_t1;
 go
-insert into t2 exec sp_commit_no_begin;
+insert into h7bc307_t2 exec h7bc307_sp_commit_no_begin;
 go
-select count(*) from t1;
-select count(*) from t2;
+select count(*) from h7bc307_t1;
+select count(*) from h7bc307_t2;
 go
 
 -- one level - should fail and abort that level of transaction
@@ -54,12 +54,12 @@ begin tran;
 go
 select @@trancount;
 go
-insert into t2 execute sp_commit_no_begin;
+insert into h7bc307_t2 execute h7bc307_sp_commit_no_begin;
 go
 select @@trancount;
 go
-select count(*) from t1;
-select count(*) from t2;
+select count(*) from h7bc307_t1;
+select count(*) from h7bc307_t2;
 go
 
 -- previous level aborted, this should be the same as before
@@ -67,10 +67,10 @@ begin tran;
 go
 select @@trancount;
 go
-insert into t2 execute sp_commit_no_begin;
+insert into h7bc307_t2 execute h7bc307_sp_commit_no_begin;
 go
-select count(*) from t1;
-select count(*) from t2;
+select count(*) from h7bc307_t1;
+select count(*) from h7bc307_t2;
 go
 
 -- normal EXEC with COMMIT is allowed with one level - should succeed with
@@ -79,10 +79,10 @@ begin tran;
 go
 select @@trancount;
 go
-execute sp_commit_no_begin;
+execute h7bc307_sp_commit_no_begin;
 go
-select count(*) from t1;
-select count(*) from t2;
+select count(*) from h7bc307_t1;
+select count(*) from h7bc307_t2;
 go
 
 -- two levels - should succeed with unbalanced level warning from 2 to 1, and
@@ -95,10 +95,10 @@ begin tran;
 go
 select @@trancount;
 go
-insert into t2 execute sp_commit_no_begin;
+insert into h7bc307_t2 execute h7bc307_sp_commit_no_begin;
 go
-select count(*) from t1;
-select count(*) from t2;
+select count(*) from h7bc307_t1;
+select count(*) from h7bc307_t2;
 go
 select @@trancount;
 go
@@ -111,7 +111,7 @@ begin tran;
 go
 select @@trancount;
 go
-insert into t2 exec sp_rollback_no_begin;
+insert into h7bc307_t2 exec h7bc307_sp_rollback_no_begin;
 go
 select @@trancount;
 go
@@ -120,21 +120,21 @@ begin tran;
 go
 select @@trancount;
 go
-insert into t2 exec sp_rollback_with_begin;
+insert into h7bc307_t2 exec h7bc307_sp_rollback_with_begin;
 go
 select @@trancount;
 go
 
 -- cleanup
-drop table t1;
+drop table h7bc307_t1;
 go
-drop table t2;
+drop table h7bc307_t2;
 go
 drop procedure sp_trancount;
 go
-drop procedure sp_commit_no_begin;
+drop procedure h7bc307_sp_commit_no_begin;
 go
-drop procedure sp_rollback_no_begin;
+drop procedure h7bc307_sp_rollback_no_begin;
 go
-drop procedure sp_rollback_with_begin;
+drop procedure h7bc307_sp_rollback_with_begin;
 go

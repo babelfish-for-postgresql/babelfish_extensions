@@ -2,27 +2,27 @@ USE master
 go
 
 -- create user defined type
-create type dbo.inttype from int;
+create type dbo.h6deba1_inttype from int;
 GO
 
 -- create stored procedure with arg & default referencing UDT
-create proc p4 @v dbo.inttype = cast (1 as dbo.inttype) as SELECT @v;
+create proc h6deba1_p4 @v dbo.h6deba1_inttype = cast (1 as dbo.h6deba1_inttype) as SELECT @v;
 GO
 
 -- execute default value
-EXEC p4
+EXEC h6deba1_p4
 GO
 
 -- execute non-default value
-EXEC p4 10
+EXEC h6deba1_p4 10
 GO
 
 -- test select case
-select cast (1 as dbo.inttype);
+select cast (1 as dbo.h6deba1_inttype);
 GO
 
-DROP PROCEDURE p4
+DROP PROCEDURE h6deba1_p4
 GO
 
-DROP TYPE dbo.inttype;
+DROP TYPE dbo.h6deba1_inttype;
 GO

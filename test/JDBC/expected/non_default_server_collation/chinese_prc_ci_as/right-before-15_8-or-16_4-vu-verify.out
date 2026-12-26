@@ -169,7 +169,7 @@ abc?defghi??
 
 
 -- with table column of type varchar with collation chinese_prc_ci_as
-SELECT RIGHT(a, 4) FROM babel_4489_right_chinese_prc_ci_as
+SELECT RIGHT(a, 4) FROM hca7ea4_babel_4489_right_chinese_prc_ci_as
 GO
 ~~START~~
 varchar
@@ -177,7 +177,7 @@ varchar
 ~~END~~
 
 
-SELECT RIGHT(a, 4) COLLATE CHINESE_PRC_CI_AS FROM babel_4489_right_chinese_prc_ci_as
+SELECT RIGHT(a, 4) COLLATE CHINESE_PRC_CI_AS FROM hca7ea4_babel_4489_right_chinese_prc_ci_as
 GO
 ~~START~~
 varchar
@@ -186,7 +186,7 @@ varchar
 
 
 -- with table column of type varchar with collation chinese_prc_cs_as
-SELECT RIGHT(a, 4) FROM babel_4489_right_chinese_prc_cs_as
+SELECT RIGHT(a, 4) FROM hca7ea4_babel_4489_right_chinese_prc_cs_as
 GO
 ~~START~~
 varchar
@@ -194,7 +194,7 @@ varchar
 ~~END~~
 
 
-SELECT RIGHT(a, 4) COLLATE CHINESE_PRC_CS_AS FROM babel_4489_right_chinese_prc_cs_as
+SELECT RIGHT(a, 4) COLLATE CHINESE_PRC_CS_AS FROM hca7ea4_babel_4489_right_chinese_prc_cs_as
 GO
 ~~START~~
 varchar
@@ -203,7 +203,7 @@ varchar
 
 
 -- with table column of type varchar with collation chinese_prc_ci_ai
-SELECT RIGHT(a, 4) FROM babel_4489_right_chinese_prc_ci_ai
+SELECT RIGHT(a, 4) FROM hca7ea4_babel_4489_right_chinese_prc_ci_ai
 GO
 ~~START~~
 varchar
@@ -211,7 +211,7 @@ varchar
 ~~END~~
 
 
-SELECT RIGHT(a, 4) COLLATE CHINESE_PRC_CI_AI FROM babel_4489_right_chinese_prc_ci_ai
+SELECT RIGHT(a, 4) COLLATE CHINESE_PRC_CI_AI FROM hca7ea4_babel_4489_right_chinese_prc_ci_ai
 GO
 ~~START~~
 varchar
@@ -220,7 +220,7 @@ varchar
 
 
 -- with table column of type varchar with collation arabic_prc_ci_as
-SELECT RIGHT(a, 4) FROM babel_4489_right_arabic_ci_as
+SELECT RIGHT(a, 4) FROM hca7ea4_babel_4489_right_arabic_ci_as
 GO
 ~~START~~
 varchar
@@ -228,7 +228,7 @@ varchar
 ~~END~~
 
 
-SELECT RIGHT(a, 4) COLLATE ARABIC_CI_AS FROM babel_4489_right_arabic_ci_as
+SELECT RIGHT(a, 4) COLLATE ARABIC_CI_AS FROM hca7ea4_babel_4489_right_arabic_ci_as
 GO
 ~~START~~
 varchar
@@ -237,7 +237,7 @@ varchar
 
 
 -- with table column of type varchar with collation arabic_prc_cs_as
-SELECT RIGHT(a, 4) FROM babel_4489_right_arabic_cs_as
+SELECT RIGHT(a, 4) FROM hca7ea4_babel_4489_right_arabic_cs_as
 GO
 ~~START~~
 varchar
@@ -245,7 +245,7 @@ varchar
 ~~END~~
 
 
-SELECT RIGHT(a, 4) COLLATE ARABIC_CS_AS FROM babel_4489_right_arabic_cs_as
+SELECT RIGHT(a, 4) COLLATE ARABIC_CS_AS FROM hca7ea4_babel_4489_right_arabic_cs_as
 GO
 ~~START~~
 varchar
@@ -254,7 +254,7 @@ varchar
 
 
 -- with table column of type varchar with collation arabic_prc_ci_ai
-SELECT RIGHT(a, 4) FROM babel_4489_right_arabic_ci_ai
+SELECT RIGHT(a, 4) FROM hca7ea4_babel_4489_right_arabic_ci_ai
 GO
 ~~START~~
 varchar
@@ -262,7 +262,7 @@ varchar
 ~~END~~
 
 
-SELECT RIGHT(a, 4) COLLATE ARABIC_CI_AI FROM babel_4489_right_arabic_ci_ai
+SELECT RIGHT(a, 4) COLLATE ARABIC_CI_AI FROM hca7ea4_babel_4489_right_arabic_ci_ai
 GO
 ~~START~~
 varchar
@@ -299,7 +299,7 @@ nvarchar
 
 
 -- with table column of type nchar
-SELECT '|' + RIGHT(a, 13) + '|' FROM babel_4489_right_t1 
+SELECT '|' + RIGHT(a, 13) + '|' FROM hca7ea4_babel_4489_right_t1 
 GO
 ~~START~~
 nvarchar
@@ -357,7 +357,7 @@ efgh
 
 
 -- dependent objects
-SELECT * FROM babel_4489_right_dep_view
+SELECT * FROM hca7ea4_babel_4489_right_dep_view
 GO
 ~~START~~
 text
@@ -365,7 +365,7 @@ ghi??
 ~~END~~
 
 
-EXEC babel_4489_right_dep_proc
+EXEC hca7ea4_babel_4489_right_dep_proc
 GO
 ~~START~~
 nvarchar
@@ -373,7 +373,7 @@ ghi🙂🙂
 ~~END~~
 
 
-SELECT * FROM babel_4489_right_dep_func()
+SELECT * FROM hca7ea4_babel_4489_right_dep_func()
 GO
 ~~START~~
 nvarchar
@@ -381,7 +381,7 @@ ghi🙂🙂
 ~~END~~
 
 
-SELECT * FROM babel_4489_right_itvf_func()
+SELECT * FROM hca7ea4_babel_4489_right_itvf_func()
 GO
 ~~START~~
 text
@@ -389,7 +389,7 @@ ghi??
 ~~END~~
 
 
-SELECT * FROM babel_4489_right_dep_view_1
+SELECT * FROM hca7ea4_babel_4489_right_dep_view_1
 GO
 ~~START~~
 text
@@ -398,7 +398,7 @@ text
 ~~END~~
 
 
-SELECT * FROM babel_4489_right_dep_view_2
+SELECT * FROM hca7ea4_babel_4489_right_dep_view_2
 GO
 ~~START~~
 text
@@ -406,7 +406,7 @@ ghi??
 ~~END~~
 
 
-SELECT * FROM babel_4489_right_dep_view_3
+SELECT * FROM hca7ea4_babel_4489_right_dep_view_3
 GO
 ~~START~~
 text
@@ -414,7 +414,7 @@ text
 ~~END~~
 
 
-SELECT * FROM babel_4489_right_dep_view_4
+SELECT * FROM hca7ea4_babel_4489_right_dep_view_4
 GO
 ~~START~~
 text
@@ -422,7 +422,7 @@ i
 ~~END~~
 
 
-SELECT * FROM babel_4489_right_dep_view_5
+SELECT * FROM hca7ea4_babel_4489_right_dep_view_5
 GO
 ~~START~~
 text
@@ -430,7 +430,7 @@ text
 ~~END~~
 
 
-SELECT * FROM babel_4489_right_dep_view_6
+SELECT * FROM hca7ea4_babel_4489_right_dep_view_6
 GO
 ~~START~~
 text
@@ -438,7 +438,7 @@ ghi??
 ~~END~~
 
 
-SELECT * FROM babel_4489_right_dep_view_7
+SELECT * FROM hca7ea4_babel_4489_right_dep_view_7
 GO
 ~~START~~
 text
@@ -448,7 +448,7 @@ ghi??
 
 -- input type UDT
 -- -- in table babel_4489_right_UDT, col 'a' has basetype image and col 'b' has basetype varchar
-SELECT RIGHT(a, 3) FROM babel_4489_right_UDT
+SELECT RIGHT(a, 3) FROM hca7ea4_babel_4489_right_UDT
 GO
 ~~START~~
 varchar
@@ -456,7 +456,7 @@ def
 ~~END~~
 
 
-SELECT RIGHT(b, 3) FROM babel_4489_right_UDT
+SELECT RIGHT(b, 3) FROM hca7ea4_babel_4489_right_UDT
 GO
 ~~START~~
 varchar
@@ -628,7 +628,7 @@ varchar
 ~~END~~
 
 
-SELECT RIGHT(a, 5) from babel_4489_right_image;
+SELECT RIGHT(a, 5) from hca7ea4_babel_4489_right_image;
 GO
 ~~START~~
 varchar
@@ -637,7 +637,7 @@ varchar
 
 
 -- input datatype text
-SELECT RIGHT(a, 5) FROM babel_4489_right_text
+SELECT RIGHT(a, 5) FROM hca7ea4_babel_4489_right_text
 GO
 ~~START~~
 varchar
@@ -646,7 +646,7 @@ ghi??
 
 
 -- input datatype ntext
-SELECT RIGHT(b, 5) FROM babel_4489_right_text
+SELECT RIGHT(b, 5) FROM hca7ea4_babel_4489_right_text
 GO
 ~~START~~
 nvarchar

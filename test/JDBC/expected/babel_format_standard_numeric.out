@@ -1,21 +1,21 @@
 
 -- TINYINT format testing
-CREATE TABLE tinyint_testing(ti TINYINT);
+CREATE TABLE h9fea47_tinyint_testing(ti TINYINT);
 GO
-INSERT INTO tinyint_testing VALUES(0);
-GO
-~~ROW COUNT: 1~~
-
-INSERT INTO tinyint_testing VALUES(31);
+INSERT INTO h9fea47_tinyint_testing VALUES(0);
 GO
 ~~ROW COUNT: 1~~
 
-INSERT INTO tinyint_testing VALUES(255);
+INSERT INTO h9fea47_tinyint_testing VALUES(31);
+GO
+~~ROW COUNT: 1~~
+
+INSERT INTO h9fea47_tinyint_testing VALUES(255);
 GO
 ~~ROW COUNT: 1~~
 
 
-SELECT FORMAT(ti, 'C', 'en-us') from tinyint_testing;
+SELECT FORMAT(ti, 'C', 'en-us') from h9fea47_tinyint_testing;
 GO
 ~~START~~
 nvarchar
@@ -24,7 +24,7 @@ $31.00
 $255.00
 ~~END~~
 
-SELECT FORMAT(ti, 'C0', 'en-us') from tinyint_testing;
+SELECT FORMAT(ti, 'C0', 'en-us') from h9fea47_tinyint_testing;
 GO
 ~~START~~
 nvarchar
@@ -34,7 +34,7 @@ $255
 ~~END~~
 
 
-SELECT FORMAT(ti, 'E', 'en-us') from tinyint_testing;
+SELECT FORMAT(ti, 'E', 'en-us') from h9fea47_tinyint_testing;
 GO
 ~~START~~
 nvarchar
@@ -43,7 +43,7 @@ nvarchar
  2.550000E+002
 ~~END~~
 
-SELECT FORMAT(ti, 'E0', 'en-us') from tinyint_testing;
+SELECT FORMAT(ti, 'E0', 'en-us') from h9fea47_tinyint_testing;
 GO
 ~~START~~
 nvarchar
@@ -53,7 +53,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(ti, 'F', 'en-us') from tinyint_testing;
+SELECT FORMAT(ti, 'F', 'en-us') from h9fea47_tinyint_testing;
 GO
 ~~START~~
 nvarchar
@@ -62,7 +62,7 @@ nvarchar
 255.00
 ~~END~~
 
-SELECT FORMAT(ti, 'F0', 'en-us') from tinyint_testing;
+SELECT FORMAT(ti, 'F0', 'en-us') from h9fea47_tinyint_testing;
 GO
 ~~START~~
 nvarchar
@@ -72,7 +72,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(ti, 'G', 'en-us') from tinyint_testing;
+SELECT FORMAT(ti, 'G', 'en-us') from h9fea47_tinyint_testing;
 GO
 ~~START~~
 nvarchar
@@ -81,7 +81,7 @@ nvarchar
 255
 ~~END~~
 
-SELECT FORMAT(ti, 'G0', 'en-us') from tinyint_testing;
+SELECT FORMAT(ti, 'G0', 'en-us') from h9fea47_tinyint_testing;
 GO
 ~~START~~
 nvarchar
@@ -91,7 +91,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(ti, 'N', 'en-us') from tinyint_testing;
+SELECT FORMAT(ti, 'N', 'en-us') from h9fea47_tinyint_testing;
 GO
 ~~START~~
 nvarchar
@@ -100,7 +100,7 @@ nvarchar
 255.00
 ~~END~~
 
-SELECT FORMAT(ti, 'N0', 'en-us') from tinyint_testing;
+SELECT FORMAT(ti, 'N0', 'en-us') from h9fea47_tinyint_testing;
 GO
 ~~START~~
 nvarchar
@@ -110,7 +110,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(ti, 'P', 'en-us') from tinyint_testing;
+SELECT FORMAT(ti, 'P', 'en-us') from h9fea47_tinyint_testing;
 GO
 ~~START~~
 nvarchar
@@ -119,7 +119,7 @@ nvarchar
 25,500.00 %
 ~~END~~
 
-SELECT FORMAT(ti, 'P0', 'en-us') from tinyint_testing;
+SELECT FORMAT(ti, 'P0', 'en-us') from h9fea47_tinyint_testing;
 GO
 ~~START~~
 nvarchar
@@ -129,7 +129,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(ti, 'X', 'en-us') from tinyint_testing;
+SELECT FORMAT(ti, 'X', 'en-us') from h9fea47_tinyint_testing;
 GO
 ~~START~~
 nvarchar
@@ -138,7 +138,7 @@ nvarchar
 FF
 ~~END~~
 
-SELECT FORMAT(ti, 'X0', 'en-us') from tinyint_testing;
+SELECT FORMAT(ti, 'X0', 'en-us') from h9fea47_tinyint_testing;
 GO
 ~~START~~
 nvarchar
@@ -148,7 +148,7 @@ FF
 ~~END~~
 
 
-SELECT FORMAT(ti, 'R', 'en-us') from tinyint_testing;
+SELECT FORMAT(ti, 'R', 'en-us') from h9fea47_tinyint_testing;
 GO
 ~~START~~
 nvarchar
@@ -161,26 +161,26 @@ nvarchar
 
 
 -- SMALLINT format testing
-CREATE TABLE smallint_testing(si SMALLINT);
+CREATE TABLE h9fea47_smallint_testing(si SMALLINT);
 GO
-INSERT INTO smallint_testing VALUES(-2456);
-GO
-~~ROW COUNT: 1~~
-
-INSERT INTO smallint_testing VALUES(-62);
+INSERT INTO h9fea47_smallint_testing VALUES(-2456);
 GO
 ~~ROW COUNT: 1~~
 
-INSERT INTO smallint_testing VALUES(282);
+INSERT INTO h9fea47_smallint_testing VALUES(-62);
 GO
 ~~ROW COUNT: 1~~
 
-INSERT INTO smallint_testing VALUES(2456);
+INSERT INTO h9fea47_smallint_testing VALUES(282);
+GO
+~~ROW COUNT: 1~~
+
+INSERT INTO h9fea47_smallint_testing VALUES(2456);
 GO
 ~~ROW COUNT: 1~~
 
 
-SELECT FORMAT(si, 'C', 'aa-DJ') from smallint_testing;
+SELECT FORMAT(si, 'C', 'aa-DJ') from h9fea47_smallint_testing;
 GO
 ~~START~~
 nvarchar
@@ -188,7 +188,7 @@ nvarchar
 
 ~~ERROR (Message: The culture parameter "aa-DJ" provided in the function call is not supported.)~~
 
-SELECT FORMAT(si, 'C6', 'en-us') from smallint_testing;
+SELECT FORMAT(si, 'C6', 'en-us') from h9fea47_smallint_testing;
 GO
 ~~START~~
 nvarchar
@@ -199,7 +199,7 @@ $2,456.000000
 ~~END~~
 
 
-SELECT FORMAT(si, 'E', 'en-us') from smallint_testing;
+SELECT FORMAT(si, 'E', 'en-us') from h9fea47_smallint_testing;
 GO
 ~~START~~
 nvarchar
@@ -209,7 +209,7 @@ nvarchar
  2.456000E+003
 ~~END~~
 
-SELECT FORMAT(si, 'E6', 'en-us') from smallint_testing;
+SELECT FORMAT(si, 'E6', 'en-us') from h9fea47_smallint_testing;
 GO
 ~~START~~
 nvarchar
@@ -220,7 +220,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(si, 'F', 'en-us') from smallint_testing;
+SELECT FORMAT(si, 'F', 'en-us') from h9fea47_smallint_testing;
 GO
 ~~START~~
 nvarchar
@@ -230,7 +230,7 @@ nvarchar
 2456.00
 ~~END~~
 
-SELECT FORMAT(si, 'F6', 'en-us') from smallint_testing;
+SELECT FORMAT(si, 'F6', 'en-us') from h9fea47_smallint_testing;
 GO
 ~~START~~
 nvarchar
@@ -241,7 +241,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(si, 'G', 'en-us') from smallint_testing;
+SELECT FORMAT(si, 'G', 'en-us') from h9fea47_smallint_testing;
 GO
 ~~START~~
 nvarchar
@@ -251,7 +251,7 @@ nvarchar
 2456
 ~~END~~
 
-SELECT FORMAT(si, 'G6', 'en-us') from smallint_testing;
+SELECT FORMAT(si, 'G6', 'en-us') from h9fea47_smallint_testing;
 GO
 ~~START~~
 nvarchar
@@ -262,7 +262,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(si, 'N', 'en-us') from smallint_testing;
+SELECT FORMAT(si, 'N', 'en-us') from h9fea47_smallint_testing;
 GO
 ~~START~~
 nvarchar
@@ -272,7 +272,7 @@ nvarchar
 2,456.00
 ~~END~~
 
-SELECT FORMAT(si, 'N6', 'en-us') from smallint_testing;
+SELECT FORMAT(si, 'N6', 'en-us') from h9fea47_smallint_testing;
 GO
 ~~START~~
 nvarchar
@@ -283,7 +283,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(si, 'P', 'en-us') from smallint_testing;
+SELECT FORMAT(si, 'P', 'en-us') from h9fea47_smallint_testing;
 GO
 ~~START~~
 nvarchar
@@ -293,7 +293,7 @@ nvarchar
 245,600.00 %
 ~~END~~
 
-SELECT FORMAT(si, 'P6', 'en-us') from smallint_testing;
+SELECT FORMAT(si, 'P6', 'en-us') from h9fea47_smallint_testing;
 GO
 ~~START~~
 nvarchar
@@ -304,7 +304,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(si, 'R', 'en-us') from smallint_testing;
+SELECT FORMAT(si, 'R', 'en-us') from h9fea47_smallint_testing;
 GO
 ~~START~~
 nvarchar
@@ -318,26 +318,26 @@ nvarchar
 
 
 -- INT format testing
-CREATE TABLE int_testing(it INT);
+CREATE TABLE h9fea47_int_testing(it INT);
 GO
-INSERT INTO int_testing VALUES(-2147483);
-GO
-~~ROW COUNT: 1~~
-
-INSERT INTO int_testing VALUES(-586);
+INSERT INTO h9fea47_int_testing VALUES(-2147483);
 GO
 ~~ROW COUNT: 1~~
 
-INSERT INTO int_testing VALUES(7869);
+INSERT INTO h9fea47_int_testing VALUES(-586);
 GO
 ~~ROW COUNT: 1~~
 
-INSERT INTO int_testing VALUES(2147483);
+INSERT INTO h9fea47_int_testing VALUES(7869);
+GO
+~~ROW COUNT: 1~~
+
+INSERT INTO h9fea47_int_testing VALUES(2147483);
 GO
 ~~ROW COUNT: 1~~
 
 
-SELECT FORMAT(it, 'C', 'en-us') from int_testing;
+SELECT FORMAT(it, 'C', 'en-us') from h9fea47_int_testing;
 GO
 ~~START~~
 nvarchar
@@ -347,7 +347,7 @@ $7,869.00
 $2,147,483.00
 ~~END~~
 
-SELECT FORMAT(it, 'C6', 'en-us') from int_testing;
+SELECT FORMAT(it, 'C6', 'en-us') from h9fea47_int_testing;
 GO
 ~~START~~
 nvarchar
@@ -358,7 +358,7 @@ $2,147,483.000000
 ~~END~~
 
 
-SELECT FORMAT(it, 'D', 'en-us') from int_testing;
+SELECT FORMAT(it, 'D', 'en-us') from h9fea47_int_testing;
 GO
 ~~START~~
 nvarchar
@@ -368,7 +368,7 @@ nvarchar
 2147483
 ~~END~~
 
-SELECT FORMAT(it, 'D6', 'en-us') from int_testing;
+SELECT FORMAT(it, 'D6', 'en-us') from h9fea47_int_testing;
 GO
 ~~START~~
 nvarchar
@@ -379,7 +379,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(it, 'E', 'en-us') from int_testing;
+SELECT FORMAT(it, 'E', 'en-us') from h9fea47_int_testing;
 GO
 ~~START~~
 nvarchar
@@ -389,7 +389,7 @@ nvarchar
  2.147483E+006
 ~~END~~
 
-SELECT FORMAT(it, 'E6', 'en-us') from int_testing;
+SELECT FORMAT(it, 'E6', 'en-us') from h9fea47_int_testing;
 GO
 ~~START~~
 nvarchar
@@ -400,7 +400,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(it, 'F', 'en-us') from int_testing;
+SELECT FORMAT(it, 'F', 'en-us') from h9fea47_int_testing;
 GO
 ~~START~~
 nvarchar
@@ -410,7 +410,7 @@ nvarchar
 2147483.00
 ~~END~~
 
-SELECT FORMAT(it, 'F6', 'en-us') from int_testing;
+SELECT FORMAT(it, 'F6', 'en-us') from h9fea47_int_testing;
 GO
 ~~START~~
 nvarchar
@@ -421,7 +421,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(it, 'G', 'en-us') from int_testing;
+SELECT FORMAT(it, 'G', 'en-us') from h9fea47_int_testing;
 GO
 ~~START~~
 nvarchar
@@ -431,7 +431,7 @@ nvarchar
 2147483
 ~~END~~
 
-SELECT FORMAT(it, 'G6', 'en-us') from int_testing;
+SELECT FORMAT(it, 'G6', 'en-us') from h9fea47_int_testing;
 GO
 ~~START~~
 nvarchar
@@ -442,7 +442,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(it, 'N', 'en-us') from int_testing;
+SELECT FORMAT(it, 'N', 'en-us') from h9fea47_int_testing;
 GO
 ~~START~~
 nvarchar
@@ -452,7 +452,7 @@ nvarchar
 2,147,483.00
 ~~END~~
 
-SELECT FORMAT(it, 'N6', 'en-us') from int_testing;
+SELECT FORMAT(it, 'N6', 'en-us') from h9fea47_int_testing;
 GO
 ~~START~~
 nvarchar
@@ -463,7 +463,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(it, 'P', 'en-us') from int_testing;
+SELECT FORMAT(it, 'P', 'en-us') from h9fea47_int_testing;
 GO
 ~~START~~
 nvarchar
@@ -473,7 +473,7 @@ nvarchar
 214,748,300.00 %
 ~~END~~
 
-SELECT FORMAT(it, 'P6', 'en-us') from int_testing;
+SELECT FORMAT(it, 'P6', 'en-us') from h9fea47_int_testing;
 GO
 ~~START~~
 nvarchar
@@ -483,7 +483,7 @@ nvarchar
 214,748,300.000000 %
 ~~END~~
 
-SELECT FORMAT(it, 'X', 'en-us') from int_testing;
+SELECT FORMAT(it, 'X', 'en-us') from h9fea47_int_testing;
 GO
 ~~START~~
 nvarchar
@@ -493,7 +493,7 @@ FFFFFDB6
 20C49B
 ~~END~~
 
-SELECT FORMAT(it, 'X6', 'en-us') from int_testing;
+SELECT FORMAT(it, 'X6', 'en-us') from h9fea47_int_testing;
 GO
 ~~START~~
 nvarchar
@@ -504,7 +504,7 @@ FFFFFDB6
 ~~END~~
 
 
-SELECT FORMAT(it, 'R', 'en-us') from int_testing;
+SELECT FORMAT(it, 'R', 'en-us') from h9fea47_int_testing;
 GO
 ~~START~~
 nvarchar
@@ -518,26 +518,26 @@ nvarchar
 
 
 -- BIGINT format testing
-CREATE TABLE bigint_testing(bi BIGINT);
+CREATE TABLE h9fea47_bigint_testing(bi BIGINT);
 GO
-INSERT INTO bigint_testing VALUES(-9223372036854);
-GO
-~~ROW COUNT: 1~~
-
-INSERT INTO bigint_testing VALUES(-352);
+INSERT INTO h9fea47_bigint_testing VALUES(-9223372036854);
 GO
 ~~ROW COUNT: 1~~
 
-INSERT INTO bigint_testing VALUES(2822);
+INSERT INTO h9fea47_bigint_testing VALUES(-352);
 GO
 ~~ROW COUNT: 1~~
 
-INSERT INTO bigint_testing VALUES(9223372036854);
+INSERT INTO h9fea47_bigint_testing VALUES(2822);
+GO
+~~ROW COUNT: 1~~
+
+INSERT INTO h9fea47_bigint_testing VALUES(9223372036854);
 GO
 ~~ROW COUNT: 1~~
 
 
-SELECT FORMAT(bi, 'C', 'en-us') from bigint_testing;
+SELECT FORMAT(bi, 'C', 'en-us') from h9fea47_bigint_testing;
 GO
 ~~START~~
 nvarchar
@@ -547,7 +547,7 @@ $2,822.00
 $9,223,372,036,854.00
 ~~END~~
 
-SELECT FORMAT(bi, 'C6', 'en-us') from bigint_testing;
+SELECT FORMAT(bi, 'C6', 'en-us') from h9fea47_bigint_testing;
 GO
 ~~START~~
 nvarchar
@@ -558,7 +558,7 @@ $9,223,372,036,854.000000
 ~~END~~
 
 
-SELECT FORMAT(bi, 'E', 'en-us') from bigint_testing;
+SELECT FORMAT(bi, 'E', 'en-us') from h9fea47_bigint_testing;
 GO
 ~~START~~
 nvarchar
@@ -568,7 +568,7 @@ nvarchar
  9.223372E+012
 ~~END~~
 
-SELECT FORMAT(bi, 'E6', 'en-us') from bigint_testing;
+SELECT FORMAT(bi, 'E6', 'en-us') from h9fea47_bigint_testing;
 GO
 ~~START~~
 nvarchar
@@ -579,7 +579,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(bi, 'F', 'en-us') from bigint_testing;
+SELECT FORMAT(bi, 'F', 'en-us') from h9fea47_bigint_testing;
 GO
 ~~START~~
 nvarchar
@@ -589,7 +589,7 @@ nvarchar
 9223372036854.00
 ~~END~~
 
-SELECT FORMAT(bi, 'F6', 'en-us') from bigint_testing;
+SELECT FORMAT(bi, 'F6', 'en-us') from h9fea47_bigint_testing;
 GO
 ~~START~~
 nvarchar
@@ -600,7 +600,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(bi, 'G6', 'en-us') from bigint_testing;
+SELECT FORMAT(bi, 'G6', 'en-us') from h9fea47_bigint_testing;
 GO
 ~~START~~
 nvarchar
@@ -611,7 +611,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(bi, 'N', 'en-us') from bigint_testing;
+SELECT FORMAT(bi, 'N', 'en-us') from h9fea47_bigint_testing;
 GO
 ~~START~~
 nvarchar
@@ -621,7 +621,7 @@ nvarchar
 9,223,372,036,854.00
 ~~END~~
 
-SELECT FORMAT(bi, 'N6', 'en-us') from bigint_testing;
+SELECT FORMAT(bi, 'N6', 'en-us') from h9fea47_bigint_testing;
 GO
 ~~START~~
 nvarchar
@@ -632,7 +632,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(bi, 'P', 'en-us') from bigint_testing;
+SELECT FORMAT(bi, 'P', 'en-us') from h9fea47_bigint_testing;
 GO
 ~~START~~
 nvarchar
@@ -642,7 +642,7 @@ nvarchar
 922,337,203,685,400.00 %
 ~~END~~
 
-SELECT FORMAT(bi, 'P6', 'en-us') from bigint_testing;
+SELECT FORMAT(bi, 'P6', 'en-us') from h9fea47_bigint_testing;
 GO
 ~~START~~
 nvarchar
@@ -653,7 +653,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(bi, 'X', 'en-us') from bigint_testing;
+SELECT FORMAT(bi, 'X', 'en-us') from h9fea47_bigint_testing;
 GO
 ~~START~~
 nvarchar
@@ -663,7 +663,7 @@ B06
 8637BD05AF6
 ~~END~~
 
-SELECT FORMAT(bi, 'X6', 'en-us') from bigint_testing;
+SELECT FORMAT(bi, 'X6', 'en-us') from h9fea47_bigint_testing;
 GO
 ~~START~~
 nvarchar
@@ -674,7 +674,7 @@ FFFFFFFFFFFFFEA0
 ~~END~~
 
 
-SELECT FORMAT(bi, 'R', 'en-us') from bigint_testing;
+SELECT FORMAT(bi, 'R', 'en-us') from h9fea47_bigint_testing;
 GO
 ~~START~~
 nvarchar
@@ -688,26 +688,26 @@ nvarchar
 
 
 -- DECIMAL format testing
-CREATE TABLE decimal_testing(dt DECIMAL(15, 5));
+CREATE TABLE h9fea47_decimal_testing(dt DECIMAL(15, 5));
 GO
-INSERT INTO decimal_testing VALUES(-8999999999.09909);
-GO
-~~ROW COUNT: 1~~
-
-INSERT INTO decimal_testing VALUES(-352);
+INSERT INTO h9fea47_decimal_testing VALUES(-8999999999.09909);
 GO
 ~~ROW COUNT: 1~~
 
-INSERT INTO decimal_testing VALUES(5478);
+INSERT INTO h9fea47_decimal_testing VALUES(-352);
 GO
 ~~ROW COUNT: 1~~
 
-INSERT INTO decimal_testing VALUES(8999999999.99999);
+INSERT INTO h9fea47_decimal_testing VALUES(5478);
+GO
+~~ROW COUNT: 1~~
+
+INSERT INTO h9fea47_decimal_testing VALUES(8999999999.99999);
 GO
 ~~ROW COUNT: 1~~
 
 
-SELECT FORMAT(dt, 'C', 'en-us') from decimal_testing;
+SELECT FORMAT(dt, 'C', 'en-us') from h9fea47_decimal_testing;
 GO
 ~~START~~
 nvarchar
@@ -717,7 +717,7 @@ $5,478.00
 $9,000,000,000.00
 ~~END~~
 
-SELECT FORMAT(dt, 'C6', 'en-us') from decimal_testing;
+SELECT FORMAT(dt, 'C6', 'en-us') from h9fea47_decimal_testing;
 GO
 ~~START~~
 nvarchar
@@ -728,7 +728,7 @@ $8,999,999,999.999990
 ~~END~~
 
 
-SELECT FORMAT(dt, 'E', 'en-us') from decimal_testing;
+SELECT FORMAT(dt, 'E', 'en-us') from h9fea47_decimal_testing;
 GO
 ~~START~~
 nvarchar
@@ -738,7 +738,7 @@ nvarchar
  9.000000E+009
 ~~END~~
 
-SELECT FORMAT(dt, 'E6', 'en-us') from decimal_testing;
+SELECT FORMAT(dt, 'E6', 'en-us') from h9fea47_decimal_testing;
 GO
 ~~START~~
 nvarchar
@@ -749,7 +749,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(dt, 'F', 'en-us') from decimal_testing;
+SELECT FORMAT(dt, 'F', 'en-us') from h9fea47_decimal_testing;
 GO
 ~~START~~
 nvarchar
@@ -759,7 +759,7 @@ nvarchar
 9000000000.00
 ~~END~~
 
-SELECT FORMAT(dt, 'F6', 'en-us') from decimal_testing;
+SELECT FORMAT(dt, 'F6', 'en-us') from h9fea47_decimal_testing;
 GO
 ~~START~~
 nvarchar
@@ -770,7 +770,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(dt, 'G6', 'en-us') from decimal_testing;
+SELECT FORMAT(dt, 'G6', 'en-us') from h9fea47_decimal_testing;
 GO
 ~~START~~
 nvarchar
@@ -781,7 +781,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(dt, 'N', 'en-us') from decimal_testing;
+SELECT FORMAT(dt, 'N', 'en-us') from h9fea47_decimal_testing;
 GO
 ~~START~~
 nvarchar
@@ -791,7 +791,7 @@ nvarchar
 9,000,000,000.00
 ~~END~~
 
-SELECT FORMAT(dt, 'N6', 'en-us') from decimal_testing;
+SELECT FORMAT(dt, 'N6', 'en-us') from h9fea47_decimal_testing;
 GO
 ~~START~~
 nvarchar
@@ -802,7 +802,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(dt, 'P', 'en-us') from decimal_testing;
+SELECT FORMAT(dt, 'P', 'en-us') from h9fea47_decimal_testing;
 GO
 ~~START~~
 nvarchar
@@ -812,7 +812,7 @@ nvarchar
 900,000,000,000.00 %
 ~~END~~
 
-SELECT FORMAT(dt, 'P6', 'en-us') from decimal_testing;
+SELECT FORMAT(dt, 'P6', 'en-us') from h9fea47_decimal_testing;
 GO
 ~~START~~
 nvarchar
@@ -823,7 +823,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(dt, 'X', 'en-us') from decimal_testing;
+SELECT FORMAT(dt, 'X', 'en-us') from h9fea47_decimal_testing;
 GO
 ~~START~~
 nvarchar
@@ -833,28 +833,7 @@ nvarchar
 <NULL>
 ~~END~~
 
-SELECT FORMAT(dt, 'X6', 'en-us') from decimal_testing;
-GO
-~~START~~
-nvarchar
-<NULL>
-<NULL>
-<NULL>
-<NULL>
-~~END~~
-
-
-SELECT FORMAT(dt, 'D', 'en-us') from decimal_testing;
-GO
-~~START~~
-nvarchar
-<NULL>
-<NULL>
-<NULL>
-<NULL>
-~~END~~
-
-SELECT FORMAT(dt, 'D6', 'en-us') from decimal_testing;
+SELECT FORMAT(dt, 'X6', 'en-us') from h9fea47_decimal_testing;
 GO
 ~~START~~
 nvarchar
@@ -865,7 +844,28 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(dt, 'R', 'en-us') from decimal_testing;
+SELECT FORMAT(dt, 'D', 'en-us') from h9fea47_decimal_testing;
+GO
+~~START~~
+nvarchar
+<NULL>
+<NULL>
+<NULL>
+<NULL>
+~~END~~
+
+SELECT FORMAT(dt, 'D6', 'en-us') from h9fea47_decimal_testing;
+GO
+~~START~~
+nvarchar
+<NULL>
+<NULL>
+<NULL>
+<NULL>
+~~END~~
+
+
+SELECT FORMAT(dt, 'R', 'en-us') from h9fea47_decimal_testing;
 GO
 ~~START~~
 nvarchar
@@ -879,26 +879,26 @@ nvarchar
 
 
 -- NUMERIC format testing
-CREATE TABLE numeric_testing(nt NUMERIC(15, 4));
+CREATE TABLE h9fea47_numeric_testing(nt NUMERIC(15, 4));
 GO
-INSERT INTO numeric_testing VALUES(-8999999999.0990);
-GO
-~~ROW COUNT: 1~~
-
-INSERT INTO numeric_testing VALUES(-352);
+INSERT INTO h9fea47_numeric_testing VALUES(-8999999999.0990);
 GO
 ~~ROW COUNT: 1~~
 
-INSERT INTO numeric_testing VALUES(5478);
+INSERT INTO h9fea47_numeric_testing VALUES(-352);
 GO
 ~~ROW COUNT: 1~~
 
-INSERT INTO numeric_testing VALUES(8999999999.9999);
+INSERT INTO h9fea47_numeric_testing VALUES(5478);
+GO
+~~ROW COUNT: 1~~
+
+INSERT INTO h9fea47_numeric_testing VALUES(8999999999.9999);
 GO
 ~~ROW COUNT: 1~~
 
 
-SELECT FORMAT(nt, 'C', 'en-us') from numeric_testing;
+SELECT FORMAT(nt, 'C', 'en-us') from h9fea47_numeric_testing;
 GO
 ~~START~~
 nvarchar
@@ -908,7 +908,7 @@ $5,478.00
 $9,000,000,000.00
 ~~END~~
 
-SELECT FORMAT(nt, 'C6', 'en-us') from numeric_testing;
+SELECT FORMAT(nt, 'C6', 'en-us') from h9fea47_numeric_testing;
 GO
 ~~START~~
 nvarchar
@@ -919,7 +919,7 @@ $8,999,999,999.999900
 ~~END~~
 
 
-SELECT FORMAT(nt, 'E', 'en-us') from numeric_testing;
+SELECT FORMAT(nt, 'E', 'en-us') from h9fea47_numeric_testing;
 GO
 ~~START~~
 nvarchar
@@ -929,7 +929,7 @@ nvarchar
  9.000000E+009
 ~~END~~
 
-SELECT FORMAT(nt, 'E6', 'en-us') from numeric_testing;
+SELECT FORMAT(nt, 'E6', 'en-us') from h9fea47_numeric_testing;
 GO
 ~~START~~
 nvarchar
@@ -940,7 +940,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(nt, 'F', 'en-us') from numeric_testing;
+SELECT FORMAT(nt, 'F', 'en-us') from h9fea47_numeric_testing;
 GO
 ~~START~~
 nvarchar
@@ -950,7 +950,7 @@ nvarchar
 9000000000.00
 ~~END~~
 
-SELECT FORMAT(nt, 'F6', 'en-us') from numeric_testing;
+SELECT FORMAT(nt, 'F6', 'en-us') from h9fea47_numeric_testing;
 GO
 ~~START~~
 nvarchar
@@ -961,7 +961,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(nt, 'G', 'en-us') from numeric_testing;
+SELECT FORMAT(nt, 'G', 'en-us') from h9fea47_numeric_testing;
 GO
 ~~START~~
 nvarchar
@@ -971,7 +971,7 @@ nvarchar
 8999999999.9999
 ~~END~~
 
-SELECT FORMAT(nt, 'G6', 'en-us') from numeric_testing;
+SELECT FORMAT(nt, 'G6', 'en-us') from h9fea47_numeric_testing;
 GO
 ~~START~~
 nvarchar
@@ -982,7 +982,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(nt, 'N', 'en-us') from numeric_testing;
+SELECT FORMAT(nt, 'N', 'en-us') from h9fea47_numeric_testing;
 GO
 ~~START~~
 nvarchar
@@ -992,7 +992,7 @@ nvarchar
 9,000,000,000.00
 ~~END~~
 
-SELECT FORMAT(nt, 'N6', 'en-us') from numeric_testing;
+SELECT FORMAT(nt, 'N6', 'en-us') from h9fea47_numeric_testing;
 GO
 ~~START~~
 nvarchar
@@ -1003,7 +1003,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(nt, 'P', 'en-us') from numeric_testing;
+SELECT FORMAT(nt, 'P', 'en-us') from h9fea47_numeric_testing;
 GO
 ~~START~~
 nvarchar
@@ -1013,7 +1013,7 @@ nvarchar
 899,999,999,999.99 %
 ~~END~~
 
-SELECT FORMAT(nt, 'P6', 'en-us') from numeric_testing;
+SELECT FORMAT(nt, 'P6', 'en-us') from h9fea47_numeric_testing;
 GO
 ~~START~~
 nvarchar
@@ -1024,7 +1024,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(nt, 'X', 'en-us') from numeric_testing;
+SELECT FORMAT(nt, 'X', 'en-us') from h9fea47_numeric_testing;
 GO
 ~~START~~
 nvarchar
@@ -1034,18 +1034,7 @@ nvarchar
 <NULL>
 ~~END~~
 
-SELECT FORMAT(nt, 'X6', 'en-us') from numeric_testing;
-GO
-~~START~~
-nvarchar
-<NULL>
-<NULL>
-<NULL>
-<NULL>
-~~END~~
-
-
-SELECT FORMAT(nt, 'R', 'en-us') from numeric_testing;
+SELECT FORMAT(nt, 'X6', 'en-us') from h9fea47_numeric_testing;
 GO
 ~~START~~
 nvarchar
@@ -1056,7 +1045,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(nt, 'D', 'en-us') from numeric_testing;
+SELECT FORMAT(nt, 'R', 'en-us') from h9fea47_numeric_testing;
 GO
 ~~START~~
 nvarchar
@@ -1066,7 +1055,18 @@ nvarchar
 <NULL>
 ~~END~~
 
-SELECT FORMAT(nt, 'D6', 'en-us') from numeric_testing;
+
+SELECT FORMAT(nt, 'D', 'en-us') from h9fea47_numeric_testing;
+GO
+~~START~~
+nvarchar
+<NULL>
+<NULL>
+<NULL>
+<NULL>
+~~END~~
+
+SELECT FORMAT(nt, 'D6', 'en-us') from h9fea47_numeric_testing;
 GO
 ~~START~~
 nvarchar
@@ -1081,42 +1081,42 @@ nvarchar
 
 
 -- REAL format testing
-CREATE TABLE real_testing(rt REAL);
+CREATE TABLE h9fea47_real_testing(rt REAL);
 GO
-INSERT INTO real_testing VALUES(-3.40E+38);
-GO
-~~ROW COUNT: 1~~
-
-INSERT INTO real_testing VALUES(-3.312346E+38);
+INSERT INTO h9fea47_real_testing VALUES(-3.40E+38);
 GO
 ~~ROW COUNT: 1~~
 
-INSERT INTO real_testing VALUES(-3.312341234E+38);
+INSERT INTO h9fea47_real_testing VALUES(-3.312346E+38);
 GO
 ~~ROW COUNT: 1~~
 
-INSERT INTO real_testing VALUES(-22.1234);
+INSERT INTO h9fea47_real_testing VALUES(-3.312341234E+38);
 GO
 ~~ROW COUNT: 1~~
 
-INSERT INTO real_testing VALUES(22.1234);
+INSERT INTO h9fea47_real_testing VALUES(-22.1234);
 GO
 ~~ROW COUNT: 1~~
 
-INSERT INTO real_testing VALUES(22.12341234);
+INSERT INTO h9fea47_real_testing VALUES(22.1234);
 GO
 ~~ROW COUNT: 1~~
 
-INSERT INTO real_testing VALUES(3.312346E+38);
+INSERT INTO h9fea47_real_testing VALUES(22.12341234);
 GO
 ~~ROW COUNT: 1~~
 
-INSERT INTO real_testing VALUES(3.4E+38);
+INSERT INTO h9fea47_real_testing VALUES(3.312346E+38);
+GO
+~~ROW COUNT: 1~~
+
+INSERT INTO h9fea47_real_testing VALUES(3.4E+38);
 GO
 ~~ROW COUNT: 1~~
 
 
-SELECT FORMAT(rt, 'C', 'en-us') from real_testing;
+SELECT FORMAT(rt, 'C', 'en-us') from h9fea47_real_testing;
 GO
 ~~START~~
 nvarchar
@@ -1130,7 +1130,7 @@ $331,234,600,000,000,000,000,000,000,000,000,000,000.00
 $340,000,000,000,000,000,000,000,000,000,000,000,000.00
 ~~END~~
 
-SELECT FORMAT(rt, 'C9', 'en-us') from real_testing;
+SELECT FORMAT(rt, 'C9', 'en-us') from h9fea47_real_testing;
 GO
 ~~START~~
 nvarchar
@@ -1145,7 +1145,7 @@ $340,000,000,000,000,000,000,000,000,000,000,000,000.000000000
 ~~END~~
 
 
-SELECT FORMAT(rt, 'E', 'en-us') from real_testing;
+SELECT FORMAT(rt, 'E', 'en-us') from h9fea47_real_testing;
 GO
 ~~START~~
 nvarchar
@@ -1159,7 +1159,7 @@ nvarchar
  3.400000E+038
 ~~END~~
 
-SELECT FORMAT(rt, 'E9', 'en-us') from real_testing;
+SELECT FORMAT(rt, 'E9', 'en-us') from h9fea47_real_testing;
 GO
 ~~START~~
 nvarchar
@@ -1174,7 +1174,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(rt, 'G', 'en-us') from real_testing;
+SELECT FORMAT(rt, 'G', 'en-us') from h9fea47_real_testing;
 GO
 ~~START~~
 nvarchar
@@ -1188,7 +1188,7 @@ nvarchar
  3.4E+38
 ~~END~~
 
-SELECT FORMAT(rt, 'G9', 'en-us') from real_testing;
+SELECT FORMAT(rt, 'G9', 'en-us') from h9fea47_real_testing;
 GO
 ~~START~~
 nvarchar
@@ -1204,7 +1204,7 @@ nvarchar
 
 
 
-SELECT FORMAT(rt, 'F', 'en-us') from real_testing;
+SELECT FORMAT(rt, 'F', 'en-us') from h9fea47_real_testing;
 GO
 ~~START~~
 nvarchar
@@ -1218,7 +1218,7 @@ nvarchar
 340000000000000000000000000000000000000.00
 ~~END~~
 
-SELECT FORMAT(rt, 'F9', 'en-us') from real_testing;
+SELECT FORMAT(rt, 'F9', 'en-us') from h9fea47_real_testing;
 GO
 ~~START~~
 nvarchar
@@ -1233,7 +1233,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(rt, 'N', 'en-us') from real_testing;
+SELECT FORMAT(rt, 'N', 'en-us') from h9fea47_real_testing;
 GO
 ~~START~~
 nvarchar
@@ -1247,7 +1247,7 @@ nvarchar
 340,000,000,000,000,000,000,000,000,000,000,000,000.00
 ~~END~~
 
-SELECT FORMAT(rt, 'N9', 'en-us') from real_testing;
+SELECT FORMAT(rt, 'N9', 'en-us') from h9fea47_real_testing;
 GO
 ~~START~~
 nvarchar
@@ -1262,7 +1262,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(rt, 'P', 'en-us') from real_testing;
+SELECT FORMAT(rt, 'P', 'en-us') from h9fea47_real_testing;
 GO
 ~~START~~
 nvarchar
@@ -1276,7 +1276,7 @@ nvarchar
 34,000,000,000,000,000,000,000,000,000,000,000,000,000.00 %
 ~~END~~
 
-SELECT FORMAT(rt, 'P9', 'en-us') from real_testing;
+SELECT FORMAT(rt, 'P9', 'en-us') from h9fea47_real_testing;
 GO
 ~~START~~
 nvarchar
@@ -1291,7 +1291,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(rt, 'X', 'en-us') from real_testing;
+SELECT FORMAT(rt, 'X', 'en-us') from h9fea47_real_testing;
 GO
 ~~START~~
 nvarchar
@@ -1305,7 +1305,7 @@ nvarchar
 <NULL>
 ~~END~~
 
-SELECT FORMAT(rt, 'X9', 'en-us') from real_testing;
+SELECT FORMAT(rt, 'X9', 'en-us') from h9fea47_real_testing;
 GO
 ~~START~~
 nvarchar
@@ -1320,7 +1320,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(rt, 'D', 'en-us') from real_testing;
+SELECT FORMAT(rt, 'D', 'en-us') from h9fea47_real_testing;
 GO
 ~~START~~
 nvarchar
@@ -1334,7 +1334,7 @@ nvarchar
 <NULL>
 ~~END~~
 
-SELECT FORMAT(rt, 'D9', 'en-us') from real_testing;
+SELECT FORMAT(rt, 'D9', 'en-us') from h9fea47_real_testing;
 GO
 ~~START~~
 nvarchar
@@ -1351,30 +1351,30 @@ nvarchar
 
 
 -- FLOAT format testing
-CREATE TABLE float_testing(ft FLOAT);
+CREATE TABLE h9fea47_float_testing(ft FLOAT);
 GO
-INSERT INTO float_testing VALUES(-1.79E+308);
-GO
-~~ROW COUNT: 1~~
-
-INSERT INTO float_testing VALUES(-3.4E+38);
+INSERT INTO h9fea47_float_testing VALUES(-1.79E+308);
 GO
 ~~ROW COUNT: 1~~
 
-INSERT INTO float_testing VALUES(35.3675);
+INSERT INTO h9fea47_float_testing VALUES(-3.4E+38);
 GO
 ~~ROW COUNT: 1~~
 
-INSERT INTO float_testing VALUES(3.4E+38);
+INSERT INTO h9fea47_float_testing VALUES(35.3675);
 GO
 ~~ROW COUNT: 1~~
 
-INSERT INTO float_testing VALUES(1.79E+308);
+INSERT INTO h9fea47_float_testing VALUES(3.4E+38);
+GO
+~~ROW COUNT: 1~~
+
+INSERT INTO h9fea47_float_testing VALUES(1.79E+308);
 GO
 ~~ROW COUNT: 1~~
 
 
-SELECT FORMAT(ft, 'C', 'en-us') from float_testing;
+SELECT FORMAT(ft, 'C', 'en-us') from h9fea47_float_testing;
 GO
 ~~START~~
 nvarchar
@@ -1385,7 +1385,7 @@ $340,000,000,000,000,000,000,000,000,000,000,000,000.00
 $179,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000.00
 ~~END~~
 
-SELECT FORMAT(ft, 'C9', 'en-us') from float_testing;
+SELECT FORMAT(ft, 'C9', 'en-us') from h9fea47_float_testing;
 GO
 ~~START~~
 nvarchar
@@ -1397,7 +1397,7 @@ $179,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000
 ~~END~~
 
 
-SELECT FORMAT(ft, 'D', 'en-us') from float_testing;
+SELECT FORMAT(ft, 'D', 'en-us') from h9fea47_float_testing;
 GO
 ~~START~~
 nvarchar
@@ -1408,7 +1408,7 @@ nvarchar
 <NULL>
 ~~END~~
 
-SELECT FORMAT(ft, 'D9', 'en-us') from float_testing;
+SELECT FORMAT(ft, 'D9', 'en-us') from h9fea47_float_testing;
 GO
 ~~START~~
 nvarchar
@@ -1420,7 +1420,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(ft, 'F', 'en-us') from float_testing;
+SELECT FORMAT(ft, 'F', 'en-us') from h9fea47_float_testing;
 GO
 ~~START~~
 nvarchar
@@ -1431,7 +1431,7 @@ nvarchar
 179000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000.00
 ~~END~~
 
-SELECT FORMAT(ft, 'F9', 'en-us') from float_testing;
+SELECT FORMAT(ft, 'F9', 'en-us') from h9fea47_float_testing;
 GO
 ~~START~~
 nvarchar
@@ -1443,7 +1443,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(ft, 'N', 'en-us') from float_testing;
+SELECT FORMAT(ft, 'N', 'en-us') from h9fea47_float_testing;
 GO
 ~~START~~
 nvarchar
@@ -1454,7 +1454,7 @@ nvarchar
 179,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000.00
 ~~END~~
 
-SELECT FORMAT(ft, 'N9', 'en-us') from float_testing;
+SELECT FORMAT(ft, 'N9', 'en-us') from h9fea47_float_testing;
 GO
 ~~START~~
 nvarchar
@@ -1466,7 +1466,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(ft, 'P', 'en-us') from float_testing;
+SELECT FORMAT(ft, 'P', 'en-us') from h9fea47_float_testing;
 GO
 ~~START~~
 nvarchar
@@ -1477,7 +1477,7 @@ nvarchar
 17,900,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000.00 %
 ~~END~~
 
-SELECT FORMAT(ft, 'P9', 'en-us') from float_testing;
+SELECT FORMAT(ft, 'P9', 'en-us') from h9fea47_float_testing;
 GO
 ~~START~~
 nvarchar
@@ -1489,7 +1489,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(ft, 'X', 'en-us') from float_testing;
+SELECT FORMAT(ft, 'X', 'en-us') from h9fea47_float_testing;
 GO
 ~~START~~
 nvarchar
@@ -1500,7 +1500,7 @@ nvarchar
 <NULL>
 ~~END~~
 
-SELECT FORMAT(ft, 'X9', 'en-us') from float_testing;
+SELECT FORMAT(ft, 'X9', 'en-us') from h9fea47_float_testing;
 GO
 ~~START~~
 nvarchar
@@ -1512,7 +1512,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(ft, 'G', 'en-us') from float_testing;
+SELECT FORMAT(ft, 'G', 'en-us') from h9fea47_float_testing;
 GO
 ~~START~~
 nvarchar
@@ -1523,7 +1523,7 @@ nvarchar
  1.79E+308
 ~~END~~
 
-SELECT FORMAT(ft, 'G9', 'en-us') from float_testing;
+SELECT FORMAT(ft, 'G9', 'en-us') from h9fea47_float_testing;
 GO
 ~~START~~
 nvarchar
@@ -1537,26 +1537,26 @@ nvarchar
 
 
 -- SMALLMONEY format testing
-CREATE TABLE smallmoney_testing(sm SMALLMONEY);
+CREATE TABLE h9fea47_smallmoney_testing(sm SMALLMONEY);
 GO
-INSERT INTO smallmoney_testing VALUES(-214478.3648);
-GO
-~~ROW COUNT: 1~~
-
-INSERT INTO smallmoney_testing VALUES(0.1435);
+INSERT INTO h9fea47_smallmoney_testing VALUES(-214478.3648);
 GO
 ~~ROW COUNT: 1~~
 
-INSERT INTO smallmoney_testing VALUES(-0.1435);
+INSERT INTO h9fea47_smallmoney_testing VALUES(0.1435);
 GO
 ~~ROW COUNT: 1~~
 
-INSERT INTO smallmoney_testing VALUES(214478.3647);
+INSERT INTO h9fea47_smallmoney_testing VALUES(-0.1435);
+GO
+~~ROW COUNT: 1~~
+
+INSERT INTO h9fea47_smallmoney_testing VALUES(214478.3647);
 GO
 ~~ROW COUNT: 1~~
 
 
-SELECT FORMAT(sm, 'C', 'en-us') from smallmoney_testing;
+SELECT FORMAT(sm, 'C', 'en-us') from h9fea47_smallmoney_testing;
 GO
 ~~START~~
 nvarchar
@@ -1566,7 +1566,7 @@ $0.14
 $214,478.36
 ~~END~~
 
-SELECT FORMAT(sm, 'C9', 'en-us') from smallmoney_testing;
+SELECT FORMAT(sm, 'C9', 'en-us') from h9fea47_smallmoney_testing;
 GO
 ~~START~~
 nvarchar
@@ -1577,7 +1577,7 @@ $214,478.364700000
 ~~END~~
 
 
-SELECT FORMAT(sm, 'D', 'en-us') from smallmoney_testing;
+SELECT FORMAT(sm, 'D', 'en-us') from h9fea47_smallmoney_testing;
 GO
 ~~START~~
 nvarchar
@@ -1587,7 +1587,7 @@ nvarchar
 <NULL>
 ~~END~~
 
-SELECT FORMAT(sm, 'D9', 'en-us') from smallmoney_testing;
+SELECT FORMAT(sm, 'D9', 'en-us') from h9fea47_smallmoney_testing;
 GO
 ~~START~~
 nvarchar
@@ -1598,7 +1598,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(sm, 'E', 'en-us') from smallmoney_testing;
+SELECT FORMAT(sm, 'E', 'en-us') from h9fea47_smallmoney_testing;
 GO
 ~~START~~
 nvarchar
@@ -1608,7 +1608,7 @@ nvarchar
  2.144784E+005
 ~~END~~
 
-SELECT FORMAT(sm, 'E9', 'en-us') from smallmoney_testing;
+SELECT FORMAT(sm, 'E9', 'en-us') from h9fea47_smallmoney_testing;
 GO
 ~~START~~
 nvarchar
@@ -1619,7 +1619,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(sm, 'F', 'en-us') from smallmoney_testing;
+SELECT FORMAT(sm, 'F', 'en-us') from h9fea47_smallmoney_testing;
 GO
 ~~START~~
 nvarchar
@@ -1629,7 +1629,7 @@ nvarchar
 214478.36
 ~~END~~
 
-SELECT FORMAT(sm, 'F9', 'en-us') from smallmoney_testing;
+SELECT FORMAT(sm, 'F9', 'en-us') from h9fea47_smallmoney_testing;
 GO
 ~~START~~
 nvarchar
@@ -1640,7 +1640,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(sm, 'G', 'en-us') from smallmoney_testing;
+SELECT FORMAT(sm, 'G', 'en-us') from h9fea47_smallmoney_testing;
 GO
 ~~START~~
 nvarchar
@@ -1650,7 +1650,7 @@ nvarchar
 214478.3647
 ~~END~~
 
-SELECT FORMAT(sm, 'G9', 'en-us') from smallmoney_testing;
+SELECT FORMAT(sm, 'G9', 'en-us') from h9fea47_smallmoney_testing;
 GO
 ~~START~~
 nvarchar
@@ -1661,7 +1661,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(sm, 'N', 'en-us') from smallmoney_testing;
+SELECT FORMAT(sm, 'N', 'en-us') from h9fea47_smallmoney_testing;
 GO
 ~~START~~
 nvarchar
@@ -1671,7 +1671,7 @@ nvarchar
 214,478.36
 ~~END~~
 
-SELECT FORMAT(sm, 'N9', 'en-us') from smallmoney_testing;
+SELECT FORMAT(sm, 'N9', 'en-us') from h9fea47_smallmoney_testing;
 GO
 ~~START~~
 nvarchar
@@ -1682,7 +1682,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(sm, 'P', 'en-us') from smallmoney_testing;
+SELECT FORMAT(sm, 'P', 'en-us') from h9fea47_smallmoney_testing;
 GO
 ~~START~~
 nvarchar
@@ -1692,7 +1692,7 @@ nvarchar
 21,447,836.47 %
 ~~END~~
 
-SELECT FORMAT(sm, 'P9', 'en-us') from smallmoney_testing;
+SELECT FORMAT(sm, 'P9', 'en-us') from h9fea47_smallmoney_testing;
 GO
 ~~START~~
 nvarchar
@@ -1703,7 +1703,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(sm, 'X', 'en-us') from smallmoney_testing;
+SELECT FORMAT(sm, 'X', 'en-us') from h9fea47_smallmoney_testing;
 GO
 ~~START~~
 nvarchar
@@ -1713,7 +1713,7 @@ nvarchar
 <NULL>
 ~~END~~
 
-SELECT FORMAT(sm, 'X9', 'en-us') from smallmoney_testing;
+SELECT FORMAT(sm, 'X9', 'en-us') from h9fea47_smallmoney_testing;
 GO
 ~~START~~
 nvarchar
@@ -1724,7 +1724,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(sm, 'R', 'en-us') from smallmoney_testing;
+SELECT FORMAT(sm, 'R', 'en-us') from h9fea47_smallmoney_testing;
 GO
 ~~START~~
 nvarchar
@@ -1738,30 +1738,30 @@ nvarchar
 
 
 -- MONEY format testing
-CREATE TABLE money_testing(mt MONEY);
+CREATE TABLE h9fea47_money_testing(mt MONEY);
 GO
-INSERT INTO money_testing VALUES(-92233720.5808);
-GO
-~~ROW COUNT: 1~~
-
-INSERT INTO money_testing VALUES(-214478.3648);
+INSERT INTO h9fea47_money_testing VALUES(-92233720.5808);
 GO
 ~~ROW COUNT: 1~~
 
-INSERT INTO money_testing VALUES(435627.1435);
+INSERT INTO h9fea47_money_testing VALUES(-214478.3648);
 GO
 ~~ROW COUNT: 1~~
 
-INSERT INTO money_testing VALUES(214478.3647);
+INSERT INTO h9fea47_money_testing VALUES(435627.1435);
 GO
 ~~ROW COUNT: 1~~
 
-INSERT INTO money_testing VALUES(92233720.5807);
+INSERT INTO h9fea47_money_testing VALUES(214478.3647);
+GO
+~~ROW COUNT: 1~~
+
+INSERT INTO h9fea47_money_testing VALUES(92233720.5807);
 GO
 ~~ROW COUNT: 1~~
 
 
-SELECT FORMAT(mt, 'C', 'en-us') from money_testing;
+SELECT FORMAT(mt, 'C', 'en-us') from h9fea47_money_testing;
 GO
 ~~START~~
 nvarchar
@@ -1772,7 +1772,7 @@ $214,478.36
 $92,233,720.58
 ~~END~~
 
-SELECT FORMAT(mt, 'C9', 'en-us') from money_testing;
+SELECT FORMAT(mt, 'C9', 'en-us') from h9fea47_money_testing;
 GO
 ~~START~~
 nvarchar
@@ -1784,7 +1784,7 @@ $92,233,720.580700000
 ~~END~~
 
 
-SELECT FORMAT(mt, 'D', 'en-us') from money_testing;
+SELECT FORMAT(mt, 'D', 'en-us') from h9fea47_money_testing;
 GO
 ~~START~~
 nvarchar
@@ -1795,7 +1795,7 @@ nvarchar
 <NULL>
 ~~END~~
 
-SELECT FORMAT(mt, 'D9', 'en-us') from money_testing;
+SELECT FORMAT(mt, 'D9', 'en-us') from h9fea47_money_testing;
 GO
 ~~START~~
 nvarchar
@@ -1807,7 +1807,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(mt, 'E', 'en-us') from money_testing;
+SELECT FORMAT(mt, 'E', 'en-us') from h9fea47_money_testing;
 GO
 ~~START~~
 nvarchar
@@ -1818,7 +1818,7 @@ nvarchar
  9.223372E+007
 ~~END~~
 
-SELECT FORMAT(mt, 'E9', 'en-us') from money_testing;
+SELECT FORMAT(mt, 'E9', 'en-us') from h9fea47_money_testing;
 GO
 ~~START~~
 nvarchar
@@ -1830,7 +1830,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(mt, 'F', 'en-us') from money_testing;
+SELECT FORMAT(mt, 'F', 'en-us') from h9fea47_money_testing;
 GO
 ~~START~~
 nvarchar
@@ -1841,7 +1841,7 @@ nvarchar
 92233720.58
 ~~END~~
 
-SELECT FORMAT(mt, 'F9', 'en-us') from money_testing;
+SELECT FORMAT(mt, 'F9', 'en-us') from h9fea47_money_testing;
 GO
 ~~START~~
 nvarchar
@@ -1853,7 +1853,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(mt, 'G', 'en-us') from money_testing;
+SELECT FORMAT(mt, 'G', 'en-us') from h9fea47_money_testing;
 GO
 ~~START~~
 nvarchar
@@ -1864,7 +1864,7 @@ nvarchar
 92233720.5807
 ~~END~~
 
-SELECT FORMAT(mt, 'G9', 'en-us') from money_testing;
+SELECT FORMAT(mt, 'G9', 'en-us') from h9fea47_money_testing;
 GO
 ~~START~~
 nvarchar
@@ -1876,7 +1876,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(mt, 'N', 'en-us') from money_testing;
+SELECT FORMAT(mt, 'N', 'en-us') from h9fea47_money_testing;
 GO
 ~~START~~
 nvarchar
@@ -1887,7 +1887,7 @@ nvarchar
 92,233,720.58
 ~~END~~
 
-SELECT FORMAT(mt, 'N9', 'en-us') from money_testing;
+SELECT FORMAT(mt, 'N9', 'en-us') from h9fea47_money_testing;
 GO
 ~~START~~
 nvarchar
@@ -1899,7 +1899,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(mt, 'P', 'en-us') from money_testing;
+SELECT FORMAT(mt, 'P', 'en-us') from h9fea47_money_testing;
 GO
 ~~START~~
 nvarchar
@@ -1910,7 +1910,7 @@ nvarchar
 9,223,372,058.07 %
 ~~END~~
 
-SELECT FORMAT(mt, 'P9', 'en-us') from money_testing;
+SELECT FORMAT(mt, 'P9', 'en-us') from h9fea47_money_testing;
 GO
 ~~START~~
 nvarchar
@@ -1922,7 +1922,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(mt, 'X', 'en-us') from money_testing;
+SELECT FORMAT(mt, 'X', 'en-us') from h9fea47_money_testing;
 GO
 ~~START~~
 nvarchar
@@ -1933,7 +1933,7 @@ nvarchar
 <NULL>
 ~~END~~
 
-SELECT FORMAT(mt, 'X9', 'en-us') from money_testing;
+SELECT FORMAT(mt, 'X9', 'en-us') from h9fea47_money_testing;
 GO
 ~~START~~
 nvarchar
@@ -1945,7 +1945,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(mt, 'R', 'en-us') from money_testing;
+SELECT FORMAT(mt, 'R', 'en-us') from h9fea47_money_testing;
 GO
 ~~START~~
 nvarchar
@@ -1959,38 +1959,38 @@ nvarchar
 
 
 -- REAL format testing
-CREATE TABLE real_testing2(rt REAL);
+CREATE TABLE h9fea47_real_testing2(rt REAL);
 GO
-INSERT INTO real_testing2 VALUES(-3.4E+1);
-GO
-~~ROW COUNT: 1~~
-
-INSERT INTO real_testing2 VALUES(-34);
+INSERT INTO h9fea47_real_testing2 VALUES(-3.4E+1);
 GO
 ~~ROW COUNT: 1~~
 
-INSERT INTO real_testing2 VALUES(-3.312346789E+38);
+INSERT INTO h9fea47_real_testing2 VALUES(-34);
 GO
 ~~ROW COUNT: 1~~
 
-INSERT INTO real_testing2 VALUES(22.1234565656565E+3);
+INSERT INTO h9fea47_real_testing2 VALUES(-3.312346789E+38);
 GO
 ~~ROW COUNT: 1~~
 
-INSERT INTO real_testing2 VALUES(22.1234123412341234);
+INSERT INTO h9fea47_real_testing2 VALUES(22.1234565656565E+3);
 GO
 ~~ROW COUNT: 1~~
 
-INSERT INTO real_testing2 VALUES(3.312346E+38);
+INSERT INTO h9fea47_real_testing2 VALUES(22.1234123412341234);
 GO
 ~~ROW COUNT: 1~~
 
-INSERT INTO real_testing2 VALUES(3.40E+38);
+INSERT INTO h9fea47_real_testing2 VALUES(3.312346E+38);
+GO
+~~ROW COUNT: 1~~
+
+INSERT INTO h9fea47_real_testing2 VALUES(3.40E+38);
 GO
 ~~ROW COUNT: 1~~
 
 
-SELECT FORMAT(rt, 'C', 'en-us') from real_testing2;
+SELECT FORMAT(rt, 'C', 'en-us') from h9fea47_real_testing2;
 GO
 ~~START~~
 nvarchar
@@ -2003,7 +2003,7 @@ $331,234,600,000,000,000,000,000,000,000,000,000,000.00
 $340,000,000,000,000,000,000,000,000,000,000,000,000.00
 ~~END~~
 
-SELECT FORMAT(rt, 'C9', 'en-us') from real_testing2;
+SELECT FORMAT(rt, 'C9', 'en-us') from h9fea47_real_testing2;
 GO
 ~~START~~
 nvarchar
@@ -2017,7 +2017,7 @@ $340,000,000,000,000,000,000,000,000,000,000,000,000.000000000
 ~~END~~
 
 
-SELECT FORMAT(rt, 'E', 'en-us') from real_testing2;
+SELECT FORMAT(rt, 'E', 'en-us') from h9fea47_real_testing2;
 GO
 ~~START~~
 nvarchar
@@ -2030,7 +2030,7 @@ nvarchar
  3.400000E+038
 ~~END~~
 
-SELECT FORMAT(rt, 'E9', 'en-us') from real_testing2;
+SELECT FORMAT(rt, 'E9', 'en-us') from h9fea47_real_testing2;
 GO
 ~~START~~
 nvarchar
@@ -2044,7 +2044,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(rt, 'F', 'en-us') from real_testing2;
+SELECT FORMAT(rt, 'F', 'en-us') from h9fea47_real_testing2;
 GO
 ~~START~~
 nvarchar
@@ -2057,7 +2057,7 @@ nvarchar
 340000000000000000000000000000000000000.00
 ~~END~~
 
-SELECT FORMAT(rt, 'F9', 'en-us') from real_testing2;
+SELECT FORMAT(rt, 'F9', 'en-us') from h9fea47_real_testing2;
 GO
 ~~START~~
 nvarchar
@@ -2071,7 +2071,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(rt, 'G', 'en-us') from real_testing2;
+SELECT FORMAT(rt, 'G', 'en-us') from h9fea47_real_testing2;
 GO
 ~~START~~
 nvarchar
@@ -2084,7 +2084,7 @@ nvarchar
  3.4E+38
 ~~END~~
 
-SELECT FORMAT(rt, 'G9', 'en-us') from real_testing2;
+SELECT FORMAT(rt, 'G9', 'en-us') from h9fea47_real_testing2;
 GO
 ~~START~~
 nvarchar
@@ -2098,7 +2098,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(rt, 'N', 'en-us') from real_testing2;
+SELECT FORMAT(rt, 'N', 'en-us') from h9fea47_real_testing2;
 GO
 ~~START~~
 nvarchar
@@ -2111,7 +2111,7 @@ nvarchar
 340,000,000,000,000,000,000,000,000,000,000,000,000.00
 ~~END~~
 
-SELECT FORMAT(rt, 'N9', 'en-us') from real_testing2;
+SELECT FORMAT(rt, 'N9', 'en-us') from h9fea47_real_testing2;
 GO
 ~~START~~
 nvarchar
@@ -2125,7 +2125,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(rt, 'P', 'en-us') from real_testing2;
+SELECT FORMAT(rt, 'P', 'en-us') from h9fea47_real_testing2;
 GO
 ~~START~~
 nvarchar
@@ -2138,7 +2138,7 @@ nvarchar
 34,000,000,000,000,000,000,000,000,000,000,000,000,000.00 %
 ~~END~~
 
-SELECT FORMAT(rt, 'P9', 'en-us') from real_testing2;
+SELECT FORMAT(rt, 'P9', 'en-us') from h9fea47_real_testing2;
 GO
 ~~START~~
 nvarchar
@@ -2152,7 +2152,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(rt, 'X', 'en-us') from real_testing2;
+SELECT FORMAT(rt, 'X', 'en-us') from h9fea47_real_testing2;
 GO
 ~~START~~
 nvarchar
@@ -2165,7 +2165,7 @@ nvarchar
 <NULL>
 ~~END~~
 
-SELECT FORMAT(rt, 'X9', 'en-us') from real_testing2;
+SELECT FORMAT(rt, 'X9', 'en-us') from h9fea47_real_testing2;
 GO
 ~~START~~
 nvarchar
@@ -2179,7 +2179,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(rt, 'D', 'en-us') from real_testing2;
+SELECT FORMAT(rt, 'D', 'en-us') from h9fea47_real_testing2;
 GO
 ~~START~~
 nvarchar
@@ -2192,7 +2192,7 @@ nvarchar
 <NULL>
 ~~END~~
 
-SELECT FORMAT(rt, 'D9', 'en-us') from real_testing2;
+SELECT FORMAT(rt, 'D9', 'en-us') from h9fea47_real_testing2;
 GO
 ~~START~~
 nvarchar
@@ -2210,51 +2210,51 @@ nvarchar
 
 
 -- FLOAT format testing
-CREATE TABLE float_testing2(ft FLOAT);
+CREATE TABLE h9fea47_float_testing2(ft FLOAT);
 GO
-INSERT INTO float_testing2 VALUES(-3.312346789123456789E+38);
-GO
-~~ROW COUNT: 1~~
-
-
-INSERT INTO float_testing2 VALUES(3.3123489656565789);
-GO
-~~ROW COUNT: 1~~
-
-INSERT INTO float_testing2 VALUES(3.3123489656565);
-GO
-~~ROW COUNT: 1~~
-
-INSERT INTO float_testing2 VALUES(3.31234896565651);
-GO
-~~ROW COUNT: 1~~
-
-INSERT INTO float_testing2 VALUES(3.312348965656512);
-GO
-~~ROW COUNT: 1~~
-
-INSERT INTO float_testing2 VALUES(3.3123489656565123);
-GO
-~~ROW COUNT: 1~~
-
-INSERT INTO float_testing2 VALUES(33123489656565123.34);
-GO
-~~ROW COUNT: 1~~
-
-INSERT INTO float_testing2 VALUES(3.312348965656512345);
-GO
-~~ROW COUNT: 1~~
-
-INSERT INTO float_testing2 VALUES(3.3123489656565123456);
-GO
-~~ROW COUNT: 1~~
-
-INSERT INTO float_testing2 VALUES(351234567891025621.1);
+INSERT INTO h9fea47_float_testing2 VALUES(-3.312346789123456789E+38);
 GO
 ~~ROW COUNT: 1~~
 
 
-SELECT FORMAT(ft, 'C', 'en-us') from float_testing2;
+INSERT INTO h9fea47_float_testing2 VALUES(3.3123489656565789);
+GO
+~~ROW COUNT: 1~~
+
+INSERT INTO h9fea47_float_testing2 VALUES(3.3123489656565);
+GO
+~~ROW COUNT: 1~~
+
+INSERT INTO h9fea47_float_testing2 VALUES(3.31234896565651);
+GO
+~~ROW COUNT: 1~~
+
+INSERT INTO h9fea47_float_testing2 VALUES(3.312348965656512);
+GO
+~~ROW COUNT: 1~~
+
+INSERT INTO h9fea47_float_testing2 VALUES(3.3123489656565123);
+GO
+~~ROW COUNT: 1~~
+
+INSERT INTO h9fea47_float_testing2 VALUES(33123489656565123.34);
+GO
+~~ROW COUNT: 1~~
+
+INSERT INTO h9fea47_float_testing2 VALUES(3.312348965656512345);
+GO
+~~ROW COUNT: 1~~
+
+INSERT INTO h9fea47_float_testing2 VALUES(3.3123489656565123456);
+GO
+~~ROW COUNT: 1~~
+
+INSERT INTO h9fea47_float_testing2 VALUES(351234567891025621.1);
+GO
+~~ROW COUNT: 1~~
+
+
+SELECT FORMAT(ft, 'C', 'en-us') from h9fea47_float_testing2;
 GO
 ~~START~~
 nvarchar
@@ -2270,7 +2270,7 @@ $3.31
 $351,234,567,891,026,000.00
 ~~END~~
 
-SELECT FORMAT(ft, 'C9', 'en-us') from float_testing2;
+SELECT FORMAT(ft, 'C9', 'en-us') from h9fea47_float_testing2;
 GO
 ~~START~~
 nvarchar
@@ -2287,7 +2287,7 @@ $351,234,567,891,026,000.000000000
 ~~END~~
 
 
-SELECT FORMAT(ft, 'D', 'en-us') from float_testing2;
+SELECT FORMAT(ft, 'D', 'en-us') from h9fea47_float_testing2;
 GO
 ~~START~~
 nvarchar
@@ -2303,7 +2303,7 @@ nvarchar
 <NULL>
 ~~END~~
 
-SELECT FORMAT(ft, 'D9', 'en-us') from float_testing2;
+SELECT FORMAT(ft, 'D9', 'en-us') from h9fea47_float_testing2;
 GO
 ~~START~~
 nvarchar
@@ -2320,7 +2320,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(ft, 'E', 'en-us') from float_testing2;
+SELECT FORMAT(ft, 'E', 'en-us') from h9fea47_float_testing2;
 GO
 ~~START~~
 nvarchar
@@ -2336,7 +2336,7 @@ nvarchar
  3.512346E+017
 ~~END~~
 
-SELECT FORMAT(ft, 'E9', 'en-us') from float_testing2;
+SELECT FORMAT(ft, 'E9', 'en-us') from h9fea47_float_testing2;
 GO
 ~~START~~
 nvarchar
@@ -2353,7 +2353,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(ft, 'F', 'en-us') from float_testing2;
+SELECT FORMAT(ft, 'F', 'en-us') from h9fea47_float_testing2;
 GO
 ~~START~~
 nvarchar
@@ -2369,7 +2369,7 @@ nvarchar
 351234567891026000.00
 ~~END~~
 
-SELECT FORMAT(ft, 'F9', 'en-us') from float_testing2;
+SELECT FORMAT(ft, 'F9', 'en-us') from h9fea47_float_testing2;
 GO
 ~~START~~
 nvarchar
@@ -2386,7 +2386,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(ft, 'N', 'en-us') from float_testing2;
+SELECT FORMAT(ft, 'N', 'en-us') from h9fea47_float_testing2;
 GO
 ~~START~~
 nvarchar
@@ -2402,7 +2402,7 @@ nvarchar
 351,234,567,891,026,000.00
 ~~END~~
 
-SELECT FORMAT(ft, 'N9', 'en-us') from float_testing2;
+SELECT FORMAT(ft, 'N9', 'en-us') from h9fea47_float_testing2;
 GO
 ~~START~~
 nvarchar
@@ -2419,7 +2419,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(ft, 'P', 'en-us') from float_testing2;
+SELECT FORMAT(ft, 'P', 'en-us') from h9fea47_float_testing2;
 GO
 ~~START~~
 nvarchar
@@ -2435,7 +2435,7 @@ nvarchar
 35,123,456,789,102,600,000.00 %
 ~~END~~
 
-SELECT FORMAT(ft, 'P9', 'en-us') from float_testing2;
+SELECT FORMAT(ft, 'P9', 'en-us') from h9fea47_float_testing2;
 GO
 ~~START~~
 nvarchar
@@ -2452,7 +2452,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(ft, 'X', 'en-us') from float_testing2;
+SELECT FORMAT(ft, 'X', 'en-us') from h9fea47_float_testing2;
 GO
 ~~START~~
 nvarchar
@@ -2468,7 +2468,7 @@ nvarchar
 <NULL>
 ~~END~~
 
-SELECT FORMAT(ft, 'X9', 'en-us') from float_testing2;
+SELECT FORMAT(ft, 'X9', 'en-us') from h9fea47_float_testing2;
 GO
 ~~START~~
 nvarchar
@@ -2485,7 +2485,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(ft, 'G', 'en-us') from float_testing2;
+SELECT FORMAT(ft, 'G', 'en-us') from h9fea47_float_testing2;
 GO
 ~~START~~
 nvarchar
@@ -2501,7 +2501,7 @@ nvarchar
  3.51234567891026E+17
 ~~END~~
 
-SELECT FORMAT(ft, 'G9', 'en-us') from float_testing2;
+SELECT FORMAT(ft, 'G9', 'en-us') from h9fea47_float_testing2;
 GO
 ~~START~~
 nvarchar
@@ -2518,7 +2518,7 @@ nvarchar
 ~~END~~
 
 
-SELECT FORMAT(ft, 'R', 'en-us') from float_testing2;
+SELECT FORMAT(ft, 'R', 'en-us') from h9fea47_float_testing2;
 GO
 ~~START~~
 nvarchar
@@ -2527,39 +2527,39 @@ nvarchar
 ~~ERROR (Message: Format "R" is currently not supported for FLOAT datatype)~~
 
 
-drop table real_testing2;
+drop table h9fea47_real_testing2;
 GO
-drop table float_testing2;
-GO
-
-drop table smallint_testing;
+drop table h9fea47_float_testing2;
 GO
 
-drop table tinyint_testing;
+drop table h9fea47_smallint_testing;
 GO
 
-drop table int_testing;
+drop table h9fea47_tinyint_testing;
 GO
 
-drop table bigint_testing;
+drop table h9fea47_int_testing;
 GO
 
-drop table decimal_testing;
+drop table h9fea47_bigint_testing;
 GO
 
-drop table numeric_testing;
+drop table h9fea47_decimal_testing;
 GO
 
-drop table real_testing;
+drop table h9fea47_numeric_testing;
 GO
 
-drop table float_testing;
+drop table h9fea47_real_testing;
 GO
 
-drop table smallmoney_testing;
+drop table h9fea47_float_testing;
 GO
 
-drop table money_testing;
+drop table h9fea47_smallmoney_testing;
+GO
+
+drop table h9fea47_money_testing;
 GO
 
 

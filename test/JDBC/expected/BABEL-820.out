@@ -13,16 +13,16 @@ GO
 
 
 
-CREATE TABLE babel_820_test_table1(test_id INT IDENTITY, test_col1 INT)
+CREATE TABLE h90c7d2_babel_820_test_table1(test_id INT IDENTITY, test_col1 INT)
 GO
 
-INSERT INTO babel_820_test_table1 (test_col1) VALUES (10), (20), (30)
+INSERT INTO h90c7d2_babel_820_test_table1 (test_col1) VALUES (10), (20), (30)
 GO
 ~~ROW COUNT: 3~~
 
 
 
-SELECT test_col1 FROM babel_820_test_table1 WHERE test_id = @@IDENTITY
+SELECT test_col1 FROM h90c7d2_babel_820_test_table1 WHERE test_id = @@IDENTITY
 GO
 ~~START~~
 int
@@ -31,6 +31,6 @@ int
 
 
 
-DROP TABLE babel_820_test_table1
+DROP TABLE h90c7d2_babel_820_test_table1
 GO
 

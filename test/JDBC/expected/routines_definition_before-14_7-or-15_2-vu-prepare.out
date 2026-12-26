@@ -1,7 +1,7 @@
-create database db_routines_vu_prepare;
+create database hd854ec_db_routines_vu_prepare;
 go
 
-use db_routines_vu_prepare;
+use hd854ec_db_routines_vu_prepare;
 go
 
 create procedure routines_vu_prepare_test_nvar(@test_nvar_a nvarchar , @test_nvar_b int = 8)

@@ -365,52 +365,52 @@ GO
 SELECT cast('2011-08-15 14:30.00 -8:00' as datetime2)
 GO
 
-exec babel_4328_datetime2_p1
+exec h42df84_babel_4328_datetime2_p1
 go
 
-select babel_4328_datetime2_f1()
+select h42df84_babel_4328_datetime2_f1()
 go
 
-select * from babel_4328_datetime2_v2
+select * from h42df84_babel_4328_datetime2_v2
 go
 
-exec babel_4328_datetime2_p2
+exec h42df84_babel_4328_datetime2_p2
 go
 
-select babel_4328_datetime2_f2()
+select h42df84_babel_4328_datetime2_f2()
 go
 
-select * from babel_4328_datetime2_v3
+select * from h42df84_babel_4328_datetime2_v3
 go
 
-exec babel_4328_datetime2_p3
+exec h42df84_babel_4328_datetime2_p3
 go
 
-select babel_4328_datetime2_f3()
+select h42df84_babel_4328_datetime2_f3()
 go
 
-exec babel_4328_datetime2_p4
+exec h42df84_babel_4328_datetime2_p4
 go
 
-select babel_4328_datetime2_f4()
+select h42df84_babel_4328_datetime2_f4()
 go
 
-select * from babel_4328_datetime2_v5
+select * from h42df84_babel_4328_datetime2_v5
 go
 
-exec babel_4328_datetime2_p5
+exec h42df84_babel_4328_datetime2_p5
 go
 
-select babel_4328_datetime2_f5()
+select h42df84_babel_4328_datetime2_f5()
 go
 
-select * from babel_4328_datetime2_v6
+select * from h42df84_babel_4328_datetime2_v6
 go
 
-exec babel_4328_datetime2_p6
+exec h42df84_babel_4328_datetime2_p6
 go
 
-select babel_4328_datetime2_f6()
+select h42df84_babel_4328_datetime2_f6()
 go
 
 

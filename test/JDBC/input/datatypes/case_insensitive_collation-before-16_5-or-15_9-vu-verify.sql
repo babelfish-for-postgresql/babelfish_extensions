@@ -1,34 +1,34 @@
 -- sla 90000
-select name from sys.columns where name = 'Test';
+select name from sys.columns where name = 'h405a7e_Test';
 go
 
-select name from sys.columns where name = 'TesT';
+select name from sys.columns where name = 'h405a7e_TesT';
 go
 
-select COUNT(*) FROM sys.tables WHERE name = 'cameltable';
+select COUNT(*) FROM sys.tables WHERE name = 'h405a7e_cameltable';
 go
 
-select COUNT(*) FROM sys.tables WHERE name = 'CAMELTABLE';
+select COUNT(*) FROM sys.tables WHERE name = 'h405a7e_CAMELTABLE';
 go
 
-select COUNT(*) FROM sys.tables WHERE name = 'CaMeLtAbLe';
+select COUNT(*) FROM sys.tables WHERE name = 'h405a7e_CaMeLtAbLe';
 go
 
 SELECT COUNT(*) FROM sys.columns WHERE name = 'cAmElCoLuMn';
 go
 
-select name from sys.databases where name = 'test';
+select name from sys.databases where name = 'h405a7e_test';
 go
 
-select name from sys.databases where name = 'TEST';
+select name from sys.databases where name = 'h405a7e_TEST';
 go
 
-select * from vB;
+select * from h405a7e_vB;
 go
 
 SELECT t.TABLE_NAME
 FROM INFORMATION_SCHEMA.TABLES AS t
-JOIN sys.objects o ON t.TABLE_NAME = o.name where o.name = 'mytable';
+JOIN sys.objects o ON t.TABLE_NAME = o.name where o.name = 'h405a7e_mytable';
 go
 
 -- [BABEL-2981]
@@ -37,8 +37,8 @@ select typ.typname, coll.collname from pg_type typ join pg_collation coll on typ
  where typnamespace = (select oid from pg_namespace where nspname = 'sys') order by typ.typname;
 go
 
-create table t_rcv16 (a [dbo].[myTyp6]);
+create table h405a7e_t_rcv16 (a [dbo].[h405a7e_myTyp6]);
 go
 
-create table t_rcv17(a dbo.myTyp6);
+create table h405a7e_t_rcv17(a dbo.h405a7e_myTyp6);
 go

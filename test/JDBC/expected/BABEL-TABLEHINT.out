@@ -1,65 +1,65 @@
-create sequence t1_sec start with 1;
+create sequence h2b6b95_t1_sec start with 1;
 go
-create table t1 (id int default nextval('t1_sec'), a int);
+create table h2b6b95_t1 (id int default nextval('h2b6b95_t1_sec'), a int);
 go
 
 -- Only checking the syntax. 
 -- INSERT
-insert into t1 with(invalid_hint) (a) values (1); -- syntax error
+insert into h2b6b95_t1 with(invalid_hint) (a) values (1); -- syntax error
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: syntax error near 'invalid_hint' at line 3 and character position 20)~~
+~~ERROR (Message: syntax error near 'invalid_hint' at line 3 and character position 28)~~
 
-insert into t1 with() (a) values (1);             -- syntax error
+insert into h2b6b95_t1 with() (a) values (1);             -- syntax error
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: syntax error near ')' at line 1 and character position 20)~~
+~~ERROR (Message: syntax error near ')' at line 1 and character position 28)~~
 
-insert into t1 with((nowait)) (a) values (2);      -- syntax error
+insert into h2b6b95_t1 with((nowait)) (a) values (2);      -- syntax error
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: syntax error near '(' at line 1 and character position 20)~~
+~~ERROR (Message: syntax error near '(' at line 1 and character position 28)~~
 
-insert into t1 with('nowait') (a) values (3);      -- syntax error
+insert into h2b6b95_t1 with('nowait') (a) values (3);      -- syntax error
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: syntax error near ''nowait'' at line 1 and character position 20)~~
+~~ERROR (Message: syntax error near ''nowait'' at line 1 and character position 28)~~
 
-insert into t1 with(123nowait) (a) values (4);     -- syntax error
+insert into h2b6b95_t1 with(123nowait) (a) values (4);     -- syntax error
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: syntax error near '123' at line 1 and character position 20)~~
+~~ERROR (Message: syntax error near '123' at line 1 and character position 28)~~
 
-insert into t1 with($nowait) (a) values (5);       -- syntax error
+insert into h2b6b95_t1 with($nowait) (a) values (5);       -- syntax error
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: syntax error near '$' at line 1 and character position 20)~~
+~~ERROR (Message: syntax error near '$' at line 1 and character position 28)~~
 
-insert into t1 with(nowait.serializable) (a) values (6);  -- syntax error
+insert into h2b6b95_t1 with(nowait.serializable) (a) values (6);  -- syntax error
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: syntax error near '.' at line 1 and character position 26)~~
+~~ERROR (Message: syntax error near '.' at line 1 and character position 34)~~
 
-insert into t1 with(nowait) (a) values (7);
+insert into h2b6b95_t1 with(nowait) (a) values (7);
 go
 ~~ROW COUNT: 1~~
 
-insert into t1 with(nowait serializable) (a) values (8);
+insert into h2b6b95_t1 with(nowait serializable) (a) values (8);
 go
 ~~ROW COUNT: 1~~
 
-insert into t1 with(nowait, serializable) (a) values (9);
+insert into h2b6b95_t1 with(nowait, serializable) (a) values (9);
 go
 ~~ROW COUNT: 1~~
 
-select * from t1 order by id;
+select * from h2b6b95_t1 order by id;
 go
 ~~START~~
 int#!#int
@@ -70,19 +70,19 @@ int#!#int
 
 
 -- DELETE
-delete from t1 with (nowait) where a = 7;
+delete from h2b6b95_t1 with (nowait) where a = 7;
 go
 ~~ROW COUNT: 1~~
 
-delete from t1 with (nowait serializable) where a = 8;
+delete from h2b6b95_t1 with (nowait serializable) where a = 8;
 go
 ~~ROW COUNT: 1~~
 
-delete from t1 with (nowait, serializable) where a = 9;
+delete from h2b6b95_t1 with (nowait, serializable) where a = 9;
 go
 ~~ROW COUNT: 1~~
 
-select * from t1 order by id;
+select * from h2b6b95_t1 order by id;
 go
 ~~START~~
 int#!#int
@@ -90,11 +90,11 @@ int#!#int
 
 
 -- UPDATE
-insert into t1 (a) values (1), (2), (3);
+insert into h2b6b95_t1 (a) values (1), (2), (3);
 go
 ~~ROW COUNT: 3~~
 
-select * from t1 order by id;
+select * from h2b6b95_t1 order by id;
 go
 ~~START~~
 int#!#int
@@ -103,22 +103,22 @@ int#!#int
 6#!#3
 ~~END~~
 
-update t1 with (nowait)
+update h2b6b95_t1 with (nowait)
 set a = 11 where a = 1;
 go
 ~~ROW COUNT: 1~~
 
-update t1 with (nowait serializable) 
+update h2b6b95_t1 with (nowait serializable) 
 set a = 22 where a = 2;
 go
 ~~ROW COUNT: 1~~
 
-update t1 with (nowait, serializable)
+update h2b6b95_t1 with (nowait, serializable)
 set a = 33 where a = 3;
 go
 ~~ROW COUNT: 1~~
 
-select * from t1 order by id;
+select * from h2b6b95_t1 order by id;
 go
 ~~START~~
 int#!#int
@@ -129,7 +129,7 @@ int#!#int
 
 
 -- SELECT
-select * from t1 with (nowait) order by id;
+select * from h2b6b95_t1 with (nowait) order by id;
 go
 ~~START~~
 int#!#int
@@ -138,7 +138,7 @@ int#!#int
 6#!#33
 ~~END~~
 
-select * from t1 with (nowait serializable) order by id;
+select * from h2b6b95_t1 with (nowait serializable) order by id;
 go
 ~~START~~
 int#!#int
@@ -147,7 +147,7 @@ int#!#int
 6#!#33
 ~~END~~
 
-select * from t1 with (nowait, serializable) order by id;
+select * from h2b6b95_t1 with (nowait, serializable) order by id;
 go
 ~~START~~
 int#!#int
@@ -157,7 +157,7 @@ int#!#int
 ~~END~~
 
 
-select * from t1 with (index=i1) order by id;
+select * from h2b6b95_t1 with (index=i1) order by id;
 go
 ~~START~~
 int#!#int
@@ -166,7 +166,7 @@ int#!#int
 6#!#33
 ~~END~~
 
-select * from t1 with (index(i1)) order by id;
+select * from h2b6b95_t1 with (index(i1)) order by id;
 go
 ~~START~~
 int#!#int
@@ -175,7 +175,7 @@ int#!#int
 6#!#33
 ~~END~~
 
-select * from t1 with (index(i1, i2)) order by id;
+select * from h2b6b95_t1 with (index(i1, i2)) order by id;
 go
 ~~START~~
 int#!#int
@@ -184,7 +184,7 @@ int#!#int
 6#!#33
 ~~END~~
 
-select count(*) from t1 s1 with (index(i1,i2)) join t1 s2 with (index=i3) on s1.a=s2.a;
+select count(*) from h2b6b95_t1 s1 with (index(i1,i2)) join h2b6b95_t1 s2 with (index=i3) on s1.a=s2.a;
 go
 ~~START~~
 int
@@ -193,7 +193,7 @@ int
 
 
 -- BABEL-1148: Use table hints w/o WITH keyword
-select * from t1 (tablock) order by id; -- success 
+select * from h2b6b95_t1 (tablock) order by id; -- success 
 go
 ~~START~~
 int#!#int
@@ -202,14 +202,14 @@ int#!#int
 6#!#33
 ~~END~~
 
-select * from t1 (tablock, index(i1)) order by id; -- syntax error
+select * from h2b6b95_t1 (tablock, index(i1)) order by id; -- syntax error
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: syntax error near 'index' at line 1 and character position 27)~~
+~~ERROR (Message: syntax error near 'index' at line 1 and character position 35)~~
 
 -- BABEL-1263: syntax "FROM [table] ([table_hint]) [alias]" should be supported
-Select * FROM t1 n1 (Nolock) WHERE (Select Count(*) FROM t1 (Nolock) n2) <= 0;
+Select * FROM h2b6b95_t1 n1 (Nolock) WHERE (Select Count(*) FROM h2b6b95_t1 (Nolock) n2) <= 0;
 go
 ~~START~~
 int#!#int
@@ -217,7 +217,7 @@ int#!#int
 
 
 -- Clean up
-drop table t1;
+drop table h2b6b95_t1;
 go
-drop sequence t1_sec;
+drop sequence h2b6b95_t1_sec;
 go

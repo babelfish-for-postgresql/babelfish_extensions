@@ -1,5 +1,5 @@
-drop table gh_1412_t1;
+drop table h5a4534_gh_1412_t1;
 GO
 
-drop view gh_1412_v1;
+drop view h5a4534_gh_1412_v1;
 GO

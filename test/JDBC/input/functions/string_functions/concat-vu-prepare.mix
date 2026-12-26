@@ -1,14 +1,14 @@
 -- tsql
-CREATE TYPE dbo.babel_3409_concat_imageUDT FROM image;
+CREATE TYPE dbo.h414e7c_babel_3409_concat_imageUDT FROM image;
 GO
 
-CREATE TYPE dbo.babel_3409_concat_varUDT FROM varchar(50);
+CREATE TYPE dbo.h414e7c_babel_3409_concat_varUDT FROM varchar(50);
 GO
 
 -- Test with different datatypes supported & non-supported for arguments
 -- Supported: char, varchar, nchar, nvarchar, int, bigint, smallint, tinyint, numeric, float, real, bit, decimal, smallmoney, money, datetime, datetime2, binary, varbinary, date, time, datetimeoffset, smalldatetime, image, text, ntext
 -- Unsupported: geometry, geography, sql_variant, xml
-CREATE TABLE babel_3409_concat_t1(
+CREATE TABLE h414e7c_babel_3409_concat_t1(
     id int,
     col_char char(20),
     col_varchar varchar(50),
@@ -38,15 +38,15 @@ CREATE TABLE babel_3409_concat_t1(
     col_ntext ntext,
     col_sql_variant sql_variant,
     col_xml xml,
-    col_varUDT dbo.babel_3409_concat_varUDT,
-    col_imageUDT dbo.babel_3409_concat_imageUDT,
+    col_varUDT dbo.h414e7c_babel_3409_concat_varUDT,
+    col_imageUDT dbo.h414e7c_babel_3409_concat_imageUDT,
     col_geometry geometry,
     col_geography geography
 )
 GO
 
 
-INSERT INTO babel_3409_concat_t1 VALUES(
+INSERT INTO h414e7c_babel_3409_concat_t1 VALUES(
     1,
     N'abc',
     N'abc',
@@ -398,7 +398,7 @@ INSERT INTO babel_3409_concat_t1 VALUES(
 )
 GO
 
-CREATE TABLE babel_3409_concat_t2(
+CREATE TABLE h414e7c_babel_3409_concat_t2(
     id int,
     col1_cias varchar(50) collate chinese_prc_ci_as,
     col1_ciai varchar(50) collate chinese_prc_ci_ai,
@@ -409,7 +409,7 @@ CREATE TABLE babel_3409_concat_t2(
 )
 GO
 
-INSERT INTO babel_3409_concat_t2 VALUES
+INSERT INTO h414e7c_babel_3409_concat_t2 VALUES
 (
     1,
     N'比尔·拉',
@@ -439,55 +439,55 @@ INSERT INTO babel_3409_concat_t2 VALUES
 )
 GO
 
-CREATE VIEW babel_3409_concat_dep_view1 AS
-    SELECT CONCAT(col_varchar, col_char, col_varbinary, col_text) AS concatenated_column FROM babel_3409_concat_t1
+CREATE VIEW h414e7c_babel_3409_concat_dep_view1 AS
+    SELECT CONCAT(col_varchar, col_char, col_varbinary, col_text) AS concatenated_column FROM h414e7c_babel_3409_concat_t1
 GO
 
-CREATE PROCEDURE babel_3409_concat_dep_proc1 AS
-    SELECT CONCAT(col_varchar, col_char, col_varbinary, col_text) FROM babel_3409_concat_t1 ORDER BY id
+CREATE PROCEDURE h414e7c_babel_3409_concat_dep_proc1 AS
+    SELECT CONCAT(col_varchar, col_char, col_varbinary, col_text) FROM h414e7c_babel_3409_concat_t1 ORDER BY id
 GO
 
-CREATE FUNCTION babel_3409_concat_dep_func1()
+CREATE FUNCTION h414e7c_babel_3409_concat_dep_func1()
 RETURNS NVARCHAR(50)
 AS
 BEGIN
-RETURN (SELECT TOP 1 CONCAT(col_varchar, col_char, col_varbinary, col_text) FROM babel_3409_concat_t1 ORDER BY id)
+RETURN (SELECT TOP 1 CONCAT(col_varchar, col_char, col_varbinary, col_text) FROM h414e7c_babel_3409_concat_t1 ORDER BY id)
 END
 GO
 
-CREATE FUNCTION babel_3409_concat_itvf_func1()
+CREATE FUNCTION h414e7c_babel_3409_concat_itvf_func1()
 RETURNS TABLE
 AS
-RETURN (SELECT TOP 1 CONCAT(col_nvarchar, col_nchar, col_int, col_bigint, col_smallint, col_tinyint, col_numeric, col_float, col_real, col_bit) AS concatenated_column FROM babel_3409_concat_t1 ORDER BY id)
+RETURN (SELECT TOP 1 CONCAT(col_nvarchar, col_nchar, col_int, col_bigint, col_smallint, col_tinyint, col_numeric, col_float, col_real, col_bit) AS concatenated_column FROM h414e7c_babel_3409_concat_t1 ORDER BY id)
 GO
 
-CREATE VIEW babel_3409_concat_dep_view2 AS
-    SELECT CONCAT(col_nvarchar, col_nchar, col_varchar, col_decimal, col_smalldatetime) AS concatenated_column FROM babel_3409_concat_t1
+CREATE VIEW h414e7c_babel_3409_concat_dep_view2 AS
+    SELECT CONCAT(col_nvarchar, col_nchar, col_varchar, col_decimal, col_smalldatetime) AS concatenated_column FROM h414e7c_babel_3409_concat_t1
 GO
 
-CREATE PROCEDURE babel_3409_concat_dep_proc2 AS
-    SELECT CONCAT(col_nvarchar, col_money, col_datetime, col_datetime2, col_binary, col_date, col_time, col_datetimeoffset) FROM babel_3409_concat_t1 ORDER BY id
+CREATE PROCEDURE h414e7c_babel_3409_concat_dep_proc2 AS
+    SELECT CONCAT(col_nvarchar, col_money, col_datetime, col_datetime2, col_binary, col_date, col_time, col_datetimeoffset) FROM h414e7c_babel_3409_concat_t1 ORDER BY id
 GO
 
-CREATE FUNCTION babel_3409_concat_dep_func2()
+CREATE FUNCTION h414e7c_babel_3409_concat_dep_func2()
 RETURNS NVARCHAR(50)
 AS
 BEGIN
-RETURN (SELECT TOP 1 CONCAT(col_nvarchar, col_varbinary, col_text, col_ntext) FROM babel_3409_concat_t1 ORDER BY id)
+RETURN (SELECT TOP 1 CONCAT(col_nvarchar, col_varbinary, col_text, col_ntext) FROM h414e7c_babel_3409_concat_t1 ORDER BY id)
 END
 GO
 
-CREATE FUNCTION babel_3409_concat_itvf_func2()
+CREATE FUNCTION h414e7c_babel_3409_concat_itvf_func2()
 RETURNS TABLE
 AS
-RETURN (SELECT TOP 1 CONCAT(col_nvarchar, col_varchar, col_char, col_nchar) AS concatenated_column FROM babel_3409_concat_t1 ORDER BY id)
+RETURN (SELECT TOP 1 CONCAT(col_nvarchar, col_varchar, col_char, col_nchar) AS concatenated_column FROM h414e7c_babel_3409_concat_t1 ORDER BY id)
 GO
 
-CREATE PROCEDURE babel_3409_cast_time_to_varchar_proc @a VARCHAR(100) AS
+CREATE PROCEDURE h414e7c_babel_3409_cast_time_to_varchar_proc @a VARCHAR(100) AS
     SELECT @a;
 GO
 
-CREATE FUNCTION babel_3409_cast_time_to_varchar_func(@a VARCHAR(100))
+CREATE FUNCTION h414e7c_babel_3409_cast_time_to_varchar_func(@a VARCHAR(100))
 RETURNS VARCHAR(100)
 AS
 BEGIN
@@ -495,11 +495,11 @@ RETURN @a;
 END
 GO
 
-CREATE PROCEDURE babel_3409_cast_time_to_nvarchar_proc @a NVARCHAR(100) AS
+CREATE PROCEDURE h414e7c_babel_3409_cast_time_to_nvarchar_proc @a NVARCHAR(100) AS
     SELECT @a;
 GO
 
-CREATE FUNCTION babel_3409_cast_time_to_nvarchar_func(@a NVARCHAR(100))
+CREATE FUNCTION h414e7c_babel_3409_cast_time_to_nvarchar_func(@a NVARCHAR(100))
 RETURNS NVARCHAR(100)
 AS
 BEGIN
@@ -507,11 +507,11 @@ RETURN @a;
 END
 GO
 
-CREATE PROCEDURE babel_3409_cast_date_to_varchar_proc @a VARCHAR(100) AS
+CREATE PROCEDURE h414e7c_babel_3409_cast_date_to_varchar_proc @a VARCHAR(100) AS
     SELECT @a;
 GO
 
-CREATE FUNCTION babel_3409_cast_date_to_varchar_func(@a VARCHAR(100))
+CREATE FUNCTION h414e7c_babel_3409_cast_date_to_varchar_func(@a VARCHAR(100))
 RETURNS VARCHAR(100)
 AS
 BEGIN
@@ -519,11 +519,11 @@ RETURN @a;
 END
 GO
 
-CREATE PROCEDURE babel_3409_cast_date_to_nvarchar_proc @a NVARCHAR(100) AS
+CREATE PROCEDURE h414e7c_babel_3409_cast_date_to_nvarchar_proc @a NVARCHAR(100) AS
     SELECT @a;
 GO
 
-CREATE FUNCTION babel_3409_cast_date_to_nvarchar_func(@a NVARCHAR(100))
+CREATE FUNCTION h414e7c_babel_3409_cast_date_to_nvarchar_func(@a NVARCHAR(100))
 RETURNS NVARCHAR(100)
 AS
 BEGIN
@@ -531,11 +531,11 @@ RETURN @a;
 END
 GO
 
-CREATE PROCEDURE babel_3409_cast_datetimeoffset_to_varchar_proc @a VARCHAR(100) AS
+CREATE PROCEDURE h414e7c_babel_3409_cast_datetimeoffset_to_varchar_proc @a VARCHAR(100) AS
     SELECT @a;
 GO
 
-CREATE FUNCTION babel_3409_cast_datetimeoffset_to_varchar_func(@a VARCHAR(100))
+CREATE FUNCTION h414e7c_babel_3409_cast_datetimeoffset_to_varchar_func(@a VARCHAR(100))
 RETURNS VARCHAR(100)
 AS
 BEGIN
@@ -543,11 +543,11 @@ RETURN @a;
 END
 GO
 
-CREATE PROCEDURE babel_3409_cast_datetimeoffset_to_nvarchar_proc @a NVARCHAR(100) AS
+CREATE PROCEDURE h414e7c_babel_3409_cast_datetimeoffset_to_nvarchar_proc @a NVARCHAR(100) AS
     SELECT @a;
 GO
 
-CREATE FUNCTION babel_3409_cast_datetimeoffset_to_nvarchar_func(@a NVARCHAR(100))
+CREATE FUNCTION h414e7c_babel_3409_cast_datetimeoffset_to_nvarchar_func(@a NVARCHAR(100))
 RETURNS NVARCHAR(100)
 AS
 BEGIN

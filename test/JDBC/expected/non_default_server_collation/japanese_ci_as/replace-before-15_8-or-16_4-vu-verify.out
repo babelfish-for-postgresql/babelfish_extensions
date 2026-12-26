@@ -210,7 +210,7 @@ varchar
 
 
 -- with table column of type varchar with collation chinese_prc_ci_as
-SELECT replace(a, b, c) FROM babel_4836_replace_chinese_prc_ci_as
+SELECT replace(a, b, c) FROM h471c6d_babel_4836_replace_chinese_prc_ci_as
 GO
 ~~START~~
 varchar
@@ -218,7 +218,7 @@ varchar
 ~~END~~
 
 
-SELECT replace(a, b, c) COLLATE CHINESE_PRC_CI_AS FROM babel_4836_replace_chinese_prc_ci_as
+SELECT replace(a, b, c) COLLATE CHINESE_PRC_CI_AS FROM h471c6d_babel_4836_replace_chinese_prc_ci_as
 GO
 ~~START~~
 varchar
@@ -227,7 +227,7 @@ varchar
 
 
 -- with table column of type varchar with collation chinese_prc_cs_as
-SELECT replace(a, b, c) FROM babel_4836_replace_chinese_prc_cs_as
+SELECT replace(a, b, c) FROM h471c6d_babel_4836_replace_chinese_prc_cs_as
 GO
 ~~START~~
 varchar
@@ -235,7 +235,7 @@ varchar
 ~~END~~
 
 
-SELECT replace(a, b, c) COLLATE CHINESE_PRC_CS_AS FROM babel_4836_replace_chinese_prc_cs_as
+SELECT replace(a, b, c) COLLATE CHINESE_PRC_CS_AS FROM h471c6d_babel_4836_replace_chinese_prc_cs_as
 GO
 ~~START~~
 varchar
@@ -244,7 +244,7 @@ varchar
 
 
 -- with table column of type varchar with collation arabic_prc_ci_as
-SELECT replace(a, b, c) FROM babel_4836_replace_arabic_ci_as
+SELECT replace(a, b, c) FROM h471c6d_babel_4836_replace_arabic_ci_as
 GO
 ~~START~~
 varchar
@@ -252,7 +252,7 @@ varchar
 ~~END~~
 
 
-SELECT replace(a, b, c) COLLATE ARABIC_CI_AS FROM babel_4836_replace_arabic_ci_as
+SELECT replace(a, b, c) COLLATE ARABIC_CI_AS FROM h471c6d_babel_4836_replace_arabic_ci_as
 GO
 ~~START~~
 varchar
@@ -261,7 +261,7 @@ varchar
 
 
 -- with table column of type varchar with collation arabic_prc_cs_as
-SELECT replace(a, b, c) FROM babel_4836_replace_arabic_cs_as
+SELECT replace(a, b, c) FROM h471c6d_babel_4836_replace_arabic_cs_as
 GO
 ~~START~~
 varchar
@@ -269,7 +269,7 @@ varchar
 ~~END~~
 
 
-SELECT replace(a, b, c) COLLATE ARABIC_CS_AS FROM babel_4836_replace_arabic_cs_as
+SELECT replace(a, b, c) COLLATE ARABIC_CS_AS FROM h471c6d_babel_4836_replace_arabic_cs_as
 GO
 ~~START~~
 varchar
@@ -342,7 +342,7 @@ nvarchar
 
 
 -- with table column of type nchar
-SELECT replace(a, b, c) FROM babel_4836_replace_t1 
+SELECT replace(a, b, c) FROM h471c6d_babel_4836_replace_t1 
 GO
 ~~START~~
 nvarchar
@@ -453,7 +453,7 @@ abstuefg
 
 
 -- with table column of type binary
-SELECT replace(a, b, c) FROM babel_4836_replace_t4
+SELECT replace(a, b, c) FROM h471c6d_babel_4836_replace_t4
 GO
 ~~START~~
 varchar
@@ -481,7 +481,7 @@ abstuefg
 
 
 -- with table column of type varbinary
-SELECT replace(a, b, c) FROM babel_4836_replace_t5
+SELECT replace(a, b, c) FROM h471c6d_babel_4836_replace_t5
 GO
 ~~START~~
 varchar
@@ -491,7 +491,7 @@ atuvde
 
 
 -- input type text
-SELECT replace(a, b, c) FROM babel_4836_replace_text
+SELECT replace(a, b, c) FROM h471c6d_babel_4836_replace_text
 GO
 ~~START~~
 varchar
@@ -500,7 +500,7 @@ varchar
 
 
 DECLARE @pattern VARCHAR(20) = '?de', @replacement VARCHAR(10) = 'x?y';
-SELECT replace(a, @pattern, @replacement) FROM babel_4836_replace_text
+SELECT replace(a, @pattern, @replacement) FROM h471c6d_babel_4836_replace_text
 GO
 ~~START~~
 varchar
@@ -509,7 +509,7 @@ varchar
 
 
 -- input type ntext
-SELECT replace(a, b, c) FROM babel_4836_replace_ntext
+SELECT replace(a, b, c) FROM h471c6d_babel_4836_replace_ntext
 GO
 ~~START~~
 nvarchar
@@ -518,7 +518,7 @@ nvarchar
 
 
 DECLARE @pattern NVARCHAR(20) = N'🙂de', @replacement NVARCHAR(10) = N'x🙂y';
-SELECT replace(a, @pattern, @replacement) FROM babel_4836_replace_ntext
+SELECT replace(a, @pattern, @replacement) FROM h471c6d_babel_4836_replace_ntext
 GO
 ~~START~~
 nvarchar
@@ -527,7 +527,7 @@ nvarchar
 
 
 -- dependent objects
-SELECT * FROM babel_4836_replace_dep_view
+SELECT * FROM h471c6d_babel_4836_replace_dep_view
 GO
 ~~START~~
 text
@@ -535,7 +535,7 @@ text
 ~~END~~
 
 
-SELECT * FROM babel_4836_replace_dep_view1
+SELECT * FROM h471c6d_babel_4836_replace_dep_view1
 GO
 ~~START~~
 text
@@ -543,7 +543,7 @@ text
 ~~END~~
 
 
-EXEC babel_4836_replace_dep_proc
+EXEC h471c6d_babel_4836_replace_dep_proc
 GO
 ~~START~~
 nvarchar
@@ -551,7 +551,7 @@ nvarchar
 ~~END~~
 
 
-SELECT * FROM babel_4836_replace_dep_func()
+SELECT * FROM h471c6d_babel_4836_replace_dep_func()
 GO
 ~~START~~
 nvarchar
@@ -559,7 +559,7 @@ nvarchar
 ~~END~~
 
 
-SELECT * FROM babel_4836_replace_itvf_func()
+SELECT * FROM h471c6d_babel_4836_replace_itvf_func()
 GO
 ~~START~~
 text
@@ -2154,7 +2154,7 @@ ABCD
 
 -- input type UDT
 -- in table babel_4836_replace_image_UDT_t, col 'a', 'b' and 'c' has basetype image
-SELECT replace(a, b, c) FROM babel_4836_replace_image_UDT_t
+SELECT replace(a, b, c) FROM h471c6d_babel_4836_replace_image_UDT_t
 GO
 ~~ERROR (Code: 33557097)~~
 
@@ -2162,7 +2162,7 @@ GO
 
 
 -- in table babel_4836_replace_var_UDT_t, col 'a', 'b' and 'c' has basetype varchar
-SELECT replace(b, b, c) FROM babel_4836_replace_var_UDT_t
+SELECT replace(b, b, c) FROM h471c6d_babel_4836_replace_var_UDT_t
 GO
 ~~START~~
 varchar
@@ -2672,21 +2672,21 @@ GO
 ~~ERROR (Message: Argument data type uniqueidentifier is invalid for argument 1 of replace function.)~~
 
 
-SELECT replace(a, a, a) FROM babel_4836_replace_image;
+SELECT replace(a, a, a) FROM h471c6d_babel_4836_replace_image;
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: Argument data type image is invalid for argument 1 of replace function.)~~
 
 
-SELECT replace('a', a, 'a') FROM babel_4836_replace_image;
+SELECT replace('a', a, 'a') FROM h471c6d_babel_4836_replace_image;
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: Argument data type image is invalid for argument 2 of replace function.)~~
 
 
-SELECT replace('a', 'a', a) FROM babel_4836_replace_image;
+SELECT replace('a', 'a', a) FROM h471c6d_babel_4836_replace_image;
 GO
 ~~ERROR (Code: 33557097)~~
 
@@ -2694,7 +2694,7 @@ GO
 
 
 DECLARE @pattern VARCHAR(10) = '6F', @replacement VARCHAR(10) = '5A';
-SELECT replace(a, @pattern, @replacement) from babel_4836_replace_image;
+SELECT replace(a, @pattern, @replacement) from h471c6d_babel_4836_replace_image;
 GO
 ~~ERROR (Code: 33557097)~~
 

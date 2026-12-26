@@ -266,14 +266,14 @@ go
 CREATE FUNCTION pgss_f1(@a INT) RETURNS INT AS BEGIN RETURN (@a + 1) END; 
 go
 
-CREATE SEQUENCE [dbo].[newCounter] AS int START WITH 5 increment by 5 
+CREATE SEQUENCE [dbo].[h8b6361_newCounter] AS int START WITH 5 increment by 5 
 go
 
 -- this will show up as select nextval() in the view
-SELECT NEXT VALUE FOR [dbo].[newCounter]
+SELECT NEXT VALUE FOR [dbo].[h8b6361_newCounter]
 go
 
-DROP SEQUENCE [dbo].[newCounter]
+DROP SEQUENCE [dbo].[h8b6361_newCounter]
 go
 
 -- Inline table-valued function

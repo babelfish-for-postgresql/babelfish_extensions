@@ -1,4 +1,4 @@
-SELECT * FROM babel_3221_view;
+SELECT * FROM h23319a_babel_3221_view;
 go
 ~~START~~
 int#!#uniqueidentifier#!#money
@@ -6,7 +6,7 @@ int#!#uniqueidentifier#!#money
 ~~END~~
 
 
-SELECT * FROM babel_3221_view_2;
+SELECT * FROM h23319a_babel_3221_view_2;
 go
 ~~START~~
 varchar
@@ -14,14 +14,14 @@ Y
 ~~END~~
 
 
-DROP VIEW babel_3221_view;
+DROP VIEW h23319a_babel_3221_view;
 go
 
-DROP VIEW babel_3221_view_2;
+DROP VIEW h23319a_babel_3221_view_2;
 go
 
-DROP TABLE babel_3221_table_1;
+DROP TABLE h23319a_babel_3221_table_1;
 go
 
-DROP TABLE babel_3221_table_2;
+DROP TABLE h23319a_babel_3221_table_2;
 go

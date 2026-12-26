@@ -1,29 +1,29 @@
-DROP VIEW fn_varbintohexsubstring_vu_prepare_view
+DROP VIEW hc97a76_fn_varbintohexsubstring_vu_prepare_view
 GO
 
-DROP PROC fn_varbintohexsubstring_vu_prepare_proc
+DROP PROC hc97a76_fn_varbintohexsubstring_vu_prepare_proc
 GO
 
-DROP FUNCTION fn_varbintohexsubstring_vu_prepare_func
+DROP FUNCTION hc97a76_fn_varbintohexsubstring_vu_prepare_func
 GO
 
-DROP TABLE babel_5654_t1
+DROP TABLE hc97a76_babel_5654_t1
 GO
 
-DROP TABLE babel_5654_t2
+DROP TABLE hc97a76_babel_5654_t2
 GO
 
-DROP TABLE babel_5654_t3
+DROP TABLE hc97a76_babel_5654_t3
 GO
 
-DROP TYPE SetPrefixType
+DROP TYPE hc97a76_SetPrefixType
 GO
 
-DROP TYPE ExpressionType
+DROP TYPE hc97a76_ExpressionType
 GO
 
-DROP TYPE StartOffsetType
+DROP TYPE hc97a76_StartOffsetType
 GO
 
-DROP TYPE SubstrLengthType
+DROP TYPE hc97a76_SubstrLengthType
 GO

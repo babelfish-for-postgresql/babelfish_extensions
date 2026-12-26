@@ -1,23 +1,23 @@
-SELECT * FROM testBINARY_dt1
+SELECT * FROM h176c74_testBINARY_dt1
 ~~START~~
 binary#!#varbinary
 00000000000004D2#!#00003039
 <NULL>#!#<NULL>
 ~~END~~
 
-SELECT * FROM testBINARY_dt2
+SELECT * FROM h176c74_testBINARY_dt2
 ~~START~~
 varbinary
 <NULL>
 ~~END~~
 
-SELECT * FROM testBINARY_dt3
+SELECT * FROM h176c74_testBINARY_dt3
 ~~START~~
 varbinary#!#int#!#int#!#int#!#int#!#int#!#int#!#int#!#int
 <NULL>#!#1#!#2#!#3#!#4#!#5#!#6#!#7#!#8
 ~~END~~
 
-SELECT * FROM testBINARY_dt4
+SELECT * FROM h176c74_testBINARY_dt4
 ~~START~~
 binary#!#varbinary
 00000000000004D2#!#00003039

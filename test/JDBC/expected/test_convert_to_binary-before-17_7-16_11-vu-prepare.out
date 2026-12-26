@@ -1,11 +1,11 @@
 -- Create test database
-IF NOT EXISTS (SELECT * FROM sys.databases WHERE name = 'TestConvertForBinary')
+IF NOT EXISTS (SELECT * FROM sys.databases WHERE name = 'h4bcff6_TestConvertForBinary')
 BEGIN
-    CREATE DATABASE TestConvertForBinary;
+    CREATE DATABASE h4bcff6_TestConvertForBinary;
 END
 GO
 
-USE TestConvertForBinary;
+USE h4bcff6_TestConvertForBinary;
 GO
 
 -- Create complex test tables

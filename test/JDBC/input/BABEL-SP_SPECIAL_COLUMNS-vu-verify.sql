@@ -9,7 +9,7 @@ go
 exec sp_special_columns @table_name = 'babel_sp_special_columns_vu_prepare_t1'
 go
 
-exec sp_special_columns @table_name = 'babel_sp_special_columns_vu_prepare_t2', @qualifier = 'db1', @scope = 'C'
+exec sp_special_columns @table_name = 'babel_sp_special_columns_vu_prepare_t2', @qualifier = 'h908b90_db1', @scope = 'C'
 go
 
 exec sp_special_columns @table_name = 'babel_sp_special_columns_vu_prepare_t3', @table_owner = 'dbo', @col_type = 'R'

@@ -847,74 +847,74 @@ SELECT CONVERT(TIME, @TM_ICLO)
 GO
 
 -- Dependent objects
-SELECT * FROM test_conv_string_to_time_v1
+SELECT * FROM h30e107_test_conv_string_to_time_v1
 GO
-EXEC test_conv_string_to_time_p1
+EXEC h30e107_test_conv_string_to_time_p1
 GO
-SELECT test_conv_string_to_time_f1()
-GO
-
-SELECT * FROM test_conv_string_to_time_v2
-GO
-EXEC test_conv_string_to_time_p2
-GO
-SELECT test_conv_string_to_time_f2()
+SELECT h30e107_test_conv_string_to_time_f1()
 GO
 
-SELECT * FROM test_conv_string_to_time_v3
+SELECT * FROM h30e107_test_conv_string_to_time_v2
 GO
-EXEC test_conv_string_to_time_p3
+EXEC h30e107_test_conv_string_to_time_p2
 GO
-SELECT test_conv_string_to_time_f3()
-GO
-
-SELECT * FROM test_conv_string_to_time_v4
-GO
-EXEC test_conv_string_to_time_p4
-GO
-SELECT test_conv_string_to_time_f4()
+SELECT h30e107_test_conv_string_to_time_f2()
 GO
 
-SELECT * FROM test_conv_string_to_time_v5
+SELECT * FROM h30e107_test_conv_string_to_time_v3
 GO
-EXEC test_conv_string_to_time_p5
+EXEC h30e107_test_conv_string_to_time_p3
 GO
-SELECT test_conv_string_to_time_f5()
-GO
-
-SELECT * FROM test_conv_string_to_time_v6
-GO
-EXEC test_conv_string_to_time_p6
-GO
-SELECT test_conv_string_to_time_f6()
+SELECT h30e107_test_conv_string_to_time_f3()
 GO
 
-SELECT * FROM test_conv_string_to_time_v7
+SELECT * FROM h30e107_test_conv_string_to_time_v4
 GO
-EXEC test_conv_string_to_time_p7
+EXEC h30e107_test_conv_string_to_time_p4
 GO
-SELECT test_conv_string_to_time_f7()
-GO
-
-SELECT * FROM test_conv_string_to_time_v8
-GO
-EXEC test_conv_string_to_time_p8
-GO
-SELECT test_conv_string_to_time_f8()
+SELECT h30e107_test_conv_string_to_time_f4()
 GO
 
-SELECT * FROM test_conv_string_to_time_v9
+SELECT * FROM h30e107_test_conv_string_to_time_v5
 GO
-EXEC test_conv_string_to_time_p9
+EXEC h30e107_test_conv_string_to_time_p5
 GO
-SELECT test_conv_string_to_time_f9()
-GO
-
-SELECT * FROM test_conv_string_to_time_v10
+SELECT h30e107_test_conv_string_to_time_f5()
 GO
 
-SELECT * FROM test_conv_string_to_time_v11
+SELECT * FROM h30e107_test_conv_string_to_time_v6
+GO
+EXEC h30e107_test_conv_string_to_time_p6
+GO
+SELECT h30e107_test_conv_string_to_time_f6()
 GO
 
-SELECT * FROM test_conv_string_to_time_v12
+SELECT * FROM h30e107_test_conv_string_to_time_v7
+GO
+EXEC h30e107_test_conv_string_to_time_p7
+GO
+SELECT h30e107_test_conv_string_to_time_f7()
+GO
+
+SELECT * FROM h30e107_test_conv_string_to_time_v8
+GO
+EXEC h30e107_test_conv_string_to_time_p8
+GO
+SELECT h30e107_test_conv_string_to_time_f8()
+GO
+
+SELECT * FROM h30e107_test_conv_string_to_time_v9
+GO
+EXEC h30e107_test_conv_string_to_time_p9
+GO
+SELECT h30e107_test_conv_string_to_time_f9()
+GO
+
+SELECT * FROM h30e107_test_conv_string_to_time_v10
+GO
+
+SELECT * FROM h30e107_test_conv_string_to_time_v11
+GO
+
+SELECT * FROM h30e107_test_conv_string_to_time_v12
 GO

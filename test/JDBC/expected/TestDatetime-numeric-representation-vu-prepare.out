@@ -1,4 +1,4 @@
-CREATE VIEW Datetime_view1
+CREATE VIEW h70b210_Datetime_view1
 AS(
     SELECT 
         CAST(CAST(2.5 as BIT) as DATETIME) as re1,

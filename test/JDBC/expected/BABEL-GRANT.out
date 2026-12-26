@@ -1,19 +1,19 @@
 DROP VIEW IF EXISTS my_view;
 GO
 
-DROP TABLE IF EXISTS t1;
+DROP TABLE IF EXISTS hef27e2_t1;
 GO
 
-DROP SEQUENCE IF EXISTS seq_tinyint;
+DROP SEQUENCE IF EXISTS hef27e2_seq_tinyint;
 GO
 
 DROP FUNCTION IF EXISTS my_func;
 GO
 
-DROP PROCEDURE IF EXISTS my_proc;
+DROP PROCEDURE IF EXISTS hef27e2_my_proc;
 GO
 
-DROP TYPE IF EXISTS type_int;
+DROP TYPE IF EXISTS hef27e2_type_int;
 GO
 
 DROP USER IF EXISTS [babel-6067-u1];
@@ -30,7 +30,7 @@ GO
 ---  Prepare Objects
 ---
 ---- SCHEMA
-CREATE SCHEMA scm;
+CREATE SCHEMA hef27e2_scm;
 GO
 
 create SCHEMA scm2;
@@ -43,16 +43,16 @@ CREATE USER [babel-6067-u1] FOR LOGIN [babel-6067-l1]
 GO
 
 ---- TABLE
-CREATE TABLE t1 ( a int, b int);
+CREATE TABLE hef27e2_t1 ( a int, b int);
 GO
 
-INSERT INTO t1 VALUES (1,2);
+INSERT INTO hef27e2_t1 VALUES (1,2);
 GO
 ~~ROW COUNT: 1~~
 
 
 ---- SEQUENCE
-CREATE SEQUENCE seq_tinyint
+CREATE SEQUENCE hef27e2_seq_tinyint
 AS [tinyint]
 START WITH 1
 INCREMENT BY 1
@@ -60,7 +60,7 @@ CACHE  50
 GO
 
 ---- VIEW
-CREATE VIEW my_view AS SELECT * FROM t1;
+CREATE VIEW my_view AS SELECT * FROM hef27e2_t1;
 GO
 
 --- FUNCTION
@@ -68,39 +68,39 @@ CREATE FUNCTION my_func() RETURNS INT AS BEGIN RETURN 1; END;
 GO
 
 --- STORED PROCEDURE
-CREATE PROCEDURE my_proc AS BEGIN SELECT 111; END;
+CREATE PROCEDURE hef27e2_my_proc AS BEGIN SELECT 111; END;
 GO
 
 --- TYPE
-CREATE TYPE type_int FROM INT NOT NULL;
+CREATE TYPE hef27e2_type_int FROM INT NOT NULL;
 GO
 
 
 ---
 ---  Basic Grant / Revoke
 ---
-GRANT SELECT ON SCHEMA::scm TO guest;
+GRANT SELECT ON SCHEMA::hef27e2_scm TO guest;
 GO
 
-GRANT SELECT ON SCHEMA::scm TO PUBLIC;
+GRANT SELECT ON SCHEMA::hef27e2_scm TO PUBLIC;
 GO
 
-REVOKE SELECT ON SCHEMA::scm FROM PUBLIC;
+REVOKE SELECT ON SCHEMA::hef27e2_scm FROM PUBLIC;
 GO
 
-GRANT INSERT ON SCHEMA::scm TO guest;
+GRANT INSERT ON SCHEMA::hef27e2_scm TO guest;
 GO
 
-GRANT ALL ON OBJECT::t1 TO guest WITH GRANT OPTION;
+GRANT ALL ON OBJECT::hef27e2_t1 TO guest WITH GRANT OPTION;
 GO
 
-GRANT ALL ON OBJECT::t1 TO PUBLIC;
+GRANT ALL ON OBJECT::hef27e2_t1 TO PUBLIC;
 GO
 
-REVOKE ALL ON OBJECT::t1 FROM PUBLIC;
+REVOKE ALL ON OBJECT::hef27e2_t1 FROM PUBLIC;
 GO
 
-GRANT ALL ON OBJECT::seq_tinyint TO guest WITH GRANT OPTION;
+GRANT ALL ON OBJECT::hef27e2_seq_tinyint TO guest WITH GRANT OPTION;
 GO
 
 GRANT ALL ON OBJECT::my_view TO guest WITH GRANT OPTION;
@@ -115,16 +115,16 @@ GO
 REVOKE EXECUTE ON OBJECT::my_func FROM PUBLIC;
 GO
 
-GRANT ALL ON OBJECT::my_proc TO guest WITH GRANT OPTION;
+GRANT ALL ON OBJECT::hef27e2_my_proc TO guest WITH GRANT OPTION;
 GO
 
-GRANT ALL ON OBJECT::type_int TO guest WITH GRANT OPTION;
+GRANT ALL ON OBJECT::hef27e2_type_int TO guest WITH GRANT OPTION;
 GO
 
-REVOKE ALL ON OBJECT::t1 TO guest;
+REVOKE ALL ON OBJECT::hef27e2_t1 TO guest;
 GO
 
-REVOKE ALL ON OBJECT::seq_tinyint TO guest;
+REVOKE ALL ON OBJECT::hef27e2_seq_tinyint TO guest;
 GO
 
 REVOKE ALL ON OBJECT::my_view TO guest;
@@ -133,43 +133,43 @@ GO
 REVOKE ALL ON OBJECT::my_func TO guest;
 GO
 
-REVOKE ALL ON OBJECT::my_proc TO guest;
+REVOKE ALL ON OBJECT::hef27e2_my_proc TO guest;
 GO
 
-REVOKE ALL ON OBJECT::type_int TO guest;
+REVOKE ALL ON OBJECT::hef27e2_type_int TO guest;
 GO
 
 REVOKE ALL ON OBJECT::my_func FROM PUBLIC;
 GO
 
-REVOKE ALL ON OBJECT::my_proc FROM PUBLIC;
+REVOKE ALL ON OBJECT::hef27e2_my_proc FROM PUBLIC;
 GO
 
-REVOKE ALL ON OBJECT::type_int FROM PUBLIC;
+REVOKE ALL ON OBJECT::hef27e2_type_int FROM PUBLIC;
 GO
 
-GRANT SELECT ON t1 (a) TO guest;
+GRANT SELECT ON hef27e2_t1 (a) TO guest;
 GO
 
-REVOKE SELECT ON t1 (a) TO guest;
+REVOKE SELECT ON hef27e2_t1 (a) TO guest;
 GO
 
-GRANT SELECT (a) ON t1 TO guest WITH GRANT OPTION;
+GRANT SELECT (a) ON hef27e2_t1 TO guest WITH GRANT OPTION;
 GO
 
-REVOKE GRANT OPTION FOR SELECT (a) ON t1 FROM guest;
+REVOKE GRANT OPTION FOR SELECT (a) ON hef27e2_t1 FROM guest;
 GO
 
-GRANT UPDATE ON t1 (a) TO guest;
+GRANT UPDATE ON hef27e2_t1 (a) TO guest;
 GO
 
-REVOKE UPDATE ON t1 (a) TO guest;
+REVOKE UPDATE ON hef27e2_t1 (a) TO guest;
 GO
 
-GRANT UPDATE (a) ON t1 TO guest WITH GRANT OPTION;
+GRANT UPDATE (a) ON hef27e2_t1 TO guest WITH GRANT OPTION;
 GO
 
-REVOKE GRANT OPTION FOR UPDATE (a) ON t1 FROM guest;
+REVOKE GRANT OPTION FOR UPDATE (a) ON hef27e2_t1 FROM guest;
 GO
 
 GRANT SELECT,INSERT,UPDATE,DELETE,EXECUTE ON SCHEMA::scm2 TO [babel-6067-u1];
@@ -196,10 +196,10 @@ GO
 ~~ERROR (Message: 'REVOKE ALL on Database' is not currently supported in Babelfish)~~
 
 
-REVOKE SELECT ON SCHEMA::scm FROM guest;
+REVOKE SELECT ON SCHEMA::hef27e2_scm FROM guest;
 GO
 
-GRANT showplan ON OBJECT::t1 TO guest;  -- unsupported permission
+GRANT showplan ON OBJECT::hef27e2_t1 TO guest;  -- unsupported permission
 GO
 ~~ERROR (Code: 33557097)~~
 
@@ -213,21 +213,21 @@ GO
 ~~ERROR (Message: 'REVOKE PERMISSION SHOWPLAN' is not currently supported in Babelfish)~~
 
 
-GRANT ALL ON SCHEMA::scm TO guest;
+GRANT ALL ON SCHEMA::hef27e2_scm TO guest;
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: The all permission has been deprecated and is not available for this class of entity.)~~
 
 
-REVOKE ALL ON SCHEMA::scm TO guest;
+REVOKE ALL ON SCHEMA::hef27e2_scm TO guest;
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: The all permission has been deprecated and is not available for this class of entity.)~~
 
 
-GRANT create table ON OBJECT::t1 TO guest;  -- unsupported permission
+GRANT create table ON OBJECT::hef27e2_t1 TO guest;  -- unsupported permission
 GO
 ~~ERROR (Code: 33557097)~~
 
@@ -241,31 +241,31 @@ GO
 ~~ERROR (Message: 'REVOKE PERMISSION CREATE TABLE' is not currently supported in Babelfish)~~
 
 
-GRANT SELECT ON table::t1 TO guest; -- unsupported object
+GRANT SELECT ON table::hef27e2_t1 TO guest; -- unsupported object
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: syntax error near 'table' at line 1 and character position 16)~~
 
 
-REVOKE SELECT ON table::t1 FROM guest; -- unsupported object
+REVOKE SELECT ON table::hef27e2_t1 FROM guest; -- unsupported object
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: syntax error near 'table' at line 1 and character position 17)~~
 
 
-GRANT ALL ON OBJECT::t1 TO guest WITH GRANT OPTION AS superuser;
+GRANT ALL ON OBJECT::hef27e2_t1 TO guest WITH GRANT OPTION AS superuser;
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: 'GRANT AS' is not currently supported in Babelfish)~~
 
 
-GRANT SELECT ON t1 TO PUBLIC;
+GRANT SELECT ON hef27e2_t1 TO PUBLIC;
 GO
 
-REVOKE SELECT ON t1 FROM PUBLIC;
+REVOKE SELECT ON hef27e2_t1 FROM PUBLIC;
 GO
 
 GRANT EXECUTE ON my_func TO PUBLIC;
@@ -274,7 +274,7 @@ GO
 REVOKE EXECUTE ON my_func FROM PUBLIC;
 GO
 
-REVOKE ALL ON OBJECT::t1 TO guest AS superuser;
+REVOKE ALL ON OBJECT::hef27e2_t1 TO guest AS superuser;
 GO
 ~~ERROR (Code: 33557097)~~
 
@@ -376,7 +376,7 @@ GO
 ~~ERROR (Message: 'GRANT ON MESSAGETYPE' is not currently supported in Babelfish)~~
 
 
-GRANT SELECT ON OBJECT::t1 TO public;
+GRANT SELECT ON OBJECT::hef27e2_t1 TO public;
 GO
 
 GRANT EXECUTE ON REMOTE SERVICE BINDING::test TO public;
@@ -400,7 +400,7 @@ GO
 ~~ERROR (Message: 'GRANT ON ROUTE' is not currently supported in Babelfish)~~
 
 
-GRANT EXECUTE ON SCHEMA::scm TO public;
+GRANT EXECUTE ON SCHEMA::hef27e2_scm TO public;
 GO
 
 GRANT EXECUTE ON SEARCH PROPERTY LIST::test TO public;
@@ -445,7 +445,7 @@ GO
 ~~ERROR (Message: 'GRANT ON USER' is not currently supported in Babelfish)~~
 
 
-GRANT EXECUTE ON XML SCHEMA COLLECTION::scm TO public;
+GRANT EXECUTE ON XML SCHEMA COLLECTION::hef27e2_scm TO public;
 GO
 
 GRANT EXECUTE ON scm2.babel_6067_p1 TO [babel-6067-u1];
@@ -546,7 +546,7 @@ GO
 ~~ERROR (Message: 'REVOKE ON MESSAGETYPE' is not currently supported in Babelfish)~~
 
 
-REVOKE SELECT ON OBJECT::t1 TO public;
+REVOKE SELECT ON OBJECT::hef27e2_t1 TO public;
 GO
 
 REVOKE EXECUTE ON REMOTE SERVICE BINDING::test TO public;
@@ -570,7 +570,7 @@ GO
 ~~ERROR (Message: 'REVOKE ON ROUTE' is not currently supported in Babelfish)~~
 
 
-REVOKE EXECUTE ON SCHEMA::scm TO public;
+REVOKE EXECUTE ON SCHEMA::hef27e2_scm TO public;
 GO
 
 REVOKE EXECUTE ON SEARCH PROPERTY LIST::test TO public;
@@ -615,7 +615,7 @@ GO
 ~~ERROR (Message: 'REVOKE ON USER' is not currently supported in Babelfish)~~
 
 
-REVOKE EXECUTE ON XML SCHEMA COLLECTION::scm TO public;
+REVOKE EXECUTE ON XML SCHEMA COLLECTION::hef27e2_scm TO public;
 GO
 
 REVOKE EXECUTE ON SCHEMA::scm2 TO [babel-6067-u1];
@@ -716,7 +716,7 @@ GO
 ~~ERROR (Message: 'DENY' is not currently supported in Babelfish)~~
 
 
-DENY SELECT ON OBJECT::t1 TO public;
+DENY SELECT ON OBJECT::hef27e2_t1 TO public;
 GO
 ~~ERROR (Code: 33557097)~~
 
@@ -744,7 +744,7 @@ GO
 ~~ERROR (Message: 'DENY' is not currently supported in Babelfish)~~
 
 
-DENY EXECUTE ON SCHEMA::scm TO public;
+DENY EXECUTE ON SCHEMA::hef27e2_scm TO public;
 GO
 ~~ERROR (Code: 33557097)~~
 
@@ -793,7 +793,7 @@ GO
 ~~ERROR (Message: 'DENY' is not currently supported in Babelfish)~~
 
 
-DENY EXECUTE ON XML SCHEMA COLLECTION::scm TO public;
+DENY EXECUTE ON XML SCHEMA COLLECTION::hef27e2_scm TO public;
 GO
 ~~ERROR (Code: 33557097)~~
 
@@ -806,7 +806,7 @@ GO
 DROP PROCEDURE IF EXISTS scm2.babel_6067_p1;
 GO
 
-DROP SCHEMA scm;
+DROP SCHEMA hef27e2_scm;
 GO
 
 DROP SCHEMA scm2;
@@ -815,19 +815,19 @@ GO
 DROP VIEW IF EXISTS my_view;
 GO
 
-DROP TABLE IF EXISTS t1;
+DROP TABLE IF EXISTS hef27e2_t1;
 GO
 
-DROP SEQUENCE IF EXISTS seq_tinyint;
+DROP SEQUENCE IF EXISTS hef27e2_seq_tinyint;
 GO
 
 DROP FUNCTION IF EXISTS my_func;
 GO
 
-DROP PROCEDURE IF EXISTS my_proc;
+DROP PROCEDURE IF EXISTS hef27e2_my_proc;
 GO
 
-DROP TYPE IF EXISTS type_int;
+DROP TYPE IF EXISTS hef27e2_type_int;
 GO
 
 DROP USER IF EXISTS [babel-6067-u1];

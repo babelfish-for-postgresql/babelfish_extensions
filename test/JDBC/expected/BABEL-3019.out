@@ -1,24 +1,24 @@
 -- tsql
 
-CREATE TABLE t1 ( a INT, b INT);
+CREATE TABLE h3a0359_t1 ( a INT, b INT);
 GO
 
-CREATE LOGIN tester WITH PASSWORD='12341234';
+CREATE LOGIN h3a0359_tester WITH PASSWORD='12341234';
 GO
 
-CREATE USER tester FOR LOGIN tester;
+CREATE USER h3a0359_tester FOR LOGIN h3a0359_tester;
 GO
 
-GRANT SELECT ON t1 TO tester;
+GRANT SELECT ON h3a0359_t1 TO h3a0359_tester;
 GO
 
 -- procedure
-CREATE PROC p1 @a INT, @b FLOAT AS
+CREATE PROC h3a0359_p1 @a INT, @b FLOAT AS
 SELECT @a, @b;
 GO
 
 -- scalar function
-CREATE FUNCTION f1(@a INT)	
+CREATE FUNCTION h3a0359_f1(@a INT)	
 RETURNS INT AS
 BEGIN
 	RETURN (@a + 1)
@@ -26,13 +26,13 @@ END
 GO
 
 -- table function
-CREATE FUNCTION f2 (@a INT)
+CREATE FUNCTION h3a0359_f2 (@a INT)
 RETURNS TABLE AS
 RETURN (SELECT @a + 1 AS col);
 go
 
 -- domain
-CREATE TYPE ty1 FROM varchar(11) NOT NULL;
+CREATE TYPE h3a0359_ty1 FROM varchar(11) NOT NULL;
 GO
 
 -- table type
@@ -43,38 +43,38 @@ GO
 GRANT CREATE ON SCHEMA public TO PUBLIC;
 GO
 
-SET ROLE master_tester;
+SET ROLE master_h3a0359_tester;
 GO
 
-CALL master_dbo.p1(1,2);
+CALL master_dbo.h3a0359_p1(1,2);
 GO
 ~~ERROR (Code: 0)~~
 
-~~ERROR (Message: ERROR: permission denied for procedure p1
+~~ERROR (Message: ERROR: permission denied for procedure h3a0359_p1
     Server SQLState: 42501)~~
 
 
-SELECT master_dbo.f1(1) ; 
+SELECT master_dbo.h3a0359_f1(1) ; 
 GO
 ~~ERROR (Code: 0)~~
 
-~~ERROR (Message: ERROR: permission denied for function f1
+~~ERROR (Message: ERROR: permission denied for function h3a0359_f1
     Server SQLState: 42501)~~
 
 
-SELECT * from master_dbo.f2(1);
+SELECT * from master_dbo.h3a0359_f2(1);
 GO
 ~~ERROR (Code: 0)~~
 
-~~ERROR (Message: ERROR: permission denied for function f2
+~~ERROR (Message: ERROR: permission denied for function h3a0359_f2
     Server SQLState: 42501)~~
 
 
-CREATE TABLE public.test ( a master_dbo.ty1);
+CREATE TABLE public.h3a0359_test ( a master_dbo.h3a0359_ty1);
 GO
 ~~ERROR (Code: 0)~~
 
-~~ERROR (Message: ERROR: permission denied for type master_dbo.ty1
+~~ERROR (Message: ERROR: permission denied for type master_dbo.h3a0359_ty1
     Server SQLState: 42501)~~
 
 
@@ -90,34 +90,34 @@ RESET ROLE;
 GO
 
 -- workaround for TSQL schema permission
-REVOKE ALL ON SCHEMA master_dbo FROM master_tester;
+REVOKE ALL ON SCHEMA master_dbo FROM master_h3a0359_tester;
 GO
 
 -- tsql
 DROP TYPE ty2;
 GO
 
-DROP TYPE ty1;
+DROP TYPE h3a0359_ty1;
 GO
 
-DROP FUNCTION f2;
+DROP FUNCTION h3a0359_f2;
 GO
 
-DROP FUNCTION f1;
+DROP FUNCTION h3a0359_f1;
 GO
 
-DROP PROCEDURE p1;
+DROP PROCEDURE h3a0359_p1;
 GO
 
-REVOKE ALL ON t1 FROM tester;
+REVOKE ALL ON h3a0359_t1 FROM h3a0359_tester;
 GO
 
-DROP TABLE t1;
+DROP TABLE h3a0359_t1;
 GO
 
-DROP LOGIN tester;
+DROP LOGIN h3a0359_tester;
 GO
 
-DROP USER tester;
+DROP USER h3a0359_tester;
 GO
 

@@ -1,5 +1,5 @@
 -- Test datetime default value
-select a from babel_datetime_vu_prepare_testing_1 where b = 1
+select a from h3b5466_babel_datetime_vu_prepare_testing_1 where b = 1
 go
 ~~START~~
 datetime
@@ -8,7 +8,7 @@ datetime
 
 
 -- Testing inserting into the table
-select * from babel_datetime_vu_prepare_testing
+select * from h3b5466_babel_datetime_vu_prepare_testing
 go
 ~~START~~
 datetime
@@ -25,7 +25,7 @@ datetime
 
 
 -- Test comparision with datetime/smalldatetime/date
-select * from babel_datetime_vu_prepare_testing where dt >= smalldatetime('2000-01-01 00:00:59')
+select * from h3b5466_babel_datetime_vu_prepare_testing where dt >= smalldatetime('2000-01-01 00:00:59')
 go
 ~~START~~
 datetime
@@ -33,7 +33,7 @@ datetime
 2020-03-14 00:00:00.0
 ~~END~~
 
-select * from babel_datetime_vu_prepare_testing where dt >= datetime('1992-05-23 23:40:00') 
+select * from h3b5466_babel_datetime_vu_prepare_testing where dt >= datetime('1992-05-23 23:40:00') 
                     and dt < datetime('1992-05-23 23:41:00')
 go
 ~~START~~
@@ -42,7 +42,7 @@ datetime
 1992-05-23 23:40:30.0
 ~~END~~
 
-select * from babel_datetime_vu_prepare_testing where dt < date('1992-05-24')
+select * from h3b5466_babel_datetime_vu_prepare_testing where dt < date('1992-05-24')
 go
 ~~START~~
 datetime
@@ -1076,18 +1076,18 @@ GO
 ~~ERROR (Message: length for type varbinary must be at least 1)~~
 
 
-SELECT * from babel_datetime_vu_view1;
+SELECT * from h3b5466_babel_datetime_vu_view1;
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: relation "babel_datetime_vu_view1" does not exist)~~
+~~ERROR (Message: relation "h3b5466_babel_datetime_vu_view1" does not exist)~~
 
 
-SELECT * from babel_datetime_vu_view2;
+SELECT * from h3b5466_babel_datetime_vu_view2;
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: relation "babel_datetime_vu_view2" does not exist)~~
+~~ERROR (Message: relation "h3b5466_babel_datetime_vu_view2" does not exist)~~
 
 
 SELECT CONVERT(DateTime, cast(0x0 as binary));
@@ -1097,7 +1097,7 @@ GO
 ~~ERROR (Message: Explicit conversion from data type "binary" to datetime is not allowed.)~~
 
 
-EXEC babel_datetime_vu_procedure
+EXEC h3b5466_babel_datetime_vu_procedure
 GO
 ~~START~~
 datetime
@@ -1105,7 +1105,7 @@ datetime
 ~~END~~
 
 
-SELECT babel_datetime_vu_function1(0x0000B02200EF28C1)
+SELECT h3b5466_babel_datetime_vu_function1(0x0000B02200EF28C1)
 GO
 ~~START~~
 varchar
@@ -1759,35 +1759,35 @@ varbinary
 ~~END~~
 
 
-SELECT * from babel_datetime_varbinary_vu_view1;
+SELECT * from h3b5466_babel_datetime_varbinary_vu_view1;
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: relation "babel_datetime_varbinary_vu_view1" does not exist)~~
+~~ERROR (Message: relation "h3b5466_babel_datetime_varbinary_vu_view1" does not exist)~~
 
 
-SELECT * from babel_datetime_varbinary_vu_view2;
+SELECT * from h3b5466_babel_datetime_varbinary_vu_view2;
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: relation "babel_datetime_varbinary_vu_view2" does not exist)~~
+~~ERROR (Message: relation "h3b5466_babel_datetime_varbinary_vu_view2" does not exist)~~
 
 
-SELECT * from babel_datetime_varbinary_vu_view3;
+SELECT * from h3b5466_babel_datetime_varbinary_vu_view3;
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: relation "babel_datetime_varbinary_vu_view3" does not exist)~~
+~~ERROR (Message: relation "h3b5466_babel_datetime_varbinary_vu_view3" does not exist)~~
 
 
-SELECT * from babel_datetime_varbinary_vu_view4;
+SELECT * from h3b5466_babel_datetime_varbinary_vu_view4;
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: relation "babel_datetime_varbinary_vu_view4" does not exist)~~
+~~ERROR (Message: relation "h3b5466_babel_datetime_varbinary_vu_view4" does not exist)~~
 
 
-EXEC babel_datetime_varbinary_vu_procedure
+EXEC h3b5466_babel_datetime_varbinary_vu_procedure
 GO
 ~~START~~
 varbinary
@@ -1805,14 +1805,14 @@ varbinary
 ~~END~~
 
 
-SELECT babel_datetime_varbinary_vu_function1(cast('2023-06-15 14:30:45.123' as datetime))
+SELECT h3b5466_babel_datetime_varbinary_vu_function1(cast('2023-06-15 14:30:45.123' as datetime))
 GO
 ~~ERROR (Code: 206)~~
 
-~~ERROR (Message: The function babel_datetime_varbinary_vu_function1 is found but cannot be used. Possibly due to datatype mismatch and implicit casting is not allowed.)~~
+~~ERROR (Message: The function h3b5466_babel_datetime_varbinary_vu_function1 is found but cannot be used. Possibly due to datatype mismatch and implicit casting is not allowed.)~~
 
 
-SELECT * from babel_datetime_varbinary_vu_prepare_testing_2
+SELECT * from h3b5466_babel_datetime_varbinary_vu_prepare_testing_2
 GO
 ~~START~~
 varbinary

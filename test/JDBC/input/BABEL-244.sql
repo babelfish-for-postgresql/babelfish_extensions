@@ -1,8 +1,8 @@
-DROP TABLE IF EXISTS t1;
-CREATE TABLE t1 (a INT);
+DROP TABLE IF EXISTS h373000_t1;
+CREATE TABLE h373000_t1 (a INT);
 GO
  
-INSERT INTO t1
+INSERT INTO h373000_t1
 VALUES (1), (2);
 GO
 
@@ -11,7 +11,7 @@ GO
 
 BEGIN TRAN;
 DECLARE testcursor CURSOR FOR
-    SELECT a FROM t1;
+    SELECT a FROM h373000_t1;
 OPEN testcursor;
 COMMIT TRAN;
 FETCH NEXT FROM testcursor;
@@ -37,7 +37,7 @@ SET CURSOR_CLOSE_ON_COMMIT OFF;
 GO
 
 -- Clean up
-DROP TABLE t1;
+DROP TABLE h373000_t1;
 GO
 EXEC sp_babelfish_configure 'babelfishpg_tsql.escape_hatch_session_settings', 'ignore';
 GO

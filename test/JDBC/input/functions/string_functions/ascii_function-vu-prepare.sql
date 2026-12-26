@@ -1,5 +1,5 @@
 -- Table for testing binary, varbinary, char, varchar combinations
-CREATE TABLE ascii_function_binary_test (
+CREATE TABLE h3f0a8d_ascii_function_binary_test (
     ID INT IDENTITY(1,1) PRIMARY KEY,
     BinaryCol BINARY(10),
     BinaryASCII INT,
@@ -13,7 +13,7 @@ CREATE TABLE ascii_function_binary_test (
     TestResult VARCHAR(10)
 );
 -- Insert test data 
-INSERT INTO ascii_function_binary_test 
+INSERT INTO h3f0a8d_ascii_function_binary_test 
 (BinaryCol, VarbinaryCol, CharCol, VarcharCol, Description) VALUES
 (0x41, 0x41, 'A', 'A', 'Letter A'),
 (0x65, 0x65, 'e', 'e', 'Letter A'),
@@ -27,7 +27,7 @@ INSERT INTO ascii_function_binary_test
 GO
 
 -- Table for empty string testing
-CREATE TABLE ascii_function_empty_test (
+CREATE TABLE h3f0a8d_ascii_function_empty_test (
     ID INT IDENTITY(1,1) PRIMARY KEY,
     CharCol CHAR(10),
     CharASCII INT,
@@ -39,7 +39,7 @@ CREATE TABLE ascii_function_empty_test (
 GO
 
 -- Insert test data for empty strings
-INSERT INTO ascii_function_empty_test 
+INSERT INTO h3f0a8d_ascii_function_empty_test 
 (CharCol, VarcharCol, Description) VALUES
 ('', '', 'Empty string'),
 (' ', ' ', 'Single space'),
@@ -49,7 +49,7 @@ INSERT INTO ascii_function_empty_test
 GO
 
 -- Table for CHAR(n) testing
-CREATE TABLE ascii_function_char_range (
+CREATE TABLE h3f0a8d_ascii_function_char_range (
     ID INT IDENTITY(1,1) PRIMARY KEY,
     CharValue INT,
     Description VARCHAR(100)
@@ -57,14 +57,14 @@ CREATE TABLE ascii_function_char_range (
 GO
 
 -- Insert test data for CHAR range
-INSERT INTO ascii_function_char_range 
+INSERT INTO h3f0a8d_ascii_function_char_range 
 (CharValue, Description)
 SELECT generate_series, 'CHAR(' + CAST(generate_series AS VARCHAR(3)) + ')'
 FROM generate_series(1, 255);
 GO
 
 -- Table for CAST/CONVERT testing
-CREATE TABLE ascii_function_conversion_test (
+CREATE TABLE h3f0a8d_ascii_function_conversion_test (
     ID INT IDENTITY(1,1) PRIMARY KEY,
     InputValue VARCHAR(50),
     DataType VARCHAR(20),
@@ -73,7 +73,7 @@ CREATE TABLE ascii_function_conversion_test (
 GO
 
 -- Insert test data 
-INSERT INTO ascii_function_conversion_test 
+INSERT INTO h3f0a8d_ascii_function_conversion_test 
 (InputValue, DataType, Description) VALUES
 ('65', 'INT', 'Number to CHAR'),
 ('97.0', 'FLOAT', 'Float to VARCHAR'),
@@ -83,7 +83,7 @@ INSERT INTO ascii_function_conversion_test
 GO
 
 -- Table for negative number testing
-CREATE TABLE ascii_function_negative_test (
+CREATE TABLE h3f0a8d_ascii_function_negative_test (
     ID INT IDENTITY(1,1) PRIMARY KEY,
     NegativeNum VARCHAR(20),
     Description VARCHAR(100)
@@ -91,7 +91,7 @@ CREATE TABLE ascii_function_negative_test (
 GO
 
 -- Insert test data for negative numbers
-INSERT INTO ascii_function_negative_test 
+INSERT INTO h3f0a8d_ascii_function_negative_test 
 (NegativeNum, Description) VALUES
 ('-1', 'Negative one'),
 ('-123', 'Negative three digits'),
@@ -101,7 +101,7 @@ INSERT INTO ascii_function_negative_test
 GO
 
 -- Table for testing datetime and money types
-CREATE TABLE ascii_function_special_types (
+CREATE TABLE h3f0a8d_ascii_function_special_types (
     ID INT IDENTITY(1,1) PRIMARY KEY,
     MoneyValue MONEY,
     SmallMoneyValue SMALLMONEY,
@@ -110,7 +110,7 @@ CREATE TABLE ascii_function_special_types (
 GO
 
 -- Insert test data for special types
-INSERT INTO ascii_function_special_types 
+INSERT INTO h3f0a8d_ascii_function_special_types 
 ( MoneyValue, SmallMoneyValue, Description) 
 VALUES
 ( 123.45, 123.45, 'Basic values'),
@@ -120,7 +120,7 @@ VALUES
 GO
 
 -- Table for testing NULL with different types
-CREATE TABLE ascii_function_null_types (
+CREATE TABLE h3f0a8d_ascii_function_null_types (
     ID INT IDENTITY(1,1) PRIMARY KEY,
     NullChar CHAR(10),
     NullVarchar VARCHAR(50),
@@ -134,18 +134,18 @@ CREATE TABLE ascii_function_null_types (
 GO
 
 -- Insert test data for NULL types
-INSERT INTO ascii_function_null_types 
+INSERT INTO h3f0a8d_ascii_function_null_types 
 (Description) VALUES
 ('All NULL values');
 
-INSERT INTO ascii_function_null_types 
+INSERT INTO h3f0a8d_ascii_function_null_types 
 (NullChar, NullVarchar, NullNchar, NullNvarchar, NullBinary, NullVarbinary, NullMoney, Description)
 VALUES
 ('', '', N'', N'', 0x00, 0x00, NULL, 'Empty/zero values');
 GO
 
 -- Functions tests
-CREATE FUNCTION ascii_function_analyze_pattern
+CREATE FUNCTION h3f0a8d_ascii_function_analyze_pattern
 (
     @InputString VARCHAR(100)
 )
@@ -175,7 +175,7 @@ BEGIN
 END;
 GO
 
-CREATE FUNCTION ascii_function_compare_types
+CREATE FUNCTION h3f0a8d_ascii_function_compare_types
 (
     @Char CHAR(10),
     @Varchar VARCHAR(50),
@@ -203,7 +203,7 @@ END;
 GO
 
 -- Procedures tests
-CREATE PROCEDURE ascii_function_analyze_string
+CREATE PROCEDURE h3f0a8d_ascii_function_analyze_string
     @InputString VARCHAR(MAX)
 AS
 BEGIN
@@ -239,7 +239,7 @@ BEGIN
 END;
 GO
 
-CREATE PROCEDURE ascii_function_validate_conversion
+CREATE PROCEDURE h3f0a8d_ascii_function_validate_conversion
     @Value VARCHAR(50),
     @TargetType VARCHAR(20)
 AS
@@ -263,7 +263,7 @@ END;
 GO
 
 -- Views tests
-CREATE VIEW ascii_function_v_empty_analysis AS
+CREATE VIEW h3f0a8d_ascii_function_v_empty_analysis AS
 SELECT 
     ID,
     CASE WHEN ASCII(CharCol) IS NULL THEN 'NULL' 
@@ -273,45 +273,45 @@ SELECT
     LEN(CharCol) AS CharLength,
     LEN(VarcharCol) AS VarcharLength,
     Description
-FROM ascii_function_empty_test;
+FROM h3f0a8d_ascii_function_empty_test;
 GO
 
 -- different data types
-CREATE TABLE ascii_function_image(a IMAGE);
+CREATE TABLE h3f0a8d_ascii_function_image(a IMAGE);
 GO
 
-INSERT INTO ascii_function_image 
+INSERT INTO h3f0a8d_ascii_function_image 
 VALUES(CAST ('6F9619FF-8B86-D011-B42D-00C04FC964FF' AS image));
 GO
 
-CREATE TABLE ascii_function_text(a TEXT, b NTEXT);
+CREATE TABLE h3f0a8d_ascii_function_text(a TEXT, b NTEXT);
 GO
 
-INSERT INTO ascii_function_text 
+INSERT INTO h3f0a8d_ascii_function_text 
 VALUES (N'abc🙂defghi🙂🙂', N'abc🙂defghi🙂🙂');
 GO
 
-CREATE TABLE ascii_function_test_image (
+CREATE TABLE h3f0a8d_ascii_function_test_image (
     ID INT IDENTITY(1,1) PRIMARY KEY,
     a VARBINARY(MAX)
 );
 GO
 
-INSERT INTO ascii_function_test_image (a) VALUES 
+INSERT INTO h3f0a8d_ascii_function_test_image (a) VALUES 
 (0x41424344), -- 'ABCD'
 (0x61626364), -- 'abcd'
 (0x31323334), -- '1234'
 (0x21402324); -- '!@#$'
 GO
 
-CREATE TABLE ascii_function_test_text (
+CREATE TABLE h3f0a8d_ascii_function_test_text (
     ID INT IDENTITY(1,1) PRIMARY KEY,
     a TEXT,
     b NTEXT
 );
 GO
 
-INSERT INTO ascii_function_test_text (a, b) VALUES 
+INSERT INTO h3f0a8d_ascii_function_test_text (a, b) VALUES 
 ('ABCD', N'ABCD'),
 ('abcd', N'abcd'),
 ('1234', N'1234'),
@@ -322,97 +322,97 @@ GO
 
 -- Create User Defined Types
 -- String UDTs
-CREATE TYPE dbo.ascii_function_charUDT FROM char(10);
+CREATE TYPE dbo.h3f0a8d_ascii_function_charUDT FROM char(10);
 GO
-CREATE TYPE dbo.ascii_function_varcharUDT FROM varchar(50);
+CREATE TYPE dbo.h3f0a8d_ascii_function_varcharUDT FROM varchar(50);
 GO
-CREATE TYPE dbo.ascii_function_ncharUDT FROM nchar(10);
+CREATE TYPE dbo.h3f0a8d_ascii_function_ncharUDT FROM nchar(10);
 GO
-CREATE TYPE dbo.ascii_function_nvarcharUDT FROM nvarchar(50);
+CREATE TYPE dbo.h3f0a8d_ascii_function_nvarcharUDT FROM nvarchar(50);
 GO
-CREATE TYPE dbo.ascii_function_textUDT FROM text;
+CREATE TYPE dbo.h3f0a8d_ascii_function_textUDT FROM text;
 GO
-CREATE TYPE dbo.ascii_function_ntextUDT FROM ntext;
+CREATE TYPE dbo.h3f0a8d_ascii_function_ntextUDT FROM ntext;
 GO
 
 -- Binary UDTs
-CREATE TYPE dbo.ascii_function_binaryUDT FROM binary(10);
+CREATE TYPE dbo.h3f0a8d_ascii_function_binaryUDT FROM binary(10);
 GO
-CREATE TYPE dbo.ascii_function_varbinaryUDT FROM varbinary(50);
+CREATE TYPE dbo.h3f0a8d_ascii_function_varbinaryUDT FROM varbinary(50);
 GO
-CREATE TYPE dbo.ascii_function_imageUDT FROM image;
+CREATE TYPE dbo.h3f0a8d_ascii_function_imageUDT FROM image;
 GO
 
 -- Numeric UDTs
-CREATE TYPE dbo.ascii_function_bigintUDT FROM bigint;
+CREATE TYPE dbo.h3f0a8d_ascii_function_bigintUDT FROM bigint;
 GO
-CREATE TYPE dbo.ascii_function_intUDT FROM int;
+CREATE TYPE dbo.h3f0a8d_ascii_function_intUDT FROM int;
 GO
-CREATE TYPE dbo.ascii_function_smallintUDT FROM smallint;
+CREATE TYPE dbo.h3f0a8d_ascii_function_smallintUDT FROM smallint;
 GO
-CREATE TYPE dbo.ascii_function_tinyintUDT FROM tinyint;
+CREATE TYPE dbo.h3f0a8d_ascii_function_tinyintUDT FROM tinyint;
 GO
-CREATE TYPE dbo.ascii_function_decimalUDT FROM decimal(18,2);
+CREATE TYPE dbo.h3f0a8d_ascii_function_decimalUDT FROM decimal(18,2);
 GO
-CREATE TYPE dbo.ascii_function_numericUDT FROM numeric(18,2);
+CREATE TYPE dbo.h3f0a8d_ascii_function_numericUDT FROM numeric(18,2);
 GO
-CREATE TYPE dbo.ascii_function_floatUDT FROM float;
+CREATE TYPE dbo.h3f0a8d_ascii_function_floatUDT FROM float;
 GO
-CREATE TYPE dbo.ascii_function_realUDT FROM real;
+CREATE TYPE dbo.h3f0a8d_ascii_function_realUDT FROM real;
 GO
 
 --- DateTime UDTs
-CREATE TYPE dbo.ascii_function_datetimeUDT FROM datetime;
+CREATE TYPE dbo.h3f0a8d_ascii_function_datetimeUDT FROM datetime;
 GO
-CREATE TYPE dbo.ascii_function_smalldatetimeUDT FROM smalldatetime;
+CREATE TYPE dbo.h3f0a8d_ascii_function_smalldatetimeUDT FROM smalldatetime;
 GO
-CREATE TYPE dbo.ascii_function_dateUDT FROM date;
+CREATE TYPE dbo.h3f0a8d_ascii_function_dateUDT FROM date;
 GO
-CREATE TYPE dbo.ascii_function_timeUDT FROM time;
+CREATE TYPE dbo.h3f0a8d_ascii_function_timeUDT FROM time;
 GO
-CREATE TYPE dbo.ascii_function_datetime2UDT FROM datetime2;
+CREATE TYPE dbo.h3f0a8d_ascii_function_datetime2UDT FROM datetime2;
 GO
-CREATE TYPE dbo.ascii_function_datetimeoffsetUDT FROM datetimeoffset;
+CREATE TYPE dbo.h3f0a8d_ascii_function_datetimeoffsetUDT FROM datetimeoffset;
 GO
 
 -- Money UDTs
-CREATE TYPE dbo.ascii_function_moneyUDT FROM money;
+CREATE TYPE dbo.h3f0a8d_ascii_function_moneyUDT FROM money;
 GO
-CREATE TYPE dbo.ascii_function_smallmoneyUDT FROM smallmoney;
+CREATE TYPE dbo.h3f0a8d_ascii_function_smallmoneyUDT FROM smallmoney;
 GO
 
 -- Create test tables
-CREATE TABLE ascii_function_UDT_test (
+CREATE TABLE h3f0a8d_ascii_function_UDT_test (
     ID INT IDENTITY(1,1) PRIMARY KEY,
-    char_col dbo.ascii_function_charUDT,
-    varchar_col dbo.ascii_function_varcharUDT,
-    nchar_col dbo.ascii_function_ncharUDT,
-    nvarchar_col dbo.ascii_function_nvarcharUDT,
-    text_col dbo.ascii_function_textUDT,
-    ntext_col dbo.ascii_function_ntextUDT,
-    binary_col dbo.ascii_function_binaryUDT,
-    varbinary_col dbo.ascii_function_varbinaryUDT,
-    bigint_col dbo.ascii_function_bigintUDT,
-    int_col dbo.ascii_function_intUDT,
-    smallint_col dbo.ascii_function_smallintUDT,
-    tinyint_col dbo.ascii_function_tinyintUDT,
-    decimal_col dbo.ascii_function_decimalUDT,
-    numeric_col dbo.ascii_function_numericUDT,
-    float_col dbo.ascii_function_floatUDT,
-    real_col dbo.ascii_function_realUDT,
-    datetime_col dbo.ascii_function_datetimeUDT,
-    smalldatetime_col dbo.ascii_function_smalldatetimeUDT,
-    date_col dbo.ascii_function_dateUDT,
-    time_col dbo.ascii_function_timeUDT,
-    datetime2_col dbo.ascii_function_datetime2UDT,
-    datetimeoffset_col dbo.ascii_function_datetimeoffsetUDT,
-    money_col dbo.ascii_function_moneyUDT,
-    smallmoney_col dbo.ascii_function_smallmoneyUDT
+    char_col dbo.h3f0a8d_ascii_function_charUDT,
+    varchar_col dbo.h3f0a8d_ascii_function_varcharUDT,
+    nchar_col dbo.h3f0a8d_ascii_function_ncharUDT,
+    nvarchar_col dbo.h3f0a8d_ascii_function_nvarcharUDT,
+    text_col dbo.h3f0a8d_ascii_function_textUDT,
+    ntext_col dbo.h3f0a8d_ascii_function_ntextUDT,
+    binary_col dbo.h3f0a8d_ascii_function_binaryUDT,
+    varbinary_col dbo.h3f0a8d_ascii_function_varbinaryUDT,
+    bigint_col dbo.h3f0a8d_ascii_function_bigintUDT,
+    int_col dbo.h3f0a8d_ascii_function_intUDT,
+    smallint_col dbo.h3f0a8d_ascii_function_smallintUDT,
+    tinyint_col dbo.h3f0a8d_ascii_function_tinyintUDT,
+    decimal_col dbo.h3f0a8d_ascii_function_decimalUDT,
+    numeric_col dbo.h3f0a8d_ascii_function_numericUDT,
+    float_col dbo.h3f0a8d_ascii_function_floatUDT,
+    real_col dbo.h3f0a8d_ascii_function_realUDT,
+    datetime_col dbo.h3f0a8d_ascii_function_datetimeUDT,
+    smalldatetime_col dbo.h3f0a8d_ascii_function_smalldatetimeUDT,
+    date_col dbo.h3f0a8d_ascii_function_dateUDT,
+    time_col dbo.h3f0a8d_ascii_function_timeUDT,
+    datetime2_col dbo.h3f0a8d_ascii_function_datetime2UDT,
+    datetimeoffset_col dbo.h3f0a8d_ascii_function_datetimeoffsetUDT,
+    money_col dbo.h3f0a8d_ascii_function_moneyUDT,
+    smallmoney_col dbo.h3f0a8d_ascii_function_smallmoneyUDT
 );
 GO
 
 -- Insert test data
-INSERT INTO ascii_function_UDT_test (
+INSERT INTO h3f0a8d_ascii_function_UDT_test (
     char_col, varchar_col, nchar_col, nvarchar_col,
     text_col, ntext_col, binary_col, varbinary_col,
     bigint_col, int_col, smallint_col,
@@ -452,7 +452,7 @@ SELECT
     END AS ValidationResult;
 GO
 
-CREATE PROCEDURE ascii_function_text_validator
+CREATE PROCEDURE h3f0a8d_ascii_function_text_validator
     @InputText TEXT,
     @ExpectedASCII INT
 AS

@@ -11,7 +11,7 @@ USE babel_5448_db
 GO
 
 -- All objects should resolve to babel_5448_db.dbo schema in this call
-EXEC dbo.babel_5448_p1
+EXEC dbo.h5492f2_babel_5448_p1
 GO
 ~~START~~
 nvarchar#!#varchar#!#nvarchar
@@ -56,7 +56,7 @@ babel_5448_db.dbo
 
 -- All objects should resolve to babel_5448_db.babel_5448_s1 schema in this call
 -- except EXEC call stmt
-EXEC babel_5448_s1.babel_5448_p1
+EXEC babel_5448_s1.h5492f2_babel_5448_p1
 GO
 ~~START~~
 nvarchar#!#varchar#!#nvarchar
@@ -103,7 +103,7 @@ babel_5448_db.babel_5448_s1
 -- Now we will run the same procedures again but this time we will references objects from other schema
 -- proc in dbo will reference objects from babel_5448_user_default_schema schema
 -- proc in babel_5448_s1 will reference objects from dbo schema
-ALTER PROCEDURE dbo.babel_5448_p1
+ALTER PROCEDURE dbo.h5492f2_babel_5448_p1
 AS
     SELECT babel_5448_user_default_schema.babel_5448_f(), babel_5448_user_default_schema.babel_5792_tvf(), * FROM babel_5448_user_default_schema.babel_5448_t;
     EXEC babel_5448_user_default_schema.babel_5448_p;
@@ -113,7 +113,7 @@ AS
     SELECT * FROM babel_5448_user_default_schema.babel_5448_t;
 GO
 
-ALTER PROCEDURE babel_5448_s1.babel_5448_p1
+ALTER PROCEDURE babel_5448_s1.h5492f2_babel_5448_p1
 AS
     SELECT dbo.babel_5448_f(), dbo.babel_5792_tvf(), * FROM dbo.babel_5448_t;
     EXEC dbo.babel_5448_p;
@@ -124,7 +124,7 @@ AS
 GO
 
 -- All objects should resolve to babel_5448_db.babel_5448_user_default_schema schema in this call
-EXEC dbo.babel_5448_p1
+EXEC dbo.h5492f2_babel_5448_p1
 GO
 ~~START~~
 nvarchar#!#varchar#!#nvarchar
@@ -168,7 +168,7 @@ babel_5448_db.babel_5448_user_default_schema
 
 
 -- All objects should resolve to babel_5448_db.dbo schema in this call
-EXEC babel_5448_s1.babel_5448_p1
+EXEC babel_5448_s1.h5492f2_babel_5448_p1
 GO
 ~~START~~
 nvarchar#!#varchar#!#nvarchar
@@ -215,7 +215,7 @@ babel_5448_db.dbo
 -- procedure and function will be on same schema but
 -- table & trigger will be different schema
 -- basically testing row level search path changes
-ALTER PROCEDURE dbo.babel_5448_p1
+ALTER PROCEDURE dbo.h5492f2_babel_5448_p1
 AS
     INSERT INTO babel_5448_user_default_schema.babel_5448_t SELECT babel_5448_f() FROM generate_series(1,3);
     INSERT INTO babel_5448_user_default_schema.babel_5448_t SELECT babel_5792_tvf() FROM generate_series(1,3);
@@ -224,7 +224,7 @@ AS
     DELETE FROM babel_5448_user_default_schema.babel_5448_t WHERE id != 'babel_5448_db.babel_5448_user_default_schema'
 GO
 
-ALTER PROCEDURE babel_5448_s1.babel_5448_p1
+ALTER PROCEDURE babel_5448_s1.h5492f2_babel_5448_p1
 AS
     INSERT INTO dbo.babel_5448_t SELECT babel_5448_f() FROM generate_series(1,3);
     INSERT INTO dbo.babel_5448_t SELECT babel_5792_tvf() FROM generate_series(1,3);
@@ -234,7 +234,7 @@ AS
 GO
 
 
-EXEC dbo.babel_5448_p1
+EXEC dbo.h5492f2_babel_5448_p1
 GO
 ~~START~~
 varchar
@@ -292,7 +292,7 @@ varchar
 ~~ROW COUNT: 6~~
 
 
-EXEC babel_5448_s1.babel_5448_p1
+EXEC babel_5448_s1.h5492f2_babel_5448_p1
 GO
 ~~START~~
 varchar
@@ -354,7 +354,7 @@ varchar
 CREATE TABLE #temp (col1 NVARCHAR(MAX), col2 NVARCHAR(MAX), col3 NVARCHAR(MAX), col4 NVARCHAR(MAX), col5 NVARCHAR(MAX), col6 NVARCHAR(MAX))
 GO
 
-INSERT INTO #temp EXEC dbo.babel_5448_p2
+INSERT INTO #temp EXEC dbo.h5492f2_babel_5448_p2
 SELECT * FROM #temp
 TRUNCATE TABLE #temp
 GO
@@ -366,7 +366,7 @@ babel_5448_db.dbo#!#babel_5448_db.dbo#!# |-- function in -- babel_5448_db.babel_
 ~~END~~
 
 
-INSERT INTO #temp EXEC babel_5448_s1.babel_5448_p2
+INSERT INTO #temp EXEC babel_5448_s1.h5492f2_babel_5448_p2
 SELECT * FROM #temp
 TRUNCATE TABLE #temp
 GO
@@ -418,7 +418,7 @@ USE babel_5448_db
 GO
 
 -- All objects should resolve to master.dbo schema in this call
-EXEC master.dbo.babel_5448_p1
+EXEC master.dbo.h5492f2_babel_5448_p1
 GO
 ~~START~~
 nvarchar#!#varchar#!#nvarchar
@@ -468,7 +468,7 @@ master.dbo
 
 -- All objects should resolve to master.babel_5448_s1 schema in this call
 -- except EXEC call stmt
-EXEC master.babel_5448_s1.babel_5448_p1
+EXEC master.babel_5448_s1.h5492f2_babel_5448_p1
 GO
 ~~START~~
 nvarchar#!#varchar#!#nvarchar
@@ -522,7 +522,7 @@ master.babel_5448_s1
 USE master
 GO
 
-ALTER PROCEDURE dbo.babel_5448_p1
+ALTER PROCEDURE dbo.h5492f2_babel_5448_p1
 AS
     SELECT babel_5448_user_default_schema.babel_5448_f(), babel_5448_user_default_schema.babel_5792_tvf(), * FROM babel_5448_user_default_schema.babel_5448_t;
     EXEC babel_5448_user_default_schema.babel_5448_p;
@@ -532,7 +532,7 @@ AS
     SELECT * FROM babel_5448_user_default_schema.babel_5448_t;
 GO
 
-ALTER PROCEDURE babel_5448_s1.babel_5448_p1
+ALTER PROCEDURE babel_5448_s1.h5492f2_babel_5448_p1
 AS
     SELECT dbo.babel_5448_f(), dbo.babel_5792_tvf(), * FROM dbo.babel_5448_t;
     EXEC dbo.babel_5448_p;
@@ -547,7 +547,7 @@ GO
 
 -- Now execute the altered master database procedures
 -- All objects should resolve to master.babel_5448_user_default_schema schema in this call
-EXEC master.dbo.babel_5448_p1
+EXEC master.dbo.h5492f2_babel_5448_p1
 GO
 ~~START~~
 nvarchar#!#varchar#!#nvarchar
@@ -596,7 +596,7 @@ master.babel_5448_user_default_schema
 
 
 -- All objects should resolve to master.dbo schema in this call
-EXEC master.babel_5448_s1.babel_5448_p1
+EXEC master.babel_5448_s1.h5492f2_babel_5448_p1
 GO
 ~~START~~
 nvarchar#!#varchar#!#nvarchar
@@ -648,7 +648,7 @@ master.dbo
 CREATE TABLE #temp (col1 NVARCHAR(MAX), col2 NVARCHAR(MAX), col3 NVARCHAR(MAX), col4 NVARCHAR(MAX), col5 NVARCHAR(MAX), col6 NVARCHAR(MAX))
 GO
 
-INSERT INTO #temp EXEC master.dbo.babel_5448_p2
+INSERT INTO #temp EXEC master.dbo.h5492f2_babel_5448_p2
 SELECT * FROM #temp
 TRUNCATE TABLE #temp
 GO
@@ -659,14 +659,14 @@ nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar
 master.dbo#!#master.dbo#!# |-- function in -- master.babel_5448_s2 --| #!# |-- TVF in -- master.babel_5448_s2 --| #!#master.dbo#!# |-- view in -- master.babel_5448_s2 --| 
 ~~END~~
 
-EXEC master.babel_5448_s1.babel_5448_p2
+EXEC master.babel_5448_s1.h5492f2_babel_5448_p2
 GO
 ~~START~~
 nvarchar#!#nvarchar#!#varchar#!#varchar#!#nvarchar#!#varchar
 master.babel_5448_s1#!# |-- function in -- master.babel_5448_s2 --| #!#master.babel_5448_s1#!# |-- TVF in -- master.babel_5448_s2 --| #!#master.babel_5448_s1#!# |-- view in -- master.babel_5448_s2 --| 
 ~~END~~
 
-INSERT INTO #temp EXEC master.babel_5448_s1.babel_5448_p2
+INSERT INTO #temp EXEC master.babel_5448_s1.h5492f2_babel_5448_p2
 SELECT * FROM #temp
 TRUNCATE TABLE #temp
 GO

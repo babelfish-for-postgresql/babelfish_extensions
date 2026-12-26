@@ -266,7 +266,7 @@ SET @xmlDocument = N'<root>
 EXEC sp_xml_preparedocument @docHandle OUTPUT, @xmlDocument; 
 SELECT * 
 FROM OPENXML (@docHandle, '/root/Customer/Order', 1) 
-     WITH test_openxml_table;
+     WITH h31e0b3_test_openxml_table;
 EXEC sp_xml_removedocument @docHandle;
 GO
 ~~START~~
@@ -628,14 +628,14 @@ int#!#varchar#!#int#!#numeric
 
 -- When table name or colname > 64 bytes
 -- Test Case 1: Long table name (> 64 bytes)
-INSERT INTO very_long_table_name_that_exceeds_sixty_four_characters_limit_test 
+INSERT INTO h31e0b3_very_long_table_name_that_exceeds_sixty_four_characters_limit_test 
 VALUES (1, 'Test', 100);
 DECLARE @xml_doc INT;
 EXEC sp_xml_preparedocument @xml_doc OUTPUT, 
 '<root><item id="1" name="John" value="200"/></root>';
 SELECT * FROM 
 OPENXML(@xml_doc, '/root/item') 
-WITH very_long_table_name_that_exceeds_sixty_four_characters_limit_test;
+WITH h31e0b3_very_long_table_name_that_exceeds_sixty_four_characters_limit_test;
 EXEC sp_xml_removedocument @xml_doc;
 GO
 ~~ROW COUNT: 1~~
@@ -651,7 +651,7 @@ int#!#varchar#!#int
 
 
 -- Test Case 2: Long column names (> 64 bytes)
-INSERT INTO test_long_columns VALUES (1, 'Test Value', 999);
+INSERT INTO h31e0b3_test_long_columns VALUES (1, 'Test Value', 999);
 DECLARE @xml_doc2 INT;
 EXEC sp_xml_preparedocument @xml_doc2 OUTPUT, 
 '<data>
@@ -661,7 +661,7 @@ EXEC sp_xml_preparedocument @xml_doc2 OUTPUT,
 </data>';
 SELECT * FROM 
 OPENXML(@xml_doc2, '/data/record') 
-WITH test_long_columns;
+WITH h31e0b3_test_long_columns;
 EXEC sp_xml_removedocument @xml_doc2;
 GO
 ~~ROW COUNT: 1~~
@@ -705,7 +705,7 @@ EXEC sp_xml_preparedocument @xml_doc4 OUTPUT,
 </test>';
 SELECT * FROM 
 OPENXML(@xml_doc4, '/test/row') 
-WITH mixed_length_names;
+WITH h31e0b3_mixed_length_names;
 EXEC sp_xml_removedocument @xml_doc4;
 GO
 ~~START~~
@@ -718,7 +718,7 @@ int#!#varchar#!#varchar
 
 
 -- Openxml with table having default constraints
-INSERT INTO employee_defaults (name, department, salary) 
+INSERT INTO h31e0b3_employee_defaults (name, department, salary) 
 VALUES ('Test Employee', 'IT', 50000);
 DECLARE @xml_doc INT;
 EXEC sp_xml_preparedocument @xml_doc OUTPUT, 
@@ -728,7 +728,7 @@ EXEC sp_xml_preparedocument @xml_doc OUTPUT,
     <emp name="Bob Wilson"/>
 </employees>';
 SELECT * FROM 
-OPENXML(@xml_doc, '/employees/emp') WITH employee_defaults;
+OPENXML(@xml_doc, '/employees/emp') WITH h31e0b3_employee_defaults;
 EXEC sp_xml_removedocument @xml_doc;
 GO
 ~~ROW COUNT: 1~~
@@ -881,12 +881,12 @@ int#!#varchar#!#int#!#date
 
 
 -- Basic CROSS APPLY with OPENXML using table reference
-INSERT INTO person_table VALUES (1, 'John', 25), (2, 'Jane', 30);
+INSERT INTO h31e0b3_person_table VALUES (1, 'John', 25), (2, 'Jane', 30);
 DECLARE @xml_doc INT;
 EXEC sp_xml_preparedocument @xml_doc OUTPUT, '<root><person id="1" name="John"/><person id="2" name="Jane"/></root>';
 SELECT * FROM 
 (SELECT 1 as id) t 
-CROSS APPLY OPENXML(@xml_doc, '/root/person') WITH person_table;
+CROSS APPLY OPENXML(@xml_doc, '/root/person') WITH h31e0b3_person_table;
 EXEC sp_xml_removedocument @xml_doc;
 GO
 ~~ROW COUNT: 2~~
@@ -943,7 +943,7 @@ int#!#varchar#!#int#!#numeric
 
 
 -- Base table with outer apply openxml
-INSERT INTO regions VALUES (1, 'North'), (2, 'South'), (3, 'East'), (4, 'West');
+INSERT INTO h31e0b3_regions VALUES (1, 'North'), (2, 'South'), (3, 'East'), (4, 'West');
 DECLARE @xml_doc3 INT;
 EXEC sp_xml_preparedocument @xml_doc3 OUTPUT, 
 '<sales>
@@ -961,7 +961,7 @@ SELECT
     s.amount,
     s.product 
 FROM 
-    regions r 
+    h31e0b3_regions r 
 OUTER APPLY 
     OPENXML(@xml_doc3, '/sales/region/sale', 2) WITH (
         region_id INT '../@id',
@@ -1629,14 +1629,14 @@ xml
 
 
 -- Tests for views for col pattern and xml doc generation
-SELECT * FROM openxml_column_patterns WHERE flag = 3;
+SELECT * FROM h31e0b3_openxml_column_patterns WHERE flag = 3;
 GO
 ~~START~~
 varchar#!#int#!#nvarchar
 ~~END~~
 
 
-SELECT document_id FROM openxml_documents;
+SELECT document_id FROM h31e0b3_openxml_documents;
 GO
 ~~START~~
 int
@@ -1766,7 +1766,7 @@ partial
 -- is the routine's own, not the calling session's, so a PG routine must keep
 -- falling through to the standard registration and a TSQL routine must keep
 -- reaching the hook, whichever endpoint invokes it.
-CREATE FUNCTION master_dbo.openxml_ns_pgfn() RETURNS text LANGUAGE plpgsql AS $$
+CREATE FUNCTION master_dbo.h31e0b3_openxml_ns_pgfn() RETURNS text LANGUAGE plpgsql AS $$
 DECLARE r text;
 BEGIN
     SELECT val INTO r FROM XMLTABLE(
@@ -1777,7 +1777,7 @@ BEGIN
     RETURN r;
 END $$
 GO
-SELECT master_dbo.openxml_ns_pgfn() AS pgfn_from_pg
+SELECT master_dbo.h31e0b3_openxml_ns_pgfn() AS pgfn_from_pg
 GO
 ~~START~~
 text
@@ -1786,7 +1786,7 @@ pgfn
 
 -- tsql
 -- Case 10: PG function using plain XMLTABLE, invoked from the TDS endpoint
-SELECT dbo.openxml_ns_pgfn() AS pgfn_from_tsql
+SELECT dbo.h31e0b3_openxml_ns_pgfn() AS pgfn_from_tsql
 GO
 ~~START~~
 text
@@ -1798,21 +1798,21 @@ pgfn
 -- Its sink table (created in prepare) is schema qualified because the procedure
 -- is invoked from the PG endpoint below, where the TSQL search_path is not in
 -- effect.
-CREATE PROCEDURE openxml_ns_proc AS
+CREATE PROCEDURE h31e0b3_openxml_ns_proc AS
 BEGIN
     DECLARE @xml nvarchar(1000) = '<root xmlns:ns1="http://example.com/ns1"><ns1:child>value1</ns1:child></root>';
     DECLARE @ns  nvarchar(200)  = '<root xmlns:ns1="http://example.com/ns1" />';
     DECLARE @h INT;
     EXEC sp_xml_preparedocument @h OUTPUT, @xml, @ns;
-    INSERT INTO master_dbo.openxml_ns_sink SELECT 'tsql_proc', child FROM OPENXML(@h, '/root/ns1:child', 3) WITH (child nvarchar(20) '.');
+    INSERT INTO master_dbo.h31e0b3_openxml_ns_sink SELECT 'tsql_proc', child FROM OPENXML(@h, '/root/ns1:child', 3) WITH (child nvarchar(20) '.');
     EXEC sp_xml_removedocument @h;
 END
 GO
 -- psql
 -- Case 11: TSQL procedure containing OPENXML, invoked from the PG endpoint
-CALL master_dbo.openxml_ns_proc()
+CALL master_dbo.h31e0b3_openxml_ns_proc()
 GO
-SELECT src, val FROM master_dbo.openxml_ns_sink
+SELECT src, val FROM master_dbo.h31e0b3_openxml_ns_sink
 GO
 ~~START~~
 "sys"."varchar"#!#"sys"."varchar"

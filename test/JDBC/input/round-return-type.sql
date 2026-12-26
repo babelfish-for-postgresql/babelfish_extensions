@@ -228,18 +228,18 @@ GO
 select ROUND(NULL, -3);
 GO
 
-IF OBJECT_ID('sample_table', 'U') IS NOT NULL
-    DROP TABLE sample_table;
+IF OBJECT_ID('h07fa5f_sample_table', 'U') IS NOT NULL
+    DROP TABLE h07fa5f_sample_table;
 go
 
-CREATE TABLE sample_table (
+CREATE TABLE h07fa5f_sample_table (
     id int,
     a smallint
 );
 go
 
 -- Insert sample data
-INSERT INTO sample_table (id, a) VALUES
+INSERT INTO h07fa5f_sample_table (id, a) VALUES
 (1, 123),
 (2, 456),
 (3, 789);
@@ -249,16 +249,16 @@ go
 SELECT
     id,
     ROUND(CAST(a AS decimal), 2) as rounded_value
-FROM sample_table;
+FROM h07fa5f_sample_table;
 
 SELECT
     id,
     ROUND(CAST(a AS int), 2) as rounded_value
-FROM sample_table;
+FROM h07fa5f_sample_table;
 go
 
-IF OBJECT_ID('sample_table', 'U') IS NOT NULL
-        DROP TABLE sample_table;
+IF OBJECT_ID('h07fa5f_sample_table', 'U') IS NOT NULL
+        DROP TABLE h07fa5f_sample_table;
 go
 
 DECLARE @strDev FLOAT = 2.73; SELECT CASE WHEN 2 = 3 THEN 0.00 ELSE ROUND(@strDev, 2) END;

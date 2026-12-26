@@ -1,53 +1,53 @@
 -- a simple test
-create table testing1(col nvarchar(60))
+create table h489e59_testing1(col nvarchar(60))
 GO
 
-create trigger notify on testing1 after insert
+create trigger h489e59_notify on h489e59_testing1 after insert
 as
 begin
   SELECT 'trigger invoked'
 end
 GO
 
-insert into testing1 (col) select N'Muffler'
+insert into h489e59_testing1 (col) select N'Muffler'
 GO
 
-drop trigger notify
+drop trigger h489e59_notify
 GO
 
 -- test drop trigger if exists
-create trigger notify on testing1 after insert
+create trigger h489e59_notify on h489e59_testing1 after insert
 as
 begin
   SELECT 'trigger invoked'
 end
 GO
 
-drop trigger if exists notify
+drop trigger if exists h489e59_notify
 GO
 
-drop trigger if exists notify
+drop trigger if exists h489e59_notify
 GO
 
 -- test comma separator
-create trigger notify on testing1 after insert, delete
+create trigger h489e59_notify on h489e59_testing1 after insert, delete
 as
 begin
   SELECT 'trigger invoked'
 end
 GO
 
-insert into testing1 (col) select N'Apple'
+insert into h489e59_testing1 (col) select N'Apple'
 GO
 
-delete from testing1 where col = N'Apple'
+delete from h489e59_testing1 where col = N'Apple'
 GO
 
-drop trigger notify
+drop trigger h489e59_notify
 GO
 
 -- test inserted and deleted transition tables
-CREATE TABLE products(
+CREATE TABLE h489e59_products(
     product_id INT NOT NULL,
     product_name VARCHAR(255) NOT NULL,
     brand_id INT NOT NULL,
@@ -70,7 +70,7 @@ CREATE TABLE product_audits(
 GO
 
 CREATE TRIGGER trg_product_audit
-ON products
+ON h489e59_products
 AFTER INSERT
 AS
 BEGIN
@@ -96,7 +96,7 @@ BEGIN
 END
 GO
 
-INSERT INTO products(
+INSERT INTO h489e59_products(
 	product_id,
     product_name, 
     brand_id, 
@@ -121,65 +121,65 @@ drop trigger trg_product_audit
 GO
 
 -- clean up
-drop table testing1
+drop table h489e59_testing1
 GO
 drop table product_audits
 GO
-drop table products
+drop table h489e59_products
 GO
 
 -- CARRY OUT THE SAME TESTS WITH THE FOR KEYWORD --
 
 -- a simple test
-create table testing1(col nvarchar(60))
+create table h489e59_testing1(col nvarchar(60))
 GO
 
-create trigger notify on testing1 for insert
+create trigger h489e59_notify on h489e59_testing1 for insert
 as
 begin
   SELECT 'trigger invoked'
 end
 GO
 
-insert into testing1 (col) select N'Muffler'
+insert into h489e59_testing1 (col) select N'Muffler'
 GO
 
-drop trigger notify
+drop trigger h489e59_notify
 GO
 
 -- test drop trigger if exists
-create trigger notify on testing1 for insert
+create trigger h489e59_notify on h489e59_testing1 for insert
 as
 begin
   SELECT 'trigger invoked'
 end
 GO
 
-drop trigger if exists notify
+drop trigger if exists h489e59_notify
 GO
 
-drop trigger if exists notify
+drop trigger if exists h489e59_notify
 GO
 
 -- test comma separator
-create trigger notify on testing1 for insert, delete
+create trigger h489e59_notify on h489e59_testing1 for insert, delete
 as
 begin
   SELECT 'trigger invoked'
 end
 GO
 
-insert into testing1 (col) select N'Apple'
+insert into h489e59_testing1 (col) select N'Apple'
 GO
 
-delete from testing1 where col = N'Apple'
+delete from h489e59_testing1 where col = N'Apple'
 GO
 
-drop trigger notify
+drop trigger h489e59_notify
 GO
 
 -- test inserted and deleted transition tables
-CREATE TABLE products(
+CREATE TABLE h489e59_products(
     product_id INT NOT NULL,
     product_name VARCHAR(255) NOT NULL,
     brand_id INT NOT NULL,
@@ -202,7 +202,7 @@ CREATE TABLE product_audits(
 GO
 
 CREATE TRIGGER trg_product_audit
-ON products
+ON h489e59_products
 FOR INSERT
 AS
 BEGIN
@@ -228,7 +228,7 @@ BEGIN
 END
 GO
 
-INSERT INTO products(
+INSERT INTO h489e59_products(
 	product_id,
     product_name, 
     brand_id, 
@@ -254,59 +254,59 @@ GO
 
 -- Test drop trigger without table name --
 -- First, test that triggers must have unique names
-create trigger notify on testing1 after insert
+create trigger h489e59_notify on h489e59_testing1 after insert
 as
 begin
   SELECT 'trigger invoked'
 end
 GO
 
-create table testing2(col nvarchar(60))
+create table h489e59_testing2(col nvarchar(60))
 GO
 
-create trigger notify on testing2 after insert
+create trigger h489e59_notify on h489e59_testing2 after insert
 as
 begin
   SELECT 'trigger invoked'
 end
 GO
 
-drop table testing2
+drop table h489e59_testing2
 GO
 
 -- Now, test that drop trigger works without tablename
-drop trigger notify
+drop trigger h489e59_notify
 GO
 
 -- Test that drop trigger statement on non-existent trigger throws error
-drop trigger notify
+drop trigger h489e59_notify
 GO
-drop trigger if exists notify
+drop trigger if exists h489e59_notify
 GO
 
 -- Test that dropping a table with triggers defined on it succeeds
-create table testTbl(colA int not null primary key, colB varchar(20))
+create table h489e59_testTbl(colA int not null primary key, colB varchar(20))
 GO
 
-create trigger trig1 on testTbl after insert
+create trigger h489e59_trig1 on h489e59_testTbl after insert
 as
 begin
 	SELECT 'trigger invoked'
 end
 GO
 
-create trigger trig2 on testTbl after insert
+create trigger h489e59_trig2 on h489e59_testTbl after insert
 as
 begin
 	SELECT 'trigger2 invoked'
 end
 GO
 
-drop table testTbl
+drop table h489e59_testTbl
 GO
 
 -- Test 'NOT FOR REPLICATION' syntax
-create trigger notify on testing1 after insert
+create trigger h489e59_notify on h489e59_testing1 after insert
 NOT FOR REPLICATION
 as
 begin
@@ -314,10 +314,10 @@ begin
 end
 GO
 
-insert into testing1 (col) select N'Muffler'
+insert into h489e59_testing1 (col) select N'Muffler'
 GO
 
-drop trigger notify
+drop trigger h489e59_notify
 GO
 
 -- test trigger function's schema
@@ -365,9 +365,9 @@ drop table babel_trigger_sch1.babel_trigger_t1
 GO
 drop schema babel_trigger_sch1
 GO
-drop table testing1
+drop table h489e59_testing1
 GO
 drop table product_audits
 GO
-drop table products
+drop table h489e59_products
 GO

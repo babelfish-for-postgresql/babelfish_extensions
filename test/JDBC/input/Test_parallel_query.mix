@@ -1,10 +1,10 @@
 -- parallel_query_expected
 -- tsql
 -- setup
-CREATE LOGIN l1 WITH PASSWORD = '12345678'
+CREATE LOGIN hda3015_l1 WITH PASSWORD = '12345678'
 GO
 
-CREATE USER l1
+CREATE USER hda3015_l1
 GO
 
 CREATE TABLE pq_t (id INT)
@@ -13,7 +13,7 @@ GO
 INSERT INTO pq_t VALUES (1), (2), (3), (4) , (5);
 GO
 
-CREATE SCHEMA schema_for_l1 AUTHORIZATION l1
+CREATE SCHEMA schema_for_l1 AUTHORIZATION hda3015_l1
 GO
 
 CREATE DATABASE pq_db
@@ -22,16 +22,16 @@ GO
 USE pq_db
 GO
 
-CREATE USER pq_db_u1 FOR LOGIN l1
+CREATE USER pq_db_u1 FOR LOGIN hda3015_l1
 GO
 
 USE master
 GO
 
--- psql user=l1 password=12345678
+-- psql user=hda3015_l1 password=12345678
 -- setup
 -- create parallel safe function under schema_for_l1 where user is authorised to create
-CREATE OR REPLACE FUNCTION master_schema_for_l1.f1()
+CREATE OR REPLACE FUNCTION master_schema_for_l1.hda3015_f1()
 RETURNS TABLE (a INT) AS 
 $$ BEGIN
     RETURN QUERY (SELECT id FROM pq_t);
@@ -59,7 +59,7 @@ ANALYSE;
 GO
 
 -- function which tries to access temp table using parallel execution
-CREATE OR REPLACE FUNCTION f1()
+CREATE OR REPLACE FUNCTION hda3015_f1()
 RETURNS TABLE (id INT) AS 
 $$ BEGIN
     RETURN QUERY (SELECT a FROM parallel_test);
@@ -76,12 +76,12 @@ select * from reg_test r join parallel_test p on r.a = p.a
 GO
 
 -- following would throw an error under parallel execution
-select * from f1()
+select * from hda3015_f1()
 GO
 
 -- Not everyone can access temp table
 -- Permission denied error should be raised whe l1 tries to access to temp table parallel_test
-set role l1;
+set role hda3015_l1;
 GO
 
 -- should result in permission error
@@ -89,7 +89,7 @@ select * from parallel_test
 GO
 
 -- should result in permission error irrespective of whether parallel execution or not
-select * from f1()
+select * from hda3015_f1()
 GO
 
 -- should result in permission error irrespective of whether parallel execution or not
@@ -99,7 +99,7 @@ GO
 reset role
 GO
 
-DROP FUNCTION f1()
+DROP FUNCTION hda3015_f1()
 GO
 
 drop table parallel_test
@@ -110,13 +110,13 @@ GO
 
 -- testing permission on temp table from Babelfish endpoint
 
--- tsql user=l1 password=12345678
+-- tsql user=hda3015_l1 password=12345678
 -- verify that only temp table permission check is skipped under parallel worker
 SELECT * FROM pq_t
 GO
 
 -- function schema_for_l1.f1() access regular table so permission check shouldnt be skipped even under parallel worker
-SELECT * FROM schema_for_l1.f1()
+SELECT * FROM schema_for_l1.hda3015_f1()
 GO
 
 CREATE TABLE #temp (a int)
@@ -181,7 +181,7 @@ SELECT set_config('babelfishpg_tsql.memory', 'on', false)
 GO
 
 -- psql
-DROP FUNCTION master_schema_for_l1.f1()
+DROP FUNCTION master_schema_for_l1.hda3015_f1()
 GO
 
 -- tsql
@@ -191,26 +191,26 @@ GO
 DROP DATABASE pq_db
 GO
 
--- terminate-tsql-conn user=l1 password=12345678
+-- terminate-tsql-conn user=hda3015_l1 password=12345678
 GO
 
--- terminate-psql-conn user=l1 password=12345678
+-- terminate-psql-conn user=hda3015_l1 password=12345678
 GO
 
 -- tsql
 DROP TABLE pq_t
 GO
-DROP USER l1
+DROP USER hda3015_l1
 GO
-DROP LOGIN l1;
+DROP LOGIN hda3015_l1;
 GO
 
 -- tsql
 -- table valued parameter should behave same as normal temp table
-CREATE TABLE Employees (EmployeeID INT PRIMARY KEY, FirstName VARCHAR(50), LastName VARCHAR(50), Department VARCHAR(50));
+CREATE TABLE hda3015_Employees (EmployeeID INT PRIMARY KEY, FirstName VARCHAR(50), LastName VARCHAR(50), Department VARCHAR(50));
 GO
 
-INSERT INTO Employees VALUES (1, 'John', 'Doe', 'IT'), (2, 'Jane', 'Smith', 'HR'), (3, 'Mike', 'Johnson', 'IT');
+INSERT INTO hda3015_Employees VALUES (1, 'John', 'Doe', 'IT'), (2, 'Jane', 'Smith', 'HR'), (3, 'Mike', 'Johnson', 'IT');
 GO
 
 -- table type
@@ -224,7 +224,7 @@ INSERT INTO @SalaryUpdateTable VALUES
 (1, 75000.00, '2025-01-01'),
 (2, 65000.00, '2025-01-01'),
 (3, 70000.00, '2025-01-01');
-select count(*) FROM Employees e
+select count(*) FROM hda3015_Employees e
     INNER JOIN @SalaryUpdateTable su ON e.EmployeeID = su.EmployeeID;
 GO
 
@@ -240,7 +240,7 @@ BEGIN
         e.Department,
         su.NewSalary,
         su.EffectiveDate
-    FROM Employees e
+    FROM hda3015_Employees e
     INNER JOIN @SalaryUpdates su ON e.EmployeeID = su.EmployeeID
     ORDER BY EmployeeID;
 END;
@@ -262,5 +262,5 @@ GO
 DROP TYPE SalaryUpdateType
 GO
 
-DROP TABLE Employees;
+DROP TABLE hda3015_Employees;
 GO

@@ -1,29 +1,29 @@
-CREATE TABLE employeeData( ID INT IDENTITY (1,1) PRIMARY KEY,Emp_First_name VARCHAR (50),Emp_Last_name VARCHAR (50),Emp_Salary INT,
+CREATE TABLE h4a81a8_employeeData( ID INT IDENTITY (1,1) PRIMARY KEY,Emp_First_name VARCHAR (50),Emp_Last_name VARCHAR (50),Emp_Salary INT,
 a varchar (50), b varchar(50), c varchar(50), d varchar(50), e varchar(50), f varchar(50))
 GO
 
-CREATE TRIGGER updEmployeeDatas ON employeeData  AFTER UPDATE AS   
+CREATE TRIGGER h4a81a8_updEmployeeDatas ON h4a81a8_employeeData  AFTER UPDATE AS   
 	IF (UPDATE(emp_first_name))
 	BEGIN
-		select * from employeeData;
+		select * from h4a81a8_employeeData;
 	END
 GO
 
-insert into employeeData values ('d','b',123, 'a','a','a','a','a','a');
+insert into h4a81a8_employeeData values ('d','b',123, 'a','a','a','a','a','a');
 go
 
-update employeeData set Emp_Last_name = 'sss', f = 'ddd' where id = 1;
+update h4a81a8_employeeData set Emp_Last_name = 'sss', f = 'ddd' where id = 1;
 go
 
-update employeeData set Emp_First_name = 'sss' where id = 1;
+update h4a81a8_employeeData set Emp_First_name = 'sss' where id = 1;
 go
 
-update employeeData set f= 'ddd' where id = 1;
+update h4a81a8_employeeData set f= 'ddd' where id = 1;
 go
 
-drop trigger updEmployeeDatas;
+drop trigger h4a81a8_updEmployeeDatas;
 go
 
-drop table employeeData;
+drop table h4a81a8_employeeData;
 go
 

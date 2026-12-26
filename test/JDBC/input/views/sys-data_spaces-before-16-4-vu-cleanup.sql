@@ -1,8 +1,8 @@
-DROP VIEW sys_data_spaces_vu_prepare_view
+DROP VIEW h0b5311_sys_data_spaces_vu_prepare_view
 GO
 
-DROP PROC sys_data_spaces_vu_prepare_proc
+DROP PROC h0b5311_sys_data_spaces_vu_prepare_proc
 GO
 
-DROP FUNCTION sys_data_spaces_vu_prepare_func
+DROP FUNCTION h0b5311_sys_data_spaces_vu_prepare_func
 GO

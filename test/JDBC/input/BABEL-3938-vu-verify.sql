@@ -1,32 +1,32 @@
-SELECT * FROM babel_3938_vu_prepare_view1
+SELECT * FROM h4b9ff1_babel_3938_vu_prepare_view1
 GO
 
-SELECT * FROM babel_3938_vu_prepare_view2
+SELECT * FROM h4b9ff1_babel_3938_vu_prepare_view2
 GO
 
-EXEC babel_3938_vu_prepare_proc1
+EXEC h4b9ff1_babel_3938_vu_prepare_proc1
 GO
 
-EXEC babel_3938_vu_prepare_proc2
+EXEC h4b9ff1_babel_3938_vu_prepare_proc2
 GO
 
-SELECT * FROM babel_3938_vu_prepare_func1()
+SELECT * FROM h4b9ff1_babel_3938_vu_prepare_func1()
 GO
 
-SELECT * FROM babel_3938_vu_prepare_func2()
+SELECT * FROM h4b9ff1_babel_3938_vu_prepare_func2()
 GO
 
-SELECT * FROM babel_3938_vu_prepare_view3
+SELECT * FROM h4b9ff1_babel_3938_vu_prepare_view3
 GO
 
-SELECT * FROM babel_3938_vu_prepare_view4
+SELECT * FROM h4b9ff1_babel_3938_vu_prepare_view4
 GO
 
-SELECT * FROM babel_3938_vu_prepare_view5
+SELECT * FROM h4b9ff1_babel_3938_vu_prepare_view5
 GO
 
-SELECT * FROM babel_3938_vu_prepare_view6
+SELECT * FROM h4b9ff1_babel_3938_vu_prepare_view6
 GO
 
-SELECT * FROM babel_3938_vu_prepare_view7
+SELECT * FROM h4b9ff1_babel_3938_vu_prepare_view7
 GO

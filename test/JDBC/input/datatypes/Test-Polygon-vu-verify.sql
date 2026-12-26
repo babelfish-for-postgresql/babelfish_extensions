@@ -136,147 +136,147 @@ SELECT geography::STGeomFromText('POLYGON((0 0, 0 10, 10 10, 10 0, 0 0), (4 4, 4
 GO
 
 -- Test CAST ( Geometry/Geography As Varbinary )
-SELECT ID, geometryData FROM geometryAsVarbinarypolygon ORDER BY ID;
+SELECT ID, geometryData FROM h8b393f_geometryAsVarbinarypolygon ORDER BY ID;
 GO
 
-SELECT ID, GeographyData FROM geographyAsVarbinarypolygon ORDER BY ID;
+SELECT ID, GeographyData FROM h8b393f_geographyAsVarbinarypolygon ORDER BY ID;
 GO
 
 -- Test CAST ( Geometry/Geography As Varchar )
-SELECT ID, geometryData FROM geometryAsVarcharpolygon ORDER BY ID;
+SELECT ID, geometryData FROM h8b393f_geometryAsVarcharpolygon ORDER BY ID;
 GO
 
-SELECT ID, GeographyData FROM geographyAsVarcharpolygon ORDER BY ID;
+SELECT ID, GeographyData FROM h8b393f_geographyAsVarcharpolygon ORDER BY ID;
 GO
 
 -- Test CAST ( Char As Varbinary )
-SELECT ID, geometryData FROM CharAsVarbinaryGeompolygon ORDER BY ID;
+SELECT ID, geometryData FROM h8b393f_CharAsVarbinaryGeompolygon ORDER BY ID;
 GO
 
-SELECT ID, GeographyData FROM CharAsVarbinaryGeogpolygon ORDER BY ID;
+SELECT ID, GeographyData FROM h8b393f_CharAsVarbinaryGeogpolygon ORDER BY ID;
 GO
 
 
 -- Test CAST ( Varbinary As Geometry/Geography )
-SELECT ID, geometryData FROM VarbinaryAsgeometrypolygon ORDER BY ID;
+SELECT ID, geometryData FROM h8b393f_VarbinaryAsgeometrypolygon ORDER BY ID;
 GO
 
-SELECT ID, GeographyData FROM VarbinaryAsgeographypolygon ORDER BY ID;
+SELECT ID, GeographyData FROM h8b393f_VarbinaryAsgeographypolygon ORDER BY ID;
 GO
 
 -- Test CAST ( Char As Geometry/Geography )
-SELECT ID, geometryData FROM CharAsgeometrypolygon ORDER BY ID;
+SELECT ID, geometryData FROM h8b393f_CharAsgeometrypolygon ORDER BY ID;
 GO
 
-SELECT ID, GeographyData FROM CharAsgeographypolygon ORDER BY ID;
+SELECT ID, GeographyData FROM h8b393f_CharAsgeographypolygon ORDER BY ID;
 GO
 
 -- Test CAST ( Varchar As Geometry/Geography )
-SELECT ID, geometryData FROM VarCharAsgeometrypolygon ORDER BY ID;
+SELECT ID, geometryData FROM h8b393f_VarCharAsgeometrypolygon ORDER BY ID;
 GO
 
-SELECT ID, GeographyData FROM VarcharAsgeographypolygon ORDER BY ID;
+SELECT ID, GeographyData FROM h8b393f_VarcharAsgeographypolygon ORDER BY ID;
 GO
 
 -- Test CAST ( GeoVarchar As Geometry/Geography )
-SELECT ID, geometryData FROM GeoVarCharAsgeometrypolygon ORDER BY ID;
+SELECT ID, geometryData FROM h8b393f_GeoVarCharAsgeometrypolygon ORDER BY ID;
 GO
 
-SELECT ID, GeographyData FROM GeoVarcharAsgeographypolygon ORDER BY ID;
+SELECT ID, GeographyData FROM h8b393f_GeoVarcharAsgeographypolygon ORDER BY ID;
 GO
 
 
 -- Test CAST ( Geometry/Geography As  Bytea )
-SELECT ID, CAST(geo_polygon AS VARBINARY(2000) ) AS bytea_polygon FROM geometryToByteapolygon ORDER BY ID;
+SELECT ID, CAST(geo_polygon AS VARBINARY(2000) ) AS bytea_polygon FROM h8b393f_geometryToByteapolygon ORDER BY ID;
 GO
 
-SELECT ID,  CAST(geo_polygon AS VARBINARY(2000)  ) AS bytea_polygon FROM geographyToByteapolygon ORDER BY ID;
+SELECT ID,  CAST(geo_polygon AS VARBINARY(2000)  ) AS bytea_polygon FROM h8b393f_geographyToByteapolygon ORDER BY ID;
 GO
 
-SELECT * FROM GEOSPATIALPOLYGONGEOM_dt;
+SELECT * FROM h8b393f_GEOSPATIALPOLYGONGEOM_dt;
 go
 
-SELECT * FROM GEOSPATIALPOLYGONGEOG_dt;
+SELECT * FROM h8b393f_GEOSPATIALPOLYGONGEOG_dt;
 go
 
 -- STDimension
-SELECT * FROM DimOfGeometrypolygon;
+SELECT * FROM h8b393f_DimOfGeometrypolygon;
 GO
 
-SELECT * FROM DimOfgeographypolygon;
+SELECT * FROM h8b393f_DimOfgeographypolygon;
 GO
 
 -- STArea
-SELECT * FROM AreaOfGeometrypolygon;
+SELECT * FROM h8b393f_AreaOfGeometrypolygon;
 GO
 
-SELECT * FROM AreaOfgeographypolygon;
+SELECT * FROM h8b393f_AreaOfgeographypolygon;
 GO
 
 -- STAsText
-SELECT * FROM TextFromGeometrypolygon;
+SELECT * FROM h8b393f_TextFromGeometrypolygon;
 GO
 
-SELECT * FROM TextFromgeographypolygon;
+SELECT * FROM h8b393f_TextFromgeographypolygon;
 GO
 
 -- STAsBinary
-SELECT * FROM BinaryFromGeometrypolygon;
+SELECT * FROM h8b393f_BinaryFromGeometrypolygon;
 GO
 
-SELECT * FROM BinaryFromgeographypolygon;
+SELECT * FROM h8b393f_BinaryFromgeographypolygon;
 GO
 
 -- STSrid
-SELECT * FROM SridFromGeometrypolygon;
+SELECT * FROM h8b393f_SridFromGeometrypolygon;
 GO
 
-SELECT * FROM SridFromgeographypolygon;
+SELECT * FROM h8b393f_SridFromgeographypolygon;
 GO
 
 -- STIsEmpty
-SELECT * FROM EmptyGeometrypolygon;
+SELECT * FROM h8b393f_EmptyGeometrypolygon;
 GO
 
-SELECT * FROM Emptygeographypolygon;
+SELECT * FROM h8b393f_Emptygeographypolygon;
 GO
 
 -- STIsValid
-SELECT * FROM ValidGeometrypolygon;
+SELECT * FROM h8b393f_ValidGeometrypolygon;
 GO
 
-SELECT * FROM Validgeographypolygon;
+SELECT * FROM h8b393f_Validgeographypolygon;
 GO
 
 -- STIsClosed
-SELECT * FROM ClosedGeometrypolygon;
+SELECT * FROM h8b393f_ClosedGeometrypolygon;
 GO
 
-SELECT * FROM Closedgeographypolygon;
+SELECT * FROM h8b393f_Closedgeographypolygon;
 GO
 
 -- Operator = ( Equals)
-SELECT * FROM equals_opgeompolygon;
+SELECT * FROM h8b393f_equals_opgeompolygon;
 GO
 
-SELECT * FROM equals_opgeogpolygon;
+SELECT * FROM h8b393f_equals_opgeogpolygon;
 GO
 
-SELECT * FROM equals_opgeompolysr;
+SELECT * FROM h8b393f_equals_opgeompolysr;
 GO
 
-SELECT * FROM equals_opgeogpolysr;
+SELECT * FROM h8b393f_equals_opgeogpolysr;
 GO
 
 -- Operator <> ( Not Equals )
-SELECT * FROM notequal_opgeompolygon;
+SELECT * FROM h8b393f_notequal_opgeompolygon;
 GO
 
-SELECT * FROM notequal_opgeogpolygon;
+SELECT * FROM h8b393f_notequal_opgeogpolygon;
 GO
 
-SELECT * FROM notequal_opgeompolysr;
+SELECT * FROM h8b393f_notequal_opgeompolysr;
 GO
 
-SELECT * FROM notequal_opgeogpolysr;
+SELECT * FROM h8b393f_notequal_opgeogpolysr;
 GO

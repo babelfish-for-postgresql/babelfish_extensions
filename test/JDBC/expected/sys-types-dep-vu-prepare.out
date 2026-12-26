@@ -1,7 +1,7 @@
-CREATE DATABASE sys_types_dep_vu_prepare_db1;
+CREATE DATABASE h183967_sys_types_dep_vu_prepare_db1;
 GO
 
-USE sys_types_dep_vu_prepare_db1
+USE h183967_sys_types_dep_vu_prepare_db1
 GO
 
 CREATE TYPE sys_types_dep_vu_prepare_ty1 FROM int

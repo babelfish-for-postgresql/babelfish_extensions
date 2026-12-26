@@ -1,6 +1,6 @@
 SELECT
        CASE WHEN xtype LIKE 'TT'
-            THEN substring(name, 4, 26)
+            THEN substring(name, 4, 34)
             ELSE name
        END,
        xtype,
@@ -17,18 +17,18 @@ FROM sys.sysobjects
 GO
 ~~START~~
 varchar#!#char#!#varchar#!#varchar
-@tab_babel_3010_vu_prepare#!#TT#!#Valid create date!#!#Valid ref date!
-babel_3010_vu_prepare_f1#!#FN#!#Valid create date!#!#Valid ref date!
-babel_3010_vu_prepare_f2#!#FN#!#Valid create date!#!#Valid ref date!
-babel_3010_vu_prepare_f3#!#FN#!#Valid create date!#!#Valid ref date!
-babel_3010_vu_prepare_p1#!#P #!#Valid create date!#!#Valid ref date!
-babel_3010_vu_prepare_p2#!#P #!#Valid create date!#!#Valid ref date!
-babel_3010_vu_prepare_t1#!#U #!#Valid create date!#!#Valid ref date!
-babel_3010_vu_prepare_trig1#!#TR#!#Valid create date!#!#Valid ref date!
-babel_3010_vu_prepare_trig2#!#TR#!#Valid create date!#!#Valid ref date!
-babel_3010_vu_prepare_trig3#!#TR#!#Valid create date!#!#Valid ref date!
-babel_3010_vu_prepare_trig4#!#TR#!#Valid create date!#!#Valid ref date!
-babel_3010_vu_prepare_typ1#!#TT#!#Valid create date!#!#Valid ref date!
-babel_3010_vu_prepare_v1#!#V #!#Valid create date!#!#Valid ref date!
+@tab_h4ce3fd_babel_3010_vu_prepare#!#TT#!#Valid create date!#!#Valid ref date!
+h4ce3fd_babel_3010_vu_prepare_f1#!#FN#!#Valid create date!#!#Valid ref date!
+h4ce3fd_babel_3010_vu_prepare_f2#!#FN#!#Valid create date!#!#Valid ref date!
+h4ce3fd_babel_3010_vu_prepare_f3#!#FN#!#Valid create date!#!#Valid ref date!
+h4ce3fd_babel_3010_vu_prepare_p1#!#P #!#Valid create date!#!#Valid ref date!
+h4ce3fd_babel_3010_vu_prepare_p2#!#P #!#Valid create date!#!#Valid ref date!
+h4ce3fd_babel_3010_vu_prepare_t1#!#U #!#Valid create date!#!#Valid ref date!
+h4ce3fd_babel_3010_vu_prepare_trig1#!#TR#!#Valid create date!#!#Valid ref date!
+h4ce3fd_babel_3010_vu_prepare_trig2#!#TR#!#Valid create date!#!#Valid ref date!
+h4ce3fd_babel_3010_vu_prepare_trig3#!#TR#!#Valid create date!#!#Valid ref date!
+h4ce3fd_babel_3010_vu_prepare_trig4#!#TR#!#Valid create date!#!#Valid ref date!
+h4ce3fd_babel_3010_vu_prepare_typ1#!#TT#!#Valid create date!#!#Valid ref date!
+h4ce3fd_babel_3010_vu_prepare_v1#!#V #!#Valid create date!#!#Valid ref date!
 ~~END~~
 

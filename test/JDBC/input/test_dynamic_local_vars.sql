@@ -258,111 +258,111 @@ select @a
 GO
 
 -- test all kind of udts
-create type udt from NCHAR
+create type h798a3b_udt from NCHAR
 go
 
-declare @a udt
+declare @a h798a3b_udt
 select @a = 'anc'
 select @a
 GO
 
-DROP type udt 
+DROP type h798a3b_udt 
 GO
 
-create type varchar_max from varchar(max)
+create type h798a3b_varchar_max from varchar(max)
 GO
 
-DECLARE @a varchar_max
+DECLARE @a h798a3b_varchar_max
 SELECT @a = '12345678901234567890123456789012345';
 SELECT LEN(@a), DATALENGTH(@a)
 SELECT @a
 GO
 
-DROP type varchar_max
+DROP type h798a3b_varchar_max
 GO
 
-create type num_def from numeric
+create type h798a3b_num_def from numeric
 GO
 
 declare @a numeric;
-declare @b num_def;
+declare @b h798a3b_num_def;
 SET @a=100.41;
 SET @b=200.82;
 SELECT @a, @b
 select @a+@b as r;
 GO
 
-drop type num_def
+drop type h798a3b_num_def
 GO
 
 /*
  * select/update test
  */
-create table local_var_tst (id int) 
+create table h798a3b_local_var_tst (id int) 
 GO
 
-TRUNCATE table local_var_tst
+TRUNCATE table h798a3b_local_var_tst
 GO
 
-insert into local_var_tst values (1)
-insert into local_var_tst values (2)
-insert into local_var_tst values (6)
+insert into h798a3b_local_var_tst values (1)
+insert into h798a3b_local_var_tst values (2)
+insert into h798a3b_local_var_tst values (6)
 GO
 
 -- txn does not affect local variables
 begin tran
 declare @i int 
-update local_var_tst set id = 5, @i = id * 5
+update h798a3b_local_var_tst set id = 5, @i = id * 5
 select @i
 ROLLBACK tran
 select @i
 GO
 
-select * from local_var_tst;
+select * from h798a3b_local_var_tst;
 GO
 
-TRUNCATE table local_var_tst
+TRUNCATE table h798a3b_local_var_tst
 GO
 
-insert into local_var_tst values (1)
-insert into local_var_tst values (2)
+insert into h798a3b_local_var_tst values (1)
+insert into h798a3b_local_var_tst values (2)
 GO
 
 -- should return 4
 declare @i int 
 select @i = 1
-select @i = id * 2 from local_var_tst where id = @i
+select @i = id * 2 from h798a3b_local_var_tst where id = @i
 select @i
 GO
 
 declare @i int 
 select @i = 1
-select @i = @i + id * 2 from local_var_tst
+select @i = @i + id * 2 from h798a3b_local_var_tst
 select @i
 GO
 
 declare @i int 
 select @i = 1
-select @i = id * 2 + @i from local_var_tst
+select @i = id * 2 + @i from h798a3b_local_var_tst
 select @i
 GO
 
 declare @i int 
 select @i = 1
-select @i += id * 2 from local_var_tst
+select @i += id * 2 from h798a3b_local_var_tst
 select @i
 GO
 
 -- 3 parts name 
 declare @i int 
 select @i = 1
-select @i += master.dbo.local_var_tst.id * 2 from local_var_tst
+select @i += master.dbo.h798a3b_local_var_tst.id * 2 from h798a3b_local_var_tst
 select @i
 GO
 
 -- local var name same as column
 declare @id int = 1
-select @id += master.dbo.local_var_tst.id * 2 from local_var_tst
+select @id += master.dbo.h798a3b_local_var_tst.id * 2 from h798a3b_local_var_tst
 select @id
 GO
 
@@ -371,124 +371,124 @@ declare @i int
 declare @j int
 set @i = 10
 set @j = 0;
-select @i += (select @j = @j + id from local_var_tst)
+select @i += (select @j = @j + id from h798a3b_local_var_tst)
 select @i
 GO
 
-TRUNCATE table local_var_tst
+TRUNCATE table h798a3b_local_var_tst
 GO
 
-insert into local_var_tst values (1)
-insert into local_var_tst values (2)
+insert into h798a3b_local_var_tst values (1)
+insert into h798a3b_local_var_tst values (2)
 GO
 
 DECLARE @ans INT
-SELECT @ans = AVG(id) FROM local_var_tst
+SELECT @ans = AVG(id) FROM h798a3b_local_var_tst
 select @ans
 GO
 
 -- local variable inside functions
-CREATE FUNCTION var_inside_func()
+CREATE FUNCTION h798a3b_var_inside_func()
 RETURNS INT AS
 BEGIN
     DECLARE @ans INT
-    SELECT @ans = AVG(id) FROM local_var_tst
+    SELECT @ans = AVG(id) FROM h798a3b_local_var_tst
     RETURN @ans
 END
 GO
 
-select var_inside_func();
+select h798a3b_var_inside_func();
 GO
 
-DROP FUNCTION var_inside_func();
+DROP FUNCTION h798a3b_var_inside_func();
 GO
 
 -- show throw an error
-CREATE FUNCTION var_inside_func()
+CREATE FUNCTION h798a3b_var_inside_func()
 RETURNS @tab table (a int) as
 BEGIN
     DECLARE @ans INT
-    SELECT @ans += id from local_var_tst
+    SELECT @ans += id from h798a3b_local_var_tst
     select @ans
 END
 GO
 
-drop function if exists var_inside_func
+drop function if exists h798a3b_var_inside_func
 go
 
-CREATE FUNCTION var_inside_func()
+CREATE FUNCTION h798a3b_var_inside_func()
 RETURNS INT AS
 BEGIN
     DECLARE @ans INT
-    SELECT @ans += id FROM local_var_tst
+    SELECT @ans += id FROM h798a3b_local_var_tst
     RETURN @ans
 END
 GO
 
-select var_inside_func()
+select h798a3b_var_inside_func()
 go
 
-drop function if exists var_inside_func
+drop function if exists h798a3b_var_inside_func
 go
 
-CREATE FUNCTION var_inside_func(@def int)
+CREATE FUNCTION h798a3b_var_inside_func(@def int)
 RETURNS INT AS
 BEGIN
     DECLARE @ans INT;
     select @ans = @def;
-    SELECT @ans += id FROM local_var_tst
+    SELECT @ans += id FROM h798a3b_local_var_tst
     RETURN @ans
 END
 GO
 
-select var_inside_func(0)
+select h798a3b_var_inside_func(0)
 go
 
 declare @def int = 1;
-select var_inside_func(@def)
+select h798a3b_var_inside_func(@def)
 go
 
-drop function if exists var_inside_func
+drop function if exists h798a3b_var_inside_func
 go
 
-CREATE FUNCTION var_inside_func()
+CREATE FUNCTION h798a3b_var_inside_func()
 RETURNS INT AS
 BEGIN
     DECLARE @ans INT
     select @ans = 0
-    SELECT @ans += id + @ans FROM local_var_tst
+    SELECT @ans += id + @ans FROM h798a3b_local_var_tst
     RETURN @ans
 END
 GO
 
-select var_inside_func()
+select h798a3b_var_inside_func()
 go
 
-drop function if exists var_inside_func
+drop function if exists h798a3b_var_inside_func
 go
 
 -- variable with procedure
-CREATE PROCEDURE var_with_procedure (@a numeric(10,4) OUTPUT) AS
+CREATE PROCEDURE h798a3b_var_with_procedure (@a numeric(10,4) OUTPUT) AS
 BEGIN
   SET @a=100.41;
   select @a as a;
 END;
 GO
 
-exec var_with_procedure 2.000;
+exec h798a3b_var_with_procedure 2.000;
 GO
 
 -- value of @out should remain 2.000
 declare @out numeric(10,4);
 set @out = 2.000;
-exec var_with_procedure 2.000;
+exec h798a3b_var_with_procedure 2.000;
 select @out
 GO
 
-drop procedure var_with_procedure;
+drop procedure h798a3b_var_with_procedure;
 GO
 
-CREATE PROCEDURE var_with_procedure_1 (@a numeric(10,4) OUTPUT, @b numeric(10,4) OUTPUT) AS
+CREATE PROCEDURE h798a3b_var_with_procedure_1 (@a numeric(10,4) OUTPUT, @b numeric(10,4) OUTPUT) AS
 BEGIN
   SET @a=100.41;
   SET @b=200.82;
@@ -496,19 +496,19 @@ BEGIN
 END;
 GO
 
-EXEC var_with_procedure_1 2.000, 3.000;
+EXEC h798a3b_var_with_procedure_1 2.000, 3.000;
 GO
 
 -- value of @a should be 100
 DECLARE @a INT;
-EXEC var_with_procedure_1 @a OUT, 3.000;
+EXEC h798a3b_var_with_procedure_1 @a OUT, 3.000;
 SELECT @a;
 GO
 
-drop procedure var_with_procedure_1;
+drop procedure h798a3b_var_with_procedure_1;
 GO
 
-CREATE PROCEDURE var_with_procedure_2
+CREATE PROCEDURE h798a3b_var_with_procedure_2
 AS
 BEGIN
   declare @a int
@@ -519,109 +519,109 @@ BEGIN
 END
 GO
 
-exec var_with_procedure_2
+exec h798a3b_var_with_procedure_2
 GO
 
-DROP PROCEDURE var_with_procedure_2
+DROP PROCEDURE h798a3b_var_with_procedure_2
 GO
 
 -- insert testing with local variables
-truncate table dbo.local_var_tst
+truncate table dbo.h798a3b_local_var_tst
 go
 
 -- should throw an error
 declare @a int = 1
-insert into local_var_tst select @a = @a + 1
+insert into h798a3b_local_var_tst select @a = @a + 1
 GO
 
 -- syntax error
 declare @a int = 1
-insert into local_var_tst values (@a = @a + 1)
+insert into h798a3b_local_var_tst values (@a = @a + 1)
 GO
 
 declare @a int = 1
-insert into local_var_tst values (@a + 1)
+insert into h798a3b_local_var_tst values (@a + 1)
 GO
 
 -- output clause with insert
 declare @a int = 1
 declare @mytbl table(a int)
-insert local_var_tst output inserted.id into @mytbl values (@a + 1) 
+insert h798a3b_local_var_tst output inserted.id into @mytbl values (@a + 1) 
 select * from @mytbl
 GO
 
 -- output clause with delete
 declare @a int = 1
 declare @mytbl table(a int)
-delete local_var_tst output deleted.id into @mytbl where id = @a + 1
+delete h798a3b_local_var_tst output deleted.id into @mytbl where id = @a + 1
 select * from @mytbl
 GO
 
-drop table dbo.local_var_tst
+drop table dbo.h798a3b_local_var_tst
 go
 
-create table local_var_tst_1 (a int, b int)
+create table h798a3b_local_var_tst_1 (a int, b int)
 GO
 
-insert into local_var_tst_1 values (1,3), (2, 4)
+insert into h798a3b_local_var_tst_1 values (1,3), (2, 4)
 go
 
 -- select test with multi-variable assignment
 
 declare @a int = 0
 declare @b int = 0
-select @a += a, @b += b from local_var_tst_1
+select @a += a, @b += b from h798a3b_local_var_tst_1
 select @a, @b
 go
 
 declare @a int = 0
 declare @b int = 0
-select @a += a, @b += @a + b from local_var_tst_1
+select @a += a, @b += @a + b from h798a3b_local_var_tst_1
 select @a, @b
 go
 
 declare @a int = 0
 declare @b int = 0
-select @a += a, @b += @a + ~b from local_var_tst_1
+select @a += a, @b += @a + ~b from h798a3b_local_var_tst_1
 select @a, @b
 go
 
-drop table local_var_tst_1
+drop table h798a3b_local_var_tst_1
 go
 
-create table local_var_str_tst (id varchar(100))
+create table h798a3b_local_var_str_tst (id varchar(100))
 GO
 
-insert into local_var_str_tst values ('abc'), (' '), ('def')
+insert into h798a3b_local_var_str_tst values ('abc'), (' '), ('def')
 GO
 
 declare @i varchar(1000)
 set @i = ''
-select @i = @i + id from local_var_str_tst
+select @i = @i + id from h798a3b_local_var_str_tst
 select @i
 go
 
 declare @i varchar(1000)
 set @i = ''
-select @i = id + @i from local_var_str_tst
+select @i = id + @i from h798a3b_local_var_str_tst
 select @i
 go
 
 declare @i varchar(1000)
 set @i = ''
-select @i += id from local_var_str_tst
+select @i += id from h798a3b_local_var_str_tst
 select @i
 go
 
 declare @i varchar(1000)
 set @i = ''
-select @i = reverse(@i + 'id') from local_var_str_tst
+select @i = reverse(@i + 'id') from h798a3b_local_var_str_tst
 select @i
 go
 
 declare @i varchar(1000)
 set @i = ''
-select @i += reverse(id) from local_var_str_tst
+select @i += reverse(id) from h798a3b_local_var_str_tst
 select @i
 go
 
@@ -634,46 +634,46 @@ go
 -- function call like trim, ltrim, etc will be rewritten by ANTLR
 declare @i varchar(1000)
 set @i = ' '
-select @i += id from local_var_str_tst
+select @i += id from h798a3b_local_var_str_tst
 select len(@i), @i
 select @i = trim(@i)
 select len(@i), @i
 go
 
-drop table local_var_str_tst;
+drop table h798a3b_local_var_str_tst;
 go
 
 -- $PARTITION is rewritten by ANTLR
-CREATE PARTITION FUNCTION RangePF1 ( INT )  
+CREATE PARTITION FUNCTION h798a3b_RangePF1 ( INT )  
 AS RANGE RIGHT FOR VALUES (10, 100, 1000) ;  
 GO
 
 declare @res int = -1;
-SELECT @res = $PARTITION.RangePF1 (10);
+SELECT @res = $PARTITION.h798a3b_RangePF1 (10);
 select @res
-select 1 where @res = $PARTITION.RangePF1 (10);
-SELECT @res = $PARTITION.RangePF1 (@res);
+select 1 where @res = $PARTITION.h798a3b_RangePF1 (10);
+SELECT @res = $PARTITION.h798a3b_RangePF1 (@res);
 select @res
 GO
 
-DROP PARTITION FUNCTION RangePF1 
+DROP PARTITION FUNCTION h798a3b_RangePF1 
 GO
 
-CREATE SEQUENCE CountBy1  
+CREATE SEQUENCE h798a3b_CountBy1  
     START WITH 1  
     INCREMENT BY 1 ;
 GO
 
 -- NEXT VALUE FOR gets re-written by ANTLR
-DECLARE @myvar1 BIGINT = NEXT VALUE FOR CountBy1 ;
+DECLARE @myvar1 BIGINT = NEXT VALUE FOR h798a3b_CountBy1 ;
 DECLARE @myvar2 BIGINT ;  
 DECLARE @myvar3 BIGINT ;  
-select @myvar2 = NEXT VALUE FOR CountBy1 ;  
-SELECT @myvar3 = NEXT VALUE FOR CountBy1 ;  
+select @myvar2 = NEXT VALUE FOR h798a3b_CountBy1 ;  
+SELECT @myvar3 = NEXT VALUE FOR h798a3b_CountBy1 ;  
 SELECT @myvar1 AS myvar1, @myvar2 AS myvar2, @myvar3 AS myvar3 ;  
 GO
 
-DROP SEQUENCE CountBy1
+DROP SEQUENCE h798a3b_CountBy1
 GO
 
 -- any @@ is also re-written by ANTLR
@@ -693,22 +693,22 @@ select @a
 go
 
 -- variables only in select target list shows dynamic behavior
-create table local_var_tst (id int) 
+create table h798a3b_local_var_tst (id int) 
 GO
 
-insert into local_var_tst values (1)
-insert into local_var_tst values (2)
-insert into local_var_tst values (1)
+insert into h798a3b_local_var_tst values (1)
+insert into h798a3b_local_var_tst values (2)
+insert into h798a3b_local_var_tst values (1)
 GO
 
 declare @i int = 1
 declare @j int = 0
-select @j += id, @i = id + 1  from local_var_tst where id = @i
+select @j += id, @i = id + 1  from h798a3b_local_var_tst where id = @i
 select @i, @j
 go
 
 declare @i int = 1
-select @i = id * 2 from local_var_tst where id = @i
+select @i = id * 2 from h798a3b_local_var_tst where id = @i
 select @i
 GO
 
@@ -723,12 +723,12 @@ GO
 
 declare @i int = 1
 declare @j int = 0
-select @j += id, @i = id + 1  from local_var_tst where id = @i
+select @j += id, @i = id + 1  from h798a3b_local_var_tst where id = @i
 select @i, @j
 go
 
 declare @i int = 1
-select @i = @i * 2 from local_var_tst where id = @i
+select @i = @i * 2 from h798a3b_local_var_tst where id = @i
 select @i
 GO
 
@@ -763,33 +763,33 @@ select @@abcbjbnjfbjrnfjrnfkrelnfksnrfenjkfrfrfrfrfrfnknslkrnflkernklfnkmklfr = 
 select @@abcbjbnjfbjrnfjrnfkrelnfksnrfenjkfrfrfrfrfrfnknslkrnflkernklfnkmklfr
 GO
 
-truncate table local_var_tst
+truncate table h798a3b_local_var_tst
 GO
 
-insert into local_var_tst values (1)
-insert into local_var_tst values (2)
-insert into local_var_tst values (1)
+insert into h798a3b_local_var_tst values (1)
+insert into h798a3b_local_var_tst values (2)
+insert into h798a3b_local_var_tst values (1)
 GO
 
 declare @@abcbjbnjfbjrnfjrnfkrelnfksnrfenjkfrfrfrfrfrfnknslkrnflkernklfnkmklfr int = 1
-select @@abcbjbnjfbjrnfjrnfkrelnfksnrfenjkfrfrfrfrfrfnknslkrnflkernklfnkmklfr = @@abcbjbnjfbjrnfjrnfkrelnfksnrfenjkfrfrfrfrfrfnknslkrnflkernklfnkmklfr + id from local_var_tst
+select @@abcbjbnjfbjrnfjrnfkrelnfksnrfenjkfrfrfrfrfrfnknslkrnflkernklfnkmklfr = @@abcbjbnjfbjrnfjrnfkrelnfksnrfenjkfrfrfrfrfrfnknslkrnflkernklfnkmklfr + id from h798a3b_local_var_tst
 select @@abcbjbnjfbjrnfjrnfkrelnfksnrfenjkfrfrfrfrfrfnknslkrnflkernklfnkmklfr
 GO
 
 declare @@abcbjbnjfbjrnfjrnfkrelnfksnrfenjkfrfrfrfrfrfnknslkrnflkernklfnkmklfr int = 1
-select @@abcbjbnjfbjrnfjrnfkrelnfksnrfenjkfrfrfrfrfrfnknslkrnflkernklfnkmklfr = id + @@abcbjbnjfbjrnfjrnfkrelnfksnrfenjkfrfrfrfrfrfnknslkrnflkernklfnkmklfr from local_var_tst
+select @@abcbjbnjfbjrnfjrnfkrelnfksnrfenjkfrfrfrfrfrfnknslkrnflkernklfnkmklfr = id + @@abcbjbnjfbjrnfjrnfkrelnfksnrfenjkfrfrfrfrfrfnknslkrnflkernklfnkmklfr from h798a3b_local_var_tst
 select @@abcbjbnjfbjrnfjrnfkrelnfksnrfenjkfrfrfrfrfrfnknslkrnflkernklfnkmklfr
 GO
 
 declare @@abcbjbnjfbjrnfjrnfkrelnfksnrfenjkfrfrfrfrfrfnknslkrnflkernklfnkmklfr int = 1
-select @@abcbjbnjfbjrnfjrnfkrelnfksnrfenjkfrfrfrfrfrfnknslkrnflkernklfnkmklfr += id from local_var_tst
+select @@abcbjbnjfbjrnfjrnfkrelnfksnrfenjkfrfrfrfrfrfnknslkrnflkernklfnkmklfr += id from h798a3b_local_var_tst
 select @@abcbjbnjfbjrnfjrnfkrelnfksnrfenjkfrfrfrfrfrfnknslkrnflkernklfnkmklfr
 GO
 
-truncate table local_var_tst
+truncate table h798a3b_local_var_tst
 GO
 
-insert into local_var_tst values (1)
+insert into h798a3b_local_var_tst values (1)
 GO
 
 select set_config('babelfishpg_tsql.explain_timing', 'off', false);
@@ -803,8 +803,8 @@ GO
 
 -- error while evaluating const expression
 declare @a int = 1;
-select @a = 1 / 0 from local_var_tst
-select * from local_var_tst where id = @a
+select @a = 1 / 0 from h798a3b_local_var_tst
+select * from h798a3b_local_var_tst where id = @a
 GO
 
 set babelfish_statistics profile OFF
@@ -816,13 +816,13 @@ GO
 select set_config('babelfishpg_tsql.explain_summary', 'on', false);
 GO
 
-drop table local_var_tst
+drop table h798a3b_local_var_tst
 GO
 
-create table ident_tst(id_num INT IDENTITY(1, 1), b varchar(10))
+create table h798a3b_ident_tst(id_num INT IDENTITY(1, 1), b varchar(10))
 GO
 
-insert into ident_tst values ('test')
+insert into h798a3b_ident_tst values ('test')
 GO
 
 declare @a int = 1
@@ -834,11 +834,11 @@ GO
 -- additional testing for update with dynamic variables
 GO
 
-create table local_var_tst (id int) 
+create table h798a3b_local_var_tst (id int) 
 GO
 
-insert into local_var_tst values (1)
-insert into local_var_tst values (2)
+insert into h798a3b_local_var_tst values (1)
+insert into h798a3b_local_var_tst values (2)
 GO
 
 
@@ -846,322 +846,322 @@ set QUOTED_IDENTIFIER on
 GO
 
 declare @i varchar(100)
-update local_var_tst set id = id + 10, @i = cast("xmax" as varchar(100))
+update h798a3b_local_var_tst set id = id + 10, @i = cast("xmax" as varchar(100))
 select 1 where @i IS NOT NULL
 GO
 
 set QUOTED_IDENTIFIER off
 GO
 
-select * from local_var_tst order by id;
+select * from h798a3b_local_var_tst order by id;
 GO
 
-TRUNCATE table local_var_tst
+TRUNCATE table h798a3b_local_var_tst
 GO
 
-insert into local_var_tst values (1)
-insert into local_var_tst values (2)
+insert into h798a3b_local_var_tst values (1)
+insert into h798a3b_local_var_tst values (2)
 GO
 
 -- long identifier with update
 declare @incnjkdncjknxdjnkxnknvjkdfjvbdfbvjbdfhjbvjdbfvkjbdnjnlkanjfnvjnjfdlsahdnuejncdiebnjcnjksndjnjxndjcx int
-update local_var_tst set id =10, @incnjkdncjknxdjnkxnknvjkdfjvbdfbvjbdfhjbvjdbfvkjbdnjnlkanjfnvjnjfdlsahdnuejncdiebnjcnjksndjnjxndjcx = id
+update h798a3b_local_var_tst set id =10, @incnjkdncjknxdjnkxnknvjkdfjvbdfbvjbdfhjbvjdbfvkjbdnjnlkanjfnvjnjfdlsahdnuejncdiebnjcnjksndjnjxndjcx = id
 select @incnjkdncjknxdjnkxnknvjkdfjvbdfbvjbdfhjbvjdbfvkjbdnjnlkanjfnvjnjfdlsahdnuejncdiebnjcnjksndjnjxndjcx
 GO
 
-select * from local_var_tst
+select * from h798a3b_local_var_tst
 GO
 
-TRUNCATE table local_var_tst
+TRUNCATE table h798a3b_local_var_tst
 GO
 
-insert into local_var_tst values (1)
-insert into local_var_tst values (2)
+insert into h798a3b_local_var_tst values (1)
+insert into h798a3b_local_var_tst values (2)
 GO
 
 -- @@ variables
 declare @@incnjkdnc int
-update local_var_tst set id =10, @@incnjkdnc = id
+update h798a3b_local_var_tst set id =10, @@incnjkdnc = id
 select @@incnjkdnc
 GO
 
-select * from local_var_tst
+select * from h798a3b_local_var_tst
 GO
 
-TRUNCATE table local_var_tst
+TRUNCATE table h798a3b_local_var_tst
 GO
 
-insert into local_var_tst values (1)
-insert into local_var_tst values (2)
+insert into h798a3b_local_var_tst values (1)
+insert into h798a3b_local_var_tst values (2)
 GO
 
 declare @i int 
-update local_var_tst set id = id + 2, @i = id * 5;
+update h798a3b_local_var_tst set id = id + 2, @i = id * 5;
 select @i
 GO
 
-select * from local_var_tst order by id;
+select * from h798a3b_local_var_tst order by id;
 GO
 
-TRUNCATE table local_var_tst
+TRUNCATE table h798a3b_local_var_tst
 GO
 
-insert into local_var_tst values (1)
-insert into local_var_tst values (2)
-GO
-
-declare @i int, @j int;
-update local_var_tst set id =10, @i = case when @j =0 then 1 else 0 end;
-select @i, @j
-go
-
-select * from local_var_tst;
-GO
-
-TRUNCATE table local_var_tst
-GO
-
-insert into local_var_tst values (1)
-insert into local_var_tst values (2)
+insert into h798a3b_local_var_tst values (1)
+insert into h798a3b_local_var_tst values (2)
 GO
 
 declare @i int, @j int;
-update local_var_tst set id = 10, @j = id, @i = case when @j =0 then 1 else 0 end;
+update h798a3b_local_var_tst set id =10, @i = case when @j =0 then 1 else 0 end;
 select @i, @j
 go
 
-TRUNCATE table local_var_tst
+select * from h798a3b_local_var_tst;
 GO
 
-insert into local_var_tst values (1)
-insert into local_var_tst values (2)
+TRUNCATE table h798a3b_local_var_tst
+GO
+
+insert into h798a3b_local_var_tst values (1)
+insert into h798a3b_local_var_tst values (2)
+GO
+
+declare @i int, @j int;
+update h798a3b_local_var_tst set id = 10, @j = id, @i = case when @j =0 then 1 else 0 end;
+select @i, @j
+go
+
+TRUNCATE table h798a3b_local_var_tst
+GO
+
+insert into h798a3b_local_var_tst values (1)
+insert into h798a3b_local_var_tst values (2)
 GO
 
 declare @i int, @j int = 0
-update local_var_tst set id =10, @i = charindex('a','a',@j)
+update h798a3b_local_var_tst set id =10, @i = charindex('a','a',@j)
 select @i
 GO
 
-select * from local_var_tst;
+select * from h798a3b_local_var_tst;
 GO
 
 declare @i int, @j int = 0
-update local_var_tst set id =10, @i = charindex('a','a',@j);
+update h798a3b_local_var_tst set id =10, @i = charindex('a','a',@j);
 select @i
 GO
 
-select * from local_var_tst;
+select * from h798a3b_local_var_tst;
 GO
 
 declare @i int, @j int;
-update local_var_tst set id = 10, @j = id, @i = @j * 2
+update h798a3b_local_var_tst set id = 10, @j = id, @i = @j * 2
 select @i, @j
 go
 
-select * from local_var_tst;
+select * from h798a3b_local_var_tst;
 GO
 
-TRUNCATE table local_var_tst
+TRUNCATE table h798a3b_local_var_tst
 GO
 
-insert into local_var_tst values (1)
-insert into local_var_tst values (2)
-GO
-
-declare @i int = 1
-update local_var_tst set id = @i, @i = id * 2 where id = @i
-select @i
-GO
-
-select * from local_var_tst
-go
-
-TRUNCATE table local_var_tst
-GO
-
-insert into local_var_tst values (1)
-insert into local_var_tst values (2)
+insert into h798a3b_local_var_tst values (1)
+insert into h798a3b_local_var_tst values (2)
 GO
 
 declare @i int = 1
-update local_var_tst set id = @i, @i += id * 2 where id = @i
+update h798a3b_local_var_tst set id = @i, @i = id * 2 where id = @i
 select @i
 GO
 
-select * from local_var_tst
+select * from h798a3b_local_var_tst
 go
 
-TRUNCATE table local_var_tst
+TRUNCATE table h798a3b_local_var_tst
 GO
 
-insert into local_var_tst values (1)
-insert into local_var_tst values (2)
+insert into h798a3b_local_var_tst values (1)
+insert into h798a3b_local_var_tst values (2)
+GO
+
+declare @i int = 1
+update h798a3b_local_var_tst set id = @i, @i += id * 2 where id = @i
+select @i
+GO
+
+select * from h798a3b_local_var_tst
+go
+
+TRUNCATE table h798a3b_local_var_tst
+GO
+
+insert into h798a3b_local_var_tst values (1)
+insert into h798a3b_local_var_tst values (2)
 GO
 
 declare @i VARCHAR(200) = ''
-update local_var_tst set id = id * 2, @i = @i + cast(id as varchar(20))
+update h798a3b_local_var_tst set id = id * 2, @i = @i + cast(id as varchar(20))
 select @i
 GO
 
-select * from local_var_tst order by id
+select * from h798a3b_local_var_tst order by id
 go
 
 -- @i should be NULL as no row passes the qual condition
 declare @i int 
-update local_var_tst set id =10, @i = id * 5 where id = 1
+update h798a3b_local_var_tst set id =10, @i = id * 5 where id = 1
 select @i
 GO
 
-select * from local_var_tst order by id
+select * from h798a3b_local_var_tst order by id
 go
 
-TRUNCATE table local_var_tst
+TRUNCATE table h798a3b_local_var_tst
 GO
 
-insert into local_var_tst values (1)
-insert into local_var_tst values (2)
+insert into h798a3b_local_var_tst values (1)
+insert into h798a3b_local_var_tst values (2)
 GO
 
 
 declare @i int = 1
-update local_var_tst set id = @i, @i = id * 5 where id = @i
+update h798a3b_local_var_tst set id = @i, @i = id * 5 where id = @i
 select @i
 GO
 
-select * from local_var_tst order by id
+select * from h798a3b_local_var_tst order by id
 go
 
-TRUNCATE table local_var_tst
+TRUNCATE table h798a3b_local_var_tst
 GO
 
-insert into local_var_tst values (1)
-insert into local_var_tst values (2)
+insert into h798a3b_local_var_tst values (1)
+insert into h798a3b_local_var_tst values (2)
 GO
 
 declare @i int 
 set @i = 0
-update local_var_tst set id = @i, @i = id * 5
+update h798a3b_local_var_tst set id = @i, @i = id * 5
 select @i
 GO
 
-select * from local_var_tst;
+select * from h798a3b_local_var_tst;
 GO
 
-TRUNCATE table local_var_tst
+TRUNCATE table h798a3b_local_var_tst
 GO
 
-insert into local_var_tst values (1)
-insert into local_var_tst values (2)
+insert into h798a3b_local_var_tst values (1)
+insert into h798a3b_local_var_tst values (2)
 GO
 
 -- trim is re-written by antlr
 declare @i varchar(200) 
 select @i = ''
-update local_var_tst set id = @i, @i = TRIM(@i + cast(id as varchar(10)));
+update h798a3b_local_var_tst set id = @i, @i = TRIM(@i + cast(id as varchar(10)));
 select @i
 GO
 
-select * from local_var_tst;
+select * from h798a3b_local_var_tst;
 GO
 
-TRUNCATE table local_var_tst
+TRUNCATE table h798a3b_local_var_tst
 GO
 
-insert into local_var_tst values (1)
-insert into local_var_tst values (2)
+insert into h798a3b_local_var_tst values (1)
+insert into h798a3b_local_var_tst values (2)
 GO
 
 -- variables in the where clause should be treated as const
 
 declare @i int = 1;
-update local_var_tst set id = @i * 100, @i = id * 2 where id = @i
+update h798a3b_local_var_tst set id = @i * 100, @i = id * 2 where id = @i
 select @i
 GO
 
-select * from local_var_tst order by id;
+select * from h798a3b_local_var_tst order by id;
 GO
 
-TRUNCATE table local_var_tst
+TRUNCATE table h798a3b_local_var_tst
 GO
 
-insert into local_var_tst values (1)
-insert into local_var_tst values (2)
+insert into h798a3b_local_var_tst values (1)
+insert into h798a3b_local_var_tst values (2)
 GO
 
 declare @i int = 1;
-update local_var_tst set id = @i * 100, @i = @@IDENTITY
+update h798a3b_local_var_tst set id = @i * 100, @i = @@IDENTITY
 select @i
 select 1 where @i = @@IDENTITY
 GO
 
-select * from local_var_tst
+select * from h798a3b_local_var_tst
 GO
 
-TRUNCATE table local_var_tst
+TRUNCATE table h798a3b_local_var_tst
 GO
 
-insert into local_var_tst values (1)
-insert into local_var_tst values (2)
+insert into h798a3b_local_var_tst values (1)
+insert into h798a3b_local_var_tst values (2)
 GO
 
-CREATE PARTITION FUNCTION RangePF1 ( INT )  
+CREATE PARTITION FUNCTION h798a3b_RangePF1 ( INT )  
 AS RANGE RIGHT FOR VALUES (10, 100, 1000) ;  
 GO
 
 declare @i int = -1;
-SELECT @i = $PARTITION.RangePF1 (10);
+SELECT @i = $PARTITION.h798a3b_RangePF1 (10);
 select @i
-update local_var_tst set id = @i, @i = $PARTITION.RangePF1 (10);
+update h798a3b_local_var_tst set id = @i, @i = $PARTITION.h798a3b_RangePF1 (10);
 select @i
 GO
 
-select * from local_var_tst;
+select * from h798a3b_local_var_tst;
 GO
 
-DROP PARTITION FUNCTION RangePF1 
+DROP PARTITION FUNCTION h798a3b_RangePF1 
 GO
 
-CREATE PROCEDURE var_with_procedure (@i int, @a numeric(10,4) OUTPUT) AS
+CREATE PROCEDURE h798a3b_var_with_procedure (@i int, @a numeric(10,4) OUTPUT) AS
 BEGIN
-  update local_var_tst set id = @i * 2, @a = id * 5 where id = @i
+  update h798a3b_local_var_tst set id = @i * 2, @a = id * 5 where id = @i
   select @a
 END;
 GO
 
-TRUNCATE table local_var_tst
+TRUNCATE table h798a3b_local_var_tst
 GO
 
-insert into local_var_tst values (1)
-insert into local_var_tst values (2)
+insert into h798a3b_local_var_tst values (1)
+insert into h798a3b_local_var_tst values (2)
 GO
 
 declare @input int = 1, @res int;
-exec var_with_procedure @input, @res
+exec h798a3b_var_with_procedure @input, @res
 select @res
 GO
 
-select * from local_var_tst
+select * from h798a3b_local_var_tst
 go
 
 declare @input int = 2, @a int;
-exec var_with_procedure @input, @a
+exec h798a3b_var_with_procedure @input, @a
 select @a
 GO
 
-DROP PROCEDURE var_with_procedure;
+DROP PROCEDURE h798a3b_var_with_procedure;
 GO
 
-DROP TABLE local_var_tst
+DROP TABLE h798a3b_local_var_tst
 GO
 
-create table local_var_tst_1 (id int) 
+create table h798a3b_local_var_tst_1 (id int) 
 GO
 
-insert into local_var_tst_1 values (1)
-insert into local_var_tst_1 values (2)
+insert into h798a3b_local_var_tst_1 values (1)
+insert into h798a3b_local_var_tst_1 values (2)
 GO
 
-create unique index idx_local_var_tst_1 on local_var_tst_1(id)
+create unique index h798a3b_idx_local_var_tst_1 on h798a3b_local_var_tst_1(id)
 GO
 
 
@@ -1171,12 +1171,12 @@ SELECT set_config('enable_seqscan', '0', false);
 GO
 
 declare @i int = 1
-update local_var_tst_1 set id = @i, @i = id * 5 where id = 1
+update h798a3b_local_var_tst_1 set id = @i, @i = id * 5 where id = 1
 select @i
 GO
 
 declare @i int = 1
-update local_var_tst_1 set id = 10 output deleted.id where id = 1
+update h798a3b_local_var_tst_1 set id = 10 output deleted.id where id = 1
 select @i
 GO
 
@@ -1185,10 +1185,10 @@ SELECT set_config('enable_indexonlyscan', '1', false);
 SELECT set_config('enable_seqscan', '1', false);
 GO
 
-DROP TABLE local_var_tst_1
+DROP TABLE h798a3b_local_var_tst_1
 GO
 
-CREATE TABLE update_test_tbl (
+CREATE TABLE h798a3b_update_test_tbl (
     age int,
     fname char(10),
     lname char(10),
@@ -1196,10 +1196,10 @@ CREATE TABLE update_test_tbl (
 )
 GO
 
-TRUNCATE TABLE update_test_tbl
+TRUNCATE TABLE h798a3b_update_test_tbl
 GO
 
-INSERT INTO update_test_tbl(age, fname, lname, city) 
+INSERT INTO h798a3b_update_test_tbl(age, fname, lname, city) 
 VALUES  (50, 'fname1', 'lname1', 'london'),
         (34, 'fname2', 'lname2', 'paris'),
         (35, 'fname3', 'lname3', 'brussels'),
@@ -1212,16 +1212,16 @@ VALUES  (50, 'fname1', 'lname1', 'london'),
         (29, 'fname10', 'lname10', 'mumbai')
 GO
 
-CREATE TABLE update_test_tbl2 (
+CREATE TABLE h798a3b_update_test_tbl2 (
     year int,
     lname char(10),
 )
 GO
 
-TRUNCATE TABLE update_test_tbl2
+TRUNCATE TABLE h798a3b_update_test_tbl2
 GO
 
-INSERT INTO update_test_tbl2(year, lname) 
+INSERT INTO h798a3b_update_test_tbl2(year, lname) 
 VALUES  (51, 'lname1'),
         (34, 'lname3'),
         (25, 'lname8'),
@@ -1229,50 +1229,50 @@ VALUES  (51, 'lname1'),
         (36, 'lname10')
 GO
 
-UPDATE update_test_tbl SET fname = 'fname13'
-FROM update_test_tbl t1
-INNER JOIN update_test_tbl2 t2
+UPDATE h798a3b_update_test_tbl SET fname = 'fname13'
+FROM h798a3b_update_test_tbl t1
+INNER JOIN h798a3b_update_test_tbl2 t2
 ON t1.lname = t2.lname
 WHERE year > 50
 GO
 
 declare @a varchar(4000) = '';
-UPDATE update_test_tbl SET fname = 'fname13', @a = @a + fname
-FROM update_test_tbl t1
-INNER JOIN update_test_tbl2 t2
+UPDATE h798a3b_update_test_tbl SET fname = 'fname13', @a = @a + fname
+FROM h798a3b_update_test_tbl t1
+INNER JOIN h798a3b_update_test_tbl2 t2
 ON t1.lname = t2.lname
 WHERE year > 50
 select @a
 GO
 
-DROP TABLE update_test_tbl2;
+DROP TABLE h798a3b_update_test_tbl2;
 GO
 
-DROP TABLE update_test_tbl
+DROP TABLE h798a3b_update_test_tbl
 GO
 
-drop table ident_tst
+drop table h798a3b_ident_tst
 GO
 
-create table local_var_tst (id int) 
+create table h798a3b_local_var_tst (id int) 
 GO
 
-insert into local_var_tst values (1)
-insert into local_var_tst values (2)
+insert into h798a3b_local_var_tst values (1)
+insert into h798a3b_local_var_tst values (2)
 GO
 
 declare @i int = 0, @j int
-update local_var_tst set id = id + 2, @i = id, @j = @i * 2, @i = @j
+update h798a3b_local_var_tst set id = id + 2, @i = id, @j = @i * 2, @i = @j
 select @i, @j
 GO
 
 declare @i int = 0, @j int
-update local_var_tst set id = id + 2, @i += id, @j = @i * 2
+update h798a3b_local_var_tst set id = id + 2, @i += id, @j = @i * 2
 select @i, @j
 GO
 
-select * from local_var_tst order by id
+select * from h798a3b_local_var_tst order by id
 GO
 
-drop table local_var_tst
+drop table h798a3b_local_var_tst
 GO

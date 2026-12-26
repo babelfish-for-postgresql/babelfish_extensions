@@ -1,20 +1,20 @@
-select name from sys.columns where name = 'Test';
+select name from sys.columns where name = 'h405a7e_Test';
 go
 ~~START~~
 varchar
-test
+h405a7e_test
 ~~END~~
 
 
-select name from sys.columns where name = 'TesT';
+select name from sys.columns where name = 'h405a7e_TesT';
 go
 ~~START~~
 varchar
-test
+h405a7e_test
 ~~END~~
 
 
-select COUNT(*) FROM sys.tables WHERE name = 'cameltable';
+select COUNT(*) FROM sys.tables WHERE name = 'h405a7e_cameltable';
 go
 ~~START~~
 int
@@ -22,7 +22,7 @@ int
 ~~END~~
 
 
-select COUNT(*) FROM sys.tables WHERE name = 'CAMELTABLE';
+select COUNT(*) FROM sys.tables WHERE name = 'h405a7e_CAMELTABLE';
 go
 ~~START~~
 int
@@ -30,7 +30,7 @@ int
 ~~END~~
 
 
-select COUNT(*) FROM sys.tables WHERE name = 'CaMeLtAbLe';
+select COUNT(*) FROM sys.tables WHERE name = 'h405a7e_CaMeLtAbLe';
 go
 ~~START~~
 int
@@ -46,23 +46,23 @@ int
 ~~END~~
 
 
-select name from sys.databases where name = 'test';
+select name from sys.databases where name = 'h405a7e_test';
 go
 ~~START~~
 varchar
-test
+h405a7e_test
 ~~END~~
 
 
-select name from sys.databases where name = 'TEST';
+select name from sys.databases where name = 'h405a7e_TEST';
 go
 ~~START~~
 varchar
-test
+h405a7e_test
 ~~END~~
 
 
-select * from vB;
+select * from h405a7e_vB;
 go
 ~~START~~
 text
@@ -72,11 +72,11 @@ case-insensitive
 
 SELECT t.TABLE_NAME
 FROM INFORMATION_SCHEMA.TABLES AS t
-JOIN sys.objects o ON t.TABLE_NAME = o.name where o.name = 'mytable';
+JOIN sys.objects o ON t.TABLE_NAME = o.name where o.name = 'h405a7e_mytable';
 go
 ~~START~~
 varchar
-MyTable
+h405a7e_MyTable
 ~~END~~
 
 
@@ -108,8 +108,8 @@ varchar#!#chinese_prc_ci_as
 ~~END~~
 
 
-create table t_rcv16 (a [dbo].[myTyp6]);
+create table h405a7e_t_rcv16 (a [dbo].[h405a7e_myTyp6]);
 go
 
-create table t_rcv17(a dbo.myTyp6);
+create table h405a7e_t_rcv17(a dbo.h405a7e_myTyp6);
 go

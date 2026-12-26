@@ -3,7 +3,7 @@ SELECT test_value, style_number,
        CONVERT(VARCHAR, test_value, CAST(style_number AS INT)) AS converted_value,
        TRY_CONVERT(VARCHAR, test_value, CAST(style_number AS INT)) AS try_converted_value,
        description
-FROM money_style_conversion_test
+FROM h310e6c_money_style_conversion_test
 ORDER BY id;
 GO
 ~~START~~
@@ -42,7 +42,7 @@ SELECT test_value, style_number,
        CONVERT(VARCHAR, test_value, CAST(style_number AS INT)) AS converted_value,
        TRY_CONVERT(VARCHAR, test_value, CAST(style_number AS INT)) AS try_converted_value,
        description
-FROM smallmoney_style_conversion_test
+FROM h310e6c_smallmoney_style_conversion_test
 ORDER BY id;
 GO
 ~~START~~
@@ -76,7 +76,7 @@ smallmoney#!#sql_variant#!#varchar#!#varchar#!#varchar
 
 
 -- Test views
-SELECT * FROM money_style_test_v1;
+SELECT * FROM h310e6c_money_style_test_v1;
 GO
 ~~START~~
 varchar
@@ -84,7 +84,7 @@ varchar
 ~~END~~
 
 
-SELECT * FROM money_style_test_v2;
+SELECT * FROM h310e6c_money_style_test_v2;
 GO
 ~~START~~
 varchar
@@ -92,7 +92,7 @@ varchar
 ~~END~~
 
 
-SELECT * FROM money_style_test_v3;
+SELECT * FROM h310e6c_money_style_test_v3;
 GO
 ~~START~~
 varchar
@@ -100,7 +100,7 @@ varchar
 ~~END~~
 
 
-SELECT * FROM money_style_test_v4;
+SELECT * FROM h310e6c_money_style_test_v4;
 GO
 ~~START~~
 varchar
@@ -108,7 +108,7 @@ varchar
 ~~END~~
 
 
-SELECT * FROM money_style_test_v5;
+SELECT * FROM h310e6c_money_style_test_v5;
 GO
 ~~START~~
 varchar
@@ -116,7 +116,7 @@ varchar
 ~~END~~
 
 
-SELECT * FROM smallmoney_style_test_v1;
+SELECT * FROM h310e6c_smallmoney_style_test_v1;
 GO
 ~~START~~
 varchar
@@ -124,7 +124,7 @@ varchar
 ~~END~~
 
 
-SELECT * FROM smallmoney_style_test_v2;
+SELECT * FROM h310e6c_smallmoney_style_test_v2;
 GO
 ~~START~~
 varchar
@@ -132,7 +132,7 @@ varchar
 ~~END~~
 
 
-SELECT * FROM smallmoney_style_test_v3;
+SELECT * FROM h310e6c_smallmoney_style_test_v3;
 GO
 ~~START~~
 varchar
@@ -140,7 +140,7 @@ varchar
 ~~END~~
 
 
-SELECT * FROM smallmoney_style_test_v4;
+SELECT * FROM h310e6c_smallmoney_style_test_v4;
 GO
 ~~START~~
 varchar
@@ -148,7 +148,7 @@ varchar
 ~~END~~
 
 
-SELECT * FROM smallmoney_style_test_v5;
+SELECT * FROM h310e6c_smallmoney_style_test_v5;
 GO
 ~~START~~
 varchar
@@ -157,7 +157,7 @@ varchar
 
 
 -- Test procedures
-EXECUTE money_style_test_p1;
+EXECUTE h310e6c_money_style_test_p1;
 GO
 ~~START~~
 varchar
@@ -165,7 +165,7 @@ varchar
 ~~END~~
 
 
-EXECUTE money_style_test_p2;
+EXECUTE h310e6c_money_style_test_p2;
 GO
 ~~START~~
 varchar
@@ -173,7 +173,7 @@ varchar
 ~~END~~
 
 
-EXECUTE money_style_test_p3;
+EXECUTE h310e6c_money_style_test_p3;
 GO
 ~~START~~
 varchar
@@ -181,7 +181,7 @@ varchar
 ~~END~~
 
 
-EXECUTE money_style_test_p4;
+EXECUTE h310e6c_money_style_test_p4;
 GO
 ~~START~~
 varchar
@@ -190,7 +190,7 @@ varchar
 ~~ERROR (Message: Argument data type numeric is invalid for argument 3 of convert function.)~~
 
 
-EXECUTE money_style_test_p5;
+EXECUTE h310e6c_money_style_test_p5;
 GO
 ~~START~~
 varchar
@@ -198,7 +198,7 @@ varchar
 ~~END~~
 
 
-EXECUTE smallmoney_style_test_p1;
+EXECUTE h310e6c_smallmoney_style_test_p1;
 GO
 ~~START~~
 varchar
@@ -206,7 +206,7 @@ varchar
 ~~END~~
 
 
-EXECUTE smallmoney_style_test_p2;
+EXECUTE h310e6c_smallmoney_style_test_p2;
 GO
 ~~START~~
 varchar
@@ -214,7 +214,7 @@ varchar
 ~~END~~
 
 
-EXECUTE smallmoney_style_test_p3;
+EXECUTE h310e6c_smallmoney_style_test_p3;
 GO
 ~~START~~
 varchar
@@ -222,7 +222,7 @@ varchar
 ~~END~~
 
 
-EXECUTE smallmoney_style_test_p4;
+EXECUTE h310e6c_smallmoney_style_test_p4;
 GO
 ~~START~~
 varchar
@@ -231,7 +231,7 @@ varchar
 ~~ERROR (Message: Argument data type numeric is invalid for argument 3 of convert function.)~~
 
 
-EXECUTE smallmoney_style_test_p5;
+EXECUTE h310e6c_smallmoney_style_test_p5;
 GO
 ~~START~~
 varchar
@@ -884,7 +884,7 @@ SELECT
         ELSE CONVERT(VARCHAR, test_value, CAST(style_number AS INT))
     END AS CONVERT_RESULTS,
     description
-FROM datetime_style_conversion_test
+FROM h310e6c_datetime_style_conversion_test
 ORDER BY id;
 GO
 ~~START~~
@@ -934,7 +934,7 @@ SELECT
         ELSE CONVERT(VARCHAR, test_value, CAST(style_number AS INT))
     END AS CONVERT_RESULTS,
     description
-FROM date_style_conversion_test
+FROM h310e6c_date_style_conversion_test
 ORDER BY id;
 GO
 ~~START~~
@@ -973,7 +973,7 @@ SELECT
         ELSE CONVERT(VARCHAR, test_value, CAST(style_number AS INT))
     END AS CONVERT_RESULTS,
     description
-FROM time_style_conversion_test
+FROM h310e6c_time_style_conversion_test
 ORDER BY id;
 GO
 ~~START~~
@@ -1078,7 +1078,7 @@ GO
 
 
 -- Test DATETIME procedures
-EXEC datetime_style_test_p1 '2023-09-25 14:30:45.123', 0;
+EXEC h310e6c_datetime_style_test_p1 '2023-09-25 14:30:45.123', 0;
 GO
 ~~START~~
 varchar#!#datetime#!#int#!#int
@@ -1091,7 +1091,7 @@ Converted#!#2023-09-25 14:30:45.123#!#Sep 25 2023  2:30PM#!#Sep 25 2023  2:30PM
 ~~END~~
 
 
-EXEC datetime_style_test_p1 '2023-09-25 14:30:45.123', -1;
+EXEC h310e6c_datetime_style_test_p1 '2023-09-25 14:30:45.123', -1;
 GO
 ~~START~~
 varchar#!#datetime#!#int#!#int
@@ -1106,7 +1106,7 @@ varchar#!#datetime#!#varchar#!#varchar
 
 
 -- Test DATE procedures
-EXEC date_style_test_p1 '2023-09-25', 0;
+EXEC h310e6c_date_style_test_p1 '2023-09-25', 0;
 GO
 ~~START~~
 varchar#!#date#!#int#!#int
@@ -1119,7 +1119,7 @@ Converted#!#2023-09-25#!#Sep 25 2023#!#Sep 25 2023
 ~~END~~
 
 
-EXEC date_style_test_p1 '2023-09-25', -1;
+EXEC h310e6c_date_style_test_p1 '2023-09-25', -1;
 GO
 ~~START~~
 varchar#!#date#!#int#!#int
@@ -1133,7 +1133,7 @@ Converted#!#2023-09-25#!#<NULL>#!#-1 is not a valid style number when converting
 
 
 -- Test TIME procedures
-EXEC time_style_test_p1 '14:30:45.1234510', 0;
+EXEC h310e6c_time_style_test_p1 '14:30:45.1234510', 0;
 GO
 ~~START~~
 varchar#!#time#!#int#!#int
@@ -1146,7 +1146,7 @@ Converted#!#14:30:45.1234510#!#2:30PM#!#2:30PM
 ~~END~~
 
 
-EXEC time_style_test_p1 '14:30:45.1234510', -1;
+EXEC h310e6c_time_style_test_p1 '14:30:45.1234510', -1;
 GO
 ~~START~~
 varchar#!#time#!#int#!#int
@@ -1160,7 +1160,7 @@ Converted#!#14:30:45.1234510#!#<NULL>#!#-1 is not a valid style number when conv
 
 
 -- Test views
-SELECT * FROM datetime_style_test_v1;
+SELECT * FROM h310e6c_datetime_style_test_v1;
 GO
 ~~START~~
 varchar#!#varchar#!#varchar
@@ -1168,7 +1168,7 @@ Sep 25 2023  2:30PM#!#Sep 25 2023  2:30PM#!#09/25/23
 ~~END~~
 
 
-SELECT * FROM datetime_style_test_v2;
+SELECT * FROM h310e6c_datetime_style_test_v2;
 GO
 ~~START~~
 varchar#!#varchar#!#varchar
@@ -1176,7 +1176,7 @@ varchar#!#varchar#!#varchar
 ~~END~~
 
 
-SELECT * FROM datetime_style_test_v3;
+SELECT * FROM h310e6c_datetime_style_test_v3;
 GO
 ~~START~~
 varchar#!#varchar
@@ -1184,7 +1184,7 @@ Dec 31 9999 11:59PM#!#Jan  1 1753 12:00AM
 ~~END~~
 
 
-SELECT * FROM date_style_test_v1;
+SELECT * FROM h310e6c_date_style_test_v1;
 GO
 ~~START~~
 varchar#!#varchar#!#varchar
@@ -1192,7 +1192,7 @@ varchar#!#varchar#!#varchar
 ~~END~~
 
 
-SELECT * FROM date_style_test_v2;
+SELECT * FROM h310e6c_date_style_test_v2;
 GO
 ~~START~~
 varchar#!#varchar
@@ -1200,7 +1200,7 @@ varchar#!#varchar
 ~~END~~
 
 
-SELECT * FROM time_style_test_v1;
+SELECT * FROM h310e6c_time_style_test_v1;
 GO
 ~~START~~
 varchar
@@ -1500,7 +1500,7 @@ SELECT
     style_number,
     TRY_CONVERT(VARCHAR, test_value, CAST(style_number AS INT)) AS try_convert_result,
     description
-FROM negative_decimal_style_test
+FROM h310e6c_negative_decimal_style_test
 ORDER BY id;
 GO
 ~~START~~
@@ -1527,7 +1527,7 @@ SELECT
     CONVERT(VARCHAR(30), smallmoney_val, 0) AS smallmoney_convert_style0,
     TRY_CONVERT(VARCHAR(30), smallmoney_val, 0) AS smallmoney_try_convert_style0,
     description
-FROM money_smallmoney_table 
+FROM h310e6c_money_smallmoney_table 
 ORDER BY id;
 GO
 ~~START~~
@@ -1556,7 +1556,7 @@ SELECT
     CONVERT(VARCHAR(30), time_val, 8) AS time_convert_style8,
     TRY_CONVERT(VARCHAR(30), time_val, 8) AS time_try_convert_style8,
     description
-FROM datetime_date_time_data 
+FROM h310e6c_datetime_date_time_data 
 ORDER BY id;
 GO
 ~~START~~
@@ -1581,7 +1581,7 @@ SELECT
     CONVERT(NVARCHAR(30), datetime_val, 23) AS datetime_to_nvarchar_style23,
     TRY_CONVERT(NVARCHAR(30), datetime_val, 23) AS datetime_try_to_nvarchar_style23,
     description
-FROM char_conversion_test 
+FROM h310e6c_char_conversion_test 
 ORDER BY id;
 GO
 ~~START~~
@@ -1598,7 +1598,7 @@ SELECT
     style_number,
     TRY_CONVERT(VARCHAR, test_value, style_number) AS try_convert_result,
     description
-FROM edge_style_test
+FROM h310e6c_edge_style_test
 ORDER BY id;
 GO
 ~~START~~
@@ -1622,7 +1622,7 @@ SELECT
     CONVERT(VARCHAR(30), date_val, 23) AS date_style23,
     CONVERT(VARCHAR(30), time_val, 8) AS time_style8,
     description
-FROM combined_conversion_test
+FROM h310e6c_combined_conversion_test
 ORDER BY id;
 GO
 ~~START~~
@@ -1642,7 +1642,7 @@ SELECT
     TRY_CONVERT(VARCHAR(30), date_val, CAST(style_number AS INT)) AS date_try_convert,
     TRY_CONVERT(VARCHAR(30), time_val, CAST(style_number AS INT)) AS time_try_convert,
     description
-FROM null_overflow_test
+FROM h310e6c_null_overflow_test
 ORDER BY id;
 GO
 ~~START~~
@@ -1682,7 +1682,7 @@ varchar
 
 
 -- Test views
-SELECT * FROM money_smallmoney_conversions ORDER BY id;
+SELECT * FROM h310e6c_money_smallmoney_conversions ORDER BY id;
 GO
 ~~START~~
 int#!#money#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#smallmoney#!#varchar#!#varchar#!#varchar#!#varchar
@@ -1692,7 +1692,7 @@ int#!#money#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#smallm
 ~~END~~
 
 
-SELECT * FROM datetime_date_time_conversions ORDER BY id;
+SELECT * FROM h310e6c_datetime_date_time_conversions ORDER BY id;
 GO
 ~~START~~
 int#!#date#!#varchar#!#varchar#!#varchar#!#varchar#!#datetime#!#varchar#!#varchar#!#varchar#!#varchar#!#time#!#varchar#!#varchar#!#varchar#!#varchar
@@ -1701,7 +1701,7 @@ int#!#date#!#varchar#!#varchar#!#varchar#!#varchar#!#datetime#!#varchar#!#varcha
 ~~END~~
 
 
-SELECT * FROM string_conversions ;
+SELECT * FROM h310e6c_string_conversions ;
 GO
 ~~START~~
 int#!#money#!#char#!#nchar#!#nvarchar#!#char#!#nchar#!#nvarchar#!#datetime#!#char#!#nchar#!#nvarchar#!#char#!#nchar#!#nvarchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar
@@ -1713,12 +1713,12 @@ int#!#money#!#char#!#nchar#!#nvarchar#!#char#!#nchar#!#nvarchar#!#datetime#!#cha
 
 
 -- Test procedures with UDT
-DECLARE @money_ranges MoneyRange;
+DECLARE @money_ranges h310e6c_MoneyRange;
 INSERT INTO @money_ranges VALUES 
 (0.00, 1000.00, 0),
 (-1000.00, 0.00, 1),
 (1000.00, 2000.00, 2);
-EXEC convert_money_range @money_ranges;
+EXEC h310e6c_convert_money_range @money_ranges;
 GO
 ~~ROW COUNT: 3~~
 
@@ -1731,12 +1731,12 @@ money#!#money#!#int#!#varchar#!#varchar#!#varchar#!#varchar
 
 
 
-DECLARE @datetime_ranges DateTimeRange;
+DECLARE @datetime_ranges h310e6c_DateTimeRange;
 INSERT INTO @datetime_ranges VALUES 
 ('2023-01-01', '2023-12-31', 20),
 ('2024-01-01', '2024-12-31', 21),
 ('2025-01-01', '2025-12-31', 23);
-EXEC convert_datetime_range @datetime_ranges;
+EXEC h310e6c_convert_datetime_range @datetime_ranges;
 GO
 ~~ROW COUNT: 3~~
 
@@ -1749,7 +1749,7 @@ datetime#!#datetime#!#int#!#varchar#!#varchar#!#varchar#!#varchar
 
 
 -- Test comprehensive conversion procedure
-EXEC test_convert_with_style_all_types 
+EXEC h310e6c_test_convert_with_style_all_types 
     @money_val = 1234.56,
     @smallmoney_val = 123.45,
     @date_val = '2023-12-25',
@@ -1790,7 +1790,7 @@ datetime#!#varchar#!#varchar#!#varchar#!#varchar#!#time#!#varchar#!#varchar
 
 
 -- Test error cases
-EXEC test_convert_with_style_all_types 
+EXEC h310e6c_test_convert_with_style_all_types 
     @money_val = 1234.56,
     @smallmoney_val = 123.45,
     @date_val = '2023-12-25',
@@ -1901,7 +1901,7 @@ char
 ~~END~~
 
 
-EXEC test_all_conversions 
+EXEC h310e6c_test_all_conversions 
     @money_val = 1234.56,
     @smallmoney_val = 123.45,
     @date_val = '2023-12-25',
@@ -1920,7 +1920,7 @@ Date/Time Conversions#!#12/25/23#!#12/25/23#!#12/25/23#!#12/25/23#!#<NULL>
 ~~END~~
 
 
-EXEC test_all_conversions 
+EXEC h310e6c_test_all_conversions 
     @money_val = -5678.90,
     @smallmoney_val = -234.56,
     @date_val = '2024-02-29',
@@ -1938,7 +1938,7 @@ Date/Time Conversions#!#2024-02-29#!#2024-02-29#!#2024-02-29 23:59:59#!#2024-02-
 ~~END~~
 
 
-SELECT * FROM string_conversions;
+SELECT * FROM h310e6c_string_conversions;
 GO
 ~~START~~
 int#!#money#!#char#!#nchar#!#nvarchar#!#char#!#nchar#!#nvarchar#!#datetime#!#char#!#nchar#!#nvarchar#!#char#!#nchar#!#nvarchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar

@@ -17,14 +17,14 @@ GO
 INSERT INTO test_strings VALUES ('Short text', 'Fixed     ', 'Long text content');
 GO
 
-CREATE TABLE test_datetime (
+CREATE TABLE h8bf4dd_test_datetime (
     simple_date DATE NULL,
     timestamp_col DATETIME NOT NULL,
     precise_time TIME(0) NULL
 );
 GO
 
-INSERT INTO test_datetime VALUES ('2024-01-01', '2024-01-01 12:34:56', '12:34:56');
+INSERT INTO h8bf4dd_test_datetime VALUES ('2024-01-01', '2024-01-01 12:34:56', '12:34:56');
 GO
 
 CREATE TABLE test_complex (
@@ -46,13 +46,13 @@ GO
 INSERT INTO test_precision VALUES (1234567.89, 1234.5678, 123.456);
 GO
 
-CREATE TABLE test_computed (
+CREATE TABLE h8bf4dd_test_computed (
     price DECIMAL(10,2),
     quantity INT,
     total AS (price * quantity)
 );
 
-INSERT INTO test_computed (price, quantity) VALUES (10.99, 5);
+INSERT INTO h8bf4dd_test_computed (price, quantity) VALUES (10.99, 5);
 GO
 
 CREATE TABLE unique_test ( id INT, email VARCHAR(100) NOT NULL UNIQUE );
@@ -126,7 +126,7 @@ INSERT INTO financial_records VALUES
 (3, 750.00, 'Transfer', 'Deposit');
 GO
 
-CREATE TABLE products (
+CREATE TABLE h8bf4dd_products (
     id INT,
     name VARCHAR(50),
     price DECIMAL(10,2)
@@ -134,23 +134,23 @@ CREATE TABLE products (
 GO
 
 CREATE VIEW product_summary AS
-SELECT id, name, price FROM products;
+SELECT id, name, price FROM h8bf4dd_products;
 GO
 
 CREATE VIEW price_list AS
-SELECT id, price FROM products WHERE price > 0;
+SELECT id, price FROM h8bf4dd_products WHERE price > 0;
 GO
 
-INSERT INTO products VALUES (1, 'Test', 10.99);
+INSERT INTO h8bf4dd_products VALUES (1, 'Test', 10.99);
 GO
 
-CREATE TABLE customers (
+CREATE TABLE h8bf4dd_customers (
     cust_id INT,
     name VARCHAR(50)
 );
 GO
 
-CREATE TABLE customer_orders (
+CREATE TABLE h8bf4dd_customer_orders (
     order_id INT,
     cust_id INT,
     order_date DATE
@@ -164,12 +164,12 @@ SELECT
     c.name,
     co.order_id,
     co.order_date
-FROM customers c
-JOIN customer_orders co ON c.cust_id = co.cust_id;
+FROM h8bf4dd_customers c
+JOIN h8bf4dd_customer_orders co ON c.cust_id = co.cust_id;
 GO
 
-INSERT INTO customers VALUES (1, 'John'), (2, 'Jane');
+INSERT INTO h8bf4dd_customers VALUES (1, 'John'), (2, 'Jane');
 GO
 
-INSERT INTO customer_orders VALUES (1, 1, '2024-01-01'), (2, 2, '2024-01-02');
+INSERT INTO h8bf4dd_customer_orders VALUES (1, 1, '2024-01-01'), (2, 2, '2024-01-02');
 GO

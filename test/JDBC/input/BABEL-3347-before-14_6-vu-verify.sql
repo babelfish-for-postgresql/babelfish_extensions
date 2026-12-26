@@ -23,7 +23,7 @@ SELECT * FROM babel_3347_before_14_6_vu6
 GO
 
 -- null constant function qualified with 'sys'
-SELECT * FROM babel_3347_vu7
+SELECT * FROM ha8e896_babel_3347_vu7
 GO
 
 -- variables

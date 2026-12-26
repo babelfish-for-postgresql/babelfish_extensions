@@ -192,32 +192,32 @@ drop table babel_2844_t2;
 go
 
 -- BABEL-3677: SELECT INTO
-CREATE TABLE t1 (a INT PRIMARY KEY, b INT);
+CREATE TABLE h677710_t1 (a INT PRIMARY KEY, b INT);
 GO
 
 SET BABELFISH_SHOWPLAN_ALL ON;
 GO
 
 -- should not crash
-SELECT * INTO t3 FROM t1 WHERE t1.b = 1;
+SELECT * INTO h677710_t3 FROM h677710_t1 WHERE h677710_t1.b = 1;
 GO
 
 -- should fail with t3 does not exist because previous query was not executed
-INSERT INTO t3 VALUES (1, 1), (2, 1), (3, 1);
+INSERT INTO h677710_t3 VALUES (1, 1), (2, 1), (3, 1);
 GO
 
 -- DMLs should also not be executed
-INSERT INTO t1 VALUES (1, 1), (2, 1), (3, 1);
+INSERT INTO h677710_t1 VALUES (1, 1), (2, 1), (3, 1);
 GO
 
-DELETE FROM t1 WHERE a = 3;
+DELETE FROM h677710_t1 WHERE a = 3;
 GO
 
-UPDATE t1 SET a = 2 WHERE a = 1;
+UPDATE h677710_t1 SET a = 2 WHERE a = 1;
 GO
 
 -- also create function just for the sake of testing it
-CREATE FUNCTION [dbo].[WOSQL_BuildRevenueDetailOLUQuery]  ()
+CREATE FUNCTION [dbo].[h677710_WOSQL_BuildRevenueDetailOLUQuery]  ()
 RETURNS NVARCHAR(MAX) AS
 BEGIN
     DECLARE @TSQL NVARCHAR(MAX)
@@ -226,15 +226,15 @@ END
 GO
 
 -- function should not be created but should not crash
-SELECT dbo.WOSQL_BuildRevenueDetailOLUQuery()
+SELECT dbo.h677710_WOSQL_BuildRevenueDetailOLUQuery()
 GO
 
 SET BABELFISH_SHOWPLAN_ALL OFF;
 GO
 
 -- should be empty
-SELECT * FROM t1;
+SELECT * FROM h677710_t1;
 GO
 
-DROP TABLE t1;
+DROP TABLE h677710_t1;
 GO

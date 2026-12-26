@@ -1,5 +1,5 @@
 -- sla 35000
-USE sys_sql_modules_vu_prepare_db
+USE h0ed676_sys_sql_modules_vu_prepare_db
 GO
 
 -- Test for function
@@ -123,12 +123,12 @@ USE master
 GO
 
 -- reset the login password
-ALTER LOGIN sys_sql_modules_vu_prepare_user WITH PASSWORD='test'
+ALTER LOGIN h0ed676_sys_sql_modules_vu_prepare_user WITH PASSWORD='test'
 GO
 
--- tsql user=sys_sql_modules_vu_prepare_user password=test
+-- tsql user=h0ed676_sys_sql_modules_vu_prepare_user password=test
 
-USE sys_sql_modules_vu_prepare_db
+USE h0ed676_sys_sql_modules_vu_prepare_db
 GO
 
 SELECT

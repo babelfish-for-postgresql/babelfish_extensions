@@ -25,7 +25,7 @@ nvarchar
 ~~END~~
 
 
-USE object_definition_db;
+USE h0aebab_object_definition_db;
 GO
 
 -- Should return NULL
@@ -119,12 +119,12 @@ int
 
 
 -- reset the login password
-ALTER LOGIN object_definition_login1 WITH PASSWORD = '12345678';
+ALTER LOGIN h0aebab_object_definition_login1 WITH PASSWORD = '12345678';
 GO
 
--- tsql      user=object_definition_login1 password=12345678
+-- tsql      user=h0aebab_object_definition_login1 password=12345678
 -- Test dependency of user's permission on object
-USE object_definition_db;
+USE h0aebab_object_definition_db;
 GO
 
 SELECT current_user;
@@ -161,9 +161,9 @@ GO
 GRANT SELECT ON object_definition_sch.object_definition_v1 TO object_definition_user2;
 GO
 
--- tsql      user=object_definition_login1 password=12345678
+-- tsql      user=h0aebab_object_definition_login1 password=12345678
 -- Test dependency of user's permission on object
-USE object_definition_db;
+USE h0aebab_object_definition_db;
 GO
 
 SELECT OBJECT_DEFINITION(OBJECT_ID('object_definition_tvf'))
@@ -187,7 +187,7 @@ nvarchar
 USE master;
 GO
 
-SELECT OBJECT_DEFINITION(OBJECT_ID('object_definition_db.dbo.object_definition_proc'))
+SELECT OBJECT_DEFINITION(OBJECT_ID('h0aebab_object_definition_db.dbo.object_definition_proc'))
 GO
 ~~START~~
 nvarchar

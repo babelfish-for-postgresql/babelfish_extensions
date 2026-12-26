@@ -35,5 +35,5 @@ varchar#!#char
 ~~END~~
 
 
-DROP TABLE tmp_sp_addrole;
+DROP TABLE hf4d8a8_tmp_sp_addrole;
 GO

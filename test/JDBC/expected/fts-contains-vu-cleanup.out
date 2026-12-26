@@ -29,10 +29,10 @@ go
 drop table test_special_char_t;
 go
 
-drop fulltext index on new_schema_fts_t.test;
+drop fulltext index on new_schema_fts_t.hd6ea7b_test;
 go
 
-drop table new_schema_fts_t.test;
+drop table new_schema_fts_t.hd6ea7b_test;
 go
 
 drop schema new_schema_fts_t;
@@ -41,10 +41,10 @@ go
 use fts_test_db;
 go
 
-drop fulltext index on new_schema_fts.test;
+drop fulltext index on new_schema_fts.hd6ea7b_test;
 go
 
-drop table new_schema_fts.test;
+drop table new_schema_fts.hd6ea7b_test;
 go
 
 DROP TABLE IF EXISTS ft_index_limit_t

@@ -1,5 +1,5 @@
 -- Create a table to test ROUND function with various data types
-CREATE TABLE TestRound(
+CREATE TABLE h1f8b9e_TestRound(
     numeric_data NUMERIC(10, 4) NOT NULL,
     int_data INT NOT NULL,
     bigint_data BIGINT NOT NULL,
@@ -16,7 +16,7 @@ CREATE TABLE TestRound(
 GO
 
 -- Function to round FLOAT to specified decimal places
-CREATE FUNCTION dbo.RoundFloat
+CREATE FUNCTION dbo.h1f8b9e_RoundFloat
 (
     @Input FLOAT,
     @Decimals INT
@@ -29,7 +29,7 @@ END
 GO
 
 -- Function to round DECIMAL to specified decimal places
-CREATE FUNCTION dbo.RoundDecimal
+CREATE FUNCTION dbo.h1f8b9e_RoundDecimal
 (
     @Input DECIMAL(18,6),
     @Decimals INT
@@ -42,16 +42,16 @@ END
 GO
 
 -- View that demonstrates rounding of different data types
-CREATE VIEW dbo.RoundDemoView
+CREATE VIEW dbo.h1f8b9e_RoundDemoView
 AS
 SELECT 
-    dbo.RoundFloat(3.14159, 2) AS RoundedPiFloat,
-    dbo.RoundDecimal(3.14159, 2) AS RoundedPiDecimal,
+    dbo.h1f8b9e_RoundFloat(3.14159, 2) AS RoundedPiFloat,
+    dbo.h1f8b9e_RoundDecimal(3.14159, 2) AS RoundedPiDecimal,
     ROUND(CAST(314 AS FLOAT) / 100, 2) AS RoundedIntAsPi
 GO
 
 -- Insert sample data into TestRound table
-INSERT INTO TestRound (numeric_data, int_data, bigint_data, decimal_data, float_data, money_data)
+INSERT INTO h1f8b9e_TestRound (numeric_data, int_data, bigint_data, decimal_data, float_data, money_data)
 VALUES 
 (3.14159, 3, 3, 3.14159, 3.14159, 3.14),
 (2.71828, 3, 3, 2.71828, 2.71828, 2.72),
@@ -63,7 +63,7 @@ GO
 
 
 -- View to demonstrate rounding in TestRound table
-CREATE VIEW dbo.TestRoundView
+CREATE VIEW dbo.h1f8b9e_TestRoundView
 AS
 SELECT 
     (ROUND(numeric_data, 0)) as round_numeric_0,
@@ -78,11 +78,11 @@ SELECT
     (ROUND(decimal_data, 0, 0)) as round_decimal_0_0,
     (ROUND(float_data, 0, 0)) as round_float_0_0,
     (ROUND(money_data, 0, 0)) as round_money_0_0
-FROM TestRound
+FROM h1f8b9e_TestRound
 GO
 
 -- Function to round multiple types
-CREATE FUNCTION dbo.RoundMultipleTypes
+CREATE FUNCTION dbo.h1f8b9e_RoundMultipleTypes
 (
     @FloatInput FLOAT,
     @DecimalInput DECIMAL(10,4),
@@ -101,9 +101,9 @@ RETURN
 GO
 
 -- View to demonstrate rounding of multiple types
-CREATE VIEW dbo.RoundMultipleTypesView
+CREATE VIEW dbo.h1f8b9e_RoundMultipleTypesView
 AS
 SELECT *
-FROM dbo.RoundMultipleTypes(3.14159, 3.14159, 3, 2)
+FROM dbo.h1f8b9e_RoundMultipleTypes(3.14159, 3.14159, 3, 2)
 GO
 

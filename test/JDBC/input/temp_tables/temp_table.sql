@@ -172,16 +172,16 @@ CREATE FUNCTION temp_table_func1(@a INT) RETURNS INT AS BEGIN RETURN 1 END
 GO
 
 -- normal tables should be ok
-CREATE TABLE temp_table_t1(a INT DEFAULT temp_table_func1(5))
+CREATE TABLE h0e4ed4_temp_table_t1(a INT DEFAULT temp_table_func1(5))
 GO
 
-INSERT INTO temp_table_t1 VALUES (DEFAULT)
+INSERT INTO h0e4ed4_temp_table_t1 VALUES (DEFAULT)
 GO
 
-SELECT * FROM temp_table_t1
+SELECT * FROM h0e4ed4_temp_table_t1
 GO
 
-DROP TABLE temp_table_t1
+DROP TABLE h0e4ed4_temp_table_t1
 GO
 
 -- temp tables should not work

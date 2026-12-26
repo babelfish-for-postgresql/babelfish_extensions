@@ -5,10 +5,10 @@ DECLARE @TestCases TABLE (
 );
 
 INSERT INTO @TestCases
-SELECT FloatValue, Description FROM float_char_t1;
+SELECT FloatValue, Description FROM hf03d62_float_char_t1;
 
 -- 1. Test Direct CAST/CONVERT
-INSERT INTO TestResults (TestCategory, TestName, TestScenario, ExpectedResult, ActualResult)
+INSERT INTO hf03d62_TestResults (TestCategory, TestName, TestScenario, ExpectedResult, ActualResult)
 SELECT 
     'Direct Conversion',
     'CAST vs CONVERT',
@@ -25,7 +25,7 @@ SELECT
     ExpectedResult,
     ActualResult,
     TestStatus
-FROM TestResults
+FROM hf03d62_TestResults
 ORDER BY TestCategory, TestID;
 
 -- Test Stored Procedure Execution
@@ -36,7 +36,7 @@ OPEN cur;
 FETCH NEXT FROM cur INTO @FloatValue;
 WHILE @@FETCH_STATUS = 0
 BEGIN
-    EXEC float_char_p1 @FloatValue;
+    EXEC hf03d62_float_char_p1 @FloatValue;
     FETCH NEXT FROM cur INTO @FloatValue;
 END
 
@@ -45,13 +45,13 @@ DEALLOCATE cur;
 GO
 
 -- 2. Test Views
-SELECT * FROM float_char_v1; 
-SELECT * FROM float_char_v2; 
+SELECT * FROM hf03d62_float_char_v1; 
+SELECT * FROM hf03d62_float_char_v2; 
 GO
 
 -- 3. Test Functions
-SELECT float_char_f1('123.4567')
-SELECT float_char_f2('123.4567')
+SELECT hf03d62_float_char_f1('123.4567')
+SELECT hf03d62_float_char_f2('123.4567')
 GO
 
 -- TEST FOR VARCHAR
@@ -62,10 +62,10 @@ DECLARE @TestCases TABLE (
 );
 
 INSERT INTO @TestCases
-SELECT FloatValue, Description FROM float_varchar_t1;
+SELECT FloatValue, Description FROM hf03d62_float_varchar_t1;
 
 -- 1. Test Direct CAST/CONVERT
-INSERT INTO TestResults_1 (TestCategory, TestName, TestScenario, ExpectedResult, ActualResult)
+INSERT INTO hf03d62_TestResults_1 (TestCategory, TestName, TestScenario, ExpectedResult, ActualResult)
 SELECT 
     'Direct Conversion',
     'CAST vs CONVERT',
@@ -82,7 +82,7 @@ SELECT
     ExpectedResult,
     ActualResult,
     TestStatus
-FROM TestResults_1
+FROM hf03d62_TestResults_1
 ORDER BY TestCategory, TestID;
 
 -- Test Stored Procedure Execution
@@ -93,7 +93,7 @@ OPEN cur;
 FETCH NEXT FROM cur INTO @FloatValue;
 WHILE @@FETCH_STATUS = 0
 BEGIN
-    EXEC float_varchar_p1 @FloatValue;
+    EXEC hf03d62_float_varchar_p1 @FloatValue;
     FETCH NEXT FROM cur INTO @FloatValue;
 END
 
@@ -103,19 +103,19 @@ GO
 
 
 -- 2. Test Views
-SELECT * FROM float_varchar_v1; 
-SELECT * FROM float_varchar_v2; 
+SELECT * FROM hf03d62_float_varchar_v1; 
+SELECT * FROM hf03d62_float_varchar_v2; 
 GO
 
 -- 3. Test Functions
-SELECT float_varchar_f1('123.4567')
-SELECT float_varchar_f2('123.4567')
+SELECT hf03d62_float_varchar_f1('123.4567')
+SELECT hf03d62_float_varchar_f2('123.4567')
 GO
 
 -- 4. Test Convert/CAST in WHERE
-SELECT COUNT(*) FROM float_varchar_t1 where length(CAST(FloatValue as VARCHAR)) < 8;
+SELECT COUNT(*) FROM hf03d62_float_varchar_t1 where length(CAST(FloatValue as VARCHAR)) < 8;
 GO
-SELECT COUNT(*) FROM float_varchar_t1 WHERE length(CONVERT(VARCHAR(30),FloatValue)) = 30;
+SELECT COUNT(*) FROM hf03d62_float_varchar_t1 WHERE length(CONVERT(VARCHAR(30),FloatValue)) = 30;
 GO
 
 -- 5. Test Insuffiecient String Length
@@ -135,9 +135,9 @@ SELECT CAST(CAST('Inf' as Float) as CHAR)
 GO
 
 -- 7. Test Constraints
-INSERT INTO float_char_t2 VALUES('-1.245243')
+INSERT INTO hf03d62_float_char_t2 VALUES('-1.245243')
 GO
-INSERT INTO float_varchar_t2 VALUES('-1.245243')
+INSERT INTO hf03d62_float_varchar_t2 VALUES('-1.245243')
 GO
 
 -- 8. Test With Variables

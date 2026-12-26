@@ -24,29 +24,29 @@ CREATE TABLE #temp_2(
 GO
 
 /* Test user-created datatypes */
-CREATE TYPE typa FROM int
+CREATE TYPE hf92b95_typa FROM int
 GO
 
-CREATE TYPE typb FROM nvarchar(100)
+CREATE TYPE hf92b95_typb FROM nvarchar(100)
 GO
 
 CREATE TABLE #temp_3(
-	a typa,
-	b typb
+	a hf92b95_typa,
+	b hf92b95_typb
 )
 GO
 
-DROP TYPE typb
+DROP TYPE hf92b95_typb
 GO
 
-DROP TYPE typa
+DROP TYPE hf92b95_typa
 GO
 
 DROP TABLE #temp_3
-DROP TYPE typb
+DROP TYPE hf92b95_typb
 GO
 
-DROP TYPE typa
+DROP TYPE hf92b95_typa
 GO
 
 /* Test computed columns */

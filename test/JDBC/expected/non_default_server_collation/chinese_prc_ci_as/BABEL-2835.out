@@ -5,18 +5,18 @@ varchar
 chinese_prc_ci_as
 ~~END~~
 
-create database mydb
+create database hc32ea1_mydb
 go
-use mydb
+use hc32ea1_mydb
 go
 SELECT DB_NAME()
 go
 ~~START~~
 nvarchar
-mydb
+hc32ea1_mydb
 ~~END~~
 
-SELECT DATABASEPROPERTYEX('mydb', 'Collation')
+SELECT DATABASEPROPERTYEX('hc32ea1_mydb', 'Collation')
 go
 ~~START~~
 sql_variant
@@ -32,21 +32,21 @@ chinese_prc_ci_as
 
 use master
 go
-drop database mydb
+drop database hc32ea1_mydb
 go
 
-create database mydb COLLATE BBF_Unicode_CP1_CI_AI
+create database hc32ea1_mydb COLLATE BBF_Unicode_CP1_CI_AI
 go
-use mydb
+use hc32ea1_mydb
 go
 SELECT DB_NAME()
 go
 ~~START~~
 nvarchar
-mydb
+hc32ea1_mydb
 ~~END~~
 
-SELECT DATABASEPROPERTYEX('mydb', 'Collation')
+SELECT DATABASEPROPERTYEX('hc32ea1_mydb', 'Collation')
 go
 ~~START~~
 sql_variant
@@ -62,5 +62,5 @@ bbf_unicode_cp1_ci_ai
 
 use master
 go
-drop database mydb
+drop database hc32ea1_mydb
 go

@@ -1,15 +1,15 @@
 
-create database db1
+create database h52a695_db1
 go
-use db1
+use h52a695_db1
 go
 create table t1(a int, primary key(a))
 go
 create table t2(a int, b int, c int, foreign key(b) references t1(a))
 go
-create table t3(a int, b int, c int, primary key(c, b))
+create table h52a695_t3(a int, b int, c int, primary key(c, b))
 go
-create table t4(d int, e int, foreign key(d, e) references t3(c, b))
+create table h52a695_t4(d int, e int, foreign key(d, e) references h52a695_t3(c, b))
 go
 create table MyTable5(cOlUmN_a int, CoLuMn_b int, primary key(cOlUmN_a , CoLuMn_b))
 go
@@ -32,22 +32,22 @@ go
 exec sys.sp_fkeys @pktable_name = 't1'
 go
 
-exec sp_fkeys @fktable_name = 't2', @pktable_qualifier = 'db1'
+exec sp_fkeys @fktable_name = 't2', @pktable_qualifier = 'h52a695_db1'
 go
 
-exec sp_fkeys @pktable_name = 't3', @pktable_owner = 'dbo'
+exec sp_fkeys @pktable_name = 'h52a695_t3', @pktable_owner = 'dbo'
 go
 
 -- case-insensitive invocation
-EXEC SP_FKEYS @FKTABLE_NAME = 't4', @PKTABLE_NAME = 't3', @PKTABLE_OWNER = 'dbo', @FKTABLE_QUALIFIER = 'db1'
+EXEC SP_FKEYS @FKTABLE_NAME = 'h52a695_t4', @PKTABLE_NAME = 'h52a695_t3', @PKTABLE_OWNER = 'dbo', @FKTABLE_QUALIFIER = 'h52a695_db1'
 GO
 
 -- case-insensitive parameter calls
-exec sp_fkeys @fktable_name = 'T4', @pktable_name = 'T3', @pktable_owner = 'dbo', @fktable_qualifier = 'db1'
+exec sp_fkeys @fktable_name = 'h52a695_T4', @pktable_name = 'h52a695_T3', @pktable_owner = 'dbo', @fktable_qualifier = 'h52a695_db1'
 go
 
 -- [] delimiter invocation
-EXEC [sys].[sp_fkeys] @FKTABLE_NAME = 't4', @PKTABLE_NAME = 't3', @PKTABLE_OWNER = 'dbo', @FKTABLE_QUALIFIER = 'db1'
+EXEC [sys].[sp_fkeys] @FKTABLE_NAME = 'h52a695_t4', @PKTABLE_NAME = 'h52a695_t3', @PKTABLE_OWNER = 'dbo', @FKTABLE_QUALIFIER = 'h52a695_db1'
 GO
 
 -- Mix-cased table tests
@@ -90,20 +90,20 @@ go
 -- ensure that only tables from the same database are retrieved
 use master
 go
-create table t3(a int, b int, c int, primary key(c, b))
+create table h52a695_t3(a int, b int, c int, primary key(c, b))
 go
-create table t4(d int, e int, foreign key(d, e) references t3(c, b))
+create table h52a695_t4(d int, e int, foreign key(d, e) references h52a695_t3(c, b))
 go
-EXEC SP_FKEYS @FKTABLE_NAME = 't4'
+EXEC SP_FKEYS @FKTABLE_NAME = 'h52a695_t4'
 go
 
-use db1
+use h52a695_db1
 go
 drop table t2
 go
 drop table t1
 go
-drop table t4
+drop table h52a695_t4
 go
 drop table [MyTable7]
 go
@@ -111,29 +111,29 @@ drop table MyTable6
 go
 drop table MyTable5
 go
-drop table t3
+drop table h52a695_t3
 go
 use master
 go
-drop table t4
+drop table h52a695_t4
 go
-drop table t3
+drop table h52a695_t3
 go
-drop database db1
+drop database h52a695_db1
 go
 
 
-create database db1 COLLATE bbf_unicode_cp1_ci_ai;
+create database h52a695_db1 COLLATE bbf_unicode_cp1_ci_ai;
 go
-use db1
+use h52a695_db1
 go
 create table t1(a int, primary key(a))
 go
 create table t2(a int, b int, c int, foreign key(b) references t1(a))
 go
-create table t3(a int, b int, c int, primary key(c, b))
+create table h52a695_t3(a int, b int, c int, primary key(c, b))
 go
-create table t4(d int, e int, foreign key(d, e) references t3(c, b))
+create table h52a695_t4(d int, e int, foreign key(d, e) references h52a695_t3(c, b))
 go
 create table MyTable5(cOlUmN_a int, CoLuMn_b int, primary key(cOlUmN_a , CoLuMn_b))
 go
@@ -156,22 +156,22 @@ go
 exec sys.sp_fkeys @pktable_name = 't1'
 go
 
-exec sp_fkeys @fktable_name = 't2', @pktable_qualifier = 'db1'
+exec sp_fkeys @fktable_name = 't2', @pktable_qualifier = 'h52a695_db1'
 go
 
-exec sp_fkeys @pktable_name = 't3', @pktable_owner = 'dbo'
+exec sp_fkeys @pktable_name = 'h52a695_t3', @pktable_owner = 'dbo'
 go
 
 -- case-insensitive invocation
-EXEC SP_FKEYS @FKTABLE_NAME = 't4', @PKTABLE_NAME = 't3', @PKTABLE_OWNER = 'dbo', @FKTABLE_QUALIFIER = 'db1'
+EXEC SP_FKEYS @FKTABLE_NAME = 'h52a695_t4', @PKTABLE_NAME = 'h52a695_t3', @PKTABLE_OWNER = 'dbo', @FKTABLE_QUALIFIER = 'h52a695_db1'
 GO
 
 -- case-insensitive parameter calls
-exec sp_fkeys @fktable_name = 'T4', @pktable_name = 'T3', @pktable_owner = 'dbo', @fktable_qualifier = 'db1'
+exec sp_fkeys @fktable_name = 'h52a695_T4', @pktable_name = 'h52a695_T3', @pktable_owner = 'dbo', @fktable_qualifier = 'h52a695_db1'
 go
 
 -- [] delimiter invocation
-EXEC [sys].[sp_fkeys] @FKTABLE_NAME = 't4', @PKTABLE_NAME = 't3', @PKTABLE_OWNER = 'dbo', @FKTABLE_QUALIFIER = 'db1'
+EXEC [sys].[sp_fkeys] @FKTABLE_NAME = 'h52a695_t4', @PKTABLE_NAME = 'h52a695_t3', @PKTABLE_OWNER = 'dbo', @FKTABLE_QUALIFIER = 'h52a695_db1'
 GO
 
 -- Mix-cased table tests
@@ -214,20 +214,20 @@ go
 -- ensure that only tables from the same database are retrieved
 use master
 go
-create table t3(a int, b int, c int, primary key(c, b))
+create table h52a695_t3(a int, b int, c int, primary key(c, b))
 go
-create table t4(d int, e int, foreign key(d, e) references t3(c, b))
+create table h52a695_t4(d int, e int, foreign key(d, e) references h52a695_t3(c, b))
 go
-EXEC SP_FKEYS @FKTABLE_NAME = 't4'
+EXEC SP_FKEYS @FKTABLE_NAME = 'h52a695_t4'
 go
 
-use db1
+use h52a695_db1
 go
 drop table t2
 go
 drop table t1
 go
-drop table t4
+drop table h52a695_t4
 go
 drop table [MyTable7]
 go
@@ -235,13 +235,13 @@ drop table MyTable6
 go
 drop table MyTable5
 go
-drop table t3
+drop table h52a695_t3
 go
 use master
 go
-drop table t4
+drop table h52a695_t4
 go
-drop table t3
+drop table h52a695_t3
 go
-drop database db1
+drop database h52a695_db1
 go

@@ -1,45 +1,45 @@
 -- tsql
-CREATE PROCEDURE tsql_interop_proc1
+CREATE PROCEDURE h674470_tsql_interop_proc1
 AS
-UPDATE procTab1 SET c1=10 where c2='b';
-INSERT INTO procTab1 values(1,'a');
-INSERT INTO procTab1 values(2,'b');
-EXEC psql_interop_proc2;
+UPDATE h674470_procTab1 SET c1=10 where c2='b';
+INSERT INTO h674470_procTab1 values(1,'a');
+INSERT INTO h674470_procTab1 values(2,'b');
+EXEC h674470_psql_interop_proc2;
 GO
 
 -- psql     currentSchema=master_dbo,public
-CREATE PROCEDURE psql_interop_proc1()
+CREATE PROCEDURE h674470_psql_interop_proc1()
 AS
 $$
 BEGIN
-    CREATE TABLE procTab1(c1 int);
-    INSERT INTO procTab1 values (5);
-    ALTER TABLE procTab1 ADD c2 char;
-    CALL tsql_interop_proc1();
+    CREATE TABLE h674470_procTab1(c1 int);
+    INSERT INTO h674470_procTab1 values (5);
+    ALTER TABLE h674470_procTab1 ADD c2 char;
+    CALL h674470_tsql_interop_proc1();
 END
 $$ LANGUAGE PLPGSQL;
 GO
 
-CREATE PROCEDURE psql_interop_proc2()
+CREATE PROCEDURE h674470_psql_interop_proc2()
 AS
 $$
 BEGIN
-    INSERT INTO procTab1(c1,c2) values (3,'c');
-    UPDATE procTab1 SET c1=10 where c2='b';
-    INSERT INTO procTab1(c1,c2) values (4,'d');
-    DELETE FROM procTab1 where c2='a';
+    INSERT INTO h674470_procTab1(c1,c2) values (3,'c');
+    UPDATE h674470_procTab1 SET c1=10 where c2='b';
+    INSERT INTO h674470_procTab1(c1,c2) values (4,'d');
+    DELETE FROM h674470_procTab1 where c2='a';
 END
 $$ LANGUAGE PLPGSQL;
 GO
 
 -- tsql
-EXEC psql_interop_proc1
+EXEC h674470_psql_interop_proc1
 GO
 ~~ROW COUNT: 1~~
 
 ~~ROW COUNT: 1~~
 
-SELECT * FROM procTab1 order by c1
+SELECT * FROM h674470_procTab1 order by c1
 GO
 ~~START~~
 int#!#char
@@ -51,9 +51,9 @@ int#!#char
 
 
 -- psql     currentSchema=master_dbo,public
-CALL tsql_interop_proc1()
+CALL h674470_tsql_interop_proc1()
 GO
-SELECT DISTINCT c1 FROM procTab1
+SELECT DISTINCT c1 FROM h674470_procTab1
 GO
 ~~START~~
 int4
@@ -65,65 +65,65 @@ int4
 
 
 -- tsql
-DROP TABLE procTab1
+DROP TABLE h674470_procTab1
 GO
-DROP PROCEDURE tsql_interop_proc1
+DROP PROCEDURE h674470_tsql_interop_proc1
 GO
 
 -- tsql
-CREATE PROCEDURE tsql_interop_proc1
+CREATE PROCEDURE h674470_tsql_interop_proc1
 AS
 DECLARE @SQLString NVARCHAR(100);
-SET @SQLString = N'ALTER TABLE procTab1 ALTER COLUMN c2 varchar(10);';
+SET @SQLString = N'ALTER TABLE h674470_procTab1 ALTER COLUMN c2 varchar(10);';
 EXEC sp_executesql @SQLString;
-INSERT INTO procTab1(c1,c2) values(11,'abc');
-UPDATE procTab1 SET c1=c1+1 WHERE c2 IS NULL OR c2='a';
-EXEC psql_interop_proc3;
+INSERT INTO h674470_procTab1(c1,c2) values(11,'abc');
+UPDATE h674470_procTab1 SET c1=c1+1 WHERE c2 IS NULL OR c2='a';
+EXEC h674470_psql_interop_proc3;
 GO
 
 -- psql     currentSchema=master_dbo,public
-CREATE PROCEDURE psql_interop_proc3()
+CREATE PROCEDURE h674470_psql_interop_proc3()
 AS
 $$
 DECLARE myvar varchar(10) = 'def';
 BEGIN
-UPDATE procTab1 SET c2=myvar WHERE c1 BETWEEN 2 AND 10;
-INSERT INTO procTab1(c1,c2) values(12,'xyz');
+UPDATE h674470_procTab1 SET c2=myvar WHERE c1 BETWEEN 2 AND 10;
+INSERT INTO h674470_procTab1(c1,c2) values(12,'xyz');
 END
 $$ LANGUAGE PLPGSQL;
 GO
 
-CREATE OR REPLACE PROCEDURE psql_interop_proc1()
+CREATE OR REPLACE PROCEDURE h674470_psql_interop_proc1()
 AS
 $$
 BEGIN
-    CREATE TABLE procTab1(c1 int);
-    INSERT INTO procTab1 values (5);
-    ALTER TABLE procTab1 ADD c2 char;
-    CALL tsql_interop_proc1();
+    CREATE TABLE h674470_procTab1(c1 int);
+    INSERT INTO h674470_procTab1 values (5);
+    ALTER TABLE h674470_procTab1 ADD c2 char;
+    CALL h674470_tsql_interop_proc1();
 END
 $$ LANGUAGE PLPGSQL;
 GO
 
 -- tsql
-EXEC psql_interop_proc1
+EXEC h674470_psql_interop_proc1
 GO
 ~~ROW COUNT: 1~~
 
 ~~ROW COUNT: 1~~
 
-SELECT * FROM procTab1 WHERE c2 LIKE 'a%'
+SELECT * FROM h674470_procTab1 WHERE c2 LIKE 'a%'
 GO
 ~~START~~
 int#!#varchar
 11#!#abc
 ~~END~~
 
-DROP TABLE procTab1
+DROP TABLE h674470_procTab1
 GO
 
 -- tsql
-CREATE PROCEDURE tsql_interop_proc
+CREATE PROCEDURE h674470_tsql_interop_proc
 AS
 DECLARE @handle int;
 EXEC SP_PREPARE @handle OUT, NULL, 'SELECT ''OK'''
@@ -132,17 +132,17 @@ EXEC SP_UNPREPARE @handle
 GO
 
 -- psql     currentSchema=master_dbo,public
-CREATE PROCEDURE psql_interop_proc()
+CREATE PROCEDURE h674470_psql_interop_proc()
 AS
 $$
 BEGIN
-CALL tsql_interop_proc();
+CALL h674470_tsql_interop_proc();
 END
 $$ LANGUAGE PLPGSQL;
 GO
 
 -- tsql
-EXEC psql_interop_proc;
+EXEC h674470_psql_interop_proc;
 GO
 ~~START~~
 varchar
@@ -153,17 +153,17 @@ varchar
 OK
 ~~END~~
 
-DROP PROCEDURE tsql_interop_proc
+DROP PROCEDURE h674470_tsql_interop_proc
 GO
 
 -- tsql
-CREATE PROCEDURE tsql_interop_proc
+CREATE PROCEDURE h674470_tsql_interop_proc
 AS
-CREATE TABLE cursorTab(a INT, b SMALLINT, c BIGINT, d TINYINT, e BIT);
-INSERT INTO cursorTab values(0, 0, 0, 0, 0);
-INSERT INTO cursorTab values(1, 2, 3, 4, 1);
+CREATE TABLE h674470_cursorTab(a INT, b SMALLINT, c BIGINT, d TINYINT, e BIT);
+INSERT INTO h674470_cursorTab values(0, 0, 0, 0, 0);
+INSERT INTO h674470_cursorTab values(1, 2, 3, 4, 1);
 DECLARE @cursor_handle int;
-EXEC sp_cursoropen @cursor_handle OUTPUT, 'select a,b,c,d from cursorTab', 2, 1;
+EXEC sp_cursoropen @cursor_handle OUTPUT, 'select a,b,c,d from h674470_cursorTab', 2, 1;
 EXEC sp_cursorfetch @cursor_handle, 2, 0, 2;
 EXEC sp_cursoroption @cursor_handle, 1, 2;
 EXEC sp_cursor @cursor_handle, 40, 1, '';
@@ -171,17 +171,17 @@ EXEC sp_cursorclose @cursor_handle;
 GO
 
 -- psql     currentSchema=master_dbo,public
-CREATE OR REPLACE PROCEDURE psql_interop_proc()
+CREATE OR REPLACE PROCEDURE h674470_psql_interop_proc()
 AS
 $$
 BEGIN
-CALL tsql_interop_proc();
+CALL h674470_tsql_interop_proc();
 END
 $$ LANGUAGE PLPGSQL;
 GO
 
 -- tsql
-EXEC psql_interop_proc;
+EXEC h674470_psql_interop_proc;
 GO
 ~~ROW COUNT: 1~~
 
@@ -199,13 +199,13 @@ int#!#smallint#!#bigint#!#tinyint
 1#!#2#!#3#!#4
 ~~END~~
 
-DROP TABLE cursorTab
+DROP TABLE h674470_cursorTab
 GO
-DROP PROCEDURE tsql_interop_proc
+DROP PROCEDURE h674470_tsql_interop_proc
 GO
 
 -- tsql
-CREATE PROCEDURE tsql_interop_proc
+CREATE PROCEDURE h674470_tsql_interop_proc
 AS
 BEGIN TRY
     SELECT 1/0;
@@ -216,40 +216,40 @@ END CATCH
 GO
 
 -- psql     currentSchema=master_dbo,public
-CREATE OR REPLACE PROCEDURE psql_interop_proc()
+CREATE OR REPLACE PROCEDURE h674470_psql_interop_proc()
 AS
 $$
 BEGIN
-CALL tsql_interop_proc();
+CALL h674470_tsql_interop_proc();
 END
 $$ LANGUAGE PLPGSQL;
 GO
 
 -- tsql
-EXEC psql_interop_proc
+EXEC h674470_psql_interop_proc
 GO
 ~~START~~
 int
 1
 ~~END~~
 
-DROP PROCEDURE tsql_interop_proc
+DROP PROCEDURE h674470_tsql_interop_proc
 GO
 
 -- psql     currentSchema=master_dbo,public
-DROP PROCEDURE psql_interop_proc1
+DROP PROCEDURE h674470_psql_interop_proc1
 GO
-DROP PROCEDURE psql_interop_proc2
+DROP PROCEDURE h674470_psql_interop_proc2
 GO
-DROP PROCEDURE psql_interop_proc3
+DROP PROCEDURE h674470_psql_interop_proc3
 GO
 
 -- tsql
-DROP PROCEDURE tsql_interop_proc1
+DROP PROCEDURE h674470_tsql_interop_proc1
 GO
 
 -- psql     currentSchema=master_dbo,public
-DROP PROCEDURE psql_interop_proc
+DROP PROCEDURE h674470_psql_interop_proc
 GO
 
 -- psql
@@ -260,7 +260,7 @@ GRANT ALL ON SCHEMA master_s6390 TO PUBLIC ;
 GO
 
 -- tsql
-CREATE FUNCTION s6390.f1() RETURNS INT AS BEGIN return 1 END;
+CREATE FUNCTION s6390.h674470_f1() RETURNS INT AS BEGIN return 1 END;
 GO
 ~~ERROR (Code: 33557097)~~
 

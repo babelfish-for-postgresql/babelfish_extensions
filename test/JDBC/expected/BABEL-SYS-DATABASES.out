@@ -1,20 +1,20 @@
 -- tsql
-CREATE DATABASE db1;
+CREATE DATABASE hbf543e_db1;
 GO
 
-CREATE DATABASE db2;
+CREATE DATABASE hbf543e_db2;
 GO
 
-CREATE DATABASE db3 COLLATE bbf_unicode_cp1_ci_ai;
+CREATE DATABASE hbf543e_db3 COLLATE bbf_unicode_cp1_ci_ai;
 GO
 
 SELECT name, compatibility_level, collation_name FROM sys.databases ORDER BY name;
 GO
 ~~START~~
 varchar#!#tinyint#!#varchar
-db1#!#120#!#bbf_unicode_cp1_ci_as
-db2#!#120#!#bbf_unicode_cp1_ci_as
-db3#!#120#!#bbf_unicode_cp1_ci_ai
+hbf543e_db1#!#120#!#bbf_unicode_cp1_ci_as
+hbf543e_db2#!#120#!#bbf_unicode_cp1_ci_as
+hbf543e_db3#!#120#!#bbf_unicode_cp1_ci_ai
 master#!#120#!#bbf_unicode_cp1_ci_as
 msdb#!#120#!#bbf_unicode_cp1_ci_as
 tempdb#!#120#!#bbf_unicode_cp1_ci_as
@@ -25,16 +25,16 @@ SELECT name, snapshot_isolation_state, catalog_collation_type_desc FROM sys.data
 GO
 ~~START~~
 varchar#!#tinyint#!#nvarchar
-db1#!#1#!#Not Applicable
-db2#!#1#!#Not Applicable
-db3#!#1#!#Not Applicable
+hbf543e_db1#!#1#!#Not Applicable
+hbf543e_db2#!#1#!#Not Applicable
+hbf543e_db3#!#1#!#Not Applicable
 master#!#1#!#Not Applicable
 msdb#!#1#!#Not Applicable
 tempdb#!#1#!#Not Applicable
 ~~END~~
 
 
-DROP DATABASE db1;
-DROP DATABASE db2;
-DROP DATABASE db3;
+DROP DATABASE hbf543e_db1;
+DROP DATABASE hbf543e_db2;
+DROP DATABASE hbf543e_db3;
 GO

@@ -3,7 +3,7 @@ CREATE TABLE t2628(c1 int IDENTITY, c2 varchar(3))
 GO
 
 
-create procedure ErrorHandling1 as
+create procedure h438caa_ErrorHandling1 as
 begin
 INSERT INTO t2628 VALUES('1234')
 
@@ -15,7 +15,7 @@ GO
 
 if @@error > 0 select cast('Compile time error' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure ErrorHandling1;
+drop procedure h438caa_ErrorHandling1;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
@@ -29,7 +29,7 @@ GO
 begin transaction
 GO
 # Executing test ErrorHandling1
-create procedure ErrorHandling1 as
+create procedure h438caa_ErrorHandling1 as
 begin
 INSERT INTO t2628 VALUES('1234')
 
@@ -40,7 +40,7 @@ GO
 
 declare @err int = @@error; if (@err > 0 and @@trancount > 0) select cast('BATCH ONLY TERMINATING' as text) else if @err > 0 select cast('BATCH TERMINATING\ txn rolledback' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure ErrorHandling1;
+drop procedure h438caa_ErrorHandling1;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
@@ -59,7 +59,7 @@ GO
 begin transaction
 GO
 # Executing test ErrorHandling1
-create procedure ErrorHandling1 as
+create procedure h438caa_ErrorHandling1 as
 begin
 INSERT INTO t2628 VALUES('1234')
 
@@ -70,7 +70,7 @@ GO
 
 declare @err int = @@error; if (@err > 0 and @@trancount > 0) select cast('BATCH ONLY TERMINATING' as text) else if @err > 0 select cast('BATCH TERMINATING\ txn rolledback' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure ErrorHandling1;
+drop procedure h438caa_ErrorHandling1;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
@@ -87,7 +87,7 @@ CREATE TABLE t2628(c1 int IDENTITY, c2 varchar(3))
 GO
 
 
-create procedure ErrorHandling1 as
+create procedure h438caa_ErrorHandling1 as
 begin
 INSERT INTO t2628 VALUES('1234')
 
@@ -99,9 +99,9 @@ GO
 
 if @@error > 0 select cast('CURRENT BATCH TERMINATING ERROR' as text);
 GO
-create procedure ErrorHandling2 as
+create procedure h438caa_ErrorHandling2 as
 begin
-exec ErrorHandling1;
+exec h438caa_ErrorHandling1;
 if @@error > 0 select cast('CURRENT BATCH TERMINATING ERROR' as text);
 end
 
@@ -109,12 +109,12 @@ GO
 
 begin transaction;
 GO
-exec ErrorHandling2;
+exec h438caa_ErrorHandling2;
 GO
 declare @err int = @@error; if (@err > 0 and @@trancount > 0) select cast('BATCH ONLY TERMINATING' as text) else if @err > 0 select cast('BATCH TERMINATING\ txn rolledback' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure ErrorHandling1;
-drop procedure ErrorHandling2;
+drop procedure h438caa_ErrorHandling1;
+drop procedure h438caa_ErrorHandling2;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
@@ -129,7 +129,7 @@ CREATE TABLE t2628(c1 int IDENTITY, c2 varchar(3))
 GO
 
 
-create procedure ErrorHandling1 as
+create procedure h438caa_ErrorHandling1 as
 begin
 INSERT INTO t2628 VALUES('1234')
 
@@ -141,9 +141,9 @@ GO
 
 if @@error > 0 select cast('CURRENT BATCH TERMINATING ERROR' as text);
 GO
-create procedure ErrorHandling2 as
+create procedure h438caa_ErrorHandling2 as
 begin
-exec ErrorHandling1;
+exec h438caa_ErrorHandling1;
 if @@error > 0 select cast('CURRENT BATCH TERMINATING ERROR' as text);
 end
 
@@ -151,12 +151,12 @@ GO
 
 begin transaction;
 GO
-exec ErrorHandling2;
+exec h438caa_ErrorHandling2;
 GO
 declare @err int = @@error; if (@err > 0 and @@trancount > 0) select cast('BATCH ONLY TERMINATING' as text) else if @err > 0 select cast('BATCH TERMINATING\ txn rolledback' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure ErrorHandling1;
-drop procedure ErrorHandling2;
+drop procedure h438caa_ErrorHandling1;
+drop procedure h438caa_ErrorHandling2;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
@@ -184,8 +184,8 @@ begin catch
 end catch
 
 if @@trancount > 0 rollback transaction;
-drop procedure ErrorHandling1;
-drop procedure ErrorHandling2;
+drop procedure h438caa_ErrorHandling1;
+drop procedure h438caa_ErrorHandling2;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO

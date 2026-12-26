@@ -6,10 +6,10 @@ select cast(name as varchar(20))
 from sys.types where is_user_defined = 0 order by name asc;
 GO
 
-CREATE DATABASE db1;
+CREATE DATABASE h183967_db1;
 GO
 
-USE db1
+USE h183967_db1
 GO
 
 CREATE TYPE my_type FROM int;
@@ -68,7 +68,7 @@ GO
 SELECT count(*) FROM sys.types WHERE name = 'tbl_type_sys_types1';
 GO
 
-USE db1
+USE h183967_db1
 GO
 
 SELECT count(*) FROM sys.types WHERE name = 'my_type1';
@@ -89,7 +89,7 @@ GO
 USE master;
 GO
 
-DROP DATABASE db1;
+DROP DATABASE h183967_db1;
 GO
 
 DROP TYPE my_type1;
@@ -98,10 +98,10 @@ GO
 DROP TYPE tbl_type_sys_types1;
 GO
 
-CREATE DATABASE db1 COLLATE BBF_Unicode_CP1_CI_AI;
+CREATE DATABASE h183967_db1 COLLATE BBF_Unicode_CP1_CI_AI;
 GO
 
-USE db1
+USE h183967_db1
 GO
 
 CREATE TYPE my_type FROM int;
@@ -161,7 +161,7 @@ GO
 SELECT count(*) FROM sys.types WHERE name = 'tbl_type_sys_types1';
 GO
 
-USE db1
+USE h183967_db1
 GO
 
 SELECT count(*) FROM sys.types WHERE name = 'my_type1';
@@ -182,7 +182,7 @@ GO
 USE master;
 GO
 
-DROP DATABASE db1;
+DROP DATABASE h183967_db1;
 GO
 
 DROP TYPE my_type1;

@@ -1,42 +1,42 @@
 use master
 go
-drop database myschematest_mydb
+drop database h9e6a63_myschematest_mydb
 go
 use master
 go
-drop table tb_myschematest_master
+drop table h9e6a63_tb_myschematest_master
 go
-drop type type_myschematest_master 
+drop type h9e6a63_type_myschematest_master 
 go
-drop user user_myschematest_master 
+drop user h9e6a63_user_myschematest_master 
 go
-drop schema myschema
+drop schema h9e6a63_myschema
 go
-drop procedure p_myschematest
+drop procedure h9e6a63_p_myschematest
 go
-drop view vw_myschematest
+drop view h9e6a63_vw_myschematest
 go
 use tempdb
 go
-drop table tb_myschematest_tempdb
+drop table h9e6a63_tb_myschematest_tempdb
 go
-drop type type_myschematest_tempdb 
+drop type h9e6a63_type_myschematest_tempdb 
 go
-drop user user_myschematest_tempdb 
+drop user h9e6a63_user_myschematest_tempdb 
 go
-drop schema myschema
+drop schema h9e6a63_myschema
 go
-drop procedure p_myschematest
+drop procedure h9e6a63_p_myschematest
 go
-drop view vw_myschematest
+drop view h9e6a63_vw_myschematest
 go
 use master
 go
-drop login login_myschematest_master 
+drop login h9e6a63_login_myschematest_master 
 go
-drop login login_myschematest_tempdb
+drop login h9e6a63_login_myschematest_tempdb
 go
-drop login login_myschematest_mydb 
+drop login h9e6a63_login_myschematest_mydb 
 go
 
 

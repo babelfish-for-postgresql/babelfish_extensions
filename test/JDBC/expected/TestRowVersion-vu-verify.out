@@ -137,7 +137,7 @@ go
 
 
 -- Can't add default constraint on rowversion column.
-alter table testrowversion_t11 add constraint df DEFAULT 2 for rv;
+alter table testrowversion_t11 add constraint h01adb7_df DEFAULT 2 for rv;
 go
 ~~ERROR (Code: 33557097)~~
 
@@ -177,7 +177,7 @@ ok
 
 
 select case when dbts_after_insert > prev_dbts then 'increasing' else 'not increasing' end
-    from (select dbts_after_insert, lag(dbts_after_insert) over (order by c1) as prev_dbts from babel_3139_t) t
+    from (select dbts_after_insert, lag(dbts_after_insert) over (order by c1) as prev_dbts from h01adb7_babel_3139_t) t
     where prev_dbts is not null;
 go
 ~~START~~
@@ -188,7 +188,7 @@ increasing
 
 
 -- tests for BABEL-3819
-select case when CAST(rv as int) = CAST(CAST(xmin AS varchar) AS int) then 'equal' else 'not-equal' end from babel_3139_t;
+select case when CAST(rv as int) = CAST(CAST(xmin AS varchar) AS int) then 'equal' else 'not-equal' end from h01adb7_babel_3139_t;
 go
 ~~START~~
 varchar

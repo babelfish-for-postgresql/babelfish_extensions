@@ -1,10 +1,10 @@
 -- psql
 select rolname, orig_loginname, type, default_database_name, default_language_name from sys.babelfish_authid_login_ext
-where rolname in ('passworduser','aduser@AD','aduserdb@AD','aduserdblanguageenglish@AD','aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@BABEL');
+where rolname in ('hac32de_passworduser','aduser@AD','aduserdb@AD','aduserdblanguageenglish@AD','aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@BABEL');
 GO
 ~~START~~
 name#!#"sys"."varchar"#!#bpchar#!#"sys"."varchar"#!#"sys"."varchar"
-passworduser#!#passworduser#!#S#!#master#!#English
+hac32de_passworduser#!#hac32de_passworduser#!#S#!#master#!#English
 ~~END~~
 
 

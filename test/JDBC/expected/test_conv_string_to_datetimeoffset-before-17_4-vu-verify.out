@@ -1739,21 +1739,21 @@ GO
 
 
 -- Dependent objects
-SELECT * FROM test_conv_string_to_datetimeoffset_v1
+SELECT * FROM hcc9aa2_test_conv_string_to_datetimeoffset_v1
 GO
 ~~START~~
 datetimeoffset
 2017-08-25 13:01:59.0000000 +12:15
 ~~END~~
 
-EXEC test_conv_string_to_datetimeoffset_p1
+EXEC hcc9aa2_test_conv_string_to_datetimeoffset_p1
 GO
 ~~START~~
 datetimeoffset
 2017-08-25 13:01:59.0000000 +12:15
 ~~END~~
 
-SELECT test_conv_string_to_datetimeoffset_f1()
+SELECT hcc9aa2_test_conv_string_to_datetimeoffset_f1()
 GO
 ~~START~~
 datetimeoffset
@@ -1761,21 +1761,21 @@ datetimeoffset
 ~~END~~
 
 
-SELECT * FROM test_conv_string_to_datetimeoffset_v2
+SELECT * FROM hcc9aa2_test_conv_string_to_datetimeoffset_v2
 GO
 ~~START~~
 datetimeoffset
 1900-01-01 13:01:59.0000000 +12:15
 ~~END~~
 
-EXEC test_conv_string_to_datetimeoffset_p2
+EXEC hcc9aa2_test_conv_string_to_datetimeoffset_p2
 GO
 ~~START~~
 datetimeoffset
 1900-01-01 13:01:59.0000000 +12:15
 ~~END~~
 
-SELECT test_conv_string_to_datetimeoffset_f2()
+SELECT hcc9aa2_test_conv_string_to_datetimeoffset_f2()
 GO
 ~~START~~
 datetimeoffset
@@ -1783,43 +1783,21 @@ datetimeoffset
 ~~END~~
 
 
-SELECT * FROM test_conv_string_to_datetimeoffset_v3
+SELECT * FROM hcc9aa2_test_conv_string_to_datetimeoffset_v3
 GO
 ~~START~~
 datetimeoffset
 2017-08-25 13:01:59.0000000 +12:15
 ~~END~~
 
-EXEC test_conv_string_to_datetimeoffset_p3
+EXEC hcc9aa2_test_conv_string_to_datetimeoffset_p3
 GO
 ~~START~~
 datetimeoffset
 2017-08-25 13:01:59.0000000 +12:15
 ~~END~~
 
-SELECT test_conv_string_to_datetimeoffset_f3()
-GO
-~~START~~
-datetimeoffset
-2017-08-25 13:01:59.0000000 +12:15
-~~END~~
-
-
-SELECT * FROM test_conv_string_to_datetimeoffset_v4
-GO
-~~START~~
-datetimeoffset
-2017-08-25 13:01:59.0000000 +12:15
-~~END~~
-
-EXEC test_conv_string_to_datetimeoffset_p4
-GO
-~~START~~
-datetimeoffset
-2017-08-25 13:01:59.0000000 +12:15
-~~END~~
-
-SELECT test_conv_string_to_datetimeoffset_f4()
+SELECT hcc9aa2_test_conv_string_to_datetimeoffset_f3()
 GO
 ~~START~~
 datetimeoffset
@@ -1827,43 +1805,21 @@ datetimeoffset
 ~~END~~
 
 
-SELECT * FROM test_conv_string_to_datetimeoffset_v5
+SELECT * FROM hcc9aa2_test_conv_string_to_datetimeoffset_v4
 GO
 ~~START~~
 datetimeoffset
 2017-08-25 13:01:59.0000000 +12:15
 ~~END~~
 
-EXEC test_conv_string_to_datetimeoffset_p5
+EXEC hcc9aa2_test_conv_string_to_datetimeoffset_p4
 GO
 ~~START~~
 datetimeoffset
 2017-08-25 13:01:59.0000000 +12:15
 ~~END~~
 
-SELECT test_conv_string_to_datetimeoffset_f5()
-GO
-~~START~~
-datetimeoffset
-2017-08-25 13:01:59.0000000 +12:15
-~~END~~
-
-
-SELECT * FROM test_conv_string_to_datetimeoffset_v6
-GO
-~~START~~
-datetimeoffset
-2017-08-25 13:01:59.0000000 +12:15
-~~END~~
-
-EXEC test_conv_string_to_datetimeoffset_p6
-GO
-~~START~~
-datetimeoffset
-2017-08-25 13:01:59.0000000 +12:15
-~~END~~
-
-SELECT test_conv_string_to_datetimeoffset_f6()
+SELECT hcc9aa2_test_conv_string_to_datetimeoffset_f4()
 GO
 ~~START~~
 datetimeoffset
@@ -1871,19 +1827,63 @@ datetimeoffset
 ~~END~~
 
 
-SELECT * FROM test_conv_string_to_datetimeoffset_v7
+SELECT * FROM hcc9aa2_test_conv_string_to_datetimeoffset_v5
+GO
+~~START~~
+datetimeoffset
+2017-08-25 13:01:59.0000000 +12:15
+~~END~~
+
+EXEC hcc9aa2_test_conv_string_to_datetimeoffset_p5
+GO
+~~START~~
+datetimeoffset
+2017-08-25 13:01:59.0000000 +12:15
+~~END~~
+
+SELECT hcc9aa2_test_conv_string_to_datetimeoffset_f5()
+GO
+~~START~~
+datetimeoffset
+2017-08-25 13:01:59.0000000 +12:15
+~~END~~
+
+
+SELECT * FROM hcc9aa2_test_conv_string_to_datetimeoffset_v6
+GO
+~~START~~
+datetimeoffset
+2017-08-25 13:01:59.0000000 +12:15
+~~END~~
+
+EXEC hcc9aa2_test_conv_string_to_datetimeoffset_p6
+GO
+~~START~~
+datetimeoffset
+2017-08-25 13:01:59.0000000 +12:15
+~~END~~
+
+SELECT hcc9aa2_test_conv_string_to_datetimeoffset_f6()
+GO
+~~START~~
+datetimeoffset
+2017-08-25 13:01:59.0000000 +12:15
+~~END~~
+
+
+SELECT * FROM hcc9aa2_test_conv_string_to_datetimeoffset_v7
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: relation "test_conv_string_to_datetimeoffset_v7" does not exist)~~
+~~ERROR (Message: relation "hcc9aa2_test_conv_string_to_datetimeoffset_v7" does not exist)~~
 
-EXEC test_conv_string_to_datetimeoffset_p7
+EXEC hcc9aa2_test_conv_string_to_datetimeoffset_p7
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: Explicit conversion from data type integer to datetimeoffset is not allowed.)~~
 
-SELECT test_conv_string_to_datetimeoffset_f7()
+SELECT hcc9aa2_test_conv_string_to_datetimeoffset_f7()
 GO
 ~~START~~
 datetimeoffset

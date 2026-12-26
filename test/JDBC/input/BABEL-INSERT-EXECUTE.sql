@@ -1,58 +1,58 @@
-create table t1 (a int);
+create table hf7c21a_t1 (a int);
 GO
-insert into t1 values (1);
+insert into hf7c21a_t1 values (1);
 GO
-create table t2 (a int);
+create table hf7c21a_t2 (a int);
 GO
 
 -- procedure with SELECT
 create procedure sp_multi_selects as
-select * from t1;
-select a from t1;
+select * from hf7c21a_t1;
+select a from hf7c21a_t1;
 go
 -- normal execute
 execute sp_multi_selects;
 go
 -- insert execute
-select * from t2;
+select * from hf7c21a_t2;
 go
-insert into t2 execute sp_multi_selects;
+insert into hf7c21a_t2 execute sp_multi_selects;
 go
-select * from t2;
+select * from hf7c21a_t2;
 go
 -- insert execute a second time
-insert into t2 execute sp_multi_selects;
+insert into hf7c21a_t2 execute sp_multi_selects;
 go
-select * from t2;
+select * from hf7c21a_t2;
 go
 
 -- column mismatch
-create table t3(a int, b int, c int);
+create table hf7c21a_t3(a int, b int, c int);
 GO
-insert into t3 execute sp_multi_selects;
+insert into hf7c21a_t3 execute sp_multi_selects;
 GO
-select * from t3;
+select * from hf7c21a_t3;
 GO
 -- INSERT with matching column list
-insert into t3 (a) execute sp_multi_selects;
+insert into hf7c21a_t3 (a) execute sp_multi_selects;
 GO
-select * from t3;
+select * from hf7c21a_t3;
 GO
 
 -- DML statements in procedure
 create procedure sp_dml_select as
-insert into t1 values(2);
-update t1 set a = 3 where a = 2;
-delete t1 where a = 3;
-select * from t1;
+insert into hf7c21a_t1 values(2);
+update hf7c21a_t1 set a = 3 where a = 2;
+delete hf7c21a_t1 where a = 3;
+select * from hf7c21a_t1;
 GO
-select * from t1;
+select * from hf7c21a_t1;
 GO
 -- normal EXECUTE - each DML should send result to client
 execute sp_dml_select;
 GO
 -- INSERT EXECUTE - only final INSERT should send result to client
-insert into t2 execute sp_dml_select;
+insert into hf7c21a_t2 execute sp_dml_select;
 GO
 
 -- DDL statements in procedure
@@ -65,180 +65,180 @@ GO
 execute sp_ddl_select;
 GO
 -- INSERT EXECUTE
-insert into t2 execute sp_ddl_select;
+insert into hf7c21a_t2 execute sp_ddl_select;
 GO
 
 -- test using OUTPUT clause in INSERT EXECUTE
-insert into t2 output inserted.* into t3.a exec sp_multi_selects;
+insert into hf7c21a_t2 output inserted.* into hf7c21a_t3.a exec sp_multi_selects;
 GO
 
 -- COMMIT with no BEGIN TRAN
-create procedure sp_commit_no_begin as
-insert into t1 values(3);
+create procedure hf7c21a_sp_commit_no_begin as
+insert into hf7c21a_t1 values(3);
 commit;
-select * from t1;
+select * from hf7c21a_t1;
 GO
 -- normal EXECUTE - should insert into t1
-select * from t1;
+select * from hf7c21a_t1;
 GO
-execute sp_commit_no_begin;
+execute hf7c21a_sp_commit_no_begin;
 GO
-select * from t1;
+select * from hf7c21a_t1;
 GO
 -- INSERT EXECUTE - should not insert into t1 or t2
-select * from t2;
+select * from hf7c21a_t2;
 GO
-insert into t2 execute sp_commit_no_begin;
+insert into hf7c21a_t2 execute hf7c21a_sp_commit_no_begin;
 GO
-select * from t1;
+select * from hf7c21a_t1;
 GO
-select * from t2;
+select * from hf7c21a_t2;
 GO
 -- more COMMIT than BEGIN TRAN
 create procedure sp_commits_begin as
 begin tran
-insert into t1 values(3);
+insert into hf7c21a_t1 values(3);
 commit;
 commit;
-select * from t1;
+select * from hf7c21a_t1;
 go
 -- normal EXECUTE - should insert into t1
 execute sp_commits_begin;
 GO
-select * from t1;
+select * from hf7c21a_t1;
 GO
 -- INSERT EXECUTE - should not insert into t1 or t2
-insert into t2 execute sp_commits_begin;
+insert into hf7c21a_t2 execute sp_commits_begin;
 GO
-select * from t1;
+select * from hf7c21a_t1;
 GO
-select * from t2;
+select * from hf7c21a_t2;
 GO
 
 -- ROLLBACK stmt is not allowed in INSERT EXEC, whether there is BEGIN TRAN or
 -- not.
 -- ROLLBACK with no BEGIN TRAN
-create procedure sp_rollback_no_begin as
-insert into t1 values(4);
+create procedure hf7c21a_sp_rollback_no_begin as
+insert into hf7c21a_t1 values(4);
 rollback;
-select * from t1;
+select * from hf7c21a_t1;
 GO
 -- normal EXECUTE - should insert into t1
-execute sp_rollback_no_begin
+execute hf7c21a_sp_rollback_no_begin
 GO
-select * from t1;
+select * from hf7c21a_t1;
 GO
 -- INSERT EXECUTE - should not insert into t1 or t2
-select * from t2;
+select * from hf7c21a_t2;
 GO
-insert into t2 execute sp_rollback_no_begin;
+insert into hf7c21a_t2 execute hf7c21a_sp_rollback_no_begin;
 GO
-select * from t1;
+select * from hf7c21a_t1;
 GO
-select * from t2;
+select * from hf7c21a_t2;
 GO
 -- ROLLBACK with BEGIN TRAN
-create procedure sp_rollback_with_begin as
+create procedure hf7c21a_sp_rollback_with_begin as
 begin tran;
-insert into t1 values(4);
+insert into hf7c21a_t1 values(4);
 rollback;
-select * from t1;
+select * from hf7c21a_t1;
 go
 -- normal EXECUTE - should insert into t1 and rollback
-execute sp_rollback_with_begin
+execute hf7c21a_sp_rollback_with_begin
 GO
-select * from t1;
+select * from hf7c21a_t1;
 GO
 -- INSERT EXECUTE - should not insert into t1 or t2
-select * from t2;
+select * from hf7c21a_t2;
 GO
-insert into t2 execute sp_rollback_with_begin;
+insert into hf7c21a_t2 execute hf7c21a_sp_rollback_with_begin;
 GO
-select * from t1;
+select * from hf7c21a_t1;
 GO
-select * from t2;
+select * from hf7c21a_t2;
 GO
 
 -- column mismatch with previous DML - should not insert into t1 or t2
 create procedure sp_select_mismatch_with_dml as
-insert into t1 values(5);
-select a, a from t1;
+insert into hf7c21a_t1 values(5);
+select a, a from hf7c21a_t1;
 GO
-select * from t1;
+select * from hf7c21a_t1;
 GO
-select * from t2;
+select * from hf7c21a_t2;
 GO
-insert into t2 execute sp_select_mismatch_with_dml
+insert into hf7c21a_t2 execute sp_select_mismatch_with_dml
 go
-select * from t1;
+select * from hf7c21a_t1;
 GO
-select * from t2;
+select * from hf7c21a_t2;
 GO
 
 -- column mismatch with previous DML in subtransaction - should not insert into
 -- t1 or t2
 create procedure sp_select_mismatch_after_subtran as
 begin tran;
-insert into t1 values(6);
+insert into hf7c21a_t1 values(6);
 commit;
-select a, a from t1;
+select a, a from hf7c21a_t1;
 GO
-select * from t1;
+select * from hf7c21a_t1;
 GO
-select * from t2;
+select * from hf7c21a_t2;
 GO
-insert into t2 execute sp_select_mismatch_after_subtran;
+insert into hf7c21a_t2 execute sp_select_mismatch_after_subtran;
 GO
-select * from t1;
+select * from hf7c21a_t1;
 GO
-select * from t2;
+select * from hf7c21a_t2;
 GO
 
 -- procedure with parameter
 create procedure sp_select_param (@a int) as
-select * from t1 where a = @a;
+select * from hf7c21a_t1 where a = @a;
 GO
-insert into t1 values (2);
+insert into hf7c21a_t1 values (2);
 GO
-select * from t1;
+select * from hf7c21a_t1;
 GO
 -- normal EXECUTE
 execute sp_select_param 1;
 go
-select * from t2;
+select * from hf7c21a_t2;
 GO
 -- INSERT EXECUTE
-insert into t2 execute sp_select_param 1;
+insert into hf7c21a_t2 execute sp_select_param 1;
 GO
-select * from t2;
+select * from hf7c21a_t2;
 GO
 
 -- test if PL parser correctly recognizes whether EXECUTE starts a new statement
 -- or not
 -- INSERT has VALUES - EXEC should start a new statement
-insert into t1 values(7)
+insert into hf7c21a_t1 values(7)
 exec sp_multi_selects
 go
 -- INSERT has SELECT - EXEC should start a new statement
-insert into t2 values(8)
-insert into t1 select * from t2 where a = 8
+insert into hf7c21a_t2 values(8)
+insert into hf7c21a_t1 select * from hf7c21a_t2 where a = 8
 exec sp_multi_selects
 go
 -- INSERT has EXEC - SELECT should start a new statement
-insert into t2 exec sp_multi_selects
-select * from t1
+insert into hf7c21a_t2 exec sp_multi_selects
+select * from hf7c21a_t1
 go
 
 -- test INSERT EXEC with inline code blocks
-delete t1;
+delete hf7c21a_t1;
 go
-insert into t1 exec('select 1; select 2');
+insert into hf7c21a_t1 exec('select 1; select 2');
 go
-select * from t1;
+select * from hf7c21a_t1;
 go
 -- test INSERT EXEC with inline code blocks on table variable
 declare @a table (a int);
-insert into @a execute('select * from t1; select 3');
+insert into @a execute('select * from hf7c21a_t1; select 3');
 select * from @a;
 go
 
@@ -248,33 +248,33 @@ go
 create type user_defined_sch.test_tbl_type as table (a int, b varchar(10))
 go
 
-create table user_defined_sch.test_tbl (a int, b varchar(10))
+create table user_defined_sch.hf7c21a_test_tbl (a int, b varchar(10))
 go
 
-insert into user_defined_sch.test_tbl values (1, 'AAA'), (2, 'Bbb');
+insert into user_defined_sch.hf7c21a_test_tbl values (1, 'AAA'), (2, 'Bbb');
 go
 
-create procedure user_defined_sch.test_proc
+create procedure user_defined_sch.hf7c21a_test_proc
 as
 begin
-    select * from user_defined_sch.test_tbl;
+    select * from user_defined_sch.hf7c21a_test_tbl;
 end;
 go
 
-exec user_defined_sch.test_proc
+exec user_defined_sch.hf7c21a_test_proc
 go
 
 declare @tbl_var user_defined_sch.test_tbl_type
-insert into @tbl_var (a,b) exec user_defined_sch.test_proc
+insert into @tbl_var (a,b) exec user_defined_sch.hf7c21a_test_proc
 select * from @tbl_var
 go
 
 -- clean up
-drop table t1
+drop table hf7c21a_t1
 go
-drop table t2
+drop table hf7c21a_t2
 go
-drop table t3
+drop table hf7c21a_t3
 go
 drop procedure sp_multi_selects
 go
@@ -282,13 +282,13 @@ drop procedure sp_dml_select
 go
 drop procedure sp_ddl_select
 go
-drop procedure sp_commit_no_begin
+drop procedure hf7c21a_sp_commit_no_begin
 go
 drop procedure sp_commits_begin
 go
-drop procedure sp_rollback_no_begin
+drop procedure hf7c21a_sp_rollback_no_begin
 go
-drop procedure sp_rollback_with_begin
+drop procedure hf7c21a_sp_rollback_with_begin
 go
 drop procedure sp_select_mismatch_with_dml
 go
@@ -297,9 +297,9 @@ drop procedure sp_select_mismatch_after_subtran
 go
 drop procedure sp_select_param
 go
-drop procedure user_defined_sch.test_proc
+drop procedure user_defined_sch.hf7c21a_test_proc
 go
-drop table user_defined_sch.test_tbl
+drop table user_defined_sch.hf7c21a_test_tbl
 go
 drop type user_defined_sch.test_tbl_type
 go
@@ -308,49 +308,49 @@ go
 
 
 -- Test output parameter for insert execute
-CREATE TABLE t (id int)
+CREATE TABLE hf7c21a_t (id int)
 GO
 
-CREATE PROCEDURE p (@output INT OUTPUT) AS
+CREATE PROCEDURE hf7c21a_p (@output INT OUTPUT) AS
     SET @output = 17
     SELECT 18
 GO
 
 DECLARE @i INT
-INSERT INTO t EXEC p @output = @i OUTPUT
+INSERT INTO hf7c21a_t EXEC hf7c21a_p @output = @i OUTPUT
 SELECT @i
 GO
 
-SELECT * FROM t
+SELECT * FROM hf7c21a_t
 GO
 
 DECLARE @i INT
-INSERT INTO t EXEC p @output = @i OUTPUT
+INSERT INTO hf7c21a_t EXEC hf7c21a_p @output = @i OUTPUT
 SELECT @i
 GO
 
-SELECT * FROM t
+SELECT * FROM hf7c21a_t
 GO
 
-ALTER PROCEDURE p (@output INT OUTPUT) AS
+ALTER PROCEDURE hf7c21a_p (@output INT OUTPUT) AS
     SET @output = 100
     SELECT 200
 GO
 
 DECLARE @i INT
-INSERT INTO t EXEC p @output = @i OUTPUT
+INSERT INTO hf7c21a_t EXEC hf7c21a_p @output = @i OUTPUT
 SELECT @i
 GO
 
-SELECT * FROM t
+SELECT * FROM hf7c21a_t
 GO
 
-DROP PROCEDURE p
-DROP TABLE t
+DROP PROCEDURE hf7c21a_p
+DROP TABLE hf7c21a_t
 GO
 
 -- Test multiple output parameters
-CREATE TABLE test_multi (val1 int, val2 int)
+CREATE TABLE hf7c21a_test_multi (val1 int, val2 int)
 GO
 
 CREATE PROCEDURE sp_multi_out (@out1 INT OUTPUT, @out2 INT OUTPUT) AS
@@ -360,11 +360,11 @@ CREATE PROCEDURE sp_multi_out (@out1 INT OUTPUT, @out2 INT OUTPUT) AS
 GO
 
 DECLARE @a INT, @b INT
-INSERT INTO test_multi EXEC sp_multi_out @out1 = @a OUTPUT, @out2 = @b OUTPUT
+INSERT INTO hf7c21a_test_multi EXEC sp_multi_out @out1 = @a OUTPUT, @out2 = @b OUTPUT
 SELECT @a, @b
 GO
 
-SELECT * FROM test_multi
+SELECT * FROM hf7c21a_test_multi
 GO
 
 -- Test varchar output parameter
@@ -444,7 +444,7 @@ GO
 
 -- Cleanup additional test objects
 DROP PROCEDURE sp_multi_out
-DROP TABLE test_multi
+DROP TABLE hf7c21a_test_multi
 GO
 
 DROP PROCEDURE sp_varchar_out
@@ -499,22 +499,22 @@ CREATE TABLE t_nest1(id int);
 CREATE TABLE t_nest2(id int);
 GO
 
-CREATE PROC p_inner AS 
+CREATE PROC hf7c21a_p_inner AS 
     SELECT 1 as id;
 GO
 
-CREATE PROC p_outer AS 
-    INSERT INTO t_nest1 EXEC p_inner; -- Nested INSERT EXEC
+CREATE PROC hf7c21a_p_outer AS 
+    INSERT INTO t_nest1 EXEC hf7c21a_p_inner; -- Nested INSERT EXEC
     SELECT 2 as id;
 GO
 
 -- Should fail with nested INSERT EXECUTE error
-INSERT INTO t_nest2 EXEC p_outer;
+INSERT INTO t_nest2 EXEC hf7c21a_p_outer;
 GO
 
 -- Cleanup
-DROP PROCEDURE p_outer;
-DROP PROCEDURE p_inner;
+DROP PROCEDURE hf7c21a_p_outer;
+DROP PROCEDURE hf7c21a_p_inner;
 DROP TABLE t_nest2;
 DROP TABLE t_nest1;
 GO

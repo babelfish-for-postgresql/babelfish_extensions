@@ -1,86 +1,86 @@
-DROP FUNCTION babel_3658_substring_itvf_func
+DROP FUNCTION h62ee85_babel_3658_substring_itvf_func
 GO
 
-DROP FUNCTION babel_3658_substring_dep_func
+DROP FUNCTION h62ee85_babel_3658_substring_dep_func
 GO
 
-DROP PROCEDURE babel_3658_substring_dep_proc
+DROP PROCEDURE h62ee85_babel_3658_substring_dep_proc
 GO
 
-DROP VIEW babel_3658_substring_dep_view
+DROP VIEW h62ee85_babel_3658_substring_dep_view
 GO
 
-DROP TABLE babel_3658_substring_UDT
+DROP TABLE h62ee85_babel_3658_substring_UDT
 GO
 
-DROP VIEW babel_3658_substring_dep_view_1
+DROP VIEW h62ee85_babel_3658_substring_dep_view_1
 GO
 
-DROP VIEW babel_3658_substring_dep_view_2
+DROP VIEW h62ee85_babel_3658_substring_dep_view_2
 GO
 
-DROP VIEW babel_3658_substring_dep_view_3
+DROP VIEW h62ee85_babel_3658_substring_dep_view_3
 GO
 
-DROP VIEW babel_3658_substring_dep_view_4
+DROP VIEW h62ee85_babel_3658_substring_dep_view_4
 GO
 
-DROP VIEW babel_3658_substring_dep_view_5
+DROP VIEW h62ee85_babel_3658_substring_dep_view_5
 GO
 
-DROP VIEW babel_3658_substring_dep_view_6
+DROP VIEW h62ee85_babel_3658_substring_dep_view_6
 GO
 
-DROP VIEW babel_3658_substring_dep_view_7
+DROP VIEW h62ee85_babel_3658_substring_dep_view_7
 GO
 
-DROP VIEW babel_3658_substring_dep_view_8
+DROP VIEW h62ee85_babel_3658_substring_dep_view_8
 GO
 
-DROP TYPE dbo.babel_3658_substring_varUDT
+DROP TYPE dbo.h62ee85_babel_3658_substring_varUDT
 GO
 
-DROP TYPE dbo.babel_3658_substring_imageUDT
+DROP TYPE dbo.h62ee85_babel_3658_substring_imageUDT
 GO
 
-DROP TABLE babel_3658_substring_text
+DROP TABLE h62ee85_babel_3658_substring_text
 GO
 
-DROP TABLE babel_3658_substring_image
+DROP TABLE h62ee85_babel_3658_substring_image
 GO
 
-DROP TABLE babel_3658_substring_arabic_ci_ai
+DROP TABLE h62ee85_babel_3658_substring_arabic_ci_ai
 GO
 
-DROP TABLE babel_3658_substring_arabic_cs_as
+DROP TABLE h62ee85_babel_3658_substring_arabic_cs_as
 GO
 
-DROP TABLE babel_3658_substring_arabic_ci_as
+DROP TABLE h62ee85_babel_3658_substring_arabic_ci_as
 GO
 
-DROP TABLE babel_3658_substring_chinese_prc_ci_ai
+DROP TABLE h62ee85_babel_3658_substring_chinese_prc_ci_ai
 GO
 
-DROP TABLE babel_3658_substring_chinese_prc_cs_as
+DROP TABLE h62ee85_babel_3658_substring_chinese_prc_cs_as
 GO
 
-DROP TABLE babel_3658_substring_chinese_prc_ci_as
+DROP TABLE h62ee85_babel_3658_substring_chinese_prc_ci_as
 GO
 
-DROP TABLE babel_3658_substring_t6
+DROP TABLE h62ee85_babel_3658_substring_t6
 GO
 
-DROP TABLE babel_3658_substring_t5
+DROP TABLE h62ee85_babel_3658_substring_t5
 GO
 
-DROP TABLE babel_3658_substring_t4
+DROP TABLE h62ee85_babel_3658_substring_t4
 GO
 
-DROP TABLE babel_3658_substring_t3
+DROP TABLE h62ee85_babel_3658_substring_t3
 GO
 
-DROP TABLE babel_3658_substring_t2
+DROP TABLE h62ee85_babel_3658_substring_t2
 GO
 
-DROP TABLE babel_3658_substring_t1
+DROP TABLE h62ee85_babel_3658_substring_t1
 GO

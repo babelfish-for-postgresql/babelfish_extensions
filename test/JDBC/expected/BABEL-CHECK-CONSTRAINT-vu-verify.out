@@ -1,9 +1,9 @@
 -- tsql
-ALTER TABLE [dbo].[alter_table_check_constraint] ADD CONSTRAINT [check_col1] CHECK ([col1] like N'%TP')
+ALTER TABLE [dbo].[h70cae0_alter_table_check_constraint] ADD CONSTRAINT [check_col1] CHECK ([col1] like N'%TP')
 GO
 ~~ERROR (Code: 547)~~
 
-~~ERROR (Message: check constraint "check_col1" of relation "alter_table_check_constraint" is violated by some row)~~
+~~ERROR (Message: check constraint "check_col1" of relation "h70cae0_alter_table_check_constraint" is violated by some row)~~
 
 
 ALTER TABLE check_constraint ADD CONSTRAINT [check_a] CHECK (a not like N'123%')

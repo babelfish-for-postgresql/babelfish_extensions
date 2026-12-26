@@ -1,6 +1,6 @@
 -- tsql
 -- drop objects
-use babel_5172_db
+use h5c87f8_babel_5172_db
 go
 
 drop table babel_5172_s1.t1
@@ -81,7 +81,7 @@ go
 -- psql
 -- Need to terminate active session before cleaning up the login
 SELECT pg_terminate_backend(pid) FROM pg_stat_get_activity(NULL)
-WHERE sys.suser_name(usesysid) = 'babel_5172_l1' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
+WHERE sys.suser_name(usesysid) = 'h5c87f8_babel_5172_l1' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
 go
 ~~START~~
 bool
@@ -99,7 +99,7 @@ void
 
 -- Need to terminate active session before cleaning up the login
 SELECT pg_terminate_backend(pid) FROM pg_stat_get_activity(NULL)
-WHERE sys.suser_name(usesysid) = 'babel_5172_l2' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
+WHERE sys.suser_name(usesysid) = 'h5c87f8_babel_5172_l2' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
 go
 ~~START~~
 bool
@@ -116,14 +116,14 @@ void
 
 
 -- tsql
-drop login babel_5172_l1;
+drop login h5c87f8_babel_5172_l1;
 go
 
-drop login babel_5172_l2;
+drop login h5c87f8_babel_5172_l2;
 go
 
 drop login [babel_5172-l3];
 go
 
-drop database babel_5172_db
+drop database h5c87f8_babel_5172_db
 go

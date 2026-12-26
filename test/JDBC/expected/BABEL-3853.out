@@ -6,26 +6,26 @@
 USE master;
 GO
 
-CREATE TABLE babel_object_id_t1 (a int identity, b int);
+CREATE TABLE h6abce2_babel_object_id_t1 (a int identity, b int);
 GO
 
-CREATE LOGIN babel_object_id_login1 WITH PASSWORD = '12345678';
+CREATE LOGIN h6abce2_babel_object_id_login1 WITH PASSWORD = '12345678';
 GO
 
-CREATE USER babel_object_id_master_user1 FOR LOGIN babel_object_id_login1;
+CREATE USER h6abce2_babel_object_id_master_user1 FOR LOGIN h6abce2_babel_object_id_login1;
 GO
 
-CREATE LOGIN babel_object_id_login2 WITH PASSWORD = '12345678';
+CREATE LOGIN h6abce2_babel_object_id_login2 WITH PASSWORD = '12345678';
 GO
 
-CREATE USER babel_object_id_master_user2 FOR LOGIN babel_object_id_login2;
+CREATE USER h6abce2_babel_object_id_master_user2 FOR LOGIN h6abce2_babel_object_id_login2;
 GO
 
 -- Grant INSERT to user1 but not user2
-GRANT INSERT on babel_object_id_t1 to babel_object_id_master_user1;
+GRANT INSERT on h6abce2_babel_object_id_t1 to h6abce2_babel_object_id_master_user1;
 GO
 
--- tsql      user=babel_object_id_login1 password=12345678
+-- tsql      user=h6abce2_babel_object_id_login1 password=12345678
 USE master
 GO
 
@@ -33,11 +33,11 @@ SELECT current_user;
 GO
 ~~START~~
 varchar
-babel_object_id_master_user1
+h6abce2_babel_object_id_master_user1
 ~~END~~
 
 
-INSERT INTO babel_object_id_t1(b) VALUES(1);
+INSERT INTO h6abce2_babel_object_id_t1(b) VALUES(1);
 GO
 ~~ROW COUNT: 1~~
 
@@ -50,7 +50,7 @@ numeric
 ~~END~~
 
 
--- tsql      user=babel_object_id_login2 password=12345678
+-- tsql      user=h6abce2_babel_object_id_login2 password=12345678
 -- A login without INSERT authority on table should not see SCOPE_IDENTITY() value
 USE master
 GO
@@ -59,15 +59,15 @@ SELECT current_user;
 GO
 ~~START~~
 varchar
-babel_object_id_master_user2
+h6abce2_babel_object_id_master_user2
 ~~END~~
 
 
-INSERT INTO babel_object_id_t1(b) VALUES(2);
+INSERT INTO h6abce2_babel_object_id_t1(b) VALUES(2);
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table babel_object_id_t1)~~
+~~ERROR (Message: permission denied for table h6abce2_babel_object_id_t1)~~
 
 
 SELECT SCOPE_IDENTITY()
@@ -82,19 +82,19 @@ numeric
 USE master;
 GO
 
-DROP TABLE babel_object_id_t1
+DROP TABLE h6abce2_babel_object_id_t1
 GO
 
-DROP USER babel_object_id_master_user1
+DROP USER h6abce2_babel_object_id_master_user1
 GO
 
-DROP USER babel_object_id_master_user2
+DROP USER h6abce2_babel_object_id_master_user2
 GO
 
 -- psql
 -- Need to terminate active session before cleaning up the login
 SELECT pg_terminate_backend(pid) FROM pg_stat_get_activity(NULL)
-WHERE sys.suser_name(usesysid) IN ('babel_object_id_login1', 'babel_object_id_login2')
+WHERE sys.suser_name(usesysid) IN ('h6abce2_babel_object_id_login1', 'h6abce2_babel_object_id_login2')
 AND backend_type = 'client backend' AND usesysid IS NOT NULL;
 GO
 ~~START~~
@@ -115,8 +115,8 @@ void
 
 
 -- tsql
-DROP LOGIN babel_object_id_login1;
+DROP LOGIN h6abce2_babel_object_id_login1;
 GO
 
-DROP LOGIN babel_object_id_login2;
+DROP LOGIN h6abce2_babel_object_id_login2;
 GO

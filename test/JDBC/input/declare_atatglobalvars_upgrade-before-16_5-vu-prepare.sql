@@ -24,7 +24,7 @@ go
 select dbo.f1_declare_atatglobalvars_upgrade() 
 go
 
-create trigger tr1 on t1_declare_atatglobalvars_upgrade for insert
+create trigger h48ad2a_tr1 on t1_declare_atatglobalvars_upgrade for insert
 as
 begin
 declare @@max_precision int

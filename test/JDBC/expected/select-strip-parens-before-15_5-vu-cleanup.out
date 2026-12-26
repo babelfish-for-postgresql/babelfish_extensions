@@ -1,4 +1,4 @@
-drop view select_strip_parens_v1;
+drop view h174022_select_strip_parens_v1;
 go
-drop table select_strip_parens_t1;
+drop table h174022_select_strip_parens_t1;
 go

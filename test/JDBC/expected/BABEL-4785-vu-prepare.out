@@ -21,13 +21,13 @@ GO
 CREATE FULLTEXT INDEX ON [fts.test].[table.test](name) KEY INDEX fti_schema_test1;
 GO
 
-CREATE TABLE [fts.test].test_table(id int not null, name text)
+CREATE TABLE [fts.test].h8f3091_test_table(id int not null, name text)
 GO
 
-CREATE UNIQUE INDEX fti_schema_test2 ON [fts.test].test_table(id);
+CREATE UNIQUE INDEX fti_schema_test2 ON [fts.test].h8f3091_test_table(id);
 GO
 
-CREATE FULLTEXT INDEX ON [fts.test].test_table(name) KEY INDEX fti_schema_test2;
+CREATE FULLTEXT INDEX ON [fts.test].h8f3091_test_table(name) KEY INDEX fti_schema_test2;
 GO
 
 CREATE TABLE [fts.test]."fts object with dots and spaces in quotes"(id int not null, name text)
@@ -60,13 +60,13 @@ GO
 CREATE FULLTEXT INDEX ON "fts .schema with dots .and spaces"."fts object with dots and spaces in quotes"(name) KEY INDEX fti_schema_test5;
 GO
 
-CREATE TABLE "fts .schema with dots .and spaces".test_table(id int not null, name text)
+CREATE TABLE "fts .schema with dots .and spaces".h8f3091_test_table(id int not null, name text)
 GO
 
-CREATE UNIQUE INDEX fti_schema_test6 ON "fts .schema with dots .and spaces".test_table(id);
+CREATE UNIQUE INDEX fti_schema_test6 ON "fts .schema with dots .and spaces".h8f3091_test_table(id);
 GO
 
-CREATE FULLTEXT INDEX ON "fts .schema with dots .and spaces".test_table(name) KEY INDEX fti_schema_test6;
+CREATE FULLTEXT INDEX ON "fts .schema with dots .and spaces".h8f3091_test_table(name) KEY INDEX fti_schema_test6;
 GO
 
 CREATE SCHEMA fts_schema_test

@@ -43,10 +43,10 @@ GO
 
 -- test normal create domain works when apg_enable_domain_typmod is enabled
 -- set apg_enable_domain_typmod true;
-create TYPE varchar3 FROM varchar(3);
-select CAST('ab£' AS varchar3);
+create TYPE h9392f2_varchar3 FROM varchar(3);
+select CAST('ab£' AS h9392f2_varchar3);
 GO
-select CAST('ab😀' AS varchar3); --not allowed  TODO: fix BABEL-3543 
+select CAST('ab😀' AS h9392f2_varchar3); --not allowed  TODO: fix BABEL-3543 
 GO
 
 -- don't allow surrogate pairs to exceed max length
@@ -76,5 +76,5 @@ GO
 drop table testing_4;
 GO
 
-drop type varchar3;
+drop type h9392f2_varchar3;
 GO

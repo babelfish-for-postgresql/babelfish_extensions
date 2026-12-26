@@ -93,31 +93,31 @@ GO
 -------------------------------------------------------------------------------
 -- Test 4: Batch termination
 -------------------------------------------------------------------------------
-CREATE TYPE empDates AS TABLE (start_date DATE, end_date DATE);
+CREATE TYPE hd8fbf0_empDates AS TABLE (start_date DATE, end_date DATE);
 GO
 
-DECLARE @empJobHist empDates;
+DECLARE @empJobHist hd8fbf0_empDates;
 INSERT INTO @empJobHist VALUES ('1973-01-01', '1973-11-01');
 INSERT INTO @empJobHist VALUES ('1983-01-01', '1988-11-01'), ('1982-11-29', '1988', '1988-06-30');
 INSERT INTO @empJobHist VALUES ('1993-01-01', '1993-11-01'); -- should not get here
 SELECT * FROM @empJobHist
 GO
 
-DECLARE @empJobHist empDates;
+DECLARE @empJobHist hd8fbf0_empDates;
 insert into @empJobHist VALUES ('1983-01-01', '1988-11-01'), ('1982-11-29', '1988-06-30');
 SELECT * FROM @empJobHist
 GO
 
-DROP TYPE empDates
+DROP TYPE hd8fbf0_empDates
 GO
 
 -------------------------------------------------------------------------------
 -- BABEL-4225: Error inside function should not cause crash
 -------------------------------------------------------------------------------
-CREATE SCHEMA [Control]
+CREATE SCHEMA [hd8fbf0_Control]
 GO
 
-CREATE FUNCTION [Control].[csf_script_delete_row] (
+CREATE FUNCTION [hd8fbf0_Control].[csf_script_delete_row] (
    @SetIDLocal  INT,
    @InternalID  VARCHAR(64)
 ) RETURNS VARCHAR(MAX)
@@ -135,57 +135,57 @@ BEGIN
    SET @Template = 'DELETE [SchemaName].[TableName] WHERE DeleteConditionPredicates;';
    INSERT INTO @Columns (ColumnPredicate )
    SELECT '[' + LRV.ColumnName + '] ' + ISNULL(('= ' + NULLIF(LRV.Expression, 'NULL')), 'IS NULL')
-   FROM   [Control].[DataRow] AS RLR
-          INNER JOIN [Control].[DataRowValue] AS LRV
+   FROM   [hd8fbf0_Control].[DataRow] AS RLR
+          INNER JOIN [hd8fbf0_Control].[DataRowValue] AS LRV
           ON (RLR.SetID      = LRV.SetID         AND
               RLR.InternalID = LRV.InternalIDRow    )
-          INNER JOIN [Control].[cvw_local_column_base] AS STC
+          INNER JOIN [hd8fbf0_Control].[cvw_local_column_base] AS STC
           ON (RLR.SchemaName = STC.SchemaName AND
               RLR.TableName  = STC.TableName  AND
               LRV.ColumnName = STC.ColumnName    )
    WHERE  RLR.SetID      =  @SetIDLocal
    AND    RLR.InternalID =  @InternalID
    AND    LRV.MatchType  != 'N'
-   ORDER BY STC.ColumnID ASC;END; -- [Control].[csf_script_delete_row]
+   ORDER BY STC.ColumnID ASC;END; -- [hd8fbf0_Control].[csf_script_delete_row]
 go
 
-SELECT Control.csf_script_delete_row('1', ' ')
+SELECT hd8fbf0_Control.csf_script_delete_row('1', ' ')
 GO
 
-DROP FUNCTION [Control].[csf_script_delete_row]
+DROP FUNCTION [hd8fbf0_Control].[csf_script_delete_row]
 GO
 
-DROP SCHEMA [Control]
+DROP SCHEMA [hd8fbf0_Control]
 GO
 
 -------------------------------------------------------------------------------
 -- BABEL-4226: Error while table and index are open.
 -------------------------------------------------------------------------------
 
-CREATE FUNCTION dbo.foo() RETURNS @tab TABLE (a INT, b VARCHAR(MAX) NOT NULL) AS
+CREATE FUNCTION dbo.hd8fbf0_foo() RETURNS @tab TABLE (a INT, b VARCHAR(MAX) NOT NULL) AS
 BEGIN
         INSERT @tab(a, b) VALUES (1, NULL)
         RETURN
 END
 GO
 
-SELECT * FROM dbo.foo()
+SELECT * FROM dbo.hd8fbf0_foo()
 GO
 
-DROP FUNCTION dbo.foo()
+DROP FUNCTION dbo.hd8fbf0_foo()
 GO
 
-CREATE FUNCTION dbo.foo() RETURNS @tab TABLE (a INT PRIMARY KEY, b VARCHAR(MAX) NOT NULL) AS
+CREATE FUNCTION dbo.hd8fbf0_foo() RETURNS @tab TABLE (a INT PRIMARY KEY, b VARCHAR(MAX) NOT NULL) AS
 BEGIN
         INSERT @tab(a, b) VALUES (1, NULL)
         RETURN
 END
 GO
 
-SELECT * FROM dbo.foo()
+SELECT * FROM dbo.hd8fbf0_foo()
 GO
 
-DROP FUNCTION dbo.foo()
+DROP FUNCTION dbo.hd8fbf0_foo()
 GO
 
 CREATE FUNCTION [dbo].[tv_function_1]() RETURNS @tab TABLE(a int, b int PRIMARY KEY) AS
@@ -271,7 +271,7 @@ GO
 -- Other errors with sp_executesql
 -------------------------------------------------------------------------------
 
-CREATE procedure temp_table_sp_exec AS
+CREATE procedure hd8fbf0_temp_table_sp_exec AS
 BEGIN
     DECLARE @SQLString NVARCHAR(500);
     SET @SQLString = N'declare @table_t1 table(a int); INSERT INTO @table_t1 values(1);SELECT * FROM @table_t1';
@@ -282,33 +282,33 @@ BEGIN
 END;
 GO
 
-EXEC temp_table_sp_exec
+EXEC hd8fbf0_temp_table_sp_exec
 GO
 
-DROP PROCEDURE temp_table_sp_exec
+DROP PROCEDURE hd8fbf0_temp_table_sp_exec
 GO
 
 -------------------------------------------------------------------------------
 -- Drop type used by table variable
 -------------------------------------------------------------------------------
 
-CREATE TYPE typa FROM int
+CREATE TYPE hd8fbf0_typa FROM int
 GO
 
-CREATE TYPE typb FROM nvarchar(100)
+CREATE TYPE hd8fbf0_typb FROM nvarchar(100)
 GO
 
-DECLARE @tv_3 TABLE(a typa, b typb)
-DROP TYPE typb
+DECLARE @tv_3 TABLE(a hd8fbf0_typa, b hd8fbf0_typb)
+DROP TYPE hd8fbf0_typb
 
 INSERT INTO @tv_3 VALUES(1, 'Hello')
 SELECT * FROM @tv_3
 GO
 
-DROP TYPE typa
+DROP TYPE hd8fbf0_typa
 GO
 
-DROP TYPE typb
+DROP TYPE hd8fbf0_typb
 GO
 
 -------------------------------------------------------------------------------
@@ -326,7 +326,7 @@ GO
 select 123
 GO
 
-CREATE FUNCTION [dbo].[WOSQL_BuildRevenueDetailOLUQuery]  ()
+CREATE FUNCTION [dbo].[hd8fbf0_WOSQL_BuildRevenueDetailOLUQuery]  ()
 RETURNS NVARCHAR(MAX) AS
 BEGIN
     DECLARE @TSQL NVARCHAR(MAX)
@@ -340,16 +340,16 @@ BEGIN
 END
 GO
 
-SELECT dbo.WOSQL_BuildRevenueDetailOLUQuery()
+SELECT dbo.hd8fbf0_WOSQL_BuildRevenueDetailOLUQuery()
 GO
 
-SELECT dbo.WOSQL_BuildRevenueDetailOLUQuery()
+SELECT dbo.hd8fbf0_WOSQL_BuildRevenueDetailOLUQuery()
 GO
 
-DROP FUNCTION [dbo].[WOSQL_BuildRevenueDetailOLUQuery]
+DROP FUNCTION [dbo].[hd8fbf0_WOSQL_BuildRevenueDetailOLUQuery]
 GO
 
-CREATE FUNCTION [dbo].[WOSQL_BuildRevenueDetailOLUQuery]  ()
+CREATE FUNCTION [dbo].[hd8fbf0_WOSQL_BuildRevenueDetailOLUQuery]  ()
 RETURNS NVARCHAR(MAX) AS
 BEGIN
     DECLARE @TSQL NVARCHAR(MAX)
@@ -365,13 +365,13 @@ BEGIN
 END
 GO
 
-SELECT dbo.WOSQL_BuildRevenueDetailOLUQuery()
+SELECT dbo.hd8fbf0_WOSQL_BuildRevenueDetailOLUQuery()
 GO
 
-DROP FUNCTION [dbo].[WOSQL_BuildRevenueDetailOLUQuery]
+DROP FUNCTION [dbo].[hd8fbf0_WOSQL_BuildRevenueDetailOLUQuery]
 GO
 
-CREATE FUNCTION [dbo].[WOSQL_BuildRevenueDetailOLUQuery]  ()
+CREATE FUNCTION [dbo].[hd8fbf0_WOSQL_BuildRevenueDetailOLUQuery]  ()
 RETURNS NVARCHAR(MAX) AS
 BEGIN
     DECLARE @TSQL NVARCHAR(MAX)
@@ -391,10 +391,10 @@ BEGIN
 END
 GO
 
-SELECT dbo.WOSQL_BuildRevenueDetailOLUQuery()
+SELECT dbo.hd8fbf0_WOSQL_BuildRevenueDetailOLUQuery()
 GO
 
-DROP FUNCTION [dbo].[WOSQL_BuildRevenueDetailOLUQuery]
+DROP FUNCTION [dbo].[hd8fbf0_WOSQL_BuildRevenueDetailOLUQuery]
 GO
 
 -------------------------------------------------------------------------------
@@ -413,7 +413,7 @@ go
 EXECUTE usp_PopulateDiscount
 go
 
-CREATE PROCEDURE test
+CREATE PROCEDURE hd8fbf0_test
 AS
 BEGIN TRY
     DECLARE @tv1 TABLE(c1 INT PRIMARY KEY, b INT IDENTITY, c CHAR(15) DEFAULT 'Whoops!')
@@ -426,25 +426,25 @@ BEGIN CATCH
 END CATCH;
 GO
 
-exec test
+exec hd8fbf0_test
 go
 
 DROP PROCEDURE usp_PopulateDiscount
 GO
 
-DROP PROCEDURE test
+DROP PROCEDURE hd8fbf0_test
 GO
 
 -------------------------------------------------------------------------------
 -- BABEL-4737: Error during subtxn should not cause crash
 -------------------------------------------------------------------------------
-DROP TABLE IF EXISTS mytab
+DROP TABLE IF EXISTS hd8fbf0_mytab
 GO
 
-CREATE TABLE mytab(a VARCHAR(30) NULL) 
+CREATE TABLE hd8fbf0_mytab(a VARCHAR(30) NULL) 
 GO
 
-CREATE PROC myproc
+CREATE PROC hd8fbf0_myproc
 AS
 BEGIN
     DECLARE @tv TABLE(a int)
@@ -452,7 +452,7 @@ BEGIN
     BEGIN TRANSACTION
     SAVE TRANSACTION savept1
 
-    UPDATE mytab
+    UPDATE hd8fbf0_mytab
     SET a = 'x'
     OUTPUT i.Item INTO @tv
     FROM
@@ -467,27 +467,27 @@ AS
 BEGIN
 	BEGIN TRANSACTION
 	SAVE TRANSACTION savept0
-		EXEC myproc
+		EXEC hd8fbf0_myproc
 	COMMIT
 END
 GO
 
-EXECUTE myproc
+EXECUTE hd8fbf0_myproc
 GO
 
-EXECUTE myproc
-GO
-
-EXECUTE myproc2
+EXECUTE hd8fbf0_myproc
 GO
 
 EXECUTE myproc2
 GO
 
-DROP TABLE mytab
+EXECUTE myproc2
 GO
 
-DROP PROCEDURE myproc
+DROP TABLE hd8fbf0_mytab
+GO
+
+DROP PROCEDURE hd8fbf0_myproc
 GO
 
 DROP PROCEDURE myproc2

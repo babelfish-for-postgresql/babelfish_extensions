@@ -2,23 +2,23 @@ create schema isc_domains
 go
 
 -- Create UDTS
-create type isc_domains.char_t from char(10)
+create type isc_domains.h9ba69e_char_t from char(10)
 go
-create type isc_domains.nchar_t from char(9)
+create type isc_domains.h9ba69e_nchar_t from char(9)
 go
-create type isc_domains.varchar_t from nvarchar(8)
+create type isc_domains.h9ba69e_varchar_t from nvarchar(8)
 go
-create type isc_domains.nvarchar_t from nvarchar(8)
+create type isc_domains.h9ba69e_nvarchar_t from nvarchar(8)
 go
-create type isc_domains.text_t from text
+create type isc_domains.h9ba69e_text_t from text
 go
-create type isc_domains.ntext_t from ntext
+create type isc_domains.h9ba69e_ntext_t from ntext
 go
-create type isc_domains.varbinary_t from varbinary(10)
+create type isc_domains.h9ba69e_varbinary_t from varbinary(10)
 go
-create type isc_domains.binary_t from binary(8)
+create type isc_domains.h9ba69e_binary_t from binary(8)
 go
-create type isc_domains.image_t from image
+create type isc_domains.h9ba69e_image_t from image
 go
 create type isc_domains.int_t from int
 go
@@ -54,7 +54,7 @@ create type isc_domains.sql_variant_t from sql_variant
 go
 
 -- Create table type
-CREATE TYPE isc_domains.my_tbl_type AS TABLE(a INT)
+CREATE TYPE isc_domains.h9ba69e_my_tbl_type AS TABLE(a INT)
 go
 
 select * from information_schema.domains where DOMAIN_SCHEMA = 'isc_domains' ORDER BY DOMAIN_NAME
@@ -74,15 +74,15 @@ USE master
 go
 
 -- cleanup
-DROP TYPE isc_domains.char_t
-DROP TYPE isc_domains.nchar_t
-DROP TYPE isc_domains.varchar_t
-DROP TYPE isc_domains.nvarchar_t
-DROP TYPE isc_domains.text_t
-DROP TYPE isc_domains.ntext_t
-DROP TYPE isc_domains.varbinary_t
-DROP TYPE isc_domains.binary_t
-DROP TYPE isc_domains.image_t
+DROP TYPE isc_domains.h9ba69e_char_t
+DROP TYPE isc_domains.h9ba69e_nchar_t
+DROP TYPE isc_domains.h9ba69e_varchar_t
+DROP TYPE isc_domains.h9ba69e_nvarchar_t
+DROP TYPE isc_domains.h9ba69e_text_t
+DROP TYPE isc_domains.h9ba69e_ntext_t
+DROP TYPE isc_domains.h9ba69e_varbinary_t
+DROP TYPE isc_domains.h9ba69e_binary_t
+DROP TYPE isc_domains.h9ba69e_image_t
 DROP TYPE isc_domains.int_t
 DROP TYPE isc_domains.smallint_t
 DROP TYPE isc_domains.tinyint_t
@@ -99,7 +99,7 @@ DROP TYPE isc_domains.datetime2_t
 DROP TYPE isc_domains.smalldatetime_t
 DROP TYPE isc_domains.datetimeoffset_t
 DROP TYPE isc_domains.sql_variant_t
-DROP TYPE isc_domains.my_tbl_type 
+DROP TYPE isc_domains.h9ba69e_my_tbl_type 
 DROP SCHEMA isc_domains
 DROP DATABASE isc_domain_db
 go

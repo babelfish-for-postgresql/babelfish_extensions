@@ -69,7 +69,7 @@ drop login sp_helplogin_loginwithusermemberofdbowner
 GO
 
 drop user if exists u_justanotherloginwithsecad
-drop login justanotherloginwithsecad
+drop login hc97ccf_justanotherloginwithsecad
 GO
 
 drop database sp_helplogins_db1;

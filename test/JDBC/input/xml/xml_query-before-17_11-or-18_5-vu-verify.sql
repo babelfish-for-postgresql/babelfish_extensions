@@ -37,19 +37,19 @@ GO
 -- ============================================
 
 -- Basic column query
-SELECT id, data.query('/root/name') FROM xml_query_t1 WHERE id = 1;
+SELECT id, data.query('/root/name') FROM h550a26_xml_query_t1 WHERE id = 1;
 GO
 
 -- Query across multiple rows
-SELECT id, data.query('/root/name') FROM xml_query_t1 WHERE id <= 3;
+SELECT id, data.query('/root/name') FROM h550a26_xml_query_t1 WHERE id <= 3;
 GO
 
 -- Query on NULL XML column
-SELECT id, data.query('/root/name') FROM xml_query_t1 WHERE id = 4;
+SELECT id, data.query('/root/name') FROM h550a26_xml_query_t1 WHERE id = 4;
 GO
 
 -- Query all rows including NULL
-SELECT id, data.query('/root') FROM xml_query_t1;
+SELECT id, data.query('/root') FROM h550a26_xml_query_t1;
 GO
 
 -- ============================================
@@ -57,18 +57,18 @@ GO
 -- ============================================
 
 -- Multiple sibling elements with same name
-SELECT data.query('/employees/emp') FROM xml_query_t2 WHERE id = 1;
+SELECT data.query('/employees/emp') FROM h550a26_xml_query_t2 WHERE id = 1;
 GO
 
 -- Positional access
-SELECT data.query('/employees/emp[1]') FROM xml_query_t2 WHERE id = 1;
+SELECT data.query('/employees/emp[1]') FROM h550a26_xml_query_t2 WHERE id = 1;
 GO
 
-SELECT data.query('/employees/emp[2]') FROM xml_query_t2 WHERE id = 1;
+SELECT data.query('/employees/emp[2]') FROM h550a26_xml_query_t2 WHERE id = 1;
 GO
 
 -- Out of range positional access
-SELECT data.query('/employees/emp[3]') FROM xml_query_t2 WHERE id = 1;
+SELECT data.query('/employees/emp[3]') FROM h550a26_xml_query_t2 WHERE id = 1;
 GO
 
 -- ============================================
@@ -76,11 +76,11 @@ GO
 -- ============================================
 
 -- Deep nested path
-SELECT data.query('/a/b/c/d') FROM xml_query_t7 WHERE id = 1;
+SELECT data.query('/a/b/c/d') FROM h550a26_xml_query_t7 WHERE id = 1;
 GO
 
 -- Partial path
-SELECT data.query('/a/b') FROM xml_query_t7 WHERE id = 1;
+SELECT data.query('/a/b') FROM h550a26_xml_query_t7 WHERE id = 1;
 GO
 
 -- Descendant axis
@@ -93,15 +93,15 @@ GO
 -- ============================================
 
 -- Query element with attributes
-SELECT data.query('/root/item[@name="A"]') FROM xml_query_t4 WHERE id = 1;
+SELECT data.query('/root/item[@name="A"]') FROM h550a26_xml_query_t4 WHERE id = 1;
 GO
 
 -- Query all items
-SELECT data.query('/root/item') FROM xml_query_t4 WHERE id = 1;
+SELECT data.query('/root/item') FROM h550a26_xml_query_t4 WHERE id = 1;
 GO
 
 -- Attribute predicate
-SELECT data.query('/root/item[@value="2"]') FROM xml_query_t4 WHERE id = 1;
+SELECT data.query('/root/item[@value="2"]') FROM h550a26_xml_query_t4 WHERE id = 1;
 GO
 
 -- ============================================
@@ -109,38 +109,38 @@ GO
 -- ============================================
 
 -- Element value predicate
-SELECT data.query('/catalog/book[price>30]') FROM xml_query_t3 WHERE id = 1;
+SELECT data.query('/catalog/book[price>30]') FROM h550a26_xml_query_t3 WHERE id = 1;
 GO
 
 -- Attribute predicate
-SELECT data.query('/catalog/book[@id="1"]') FROM xml_query_t3 WHERE id = 1;
+SELECT data.query('/catalog/book[@id="1"]') FROM h550a26_xml_query_t3 WHERE id = 1;
 GO
 
 -- Multiple predicates
-SELECT data.query('/catalog/book[@id="2"]/title') FROM xml_query_t3 WHERE id = 1;
+SELECT data.query('/catalog/book[@id="2"]/title') FROM h550a26_xml_query_t3 WHERE id = 1;
 GO
 
 -- ============================================
 -- SECTION 7: Special characters in XML values
 -- ============================================
 
-SELECT data.query('/root/val') FROM xml_query_t6 WHERE id = 1;
+SELECT data.query('/root/val') FROM h550a26_xml_query_t6 WHERE id = 1;
 GO
 
-SELECT data.query('/root/val') FROM xml_query_t6 WHERE id = 2;
+SELECT data.query('/root/val') FROM h550a26_xml_query_t6 WHERE id = 2;
 GO
 
-SELECT data.query('/root/val') FROM xml_query_t6 WHERE id = 3;
+SELECT data.query('/root/val') FROM h550a26_xml_query_t6 WHERE id = 3;
 GO
 
 -- ============================================
 -- SECTION 8: Unicode content
 -- ============================================
 
-SELECT data.query('/root/name') FROM xml_query_t8 WHERE id = 1;
+SELECT data.query('/root/name') FROM h550a26_xml_query_t8 WHERE id = 1;
 GO
 
-SELECT data.query('/root/name') FROM xml_query_t8 WHERE id = 2;
+SELECT data.query('/root/name') FROM h550a26_xml_query_t8 WHERE id = 2;
 GO
 
 -- ============================================
@@ -148,19 +148,19 @@ GO
 -- ============================================
 
 -- Empty element
-SELECT data.query('/root') FROM xml_query_t10 WHERE id = 1;
+SELECT data.query('/root') FROM h550a26_xml_query_t10 WHERE id = 1;
 GO
 
 -- Whitespace content
-SELECT data.query('/root') FROM xml_query_t10 WHERE id = 2;
+SELECT data.query('/root') FROM h550a26_xml_query_t10 WHERE id = 2;
 GO
 
 -- Self-closing element
-SELECT data.query('/root') FROM xml_query_t10 WHERE id = 3;
+SELECT data.query('/root') FROM h550a26_xml_query_t10 WHERE id = 3;
 GO
 
 -- Query child of empty element (no match)
-SELECT data.query('/root/child') FROM xml_query_t10 WHERE id = 1;
+SELECT data.query('/root/child') FROM h550a26_xml_query_t10 WHERE id = 1;
 GO
 
 
@@ -169,11 +169,11 @@ GO
 -- ============================================
 
 -- Element with mixed text and child nodes
-SELECT data.query('/root') FROM xml_query_t9 WHERE id = 1;
+SELECT data.query('/root') FROM h550a26_xml_query_t9 WHERE id = 1;
 GO
 
 -- Multiple elements with same name
-SELECT data.query('/root/a') FROM xml_query_t9 WHERE id = 2;
+SELECT data.query('/root/a') FROM h550a26_xml_query_t9 WHERE id = 2;
 GO
 
 -- ============================================
@@ -194,7 +194,7 @@ GO
 
 -- Assign from table column
 DECLARE @result XML;
-SELECT @result = data.query('/root/name') FROM xml_query_t1 WHERE id = 1;
+SELECT @result = data.query('/root/name') FROM h550a26_xml_query_t1 WHERE id = 1;
 SELECT @result;
 GO
 
@@ -208,11 +208,11 @@ SELECT @x.query('/root');
 GO
 
 -- NULL column
-SELECT data.query('/root') FROM xml_query_t1 WHERE id = 4;
+SELECT data.query('/root') FROM h550a26_xml_query_t1 WHERE id = 4;
 GO
 
 -- NULL in expression
-SELECT data.query('/root/name') FROM xml_query_t2 WHERE id = 3;
+SELECT data.query('/root/name') FROM h550a26_xml_query_t2 WHERE id = 3;
 GO
 
 -- ============================================
@@ -220,7 +220,7 @@ GO
 -- ============================================
 
 -- Using .query() result with .exist()
-SELECT id FROM xml_query_t1 WHERE data.query('/root/name').exist('/name') = 1;
+SELECT id FROM h550a26_xml_query_t1 WHERE data.query('/root/name').exist('/name') = 1;
 GO
 
 -- ============================================
@@ -238,7 +238,7 @@ SELECT @x.query('/root').exist('/root/name');
 GO
 
 -- Chained on table column
-SELECT data.query('/root').value('(/root/name)[1]', 'VARCHAR(50)') FROM xml_query_t1 WHERE id = 1;
+SELECT data.query('/root').value('(/root/name)[1]', 'VARCHAR(50)') FROM h550a26_xml_query_t1 WHERE id = 1;
 GO
 
 -- ============================================
@@ -263,12 +263,12 @@ GO
 
 -- Subquery with .query()
 SELECT id, (SELECT data.query('/root/name')) AS name_xml
-FROM xml_query_t1 WHERE id <= 2;
+FROM h550a26_xml_query_t1 WHERE id <= 2;
 GO
 
 -- .query() in derived table
 SELECT sub.id, sub.name_xml
-FROM (SELECT id, data.query('/root/name') AS name_xml FROM xml_query_t1 WHERE id <= 2) sub;
+FROM (SELECT id, data.query('/root/name') AS name_xml FROM h550a26_xml_query_t1 WHERE id <= 2) sub;
 GO
 
 -- ============================================
@@ -294,35 +294,35 @@ GO
 -- SECTION 18: Stored Procedures
 -- ============================================
 
-EXEC xml_query_proc1;
+EXEC h550a26_xml_query_proc1;
 GO
 
-EXEC xml_query_proc2 @id = 1;
+EXEC h550a26_xml_query_proc2 @id = 1;
 GO
 
-EXEC xml_query_proc2 @id = 3;
+EXEC h550a26_xml_query_proc2 @id = 3;
 GO
 
-EXEC xml_query_proc2 @id = 4;
+EXEC h550a26_xml_query_proc2 @id = 4;
 GO
 
-EXEC xml_query_proc3;
+EXEC h550a26_xml_query_proc3;
 GO
 
 -- ============================================
 -- SECTION 19: Functions
 -- ============================================
 
-SELECT dbo.xml_query_func1() AS result;
+SELECT dbo.h550a26_xml_query_func1() AS result;
 GO
 
-SELECT dbo.xml_query_func2(1) AS result;
+SELECT dbo.h550a26_xml_query_func2(1) AS result;
 GO
 
-SELECT dbo.xml_query_func2(3) AS result;
+SELECT dbo.h550a26_xml_query_func2(3) AS result;
 GO
 
-SELECT dbo.xml_query_func2(4) AS result;
+SELECT dbo.h550a26_xml_query_func2(4) AS result;
 GO
 
 
@@ -330,10 +330,10 @@ GO
 -- SECTION 20: Dependent Views
 -- ============================================
 
-SELECT * FROM xml_query_dep_view1;
+SELECT * FROM h550a26_xml_query_dep_view1;
 GO
 
-SELECT * FROM xml_query_dep_view2;
+SELECT * FROM h550a26_xml_query_dep_view2;
 GO
 
 -- ============================================
@@ -341,19 +341,19 @@ GO
 -- ============================================
 
 -- XML UDT
-SELECT data.query('/root/child') FROM xml_query_udt_t1 WHERE id = 1;
+SELECT data.query('/root/child') FROM h550a26_xml_query_udt_t1 WHERE id = 1;
 GO
 
 -- VARCHAR UDT (should error)
-SELECT VarUDTColumn.query('/root/child') FROM xml_query_udt_t2;
+SELECT VarUDTColumn.query('/root/child') FROM h550a26_xml_query_udt_t2;
 GO
 
 -- IMAGE UDT (should error)
-SELECT ImageUDTColumn.query('/root/child') FROM xml_query_udt_t2;
+SELECT ImageUDTColumn.query('/root/child') FROM h550a26_xml_query_udt_t2;
 GO
 
 -- XML UDT
-SELECT XmlUDTColumn.query('/root/child') FROM xml_query_udt_t2;
+SELECT XmlUDTColumn.query('/root/child') FROM h550a26_xml_query_udt_t2;
 GO
 
 -- ============================================
@@ -396,7 +396,7 @@ SELECT @x.query('/root');
 GO
 
 -- .query() on TEXT column should error
-SELECT data.query('/root/child') FROM xml_query_text_t1;
+SELECT data.query('/root/child') FROM h550a26_xml_query_text_t1;
 GO
 
 -- ============================================
@@ -418,20 +418,20 @@ GO
 -- SECTION 24: Dependent view created with QUOTED_IDENTIFIER OFF
 -- ============================================
 
-SELECT * FROM xml_query_qi_off_view;
+SELECT * FROM h550a26_xml_query_qi_off_view;
 GO
 
 -- ============================================
 -- SECTION 25: Computed columns
 -- ============================================
 
-INSERT INTO xml_query_computed_t1 (id, data) VALUES (1, '<root><child>test</child></root>');
+INSERT INTO h550a26_xml_query_computed_t1 (id, data) VALUES (1, '<root><child>test</child></root>');
 GO
 
-SELECT * FROM xml_query_computed_t1;
+SELECT * FROM h550a26_xml_query_computed_t1;
 GO
 
-DELETE FROM xml_query_computed_t1;
+DELETE FROM h550a26_xml_query_computed_t1;
 GO
 
 -- ============================================
@@ -505,8 +505,8 @@ GO
 -- ============================================
 
 SELECT t1.id, t1.data.query('/root/name') AS name_xml, t2.data.query('/employees/emp[1]') AS first_emp
-FROM xml_query_t1 t1
-INNER JOIN xml_query_t2 t2 ON t1.id = t2.id
+FROM h550a26_xml_query_t1 t1
+INNER JOIN h550a26_xml_query_t2 t2 ON t1.id = t2.id
 WHERE t1.id <= 2;
 GO
 
@@ -514,9 +514,9 @@ GO
 -- SECTION 33: .query() with UNION
 -- ============================================
 
-SELECT data.query('/root/name') AS result FROM xml_query_t1 WHERE id = 1
+SELECT data.query('/root/name') AS result FROM h550a26_xml_query_t1 WHERE id = 1
 UNION ALL
-SELECT data.query('/root/name') AS result FROM xml_query_t1 WHERE id = 2;
+SELECT data.query('/root/name') AS result FROM h550a26_xml_query_t1 WHERE id = 2;
 GO
 
 -- ============================================
@@ -524,7 +524,7 @@ GO
 -- ============================================
 
 SELECT id, data.query('/root/name') AS name_xml
-FROM xml_query_t1
+FROM h550a26_xml_query_t1
 WHERE data IS NOT NULL
 ORDER BY id DESC;
 GO
@@ -534,7 +534,7 @@ GO
 -- ============================================
 
 SELECT TOP 2 id, data.query('/root/name') AS name_xml
-FROM xml_query_t1
+FROM h550a26_xml_query_t1
 WHERE data IS NOT NULL
 ORDER BY id;
 GO
@@ -566,10 +566,10 @@ DECLARE @x XML = '<root><name>John</name></root>';
 SELECT @x  .  query  ( '/root/name'  );
 GO
 
-SELECT data   . query    ('/root/name'  ) FROM xml_query_t1 WHERE id = 1;
+SELECT data   . query    ('/root/name'  ) FROM h550a26_xml_query_t1 WHERE id = 1;
 GO
 
-SELECT xml_query_t1 .   data   . query    ('/root/name'  ) FROM xml_query_t1 WHERE id = 1;
+SELECT h550a26_xml_query_t1 .   data   . query    ('/root/name'  ) FROM h550a26_xml_query_t1 WHERE id = 1;
 GO
 
 -- ============================================
@@ -586,17 +586,17 @@ SELECT (CAST('<root><name>John</name></root>' AS XML)).query('/root/name');
 GO
 
 -- Called on function_call
-SELECT dbo.xml_query_func1().query('/a');
+SELECT dbo.h550a26_xml_query_func1().query('/a');
 GO
 
 -- ============================================
 -- SECTION 39: .query() with table.column.query() syntax
 -- ============================================
 
-SELECT xml_query_t1.data.query('/root/name') FROM xml_query_t1 WHERE id = 1;
+SELECT h550a26_xml_query_t1.data.query('/root/name') FROM h550a26_xml_query_t1 WHERE id = 1;
 GO
 
-SELECT dbo.xml_query_t1.data.query('/root/name') FROM xml_query_t1 WHERE id = 1;
+SELECT dbo.h550a26_xml_query_t1.data.query('/root/name') FROM h550a26_xml_query_t1 WHERE id = 1;
 GO
 
 -- ============================================
@@ -615,7 +615,7 @@ GO
 -- SECTION 41: ITVF (inline table-valued function)
 -- ============================================
 
-SELECT * FROM xml_query_itvf_func();
+SELECT * FROM h550a26_xml_query_itvf_func();
 GO
 
 -- ============================================
@@ -728,7 +728,7 @@ GO
 -- ============================================
 
 SELECT data.query('/root/name').value('(/name)[1]', 'VARCHAR(50)') AS name_val, COUNT(*) AS cnt
-FROM xml_query_t1
+FROM h550a26_xml_query_t1
 WHERE data IS NOT NULL
 GROUP BY data.query('/root/name').value('(/name)[1]', 'VARCHAR(50)')
 ORDER BY name_val;

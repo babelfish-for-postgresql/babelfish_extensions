@@ -1,7 +1,7 @@
 -- tsql
 
 -- should show 5 unique instead of 1 prior to upgrade
-EXEC babel_4923_newid_proc
+EXEC h9de212_babel_4923_newid_proc
 GO
 ~~ROW COUNT: 1~~
 
@@ -20,11 +20,11 @@ int
 
 
 -- should succeed after upgrade
-ALTER TABLE babel_4923_newid_tab2 ADD uuid UNIQUEIDENTIFIER NOT NULL DEFAULT NEWID() PRIMARY KEY;
+ALTER TABLE h9de212_babel_4923_newid_tab2 ADD uuid UNIQUEIDENTIFIER NOT NULL DEFAULT NEWID() PRIMARY KEY;
 GO
 
 -- to verify success, this should return 3
-SELECT COUNT(DISTINCT uuid) FROM babel_4923_newid_tab2
+SELECT COUNT(DISTINCT uuid) FROM h9de212_babel_4923_newid_tab2
 GO
 ~~START~~
 int
@@ -32,15 +32,15 @@ int
 ~~END~~
 
 
-ALTER TABLE babel_4923_newid_tab3 DROP COLUMN uuid
+ALTER TABLE h9de212_babel_4923_newid_tab3 DROP COLUMN uuid
 GO
 
 -- should succeed after upgrade
-ALTER TABLE babel_4923_newid_tab3 ADD uuid UNIQUEIDENTIFIER NOT NULL DEFAULT NEWSEQUENTIALID() PRIMARY KEY;
+ALTER TABLE h9de212_babel_4923_newid_tab3 ADD uuid UNIQUEIDENTIFIER NOT NULL DEFAULT NEWSEQUENTIALID() PRIMARY KEY;
 GO
 
 -- to verify success, this should return 3
-SELECT COUNT(DISTINCT uuid) FROM babel_4923_newid_tab2
+SELECT COUNT(DISTINCT uuid) FROM h9de212_babel_4923_newid_tab2
 GO
 ~~START~~
 int
@@ -49,10 +49,10 @@ int
 
 
 -- psql
-ANALYZE master_dbo.babel_4923_newid_tab3
+ANALYZE master_dbo.h9de212_babel_4923_newid_tab3
 GO
 
-ANALYZE master_dbo.babel_4923_newid_tab4
+ANALYZE master_dbo.h9de212_babel_4923_newid_tab4
 GO
 
 -- tsql
@@ -68,12 +68,12 @@ off
 
 
 SET BABELFISH_SHOWPLAN_ALL ON
-SELECT * FROM babel_4923_newid_tab3 WHERE uuid=NEWID()
+SELECT * FROM h9de212_babel_4923_newid_tab3 WHERE uuid=NEWID()
 GO
 ~~START~~
 text
-Query Text: SELECT * FROM babel_4923_newid_tab3 WHERE uuid=NEWID()
-Seq Scan on babel_4923_newid_tab3
+Query Text: SELECT * FROM h9de212_babel_4923_newid_tab3 WHERE uuid=NEWID()
+Seq Scan on h9de212_babel_4923_newid_tab3
   Filter: (uuid = newid())
 ~~END~~
 
@@ -83,12 +83,12 @@ Babelfish T-SQL Batch Parsing Time: 19.141 ms
 ~~END~~
 
 
-SELECT * FROM babel_4923_newid_tab4 WHERE uuid=NEWSEQUENTIALID()
+SELECT * FROM h9de212_babel_4923_newid_tab4 WHERE uuid=NEWSEQUENTIALID()
 GO
 ~~START~~
 text
-Query Text: SELECT * FROM babel_4923_newid_tab4 WHERE uuid=NEWSEQUENTIALID()
-Seq Scan on babel_4923_newid_tab4
+Query Text: SELECT * FROM h9de212_babel_4923_newid_tab4 WHERE uuid=NEWSEQUENTIALID()
+Seq Scan on h9de212_babel_4923_newid_tab4
   Filter: (uuid = newsequentialid())
 ~~END~~
 

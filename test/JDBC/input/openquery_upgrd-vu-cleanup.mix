@@ -13,8 +13,8 @@ GO
 -- DROP VIEW openquery_vu_prepare__openquery_view
 GO
 
-DROP PROCEDURE openquery_upgrd_vu_prepare__openquery_proc
+DROP PROCEDURE hb82a47_openquery_upgrd_vu_prepare__openquery_proc
 GO
 
-DROP FUNCTION openquery_upgrd_vu_prepare__openquery_func()
+DROP FUNCTION hb82a47_openquery_upgrd_vu_prepare__openquery_func()
 GO

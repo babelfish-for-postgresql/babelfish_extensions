@@ -1,30 +1,30 @@
 -- tsql
-select ROUTINE_CATALOG, ROUTINE_SCHEMA, ROUTINE_NAME, ROUTINE_TYPE from information_schema.routines where ROUTINE_SCHEMA = 'Routines Sc Mixed' ORDER BY ROUTINE_NAME;
+select ROUTINE_CATALOG, ROUTINE_SCHEMA, ROUTINE_NAME, ROUTINE_TYPE from information_schema.routines where ROUTINE_SCHEMA = 'ha89880_Routines Sc Mixed' ORDER BY ROUTINE_NAME;
 go
 ~~START~~
 nvarchar#!#nvarchar#!#nvarchar#!#nvarchar
-master#!#Routines Sc Mixed#!#routines_fn_mixed#!#FUNCTION
-master#!#Routines Sc Mixed#!#routines_proc_mixed#!#PROCEDURE
+master#!#ha89880_Routines Sc Mixed#!#ha89880_routines_fn_mixed#!#FUNCTION
+master#!#ha89880_Routines Sc Mixed#!#ha89880_routines_proc_mixed#!#PROCEDURE
 ~~END~~
 
 
-select ROUTINE_SCHEMA, ROUTINE_NAME from information_schema.routines where ROUTINE_TYPE = 'PROCEDURE' and ROUTINE_SCHEMA = 'Routines Sc Mixed' ORDER BY ROUTINE_NAME;
+select ROUTINE_SCHEMA, ROUTINE_NAME from information_schema.routines where ROUTINE_TYPE = 'PROCEDURE' and ROUTINE_SCHEMA = 'ha89880_Routines Sc Mixed' ORDER BY ROUTINE_NAME;
 go
 ~~START~~
 nvarchar#!#nvarchar
-Routines Sc Mixed#!#routines_proc_mixed
+ha89880_Routines Sc Mixed#!#ha89880_routines_proc_mixed
 ~~END~~
 
 
-select ROUTINE_SCHEMA, ROUTINE_NAME from information_schema.routines where ROUTINE_TYPE IN ('FUNCTION') and ROUTINE_SCHEMA = 'Routines Sc Mixed' ORDER BY ROUTINE_NAME;
+select ROUTINE_SCHEMA, ROUTINE_NAME from information_schema.routines where ROUTINE_TYPE IN ('FUNCTION') and ROUTINE_SCHEMA = 'ha89880_Routines Sc Mixed' ORDER BY ROUTINE_NAME;
 go
 ~~START~~
 nvarchar#!#nvarchar
-Routines Sc Mixed#!#routines_fn_mixed
+ha89880_Routines Sc Mixed#!#ha89880_routines_fn_mixed
 ~~END~~
 
 
-select COUNT(*) from information_schema.routines where (ROUTINE_TYPE IS NULL OR ROUTINE_TYPE NOT IN ('PROCEDURE', 'FUNCTION')) and ROUTINE_SCHEMA = 'Routines Sc Mixed';
+select COUNT(*) from information_schema.routines where (ROUTINE_TYPE IS NULL OR ROUTINE_TYPE NOT IN ('PROCEDURE', 'FUNCTION')) and ROUTINE_SCHEMA = 'ha89880_Routines Sc Mixed';
 go
 ~~START~~
 int
@@ -33,7 +33,7 @@ int
 
 
 select COUNT(*) from information_schema.routines r join sys.schemas s on s.name = r.SPECIFIC_SCHEMA
-where r.SPECIFIC_SCHEMA = 'Routines Sc Mixed' and r.SPECIFIC_CATALOG = DB_NAME() and r.ROUTINE_CATALOG = DB_NAME();
+where r.SPECIFIC_SCHEMA = 'ha89880_Routines Sc Mixed' and r.SPECIFIC_CATALOG = DB_NAME() and r.ROUTINE_CATALOG = DB_NAME();
 go
 ~~START~~
 int
@@ -41,34 +41,34 @@ int
 ~~END~~
 
 
-use [Db_Routines_Second];
+use [ha89880_Db_Routines_Second];
 go
 
 select ROUTINE_CATALOG, ROUTINE_SCHEMA, ROUTINE_NAME, ROUTINE_TYPE from information_schema.routines ORDER BY ROUTINE_NAME;
 go
 ~~START~~
 nvarchar#!#nvarchar#!#nvarchar#!#nvarchar
-Db_Routines_Second#!#Routines Sc Mixed#!#routines_proc_mixed#!#PROCEDURE
+ha89880_Db_Routines_Second#!#ha89880_Routines Sc Mixed#!#ha89880_routines_proc_mixed#!#PROCEDURE
 ~~END~~
 
 
 use master;
 go
 
-select ROUTINE_CATALOG, ROUTINE_SCHEMA, ROUTINE_NAME, ROUTINE_TYPE from Db_Routines_Second.information_schema.routines ORDER BY ROUTINE_NAME;
+select ROUTINE_CATALOG, ROUTINE_SCHEMA, ROUTINE_NAME, ROUTINE_TYPE from ha89880_Db_Routines_Second.information_schema.routines ORDER BY ROUTINE_NAME;
 go
 ~~START~~
 nvarchar#!#nvarchar#!#nvarchar#!#nvarchar
-Db_Routines_Second#!#Routines Sc Mixed#!#routines_proc_mixed#!#PROCEDURE
+ha89880_Db_Routines_Second#!#ha89880_Routines Sc Mixed#!#ha89880_routines_proc_mixed#!#PROCEDURE
 ~~END~~
 
 
-select ROUTINE_CATALOG, ROUTINE_SCHEMA, ROUTINE_NAME, ROUTINE_TYPE from information_schema.routines where ROUTINE_SCHEMA = 'Routines Sc Mixed' ORDER BY ROUTINE_NAME;
+select ROUTINE_CATALOG, ROUTINE_SCHEMA, ROUTINE_NAME, ROUTINE_TYPE from information_schema.routines where ROUTINE_SCHEMA = 'ha89880_Routines Sc Mixed' ORDER BY ROUTINE_NAME;
 go
 ~~START~~
 nvarchar#!#nvarchar#!#nvarchar#!#nvarchar
-master#!#Routines Sc Mixed#!#routines_fn_mixed#!#FUNCTION
-master#!#Routines Sc Mixed#!#routines_proc_mixed#!#PROCEDURE
+master#!#ha89880_Routines Sc Mixed#!#ha89880_routines_fn_mixed#!#FUNCTION
+master#!#ha89880_Routines Sc Mixed#!#ha89880_routines_proc_mixed#!#PROCEDURE
 ~~END~~
 
 
@@ -76,7 +76,7 @@ master#!#Routines Sc Mixed#!#routines_proc_mixed#!#PROCEDURE
 -- The planner estimates sys.is_current_db_namespace() from the statistics of its
 -- argument column: 100 of 1000 rows are in a schema of the current database, so
 -- the estimate is 100, not the 1/3 default for a boolean function (333)
-SET psql_logical_babelfish_db_name = 'db_routines_second';
+SET psql_logical_babelfish_db_name = 'ha89880_db_routines_second';
 go
 
 CREATE TEMP TABLE routines_vu_nsp_est (nsp oid);
@@ -86,7 +86,7 @@ INSERT INTO routines_vu_nsp_est
 SELECT n.oid FROM pg_namespace n
 JOIN sys.babelfish_namespace_ext e ON e.nspname = n.nspname
 JOIN sys.babelfish_sysdatabases d ON d.dbid = e.dbid, generate_series(1, 100)
-WHERE d.name = 'db_routines_second' AND e.orig_name = 'dbo';
+WHERE d.name = 'ha89880_db_routines_second' AND e.orig_name = 'dbo';
 go
 ~~ROW COUNT: 100~~
 

@@ -17,7 +17,7 @@ bigint
 ~~END~~
 
 
-SELECT NEXT VALUE FOR babel_949.seq1;
+SELECT NEXT VALUE FOR babel_949.hc73f12_seq1;
 GO
 ~~START~~
 bigint

@@ -67,7 +67,7 @@ DROP TABLE IF EXISTS insert_exec_coerce;
 DROP TABLE IF EXISTS insert_exec_dynamic;
 DROP TABLE IF EXISTS insert_exec_multidyn;
 DROP TABLE IF EXISTS insert_exec_spexec;
-DROP TABLE IF EXISTS insert_exec_nested;
+DROP TABLE IF EXISTS h896bc4_insert_exec_nested;
 DROP TABLE IF EXISTS insert_exec_deep;
 DROP TABLE IF EXISTS insert_exec_multisel;
 DROP TABLE IF EXISTS insert_exec_nestmulti;
@@ -315,19 +315,19 @@ GO
 -- Category D: Nested Procedures
 -- ============================================================================
 -- D1: INSERT EXEC with Nested Procedure Calls
-CREATE TABLE insert_exec_nested (val INT);
+CREATE TABLE h896bc4_insert_exec_nested (val INT);
 GO
 CREATE PROCEDURE insert_exec_inner AS SELECT 100;
 GO
 CREATE PROCEDURE insert_exec_outer AS EXEC insert_exec_inner;
 GO
-INSERT INTO insert_exec_nested EXEC insert_exec_outer;
+INSERT INTO h896bc4_insert_exec_nested EXEC insert_exec_outer;
 GO
-SELECT * FROM insert_exec_nested;
+SELECT * FROM h896bc4_insert_exec_nested;
 GO
 DROP PROCEDURE insert_exec_outer;
 DROP PROCEDURE insert_exec_inner;
-DROP TABLE insert_exec_nested;
+DROP TABLE h896bc4_insert_exec_nested;
 GO
 -- D2: INSERT EXEC with Deeply Nested Procedures (3 levels)
 CREATE TABLE insert_exec_deep (level_val INT);
@@ -1351,18 +1351,18 @@ GO
 -- Category IX: INSERT EXEC transaction behavior with dynamic sql
 -- ============================================================================
 -- Test 1: BEGIN TRAN/COMMIT in dynamic SQL inside INSERT-EXEC
-CREATE TABLE dest_table (id INT, name VARCHAR(100));
+CREATE TABLE h896bc4_dest_table (id INT, name VARCHAR(100));
 GO
 
-TRUNCATE TABLE dest_table;
+TRUNCATE TABLE h896bc4_dest_table;
 DECLARE @sql2 VARCHAR(500);
 SET @sql2 = 'BEGIN TRANSACTION; SELECT 1 AS id, ''test'' AS name; COMMIT';
-INSERT INTO dest_table EXEC(@sql2);
-SELECT COUNT(*) AS row_count FROM dest_table;
-SELECT * FROM dest_table;
+INSERT INTO h896bc4_dest_table EXEC(@sql2);
+SELECT COUNT(*) AS row_count FROM h896bc4_dest_table;
+SELECT * FROM h896bc4_dest_table;
 GO
 
-DROP TABLE dest_table;
+DROP TABLE h896bc4_dest_table;
 GO
 
 -- Test 2: TRY/CATCH in dynamic SQL inside INSERT-EXEC
@@ -1643,10 +1643,10 @@ GO
 -- X7: schema name that needs delimiting (space)
 CREATE SCHEMA [ie qi schema];
 GO
-CREATE TABLE [ie qi schema].t (id INT, name VARCHAR(20));
-INSERT INTO [ie qi schema].t EXEC dbo.ie_qi_off_proc;
-SELECT * FROM [ie qi schema].t ORDER BY id;
-DROP TABLE [ie qi schema].t;
+CREATE TABLE [ie qi schema].h896bc4_t (id INT, name VARCHAR(20));
+INSERT INTO [ie qi schema].h896bc4_t EXEC dbo.ie_qi_off_proc;
+SELECT * FROM [ie qi schema].h896bc4_t ORDER BY id;
+DROP TABLE [ie qi schema].h896bc4_t;
 GO
 DROP SCHEMA [ie qi schema];
 GO

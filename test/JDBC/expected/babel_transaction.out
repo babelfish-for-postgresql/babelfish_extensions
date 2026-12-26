@@ -1,4 +1,4 @@
-create table TxnTable(c1 int);
+create table hd06a64_TxnTable(c1 int);
 GO
 
 
@@ -19,7 +19,7 @@ int
 2
 ~~END~~
 
-insert into TxnTable values(1);
+insert into hd06a64_TxnTable values(1);
 commit transaction;
 select @@trancount;
 GO
@@ -38,7 +38,7 @@ int
 0
 ~~END~~
 
-select c1 from TxnTable;
+select c1 from hd06a64_TxnTable;
 GO
 ~~START~~
 int
@@ -48,9 +48,9 @@ int
 
 -- Begin transaction -> rollback transaction
 begin transaction;
-insert into TxnTable values(2);
+insert into hd06a64_TxnTable values(2);
 rollback transaction;
-select c1 from TxnTable;
+select c1 from hd06a64_TxnTable;
 GO
 ~~ROW COUNT: 1~~
 
@@ -62,9 +62,9 @@ int
 
 -- Begin tran -> commit tran
 begin tran;
-insert into TxnTable values(2);
+insert into hd06a64_TxnTable values(2);
 commit tran;
-select c1 from TxnTable;
+select c1 from hd06a64_TxnTable;
 GO
 ~~ROW COUNT: 1~~
 
@@ -80,11 +80,11 @@ begin tran;
 set transaction isolation level read uncommitted;
 select @@trancount;
 begin tran;
-insert into TxnTable values(3);
+insert into hd06a64_TxnTable values(3);
 select @@trancount;
 rollback tran;
 select @@trancount;
-select c1 from TxnTable;
+select c1 from hd06a64_TxnTable;
 GO
 ~~START~~
 int
@@ -113,9 +113,9 @@ int
 
 -- Begin transaction -> commit
 begin transaction;
-insert into TxnTable values(4);
+insert into hd06a64_TxnTable values(4);
 commit;
-select c1 from TxnTable;
+select c1 from hd06a64_TxnTable;
 GO
 ~~ROW COUNT: 1~~
 
@@ -129,9 +129,9 @@ int
 
 -- Begin transaction -> commit work
 begin transaction;
-insert into TxnTable values(5);
+insert into hd06a64_TxnTable values(5);
 commit work;
-select c1 from TxnTable;
+select c1 from hd06a64_TxnTable;
 GO
 ~~ROW COUNT: 1~~
 
@@ -146,9 +146,9 @@ int
 
 -- Begin transaction -> rollback
 begin transaction;
-insert into TxnTable values(6);
+insert into hd06a64_TxnTable values(6);
 rollback;
-select c1 from TxnTable;
+select c1 from hd06a64_TxnTable;
 GO
 ~~ROW COUNT: 1~~
 
@@ -163,9 +163,9 @@ int
 
 -- Begin transaction -> rollback work
 begin transaction;
-insert into TxnTable values(7);
+insert into hd06a64_TxnTable values(7);
 rollback work;
-select c1 from TxnTable;
+select c1 from hd06a64_TxnTable;
 GO
 ~~ROW COUNT: 1~~
 
@@ -180,9 +180,9 @@ int
 
 -- Begin transaction name -> commit transaction name
 begin transaction txn1;
-insert into TxnTable values(8);
+insert into hd06a64_TxnTable values(8);
 commit transaction txn1;
-select c1 from TxnTable;
+select c1 from hd06a64_TxnTable;
 GO
 ~~ROW COUNT: 1~~
 
@@ -198,9 +198,9 @@ int
 
 -- Begin transaction name -> rollback transaction name
 begin transaction txn1;
-insert into TxnTable values(9);
+insert into hd06a64_TxnTable values(9);
 rollback transaction txn1;
-select c1 from TxnTable;
+select c1 from hd06a64_TxnTable;
 GO
 ~~ROW COUNT: 1~~
 
@@ -216,9 +216,9 @@ int
 
 -- Begin tran name -> commit tran name
 begin tran txn1;
-insert into TxnTable values(10);
+insert into hd06a64_TxnTable values(10);
 commit tran txn1;
-select c1 from TxnTable;
+select c1 from hd06a64_TxnTable;
 Go
 ~~ROW COUNT: 1~~
 
@@ -235,9 +235,9 @@ int
 
 -- Begin tran name -> rollback tran name
 begin tran txn1;
-insert into TxnTable values(10);
+insert into hd06a64_TxnTable values(10);
 rollback tran txn1;
-select c1 from TxnTable;
+select c1 from hd06a64_TxnTable;
 GO
 ~~ROW COUNT: 1~~
 
@@ -251,12 +251,12 @@ int
 10
 ~~END~~
 
-truncate table TxnTable;
+truncate table hd06a64_TxnTable;
 GO
 
 -- save tran name -> rollback tran name
 begin transaction txn1;
-insert into TxnTable values(1);
+insert into hd06a64_TxnTable values(1);
 save transaction sp1;
 select @@trancount;
 GO
@@ -267,9 +267,9 @@ int
 1
 ~~END~~
 
-insert into TxnTable values(2);
+insert into hd06a64_TxnTable values(2);
 save tran sp2;
-insert into TxnTable values(3);
+insert into hd06a64_TxnTable values(3);
 save tran sp2;
 select @@trancount;
 GO
@@ -282,8 +282,8 @@ int
 1
 ~~END~~
 
-insert into TxnTable values(4);
-select c1 from TxnTable;
+insert into hd06a64_TxnTable values(4);
+select c1 from hd06a64_TxnTable;
 GO
 ~~ROW COUNT: 1~~
 
@@ -303,7 +303,7 @@ int
 1
 ~~END~~
 
-select c1 from TxnTable;
+select c1 from hd06a64_TxnTable;
 GO
 ~~START~~
 int
@@ -320,7 +320,7 @@ int
 1
 ~~END~~
 
-select c1 from TxnTable;
+select c1 from hd06a64_TxnTable;
 GO
 ~~START~~
 int
@@ -336,7 +336,7 @@ int
 1
 ~~END~~
 
-select c1 from TxnTable;
+select c1 from hd06a64_TxnTable;
 GO
 ~~START~~
 int
@@ -351,7 +351,7 @@ int
 0
 ~~END~~
 
-select c1 from TxnTable;
+select c1 from hd06a64_TxnTable;
 GO
 ~~START~~
 int
@@ -361,12 +361,12 @@ int
 -- begin transaction name -> save transaction name -> rollback tran name
 -- Rollback whole transaction
 begin transaction txn1;
-insert into TxnTable values(1);
+insert into hd06a64_TxnTable values(1);
 save transaction sp1;
 begin transaction txn1;
-insert into TxnTable values(2);
+insert into hd06a64_TxnTable values(2);
 save transaction sp1;
-insert into TxnTable values(3);
+insert into hd06a64_TxnTable values(3);
 select @@trancount;
 GO
 ~~ROW COUNT: 1~~
@@ -388,7 +388,7 @@ int
 0
 ~~END~~
 
-select c1 from TxnTable;
+select c1 from hd06a64_TxnTable;
 GO
 ~~START~~
 int
@@ -398,10 +398,10 @@ int
 -- begin transaction -> save transaction name -> rollback to savepoint
 -- commit transaction
 begin transaction txn1;
-insert into TxnTable values(1);
+insert into hd06a64_TxnTable values(1);
 save transaction sp1;
-insert into TxnTable values(2);
-select c1 from TxnTable;
+insert into hd06a64_TxnTable values(2);
+select c1 from hd06a64_TxnTable;
 GO
 ~~ROW COUNT: 1~~
 
@@ -415,7 +415,7 @@ int
 
 rollback tran sp1;
 commit transaction;
-select c1 from TxnTable;
+select c1 from hd06a64_TxnTable;
 GO
 ~~START~~
 int
@@ -426,10 +426,10 @@ int
 -- begin transaction -> save transaction name -> rollback to savepoint
 -- save transaction name -> commit transaction
 begin transaction txn1;
-insert into TxnTable values(3);
+insert into hd06a64_TxnTable values(3);
 save transaction sp1;
-insert into TxnTable values(4);
-select c1 from TxnTable;
+insert into hd06a64_TxnTable values(4);
+select c1 from hd06a64_TxnTable;
 GO
 ~~ROW COUNT: 1~~
 
@@ -444,9 +444,9 @@ int
 
 rollback tran sp1;
 save transaction sp2;
-insert into TxnTable values(5);
+insert into hd06a64_TxnTable values(5);
 commit transaction;
-select c1 from TxnTable;
+select c1 from hd06a64_TxnTable;
 GO
 ~~ROW COUNT: 1~~
 
@@ -462,7 +462,7 @@ int
 -- commit transaction
 rollback tran sp1;
 commit transaction;
-select c1 from TxnTable;
+select c1 from hd06a64_TxnTable;
 GO
 ~~ERROR (Code: 3903)~~
 
@@ -480,5 +480,5 @@ int
 ~~END~~
 
 
-drop table TxnTable;
+drop table hd06a64_TxnTable;
 GO

@@ -5,10 +5,10 @@ GO
 DROP TABLE IF EXISTS #tmpGoodsInfo;
 GO
 
-SELECT Description INTO #tmpGoodsInfo FROM dbo.fakeGoodsInfo;
+SELECT Description INTO #tmpGoodsInfo FROM dbo.haabe9b_fakeGoodsInfo;
 GO
 
-SELECT * FROM enr_view;
+SELECT * FROM haabe9b_enr_view;
 GO
 ~~START~~
 text

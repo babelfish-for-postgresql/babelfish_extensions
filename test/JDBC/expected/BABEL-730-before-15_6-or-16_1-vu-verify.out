@@ -1,5 +1,5 @@
 -- verify log function return value datatype
-SELECT * INTO test_log FROM
+SELECT * INTO h64934c_test_log FROM
          (
             SELECT log(5) AS log, log(100, 10) AS log_2args, log10(100) AS log10
          )AS p
@@ -7,7 +7,7 @@ GO
 ~~ROW COUNT: 1~~
 
 
-SELECT * FROM test_log
+SELECT * FROM h64934c_test_log
 GO
 ~~START~~
 float#!#float#!#float
@@ -17,13 +17,13 @@ float#!#float#!#float
 
 SELECT TABLE_CATALOG, TABLE_NAME, COLUMN_NAME, DATA_TYPE
 FROM INFORMATION_SCHEMA.COLUMNS
-WHERE table_name = 'test_log'
+WHERE table_name = 'h64934c_test_log'
 GO
 ~~START~~
 nvarchar#!#nvarchar#!#nvarchar#!#nvarchar
-master#!#test_log#!#log#!#float
-master#!#test_log#!#log_2args#!#float
-master#!#test_log#!#log10#!#float
+master#!#h64934c_test_log#!#log#!#float
+master#!#h64934c_test_log#!#log_2args#!#float
+master#!#h64934c_test_log#!#log10#!#float
 ~~END~~
 
 
@@ -199,7 +199,7 @@ float
 
 
 -- test user defined function with log function
-SELECT TestLogFunction(5)
+SELECT h64934c_TestLogFunction(5)
 GO
 ~~START~~
 float
@@ -207,7 +207,7 @@ float
 ~~END~~
 
 
-SELECT TestLogFunctionWithBase(100, 10)
+SELECT h64934c_TestLogFunctionWithBase(100, 10)
 GO
 ~~START~~
 float
@@ -215,7 +215,7 @@ float
 ~~END~~
 
 
-SELECT TestLog10Function(100)
+SELECT h64934c_TestLog10Function(100)
 GO
 ~~START~~
 float
@@ -224,7 +224,7 @@ float
 
 
 -- test user defined procedure with log function
-EXECUTE TestLogProcedure 5
+EXECUTE h64934c_TestLogProcedure 5
 GO
 ~~START~~
 float
@@ -232,7 +232,7 @@ float
 ~~END~~
 
 
-EXECUTE TestLogProcedureWithBase 100, 10
+EXECUTE h64934c_TestLogProcedureWithBase 100, 10
 GO
 ~~START~~
 float
@@ -240,7 +240,7 @@ float
 ~~END~~
 
 
-EXECUTE TestLog10Procedure 100
+EXECUTE h64934c_TestLog10Procedure 100
 GO
 ~~START~~
 float

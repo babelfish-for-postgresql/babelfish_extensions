@@ -4,15 +4,15 @@ go
 ~~START~~
 nvarchar#!#nvarchar#!#varchar#!#nvarchar#!#nvarchar#!#varchar#!#varchar#!#varchar#!#varchar
 master#!#dbo#!#tbl_fk_a_fkey#!#master#!#dbo#!#tbl_fk#!#FOREIGN KEY#!#NO#!#NO
-master#!#sch1#!#tbl_fk_a_fkey#!#master#!#sch1#!#tbl_fk#!#FOREIGN KEY#!#NO#!#NO
+master#!#h9983ca_sch1#!#tbl_fk_a_fkey#!#master#!#h9983ca_sch1#!#tbl_fk#!#FOREIGN KEY#!#NO#!#NO
 master#!#dbo#!#tbl_fk_pkey#!#master#!#dbo#!#tbl_fk#!#PRIMARY KEY#!#NO#!#NO
-master#!#sch1#!#tbl_fk_pkey#!#master#!#sch1#!#tbl_fk#!#PRIMARY KEY#!#NO#!#NO
+master#!#h9983ca_sch1#!#tbl_fk_pkey#!#master#!#h9983ca_sch1#!#tbl_fk#!#PRIMARY KEY#!#NO#!#NO
 master#!#dbo#!#tbl_pk_c_key#!#master#!#dbo#!#tbl_pk#!#UNIQUE#!#NO#!#NO
-master#!#sch1#!#tbl_pk_c_key#!#master#!#sch1#!#tbl_pk#!#UNIQUE#!#NO#!#NO
+master#!#h9983ca_sch1#!#tbl_pk_c_key#!#master#!#h9983ca_sch1#!#tbl_pk#!#UNIQUE#!#NO#!#NO
 master#!#dbo#!#tbl_pk_d_check#!#master#!#dbo#!#tbl_pk#!#CHECK#!#NO#!#NO
-master#!#sch1#!#tbl_pk_d_check#!#master#!#sch1#!#tbl_pk#!#CHECK#!#NO#!#NO
+master#!#h9983ca_sch1#!#tbl_pk_d_check#!#master#!#h9983ca_sch1#!#tbl_pk#!#CHECK#!#NO#!#NO
 master#!#dbo#!#tbl_pk_pkey#!#master#!#dbo#!#tbl_pk#!#PRIMARY KEY#!#NO#!#NO
-master#!#sch1#!#tbl_pk_pkey#!#master#!#sch1#!#tbl_pk#!#PRIMARY KEY#!#NO#!#NO
+master#!#h9983ca_sch1#!#tbl_pk_pkey#!#master#!#h9983ca_sch1#!#tbl_pk#!#PRIMARY KEY#!#NO#!#NO
 ~~END~~
 
 
@@ -25,18 +25,18 @@ int
 ~~END~~
 
 
-use db1
+use h9983ca_db1
 go
 
 select * from information_schema.table_constraints where table_name in ('tbl_pk','tbl_fk','db1_tbl_pk','db1_tbl_fk') order by constraint_name, constraint_schema;
 go
 ~~START~~
 nvarchar#!#nvarchar#!#varchar#!#nvarchar#!#nvarchar#!#varchar#!#varchar#!#varchar#!#varchar
-db1#!#dbo#!#db1_tbl_fk_a_fkey#!#db1#!#dbo#!#db1_tbl_fk#!#FOREIGN KEY#!#NO#!#NO
-db1#!#dbo#!#db1_tbl_fk_pkey#!#db1#!#dbo#!#db1_tbl_fk#!#PRIMARY KEY#!#NO#!#NO
-db1#!#dbo#!#db1_tbl_pk_c_key#!#db1#!#dbo#!#db1_tbl_pk#!#UNIQUE#!#NO#!#NO
-db1#!#dbo#!#db1_tbl_pk_d_check#!#db1#!#dbo#!#db1_tbl_pk#!#CHECK#!#NO#!#NO
-db1#!#dbo#!#db1_tbl_pk_pkey#!#db1#!#dbo#!#db1_tbl_pk#!#PRIMARY KEY#!#NO#!#NO
+h9983ca_db1#!#dbo#!#db1_tbl_fk_a_fkey#!#h9983ca_db1#!#dbo#!#db1_tbl_fk#!#FOREIGN KEY#!#NO#!#NO
+h9983ca_db1#!#dbo#!#db1_tbl_fk_pkey#!#h9983ca_db1#!#dbo#!#db1_tbl_fk#!#PRIMARY KEY#!#NO#!#NO
+h9983ca_db1#!#dbo#!#db1_tbl_pk_c_key#!#h9983ca_db1#!#dbo#!#db1_tbl_pk#!#UNIQUE#!#NO#!#NO
+h9983ca_db1#!#dbo#!#db1_tbl_pk_d_check#!#h9983ca_db1#!#dbo#!#db1_tbl_pk#!#CHECK#!#NO#!#NO
+h9983ca_db1#!#dbo#!#db1_tbl_pk_pkey#!#h9983ca_db1#!#dbo#!#db1_tbl_pk#!#PRIMARY KEY#!#NO#!#NO
 ~~END~~
 
 
@@ -48,15 +48,15 @@ go
 ~~START~~
 nvarchar#!#nvarchar#!#varchar#!#nvarchar#!#nvarchar#!#varchar#!#varchar#!#varchar#!#varchar
 master#!#dbo#!#tbl_fk_a_fkey#!#master#!#dbo#!#tbl_fk#!#FOREIGN KEY#!#NO#!#NO
-master#!#sch1#!#tbl_fk_a_fkey#!#master#!#sch1#!#tbl_fk#!#FOREIGN KEY#!#NO#!#NO
+master#!#h9983ca_sch1#!#tbl_fk_a_fkey#!#master#!#h9983ca_sch1#!#tbl_fk#!#FOREIGN KEY#!#NO#!#NO
 master#!#dbo#!#tbl_fk_pkey#!#master#!#dbo#!#tbl_fk#!#PRIMARY KEY#!#NO#!#NO
-master#!#sch1#!#tbl_fk_pkey#!#master#!#sch1#!#tbl_fk#!#PRIMARY KEY#!#NO#!#NO
+master#!#h9983ca_sch1#!#tbl_fk_pkey#!#master#!#h9983ca_sch1#!#tbl_fk#!#PRIMARY KEY#!#NO#!#NO
 master#!#dbo#!#tbl_pk_c_key#!#master#!#dbo#!#tbl_pk#!#UNIQUE#!#NO#!#NO
-master#!#sch1#!#tbl_pk_c_key#!#master#!#sch1#!#tbl_pk#!#UNIQUE#!#NO#!#NO
+master#!#h9983ca_sch1#!#tbl_pk_c_key#!#master#!#h9983ca_sch1#!#tbl_pk#!#UNIQUE#!#NO#!#NO
 master#!#dbo#!#tbl_pk_d_check#!#master#!#dbo#!#tbl_pk#!#CHECK#!#NO#!#NO
-master#!#sch1#!#tbl_pk_d_check#!#master#!#sch1#!#tbl_pk#!#CHECK#!#NO#!#NO
+master#!#h9983ca_sch1#!#tbl_pk_d_check#!#master#!#h9983ca_sch1#!#tbl_pk#!#CHECK#!#NO#!#NO
 master#!#dbo#!#tbl_pk_pkey#!#master#!#dbo#!#tbl_pk#!#PRIMARY KEY#!#NO#!#NO
-master#!#sch1#!#tbl_pk_pkey#!#master#!#sch1#!#tbl_pk#!#PRIMARY KEY#!#NO#!#NO
+master#!#h9983ca_sch1#!#tbl_pk_pkey#!#master#!#h9983ca_sch1#!#tbl_pk#!#PRIMARY KEY#!#NO#!#NO
 ~~END~~
 
 
@@ -65,15 +65,15 @@ go
 ~~START~~
 nvarchar#!#nvarchar#!#varchar#!#nvarchar#!#nvarchar#!#varchar#!#varchar#!#varchar#!#varchar
 master#!#dbo#!#tbl_fk_a_fkey#!#master#!#dbo#!#tbl_fk#!#FOREIGN KEY#!#NO#!#NO
-master#!#sch1#!#tbl_fk_a_fkey#!#master#!#sch1#!#tbl_fk#!#FOREIGN KEY#!#NO#!#NO
+master#!#h9983ca_sch1#!#tbl_fk_a_fkey#!#master#!#h9983ca_sch1#!#tbl_fk#!#FOREIGN KEY#!#NO#!#NO
 master#!#dbo#!#tbl_fk_pkey#!#master#!#dbo#!#tbl_fk#!#PRIMARY KEY#!#NO#!#NO
-master#!#sch1#!#tbl_fk_pkey#!#master#!#sch1#!#tbl_fk#!#PRIMARY KEY#!#NO#!#NO
+master#!#h9983ca_sch1#!#tbl_fk_pkey#!#master#!#h9983ca_sch1#!#tbl_fk#!#PRIMARY KEY#!#NO#!#NO
 master#!#dbo#!#tbl_pk_c_key#!#master#!#dbo#!#tbl_pk#!#UNIQUE#!#NO#!#NO
-master#!#sch1#!#tbl_pk_c_key#!#master#!#sch1#!#tbl_pk#!#UNIQUE#!#NO#!#NO
+master#!#h9983ca_sch1#!#tbl_pk_c_key#!#master#!#h9983ca_sch1#!#tbl_pk#!#UNIQUE#!#NO#!#NO
 master#!#dbo#!#tbl_pk_d_check#!#master#!#dbo#!#tbl_pk#!#CHECK#!#NO#!#NO
-master#!#sch1#!#tbl_pk_d_check#!#master#!#sch1#!#tbl_pk#!#CHECK#!#NO#!#NO
+master#!#h9983ca_sch1#!#tbl_pk_d_check#!#master#!#h9983ca_sch1#!#tbl_pk#!#CHECK#!#NO#!#NO
 master#!#dbo#!#tbl_pk_pkey#!#master#!#dbo#!#tbl_pk#!#PRIMARY KEY#!#NO#!#NO
-master#!#sch1#!#tbl_pk_pkey#!#master#!#sch1#!#tbl_pk#!#PRIMARY KEY#!#NO#!#NO
+master#!#h9983ca_sch1#!#tbl_pk_pkey#!#master#!#h9983ca_sch1#!#tbl_pk#!#PRIMARY KEY#!#NO#!#NO
 ~~END~~
 
 
@@ -84,29 +84,29 @@ go
 ~~START~~
 varchar#!#nvarchar#!#varchar#!#varchar
 tbl_fk_a_fkey#!#dbo#!#tbl_fk#!#FOREIGN KEY
-tbl_fk_a_fkey#!#sch1#!#tbl_fk#!#FOREIGN KEY
+tbl_fk_a_fkey#!#h9983ca_sch1#!#tbl_fk#!#FOREIGN KEY
 tbl_fk_pkey#!#dbo#!#tbl_fk#!#PRIMARY KEY
-tbl_fk_pkey#!#sch1#!#tbl_fk#!#PRIMARY KEY
+tbl_fk_pkey#!#h9983ca_sch1#!#tbl_fk#!#PRIMARY KEY
 tbl_pk_c_key#!#dbo#!#tbl_pk#!#UNIQUE
-tbl_pk_c_key#!#sch1#!#tbl_pk#!#UNIQUE
+tbl_pk_c_key#!#h9983ca_sch1#!#tbl_pk#!#UNIQUE
 tbl_pk_d_check#!#dbo#!#tbl_pk#!#CHECK
-tbl_pk_d_check#!#sch1#!#tbl_pk#!#CHECK
+tbl_pk_d_check#!#h9983ca_sch1#!#tbl_pk#!#CHECK
 tbl_pk_pkey#!#dbo#!#tbl_pk#!#PRIMARY KEY
-tbl_pk_pkey#!#sch1#!#tbl_pk#!#PRIMARY KEY
+tbl_pk_pkey#!#h9983ca_sch1#!#tbl_pk#!#PRIMARY KEY
 ~~END~~
 
 ~~START~~
 varchar#!#varchar#!#varchar#!#nvarchar
 tbl_fk_a_fkey#!#dbo#!#tbl_fk#!#FOREIGN_KEY_CONSTRAINT
-tbl_fk_a_fkey#!#sch1#!#tbl_fk#!#FOREIGN_KEY_CONSTRAINT
+tbl_fk_a_fkey#!#h9983ca_sch1#!#tbl_fk#!#FOREIGN_KEY_CONSTRAINT
 tbl_fk_pkey#!#dbo#!#tbl_fk#!#PRIMARY_KEY_CONSTRAINT
-tbl_fk_pkey#!#sch1#!#tbl_fk#!#PRIMARY_KEY_CONSTRAINT
+tbl_fk_pkey#!#h9983ca_sch1#!#tbl_fk#!#PRIMARY_KEY_CONSTRAINT
 tbl_pk_c_key#!#dbo#!#tbl_pk#!#UNIQUE_CONSTRAINT
-tbl_pk_c_key#!#sch1#!#tbl_pk#!#UNIQUE_CONSTRAINT
+tbl_pk_c_key#!#h9983ca_sch1#!#tbl_pk#!#UNIQUE_CONSTRAINT
 tbl_pk_d_check#!#dbo#!#tbl_pk#!#CHECK_CONSTRAINT
-tbl_pk_d_check#!#sch1#!#tbl_pk#!#CHECK_CONSTRAINT
+tbl_pk_d_check#!#h9983ca_sch1#!#tbl_pk#!#CHECK_CONSTRAINT
 tbl_pk_pkey#!#dbo#!#tbl_pk#!#PRIMARY_KEY_CONSTRAINT
-tbl_pk_pkey#!#sch1#!#tbl_pk#!#PRIMARY_KEY_CONSTRAINT
+tbl_pk_pkey#!#h9983ca_sch1#!#tbl_pk#!#PRIMARY_KEY_CONSTRAINT
 ~~END~~
 
 
@@ -128,7 +128,7 @@ go
 
 -- tsql user=user_tbl_const password=123456789
 -- should return 0 since user_tbl_const doesn't have any privileges
-use db1;
+use h9983ca_db1;
 go
 
 select count(*) from information_schema.table_constraints where table_name='db1_tbl_pk';
@@ -143,7 +143,7 @@ use master;
 go
 
 -- tsql
-use db1;
+use h9983ca_db1;
 go
 
 grant select on db1_tbl_pk to user_tbl_const;
@@ -154,7 +154,7 @@ go
 
 -- tsql user=user_tbl_const password=123456789
 -- should return 3 since user_tbl_const has select privilege
-use db1;
+use h9983ca_db1;
 go
 
 select count(*) from information_schema.table_constraints where table_name='db1_tbl_pk';
@@ -169,7 +169,7 @@ use master;
 go
 
 -- tsql
-use db1;
+use h9983ca_db1;
 go
 
 revoke select on db1_tbl_pk to user_tbl_const;
@@ -183,7 +183,7 @@ go
 
 -- tsql user=user_tbl_const password=123456789
 -- should return 3 since user_tbl_const has insert privilege
-use db1;
+use h9983ca_db1;
 go
 
 select count(*) from information_schema.table_constraints where table_name='db1_tbl_pk';
@@ -207,9 +207,9 @@ nvarchar#!#nvarchar#!#varchar#!#nvarchar#!#nvarchar#!#varchar#!#varchar#!#varcha
 master#!#dbo#!#tbl_pk_c_key#!#master#!#dbo#!#tbl_pk#!#UNIQUE#!#NO#!#NO
 master#!#dbo#!#tbl_pk_d_check#!#master#!#dbo#!#tbl_pk#!#CHECK#!#NO#!#NO
 master#!#dbo#!#tbl_pk_pkey#!#master#!#dbo#!#tbl_pk#!#PRIMARY KEY#!#NO#!#NO
-master#!#sch1#!#tbl_pk_c_key#!#master#!#sch1#!#tbl_pk#!#UNIQUE#!#NO#!#NO
-master#!#sch1#!#tbl_pk_d_check#!#master#!#sch1#!#tbl_pk#!#CHECK#!#NO#!#NO
-master#!#sch1#!#tbl_pk_pkey#!#master#!#sch1#!#tbl_pk#!#PRIMARY KEY#!#NO#!#NO
+master#!#h9983ca_sch1#!#tbl_pk_c_key#!#master#!#h9983ca_sch1#!#tbl_pk#!#UNIQUE#!#NO#!#NO
+master#!#h9983ca_sch1#!#tbl_pk_d_check#!#master#!#h9983ca_sch1#!#tbl_pk#!#CHECK#!#NO#!#NO
+master#!#h9983ca_sch1#!#tbl_pk_pkey#!#master#!#h9983ca_sch1#!#tbl_pk#!#PRIMARY KEY#!#NO#!#NO
 ~~END~~
 
 ~~START~~
@@ -217,9 +217,9 @@ nvarchar#!#nvarchar#!#varchar#!#nvarchar#!#nvarchar#!#varchar#!#varchar#!#varcha
 master#!#dbo#!#tbl_pk_c_key#!#master#!#dbo#!#tbl_pk#!#UNIQUE#!#NO#!#NO
 master#!#dbo#!#tbl_pk_d_check#!#master#!#dbo#!#tbl_pk#!#CHECK#!#NO#!#NO
 master#!#dbo#!#tbl_pk_pkey#!#master#!#dbo#!#tbl_pk#!#PRIMARY KEY#!#NO#!#NO
-master#!#sch1#!#tbl_pk_c_key#!#master#!#sch1#!#tbl_pk#!#UNIQUE#!#NO#!#NO
-master#!#sch1#!#tbl_pk_d_check#!#master#!#sch1#!#tbl_pk#!#CHECK#!#NO#!#NO
-master#!#sch1#!#tbl_pk_pkey#!#master#!#sch1#!#tbl_pk#!#PRIMARY KEY#!#NO#!#NO
+master#!#h9983ca_sch1#!#tbl_pk_c_key#!#master#!#h9983ca_sch1#!#tbl_pk#!#UNIQUE#!#NO#!#NO
+master#!#h9983ca_sch1#!#tbl_pk_d_check#!#master#!#h9983ca_sch1#!#tbl_pk#!#CHECK#!#NO#!#NO
+master#!#h9983ca_sch1#!#tbl_pk_pkey#!#master#!#h9983ca_sch1#!#tbl_pk#!#PRIMARY KEY#!#NO#!#NO
 ~~END~~
 
 
@@ -243,14 +243,14 @@ GO
 nvarchar#!#nvarchar#!#varchar#!#nvarchar#!#nvarchar#!#varchar#!#varchar#!#varchar#!#varchar
 master#!#dbo#!#chk_1234#!#master#!#dbo#!#tbl_fk#!#CHECK#!#NO#!#NO
 master#!#dbo#!#tbl_fk_a_fkey#!#master#!#dbo#!#tbl_fk#!#FOREIGN KEY#!#NO#!#NO
-master#!#sch1#!#tbl_fk_a_fkey#!#master#!#sch1#!#tbl_fk#!#FOREIGN KEY#!#NO#!#NO
+master#!#h9983ca_sch1#!#tbl_fk_a_fkey#!#master#!#h9983ca_sch1#!#tbl_fk#!#FOREIGN KEY#!#NO#!#NO
 master#!#dbo#!#tbl_fk_pkey#!#master#!#dbo#!#tbl_fk#!#PRIMARY KEY#!#NO#!#NO
-master#!#sch1#!#tbl_fk_pkey#!#master#!#sch1#!#tbl_fk#!#PRIMARY KEY#!#NO#!#NO
+master#!#h9983ca_sch1#!#tbl_fk_pkey#!#master#!#h9983ca_sch1#!#tbl_fk#!#PRIMARY KEY#!#NO#!#NO
 master#!#dbo#!#tbl_pk_c_key#!#master#!#dbo#!#tbl_pk#!#UNIQUE#!#NO#!#NO
-master#!#sch1#!#tbl_pk_c_key#!#master#!#sch1#!#tbl_pk#!#UNIQUE#!#NO#!#NO
+master#!#h9983ca_sch1#!#tbl_pk_c_key#!#master#!#h9983ca_sch1#!#tbl_pk#!#UNIQUE#!#NO#!#NO
 master#!#dbo#!#tbl_pk_d_check#!#master#!#dbo#!#tbl_pk#!#CHECK#!#NO#!#NO
-master#!#sch1#!#tbl_pk_d_check#!#master#!#sch1#!#tbl_pk#!#CHECK#!#NO#!#NO
+master#!#h9983ca_sch1#!#tbl_pk_d_check#!#master#!#h9983ca_sch1#!#tbl_pk#!#CHECK#!#NO#!#NO
 master#!#dbo#!#tbl_pk_pkey#!#master#!#dbo#!#tbl_pk#!#PRIMARY KEY#!#NO#!#NO
-master#!#sch1#!#tbl_pk_pkey#!#master#!#sch1#!#tbl_pk#!#PRIMARY KEY#!#NO#!#NO
+master#!#h9983ca_sch1#!#tbl_pk_pkey#!#master#!#h9983ca_sch1#!#tbl_pk#!#PRIMARY KEY#!#NO#!#NO
 ~~END~~
 

@@ -66,7 +66,7 @@ IF @@TRANCOUNT > 0 COMMIT
 GO
 
 SELECT @@TRANCOUNT
-SELECT 1, 2 FROM (SELECT * FROM implicit_tran_table) as dummy_table
+SELECT 1, 2 FROM (SELECT * FROM implicit_tran_table) as hb81107_dummy_table
 SELECT @@TRANCOUNT
 IF @@TRANCOUNT > 0 COMMIT
 GO
@@ -112,9 +112,9 @@ GO
 -- SELECT ... INTO should start implicit transaction
 -- Note: We internally convert this to CREATE TABLE AS
 SELECT @@TRANCOUNT
-SELECT * INTO dummy_table FROM implicit_tran_table2
+SELECT * INTO hb81107_dummy_table FROM implicit_tran_table2
 SELECT @@TRANCOUNT
-DROP TABLE dummy_table
+DROP TABLE hb81107_dummy_table
 IF @@TRANCOUNT > 0 COMMIT
 GO
 

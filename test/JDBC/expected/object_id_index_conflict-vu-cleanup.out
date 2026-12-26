@@ -6,7 +6,7 @@ DROP INDEX IF EXISTS dbo.object_id_conflict_parent_t.object_id_idx_parent_id;
 GO
 
 -- Constraint cleanup
-ALTER TABLE object_id_conflict_t DROP CONSTRAINT IF EXISTS pk_id;
+ALTER TABLE object_id_conflict_t DROP CONSTRAINT IF EXISTS h12c032_pk_id;
 GO
 
 ALTER TABLE object_id_conflict_t DROP CONSTRAINT IF EXISTS fk_constraint;

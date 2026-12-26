@@ -7,9 +7,9 @@ go
 create role db_datawriter; -- Error, this role already exists
 go
 
-create table t1(a int);
+create table h6f9b20_t1(a int);
 go
-create proc p1 as select 1;
+create proc h6f9b20_p1 as select 1;
 go
 
 -- grants not allowed on these special roles
@@ -25,28 +25,28 @@ go
 revoke execute on schema::dbo from db_datawriter; -- Error, no grant on special roles
 go
 
-grant select on object::t1 to db_datareader; -- Error, no grant on special roles
+grant select on object::h6f9b20_t1 to db_datareader; -- Error, no grant on special roles
 go
 
-grant insert on object::t1 to db_datawriter; -- Error, no grant on special roles
+grant insert on object::h6f9b20_t1 to db_datawriter; -- Error, no grant on special roles
 go
 
-grant execute on object::p1 to db_datareader; -- Error, no grant on special roles
+grant execute on object::h6f9b20_p1 to db_datareader; -- Error, no grant on special roles
 go
 
-revoke select on object::t1 to db_datareader; -- Error, no grant on special roles
+revoke select on object::h6f9b20_t1 to db_datareader; -- Error, no grant on special roles
 go
 
-revoke insert on object::t1 to db_datawriter; -- Error, no grant on special roles
+revoke insert on object::h6f9b20_t1 to db_datawriter; -- Error, no grant on special roles
 go
 
-revoke execute on object::p1 to db_datareader; -- Error, no grant on special roles
+revoke execute on object::h6f9b20_p1 to db_datareader; -- Error, no grant on special roles
 go
 
-grant all on object::t1 to db_datareader; -- Error, no grant on special roles
+grant all on object::h6f9b20_t1 to db_datareader; -- Error, no grant on special roles
 go
 
-revoke all on object::t1 to db_datareader; -- Error, no grant on special roles
+revoke all on object::h6f9b20_t1 to db_datareader; -- Error, no grant on special roles
 go
 
 drop role db_datareader; -- Error, should not be dropped
@@ -55,9 +55,9 @@ go
 drop role db_datawriter; -- Error, should not be dropped
 go
 
-drop table t1;
+drop table h6f9b20_t1;
 go
-drop proc p1;
+drop proc h6f9b20_p1;
 go
 
 -- create login, user and add members

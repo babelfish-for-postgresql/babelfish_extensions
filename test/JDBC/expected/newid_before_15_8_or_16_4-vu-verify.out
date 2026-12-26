@@ -1,6 +1,6 @@
 -- tsql
 -- should still show 5
-EXEC babel_4923_newid_proc
+EXEC he50bb6_babel_4923_newid_proc
 GO
 ~~ROW COUNT: 1~~
 
@@ -19,20 +19,20 @@ int
 
 
 -- should fail because primary key already exists before upgrade
-ALTER TABLE babel_4923_newid_tab2 ADD uuid UNIQUEIDENTIFIER NOT NULL DEFAULT NEWID() PRIMARY KEY;
+ALTER TABLE he50bb6_babel_4923_newid_tab2 ADD uuid UNIQUEIDENTIFIER NOT NULL DEFAULT NEWID() PRIMARY KEY;
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: column "uuid" of relation "babel_4923_newid_tab2" already exists)~~
+~~ERROR (Message: column "uuid" of relation "he50bb6_babel_4923_newid_tab2" already exists)~~
 
 
-ALTER TABLE babel_4923_newid_tab2 DROP COLUMN uuid
+ALTER TABLE he50bb6_babel_4923_newid_tab2 DROP COLUMN uuid
 GO
 
-ALTER TABLE babel_4923_newid_tab2 ADD uuid UNIQUEIDENTIFIER NOT NULL DEFAULT NEWID() PRIMARY KEY;
+ALTER TABLE he50bb6_babel_4923_newid_tab2 ADD uuid UNIQUEIDENTIFIER NOT NULL DEFAULT NEWID() PRIMARY KEY;
 GO
 
-SELECT COUNT(DISTINCT uuid) FROM babel_4923_newid_tab2
+SELECT COUNT(DISTINCT uuid) FROM he50bb6_babel_4923_newid_tab2
 GO
 ~~START~~
 int
@@ -40,13 +40,13 @@ int
 ~~END~~
 
 
-ALTER TABLE babel_4923_newid_tab2 DROP COLUMN uuid
+ALTER TABLE he50bb6_babel_4923_newid_tab2 DROP COLUMN uuid
 GO
 
-ALTER TABLE babel_4923_newid_tab2 ADD uuid UNIQUEIDENTIFIER NOT NULL DEFAULT NEWSEQUENTIALID() PRIMARY KEY;
+ALTER TABLE he50bb6_babel_4923_newid_tab2 ADD uuid UNIQUEIDENTIFIER NOT NULL DEFAULT NEWSEQUENTIALID() PRIMARY KEY;
 GO
 
-SELECT COUNT(DISTINCT uuid) FROM babel_4923_newid_tab2
+SELECT COUNT(DISTINCT uuid) FROM he50bb6_babel_4923_newid_tab2
 GO
 ~~START~~
 int
@@ -55,10 +55,10 @@ int
 
 
 -- psql
-ANALYZE master_dbo.babel_4923_newid_tab3
+ANALYZE master_dbo.he50bb6_babel_4923_newid_tab3
 GO
 
-ANALYZE master_dbo.babel_4923_newid_tab4
+ANALYZE master_dbo.he50bb6_babel_4923_newid_tab4
 GO
 
 -- tsql
@@ -74,12 +74,12 @@ off
 
 SET BABELFISH_SHOWPLAN_ALL ON
 -- should still show seqscan after upgrade otherwise something changed
-SELECT * FROM babel_4923_newid_tab3 WHERE uuid=NEWID()
+SELECT * FROM he50bb6_babel_4923_newid_tab3 WHERE uuid=NEWID()
 GO
 ~~START~~
 text
-Query Text: SELECT * FROM babel_4923_newid_tab3 WHERE uuid=NEWID()
-Seq Scan on babel_4923_newid_tab3
+Query Text: SELECT * FROM he50bb6_babel_4923_newid_tab3 WHERE uuid=NEWID()
+Seq Scan on he50bb6_babel_4923_newid_tab3
   Filter: (uuid = newid())
 ~~END~~
 
@@ -89,12 +89,12 @@ Babelfish T-SQL Batch Parsing Time: 18.815 ms
 ~~END~~
 
 
-SELECT * FROM babel_4923_newid_tab4 WHERE uuid=NEWID()
+SELECT * FROM he50bb6_babel_4923_newid_tab4 WHERE uuid=NEWID()
 GO
 ~~START~~
 text
-Query Text: SELECT * FROM babel_4923_newid_tab4 WHERE uuid=NEWID()
-Seq Scan on babel_4923_newid_tab4
+Query Text: SELECT * FROM he50bb6_babel_4923_newid_tab4 WHERE uuid=NEWID()
+Seq Scan on he50bb6_babel_4923_newid_tab4
   Filter: (uuid = newid())
 ~~END~~
 

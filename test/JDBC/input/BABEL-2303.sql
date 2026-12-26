@@ -19,7 +19,7 @@ SELECT
 ,@money * @int AS should_be_10
 GO
 
-CREATE TABLE t1
+CREATE TABLE h1b9494_t1
 (
  id int PRIMARY KEY IDENTITY
 ,c_tinyint tinyint
@@ -36,9 +36,9 @@ CREATE TABLE t1
 ,c_money_m_smallint AS c_money * c_smallint
 )
 GO
-INSERT INTO t1(c_tinyint, c_smallint, c_smallmoney, c_money) VALUES(5,5,2,2)
+INSERT INTO h1b9494_t1(c_tinyint, c_smallint, c_smallmoney, c_money) VALUES(5,5,2,2)
 GO
-SELECT c_tinyint_m_smallmoney, c_tinyint_m_money, c_smallint_m_smallmoney, c_smallint_m_money, c_smallmoney_m_tinyint, c_money_m_tinyint, c_smallmoney_m_smallint, c_money_m_smallint FROM t1
+SELECT c_tinyint_m_smallmoney, c_tinyint_m_money, c_smallint_m_smallmoney, c_smallint_m_money, c_smallmoney_m_tinyint, c_money_m_tinyint, c_smallmoney_m_smallint, c_money_m_smallint FROM h1b9494_t1
 GO
 
 -- Test division between int types and money types
@@ -63,5 +63,5 @@ SELECT
 GO
 
 -- clean up
-DROP TABLe t1;
+DROP TABLe h1b9494_t1;
 GO

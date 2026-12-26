@@ -1,9 +1,9 @@
 -- tsql
-CREATE TABLE test_numeric (
+CREATE TABLE h6b5104_test_numeric (
     num1 int, 
     num2 numeric
 );
-INSERT INTO test_numeric(num1, num2) 
+INSERT INTO h6b5104_test_numeric(num1, num2) 
 VALUES
     (10, NULL),
     (20, 2000),
@@ -15,7 +15,7 @@ GO
 
 
 -- psql     currentSchema=master_dbo,public
-SELECT * FROM test_numeric;
+SELECT * FROM h6b5104_test_numeric;
 GO
 ~~START~~
 int4#!#numeric
@@ -28,7 +28,7 @@ int4#!#numeric
 
 
 SELECT ISNULL(SUM(num1 - ISNULL(num2, 0)), 0)
-FROM test_numeric
+FROM h6b5104_test_numeric
 GO
 ~~ERROR (Code: 0)~~
 
@@ -41,7 +41,7 @@ GO
 -- tsql
 -- Prove that a user may replace null values with a specified value using ISNULL
 SELECT ISNULL(SUM(num1 - ISNULL(num2, 0)), 0)
-FROM test_numeric
+FROM h6b5104_test_numeric
 GO
 ~~START~~
 numeric
@@ -49,7 +49,7 @@ numeric
 ~~END~~
 
 
-DROP TABLE test_numeric
+DROP TABLE h6b5104_test_numeric
 GO
 
 -- Test cases with timestamps and sub-queries inside ISNULL

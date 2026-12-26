@@ -16,7 +16,7 @@ CREATE PROCEDURE pg_proc1()
 AS
 $$
 BEGIN
-    INSERT INTO my_table VALUES(1);    
+    INSERT INTO hea1a1e_my_table VALUES(1);    
     ROLLBACK;
 END
 $$ LANGUAGE PLPGSQL;
@@ -26,13 +26,13 @@ CREATE PROCEDURE pg_proc2()
 AS
 $$
 BEGIN
-    INSERT INTO my_table VALUES(2);    
+    INSERT INTO hea1a1e_my_table VALUES(2);    
 END
 $$ LANGUAGE PLPGSQL;
 GO
 
 -- tsql 
-CREATE TABLE my_table(a int)
+CREATE TABLE hea1a1e_my_table(a int)
 GO
 
 EXEC tsql_proc1
@@ -51,8 +51,8 @@ EXEC [public].pg_proc2
 ROLLBACK
 GO
 
-SELECT * FROM my_table
-DROP TABLE my_table
+SELECT * FROM hea1a1e_my_table
+DROP TABLE hea1a1e_my_table
 GO
 ~~START~~
 int

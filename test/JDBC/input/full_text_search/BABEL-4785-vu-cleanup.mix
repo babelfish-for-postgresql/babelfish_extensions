@@ -9,10 +9,10 @@ GO
 DROP TABLE IF EXISTS [fts.test].[table.test];
 GO
 
-DROP FULLTEXT INDEX ON [fts.test].test_table;
+DROP FULLTEXT INDEX ON [fts.test].h8f3091_test_table;
 GO
 
-DROP TABLE IF EXISTS [fts.test].test_table;
+DROP TABLE IF EXISTS [fts.test].h8f3091_test_table;
 GO
 
 DROP FULLTEXT INDEX ON [fts.test]."fts object with dots and spaces in quotes";
@@ -39,10 +39,10 @@ GO
 DROP TABLE IF EXISTS "fts .schema with dots .and spaces"."fts object with dots and spaces in quotes";
 GO
 
-DROP FULLTEXT INDEX ON "fts .schema with dots .and spaces".test_table;
+DROP FULLTEXT INDEX ON "fts .schema with dots .and spaces".h8f3091_test_table;
 GO
 
-DROP TABLE IF EXISTS "fts .schema with dots .and spaces".test_table;
+DROP TABLE IF EXISTS "fts .schema with dots .and spaces".h8f3091_test_table;
 GO
 
 DROP FULLTEXT INDEX ON fts_schema_test."fts object with dots and spaces in quotes";

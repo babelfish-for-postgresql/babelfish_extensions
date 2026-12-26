@@ -1,47 +1,47 @@
 USE master;
 GO
 
-CREATE SCHEMA test
+CREATE SCHEMA h6bee26_test
 GO
 
-CREATE TABLE t (a int)
+CREATE TABLE h6bee26_t (a int)
 GO
 
-CREATE PROCEDURE foo AS SELECT 1
+CREATE PROCEDURE h6bee26_foo AS SELECT 1
 GO
 
-CREATE PROCEDURE test.bar AS SELECT 2
+CREATE PROCEDURE h6bee26_test.h6bee26_bar AS SELECT 2
 GO
 
-SELECT * FROM t
-GO
-~~START~~
-int
-~~END~~
-
-
-SELECT * FROM ..t
+SELECT * FROM h6bee26_t
 GO
 ~~START~~
 int
 ~~END~~
 
 
-SELECT * FROM master..t
+SELECT * FROM ..h6bee26_t
 GO
 ~~START~~
 int
 ~~END~~
 
 
-SELECT * FROM .fake_schema.t
+SELECT * FROM master..h6bee26_t
+GO
+~~START~~
+int
+~~END~~
+
+
+SELECT * FROM .fake_schema.h6bee26_t
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: relation "fake_schema.t" does not exist)~~
+~~ERROR (Message: relation "fake_schema.h6bee26_t" does not exist)~~
 
 
-EXEC test.bar
+EXEC h6bee26_test.h6bee26_bar
 GO
 ~~START~~
 int
@@ -49,7 +49,7 @@ int
 ~~END~~
 
 
-EXEC .test.bar
+EXEC .h6bee26_test.h6bee26_bar
 GO
 ~~START~~
 int
@@ -57,21 +57,21 @@ int
 ~~END~~
 
 
-EXEC master..bar
+EXEC master..h6bee26_bar
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: procedure dbo.bar() does not exist)~~
+~~ERROR (Message: procedure dbo.h6bee26_bar() does not exist)~~
 
 
-EXEC ..bar
+EXEC ..h6bee26_bar
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: procedure bar() does not exist)~~
+~~ERROR (Message: procedure h6bee26_bar() does not exist)~~
 
 
-EXEC foo
+EXEC h6bee26_foo
 GO
 ~~START~~
 int
@@ -79,7 +79,7 @@ int
 ~~END~~
 
 
-EXEC ..foo
+EXEC ..h6bee26_foo
 GO
 ~~START~~
 int
@@ -87,7 +87,7 @@ int
 ~~END~~
 
 
-EXEC master..foo
+EXEC master..h6bee26_foo
 GO
 ~~START~~
 int
@@ -95,22 +95,22 @@ int
 ~~END~~
 
 
-EXEC .schema.foo
+EXEC .schema.h6bee26_foo
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: syntax error near 'schema' at line 1 and character position 6)~~
 
 
-DROP TABLE t
+DROP TABLE h6bee26_t
 GO
 
-DROP PROCEDURE foo
+DROP PROCEDURE h6bee26_foo
 GO
 
-DROP PROCEDURE test.bar
+DROP PROCEDURE h6bee26_test.h6bee26_bar
 GO
 
-DROP SCHEMA test
+DROP SCHEMA h6bee26_test
 GO
 

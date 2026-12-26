@@ -14,17 +14,17 @@ go
 DROP DATABASE [babelfish-1234];
 go
 
-CREATE DATABASE babel_recursive_cte;
+CREATE DATABASE hfe6908_babel_recursive_cte;
 go
 
-DROP DATABASE babel_recursive_cte;
+DROP DATABASE hfe6908_babel_recursive_cte;
 go
 
 -- Tests for db level collation
-CREATE DATABASE babel_recursive_cte COLLATE BBF_Unicode_CP1_CI_AI;
+CREATE DATABASE hfe6908_babel_recursive_cte COLLATE BBF_Unicode_CP1_CI_AI;
 go
 
-DROP DATABASE babel_recursive_cte;
+DROP DATABASE hfe6908_babel_recursive_cte;
 go
 
 CREATE SCHEMA [babelfish-1234];
@@ -33,10 +33,10 @@ go
 DROP SCHEMA [babelfish-1234];
 go
 
-CREATE SCHEMA babel_recursive_cte;
+CREATE SCHEMA hfe6908_babel_recursive_cte;
 go
 
-DROP SCHEMA babel_recursive_cte;
+DROP SCHEMA hfe6908_babel_recursive_cte;
 go
 
 -- Test for BABEL-2589

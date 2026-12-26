@@ -40,7 +40,7 @@ BEGIN
 END
 GO
 
-create procedure babel_2257_vu_prepare_error_mapping.ErrorHandling1 as
+create procedure babel_2257_vu_prepare_error_mapping.h516fe0_ErrorHandling1 as
 begin
 INSERT INTO babel_2257_vu_prepare_t2 values (1)
 if @@error > 0 select cast('STATEMENT TERMINATING ERROR' as text);

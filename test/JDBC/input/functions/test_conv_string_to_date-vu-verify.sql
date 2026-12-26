@@ -1409,74 +1409,74 @@ SELECT CONVERT(DATE, @TM_ICLO)
 GO
 
 -- Dependent objects
-SELECT * FROM babel_4896_test_conv_string_to_date_v1
+SELECT * FROM hed7741_babel_4896_test_conv_string_to_date_v1
 GO
-EXEC babel_4896_test_conv_string_to_date_p1
+EXEC hed7741_babel_4896_test_conv_string_to_date_p1
 GO
-SELECT babel_4896_test_conv_string_to_date_f1()
-GO
-
-SELECT * FROM babel_4896_test_conv_string_to_date_v2
-GO
-EXEC babel_4896_test_conv_string_to_date_p2
-GO
-SELECT babel_4896_test_conv_string_to_date_f2()
+SELECT hed7741_babel_4896_test_conv_string_to_date_f1()
 GO
 
-SELECT * FROM babel_4896_test_conv_string_to_date_v3
+SELECT * FROM hed7741_babel_4896_test_conv_string_to_date_v2
 GO
-EXEC babel_4896_test_conv_string_to_date_p3
+EXEC hed7741_babel_4896_test_conv_string_to_date_p2
 GO
-SELECT babel_4896_test_conv_string_to_date_f3()
-GO
-
-SELECT * FROM babel_4896_test_conv_string_to_date_v4
-GO
-EXEC babel_4896_test_conv_string_to_date_p4
-GO
-SELECT babel_4896_test_conv_string_to_date_f4()
+SELECT hed7741_babel_4896_test_conv_string_to_date_f2()
 GO
 
-SELECT * FROM babel_4896_test_conv_string_to_date_v5
+SELECT * FROM hed7741_babel_4896_test_conv_string_to_date_v3
 GO
-EXEC babel_4896_test_conv_string_to_date_p5
+EXEC hed7741_babel_4896_test_conv_string_to_date_p3
 GO
-SELECT babel_4896_test_conv_string_to_date_f5()
-GO
-
-SELECT * FROM babel_4896_test_conv_string_to_date_v6
-GO
-EXEC babel_4896_test_conv_string_to_date_p6
-GO
-SELECT babel_4896_test_conv_string_to_date_f6()
+SELECT hed7741_babel_4896_test_conv_string_to_date_f3()
 GO
 
-SELECT * FROM babel_4896_test_conv_string_to_date_v7
+SELECT * FROM hed7741_babel_4896_test_conv_string_to_date_v4
 GO
-EXEC babel_4896_test_conv_string_to_date_p7
+EXEC hed7741_babel_4896_test_conv_string_to_date_p4
 GO
-SELECT babel_4896_test_conv_string_to_date_f7()
-GO
-
-SELECT * FROM babel_4896_test_conv_string_to_date_v8
-GO
-EXEC babel_4896_test_conv_string_to_date_p8
-GO
-SELECT babel_4896_test_conv_string_to_date_f8()
+SELECT hed7741_babel_4896_test_conv_string_to_date_f4()
 GO
 
-SELECT * FROM babel_4896_test_conv_string_to_date_v9
+SELECT * FROM hed7741_babel_4896_test_conv_string_to_date_v5
 GO
-EXEC babel_4896_test_conv_string_to_date_p9
+EXEC hed7741_babel_4896_test_conv_string_to_date_p5
 GO
-SELECT babel_4896_test_conv_string_to_date_f9()
-GO
-
-SELECT * FROM babel_4896_test_conv_string_to_date_v10
+SELECT hed7741_babel_4896_test_conv_string_to_date_f5()
 GO
 
-SELECT * FROM babel_4896_test_conv_string_to_date_v11
+SELECT * FROM hed7741_babel_4896_test_conv_string_to_date_v6
+GO
+EXEC hed7741_babel_4896_test_conv_string_to_date_p6
+GO
+SELECT hed7741_babel_4896_test_conv_string_to_date_f6()
 GO
 
-SELECT * FROM babel_4896_test_conv_string_to_date_v12
+SELECT * FROM hed7741_babel_4896_test_conv_string_to_date_v7
+GO
+EXEC hed7741_babel_4896_test_conv_string_to_date_p7
+GO
+SELECT hed7741_babel_4896_test_conv_string_to_date_f7()
+GO
+
+SELECT * FROM hed7741_babel_4896_test_conv_string_to_date_v8
+GO
+EXEC hed7741_babel_4896_test_conv_string_to_date_p8
+GO
+SELECT hed7741_babel_4896_test_conv_string_to_date_f8()
+GO
+
+SELECT * FROM hed7741_babel_4896_test_conv_string_to_date_v9
+GO
+EXEC hed7741_babel_4896_test_conv_string_to_date_p9
+GO
+SELECT hed7741_babel_4896_test_conv_string_to_date_f9()
+GO
+
+SELECT * FROM hed7741_babel_4896_test_conv_string_to_date_v10
+GO
+
+SELECT * FROM hed7741_babel_4896_test_conv_string_to_date_v11
+GO
+
+SELECT * FROM hed7741_babel_4896_test_conv_string_to_date_v12
 GO

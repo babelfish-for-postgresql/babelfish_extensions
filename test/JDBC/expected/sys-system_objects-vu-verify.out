@@ -14,7 +14,7 @@ key_constraints#!#V #!#VIEW
 ~~END~~
 
 
-EXEC sys_system_objects_vu_prepare_p1
+EXEC h2f9e0e_sys_system_objects_vu_prepare_p1
 GO
 ~~START~~
 varchar#!#char#!#nvarchar
@@ -27,8 +27,8 @@ key_constraints#!#V #!#VIEW
 ~~END~~
 
 
-SELECT * FROM sys_system_objects_vu_prepare_f1()
-SELECT * FROM sys_system_objects_vu_prepare_f2()
+SELECT * FROM h2f9e0e_sys_system_objects_vu_prepare_f1()
+SELECT * FROM h2f9e0e_sys_system_objects_vu_prepare_f2()
 GO
 ~~START~~
 int
@@ -41,7 +41,7 @@ int
 ~~END~~
 
 
-SELECT * FROM sys_system_objects_vu_prepare_v1
+SELECT * FROM h2f9e0e_sys_system_objects_vu_prepare_v1
 GO
 ~~START~~
 varchar#!#char#!#nvarchar

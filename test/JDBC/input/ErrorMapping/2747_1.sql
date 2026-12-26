@@ -32,18 +32,18 @@ GO
 -- simple batch end
 GO
 
-create schema error_mapping;
+create schema h85aae7_error_mapping;
 GO
 -- Next portion is to check if error is being raised during parse analysis phase
 GO
 
-create table error_mapping.temp1 (a int)
+create table h85aae7_error_mapping.h85aae7_temp1 (a int)
 GO
 
 GO
-create procedure error_mapping.ErrorHandling1 as
+create procedure h85aae7_error_mapping.h85aae7_ErrorHandling1 as
 begin
-insert into error_mapping.temp1 values(1)
+insert into h85aae7_error_mapping.h85aae7_temp1 values(1)
 RAISERROR('%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d'
 ,1,
 1,
@@ -54,11 +54,11 @@ GO
 
 GO
 
-create table error_mapping.temp2 (a int)
+create table h85aae7_error_mapping.h85aae7_temp2 (a int)
 GO
 
 GO
-insert into error_mapping.temp2 values(1)
+insert into h85aae7_error_mapping.h85aae7_temp2 values(1)
 RAISERROR('%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d'
 ,1,
 1,
@@ -71,24 +71,24 @@ GO
 -- Here we are assuming that error_mapping.ErrorHandling1 is created with no error
 GO
 
-create table error_mapping.temp3 (a int)
+create table h85aae7_error_mapping.h85aae7_temp3 (a int)
 GO
 
 GO
-insert into error_mapping.temp3 values(1)
-exec error_mapping.ErrorHandling1;
+insert into h85aae7_error_mapping.h85aae7_temp3 values(1)
+exec h85aae7_error_mapping.h85aae7_ErrorHandling1;
 GO
 
 GO
 
-if ((select count(*) from error_mapping.temp1) = 0 and (select count(*) from error_mapping.temp2) = 0 and (select count(*) from error_mapping.temp3) > 0) select cast('parse analysis phase error' as text)
+if ((select count(*) from h85aae7_error_mapping.h85aae7_temp1) = 0 and (select count(*) from h85aae7_error_mapping.h85aae7_temp2) = 0 and (select count(*) from h85aae7_error_mapping.h85aae7_temp3) > 0) select cast('parse analysis phase error' as text)
 GO
 
-drop procedure error_mapping.ErrorHandling1;
+drop procedure h85aae7_error_mapping.h85aae7_ErrorHandling1;
 GO
-drop table error_mapping.temp1;
-drop table error_mapping.temp2;
-drop table error_mapping.temp3;
+drop table h85aae7_error_mapping.h85aae7_temp1;
+drop table h85aae7_error_mapping.h85aae7_temp2;
+drop table h85aae7_error_mapping.h85aae7_temp3;
 GO
 
 -- Parse analysis phase end
@@ -99,7 +99,7 @@ GO
 -- Executing test error_mapping.ErrorHandling1
 GO
 
-create procedure error_mapping.ErrorHandling1 as
+create procedure h85aae7_error_mapping.h85aae7_ErrorHandling1 as
 begin
 RAISERROR('%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d'
 ,1,
@@ -114,7 +114,7 @@ GO
 
 if @@error > 0 select cast('Compile time error' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure error_mapping.ErrorHandling1;
+drop procedure h85aae7_error_mapping.h85aae7_ErrorHandling1;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
@@ -125,7 +125,7 @@ GO
 begin transaction
 GO
 -- Executing test error_mapping.ErrorHandling1
-create procedure error_mapping.ErrorHandling1 as
+create procedure h85aae7_error_mapping.h85aae7_ErrorHandling1 as
 begin
 RAISERROR('%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d'
 ,1,
@@ -139,7 +139,7 @@ GO
 
 declare @err int = @@error; if (@err > 0 and @@trancount > 0) select cast('BATCH ONLY TERMINATING' as text) else if @err > 0 select cast('BATCH TERMINATING\ txn rolledback' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure error_mapping.ErrorHandling1;
+drop procedure h85aae7_error_mapping.h85aae7_ErrorHandling1;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
@@ -155,7 +155,7 @@ GO
 begin transaction
 GO
 -- Executing test error_mapping.ErrorHandling1
-create procedure error_mapping.ErrorHandling1 as
+create procedure h85aae7_error_mapping.h85aae7_ErrorHandling1 as
 begin
 RAISERROR('%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d'
 ,1,
@@ -169,7 +169,7 @@ GO
 
 declare @err int = @@error; if (@err > 0 and @@trancount > 0) select cast('BATCH ONLY TERMINATING' as text) else if @err > 0 select cast('BATCH TERMINATING\ txn rolledback' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure error_mapping.ErrorHandling1;
+drop procedure h85aae7_error_mapping.h85aae7_ErrorHandling1;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
@@ -296,5 +296,5 @@ if @@trancount > 0 rollback transaction;
 --
 --
 GO
-drop schema error_mapping;
+drop schema h85aae7_error_mapping;
 GO

@@ -10,28 +10,28 @@ GO
 CREATE TYPE typeid_typename_vu_prepare_t2 FROM money;
 GO
 
-CREATE SCHEMA "ab.d";
+CREATE SCHEMA "h88ff10_ab.d";
 GO
 
-CREATE TYPE "ab.d"."my.type" FROM int;
+CREATE TYPE "h88ff10_ab.d"."my.type" FROM int;
 GO
 
-CREATE TYPE "ab.d".type FROM int;
+CREATE TYPE "h88ff10_ab.d".type FROM int;
 GO
 
-CREATE SCHEMA ab;
+CREATE SCHEMA h88ff10_ab;
 GO
 
-CREATE TYPE ab."my.type" FROM int;
+CREATE TYPE h88ff10_ab."my.type" FROM int;
 GO
 
-CREATE TYPE ab.type FROM int;
+CREATE TYPE h88ff10_ab.type FROM int;
 GO
 
 CREATE TYPE "my.type" FROM int;
 GO
 
-CREATE TYPE abCDE from int;
+CREATE TYPE h88ff10_abCDE from int;
 GO
 
 CREATE TYPE " my.,-][type " from int;

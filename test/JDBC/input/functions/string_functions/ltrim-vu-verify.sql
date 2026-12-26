@@ -41,45 +41,45 @@ SELECT '|' + LTRIM(@inputString) COLLATE CHINESE_PRC_CI_AS + '|'
 GO
 
 -- with table column of type varchar with collation chinese_prc_ci_as
-SELECT '|' + LTRIM(a) + '|' FROM babel_4489_ltrim_chinese_prc_ci_as
+SELECT '|' + LTRIM(a) + '|' FROM hfb85fb_babel_4489_ltrim_chinese_prc_ci_as
 GO
 
-SELECT '|' + LTRIM(a) COLLATE CHINESE_PRC_CI_AS + '|' FROM babel_4489_ltrim_chinese_prc_ci_as
+SELECT '|' + LTRIM(a) COLLATE CHINESE_PRC_CI_AS + '|' FROM hfb85fb_babel_4489_ltrim_chinese_prc_ci_as
 GO
 
 -- with table column of type varchar with collation chinese_prc_cs_as
-SELECT '|' + LTRIM(a) + '|' FROM babel_4489_ltrim_chinese_prc_cs_as
+SELECT '|' + LTRIM(a) + '|' FROM hfb85fb_babel_4489_ltrim_chinese_prc_cs_as
 GO
 
-SELECT '|' + LTRIM(a) COLLATE CHINESE_PRC_CS_AS + '|' FROM babel_4489_ltrim_chinese_prc_cs_as
+SELECT '|' + LTRIM(a) COLLATE CHINESE_PRC_CS_AS + '|' FROM hfb85fb_babel_4489_ltrim_chinese_prc_cs_as
 GO
 
 -- with table column of type varchar with collation chinese_prc_ci_ai
-SELECT '|' + LTRIM(a) + '|' FROM babel_4489_ltrim_chinese_prc_ci_ai
+SELECT '|' + LTRIM(a) + '|' FROM hfb85fb_babel_4489_ltrim_chinese_prc_ci_ai
 GO
 
-SELECT '|' + LTRIM(a) COLLATE CHINESE_PRC_CI_AI + '|' FROM babel_4489_ltrim_chinese_prc_ci_ai
+SELECT '|' + LTRIM(a) COLLATE CHINESE_PRC_CI_AI + '|' FROM hfb85fb_babel_4489_ltrim_chinese_prc_ci_ai
 GO
 
 -- with table column of type varchar with collation arabic_prc_ci_as
-SELECT '|' + LTRIM(a) + '|' FROM babel_4489_ltrim_arabic_ci_as
+SELECT '|' + LTRIM(a) + '|' FROM hfb85fb_babel_4489_ltrim_arabic_ci_as
 GO
 
-SELECT '|' + LTRIM(a) COLLATE ARABIC_CI_AS + '|' FROM babel_4489_ltrim_arabic_ci_as
+SELECT '|' + LTRIM(a) COLLATE ARABIC_CI_AS + '|' FROM hfb85fb_babel_4489_ltrim_arabic_ci_as
 GO
 
 -- with table column of type varchar with collation arabic_prc_cs_as
-SELECT '|' + LTRIM(a) + '|' FROM babel_4489_ltrim_arabic_cs_as
+SELECT '|' + LTRIM(a) + '|' FROM hfb85fb_babel_4489_ltrim_arabic_cs_as
 GO
 
-SELECT '|' + LTRIM(a) COLLATE ARABIC_CS_AS + '|' FROM babel_4489_ltrim_arabic_cs_as
+SELECT '|' + LTRIM(a) COLLATE ARABIC_CS_AS + '|' FROM hfb85fb_babel_4489_ltrim_arabic_cs_as
 GO
 
 -- with table column of type varchar with collation arabic_prc_ci_ai
-SELECT '|' + LTRIM(a) + '|' FROM babel_4489_ltrim_arabic_ci_ai
+SELECT '|' + LTRIM(a) + '|' FROM hfb85fb_babel_4489_ltrim_arabic_ci_ai
 GO
 
-SELECT '|' + LTRIM(a) COLLATE ARABIC_CI_AI + '|' FROM babel_4489_ltrim_arabic_ci_ai
+SELECT '|' + LTRIM(a) COLLATE ARABIC_CI_AI + '|' FROM hfb85fb_babel_4489_ltrim_arabic_ci_ai
 GO
 
 -- input type nchar
@@ -92,7 +92,7 @@ SELECT '|' + LTRIM(@inputString) + '|'
 GO
 
 -- with table column of type nchar
-SELECT '|' + LTRIM(a) + '|' FROM babel_4489_ltrim_t1 
+SELECT '|' + LTRIM(a) + '|' FROM hfb85fb_babel_4489_ltrim_t1 
 GO
 
 -- input type nvarchar
@@ -115,45 +115,45 @@ SELECT '|' + LTRIM(@inputString) + '|'
 GO
 
 -- dependent objects
-SELECT * FROM babel_4489_ltrim_dep_view
+SELECT * FROM hfb85fb_babel_4489_ltrim_dep_view
 GO
 
-EXEC babel_4489_ltrim_dep_proc
+EXEC hfb85fb_babel_4489_ltrim_dep_proc
 GO
 
-SELECT * FROM babel_4489_ltrim_dep_func()
+SELECT * FROM hfb85fb_babel_4489_ltrim_dep_func()
 GO
 
-SELECT * FROM babel_4489_ltrim_itvf_func()
+SELECT * FROM hfb85fb_babel_4489_ltrim_itvf_func()
 GO
 
-SELECT * FROM babel_4489_ltrim_dep_view_1
+SELECT * FROM hfb85fb_babel_4489_ltrim_dep_view_1
 GO
 
-SELECT * FROM babel_4489_ltrim_dep_view_2
+SELECT * FROM hfb85fb_babel_4489_ltrim_dep_view_2
 GO
 
-SELECT * FROM babel_4489_ltrim_dep_view_3
+SELECT * FROM hfb85fb_babel_4489_ltrim_dep_view_3
 GO
 
-SELECT * FROM babel_4489_ltrim_dep_view_4
+SELECT * FROM hfb85fb_babel_4489_ltrim_dep_view_4
 GO
 
-SELECT * FROM babel_4489_ltrim_dep_view_5
+SELECT * FROM hfb85fb_babel_4489_ltrim_dep_view_5
 GO
 
-SELECT * FROM babel_4489_ltrim_dep_view_6
+SELECT * FROM hfb85fb_babel_4489_ltrim_dep_view_6
 GO
 
-SELECT * FROM babel_4489_ltrim_dep_view_7
+SELECT * FROM hfb85fb_babel_4489_ltrim_dep_view_7
 GO
 
 -- input type UDT
 -- -- in table babel_4489_ltrim_UDT, col 'a' has basetype image and col 'b' has basetype varchar
-SELECT LTRIM(a) FROM babel_4489_ltrim_UDT
+SELECT LTRIM(a) FROM hfb85fb_babel_4489_ltrim_UDT
 GO
 
-SELECT LTRIM(b) FROM babel_4489_ltrim_UDT
+SELECT LTRIM(b) FROM hfb85fb_babel_4489_ltrim_UDT
 GO
 
 -- Arguments with pg datatypes
@@ -277,15 +277,15 @@ DECLARE @inputString uniqueidentifier = CAST ('6F9619FF-8B86-D011-B42D-00C04FC96
 SELECT LTRIM(@inputString)
 GO
 
-SELECT LTRIM(a) from babel_4489_ltrim_image;
+SELECT LTRIM(a) from hfb85fb_babel_4489_ltrim_image;
 GO
 
 -- input datatype text
-SELECT LTRIM(a) FROM babel_4489_ltrim_text
+SELECT LTRIM(a) FROM hfb85fb_babel_4489_ltrim_text
 GO
 
 -- input datatype ntext
-SELECT LTRIM(b) FROM babel_4489_ltrim_text
+SELECT LTRIM(b) FROM hfb85fb_babel_4489_ltrim_text
 GO
 
 DECLARE @inputString sql_variant = CAST ('6F9619FF-8B86-D011-B42D-00C04FC964FF' AS sql_variant)

@@ -40,21 +40,21 @@ go
 
 
 -- throw error if anything other than extension object is created
-exec sp_execute_postgresql 'create table test(A int)'
+exec sp_execute_postgresql 'create table hc7f3e3_test(A int)'
 go
 
 -- throw error if unprivileged login(does not have superuser as well as sysadmin) tries to create the extension
-create login l1 with password = '12345678'
+create login hc7f3e3_l1 with password = '12345678'
 go
 
--- tsql user=l1 password=12345678
+-- tsql user=hc7f3e3_l1 password=12345678
 exec sp_execute_postgresql 'create extension pg_stat_statements';
 go
 
 -- psql
 -- Need to terminate active session before cleaning up the login
 SELECT pg_terminate_backend(pid) FROM pg_stat_get_activity(NULL)
-WHERE sys.suser_name(usesysid) = 'l1' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
+WHERE sys.suser_name(usesysid) = 'hc7f3e3_l1' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
 GO
 
 
@@ -63,25 +63,25 @@ select pg_sleep(1);
 GO
 
 -- tsql
-drop login l1
+drop login hc7f3e3_l1
 go
 
 
 -- throw error if login does not have superuser privilege(it has only sysadmin)
-create login l2 with password = '12345678'
+create login hc7f3e3_l2 with password = '12345678'
 go
 -- grant role sysadmin
-alter role sysadmin add member l2
+alter role sysadmin add member hc7f3e3_l2
 go
 
--- tsql user=l2 password=12345678
+-- tsql user=hc7f3e3_l2 password=12345678
 exec sp_execute_postgresql 'create extension pg_stat_statements';
 go
 
 -- psql
 -- Need to terminate active session before cleaning up the login
 SELECT pg_terminate_backend(pid) FROM pg_stat_get_activity(NULL)
-WHERE sys.suser_name(usesysid) = 'l2' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
+WHERE sys.suser_name(usesysid) = 'hc7f3e3_l2' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
 GO
 
 
@@ -90,7 +90,7 @@ select pg_sleep(1);
 GO
 
 -- tsql
-drop login l2
+drop login hc7f3e3_l2
 go
 
 -- Create extension
@@ -135,18 +135,18 @@ exec sp_execute_postgresql 'drop extension pg_stat_statements';
 go
 
 -- user created schema 
-create schema sch1
+create schema hc7f3e3_sch1
 go
 
 -- throw error if try to create extension in user created schema
-exec sp_execute_postgresql 'create extension pg_stat_statements with schema sch1'
+exec sp_execute_postgresql 'create extension pg_stat_statements with schema hc7f3e3_sch1'
 go
 
 -- babelfish schema
 exec sp_execute_postgresql 'create extension pg_stat_statements with schema sys';
 go
 
-drop schema sch1
+drop schema hc7f3e3_sch1
 go
 
 exec sp_execute_postgresql 'drop extension pg_stat_statements';

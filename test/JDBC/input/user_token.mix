@@ -1,12 +1,12 @@
 -- Create the login and user 'test'
 -- tsql
-CREATE LOGIN test WITH PASSWORD = '12345678';
+CREATE LOGIN h6ff16d_test WITH PASSWORD = '12345678';
 GO
-CREATE USER test FOR LOGIN test;
+CREATE USER h6ff16d_test FOR LOGIN h6ff16d_test;
 GO
 
 -- Log in as user 'test' and run queries
--- tsql user=test password=12345678
+-- tsql user=h6ff16d_test password=12345678
 select name, principal_id, sid, type,usage from sys.login_token where name = 'public'
 go
 SELECT name, user_id(name) FROM sys.user_token WHERE name = 'public';
@@ -27,7 +27,7 @@ GO
 -- psql
 SELECT pg_terminate_backend(pid) 
 FROM pg_stat_get_activity(NULL)
-WHERE sys.suser_name(usesysid) = 'test' 
+WHERE sys.suser_name(usesysid) = 'h6ff16d_test' 
   AND backend_type = 'client backend' 
   AND usesysid IS NOT NULL;
 GO
@@ -38,7 +38,7 @@ GO
 
 -- Drop the user and login
 -- tsql
-DROP USER test;
+DROP USER h6ff16d_test;
 GO
-DROP LOGIN test;
+DROP LOGIN h6ff16d_test;
 GO

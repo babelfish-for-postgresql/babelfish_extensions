@@ -47,5 +47,5 @@ GO
 DROP FUNCTION IF EXISTS [dbo].[TestMultiParamAllOptions]
 GO
 
-DROP TABLE IF EXISTS TestTable
+DROP TABLE IF EXISTS h3f4ec3_TestTable
 GO

@@ -4,10 +4,10 @@ go
 select db_name(), user_name()
 go
 
-create database zzz
+create database h88b909_zzz
 go
 
-drop database zzz
+drop database h88b909_zzz
 go
 
 create login newlogin2 with password = '12345678' , default_database=master;
@@ -16,10 +16,10 @@ go
 create login newlogin3 with password = '12345678' , default_database=master;
 go
 
-create database zzz
+create database h88b909_zzz
 go
 
-drop database zzz
+drop database h88b909_zzz
 go
 
 drop login newlogin

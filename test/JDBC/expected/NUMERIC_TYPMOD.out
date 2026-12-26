@@ -1357,14 +1357,14 @@ numeric
 
 -- T_FieldSelect:
 -- Setup
-CREATE TABLE MyTable (
+CREATE TABLE h653542_MyTable (
     id INT PRIMARY KEY,
     num_col NUMERIC(10,2),
     dec_col DECIMAL(12,2)
 );
 GO
 
-INSERT INTO MyTable (id, num_col, dec_col) VALUES 
+INSERT INTO h653542_MyTable (id, num_col, dec_col) VALUES 
 (1, 1234.56, 9876.54),
 (2, 2345.67, 8765.43),
 (3, 3456.78, 7654.32);
@@ -1377,7 +1377,7 @@ SELECT CASE
     WHEN t.num_col > 2000 THEN t.num_col
     ELSE t.dec_col
 END AS result
-FROM MyTable t;
+FROM h653542_MyTable t;
 GO
 ~~START~~
 numeric
@@ -1392,7 +1392,7 @@ SELECT CASE
     WHEN t.dec_col < 8000 THEN t.num_col
     ELSE t.dec_col
 END AS result
-FROM MyTable t
+FROM h653542_MyTable t
 WHERE t.id = 2;
 GO
 ~~START~~
@@ -1404,8 +1404,8 @@ numeric
 -- Test Case 3
 DECLARE @id INT = 3;
 SELECT CASE 
-    WHEN (SELECT num_col FROM MyTable WHERE id = @id) > 3000 THEN (SELECT num_col FROM MyTable WHERE id = @id)
-    ELSE (SELECT dec_col FROM MyTable WHERE id = @id)
+    WHEN (SELECT num_col FROM h653542_MyTable WHERE id = @id) > 3000 THEN (SELECT num_col FROM h653542_MyTable WHERE id = @id)
+    ELSE (SELECT dec_col FROM h653542_MyTable WHERE id = @id)
 END AS result;
 GO
 ~~START~~
@@ -1416,8 +1416,8 @@ numeric
 
 -- Test Case 4
 SELECT CASE 
-    WHEN (SELECT AVG(num_col) FROM MyTable) > 2500 THEN (SELECT MAX(num_col) FROM MyTable)
-    ELSE (SELECT MIN(dec_col) FROM MyTable)
+    WHEN (SELECT AVG(num_col) FROM h653542_MyTable) > 2500 THEN (SELECT MAX(num_col) FROM h653542_MyTable)
+    ELSE (SELECT MIN(dec_col) FROM h653542_MyTable)
 END AS result;
 GO
 ~~START~~
@@ -1428,8 +1428,8 @@ numeric
 
 -- Test Case 5
 SELECT CASE 
-    WHEN (SELECT COUNT(*) FROM MyTable WHERE num_col > 3000) > 1 THEN (SELECT SUM(num_col) FROM MyTable)
-    ELSE (SELECT AVG(dec_col) FROM MyTable)
+    WHEN (SELECT COUNT(*) FROM h653542_MyTable WHERE num_col > 3000) > 1 THEN (SELECT SUM(num_col) FROM h653542_MyTable)
+    ELSE (SELECT AVG(dec_col) FROM h653542_MyTable)
 END AS result;
 GO
 ~~START~~
@@ -1507,8 +1507,8 @@ numeric
 -- T_SubPlan:
 -- Test Case 1
 SELECT CASE 
-    WHEN 1 = 1 THEN (SELECT TOP 1 CAST(123.45 AS NUMERIC(10,2)) FROM MyTable)
-    ELSE (SELECT TOP 1 CAST(678.90 AS DECIMAL(12,2)) FROM MyTable)
+    WHEN 1 = 1 THEN (SELECT TOP 1 CAST(123.45 AS NUMERIC(10,2)) FROM h653542_MyTable)
+    ELSE (SELECT TOP 1 CAST(678.90 AS DECIMAL(12,2)) FROM h653542_MyTable)
 END AS result;
 GO
 ~~START~~
@@ -1519,9 +1519,9 @@ numeric
 
 -- Test Case 2
 SELECT CASE 
-    WHEN (SELECT COUNT(*) FROM MyTable WHERE num_col > 2000) > 0 
-    THEN (SELECT AVG(CAST(num_col AS NUMERIC(10,2))) FROM MyTable)
-    ELSE (SELECT AVG(CAST(dec_col AS DECIMAL(12,2))) FROM MyTable)
+    WHEN (SELECT COUNT(*) FROM h653542_MyTable WHERE num_col > 2000) > 0 
+    THEN (SELECT AVG(CAST(num_col AS NUMERIC(10,2))) FROM h653542_MyTable)
+    ELSE (SELECT AVG(CAST(dec_col AS DECIMAL(12,2))) FROM h653542_MyTable)
 END AS result;
 GO
 ~~START~~
@@ -1532,9 +1532,9 @@ numeric
 
 -- Test Case 3
 SELECT CASE 
-    WHEN (SELECT MAX(num_col) FROM MyTable) > (SELECT MIN(dec_col) FROM MyTable)
-    THEN (SELECT SUM(CAST(num_col AS NUMERIC(15,2))) FROM MyTable)
-    ELSE (SELECT SUM(CAST(dec_col AS DECIMAL(15,2))) FROM MyTable)
+    WHEN (SELECT MAX(num_col) FROM h653542_MyTable) > (SELECT MIN(dec_col) FROM h653542_MyTable)
+    THEN (SELECT SUM(CAST(num_col AS NUMERIC(15,2))) FROM h653542_MyTable)
+    ELSE (SELECT SUM(CAST(dec_col AS DECIMAL(15,2))) FROM h653542_MyTable)
 END AS result;
 GO
 ~~START~~
@@ -1545,9 +1545,9 @@ numeric
 
 -- Test Case 4
 SELECT CASE 
-    WHEN EXISTS (SELECT 1 FROM MyTable WHERE num_col > 3000) 
-    THEN (SELECT CAST(num_col AS NUMERIC(10,2)) FROM MyTable WHERE id = 1)
-    ELSE (SELECT CAST(dec_col AS DECIMAL(12,2)) FROM MyTable WHERE id = 2)
+    WHEN EXISTS (SELECT 1 FROM h653542_MyTable WHERE num_col > 3000) 
+    THEN (SELECT CAST(num_col AS NUMERIC(10,2)) FROM h653542_MyTable WHERE id = 1)
+    ELSE (SELECT CAST(dec_col AS DECIMAL(12,2)) FROM h653542_MyTable WHERE id = 2)
 END AS result;
 GO
 ~~START~~
@@ -1558,9 +1558,9 @@ numeric
 
 -- Test Case 5
 SELECT CASE 
-    WHEN (SELECT COUNT(*) FROM MyTable WHERE num_col > (SELECT AVG(num_col) FROM MyTable)) > 1
-    THEN (SELECT CAST(SUM(num_col) AS NUMERIC(18,2)) FROM MyTable)
-    ELSE (SELECT CAST(SUM(dec_col) AS DECIMAL(18,2)) FROM MyTable)
+    WHEN (SELECT COUNT(*) FROM h653542_MyTable WHERE num_col > (SELECT AVG(num_col) FROM h653542_MyTable)) > 1
+    THEN (SELECT CAST(SUM(num_col) AS NUMERIC(18,2)) FROM h653542_MyTable)
+    ELSE (SELECT CAST(SUM(dec_col) AS DECIMAL(18,2)) FROM h653542_MyTable)
 END AS result;
 GO
 ~~START~~
@@ -1569,7 +1569,7 @@ numeric
 ~~END~~
 
 
-DROP TABLE MyTable
+DROP TABLE h653542_MyTable
 GO
 
 -- T_SubscriptingRef:
@@ -2204,24 +2204,24 @@ numeric
 ~~END~~
 
 
-CREATE TYPE TestUDT FROM decimal(10,4); 
+CREATE TYPE h653542_TestUDT FROM decimal(10,4); 
 GO
 
-CREATE TABLE TestTypes (
+CREATE TABLE h653542_TestTypes (
     IntCol int,
     FloatCol float,
     SmallIntCol smallint,
     NumericCol numeric(10,5),
-    UDTCol TestUDT
+    UDTCol h653542_TestUDT
 );
 GO
 
-INSERT INTO TestTypes VALUES(100, 100.5, 10, 100.12345, 100.1234),(200, 200.5, 20, 200.12345, 200.1234); 
+INSERT INTO h653542_TestTypes VALUES(100, 100.5, 10, 100.12345, 100.1234),(200, 200.5, 20, 200.12345, 200.1234); 
 GO
 ~~ROW COUNT: 2~~
 
 
-SELECT UDTCol * cast(10.12 as decimal(4,2))  from TestTypes
+SELECT UDTCol * cast(10.12 as decimal(4,2))  from h653542_TestTypes
 GO
 ~~START~~
 numeric
@@ -2230,7 +2230,7 @@ numeric
 ~~END~~
 
 
-SELECT UDTCol * cast(10.123456789 as decimal(11, 9)) from TestTypes
+SELECT UDTCol * cast(10.123456789 as decimal(11, 9)) from h653542_TestTypes
 GO
 ~~START~~
 numeric
@@ -2239,10 +2239,10 @@ numeric
 ~~END~~
 
 
-DROP TABLE TestTypes;
+DROP TABLE h653542_TestTypes;
 GO
 
-DROP TYPE TestUDT;
+DROP TYPE h653542_TestUDT;
 GO
 
 -- Test Case: T_Case with different numeric operations

@@ -1,14 +1,14 @@
-drop table if exists pad;
+drop table if exists h1c82ea_pad;
 go
 
-create table pad(
+create table h1c82ea_pad(
     c5nn char(5) not null,
     c5n character(5) null
 );
 go
 
-insert into pad values('ab ', 'ab ');
-create index pad_c5nn_idx on pad(c5nn);
+insert into h1c82ea_pad values('ab ', 'ab ');
+create index pad_c5nn_idx on h1c82ea_pad(c5nn);
 go
 
 select
@@ -19,24 +19,24 @@ select
     '[' + c5n + ']' as c5n_to_text_concat,
     concat('[', cast(c5n as varchar), ']') as c5n_to_varchar_concat,
     pg_catalog.concat('[', cast(c5n as pg_catalog.name), ']') as c5n_to_name_concat
-from pad;
+from h1c82ea_pad;
 go
 
-drop table pad;
+drop table h1c82ea_pad;
 go
 
 -- default length of CHAR should be 1. Otherwise, it will crash on the below select statement.
-drop table if exists t1;
+drop table if exists h1c82ea_t1;
 go
 
-CREATE TABLE t1 (c1 CHAR);
-INSERT INTO t1 VALUES ('A');
+CREATE TABLE h1c82ea_t1 (c1 CHAR);
+INSERT INTO h1c82ea_t1 VALUES ('A');
 GO
 
-SELECT c1 from t1;
+SELECT c1 from h1c82ea_t1;
 go
 
-drop table t1;
+drop table h1c82ea_t1;
 go
 
 -- In case of CAST, the default length of CHAR should be 30.

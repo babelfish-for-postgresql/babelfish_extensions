@@ -1,5 +1,5 @@
 -- sla 35000
-USE sys_sql_modules_vu_prepare_db
+USE hee1d71_sys_sql_modules_vu_prepare_db
 GO
 
 -- Test for function
@@ -122,9 +122,9 @@ GO
 USE master
 GO
 
--- tsql user=sys_sql_modules_vu_prepare_user password=test
+-- tsql user=hee1d71_sys_sql_modules_vu_prepare_user password=test
 
-USE sys_sql_modules_vu_prepare_db
+USE hee1d71_sys_sql_modules_vu_prepare_db
 GO
 
 SELECT

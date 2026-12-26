@@ -1,70 +1,70 @@
 --Degrees Test
-SELECT * FROM BABEL_3914_vu_prepare_t_1
+SELECT * FROM h9974b7_BABEL_3914_vu_prepare_t_1
 GO
 
-SELECT * FROM BABEL_3914_vu_prepare_t_2
+SELECT * FROM h9974b7_BABEL_3914_vu_prepare_t_2
 GO
 
-SELECT * FROM BABEL_3914_vu_prepare_t_3
+SELECT * FROM h9974b7_BABEL_3914_vu_prepare_t_3
 GO
 
-SELECT * FROM BABEL_3914_vu_prepare_t_4
+SELECT * FROM h9974b7_BABEL_3914_vu_prepare_t_4
 GO
 
-SELECT * FROM BABEL_3914_vu_prepare_t_5
+SELECT * FROM h9974b7_BABEL_3914_vu_prepare_t_5
 GO
 
-EXECUTE BABEL_3914_vu_prepare_t_p1
+EXECUTE h9974b7_BABEL_3914_vu_prepare_t_p1
 GO
 
-EXECUTE BABEL_3914_vu_prepare_t_p2
+EXECUTE h9974b7_BABEL_3914_vu_prepare_t_p2
 GO
 
-EXECUTE BABEL_3914_vu_prepare_t_p3
+EXECUTE h9974b7_BABEL_3914_vu_prepare_t_p3
 GO
 
-EXECUTE BABEL_3914_vu_prepare_t_p4
+EXECUTE h9974b7_BABEL_3914_vu_prepare_t_p4
 GO
 
-EXECUTE BABEL_3914_vu_prepare_t_p5
+EXECUTE h9974b7_BABEL_3914_vu_prepare_t_p5
 GO
 
-EXECUTE BABEL_3914_vu_prepare_t_p11
+EXECUTE h9974b7_BABEL_3914_vu_prepare_t_p11
 GO
 
 ---Radians Test
 
-SELECT * FROM BABEL_3914_vu_prepare_t_6
+SELECT * FROM h9974b7_BABEL_3914_vu_prepare_t_6
 GO
 
-SELECT * FROM BABEL_3914_vu_prepare_t_7
+SELECT * FROM h9974b7_BABEL_3914_vu_prepare_t_7
 GO
 
-SELECT * FROM BABEL_3914_vu_prepare_t_8
+SELECT * FROM h9974b7_BABEL_3914_vu_prepare_t_8
 GO
 
-SELECT * FROM BABEL_3914_vu_prepare_t_9
+SELECT * FROM h9974b7_BABEL_3914_vu_prepare_t_9
 GO
 
-SELECT * FROM BABEL_3914_vu_prepare_t_10
+SELECT * FROM h9974b7_BABEL_3914_vu_prepare_t_10
 GO
 
-EXECUTE BABEL_3914_vu_prepare_t_p6
+EXECUTE h9974b7_BABEL_3914_vu_prepare_t_p6
 GO
 
-EXECUTE BABEL_3914_vu_prepare_t_p7
+EXECUTE h9974b7_BABEL_3914_vu_prepare_t_p7
 GO
 
-EXECUTE BABEL_3914_vu_prepare_t_p8
+EXECUTE h9974b7_BABEL_3914_vu_prepare_t_p8
 GO
 
-EXECUTE BABEL_3914_vu_prepare_t_p9
+EXECUTE h9974b7_BABEL_3914_vu_prepare_t_p9
 GO
 
-EXECUTE BABEL_3914_vu_prepare_t_p10
+EXECUTE h9974b7_BABEL_3914_vu_prepare_t_p10
 GO
 
-EXECUTE BABEL_3914_vu_prepare_t_p12
+EXECUTE h9974b7_BABEL_3914_vu_prepare_t_p12
 GO
 
 -----------------------------------------------------------------------------
@@ -179,174 +179,174 @@ SELECT RADIANS(CAST(-214748.3649 AS SMALLMONEY)) AS 'overflow';
 GO
 
 --Degrees Test with money/smallmoney in views and procedures
-SELECT * FROM BABEL_5748_vu_prepare_t_1
+SELECT * FROM h9974b7_BABEL_5748_vu_prepare_t_1
 GO
 
-SELECT * FROM BABEL_5748_vu_prepare_t_2
+SELECT * FROM h9974b7_BABEL_5748_vu_prepare_t_2
 GO
 
-SELECT * FROM BABEL_5748_vu_prepare_t_3
+SELECT * FROM h9974b7_BABEL_5748_vu_prepare_t_3
 GO
 
-SELECT * FROM BABEL_5748_vu_prepare_t_4
+SELECT * FROM h9974b7_BABEL_5748_vu_prepare_t_4
 GO
 
-SELECT * FROM BABEL_5748_vu_prepare_t_5
+SELECT * FROM h9974b7_BABEL_5748_vu_prepare_t_5
 GO
 
-EXECUTE BABEL_5748_vu_prepare_t_p1
+EXECUTE h9974b7_BABEL_5748_vu_prepare_t_p1
 GO
 
-EXECUTE BABEL_5748_vu_prepare_t_p2
+EXECUTE h9974b7_BABEL_5748_vu_prepare_t_p2
 GO
 
-EXECUTE BABEL_5748_vu_prepare_t_p3
+EXECUTE h9974b7_BABEL_5748_vu_prepare_t_p3
 GO
 
-EXECUTE BABEL_5748_vu_prepare_t_p4
+EXECUTE h9974b7_BABEL_5748_vu_prepare_t_p4
 GO
 
-EXECUTE BABEL_5748_vu_prepare_t_p5
+EXECUTE h9974b7_BABEL_5748_vu_prepare_t_p5
 GO
 
-EXECUTE BABEL_5748_vu_prepare_t_p6
+EXECUTE h9974b7_BABEL_5748_vu_prepare_t_p6
 GO
 
-SELECT * FROM BABEL_5748_vu_prepare_t_6
+SELECT * FROM h9974b7_BABEL_5748_vu_prepare_t_6
 GO
 
-SELECT * FROM BABEL_5748_vu_prepare_t_7
+SELECT * FROM h9974b7_BABEL_5748_vu_prepare_t_7
 GO
 
-SELECT * FROM BABEL_5748_vu_prepare_t_8
+SELECT * FROM h9974b7_BABEL_5748_vu_prepare_t_8
 GO
 
-SELECT * FROM BABEL_5748_vu_prepare_t_9
+SELECT * FROM h9974b7_BABEL_5748_vu_prepare_t_9
 GO
 
-SELECT * FROM BABEL_5748_vu_prepare_t_10
+SELECT * FROM h9974b7_BABEL_5748_vu_prepare_t_10
 GO
 
-EXECUTE BABEL_5748_vu_prepare_t_p7
+EXECUTE h9974b7_BABEL_5748_vu_prepare_t_p7
 GO
 
-EXECUTE BABEL_5748_vu_prepare_t_p8
+EXECUTE h9974b7_BABEL_5748_vu_prepare_t_p8
 GO
 
-EXECUTE BABEL_5748_vu_prepare_t_p9
+EXECUTE h9974b7_BABEL_5748_vu_prepare_t_p9
 GO
 
-EXECUTE BABEL_5748_vu_prepare_t_p10
+EXECUTE h9974b7_BABEL_5748_vu_prepare_t_p10
 GO
 
-EXECUTE BABEL_5748_vu_prepare_t_p11
+EXECUTE h9974b7_BABEL_5748_vu_prepare_t_p11
 GO
 
-EXECUTE BABEL_5748_vu_prepare_t_p12
+EXECUTE h9974b7_BABEL_5748_vu_prepare_t_p12
 GO
 
-SELECT * FROM BABEL_5748_vu_prepare_t_table1;
+SELECT * FROM h9974b7_BABEL_5748_vu_prepare_t_table1;
 GO
 
-SELECT * FROM BABEL_5748_vu_prepare_t_table2;
+SELECT * FROM h9974b7_BABEL_5748_vu_prepare_t_table2;
 GO
 
-SELECT * FROM BABEL_5748_vu_prepare_t_table3;
+SELECT * FROM h9974b7_BABEL_5748_vu_prepare_t_table3;
 GO
 
-SELECT * FROM BABEL_5748_vu_prepare_t_table4;
+SELECT * FROM h9974b7_BABEL_5748_vu_prepare_t_table4;
 GO
 
-SELECT * FROM BABEL_5748_vu_prepare_t_table5;
+SELECT * FROM h9974b7_BABEL_5748_vu_prepare_t_table5;
 GO
 
-SELECT * FROM BABEL_5748_vu_prepare_t_table6;
+SELECT * FROM h9974b7_BABEL_5748_vu_prepare_t_table6;
 GO
 
-SELECT * FROM BABEL_5748_vu_prepare_t_table7;
+SELECT * FROM h9974b7_BABEL_5748_vu_prepare_t_table7;
 GO
 
 ---Radians Test with money/smallmoney in views, procedures and tables
-SELECT * FROM BABEL_5748_vu_prepare_t_11
+SELECT * FROM h9974b7_BABEL_5748_vu_prepare_t_11
 GO
 
-SELECT * FROM BABEL_5748_vu_prepare_t_12
+SELECT * FROM h9974b7_BABEL_5748_vu_prepare_t_12
 GO
 
-SELECT * FROM BABEL_5748_vu_prepare_t_13
+SELECT * FROM h9974b7_BABEL_5748_vu_prepare_t_13
 GO
 
-SELECT * FROM BABEL_5748_vu_prepare_t_14
+SELECT * FROM h9974b7_BABEL_5748_vu_prepare_t_14
 GO
 
-SELECT * FROM BABEL_5748_vu_prepare_t_15
+SELECT * FROM h9974b7_BABEL_5748_vu_prepare_t_15
 GO
 
-EXECUTE BABEL_5748_vu_prepare_t_p13
+EXECUTE h9974b7_BABEL_5748_vu_prepare_t_p13
 GO
 
-EXECUTE BABEL_5748_vu_prepare_t_p14
+EXECUTE h9974b7_BABEL_5748_vu_prepare_t_p14
 GO
 
-EXECUTE BABEL_5748_vu_prepare_t_p15
+EXECUTE h9974b7_BABEL_5748_vu_prepare_t_p15
 GO
 
-EXECUTE BABEL_5748_vu_prepare_t_p16
+EXECUTE h9974b7_BABEL_5748_vu_prepare_t_p16
 GO
 
-EXECUTE BABEL_5748_vu_prepare_t_p17
+EXECUTE h9974b7_BABEL_5748_vu_prepare_t_p17
 GO
 
-EXECUTE BABEL_5748_vu_prepare_t_p18
+EXECUTE h9974b7_BABEL_5748_vu_prepare_t_p18
 GO
 
-SELECT * FROM BABEL_5748_vu_prepare_t_16
+SELECT * FROM h9974b7_BABEL_5748_vu_prepare_t_16
 GO
 
-SELECT * FROM BABEL_5748_vu_prepare_t_17
+SELECT * FROM h9974b7_BABEL_5748_vu_prepare_t_17
 GO
 
-SELECT * FROM BABEL_5748_vu_prepare_t_18
+SELECT * FROM h9974b7_BABEL_5748_vu_prepare_t_18
 GO
 
-SELECT * FROM BABEL_5748_vu_prepare_t_19
+SELECT * FROM h9974b7_BABEL_5748_vu_prepare_t_19
 GO
 
-SELECT * FROM BABEL_5748_vu_prepare_t_20
+SELECT * FROM h9974b7_BABEL_5748_vu_prepare_t_20
 GO
 
-EXECUTE BABEL_5748_vu_prepare_t_p19
+EXECUTE h9974b7_BABEL_5748_vu_prepare_t_p19
 GO
 
-EXECUTE BABEL_5748_vu_prepare_t_p20
+EXECUTE h9974b7_BABEL_5748_vu_prepare_t_p20
 GO
 
-EXECUTE BABEL_5748_vu_prepare_t_p21
+EXECUTE h9974b7_BABEL_5748_vu_prepare_t_p21
 GO
 
-EXECUTE BABEL_5748_vu_prepare_t_p22
+EXECUTE h9974b7_BABEL_5748_vu_prepare_t_p22
 GO
 
-EXECUTE BABEL_5748_vu_prepare_t_p23
+EXECUTE h9974b7_BABEL_5748_vu_prepare_t_p23
 GO
 
-EXECUTE BABEL_5748_vu_prepare_t_p24
+EXECUTE h9974b7_BABEL_5748_vu_prepare_t_p24
 GO
 
-SELECT * FROM BABEL_5748_vu_prepare_t_table8;
+SELECT * FROM h9974b7_BABEL_5748_vu_prepare_t_table8;
 GO
 
-SELECT * FROM BABEL_5748_vu_prepare_t_table9;
+SELECT * FROM h9974b7_BABEL_5748_vu_prepare_t_table9;
 GO
 
-SELECT * FROM BABEL_5748_vu_prepare_t_table10;
+SELECT * FROM h9974b7_BABEL_5748_vu_prepare_t_table10;
 GO
 
-SELECT * FROM BABEL_5748_vu_prepare_t_table11;
+SELECT * FROM h9974b7_BABEL_5748_vu_prepare_t_table11;
 GO
 
-SELECT * FROM BABEL_5748_vu_prepare_t_table12;
+SELECT * FROM h9974b7_BABEL_5748_vu_prepare_t_table12;
 GO
 
-SELECT * FROM BABEL_5748_vu_prepare_t_table13;
+SELECT * FROM h9974b7_BABEL_5748_vu_prepare_t_table13;
 GO

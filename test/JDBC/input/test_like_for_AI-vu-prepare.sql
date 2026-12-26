@@ -275,7 +275,7 @@ GO
 
 -- TESTS FOR INDEX SCAN
 create table test_like_for_AI_prepare_index (c1 varchar(20) COLLATE Latin1_General_CI_AI, c2 nvarchar(20) COLLATE Latin1_General_CS_AI);
-create index c1_idx on test_like_for_AI_prepare_index (c1);
+create index hec2ff7_c1_idx on test_like_for_AI_prepare_index (c1);
 create index c2_idx on test_like_for_AI_prepare_index (c2);
 GO
 

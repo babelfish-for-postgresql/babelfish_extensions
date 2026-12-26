@@ -53,7 +53,7 @@
  * ======================================================================================================================
  */
 
-USE TestConvertForBinary;
+USE h7d56a6_TestConvertForBinary;
 GO
 
 -- Test Case 1: Basic string to BINARY(5)

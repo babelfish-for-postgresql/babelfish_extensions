@@ -14,7 +14,7 @@ go
 grant connect to guest;
 go
 
--- tsql user=babel_2571_login1 password=123456789
+-- tsql user=h38743b_babel_2571_login1 password=123456789
 use babel_2571_db_guest;
 go
 

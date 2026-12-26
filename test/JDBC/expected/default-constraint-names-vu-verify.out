@@ -38,12 +38,12 @@ GO
 ALTER TABLE babel_6221_vu_t4_renamed DROP CONSTRAINT babel_6221_vu_df5
 GO
 
-ALTER TABLE babel_6221_vu_s.t5 DROP CONSTRAINT babel_6221_vu_df6
+ALTER TABLE babel_6221_vu_s.ha286da_t5 DROP CONSTRAINT babel_6221_vu_df6
 GO
 
 SELECT COUNT(*) FROM sys.default_constraints
 WHERE parent_object_id IN (OBJECT_ID('babel_6221_vu_t1'), OBJECT_ID('babel_6221_vu_t2'), OBJECT_ID('babel_6221_vu_t3'),
-	OBJECT_ID('babel_6221_vu_t4_renamed'), OBJECT_ID('babel_6221_vu_s.t5'))
+	OBJECT_ID('babel_6221_vu_t4_renamed'), OBJECT_ID('babel_6221_vu_s.ha286da_t5'))
 GO
 ~~START~~
 int
@@ -566,21 +566,21 @@ int
 CREATE SCHEMA babel_6221_s;
 GO
 
-CREATE TABLE babel_6221_s.t4 (a INT CONSTRAINT babel_6221_df_t4 DEFAULT 4, b INT);
+CREATE TABLE babel_6221_s.ha286da_t4 (a INT CONSTRAINT babel_6221_df_t4 DEFAULT 4, b INT);
 GO
 
 CREATE TABLE babel_6221_t4 (a INT CONSTRAINT babel_6221_df_t4 DEFAULT 5);
 GO
 
-ALTER TABLE babel_6221_s.t4 DROP CONSTRAINT babel_6221_df_t4;
+ALTER TABLE babel_6221_s.ha286da_t4 DROP CONSTRAINT babel_6221_df_t4;
 GO
 
-INSERT INTO babel_6221_s.t4 (b) VALUES (1);
+INSERT INTO babel_6221_s.ha286da_t4 (b) VALUES (1);
 GO
 ~~ROW COUNT: 1~~
 
 
-SELECT a, b FROM babel_6221_s.t4;
+SELECT a, b FROM babel_6221_s.ha286da_t4;
 GO
 ~~START~~
 int#!#int

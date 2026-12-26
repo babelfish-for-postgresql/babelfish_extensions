@@ -1,4 +1,4 @@
 -- tsql
 -- Prepare: Create database with long name before upgrade
-CREATE DATABASE Very_Long_Database_Name_That_Exceeds_PostgreSQL_Limit_VU_TVC;
+CREATE DATABASE h2a89bd_Very_Long_Database_Name_That_Exceeds_PG_Limit_VU_TVC;
 GO

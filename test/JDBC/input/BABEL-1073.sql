@@ -2,9 +2,9 @@ SELECT set_config('babelfishpg_tsql.escape_hatch_for_replication', 'ignore', 'fa
 GO
 
 -- Test 'NOT FOR REPLICATION' syntax
-create table testing1(col nvarchar(60));
+create table hca600f_testing1(col nvarchar(60));
 GO
-create trigger notify on testing1 after insert
+create trigger hca600f_notify on hca600f_testing1 after insert
 NOT FOR REPLICATION
 as
 begin
@@ -13,14 +13,14 @@ end
 ;
 GO
 
-insert into testing1 (col) select N'Muffler';
+insert into hca600f_testing1 (col) select N'Muffler';
 GO
 
-drop trigger notify;
+drop trigger hca600f_notify;
 GO
 
 -- clean up
-drop table testing1;
+drop table hca600f_testing1;
 GO
 
 SELECT set_config('babelfishpg_tsql.escape_hatch_for_replication', 'strict', 'false')

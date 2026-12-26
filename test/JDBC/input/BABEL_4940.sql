@@ -43,7 +43,7 @@ GO
 -- table constraint
 CREATE TABLE babel_4940_t5(id INT, c1 VARCHAR(5) DEFAULT 'a')
 GO
-ALTER TABLE babel_4940_t5 ADD CONSTRAINT c PRIMARY KEY (id)
+ALTER TABLE babel_4940_t5 ADD CONSTRAINT h462aea_c PRIMARY KEY (id)
 GO
 INSERT INTO babel_4940_t5 (id) VALUES(generate_series(1,100000))
 GO
@@ -51,7 +51,7 @@ GO
 -- table constraint multiple column
 CREATE TABLE babel_4940_t6(id INT, id1 INT, c1 VARCHAR(5) DEFAULT 'a')
 GO
-ALTER TABLE babel_4940_t6 ADD CONSTRAINT c1 PRIMARY KEY(id, id1 DESC)
+ALTER TABLE babel_4940_t6 ADD CONSTRAINT h462aea_c1 PRIMARY KEY(id, id1 DESC)
 GO
 DECLARE @i INT=0;
 WHILE (@i<1000)

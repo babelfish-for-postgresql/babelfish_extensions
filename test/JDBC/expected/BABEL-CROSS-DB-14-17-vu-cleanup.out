@@ -1,69 +1,69 @@
 -- psql
-DROP FUNCTION master_dbo.babel_cross_db_vu_prepare_pg_func;
+DROP FUNCTION master_dbo.hcc7877_babel_cross_db_vu_prepare_pg_func;
 GO
 
 -- tsql
 USE master
 GO
 
-DROP VIEW dbo.babel_cross_db_vu_prepare_v1;
+DROP VIEW dbo.hcc7877_babel_cross_db_vu_prepare_v1;
 GO
 
-DROP VIEW babel_cross_db_vu_prepare_s1.babel_cross_db_vu_prepare_v1_nested;
+DROP VIEW hcc7877_babel_cross_db_vu_prepare_s1.hcc7877_babel_cross_db_vu_prepare_v1_nested;
 GO
 
-DROP VIEW babel_cross_db_vu_prepare_s1.babel_cross_db_vu_prepare_v2_nested;
+DROP VIEW hcc7877_babel_cross_db_vu_prepare_s1.hcc7877_babel_cross_db_vu_prepare_v2_nested;
 GO
 
-DROP VIEW babel_cross_db_vu_prepare_s1.babel_cross_db_vu_prepare_v3_nested;
+DROP VIEW hcc7877_babel_cross_db_vu_prepare_s1.hcc7877_babel_cross_db_vu_prepare_v3_nested;
 GO
 
-DROP VIEW babel_cross_db_vu_prepare_s1.babel_cross_db_vu_prepare_v4_nested;
+DROP VIEW hcc7877_babel_cross_db_vu_prepare_s1.hcc7877_babel_cross_db_vu_prepare_v4_nested;
 GO
 
-DROP VIEW babel_cross_db_vu_prepare_s1.babel_cross_db_vu_prepare_v5_nested;
+DROP VIEW hcc7877_babel_cross_db_vu_prepare_s1.hcc7877_babel_cross_db_vu_prepare_v5_nested;
 GO
 
-DROP VIEW babel_cross_db_vu_prepare_s1.babel_cross_db_vu_prepare_v1;
+DROP VIEW hcc7877_babel_cross_db_vu_prepare_s1.hcc7877_babel_cross_db_vu_prepare_v1;
 GO
 
-DROP VIEW babel_cross_db_vu_prepare_s1.babel_cross_db_vu_prepare_v2;
+DROP VIEW hcc7877_babel_cross_db_vu_prepare_s1.hcc7877_babel_cross_db_vu_prepare_v2;
 GO
 
-DROP VIEW babel_cross_db_vu_prepare_s1.babel_cross_db_vu_prepare_v3;
+DROP VIEW hcc7877_babel_cross_db_vu_prepare_s1.hcc7877_babel_cross_db_vu_prepare_v3;
 GO
 
-DROP VIEW babel_cross_db_vu_prepare_s1.babel_cross_db_vu_prepare_v4;
+DROP VIEW hcc7877_babel_cross_db_vu_prepare_s1.hcc7877_babel_cross_db_vu_prepare_v4;
 GO
 
-DROP TABLE babel_cross_db_vu_prepare_s1.babel_cross_db_vu_prepare_t1;
+DROP TABLE hcc7877_babel_cross_db_vu_prepare_s1.hcc7877_babel_cross_db_vu_prepare_t1;
 GO
 
-DROP TABLE babel_cross_db_vu_prepare_t4;
+DROP TABLE hcc7877_babel_cross_db_vu_prepare_t4;
 GO
 
-DROP LOGIN babel_cross_db_vu_prepare_l3;
+DROP LOGIN hcc7877_babel_cross_db_vu_prepare_l3;
 GO
 
-DROP FUNCTION babel_cross_db_vu_prepare_s1.babel_cross_db_vu_prepare_f1;
+DROP FUNCTION hcc7877_babel_cross_db_vu_prepare_s1.hcc7877_babel_cross_db_vu_prepare_f1;
 GO
 
-DROP FUNCTION babel_cross_db_vu_prepare_s1.babel_cross_db_vu_prepare_tvf1;
+DROP FUNCTION hcc7877_babel_cross_db_vu_prepare_s1.hcc7877_babel_cross_db_vu_prepare_tvf1;
 GO
 
-DROP PROCEDURE babel_cross_db_vu_prepare_s1.babel_cross_db_vu_prepare_p1_nested;
+DROP PROCEDURE hcc7877_babel_cross_db_vu_prepare_s1.hcc7877_babel_cross_db_vu_prepare_p1_nested;
 GO
 
-DROP PROCEDURE babel_cross_db_vu_prepare_s1.babel_cross_db_vu_prepare_p1;
+DROP PROCEDURE hcc7877_babel_cross_db_vu_prepare_s1.hcc7877_babel_cross_db_vu_prepare_p1;
 GO
 
-DROP SCHEMA babel_cross_db_vu_prepare_s1;
+DROP SCHEMA hcc7877_babel_cross_db_vu_prepare_s1;
 GO
 
-DROP USER babel_cross_db_vu_prepare_u1;
+DROP USER hcc7877_babel_cross_db_vu_prepare_u1;
 GO
 
-USE my_babel_cross_db_vu_prepare_db1
+USE hcc7877_my_babel_cross_db_vu_prepare_db1
 GO
 
 DROP TABLE dbo.babel_cross_db_vu_prepare_db1_t1
@@ -90,7 +90,7 @@ GO
 DROP FUNCTION dbo.babel_cross_db_vu_prepare_tvf2;
 GO
 
-DROP VIEW babel_cross_db_vu_prepare_s2.babel_cross_db_vu_prepare_v2;
+DROP VIEW babel_cross_db_vu_prepare_s2.hcc7877_babel_cross_db_vu_prepare_v2;
 GO
 
 DROP FUNCTION babel_cross_db_vu_prepare_s2.babel_cross_db_vu_prepare_f2;
@@ -114,44 +114,44 @@ GO
 USE master
 GO
 
-DROP LOGIN babel_cross_db_vu_prepare_l1;
+DROP LOGIN hcc7877_babel_cross_db_vu_prepare_l1;
 GO
 
-DROP LOGIN babel_cross_db_vu_prepare_l2;
+DROP LOGIN hcc7877_babel_cross_db_vu_prepare_l2;
 GO
 
-DROP DATABASE my_babel_cross_db_vu_prepare_db1
+DROP DATABASE hcc7877_my_babel_cross_db_vu_prepare_db1
 GO
 
-DROP PROCEDURE babel_cross_db_vu_prepare_myschema.babel_cross_db_vu_prepare_proc1
+DROP PROCEDURE hcc7877_babel_cross_db_vu_prepare_myschema.hcc7877_babel_cross_db_vu_prepare_proc1
 GO
 
-DROP PROCEDURE babel_cross_db_vu_prepare_myschema.babel_cross_db_vu_prepare_proc2
+DROP PROCEDURE hcc7877_babel_cross_db_vu_prepare_myschema.hcc7877_babel_cross_db_vu_prepare_proc2
 GO
 
-DROP PROCEDURE dbo.babel_cross_db_vu_prepare_master_p1
+DROP PROCEDURE dbo.hcc7877_babel_cross_db_vu_prepare_master_p1
 GO
 
-DROP PROCEDURE dbo.babel_cross_db_vu_prepare_master_p2
+DROP PROCEDURE dbo.hcc7877_babel_cross_db_vu_prepare_master_p2
 GO
 
-DROP PROCEDURE dbo.babel_cross_db_vu_prepare_master_p3
+DROP PROCEDURE dbo.hcc7877_babel_cross_db_vu_prepare_master_p3
 GO
 
-DROP TABLE babel_cross_db_vu_prepare_myschema.babel_cross_db_vu_prepare_tab1
+DROP TABLE hcc7877_babel_cross_db_vu_prepare_myschema.hcc7877_babel_cross_db_vu_prepare_tab1
 GO
 
-DROP TABLE dbo.babel_cross_db_vu_prepare_master_t1
+DROP TABLE dbo.hcc7877_babel_cross_db_vu_prepare_master_t1
 GO
 
-DROP TABLE dbo.babel_cross_db_vu_prepare_master_t2
+DROP TABLE dbo.hcc7877_babel_cross_db_vu_prepare_master_t2
 GO
 
-DROP SCHEMA babel_cross_db_vu_prepare_myschema
+DROP SCHEMA hcc7877_babel_cross_db_vu_prepare_myschema
 GO
 
-DROP PROCEDURE babel_5448_p02, babel_5448_p01
+DROP PROCEDURE hcc7877_babel_5448_p02, hcc7877_babel_5448_p01
 GO
 
-DROP PROC sp_test_babel_5448_1, sp_test_babel_5448_2
+DROP PROC hcc7877_sp_test_babel_5448_1, hcc7877_sp_test_babel_5448_2
 GO

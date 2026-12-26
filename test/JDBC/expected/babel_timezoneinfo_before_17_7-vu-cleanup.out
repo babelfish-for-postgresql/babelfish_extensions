@@ -1,29 +1,29 @@
-DROP VIEW IF EXISTS dbo.vw_UTC;
+DROP VIEW IF EXISTS dbo.h9519b1_vw_UTC;
 GO
 
-DROP VIEW v_test;
+DROP VIEW h9519b1_v_test;
 GO
 ~~ERROR (Code: 3701)~~
 
-~~ERROR (Message: view "v_test" does not exist)~~
+~~ERROR (Message: view "h9519b1_v_test" does not exist)~~
 
 
-IF OBJECT_ID('dbo.fn_GetUTCZonesWithOffset') IS NOT NULL
-    DROP FUNCTION dbo.fn_GetUTCZonesWithOffset;
+IF OBJECT_ID('dbo.h9519b1_fn_GetUTCZonesWithOffset') IS NOT NULL
+    DROP FUNCTION dbo.h9519b1_fn_GetUTCZonesWithOffset;
 GO
 
-IF OBJECT_ID('dbo.vw_TimeZoneCount') IS NOT NULL
-    DROP VIEW dbo.vw_TimeZoneCount;
+IF OBJECT_ID('dbo.h9519b1_vw_TimeZoneCount') IS NOT NULL
+    DROP VIEW dbo.h9519b1_vw_TimeZoneCount;
 GO
 
-IF OBJECT_ID('test_timezone_offset', 'FN') IS NOT NULL
-DROP FUNCTION test_timezone_offset;
+IF OBJECT_ID('h9519b1_test_timezone_offset', 'FN') IS NOT NULL
+DROP FUNCTION h9519b1_test_timezone_offset;
 GO
 
-IF OBJECT_ID('sp_ValidateTimeZoneData', 'P') IS NOT NULL
-    DROP PROCEDURE sp_ValidateTimeZoneData;
+IF OBJECT_ID('h9519b1_sp_ValidateTimeZoneData', 'P') IS NOT NULL
+    DROP PROCEDURE h9519b1_sp_ValidateTimeZoneData;
 GO
 
-IF EXISTS (SELECT 1 FROM sys.objects WHERE name = 'validate_utc_offset' AND type = 'FN')
-    DROP FUNCTION validate_utc_offset;
+IF EXISTS (SELECT 1 FROM sys.objects WHERE name = 'h9519b1_validate_utc_offset' AND type = 'FN')
+    DROP FUNCTION h9519b1_validate_utc_offset;
 GO

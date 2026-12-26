@@ -1,25 +1,25 @@
 -- This file contains test cases to test un-mapped runtime error against Babelfish server.
 GO
 
-CREATE SCHEMA error_mapping;
+CREATE SCHEMA h14df31_error_mapping;
 GO
 
 -- Example 1
 GO
 
-CREATE TABLE t257(c1 binary(10));
+CREATE TABLE h14df31_t257(c1 binary(10));
 GO
 DECLARE @a binary(10); 
 SET @a = CAST('21' AS char(10));
 SELECT @a
 GO
-DROP TABLE t257;
+DROP TABLE h14df31_t257;
 GO
 
 begin transaction
 GO
 --Pre
-CREATE TABLE t257(c1 binary(10));
+CREATE TABLE h14df31_t257(c1 binary(10));
 GO
 
 DECLARE @a binary(10); 
@@ -33,7 +33,7 @@ GO
 if (@@trancount > 0) rollback tran
 GO
 
-DROP TABLE t257;
+DROP TABLE h14df31_t257;
 GO
 
 SET XACT_ABORT ON;
@@ -42,7 +42,7 @@ GO
 begin transaction
 GO
 --Pre
-CREATE TABLE t257(c1 binary(10));
+CREATE TABLE h14df31_t257(c1 binary(10));
 GO
 
 DECLARE @a binary(10); 
@@ -56,17 +56,17 @@ GO
 if (@@trancount > 0) rollback tran
 GO
 
-DROP TABLE t257;
+DROP TABLE h14df31_t257;
 GO
 
 SET XACT_ABORT OFF;
 GO
 
 
-CREATE TABLE t257(c1 binary(10));
+CREATE TABLE h14df31_t257(c1 binary(10));
 GO
 
-create procedure error_mapping.ErrorHandling1 as
+create procedure h14df31_error_mapping.h14df31_ErrorHandling1 as
 begin
 	begin try
 		select 1
@@ -87,7 +87,7 @@ GO
 begin transaction;
 GO
 
-exec error_mapping.ErrorHandling1;
+exec h14df31_error_mapping.h14df31_ErrorHandling1;
 GO
 
 if @@trancount > 0 select cast('Txn is not rolledback')
@@ -100,7 +100,7 @@ GO
 set xact_abort ON;
 GO
 
-exec error_mapping.ErrorHandling1;
+exec h14df31_error_mapping.h14df31_ErrorHandling1;
 GO
 
 if @@trancount > 0 select cast('Txn is not rolledback')
@@ -112,10 +112,10 @@ GO
 set xact_abort OFF;
 GO
 
-drop procedure error_mapping.ErrorHandling1;
+drop procedure h14df31_error_mapping.h14df31_ErrorHandling1;
 GO
 
-DROP TABLE t257;
+DROP TABLE h14df31_t257;
 GO
 
 -- Example 2
@@ -154,7 +154,7 @@ GO
 SET XACT_ABORT OFF;
 GO
 
-create procedure error_mapping.ErrorHandling1 as
+create procedure h14df31_error_mapping.h14df31_ErrorHandling1 as
 begin
 	begin try
 		select 1
@@ -173,7 +173,7 @@ GO
 begin transaction;
 GO
 
-exec error_mapping.ErrorHandling1;
+exec h14df31_error_mapping.h14df31_ErrorHandling1;
 GO
 
 if @@trancount > 0 select cast('txn is not rolledback' as text)
@@ -188,7 +188,7 @@ GO
 begin transaction;
 GO
 
-exec error_mapping.ErrorHandling1;
+exec h14df31_error_mapping.h14df31_ErrorHandling1;
 GO
 
 if @@trancount > 0 select cast('txn is not rolledback' as text)
@@ -200,8 +200,8 @@ GO
 set xact_abort OFF;
 GO
 
-drop procedure error_mapping.ErrorHandling1;
+drop procedure h14df31_error_mapping.h14df31_ErrorHandling1;
 GO
 
-DROP SCHEMA error_mapping;
+DROP SCHEMA h14df31_error_mapping;
 GO

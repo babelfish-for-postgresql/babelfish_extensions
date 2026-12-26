@@ -99,31 +99,31 @@ SELECT replace(@inputString, @pattern, @replacement) COLLATE CHINESE_PRC_CI_AS
 GO
 
 -- with table column of type varchar with collation chinese_prc_ci_as
-SELECT replace(a, b, c) FROM babel_4836_replace_chinese_prc_ci_as
+SELECT replace(a, b, c) FROM h560bcf_babel_4836_replace_chinese_prc_ci_as
 GO
 
-SELECT replace(a, b, c) COLLATE CHINESE_PRC_CI_AS FROM babel_4836_replace_chinese_prc_ci_as
+SELECT replace(a, b, c) COLLATE CHINESE_PRC_CI_AS FROM h560bcf_babel_4836_replace_chinese_prc_ci_as
 GO
 
 -- with table column of type varchar with collation chinese_prc_cs_as
-SELECT replace(a, b, c) FROM babel_4836_replace_chinese_prc_cs_as
+SELECT replace(a, b, c) FROM h560bcf_babel_4836_replace_chinese_prc_cs_as
 GO
 
-SELECT replace(a, b, c) COLLATE CHINESE_PRC_CS_AS FROM babel_4836_replace_chinese_prc_cs_as
+SELECT replace(a, b, c) COLLATE CHINESE_PRC_CS_AS FROM h560bcf_babel_4836_replace_chinese_prc_cs_as
 GO
 
 -- with table column of type varchar with collation arabic_prc_ci_as
-SELECT replace(a, b, c) FROM babel_4836_replace_arabic_ci_as
+SELECT replace(a, b, c) FROM h560bcf_babel_4836_replace_arabic_ci_as
 GO
 
-SELECT replace(a, b, c) COLLATE ARABIC_CI_AS FROM babel_4836_replace_arabic_ci_as
+SELECT replace(a, b, c) COLLATE ARABIC_CI_AS FROM h560bcf_babel_4836_replace_arabic_ci_as
 GO
 
 -- with table column of type varchar with collation arabic_prc_cs_as
-SELECT replace(a, b, c) FROM babel_4836_replace_arabic_cs_as
+SELECT replace(a, b, c) FROM h560bcf_babel_4836_replace_arabic_cs_as
 GO
 
-SELECT replace(a, b, c) COLLATE ARABIC_CS_AS FROM babel_4836_replace_arabic_cs_as
+SELECT replace(a, b, c) COLLATE ARABIC_CS_AS FROM h560bcf_babel_4836_replace_arabic_cs_as
 GO
 
 -- input type nchar
@@ -156,7 +156,7 @@ SELECT replace(@inputString, @pattern, @replacement) COLLATE CHINESE_PRC_CI_AS
 GO
 
 -- with table column of type nchar
-SELECT replace(a, b, c) FROM babel_4836_replace_t1 
+SELECT replace(a, b, c) FROM h560bcf_babel_4836_replace_t1 
 GO
 
 -- input type nvarchar
@@ -206,7 +206,7 @@ SELECT replace(@inputString, @pattern, @replacement)
 GO
 
 -- with table column of type binary
-SELECT replace(a, b, c) FROM babel_4836_replace_t4
+SELECT replace(a, b, c) FROM h560bcf_babel_4836_replace_t4
 GO
 
 -- input type varbinary
@@ -219,40 +219,40 @@ SELECT replace(@inputString, @pattern, @replacement)
 GO
 
 -- with table column of type varbinary
-SELECT replace(a, b, c) FROM babel_4836_replace_t5
+SELECT replace(a, b, c) FROM h560bcf_babel_4836_replace_t5
 GO
 
 
 -- input type text
-SELECT replace(a, b, c) FROM babel_4836_replace_text
+SELECT replace(a, b, c) FROM h560bcf_babel_4836_replace_text
 GO
 
 DECLARE @pattern VARCHAR(20) = '?de', @replacement VARCHAR(10) = 'x?y';
-SELECT replace(a, @pattern, @replacement) FROM babel_4836_replace_text
+SELECT replace(a, @pattern, @replacement) FROM h560bcf_babel_4836_replace_text
 GO
 
 -- input type ntext
-SELECT replace(a, b, c) FROM babel_4836_replace_ntext
+SELECT replace(a, b, c) FROM h560bcf_babel_4836_replace_ntext
 GO
 
 DECLARE @pattern NVARCHAR(20) = N'🙂de', @replacement NVARCHAR(10) = N'x🙂y';
-SELECT replace(a, @pattern, @replacement) FROM babel_4836_replace_ntext
+SELECT replace(a, @pattern, @replacement) FROM h560bcf_babel_4836_replace_ntext
 GO
 
 -- dependent objects
-SELECT * FROM babel_4836_replace_dep_view
+SELECT * FROM h560bcf_babel_4836_replace_dep_view
 GO
 
-SELECT * FROM babel_4836_replace_dep_view1
+SELECT * FROM h560bcf_babel_4836_replace_dep_view1
 GO
 
-EXEC babel_4836_replace_dep_proc
+EXEC h560bcf_babel_4836_replace_dep_proc
 GO
 
-SELECT * FROM babel_4836_replace_dep_func()
+SELECT * FROM h560bcf_babel_4836_replace_dep_func()
 GO
 
-SELECT * FROM babel_4836_replace_itvf_func()
+SELECT * FROM h560bcf_babel_4836_replace_itvf_func()
 GO
 
 -- different datatypes of inputString and pattern/replacement
@@ -962,54 +962,54 @@ GO
 
 -- input type UDT
 -- in table babel_4836_replace_image_UDT_t, col 'a', 'b' and 'c' has basetype image
-SELECT replace(a, b, c) FROM babel_4836_replace_image_UDT_t
+SELECT replace(a, b, c) FROM h560bcf_babel_4836_replace_image_UDT_t
 GO
 
 -- in table babel_4836_replace_var_UDT_t, col 'a', 'b' and 'c' has basetype varchar
-SELECT replace(b, b, c) FROM babel_4836_replace_var_UDT_t
+SELECT replace(b, b, c) FROM h560bcf_babel_4836_replace_var_UDT_t
 GO
 
 -- Arguments with pg datatypes
-SELECT replace(a, b, c) FROM dbo.babel_4836_replace_psql_t1
+SELECT replace(a, b, c) FROM dbo.h560bcf_babel_4836_replace_psql_t1
 GO
 
-SELECT replace(a, b, c) FROM dbo.babel_4836_replace_psql_t2
+SELECT replace(a, b, c) FROM dbo.h560bcf_babel_4836_replace_psql_t2
 GO
 
-SELECT replace(a, b, c) FROM dbo.babel_4836_replace_psql_t3
+SELECT replace(a, b, c) FROM dbo.h560bcf_babel_4836_replace_psql_t3
 GO
 
-SELECT replace(a, b, c) FROM dbo.babel_4836_replace_psql_t4
+SELECT replace(a, b, c) FROM dbo.h560bcf_babel_4836_replace_psql_t4
 GO
 
-SELECT replace(a, b, c) FROM dbo.babel_4836_replace_psql_t5
+SELECT replace(a, b, c) FROM dbo.h560bcf_babel_4836_replace_psql_t5
 GO
 
-SELECT replace(a, b, c) FROM dbo.babel_4836_replace_psql_t6
+SELECT replace(a, b, c) FROM dbo.h560bcf_babel_4836_replace_psql_t6
 GO
 
-SELECT replace(a, b, c) FROM dbo.babel_4836_replace_psql_t7
+SELECT replace(a, b, c) FROM dbo.h560bcf_babel_4836_replace_psql_t7
 GO
 
-SELECT replace(a, b, c) FROM dbo.babel_4836_replace_psql_t8
+SELECT replace(a, b, c) FROM dbo.h560bcf_babel_4836_replace_psql_t8
 GO
 
-SELECT replace(a, b, c) FROM dbo.babel_4836_replace_psql_t9
+SELECT replace(a, b, c) FROM dbo.h560bcf_babel_4836_replace_psql_t9
 GO
 
-SELECT replace(a, b, c) FROM dbo.babel_4836_replace_psql_t10
+SELECT replace(a, b, c) FROM dbo.h560bcf_babel_4836_replace_psql_t10
 GO
 
-SELECT replace(a, b, c) FROM dbo.babel_4836_replace_psql_t11
+SELECT replace(a, b, c) FROM dbo.h560bcf_babel_4836_replace_psql_t11
 GO
 
-SELECT replace(a, b, c) FROM dbo.babel_4836_replace_psql_t12
+SELECT replace(a, b, c) FROM dbo.h560bcf_babel_4836_replace_psql_t12
 GO
 
-SELECT replace(a, b, c) FROM dbo.babel_4836_replace_psql_t13
+SELECT replace(a, b, c) FROM dbo.h560bcf_babel_4836_replace_psql_t13
 GO
 
-SELECT replace(a, b, c) FROM dbo.babel_4836_replace_psql_t14
+SELECT replace(a, b, c) FROM dbo.h560bcf_babel_4836_replace_psql_t14
 GO
 
 -- other different datatypes
@@ -1274,17 +1274,17 @@ DECLARE @inputString UNIQUEIDENTIFIER = CAST ('6F9619FF-8B86-D011-B42D-00C04FC96
 SELECT replace(@inputString, @inputString, @inputString)
 GO
 
-SELECT replace(a, a, a) FROM babel_4836_replace_image;
+SELECT replace(a, a, a) FROM h560bcf_babel_4836_replace_image;
 GO
 
-SELECT replace('a', a, 'a') FROM babel_4836_replace_image;
+SELECT replace('a', a, 'a') FROM h560bcf_babel_4836_replace_image;
 GO
 
-SELECT replace('a', 'a', a) FROM babel_4836_replace_image;
+SELECT replace('a', 'a', a) FROM h560bcf_babel_4836_replace_image;
 GO
 
 DECLARE @pattern VARCHAR(10) = '6F', @replacement VARCHAR(10) = '5A';
-SELECT replace(a, @pattern, @replacement) from babel_4836_replace_image;
+SELECT replace(a, @pattern, @replacement) from h560bcf_babel_4836_replace_image;
 GO
 
 DECLARE @inputString sql_variant = CAST ('6F9619FF-8B86-D011-B42D-00C04FC964FF' AS sql_variant)

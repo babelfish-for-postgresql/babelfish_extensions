@@ -51,10 +51,10 @@ GO
 SELECT type, type_desc FROM sys.indexes WHERE object_id = OBJECT_ID('t_sys_no_index');
 GO
 
-CREATE DATABASE db1
+CREATE DATABASE h92ab6d_db1
 GO
 
-USE db1
+USE h92ab6d_db1
 GO
 
 -- index "t_sys_index_test1" should not be visible here
@@ -113,7 +113,7 @@ GO
 DROP TABLE IF EXISTS t_unique_index
 GO
 
-DROP DATABASE db1
+DROP DATABASE h92ab6d_db1
 GO
 
 CREATE TABLE t_sys_index_test1 (
@@ -140,10 +140,10 @@ CREATE INDEX i_sys_index_test1 ON t_sys_index_test1 (c1);
 CREATE INDEX i_sys_index_test1a ON t_sys_index_test1 (c2);
 GO
 
-CREATE DATABASE db1 COLLATE BBF_Unicode_CP1_CI_AI
+CREATE DATABASE h92ab6d_db1 COLLATE BBF_Unicode_CP1_CI_AI
 GO
 
-USE db1
+USE h92ab6d_db1
 GO
 
 -- index "t_sys_index_test1" should not be visible here
@@ -202,5 +202,5 @@ GO
 DROP TABLE IF EXISTS t_unique_index
 GO
 
-DROP DATABASE db1
+DROP DATABASE h92ab6d_db1
 GO

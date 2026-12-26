@@ -4,27 +4,27 @@
 --The following list of base datatypes cannot be stored by using sql_variant:
 --[datetimeoffset(SQL server 2012), geography, geometry, hierarchyid, image, ntext, nvarchar(max),
 --rowversion (timestamp), text, varchar(max), varbinary(max), User-defined types, xml]
-DROP TABLE IF EXISTS sourceTable;
+DROP TABLE IF EXISTS h0e00a1_sourceTable;
 go
-DROP TABLE IF EXISTS destinationTable;
+DROP TABLE IF EXISTS h0e00a1_destinationTable;
 go
-Create table sourceTable(a sql_variant, b sql_variant not null);
+Create table h0e00a1_sourceTable(a sql_variant, b sql_variant not null);
 go
-Create table destinationTable(a sql_variant, b sql_variant not null);
+Create table h0e00a1_destinationTable(a sql_variant, b sql_variant not null);
 go
-Insert into sourceTable values (cast (1 as BIT),cast (1 as BIT));
-go
-~~ROW COUNT: 1~~
-
-Insert into sourceTable values (cast (NULL as BIT), cast (0 as BIT));
+Insert into h0e00a1_sourceTable values (cast (1 as BIT),cast (1 as BIT));
 go
 ~~ROW COUNT: 1~~
 
-insertbulk#!#sourceTable#!#destinationTable
+Insert into h0e00a1_sourceTable values (cast (NULL as BIT), cast (0 as BIT));
+go
+~~ROW COUNT: 1~~
+
+insertbulk#!#h0e00a1_sourceTable#!#h0e00a1_destinationTable
 ~~ROW COUNT: 2~~
 
 go
-Select * from sourceTable;
+Select * from h0e00a1_sourceTable;
 go
 ~~START~~
 sql_variant#!#sql_variant
@@ -32,7 +32,7 @@ true#!#true
 <NULL>#!#false
 ~~END~~
 
-Select * from destinationTable;
+Select * from h0e00a1_destinationTable;
 go
 ~~START~~
 sql_variant#!#sql_variant
@@ -40,43 +40,43 @@ true#!#true
 <NULL>#!#false
 ~~END~~
 
-drop table sourceTable;
+drop table h0e00a1_sourceTable;
 go
-drop table destinationTable;
+drop table h0e00a1_destinationTable;
 go
 
 
-Create table sourceTable(a sql_variant, b sql_variant not null);
+Create table h0e00a1_sourceTable(a sql_variant, b sql_variant not null);
 go
-Create table destinationTable(a sql_variant, b sql_variant not null);
+Create table h0e00a1_destinationTable(a sql_variant, b sql_variant not null);
 go
-Insert into sourceTable values (cast (0 as TINYINT),cast (10 as TINYINT));
+Insert into h0e00a1_sourceTable values (cast (0 as TINYINT),cast (10 as TINYINT));
 go
 ~~ROW COUNT: 1~~
 
-Insert into sourceTable values (cast (002 as TINYINT),cast (029 as TINYINT));
+Insert into h0e00a1_sourceTable values (cast (002 as TINYINT),cast (029 as TINYINT));
 go
 ~~ROW COUNT: 1~~
 
-Insert into sourceTable values (cast (004 as TINYINT),cast (87 as TINYINT));
+Insert into h0e00a1_sourceTable values (cast (004 as TINYINT),cast (87 as TINYINT));
 go
 ~~ROW COUNT: 1~~
 
-Insert into sourceTable values (cast (255 as TINYINT),cast (1000 as TINYINT));
+Insert into h0e00a1_sourceTable values (cast (255 as TINYINT),cast (1000 as TINYINT));
 go
 ~~ERROR (Code: 220)~~
 
 ~~ERROR (Message: value for domain tinyint violates check constraint "tinyint_check")~~
 
-Insert into sourceTable values (cast (NULL as TINYINT), cast (100 as TINYINT));
+Insert into h0e00a1_sourceTable values (cast (NULL as TINYINT), cast (100 as TINYINT));
 go
 ~~ROW COUNT: 1~~
 
-insertbulk#!#sourceTable#!#destinationTable
+insertbulk#!#h0e00a1_sourceTable#!#h0e00a1_destinationTable
 ~~ROW COUNT: 2~~
 
 go
-Select * from sourceTable;
+Select * from h0e00a1_sourceTable;
 go
 ~~START~~
 sql_variant#!#sql_variant
@@ -86,7 +86,7 @@ sql_variant#!#sql_variant
 <NULL>#!#100
 ~~END~~
 
-Select * from destinationTable;
+Select * from h0e00a1_destinationTable;
 go
 ~~START~~
 sql_variant#!#sql_variant
@@ -96,41 +96,41 @@ sql_variant#!#sql_variant
 <NULL>#!#100
 ~~END~~
 
-drop table sourceTable;
+drop table h0e00a1_sourceTable;
 go
-drop table destinationTable;
+drop table h0e00a1_destinationTable;
 go
 
 
-Create table sourceTable(a sql_variant, b sql_variant not null);
+Create table h0e00a1_sourceTable(a sql_variant, b sql_variant not null);
 go
-Create table destinationTable(a sql_variant, b sql_variant not null);
+Create table h0e00a1_destinationTable(a sql_variant, b sql_variant not null);
 go
-Insert into sourceTable values (cast (0 as SMALLINT),cast (-10 as SMALLINT));
+Insert into h0e00a1_sourceTable values (cast (0 as SMALLINT),cast (-10 as SMALLINT));
 go
 ~~ROW COUNT: 1~~
 
-Insert into sourceTable values (cast (002 as SMALLINT),cast (-029 as SMALLINT));
+Insert into h0e00a1_sourceTable values (cast (002 as SMALLINT),cast (-029 as SMALLINT));
 go
 ~~ROW COUNT: 1~~
 
-Insert into sourceTable values (cast (876 as SMALLINT),cast (-1234 as SMALLINT));
+Insert into h0e00a1_sourceTable values (cast (876 as SMALLINT),cast (-1234 as SMALLINT));
 go
 ~~ROW COUNT: 1~~
 
-Insert into sourceTable values (cast (-32768 as SMALLINT),cast (32767 as SMALLINT));
+Insert into h0e00a1_sourceTable values (cast (-32768 as SMALLINT),cast (32767 as SMALLINT));
 go
 ~~ROW COUNT: 1~~
 
-Insert into sourceTable values (cast (NULL as SMALLINT), cast (100 as SMALLINT));
+Insert into h0e00a1_sourceTable values (cast (NULL as SMALLINT), cast (100 as SMALLINT));
 go
 ~~ROW COUNT: 1~~
 
-insertbulk#!#sourceTable#!#destinationTable
+insertbulk#!#h0e00a1_sourceTable#!#h0e00a1_destinationTable
 ~~ROW COUNT: 2~~
 
 go
-Select * from sourceTable;
+Select * from h0e00a1_sourceTable;
 go
 ~~START~~
 sql_variant#!#sql_variant
@@ -141,7 +141,7 @@ sql_variant#!#sql_variant
 <NULL>#!#100
 ~~END~~
 
-Select * from destinationTable;
+Select * from h0e00a1_destinationTable;
 go
 ~~START~~
 sql_variant#!#sql_variant
@@ -152,42 +152,42 @@ sql_variant#!#sql_variant
 <NULL>#!#100
 ~~END~~
 
-drop table sourceTable;
+drop table h0e00a1_sourceTable;
 go
-drop table destinationTable;
+drop table h0e00a1_destinationTable;
 go
 
 
 
-Create table sourceTable(a sql_variant, b sql_variant not null);
+Create table h0e00a1_sourceTable(a sql_variant, b sql_variant not null);
 go
-Create table destinationTable(a sql_variant, b sql_variant not null);
+Create table h0e00a1_destinationTable(a sql_variant, b sql_variant not null);
 go
-Insert into sourceTable values (cast (0 as INT),cast (-10 as INT));
+Insert into h0e00a1_sourceTable values (cast (0 as INT),cast (-10 as INT));
 go
 ~~ROW COUNT: 1~~
 
-Insert into sourceTable values (cast (-12345 as INT),cast (10 as INT));
+Insert into h0e00a1_sourceTable values (cast (-12345 as INT),cast (10 as INT));
 go
 ~~ROW COUNT: 1~~
 
-Insert into sourceTable values (cast (004 as INT),cast (224466 as INT));
+Insert into h0e00a1_sourceTable values (cast (004 as INT),cast (224466 as INT));
 go
 ~~ROW COUNT: 1~~
 
-Insert into sourceTable values (cast (-2147483648 as INT),cast (2147483647 as INT));
+Insert into h0e00a1_sourceTable values (cast (-2147483648 as INT),cast (2147483647 as INT));
 go
 ~~ROW COUNT: 1~~
 
-Insert into sourceTable values (cast (NULL as INT), cast (100 as INT));
+Insert into h0e00a1_sourceTable values (cast (NULL as INT), cast (100 as INT));
 go
 ~~ROW COUNT: 1~~
 
-insertbulk#!#sourceTable#!#destinationTable
+insertbulk#!#h0e00a1_sourceTable#!#h0e00a1_destinationTable
 ~~ROW COUNT: 2~~
 
 go
-Select * from sourceTable;
+Select * from h0e00a1_sourceTable;
 go
 ~~START~~
 sql_variant#!#sql_variant
@@ -198,7 +198,7 @@ sql_variant#!#sql_variant
 <NULL>#!#100
 ~~END~~
 
-Select * from destinationTable;
+Select * from h0e00a1_destinationTable;
 go
 ~~START~~
 sql_variant#!#sql_variant
@@ -209,42 +209,42 @@ sql_variant#!#sql_variant
 <NULL>#!#100
 ~~END~~
 
-drop table sourceTable;
+drop table h0e00a1_sourceTable;
 go
-drop table destinationTable;
+drop table h0e00a1_destinationTable;
 go
 
 
 
-Create table sourceTable(a sql_variant, b sql_variant not null);
+Create table h0e00a1_sourceTable(a sql_variant, b sql_variant not null);
 go
-Create table destinationTable(a sql_variant, b sql_variant not null);
+Create table h0e00a1_destinationTable(a sql_variant, b sql_variant not null);
 go
-Insert into sourceTable values (cast (0 as BIGINT),cast (-120 as BIGINT));
+Insert into h0e00a1_sourceTable values (cast (0 as BIGINT),cast (-120 as BIGINT));
 go
 ~~ROW COUNT: 1~~
 
-Insert into sourceTable values (cast (-12345 as BIGINT),cast (00100 as BIGINT));
+Insert into h0e00a1_sourceTable values (cast (-12345 as BIGINT),cast (00100 as BIGINT));
 go
 ~~ROW COUNT: 1~~
 
-Insert into sourceTable values (cast (-12245532534 as BIGINT),cast (00000000000000086 as BIGINT));
+Insert into h0e00a1_sourceTable values (cast (-12245532534 as BIGINT),cast (00000000000000086 as BIGINT));
 go
 ~~ROW COUNT: 1~~
 
-Insert into sourceTable values (cast (-9223372036854775808 as BIGINT),cast (9223372036854775807 as BIGINT));
+Insert into h0e00a1_sourceTable values (cast (-9223372036854775808 as BIGINT),cast (9223372036854775807 as BIGINT));
 go
 ~~ROW COUNT: 1~~
 
-Insert into sourceTable values (cast (NULL as BIGINT), cast (-004 as BIGINT));
+Insert into h0e00a1_sourceTable values (cast (NULL as BIGINT), cast (-004 as BIGINT));
 go
 ~~ROW COUNT: 1~~
 
-insertbulk#!#sourceTable#!#destinationTable
+insertbulk#!#h0e00a1_sourceTable#!#h0e00a1_destinationTable
 ~~ROW COUNT: 2~~
 
 go
-Select * from sourceTable;
+Select * from h0e00a1_sourceTable;
 go
 ~~START~~
 sql_variant#!#sql_variant
@@ -255,7 +255,7 @@ sql_variant#!#sql_variant
 <NULL>#!#-4
 ~~END~~
 
-Select * from destinationTable;
+Select * from h0e00a1_destinationTable;
 go
 ~~START~~
 sql_variant#!#sql_variant
@@ -266,41 +266,41 @@ sql_variant#!#sql_variant
 <NULL>#!#-4
 ~~END~~
 
-drop table sourceTable;
+drop table h0e00a1_sourceTable;
 go
-drop table destinationTable;
+drop table h0e00a1_destinationTable;
 go
 
 
-Create table sourceTable(a sql_variant, b sql_variant not null);
+Create table h0e00a1_sourceTable(a sql_variant, b sql_variant not null);
 go
-Create table destinationTable(a sql_variant, b sql_variant not null);
+Create table h0e00a1_destinationTable(a sql_variant, b sql_variant not null);
 go
-Insert into sourceTable values (cast (0 as REAL),cast (1.050 as REAL));
+Insert into h0e00a1_sourceTable values (cast (0 as REAL),cast (1.050 as REAL));
 go
 ~~ROW COUNT: 1~~
 
-Insert into sourceTable values (cast (-004 as REAL),cast (01.05 as REAL));
+Insert into h0e00a1_sourceTable values (cast (-004 as REAL),cast (01.05 as REAL));
 go
 ~~ROW COUNT: 1~~
 
-Insert into sourceTable values (cast (00000000000000086 as REAL),cast (-0122455324.5 as REAL));
+Insert into h0e00a1_sourceTable values (cast (00000000000000086 as REAL),cast (-0122455324.5 as REAL));
 go
 ~~ROW COUNT: 1~~
 
-Insert into sourceTable values (cast (3.40E+38 as REAL),cast (-3.40E+38 as REAL));
+Insert into h0e00a1_sourceTable values (cast (3.40E+38 as REAL),cast (-3.40E+38 as REAL));
 go
 ~~ROW COUNT: 1~~
 
-Insert into sourceTable values (cast (NULL as REAL), cast (-000002 as REAL));
+Insert into h0e00a1_sourceTable values (cast (NULL as REAL), cast (-000002 as REAL));
 go
 ~~ROW COUNT: 1~~
 
-insertbulk#!#sourceTable#!#destinationTable
+insertbulk#!#h0e00a1_sourceTable#!#h0e00a1_destinationTable
 ~~ROW COUNT: 2~~
 
 go
-Select * from sourceTable;
+Select * from h0e00a1_sourceTable;
 go
 ~~START~~
 sql_variant#!#sql_variant
@@ -311,7 +311,7 @@ sql_variant#!#sql_variant
 <NULL>#!#-2.0
 ~~END~~
 
-Select * from destinationTable;
+Select * from h0e00a1_destinationTable;
 go
 ~~START~~
 sql_variant#!#sql_variant
@@ -322,41 +322,41 @@ sql_variant#!#sql_variant
 <NULL>#!#-2.0
 ~~END~~
 
-drop table sourceTable;
+drop table h0e00a1_sourceTable;
 go
-drop table destinationTable;
+drop table h0e00a1_destinationTable;
 go
 
 
-Create table sourceTable(a sql_variant, b sql_variant not null);
+Create table h0e00a1_sourceTable(a sql_variant, b sql_variant not null);
 go
-Create table destinationTable(a sql_variant, b sql_variant not null);
+Create table h0e00a1_destinationTable(a sql_variant, b sql_variant not null);
 go
-Insert into sourceTable values (cast (0 as FLOAT),cast (1.050 as FLOAT));
+Insert into h0e00a1_sourceTable values (cast (0 as FLOAT),cast (1.050 as FLOAT));
 go
 ~~ROW COUNT: 1~~
 
-Insert into sourceTable values (cast (-0012345234.5 as FLOAT),cast (01.05 as FLOAT));
+Insert into h0e00a1_sourceTable values (cast (-0012345234.5 as FLOAT),cast (01.05 as FLOAT));
 go
 ~~ROW COUNT: 1~~
 
-Insert into sourceTable values (cast (00000000000086 as FLOAT),cast (-00000002 as FLOAT));
+Insert into h0e00a1_sourceTable values (cast (00000000000086 as FLOAT),cast (-00000002 as FLOAT));
 go
 ~~ROW COUNT: 1~~
 
-Insert into sourceTable values (cast (-1.79E+308 as FLOAT),cast (1.79E+308 as FLOAT));
+Insert into h0e00a1_sourceTable values (cast (-1.79E+308 as FLOAT),cast (1.79E+308 as FLOAT));
 go
 ~~ROW COUNT: 1~~
 
-Insert into sourceTable values (cast (NULL as FLOAT), cast (100 as FLOAT));
+Insert into h0e00a1_sourceTable values (cast (NULL as FLOAT), cast (100 as FLOAT));
 go
 ~~ROW COUNT: 1~~
 
-insertbulk#!#sourceTable#!#destinationTable
+insertbulk#!#h0e00a1_sourceTable#!#h0e00a1_destinationTable
 ~~ROW COUNT: 2~~
 
 go
-Select * from sourceTable;
+Select * from h0e00a1_sourceTable;
 go
 ~~START~~
 sql_variant#!#sql_variant
@@ -367,7 +367,7 @@ sql_variant#!#sql_variant
 <NULL>#!#100.0
 ~~END~~
 
-Select * from destinationTable;
+Select * from h0e00a1_destinationTable;
 go
 ~~START~~
 sql_variant#!#sql_variant
@@ -378,15 +378,15 @@ sql_variant#!#sql_variant
 <NULL>#!#100.0
 ~~END~~
 
-drop table sourceTable;
+drop table h0e00a1_sourceTable;
 go
-drop table destinationTable;
+drop table h0e00a1_destinationTable;
 go
 
 
-CREATE TABLE money_dt(a sql_variant, b sql_variant);
+CREATE TABLE h0e00a1_money_dt(a sql_variant, b sql_variant);
 go
-prepst#!#INSERT INTO money_dt(a, b) VALUES (?, ?) #!#smallmoney|-|a|-|100.5#!#money|-|b|-|10.05
+prepst#!#INSERT INTO h0e00a1_money_dt(a, b) VALUES (?, ?) #!#smallmoney|-|a|-|100.5#!#money|-|b|-|10.05
 ~~ROW COUNT: 1~~
 
 go
@@ -426,7 +426,7 @@ prepst#!#exec#!#smallmoney|-|a|-|<NULL>#!#money|-|b|-|<NULL>
 ~~ROW COUNT: 1~~
 
 go
-SELECT * FROM money_dt;
+SELECT * FROM h0e00a1_money_dt;
 go
 ~~START~~
 sql_variant#!#sql_variant
@@ -442,26 +442,26 @@ sql_variant#!#sql_variant
 <NULL>#!#<NULL>
 ~~END~~
 
-DROP TABLE money_dt;
+DROP TABLE h0e00a1_money_dt;
 go
 
-Create table sourceTable(a sql_variant, b sql_variant not null);
+Create table h0e00a1_sourceTable(a sql_variant, b sql_variant not null);
 go
-Create table destinationTable(a sql_variant, b sql_variant not null);
+Create table h0e00a1_destinationTable(a sql_variant, b sql_variant not null);
 go
-Insert into sourceTable values (cast (0 as MONEY),cast ('$1050' as MONEY));
+Insert into h0e00a1_sourceTable values (cast (0 as MONEY),cast ('$1050' as MONEY));
 go
 ~~ROW COUNT: 1~~
 
-Insert into sourceTable values (cast (NULL as MONEY), cast (-000002 as MONEY));
+Insert into h0e00a1_sourceTable values (cast (NULL as MONEY), cast (-000002 as MONEY));
 go
 ~~ROW COUNT: 1~~
 
-insertbulk#!#sourceTable#!#destinationTable
+insertbulk#!#h0e00a1_sourceTable#!#h0e00a1_destinationTable
 ~~ROW COUNT: 2~~
 
 go
-Select * from sourceTable;
+Select * from h0e00a1_sourceTable;
 go
 ~~START~~
 sql_variant#!#sql_variant
@@ -469,7 +469,7 @@ sql_variant#!#sql_variant
 <NULL>#!#-2.0000
 ~~END~~
 
-Select * from destinationTable;
+Select * from h0e00a1_destinationTable;
 go
 ~~START~~
 sql_variant#!#sql_variant
@@ -477,29 +477,29 @@ sql_variant#!#sql_variant
 <NULL>#!#-2.0000
 ~~END~~
 
-drop table sourceTable;
+drop table h0e00a1_sourceTable;
 go
-drop table destinationTable;
+drop table h0e00a1_destinationTable;
 go
 
 
-Create table sourceTable(a sql_variant, b sql_variant not null);
+Create table h0e00a1_sourceTable(a sql_variant, b sql_variant not null);
 go
-Create table destinationTable(a sql_variant, b sql_variant not null);
+Create table h0e00a1_destinationTable(a sql_variant, b sql_variant not null);
 go
-Insert into sourceTable values (cast (0 as SMALLMONEY),cast ('$1050' as SMALLMONEY));
+Insert into h0e00a1_sourceTable values (cast (0 as SMALLMONEY),cast ('$1050' as SMALLMONEY));
 go
 ~~ROW COUNT: 1~~
 
-Insert into sourceTable values (cast (NULL as SMALLMONEY), cast (-000002 as SMALLMONEY));
+Insert into h0e00a1_sourceTable values (cast (NULL as SMALLMONEY), cast (-000002 as SMALLMONEY));
 go
 ~~ROW COUNT: 1~~
 
-insertbulk#!#sourceTable#!#destinationTable
+insertbulk#!#h0e00a1_sourceTable#!#h0e00a1_destinationTable
 ~~ROW COUNT: 2~~
 
 go
-Select * from sourceTable;
+Select * from h0e00a1_sourceTable;
 go
 ~~START~~
 sql_variant#!#sql_variant
@@ -507,7 +507,7 @@ sql_variant#!#sql_variant
 <NULL>#!#-2.0000
 ~~END~~
 
-Select * from destinationTable;
+Select * from h0e00a1_destinationTable;
 go
 ~~START~~
 sql_variant#!#sql_variant
@@ -515,30 +515,30 @@ sql_variant#!#sql_variant
 <NULL>#!#-2.0000
 ~~END~~
 
-drop table sourceTable;
+drop table h0e00a1_sourceTable;
 go
-drop table destinationTable;
+drop table h0e00a1_destinationTable;
 go
 
 
 
-Create table sourceTable(a sql_variant, b sql_variant not null);
+Create table h0e00a1_sourceTable(a sql_variant, b sql_variant not null);
 go
-Create table destinationTable(a sql_variant, b sql_variant not null);
+Create table h0e00a1_destinationTable(a sql_variant, b sql_variant not null);
 go
-INSERT INTO sourceTable values(CAST('2000-12-13' as DATE), CAST('1900-02-28' as DATE))
+INSERT INTO h0e00a1_sourceTable values(CAST('2000-12-13' as DATE), CAST('1900-02-28' as DATE))
 go
 ~~ROW COUNT: 1~~
 
-INSERT INTO sourceTable values(CAST(NULL as DATE), CAST('0001-01-01' as DATE))
+INSERT INTO h0e00a1_sourceTable values(CAST(NULL as DATE), CAST('0001-01-01' as DATE))
 go
 ~~ROW COUNT: 1~~
 
-insertbulk#!#sourceTable#!#destinationTable
+insertbulk#!#h0e00a1_sourceTable#!#h0e00a1_destinationTable
 ~~ROW COUNT: 2~~
 
 go
-Select * from sourceTable;
+Select * from h0e00a1_sourceTable;
 go
 ~~START~~
 sql_variant#!#sql_variant
@@ -546,7 +546,7 @@ sql_variant#!#sql_variant
 <NULL>#!#0001-01-01
 ~~END~~
 
-Select * from destinationTable;
+Select * from h0e00a1_destinationTable;
 go
 ~~START~~
 sql_variant#!#sql_variant
@@ -554,38 +554,38 @@ sql_variant#!#sql_variant
 <NULL>#!#0001-01-01
 ~~END~~
 
-drop table sourceTable;
+drop table h0e00a1_sourceTable;
 go
-drop table destinationTable;
+drop table h0e00a1_destinationTable;
 go
 
 
 
-Create table sourceTable(a sql_variant, b sql_variant not null);
+Create table h0e00a1_sourceTable(a sql_variant, b sql_variant not null);
 go
-Create table destinationTable(a sql_variant, b sql_variant not null);
+Create table h0e00a1_destinationTable(a sql_variant, b sql_variant not null);
 go
-INSERT INTO sourceTable values(CAST('2007-05-08 12:35:29' as SMALLDATETIME), CAST('2007-05-08 12:35:30' as SMALLDATETIME))
+INSERT INTO h0e00a1_sourceTable values(CAST('2007-05-08 12:35:29' as SMALLDATETIME), CAST('2007-05-08 12:35:30' as SMALLDATETIME))
 go
 ~~ROW COUNT: 1~~
 
-INSERT INTO sourceTable values(CAST('2007-05-08 12:59:59.998' as SMALLDATETIME), CAST('2000-02-28 23:59:59.999' as SMALLDATETIME))
+INSERT INTO h0e00a1_sourceTable values(CAST('2007-05-08 12:59:59.998' as SMALLDATETIME), CAST('2000-02-28 23:59:59.999' as SMALLDATETIME))
 go
 ~~ROW COUNT: 1~~
 
-INSERT INTO sourceTable values(CAST('1900-02-28 23:59:59.999' as SMALLDATETIME), CAST('2000-02-28 23:45:29.999' as SMALLDATETIME))
+INSERT INTO h0e00a1_sourceTable values(CAST('1900-02-28 23:59:59.999' as SMALLDATETIME), CAST('2000-02-28 23:45:29.999' as SMALLDATETIME))
 go
 ~~ROW COUNT: 1~~
 
-INSERT INTO sourceTable values(CAST(NULL as SMALLDATETIME), CAST('1900-01-01 00:00:00' as SMALLDATETIME))
+INSERT INTO h0e00a1_sourceTable values(CAST(NULL as SMALLDATETIME), CAST('1900-01-01 00:00:00' as SMALLDATETIME))
 go
 ~~ROW COUNT: 1~~
 
-insertbulk#!#sourceTable#!#destinationTable
+insertbulk#!#h0e00a1_sourceTable#!#h0e00a1_destinationTable
 ~~ROW COUNT: 2~~
 
 go
-Select * from sourceTable;
+Select * from h0e00a1_sourceTable;
 go
 ~~START~~
 sql_variant#!#sql_variant
@@ -595,7 +595,7 @@ sql_variant#!#sql_variant
 <NULL>#!#1900-01-01 00:00:00.0
 ~~END~~
 
-Select * from destinationTable;
+Select * from h0e00a1_destinationTable;
 go
 ~~START~~
 sql_variant#!#sql_variant
@@ -605,43 +605,43 @@ sql_variant#!#sql_variant
 <NULL>#!#1900-01-01 00:00:00.0
 ~~END~~
 
-drop table sourceTable;
+drop table h0e00a1_sourceTable;
 go
-drop table destinationTable;
+drop table h0e00a1_destinationTable;
 go
 
 
 
 
-Create table sourceTable(a sql_variant, b sql_variant not null);
+Create table h0e00a1_sourceTable(a sql_variant, b sql_variant not null);
 go
-Create table destinationTable(a sql_variant, b sql_variant not null);
+Create table h0e00a1_destinationTable(a sql_variant, b sql_variant not null);
 go
-INSERT INTO sourceTable values(CAST('2000-12-13 12:58:23.123' as DATETIME), CAST('1900-02-28 23:59:59.989' as DATETIME))
-go
-~~ROW COUNT: 1~~
-
-INSERT INTO sourceTable values(CAST('1900-02-28 23:59:59.990' as DATETIME), CAST('1900-02-28 23:59:59.992' as DATETIME))
+INSERT INTO h0e00a1_sourceTable values(CAST('2000-12-13 12:58:23.123' as DATETIME), CAST('1900-02-28 23:59:59.989' as DATETIME))
 go
 ~~ROW COUNT: 1~~
 
-INSERT INTO sourceTable values(CAST('1900-02-28 23:59:59.994' as DATETIME), CAST('1900-02-28 23:59:59.996' as DATETIME))
+INSERT INTO h0e00a1_sourceTable values(CAST('1900-02-28 23:59:59.990' as DATETIME), CAST('1900-02-28 23:59:59.992' as DATETIME))
 go
 ~~ROW COUNT: 1~~
 
-INSERT INTO sourceTable values(CAST('1900-02-28 23:59:59.998' as DATETIME), CAST('1753-01-01 00:00:00.000' as DATETIME))
+INSERT INTO h0e00a1_sourceTable values(CAST('1900-02-28 23:59:59.994' as DATETIME), CAST('1900-02-28 23:59:59.996' as DATETIME))
 go
 ~~ROW COUNT: 1~~
 
-INSERT INTO sourceTable values(CAST(NULL as DATETIME), CAST('9999-12-31 23:59:59.997' as DATETIME))
+INSERT INTO h0e00a1_sourceTable values(CAST('1900-02-28 23:59:59.998' as DATETIME), CAST('1753-01-01 00:00:00.000' as DATETIME))
 go
 ~~ROW COUNT: 1~~
 
-insertbulk#!#sourceTable#!#destinationTable
+INSERT INTO h0e00a1_sourceTable values(CAST(NULL as DATETIME), CAST('9999-12-31 23:59:59.997' as DATETIME))
+go
+~~ROW COUNT: 1~~
+
+insertbulk#!#h0e00a1_sourceTable#!#h0e00a1_destinationTable
 ~~ROW COUNT: 2~~
 
 go
-Select * from sourceTable;
+Select * from h0e00a1_sourceTable;
 go
 ~~START~~
 sql_variant#!#sql_variant
@@ -652,7 +652,7 @@ sql_variant#!#sql_variant
 <NULL>#!#9999-12-31 23:59:59.997
 ~~END~~
 
-Select * from destinationTable;
+Select * from h0e00a1_destinationTable;
 go
 ~~START~~
 sql_variant#!#sql_variant
@@ -663,33 +663,33 @@ sql_variant#!#sql_variant
 <NULL>#!#9999-12-31 23:59:59.997
 ~~END~~
 
-drop table sourceTable;
+drop table h0e00a1_sourceTable;
 go
-drop table destinationTable;
+drop table h0e00a1_destinationTable;
 go
 
 
-Create table sourceTable(a sql_variant, b sql_variant not null);
+Create table h0e00a1_sourceTable(a sql_variant, b sql_variant not null);
 go
-Create table destinationTable(a sql_variant, b sql_variant not null);
+Create table h0e00a1_destinationTable(a sql_variant, b sql_variant not null);
 go
-Insert into sourceTable values (cast ('Satarupa' as CHAR(24)),cast ('    Satarupa' as CHAR(24)));
+Insert into h0e00a1_sourceTable values (cast ('Satarupa' as CHAR(24)),cast ('    Satarupa' as CHAR(24)));
 go
 ~~ROW COUNT: 1~~
 
-Insert into sourceTable values (cast ('' as CHAR(24)),cast ('   S,B' as CHAR(24)));
+Insert into h0e00a1_sourceTable values (cast ('' as CHAR(24)),cast ('   S,B' as CHAR(24)));
 go
 ~~ROW COUNT: 1~~
 
-Insert into sourceTable values (cast (NULL as CHAR(24)), cast ('  ' as CHAR(24)));
+Insert into h0e00a1_sourceTable values (cast (NULL as CHAR(24)), cast ('  ' as CHAR(24)));
 go
 ~~ROW COUNT: 1~~
 
-insertbulk#!#sourceTable#!#destinationTable
+insertbulk#!#h0e00a1_sourceTable#!#h0e00a1_destinationTable
 ~~ROW COUNT: 2~~
 
 go
-Select * from sourceTable;
+Select * from h0e00a1_sourceTable;
 go
 ~~START~~
 sql_variant#!#sql_variant
@@ -698,7 +698,7 @@ Satarupa                #!#    Satarupa
 <NULL>#!#                        
 ~~END~~
 
-Select * from destinationTable;
+Select * from h0e00a1_destinationTable;
 go
 ~~START~~
 sql_variant#!#sql_variant
@@ -707,48 +707,38 @@ Satarupa                #!#    Satarupa
 <NULL>#!#                        
 ~~END~~
 
-drop table sourceTable;
+drop table h0e00a1_sourceTable;
 go
-drop table destinationTable;
+drop table h0e00a1_destinationTable;
 go
 
 
 
-Create table sourceTable(a sql_variant, b sql_variant not null);
+Create table h0e00a1_sourceTable(a sql_variant, b sql_variant not null);
 go
-Create table destinationTable(a sql_variant, b sql_variant not null);
+Create table h0e00a1_destinationTable(a sql_variant, b sql_variant not null);
 go
-Insert into sourceTable values (cast ('Satarupa' as NCHAR(24)),cast ('    Satarupa' as NCHAR(24)));
+Insert into h0e00a1_sourceTable values (cast ('Satarupa' as NCHAR(24)),cast ('    Satarupa' as NCHAR(24)));
 go
 ~~ROW COUNT: 1~~
 
-Insert into sourceTable values (cast ('' as NCHAR(24)),cast ('   S,B' as NCHAR(24)));
+Insert into h0e00a1_sourceTable values (cast ('' as NCHAR(24)),cast ('   S,B' as NCHAR(24)));
 go
 ~~ROW COUNT: 1~~
 
-INSERT INTO sourceTable  values(cast (' dthdcjdfjwf dwfw fgegegeg' as NCHAR(24)), cast ('😊😋😎😍😅😆' as NCHAR(24)))
+INSERT INTO h0e00a1_sourceTable  values(cast (' dthdcjdfjwf dwfw fgegegeg' as NCHAR(24)), cast ('😊😋😎😍😅😆' as NCHAR(24)))
 go
 ~~ROW COUNT: 1~~
 
-Insert into sourceTable values (cast (NULL as NCHAR(24)), cast ('  ' as NCHAR(24)));
+Insert into h0e00a1_sourceTable values (cast (NULL as NCHAR(24)), cast ('  ' as NCHAR(24)));
 go
 ~~ROW COUNT: 1~~
 
-insertbulk#!#sourceTable#!#destinationTable
+insertbulk#!#h0e00a1_sourceTable#!#h0e00a1_destinationTable
 ~~ROW COUNT: 2~~
 
 go
-Select * from sourceTable;
-go
-~~START~~
-sql_variant#!#sql_variant
-Satarupa                #!#    Satarupa            
-                        #!#   S,B                  
- dthdcjdfjwf dwfw fgegeg#!#😊😋😎😍😅😆                  
-<NULL>#!#                        
-~~END~~
-
-Select * from destinationTable;
+Select * from h0e00a1_sourceTable;
 go
 ~~START~~
 sql_variant#!#sql_variant
@@ -758,38 +748,48 @@ Satarupa                #!#    Satarupa
 <NULL>#!#                        
 ~~END~~
 
-drop table sourceTable;
+Select * from h0e00a1_destinationTable;
 go
-drop table destinationTable;
+~~START~~
+sql_variant#!#sql_variant
+Satarupa                #!#    Satarupa            
+                        #!#   S,B                  
+ dthdcjdfjwf dwfw fgegeg#!#😊😋😎😍😅😆                  
+<NULL>#!#                        
+~~END~~
+
+drop table h0e00a1_sourceTable;
+go
+drop table h0e00a1_destinationTable;
 go
 
 
 
-Create table sourceTable(a sql_variant, b sql_variant not null);
+Create table h0e00a1_sourceTable(a sql_variant, b sql_variant not null);
 go
-Create table destinationTable(a sql_variant, b sql_variant not null);
+Create table h0e00a1_destinationTable(a sql_variant, b sql_variant not null);
 go
-Insert into sourceTable values (cast ('Satarupa' as NVARCHAR(24)),cast ('    Satarupa' as NVARCHAR(24)));
+Insert into h0e00a1_sourceTable values (cast ('Satarupa' as NVARCHAR(24)),cast ('    Satarupa' as NVARCHAR(24)));
 go
 ~~ROW COUNT: 1~~
 
-Insert into sourceTable values (cast ('' as NVARCHAR(24)),cast ('   S,B' as NVARCHAR(24)));
+Insert into h0e00a1_sourceTable values (cast ('' as NVARCHAR(24)),cast ('   S,B' as NVARCHAR(24)));
 go
 ~~ROW COUNT: 1~~
 
-INSERT INTO sourceTable  values(cast (' dthdcjdfjwf dwfw fgegegeg' as NVARCHAR(24)), cast ('😊😋😎😍😅😆' as NVARCHAR(24)))
+INSERT INTO h0e00a1_sourceTable  values(cast (' dthdcjdfjwf dwfw fgegegeg' as NVARCHAR(24)), cast ('😊😋😎😍😅😆' as NVARCHAR(24)))
 go
 ~~ROW COUNT: 1~~
 
-Insert into sourceTable values (cast (NULL as NVARCHAR(24)), cast ('  ' as NVARCHAR(24)));
+Insert into h0e00a1_sourceTable values (cast (NULL as NVARCHAR(24)), cast ('  ' as NVARCHAR(24)));
 go
 ~~ROW COUNT: 1~~
 
-insertbulk#!#sourceTable#!#destinationTable
+insertbulk#!#h0e00a1_sourceTable#!#h0e00a1_destinationTable
 ~~ROW COUNT: 2~~
 
 go
-Select * from sourceTable;
+Select * from h0e00a1_sourceTable;
 go
 ~~START~~
 sql_variant#!#sql_variant
@@ -799,7 +799,7 @@ Satarupa#!#    Satarupa
 <NULL>#!#  
 ~~END~~
 
-Select * from destinationTable;
+Select * from h0e00a1_destinationTable;
 go
 ~~START~~
 sql_variant#!#sql_variant
@@ -809,35 +809,35 @@ Satarupa#!#    Satarupa
 <NULL>#!#  
 ~~END~~
 
-drop table sourceTable;
+drop table h0e00a1_sourceTable;
 go
-drop table destinationTable;
+drop table h0e00a1_destinationTable;
 go
 
 
 
 
-Create table sourceTable(a sql_variant, b sql_variant not null);
+Create table h0e00a1_sourceTable(a sql_variant, b sql_variant not null);
 go
-Create table destinationTable(a sql_variant, b sql_variant not null);
+Create table h0e00a1_destinationTable(a sql_variant, b sql_variant not null);
 go
-INSERT INTO sourceTable values(CAST('51f178a6-53c7-472c-9be1-1c08942342d7' as uniqueidentifier), CAST('bab96bc8-60b9-40dd-b0de-c90a80f5739e' as uniqueidentifier)) 
-go
-~~ROW COUNT: 1~~
-
-INSERT INTO sourceTable values(CAST('dba2726c-2131-409f-aefa-5c8079571623' as uniqueidentifier), CAST('51f178a6-53c7-472c-9be1-1c08942342d7thisIsTooLong' as uniqueidentifier)) 
+INSERT INTO h0e00a1_sourceTable values(CAST('51f178a6-53c7-472c-9be1-1c08942342d7' as uniqueidentifier), CAST('bab96bc8-60b9-40dd-b0de-c90a80f5739e' as uniqueidentifier)) 
 go
 ~~ROW COUNT: 1~~
 
-INSERT INTO sourceTable values(NULL, CAST('60aeaa5c-e272-4b17-bad0-c25710fd7a60' as uniqueidentifier)) 
+INSERT INTO h0e00a1_sourceTable values(CAST('dba2726c-2131-409f-aefa-5c8079571623' as uniqueidentifier), CAST('51f178a6-53c7-472c-9be1-1c08942342d7thisIsTooLong' as uniqueidentifier)) 
 go
 ~~ROW COUNT: 1~~
 
-insertbulk#!#sourceTable#!#destinationTable
+INSERT INTO h0e00a1_sourceTable values(NULL, CAST('60aeaa5c-e272-4b17-bad0-c25710fd7a60' as uniqueidentifier)) 
+go
+~~ROW COUNT: 1~~
+
+insertbulk#!#h0e00a1_sourceTable#!#h0e00a1_destinationTable
 ~~ROW COUNT: 2~~
 
 go
-Select * from sourceTable;
+Select * from h0e00a1_sourceTable;
 go
 ~~START~~
 sql_variant#!#sql_variant
@@ -846,7 +846,7 @@ DBA2726C-2131-409F-AEFA-5C8079571623#!#51F178A6-53C7-472C-9BE1-1C08942342D7
 <NULL>#!#60AEAA5C-E272-4B17-BAD0-C25710FD7A60
 ~~END~~
 
-Select * from destinationTable;
+Select * from h0e00a1_destinationTable;
 go
 ~~START~~
 sql_variant#!#sql_variant
@@ -855,32 +855,32 @@ DBA2726C-2131-409F-AEFA-5C8079571623#!#51F178A6-53C7-472C-9BE1-1C08942342D7
 <NULL>#!#60AEAA5C-E272-4B17-BAD0-C25710FD7A60
 ~~END~~
 
-drop table sourceTable;
+drop table h0e00a1_sourceTable;
 go
-drop table destinationTable;
+drop table h0e00a1_destinationTable;
 go
 
-Create table sourceTable(a sql_variant, b sql_variant not null);
+Create table h0e00a1_sourceTable(a sql_variant, b sql_variant not null);
 go
-Create table destinationTable(a sql_variant, b sql_variant not null);
+Create table h0e00a1_destinationTable(a sql_variant, b sql_variant not null);
 go
-Insert into sourceTable values (cast ('Delhi' as VARCHAR(24)),cast ('    Surat' as VARCHAR(24)));
+Insert into h0e00a1_sourceTable values (cast ('Delhi' as VARCHAR(24)),cast ('    Surat' as VARCHAR(24)));
 go
 ~~ROW COUNT: 1~~
 
-Insert into sourceTable values (cast ('' as VARCHAR(24)),cast ('   S,B' as VARCHAR(24)));
+Insert into h0e00a1_sourceTable values (cast ('' as VARCHAR(24)),cast ('   S,B' as VARCHAR(24)));
 go
 ~~ROW COUNT: 1~~
 
-Insert into sourceTable values (cast (NULL as VARCHAR(24)), cast ('  ' as VARCHAR(24)));
+Insert into h0e00a1_sourceTable values (cast (NULL as VARCHAR(24)), cast ('  ' as VARCHAR(24)));
 go
 ~~ROW COUNT: 1~~
 
-insertbulk#!#sourceTable#!#destinationTable
+insertbulk#!#h0e00a1_sourceTable#!#h0e00a1_destinationTable
 ~~ROW COUNT: 2~~
 
 go
-Select * from sourceTable;
+Select * from h0e00a1_sourceTable;
 go
 ~~START~~
 sql_variant#!#sql_variant
@@ -889,7 +889,7 @@ Delhi#!#    Surat
 <NULL>#!#  
 ~~END~~
 
-Select * from destinationTable;
+Select * from h0e00a1_destinationTable;
 go
 ~~START~~
 sql_variant#!#sql_variant
@@ -898,32 +898,32 @@ Delhi#!#    Surat
 <NULL>#!#  
 ~~END~~
 
-drop table sourceTable;
+drop table h0e00a1_sourceTable;
 go
-drop table destinationTable;
+drop table h0e00a1_destinationTable;
 go
 
-Create table sourceTable(a sql_variant, b sql_variant not null);
+Create table h0e00a1_sourceTable(a sql_variant, b sql_variant not null);
 go
-Create table destinationTable(a sql_variant, b sql_variant not null);
+Create table h0e00a1_destinationTable(a sql_variant, b sql_variant not null);
 go
-Insert into sourceTable values (cast ('Delhi' as char(24)),cast ('    Surat' as char(24)));
+Insert into h0e00a1_sourceTable values (cast ('Delhi' as char(24)),cast ('    Surat' as char(24)));
 go
 ~~ROW COUNT: 1~~
 
-Insert into sourceTable values (cast ('' as char(24)),cast ('   S,B' as char(24)));
+Insert into h0e00a1_sourceTable values (cast ('' as char(24)),cast ('   S,B' as char(24)));
 go
 ~~ROW COUNT: 1~~
 
-Insert into sourceTable values (cast (NULL as char(24)), cast ('  ' as char(24)));
+Insert into h0e00a1_sourceTable values (cast (NULL as char(24)), cast ('  ' as char(24)));
 go
 ~~ROW COUNT: 1~~
 
-insertbulk#!#sourceTable#!#destinationTable
+insertbulk#!#h0e00a1_sourceTable#!#h0e00a1_destinationTable
 ~~ROW COUNT: 2~~
 
 go
-Select * from sourceTable;
+Select * from h0e00a1_sourceTable;
 go
 ~~START~~
 sql_variant#!#sql_variant
@@ -932,7 +932,7 @@ Delhi                   #!#    Surat
 <NULL>#!#                        
 ~~END~~
 
-Select * from destinationTable;
+Select * from h0e00a1_destinationTable;
 go
 ~~START~~
 sql_variant#!#sql_variant
@@ -941,26 +941,26 @@ Delhi                   #!#    Surat
 <NULL>#!#                        
 ~~END~~
 
-drop table sourceTable;
+drop table h0e00a1_sourceTable;
 go
-drop table destinationTable;
+drop table h0e00a1_destinationTable;
 go
 
-Create table sourceTable(a sql_variant, b sql_variant not null);
+Create table h0e00a1_sourceTable(a sql_variant, b sql_variant not null);
 go
-Insert into sourceTable values (cast (123.456 as numeric(5,2)), cast (123.4 as numeric(5,2)));
+Insert into h0e00a1_sourceTable values (cast (123.456 as numeric(5,2)), cast (123.4 as numeric(5,2)));
 go
 ~~ROW COUNT: 1~~
 
-Insert into sourceTable values (cast (NULL as numeric(5,2)), cast (123 as numeric(5,2)));
+Insert into h0e00a1_sourceTable values (cast (NULL as numeric(5,2)), cast (123 as numeric(5,2)));
 go
 ~~ROW COUNT: 1~~
 
-Insert into sourceTable values (cast (-123.456 as numeric(5,2)), cast (-123 as numeric(5,2)));
+Insert into h0e00a1_sourceTable values (cast (-123.456 as numeric(5,2)), cast (-123 as numeric(5,2)));
 go
 ~~ROW COUNT: 1~~
 
-Select * from sourceTable;
+Select * from h0e00a1_sourceTable;
 go
 ~~START~~
 sql_variant#!#sql_variant
@@ -969,24 +969,24 @@ sql_variant#!#sql_variant
 -123.46#!#-123.00
 ~~END~~
 
-drop table sourceTable;
+drop table h0e00a1_sourceTable;
 go
 
-Create table sourceTable(a sql_variant, b sql_variant not null);
+Create table h0e00a1_sourceTable(a sql_variant, b sql_variant not null);
 go
-Insert into sourceTable values (cast (123.456 as decimal(5,2)), cast (123.4 as decimal(5,2)));
+Insert into h0e00a1_sourceTable values (cast (123.456 as decimal(5,2)), cast (123.4 as decimal(5,2)));
 go
 ~~ROW COUNT: 1~~
 
-Insert into sourceTable values (cast (NULL as decimal(5,2)), cast (123 as decimal(5,2)));
+Insert into h0e00a1_sourceTable values (cast (NULL as decimal(5,2)), cast (123 as decimal(5,2)));
 go
 ~~ROW COUNT: 1~~
 
-Insert into sourceTable values (cast (-123.456 as decimal(5,2)), cast (-123 as decimal(5,2)));
+Insert into h0e00a1_sourceTable values (cast (-123.456 as decimal(5,2)), cast (-123 as decimal(5,2)));
 go
 ~~ROW COUNT: 1~~
 
-Select * from sourceTable;
+Select * from h0e00a1_sourceTable;
 go
 ~~START~~
 sql_variant#!#sql_variant
@@ -995,29 +995,29 @@ sql_variant#!#sql_variant
 -123.46#!#-123.00
 ~~END~~
 
-drop table sourceTable;
+drop table h0e00a1_sourceTable;
 go
 
 
-Create table sourceTable(a sql_variant, b sql_variant not null);
+Create table h0e00a1_sourceTable(a sql_variant, b sql_variant not null);
 go
-Insert into sourceTable values (cast ('12:45:37.123' as time(0)), cast ('12:45:37.123' as time(1)));
-go
-~~ROW COUNT: 1~~
-
-Insert into sourceTable values (cast (NULL as time(3)), cast ('12:45:37.123' as time(2)));
+Insert into h0e00a1_sourceTable values (cast ('12:45:37.123' as time(0)), cast ('12:45:37.123' as time(1)));
 go
 ~~ROW COUNT: 1~~
 
-Insert into sourceTable values (cast ('12:45:37.123' as time(3)), cast ('12:45:37.1234' as time(4)));
+Insert into h0e00a1_sourceTable values (cast (NULL as time(3)), cast ('12:45:37.123' as time(2)));
 go
 ~~ROW COUNT: 1~~
 
-Insert into sourceTable values (cast ('12:45:37.12345' as time(5)), cast ('12:45:37.123456' as time(6)));
+Insert into h0e00a1_sourceTable values (cast ('12:45:37.123' as time(3)), cast ('12:45:37.1234' as time(4)));
 go
 ~~ROW COUNT: 1~~
 
-Select * from sourceTable;
+Insert into h0e00a1_sourceTable values (cast ('12:45:37.12345' as time(5)), cast ('12:45:37.123456' as time(6)));
+go
+~~ROW COUNT: 1~~
+
+Select * from h0e00a1_sourceTable;
 go
 ~~START~~
 sql_variant#!#sql_variant
@@ -1027,29 +1027,29 @@ sql_variant#!#sql_variant
 12:45:37.123450#!#12:45:37.123456
 ~~END~~
 
-drop table sourceTable;
+drop table h0e00a1_sourceTable;
 go
 
 
-Create table sourceTable(a sql_variant, b sql_variant not null);
+Create table h0e00a1_sourceTable(a sql_variant, b sql_variant not null);
 go
-Insert into sourceTable values (cast ('2016-10-23 12:45:37.123' as datetime2(0)), cast ('2016-10-23 12:45:37.123' as datetime2(1)));
-go
-~~ROW COUNT: 1~~
-
-Insert into sourceTable values (cast (NULL as datetime2(3)), cast ('2016-10-23 12:45:37.123' as datetime2(2)));
+Insert into h0e00a1_sourceTable values (cast ('2016-10-23 12:45:37.123' as datetime2(0)), cast ('2016-10-23 12:45:37.123' as datetime2(1)));
 go
 ~~ROW COUNT: 1~~
 
-Insert into sourceTable values (cast ('2016-10-23 12:45:37.123' as datetime2(3)), cast ('2016-10-23 12:45:37.1234' as datetime2(4)));
+Insert into h0e00a1_sourceTable values (cast (NULL as datetime2(3)), cast ('2016-10-23 12:45:37.123' as datetime2(2)));
 go
 ~~ROW COUNT: 1~~
 
-Insert into sourceTable values (cast ('2016-10-23 12:45:37.12345' as datetime2(5)), cast ('2016-10-23 12:45:37.123456' as datetime2(6)));
+Insert into h0e00a1_sourceTable values (cast ('2016-10-23 12:45:37.123' as datetime2(3)), cast ('2016-10-23 12:45:37.1234' as datetime2(4)));
 go
 ~~ROW COUNT: 1~~
 
-Select * from sourceTable;
+Insert into h0e00a1_sourceTable values (cast ('2016-10-23 12:45:37.12345' as datetime2(5)), cast ('2016-10-23 12:45:37.123456' as datetime2(6)));
+go
+~~ROW COUNT: 1~~
+
+Select * from h0e00a1_sourceTable;
 go
 ~~START~~
 sql_variant#!#sql_variant
@@ -1059,5 +1059,5 @@ sql_variant#!#sql_variant
 2016-10-23 12:45:37.12345#!#2016-10-23 12:45:37.123456
 ~~END~~
 
-drop table sourceTable;
+drop table h0e00a1_sourceTable;
 go

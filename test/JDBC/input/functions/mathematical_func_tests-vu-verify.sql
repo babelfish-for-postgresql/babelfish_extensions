@@ -161,301 +161,301 @@ SELECT SQRT(N'12.25');
 GO
 
 -- Tables
-SELECT SQRT(numeric_val) FROM BABEL_5672_sqrt_exact_numeric_table WHERE id != 8;
+SELECT SQRT(numeric_val) FROM h5887cc_BABEL_5672_sqrt_exact_numeric_table WHERE id != 8;
 GO
-SELECT SQRT(numeric_val) FROM BABEL_5672_sqrt_exact_numeric_table WHERE id = 8;
-GO
-
-SELECT SQRT(decimal_val) FROM BABEL_5672_sqrt_exact_numeric_table WHERE id != 8;
-GO
-SELECT SQRT(decimal_val) FROM BABEL_5672_sqrt_exact_numeric_table WHERE id = 8;
+SELECT SQRT(numeric_val) FROM h5887cc_BABEL_5672_sqrt_exact_numeric_table WHERE id = 8;
 GO
 
-SELECT SQRT(bigint_val) FROM BABEL_5672_sqrt_exact_numeric_table WHERE id != 8;
+SELECT SQRT(decimal_val) FROM h5887cc_BABEL_5672_sqrt_exact_numeric_table WHERE id != 8;
 GO
-SELECT SQRT(bigint_val) FROM BABEL_5672_sqrt_exact_numeric_table WHERE id = 8;
-GO
-
-SELECT SQRT(int_val) FROM BABEL_5672_sqrt_exact_numeric_table WHERE id != 8;
-GO
-SELECT SQRT(int_val) FROM BABEL_5672_sqrt_exact_numeric_table WHERE id = 8;
+SELECT SQRT(decimal_val) FROM h5887cc_BABEL_5672_sqrt_exact_numeric_table WHERE id = 8;
 GO
 
-SELECT SQRT(smallint_val) FROM BABEL_5672_sqrt_exact_numeric_table WHERE id != 8;
+SELECT SQRT(bigint_val) FROM h5887cc_BABEL_5672_sqrt_exact_numeric_table WHERE id != 8;
 GO
-SELECT SQRT(smallint_val) FROM BABEL_5672_sqrt_exact_numeric_table WHERE id = 8;
-GO
-
-SELECT SQRT(tinyint_val) FROM BABEL_5672_sqrt_exact_numeric_table WHERE id != 8;
-GO
-SELECT SQRT(tinyint_val) FROM BABEL_5672_sqrt_exact_numeric_table WHERE id = 8;
+SELECT SQRT(bigint_val) FROM h5887cc_BABEL_5672_sqrt_exact_numeric_table WHERE id = 8;
 GO
 
-SELECT SQRT(money_val) FROM BABEL_5672_sqrt_exact_numeric_table WHERE id != 8;
+SELECT SQRT(int_val) FROM h5887cc_BABEL_5672_sqrt_exact_numeric_table WHERE id != 8;
 GO
-SELECT SQRT(money_val) FROM BABEL_5672_sqrt_exact_numeric_table WHERE id = 8;
-GO
-
-SELECT SQRT(smallmoney_val) FROM BABEL_5672_sqrt_exact_numeric_table WHERE id != 8;
-GO
-SELECT SQRT(smallmoney_val) FROM BABEL_5672_sqrt_exact_numeric_table WHERE id = 8;
+SELECT SQRT(int_val) FROM h5887cc_BABEL_5672_sqrt_exact_numeric_table WHERE id = 8;
 GO
 
-SELECT SQRT(bit_val) FROM BABEL_5672_sqrt_exact_numeric_table WHERE id != 8;
+SELECT SQRT(smallint_val) FROM h5887cc_BABEL_5672_sqrt_exact_numeric_table WHERE id != 8;
 GO
-SELECT SQRT(bit_val) FROM BABEL_5672_sqrt_exact_numeric_table WHERE id = 8;
-GO
-
-SELECT SQRT(float_val) FROM BABEL_5672_sqrt_approximate_numeric_table WHERE id != 8;
-GO
-SELECT SQRT(float_val) FROM BABEL_5672_sqrt_approximate_numeric_table WHERE id = 8;
+SELECT SQRT(smallint_val) FROM h5887cc_BABEL_5672_sqrt_exact_numeric_table WHERE id = 8;
 GO
 
-SELECT SQRT(real_val) FROM BABEL_5672_sqrt_approximate_numeric_table WHERE id != 8;
+SELECT SQRT(tinyint_val) FROM h5887cc_BABEL_5672_sqrt_exact_numeric_table WHERE id != 8;
 GO
-SELECT SQRT(real_val) FROM BABEL_5672_sqrt_approximate_numeric_table WHERE id = 8;
-GO
-
-SELECT SQRT(char_val) FROM BABEL_5672_sqrt_char_table WHERE id != 4;
-GO
-SELECT SQRT(char_val) FROM BABEL_5672_sqrt_char_table WHERE id = 4;
+SELECT SQRT(tinyint_val) FROM h5887cc_BABEL_5672_sqrt_exact_numeric_table WHERE id = 8;
 GO
 
-SELECT SQRT(varchar_val) FROM BABEL_5672_sqrt_char_table WHERE id != 4;
+SELECT SQRT(money_val) FROM h5887cc_BABEL_5672_sqrt_exact_numeric_table WHERE id != 8;
 GO
-SELECT SQRT(varchar_val) FROM BABEL_5672_sqrt_char_table WHERE id = 4;
-GO
-
-SELECT SQRT(nchar_val) FROM BABEL_5672_sqrt_unicode_table WHERE id != 4;
-GO
-SELECT SQRT(nchar_val) FROM BABEL_5672_sqrt_unicode_table WHERE id = 4;
+SELECT SQRT(money_val) FROM h5887cc_BABEL_5672_sqrt_exact_numeric_table WHERE id = 8;
 GO
 
-SELECT SQRT(nvarchar_val) FROM BABEL_5672_sqrt_unicode_table WHERE id != 4;
+SELECT SQRT(smallmoney_val) FROM h5887cc_BABEL_5672_sqrt_exact_numeric_table WHERE id != 8;
 GO
-SELECT SQRT(nvarchar_val) FROM BABEL_5672_sqrt_unicode_table WHERE id = 4;
+SELECT SQRT(smallmoney_val) FROM h5887cc_BABEL_5672_sqrt_exact_numeric_table WHERE id = 8;
+GO
+
+SELECT SQRT(bit_val) FROM h5887cc_BABEL_5672_sqrt_exact_numeric_table WHERE id != 8;
+GO
+SELECT SQRT(bit_val) FROM h5887cc_BABEL_5672_sqrt_exact_numeric_table WHERE id = 8;
+GO
+
+SELECT SQRT(float_val) FROM h5887cc_BABEL_5672_sqrt_approximate_numeric_table WHERE id != 8;
+GO
+SELECT SQRT(float_val) FROM h5887cc_BABEL_5672_sqrt_approximate_numeric_table WHERE id = 8;
+GO
+
+SELECT SQRT(real_val) FROM h5887cc_BABEL_5672_sqrt_approximate_numeric_table WHERE id != 8;
+GO
+SELECT SQRT(real_val) FROM h5887cc_BABEL_5672_sqrt_approximate_numeric_table WHERE id = 8;
+GO
+
+SELECT SQRT(char_val) FROM h5887cc_BABEL_5672_sqrt_char_table WHERE id != 4;
+GO
+SELECT SQRT(char_val) FROM h5887cc_BABEL_5672_sqrt_char_table WHERE id = 4;
+GO
+
+SELECT SQRT(varchar_val) FROM h5887cc_BABEL_5672_sqrt_char_table WHERE id != 4;
+GO
+SELECT SQRT(varchar_val) FROM h5887cc_BABEL_5672_sqrt_char_table WHERE id = 4;
+GO
+
+SELECT SQRT(nchar_val) FROM h5887cc_BABEL_5672_sqrt_unicode_table WHERE id != 4;
+GO
+SELECT SQRT(nchar_val) FROM h5887cc_BABEL_5672_sqrt_unicode_table WHERE id = 4;
+GO
+
+SELECT SQRT(nvarchar_val) FROM h5887cc_BABEL_5672_sqrt_unicode_table WHERE id != 4;
+GO
+SELECT SQRT(nvarchar_val) FROM h5887cc_BABEL_5672_sqrt_unicode_table WHERE id = 4;
 GO
 
 -- Views
-SELECT * FROM BABEL_5672_sqrt_numeric;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_numeric;
 GO
-SELECT * FROM BABEL_5672_sqrt_numeric_zero;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_numeric_zero;
 GO
-SELECT * FROM BABEL_5672_sqrt_numeric_negative;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_numeric_negative;
 GO
-SELECT * FROM BABEL_5672_sqrt_numeric_null;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_numeric_null;
 GO
-SELECT * FROM BABEL_5672_sqrt_numeric_max;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_numeric_max;
 GO
-SELECT * FROM BABEL_5672_sqrt_numeric_min;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_numeric_min;
 GO
-SELECT * FROM BABEL_5672_sqrt_numeric_overflow1;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_numeric_overflow1;
 GO
-SELECT * FROM BABEL_5672_sqrt_numeric_overflow2;
-GO
-
-SELECT * FROM BABEL_5672_sqrt_decimal;
-GO
-SELECT * FROM BABEL_5672_sqrt_decimal_zero;
-GO
-SELECT * FROM BABEL_5672_sqrt_decimal_negative;
-GO
-SELECT * FROM BABEL_5672_sqrt_decimal_null;
-GO
-SELECT * FROM BABEL_5672_sqrt_decimal_max;
-GO
-SELECT * FROM BABEL_5672_sqrt_decimal_min;
-GO
-SELECT * FROM BABEL_5672_sqrt_decimal_overflow1;
-GO
-SELECT * FROM BABEL_5672_sqrt_decimal_overflow2;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_numeric_overflow2;
 GO
 
-SELECT * FROM BABEL_5672_sqrt_bit;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_decimal;
 GO
-SELECT * FROM BABEL_5672_sqrt_bit_zero;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_decimal_zero;
 GO
-SELECT * FROM BABEL_5672_sqrt_bit_null;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_decimal_negative;
 GO
-
-SELECT * FROM BABEL_5672_sqrt_int;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_decimal_null;
 GO
-SELECT * FROM BABEL_5672_sqrt_int_zero;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_decimal_max;
 GO
-SELECT * FROM BABEL_5672_sqrt_int_negative;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_decimal_min;
 GO
-SELECT * FROM BABEL_5672_sqrt_int_null;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_decimal_overflow1;
 GO
-SELECT * FROM BABEL_5672_sqrt_int_max;
-GO
-SELECT * FROM BABEL_5672_sqrt_int_min;
-GO
-SELECT * FROM BABEL_5672_sqrt_int_overflow;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_decimal_overflow2;
 GO
 
-SELECT * FROM BABEL_5672_sqrt_bigint;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_bit;
 GO
-SELECT * FROM BABEL_5672_sqrt_bigint_zero;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_bit_zero;
 GO
-SELECT * FROM BABEL_5672_sqrt_bigint_negative;
-GO
-SELECT * FROM BABEL_5672_sqrt_bigint_null;
-GO
-SELECT * FROM BABEL_5672_sqrt_bigint_max;
-GO
-SELECT * FROM BABEL_5672_sqrt_bigint_min;
-GO
-SELECT * FROM BABEL_5672_sqrt_bigint_overflow;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_bit_null;
 GO
 
-SELECT * FROM BABEL_5672_sqrt_smallint;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_int;
 GO
-SELECT * FROM BABEL_5672_sqrt_smallint_zero;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_int_zero;
 GO
-SELECT * FROM BABEL_5672_sqrt_smallint_negative;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_int_negative;
 GO
-SELECT * FROM BABEL_5672_sqrt_smallint_null;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_int_null;
 GO
-SELECT * FROM BABEL_5672_sqrt_smallint_max;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_int_max;
 GO
-SELECT * FROM BABEL_5672_sqrt_smallint_min;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_int_min;
 GO
-SELECT * FROM BABEL_5672_sqrt_smallint_overflow;
-GO
-
-SELECT * FROM BABEL_5672_sqrt_tinyint;
-GO
-SELECT * FROM BABEL_5672_sqrt_tinyint_zero;
-GO
-SELECT * FROM BABEL_5672_sqrt_tinyint_null;
-GO
-SELECT * FROM BABEL_5672_sqrt_tinyint_max;
-GO
-SELECT * FROM BABEL_5672_sqrt_tinyint_min;
-GO
-SELECT * FROM BABEL_5672_sqrt_tinyint_overflow;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_int_overflow;
 GO
 
-SELECT * FROM BABEL_5672_sqrt_float;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_bigint;
 GO
-SELECT * FROM BABEL_5672_sqrt_float_zero;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_bigint_zero;
 GO
-SELECT * FROM BABEL_5672_sqrt_float_negative;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_bigint_negative;
 GO
-SELECT * FROM BABEL_5672_sqrt_float_null;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_bigint_null;
 GO
-SELECT * FROM BABEL_5672_sqrt_float_max;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_bigint_max;
 GO
-SELECT * FROM BABEL_5672_sqrt_float_min;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_bigint_min;
 GO
-SELECT * FROM BABEL_5672_sqrt_float_overflow;
-GO
-SELECT * FROM BABEL_5672_sqrt_float_underflow;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_bigint_overflow;
 GO
 
-SELECT * FROM BABEL_5672_sqrt_real;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_smallint;
 GO
-SELECT * FROM BABEL_5672_sqrt_real_zero;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_smallint_zero;
 GO
-SELECT * FROM BABEL_5672_sqrt_real_negative;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_smallint_negative;
 GO
-SELECT * FROM BABEL_5672_sqrt_real_null;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_smallint_null;
 GO
-SELECT * FROM BABEL_5672_sqrt_real_max;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_smallint_max;
 GO
-SELECT * FROM BABEL_5672_sqrt_real_min;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_smallint_min;
 GO
-SELECT * FROM BABEL_5672_sqrt_real_overflow;
-GO
-SELECT * FROM BABEL_5672_sqrt_real_underflow;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_smallint_overflow;
 GO
 
-SELECT * FROM BABEL_5672_sqrt_money;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_tinyint;
 GO
-SELECT * FROM BABEL_5672_sqrt_money_zero;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_tinyint_zero;
 GO
-SELECT * FROM BABEL_5672_sqrt_money_negative;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_tinyint_null;
 GO
-SELECT * FROM BABEL_5672_sqrt_money_null;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_tinyint_max;
 GO
-SELECT * FROM BABEL_5672_sqrt_money_max;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_tinyint_min;
 GO
-SELECT * FROM BABEL_5672_sqrt_money_min;
-GO
-SELECT * FROM BABEL_5672_sqrt_money_overflow;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_tinyint_overflow;
 GO
 
-SELECT * FROM BABEL_5672_sqrt_smallmoney;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_float;
 GO
-SELECT * FROM BABEL_5672_sqrt_smallmoney_zero;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_float_zero;
 GO
-SELECT * FROM BABEL_5672_sqrt_smallmoney_negative;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_float_negative;
 GO
-SELECT * FROM BABEL_5672_sqrt_smallmoney_null;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_float_null;
 GO
-SELECT * FROM BABEL_5672_sqrt_smallmoney_max;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_float_max;
 GO
-SELECT * FROM BABEL_5672_sqrt_smallmoney_min;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_float_min;
 GO
-SELECT * FROM BABEL_5672_sqrt_smallmoney_overflow;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_float_overflow;
+GO
+SELECT * FROM h5887cc_BABEL_5672_sqrt_float_underflow;
+GO
+
+SELECT * FROM h5887cc_BABEL_5672_sqrt_real;
+GO
+SELECT * FROM h5887cc_BABEL_5672_sqrt_real_zero;
+GO
+SELECT * FROM h5887cc_BABEL_5672_sqrt_real_negative;
+GO
+SELECT * FROM h5887cc_BABEL_5672_sqrt_real_null;
+GO
+SELECT * FROM h5887cc_BABEL_5672_sqrt_real_max;
+GO
+SELECT * FROM h5887cc_BABEL_5672_sqrt_real_min;
+GO
+SELECT * FROM h5887cc_BABEL_5672_sqrt_real_overflow;
+GO
+SELECT * FROM h5887cc_BABEL_5672_sqrt_real_underflow;
+GO
+
+SELECT * FROM h5887cc_BABEL_5672_sqrt_money;
+GO
+SELECT * FROM h5887cc_BABEL_5672_sqrt_money_zero;
+GO
+SELECT * FROM h5887cc_BABEL_5672_sqrt_money_negative;
+GO
+SELECT * FROM h5887cc_BABEL_5672_sqrt_money_null;
+GO
+SELECT * FROM h5887cc_BABEL_5672_sqrt_money_max;
+GO
+SELECT * FROM h5887cc_BABEL_5672_sqrt_money_min;
+GO
+SELECT * FROM h5887cc_BABEL_5672_sqrt_money_overflow;
+GO
+
+SELECT * FROM h5887cc_BABEL_5672_sqrt_smallmoney;
+GO
+SELECT * FROM h5887cc_BABEL_5672_sqrt_smallmoney_zero;
+GO
+SELECT * FROM h5887cc_BABEL_5672_sqrt_smallmoney_negative;
+GO
+SELECT * FROM h5887cc_BABEL_5672_sqrt_smallmoney_null;
+GO
+SELECT * FROM h5887cc_BABEL_5672_sqrt_smallmoney_max;
+GO
+SELECT * FROM h5887cc_BABEL_5672_sqrt_smallmoney_min;
+GO
+SELECT * FROM h5887cc_BABEL_5672_sqrt_smallmoney_overflow;
 GO
 
 -- Functions
-SELECT BABEL_5672_sqrt_test_numeric();
+SELECT h5887cc_BABEL_5672_sqrt_test_numeric();
 GO
-SELECT BABEL_5672_sqrt_test_numeric_zero();
+SELECT h5887cc_BABEL_5672_sqrt_test_numeric_zero();
 GO
-SELECT BABEL_5672_sqrt_test_numeric_negative();
+SELECT h5887cc_BABEL_5672_sqrt_test_numeric_negative();
 GO
-SELECT BABEL_5672_sqrt_test_numeric_null();
+SELECT h5887cc_BABEL_5672_sqrt_test_numeric_null();
 GO
-SELECT BABEL_5672_sqrt_test_numeric_overflow();
-GO
-
-SELECT BABEL_5672_sqrt_test_decimal();
-GO
-SELECT BABEL_5672_sqrt_test_decimal_zero();
-GO
-SELECT BABEL_5672_sqrt_test_decimal_negative();
-GO
-SELECT BABEL_5672_sqrt_test_decimal_null();
-GO
-SELECT BABEL_5672_sqrt_test_decimal_overflow();
+SELECT h5887cc_BABEL_5672_sqrt_test_numeric_overflow();
 GO
 
-SELECT BABEL_5672_sqrt_test_bit();
+SELECT h5887cc_BABEL_5672_sqrt_test_decimal();
 GO
-SELECT BABEL_5672_sqrt_test_bit_zero();
+SELECT h5887cc_BABEL_5672_sqrt_test_decimal_zero();
 GO
-SELECT BABEL_5672_sqrt_test_bit_null();
+SELECT h5887cc_BABEL_5672_sqrt_test_decimal_negative();
+GO
+SELECT h5887cc_BABEL_5672_sqrt_test_decimal_null();
+GO
+SELECT h5887cc_BABEL_5672_sqrt_test_decimal_overflow();
+GO
+
+SELECT h5887cc_BABEL_5672_sqrt_test_bit();
+GO
+SELECT h5887cc_BABEL_5672_sqrt_test_bit_zero();
+GO
+SELECT h5887cc_BABEL_5672_sqrt_test_bit_null();
 GO
 
 -- Procedures
-EXEC BABEL_5672_sqrt_test_numeric_proc;
+EXEC h5887cc_BABEL_5672_sqrt_test_numeric_proc;
 GO
-EXEC BABEL_5672_sqrt_test_numeric_zero_proc;
+EXEC h5887cc_BABEL_5672_sqrt_test_numeric_zero_proc;
 GO
-EXEC BABEL_5672_sqrt_test_numeric_negative_proc;
+EXEC h5887cc_BABEL_5672_sqrt_test_numeric_negative_proc;
 GO
-EXEC BABEL_5672_sqrt_test_numeric_null_proc;
+EXEC h5887cc_BABEL_5672_sqrt_test_numeric_null_proc;
 GO
-EXEC BABEL_5672_sqrt_test_numeric_overflow_proc;
-GO
-
-EXEC BABEL_5672_sqrt_test_decimal_proc;
-GO
-EXEC BABEL_5672_sqrt_test_decimal_zero_proc;
-GO
-EXEC BABEL_5672_sqrt_test_decimal_negative_proc;
-GO
-EXEC BABEL_5672_sqrt_test_decimal_null_proc;
-GO
-EXEC BABEL_5672_sqrt_test_decimal_overflow_proc;
+EXEC h5887cc_BABEL_5672_sqrt_test_numeric_overflow_proc;
 GO
 
-EXEC BABEL_5672_sqrt_test_bit_proc;
+EXEC h5887cc_BABEL_5672_sqrt_test_decimal_proc;
 GO
-EXEC BABEL_5672_sqrt_test_bit_zero_proc;
+EXEC h5887cc_BABEL_5672_sqrt_test_decimal_zero_proc;
 GO
-EXEC BABEL_5672_sqrt_test_bit_null_proc;
+EXEC h5887cc_BABEL_5672_sqrt_test_decimal_negative_proc;
+GO
+EXEC h5887cc_BABEL_5672_sqrt_test_decimal_null_proc;
+GO
+EXEC h5887cc_BABEL_5672_sqrt_test_decimal_overflow_proc;
+GO
+
+EXEC h5887cc_BABEL_5672_sqrt_test_bit_proc;
+GO
+EXEC h5887cc_BABEL_5672_sqrt_test_bit_zero_proc;
+GO
+EXEC h5887cc_BABEL_5672_sqrt_test_bit_null_proc;
 GO

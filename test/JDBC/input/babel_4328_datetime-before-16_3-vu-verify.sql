@@ -300,50 +300,50 @@ GO
 SELECT cast('2022-10-30T03:00:00' as datetime)
 GO
 
-exec babel_4328_datetime_p1
+exec h039cdf_babel_4328_datetime_p1
 go
 
-select babel_4328_datetime_f1()
+select h039cdf_babel_4328_datetime_f1()
 go
 
-select * from babel_4328_datetime_v2
+select * from h039cdf_babel_4328_datetime_v2
 go
 
-exec babel_4328_datetime_p2
+exec h039cdf_babel_4328_datetime_p2
 go
 
-select babel_4328_datetime_f2()
+select h039cdf_babel_4328_datetime_f2()
 go
 
-select * from babel_4328_datetime_v3
+select * from h039cdf_babel_4328_datetime_v3
 go
 
-exec babel_4328_datetime_p3
+exec h039cdf_babel_4328_datetime_p3
 go
 
-select babel_4328_datetime_f3()
+select h039cdf_babel_4328_datetime_f3()
 go
 
-exec babel_4328_datetime_p4
+exec h039cdf_babel_4328_datetime_p4
 go
 
-select babel_4328_datetime_f4()
+select h039cdf_babel_4328_datetime_f4()
 go
 
-select * from babel_4328_datetime_v5
+select * from h039cdf_babel_4328_datetime_v5
 go
 
-exec babel_4328_datetime_p5
+exec h039cdf_babel_4328_datetime_p5
 go
 
-select babel_4328_datetime_f5()
+select h039cdf_babel_4328_datetime_f5()
 go
 
-select * from babel_4328_datetime_v6
+select * from h039cdf_babel_4328_datetime_v6
 go
 
-exec babel_4328_datetime_p6
+exec h039cdf_babel_4328_datetime_p6
 go
 
-select babel_4328_datetime_f6()
+select h039cdf_babel_4328_datetime_f6()
 go

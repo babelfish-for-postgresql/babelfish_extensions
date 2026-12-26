@@ -1,6 +1,6 @@
 -- tsql 
 
-use jira_babel_3504_dbone;
+use hde5239_jira_babel_3504_dbone;
 go
 
 --data type of UDT sequences will be the base type of the data type 
@@ -8,18 +8,18 @@ select sequence_catalog, sequence_schema, sequence_name, data_type from informat
 go
 
 --privilege testing
-create login jira_babel_3504_log1 with password='123456789';
+create login hde5239_jira_babel_3504_log1 with password='123456789';
 go
 
-create user jira_babel_3504_usr1 for login jira_babel_3504_log1;
+create user jira_babel_3504_usr1 for login hde5239_jira_babel_3504_log1;
 go
 
 create type jira_babel_3504_bigint2 from bigint;
 go
 
--- tsql user=jira_babel_3504_log1 password=123456789
+-- tsql user=hde5239_jira_babel_3504_log1 password=123456789
 
-use jira_babel_3504_dbone;
+use hde5239_jira_babel_3504_dbone;
 go
 
 create sequence jira_babel_3504_seq1 as jira_babel_3504_bigint2 start with 1;
@@ -30,21 +30,21 @@ go
 DO $$
 DECLARE
     schema_name TEXT = 'dbo';
-    db_name TEXT = 'jira_babel_3504_dbone';
+    db_name TEXT = 'hde5239_jira_babel_3504_dbone';
 BEGIN
     -- In multi-db mode, prepend the database name to the schema name
     IF current_setting('babelfishpg_tsql.migration_mode') = 'multi-db' THEN
         schema_name := db_name || '_' || schema_name;
     END IF;
     
-    EXECUTE 'GRANT CREATE ON SCHEMA ' || schema_name || ' TO jira_babel_3504_dbone_jira_babel_3504_usr1';
-    EXECUTE 'GRANT USAGE ON TYPE ' || schema_name || '.jira_babel_3504_bigint2 TO jira_babel_3504_dbone_jira_babel_3504_usr1';
+    EXECUTE 'GRANT CREATE ON SCHEMA ' || schema_name || ' TO hde5239_jira_babel_3504_dbone_jira_babel_3504_usr1';
+    EXECUTE 'GRANT USAGE ON TYPE ' || schema_name || '.jira_babel_3504_bigint2 TO hde5239_jira_babel_3504_dbone_jira_babel_3504_usr1';
 END $$;
 go
 
--- tsql user=jira_babel_3504_log1 password=123456789
+-- tsql user=hde5239_jira_babel_3504_log1 password=123456789
 
-use jira_babel_3504_dbone;
+use hde5239_jira_babel_3504_dbone;
 go
 
 create sequence jira_babel_3504_seq1 as dbo.jira_babel_3504_bigint2 start with 1;

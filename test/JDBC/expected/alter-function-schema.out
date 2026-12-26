@@ -27,7 +27,7 @@ go
 ~~ROW COUNT: 2~~
 
 
-create function alter_func_schema1.f1() returns int begin return 2 end
+create function alter_func_schema1.h77d653_f1() returns int begin return 2 end
 go
 
 create function alter_func_schema1.f2() returns TABLE as return (select * from alter_func_users_t)
@@ -42,7 +42,7 @@ go
 
 
 -- tsql user=alter_func_l1 password=12345678
-select alter_func_schema1.f1()
+select alter_func_schema1.h77d653_f1()
 go
 ~~START~~
 int
@@ -59,13 +59,13 @@ varchar
 ~~END~~
 
 
-alter function alter_func_schema1.f1(@param1 int) returns int begin return @param1 end
+alter function alter_func_schema1.h77d653_f1(@param1 int) returns int begin return @param1 end
 go
 
 alter function alter_func_schema1.f2() returns TABLE as return (select * from alter_func_orders_t)
 go
 
-select alter_func_schema1.f1(5)
+select alter_func_schema1.h77d653_f1(5)
 go
 ~~START~~
 int
@@ -82,7 +82,7 @@ varchar
 ~~END~~
 
 
-drop function alter_func_schema1.f1
+drop function alter_func_schema1.h77d653_f1
 go
 
 drop function alter_func_schema1.f2
@@ -166,12 +166,12 @@ drop function psql_func_f1(a integer)
 go
 
 
-CREATE TABLE cars (
+CREATE TABLE h77d653_cars (
   brand VARCHAR(255),
   model VARCHAR(255),
   year INT
 );
-INSERT INTO cars (brand, model, year)
+INSERT INTO h77d653_cars (brand, model, year)
 VALUES ('Ford', 'Mustang', 1964); 
 go
 ~~ROW COUNT: 1~~
@@ -182,7 +182,7 @@ language plpgsql
 as $$
 begin
     return query
-select * from cars;
+select * from h77d653_cars;
 end;
 $$;
 go
@@ -206,7 +206,7 @@ go
 
 alter function psql_func_tvf1() returns table
 as
-return (select * from cars)
+return (select * from h77d653_cars)
 go
 ~~ERROR (Code: 33557097)~~
 
@@ -220,7 +220,7 @@ go
 drop function psql_func_tvf1()
 go
 
-drop table cars;
+drop table h77d653_cars;
 go
 
 -- tsql
@@ -244,21 +244,13 @@ go
 create schema alter_func_schema3
 go
 
-create function alter_func_schema2.f1() returns int begin return 2 end
+create function alter_func_schema2.h77d653_f1() returns int begin return 2 end
 go
 
-create function alter_func_schema3.f1() returns int begin return 2 end
+create function alter_func_schema3.h77d653_f1() returns int begin return 2 end
 go
 
-select alter_func_schema2.f1()
-go
-~~START~~
-int
-2
-~~END~~
-
-
-select alter_func_schema3.f1()
+select alter_func_schema2.h77d653_f1()
 go
 ~~START~~
 int
@@ -266,13 +258,21 @@ int
 ~~END~~
 
 
-alter function alter_func_schema2.f1(@param1 int) returns int begin return @param1 end
+select alter_func_schema3.h77d653_f1()
+go
+~~START~~
+int
+2
+~~END~~
+
+
+alter function alter_func_schema2.h77d653_f1(@param1 int) returns int begin return @param1 end
 go
 
-alter function alter_func_schema3.f1(@param1 int) returns int begin return @param1 end
+alter function alter_func_schema3.h77d653_f1(@param1 int) returns int begin return @param1 end
 go
 
-select alter_func_schema2.f1(5)
+select alter_func_schema2.h77d653_f1(5)
 go
 ~~START~~
 int
@@ -280,7 +280,7 @@ int
 ~~END~~
 
 
-select alter_func_schema3.f1(5)
+select alter_func_schema3.h77d653_f1(5)
 go
 ~~START~~
 int
@@ -288,10 +288,10 @@ int
 ~~END~~
 
 
-drop function alter_func_schema2.f1(@param1 int)
+drop function alter_func_schema2.h77d653_f1(@param1 int)
 go
 
-drop function alter_func_schema3.f1(@param1 int)
+drop function alter_func_schema3.h77d653_f1(@param1 int)
 go
 
 drop schema alter_func_schema2
@@ -352,11 +352,11 @@ go
 set babelfishpg_tsql.sql_dialect = "tsql";
 GO
 
-create function f1() returns int begin return 2 end
+create function h77d653_f1() returns int begin return 2 end
 go
 
 -- Test alter function using tsql dialect in PSQL port throws error
-alter function f1() returns int begin return 3 end
+alter function h77d653_f1() returns int begin return 3 end
 go
 ~~ERROR (Code: 0)~~
 
@@ -364,7 +364,7 @@ go
     Server SQLState: 0A000)~~
 
 
-drop function f1()
+drop function h77d653_f1()
 go
 
 select set_config('babelfishpg_tsql.sql_dialect', 'postgres', null);

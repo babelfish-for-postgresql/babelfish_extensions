@@ -1,15 +1,15 @@
 -- tsql
-CREATE DATABASE db1
+CREATE DATABASE h9df4a5_db1
 go
 
-USE db1
+USE h9df4a5_db1
 go
 
 SELECT DB_NAME()
 GO
 ~~START~~
 nvarchar
-db1
+h9df4a5_db1
 ~~END~~
 
 
@@ -36,13 +36,13 @@ CREATE ROLE test_role4
 GO
 CREATE ROLE test_role5
 GO
-CREATE LOGIN test_login1 WITH PASSWORD = '123'
+CREATE LOGIN h9df4a5_test_login1 WITH PASSWORD = '123'
 GO
 CREATE LOGIN test_login2 WITH PASSWORD = '123'
 GO
 CREATE LOGIN test_login3 WITH PASSWORD = '123'
 GO
-CREATE USER test_user1 FOR LOGIN test_login1
+CREATE USER test_user1 FOR LOGIN h9df4a5_test_login1
 GO
 CREATE USER test_user2 FOR LOGIN test_login2
 GO
@@ -225,7 +225,7 @@ int
 
 
 -- Return NULL for SQL logins and users
-SELECT IS_MEMBER('test_login1')
+SELECT IS_MEMBER('h9df4a5_test_login1')
 GO
 ~~START~~
 int
@@ -377,10 +377,10 @@ int
 ~~END~~
 
 
--- tsql      user=test_login1      password=123
+-- tsql      user=h9df4a5_test_login1      password=123
 -- Connect with different logins to test membership view permission
 -- Test on user1
-USE db1
+USE h9df4a5_db1
 GO
 SELECT USER_NAME()
 GO
@@ -447,11 +447,11 @@ int
 
 USE master
 GO
--- terminate-tsql-conn user=test_login1      password=123
+-- terminate-tsql-conn user=h9df4a5_test_login1      password=123
 
 -- tsql      user=test_login2      password=123
 -- Test on user2
-USE db1
+USE h9df4a5_db1
 GO
 SELECT USER_NAME()
 GO
@@ -529,7 +529,7 @@ GO
 
 -- tsql      user=test_login3      password=123
 -- Test on user3
-USE db1
+USE h9df4a5_db1
 GO
 SELECT USER_NAME()
 GO
@@ -634,7 +634,7 @@ GO
 -- terminate-tsql-conn user=test_login3      password=123
 
 -- tsql
-USE db1
+USE h9df4a5_db1
 GO
 
 -- BABEL-3231, role with members is disallowed to be dropped
@@ -676,7 +676,7 @@ GO
 
 -- tsql
 
-DROP LOGIN test_login1
+DROP LOGIN h9df4a5_test_login1
 GO
 
 DROP LOGIN test_login2
@@ -686,21 +686,21 @@ DROP LOGIN test_login3
 GO
 USE master
 GO
-DROP DATABASE db1
+DROP DATABASE h9df4a5_db1
 GO
 
 -- tsql
-CREATE DATABASE db1 COLLATE bbf_unicode_cp1_ci_ai;
+CREATE DATABASE h9df4a5_db1 COLLATE bbf_unicode_cp1_ci_ai;
 go
 
-USE db1
+USE h9df4a5_db1
 go
 
 SELECT DB_NAME()
 GO
 ~~START~~
 nvarchar
-db1
+h9df4a5_db1
 ~~END~~
 
 
@@ -727,13 +727,13 @@ CREATE ROLE test_role4
 GO
 CREATE ROLE test_role5
 GO
-CREATE LOGIN test_login1 WITH PASSWORD = '123'
+CREATE LOGIN h9df4a5_test_login1 WITH PASSWORD = '123'
 GO
 CREATE LOGIN test_login2 WITH PASSWORD = '123'
 GO
 CREATE LOGIN test_login3 WITH PASSWORD = '123'
 GO
-CREATE USER test_user1 FOR LOGIN test_login1
+CREATE USER test_user1 FOR LOGIN h9df4a5_test_login1
 GO
 CREATE USER test_user2 FOR LOGIN test_login2
 GO
@@ -916,7 +916,7 @@ int
 
 
 -- Return NULL for SQL logins and users
-SELECT IS_MEMBER('test_login1')
+SELECT IS_MEMBER('h9df4a5_test_login1')
 GO
 ~~START~~
 int
@@ -1068,10 +1068,10 @@ int
 ~~END~~
 
 
--- tsql      user=test_login1      password=123
+-- tsql      user=h9df4a5_test_login1      password=123
 -- Connect with different logins to test membership view permission
 -- Test on user1
-USE db1
+USE h9df4a5_db1
 GO
 SELECT USER_NAME()
 GO
@@ -1138,11 +1138,11 @@ int
 
 USE master
 GO
--- terminate-tsql-conn user=test_login1      password=123
+-- terminate-tsql-conn user=h9df4a5_test_login1      password=123
 
 -- tsql      user=test_login2      password=123
 -- Test on user2
-USE db1
+USE h9df4a5_db1
 GO
 SELECT USER_NAME()
 GO
@@ -1220,7 +1220,7 @@ GO
 
 -- tsql      user=test_login3      password=123
 -- Test on user3
-USE db1
+USE h9df4a5_db1
 GO
 SELECT USER_NAME()
 GO
@@ -1325,7 +1325,7 @@ GO
 -- terminate-tsql-conn user=test_login3      password=123
 
 -- tsql
-USE db1
+USE h9df4a5_db1
 GO
 
 -- BABEL-3231, role with members is disallowed to be dropped
@@ -1436,7 +1436,7 @@ DROP ROLE thisroleisaveryuniquerolewhereitsnamelengthisveryveryverylongandspanso
 GO
 
 -- tsql
-DROP LOGIN test_login1
+DROP LOGIN h9df4a5_test_login1
 GO
 
 DROP LOGIN test_login2
@@ -1446,5 +1446,5 @@ DROP LOGIN test_login3
 GO
 USE master
 GO
-DROP DATABASE db1
+DROP DATABASE h9df4a5_db1
 GO

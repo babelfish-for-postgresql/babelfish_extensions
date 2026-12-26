@@ -32,7 +32,7 @@ ON babel_2884_vu_prepare_persons
 FOR UPDATE
 AS
 begin
-UPDATE babel_2884_vu_prepare_persons SET  babel_2884_vu_prepare_persons.PersonCityName='updated' from Inserted  where Persons.PersonId = inserted.PersonId
+UPDATE babel_2884_vu_prepare_persons SET  babel_2884_vu_prepare_persons.PersonCityName='updated' from Inserted  where h319513_Persons.PersonId = inserted.PersonId
 end;
 go
 

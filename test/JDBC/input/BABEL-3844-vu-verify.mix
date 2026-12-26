@@ -1,6 +1,6 @@
 -- psql
 select rolname, login_name, type from sys.babelfish_authid_user_ext where login_name in ('aduser1@BABEL','aduser2@BABEL',
-'aduser3@BABEL','pass','pass2','testuser@BABEL') order by rolname;
+'aduser3@BABEL','hf57a7f_pass','hf57a7f_pass2','testuser@BABEL') order by rolname;
 GO
 
 -- tsql
@@ -8,28 +8,28 @@ select count(*) from babelfish_authid_user_ext where rolname = 'master_babel\adu
 GO
 select count(*) from babelfish_authid_user_ext where rolname = 'master_babel\aduser2';
 GO
-select count(*) from babelfish_authid_user_ext where rolname = 'master_abc';
+select count(*) from babelfish_authid_user_ext where rolname = 'master_hf57a7f_abc';
 GO
-select count(*) from babelfish_authid_user_ext where rolname = 'master_pass';
+select count(*) from babelfish_authid_user_ext where rolname = 'master_hf57a7f_pass';
 GO
-select count(*) from babelfish_authid_user_ext where rolname = 'master_pass2';
+select count(*) from babelfish_authid_user_ext where rolname = 'master_hf57a7f_pass2';
 GO
-select count(*) from babelfish_authid_user_ext where rolname = 'testdb_temp_user';
+select count(*) from babelfish_authid_user_ext where rolname = 'hf57a7f_testdb_temp_user';
 GO
-select count(*) from babelfish_authid_user_ext where rolname = 'testdb_babel\testuser';
+select count(*) from babelfish_authid_user_ext where rolname = 'hf57a7f_testdb_babel\testuser';
 GO
 
 -- tsql
-select name, type, type_desc from sys.database_principals where name in ('test_role');
+select name, type, type_desc from sys.database_principals where name in ('hf57a7f_test_role');
 GO
 
 -- tsql
 select name, type, type_desc from sys.database_principals where name in ('babel\aduser1','babel\aduser2',
-'abc','pass','pass2','temp_user') order by name;
+'hf57a7f_abc','hf57a7f_pass','hf57a7f_pass2','temp_user') order by name;
 GO
 
 -- tsql
-use testdb;
+use hf57a7f_testdb;
 GO
 select name, type, type_desc from sys.database_principals where name in ('babel\testuser');
 GO
@@ -38,5 +38,5 @@ GO
 
 -- tsql
 select name, type, type_desc from sys.server_principals where name in ('BABEL\aduser1','BABEL\aduser2','BABEL\aduser3',
-'pass','pass2','BABEL\testuser') order by name;
+'hf57a7f_pass','hf57a7f_pass2','BABEL\testuser') order by name;
 GO

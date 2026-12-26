@@ -185,7 +185,7 @@ SELECT
                 ELSE AVG(Amount)
             END
     END AS AdjustedAmount
-FROM babel_5512_t3
+FROM hfba735_babel_5512_t3
 GROUP BY CustomerType
 GO
 
@@ -196,7 +196,7 @@ SELECT CASE
     WHEN SUM(Amount) > @threshold THEN SUM(Amount) * @commission
     ELSE SUM(Amount) * (@commission / 2)
 END
-FROM babel_5512_t3
+FROM hfba735_babel_5512_t3
 GO
 
 -- Testing with string conversions
@@ -645,9 +645,9 @@ END
 GO
 
 -- implicit casting with table
-SELECT CASE 1  WHEN 1 THEN CAST(5.5 AS DECIMAL(10,2))   ELSE  (SELECT a FROM babel_5512_t1) end 
+SELECT CASE 1  WHEN 1 THEN CAST(5.5 AS DECIMAL(10,2))   ELSE  (SELECT a FROM hfba735_babel_5512_t1) end 
 GO
-SELECT CASE 1  WHEN 1 THEN CAST(5.5 AS DECIMAL(10,2))   ELSE 2 * (SELECT a FROM babel_5512_t1) end 
+SELECT CASE 1  WHEN 1 THEN CAST(5.5 AS DECIMAL(10,2))   ELSE 2 * (SELECT a FROM hfba735_babel_5512_t1) end 
 GO
 
 -- Aggregate function with smallmoney
@@ -655,7 +655,7 @@ SELECT CASE
     WHEN AVG(Price) > 200 THEN MAX(Price)
     ELSE MIN(Price)
 END AS Result
-FROM babel_5512_t2
+FROM hfba735_babel_5512_t2
 GO
 
 -- Simple CASE with multiple smallmoney values
@@ -665,40 +665,40 @@ SELECT CASE Price
     WHEN CAST(300.25 AS SMALLMONEY) THEN 'High'
     ELSE 'Unknown'
 END AS PriceRange
-FROM babel_5512_t2
+FROM hfba735_babel_5512_t2
 GO
 
 -- Complex calculations
 SELECT CASE 
     WHEN 1=1 THEN 
-        (SELECT AVG(Price) FROM babel_5512_t2) * CAST(1.5 AS SMALLMONEY)
+        (SELECT AVG(Price) FROM hfba735_babel_5512_t2) * CAST(1.5 AS SMALLMONEY)
     ELSE 
-        (SELECT MAX(Price) FROM babel_5512_t2) / CAST(2.0 AS SMALLMONEY)
+        (SELECT MAX(Price) FROM hfba735_babel_5512_t2) / CAST(2.0 AS SMALLMONEY)
 END
 GO
 
 -- Testing function babel_5512_f1
 -------------------------
 -- Basic test cases
-SELECT babel_5512_f1(100.50, 1.1) AS Result1  -- Normal case
+SELECT hfba735_babel_5512_f1(100.50, 1.1) AS Result1  -- Normal case
 GO
-SELECT babel_5512_f1(200.75, 0.5) AS Result2  -- Reduction
+SELECT hfba735_babel_5512_f1(200.75, 0.5) AS Result2  -- Reduction
 GO
-SELECT babel_5512_f1(0.00, 1.5) AS Result3    -- Zero input
+SELECT hfba735_babel_5512_f1(0.00, 1.5) AS Result3    -- Zero input
 GO
 
 -- Edge cases
-SELECT babel_5512_f1(214748.3647, 1.0) AS Result4  -- Max SMALLMONEY
+SELECT hfba735_babel_5512_f1(214748.3647, 1.0) AS Result4  -- Max SMALLMONEY
 GO
-SELECT babel_5512_f1(214748.3647, 1.1) AS Result5  -- Should overflow
+SELECT hfba735_babel_5512_f1(214748.3647, 1.1) AS Result5  -- Should overflow
 GO
-SELECT babel_5512_f1(-214748.3648, 1.0) AS Result6 -- Min SMALLMONEY
+SELECT hfba735_babel_5512_f1(-214748.3648, 1.0) AS Result6 -- Min SMALLMONEY
 GO
 
 -- Decimal multiplier variations
-SELECT babel_5512_f1(100.50, 1.99) AS Result7
+SELECT hfba735_babel_5512_f1(100.50, 1.99) AS Result7
 GO
-SELECT babel_5512_f1(100.50, 0.01) AS Result8
+SELECT hfba735_babel_5512_f1(100.50, 0.01) AS Result8
 GO
 
 
@@ -706,17 +706,17 @@ GO
 -- Testing babel_5512_f2 function
 -------------------------
 -- Basic test cases
-SELECT babel_5512_f2(100.00, 'PREMIUM') AS PremiumPrice  -- 20% discount
+SELECT hfba735_babel_5512_f2(100.00, 'PREMIUM') AS PremiumPrice  -- 20% discount
 GO
 
 -- Edge cases
-SELECT babel_5512_f2(214748.3647, 'PREMIUM') AS MaxPremiumPrice  -- Max SMALLMONEY with discount
+SELECT hfba735_babel_5512_f2(214748.3647, 'PREMIUM') AS MaxPremiumPrice  -- Max SMALLMONEY with discount
 GO
-SELECT babel_5512_f2(0.00, 'PREMIUM') AS ZeroPremiumPrice       -- Zero price
+SELECT hfba735_babel_5512_f2(0.00, 'PREMIUM') AS ZeroPremiumPrice       -- Zero price
 GO
 
 DECLARE @total1 SMALLMONEY
-EXEC babel_5512_p1
+EXEC hfba735_babel_5512_p1
     @basePrice = 100.00,
     @quantity = 2,
     @discountPercent = 10.00,
@@ -728,7 +728,7 @@ GO
 -- Edge cases
 -- Maximum values
 DECLARE @total2 SMALLMONEY
-EXEC babel_5512_p1
+EXEC hfba735_babel_5512_p1
     @basePrice = 214748.3647,
     @quantity = 1,
     @discountPercent = 0.00,
@@ -739,7 +739,7 @@ GO
 
 -- Small values
 DECLARE @total3 SMALLMONEY
-EXEC babel_5512_p1
+EXEC hfba735_babel_5512_p1
     @basePrice = 0.01,
     @quantity = 1,
     @discountPercent = 1.00,
@@ -751,7 +751,7 @@ GO
 
 -- Negative values
 DECLARE @total7 SMALLMONEY
-EXEC babel_5512_p1
+EXEC hfba735_babel_5512_p1
     @basePrice = -100.00,
     @quantity = 2,
     @discountPercent = 10.00,
@@ -762,7 +762,7 @@ GO
 
 -- Complex scenario
 DECLARE @total8 SMALLMONEY
-EXEC babel_5512_p1
+EXEC hfba735_babel_5512_p1
     @basePrice = 999.99,
     @quantity = 5,
     @discountPercent = 15.00,
@@ -774,8 +774,8 @@ GO
 -- Testing both function and procedure together
 DECLARE @total9 SMALLMONEY
 DECLARE @discountedPrice SMALLMONEY
-SET @discountedPrice = babel_5512_f2(100.00, 'PREMIUM')
-EXEC babel_5512_p1
+SET @discountedPrice = hfba735_babel_5512_f2(100.00, 'PREMIUM')
+EXEC hfba735_babel_5512_p1
     @basePrice = @discountedPrice,
     @quantity = 2,
     @discountPercent = 5.00,
@@ -827,176 +827,176 @@ GO
 
 -- 2. Basic Usage
 -- Variables with UDTs
-DECLARE @sm SmallMoneyType = 123.45
-DECLARE @m MoneyType = 1234.5678
+DECLARE @sm hfba735_SmallMoneyType = 123.45
+DECLARE @m hfba735_MoneyType = 1234.5678
 SELECT @sm AS SmallMoneyValue, @m AS MoneyValue
 GO
 -- 1. Basic CASE with UDTs
-DECLARE @sm1 SmallMoneyType = 100.50
-DECLARE @sm2 SmallMoneyType = 200.75
+DECLARE @sm1 hfba735_SmallMoneyType = 100.50
+DECLARE @sm2 hfba735_SmallMoneyType = 200.75
 SELECT CASE 
-    WHEN @sm1 < @sm2 THEN CAST(150.25 AS SmallMoneyType)
-    ELSE CAST(250.75 AS SmallMoneyType)
+    WHEN @sm1 < @sm2 THEN CAST(150.25 AS hfba735_SmallMoneyType)
+    ELSE CAST(250.75 AS hfba735_SmallMoneyType)
 END AS BasicUdtCase
 GO
 
 -- 2. Nested CASE with Multiple UDT Variables
-DECLARE @sm SmallMoneyType = 100.50
-DECLARE @m MoneyType = 1000.75
+DECLARE @sm hfba735_SmallMoneyType = 100.50
+DECLARE @m hfba735_MoneyType = 1000.75
 SELECT CASE 
-    WHEN @sm > CAST(50 AS SmallMoneyType) THEN
+    WHEN @sm > CAST(50 AS hfba735_SmallMoneyType) THEN
         CASE 
-            WHEN @m < CAST(2000 AS MoneyType) THEN CAST(75.25 AS SmallMoneyType)
-            ELSE CAST(125.50 AS SmallMoneyType)
+            WHEN @m < CAST(2000 AS hfba735_MoneyType) THEN CAST(75.25 AS hfba735_SmallMoneyType)
+            ELSE CAST(125.50 AS hfba735_SmallMoneyType)
         END
     ELSE
         CASE 
-            WHEN @m > CAST(500 AS MoneyType) THEN CAST(175.75 AS SmallMoneyType)
-            ELSE CAST(225.25 AS SmallMoneyType)
+            WHEN @m > CAST(500 AS hfba735_MoneyType) THEN CAST(175.75 AS hfba735_SmallMoneyType)
+            ELSE CAST(225.25 AS hfba735_SmallMoneyType)
         END
 END AS NestedUdtCase
 GO
 
 -- 3. CASE with UDT Calculations
-DECLARE @price1 SmallMoneyType = 150.25
-DECLARE @price2 MoneyType = 1500.75
+DECLARE @price1 hfba735_SmallMoneyType = 150.25
+DECLARE @price2 hfba735_MoneyType = 1500.75
 SELECT CASE 
-    WHEN @price1 * CAST(1.1 AS SmallMoneyType) > CAST(160 AS SmallMoneyType) THEN
-        @price1 * CAST(1.2 AS SmallMoneyType)
-    WHEN @price2 * CAST(0.9 AS MoneyType) < CAST(1400 AS MoneyType) THEN
-        CAST(@price2 * CAST(0.8 AS MoneyType) AS SmallMoneyType)
+    WHEN @price1 * CAST(1.1 AS hfba735_SmallMoneyType) > CAST(160 AS hfba735_SmallMoneyType) THEN
+        @price1 * CAST(1.2 AS hfba735_SmallMoneyType)
+    WHEN @price2 * CAST(0.9 AS hfba735_MoneyType) < CAST(1400 AS hfba735_MoneyType) THEN
+        CAST(@price2 * CAST(0.8 AS hfba735_MoneyType) AS hfba735_SmallMoneyType)
     ELSE
-        @price1 * CAST(1.5 AS SmallMoneyType)
+        @price1 * CAST(1.5 AS hfba735_SmallMoneyType)
 END AS CalculatedUdtCase
 GO
 
 -- Testing UDTs
 -- Basic operations
 SELECT 
-    SmallMoneyCol + CAST(10 AS SmallMoneyType) AS SmallMoneyAdd,
-    MoneyCol + CAST(10 AS MoneyType) AS MoneyAdd
-FROM babel_5512_t4
+    SmallMoneyCol + CAST(10 AS hfba735_SmallMoneyType) AS SmallMoneyAdd,
+    MoneyCol + CAST(10 AS hfba735_MoneyType) AS MoneyAdd
+FROM hfba735_babel_5512_t4
 GO
 
 -- CASE expressions with UDTs
 SELECT CASE 
-    WHEN SmallMoneyCol > CAST(200 AS SmallMoneyType)
-    THEN SmallMoneyCol * CAST(1.1 AS SmallMoneyType)
+    WHEN SmallMoneyCol > CAST(200 AS hfba735_SmallMoneyType)
+    THEN SmallMoneyCol * CAST(1.1 AS hfba735_SmallMoneyType)
     ELSE SmallMoneyCol
 END AS AdjustedSmallMoney
-FROM babel_5512_t4
+FROM hfba735_babel_5512_t4
 GO
 
-select case 1 when 1 then cast(5.5 as DECIMAL(10,2)) else 2 * cast(6.43 as SmallMoneyType) end
+select case 1 when 1 then cast(5.5 as DECIMAL(10,2)) else 2 * cast(6.43 as hfba735_SmallMoneyType) end
 GO
 
 -- Testing NULL handling
-DECLARE @nullSm SmallMoneyType = NULL
-DECLARE @nullM MoneyType = NULL
+DECLARE @nullSm hfba735_SmallMoneyType = NULL
+DECLARE @nullM hfba735_MoneyType = NULL
 SELECT 
-    ISNULL(@nullSm, CAST(0 AS SmallMoneyType)) AS SmallMoneyNull,
-    ISNULL(@nullM, CAST(0 AS MoneyType)) AS MoneyNull
+    ISNULL(@nullSm, CAST(0 AS hfba735_SmallMoneyType)) AS SmallMoneyNull,
+    ISNULL(@nullM, CAST(0 AS hfba735_MoneyType)) AS MoneyNull
 GO
 
 -- Testing conversions
-DECLARE @sm SmallMoneyType = 123.45
-DECLARE @m MoneyType = 1234.5678
+DECLARE @sm hfba735_SmallMoneyType = 123.45
+DECLARE @m hfba735_MoneyType = 1234.5678
 SELECT 
     CAST(@sm AS DECIMAL(10,4)) AS SmallMoneyToDecimal,
     CAST(@m AS DECIMAL(10,4)) AS MoneyToDecimal
 GO
 
 -- Testing arithmetic operations
-DECLARE @sm1 SmallMoneyType = 100.00
-DECLARE @sm2 SmallMoneyType = 200.00
-DECLARE @m1 MoneyType = 1000.00
-DECLARE @m2 MoneyType = 2000.00
+DECLARE @sm1 hfba735_SmallMoneyType = 100.00
+DECLARE @sm2 hfba735_SmallMoneyType = 200.00
+DECLARE @m1 hfba735_MoneyType = 1000.00
+DECLARE @m2 hfba735_MoneyType = 2000.00
 SELECT 
     @sm1 + @sm2 AS SmallMoneySum,
     @m1 + @m2 AS MoneySum,
-    @sm1 * CAST(1.1 AS SmallMoneyType) AS SmallMoneyMultiply,
-    @m1 * CAST(1.1 AS MoneyType) AS MoneyMultiply
+    @sm1 * CAST(1.1 AS hfba735_SmallMoneyType) AS SmallMoneyMultiply,
+    @m1 * CAST(1.1 AS hfba735_MoneyType) AS MoneyMultiply
 GO
 
 --  Testing edge cases
-DECLARE @maxSm SmallMoneyType = 214748.3647  -- Max SMALLMONEY value
-DECLARE @maxM MoneyType = 922337203685477.5807  -- Max MONEY value
+DECLARE @maxSm hfba735_SmallMoneyType = 214748.3647  -- Max SMALLMONEY value
+DECLARE @maxM hfba735_MoneyType = 922337203685477.5807  -- Max MONEY value
 SELECT 
     @maxSm AS MaxSmallMoney,
     @maxM AS MaxMoney
 GO
 
 -- 13. Testing procedure execution
-DECLARE @outSm SmallMoneyType; DECLARE @outM MoneyType
-EXEC babel_5512_p2  @sm1 = 100.00, @sm2 = 200.00,@m1 = 1000.00, @m2 = 2000.00, @resultSm = @outSm OUTPUT, @resultM = @outM OUTPUT SELECT @outSm AS SmallMoneyResult, @outM AS MoneyResult
+DECLARE @outSm hfba735_SmallMoneyType; DECLARE @outM hfba735_MoneyType
+EXEC hfba735_babel_5512_p2  @sm1 = 100.00, @sm2 = 200.00,@m1 = 1000.00, @m2 = 2000.00, @resultSm = @outSm OUTPUT, @resultM = @outM OUTPUT SELECT @outSm AS SmallMoneyResult, @outM AS MoneyResult
 GO
 
 -- 14. Aggregate functions with UDTs
 SELECT 
-    SUM(CAST(SmallMoneyCol AS SmallMoneyType)) AS SmallMoneySum,
-    AVG(CAST(MoneyCol AS MoneyType)) AS MoneyAvg
-FROM babel_5512_t4
+    SUM(CAST(SmallMoneyCol AS hfba735_SmallMoneyType)) AS SmallMoneySum,
+    AVG(CAST(MoneyCol AS hfba735_MoneyType)) AS MoneyAvg
+FROM hfba735_babel_5512_t4
 GO
 
 -- 8. Complex CASE with Multiple UDT Operations
-DECLARE @basePrice SmallMoneyType = 100.50
-DECLARE @maxPrice MoneyType = 1000.75
+DECLARE @basePrice hfba735_SmallMoneyType = 100.50
+DECLARE @maxPrice hfba735_MoneyType = 1000.75
 SELECT CASE 
-    WHEN @basePrice * CAST(1.5 AS SmallMoneyType) < CAST(200 AS SmallMoneyType) AND
-         @maxPrice * CAST(0.8 AS MoneyType) > CAST(750 AS MoneyType) THEN
-        @basePrice * CAST(2.0 AS SmallMoneyType)
-    WHEN @basePrice / CAST(2.0 AS SmallMoneyType) > CAST(45 AS SmallMoneyType) OR
-         @maxPrice / CAST(2.0 AS MoneyType) < CAST(600 AS MoneyType) THEN
-        @basePrice * CAST(1.5 AS SmallMoneyType)
+    WHEN @basePrice * CAST(1.5 AS hfba735_SmallMoneyType) < CAST(200 AS hfba735_SmallMoneyType) AND
+         @maxPrice * CAST(0.8 AS hfba735_MoneyType) > CAST(750 AS hfba735_MoneyType) THEN
+        @basePrice * CAST(2.0 AS hfba735_SmallMoneyType)
+    WHEN @basePrice / CAST(2.0 AS hfba735_SmallMoneyType) > CAST(45 AS hfba735_SmallMoneyType) OR
+         @maxPrice / CAST(2.0 AS hfba735_MoneyType) < CAST(600 AS hfba735_MoneyType) THEN
+        @basePrice * CAST(1.5 AS hfba735_SmallMoneyType)
     ELSE
-        @basePrice * CAST(1.1 AS SmallMoneyType)
+        @basePrice * CAST(1.1 AS hfba735_SmallMoneyType)
 END AS ComplexUdtCase
 GO
 
 -- 9. CASE with UDT Type Conversions
-DECLARE @smPrice SmallMoneyType = 150.25
-DECLARE @mPrice MoneyType = 1500.75
+DECLARE @smPrice hfba735_SmallMoneyType = 150.25
+DECLARE @mPrice hfba735_MoneyType = 1500.75
 SELECT CASE 
     WHEN CAST(@smPrice AS DECIMAL(10,2)) > 100 THEN
-        CAST(CAST(@smPrice AS DECIMAL(10,2)) * 1.1 AS SmallMoneyType)
+        CAST(CAST(@smPrice AS DECIMAL(10,2)) * 1.1 AS hfba735_SmallMoneyType)
     WHEN CAST(@mPrice AS DECIMAL(10,2)) > 1000 THEN
-        CAST(CAST(@mPrice AS DECIMAL(10,2)) * 0.9 AS SmallMoneyType)
+        CAST(CAST(@mPrice AS DECIMAL(10,2)) * 0.9 AS hfba735_SmallMoneyType)
     ELSE
-        CAST(200 AS SmallMoneyType)
+        CAST(200 AS hfba735_SmallMoneyType)
 END AS ConvertedUdtCase
 GO
 
 -- smallmoney to money conversion
-DECLARE @total1 smallmoney; EXEC babel_5512_p3 @basePrice = 100.00,@quantity = 2, @totalPrice = @total1 OUTPUT SELECT @total1 AS BasicTotalPrice
+DECLARE @total1 smallmoney; EXEC hfba735_babel_5512_p3 @basePrice = 100.00,@quantity = 2, @totalPrice = @total1 OUTPUT SELECT @total1 AS BasicTotalPrice
 GO
 
 -- money to money
-DECLARE @total1 money; EXEC babel_5512_p3 @basePrice = 100.00,@quantity = 2, @totalPrice = @total1 OUTPUT SELECT @total1 AS BasicTotalPrice
+DECLARE @total1 money; EXEC hfba735_babel_5512_p3 @basePrice = 100.00,@quantity = 2, @totalPrice = @total1 OUTPUT SELECT @total1 AS BasicTotalPrice
 GO
 
 -- procedure executions with UDT
 -- MoneyType -> money
-DECLARE @total1 MoneyType; EXEC babel_5512_p3 @basePrice = 100.00,@quantity = 2, @totalPrice = @total1 OUTPUT SELECT @total1 AS BasicTotalPrice
+DECLARE @total1 hfba735_MoneyType; EXEC hfba735_babel_5512_p3 @basePrice = 100.00,@quantity = 2, @totalPrice = @total1 OUTPUT SELECT @total1 AS BasicTotalPrice
 GO
 
 -- MoneyType -> MoneyType
-DECLARE @total1 MoneyType; EXEC babel_5512_p4 @basePrice = 100.00,@quantity = 2, @totalPrice = @total1 OUTPUT SELECT @total1 AS BasicTotalPrice
+DECLARE @total1 hfba735_MoneyType; EXEC hfba735_babel_5512_p4 @basePrice = 100.00,@quantity = 2, @totalPrice = @total1 OUTPUT SELECT @total1 AS BasicTotalPrice
 GO
 
 -- money -> MoneyType
-DECLARE @total1 money; EXEC babel_5512_p4 @basePrice = 100.00,@quantity = 2, @totalPrice = @total1 OUTPUT SELECT @total1 AS BasicTotalPrice
+DECLARE @total1 money; EXEC hfba735_babel_5512_p4 @basePrice = 100.00,@quantity = 2, @totalPrice = @total1 OUTPUT SELECT @total1 AS BasicTotalPrice
 GO
 
 -- varchar -> babel_5512_varcharudt
-DECLARE @total1 varchar; EXEC babel_5512_p4_varchar @basePrice = 'abc',@quantity = 'def', @totalPrice = @total1 OUTPUT SELECT @total1 AS BasicTotalPrice
+DECLARE @total1 varchar; EXEC hfba735_babel_5512_p4_varchar @basePrice = 'abc',@quantity = 'def', @totalPrice = @total1 OUTPUT SELECT @total1 AS BasicTotalPrice
 GO
 
 -- decimal -> babel_5512_decimaludt
-DECLARE @total1 decimal; EXEC babel_5512_p4_dec @basePrice = 100.00, @quantity = 2, @totalPrice = @total1 OUTPUT SELECT @total1 AS BasicTotalPrice
+DECLARE @total1 decimal; EXEC hfba735_babel_5512_p4_dec @basePrice = 100.00, @quantity = 2, @totalPrice = @total1 OUTPUT SELECT @total1 AS BasicTotalPrice
 GO
 
 -- money -> MoneyType (all other args also MoneyType)
-DECLARE @total1 money; EXEC babel_5512_p5 @basePrice = 100.00,@quantity = 2, @totalPrice = @total1 OUTPUT SELECT @total1 AS BasicTotalPrice
+DECLARE @total1 money; EXEC hfba735_babel_5512_p5 @basePrice = 100.00,@quantity = 2, @totalPrice = @total1 OUTPUT SELECT @total1 AS BasicTotalPrice
 GO
 
 
@@ -1052,53 +1052,53 @@ select @inputString + @var2
 GO
 
 -- UDT with declare
-declare @var1 MoneyType = 678.90;
+declare @var1 hfba735_MoneyType = 678.90;
 declare @var2 numeric(5,2) = 123.45;
 select @var1 + @var2 as result;
 go
 
-declare @var1 MoneyType = 678.90;
+declare @var1 hfba735_MoneyType = 678.90;
 declare @var2 decimal(5,2) = 123.45;
 select @var1 + @var2 as result;
 GO
 
-declare @var1 MoneyType = 678.90;
+declare @var1 hfba735_MoneyType = 678.90;
 declare @var2 decimal = 123.45;
 select @var1 + @var2 as result;
 GO
 
-declare @var1 SmallMoneyType = 678.90;
+declare @var1 hfba735_SmallMoneyType = 678.90;
 declare @var2 numeric(5,2) = 123.45;
 select @var1 + @var2 as result;
 GO
 
-declare @var1 SmallMoneyType = 678.90;
+declare @var1 hfba735_SmallMoneyType = 678.90;
 declare @var2 decimal(5,2) = 123.45;
 select @var1 + @var2 as result;
 GO
 
-declare @var1 SmallMoneyType = 678.90;
+declare @var1 hfba735_SmallMoneyType = 678.90;
 declare @var2 decimal = 123.45;
 select @var1 + @var2 as result;
 GO
 
-declare @var1 MoneyType = 678.90;
-declare @var2 MoneyType = 123.45;
+declare @var1 hfba735_MoneyType = 678.90;
+declare @var2 hfba735_MoneyType = 123.45;
 select @var1 + @var2 as result;
 GO
 
-declare @var1 SmallMoneyType = 678.90;
-declare @var2 SmallMoneyType = 123.45;
+declare @var1 hfba735_SmallMoneyType = 678.90;
+declare @var2 hfba735_SmallMoneyType = 123.45;
 select @var1 + @var2 as result;
 GO
 
-declare @var1 MoneyType = 678.90;
-declare @var2 SmallMoneyType = 123.45;
+declare @var1 hfba735_MoneyType = 678.90;
+declare @var2 hfba735_SmallMoneyType = 123.45;
 select @var1 + @var2 as result;
 GO
 
 DECLARE @inputString smalldatetime = '1955-12-13 12:43:10';
-declare @var2 SmallMoneyType = 123.45;
+declare @var2 hfba735_SmallMoneyType = 123.45;
 select @inputString + @var2
 GO
 
@@ -1109,7 +1109,7 @@ select a +b from @tableVar2
 GO
 
 -- scale/precion with aggregate
-EXEC babel_5512_get_column_info_p1 'babel_5512_t6'
+EXEC hfba735_babel_5512_get_column_info_p1 'hfba735_babel_5512_t6'
 GO
 
 -- T_Param tests for fixed length numeric dataypes

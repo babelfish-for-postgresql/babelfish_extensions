@@ -1,7 +1,7 @@
 -- tsql
 create login dba_login with password='12345678'
 go
-create login new_OWNER_login with password='12345678'
+create login hd1768b_new_OWNER_login with password='12345678'
 go
 create login new_owner_login2 with password='12345678'
 go
@@ -19,7 +19,7 @@ dba_login#!#master
 
 create database change_owner_db
 go
-alter authorization on database::no_such_db_chgownerdb to new_owner_login
+alter authorization on database::no_such_db_chgownerdb to hd1768b_new_owner_login
 go
 ~~ERROR (Code: 33557097)~~
 
@@ -33,26 +33,26 @@ go
 
 
 -- system databases not allowed
-alter authorization on database::master to new_owner_login
+alter authorization on database::master to hd1768b_new_owner_login
 go
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: Cannot change the owner of the master, model, tempdb or distribution database.)~~
 
-alter authorization on database::tempdb to new_owner_login
+alter authorization on database::tempdb to hd1768b_new_owner_login
 go
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: Cannot change the owner of the master, model, tempdb or distribution database.)~~
 
 -- allowed for msdb
-alter authorization on database::msdb to new_owner_login
+alter authorization on database::msdb to hd1768b_new_owner_login
 go
 select name, suser_sname(sid) from sysdatabases where name = 'msdb'
 go
 ~~START~~
 nvarchar#!#nvarchar
-msdb#!#new_OWNER_login
+msdb#!#hd1768b_new_OWNER_login
 ~~END~~
 
 
@@ -73,14 +73,14 @@ nvarchar#!#nvarchar
 change_owner_db#!#dba_login
 ~~END~~
 
-ALTER authorization on database::change_owner_db to new_owner_login
+ALTER authorization on database::change_owner_db to hd1768b_new_owner_login
 go
 -- after owner change:
 select name, suser_sname(sid) from sysdatabases where name = 'change_owner_db'
 go
 ~~START~~
 nvarchar#!#nvarchar
-change_owner_db#!#new_OWNER_login
+change_owner_db#!#hd1768b_new_OWNER_login
 ~~END~~
 
 
@@ -97,19 +97,19 @@ change_owner_db#!#dba_login
 
 -- grant ownership to new owner and verify access
 -- grant multiple times
-alter authorization on DATABASE::change_owner_db to new_owner_LOGIN
+alter authorization on DATABASE::change_owner_db to hd1768b_new_owner_LOGIN
 go
-alter authorization on database::change_owner_db TO new_owner_login
+alter authorization on database::change_owner_db TO hd1768b_new_owner_login
 go
-alter authorization on database::change_owner_db to new_owner_login
+alter authorization on database::change_owner_db to hd1768b_new_owner_login
 go
 
--- tsql user=new_owner_login password=12345678
+-- tsql user=hd1768b_new_owner_login password=12345678
 select suser_name(), db_name()
 go
 ~~START~~
 nvarchar#!#nvarchar
-new_OWNER_login#!#master
+hd1768b_new_OWNER_login#!#master
 ~~END~~
 
 use change_owner_db
@@ -138,12 +138,12 @@ dba_login#!#master
 alter authorization on database::change_owner_db to dba_login
 go
 
--- tsql user=new_owner_login password=12345678
+-- tsql user=hd1768b_new_owner_login password=12345678
 select suser_name(), db_name()
 go
 ~~START~~
 nvarchar#!#nvarchar
-new_OWNER_login#!#change_owner_db
+hd1768b_new_OWNER_login#!#change_owner_db
 ~~END~~
 
 select * from t
@@ -152,7 +152,7 @@ go
 
 ~~ERROR (Message: permission denied for table t)~~
 
-create table t2(a int)
+create table hd1768b_t2(a int)
 go
 
 -- but previous owner should loose access after moving out of the DB 
@@ -162,7 +162,7 @@ use change_owner_db
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: The server principal "new_owner_login" is not able to access the database "change_owner_db" under the current security context)~~
+~~ERROR (Message: The server principal "hd1768b_new_owner_login" is not able to access the database "change_owner_db" under the current security context)~~
 
 
 -- tsql user=dba_login password=12345678
@@ -184,22 +184,22 @@ use change_OWNER_db
 go
 grant connect to guest
 go
-alter authorization on database::CHANGE_owner_db to NEW_owner_login
+alter authorization on database::CHANGE_owner_db to hd1768b_NEW_owner_login
 go
 select name, suser_sname(sid) from sysdatabases where name = 'change_owner_db'
 go
 ~~START~~
 nvarchar#!#nvarchar
-CHANGE_OWNER_DB#!#new_OWNER_login
+CHANGE_OWNER_DB#!#hd1768b_new_OWNER_login
 ~~END~~
 
 
--- tsql user=new_owner_login password=12345678
+-- tsql user=hd1768b_new_owner_login password=12345678
 select suser_name(), db_name()
 go
 ~~START~~
 nvarchar#!#nvarchar
-new_OWNER_login#!#master
+hd1768b_new_OWNER_login#!#master
 ~~END~~
 
 use change_owner_db
@@ -233,13 +233,13 @@ create database change_owner_db
 go
 use change_owner_db
 go
-create user new_owner_login
+create user hd1768b_new_owner_login
 go
 create user another_user for login new_owner_login2
 go
 
 -- should raise error
-alter authorization on database::change_owner_db to new_owner_login
+alter authorization on database::change_owner_db to hd1768b_new_owner_login
 go
 ~~ERROR (Code: 33557097)~~
 
@@ -286,7 +286,7 @@ create procedure p_change_db_owner_1
 as
 begin
 	select 'p_change_db_owner_1: before owner change', name, suser_sname(sid) from sysdatabases where name = 'change_owner_db'	
-	alter authorization on database::change_owner_db to new_owner_login
+	alter authorization on database::change_owner_db to hd1768b_new_owner_login
 	select 'p_change_db_owner_1: after owner change', name, suser_sname(sid) from sysdatabases where name = 'change_owner_db'	  
 end	
 go
@@ -299,7 +299,7 @@ p_change_db_owner_1: before owner change#!#change_owner_db#!#dba_login
 
 ~~START~~
 varchar#!#nvarchar#!#nvarchar
-p_change_db_owner_1: after owner change#!#change_owner_db#!#new_OWNER_login
+p_change_db_owner_1: after owner change#!#change_owner_db#!#hd1768b_new_OWNER_login
 ~~END~~
 
 
@@ -328,11 +328,11 @@ begin
 	select 'p_change_db_owner_2: after owner change', name, suser_sname(sid) from sysdatabases where name = 'change_owner_db'	  
 end	
 go
-exec p_change_db_owner_2 change_owner_db, new_owner_login
+exec p_change_db_owner_2 change_owner_db, hd1768b_new_owner_login
 go
 ~~START~~
 nvarchar
-alter authorization on database::change_owner_db to new_owner_login
+alter authorization on database::change_owner_db to hd1768b_new_owner_login
 ~~END~~
 
 ~~START~~
@@ -342,16 +342,16 @@ p_change_db_owner_2: before owner change#!#change_owner_db#!#dba_login
 
 ~~START~~
 varchar#!#nvarchar#!#nvarchar
-p_change_db_owner_2: after owner change#!#change_owner_db#!#new_OWNER_login
+p_change_db_owner_2: after owner change#!#change_owner_db#!#hd1768b_new_OWNER_login
 ~~END~~
 
 
--- tsql user=new_owner_login password=12345678
+-- tsql user=hd1768b_new_owner_login password=12345678
 select suser_name(), db_name()
 go
 ~~START~~
 nvarchar#!#nvarchar
-new_OWNER_login#!#master
+hd1768b_new_OWNER_login#!#master
 ~~END~~
 
 use change_owner_db
@@ -360,12 +360,12 @@ select user_name(), suser_name()
 go
 ~~START~~
 nvarchar#!#nvarchar
-dbo#!#new_OWNER_login
+dbo#!#hd1768b_new_OWNER_login
 ~~END~~
 
 
 -- can grant to yourself when you're owner already (but it's a noop)
-alter authorization on database::change_owner_db to new_owner_login
+alter authorization on database::change_owner_db to hd1768b_new_owner_login
 go
 
 -- cannot grant to another owner without sysadmin role, even when you're the owner already
@@ -419,13 +419,13 @@ varchar#!#nvarchar#!#nvarchar
 before owner change#!#change_owner_db#!#dba_login
 ~~END~~
 
-alter authorization on database::change_owner_db to new_owner_login
+alter authorization on database::change_owner_db to hd1768b_new_owner_login
 go
 select 'after owner change', name, suser_sname(sid) from sysdatabases where name = 'change_owner_db'
 go
 ~~START~~
 varchar#!#nvarchar#!#nvarchar
-after owner change#!#change_owner_db#!#new_OWNER_login
+after owner change#!#change_owner_db#!#hd1768b_new_OWNER_login
 ~~END~~
 
 rollback
@@ -453,125 +453,125 @@ smallint
 
 
 -- tests for long names and mixed case
-create database DB63long_012345678901234567890123456789012345678901234567890123
+create database hd1768b_DB63long_0123456789012345678901234567890123456789012345
 go
-create login    LOGIN63long_345678901234567890123456789012345678901234567890123 with password = '12345678'
+create login    hd1768b_LOGIN63long_3456789012345678901234567890123456789012345 with password = '12345678'
 go
-alter authorization on database::DB63long_012345678901234567890123456789012345678901234567890123 to LOGIN63long_345678901234567890123456789012345678901234567890123
+alter authorization on database::hd1768b_DB63long_0123456789012345678901234567890123456789012345 to hd1768b_LOGIN63long_3456789012345678901234567890123456789012345
 go
-select name, suser_sname(sid) from sysdatabases where upper(name) like 'DB63LONG%'
+select name, suser_sname(sid) from sysdatabases where upper(name) like 'HD1768B_DB63LONG%'
 go
 ~~START~~
 nvarchar#!#nvarchar
-DB63long_012345678901234567890123456789012345678901234567890123#!#LOGIN63long_345678901234567890123456789012345678901234567890123
+hd1768b_DB63long_0123456789012345678901234567890123456789012345#!#hd1768b_LOGIN63long_3456789012345678901234567890123456789012345
 ~~END~~
 
-alter authorization on database::[DB63long_012345678901234567890123456789012345678901234567890123] to dba_login
+alter authorization on database::[hd1768b_DB63long_0123456789012345678901234567890123456789012345] to dba_login
 go
-select name, suser_sname(sid) from sysdatabases where upper(name) like 'DB63LONG%'
+select name, suser_sname(sid) from sysdatabases where upper(name) like 'HD1768B_DB63LONG%'
 go
 ~~START~~
 nvarchar#!#nvarchar
-DB63long_012345678901234567890123456789012345678901234567890123#!#dba_login
+hd1768b_DB63long_0123456789012345678901234567890123456789012345#!#dba_login
 ~~END~~
 
-alter authorization on database::[DB63long_012345678901234567890123456789012345678901234567890123] to [LOGIN63long_345678901234567890123456789012345678901234567890123]
+alter authorization on database::[hd1768b_DB63long_0123456789012345678901234567890123456789012345] to [hd1768b_LOGIN63long_3456789012345678901234567890123456789012345]
 go
-select name, suser_sname(sid) from sysdatabases where upper(name) like 'DB63LONG%'
+select name, suser_sname(sid) from sysdatabases where upper(name) like 'HD1768B_DB63LONG%'
 go
 ~~START~~
 nvarchar#!#nvarchar
-DB63long_012345678901234567890123456789012345678901234567890123#!#LOGIN63long_345678901234567890123456789012345678901234567890123
+hd1768b_DB63long_0123456789012345678901234567890123456789012345#!#hd1768b_LOGIN63long_3456789012345678901234567890123456789012345
 ~~END~~
 
 set quoted_identifier on
 go
-alter authorization on database::"DB63long_012345678901234567890123456789012345678901234567890123" to dba_login
+alter authorization on database::"hd1768b_DB63long_0123456789012345678901234567890123456789012345" to dba_login
 go
-select name, suser_sname(sid) from sysdatabases where upper(name) like 'DB63LONG%'
+select name, suser_sname(sid) from sysdatabases where upper(name) like 'HD1768B_DB63LONG%'
 go
 ~~START~~
 nvarchar#!#nvarchar
-DB63long_012345678901234567890123456789012345678901234567890123#!#dba_login
+hd1768b_DB63long_0123456789012345678901234567890123456789012345#!#dba_login
 ~~END~~
 
-alter authorization on database::"DB63long_012345678901234567890123456789012345678901234567890123" to "LOGIN63long_345678901234567890123456789012345678901234567890123"
+alter authorization on database::"hd1768b_DB63long_0123456789012345678901234567890123456789012345" to "hd1768b_LOGIN63long_3456789012345678901234567890123456789012345"
 go
-select name, suser_sname(sid) from sysdatabases where upper(name) like 'DB63LONG%'
+select name, suser_sname(sid) from sysdatabases where upper(name) like 'HD1768B_DB63LONG%'
 go
 ~~START~~
 nvarchar#!#nvarchar
-DB63long_012345678901234567890123456789012345678901234567890123#!#LOGIN63long_345678901234567890123456789012345678901234567890123
+hd1768b_DB63long_0123456789012345678901234567890123456789012345#!#hd1768b_LOGIN63long_3456789012345678901234567890123456789012345
 ~~END~~
 
 set quoted_identifier off
 go
 
--- tsql user=LOGIN63long_345678901234567890123456789012345678901234567890123 password=12345678
-use DB63long_012345678901234567890123456789012345678901234567890123
+-- tsql user=hd1768b_LOGIN63long_3456789012345678901234567890123456789012345 password=12345678
+use hd1768b_DB63long_0123456789012345678901234567890123456789012345
 go
 select user_name(), db_name()
 go
 ~~START~~
 nvarchar#!#nvarchar
-dbo#!#DB63long_012345678901234567890123456789012345678901234567890123
+dbo#!#hd1768b_DB63long_0123456789012345678901234567890123456789012345
 ~~END~~
 
 use master
 go
-drop database DB63long_012345678901234567890123456789012345678901234567890123
+drop database hd1768b_DB63long_0123456789012345678901234567890123456789012345
 go
 
 -- tsql user=dba_login password=12345678
-create database DB64long_0123456789012345678901234567890123456789012345678901234
+create database hd1768b_DB64long_01234567890123456789012345678901234567890123456
 go
-create login    LOGIN64long_3456789012345678901234567890123456789012345678901234 with password = '12345678'
+create login    hd1768b_LOGIN64long_34567890123456789012345678901234567890123456 with password = '12345678'
 go
-alter authorization on database::DB64long_0123456789012345678901234567890123456789012345678901234 to LOGIN64long_3456789012345678901234567890123456789012345678901234
+alter authorization on database::hd1768b_DB64long_01234567890123456789012345678901234567890123456 to hd1768b_LOGIN64long_34567890123456789012345678901234567890123456
 go
-select name, suser_sname(sid) from sysdatabases where upper(name) like 'DB64LONG%'
+select name, suser_sname(sid) from sysdatabases where upper(name) like 'HD1768B_DB64LONG%'
 go
 ~~START~~
 nvarchar#!#nvarchar
-DB64long_0123456789012345678901234567890123456789012345678901234#!#LOGIN64long_3456789012345678901234567890123456789012345678901234
+hd1768b_DB64long_01234567890123456789012345678901234567890123456#!#hd1768b_LOGIN64long_34567890123456789012345678901234567890123456
 ~~END~~
 
-alter authorization on database::[DB64long_0123456789012345678901234567890123456789012345678901234] to dba_login
+alter authorization on database::[hd1768b_DB64long_01234567890123456789012345678901234567890123456] to dba_login
 go
-select name, suser_sname(sid) from sysdatabases where upper(name) like 'DB64LONG%'
+select name, suser_sname(sid) from sysdatabases where upper(name) like 'HD1768B_DB64LONG%'
 go
 ~~START~~
 nvarchar#!#nvarchar
-DB64long_0123456789012345678901234567890123456789012345678901234#!#dba_login
+hd1768b_DB64long_01234567890123456789012345678901234567890123456#!#dba_login
 ~~END~~
 
-alter authorization on database::[DB64long_0123456789012345678901234567890123456789012345678901234] to [LOGIN64long_3456789012345678901234567890123456789012345678901234]
+alter authorization on database::[hd1768b_DB64long_01234567890123456789012345678901234567890123456] to [hd1768b_LOGIN64long_34567890123456789012345678901234567890123456]
 go
-select name, suser_sname(sid) from sysdatabases where upper(name) like 'DB64LONG%'
+select name, suser_sname(sid) from sysdatabases where upper(name) like 'HD1768B_DB64LONG%'
 go
 ~~START~~
 nvarchar#!#nvarchar
-DB64long_0123456789012345678901234567890123456789012345678901234#!#LOGIN64long_3456789012345678901234567890123456789012345678901234
+hd1768b_DB64long_01234567890123456789012345678901234567890123456#!#hd1768b_LOGIN64long_34567890123456789012345678901234567890123456
 ~~END~~
 
 set quoted_identifier on
 go
-alter authorization on database::"DB64long_0123456789012345678901234567890123456789012345678901234" to dba_login
+alter authorization on database::"hd1768b_DB64long_01234567890123456789012345678901234567890123456" to dba_login
 go
-select name, suser_sname(sid) from sysdatabases where upper(name) like 'DB64LONG%'
+select name, suser_sname(sid) from sysdatabases where upper(name) like 'HD1768B_DB64LONG%'
 go
 ~~START~~
 nvarchar#!#nvarchar
-DB64long_0123456789012345678901234567890123456789012345678901234#!#dba_login
+hd1768b_DB64long_01234567890123456789012345678901234567890123456#!#dba_login
 ~~END~~
 
-alter authorization on DATABASE::"DB64long_0123456789012345678901234567890123456789012345678901234" to "LOGIN64long_3456789012345678901234567890123456789012345678901234"
+alter authorization on DATABASE::"hd1768b_DB64long_01234567890123456789012345678901234567890123456" to "hd1768b_LOGIN64long_34567890123456789012345678901234567890123456"
 go
-select name, suser_sname(sid) from sysdatabases where upper(name) like 'DB64LONG%'
+select name, suser_sname(sid) from sysdatabases where upper(name) like 'HD1768B_DB64LONG%'
 go
 ~~START~~
 nvarchar#!#nvarchar
-DB64long_0123456789012345678901234567890123456789012345678901234#!#LOGIN64long_3456789012345678901234567890123456789012345678901234
+hd1768b_DB64long_01234567890123456789012345678901234567890123456#!#hd1768b_LOGIN64long_34567890123456789012345678901234567890123456
 ~~END~~
 
 set quoted_identifier off
@@ -592,13 +592,13 @@ go
 -- go
 use master
 go
-drop database DB64long_0123456789012345678901234567890123456789012345678901234
+drop database hd1768b_DB64long_01234567890123456789012345678901234567890123456
 go
 drop procedure p_change_db_owner_1
 go
 drop procedure p_change_db_owner_2
 go
-drop login LOGIN64long_3456789012345678901234567890123456789012345678901234
+drop login hd1768b_LOGIN64long_34567890123456789012345678901234567890123456
 go
 
 -- tsql user=dba_login password=12345678
@@ -612,7 +612,7 @@ dba_login#!#master
 
 create database change_owner_db COLLATE BBF_Unicode_CP1_CI_AI
 go
-alter authorization on database::no_such_db_chgownerdb to new_owner_login
+alter authorization on database::no_such_db_chgownerdb to hd1768b_new_owner_login
 go
 ~~ERROR (Code: 33557097)~~
 
@@ -626,26 +626,26 @@ go
 
 
 -- system databases not allowed
-alter authorization on database::master to new_owner_login
+alter authorization on database::master to hd1768b_new_owner_login
 go
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: Cannot change the owner of the master, model, tempdb or distribution database.)~~
 
-alter authorization on database::tempdb to new_owner_login
+alter authorization on database::tempdb to hd1768b_new_owner_login
 go
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: Cannot change the owner of the master, model, tempdb or distribution database.)~~
 
 -- allowed for msdb
-alter authorization on database::msdb to new_owner_login
+alter authorization on database::msdb to hd1768b_new_owner_login
 go
 select name, suser_sname(sid) from sysdatabases where name = 'msdb'
 go
 ~~START~~
 nvarchar#!#nvarchar
-msdb#!#new_OWNER_login
+msdb#!#hd1768b_new_OWNER_login
 ~~END~~
 
 
@@ -666,14 +666,14 @@ nvarchar#!#nvarchar
 change_owner_db#!#dba_login
 ~~END~~
 
-ALTER authorization on database::change_owner_db to new_owner_login
+ALTER authorization on database::change_owner_db to hd1768b_new_owner_login
 go
 -- after owner change:
 select name, suser_sname(sid) from sysdatabases where name = 'change_owner_db'
 go
 ~~START~~
 nvarchar#!#nvarchar
-change_owner_db#!#new_OWNER_login
+change_owner_db#!#hd1768b_new_OWNER_login
 ~~END~~
 
 
@@ -690,19 +690,19 @@ change_owner_db#!#dba_login
 
 -- grant ownership to new owner and verify access
 -- grant multiple times
-alter authorization on DATABASE::change_owner_db to new_owner_LOGIN
+alter authorization on DATABASE::change_owner_db to hd1768b_new_owner_LOGIN
 go
-alter authorization on database::change_owner_db TO new_owner_login
+alter authorization on database::change_owner_db TO hd1768b_new_owner_login
 go
-alter authorization on database::change_owner_db to new_owner_login
+alter authorization on database::change_owner_db to hd1768b_new_owner_login
 go
 
--- tsql user=new_owner_login password=12345678
+-- tsql user=hd1768b_new_owner_login password=12345678
 select suser_name(), db_name()
 go
 ~~START~~
 nvarchar#!#nvarchar
-new_OWNER_login#!#master
+hd1768b_new_OWNER_login#!#master
 ~~END~~
 
 use change_owner_db
@@ -731,12 +731,12 @@ dba_login#!#master
 alter authorization on database::change_owner_db to dba_login
 go
 
--- tsql user=new_owner_login password=12345678
+-- tsql user=hd1768b_new_owner_login password=12345678
 select suser_name(), db_name()
 go
 ~~START~~
 nvarchar#!#nvarchar
-new_OWNER_login#!#change_owner_db
+hd1768b_new_OWNER_login#!#change_owner_db
 ~~END~~
 
 select * from t
@@ -745,7 +745,7 @@ go
 
 ~~ERROR (Message: permission denied for table t)~~
 
-create table t2(a int)
+create table hd1768b_t2(a int)
 go
 
 -- but previous owner should loose access after moving out of the DB 
@@ -755,7 +755,7 @@ use change_owner_db
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: The server principal "new_owner_login" is not able to access the database "change_owner_db" under the current security context)~~
+~~ERROR (Message: The server principal "hd1768b_new_owner_login" is not able to access the database "change_owner_db" under the current security context)~~
 
 
 -- tsql user=dba_login password=12345678
@@ -777,22 +777,22 @@ use change_OWNER_db
 go
 grant connect to guest
 go
-alter authorization on database::CHANGE_owner_db to NEW_owner_login
+alter authorization on database::CHANGE_owner_db to hd1768b_NEW_owner_login
 go
 select name, suser_sname(sid) from sysdatabases where name = 'change_owner_db'
 go
 ~~START~~
 nvarchar#!#nvarchar
-CHANGE_OWNER_DB#!#new_OWNER_login
+CHANGE_OWNER_DB#!#hd1768b_new_OWNER_login
 ~~END~~
 
 
--- tsql user=new_owner_login password=12345678
+-- tsql user=hd1768b_new_owner_login password=12345678
 select suser_name(), db_name()
 go
 ~~START~~
 nvarchar#!#nvarchar
-new_OWNER_login#!#master
+hd1768b_new_OWNER_login#!#master
 ~~END~~
 
 use change_owner_db
@@ -826,13 +826,13 @@ create database change_owner_db COLLATE BBF_Unicode_CP1_CI_AI
 go
 use change_owner_db
 go
-create user new_owner_login
+create user hd1768b_new_owner_login
 go
 create user another_user for login new_owner_login2
 go
 
 -- should raise error
-alter authorization on database::change_owner_db to new_owner_login
+alter authorization on database::change_owner_db to hd1768b_new_owner_login
 go
 ~~ERROR (Code: 33557097)~~
 
@@ -879,7 +879,7 @@ create procedure p_change_db_owner_1
 as
 begin
 	select 'p_change_db_owner_1: before owner change', name, suser_sname(sid) from sysdatabases where name = 'change_owner_db'	
-	alter authorization on database::change_owner_db to new_owner_login
+	alter authorization on database::change_owner_db to hd1768b_new_owner_login
 	select 'p_change_db_owner_1: after owner change', name, suser_sname(sid) from sysdatabases where name = 'change_owner_db'	  
 end	
 go
@@ -892,7 +892,7 @@ p_change_db_owner_1: before owner change#!#change_owner_db#!#dba_login
 
 ~~START~~
 varchar#!#nvarchar#!#nvarchar
-p_change_db_owner_1: after owner change#!#change_owner_db#!#new_OWNER_login
+p_change_db_owner_1: after owner change#!#change_owner_db#!#hd1768b_new_OWNER_login
 ~~END~~
 
 
@@ -921,11 +921,11 @@ begin
 	select 'p_change_db_owner_2: after owner change', name, suser_sname(sid) from sysdatabases where name = 'change_owner_db'	  
 end	
 go
-exec p_change_db_owner_2 change_owner_db, new_owner_login
+exec p_change_db_owner_2 change_owner_db, hd1768b_new_owner_login
 go
 ~~START~~
 nvarchar
-alter authorization on database::change_owner_db to new_owner_login
+alter authorization on database::change_owner_db to hd1768b_new_owner_login
 ~~END~~
 
 ~~START~~
@@ -935,16 +935,16 @@ p_change_db_owner_2: before owner change#!#change_owner_db#!#dba_login
 
 ~~START~~
 varchar#!#nvarchar#!#nvarchar
-p_change_db_owner_2: after owner change#!#change_owner_db#!#new_OWNER_login
+p_change_db_owner_2: after owner change#!#change_owner_db#!#hd1768b_new_OWNER_login
 ~~END~~
 
 
--- tsql user=new_owner_login password=12345678
+-- tsql user=hd1768b_new_owner_login password=12345678
 select suser_name(), db_name()
 go
 ~~START~~
 nvarchar#!#nvarchar
-new_OWNER_login#!#master
+hd1768b_new_OWNER_login#!#master
 ~~END~~
 
 use change_owner_db
@@ -953,12 +953,12 @@ select user_name(), suser_name()
 go
 ~~START~~
 nvarchar#!#nvarchar
-dbo#!#new_OWNER_login
+dbo#!#hd1768b_new_OWNER_login
 ~~END~~
 
 
 -- can grant to yourself when you're owner already (but it's a noop)
-alter authorization on database::change_owner_db to new_owner_login
+alter authorization on database::change_owner_db to hd1768b_new_owner_login
 go
 
 -- cannot grant to another owner without sysadmin role, even when you're the owner already
@@ -1012,13 +1012,13 @@ varchar#!#nvarchar#!#nvarchar
 before owner change#!#change_owner_db#!#dba_login
 ~~END~~
 
-alter authorization on database::change_owner_db to new_owner_login
+alter authorization on database::change_owner_db to hd1768b_new_owner_login
 go
 select 'after owner change', name, suser_sname(sid) from sysdatabases where name = 'change_owner_db'
 go
 ~~START~~
 varchar#!#nvarchar#!#nvarchar
-after owner change#!#change_owner_db#!#new_OWNER_login
+after owner change#!#change_owner_db#!#hd1768b_new_OWNER_login
 ~~END~~
 
 rollback
@@ -1046,123 +1046,123 @@ smallint
 
 
 -- tests for long names and mixed case
-create database DB63long_012345678901234567890123456789012345678901234567890123 COLLATE BBF_Unicode_CP1_CI_AI
+create database hd1768b_DB63long_0123456789012345678901234567890123456789012345 COLLATE BBF_Unicode_CP1_CI_AI
 go
-alter authorization on database::DB63long_012345678901234567890123456789012345678901234567890123 to LOGIN63long_345678901234567890123456789012345678901234567890123
+alter authorization on database::hd1768b_DB63long_0123456789012345678901234567890123456789012345 to hd1768b_LOGIN63long_3456789012345678901234567890123456789012345
 go
-select name, suser_sname(sid) from sysdatabases where upper(name) like 'DB63LONG%'
+select name, suser_sname(sid) from sysdatabases where upper(name) like 'HD1768B_DB63LONG%'
 go
 ~~START~~
 nvarchar#!#nvarchar
-DB63long_012345678901234567890123456789012345678901234567890123#!#LOGIN63long_345678901234567890123456789012345678901234567890123
+hd1768b_DB63long_0123456789012345678901234567890123456789012345#!#hd1768b_LOGIN63long_3456789012345678901234567890123456789012345
 ~~END~~
 
-alter authorization on database::[DB63long_012345678901234567890123456789012345678901234567890123] to dba_login
+alter authorization on database::[hd1768b_DB63long_0123456789012345678901234567890123456789012345] to dba_login
 go
-select name, suser_sname(sid) from sysdatabases where upper(name) like 'DB63LONG%'
+select name, suser_sname(sid) from sysdatabases where upper(name) like 'HD1768B_DB63LONG%'
 go
 ~~START~~
 nvarchar#!#nvarchar
-DB63long_012345678901234567890123456789012345678901234567890123#!#dba_login
+hd1768b_DB63long_0123456789012345678901234567890123456789012345#!#dba_login
 ~~END~~
 
-alter authorization on database::[DB63long_012345678901234567890123456789012345678901234567890123] to [LOGIN63long_345678901234567890123456789012345678901234567890123]
+alter authorization on database::[hd1768b_DB63long_0123456789012345678901234567890123456789012345] to [hd1768b_LOGIN63long_3456789012345678901234567890123456789012345]
 go
-select name, suser_sname(sid) from sysdatabases where upper(name) like 'DB63LONG%'
+select name, suser_sname(sid) from sysdatabases where upper(name) like 'HD1768B_DB63LONG%'
 go
 ~~START~~
 nvarchar#!#nvarchar
-DB63long_012345678901234567890123456789012345678901234567890123#!#LOGIN63long_345678901234567890123456789012345678901234567890123
+hd1768b_DB63long_0123456789012345678901234567890123456789012345#!#hd1768b_LOGIN63long_3456789012345678901234567890123456789012345
 ~~END~~
 
 set quoted_identifier on
 go
-alter authorization on database::"DB63long_012345678901234567890123456789012345678901234567890123" to dba_login
+alter authorization on database::"hd1768b_DB63long_0123456789012345678901234567890123456789012345" to dba_login
 go
-select name, suser_sname(sid) from sysdatabases where upper(name) like 'DB63LONG%'
+select name, suser_sname(sid) from sysdatabases where upper(name) like 'HD1768B_DB63LONG%'
 go
 ~~START~~
 nvarchar#!#nvarchar
-DB63long_012345678901234567890123456789012345678901234567890123#!#dba_login
+hd1768b_DB63long_0123456789012345678901234567890123456789012345#!#dba_login
 ~~END~~
 
-alter authorization on database::"DB63long_012345678901234567890123456789012345678901234567890123" to "LOGIN63long_345678901234567890123456789012345678901234567890123"
+alter authorization on database::"hd1768b_DB63long_0123456789012345678901234567890123456789012345" to "hd1768b_LOGIN63long_3456789012345678901234567890123456789012345"
 go
-select name, suser_sname(sid) from sysdatabases where upper(name) like 'DB63LONG%'
+select name, suser_sname(sid) from sysdatabases where upper(name) like 'HD1768B_DB63LONG%'
 go
 ~~START~~
 nvarchar#!#nvarchar
-DB63long_012345678901234567890123456789012345678901234567890123#!#LOGIN63long_345678901234567890123456789012345678901234567890123
+hd1768b_DB63long_0123456789012345678901234567890123456789012345#!#hd1768b_LOGIN63long_3456789012345678901234567890123456789012345
 ~~END~~
 
 set quoted_identifier off
 go
 
--- tsql user=LOGIN63long_345678901234567890123456789012345678901234567890123 password=12345678
-use DB63long_012345678901234567890123456789012345678901234567890123
+-- tsql user=hd1768b_LOGIN63long_3456789012345678901234567890123456789012345 password=12345678
+use hd1768b_DB63long_0123456789012345678901234567890123456789012345
 go
 select user_name(), db_name()
 go
 ~~START~~
 nvarchar#!#nvarchar
-dbo#!#DB63long_012345678901234567890123456789012345678901234567890123
+dbo#!#hd1768b_DB63long_0123456789012345678901234567890123456789012345
 ~~END~~
 
 use master
 go
-drop database DB63long_012345678901234567890123456789012345678901234567890123
+drop database hd1768b_DB63long_0123456789012345678901234567890123456789012345
 go
 
 -- tsql user=dba_login password=12345678
-create database DB64long_0123456789012345678901234567890123456789012345678901234 COLLATE BBF_Unicode_CP1_CI_AI
+create database hd1768b_DB64long_01234567890123456789012345678901234567890123456 COLLATE BBF_Unicode_CP1_CI_AI
 go
-create login    LOGIN64long_3456789012345678901234567890123456789012345678901234 with password = '12345678'
+create login    hd1768b_LOGIN64long_34567890123456789012345678901234567890123456 with password = '12345678'
 go
-alter authorization on database::DB64long_0123456789012345678901234567890123456789012345678901234 to LOGIN64long_3456789012345678901234567890123456789012345678901234
+alter authorization on database::hd1768b_DB64long_01234567890123456789012345678901234567890123456 to hd1768b_LOGIN64long_34567890123456789012345678901234567890123456
 go
-select name, suser_sname(sid) from sysdatabases where upper(name) like 'DB64LONG%'
+select name, suser_sname(sid) from sysdatabases where upper(name) like 'HD1768B_DB64LONG%'
 go
 ~~START~~
 nvarchar#!#nvarchar
-DB64long_0123456789012345678901234567890123456789012345678901234#!#LOGIN64long_3456789012345678901234567890123456789012345678901234
+hd1768b_DB64long_01234567890123456789012345678901234567890123456#!#hd1768b_LOGIN64long_34567890123456789012345678901234567890123456
 ~~END~~
 
-alter authorization on database::[DB64long_0123456789012345678901234567890123456789012345678901234] to dba_login
+alter authorization on database::[hd1768b_DB64long_01234567890123456789012345678901234567890123456] to dba_login
 go
-select name, suser_sname(sid) from sysdatabases where upper(name) like 'DB64LONG%'
+select name, suser_sname(sid) from sysdatabases where upper(name) like 'HD1768B_DB64LONG%'
 go
 ~~START~~
 nvarchar#!#nvarchar
-DB64long_0123456789012345678901234567890123456789012345678901234#!#dba_login
+hd1768b_DB64long_01234567890123456789012345678901234567890123456#!#dba_login
 ~~END~~
 
-alter authorization on database::[DB64long_0123456789012345678901234567890123456789012345678901234] to [LOGIN64long_3456789012345678901234567890123456789012345678901234]
+alter authorization on database::[hd1768b_DB64long_01234567890123456789012345678901234567890123456] to [hd1768b_LOGIN64long_34567890123456789012345678901234567890123456]
 go
-select name, suser_sname(sid) from sysdatabases where upper(name) like 'DB64LONG%'
+select name, suser_sname(sid) from sysdatabases where upper(name) like 'HD1768B_DB64LONG%'
 go
 ~~START~~
 nvarchar#!#nvarchar
-DB64long_0123456789012345678901234567890123456789012345678901234#!#LOGIN64long_3456789012345678901234567890123456789012345678901234
+hd1768b_DB64long_01234567890123456789012345678901234567890123456#!#hd1768b_LOGIN64long_34567890123456789012345678901234567890123456
 ~~END~~
 
 set quoted_identifier on
 go
-alter authorization on database::"DB64long_0123456789012345678901234567890123456789012345678901234" to dba_login
+alter authorization on database::"hd1768b_DB64long_01234567890123456789012345678901234567890123456" to dba_login
 go
-select name, suser_sname(sid) from sysdatabases where upper(name) like 'DB64LONG%'
+select name, suser_sname(sid) from sysdatabases where upper(name) like 'HD1768B_DB64LONG%'
 go
 ~~START~~
 nvarchar#!#nvarchar
-DB64long_0123456789012345678901234567890123456789012345678901234#!#dba_login
+hd1768b_DB64long_01234567890123456789012345678901234567890123456#!#dba_login
 ~~END~~
 
-alter authorization on DATABASE::"DB64long_0123456789012345678901234567890123456789012345678901234" to "LOGIN64long_3456789012345678901234567890123456789012345678901234"
+alter authorization on DATABASE::"hd1768b_DB64long_01234567890123456789012345678901234567890123456" to "hd1768b_LOGIN64long_34567890123456789012345678901234567890123456"
 go
-select name, suser_sname(sid) from sysdatabases where upper(name) like 'DB64LONG%'
+select name, suser_sname(sid) from sysdatabases where upper(name) like 'HD1768B_DB64LONG%'
 go
 ~~START~~
 nvarchar#!#nvarchar
-DB64long_0123456789012345678901234567890123456789012345678901234#!#LOGIN64long_3456789012345678901234567890123456789012345678901234
+hd1768b_DB64long_01234567890123456789012345678901234567890123456#!#hd1768b_LOGIN64long_34567890123456789012345678901234567890123456
 ~~END~~
 
 set quoted_identifier off
@@ -1184,7 +1184,7 @@ go
 -- When new owner is an internal role, user-defined role, database principal or server principal - Error out.
 use master
 go
-drop database DB64long_0123456789012345678901234567890123456789012345678901234
+drop database hd1768b_DB64long_01234567890123456789012345678901234567890123456
 go
 create role alter_auth_r1
 go
@@ -1330,7 +1330,7 @@ while (1=1)
 begin 
 -- case lower(loginname) = 'dba_login' is not working here. will have to file a seperate JIRA
 select @spid = spid from sys.sysprocesses where spid <> @@spid and spid not in (select killed from #killed)
-and (lower(loginname) like 'new_owner_login%' or lower(loginname) like 'login6%'  or loginname = 'dba_login')
+and (lower(loginname) like 'hd1768b_new_owner_login%' or lower(loginname) like 'hd1768b_login6%'  or loginname = 'dba_login')
 if @@rowcount = 0 break
 insert #killed values(@spid)
 set @cmd = 'kill ' + convert(varchar, @spid)
@@ -1351,13 +1351,13 @@ go
 
 drop login dba_login
 go
-drop login new_owner_login
+drop login hd1768b_new_owner_login
 go
 drop login new_owner_login2
 go
-drop login LOGIN63long_345678901234567890123456789012345678901234567890123
+drop login hd1768b_LOGIN63long_3456789012345678901234567890123456789012345
 go
-drop login LOGIN64long_3456789012345678901234567890123456789012345678901234
+drop login hd1768b_LOGIN64long_34567890123456789012345678901234567890123456
 go
 drop procedure p_change_db_owner_1
 go

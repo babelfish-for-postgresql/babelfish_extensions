@@ -75,18 +75,18 @@ GO
 
 -- Implicitly creating temp tables in procedure
 
-CREATE PROCEDURE temp_table_sp AS
+CREATE PROCEDURE h8f7d17_temp_table_sp AS
 BEGIN
     SELECT * INTO #tt_sp_local FROM tt_test_t1;
     INSERT INTO #tt_sp_local VALUES(2);
 END;
 GO
 
-EXEC temp_table_sp;
+EXEC h8f7d17_temp_table_sp;
 GO
 
 -- BABEL-903: create temp table named #[digit][string]
-create procedure babel903 AS
+create procedure h8f7d17_babel903 AS
 BEGIN
     create table #903 (a int);
     select col into #903tt from tt_test_t1;
@@ -95,11 +95,11 @@ BEGIN
 END
 GO
 
-exec babel903;
+exec h8f7d17_babel903;
 GO
 
 -- BABEL-904: drop temp table
-CREATE PROCEDURE babel904 AS
+CREATE PROCEDURE h8f7d17_babel904 AS
 BEGIN
     create table #t (a int);
     create table #tt (a int);
@@ -108,7 +108,7 @@ BEGIN
 END
 go
 
-exec babel904;
+exec h8f7d17_babel904;
 GO
 
 -- Visibility tests
@@ -118,7 +118,7 @@ go
 insert into #tt values(0);
 go
 
-CREATE procedure temp_table_nested_sp_1st AS
+CREATE procedure h8f7d17_temp_table_nested_sp_1st AS
 BEGIN
     CREATE TABLE #tt_1st (a int);
     insert into #tt values(1);
@@ -128,26 +128,26 @@ BEGIN
 END;
 GO
 
-CREATE procedure temp_table_nested_sp_2nd AS
+CREATE procedure h8f7d17_temp_table_nested_sp_2nd AS
 BEGIN
     CREATE TABLE #tt_2nd (a int);
-	EXEC temp_table_nested_sp_1st;
+	EXEC h8f7d17_temp_table_nested_sp_1st;
     insert into #tt values(2);
     insert into #tt_2nd values(2);
     insert into #tt_3rd values(2);
 END;
 GO
 
-CREATE procedure temp_table_nested_sp_3rd AS
+CREATE procedure h8f7d17_temp_table_nested_sp_3rd AS
 BEGIN
     CREATE TABLE #tt_3rd (a int);
-    EXEC temp_table_nested_sp_2nd;
+    EXEC h8f7d17_temp_table_nested_sp_2nd;
     insert into #tt values(3);
     insert into #tt_3rd values(3);
 END;
 GO
 
-EXEC temp_table_nested_sp_3rd;
+EXEC h8f7d17_temp_table_nested_sp_3rd;
 GO
 
 -- should fail to find these tables
@@ -161,11 +161,11 @@ go
 select * from #tt; 
 go
 
-DROP PROCEDURE temp_table_nested_sp_1st;
+DROP PROCEDURE h8f7d17_temp_table_nested_sp_1st;
 go
-DROP PROCEDURE temp_table_nested_sp_2nd;
+DROP PROCEDURE h8f7d17_temp_table_nested_sp_2nd;
 go
-DROP PROCEDURE temp_table_nested_sp_3rd;
+DROP PROCEDURE h8f7d17_temp_table_nested_sp_3rd;
 go
 DROP TABLE #tt;
 go
@@ -176,7 +176,7 @@ go
 insert into #tt values(1);
 go
 
-CREATE procedure temp_table_nested_sp_inner AS
+CREATE procedure h8f7d17_temp_table_nested_sp_inner AS
 BEGIN
     CREATE TABLE #tt (a int); -- same name as the top-level, allowed
     CREATE TABLE #tt_sp_outer (a int); -- same name as the outer procedure, allowed
@@ -184,16 +184,16 @@ BEGIN
 END;
 GO
 
-CREATE procedure temp_table_nested_sp_outer AS
+CREATE procedure h8f7d17_temp_table_nested_sp_outer AS
 BEGIN
     CREATE TABLE #tt (a int); -- same name as the top-level, allowed
     CREATE TABLE #tt_sp_outer (a int);
     insert into #tt values(2);
-    EXEC temp_table_nested_sp_inner;
+    EXEC h8f7d17_temp_table_nested_sp_inner;
 END;
 GO
 
-EXEC temp_table_nested_sp_outer;
+EXEC h8f7d17_temp_table_nested_sp_outer;
 go
 select * from #tt; -- should only print value '1'
 go
@@ -201,19 +201,19 @@ drop table #tt;
 go
 
 -- procedure with exception
-CREATE procedure temp_table_sp_exception AS
+CREATE procedure h8f7d17_temp_table_sp_exception AS
 BEGIN
   CREATE TABLE #tt (a int);
   CREATE TABLE #tt (a int); -- throws error
 END;
 GO
-EXEC temp_table_sp_exception;
+EXEC h8f7d17_temp_table_sp_exception;
 GO
 select * from #tt; -- can't find the table
 go
 
 -- drop/alter tables
-CREATE procedure temp_table_sp_alter AS
+CREATE procedure h8f7d17_temp_table_sp_alter AS
 BEGIN
    CREATE TABLE #tt (a int);
    CREATE TABLE #tt2 (a int);
@@ -223,7 +223,7 @@ BEGIN
 END;
 GO
 
-EXEC temp_table_sp_alter;
+EXEC h8f7d17_temp_table_sp_alter;
 GO
 
 -- constraints
@@ -232,14 +232,14 @@ create table #tt_con(a int CHECK (a > 10));
 go
 insert into #tt_con values(1); -- errorneous
 go
-CREATE PROCEDURE temp_table_sp_constraint AS
+CREATE PROCEDURE h8f7d17_temp_table_sp_constraint AS
 BEGIN
     create table #tt (a int CHECK (a > 10));
     insert into #tt values(11);
     insert into #tt_con(a) select a from #tt;
 END
 go
-exec temp_table_sp_constraint;
+exec h8f7d17_temp_table_sp_constraint;
 go
 select * from #tt_con; -- should print 11
 go
@@ -344,21 +344,21 @@ GO
 
 -- cleanup
 -- tsql
-DROP PROCEDURE temp_table_sp;
+DROP PROCEDURE h8f7d17_temp_table_sp;
 GO
-DROP PROCEDURE babel903;
+DROP PROCEDURE h8f7d17_babel903;
 GO
-DROP PROCEDURE babel904;
+DROP PROCEDURE h8f7d17_babel904;
 GO
-DROP PROCEDURE temp_table_nested_sp_inner;
+DROP PROCEDURE h8f7d17_temp_table_nested_sp_inner;
 GO
-DROP PROCEDURE temp_table_nested_sp_outer;
+DROP PROCEDURE h8f7d17_temp_table_nested_sp_outer;
 GO
-DROP PROCEDURE temp_table_sp_exception;
+DROP PROCEDURE h8f7d17_temp_table_sp_exception;
 GO
-DROP PROCEDURE temp_table_sp_alter;
+DROP PROCEDURE h8f7d17_temp_table_sp_alter;
 GO
-DROP PROCEDURE temp_table_sp_constraint;
+DROP PROCEDURE h8f7d17_temp_table_sp_constraint;
 GO
 DROP PROCEDURE sp_babel1637
 GO

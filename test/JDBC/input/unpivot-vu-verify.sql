@@ -522,13 +522,13 @@ GO
 
         -- 2.1 UNPIVOT on schema-qualified table
 SELECT product_id, product_name, sales_amount, quarter 
-FROM sales.quarterly_data 
+FROM h7e39d2_sales.quarterly_data 
 UNPIVOT ( sales_amount FOR quarter IN (q1_sales, q2_sales, q4_sales, q3_sales)) AS unpvt 
 WHERE quarter = 'q3_sales' OR quarter = 'q4_sales'; 
 GO
 
         -- 2.2 Views - Create view with UNPIVOT
-CREATE VIEW sales.sales_analysis_view AS
+CREATE VIEW h7e39d2_sales.sales_analysis_view AS
 SELECT 
     product_id, 
     product_name,
@@ -540,14 +540,14 @@ SELECT
         WHEN quarter = 'q3_sales' THEN 'Third'
         WHEN quarter = 'q4_sales' THEN 'Fourth'
     END as quarter_name
-FROM sales.quarterly_data
+FROM h7e39d2_sales.quarterly_data
 UNPIVOT ( sales_amount FOR quarter IN (q1_sales, q2_sales, q3_sales, q4_sales)) AS unpvt;
 GO
 
-SELECT * FROM sales.sales_analysis_view;
+SELECT * FROM h7e39d2_sales.sales_analysis_view;
 GO
 
-SELECT * FROM sales.quarterly_view 
+SELECT * FROM h7e39d2_sales.quarterly_view 
 UNPIVOT (turnover FOR quarter IN (q1_sales, q2, q3, q4)) AS unpvt;
 GO
 
@@ -886,19 +886,19 @@ UNPIVOT (turnover FOR quarter IN (c.q1, c.q2, c.q3, c.q4)) AS unpvt;
 GO
 
 SELECT product_id, product_name, sales_amount, quarter 
-FROM sales.quarterly_data 
+FROM h7e39d2_sales.quarterly_data 
 UNPIVOT ( sales_amount FOR quarter IN 
                  (quarterly_data.q1_sales, q2_sales, q4_sales, q3_sales)) AS unpvt;
 GO
 
 SELECT product_id, product_name, sales_amount, quarter 
-FROM sales.quarterly_data 
+FROM h7e39d2_sales.quarterly_data 
 UNPIVOT ( sales_amount FOR quarter IN 
-                 (sales.quarterly_data.q1_sales, q2_sales, q3_sales, q4_sales)) AS unpvt;
+                 (h7e39d2_sales.quarterly_data.q1_sales, q2_sales, q3_sales, q4_sales)) AS unpvt;
 GO
 
 SELECT product_id, product_name, sales_amount, quarter 
-FROM sales.quarterly_data c_ALIAS 
+FROM h7e39d2_sales.quarterly_data c_ALIAS 
 UNPIVOT ( sales_amount FOR quarter IN 
                   (c_ALIAS.q1_sales, q2_sales, q4_sales, q3_sales)) AS unpvt;
 GO
@@ -912,9 +912,9 @@ GO
 
         -- invalid syntax
 SELECT product_id, product_name, sales_amount, quarter 
-FROM sales.quarterly_data c_ALIAS 
+FROM h7e39d2_sales.quarterly_data c_ALIAS 
 UNPIVOT ( sales_amount FOR quarter IN 
-                  (sales.quarterly_data.q1_sales, q2_sales, q4_sales, q3_sales)) AS unpvt;
+                  (h7e39d2_sales.quarterly_data.q1_sales, q2_sales, q4_sales, q3_sales)) AS unpvt;
 GO
 
 SELECT amount, quarter

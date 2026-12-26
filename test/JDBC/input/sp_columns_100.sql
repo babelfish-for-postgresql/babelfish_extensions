@@ -1,25 +1,25 @@
 -- sla_for_parallel_query_enforced 300000
 -- create tables with most of the datatypes
-create table var(a char(10), b nchar(9), c nvarchar(8), d varchar(7), e text, f ntext, g varbinary(10), h binary(9), i image, j xml)
+create table h932ceb_var(a char(10), b nchar(9), c nvarchar(8), d varchar(7), e text, f ntext, g varbinary(10), h binary(9), i image, j xml)
 go
 
-create table dates(a date, b time(5), c datetime, d datetime2(5), e smalldatetime, f sql_variant)
+create table h932ceb_dates(a date, b time(5), c datetime, d datetime2(5), e smalldatetime, f sql_variant)
 go
 
-create table nums(a int, b smallint, c tinyint, d bigint, e bit, f float, g real, h numeric(5,3), i money, j smallmoney)
+create table h932ceb_nums(a int, b smallint, c tinyint, d bigint, e bit, f float, g real, h numeric(5,3), i money, j smallmoney)
 go
 
 create table maxx(a varchar(max), b nvarchar(max), c varbinary(max))
 go
 
 -- testing sp_columns_100
-EXEC [sys].sp_columns_100 'var', 'dbo', NULL, NULL, @ODBCVer = 3, @fUsePattern = 1
+EXEC [sys].sp_columns_100 'h932ceb_var', 'dbo', NULL, NULL, @ODBCVer = 3, @fUsePattern = 1
 go
 
-EXEC [sys].sp_columns_100 'dates', 'dbo', NULL, NULL, @ODBCVer = 3, @fUsePattern = 1
+EXEC [sys].sp_columns_100 'h932ceb_dates', 'dbo', NULL, NULL, @ODBCVer = 3, @fUsePattern = 1
 go
 
-EXEC [sys].sp_columns_100 'nums', 'dbo', NULL, NULL, @ODBCVer = 3, @fUsePattern = 1
+EXEC [sys].sp_columns_100 'h932ceb_nums', 'dbo', NULL, NULL, @ODBCVer = 3, @fUsePattern = 1
 go
 
 -- Testing with rowversion/timestamp column
@@ -49,34 +49,34 @@ EXEC [sys].sp_columns_100 'maxx', 'dbo', NULL, NULL, @ODBCVer = 3, @fUsePattern 
 go
 
 -- Testing with UDTS
-create type char_t from char(10)
+create type h932ceb_char_t from char(10)
 go
 
-create type nchar_t from char(9)
+create type h932ceb_nchar_t from char(9)
 go
 
-create type varchar_t from nvarchar(8)
+create type h932ceb_varchar_t from nvarchar(8)
 go
 
-create type nvarchar_t from nvarchar(8)
+create type h932ceb_nvarchar_t from nvarchar(8)
 go
 
-create type text_t from text
+create type h932ceb_text_t from text
 go
 
-create type ntext_t from ntext
+create type h932ceb_ntext_t from ntext
 go
 
-create type varbinary_t from varbinary(10)
+create type h932ceb_varbinary_t from varbinary(10)
 go
 
-create type binary_t from binary(8)
+create type h932ceb_binary_t from binary(8)
 go
 
-create type image_t from image
+create type h932ceb_image_t from image
 go
 
-create table vart (a char_t, b nchar_t, c nvarchar_t, d varchar_t, e text_t, f ntext_t, g varbinary_t, h binary_t, i image_t)
+create table vart (a h932ceb_char_t, b h932ceb_nchar_t, c h932ceb_nvarchar_t, d h932ceb_varchar_t, e h932ceb_text_t, f h932ceb_ntext_t, g h932ceb_varbinary_t, h h932ceb_binary_t, i h932ceb_image_t)
 go
 
 EXEC [sys].sp_columns_100 'vart', 'dbo', NULL, NULL, @ODBCVer = 3, @fUsePattern = 1
@@ -92,7 +92,7 @@ go
 EXEC [sys].sp_columns_100 'vart', 'dbo', NULL, NULL, @ODBCVer = 3, @fUsePattern = 1
 go
 
-create table nums(a int, b smallint, c tinyint, d bigint, e bit, f float, g real, h numeric(5,3), i money, j smallmoney)
+create table h932ceb_nums(a int, b smallint, c tinyint, d bigint, e bit, f float, g real, h numeric(5,3), i money, j smallmoney)
 go
 
 create table test_escape_chars_sp_columns_100(a int);
@@ -135,7 +135,7 @@ GO
 EXEC sys.sp_columns_100 @table_name='test\_table', @table_owner='source\_test';
 GO
 
-drop table nums
+drop table h932ceb_nums
 go
 
 drop table test_escape_chars_sp_columns_100;
@@ -217,9 +217,9 @@ exec [sys].sp_columns N'numeric13_int_identity',N'dbo',NULL,NULL,@ODBCVer=3,@fUs
 go
 
 -- Cleanup
-drop table var;
-drop table dates;
-drop table nums;
+drop table h932ceb_var;
+drop table h932ceb_dates;
+drop table h932ceb_nums;
 drop table vart;
 drop table maxx;
 drop table tidentityintbigwithareallylongtablenamewhickcausesbabelfishtoaddahashcodetothenamebecauseofdefault63;
@@ -230,15 +230,15 @@ drop table big_int_identity;
 drop table decimal_int_identity;
 drop table numeric_int_identity;
 drop table numeric13_int_identity;
-drop type char_t;
-drop type nchar_t;
-drop type varchar_t;
-drop type nvarchar_t;
-drop type text_t;
-drop type ntext_t;
-drop type varbinary_t;
-drop type binary_t;
-drop type image_t;
+drop type h932ceb_char_t;
+drop type h932ceb_nchar_t;
+drop type h932ceb_varchar_t;
+drop type h932ceb_nvarchar_t;
+drop type h932ceb_text_t;
+drop type h932ceb_ntext_t;
+drop type h932ceb_varbinary_t;
+drop type h932ceb_binary_t;
+drop type h932ceb_image_t;
 drop database sp_cols;
 go
 
@@ -252,7 +252,7 @@ go
 EXEC [sys].sp_columns_100 'vart', 'dbo', NULL, NULL, @ODBCVer = 3, @fUsePattern = 1
 go
 
-create table nums(a int, b smallint, c tinyint, d bigint, e bit, f float, g real, h numeric(5,3), i money, j smallmoney)
+create table h932ceb_nums(a int, b smallint, c tinyint, d bigint, e bit, f float, g real, h numeric(5,3), i money, j smallmoney)
 go
 
 create table test_escape_chars_sp_columns_100(a int);
@@ -295,7 +295,7 @@ GO
 EXEC sys.sp_columns_100 @table_name='test\_table', @table_owner='source\_test';
 GO
 
-drop table nums
+drop table h932ceb_nums
 go
 
 drop table source_test.testtable;

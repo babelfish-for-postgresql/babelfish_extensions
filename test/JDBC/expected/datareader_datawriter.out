@@ -14,9 +14,9 @@ go
 ~~ERROR (Message: role "master_db_datawriter" already exists)~~
 
 
-create table t1(a int);
+create table h6f9b20_t1(a int);
 go
-create proc p1 as select 1;
+create proc h6f9b20_p1 as select 1;
 go
 
 -- grants not allowed on these special roles
@@ -48,56 +48,56 @@ go
 ~~ERROR (Message: Cannot grant, deny or revoke permissions to or from special roles.)~~
 
 
-grant select on object::t1 to db_datareader; -- Error, no grant on special roles
+grant select on object::h6f9b20_t1 to db_datareader; -- Error, no grant on special roles
 go
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: Cannot grant, deny or revoke permissions to or from special roles.)~~
 
 
-grant insert on object::t1 to db_datawriter; -- Error, no grant on special roles
+grant insert on object::h6f9b20_t1 to db_datawriter; -- Error, no grant on special roles
 go
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: Cannot grant, deny or revoke permissions to or from special roles.)~~
 
 
-grant execute on object::p1 to db_datareader; -- Error, no grant on special roles
+grant execute on object::h6f9b20_p1 to db_datareader; -- Error, no grant on special roles
 go
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: Cannot grant, deny or revoke permissions to or from special roles.)~~
 
 
-revoke select on object::t1 to db_datareader; -- Error, no grant on special roles
+revoke select on object::h6f9b20_t1 to db_datareader; -- Error, no grant on special roles
 go
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: Cannot grant, deny or revoke permissions to or from special roles.)~~
 
 
-revoke insert on object::t1 to db_datawriter; -- Error, no grant on special roles
+revoke insert on object::h6f9b20_t1 to db_datawriter; -- Error, no grant on special roles
 go
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: Cannot grant, deny or revoke permissions to or from special roles.)~~
 
 
-revoke execute on object::p1 to db_datareader; -- Error, no grant on special roles
+revoke execute on object::h6f9b20_p1 to db_datareader; -- Error, no grant on special roles
 go
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: Cannot grant, deny or revoke permissions to or from special roles.)~~
 
 
-grant all on object::t1 to db_datareader; -- Error, no grant on special roles
+grant all on object::h6f9b20_t1 to db_datareader; -- Error, no grant on special roles
 go
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: Cannot grant, deny or revoke permissions to or from special roles.)~~
 
 
-revoke all on object::t1 to db_datareader; -- Error, no grant on special roles
+revoke all on object::h6f9b20_t1 to db_datareader; -- Error, no grant on special roles
 go
 ~~ERROR (Code: 33557097)~~
 
@@ -118,9 +118,9 @@ go
 ~~ERROR (Message: Cannot drop the role 'db_datawriter'.)~~
 
 
-drop table t1;
+drop table h6f9b20_t1;
 go
-drop proc p1;
+drop proc h6f9b20_p1;
 go
 
 -- create login, user and add members

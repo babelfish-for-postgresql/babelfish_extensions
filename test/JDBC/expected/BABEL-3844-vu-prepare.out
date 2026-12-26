@@ -26,41 +26,41 @@ GO
 create login [babel\aduser3] from windows;
 GO
 
-create user [abc];
+create user [hf57a7f_abc];
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: role "abc" does not exist)~~
+~~ERROR (Message: role "hf57a7f_abc" does not exist)~~
 
 
-create user [abc] for login [babel\aduser3];
+create user [hf57a7f_abc] for login [babel\aduser3];
 GO
 
 -- similar test for password based login
-create login pass with password='123';
+create login hf57a7f_pass with password='123';
 GO
  -- should throw error as user abc already exists in the same db
-create user [abc] for login pass;
+create user [hf57a7f_abc] for login hf57a7f_pass;
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: role "master_abc" already exists)~~
+~~ERROR (Message: role "master_hf57a7f_abc" already exists)~~
 
 
-create user pass;
+create user hf57a7f_pass;
 GO
 
-create login pass2 with password='123';
+create login hf57a7f_pass2 with password='123';
 GO
 
-create user pass2 for login pass2;
+create user hf57a7f_pass2 for login hf57a7f_pass2;
 GO
 
 -- create a new database and test there
-create database testdb;
+create database hf57a7f_testdb;
 GO
 
-use testdb;
+use hf57a7f_testdb;
 GO
 
 -- test for multiple users for a single login in different db
@@ -86,7 +86,7 @@ use master;
 GO
 
 -- test for role
-create role test_role;
+create role hf57a7f_test_role;
 GO
 
 -- should throw error

@@ -1,15 +1,15 @@
-CREATE SCHEMA test_bin_str_conversion;
+CREATE SCHEMA h30429a_test_bin_str_conversion;
 GO
 
 -- UTF-8 TABLE
-CREATE TABLE test_bin_str_conversion.varbinary_crash_test_utf8 (
+CREATE TABLE h30429a_test_bin_str_conversion.h30429a_varbinary_crash_test_utf8 (
     id INT IDENTITY(1,1) PRIMARY KEY,
     b BINARY(20),
     vb VARBINARY(20)
 );
 go
 
-INSERT INTO test_bin_str_conversion.varbinary_crash_test_utf8 (b, vb) VALUES
+INSERT INTO h30429a_test_bin_str_conversion.h30429a_varbinary_crash_test_utf8 (b, vb) VALUES
 (0x48656C6C6F2C20576F726C6421, 0x48656C6C6F2C20576F726C6421), -- "Hello, World!" (ASCII/UTF-8)
 (0x616263, 0x616263),                     -- "abc"
 (0x7A62, 0x7A62),                         -- "zb"
@@ -51,14 +51,14 @@ INSERT INTO test_bin_str_conversion.varbinary_crash_test_utf8 (b, vb) VALUES
 go
 
 -- UTF-16LE TABLE
-CREATE TABLE test_bin_str_conversion.varbinary_crash_test_utf16le (
+CREATE TABLE h30429a_test_bin_str_conversion.h30429a_varbinary_crash_test_utf16le (
     id INT IDENTITY(1,1) PRIMARY KEY,
     b BINARY(50),
     vb VARBINARY(50)
 );
 go
 
-INSERT INTO test_bin_str_conversion.varbinary_crash_test_utf16le (b, vb) VALUES
+INSERT INTO h30429a_test_bin_str_conversion.h30429a_varbinary_crash_test_utf16le (b, vb) VALUES
 (0x480065006C006C006F002C00200057006F0072006C00640021, 0x480065006C006C006F002C00200057006F0072006C00640021), -- "Hello, World!" (UTF-16LE)
 (0x610062006300, 0x610062006300),                                       -- "abc" (UTF-16LE)
 (0xE900, 0xE900),                                                       -- "é" (U+00E9, UTF-16LE)
@@ -89,7 +89,7 @@ go
 ----------------------
 
 -- CAST
-CREATE VIEW test_bin_str_conversion.v_utf8_cast
+CREATE VIEW h30429a_test_bin_str_conversion.h30429a_v_utf8_cast
 AS
 	SELECT id,
 		vb,
@@ -97,10 +97,10 @@ AS
 		CAST(b AS VARCHAR(13)) AS b_varchar13,
 		CAST(vb AS CHAR(13)) AS vb_char13,
 		CAST(vb AS VARCHAR(13)) AS vb_varchar13
-	FROM test_bin_str_conversion.varbinary_crash_test_utf8;
+	FROM h30429a_test_bin_str_conversion.h30429a_varbinary_crash_test_utf8;
 GO
 
-CREATE PROCEDURE test_bin_str_conversion.p_utf16_cast
+CREATE PROCEDURE h30429a_test_bin_str_conversion.h30429a_p_utf16_cast
 AS
 BEGIN
 	SELECT id,
@@ -109,12 +109,12 @@ BEGIN
 		CAST(b AS NVARCHAR(13)) AS b_nvarchar13,
 		CAST(vb AS NCHAR(13)) AS vb_nchar13,
 		CAST(vb AS NVARCHAR(13)) AS vb_nvarchar13
-	FROM test_bin_str_conversion.varbinary_crash_test_utf16le;
+	FROM h30429a_test_bin_str_conversion.h30429a_varbinary_crash_test_utf16le;
 END
 GO
 
 -- TRY_CAST
-CREATE VIEW test_bin_str_conversion.v_utf8_try_cast
+CREATE VIEW h30429a_test_bin_str_conversion.h30429a_v_utf8_try_cast
 AS
 	SELECT id,
 		vb,
@@ -122,10 +122,10 @@ AS
 		TRY_CAST(b AS VARCHAR(13)) AS b_varchar13,
         TRY_CAST(vb AS CHAR(13)) AS vb_char13,
 		TRY_CAST(vb AS VARCHAR(13)) AS vb_varchar13
-	FROM test_bin_str_conversion.varbinary_crash_test_utf8;
+	FROM h30429a_test_bin_str_conversion.h30429a_varbinary_crash_test_utf8;
 GO
 
-CREATE PROCEDURE test_bin_str_conversion.p_utf16_try_cast
+CREATE PROCEDURE h30429a_test_bin_str_conversion.h30429a_p_utf16_try_cast
 AS
 BEGIN
 	SELECT id,
@@ -134,12 +134,12 @@ BEGIN
 		TRY_CAST(b AS NVARCHAR(13)) AS b_nvarchar13,
 		TRY_CAST(vb AS NCHAR(13)) AS vb_nchar13,
 		TRY_CAST(vb AS NVARCHAR(13)) AS vb_nvarchar13
-	FROM test_bin_str_conversion.varbinary_crash_test_utf16le;
+	FROM h30429a_test_bin_str_conversion.h30429a_varbinary_crash_test_utf16le;
 END
 GO
 
 -- CONVERT
-CREATE VIEW test_bin_str_conversion.v_utf8_convert
+CREATE VIEW h30429a_test_bin_str_conversion.h30429a_v_utf8_convert
 AS
 SELECT
     id,
@@ -148,10 +148,10 @@ SELECT
     CONVERT(VARCHAR(13), b)  AS b_varchar13,
     CONVERT(CHAR(13), vb)     AS vb_char13,
     CONVERT(VARCHAR(13), vb)  AS vb_varchar13
-FROM test_bin_str_conversion.varbinary_crash_test_utf8;
+FROM h30429a_test_bin_str_conversion.h30429a_varbinary_crash_test_utf8;
 GO
 
-CREATE PROCEDURE test_bin_str_conversion.p_utf16_convert
+CREATE PROCEDURE h30429a_test_bin_str_conversion.h30429a_p_utf16_convert
 AS
 BEGIN
     SELECT
@@ -161,12 +161,12 @@ BEGIN
         CONVERT(NVARCHAR(13), b) AS b_nvarchar13,
         CONVERT(NCHAR(13), vb)    AS vb_nchar13,
         CONVERT(NVARCHAR(13), vb) AS vb_nvarchar13
-    FROM test_bin_str_conversion.varbinary_crash_test_utf16le;
+    FROM h30429a_test_bin_str_conversion.h30429a_varbinary_crash_test_utf16le;
 END
 GO
 
 -- TRY_CONVERT
-CREATE VIEW test_bin_str_conversion.v_utf8_try_convert
+CREATE VIEW h30429a_test_bin_str_conversion.h30429a_v_utf8_try_convert
 AS
 SELECT
     id,
@@ -175,10 +175,10 @@ SELECT
     TRY_CONVERT(VARCHAR(13), b)  AS b_varchar13,
     TRY_CONVERT(CHAR(13), vb)     AS vb_char13,
     TRY_CONVERT(VARCHAR(13), vb)  AS vb_varchar13
-FROM test_bin_str_conversion.varbinary_crash_test_utf8;
+FROM h30429a_test_bin_str_conversion.h30429a_varbinary_crash_test_utf8;
 GO
 
-CREATE PROCEDURE test_bin_str_conversion.p_utf16_try_convert
+CREATE PROCEDURE h30429a_test_bin_str_conversion.h30429a_p_utf16_try_convert
 AS
 BEGIN
     SELECT
@@ -188,11 +188,11 @@ BEGIN
         TRY_CONVERT(NVARCHAR(13), b) AS b_nvarchar13,
         TRY_CONVERT(NCHAR(13), vb)    AS vb_nchar13,
         TRY_CONVERT(NVARCHAR(13), vb) AS vb_nvarchar13
-    FROM test_bin_str_conversion.varbinary_crash_test_utf16le;
+    FROM h30429a_test_bin_str_conversion.h30429a_varbinary_crash_test_utf16le;
 END
 GO
 
-CREATE FUNCTION test_bin_str_conversion.f_case_char6()
+CREATE FUNCTION h30429a_test_bin_str_conversion.h30429a_f_case_char6()
 RETURNS @Result TABLE
 (
     result          CHAR(6)      NULL,
@@ -212,7 +212,7 @@ BEGIN
 END
 GO
 
-CREATE FUNCTION test_bin_str_conversion.f_case_varchar6()
+CREATE FUNCTION h30429a_test_bin_str_conversion.h30429a_f_case_varchar6()
 RETURNS @Result TABLE
 (
     result          VARCHAR(6)      NULL,
@@ -232,11 +232,11 @@ BEGIN
 END
 GO
 
-IF OBJECT_ID('test_bin_str_conversion.f_edge_truncation_char2', 'TF') IS NOT NULL
-    DROP FUNCTION test_bin_str_conversion.f_edge_truncation_char2;
+IF OBJECT_ID('h30429a_test_bin_str_conversion.h30429a_f_edge_truncation_char2', 'TF') IS NOT NULL
+    DROP FUNCTION h30429a_test_bin_str_conversion.h30429a_f_edge_truncation_char2;
 GO
 
-CREATE FUNCTION test_bin_str_conversion.f_edge_truncation_char2()
+CREATE FUNCTION h30429a_test_bin_str_conversion.h30429a_f_edge_truncation_char2()
 RETURNS @Result TABLE
 (
     result          CHAR(2) NULL,
@@ -255,11 +255,11 @@ BEGIN
 END;
 GO
 
-IF OBJECT_ID('test_bin_str_conversion.f_edge_ascii_char5', 'TF') IS NOT NULL
-    DROP FUNCTION test_bin_str_conversion.f_edge_ascii_char5;
+IF OBJECT_ID('h30429a_test_bin_str_conversion.h30429a_f_edge_ascii_char5', 'TF') IS NOT NULL
+    DROP FUNCTION h30429a_test_bin_str_conversion.h30429a_f_edge_ascii_char5;
 GO
 
-CREATE FUNCTION test_bin_str_conversion.f_edge_ascii_char5()
+CREATE FUNCTION h30429a_test_bin_str_conversion.h30429a_f_edge_ascii_char5()
 RETURNS @Result TABLE
 (
     result          CHAR(5) NULL,
@@ -278,7 +278,7 @@ BEGIN
 END;
 GO
 
-CREATE FUNCTION test_bin_str_conversion.f_edge_mixed_char5()
+CREATE FUNCTION h30429a_test_bin_str_conversion.h30429a_f_edge_mixed_char5()
 RETURNS @Result TABLE
 (
     result          CHAR(5) NULL,
@@ -297,7 +297,7 @@ BEGIN
 END;
 GO
 
-CREATE FUNCTION test_bin_str_conversion.f_edge_empty_char3()
+CREATE FUNCTION h30429a_test_bin_str_conversion.h30429a_f_edge_empty_char3()
 RETURNS @Result TABLE
 (
     result           CHAR(3) NULL,
@@ -318,7 +318,7 @@ BEGIN
 END;
 GO
 
-CREATE FUNCTION test_bin_str_conversion.f_perf_large_char10()
+CREATE FUNCTION h30429a_test_bin_str_conversion.h30429a_f_perf_large_char10()
 RETURNS @Result TABLE
 (
     result          CHAR(10) NULL,

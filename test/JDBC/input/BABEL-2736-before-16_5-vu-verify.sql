@@ -1,276 +1,276 @@
 -- Test view v1 (style 0)
-SELECT * FROM BABEL_BINARY_vu_prepare_v1
+SELECT * FROM ha000a8_BABEL_BINARY_vu_prepare_v1
 GO
-DROP VIEW BABEL_BINARY_vu_prepare_v1
+DROP VIEW ha000a8_BABEL_BINARY_vu_prepare_v1
 GO
 
 -- Test procedure p1 (style 0)
-EXEC BABEL_BINARY_vu_prepare_p1
+EXEC ha000a8_BABEL_BINARY_vu_prepare_p1
 GO
-DROP PROCEDURE BABEL_BINARY_vu_prepare_p1
+DROP PROCEDURE ha000a8_BABEL_BINARY_vu_prepare_p1
 GO
 
 -- Test function f1 (style 0)
-SELECT dbo.BABEL_BINARY_vu_prepare_f1()
+SELECT dbo.ha000a8_BABEL_BINARY_vu_prepare_f1()
 GO
-DROP FUNCTION BABEL_BINARY_vu_prepare_f1
+DROP FUNCTION ha000a8_BABEL_BINARY_vu_prepare_f1
 GO
 
 -- Test view v2 (style 1)
-SELECT * FROM BABEL_BINARY_vu_prepare_v2
+SELECT * FROM ha000a8_BABEL_BINARY_vu_prepare_v2
 GO
-DROP VIEW BABEL_BINARY_vu_prepare_v2
+DROP VIEW ha000a8_BABEL_BINARY_vu_prepare_v2
 GO
 
 -- Test procedure p2 (style 1)
-EXEC BABEL_BINARY_vu_prepare_p2
+EXEC ha000a8_BABEL_BINARY_vu_prepare_p2
 GO
-DROP PROCEDURE BABEL_BINARY_vu_prepare_p2
+DROP PROCEDURE ha000a8_BABEL_BINARY_vu_prepare_p2
 GO
 
 -- Test function f2 (style 1)
-SELECT dbo.BABEL_BINARY_vu_prepare_f2()
+SELECT dbo.ha000a8_BABEL_BINARY_vu_prepare_f2()
 GO
-DROP FUNCTION BABEL_BINARY_vu_prepare_f2
+DROP FUNCTION ha000a8_BABEL_BINARY_vu_prepare_f2
 GO
 
 -- Test view v3 (style 2)
-SELECT * FROM BABEL_BINARY_vu_prepare_v3
+SELECT * FROM ha000a8_BABEL_BINARY_vu_prepare_v3
 GO
-DROP VIEW BABEL_BINARY_vu_prepare_v3
+DROP VIEW ha000a8_BABEL_BINARY_vu_prepare_v3
 GO
 
 -- Test procedure p3 (style 2)
-EXEC BABEL_BINARY_vu_prepare_p3
+EXEC ha000a8_BABEL_BINARY_vu_prepare_p3
 GO
-DROP PROCEDURE BABEL_BINARY_vu_prepare_p3
+DROP PROCEDURE ha000a8_BABEL_BINARY_vu_prepare_p3
 GO
 
 -- Test function f3 (style 2)
-SELECT dbo.BABEL_BINARY_vu_prepare_f3()
+SELECT dbo.ha000a8_BABEL_BINARY_vu_prepare_f3()
 GO
-DROP FUNCTION BABEL_BINARY_vu_prepare_f3
+DROP FUNCTION ha000a8_BABEL_BINARY_vu_prepare_f3
 GO
 
 -- Test view v4 (VARBINARY)
-SELECT * FROM BABEL_BINARY_vu_prepare_v4
+SELECT * FROM ha000a8_BABEL_BINARY_vu_prepare_v4
 GO
-DROP VIEW BABEL_BINARY_vu_prepare_v4
+DROP VIEW ha000a8_BABEL_BINARY_vu_prepare_v4
 GO
 
 -- Test procedure p4 (VARBINARY)
-EXEC BABEL_BINARY_vu_prepare_p4
+EXEC ha000a8_BABEL_BINARY_vu_prepare_p4
 GO
-DROP PROCEDURE BABEL_BINARY_vu_prepare_p4
+DROP PROCEDURE ha000a8_BABEL_BINARY_vu_prepare_p4
 GO
 
 -- Test function f4 (VARBINARY)
-SELECT dbo.BABEL_BINARY_vu_prepare_f4()
+SELECT dbo.ha000a8_BABEL_BINARY_vu_prepare_f4()
 GO
-DROP FUNCTION BABEL_BINARY_vu_prepare_f4
+DROP FUNCTION ha000a8_BABEL_BINARY_vu_prepare_f4
 GO
 
 -- Test procedure p5 (invalid style - should cause an error)
-EXEC BABEL_BINARY_vu_prepare_p5
+EXEC ha000a8_BABEL_BINARY_vu_prepare_p5
 GO
-DROP PROCEDURE BABEL_BINARY_vu_prepare_p5
+DROP PROCEDURE ha000a8_BABEL_BINARY_vu_prepare_p5
 GO
 
 -- Test function f5 (NULL input)
-SELECT dbo.BABEL_BINARY_vu_prepare_f5()
+SELECT dbo.ha000a8_BABEL_BINARY_vu_prepare_f5()
 GO
-DROP FUNCTION BABEL_BINARY_vu_prepare_f5
-GO
-
-SELECT * FROM BABEL_BINARY_vu_prepare_v5
-GO
-DROP VIEW BABEL_BINARY_vu_prepare_v5
+DROP FUNCTION ha000a8_BABEL_BINARY_vu_prepare_f5
 GO
 
-SELECT * FROM BABEL_BINARY_vu_prepare_v6
+SELECT * FROM ha000a8_BABEL_BINARY_vu_prepare_v5
 GO
-DROP VIEW BABEL_BINARY_vu_prepare_v6
-GO
-
-SELECT * FROM BABEL_BINARY_vu_prepare_v7
-GO
-DROP VIEW BABEL_BINARY_vu_prepare_v7
+DROP VIEW ha000a8_BABEL_BINARY_vu_prepare_v5
 GO
 
-SELECT * FROM BABEL_BINARY_vu_prepare_v8_try
+SELECT * FROM ha000a8_BABEL_BINARY_vu_prepare_v6
 GO
-DROP VIEW BABEL_BINARY_vu_prepare_v8_try
-GO
-
-SELECT * FROM BABEL_BINARY_vu_prepare_v9_try
-GO
-DROP VIEW BABEL_BINARY_vu_prepare_v9_try
+DROP VIEW ha000a8_BABEL_BINARY_vu_prepare_v6
 GO
 
-SELECT * FROM BABEL_BINARY_vu_prepare_v10_try
+SELECT * FROM ha000a8_BABEL_BINARY_vu_prepare_v7
 GO
-DROP VIEW BABEL_BINARY_vu_prepare_v10_try
-GO
-
-SELECT * FROM BABEL_BINARY_vu_prepare_v11
-GO
-DROP VIEW BABEL_BINARY_vu_prepare_v11
+DROP VIEW ha000a8_BABEL_BINARY_vu_prepare_v7
 GO
 
-SELECT * FROM BABEL_BINARY_vu_prepare_v12
+SELECT * FROM ha000a8_BABEL_BINARY_vu_prepare_v8_try
 GO
-DROP VIEW BABEL_BINARY_vu_prepare_v12
-GO
-
-SELECT * FROM BABEL_BINARY_vu_prepare_v13
-GO
-DROP VIEW BABEL_BINARY_vu_prepare_v13
+DROP VIEW ha000a8_BABEL_BINARY_vu_prepare_v8_try
 GO
 
-SELECT * FROM BABEL_BINARY_vu_prepare_v14_try
+SELECT * FROM ha000a8_BABEL_BINARY_vu_prepare_v9_try
 GO
-DROP VIEW BABEL_BINARY_vu_prepare_v14_try
-GO
-
-SELECT * FROM BABEL_BINARY_vu_prepare_v15_try
-GO
-DROP VIEW BABEL_BINARY_vu_prepare_v15_try
+DROP VIEW ha000a8_BABEL_BINARY_vu_prepare_v9_try
 GO
 
-SELECT * FROM BABEL_BINARY_vu_prepare_v16_try
+SELECT * FROM ha000a8_BABEL_BINARY_vu_prepare_v10_try
 GO
-DROP VIEW BABEL_BINARY_vu_prepare_v16_try
-GO
-
-EXEC BABEL_BINARY_vu_prepare_p6
-GO
-DROP PROCEDURE BABEL_BINARY_vu_prepare_p6
+DROP VIEW ha000a8_BABEL_BINARY_vu_prepare_v10_try
 GO
 
-EXEC BABEL_BINARY_vu_prepare_p7
+SELECT * FROM ha000a8_BABEL_BINARY_vu_prepare_v11
 GO
-DROP PROCEDURE BABEL_BINARY_vu_prepare_p7
-GO
-
-EXEC BABEL_BINARY_vu_prepare_p8
-GO
-DROP PROCEDURE BABEL_BINARY_vu_prepare_p8
+DROP VIEW ha000a8_BABEL_BINARY_vu_prepare_v11
 GO
 
-EXEC BABEL_BINARY_vu_prepare_p9
+SELECT * FROM ha000a8_BABEL_BINARY_vu_prepare_v12
 GO
-DROP PROCEDURE BABEL_BINARY_vu_prepare_p9
-GO
-
-EXEC BABEL_BINARY_vu_prepare_p10
-GO
-DROP PROCEDURE BABEL_BINARY_vu_prepare_p10
+DROP VIEW ha000a8_BABEL_BINARY_vu_prepare_v12
 GO
 
-SELECT * FROM BABEL_BINARY_vu_prepare_v17
+SELECT * FROM ha000a8_BABEL_BINARY_vu_prepare_v13
 GO
-DROP VIEW BABEL_BINARY_vu_prepare_v17
-GO
-
-SELECT * FROM BABEL_BINARY_vu_prepare_v18
-GO
-DROP VIEW BABEL_BINARY_vu_prepare_v18
+DROP VIEW ha000a8_BABEL_BINARY_vu_prepare_v13
 GO
 
-SELECT * FROM BABEL_BINARY_vu_prepare_v19
+SELECT * FROM ha000a8_BABEL_BINARY_vu_prepare_v14_try
 GO
-DROP VIEW BABEL_BINARY_vu_prepare_v19
-GO
-
-SELECT * FROM BABEL_BINARY_vu_prepare_v20
-GO
-DROP VIEW BABEL_BINARY_vu_prepare_v20
+DROP VIEW ha000a8_BABEL_BINARY_vu_prepare_v14_try
 GO
 
-SELECT * FROM BABEL_BINARY_vu_prepare_v21
+SELECT * FROM ha000a8_BABEL_BINARY_vu_prepare_v15_try
 GO
-DROP VIEW BABEL_BINARY_vu_prepare_v21
-GO
-
-SELECT * FROM BABEL_BINARY_vu_prepare_v22
-GO
-DROP VIEW BABEL_BINARY_vu_prepare_v22
+DROP VIEW ha000a8_BABEL_BINARY_vu_prepare_v15_try
 GO
 
-SELECT * FROM BABEL_BINARY_vu_prepare_v23
+SELECT * FROM ha000a8_BABEL_BINARY_vu_prepare_v16_try
 GO
-DROP VIEW BABEL_BINARY_vu_prepare_v23
-GO
-
-SELECT * FROM BABEL_BINARY_vu_prepare_v24
-GO
-DROP VIEW BABEL_BINARY_vu_prepare_v24
+DROP VIEW ha000a8_BABEL_BINARY_vu_prepare_v16_try
 GO
 
-SELECT * FROM BABEL_BINARY_vu_prepare_v26
+EXEC ha000a8_BABEL_BINARY_vu_prepare_p6
 GO
-DROP VIEW BABEL_BINARY_vu_prepare_v26
-GO
-
-EXEC BABEL_BINARY_vu_prepare_p11
-GO
-DROP PROCEDURE BABEL_BINARY_vu_prepare_p11
+DROP PROCEDURE ha000a8_BABEL_BINARY_vu_prepare_p6
 GO
 
-SELECT dbo.BABEL_BINARY_vu_prepare_f7()
-DROP FUNCTION BABEL_BINARY_vu_prepare_f7
+EXEC ha000a8_BABEL_BINARY_vu_prepare_p7
+GO
+DROP PROCEDURE ha000a8_BABEL_BINARY_vu_prepare_p7
 GO
 
-SELECT dbo.BABEL_BINARY_vu_prepare_f8()
-DROP FUNCTION BABEL_BINARY_vu_prepare_f8
+EXEC ha000a8_BABEL_BINARY_vu_prepare_p8
+GO
+DROP PROCEDURE ha000a8_BABEL_BINARY_vu_prepare_p8
 GO
 
-SELECT * FROM BABEL_BINARY_vu_prepare_v27
+EXEC ha000a8_BABEL_BINARY_vu_prepare_p9
 GO
-DROP VIEW BABEL_BINARY_vu_prepare_v27
-GO
-
-SELECT * FROM BABEL_BINARY_vu_prepare_v28
-GO
-DROP VIEW BABEL_BINARY_vu_prepare_v28
+DROP PROCEDURE ha000a8_BABEL_BINARY_vu_prepare_p9
 GO
 
-SELECT dbo.BABEL_BINARY_vu_prepare_f9()
-DROP FUNCTION BABEL_BINARY_vu_prepare_f9
+EXEC ha000a8_BABEL_BINARY_vu_prepare_p10
+GO
+DROP PROCEDURE ha000a8_BABEL_BINARY_vu_prepare_p10
 GO
 
-SELECT dbo.BABEL_BINARY_vu_prepare_f10()
-DROP FUNCTION BABEL_BINARY_vu_prepare_f10
+SELECT * FROM ha000a8_BABEL_BINARY_vu_prepare_v17
+GO
+DROP VIEW ha000a8_BABEL_BINARY_vu_prepare_v17
 GO
 
-SELECT * FROM BABEL_BINARY_vu_prepare_v29
+SELECT * FROM ha000a8_BABEL_BINARY_vu_prepare_v18
 GO
-DROP VIEW BABEL_BINARY_vu_prepare_v29
-GO
-
-SELECT * FROM BABEL_BINARY_vu_prepare_v30
-GO
-DROP VIEW BABEL_BINARY_vu_prepare_v30
+DROP VIEW ha000a8_BABEL_BINARY_vu_prepare_v18
 GO
 
-SELECT * FROM BABEL_BINARY_test_table_compcol
+SELECT * FROM ha000a8_BABEL_BINARY_vu_prepare_v19
 GO
-DROP TABLE BABEL_BINARY_test_table_compcol
-GO
-
-SELECT * FROM BABEL_BINARY_test_table_compcol1
-GO
-DROP TABLE BABEL_BINARY_test_table_compcol1
+DROP VIEW ha000a8_BABEL_BINARY_vu_prepare_v19
 GO
 
-SELECT * FROM BABEL_BINARY_test_table_compcol2
+SELECT * FROM ha000a8_BABEL_BINARY_vu_prepare_v20
 GO
-DROP TABLE BABEL_BINARY_test_table_compcol2
+DROP VIEW ha000a8_BABEL_BINARY_vu_prepare_v20
 GO
 
-SELECT * FROM BABEL_BINARY_test_table_compcol3
+SELECT * FROM ha000a8_BABEL_BINARY_vu_prepare_v21
 GO
-DROP TABLE BABEL_BINARY_test_table_compcol3
+DROP VIEW ha000a8_BABEL_BINARY_vu_prepare_v21
+GO
+
+SELECT * FROM ha000a8_BABEL_BINARY_vu_prepare_v22
+GO
+DROP VIEW ha000a8_BABEL_BINARY_vu_prepare_v22
+GO
+
+SELECT * FROM ha000a8_BABEL_BINARY_vu_prepare_v23
+GO
+DROP VIEW ha000a8_BABEL_BINARY_vu_prepare_v23
+GO
+
+SELECT * FROM ha000a8_BABEL_BINARY_vu_prepare_v24
+GO
+DROP VIEW ha000a8_BABEL_BINARY_vu_prepare_v24
+GO
+
+SELECT * FROM ha000a8_BABEL_BINARY_vu_prepare_v26
+GO
+DROP VIEW ha000a8_BABEL_BINARY_vu_prepare_v26
+GO
+
+EXEC ha000a8_BABEL_BINARY_vu_prepare_p11
+GO
+DROP PROCEDURE ha000a8_BABEL_BINARY_vu_prepare_p11
+GO
+
+SELECT dbo.ha000a8_BABEL_BINARY_vu_prepare_f7()
+DROP FUNCTION ha000a8_BABEL_BINARY_vu_prepare_f7
+GO
+
+SELECT dbo.ha000a8_BABEL_BINARY_vu_prepare_f8()
+DROP FUNCTION ha000a8_BABEL_BINARY_vu_prepare_f8
+GO
+
+SELECT * FROM ha000a8_BABEL_BINARY_vu_prepare_v27
+GO
+DROP VIEW ha000a8_BABEL_BINARY_vu_prepare_v27
+GO
+
+SELECT * FROM ha000a8_BABEL_BINARY_vu_prepare_v28
+GO
+DROP VIEW ha000a8_BABEL_BINARY_vu_prepare_v28
+GO
+
+SELECT dbo.ha000a8_BABEL_BINARY_vu_prepare_f9()
+DROP FUNCTION ha000a8_BABEL_BINARY_vu_prepare_f9
+GO
+
+SELECT dbo.ha000a8_BABEL_BINARY_vu_prepare_f10()
+DROP FUNCTION ha000a8_BABEL_BINARY_vu_prepare_f10
+GO
+
+SELECT * FROM ha000a8_BABEL_BINARY_vu_prepare_v29
+GO
+DROP VIEW ha000a8_BABEL_BINARY_vu_prepare_v29
+GO
+
+SELECT * FROM ha000a8_BABEL_BINARY_vu_prepare_v30
+GO
+DROP VIEW ha000a8_BABEL_BINARY_vu_prepare_v30
+GO
+
+SELECT * FROM ha000a8_BABEL_BINARY_test_table_compcol
+GO
+DROP TABLE ha000a8_BABEL_BINARY_test_table_compcol
+GO
+
+SELECT * FROM ha000a8_BABEL_BINARY_test_table_compcol1
+GO
+DROP TABLE ha000a8_BABEL_BINARY_test_table_compcol1
+GO
+
+SELECT * FROM ha000a8_BABEL_BINARY_test_table_compcol2
+GO
+DROP TABLE ha000a8_BABEL_BINARY_test_table_compcol2
+GO
+
+SELECT * FROM ha000a8_BABEL_BINARY_test_table_compcol3
+GO
+DROP TABLE ha000a8_BABEL_BINARY_test_table_compcol3
 GO
 
 -- Additional test cases

@@ -1,7 +1,7 @@
 --
 -- Tests on the result data type should retain as tsql base type after UNION
 --
-CREATE TABLE t1 (
+CREATE TABLE ha3d7a7_t1 (
   a INT,
   TransactionAmount money NULL
 );
@@ -14,18 +14,18 @@ FROM sys.columns a
         ON a.[object_id] = b.[object_id]
     LEFT JOIN sys.types c
         ON a.user_type_id = c.user_type_id
-WHERE b.[name] = 't1'
+WHERE b.[name] = 'ha3d7a7_t1'
     AND a.[name] = 'TransactionAmount';
 GO
 
 CREATE VIEW TestView AS
     select
         traamo = a
-    from t1
+    from ha3d7a7_t1
 union all
     select
         traamo = TransactionAmount
-    from t1;
+    from ha3d7a7_t1;
 GO
 
 -- The result data type should retain as money
@@ -48,7 +48,7 @@ CREATE VIEW TestView AS
     WHEN 1 THEN a
     WHEN 2 THEN TransactionAmount
     END AS traamo
-  FROM t1;
+  FROM ha3d7a7_t1;
 GO
 
 SELECT c.[name] AS [sys_types_user_type_id],
@@ -69,11 +69,11 @@ GO
 CREATE VIEW TestView AS
     select
         traamo = null
-    from t1
+    from ha3d7a7_t1
 union all
     select
         traamo = TransactionAmount
-    from t1;
+    from ha3d7a7_t1;
 GO
 
 -- The result data type should retain as money
@@ -94,11 +94,11 @@ GO
 CREATE VIEW TestView AS
     select
         traamo = CAST(null AS money)
-    from t1
+    from ha3d7a7_t1
 union all
     select
         traamo = TransactionAmount
-    from t1;
+    from ha3d7a7_t1;
 GO
 
 SELECT c.[name] AS [sys_types_user_type_id],
@@ -118,11 +118,11 @@ GO
 CREATE VIEW TestView AS
     select
         traamo = CAST(11 AS NUMERIC)
-    from t1
+    from ha3d7a7_t1
 union all
     select
         traamo = TransactionAmount
-    from t1;
+    from ha3d7a7_t1;
 GO
 
 -- Result data type after UNION between numeric and money should be numeric
@@ -140,10 +140,10 @@ GO
 DROP VIEW TestView;
 GO
 
-DROP TABLE t1;
+DROP TABLE ha3d7a7_t1;
 GO
 
-CREATE TABLE t1 (
+CREATE TABLE ha3d7a7_t1 (
   a smallmoney,
   b money,
   c text,
@@ -152,17 +152,17 @@ CREATE TABLE t1 (
 );
 GO
 
-INSERT INTO t1 VALUES (214748.3647, 922337203685477.5807, 'test', 1.2, 4), (-214748.3648, -922337203685477.5808, 'test', 2.3, 4);
+INSERT INTO ha3d7a7_t1 VALUES (214748.3647, 922337203685477.5807, 'test', 1.2, 4), (-214748.3648, -922337203685477.5808, 'test', 2.3, 4);
 GO
 
 CREATE view TestView as
     select
         traamo = a
-    from t1
+    from ha3d7a7_t1
 union all
     select
         traamo = b
-    from t1
+    from ha3d7a7_t1
 union all
     select traamo = CAST(214748.3657 AS MONEY);
 GO
@@ -187,11 +187,11 @@ GO
 CREATE view TestView as
     select
         traamo = b
-    from t1
+    from ha3d7a7_t1
 union all
     select
         traamo = a
-    from t1;
+    from ha3d7a7_t1;
 GO
 
 SELECT c.[name] AS [sys_types_user_type_id],
@@ -209,29 +209,29 @@ DROP VIEW TestView;
 GO
 
 -- Coercion error should be raised
-SELECT a FROM t1
+SELECT a FROM ha3d7a7_t1
 UNION
-SELECT b FROM t1
+SELECT b FROM ha3d7a7_t1
 UNION
-SELECT c FROM t1;
+SELECT c FROM ha3d7a7_t1;
 GO
 
 CREATE view TestView as
     select
         traamo = a
-    from t1
+    from ha3d7a7_t1
 union all
     select
         traamo = b
-    from t1
+    from ha3d7a7_t1
 union all
     select
         traamo = d
-    from t1
+    from ha3d7a7_t1
 union all
     select
         traamo = e
-    from t1;
+    from ha3d7a7_t1;
 GO
 
 SELECT c.[name] AS [sys_types_user_type_id],
@@ -248,10 +248,10 @@ GO
 DROP VIEW TestView;
 GO
 
-DROP TABLE t1;
+DROP TABLE ha3d7a7_t1;
 GO
 
-CREATE TABLE ti (
+CREATE TABLE ha3d7a7_ti (
   a tinyint,
   b smallint
 );
@@ -260,11 +260,11 @@ GO
 CREATE VIEW TestView AS
     select
         traamo = a
-    from ti
+    from ha3d7a7_ti
 union all
     select
         traamo = null
-    from ti;
+    from ha3d7a7_ti;
 GO
 
 -- Should be tinyint instead of smallint
@@ -285,11 +285,11 @@ GO
 CREATE VIEW TestView AS
     select
         traamo = a
-    from ti
+    from ha3d7a7_ti
 union all
     select
         traamo = b
-    from ti;
+    from ha3d7a7_ti;
 GO
 
 -- Should be smallint since UNION between tinyint and smallint
@@ -310,11 +310,11 @@ GO
 CREATE VIEW TestView AS
     select
         traamo = b
-    from ti
+    from ha3d7a7_ti
 union all
     select
         traamo = a
-    from ti;
+    from ha3d7a7_ti;
 GO
 
 SELECT c.[name] AS [sys_types_user_type_id],
@@ -328,7 +328,7 @@ WHERE b.[name] = 'TestView'
     AND a.[name] = 'traamo';
 GO
 
-INSERT INTO ti VALUES (255, 256), (0, -1);
+INSERT INTO ha3d7a7_ti VALUES (255, 256), (0, -1);
 GO
 
 SELECT * FROM TestView ORDER BY traamo;
@@ -336,14 +336,14 @@ GO
 
 DROP VIEW TestView;
 
-DROP TABLE ti;
+DROP TABLE ha3d7a7_ti;
 GO
 
 -- Involving user-defined type in T-SQL, result after UNION should be the base type
-CREATE TYPE SSN FROM VARCHAR(11) NOT NULL;
+CREATE TYPE ha3d7a7_SSN FROM VARCHAR(11) NOT NULL;
 GO
 
-CREATE TABLE tn (a VARCHAR(11) NOT NULL, b SSN);
+CREATE TABLE tn (a VARCHAR(11) NOT NULL, b ha3d7a7_SSN);
 GO
 
 SELECT c.[name] AS [sys_types_user_type_id],
@@ -408,19 +408,19 @@ GO
 DROP TABLE tn;
 GO
 
-DROP TYPE SSN;
+DROP TYPE ha3d7a7_SSN;
 GO
 
-CREATE TYPE BABEL_CASE_EXPR_TEST_UDT FROM NVARCHAR(100);
+CREATE TYPE ha3d7a7_BABEL_CASE_EXPR_TEST_UDT FROM NVARCHAR(100);
 GO
 
 SELECT CASE 2
-   WHEN 1 THEN CAST(0x123456 AS BABEL_CASE_EXPR_TEST_UDT)
+   WHEN 1 THEN CAST(0x123456 AS ha3d7a7_BABEL_CASE_EXPR_TEST_UDT)
    WHEN 2 THEN CAST(N'ةيسايق - ليجستلا ةقاطب' AS NTEXT)
 END AS RESULT
 GO
 
-DROP TYPE BABEL_CASE_EXPR_TEST_UDT;
+DROP TYPE ha3d7a7_BABEL_CASE_EXPR_TEST_UDT;
 GO
 
 -- Coercion error should be raised

@@ -77,14 +77,14 @@ GRANT SELECT, UPDATE, DELETE ON fk_permissions_vu_prepare_p3 TO fk_permissions_v
 GO
 
 -- Parent owned by another user
-CREATE TABLE fk_permissions_vu_prepare_s2.p4 (pid INT PRIMARY KEY)
+CREATE TABLE fk_permissions_vu_prepare_s2.h4cdc76_p4 (pid INT PRIMARY KEY)
 GO
-INSERT INTO fk_permissions_vu_prepare_s2.p4 VALUES (1)
+INSERT INTO fk_permissions_vu_prepare_s2.h4cdc76_p4 VALUES (1)
 GO
 ~~ROW COUNT: 1~~
 
 CREATE TABLE fk_permissions_vu_prepare_c4 (cid INT, pid INT,
-    CONSTRAINT fk_permissions_vu_prepare_fk4 FOREIGN KEY (pid) REFERENCES fk_permissions_vu_prepare_s2.p4 (pid))
+    CONSTRAINT fk_permissions_vu_prepare_fk4 FOREIGN KEY (pid) REFERENCES fk_permissions_vu_prepare_s2.h4cdc76_p4 (pid))
 GO
 GRANT SELECT, INSERT ON fk_permissions_vu_prepare_c4 TO fk_permissions_vu_prepare_u1
 GO

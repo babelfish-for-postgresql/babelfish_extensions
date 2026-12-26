@@ -1,7 +1,7 @@
-# Executing test ErrorHandling1
+# Executing test h69e946_ErrorHandling1
 GO
 
-create procedure ErrorHandling1 as
+create procedure h69e946_ErrorHandling1 as
 begin
 CREATE SEQUENCE s11700  
     START WITH 1  
@@ -15,7 +15,7 @@ GO
 
 if @@error > 0 select cast('Compile time error' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure ErrorHandling1;
+drop procedure h69e946_ErrorHandling1;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
@@ -25,8 +25,8 @@ GO
 GO
 begin transaction
 GO
-# Executing test ErrorHandling1
-create procedure ErrorHandling1 as
+# Executing test h69e946_ErrorHandling1
+create procedure h69e946_ErrorHandling1 as
 begin
 CREATE SEQUENCE s11700  
     START WITH 1  
@@ -39,7 +39,7 @@ GO
 
 declare @err int = @@error; if (@err > 0 and @@trancount > 0) select cast('BATCH ONLY TERMINATING' as text) else if @err > 0 select cast('BATCH TERMINATING\ txn rolledback' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure ErrorHandling1;
+drop procedure h69e946_ErrorHandling1;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
@@ -54,8 +54,8 @@ GO
 GO
 begin transaction
 GO
-# Executing test ErrorHandling1
-create procedure ErrorHandling1 as
+# Executing test h69e946_ErrorHandling1
+create procedure h69e946_ErrorHandling1 as
 begin
 CREATE SEQUENCE s11700  
     START WITH 1  
@@ -68,7 +68,7 @@ GO
 
 declare @err int = @@error; if (@err > 0 and @@trancount > 0) select cast('BATCH ONLY TERMINATING' as text) else if @err > 0 select cast('BATCH TERMINATING\ txn rolledback' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure ErrorHandling1;
+drop procedure h69e946_ErrorHandling1;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
@@ -82,7 +82,7 @@ GO
 # Executing test ErrorHandling10000000
 GO
 
-create procedure ErrorHandling1 as
+create procedure h69e946_ErrorHandling1 as
 begin
 CREATE SEQUENCE s11700  
     START WITH 1  
@@ -96,9 +96,9 @@ GO
 
 if @@error > 0 select cast('CURRENT BATCH TERMINATING ERROR' as text);
 GO
-create procedure ErrorHandling2 as
+create procedure h69e946_ErrorHandling2 as
 begin
-exec ErrorHandling1;
+exec h69e946_ErrorHandling1;
 if @@error > 0 select cast('CURRENT BATCH TERMINATING ERROR' as text);
 end
 
@@ -106,12 +106,12 @@ GO
 
 begin transaction;
 GO
-exec ErrorHandling2;
+exec h69e946_ErrorHandling2;
 GO
 declare @err int = @@error; if (@err > 0 and @@trancount > 0) select cast('BATCH ONLY TERMINATING' as text) else if @err > 0 select cast('BATCH TERMINATING\ txn rolledback' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure ErrorHandling1;
-drop procedure ErrorHandling2;
+drop procedure h69e946_ErrorHandling1;
+drop procedure h69e946_ErrorHandling2;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
@@ -123,7 +123,7 @@ GO
 # Executing test ErrorHandling10000000
 GO
 
-create procedure ErrorHandling1 as
+create procedure h69e946_ErrorHandling1 as
 begin
 CREATE SEQUENCE s11700  
     START WITH 1  
@@ -137,9 +137,9 @@ GO
 
 if @@error > 0 select cast('CURRENT BATCH TERMINATING ERROR' as text);
 GO
-create procedure ErrorHandling2 as
+create procedure h69e946_ErrorHandling2 as
 begin
-exec ErrorHandling1;
+exec h69e946_ErrorHandling1;
 if @@error > 0 select cast('CURRENT BATCH TERMINATING ERROR' as text);
 end
 
@@ -147,12 +147,12 @@ GO
 
 begin transaction;
 GO
-exec ErrorHandling2;
+exec h69e946_ErrorHandling2;
 GO
 declare @err int = @@error; if (@err > 0 and @@trancount > 0) select cast('BATCH ONLY TERMINATING' as text) else if @err > 0 select cast('BATCH TERMINATING\ txn rolledback' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure ErrorHandling1;
-drop procedure ErrorHandling2;
+drop procedure h69e946_ErrorHandling1;
+drop procedure h69e946_ErrorHandling2;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
@@ -179,8 +179,8 @@ begin catch
 end catch
 
 if @@trancount > 0 rollback transaction;
-drop procedure ErrorHandling1;
-drop procedure ErrorHandling2;
+drop procedure h69e946_ErrorHandling1;
+drop procedure h69e946_ErrorHandling2;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO

@@ -1,7 +1,7 @@
 -- check that we are actually using constraint index in the query plan
 select
     a, b, c, d 
-from babel_404_vu_prepare_t1
+from h422fbc_babel_404_vu_prepare_t1
 order by
     a asc,
     b desc, 
@@ -11,7 +11,7 @@ go
 --
 select
     a, b, d
-from babel_404_vu_prepare_t1
+from h422fbc_babel_404_vu_prepare_t1
 order by
     a desc,
     b desc,

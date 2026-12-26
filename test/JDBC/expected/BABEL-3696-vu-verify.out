@@ -1,4 +1,4 @@
-SELECT * FROM babel_3696_1
+SELECT * FROM h45fc37_babel_3696_1
 GO
 ~~START~~
 nvarchar
@@ -6,7 +6,7 @@ nvarchar
 ~~END~~
 
 
-SELECT * FROM babel_3696_2
+SELECT * FROM h45fc37_babel_3696_2
 GO
 ~~START~~
 nvarchar
@@ -14,7 +14,7 @@ nvarchar
 ~~END~~
 
 
-SELECT * FROM babel_3696_3
+SELECT * FROM h45fc37_babel_3696_3
 GO
 ~~START~~
 nvarchar
@@ -22,7 +22,7 @@ nvarchar
 ~~END~~
 
 
-SELECT * FROM babel_3696_4
+SELECT * FROM h45fc37_babel_3696_4
 GO
 ~~START~~
 nvarchar
@@ -30,7 +30,7 @@ nvarchar
 ~~END~~
 
 
-SELECT * FROM babel_3696_5
+SELECT * FROM h45fc37_babel_3696_5
 GO
 ~~START~~
 nvarchar
@@ -38,7 +38,7 @@ nvarchar
 ~~END~~
 
 
-SELECT * FROM babel_3696_6
+SELECT * FROM h45fc37_babel_3696_6
 GO
 ~~START~~
 nvarchar
@@ -46,7 +46,7 @@ nvarchar
 ~~END~~
 
 
-SELECT * FROM babel_3696_7
+SELECT * FROM h45fc37_babel_3696_7
 GO
 ~~START~~
 nvarchar
@@ -54,7 +54,7 @@ nvarchar
 ~~END~~
 
 
-SELECT * FROM babel_3696_8
+SELECT * FROM h45fc37_babel_3696_8
 GO
 ~~START~~
 nvarchar
@@ -62,7 +62,7 @@ nvarchar
 ~~END~~
 
 
-SELECT * FROM babel_3696_9
+SELECT * FROM h45fc37_babel_3696_9
 GO
 ~~START~~
 nvarchar
@@ -71,7 +71,7 @@ nvarchar
 ~~ERROR (Message: JSON path is not properly formatted)~~
 
 
-EXEC babel_3696_10
+EXEC h45fc37_babel_3696_10
 GO
 ~~START~~
 nvarchar
@@ -79,7 +79,7 @@ nvarchar
 ~~END~~
 
 
-EXEC babel_3696_11
+EXEC h45fc37_babel_3696_11
 GO
 ~~START~~
 nvarchar

@@ -13,11 +13,11 @@ text
 Australia/Sydney
 ~~END~~
 
-insert gh_1412_t1 values (3, '2000-06-01 00:00:00', default, 'custom time zone after update');
+insert hd5e0a1_gh_1412_t1 values (3, '2000-06-01 00:00:00', default, 'custom time zone after update');
 GO
 ~~ROW COUNT: 1~~
 
-select * from gh_1412_t1 order by id;
+select * from hd5e0a1_gh_1412_t1 order by id;
 GO
 ~~START~~
 int#!#datetimeoffset#!#datetimeoffset#!#varchar
@@ -26,7 +26,7 @@ int#!#datetimeoffset#!#datetimeoffset#!#varchar
 3#!#2000-06-01 00:00:00.0000000 +00:00#!#2000-06-01 00:00:00.0000000 +00:00#!#custom time zone after update
 ~~END~~
 
-select * from gh_1412_v1;
+select * from hd5e0a1_gh_1412_v1;
 GO
 ~~START~~
 datetimeoffset
@@ -116,11 +116,11 @@ UTC
 ~~END~~
 
 
-insert gh_1412_t1 values (4, '2000-06-01 00:00:00', default, 'default time zone after update');
+insert hd5e0a1_gh_1412_t1 values (4, '2000-06-01 00:00:00', default, 'default time zone after update');
 GO
 ~~ROW COUNT: 1~~
 
-select * from gh_1412_t1 order by id;
+select * from hd5e0a1_gh_1412_t1 order by id;
 GO
 ~~START~~
 int#!#datetimeoffset#!#datetimeoffset#!#varchar
@@ -130,7 +130,7 @@ int#!#datetimeoffset#!#datetimeoffset#!#varchar
 4#!#2000-06-01 00:00:00.0000000 +00:00#!#2000-06-01 00:00:00.0000000 +00:00#!#default time zone after update
 ~~END~~
 
-select * from gh_1412_v1;
+select * from hd5e0a1_gh_1412_v1;
 GO
 ~~START~~
 datetimeoffset

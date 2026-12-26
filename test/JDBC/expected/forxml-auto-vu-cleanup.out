@@ -37,66 +37,66 @@ DROP TABLE IF EXISTS forxmlauto_t_trigger_test;
 GO
 
 -- Drop functions
-DROP FUNCTION IF EXISTS dbo.GetXmlCustomerOrders;
+DROP FUNCTION IF EXISTS dbo.hb743f2_GetXmlCustomerOrders;
 GO
-DROP FUNCTION IF EXISTS dbo.GetXmlSingleCustomerOrders;
+DROP FUNCTION IF EXISTS dbo.hb743f2_GetXmlSingleCustomerOrders;
 GO
-DROP FUNCTION IF EXISTS dbo.GetXmlAutoScalar;
+DROP FUNCTION IF EXISTS dbo.hb743f2_GetXmlAutoScalar;
 GO
 
 -- Drop procedures
-DROP PROCEDURE IF EXISTS dbo.GetXmlAutoResult;
+DROP PROCEDURE IF EXISTS dbo.hb743f2_GetXmlAutoResult;
 GO
-DROP PROCEDURE IF EXISTS dbo.GetXmlAutoJoin;
+DROP PROCEDURE IF EXISTS dbo.hb743f2_GetXmlAutoJoin;
 GO
-DROP PROCEDURE IF EXISTS dbo.GetXmlAutoElements;
+DROP PROCEDURE IF EXISTS dbo.hb743f2_GetXmlAutoElements;
 GO
 
 -- Drop views (order matters: nested view first)
-DROP VIEW IF EXISTS forxmlauto_v_order_summary;
+DROP VIEW IF EXISTS hb743f2_forxmlauto_v_order_summary;
 GO
-DROP VIEW IF EXISTS forxmlauto_v_customer_orders;
+DROP VIEW IF EXISTS hb743f2_forxmlauto_v_customer_orders;
 GO
-DROP VIEW IF EXISTS forxmlauto_v_xml_type;
+DROP VIEW IF EXISTS hb743f2_forxmlauto_v_xml_type;
 GO
-DROP VIEW IF EXISTS forxmlauto_v_xml_text;
+DROP VIEW IF EXISTS hb743f2_forxmlauto_v_xml_text;
 GO
 
 -- Drop tables
-DROP TABLE IF EXISTS forxmlauto_t_order_details;
+DROP TABLE IF EXISTS hb743f2_forxmlauto_t_order_details;
 GO
-DROP TABLE IF EXISTS forxmlauto_t_orders;
+DROP TABLE IF EXISTS hb743f2_forxmlauto_t_orders;
 GO
-DROP TABLE IF EXISTS forxmlauto_t_products;
+DROP TABLE IF EXISTS hb743f2_forxmlauto_t_products;
 GO
-DROP TABLE IF EXISTS forxmlauto_t_customers;
+DROP TABLE IF EXISTS hb743f2_forxmlauto_t_customers;
 GO
-DROP TABLE IF EXISTS forxmlauto_t_categories;
+DROP TABLE IF EXISTS hb743f2_forxmlauto_t_categories;
 GO
-DROP TABLE IF EXISTS forxmlauto_t_multibyte;
+DROP TABLE IF EXISTS hb743f2_forxmlauto_t_multibyte;
 GO
-DROP TABLE IF EXISTS forxmlauto_t_longnames;
+DROP TABLE IF EXISTS hb743f2_forxmlauto_t_longnames;
 GO
 DROP TABLE IF EXISTS [forxmlauto_t_comma,table];
 GO
 DROP TABLE IF EXISTS [forxmlauto_t_dot.table];
 GO
-DROP TABLE IF EXISTS forxmlauto_t_comma_cols;
+DROP TABLE IF EXISTS hb743f2_forxmlauto_t_comma_cols;
 GO
-DROP TABLE IF EXISTS forxmlauto_t_dot_cols;
+DROP TABLE IF EXISTS hb743f2_forxmlauto_t_dot_cols;
 GO
-DROP TABLE IF EXISTS forxmlauto_t_space_cols;
+DROP TABLE IF EXISTS hb743f2_forxmlauto_t_space_cols;
 GO
 DROP TABLE IF EXISTS [forxmlauto_t_mixed,special.table];
 GO
 DROP TABLE IF EXISTS [_x002E_tbl];
 DROP TABLE IF EXISTS forxmlauto_t_x002E_col;
 GO
-DROP TABLE IF EXISTS forxmlauto_t_ci_parent;
+DROP TABLE IF EXISTS hb743f2_forxmlauto_t_ci_parent;
 GO
-DROP TABLE IF EXISTS forxmlauto_t_ci_child;
+DROP TABLE IF EXISTS hb743f2_forxmlauto_t_ci_child;
 GO
-DROP TABLE IF EXISTS forxmlauto_t_xmlcol_child;
+DROP TABLE IF EXISTS hb743f2_forxmlauto_t_xmlcol_child;
 GO
-DROP TABLE IF EXISTS forxmlauto_t_xmlcol_parent;
+DROP TABLE IF EXISTS hb743f2_forxmlauto_t_xmlcol_parent;
 GO
