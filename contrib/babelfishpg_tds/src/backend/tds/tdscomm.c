@@ -55,13 +55,17 @@ MemoryContext TdsMemoryContext = NULL;
  * socket is armed, then peeks at the next packet header outside signal
  * context (TLS needs OpenSSL) and cancels the query only for an attention.
  * The attention packet itself stays unread, so the next fetch answers it
- * with DONE_ATTN as before.
+ * with DONE_ATTN as before.  Once the request reads from the socket again,
+ * or the next packet is not an attention, the handler ignores SIGIO for the
+ * rest of the request instead of clearing O_ASYNC at each read.
  */
 bool		TdsAttentionActive = false; /* watching the current request */
 static bool TdsAttentionCancel = false; /* we raised the current query cancel */
-static volatile sig_atomic_t TdsAttnArmed = false;	/* O_ASYNC and hook set */
+static bool TdsAttnArmed = false;	/* O_ASYNC and hook set */
+static volatile sig_atomic_t TdsAttnWatching = false;	/* SIGIO means a check */
 static volatile sig_atomic_t TdsAttnCheckPending = false;
 static bool TdsAttnHandlerInstalled = false;
+static bool TdsAttnOwnerSet = false;	/* F_SETOWN done for this socket */
 static bbf_process_interrupts_hook_type TdsAttnPrevHook = NULL;
 
 
@@ -211,7 +215,10 @@ TdsReadsocket(void)
 
 	/* Data read now belongs to this request, not to an attention. */
 	if (TdsAttentionActive)
-		TdsAttentionDisarm();
+	{
+		TdsAttnWatching = false;
+		TdsAttnCheckPending = false;
+	}
 
 	/* Ensure that we're in blocking mode */
 	SocketSetNonblocking(false);
@@ -1151,18 +1158,17 @@ TdsAttnCheck(void)
 		if (TdsIsAttentionHeader(hdr))
 			TdsAttnRaise();
 		else
-			TdsAttentionDisarm();
+			TdsAttnWatching = false;
 	}
 }
 
 static void
 TdsAttnHandler(SIGNAL_ARGS)
 {
-	if (TdsAttnArmed)
-	{
-		TdsAttnCheckPending = true;
-		InterruptPending = true;
-	}
+	if (!TdsAttnWatching)
+		return;
+	TdsAttnCheckPending = true;
+	InterruptPending = true;
 	SetLatch(MyLatch);
 }
 
@@ -1173,7 +1179,7 @@ TdsAttnInterruptHook(void)
 	if (TdsAttnCheckPending)
 	{
 		TdsAttnCheckPending = false;
-		if (TdsAttnArmed && !TdsAttentionCancel)
+		if (TdsAttnWatching && !TdsAttentionCancel)
 			TdsAttnCheck();
 	}
 	if (TdsAttnPrevHook)
@@ -1215,8 +1221,18 @@ TdsAttentionArm(void)
 		TdsAttnHandlerInstalled = true;
 	}
 
-	if (fcntl(MyProcPort->sock, F_SETOWN, MyProcPid) < 0 ||
-		(flags = fcntl(MyProcPort->sock, F_GETFL)) < 0 ||
+	/* The owner stays set on the socket, so set it once per connection. */
+	if (!TdsAttnOwnerSet)
+	{
+		if (fcntl(MyProcPort->sock, F_SETOWN, MyProcPid) < 0)
+		{
+			elog(DEBUG1, "could not watch the TDS socket for an attention: %m");
+			return;
+		}
+		TdsAttnOwnerSet = true;
+	}
+
+	if ((flags = fcntl(MyProcPort->sock, F_GETFL)) < 0 ||
 		fcntl(MyProcPort->sock, F_SETFL, flags | O_ASYNC) < 0)
 	{
 		elog(DEBUG1, "could not watch the TDS socket for an attention: %m");
@@ -1225,6 +1241,7 @@ TdsAttentionArm(void)
 	TdsAttnPrevHook = bbf_process_interrupts_hook;
 	bbf_process_interrupts_hook = TdsAttnInterruptHook;
 	TdsAttnArmed = true;
+	TdsAttnWatching = true;
 
 	/* Data that arrived before O_ASYNC was set sends no SIGIO. */
 	pfd.fd = MyProcPort->sock;
@@ -1244,6 +1261,7 @@ TdsAttentionDisarm(void)
 {
 	int			flags;
 
+	TdsAttnWatching = false;
 	TdsAttnCheckPending = false;
 	if (!TdsAttnArmed)
 		return;
