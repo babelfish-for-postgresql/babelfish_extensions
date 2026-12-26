@@ -59,7 +59,7 @@ SELECT EmployeeID, EmployeeName, EmployeeAddress, MonthSalary FROM babel_2170_vu
 GO
 ~~START~~
 int#!#varchar#!#varchar#!#numeric
-1#!#amber#!#1st Street#!#1000.00
+1#!#BREAK-B#!#1st Street#!#1000.00
 2#!#angel#!#1st Street#!#2000.00
 ~~END~~
 

@@ -3,7 +3,7 @@ prepst#!#INSERT INTO INT_dt(a) values(?) #!#INT|-|a|-|0
 ~~ROW COUNT: 1~~
 
 prepst#!#exec#!#INT|-|a|-|-10
-~~ROW COUNT: 1~~
+~~ROW COUNT: 4444~~
 
 prepst#!#exec#!#INT|-|a|-|10
 ~~ROW COUNT: 1~~
