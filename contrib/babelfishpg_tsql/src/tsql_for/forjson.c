@@ -53,11 +53,7 @@ char* remove_index_and_alias(const char* str);
 
 static char* build_key(char **parts, int currentIdx);
 
-static JsonbValue* create_json(char *part, JsonbValue* val, int *idx);
-
 static JsonbValue* create_json_array(char *arrayKey, char* pairKey, JsonbValue* pairVal, int *idx);
-
-static void insert_existing_json(JsonbValue *exists, JsonbValue* parent, JsonbValue *val, int idx, char *key);
 
 static void insert_existing_json_to_obj(JsonbValue *exists, JsonbValue* parent, JsonbValue *val, int idx, char *key);
 
@@ -666,47 +662,55 @@ tsql_row_to_json(JsonbValue* jsonbArray, Datum record, bool include_null_values)
 		parts = determine_parts(colname, &num);
 		nestedVal = value;
 
-		found = false;
 		if (num > 1)	{
-			for (int j = num - 1; j >= 0; j--)	{
+			/*
+			 * Walk down from the row to the object that gets the last part,
+			 * and add the objects that are missing. The hash table maps each
+			 * path to the index of its pair in the parent object. The objects
+			 * are reached through the row on every column, as a pointer into
+			 * a pairs array goes stale when the array grows.
+			 */
+			current = jsonbRow;
+			for (int j = 0; j < num; j++)	{
 				hashKey = build_key(parts, j);
+				hashEntry = (JsonbEntry *) hash_search(jsonbHash, hashKey, HASH_ENTER, &found);
 
-				// Check if the current key exists in the hashTable
-				hashEntry = (JsonbEntry *) hash_search(jsonbHash, hashKey, HASH_FIND, &found);
-
-				// If it exists, we insert the value into the existing JsonbValue and break out of the loop
-				if (hashEntry)	{
-					// function call
-					current = hashEntry->value;
-					insert_existing_json(current, hashEntry->parent, nestedVal, hashEntry->idx, colname);
-					pfree(hashKey);
-					break;
+				if (found)	{
+					current = &current->val.object.pairs[hashEntry->idx].value;
+					if (j == num - 1 || current->type != jbvObject)
+						ereport(ERROR,
+							(errcode(ERRCODE_FEATURE_NOT_SUPPORTED),
+							 errmsg("Property %s cannot be generated in JSON output due to a conflict with another column name or alias. Use different names and aliases for each column in SELECT list.", colname)));
 				}
-
-				// If it does not exist
-				hashEntry = (JsonbEntry *) hash_search(jsonbHash, (void *) hashKey, HASH_ENTER, NULL);
-				strlcpy(hashEntry->path, hashKey, NAMEDATALEN);
-				hashEntry->value = nestedVal;
-				nestedVal = create_json(parts[j], nestedVal, &hashEntry->idx);
-
-				// if the nested json is not at the jsonbRow level
-				if (j != 0)
-					hashEntry->parent = nestedVal;
 				else	{
-					hashEntry->parent = jsonbRow;
-					hashEntry->idx = jsonbRow->val.object.nPairs;
-				}
+					int			n = current->val.object.nPairs;
+					JsonbPair  *pair;
 
+					/* the row's pairs array already has room for every column */
+					if (current != jsonbRow)
+						current->val.object.pairs = n == 0 ?
+							palloc(sizeof(JsonbPair)) :
+							repalloc(current->val.object.pairs, sizeof(JsonbPair) * (n + 1));
+
+					pair = &current->val.object.pairs[n];
+					pair->key.type = jbvString;
+					pair->key.val.string.len = strlen(parts[j]);
+					pair->key.val.string.val = pstrdup(parts[j]);
+					if (j == num - 1)
+						pair->value = *nestedVal;
+					else	{
+						pair->value.type = jbvObject;
+						pair->value.val.object.nPairs = 0;
+						pair->value.val.object.pairs = NULL;
+					}
+					current->val.object.nPairs++;
+
+					strlcpy(hashEntry->path, hashKey, NAMEDATALEN);
+					hashEntry->idx = n;
+					current = &pair->value;
+				}
 				pfree(hashKey);
 			}
-
-			// Already inserted into existing json object (nested)
-			if (found)
-				continue;
-
-			// JsonbValue was created in loop, insert and update structure.
-			jsonbRow->val.object.pairs[jsonbRow->val.object.nPairs] = nestedVal->val.object.pairs[0];
-			jsonbRow->val.object.nPairs++;
 		}
 
 		else	{
@@ -849,40 +853,6 @@ build_key(char **parts, int currentIdx)
 	return str->data;
 }
 
-// Function to create the nested json output for a col if required
-// Used when created nested json objects
-static JsonbValue*
-create_json(char *part, JsonbValue* val, int *idx)
-{
-	JsonbValue *obj;
-	JsonbValue *key;
-	JsonbPair  *pair;
-
-	// Create key
-	key = palloc(sizeof(JsonbValue));
-	key->type = jbvString;
-	key->val.string.len = strlen(part);
-	key->val.string.val = pstrdup(part);
-
-	// Create pair to hold key and value
-	pair = palloc(sizeof(JsonbPair));
-	pair->key = *key;
-	pair->value = *val;
-
-	// If we are not inserting into an already existing json object
-
-	obj = palloc(sizeof(JsonbValue));
-	obj->type = jbvObject;
-	obj->val.object.nPairs = 1;
-	obj->val.object.pairs = palloc(sizeof(JsonbPair));
-
-
-	obj->val.object.pairs[obj->val.object.nPairs - 1] = *pair;
-	*idx = obj->val.object.nPairs - 1;
-	return obj;
-
-}
-
 // Creates a json array object of the form
 // {arrayKey: [{pairkey: pairval}]}
 static JsonbValue*
@@ -950,40 +920,6 @@ create_json_array(char *arrayKey, char* pairKey, JsonbValue* pairVal, int *idx)
 	obj->val.object.pairs[obj->val.object.nPairs - 1] = *pair;
 	*idx = obj->val.object.nPairs - 1;
 	return obj;
-}
-
-// Function to append into existing JsonbValue
-// Used when the path to insert a json object is already found in the HashTable.
-static void
-insert_existing_json(JsonbValue *current, JsonbValue* parent, JsonbValue *nestedVal, int idx, char *key)
-{
-	JsonbPair* newPairs;
-    // Make sure both current and nestedVal are non-null and are objects
-    if (!current || !nestedVal || current->type != jbvObject || nestedVal->type != jbvObject)	{
-			ereport(ERROR,
-				(errcode(ERRCODE_FEATURE_NOT_SUPPORTED),
-				 errmsg("Property %s cannot be generated in JSON output due to a conflict with another column name or alias. Use different names and aliases for each column in SELECT list.", key)));
-	}
-
-    // Allocate space for the new pairs
-	newPairs = (JsonbPair *) repalloc(
-        current->val.object.pairs, 
-        sizeof(JsonbPair) * (current->val.object.nPairs + nestedVal->val.object.nPairs)
-    );
-
-    // Append the pairs from nestedVal to the new pair array
-    for (int i = 0; i < nestedVal->val.object.nPairs; i++) {
-        newPairs[current->val.object.nPairs + i] = nestedVal->val.object.pairs[i];
-    }
-
-    // Point the current's pairs to the newPairs
-    current->val.object.pairs = newPairs;
-
-    // Update the pair count
-    current->val.object.nPairs += nestedVal->val.object.nPairs;
-
-    // update parent pointer
-    parent->val.object.pairs[idx].value = *current;
 }
 
 // This function adds a json pair to a given array
