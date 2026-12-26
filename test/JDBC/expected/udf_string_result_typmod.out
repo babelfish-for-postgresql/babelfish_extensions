@@ -150,7 +150,39 @@ abc
 ~~END~~
 
 
--- inside a larger expression the length is not derived (out of scope)
+-- the call has its length wherever it appears: CASE, COALESCE, ISNULL,
+-- argument of another function, WHERE
+EXEC sp_describe_first_result_set N'SELECT CASE WHEN id = 1 THEN dbo.v5(v30) ELSE dbo.v5(''x'') END AS cs, COALESCE(dbo.v5(v30), dbo.v5(''y'')) AS co, ISNULL(dbo.n3(n30), N''z'') AS isn, dbo.v5(dbo.n3(n30)) AS nested FROM dbo.t'
+GO
+~~START~~
+bit#!#int#!#varchar#!#bit#!#int#!#nvarchar#!#smallint#!#tinyint#!#tinyint#!#varchar#!#int#!#varchar#!#varchar#!#varchar#!#nvarchar#!#int#!#varchar#!#varchar#!#varchar#!#bit#!#bit#!#bit#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#bit#!#bit#!#bit#!#bit#!#bit#!#smallint#!#smallint#!#smallint#!#int#!#int#!#int#!#tinyint
+0#!#1#!#cs#!#1#!#17051#!#varchar#!#5#!#0#!#0#!#bbf_unicode_cp1_ci_as#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#<NULL>#!#0#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#167#!#5#!#13632521#!#52
+0#!#2#!#co#!#1#!#17051#!#varchar#!#5#!#0#!#0#!#bbf_unicode_cp1_ci_as#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#<NULL>#!#0#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#167#!#5#!#13632521#!#52
+0#!#3#!#isn#!#1#!#17107#!#nvarchar#!#6#!#0#!#0#!#bbf_unicode_cp1_ci_as#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#<NULL>#!#0#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#231#!#6#!#13632521#!#52
+0#!#4#!#nested#!#1#!#17051#!#varchar#!#5#!#0#!#0#!#bbf_unicode_cp1_ci_as#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#<NULL>#!#0#!#0#!#0#!#<NULL>#!#<NULL>#!#<NULL>#!#167#!#5#!#13632521#!#52
+~~END~~
+
+
+SELECT id, CASE WHEN id = 1 THEN dbo.v5(v30) ELSE dbo.v5('x') END AS cs, ISNULL(dbo.n3(n30), N'z') AS isn, dbo.v5(dbo.n3(n30)) AS nested FROM dbo.t WHERE dbo.v5(v30) IN ('abcde', 'abc') ORDER BY id
+GO
+~~START~~
+int#!#varchar#!#nvarchar#!#varchar
+1#!#abcde#!#abc#!#abc
+2#!#x#!#a🙂#!#a?
+~~END~~
+
+
+-- ISNULL takes the type of its first argument, so a longer second argument
+-- is truncated to the declared length, as in T-SQL
+SELECT ISNULL(dbo.v5(NULL), 'abcdefghij') AS isn_trunc, COALESCE(dbo.v5(NULL), 'abcdefghij') AS co_whole, CASE WHEN 1 = 0 THEN dbo.v5('a') ELSE 'abcdefghij' END AS cs_whole
+GO
+~~START~~
+varchar#!#varchar#!#varchar
+abcde#!#abcdefghij#!#abcdefghij
+~~END~~
+
+
+-- string concatenation does not derive a length yet: MAX
 EXEC sp_describe_first_result_set N'SELECT dbo.v5(v30) + ''x'' AS c FROM dbo.t'
 GO
 ~~START~~

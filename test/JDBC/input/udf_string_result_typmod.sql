@@ -78,7 +78,20 @@ GO
 SELECT DISTINCT dbo.n3(n30) AS n3 FROM dbo.t ORDER BY 1
 GO
 
--- inside a larger expression the length is not derived (out of scope)
+-- the call has its length wherever it appears: CASE, COALESCE, ISNULL,
+-- argument of another function, WHERE
+EXEC sp_describe_first_result_set N'SELECT CASE WHEN id = 1 THEN dbo.v5(v30) ELSE dbo.v5(''x'') END AS cs, COALESCE(dbo.v5(v30), dbo.v5(''y'')) AS co, ISNULL(dbo.n3(n30), N''z'') AS isn, dbo.v5(dbo.n3(n30)) AS nested FROM dbo.t'
+GO
+
+SELECT id, CASE WHEN id = 1 THEN dbo.v5(v30) ELSE dbo.v5('x') END AS cs, ISNULL(dbo.n3(n30), N'z') AS isn, dbo.v5(dbo.n3(n30)) AS nested FROM dbo.t WHERE dbo.v5(v30) IN ('abcde', 'abc') ORDER BY id
+GO
+
+-- ISNULL takes the type of its first argument, so a longer second argument
+-- is truncated to the declared length, as in T-SQL
+SELECT ISNULL(dbo.v5(NULL), 'abcdefghij') AS isn_trunc, COALESCE(dbo.v5(NULL), 'abcdefghij') AS co_whole, CASE WHEN 1 = 0 THEN dbo.v5('a') ELSE 'abcdefghij' END AS cs_whole
+GO
+
+-- string concatenation does not derive a length yet: MAX
 EXEC sp_describe_first_result_set N'SELECT dbo.v5(v30) + ''x'' AS c FROM dbo.t'
 GO
 
