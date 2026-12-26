@@ -37,6 +37,55 @@ GO
 CREATE VIEW dbo.vw AS SELECT id, dbo.v5(v30) AS v5, dbo.n3(n30) AS n3, dbo.vmax(v30) AS vm FROM dbo.t
 GO
 
+-- sp_describe_first_result_set returns type OIDs, which change across major
+-- version upgrades; keep only the columns that matter here
+CREATE PROCEDURE dbo.describe_result (@q NVARCHAR(MAX)) AS
+BEGIN
+    CREATE TABLE #d (
+    is_hidden bit,
+    column_ordinal integer,
+    name nvarchar(128),
+    is_nullable bit,
+    system_type_id integer,
+    system_type_name nvarchar(256),
+    max_length smallint,
+    precision tinyint,
+    scale tinyint,
+    collation_name nvarchar(128),
+    user_type_id integer,
+    user_type_database nvarchar(128),
+    user_type_schema nvarchar(128),
+    user_type_name nvarchar(128),
+    assembly_qualified_type_name nvarchar(256),
+    xml_collection_id integer,
+    xml_collection_database nvarchar(128),
+    xml_collection_schema nvarchar(128),
+    xml_collection_name nvarchar(128),
+    is_xml_document bit,
+    is_case_sensitive bit,
+    is_fixed_length_clr_type bit,
+    source_server nvarchar(128),
+    source_database nvarchar(128),
+    source_schema nvarchar(128),
+    source_table nvarchar(128),
+    source_column nvarchar(128),
+    is_identity_column bit,
+    is_part_of_unique_key bit,
+    is_updateable bit,
+    is_computed_column bit,
+    is_sparse_column_set bit,
+    ordinal_in_order_by_list smallint,
+    order_by_list_length smallint,
+    order_by_is_descending smallint,
+    tds_type_id integer,
+    tds_length integer,
+    tds_collation_id integer,
+    ss_data_type tinyint)
+    INSERT INTO #d EXEC sp_describe_first_result_set @q
+    SELECT column_ordinal, name, system_type_name, max_length FROM #d ORDER BY column_ordinal
+END
+GO
+
 CREATE PROCEDURE dbo.p AS SELECT dbo.v5(v30) AS v5, dbo.n3(n30) AS n3 FROM dbo.t ORDER BY id
 GO
 
@@ -45,7 +94,7 @@ SELECT id, dbo.v5(v30) AS v5, dbo.n3(n30) AS n3, dbo.vmax(v30) AS vm, dbo.nmax(n
 GO
 
 -- declared lengths in the result metadata
-EXEC sp_describe_first_result_set N'SELECT dbo.v5(v30) AS v5, dbo.n3(n30) AS n3, dbo.vmax(v30) AS vm, dbo.nmax(n30) AS nm, dbo.v8000() AS v8000, dbo.vdef(v30, DEFAULT) AS vdef, dbo.[left](v30, 2) AS udf_left, REPLICATE(v30, 2) AS builtin FROM dbo.t'
+EXEC dbo.describe_result N'SELECT dbo.v5(v30) AS v5, dbo.n3(n30) AS n3, dbo.vmax(v30) AS vm, dbo.nmax(n30) AS nm, dbo.v8000() AS v8000, dbo.vdef(v30, DEFAULT) AS vdef, dbo.[left](v30, 2) AS udf_left, REPLICATE(v30, 2) AS builtin FROM dbo.t'
 GO
 
 -- subquery, CTE, view, procedure
@@ -61,7 +110,7 @@ GO
 EXEC dbo.p
 GO
 
-EXEC sp_describe_first_result_set N'SELECT v5, n3, vm FROM dbo.vw'
+EXEC dbo.describe_result N'SELECT v5, n3, vm FROM dbo.vw'
 GO
 
 -- SELECT INTO creates the columns with the declared length
@@ -80,7 +129,7 @@ GO
 
 -- the call has its length wherever it appears: CASE, COALESCE, ISNULL,
 -- argument of another function, WHERE
-EXEC sp_describe_first_result_set N'SELECT CASE WHEN id = 1 THEN dbo.v5(v30) ELSE dbo.v5(''x'') END AS cs, COALESCE(dbo.v5(v30), dbo.v5(''y'')) AS co, ISNULL(dbo.n3(n30), N''z'') AS isn, dbo.v5(dbo.n3(n30)) AS nested FROM dbo.t'
+EXEC dbo.describe_result N'SELECT CASE WHEN id = 1 THEN dbo.v5(v30) ELSE dbo.v5(''x'') END AS cs, COALESCE(dbo.v5(v30), dbo.v5(''y'')) AS co, ISNULL(dbo.n3(n30), N''z'') AS isn, dbo.v5(dbo.n3(n30)) AS nested FROM dbo.t'
 GO
 
 SELECT id, CASE WHEN id = 1 THEN dbo.v5(v30) ELSE dbo.v5('x') END AS cs, ISNULL(dbo.n3(n30), N'z') AS isn, dbo.v5(dbo.n3(n30)) AS nested FROM dbo.t WHERE dbo.v5(v30) IN ('abcde', 'abc') ORDER BY id
@@ -92,7 +141,7 @@ SELECT ISNULL(dbo.v5(NULL), 'abcdefghij') AS isn_trunc, COALESCE(dbo.v5(NULL), '
 GO
 
 -- string concatenation does not derive a length yet: MAX
-EXEC sp_describe_first_result_set N'SELECT dbo.v5(v30) + ''x'' AS c FROM dbo.t'
+EXEC dbo.describe_result N'SELECT dbo.v5(v30) + ''x'' AS c FROM dbo.t'
 GO
 
 -- EXEC on the scalar function
