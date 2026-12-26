@@ -2757,6 +2757,50 @@ public:
 		}
 	}
 
+	/*
+	 * An OPENJSON WITH column without a path reads the property named like
+	 * the column, matched case-sensitively. The backend parser lowercases the
+	 * column name, so add the path '$."<name>"' here, where the name still
+	 * has the case it was written with. A name with whitespace is left alone,
+	 * as Babelfish can't yet read a quoted path that contains whitespace.
+	 */
+	void exitJson_column_declaration(TSqlParser::Json_column_declarationContext *ctx) override
+	{
+		TSqlParser::Column_declarationContext *col = ctx->column_declaration();
+		std::string name;
+		std::string path = "'$.\"";
+		char		close = '\0';
+
+		if (col->char_string())
+			return;
+
+		/* a delimited name writes its closing delimiter twice */
+		if (col->id()->SQUARE_BRACKET_ID())
+			close = ']';
+		else if (col->id()->DOUBLE_QUOTE_ID())
+			close = '"';
+		name = stripQuoteFromId(col->id());
+
+		for (size_t i = 0; i < name.length(); i++)
+		{
+			char		c = name[i];
+
+			if (isspace((unsigned char) c))
+				return;
+			if (c == close && i + 1 < name.length() && name[i + 1] == close)
+				i++;
+			if (c == '"' || c == '\\')
+				path += '\\';
+			else if (c == '\'')
+				path += '\'';
+			path += c;
+		}
+		path += "\"'";
+
+		rewritten_query_fragment.emplace(std::make_pair(col->stop->getStopIndex() + 1,
+										 std::make_pair("", " " + path)));
+	}
+
 	void exitOpen_query(TSqlParser::Open_queryContext *ctx) override
 	{
 		TSqlParser::IdContext *linked_srv = ctx->linked_server;
