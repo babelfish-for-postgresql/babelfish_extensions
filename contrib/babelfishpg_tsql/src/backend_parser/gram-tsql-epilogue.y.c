@@ -1452,6 +1452,8 @@ TsqlForJSONMakeFuncCall(TSQL_ForClause *forclause)
 						   makeBoolAConst(include_null_values, -1),
 						   makeBoolAConst(without_array_wrapper, -1),
 						   root_name ? makeStringConst(root_name, -1) : makeNullAConst(-1));
+	/* col_names, set after parse analysis when a column name is too long */
+	func_args = lappend(func_args, makeNullAConst(-1));
 	fc = makeFuncCall(func_name, func_args, COERCE_EXPLICIT_CALL, -1);
 
 	/*
