@@ -16,6 +16,7 @@
 #include "catalog/heap.h"
 #include "catalog/namespace.h"
 #include "catalog/objectaccess.h"
+#include "catalog/objectaddress.h"
 #include "catalog/pg_aggregate.h"
 #include "catalog/pg_attrdef_d.h"
 #include "catalog/pg_attrdef.h"
@@ -344,6 +345,9 @@ static logicalrep_modify_slot_hook_type prev_logicalrep_modify_slot_hook = NULL;
 static is_tsql_rowversion_or_timestamp_datatype_hook_type prev_is_tsql_rowversion_or_timestamp_datatype_hook = NULL;
 static ExecutorStart_hook_type prev_ExecutorStart = NULL;
 static ExecutorRun_hook_type prev_ExecutorRun = NULL;
+static ExecutorCheckPerms_hook_type prev_ExecutorCheckPerms = NULL;
+static bool bbf_ExecutorCheckPerms(List *rangeTable, List *rtePermInfos,
+                                   bool ereport_on_violation);
 static ExecutorFinish_hook_type prev_ExecutorFinish = NULL;
 static ExecutorEnd_hook_type prev_ExecutorEnd = NULL;
 
@@ -486,6 +490,9 @@ InstallExtendedHooks(void)
 
 	prev_ExecutorStart = ExecutorStart_hook;
 	ExecutorStart_hook = pltsql_ExecutorStart;
+
+	prev_ExecutorCheckPerms = ExecutorCheckPerms_hook;
+	ExecutorCheckPerms_hook = bbf_ExecutorCheckPerms;
 
 	prev_ExecutorRun = ExecutorRun_hook;
 	ExecutorRun_hook = pltsql_ExecutorRun;
@@ -716,6 +723,7 @@ UninstallExtendedHooks(void)
 	logicalrep_modify_slot_hook = prev_logicalrep_modify_slot_hook;
 	is_tsql_rowversion_or_timestamp_datatype_hook = prev_is_tsql_rowversion_or_timestamp_datatype_hook;
 	ExecutorStart_hook = prev_ExecutorStart;
+	ExecutorCheckPerms_hook = prev_ExecutorCheckPerms;
 	ExecutorRun_hook = prev_ExecutorRun;
 	ExecutorFinish_hook = prev_ExecutorFinish;
 	ExecutorEnd_hook = prev_ExecutorEnd;
@@ -1199,6 +1207,210 @@ pltsql_GetNextAttributeVersion(char relpersistence)
 		return InvalidXLogRecPtr;
 
 	return ++tsql_temp_attversion;
+}
+
+/*
+ * bbf_get_relation_dbid
+ *
+ * Return the logical database id owning relid, or InvalidDbid if the relation
+ * is in a shared, temp or non-Babelfish schema.
+ */
+static int16
+bbf_get_relation_dbid(Oid relid)
+{
+	Oid			schema_id = get_rel_namespace(relid);
+	char	   *nspname;
+	int16		dbid;
+
+	if (!OidIsValid(schema_id) || isTempOrTempToastNamespace(schema_id))
+		return InvalidDbid;
+
+	nspname = get_namespace_name(schema_id);
+	if (nspname == NULL)
+		return InvalidDbid;
+	if (is_shared_schema(nspname))
+	{
+		pfree(nspname);
+		return InvalidDbid;
+	}
+
+	dbid = get_dbid_from_physical_schema_name(nspname, true);
+	pfree(nspname);
+	if (!DbidIsValid(dbid))
+		return InvalidDbid;
+
+	return dbid;
+}
+
+/*
+ * Identity checked for one logical database. The ACL check can run as a
+ * different identity for every relation (for example the owner of a
+ * PostgreSQL-endpoint view with security_invoker = false), so the
+ * de-duplication key has to carry both the database and the identity.
+ */
+typedef struct bbf_db_access_key
+{
+	int16		dbid;
+	Oid			check_as_user;
+} bbf_db_access_key;
+
+/*
+ * bbf_identity_has_db_access
+ *
+ * Return whether the identity the executor used for the relation's ACL check
+ * has a usable identity in the logical database identified by dbid.
+ *
+ * For T-SQL objects check_as_user is always a login here: T-SQL views are
+ * security_invoker, pltsql_ExecutorStart replaces a database user that has a
+ * login with that login, and an ownership chain cannot cross logical
+ * databases because object owners are database-scoped principals.
+ *
+ * Only objects created from the PostgreSQL endpoint (for example a view with
+ * security_invoker = false owned by guest or a database role) can leave a
+ * database principal without a login here. Such an identity is denied.
+ */
+static bool
+bbf_identity_has_db_access(Oid check_as_user, int16 dbid)
+{
+	char	   *db_name;
+	bool		has_access = false;
+
+	db_name = get_db_name(dbid);
+	if (db_name == NULL)
+		return false;			/* fail closed */
+
+	if (!OidIsValid(check_as_user))
+		check_as_user = GetSessionUserId();
+
+	if (check_as_user == GetSessionUserId() || is_login(check_as_user))
+	{
+		char	   *login_name = GetUserNameFromId(check_as_user, false);
+		char	   *user = get_user_for_login_in_database(db_name, login_name,
+											 true);
+
+		has_access = (user != NULL);
+		if (user)
+			pfree(user);
+		pfree(login_name);
+	}
+	/* Otherwise a database principal without a login: fail closed. */
+
+	pfree(db_name);
+	return has_access;
+}
+
+/*
+ * Return whether this (database, identity) pair was already checked.
+ */
+static bool
+bbf_db_access_already_checked(List *checked, int16 dbid, Oid check_as_user)
+{
+	ListCell   *lc;
+
+	foreach(lc, checked)
+	{
+		bbf_db_access_key *key = (bbf_db_access_key *) lfirst(lc);
+
+		if (key->dbid == dbid && key->check_as_user == check_as_user)
+			return true;
+	}
+	return false;
+}
+
+static void
+bbf_db_access_mark_checked(List **checked, int16 dbid, Oid check_as_user)
+{
+	bbf_db_access_key *key = palloc(sizeof(bbf_db_access_key));
+
+	key->dbid = dbid;
+	key->check_as_user = check_as_user;
+	*checked = lappend(*checked, key);
+}
+
+/*
+ * bbf_check_cross_database_relation
+ *
+ * Enforce the logical-database access boundary for one relation in another
+ * logical database, whatever grant (table, column, PUBLIC or other) let the
+ * normal ACL check pass. The caller keeps a list of database ids and
+ * identities already checked for this query.
+ */
+static bool
+bbf_check_cross_database_relation(Oid relid, AclMode requiredPerms,
+							  Oid check_as_user,
+							  List **checked,
+							  bool ereport_on_violation)
+{
+	int16		dbid;
+
+	/* Same as ExecCheckOneRelPerms: nothing is required, nothing to check. */
+	if (requiredPerms == 0)
+		return true;
+
+	dbid = bbf_get_relation_dbid(relid);
+	if (!DbidIsValid(dbid) || dbid == get_cur_db_id())
+		return true;
+
+	if (bbf_db_access_already_checked(*checked, dbid, check_as_user))
+		return true;
+
+	if (!bbf_identity_has_db_access(check_as_user, dbid))
+	{
+		if (ereport_on_violation)
+			aclcheck_error(ACLCHECK_NO_PRIV,
+						   get_relkind_objtype(get_rel_relkind(relid)),
+						   get_rel_name(relid));
+		return false;
+	}
+
+	bbf_db_access_mark_checked(checked, dbid, check_as_user);
+	return true;
+}
+
+/*
+ * bbf_ExecutorCheckPerms
+ *
+ * Runs after the engine's own per-relation ACL checks. For TDS sessions only,
+ * reject access to relations of a logical database the identity used for the
+ * ACL check cannot access, even if the ACL would allow it (for example
+ * through a PUBLIC table or column grant). Native PostgreSQL endpoint
+ * behavior is unchanged.
+ */
+static bool
+bbf_ExecutorCheckPerms(List *rangeTable, List *rtePermInfos,
+					   bool ereport_on_violation)
+{
+	List	   *checked = NIL;
+	ListCell   *lc;
+
+	if (prev_ExecutorCheckPerms &&
+		!(*prev_ExecutorCheckPerms) (rangeTable, rtePermInfos, ereport_on_violation))
+		return false;
+
+	/* PG endpoint keeps native PostgreSQL behavior. */
+	if (!IS_TDS_CLIENT() || InSecurityRestrictedOperation() || !IsUnderPostmaster)
+		return true;
+
+	foreach(lc, rtePermInfos)
+	{
+		RTEPermissionInfo *perminfo = lfirst_node(RTEPermissionInfo, lc);
+
+		if (!OidIsValid(perminfo->relid))
+			continue;
+
+		if (!bbf_check_cross_database_relation(perminfo->relid,
+											   perminfo->requiredPerms,
+											   perminfo->checkAsUser,
+											   &checked,
+											   ereport_on_violation))
+		{
+			list_free(checked);
+			return false;
+		}
+	}
+
+	list_free(checked);
+	return true;
 }
 
 static AclResult

@@ -29,6 +29,8 @@
 #include "utils/fmgroids.h"
 #include "utils/formatting.h"
 #include "utils/lsyscache.h"
+#include "utils/hsearch.h"
+#include "utils/inval.h"
 #include "utils/syscache.h"
 #include "utils/tuplestore.h"
 #include "utils/rel.h"
@@ -1134,6 +1136,69 @@ get_authid_user_ext_original_name(const char *physical_role_name, const char *db
 	return orig_username;
 }
 
+/*
+ * Per-backend cache for get_authid_user_ext_physical_name().
+ *
+ * babelfish_authid_user_ext_login_db_idx is not unique: every database has
+ * fixed roles, dbo and guest with an empty login_name. For a non-empty login
+ * the (login_name, database_name) pair maps to at most one user, because
+ * T-SQL allows one user per login in a database. So for non-empty logins
+ * this lookup has a single answer, and it is cached here, including "no
+ * user".
+ *
+ * Any insert, update or delete on babelfish_authid_user_ext sends an
+ * invalidation for the AUTHIDUSEREXTROLENAME syscache on that table, which
+ * empties this cache. The generation counter keeps a result read across an
+ * invalidation out of the cache.
+ *
+ * The key is the exact database name string. A caller that spells the same
+ * database in another letter case only misses the cache and scans.
+ */
+#define AUTHID_USER_EXT_CACHE_KEYLEN	(NAMEDATALEN + MAX_BBF_NAMEDATALEND + 2)
+
+typedef struct authid_user_ext_cache_entry
+{
+	char		key[AUTHID_USER_EXT_CACHE_KEYLEN];	/* login \x01 db_name */
+	bool		found;
+	NameData	rolname;
+} authid_user_ext_cache_entry;
+
+static HTAB *authid_user_ext_cache = NULL;
+static uint64 authid_user_ext_cache_gen = 0;
+
+static void
+authid_user_ext_cache_inval(Datum arg, int cacheid, uint32 hashvalue)
+{
+	HASH_SEQ_STATUS status;
+	authid_user_ext_cache_entry *entry;
+
+	authid_user_ext_cache_gen++;
+
+	if (authid_user_ext_cache == NULL)
+		return;
+
+	hash_seq_init(&status, authid_user_ext_cache);
+	while ((entry = (authid_user_ext_cache_entry *) hash_seq_search(&status)) != NULL)
+		hash_search(authid_user_ext_cache, entry->key, HASH_REMOVE, NULL);
+}
+
+/*
+ * Build the cache key. Return false when the login is empty or the key does
+ * not fit; such lookups are not cached.
+ */
+static bool
+authid_user_ext_cache_key(const char *db_name, const char *login, char *key)
+{
+	int			len;
+
+	if (login[0] == '\0')
+		return false;
+
+	memset(key, 0, AUTHID_USER_EXT_CACHE_KEYLEN);
+	len = snprintf(key, AUTHID_USER_EXT_CACHE_KEYLEN, "%s\x01%s", login, db_name);
+	return len >= 0 && len < AUTHID_USER_EXT_CACHE_KEYLEN;
+}
+
 char *
 get_authid_user_ext_physical_name(const char *db_name, const char *login)
 {
@@ -1143,9 +1208,41 @@ get_authid_user_ext_physical_name(const char *db_name, const char *login)
 	char	   *user_name = NULL;
 	NameData   *login_name;
 	ScanKeyData key[2];
+	char		cache_key[AUTHID_USER_EXT_CACHE_KEYLEN];
+	bool		use_cache;
+	uint64		gen;
 
 	if (!db_name || !login)
 		return NULL;
+
+	use_cache = authid_user_ext_cache_key(db_name, login, cache_key);
+	if (use_cache)
+	{
+		authid_user_ext_cache_entry *entry;
+
+		if (authid_user_ext_cache == NULL)
+		{
+			HASHCTL		ctl;
+
+			memset(&ctl, 0, sizeof(ctl));
+			ctl.keysize = AUTHID_USER_EXT_CACHE_KEYLEN;
+			ctl.entrysize = sizeof(authid_user_ext_cache_entry);
+			authid_user_ext_cache = hash_create("Babelfish login to user cache",
+												64, &ctl,
+												HASH_ELEM | HASH_STRINGS);
+			CacheRegisterSyscacheCallback(AUTHIDUSEREXTROLENAME,
+										  authid_user_ext_cache_inval,
+										  (Datum) 0);
+		}
+
+		entry = (authid_user_ext_cache_entry *) hash_search(authid_user_ext_cache,
+															cache_key,
+															HASH_FIND, NULL);
+		if (entry)
+			return entry->found ? pstrdup(NameStr(entry->rolname)) : NULL;
+	}
+
+	gen = authid_user_ext_cache_gen;
 
 	bbf_authid_user_ext_rel = table_open(get_authid_user_ext_oid(),
 										 AccessShareLock);
@@ -1181,6 +1278,18 @@ get_authid_user_ext_physical_name(const char *db_name, const char *login)
 
 	systable_endscan(scan);
 	table_close(bbf_authid_user_ext_rel, AccessShareLock);
+
+	if (use_cache && gen == authid_user_ext_cache_gen)
+	{
+		authid_user_ext_cache_entry *entry;
+
+		entry = (authid_user_ext_cache_entry *) hash_search(authid_user_ext_cache,
+															cache_key,
+															HASH_ENTER, NULL);
+		entry->found = (user_name != NULL);
+		if (user_name)
+			namestrcpy(&entry->rolname, user_name);
+	}
 
 	return user_name;
 }
@@ -1304,13 +1413,26 @@ user_has_dbaccess(const char *user, const char *db_name)
 char *
 get_user_for_database(const char *db_name)
 {
-	char	   *user = NULL;
 	const char *login;
-	bool		login_is_db_owner;
 
 	login = GetUserNameFromId(GetSessionUserId(), false);
+
+	return get_user_for_login_in_database(db_name, login, true);
+}
+
+/*
+ * Same as get_user_for_database(), but for the given login instead of the
+ * session login. When consider_guest_user is false, guest is not used as a
+ * fallback.
+ */
+char *
+get_user_for_login_in_database(const char *db_name, const char *login, bool consider_guest_user)
+{
+	char	   *user = NULL;
+	bool		login_is_db_owner = false;
+	bool		owner_known = false;
+
 	user = get_authid_user_ext_physical_name(db_name, login);
-	login_is_db_owner = 0 == strncmp(login, get_owner_of_db(db_name), NAMEDATALEN);
 
 	if (user && !user_has_dbaccess(user, db_name) && !guest_has_dbaccess((char *) db_name))
 		user = NULL;
@@ -1319,8 +1441,15 @@ get_user_for_database(const char *db_name)
 	{
 		Oid			datdba;
 
-		datdba = get_role_oid("sysadmin", false);
-		if (is_member_of_role(GetSessionUserId(), datdba) || login_is_db_owner)
+		/*
+		 * Look up the owner here as before. It also raises "database does
+		 * not exist" for an unknown database.
+		 */
+		login_is_db_owner = 0 == strncmp(login, get_owner_of_db(db_name), NAMEDATALEN);
+		owner_known = true;
+
+		datdba = get_sysadmin_oid();
+		if (is_member_of_role(get_role_oid(login, false), datdba) || login_is_db_owner)
 			user = (char *) get_dbo_role_name(db_name);
 		else
 		{
@@ -1328,16 +1457,24 @@ get_user_for_database(const char *db_name)
 			 * Get the guest role name only if the guest is enabled on the
 			 * current db.
 			 */
-			if (guest_has_dbaccess((char *) db_name))
+			if (consider_guest_user && guest_has_dbaccess((char *) db_name))
 				user = (char *) get_guest_role_name(db_name);
 			else
 				user = NULL;
 		}
 	}
 
-	if (user && !(is_member_of_role(GetSessionUserId(), get_role_oid(user, false))
-				  || login_is_db_owner))
-		user = NULL;
+	/*
+	 * A user was found in the database, so the database exists. The owner is
+	 * only needed when the login is not a member of that user.
+	 */
+	if (user && !is_member_of_role(get_role_oid(login, false), get_role_oid(user, false)))
+	{
+		if (!owner_known)
+			login_is_db_owner = 0 == strncmp(login, get_owner_of_db(db_name), NAMEDATALEN);
+		if (!login_is_db_owner)
+			user = NULL;
+	}
 
 	return user;
 }

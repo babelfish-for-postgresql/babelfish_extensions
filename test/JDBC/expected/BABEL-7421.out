@@ -1,0 +1,542 @@
+-- tsql
+-- BABEL-7421: T-SQL PUBLIC is mapped to the cluster-wide PostgreSQL PUBLIC
+-- pseudo-role. A login with no user in the target database must not read that
+-- database's PUBLIC-granted objects through three-part names. The PG endpoint
+-- keeps native PostgreSQL PUBLIC behavior.
+CREATE DATABASE babel_7421_db
+GO
+CREATE LOGIN babel_7421_owner WITH PASSWORD = '12345678'
+GO
+CREATE LOGIN babel_7421_attacker WITH PASSWORD = '12345678'
+GO
+CREATE LOGIN babel_7421_viewer WITH PASSWORD = '12345678'
+GO
+CREATE USER babel_7421_attacker_user FOR LOGIN babel_7421_attacker
+GO
+CREATE USER babel_7421_viewer_user FOR LOGIN babel_7421_viewer
+GO
+ALTER ROLE db_owner ADD MEMBER babel_7421_attacker_user
+GO
+ALTER ROLE db_owner ADD MEMBER babel_7421_viewer_user
+GO
+CREATE TABLE dbo.babel_7421_local_public (id INT, note VARCHAR(50))
+GO
+INSERT INTO dbo.babel_7421_local_public VALUES (1, 'local-public')
+GO
+~~ROW COUNT: 1~~
+
+GRANT SELECT ON dbo.babel_7421_local_public TO PUBLIC
+GO
+USE babel_7421_db
+GO
+CREATE USER babel_7421_owner_user FOR LOGIN babel_7421_owner
+GO
+ALTER ROLE db_owner ADD MEMBER babel_7421_owner_user
+GO
+CREATE USER babel_7421_viewer_user FOR LOGIN babel_7421_viewer
+GO
+
+-- tsql user=babel_7421_owner password=12345678
+USE babel_7421_db
+GO
+CREATE TABLE dbo.public_table (id INT, secret VARCHAR(50))
+GO
+INSERT INTO dbo.public_table VALUES (1, 'public-secret')
+GO
+~~ROW COUNT: 1~~
+
+CREATE TABLE dbo.public_insert_table (id INT, note VARCHAR(50))
+GO
+CREATE TABLE dbo.private_table (id INT, secret VARCHAR(50))
+GO
+INSERT INTO dbo.private_table VALUES (1, 'private-secret')
+GO
+~~ROW COUNT: 1~~
+
+CREATE VIEW dbo.public_view AS SELECT id, secret FROM dbo.public_table
+GO
+GRANT SELECT, INSERT ON dbo.public_table TO PUBLIC
+GO
+GRANT SELECT, INSERT ON dbo.public_insert_table TO PUBLIC
+GO
+GRANT SELECT ON dbo.public_view TO PUBLIC
+GO
+GRANT SELECT ON dbo.private_table TO babel_7421_viewer_user
+GO
+CREATE TABLE dbo.column_table (id INT, note VARCHAR(50))
+GO
+INSERT INTO dbo.column_table VALUES (1, 'column-secret')
+GO
+~~ROW COUNT: 1~~
+
+GRANT SELECT (id) ON dbo.column_table TO PUBLIC
+GO
+GRANT UPDATE (note) ON dbo.column_table TO PUBLIC
+GO
+-- terminate-tsql-conn user=babel_7421_owner password=12345678
+
+-- tsql user=babel_7421_viewer password=12345678
+-- The view owner's login has a user in babel_7421_db. Cross-database view
+-- access is still checked against the session login.
+USE master
+GO
+CREATE VIEW dbo.babel_7421_chained_view AS SELECT id, secret FROM babel_7421_db.dbo.public_table
+GO
+GRANT SELECT ON dbo.babel_7421_chained_view TO babel_7421_attacker_user
+GO
+-- terminate-tsql-conn user=babel_7421_viewer password=12345678
+
+-- tsql user=babel_7421_attacker password=12345678
+USE master
+GO
+CREATE VIEW dbo.babel_7421_attacker_view AS SELECT id, secret FROM babel_7421_db.dbo.public_table
+GO
+-- terminate-tsql-conn user=babel_7421_attacker password=12345678
+
+-- tsql user=babel_7421_attacker password=12345678
+-- Direct reads and writes of PUBLIC-granted objects must be denied.
+SELECT * FROM babel_7421_db.dbo.public_table
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: permission denied for table public_table)~~
+
+SELECT * FROM babel_7421_db.dbo.public_view
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: permission denied for view public_view)~~
+
+INSERT INTO babel_7421_db.dbo.public_insert_table VALUES (1, 'x')
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: permission denied for table public_insert_table)~~
+
+-- A non-PUBLIC table is still denied by the normal ACL check.
+SELECT * FROM babel_7421_db.dbo.private_table
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: permission denied for table private_table)~~
+
+-- Column-level PUBLIC grants must be denied too.
+SELECT id FROM babel_7421_db.dbo.column_table
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: permission denied for table column_table)~~
+
+UPDATE babel_7421_db.dbo.column_table SET note = 'attacker'
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: permission denied for table column_table)~~
+
+-- Same-database PUBLIC access is unchanged.
+SELECT * FROM dbo.babel_7421_local_public
+GO
+~~START~~
+int#!#varchar
+1#!#local-public
+~~END~~
+
+-- A view owned by another login does not bypass the database boundary.
+SELECT * FROM dbo.babel_7421_chained_view
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: permission denied for table public_table)~~
+
+-- A view owned by the login itself does not bypass it either.
+SELECT * FROM dbo.babel_7421_attacker_view
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: permission denied for table public_table)~~
+
+-- terminate-tsql-conn user=babel_7421_attacker password=12345678
+
+-- tsql user=babel_7421_viewer password=12345678
+-- A login with a user in the target database keeps its access.
+SELECT * FROM babel_7421_db.dbo.public_table
+GO
+~~START~~
+int#!#varchar
+1#!#public-secret
+~~END~~
+
+-- An explicit grant on a non-PUBLIC table still works.
+SELECT * FROM babel_7421_db.dbo.private_table
+GO
+~~START~~
+int#!#varchar
+1#!#private-secret
+~~END~~
+
+-- Column-level PUBLIC grants still work for a login with a user there.
+SELECT id FROM babel_7421_db.dbo.column_table
+GO
+~~START~~
+int
+1
+~~END~~
+
+UPDATE babel_7421_db.dbo.column_table SET note = 'viewer'
+GO
+~~ROW COUNT: 1~~
+
+-- terminate-tsql-conn user=babel_7421_viewer password=12345678
+
+-- tsql user=babel_7421_owner password=12345678
+SELECT * FROM babel_7421_db.dbo.public_table
+GO
+~~START~~
+int#!#varchar
+1#!#public-secret
+~~END~~
+
+INSERT INTO babel_7421_db.dbo.public_insert_table VALUES (2, 'owner')
+GO
+~~ROW COUNT: 1~~
+
+-- terminate-tsql-conn user=babel_7421_owner password=12345678
+
+-- tsql
+-- Sysadmin keeps its access. The column table shows only the viewer's update
+-- landed.
+SELECT * FROM babel_7421_db.dbo.public_table
+GO
+~~START~~
+int#!#varchar
+1#!#public-secret
+~~END~~
+
+SELECT * FROM babel_7421_db.dbo.column_table
+GO
+~~START~~
+int#!#varchar
+1#!#viewer
+~~END~~
+
+
+-- psql
+-- A native PostgreSQL role keeps native cluster-wide PUBLIC behavior.
+CREATE ROLE babel_7421_native LOGIN PASSWORD '12345678'
+GO
+GRANT USAGE ON SCHEMA babel_7421_db_dbo TO babel_7421_native
+GO
+
+-- psql user=babel_7421_native password=12345678
+SELECT * FROM babel_7421_db_dbo.public_table
+GO
+~~START~~
+int4#!#"sys"."varchar"
+1#!#public-secret
+~~END~~
+
+-- terminate-psql-conn user=babel_7421_native password=12345678
+
+-- psql user=babel_7421_attacker password=12345678
+-- The same login remains subject to native PostgreSQL PUBLIC on the PG
+-- endpoint.
+SELECT * FROM babel_7421_db_dbo.public_table
+GO
+~~START~~
+int4#!#"sys"."varchar"
+1#!#public-secret
+~~END~~
+
+-- terminate-psql-conn user=babel_7421_attacker password=12345678
+
+-- psql
+REVOKE ALL ON SCHEMA babel_7421_db_dbo FROM babel_7421_native
+GO
+DROP ROLE babel_7421_native
+GO
+
+-- tsql
+-- Procedures, views and functions owned by dbo, guest or a database role do
+-- not carry their owner across a database boundary: object owners belong to
+-- one database, so the access check always uses the session login.
+CREATE DATABASE babel_7421_src
+GO
+CREATE LOGIN babel_7421_chain WITH PASSWORD = '12345678'
+GO
+USE babel_7421_db
+GO
+CREATE SCHEMA babel_7421_gs AUTHORIZATION guest
+GO
+CREATE TABLE babel_7421_gs.public_guest_table (id INT)
+GO
+INSERT INTO babel_7421_gs.public_guest_table VALUES (1)
+GO
+~~ROW COUNT: 1~~
+
+GRANT SELECT ON babel_7421_gs.public_guest_table TO PUBLIC
+GO
+CREATE ROLE babel_7421_role
+GO
+CREATE SCHEMA babel_7421_rs AUTHORIZATION babel_7421_role
+GO
+CREATE TABLE babel_7421_rs.public_role_table (id INT)
+GO
+INSERT INTO babel_7421_rs.public_role_table VALUES (1)
+GO
+~~ROW COUNT: 1~~
+
+GRANT SELECT ON babel_7421_rs.public_role_table TO PUBLIC
+GO
+USE babel_7421_src
+GO
+CREATE USER babel_7421_chain_user FOR LOGIN babel_7421_chain
+GO
+CREATE TABLE dbo.local_public (id INT)
+GO
+INSERT INTO dbo.local_public VALUES (1)
+GO
+~~ROW COUNT: 1~~
+
+GRANT SELECT ON dbo.local_public TO PUBLIC
+GO
+CREATE PROCEDURE dbo.p_dbo AS SELECT id FROM babel_7421_db.dbo.public_table
+GO
+CREATE PROCEDURE dbo.p_local AS SELECT id FROM dbo.local_public
+GO
+CREATE FUNCTION dbo.f_tvf() RETURNS TABLE AS RETURN (SELECT id FROM babel_7421_db.dbo.public_table)
+GO
+CREATE SCHEMA babel_7421_gs AUTHORIZATION guest
+GO
+CREATE PROCEDURE babel_7421_gs.p_guest AS SELECT id FROM babel_7421_db.babel_7421_gs.public_guest_table
+GO
+CREATE VIEW babel_7421_gs.v_guest AS SELECT id FROM babel_7421_db.babel_7421_gs.public_guest_table
+GO
+CREATE ROLE babel_7421_role
+GO
+CREATE SCHEMA babel_7421_rs AUTHORIZATION babel_7421_role
+GO
+CREATE PROCEDURE babel_7421_rs.p_role AS SELECT id FROM babel_7421_db.babel_7421_rs.public_role_table
+GO
+GRANT EXECUTE ON dbo.p_dbo TO babel_7421_chain_user
+GO
+GRANT EXECUTE ON dbo.p_local TO babel_7421_chain_user
+GO
+GRANT EXECUTE ON dbo.f_tvf TO babel_7421_chain_user
+GO
+GRANT EXECUTE ON babel_7421_gs.p_guest TO babel_7421_chain_user
+GO
+GRANT SELECT ON babel_7421_gs.v_guest TO babel_7421_chain_user
+GO
+GRANT EXECUTE ON babel_7421_rs.p_role TO babel_7421_chain_user
+GO
+USE master
+GO
+
+-- psql
+-- Views created on the PG endpoint with security_invoker = false keep their
+-- owner as the checked identity. An owner that is a database principal
+-- without a login is denied; a login owner is checked like a session login.
+CREATE VIEW babel_7421_src_dbo.v_pg_role WITH (security_invoker = false) AS SELECT id FROM babel_7421_db_dbo.public_table
+GO
+ALTER VIEW babel_7421_src_dbo.v_pg_role OWNER TO babel_7421_src_babel_7421_role
+GO
+GRANT SELECT ON babel_7421_src_dbo.v_pg_role TO babel_7421_src_babel_7421_chain_user
+GO
+CREATE VIEW babel_7421_src_dbo.v_pg_guest WITH (security_invoker = false) AS SELECT id FROM babel_7421_db_dbo.public_table
+GO
+ALTER VIEW babel_7421_src_dbo.v_pg_guest OWNER TO babel_7421_src_guest
+GO
+GRANT SELECT ON babel_7421_src_dbo.v_pg_guest TO babel_7421_src_babel_7421_chain_user
+GO
+CREATE VIEW babel_7421_src_dbo.v_pg_mapped WITH (security_invoker = false) AS SELECT id FROM babel_7421_db_dbo.public_table
+GO
+ALTER VIEW babel_7421_src_dbo.v_pg_mapped OWNER TO babel_7421_src_babel_7421_chain_user
+GO
+GRANT SELECT ON babel_7421_src_dbo.v_pg_mapped TO babel_7421_src_babel_7421_chain_user
+GO
+CREATE VIEW babel_7421_src_dbo.v_pg_login WITH (security_invoker = false) AS SELECT id FROM babel_7421_db_dbo.public_table
+GO
+ALTER VIEW babel_7421_src_dbo.v_pg_login OWNER TO babel_7421_owner
+GO
+GRANT SELECT ON babel_7421_src_dbo.v_pg_login TO babel_7421_src_babel_7421_chain_user
+GO
+
+-- tsql user=babel_7421_chain password=12345678
+USE babel_7421_src
+GO
+-- Denied: dbo-owned procedure reading another database.
+EXEC dbo.p_dbo
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: permission denied for table public_table)~~
+
+-- Denied: guest-owned procedure reading a guest-owned table.
+EXEC babel_7421_gs.p_guest
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: permission denied for table public_guest_table)~~
+
+-- Denied: role-owned procedure reading a role-owned table.
+EXEC babel_7421_rs.p_role
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: permission denied for table public_role_table)~~
+
+-- Denied: guest-owned view.
+SELECT * FROM babel_7421_gs.v_guest
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: permission denied for table public_guest_table)~~
+
+-- Denied: inline table-valued function.
+SELECT * FROM dbo.f_tvf()
+GO
+~~START~~
+int
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: permission denied for table public_table)~~
+
+-- Allowed: procedure reading its own database.
+EXEC dbo.p_local
+GO
+~~START~~
+int
+1
+~~END~~
+
+-- Denied: PG view owned by a database role.
+SELECT * FROM dbo.v_pg_role
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: permission denied for table public_table)~~
+
+-- Denied: PG view owned by guest.
+SELECT * FROM dbo.v_pg_guest
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: permission denied for table public_table)~~
+
+-- Denied: PG view owned by a user mapped to this login.
+SELECT * FROM dbo.v_pg_mapped
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: permission denied for table public_table)~~
+
+-- Allowed: PG view owned by a login with a user in the target database.
+SELECT * FROM dbo.v_pg_login
+GO
+~~START~~
+int
+1
+~~END~~
+
+USE master
+GO
+-- Denied: cross-database EXEC of procedures that read a third database.
+EXEC babel_7421_src.dbo.p_dbo
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: permission denied for table public_table)~~
+
+EXEC babel_7421_src.babel_7421_gs.p_guest
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: permission denied for table public_guest_table)~~
+
+EXEC babel_7421_src.babel_7421_rs.p_role
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: permission denied for table public_role_table)~~
+
+-- Allowed: cross-database EXEC of a procedure that reads its own database.
+EXEC babel_7421_src.dbo.p_local
+GO
+~~START~~
+int
+1
+~~END~~
+
+-- terminate-tsql-conn user=babel_7421_chain password=12345678
+
+-- psql
+DROP VIEW babel_7421_src_dbo.v_pg_role
+GO
+DROP VIEW babel_7421_src_dbo.v_pg_guest
+GO
+DROP VIEW babel_7421_src_dbo.v_pg_mapped
+GO
+DROP VIEW babel_7421_src_dbo.v_pg_login
+GO
+
+-- tsql
+USE babel_7421_src
+GO
+DROP PROCEDURE dbo.p_dbo
+GO
+DROP PROCEDURE dbo.p_local
+GO
+DROP FUNCTION dbo.f_tvf
+GO
+DROP PROCEDURE babel_7421_gs.p_guest
+GO
+DROP VIEW babel_7421_gs.v_guest
+GO
+DROP SCHEMA babel_7421_gs
+GO
+DROP PROCEDURE babel_7421_rs.p_role
+GO
+DROP SCHEMA babel_7421_rs
+GO
+DROP ROLE babel_7421_role
+GO
+DROP TABLE dbo.local_public
+GO
+DROP USER babel_7421_chain_user
+GO
+USE babel_7421_db
+GO
+DROP TABLE babel_7421_gs.public_guest_table
+GO
+DROP SCHEMA babel_7421_gs
+GO
+DROP TABLE babel_7421_rs.public_role_table
+GO
+DROP SCHEMA babel_7421_rs
+GO
+DROP ROLE babel_7421_role
+GO
+USE master
+GO
+DROP DATABASE babel_7421_src
+GO
+DROP LOGIN babel_7421_chain
+GO
+DROP VIEW dbo.babel_7421_chained_view
+GO
+DROP VIEW dbo.babel_7421_attacker_view
+GO
+DROP TABLE dbo.babel_7421_local_public
+GO
+DROP DATABASE babel_7421_db
+GO
+DROP USER babel_7421_attacker_user
+GO
+DROP USER babel_7421_viewer_user
+GO
+DROP LOGIN babel_7421_attacker
+GO
+DROP LOGIN babel_7421_viewer
+GO
+DROP LOGIN babel_7421_owner
+GO
