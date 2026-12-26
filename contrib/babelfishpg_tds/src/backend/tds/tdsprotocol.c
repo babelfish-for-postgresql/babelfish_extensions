@@ -52,6 +52,7 @@
 #include "src/include/tds_protocol.h"
 #include "src/include/tds_response.h"
 #include "src/include/faultinjection.h"
+#include "src/include/guc.h"
 #include "storage/proc.h"
 #include "utils/timeout.h"
 
@@ -487,11 +488,23 @@ ProcessTDSRequest(TDSRequest request)
 		int			token_type;
 		int			command_type = TDS_CMD_UNKNOWN;
 
+		/*
+		 * A cancel raised by a client attention sends no error token, as in
+		 * SQL Server.  The response ends with DONE_ERROR and the next fetch
+		 * answers the attention with DONE_ATTN in its own message.
+		 */
+		bool		attn_cancel = TdsAttentionCancel &&
+			geterrcode() == ERRCODE_QUERY_CANCELED;
+
 		disable_statement_timeout();
 		CommitTransactionCommand();
 		MemoryContextSwitchTo(MessageContext);
 
-		EmitErrorReport();
+		if (attn_cancel)
+			ereport(LOG,
+					(errmsg("request canceled by a client attention")));
+		else
+			EmitErrorReport();
 		FlushErrorState();
 
 		if (request->reqType == TDS_REQUEST_SP_NUMBER)
@@ -703,7 +716,19 @@ TdsSocketBackend(void)
 						TdsErrorContext->phase = "TDS_REQUEST_PHASE_PROCESS";
 						TdsRequestCtrl->isEmptyResponse = true;
 
+						/*
+						 * Bulk load reads more client data while it runs, so
+						 * an attention is not watched for there.
+						 */
+						if (tds_enable_attention_cancel &&
+							TdsRequestCtrl->request->reqType != TDS_REQUEST_BULK_LOAD &&
+							TdsRequestCtrl->request->reqType != TDS_REQUEST_ATTN)
+							TdsAttentionArm();
+
 						ProcessTDSRequest(TdsRequestCtrl->request);
+
+						if (TdsAttentionActive)
+							TdsAttentionEnd();
 
 						/* we should be still in MessageContext */
 						Assert(CurrentMemoryContext == MessageContext);
@@ -792,6 +817,9 @@ TdsSocketBackend(void)
 		}
 		PG_CATCH();
 		{
+			if (TdsAttentionActive)
+				TdsAttentionEnd();
+
 			if (TdsRequestCtrl->phase == TDS_REQUEST_PHASE_INIT)
 			{
 				/* Before terminating the connection, send the response to the client. */

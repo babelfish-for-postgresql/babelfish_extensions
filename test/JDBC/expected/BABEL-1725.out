@@ -1,0 +1,157 @@
+# Statement.cancel() and setQueryTimeout() stop a running query when
+# babelfishpg_tds.enable_tds_attention_cancel is on
+SELECT set_config('babelfishpg_tds.enable_tds_attention_cancel', 'on', false)
+~~START~~
+text
+on
+~~END~~
+
+CREATE TABLE #t1725 (a int)
+cancel#!#stmt#!#500#!#exec pg_sleep 30
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: The query was canceled.)~~
+
+~~STOPPED WITHIN 1 S: true~~
+
+cancel#!#prep#!#500#!#exec pg_sleep 30
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: The query was canceled.)~~
+
+~~STOPPED WITHIN 1 S: true~~
+
+cancel#!#stmt#!#500#!#DECLARE @i bigint = 0, @x int; WHILE @i < 2000000000 BEGIN SELECT @x = count(*) FROM (VALUES (1)) v(a); SET @i += 1 END
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: The query was canceled.)~~
+
+~~STOPPED WITHIN 1 S: true~~
+
+cancel#!#prep#!#500#!#DECLARE @i bigint = 0; WHILE @i < 2000000000 SET @i += 1
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: The query was canceled.)~~
+
+~~STOPPED WITHIN 1 S: true~~
+
+querytimeout#!#stmt#!#1#!#exec pg_sleep 30
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: The query has timed out.)~~
+
+~~STOPPED WITHIN 1 S: true~~
+
+querytimeout#!#prep#!#1#!#exec pg_sleep 30
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: The query has timed out.)~~
+
+~~STOPPED WITHIN 1 S: true~~
+
+SELECT 1
+~~START~~
+int
+1
+~~END~~
+
+# the transaction stays open with XACT_ABORT OFF and rolls back with it ON
+SET XACT_ABORT OFF
+BEGIN TRAN; INSERT INTO #t1725 VALUES (1)
+~~ROW COUNT: 1~~
+
+cancel#!#stmt#!#500#!#exec pg_sleep 30
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: The query was canceled.)~~
+
+~~STOPPED WITHIN 1 S: true~~
+
+SELECT @@TRANCOUNT, count(*) FROM #t1725
+~~START~~
+int#!#int
+1#!#1
+~~END~~
+
+COMMIT
+SET XACT_ABORT ON
+BEGIN TRAN; INSERT INTO #t1725 VALUES (2)
+~~ROW COUNT: 1~~
+
+cancel#!#prep#!#500#!#exec pg_sleep 30
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: The query was canceled.)~~
+
+~~STOPPED WITHIN 1 S: true~~
+
+SELECT @@TRANCOUNT, count(*) FROM #t1725
+~~START~~
+int#!#int
+0#!#1
+~~END~~
+
+SET XACT_ABORT OFF
+# CATCH does not run and the batch ends
+cancel#!#stmt#!#500#!#BEGIN TRY exec pg_sleep 30 END TRY BEGIN CATCH INSERT INTO #t1725 VALUES (99) END CATCH; INSERT INTO #t1725 VALUES (98)
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: The query was canceled.)~~
+
+~~STOPPED WITHIN 1 S: true~~
+
+SELECT count(*) FROM #t1725 WHERE a > 90
+~~START~~
+int
+0
+~~END~~
+
+# a statement timeout is unchanged: the transaction rolls back
+SELECT set_config('statement_timeout', '500', false)
+~~START~~
+text
+500ms
+~~END~~
+
+BEGIN TRAN; INSERT INTO #t1725 VALUES (3)
+~~ROW COUNT: 1~~
+
+exec pg_sleep 2
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: canceling statement due to statement timeout)~~
+
+SELECT @@TRANCOUNT, count(*) FROM #t1725
+~~START~~
+int#!#int
+0#!#1
+~~END~~
+
+SELECT set_config('statement_timeout', '0', false)
+~~START~~
+text
+0
+~~END~~
+
+# when off, the query runs to the end
+SELECT set_config('babelfishpg_tds.enable_tds_attention_cancel', 'off', false)
+~~START~~
+text
+off
+~~END~~
+
+cancel#!#stmt#!#500#!#exec pg_sleep 3
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: The query was canceled.)~~
+
+~~STOPPED WITHIN 1 S: false~~
+
+querytimeout#!#prep#!#1#!#exec pg_sleep 3
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: The query has timed out.)~~
+
+~~STOPPED WITHIN 1 S: false~~
+
+DROP TABLE #t1725

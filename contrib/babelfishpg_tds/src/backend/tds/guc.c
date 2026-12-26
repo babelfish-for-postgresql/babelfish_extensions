@@ -37,6 +37,7 @@ char	   *default_server_name = NULL;
 int			tds_default_numeric_precision = 38;
 int			tds_default_numeric_scale = 8;
 bool		tds_ssl_encrypt = false;
+bool		tds_enable_attention_cancel = false;
 int			tds_default_protocol_version = 0;
 int32_t		tds_default_packet_size = 4096;
 int			tds_debug_log_level = 1;
@@ -329,6 +330,16 @@ TdsDefineGucs(void)
 							PGC_SIGHUP,
 							GUC_NOT_IN_SAMPLE,
 							NULL, NULL, NULL);
+
+	DefineCustomBoolVariable(
+							 "babelfishpg_tds.enable_tds_attention_cancel",
+							 gettext_noop("Lets a client attention stop a running request."),
+							 gettext_noop("When off, an attention is answered only after the request ends."),
+							 &tds_enable_attention_cancel,
+							 false,
+							 PGC_USERSET,
+							 GUC_NOT_IN_SAMPLE,
+							 NULL, NULL, NULL);
 
 	DefineCustomBoolVariable(
 							 "babelfishpg_tds.tds_ssl_encrypt",

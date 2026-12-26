@@ -173,6 +173,10 @@ is_current_batch_aborting_error(int pg_error_code, uint8_t override_flag)
 			return false;
 	}
 
+	/* A client attention cancel, mapped only by the TDS protocol */
+	if (latest_error_code == SQL_ERROR_3617 && pg_error_code == ERRCODE_QUERY_CANCELED)
+		return true;
+
 	/*
 	 * As of now, Trying do classification based on SQL error code. If it does
 	 * not work then doing classification based on pg_error_code.

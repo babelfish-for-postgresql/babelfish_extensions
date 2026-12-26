@@ -1,0 +1,36 @@
+# Statement.cancel() and setQueryTimeout() stop a running query when
+# babelfishpg_tds.enable_tds_attention_cancel is on
+SELECT set_config('babelfishpg_tds.enable_tds_attention_cancel', 'on', false)
+CREATE TABLE #t1725 (a int)
+cancel#!#stmt#!#500#!#exec pg_sleep 30
+cancel#!#prep#!#500#!#exec pg_sleep 30
+cancel#!#stmt#!#500#!#DECLARE @i bigint = 0, @x int; WHILE @i < 2000000000 BEGIN SELECT @x = count(*) FROM (VALUES (1)) v(a); SET @i += 1 END
+cancel#!#prep#!#500#!#DECLARE @i bigint = 0; WHILE @i < 2000000000 SET @i += 1
+querytimeout#!#stmt#!#1#!#exec pg_sleep 30
+querytimeout#!#prep#!#1#!#exec pg_sleep 30
+SELECT 1
+# the transaction stays open with XACT_ABORT OFF and rolls back with it ON
+SET XACT_ABORT OFF
+BEGIN TRAN; INSERT INTO #t1725 VALUES (1)
+cancel#!#stmt#!#500#!#exec pg_sleep 30
+SELECT @@TRANCOUNT, count(*) FROM #t1725
+COMMIT
+SET XACT_ABORT ON
+BEGIN TRAN; INSERT INTO #t1725 VALUES (2)
+cancel#!#prep#!#500#!#exec pg_sleep 30
+SELECT @@TRANCOUNT, count(*) FROM #t1725
+SET XACT_ABORT OFF
+# CATCH does not run and the batch ends
+cancel#!#stmt#!#500#!#BEGIN TRY exec pg_sleep 30 END TRY BEGIN CATCH INSERT INTO #t1725 VALUES (99) END CATCH; INSERT INTO #t1725 VALUES (98)
+SELECT count(*) FROM #t1725 WHERE a > 90
+# a statement timeout is unchanged: the transaction rolls back
+SELECT set_config('statement_timeout', '500', false)
+BEGIN TRAN; INSERT INTO #t1725 VALUES (3)
+exec pg_sleep 2
+SELECT @@TRANCOUNT, count(*) FROM #t1725
+SELECT set_config('statement_timeout', '0', false)
+# when off, the query runs to the end
+SELECT set_config('babelfishpg_tds.enable_tds_attention_cancel', 'off', false)
+cancel#!#stmt#!#500#!#exec pg_sleep 3
+querytimeout#!#prep#!#1#!#exec pg_sleep 3
+DROP TABLE #t1725

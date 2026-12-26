@@ -2684,6 +2684,14 @@ TDSStatementBeginCallback(PLtsql_execstate *estate, PLtsql_stmt *stmt)
 	TDS_DEBUG(TDS_DEBUG3, "begin %d", tds_estate->current_stack);
 	tds_estate->current_stack++;
 
+	/*
+	 * Let a pending attention stop loops of statements that never check for
+	 * interrupts.  After the increment: a cancel raised here goes through the
+	 * statement exception callback, which decrements it again.
+	 */
+	if (TdsAttentionActive)
+		CHECK_FOR_INTERRUPTS();
+
 	/* shouldn't have any un-handled error while begining the next statement */
 	Assert(tds_estate->error_stack_offset == 0);
 

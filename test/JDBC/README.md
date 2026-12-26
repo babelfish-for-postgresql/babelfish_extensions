@@ -293,6 +293,23 @@ Input file type: `.txt`
 
 ---
 
+### Cancelling a running query
+
+To call `Statement.cancel()` from another thread after a delay, or to run with `setQueryTimeout()`:
+
+```
+cancel#!#{stmt | prep}#!#<milliseconds before the cancel>#!#<query>
+querytimeout#!#{stmt | prep}#!#<timeout in seconds>#!#<query>
+```
+
+`stmt` sends the query as a SQL batch and `prep` as an RPC through a `PreparedStatement`. After the results or the error, the output shows `~~STOPPED WITHIN 1 S: true~~` when the call returned within one second of the cancel or timeout.
+
+**NOTE:** The driver's query timeout ends once the server starts to send the response, so use `cancel` for a query that sends tokens while it runs, such as a loop.
+
+Input file type: `.txt`
+
+---
+
 ### Intermixing queries in T-SQL and PL/pgSQL dialect (cross dialect test cases)
 A SQL Batch in T-SQL should be added as:
 ```tsql

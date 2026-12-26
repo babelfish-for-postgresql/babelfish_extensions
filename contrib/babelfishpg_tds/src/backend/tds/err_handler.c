@@ -163,6 +163,18 @@ get_tsql_error_details(ErrorData *edata,
 	}
 
 	/*
+	 * SQL Server reports a client attention cancel as error 3617, which ends
+	 * the batch but keeps an open transaction unless XACT_ABORT is on.
+	 */
+	if (TdsAttentionCancel && edata->sqlerrcode == ERRCODE_QUERY_CANCELED)
+	{
+		*tsql_error_code = 3617;
+		*tsql_error_severity = 16;
+		*tsql_error_state = 1;
+		return true;
+	}
+
+	/*
 	 * This condition is useful when error is thrown before initialising the
 	 * hash table. In that case, load hash table immediately.
 	 */

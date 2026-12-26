@@ -234,6 +234,11 @@ public class batch_run {
                     String sourceTable = result[1];
                     String destinationTable = result[2];
                     jdbcBulkCopy.executeInsertBulk(con_bbl, destinationTable, sourceTable, logger, bw);
+                } else if (strLine.startsWith("cancel#!#") || strLine.startsWith("querytimeout#!#")) {
+                    bw.write(strLine);
+                    bw.newLine();
+
+                    JDBCCancel.testCancel(con_bbl, bw, logger, strLine.split("#!#", 4));
                 } else if (strLine.startsWith("dbmeta")) {
                     bw.write(strLine);
                     bw.newLine();
