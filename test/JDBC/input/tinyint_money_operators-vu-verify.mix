@@ -1,0 +1,306 @@
+-- psql
+-- The operator functions are C functions after the upgrade; volatility,
+-- strictness and parallel safety are unchanged.
+SELECT p.proname, pg_catalog.pg_get_function_identity_arguments(p.oid) AS args, p.prorettype::regtype AS rettype,
+    l.lanname, p.probin, p.provolatile, p.proisstrict, p.proparallel
+FROM pg_catalog.pg_proc p
+JOIN pg_catalog.pg_language l ON l.oid = p.prolang
+WHERE p.pronamespace = 'sys'::regnamespace
+    AND (p.proname ~ '^tinyint(pl|mi|mul|div|um)$'
+        OR p.proname ~ '^(smallmoneytinyint|tinyintsmallmoney)(pl|mi|mul|div)$'
+        OR p.proname ~ '^int[248]fixeddecimaldiv_money$')
+ORDER BY p.proname;
+GO
+
+-- tsql
+-- tinyint operators over a column, NULL in the last row
+SELECT id, a, b, a + b AS t_pl, b - a AS t_mi, a * b AS t_mul, b / a AS t_div
+FROM tinyint_money_operators_t
+WHERE id IN (2, 5)
+ORDER BY id
+GO
+
+SELECT id, a, -a AS t_um
+FROM tinyint_money_operators_t
+WHERE id IN (3, 5)
+ORDER BY id
+GO
+
+-- tinyint boundaries: 255 is the largest result, 0 the smallest
+EXEC tinyint_money_operators_p_tinyint 254, 1
+GO
+
+EXEC tinyint_money_operators_p_tinyint 255, 1
+GO
+
+EXEC tinyint_money_operators_p_tinyint 0, 1
+GO
+
+EXEC tinyint_money_operators_p_tinyint 15, 17
+GO
+
+EXEC tinyint_money_operators_p_tinyint 16, 16
+GO
+
+-- a * b above 255 is a tinyint domain error; above 32767 it is a smallint overflow
+EXEC tinyint_money_operators_p_tinyint 200, 100
+GO
+
+EXEC tinyint_money_operators_p_tinyint 200, 200
+GO
+
+-- division by zero, and NULL arguments
+EXEC tinyint_money_operators_p_tinyint 9, 0
+GO
+
+EXEC tinyint_money_operators_p_tinyint 0, 0
+GO
+
+EXEC tinyint_money_operators_p_tinyint NULL, 3
+GO
+
+EXEC tinyint_money_operators_p_tinyint 3, NULL
+GO
+
+-- tinyint errors with constant arguments, outside and inside TRY/CATCH
+SELECT CAST(200 AS TINYINT) + CAST(100 AS TINYINT)
+GO
+
+SELECT CAST(1 AS TINYINT) - CAST(2 AS TINYINT)
+GO
+
+SELECT CAST(200 AS TINYINT) * CAST(100 AS TINYINT)
+GO
+
+SELECT CAST(200 AS TINYINT) * CAST(200 AS TINYINT)
+GO
+
+SELECT CAST(1 AS TINYINT) / CAST(0 AS TINYINT)
+GO
+
+SELECT -CAST(1 AS TINYINT)
+GO
+
+BEGIN TRY
+    SELECT CAST(200 AS TINYINT) * CAST(100 AS TINYINT)
+END TRY
+BEGIN CATCH
+    SELECT ERROR_NUMBER() AS error_number, ERROR_MESSAGE() AS error_message
+END CATCH
+GO
+
+BEGIN TRY
+    SELECT CAST(200 AS TINYINT) * CAST(200 AS TINYINT)
+END TRY
+BEGIN CATCH
+    SELECT ERROR_NUMBER() AS error_number, ERROR_MESSAGE() AS error_message
+END CATCH
+GO
+
+-- transaction state after a tinyint error with constant arguments
+BEGIN TRANSACTION
+GO
+
+BEGIN TRY
+    SELECT CAST(255 AS TINYINT) + CAST(1 AS TINYINT)
+END TRY
+BEGIN CATCH
+    SELECT ERROR_NUMBER() AS error_number, XACT_STATE() AS xact_state, @@TRANCOUNT AS trancount
+END CATCH
+GO
+
+IF @@TRANCOUNT > 0
+    ROLLBACK TRANSACTION
+GO
+
+-- tinyint errors over a column
+SELECT a * b FROM tinyint_money_operators_t WHERE id = 1
+GO
+
+SELECT a * b FROM tinyint_money_operators_t WHERE id = 4
+GO
+
+SELECT a / b FROM tinyint_money_operators_t WHERE id = 6
+GO
+
+-- smallmoney with tinyint over a column, NULL in the last row
+SELECT id, sm + a AS sm_t_pl, sm - a AS sm_t_mi, sm * a AS sm_t_mul, sm / a AS sm_t_div,
+    a + sm AS t_sm_pl, a - sm AS t_sm_mi, a * sm AS t_sm_mul, a / sm AS t_sm_div
+FROM tinyint_money_operators_t
+WHERE id IN (2, 5)
+ORDER BY id
+GO
+
+-- smallmoney with tinyint: rounding of the division
+EXEC tinyint_money_operators_p_smallmoney 10.0000, 3
+GO
+
+EXEC tinyint_money_operators_p_smallmoney 20.0000, 3
+GO
+
+EXEC tinyint_money_operators_p_smallmoney -0.0005, 2
+GO
+
+EXEC tinyint_money_operators_p_smallmoney 7.0000, 255
+GO
+
+-- smallmoney boundaries: 214748.3647 and -214748.3648
+EXEC tinyint_money_operators_p_smallmoney 214748.3647, 0
+GO
+
+EXEC tinyint_money_operators_p_smallmoney 214748.3647, 1
+GO
+
+EXEC tinyint_money_operators_p_smallmoney -214748.3648, 1
+GO
+
+EXEC tinyint_money_operators_p_smallmoney 214747.3647, 1
+GO
+
+EXEC tinyint_money_operators_p_smallmoney 107374.1824, 2
+GO
+
+EXEC tinyint_money_operators_p_smallmoney 0.0001, 255
+GO
+
+-- division by zero, and NULL arguments
+EXEC tinyint_money_operators_p_smallmoney 0, 0
+GO
+
+EXEC tinyint_money_operators_p_smallmoney NULL, 3
+GO
+
+EXEC tinyint_money_operators_p_smallmoney 1.5000, NULL
+GO
+
+-- smallmoney with tinyint errors with constant arguments, outside and inside TRY/CATCH
+SELECT CAST(214748.3647 AS SMALLMONEY) + CAST(1 AS TINYINT)
+GO
+
+SELECT CAST(1 AS TINYINT) - CAST(-214748.3648 AS SMALLMONEY)
+GO
+
+SELECT CAST(1.5 AS SMALLMONEY) / CAST(0 AS TINYINT)
+GO
+
+SELECT CAST(255 AS TINYINT) / CAST(0.0001 AS SMALLMONEY)
+GO
+
+BEGIN TRY
+    SELECT CAST(107374.1824 AS SMALLMONEY) * CAST(2 AS TINYINT)
+END TRY
+BEGIN CATCH
+    SELECT ERROR_NUMBER() AS error_number, ERROR_MESSAGE() AS error_message
+END CATCH
+GO
+
+BEGIN TRY
+    SELECT CAST(3 AS TINYINT) / CAST(0 AS SMALLMONEY)
+END TRY
+BEGIN CATCH
+    SELECT ERROR_NUMBER() AS error_number, ERROR_MESSAGE() AS error_message
+END CATCH
+GO
+
+-- smallmoney with tinyint errors over a column
+SELECT sm + b FROM tinyint_money_operators_t WHERE id = 3
+GO
+
+SELECT sm - b FROM tinyint_money_operators_t WHERE id = 4
+GO
+
+SELECT sm / b FROM tinyint_money_operators_t WHERE id = 6
+GO
+
+-- smallint, int and bigint divided by money over a column, NULL in the last row
+SELECT id, si / m AS si_m_div, i / m AS i_m_div, bi / m AS bi_m_div
+FROM tinyint_money_operators_t
+WHERE id IN (1, 2, 3, 5)
+ORDER BY id
+GO
+
+-- rounding to four decimals, boundaries, division by zero and NULL arguments
+EXEC tinyint_money_operators_p_money 7, 7, 7, 3
+GO
+
+EXEC tinyint_money_operators_p_money 2, 2, 2, -3
+GO
+
+EXEC tinyint_money_operators_p_money 1, 1, 1, 922337203685477.5807
+GO
+
+EXEC tinyint_money_operators_p_money 32767, 2147483647, 922337203685477, 1
+GO
+
+EXEC tinyint_money_operators_p_money -32768, -2147483648, -92233720, 0.0001
+GO
+
+EXEC tinyint_money_operators_p_money 5, 5, 5, 0
+GO
+
+EXEC tinyint_money_operators_p_money NULL, NULL, NULL, 3
+GO
+
+EXEC tinyint_money_operators_p_money 5, 5, 5, NULL
+GO
+
+-- int divided by money errors with constant arguments, outside and inside TRY/CATCH
+SELECT 7 / CAST(0 AS MONEY)
+GO
+
+SELECT CAST(9223372036854775807 AS BIGINT) / CAST(0.0001 AS MONEY)
+GO
+
+BEGIN TRY
+    SELECT CAST(7 AS SMALLINT) / CAST(0 AS MONEY)
+END TRY
+BEGIN CATCH
+    SELECT ERROR_NUMBER() AS error_number, ERROR_MESSAGE() AS error_message
+END CATCH
+GO
+
+SELECT i / m FROM tinyint_money_operators_t WHERE id = 6
+GO
+
+-- objects created on the base version: views
+SELECT * FROM tinyint_money_operators_v1 ORDER BY id
+GO
+
+SELECT * FROM tinyint_money_operators_v2 ORDER BY id
+GO
+
+-- computed columns: existing row, a new row, and rows that fail
+SELECT a, b, sm, t_mul, sm_t_div, t_sm_mi FROM tinyint_money_operators_cc ORDER BY a
+GO
+
+INSERT INTO tinyint_money_operators_cc (a, b, sm) VALUES (5, 51, -0.5000)
+GO
+
+INSERT INTO tinyint_money_operators_cc (a, b, sm) VALUES (16, 16, 1.0000)
+GO
+
+INSERT INTO tinyint_money_operators_cc (a, b, sm) VALUES (0, 1, 1.0000)
+GO
+
+SELECT a, b, sm, t_mul, sm_t_div, t_sm_mi FROM tinyint_money_operators_cc ORDER BY a
+GO
+
+DELETE FROM tinyint_money_operators_cc WHERE a = 5
+GO
+
+-- column defaults
+INSERT INTO tinyint_money_operators_d (id) VALUES (1)
+GO
+
+SELECT id, t, sm FROM tinyint_money_operators_d ORDER BY id
+GO
+
+DELETE FROM tinyint_money_operators_d
+GO
+
+-- scalar function
+SELECT dbo.tinyint_money_operators_f(17, 15) AS f_ok, dbo.tinyint_money_operators_f(NULL, 15) AS f_null
+GO
+
+SELECT dbo.tinyint_money_operators_f(15, 17)
+GO
