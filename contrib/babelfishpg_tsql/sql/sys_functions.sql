@@ -4113,7 +4113,12 @@ BEGIN
             END IF;
         ELSE
             IF key_exists THEN
-                IF NOT create_if_missing THEN
+                /*
+                 * In lax mode a NULL removes an object property, but an array
+                 * element can't be removed, so it becomes a JSON null.
+                 */
+                IF NOT create_if_missing
+                   OR jsonb_typeof(json_expression #> new_jsonb_path[1:array_length(new_jsonb_path, 1) - 1]) = 'array' THEN
                     result_json = jsonb_set_lax(json_expression,new_jsonb_path,json_new_value);
                 ELSE
                     result_json = jsonb_set_lax(json_expression,new_jsonb_path,json_new_value,create_if_missing,'delete_key');
