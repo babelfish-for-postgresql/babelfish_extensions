@@ -2686,10 +2686,11 @@ TDSStatementBeginCallback(PLtsql_execstate *estate, PLtsql_stmt *stmt)
 
 	/*
 	 * Let a pending attention stop loops of statements that never check for
-	 * interrupts.  After the increment: a cancel raised here goes through the
-	 * statement exception callback, which decrements it again.
+	 * interrupts.  After the increment, and not for the callers that pass no
+	 * statement: a cancel raised here goes through the statement exception
+	 * callback, which decrements it again.
 	 */
-	if (TdsAttentionActive)
+	if (TdsAttentionActive && stmt != NULL)
 		CHECK_FOR_INTERRUPTS();
 
 	/* shouldn't have any un-handled error while begining the next statement */

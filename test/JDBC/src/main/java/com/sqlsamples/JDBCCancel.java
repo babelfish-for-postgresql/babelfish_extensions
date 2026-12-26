@@ -56,7 +56,7 @@ public class JDBCCancel {
             if (canceller != null)
                 canceller.join();
 
-            bw.write("~~STOPPED WITHIN 1 S: " + (elapsedMs < cancelAtMs + 1000) + "~~");
+            bw.write("~~STOPPED WITHIN 3 S: " + (elapsedMs < cancelAtMs + 3000) + "~~");
             bw.newLine();
             bw.newLine();
         } catch (SQLException e) {

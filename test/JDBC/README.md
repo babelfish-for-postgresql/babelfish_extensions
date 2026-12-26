@@ -302,7 +302,7 @@ cancel#!#{stmt | prep}#!#<milliseconds before the cancel>#!#<query>
 querytimeout#!#{stmt | prep}#!#<timeout in seconds>#!#<query>
 ```
 
-`stmt` sends the query as a SQL batch and `prep` as an RPC through a `PreparedStatement`. After the results or the error, the output shows `~~STOPPED WITHIN 1 S: true~~` when the call returned within one second of the cancel or timeout.
+`stmt` sends the query as a SQL batch and `prep` as an RPC through a `PreparedStatement`. After the results or the error, the output shows `~~STOPPED WITHIN 3 S: true~~` when the call returned within three seconds of the cancel or timeout.
 
 **NOTE:** The driver's query timeout ends once the server starts to send the response, so use `cancel` for a query that sends tokens while it runs, such as a loop.
 

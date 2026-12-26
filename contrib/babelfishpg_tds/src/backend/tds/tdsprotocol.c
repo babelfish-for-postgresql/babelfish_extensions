@@ -490,11 +490,20 @@ ProcessTDSRequest(TDSRequest request)
 
 		/*
 		 * A cancel raised by a client attention sends no error token, as in
-		 * SQL Server.  The response ends with DONE_ERROR and the next fetch
+		 * T-SQL.  The response ends with DONE_ERROR and the next fetch
 		 * answers the attention with DONE_ATTN in its own message.
 		 */
-		bool		attn_cancel = TdsAttentionCancel &&
-			geterrcode() == ERRCODE_QUERY_CANCELED;
+		bool		attn_cancel = false;
+
+		if (TdsAttentionActive && geterrcode() == ERRCODE_QUERY_CANCELED)
+		{
+			MemoryContext oldcontext = MemoryContextSwitchTo(MessageContext);
+			ErrorData  *edata = CopyErrorData();
+
+			attn_cancel = TdsIsAttentionCancel(edata);
+			FreeErrorData(edata);
+			MemoryContextSwitchTo(oldcontext);
+		}
 
 		disable_statement_timeout();
 		CommitTransactionCommand();

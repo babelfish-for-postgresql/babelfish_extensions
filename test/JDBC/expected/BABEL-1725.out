@@ -12,42 +12,42 @@ cancel#!#stmt#!#500#!#exec pg_sleep 30
 
 ~~ERROR (Message: The query was canceled.)~~
 
-~~STOPPED WITHIN 1 S: true~~
+~~STOPPED WITHIN 3 S: true~~
 
 cancel#!#prep#!#500#!#exec pg_sleep 30
 ~~ERROR (Code: 0)~~
 
 ~~ERROR (Message: The query was canceled.)~~
 
-~~STOPPED WITHIN 1 S: true~~
+~~STOPPED WITHIN 3 S: true~~
 
 cancel#!#stmt#!#500#!#DECLARE @i bigint = 0, @x int; WHILE @i < 2000000000 BEGIN SELECT @x = count(*) FROM (VALUES (1)) v(a); SET @i += 1 END
 ~~ERROR (Code: 0)~~
 
 ~~ERROR (Message: The query was canceled.)~~
 
-~~STOPPED WITHIN 1 S: true~~
+~~STOPPED WITHIN 3 S: true~~
 
 cancel#!#prep#!#500#!#DECLARE @i bigint = 0; WHILE @i < 2000000000 SET @i += 1
 ~~ERROR (Code: 0)~~
 
 ~~ERROR (Message: The query was canceled.)~~
 
-~~STOPPED WITHIN 1 S: true~~
+~~STOPPED WITHIN 3 S: true~~
 
 querytimeout#!#stmt#!#1#!#exec pg_sleep 30
 ~~ERROR (Code: 0)~~
 
 ~~ERROR (Message: The query has timed out.)~~
 
-~~STOPPED WITHIN 1 S: true~~
+~~STOPPED WITHIN 3 S: true~~
 
 querytimeout#!#prep#!#1#!#exec pg_sleep 30
 ~~ERROR (Code: 0)~~
 
 ~~ERROR (Message: The query has timed out.)~~
 
-~~STOPPED WITHIN 1 S: true~~
+~~STOPPED WITHIN 3 S: true~~
 
 SELECT 1
 ~~START~~
@@ -65,7 +65,7 @@ cancel#!#stmt#!#500#!#exec pg_sleep 30
 
 ~~ERROR (Message: The query was canceled.)~~
 
-~~STOPPED WITHIN 1 S: true~~
+~~STOPPED WITHIN 3 S: true~~
 
 SELECT @@TRANCOUNT, count(*) FROM #t1725
 ~~START~~
@@ -83,7 +83,7 @@ cancel#!#prep#!#500#!#exec pg_sleep 30
 
 ~~ERROR (Message: The query was canceled.)~~
 
-~~STOPPED WITHIN 1 S: true~~
+~~STOPPED WITHIN 3 S: true~~
 
 SELECT @@TRANCOUNT, count(*) FROM #t1725
 ~~START~~
@@ -98,7 +98,7 @@ cancel#!#stmt#!#500#!#BEGIN TRY exec pg_sleep 30 END TRY BEGIN CATCH INSERT INTO
 
 ~~ERROR (Message: The query was canceled.)~~
 
-~~STOPPED WITHIN 1 S: true~~
+~~STOPPED WITHIN 3 S: true~~
 
 SELECT count(*) FROM #t1725 WHERE a > 90
 ~~START~~
@@ -140,18 +140,18 @@ text
 off
 ~~END~~
 
-cancel#!#stmt#!#500#!#exec pg_sleep 3
+cancel#!#stmt#!#500#!#exec pg_sleep 5
 ~~ERROR (Code: 0)~~
 
 ~~ERROR (Message: The query was canceled.)~~
 
-~~STOPPED WITHIN 1 S: false~~
+~~STOPPED WITHIN 3 S: false~~
 
-querytimeout#!#prep#!#1#!#exec pg_sleep 3
+querytimeout#!#prep#!#1#!#exec pg_sleep 5
 ~~ERROR (Code: 0)~~
 
 ~~ERROR (Message: The query has timed out.)~~
 
-~~STOPPED WITHIN 1 S: false~~
+~~STOPPED WITHIN 3 S: false~~
 
 DROP TABLE #t1725

@@ -31,6 +31,6 @@ SELECT @@TRANCOUNT, count(*) FROM #t1725
 SELECT set_config('statement_timeout', '0', false)
 # when off, the query runs to the end
 SELECT set_config('babelfishpg_tds.enable_tds_attention_cancel', 'off', false)
-cancel#!#stmt#!#500#!#exec pg_sleep 3
-querytimeout#!#prep#!#1#!#exec pg_sleep 3
+cancel#!#stmt#!#500#!#exec pg_sleep 5
+querytimeout#!#prep#!#1#!#exec pg_sleep 5
 DROP TABLE #t1725

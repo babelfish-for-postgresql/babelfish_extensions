@@ -58,7 +58,7 @@ MemoryContext TdsMemoryContext = NULL;
  * with DONE_ATTN as before.
  */
 bool		TdsAttentionActive = false; /* watching the current request */
-bool		TdsAttentionCancel = false; /* we raised the current query cancel */
+static bool TdsAttentionCancel = false; /* we raised the current query cancel */
 static volatile sig_atomic_t TdsAttnArmed = false;	/* O_ASYNC and hook set */
 static volatile sig_atomic_t TdsAttnCheckPending = false;
 static bool TdsAttnHandlerInstalled = false;
@@ -1103,10 +1103,15 @@ TdsIsAttentionHeader(const unsigned char *hdr)
 		hdr[2] == 0 && hdr[3] == TDS_PACKET_HEADER_SIZE;
 }
 
-/* Cancel the running query at the next CHECK_FOR_INTERRUPTS(). */
+/*
+ * Cancel the running query at the next CHECK_FOR_INTERRUPTS().  A cancel
+ * already pending from another source keeps its own behavior.
+ */
 static void
 TdsAttnRaise(void)
 {
+	if (QueryCancelPending)
+		return;
 	TdsAttentionCancel = true;
 	QueryCancelPending = true;
 	InterruptPending = true;
@@ -1186,6 +1191,9 @@ TdsAttentionArm(void)
 	int			flags;
 	struct pollfd pfd;
 
+	/* Never save our own hook as the previous one. */
+	TdsAttentionDisarm();
+
 	if (MyProcPort == NULL || TdsLeftInPacket != 0)
 		return;
 	TdsAttentionActive = true;
@@ -1243,6 +1251,16 @@ TdsAttentionDisarm(void)
 	bbf_process_interrupts_hook = TdsAttnPrevHook;
 	if ((flags = fcntl(MyProcPort->sock, F_GETFL)) >= 0)
 		(void) fcntl(MyProcPort->sock, F_SETFL, flags & ~O_ASYNC);
+}
+
+/* Is this error the query cancel that a client attention raised? */
+bool
+TdsIsAttentionCancel(ErrorData *edata)
+{
+	return TdsAttentionCancel &&
+		edata->sqlerrcode == ERRCODE_QUERY_CANCELED &&
+		edata->message_id != NULL &&
+		strcmp(edata->message_id, "canceling statement due to user request") == 0;
 }
 
 /*
