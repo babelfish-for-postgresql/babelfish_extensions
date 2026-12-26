@@ -842,6 +842,24 @@ exec_run_dml_with_output(PLtsql_execstate *estate, PLtsql_stmt_push_result *stmt
 }
 
 /*
+ * exec_scalar_func_target - the function call of the SELECT built for
+ * EXEC on a scalar function, or NULL. The call may be wrapped in a
+ * RelabelType that carries the declared length of a varchar(n) /
+ * nvarchar(n) result (see set_udf_string_result_typmod).
+ */
+static FuncExpr *
+exec_scalar_func_target(TargetEntry *target)
+{
+	Node	   *expr = (Node *) target->expr;
+
+	if (expr != NULL && IsA(expr, RelabelType))
+		expr = (Node *) ((RelabelType *) expr)->arg;
+	if (expr == NULL || !IsA(expr, FuncExpr))
+		return NULL;
+	return (FuncExpr *) expr;
+}
+
+/*
  * Execute an EXEC statement (equivalent to CALL)
  */
 static int
@@ -931,17 +949,17 @@ exec_stmt_exec(PLtsql_execstate *estate, PLtsql_stmt_exec *stmt)
 			if (node == NULL || !IsA(node, TargetEntry))
 				elog(ERROR, "scalar function on EXEC statement does not have target entry");
 			target = (TargetEntry *) node;
-			if (target->expr == NULL || !IsA(target->expr, FuncExpr))
+			funcexpr = exec_scalar_func_target(target);
+			if (funcexpr == NULL)
 				elog(ERROR, "scalar function on EXEC statement does not have scalar function target");
-
-			funcexpr = (FuncExpr *) target->expr;
 
 			func_tuple = SearchSysCache1(PROCOID, ObjectIdGetDatum(funcexpr->funcid));
 			if (!HeapTupleIsValid(func_tuple))
 				elog(ERROR, "cache lookup failed for function %u", funcexpr->funcid);
 
-			rettype = exprType((Node *) funcexpr);
-			rettypmod = exprTypmod((Node *) funcexpr);
+			/* the target may carry the declared length of the result */
+			rettype = exprType((Node *) target->expr);
+			rettypmod = exprTypmod((Node *) target->expr);
 
 			ReleaseSysCache(func_tuple);
 
@@ -996,7 +1014,7 @@ exec_stmt_exec(PLtsql_execstate *estate, PLtsql_stmt_exec *stmt)
 
 			if (is_scalar_func)
 			{
-				funcexpr = (FuncExpr *) target->expr;
+				funcexpr = exec_scalar_func_target(target);
 			}
 			else
 			{
