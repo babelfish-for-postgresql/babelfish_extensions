@@ -16,6 +16,7 @@
 #include "utils/builtins.h"
 #include "utils/json.h"
 #include "utils/jsonb.h"
+#include "utils/lsyscache.h"
 #include "utils/syscache.h"
 #include "utils/typcache.h"
 #include "utils/hsearch.h"
@@ -33,6 +34,9 @@ typedef struct {
 	bool without_array_wrapper;
 	char *root_name;
 	JsonbValue* jsonbArray;
+	HeapTuple	prev_tuple;		/* previous FOR JSON AUTO row */
+	Oid			prev_type;		/* row type and typmod of prev_tuple */
+	int32		prev_typmod;
 } forjson_state;
 
 // Entry struct for use in HashTable
@@ -45,7 +49,7 @@ typedef struct {
 
 static void tsql_row_to_json(JsonbValue* jsonbArray, Datum record, bool include_null_values);
 
-static void tsql_auto_row_to_json(JsonbValue* jsonbArray, Datum record, bool include_null_values);
+static void tsql_auto_row_to_json(forjson_state *state, Datum record, bool include_null_values);
 
 static char** determine_parts(const char* str, int *num);
 
@@ -61,9 +65,11 @@ static void insert_existing_json(JsonbValue *exists, JsonbValue* parent, JsonbVa
 
 static void insert_existing_json_to_obj(JsonbValue *exists, JsonbValue* parent, JsonbValue *val, int idx, char *key);
 
-static void checkForDuplicateRows(JsonbValue *jsonbArray, JsonbValue* row, int maxDepth, int currDepth, int* minInsertDepth);
+static void auto_move_nested_last(HTAB *jsonbHash, JsonbValue *jsonbRow, int maxDepth);
 
-static int compareNumeric(Numeric a, Numeric b);
+static int auto_first_changed_level(forjson_state *state, HeapTuple tuple, TupleDesc tupdesc, int *levels, int maxDepth);
+
+static void auto_insert_row(JsonbValue *jsonbArray, JsonbValue *row, int depth, int mergeDepth);
 
 PG_FUNCTION_INFO_V1(tsql_query_to_json_sfunc);
 
@@ -116,6 +122,7 @@ tsql_query_to_json_sfunc(PG_FUNCTION_ARGS)
 		state->jsonbArray = jsonbArray;
 		state->without_array_wrapper = without_array_wrapper;
 		state->root_name = root_name;
+		state->prev_tuple = NULL;
 	}
 	else
 	{
@@ -125,7 +132,7 @@ tsql_query_to_json_sfunc(PG_FUNCTION_ARGS)
 	switch (mode)
 	{
 		case TSQL_FORJSON_AUTO:
-			tsql_auto_row_to_json(jsonbArray, record, include_null_values);
+			tsql_auto_row_to_json(state, record, include_null_values);
 			break;
 		case TSQL_FORJSON_PATH: /* FOR JSON PATH */
 			/* add the current row to the state */
@@ -146,8 +153,10 @@ tsql_query_to_json_sfunc(PG_FUNCTION_ARGS)
 // Creates a Jsonb row object, processes the row, determines if it should be inserted as a nested json object
 // inserts json object to row and then into the main jsonbArray.
 static void
-tsql_auto_row_to_json(JsonbValue* jsonbArray, Datum record, bool include_null_values)
+tsql_auto_row_to_json(forjson_state *state, Datum record, bool include_null_values)
 {
+	JsonbValue *jsonbArray = state->jsonbArray;
+	int		   *levels;
 	// HashTable
 	HTAB	   *jsonbHash;
 	HASHCTL		ct;
@@ -162,7 +171,7 @@ tsql_auto_row_to_json(JsonbValue* jsonbArray, Datum record, bool include_null_va
 	HeapTupleData tmptup;
 	HeapTuple	tuple;
 	int maxDepth = -1;
-	int minInsertDepth;
+	int mergeDepth;
 
 	td = DatumGetHeapTupleHeader(record);
 
@@ -173,6 +182,8 @@ tsql_auto_row_to_json(JsonbValue* jsonbArray, Datum record, bool include_null_va
 
 	/* Build a temporary HeapTuple control structure */
 	tmptup.t_len = HeapTupleHeaderGetDatumLength(td);
+	ItemPointerSetInvalid(&(tmptup.t_self));
+	tmptup.t_tableOid = InvalidOid;
 	tmptup.t_data = td;
 	tuple = &tmptup;
 
@@ -181,6 +192,7 @@ tsql_auto_row_to_json(JsonbValue* jsonbArray, Datum record, bool include_null_va
 	jsonbRow->type = jbvObject;
 	jsonbRow->val.object.nPairs = 0;
 	jsonbRow->val.object.pairs = palloc(sizeof(JsonbPair) * tupdesc->natts);
+	levels = palloc0(sizeof(int) * tupdesc->natts);
 
 	// Initialize the hashTable to hold information regarding the nested json objects within the row
 	memset(&ct, 0, sizeof(ct));
@@ -358,6 +370,7 @@ tsql_auto_row_to_json(JsonbValue* jsonbArray, Datum record, bool include_null_va
 		found = false;
 
 		sscanf(parts[1], "%d", &num);
+		levels[i] = num;
 
 		maxDepth = (num > maxDepth) ? num : maxDepth;
 
@@ -459,9 +472,22 @@ tsql_auto_row_to_json(JsonbValue* jsonbArray, Datum record, bool include_null_va
 		}
 	}
 
-	// Add the jsonb row to the jsonbArray
-	minInsertDepth = 1;
-	checkForDuplicateRows(jsonbArray, jsonbRow, maxDepth, 1, &minInsertDepth);
+	/*
+	 * Like T-SQL, a row joins the previous row's objects for as many levels
+	 * as its values match the previous row, and starts new objects below
+	 * that. Rows never merge with earlier rows that are not next to them, so
+	 * the output keeps the query's row order.
+	 */
+	auto_move_nested_last(jsonbHash, jsonbRow, maxDepth);
+	mergeDepth = auto_first_changed_level(state, tuple, tupdesc, levels, maxDepth);
+	auto_insert_row(jsonbArray, jsonbRow, 1, mergeDepth);
+
+	if (state->prev_tuple)
+		heap_freetuple(state->prev_tuple);
+	state->prev_tuple = heap_copytuple(tuple);
+	state->prev_type = tupType;
+	state->prev_typmod = tupTypmod;
+	pfree(levels);
 
 	ReleaseTupleDesc(tupdesc);
 }
@@ -1027,87 +1053,131 @@ insert_existing_json_to_obj(JsonbValue *current, JsonbValue* parent, JsonbValue 
 }
 
 /*
- * checkForDuplicateRows inserts the given row into the json array 
- * nested based on the root object
+ * T-SQL puts the nested array of the next table after all columns of the
+ * current table, even when the select list has some of them after a column
+ * of the next table.
  */
 static void
-checkForDuplicateRows(JsonbValue *jsonbArray, JsonbValue* row, int maxDepth, int currDepth, int* minInsertDepth)
+auto_move_nested_last(HTAB *jsonbHash, JsonbValue *jsonbRow, int maxDepth)
 {
-	JsonbPair *arrRowPairs;
-	JsonbPair *rowPairs;
-	if(currDepth == maxDepth) {
-		jsonbArray->val.array.nElems++;
-		jsonbArray->val.array.elems = (JsonbValue *) repalloc(jsonbArray->val.array.elems, sizeof(JsonbValue) * (jsonbArray->val.array.nElems));
-		jsonbArray->val.array.elems[jsonbArray->val.array.nElems - 1] = *row;
-		*minInsertDepth = currDepth;
-		return;
-	}
-	else {
-		for(int i = 0; i < jsonbArray->val.array.nElems; i++) {
-			arrRowPairs = (jsonbArray->val.array.elems[i]).val.object.pairs;
-			// Assumes that last value will be the next nested array
-			for(int j = 0; j < (jsonbArray->val.array.elems[i]).val.object.nPairs - 1; j++) {
-				bool sameElem = false;
-				rowPairs = row->val.object.pairs;
-				if(arrRowPairs[j].value.type != rowPairs[j].value.type)
-					break;
-				switch(rowPairs[j].value.type) {
-					case jbvNull:
-						sameElem = true;
-						continue;
-					case jbvString:
-						sameElem = (strcmp(arrRowPairs[j].value.val.string.val, rowPairs[j].value.val.string.val) == 0);
-						break;
-					case jbvNumeric:
-						sameElem = (compareNumeric(arrRowPairs[j].value.val.numeric, rowPairs[j].value.val.numeric) == 0);
-						break;
-					case jbvBool:
-						sameElem = arrRowPairs[j].value.val.boolean == rowPairs[j].value.val.boolean;
-						break;
-					case jbvDatetime:
-						sameElem = true;
-						if(arrRowPairs[j].value.val.datetime.value != rowPairs[j].value.val.datetime.value)
-							sameElem = false;
-						if(arrRowPairs[j].value.val.datetime.typid != rowPairs[j].value.val.datetime.typid)
-							sameElem = false;
-						if(arrRowPairs[j].value.val.datetime.typmod != rowPairs[j].value.val.datetime.typmod)
-							sameElem = false;
-						if(arrRowPairs[j].value.val.datetime.tz != rowPairs[j].value.val.datetime.tz)
-							sameElem = false;
-						break;
-					default:
-						break;
-				}
-				if(!sameElem)
-					break;
-				if(sameElem && j == (jsonbArray->val.array.elems[i]).val.object.nPairs - 2) {
-					if(*minInsertDepth == 1)
-						*minInsertDepth = 2;
-					checkForDuplicateRows(&(arrRowPairs[(jsonbArray->val.array.elems[i]).val.object.nPairs - 1].value), (row->val.object.pairs[(jsonbArray->val.array.elems[i]).val.object.nPairs - 1].value).val.array.elems, maxDepth, currDepth + 1, minInsertDepth);
-				}
-			}
+	JsonbValue *obj = jsonbRow;
+
+	for (int level = 2; level <= maxDepth; level++)
+	{
+		char		hashKey[NAMEDATALEN];
+		JsonbEntry *entry;
+		JsonbValue *childElems;
+		int			n = obj->val.object.nPairs;
+
+		snprintf(hashKey, NAMEDATALEN, "%d", level);
+		entry = (JsonbEntry *) hash_search(jsonbHash, hashKey, HASH_FIND, NULL);
+		if (entry == NULL)
+			return;
+		childElems = entry->value->val.object.pairs[0].value.val.array.elems;
+
+		for (int i = 0; i < n; i++)
+		{
+			JsonbPair	nested = obj->val.object.pairs[i];
+
+			if (nested.value.type != jbvArray || nested.value.val.array.elems != childElems)
+				continue;
+			memmove(&obj->val.object.pairs[i], &obj->val.object.pairs[i + 1], sizeof(JsonbPair) * (n - i - 1));
+			obj->val.object.pairs[n - 1] = nested;
+			break;
 		}
-		if(currDepth == *minInsertDepth) {
-			jsonbArray->val.array.nElems++;
-			jsonbArray->val.array.elems = (JsonbValue *) repalloc(jsonbArray->val.array.elems, sizeof(JsonbValue) * (jsonbArray->val.array.nElems));
-			if(jsonbArray->val.array.nElems == 1) {
-				jsonbArray->val.array.elems[0] = *row;
-			}
-			else {
-				jsonbArray->val.array.elems[jsonbArray->val.array.nElems - 1] = jsonbArray->val.array.elems[jsonbArray->val.array.nElems - 2];
-				jsonbArray->val.array.elems[jsonbArray->val.array.nElems - 2] = *row;
-			}
-		}
-		return;
+		obj = &childElems[0];
 	}
 }
 
+/*
+ * Returns the lowest nesting level at which this row differs from the
+ * previous row, or maxDepth when no level above the deepest one differs.
+ * Values are compared with the type's equality and the column's collation,
+ * so case and trailing spaces follow the T-SQL rules, and two NULLs match.
+ * Values of a type with no equality never match.
+ */
 static int
-compareNumeric(Numeric a, Numeric b)
+auto_first_changed_level(forjson_state *state, HeapTuple tuple, TupleDesc tupdesc, int *levels, int maxDepth)
 {
-	return DatumGetInt32(DirectFunctionCall2(numeric_cmp,
-											 NumericGetDatum(a),
-											 NumericGetDatum(b)));
+	int			changed = maxDepth;
+
+	/* a row of another row type can only be read with its own descriptor */
+	if (state->prev_tuple == NULL ||
+		state->prev_type != HeapTupleHeaderGetTypeId(tuple->t_data) ||
+		state->prev_typmod != HeapTupleHeaderGetTypMod(tuple->t_data))
+		return 1;
+
+	for (int i = 0; i < tupdesc->natts; i++)
+	{
+		Form_pg_attribute att = TupleDescAttr(tupdesc, i);
+		Datum		cur,
+					prev;
+		bool		curnull,
+					prevnull;
+		bool		equal;
+
+		if (att->attisdropped || levels[i] >= changed)
+			continue;
+
+		cur = heap_getattr(tuple, i + 1, tupdesc, &curnull);
+		prev = heap_getattr(state->prev_tuple, i + 1, tupdesc, &prevnull);
+
+		if (curnull || prevnull)
+			equal = (curnull && prevnull);
+		else
+		{
+			Oid			basetype = getBaseType(att->atttypid);
+			TypeCacheEntry *typentry = lookup_type_cache(att->atttypid, TYPECACHE_EQ_OPR_FINFO);
+
+			/* T-SQL cannot compare text, ntext and xml, so they never match */
+			if (basetype == TEXTOID || basetype == XMLOID || !OidIsValid(typentry->eq_opr_finfo.fn_oid))
+				equal = false;
+			else
+			{
+				Oid			collid = OidIsValid(att->attcollation) ? att->attcollation : get_typcollation(att->atttypid);
+
+				equal = DatumGetBool(FunctionCall2Coll(&typentry->eq_opr_finfo, collid, cur, prev));
+			}
+		}
+
+		if (!equal)
+			changed = levels[i];
+	}
+	return changed;
+}
+
+/*
+ * Appends the row to the array. Below mergeDepth the row matches the last
+ * object, so only its nested part goes into that object's nested array.
+ */
+static void
+auto_insert_row(JsonbValue *jsonbArray, JsonbValue *row, int depth, int mergeDepth)
+{
+	int			n = jsonbArray->val.array.nElems;
+
+	if (depth < mergeDepth && n > 0)
+	{
+		JsonbValue *last = &jsonbArray->val.array.elems[n - 1];
+		JsonbValue *child = NULL;
+		JsonbValue *rowChild = NULL;
+
+		if (last->type == jbvObject && last->val.object.nPairs > 0)
+			child = &last->val.object.pairs[last->val.object.nPairs - 1].value;
+		if (row->type == jbvObject && row->val.object.nPairs > 0)
+			rowChild = &row->val.object.pairs[row->val.object.nPairs - 1].value;
+
+		/* both must end with their nested array, else add the row as it is */
+		if (child && rowChild && child->type == jbvArray &&
+			rowChild->type == jbvArray && rowChild->val.array.nElems == 1)
+		{
+			auto_insert_row(child, &rowChild->val.array.elems[0], depth + 1, mergeDepth);
+			return;
+		}
+	}
+
+	jsonbArray->val.array.elems = (JsonbValue *) repalloc(jsonbArray->val.array.elems, sizeof(JsonbValue) * (n + 1));
+	jsonbArray->val.array.elems[n] = *row;
+	jsonbArray->val.array.nElems = n + 1;
 }
 
 /*

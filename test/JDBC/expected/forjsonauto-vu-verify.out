@@ -2,7 +2,7 @@ SELECT * FROM forjson_vu_v_1
 GO
 ~~START~~
 nvarchar
-[{"users.userid": 1, "o": [{"order.productId": 1, "product.oid": 2, "p": [{"product.price": "20"}, {"product.price": "20"}, {"product.price": "30"}, {"product.price": "30"}]}, {"order.productId": 1, "product.oid": 1, "p": [{"product.price": "20"}, {"product.price": "20"}, {"product.price": "30"}, {"product.price": "30"}]}]}]
+[{"users.userid": 1, "o": [{"order.productId": 1, "product.oid": 1, "p": [{"product.price": "20"}, {"product.price": "20"}]}, {"order.productId": 1, "product.oid": 2, "p": [{"product.price": "20"}, {"product.price": "20"}]}, {"order.productId": 1, "product.oid": 1, "p": [{"product.price": "30"}, {"product.price": "30"}]}, {"order.productId": 1, "product.oid": 2, "p": [{"product.price": "30"}, {"product.price": "30"}]}]}]
 ~~END~~
 
 
@@ -18,7 +18,7 @@ SELECT * FROM forjson_vu_v_3
 GO
 ~~START~~
 nvarchar
-[{"users.userid": 1, "firstname": "j", "o": [{"order.productId": 1}, {"order.productId": 1}]}, {"users.userid": 1, "firstname": "e", "o": [{"order.productId": 1}, {"order.productId": 1}]}]
+[{"users.userid": 1, "firstname": "e", "o": [{"order.productId": 1}]}, {"users.userid": 1, "firstname": "j", "o": [{"order.productId": 1}]}, {"users.userid": 1, "firstname": "e", "o": [{"order.productId": 1}]}, {"users.userid": 1, "firstname": "j", "o": [{"order.productId": 1}]}]
 ~~END~~
 
 
@@ -26,7 +26,7 @@ SELECT * FROM forjson_vu_v_4
 GO
 ~~START~~
 nvarchar
-[{"users.userid": 1, "o": [{"order.productId": 1, "product.oid": 2, "p": [{"product.price": "20", "s": [{"totalsales": 50}, {"totalsales": 50}]}]}, {"order.productId": 1, "product.oid": 1, "p": [{"product.price": "30", "s": [{"totalsales": 100}, {"totalsales": 100}]}]}, {"order.productId": 1, "product.oid": 2, "p": [{"product.price": "30", "s": [{"totalsales": 100}, {"totalsales": 100}]}]}, {"order.productId": 1, "product.oid": 1, "p": [{"product.price": "20", "s": [{"totalsales": 50}, {"totalsales": 50}]}]}]}]
+[{"users.userid": 1, "o": [{"order.productId": 1, "product.oid": 1, "p": [{"product.price": "20", "s": [{"totalsales": 50}, {"totalsales": 50}]}]}, {"order.productId": 1, "product.oid": 2, "p": [{"product.price": "20", "s": [{"totalsales": 50}, {"totalsales": 50}]}]}, {"order.productId": 1, "product.oid": 1, "p": [{"product.price": "30", "s": [{"totalsales": 100}, {"totalsales": 100}]}]}, {"order.productId": 1, "product.oid": 2, "p": [{"product.price": "30", "s": [{"totalsales": 100}, {"totalsales": 100}]}]}]}]
 ~~END~~
 
 
@@ -34,7 +34,7 @@ SELECT * FROM forjson_vu_v_5
 GO
 ~~START~~
 nvarchar
-[{"Id": 1, "firstname": "j", "forjson_auto_vu_t_orders": [{"productId": 1}, {"productId": 1}]}, {"Id": 1, "firstname": "e", "forjson_auto_vu_t_orders": [{"productId": 1}, {"productId": 1}]}]
+[{"Id": 1, "firstname": "e", "forjson_auto_vu_t_orders": [{"productId": 1}]}, {"Id": 1, "firstname": "j", "forjson_auto_vu_t_orders": [{"productId": 1}]}, {"Id": 1, "firstname": "e", "forjson_auto_vu_t_orders": [{"productId": 1}]}, {"Id": 1, "firstname": "j", "forjson_auto_vu_t_orders": [{"productId": 1}]}]
 ~~END~~
 
 
@@ -58,7 +58,7 @@ SELECT * FROM forjson_vu_v_8
 GO
 ~~START~~
 nvarchar
-[{"users.userid": 1, "o": [{"order.productId": 1, "product.oid": 2, "p": [{"product.price": "20", "s": [{"totalsales": 50}, {"totalsales": 50}]}]}, {"order.productId": 1, "product.oid": 1, "p": [{"product.price": "30", "s": [{"totalsales": 100}, {"totalsales": 100}]}]}, {"order.productId": 1, "product.oid": 2, "p": [{"product.price": "30", "s": [{"totalsales": 100}, {"totalsales": 100}]}]}, {"order.productId": 1, "product.oid": 1, "p": [{"product.price": "20", "s": [{"totalsales": 50}, {"totalsales": 50}]}]}]}]
+[{"users.userid": 1, "o": [{"order.productId": 1, "product.oid": 1, "p": [{"product.price": "20", "s": [{"totalsales": 50}, {"totalsales": 50}]}]}, {"order.productId": 1, "product.oid": 2, "p": [{"product.price": "20", "s": [{"totalsales": 50}, {"totalsales": 50}]}]}, {"order.productId": 1, "product.oid": 1, "p": [{"product.price": "30", "s": [{"totalsales": 100}, {"totalsales": 100}]}]}, {"order.productId": 1, "product.oid": 2, "p": [{"product.price": "30", "s": [{"totalsales": 100}, {"totalsales": 100}]}]}]}]
 ~~END~~
 
 
@@ -66,7 +66,7 @@ SELECT * FROM forjson_vu_v_9
 GO
 ~~START~~
 nvarchar
-[{"users.userid": 1, "o": [{"order.productId": 1, "product.oid": 2, "p": [{"product.price": "20", "s": [{"totalsales": 50, "t": [{"date": "2023-11-26"}, {"date": "2023-11-26"}]}]}]}, {"order.productId": 1, "product.oid": 1, "p": [{"product.price": "30", "s": [{"totalsales": 100, "t": [{"date": "2023-11-27"}, {"date": "2023-11-27"}]}]}]}, {"order.productId": 1, "product.oid": 2, "p": [{"product.price": "30", "s": [{"totalsales": 100, "t": [{"date": "2023-11-27"}, {"date": "2023-11-27"}]}]}]}, {"order.productId": 1, "product.oid": 1, "p": [{"product.price": "20", "s": [{"totalsales": 50, "t": [{"date": "2023-11-26"}, {"date": "2023-11-26"}]}]}]}]}]
+[{"users.userid": 1, "o": [{"order.productId": 1, "product.oid": 1, "p": [{"product.price": "20", "s": [{"totalsales": 50, "t": [{"date": "2023-11-26"}, {"date": "2023-11-26"}]}]}]}, {"order.productId": 1, "product.oid": 2, "p": [{"product.price": "20", "s": [{"totalsales": 50, "t": [{"date": "2023-11-26"}, {"date": "2023-11-26"}]}]}]}, {"order.productId": 1, "product.oid": 1, "p": [{"product.price": "30", "s": [{"totalsales": 100, "t": [{"date": "2023-11-27"}, {"date": "2023-11-27"}]}]}]}, {"order.productId": 1, "product.oid": 2, "p": [{"product.price": "30", "s": [{"totalsales": 100, "t": [{"date": "2023-11-27"}, {"date": "2023-11-27"}]}]}]}]}]
 ~~END~~
 
 
@@ -74,7 +74,7 @@ SELECT * FROM forjson_vu_v_10
 GO
 ~~START~~
 nvarchar
-[{"users.userid": 1, "o": [{"өглөө": 1, "product.oid": 2, "p": [{"product.price": "20", "s": [{"totalsales": 50}, {"totalsales": 50}]}]}, {"өглөө": 1, "product.oid": 1, "p": [{"product.price": "30", "s": [{"totalsales": 100}, {"totalsales": 100}]}]}, {"өглөө": 1, "product.oid": 2, "p": [{"product.price": "30", "s": [{"totalsales": 100}, {"totalsales": 100}]}]}, {"өглөө": 1, "product.oid": 1, "p": [{"product.price": "20", "s": [{"totalsales": 50}, {"totalsales": 50}]}]}]}]
+[{"users.userid": 1, "o": [{"өглөө": 1, "product.oid": 1, "p": [{"product.price": "20", "s": [{"totalsales": 50}, {"totalsales": 50}]}]}, {"өглөө": 1, "product.oid": 2, "p": [{"product.price": "20", "s": [{"totalsales": 50}, {"totalsales": 50}]}]}, {"өглөө": 1, "product.oid": 1, "p": [{"product.price": "30", "s": [{"totalsales": 100}, {"totalsales": 100}]}]}, {"өглөө": 1, "product.oid": 2, "p": [{"product.price": "30", "s": [{"totalsales": 100}, {"totalsales": 100}]}]}]}]
 ~~END~~
 
 
@@ -106,7 +106,7 @@ SELECT * FROM forjson_vu_v_14
 GO
 ~~START~~
 nvarchar
-[{"o": [{"p": [{"s": [{"totalsales": 50}, {"totalsales": 50}], "product.price": "20"}], "product.oid": 2, "order.productId": 1}, {"p": [{"s": [{"totalsales": 100}, {"totalsales": 100}], "product.price": "30"}], "product.oid": 1, "order.productId": 1}, {"p": [{"s": [{"totalsales": 100}, {"totalsales": 100}], "product.price": "30"}], "product.oid": 2, "order.productId": 1}, {"p": [{"s": [{"totalsales": 50}, {"totalsales": 50}], "product.price": "20"}], "product.oid": 1, "order.productId": 1}], "users.userid": 1}]
+[{"o": [{"p": [{"s": [{"totalsales": 50}, {"totalsales": 50}], "product.price": "20"}], "product.oid": 1, "order.productId": 1}, {"p": [{"s": [{"totalsales": 50}, {"totalsales": 50}], "product.price": "20"}], "product.oid": 2, "order.productId": 1}, {"p": [{"s": [{"totalsales": 100}, {"totalsales": 100}], "product.price": "30"}], "product.oid": 1, "order.productId": 1}, {"p": [{"s": [{"totalsales": 100}, {"totalsales": 100}], "product.price": "30"}], "product.oid": 2, "order.productId": 1}], "users.userid": 1}]
 ~~END~~
 
 
@@ -114,7 +114,7 @@ EXECUTE forjson_vu_p_1
 GO
 ~~START~~
 nvarchar
-[{"users.userid": 1, "o": [{"order.productId": 1, "product.oid": 2, "p": [{"product.price": "20", "s": [{"totalsales": 50}, {"totalsales": 50}]}]}, {"order.productId": 1, "product.oid": 1, "p": [{"product.price": "30", "s": [{"totalsales": 100}, {"totalsales": 100}]}]}, {"order.productId": 1, "product.oid": 2, "p": [{"product.price": "30", "s": [{"totalsales": 100}, {"totalsales": 100}]}]}, {"order.productId": 1, "product.oid": 1, "p": [{"product.price": "20", "s": [{"totalsales": 50}, {"totalsales": 50}]}]}]}]
+[{"users.userid": 1, "o": [{"order.productId": 1, "product.oid": 1, "p": [{"product.price": "20", "s": [{"totalsales": 50}, {"totalsales": 50}]}]}, {"order.productId": 1, "product.oid": 2, "p": [{"product.price": "20", "s": [{"totalsales": 50}, {"totalsales": 50}]}]}, {"order.productId": 1, "product.oid": 1, "p": [{"product.price": "30", "s": [{"totalsales": 100}, {"totalsales": 100}]}]}, {"order.productId": 1, "product.oid": 2, "p": [{"product.price": "30", "s": [{"totalsales": 100}, {"totalsales": 100}]}]}]}]
 ~~END~~
 
 
@@ -223,7 +223,7 @@ EXECUTE forjson_vu_p_14
 GO
 ~~START~~
 nvarchar
-[{"id": 1, "firstname": "j", "details": [{"o": [{"productId": 1}, {"productId": 1}], "price": "30"}, {"o": [{"productId": 1}, {"productId": 1}], "price": "20"}]}, {"id": 1, "firstname": "e", "details": [{"o": [{"productId": 1}, {"productId": 1}], "price": "30"}, {"o": [{"productId": 1}, {"productId": 1}], "price": "20"}]}]
+[{"id": 1, "firstname": "j", "details": [{"o": [{"productId": 1}, {"productId": 1}], "price": "20"}, {"o": [{"productId": 1}, {"productId": 1}], "price": "30"}]}, {"id": 1, "firstname": "e", "details": [{"o": [{"productId": 1}, {"productId": 1}], "price": "20"}, {"o": [{"productId": 1}, {"productId": 1}], "price": "30"}]}]
 ~~END~~
 
 
@@ -231,7 +231,7 @@ EXECUTE forjson_vu_p_15
 GO
 ~~START~~
 nvarchar
-[{"id": 1, "firstname": "j", "details": "[{\"price\": \"30\", \"o\": [{\"productId\": 1}, {\"productId\": 1}]}, {\"price\": \"20\", \"o\": [{\"productId\": 1}, {\"productId\": 1}]}]"}, {"id": 1, "firstname": "e", "details": "[{\"price\": \"30\", \"o\": [{\"productId\": 1}, {\"productId\": 1}]}, {\"price\": \"20\", \"o\": [{\"productId\": 1}, {\"productId\": 1}]}]"}]
+[{"id": 1, "firstname": "j", "details": "[{\"price\": \"20\", \"o\": [{\"productId\": 1}, {\"productId\": 1}]}, {\"price\": \"30\", \"o\": [{\"productId\": 1}, {\"productId\": 1}]}]"}, {"id": 1, "firstname": "e", "details": "[{\"price\": \"20\", \"o\": [{\"productId\": 1}, {\"productId\": 1}]}, {\"price\": \"30\", \"o\": [{\"productId\": 1}, {\"productId\": 1}]}]"}]
 ~~END~~
 
 
@@ -239,7 +239,7 @@ SELECT forjson_vu_f_2()
 GO
 ~~START~~
 nvarchar
-[{"users.userid": 1, "o": [{"өглөө": 1, "product.oid": 2, "p": [{"product.price": "20", "s": [{"totalsales": 50}, {"totalsales": 50}]}]}, {"өглөө": 1, "product.oid": 1, "p": [{"product.price": "30", "s": [{"totalsales": 100}, {"totalsales": 100}]}]}, {"өглөө": 1, "product.oid": 2, "p": [{"product.price": "30", "s": [{"totalsales": 100}, {"totalsales": 100}]}]}, {"өглөө": 1, "product.oid": 1, "p": [{"product.price": "20", "s": [{"totalsales": 50}, {"totalsales": 50}]}]}]}]
+[{"users.userid": 1, "o": [{"өглөө": 1, "product.oid": 1, "p": [{"product.price": "20", "s": [{"totalsales": 50}, {"totalsales": 50}]}]}, {"өглөө": 1, "product.oid": 2, "p": [{"product.price": "20", "s": [{"totalsales": 50}, {"totalsales": 50}]}]}, {"өглөө": 1, "product.oid": 1, "p": [{"product.price": "30", "s": [{"totalsales": 100}, {"totalsales": 100}]}]}, {"өглөө": 1, "product.oid": 2, "p": [{"product.price": "30", "s": [{"totalsales": 100}, {"totalsales": 100}]}]}]}]
 ~~END~~
 
 
@@ -252,7 +252,7 @@ nvarchar
 
 ~~START~~
 nvarchar
-[{"users.userid": 1, "firstname": "e", "lastname": "l", "o": [{"order.productId": 1}, {"order.productId": 1}]}, {"users.userid": 1, "firstname": "j", "lastname": "o", "o": [{"order.productId": 1}, {"order.productId": 1}]}, {"users.userid": 1, "firstname": "e", "lastname": "o", "o": [{"order.productId": 1}, {"order.productId": 1}]}]
+[{"users.userid": 1, "firstname": "e", "lastname": "o", "o": [{"order.productId": 1}]}, {"users.userid": 1, "firstname": "e", "lastname": "l", "o": [{"order.productId": 1}]}, {"users.userid": 1, "firstname": "j", "lastname": "o", "o": [{"order.productId": 1}]}, {"users.userid": 1, "firstname": "e", "lastname": "o", "o": [{"order.productId": 1}]}, {"users.userid": 1, "firstname": "e", "lastname": "l", "o": [{"order.productId": 1}]}, {"users.userid": 1, "firstname": "j", "lastname": "o", "o": [{"order.productId": 1}]}]
 ~~END~~
 
 ~~ROW COUNT: 1~~
@@ -302,7 +302,7 @@ FOR JSON AUTO, INCLUDE_NULL_VALUES;
 GO
 ~~START~~
 nvarchar
-[{"outer.id": 2, "outer.data": "test", "n2": [{"inner.id": 2, "inner.ref_id": null}]}, {"outer.id": 1, "outer.data": null, "n2": [{"inner.id": 1, "inner.ref_id": 1}]}]
+[{"outer.id": 1, "outer.data": null, "n2": [{"inner.id": 1, "inner.ref_id": 1}]}, {"outer.id": 2, "outer.data": "test", "n2": [{"inner.id": 2, "inner.ref_id": null}]}]
 ~~END~~
 
 
@@ -421,7 +421,7 @@ EXECUTE forjson_vu_v_resjunk_window_functions;
 GO
 ~~START~~
 nvarchar
-[{"Id": 1, "firstname": "j", "p": [{"name": "A", "price": "20", "quantity_rank": 3}, {"name": "A", "price": "20", "quantity_rank": 6}, {"name": "B", "price": "30", "quantity_rank": 1}, {"name": "B", "price": "30", "quantity_rank": 6}]}, {"Id": 1, "firstname": "e", "p": [{"name": "A", "price": "20", "quantity_rank": 1}, {"name": "A", "price": "20", "quantity_rank": 2}, {"name": "A", "price": "20", "quantity_rank": 4}, {"name": "A", "price": "20", "quantity_rank": 5}, {"name": "B", "price": "30", "quantity_rank": 2}, {"name": "B", "price": "30", "quantity_rank": 3}, {"name": "B", "price": "30", "quantity_rank": 4}, {"name": "B", "price": "30", "quantity_rank": 5}]}]
+[{"Id": 1, "firstname": "e", "p": [{"name": "A", "price": "20", "quantity_rank": 1}, {"name": "A", "price": "20", "quantity_rank": 2}]}, {"Id": 1, "firstname": "j", "p": [{"name": "A", "price": "20", "quantity_rank": 3}]}, {"Id": 1, "firstname": "e", "p": [{"name": "A", "price": "20", "quantity_rank": 4}, {"name": "A", "price": "20", "quantity_rank": 5}]}, {"Id": 1, "firstname": "j", "p": [{"name": "A", "price": "20", "quantity_rank": 6}, {"name": "B", "price": "30", "quantity_rank": 1}]}, {"Id": 1, "firstname": "e", "p": [{"name": "B", "price": "30", "quantity_rank": 2}, {"name": "B", "price": "30", "quantity_rank": 3}, {"name": "B", "price": "30", "quantity_rank": 4}, {"name": "B", "price": "30", "quantity_rank": 5}]}, {"Id": 1, "firstname": "j", "p": [{"name": "B", "price": "30", "quantity_rank": 6}]}]
 ~~END~~
 
 
@@ -1101,7 +1101,7 @@ FOR JSON AUTO;
 GO
 ~~START~~
 nvarchar
-[{"CompanyName": "Alfreds Inc", "forjsonauto_t_customers": [{"Country": "USA", "p": [{"productname": "Coffee Beans", "forjsonauto_t_customers": [{"Country": "USA", "cat": [{"categoryname": "Coffee", "odc": 2}]}]}], "Country": "USA"}]}]
+[{"CompanyName": "Alfreds Inc", "forjsonauto_t_customers": [{"Country": "USA", "Country": "USA", "p": [{"productname": "Coffee Beans", "forjsonauto_t_customers": [{"Country": "USA", "cat": [{"categoryname": "Coffee", "odc": 2}]}]}]}]}]
 ~~END~~
 
 
@@ -1660,7 +1660,7 @@ FOR JSON AUTO;
 GO
 ~~START~~
 nvarchar
-[{"CustomerID": "ALFKI", "o": [{"OrderID": 10248, "p": [{"cat": [{"s": [{"w": [{}]}]}]}]}, {"OrderID": 10248, "p": [{"cat": [{"s": [{"w": [{}]}]}]}]}]}]
+[{"CustomerID": "ALFKI", "o": [{"OrderID": 10248, "p": [{"cat": [{"s": [{"w": [{}, {}]}]}]}]}]}]
 ~~END~~
 
 
@@ -1794,7 +1794,7 @@ FOR JSON AUTO, INCLUDE_NULL_VALUES;
 GO
 ~~START~~
 nvarchar
-[{"CustomerID": null, "c": [{"CustomerID": "ALFKI", "o": [{"customerID": "ALFKI", "total_order_count": 1}]}], "customerID": null}]
+[{"CustomerID": null, "customerID": null, "c": [{"CustomerID": "ALFKI", "o": [{"customerID": "ALFKI", "total_order_count": 1}]}]}]
 ~~END~~
 
 
