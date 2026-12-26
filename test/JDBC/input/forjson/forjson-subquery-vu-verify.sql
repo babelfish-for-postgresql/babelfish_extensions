@@ -19,11 +19,12 @@ GO
 SELECT * FROM forjson_subquery_vu_v_varbinary_strings
 GO
 
--- Rowversion and timestamp
-SELECT * FROM forjson_subquery_vu_v_rowversion
+-- Rowversion and timestamp: the value changes from run to run, so check the
+-- output length (the 8 bytes always give 12 base64 characters) instead
+SELECT LEN(c1) AS len_c1 FROM forjson_subquery_vu_v_rowversion
 GO
 
-SELECT * FROM forjson_subquery_vu_v_timestamp
+SELECT LEN(c1) AS len_c1 FROM forjson_subquery_vu_v_timestamp
 GO
 
 -- BABEL-3569/BABEL-3690 return 0 rows for empty rowset

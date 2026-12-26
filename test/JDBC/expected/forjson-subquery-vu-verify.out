@@ -37,37 +37,34 @@ SELECT * FROM forjson_subquery_vu_v_binary_strings
 GO
 ~~START~~
 nvarchar
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: binary types are not supported with FOR JSON)~~
+[{"abinary": "QA=="}]
+~~END~~
 
 
 SELECT * FROM forjson_subquery_vu_v_varbinary_strings
 GO
 ~~START~~
 nvarchar
-~~ERROR (Code: 33557097)~~
+[{"avarbinary": "CgsMDQ4="}]
+~~END~~
 
-~~ERROR (Message: binary types are not supported with FOR JSON)~~
 
-
--- Rowversion and timestamp
-SELECT * FROM forjson_subquery_vu_v_rowversion
+-- Rowversion and timestamp: the value changes from run to run, so check the
+-- output length (the 8 bytes always give 12 base64 characters) instead
+SELECT LEN(c1) AS len_c1 FROM forjson_subquery_vu_v_rowversion
 GO
 ~~START~~
-nvarchar
-~~ERROR (Code: 33557097)~~
+int
+50
+~~END~~
 
-~~ERROR (Message: binary types are not supported with FOR JSON)~~
 
-
-SELECT * FROM forjson_subquery_vu_v_timestamp
+SELECT LEN(c1) AS len_c1 FROM forjson_subquery_vu_v_timestamp
 GO
 ~~START~~
-nvarchar
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: binary types are not supported with FOR JSON)~~
+int
+57
+~~END~~
 
 
 -- BABEL-3569/BABEL-3690 return 0 rows for empty rowset
