@@ -1105,10 +1105,6 @@ static
 bool
 ignore_catch_block_for_unmapped_error(PLtsql_execstate *estate)
 {
-	/* A client attention cancel ends the batch; CATCH never sees it */
-	if (latest_error_code == SQL_ERROR_3617 && latest_pg_error_code == ERRCODE_QUERY_CANCELED)
-		return true;
-
 	if (last_error_mapping_failed)
 	{
 		if (!is_part_of_pltsql_trigger(estate) && !is_error_raising_batch(estate) && (latest_pg_error_code == ERRCODE_UNDEFINED_TABLE || latest_pg_error_code == ERRCODE_UNDEFINED_COLUMN))

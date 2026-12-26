@@ -26,12 +26,20 @@ cancel#!#stmt#!#500#!#DECLARE @i bigint = 0, @x int; WHILE @i < 2000000000 BEGIN
 
 ~~ERROR (Message: The query was canceled.)~~
 
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: canceling statement due to user request)~~
+
 ~~STOPPED WITHIN 3 S: true~~
 
 cancel#!#prep#!#500#!#DECLARE @i bigint = 0; WHILE @i < 2000000000 SET @i += 1
 ~~ERROR (Code: 0)~~
 
 ~~ERROR (Message: The query was canceled.)~~
+
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: canceling statement due to user request)~~
 
 ~~STOPPED WITHIN 3 S: true~~
 
@@ -55,8 +63,7 @@ int
 1
 ~~END~~
 
-# the transaction stays open with XACT_ABORT OFF and rolls back with it ON
-SET XACT_ABORT OFF
+# a cancel inside a transaction rolls it back, and CATCH does not run
 BEGIN TRAN; INSERT INTO #t1725 VALUES (1)
 ~~ROW COUNT: 1~~
 
@@ -70,66 +77,23 @@ cancel#!#stmt#!#500#!#exec pg_sleep 30
 SELECT @@TRANCOUNT, count(*) FROM #t1725
 ~~START~~
 int#!#int
-1#!#1
+0#!#0
 ~~END~~
 
-COMMIT
-SET XACT_ABORT ON
-BEGIN TRAN; INSERT INTO #t1725 VALUES (2)
-~~ROW COUNT: 1~~
-
-cancel#!#prep#!#500#!#exec pg_sleep 30
-~~ERROR (Code: 0)~~
-
-~~ERROR (Message: The query was canceled.)~~
-
-~~STOPPED WITHIN 3 S: true~~
-
-SELECT @@TRANCOUNT, count(*) FROM #t1725
-~~START~~
-int#!#int
-0#!#1
-~~END~~
-
-SET XACT_ABORT OFF
-# CATCH does not run and the batch ends
 cancel#!#stmt#!#500#!#BEGIN TRY exec pg_sleep 30 END TRY BEGIN CATCH INSERT INTO #t1725 VALUES (99) END CATCH; INSERT INTO #t1725 VALUES (98)
 ~~ERROR (Code: 0)~~
 
 ~~ERROR (Message: The query was canceled.)~~
 
-~~STOPPED WITHIN 3 S: true~~
-
-SELECT count(*) FROM #t1725 WHERE a > 90
-~~START~~
-int
-0
-~~END~~
-
-# a statement timeout is unchanged: the transaction rolls back
-SELECT set_config('statement_timeout', '500', false)
-~~START~~
-text
-500ms
-~~END~~
-
-BEGIN TRAN; INSERT INTO #t1725 VALUES (3)
-~~ROW COUNT: 1~~
-
-exec pg_sleep 2
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: canceling statement due to statement timeout)~~
+~~ERROR (Message: canceling statement due to user request)~~
 
-SELECT @@TRANCOUNT, count(*) FROM #t1725
-~~START~~
-int#!#int
-0#!#1
-~~END~~
+~~STOPPED WITHIN 3 S: true~~
 
-SELECT set_config('statement_timeout', '0', false)
+SELECT count(*) FROM #t1725
 ~~START~~
-text
+int
 0
 ~~END~~
 

@@ -36,6 +36,8 @@
 #include "src/include/tds_debug.h"
 #include "src/include/tds_int.h"
 #include "src/include/faultinjection.h"
+#include "src/include/guc.h"
+#include "src/include/tds_request.h"
 
 #ifdef USE_SSL
 /* in tds-secure-openssl.c; tds_secure.h clashes with this file's names */
@@ -59,7 +61,7 @@ MemoryContext TdsMemoryContext = NULL;
  * or the next packet is not an attention, the handler ignores SIGIO for the
  * rest of the request instead of clearing O_ASYNC at each read.
  */
-bool		TdsAttentionActive = false; /* watching the current request */
+static bool TdsAttentionActive = false; /* watching the current request */
 static bool TdsAttentionCancel = false; /* we raised the current query cancel */
 static bool TdsAttnArmed = false;	/* O_ASYNC and hook set */
 static volatile sig_atomic_t TdsAttnWatching = false;	/* SIGIO means a check */
@@ -1190,17 +1192,16 @@ TdsAttnInterruptHook(void)
  * TdsAttentionArm - watch for an attention while the next request runs
  *
  * Called with the whole request read, so the stream is at a packet boundary.
+ * Bulk load reads more client data while it runs, so it is not watched.
  */
 void
-TdsAttentionArm(void)
+TdsAttentionArm(int reqType)
 {
 	int			flags;
 	struct pollfd pfd;
 
-	/* Never save our own hook as the previous one. */
-	TdsAttentionDisarm();
-
-	if (MyProcPort == NULL || TdsLeftInPacket != 0)
+	if (!tds_enable_attention_cancel || reqType == TDS_REQUEST_BULK_LOAD ||
+		reqType == TDS_REQUEST_ATTN || MyProcPort == NULL || TdsLeftInPacket != 0)
 		return;
 	TdsAttentionActive = true;
 
@@ -1255,34 +1256,19 @@ TdsAttentionArm(void)
 		TdsAttnCheck();
 }
 
-/* TdsAttentionDisarm - stop watching the socket; safe when not armed */
+/*
+ * Let a pending attention stop loops of statements that never check for
+ * interrupts, such as a WHILE of SET only.  Called at each statement start.
+ */
 void
-TdsAttentionDisarm(void)
+TdsAttentionCheckInterrupts(void)
 {
-	int			flags;
-
-	TdsAttnWatching = false;
-	TdsAttnCheckPending = false;
-	if (!TdsAttnArmed)
-		return;
-	TdsAttnArmed = false;
-	bbf_process_interrupts_hook = TdsAttnPrevHook;
-	if ((flags = fcntl(MyProcPort->sock, F_GETFL)) >= 0)
-		(void) fcntl(MyProcPort->sock, F_SETFL, flags & ~O_ASYNC);
-}
-
-/* Is this error the query cancel that a client attention raised? */
-bool
-TdsIsAttentionCancel(ErrorData *edata)
-{
-	return TdsAttentionCancel &&
-		edata->sqlerrcode == ERRCODE_QUERY_CANCELED &&
-		edata->message_id != NULL &&
-		strcmp(edata->message_id, "canceling statement due to user request") == 0;
+	if (TdsAttentionActive)
+		CHECK_FOR_INTERRUPTS();
 }
 
 /*
- * TdsAttentionEnd - after the request
+ * TdsAttentionEnd - stop watching after the request; safe when not watching
  *
  * A cancel we raised that did not fire before the request ended is dropped;
  * the next fetch reads the attention and answers it.
@@ -1290,11 +1276,23 @@ TdsIsAttentionCancel(ErrorData *edata)
 void
 TdsAttentionEnd(void)
 {
-	TdsAttentionDisarm();
+	int			flags;
+
+	if (!TdsAttentionActive)
+		return;
+	TdsAttentionActive = false;
+	TdsAttnWatching = false;
+	TdsAttnCheckPending = false;
+	if (TdsAttnArmed)
+	{
+		TdsAttnArmed = false;
+		bbf_process_interrupts_hook = TdsAttnPrevHook;
+		if ((flags = fcntl(MyProcPort->sock, F_GETFL)) >= 0)
+			(void) fcntl(MyProcPort->sock, F_SETFL, flags & ~O_ASYNC);
+	}
 	if (TdsAttentionCancel)
 	{
 		QueryCancelPending = false;
 		TdsAttentionCancel = false;
 	}
-	TdsAttentionActive = false;
 }
