@@ -3188,8 +3188,13 @@ static bool forAutoWalker(Node *node, ForAutoContext *ctx)
 		/* First walk inner queries recursively */
 		query_tree_walker(q, forAutoWalker, (void *) ctx, 0);
 
-		/* Then check if this layer has FOR JSON AUTO or FOR XML AUTO */
-		return handleForAuto(q, ctx);
+		/*
+		 * Then check if this layer has FOR JSON AUTO or FOR XML AUTO. Return
+		 * false either way, as returning true would stop the walk before the
+		 * sibling subqueries of this query are processed.
+		 */
+		handleForAuto(q, ctx);
+		return false;
 	}
 	return expression_tree_walker(node, forAutoWalker, (void *) ctx);
 }
