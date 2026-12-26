@@ -720,6 +720,39 @@ Tds_be_tls_close(Port *port)
 	}
 }
 
+/*
+ * Tds_be_tls_peek - look at decrypted client data without consuming it
+ *
+ * Never blocks: the socket is non-blocking and we do not wait.  Returns the
+ * number of bytes copied, 0 if no complete TLS record is available yet, or -1
+ * if the peer closed the connection or the TLS stream failed.  Raw bytes that
+ * OpenSSL reads here stay in its buffer for the next SSL_read().
+ */
+int
+Tds_be_tls_peek(Port *port, void *ptr, size_t len)
+{
+	int			n;
+	int			err;
+
+	errno = 0;
+	ERR_clear_error();
+	n = SSL_peek(port->ssl, ptr, len);
+	if (n > 0)
+		return n;
+	err = SSL_get_error(port->ssl, n);
+	ERR_clear_error();
+	if (err == SSL_ERROR_WANT_READ || err == SSL_ERROR_WANT_WRITE)
+		return 0;
+	return -1;
+}
+
+/* Tds_be_tls_pending - decrypted bytes buffered inside OpenSSL */
+int
+Tds_be_tls_pending(Port *port)
+{
+	return SSL_pending(port->ssl);
+}
+
 ssize_t
 Tds_be_tls_read(Port *port, void *ptr, size_t len, int *waitfor)
 {

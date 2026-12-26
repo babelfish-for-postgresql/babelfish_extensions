@@ -294,6 +294,9 @@ extern int	TdsPutUInt16LE(uint16_t value);
 extern int	TdsPutUInt64LE(uint64_t value);
 extern int	TdsPutDate(uint32_t value);
 extern bool TdsGetRecvPacketEomStatus(void);
+extern void TdsAttentionArm(int reqType);
+extern void TdsAttentionEnd(void);
+extern void TdsAttentionCheckInterrupts(void);
 
 /* Functions in backend/tds/tdslogin.c */
 extern void TdsSetBufferSize(uint32_t newSize);

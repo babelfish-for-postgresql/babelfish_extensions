@@ -1,0 +1,121 @@
+# Statement.cancel() and setQueryTimeout() stop a running query when
+# babelfishpg_tds.enable_tds_attention_cancel is on
+SELECT set_config('babelfishpg_tds.enable_tds_attention_cancel', 'on', false)
+~~START~~
+text
+on
+~~END~~
+
+CREATE TABLE #t1725 (a int)
+cancel#!#stmt#!#500#!#exec pg_sleep 30
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: The query was canceled.)~~
+
+~~STOPPED WITHIN 3 S: true~~
+
+cancel#!#prep#!#500#!#exec pg_sleep 30
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: The query was canceled.)~~
+
+~~STOPPED WITHIN 3 S: true~~
+
+cancel#!#stmt#!#500#!#DECLARE @i bigint = 0, @x int; WHILE @i < 2000000000 BEGIN SELECT @x = count(*) FROM (VALUES (1)) v(a); SET @i += 1 END
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: The query was canceled.)~~
+
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: canceling statement due to user request)~~
+
+~~STOPPED WITHIN 3 S: true~~
+
+cancel#!#prep#!#500#!#DECLARE @i bigint = 0; WHILE @i < 2000000000 SET @i += 1
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: The query was canceled.)~~
+
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: canceling statement due to user request)~~
+
+~~STOPPED WITHIN 3 S: true~~
+
+querytimeout#!#stmt#!#1#!#exec pg_sleep 30
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: The query has timed out.)~~
+
+~~STOPPED WITHIN 3 S: true~~
+
+querytimeout#!#prep#!#1#!#exec pg_sleep 30
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: The query has timed out.)~~
+
+~~STOPPED WITHIN 3 S: true~~
+
+SELECT 1
+~~START~~
+int
+1
+~~END~~
+
+# a cancel inside a transaction rolls it back, and CATCH does not run
+BEGIN TRAN; INSERT INTO #t1725 VALUES (1)
+~~ROW COUNT: 1~~
+
+cancel#!#stmt#!#500#!#exec pg_sleep 30
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: The query was canceled.)~~
+
+~~STOPPED WITHIN 3 S: true~~
+
+SELECT @@TRANCOUNT, count(*) FROM #t1725
+~~START~~
+int#!#int
+0#!#0
+~~END~~
+
+cancel#!#stmt#!#500#!#BEGIN TRY exec pg_sleep 30 END TRY BEGIN CATCH INSERT INTO #t1725 VALUES (99) END CATCH; INSERT INTO #t1725 VALUES (98)
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: The query was canceled.)~~
+
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: canceling statement due to user request)~~
+
+~~STOPPED WITHIN 3 S: true~~
+
+SELECT count(*) FROM #t1725
+~~START~~
+int
+0
+~~END~~
+
+# when off, the query runs to the end
+SELECT set_config('babelfishpg_tds.enable_tds_attention_cancel', 'off', false)
+~~START~~
+text
+off
+~~END~~
+
+cancel#!#stmt#!#500#!#exec pg_sleep 5
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: The query was canceled.)~~
+
+~~STOPPED WITHIN 3 S: false~~
+
+querytimeout#!#prep#!#1#!#exec pg_sleep 5
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: The query has timed out.)~~
+
+~~STOPPED WITHIN 3 S: false~~
+
+DROP TABLE #t1725

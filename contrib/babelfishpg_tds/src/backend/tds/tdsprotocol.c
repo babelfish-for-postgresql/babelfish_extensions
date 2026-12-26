@@ -703,7 +703,9 @@ TdsSocketBackend(void)
 						TdsErrorContext->phase = "TDS_REQUEST_PHASE_PROCESS";
 						TdsRequestCtrl->isEmptyResponse = true;
 
+						TdsAttentionArm(TdsRequestCtrl->request->reqType);
 						ProcessTDSRequest(TdsRequestCtrl->request);
+						TdsAttentionEnd();
 
 						/* we should be still in MessageContext */
 						Assert(CurrentMemoryContext == MessageContext);
@@ -792,6 +794,8 @@ TdsSocketBackend(void)
 		}
 		PG_CATCH();
 		{
+			TdsAttentionEnd();
+
 			if (TdsRequestCtrl->phase == TDS_REQUEST_PHASE_INIT)
 			{
 				/* Before terminating the connection, send the response to the client. */

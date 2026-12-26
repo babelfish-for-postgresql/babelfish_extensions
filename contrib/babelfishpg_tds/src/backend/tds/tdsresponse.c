@@ -2684,6 +2684,10 @@ TDSStatementBeginCallback(PLtsql_execstate *estate, PLtsql_stmt *stmt)
 	TDS_DEBUG(TDS_DEBUG3, "begin %d", tds_estate->current_stack);
 	tds_estate->current_stack++;
 
+	/* After the increment: a cancel here goes through the exception callback */
+	if (stmt != NULL)
+		TdsAttentionCheckInterrupts();
+
 	/* shouldn't have any un-handled error while begining the next statement */
 	Assert(tds_estate->error_stack_offset == 0);
 
