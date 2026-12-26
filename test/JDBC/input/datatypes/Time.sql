@@ -648,7 +648,7 @@ EXEC sp_executesql N'SELECT @d', N'@d TIME', @d = '19:00:00';
 GO
 
 -- 1. Create User-Defined Data Types based on TIME
-CREATE TYPE BusinessTime FROM TIME(7);
+CREATE TYPE h07cc69_BusinessTime FROM TIME(7);
 CREATE TYPE ShiftTime FROM TIME(0);
 CREATE TYPE PreciseTime FROM TIME(7);
 GO
@@ -657,7 +657,7 @@ GO
 CREATE TABLE UDDTTimeTest (
     ID INT PRIMARY KEY,
     RegularTime TIME,
-    BusinessTimeCol BusinessTime,
+    BusinessTimeCol h07cc69_BusinessTime,
     ShiftTimeCol ShiftTime,
     PreciseTimeCol PreciseTime
 );
@@ -728,7 +728,7 @@ GO
 
 -- 9. Create a stored procedure that uses the UDDTs
 CREATE PROCEDURE TestUDDTTimeProc
-    @BusinessTime BusinessTime,
+    @BusinessTime h07cc69_BusinessTime,
     @ShiftTime ShiftTime
 AS
 BEGIN
@@ -745,13 +745,13 @@ GO
 
 -- 10. Test implicit conversions
 DECLARE @RegularTime TIME = '10:30:00';
-DECLARE @BusinessTime BusinessTime = @RegularTime;
+DECLARE @BusinessTime h07cc69_BusinessTime = @RegularTime;
 DECLARE @ShiftTime ShiftTime = '09:00:00';
 DECLARE @PreciseTime PreciseTime = '10:30:00.123456';
 
 SELECT 
     @RegularTime AS RegularTime,
-    @BusinessTime AS BusinessTime,
+    @BusinessTime AS h07cc69_BusinessTime,
     @ShiftTime AS ShiftTime,
     @PreciseTime AS PreciseTime;
 GO
@@ -4340,7 +4340,7 @@ DROP TABLE TimeConversionTest;
 DROP PROCEDURE InsertTimeConversionTest;
 DROP TABLE UDDTTimeTest;
 DROP PROCEDURE TestUDDTTimeProc;
-DROP TYPE BusinessTime;
+DROP TYPE h07cc69_BusinessTime;
 DROP TYPE ShiftTime;
 DROP TYPE PreciseTime;
 DROP FUNCTION dbo.TestTimeFunction;

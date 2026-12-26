@@ -1,4 +1,4 @@
-SELECT * FROM TestDatetime_vu_prepare_dt;
+SELECT * FROM h358e2b_TestDatetime_vu_prepare_dt;
 
 select convert(datetime, '2022-11-10 09:15:30.000');
 select convert(datetime, '2022-11-10 09:15:30.001');

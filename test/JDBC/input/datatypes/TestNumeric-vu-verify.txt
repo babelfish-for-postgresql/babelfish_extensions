@@ -1,21 +1,21 @@
-SELECT * FROM numeric_table1;
+SELECT * FROM heedbbb_numeric_table1;
 
-SELECT * FROM numeric_table2;
+SELECT * FROM heedbbb_numeric_table2;
 
 # JIRA 507, WORKING FOR BABEL
-SELECT * FROM numeric_table3;
+SELECT * FROM heedbbb_numeric_table3;
 
-SELECT * FROM numeric_table4;
+SELECT * FROM heedbbb_numeric_table4;
 
-SELECT * FROM numeric_table5;
+SELECT * FROM heedbbb_numeric_table5;
 
-SELECT * FROM numeric_table6;
+SELECT * FROM heedbbb_numeric_table6;
 
-SELECT * FROM numeric_table7;
+SELECT * FROM heedbbb_numeric_table7;
 
-SELECT * FROM numeric_table8;
+SELECT * FROM heedbbb_numeric_table8;
 
-SELECT * FROM numeric_table9;
+SELECT * FROM heedbbb_numeric_table9;
 
 # BABEL-1459
 declare @numvar numeric(5,4); set @numvar=-0.010; SELECT @numvar as N'@var';

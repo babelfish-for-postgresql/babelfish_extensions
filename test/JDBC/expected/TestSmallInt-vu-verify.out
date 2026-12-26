@@ -1,4 +1,4 @@
-SELECT * FROM SMALLINT_dt;
+SELECT * FROM hf78f3d_SMALLINT_dt;
 ~~START~~
 smallint
 0

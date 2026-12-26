@@ -1,50 +1,50 @@
-drop table babel_726_t2
+drop table he513e4_babel_726_t2
 go
 
-drop procedure babel_726_vu_prepare_p1
+drop procedure he513e4_babel_726_vu_prepare_p1
 go
 
-drop function babel_726_vu_prepare_f1
+drop function he513e4_babel_726_vu_prepare_f1
 go
 
-drop view babel_726_vu_prepare_v1
+drop view he513e4_babel_726_vu_prepare_v1
 go
 
-drop view babel_726_vu_prepare_v2
+drop view he513e4_babel_726_vu_prepare_v2
 go
 
-drop procedure babel_726_vu_prepare_p2
+drop procedure he513e4_babel_726_vu_prepare_p2
 go
 
-drop view babel_726_vu_prepare_v3
+drop view he513e4_babel_726_vu_prepare_v3
 go
 
-drop procedure babel_726_vu_prepare_p3
+drop procedure he513e4_babel_726_vu_prepare_p3
 go
 
-drop view babel_726_vu_prepare_v4
+drop view he513e4_babel_726_vu_prepare_v4
 go
 
-drop procedure babel_726_vu_prepare_p4
+drop procedure he513e4_babel_726_vu_prepare_p4
 go
 
-drop view babel_726_vu_prepare_v5
+drop view he513e4_babel_726_vu_prepare_v5
 go
 
-drop procedure babel_726_vu_prepare_p5
+drop procedure he513e4_babel_726_vu_prepare_p5
 go
 
-drop view babel_726_vu_prepare_v6
+drop view he513e4_babel_726_vu_prepare_v6
 go
 
-drop procedure babel_726_vu_prepare_p6
+drop procedure he513e4_babel_726_vu_prepare_p6
 go
 
-drop view babel_726_vu_prepare_v7
+drop view he513e4_babel_726_vu_prepare_v7
 go
 
-drop procedure babel_726_vu_prepare_p7
+drop procedure he513e4_babel_726_vu_prepare_p7
 go
 
-drop table babel_726_t1
+drop table he513e4_babel_726_t1
 go

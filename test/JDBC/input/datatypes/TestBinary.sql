@@ -1,49 +1,49 @@
 -- varbinary(max)
-CREATE TABLE BINARY_dt(a VARBINARY(max));
+CREATE TABLE h176c74_BINARY_dt(a VARBINARY(max));
 GO
 
-INSERT INTO BINARY_dt(a) values (NULL);
+INSERT INTO h176c74_BINARY_dt(a) values (NULL);
 GO
-INSERT INTO BINARY_dt(a) values (123456);
+INSERT INTO h176c74_BINARY_dt(a) values (123456);
 GO
-INSERT INTO BINARY_dt(a) values (0x);
+INSERT INTO h176c74_BINARY_dt(a) values (0x);
 GO
-INSERT INTO BINARY_dt(a) values (' Abc   ');
+INSERT INTO h176c74_BINARY_dt(a) values (' Abc   ');
 GO
-INSERT INTO BINARY_dt(a) values (cast(replicate(0x41, 8010) as varbinary(max)));
-GO
-
-SELECT * FROM BINARY_dt order by a;
+INSERT INTO h176c74_BINARY_dt(a) values (cast(replicate(0x41, 8010) as varbinary(max)));
 GO
 
-UPDATE BINARY_dt set a = 0x where a = NULL;
+SELECT * FROM h176c74_BINARY_dt order by a;
 GO
 
-SELECT * FROM BINARY_dt order by a;
+UPDATE h176c74_BINARY_dt set a = 0x where a = NULL;
 GO
 
-UPDATE BINARY_dt set a = 0x where a IS NOT NULL;
+SELECT * FROM h176c74_BINARY_dt order by a;
 GO
 
-SELECT * FROM BINARY_dt order by a;
+UPDATE h176c74_BINARY_dt set a = 0x where a IS NOT NULL;
 GO
 
-DROP TABLE BINARY_dt;
+SELECT * FROM h176c74_BINARY_dt order by a;
+GO
+
+DROP TABLE h176c74_BINARY_dt;
 GO
 
 -- simple varbinary(max) testing along with other columns
-create table BINARY_dt (a VARBINARY(max), b int, c int, d int, e int ,f int, g int, h int, i int);
+create table h176c74_BINARY_dt (a VARBINARY(max), b int, c int, d int, e int ,f int, g int, h int, i int);
 GO
 
-insert into BINARY_dt (a,b,c,d,e,f,g,h,i) values (NULL,1,2,3,4,5,6,7,8);
+insert into h176c74_BINARY_dt (a,b,c,d,e,f,g,h,i) values (NULL,1,2,3,4,5,6,7,8);
 GO
 
-DELETE FROM BINARY_dt WHERE a = NULL;
+DELETE FROM h176c74_BINARY_dt WHERE a = NULL;
 
-select * from BINARY_dt;
+select * from h176c74_BINARY_dt;
 GO
 
-drop table BINARY_dt;
+drop table h176c74_BINARY_dt;
 GO
 
 -- FK-PK testing
@@ -261,7 +261,7 @@ DROP FUNCTION GenerateRandomVarbinary
 GO
 
 -- function that returns binary(400)
-CREATE FUNCTION dbo.GenerateRandomBinary
+CREATE FUNCTION dbo.h176c74_GenerateRandomBinary
 (
     @length INT
 )
@@ -272,16 +272,16 @@ BEGIN
 END;
 GO
 
-select dbo.GenerateRandomBinary(10), DATALENGTH(GenerateRandomBinary(10));
+select dbo.h176c74_GenerateRandomBinary(10), DATALENGTH(h176c74_GenerateRandomBinary(10));
 GO
 
-select dbo.GenerateRandomBinary(8004), DATALENGTH(GenerateRandomBinary(8004));
+select dbo.h176c74_GenerateRandomBinary(8004), DATALENGTH(h176c74_GenerateRandomBinary(8004));
 GO
 
-select probin from pg_proc where proname = lower('GenerateRandomBinary')
+select probin from pg_proc where proname = lower('h176c74_GenerateRandomBinary')
 GO
 
-DROP FUNCTION dbo.GenerateRandomBinary
+DROP FUNCTION dbo.h176c74_GenerateRandomBinary
 GO
 
 -- function that takes varbinary(max) input
@@ -366,66 +366,66 @@ DROP FUNCTION dbo.GetBinaryLength
 GO
 
 -- [var]binary as default, check constraints 
-CREATE TABLE BINARY_dt(a VARBINARY(10) default 0x61, b VARBINARY(10), c int, check (b > 0x61));
+CREATE TABLE h176c74_BINARY_dt(a VARBINARY(10) default 0x61, b VARBINARY(10), c int, check (b > 0x61));
 GO
 
-insert into BINARY_dt (b,c) values (0x62, 1);
+insert into h176c74_BINARY_dt (b,c) values (0x62, 1);
 GO
-insert into BINARY_dt (b,c) values (0x60, 2);
-GO
-
-select * from BINARY_dt;
+insert into h176c74_BINARY_dt (b,c) values (0x60, 2);
 GO
 
-DROP TABLE BINARY_dt
+select * from h176c74_BINARY_dt;
 GO
 
-CREATE TABLE BINARY_dt(a BINARY(10) default 0x61, b BINARY(10), c int, check (b > 0x61));
+DROP TABLE h176c74_BINARY_dt
 GO
 
-insert into BINARY_dt (b,c) values (0x62, 1);
-GO
-insert into BINARY_dt (b,c) values (0x60, 2);
+CREATE TABLE h176c74_BINARY_dt(a BINARY(10) default 0x61, b BINARY(10), c int, check (b > 0x61));
 GO
 
-select * from BINARY_dt;
+insert into h176c74_BINARY_dt (b,c) values (0x62, 1);
+GO
+insert into h176c74_BINARY_dt (b,c) values (0x60, 2);
 GO
 
-DROP TABLE BINARY_dt
+select * from h176c74_BINARY_dt;
+GO
+
+DROP TABLE h176c74_BINARY_dt
 GO
 
 -- typmod should be in range [1, 8000]
-CREATE TABLE BINARY_dt(a varbinary, b binary);
+CREATE TABLE h176c74_BINARY_dt(a varbinary, b binary);
 GO
 
-select atttypmod from pg_attribute where attrelid = (select oid from pg_class where relname = 'binary_dt') and attname in ('a', 'b')
+select atttypmod from pg_attribute where attrelid = (select oid from pg_class where relname = 'h176c74_binary_dt') and attname in ('a', 'b')
 GO
 
-DROP TABLE BINARY_dt
+DROP TABLE h176c74_BINARY_dt
 GO
 
-CREATE TABLE BINARY_dt(a varbinary(-1), b binary);
+CREATE TABLE h176c74_BINARY_dt(a varbinary(-1), b binary);
 GO
 
-CREATE TABLE BINARY_dt(a varbinary, b binary(-1));
+CREATE TABLE h176c74_BINARY_dt(a varbinary, b binary(-1));
 GO
 
-CREATE TABLE BINARY_dt(a varbinary(0), b binary);
+CREATE TABLE h176c74_BINARY_dt(a varbinary(0), b binary);
 GO
 
-CREATE TABLE BINARY_dt(a varbinary, b binary(0));
+CREATE TABLE h176c74_BINARY_dt(a varbinary, b binary(0));
 GO
 
-CREATE TABLE BINARY_dt(a varbinary(8800), b binary);
+CREATE TABLE h176c74_BINARY_dt(a varbinary(8800), b binary);
 GO
 
-CREATE TABLE BINARY_dt(a varbinary, b binary(8800));
+CREATE TABLE h176c74_BINARY_dt(a varbinary, b binary(8800));
 GO
 
-CREATE TABLE BINARY_dt(a varbinary(8000), b binary(8000));
+CREATE TABLE h176c74_BINARY_dt(a varbinary(8000), b binary(8000));
 GO
 
-DROP TABLE BINARY_dt
+DROP TABLE h176c74_BINARY_dt
 GO
 
 -- check the typmod with cast
@@ -446,10 +446,10 @@ select * from @BINARY_dt
 GO
 
 -- select into testing
-create table BINARY_dt (a varbinary, b varbinary(20), c varbinary(max), d binary, e binary(20))
+create table h176c74_BINARY_dt (a varbinary, b varbinary(20), c varbinary(max), d binary, e binary(20))
 GO
 
-INSERT INTO BINARY_dt (a, b, c, d, e)
+INSERT INTO h176c74_BINARY_dt (a, b, c, d, e)
 VALUES
 (NULL, NULL, NULL, NULL, NULL),
 (0x, 0x, 0x, 0x, 0x),
@@ -467,55 +467,55 @@ VALUES
 (0xA1, 0xA1B2C3D4E5, 0xA1B2C3D4E5F6F7F8, 0xA1, 0xA1B2C3D4E5)
 GO
 
-select * into BINARY_dt_derived from BINARY_dt;
+select * into BINARY_dt_derived from h176c74_BINARY_dt;
 GO
 
 select attname, atttypmod from pg_attribute where attrelid = (select oid from pg_class where relname = 'binary_dt_derived') and attnum > 0
 GO
 
-select attname, atttypmod from pg_attribute where attrelid = (select oid from pg_class where relname = 'binary_dt') and attnum > 0
+select attname, atttypmod from pg_attribute where attrelid = (select oid from pg_class where relname = 'h176c74_binary_dt') and attnum > 0
 GO
 
-create index idx_binary_dt_a on BINARY_dt(a);
+create index idx_binary_dt_a on h176c74_BINARY_dt(a);
 GO
 
-create index idx_binary_dt_bc on BINARY_dt(b, c);
+create index idx_binary_dt_bc on h176c74_BINARY_dt(b, c);
 GO
 
-create index idx_binary_dt_d on BINARY_dt(d) include (e);
+create index idx_binary_dt_d on h176c74_BINARY_dt(d) include (e);
 GO
 
 DROP TABLE BINARY_dt_derived
 GO
 
-DROP TABLE BINARY_dt
+DROP TABLE h176c74_BINARY_dt
 GO
 
 -- UDF based on varbinary(max)
 CREATE TYPE udfvarbinarymax FROM varbinary(max);
 GO
 
-CREATE TABLE BINARY_dt(a udfvarbinarymax);
+CREATE TABLE h176c74_BINARY_dt(a udfvarbinarymax);
 GO
 
-INSERT INTO BINARY_dt(a) values (NULL);
+INSERT INTO h176c74_BINARY_dt(a) values (NULL);
 GO
-INSERT INTO BINARY_dt(a) values (123456);
+INSERT INTO h176c74_BINARY_dt(a) values (123456);
 GO
-INSERT INTO BINARY_dt(a) values (0x);
+INSERT INTO h176c74_BINARY_dt(a) values (0x);
 GO
-INSERT INTO BINARY_dt(a) values (' Abc   ');
+INSERT INTO h176c74_BINARY_dt(a) values (' Abc   ');
 GO
-INSERT INTO BINARY_dt(a) values (cast(replicate(0x41, 8010) as varbinary(max)));
+INSERT INTO h176c74_BINARY_dt(a) values (cast(replicate(0x41, 8010) as varbinary(max)));
 GO
 
-SELECT * FROM BINARY_dt order by a;
+SELECT * FROM h176c74_BINARY_dt order by a;
 GO
 
 select typtypmod, (select typname from pg_type where oid = t.typbasetype) from pg_type t where typname = 'udfvarbinarymax';
 GO
 
-DROP TABLE BINARY_dt
+DROP TABLE h176c74_BINARY_dt
 GO
 
 DROP TYPE udfvarbinarymax
@@ -525,27 +525,27 @@ GO
 CREATE TYPE udfvarbinary10 FROM varbinary(10);
 GO
 
-CREATE TABLE BINARY_dt(a udfvarbinary10);
+CREATE TABLE h176c74_BINARY_dt(a udfvarbinary10);
 GO
 
-INSERT INTO BINARY_dt(a) values (NULL);
+INSERT INTO h176c74_BINARY_dt(a) values (NULL);
 GO
-INSERT INTO BINARY_dt(a) values (123456);
+INSERT INTO h176c74_BINARY_dt(a) values (123456);
 GO
-INSERT INTO BINARY_dt(a) values (0x);
+INSERT INTO h176c74_BINARY_dt(a) values (0x);
 GO
-INSERT INTO BINARY_dt(a) values (' Abc   ');
+INSERT INTO h176c74_BINARY_dt(a) values (' Abc   ');
 GO
-INSERT INTO BINARY_dt(a) values (cast(replicate(0x41, 8010) as varbinary(max)));
+INSERT INTO h176c74_BINARY_dt(a) values (cast(replicate(0x41, 8010) as varbinary(max)));
 GO
 
-SELECT * FROM BINARY_dt order by a;
+SELECT * FROM h176c74_BINARY_dt order by a;
 GO
 
 select typtypmod, (select typname from pg_type where oid = t.typbasetype) from pg_type t where typname = 'udfvarbinary10';
 GO
 
-DROP TABLE BINARY_dt
+DROP TABLE h176c74_BINARY_dt
 GO
 
 DROP TYPE udfvarbinary10
@@ -555,27 +555,27 @@ GO
 CREATE TYPE udfbinary10 FROM binary(10);
 GO
 
-CREATE TABLE BINARY_dt(a udfbinary10);
+CREATE TABLE h176c74_BINARY_dt(a udfbinary10);
 GO
 
-INSERT INTO BINARY_dt(a) values (NULL);
+INSERT INTO h176c74_BINARY_dt(a) values (NULL);
 GO
-INSERT INTO BINARY_dt(a) values (123456);
+INSERT INTO h176c74_BINARY_dt(a) values (123456);
 GO
-INSERT INTO BINARY_dt(a) values (0x);
+INSERT INTO h176c74_BINARY_dt(a) values (0x);
 GO
-INSERT INTO BINARY_dt(a) values (' Abc   ');
+INSERT INTO h176c74_BINARY_dt(a) values (' Abc   ');
 GO
-INSERT INTO BINARY_dt(a) values (cast(replicate(0x41, 8010) as varbinary(max)));
+INSERT INTO h176c74_BINARY_dt(a) values (cast(replicate(0x41, 8010) as varbinary(max)));
 GO
 
-SELECT * FROM BINARY_dt order by a;
+SELECT * FROM h176c74_BINARY_dt order by a;
 GO
 
 select typtypmod, (select typname from pg_type where oid = t.typbasetype) from pg_type t where typname = 'udfbinary10';
 GO
 
-DROP TABLE BINARY_dt
+DROP TABLE h176c74_BINARY_dt
 GO
 
 DROP TYPE udfbinary10
@@ -2165,7 +2165,7 @@ DROp TABLE BinaryFunctionTests
 GO
 
 -- Test Case 1: Simple UNION with different VARBINARY sizes
-select t.* into temp_tbl from
+select t.* into h176c74_temp_tbl from
 (
 SELECT 'UNION Test 1' AS Test,
     CAST(0x1234 AS VARBINARY(4)) AS Value,
@@ -2177,17 +2177,17 @@ SELECT 'UNION Test 1',
 ) t order by value;
 GO
 
-select * from temp_tbl
+select * from h176c74_temp_tbl
 GO
 
-select name, (select name from sys.types where system_type_id = c.system_type_id), max_length from sys.columns c where object_id = object_id('temp_tbl');
+select name, (select name from sys.types where system_type_id = c.system_type_id), max_length from sys.columns c where object_id = object_id('h176c74_temp_tbl');
 GO
 
-drop table temp_tbl
+drop table h176c74_temp_tbl
 GO
 
 -- Test Case 2: UNION with NULL and non-NULL values
-select t.* into temp_tbl from
+select t.* into h176c74_temp_tbl from
 (
 SELECT 'UNION Test 2' AS Test,
     CAST(NULL AS VARBINARY(4)) AS Value,
@@ -2199,14 +2199,14 @@ SELECT 'UNION Test 2',
 ) t order by value;
 GO
 
-select name, (select name from sys.types where system_type_id = c.system_type_id), max_length from sys.columns c where object_id = object_id('temp_tbl');
+select name, (select name from sys.types where system_type_id = c.system_type_id), max_length from sys.columns c where object_id = object_id('h176c74_temp_tbl');
 GO
 
-drop table temp_tbl
+drop table h176c74_temp_tbl
 GO
 
 -- Test Case 3: UNION with empty and non-empty values
-select t.* into temp_tbl from
+select t.* into h176c74_temp_tbl from
 (
 SELECT 'UNION Test 3' AS Test,
     CAST(0x AS VARBINARY(8)) AS Value,
@@ -2218,14 +2218,14 @@ SELECT 'UNION Test 3',
 ) t order by value;
 GO
 
-select name, (select name from sys.types where system_type_id = c.system_type_id), max_length from sys.columns c where object_id = object_id('temp_tbl');
+select name, (select name from sys.types where system_type_id = c.system_type_id), max_length from sys.columns c where object_id = object_id('h176c74_temp_tbl');
 GO
 
-drop table temp_tbl
+drop table h176c74_temp_tbl
 GO
 
 -- Test Case 4: UNION with BINARY and VARBINARY
-select t.* into temp_tbl from
+select t.* into h176c74_temp_tbl from
 (
 SELECT 'UNION Test 4' AS Test,
     CAST(0x1234 AS BINARY(4)) AS Value,
@@ -2237,14 +2237,14 @@ SELECT 'UNION Test 4',
 ) t order by value;
 GO
 
-select name, (select name from sys.types where system_type_id = c.system_type_id), max_length from sys.columns c where object_id = object_id('temp_tbl');
+select name, (select name from sys.types where system_type_id = c.system_type_id), max_length from sys.columns c where object_id = object_id('h176c74_temp_tbl');
 GO
 
-drop table temp_tbl
+drop table h176c74_temp_tbl
 GO
 
 -- Test Case 5: UNION with different size values
-select t.* into temp_tbl from
+select t.* into h176c74_temp_tbl from
 (
 SELECT 'UNION Test 5' AS Test,
     CAST(0x12 AS VARBINARY(4)) AS Value,
@@ -2256,14 +2256,14 @@ SELECT 'UNION Test 5',
 ) t order by value;
 GO
 
-select name, (select name from sys.types where system_type_id = c.system_type_id), max_length from sys.columns c where object_id = object_id('temp_tbl');
+select name, (select name from sys.types where system_type_id = c.system_type_id), max_length from sys.columns c where object_id = object_id('h176c74_temp_tbl');
 GO
 
-drop table temp_tbl
+drop table h176c74_temp_tbl
 GO
 
 -- Test Case 6: UNION with different size values for BINARY
-select t.* into temp_tbl from
+select t.* into h176c74_temp_tbl from
 (
 SELECT 'UNION Test 6' AS Test,
     CAST(0x12 AS BINARY(4)) AS Value,
@@ -2275,14 +2275,14 @@ SELECT 'UNION Test 6',
 ) t order by value;
 GO
 
-select name, (select name from sys.types where system_type_id = c.system_type_id), max_length from sys.columns c where object_id = object_id('temp_tbl');
+select name, (select name from sys.types where system_type_id = c.system_type_id), max_length from sys.columns c where object_id = object_id('h176c74_temp_tbl');
 GO
 
-drop table temp_tbl
+drop table h176c74_temp_tbl
 GO
 
 -- Test Case 7: UNION with varbinary[n] and varbinary[max]
-select t.* into temp_tbl from
+select t.* into h176c74_temp_tbl from
 (
 SELECT 'UNION Test 7' AS Test,
     CAST(0x12 AS VARBINARY(4)) AS Value,
@@ -2294,14 +2294,14 @@ SELECT 'UNION Test 7',
 ) t order by value;
 GO
 
-select name, (select name from sys.types where system_type_id = c.system_type_id), max_length from sys.columns c where object_id = object_id('temp_tbl');
+select name, (select name from sys.types where system_type_id = c.system_type_id), max_length from sys.columns c where object_id = object_id('h176c74_temp_tbl');
 GO
 
-drop table temp_tbl
+drop table h176c74_temp_tbl
 GO
 
 -- Test Case 8: UNION with binary[n] and varbinary[max]
-select t.* into temp_tbl from
+select t.* into h176c74_temp_tbl from
 (
 SELECT 'UNION Test 8' AS Test,
     CAST(0x12 AS BINARY(4)) AS Value,
@@ -2313,14 +2313,14 @@ SELECT 'UNION Test 8',
 ) t order by value;
 GO
 
-select name, (select name from sys.types where system_type_id = c.system_type_id), max_length from sys.columns c where object_id = object_id('temp_tbl');
+select name, (select name from sys.types where system_type_id = c.system_type_id), max_length from sys.columns c where object_id = object_id('h176c74_temp_tbl');
 GO
 
-drop table temp_tbl
+drop table h176c74_temp_tbl
 GO
 
 -- Test 1: VARBINARY and VARCHAR
-SELECT t.* INTO temp_tbl FROM
+SELECT t.* INTO h176c74_temp_tbl FROM
 (
 SELECT 'VARBINARY and VARCHAR' AS Test,
     CAST(0x48656C6C6F AS VARBINARY(10)) AS Value,
@@ -2332,14 +2332,14 @@ SELECT 'VARBINARY and VARCHAR',
 ) t order by value;
 GO
 
-select name, (select name from sys.types where system_type_id = c.system_type_id), max_length from sys.columns c where object_id = object_id('temp_tbl');
+select name, (select name from sys.types where system_type_id = c.system_type_id), max_length from sys.columns c where object_id = object_id('h176c74_temp_tbl');
 GO
 
-drop table temp_tbl
+drop table h176c74_temp_tbl
 GO
 
 -- Test 2: VARBINARY and INT
-SELECT t.* INTO temp_tbl FROM
+SELECT t.* INTO h176c74_temp_tbl FROM
 (
 SELECT 'VARBINARY and INT' AS Test,
     CAST(0x0064 AS VARBINARY(10)) AS Value,
@@ -2351,14 +2351,14 @@ SELECT 'VARBINARY and INT',
 ) t order by value;
 GO
 
-select name, (select name from sys.types where system_type_id = c.system_type_id), max_length from sys.columns c where object_id = object_id('temp_tbl');
+select name, (select name from sys.types where system_type_id = c.system_type_id), max_length from sys.columns c where object_id = object_id('h176c74_temp_tbl');
 GO
 
-drop table temp_tbl
+drop table h176c74_temp_tbl
 GO
 
 -- Test 3: VARBINARY and DATETIME
-SELECT t.* INTO temp_tbl FROM
+SELECT t.* INTO h176c74_temp_tbl FROM
 (
 SELECT 'VARBINARY and DATETIME' AS Test,
     CAST(0x0000AB0C AS VARBINARY(10)) AS Value,
@@ -2370,14 +2370,14 @@ SELECT 'VARBINARY and DATETIME',
 ) t order by value;
 GO
 
-select name, (select name from sys.types where system_type_id = c.system_type_id), max_length from sys.columns c where object_id = object_id('temp_tbl');
+select name, (select name from sys.types where system_type_id = c.system_type_id), max_length from sys.columns c where object_id = object_id('h176c74_temp_tbl');
 GO
 
-drop table temp_tbl
+drop table h176c74_temp_tbl
 GO
 
 -- Test 4: VARBINARY and DECIMAL
-SELECT t.* INTO temp_tbl FROM
+SELECT t.* INTO h176c74_temp_tbl FROM
 (
 SELECT 'VARBINARY and DECIMAL' AS Test,
     CAST(0x0064 AS VARBINARY(10)) AS Value,
@@ -2389,14 +2389,14 @@ SELECT 'VARBINARY and DECIMAL',
 ) t order by value;
 GO
 
-select name, (select name from sys.types where system_type_id = c.system_type_id), max_length from sys.columns c where object_id = object_id('temp_tbl');
+select name, (select name from sys.types where system_type_id = c.system_type_id), max_length from sys.columns c where object_id = object_id('h176c74_temp_tbl');
 GO
 
-drop table temp_tbl
+drop table h176c74_temp_tbl
 GO
 
 -- Test 5: VARBINARY and UNIQUEIDENTIFIER
-SELECT t.* INTO temp_tbl FROM
+SELECT t.* INTO h176c74_temp_tbl FROM
 (
 SELECT 'VARBINARY and UNIQUEIDENTIFIER' AS Test,
     CAST('12345678-1234-1234-1234-123456789012' AS VARBINARY(16)) AS Value,
@@ -2408,14 +2408,14 @@ SELECT 'VARBINARY and UNIQUEIDENTIFIER',
 ) t order by value;
 GO
 
-select name, (select name from sys.types where system_type_id = c.system_type_id), max_length from sys.columns c where object_id = object_id('temp_tbl');
+select name, (select name from sys.types where system_type_id = c.system_type_id), max_length from sys.columns c where object_id = object_id('h176c74_temp_tbl');
 GO
 
-drop table temp_tbl
+drop table h176c74_temp_tbl
 GO
 
 -- Test 6: VARBINARY and BIT
-SELECT t.* INTO temp_tbl FROM
+SELECT t.* INTO h176c74_temp_tbl FROM
 (
 SELECT 'VARBINARY and BIT' AS Test,
     CAST(0x01 AS VARBINARY(1)) AS Value,
@@ -2427,14 +2427,14 @@ SELECT 'VARBINARY and BIT',
 ) t order by value;
 GO
 
-select name, (select name from sys.types where system_type_id = c.system_type_id), max_length from sys.columns c where object_id = object_id('temp_tbl');
+select name, (select name from sys.types where system_type_id = c.system_type_id), max_length from sys.columns c where object_id = object_id('h176c74_temp_tbl');
 GO
 
-drop table temp_tbl
+drop table h176c74_temp_tbl
 GO
 
 -- Test 7: VARBINARY and FLOAT
-SELECT t.* INTO temp_tbl FROM
+SELECT t.* INTO h176c74_temp_tbl FROM
 (
 SELECT 'VARBINARY and FLOAT' AS Test,
     CAST(123.45 AS VARBINARY(8)) AS Value,
@@ -2446,14 +2446,14 @@ SELECT 'VARBINARY and FLOAT',
 ) t order by value;
 GO
 
-select name, (select name from sys.types where system_type_id = c.system_type_id), max_length from sys.columns c where object_id = object_id('temp_tbl');
+select name, (select name from sys.types where system_type_id = c.system_type_id), max_length from sys.columns c where object_id = object_id('h176c74_temp_tbl');
 GO
 
-drop table temp_tbl
+drop table h176c74_temp_tbl
 GO
 
 -- Test 8: VARBINARY and NVARCHAR
-SELECT t.* INTO temp_tbl FROM
+SELECT t.* INTO h176c74_temp_tbl FROM
 (
 SELECT 'VARBINARY and NVARCHAR' AS Test,
     CAST(0x48656C6C6F AS VARBINARY(10)) AS Value,
@@ -2465,14 +2465,14 @@ SELECT 'VARBINARY and NVARCHAR',
 ) t order by value;
 GO
 
-select name, (select name from sys.types where system_type_id = c.system_type_id), max_length from sys.columns c where object_id = object_id('temp_tbl');
+select name, (select name from sys.types where system_type_id = c.system_type_id), max_length from sys.columns c where object_id = object_id('h176c74_temp_tbl');
 GO
 
-drop table temp_tbl
+drop table h176c74_temp_tbl
 GO
 
 -- Test 9: VARBINARY(MAX) and regular VARBINARY
-SELECT t.* INTO temp_tbl FROM
+SELECT t.* INTO h176c74_temp_tbl FROM
 (
 SELECT 'VARBINARY(MAX) and VARBINARY' AS Test,
     CAST(0x12345678 AS VARBINARY(MAX)) AS Value,
@@ -2484,14 +2484,14 @@ SELECT 'VARBINARY(MAX) and VARBINARY',
 ) t order by value;
 GO
 
-select name, (select name from sys.types where system_type_id = c.system_type_id), max_length from sys.columns c where object_id = object_id('temp_tbl');
+select name, (select name from sys.types where system_type_id = c.system_type_id), max_length from sys.columns c where object_id = object_id('h176c74_temp_tbl');
 GO
 
-drop table temp_tbl
+drop table h176c74_temp_tbl
 GO
 
 -- Test 10: BINARY and VARBINARY with NULL
-SELECT t.* INTO temp_tbl FROM
+SELECT t.* INTO h176c74_temp_tbl FROM
 (
 SELECT 'BINARY and NULL' AS Test,
     CAST(0x1234 AS BINARY(4)) AS Value,
@@ -2503,10 +2503,10 @@ SELECT 'BINARY and NULL',
 ) t order by value;
 GO
 
-select name, (select name from sys.types where system_type_id = c.system_type_id), max_length from sys.columns c where object_id = object_id('temp_tbl');
+select name, (select name from sys.types where system_type_id = c.system_type_id), max_length from sys.columns c where object_id = object_id('h176c74_temp_tbl');
 GO
 
-drop table temp_tbl
+drop table h176c74_temp_tbl
 GO
 
 

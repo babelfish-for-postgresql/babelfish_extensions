@@ -1,12 +1,12 @@
-DROP TABLE udd_dt1;
+DROP TABLE h57e64d_udd_dt1;
 
-DROP TABLE udd_dt2;
+DROP TABLE h57e64d_udd_dt2;
 
-DROP TYPE udd_varchar
-DROP TYPE udd_nvarchar
-DROP TYPE udd_int
-DROP TYPE udd_char
-DROP TYPE udd_nchar
-DROP TYPE udd_datetime
-DROP TYPE udd_numeric
+DROP TYPE h57e64d_udd_varchar
+DROP TYPE h57e64d_udd_nvarchar
+DROP TYPE h57e64d_udd_int
+DROP TYPE h57e64d_udd_char
+DROP TYPE h57e64d_udd_nchar
+DROP TYPE h57e64d_udd_datetime
+DROP TYPE h57e64d_udd_numeric
 
