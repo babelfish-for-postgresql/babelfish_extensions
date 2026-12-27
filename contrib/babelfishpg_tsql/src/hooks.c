@@ -6139,6 +6139,120 @@ make_restarget_from_cstr_list(List * l)
 	return tempResTarget;
 }
 
+/*
+ * The PIVOT source query runs as text through SPI in sys.bbf_pivot(), so the
+ * T-SQL variables and parameters it uses become $1..$n there, and the
+ * variables themselves are passed to sys.bbf_pivot() as extra arguments.
+ */
+
+/* The variables of a PIVOT source query, in the order of $1..$n */
+typedef struct pivot_params
+{
+	ParseState *pstate;			/* outer statement that knows the variables */
+	List	   *refs;			/* how the source query names each variable */
+	List	   *paramids;		/* the outer statement's paramid of each one */
+} pivot_params;
+
+/*
+ * Collect each distinct variable the raw source query refers to. A name is
+ * resolved the way the outer statement would resolve it, so a [@name] column
+ * that is not a variable is left alone.
+ */
+static bool
+pivot_collect_params(Node *node, pivot_params *params)
+{
+	if (node == NULL)
+		return false;
+
+	if (IsA(node, ColumnRef))
+	{
+		ColumnRef  *cref = (ColumnRef *) node;
+		ParseState *pstate = params->pstate;
+		Node	   *ref = NULL;
+
+		if (list_length(cref->fields) != 1 ||
+			!IsA(linitial(cref->fields), String) ||
+			strVal(linitial(cref->fields))[0] != '@')
+			return false;
+
+		if (pstate->p_pre_columnref_hook)
+			ref = pstate->p_pre_columnref_hook(pstate, cref);
+		if (ref == NULL && pstate->p_post_columnref_hook)
+			ref = pstate->p_post_columnref_hook(pstate, cref, NULL);
+
+		if (ref != NULL && IsA(ref, Param) &&
+			((Param *) ref)->paramkind == PARAM_EXTERN &&
+			!list_member_int(params->paramids, ((Param *) ref)->paramid))
+		{
+			params->refs = lappend(params->refs, copyObject(cref));
+			params->paramids = lappend_int(params->paramids,
+										   ((Param *) ref)->paramid);
+		}
+		return false;
+	}
+
+	return raw_expression_tree_walker(node, pivot_collect_params,
+									  (void *) params);
+}
+
+/* Renumber the variables of the analyzed source query to $1..$n. */
+static Node *
+pivot_renumber_params_mutator(Node *node, List *paramids)
+{
+	if (node == NULL)
+		return NULL;
+
+	if (IsA(node, Param) && ((Param *) node)->paramkind == PARAM_EXTERN)
+	{
+		Param	   *param = (Param *) copyObject(node);
+		ListCell   *lc;
+
+		foreach(lc, paramids)
+		{
+			if (lfirst_int(lc) == param->paramid)
+			{
+				param->paramid = foreach_current_index(lc) + 1;
+				return (Node *) param;
+			}
+		}
+		elog(ERROR, "unexpected parameter $%d in the source query of PIVOT",
+			 param->paramid);
+	}
+
+	if (IsA(node, Query))
+		return (Node *) query_tree_mutator((Query *) node,
+										   pivot_renumber_params_mutator,
+										   (void *) paramids, 0);
+
+	return expression_tree_mutator(node, pivot_renumber_params_mutator,
+								   (void *) paramids);
+}
+
+/*
+ * Return the PIVOT source query to run as text, and in *param_args the
+ * variables it uses, which it refers to as $1..$n. The caller passes the
+ * source query as already analyzed inside the outer statement, where its
+ * variables are resolved. A query that uses no variable is analyzed on its
+ * own, exactly as before variables were supported.
+ */
+static Query *
+pivot_analyze_src_query(ParseState *pstate, RawStmt *rawstmt,
+						Query *analyzed, List **param_args)
+{
+	pivot_params params = {pstate, NIL, NIL};
+
+	pivot_collect_params(rawstmt->stmt, &params);
+	*param_args = params.refs;
+
+	if (params.refs == NIL)
+		return parse_analyze_fixedparams(rawstmt,
+										 pstrdup(pstate->p_sourcetext),
+										 NULL, 0, NULL);
+
+	return (Query *) pivot_renumber_params_mutator((Node *) analyzed,
+												   params.paramids);
+}
+
 static void 
 transform_pivot_clause(ParseState *pstate, SelectStmt *stmt)
 {
@@ -6165,6 +6279,8 @@ transform_pivot_clause(ParseState *pstate, SelectStmt *stmt)
 	Query			*cat_sql_query;
 	char			*src_sql_string;
 	char			*cat_sql_string;
+	List			*pivot_args;
+	List			*param_args;
 
 	if (sql_dialect != SQL_DIALECT_TSQL)
 		return;
@@ -6288,6 +6404,18 @@ transform_pivot_clause(ParseState *pstate, SelectStmt *stmt)
 	temp_src_targetlist = temp_src_query->targetList;
 	aggfunc_te = list_nth_node(TargetEntry, temp_src_targetlist, temp_src_targetlist->length - 1);
 
+	/* the aggregate must be over a column, not a variable */
+	if (IsA(aggfunc_te->expr, Aggref) &&
+		((Aggref *) aggfunc_te->expr)->args != NIL)
+	{
+		TargetEntry *agg_arg = linitial(((Aggref *) aggfunc_te->expr)->args);
+
+		if (IsA(strip_implicit_coercions((Node *) agg_arg->expr), Param))
+			ereport(ERROR,
+					(errcode(ERRCODE_SYNTAX_ERROR),
+					 errmsg("Incorrect syntax near '%s'.", value_colstr)));
+	}
+
 	/* Rewrite the fromClause in the outer select to have correct alias column name and datatype */
 	wrapperSelect_RangeFunction = list_nth_node(RangeFunction, stmt->fromClause, 0);
 	for(int i = 0; i < stmt->value_col_strlist->length; i++)
@@ -6316,9 +6444,9 @@ transform_pivot_clause(ParseState *pstate, SelectStmt *stmt)
 	cat_sql_rawstmt->stmt_len = 0;
 
 	/* get psql-text of src_sql and cat_sql */
-	src_sql_query = parse_analyze_fixedparams((RawStmt *) copyObject(src_sql_rawstmt), 
-												pstrdup(pstate->p_sourcetext), 
-												NULL, 0, NULL);
+	src_sql_query = pivot_analyze_src_query(pstate,
+											copyObject(src_sql_rawstmt),
+											temp_src_query, &param_args);
 	src_sql_string = pg_get_querydef(src_sql_query, true);
 
 	cat_sql_query = parse_analyze_fixedparams((RawStmt *) copyObject(cat_sql_rawstmt), 
@@ -6326,12 +6454,17 @@ transform_pivot_clause(ParseState *pstate, SelectStmt *stmt)
 												NULL, 0, NULL);
 	cat_sql_string = pg_get_querydef(cat_sql_query, true);
 
-	/* Store pivot information in FuncCall to live through parser analyzer */
+	/*
+	 * Store pivot information in FuncCall to live through parser analyzer;
+	 * the source query's parameters, if any, follow as $1..$n.
+	 */
+	pivot_args = list_make3((Node *) makeStringConst(src_sql_string, -1),
+							(Node *) makeStringConst(cat_sql_string, -1),
+							(Node *) makeStringConst(pstrdup(funcName->sval),
+													 -1));
+	pivot_args = list_concat(pivot_args, param_args);
 	pivot_func = makeFuncCall(list_make2(makeString("sys"), makeString("bbf_pivot")), 
-							  list_make3((Node *) makeStringConst(src_sql_string, -1),
-										 (Node *) makeStringConst(cat_sql_string, -1),
-										 (Node *) makeStringConst(pstrdup(funcName->sval), -1)
-										 ),
+							  pivot_args,
 							  COERCE_EXPLICIT_CALL, 
 							  -1);
 	wrapperSelect_RangeFunction->functions = list_make1(list_make2((Node *) pivot_func, NIL));
