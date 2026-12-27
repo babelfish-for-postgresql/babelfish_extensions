@@ -70,8 +70,9 @@ pltsql_check_guc_plan(CachedPlanSource *plansource)
 		List	   *info_sublist = (List *) lfirst(lc);
 		plan_info_enum_list enum_list = (plan_info_enum_list) linitial(info_sublist);
 
-		/* Execute revalidate function only if it is an insert query. */
-		if (plansource->commandTag == CMDTAG_INSERT)
+		/* Execute revalidate function only for INSERT and MERGE. */
+		if (plansource->commandTag == CMDTAG_INSERT ||
+			plansource->commandTag == CMDTAG_MERGE)
 		{
 			if (valid && enum_list == IDENTITY_INSERT)
 				valid = pltsql_revalidate_identity_insert_plan(plansource, info_sublist);
@@ -131,7 +132,8 @@ pltsql_revalidate_identity_insert_plan(CachedPlanSource *plansource,
 
 	id_insert_info = (tsql_identity_insert_fields *) lsecond(info_sublist);
 
-	if (plansource->commandTag == CMDTAG_INSERT)
+	if (plansource->commandTag == CMDTAG_INSERT ||
+		plansource->commandTag == CMDTAG_MERGE)
 	{
 		ListCell   *lc_rel;
 
