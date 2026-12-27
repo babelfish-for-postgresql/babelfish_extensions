@@ -413,6 +413,63 @@ retry:
 }
 
 /*
+ *	Peek at raw data without consuming it, like secure_raw_read.
+ */
+static ssize_t
+tds_secure_raw_peek(Port *port, void *ptr, size_t len)
+{
+	ssize_t		n;
+
+	/* Peek at the "unread" buffered data first. c.f. libpq-be.h */
+	if (port->raw_buf_remaining > 0)
+	{
+		if (len > port->raw_buf_remaining)
+			len = port->raw_buf_remaining;
+		Assert(port->raw_buf);
+		memcpy(ptr, port->raw_buf + port->raw_buf_consumed, len);
+		return len;
+	}
+
+	/* The socket is nonblocking (TdsClientInit), so this never waits */
+#ifdef WIN32
+	pgwin32_noblock = true;
+#endif
+	n = recv(port->sock, ptr, len, MSG_PEEK);
+#ifdef WIN32
+	pgwin32_noblock = false;
+#endif
+
+	return n;
+}
+
+/*
+ *	Peek at data from a secure connection without consuming it.
+ *
+ *	Same as tds_secure_read, but it never waits and processes no interrupts,
+ *	because the attention check calls it from inside ProcessInterrupts.
+ *	Nothing to read yet gives -1 with errno EWOULDBLOCK.
+ */
+ssize_t
+tds_secure_peek(Port *port, void *ptr, size_t len)
+{
+	ssize_t		n;
+
+#ifdef USE_SSL
+	if (port->ssl_in_use)
+	{
+		int			waitfor = 0;
+
+		/* TDS specific TLS peek */
+		n = Tds_be_tls_peek(port, ptr, len, &waitfor);
+	}
+	else
+#endif
+		n = tds_secure_raw_peek(port, ptr, len);
+
+	return n;
+}
+
+/*
  *	Write data to a secure connection.
  */
 ssize_t

@@ -263,7 +263,8 @@ extern ProcessUtility_hook_type next_ProcessUtility;
 extern void TdsSetMessageType(uint8_t msgType);
 extern void TdsCommInit(uint32_t bufferSize,
 						TdsSecureSocketApi secure_read,
-						TdsSecureSocketApi secure_write);
+						TdsSecureSocketApi secure_write,
+						TdsSecureSocketApi secure_peek);
 extern void TdsSetMessageType(uint8_t msgType);
 extern void TdsCommReset(void);
 extern void TdsCommShutdown(void);
@@ -298,9 +299,6 @@ extern void TdsAttentionStart(int reqType);
 extern void TdsAttentionEnd(void);
 extern void TdsAttentionInit(void);
 extern void TdsAttentionFini(void);
-
-/* Functions in backend/tds/tds-secure-openssl.c */
-extern ssize_t Tds_be_tls_peek(Port *port, void *ptr, size_t len);
 
 /* Functions in backend/tds/tdslogin.c */
 extern void TdsSetBufferSize(uint32_t newSize);

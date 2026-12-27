@@ -43,11 +43,14 @@ void		Tds_be_tls_destroy(void);	/* TODO: call through our signal
 int			Tds_be_tls_open_server(Port *port);
 extern void Tds_be_tls_close(Port *port);
 ssize_t		Tds_be_tls_read(Port *port, void *ptr, size_t len, int *waitfor);
+ssize_t		Tds_be_tls_peek(Port *port, void *ptr, size_t len, int *waitfor);
 ssize_t		Tds_be_tls_write(Port *port, void *ptr, size_t len, int *waitfor);
 
 /* function defined in tdssecure.c and called from tdscomm.c */
 ssize_t
 			tds_secure_read(Port *port, void *ptr, size_t len);
+ssize_t
+			tds_secure_peek(Port *port, void *ptr, size_t len);
 ssize_t
 			tds_secure_write(Port *port, void *ptr, size_t len);
 

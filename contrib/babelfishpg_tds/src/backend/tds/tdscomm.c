@@ -66,6 +66,7 @@ static int	TdsLeftInPacket;
 
 static TdsSecureSocketApi tds_secure_read;
 static TdsSecureSocketApi tds_secure_write;
+static TdsSecureSocketApi tds_secure_peek;
 
 
 /* Internal functions */
@@ -478,10 +479,12 @@ InternalFlush(bool lastPacket)
 void
 TdsCommInit(uint32_t bufferSize,
 			TdsSecureSocketApi secure_read,
-			TdsSecureSocketApi secure_write)
+			TdsSecureSocketApi secure_write,
+			TdsSecureSocketApi secure_peek)
 {
 	tds_secure_read = secure_read;
 	tds_secure_write = secure_write;
+	tds_secure_peek = secure_peek;
 	TdsDoProcessHeader = true;
 
 	/*
@@ -1103,8 +1106,7 @@ TdsAttnTimeoutHandler(void)
  * TdsAttnPeek - the client's next byte, without consuming it
  *
  * Returns 1 with *b set, 0 when nothing has arrived yet, or EOF when the
- * client is gone.  The socket is nonblocking (TdsClientInit), so this never
- * waits.
+ * client is gone.  tds_secure_peek never waits.
  */
 static int
 TdsAttnPeek(unsigned char *b)
@@ -1117,12 +1119,7 @@ TdsAttnPeek(unsigned char *b)
 		return 1;
 	}
 
-#ifdef USE_SSL
-	if (MyProcPort->ssl_in_use)
-		n = Tds_be_tls_peek(MyProcPort, b, 1);
-	else
-#endif
-		n = recv(MyProcPort->sock, b, 1, MSG_PEEK | MSG_DONTWAIT);
+	n = tds_secure_peek(MyProcPort, b, 1);
 
 	if (n > 0)
 		return 1;
