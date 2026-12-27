@@ -1,0 +1,33 @@
+-- tsql
+-- Catalog-shape test for sys.all_parameters and sys.parameters
+-- (Feature: sys-parameters-c-impl, task 6.5).
+--
+-- Records how sys.all_views and sys.all_objects list both views before an
+-- upgrade, so the verify file can check that the rows are unchanged after it
+-- (Requirements 2.5, 2.6). Object IDs are not recorded: they depend on the
+-- install. sys.parameters does not exist in older releases, so the table may
+-- hold rows for sys.all_parameters only.
+CREATE TABLE sys_parameters_c_shape_vu_prepare_objs (
+    src           VARCHAR(20),
+    name          VARCHAR(128),
+    schema_name   VARCHAR(128),
+    type          VARCHAR(2),
+    type_desc     VARCHAR(60),
+    is_ms_shipped INT
+)
+GO
+
+-- NOCOUNT keeps the output independent of how many rows the release has
+SET NOCOUNT ON
+INSERT INTO sys_parameters_c_shape_vu_prepare_objs
+SELECT 'all_views', CAST(v.name AS VARCHAR(128)), CAST(SCHEMA_NAME(v.schema_id) AS VARCHAR(128)),
+       CAST(v.type AS VARCHAR(2)), CAST(v.type_desc AS VARCHAR(60)), CAST(v.is_ms_shipped AS INT)
+FROM sys.all_views AS v
+WHERE v.name IN ('all_parameters', 'parameters') AND SCHEMA_NAME(v.schema_id) = 'sys'
+INSERT INTO sys_parameters_c_shape_vu_prepare_objs
+SELECT 'all_objects', CAST(o.name AS VARCHAR(128)), CAST(SCHEMA_NAME(o.schema_id) AS VARCHAR(128)),
+       CAST(o.type AS VARCHAR(2)), CAST(o.type_desc AS VARCHAR(60)), CAST(o.is_ms_shipped AS INT)
+FROM sys.all_objects AS o
+WHERE o.name IN ('all_parameters', 'parameters') AND SCHEMA_NAME(o.schema_id) = 'sys'
+SET NOCOUNT OFF
+GO

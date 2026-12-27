@@ -4063,9 +4063,12 @@ BEGIN
 			WHEN bt.type_name IN (N'date', N'smalldatetime') THEN 0
                     	ELSE NULL END AS int) AS [SS_DATETIME_PRECISION]
    	FROM sys.sp_sproc_columns_view v
-   	LEFT OUTER JOIN sys.all_parameters AS p 
+   	-- reads only the parameters of the named routine (the rows of sys.all_parameters
+	-- with that object_id). An unknown name gives object_id 0, which matches no routine,
+	-- so every p column is NULL; a NULL argument would mean all routines.
+   	LEFT OUTER JOIN sys.babelfish_get_parameters(CAST(0 AS sys.bit),
+		COALESCE(object_id(PG_CATALOG.CONCAT(@procedure_schema, '.', @procedure_name)), 0)) AS p
 	ON (v.column_name = p.name OR (v.column_name = '@RETURN_VALUE' AND p.parameter_id = 0))
-	AND p.object_id = object_id(PG_CATALOG.CONCAT(@procedure_schema, '.', @procedure_name))
 	-- alias types are described by their base type (a CURSOR parameter's is int). sysname is
 	-- described as nvarchar(128), as in SQL Server, because sys.types lists it as a base type.
 	CROSS APPLY (SELECT CAST(CASE WHEN TYPE_NAME(p.system_type_id) = 'sysname' THEN 'nvarchar'

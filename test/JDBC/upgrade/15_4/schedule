@@ -256,6 +256,7 @@ sys_all_objects
 sys_all_objects-dep
 sys-all_parameters
 sys-all_parameters-dep
+sys-parameters-c-shape
 sys-all_sql_modules_before_16_5
 sys-all_sql_modules-before-15_7-or-16_2-dep
 sys-all_views

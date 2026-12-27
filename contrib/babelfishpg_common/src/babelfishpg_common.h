@@ -113,4 +113,6 @@ typedef struct common_utility_plugin
 	Datum       (*bytea_from_geography) (PG_FUNCTION_ARGS);
 	Datum       (*geometry_from_bytea) (PG_FUNCTION_ARGS);
 	Datum       (*geography_from_bytea) (PG_FUNCTION_ARGS);
+	bool		(*get_typecode_names) (int index, const char **pg_typname,
+									   const char **tsql_typname);
 } common_utility_plugin;

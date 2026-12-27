@@ -177,6 +177,7 @@ sp_tablecollations
 sys-all_columns
 sys_all_objects
 sys-all_parameters
+sys-parameters-c-shape
 sys-all_sql_modules_before-14_5
 sys-assemblies
 sys-assembly_modules

@@ -84,6 +84,8 @@ OBJS += src/pltsql_partition.o
 OBJS += src/bbf_parallel_query.o
 OBJS += src/temp_table.o
 OBJS += src/pl_insert_exec.o
+OBJS += src/sys_parameters_typeinfo.o
+OBJS += src/sys_parameters.o
 
 export ANTLR4_JAVA_BIN=java
 export ANTLR4_RUNTIME_LIB=-lantlr4-runtime

@@ -1,0 +1,892 @@
+-- Equivalence and privilege checks for sys.all_parameters and sys.parameters
+-- against the reference oracle (bbf_params_oracle, created by
+-- sys-parameters-c-equivalence-vu-prepare) over the seeded bbfp corpus.
+--
+-- How the database and user context is kept identical on both sides:
+--   Both the real views and the oracle read session state (the current Babelfish
+--   database through sys.schemas / sys.types, and the current user through
+--   pg_has_role / has_function_privilege). The comparison is written once in the
+--   PostgreSQL dialect (T-SQL has no EXCEPT ALL) as the view
+--   bbf_params_oracle.eq_result, and exposed to T-SQL by a thin view
+--   dbo.bbfp_eq_result in each database (master_dbo, bbfp_db2_dbo). Every run
+--   reads dbo.bbfp_eq_result from a T-SQL connection that is logged in as the
+--   user under test and has the database under test as its current database,
+--   so sys.all_parameters and the oracle are evaluated in the same statement,
+--   with the same current database and the same current_user. Views do not
+--   change current_user, so the privilege functions see the caller.
+--
+-- Runs: (dbo = jdbc_user, bbfp_exec_user, bbfp_none_user) x (master, bbfp_db2).
+--
+-- Compared columns: all 21. Before EXCEPT ALL every column is cast to a type
+-- with plain equality: sys.bit/sys.tinyint/smallint to int, string columns to
+-- text COLLATE "C" (byte comparison; the view collation is case-insensitive),
+-- and default_value (sys.sql_variant) to text COLLATE "C".
+--
+-- Row counts: the output prints the number of rows of corpus routines (pg_proc
+-- names starting with bbfp, without the dynamic coverage routines) on each
+-- side, which the corpus fixes. The total row count of each view depends on the
+-- installed version and on objects of other tests in the same database, so the
+-- output prints only whether the totals are equal and whether rows of sys
+-- routines were part of the comparison.
+--
+-- Dynamic coverage routines (dbo.bbfp_cov_dyn_p, dbo.bbfp_cov_dyn_fn): they
+-- take one parameter of every system type in sys.types, so their row counts
+-- depend on the installed extensions. They are not in dbo.bbfp_routines and
+-- not in any printed count; the whole-view EXCEPT ALL checks (eq_result,
+-- eq_subset) include them, and eq_cov_dyn reports them as 0/1 flags.
+--
+-- Per-seed output: the views eq_seed (Properties 1 and 3), eq_shape
+-- (Property 2) and eq_vis (Property 4) print one row per seed and view, so each
+-- seed counts as one property run. eq_subset checks the second clause of
+-- Property 3 over every row, including sys routines.
+--
+-- Objects created here are dropped at the end of this file.
+
+-- psql
+-- Normalized projections (Feature: sys-parameters-c-impl, Properties 1 and 3)
+CREATE OR REPLACE VIEW bbf_params_oracle.eq_all_new AS
+SELECT object_id, name::text COLLATE "C" AS name, parameter_id, system_type_id, user_type_id,
+       max_length::int AS max_length, precision::int AS precision, scale::int AS scale,
+       is_output::int AS is_output, is_cursor_ref::int AS is_cursor_ref,
+       has_default_value::int AS has_default_value, is_xml_document::int AS is_xml_document,
+       default_value::text COLLATE "C" AS default_value, xml_collection_id,
+       is_readonly::int AS is_readonly, is_nullable::int AS is_nullable, encryption_type,
+       encryption_type_desc::text COLLATE "C" AS encryption_type_desc,
+       encryption_algorithm_name::text COLLATE "C" AS encryption_algorithm_name,
+       column_encryption_key_id,
+       column_encryption_key_database_name::text COLLATE "C" AS column_encryption_key_database_name
+FROM sys.all_parameters;
+GO
+
+CREATE OR REPLACE VIEW bbf_params_oracle.eq_all_old AS
+SELECT object_id, name::text COLLATE "C" AS name, parameter_id, system_type_id, user_type_id,
+       max_length::int AS max_length, precision::int AS precision, scale::int AS scale,
+       is_output::int AS is_output, is_cursor_ref::int AS is_cursor_ref,
+       has_default_value::int AS has_default_value, is_xml_document::int AS is_xml_document,
+       default_value::text COLLATE "C" AS default_value, xml_collection_id,
+       is_readonly::int AS is_readonly, is_nullable::int AS is_nullable, encryption_type,
+       encryption_type_desc::text COLLATE "C" AS encryption_type_desc,
+       encryption_algorithm_name::text COLLATE "C" AS encryption_algorithm_name,
+       column_encryption_key_id,
+       column_encryption_key_database_name::text COLLATE "C" AS column_encryption_key_database_name
+FROM bbf_params_oracle.all_parameters_legacy;
+GO
+
+CREATE OR REPLACE VIEW bbf_params_oracle.eq_par_new AS
+SELECT object_id, name::text COLLATE "C" AS name, parameter_id, system_type_id, user_type_id,
+       max_length::int AS max_length, precision::int AS precision, scale::int AS scale,
+       is_output::int AS is_output, is_cursor_ref::int AS is_cursor_ref,
+       has_default_value::int AS has_default_value, is_xml_document::int AS is_xml_document,
+       default_value::text COLLATE "C" AS default_value, xml_collection_id,
+       is_readonly::int AS is_readonly, is_nullable::int AS is_nullable, encryption_type,
+       encryption_type_desc::text COLLATE "C" AS encryption_type_desc,
+       encryption_algorithm_name::text COLLATE "C" AS encryption_algorithm_name,
+       column_encryption_key_id,
+       column_encryption_key_database_name::text COLLATE "C" AS column_encryption_key_database_name
+FROM sys.parameters;
+GO
+
+CREATE OR REPLACE VIEW bbf_params_oracle.eq_par_old AS
+SELECT object_id, name::text COLLATE "C" AS name, parameter_id, system_type_id, user_type_id,
+       max_length::int AS max_length, precision::int AS precision, scale::int AS scale,
+       is_output::int AS is_output, is_cursor_ref::int AS is_cursor_ref,
+       has_default_value::int AS has_default_value, is_xml_document::int AS is_xml_document,
+       default_value::text COLLATE "C" AS default_value, xml_collection_id,
+       is_readonly::int AS is_readonly, is_nullable::int AS is_nullable, encryption_type,
+       encryption_type_desc::text COLLATE "C" AS encryption_type_desc,
+       encryption_algorithm_name::text COLLATE "C" AS encryption_algorithm_name,
+       column_encryption_key_id,
+       column_encryption_key_database_name::text COLLATE "C" AS column_encryption_key_database_name
+FROM bbf_params_oracle.parameters_legacy;
+GO
+
+-- One row per view. Each CTE is referenced more than once, so PostgreSQL
+-- materializes it and every view is evaluated once per query.
+--   new_test_rows / oracle_test_rows: rows of corpus routines on each side
+--   total_rows_match:  1 if the total row counts are equal
+--   sys_rows_compared: 1 if rows of routines in the sys schema were compared
+--   new_minus_oracle / oracle_minus_new: EXCEPT ALL in both directions (expect 0)
+--   not_in_all_parameters: sys.parameters EXCEPT ALL sys.all_parameters (expect 0)
+CREATE OR REPLACE VIEW bbf_params_oracle.eq_result AS
+WITH an AS (SELECT * FROM bbf_params_oracle.eq_all_new),
+     ao AS (SELECT * FROM bbf_params_oracle.eq_all_old),
+     pn AS (SELECT * FROM bbf_params_oracle.eq_par_new),
+     po AS (SELECT * FROM bbf_params_oracle.eq_par_old),
+     tst AS (SELECT p.oid::int AS object_id FROM pg_catalog.pg_proc AS p
+              WHERE p.proname LIKE 'bbfp%' AND NOT pg_catalog.starts_with(p.proname::text, 'bbfp_cov_dyn_')),
+     sp AS (SELECT p.oid::int AS object_id FROM pg_catalog.pg_proc AS p
+             WHERE p.pronamespace = 'sys'::regnamespace)
+SELECT CAST('sys.all_parameters' AS text) AS view_name,
+       (SELECT pg_catalog.count(*) FROM an WHERE object_id IN (SELECT object_id FROM tst))::int AS new_test_rows,
+       (SELECT pg_catalog.count(*) FROM ao WHERE object_id IN (SELECT object_id FROM tst))::int AS oracle_test_rows,
+       ((SELECT pg_catalog.count(*) FROM an) = (SELECT pg_catalog.count(*) FROM ao))::int AS total_rows_match,
+       (EXISTS (SELECT 1 FROM an WHERE object_id IN (SELECT object_id FROM sp)))::int AS sys_rows_compared,
+       (SELECT pg_catalog.count(*) FROM (SELECT * FROM an EXCEPT ALL SELECT * FROM ao) AS d)::int AS new_minus_oracle,
+       (SELECT pg_catalog.count(*) FROM (SELECT * FROM ao EXCEPT ALL SELECT * FROM an) AS d)::int AS oracle_minus_new,
+       CAST(NULL AS int) AS not_in_all_parameters
+UNION ALL
+SELECT CAST('sys.parameters' AS text),
+       (SELECT pg_catalog.count(*) FROM pn WHERE object_id IN (SELECT object_id FROM tst))::int,
+       (SELECT pg_catalog.count(*) FROM po WHERE object_id IN (SELECT object_id FROM tst))::int,
+       ((SELECT pg_catalog.count(*) FROM pn) = (SELECT pg_catalog.count(*) FROM po))::int,
+       (EXISTS (SELECT 1 FROM pn WHERE object_id IN (SELECT object_id FROM sp)))::int,
+       (SELECT pg_catalog.count(*) FROM (SELECT * FROM pn EXCEPT ALL SELECT * FROM po) AS d)::int,
+       (SELECT pg_catalog.count(*) FROM (SELECT * FROM po EXCEPT ALL SELECT * FROM pn) AS d)::int,
+       (SELECT pg_catalog.count(*) FROM (SELECT * FROM pn EXCEPT ALL SELECT * FROM an) AS d)::int;
+GO
+
+GRANT SELECT ON bbf_params_oracle.eq_result TO PUBLIC;
+GO
+
+-- Dynamic coverage routines of the current database, as 0/1 flags (all must
+-- be 1 for dbo; for the other users, who have no grant on them,
+-- cov_dyn_visible is 0 and the other flags must be 1):
+--   cov_dyn_all_types_covered: both routines exist and every system type in
+--     sys.types is a parameter type of one of them (from pg_proc, so it does
+--     not depend on the caller's privileges)
+--   cov_dyn_diff_is_zero: EXCEPT ALL in both directions between each view and
+--     its oracle over the rows of these routines is empty
+--   cov_dyn_rows_match: for each view, the new and oracle row counts equal the
+--     count computed from pg_proc (one row per argument, plus the return value
+--     of the scalar function) for the routines the caller may see
+--   cov_dyn_visible: 1 if the caller sees rows of these routines
+CREATE OR REPLACE VIEW bbf_params_oracle.eq_cov_dyn AS
+WITH dyn AS (SELECT p.oid::int AS object_id, p.prokind, p.proowner,
+                    COALESCE(p.proallargtypes, p.proargtypes::oid[]) AS argtypes
+               FROM pg_catalog.pg_proc AS p
+              WHERE p.proname IN ('bbfp_cov_dyn_p', 'bbfp_cov_dyn_fn')
+                AND p.pronamespace IN (SELECT schema_id FROM sys.schemas)),
+     expected AS (SELECT COALESCE(pg_catalog.sum(pg_catalog.cardinality(d.argtypes)
+                                                 + CASE WHEN d.prokind = 'f' THEN 1 ELSE 0 END), 0) AS c
+                    FROM dyn AS d
+                   WHERE pg_has_role(d.proowner, 'USAGE')
+                      OR has_function_privilege(CAST(d.object_id AS oid), 'EXECUTE')),
+     an AS (SELECT * FROM bbf_params_oracle.eq_all_new WHERE object_id IN (SELECT object_id FROM dyn)),
+     ao AS (SELECT * FROM bbf_params_oracle.eq_all_old WHERE object_id IN (SELECT object_id FROM dyn)),
+     pn AS (SELECT * FROM bbf_params_oracle.eq_par_new WHERE object_id IN (SELECT object_id FROM dyn)),
+     po AS (SELECT * FROM bbf_params_oracle.eq_par_old WHERE object_id IN (SELECT object_id FROM dyn))
+SELECT ((SELECT pg_catalog.count(*) FROM dyn) = 2
+        AND NOT EXISTS (SELECT 1 FROM sys.types AS st
+                         WHERE CAST(st.is_user_defined AS int) = 0
+                           AND NOT EXISTS (SELECT 1 FROM dyn AS d
+                                            WHERE CAST(st.user_type_id AS oid) = ANY (d.argtypes))))::int AS cov_dyn_all_types_covered,
+       (NOT EXISTS (SELECT * FROM an EXCEPT ALL SELECT * FROM ao)
+        AND NOT EXISTS (SELECT * FROM ao EXCEPT ALL SELECT * FROM an)
+        AND NOT EXISTS (SELECT * FROM pn EXCEPT ALL SELECT * FROM po)
+        AND NOT EXISTS (SELECT * FROM po EXCEPT ALL SELECT * FROM pn))::int AS cov_dyn_diff_is_zero,
+       ((SELECT pg_catalog.count(*) FROM an) = (SELECT c FROM expected)
+        AND (SELECT pg_catalog.count(*) FROM ao) = (SELECT c FROM expected)
+        AND (SELECT pg_catalog.count(*) FROM pn) = (SELECT c FROM expected)
+        AND (SELECT pg_catalog.count(*) FROM po) = (SELECT c FROM expected))::int AS cov_dyn_rows_match,
+       (EXISTS (SELECT 1 FROM an))::int AS cov_dyn_visible;
+GO
+
+GRANT SELECT ON bbf_params_oracle.eq_cov_dyn TO PUBLIC;
+GO
+
+CREATE OR REPLACE VIEW master_dbo.bbfp_eq_cov_dyn AS SELECT * FROM bbf_params_oracle.eq_cov_dyn;
+GO
+
+GRANT SELECT ON master_dbo.bbfp_eq_cov_dyn TO PUBLIC;
+GO
+
+CREATE OR REPLACE VIEW bbfp_db2_dbo.bbfp_eq_cov_dyn AS SELECT * FROM bbf_params_oracle.eq_cov_dyn;
+GO
+
+GRANT SELECT ON bbfp_db2_dbo.bbfp_eq_cov_dyn TO PUBLIC;
+GO
+
+-- T-SQL entry points, one per database
+CREATE OR REPLACE VIEW master_dbo.bbfp_eq_result AS SELECT * FROM bbf_params_oracle.eq_result;
+GO
+
+GRANT SELECT ON master_dbo.bbfp_eq_result TO PUBLIC;
+GO
+
+CREATE OR REPLACE VIEW bbfp_db2_dbo.bbfp_eq_result AS SELECT * FROM bbf_params_oracle.eq_result;
+GO
+
+GRANT SELECT ON bbfp_db2_dbo.bbfp_eq_result TO PUBLIC;
+GO
+
+-- tsql
+-- Routine ids of the corpus, resolved as dbo, with the number of rows each
+-- view returns to dbo. Names are bracketed by hand: QUOTENAME returns NULL for
+-- the long multibyte routine names.
+USE master;
+GO
+
+SELECT OBJECT_ID(N'[' + r.schema_name + N'].[' + r.routine_name + N']') AS object_id,
+       r.routine_kind, r.n_args, r.is_granted,
+       CAST(0 AS INT) AS dbo_all_rows, CAST(0 AS INT) AS dbo_par_rows,
+       r.name_tag, r.seed
+INTO dbo.bbfp_rid
+FROM dbo.bbfp_routines AS r;
+GO
+
+UPDATE r SET dbo_all_rows = a.c
+FROM dbo.bbfp_rid AS r
+JOIN (SELECT object_id, COUNT(*) AS c FROM sys.all_parameters GROUP BY object_id) AS a ON a.object_id = r.object_id;
+GO
+
+UPDATE r SET dbo_par_rows = a.c
+FROM dbo.bbfp_rid AS r
+JOIN (SELECT object_id, COUNT(*) AS c FROM sys.parameters GROUP BY object_id) AS a ON a.object_id = r.object_id;
+GO
+
+GRANT SELECT ON dbo.bbfp_rid TO bbfp_exec_user;
+GO
+
+GRANT SELECT ON dbo.bbfp_rid TO bbfp_none_user;
+GO
+
+-- unresolved must be 0
+SELECT DB_NAME() AS db_name, COUNT(*) AS routines,
+       SUM(CASE WHEN object_id IS NULL THEN 1 ELSE 0 END) AS unresolved,
+       SUM(CAST(is_granted AS INT)) AS granted,
+       SUM(dbo_all_rows) AS dbo_all_rows, SUM(dbo_par_rows) AS dbo_par_rows
+FROM dbo.bbfp_rid;
+GO
+
+USE bbfp_db2;
+GO
+
+SELECT OBJECT_ID(N'[' + r.schema_name + N'].[' + r.routine_name + N']') AS object_id,
+       r.routine_kind, r.n_args, r.is_granted,
+       CAST(0 AS INT) AS dbo_all_rows, CAST(0 AS INT) AS dbo_par_rows,
+       r.name_tag, r.seed
+INTO dbo.bbfp_rid
+FROM dbo.bbfp_routines AS r;
+GO
+
+UPDATE r SET dbo_all_rows = a.c
+FROM dbo.bbfp_rid AS r
+JOIN (SELECT object_id, COUNT(*) AS c FROM sys.all_parameters GROUP BY object_id) AS a ON a.object_id = r.object_id;
+GO
+
+UPDATE r SET dbo_par_rows = a.c
+FROM dbo.bbfp_rid AS r
+JOIN (SELECT object_id, COUNT(*) AS c FROM sys.parameters GROUP BY object_id) AS a ON a.object_id = r.object_id;
+GO
+
+GRANT SELECT ON dbo.bbfp_rid TO bbfp_exec_user;
+GO
+
+GRANT SELECT ON dbo.bbfp_rid TO bbfp_none_user;
+GO
+
+-- unresolved must be 0
+SELECT DB_NAME() AS db_name, COUNT(*) AS routines,
+       SUM(CASE WHEN object_id IS NULL THEN 1 ELSE 0 END) AS unresolved,
+       SUM(CAST(is_granted AS INT)) AS granted,
+       SUM(dbo_all_rows) AS dbo_all_rows, SUM(dbo_par_rows) AS dbo_par_rows
+FROM dbo.bbfp_rid;
+GO
+
+USE master;
+GO
+
+-- psql
+-- Per-seed and user-subset checks (Feature: sys-parameters-c-impl, Properties 1-4).
+-- These views read the bbfp_rid tables created above, so they are created here
+-- and dropped before those tables at the end of the file. Each prints one row
+-- per seed of the current database (master: seeds 20251, 4242, 777; bbfp_db2:
+-- seed 90001), so every seed counts as a separate property run.
+
+-- Corpus routines of the current Babelfish database, with seed and kind
+CREATE OR REPLACE VIEW bbf_params_oracle.eq_rid AS
+SELECT r.object_id, r.name_tag, r.seed, pg_catalog.rtrim(r.routine_kind::text) AS routine_kind,
+       r.n_args, r.is_granted::int AS is_granted, r.dbo_all_rows, r.dbo_par_rows
+FROM (SELECT CAST('master' AS text) AS db_name, object_id, name_tag, seed, routine_kind, n_args,
+             is_granted, dbo_all_rows, dbo_par_rows FROM master_dbo.bbfp_rid
+      UNION ALL
+      SELECT CAST('bbfp_db2' AS text), object_id, name_tag, seed, routine_kind, n_args,
+             is_granted, dbo_all_rows, dbo_par_rows FROM bbfp_db2_dbo.bbfp_rid) AS r
+WHERE r.db_name = sys.db_name()::text;
+GO
+
+-- Rows of sys.all_parameters whose routine is neither in sys nor a
+-- Shipped_Object, computed from the all-routines output of the C function and
+-- the SQL view sys.shipped_objects_not_in_sys (independent of the C
+-- user-objects-only filter and its static shipped-object array)
+CREATE OR REPLACE VIEW bbf_params_oracle.eq_all_user AS
+SELECT a.*
+FROM bbf_params_oracle.eq_all_new AS a
+JOIN pg_catalog.pg_proc AS p ON p.oid = CAST(a.object_id AS oid)
+JOIN pg_catalog.pg_namespace AS s ON s.oid = p.pronamespace
+WHERE s.nspname <> 'sys'
+  AND NOT EXISTS (SELECT 1 FROM sys.shipped_objects_not_in_sys AS nis
+                  WHERE nis.schemaid = p.pronamespace AND nis.name = p.proname
+                    AND nis.type IN ('P', 'FN', 'IF', 'TF', 'AF'));
+GO
+
+-- Feature: sys-parameters-c-impl, Property 1 and Property 3 (per seed)
+-- One row per seed and view, over the rows of that seed's routines:
+--   new_minus_oracle / oracle_minus_new: EXCEPT ALL in both directions (expect 0)
+--   user_subset_diff (sys.parameters only): rows in sys.parameters EXCEPT ALL
+--     eq_all_user plus eq_all_user EXCEPT ALL sys.parameters (expect 0)
+CREATE OR REPLACE VIEW bbf_params_oracle.eq_seed AS
+WITH k AS (SELECT object_id, name_tag, seed FROM bbf_params_oracle.eq_rid),
+     an AS (SELECT k.name_tag, k.seed, v.* FROM bbf_params_oracle.eq_all_new AS v JOIN k ON k.object_id = v.object_id),
+     ao AS (SELECT k.name_tag, k.seed, v.* FROM bbf_params_oracle.eq_all_old AS v JOIN k ON k.object_id = v.object_id),
+     pn AS (SELECT k.name_tag, k.seed, v.* FROM bbf_params_oracle.eq_par_new AS v JOIN k ON k.object_id = v.object_id),
+     po AS (SELECT k.name_tag, k.seed, v.* FROM bbf_params_oracle.eq_par_old AS v JOIN k ON k.object_id = v.object_id),
+     au AS (SELECT k.name_tag, k.seed, v.* FROM bbf_params_oracle.eq_all_user AS v JOIN k ON k.object_id = v.object_id),
+     cnt AS (
+        SELECT CAST('sys.all_parameters' AS text) AS view_name, CAST('new' AS text) AS what, name_tag, seed, pg_catalog.count(*) AS c
+          FROM an GROUP BY name_tag, seed
+        UNION ALL SELECT 'sys.all_parameters', 'old', name_tag, seed, pg_catalog.count(*) FROM ao GROUP BY name_tag, seed
+        UNION ALL SELECT 'sys.all_parameters', 'new-old', name_tag, seed, pg_catalog.count(*)
+          FROM (SELECT * FROM an EXCEPT ALL SELECT * FROM ao) AS d GROUP BY name_tag, seed
+        UNION ALL SELECT 'sys.all_parameters', 'old-new', name_tag, seed, pg_catalog.count(*)
+          FROM (SELECT * FROM ao EXCEPT ALL SELECT * FROM an) AS d GROUP BY name_tag, seed
+        UNION ALL SELECT 'sys.parameters', 'new', name_tag, seed, pg_catalog.count(*) FROM pn GROUP BY name_tag, seed
+        UNION ALL SELECT 'sys.parameters', 'old', name_tag, seed, pg_catalog.count(*) FROM po GROUP BY name_tag, seed
+        UNION ALL SELECT 'sys.parameters', 'new-old', name_tag, seed, pg_catalog.count(*)
+          FROM (SELECT * FROM pn EXCEPT ALL SELECT * FROM po) AS d GROUP BY name_tag, seed
+        UNION ALL SELECT 'sys.parameters', 'old-new', name_tag, seed, pg_catalog.count(*)
+          FROM (SELECT * FROM po EXCEPT ALL SELECT * FROM pn) AS d GROUP BY name_tag, seed
+        UNION ALL SELECT 'sys.parameters', 'subset', name_tag, seed, pg_catalog.count(*)
+          FROM (SELECT * FROM pn EXCEPT ALL SELECT * FROM au) AS d GROUP BY name_tag, seed
+        UNION ALL SELECT 'sys.parameters', 'subset', name_tag, seed, pg_catalog.count(*)
+          FROM (SELECT * FROM au EXCEPT ALL SELECT * FROM pn) AS d GROUP BY name_tag, seed),
+     s AS (SELECT name_tag, seed, pg_catalog.count(*) AS routines FROM k GROUP BY name_tag, seed),
+     vn AS (SELECT CAST('sys.all_parameters' AS text) AS view_name UNION ALL SELECT 'sys.parameters')
+SELECT s.name_tag, s.seed, vn.view_name, s.routines::int AS routines,
+       COALESCE(pg_catalog.sum(c.c) FILTER (WHERE c.what = 'new'), 0)::int AS new_rows,
+       COALESCE(pg_catalog.sum(c.c) FILTER (WHERE c.what = 'old'), 0)::int AS oracle_rows,
+       COALESCE(pg_catalog.sum(c.c) FILTER (WHERE c.what = 'new-old'), 0)::int AS new_minus_oracle,
+       COALESCE(pg_catalog.sum(c.c) FILTER (WHERE c.what = 'old-new'), 0)::int AS oracle_minus_new,
+       CASE WHEN vn.view_name = 'sys.parameters'
+            THEN COALESCE(pg_catalog.sum(c.c) FILTER (WHERE c.what = 'subset'), 0)::int END AS user_subset_diff
+FROM s CROSS JOIN vn
+LEFT JOIN cnt AS c ON c.view_name = vn.view_name AND c.name_tag = s.name_tag AND c.seed = s.seed
+GROUP BY s.name_tag, s.seed, vn.view_name, s.routines;
+GO
+
+-- Feature: sys-parameters-c-impl, Property 3 (all routines, including sys)
+-- sys.parameters against eq_all_user over every row of both views:
+--   par_minus_user_subset / user_subset_minus_par: expect 0
+--   total_rows_match: 1 if the row counts are equal
+--   sys_rows_excluded: 1 if sys.all_parameters had rows of sys routines, which
+--     the subset removes (so the check is not vacuous)
+CREATE OR REPLACE VIEW bbf_params_oracle.eq_subset AS
+WITH pn AS (SELECT * FROM bbf_params_oracle.eq_par_new),
+     au AS (SELECT * FROM bbf_params_oracle.eq_all_user)
+SELECT (SELECT pg_catalog.count(*) FROM (SELECT * FROM pn EXCEPT ALL SELECT * FROM au) AS d)::int AS par_minus_user_subset,
+       (SELECT pg_catalog.count(*) FROM (SELECT * FROM au EXCEPT ALL SELECT * FROM pn) AS d)::int AS user_subset_minus_par,
+       ((SELECT pg_catalog.count(*) FROM pn) = (SELECT pg_catalog.count(*) FROM au))::int AS total_rows_match,
+       (EXISTS (SELECT 1 FROM bbf_params_oracle.eq_all_new AS a
+                  JOIN pg_catalog.pg_proc AS p ON p.oid = CAST(a.object_id AS oid)
+                 WHERE p.pronamespace = 'sys'::regnamespace))::int AS sys_rows_excluded;
+GO
+
+-- Feature: sys-parameters-c-impl, Property 2 (per seed)
+-- Over every corpus routine of the seed: scalar functions have exactly one
+-- parameter_id = 0 row, with is_output = 1 and name = '' (byte comparison);
+-- table functions (TF, IF) have one row per declared parameter. Violations
+-- must be 0. Meaningful for a user who sees every routine (dbo).
+CREATE OR REPLACE VIEW bbf_params_oracle.eq_shape AS
+WITH k AS (SELECT object_id, name_tag, seed, routine_kind, n_args FROM bbf_params_oracle.eq_rid),
+     v AS (SELECT CAST('sys.all_parameters' AS text) AS view_name, object_id, parameter_id, is_output, name
+             FROM bbf_params_oracle.eq_all_new
+           UNION ALL
+           SELECT 'sys.parameters', object_id, parameter_id, is_output, name FROM bbf_params_oracle.eq_par_new),
+     vn AS (SELECT CAST('sys.all_parameters' AS text) AS view_name UNION ALL SELECT 'sys.parameters'),
+     r AS (SELECT vn.view_name, k.name_tag, k.seed, k.routine_kind, k.n_args,
+                  pg_catalog.count(v.object_id) AS total_rows,
+                  pg_catalog.count(*) FILTER (WHERE v.parameter_id = 0) AS ret_rows,
+                  pg_catalog.count(*) FILTER (WHERE v.parameter_id = 0 AND v.is_output = 1 AND v.name = '') AS ret_ok
+             FROM k CROSS JOIN vn
+             LEFT JOIN v ON v.object_id = k.object_id AND v.view_name = vn.view_name
+            GROUP BY vn.view_name, k.object_id, k.name_tag, k.seed, k.routine_kind, k.n_args)
+SELECT name_tag, seed, view_name,
+       pg_catalog.count(*) FILTER (WHERE routine_kind = 'FN')::int AS scalar_fns,
+       pg_catalog.count(*) FILTER (WHERE routine_kind = 'FN' AND NOT (ret_rows = 1 AND ret_ok = 1))::int AS scalar_fn_violations,
+       pg_catalog.count(*) FILTER (WHERE routine_kind IN ('TF', 'IF'))::int AS tvfs,
+       pg_catalog.count(*) FILTER (WHERE routine_kind IN ('TF', 'IF') AND total_rows <> n_args)::int AS tvf_violations
+FROM r
+GROUP BY name_tag, seed, view_name;
+GO
+
+-- Feature: sys-parameters-c-impl, Property 4 (per seed)
+-- S = routines of the seed with is_granted = 1 (granted to bbfp_exec_user).
+--   test_rows / seen_routines: rows and routines of the seed the caller sees
+--   seen_ungranted: seen routines outside S (expect 0 for bbfp_exec_user)
+--   granted_with_dbo_rows: routines of S that have rows for dbo
+--   seen_equals_granted: 1 if the seen routines are exactly the routines of S
+--     that have rows for dbo
+--   fewer_rows_than_dbo: 1 if test_rows is less than dbo's rows for the seed
+CREATE OR REPLACE VIEW bbf_params_oracle.eq_vis AS
+WITH k AS (SELECT * FROM bbf_params_oracle.eq_rid),
+     v AS (SELECT CAST('sys.all_parameters' AS text) AS view_name, object_id FROM bbf_params_oracle.eq_all_new
+           UNION ALL SELECT 'sys.parameters', object_id FROM bbf_params_oracle.eq_par_new),
+     vn AS (SELECT CAST('sys.all_parameters' AS text) AS view_name UNION ALL SELECT 'sys.parameters'),
+     seen AS (SELECT v.view_name, v.object_id, pg_catalog.count(*) AS c
+                FROM v JOIN k ON k.object_id = v.object_id GROUP BY v.view_name, v.object_id),
+     e AS (SELECT vn.view_name, k.name_tag, k.seed, k.is_granted,
+                  CASE WHEN vn.view_name = 'sys.all_parameters' THEN k.dbo_all_rows ELSE k.dbo_par_rows END AS dbo_rows,
+                  COALESCE(seen.c, 0) AS seen_rows
+             FROM k CROSS JOIN vn
+             LEFT JOIN seen ON seen.view_name = vn.view_name AND seen.object_id = k.object_id)
+SELECT name_tag, seed, view_name,
+       pg_catalog.sum(seen_rows)::int AS test_rows,
+       pg_catalog.count(*) FILTER (WHERE seen_rows > 0)::int AS seen_routines,
+       pg_catalog.count(*) FILTER (WHERE seen_rows > 0 AND is_granted = 0)::int AS seen_ungranted,
+       pg_catalog.count(*) FILTER (WHERE is_granted = 1 AND dbo_rows > 0)::int AS granted_with_dbo_rows,
+       (pg_catalog.count(*) FILTER (WHERE (seen_rows > 0) <> (is_granted = 1 AND dbo_rows > 0)) = 0)::int AS seen_equals_granted,
+       (pg_catalog.sum(seen_rows) < pg_catalog.sum(dbo_rows))::int AS fewer_rows_than_dbo
+FROM e
+GROUP BY name_tag, seed, view_name;
+GO
+
+GRANT SELECT ON bbf_params_oracle.eq_seed, bbf_params_oracle.eq_subset,
+                bbf_params_oracle.eq_shape, bbf_params_oracle.eq_vis TO PUBLIC;
+GO
+
+-- T-SQL entry points, one set per database
+CREATE OR REPLACE VIEW master_dbo.bbfp_eq_seed AS SELECT * FROM bbf_params_oracle.eq_seed;
+GO
+
+CREATE OR REPLACE VIEW master_dbo.bbfp_eq_subset AS SELECT * FROM bbf_params_oracle.eq_subset;
+GO
+
+CREATE OR REPLACE VIEW master_dbo.bbfp_eq_shape AS SELECT * FROM bbf_params_oracle.eq_shape;
+GO
+
+CREATE OR REPLACE VIEW master_dbo.bbfp_eq_vis AS SELECT * FROM bbf_params_oracle.eq_vis;
+GO
+
+CREATE OR REPLACE VIEW bbfp_db2_dbo.bbfp_eq_seed AS SELECT * FROM bbf_params_oracle.eq_seed;
+GO
+
+CREATE OR REPLACE VIEW bbfp_db2_dbo.bbfp_eq_subset AS SELECT * FROM bbf_params_oracle.eq_subset;
+GO
+
+CREATE OR REPLACE VIEW bbfp_db2_dbo.bbfp_eq_shape AS SELECT * FROM bbf_params_oracle.eq_shape;
+GO
+
+CREATE OR REPLACE VIEW bbfp_db2_dbo.bbfp_eq_vis AS SELECT * FROM bbf_params_oracle.eq_vis;
+GO
+
+GRANT SELECT ON master_dbo.bbfp_eq_seed, master_dbo.bbfp_eq_subset, master_dbo.bbfp_eq_shape,
+                master_dbo.bbfp_eq_vis TO PUBLIC;
+GO
+
+GRANT SELECT ON bbfp_db2_dbo.bbfp_eq_seed, bbfp_db2_dbo.bbfp_eq_subset, bbfp_db2_dbo.bbfp_eq_shape,
+                bbfp_db2_dbo.bbfp_eq_vis TO PUBLIC;
+GO
+
+-- ============================================================================
+-- Run 1: dbo (jdbc_user) in master
+-- ============================================================================
+-- tsql database=master
+-- Feature: sys-parameters-c-impl, Property 1 and Property 3
+-- new_minus_oracle, oracle_minus_new and not_in_all_parameters must be 0
+SELECT DB_NAME() AS db_name, USER_NAME() AS user_name, view_name, new_test_rows, oracle_test_rows,
+       total_rows_match, sys_rows_compared, new_minus_oracle, oracle_minus_new, not_in_all_parameters
+FROM dbo.bbfp_eq_result ORDER BY view_name;
+GO
+
+-- Dynamic coverage routines (every type in sys.types), flags only
+SELECT DB_NAME() AS db_name, USER_NAME() AS user_name, cov_dyn_all_types_covered, cov_dyn_diff_is_zero,
+       cov_dyn_rows_match, cov_dyn_visible
+FROM dbo.bbfp_eq_cov_dyn;
+GO
+
+-- Feature: sys-parameters-c-impl, Property 2
+-- Scalar functions: exactly one parameter_id = 0 row, with is_output = 1 and
+-- name = ''. Table functions: one row per declared input parameter.
+-- Violation counts must be 0.
+SELECT DB_NAME() AS db_name, s.view_name,
+       SUM(CASE WHEN s.routine_kind = 'FN' THEN 1 ELSE 0 END) AS scalar_fns,
+       SUM(CASE WHEN s.routine_kind = 'FN' AND NOT (s.ret_rows = 1 AND s.ret_ok = 1) THEN 1 ELSE 0 END) AS scalar_fn_violations,
+       SUM(CASE WHEN s.routine_kind IN ('TF', 'IF') THEN 1 ELSE 0 END) AS tvfs,
+       SUM(CASE WHEN s.routine_kind IN ('TF', 'IF') AND s.total_rows <> s.n_args THEN 1 ELSE 0 END) AS tvf_violations
+FROM (SELECT 'sys.all_parameters' AS view_name, r.object_id, r.routine_kind, r.n_args,
+             COUNT(a.object_id) AS total_rows,
+             SUM(CASE WHEN a.parameter_id = 0 THEN 1 ELSE 0 END) AS ret_rows,
+             SUM(CASE WHEN a.parameter_id = 0 AND a.is_output = 1 AND a.name = '' THEN 1 ELSE 0 END) AS ret_ok
+        FROM dbo.bbfp_rid AS r LEFT JOIN sys.all_parameters AS a ON a.object_id = r.object_id
+       GROUP BY r.object_id, r.routine_kind, r.n_args
+      UNION ALL
+      SELECT 'sys.parameters', r.object_id, r.routine_kind, r.n_args,
+             COUNT(a.object_id),
+             SUM(CASE WHEN a.parameter_id = 0 THEN 1 ELSE 0 END),
+             SUM(CASE WHEN a.parameter_id = 0 AND a.is_output = 1 AND a.name = '' THEN 1 ELSE 0 END)
+        FROM dbo.bbfp_rid AS r LEFT JOIN sys.parameters AS a ON a.object_id = r.object_id
+       GROUP BY r.object_id, r.routine_kind, r.n_args) AS s
+GROUP BY s.view_name
+ORDER BY s.view_name;
+GO
+
+-- Feature: sys-parameters-c-impl, Property 4 (baseline for the other users)
+SELECT DB_NAME() AS db_name, USER_NAME() AS user_name, v.view_name, COUNT(*) AS test_rows,
+       COUNT(DISTINCT v.object_id) AS test_routines,
+       COUNT(DISTINCT CASE WHEN r.is_granted = 0 THEN v.object_id END) AS ungranted_routines
+FROM (SELECT 'sys.all_parameters' AS view_name, object_id FROM sys.all_parameters
+      UNION ALL SELECT 'sys.parameters', object_id FROM sys.parameters) AS v
+JOIN dbo.bbfp_rid AS r ON r.object_id = v.object_id
+GROUP BY v.view_name
+ORDER BY v.view_name;
+GO
+
+-- Feature: sys-parameters-c-impl, Property 1 and Property 3 (per seed)
+-- new_minus_oracle, oracle_minus_new and user_subset_diff must be 0
+SELECT DB_NAME() AS db_name, USER_NAME() AS user_name, name_tag, seed, view_name, routines,
+       new_rows, oracle_rows, new_minus_oracle, oracle_minus_new, user_subset_diff
+FROM dbo.bbfp_eq_seed ORDER BY name_tag, seed, view_name;
+GO
+
+-- Feature: sys-parameters-c-impl, Property 3 (all routines, including sys)
+-- sys.parameters equals the sys.all_parameters rows whose routine is neither in
+-- sys nor a Shipped_Object; differences must be 0, flags must be 1
+SELECT DB_NAME() AS db_name, USER_NAME() AS user_name, par_minus_user_subset, user_subset_minus_par,
+       total_rows_match, sys_rows_excluded
+FROM dbo.bbfp_eq_subset;
+GO
+
+-- Feature: sys-parameters-c-impl, Property 2 (per seed); violations must be 0
+SELECT DB_NAME() AS db_name, name_tag, seed, view_name, scalar_fns, scalar_fn_violations, tvfs, tvf_violations
+FROM dbo.bbfp_eq_shape ORDER BY name_tag, seed, view_name;
+GO
+
+-- ============================================================================
+-- Run 2: dbo (jdbc_user) in bbfp_db2
+-- ============================================================================
+-- tsql database=bbfp_db2
+-- Feature: sys-parameters-c-impl, Property 1 and Property 3
+SELECT DB_NAME() AS db_name, USER_NAME() AS user_name, view_name, new_test_rows, oracle_test_rows,
+       total_rows_match, sys_rows_compared, new_minus_oracle, oracle_minus_new, not_in_all_parameters
+FROM dbo.bbfp_eq_result ORDER BY view_name;
+GO
+
+-- Dynamic coverage routines (every type in sys.types), flags only
+SELECT DB_NAME() AS db_name, USER_NAME() AS user_name, cov_dyn_all_types_covered, cov_dyn_diff_is_zero,
+       cov_dyn_rows_match, cov_dyn_visible
+FROM dbo.bbfp_eq_cov_dyn;
+GO
+
+-- Feature: sys-parameters-c-impl, Property 2
+SELECT DB_NAME() AS db_name, s.view_name,
+       SUM(CASE WHEN s.routine_kind = 'FN' THEN 1 ELSE 0 END) AS scalar_fns,
+       SUM(CASE WHEN s.routine_kind = 'FN' AND NOT (s.ret_rows = 1 AND s.ret_ok = 1) THEN 1 ELSE 0 END) AS scalar_fn_violations,
+       SUM(CASE WHEN s.routine_kind IN ('TF', 'IF') THEN 1 ELSE 0 END) AS tvfs,
+       SUM(CASE WHEN s.routine_kind IN ('TF', 'IF') AND s.total_rows <> s.n_args THEN 1 ELSE 0 END) AS tvf_violations
+FROM (SELECT 'sys.all_parameters' AS view_name, r.object_id, r.routine_kind, r.n_args,
+             COUNT(a.object_id) AS total_rows,
+             SUM(CASE WHEN a.parameter_id = 0 THEN 1 ELSE 0 END) AS ret_rows,
+             SUM(CASE WHEN a.parameter_id = 0 AND a.is_output = 1 AND a.name = '' THEN 1 ELSE 0 END) AS ret_ok
+        FROM dbo.bbfp_rid AS r LEFT JOIN sys.all_parameters AS a ON a.object_id = r.object_id
+       GROUP BY r.object_id, r.routine_kind, r.n_args
+      UNION ALL
+      SELECT 'sys.parameters', r.object_id, r.routine_kind, r.n_args,
+             COUNT(a.object_id),
+             SUM(CASE WHEN a.parameter_id = 0 THEN 1 ELSE 0 END),
+             SUM(CASE WHEN a.parameter_id = 0 AND a.is_output = 1 AND a.name = '' THEN 1 ELSE 0 END)
+        FROM dbo.bbfp_rid AS r LEFT JOIN sys.parameters AS a ON a.object_id = r.object_id
+       GROUP BY r.object_id, r.routine_kind, r.n_args) AS s
+GROUP BY s.view_name
+ORDER BY s.view_name;
+GO
+
+-- Feature: sys-parameters-c-impl, Property 4 (baseline for the other users)
+SELECT DB_NAME() AS db_name, USER_NAME() AS user_name, v.view_name, COUNT(*) AS test_rows,
+       COUNT(DISTINCT v.object_id) AS test_routines,
+       COUNT(DISTINCT CASE WHEN r.is_granted = 0 THEN v.object_id END) AS ungranted_routines
+FROM (SELECT 'sys.all_parameters' AS view_name, object_id FROM sys.all_parameters
+      UNION ALL SELECT 'sys.parameters', object_id FROM sys.parameters) AS v
+JOIN dbo.bbfp_rid AS r ON r.object_id = v.object_id
+GROUP BY v.view_name
+ORDER BY v.view_name;
+GO
+
+-- Feature: sys-parameters-c-impl, Property 1 and Property 3 (per seed)
+SELECT DB_NAME() AS db_name, USER_NAME() AS user_name, name_tag, seed, view_name, routines,
+       new_rows, oracle_rows, new_minus_oracle, oracle_minus_new, user_subset_diff
+FROM dbo.bbfp_eq_seed ORDER BY name_tag, seed, view_name;
+GO
+
+-- Feature: sys-parameters-c-impl, Property 3 (all routines, including sys)
+SELECT DB_NAME() AS db_name, USER_NAME() AS user_name, par_minus_user_subset, user_subset_minus_par,
+       total_rows_match, sys_rows_excluded
+FROM dbo.bbfp_eq_subset;
+GO
+
+-- Feature: sys-parameters-c-impl, Property 2 (per seed); violations must be 0
+SELECT DB_NAME() AS db_name, name_tag, seed, view_name, scalar_fns, scalar_fn_violations, tvfs, tvf_violations
+FROM dbo.bbfp_eq_shape ORDER BY name_tag, seed, view_name;
+GO
+
+-- ============================================================================
+-- Run 3: bbfp_exec_user (EXECUTE on a subset) in master
+-- ============================================================================
+-- tsql user=bbfp_exec_login password=12345678 database=master
+-- Feature: sys-parameters-c-impl, Property 1 and Property 3
+SELECT DB_NAME() AS db_name, USER_NAME() AS user_name, view_name, new_test_rows, oracle_test_rows,
+       total_rows_match, sys_rows_compared, new_minus_oracle, oracle_minus_new, not_in_all_parameters
+FROM dbo.bbfp_eq_result ORDER BY view_name;
+GO
+
+-- Dynamic coverage routines (every type in sys.types), flags only
+SELECT DB_NAME() AS db_name, USER_NAME() AS user_name, cov_dyn_all_types_covered, cov_dyn_diff_is_zero,
+       cov_dyn_rows_match, cov_dyn_visible
+FROM dbo.bbfp_eq_cov_dyn;
+GO
+
+-- Feature: sys-parameters-c-impl, Property 4
+-- ungranted_routines must be 0; seen_routines_match_granted (the routines seen
+-- are exactly the granted routines that have rows for dbo) and
+-- fewer_rows_than_dbo must be 1
+SELECT DB_NAME() AS db_name, USER_NAME() AS user_name, g.view_name, g.test_rows, g.test_routines,
+       g.ungranted_routines, g.granted_routines_with_rows_for_dbo,
+       CASE WHEN g.granted_seen = g.granted_routines_with_rows_for_dbo
+                 AND g.test_routines = g.granted_seen THEN 1 ELSE 0 END AS seen_routines_match_granted,
+       CASE WHEN g.test_rows < g.dbo_test_rows THEN 1 ELSE 0 END AS fewer_rows_than_dbo
+FROM (SELECT v.view_name, COUNT(r.object_id) AS test_rows,
+             COUNT(DISTINCT r.object_id) AS test_routines,
+             COUNT(DISTINCT CASE WHEN r.is_granted = 0 THEN r.object_id END) AS ungranted_routines,
+             COUNT(DISTINCT CASE WHEN r.is_granted = 1
+                                  AND ((v.view_name = 'sys.all_parameters' AND r.dbo_all_rows > 0)
+                                    OR (v.view_name = 'sys.parameters' AND r.dbo_par_rows > 0))
+                                 THEN r.object_id END) AS granted_seen,
+             (SELECT COUNT(*) FROM dbo.bbfp_rid AS x WHERE x.is_granted = 1
+                 AND CASE WHEN v.view_name = 'sys.all_parameters' THEN x.dbo_all_rows ELSE x.dbo_par_rows END > 0) AS granted_routines_with_rows_for_dbo,
+             (SELECT SUM(CASE WHEN v.view_name = 'sys.all_parameters' THEN x.dbo_all_rows ELSE x.dbo_par_rows END)
+                FROM dbo.bbfp_rid AS x) AS dbo_test_rows
+        FROM (SELECT 'sys.all_parameters' AS view_name UNION ALL SELECT 'sys.parameters') AS v
+        LEFT JOIN (SELECT 'sys.all_parameters' AS view_name, object_id FROM sys.all_parameters
+                   UNION ALL SELECT 'sys.parameters', object_id FROM sys.parameters) AS p ON p.view_name = v.view_name
+        LEFT JOIN dbo.bbfp_rid AS r ON r.object_id = p.object_id
+       GROUP BY v.view_name) AS g
+ORDER BY g.view_name;
+GO
+
+-- Feature: sys-parameters-c-impl, Property 1 and Property 3 (per seed)
+SELECT DB_NAME() AS db_name, USER_NAME() AS user_name, name_tag, seed, view_name, routines,
+       new_rows, oracle_rows, new_minus_oracle, oracle_minus_new, user_subset_diff
+FROM dbo.bbfp_eq_seed ORDER BY name_tag, seed, view_name;
+GO
+
+-- Feature: sys-parameters-c-impl, Property 3 (all routines, including sys)
+SELECT DB_NAME() AS db_name, USER_NAME() AS user_name, par_minus_user_subset, user_subset_minus_par,
+       total_rows_match, sys_rows_excluded
+FROM dbo.bbfp_eq_subset;
+GO
+
+-- Feature: sys-parameters-c-impl, Property 4 (per seed)
+-- seen_ungranted must be 0; seen_equals_granted (the routines seen are exactly
+-- the granted routines of the seed that have rows for dbo) and
+-- fewer_rows_than_dbo must be 1
+SELECT DB_NAME() AS db_name, USER_NAME() AS user_name, name_tag, seed, view_name, test_rows, seen_routines,
+       seen_ungranted, granted_with_dbo_rows, seen_equals_granted, fewer_rows_than_dbo
+FROM dbo.bbfp_eq_vis ORDER BY name_tag, seed, view_name;
+GO
+
+-- ============================================================================
+-- Run 4: bbfp_exec_user (EXECUTE on a subset) in bbfp_db2
+-- ============================================================================
+-- tsql user=bbfp_exec_login password=12345678 database=bbfp_db2
+-- Feature: sys-parameters-c-impl, Property 1 and Property 3
+SELECT DB_NAME() AS db_name, USER_NAME() AS user_name, view_name, new_test_rows, oracle_test_rows,
+       total_rows_match, sys_rows_compared, new_minus_oracle, oracle_minus_new, not_in_all_parameters
+FROM dbo.bbfp_eq_result ORDER BY view_name;
+GO
+
+-- Dynamic coverage routines (every type in sys.types), flags only
+SELECT DB_NAME() AS db_name, USER_NAME() AS user_name, cov_dyn_all_types_covered, cov_dyn_diff_is_zero,
+       cov_dyn_rows_match, cov_dyn_visible
+FROM dbo.bbfp_eq_cov_dyn;
+GO
+
+-- Feature: sys-parameters-c-impl, Property 4
+SELECT DB_NAME() AS db_name, USER_NAME() AS user_name, g.view_name, g.test_rows, g.test_routines,
+       g.ungranted_routines, g.granted_routines_with_rows_for_dbo,
+       CASE WHEN g.granted_seen = g.granted_routines_with_rows_for_dbo
+                 AND g.test_routines = g.granted_seen THEN 1 ELSE 0 END AS seen_routines_match_granted,
+       CASE WHEN g.test_rows < g.dbo_test_rows THEN 1 ELSE 0 END AS fewer_rows_than_dbo
+FROM (SELECT v.view_name, COUNT(r.object_id) AS test_rows,
+             COUNT(DISTINCT r.object_id) AS test_routines,
+             COUNT(DISTINCT CASE WHEN r.is_granted = 0 THEN r.object_id END) AS ungranted_routines,
+             COUNT(DISTINCT CASE WHEN r.is_granted = 1
+                                  AND ((v.view_name = 'sys.all_parameters' AND r.dbo_all_rows > 0)
+                                    OR (v.view_name = 'sys.parameters' AND r.dbo_par_rows > 0))
+                                 THEN r.object_id END) AS granted_seen,
+             (SELECT COUNT(*) FROM dbo.bbfp_rid AS x WHERE x.is_granted = 1
+                 AND CASE WHEN v.view_name = 'sys.all_parameters' THEN x.dbo_all_rows ELSE x.dbo_par_rows END > 0) AS granted_routines_with_rows_for_dbo,
+             (SELECT SUM(CASE WHEN v.view_name = 'sys.all_parameters' THEN x.dbo_all_rows ELSE x.dbo_par_rows END)
+                FROM dbo.bbfp_rid AS x) AS dbo_test_rows
+        FROM (SELECT 'sys.all_parameters' AS view_name UNION ALL SELECT 'sys.parameters') AS v
+        LEFT JOIN (SELECT 'sys.all_parameters' AS view_name, object_id FROM sys.all_parameters
+                   UNION ALL SELECT 'sys.parameters', object_id FROM sys.parameters) AS p ON p.view_name = v.view_name
+        LEFT JOIN dbo.bbfp_rid AS r ON r.object_id = p.object_id
+       GROUP BY v.view_name) AS g
+ORDER BY g.view_name;
+GO
+
+-- Feature: sys-parameters-c-impl, Property 1 and Property 3 (per seed)
+SELECT DB_NAME() AS db_name, USER_NAME() AS user_name, name_tag, seed, view_name, routines,
+       new_rows, oracle_rows, new_minus_oracle, oracle_minus_new, user_subset_diff
+FROM dbo.bbfp_eq_seed ORDER BY name_tag, seed, view_name;
+GO
+
+-- Feature: sys-parameters-c-impl, Property 3 (all routines, including sys)
+SELECT DB_NAME() AS db_name, USER_NAME() AS user_name, par_minus_user_subset, user_subset_minus_par,
+       total_rows_match, sys_rows_excluded
+FROM dbo.bbfp_eq_subset;
+GO
+
+-- Feature: sys-parameters-c-impl, Property 4 (per seed)
+SELECT DB_NAME() AS db_name, USER_NAME() AS user_name, name_tag, seed, view_name, test_rows, seen_routines,
+       seen_ungranted, granted_with_dbo_rows, seen_equals_granted, fewer_rows_than_dbo
+FROM dbo.bbfp_eq_vis ORDER BY name_tag, seed, view_name;
+GO
+
+-- ============================================================================
+-- Run 5: bbfp_none_user (no grants) in master
+-- ============================================================================
+-- tsql user=bbfp_none_login password=12345678 database=master
+-- Feature: sys-parameters-c-impl, Property 1 and Property 3
+SELECT DB_NAME() AS db_name, USER_NAME() AS user_name, view_name, new_test_rows, oracle_test_rows,
+       total_rows_match, sys_rows_compared, new_minus_oracle, oracle_minus_new, not_in_all_parameters
+FROM dbo.bbfp_eq_result ORDER BY view_name;
+GO
+
+-- Dynamic coverage routines (every type in sys.types), flags only
+SELECT DB_NAME() AS db_name, USER_NAME() AS user_name, cov_dyn_all_types_covered, cov_dyn_diff_is_zero,
+       cov_dyn_rows_match, cov_dyn_visible
+FROM dbo.bbfp_eq_cov_dyn;
+GO
+
+-- Feature: sys-parameters-c-impl, Property 4
+-- test_rows must be 0
+SELECT DB_NAME() AS db_name, USER_NAME() AS user_name, v.view_name, COUNT(r.object_id) AS test_rows
+FROM (SELECT 'sys.all_parameters' AS view_name UNION ALL SELECT 'sys.parameters') AS v
+LEFT JOIN (SELECT 'sys.all_parameters' AS view_name, object_id FROM sys.all_parameters
+           UNION ALL SELECT 'sys.parameters', object_id FROM sys.parameters) AS p ON p.view_name = v.view_name
+LEFT JOIN dbo.bbfp_rid AS r ON r.object_id = p.object_id
+GROUP BY v.view_name
+ORDER BY v.view_name;
+GO
+
+-- Feature: sys-parameters-c-impl, Property 1 and Property 3 (per seed)
+SELECT DB_NAME() AS db_name, USER_NAME() AS user_name, name_tag, seed, view_name, routines,
+       new_rows, oracle_rows, new_minus_oracle, oracle_minus_new, user_subset_diff
+FROM dbo.bbfp_eq_seed ORDER BY name_tag, seed, view_name;
+GO
+
+-- Feature: sys-parameters-c-impl, Property 3 (all routines, including sys)
+SELECT DB_NAME() AS db_name, USER_NAME() AS user_name, par_minus_user_subset, user_subset_minus_par,
+       total_rows_match, sys_rows_excluded
+FROM dbo.bbfp_eq_subset;
+GO
+
+-- Feature: sys-parameters-c-impl, Property 4 (per seed)
+-- test_rows and seen_routines must be 0
+SELECT DB_NAME() AS db_name, USER_NAME() AS user_name, name_tag, seed, view_name, test_rows, seen_routines
+FROM dbo.bbfp_eq_vis ORDER BY name_tag, seed, view_name;
+GO
+
+-- ============================================================================
+-- Run 6: bbfp_none_user (no grants) in bbfp_db2
+-- ============================================================================
+-- tsql user=bbfp_none_login password=12345678 database=bbfp_db2
+-- Feature: sys-parameters-c-impl, Property 1 and Property 3
+SELECT DB_NAME() AS db_name, USER_NAME() AS user_name, view_name, new_test_rows, oracle_test_rows,
+       total_rows_match, sys_rows_compared, new_minus_oracle, oracle_minus_new, not_in_all_parameters
+FROM dbo.bbfp_eq_result ORDER BY view_name;
+GO
+
+-- Dynamic coverage routines (every type in sys.types), flags only
+SELECT DB_NAME() AS db_name, USER_NAME() AS user_name, cov_dyn_all_types_covered, cov_dyn_diff_is_zero,
+       cov_dyn_rows_match, cov_dyn_visible
+FROM dbo.bbfp_eq_cov_dyn;
+GO
+
+-- Feature: sys-parameters-c-impl, Property 4
+SELECT DB_NAME() AS db_name, USER_NAME() AS user_name, v.view_name, COUNT(r.object_id) AS test_rows
+FROM (SELECT 'sys.all_parameters' AS view_name UNION ALL SELECT 'sys.parameters') AS v
+LEFT JOIN (SELECT 'sys.all_parameters' AS view_name, object_id FROM sys.all_parameters
+           UNION ALL SELECT 'sys.parameters', object_id FROM sys.parameters) AS p ON p.view_name = v.view_name
+LEFT JOIN dbo.bbfp_rid AS r ON r.object_id = p.object_id
+GROUP BY v.view_name
+ORDER BY v.view_name;
+GO
+
+-- Feature: sys-parameters-c-impl, Property 1 and Property 3 (per seed)
+SELECT DB_NAME() AS db_name, USER_NAME() AS user_name, name_tag, seed, view_name, routines,
+       new_rows, oracle_rows, new_minus_oracle, oracle_minus_new, user_subset_diff
+FROM dbo.bbfp_eq_seed ORDER BY name_tag, seed, view_name;
+GO
+
+-- Feature: sys-parameters-c-impl, Property 3 (all routines, including sys)
+SELECT DB_NAME() AS db_name, USER_NAME() AS user_name, par_minus_user_subset, user_subset_minus_par,
+       total_rows_match, sys_rows_excluded
+FROM dbo.bbfp_eq_subset;
+GO
+
+-- Feature: sys-parameters-c-impl, Property 4 (per seed)
+SELECT DB_NAME() AS db_name, USER_NAME() AS user_name, name_tag, seed, view_name, test_rows, seen_routines
+FROM dbo.bbfp_eq_vis ORDER BY name_tag, seed, view_name;
+GO
+
+-- ============================================================================
+-- Drop the objects of this file
+-- ============================================================================
+-- psql
+-- The per-seed views read the bbfp_rid tables, so they go first
+DROP VIEW bbfp_db2_dbo.bbfp_eq_vis, bbfp_db2_dbo.bbfp_eq_shape, bbfp_db2_dbo.bbfp_eq_subset,
+          bbfp_db2_dbo.bbfp_eq_seed;
+GO
+
+DROP VIEW master_dbo.bbfp_eq_vis, master_dbo.bbfp_eq_shape, master_dbo.bbfp_eq_subset,
+          master_dbo.bbfp_eq_seed;
+GO
+
+DROP VIEW bbf_params_oracle.eq_vis, bbf_params_oracle.eq_shape, bbf_params_oracle.eq_subset,
+          bbf_params_oracle.eq_seed, bbf_params_oracle.eq_all_user, bbf_params_oracle.eq_rid;
+GO
+
+-- tsql
+USE bbfp_db2;
+GO
+
+DROP TABLE dbo.bbfp_rid;
+GO
+
+USE master;
+GO
+
+DROP TABLE dbo.bbfp_rid;
+GO
+
+-- psql
+DROP VIEW bbfp_db2_dbo.bbfp_eq_cov_dyn;
+GO
+
+DROP VIEW master_dbo.bbfp_eq_cov_dyn;
+GO
+
+DROP VIEW bbf_params_oracle.eq_cov_dyn;
+GO
+
+DROP VIEW bbfp_db2_dbo.bbfp_eq_result;
+GO
+
+DROP VIEW master_dbo.bbfp_eq_result;
+GO
+
+DROP VIEW bbf_params_oracle.eq_result;
+GO
+
+DROP VIEW bbf_params_oracle.eq_par_old;
+GO
+
+DROP VIEW bbf_params_oracle.eq_par_new;
+GO
+
+DROP VIEW bbf_params_oracle.eq_all_old;
+GO
+
+DROP VIEW bbf_params_oracle.eq_all_new;
+GO

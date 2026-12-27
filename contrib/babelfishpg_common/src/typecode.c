@@ -263,6 +263,23 @@ get_tsql_datatype_oid(char *type_name)
     return InvalidOid;
 }
 
+/*
+ * Return in *pg_typname and *tsql_typname the pg_typname and tsql_typname
+ * columns of row "index" (0-based) of sys.babelfish_typecode_list(), so C
+ * callers can read the list without going through SQL.  Returns false when
+ * index is out of range.  The strings are static and must not be modified.
+ */
+bool
+get_typecode_names(int index, const char **pg_typname, const char **tsql_typname)
+{
+	if (index < 0 || index >= TOTAL_TYPECODE_COUNT)
+		return false;
+
+	*pg_typname = type_infos[index].pg_typname;
+	*tsql_typname = type_infos[index].tsql_typname;
+	return true;
+}
+
 Oid
 get_type_oid(int type_code)
 {

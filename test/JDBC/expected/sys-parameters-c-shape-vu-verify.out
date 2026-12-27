@@ -1,0 +1,294 @@
+-- tsql
+
+-- Catalog-shape test for sys.all_parameters and sys.parameters
+-- (Feature: sys-parameters-c-impl, task 6.5). Requirements 1.2, 1.3, 1.4,
+-- 1.5, 2.1 to 2.6, 5.4. Output contains no OIDs and no install-specific counts.
+-- Requirements 2.5, 2.6: both views are listed in sys.all_views and
+-- sys.all_objects with name, schema sys, type V, type_desc VIEW, is_ms_shipped 1
+-- (the values recorded in baseline-inventory.md before the change)
+SELECT CAST('all_views' AS VARCHAR(20)) AS src, CAST(v.name AS VARCHAR(128)) AS name,
+       CAST(SCHEMA_NAME(v.schema_id) AS VARCHAR(128)) AS schema_name,
+       CAST(v.type AS VARCHAR(2)) AS type, CAST(v.type_desc AS VARCHAR(60)) AS type_desc,
+       CAST(v.is_ms_shipped AS INT) AS is_ms_shipped,
+       CASE WHEN v.object_id = OBJECT_ID('sys.' + v.name) THEN 1 ELSE 0 END AS object_id_matches
+FROM sys.all_views AS v
+WHERE v.name IN ('all_parameters', 'parameters') AND SCHEMA_NAME(v.schema_id) = 'sys'
+UNION ALL
+SELECT 'all_objects', CAST(o.name AS VARCHAR(128)), CAST(SCHEMA_NAME(o.schema_id) AS VARCHAR(128)),
+       CAST(o.type AS VARCHAR(2)), CAST(o.type_desc AS VARCHAR(60)),
+       CAST(o.is_ms_shipped AS INT),
+       CASE WHEN o.object_id = OBJECT_ID('sys.' + o.name) THEN 1 ELSE 0 END
+FROM sys.all_objects AS o
+WHERE o.name IN ('all_parameters', 'parameters') AND SCHEMA_NAME(o.schema_id) = 'sys'
+ORDER BY src, name
+GO
+~~START~~
+varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#int#!#int
+all_objects#!#all_parameters#!#sys#!#V #!#VIEW#!#1#!#1
+all_objects#!#parameters#!#sys#!#V #!#VIEW#!#1#!#1
+all_views#!#all_parameters#!#sys#!#V #!#VIEW#!#1#!#1
+all_views#!#parameters#!#sys#!#V #!#VIEW#!#1#!#1
+~~END~~
+
+
+-- Every row recorded by the prepare file (possibly before an upgrade) is still
+-- present with the same name, schema, type and type_desc. is_ms_shipped is not
+-- compared here: releases 14.6 to 14.9 and 15.2 to 15.4 report 0 for system
+-- views, so a row recorded there changes in an upgrade. The query above checks
+-- the current value
+SELECT COUNT(*) AS missing_or_changed_rows
+FROM sys_parameters_c_shape_vu_prepare_objs AS s
+WHERE NOT EXISTS (
+    SELECT 1 FROM sys.all_views AS v
+    WHERE s.src = 'all_views' AND CAST(v.name AS VARCHAR(128)) = s.name
+      AND CAST(SCHEMA_NAME(v.schema_id) AS VARCHAR(128)) = s.schema_name
+      AND CAST(v.type AS VARCHAR(2)) = s.type AND CAST(v.type_desc AS VARCHAR(60)) = s.type_desc)
+  AND NOT EXISTS (
+    SELECT 1 FROM sys.all_objects AS o
+    WHERE s.src = 'all_objects' AND CAST(o.name AS VARCHAR(128)) = s.name
+      AND CAST(SCHEMA_NAME(o.schema_id) AS VARCHAR(128)) = s.schema_name
+      AND CAST(o.type AS VARCHAR(2)) = s.type AND CAST(o.type_desc AS VARCHAR(60)) = s.type_desc)
+GO
+~~START~~
+int
+0
+~~END~~
+
+
+-- psql
+-- Fixed search_path so type and function names print the same way everywhere
+SET search_path TO pg_catalog;
+GO
+
+-- Requirements 2.1, 2.2: names, order, types (with typmod) and collations of the
+-- 21 columns of both views. The expected list is the legacy shape recorded in
+-- baseline-inventory.md. Collations are compared by kind, not by name: the
+-- legacy columns carry the default collation of their type, which is the
+-- server collation (bbf_unicode_cp1_ci_as by default, another collation on
+-- servers installed with a different server collation).
+-- Any difference prints a row; no rows means both views match the list.
+WITH expected(attnum, attname, typ, coll) AS (VALUES
+    ( 1, 'object_id',                           'integer',          'none'),
+    ( 2, 'name',                                'sys.sysname',      'type default'),
+    ( 3, 'parameter_id',                        'integer',          'none'),
+    ( 4, 'system_type_id',                      'integer',          'none'),
+    ( 5, 'user_type_id',                        'integer',          'none'),
+    ( 6, 'max_length',                          'smallint',         'none'),
+    ( 7, 'precision',                           'sys.tinyint',      'none'),
+    ( 8, 'scale',                               'sys.tinyint',      'none'),
+    ( 9, 'is_output',                           'sys."bit"',        'none'),
+    (10, 'is_cursor_ref',                       'sys."bit"',        'none'),
+    (11, 'has_default_value',                   'sys."bit"',        'none'),
+    (12, 'is_xml_document',                     'sys."bit"',        'none'),
+    (13, 'default_value',                       'sys.sql_variant',  'type default'),
+    (14, 'xml_collection_id',                   'integer',          'none'),
+    (15, 'is_readonly',                         'sys."bit"',        'none'),
+    (16, 'is_nullable',                         'sys."bit"',        'none'),
+    (17, 'encryption_type',                     'integer',          'none'),
+    (18, 'encryption_type_desc',                'sys.nvarchar(64)', 'type default'),
+    (19, 'encryption_algorithm_name',           'sys.sysname',      'type default'),
+    (20, 'column_encryption_key_id',            'integer',          'none'),
+    (21, 'column_encryption_key_database_name', 'sys.sysname',      'type default')
+),
+views(relname) AS (VALUES ('all_parameters'), ('parameters')),
+actual AS (
+    SELECT c.relname::text AS relname, a.attnum::int AS attnum, a.attname::text AS attname,
+           format_type(a.atttypid, a.atttypmod) AS typ,
+           CASE WHEN a.attcollation = 0 THEN 'none'
+                WHEN a.attcollation = t.typcollation THEN 'type default'
+                ELSE 'other: ' || co.collname::text END AS coll
+    FROM pg_attribute a
+    JOIN pg_class c ON c.oid = a.attrelid
+    JOIN pg_type t ON t.oid = a.atttypid
+    LEFT JOIN pg_collation co ON co.oid = a.attcollation
+    WHERE c.relnamespace = 'sys'::regnamespace
+      AND c.relname IN ('all_parameters', 'parameters')
+      AND a.attnum > 0 AND NOT a.attisdropped
+)
+SELECT * FROM (
+    SELECT 'missing' AS diff, v.relname, e.attnum, e.attname, e.typ, e.coll
+    FROM views v CROSS JOIN expected e
+    EXCEPT
+    SELECT 'missing', relname, attnum, attname, typ, coll FROM actual
+    UNION ALL
+    (SELECT 'unexpected', relname, attnum, attname, typ, coll FROM actual
+     EXCEPT
+     SELECT 'unexpected', v.relname, e.attnum, e.attname, e.typ, e.coll
+     FROM views v CROSS JOIN expected e)
+) d
+ORDER BY relname, attnum, diff;
+GO
+~~START~~
+text#!#text#!#int4#!#text#!#text#!#text
+~~END~~
+
+
+-- The string columns of both views carry one collation, the default collation
+-- of sys.sysname
+SELECT c.relname, COUNT(*) AS string_columns,
+       bool_and(a.attcollation = (SELECT typcollation FROM pg_type WHERE oid = 'sys.sysname'::regtype)) AS sysname_collation
+FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid
+WHERE c.relnamespace = 'sys'::regnamespace AND c.relname IN ('all_parameters', 'parameters')
+  AND a.attnum > 0 AND a.attcollation <> 0
+GROUP BY c.relname
+ORDER BY c.relname;
+GO
+~~START~~
+name#!#int8#!#bool
+all_parameters#!#5#!#t
+parameters#!#5#!#t
+~~END~~
+
+
+-- Requirements 2.3, 2.4: privileges granted to PUBLIC on both views and on the
+-- function (functions without an ACL get the default ACL, which also grants
+-- EXECUTE to PUBLIC)
+SELECT c.relname AS object_name, c.relkind, x.privilege_type, x.is_grantable
+FROM pg_class c, aclexplode(COALESCE(c.relacl, acldefault('r', c.relowner))) x
+WHERE c.relnamespace = 'sys'::regnamespace AND c.relname IN ('all_parameters', 'parameters')
+  AND x.grantee = 0
+UNION ALL
+SELECT p.oid::regprocedure::text, p.prokind, x.privilege_type, x.is_grantable
+FROM pg_proc p, aclexplode(COALESCE(p.proacl, acldefault('f', p.proowner))) x
+WHERE p.pronamespace = 'sys'::regnamespace AND p.proname = 'babelfish_get_parameters'
+  AND x.grantee = 0
+ORDER BY 1, 3;
+GO
+~~START~~
+name#!#char#!#text#!#bool
+all_parameters#!#v#!#SELECT#!#f
+parameters#!#v#!#SELECT#!#f
+sys.babelfish_get_parameters(sys."bit",integer)#!#f#!#EXECUTE#!#f
+~~END~~
+
+
+-- Requirements 1.2, 1.3, 1.4: every pg_depend entry of the views' rewrite
+-- rules apart from the view itself. Expected: only the function and cast
+-- functions, no relation and no PL/pgSQL type helper
+SELECT c.relname AS view_name, d.refclassid::regclass AS ref_catalog,
+       pg_describe_object(d.refclassid, d.refobjid, d.refobjsubid) AS referenced, d.deptype
+FROM pg_rewrite r
+JOIN pg_class c ON c.oid = r.ev_class
+JOIN pg_depend d ON d.classid = 'pg_rewrite'::regclass AND d.objid = r.oid
+WHERE c.relnamespace = 'sys'::regnamespace AND c.relname IN ('all_parameters', 'parameters')
+  AND NOT (d.refclassid = 'pg_class'::regclass AND d.refobjid = c.oid)
+GROUP BY 1, 2, 3, 4
+ORDER BY 1, 3;
+GO
+~~START~~
+name#!#regclass#!#text#!#char
+all_parameters#!#pg_proc#!#function sys.babelfish_get_parameters(sys."bit",integer)#!#n
+all_parameters#!#pg_proc#!#function sys.int4bit(integer)#!#n
+all_parameters#!#pg_proc#!#function sys.nvarchar(sys.nvarchar,integer,boolean)#!#n
+parameters#!#pg_proc#!#function sys.babelfish_get_parameters(sys."bit",integer)#!#n
+parameters#!#pg_proc#!#function sys.int4bit(integer)#!#n
+parameters#!#pg_proc#!#function sys.nvarchar(sys.nvarchar,integer,boolean)#!#n
+~~END~~
+
+
+-- Requirement 1.2 stated directly: no dependency of either view on the helpers,
+-- and Requirements 1.3, 1.4: no dependency on any relation other than itself
+SELECT c.relname AS view_name,
+       COUNT(*) FILTER (WHERE d.refclassid = 'pg_proc'::regclass AND d.refobjid IN (
+           SELECT oid FROM pg_proc WHERE pronamespace = 'sys'::regnamespace AND proname IN
+               ('tsql_type_max_length_helper', 'tsql_type_precision_helper', 'tsql_type_scale_helper')))
+           AS helper_deps,
+       COUNT(*) FILTER (WHERE d.refclassid = 'pg_class'::regclass AND d.refobjid <> c.oid) AS relation_deps
+FROM pg_rewrite r
+JOIN pg_class c ON c.oid = r.ev_class
+JOIN pg_depend d ON d.classid = 'pg_rewrite'::regclass AND d.objid = r.oid
+WHERE c.relnamespace = 'sys'::regnamespace AND c.relname IN ('all_parameters', 'parameters')
+GROUP BY c.relname
+ORDER BY c.relname;
+GO
+~~START~~
+name#!#int8#!#int8
+all_parameters#!#0#!#0
+parameters#!#0#!#0
+~~END~~
+
+
+-- Requirements 1.3, 1.4: the view bodies read only the function, called with
+-- user_objects_only 0 (sys.all_parameters) and 1 (sys.parameters), with no
+-- join, filter, grouping or set operation
+SELECT c.relname AS view_name,
+       pg_get_viewdef(c.oid) ~ ('FROM sys\.babelfish_get_parameters\(\(' ||
+           CASE c.relname WHEN 'all_parameters' THEN '0' ELSE '1' END || '\)::sys\."bit"\) babelfish_get_parameters\(')
+           AS reads_function,
+       pg_get_viewdef(c.oid) !~* '\m(join|where|group|having|union|except|intersect|limit|order)\M'
+           AS no_join_or_filter
+FROM pg_class c
+WHERE c.relnamespace = 'sys'::regnamespace AND c.relname IN ('all_parameters', 'parameters')
+ORDER BY c.relname;
+GO
+~~START~~
+name#!#bool#!#bool
+all_parameters#!#t#!#t
+parameters#!#t#!#t
+~~END~~
+
+
+-- Function properties: C, stable, not strict, parallel restricted, one
+-- default argument, set-returning, security invoker, one overload only
+SELECT p.oid::regprocedure AS signature, l.lanname, p.probin, p.prosrc, p.provolatile,
+       p.proisstrict, p.proparallel, p.pronargs, p.pronargdefaults,
+       pg_get_function_arg_default(p.oid, 2) AS object_id_default,
+       p.proretset, p.prosecdef, p.prokind, p.prorettype::regtype AS rettype,
+       (SELECT COUNT(*) FROM pg_proc q
+        WHERE q.pronamespace = p.pronamespace AND q.proname = p.proname) AS overloads
+FROM pg_proc p JOIN pg_language l ON l.oid = p.prolang
+WHERE p.pronamespace = 'sys'::regnamespace AND p.proname = 'babelfish_get_parameters';
+GO
+~~START~~
+regprocedure#!#name#!#text#!#text#!#char#!#bool#!#char#!#int2#!#int2#!#text#!#bool#!#bool#!#char#!#regtype#!#int8
+sys.babelfish_get_parameters(sys."bit",integer)#!#c#!#babelfishpg_tsql#!#babelfish_get_parameters#!#s#!#f#!#r#!#2#!#1#!#NULL::integer#!#t#!#f#!#f#!#record#!#1
+~~END~~
+
+
+-- The function is a member of the babelfishpg_tsql extension
+SELECT e.extname, d.deptype
+FROM pg_depend d JOIN pg_extension e ON e.oid = d.refobjid
+WHERE d.classid = 'pg_proc'::regclass
+  AND d.objid = 'sys.babelfish_get_parameters(sys.bit, integer)'::regprocedure
+  AND d.refclassid = 'pg_extension'::regclass;
+GO
+~~START~~
+name#!#char
+babelfishpg_tsql#!#e
+~~END~~
+
+
+-- Requirement 1.5: each view is a single Function Scan
+EXPLAIN (COSTS OFF) SELECT * FROM sys.all_parameters;
+GO
+~~START~~
+text
+Function Scan on babelfish_get_parameters
+~~END~~
+
+
+EXPLAIN (COSTS OFF) SELECT * FROM sys.parameters;
+GO
+~~START~~
+text
+Function Scan on babelfish_get_parameters
+~~END~~
+
+
+-- Requirement 5.4: sp_procedure_params_100_managed reads parameter rows through
+-- the function and no longer reads sys.all_parameters (comments are stripped
+-- first, because a comment in the body names the view)
+SELECT p.proname,
+       regexp_replace(p.prosrc, '--[^\n]*', '', 'g') ~* 'sys\.babelfish_get_parameters\s*\(' AS calls_function,
+       regexp_replace(p.prosrc, '--[^\n]*', '', 'g') !~* 'all_parameters' AS no_all_parameters
+FROM pg_proc p
+WHERE p.pronamespace = 'sys'::regnamespace AND p.proname = 'sp_procedure_params_100_managed';
+GO
+~~START~~
+name#!#bool#!#bool
+sp_procedure_params_100_managed#!#t#!#t
+~~END~~
+
+
+RESET search_path;
+GO

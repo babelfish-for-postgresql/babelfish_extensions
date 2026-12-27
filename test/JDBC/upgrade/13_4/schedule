@@ -121,6 +121,7 @@ sp_describe_first_result_set
 sys-all_columns
 sys_all_objects
 sys-all_parameters
+sys-parameters-c-shape
 sys-check_constraints
 sys-column-property
 sys-computed_columns

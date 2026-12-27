@@ -1,0 +1,1065 @@
+
+-- psql
+-- Edge cases for the C implementation of sys.all_parameters and sys.parameters
+-- (Feature: sys-parameters-c-impl, task 6.4). Requirements 3.9, 3.10, 3.11,
+-- 3.13, 4.3, 4.4, 8.1 and 8.4, with the object lookup
+-- sys.babelfish_get_parameters(m, object_id) checked for every case.
+--
+-- Not an upgrade test: it corrupts pg_proc.probin by hand (superuser psql) and
+-- creates a scratch Babelfish database. Do not add it to upgrade schedules or
+-- to single-db runs (it needs multi-db for the scratch database and the
+-- cross-database cases).
+--
+-- Objects (all named pcedge%, all dropped at the end, residue checked):
+--   database pcedge_db with T-SQL routines dbo.pcedge_p_base, pcedge_p_comp,
+--     pcedge_f_short, pcedge_f_strarr, pcedge_p_badjson, pcedge_p_badint;
+--     PostgreSQL objects pcedge_db_dbo.pcedge_comp (composite type),
+--     pcedge_pg_func, pcedge_pg_forged, pcedge_errcheck, views pcedge_cmp and
+--     pcedge_whole
+--   schema pcedge_pgschema (not a Babelfish schema) with domain pcedge_dom
+--   schema pcedge_oracle: this test's own copy of the legacy views
+--     (all_parameters_legacy, parameters_legacy) and helper tables and views
+--   in master: dbo.pcedge_m_ctrl, view dbo.pcedge_cmp, and a temporary
+--     dbo.sp_testlinkedserver (a shipped-object name), created only if master
+--     has no such routine and dropped only if it carries this test's marker
+--     parameter @pcedge_marker
+--
+-- Comparisons run in the PostgreSQL dialect (T-SQL has no EXCEPT ALL) inside
+-- views and a function that T-SQL reads with the database under test as the
+-- current database, so the new views, the legacy copy and the lookup function
+-- see the same current database and current user. Columns are normalized as
+-- in sys-parameters-c-equivalence-vu-verify (strings and default_value as
+-- text COLLATE "C", sys.bit/sys.tinyint/smallint as int).
+--
+-- Documented exception (requirements.md 8.4, design.md "Known differences"):
+-- while a routine of the current database has an unreadable typmod_array, a
+-- view query filtered by object_id to a DIFFERENT routine raises 22P02 on the
+-- new views but returns rows on the legacy view, because the legacy plan
+-- pushes (oid)::integer = X into the pg_proc scan and a view cannot pass its
+-- WHERE clause into the function. Unfiltered queries raise the same error on
+-- both sides; the lookup function and sp_procedure_params_100_managed are
+-- unaffected. The error checks below assert this behavior explicitly.
+-- Residue and conflict check before anything is created. Every count must be
+-- 0 except shipped_name_listed (1: sp_testlinkedserver is a shipped procedure
+-- name in master_dbo, so routines with that name are excluded from
+-- sys.parameters).
+SELECT (SELECT count(*) FROM pg_proc WHERE proname LIKE 'pcedge%')::int AS routines,
+       (SELECT count(*) FROM pg_type WHERE typname LIKE 'pcedge%')::int AS types,
+       (SELECT count(*) FROM pg_namespace WHERE nspname LIKE 'pcedge%')::int AS schemas,
+       (SELECT count(*) FROM pg_class WHERE relname LIKE 'pcedge%')::int AS relations,
+       (SELECT count(*) FROM pg_roles WHERE rolname LIKE 'pcedge%')::int AS roles,
+       (SELECT count(*) FROM sys.babelfish_sysdatabases WHERE name LIKE 'pcedge%')::int AS databases,
+       (SELECT count(*) FROM pg_proc WHERE pronamespace = 'master_dbo'::regnamespace
+           AND proname = 'sp_testlinkedserver')::int AS shipped_name_conflict,
+       (SELECT count(*) FROM sys.shipped_objects_not_in_sys
+           WHERE schemaid = 'master_dbo'::regnamespace AND name = 'sp_testlinkedserver'
+             AND type = 'P')::int AS shipped_name_listed;
+GO
+~~START~~
+int4#!#int4#!#int4#!#int4#!#int4#!#int4#!#int4#!#int4
+0#!#0#!#0#!#0#!#0#!#0#!#0#!#1
+~~END~~
+
+
+-- tsql
+USE master;
+GO
+
+CREATE DATABASE pcedge_db;
+GO
+
+-- psql
+-- A PostgreSQL composite type in a schema of pcedge_db: not a table type, so
+-- it has no sys.types row (Requirement 3.11)
+CREATE TYPE pcedge_db_dbo.pcedge_comp AS (x int);
+GO
+
+-- A domain in a schema that belongs to no Babelfish database: no sys.types row
+CREATE SCHEMA pcedge_pgschema;
+GO
+
+CREATE DOMAIN pcedge_pgschema.pcedge_dom AS int;
+GO
+
+-- tsql
+USE pcedge_db;
+GO
+
+-- Valid routine used as the "other routine" of the corrupt-catalog checks
+CREATE PROCEDURE dbo.pcedge_p_base @a INT, @b VARCHAR(20) OUTPUT, @c DECIMAL(10,3) AS SELECT 1;
+GO
+
+-- Requirement 3.11: @b has a type without a sys.types row
+CREATE PROCEDURE dbo.pcedge_p_comp @a INT, @b dbo.pcedge_comp READONLY, @c INT AS SELECT 1;
+GO
+
+-- Requirement 3.9: typmod_array is shortened to one entry below
+CREATE FUNCTION dbo.pcedge_f_short(@a VARCHAR(20), @b NVARCHAR(30), @c DECIMAL(12,4))
+RETURNS VARCHAR(40) AS BEGIN RETURN @a END;
+GO
+
+-- Requirement 3.9: typmod_array is replaced by a JSON string below
+CREATE FUNCTION dbo.pcedge_f_strarr(@a VARCHAR(20), @b INT) RETURNS INT AS BEGIN RETURN @b END;
+GO
+
+-- Requirement 8.1: probin is made malformed JSON / a non-integer element
+-- for a while below, then restored
+CREATE PROCEDURE dbo.pcedge_p_badjson @a INT AS SELECT 1;
+GO
+
+CREATE PROCEDURE dbo.pcedge_p_badint @a INT AS SELECT 1;
+GO
+
+-- tsql
+USE master;
+GO
+
+-- Requirement 4.4 control: an ordinary routine in master, in both views
+CREATE PROCEDURE dbo.pcedge_m_ctrl @x INT AS SELECT 1;
+GO
+
+-- Requirement 4.4: a routine in master_dbo with a shipped-object name. Created
+-- only if master_dbo has no routine of that name (checked above and again here)
+IF NOT EXISTS (SELECT 1 FROM sys.objects WHERE schema_id = SCHEMA_ID('dbo') AND name = 'sp_testlinkedserver')
+    EXEC ('CREATE PROCEDURE dbo.sp_testlinkedserver @pcedge_marker INT AS SELECT 1');
+GO
+
+-- psql
+-- PostgreSQL-dialect routines in a schema of pcedge_db
+-- Requirement 3.10: probin is NULL, so no typmod_array
+CREATE FUNCTION pcedge_db_dbo.pcedge_pg_func(a int, b text) RETURNS int LANGUAGE sql AS 'SELECT 1';
+GO
+
+-- Requirement 3.11: point and a domain outside the Babelfish schemas have no
+-- sys.types row; a typmod_array with one entry per argument and the return
+-- value is forged below so the routine is eligible
+CREATE FUNCTION pcedge_db_dbo.pcedge_pg_forged(a int, b point, c pcedge_pgschema.pcedge_dom, d text)
+RETURNS int LANGUAGE sql AS 'SELECT 1';
+GO
+
+-- Own copy of the legacy views (Legacy_All_Parameters and Legacy_Parameters),
+-- copied from sys-parameters-c-equivalence-vu-prepare.mix (which copies
+-- sys_views.sql at commit 3ecbba689) with the schema renamed to pcedge_oracle.
+-- Do not edit the view bodies.
+SET search_path TO sys, pg_catalog;
+GO
+
+CREATE SCHEMA pcedge_oracle;
+GO
+
+GRANT USAGE ON SCHEMA pcedge_oracle TO PUBLIC;
+GO
+
+CREATE OR REPLACE VIEW pcedge_oracle.all_parameters_legacy
+AS
+SELECT
+    CAST(ss.p_oid AS INT) AS object_id
+  , CAST(COALESCE(
+      COALESCE(CASE WHEN pg_catalog.octet_length(ss.proargnames[(ss.x).n]) >= 60 THEN (SELECT pg_catalog.lower(bim.original_identifier_name COLLATE "C") FROM sys.babelfish_identifier_mapping bim WHERE bim.truncated_identifier_name = ss.proargnames[(ss.x).n] AND bim.nspname = ss.pronspname AND bim.pg_catalog_type = 'pg_proc'::regclass::oid AND (ss.proname IS NULL OR bim.parent_name = ss.proname) LIMIT 1) END, ss.proargnames[(ss.x).n]::text),
+      ss.proargnames[(ss.x).n], '') AS sys.SYSNAME) AS name
+  , CAST(
+      CASE 
+        WHEN is_out_scalar = 1 THEN 0 -- param_id = 0 for output of scalar function
+        ELSE (ss.x).n
+      END 
+    AS INT) AS parameter_id
+  -- 'system_type_id' is specified as type INT here, and not TINYINT per SQL Server documentation.
+  -- This is because the IDs of system type values generated by
+  -- Babelfish installation will exceed the size of TINYINT
+  , CAST(st.system_type_id AS INT) AS system_type_id
+  , CAST(st.user_type_id AS INT) AS user_type_id
+  , CAST( 
+      CASE
+        WHEN st.is_table_type = 1 THEN -1 -- TVP case
+        WHEN st.is_user_defined = 1 THEN st.max_length -- UDT case
+        WHEN t.oid = 'sys.cursor'::regtype THEN st.max_length -- CURSOR is described as int
+        ELSE sys.tsql_type_max_length_helper(st.name, t.typlen, typmod, true, true)
+      END
+    AS smallint) AS max_length
+  , CAST(
+      CASE
+        WHEN st.is_table_type = 1 THEN 0 -- TVP case
+        WHEN st.is_user_defined = 1  THEN st.precision -- UDT case
+        ELSE sys.tsql_type_precision_helper(st.name, typmod)
+      END
+    AS sys.tinyint) AS precision
+  , CAST(
+      CASE 
+        WHEN st.is_table_type = 1 THEN 0 -- TVP case
+        WHEN st.is_user_defined = 1  THEN st.scale
+        ELSE sys.tsql_type_scale_helper(st.name, typmod,false)
+      END
+    AS sys.tinyint) AS scale
+  , CAST(
+      CASE
+        WHEN is_out_scalar = 1 THEN 1 -- Output of a scalar function
+        WHEN ss.proargmodes[(ss.x).n] in ('o', 'b', 't') THEN 1
+        ELSE 0
+      END 
+    AS sys.bit) AS is_output
+  , CAST(CASE WHEN t.oid = 'sys.cursor'::regtype THEN 1 ELSE 0 END AS sys.bit) AS is_cursor_ref
+  , CAST(0 AS sys.bit) AS has_default_value
+  , CAST(0 AS sys.bit) AS is_xml_document
+  , CAST(NULL AS sys.sql_variant) AS default_value
+  , CAST(0 AS int) AS xml_collection_id
+  , CAST(CASE WHEN st.is_table_type = 1 THEN 1 ELSE 0 END AS sys.bit) AS is_readonly -- TVPs are READONLY
+  , CAST(1 AS sys.bit) AS is_nullable
+  , CAST(NULL AS int) AS encryption_type
+  , CAST(NULL AS sys.nvarchar(64)) AS encryption_type_desc
+  , CAST(NULL AS sys.sysname) AS encryption_algorithm_name
+  , CAST(NULL AS int) AS column_encryption_key_id
+  , CAST(NULL AS sys.sysname) AS column_encryption_key_database_name
+FROM pg_type t
+  -- A CURSOR parameter is described with the int type
+  INNER JOIN sys.types st ON st.user_type_id =
+    CASE WHEN t.oid = 'sys.cursor'::regtype THEN 'pg_catalog.int4'::regtype ELSE t.oid END
+  INNER JOIN 
+  (
+    SELECT
+      p.oid AS p_oid,
+      p.proname,
+      p.pronamespace::regnamespace::name AS pronspname,
+      p.proargnames,
+      p.proargmodes,
+      p.prokind,
+      json_extract_path(CAST(p.probin as json), 'typmod_array') AS typmod_array,
+      information_schema._pg_expandarray(
+      COALESCE(p.proallargtypes,
+        CASE 
+          WHEN p.prokind = 'f' THEN (CAST( p.proargtypes AS oid[]) || p.prorettype) -- Adds return type if not present on proallargtypes
+          ELSE CAST(p.proargtypes AS oid[])
+        END
+      )) AS x
+    FROM pg_proc p
+    WHERE (
+      p.pronamespace in (select schema_id from sys.schemas union all select oid from pg_namespace where nspname = 'sys')
+      AND (pg_has_role(p.proowner, 'USAGE') OR has_function_privilege(p.oid, 'EXECUTE'))
+      AND p.probin like '{%typmod_array%}') -- Needs to have a typmod array in JSON format
+  ) ss ON t.oid = (ss.x).x,
+  COALESCE(pg_get_function_result(ss.p_oid), '') AS return_type,
+  CAST(ss.typmod_array->>(ss.x).n-1 AS INT) AS typmod, 
+  CAST(
+    CASE
+      WHEN ss.prokind = 'f' AND ss.proargnames[(ss.x).n] IS NULL THEN 1 -- checks if param is output of scalar function
+      ELSE 0
+    END 
+  AS INT) AS is_out_scalar
+WHERE ( -- If it is a Table function, we only want the inputs
+      return_type NOT LIKE 'TABLE(%' OR 
+      (return_type LIKE 'TABLE(%' AND ss.proargmodes[(ss.x).n] = 'i'));
+GO
+
+GRANT SELECT ON pcedge_oracle.all_parameters_legacy TO PUBLIC;
+GO
+
+CREATE OR REPLACE VIEW pcedge_oracle.parameters_legacy
+AS
+SELECT
+    ap.object_id
+  , ap.name
+  , ap.parameter_id
+  , ap.system_type_id
+  , ap.user_type_id
+  , ap.max_length
+  , ap.precision
+  , ap.scale
+  , ap.is_output
+  , ap.is_cursor_ref
+  , ap.has_default_value
+  , ap.is_xml_document
+  , ap.default_value
+  , ap.xml_collection_id
+  , ap.is_readonly
+  , ap.is_nullable
+  , ap.encryption_type
+  , ap.encryption_type_desc
+  , ap.encryption_algorithm_name
+  , ap.column_encryption_key_id
+  , ap.column_encryption_key_database_name
+FROM pcedge_oracle.all_parameters_legacy AS ap
+INNER JOIN pg_catalog.pg_proc AS p ON p.oid = CAST(ap.object_id AS oid)
+INNER JOIN pg_catalog.pg_namespace AS s ON s.oid = p.pronamespace
+-- User objects only: not in the sys schema and not a shipped object in another schema
+WHERE s.nspname <> 'sys'
+  AND NOT EXISTS (SELECT 1 FROM sys.shipped_objects_not_in_sys AS nis
+                  WHERE nis.schemaid = p.pronamespace AND nis.name = p.proname
+                    AND nis.type IN ('P', 'FN', 'IF', 'TF', 'AF'));
+GO
+
+RESET search_path;
+GO
+
+-- probin of every pcedge_db routine before any change, used to restore them
+CREATE TABLE pcedge_oracle.saved_probin AS
+SELECT p.oid, p.proname, p.probin FROM pg_catalog.pg_proc AS p
+WHERE p.pronamespace = 'pcedge_db_dbo'::regnamespace AND p.proname LIKE 'pcedge%';
+GO
+~~ROW COUNT: 8~~
+
+
+-- Which routines have a typmod_array before the changes below (3.10: the
+-- PG-dialect routines have none)
+SELECT proname, probin IS NOT NULL AND probin LIKE '{%typmod_array%}' AS has_typmod_array
+FROM pcedge_oracle.saved_probin ORDER BY proname;
+GO
+~~START~~
+name#!#bool
+pcedge_f_short#!#t
+pcedge_f_strarr#!#t
+pcedge_p_badint#!#t
+pcedge_p_badjson#!#t
+pcedge_p_base#!#t
+pcedge_p_comp#!#t
+pcedge_pg_forged#!#f
+pcedge_pg_func#!#f
+~~END~~
+
+
+-- Requirement 3.9: one typmod entry left for three arguments and a return value
+UPDATE pg_catalog.pg_proc SET probin = jsonb_set(probin::jsonb, '{typmod_array}', '["20"]')::text
+WHERE pronamespace = 'pcedge_db_dbo'::regnamespace AND proname = 'pcedge_f_short';
+GO
+~~ROW COUNT: 1~~
+
+
+-- Requirement 3.9: typmod_array is a JSON string, so every typmod is NULL
+UPDATE pg_catalog.pg_proc SET probin = jsonb_set(probin::jsonb, '{typmod_array}', '"abc"')::text
+WHERE pronamespace = 'pcedge_db_dbo'::regnamespace AND proname = 'pcedge_f_strarr';
+GO
+~~ROW COUNT: 1~~
+
+
+-- Requirement 3.11: makes the PG function eligible (four arguments plus the
+-- return value)
+UPDATE pg_catalog.pg_proc
+SET probin = '{"version_num": "1", "typmod_array": ["-1", "-1", "-1", "-1", "-1"], "original_probin": ""}'
+WHERE pronamespace = 'pcedge_db_dbo'::regnamespace AND proname = 'pcedge_pg_forged';
+GO
+~~ROW COUNT: 1~~
+
+
+SELECT proname, probin FROM pg_catalog.pg_proc
+WHERE pronamespace = 'pcedge_db_dbo'::regnamespace AND proname IN ('pcedge_f_short', 'pcedge_f_strarr', 'pcedge_pg_forged')
+ORDER BY proname;
+GO
+~~START~~
+name#!#text
+pcedge_f_short#!#{"version_num": "1", "typmod_array": ["20"], "original_probin": ""}
+pcedge_f_strarr#!#{"version_num": "1", "typmod_array": "abc", "original_probin": ""}
+pcedge_pg_forged#!#{"version_num": "1", "typmod_array": ["-1", "-1", "-1", "-1", "-1"], "original_probin": ""}
+~~END~~
+
+
+-- Cases. proname NULL means every sys routine that has a typmod_array.
+CREATE TABLE pcedge_oracle.cases (ord int PRIMARY KEY, category text, home_db text, nspname name, proname name);
+GO
+
+INSERT INTO pcedge_oracle.cases VALUES
+    ( 1, 'base procedure',                  'pcedge_db', 'pcedge_db_dbo', 'pcedge_p_base'),
+    ( 2, '3.9 shortened typmod_array',      'pcedge_db', 'pcedge_db_dbo', 'pcedge_f_short'),
+    ( 3, '3.9 typmod_array not an array',   'pcedge_db', 'pcedge_db_dbo', 'pcedge_f_strarr'),
+    ( 4, '3.10 PG-dialect function',        'pcedge_db', 'pcedge_db_dbo', 'pcedge_pg_func'),
+    ( 5, '3.11 composite argument',         'pcedge_db', 'pcedge_db_dbo', 'pcedge_p_comp'),
+    ( 6, '3.11 point and foreign domain',   'pcedge_db', 'pcedge_db_dbo', 'pcedge_pg_forged'),
+    ( 7, '4.3 sys routines (sign only)',    'any',       'sys',           NULL),
+    ( 8, '4.3 sys.sp_who',                  'any',       'sys',           'sp_who'),
+    ( 9, '4.4 control routine',             'master',    'master_dbo',    'pcedge_m_ctrl'),
+    (10, '4.4 shipped name',                'master',    'master_dbo',    'sp_testlinkedserver');
+GO
+~~ROW COUNT: 10~~
+
+
+CREATE VIEW pcedge_oracle.case_ids AS
+SELECT c.ord, p.oid::int AS object_id
+FROM pcedge_oracle.cases AS c
+JOIN pg_catalog.pg_namespace AS n ON n.nspname = c.nspname
+JOIN pg_catalog.pg_proc AS p ON p.pronamespace = n.oid
+ AND (p.proname = c.proname OR (c.proname IS NULL AND p.probin LIKE '{%typmod_array%}'));
+GO
+
+-- Normalized projections of the new views, the legacy copy and the lookup
+CREATE VIEW pcedge_oracle.v_new_all AS
+SELECT object_id, name::text COLLATE "C" AS name, parameter_id, system_type_id, user_type_id,
+       max_length::int AS max_length, precision::int AS precision, scale::int AS scale,
+       is_output::int AS is_output, is_cursor_ref::int AS is_cursor_ref,
+       has_default_value::int AS has_default_value, is_xml_document::int AS is_xml_document,
+       default_value::text COLLATE "C" AS default_value, xml_collection_id,
+       is_readonly::int AS is_readonly, is_nullable::int AS is_nullable, encryption_type,
+       encryption_type_desc::text COLLATE "C" AS encryption_type_desc,
+       encryption_algorithm_name::text COLLATE "C" AS encryption_algorithm_name,
+       column_encryption_key_id,
+       column_encryption_key_database_name::text COLLATE "C" AS column_encryption_key_database_name
+FROM sys.all_parameters;
+GO
+
+CREATE VIEW pcedge_oracle.v_old_all AS
+SELECT object_id, name::text COLLATE "C" AS name, parameter_id, system_type_id, user_type_id,
+       max_length::int AS max_length, precision::int AS precision, scale::int AS scale,
+       is_output::int AS is_output, is_cursor_ref::int AS is_cursor_ref,
+       has_default_value::int AS has_default_value, is_xml_document::int AS is_xml_document,
+       default_value::text COLLATE "C" AS default_value, xml_collection_id,
+       is_readonly::int AS is_readonly, is_nullable::int AS is_nullable, encryption_type,
+       encryption_type_desc::text COLLATE "C" AS encryption_type_desc,
+       encryption_algorithm_name::text COLLATE "C" AS encryption_algorithm_name,
+       column_encryption_key_id,
+       column_encryption_key_database_name::text COLLATE "C" AS column_encryption_key_database_name
+FROM pcedge_oracle.all_parameters_legacy;
+GO
+
+CREATE VIEW pcedge_oracle.v_new_par AS
+SELECT object_id, name::text COLLATE "C" AS name, parameter_id, system_type_id, user_type_id,
+       max_length::int AS max_length, precision::int AS precision, scale::int AS scale,
+       is_output::int AS is_output, is_cursor_ref::int AS is_cursor_ref,
+       has_default_value::int AS has_default_value, is_xml_document::int AS is_xml_document,
+       default_value::text COLLATE "C" AS default_value, xml_collection_id,
+       is_readonly::int AS is_readonly, is_nullable::int AS is_nullable, encryption_type,
+       encryption_type_desc::text COLLATE "C" AS encryption_type_desc,
+       encryption_algorithm_name::text COLLATE "C" AS encryption_algorithm_name,
+       column_encryption_key_id,
+       column_encryption_key_database_name::text COLLATE "C" AS column_encryption_key_database_name
+FROM sys.parameters;
+GO
+
+CREATE VIEW pcedge_oracle.v_old_par AS
+SELECT object_id, name::text COLLATE "C" AS name, parameter_id, system_type_id, user_type_id,
+       max_length::int AS max_length, precision::int AS precision, scale::int AS scale,
+       is_output::int AS is_output, is_cursor_ref::int AS is_cursor_ref,
+       has_default_value::int AS has_default_value, is_xml_document::int AS is_xml_document,
+       default_value::text COLLATE "C" AS default_value, xml_collection_id,
+       is_readonly::int AS is_readonly, is_nullable::int AS is_nullable, encryption_type,
+       encryption_type_desc::text COLLATE "C" AS encryption_type_desc,
+       encryption_algorithm_name::text COLLATE "C" AS encryption_algorithm_name,
+       column_encryption_key_id,
+       column_encryption_key_database_name::text COLLATE "C" AS column_encryption_key_database_name
+FROM pcedge_oracle.parameters_legacy;
+GO
+
+-- sys.babelfish_get_parameters(m, object_id) for every case id, m = 0 and 1
+CREATE VIEW pcedge_oracle.v_lookup AS
+SELECT k.ord, m.m, l.object_id, l.name::text COLLATE "C" AS name, l.parameter_id, l.system_type_id, l.user_type_id,
+       l.max_length::int AS max_length, l.precision::int AS precision, l.scale::int AS scale,
+       l.is_output::int AS is_output, l.is_cursor_ref::int AS is_cursor_ref,
+       l.has_default_value::int AS has_default_value, l.is_xml_document::int AS is_xml_document,
+       l.default_value::text COLLATE "C" AS default_value, l.xml_collection_id,
+       l.is_readonly::int AS is_readonly, l.is_nullable::int AS is_nullable, l.encryption_type,
+       l.encryption_type_desc::text COLLATE "C" AS encryption_type_desc,
+       l.encryption_algorithm_name::text COLLATE "C" AS encryption_algorithm_name,
+       l.column_encryption_key_id,
+       l.column_encryption_key_database_name::text COLLATE "C" AS column_encryption_key_database_name
+FROM pcedge_oracle.case_ids AS k
+CROSS JOIN (VALUES (0), (1)) AS m(m)
+CROSS JOIN LATERAL sys.babelfish_get_parameters(CAST(m.m AS sys.bit), k.object_id) AS l;
+GO
+
+-- One row per case, for the current database and current user:
+--   routines:        pg_proc rows of the case (any database)
+--   new_all/old_all: rows in sys.all_parameters / the legacy copy
+--   all_n_o/all_o_n: EXCEPT ALL in both directions (expect 0)
+--   new_par/old_par, par_n_o/par_o_n: the same for sys.parameters
+--   lk0_v/v_lk0:     babelfish_get_parameters(0, id) vs sys.all_parameters
+--                    WHERE object_id = id, both directions (expect 0)
+--   lk1_v/v_lk1:     babelfish_get_parameters(1, id) vs sys.parameters
+-- Row counts of the all-sys-routines case depend on the installed version, so
+-- that case prints sign(count) instead of the count.
+CREATE VIEW pcedge_oracle.cmp AS
+WITH k AS (SELECT * FROM pcedge_oracle.case_ids),
+     na AS (SELECT k.ord, v.* FROM pcedge_oracle.v_new_all AS v JOIN k ON k.object_id = v.object_id),
+     oa AS (SELECT k.ord, v.* FROM pcedge_oracle.v_old_all AS v JOIN k ON k.object_id = v.object_id),
+     np AS (SELECT k.ord, v.* FROM pcedge_oracle.v_new_par AS v JOIN k ON k.object_id = v.object_id),
+     op AS (SELECT k.ord, v.* FROM pcedge_oracle.v_old_par AS v JOIN k ON k.object_id = v.object_id),
+     l0 AS (SELECT ord, object_id, name, parameter_id, system_type_id, user_type_id, max_length, precision,
+                   scale, is_output, is_cursor_ref, has_default_value, is_xml_document, default_value,
+                   xml_collection_id, is_readonly, is_nullable, encryption_type, encryption_type_desc,
+                   encryption_algorithm_name, column_encryption_key_id, column_encryption_key_database_name
+            FROM pcedge_oracle.v_lookup WHERE m = 0),
+     l1 AS (SELECT ord, object_id, name, parameter_id, system_type_id, user_type_id, max_length, precision,
+                   scale, is_output, is_cursor_ref, has_default_value, is_xml_document, default_value,
+                   xml_collection_id, is_readonly, is_nullable, encryption_type, encryption_type_desc,
+                   encryption_algorithm_name, column_encryption_key_id, column_encryption_key_database_name
+            FROM pcedge_oracle.v_lookup WHERE m = 1),
+     r AS (
+        SELECT c.ord, c.category, c.home_db, c.proname IS NULL AS sign_only,
+               (SELECT count(*) FROM k WHERE k.ord = c.ord) AS routines,
+               (SELECT count(*) FROM na WHERE na.ord = c.ord) AS new_all,
+               (SELECT count(*) FROM oa WHERE oa.ord = c.ord) AS old_all,
+               (SELECT count(*) FROM (SELECT * FROM na WHERE ord = c.ord EXCEPT ALL SELECT * FROM oa WHERE ord = c.ord) d) AS all_n_o,
+               (SELECT count(*) FROM (SELECT * FROM oa WHERE ord = c.ord EXCEPT ALL SELECT * FROM na WHERE ord = c.ord) d) AS all_o_n,
+               (SELECT count(*) FROM np WHERE np.ord = c.ord) AS new_par,
+               (SELECT count(*) FROM op WHERE op.ord = c.ord) AS old_par,
+               (SELECT count(*) FROM (SELECT * FROM np WHERE ord = c.ord EXCEPT ALL SELECT * FROM op WHERE ord = c.ord) d) AS par_n_o,
+               (SELECT count(*) FROM (SELECT * FROM op WHERE ord = c.ord EXCEPT ALL SELECT * FROM np WHERE ord = c.ord) d) AS par_o_n,
+               (SELECT count(*) FROM l0 WHERE l0.ord = c.ord) AS lk0,
+               (SELECT count(*) FROM (SELECT * FROM l0 WHERE ord = c.ord EXCEPT ALL SELECT * FROM na WHERE ord = c.ord) d) AS lk0_v,
+               (SELECT count(*) FROM (SELECT * FROM na WHERE ord = c.ord EXCEPT ALL SELECT * FROM l0 WHERE ord = c.ord) d) AS v_lk0,
+               (SELECT count(*) FROM l1 WHERE l1.ord = c.ord) AS lk1,
+               (SELECT count(*) FROM (SELECT * FROM l1 WHERE ord = c.ord EXCEPT ALL SELECT * FROM np WHERE ord = c.ord) d) AS lk1_v,
+               (SELECT count(*) FROM (SELECT * FROM np WHERE ord = c.ord EXCEPT ALL SELECT * FROM l1 WHERE ord = c.ord) d) AS v_lk1
+        FROM pcedge_oracle.cases AS c)
+SELECT ord, category, home_db,
+       (CASE WHEN sign_only THEN sign(routines) ELSE routines END)::int AS routines,
+       (CASE WHEN sign_only THEN sign(new_all) ELSE new_all END)::int AS new_all,
+       (CASE WHEN sign_only THEN sign(old_all) ELSE old_all END)::int AS old_all,
+       all_n_o::int AS all_n_o, all_o_n::int AS all_o_n,
+       (CASE WHEN sign_only THEN sign(new_par) ELSE new_par END)::int AS new_par,
+       (CASE WHEN sign_only THEN sign(old_par) ELSE old_par END)::int AS old_par,
+       par_n_o::int AS par_n_o, par_o_n::int AS par_o_n,
+       (CASE WHEN sign_only THEN sign(lk0) ELSE lk0 END)::int AS lk0,
+       lk0_v::int AS lk0_v, v_lk0::int AS v_lk0,
+       (CASE WHEN sign_only THEN sign(lk1) ELSE lk1 END)::int AS lk1,
+       lk1_v::int AS lk1_v, v_lk1::int AS v_lk1
+FROM r;
+GO
+
+-- Whole-view comparison in the current database (expect 0 differences and
+-- equal totals)
+CREATE VIEW pcedge_oracle.whole AS
+WITH na AS (SELECT * FROM pcedge_oracle.v_new_all), oa AS (SELECT * FROM pcedge_oracle.v_old_all),
+     np AS (SELECT * FROM pcedge_oracle.v_new_par), op AS (SELECT * FROM pcedge_oracle.v_old_par)
+SELECT ((SELECT count(*) FROM na) = (SELECT count(*) FROM oa))::int AS all_totals_equal,
+       (SELECT count(*) FROM (SELECT * FROM na EXCEPT ALL SELECT * FROM oa) d)::int AS all_n_o,
+       (SELECT count(*) FROM (SELECT * FROM oa EXCEPT ALL SELECT * FROM na) d)::int AS all_o_n,
+       ((SELECT count(*) FROM np) = (SELECT count(*) FROM op))::int AS par_totals_equal,
+       (SELECT count(*) FROM (SELECT * FROM np EXCEPT ALL SELECT * FROM op) d)::int AS par_n_o,
+       (SELECT count(*) FROM (SELECT * FROM op EXCEPT ALL SELECT * FROM np) d)::int AS par_o_n;
+GO
+
+-- Error checks for Requirement 8.1 and the documented exception (8.4). Each
+-- query runs in its own subtransaction; outcome is "error <SQLSTATE>: <message>"
+-- or "no error, count <n>" (for unfiltered queries n is 1 if the query
+-- returned rows, because the total depends on the install). "corrupt" is the routine whose probin is broken,
+-- "base" is pcedge_p_base (valid). All checks run in one T-SQL statement:
+-- after this function catches an error, a second statement in the same T-SQL
+-- batch fails with 'schema "dbo" does not exist' (harness note in
+-- task64-findings.md), so each call has a batch of its own.
+-- The function keeps the caller's search_path on purpose: sys.types lists a
+-- system type only if it is visible on the search_path, so with only
+-- pg_catalog on the path both implementations would drop the sys.varchar and
+-- decimal arguments.
+CREATE FUNCTION pcedge_db_dbo.pcedge_errcheck(corrupt_name text)
+RETURNS TABLE (check_no int, query_desc text, outcome text)
+LANGUAGE plpgsql
+SET babelfishpg_tsql.sql_dialect = 'postgres'
+AS $f$
+DECLARE
+    cols constant text := 'object_id, name::text COLLATE "C", parameter_id, system_type_id, user_type_id, '
+        || 'max_length::int, precision::int, scale::int, is_output::int, is_cursor_ref::int, '
+        || 'has_default_value::int, is_xml_document::int, default_value::text COLLATE "C", '
+        || 'xml_collection_id, is_readonly::int, is_nullable::int, encryption_type, '
+        || 'encryption_type_desc::text COLLATE "C", encryption_algorithm_name::text COLLATE "C", '
+        || 'column_encryption_key_id, column_encryption_key_database_name::text COLLATE "C"';
+    base int;
+    bad int;
+    lbl text[];
+    q text[];
+    n bigint;
+BEGIN
+    SELECT p.oid::int INTO base FROM pg_proc AS p
+    WHERE p.pronamespace = 'pcedge_db_dbo'::regnamespace AND p.proname = 'pcedge_p_base';
+    SELECT p.oid::int INTO bad FROM pg_proc AS p
+    WHERE p.pronamespace = 'pcedge_db_dbo'::regnamespace AND p.proname = corrupt_name COLLATE "C";
+    lbl := ARRAY[
+        'sys.all_parameters, unfiltered (count = 1 if any rows)',
+        'legacy all_parameters, unfiltered (count = 1 if any rows)',
+        'sys.parameters, unfiltered (count = 1 if any rows)',
+        'legacy parameters, unfiltered (count = 1 if any rows)',
+        'sys.all_parameters WHERE object_id = corrupt',
+        'legacy all_parameters WHERE object_id = corrupt',
+        'sys.parameters WHERE object_id = corrupt',
+        'legacy parameters WHERE object_id = corrupt',
+        'babelfish_get_parameters(0, corrupt)',
+        'babelfish_get_parameters(1, corrupt)',
+        'sys.all_parameters WHERE object_id = base [documented exception]',
+        'legacy all_parameters WHERE object_id = base',
+        'sys.parameters WHERE object_id = base [documented exception]',
+        'legacy parameters WHERE object_id = base',
+        'babelfish_get_parameters(0, base)',
+        'babelfish_get_parameters(1, base)',
+        'babelfish_get_parameters(0, base) EXCEPT ALL legacy all base',
+        'legacy all base EXCEPT ALL babelfish_get_parameters(0, base)',
+        'babelfish_get_parameters(1, base) EXCEPT ALL legacy par base',
+        'legacy par base EXCEPT ALL babelfish_get_parameters(1, base)'];
+    q := ARRAY[
+        'SELECT (count(*) > 0)::int FROM sys.all_parameters',
+        'SELECT (count(*) > 0)::int FROM pcedge_oracle.all_parameters_legacy',
+        'SELECT (count(*) > 0)::int FROM sys.parameters',
+        'SELECT (count(*) > 0)::int FROM pcedge_oracle.parameters_legacy',
+        format('SELECT count(*) FROM sys.all_parameters WHERE object_id = %s', bad),
+        format('SELECT count(*) FROM pcedge_oracle.all_parameters_legacy WHERE object_id = %s', bad),
+        format('SELECT count(*) FROM sys.parameters WHERE object_id = %s', bad),
+        format('SELECT count(*) FROM pcedge_oracle.parameters_legacy WHERE object_id = %s', bad),
+        format('SELECT count(*) FROM sys.babelfish_get_parameters(CAST(0 AS sys.bit), %s)', bad),
+        format('SELECT count(*) FROM sys.babelfish_get_parameters(CAST(1 AS sys.bit), %s)', bad),
+        format('SELECT count(*) FROM sys.all_parameters WHERE object_id = %s', base),
+        format('SELECT count(*) FROM pcedge_oracle.all_parameters_legacy WHERE object_id = %s', base),
+        format('SELECT count(*) FROM sys.parameters WHERE object_id = %s', base),
+        format('SELECT count(*) FROM pcedge_oracle.parameters_legacy WHERE object_id = %s', base),
+        format('SELECT count(*) FROM sys.babelfish_get_parameters(CAST(0 AS sys.bit), %s)', base),
+        format('SELECT count(*) FROM sys.babelfish_get_parameters(CAST(1 AS sys.bit), %s)', base),
+        format('SELECT count(*) FROM (SELECT %1$s FROM sys.babelfish_get_parameters(CAST(0 AS sys.bit), %2$s) EXCEPT ALL '
+               'SELECT %1$s FROM pcedge_oracle.all_parameters_legacy WHERE object_id = %2$s) d', cols, base),
+        format('SELECT count(*) FROM (SELECT %1$s FROM pcedge_oracle.all_parameters_legacy WHERE object_id = %2$s '
+               'EXCEPT ALL SELECT %1$s FROM sys.babelfish_get_parameters(CAST(0 AS sys.bit), %2$s)) d', cols, base),
+        format('SELECT count(*) FROM (SELECT %1$s FROM sys.babelfish_get_parameters(CAST(1 AS sys.bit), %2$s) EXCEPT ALL '
+               'SELECT %1$s FROM pcedge_oracle.parameters_legacy WHERE object_id = %2$s) d', cols, base),
+        format('SELECT count(*) FROM (SELECT %1$s FROM pcedge_oracle.parameters_legacy WHERE object_id = %2$s '
+               'EXCEPT ALL SELECT %1$s FROM sys.babelfish_get_parameters(CAST(1 AS sys.bit), %2$s)) d', cols, base)];
+    FOR i IN 1 .. array_length(q, 1) LOOP
+        check_no := i;
+        query_desc := lbl[i];
+        BEGIN
+            EXECUTE q[i] INTO n;
+            outcome := 'no error, count ' || n;
+        EXCEPTION WHEN OTHERS THEN
+            outcome := 'error ' || SQLSTATE || ': ' || SQLERRM;
+        END;
+        RETURN NEXT;
+    END LOOP;
+END
+$f$;
+GO
+
+-- T-SQL entry points
+CREATE VIEW pcedge_db_dbo.pcedge_cmp AS SELECT * FROM pcedge_oracle.cmp;
+GO
+
+CREATE VIEW pcedge_db_dbo.pcedge_whole AS SELECT * FROM pcedge_oracle.whole;
+GO
+
+CREATE VIEW master_dbo.pcedge_cmp AS SELECT * FROM pcedge_oracle.cmp;
+GO
+
+GRANT SELECT ON pcedge_db_dbo.pcedge_cmp, pcedge_db_dbo.pcedge_whole, master_dbo.pcedge_cmp TO PUBLIC;
+GO
+
+-- tsql
+USE pcedge_db;
+GO
+
+-- Every case as seen from pcedge_db. Expected:
+--   base procedure: 3 rows in both views
+--   3.9: rows for every argument; columns that need a missing typmod are NULL
+--        (see the listing below)
+--   3.10: no rows (no typmod_array)
+--   3.11 composite argument: 2 rows (@a, @c; @b dropped)
+--   3.11 point and foreign domain: 3 rows (a, d and the return value)
+--   4.3: sys routines in sys.all_parameters, not in sys.parameters
+--   4.4 (routines in master) and 3.13: no rows from pcedge_db
+-- Every difference column (all_n_o ... v_lk1) must be 0.
+SELECT * FROM dbo.pcedge_cmp ORDER BY ord;
+GO
+~~START~~
+int#!#text#!#text#!#int#!#int#!#int#!#int#!#int#!#int#!#int#!#int#!#int#!#int#!#int#!#int#!#int#!#int#!#int
+1#!#base procedure#!#pcedge_db#!#1#!#3#!#3#!#0#!#0#!#3#!#3#!#0#!#0#!#3#!#0#!#0#!#3#!#0#!#0
+2#!#3.9 shortened typmod_array#!#pcedge_db#!#1#!#4#!#4#!#0#!#0#!#4#!#4#!#0#!#0#!#4#!#0#!#0#!#4#!#0#!#0
+3#!#3.9 typmod_array not an array#!#pcedge_db#!#1#!#3#!#3#!#0#!#0#!#3#!#3#!#0#!#0#!#3#!#0#!#0#!#3#!#0#!#0
+4#!#3.10 PG-dialect function#!#pcedge_db#!#1#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0
+5#!#3.11 composite argument#!#pcedge_db#!#1#!#2#!#2#!#0#!#0#!#2#!#2#!#0#!#0#!#2#!#0#!#0#!#2#!#0#!#0
+6#!#3.11 point and foreign domain#!#pcedge_db#!#1#!#3#!#3#!#0#!#0#!#3#!#3#!#0#!#0#!#3#!#0#!#0#!#3#!#0#!#0
+7#!#4.3 sys routines (sign only)#!#any#!#1#!#1#!#1#!#0#!#0#!#0#!#0#!#0#!#0#!#1#!#0#!#0#!#0#!#0#!#0
+8#!#4.3 sys.sp_who#!#any#!#1#!#2#!#2#!#0#!#0#!#0#!#0#!#0#!#0#!#2#!#0#!#0#!#0#!#0#!#0
+9#!#4.4 control routine#!#master#!#1#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0
+10#!#4.4 shipped name#!#master#!#1#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0
+~~END~~
+
+
+SELECT * FROM dbo.pcedge_whole;
+GO
+~~START~~
+int#!#int#!#int#!#int#!#int#!#int
+1#!#0#!#0#!#1#!#0#!#0
+~~END~~
+
+
+-- Explicit values for the pcedge_db routines (type names instead of type ids,
+-- which depend on the install)
+SELECT CAST(OBJECT_NAME(object_id) AS VARCHAR(30)) AS routine, CAST(name AS VARCHAR(20)) AS name,
+       parameter_id, CAST(TYPE_NAME(user_type_id) AS VARCHAR(20)) AS type_name,
+       max_length, precision, scale, CAST(is_output AS INT) AS is_output,
+       CAST(is_cursor_ref AS INT) AS is_cursor_ref, CAST(is_readonly AS INT) AS is_readonly
+FROM sys.all_parameters
+WHERE OBJECT_NAME(object_id) LIKE 'pcedge%'
+ORDER BY routine, parameter_id, name;
+GO
+~~START~~
+varchar#!#varchar#!#int#!#varchar#!#smallint#!#tinyint#!#tinyint#!#int#!#int#!#int
+pcedge_f_short#!##!#0#!#varchar#!#<NULL>#!#<NULL>#!#<NULL>#!#1#!#0#!#0
+pcedge_f_short#!#@a#!#1#!#varchar#!#20#!#0#!#0#!#0#!#0#!#0
+pcedge_f_short#!#@b#!#2#!#nvarchar#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#0#!#0
+pcedge_f_short#!#@c#!#3#!#decimal#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#0#!#0
+pcedge_f_strarr#!##!#0#!#int#!#<NULL>#!#<NULL>#!#<NULL>#!#1#!#0#!#0
+pcedge_f_strarr#!#@a#!#1#!#varchar#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#0#!#0
+pcedge_f_strarr#!#@b#!#2#!#int#!#<NULL>#!#<NULL>#!#<NULL>#!#0#!#0#!#0
+pcedge_p_badint#!#@a#!#1#!#int#!#4#!#10#!#0#!#0#!#0#!#0
+pcedge_p_badjson#!#@a#!#1#!#int#!#4#!#10#!#0#!#0#!#0#!#0
+pcedge_p_base#!#@a#!#1#!#int#!#4#!#10#!#0#!#0#!#0#!#0
+pcedge_p_base#!#@b#!#2#!#varchar#!#20#!#0#!#0#!#1#!#0#!#0
+pcedge_p_base#!#@c#!#3#!#decimal#!#9#!#10#!#3#!#0#!#0#!#0
+pcedge_p_comp#!#@a#!#1#!#int#!#4#!#10#!#0#!#0#!#0#!#0
+pcedge_p_comp#!#@c#!#3#!#int#!#4#!#10#!#0#!#0#!#0#!#0
+pcedge_pg_forged#!##!#0#!#int#!#4#!#10#!#0#!#1#!#0#!#0
+pcedge_pg_forged#!#a#!#1#!#int#!#4#!#10#!#0#!#0#!#0#!#0
+pcedge_pg_forged#!#d#!#4#!#text#!#16#!#0#!#0#!#0#!#0#!#0
+~~END~~
+
+
+-- sys.parameters has the same rows for these routines
+SELECT CAST(OBJECT_NAME(object_id) AS VARCHAR(30)) AS routine, COUNT(*) AS rows_in_sys_parameters
+FROM sys.parameters
+WHERE OBJECT_NAME(object_id) LIKE 'pcedge%'
+GROUP BY OBJECT_NAME(object_id)
+ORDER BY routine;
+GO
+~~START~~
+varchar#!#int
+pcedge_f_short#!#4
+pcedge_f_strarr#!#3
+pcedge_p_badint#!#1
+pcedge_p_badjson#!#1
+pcedge_p_base#!#3
+pcedge_p_comp#!#2
+pcedge_pg_forged#!#3
+~~END~~
+
+
+-- tsql
+USE master;
+GO
+
+-- Every case as seen from master. Expected: pcedge_db cases have routines = 1
+-- and no rows (3.13); the 4.4 control routine is in both views; the
+-- shipped-name routine is in sys.all_parameters (1 row) and not in
+-- sys.parameters, nor in babelfish_get_parameters(1, id) (4.4); sys routines
+-- as from pcedge_db (4.3). Every difference column must be 0.
+SELECT * FROM dbo.pcedge_cmp ORDER BY ord;
+GO
+~~START~~
+int#!#text#!#text#!#int#!#int#!#int#!#int#!#int#!#int#!#int#!#int#!#int#!#int#!#int#!#int#!#int#!#int#!#int
+1#!#base procedure#!#pcedge_db#!#1#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0
+2#!#3.9 shortened typmod_array#!#pcedge_db#!#1#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0
+3#!#3.9 typmod_array not an array#!#pcedge_db#!#1#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0
+4#!#3.10 PG-dialect function#!#pcedge_db#!#1#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0
+5#!#3.11 composite argument#!#pcedge_db#!#1#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0
+6#!#3.11 point and foreign domain#!#pcedge_db#!#1#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0
+7#!#4.3 sys routines (sign only)#!#any#!#1#!#1#!#1#!#0#!#0#!#0#!#0#!#0#!#0#!#1#!#0#!#0#!#0#!#0#!#0
+8#!#4.3 sys.sp_who#!#any#!#1#!#2#!#2#!#0#!#0#!#0#!#0#!#0#!#0#!#2#!#0#!#0#!#0#!#0#!#0
+9#!#4.4 control routine#!#master#!#1#!#1#!#1#!#0#!#0#!#1#!#1#!#0#!#0#!#1#!#0#!#0#!#1#!#0#!#0
+10#!#4.4 shipped name#!#master#!#1#!#1#!#1#!#0#!#0#!#0#!#0#!#0#!#0#!#1#!#0#!#0#!#0#!#0#!#0
+~~END~~
+
+
+-- Explicit values for the master cases and one sys routine (4.3, 4.4)
+SELECT CAST('sys.all_parameters' AS VARCHAR(20)) AS src,
+       CAST(SCHEMA_NAME(o.schema_id) AS VARCHAR(10)) AS sch, CAST(o.name AS VARCHAR(30)) AS routine,
+       CAST(p.name AS VARCHAR(20)) AS name, p.parameter_id, CAST(TYPE_NAME(p.user_type_id) AS VARCHAR(20)) AS type_name,
+       p.max_length, p.precision, p.scale, CAST(p.is_output AS INT) AS is_output
+FROM sys.all_parameters AS p
+JOIN sys.all_objects AS o ON o.object_id = p.object_id
+WHERE (o.schema_id = SCHEMA_ID('dbo') AND o.name IN ('pcedge_m_ctrl', 'sp_testlinkedserver'))
+   OR (o.schema_id = SCHEMA_ID('sys') AND o.name = 'sp_who')
+UNION ALL
+SELECT 'sys.parameters', CAST(SCHEMA_NAME(o.schema_id) AS VARCHAR(10)), CAST(o.name AS VARCHAR(30)),
+       CAST(p.name AS VARCHAR(20)), p.parameter_id, CAST(TYPE_NAME(p.user_type_id) AS VARCHAR(20)),
+       p.max_length, p.precision, p.scale, CAST(p.is_output AS INT)
+FROM sys.parameters AS p
+JOIN sys.all_objects AS o ON o.object_id = p.object_id
+WHERE (o.schema_id = SCHEMA_ID('dbo') AND o.name IN ('pcedge_m_ctrl', 'sp_testlinkedserver'))
+   OR (o.schema_id = SCHEMA_ID('sys') AND o.name = 'sp_who')
+ORDER BY src, sch, routine, parameter_id;
+GO
+~~START~~
+varchar#!#varchar#!#varchar#!#varchar#!#int#!#varchar#!#smallint#!#tinyint#!#tinyint#!#int
+sys.all_parameters#!#dbo#!#pcedge_m_ctrl#!#@x#!#1#!#int#!#4#!#10#!#0#!#0
+sys.all_parameters#!#dbo#!#sp_testlinkedserver#!#@pcedge_marker#!#1#!#int#!#4#!#10#!#0#!#0
+sys.all_parameters#!#sys#!#sp_who#!#@loginame#!#1#!#sysname#!#256#!#0#!#0#!#0
+sys.all_parameters#!#sys#!#sp_who#!#@option#!#2#!#varchar#!#30#!#0#!#0#!#0
+sys.parameters#!#dbo#!#pcedge_m_ctrl#!#@x#!#1#!#int#!#4#!#10#!#0#!#0
+~~END~~
+
+
+-- tsql
+USE pcedge_db;
+GO
+
+-- Control run of the error checks before any probin is broken ("corrupt" is
+-- pcedge_p_badjson, still valid): no check raises an error, base has 3 rows,
+-- pcedge_p_badjson has 1, and the lookup equals the legacy copy
+SELECT check_no, query_desc, outcome FROM dbo.pcedge_errcheck('pcedge_p_badjson') ORDER BY check_no;
+GO
+~~START~~
+int#!#text#!#text
+1#!#sys.all_parameters, unfiltered (count = 1 if any rows)#!#no error, count 1
+2#!#legacy all_parameters, unfiltered (count = 1 if any rows)#!#no error, count 1
+3#!#sys.parameters, unfiltered (count = 1 if any rows)#!#no error, count 1
+4#!#legacy parameters, unfiltered (count = 1 if any rows)#!#no error, count 1
+5#!#sys.all_parameters WHERE object_id = corrupt#!#no error, count 1
+6#!#legacy all_parameters WHERE object_id = corrupt#!#no error, count 1
+7#!#sys.parameters WHERE object_id = corrupt#!#no error, count 1
+8#!#legacy parameters WHERE object_id = corrupt#!#no error, count 1
+9#!#babelfish_get_parameters(0, corrupt)#!#no error, count 1
+10#!#babelfish_get_parameters(1, corrupt)#!#no error, count 1
+11#!#sys.all_parameters WHERE object_id = base [documented exception]#!#no error, count 3
+12#!#legacy all_parameters WHERE object_id = base#!#no error, count 3
+13#!#sys.parameters WHERE object_id = base [documented exception]#!#no error, count 3
+14#!#legacy parameters WHERE object_id = base#!#no error, count 3
+15#!#babelfish_get_parameters(0, base)#!#no error, count 3
+16#!#babelfish_get_parameters(1, base)#!#no error, count 3
+17#!#babelfish_get_parameters(0, base) EXCEPT ALL legacy all base#!#no error, count 0
+18#!#legacy all base EXCEPT ALL babelfish_get_parameters(0, base)#!#no error, count 0
+19#!#babelfish_get_parameters(1, base) EXCEPT ALL legacy par base#!#no error, count 0
+20#!#legacy par base EXCEPT ALL babelfish_get_parameters(1, base)#!#no error, count 0
+~~END~~
+
+
+-- psql
+-- Requirement 8.1, malformed JSON: break the probin of pcedge_p_badjson
+UPDATE pg_catalog.pg_proc SET probin = '{"version_num": "1", "typmod_array": ["-1",}'
+WHERE pronamespace = 'pcedge_db_dbo'::regnamespace AND proname = 'pcedge_p_badjson';
+GO
+~~ROW COUNT: 1~~
+
+
+-- tsql
+USE pcedge_db;
+GO
+
+-- Expected: checks 1-10 raise 22P02 with the same message on the new views,
+-- the legacy copy and the lookup (8.1). Checks 11 and 13 raise 22P02 on the
+-- new views while checks 12 and 14 return 3 rows on the legacy copy: this is
+-- the documented exception (requirements.md 8.4, design.md "Known
+-- differences"), asserted here on purpose. Checks 15-20: the lookup for the
+-- valid routine returns its rows without error and they equal the legacy copy
+-- filtered by object_id (0 differences).
+SELECT check_no, query_desc, outcome FROM dbo.pcedge_errcheck('pcedge_p_badjson') ORDER BY check_no;
+GO
+~~START~~
+int#!#text#!#text
+1#!#sys.all_parameters, unfiltered (count = 1 if any rows)#!#error 22P02: invalid input syntax for type json
+2#!#legacy all_parameters, unfiltered (count = 1 if any rows)#!#error 22P02: invalid input syntax for type json
+3#!#sys.parameters, unfiltered (count = 1 if any rows)#!#error 22P02: invalid input syntax for type json
+4#!#legacy parameters, unfiltered (count = 1 if any rows)#!#error 22P02: invalid input syntax for type json
+5#!#sys.all_parameters WHERE object_id = corrupt#!#error 22P02: invalid input syntax for type json
+6#!#legacy all_parameters WHERE object_id = corrupt#!#error 22P02: invalid input syntax for type json
+7#!#sys.parameters WHERE object_id = corrupt#!#error 22P02: invalid input syntax for type json
+8#!#legacy parameters WHERE object_id = corrupt#!#error 22P02: invalid input syntax for type json
+9#!#babelfish_get_parameters(0, corrupt)#!#error 22P02: invalid input syntax for type json
+10#!#babelfish_get_parameters(1, corrupt)#!#error 22P02: invalid input syntax for type json
+11#!#sys.all_parameters WHERE object_id = base [documented exception]#!#error 22P02: invalid input syntax for type json
+12#!#legacy all_parameters WHERE object_id = base#!#no error, count 3
+13#!#sys.parameters WHERE object_id = base [documented exception]#!#error 22P02: invalid input syntax for type json
+14#!#legacy parameters WHERE object_id = base#!#no error, count 3
+15#!#babelfish_get_parameters(0, base)#!#no error, count 3
+16#!#babelfish_get_parameters(1, base)#!#no error, count 3
+17#!#babelfish_get_parameters(0, base) EXCEPT ALL legacy all base#!#no error, count 0
+18#!#legacy all base EXCEPT ALL babelfish_get_parameters(0, base)#!#no error, count 0
+19#!#babelfish_get_parameters(1, base) EXCEPT ALL legacy par base#!#no error, count 0
+20#!#legacy par base EXCEPT ALL babelfish_get_parameters(1, base)#!#no error, count 0
+~~END~~
+
+
+-- sp_procedure_params_100_managed reads through the lookup, so it is
+-- unaffected by the corrupt routine: 4 rows (@RETURN_VALUE, @a, @b, @c)
+EXEC sp_procedure_params_100_managed @procedure_name = 'pcedge_p_base', @procedure_schema = 'dbo';
+GO
+~~START~~
+varchar#!#smallint#!#smallint#!#int#!#smallint#!#smallint#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#int
+@RETURN_VALUE#!#4#!#8#!#<NULL>#!#10#!#<NULL>#!#<NULL>#!#<NULL>#!#int#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+@a#!#1#!#8#!#<NULL>#!#10#!#<NULL>#!#<NULL>#!#<NULL>#!#int#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+@b#!#2#!#22#!#20#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#varchar#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+@c#!#1#!#5#!#<NULL>#!#10#!#3#!#<NULL>#!#<NULL>#!#decimal#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+~~END~~
+
+
+-- psql
+-- Restore pcedge_p_badjson (always runs, even if the checks above failed)
+UPDATE pg_catalog.pg_proc AS p SET probin = s.probin FROM pcedge_oracle.saved_probin AS s
+WHERE p.oid = s.oid AND s.proname = 'pcedge_p_badjson';
+GO
+~~ROW COUNT: 1~~
+
+
+-- Requirement 8.1, non-integer typmod_array element on an INT argument
+UPDATE pg_catalog.pg_proc SET probin = '{"version_num": "1", "typmod_array": ["abc"], "original_probin": ""}'
+WHERE pronamespace = 'pcedge_db_dbo'::regnamespace AND proname = 'pcedge_p_badint';
+GO
+~~ROW COUNT: 1~~
+
+
+-- tsql
+USE pcedge_db;
+GO
+
+-- Expected: as for malformed JSON, with 22P02 invalid input syntax for type
+-- integer: "abc"; checks 11 and 13 are the documented exception
+SELECT check_no, query_desc, outcome FROM dbo.pcedge_errcheck('pcedge_p_badint') ORDER BY check_no;
+GO
+~~START~~
+int#!#text#!#text
+1#!#sys.all_parameters, unfiltered (count = 1 if any rows)#!#error 22P02: invalid input syntax for type integer: "abc"
+2#!#legacy all_parameters, unfiltered (count = 1 if any rows)#!#error 22P02: invalid input syntax for type integer: "abc"
+3#!#sys.parameters, unfiltered (count = 1 if any rows)#!#error 22P02: invalid input syntax for type integer: "abc"
+4#!#legacy parameters, unfiltered (count = 1 if any rows)#!#error 22P02: invalid input syntax for type integer: "abc"
+5#!#sys.all_parameters WHERE object_id = corrupt#!#error 22P02: invalid input syntax for type integer: "abc"
+6#!#legacy all_parameters WHERE object_id = corrupt#!#error 22P02: invalid input syntax for type integer: "abc"
+7#!#sys.parameters WHERE object_id = corrupt#!#error 22P02: invalid input syntax for type integer: "abc"
+8#!#legacy parameters WHERE object_id = corrupt#!#error 22P02: invalid input syntax for type integer: "abc"
+9#!#babelfish_get_parameters(0, corrupt)#!#error 22P02: invalid input syntax for type integer: "abc"
+10#!#babelfish_get_parameters(1, corrupt)#!#error 22P02: invalid input syntax for type integer: "abc"
+11#!#sys.all_parameters WHERE object_id = base [documented exception]#!#error 22P02: invalid input syntax for type integer: "abc"
+12#!#legacy all_parameters WHERE object_id = base#!#no error, count 3
+13#!#sys.parameters WHERE object_id = base [documented exception]#!#error 22P02: invalid input syntax for type integer: "abc"
+14#!#legacy parameters WHERE object_id = base#!#no error, count 3
+15#!#babelfish_get_parameters(0, base)#!#no error, count 3
+16#!#babelfish_get_parameters(1, base)#!#no error, count 3
+17#!#babelfish_get_parameters(0, base) EXCEPT ALL legacy all base#!#no error, count 0
+18#!#legacy all base EXCEPT ALL babelfish_get_parameters(0, base)#!#no error, count 0
+19#!#babelfish_get_parameters(1, base) EXCEPT ALL legacy par base#!#no error, count 0
+20#!#legacy par base EXCEPT ALL babelfish_get_parameters(1, base)#!#no error, count 0
+~~END~~
+
+
+EXEC sp_procedure_params_100_managed @procedure_name = 'pcedge_p_base', @procedure_schema = 'dbo';
+GO
+~~START~~
+varchar#!#smallint#!#smallint#!#int#!#smallint#!#smallint#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#int
+@RETURN_VALUE#!#4#!#8#!#<NULL>#!#10#!#<NULL>#!#<NULL>#!#<NULL>#!#int#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+@a#!#1#!#8#!#<NULL>#!#10#!#<NULL>#!#<NULL>#!#<NULL>#!#int#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+@b#!#2#!#22#!#20#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#varchar#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+@c#!#1#!#5#!#<NULL>#!#10#!#3#!#<NULL>#!#<NULL>#!#decimal#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
+~~END~~
+
+
+-- psql
+-- Restore pcedge_p_badint
+UPDATE pg_catalog.pg_proc AS p SET probin = s.probin FROM pcedge_oracle.saved_probin AS s
+WHERE p.oid = s.oid AND s.proname = 'pcedge_p_badint';
+GO
+~~ROW COUNT: 1~~
+
+
+-- tsql
+USE pcedge_db;
+GO
+
+-- After the restore both views match the legacy copy again
+SELECT * FROM dbo.pcedge_whole;
+GO
+~~START~~
+int#!#int#!#int#!#int#!#int#!#int
+1#!#0#!#0#!#1#!#0#!#0
+~~END~~
+
+
+
+-- psql
+-- ============================================================================
+-- Cleanup. Every statement is idempotent and runs even if an earlier batch
+-- failed.
+-- Put every saved probin back first, so no corrupt routine is left behind
+UPDATE pg_catalog.pg_proc AS p SET probin = s.probin FROM pcedge_oracle.saved_probin AS s
+WHERE p.oid = s.oid AND p.probin IS DISTINCT FROM s.probin;
+GO
+~~ROW COUNT: 3~~
+
+
+DROP VIEW IF EXISTS pcedge_db_dbo.pcedge_cmp, pcedge_db_dbo.pcedge_whole, master_dbo.pcedge_cmp;
+GO
+
+DROP FUNCTION IF EXISTS pcedge_db_dbo.pcedge_errcheck(text);
+GO
+
+DROP FUNCTION IF EXISTS pcedge_db_dbo.pcedge_pg_func(int, text);
+GO
+
+DROP FUNCTION IF EXISTS pcedge_db_dbo.pcedge_pg_forged(int, point, pcedge_pgschema.pcedge_dom, text);
+GO
+
+-- tsql
+USE pcedge_db;
+GO
+
+DROP PROCEDURE IF EXISTS dbo.pcedge_p_base;
+GO
+
+DROP PROCEDURE IF EXISTS dbo.pcedge_p_comp;
+GO
+
+DROP FUNCTION IF EXISTS dbo.pcedge_f_short;
+GO
+
+DROP FUNCTION IF EXISTS dbo.pcedge_f_strarr;
+GO
+
+DROP PROCEDURE IF EXISTS dbo.pcedge_p_badjson;
+GO
+
+DROP PROCEDURE IF EXISTS dbo.pcedge_p_badint;
+GO
+
+-- psql
+DROP TYPE IF EXISTS pcedge_db_dbo.pcedge_comp;
+GO
+
+-- tsql
+USE master;
+GO
+
+DROP PROCEDURE IF EXISTS dbo.pcedge_m_ctrl;
+GO
+
+DROP DATABASE IF EXISTS pcedge_db;
+GO
+
+-- psql
+-- Drop the shipped-name routine only if it is the one this test created (its
+-- only parameter is @pcedge_marker). Dropped from psql with the PostgreSQL
+-- schema name: in T-SQL, DROP PROCEDURE dbo.sp_testlinkedserver resolves to
+-- sys.sp_testlinkedserver.
+DO $d$
+BEGIN
+    IF EXISTS (SELECT 1 FROM pg_catalog.pg_proc
+               WHERE pronamespace = 'master_dbo'::regnamespace AND proname = 'sp_testlinkedserver'
+                 AND proargnames = ARRAY['@pcedge_marker']::text[]) THEN
+        DROP PROCEDURE master_dbo.sp_testlinkedserver(integer);
+    END IF;
+END
+$d$;
+GO
+
+DROP VIEW IF EXISTS pcedge_oracle.whole, pcedge_oracle.cmp, pcedge_oracle.v_lookup,
+    pcedge_oracle.v_new_all, pcedge_oracle.v_old_all, pcedge_oracle.v_new_par, pcedge_oracle.v_old_par,
+    pcedge_oracle.case_ids, pcedge_oracle.parameters_legacy, pcedge_oracle.all_parameters_legacy;
+GO
+
+DROP TABLE IF EXISTS pcedge_oracle.cases, pcedge_oracle.saved_probin;
+GO
+
+DROP SCHEMA IF EXISTS pcedge_oracle;
+GO
+
+DROP DOMAIN IF EXISTS pcedge_pgschema.pcedge_dom;
+GO
+
+DROP SCHEMA IF EXISTS pcedge_pgschema;
+GO
+
+-- Residue check: every count must be 0 (shipped_name_conflict 0 means the
+-- temporary master_dbo.sp_testlinkedserver is gone)
+SELECT (SELECT count(*) FROM pg_proc WHERE proname LIKE 'pcedge%')::int AS routines,
+       (SELECT count(*) FROM pg_type WHERE typname LIKE 'pcedge%')::int AS types,
+       (SELECT count(*) FROM pg_namespace WHERE nspname LIKE 'pcedge%')::int AS schemas,
+       (SELECT count(*) FROM pg_class WHERE relname LIKE 'pcedge%')::int AS relations,
+       (SELECT count(*) FROM pg_roles WHERE rolname LIKE 'pcedge%')::int AS roles,
+       (SELECT count(*) FROM sys.babelfish_sysdatabases WHERE name LIKE 'pcedge%')::int AS databases,
+       (SELECT count(*) FROM sys.babelfish_namespace_ext WHERE nspname LIKE 'pcedge%')::int AS bbf_schemas,
+       (SELECT count(*) FROM sys.babelfish_identifier_mapping WHERE nspname LIKE 'pcedge%')::int AS ident_mappings,
+       (SELECT count(*) FROM sys.babelfish_function_ext WHERE funcname LIKE 'pcedge%'
+           OR (nspname = 'master_dbo' AND funcname = 'sp_testlinkedserver'))::int AS function_ext,
+       (SELECT count(*) FROM pg_proc WHERE pronamespace = 'master_dbo'::regnamespace
+           AND proname = 'sp_testlinkedserver')::int AS shipped_name_conflict,
+       (SELECT count(*) FROM pg_proc WHERE probin IS NOT NULL AND probin LIKE '%"typmod_array": ["-1",}%')::int AS corrupt_probin;
+GO
+~~START~~
+int4#!#int4#!#int4#!#int4#!#int4#!#int4#!#int4#!#int4#!#int4#!#int4#!#int4
+0#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0#!#0
+~~END~~
+

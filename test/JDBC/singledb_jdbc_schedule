@@ -41,3 +41,10 @@ ignore#!#Test-spatial-functions-3-vu-cleanup
 
 # needs two user databases, not available in single-db mode
 ignore#!#BABEL-2920-MERGE-crossdb
+
+# create a second Babelfish database and compare results across databases
+ignore#!#sys-parameters-c-equivalence-vu-prepare
+ignore#!#sys-parameters-c-equivalence-vu-verify
+ignore#!#sys-parameters-c-equivalence-vu-verify-lookup-vu-verify
+ignore#!#sys-parameters-c-equivalence-vu-cleanup
+ignore#!#sys-parameters-c-edge

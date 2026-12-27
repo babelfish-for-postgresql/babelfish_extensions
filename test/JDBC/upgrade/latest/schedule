@@ -280,6 +280,9 @@ sys-all_parameters
 sys-all_parameters-dep
 sys-parameters
 sys-parameters-dep
+sys-parameters-c-equivalence
+sys-parameters-c-equivalence-vu-verify-lookup
+sys-parameters-c-shape
 sys-all_sql_modules
 sys-all_sql_modules-dep
 sys-all_views

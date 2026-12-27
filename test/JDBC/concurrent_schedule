@@ -23,5 +23,10 @@ first#!#antlr_batch_parse_cache_settings-vu-verify
 # Catalog-view race: sys.objects and sys.all_objects check privileges by
 # object, so an object another unit drops at the same moment fails the read
 non_concurrent#!#sys-partition-constraint-copies-vu-verify
+# The sys.parameters tests create databases, logins and hundreds of routines in master
+# that tests listing all databases, schemas or long identifiers (database_metadata,
+# long-identifiers-catalog) would see while they run
+non_concurrent#!#sys-parameters-c-equivalence-vu-prepare
+non_concurrent#!#sys-parameters-c-edge
 
 # Tests that run last

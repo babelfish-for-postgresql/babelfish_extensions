@@ -1,0 +1,2 @@
+hypothesis>=6.100
+pyodbc>=5.0

@@ -278,6 +278,23 @@ lookup_bbf_ident_mapping(const char *truncated_name,
 								BbfIdentMappingObjType objtype,
 								const char *parent_name)
 {
+	return lookup_bbf_ident_mapping_snapshot(truncated_name, nspname, objtype,
+											 parent_name, NULL);
+}
+
+/*
+ * lookup_bbf_ident_mapping_snapshot - lookup_bbf_ident_mapping() with the
+ * snapshot to scan the catalog with; NULL means the catalog snapshot.  The
+ * C implementation of a catalog view passes the query snapshot, so that it
+ * sees the rows the view's SQL subquery on the catalog would see.
+ */
+char *
+lookup_bbf_ident_mapping_snapshot(const char *truncated_name,
+								  const char *nspname,
+								  BbfIdentMappingObjType objtype,
+								  const char *parent_name,
+								  Snapshot snapshot)
+{
 	Relation	rel;
 	SysScanDesc scan;
 	ScanKeyData scanKey[4];
@@ -292,15 +309,16 @@ lookup_bbf_ident_mapping(const char *truncated_name,
 
 	/*
 	 * All four key columns are known here, so scan the primary-key index for
-	 * an exact match. This is only reached on DDL paths (CREATE/ALTER of
-	 * constraints, parameters, sequences and types), never on the DML or query
-	 * hot path, so a direct catalog lookup is preferable to a dedicated
-	 * syscache.
+	 * an exact match. This is reached on DDL paths (CREATE/ALTER of
+	 * constraints, parameters, sequences and types) and, for parameter names
+	 * of at least 60 bytes only, from sys.babelfish_get_parameters(); neither
+	 * is a DML hot path, so a direct catalog lookup is preferable to a
+	 * dedicated syscache.
 	 */
 	init_bbf_ident_mapping_keys(scanKey, names, 4, nspname, objtype,
 								parent_name, truncated_name);
 	scan = systable_beginscan(rel, get_bbf_ident_mapping_idx_oid(), true,
-							  NULL, 4, scanKey);
+							  snapshot, 4, scanKey);
 
 	tuple = systable_getnext(scan);
 	if (HeapTupleIsValid(tuple))

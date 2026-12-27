@@ -1,0 +1,781 @@
+-- sla 400000
+-- Object lookup checks for sys.babelfish_get_parameters(user_objects_only, object_id)
+-- over the seeded bbfp corpus created by sys-parameters-c-equivalence-vu-prepare.
+-- Feature: sys-parameters-c-impl, Property 5 (Requirements 1.6, 1.7, 1.8, 7.13)
+--
+-- File name: this is a second verify file of the sys-parameters-c-equivalence
+-- test. The runner orders files by the prefix before -vu-prepare/-vu-verify/
+-- -vu-cleanup and then by phase, so a file with its own prefix (for example
+-- sys-parameters-c-lookup-vu-verify) would run after
+-- sys-parameters-c-equivalence-vu-cleanup has dropped the corpus. With the
+-- prefix sys-parameters-c-equivalence this file runs after the prepare file and
+-- before the cleanup file, in the same unit of a concurrent run. It does not
+-- depend on sys-parameters-c-equivalence-vu-verify and uses its own object
+-- names (bbfl_), so the two verify files can run in either order.
+-- The name ends in -vu-verify so that the upgrade workflows run it: they
+-- expand the schedule entry sys-parameters-c-equivalence-vu-verify-lookup to
+-- <entry>-vu-verify (this file) and <entry>-vu-cleanup (no such file), and the
+-- runner takes the prefix before the first -vu-verify.
+--
+-- Property 5: for every corpus routine, as each user (dbo = jdbc_user,
+-- bbfp_exec_user, bbfp_none_user) and in both databases (master, bbfp_db2),
+-- sys.babelfish_get_parameters(m, oid) returns the same multiset of rows as
+-- the view (m = 0: sys.all_parameters, m = 1: sys.parameters) filtered by
+-- object_id = oid. The same holds for object_ids that identify no routine
+-- (0, -1, 2147483647, a table, a type), for routines of the other database, for
+-- sys routines (rows for m = 0, none for m = 1) and for shipped objects. With a
+-- NULL user_objects_only the function returns no rows.
+--
+-- How the comparison runs: dbo.bbfl_ids (one per database, built as dbo) lists
+-- the object_ids by category. The PostgreSQL view dbo.bbfl_lookup_result in each
+-- database LATERAL-joins every object_id to the function for m = 0 and m = 1,
+-- joins the same ids to both views, and counts EXCEPT ALL in both directions
+-- per category and mode over all 21 columns (strings and default_value as text
+-- COLLATE "C", sys.bit/sys.tinyint/smallint as int, as the equivalence verify
+-- does). It is read from a T-SQL connection logged in as the user under test,
+-- with the database under test as the current database, so the function and
+-- the views see the same current database and current_user.
+--
+-- Output columns: lookups = object_ids in the category; func_rows/view_rows and
+-- func_routines/view_routines (routines with rows) are printed for corpus
+-- categories only, because the rows of sys routines depend on the installed
+-- version; has_rows = 1 if the function returned rows (guards against a
+-- vacuous pass); func_minus_view, view_minus_func and null_mode_rows must be 0.
+--
+-- The dynamic coverage routines dbo.bbfp_cov_dyn_p and dbo.bbfp_cov_dyn_fn
+-- (one parameter of every system type in sys.types, so their row counts depend
+-- on the installed extensions) are looked up as category 'cov dyn' and called
+-- through sp_procedure_params_100_managed as group 'cov dyn'. Both are left out
+-- of the count listings and reported only as 0/1 flags.
+--
+-- sp_procedure_params_100_managed: for a sample of corpus routines per seed and
+-- a few special names, the procedure's result is compared with a copy of the
+-- procedure as it was before the lookup argument (dbo.bbfl_sp_pp_legacy, which
+-- filters sys.all_parameters by object_id). Rows are compared per call, in
+-- output order, with strings compared as varbinary.
+--
+-- Objects created here are dropped at the end of this file.
+
+-- tsql
+-- Object ids to look up, resolved as dbo. Names are bracketed by hand: QUOTENAME
+-- returns NULL for the long multibyte routine names.
+USE master;
+GO
+
+SELECT CAST(CONCAT(N'corpus seed ', r.seed) AS NVARCHAR(40)) AS category,
+       OBJECT_ID(N'[' + r.schema_name + N'].[' + r.routine_name + N']') AS object_id
+INTO dbo.bbfl_ids
+FROM dbo.bbfp_routines AS r;
+GO
+
+INSERT INTO dbo.bbfl_ids (category, object_id)
+SELECT N'other database', OBJECT_ID(N'[bbfp_db2].[' + r.schema_name + N'].[' + r.routine_name + N']')
+FROM bbfp_db2.dbo.bbfp_routines AS r;
+GO
+
+INSERT INTO dbo.bbfl_ids (category, object_id) VALUES
+    (N'no routine', 0), (N'no routine', -1), (N'no routine', 2147483647),
+    (N'no routine', OBJECT_ID(N'dbo.bbfp_routines')), (N'no routine', TYPE_ID(N'dbo.bbfp_al_int')),
+    (N'sys routines', OBJECT_ID(N'sys.sp_columns')), (N'sys routines', OBJECT_ID(N'sys.sp_getapplock')),
+    (N'sys routines', OBJECT_ID(N'sys.sp_procedure_params_100_managed')),
+    (N'sys routines', OBJECT_ID(N'sys.sp_special_columns')), (N'sys routines', OBJECT_ID(N'sys.printarg')),
+    (N'shipped objects', OBJECT_ID(N'master.dbo.xp_qv')),
+    (N'shipped objects', OBJECT_ID(N'master.dbo.sp_addlinkedserver')),
+    (N'shipped objects', OBJECT_ID(N'msdb.dbo.fn_syspolicy_is_automation_enabled')),
+    (N'cov dyn', OBJECT_ID(N'dbo.bbfp_cov_dyn_p')), (N'cov dyn', OBJECT_ID(N'dbo.bbfp_cov_dyn_fn'));
+GO
+
+-- unresolved must be 0
+SELECT DB_NAME() AS db_name, category, COUNT(*) AS ids,
+       SUM(CASE WHEN object_id IS NULL THEN 1 ELSE 0 END) AS unresolved
+FROM dbo.bbfl_ids GROUP BY category ORDER BY category;
+GO
+
+USE bbfp_db2;
+GO
+
+SELECT CAST(CONCAT(N'corpus seed ', r.seed) AS NVARCHAR(40)) AS category,
+       OBJECT_ID(N'[' + r.schema_name + N'].[' + r.routine_name + N']') AS object_id
+INTO dbo.bbfl_ids
+FROM dbo.bbfp_routines AS r;
+GO
+
+INSERT INTO dbo.bbfl_ids (category, object_id)
+SELECT N'other database', OBJECT_ID(N'[master].[' + r.schema_name + N'].[' + r.routine_name + N']')
+FROM master.dbo.bbfp_routines AS r;
+GO
+
+INSERT INTO dbo.bbfl_ids (category, object_id) VALUES
+    (N'no routine', 0), (N'no routine', -1), (N'no routine', 2147483647),
+    (N'no routine', OBJECT_ID(N'dbo.bbfp_routines')), (N'no routine', TYPE_ID(N'dbo.bbfp_al_int')),
+    (N'sys routines', OBJECT_ID(N'sys.sp_columns')), (N'sys routines', OBJECT_ID(N'sys.sp_getapplock')),
+    (N'sys routines', OBJECT_ID(N'sys.sp_procedure_params_100_managed')),
+    (N'sys routines', OBJECT_ID(N'sys.sp_special_columns')), (N'sys routines', OBJECT_ID(N'sys.printarg')),
+    (N'shipped objects', OBJECT_ID(N'master.dbo.xp_qv')),
+    (N'shipped objects', OBJECT_ID(N'master.dbo.sp_addlinkedserver')),
+    (N'shipped objects', OBJECT_ID(N'msdb.dbo.fn_syspolicy_is_automation_enabled')),
+    (N'cov dyn', OBJECT_ID(N'dbo.bbfp_cov_dyn_p')), (N'cov dyn', OBJECT_ID(N'dbo.bbfp_cov_dyn_fn'));
+GO
+
+-- unresolved must be 0
+SELECT DB_NAME() AS db_name, category, COUNT(*) AS ids,
+       SUM(CASE WHEN object_id IS NULL THEN 1 ELSE 0 END) AS unresolved
+FROM dbo.bbfl_ids GROUP BY category ORDER BY category;
+GO
+
+USE master;
+GO
+
+-- psql
+-- Feature: sys-parameters-c-impl, Property 5
+-- dbo.bbfl_lookup_result in master_dbo and bbfp_db2_dbo, each over its own
+-- dbo.bbfl_ids. NULL object_ids are left out: a NULL argument means all routines.
+DO $do$
+DECLARE
+    sch text;
+    norm text := 'X.object_id, X.name::text COLLATE "C" AS name, X.parameter_id, X.system_type_id, X.user_type_id, '
+        'X.max_length::int AS max_length, X.precision::int AS precision, X.scale::int AS scale, '
+        'X.is_output::int AS is_output, X.is_cursor_ref::int AS is_cursor_ref, '
+        'X.has_default_value::int AS has_default_value, X.is_xml_document::int AS is_xml_document, '
+        'X.default_value::text COLLATE "C" AS default_value, X.xml_collection_id, '
+        'X.is_readonly::int AS is_readonly, X.is_nullable::int AS is_nullable, X.encryption_type, '
+        'X.encryption_type_desc::text COLLATE "C" AS encryption_type_desc, '
+        'X.encryption_algorithm_name::text COLLATE "C" AS encryption_algorithm_name, '
+        'X.column_encryption_key_id, '
+        'X.column_encryption_key_database_name::text COLLATE "C" AS column_encryption_key_database_name';
+BEGIN
+    FOREACH sch IN ARRAY ARRAY['master_dbo', 'bbfp_db2_dbo'] LOOP
+        EXECUTE pg_catalog.format($v$
+CREATE VIEW %1$I.bbfl_lookup_result AS
+WITH ids AS (SELECT i.category::text COLLATE "C" AS category, i.object_id
+               FROM %1$I.bbfl_ids AS i WHERE i.object_id IS NOT NULL),
+     modes AS (SELECT t.m FROM (VALUES (0), (1)) AS t(m)),
+     fn AS (SELECT md.m, i.category, %2$s
+              FROM ids AS i CROSS JOIN modes AS md
+              CROSS JOIN LATERAL sys.babelfish_get_parameters(CAST(md.m AS sys.bit), i.object_id) AS r),
+     vw AS (SELECT 0 AS m, i.category, %3$s
+              FROM ids AS i JOIN sys.all_parameters AS a ON a.object_id = i.object_id
+            UNION ALL
+            SELECT 1 AS m, i.category, %3$s
+              FROM ids AS i JOIN sys.parameters AS a ON a.object_id = i.object_id),
+     fn_minus_vw AS (SELECT * FROM fn EXCEPT ALL SELECT * FROM vw),
+     vw_minus_fn AS (SELECT * FROM vw EXCEPT ALL SELECT * FROM fn),
+     nul AS (SELECT i.category, pg_catalog.count(r.object_id) AS c
+               FROM ids AS i
+               LEFT JOIN LATERAL sys.babelfish_get_parameters(CAST(NULL AS sys.bit), i.object_id) AS r ON true
+              GROUP BY i.category),
+     cats AS (SELECT i.category, pg_catalog.count(*) AS lookups FROM ids AS i GROUP BY i.category)
+SELECT c.category, md.m AS user_objects_only, c.lookups::int AS lookups,
+       (SELECT pg_catalog.count(*) FROM fn AS x WHERE x.m = md.m AND x.category = c.category)::int AS func_rows,
+       (SELECT pg_catalog.count(*) FROM vw AS x WHERE x.m = md.m AND x.category = c.category)::int AS view_rows,
+       (SELECT pg_catalog.count(DISTINCT x.object_id) FROM fn AS x WHERE x.m = md.m AND x.category = c.category)::int AS func_routines,
+       (SELECT pg_catalog.count(DISTINCT x.object_id) FROM vw AS x WHERE x.m = md.m AND x.category = c.category)::int AS view_routines,
+       (SELECT pg_catalog.count(*) FROM fn_minus_vw AS x WHERE x.m = md.m AND x.category = c.category)::int AS func_minus_view,
+       (SELECT pg_catalog.count(*) FROM vw_minus_fn AS x WHERE x.m = md.m AND x.category = c.category)::int AS view_minus_func,
+       (SELECT n.c FROM nul AS n WHERE n.category = c.category)::int AS null_mode_rows
+FROM cats AS c CROSS JOIN modes AS md
+$v$, sch, replace(norm, 'X.', 'r.'), replace(norm, 'X.', 'a.'));
+        EXECUTE pg_catalog.format('GRANT SELECT ON %I.bbfl_lookup_result TO PUBLIC', sch);
+    END LOOP;
+END
+$do$;
+GO
+
+-- Copy of sys.sp_procedure_params_100_managed as it was before the lookup
+-- argument (babelfishpg_tsql.sql at commit 3ecbba689): it joins
+-- sys.all_parameters filtered by object_id. Only the name changes.
+DO $do$
+DECLARE
+    sch text;
+BEGIN
+    FOREACH sch IN ARRAY ARRAY['master_dbo', 'bbfp_db2_dbo'] LOOP
+        EXECUTE pg_catalog.format($p$
+CREATE PROCEDURE %1$I.bbfl_sp_pp_legacy(IN "@procedure_name" sys.sysname,
+                                                                IN "@group_number" integer DEFAULT 1, 
+                                                                IN "@procedure_schema" sys.sysname DEFAULT NULL, 
+                                                                IN "@parameter_name" sys.sysname DEFAULT NULL)
+AS $body$
+BEGIN
+	IF @procedure_schema IS NULL OR @procedure_schema = ''
+		BEGIN
+			SELECT @procedure_schema = default_schema_name from sys.babelfish_authid_user_ext WHERE orig_username = user_name() AND database_name = sys.bbf_cur_db() collate database_default;
+		END
+
+        SELECT 	v.column_name AS [PARAMETER_NAME],
+		CAST (CASE v.column_type
+			WHEN 5 THEN 4
+                        WHEN 3 THEN 4
+                        ELSE v.column_type END
+                     	AS smallint) AS [PARAMETER_TYPE],
+        	CAST (CASE
+			WHEN p.is_readonly = 1 THEN 30 -- table-valued parameter
+			ELSE CASE bt.type_name
+			WHEN 'int' THEN 8
+                        WHEN 'nchar' THEN 10
+                        WHEN 'char' THEN 3
+                        WHEN 'date' THEN 31
+                        WHEN 'nvarchar' THEN 12
+                        WHEN 'varchar' THEN 22
+                        WHEN 'table' THEN 23
+                        WHEN 'datetime' THEN 4
+                        WHEN 'datetime2' THEN 33
+                        WHEN 'datetimeoffset' THEN 34
+                        WHEN 'smalldatetime' THEN 15
+			WHEN 'time' THEN 32
+                        WHEN 'decimal' THEN 5
+			WHEN 'numeric' THEN 5
+                        WHEN 'float' THEN 6
+                        WHEN 'real' THEN 13
+                        WHEN 'nchar' THEN 10
+                        WHEN 'flag' THEN 2
+                        WHEN 'money' THEN 9
+                        WHEN 'smallmoney' THEN 17
+                        WHEN 'tinyint' THEN 20
+                        WHEN 'smallint' THEN 16
+                        WHEN 'bigint' THEN 0
+                        WHEN 'bit' THEN 2
+			WHEN 'text' THEN 18
+			WHEN 'ntext' THEN 11
+			WHEN 'binary' THEN 1
+			WHEN 'varbinary' THEN 21
+			WHEN 'image' THEN 7
+			WHEN 'uniqueidentifier' THEN 14
+			WHEN 'sql_variant' THEN 23
+			WHEN 'xml' THEN 25
+			WHEN 'timestamp' THEN 19
+			WHEN 'rowversion' THEN 19
+                        ELSE 0 END END
+                	AS smallint) AS [MANAGED_DATA_TYPE],
+        	CAST (CASE 
+			WHEN bt.type_name IN (N'nchar', N'nvarchar') AND p.max_length <> -1 THEN p.max_length / 2
+			WHEN bt.type_name IN (N'char', N'varchar', N'binary', N'varbinary', N'timestamp', N'rowversion') AND p.max_length <> -1 THEN p.max_length
+			WHEN bt.type_name IN (N'nvarchar', N'varchar', N'varbinary') AND p.max_length = -1 THEN 0
+                	WHEN bt.type_name IN (N'text', N'image') THEN 2147483647
+                	WHEN bt.type_name = 'ntext' THEN 1073741823
+                	ELSE NULL END 
+			AS INT) AS [CHARACTER_MAXIMUM_LENGTH],
+        	CAST(CASE 
+			WHEN bt.type_name = N'float' THEN 15
+			WHEN bt.type_name = N'real' THEN 7
+			WHEN bt.type_name IN (N'int', N'smallint', N'bigint', N'tinyint', N'decimal', N'numeric', N'money', N'smallmoney') 
+				THEN COALESCE(p.precision, v.PRECISION)
+			ELSE NULL END 
+			AS smallint) AS [NUMERIC_PRECISION],
+        	CAST(CASE 
+			WHEN bt.type_name IN (N'decimal', N'numeric') THEN COALESCE(p.scale, v.SCALE)
+			ELSE NULL END 
+			AS smallint ) AS [NUMERIC_SCALE],
+        	CAST(CASE WHEN p.is_readonly = 1 THEN DB_NAME() ELSE NULL END
+			AS sys.nvarchar(128)) AS [TYPE_CATALOG_NAME],
+        	CAST(CASE WHEN p.is_readonly = 1
+				THEN SCHEMA_NAME((SELECT t.schema_id FROM sys.types AS t WHERE t.user_type_id = p.user_type_id))
+			ELSE NULL END
+			AS sys.nvarchar(128)) AS [TYPE_SCHEMA_NAME],
+        	CAST(CASE
+			WHEN p.is_cursor_ref = 1 THEN 'int'
+			WHEN p.is_readonly = 1 THEN v.TYPE_NAME
+			WHEN v.TYPE_NAME = 'sysname' THEN bt.type_name
+			WHEN bt.type_name <> v.TYPE_NAME THEN NULL -- alias type
+			ELSE v.TYPE_NAME END
+			AS sys.nvarchar(128)) AS [TYPE_NAME],
+        	CAST(NULL AS sys.nvarchar(128)) AS XML_CATALOGNAME,
+        	CAST(NULL AS sys.nvarchar(128)) AS XML_SCHEMANAME,
+        	CAST(NULL AS sys.nvarchar(128)) AS XML_SCHEMACOLLECTIONNAME,
+        	CAST(CASE
+			WHEN bt.type_name = 'datetime' THEN 3
+                    	WHEN bt.type_name IN (N'datetime2', N'datetimeoffset', N'time')
+				THEN CASE WHEN tm.typmod >= 0 THEN tm.typmod -- declared scale
+					ELSE 7 END -- no scale declared: the T-SQL default
+			WHEN bt.type_name IN (N'date', N'smalldatetime') THEN 0
+                    	ELSE NULL END AS int) AS [SS_DATETIME_PRECISION]
+   	FROM sys.sp_sproc_columns_view v
+   	LEFT OUTER JOIN sys.all_parameters AS p 
+	ON (v.column_name = p.name OR (v.column_name = '@RETURN_VALUE' AND p.parameter_id = 0))
+	AND p.object_id = object_id(PG_CATALOG.CONCAT(@procedure_schema, '.', @procedure_name))
+	-- alias types are described by their base type (a CURSOR parameter's is int). sysname is
+	-- described as nvarchar(128), as in SQL Server, because sys.types lists it as a base type.
+	CROSS APPLY (SELECT CAST(CASE WHEN TYPE_NAME(p.system_type_id) = 'sysname' THEN 'nvarchar'
+		ELSE COALESCE(TYPE_NAME(p.system_type_id), v.type_name) END AS sys.sysname)) AS bt(type_name)
+	-- declared typmod (-1 when none was declared): an alias type's own, else the parameter's,
+	-- where the return value comes after the arguments
+	OUTER APPLY (SELECT CASE WHEN bt.type_name <> v.type_name
+			THEN (SELECT ut.typtypmod FROM pg_catalog.pg_type AS ut WHERE ut.oid = CAST(p.user_type_id AS oid))
+			ELSE (SELECT CAST(pg_catalog.json_array_element_text(
+				pg_catalog.json_extract_path(CAST(pr.probin AS pg_catalog.json), 'typmod_array'),
+				CASE WHEN p.parameter_id = 0 THEN pr.pronargs ELSE p.parameter_id - 1 END) AS INT)
+				FROM pg_catalog.pg_proc AS pr WHERE pr.oid = CAST(p.object_id AS oid)) END) AS tm(typmod)
+   	WHERE (v.original_procedure_name = @procedure_name OR sys.babelfish_truncate_identifier(pg_catalog.lower(v.original_procedure_name)) = pg_catalog.lower(@procedure_name))
+    	AND v.procedure_owner = @procedure_schema
+	AND (@parameter_name IS NULL OR column_name = @parameter_name)
+	AND @group_number = 1
+    	ORDER BY PROCEDURE_OWNER, PROCEDURE_NAME, ORDINAL_POSITION;
+END;
+$body$ LANGUAGE pltsql
+$p$, sch);
+        EXECUTE pg_catalog.format('GRANT EXECUTE ON PROCEDURE %I.bbfl_sp_pp_legacy TO PUBLIC', sch);
+    END LOOP;
+END
+$do$;
+GO
+
+-- ============================================================================
+-- Run 1: dbo (jdbc_user) in master
+-- ============================================================================
+-- tsql database=master
+-- Feature: sys-parameters-c-impl, Property 5
+-- func_minus_view, view_minus_func and null_mode_rows must be 0
+SELECT DB_NAME() AS db_name, USER_NAME() AS user_name, category, user_objects_only, lookups,
+       CASE WHEN category LIKE N'corpus%' THEN func_rows END AS func_rows,
+       CASE WHEN category LIKE N'corpus%' THEN view_rows END AS view_rows,
+       CASE WHEN category LIKE N'corpus%' THEN func_routines END AS func_routines,
+       CASE WHEN category LIKE N'corpus%' THEN view_routines END AS view_routines,
+       CASE WHEN func_rows > 0 THEN 1 ELSE 0 END AS has_rows,
+       func_minus_view, view_minus_func, null_mode_rows
+FROM dbo.bbfl_lookup_result WHERE category <> N'cov dyn' ORDER BY category, user_objects_only;
+GO
+
+-- Dynamic coverage routines (every type in sys.types), flags only; all must be
+-- 1 except cov_dyn_has_rows, which is 1 only for dbo
+SELECT DB_NAME() AS db_name, USER_NAME() AS user_name, user_objects_only,
+       CASE WHEN func_minus_view = 0 AND view_minus_func = 0 THEN 1 ELSE 0 END AS cov_dyn_diff_is_zero,
+       CASE WHEN func_rows = view_rows AND func_routines = view_routines THEN 1 ELSE 0 END AS cov_dyn_rows_match,
+       CASE WHEN null_mode_rows = 0 THEN 1 ELSE 0 END AS cov_dyn_null_mode_empty,
+       CASE WHEN func_rows > 0 THEN 1 ELSE 0 END AS cov_dyn_has_rows
+FROM dbo.bbfl_lookup_result WHERE category = N'cov dyn' ORDER BY user_objects_only;
+GO
+
+-- must be 0
+SELECT COUNT(*) AS null_null_rows FROM sys.babelfish_get_parameters(NULL, NULL);
+GO
+
+-- Feature: sys-parameters-c-impl, Property 5 (sp_procedure_params_100_managed)
+-- Per seed, up to 2 routines of each kind with short names and up to 2 with
+-- long names, plus special names. new_minus_legacy and legacy_minus_new must be 0.
+SET NOCOUNT ON;
+CREATE TABLE #bbfl_calls (call_id INT IDENTITY(1, 1), grp NVARCHAR(40), sch NVARCHAR(128), nm NVARCHAR(256));
+INSERT INTO #bbfl_calls (grp, sch, nm)
+SELECT CONCAT(N'corpus seed ', s.seed), s.schema_name, s.routine_name
+FROM (SELECT r.seed, r.schema_name, r.routine_name,
+             ROW_NUMBER() OVER (PARTITION BY r.seed, r.routine_kind, CASE WHEN LEN(r.routine_name) > 12 THEN 1 ELSE 0 END
+                                ORDER BY r.schema_name, r.routine_name) AS rn
+        FROM dbo.bbfp_routines AS r) AS s
+WHERE s.rn <= 2;
+INSERT INTO #bbfl_calls (grp, sch, nm) VALUES
+    (N'special names', N'dbo', N'bbfl_no_such_routine'), (N'special names', N'dbo', N'bbfp1_cov_p.x'),
+    (N'special names', N'dbo', N'bbfp1 cov p'), (N'special names', N'dbo', N'dbo.bbfp1_cov_p'),
+    (N'special names', N'bbfp_s1', N'bbfp1_cov_p'), (N'special names', N'', N'bbfp1_cov_p'),
+    (N'special names', NULL, N'bbfp1_cov_fn'), (N'special names', N'no_such_schema', N'bbfp1_cov_p'),
+    (N'cov dyn', N'dbo', N'bbfp_cov_dyn_p'), (N'cov dyn', N'dbo', N'bbfp_cov_dyn_fn');
+CREATE TABLE #bbfl_new (call_id INT, seq INT IDENTITY(1, 1), PARAMETER_NAME NVARCHAR(256), PARAMETER_TYPE SMALLINT,
+    MANAGED_DATA_TYPE SMALLINT, CHARACTER_MAXIMUM_LENGTH INT, NUMERIC_PRECISION SMALLINT, NUMERIC_SCALE SMALLINT,
+    TYPE_CATALOG_NAME NVARCHAR(128), TYPE_SCHEMA_NAME NVARCHAR(128), TYPE_NAME NVARCHAR(128),
+    XML_CATALOGNAME NVARCHAR(128), XML_SCHEMANAME NVARCHAR(128), XML_SCHEMACOLLECTIONNAME NVARCHAR(128),
+    SS_DATETIME_PRECISION INT);
+CREATE TABLE #bbfl_old (call_id INT, seq INT IDENTITY(1, 1), PARAMETER_NAME NVARCHAR(256), PARAMETER_TYPE SMALLINT,
+    MANAGED_DATA_TYPE SMALLINT, CHARACTER_MAXIMUM_LENGTH INT, NUMERIC_PRECISION SMALLINT, NUMERIC_SCALE SMALLINT,
+    TYPE_CATALOG_NAME NVARCHAR(128), TYPE_SCHEMA_NAME NVARCHAR(128), TYPE_NAME NVARCHAR(128),
+    XML_CATALOGNAME NVARCHAR(128), XML_SCHEMANAME NVARCHAR(128), XML_SCHEMACOLLECTIONNAME NVARCHAR(128),
+    SS_DATETIME_PRECISION INT);
+DECLARE @i INT = 1, @n INT, @s NVARCHAR(128), @p NVARCHAR(256);
+SELECT @n = MAX(call_id) FROM #bbfl_calls;
+WHILE @i <= @n
+BEGIN
+    SELECT @s = sch, @p = nm FROM #bbfl_calls WHERE call_id = @i;
+    INSERT INTO #bbfl_new (PARAMETER_NAME, PARAMETER_TYPE, MANAGED_DATA_TYPE, CHARACTER_MAXIMUM_LENGTH,
+        NUMERIC_PRECISION, NUMERIC_SCALE, TYPE_CATALOG_NAME, TYPE_SCHEMA_NAME, TYPE_NAME, XML_CATALOGNAME,
+        XML_SCHEMANAME, XML_SCHEMACOLLECTIONNAME, SS_DATETIME_PRECISION)
+    EXEC sys.sp_procedure_params_100_managed @procedure_name = @p, @procedure_schema = @s;
+    UPDATE #bbfl_new SET call_id = @i WHERE call_id IS NULL;
+    INSERT INTO #bbfl_old (PARAMETER_NAME, PARAMETER_TYPE, MANAGED_DATA_TYPE, CHARACTER_MAXIMUM_LENGTH,
+        NUMERIC_PRECISION, NUMERIC_SCALE, TYPE_CATALOG_NAME, TYPE_SCHEMA_NAME, TYPE_NAME, XML_CATALOGNAME,
+        XML_SCHEMANAME, XML_SCHEMACOLLECTIONNAME, SS_DATETIME_PRECISION)
+    EXEC dbo.bbfl_sp_pp_legacy @procedure_name = @p, @procedure_schema = @s;
+    UPDATE #bbfl_old SET call_id = @i WHERE call_id IS NULL;
+    SET @i = @i + 1;
+END;
+SELECT * INTO #bbfl_n FROM (SELECT call_id, ROW_NUMBER() OVER (PARTITION BY call_id ORDER BY seq) AS rn,
+    CAST(PARAMETER_NAME AS VARBINARY(1024)) AS pn, PARAMETER_TYPE, MANAGED_DATA_TYPE, CHARACTER_MAXIMUM_LENGTH,
+    NUMERIC_PRECISION, NUMERIC_SCALE, CAST(TYPE_CATALOG_NAME AS VARBINARY(512)) AS tc,
+    CAST(TYPE_SCHEMA_NAME AS VARBINARY(512)) AS ts, CAST(TYPE_NAME AS VARBINARY(512)) AS tn,
+    CAST(XML_CATALOGNAME AS VARBINARY(512)) AS xc, CAST(XML_SCHEMANAME AS VARBINARY(512)) AS xs,
+    CAST(XML_SCHEMACOLLECTIONNAME AS VARBINARY(512)) AS xn, SS_DATETIME_PRECISION FROM #bbfl_new) AS x;
+SELECT * INTO #bbfl_o FROM (SELECT call_id, ROW_NUMBER() OVER (PARTITION BY call_id ORDER BY seq) AS rn,
+    CAST(PARAMETER_NAME AS VARBINARY(1024)) AS pn, PARAMETER_TYPE, MANAGED_DATA_TYPE, CHARACTER_MAXIMUM_LENGTH,
+    NUMERIC_PRECISION, NUMERIC_SCALE, CAST(TYPE_CATALOG_NAME AS VARBINARY(512)) AS tc,
+    CAST(TYPE_SCHEMA_NAME AS VARBINARY(512)) AS ts, CAST(TYPE_NAME AS VARBINARY(512)) AS tn,
+    CAST(XML_CATALOGNAME AS VARBINARY(512)) AS xc, CAST(XML_SCHEMANAME AS VARBINARY(512)) AS xs,
+    CAST(XML_SCHEMACOLLECTIONNAME AS VARBINARY(512)) AS xn, SS_DATETIME_PRECISION FROM #bbfl_old) AS x;
+SELECT * INTO #bbfl_d1 FROM (SELECT * FROM #bbfl_n EXCEPT SELECT * FROM #bbfl_o) AS x;
+SELECT * INTO #bbfl_d2 FROM (SELECT * FROM #bbfl_o EXCEPT SELECT * FROM #bbfl_n) AS x;
+SELECT DB_NAME() AS db_name, USER_NAME() AS user_name, c.grp, COUNT(*) AS calls,
+       SUM((SELECT COUNT(*) FROM #bbfl_n AS x WHERE x.call_id = c.call_id)) AS new_rows,
+       SUM((SELECT COUNT(*) FROM #bbfl_o AS x WHERE x.call_id = c.call_id)) AS legacy_rows,
+       SUM((SELECT COUNT(*) FROM #bbfl_d1 AS x WHERE x.call_id = c.call_id)) AS new_minus_legacy,
+       SUM((SELECT COUNT(*) FROM #bbfl_d2 AS x WHERE x.call_id = c.call_id)) AS legacy_minus_new
+FROM #bbfl_calls AS c WHERE c.grp <> N'cov dyn' GROUP BY c.grp ORDER BY c.grp;
+SELECT DB_NAME() AS db_name, USER_NAME() AS user_name, g.grp,
+       CASE WHEN g.d1 = 0 AND g.d2 = 0 THEN 1 ELSE 0 END AS cov_dyn_diff_is_zero,
+       CASE WHEN g.new_rows = g.legacy_rows THEN 1 ELSE 0 END AS cov_dyn_rows_match,
+       CASE WHEN g.new_rows > 0 THEN 1 ELSE 0 END AS cov_dyn_has_rows
+FROM (SELECT c.grp,
+             SUM((SELECT COUNT(*) FROM #bbfl_n AS x WHERE x.call_id = c.call_id)) AS new_rows,
+             SUM((SELECT COUNT(*) FROM #bbfl_o AS x WHERE x.call_id = c.call_id)) AS legacy_rows,
+             SUM((SELECT COUNT(*) FROM #bbfl_d1 AS x WHERE x.call_id = c.call_id)) AS d1,
+             SUM((SELECT COUNT(*) FROM #bbfl_d2 AS x WHERE x.call_id = c.call_id)) AS d2
+        FROM #bbfl_calls AS c WHERE c.grp = N'cov dyn' GROUP BY c.grp) AS g;
+DROP TABLE #bbfl_d2;
+DROP TABLE #bbfl_d1;
+DROP TABLE #bbfl_o;
+DROP TABLE #bbfl_n;
+DROP TABLE #bbfl_old;
+DROP TABLE #bbfl_new;
+DROP TABLE #bbfl_calls;
+GO
+
+-- ============================================================================
+-- Run 2: dbo (jdbc_user) in bbfp_db2
+-- ============================================================================
+-- tsql database=bbfp_db2
+-- Feature: sys-parameters-c-impl, Property 5
+-- func_minus_view, view_minus_func and null_mode_rows must be 0
+SELECT DB_NAME() AS db_name, USER_NAME() AS user_name, category, user_objects_only, lookups,
+       CASE WHEN category LIKE N'corpus%' THEN func_rows END AS func_rows,
+       CASE WHEN category LIKE N'corpus%' THEN view_rows END AS view_rows,
+       CASE WHEN category LIKE N'corpus%' THEN func_routines END AS func_routines,
+       CASE WHEN category LIKE N'corpus%' THEN view_routines END AS view_routines,
+       CASE WHEN func_rows > 0 THEN 1 ELSE 0 END AS has_rows,
+       func_minus_view, view_minus_func, null_mode_rows
+FROM dbo.bbfl_lookup_result WHERE category <> N'cov dyn' ORDER BY category, user_objects_only;
+GO
+
+-- Dynamic coverage routines (every type in sys.types), flags only; all must be
+-- 1 except cov_dyn_has_rows, which is 1 only for dbo
+SELECT DB_NAME() AS db_name, USER_NAME() AS user_name, user_objects_only,
+       CASE WHEN func_minus_view = 0 AND view_minus_func = 0 THEN 1 ELSE 0 END AS cov_dyn_diff_is_zero,
+       CASE WHEN func_rows = view_rows AND func_routines = view_routines THEN 1 ELSE 0 END AS cov_dyn_rows_match,
+       CASE WHEN null_mode_rows = 0 THEN 1 ELSE 0 END AS cov_dyn_null_mode_empty,
+       CASE WHEN func_rows > 0 THEN 1 ELSE 0 END AS cov_dyn_has_rows
+FROM dbo.bbfl_lookup_result WHERE category = N'cov dyn' ORDER BY user_objects_only;
+GO
+
+-- must be 0
+SELECT COUNT(*) AS null_null_rows FROM sys.babelfish_get_parameters(NULL, NULL);
+GO
+
+-- Feature: sys-parameters-c-impl, Property 5 (sp_procedure_params_100_managed)
+-- Per seed, up to 2 routines of each kind with short names and up to 2 with
+-- long names, plus special names. new_minus_legacy and legacy_minus_new must be 0.
+SET NOCOUNT ON;
+CREATE TABLE #bbfl_calls (call_id INT IDENTITY(1, 1), grp NVARCHAR(40), sch NVARCHAR(128), nm NVARCHAR(256));
+INSERT INTO #bbfl_calls (grp, sch, nm)
+SELECT CONCAT(N'corpus seed ', s.seed), s.schema_name, s.routine_name
+FROM (SELECT r.seed, r.schema_name, r.routine_name,
+             ROW_NUMBER() OVER (PARTITION BY r.seed, r.routine_kind, CASE WHEN LEN(r.routine_name) > 12 THEN 1 ELSE 0 END
+                                ORDER BY r.schema_name, r.routine_name) AS rn
+        FROM dbo.bbfp_routines AS r) AS s
+WHERE s.rn <= 2;
+INSERT INTO #bbfl_calls (grp, sch, nm) VALUES
+    (N'special names', N'dbo', N'bbfl_no_such_routine'), (N'special names', N'dbo', N'bbfp1_cov_p.x'),
+    (N'special names', N'dbo', N'bbfp1 cov p'), (N'special names', N'dbo', N'dbo.bbfp1_cov_p'),
+    (N'special names', N'bbfp_s1', N'bbfp1_cov_p'), (N'special names', N'', N'bbfp1_cov_p'),
+    (N'special names', NULL, N'bbfp1_cov_fn'), (N'special names', N'no_such_schema', N'bbfp1_cov_p'),
+    (N'cov dyn', N'dbo', N'bbfp_cov_dyn_p'), (N'cov dyn', N'dbo', N'bbfp_cov_dyn_fn');
+CREATE TABLE #bbfl_new (call_id INT, seq INT IDENTITY(1, 1), PARAMETER_NAME NVARCHAR(256), PARAMETER_TYPE SMALLINT,
+    MANAGED_DATA_TYPE SMALLINT, CHARACTER_MAXIMUM_LENGTH INT, NUMERIC_PRECISION SMALLINT, NUMERIC_SCALE SMALLINT,
+    TYPE_CATALOG_NAME NVARCHAR(128), TYPE_SCHEMA_NAME NVARCHAR(128), TYPE_NAME NVARCHAR(128),
+    XML_CATALOGNAME NVARCHAR(128), XML_SCHEMANAME NVARCHAR(128), XML_SCHEMACOLLECTIONNAME NVARCHAR(128),
+    SS_DATETIME_PRECISION INT);
+CREATE TABLE #bbfl_old (call_id INT, seq INT IDENTITY(1, 1), PARAMETER_NAME NVARCHAR(256), PARAMETER_TYPE SMALLINT,
+    MANAGED_DATA_TYPE SMALLINT, CHARACTER_MAXIMUM_LENGTH INT, NUMERIC_PRECISION SMALLINT, NUMERIC_SCALE SMALLINT,
+    TYPE_CATALOG_NAME NVARCHAR(128), TYPE_SCHEMA_NAME NVARCHAR(128), TYPE_NAME NVARCHAR(128),
+    XML_CATALOGNAME NVARCHAR(128), XML_SCHEMANAME NVARCHAR(128), XML_SCHEMACOLLECTIONNAME NVARCHAR(128),
+    SS_DATETIME_PRECISION INT);
+DECLARE @i INT = 1, @n INT, @s NVARCHAR(128), @p NVARCHAR(256);
+SELECT @n = MAX(call_id) FROM #bbfl_calls;
+WHILE @i <= @n
+BEGIN
+    SELECT @s = sch, @p = nm FROM #bbfl_calls WHERE call_id = @i;
+    INSERT INTO #bbfl_new (PARAMETER_NAME, PARAMETER_TYPE, MANAGED_DATA_TYPE, CHARACTER_MAXIMUM_LENGTH,
+        NUMERIC_PRECISION, NUMERIC_SCALE, TYPE_CATALOG_NAME, TYPE_SCHEMA_NAME, TYPE_NAME, XML_CATALOGNAME,
+        XML_SCHEMANAME, XML_SCHEMACOLLECTIONNAME, SS_DATETIME_PRECISION)
+    EXEC sys.sp_procedure_params_100_managed @procedure_name = @p, @procedure_schema = @s;
+    UPDATE #bbfl_new SET call_id = @i WHERE call_id IS NULL;
+    INSERT INTO #bbfl_old (PARAMETER_NAME, PARAMETER_TYPE, MANAGED_DATA_TYPE, CHARACTER_MAXIMUM_LENGTH,
+        NUMERIC_PRECISION, NUMERIC_SCALE, TYPE_CATALOG_NAME, TYPE_SCHEMA_NAME, TYPE_NAME, XML_CATALOGNAME,
+        XML_SCHEMANAME, XML_SCHEMACOLLECTIONNAME, SS_DATETIME_PRECISION)
+    EXEC dbo.bbfl_sp_pp_legacy @procedure_name = @p, @procedure_schema = @s;
+    UPDATE #bbfl_old SET call_id = @i WHERE call_id IS NULL;
+    SET @i = @i + 1;
+END;
+SELECT * INTO #bbfl_n FROM (SELECT call_id, ROW_NUMBER() OVER (PARTITION BY call_id ORDER BY seq) AS rn,
+    CAST(PARAMETER_NAME AS VARBINARY(1024)) AS pn, PARAMETER_TYPE, MANAGED_DATA_TYPE, CHARACTER_MAXIMUM_LENGTH,
+    NUMERIC_PRECISION, NUMERIC_SCALE, CAST(TYPE_CATALOG_NAME AS VARBINARY(512)) AS tc,
+    CAST(TYPE_SCHEMA_NAME AS VARBINARY(512)) AS ts, CAST(TYPE_NAME AS VARBINARY(512)) AS tn,
+    CAST(XML_CATALOGNAME AS VARBINARY(512)) AS xc, CAST(XML_SCHEMANAME AS VARBINARY(512)) AS xs,
+    CAST(XML_SCHEMACOLLECTIONNAME AS VARBINARY(512)) AS xn, SS_DATETIME_PRECISION FROM #bbfl_new) AS x;
+SELECT * INTO #bbfl_o FROM (SELECT call_id, ROW_NUMBER() OVER (PARTITION BY call_id ORDER BY seq) AS rn,
+    CAST(PARAMETER_NAME AS VARBINARY(1024)) AS pn, PARAMETER_TYPE, MANAGED_DATA_TYPE, CHARACTER_MAXIMUM_LENGTH,
+    NUMERIC_PRECISION, NUMERIC_SCALE, CAST(TYPE_CATALOG_NAME AS VARBINARY(512)) AS tc,
+    CAST(TYPE_SCHEMA_NAME AS VARBINARY(512)) AS ts, CAST(TYPE_NAME AS VARBINARY(512)) AS tn,
+    CAST(XML_CATALOGNAME AS VARBINARY(512)) AS xc, CAST(XML_SCHEMANAME AS VARBINARY(512)) AS xs,
+    CAST(XML_SCHEMACOLLECTIONNAME AS VARBINARY(512)) AS xn, SS_DATETIME_PRECISION FROM #bbfl_old) AS x;
+SELECT * INTO #bbfl_d1 FROM (SELECT * FROM #bbfl_n EXCEPT SELECT * FROM #bbfl_o) AS x;
+SELECT * INTO #bbfl_d2 FROM (SELECT * FROM #bbfl_o EXCEPT SELECT * FROM #bbfl_n) AS x;
+SELECT DB_NAME() AS db_name, USER_NAME() AS user_name, c.grp, COUNT(*) AS calls,
+       SUM((SELECT COUNT(*) FROM #bbfl_n AS x WHERE x.call_id = c.call_id)) AS new_rows,
+       SUM((SELECT COUNT(*) FROM #bbfl_o AS x WHERE x.call_id = c.call_id)) AS legacy_rows,
+       SUM((SELECT COUNT(*) FROM #bbfl_d1 AS x WHERE x.call_id = c.call_id)) AS new_minus_legacy,
+       SUM((SELECT COUNT(*) FROM #bbfl_d2 AS x WHERE x.call_id = c.call_id)) AS legacy_minus_new
+FROM #bbfl_calls AS c WHERE c.grp <> N'cov dyn' GROUP BY c.grp ORDER BY c.grp;
+SELECT DB_NAME() AS db_name, USER_NAME() AS user_name, g.grp,
+       CASE WHEN g.d1 = 0 AND g.d2 = 0 THEN 1 ELSE 0 END AS cov_dyn_diff_is_zero,
+       CASE WHEN g.new_rows = g.legacy_rows THEN 1 ELSE 0 END AS cov_dyn_rows_match,
+       CASE WHEN g.new_rows > 0 THEN 1 ELSE 0 END AS cov_dyn_has_rows
+FROM (SELECT c.grp,
+             SUM((SELECT COUNT(*) FROM #bbfl_n AS x WHERE x.call_id = c.call_id)) AS new_rows,
+             SUM((SELECT COUNT(*) FROM #bbfl_o AS x WHERE x.call_id = c.call_id)) AS legacy_rows,
+             SUM((SELECT COUNT(*) FROM #bbfl_d1 AS x WHERE x.call_id = c.call_id)) AS d1,
+             SUM((SELECT COUNT(*) FROM #bbfl_d2 AS x WHERE x.call_id = c.call_id)) AS d2
+        FROM #bbfl_calls AS c WHERE c.grp = N'cov dyn' GROUP BY c.grp) AS g;
+DROP TABLE #bbfl_d2;
+DROP TABLE #bbfl_d1;
+DROP TABLE #bbfl_o;
+DROP TABLE #bbfl_n;
+DROP TABLE #bbfl_old;
+DROP TABLE #bbfl_new;
+DROP TABLE #bbfl_calls;
+GO
+
+-- ============================================================================
+-- Run 3: bbfp_exec_user (EXECUTE on a subset) in master
+-- ============================================================================
+-- tsql user=bbfp_exec_login password=12345678 database=master
+-- Feature: sys-parameters-c-impl, Property 5
+-- func_minus_view, view_minus_func and null_mode_rows must be 0
+SELECT DB_NAME() AS db_name, USER_NAME() AS user_name, category, user_objects_only, lookups,
+       CASE WHEN category LIKE N'corpus%' THEN func_rows END AS func_rows,
+       CASE WHEN category LIKE N'corpus%' THEN view_rows END AS view_rows,
+       CASE WHEN category LIKE N'corpus%' THEN func_routines END AS func_routines,
+       CASE WHEN category LIKE N'corpus%' THEN view_routines END AS view_routines,
+       CASE WHEN func_rows > 0 THEN 1 ELSE 0 END AS has_rows,
+       func_minus_view, view_minus_func, null_mode_rows
+FROM dbo.bbfl_lookup_result WHERE category <> N'cov dyn' ORDER BY category, user_objects_only;
+GO
+
+-- Dynamic coverage routines (every type in sys.types), flags only; all must be
+-- 1 except cov_dyn_has_rows, which is 1 only for dbo
+SELECT DB_NAME() AS db_name, USER_NAME() AS user_name, user_objects_only,
+       CASE WHEN func_minus_view = 0 AND view_minus_func = 0 THEN 1 ELSE 0 END AS cov_dyn_diff_is_zero,
+       CASE WHEN func_rows = view_rows AND func_routines = view_routines THEN 1 ELSE 0 END AS cov_dyn_rows_match,
+       CASE WHEN null_mode_rows = 0 THEN 1 ELSE 0 END AS cov_dyn_null_mode_empty,
+       CASE WHEN func_rows > 0 THEN 1 ELSE 0 END AS cov_dyn_has_rows
+FROM dbo.bbfl_lookup_result WHERE category = N'cov dyn' ORDER BY user_objects_only;
+GO
+
+-- must be 0
+SELECT COUNT(*) AS null_null_rows FROM sys.babelfish_get_parameters(NULL, NULL);
+GO
+
+-- Feature: sys-parameters-c-impl, Property 5 (sp_procedure_params_100_managed)
+-- Per seed, up to 2 routines of each kind with short names and up to 2 with
+-- long names, plus special names. new_minus_legacy and legacy_minus_new must be 0.
+SET NOCOUNT ON;
+CREATE TABLE #bbfl_calls (call_id INT IDENTITY(1, 1), grp NVARCHAR(40), sch NVARCHAR(128), nm NVARCHAR(256));
+INSERT INTO #bbfl_calls (grp, sch, nm)
+SELECT CONCAT(N'corpus seed ', s.seed), s.schema_name, s.routine_name
+FROM (SELECT r.seed, r.schema_name, r.routine_name,
+             ROW_NUMBER() OVER (PARTITION BY r.seed, r.routine_kind, CASE WHEN LEN(r.routine_name) > 12 THEN 1 ELSE 0 END
+                                ORDER BY r.schema_name, r.routine_name) AS rn
+        FROM dbo.bbfp_routines AS r) AS s
+WHERE s.rn <= 2;
+INSERT INTO #bbfl_calls (grp, sch, nm) VALUES
+    (N'special names', N'dbo', N'bbfl_no_such_routine'), (N'special names', N'dbo', N'bbfp1_cov_p.x'),
+    (N'special names', N'dbo', N'bbfp1 cov p'), (N'special names', N'dbo', N'dbo.bbfp1_cov_p'),
+    (N'special names', N'bbfp_s1', N'bbfp1_cov_p'), (N'special names', N'', N'bbfp1_cov_p'),
+    (N'special names', NULL, N'bbfp1_cov_fn'), (N'special names', N'no_such_schema', N'bbfp1_cov_p'),
+    (N'cov dyn', N'dbo', N'bbfp_cov_dyn_p'), (N'cov dyn', N'dbo', N'bbfp_cov_dyn_fn');
+CREATE TABLE #bbfl_new (call_id INT, seq INT IDENTITY(1, 1), PARAMETER_NAME NVARCHAR(256), PARAMETER_TYPE SMALLINT,
+    MANAGED_DATA_TYPE SMALLINT, CHARACTER_MAXIMUM_LENGTH INT, NUMERIC_PRECISION SMALLINT, NUMERIC_SCALE SMALLINT,
+    TYPE_CATALOG_NAME NVARCHAR(128), TYPE_SCHEMA_NAME NVARCHAR(128), TYPE_NAME NVARCHAR(128),
+    XML_CATALOGNAME NVARCHAR(128), XML_SCHEMANAME NVARCHAR(128), XML_SCHEMACOLLECTIONNAME NVARCHAR(128),
+    SS_DATETIME_PRECISION INT);
+CREATE TABLE #bbfl_old (call_id INT, seq INT IDENTITY(1, 1), PARAMETER_NAME NVARCHAR(256), PARAMETER_TYPE SMALLINT,
+    MANAGED_DATA_TYPE SMALLINT, CHARACTER_MAXIMUM_LENGTH INT, NUMERIC_PRECISION SMALLINT, NUMERIC_SCALE SMALLINT,
+    TYPE_CATALOG_NAME NVARCHAR(128), TYPE_SCHEMA_NAME NVARCHAR(128), TYPE_NAME NVARCHAR(128),
+    XML_CATALOGNAME NVARCHAR(128), XML_SCHEMANAME NVARCHAR(128), XML_SCHEMACOLLECTIONNAME NVARCHAR(128),
+    SS_DATETIME_PRECISION INT);
+DECLARE @i INT = 1, @n INT, @s NVARCHAR(128), @p NVARCHAR(256);
+SELECT @n = MAX(call_id) FROM #bbfl_calls;
+WHILE @i <= @n
+BEGIN
+    SELECT @s = sch, @p = nm FROM #bbfl_calls WHERE call_id = @i;
+    INSERT INTO #bbfl_new (PARAMETER_NAME, PARAMETER_TYPE, MANAGED_DATA_TYPE, CHARACTER_MAXIMUM_LENGTH,
+        NUMERIC_PRECISION, NUMERIC_SCALE, TYPE_CATALOG_NAME, TYPE_SCHEMA_NAME, TYPE_NAME, XML_CATALOGNAME,
+        XML_SCHEMANAME, XML_SCHEMACOLLECTIONNAME, SS_DATETIME_PRECISION)
+    EXEC sys.sp_procedure_params_100_managed @procedure_name = @p, @procedure_schema = @s;
+    UPDATE #bbfl_new SET call_id = @i WHERE call_id IS NULL;
+    INSERT INTO #bbfl_old (PARAMETER_NAME, PARAMETER_TYPE, MANAGED_DATA_TYPE, CHARACTER_MAXIMUM_LENGTH,
+        NUMERIC_PRECISION, NUMERIC_SCALE, TYPE_CATALOG_NAME, TYPE_SCHEMA_NAME, TYPE_NAME, XML_CATALOGNAME,
+        XML_SCHEMANAME, XML_SCHEMACOLLECTIONNAME, SS_DATETIME_PRECISION)
+    EXEC dbo.bbfl_sp_pp_legacy @procedure_name = @p, @procedure_schema = @s;
+    UPDATE #bbfl_old SET call_id = @i WHERE call_id IS NULL;
+    SET @i = @i + 1;
+END;
+SELECT * INTO #bbfl_n FROM (SELECT call_id, ROW_NUMBER() OVER (PARTITION BY call_id ORDER BY seq) AS rn,
+    CAST(PARAMETER_NAME AS VARBINARY(1024)) AS pn, PARAMETER_TYPE, MANAGED_DATA_TYPE, CHARACTER_MAXIMUM_LENGTH,
+    NUMERIC_PRECISION, NUMERIC_SCALE, CAST(TYPE_CATALOG_NAME AS VARBINARY(512)) AS tc,
+    CAST(TYPE_SCHEMA_NAME AS VARBINARY(512)) AS ts, CAST(TYPE_NAME AS VARBINARY(512)) AS tn,
+    CAST(XML_CATALOGNAME AS VARBINARY(512)) AS xc, CAST(XML_SCHEMANAME AS VARBINARY(512)) AS xs,
+    CAST(XML_SCHEMACOLLECTIONNAME AS VARBINARY(512)) AS xn, SS_DATETIME_PRECISION FROM #bbfl_new) AS x;
+SELECT * INTO #bbfl_o FROM (SELECT call_id, ROW_NUMBER() OVER (PARTITION BY call_id ORDER BY seq) AS rn,
+    CAST(PARAMETER_NAME AS VARBINARY(1024)) AS pn, PARAMETER_TYPE, MANAGED_DATA_TYPE, CHARACTER_MAXIMUM_LENGTH,
+    NUMERIC_PRECISION, NUMERIC_SCALE, CAST(TYPE_CATALOG_NAME AS VARBINARY(512)) AS tc,
+    CAST(TYPE_SCHEMA_NAME AS VARBINARY(512)) AS ts, CAST(TYPE_NAME AS VARBINARY(512)) AS tn,
+    CAST(XML_CATALOGNAME AS VARBINARY(512)) AS xc, CAST(XML_SCHEMANAME AS VARBINARY(512)) AS xs,
+    CAST(XML_SCHEMACOLLECTIONNAME AS VARBINARY(512)) AS xn, SS_DATETIME_PRECISION FROM #bbfl_old) AS x;
+SELECT * INTO #bbfl_d1 FROM (SELECT * FROM #bbfl_n EXCEPT SELECT * FROM #bbfl_o) AS x;
+SELECT * INTO #bbfl_d2 FROM (SELECT * FROM #bbfl_o EXCEPT SELECT * FROM #bbfl_n) AS x;
+SELECT DB_NAME() AS db_name, USER_NAME() AS user_name, c.grp, COUNT(*) AS calls,
+       SUM((SELECT COUNT(*) FROM #bbfl_n AS x WHERE x.call_id = c.call_id)) AS new_rows,
+       SUM((SELECT COUNT(*) FROM #bbfl_o AS x WHERE x.call_id = c.call_id)) AS legacy_rows,
+       SUM((SELECT COUNT(*) FROM #bbfl_d1 AS x WHERE x.call_id = c.call_id)) AS new_minus_legacy,
+       SUM((SELECT COUNT(*) FROM #bbfl_d2 AS x WHERE x.call_id = c.call_id)) AS legacy_minus_new
+FROM #bbfl_calls AS c WHERE c.grp <> N'cov dyn' GROUP BY c.grp ORDER BY c.grp;
+SELECT DB_NAME() AS db_name, USER_NAME() AS user_name, g.grp,
+       CASE WHEN g.d1 = 0 AND g.d2 = 0 THEN 1 ELSE 0 END AS cov_dyn_diff_is_zero,
+       CASE WHEN g.new_rows = g.legacy_rows THEN 1 ELSE 0 END AS cov_dyn_rows_match,
+       CASE WHEN g.new_rows > 0 THEN 1 ELSE 0 END AS cov_dyn_has_rows
+FROM (SELECT c.grp,
+             SUM((SELECT COUNT(*) FROM #bbfl_n AS x WHERE x.call_id = c.call_id)) AS new_rows,
+             SUM((SELECT COUNT(*) FROM #bbfl_o AS x WHERE x.call_id = c.call_id)) AS legacy_rows,
+             SUM((SELECT COUNT(*) FROM #bbfl_d1 AS x WHERE x.call_id = c.call_id)) AS d1,
+             SUM((SELECT COUNT(*) FROM #bbfl_d2 AS x WHERE x.call_id = c.call_id)) AS d2
+        FROM #bbfl_calls AS c WHERE c.grp = N'cov dyn' GROUP BY c.grp) AS g;
+DROP TABLE #bbfl_d2;
+DROP TABLE #bbfl_d1;
+DROP TABLE #bbfl_o;
+DROP TABLE #bbfl_n;
+DROP TABLE #bbfl_old;
+DROP TABLE #bbfl_new;
+DROP TABLE #bbfl_calls;
+GO
+
+-- ============================================================================
+-- Run 4: bbfp_exec_user (EXECUTE on a subset) in bbfp_db2
+-- ============================================================================
+-- tsql user=bbfp_exec_login password=12345678 database=bbfp_db2
+-- Feature: sys-parameters-c-impl, Property 5
+-- func_minus_view, view_minus_func and null_mode_rows must be 0
+SELECT DB_NAME() AS db_name, USER_NAME() AS user_name, category, user_objects_only, lookups,
+       CASE WHEN category LIKE N'corpus%' THEN func_rows END AS func_rows,
+       CASE WHEN category LIKE N'corpus%' THEN view_rows END AS view_rows,
+       CASE WHEN category LIKE N'corpus%' THEN func_routines END AS func_routines,
+       CASE WHEN category LIKE N'corpus%' THEN view_routines END AS view_routines,
+       CASE WHEN func_rows > 0 THEN 1 ELSE 0 END AS has_rows,
+       func_minus_view, view_minus_func, null_mode_rows
+FROM dbo.bbfl_lookup_result WHERE category <> N'cov dyn' ORDER BY category, user_objects_only;
+GO
+
+-- Dynamic coverage routines (every type in sys.types), flags only; all must be
+-- 1 except cov_dyn_has_rows, which is 1 only for dbo
+SELECT DB_NAME() AS db_name, USER_NAME() AS user_name, user_objects_only,
+       CASE WHEN func_minus_view = 0 AND view_minus_func = 0 THEN 1 ELSE 0 END AS cov_dyn_diff_is_zero,
+       CASE WHEN func_rows = view_rows AND func_routines = view_routines THEN 1 ELSE 0 END AS cov_dyn_rows_match,
+       CASE WHEN null_mode_rows = 0 THEN 1 ELSE 0 END AS cov_dyn_null_mode_empty,
+       CASE WHEN func_rows > 0 THEN 1 ELSE 0 END AS cov_dyn_has_rows
+FROM dbo.bbfl_lookup_result WHERE category = N'cov dyn' ORDER BY user_objects_only;
+GO
+
+-- must be 0
+SELECT COUNT(*) AS null_null_rows FROM sys.babelfish_get_parameters(NULL, NULL);
+GO
+
+-- ============================================================================
+-- Run 5: bbfp_none_user (no grants) in master
+-- ============================================================================
+-- tsql user=bbfp_none_login password=12345678 database=master
+-- Feature: sys-parameters-c-impl, Property 5
+-- func_minus_view, view_minus_func and null_mode_rows must be 0
+SELECT DB_NAME() AS db_name, USER_NAME() AS user_name, category, user_objects_only, lookups,
+       CASE WHEN category LIKE N'corpus%' THEN func_rows END AS func_rows,
+       CASE WHEN category LIKE N'corpus%' THEN view_rows END AS view_rows,
+       CASE WHEN category LIKE N'corpus%' THEN func_routines END AS func_routines,
+       CASE WHEN category LIKE N'corpus%' THEN view_routines END AS view_routines,
+       CASE WHEN func_rows > 0 THEN 1 ELSE 0 END AS has_rows,
+       func_minus_view, view_minus_func, null_mode_rows
+FROM dbo.bbfl_lookup_result WHERE category <> N'cov dyn' ORDER BY category, user_objects_only;
+GO
+
+-- Dynamic coverage routines (every type in sys.types), flags only; all must be
+-- 1 except cov_dyn_has_rows, which is 1 only for dbo
+SELECT DB_NAME() AS db_name, USER_NAME() AS user_name, user_objects_only,
+       CASE WHEN func_minus_view = 0 AND view_minus_func = 0 THEN 1 ELSE 0 END AS cov_dyn_diff_is_zero,
+       CASE WHEN func_rows = view_rows AND func_routines = view_routines THEN 1 ELSE 0 END AS cov_dyn_rows_match,
+       CASE WHEN null_mode_rows = 0 THEN 1 ELSE 0 END AS cov_dyn_null_mode_empty,
+       CASE WHEN func_rows > 0 THEN 1 ELSE 0 END AS cov_dyn_has_rows
+FROM dbo.bbfl_lookup_result WHERE category = N'cov dyn' ORDER BY user_objects_only;
+GO
+
+-- must be 0
+SELECT COUNT(*) AS null_null_rows FROM sys.babelfish_get_parameters(NULL, NULL);
+GO
+
+-- ============================================================================
+-- Run 6: bbfp_none_user (no grants) in bbfp_db2
+-- ============================================================================
+-- tsql user=bbfp_none_login password=12345678 database=bbfp_db2
+-- Feature: sys-parameters-c-impl, Property 5
+-- func_minus_view, view_minus_func and null_mode_rows must be 0
+SELECT DB_NAME() AS db_name, USER_NAME() AS user_name, category, user_objects_only, lookups,
+       CASE WHEN category LIKE N'corpus%' THEN func_rows END AS func_rows,
+       CASE WHEN category LIKE N'corpus%' THEN view_rows END AS view_rows,
+       CASE WHEN category LIKE N'corpus%' THEN func_routines END AS func_routines,
+       CASE WHEN category LIKE N'corpus%' THEN view_routines END AS view_routines,
+       CASE WHEN func_rows > 0 THEN 1 ELSE 0 END AS has_rows,
+       func_minus_view, view_minus_func, null_mode_rows
+FROM dbo.bbfl_lookup_result WHERE category <> N'cov dyn' ORDER BY category, user_objects_only;
+GO
+
+-- Dynamic coverage routines (every type in sys.types), flags only; all must be
+-- 1 except cov_dyn_has_rows, which is 1 only for dbo
+SELECT DB_NAME() AS db_name, USER_NAME() AS user_name, user_objects_only,
+       CASE WHEN func_minus_view = 0 AND view_minus_func = 0 THEN 1 ELSE 0 END AS cov_dyn_diff_is_zero,
+       CASE WHEN func_rows = view_rows AND func_routines = view_routines THEN 1 ELSE 0 END AS cov_dyn_rows_match,
+       CASE WHEN null_mode_rows = 0 THEN 1 ELSE 0 END AS cov_dyn_null_mode_empty,
+       CASE WHEN func_rows > 0 THEN 1 ELSE 0 END AS cov_dyn_has_rows
+FROM dbo.bbfl_lookup_result WHERE category = N'cov dyn' ORDER BY user_objects_only;
+GO
+
+-- must be 0
+SELECT COUNT(*) AS null_null_rows FROM sys.babelfish_get_parameters(NULL, NULL);
+GO
+
+-- ============================================================================
+-- Drop the objects of this file
+-- ============================================================================
+-- psql
+DROP PROCEDURE bbfp_db2_dbo.bbfl_sp_pp_legacy;
+GO
+
+DROP PROCEDURE master_dbo.bbfl_sp_pp_legacy;
+GO
+
+DROP VIEW bbfp_db2_dbo.bbfl_lookup_result;
+GO
+
+DROP VIEW master_dbo.bbfl_lookup_result;
+GO
+
+-- tsql
+USE bbfp_db2;
+GO
+
+DROP TABLE dbo.bbfl_ids;
+GO
+
+USE master;
+GO
+
+DROP TABLE dbo.bbfl_ids;
+GO
+

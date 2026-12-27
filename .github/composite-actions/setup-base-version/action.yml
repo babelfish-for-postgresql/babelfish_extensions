@@ -214,6 +214,12 @@ runs:
           sed -i "/forxml-raw-elements-1gb-limit\>/d" upgrade/$base_dir/schedule
         fi
 
+        # Skip sys-parameters-c-equivalence for dump/restore: its reference views live in the
+        # PostgreSQL schema bbf_params_oracle, which a database-level dump does not include
+        if [[ "${{ inputs.dump_restore }}" == 'true' ]];then
+          sed -i "/^sys-parameters-c-equivalence/d" upgrade/$base_dir/schedule
+        fi
+
         for filename in $(grep -v "^ignore.*\|^#.*\|^cmd.*\|^all.*\|^$" upgrade/$base_dir/schedule); do
           if [[ ! ($(find input/ -name $filename"-vu-prepare.*") || $(find input/ -name $filename"-vu-verify.*")) ]]; then 
             printf '%s\n' "ERROR: Cannot find Test file "$filename"-vu-prepare or "$filename"-vu-verify in input directory !!" >&2

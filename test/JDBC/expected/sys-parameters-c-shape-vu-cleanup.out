@@ -1,0 +1,3 @@
+-- tsql
+DROP TABLE sys_parameters_c_shape_vu_prepare_objs
+GO

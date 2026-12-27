@@ -187,6 +187,7 @@ sys-all_columns
 sys_all_objects
 sys_all_objects-dep
 sys-all_parameters
+sys-parameters-c-shape
 sys-all_sql_modules_before-14_7-or-15_2
 sys-all_sql_modules-before-15_7-or-16_2-dep
 sys-all_views
