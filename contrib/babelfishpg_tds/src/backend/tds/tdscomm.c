@@ -1128,8 +1128,10 @@ TdsGetRecvPacketEomStatus(void)
 static void
 TdsAttnTimeoutHandler(void)
 {
-	if (TdsAttnState == TDS_ATTN_IDLE)
-		TdsAttnState = TDS_ATTN_PEEK;
+	/* The timer is armed only in IDLE; anything else is a stale fire */
+	if (TdsAttnState != TDS_ATTN_IDLE)
+		return;
+	TdsAttnState = TDS_ATTN_PEEK;
 	InterruptPending = true;
 	SetLatch(MyLatch);
 }
@@ -1249,33 +1251,34 @@ TdsAttentionFini(void)
 /*
  * TdsAttentionStart - start checking for an attention while a request runs
  *
- * Called from ProcessTDSRequest() with the whole request read, so the stream
- * is at a packet boundary.  Skipped when the check is off, for bulk load
- * (which reads more client data while it runs) and for an attention request.
+ * Called from ProcessTDSRequest() with the whole request read.  If the client
+ * already sent the next packet, the first peek finds it in the receive
+ * buffer, so it needs no special case here.
  */
 void
 TdsAttentionStart(int reqType)
 {
-	if (tds_attention_check_interval <= 0 || reqType == TDS_REQUEST_BULK_LOAD ||
-		reqType == TDS_REQUEST_ATTN || TdsLeftInPacket != 0 || !TdsDoProcessHeader)
+	/* The check is off */
+	if (tds_attention_check_interval <= 0)
 		return;
 
+	/* Bulk load reads more client data while it runs */
+	if (reqType == TDS_REQUEST_BULK_LOAD)
+		return;
+
+	/* An attention request has nothing to cancel */
+	if (reqType == TDS_REQUEST_ATTN)
+		return;
+
+	/* The peek must start at a packet header, not inside a packet */
+	if (TdsLeftInPacket != 0 || !TdsDoProcessHeader)
+		return;
+
+	/* Register the timeout on the first request this backend checks */
 	if (TdsAttnTimeoutId == MAX_TIMEOUTS)
 		TdsAttnTimeoutId = RegisterTimeout(USER_TIMEOUT, TdsAttnTimeoutHandler);
 
-	/*
-	 * The client already sent the next packet, so it is in the receive
-	 * buffer.  Ask for a peek at the next interrupt check instead of arming
-	 * the timer: the hook then cancels on an attention, or stops checking for
-	 * a queued request.
-	 */
-	if (TdsRecvStart < TdsRecvEnd)
-	{
-		TdsAttnState = TDS_ATTN_PEEK;
-		InterruptPending = true;
-	}
-	else
-		enable_timeout_after(TdsAttnTimeoutId, tds_attention_check_interval);
+	enable_timeout_after(TdsAttnTimeoutId, tds_attention_check_interval);
 }
 
 /*

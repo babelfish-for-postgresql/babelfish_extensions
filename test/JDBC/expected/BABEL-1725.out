@@ -1,13 +1,28 @@
 # Statement.cancel() and setQueryTimeout() stop a running query when
 # babelfishpg_tds.tds_attention_check_interval is set. After every cancel the
-# same connection must keep working.
-SELECT set_config('babelfishpg_tds.tds_attention_check_interval', '1000', false)
+# same connection must keep working. Only a superuser can change the setting,
+# so it is set over psql for a login of this test and applies to its new
+# sessions.
+-- tsql
+CREATE LOGIN babel_1725_login WITH PASSWORD = '12345678'
+GO
+
+-- psql
+ALTER ROLE babel_1725_login SET babelfishpg_tds.tds_attention_check_interval = 1000;
+GO
+
+-- tsql user=babel_1725_login password=12345678
+SELECT current_setting('babelfishpg_tds.tds_attention_check_interval')
+GO
 ~~START~~
 text
 1s
 ~~END~~
 
+
 CREATE TABLE #t1725 (a int)
+GO
+
 cancel#!#stmt#!#500#!#exec pg_sleep 30
 ~~ERROR (Code: 0)~~
 
@@ -16,10 +31,12 @@ cancel#!#stmt#!#500#!#exec pg_sleep 30
 ~~STOPPED WITHIN 3 S: true~~
 
 SELECT 1
+GO
 ~~START~~
 int
 1
 ~~END~~
+
 
 cancel#!#prep#!#500#!#exec pg_sleep 30
 ~~ERROR (Code: 0)~~
@@ -29,10 +46,12 @@ cancel#!#prep#!#500#!#exec pg_sleep 30
 ~~STOPPED WITHIN 3 S: true~~
 
 SELECT 2
+GO
 ~~START~~
 int
 2
 ~~END~~
+
 
 cancel#!#stmt#!#500#!#DECLARE @i bigint = 0, @x int; WHILE @i < 2000000000 BEGIN SELECT @x = count(*) FROM (VALUES (1)) v(a); SET @i += 1 END
 ~~ERROR (Code: 0)~~
@@ -46,10 +65,12 @@ cancel#!#stmt#!#500#!#DECLARE @i bigint = 0, @x int; WHILE @i < 2000000000 BEGIN
 ~~STOPPED WITHIN 3 S: true~~
 
 SELECT 3
+GO
 ~~START~~
 int
 3
 ~~END~~
+
 
 querytimeout#!#stmt#!#1#!#exec pg_sleep 30
 ~~ERROR (Code: 0)~~
@@ -59,10 +80,12 @@ querytimeout#!#stmt#!#1#!#exec pg_sleep 30
 ~~STOPPED WITHIN 3 S: true~~
 
 SELECT 4
+GO
 ~~START~~
 int
 4
 ~~END~~
+
 
 querytimeout#!#prep#!#1#!#exec pg_sleep 30
 ~~ERROR (Code: 0)~~
@@ -72,10 +95,12 @@ querytimeout#!#prep#!#1#!#exec pg_sleep 30
 ~~STOPPED WITHIN 3 S: true~~
 
 SELECT 5
+GO
 ~~START~~
 int
 5
 ~~END~~
+
 
 # two cancels in a row, then a normal batch and an RPC
 cancel#!#stmt#!#500#!#exec pg_sleep 30
@@ -93,10 +118,12 @@ cancel#!#stmt#!#500#!#exec pg_sleep 30
 ~~STOPPED WITHIN 3 S: true~~
 
 SELECT 6
+GO
 ~~START~~
 int
 6
 ~~END~~
+
 
 prepst#!#SELECT ? + 1#!#int|-|a|-|6
 ~~START~~
@@ -104,9 +131,12 @@ int
 7
 ~~END~~
 
+
 # a cancel inside a transaction rolls it back, and CATCH does not run
 BEGIN TRAN; INSERT INTO #t1725 VALUES (1)
+GO
 ~~ROW COUNT: 1~~
+
 
 cancel#!#stmt#!#500#!#exec pg_sleep 30
 ~~ERROR (Code: 0)~~
@@ -116,10 +146,12 @@ cancel#!#stmt#!#500#!#exec pg_sleep 30
 ~~STOPPED WITHIN 3 S: true~~
 
 SELECT @@TRANCOUNT, count(*) FROM #t1725
+GO
 ~~START~~
 int#!#int
 0#!#0
 ~~END~~
+
 
 cancel#!#stmt#!#500#!#BEGIN TRY exec pg_sleep 30 END TRY BEGIN CATCH INSERT INTO #t1725 VALUES (99) END CATCH; INSERT INTO #t1725 VALUES (98)
 ~~ERROR (Code: 0)~~
@@ -133,20 +165,26 @@ cancel#!#stmt#!#500#!#BEGIN TRY exec pg_sleep 30 END TRY BEGIN CATCH INSERT INTO
 ~~STOPPED WITHIN 3 S: true~~
 
 SELECT count(*) FROM #t1725
+GO
 ~~START~~
 int
 0
 ~~END~~
 
+
 # after a cancel, a new transaction commits and its rows stay
 BEGIN TRAN; INSERT INTO #t1725 VALUES (2); COMMIT
+GO
 ~~ROW COUNT: 1~~
 
+
 SELECT @@TRANCOUNT, count(*) FROM #t1725
+GO
 ~~START~~
 int#!#int
 0#!#1
 ~~END~~
+
 
 # a query that ends before the interval is not affected
 cancel#!#stmt#!#5000#!#SELECT 7
@@ -157,12 +195,25 @@ int
 
 ~~STOPPED WITHIN 3 S: true~~
 
-# when 0, the query runs to the end
-SELECT set_config('babelfishpg_tds.tds_attention_check_interval', '0', false)
+
+DROP TABLE #t1725
+GO
+
+# when 0, the query runs to the end, on a new connection that reads the role setting
+-- terminate-tsql-conn user=babel_1725_login password=12345678
+
+-- psql
+ALTER ROLE babel_1725_login SET babelfishpg_tds.tds_attention_check_interval = 0;
+GO
+
+-- tsql user=babel_1725_login password=12345678
+SELECT current_setting('babelfishpg_tds.tds_attention_check_interval')
+GO
 ~~START~~
 text
 0
 ~~END~~
+
 
 cancel#!#stmt#!#500#!#exec pg_sleep 5
 ~~ERROR (Code: 0)~~
@@ -172,10 +223,12 @@ cancel#!#stmt#!#500#!#exec pg_sleep 5
 ~~STOPPED WITHIN 3 S: false~~
 
 SELECT 8
+GO
 ~~START~~
 int
 8
 ~~END~~
+
 
 querytimeout#!#prep#!#1#!#exec pg_sleep 5
 ~~ERROR (Code: 0)~~
@@ -185,9 +238,19 @@ querytimeout#!#prep#!#1#!#exec pg_sleep 5
 ~~STOPPED WITHIN 3 S: false~~
 
 SELECT 9
+GO
 ~~START~~
 int
 9
 ~~END~~
 
-DROP TABLE #t1725
+
+-- terminate-tsql-conn user=babel_1725_login password=12345678
+
+-- psql
+ALTER ROLE babel_1725_login RESET babelfishpg_tds.tds_attention_check_interval;
+GO
+
+-- tsql
+DROP LOGIN babel_1725_login
+GO

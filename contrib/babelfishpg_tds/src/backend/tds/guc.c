@@ -337,7 +337,7 @@ TdsDefineGucs(void)
 							gettext_noop("An attention then stops the request. 0 turns the check off; an attention is then answered only after the request ends."),
 							&tds_attention_check_interval,
 							0, 0, INT_MAX,
-							PGC_USERSET,
+							PGC_SUSET,
 							GUC_NOT_IN_SAMPLE | GUC_UNIT_MS,
 							NULL, NULL, NULL);
 
