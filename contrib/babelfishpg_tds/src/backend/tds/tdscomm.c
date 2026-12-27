@@ -72,7 +72,7 @@ static TdsSecureSocketApi tds_secure_write;
 static void SocketSetNonblocking(bool nonblocking);
 static int	InternalFlush(bool);
 static void TdsConsumedBytes(int bytes);
-static int	TdsReadsocketExt(bool nowait);
+static int	TdsAttnPeek(unsigned char *b);
 static void TdsAttnTimeoutHandler(void);
 static void TdsAttnInterruptHook(void);
 
@@ -181,16 +181,6 @@ SocketSetNonblocking(bool nonblocking)
 static int
 TdsReadsocket(void)
 {
-	return TdsReadsocketExt(false);
-}
-
-/*
- * TdsReadsocketExt - TdsReadsocket, or with nowait a read that returns 0
- * at once when the client has sent nothing (the attention check)
- */
-static int
-TdsReadsocketExt(bool nowait)
-{
 	TdsErrorContext->err_text = "Reading data from socket";
 	if (TdsRecvStart > 0)
 	{
@@ -206,8 +196,8 @@ TdsReadsocketExt(bool nowait)
 			TdsRecvStart = TdsRecvEnd = 0;
 	}
 
-	/* Blocking mode, except for the attention check */
-	SocketSetNonblocking(nowait);
+	/* Ensure that we're in blocking mode */
+	SocketSetNonblocking(false);
 
 	/* Can fill buffer from TdsRecvStart and upwards */
 	for (;;)
@@ -221,8 +211,6 @@ TdsReadsocketExt(bool nowait)
 		{
 			if (errno == EINTR)
 				continue;		/* Ok if interrupted */
-			if (nowait && (errno == EWOULDBLOCK || errno == EAGAIN))
-				return 0;		/* nothing to read yet */
 
 			/*
 			 * Careful: an ereport() that tries to write to the client would
@@ -1094,11 +1082,12 @@ TdsGetRecvPacketEomStatus(void)
  * (babelfishpg_tds.tds_attention_check_interval).
  *
  * When a request starts, a timer is set for the interval.  When it fires,
- * bbf_process_interrupts_hook reads what the client has sent without waiting.
- * If the next packet is an attention, it cancels the query; if nothing has
- * arrived, it sets the timer again; anything else is a request the client
- * queued, so the running one is not checked any more.  The attention stays in
- * the receive buffer and the next fetch answers it as before.  The timer
+ * bbf_process_interrupts_hook peeks at the client's next byte without
+ * consuming it.  If it starts an attention, the query is cancelled; if nothing
+ * has arrived, the timer is set again; anything else is a request the client
+ * queued, so the running one is not checked any more.  The check never
+ * changes the receive buffer or reads from the stream, so the attention or a
+ * queued request is read later by the normal reader, as on base.  The timer
  * framework sets no system timer for a request that ends before the
  * interval, so a short request pays only the timer bookkeeping.
  */
@@ -1110,13 +1099,43 @@ TdsAttnTimeoutHandler(void)
 	SetLatch(MyLatch);
 }
 
-/* Cancel the query if the next packet in the receive buffer is an attention */
-static bool
-TdsAttnCheckBuffer(void)
+/*
+ * TdsAttnPeek - the client's next byte, without consuming it
+ *
+ * Returns 1 with *b set, 0 when nothing has arrived yet, or EOF when the
+ * client is gone.  The socket is nonblocking (TdsClientInit), so this never
+ * waits.
+ */
+static int
+TdsAttnPeek(unsigned char *b)
 {
-	const unsigned char *hdr = (const unsigned char *) TdsRecvBuffer + TdsRecvStart;
+	ssize_t		n;
 
-	if (hdr[0] != TDS_ATTENTION || QueryCancelPending)
+	if (TdsRecvStart < TdsRecvEnd)
+	{
+		*b = (unsigned char) TdsRecvBuffer[TdsRecvStart];
+		return 1;
+	}
+
+#ifdef USE_SSL
+	if (MyProcPort->ssl_in_use)
+		n = Tds_be_tls_peek(MyProcPort, b, 1);
+	else
+#endif
+		n = recv(MyProcPort->sock, b, 1, MSG_PEEK | MSG_DONTWAIT);
+
+	if (n > 0)
+		return 1;
+	if (n < 0 && (errno == EWOULDBLOCK || errno == EAGAIN || errno == EINTR))
+		return 0;
+	return EOF;
+}
+
+/* Cancel the query if b starts an attention */
+static bool
+TdsAttnCancel(unsigned char b)
+{
+	if (b != TDS_ATTENTION || QueryCancelPending)
 		return false;
 	TdsAttnState = TDS_ATTN_CANCEL;
 	QueryCancelPending = true;
@@ -1124,36 +1143,35 @@ TdsAttnCheckBuffer(void)
 	return true;
 }
 
-/* bbf_process_interrupts_hook: idle unless the timer fired */
+/*
+ * bbf_process_interrupts_hook: idle unless the timer fired.  A pending die
+ * ends the backend anyway and can come from a blocked write, so skip then.
+ */
 static void
 TdsAttnInterruptHook(void)
 {
 	if (TdsAttnTimerFired)
 	{
 		TdsAttnTimerFired = false;
-		if (TdsAttnState == TDS_ATTN_WATCH)
+		if (TdsAttnState == TDS_ATTN_WATCH && !ProcDiePending)
 		{
 			int			save_errno = errno;
-			char	   *save_err_text = TdsErrorContext->err_text;
-			bool		save_noblock = MyProcPort->noblock;
-			int			r = TdsReadsocketExt(true);
+			unsigned char b;
+			int			r = TdsAttnPeek(&b);
 
-			MyProcPort->noblock = save_noblock;
-			TdsErrorContext->err_text = save_err_text;
 			errno = save_errno;
-
 			if (r == EOF)
 			{
 				TdsAttnState = TDS_ATTN_IDLE;
 				ClientConnectionLost = true;
 				InterruptPending = true;
 			}
-			else if (TdsRecvStart == TdsRecvEnd)
+			else if (r == 0)
 			{
 				if (tds_attention_check_interval > 0)
 					enable_timeout_after(TdsAttnTimeout, tds_attention_check_interval);
 			}
-			else if (!TdsAttnCheckBuffer())
+			else if (!TdsAttnCancel(b))
 				TdsAttnState = TDS_ATTN_IDLE;
 		}
 	}
@@ -1197,7 +1215,7 @@ TdsAttentionStart(int reqType)
 	 * request is left alone.
 	 */
 	if (TdsRecvStart < TdsRecvEnd)
-		(void) TdsAttnCheckBuffer();
+		(void) TdsAttnCancel((unsigned char) TdsRecvBuffer[TdsRecvStart]);
 	else
 	{
 		TdsAttnState = TDS_ATTN_WATCH;

@@ -47,6 +47,7 @@
 #include "tcop/tcopprot.h"
 #include "utils/memutils.h"
 
+#include "src/include/tds_int.h"
 #include "src/include/tds_secure.h"
 
 #ifdef USE_SSL
@@ -771,6 +772,40 @@ Tds_be_tls_read(Port *port, void *ptr, size_t len, int *waitfor)
 					(errcode(ERRCODE_PROTOCOL_VIOLATION),
 					 errmsg("unrecognized SSL error code: %d",
 							err)));
+			errno = ECONNRESET;
+			n = -1;
+			break;
+	}
+
+	return n;
+}
+
+/*
+ * Tds_be_tls_peek - Tds_be_tls_read without consuming the data, for the
+ * attention check.  Never waits: no data yet gives -1 with EWOULDBLOCK.
+ */
+ssize_t
+Tds_be_tls_peek(Port *port, void *ptr, size_t len)
+{
+	ssize_t		n;
+
+	errno = 0;
+	ERR_clear_error();
+	n = SSL_peek(port->ssl, ptr, len);
+	switch (SSL_get_error(port->ssl, n))
+	{
+		case SSL_ERROR_NONE:
+			break;
+		case SSL_ERROR_WANT_READ:
+		case SSL_ERROR_WANT_WRITE:
+			errno = EWOULDBLOCK;
+			n = -1;
+			break;
+		case SSL_ERROR_ZERO_RETURN:
+			n = 0;
+			break;
+		default:
+			/* the next read reports the error */
 			errno = ECONNRESET;
 			n = -1;
 			break;

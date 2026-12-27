@@ -299,6 +299,9 @@ extern void TdsAttentionEnd(void);
 extern void TdsAttentionInit(void);
 extern void TdsAttentionFini(void);
 
+/* Functions in backend/tds/tds-secure-openssl.c */
+extern ssize_t Tds_be_tls_peek(Port *port, void *ptr, size_t len);
+
 /* Functions in backend/tds/tdslogin.c */
 extern void TdsSetBufferSize(uint32_t newSize);
 extern void TdsClientAuthentication(Port *port);
