@@ -1162,67 +1162,73 @@ TdsAttnPeek(unsigned char *b)
 }
 
 /*
- * TdsAttnCancel - cancel the query if b is the first byte of an attention
- *
- * Returns true if it set the cancel.  An already pending cancel is not ours,
- * so it is left alone.
- */
-static bool
-TdsAttnCancel(unsigned char b)
-{
-	if (b != TDS_ATTENTION || QueryCancelPending)
-		return false;
-	TdsAttnState = TDS_ATTN_CANCEL;
-	QueryCancelPending = true;
-	InterruptPending = true;
-	return true;
-}
-
-/*
  * TdsAttnInterruptHook - bbf_process_interrupts_hook, called from
- * ProcessInterrupts()
+ * ProcessInterrupts() after its holdoff check
  *
- * Returns at once unless the timer has fired.  A pending die ends the
- * backend anyway, and it can arrive while a TLS write is blocked, so the
- * peek is skipped then.
+ * Does nothing unless the state is PEEK, so with the check off it costs one
+ * test.  It then peeks at the client's next byte and decides what the
+ * running request does next.
  */
 static void
 TdsAttnInterruptHook(void)
 {
-	if (TdsAttnState == TDS_ATTN_PEEK)
-	{
-		/* Stay IDLE unless a branch below arms the timer or cancels */
-		TdsAttnState = TDS_ATTN_IDLE;
+	int			save_errno;
+	int			r;
+	unsigned char b;
 
-		if (!ProcDiePending)
-		{
-			int			save_errno = errno;
-			unsigned char b;
-			int			r = TdsAttnPeek(&b);
-
-			errno = save_errno;
-			if (r == EOF)
-			{
-				/* Client is gone: let ProcessInterrupts end the backend */
-				ClientConnectionLost = true;
-				InterruptPending = true;
-			}
-			else if (r == 0)
-			{
-				/* Nothing yet: check again after the interval */
-				if (tds_attention_check_interval > 0)
-					enable_timeout_after(TdsAttnTimeoutId,
-										 tds_attention_check_interval);
-			}
-			else
-			{
-				/* An attention cancels; a queued request stops the check */
-				(void) TdsAttnCancel(b);
-			}
-		}
-	}
 	if (prev_bbf_process_interrupts_hook)
 		prev_bbf_process_interrupts_hook();
+
+	if (TdsAttnState != TDS_ATTN_PEEK)
+		return;
+
+	/* Each branch below either re-arms the timer, cancels, or stops here */
+	TdsAttnState = TDS_ATTN_IDLE;
+
+	/*
+	 * A pending die ends the backend anyway, and it can arrive while a TLS
+	 * write is blocked, when peeking on the same connection is not safe.
+	 */
+	if (ProcDiePending)
+		return;
+
+	/* Our caller may still need errno */
+	save_errno = errno;
+	r = TdsAttnPeek(&b);
+	errno = save_errno;
+
+	if (r == EOF)
+	{
+		/* The client is gone: let ProcessInterrupts end the backend */
+		ClientConnectionLost = true;
+		InterruptPending = true;
+		return;
+	}
+
+	if (r == 0)
+	{
+		/* Nothing has arrived: check again after the interval */
+		if (tds_attention_check_interval > 0)
+			enable_timeout_after(TdsAttnTimeoutId, tds_attention_check_interval);
+		return;
+	}
+
+	/*
+	 * Any byte other than an attention starts a request the client queued
+	 * behind this one: stop checking, it runs next as usual.  A cancel that
+	 * is already pending is not ours, so leave it alone.
+	 */
+	if (b != TDS_ATTENTION || QueryCancelPending)
+		return;
+
+	/*
+	 * An attention: cancel the query through the normal cancel path.  The
+	 * attention itself stays unread, and the existing attention handler reads
+	 * and answers it after the request ends.
+	 */
+	TdsAttnState = TDS_ATTN_CANCEL;
+	QueryCancelPending = true;
+	InterruptPending = true;
 }
 
 /* TdsAttentionInit - install the interrupt hook once, from _PG_init */
@@ -1258,11 +1264,16 @@ TdsAttentionStart(int reqType)
 		TdsAttnTimeoutId = RegisterTimeout(USER_TIMEOUT, TdsAttnTimeoutHandler);
 
 	/*
-	 * The client already sent the next packet: an attention cancels now, and
-	 * a queued request means no check for this request.
+	 * The client already sent the next packet, so it is in the receive
+	 * buffer.  Ask for a peek at the next interrupt check instead of arming
+	 * the timer: the hook then cancels on an attention, or stops checking for
+	 * a queued request.
 	 */
 	if (TdsRecvStart < TdsRecvEnd)
-		(void) TdsAttnCancel((unsigned char) TdsRecvBuffer[TdsRecvStart]);
+	{
+		TdsAttnState = TDS_ATTN_PEEK;
+		InterruptPending = true;
+	}
 	else
 		enable_timeout_after(TdsAttnTimeoutId, tds_attention_check_interval);
 }
