@@ -18,6 +18,7 @@
 
 #include "libpq/libpq.h"
 #include "storage/latch.h"
+#include "tcop/tcopprot.h"
 #include "utils/timeout.h"
 
 #include "miscadmin.h"			/* for MyProcPort */
@@ -45,7 +46,7 @@ static enum
 	TDS_ATTN_WATCH,				/* the timer checks for an attention */
 	TDS_ATTN_CANCEL				/* attention seen, we raised the cancel */
 }			TdsAttnState = TDS_ATTN_IDLE;
-bbf_process_interrupts_hook_type prev_bbf_process_interrupts_hook = NULL;
+static bbf_process_interrupts_hook_type prev_bbf_process_interrupts_hook = NULL;
 
 
 static uint32_t TdsBufferSize;
@@ -71,7 +72,9 @@ static TdsSecureSocketApi tds_secure_write;
 static void SocketSetNonblocking(bool nonblocking);
 static int	InternalFlush(bool);
 static void TdsConsumedBytes(int bytes);
+static int	TdsReadsocketExt(bool nowait);
 static void TdsAttnTimeoutHandler(void);
+static void TdsAttnInterruptHook(void);
 
 /* --------------------------------
  *	GetAvailableBufferSize - returns the available buffer size
@@ -176,7 +179,17 @@ SocketSetNonblocking(bool nonblocking)
  * --------------------------------
  */
 static int
-TdsReadsocket(bool nowait)
+TdsReadsocket(void)
+{
+	return TdsReadsocketExt(false);
+}
+
+/*
+ * TdsReadsocketExt - TdsReadsocket, or with nowait a read that returns 0
+ * at once when the client has sent nothing (the attention check)
+ */
+static int
+TdsReadsocketExt(bool nowait)
 {
 	TdsErrorContext->err_text = "Reading data from socket";
 	if (TdsRecvStart > 0)
@@ -259,7 +272,7 @@ TdsProcessHeader(void)
 	/* Get atleast header worth of data */
 	while (TdsRecvEnd - TdsRecvStart < TDS_PACKET_HEADER_SIZE)
 	{
-		if (TdsReadsocket(false))
+		if (TdsReadsocket())
 			return EOF;
 	}
 	/* Message type */
@@ -313,7 +326,7 @@ TdsRecvbuf(void)
 	/* No more data in the buffer to read */
 	if (TdsRecvStart == TdsRecvEnd)
 	{
-		if (TdsReadsocket(false))
+		if (TdsReadsocket())
 			return EOF;
 		if (TdsLeftInPacket == 0)
 		{
@@ -328,7 +341,7 @@ TdsRecvbuf(void)
 			 */
 			if ((TdsRecvStart == TdsRecvEnd) && (TdsLeftInPacket > 0))
 			{
-				if (TdsReadsocket(false))
+				if (TdsReadsocket())
 					return EOF;
 			}
 		}
@@ -1111,8 +1124,8 @@ TdsAttnCheckBuffer(void)
 	return true;
 }
 
-/* bbf_process_interrupts_hook: set once in _PG_init, idle unless the timer fired */
-void
+/* bbf_process_interrupts_hook: idle unless the timer fired */
+static void
 TdsAttnInterruptHook(void)
 {
 	if (TdsAttnTimerFired)
@@ -1123,7 +1136,7 @@ TdsAttnInterruptHook(void)
 			int			save_errno = errno;
 			char	   *save_err_text = TdsErrorContext->err_text;
 			bool		save_noblock = MyProcPort->noblock;
-			int			r = TdsReadsocket(true);
+			int			r = TdsReadsocketExt(true);
 
 			MyProcPort->noblock = save_noblock;
 			TdsErrorContext->err_text = save_err_text;
@@ -1146,6 +1159,21 @@ TdsAttnInterruptHook(void)
 	}
 	if (prev_bbf_process_interrupts_hook)
 		prev_bbf_process_interrupts_hook();
+}
+
+/* TdsAttentionInit - set the hook once, from _PG_init */
+void
+TdsAttentionInit(void)
+{
+	prev_bbf_process_interrupts_hook = bbf_process_interrupts_hook;
+	bbf_process_interrupts_hook = TdsAttnInterruptHook;
+}
+
+/* TdsAttentionFini - restore the hook, from _PG_fini */
+void
+TdsAttentionFini(void)
+{
+	bbf_process_interrupts_hook = prev_bbf_process_interrupts_hook;
 }
 
 /*
