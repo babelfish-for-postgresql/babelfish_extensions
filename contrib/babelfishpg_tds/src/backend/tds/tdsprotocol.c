@@ -703,8 +703,9 @@ TdsSocketBackend(void)
 						TdsErrorContext->phase = "TDS_REQUEST_PHASE_PROCESS";
 						TdsRequestCtrl->isEmptyResponse = true;
 
-						TdsAttentionArm(TdsRequestCtrl->request->reqType);
+						TdsAttentionStart(TdsRequestCtrl->request->reqType);
 						ProcessTDSRequest(TdsRequestCtrl->request);
+						TdsAttentionEnd();
 
 						/* we should be still in MessageContext */
 						Assert(CurrentMemoryContext == MessageContext);
@@ -716,15 +717,12 @@ TdsSocketBackend(void)
 						if (TdsRequestCtrl->request->reqType == TDS_REQUEST_SP_NUMBER && RPCBatchExists(TdsRequestCtrl->request->sp))
 							TdsRequestCtrl->phase = TDS_REQUEST_PHASE_FETCH;
 						else
-						{
-							TdsAttentionEnd();
 
 							/*
 							 * No more message to send to the TCOP loop.  Send
 							 * the response.
 							 */
 							TdsRequestCtrl->phase = TDS_REQUEST_PHASE_FLUSH;
-						}
 
 						/*
 						 * Break here. We will Flush or Fetch the next request

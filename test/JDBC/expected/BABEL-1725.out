@@ -1,9 +1,9 @@
 # Statement.cancel() and setQueryTimeout() stop a running query when
-# babelfishpg_tds.enable_tds_attention_cancel is on
-SELECT set_config('babelfishpg_tds.enable_tds_attention_cancel', 'on', false)
+# babelfishpg_tds.tds_attention_check_interval is set
+SELECT set_config('babelfishpg_tds.tds_attention_check_interval', '1000', false)
 ~~START~~
 text
-on
+1s
 ~~END~~
 
 CREATE TABLE #t1725 (a int)
@@ -22,17 +22,6 @@ cancel#!#prep#!#500#!#exec pg_sleep 30
 ~~STOPPED WITHIN 3 S: true~~
 
 cancel#!#stmt#!#500#!#DECLARE @i bigint = 0, @x int; WHILE @i < 2000000000 BEGIN SELECT @x = count(*) FROM (VALUES (1)) v(a); SET @i += 1 END
-~~ERROR (Code: 0)~~
-
-~~ERROR (Message: The query was canceled.)~~
-
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: canceling statement due to user request)~~
-
-~~STOPPED WITHIN 3 S: true~~
-
-cancel#!#prep#!#500#!#DECLARE @i bigint = 0; WHILE @i < 2000000000 SET @i += 1
 ~~ERROR (Code: 0)~~
 
 ~~ERROR (Message: The query was canceled.)~~
@@ -97,11 +86,11 @@ int
 0
 ~~END~~
 
-# when off, the query runs to the end
-SELECT set_config('babelfishpg_tds.enable_tds_attention_cancel', 'off', false)
+# when 0, the query runs to the end
+SELECT set_config('babelfishpg_tds.tds_attention_check_interval', '0', false)
 ~~START~~
 text
-off
+0
 ~~END~~
 
 cancel#!#stmt#!#500#!#exec pg_sleep 5

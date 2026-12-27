@@ -16,11 +16,9 @@
 
 #include "postgres.h"
 
-#include <fcntl.h>
-
 #include "libpq/libpq.h"
-#include "libpq/pqsignal.h"
 #include "storage/latch.h"
+#include "utils/timeout.h"
 
 #include "miscadmin.h"			/* for MyProcPort */
 #include "access/xact.h"		/* for IsTransactionOrTransactionBlock() */
@@ -38,30 +36,15 @@
 /* Globals */
 MemoryContext TdsMemoryContext = NULL;
 
-/*
- * Client attention while a request runs (babelfishpg_tds.enable_tds_attention_cancel).
- *
- * While a request runs, the socket has O_ASYNC set, so the kernel sends SIGIO
- * when the client sends data.  The handler only moves the state to CHECK.
- * bbf_process_interrupts_hook then reads what has arrived into the receive
- * buffer, outside signal context, and cancels the query if it is an
- * attention.  The attention stays in the buffer, so the next fetch reads and
- * answers it through the normal attention request.  Any other next packet,
- * or a read by the request itself, stops the watch for the rest of the
- * request.  When the next packet is already in the buffer at the start of a
- * request, no watch is needed: an attention cancels at once, and a queued
- * request means the running one is not watched.
- */
-enum
+/* Attention check while a request runs, see TdsAttentionStart() */
+static TimeoutId TdsAttnTimeout = MAX_TIMEOUTS; /* registered at first use */
+static volatile sig_atomic_t TdsAttnTimerFired = false;
+static enum
 {
-	TDS_ATTN_IDLE,				/* not watching; always so with the GUC off */
-	TDS_ATTN_WATCH,				/* SIGIO means data to check */
-	TDS_ATTN_CHECK,				/* SIGIO seen, hook checks the data */
+	TDS_ATTN_IDLE,				/* no check; always so with the GUC at 0 */
+	TDS_ATTN_WATCH,				/* the timer checks for an attention */
 	TDS_ATTN_CANCEL				/* attention seen, we raised the cancel */
-};
-
-static volatile sig_atomic_t TdsAttnState = TDS_ATTN_IDLE;
-static int	TdsAttnSockFlags = -1;	/* socket file flags, -1 until set up */
+}			TdsAttnState = TDS_ATTN_IDLE;
 bbf_process_interrupts_hook_type prev_bbf_process_interrupts_hook = NULL;
 
 
@@ -88,6 +71,7 @@ static TdsSecureSocketApi tds_secure_write;
 static void SocketSetNonblocking(bool nonblocking);
 static int	InternalFlush(bool);
 static void TdsConsumedBytes(int bytes);
+static void TdsAttnTimeoutHandler(void);
 
 /* --------------------------------
  *	GetAvailableBufferSize - returns the available buffer size
@@ -208,10 +192,6 @@ TdsReadsocket(bool nowait)
 		else
 			TdsRecvStart = TdsRecvEnd = 0;
 	}
-
-	/* Data the request reads is not an attention. */
-	if (!nowait && (TdsAttnState == TDS_ATTN_WATCH || TdsAttnState == TDS_ATTN_CHECK))
-		TdsAttentionEnd();
 
 	/* Blocking mode, except for the attention check */
 	SocketSetNonblocking(nowait);
@@ -1097,161 +1077,111 @@ TdsGetRecvPacketEomStatus(void)
 }
 
 /*
- * Read what the client has sent so far without waiting.  If the next packet
- * is a whole attention, cancel the query; if it is anything else, stop
- * watching.  End of stream or a read error means the client is gone.
+ * Client attention while a request runs
+ * (babelfishpg_tds.tds_attention_check_interval).
+ *
+ * When a request starts, a timer is set for the interval.  When it fires,
+ * bbf_process_interrupts_hook reads what the client has sent without waiting.
+ * If the next packet is an attention, it cancels the query; if nothing has
+ * arrived, it sets the timer again; anything else is a request the client
+ * queued, so the running one is not checked any more.  The attention stays in
+ * the receive buffer and the next fetch answers it as before.  The timer
+ * framework sets no system timer for a request that ends before the
+ * interval, so a short request pays only the timer bookkeeping.
  */
 static void
-TdsAttnCheck(void)
+TdsAttnTimeoutHandler(void)
 {
-	const unsigned char *hdr;
-
-	if (TdsRecvEnd - TdsRecvStart < TDS_PACKET_HEADER_SIZE)
-	{
-		int			r = TdsReadsocket(true);
-
-		SocketSetNonblocking(false);
-		if (r == EOF)
-		{
-			TdsAttentionEnd();
-			ClientConnectionLost = true;
-			InterruptPending = true;
-			return;
-		}
-		if (TdsRecvEnd - TdsRecvStart < TDS_PACKET_HEADER_SIZE)
-			return;				/* wait for the rest of the header */
-	}
-
-	hdr = (const unsigned char *) TdsRecvBuffer + TdsRecvStart;
-	if (hdr[0] != TDS_ATTENTION || !(hdr[1] & TDS_PACKET_HEADER_STATUS_EOM) ||
-		hdr[2] != 0 || hdr[3] != TDS_PACKET_HEADER_SIZE || QueryCancelPending)
-	{
-		/* Not an attention, or a cancel from elsewhere keeps its behavior */
-		TdsAttentionEnd();
-		return;
-	}
-	TdsAttnState = TDS_ATTN_CANCEL;
-	QueryCancelPending = true;
-	InterruptPending = true;
-}
-
-static void
-TdsAttnHandler(SIGNAL_ARGS)
-{
-	if (TdsAttnState != TDS_ATTN_WATCH)
-		return;
-	TdsAttnState = TDS_ATTN_CHECK;
+	TdsAttnTimerFired = true;
 	InterruptPending = true;
 	SetLatch(MyLatch);
 }
 
-/*
- * bbf_process_interrupts_hook, installed once in _PG_init().  Does nothing
- * unless a SIGIO arrived while watching a request, which needs the GUC on.
- */
+/* Cancel the query if the next packet in the receive buffer is an attention */
+static bool
+TdsAttnCheckBuffer(void)
+{
+	const unsigned char *hdr = (const unsigned char *) TdsRecvBuffer + TdsRecvStart;
+
+	if (hdr[0] != TDS_ATTENTION || QueryCancelPending)
+		return false;
+	TdsAttnState = TDS_ATTN_CANCEL;
+	QueryCancelPending = true;
+	InterruptPending = true;
+	return true;
+}
+
+/* bbf_process_interrupts_hook: set once in _PG_init, idle unless the timer fired */
 void
 TdsAttnInterruptHook(void)
 {
-	if (TdsAttnState == TDS_ATTN_CHECK)
+	if (TdsAttnTimerFired)
 	{
-		int			save_errno = errno;
-		char	   *save_err_text = TdsErrorContext->err_text;
+		TdsAttnTimerFired = false;
+		if (TdsAttnState == TDS_ATTN_WATCH)
+		{
+			int			save_errno = errno;
+			char	   *save_err_text = TdsErrorContext->err_text;
+			bool		save_noblock = MyProcPort->noblock;
+			int			r = TdsReadsocket(true);
 
-		TdsAttnState = TDS_ATTN_WATCH;
-		TdsAttnCheck();
-		TdsErrorContext->err_text = save_err_text;
-		errno = save_errno;
+			MyProcPort->noblock = save_noblock;
+			TdsErrorContext->err_text = save_err_text;
+			errno = save_errno;
+
+			if (r == EOF)
+			{
+				TdsAttnState = TDS_ATTN_IDLE;
+				ClientConnectionLost = true;
+				InterruptPending = true;
+			}
+			else if (TdsRecvStart == TdsRecvEnd)
+			{
+				if (tds_attention_check_interval > 0)
+					enable_timeout_after(TdsAttnTimeout, tds_attention_check_interval);
+			}
+			else if (!TdsAttnCheckBuffer())
+				TdsAttnState = TDS_ATTN_IDLE;
+		}
 	}
 	if (prev_bbf_process_interrupts_hook)
 		prev_bbf_process_interrupts_hook();
 }
 
 /*
- * TdsAttentionArm - watch for an attention while the next request runs
+ * TdsAttentionStart - check for an attention while the request runs
  *
  * Called with the whole request read, so the stream is at a packet boundary.
- * Bulk load reads more client data while it runs, so it is not watched.  The
- * further RPCs of one message are already read, so the watch started for the
- * first one covers them all.
+ * Bulk load reads more client data while it runs, so it is not checked.
  */
 void
-TdsAttentionArm(int reqType)
+TdsAttentionStart(int reqType)
 {
-	if (TdsAttnState != TDS_ATTN_IDLE)
-	{
-		/* A cancel dropped between two RPCs still applies to the next one */
-		if (TdsAttnState == TDS_ATTN_CANCEL)
-		{
-			QueryCancelPending = true;
-			InterruptPending = true;
-		}
-		return;
-	}
-	if (!tds_enable_attention_cancel || reqType == TDS_REQUEST_BULK_LOAD ||
+	if (tds_attention_check_interval <= 0 || reqType == TDS_REQUEST_BULK_LOAD ||
 		reqType == TDS_REQUEST_ATTN || TdsLeftInPacket != 0 || !TdsDoProcessHeader)
 		return;
 
+	if (TdsAttnTimeout == MAX_TIMEOUTS)
+		TdsAttnTimeout = RegisterTimeout(USER_TIMEOUT, TdsAttnTimeoutHandler);
+
 	/*
-	 * The client already sent the next packet.  An attention cancels now.
-	 * Anything else is a queued request, which the running one must not fail
-	 * on, so it is not watched.
+	 * The next packet is already here: an attention cancels now, a queued
+	 * request is left alone.
 	 */
 	if (TdsRecvStart < TdsRecvEnd)
+		(void) TdsAttnCheckBuffer();
+	else
 	{
-		if (TdsRecvBuffer[TdsRecvStart] == TDS_ATTENTION && !QueryCancelPending)
-		{
-			TdsAttnState = TDS_ATTN_CANCEL;
-			QueryCancelPending = true;
-			InterruptPending = true;
-		}
-		return;
+		TdsAttnState = TDS_ATTN_WATCH;
+		enable_timeout_after(TdsAttnTimeout, tds_attention_check_interval);
 	}
-
-	/*
-	 * The handler, the owner and the file flags stay the same for the whole
-	 * connection, so set them up once.
-	 */
-	if (TdsAttnSockFlags < 0)
-	{
-		int			flags;
-
-		pqsignal(SIGIO, TdsAttnHandler);
-		if (fcntl(MyProcPort->sock, F_SETOWN, MyProcPid) < 0 ||
-			(flags = fcntl(MyProcPort->sock, F_GETFL)) < 0)
-		{
-			elog(DEBUG1, "could not watch the TDS socket for an attention: %m");
-			return;
-		}
-		TdsAttnSockFlags = flags & ~O_ASYNC;
-	}
-
-	if (fcntl(MyProcPort->sock, F_SETFL, TdsAttnSockFlags | O_ASYNC) < 0)
-	{
-		elog(DEBUG1, "could not watch the TDS socket for an attention: %m");
-		return;
-	}
-	TdsAttnState = TDS_ATTN_WATCH;
-
-	/* Data sent before O_ASYNC was set sends no SIGIO */
-	TdsAttnCheck();
 }
 
 /*
- * Let a pending attention stop loops of statements that never check for
- * interrupts, such as a WHILE of SET only.  Called at each statement start.
- */
-void
-TdsAttentionCheckInterrupts(void)
-{
-	if (TdsAttnState != TDS_ATTN_IDLE)
-		CHECK_FOR_INTERRUPTS();
-}
-
-/*
- * TdsAttentionEnd - stop watching; safe when not watching
+ * TdsAttentionEnd - stop the check; safe when not checking
  *
- * A cancel we raised that did not fire before the request ended is dropped;
- * the next fetch reads the attention and answers it.
+ * A cancel we raised that did not fire is dropped; the next fetch reads the
+ * attention and answers it.
  */
 void
 TdsAttentionEnd(void)
@@ -1261,7 +1191,6 @@ TdsAttentionEnd(void)
 	if (TdsAttnState == TDS_ATTN_CANCEL)
 		QueryCancelPending = false;
 	TdsAttnState = TDS_ATTN_IDLE;
-	/* A cancel for an attention already in the buffer set no O_ASYNC */
-	if (TdsAttnSockFlags >= 0)
-		(void) fcntl(MyProcPort->sock, F_SETFL, TdsAttnSockFlags);
+	disable_timeout(TdsAttnTimeout, false);
+	TdsAttnTimerFired = false;
 }

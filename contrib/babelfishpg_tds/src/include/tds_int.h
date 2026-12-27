@@ -295,9 +295,8 @@ extern int	TdsPutUInt16LE(uint16_t value);
 extern int	TdsPutUInt64LE(uint64_t value);
 extern int	TdsPutDate(uint32_t value);
 extern bool TdsGetRecvPacketEomStatus(void);
-extern void TdsAttentionArm(int reqType);
+extern void TdsAttentionStart(int reqType);
 extern void TdsAttentionEnd(void);
-extern void TdsAttentionCheckInterrupts(void);
 extern void TdsAttnInterruptHook(void);
 extern bbf_process_interrupts_hook_type prev_bbf_process_interrupts_hook;
 
