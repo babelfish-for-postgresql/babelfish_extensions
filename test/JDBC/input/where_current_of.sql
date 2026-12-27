@@ -7,7 +7,7 @@ GO
 
 -- loop in a batch, every statement in its own transaction
 DECLARE @v INT;
-DECLARE c CURSOR FOR SELECT v FROM where_current_of_t WHERE g = 1 ORDER BY id FOR UPDATE OF acc;
+DECLARE c CURSOR FOR SELECT v FROM where_current_of_t WHERE g = 1 ORDER BY id FOR UPDATE;
 OPEN c;
 FETCH c INTO @v;
 WHILE @@FETCH_STATUS = 0
@@ -284,7 +284,7 @@ CREATE TABLE where_current_of_run (d INT PRIMARY KEY, q INT, acc INT NULL);
 INSERT INTO where_current_of_run VALUES (1, 5, NULL), (2, -2, NULL), (3, 7, NULL), (4, 1, NULL);
 GO
 DECLARE @tot INT = 100, @q INT;
-DECLARE c CURSOR FOR SELECT q FROM where_current_of_run ORDER BY d FOR UPDATE OF acc;
+DECLARE c CURSOR FOR SELECT q FROM where_current_of_run ORDER BY d FOR UPDATE;
 OPEN c;
 FETCH c INTO @q;
 WHILE @@FETCH_STATUS = 0

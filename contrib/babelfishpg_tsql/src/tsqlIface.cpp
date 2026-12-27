@@ -7790,6 +7790,12 @@ makeSetStatement(TSqlParser::Set_statementContext *ctx, tsqlBuilder &builder)
 		for (auto pctx : ctx->declare_cursor_options())
 			cursor_option = read_extended_cursor_option(pctx, cursor_option);
 
+		/* as for DECLARE CURSOR: refuse WHERE CURRENT OF for these */
+		if (ctx->READ() && ctx->ONLY())
+			cursor_option |= TSQL_CURSOR_OPT_READ_ONLY;
+		if (ctx->UPDATE() && ctx->column_name_list())
+			cursor_option |= TSQL_CURSOR_OPT_UPDATE_OF;
+
 		TSqlParser::Select_statement_standaloneContext *sctx = ctx->select_statement_standalone();
 		Assert(sctx);
 
@@ -8228,6 +8234,17 @@ makeDeclareCursorStatement(TSqlParser::Declare_cursorContext *ctx)
 		/* so that WHERE CURRENT OF is refused for this cursor */
 		cursor_option |= TSQL_CURSOR_OPT_READ_ONLY;
 	}
+
+	/* an INSENSITIVE cursor is read-only: refuse WHERE CURRENT OF for it */
+	if (ctx->INSENSITIVE())
+		cursor_option |= CURSOR_OPT_INSENSITIVE;
+
+	/*
+	 * FOR UPDATE OF limits the columns that may be updated through the
+	 * cursor; WHERE CURRENT OF does not check that, so it refuses the cursor.
+	 */
+	if (ctx->UPDATE() && ctx->full_column_name_list())
+		cursor_option |= TSQL_CURSOR_OPT_UPDATE_OF;
 
 	/*
 	 * Other than pl/pgsql, T-SQL can distinguish a constant cursor (DECLARE CURSOR FOR QUERY)
@@ -9382,11 +9399,16 @@ process_execsql_current_of(T *ctx, PLtsql_stmt_execsql *stmt)
 	if (ctx->GLOBAL())
 		throw PGErrorWrapperException(ERROR, ERRCODE_FEATURE_NOT_SUPPORTED, "GLOBAL CURSOR is not supported yet", getLineAndPos(ctx->GLOBAL()));
 	/* a cursor variable can show up as cursor_name or as cursor_var */
-	auto name = ctx->cursor_var ? ctx->cursor_var->getText() : ::getFullText(ctx->cursor_name());
+	auto name = ctx->cursor_var ? ctx->cursor_var->getText() : stripQuoteFromId(::getFullText(ctx->cursor_name()));
 	const char *lookup_name = downcase_truncate_identifier(name.c_str(), name.length(), true);
 
+	/*
+	 * An unknown cursor is reported when the statement runs (see
+	 * pltsql_current_of_post_analyze), so that the error ends only that
+	 * statement and not the whole batch.
+	 */
 	if (!pltsql_ns_lookup(pltsql_ns_top(), false, lookup_name, nullptr, nullptr, nullptr))
-		throw PGErrorWrapperException(ERROR, ERRCODE_UNDEFINED_CURSOR, format_errmsg("A cursor with the name '%s' does not exist.", name.c_str()), getLineAndPos(ctx->CURRENT()));
+		return;
 
 	PLtsql_var *curvar = lookup_cursor_variable(name.c_str());
 

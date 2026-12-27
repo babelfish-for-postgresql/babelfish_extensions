@@ -376,6 +376,18 @@ typedef struct PLtsql_expr
 	 */
 	bool		cursor_cof_appended pg_node_attr(equal_ignore, read_write_ignore, read_as(false));
 
+	/*
+	 * The cursor variable that last opened the cursor of this query with the
+	 * row identity columns. Only that variable keeps the position of the
+	 * cursor, so WHERE CURRENT OF through any other variable that refers to
+	 * the same cursor (a copy) is refused, and a FETCH through such a copy
+	 * moves the cursor away from the row it keeps: cursor_cof_stale is then
+	 * set until the next FETCH through the owner. Runtime state: the owner
+	 * is only compared, never dereferenced.
+	 */
+	struct PLtsql_var *cursor_cof_owner pg_node_attr(equal_ignore, read_write_ignore, read_as(NULL));
+	bool		cursor_cof_stale pg_node_attr(equal_ignore, read_write_ignore, read_as(false));
+
 	/* function containing this expr (not set until we first parse query) */
 	struct PLtsql_function *func pg_node_attr(read_write_ignore, read_as(NULL));
 

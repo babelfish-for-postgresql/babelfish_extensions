@@ -260,6 +260,7 @@ typedef struct PLtsql_stmt_throw
 #define TSQL_CURSOR_OPT_OPTIMISTIC   (1<<25)
 #define TSQL_CURSOR_OPT_TYPE_WARNING (1<<26)
 #define TSQL_CURSOR_OPT_AUTO_CLOSE   (1<<27)	/* only used in API cursor */
+#define TSQL_CURSOR_OPT_UPDATE_OF    (1<<28)	/* FOR UPDATE OF column list */
 
 /*
  * Speical flag to indicate the cursor is made anonymously via 'SET @cur = CURSOR FOR ...'.

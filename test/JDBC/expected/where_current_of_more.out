@@ -116,6 +116,12 @@ int#!#int
 
 ~~ERROR (Message: The requested row is not in the fetch buffer.)~~
 
+~~START~~
+int#!#int#!#int
+1#!#20#!#11
+2#!#30#!#11
+~~END~~
+
 
 DECLARE c CURSOR FOR SELECT id, k FROM where_current_of_more_part WHERE id = 2;
 OPEN c;
@@ -136,6 +142,12 @@ int#!#int
 ~~ERROR (Code: 16930)~~
 
 ~~ERROR (Message: The requested row is not in the fetch buffer.)~~
+
+~~START~~
+int#!#int#!#int
+1#!#20#!#11
+2#!#5#!#11
+~~END~~
 
 
 DROP TABLE where_current_of_more_part;
@@ -209,32 +221,31 @@ DROP TABLE where_current_of_more_io_log;
 DROP TABLE where_current_of_more_io;
 GO
 
--- tables of the same name in two databases
+-- tables of the same name in two databases: a user database and master, so
+-- that the test also runs in single-db mode
 CREATE DATABASE where_current_of_more_db1;
-GO
-CREATE DATABASE where_current_of_more_db2;
 GO
 USE where_current_of_more_db1;
 GO
-CREATE TABLE dbo.t (id INT, v INT);
-INSERT INTO dbo.t VALUES (1, 100), (2, 200);
+CREATE TABLE dbo.where_current_of_more_same (id INT, v INT);
+INSERT INTO dbo.where_current_of_more_same VALUES (1, 100), (2, 200);
 GO
 ~~ROW COUNT: 2~~
 
-USE where_current_of_more_db2;
+USE master;
 GO
-CREATE TABLE dbo.t (id INT, v INT);
-INSERT INTO dbo.t VALUES (1, 1), (2, 2);
+CREATE TABLE dbo.where_current_of_more_same (id INT, v INT);
+INSERT INTO dbo.where_current_of_more_same VALUES (1, 1), (2, 2);
 GO
 ~~ROW COUNT: 2~~
 
 
--- the cursor reads db1.dbo.t: the same-named table of the current database is
--- not the cursor's table, db1.dbo.t is
-DECLARE c CURSOR FOR SELECT id FROM where_current_of_more_db1.dbo.t WHERE id = 1;
+-- the cursor reads db1's table: the same-named table of the current database
+-- (master) is not the cursor's table, db1's is
+DECLARE c CURSOR FOR SELECT id FROM where_current_of_more_db1.dbo.where_current_of_more_same WHERE id = 1;
 OPEN c;
 FETCH c;
-UPDATE dbo.t SET v = -1 WHERE CURRENT OF c;
+UPDATE dbo.where_current_of_more_same SET v = -1 WHERE CURRENT OF c;
 GO
 ~~START~~
 int
@@ -246,10 +257,10 @@ int
 ~~ERROR (Message: The cursor does not include the table being modified or the table is not updatable through the cursor.)~~
 
 
-DECLARE c CURSOR FOR SELECT id FROM where_current_of_more_db1.dbo.t WHERE id = 1;
+DECLARE c CURSOR FOR SELECT id FROM where_current_of_more_db1.dbo.where_current_of_more_same WHERE id = 1;
 OPEN c;
 FETCH c;
-UPDATE where_current_of_more_db1.dbo.t SET v = v + 1 WHERE CURRENT OF c;
+UPDATE where_current_of_more_db1.dbo.where_current_of_more_same SET v = v + 1 WHERE CURRENT OF c;
 CLOSE c;
 DEALLOCATE c;
 GO
@@ -262,10 +273,10 @@ int
 
 
 -- and the other way round, for a cursor on the table of the current database
-DECLARE c CURSOR FOR SELECT id FROM dbo.t WHERE id = 2;
+DECLARE c CURSOR FOR SELECT id FROM dbo.where_current_of_more_same WHERE id = 2;
 OPEN c;
 FETCH c;
-UPDATE where_current_of_more_db1.dbo.t SET v = -1 WHERE CURRENT OF c;
+UPDATE where_current_of_more_db1.dbo.where_current_of_more_same SET v = -1 WHERE CURRENT OF c;
 GO
 ~~START~~
 int
@@ -277,10 +288,10 @@ int
 ~~ERROR (Message: The cursor does not include the table being modified or the table is not updatable through the cursor.)~~
 
 
-DECLARE c CURSOR FOR SELECT id FROM dbo.t WHERE id = 2;
+DECLARE c CURSOR FOR SELECT id FROM dbo.where_current_of_more_same WHERE id = 2;
 OPEN c;
 FETCH c;
-DELETE FROM dbo.t WHERE CURRENT OF c;
+DELETE FROM dbo.where_current_of_more_same WHERE CURRENT OF c;
 CLOSE c;
 DEALLOCATE c;
 GO
@@ -292,8 +303,8 @@ int
 ~~ROW COUNT: 1~~
 
 
-SELECT * FROM where_current_of_more_db1.dbo.t ORDER BY id;
-SELECT * FROM where_current_of_more_db2.dbo.t ORDER BY id;
+SELECT * FROM where_current_of_more_db1.dbo.where_current_of_more_same ORDER BY id;
+SELECT * FROM master.dbo.where_current_of_more_same ORDER BY id;
 GO
 ~~START~~
 int#!#int
@@ -307,11 +318,9 @@ int#!#int
 ~~END~~
 
 
-USE master;
+DROP TABLE master.dbo.where_current_of_more_same;
 GO
 DROP DATABASE where_current_of_more_db1;
-GO
-DROP DATABASE where_current_of_more_db2;
 GO
 
 -- sp_prepare / sp_execute, and a JDBC PreparedStatement

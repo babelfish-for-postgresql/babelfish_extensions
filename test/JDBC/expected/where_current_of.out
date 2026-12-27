@@ -11,7 +11,7 @@ GO
 
 -- loop in a batch, every statement in its own transaction
 DECLARE @v INT;
-DECLARE c CURSOR FOR SELECT v FROM where_current_of_t WHERE g = 1 ORDER BY id FOR UPDATE OF acc;
+DECLARE c CURSOR FOR SELECT v FROM where_current_of_t WHERE g = 1 ORDER BY id FOR UPDATE;
 OPEN c;
 FETCH c INTO @v;
 WHILE @@FETCH_STATUS = 0
@@ -509,7 +509,7 @@ GO
 ~~ROW COUNT: 4~~
 
 DECLARE @tot INT = 100, @q INT;
-DECLARE c CURSOR FOR SELECT q FROM where_current_of_run ORDER BY d FOR UPDATE OF acc;
+DECLARE c CURSOR FOR SELECT q FROM where_current_of_run ORDER BY d FOR UPDATE;
 OPEN c;
 FETCH c INTO @q;
 WHILE @@FETCH_STATUS = 0

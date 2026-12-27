@@ -2377,19 +2377,27 @@ pltsql_current_of_post_analyze(ParseState *pstate, Query *query)
 				 curvar->refname);
 
 		/*
+		 * Compare the row identity of the target of the statement, not of
+		 * the relation transformCurrentOfExpr() chose: with UPDATE ... FROM,
+		 * that can be another table of the join. If the target is not the
+		 * table the cursor reads, nothing matches, and
+		 * current_of_after_execution() reports it.
+		 *
 		 * The xmin comparison makes the statement touch nothing if the row
-		 * changed since it was fetched. It also does so if VACUUM froze the
-		 * tuple in between, since a frozen tuple reports a different xmin;
-		 * the user then gets the optimistic concurrency error, as for a
-		 * changed row.
+		 * changed since it was fetched. The xmin column holds the raw xmin,
+		 * which freezing does not change, so a row frozen by VACUUM in
+		 * between still matches.
 		 */
-		ctid_eq = current_of_make_eq(expr, cexpr->cvarno,
+		if (query->resultRelation <= 0)
+			elog(ERROR, "WHERE CURRENT OF without a result relation");
+
+		ctid_eq = current_of_make_eq(expr, query->resultRelation,
 									 SelfItemPointerAttributeNumber, TIDOID,
 									 curvar->cursor_cof_ctid_dno);
-		xmin_eq = current_of_make_eq(expr, cexpr->cvarno,
+		xmin_eq = current_of_make_eq(expr, query->resultRelation,
 									 MinTransactionIdAttributeNumber, XIDOID,
 									 curvar->cursor_cof_xmin_dno);
-		relid_eq = current_of_make_eq(expr, cexpr->cvarno,
+		relid_eq = current_of_make_eq(expr, query->resultRelation,
 									  TableOidAttributeNumber, OIDOID,
 									  curvar->cursor_cof_relid_dno);
 

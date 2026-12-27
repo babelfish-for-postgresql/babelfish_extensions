@@ -6095,7 +6095,12 @@ exec_stmt_open(PLtsql_execstate *estate, PLtsql_stmt_open *stmt)
 	if (curname == NULL)
 		assign_text_var(estate, curvar, portal->name);
 
-	/* A newly opened cursor is not positioned on a row */
+	/*
+	 * A newly opened cursor is not positioned on a row. Only the variable
+	 * that opened it keeps its position (see current_of_is_owner).
+	 */
+	query->cursor_cof_owner = curvar;
+	query->cursor_cof_stale = false;
 	current_of_set_position(estate, curvar, NULL, NULL);
 
 	/* If we had any transient data, clean it up */
@@ -6180,14 +6185,15 @@ current_of_hidden_cols(PLtsql_var *curvar, TupleDesc tupdesc)
 	PLtsql_expr *query;
 	int			first;
 
-	if (!curvar->cursor_current_of || tupdesc == NULL ||
-		tupdesc->natts < PLTSQL_CURRENT_OF_NCOLS)
+	/*
+	 * Not only for a cursor referenced by WHERE CURRENT OF: a copy of it in
+	 * another variable reads the same result, and must not show the columns
+	 * to the client either.
+	 */
+	if (tupdesc == NULL || tupdesc->natts < PLTSQL_CURRENT_OF_NCOLS)
 		return 0;
 
-	query = current_of_cursor_expr(curvar, NULL);
-	if (query == NULL || !query->cursor_cof_appended)
-		return 0;
-
+	/* the cheap test first: this runs for every FETCH */
 	first = tupdesc->natts - PLTSQL_CURRENT_OF_NCOLS;
 	for (int i = 0; i < PLTSQL_CURRENT_OF_NCOLS; i++)
 	{
@@ -6197,7 +6203,30 @@ current_of_hidden_cols(PLtsql_var *curvar, TupleDesc tupdesc)
 			strcmp(NameStr(att->attname), pltsql_current_of_colnames[i]) != 0)
 			return 0;
 	}
+
+	query = current_of_cursor_expr(curvar, NULL);
+	if (query == NULL || !query->cursor_cof_appended)
+		return 0;
+
 	return PLTSQL_CURRENT_OF_NCOLS;
+}
+
+/*
+ * current_of_is_owner
+ *		Is curvar the variable that opened the cursor it refers to?
+ *
+ * Each cursor variable keeps its own saved row, so with copies of a cursor
+ * (SET @c2 = @c, SET @v = c) a saved row could be the one the cursor has
+ * left. Until the saved row belongs to the cursor itself, only the variable
+ * that opened the cursor may fetch from it or use it in WHERE CURRENT OF.
+ */
+static bool
+current_of_is_owner(PLtsql_var *curvar)
+{
+	PLtsql_expr *query = current_of_cursor_expr(curvar, NULL);
+
+	return curvar->cursor_current_of && query != NULL &&
+		query->cursor_cof_owner == curvar;
 }
 
 /*
@@ -6317,6 +6346,48 @@ current_of_create_dest(DestReceiver *inner)
 }
 
 /*
+ * current_of_row_unchanged
+ *		Is the row the cursor is positioned on still there, unchanged?
+ *
+ * relid, tid, xmin: the saved identity of the row.
+ */
+static bool
+current_of_row_unchanged(Oid relid, ItemPointer tid, TransactionId xmin)
+{
+	Relation	rel;
+	Snapshot	snapshot;
+	bool		unchanged = false;
+
+	rel = table_open(relid, AccessShareLock);
+	snapshot = RegisterSnapshot(GetLatestSnapshot());
+
+	PG_TRY();
+	{
+		if (rel->rd_tableam == GetHeapamTableAmRoutine())
+		{
+			HeapTupleData tuple;
+			Buffer		buffer;
+
+			tuple.t_self = *tid;
+			if (heap_fetch(rel, snapshot, &tuple, &buffer, false))
+			{
+				unchanged = TransactionIdEquals(
+					HeapTupleHeaderGetRawXmin(tuple.t_data), xmin);
+				ReleaseBuffer(buffer);
+			}
+		}
+	}
+	PG_FINALLY();
+	{
+		UnregisterSnapshot(snapshot);
+		table_close(rel, AccessShareLock);
+	}
+	PG_END_TRY();
+
+	return unchanged;
+}
+
+/*
  * Before running UPDATE/DELETE ... WHERE CURRENT OF: the cursor has to be
  * open, updatable and positioned on a row.
  */
@@ -6346,12 +6417,26 @@ current_of_check_cursor(PLtsql_execstate *estate, PLtsql_stmt_execsql *stmt)
 
 	if ((cursor_options & (TSQL_CURSOR_OPT_READ_ONLY |
 						   TSQL_CURSOR_OPT_STATIC |
-						   CURSOR_OPT_INSENSITIVE)) != 0 ||
+						   CURSOR_OPT_INSENSITIVE |
+						   TSQL_CURSOR_OPT_UPDATE_OF)) != 0 ||
 		current_of_hidden_cols(curvar, portal->tupDesc) == 0)
 		ereport(ERROR,
 				(errcode(ERRCODE_INVALID_CURSOR_STATE),
 				 errmsg("The cursor is READ ONLY."),
-				 errdetail("WHERE CURRENT OF needs a cursor that is not declared READ_ONLY, STATIC or FAST_FORWARD and that selects from a single table without DISTINCT, GROUP BY, aggregates or set operators.")));
+				 errdetail("WHERE CURRENT OF needs a cursor that is not declared INSENSITIVE, READ_ONLY, STATIC, FAST_FORWARD, FOR READ ONLY or FOR UPDATE OF a column list, and that selects from a single table without DISTINCT, GROUP BY, aggregates or set operators.")));
+
+	if (!current_of_is_owner(curvar))
+		ereport(ERROR,
+				(errcode(ERRCODE_INVALID_CURSOR_STATE),
+				 errmsg("The cursor is READ ONLY."),
+				 errdetail("WHERE CURRENT OF through another variable for the same cursor is not supported; use the variable that opened the cursor.")));
+
+	/* a FETCH through a copy of the cursor has moved it */
+	if (current_of_cursor_expr(curvar, NULL)->cursor_cof_stale)
+		ereport(ERROR,
+				(errcode(ERRCODE_INVALID_CURSOR_STATE),
+				 errmsg("The requested row is not in the fetch buffer."),
+				 errdetail("The cursor was moved through another variable for the same cursor.")));
 
 	ctidvar = (PLtsql_var *) estate->datums[curvar->cursor_cof_ctid_dno];
 	if (ctidvar->isnull)
@@ -6374,6 +6459,8 @@ current_of_after_execution(PLtsql_execstate *estate, PLtsql_stmt_execsql *stmt,
 		(PLtsql_var *) estate->datums[curvar->cursor_cof_ctid_dno];
 	PLtsql_var *relidvar =
 		(PLtsql_var *) estate->datums[curvar->cursor_cof_relid_dno];
+	PLtsql_var *xminvar =
+		(PLtsql_var *) estate->datums[curvar->cursor_cof_xmin_dno];
 	Datum		values[PLTSQL_CURRENT_OF_NCOLS];
 	bool		nulls[PLTSQL_CURRENT_OF_NCOLS] = {false, false, false};
 	bool		found = false;
@@ -6415,6 +6502,17 @@ current_of_after_execution(PLtsql_execstate *estate, PLtsql_stmt_execsql *stmt,
 						(errcode(ERRCODE_INVALID_CURSOR_STATE),
 						 errmsg("The cursor does not include the table being modified or the table is not updatable through the cursor.")));
 		}
+
+		/*
+		 * With UPDATE/DELETE ... FROM, the other conditions of the statement
+		 * can leave out the row of the cursor. That is no conflict if the
+		 * row is still there, unchanged: the statement just changed nothing.
+		 */
+		if (!ctidvar->isnull && !relidvar->isnull && !xminvar->isnull &&
+			current_of_row_unchanged(cursor_relid,
+									 DatumGetItemPointer(ctidvar->value),
+									 DatumGetTransactionId(xminvar->value)))
+			return;
 
 		ereport(ERROR,
 				(errcode(ERRCODE_T_R_SERIALIZATION_FAILURE),
@@ -6463,8 +6561,8 @@ current_of_after_execution(PLtsql_execstate *estate, PLtsql_stmt_execsql *stmt,
 			if (heap_fetch(rel, snapshot, &tuple, &buffer, false))
 			{
 				values[0] = ItemPointerGetDatum(&tid);
-				values[1] =
-					TransactionIdGetDatum(HeapTupleHeaderGetXmin(tuple.t_data));
+				values[1] = TransactionIdGetDatum(
+					HeapTupleHeaderGetRawXmin(tuple.t_data));
 				values[2] = relidvar->value;
 				found = true;
 				ReleaseBuffer(buffer);
@@ -6536,6 +6634,15 @@ exec_stmt_fetch(PLtsql_execstate *estate, PLtsql_stmt_fetch *stmt)
 	}
 
 	nhidden = current_of_hidden_cols(curvar, portal->tupDesc);
+	if (nhidden > 0)
+	{
+		/*
+		 * Only the variable that opened the cursor keeps the row it is on: a
+		 * FETCH through a copy leaves that row out of date.
+		 */
+		current_of_cursor_expr(curvar, NULL)->cursor_cof_stale =
+			!current_of_is_owner(curvar);
+	}
 
 	if (!stmt->is_move)
 	{
