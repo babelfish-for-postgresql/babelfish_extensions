@@ -37,7 +37,7 @@ char	   *default_server_name = NULL;
 int			tds_default_numeric_precision = 38;
 int			tds_default_numeric_scale = 8;
 bool		tds_ssl_encrypt = false;
-int			tds_attention_check_interval = 0;
+int			tds_attention_check_interval = 1000;
 int			tds_default_protocol_version = 0;
 int32_t		tds_default_packet_size = 4096;
 int			tds_debug_log_level = 1;
@@ -336,7 +336,7 @@ TdsDefineGucs(void)
 							gettext_noop("Sets how often a running request checks for a client attention."),
 							gettext_noop("An attention then stops the request. 0 turns the check off; an attention is then answered only after the request ends."),
 							&tds_attention_check_interval,
-							0, 0, INT_MAX,
+							1000, 0, INT_MAX,
 							PGC_SUSET,
 							GUC_NOT_IN_SAMPLE | GUC_UNIT_MS,
 							NULL, NULL, NULL);
