@@ -1,5 +1,6 @@
 # Statement.cancel() and setQueryTimeout() stop a running query when
-# babelfishpg_tds.tds_attention_check_interval is set
+# babelfishpg_tds.tds_attention_check_interval is set. After every cancel the
+# same connection must keep working.
 SELECT set_config('babelfishpg_tds.tds_attention_check_interval', '1000', false)
 ~~START~~
 text
@@ -14,12 +15,24 @@ cancel#!#stmt#!#500#!#exec pg_sleep 30
 
 ~~STOPPED WITHIN 3 S: true~~
 
+SELECT 1
+~~START~~
+int
+1
+~~END~~
+
 cancel#!#prep#!#500#!#exec pg_sleep 30
 ~~ERROR (Code: 0)~~
 
 ~~ERROR (Message: The query was canceled.)~~
 
 ~~STOPPED WITHIN 3 S: true~~
+
+SELECT 2
+~~START~~
+int
+2
+~~END~~
 
 cancel#!#stmt#!#500#!#DECLARE @i bigint = 0, @x int; WHILE @i < 2000000000 BEGIN SELECT @x = count(*) FROM (VALUES (1)) v(a); SET @i += 1 END
 ~~ERROR (Code: 0)~~
@@ -32,12 +45,24 @@ cancel#!#stmt#!#500#!#DECLARE @i bigint = 0, @x int; WHILE @i < 2000000000 BEGIN
 
 ~~STOPPED WITHIN 3 S: true~~
 
+SELECT 3
+~~START~~
+int
+3
+~~END~~
+
 querytimeout#!#stmt#!#1#!#exec pg_sleep 30
 ~~ERROR (Code: 0)~~
 
 ~~ERROR (Message: The query has timed out.)~~
 
 ~~STOPPED WITHIN 3 S: true~~
+
+SELECT 4
+~~START~~
+int
+4
+~~END~~
 
 querytimeout#!#prep#!#1#!#exec pg_sleep 30
 ~~ERROR (Code: 0)~~
@@ -46,10 +71,37 @@ querytimeout#!#prep#!#1#!#exec pg_sleep 30
 
 ~~STOPPED WITHIN 3 S: true~~
 
-SELECT 1
+SELECT 5
 ~~START~~
 int
-1
+5
+~~END~~
+
+# two cancels in a row, then a normal batch and an RPC
+cancel#!#stmt#!#500#!#exec pg_sleep 30
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: The query was canceled.)~~
+
+~~STOPPED WITHIN 3 S: true~~
+
+cancel#!#stmt#!#500#!#exec pg_sleep 30
+~~ERROR (Code: 0)~~
+
+~~ERROR (Message: The query was canceled.)~~
+
+~~STOPPED WITHIN 3 S: true~~
+
+SELECT 6
+~~START~~
+int
+6
+~~END~~
+
+prepst#!#SELECT ? + 1#!#int|-|a|-|6
+~~START~~
+int
+7
 ~~END~~
 
 # a cancel inside a transaction rolls it back, and CATCH does not run
@@ -86,6 +138,25 @@ int
 0
 ~~END~~
 
+# after a cancel, a new transaction commits and its rows stay
+BEGIN TRAN; INSERT INTO #t1725 VALUES (2); COMMIT
+~~ROW COUNT: 1~~
+
+SELECT @@TRANCOUNT, count(*) FROM #t1725
+~~START~~
+int#!#int
+0#!#1
+~~END~~
+
+# a query that ends before the interval is not affected
+cancel#!#stmt#!#5000#!#SELECT 7
+~~START~~
+int
+7
+~~END~~
+
+~~STOPPED WITHIN 3 S: true~~
+
 # when 0, the query runs to the end
 SELECT set_config('babelfishpg_tds.tds_attention_check_interval', '0', false)
 ~~START~~
@@ -100,11 +171,23 @@ cancel#!#stmt#!#500#!#exec pg_sleep 5
 
 ~~STOPPED WITHIN 3 S: false~~
 
+SELECT 8
+~~START~~
+int
+8
+~~END~~
+
 querytimeout#!#prep#!#1#!#exec pg_sleep 5
 ~~ERROR (Code: 0)~~
 
 ~~ERROR (Message: The query has timed out.)~~
 
 ~~STOPPED WITHIN 3 S: false~~
+
+SELECT 9
+~~START~~
+int
+9
+~~END~~
 
 DROP TABLE #t1725
