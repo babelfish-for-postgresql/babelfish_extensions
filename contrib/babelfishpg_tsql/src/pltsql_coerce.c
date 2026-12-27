@@ -1850,11 +1850,7 @@ resolve_numeric_typmod_from_exp(Plan *plan, Node *expr, bool *found)
 				foreach(lc, coale->args)
 				{
 					arg = lfirst(lc);
-					/* ISNULL takes the type of its first argument. */
-					if (coale->tsql_is_null && lc != list_head(coale->args) && !skip_abs_typmod)
-						arg_typmod = resolve_typmod_skip_abs(plan, arg, NIL, &found_typmod);
-					else
-						arg_typmod = resolve_numeric_typmod_from_exp(plan, arg, &found_typmod);
+					arg_typmod = resolve_numeric_typmod_from_exp(plan, arg, &found_typmod);
 					if (!found_typmod)
 					{
 						if (found != NULL) *found = false;

@@ -4309,7 +4309,7 @@ SELECT isnull(abs(c), cast(0 as numeric(38,4))) AS RESULT FROM babel_6812_big
 GO
 ~~START~~
 numeric
-12345678901234.56789000
+12345678901234.56789
 ~~END~~
 
 
@@ -4457,7 +4457,7 @@ varchar#!#tinyint#!#tinyint
 c1#!#38#!#8
 c2#!#6#!#4
 c3#!#38#!#8
-c4#!#25#!#5
+c4#!#19#!#5
 ~~END~~
 
 
