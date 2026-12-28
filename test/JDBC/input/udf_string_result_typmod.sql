@@ -167,6 +167,26 @@ GO
 SELECT dbo.v5(v30) AS u FROM dbo.t UNION ALL SELECT 'abcdefghij' ORDER BY 1
 GO
 
+-- a declared length above the T-SQL limit (still accepted in CREATE FUNCTION,
+-- or kept from an older version) is reported as varchar(max) / nvarchar(max):
+-- it cannot be sent as a fixed-length type
+CREATE FUNCTION dbo.n4001() RETURNS NVARCHAR(4001) AS BEGIN RETURN N'abc' END
+GO
+
+CREATE FUNCTION dbo.v8001() RETURNS VARCHAR(8001) AS BEGIN RETURN 'abc' END
+GO
+
+SELECT dbo.n4001() AS n4001, dbo.v8001() AS v8001
+GO
+
+EXEC dbo.describe_result N'SELECT dbo.n4001() AS n4001, dbo.v8001() AS v8001'
+GO
+
+DECLARE @r NVARCHAR(30)
+EXEC @r = dbo.n4001
+SELECT @r AS r
+GO
+
 USE master
 GO
 

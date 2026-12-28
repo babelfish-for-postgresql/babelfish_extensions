@@ -293,6 +293,44 @@ abcdefghij
 ~~END~~
 
 
+-- a declared length above the T-SQL limit (still accepted in CREATE FUNCTION,
+-- or kept from an older version) is reported as varchar(max) / nvarchar(max):
+-- it cannot be sent as a fixed-length type
+CREATE FUNCTION dbo.n4001() RETURNS NVARCHAR(4001) AS BEGIN RETURN N'abc' END
+GO
+
+CREATE FUNCTION dbo.v8001() RETURNS VARCHAR(8001) AS BEGIN RETURN 'abc' END
+GO
+
+SELECT dbo.n4001() AS n4001, dbo.v8001() AS v8001
+GO
+~~START~~
+nvarchar#!#varchar
+abc#!#abc
+~~END~~
+
+
+EXEC dbo.describe_result N'SELECT dbo.n4001() AS n4001, dbo.v8001() AS v8001'
+GO
+~~ROW COUNT: 2~~
+
+~~START~~
+int#!#nvarchar#!#nvarchar#!#smallint
+1#!#n4001#!#nvarchar#!#-1
+2#!#v8001#!#varchar#!#-1
+~~END~~
+
+
+DECLARE @r NVARCHAR(30)
+EXEC @r = dbo.n4001
+SELECT @r AS r
+GO
+~~START~~
+nvarchar
+abc
+~~END~~
+
+
 USE master
 GO
 

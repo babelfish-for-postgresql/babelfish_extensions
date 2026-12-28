@@ -9174,6 +9174,7 @@ tsql_set_typmod_udf_string(Node *expr)
 	FuncExpr   *func = (FuncExpr *) expr;
 	Oid			rettype = func->funcresulttype;
 	int32		typmod;
+	int32		max_len;
 
 	if (func->funcretset || func->funcformat != COERCE_EXPLICIT_CALL)
 		return expr;
@@ -9189,6 +9190,19 @@ tsql_set_typmod_udf_string(Node *expr)
 	typmod = probin_read_ret_typmod(func->funcid, list_length(func->args),
 									rettype);
 	if (typmod <= VARHDRSZ)
+		return expr;
+
+	/*
+	 * A length above the T-SQL limit (8000 for varchar, 4000 for nvarchar)
+	 * cannot be sent as a fixed-length type in TDS, and the client rejects
+	 * the stream. Such a function can exist if it was created by a version
+	 * that did not check the limit, or as RETURNS nvarchar(4001), which is
+	 * still accepted. Leave it reported as varchar(max) / nvarchar(max), as
+	 * before.
+	 */
+	max_len = (*common_utility_plugin_ptr->is_tsql_nvarchar_datatype) (rettype) ?
+		4000 : 8000;
+	if (typmod - VARHDRSZ > max_len)
 		return expr;
 
 	return (Node *) makeRelabelType((Expr *) func, rettype, typmod,
