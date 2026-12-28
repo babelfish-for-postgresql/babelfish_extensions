@@ -1,0 +1,20 @@
+-- tsql
+CREATE PROCEDURE dbo.babel_7295_proc
+    @id INT
+AS
+BEGIN
+    SELECT @id AS id;
+END;
+GO
+
+CREATE PROCEDURE dbo.babel_7295_alter_check @id INT AS SELECT @id AS id;
+GO
+
+CREATE PROCEDURE dbo.babel_7295_alter_nocheck @id INT AS SELECT @id AS id;
+GO
+
+CREATE PROCEDURE dbo.babel_7295_kill_guc_on @id INT AS SELECT @id AS id;
+GO
+
+CREATE PROCEDURE dbo.babel_7295_prep @id INT AS SELECT @id AS id;
+GO
