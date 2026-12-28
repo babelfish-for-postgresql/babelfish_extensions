@@ -2697,6 +2697,10 @@ GO
 SELECT id, CASE WHEN id > 0 THEN floor(1.5) ELSE abs(isnull(1.5, tiny)) END AS RESULT FROM babel_6812_isn ORDER BY id
 GO
 
+-- ABS over ISNULL nested 25 levels deep
+SELECT id, abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(amt, amt)), amt)), amt)), amt)), amt)), amt)), amt)), amt)), amt)), amt)), amt)), amt)), amt)), amt)), amt)), amt)), amt)), amt)), amt)), amt)), amt)), amt)), amt)), amt)), amt)) AS RESULT FROM babel_6812_isn ORDER BY id
+GO
+
 DROP TABLE babel_6812_isn
 GO
 

@@ -1297,6 +1297,9 @@ resolve_typmod_skip_abs(Plan *plan, Node *expr, List *exprs, bool *found)
 int32
 resolve_numeric_typmod_from_exp(Plan *plan, Node *expr, bool *found)
 {
+	check_stack_depth();
+	CHECK_FOR_INTERRUPTS();
+
 	/*
 	 * Set found value as true by default, if we are unable to 
 	 * find the expression typmod found will be set to false.
@@ -1782,20 +1785,20 @@ resolve_numeric_typmod_from_exp(Plan *plan, Node *expr, bool *found)
 							if (list_length(func->args) >= 1)
 							{
 								arg = linitial(func->args);
+								/* ISNULL takes the typmod of its first argument. */
+								if (func_oid == F_ABS_NUMERIC && IsA(arg, CoalesceExpr) &&
+									((CoalesceExpr *) arg)->tsql_is_null)
+								{
+									List	   *iargs = ((CoalesceExpr *) arg)->args;
+
+									arg = linitial(iargs);
+									if (IsA(arg, Const) && ((Const *) arg)->constisnull &&
+										list_length(iargs) == 2)
+										arg = lsecond(iargs);
+								}
 								rettypmod = resolve_numeric_typmod_from_exp(plan, arg, &found_typmod);
 								if (func_oid == F_ABS_NUMERIC)
 								{
-									/* ISNULL takes the typmod of its first argument. */
-									if (IsA(arg, CoalesceExpr) && ((CoalesceExpr *) arg)->tsql_is_null)
-									{
-										List	   *iargs = ((CoalesceExpr *) arg)->args;
-										Node	   *first = linitial(iargs);
-
-										if (IsA(first, Const) && ((Const *) first)->constisnull &&
-											list_length(iargs) == 2)
-											first = lsecond(iargs);
-										rettypmod = resolve_numeric_typmod_from_exp(plan, first, &found_typmod);
-									}
 									/* More than 38 digits: unknown, as before ABS had a typmod. */
 									if (rettypmod >= (int32) VARHDRSZ &&
 										((rettypmod - VARHDRSZ) >> 16) > TDS_MAX_NUM_PRECISION)
