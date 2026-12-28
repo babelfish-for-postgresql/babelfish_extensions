@@ -23,5 +23,8 @@ first#!#antlr_batch_parse_cache_settings-vu-verify
 # Catalog-view race: sys.objects and sys.all_objects check privileges by
 # object, so an object another unit drops at the same moment fails the read
 non_concurrent#!#sys-partition-constraint-copies-vu-verify
+# Catalog-view race: sys.columns checks privileges by name, so a column another
+# unit drops at the same moment fails the read
+non_concurrent#!#abs_return_type_test-vu-verify
 
 # Tests that run last
