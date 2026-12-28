@@ -11,14 +11,17 @@
 
 /*
  * INSERT EXEC info - shared by PLtsql_stmt_exec, PLtsql_stmt_exec_sp,
- * and PLtsql_stmt_exec_batch.
+ * and PLtsql_stmt_exec_batch. A node, so that the routine parse cache can
+ * serialize the statements that point to it.
  */
 typedef struct InsertExecInfo
 {
+	pg_node_attr(no_copy, no_query_jumble)
+	NodeTag		type;
 	char		*target;			/* Target table name (bare name only, no schema/db prefix) */
 	char		*schema;			/* Schema name, or NULL if not specified */
 	char		*db_name;			/* Database name, or NULL if not specified */
-	List		*columns;			/* List of column name strings, or NIL */
+	List		*columns;			/* List of column name String nodes, or NIL */
 } InsertExecInfo;
 
 /*
