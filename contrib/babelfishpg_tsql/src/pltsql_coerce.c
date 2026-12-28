@@ -1783,6 +1783,27 @@ resolve_numeric_typmod_from_exp(Plan *plan, Node *expr, bool *found)
 							{
 								arg = linitial(func->args);
 								rettypmod = resolve_numeric_typmod_from_exp(plan, arg, &found_typmod);
+								if (func_oid == F_ABS_NUMERIC)
+								{
+									/* ISNULL takes the typmod of its first argument. */
+									if (IsA(arg, CoalesceExpr) && ((CoalesceExpr *) arg)->tsql_is_null)
+									{
+										List	   *iargs = ((CoalesceExpr *) arg)->args;
+										Node	   *first = linitial(iargs);
+
+										if (IsA(first, Const) && ((Const *) first)->constisnull &&
+											list_length(iargs) == 2)
+											first = lsecond(iargs);
+										rettypmod = resolve_numeric_typmod_from_exp(plan, first, &found_typmod);
+									}
+									/* More than 38 digits: unknown, as before ABS had a typmod. */
+									if (rettypmod >= (int32) VARHDRSZ &&
+										((rettypmod - VARHDRSZ) >> 16) > TDS_MAX_NUM_PRECISION)
+									{
+										rettypmod = -1;
+										found_typmod = false;
+									}
+								}
 							}
 							if (!found_typmod)
 							{

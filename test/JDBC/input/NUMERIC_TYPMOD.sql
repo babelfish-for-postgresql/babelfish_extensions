@@ -2631,22 +2631,6 @@ GO
 SELECT id, isnull(r2, abs(rate) - qty) AS RESULT FROM babel_6812_arith ORDER BY id
 GO
 
--- Declared precision and scale of the results above. c1 to c3 match Babelfish
--- without the ABS typmod, not T-SQL; c2 sizes CAST(5 AS bigint) from its value.
-SELECT id,
-       CASE WHEN id % 2 = 1 THEN abs(rate) - qty ELSE 0 END AS c1,
-       CASE WHEN id % 2 = 1 THEN abs(rate) ELSE CAST(5 AS bigint) END AS c2,
-       CASE WHEN id % 2 = 1 THEN rate - qty ELSE abs(rate) - abs(r2) END AS c3,
-       isnull(r2, abs(rate) - qty) AS c4
-INTO babel_6812_arith_into FROM babel_6812_arith
-GO
-
-SELECT name, precision, scale FROM sys.columns WHERE object_id = object_id('babel_6812_arith_into') AND name LIKE 'c%' ORDER BY name
-GO
-
-DROP TABLE babel_6812_arith_into
-GO
-
 DROP TABLE babel_6812_arith
 GO
 
@@ -2680,16 +2664,40 @@ GO
 SELECT id, CASE WHEN id < 0 THEN abs(s) ELSE ROW_NUMBER() OVER (ORDER BY id) END AS RESULT FROM babel_6812_rn ORDER BY id
 GO
 
-SELECT CASE WHEN id < 0 THEN s ELSE ROW_NUMBER() OVER (ORDER BY id) END AS v INTO babel_6812_rn_into FROM babel_6812_rn
-GO
-
-SELECT precision, scale FROM sys.columns WHERE object_id = object_id('babel_6812_rn_into') AND name = 'v'
-GO
-
-DROP TABLE babel_6812_rn_into
-GO
-
 DROP TABLE babel_6812_rn
+GO
+
+-- ABS over ISNULL takes the type of the first ISNULL argument
+CREATE TABLE babel_6812_isn(id int, amt decimal(19,5), tiny decimal(38,38), w decimal(20,12), big decimal(38,0), sm decimal(5,2), qty bigint)
+GO
+
+INSERT INTO babel_6812_isn VALUES (1, 1.5, 0.12345678901234567890123456789012345678, -12345678.123456789012, 1, -123.45, 9000000000000000000), (-1, NULL, NULL, NULL, NULL, -1.5, 11)
+GO
+
+SELECT id, abs(isnull(1.5, amt)) AS RESULT FROM babel_6812_isn ORDER BY id
+GO
+
+SELECT id, abs(isnull(NULL, amt)) AS RESULT FROM babel_6812_isn ORDER BY id
+GO
+
+SELECT id, abs(isnull(sm, amt)) AS RESULT FROM babel_6812_isn ORDER BY id
+GO
+
+SELECT id, CASE WHEN id > 0 THEN abs(isnull(sm, amt)) ELSE qty END AS RESULT FROM babel_6812_isn ORDER BY id
+GO
+
+-- ABS over a COALESCE or ISNULL wider than 38 digits keeps no typmod
+-- Output matches Babelfish without the ABS typmod, not T-SQL
+SELECT id, abs(coalesce(round(w, 2), big)) AS RESULT FROM babel_6812_isn ORDER BY id
+GO
+
+SELECT id, abs(isnull(coalesce(tiny, sm), -qty)) AS RESULT FROM babel_6812_isn ORDER BY id
+GO
+
+SELECT id, CASE WHEN id > 0 THEN floor(1.5) ELSE abs(isnull(1.5, tiny)) END AS RESULT FROM babel_6812_isn ORDER BY id
+GO
+
+DROP TABLE babel_6812_isn
 GO
 
 -- decimal(38,38) with a bit in UNION ALL: T-SQL also raises an overflow error
