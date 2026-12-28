@@ -12,6 +12,68 @@
 --   2nd exec in session: pltsql hash table hit
 -- SET BABELFISH_STATISTICS PROFILE ON;
 -- GO
+-- After pg_upgrade the Babelfish collations have new OIDs, so the stored
+-- tree of a routine with a character variable is a miss once and is
+-- rewritten. Take those misses here, in a connection of their own, so the
+-- counts below are the same with and without an upgrade.
+SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'on', false);
+GO
+~~START~~
+text
+on
+~~END~~
+
+EXEC dbo.small_proc_param @param1 = 1, @param2 = 'warm-up';
+GO
+~~START~~
+int#!#int#!#varchar
+1#!#1#!#warm-up
+~~END~~
+
+EXEC dbo.proc_param_supported @input_val = 10;
+GO
+~~WARNING (Code: 0)~~
+
+~~WARNING (Message: Starting test procedure  Server SQLState: S0001)~~~~WARNING (Message: Skipped or continued  Server SQLState: S0001)~~
+
+~~START~~
+varchar#!#int#!#int
+Success: 10#!#1#!#6
+~~END~~
+
+EXEC dbo.proc_param_unsupported @max = 1;
+GO
+~~START~~
+int
+1
+~~END~~
+
+EXEC dbo.complex_proc @input = 1, @flag = 0;
+GO
+~~START~~
+int#!#varchar
+2#!#Flag is false
+~~END~~
+
+~~START~~
+nvarchar#!#int
+input_val#!#1
+doubled_val#!#2
+~~END~~
+
+EXEC dbo.oldsession_proc @value = '1';
+GO
+~~START~~
+int
+1
+~~END~~
+
+DECLARE @oval INT, @omsg VARCHAR(100);
+EXEC dbo.babel_6037_out_multi @in_val = 1, @out_val = @oval OUT, @out_msg = @omsg OUT;
+GO
+-- terminate-tsql-conn
+
+-- tsql
 SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'on', false);
 GO
 ~~START~~
@@ -2133,6 +2195,106 @@ text
 off
 ~~END~~
 
+
+
+-- === Test 34: A row with a tree but no settings is never served ===
+PRINT '=== Test 34: NULL settings is a miss and is repopulated ===';
+GO
+SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'on', false);
+GO
+~~START~~
+text
+on
+~~END~~
+
+CREATE PROCEDURE dbo.babel_7236_null AS
+SELECT 'null sig' AS r;
+GO
+-- terminate-tsql-conn
+
+-- psql
+UPDATE sys.babelfish_function_ext SET antlr_parse_cache_settings = NULL
+WHERE funcname = 'babel_7236_null' AND nspname = 'master_dbo';
+GO
+~~ROW COUNT: 1~~
+
+SELECT antlr_parse_cache_tree IS NOT NULL AS has_tree, antlr_parse_cache_settings IS NULL AS settings_is_null
+FROM sys.babelfish_function_ext
+WHERE funcname = 'babel_7236_null' AND nspname = 'master_dbo';
+GO
+~~START~~
+bool#!#bool
+t#!#t
+~~END~~
+
+
+-- tsql
+SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'on', false);
+GO
+~~START~~
+text
+on
+~~END~~
+
+-- New session: NULL settings, miss; re-parse and write
+EXEC dbo.babel_7236_null;
+GO
+~~START~~
+varchar
+null sig
+~~END~~
+
+-- expect hits=0, misses=1, writes=1
+SELECT * FROM sys.antlr_parse_cache_stats();
+GO
+~~START~~
+int#!#int#!#int#!#int#!#int
+0#!#1#!#1#!#0#!#0
+~~END~~
+
+SELECT CASE WHEN antlr_parse_cache_tree IS NOT NULL THEN 'cached' ELSE 'not cached' END AS cache_status,
+    CASE WHEN antlr_parse_cache_settings IS NOT NULL THEN 'settings set' ELSE 'settings NULL' END AS settings_status
+FROM sys.babelfish_function_ext
+WHERE funcname = 'babel_7236_null' AND nspname = 'master_dbo';
+GO
+~~START~~
+varchar#!#varchar
+cached#!#settings set
+~~END~~
+
+-- terminate-tsql-conn
+
+-- tsql
+SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'on', false);
+GO
+~~START~~
+text
+on
+~~END~~
+
+-- New session: sig repopulated, hit
+EXEC dbo.babel_7236_null;
+GO
+~~START~~
+varchar
+null sig
+~~END~~
+
+-- expect hits=1, misses=0, writes=0
+SELECT * FROM sys.antlr_parse_cache_stats();
+GO
+~~START~~
+int#!#int#!#int#!#int#!#int
+1#!#0#!#0#!#0#!#0
+~~END~~
+
+
+SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'off', false);
+GO
+~~START~~
+text
+off
+~~END~~
 
 
 PRINT '=== All verification tests completed ===';
