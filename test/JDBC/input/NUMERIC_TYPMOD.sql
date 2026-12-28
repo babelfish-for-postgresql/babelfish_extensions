@@ -2631,7 +2631,8 @@ GO
 SELECT id, isnull(r2, abs(rate) - qty) AS RESULT FROM babel_6812_arith ORDER BY id
 GO
 
--- Declared precision and scale of the results above
+-- Declared precision and scale of the results above. c1 to c3 match Babelfish
+-- without the ABS typmod, not T-SQL; c2 sizes CAST(5 AS bigint) from its value.
 SELECT id,
        CASE WHEN id % 2 = 1 THEN abs(rate) - qty ELSE 0 END AS c1,
        CASE WHEN id % 2 = 1 THEN abs(rate) ELSE CAST(5 AS bigint) END AS c2,
@@ -2647,6 +2648,23 @@ DROP TABLE babel_6812_arith_into
 GO
 
 DROP TABLE babel_6812_arith
+GO
+
+-- ABS inside arithmetic in a COALESCE with a decimal(38,0) argument. The value
+-- is exact, but the output drops the last digit instead of rounding (T-SQL ...999).
+CREATE TABLE babel_6812_wide(rate decimal(6,4), qty bigint, big decimal(38,0))
+GO
+
+INSERT INTO babel_6812_wide VALUES (-1.2345, 9000000000000000000, 1)
+GO
+
+SELECT abs(rate) - qty AS RESULT FROM babel_6812_wide
+GO
+
+SELECT coalesce(abs(rate) - qty, big) AS RESULT FROM babel_6812_wide
+GO
+
+DROP TABLE babel_6812_wide
 GO
 
 -- An integer branch from a window function counts with the digits of its type
@@ -2674,7 +2692,7 @@ GO
 DROP TABLE babel_6812_rn
 GO
 
--- decimal(38,38) with a bit in UNION ALL: SQL Server also raises an overflow error
+-- decimal(38,38) with a bit in UNION ALL: T-SQL also raises an overflow error
 CREATE TABLE babel_6812_frac(id int, f decimal(38,38), flag bit)
 GO
 
