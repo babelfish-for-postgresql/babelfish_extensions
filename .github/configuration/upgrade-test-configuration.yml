@@ -133,7 +133,7 @@ upgrade-version: [{
 {
   upgrade-path: [
     {
-      version: '15.21',
+      version: '15.22',
       upgrade-type: null
     },
     { 
@@ -169,7 +169,7 @@ upgrade-version: [{
 {
   upgrade-path: [
     {
-      version: '17.13',
+      version: '17.14',
       upgrade-type: null
     },
     { 
@@ -229,12 +229,24 @@ upgrade-version: [{
 {
   upgrade-path: [
     {
-      version: 18.8,
+      version: 18.9,
       upgrade-type: null
     },
     { 
       version: target.latest,
       upgrade-type: major
+    }
+  ]
+},
+{
+  upgrade-path: [
+    {
+      version: 19.1,
+      upgrade-type: null
+    },
+    { 
+      version: target.latest,
+      upgrade-type: minor
     }
   ]
 },
@@ -344,7 +356,7 @@ upgrade-version: [{
 {
   upgrade-path: [
     {
-      version: '16.17',
+      version: '16.18',
       upgrade-type: null
     },
     { 
