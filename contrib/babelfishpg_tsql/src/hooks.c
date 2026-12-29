@@ -322,6 +322,9 @@ static bool bbf_view_set_broken(Oid viewOid, bool mark_broken);
 static void find_all_view_references(Node *node, List **view_oids);
 static Query *create_dummy_view_query_for_broken_view(Oid viewOid);
 static bool repair_broken_view_recursive(Oid viewOid, List *visitedViews);
+
+/* see repair_broken_view_recursive and in_weak_view_definition */
+static bool repair_without_udf_length = false;
 static bool is_dummy_view(Oid viewOid);
 static bool update_bbf_view_flags(Oid viewOid, uint64 flags_to_set, uint64 flags_to_clear, bool update_validity);
 static Oid get_view_oid_from_rule(Oid ruleOid);
@@ -8408,6 +8411,36 @@ is_dummy_view(Oid viewOid)
 }
 
 /*
+ * Whether the columns of the view have the typmods of the target list
+ */
+static bool
+view_typmods_match(Oid viewOid, List *targetList)
+{
+	Relation	rel = relation_open(viewOid, AccessShareLock);
+	TupleDesc	desc = RelationGetDescr(rel);
+	bool		match = true;
+	int			i = 0;
+	ListCell   *lc;
+
+	foreach(lc, targetList)
+	{
+		TargetEntry *te = (TargetEntry *) lfirst(lc);
+
+		if (te->resjunk)
+			continue;
+		if (i >= desc->natts ||
+			TupleDescAttr(desc, i)->atttypmod != exprTypmod((Node *) te->expr))
+		{
+			match = false;
+			break;
+		}
+		i++;
+	}
+	relation_close(rel, AccessShareLock);
+	return match;
+}
+
+/*
  * Repair a broken view and all views it depend on
  *
  * This function repairs a view that has become broken due to underlying objects
@@ -8531,10 +8564,22 @@ repair_broken_view_recursive(Oid viewOid, List *visitedViews)
 			rawstmt->stmt_location = -1;
 			rawstmt->stmt_len = 0;
 			
-			query = parse_analyze_fixedparams(rawstmt, stmt_sql->sqlstmt->query, NULL, 0, NULL);
+			/*
+			 * A weak view has no UDF lengths (see in_weak_view_definition),
+			 * but a view created with strong binding and converted to weak
+			 * later does. The repair cannot change the typmod of a view
+			 * column, so analyze it again with the lengths in that case.
+			 */
+			repair_without_udf_length = true;
+			query = parse_analyze_fixedparams(copyObject(rawstmt), stmt_sql->sqlstmt->query, NULL, 0, NULL);
+			repair_without_udf_length = false;
+			if (query->commandType == CMD_SELECT &&
+				!view_typmods_match(viewOid, query->targetList))
+				query = parse_analyze_fixedparams(rawstmt, stmt_sql->sqlstmt->query, NULL, 0, NULL);
 		}
 		PG_FINALLY();
 		{
+			repair_without_udf_length = false;
 			set_cur_user_db_and_path(orig_db_name, true, false);
 			pfree(orig_db_name);
 		}
@@ -9175,6 +9220,18 @@ in_recursive_cte(ParseState *pstate)
 }
 
 /*
+ * in_weak_view_definition - whether the query being analyzed is the
+ * definition of a view with weak binding, on creation or repair
+ */
+static bool
+in_weak_view_definition(void)
+{
+	return repair_without_udf_length ||
+		(pltsql_current_query_is_view_definition &&
+		 pltsql_weak_view_binding && !get_is_schemabinding_view());
+}
+
+/*
  * tsql_set_typmod_udf_string
  *
  * A call of a T-SQL scalar function declared RETURNS varchar(n) /
@@ -9207,6 +9264,16 @@ tsql_set_typmod_udf_string(ParseState *pstate, Node *expr)
 	 * make such a query fail. Leave calls inside a recursive CTE as before.
 	 */
 	if (in_recursive_cte(pstate))
+		return expr;
+
+	/*
+	 * ALTER FUNCTION is allowed when a weak view uses the function, and the
+	 * view is then repaired in place, which cannot change the typmod of its
+	 * columns. A length here would break the view when the declared length
+	 * changes, or on any ALTER FUNCTION if the view was created by a version
+	 * that did not set it. Leave weak views as before.
+	 */
+	if (in_weak_view_definition())
 		return expr;
 
 	/*

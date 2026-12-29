@@ -241,6 +241,62 @@ GO
 SELECT CAST(dbo.v5(v30) AS VARCHAR(MAX)) AS cmax FROM dbo.t ORDER BY id
 GO
 
+-- views: strong binding (the default) keeps the declared length
+CREATE FUNCTION dbo.fview (@p VARCHAR(30)) RETURNS VARCHAR(5) AS BEGIN RETURN @p END
+GO
+
+CREATE VIEW dbo.vbase AS SELECT id, v30 FROM dbo.t
+GO
+
+CREATE VIEW dbo.vstrong AS SELECT id, dbo.v5(v30) AS s FROM dbo.vbase
+GO
+
+EXEC sp_babelfish_configure 'babelfishpg_tsql.weak_view_binding', 'on'
+GO
+
+-- a weak view reports varchar(max), so that it still works after ALTER FUNCTION
+CREATE VIEW dbo.vweak AS SELECT id, dbo.fview(v30) AS w FROM dbo.t
+GO
+
+-- only the view definition is affected
+SELECT dbo.fview(v30) AS u INTO dbo.into_result FROM dbo.t
+GO
+
+SELECT o.name AS object_name, c.name, t.name AS type_name, c.max_length FROM sys.columns c
+JOIN sys.types t ON t.user_type_id = c.user_type_id JOIN sys.objects o ON o.object_id = c.object_id
+WHERE o.name IN ('vstrong', 'vweak', 'into_result') AND c.name <> 'id' ORDER BY o.name
+GO
+
+SELECT w FROM dbo.vweak ORDER BY id
+GO
+
+-- change only the body
+ALTER FUNCTION dbo.fview (@p VARCHAR(30)) RETURNS VARCHAR(5) AS BEGIN RETURN UPPER(@p) END
+GO
+
+SELECT w FROM dbo.vweak ORDER BY id
+GO
+
+-- longer result
+ALTER FUNCTION dbo.fview (@p VARCHAR(30)) RETURNS VARCHAR(20) AS BEGIN RETURN @p END
+GO
+
+SELECT w FROM dbo.vweak ORDER BY id
+GO
+
+-- ALTER VIEW converts the dependent strong view to weak: it keeps its length
+ALTER VIEW dbo.vbase AS SELECT id, v30, n30 FROM dbo.t
+GO
+
+SELECT s FROM dbo.vstrong ORDER BY id
+GO
+
+EXEC dbo.describe_result N'SELECT s FROM dbo.vstrong'
+GO
+
+EXEC sp_babelfish_configure 'babelfishpg_tsql.weak_view_binding', 'off'
+GO
+
 USE master
 GO
 
