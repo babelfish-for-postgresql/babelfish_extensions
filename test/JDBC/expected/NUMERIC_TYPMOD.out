@@ -4698,6 +4698,37 @@ int#!#numeric
 DROP TABLE babel_6812_sgn
 GO
 
+-- A CASE with ABS next to arithmetic over a COALESCE wider than 38 digits
+-- Resolved without the ABS rule, so the output differs from T-SQL
+CREATE TABLE babel_6812_cwide(id int, rate decimal(6,4), big decimal(38,0), frac decimal(38,30))
+GO
+
+INSERT INTO babel_6812_cwide VALUES (1, -1.2345, 12345678901234567890, 1.5), (-1, -1.2345, 12345678901234567890, 1.5)
+GO
+~~ROW COUNT: 2~~
+
+
+SELECT id, CASE WHEN id > 0 THEN abs(rate) ELSE coalesce(big, frac) * 1 END AS RESULT FROM babel_6812_cwide ORDER BY id
+GO
+~~START~~
+int#!#numeric
+-1#!#12345678901234567890.000000
+1#!#1.234500
+~~END~~
+
+
+SELECT id, CASE WHEN id > 0 THEN rate ELSE coalesce(big, frac) * 1 END AS RESULT FROM babel_6812_cwide ORDER BY id
+GO
+~~START~~
+int#!#numeric
+-1#!#12345678901234567890.000000
+1#!#-1.234500
+~~END~~
+
+
+DROP TABLE babel_6812_cwide
+GO
+
 -- decimal(38,38) with a bit in UNION ALL: T-SQL also raises an overflow error
 CREATE TABLE babel_6812_frac(id int, f decimal(38,38), flag bit)
 GO
