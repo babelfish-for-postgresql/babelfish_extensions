@@ -133,4 +133,43 @@ char* get_display_collation_name(const char* collname);
 #define EXPRKIND_QUAL				0
 #define EXPRKIND_TARGET				1
 
+/* 
+ * Pattern prefix status for pattern_fixed_prefix_wrapper.
+ * Pattern_Prefix_None: no prefix found (first character is a wildcard)
+ * Pattern_Prefix_Partial: the pattern has a constant prefix followed by wildcards
+ * Pattern_Prefix_Exact: the pattern has no wildcard characters at all
+ */
+typedef enum
+{
+	Pattern_Prefix_None, Pattern_Prefix_Partial, Pattern_Prefix_Exact
+} Pattern_Prefix_Status;
+
+/* Pattern type for pattern_fixed_prefix_wrapper, must match like_support.c */
+typedef enum
+{
+	Pattern_Type_Like,
+	Pattern_Type_Like_IC,
+	Pattern_Type_Regex,
+	Pattern_Type_Regex_IC,
+	Pattern_Type_Prefix,
+} Pattern_Type;
+
+/* Hash table entry for storing original collations of LIKE expressions */
+typedef struct
+{
+	int		location;				/* Hash key: location of OpExpr */
+	Oid		orig_collation;			/* Original collation before transformation */
+} like_orig_coll_entry;
+
+extern void store_like_original_collation(int location, Oid collation);
+extern Oid get_like_original_collation(int location);
+extern bool begin_like_original_collation(void);
+extern void end_like_original_collation(void);
+
+extern int pattern_fixed_prefix_wrapper(Const *patt,
+										int ptype,
+										Oid collation,
+										Const **prefix,
+										Selectivity *rest_selec);
+
 #endif

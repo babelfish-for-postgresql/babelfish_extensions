@@ -1,0 +1,76 @@
+DROP PROCEDURE BABEL_5966_sp_like_exact_const;
+DROP PROCEDURE BABEL_5966_sp_like_prefix_const;
+DROP PROCEDURE BABEL_5966_sp_like_suffix_const;
+DROP PROCEDURE BABEL_5966_sp_like_varchar_param;
+DROP PROCEDURE BABEL_5966_sp_like_nvarchar_param;
+DROP PROCEDURE BABEL_5966_sp_like_all_types;
+DROP PROCEDURE BABEL_5966_sp_not_like_param;
+DROP PROCEDURE BABEL_5966_sp_like_escape;
+DROP PROCEDURE BABEL_5966_sp_like_dynamic;
+DROP PROCEDURE BABEL_5966_sp_like_output;
+DROP PROCEDURE BABEL_5966_sp_like_all_collations;
+DROP PROCEDURE BABEL_5966_sp_like_nvar_collations;
+DROP PROCEDURE BABEL_5966_sp_like_char_collations;
+DROP PROCEDURE BABEL_5966_sp_like_with_cast;
+DROP PROCEDURE BABEL_5966_sp_like_multi_condition;
+DROP PROCEDURE BABEL_5966_sp_like_subquery;
+DROP PROCEDURE BABEL_5966_sp_like_exists;
+DROP PROCEDURE BABEL_5966_sp_like_top;
+GO
+
+DROP TABLE BABEL_5966_TestLikeCollation_CI_AS;
+GO
+DROP TABLE BABEL_5966_TestLikeCollation_CS_AS;
+GO
+DROP TABLE BABEL_5966_TestLikeCollation_CI_AI;
+GO
+DROP TABLE BABEL_5966_TestLikeCollation_CS_AI;
+GO
+DROP TABLE BABEL_5966_TestLikeNVarCollation_CI_AS;
+GO
+DROP TABLE BABEL_5966_TestLikeNVarCollation_CS_AS;
+GO
+DROP TABLE BABEL_5966_TestLikeNVarCollation_CI_AI;
+GO
+DROP TABLE BABEL_5966_TestLikeNVarCollation_CS_AI;
+GO
+DROP TABLE BABEL_5966_TestLikeCharCollation_CI_AS;
+GO
+DROP TABLE BABEL_5966_TestLikeCharCollation_CS_AS;
+GO
+DROP TABLE BABEL_5966_TestLikeCharCollation_CI_AI;
+GO
+DROP TABLE BABEL_5966_TestLikeCharCollation_CS_AI;
+GO
+
+DROP TABLE BABEL_5966_TestLikeCheck_prefix;
+DROP TABLE BABEL_5966_TestLikeCheck_nprefix;
+DROP TABLE BABEL_5966_TestLikeCheck_not_like;
+DROP TABLE BABEL_5966_TestLikeCheck_escape;
+DROP TABLE BABEL_5966_TestLikeCheck_suffix;
+GO
+
+DROP TABLE BABEL_5966_CollMismatch_Latin1_Idx;
+DROP TABLE BABEL_5966_CollMismatch_Latin1_NoIdx;
+DROP TABLE BABEL_5966_CollMismatch_Swedish_Idx;
+DROP TABLE BABEL_5966_CollMismatch_Swedish_NoIdx;
+GO
+
+
+DROP TABLE BABEL_5966_TrailSpace_Char;
+DROP TABLE BABEL_5966_TrailSpace_VarChar;
+DROP TABLE BABEL_5966_TrailSpace_NChar;
+DROP TABLE BABEL_5966_TrailSpace_NVarChar;
+GO
+
+DROP VIEW BABEL_5966_ViewLike_V2;
+DROP VIEW BABEL_5966_ViewLike_V1;
+DROP VIEW BABEL_5966_ViewLike_VF;
+DROP VIEW BABEL_5966_ViewLike_VC;
+DROP VIEW BABEL_5966_ViewLike_N2;
+DROP VIEW BABEL_5966_ViewLike_N1;
+DROP VIEW BABEL_5966_ViewLike_NF;
+DROP VIEW BABEL_5966_ViewLike_NC;
+DROP TABLE BABEL_5966_ViewLike_Idx;
+DROP TABLE BABEL_5966_ViewLike_NoIdx;
+GO
