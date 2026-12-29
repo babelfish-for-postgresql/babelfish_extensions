@@ -36,20 +36,20 @@ GO
 -- simple batch end
 GO
 
-create schema error_mapping;
+create schema h84323e_error_mapping;
 GO
 -- Next portion is to check if error is being raised during parse analysis phase
 GO
 
-create table error_mapping.temp1 (a int)
+create table h84323e_error_mapping.h84323e_temp1 (a int)
 GO
 
 CREATE TABLE t1049 (c1 INT)
 GO
 
-create procedure error_mapping.ErrorHandling1 as
+create procedure h84323e_error_mapping.h84323e_ErrorHandling1 as
 begin
-insert into error_mapping.temp1 values(1)
+insert into h84323e_error_mapping.h84323e_temp1 values(1)
 DECLARE cur1049 SCROLL CURSOR FAST_FORWARD READ_ONLY 
 FOR SELECT c1  FROM t1049
 
@@ -60,13 +60,13 @@ DROP TABLE t1049
 GO
 
 
-create table error_mapping.temp2 (a int)
+create table h84323e_error_mapping.h84323e_temp2 (a int)
 GO
 
 CREATE TABLE t1049 (c1 INT)
 GO
 
-insert into error_mapping.temp2 values(1)
+insert into h84323e_error_mapping.h84323e_temp2 values(1)
 DECLARE cur1049 SCROLL CURSOR FAST_FORWARD READ_ONLY 
 FOR SELECT c1  FROM t1049
 
@@ -79,28 +79,28 @@ GO
 -- Here we are assuming that error_mapping.ErrorHandling1 is created with no error
 GO
 
-create table error_mapping.temp3 (a int)
+create table h84323e_error_mapping.h84323e_temp3 (a int)
 GO
 
 CREATE TABLE t1049 (c1 INT)
 GO
 
-insert into error_mapping.temp3 values(1)
-exec error_mapping.ErrorHandling1;
+insert into h84323e_error_mapping.h84323e_temp3 values(1)
+exec h84323e_error_mapping.h84323e_ErrorHandling1;
 GO
 
 DROP TABLE t1049
 GO
 
 
-if ((select count(*) from error_mapping.temp1) = 0 and (select count(*) from error_mapping.temp2) = 0 and (select count(*) from error_mapping.temp3) > 0) select cast('parse analysis phase error' as text)
+if ((select count(*) from h84323e_error_mapping.h84323e_temp1) = 0 and (select count(*) from h84323e_error_mapping.h84323e_temp2) = 0 and (select count(*) from h84323e_error_mapping.h84323e_temp3) > 0) select cast('parse analysis phase error' as text)
 GO
 
-drop procedure error_mapping.ErrorHandling1;
+drop procedure h84323e_error_mapping.h84323e_ErrorHandling1;
 GO
-drop table error_mapping.temp1;
-drop table error_mapping.temp2;
-drop table error_mapping.temp3;
+drop table h84323e_error_mapping.h84323e_temp1;
+drop table h84323e_error_mapping.h84323e_temp2;
+drop table h84323e_error_mapping.h84323e_temp3;
 GO
 
 -- Parse analysis phase end
@@ -113,7 +113,7 @@ CREATE TABLE t1049 (c1 INT)
 GO
 
 
-create procedure error_mapping.ErrorHandling1 as
+create procedure h84323e_error_mapping.h84323e_ErrorHandling1 as
 begin
 DECLARE cur1049 SCROLL CURSOR FAST_FORWARD READ_ONLY 
 FOR SELECT c1  FROM t1049
@@ -126,7 +126,7 @@ GO
 
 if @@error > 0 select cast('Compile time error' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure error_mapping.ErrorHandling1;
+drop procedure h84323e_error_mapping.h84323e_ErrorHandling1;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
@@ -141,7 +141,7 @@ GO
 begin transaction
 GO
 -- Executing test error_mapping.ErrorHandling1
-create procedure error_mapping.ErrorHandling1 as
+create procedure h84323e_error_mapping.h84323e_ErrorHandling1 as
 begin
 DECLARE cur1049 SCROLL CURSOR FAST_FORWARD READ_ONLY 
 FOR SELECT c1  FROM t1049
@@ -153,7 +153,7 @@ GO
 
 declare @err int = @@error; if (@err > 0 and @@trancount > 0) select cast('BATCH ONLY TERMINATING' as text) else if @err > 0 select cast('BATCH TERMINATING\ txn rolledback' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure error_mapping.ErrorHandling1;
+drop procedure h84323e_error_mapping.h84323e_ErrorHandling1;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
@@ -173,7 +173,7 @@ GO
 begin transaction
 GO
 -- Executing test error_mapping.ErrorHandling1
-create procedure error_mapping.ErrorHandling1 as
+create procedure h84323e_error_mapping.h84323e_ErrorHandling1 as
 begin
 DECLARE cur1049 SCROLL CURSOR FAST_FORWARD READ_ONLY 
 FOR SELECT c1  FROM t1049
@@ -185,7 +185,7 @@ GO
 
 declare @err int = @@error; if (@err > 0 and @@trancount > 0) select cast('BATCH ONLY TERMINATING' as text) else if @err > 0 select cast('BATCH TERMINATING\ txn rolledback' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure error_mapping.ErrorHandling1;
+drop procedure h84323e_error_mapping.h84323e_ErrorHandling1;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
@@ -307,8 +307,8 @@ begin catch
 end catch
 
 if @@trancount > 0 rollback transaction;
-drop procedure error_mapping.ErrorHandling1;
-drop procedure error_mapping.ErrorHandling2;
+drop procedure h84323e_error_mapping.h84323e_ErrorHandling1;
+drop procedure h84323e_error_mapping.ErrorHandling2;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
@@ -319,5 +319,5 @@ GO
 
 
 GO
-drop schema error_mapping;
+drop schema h84323e_error_mapping;
 GO

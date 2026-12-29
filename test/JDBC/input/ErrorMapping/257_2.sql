@@ -1,9 +1,9 @@
-# Executing test ErrorHandling1
+# Executing test h81e4f3_ErrorHandling1
 --Pre
-CREATE TABLE t257(c1 binary(10));
+CREATE TABLE h81e4f3_t257(c1 binary(10));
 GO
 
-create procedure ErrorHandling1 as
+create procedure h81e4f3_ErrorHandling1 as
 begin
 DECLARE @a real; SET @a = CAST(GETDATE() AS smalldatetime);
 GO
@@ -15,21 +15,21 @@ GO
 
 if @@error > 0 select cast('Compile time error' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure ErrorHandling1;
+drop procedure h81e4f3_ErrorHandling1;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
-DROP TABLE t257;
+DROP TABLE h81e4f3_t257;
 GO
 
 
 --Pre
-CREATE TABLE t257(c1 binary(10));
+CREATE TABLE h81e4f3_t257(c1 binary(10));
 GO
 begin transaction
 GO
-# Executing test ErrorHandling1
-create procedure ErrorHandling1 as
+# Executing test h81e4f3_ErrorHandling1
+create procedure h81e4f3_ErrorHandling1 as
 begin
 DECLARE @a real; SET @a = CAST(GETDATE() AS smalldatetime);
 GO
@@ -40,13 +40,13 @@ GO
 
 declare @err int = @@error; if (@err > 0 and @@trancount > 0) select cast('BATCH ONLY TERMINATING' as text) else if @err > 0 select cast('BATCH TERMINATING\ txn rolledback' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure ErrorHandling1;
+drop procedure h81e4f3_ErrorHandling1;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
 
 GO
-DROP TABLE t257;
+DROP TABLE h81e4f3_t257;
 GO
 
 
@@ -54,12 +54,12 @@ GO
 set xact_abort ON;
 GO
 --Pre
-CREATE TABLE t257(c1 binary(10));
+CREATE TABLE h81e4f3_t257(c1 binary(10));
 GO
 begin transaction
 GO
-# Executing test ErrorHandling1
-create procedure ErrorHandling1 as
+# Executing test h81e4f3_ErrorHandling1
+create procedure h81e4f3_ErrorHandling1 as
 begin
 DECLARE @a real; SET @a = CAST(GETDATE() AS smalldatetime);
 GO
@@ -70,13 +70,13 @@ GO
 
 declare @err int = @@error; if (@err > 0 and @@trancount > 0) select cast('BATCH ONLY TERMINATING' as text) else if @err > 0 select cast('BATCH TERMINATING\ txn rolledback' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure ErrorHandling1;
+drop procedure h81e4f3_ErrorHandling1;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
 
 GO
-DROP TABLE t257;
+DROP TABLE h81e4f3_t257;
 GO
 set xact_abort OFF;
 GO
@@ -84,10 +84,10 @@ GO
 -- Next portion is for runtime error --
 # Executing test ErrorHandling10000000
 --Pre
-CREATE TABLE t257(c1 binary(10));
+CREATE TABLE h81e4f3_t257(c1 binary(10));
 GO
 
-create procedure ErrorHandling1 as
+create procedure h81e4f3_ErrorHandling1 as
 begin
 DECLARE @a real; SET @a = CAST(GETDATE() AS smalldatetime);
 GO
@@ -99,9 +99,9 @@ GO
 
 if @@error > 0 select cast('CURRENT BATCH TERMINATING ERROR' as text);
 GO
-create procedure ErrorHandling2 as
+create procedure h81e4f3_ErrorHandling2 as
 begin
-exec ErrorHandling1;
+exec h81e4f3_ErrorHandling1;
 if @@error > 0 select cast('CURRENT BATCH TERMINATING ERROR' as text);
 end
 
@@ -109,16 +109,16 @@ GO
 
 begin transaction;
 GO
-exec ErrorHandling2;
+exec h81e4f3_ErrorHandling2;
 GO
 declare @err int = @@error; if (@err > 0 and @@trancount > 0) select cast('BATCH ONLY TERMINATING' as text) else if @err > 0 select cast('BATCH TERMINATING\ txn rolledback' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure ErrorHandling1;
-drop procedure ErrorHandling2;
+drop procedure h81e4f3_ErrorHandling1;
+drop procedure h81e4f3_ErrorHandling2;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
-DROP TABLE t257;
+DROP TABLE h81e4f3_t257;
 GO
 
 
@@ -126,10 +126,10 @@ set xact_abort ON;
 GO
 # Executing test ErrorHandling10000000
 --Pre
-CREATE TABLE t257(c1 binary(10));
+CREATE TABLE h81e4f3_t257(c1 binary(10));
 GO
 
-create procedure ErrorHandling1 as
+create procedure h81e4f3_ErrorHandling1 as
 begin
 DECLARE @a real; SET @a = CAST(GETDATE() AS smalldatetime);
 GO
@@ -141,9 +141,9 @@ GO
 
 if @@error > 0 select cast('CURRENT BATCH TERMINATING ERROR' as text);
 GO
-create procedure ErrorHandling2 as
+create procedure h81e4f3_ErrorHandling2 as
 begin
-exec ErrorHandling1;
+exec h81e4f3_ErrorHandling1;
 if @@error > 0 select cast('CURRENT BATCH TERMINATING ERROR' as text);
 end
 
@@ -151,16 +151,16 @@ GO
 
 begin transaction;
 GO
-exec ErrorHandling2;
+exec h81e4f3_ErrorHandling2;
 GO
 declare @err int = @@error; if (@err > 0 and @@trancount > 0) select cast('BATCH ONLY TERMINATING' as text) else if @err > 0 select cast('BATCH TERMINATING\ txn rolledback' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure ErrorHandling1;
-drop procedure ErrorHandling2;
+drop procedure h81e4f3_ErrorHandling1;
+drop procedure h81e4f3_ErrorHandling2;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
-DROP TABLE t257;
+DROP TABLE h81e4f3_t257;
 GO
 
 
@@ -171,7 +171,7 @@ GO
 -- Error classification is done --
 # Executing test ErrorHandling10000000
 --Pre
-CREATE TABLE t257(c1 binary(10));
+CREATE TABLE h81e4f3_t257(c1 binary(10));
 GO
 
 begin try
@@ -184,12 +184,12 @@ begin catch
 end catch
 
 if @@trancount > 0 rollback transaction;
-drop procedure ErrorHandling1;
-drop procedure ErrorHandling2;
+drop procedure h81e4f3_ErrorHandling1;
+drop procedure h81e4f3_ErrorHandling2;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
-DROP TABLE t257;
+DROP TABLE h81e4f3_t257;
 GO
 
 
