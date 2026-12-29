@@ -1254,16 +1254,16 @@ Drop function exactnumeric_cast_test_bigint
 GO
 
 -- Create a UDT for each exact numeric type
-CREATE TYPE UDT_TinyInt FROM TINYINT;
+CREATE TYPE h10baff_UDT_TinyInt FROM TINYINT;
 GO
 
-CREATE TYPE UDT_SmallInt FROM SMALLINT;
+CREATE TYPE h10baff_UDT_SmallInt FROM SMALLINT;
 GO
 
-CREATE TYPE UDT_Int FROM INT;
+CREATE TYPE h10baff_UDT_Int FROM INT;
 GO
 
-CREATE TYPE UDT_BigInt FROM BIGINT;
+CREATE TYPE h10baff_UDT_BigInt FROM BIGINT;
 GO
 
 -- Test case function
@@ -1273,67 +1273,67 @@ AS
 RETURN
 (
     -- Basic Range Tests
-    SELECT 'TinyInt Min' AS Test, CAST(0 AS UDT_TinyInt) AS Result
+    SELECT 'TinyInt Min' AS Test, CAST(0 AS h10baff_UDT_TinyInt) AS Result
     UNION ALL
-    SELECT 'TinyInt Max', CAST(255 AS UDT_TinyInt)
+    SELECT 'TinyInt Max', CAST(255 AS h10baff_UDT_TinyInt)
     UNION ALL
-    SELECT 'SmallInt Min', CAST(-32768 AS UDT_SmallInt)
+    SELECT 'SmallInt Min', CAST(-32768 AS h10baff_UDT_SmallInt)
     UNION ALL
-    SELECT 'SmallInt Max', CAST(32767 AS UDT_SmallInt)
+    SELECT 'SmallInt Max', CAST(32767 AS h10baff_UDT_SmallInt)
     UNION ALL
-    SELECT 'Int Min', CAST(-2147483648 AS UDT_Int)
+    SELECT 'Int Min', CAST(-2147483648 AS h10baff_UDT_Int)
     UNION ALL
-    SELECT 'Int Max', CAST(2147483647 AS UDT_Int)
+    SELECT 'Int Max', CAST(2147483647 AS h10baff_UDT_Int)
     UNION ALL
-    SELECT 'BigInt Min', CAST(-9223372036854775808 AS UDT_BigInt)
+    SELECT 'BigInt Min', CAST(-9223372036854775808 AS h10baff_UDT_BigInt)
     UNION ALL
-    SELECT 'BigInt Max', CAST(9223372036854775807 AS UDT_BigInt)
+    SELECT 'BigInt Max', CAST(9223372036854775807 AS h10baff_UDT_BigInt)
 
     -- Overflow Tests
     UNION ALL
-    SELECT 'TinyInt Overflow', TRY_CAST(256 AS UDT_TinyInt)
+    SELECT 'TinyInt Overflow', TRY_CAST(256 AS h10baff_UDT_TinyInt)
     UNION ALL
-    SELECT 'SmallInt Overflow', TRY_CAST(32768 AS UDT_SmallInt)
+    SELECT 'SmallInt Overflow', TRY_CAST(32768 AS h10baff_UDT_SmallInt)
 
     -- Conversion Tests
     UNION ALL
-    SELECT 'String to TinyInt', CAST('123' AS UDT_TinyInt)
+    SELECT 'String to TinyInt', CAST('123' AS h10baff_UDT_TinyInt)
     UNION ALL
-    SELECT 'Int to SmallInt', CAST(CAST(12345 AS INT) AS UDT_SmallInt)
+    SELECT 'Int to SmallInt', CAST(CAST(12345 AS INT) AS h10baff_UDT_SmallInt)
 
     -- Mathematical Operation Tests
     UNION ALL
-    SELECT 'TinyInt Addition', CAST(200 AS UDT_TinyInt) + CAST(55 AS UDT_TinyInt)
+    SELECT 'TinyInt Addition', CAST(200 AS h10baff_UDT_TinyInt) + CAST(55 AS h10baff_UDT_TinyInt)
     UNION ALL
-    SELECT 'SmallInt Multiplication', CAST(100 AS UDT_SmallInt) * CAST(100 AS UDT_SmallInt)
+    SELECT 'SmallInt Multiplication', CAST(100 AS h10baff_UDT_SmallInt) * CAST(100 AS h10baff_UDT_SmallInt)
     UNION ALL
-	SELECT 'SmallInt Subtraction', CAST(1000 AS UDT_SmallInt) - CAST(2000 AS UDT_SmallInt)
+	SELECT 'SmallInt Subtraction', CAST(1000 AS h10baff_UDT_SmallInt) - CAST(2000 AS h10baff_UDT_SmallInt)
     UNION ALL
-	SELECT 'Int Multiplication', CAST(10000 AS UDT_Int) * CAST(10000 AS UDT_Int)
+	SELECT 'Int Multiplication', CAST(10000 AS h10baff_UDT_Int) * CAST(10000 AS h10baff_UDT_Int)
     UNION ALL
-	SELECT 'BigInt Division', CAST(9223372036854775807 AS UDT_BigInt) / CAST(2 AS UDT_BigInt)
+	SELECT 'BigInt Division', CAST(9223372036854775807 AS h10baff_UDT_BigInt) / CAST(2 AS h10baff_UDT_BigInt)
 
     -- NULL Value Tests
     UNION ALL
-    SELECT 'NULL TinyInt', CAST(NULL AS UDT_TinyInt)
+    SELECT 'NULL TinyInt', CAST(NULL AS h10baff_UDT_TinyInt)
 
     -- Precision Tests
     UNION ALL
-    SELECT 'Decimal to Int', CAST(CAST(123.45 AS DECIMAL(5,2)) AS UDT_Int)
+    SELECT 'Decimal to Int', CAST(CAST(123.45 AS DECIMAL(5,2)) AS h10baff_UDT_Int)
 )
 GO
 
 -- overflow tests: error
-SELECT CAST(256 AS UDT_TinyInt);
+SELECT CAST(256 AS h10baff_UDT_TinyInt);
 GO
 
-SELECT CAST(32768 AS UDT_SmallInt);
+SELECT CAST(32768 AS h10baff_UDT_SmallInt);
 GO
 
-SELECT CAST(2147483648 AS UDT_Int);
+SELECT CAST(2147483648 AS h10baff_UDT_Int);
 GO
 
-SELECT CAST(9223372036854775808 AS UDT_BigInt);
+SELECT CAST(9223372036854775808 AS h10baff_UDT_BigInt);
 GO
 
 
@@ -1351,74 +1351,74 @@ AS
 RETURN
 (
 	-- 1. Boundary Value Tests
-	SELECT 'TinyInt Boundary Low' AS Test, CAST(0 AS UDT_TinyInt) AS Result
-	UNION ALL SELECT 'TinyInt Boundary High', CAST(255 AS UDT_TinyInt)
-	UNION ALL SELECT 'SmallInt Boundary Low', CAST(-32768 AS UDT_SmallInt)
-	UNION ALL SELECT 'SmallInt Boundary High', CAST(32767 AS UDT_SmallInt)
-	UNION ALL SELECT 'Int Boundary Low', CAST(-2147483648 AS UDT_Int)
-	UNION ALL SELECT 'Int Boundary High', CAST(2147483647 AS UDT_Int)
-	UNION ALL SELECT 'BigInt Boundary Low', CAST(-9223372036854775808 AS UDT_BigInt)
-	UNION ALL SELECT 'BigInt Boundary High', CAST(9223372036854775807 AS UDT_BigInt)
+	SELECT 'TinyInt Boundary Low' AS Test, CAST(0 AS h10baff_UDT_TinyInt) AS Result
+	UNION ALL SELECT 'TinyInt Boundary High', CAST(255 AS h10baff_UDT_TinyInt)
+	UNION ALL SELECT 'SmallInt Boundary Low', CAST(-32768 AS h10baff_UDT_SmallInt)
+	UNION ALL SELECT 'SmallInt Boundary High', CAST(32767 AS h10baff_UDT_SmallInt)
+	UNION ALL SELECT 'Int Boundary Low', CAST(-2147483648 AS h10baff_UDT_Int)
+	UNION ALL SELECT 'Int Boundary High', CAST(2147483647 AS h10baff_UDT_Int)
+	UNION ALL SELECT 'BigInt Boundary Low', CAST(-9223372036854775808 AS h10baff_UDT_BigInt)
+	UNION ALL SELECT 'BigInt Boundary High', CAST(9223372036854775807 AS h10baff_UDT_BigInt)
 
 	-- 2. Just Inside Boundary Tests
-	UNION ALL SELECT 'TinyInt Just Inside Low', CAST(1 AS UDT_TinyInt)
-	UNION ALL SELECT 'TinyInt Just Inside High', CAST(254 AS UDT_TinyInt)
-	UNION ALL SELECT 'SmallInt Just Inside Low', CAST(-32767 AS UDT_SmallInt)
-	UNION ALL SELECT 'SmallInt Just Inside High', CAST(32766 AS UDT_SmallInt)
+	UNION ALL SELECT 'TinyInt Just Inside Low', CAST(1 AS h10baff_UDT_TinyInt)
+	UNION ALL SELECT 'TinyInt Just Inside High', CAST(254 AS h10baff_UDT_TinyInt)
+	UNION ALL SELECT 'SmallInt Just Inside Low', CAST(-32767 AS h10baff_UDT_SmallInt)
+	UNION ALL SELECT 'SmallInt Just Inside High', CAST(32766 AS h10baff_UDT_SmallInt)
 
 	-- 3. Overflow Tests
-	UNION ALL SELECT 'TinyInt Overflow High', TRY_CAST(256 AS UDT_TinyInt)
-	UNION ALL SELECT 'TinyInt Overflow Low', TRY_CAST(-1 AS UDT_TinyInt)
-	UNION ALL SELECT 'SmallInt Overflow High', TRY_CAST(32768 AS UDT_SmallInt)
-	UNION ALL SELECT 'SmallInt Overflow Low', TRY_CAST(-32769 AS UDT_SmallInt)
+	UNION ALL SELECT 'TinyInt Overflow High', TRY_CAST(256 AS h10baff_UDT_TinyInt)
+	UNION ALL SELECT 'TinyInt Overflow Low', TRY_CAST(-1 AS h10baff_UDT_TinyInt)
+	UNION ALL SELECT 'SmallInt Overflow High', TRY_CAST(32768 AS h10baff_UDT_SmallInt)
+	UNION ALL SELECT 'SmallInt Overflow Low', TRY_CAST(-32769 AS h10baff_UDT_SmallInt)
 
 	-- 4. Type Conversion Tests
-	UNION ALL SELECT 'String to TinyInt', TRY_CAST('123' AS UDT_TinyInt)
-	UNION ALL SELECT 'String to SmallInt', TRY_CAST('-12345' AS UDT_SmallInt)
-	UNION ALL SELECT 'String to Int', TRY_CAST('2147483647' AS UDT_Int)
-	UNION ALL SELECT 'String to BigInt', TRY_CAST('-9223372036854775808' AS UDT_BigInt)
-	UNION ALL SELECT 'Decimal to TinyInt', TRY_CAST(123.45 AS UDT_TinyInt)
-	UNION ALL SELECT 'Float to SmallInt', TRY_CAST(12345.67 AS UDT_SmallInt)
+	UNION ALL SELECT 'String to TinyInt', TRY_CAST('123' AS h10baff_UDT_TinyInt)
+	UNION ALL SELECT 'String to SmallInt', TRY_CAST('-12345' AS h10baff_UDT_SmallInt)
+	UNION ALL SELECT 'String to Int', TRY_CAST('2147483647' AS h10baff_UDT_Int)
+	UNION ALL SELECT 'String to BigInt', TRY_CAST('-9223372036854775808' AS h10baff_UDT_BigInt)
+	UNION ALL SELECT 'Decimal to TinyInt', TRY_CAST(123.45 AS h10baff_UDT_TinyInt)
+	UNION ALL SELECT 'Float to SmallInt', TRY_CAST(12345.67 AS h10baff_UDT_SmallInt)
 
 	-- 5. Invalid Conversion Tests
-	UNION ALL SELECT 'Invalid String to TinyInt', TRY_CAST('ABC' AS UDT_TinyInt)
-	UNION ALL SELECT 'Invalid String to SmallInt', TRY_CAST('12345.67' AS UDT_SmallInt)
+	UNION ALL SELECT 'Invalid String to TinyInt', TRY_CAST('ABC' AS h10baff_UDT_TinyInt)
+	UNION ALL SELECT 'Invalid String to SmallInt', TRY_CAST('12345.67' AS h10baff_UDT_SmallInt)
 
 	-- 6. Mathematical Operations
-	UNION ALL SELECT 'TinyInt Addition', CAST(200 AS UDT_TinyInt) + CAST(55 AS UDT_TinyInt)
-	UNION ALL SELECT 'SmallInt Subtraction', CAST(1000 AS UDT_SmallInt) - CAST(2000 AS UDT_SmallInt)
-	UNION ALL SELECT 'Int Multiplication', CAST(10000 AS UDT_Int) * CAST(10000 AS UDT_Int)
-	UNION ALL SELECT 'BigInt Division', CAST(9223372036854775807 AS UDT_BigInt) / CAST(2 AS UDT_BigInt)
+	UNION ALL SELECT 'TinyInt Addition', CAST(200 AS h10baff_UDT_TinyInt) + CAST(55 AS h10baff_UDT_TinyInt)
+	UNION ALL SELECT 'SmallInt Subtraction', CAST(1000 AS h10baff_UDT_SmallInt) - CAST(2000 AS h10baff_UDT_SmallInt)
+	UNION ALL SELECT 'Int Multiplication', CAST(10000 AS h10baff_UDT_Int) * CAST(10000 AS h10baff_UDT_Int)
+	UNION ALL SELECT 'BigInt Division', CAST(9223372036854775807 AS h10baff_UDT_BigInt) / CAST(2 AS h10baff_UDT_BigInt)
 
 	-- 7. Mathematical Operation Overflow Tests
-	UNION ALL SELECT 'TinyInt Addition Overflow', TRY_CAST((CAST(200 AS UDT_TinyInt) + CAST(100 AS UDT_TinyInt)) AS UDT_TinyInt)
-	UNION ALL SELECT 'SmallInt Multiplication Overflow', TRY_CAST((CAST(1000 AS UDT_Int) * CAST(1000 AS UDT_Int)) AS UDT_SmallInt)
+	UNION ALL SELECT 'TinyInt Addition Overflow', TRY_CAST((CAST(200 AS h10baff_UDT_TinyInt) + CAST(100 AS h10baff_UDT_TinyInt)) AS h10baff_UDT_TinyInt)
+	UNION ALL SELECT 'SmallInt Multiplication Overflow', TRY_CAST((CAST(1000 AS h10baff_UDT_Int) * CAST(1000 AS h10baff_UDT_Int)) AS h10baff_UDT_SmallInt)
 
 	-- 8. NULL Value Tests
-	UNION ALL SELECT 'NULL TinyInt', CAST(NULL AS UDT_TinyInt)
-	UNION ALL SELECT 'NULL SmallInt', CAST(NULL AS UDT_SmallInt)
-	UNION ALL SELECT 'NULL Int', CAST(NULL AS UDT_Int)
-	UNION ALL SELECT 'NULL BigInt', CAST(NULL AS UDT_BigInt)
+	UNION ALL SELECT 'NULL TinyInt', CAST(NULL AS h10baff_UDT_TinyInt)
+	UNION ALL SELECT 'NULL SmallInt', CAST(NULL AS h10baff_UDT_SmallInt)
+	UNION ALL SELECT 'NULL Int', CAST(NULL AS h10baff_UDT_Int)
+	UNION ALL SELECT 'NULL BigInt', CAST(NULL AS h10baff_UDT_BigInt)
 
 	-- 9. NULL in Mathematical Operations
-	UNION ALL SELECT 'TinyInt Plus NULL', CAST(100 AS UDT_TinyInt) + CAST(NULL AS UDT_TinyInt)
-	UNION ALL SELECT 'SmallInt Multiply NULL', CAST(100 AS UDT_SmallInt) * CAST(NULL AS UDT_SmallInt)
+	UNION ALL SELECT 'TinyInt Plus NULL', CAST(100 AS h10baff_UDT_TinyInt) + CAST(NULL AS h10baff_UDT_TinyInt)
+	UNION ALL SELECT 'SmallInt Multiply NULL', CAST(100 AS h10baff_UDT_SmallInt) * CAST(NULL AS h10baff_UDT_SmallInt)
 
 	-- 10. Precision Tests
-	UNION ALL SELECT 'Decimal to Int Rounding', CAST(CAST(123.45 AS DECIMAL(5,2)) AS UDT_Int)
-	UNION ALL SELECT 'Decimal to SmallInt Rounding', CAST(CAST(123.55 AS DECIMAL(5,2)) AS UDT_SmallInt)
+	UNION ALL SELECT 'Decimal to Int Rounding', CAST(CAST(123.45 AS DECIMAL(5,2)) AS h10baff_UDT_Int)
+	UNION ALL SELECT 'Decimal to SmallInt Rounding', CAST(CAST(123.55 AS DECIMAL(5,2)) AS h10baff_UDT_SmallInt)
 
 	-- 11. Comparison Tests
-	UNION ALL SELECT 'SmallInt Comparison', CASE WHEN CAST(-1000 AS UDT_SmallInt) < CAST(1000 AS UDT_SmallInt) THEN 1 ELSE 0 END
-	UNION ALL SELECT 'TinyInt Comparison', CASE WHEN CAST(100 AS UDT_TinyInt) > CAST(50 AS UDT_TinyInt) THEN 1 ELSE 0 END
+	UNION ALL SELECT 'SmallInt Comparison', CASE WHEN CAST(-1000 AS h10baff_UDT_SmallInt) < CAST(1000 AS h10baff_UDT_SmallInt) THEN 1 ELSE 0 END
+	UNION ALL SELECT 'TinyInt Comparison', CASE WHEN CAST(100 AS h10baff_UDT_TinyInt) > CAST(50 AS h10baff_UDT_TinyInt) THEN 1 ELSE 0 END
 
 	-- 12. Bitwise Operation Tests
-	UNION ALL SELECT 'TinyInt Bitwise AND', CAST(240 AS UDT_TinyInt) & CAST(15 AS UDT_TinyInt)
-	UNION ALL SELECT 'SmallInt Bitwise OR', CAST(240 AS UDT_SmallInt) | CAST(15 AS UDT_SmallInt)
+	UNION ALL SELECT 'TinyInt Bitwise AND', CAST(240 AS h10baff_UDT_TinyInt) & CAST(15 AS h10baff_UDT_TinyInt)
+	UNION ALL SELECT 'SmallInt Bitwise OR', CAST(240 AS h10baff_UDT_SmallInt) | CAST(15 AS h10baff_UDT_SmallInt)
 
 	-- 13. Aggregate Function Tests
-	UNION ALL SELECT 'TinyInt SUM', (SELECT SUM(CAST(n AS UDT_TinyInt)) FROM (VALUES(1),(2),(3)) AS T(n))
-	UNION ALL SELECT 'SmallInt AVG', (SELECT AVG(CAST(n AS UDT_SmallInt)) FROM (VALUES(1000),(-1000),(0)) AS T(n))
+	UNION ALL SELECT 'TinyInt SUM', (SELECT SUM(CAST(n AS h10baff_UDT_TinyInt)) FROM (VALUES(1),(2),(3)) AS T(n))
+	UNION ALL SELECT 'SmallInt AVG', (SELECT AVG(CAST(n AS h10baff_UDT_SmallInt)) FROM (VALUES(1000),(-1000),(0)) AS T(n))
 )
 GO
 
@@ -1430,16 +1430,16 @@ drop function ExtendedTestExactNumericUDT;
 GO
 
 -- Drop the UDTs
-DROP TYPE UDT_TinyInt;
+DROP TYPE h10baff_UDT_TinyInt;
 GO
 
-DROP TYPE UDT_SmallInt;
+DROP TYPE h10baff_UDT_SmallInt;
 GO
 
-DROP TYPE UDT_Int;
+DROP TYPE h10baff_UDT_Int;
 GO
 
-DROP TYPE UDT_BigInt;
+DROP TYPE h10baff_UDT_BigInt;
 GO
 
 CREATE FUNCTION ExtendedOperationTestsExactNumeric()

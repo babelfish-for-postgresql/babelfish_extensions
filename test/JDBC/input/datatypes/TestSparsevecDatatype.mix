@@ -7,20 +7,20 @@ go
 exec sp_execute_postgresql 'create extension vector with schema sys';
 go
 
-create login vector_login with password='12345678'
+create login h10783d_vector_login with password='12345678'
 go
 
-Alter server role sysadmin add member vector_login
+Alter server role sysadmin add member h10783d_vector_login
 go
 
-create database vector_db;
+create database h10783d_vector_db;
 go
 
-use vector_db
+use h10783d_vector_db
 go
 
--- tsql user=vector_login password=12345678
-use vector_db;
+-- tsql user=h10783d_vector_login password=12345678
+use h10783d_vector_db;
 go
 
 select set_config('babelfishpg_tsql.explain_costs', 'off', false);
@@ -617,7 +617,7 @@ go
 -- psql
 -- Need to terminate active session before cleaning up the login
 SELECT pg_terminate_backend(pid) FROM pg_stat_get_activity(NULL) 
-WHERE sys.suser_name(usesysid) = 'vector_login' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
+WHERE sys.suser_name(usesysid) = 'h10783d_vector_login' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
 GO
 
 -- tsql
@@ -627,8 +627,8 @@ go
 exec sp_execute_postgresql 'drop extension vector';
 go
 
-drop login vector_login
+drop login h10783d_vector_login
 go
 
-drop database vector_db;
+drop database h10783d_vector_db;
 go

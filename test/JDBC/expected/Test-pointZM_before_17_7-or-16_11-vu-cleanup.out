@@ -1,166 +1,166 @@
-DROP TABLE  geometryAsVarbinary
+DROP TABLE  h07964e_geometryAsVarbinary
 
-DROP TABLE  GeographyAsVarbinary
+DROP TABLE  h07964e_GeographyAsVarbinary
 
-DROP TABLE  geometryAsVarchar
+DROP TABLE  h07964e_geometryAsVarchar
 
-DROP TABLE  GeographyAsVarchar
+DROP TABLE  h07964e_GeographyAsVarchar
 
-DROP TABLE  geometryAsChar
+DROP TABLE  h07964e_geometryAsChar
 
-DROP TABLE  GeographyAsChar
+DROP TABLE  h07964e_GeographyAsChar
 
-DROP TABLE  CharAsVarbinaryGeom
+DROP TABLE  h07964e_CharAsVarbinaryGeom
 
-DROP TABLE  CharAsVarbinary
+DROP TABLE  h07964e_CharAsVarbinary
 
-DROP TABLE  VarcharAsVarbinaryGeom
+DROP TABLE  h07964e_VarcharAsVarbinaryGeom
 
-DROP TABLE  VarcharAsVarbinary
+DROP TABLE  h07964e_VarcharAsVarbinary
 
-DROP TABLE  VarbinaryAsgeometry
+DROP TABLE  h07964e_VarbinaryAsgeometry
 
-DROP TABLE  VarbinaryAsGeography
+DROP TABLE  h07964e_VarbinaryAsGeography
 
-DROP TABLE  CharAsgeometry
+DROP TABLE  h07964e_CharAsgeometry
 
-DROP TABLE  CharAsGeography
+DROP TABLE  h07964e_CharAsGeography
 
-DROP TABLE  VarcharAsgeometry
+DROP TABLE  h07964e_VarcharAsgeometry
 
-DROP TABLE  VarcharAsGeography
+DROP TABLE  h07964e_VarcharAsGeography
 
-DROP TABLE  ByteaTogeometry
+DROP TABLE  h07964e_ByteaTogeometry
 
-DROP TABLE  ByteaToGeography
+DROP TABLE  h07964e_ByteaToGeography
 
-DROP TABLE  geometryToBytea
+DROP TABLE  h07964e_geometryToBytea
 
-DROP TABLE  GeographyToBytea
+DROP TABLE  h07964e_GeographyToBytea
 
-DROP TABLE  GeoVarcharAsgeometry
+DROP TABLE  h07964e_GeoVarcharAsgeometry
 
-DROP TABLE  GeoVarcharAsGeography
+DROP TABLE  h07964e_GeoVarcharAsGeography
 
 
-DROP VIEW  DimOfGeometry
+DROP VIEW  h07964e_DimOfGeometry
 
-DROP VIEW  DimOfGeography
+DROP VIEW  h07964e_DimOfGeography
 
-DROP VIEW  AreaOfGeometry
+DROP VIEW  h07964e_AreaOfGeometry
 
-DROP VIEW  AreaOfGeography
+DROP VIEW  h07964e_AreaOfGeography
 
-DROP VIEW  TextFromGeometry
+DROP VIEW  h07964e_TextFromGeometry
 
-DROP VIEW  TextFromGeography
+DROP VIEW  h07964e_TextFromGeography
 
-DROP VIEW  BinaryFromGeometry
+DROP VIEW  h07964e_BinaryFromGeometry
 
-DROP VIEW  BinaryFromGeography
+DROP VIEW  h07964e_BinaryFromGeography
 
-DROP VIEW  CoordsFromGeometry
+DROP VIEW  h07964e_CoordsFromGeometry
 
-DROP VIEW  CoordsFromGeography
+DROP VIEW  h07964e_CoordsFromGeography
 
-DROP VIEW  SridFromGeometry
+DROP VIEW  h07964e_SridFromGeometry
 
-DROP VIEW  SridFromGeography
+DROP VIEW  h07964e_SridFromGeography
 
-DROP VIEW  EmptyGeometry
+DROP VIEW  h07964e_EmptyGeometry
 
-DROP VIEW  EmptyGeography
+DROP VIEW  h07964e_EmptyGeography
 
-DROP VIEW  ValidGeometry
+DROP VIEW  h07964e_ValidGeometry
 
-DROP VIEW  ValidGeography
+DROP VIEW  h07964e_ValidGeography
 
-DROP VIEW  ClosedGeometry
+DROP VIEW  h07964e_ClosedGeometry
 
-DROP VIEW  ClosedGeography
+DROP VIEW  h07964e_ClosedGeography
 
-DROP VIEW  DisjointTempGeom
+DROP VIEW  h07964e_DisjointTempGeom
 
-DROP VIEW  DisjointTempGeog
+DROP VIEW  h07964e_DisjointTempGeog
 
-DROP VIEW  DisjointTempGeomsr
+DROP VIEW  h07964e_DisjointTempGeomsr
 
-DROP VIEW  DisjointTempGeogsr
+DROP VIEW  h07964e_DisjointTempGeogsr
 
-DROP VIEW  DistanceTempGeom
+DROP VIEW  h07964e_DistanceTempGeom
 
-DROP VIEW  DistanceTempGeog
+DROP VIEW  h07964e_DistanceTempGeog
 
-DROP VIEW  DistanceTempGeomsr
+DROP VIEW  h07964e_DistanceTempGeomsr
 
-DROP VIEW  DistanceTempGeogsr
+DROP VIEW  h07964e_DistanceTempGeogsr
 
-DROP VIEW  IntersectsTempGeom
+DROP VIEW  h07964e_IntersectsTempGeom
 
-DROP VIEW  IntersectsTempGeog
+DROP VIEW  h07964e_IntersectsTempGeog
 
-DROP VIEW  IntersectsTempGeomsr
+DROP VIEW  h07964e_IntersectsTempGeomsr
 
-DROP VIEW  IntersectsTempGeogsr
+DROP VIEW  h07964e_IntersectsTempGeogsr
 
-DROP VIEW  EqualsTempGeom
+DROP VIEW  h07964e_EqualsTempGeom
 
-DROP VIEW  EqualsTempGeog
+DROP VIEW  h07964e_EqualsTempGeog
 
-DROP VIEW  EqualsTempGeomsr
+DROP VIEW  h07964e_EqualsTempGeomsr
 
-DROP VIEW  EqualsTempGeogsr
+DROP VIEW  h07964e_EqualsTempGeogsr
 
-DROP VIEW  ContainTempGeom
+DROP VIEW  h07964e_ContainTempGeom
 
-DROP VIEW  ContainsTempGeog
+DROP VIEW  h07964e_ContainsTempGeog
 
-DROP VIEW  ContainTempGeomsr
+DROP VIEW  h07964e_ContainTempGeomsr
 
-DROP VIEW  ContainsTempGeogsr
+DROP VIEW  h07964e_ContainsTempGeogsr
 
-DROP VIEW  equals_opgeom
+DROP VIEW  h07964e_equals_opgeom
 
-DROP VIEW  equal_opgeog
+DROP VIEW  h07964e_equal_opgeog
 
-DROP VIEW  equals_opgeomsr
+DROP VIEW  h07964e_equals_opgeomsr
 
-DROP VIEW  equal_opgeogsr
+DROP VIEW  h07964e_equal_opgeogsr
 
-DROP VIEW  notequal_opgeom
+DROP VIEW  h07964e_notequal_opgeom
 
-DROP VIEW  notequal_opgeog
+DROP VIEW  h07964e_notequal_opgeog
 
-DROP VIEW  notequal_opgeomsr
+DROP VIEW  h07964e_notequal_opgeomsr
 
-DROP VIEW  notequal_opgeogsr
+DROP VIEW  h07964e_notequal_opgeogsr
 
-DROP VIEW GeometryHasM
+DROP VIEW h07964e_GeometryHasM
 
-DROP VIEW GeographyHasM
+DROP VIEW h07964e_GeographyHasM
 
-DROP VIEW GeometryHasZ
+DROP VIEW h07964e_GeometryHasZ
 
-DROP VIEW GeographyHasZ
+DROP VIEW h07964e_GeographyHasZ
 
-DROP VIEW GeometryM
+DROP VIEW h07964e_GeometryM
 
-DROP VIEW GeographyM
+DROP VIEW h07964e_GeographyM
 
-DROP VIEW GeometryZ
+DROP VIEW h07964e_GeometryZ
 
-DROP VIEW GeographyZ
+DROP VIEW h07964e_GeographyZ
 
-DROP TABLE  GEOSPATIALPOINTGEOGR_sr
+DROP TABLE  h07964e_GEOSPATIALPOINTGEOGR_sr
 
-DROP TABLE  GEOSPATIALPOINTGEOM_sr
+DROP TABLE  h07964e_GEOSPATIALPOINTGEOM_sr
 
-DROP TABLE  GEOSPATIALPOINTGEOGR_dt
+DROP TABLE  h07964e_GEOSPATIALPOINTGEOGR_dt
 
-DROP TABLE  GEOSPATIALPOINTGEOM_dt
+DROP TABLE  h07964e_GEOSPATIALPOINTGEOM_dt
 
-DROP TABLE  GEOSPATIALPOINTGEOGRCV_dt
+DROP TABLE  h07964e_GEOSPATIALPOINTGEOGRCV_dt
 
-DROP TABLE  GEOSPATIALPOINTGEOMRCV_dt
+DROP TABLE  h07964e_GEOSPATIALPOINTGEOMRCV_dt
 
-DROP TABLE  GEOSPATIALPOINTEMPTYdt
+DROP TABLE  h07964e_GEOSPATIALPOINTEMPTYdt

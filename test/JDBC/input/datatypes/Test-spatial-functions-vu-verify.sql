@@ -77,7 +77,7 @@ go
 
 DECLARE @referencePoint geometry = geometry::Point(0.0, 0.0, 4326);
 DECLARE @isEqual BIT = 0;
-SELECT PointColumn.STSrid FROM TestSpatialFunction_YourTableTemp WHERE PointColumn.STEquals(@referencePoint) = @isEqual ORDER BY PointColumn.STSrid;
+SELECT PointColumn.STSrid FROM h8f597b_TestSpatialFunction_YourTableTemp WHERE PointColumn.STEquals(@referencePoint) = @isEqual ORDER BY PointColumn.STSrid;
 go
 
 SELECT ID, PointColumn1.STEquals(PointColumn2) AS Equal_points FROM TestSpatialFunction_YourTableTemp2 ORDER BY PointColumn1.STX;
@@ -95,11 +95,11 @@ SELECT PointA.STAsText(),PointB.STAsText() FROM TestSpatialFunction_TableATemp J
 go
 
 DECLARE @referencePoint geometry = geometry::Point(0.0, 0.0, 4326);
-SELECT PointColumn.STSrid FROM TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STSrid;
+SELECT PointColumn.STSrid FROM h8f597b_TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STSrid;
 go
 
 DECLARE @referencePoint geometry = geometry::Point(0.0, 0.0, 4326);
-SELECT PointColumn.STSrid FROM TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STSrid;
+SELECT PointColumn.STSrid FROM h8f597b_TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STSrid;
 go
 
 SELECT PointColumn1.STAsText() FROM TestSpatialFunction_YourTableTemp2 ORDER BY PointColumn1.STX;
@@ -113,17 +113,17 @@ FROM TestSpatialFunction_YourTableTemp2 ORDER BY PointColumn1.STX;
 go
 
 DECLARE @referencePoint geometry = geometry::Point(0.0, 0.0, 4326);
-WITH EqualCTE AS ( SELECT ID, PointColumn.STEquals(@referencePoint) AS Equality FROM TestSpatialFunction_YourTableTemp)
+WITH EqualCTE AS ( SELECT ID, PointColumn.STEquals(@referencePoint) AS Equality FROM h8f597b_TestSpatialFunction_YourTableTemp)
 SELECT * FROM EqualCTE WHERE Equality = 1 ORDER BY Equality;
 go
 
 DECLARE @referencePoint geometry = geometry::Point(0.0, 0.0, 4326);
-WITH EqualCTE AS ( SELECT ID, PointColumn.STEquals(@referencePoint) AS Equal FROM TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STX)
+WITH EqualCTE AS ( SELECT ID, PointColumn.STEquals(@referencePoint) AS Equal FROM h8f597b_TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STX)
 SELECT * FROM EqualCTE WHERE Equal = 1.0 ORDER BY Equal;
 GO
 
 DECLARE @referencePoint geometry = geometry::Point(0.0, 0.0, 4326);
-WITH EqualCTE AS ( SELECT ID, @referencePoint.STEquals(PointColumn) AS Equal FROM TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STX)
+WITH EqualCTE AS ( SELECT ID, @referencePoint.STEquals(PointColumn) AS Equal FROM h8f597b_TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STX)
 SELECT * FROM EqualCTE WHERE Equal != 1.0 ORDER BY Equal;
 GO
 
@@ -133,7 +133,7 @@ SELECT ID, PointColumn.STEquals(@referencePoint) AS EqualityReferencePoint,
 CASE WHEN PointColumn.STEquals(@referencePoint) = @isEqual THEN 'Close'
 ELSE 'Far'
 END AS Proximity
-FROM TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STX;
+FROM h8f597b_TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STX;
 go
 
 DECLARE @referencePoint geometry = geometry::Point(0.0, 0.0, 4326);
@@ -141,7 +141,7 @@ SELECT ID, @referencePoint.STEquals(PointColumn) AS EqualityReferencePoint,
 CASE WHEN @referencePoint.STEquals(PointColumn) = @referencePoint.STY THEN 'Close'
 ELSE 'Far'
 END AS Proximity
-FROM TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STX;
+FROM h8f597b_TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STX;
 go
 
 DECLARE @Ranges TABLE (MinDistance float, MaxDistance float);
@@ -162,13 +162,13 @@ go
 DECLARE @referencePoint geometry = geometry::Point(0.0, 0.0, 4326);
 SELECT ID, PointColumn.STEquals(@referencePoint) AS Equal,
 JSON_QUERY('{"Equal":' + CAST(PointColumn.STEquals(@referencePoint) AS NVARCHAR(MAX)) + '}') AS Json
-FROM TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STX;
+FROM h8f597b_TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STX;
 go
 
 DECLARE @referencePoint geometry = geometry::Point(0.0, 0.0, 4326);
 SELECT ID, @referencePoint.STEquals(PointColumn) AS Equal,
 JSON_QUERY('{"Equal":' + CAST(@referencePoint.STEquals(PointColumn) AS NVARCHAR(MAX)) + '}') Json
-FROM TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STX;
+FROM h8f597b_TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STX;
 go
 
 SELECT [PointColumn1].STEquals([PointColumn2]) AS Equality FROM [TestSpatialFunction_YourTableTemp2] ORDER BY PointColumn1.STX;
@@ -183,16 +183,16 @@ SELECT ID, PointColumn.STEquals(@referencePoint) AS EqualityReferencePoint,
 CASE WHEN PointColumn.STEquals(@referencePoint) = @isEqual THEN ''Close''
 ELSE ''Far''
 END AS Proximity
-FROM TestSpatialFunction_YourTableTemp
+FROM h8f597b_TestSpatialFunction_YourTableTemp
 WHERE PointColumn.STEquals(@referencePoint) = @isEqual;';
 SET @params = N'@referencePoint geometry, @isEqual float';
 EXEC sp_executesql @sql, @params, @referencePoint, @isEqual;
 go
 
 DECLARE @referencePoint geometry = geometry::Point(0.0, 0.0, 4326);
-SELECT PointColumn.STEquals(@referencePoint) AS Equality FROM TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STX;
-SELECT TestSpatialFunction_YourTableTemp.PointColumn.STEquals(@referencePoint) AS Equality FROM TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STX;
-SELECT dbo.TestSpatialFunction_YourTableTemp.PointColumn.STEquals(@referencePoint) AS Equality FROM TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STX;
+SELECT PointColumn.STEquals(@referencePoint) AS Equality FROM h8f597b_TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STX;
+SELECT h8f597b_TestSpatialFunction_YourTableTemp.PointColumn.STEquals(@referencePoint) AS Equality FROM h8f597b_TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STX;
+SELECT dbo.h8f597b_TestSpatialFunction_YourTableTemp.PointColumn.STEquals(@referencePoint) AS Equality FROM h8f597b_TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STX;
 go
 
 DECLARE @pnt geometry;
@@ -204,7 +204,7 @@ DECLARE @referencePoint geometry = geometry::Point(0.0, 0.0, 4326);
 DECLARE @equal INT = 1;
 SELECT ROUND(PointColumn.STEquals(@referencePoint) / @equal, 0) * @equal AS Equalitygroup,
 COUNT(*) AS PointCount
-FROM TestSpatialFunction_YourTableTemp
+FROM h8f597b_TestSpatialFunction_YourTableTemp
 GROUP BY ROUND(PointColumn.STEquals(@referencePoint) / @equal, 0) * @equal
 ORDER BY Equalitygroup;
 GO
@@ -212,7 +212,7 @@ GO
 DECLARE @referencePoint geometry = geometry::Point(1.0, 0.0, 4326);
 SELECT ROUND(PointColumn.STEquals(@referencePoint) / @referencePoint.STX, 0) * @referencePoint.STX AS Equalitygroup,
 COUNT(*) AS PointCount
-FROM TestSpatialFunction_YourTableTemp
+FROM h8f597b_TestSpatialFunction_YourTableTemp
 GROUP BY ROUND(PointColumn.STEquals(@referencePoint) / @referencePoint.STX, 0) * @referencePoint.STX
 ORDER BY Equalitygroup;
 GO
@@ -226,7 +226,7 @@ GO
 DECLARE @referencePoint geometry = geometry::Point(0.0, 0.0, 4326);
 SELECT ID, PointColumn.STEquals(@referencePoint) AS equal,
 cast(@referencePoint.STContains(PointColumn) as int) - LAG(@referencePoint.STX) OVER (ORDER BY ID) AS Equalitygroup
-FROM TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STX;
+FROM h8f597b_TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STX;
 GO
 
 -- Verifying with precision
@@ -273,18 +273,18 @@ GO
 
 DECLARE @referencePoint geometry = geometry::Point(0.0, 0.0, 4326);
 DECLARE @contain BIT = 1;
-SELECT PointColumn.STAsText() FROM TestSpatialFunction_YourTableTemp WHERE PointColumn.STContains(@referencePoint) = @contain ORDER BY PointColumn.STX;
+SELECT PointColumn.STAsText() FROM h8f597b_TestSpatialFunction_YourTableTemp WHERE PointColumn.STContains(@referencePoint) = @contain ORDER BY PointColumn.STX;
 GO
 
 DECLARE @referencePoint geometry = geometry::Point(0.0, 0.0, 4326);
-SELECT PointColumn.STAsText() FROM TestSpatialFunction_YourTableTemp WHERE @referencePoint.STContains(PointColumn) = @referencePoint.STX ORDER BY PointColumn.STX;
+SELECT PointColumn.STAsText() FROM h8f597b_TestSpatialFunction_YourTableTemp WHERE @referencePoint.STContains(PointColumn) = @referencePoint.STX ORDER BY PointColumn.STX;
 GO
 
 SELECT ID, PointColumn1.STContains(PointColumn2) AS contain FROM TestSpatialFunction_YourTableTemp2 ORDER BY PointColumn1.STX;
 go
 
 DECLARE @referencePoint geometry = geometry::Point(0.0, 0.0, 4326);
-SELECT PointColumn.STAsText() FROM TestSpatialFunction_YourTableTemp WHERE PointColumn.STContains(@referencePoint) != @referencePoint.STX ORDER BY PointColumn.STX;
+SELECT PointColumn.STAsText() FROM h8f597b_TestSpatialFunction_YourTableTemp WHERE PointColumn.STContains(@referencePoint) != @referencePoint.STX ORDER BY PointColumn.STX;
 GO
 
 SELECT PointA.STAsText(),PointB.STAsText() FROM TestSpatialFunction_TableATemp JOIN TestSpatialFunction_TableBTemp ON PointA.STContains(TestSpatialFunction_TableBTemp.PointB) = 1 ORDER BY TestSpatialFunction_TableBTemp.PointB.STX;
@@ -306,11 +306,11 @@ SELECT PointColumn1.STAsText() FROM TestSpatialFunction_YourTableTemp2 ORDER BY 
 GO
 
 DECLARE @referencePoint geometry = geometry::Point(0.0, 0.0, 4326);
-SELECT PointColumn.STAsText() FROM TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STX;
+SELECT PointColumn.STAsText() FROM h8f597b_TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STX;
 GO
 
 DECLARE @referencePoint geometry = geometry::Point(0.0, 0.0, 4326);
-SELECT PointColumn.STAsText() FROM TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STX;
+SELECT PointColumn.STAsText() FROM h8f597b_TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STX;
 GO
 
 DECLARE @contains BIT = 1 ;
@@ -328,12 +328,12 @@ FROM TestSpatialFunction_YourTableTemp2 ORDER BY PointColumn1.STX;
 GO
 
 DECLARE @referencePoint geometry = geometry::Point(0.0, 0.0, 4326);
-WITH CTE AS ( SELECT ID, PointColumn.STContains(@referencePoint) AS contain FROM TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STX)
+WITH CTE AS ( SELECT ID, PointColumn.STContains(@referencePoint) AS contain FROM h8f597b_TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STX)
 SELECT * FROM CTE WHERE contain = 1 ORDER BY contain;
 GO
 
 DECLARE @referencePoint geometry = geometry::Point(0.0, 0.0, 4326);
-WITH CTE AS ( SELECT ID, @referencePoint.STContains(PointColumn) AS contain FROM TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STX)
+WITH CTE AS ( SELECT ID, @referencePoint.STContains(PointColumn) AS contain FROM h8f597b_TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STX)
 SELECT * FROM CTE WHERE contain = 1 ORDER BY contain;
 GO
 
@@ -343,7 +343,7 @@ SELECT ID, PointColumn.STContains(@referencePoint) AS ReferencePoint,
 CASE WHEN PointColumn.STContains(@referencePoint) = @contains THEN 'contain'
 ELSE 'do_not_contain'
 END AS Proximity
-FROM TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STX;
+FROM h8f597b_TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STX;
 go
 
 DECLARE @referencePoint geometry = geometry::Point(0.0, 0.0, 4326);
@@ -351,7 +351,7 @@ SELECT ID, @referencePoint.STContains(PointColumn) AS ReferencePoint,
 CASE WHEN @referencePoint.STContains(PointColumn) = @referencePoint.STY THEN 'contain'
 ELSE 'do_not_contain'
 END AS Proximity
-FROM TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STX;
+FROM h8f597b_TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STX;
 go
 
 DECLARE @Ranges TABLE (MinDistance float, MaxDistance float);
@@ -372,13 +372,13 @@ go
 DECLARE @referencePoint geometry = geometry::Point(0.0, 0.0, 4326);
 SELECT ID, PointColumn.STContains(@referencePoint) AS contain,
 JSON_QUERY('{"Contain":' + CAST(PointColumn.STContains(@referencePoint) AS NVARCHAR(MAX)) + '}') AS Json
-FROM TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STX;
+FROM h8f597b_TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STX;
 go
 
 DECLARE @referencePoint geometry = geometry::Point(0.0, 0.0, 4326);
 SELECT ID, @referencePoint.STContains(PointColumn) AS contain,
 JSON_QUERY('{"Contain":' + CAST(@referencePoint.STContains(PointColumn) AS NVARCHAR(MAX)) + '}') Json
-FROM TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STX;
+FROM h8f597b_TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STX;
 go
 
 SELECT [PointColumn1].STContains([PointColumn2]) AS contain FROM [TestSpatialFunction_YourTableTemp2] ORDER BY PointColumn1.STX;
@@ -393,16 +393,16 @@ SELECT ID, PointColumn.STContains(@referencePoint) AS EqualityReferencePoint,
 CASE WHEN PointColumn.STContains(@referencePoint) = @contains THEN ''contains''
 ELSE ''do_not_contain''
 END AS Proximity
-FROM TestSpatialFunction_YourTableTemp
+FROM h8f597b_TestSpatialFunction_YourTableTemp
 WHERE PointColumn.STContains(@referencePoint) = @contains;';
 SET @params = N'@referencePoint geometry, @contains float';
 EXEC sp_executesql @sql, @params, @referencePoint, @contains;
 go
 
 DECLARE @referencePoint geometry = geometry::Point(0.0, 0.0, 4326);
-SELECT PointColumn.STContains(@referencePoint) AS contain FROM TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STX;
-SELECT TestSpatialFunction_YourTableTemp.PointColumn.STContains(@referencePoint) AS contain FROM TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STX;
-SELECT dbo.TestSpatialFunction_YourTableTemp.PointColumn.STContains(@referencePoint) AS contain FROM TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STX;
+SELECT PointColumn.STContains(@referencePoint) AS contain FROM h8f597b_TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STX;
+SELECT h8f597b_TestSpatialFunction_YourTableTemp.PointColumn.STContains(@referencePoint) AS contain FROM h8f597b_TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STX;
+SELECT dbo.h8f597b_TestSpatialFunction_YourTableTemp.PointColumn.STContains(@referencePoint) AS contain FROM h8f597b_TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STX;
 go
 
 DECLARE @pnt geometry;
@@ -413,7 +413,7 @@ DECLARE @referencePoint geometry = geometry::Point(0.0, 0.0, 4326);
 DECLARE @contains INT = 1;
 SELECT ROUND(PointColumn.STContains(@referencePoint) / @contains, 0) * @contains AS Grp,
 COUNT(*) AS PointCount
-FROM TestSpatialFunction_YourTableTemp
+FROM h8f597b_TestSpatialFunction_YourTableTemp
 GROUP BY ROUND(PointColumn.STContains(@referencePoint) / @contains, 0) * @contains
 ORDER BY Grp;
 GO
@@ -421,7 +421,7 @@ GO
 DECLARE @referencePoint geometry = geometry::Point(1.0, 0.0, 4326);
 SELECT ROUND(PointColumn.STContains(@referencePoint) / @referencePoint.STX, 0) * @referencePoint.STX AS GRP,
 COUNT(*) AS PointCount
-FROM TestSpatialFunction_YourTableTemp
+FROM h8f597b_TestSpatialFunction_YourTableTemp
 GROUP BY ROUND(PointColumn.STContains(@referencePoint) / @referencePoint.STX, 0) * @referencePoint.STX
 ORDER BY Grp;
 GO
@@ -435,7 +435,7 @@ GO
 DECLARE @referencePoint geometry = geometry::Point(0.0, 0.0, 4326);
 SELECT ID, PointColumn.STContains(@referencePoint) AS contain,
 cast(@referencePoint.STContains(PointColumn) as int) - LAG(@referencePoint.STX) OVER (ORDER BY ID) AS Difference
-FROM TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STX;
+FROM h8f597b_TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STX;
 GO
 
 DECLARE @point geometry;
@@ -572,18 +572,18 @@ go
 
 DECLARE @point1 geometry;
 SET @point1 = geometry::Point(3.0, 4.0, 4326);
-SELECT PointColumn.STAsText() from TestSpatialFunction_YourTableTemp where PointColumn <> @point1;
+SELECT PointColumn.STAsText() from h8f597b_TestSpatialFunction_YourTableTemp where PointColumn <> @point1;
 GO
 
 DECLARE @point1 geometry;
 SET @point1 = geometry::Point(3.0, 4.0, 4326);
-SELECT PointColumn.STAsText() from TestSpatialFunction_YourTableTemp where PointColumn = @point1;
+SELECT PointColumn.STAsText() from h8f597b_TestSpatialFunction_YourTableTemp where PointColumn = @point1;
 GO
 
-SELECT PointColumn.STSrid from TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STSrid;
+SELECT PointColumn.STSrid from h8f597b_TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STSrid;
 GO
 
-SELECT [PointColumn].[STSrid] from TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STX;
+SELECT [PointColumn].[STSrid] from h8f597b_TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STX;
 GO
 
 SELECT location.STSrid from TestSpatialFunction_SPATIALPOINTGEOG_dttemp ORDER BY location.STSrid;
@@ -598,7 +598,7 @@ SELECT @point.STSrid AS Srid;
 GO
 
 DECLARE @point geometry = geometry::Point(1.0, 2.0, 4326);
-SELECT PointColumn.STSrid FROM TestSpatialFunction_YourTableTemp WHERE PointColumn.STSrid = @point.STSrid ORDER BY PointColumn.STSrid;
+SELECT PointColumn.STSrid FROM h8f597b_TestSpatialFunction_YourTableTemp WHERE PointColumn.STSrid = @point.STSrid ORDER BY PointColumn.STSrid;
 GO
 
 DECLARE @point geography = geography::Point(1.0, 2.0, 4326);
@@ -612,25 +612,25 @@ DECLARE @point geometry = geometry::Point(1.0, 2.0, 4326);
 SELECT * FROM TestSpatialFunction_TableATemp JOIN TestSpatialFunction_TableBTemp ON TestSpatialFunction_TableATemp.PointA.STSrid = @point.STSrid ORDER BY TestSpatialFunction_TableBTemp.PointB.STSrid;
 GO
 
-SELECT PointColumn.STSrid FROM TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STSrid;
+SELECT PointColumn.STSrid FROM h8f597b_TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STSrid;
 GO
 
 DECLARE @point geometry = geometry::Point(1.0, 2.0, 4326);
-SELECT PointColumn.STSrid FROM TestSpatialFunction_YourTableTemp ORDER BY @point.STSrid;
+SELECT PointColumn.STSrid FROM h8f597b_TestSpatialFunction_YourTableTemp ORDER BY @point.STSrid;
 GO
 
-SELECT PointColumn.STSrid AS SRID FROM TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STSrid;
+SELECT PointColumn.STSrid AS SRID FROM h8f597b_TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STSrid;
 GO
 
-SELECT TestSpatialFunction_YourTableTemp.PointColumn.STSrid AS SRID FROM TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STSrid;
+SELECT h8f597b_TestSpatialFunction_YourTableTemp.PointColumn.STSrid AS SRID FROM h8f597b_TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STSrid;
 GO
 
-SELECT dbo.YourTable.PointColumn.STSrid AS SRID FROM TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STSrid;
+SELECT dbo.YourTable.PointColumn.STSrid AS SRID FROM h8f597b_TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STSrid;
 GO
 
 SELECT ID, PointColumn.STSrid AS SRID,
 JSON_QUERY('{"SRID":' + CAST(PointColumn.STSrid AS NVARCHAR(MAX)) + '}') AS SRIDJson 
-FROM TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STSrid;
+FROM h8f597b_TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STSrid;
 GO
 
 SELECT TestSpatialFunction_YourTable1Temp.ID, TestSpatialFunction_YourTable1Temp.PointColumn.STSrid AS SRID 
@@ -639,25 +639,25 @@ GO
 
 DECLARE @point geometry = geometry::Point(1.0, 2.0, 4326);
 SELECT PointColumn.STSrid AS SRID, COUNT(*) AS PointCount 
-FROM TestSpatialFunction_YourTableTemp GROUP BY PointColumn.STSrid ORDER BY PointCount;
+FROM h8f597b_TestSpatialFunction_YourTableTemp GROUP BY PointColumn.STSrid ORDER BY PointCount;
 GO
 
 SELECT ID, PointColumn.STSrid AS XCoordinate, 
 CASE WHEN PointColumn.STSrid = 0 THEN 'Zero SRID'
-ELSE 'Positive SRID' END AS SRID FROM TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STSrid;
+ELSE 'Positive SRID' END AS SRID FROM h8f597b_TestSpatialFunction_YourTableTemp ORDER BY PointColumn.STSrid;
 GO
 
 DECLARE @referencePoint geometry = geometry::Point(0.0, 0.0, 4326); 
-UPDATE TestSpatialFunction_YourTableTemp SET PointColumn = @referencePoint
+UPDATE h8f597b_TestSpatialFunction_YourTableTemp SET PointColumn = @referencePoint
 WHERE PointColumn.STSrid = @referencePoint.STSrid;
 GO
 
 DECLARE @referencePoint geometry = geometry::Point(0.0, 0.0, 4326); 
-UPDATE TestSpatialFunction_YourTableTemp SET PointColumn = @referencePoint
+UPDATE h8f597b_TestSpatialFunction_YourTableTemp SET PointColumn = @referencePoint
 WHERE PointColumn.STEquals(@referencePoint) != 1;
 go
 
 DECLARE @referencePoint geometry = geometry::Point(0.0, 0.0, 4326); 
-UPDATE TestSpatialFunction_YourTableTemp SET PointColumn = @referencePoint
+UPDATE h8f597b_TestSpatialFunction_YourTableTemp SET PointColumn = @referencePoint
 WHERE @referencePoint.STEquals(PointColumn) = 1;
 go

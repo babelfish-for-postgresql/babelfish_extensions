@@ -17,7 +17,11 @@
 #include "catalog/namespace.h"
 #include "catalog/pg_statistic.h"
 #include "fmgr.h"
+#include "nodes/makefuncs.h"
 #include "nodes/supportnodes.h"
+#include "optimizer/clauses.h"
+#include "optimizer/optimizer.h"
+#include "utils/builtins.h"
 #include "utils/fmgroids.h"
 #include "utils/lsyscache.h"
 #include "utils/rel.h"
@@ -149,4 +153,72 @@ is_current_db_namespace_support(PG_FUNCTION_ARGS)
 	}
 
 	PG_RETURN_POINTER(NULL);
+}
+
+/*
+ * babelfish_datepart_support(internal)
+ *
+ * Planner support function of sys.year, sys.month and sys.day.  It replaces
+ * the call with a direct call of the C function sys.datepart_internal(), so
+ * that no SQL or PL/pgSQL function runs for each row.
+ */
+PG_FUNCTION_INFO_V1(babelfish_datepart_support);
+
+Datum
+babelfish_datepart_support(PG_FUNCTION_ARGS)
+{
+	SupportRequestSimplify *req = (SupportRequestSimplify *) PG_GETARG_POINTER(0);
+	List	   *funcname = list_make2(makeString("sys"), makeString("datepart_internal"));
+	Oid			argtypes[3] = {TEXTOID, InvalidOid, INT4OID};
+	Oid			funcid;
+	Node	   *arg;
+	Node	   *tzarg;
+	bool		is_datetimeoffset;
+
+	if (!IsA(req, SupportRequestSimplify) || list_length(req->fcall->args) != 1)
+		PG_RETURN_POINTER(NULL);
+
+	/* sys.datepart_internal(text, <argument type>, int4) */
+	arg = (Node *) linitial(req->fcall->args);
+	argtypes[1] = exprType(arg);
+	is_datetimeoffset = (*common_utility_plugin_ptr->is_tsql_datetimeoffset_datatype) (argtypes[1]);
+	funcid = LookupFuncName(funcname, 3, argtypes, true);
+	if (!OidIsValid(funcid) && get_typtype(argtypes[1]) == TYPTYPE_DOMAIN)
+	{
+		argtypes[1] = getBaseType(argtypes[1]);
+		funcid = LookupFuncName(funcname, 3, argtypes, true);
+		arg = (Node *) makeRelabelType((Expr *) arg, argtypes[1], -1, exprCollation(arg),
+									   COERCE_IMPLICIT_CAST);
+	}
+	if (!OidIsValid(funcid))
+		PG_RETURN_POINTER(NULL);
+
+	/* sys.datepart() passes the offset for datetimeoffset, not for a domain over it */
+	if (is_datetimeoffset)
+	{
+		Oid			tzfuncid = LookupFuncName(list_make2(makeString("sys"),
+														 makeString("babelfish_get_datetimeoffset_tzoffset")),
+											  1, &argtypes[1], true);
+
+		/* The argument is used twice, so it must give the same value twice */
+		if (!OidIsValid(tzfuncid) || contain_volatile_functions(arg) || contain_subplans(arg))
+			PG_RETURN_POINTER(NULL);
+
+		/* sys.babelfish_get_datetimeoffset_tzoffset(arg)::int4 */
+		tzarg = (Node *) makeFuncExpr(tzfuncid, INT2OID, list_make1(copyObject(arg)),
+									  InvalidOid, InvalidOid, COERCE_EXPLICIT_CALL);
+		tzarg = (Node *) makeFuncExpr(F_INT4_INT2, INT4OID, list_make1(tzarg),
+									  InvalidOid, InvalidOid, COERCE_EXPLICIT_CAST);
+	}
+	else
+		tzarg = (Node *) makeConst(INT4OID, -1, InvalidOid, sizeof(int32),
+								   Int32GetDatum(0), false, true);
+
+	/* The name of the function is the name of the datepart */
+	PG_RETURN_POINTER(makeFuncExpr(funcid, INT4OID,
+								   list_make3(makeConst(TEXTOID, -1, DEFAULT_COLLATION_OID, -1,
+														CStringGetTextDatum(get_func_name(req->fcall->funcid)),
+														false, false),
+											  arg, tzarg),
+								   InvalidOid, DEFAULT_COLLATION_OID, COERCE_EXPLICIT_CALL));
 }

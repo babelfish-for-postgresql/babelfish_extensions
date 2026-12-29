@@ -1,1 +1,1 @@
-DROP TABLE TestDatetime_vu_prepare_dt;
+DROP TABLE h358e2b_TestDatetime_vu_prepare_dt;

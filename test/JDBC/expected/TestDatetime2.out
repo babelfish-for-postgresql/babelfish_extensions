@@ -1,6 +1,6 @@
-Create table TestDatetime2(a Datetime2(6)) 
+Create table h2dda80_TestDatetime2(a Datetime2(6)) 
 
-prepst#!# Insert into TestDatetime2 Values(?) #!#Datetime2|-|a|-|2016-10-23 12:45:37.123|-|0
+prepst#!# Insert into h2dda80_TestDatetime2 Values(?) #!#Datetime2|-|a|-|2016-10-23 12:45:37.123|-|0
 ~~ROW COUNT: 1~~
 
 prepst#!#exec#!#Datetime2|-|a|-|2016-10-23 12:45:37.123|-|3
@@ -26,7 +26,7 @@ prepst#!#exec#!#Datetime2|-|a|-|<NULL>
 ~~ROW COUNT: 1~~
 
 
-select * from TestDatetime2
+select * from h2dda80_TestDatetime2
 ~~START~~
 datetime2
 2016-10-23 12:45:37.123000
@@ -40,4 +40,4 @@ datetime2
 ~~END~~
 
 
-Drop table TestDatetime2
+Drop table h2dda80_TestDatetime2

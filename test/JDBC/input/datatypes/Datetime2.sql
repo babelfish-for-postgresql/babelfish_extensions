@@ -928,7 +928,7 @@ EXEC sp_executesql N'SELECT @d', N'@d DATETIME2', @d = '2023-06-16 19:00:00';
 GO
 
 -- 1. Create User-Defined Data Types based on DATETIME2
-CREATE TYPE BusinessDateTime2 FROM DATETIME2(7);
+CREATE TYPE hdca444_BusinessDateTime2 FROM DATETIME2(7);
 CREATE TYPE ShiftDateTime2 FROM DATETIME2(0);
 CREATE TYPE PreciseDateTime2 FROM DATETIME2(7);
 GO
@@ -937,7 +937,7 @@ GO
 CREATE TABLE UDDTDateTime2Test (
     ID INT PRIMARY KEY,
     RegularDateTime2 DATETIME2,
-    BusinessDateTime2Col BusinessDateTime2,
+    BusinessDateTime2Col hdca444_BusinessDateTime2,
     ShiftDateTime2Col ShiftDateTime2,
     PreciseDateTime2Col PreciseDateTime2
 );
@@ -1008,7 +1008,7 @@ GO
 
 -- 9. Create a stored procedure that uses the UDDTs
 CREATE PROCEDURE TestUDDTDateTime2Proc
-    @BusinessDateTime2 BusinessDateTime2,
+    @BusinessDateTime2 hdca444_BusinessDateTime2,
     @ShiftDateTime2 ShiftDateTime2
 AS
 BEGIN
@@ -1027,13 +1027,13 @@ GO
 
 -- 10. Test implicit conversions
 DECLARE @RegularDateTime2 DATETIME2 = '2023-06-16 10:30:00';
-DECLARE @BusinessDateTime2 BusinessDateTime2 = @RegularDateTime2;
+DECLARE @BusinessDateTime2 hdca444_BusinessDateTime2 = @RegularDateTime2;
 DECLARE @ShiftDateTime2 ShiftDateTime2 = '2023-06-16 09:00:00';
 DECLARE @PreciseDateTime2 PreciseDateTime2 = '2023-06-16 10:30:00.1234567';
 
 SELECT 
     @RegularDateTime2 AS RegularDateTime2,
-    @BusinessDateTime2 AS BusinessDateTime2,
+    @BusinessDateTime2 AS hdca444_BusinessDateTime2,
     @ShiftDateTime2 AS ShiftDateTime2,
     @PreciseDateTime2 AS PreciseDateTime2;
 GO
@@ -4752,7 +4752,7 @@ DROP TABLE DateTime2ZoneTest;
 DROP PROCEDURE InsertDateTime2ZoneTest;
 DROP TABLE UDDTDateTime2Test;
 DROP PROCEDURE TestUDDTDateTime2Proc;
-DROP TYPE BusinessDateTime2;
+DROP TYPE hdca444_BusinessDateTime2;
 DROP TYPE ShiftDateTime2;
 DROP TYPE PreciseDateTime2;
 DROP FUNCTION dbo.TestDateTime2Function;

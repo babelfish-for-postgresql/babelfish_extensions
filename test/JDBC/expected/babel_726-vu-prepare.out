@@ -1,7 +1,7 @@
 EXEC sp_babelfish_configure 'babelfishpg_tsql.escape_hatch_rowversion', 'ignore';
 go
 
-create table babel_726_t1 (
+create table he513e4_babel_726_t1 (
     a1 sql_variant,
     a2 datetimeoffset,
     a3 datetime2,
@@ -33,7 +33,7 @@ create table babel_726_t1 (
 )
 go
 
-insert into babel_726_t1 values (
+insert into he513e4_babel_726_t1 values (
     cast (1 as BIT),
     '1900-01-01 00:00+0:00',
     '2016-10-23 12:45:37.123',
@@ -70,12 +70,12 @@ go
 EXEC sp_babelfish_configure 'babelfishpg_tsql.escape_hatch_rowversion', 'strict';
 go
 
-create table babel_726_t2 (a int, b varchar(10), c float)
+create table he513e4_babel_726_t2 (a int, b varchar(10), c float)
 go
 
-insert into babel_726_t2 values (1, 'abcde', 1.02)
-insert into babel_726_t2 values (NULL, '2.01', 1.02)
-insert into babel_726_t2 values (NULL, NULL, 1.02)
+insert into he513e4_babel_726_t2 values (1, 'abcde', 1.02)
+insert into he513e4_babel_726_t2 values (NULL, '2.01', 1.02)
+insert into he513e4_babel_726_t2 values (NULL, NULL, 1.02)
 go
 ~~ROW COUNT: 1~~
 
@@ -85,7 +85,7 @@ go
 
 
 -- dependency testing
-CREATE FUNCTION babel_726_vu_prepare_f1() RETURNS NVARCHAR(4000) AS
+CREATE FUNCTION he513e4_babel_726_vu_prepare_f1() RETURNS NVARCHAR(4000) AS
 BEGIN
     DECLARE @ans NVARCHAR(4000)
     SELECT @ans = COALESCE(CAST('x'AS VARBINARY), CAST('x' AS NVARCHAR(4000)), 'x')
@@ -93,71 +93,71 @@ BEGIN
 END
 GO
 
-CREATE PROCEDURE babel_726_vu_prepare_p1 AS 
+CREATE PROCEDURE he513e4_babel_726_vu_prepare_p1 AS 
 SELECT COALESCE(CAST('x'AS VARBINARY), CAST('x' AS NVARCHAR(4000)), 'x')
 GO
 
 -- dependency view for CAST of varbinary and nvarchar
-CREATE VIEW babel_726_vu_prepare_v1 AS
+CREATE VIEW he513e4_babel_726_vu_prepare_v1 AS
 SELECT CAST(CAST('x' as VARBINARY) AS NVARCHAR)
 GO
 
-CREATE VIEW babel_726_vu_prepare_v2 AS
-select coalesce(a9, a10) from babel_726_t1
+CREATE VIEW he513e4_babel_726_vu_prepare_v2 AS
+select coalesce(a9, a10) from he513e4_babel_726_t1
 GO
 
-CREATE PROCEDURE babel_726_vu_prepare_p2 AS 
-select coalesce(a9, a10) from babel_726_t1
+CREATE PROCEDURE he513e4_babel_726_vu_prepare_p2 AS 
+select coalesce(a9, a10) from he513e4_babel_726_t1
 GO
 
-CREATE VIEW babel_726_vu_prepare_v3 AS
-select coalesce(a12, a13) from babel_726_t1
+CREATE VIEW he513e4_babel_726_vu_prepare_v3 AS
+select coalesce(a12, a13) from he513e4_babel_726_t1
 GO
 
-CREATE PROCEDURE babel_726_vu_prepare_p3 AS 
-select coalesce(a12, a13) from babel_726_t1
+CREATE PROCEDURE he513e4_babel_726_vu_prepare_p3 AS 
+select coalesce(a12, a13) from he513e4_babel_726_t1
 GO
 
-CREATE VIEW babel_726_vu_prepare_v4 AS
-select coalesce(a16, a17) from babel_726_t1
+CREATE VIEW he513e4_babel_726_vu_prepare_v4 AS
+select coalesce(a16, a17) from he513e4_babel_726_t1
 GO
 
-CREATE PROCEDURE babel_726_vu_prepare_p4 AS 
-select coalesce(a16, a17) from babel_726_t1
+CREATE PROCEDURE he513e4_babel_726_vu_prepare_p4 AS 
+select coalesce(a16, a17) from he513e4_babel_726_t1
 GO
 
-CREATE VIEW babel_726_vu_prepare_v5 AS
-select coalesce(a18, a19) from babel_726_t1
+CREATE VIEW he513e4_babel_726_vu_prepare_v5 AS
+select coalesce(a18, a19) from he513e4_babel_726_t1
 GO
 
-CREATE PROCEDURE babel_726_vu_prepare_p5 AS 
-select coalesce(a18, a19) from babel_726_t1
+CREATE PROCEDURE he513e4_babel_726_vu_prepare_p5 AS 
+select coalesce(a18, a19) from he513e4_babel_726_t1
 GO
 
-CREATE VIEW babel_726_vu_prepare_v6 AS
-select coalesce(a20, a21) from babel_726_t1
+CREATE VIEW he513e4_babel_726_vu_prepare_v6 AS
+select coalesce(a20, a21) from he513e4_babel_726_t1
 GO
 
-CREATE PROCEDURE babel_726_vu_prepare_p6 AS 
-select coalesce(a20, a21) from babel_726_t1
+CREATE PROCEDURE he513e4_babel_726_vu_prepare_p6 AS 
+select coalesce(a20, a21) from he513e4_babel_726_t1
 GO
 
-CREATE VIEW babel_726_vu_prepare_v7 AS
-select coalesce(a22, a23) from babel_726_t1
+CREATE VIEW he513e4_babel_726_vu_prepare_v7 AS
+select coalesce(a22, a23) from he513e4_babel_726_t1
 GO
 
-CREATE PROCEDURE babel_726_vu_prepare_p7 AS 
-select coalesce(a22, a23) from babel_726_t1
+CREATE PROCEDURE he513e4_babel_726_vu_prepare_p7 AS 
+select coalesce(a22, a23) from he513e4_babel_726_t1
 GO
 
-select * from babel_726_vu_prepare_v2
+select * from he513e4_babel_726_vu_prepare_v2
 go
 ~~START~~
 numeric
 1.04999995
 ~~END~~
 
-exec babel_726_vu_prepare_p2
+exec he513e4_babel_726_vu_prepare_p2
 go
 ~~START~~
 numeric
@@ -165,14 +165,14 @@ numeric
 ~~END~~
 
 
-select * from babel_726_vu_prepare_v3
+select * from he513e4_babel_726_vu_prepare_v3
 go
 ~~START~~
 smallmoney
 -10.0500
 ~~END~~
 
-exec babel_726_vu_prepare_p3
+exec he513e4_babel_726_vu_prepare_p3
 go
 ~~START~~
 smallmoney
@@ -180,14 +180,14 @@ smallmoney
 ~~END~~
 
 
-select * from babel_726_vu_prepare_v4
+select * from he513e4_babel_726_vu_prepare_v4
 go
 ~~START~~
 tinyint
 8
 ~~END~~
 
-exec babel_726_vu_prepare_p4
+exec he513e4_babel_726_vu_prepare_p4
 go
 ~~START~~
 tinyint
@@ -195,14 +195,14 @@ tinyint
 ~~END~~
 
 
-select * from babel_726_vu_prepare_v5
+select * from he513e4_babel_726_vu_prepare_v5
 go
 ~~START~~
 ntext
 asdf
 ~~END~~
 
-exec babel_726_vu_prepare_p5
+exec he513e4_babel_726_vu_prepare_p5
 go
 ~~START~~
 ntext
@@ -210,14 +210,14 @@ asdf
 ~~END~~
 
 
-select * from babel_726_vu_prepare_v6
+select * from he513e4_babel_726_vu_prepare_v6
 go
 ~~START~~
 image
 31323334
 ~~END~~
 
-exec babel_726_vu_prepare_p6
+exec he513e4_babel_726_vu_prepare_p6
 go
 ~~START~~
 image
@@ -225,14 +225,14 @@ image
 ~~END~~
 
 
-select * from babel_726_vu_prepare_v7
+select * from he513e4_babel_726_vu_prepare_v7
 go
 ~~START~~
 nvarchar
 asdfgh
 ~~END~~
 
-exec babel_726_vu_prepare_p7
+exec he513e4_babel_726_vu_prepare_p7
 go
 ~~START~~
 nvarchar

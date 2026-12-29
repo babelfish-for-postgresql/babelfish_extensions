@@ -50,7 +50,7 @@ Go
 
 DECLARE @point geometry;
 SET @point = geometry::STGeomFromText('POINT(-122.34900 47.65100)', 4326);
-Insert INTO SPATIALPOINTGEOM_dt(location) VALUES(geometry::point(@point.STX, @point.STY,4326))
+Insert INTO hae869e_SPATIALPOINTGEOM_dt(location) VALUES(geometry::point(@point.STX, @point.STY,4326))
 go
 
 DECLARE @STX geometry;
@@ -84,181 +84,181 @@ SET @point2 = 'Test_String';
 SELECT @point1.STDistance(@point2);
 Go
 
-SELECT location.Lat from SPATIALPOINTGEOM_dt ORDER BY location.STX;
+SELECT location.Lat from hae869e_SPATIALPOINTGEOM_dt ORDER BY location.STX;
 GO
 
-SELECT * FROM GeomView ORDER BY Coordinates;
+SELECT * FROM hae869e_GeomView ORDER BY Coordinates;
 GO
 
-select * from geominTable ORDER BY a.STX;
+select * from hae869e_geominTable ORDER BY a.STX;
 GO
 
-SELECT * FROM ValFromGeom ORDER BY binary;
+SELECT * FROM hae869e_ValFromGeom ORDER BY binary;
 GO
 
-EXEC dbo.p_getcoordinates;
+EXEC dbo.hae869e_p_getcoordinates;
 GO
 
-geominTest 'POINT(1 2)'
+hae869e_geominTest 'POINT(1 2)'
 GO
 
-geominTest 'POINT(1 200)'
+hae869e_geominTest 'POINT(1 200)'
 GO
 
-geominTest 'POINT(1000 20)'
+hae869e_geominTest 'POINT(1000 20)'
 GO
 
-SELECT * FROM TextFromGeom ORDER BY XCoord;
+SELECT * FROM hae869e_TextFromGeom ORDER BY XCoord;
 GO
 
-SELECT * FROM BinaryFromGeom ORDER BY BinaryRepresentation;
+SELECT * FROM hae869e_BinaryFromGeom ORDER BY BinaryRepresentation;
 GO
 
-SELECT * FROM CoordsFromGeom ORDER BY Coordinates;
+SELECT * FROM hae869e_CoordsFromGeom ORDER BY Coordinates;
 GO
 
-SELECT * FROM equal_geom ORDER BY point.STX;
+SELECT * FROM hae869e_equal_geom ORDER BY point.STX;
 GO
 
-SELECT * FROM point_distances_geom ORDER BY distance;
+SELECT * FROM hae869e_point_distances_geom ORDER BY distance;
 GO
 
-SELECT location.STX from SPATIALPOINTGEOM_dt ORDER BY location.STX;
+SELECT location.STX from hae869e_SPATIALPOINTGEOM_dt ORDER BY location.STX;
 GO
 
-SELECT SPATIALPOINTGEOM_dt.location.STY from SPATIALPOINTGEOM_dt ORDER BY location.STX;
+SELECT hae869e_SPATIALPOINTGEOM_dt.location.STY from hae869e_SPATIALPOINTGEOM_dt ORDER BY location.STX;
 GO
 
-SELECT location.STAsText() from SPATIALPOINTGEOM_dt ORDER BY location.STX;
+SELECT location.STAsText() from hae869e_SPATIALPOINTGEOM_dt ORDER BY location.STX;
 GO
 
-SELECT location.STAsBinary() from SPATIALPOINTGEOM_dt ORDER BY location.STX;
+SELECT location.STAsBinary() from hae869e_SPATIALPOINTGEOM_dt ORDER BY location.STX;
 GO
 
-SELECT CAST(location.STDistance(geometry::STGeomFromText('POINT(-122.34900 47.65100)', 4326)) As numeric(20, 6)) from SPATIALPOINTGEOM_dt ORDER BY location.STX;
+SELECT CAST(location.STDistance(geometry::STGeomFromText('POINT(-122.34900 47.65100)', 4326)) As numeric(20, 6)) from hae869e_SPATIALPOINTGEOM_dt ORDER BY location.STX;
 GO
 
-SELECT [SPATIALPOINTGEOM_dt].[location].[STX] from [SPATIALPOINTGEOM_dt] ORDER BY location.STX;
+SELECT [hae869e_SPATIALPOINTGEOM_dt].[location].[STX] from [hae869e_SPATIALPOINTGEOM_dt] ORDER BY location.STX;
 GO
 
-SELECT [location].[STY] from [SPATIALPOINTGEOM_dt] ORDER BY location.STX;
+SELECT [location].[STY] from [hae869e_SPATIALPOINTGEOM_dt] ORDER BY location.STX;
 GO
 
-SELECT location FROM SPATIALPOINTGEOM_dt ORDER BY location.STX; 
+SELECT location FROM hae869e_SPATIALPOINTGEOM_dt ORDER BY location.STX; 
 GO
 
-SELECT PointColumn.STX AS XCoordinate FROM YourTable ORDER BY PointColumn.STX;
+SELECT PointColumn.STX AS XCoordinate FROM hae869e_YourTable ORDER BY PointColumn.STX;
 GO
 
-SELECT * FROM YourTable WHERE PointColumn.STX > 3.0 ORDER BY PointColumn.STX;
-GO
-
-DECLARE @point geometry = geometry::Point(1.0, 2.0, 4326);
-SELECT * FROM YourTable WHERE PointColumn.STX > @point.STX ORDER BY PointColumn.STX;
-GO
-
-SELECT ID, PointColumn.STX AS XCoordinate FROM YourTable ORDER BY PointColumn.STX;
-GO
-
-SELECT ID, dbo.GetXCoordinate(PointColumn) AS XCoordinate FROM YourTable ORDER BY PointColumn.STX;
+SELECT * FROM hae869e_YourTable WHERE PointColumn.STX > 3.0 ORDER BY PointColumn.STX;
 GO
 
 DECLARE @point geometry = geometry::Point(1.0, 2.0, 4326);
-SELECT dbo.GetXCoordinate(@point);
+SELECT * FROM hae869e_YourTable WHERE PointColumn.STX > @point.STX ORDER BY PointColumn.STX;
 GO
 
-SELECT * FROM TableA JOIN TableB ON TableA.PointA.STX = TableB.PointB.STX ORDER BY TableA.PointA.STX;
+SELECT ID, PointColumn.STX AS XCoordinate FROM hae869e_YourTable ORDER BY PointColumn.STX;
 GO
 
-DECLARE @point geometry = geometry::Point(1.0, 2.0, 4326);
-SELECT * FROM TableA JOIN TableB ON TableA.PointA.STX > @point.STX ORDER BY TableA.PointA.STX;
-GO
-
-SELECT * FROM YourTable ORDER BY PointColumn.STX;
+SELECT ID, dbo.hae869e_GetXCoordinate(PointColumn) AS XCoordinate FROM hae869e_YourTable ORDER BY PointColumn.STX;
 GO
 
 DECLARE @point geometry = geometry::Point(1.0, 2.0, 4326);
-SELECT * FROM YourTable ORDER BY @point.STX;
+SELECT dbo.hae869e_GetXCoordinate(@point);
+GO
+
+SELECT * FROM hae869e_TableA JOIN hae869e_TableB ON hae869e_TableA.PointA.STX = hae869e_TableB.PointB.STX ORDER BY hae869e_TableA.PointA.STX;
+GO
+
+DECLARE @point geometry = geometry::Point(1.0, 2.0, 4326);
+SELECT * FROM hae869e_TableA JOIN hae869e_TableB ON hae869e_TableA.PointA.STX > @point.STX ORDER BY hae869e_TableA.PointA.STX;
+GO
+
+SELECT * FROM hae869e_YourTable ORDER BY PointColumn.STX;
+GO
+
+DECLARE @point geometry = geometry::Point(1.0, 2.0, 4326);
+SELECT * FROM hae869e_YourTable ORDER BY @point.STX;
 GO
 
 SELECT ID, PointColumn.STX AS XCoordinate,
 CASE WHEN PointColumn.STX > 3.0 THEN 'High X' 
 ELSE 'Low X' 
-END AS XCoordinateCategory FROM YourTable ORDER BY PointColumn.STX;
+END AS XCoordinateCategory FROM hae869e_YourTable ORDER BY PointColumn.STX;
 GO
 
 DECLARE @point geometry = geometry::Point(1.0, 2.0, 4326);
 SELECT ID, PointColumn.STX AS XCoordinate,
 CASE WHEN @point.STX > 3.0 THEN 'High X' 
 ELSE 'Low X' 
-END AS XCoordinateCategory FROM YourTable ORDER BY PointColumn.STX;
+END AS XCoordinateCategory FROM hae869e_YourTable ORDER BY PointColumn.STX;
 GO
 
-WITH PointData AS ( SELECT ID, PointColumn.STX AS XCoordinate FROM YourTable ORDER BY PointColumn.STX ) 
+WITH PointData AS ( SELECT ID, PointColumn.STX AS XCoordinate FROM hae869e_YourTable ORDER BY PointColumn.STX ) 
 SELECT * FROM PointData WHERE XCoordinate > 3.0 ORDER BY XCoordinate;
 GO
 
 DECLARE @point geometry = geometry::Point(1.0, 2.0, 4326);
-WITH PointData AS ( SELECT ID, @point.STX AS XCoordinate FROM YourTable ORDER BY PointColumn.STX )
+WITH PointData AS ( SELECT ID, @point.STX AS XCoordinate FROM hae869e_YourTable ORDER BY PointColumn.STX )
 SELECT * FROM PointData WHERE XCoordinate > 3.0 ORDER BY XCoordinate;
 GO
 
 SELECT PointColumn.STX AS XCoordinate, COUNT(*) AS PointCount 
-FROM GeomTab GROUP BY PointColumn.STX ORDER BY PointColumn.STX;
+FROM hae869e_GeomTab GROUP BY PointColumn.STX ORDER BY PointColumn.STX;
 GO
 
 DECLARE @point geometry = geometry::Point(1.0, 2.0, 4326);
 SELECT @point.STX AS XCoordinate, COUNT(*) AS PointCount 
-FROM YourTable GROUP BY PointColumn.STX ORDER BY PointColumn.STX;
+FROM hae869e_YourTable GROUP BY PointColumn.STX ORDER BY PointColumn.STX;
 GO
 
 SELECT ID, PointColumn.STX AS XCoordinate, 
 PointColumn.STX - LAG(PointColumn.STX) OVER (ORDER BY ID) AS XCoordinateDifference 
-FROM YourTable ORDER BY PointColumn.STX;
+FROM hae869e_YourTable ORDER BY PointColumn.STX;
 GO
 
 DECLARE @point geometry = geometry::Point(1.0, 2.0, 4326);
 SELECT ID, @point.STX AS XCoordinate, 
 @point.STX - LAG(@point.STX) OVER (ORDER BY ID) AS XCoordinateDifference 
-FROM YourTable ORDER BY PointColumn.STX;
+FROM hae869e_YourTable ORDER BY PointColumn.STX;
 GO
 
 DECLARE @XCoordinate FLOAT = 3.0;
 DECLARE @DynamicQuery NVARCHAR(MAX);
-SET @DynamicQuery = N' SELECT * FROM YourTable WHERE PointColumn.STX > ' + CAST(@XCoordinate AS NVARCHAR(MAX)) + ' ORDER BY PointColumn.STX';
+SET @DynamicQuery = N' SELECT * FROM hae869e_YourTable WHERE PointColumn.STX > ' + CAST(@XCoordinate AS NVARCHAR(MAX)) + ' ORDER BY PointColumn.STX';
 EXEC sp_executesql @DynamicQuery;
 GO
 
 DECLARE @point geometry = geometry::Point(1.0, 2.0, 4326);
 DECLARE @DynamicQuery NVARCHAR(MAX);
-SET @DynamicQuery = N' SELECT * FROM YourTable WHERE PointColumn.STX > ' + CAST(@point.STX AS NVARCHAR(MAX)) + ' ORDER BY PointColumn.STX';
+SET @DynamicQuery = N' SELECT * FROM hae869e_YourTable WHERE PointColumn.STX > ' + CAST(@point.STX AS NVARCHAR(MAX)) + ' ORDER BY PointColumn.STX';
 EXEC sp_executesql @DynamicQuery;
 GO
 
-EXEC GetDistanceByXCoordinate @xCoordinate = 6.0;
+EXEC hae869e_GetDistanceByXCoordinate @xCoordinate = 6.0;
 GO
 
-EXEC GetPointsByXCoordinate @XCoordinate = 4.0;
+EXEC hae869e_GetPointsByXCoordinate @XCoordinate = 4.0;
 GO
 
-EXEC GetPointsByXCoordinate1 @XCoordinate = 4.0;
+EXEC hae869e_GetPointsByXCoordinate1 @XCoordinate = 4.0;
 GO
 
 DECLARE @XCoordinate FLOAT = 3.0; 
 DECLARE @DynamicQuery NVARCHAR(MAX); 
-SET @DynamicQuery = N' SELECT * FROM YourTable WHERE PointColumn.STX > ' + CAST(@XCoordinate AS NVARCHAR(MAX)) + ' ORDER BY PointColumn.STX'; 
+SET @DynamicQuery = N' SELECT * FROM hae869e_YourTable WHERE PointColumn.STX > ' + CAST(@XCoordinate AS NVARCHAR(MAX)) + ' ORDER BY PointColumn.STX'; 
 EXEC sp_executesql @DynamicQuery;
 GO
 
 SELECT ID, PointColumn.STX AS XCoordinate, CASE WHEN PointColumn.STX < 0 
 THEN 'Negative X' WHEN PointColumn.STX = 0 THEN 'Zero X' 
-ELSE 'Positive X' END AS XCoordinateCategory FROM YourTable ORDER BY PointColumn.STX;
+ELSE 'Positive X' END AS XCoordinateCategory FROM hae869e_YourTable ORDER BY PointColumn.STX;
 GO
 
 DECLARE @point geometry = geometry::Point(1.0, 2.0, 4326);
 SELECT ID, @point.STX AS XCoordinate, CASE WHEN @point.STX < 0 
 THEN 'Negative X' WHEN @point.STX = 0 THEN 'Zero X' 
-ELSE 'Positive X' END AS XCoordinateCategory FROM YourTable ORDER BY PointColumn.STX;
+ELSE 'Positive X' END AS XCoordinateCategory FROM hae869e_YourTable ORDER BY PointColumn.STX;
 GO
 
 SELECT * FROM ( SELECT ID,
@@ -266,135 +266,135 @@ CASE WHEN PointColumn.STX BETWEEN 0 AND 5 THEN '0-5'
 WHEN PointColumn.STX BETWEEN 5.1 AND 10 THEN '5.1-10'
 ELSE '10.1+'
 END AS XCoordRange
-FROM YourTable ORDER BY PointColumn.STX
+FROM hae869e_YourTable ORDER BY PointColumn.STX
 ) AS Source
 PIVOT ( COUNT(ID) FOR XCoordRange IN ([0-5], [5.1-10], [10.1+])) AS PivotTable;
 GO
 
 SELECT ID, PointColumn.STX AS XCoordinate,
 JSON_QUERY('{"XCoordinate":' + CAST(PointColumn.STX AS NVARCHAR(MAX)) + '}') AS XCoordinateJson 
-FROM YourTable ORDER BY PointColumn.STX;
+FROM hae869e_YourTable ORDER BY PointColumn.STX;
 GO
 
 DECLARE @point geometry = geometry::Point(3.0, 2.0, 4326);
 SELECT ID, @point.STX AS XCoordinate,
 JSON_QUERY('{"XCoordinate":' + CAST(@point.STX AS NVARCHAR(MAX)) + '}') AS XCoordinateJson 
-FROM YourTable ORDER BY PointColumn.STX;
+FROM hae869e_YourTable ORDER BY PointColumn.STX;
 GO
 
-SELECT [PointColumn].[STX] AS XCoordinate FROM [YourTable] ORDER BY PointColumn.STX;
+SELECT [PointColumn].[STX] AS XCoordinate FROM [hae869e_YourTable] ORDER BY PointColumn.STX;
 GO
 
 DECLARE @point geometry = geometry::Point(3.0, 2.0, 4326);
 SELECT @point.[STX] AS XCoordinate
 GO
 
-SELECT PointColumn.STX AS XCoordinate FROM YourTable ORDER BY PointColumn.STX;
+SELECT PointColumn.STX AS XCoordinate FROM hae869e_YourTable ORDER BY PointColumn.STX;
 GO
 
-SELECT YourTable.PointColumn.STX AS XCoordinate FROM YourTable ORDER BY PointColumn.STX;
+SELECT hae869e_YourTable.PointColumn.STX AS XCoordinate FROM hae869e_YourTable ORDER BY PointColumn.STX;
 GO
 
-SELECT dbo.YourTable.PointColumn.STX AS XCoordinate FROM YourTable ORDER BY PointColumn.STX;
+SELECT dbo.hae869e_YourTable.PointColumn.STX AS XCoordinate FROM hae869e_YourTable ORDER BY PointColumn.STX;
 GO
 
-SELECT YourTable1.STX.STX AS XCoordinate FROM YourTable1 ORDER BY STX.STX;
+SELECT hae869e_YourTable1.STX.STX AS XCoordinate FROM hae869e_YourTable1 ORDER BY STX.STX;
 GO
 
 DECLARE @result geometry;
-SET @result = dbo.GetGeometry();
+SET @result = dbo.hae869e_GetGeometry();
 DECLARE @xCoordinate float;
 SET @xCoordinate = @result.STX;
 SELECT @result AS ResultGeometry, @xCoordinate AS XCoordinate ORDER BY XCoordinate;
 GO
 
 DECLARE @referencePoint geometry = geometry::Point(0.0, 0.0, 4326); 
-UPDATE YourTable SET PointColumn = @referencePoint
+UPDATE hae869e_YourTable SET PointColumn = @referencePoint
 WHERE PointColumn.STX >= @referencePoint.STX;
 GO
 
-SELECT ID, CAST(PointColumn1.STDistance(PointColumn2) AS numeric(20, 6)) AS Distance FROM YourTable2 ORDER BY PointColumn1.STX;
+SELECT ID, CAST(PointColumn1.STDistance(PointColumn2) AS numeric(20, 6)) AS Distance FROM hae869e_YourTable2 ORDER BY PointColumn1.STX;
 GO
 
 DECLARE @point1 geometry = geometry::Point(1.0, 2.0, 4326);
-SELECT ID, CAST(PointColumn1.STDistance(@point1) AS numeric(20, 6)) AS Distance FROM YourTable2 ORDER BY PointColumn1.STX;
+SELECT ID, CAST(PointColumn1.STDistance(@point1) AS numeric(20, 6)) AS Distance FROM hae869e_YourTable2 ORDER BY PointColumn1.STX;
 GO
 
 DECLARE @point1 geometry = geometry::Point(1.0, 2.0, 4326);
-SELECT ID, CAST(@point1.STDistance(PointColumn2) AS numeric(20, 6)) AS Distance FROM YourTable2 ORDER BY PointColumn1.STX;
+SELECT ID, CAST(@point1.STDistance(PointColumn2) AS numeric(20, 6)) AS Distance FROM hae869e_YourTable2 ORDER BY PointColumn1.STX;
 GO
 
 DECLARE @referencePoint geometry = geometry::Point(0.0, 0.0, 4326);
 DECLARE @maxDistance float = 5.0;
-SELECT * FROM YourTable WHERE PointColumn.STDistance(@referencePoint) <= @maxDistance ORDER BY PointColumn.STX;
+SELECT * FROM hae869e_YourTable WHERE PointColumn.STDistance(@referencePoint) <= @maxDistance ORDER BY PointColumn.STX;
 GO
 
 DECLARE @referencePoint geometry = geometry::Point(0.0, 0.0, 4326);
-SELECT * FROM YourTable WHERE @referencePoint.STDistance(PointColumn) <= @referencePoint.STX ORDER BY PointColumn.STX;
+SELECT * FROM hae869e_YourTable WHERE @referencePoint.STDistance(PointColumn) <= @referencePoint.STX ORDER BY PointColumn.STX;
 GO
 
 DECLARE @referencePoint geometry = geometry::Point(0.0, 0.0, 4326);
-SELECT * FROM YourTable WHERE PointColumn.STDistance(@referencePoint) <= @referencePoint.STX ORDER BY PointColumn.STX;
+SELECT * FROM hae869e_YourTable WHERE PointColumn.STDistance(@referencePoint) <= @referencePoint.STX ORDER BY PointColumn.STX;
 GO
 
-SELECT ID, dbo.CalculateDistance(PointColumn1, PointColumn2) AS Distance FROM YourTable2 ORDER BY PointColumn1.STX;
-GO
-
-DECLARE @referencePoint geometry = geometry::Point(0.0, 0.0, 4326);
-SELECT ID, dbo.CalculateDistance(@referencePoint, PointColumn2) AS Distance FROM YourTable2 ORDER BY PointColumn1.STX;
+SELECT ID, dbo.hae869e_CalculateDistance(PointColumn1, PointColumn2) AS Distance FROM hae869e_YourTable2 ORDER BY PointColumn1.STX;
 GO
 
 DECLARE @referencePoint geometry = geometry::Point(0.0, 0.0, 4326);
-SELECT ID, dbo.CalculateDistance(PointColumn1, @referencePoint) AS Distance FROM YourTable2 ORDER BY PointColumn1.STX;
-GO
-
-SELECT * FROM TableA JOIN TableB ON PointA.STDistance(TableB.PointB) <= 5.0 ORDER BY TableB.PointB.STX;
+SELECT ID, dbo.hae869e_CalculateDistance(@referencePoint, PointColumn2) AS Distance FROM hae869e_YourTable2 ORDER BY PointColumn1.STX;
 GO
 
 DECLARE @referencePoint geometry = geometry::Point(0.0, 0.0, 4326);
-SELECT * FROM TableA JOIN TableB ON @referencePoint.STDistance(TableB.PointB) <= 5.0 ORDER BY TableB.PointB.STX;
+SELECT ID, dbo.hae869e_CalculateDistance(PointColumn1, @referencePoint) AS Distance FROM hae869e_YourTable2 ORDER BY PointColumn1.STX;
+GO
+
+SELECT * FROM hae869e_TableA JOIN hae869e_TableB ON PointA.STDistance(hae869e_TableB.PointB) <= 5.0 ORDER BY hae869e_TableB.PointB.STX;
 GO
 
 DECLARE @referencePoint geometry = geometry::Point(0.0, 0.0, 4326);
-SELECT * FROM TableA JOIN TableB ON PointA.STDistance(@referencePoint) <= 5.0 ORDER BY TableB.PointB.STX;
+SELECT * FROM hae869e_TableA JOIN hae869e_TableB ON @referencePoint.STDistance(hae869e_TableB.PointB) <= 5.0 ORDER BY hae869e_TableB.PointB.STX;
 GO
 
 DECLARE @referencePoint geometry = geometry::Point(0.0, 0.0, 4326);
-SELECT * FROM TableA JOIN TableB ON TableB.PointB.STDistance(@referencePoint) <= 5.0 ORDER BY TableB.PointB.STX;
-GO
-
-SELECT * FROM YourTable2 ORDER BY PointColumn1.STDistance(PointColumn2);
+SELECT * FROM hae869e_TableA JOIN hae869e_TableB ON PointA.STDistance(@referencePoint) <= 5.0 ORDER BY hae869e_TableB.PointB.STX;
 GO
 
 DECLARE @referencePoint geometry = geometry::Point(0.0, 0.0, 4326);
-SELECT * FROM YourTable ORDER BY PointColumn.STDistance(@referencePoint);
+SELECT * FROM hae869e_TableA JOIN hae869e_TableB ON hae869e_TableB.PointB.STDistance(@referencePoint) <= 5.0 ORDER BY hae869e_TableB.PointB.STX;
+GO
+
+SELECT * FROM hae869e_YourTable2 ORDER BY PointColumn1.STDistance(PointColumn2);
 GO
 
 DECLARE @referencePoint geometry = geometry::Point(0.0, 0.0, 4326);
-SELECT * FROM YourTable ORDER BY @referencePoint.STDistance(PointColumn);
+SELECT * FROM hae869e_YourTable ORDER BY PointColumn.STDistance(@referencePoint);
+GO
+
+DECLARE @referencePoint geometry = geometry::Point(0.0, 0.0, 4326);
+SELECT * FROM hae869e_YourTable ORDER BY @referencePoint.STDistance(PointColumn);
 GO
 
 DECLARE @thresholdDistance float = 3.0;
 SELECT ID, CAST(PointColumn1.STDistance(PointColumn2) AS numeric(20, 6)) AS DistanceBetweenPoints,
 CASE WHEN CAST(PointColumn1.STDistance(PointColumn2) AS numeric(20, 6)) <= @thresholdDistance THEN 'Close' ELSE 'Far'
 END AS Proximity
-FROM YourTable2 ORDER BY PointColumn1.STX;
+FROM hae869e_YourTable2 ORDER BY PointColumn1.STX;
 GO
 
 DECLARE @referencePoint geometry = geometry::Point(0.0, 0.0, 4326);
 SELECT ID, PointColumn1.STDistance(@referencePoint) AS DistanceBetweenPoints,
 CASE WHEN @referencePoint.STDistance(PointColumn2) <= @referencePoint.STX THEN 'Close' ELSE 'Far'
 END AS Proximity
-FROM YourTable2 ORDER BY PointColumn1.STX;
+FROM hae869e_YourTable2 ORDER BY PointColumn1.STX;
 GO
 
 DECLARE @referencePoint geometry = geometry::Point(0.0, 0.0, 4326);
-WITH DistanceCTE AS ( SELECT ID, PointColumn.STDistance(@referencePoint) AS Distance FROM YourTable ORDER BY PointColumn.STX)
+WITH DistanceCTE AS ( SELECT ID, PointColumn.STDistance(@referencePoint) AS Distance FROM hae869e_YourTable ORDER BY PointColumn.STX)
 SELECT * FROM DistanceCTE WHERE Distance <= 3.0 ORDER BY Distance;
 GO
 
 DECLARE @referencePoint geometry = geometry::Point(0.0, 0.0, 4326);
-WITH DistanceCTE AS ( SELECT ID, @referencePoint.STDistance(PointColumn) AS Distance FROM YourTable ORDER BY PointColumn.STX)
+WITH DistanceCTE AS ( SELECT ID, @referencePoint.STDistance(PointColumn) AS Distance FROM hae869e_YourTable ORDER BY PointColumn.STX)
 SELECT * FROM DistanceCTE WHERE Distance <= 3.0 ORDER BY Distance;
 GO
 
@@ -402,7 +402,7 @@ DECLARE @referencePoint geometry = geometry::Point(0.0, 0.0, 4326);
 DECLARE @distanceInterval float = 5.0;
 SELECT ROUND(PointColumn.STDistance(@referencePoint) / @distanceInterval, 0) * @distanceInterval AS DistanceGroup,
 COUNT(*) AS PointCount
-FROM YourTable
+FROM hae869e_YourTable
 GROUP BY ROUND(PointColumn.STDistance(@referencePoint) / @distanceInterval, 0) * @distanceInterval
 ORDER BY DistanceGroup;
 GO
@@ -410,7 +410,7 @@ GO
 DECLARE @referencePoint geometry = geometry::Point(1.0, 0.0, 4326);
 SELECT ROUND(PointColumn.STDistance(@referencePoint) / @referencePoint.STX, 0) * @referencePoint.STX AS DistanceGroup,
 COUNT(*) AS PointCount
-FROM YourTable
+FROM hae869e_YourTable
 GROUP BY ROUND(PointColumn.STDistance(@referencePoint) / @referencePoint.STX, 0) * @referencePoint.STX
 ORDER BY DistanceGroup;
 GO
@@ -418,25 +418,25 @@ GO
 DECLARE @referencePoint geometry = geometry::Point(0.0, 0.0, 4326);
 SELECT ID, CAST(PointColumn1.STDistance(PointColumn2) AS numeric(20, 6)) AS Distance,
 CAST(PointColumn1.STDistance(@referencePoint) AS numeric(20, 6)) - LAG(CAST(PointColumn1.STDistance(PointColumn2) AS numeric(20, 6))) OVER (ORDER BY ID) AS DistanceDifference 
-FROM YourTable2 ORDER BY PointColumn1.STX;
+FROM hae869e_YourTable2 ORDER BY PointColumn1.STX;
 GO
 
 DECLARE @referencePoint geometry = geometry::Point(0.0, 0.0, 4326);
 SELECT ID, PointColumn.STDistance(@referencePoint) AS Distance,
 @referencePoint.STDistance(PointColumn) - LAG(@referencePoint.STX) OVER (ORDER BY ID) AS DistanceDifference
-FROM YourTable ORDER BY PointColumn.STX;
+FROM hae869e_YourTable ORDER BY PointColumn.STX;
 GO
 
 DECLARE @referencePoint geometry = geometry::Point(0.0, 0.0, 4326);
 DECLARE @maxDistance float = 3.0;
-EXEC GetPointsWithinDistance @referencePoint, @maxDistance;
+EXEC hae869e_GetPointsWithinDistance @referencePoint, @maxDistance;
 GO
 
 DECLARE @referencePoint geometry = geometry::Point(0.0, 0.0, 4326);
 DECLARE @maxDistance float = 3.0;
 DECLARE @DynamicQuery NVARCHAR(MAX);
 SET @DynamicQuery = N'
-SELECT * FROM YourTable
+SELECT * FROM hae869e_YourTable
 WHERE PointColumn.STDistance(geometry::STGeomFromText(' + QUOTENAME(@referencePoint.STAsText(), '''') + ', 4326)) <= ' + CAST(@maxDistance AS NVARCHAR(MAX)) + ' ORDER BY PointColumn.STX';
 EXEC sp_executesql @DynamicQuery;
 GO
@@ -444,7 +444,7 @@ GO
 DECLARE @referencePoint geometry = geometry::Point(0.0, 0.0, 4326);
 DECLARE @DynamicQuery NVARCHAR(MAX);
 SET @DynamicQuery = N'
-SELECT * FROM YourTable
+SELECT * FROM hae869e_YourTable
 WHERE PointColumn.STDistance(geometry::STGeomFromText(' + QUOTENAME(@referencePoint.STAsText(), '''') + ', 4326)) <= ' + CAST(@referencePoint.STX AS NVARCHAR(MAX)) + ' ORDER BY PointColumn.STX';
 EXEC sp_executesql @DynamicQuery;
 GO
@@ -455,7 +455,7 @@ SELECT ID, PointColumn.STDistance(@referencePoint) AS DistanceToReferencePoint,
 CASE WHEN PointColumn.STDistance(@referencePoint) <= @thresholdDistance THEN 'Close'
 ELSE 'Far'
 END AS Proximity
-FROM YourTable ORDER BY PointColumn.STX;
+FROM hae869e_YourTable ORDER BY PointColumn.STX;
 GO
 
 DECLARE @referencePoint geometry = geometry::Point(0.0, 0.0, 4326);
@@ -463,7 +463,7 @@ SELECT ID, @referencePoint.STDistance(PointColumn) AS DistanceToReferencePoint,
 CASE WHEN @referencePoint.STDistance(PointColumn) <= @referencePoint.STY THEN 'Close'
 ELSE 'Far'
 END AS Proximity
-FROM YourTable ORDER BY PointColumn.STX;
+FROM hae869e_YourTable ORDER BY PointColumn.STX;
 GO
 
 DECLARE @distanceRanges TABLE (MinDistance float, MaxDistance float);
@@ -474,7 +474,7 @@ WHEN PointColumn1.STDistance(PointColumn2) BETWEEN 5.1 AND 10 THEN '5.1-10'
 WHEN PointColumn1.STDistance(PointColumn2) BETWEEN 10.1 AND 15 THEN '10.1-15'
 ELSE '15.1+'
 END AS DistanceRange
-FROM YourTable2 ORDER BY PointColumn1.STX
+FROM hae869e_YourTable2 ORDER BY PointColumn1.STX
 ) AS Source
 PIVOT ( COUNT(ID) FOR DistanceRange IN ([0-5], [5.1-10], [10.1-15], [15.1+])) AS PivotTable;
 GO
@@ -482,16 +482,16 @@ GO
 DECLARE @referencePoint geometry = geometry::Point(0.0, 0.0, 4326);
 SELECT ID, PointColumn.STDistance(@referencePoint) AS Distance,
 JSON_QUERY('{"Distance":' + CAST(PointColumn.STDistance(@referencePoint) AS NVARCHAR(MAX)) + '}') AS DistanceJson
-FROM YourTable ORDER BY PointColumn.STX;
+FROM hae869e_YourTable ORDER BY PointColumn.STX;
 GO
 
 DECLARE @referencePoint geometry = geometry::Point(0.0, 0.0, 4326);
 SELECT ID, @referencePoint.STDistance(PointColumn) AS Distance,
 JSON_QUERY('{"Distance":' + CAST(@referencePoint.STDistance(PointColumn) AS NVARCHAR(MAX)) + '}') AS DistanceJson
-FROM YourTable ORDER BY PointColumn.STX;
+FROM hae869e_YourTable ORDER BY PointColumn.STX;
 GO
 
-SELECT CAST([PointColumn1].STDistance([PointColumn2]) AS numeric(20, 6)) AS distance FROM [YourTable2] ORDER BY PointColumn1.STX;
+SELECT CAST([PointColumn1].STDistance([PointColumn2]) AS numeric(20, 6)) AS distance FROM [hae869e_YourTable2] ORDER BY PointColumn1.STX;
 GO
 
 DECLARE @referencePoint geometry = geometry::Point(0.0, 0.0, 4326);
@@ -503,43 +503,43 @@ SELECT ID, PointColumn.STDistance(@referencePoint) AS DistanceToReferencePoint,
 CASE WHEN PointColumn.STDistance(@referencePoint) <= @thresholdDistance THEN ''Close''
 ELSE ''Far''
 END AS Proximity
-FROM YourTable
+FROM hae869e_YourTable
 WHERE PointColumn.STDistance(@referencePoint) <= @thresholdDistance ORDER BY PointColumn.STX;';
 SET @params = N'@referencePoint geometry, @thresholdDistance float';
 EXEC sp_executesql @sql, @params, @referencePoint, @thresholdDistance;
 GO
 
 DECLARE @referencePoint geometry = geometry::Point(0.0, 0.0, 4326);
-SELECT PointColumn.STDistance(@referencePoint) AS Distance FROM YourTable ORDER BY PointColumn.STX;
-SELECT YourTable.PointColumn.STDistance(@referencePoint) AS Distance FROM YourTable ORDER BY PointColumn.STX;
+SELECT PointColumn.STDistance(@referencePoint) AS Distance FROM hae869e_YourTable ORDER BY PointColumn.STX;
+SELECT hae869e_YourTable.PointColumn.STDistance(@referencePoint) AS Distance FROM hae869e_YourTable ORDER BY PointColumn.STX;
 GO
 
 DECLARE @referencePoint geometry = geometry::Point(0.0, 0.0, 4326);
-SELECT dbo.YourTable.PointColumn.STDistance(@referencePoint) AS Distance FROM YourTable ORDER BY PointColumn.STX;
+SELECT dbo.hae869e_YourTable.PointColumn.STDistance(@referencePoint) AS Distance FROM hae869e_YourTable ORDER BY PointColumn.STX;
 GO
 
 DECLARE @referencePoint geometry = geometry::Point(0.0, 0.0, 4326); 
-UPDATE YourTable SET PointColumn = @referencePoint
+UPDATE hae869e_YourTable SET PointColumn = @referencePoint
 WHERE PointColumn.STDistance(@referencePoint) <= 2.0;
 GO
 
 DECLARE @referencePoint geometry = geometry::Point(0.0, 0.0, 4326); 
-UPDATE YourTable SET PointColumn = @referencePoint
+UPDATE hae869e_YourTable SET PointColumn = @referencePoint
 WHERE @referencePoint.STDistance(PointColumn) <= 2.0;
 GO
 
 -- Create Type Test Case currently Babelfish supports it but TSQL doesn't for spatial Types, Although it doesn't break anything
 -- TODO: Make it similar to T-SQL
-SELECT * FROM TypeTable ORDER BY ID;
+SELECT * FROM hae869e_TypeTable ORDER BY ID;
 GO
 
-SELECT * FROM GeomToVarbinary ORDER BY p;
+SELECT * FROM hae869e_GeomToVarbinary ORDER BY p;
 GO
-SELECT * FROM GeomTochar ORDER BY p;
+SELECT * FROM hae869e_GeomTochar ORDER BY p;
 GO
-SELECT * FROM GeomToVarchar ORDER BY p;
+SELECT * FROM hae869e_GeomToVarchar ORDER BY p;
 GO
-SELECT * FROM TypeToGeom ORDER BY p.STX;
+SELECT * FROM hae869e_TypeToGeom ORDER BY p.STX;
 GO
 
 -- Testing Explicit CASTs to and from Geometry data type
@@ -701,7 +701,7 @@ Go
 
 DECLARE @point geography;
 SET @point = geography::STGeomFromText('POINT(-22.34900 47.65100)', 4326);
-Insert INTO SPATIALPOINTGEOG_dt(location) VALUES(geography::point(@point.Long, @point.Lat, 4326))
+Insert INTO hae869e_SPATIALPOINTGEOG_dt(location) VALUES(geography::point(@point.Long, @point.Lat, 4326))
 go
 
 DECLARE @Lat geography;
@@ -715,24 +715,24 @@ select geography::Point(@Lat.Long, @Lat.Lat, 4326).STAsText(), geography::Point(
 go
 
 SELECT
-    SpatialData.ID,
-    SPATIALPOINTGEOG_dt.location.Lat,
-    CAST(SpatialLocation.STDistance(SPATIALPOINTGEOG_dt.location) AS numeric(20, 6))
+    hae869e_SpatialData.ID,
+    hae869e_SPATIALPOINTGEOG_dt.location.Lat,
+    CAST(SpatialLocation.STDistance(hae869e_SPATIALPOINTGEOG_dt.location) AS numeric(20, 6))
 FROM
-    SpatialData
+    hae869e_SpatialData
 JOIN
-    SPATIALPOINTGEOG_dt ON SPATIALPOINTGEOG_dt.location.Long - SpatialData.SpatialLocation.Lat <= 10
+    hae869e_SPATIALPOINTGEOG_dt ON hae869e_SPATIALPOINTGEOG_dt.location.Long - hae869e_SpatialData.SpatialLocation.Lat <= 10
 ORDER BY location.Lat;
 GO
 
 WITH RegionLocations AS (
     SELECT
-        SpatialData.ID,
-        SPATIALPOINTGEOG_dt.location.Lat
+        hae869e_SpatialData.ID,
+        hae869e_SPATIALPOINTGEOG_dt.location.Lat
     FROM
-        SpatialData
+        hae869e_SpatialData
     JOIN
-        SPATIALPOINTGEOG_dt ON SPATIALPOINTGEOG_dt.location.Long - SpatialData.SpatialLocation.Lat <= 10
+        hae869e_SPATIALPOINTGEOG_dt ON hae869e_SPATIALPOINTGEOG_dt.location.Long - hae869e_SpatialData.SpatialLocation.Lat <= 10
     ORDER BY location.Lat
 )
 SELECT
@@ -747,14 +747,14 @@ GO
 
 -- Test with CTE
 with mycte (a)
-as (select SPATIALPOINTGEOG_dt.location from SPATIALPOINTGEOG_dt Order BY location.Lat)
+as (select hae869e_SPATIALPOINTGEOG_dt.location from hae869e_SPATIALPOINTGEOG_dt Order BY location.Lat)
 select a.STAsText()
-				from mycte x inner join SPATIALPOINTGEOG_dt y on x.a.Lat >= y.location.Long ORDER BY x.a.Lat;
+				from mycte x inner join hae869e_SPATIALPOINTGEOG_dt y on x.a.Lat >= y.location.Long ORDER BY x.a.Lat;
 go
 
 -- Test with tvf
 select f.STAsText()
-                from testspatial_tvf(1) f inner join SPATIALPOINTGEOG_dt t on f.location.Lat >= t.location.Long ORDER BY f.location.Lat;
+                from hae869e_testspatial_tvf(1) f inner join hae869e_SPATIALPOINTGEOG_dt t on f.location.Lat >= t.location.Long ORDER BY f.location.Lat;
 go
 
 -- Null test for Geospatial functions
@@ -778,85 +778,85 @@ SET @point2 = 'Test_String';
 SELECT @point2.STDistance(@point1);
 Go
 
-SELECT location.STY from SPATIALPOINTGEOG_dt ORDER BY location.Lat;
+SELECT location.STY from hae869e_SPATIALPOINTGEOG_dt ORDER BY location.Lat;
 GO
 
-SELECT * FROM GeogView ORDER BY Coordinates;
+SELECT * FROM hae869e_GeogView ORDER BY Coordinates;
 GO
 
-select * from geoginTable ORDER BY a.Lat;
+select * from hae869e_geoginTable ORDER BY a.Lat;
 GO
 
-SELECT * FROM SubqueryView ORDER BY Latitude;
+SELECT * FROM hae869e_SubqueryView ORDER BY Latitude;
 GO
 
-SELECT * FROM BrackExprView ORDER BY Latitude;
+SELECT * FROM hae869e_BrackExprView ORDER BY Latitude;
 GO
 
-SELECT * FROM FuncExprView ORDER BY Latitude;
+SELECT * FROM hae869e_FuncExprView ORDER BY Latitude;
 GO
 
-EXEC dbo.proc_getdata;
+EXEC dbo.hae869e_proc_getdata;
 GO
 
-geoginTest 'POINT(1 2)'
+hae869e_geoginTest 'POINT(1 2)'
 GO
 
-geoginTest 'POINT(1 200)'
+hae869e_geoginTest 'POINT(1 200)'
 GO
 
-geoginTest 'POINT(1000 20)'
+hae869e_geoginTest 'POINT(1000 20)'
 GO
 
-SELECT * FROM TextFromGeog ORDER BY Latitude;
+SELECT * FROM hae869e_TextFromGeog ORDER BY Latitude;
 GO
 
-SELECT * FROM BinaryFromGeog ORDER BY BinaryRepresentation;
+SELECT * FROM hae869e_BinaryFromGeog ORDER BY BinaryRepresentation;
 GO
 
-SELECT * FROM CoordsFromGeog ORDER BY Coordinates;
+SELECT * FROM hae869e_CoordsFromGeog ORDER BY Coordinates;
 GO
 
-SELECT * FROM TransformFromGeog ORDER BY Modified_points.Lat;
+SELECT * FROM hae869e_TransformFromGeog ORDER BY Modified_points.Lat;
 GO
 
-SELECT * FROM equal_geog ORDER BY point.Lat;
+SELECT * FROM hae869e_equal_geog ORDER BY point.Lat;
 GO
 
-SELECT * FROM point_distances_geog ORDER BY distance;
+SELECT * FROM hae869e_point_distances_geog ORDER BY distance;
 GO
 
-SELECT location.Lat from SPATIALPOINTGEOG_dt ORDER BY location.Lat;
+SELECT location.Lat from hae869e_SPATIALPOINTGEOG_dt ORDER BY location.Lat;
 GO
 
-SELECT SPATIALPOINTGEOG_dt.location.Long from SPATIALPOINTGEOG_dt ORDER BY location.Lat;
+SELECT hae869e_SPATIALPOINTGEOG_dt.location.Long from hae869e_SPATIALPOINTGEOG_dt ORDER BY location.Lat;
 GO
 
-SELECT location.STAsText() from SPATIALPOINTGEOG_dt ORDER BY location.Lat;
+SELECT location.STAsText() from hae869e_SPATIALPOINTGEOG_dt ORDER BY location.Lat;
 GO
 
-SELECT location.STAsBinary() from SPATIALPOINTGEOG_dt ORDER BY location.Lat;
+SELECT location.STAsBinary() from hae869e_SPATIALPOINTGEOG_dt ORDER BY location.Lat;
 GO
 
-SELECT location.STDistance(location) from SPATIALPOINTGEOG_dt ORDER BY location.Lat;
+SELECT location.STDistance(location) from hae869e_SPATIALPOINTGEOG_dt ORDER BY location.Lat;
 GO
 
-SELECT [SPATIALPOINTGEOG_dt].[location].[Long] from [SPATIALPOINTGEOG_dt] ORDER BY location.Lat;
+SELECT [hae869e_SPATIALPOINTGEOG_dt].[location].[Long] from [hae869e_SPATIALPOINTGEOG_dt] ORDER BY location.Lat;
 GO
 
-SELECT [location].[Lat] from [SPATIALPOINTGEOG_dt] ORDER BY location.Lat;
+SELECT [location].[Lat] from [hae869e_SPATIALPOINTGEOG_dt] ORDER BY location.Lat;
 GO
 
-SELECT location FROM SPATIALPOINTGEOG_dt ORDER BY location.Lat;
+SELECT location FROM hae869e_SPATIALPOINTGEOG_dt ORDER BY location.Lat;
 GO
 
-SELECT * FROM GeogToVarbinary ORDER BY p;
+SELECT * FROM hae869e_GeogToVarbinary ORDER BY p;
 GO
-SELECT * FROM GeogTochar ORDER BY p;
+SELECT * FROM hae869e_GeogTochar ORDER BY p;
 GO
-SELECT * FROM GeogToVarchar ORDER BY p;
+SELECT * FROM hae869e_GeogToVarchar ORDER BY p;
 GO
-SELECT * FROM TypeToGeog ORDER BY p.Lat;
+SELECT * FROM hae869e_TypeToGeog ORDER BY p.Lat;
 GO
 
 -- Testing Explicit CASTs to and from Geography data type
@@ -967,7 +967,7 @@ SELECT
     PrimaryKey,
     CAST(GeogColumn.STDistance(geography::Point(7, 8, 4326)) AS numeric(20, 6)) AS DistanceToFixedPoint
 FROM
-    SPATIALPOINT_dt ORDER BY GeomColumn.STX;
+    hae869e_SPATIALPOINT_dt ORDER BY GeomColumn.STX;
 GO
 
 DECLARE @sql NVARCHAR(MAX);
@@ -977,72 +977,72 @@ SET @sql =
     N'GeomColumn.STY AS YCoordinate, ' +
     N'PrimaryKey, ' +
     N'CAST(GeogColumn.STDistance(geography::Point(7, 8, 4326)) AS numeric(20, 6)) AS DistanceToFixedPoint ' +
-    N'FROM SPATIALPOINT_dt ORDER BY GeomColumn.STX';
+    N'FROM hae869e_SPATIALPOINT_dt ORDER BY GeomColumn.STX';
 
 -- Execute the dynamic SQL
 EXEC sp_executesql @sql;
 GO
 
-SELECT * FROM SPATIALPOINT_dt ORDER BY GeomColumn.STX;
+SELECT * FROM hae869e_SPATIALPOINT_dt ORDER BY GeomColumn.STX;
 GO
 
-SELECT * FROM geomTabWithoutSrid ORDER BY PrimaryKey;
+SELECT * FROM hae869e_geomTabWithoutSrid ORDER BY PrimaryKey;
 GO
-SELECT CAST(GeomColumn as bytea), CAST(GeomColumn as varbinary) FROM geomTabWithoutSrid ORDER BY GeomColumn.STX;
+SELECT CAST(GeomColumn as bytea), CAST(GeomColumn as varbinary) FROM hae869e_geomTabWithoutSrid ORDER BY GeomColumn.STX;
 GO
-SELECT PrimaryKey, CAST(ByteaColumn as geometry), CAST(ByteaColumn as varbinary) FROM geomTabWithoutSrid ORDER BY PrimaryKey;
+SELECT PrimaryKey, CAST(ByteaColumn as geometry), CAST(ByteaColumn as varbinary) FROM hae869e_geomTabWithoutSrid ORDER BY PrimaryKey;
 GO
-SELECT Convert(geometry, Convert(bytea, GeomColumn)), Convert(geometry, Convert(varbinary, GeomColumn)) FROM geomTabWithoutSrid ORDER BY GeomColumn.STX;
+SELECT Convert(geometry, Convert(bytea, GeomColumn)), Convert(geometry, Convert(varbinary, GeomColumn)) FROM hae869e_geomTabWithoutSrid ORDER BY GeomColumn.STX;
 GO
-SELECT Convert(bytea, GeomColumn), Convert(varbinary, GeomColumn) FROM geomTabWithoutSrid ORDER BY GeomColumn.STX;
+SELECT Convert(bytea, GeomColumn), Convert(varbinary, GeomColumn) FROM hae869e_geomTabWithoutSrid ORDER BY GeomColumn.STX;
 GO
-SELECT Convert(varbinary, Convert(geometry, ByteaColumn)), Convert(geometry, Convert(varbinary, ByteaColumn)) FROM geomTabWithoutSrid ORDER BY PrimaryKey;
+SELECT Convert(varbinary, Convert(geometry, ByteaColumn)), Convert(geometry, Convert(varbinary, ByteaColumn)) FROM hae869e_geomTabWithoutSrid ORDER BY PrimaryKey;
 GO
-SELECT Convert(geometry, ByteaColumn), Convert(varbinary, ByteaColumn) FROM geomTabWithoutSrid ORDER BY PrimaryKey;
+SELECT Convert(geometry, ByteaColumn), Convert(varbinary, ByteaColumn) FROM hae869e_geomTabWithoutSrid ORDER BY PrimaryKey;
 GO
 
 -- Here we are testing ambiguity scenario for func_ref functions but we prioritize Geospatial Call in this case (Needs Documentation)
-SELECT geom_schema.STDistance(geom_schema) from geometry_test ORDER BY geom_schema.STX
+SELECT hae869e_geom_schema.STDistance(hae869e_geom_schema) from hae869e_geometry_test ORDER BY hae869e_geom_schema.STX
 GO
 
 -- Here we are testing ambiguity scenario for col_ref functions but we prioritize Geospatial Call in this case (Needs Documentation)
 SELECT STX.STX from STX ORDER BY STX.STX
 GO
 
-CREATE DATABASE db1;
+CREATE DATABASE hae869e_db1;
 GO
 
-CREATE DATABASE db2;
+CREATE DATABASE hae869e_db2;
 GO
 
-USE db1;
+USE hae869e_db1;
 GO
 
-CREATE TABLE SpatialData
+CREATE TABLE hae869e_SpatialData
 (
     SpatialPoint GEOMETRY,
     PrimaryKey INT
 );
 GO
 
-INSERT INTO SpatialData (SpatialPoint, PrimaryKey)
+INSERT INTO hae869e_SpatialData (SpatialPoint, PrimaryKey)
 VALUES
     (geometry::Point(1, 2, 0), 1),
     (geometry::Point(3, 4, 0), 2),
     (geometry::Point(5, 6, 0), 3);
 GO
 
-USE db2;
+USE hae869e_db2;
 GO
 
-CREATE TABLE SpatialData
+CREATE TABLE hae869e_SpatialData
 (
     SpatialPoint GEOMETRY,
     PrimaryKey INT
 );
 GO
 
-INSERT INTO SpatialData (SpatialPoint, PrimaryKey)
+INSERT INTO hae869e_SpatialData (SpatialPoint, PrimaryKey)
 VALUES
     (geometry::Point(7, 8, 0), 4),
     (geometry::Point(9, 10, 0), 5),
@@ -1055,13 +1055,13 @@ SET @sql =
     N'[SpatialPoint].[STX] AS XCoordinate, ' +
     N'[SpatialPoint].[STY] AS YCoordinate, ' +
     N'[PrimaryKey] ' +
-    N'FROM [db1].[dbo].[SpatialData] ' +
+    N'FROM [hae869e_db1].[dbo].[hae869e_SpatialData] ' +
     N'UNION ALL ' +
     N'SELECT ' +
     N'[SpatialPoint].[STX] AS XCoordinate, ' +
     N'[SpatialPoint].[STY] AS YCoordinate, ' +
     N'[PrimaryKey] ' +
-    N'FROM [db2].[dbo].[SpatialData] ORDER BY SpatialPoint.STX';
+    N'FROM [hae869e_db2].[dbo].[hae869e_SpatialData] ORDER BY SpatialPoint.STX';
 -- Execute the dynamic SQL
 EXEC sp_executesql @sql;
 GO
@@ -1069,47 +1069,47 @@ GO
 USE master
 GO
 
-DROP DATABASE db1;
+DROP DATABASE hae869e_db1;
 GO
 
-DROP DATABASE db2;
+DROP DATABASE hae869e_db2;
 GO
 
 -- Tests for db level collation
-CREATE DATABASE db1 COLLATE BBF_Unicode_CP1_CI_AI;
+CREATE DATABASE hae869e_db1 COLLATE BBF_Unicode_CP1_CI_AI;
 GO
 
-CREATE DATABASE db2 COLLATE BBF_Unicode_CP1_CI_AI;
+CREATE DATABASE hae869e_db2 COLLATE BBF_Unicode_CP1_CI_AI;
 GO
 
-USE db1;
+USE hae869e_db1;
 GO
 
-CREATE TABLE SpatialData
+CREATE TABLE hae869e_SpatialData
 (
     SpatialPoint GEOMETRY,
     PrimaryKey INT
 );
 GO
 
-INSERT INTO SpatialData (SpatialPoint, PrimaryKey)
+INSERT INTO hae869e_SpatialData (SpatialPoint, PrimaryKey)
 VALUES
     (geometry::Point(1, 2, 0), 1),
     (geometry::Point(3, 4, 0), 2),
     (geometry::Point(5, 6, 0), 3);
 GO
 
-USE db2;
+USE hae869e_db2;
 GO
 
-CREATE TABLE SpatialData
+CREATE TABLE hae869e_SpatialData
 (
     SpatialPoint GEOMETRY,
     PrimaryKey INT
 );
 GO
 
-INSERT INTO SpatialData (SpatialPoint, PrimaryKey)
+INSERT INTO hae869e_SpatialData (SpatialPoint, PrimaryKey)
 VALUES
     (geometry::Point(7, 8, 0), 4),
     (geometry::Point(9, 10, 0), 5),
@@ -1122,13 +1122,13 @@ SET @sql =
     N'[SpatialPoint].[STX] AS XCoordinate, ' +
     N'[SpatialPoint].[STY] AS YCoordinate, ' +
     N'[PrimaryKey] ' +
-    N'FROM [db1].[dbo].[SpatialData] ' +
+    N'FROM [hae869e_db1].[dbo].[hae869e_SpatialData] ' +
     N'UNION ALL ' +
     N'SELECT ' +
     N'[SpatialPoint].[STX] AS XCoordinate, ' +
     N'[SpatialPoint].[STY] AS YCoordinate, ' +
     N'[PrimaryKey] ' +
-    N'FROM [db2].[dbo].[SpatialData] ORDER BY SpatialPoint.STX';
+    N'FROM [hae869e_db2].[dbo].[hae869e_SpatialData] ORDER BY SpatialPoint.STX';
 -- Execute the dynamic SQL
 EXEC sp_executesql @sql;
 GO
@@ -1136,10 +1136,10 @@ GO
 USE master
 GO
 
-DROP DATABASE db1;
+DROP DATABASE hae869e_db1;
 GO
 
-DROP DATABASE db2;
+DROP DATABASE hae869e_db2;
 GO
 
 SELECT name, object_name(t.system_type_id), principal_id, max_length, precision, scale , collation_name, is_nullable, is_user_defined, is_assembly_type, default_object_id, rule_object_id, is_table_type from sys.types t WHERE name = 'geometry' ORDER BY name
@@ -1148,19 +1148,19 @@ go
 SELECT name, object_name(t.system_type_id), principal_id, max_length, precision, scale , collation_name, is_nullable, is_user_defined, is_assembly_type, default_object_id, rule_object_id, is_table_type from sys.types t WHERE name = 'geography' ORDER BY name
 go
 
-exec sp_sproc_columns_100 @procedure_name= 'geometry_proc_1'
+exec sp_sproc_columns_100 @procedure_name= 'hae869e_geometry_proc_1'
 GO
 
-exec sp_sproc_columns_100 @procedure_name= 'geography_proc_1'
+exec sp_sproc_columns_100 @procedure_name= 'hae869e_geography_proc_1'
 GO
 
-select * from information_schema.columns where table_name = 'geo_view_test' ORDER BY column_name
+select * from information_schema.columns where table_name = 'hae869e_geo_view_test' ORDER BY column_name
 GO
 
-select name , column_id , max_length , precision , scale , collation_name ,is_nullable , is_ansi_padded , is_rowguidcol , is_identity ,is_computed , is_filestream , is_replicated , is_non_sql_subscribed , is_merge_published , is_dts_replicated , is_xml_document , xml_collection_id , default_object_id , rule_object_id , is_sparse , is_column_set , generated_always_type , generated_always_type_desc , encryption_type , encryption_type_desc , encryption_algorithm_name , column_encryption_key_id , column_encryption_key_database_name , is_hidden , is_masked , graph_type , graph_type_desc from sys.columns where object_id = object_id('geo_view_test') ORDER BY name;
+select name , column_id , max_length , precision , scale , collation_name ,is_nullable , is_ansi_padded , is_rowguidcol , is_identity ,is_computed , is_filestream , is_replicated , is_non_sql_subscribed , is_merge_published , is_dts_replicated , is_xml_document , xml_collection_id , default_object_id , rule_object_id , is_sparse , is_column_set , generated_always_type , generated_always_type_desc , encryption_type , encryption_type_desc , encryption_algorithm_name , column_encryption_key_id , column_encryption_key_database_name , is_hidden , is_masked , graph_type , graph_type_desc from sys.columns where object_id = object_id('hae869e_geo_view_test') ORDER BY name;
 GO
 
 SELECT name, principal_id, max_length, precision, scale, collation_name, is_nullable, is_user_defined, is_assembly_type, default_object_id, rule_object_id, assembly_id, assembly_class, is_binary_ordered, is_fixed_length, prog_id, assembly_qualified_name, is_table_type FROM sys.assembly_types
-WHERE user_type_id = TYPE_ID('dbo.GeospatialUDT')
+WHERE user_type_id = TYPE_ID('dbo.hae869e_GeospatialUDT')
 ORDER BY name DESC
 GO

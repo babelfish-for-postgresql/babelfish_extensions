@@ -1,4 +1,4 @@
-CREATE VIEW Datetime_view3
+CREATE VIEW h41bbc6_Datetime_view3
 AS(
     SELECT 
         CONVERT(DATETIME, CAST(2.5 as BIT)) as re1,
@@ -26,7 +26,7 @@ AS(
 );
 GO
 
-CREATE VIEW Datetime_view4
+CREATE VIEW h41bbc6_Datetime_view4
 AS(
     SELECT 
         CONVERT(SMALLDATETIME, CAST(2.5 as BIT)) as re1,
@@ -145,7 +145,7 @@ GO
 SELECT CONVERT(TIME, CAST(-2.5 as SMALLMONEY))
 GO
 
-CREATE VIEW Datetime_view5 as (
+CREATE VIEW h41bbc6_Datetime_view5 as (
     SELECT 
         DATEADD(minute, 1, CAST(2.5 as DECIMAL)) as re1,
         DATEADD(minute, 1, CAST(2.5 as NUMERIC(30,8))) as re2,
@@ -171,7 +171,7 @@ CREATE VIEW Datetime_view5 as (
 );
 GO
 
-CREATE VIEW Datetime_view7 as (
+CREATE VIEW h41bbc6_Datetime_view7 as (
     SELECT 
         DATENAME(day, CAST(2.5 as DECIMAL)) as re1,
         DATENAME(day, CAST(2.5 as NUMERIC(30,8))) as re2,
@@ -197,7 +197,7 @@ CREATE VIEW Datetime_view7 as (
 );
 GO
 
-CREATE VIEW Datetime_view8 as (
+CREATE VIEW h41bbc6_Datetime_view8 as (
     SELECT 
         DATEPART(day, CAST(2.5 as DECIMAL)) as re1,
         DATEPART(day, CAST(2.5 as NUMERIC(30,8))) as re2,
@@ -223,21 +223,21 @@ CREATE VIEW Datetime_view8 as (
 );
 GO
 
-CREATE PROCEDURE Datetime_proc1 (@a DATETIME, @b BIT) AS
+CREATE PROCEDURE h41bbc6_Datetime_proc1 (@a DATETIME, @b BIT) AS
 BEGIN
    DECLARE @c DATETIME = @b;
    SELECT (CASE WHEN @a = @c THEN 'pass' ELSE 'fail' END) as result;
 END
 GO
 
-CREATE PROCEDURE SMALLDatetime_proc1 (@a SMALLDATETIME, @b BIT) AS
+CREATE PROCEDURE h41bbc6_SMALLDatetime_proc1 (@a SMALLDATETIME, @b BIT) AS
 BEGIN
    DECLARE @c SMALLDATETIME = @b;
    SELECT (CASE WHEN @a = @c THEN 'pass' ELSE 'fail' END) as result;
 END
 GO
 
-CREATE VIEW dateadd_numeric_representation_helper_year_view AS
+CREATE VIEW h41bbc6_dateadd_numeric_representation_helper_year_view AS
 SELECT 
 dateadd_numeric_representation_helper('year',1,cast(1.5 as BIGINT)) AS BIT_INT,
 dateadd_numeric_representation_helper('year',1,cast(1.5 as INT)) AS REG_INT,
@@ -250,7 +250,7 @@ dateadd_numeric_representation_helper('year',1,cast(1.5 as MONEY)) AS MONEY_REP,
 dateadd_numeric_representation_helper('year',1,cast(1.5 as SMALLMONEY)) AS SMALLMONEY_REP
 GO
 
-CREATE VIEW dateadd_numeric_representation_helper_quarter_view AS
+CREATE VIEW h41bbc6_dateadd_numeric_representation_helper_quarter_view AS
 SELECT 
 dateadd_numeric_representation_helper('quarter',1,cast(1.5 as BIGINT)) AS BIT_INT,
 dateadd_numeric_representation_helper('quarter',1,cast(1.5 as INT)) AS REG_INT,
@@ -263,7 +263,7 @@ dateadd_numeric_representation_helper('quarter',1,cast(1.5 as MONEY)) AS MONEY_R
 dateadd_numeric_representation_helper('quarter',1,cast(1.5 as SMALLMONEY)) AS SMALLMONEY_REP
 GO
 
-CREATE VIEW dateadd_numeric_representation_helper_month_view AS
+CREATE VIEW h41bbc6_dateadd_numeric_representation_helper_month_view AS
 SELECT 
 dateadd_numeric_representation_helper('month',1,cast(1.5 as BIGINT)) AS BIT_INT,
 dateadd_numeric_representation_helper('month',1,cast(1.5 as INT)) AS REG_INT,
@@ -276,7 +276,7 @@ dateadd_numeric_representation_helper('month',1,cast(1.5 as MONEY)) AS MONEY_REP
 dateadd_numeric_representation_helper('month',1,cast(1.5 as SMALLMONEY)) AS SMALLMONEY_REP
 GO
 
-CREATE VIEW dateadd_numeric_representation_helper_dayofyear_view AS
+CREATE VIEW h41bbc6_dateadd_numeric_representation_helper_dayofyear_view AS
 SELECT 
 dateadd_numeric_representation_helper('dayofyear',1,cast(1.5 as BIGINT)) AS BIT_INT,
 dateadd_numeric_representation_helper('dayofyear',1,cast(1.5 as INT)) AS REG_INT,
@@ -289,7 +289,7 @@ dateadd_numeric_representation_helper('dayofyear',1,cast(1.5 as MONEY)) AS MONEY
 dateadd_numeric_representation_helper('dayofyear',1,cast(1.5 as SMALLMONEY)) AS SMALLMONEY_REP
 GO
 
-CREATE VIEW dateadd_numeric_representation_helper_day_view AS
+CREATE VIEW h41bbc6_dateadd_numeric_representation_helper_day_view AS
 SELECT 
 dateadd_numeric_representation_helper('day',1,cast(1.5 as BIGINT)) AS BIT_INT,
 dateadd_numeric_representation_helper('day',1,cast(1.5 as INT)) AS REG_INT,
@@ -302,7 +302,7 @@ dateadd_numeric_representation_helper('day',1,cast(1.5 as MONEY)) AS MONEY_REP,
 dateadd_numeric_representation_helper('day',1,cast(1.5 as SMALLMONEY)) AS SMALLMONEY_REP
 GO
 
-CREATE VIEW dateadd_numeric_representation_helper_week_view AS
+CREATE VIEW h41bbc6_dateadd_numeric_representation_helper_week_view AS
 SELECT 
 dateadd_numeric_representation_helper('week',1,cast(1.5 as BIGINT)) AS BIT_INT,
 dateadd_numeric_representation_helper('week',1,cast(1.5 as INT)) AS REG_INT,
@@ -315,7 +315,7 @@ dateadd_numeric_representation_helper('week',1,cast(1.5 as MONEY)) AS MONEY_REP,
 dateadd_numeric_representation_helper('week',1,cast(1.5 as SMALLMONEY)) AS SMALLMONEY_REP
 GO
 
-CREATE VIEW dateadd_numeric_representation_helper_weekday_view AS
+CREATE VIEW h41bbc6_dateadd_numeric_representation_helper_weekday_view AS
 SELECT 
 dateadd_numeric_representation_helper('weekday',1,cast(1.5 as BIGINT)) AS BIT_INT,
 dateadd_numeric_representation_helper('weekday',1,cast(1.5 as INT)) AS REG_INT,
@@ -328,7 +328,7 @@ dateadd_numeric_representation_helper('weekday',1,cast(1.5 as MONEY)) AS MONEY_R
 dateadd_numeric_representation_helper('weekday',1,cast(1.5 as SMALLMONEY)) AS SMALLMONEY_REP
 GO
 
-CREATE VIEW dateadd_numeric_representation_helper_hour_view AS
+CREATE VIEW h41bbc6_dateadd_numeric_representation_helper_hour_view AS
 SELECT 
 dateadd_numeric_representation_helper('hour',1,cast(1.5 as BIGINT)) AS BIT_INT,
 dateadd_numeric_representation_helper('hour',1,cast(1.5 as INT)) AS REG_INT,
@@ -341,7 +341,7 @@ dateadd_numeric_representation_helper('hour',1,cast(1.5 as MONEY)) AS MONEY_REP,
 dateadd_numeric_representation_helper('hour',1,cast(1.5 as SMALLMONEY)) AS SMALLMONEY_REP
 GO
 
-CREATE VIEW dateadd_numeric_representation_helper_minute_view AS
+CREATE VIEW h41bbc6_dateadd_numeric_representation_helper_minute_view AS
 SELECT 
 dateadd_numeric_representation_helper('minute',1,cast(1.5 as BIGINT)) AS BIT_INT,
 dateadd_numeric_representation_helper('minute',1,cast(1.5 as INT)) AS REG_INT,
@@ -354,7 +354,7 @@ dateadd_numeric_representation_helper('minute',1,cast(1.5 as MONEY)) AS MONEY_RE
 dateadd_numeric_representation_helper('minute',1,cast(1.5 as SMALLMONEY)) AS SMALLMONEY_REP
 GO
 
-CREATE VIEW dateadd_numeric_representation_helper_second_view AS
+CREATE VIEW h41bbc6_dateadd_numeric_representation_helper_second_view AS
 SELECT 
 dateadd_numeric_representation_helper('second',1,cast(1.5 as BIGINT)) AS BIT_INT,
 dateadd_numeric_representation_helper('second',1,cast(1.5 as INT)) AS REG_INT,
@@ -367,7 +367,7 @@ dateadd_numeric_representation_helper('second',1,cast(1.5 as MONEY)) AS MONEY_RE
 dateadd_numeric_representation_helper('second',1,cast(1.5 as SMALLMONEY)) AS SMALLMONEY_REP
 GO
 
-CREATE VIEW dateadd_numeric_representation_helper_millisecond_view AS
+CREATE VIEW h41bbc6_dateadd_numeric_representation_helper_millisecond_view AS
 SELECT 
 dateadd_numeric_representation_helper('millisecond',1,cast(1.5 as BIGINT)) AS BIT_INT,
 dateadd_numeric_representation_helper('millisecond',1,cast(1.5 as INT)) AS REG_INT,
@@ -381,26 +381,26 @@ dateadd_numeric_representation_helper('millisecond',1,cast(1.5 as SMALLMONEY)) A
 GO
 
 
-CREATE VIEW dateadd_view_1 AS
+CREATE VIEW h41bbc6_dateadd_view_1 AS
 SELECT * FROM sys.dateadd('year',1,cast(1.5 as REAL))
 GO
 
-CREATE VIEW dateadd_view_2 AS
+CREATE VIEW h41bbc6_dateadd_view_2 AS
 SELECT * FROM sys.dateadd('year',1,cast(1.5 as NUMERIC(30,8)))
 GO
 
-CREATE VIEW dateadd_view_3 AS
+CREATE VIEW h41bbc6_dateadd_view_3 AS
 SELECT * FROM sys.dateadd('year',1,cast(1.5 as DECIMAL))
 GO
 
-CREATE VIEW dateadd_view_4 AS
+CREATE VIEW h41bbc6_dateadd_view_4 AS
 SELECT * FROM sys.dateadd('year',1,cast(1 as BIT))
 GO
 
-CREATE VIEW dateadd_view_5 AS
+CREATE VIEW h41bbc6_dateadd_view_5 AS
 SELECT * FROM sys.dateadd('year',1,cast(1.5 as FLOAT))
 GO
 
-CREATE VIEW dateadd_view_6 AS
+CREATE VIEW h41bbc6_dateadd_view_6 AS
 SELECT * FROM sys.dateadd('year',1,cast(1.5 as FLOAT))
 GO

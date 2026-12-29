@@ -291,7 +291,7 @@ E610000001040A000000000000000000000000000000000000000000000000002440000000000000
 
 
 -- Test CAST ( Geometry/Geography As Varbinary )
-SELECT ID, geometryData FROM geometryAsVarbinarypolygon ORDER BY ID;
+SELECT ID, geometryData FROM h4efb36_geometryAsVarbinarypolygon ORDER BY ID;
 GO
 ~~START~~
 int#!#varbinary
@@ -359,7 +359,7 @@ int#!#varbinary
 ~~END~~
 
 
-SELECT ID, GeographyData FROM geographyAsVarbinarypolygon ORDER BY ID;
+SELECT ID, GeographyData FROM h4efb36_geographyAsVarbinarypolygon ORDER BY ID;
 GO
 ~~START~~
 int#!#varbinary
@@ -428,7 +428,7 @@ int#!#varbinary
 
 
 -- Test CAST ( Geometry/Geography As Varchar )
-SELECT ID, geometryData FROM geometryAsVarcharpolygon ORDER BY ID;
+SELECT ID, geometryData FROM h4efb36_geometryAsVarcharpolygon ORDER BY ID;
 GO
 ~~START~~
 int#!#varchar
@@ -496,7 +496,7 @@ int#!#varchar
 ~~END~~
 
 
-SELECT ID, GeographyData FROM geographyAsVarcharpolygon ORDER BY ID;
+SELECT ID, GeographyData FROM h4efb36_geographyAsVarcharpolygon ORDER BY ID;
 GO
 ~~START~~
 int#!#varchar
@@ -565,7 +565,7 @@ int#!#varchar
 
 
 -- Test CAST ( Char As Varbinary )
-SELECT ID, geometryData FROM CharAsVarbinaryGeompolygon ORDER BY ID;
+SELECT ID, geometryData FROM h4efb36_CharAsVarbinaryGeompolygon ORDER BY ID;
 GO
 ~~START~~
 int#!#varbinary
@@ -633,7 +633,7 @@ int#!#varbinary
 ~~END~~
 
 
-SELECT ID, GeographyData FROM CharAsVarbinaryGeogpolygon ORDER BY ID;
+SELECT ID, GeographyData FROM h4efb36_CharAsVarbinaryGeogpolygon ORDER BY ID;
 GO
 ~~START~~
 int#!#varbinary
@@ -703,7 +703,7 @@ int#!#varbinary
 
 
 -- Test CAST ( Varbinary As Geometry/Geography )
-SELECT ID, geometryData FROM VarbinaryAsgeometrypolygon ORDER BY ID;
+SELECT ID, geometryData FROM h4efb36_VarbinaryAsgeometrypolygon ORDER BY ID;
 GO
 ~~START~~
 int#!#geometry
@@ -771,7 +771,7 @@ int#!#geometry
 ~~END~~
 
 
-SELECT ID, GeographyData FROM VarbinaryAsgeographypolygon ORDER BY ID;
+SELECT ID, GeographyData FROM h4efb36_VarbinaryAsgeographypolygon ORDER BY ID;
 GO
 ~~START~~
 int#!#geography
@@ -840,7 +840,7 @@ int#!#geography
 
 
 -- Test CAST ( Char As Geometry/Geography )
-SELECT ID, geometryData FROM CharAsgeometrypolygon ORDER BY ID;
+SELECT ID, geometryData FROM h4efb36_CharAsgeometrypolygon ORDER BY ID;
 GO
 ~~START~~
 int#!#geometry
@@ -908,7 +908,7 @@ int#!#geometry
 ~~END~~
 
 
-SELECT ID, GeographyData FROM CharAsgeographypolygon ORDER BY ID;
+SELECT ID, GeographyData FROM h4efb36_CharAsgeographypolygon ORDER BY ID;
 GO
 ~~START~~
 int#!#geography
@@ -977,7 +977,7 @@ int#!#geography
 
 
 -- Test CAST ( Varchar As Geometry/Geography )
-SELECT ID, geometryData FROM VarCharAsgeometrypolygon ORDER BY ID;
+SELECT ID, geometryData FROM h4efb36_VarCharAsgeometrypolygon ORDER BY ID;
 GO
 ~~START~~
 int#!#geometry
@@ -1045,7 +1045,7 @@ int#!#geometry
 ~~END~~
 
 
-SELECT ID, GeographyData FROM VarcharAsgeographypolygon ORDER BY ID;
+SELECT ID, GeographyData FROM h4efb36_VarcharAsgeographypolygon ORDER BY ID;
 GO
 ~~START~~
 int#!#geography
@@ -1114,7 +1114,7 @@ int#!#geography
 
 
 -- Test CAST ( GeoVarchar As Geometry/Geography )
-SELECT ID, geometryData FROM GeoVarCharAsgeometrypolygon ORDER BY ID;
+SELECT ID, geometryData FROM h4efb36_GeoVarCharAsgeometrypolygon ORDER BY ID;
 GO
 ~~START~~
 int#!#geometry
@@ -1182,7 +1182,7 @@ int#!#geometry
 ~~END~~
 
 
-SELECT ID, GeographyData FROM GeoVarcharAsgeographypolygon ORDER BY ID;
+SELECT ID, GeographyData FROM h4efb36_GeoVarcharAsgeographypolygon ORDER BY ID;
 GO
 ~~START~~
 int#!#geography
@@ -1252,7 +1252,7 @@ int#!#geography
 
 
 -- Test CAST ( Geometry/Geography As  Bytea )
-SELECT ID, CAST(geo_polygon AS VARBINARY(2000) ) AS bytea_polygon FROM geometryToByteapolygon ORDER BY ID;
+SELECT ID, CAST(geo_polygon AS VARBINARY(2000) ) AS bytea_polygon FROM h4efb36_geometryToByteapolygon ORDER BY ID;
 GO
 ~~START~~
 int#!#varbinary
@@ -1319,7 +1319,7 @@ int#!#varbinary
 ~~END~~
 
 
-SELECT ID,  CAST(geo_polygon AS VARBINARY(2000)  ) AS bytea_polygon FROM geographyToByteapolygon ORDER BY ID;
+SELECT ID,  CAST(geo_polygon AS VARBINARY(2000)  ) AS bytea_polygon FROM h4efb36_geographyToByteapolygon ORDER BY ID;
 GO
 ~~START~~
 int#!#varbinary
@@ -1385,7 +1385,7 @@ int#!#varbinary
 ~~END~~
 
 
-SELECT * FROM GEOSPATIALPOLYGONGEOM_dt;
+SELECT * FROM h4efb36_GEOSPATIALPOLYGONGEOM_dt;
 go
 ~~START~~
 geometry#!#int
@@ -1432,7 +1432,7 @@ E61000000104000000000000000001000000FFFFFFFFFFFFFFFF03#!#40
 ~~END~~
 
 
-SELECT * FROM GEOSPATIALPOLYGONGEOG_dt;
+SELECT * FROM h4efb36_GEOSPATIALPOLYGONGEOG_dt;
 go
 ~~START~~
 geography#!#int
@@ -1480,7 +1480,7 @@ E61000000104000000000000000001000000FFFFFFFFFFFFFFFF03#!#40
 
 
 -- STDimension
-SELECT * FROM DimOfGeometrypolygon;
+SELECT * FROM h4efb36_DimOfGeometrypolygon;
 GO
 ~~START~~
 nvarchar#!#int
@@ -1527,7 +1527,7 @@ POLYGON EMPTY#!#-1
 ~~END~~
 
 
-SELECT * FROM DimOfgeographypolygon;
+SELECT * FROM h4efb36_DimOfgeographypolygon;
 GO
 ~~START~~
 nvarchar#!#int
@@ -1575,7 +1575,7 @@ POLYGON EMPTY#!#-1
 
 
 -- STArea
-SELECT * FROM AreaOfGeometrypolygon;
+SELECT * FROM h4efb36_AreaOfGeometrypolygon;
 GO
 ~~START~~
 nvarchar#!#float
@@ -1622,7 +1622,7 @@ POLYGON EMPTY#!#0.0
 ~~END~~
 
 
-SELECT * FROM AreaOfgeographypolygon;
+SELECT * FROM h4efb36_AreaOfgeographypolygon;
 GO
 ~~START~~
 nvarchar#!#float
@@ -1670,7 +1670,7 @@ POLYGON EMPTY#!#0.0
 
 
 -- STAsText
-SELECT * FROM TextFromGeometrypolygon;
+SELECT * FROM h4efb36_TextFromGeometrypolygon;
 GO
 ~~START~~
 nvarchar
@@ -1717,7 +1717,7 @@ POLYGON EMPTY
 ~~END~~
 
 
-SELECT * FROM TextFromgeographypolygon;
+SELECT * FROM h4efb36_TextFromgeographypolygon;
 GO
 ~~START~~
 nvarchar
@@ -1765,7 +1765,7 @@ POLYGON EMPTY
 
 
 -- STAsBinary
-SELECT * FROM BinaryFromGeometrypolygon;
+SELECT * FROM h4efb36_BinaryFromGeometrypolygon;
 GO
 ~~START~~
 nvarchar#!#varbinary
@@ -1812,7 +1812,7 @@ POLYGON EMPTY#!#010300000000000000
 ~~END~~
 
 
-SELECT * FROM BinaryFromgeographypolygon;
+SELECT * FROM h4efb36_BinaryFromgeographypolygon;
 GO
 ~~START~~
 nvarchar#!#varbinary
@@ -1860,7 +1860,7 @@ POLYGON EMPTY#!#010300000000000000
 
 
 -- STSrid
-SELECT * FROM SridFromGeometrypolygon;
+SELECT * FROM h4efb36_SridFromGeometrypolygon;
 GO
 ~~START~~
 nvarchar#!#int
@@ -1907,7 +1907,7 @@ POLYGON EMPTY#!#4326
 ~~END~~
 
 
-SELECT * FROM SridFromgeographypolygon;
+SELECT * FROM h4efb36_SridFromgeographypolygon;
 GO
 ~~START~~
 nvarchar#!#int
@@ -1955,7 +1955,7 @@ POLYGON EMPTY#!#4326
 
 
 -- STIsEmpty
-SELECT * FROM EmptyGeometrypolygon;
+SELECT * FROM h4efb36_EmptyGeometrypolygon;
 GO
 ~~START~~
 nvarchar#!#bit
@@ -2002,7 +2002,7 @@ POLYGON EMPTY#!#1
 ~~END~~
 
 
-SELECT * FROM Emptygeographypolygon;
+SELECT * FROM h4efb36_Emptygeographypolygon;
 GO
 ~~START~~
 nvarchar#!#bit
@@ -2050,7 +2050,7 @@ POLYGON EMPTY#!#1
 
 
 -- STIsValid
-SELECT * FROM ValidGeometrypolygon;
+SELECT * FROM h4efb36_ValidGeometrypolygon;
 GO
 ~~START~~
 nvarchar#!#bit
@@ -2097,7 +2097,7 @@ POLYGON EMPTY#!#1
 ~~END~~
 
 
-SELECT * FROM Validgeographypolygon;
+SELECT * FROM h4efb36_Validgeographypolygon;
 GO
 ~~START~~
 nvarchar#!#bit
@@ -2145,7 +2145,7 @@ POLYGON EMPTY#!#1
 
 
 -- STIsClosed
-SELECT * FROM ClosedGeometrypolygon;
+SELECT * FROM h4efb36_ClosedGeometrypolygon;
 GO
 ~~START~~
 nvarchar#!#bit
@@ -2192,7 +2192,7 @@ POLYGON EMPTY#!#0
 ~~END~~
 
 
-SELECT * FROM Closedgeographypolygon;
+SELECT * FROM h4efb36_Closedgeographypolygon;
 GO
 ~~START~~
 nvarchar#!#bit
@@ -2240,7 +2240,7 @@ POLYGON EMPTY#!#0
 
 
 -- Operator = ( Equals)
-SELECT * FROM equals_opgeompolygon;
+SELECT * FROM h4efb36_equals_opgeompolygon;
 GO
 ~~START~~
 geometry
@@ -2379,7 +2379,7 @@ E61000000104000000000000000001000000FFFFFFFFFFFFFFFF03
 ~~END~~
 
 
-SELECT * FROM equals_opgeogpolygon;
+SELECT * FROM h4efb36_equals_opgeogpolygon;
 GO
 ~~START~~
 geography
@@ -2518,7 +2518,7 @@ E61000000104000000000000000001000000FFFFFFFFFFFFFFFF03
 ~~END~~
 
 
-SELECT * FROM equals_opgeompolysr;
+SELECT * FROM h4efb36_equals_opgeompolysr;
 GO
 ~~START~~
 geometry
@@ -2527,7 +2527,7 @@ E61000000104000000000000000001000000FFFFFFFFFFFFFFFF03
 ~~END~~
 
 
-SELECT * FROM equals_opgeogpolysr;
+SELECT * FROM h4efb36_equals_opgeogpolysr;
 GO
 ~~START~~
 geography
@@ -2537,7 +2537,7 @@ E61000000104000000000000000001000000FFFFFFFFFFFFFFFF03
 
 
 -- Operator <> ( Not Equals )
-SELECT * FROM notequal_opgeompolygon;
+SELECT * FROM h4efb36_notequal_opgeompolygon;
 GO
 ~~START~~
 geometry
@@ -4012,7 +4012,7 @@ E61000000104000000000000000001000000FFFFFFFFFFFFFFFF03
 ~~END~~
 
 
-SELECT * FROM notequal_opgeogpolygon;
+SELECT * FROM h4efb36_notequal_opgeogpolygon;
 GO
 ~~START~~
 geography
@@ -5487,7 +5487,7 @@ E61000000104000000000000000001000000FFFFFFFFFFFFFFFF03
 ~~END~~
 
 
-SELECT * FROM notequal_opgeompolysr;
+SELECT * FROM h4efb36_notequal_opgeompolysr;
 GO
 ~~START~~
 geometry
@@ -5732,7 +5732,7 @@ E61000000104000000000000000001000000FFFFFFFFFFFFFFFF03
 ~~END~~
 
 
-SELECT * FROM notequal_opgeogpolysr;
+SELECT * FROM h4efb36_notequal_opgeogpolysr;
 GO
 ~~START~~
 geography

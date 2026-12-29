@@ -1,6 +1,6 @@
-CREATE TABLE TEXT_dt (a text, b ntext)
+CREATE TABLE h0ea2d9_TEXT_dt (a text, b ntext)
 #path to file should be with respect to root of test suite
-prepst#!# INSERT INTO TEXT_dt(a, b) values(?, ?) #!#TEXT|-|a|-|utils/sample.txt#!#NTEXT|-|b|-|utils/sample.txt
+prepst#!# INSERT INTO h0ea2d9_TEXT_dt(a, b) values(?, ?) #!#TEXT|-|a|-|utils/sample.txt#!#NTEXT|-|b|-|utils/sample.txt
 ~~ROW COUNT: 1~~
 
 prepst#!#exec#!#TEXT|-|a|-|utils/blank.txt#!#NTEXT|-|b|-|utils/blank.txt
@@ -18,7 +18,7 @@ prepst#!#exec#!#TEXT|-|a|-|<NULL>#!#NTEXT|-|b|-|utils/emojisText.txt
 prepst#!#exec#!#TEXT|-|a|-|<NULL>#!#NTEXT|-|b|-|utils/devanagari.txt
 ~~ROW COUNT: 1~~
 
-SELECT * FROM TEXT_dt;
+SELECT * FROM h0ea2d9_TEXT_dt;
 ~~START~~
 text#!#ntext
 AAAAAAAAAAAAAAAAAAAA<newline>BBBBBBBBBB<newline>CCCCC<newline>badksjvbajsdcbvjads<newline>sejvhsdbfjhcgvasdhgcvsj<newline>21639812365091264#!#AAAAAAAAAAAAAAAAAAAA<newline>BBBBBBBBBB<newline>CCCCC<newline>badksjvbajsdcbvjads<newline>sejvhsdbfjhcgvasdhgcvsj<newline>21639812365091264
@@ -29,4 +29,4 @@ AAAAAAAAAAAAAAAAAAAA<newline>BBBBBBBBBB<newline>CCCCC<newline>badksjvbajsdcbvjad
 <NULL>#!#ऀँंःऄअआइईउऊऋऌऍऎएऐऑऒओऔकखगघङचछजझञटठडढणतथदधनऩपफबभमयरऱलळऴवशषसहऺऻ़ऽािीुूृॄॅॆेैॉॊोौ्ॎॏॐ॒॑॓॔ॕॖॗक़ख़ग़ज़ड़ढ़फ़य़ॠॡॢॣ।॥०१२३४५६७८९॰ॱॲॳॴॵॶॷॹॺॻॼॽॾॿ
 ~~END~~
 
-DROP TABLE TEXT_dt;
+DROP TABLE h0ea2d9_TEXT_dt;
