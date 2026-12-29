@@ -2729,6 +2729,25 @@ GO
 DROP TABLE babel_6812_nint
 GO
 
+-- A nested CASE with SIGN, which has no typmod, next to ABS keeps the typmod from
+-- before ABS had one
+-- Output matches Babelfish without the ABS typmod, not T-SQL
+CREATE TABLE babel_6812_sgn(k int, wide decimal(38,30), mid decimal(19,5), small decimal(6,4))
+GO
+
+INSERT INTO babel_6812_sgn VALUES (1, 9.999999999999999999999999999999, -12345678901234.56789, -1.2345), (2, 9.999999999999999999999999999999, -12345678901234.56789, -1.2345), (-1, 9.999999999999999999999999999999, -12345678901234.56789, -1.2345)
+GO
+
+SELECT k, CASE WHEN k > 0 THEN abs(wide) ELSE CASE WHEN k > 1 THEN sign(mid) ELSE small END END AS RESULT FROM babel_6812_sgn ORDER BY k
+GO
+
+-- Without SIGN the same CASE takes the ABS typmod
+SELECT k, CASE WHEN k > 0 THEN abs(wide) ELSE CASE WHEN k > 1 THEN mid ELSE small END END AS RESULT FROM babel_6812_sgn ORDER BY k
+GO
+
+DROP TABLE babel_6812_sgn
+GO
+
 -- decimal(38,38) with a bit in UNION ALL: T-SQL also raises an overflow error
 CREATE TABLE babel_6812_frac(id int, f decimal(38,38), flag bit)
 GO

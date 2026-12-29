@@ -114,6 +114,9 @@ int		tds_default_numeric_scale = 8;
 /* Set while resolving a numeric typmod as before ABS had one. */
 static bool skip_abs_typmod = false;
 
+/* Set when a common typmod is resolved as before ABS had one. */
+static bool common_typmod_fell_back = false;
+
 static Oid tsql_fixeddecimal_numeric_oid = InvalidOid;
 static Oid tsql_numeric_fixeddecimal_oid = InvalidOid;
 static Oid tsql_bit_numeric_oid = InvalidOid;
@@ -1932,17 +1935,31 @@ resolve_numeric_typmod_from_exp(Plan *plan, Node *expr, bool *found)
 				{
 					casewhen = lfirst(lc);
 					casewhen_result = (Node *) casewhen->result;
+					/* Use the result as written, not the cast to the CASE typmod. */
+					if (!skip_abs_typmod && IsA(casewhen_result, FuncExpr) &&
+						((FuncExpr *) casewhen_result)->funcformat == COERCE_IMPLICIT_CAST &&
+						exprIsLengthCoercion(casewhen_result, NULL))
+						casewhen_result = linitial(((FuncExpr *) casewhen_result)->args);
 					resultexprs = lappend(resultexprs, casewhen_result);
 				}
 
 				/* Add the default result to the list of results */
-				resultexprs = lappend(resultexprs, (Node *) case_expr->defresult);
+				casewhen_result = (Node *) case_expr->defresult;
+				if (!skip_abs_typmod && casewhen_result && IsA(casewhen_result, FuncExpr) &&
+					((FuncExpr *) casewhen_result)->funcformat == COERCE_IMPLICIT_CAST &&
+					exprIsLengthCoercion(casewhen_result, NULL))
+					casewhen_result = linitial(((FuncExpr *) casewhen_result)->args);
+				resultexprs = lappend(resultexprs, casewhen_result);
 				{
-					int32		typmod = tsql_select_common_typmod_hook(NULL, resultexprs, NUMERICOID);
+					bool		saved = common_typmod_fell_back;
+					int32		typmod;
 
-					/* An unknown result is not found. */
-					if (typmod == -1 && !skip_abs_typmod && found != NULL)
+					common_typmod_fell_back = false;
+					typmod = tsql_select_common_typmod_hook(NULL, resultexprs, NUMERICOID);
+					/* An unknown or guessed result is not found. */
+					if ((typmod == -1 || common_typmod_fell_back) && !skip_abs_typmod && found != NULL)
 						*found = false;
+					common_typmod_fell_back = saved;
 					return typmod;
 				}
 			}
@@ -3524,16 +3541,22 @@ tsql_select_common_typmod_hook(ParseState *pstate, List *exprs, Oid common_type)
 			}
 			else
 			{
-				if (typmod == -1)
+				if (typmod == -1 || !skip_abs_typmod)
 				{
 					bool		found_typmod;
+					int32		resolved = resolve_numeric_typmod_from_exp(NULL, expr, &found_typmod);
 
-					typmod = resolve_numeric_typmod_from_exp(NULL, expr, &found_typmod);
+					if (typmod == -1)
+						typmod = resolved;
 					/* A result is not known: resolve as before ABS had a typmod. */
 					if ((typmod == -1 || !found_typmod) && !skip_abs_typmod &&
 						is_tsql_exact_numeric_type(type) &&
 						!(IsA(expr, Const) && ((Const *) expr)->constisnull))
+					{
+						if (is_numeric_datatype(type))
+							common_typmod_fell_back = true;
 						return resolve_typmod_skip_abs(NULL, NULL, exprs, NULL);
+					}
 				}
 				if (typmod == -1 || !is_tsql_exact_numeric_type(type))
 					continue;
