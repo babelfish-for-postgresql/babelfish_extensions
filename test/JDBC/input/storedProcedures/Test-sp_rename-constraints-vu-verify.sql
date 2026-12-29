@@ -244,6 +244,7 @@ GO
 SELECT name, type FROM sys.objects WHERE name LIKE 'sprn6257_pt_%' ORDER BY name;
 GO
 
+-- sys.all_objects has no branch for UNIQUE constraints
 SELECT name, type FROM sys.all_objects WHERE name LIKE 'sprn6257_pt_%' ORDER BY name;
 GO
 
@@ -266,7 +267,8 @@ GO
 EXEC sp_fkeys @fktable_name = 'sprn6257_pt';
 GO
 
--- the renamed constraints still hold
+-- the renamed constraints still hold; a FOREIGN KEY violation names the
+-- partition copy, which keeps the old name
 INSERT INTO sprn6257_pt VALUES (5, 1, 99);
 GO
 
@@ -275,7 +277,6 @@ GO
 
 -- RENAME CONSTRAINT renames the partition copies of a CHECK but leaves those
 -- of a FOREIGN KEY their old name, which OBJECT_ID still finds
-
 SELECT c.conname, COUNT(*) AS copies FROM pg_catalog.pg_constraint c
 WHERE c.conname LIKE 'sprn6257[_]pt[_]%' AND c.contype IN ('c', 'f') GROUP BY c.conname ORDER BY c.conname;
 GO
@@ -310,6 +311,9 @@ EXEC sp_rename 'sprn6257_fkr_fk', 'sprn6257_fkr_fk2', 'OBJECT';
 GO
 
 SELECT name, type FROM sys.objects WHERE parent_object_id = OBJECT_ID('sprn6257_fkr') ORDER BY name;
+GO
+
+SELECT COUNT(*) AS fk_copies FROM pg_catalog.pg_constraint WHERE conrelid = OBJECT_ID('sprn6257_fkr') AND conparentid <> 0;
 GO
 
 SELECT COUNT(*) AS fkc_rows, COUNT(DISTINCT constraint_object_id) AS fkc_keys FROM sys.foreign_key_columns WHERE parent_object_id = OBJECT_ID('sprn6257_fkr');
