@@ -51,6 +51,12 @@ extern MigrationMode get_migration_mode(void);
 
 extern bool metadata_inconsistency_check_enabled(void);
 
+/* The session settings that change the ANTLR output, and their hash */
+struct StringInfoData;
+extern uint64 pltsql_antlr_parse_settings_image(struct StringInfoData *buf);
+extern const char *pltsql_antlr_parse_setting(const char *image, int len, int i, char **value);
+extern int	pltsql_antlr_parse_settings_count(void);
+
 /*
  * Defined in pl_handler.c for managing GUC stack
  */
