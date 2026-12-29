@@ -216,7 +216,7 @@ GO
 SELECT COUNT(*) FROM sys.babelfish_identifier_mapping WHERE original_identifier_name LIKE 'sprn6257_l%';
 GO
 
--- partitioned table: PK and UQ are renamed through sp_rename
+-- partitioned table: its constraints are renamed through sp_rename
 CREATE PARTITION FUNCTION sprn6257_pf (INT) AS RANGE RIGHT FOR VALUES (10, 20);
 GO
 
@@ -239,14 +239,42 @@ GO
 SELECT name FROM sys.indexes WHERE object_id = OBJECT_ID('sprn6257_pt') AND name IS NOT NULL ORDER BY name;
 GO
 
--- the internal procedure, given the table, renames a CHECK with its partition
--- copies, and a FOREIGN KEY on the table only: RENAME CONSTRAINT leaves the
--- copies of a FOREIGN KEY their old name, which OBJECT_ID still finds
-EXEC sys.babelfish_sp_rename_internal 'sprn6257_pt_ck', 'sprn6257_pt_ck_new', 'dbo', 'C', 'sprn6257_pt';
+-- the catalog views list each constraint of a partitioned table once, so
+-- sp_rename finds a CHECK or FOREIGN KEY by name
+SELECT name, type FROM sys.objects WHERE name LIKE 'sprn6257_pt_%' ORDER BY name;
 GO
 
-EXEC sys.babelfish_sp_rename_internal 'sprn6257_pt_fk', 'sprn6257_pt_fk_new', 'dbo', 'F', 'sprn6257_pt';
+SELECT name, type FROM sys.all_objects WHERE name LIKE 'sprn6257_pt_%' ORDER BY name;
 GO
+
+EXEC sp_rename 'sprn6257_pt_ck', 'sprn6257_pt_ck_new', 'OBJECT';
+GO
+
+EXEC sp_rename 'sprn6257_pt_fk', 'sprn6257_pt_fk_new', 'OBJECT';
+GO
+
+SELECT name, type FROM sys.objects WHERE name LIKE 'sprn6257_pt_%' ORDER BY name;
+GO
+
+-- the views of foreign keys list the renamed one once
+SELECT COUNT(*) AS fkc_rows, COUNT(DISTINCT constraint_object_id) AS fkc_keys FROM sys.foreign_key_columns WHERE parent_object_id = OBJECT_ID('sprn6257_pt');
+GO
+
+SELECT COUNT(*) AS sysfk_rows FROM sys.sysforeignkeys WHERE fkeyid = OBJECT_ID('sprn6257_pt');
+GO
+
+EXEC sp_fkeys @fktable_name = 'sprn6257_pt';
+GO
+
+-- the renamed constraints still hold
+INSERT INTO sprn6257_pt VALUES (5, 1, 99);
+GO
+
+INSERT INTO sprn6257_pt VALUES (15, -1, NULL);
+GO
+
+-- RENAME CONSTRAINT renames the partition copies of a CHECK but leaves those
+-- of a FOREIGN KEY their old name, which OBJECT_ID still finds
 
 SELECT c.conname, COUNT(*) AS copies FROM pg_catalog.pg_constraint c
 WHERE c.conname LIKE 'sprn6257[_]pt[_]%' AND c.contype IN ('c', 'f') GROUP BY c.conname ORDER BY c.conname;
@@ -262,6 +290,50 @@ DROP PARTITION SCHEME sprn6257_ps;
 GO
 
 DROP PARTITION FUNCTION sprn6257_pf;
+GO
+
+-- a FOREIGN KEY that references a partitioned table: PostgreSQL adds a copy
+-- per partition, which the catalog views do not list
+CREATE PARTITION FUNCTION sprn6257_fkpf (INT) AS RANGE RIGHT FOR VALUES (10, 20);
+GO
+
+CREATE PARTITION SCHEME sprn6257_fkps AS PARTITION sprn6257_fkpf ALL TO ([PRIMARY]);
+GO
+
+CREATE TABLE sprn6257_fkp (a INT NOT NULL, CONSTRAINT sprn6257_fkp_pk PRIMARY KEY (a)) ON sprn6257_fkps (a);
+GO
+
+CREATE TABLE sprn6257_fkr (x INT CONSTRAINT sprn6257_fkr_fk REFERENCES sprn6257_fkp (a), y INT CONSTRAINT sprn6257_fkr_ck CHECK (y > 0));
+GO
+
+EXEC sp_rename 'sprn6257_fkr_fk', 'sprn6257_fkr_fk2', 'OBJECT';
+GO
+
+SELECT name, type FROM sys.objects WHERE parent_object_id = OBJECT_ID('sprn6257_fkr') ORDER BY name;
+GO
+
+SELECT COUNT(*) AS fkc_rows, COUNT(DISTINCT constraint_object_id) AS fkc_keys FROM sys.foreign_key_columns WHERE parent_object_id = OBJECT_ID('sprn6257_fkr');
+GO
+
+SELECT COUNT(*) AS sysfk_rows FROM sys.sysforeignkeys WHERE fkeyid = OBJECT_ID('sprn6257_fkr');
+GO
+
+EXEC sp_fkeys @fktable_name = 'sprn6257_fkr';
+GO
+
+INSERT INTO sprn6257_fkr VALUES (5, 1);
+GO
+
+DROP TABLE sprn6257_fkr;
+GO
+
+DROP TABLE sprn6257_fkp;
+GO
+
+DROP PARTITION SCHEME sprn6257_fkps;
+GO
+
+DROP PARTITION FUNCTION sprn6257_fkpf;
 GO
 
 -- two tables of one schema with the same CHECK name: sp_rename reports the
