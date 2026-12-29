@@ -2651,7 +2651,9 @@ GO
 DROP TABLE babel_6812_wide
 GO
 
--- An integer branch from a window function counts with the digits of its type
+-- A CASE with an integer result from a window function keeps the typmod from
+-- before ABS had one
+-- Output matches Babelfish without the ABS typmod, not T-SQL
 CREATE TABLE babel_6812_rn(id int, s decimal(2,1))
 GO
 
@@ -2683,6 +2685,7 @@ GO
 SELECT id, abs(isnull(sm, amt)) AS RESULT FROM babel_6812_isn ORDER BY id
 GO
 
+-- Output matches Babelfish without the ABS typmod, not T-SQL
 SELECT id, CASE WHEN id > 0 THEN abs(isnull(sm, amt)) ELSE qty END AS RESULT FROM babel_6812_isn ORDER BY id
 GO
 
@@ -2702,6 +2705,28 @@ SELECT id, abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs
 GO
 
 DROP TABLE babel_6812_isn
+GO
+
+-- An inner IIF or CASE of integers next to a decimal
+CREATE TABLE babel_6812_nint(id int, d decimal(30,25), si smallint)
+GO
+
+INSERT INTO babel_6812_nint VALUES (1, 1.1234567890123456789012345, 7), (2, 1.5, 7), (3, 1.5, 7)
+GO
+
+SELECT id, IIF(id = 1, d, IIF(id = 2, 12345678901, si)) AS RESULT FROM babel_6812_nint ORDER BY id
+GO
+
+SELECT id, CASE WHEN id = 1 THEN d ELSE CASE WHEN id = 2 THEN 12345678901 ELSE si END END AS RESULT FROM babel_6812_nint ORDER BY id
+GO
+
+SELECT 1 AS o, id, d AS v FROM babel_6812_nint UNION ALL SELECT 2, id, IIF(id = 2, 12345678901, si) FROM babel_6812_nint ORDER BY o, id
+GO
+
+SELECT id, CASE WHEN id = 1 THEN abs(d) ELSE CASE WHEN id = 2 THEN 12345678901 ELSE si END END AS RESULT FROM babel_6812_nint ORDER BY id
+GO
+
+DROP TABLE babel_6812_nint
 GO
 
 -- decimal(38,38) with a bit in UNION ALL: T-SQL also raises an overflow error

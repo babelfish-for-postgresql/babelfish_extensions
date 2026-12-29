@@ -7729,7 +7729,7 @@ pltsql_exprTypmod(Plan *plan, Node *expr)
 		 * use get_numeric_typmod_from_exp function to get the typmod
  		 * from the expression node, when the expression type is numeric.
 		 */ 
-		result_typmod = resolve_numeric_typmod_from_exp(plan, expr, &found_typmod);
+		result_typmod = resolve_numeric_typmod_checked(plan, expr, &found_typmod);
 		if (!plan && !found_typmod)
 			return -1;
 	}

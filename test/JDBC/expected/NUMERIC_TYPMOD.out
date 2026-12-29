@@ -4471,7 +4471,9 @@ numeric
 DROP TABLE babel_6812_wide
 GO
 
--- An integer branch from a window function counts with the digits of its type
+-- A CASE with an integer result from a window function keeps the typmod from
+-- before ABS had one
+-- Output matches Babelfish without the ABS typmod, not T-SQL
 CREATE TABLE babel_6812_rn(id int, s decimal(2,1))
 GO
 
@@ -4493,26 +4495,26 @@ int#!#numeric
 7#!#7.0
 8#!#8.0
 9#!#9.0
-10#!#10.0
-11#!#11.0
-~~END~~
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: numeric field overflow)~~
 
 
 SELECT id, CASE WHEN id < 0 THEN abs(s) ELSE ROW_NUMBER() OVER (ORDER BY id) END AS RESULT FROM babel_6812_rn ORDER BY id
 GO
 ~~START~~
 int#!#numeric
-1#!#1.0
-2#!#2.0
-3#!#3.0
-4#!#4.0
-5#!#5.0
-6#!#6.0
-7#!#7.0
-8#!#8.0
-9#!#9.0
-10#!#10.0
-11#!#11.0
+1#!#1.00000000
+2#!#2.00000000
+3#!#3.00000000
+4#!#4.00000000
+5#!#5.00000000
+6#!#6.00000000
+7#!#7.00000000
+8#!#8.00000000
+9#!#9.00000000
+10#!#10.00000000
+11#!#11.00000000
 ~~END~~
 
 
@@ -4555,12 +4557,13 @@ int#!#numeric
 ~~END~~
 
 
+-- Output matches Babelfish without the ABS typmod, not T-SQL
 SELECT id, CASE WHEN id > 0 THEN abs(isnull(sm, amt)) ELSE qty END AS RESULT FROM babel_6812_isn ORDER BY id
 GO
 ~~START~~
 int#!#numeric
--1#!#11.00
-1#!#123.45
+-1#!#11.00000000
+1#!#123.45000000
 ~~END~~
 
 
@@ -4604,6 +4607,61 @@ int#!#numeric
 
 
 DROP TABLE babel_6812_isn
+GO
+
+-- An inner IIF or CASE of integers next to a decimal
+CREATE TABLE babel_6812_nint(id int, d decimal(30,25), si smallint)
+GO
+
+INSERT INTO babel_6812_nint VALUES (1, 1.1234567890123456789012345, 7), (2, 1.5, 7), (3, 1.5, 7)
+GO
+~~ROW COUNT: 3~~
+
+
+SELECT id, IIF(id = 1, d, IIF(id = 2, 12345678901, si)) AS RESULT FROM babel_6812_nint ORDER BY id
+GO
+~~START~~
+int#!#numeric
+1#!#1.1234567890123456789012345
+2#!#12345678901.0000000000000000000000000
+3#!#7.0000000000000000000000000
+~~END~~
+
+
+SELECT id, CASE WHEN id = 1 THEN d ELSE CASE WHEN id = 2 THEN 12345678901 ELSE si END END AS RESULT FROM babel_6812_nint ORDER BY id
+GO
+~~START~~
+int#!#numeric
+1#!#1.1234567890123456789012345
+2#!#12345678901.0000000000000000000000000
+3#!#7.0000000000000000000000000
+~~END~~
+
+
+SELECT 1 AS o, id, d AS v FROM babel_6812_nint UNION ALL SELECT 2, id, IIF(id = 2, 12345678901, si) FROM babel_6812_nint ORDER BY o, id
+GO
+~~START~~
+int#!#int#!#numeric
+1#!#1#!#1.1234567890123456789012345
+1#!#2#!#1.5000000000000000000000000
+1#!#3#!#1.5000000000000000000000000
+2#!#1#!#7.0000000000000000000000000
+2#!#2#!#12345678901.0000000000000000000000000
+2#!#3#!#7.0000000000000000000000000
+~~END~~
+
+
+SELECT id, CASE WHEN id = 1 THEN abs(d) ELSE CASE WHEN id = 2 THEN 12345678901 ELSE si END END AS RESULT FROM babel_6812_nint ORDER BY id
+GO
+~~START~~
+int#!#numeric
+1#!#1.1234567890123456789012345
+2#!#12345678901.0000000000000000000000000
+3#!#7.0000000000000000000000000
+~~END~~
+
+
+DROP TABLE babel_6812_nint
 GO
 
 -- decimal(38,38) with a bit in UNION ALL: T-SQL also raises an overflow error

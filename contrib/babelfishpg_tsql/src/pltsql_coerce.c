@@ -1265,8 +1265,8 @@ is_namespace_sys_or_pg_catalog(Oid nspoid)
 }
 
 /*
- * Resolve as before ABS had a typmod, with integer branches skipped:
- * the common typmod of exprs if given, else the typmod of expr.
+ * Resolve as before ABS had a typmod: the common typmod of exprs if given,
+ * else the typmod of expr.
  */
 static int32
 resolve_typmod_skip_abs(Plan *plan, Node *expr, List *exprs, bool *found)
@@ -1287,6 +1287,23 @@ resolve_typmod_skip_abs(Plan *plan, Node *expr, List *exprs, bool *found)
 		skip_abs_typmod = saved;
 	}
 	PG_END_TRY();
+	return typmod;
+}
+
+/*
+ * The typmod of a numeric expression for its result type. If a part of it
+ * cannot be resolved, use the typmod from before ABS had one.
+ */
+int32
+resolve_numeric_typmod_checked(Plan *plan, Node *expr, bool *found)
+{
+	bool		found_typmod;
+	int32		typmod = resolve_numeric_typmod_from_exp(plan, expr, &found_typmod);
+
+	if (!found_typmod && !skip_abs_typmod)
+		typmod = resolve_typmod_skip_abs(plan, expr, NIL, &found_typmod);
+	if (found != NULL)
+		*found = found_typmod;
 	return typmod;
 }
 
@@ -1609,11 +1626,6 @@ resolve_numeric_typmod_from_exp(Plan *plan, Node *expr, bool *found)
 				 * casting the operand without typmod to the other operand's
 				 * type and typmod then do the operation.
 				 */
-				/* One operand unknown: resolve as before ABS had a typmod. */
-				if (list_length(op->args) == 2 && !skip_abs_typmod &&
-					(typmod1 == -1) != (typmod2 == -1))
-					return resolve_typmod_skip_abs(plan, expr, NIL, found);
-
 				if (typmod1 == -1 && typmod2 == -1)
 				{
 					/*
@@ -1862,7 +1874,7 @@ resolve_numeric_typmod_from_exp(Plan *plan, Node *expr, bool *found)
 				ListCell	*lc;
 				Node		*arg;
 				int32		arg_typmod;
-				uint8_t		precision,
+				int32		precision,
 						max_integral_precision = 0,
 						scale,
 						max_scale = 0;
@@ -1894,9 +1906,12 @@ resolve_numeric_typmod_from_exp(Plan *plan, Node *expr, bool *found)
 					max_scale = Max(scale, max_scale);
 					max_integral_precision = Max(precision - scale, max_integral_precision);
 				}
-				/* More than 38 digits: resolve as before. */
+				/* More than 38 digits: unknown. */
 				if (max_integral_precision + max_scale > TDS_MAX_NUM_PRECISION && !skip_abs_typmod)
-					return resolve_typmod_skip_abs(plan, expr, NIL, found);
+				{
+					if (found != NULL) *found = false;
+					return -1;
+				}
 				return (((max_integral_precision + max_scale) << 16) | max_scale) + VARHDRSZ;
 			}
 		case T_CaseExpr:
@@ -1922,7 +1937,14 @@ resolve_numeric_typmod_from_exp(Plan *plan, Node *expr, bool *found)
 
 				/* Add the default result to the list of results */
 				resultexprs = lappend(resultexprs, (Node *) case_expr->defresult);
-				return tsql_select_common_typmod_hook(NULL, resultexprs, NUMERICOID);
+				{
+					int32		typmod = tsql_select_common_typmod_hook(NULL, resultexprs, NUMERICOID);
+
+					/* An unknown result is not found. */
+					if (typmod == -1 && !skip_abs_typmod && found != NULL)
+						*found = false;
+					return typmod;
+				}
 			}
 		case T_Aggref:
 			{
@@ -3454,7 +3476,6 @@ tsql_select_common_typmod_hook(ParseState *pstate, List *exprs, Oid common_type)
 			scale = 0,
 			integralDigitCount = 0,
 			numeric_result_typmod = -1;
-	bool		unresolved_numeric = false;
 	ListCell	*lc;
 	common_utility_plugin *utilptr = common_utility_plugin_ptr;
 
@@ -3508,23 +3529,13 @@ tsql_select_common_typmod_hook(ParseState *pstate, List *exprs, Oid common_type)
 					bool		found_typmod;
 
 					typmod = resolve_numeric_typmod_from_exp(NULL, expr, &found_typmod);
-					/* A guessed typmod counts as unknown. */
-					if (!found_typmod && !skip_abs_typmod && is_numeric_datatype(type))
-						unresolved_numeric = true;
+					/* A result is not known: resolve as before ABS had a typmod. */
+					if ((typmod == -1 || !found_typmod) && !skip_abs_typmod &&
+						is_tsql_exact_numeric_type(type) &&
+						!(IsA(expr, Const) && ((Const *) expr)->constisnull))
+						return resolve_typmod_skip_abs(NULL, NULL, exprs, NULL);
 				}
-				if (!is_tsql_exact_numeric_type(type))
-					continue;
-
-				/* Integers count with the digits of their largest value. */
-				if (typmod == -1 && !skip_abs_typmod &&
-					!(IsA(expr, Const) && ((Const *) expr)->constisnull))
-				{
-					if (is_numeric_datatype(type))
-						unresolved_numeric = true;
-					else
-						typmod = get_default_typmod_for_fixedsize_dataypes(type);
-				}
-				if (typmod == -1)
+				if (typmod == -1 || !is_tsql_exact_numeric_type(type))
 					continue;
 
 				scale = (typmod - VARHDRSZ) & 0xffff;
@@ -3619,12 +3630,7 @@ tsql_select_common_typmod_hook(ParseState *pstate, List *exprs, Oid common_type)
 	}
 
 	if (common_type == NUMERICOID || getBaseType(common_type) == NUMERICOID)
-	{
-		/* A decimal branch with unknown typmod: resolve as before. */
-		if (unresolved_numeric)
-			return resolve_typmod_skip_abs(NULL, NULL, exprs, NULL);
 		return numeric_result_typmod;
-	}
 		
 	return max_typmods;
 }
