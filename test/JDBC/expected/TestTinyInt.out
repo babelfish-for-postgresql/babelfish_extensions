@@ -1,5 +1,5 @@
-CREATE TABLE TINYINT_dt (a TINYINT)
-prepst#!# INSERT INTO TINYINT_dt(a) values(?) #!#TINYINT|-|a|-|0
+CREATE TABLE h7730c7_TINYINT_dt (a TINYINT)
+prepst#!# INSERT INTO h7730c7_TINYINT_dt(a) values(?) #!#TINYINT|-|a|-|0
 ~~ROW COUNT: 1~~
 
 prepst#!#exec#!#TINYINT|-|a|-|-10
@@ -31,7 +31,7 @@ prepst#!#exec#!#TINYINT|-|a|-|255
 prepst#!#exec#!#TINYINT|-|a|-|<NULL>
 ~~ROW COUNT: 1~~
 
-SELECT * FROM TINYINT_dt;
+SELECT * FROM h7730c7_TINYINT_dt;
 ~~START~~
 tinyint
 0
@@ -45,39 +45,39 @@ tinyint
 <NULL>
 ~~END~~
 
-INSERT INTO TINYINT_dt(a) values(0)
+INSERT INTO h7730c7_TINYINT_dt(a) values(0)
 ~~ROW COUNT: 1~~
 
-INSERT INTO TINYINT_dt(a) values(120)
+INSERT INTO h7730c7_TINYINT_dt(a) values(120)
 ~~ROW COUNT: 1~~
 
-INSERT INTO TINYINT_dt(a) values(100)
+INSERT INTO h7730c7_TINYINT_dt(a) values(100)
 ~~ROW COUNT: 1~~
 
-INSERT INTO TINYINT_dt(a) values(004)
+INSERT INTO h7730c7_TINYINT_dt(a) values(004)
 ~~ROW COUNT: 1~~
 
-INSERT INTO TINYINT_dt(a) values(0)
+INSERT INTO h7730c7_TINYINT_dt(a) values(0)
 ~~ROW COUNT: 1~~
 
-INSERT INTO TINYINT_dt(a) values(002)
+INSERT INTO h7730c7_TINYINT_dt(a) values(002)
 ~~ROW COUNT: 1~~
 
-INSERT INTO TINYINT_dt(a) values(86)
+INSERT INTO h7730c7_TINYINT_dt(a) values(86)
 ~~ROW COUNT: 1~~
 
-INSERT INTO TINYINT_dt(a) values(1000)
+INSERT INTO h7730c7_TINYINT_dt(a) values(1000)
 ~~ERROR (Code: 220)~~
 
 ~~ERROR (Message: value for domain tinyint violates check constraint "tinyint_check")~~
 
-INSERT INTO TINYINT_dt(a) values(255)
+INSERT INTO h7730c7_TINYINT_dt(a) values(255)
 ~~ROW COUNT: 1~~
 
-INSERT INTO TINYINT_dt(a) values(NULL)
+INSERT INTO h7730c7_TINYINT_dt(a) values(NULL)
 ~~ROW COUNT: 1~~
 
-SELECT * FROM TINYINT_dt;
+SELECT * FROM h7730c7_TINYINT_dt;
 ~~START~~
 tinyint
 0
@@ -100,4 +100,4 @@ tinyint
 <NULL>
 ~~END~~
 
-DROP TABLE TINYINT_dt;
+DROP TABLE h7730c7_TINYINT_dt;

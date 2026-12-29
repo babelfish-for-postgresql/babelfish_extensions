@@ -1,5 +1,5 @@
 -- Clean up
-drop table TestDatetimeoffset_vu_prepare_testing;
+drop table h3ab400_TestDatetimeoffset_vu_prepare_testing;
 go
 drop table TestDatetimeoffset_vu_prepare_t1;
 go

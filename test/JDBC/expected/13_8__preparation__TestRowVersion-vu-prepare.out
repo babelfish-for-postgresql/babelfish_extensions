@@ -125,18 +125,18 @@ create table testrowversion_t14(id int, rv rowversion);
 go
 
 -- dbts value should not be constant inside a transaction
-create table babel_3139_t(c1 int, rv rowversion, dbts_after_insert binary(8));
+create table h01adb7_babel_3139_t(c1 int, rv rowversion, dbts_after_insert binary(8));
 go
 
 
 
 begin tran;
-insert into babel_3139_t(c1) values(1);
-update babel_3139_t set dbts_after_insert = @@dbts where c1 = 1;
-insert into babel_3139_t(c1) values(2);
-update babel_3139_t set dbts_after_insert = @@dbts where c1 = 2;
-insert into babel_3139_t(c1) values(3);
-update babel_3139_t set dbts_after_insert = @@dbts where c1 = 3;
+insert into h01adb7_babel_3139_t(c1) values(1);
+update h01adb7_babel_3139_t set dbts_after_insert = @@dbts where c1 = 1;
+insert into h01adb7_babel_3139_t(c1) values(2);
+update h01adb7_babel_3139_t set dbts_after_insert = @@dbts where c1 = 2;
+insert into h01adb7_babel_3139_t(c1) values(3);
+update h01adb7_babel_3139_t set dbts_after_insert = @@dbts where c1 = 3;
 commit;
 go
 ~~ROW COUNT: 1~~

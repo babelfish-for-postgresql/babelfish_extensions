@@ -1,20 +1,20 @@
-select name from sys.columns where name = 'Test';
+select name from sys.columns where name = 'hc6e93b_Test';
 go
 ~~START~~
 varchar
-test
+hc6e93b_test
 ~~END~~
 
 
-select name from sys.columns where name = 'TesT';
+select name from sys.columns where name = 'hc6e93b_TesT';
 go
 ~~START~~
 varchar
-test
+hc6e93b_test
 ~~END~~
 
 
-select COUNT(*) FROM sys.tables WHERE name = 'cameltable';
+select COUNT(*) FROM sys.tables WHERE name = 'hc6e93b_cameltable';
 go
 ~~START~~
 int
@@ -22,7 +22,7 @@ int
 ~~END~~
 
 
-select COUNT(*) FROM sys.tables WHERE name = 'CAMELTABLE';
+select COUNT(*) FROM sys.tables WHERE name = 'hc6e93b_CAMELTABLE';
 go
 ~~START~~
 int
@@ -30,7 +30,7 @@ int
 ~~END~~
 
 
-select COUNT(*) FROM sys.tables WHERE name = 'CaMeLtAbLe';
+select COUNT(*) FROM sys.tables WHERE name = 'hc6e93b_CaMeLtAbLe';
 go
 ~~START~~
 int
@@ -46,23 +46,23 @@ int
 ~~END~~
 
 
-select name from sys.databases where name = 'test';
+select name from sys.databases where name = 'hc6e93b_test';
 go
 ~~START~~
 varchar
-test
+hc6e93b_test
 ~~END~~
 
 
-select name from sys.databases where name = 'TEST';
+select name from sys.databases where name = 'hc6e93b_TEST';
 go
 ~~START~~
 varchar
-test
+hc6e93b_test
 ~~END~~
 
 
-select * from vB;
+select * from hc6e93b_vB;
 go
 ~~START~~
 text
@@ -72,11 +72,11 @@ case-insensitive
 
 SELECT t.TABLE_NAME
 FROM INFORMATION_SCHEMA.TABLES AS t
-JOIN sys.objects o ON t.TABLE_NAME = o.name where o.name = 'mytable';
+JOIN sys.objects o ON t.TABLE_NAME = o.name where o.name = 'hc6e93b_mytable';
 go
 ~~START~~
 varchar
-mytable
+hc6e93b_mytable
 ~~END~~
 
 
@@ -106,8 +106,8 @@ varchar#!#bbf_unicode_cp1_ci_as
 ~~END~~
 
 
-create table t_rcv16 (a [dbo].[myTyp6]);
+create table hc6e93b_t_rcv16 (a [dbo].[hc6e93b_myTyp6]);
 go
 
-create table t_rcv17(a dbo.myTyp6);
+create table hc6e93b_t_rcv17(a dbo.hc6e93b_myTyp6);
 go

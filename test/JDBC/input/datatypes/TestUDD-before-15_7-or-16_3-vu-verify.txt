@@ -1,2 +1,2 @@
-SELECT * FROM udd_dt1;
-SELECT * FROM udd_dt2;
+SELECT * FROM h57e64d_udd_dt1;
+SELECT * FROM h57e64d_udd_dt2;

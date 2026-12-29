@@ -1,5 +1,5 @@
-CREATE TABLE FLOAT_dt (a FLOAT)
-prepst#!# INSERT INTO FLOAT_dt(a) values(?) #!#FLOAT|-|a|-|0
+CREATE TABLE h66e035_FLOAT_dt (a FLOAT)
+prepst#!# INSERT INTO h66e035_FLOAT_dt(a) values(?) #!#FLOAT|-|a|-|0
 ~~ROW COUNT: 1~~
 
 prepst#!#exec#!#FLOAT|-|a|-|1.050
@@ -29,7 +29,7 @@ prepst#!#exec#!#FLOAT|-|a|-|1.79E+308
 prepst#!#exec#!#FLOAT|-|a|-|<NULL>
 ~~ROW COUNT: 1~~
 
-SELECT * FROM FLOAT_dt;
+SELECT * FROM h66e035_FLOAT_dt;
 ~~START~~
 float
 0.0
@@ -44,37 +44,37 @@ float
 <NULL>
 ~~END~~
 
-INSERT INTO FLOAT_dt(a) values(0)
+INSERT INTO h66e035_FLOAT_dt(a) values(0)
 ~~ROW COUNT: 1~~
 
-INSERT INTO FLOAT_dt(a) values(1.050)
+INSERT INTO h66e035_FLOAT_dt(a) values(1.050)
 ~~ROW COUNT: 1~~
 
-INSERT INTO FLOAT_dt(a) values(01.05)
+INSERT INTO h66e035_FLOAT_dt(a) values(01.05)
 ~~ROW COUNT: 1~~
 
-INSERT INTO FLOAT_dt(a) values(-004)
+INSERT INTO h66e035_FLOAT_dt(a) values(-004)
 ~~ROW COUNT: 1~~
 
-INSERT INTO FLOAT_dt(a) values(-0122455324.5)
+INSERT INTO h66e035_FLOAT_dt(a) values(-0122455324.5)
 ~~ROW COUNT: 1~~
 
-INSERT INTO FLOAT_dt(a) values(-000002)
+INSERT INTO h66e035_FLOAT_dt(a) values(-000002)
 ~~ROW COUNT: 1~~
 
-INSERT INTO FLOAT_dt(a) values(0000000000000000086)
+INSERT INTO h66e035_FLOAT_dt(a) values(0000000000000000086)
 ~~ROW COUNT: 1~~
 
-INSERT INTO FLOAT_dt(a) values(-1.79E+308)
+INSERT INTO h66e035_FLOAT_dt(a) values(-1.79E+308)
 ~~ROW COUNT: 1~~
 
-INSERT INTO FLOAT_dt(a) values(1.79E+308)
+INSERT INTO h66e035_FLOAT_dt(a) values(1.79E+308)
 ~~ROW COUNT: 1~~
 
-INSERT INTO FLOAT_dt(a) values(NULL)
+INSERT INTO h66e035_FLOAT_dt(a) values(NULL)
 ~~ROW COUNT: 1~~
 
-SELECT * FROM FLOAT_dt;
+SELECT * FROM h66e035_FLOAT_dt;
 ~~START~~
 float
 0.0
@@ -99,4 +99,4 @@ float
 <NULL>
 ~~END~~
 
-DROP TABLE FLOAT_dt;
+DROP TABLE h66e035_FLOAT_dt;

@@ -1,5 +1,5 @@
-CREATE TABLE REAL_dt (a REAL)
-prepst#!# INSERT INTO REAL_dt(a) values(?) #!#REAL|-|a|-|0
+CREATE TABLE h5388c6_REAL_dt (a REAL)
+prepst#!# INSERT INTO h5388c6_REAL_dt(a) values(?) #!#REAL|-|a|-|0
 ~~ROW COUNT: 1~~
 
 prepst#!#exec#!#REAL|-|a|-|1.050
@@ -29,7 +29,7 @@ prepst#!#exec#!#REAL|-|a|-|3.40E+38
 prepst#!#exec#!#REAL|-|a|-|<NULL>
 ~~ROW COUNT: 1~~
 
-SELECT * FROM REAL_dt;
+SELECT * FROM h5388c6_REAL_dt;
 ~~START~~
 real
 0.0
@@ -44,37 +44,37 @@ real
 <NULL>
 ~~END~~
 
-INSERT INTO REAL_dt(a) values(0)
+INSERT INTO h5388c6_REAL_dt(a) values(0)
 ~~ROW COUNT: 1~~
 
-INSERT INTO REAL_dt(a) values(1.050)
+INSERT INTO h5388c6_REAL_dt(a) values(1.050)
 ~~ROW COUNT: 1~~
 
-INSERT INTO REAL_dt(a) values(01.05)
+INSERT INTO h5388c6_REAL_dt(a) values(01.05)
 ~~ROW COUNT: 1~~
 
-INSERT INTO REAL_dt(a) values(-004)
+INSERT INTO h5388c6_REAL_dt(a) values(-004)
 ~~ROW COUNT: 1~~
 
-INSERT INTO REAL_dt(a) values(-0122455324.5)
+INSERT INTO h5388c6_REAL_dt(a) values(-0122455324.5)
 ~~ROW COUNT: 1~~
 
-INSERT INTO REAL_dt(a) values(-000002)
+INSERT INTO h5388c6_REAL_dt(a) values(-000002)
 ~~ROW COUNT: 1~~
 
-INSERT INTO REAL_dt(a) values(0000000000000000086)
+INSERT INTO h5388c6_REAL_dt(a) values(0000000000000000086)
 ~~ROW COUNT: 1~~
 
-INSERT INTO REAL_dt(a) values(-3.40E+38)
+INSERT INTO h5388c6_REAL_dt(a) values(-3.40E+38)
 ~~ROW COUNT: 1~~
 
-INSERT INTO REAL_dt(a) values(3.40E+38)
+INSERT INTO h5388c6_REAL_dt(a) values(3.40E+38)
 ~~ROW COUNT: 1~~
 
-INSERT INTO REAL_dt(a) values(NULL)
+INSERT INTO h5388c6_REAL_dt(a) values(NULL)
 ~~ROW COUNT: 1~~
 
-SELECT * FROM REAL_dt;
+SELECT * FROM h5388c6_REAL_dt;
 ~~START~~
 real
 0.0
@@ -99,4 +99,4 @@ real
 <NULL>
 ~~END~~
 
-DROP TABLE REAL_dt;
+DROP TABLE h5388c6_REAL_dt;

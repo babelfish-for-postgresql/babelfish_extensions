@@ -1,4 +1,4 @@
-SELECT * FROM money_dt;
+SELECT * FROM ha59bb0_money_dt;
 ~~START~~
 money
 10.0500

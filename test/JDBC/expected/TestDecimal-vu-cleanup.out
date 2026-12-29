@@ -1,21 +1,21 @@
-DROP TABLE testdecimal_table1;
+DROP TABLE hfbef4b_testdecimal_table1;
 
-DROP TABLE testdecimal_table2;
+DROP TABLE hfbef4b_testdecimal_table2;
 
 # JIRA 507, WORKING FOR BABEL
-DROP TABLE testdecimal_table3;
+DROP TABLE hfbef4b_testdecimal_table3;
 
-DROP TABLE testdecimal_table4;
+DROP TABLE hfbef4b_testdecimal_table4;
 
-DROP TABLE testdecimal_table5;
+DROP TABLE hfbef4b_testdecimal_table5;
 
-DROP TABLE testdecimal_table6;
+DROP TABLE hfbef4b_testdecimal_table6;
 
-DROP TABLE testdecimal_table7;
+DROP TABLE hfbef4b_testdecimal_table7;
 
-DROP TABLE testdecimal_table8;
+DROP TABLE hfbef4b_testdecimal_table8;
 
-DROP TABLE testdecimal_table9;
+DROP TABLE hfbef4b_testdecimal_table9;
 
 # BABEL-3074
 DROP TABLE testdecimal_overflow_test1;
