@@ -121,6 +121,8 @@
 
 #define TDS_NUMERIC_MAX_PRECISION	38
 #define MAX_BINARY_SIZE 8000
+#define MAX_VARCHAR_SIZE 8000
+#define MAX_NVARCHAR_SIZE 4000
 
 /* Constants for UNPIVOT info list structure */
 #define UNPIVOT_TAG_INDEX           0  /* "UNPIVOT" string tag */
@@ -9158,6 +9160,21 @@ is_enr_to_sys_object_dependency(const ObjectAddress *depender, const ObjectAddre
 }
 
 /*
+ * in_recursive_cte - whether the query being analyzed is inside a recursive
+ * CTE, at any depth
+ */
+static bool
+in_recursive_cte(ParseState *pstate)
+{
+	for (; pstate != NULL; pstate = pstate->parentParseState)
+	{
+		if (pstate->p_parent_cte && pstate->p_parent_cte->cterecursive)
+			return true;
+	}
+	return false;
+}
+
+/*
  * tsql_set_typmod_udf_string
  *
  * A call of a T-SQL scalar function declared RETURNS varchar(n) /
@@ -9166,10 +9183,11 @@ is_enr_to_sys_object_dependency(const ObjectAddress *depender, const ObjectAddre
  * declared length is stored in pg_proc.probin, and the PL/tsql executor
  * already casts the returned value to it (truncating, as T-SQL does), so
  * the value always fits: a RelabelType carrying the declared typmod is
- * enough.
+ * enough. It is marked as an explicit cast, so that ORDER BY and GROUP BY
+ * items still match the same call in the select list.
  */
 static Node *
-tsql_set_typmod_udf_string(Node *expr)
+tsql_set_typmod_udf_string(ParseState *pstate, Node *expr)
 {
 	FuncExpr   *func = (FuncExpr *) expr;
 	Oid			rettype = func->funcresulttype;
@@ -9183,11 +9201,23 @@ tsql_set_typmod_udf_string(Node *expr)
 		return expr;
 
 	/*
+	 * A recursive CTE needs the same typmod in its non-recursive and
+	 * recursive terms, and string built-ins such as UPPER, LEFT or SUBSTRING
+	 * return no length: a length on a call in the non-recursive term would
+	 * make such a query fail. Leave calls inside a recursive CTE as before.
+	 */
+	if (in_recursive_cte(pstate))
+		return expr;
+
+	/*
 	 * Only PL/tsql functions store their result typmod in probin (as JSON);
 	 * for any other function this returns -1. varchar(max) / nvarchar(max)
-	 * give no positive length either.
+	 * give no positive length either. The typmod array holds the parameters
+	 * and then the result, so pass the number of declared parameters: a call
+	 * that omits defaulted arguments has fewer arguments here, as defaults
+	 * are only added by the planner.
 	 */
-	typmod = probin_read_ret_typmod(func->funcid, list_length(func->args),
+	typmod = probin_read_ret_typmod(func->funcid, get_func_nargs(func->funcid),
 									rettype);
 	if (typmod <= VARHDRSZ)
 		return expr;
@@ -9201,12 +9231,12 @@ tsql_set_typmod_udf_string(Node *expr)
 	 * before.
 	 */
 	max_len = (*common_utility_plugin_ptr->is_tsql_nvarchar_datatype) (rettype) ?
-		4000 : 8000;
+		MAX_NVARCHAR_SIZE : MAX_VARCHAR_SIZE;
 	if (typmod - VARHDRSZ > max_len)
 		return expr;
 
 	return (Node *) makeRelabelType((Expr *) func, rettype, typmod,
-									func->funccollid, COERCE_IMPLICIT_CAST);
+									func->funccollid, COERCE_EXPLICIT_CAST);
 }
 
 static Node*
@@ -9339,7 +9369,7 @@ pltsql_post_transform_expr_recurse(ParseState *pstate, Node *expr)
 			}
 		case T_FuncExpr:
 			{
-				expr = tsql_set_typmod_udf_string(expr);
+				expr = tsql_set_typmod_udf_string(pstate, expr);
 				break;
 			}
 

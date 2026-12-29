@@ -845,7 +845,7 @@ exec_run_dml_with_output(PLtsql_execstate *estate, PLtsql_stmt_push_result *stmt
  * exec_scalar_func_target - the function call of the SELECT built for
  * EXEC on a scalar function, or NULL. The call may be wrapped in a
  * RelabelType that carries the declared length of a varchar(n) /
- * nvarchar(n) result (see set_udf_string_result_typmod).
+ * nvarchar(n) result (see tsql_set_typmod_udf_string in hooks.c).
  */
 static FuncExpr *
 exec_scalar_func_target(TargetEntry *target)

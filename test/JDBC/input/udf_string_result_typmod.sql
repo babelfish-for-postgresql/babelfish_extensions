@@ -187,6 +187,53 @@ EXEC @r = dbo.n4001
 SELECT @r AS r
 GO
 
+-- omitted defaulted arguments: the result keeps its own length, not the
+-- length of the last parameter
+CREATE FUNCTION dbo.ndef (@a NVARCHAR(30), @b NVARCHAR(1) = N'x') RETURNS NVARCHAR(30) AS BEGIN RETURN @a + @b END
+GO
+
+SELECT dbo.ndef(N'hello') AS omitted, dbo.ndef(N'hello', DEFAULT) AS dflt, dbo.ndef(N'hello', N'y') AS given
+GO
+
+EXEC dbo.describe_result N'SELECT dbo.ndef(N''hello'') AS omitted, dbo.ndef(N''hello'', DEFAULT) AS dflt'
+GO
+
+DECLARE @r NVARCHAR(30)
+EXEC @r = dbo.ndef @a = N'hello'
+SELECT @r AS r
+GO
+
+-- ORDER BY and GROUP BY items match the same call in the select list
+SELECT DISTINCT dbo.v5(v30) AS u FROM dbo.t ORDER BY dbo.v5(v30)
+GO
+
+SELECT dbo.v5(v30) AS u, COUNT(*) AS c FROM dbo.t GROUP BY dbo.v5(v30) ORDER BY dbo.v5(v30)
+GO
+
+-- inside a recursive CTE the call keeps no length, so that the recursive term
+-- may use string built-ins that return none
+WITH r (n, s) AS (SELECT 1, dbo.v5('ab') UNION ALL SELECT n + 1, UPPER(s) FROM r WHERE n < 3)
+SELECT n, s FROM r
+GO
+
+-- (LEFT is shadowed by dbo.[left] in this database)
+WITH r (n, s) AS (SELECT 1, dbo.v5('ABC') UNION ALL SELECT n + 1, LOWER(s) FROM r WHERE n < 3)
+SELECT n, s FROM r
+GO
+
+WITH r (n, s) AS (SELECT 1, dbo.v5('abc') UNION ALL SELECT n + 1, SUBSTRING(s, 2, 5) FROM r WHERE n < 3)
+SELECT n, s FROM r
+GO
+
+-- a call outside the recursive CTE keeps its length
+WITH r (n, s) AS (SELECT 1, dbo.v5('ab') UNION ALL SELECT n + 1, UPPER(s) FROM r WHERE n < 3)
+SELECT s, dbo.v5(s) AS u INTO dbo.cte_result FROM r
+GO
+
+SELECT c.name, t.name AS type_name, c.max_length FROM sys.columns c JOIN sys.types t ON t.user_type_id = c.user_type_id
+WHERE c.object_id = OBJECT_ID('dbo.cte_result') ORDER BY c.column_id
+GO
+
 USE master
 GO
 
