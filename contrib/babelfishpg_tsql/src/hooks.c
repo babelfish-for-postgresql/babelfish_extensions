@@ -9237,11 +9237,17 @@ in_weak_view_definition(void)
  * A call of a T-SQL scalar function declared RETURNS varchar(n) /
  * nvarchar(n) has typmod -1, because PostgreSQL does not keep the typmod of
  * a function result: clients then see varchar(max) / nvarchar(max). The
- * declared length is stored in pg_proc.probin, and the PL/tsql executor
- * already casts the returned value to it (truncating, as T-SQL does), so
- * the value always fits: a RelabelType carrying the declared typmod is
- * enough. It is marked as an explicit cast, so that ORDER BY and GROUP BY
- * items still match the same call in the select list.
+ * declared length is stored in pg_proc.probin, so add a length coercion to
+ * it.
+ *
+ * The PL/tsql executor already casts the returned value to that length, so
+ * the coercion normally changes nothing. It is not a plain RelabelType
+ * because a view keeps the length it was created with, while CREATE OR
+ * REPLACE FUNCTION from the PostgreSQL endpoint can give the function a
+ * longer result: a value longer than the length in the TDS metadata ends the
+ * session. The coercion is an explicit cast, which truncates silently, and
+ * which lets ORDER BY and GROUP BY items match the same call in the select
+ * list.
  */
 static Node *
 tsql_set_typmod_udf_string(ParseState *pstate, Node *expr)
@@ -9302,8 +9308,8 @@ tsql_set_typmod_udf_string(ParseState *pstate, Node *expr)
 	if (typmod - VARHDRSZ > max_len)
 		return expr;
 
-	return (Node *) makeRelabelType((Expr *) func, rettype, typmod,
-									func->funccollid, COERCE_EXPLICIT_CAST);
+	return coerce_to_target_type(pstate, expr, rettype, rettype, typmod,
+								 COERCION_EXPLICIT, COERCE_EXPLICIT_CAST, -1);
 }
 
 static Node*

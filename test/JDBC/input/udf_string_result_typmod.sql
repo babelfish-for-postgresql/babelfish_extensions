@@ -117,7 +117,7 @@ GO
 SELECT dbo.v5(v30) AS v5, dbo.n3(n30) AS n3, dbo.vmax(v30) AS vm INTO dbo.t_into FROM dbo.t
 GO
 
-SELECT c.name, TYPE_NAME(c.system_type_id) AS type_name, c.max_length FROM sys.columns AS c WHERE c.object_id = OBJECT_ID('dbo.t_into') ORDER BY c.column_id
+EXEC dbo.describe_result N'SELECT * FROM dbo.t_into'
 GO
 
 -- GROUP BY / ORDER BY on the call still match the select list
@@ -203,26 +203,23 @@ EXEC @r = dbo.ndef @a = N'hello'
 SELECT @r AS r
 GO
 
--- ORDER BY and GROUP BY items match the same call in the select list
+-- with DISTINCT, an ORDER BY item must match the call in the select list
 SELECT DISTINCT dbo.v5(v30) AS u FROM dbo.t ORDER BY dbo.v5(v30)
-GO
-
-SELECT dbo.v5(v30) AS u, COUNT(*) AS c FROM dbo.t GROUP BY dbo.v5(v30) ORDER BY dbo.v5(v30)
 GO
 
 -- inside a recursive CTE the call keeps no length, so that the recursive term
 -- may use string built-ins that return none
 WITH r (n, s) AS (SELECT 1, dbo.v5('ab') UNION ALL SELECT n + 1, UPPER(s) FROM r WHERE n < 3)
-SELECT n, s FROM r
+SELECT n, s FROM r ORDER BY n
 GO
 
 -- (LEFT is shadowed by dbo.[left] in this database)
 WITH r (n, s) AS (SELECT 1, dbo.v5('ABC') UNION ALL SELECT n + 1, LOWER(s) FROM r WHERE n < 3)
-SELECT n, s FROM r
+SELECT n, s FROM r ORDER BY n
 GO
 
 WITH r (n, s) AS (SELECT 1, dbo.v5('abc') UNION ALL SELECT n + 1, SUBSTRING(s, 2, 5) FROM r WHERE n < 3)
-SELECT n, s FROM r
+SELECT n, s FROM r ORDER BY n
 GO
 
 -- a call outside the recursive CTE keeps its length
@@ -230,8 +227,7 @@ WITH r (n, s) AS (SELECT 1, dbo.v5('ab') UNION ALL SELECT n + 1, UPPER(s) FROM r
 SELECT s, dbo.v5(s) AS u INTO dbo.cte_result FROM r
 GO
 
-SELECT c.name, t.name AS type_name, c.max_length FROM sys.columns c JOIN sys.types t ON t.user_type_id = c.user_type_id
-WHERE c.object_id = OBJECT_ID('dbo.cte_result') ORDER BY c.column_id
+EXEC dbo.describe_result N'SELECT * FROM dbo.cte_result'
 GO
 
 -- a cast of the call gives the length of the cast
@@ -245,10 +241,13 @@ GO
 CREATE FUNCTION dbo.fview (@p VARCHAR(30)) RETURNS VARCHAR(5) AS BEGIN RETURN @p END
 GO
 
+CREATE FUNCTION dbo.fconv (@p VARCHAR(30)) RETURNS VARCHAR(5) AS BEGIN RETURN @p END
+GO
+
 CREATE VIEW dbo.vbase AS SELECT id, v30 FROM dbo.t
 GO
 
-CREATE VIEW dbo.vstrong AS SELECT id, dbo.v5(v30) AS s FROM dbo.vbase
+CREATE VIEW dbo.vstrong AS SELECT id, dbo.fconv(v30) AS s FROM dbo.vbase
 GO
 
 EXEC sp_babelfish_configure 'babelfishpg_tsql.weak_view_binding', 'on'
@@ -262,9 +261,13 @@ GO
 SELECT dbo.fview(v30) AS u INTO dbo.into_result FROM dbo.t
 GO
 
-SELECT o.name AS object_name, c.name, t.name AS type_name, c.max_length FROM sys.columns c
-JOIN sys.types t ON t.user_type_id = c.user_type_id JOIN sys.objects o ON o.object_id = c.object_id
-WHERE o.name IN ('vstrong', 'vweak', 'into_result') AND c.name <> 'id' ORDER BY o.name
+EXEC dbo.describe_result N'SELECT s FROM dbo.vstrong'
+GO
+
+EXEC dbo.describe_result N'SELECT w FROM dbo.vweak'
+GO
+
+EXEC dbo.describe_result N'SELECT u FROM dbo.into_result'
 GO
 
 SELECT w FROM dbo.vweak ORDER BY id
@@ -292,6 +295,21 @@ SELECT s FROM dbo.vstrong ORDER BY id
 GO
 
 EXEC dbo.describe_result N'SELECT s FROM dbo.vstrong'
+GO
+
+-- known limitation: the converted view cannot follow a change of the declared
+-- length, because the repair cannot change the typmod of a view column
+ALTER FUNCTION dbo.fconv (@p VARCHAR(30)) RETURNS VARCHAR(20) AS BEGIN RETURN @p END
+GO
+
+SELECT s FROM dbo.vstrong ORDER BY id
+GO
+
+-- altering the view again gives it the new definition
+ALTER VIEW dbo.vstrong AS SELECT id, dbo.fconv(v30) AS s FROM dbo.vbase
+GO
+
+SELECT s FROM dbo.vstrong ORDER BY id
 GO
 
 EXEC sp_babelfish_configure 'babelfishpg_tsql.weak_view_binding', 'off'
