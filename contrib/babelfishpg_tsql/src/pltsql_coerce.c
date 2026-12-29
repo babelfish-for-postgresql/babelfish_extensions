@@ -111,10 +111,10 @@ static Node* tsql_resolve_unknwon_literal_hook(ParseState *pstate, Node *expr, O
 int		tds_default_numeric_precision = 38;
 int		tds_default_numeric_scale = 8;
 
-/* Set while resolving a numeric typmod as before ABS had one. */
+/* While set, ABS has no typmod of its own; typmods resolve without the ABS rule. */
 static bool skip_abs_typmod = false;
 
-/* Set when a common typmod is resolved as before ABS had one. */
+/* Set when a common typmod is resolved without the ABS rule. */
 static bool common_typmod_fell_back = false;
 
 static Oid tsql_fixeddecimal_numeric_oid = InvalidOid;
@@ -1268,7 +1268,7 @@ is_namespace_sys_or_pg_catalog(Oid nspoid)
 }
 
 /*
- * Resolve as before ABS had a typmod: the common typmod of exprs if given,
+ * Resolve without the ABS rule: the common typmod of exprs if given,
  * else the typmod of expr.
  */
 static int32
@@ -1295,7 +1295,7 @@ resolve_typmod_skip_abs(Plan *plan, Node *expr, List *exprs, bool *found)
 
 /*
  * The typmod of a numeric expression for its result type. If a part of it
- * cannot be resolved, use the typmod from before ABS had one.
+ * cannot be resolved, resolve it without the ABS rule.
  */
 int32
 resolve_numeric_typmod_checked(Plan *plan, Node *expr, bool *found)
@@ -1814,7 +1814,7 @@ resolve_numeric_typmod_from_exp(Plan *plan, Node *expr, bool *found)
 								rettypmod = resolve_numeric_typmod_from_exp(plan, arg, &found_typmod);
 								if (func_oid == F_ABS_NUMERIC)
 								{
-									/* More than 38 digits: unknown, as before ABS had a typmod. */
+									/* More than 38 digits: unknown. */
 									if (rettypmod >= (int32) VARHDRSZ &&
 										((rettypmod - VARHDRSZ) >> 16) > TDS_MAX_NUM_PRECISION)
 									{
@@ -3548,7 +3548,7 @@ tsql_select_common_typmod_hook(ParseState *pstate, List *exprs, Oid common_type)
 
 					if (typmod == -1)
 						typmod = resolved;
-					/* A result is not known: resolve as before ABS had a typmod. */
+					/* A result is not known: resolve the list without the ABS rule. */
 					if ((typmod == -1 || !found_typmod) && !skip_abs_typmod &&
 						is_tsql_exact_numeric_type(type) &&
 						!(IsA(expr, Const) && ((Const *) expr)->constisnull))

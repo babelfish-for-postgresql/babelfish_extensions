@@ -2367,9 +2367,8 @@ GO
 DROP TABLE IF EXISTS #Smr_3c004f142d4d4e1b8754530db0a35a07_ParamCnt
 GO
 
--- BABEL-6812: ABS carries no typmod of its own, so a CASE expression mixing it
--- with a resolvable exact numeric branch used to take its precision and scale
--- from the other branch alone, losing ABS's scale.
+-- BABEL-6812: ABS takes the precision and scale of its numeric argument, so a
+-- CASE that mixes ABS with an exact numeric result keeps the scale of ABS.
 
 -- Reproducer from the ticket
 SELECT sum(case when 1=1 then 1.9000 else 0 end) AS RESULT
@@ -2524,7 +2523,7 @@ DROP TABLE babel_6812_ops
 GO
 
 -- ABS with a branch whose typmod cannot be resolved
--- Output matches Babelfish without the ABS typmod, not T-SQL
+-- Resolved without the ABS rule, so the output differs from T-SQL
 SELECT case when 1=0 then abs(cast(1.5 as decimal(2,1))) else floor(cast(123.7 as decimal(19,5))) end AS RESULT
 GO
 
@@ -2535,7 +2534,7 @@ SELECT case when 1=0 then abs(cast(1.5 as decimal(2,1))) else power(cast(123.7 a
 GO
 
 -- Same with a column condition, so the CASE is not folded
--- Output matches Babelfish without the ABS typmod, not T-SQL
+-- Resolved without the ABS rule, so the output differs from T-SQL
 CREATE TABLE babel_6812_unres(id int, s decimal(2,1), d decimal(19,5))
 GO
 
@@ -2562,7 +2561,7 @@ DROP TABLE babel_6812_unres
 GO
 
 -- COALESCE and ISNULL of ABS where the combined typmod needs more than 38 digits
--- Output matches Babelfish without the ABS typmod, not T-SQL
+-- Resolved without the ABS rule, so the output differs from T-SQL
 CREATE TABLE babel_6812_big(c decimal(19,5))
 GO
 
@@ -2617,14 +2616,14 @@ GO
 INSERT INTO babel_6812_arith (id) VALUES (5)
 GO
 
--- Output matches Babelfish without the ABS typmod, not T-SQL
+-- Resolved without the ABS rule, so the output differs from T-SQL
 SELECT id, CASE WHEN id % 2 = 1 THEN abs(rate) - qty ELSE 0 END AS RESULT FROM babel_6812_arith ORDER BY id
 GO
 
 SELECT id, CASE WHEN id % 2 = 1 THEN abs(rate) ELSE CAST(5 AS bigint) END AS RESULT FROM babel_6812_arith ORDER BY id
 GO
 
--- Output matches Babelfish without the ABS typmod, not T-SQL
+-- Resolved without the ABS rule, so the output differs from T-SQL
 SELECT id, CASE WHEN id % 2 = 1 THEN rate - qty ELSE abs(rate) - abs(r2) END AS RESULT FROM babel_6812_arith ORDER BY id
 GO
 
@@ -2651,9 +2650,9 @@ GO
 DROP TABLE babel_6812_wide
 GO
 
--- A CASE with an integer result from a window function keeps the typmod from
--- before ABS had one
--- Output matches Babelfish without the ABS typmod, not T-SQL
+-- A CASE with an integer result from a window function resolves without the
+-- ABS rule
+-- Resolved without the ABS rule, so the output differs from T-SQL
 CREATE TABLE babel_6812_rn(id int, s decimal(2,1))
 GO
 
@@ -2685,12 +2684,12 @@ GO
 SELECT id, abs(isnull(sm, amt)) AS RESULT FROM babel_6812_isn ORDER BY id
 GO
 
--- Output matches Babelfish without the ABS typmod, not T-SQL
+-- Resolved without the ABS rule, so the output differs from T-SQL
 SELECT id, CASE WHEN id > 0 THEN abs(isnull(sm, amt)) ELSE qty END AS RESULT FROM babel_6812_isn ORDER BY id
 GO
 
 -- ABS over a COALESCE or ISNULL wider than 38 digits keeps no typmod
--- Output matches Babelfish without the ABS typmod, not T-SQL
+-- Resolved without the ABS rule, so the output differs from T-SQL
 SELECT id, abs(coalesce(round(w, 2), big)) AS RESULT FROM babel_6812_isn ORDER BY id
 GO
 
@@ -2729,9 +2728,9 @@ GO
 DROP TABLE babel_6812_nint
 GO
 
--- A nested CASE with SIGN, which has no typmod, next to ABS keeps the typmod from
--- before ABS had one
--- Output matches Babelfish without the ABS typmod, not T-SQL
+-- A nested CASE with SIGN, which has no typmod, next to ABS resolves without
+-- the ABS rule
+-- Resolved without the ABS rule, so the output differs from T-SQL
 CREATE TABLE babel_6812_sgn(k int, wide decimal(38,30), mid decimal(19,5), small decimal(6,4))
 GO
 

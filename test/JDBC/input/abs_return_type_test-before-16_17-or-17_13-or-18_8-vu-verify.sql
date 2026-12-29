@@ -1,5 +1,5 @@
--- Views created before the fix keep the column types saved at that time,
--- so recreate them to pick up the ABS typmod resolution.
+-- Views created on a version without the ABS typmod keep their saved column
+-- types, so recreate them to pick up the ABS typmod.
 DROP VIEW abs_typmod_v1
 GO
 
