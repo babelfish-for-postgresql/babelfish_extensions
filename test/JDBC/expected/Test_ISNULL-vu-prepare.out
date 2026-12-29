@@ -70,3 +70,53 @@ select
   ISNULL ('', 5)
 from [dbo].[test_isnull_table] where isnull([my_varchar_data],[id]) = 1;
 GO
+
+create view [dbo].[test_isnull_view8] as
+select
+  ISNULL(NULL, CAST(N'abc' AS NCHAR(15))) AS c1,
+  ISNULL(NULL, CAST('abc' AS VARCHAR(10))) AS c2,
+  ISNULL(NULL, CAST(0xfe AS BINARY(4))) AS c3;
+GO
+
+select
+  ISNULL(NULL, CAST(N'abc' AS NCHAR(15))) AS c1,
+  ISNULL(NULL, CAST('abc' AS VARCHAR(10))) AS c2,
+  ISNULL(NULL, CAST(0xfe AS BINARY(4))) AS c3
+into [dbo].[test_isnull_table2];
+GO
+~~ROW COUNT: 1~~
+
+
+CREATE PROCEDURE [dbo].[test_isnull_proc2]
+AS
+select
+  ISNULL(NULL, CAST(N'abc' AS NCHAR(15))),
+  ISNULL(NULL, CAST('abc' AS VARCHAR(10))),
+  ISNULL(NULL, CAST(0xfe AS BINARY(4)));
+GO
+
+create table [dbo].[test_isnull_nchar_t] (c NCHAR(15));
+GO
+
+insert into [dbo].[test_isnull_nchar_t] values (N'abc'), (NULL);
+GO
+~~ROW COUNT: 2~~
+
+
+create view [dbo].[test_isnull_view9] as
+select ISNULL(NULL, c) AS c1 from [dbo].[test_isnull_nchar_t];
+GO
+
+select
+  ISNULL(NULL, CAST(N'abc' AS NCHAR(15))) AS c1,
+  ISNULL(NULL, CAST('abc' AS CHAR(10))) AS c2,
+  ISNULL(NULL, CAST('abc' AS VARCHAR(10))) AS c3,
+  ISNULL(NULL, CAST(N'abc' AS NVARCHAR(10))) AS c4,
+  ISNULL(NULL, CAST(0xfe AS BINARY(4))) AS c5,
+  ISNULL(NULL, CAST(0xfe AS VARBINARY(4))) AS c6,
+  ISNULL(CAST(NULL AS NCHAR(5)), N'abcdefgh') AS c7,
+  ISNULL(NULL, c) AS c8
+into [dbo].[test_isnull_table3] from [dbo].[test_isnull_nchar_t];
+GO
+~~ROW COUNT: 2~~
+

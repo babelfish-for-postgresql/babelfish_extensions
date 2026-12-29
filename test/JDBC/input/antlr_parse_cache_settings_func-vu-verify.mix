@@ -1,0 +1,86 @@
+-- tsql
+-- sys.antlr_parse_cache_settings() lists the settings a parse cache lookup
+-- compares: for a routine, the value in this session and the value stored
+-- with its cached tree; without a routine, the settings of this session's
+-- batches.
+
+-- An Instance-level dump/restore drops login passwords, so reset the one
+-- this test connects with
+ALTER LOGIN babel_pcsf_user WITH PASSWORD = '12345678';
+GO
+SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'on', false);
+GO
+SET QUOTED_IDENTIFIER OFF;
+GO
+CREATE PROCEDURE dbo.babel_pcsf_qi AS SELECT "x" AS v;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE PROCEDURE dbo.babel_pcsf_p AS SELECT 1 AS v;
+GO
+GRANT EXECUTE ON dbo.babel_pcsf_p TO babel_pcsf_user;
+GO
+SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'off', false);
+GO
+CREATE PROCEDURE dbo.babel_pcsf_nc AS SELECT 2 AS v;
+GO
+
+-- one row per setting, plus babelfish_version for a routine and
+-- check_function_bodies for a batch, and the signature
+SELECT COUNT(*) AS routine_rows FROM sys.antlr_parse_cache_settings(sys.object_id('dbo.babel_pcsf_p'));
+GO
+SELECT COUNT(*) AS batch_rows FROM sys.antlr_parse_cache_settings();
+GO
+
+-- same settings as at CREATE: every row matches
+SELECT COUNT(*) AS matching_rows FROM sys.antlr_parse_cache_settings(sys.object_id('dbo.babel_pcsf_p')) WHERE is_match = 1;
+GO
+
+-- created under QUOTED_IDENTIFIER OFF, looked up under ON
+SELECT setting_name, session_value, cached_value, is_match
+FROM sys.antlr_parse_cache_settings(sys.object_id('dbo.babel_pcsf_qi'))
+WHERE is_match = 0 AND setting_name <> 'signature';
+GO
+
+-- an escape hatch set differently from CREATE
+SELECT set_config('babelfishpg_tsql.escape_hatch_storage_options', 'strict', false);
+GO
+SELECT setting_name, session_value, cached_value, is_match
+FROM sys.antlr_parse_cache_settings(sys.object_id('dbo.babel_pcsf_p'))
+WHERE is_match = 0 AND setting_name <> 'signature';
+GO
+SELECT set_config('babelfishpg_tsql.escape_hatch_storage_options', 'ignore', false);
+GO
+
+-- no cached tree: no stored values, and nothing matches
+SELECT setting_name, session_value, cached_value, is_match
+FROM sys.antlr_parse_cache_settings(sys.object_id('dbo.babel_pcsf_nc'))
+WHERE setting_name IN ('quoted_identifier', 'search_path');
+GO
+
+-- the session's batch settings: no stored values
+SELECT setting_name, session_value, cached_value, is_match
+FROM sys.antlr_parse_cache_settings()
+WHERE setting_name IN ('check_function_bodies', 'quoted_identifier', 'search_path');
+GO
+SET QUOTED_IDENTIFIER OFF;
+GO
+SELECT setting_name, session_value
+FROM sys.antlr_parse_cache_settings()
+WHERE setting_name = 'quoted_identifier';
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+
+-- no such routine
+SELECT COUNT(*) FROM sys.antlr_parse_cache_settings(0);
+GO
+-- terminate-tsql-conn
+
+-- tsql      user=babel_pcsf_user password=12345678
+-- a caller whose default schema differs from the creator's
+SELECT setting_name, session_value, cached_value, is_match
+FROM sys.antlr_parse_cache_settings(sys.object_id('dbo.babel_pcsf_p'))
+WHERE is_match = 0 AND setting_name <> 'signature';
+GO
+-- terminate-tsql-conn user=babel_pcsf_user password=12345678

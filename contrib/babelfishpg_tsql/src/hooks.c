@@ -47,6 +47,7 @@
 #include "executor/nodeFunctionscan.h"
 #include "executor/spi.h"
 #include "executor/spi_priv.h"
+#include "common/hashfn.h"
 #include "funcapi.h"
 #include "libpq/libpq.h"
 #include "miscadmin.h"
@@ -96,11 +97,13 @@
 #include "backend_parser/scanner.h"
 #include "hooks.h"
 #include "pltsql.h"
+#include "guc.h"
 #include "pltsql_node/pltsql_serialize.h"
 #include "pltsql_permissions.h"
 #include "pl_explain.h"
 #include "catalog.h"
 #include "babelfish_version.h"
+#include "antlr_cache.h"
 #include "dbcmds.h"
 #include "rolecmds.h"
 #include "session.h"
@@ -343,10 +346,6 @@ static ExecutorStart_hook_type prev_ExecutorStart = NULL;
 static ExecutorRun_hook_type prev_ExecutorRun = NULL;
 static ExecutorFinish_hook_type prev_ExecutorFinish = NULL;
 static ExecutorEnd_hook_type prev_ExecutorEnd = NULL;
-
-/* True while a foreign key query runs (see ri_PerformCheck) */
-static bool in_fk_query = false;
-
 static GetNewObjectId_hook_type prev_GetNewObjectId_hook = NULL;
 static GetNewTempObjectId_hook_type prev_GetNewTempObjectId_hook = NULL;
 static GetNewTempOidWithIndex_hook_type prev_GetNewTempOidWithIndex_hook = NULL;
@@ -1229,14 +1228,6 @@ pltsql_ExecFuncProc_AclCheck(Oid funcid, Expr *expr)
 			}
 			else
 			{
-				/*
-				 * A foreign key query runs as the table owner (see
-				 * ri_PerformCheck). Check a function it runs against the
-				 * login, like the tables it reads.
-				 */
-				if (in_fk_query)
-					userid = GetSessionUserId();
-
 				/* If user already has the permission then return */
 				if (object_aclcheck(ProcedureRelationId, funcid, userid, ACL_EXECUTE) == ACLCHECK_OK)
 					return ACLCHECK_OK;
@@ -1475,7 +1466,6 @@ static void
 pltsql_ExecutorStart(QueryDesc *queryDesc, int eflags)
 {
 	int			ef = pltsql_explain_only ? EXEC_FLAG_EXPLAIN_ONLY : eflags;
-	bool		save_in_fk_query = in_fk_query;
 
 	if (pltsql_explain_analyze)
 	{
@@ -1505,14 +1495,6 @@ pltsql_ExecutorStart(QueryDesc *queryDesc, int eflags)
 	if (IS_TDS_CLIENT() && queryDesc->plannedstmt != NULL && !InSecurityRestrictedOperation())
 	{
 		ListCell	*lc;
-
-		/*
-		 * A foreign key check that starts inside a foreign key query is
-		 * checked against the login, like any query there. Change a copy, so
-		 * that the login does not stay in the cached plan of that check.
-		 */
-		if (in_fk_query)
-			queryDesc->plannedstmt = copyObject(queryDesc->plannedstmt);
 
 		foreach(lc, queryDesc->plannedstmt->permInfos)
 		{
@@ -1544,31 +1526,19 @@ pltsql_ExecutorStart(QueryDesc *queryDesc, int eflags)
 					{
 						Oid relOwner = get_rel_owner(relOid);
 
-						/*
-						 * A foreign key check runs as the owner of the table
-						 * it queries (see ri_PerformCheck); checkAsUser stays
-						 * unset for that table. A query that runs inside the
-						 * foreign key query is checked as usual.
-						 */
-						bool is_fk_check = InNoForceRLSOperation() && !in_fk_query &&
-							relOwner == GetUserId();
-
 						if (OidIsValid(perminfo->checkAsUser) && !isTempNamespace(schema_id))
 						{
 							Oid loginId = get_login_for_user(perminfo->checkAsUser, nspname);
 							if (OidIsValid(loginId))
 								perminfo->checkAsUser = loginId;
 						}
-						else if (!is_fk_check)
+						else
 							perminfo->checkAsUser = GetSessionUserId();
 						if (pltsql_enable_ownership_chaining && is_valid_func_ownership_chain(perminfo, relOwner))
 						{
 							perminfo->checkAsUser = relOwner;
 						}
 					}
-					/* Inside a foreign key query, a shared schema is checked against the login too */
-					else if (nspname != NULL && in_fk_query && !OidIsValid(perminfo->checkAsUser))
-						perminfo->checkAsUser = GetSessionUserId();
 					if (nspname)
 						pfree(nspname);
 				}
@@ -1592,21 +1562,10 @@ pltsql_ExecutorStart(QueryDesc *queryDesc, int eflags)
 		replace_params_in_plan_tree(queryDesc->plannedstmt->planTree, &context);
 	}
 
-	/* Starting a query can run user code too, such as a reloaded domain CHECK */
-	if (InNoForceRLSOperation())
-		in_fk_query = true;
-	PG_TRY();
-	{
-		if (prev_ExecutorStart)
-			prev_ExecutorStart(queryDesc, ef);
-		else
-			standard_ExecutorStart(queryDesc, ef);
-	}
-	PG_FINALLY();
-	{
-		in_fk_query = save_in_fk_query;
-	}
-	PG_END_TRY();
+	if (prev_ExecutorStart)
+		prev_ExecutorStart(queryDesc, ef);
+	else
+		standard_ExecutorStart(queryDesc, ef);
 
 	if (is_explain_analyze_mode() && !queryDesc->totaltime)
 	{
@@ -1626,8 +1585,6 @@ pltsql_ExecutorStart(QueryDesc *queryDesc, int eflags)
 static void
 pltsql_ExecutorRun(QueryDesc *queryDesc, ScanDirection direction, uint64 count)
 {
-	bool		save_in_fk_query = in_fk_query;
-
 	if (pltsql_explain_only)
 	{
 		EState	   *estate;
@@ -1662,44 +1619,22 @@ pltsql_ExecutorRun(QueryDesc *queryDesc, ScanDirection direction, uint64 count)
 		 && sql_dialect == SQL_DIALECT_TSQL)
 		count = pltsql_rowcount;
 
-	if (InNoForceRLSOperation())
-		in_fk_query = true;
-	PG_TRY();
-	{
-		if (prev_ExecutorRun)
-			prev_ExecutorRun(queryDesc, direction, count);
-		else
-			standard_ExecutorRun(queryDesc, direction, count);
-	}
-	PG_FINALLY();
-	{
-		in_fk_query = save_in_fk_query;
-	}
-	PG_END_TRY();
+	if (prev_ExecutorRun)
+		prev_ExecutorRun(queryDesc, direction, count);
+	else
+		standard_ExecutorRun(queryDesc, direction, count);
 }
 
 static void
 pltsql_ExecutorFinish(QueryDesc *queryDesc)
 {
-	bool		save_in_fk_query = in_fk_query;
-
 	if (pltsql_explain_only)
 		return;
 
-	if (InNoForceRLSOperation())
-		in_fk_query = true;
-	PG_TRY();
-	{
-		if (prev_ExecutorFinish)
-			prev_ExecutorFinish(queryDesc);
-		else
-			standard_ExecutorFinish(queryDesc);
-	}
-	PG_FINALLY();
-	{
-		in_fk_query = save_in_fk_query;
-	}
-	PG_END_TRY();
+	if (prev_ExecutorFinish)
+		prev_ExecutorFinish(queryDesc);
+	else
+		standard_ExecutorFinish(queryDesc);
 }
 
 static void
@@ -4268,56 +4203,6 @@ pltsql_detect_numeric_overflow(int weight, int dscale, int first_block, int nume
 }
 
 /*
- * Check if ANTLR parse cache is enabled for a routine.
- * Returns true if cross-session caching should be used, false otherwise.
- */
-bool
-is_antlr_parse_cache_enabled_for_routine(HeapTuple proctup, HeapTuple bbftup)
-{
-	Form_pg_proc procStruct;
-	Datum		cache_flag;
-	bool		isnull;
-
-	/* Only for TDS connections with T-SQL dialect */
-	if (sql_dialect != SQL_DIALECT_TSQL || !IS_TDS_CONN())
-		return false;
-
-	/* Not during dump/restore operations */
-	if (babelfish_dump_restore)
-		return false;
-
-	/* Triggers and event triggers are not cached currently */
-	procStruct = (Form_pg_proc) GETSTRUCT(proctup);
-	if (procStruct->prorettype == TRIGGEROID || procStruct->prorettype == EVENT_TRIGGEROID)
-		return false;
-
-	/*
-	 * ITVFs (Inline Table-Valued Functions) are not cached due to datum layout mismatch.
-	 * ITVFs have their pg_proc entry rewritten after validation to inject TABLE columns,
-	 * causing CREATE-time and EXEC-time datum layouts to differ.
-	 */
-	if (procStruct->prokind == PROKIND_FUNCTION &&
-		procStruct->proretset &&
-		get_typtype(procStruct->prorettype) != TYPTYPE_COMPOSITE)
-		return false;
-
-	/*
-	 * If bbftup is NULL, this is a new function (CREATE, not ALTER).
-	 * Return the session GUC value since there's no per-function override yet.
-	 */
-	if (!HeapTupleIsValid(bbftup))
-		return pltsql_enable_antlr_parse_cache;
-
-	cache_flag = SysCacheGetAttr(PROCNAMENSPSIGNATURE, bbftup,
-								 Anum_bbf_function_ext_antlr_parse_cache_enabled,
-								 &isnull);
-
-	if (!isnull)
-		return DatumGetBool(cache_flag);	/* per-function column overrides session GUC */
-	return pltsql_enable_antlr_parse_cache;	/* default to session GUC */
-}
-
-/*
  * Stores argument positions of default values of a PL/tsql function to bbf_function_ext catalog
  * Updates the existing catalog entry if it already exists.
  */
@@ -4598,358 +4483,6 @@ pltsql_store_func_default_positions(ObjectAddress address, List *parameters, con
 	ReleaseSysCache(proctup);
 	heap_freetuple(tuple);
 	table_close(bbf_function_ext_rel, RowExclusiveLock);
-}
-
-/*
- * Serialize object (PLtsql_stmt_block/PLtsql_datum) to string with error handling.
- * Returns serialized string of ANTLR parse result, throws ERROR on failure of `pltsql_nodeToString` call.
- */
-static char *
-serialize_with_error_handling(const void *obj, const char *description)
-{
-	MemoryContext oldcontext = CurrentMemoryContext;
-	char	   *result = NULL;
-
-	PG_TRY();
-	{
-		result = pltsql_nodeToString(obj);
-	}
-	PG_CATCH();
-	{
-		ErrorData  *edata;
-
-		MemoryContextSwitchTo(oldcontext);
-		edata = CopyErrorData();
-		FlushErrorState();
-		pltsql_antlr_parse_cache_stat_errors++;
-		elog(WARNING, "pltsql_enable_antlr_parse_cache[FAIL]: %s serialization failed: %s",
-			 description, edata->message);
-
-		ereport(ERROR,
-				(errcode(edata->sqlerrcode),
-				 errmsg("failed to cache ANTLR parse tree, %s", edata->message)));
-	}
-	PG_END_TRY();
-
-	return result;
-}
-
-/*
- * Deserialize string to object (PLtsql node) with error handling.
- * Returns deserialized object, throws ERROR on failure of `pltsql_stringToNode` call.
- */
-static void *
-deserialize_with_error_handling(const char *str,
-								 const char *description,
-								 const char *guc_name,
-								 const char *error_action,
-								 MemoryContext oldcontext)
-{
-	void	   *result = NULL;
-
-	PG_TRY();
-	{
-		result = pltsql_stringToNode(str);
-	}
-	PG_CATCH();
-	{
-		ErrorData  *edata;
-
-		MemoryContextSwitchTo(oldcontext);
-		edata = CopyErrorData();
-		FlushErrorState();
-		pltsql_antlr_parse_cache_stat_errors++;
-		elog(WARNING, "%s[FAIL]: %s deserialization failed: %s",
-			 guc_name, description, edata->message);
-
-		ereport(ERROR,
-				(errcode(edata->sqlerrcode),
-				 errmsg("failed to %s cached ANTLR parse tree, %s", error_action, edata->message)));
-	}
-	PG_END_TRY();
-
-	return result;
-}
-
-/*
- * Serialize function ANTLR parse tree and datums into babelfish_function_ext catalog record arrays.
- * Populates antlr parse cache columns in caller's Datum/nulls/replaces arrays.
- */
-void
-pltsql_fill_antlr_parse_cache_columns(PLtsql_function *function,
-						  Datum *new_record, bool *new_record_nulls,
-						  bool *new_record_replaces)
-{
-	int			i;
-	char	   *tree_str = NULL;
-	char	   *datums_str = NULL;
-	List	   *datum_list = NIL;
-	MemoryContext oldcontext = CurrentMemoryContext;
-
-	/* Initialize cache columns as NULL by default */
-	new_record_nulls[Anum_bbf_function_ext_antlr_parse_cache_tree - 1] = true;
-	new_record_replaces[Anum_bbf_function_ext_antlr_parse_cache_tree - 1] = true;
-	new_record_nulls[Anum_bbf_function_ext_antlr_parse_cache_datums - 1] = true;
-	new_record_replaces[Anum_bbf_function_ext_antlr_parse_cache_datums - 1] = true;
-	new_record_nulls[Anum_bbf_function_ext_antlr_parse_cache_bbf_version - 1] = true;
-	new_record_replaces[Anum_bbf_function_ext_antlr_parse_cache_bbf_version - 1] = true;
-
-	/* If function is NULL or has no action, leave columns as NULL */
-	if (function == NULL || function->action == NULL)
-		return;
-
-	/* Serialize parse tree */
-	tree_str = serialize_with_error_handling(function->action,
-											  psprintf("parse tree for %s", function->fn_signature));
-
-	/* Serialize datums */
-	for (i = 0; i < function->ndatums; i++)
-	{
-		if (function->datums[i] != NULL)
-			datum_list = lappend(datum_list, function->datums[i]);
-	}
-
-	/* Serialize parse tree datums */
-	if (datum_list != NIL)
-	{
-		datums_str = serialize_with_error_handling(datum_list,
-													psprintf("datums for %s", function->fn_signature));
-
-		list_free(datum_list);
-	}
-
-	/* Both serializations succeeded — fill the columns */
-
-	/* CREATE-time round-trip validation: deserialize and compare with original */
-	if (pltsql_validate_antlr_parse_cache && function != NULL && function->action != NULL)
-	{
-		PLtsql_stmt_block *roundtrip = NULL;
-
-		roundtrip = (PLtsql_stmt_block *) deserialize_with_error_handling(tree_str,
-																		  "validation parse tree",
-																		  "pltsql_validate_antlr_parse_cache",
-																		  "validate",
-																		  oldcontext);
-
-		if (roundtrip != NULL)
-		{
-			bool match = pltsql_compare_parse_trees(function->action, roundtrip);
-			elog(match ? DEBUG1 : WARNING, "pltsql_validate_antlr_parse_cache[%s]: %s ANTLR parse tree validation at CREATE/ALTER",
-				 match ? "PASS" : "FAIL", function->fn_signature);
-		}
-		else
-		{
-			elog(WARNING, "pltsql_validate_antlr_parse_cache[FAIL]: %s ANTLR parse tree validation encountered deserialization error at CREATE/ALTER",
-				 function->fn_signature);
-		}
-	}
-
-	/* Update cache columns with serialized values */
-	new_record[Anum_bbf_function_ext_antlr_parse_cache_tree - 1] = CStringGetTextDatum(tree_str);
-	new_record_nulls[Anum_bbf_function_ext_antlr_parse_cache_tree - 1] = false;
-	pfree(tree_str);
-
-	if (datums_str != NULL)
-	{
-		new_record[Anum_bbf_function_ext_antlr_parse_cache_datums - 1] = CStringGetTextDatum(datums_str);
-		new_record_nulls[Anum_bbf_function_ext_antlr_parse_cache_datums - 1] = false;
-		pfree(datums_str);
-	}
-
-	new_record[Anum_bbf_function_ext_antlr_parse_cache_bbf_version - 1] = CStringGetTextDatum(BABELFISH_VERSION_STR);
-	new_record_nulls[Anum_bbf_function_ext_antlr_parse_cache_bbf_version - 1] = false;
-
-	pltsql_antlr_parse_cache_stat_writes++;
-}
-
-/*
- * Re-populate bbf_function_ext antlr parse cache columns at routine execution time after fresh ANTLR parse.
- * Called from do_compile when session cache (`PLtsqlHashTable`) miss triggers new parsing.
- */
-void
-pltsql_update_func_antlr_parse_cache(HeapTuple proctup, PLtsql_function *function)
-{
-	Relation	rel;
-	TupleDesc	dsc;
-	HeapTuple	oldtup;
-	HeapTuple	newtup;
-	Datum		new_record[BBF_FUNCTION_EXT_NUM_COLS];
-	bool		new_record_nulls[BBF_FUNCTION_EXT_NUM_COLS];
-	bool		new_record_replaces[BBF_FUNCTION_EXT_NUM_COLS];
-	bool		snapshot_pushed = false;
-
-	/*
-	 * Skip cache write in read-only transactions (e.g., SELECT dbo.func()).
-	 * The function still executes correctly; cache gets populated on next
-	 * read-write exec.
-	 */
-	if (XactReadOnly)
-		return;
-
-	if (!OidIsValid(get_bbf_function_ext_idx_oid()))
-		return;
-
-	oldtup = get_bbf_function_tuple_from_proctuple(proctup);
-	if (!HeapTupleIsValid(oldtup))
-		return;
-
-	/* Check if caching is enabled for this routine, reusing oldtup */
-	if (!is_antlr_parse_cache_enabled_for_routine(proctup, oldtup))
-		return;
-
-	/*
-	 * CatalogTupleUpdate requires an active snapshot. During after-trigger
-	 * execution the snapshot may already have been popped, so push one if
-	 * needed. This mirrors the pattern at pltsql_store_func_default_positions.
-	 */
-	if (!ActiveSnapshotSet())
-	{
-		PushActiveSnapshot(GetTransactionSnapshot());
-		snapshot_pushed = true;
-	}
-
-	rel = table_open(get_bbf_function_ext_oid(), RowExclusiveLock);
-	dsc = RelationGetDescr(rel);
-
-	MemSet(new_record, 0, sizeof(new_record));
-	MemSet(new_record_nulls, false, sizeof(new_record_nulls));
-	MemSet(new_record_replaces, false, sizeof(new_record_replaces));
-
-	pltsql_fill_antlr_parse_cache_columns(function,
-							  new_record, new_record_nulls, new_record_replaces);
-
-	newtup = heap_modify_tuple(oldtup, dsc,
-							   new_record, new_record_nulls, new_record_replaces);
-	CatalogTupleUpdate(rel, &newtup->t_self, newtup);
-
-	heap_freetuple(oldtup);
-	heap_freetuple(newtup);
-	table_close(rel, RowExclusiveLock);
-
-	if (snapshot_pushed)
-		PopActiveSnapshot();
-}
-
-/*
- * Restore cached ANTLR parse tree and datums from babelfish_function_ext.
- * Returns routine's cached result on success, NULL on cache miss or validation failure.
- */
-PLtsql_cached_parse_result *
-pltsql_restore_antlr_parse_cache_result(HeapTuple proctup,
-								 bool *out_cache_enabled)
-{
-	HeapTuple	bbffunctuple = NULL;
-	Datum		attr;
-	bool		isnull;
-	char	   *str;
-	PLtsql_cached_parse_result *result = NULL;
-	PLtsql_stmt_block *block = NULL;
-	MemoryContext oldcontext = CurrentMemoryContext;
-
-	/* Initialize output parameters */
-	*out_cache_enabled = false;
-
-	/* Only for TDS connections with T-SQL dialect */
-	if (sql_dialect != SQL_DIALECT_TSQL || !IS_TDS_CONN())
-		return NULL;
-
-	/* Disallow during restore */
-	if (babelfish_dump_restore)
-		return NULL;
-
-	/* Fetch the babelfish_function_ext tuple. */
-	bbffunctuple = get_bbf_function_tuple_from_proctuple(proctup);
-	if (!HeapTupleIsValid(bbffunctuple))
-		return NULL;
-
-	/* Check if caching is enabled, reusing the tuple we just fetched */
-	*out_cache_enabled = is_antlr_parse_cache_enabled_for_routine(proctup, bbffunctuple);
-	if (!(*out_cache_enabled))
-		goto cleanup;
-
-	/*
-	 * Check 1: bbf_version must match current BABELFISH_VERSION_STR.
-	 * A NULL or mismatched version means the cache was produced by a different
-	 * Babelfish release (e.g., pre-MVU) and the serialization format may differ.
-	 */
-	attr = SysCacheGetAttr(PROCNAMENSPSIGNATURE, bbffunctuple,
-							Anum_bbf_function_ext_antlr_parse_cache_bbf_version, &isnull);
-	if (isnull)
-		goto cleanup;
-	str = TextDatumGetCString(attr);
-	if (strcmp(str, BABELFISH_VERSION_STR) != 0)
-	{
-		pfree(str);
-		goto cleanup;
-	}
-	pfree(str);
-
-	/* Deserialize parse tree text from antlr_parse_cache_tree column */
-	attr = SysCacheGetAttr(PROCNAMENSPSIGNATURE, bbffunctuple,
-							Anum_bbf_function_ext_antlr_parse_cache_tree, &isnull);
-	if (isnull)
-	{
-		/* No cached parse tree found */
-		goto cleanup;
-	}
-
-	str = TextDatumGetCString(attr);
-
-	block = (PLtsql_stmt_block *) deserialize_with_error_handling(str,
-																   "parse tree",
-																   "pltsql_enable_antlr_parse_cache",
-																   "restore",
-																   oldcontext);
-
-	if (block == NULL)
-	{
-		pfree(str);
-		goto cleanup;
-	}
-
-	result = (PLtsql_cached_parse_result *) palloc(sizeof(PLtsql_cached_parse_result));
-	result->parse_tree = block;
-	result->ndatums = 0;
-	result->datums = NULL;
-	pfree(str);
-
-	/* Deserialize datums from antlr_parse_cache_datums column text */
-	attr = SysCacheGetAttr(PROCNAMENSPSIGNATURE, bbffunctuple,
-							Anum_bbf_function_ext_antlr_parse_cache_datums, &isnull);
-	if (!isnull)
-	{
-		char   *datums_text = TextDatumGetCString(attr);
-		List   *datum_list = NIL;
-
-		datum_list = (List *) deserialize_with_error_handling(datums_text,
-															   "datums",
-															   "pltsql_enable_antlr_parse_cache",
-															   "restore",
-															   oldcontext);
-
-		if (datum_list != NIL)
-		{
-			int			ndatums = list_length(datum_list);
-			ListCell   *lc;
-			int			i = 0;
-
-			result->ndatums = ndatums;
-			result->datums = (PLtsql_datum **) palloc(sizeof(PLtsql_datum *) * ndatums);
-			foreach(lc, datum_list)
-			{
-				result->datums[i++] = (PLtsql_datum *) lfirst(lc);
-			}
-		}
-		pfree(datums_text);
-	}
-
-	heap_freetuple(bbffunctuple);
-	return result;
-
-cleanup:
-	if (HeapTupleIsValid(bbffunctuple))
-		heap_freetuple(bbffunctuple);
-	return NULL;
 }
 
 /*
@@ -6074,7 +5607,6 @@ pltsql_planner_hook(Query *parse, const char *query_string, int cursorOptions, P
 {
 	PlannedStmt *plan;
 	PLtsql_execstate *estate = NULL;
-	bool		save_in_fk_query = in_fk_query;
 
 	if (IS_TDS_CLIENT() && !InSecurityRestrictedOperation())
 		update_rte_perms_info_walker((Node *) parse, NULL);
@@ -6092,21 +5624,10 @@ pltsql_planner_hook(Query *parse, const char *query_string, int cursorOptions, P
 		Assert(estate != NULL);
 		INSTR_TIME_SET_CURRENT(estate->planning_start);
 	}
-	/* Functions the planner evaluates are not part of the foreign key query */
-	if (InNoForceRLSOperation())
-		in_fk_query = true;
-	PG_TRY();
-	{
-		if (prev_planner_hook)
-			plan = prev_planner_hook(parse, query_string, cursorOptions, boundParams);
-		else
-			plan = standard_planner(parse, query_string, cursorOptions, boundParams);
-	}
-	PG_FINALLY();
-	{
-		in_fk_query = save_in_fk_query;
-	}
-	PG_END_TRY();
+	if (prev_planner_hook)
+		plan = prev_planner_hook(parse, query_string, cursorOptions, boundParams);
+	else
+		plan = standard_planner(parse, query_string, cursorOptions, boundParams);
 	if (pltsql_explain_analyze)
 	{
 		INSTR_TIME_SET_CURRENT(estate->planning_end);
@@ -6538,6 +6059,120 @@ make_restarget_from_cstr_list(List * l)
 	return tempResTarget;
 }
 
+/*
+ * The PIVOT source query runs as text through SPI in sys.bbf_pivot(), so the
+ * T-SQL variables and parameters it uses become $1..$n there, and the
+ * variables themselves are passed to sys.bbf_pivot() as extra arguments.
+ */
+
+/* The variables of a PIVOT source query, in the order of $1..$n */
+typedef struct pivot_params
+{
+	ParseState *pstate;			/* outer statement that knows the variables */
+	List	   *refs;			/* how the source query names each variable */
+	List	   *paramids;		/* the outer statement's paramid of each one */
+} pivot_params;
+
+/*
+ * Collect each distinct variable the raw source query refers to. A name is
+ * resolved the way the outer statement would resolve it, so a [@name] column
+ * that is not a variable is left alone.
+ */
+static bool
+pivot_collect_params(Node *node, pivot_params *params)
+{
+	if (node == NULL)
+		return false;
+
+	if (IsA(node, ColumnRef))
+	{
+		ColumnRef  *cref = (ColumnRef *) node;
+		ParseState *pstate = params->pstate;
+		Node	   *ref = NULL;
+
+		if (list_length(cref->fields) != 1 ||
+			!IsA(linitial(cref->fields), String) ||
+			strVal(linitial(cref->fields))[0] != '@')
+			return false;
+
+		if (pstate->p_pre_columnref_hook)
+			ref = pstate->p_pre_columnref_hook(pstate, cref);
+		if (ref == NULL && pstate->p_post_columnref_hook)
+			ref = pstate->p_post_columnref_hook(pstate, cref, NULL);
+
+		if (ref != NULL && IsA(ref, Param) &&
+			((Param *) ref)->paramkind == PARAM_EXTERN &&
+			!list_member_int(params->paramids, ((Param *) ref)->paramid))
+		{
+			params->refs = lappend(params->refs, copyObject(cref));
+			params->paramids = lappend_int(params->paramids,
+										   ((Param *) ref)->paramid);
+		}
+		return false;
+	}
+
+	return raw_expression_tree_walker(node, pivot_collect_params,
+									  (void *) params);
+}
+
+/* Renumber the variables of the analyzed source query to $1..$n. */
+static Node *
+pivot_renumber_params_mutator(Node *node, List *paramids)
+{
+	if (node == NULL)
+		return NULL;
+
+	if (IsA(node, Param) && ((Param *) node)->paramkind == PARAM_EXTERN)
+	{
+		Param	   *param = (Param *) copyObject(node);
+		ListCell   *lc;
+
+		foreach(lc, paramids)
+		{
+			if (lfirst_int(lc) == param->paramid)
+			{
+				param->paramid = foreach_current_index(lc) + 1;
+				return (Node *) param;
+			}
+		}
+		elog(ERROR, "unexpected parameter $%d in the source query of PIVOT",
+			 param->paramid);
+	}
+
+	if (IsA(node, Query))
+		return (Node *) query_tree_mutator((Query *) node,
+										   pivot_renumber_params_mutator,
+										   (void *) paramids, 0);
+
+	return expression_tree_mutator(node, pivot_renumber_params_mutator,
+								   (void *) paramids);
+}
+
+/*
+ * Return the PIVOT source query to run as text, and in *param_args the
+ * variables it uses, which it refers to as $1..$n. The caller passes the
+ * source query as already analyzed inside the outer statement, where its
+ * variables are resolved. A query that uses no variable is analyzed on its
+ * own, exactly as before variables were supported.
+ */
+static Query *
+pivot_analyze_src_query(ParseState *pstate, RawStmt *rawstmt,
+						Query *analyzed, List **param_args)
+{
+	pivot_params params = {pstate, NIL, NIL};
+
+	pivot_collect_params(rawstmt->stmt, &params);
+	*param_args = params.refs;
+
+	if (params.refs == NIL)
+		return parse_analyze_fixedparams(rawstmt,
+										 pstrdup(pstate->p_sourcetext),
+										 NULL, 0, NULL);
+
+	return (Query *) pivot_renumber_params_mutator((Node *) analyzed,
+												   params.paramids);
+}
+
 static void 
 transform_pivot_clause(ParseState *pstate, SelectStmt *stmt)
 {
@@ -6564,6 +6199,8 @@ transform_pivot_clause(ParseState *pstate, SelectStmt *stmt)
 	Query			*cat_sql_query;
 	char			*src_sql_string;
 	char			*cat_sql_string;
+	List			*pivot_args;
+	List			*param_args;
 
 	if (sql_dialect != SQL_DIALECT_TSQL)
 		return;
@@ -6687,6 +6324,18 @@ transform_pivot_clause(ParseState *pstate, SelectStmt *stmt)
 	temp_src_targetlist = temp_src_query->targetList;
 	aggfunc_te = list_nth_node(TargetEntry, temp_src_targetlist, temp_src_targetlist->length - 1);
 
+	/* the aggregate must be over a column, not a variable */
+	if (IsA(aggfunc_te->expr, Aggref) &&
+		((Aggref *) aggfunc_te->expr)->args != NIL)
+	{
+		TargetEntry *agg_arg = linitial(((Aggref *) aggfunc_te->expr)->args);
+
+		if (IsA(strip_implicit_coercions((Node *) agg_arg->expr), Param))
+			ereport(ERROR,
+					(errcode(ERRCODE_SYNTAX_ERROR),
+					 errmsg("Incorrect syntax near '%s'.", value_colstr)));
+	}
+
 	/* Rewrite the fromClause in the outer select to have correct alias column name and datatype */
 	wrapperSelect_RangeFunction = list_nth_node(RangeFunction, stmt->fromClause, 0);
 	for(int i = 0; i < stmt->value_col_strlist->length; i++)
@@ -6715,9 +6364,9 @@ transform_pivot_clause(ParseState *pstate, SelectStmt *stmt)
 	cat_sql_rawstmt->stmt_len = 0;
 
 	/* get psql-text of src_sql and cat_sql */
-	src_sql_query = parse_analyze_fixedparams((RawStmt *) copyObject(src_sql_rawstmt), 
-												pstrdup(pstate->p_sourcetext), 
-												NULL, 0, NULL);
+	src_sql_query = pivot_analyze_src_query(pstate,
+											copyObject(src_sql_rawstmt),
+											temp_src_query, &param_args);
 	src_sql_string = pg_get_querydef(src_sql_query, true);
 
 	cat_sql_query = parse_analyze_fixedparams((RawStmt *) copyObject(cat_sql_rawstmt), 
@@ -6725,12 +6374,17 @@ transform_pivot_clause(ParseState *pstate, SelectStmt *stmt)
 												NULL, 0, NULL);
 	cat_sql_string = pg_get_querydef(cat_sql_query, true);
 
-	/* Store pivot information in FuncCall to live through parser analyzer */
+	/*
+	 * Store pivot information in FuncCall to live through parser analyzer;
+	 * the source query's parameters, if any, follow as $1..$n.
+	 */
+	pivot_args = list_make3((Node *) makeStringConst(src_sql_string, -1),
+							(Node *) makeStringConst(cat_sql_string, -1),
+							(Node *) makeStringConst(pstrdup(funcName->sval),
+													 -1));
+	pivot_args = list_concat(pivot_args, param_args);
 	pivot_func = makeFuncCall(list_make2(makeString("sys"), makeString("bbf_pivot")), 
-							  list_make3((Node *) makeStringConst(src_sql_string, -1),
-										 (Node *) makeStringConst(cat_sql_string, -1),
-										 (Node *) makeStringConst(pstrdup(funcName->sval), -1)
-										 ),
+							  pivot_args,
 							  COERCE_EXPLICIT_CALL, 
 							  -1);
 	wrapperSelect_RangeFunction->functions = list_make1(list_make2((Node *) pivot_func, NIL));

@@ -1686,6 +1686,17 @@ $BODY$
 STRICT
 LANGUAGE SQL IMMUTABLE;
 
+-- Planner support function for sys.year, sys.month and sys.day.
+-- CREATE OR REPLACE of those functions resets SUPPORT, so repeat the ALTER after it.
+CREATE OR REPLACE FUNCTION sys.babelfish_datepart_support(internal)
+RETURNS internal
+AS 'babelfishpg_tsql', 'babelfish_datepart_support'
+LANGUAGE C STRICT;
+
+ALTER FUNCTION sys.day(ANYELEMENT) SUPPORT sys.babelfish_datepart_support;
+ALTER FUNCTION sys.month(ANYELEMENT) SUPPORT sys.babelfish_datepart_support;
+ALTER FUNCTION sys.year(ANYELEMENT) SUPPORT sys.babelfish_datepart_support;
+
 CREATE OR REPLACE FUNCTION sys.space(IN number INTEGER, OUT result SYS.VARCHAR) AS $$
 BEGIN
     IF number < 0 THEN
@@ -5199,6 +5210,12 @@ RETURNS setof record
 AS 'babelfishpg_tsql', 'bbf_pivot'
 LANGUAGE C STABLE;
 
+-- PIVOT whose source query refers to T-SQL variables or parameters ($1..$n)
+CREATE OR REPLACE FUNCTION sys.bbf_pivot(IN src_sql TEXT, IN cat_sql TEXT, IN agg_func TEXT, VARIADIC params "any")
+RETURNS setof record
+AS 'babelfishpg_tsql', 'bbf_pivot'
+LANGUAGE C STABLE;
+
 -- wrapper functions for reverse
 CREATE OR REPLACE FUNCTION sys.reverse(string sys.NVARCHAR)
 RETURNS sys.NVARCHAR
@@ -5324,6 +5341,18 @@ CREATE OR REPLACE FUNCTION sys.antlr_parse_cache_stats(
     OUT cache_errors INT
 ) RETURNS RECORD
 AS 'babelfishpg_tsql', 'antlr_parse_cache_stats'
+LANGUAGE C VOLATILE PARALLEL RESTRICTED;
+
+-- Session settings that change the ANTLR parse, to find why a parse cache lookup misses.
+-- With a routine OID, also the values stored with its cached parse tree.
+CREATE OR REPLACE FUNCTION sys.antlr_parse_cache_settings(
+    IN routine_oid OID DEFAULT NULL,
+    OUT setting_name TEXT,
+    OUT session_value TEXT,
+    OUT cached_value TEXT,
+    OUT is_match BOOLEAN
+) RETURNS SETOF RECORD
+AS 'babelfishpg_tsql', 'antlr_parse_cache_settings'
 LANGUAGE C VOLATILE PARALLEL RESTRICTED;
 
 -- Global batch query antlr parse cache statistics

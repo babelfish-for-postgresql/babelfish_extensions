@@ -14,7 +14,7 @@
 #include "pltsql_instr.h"
 #include "pltsql.h"
 #include "pl_explain.h"
-#include "antlr_batch_parse_cache.h"
+#include "antlr_cache.h"
 #include "miscadmin.h"
 #include "access/parallel.h"
 
@@ -1887,54 +1887,75 @@ metadata_inconsistency_check_enabled(void)
  ************************************/
 
 /*
- * The variable of every babelfishpg_tsql.escape_hatch_* GUC. Keep it in GUC
- * name order: in an assert build, check_escape_hatch_values() compares it
- * with the name-sorted GUC list once the escape hatches are defined.
+ * The flags that change the ANTLR output, in the order the settings bytes hold
+ * them. The names are what the diagnostic function shows.
  */
-static int *const escape_hatch_values[] = {
-	&escape_hatch_checkpoint,
-	&escape_hatch_constraint_name_for_default,
-	&escape_hatch_database_misc_options,
-	&escape_hatch_for_replication,
-	&escape_hatch_fulltext,
-	&escape_hatch_identity_function,
-	&escape_hatch_ignore_dup_key,
-	&escape_hatch_index_clustering,
-	&escape_hatch_index_columnstore,
-	&escape_hatch_inline_function_option,
-	&escape_hatch_insert_bulk_options,
-	&escape_hatch_join_hints,
-	&escape_hatch_language_non_english,
-	&escape_hatch_login_hashed_password,
-	&escape_hatch_login_misc_options,
-	&escape_hatch_login_old_password,
-	&escape_hatch_login_password_must_change,
-	&escape_hatch_login_password_unlock,
-	&escape_hatch_nocheck_add_constraint,
-	&escape_hatch_nocheck_existing_constraint,
-	&escape_hatch_query_hints,
-	&escape_hatch_rowguidcol_column,
-	&escape_hatch_rowversion,
-	&escape_hatch_schemabinding_function,
-	&escape_hatch_schemabinding_procedure,
-	&escape_hatch_schemabinding_trigger,
-	&escape_hatch_schemabinding_view,
-	&escape_hatch_session_settings,
-	&escape_hatch_set_transaction_isolation_level,
-	&escape_hatch_showplan_all,
-	&escape_hatch_spatial_index,
-	&escape_hatch_storage_on_partition,
-	&escape_hatch_storage_options,
-	&escape_hatch_table_hints,
+static const struct
+{
+	const char *name;
+	bool	   *value;
+}			parse_flag_settings[] = {
+	{"quoted_identifier", &pltsql_quoted_identifier},
+	{"enable_tsql_information_schema", &pltsql_enable_tsql_information_schema},
+	{"enable_hint_mapping", &enable_hint_mapping},
+	{"enable_tsql_merge", &pltsql_enable_tsql_merge},
+	{"enable_linked_servers", &pltsql_enable_linked_servers},
+	{"allow_antlr_to_unsupported_grammar_for_testing", &pltsql_allow_antlr_to_unsupported_grammar_for_testing},
+};
+
+/*
+ * Every escape hatch setting, in name order. An assert build checks this
+ * list against the defined settings at startup, so a new escape hatch that is
+ * missing here, or listed under the wrong name, fails there.
+ */
+static const struct
+{
+	const char *name;		/* without the babelfishpg_tsql. prefix */
+	int		   *value;
+}			escape_hatch_values[] = {
+	{"escape_hatch_checkpoint", &escape_hatch_checkpoint},
+	{"escape_hatch_constraint_name_for_default", &escape_hatch_constraint_name_for_default},
+	{"escape_hatch_database_misc_options", &escape_hatch_database_misc_options},
+	{"escape_hatch_for_replication", &escape_hatch_for_replication},
+	{"escape_hatch_fulltext", &escape_hatch_fulltext},
+	{"escape_hatch_identity_function", &escape_hatch_identity_function},
+	{"escape_hatch_ignore_dup_key", &escape_hatch_ignore_dup_key},
+	{"escape_hatch_index_clustering", &escape_hatch_index_clustering},
+	{"escape_hatch_index_columnstore", &escape_hatch_index_columnstore},
+	{"escape_hatch_inline_function_option", &escape_hatch_inline_function_option},
+	{"escape_hatch_insert_bulk_options", &escape_hatch_insert_bulk_options},
+	{"escape_hatch_join_hints", &escape_hatch_join_hints},
+	{"escape_hatch_language_non_english", &escape_hatch_language_non_english},
+	{"escape_hatch_login_hashed_password", &escape_hatch_login_hashed_password},
+	{"escape_hatch_login_misc_options", &escape_hatch_login_misc_options},
+	{"escape_hatch_login_old_password", &escape_hatch_login_old_password},
+	{"escape_hatch_login_password_must_change", &escape_hatch_login_password_must_change},
+	{"escape_hatch_login_password_unlock", &escape_hatch_login_password_unlock},
+	{"escape_hatch_nocheck_add_constraint", &escape_hatch_nocheck_add_constraint},
+	{"escape_hatch_nocheck_existing_constraint", &escape_hatch_nocheck_existing_constraint},
+	{"escape_hatch_query_hints", &escape_hatch_query_hints},
+	{"escape_hatch_rowguidcol_column", &escape_hatch_rowguidcol_column},
+	{"escape_hatch_rowversion", &escape_hatch_rowversion},
+	{"escape_hatch_schemabinding_function", &escape_hatch_schemabinding_function},
+	{"escape_hatch_schemabinding_procedure", &escape_hatch_schemabinding_procedure},
+	{"escape_hatch_schemabinding_trigger", &escape_hatch_schemabinding_trigger},
+	{"escape_hatch_schemabinding_view", &escape_hatch_schemabinding_view},
+	{"escape_hatch_session_settings", &escape_hatch_session_settings},
+	{"escape_hatch_set_transaction_isolation_level", &escape_hatch_set_transaction_isolation_level},
+	{"escape_hatch_showplan_all", &escape_hatch_showplan_all},
+	{"escape_hatch_spatial_index", &escape_hatch_spatial_index},
+	{"escape_hatch_storage_on_partition", &escape_hatch_storage_on_partition},
+	{"escape_hatch_storage_options", &escape_hatch_storage_options},
+	{"escape_hatch_table_hints", &escape_hatch_table_hints},
 };
 
 #ifdef USE_ASSERT_CHECKING
 #define PLTSQL_ESCAPE_HATCH_PREFIX "babelfishpg_tsql.escape_hatch_"
 
 /*
- * Check that escape_hatch_values lists the variable of every
- * babelfishpg_tsql.escape_hatch_* enum GUC, in name order.
- * get_guc_variables() returns the GUCs sorted by name.
+ * The settings list comes back sorted by name, so the escape hatches appear
+ * in the same order as the fixed list, and each must match by variable and
+ * by name.
  */
 static void
 check_escape_hatch_values(void)
@@ -1952,7 +1973,9 @@ check_escape_hatch_values(void)
 					strlen(PLTSQL_ESCAPE_HATCH_PREFIX)) == 0)
 		{
 			Assert(n < lengthof(escape_hatch_values));
-			Assert(((struct config_enum *) gucs[i])->variable == escape_hatch_values[n]);
+			Assert(((struct config_enum *) gucs[i])->variable == escape_hatch_values[n].value);
+			Assert(strcmp(gucs[i]->name + strlen("babelfishpg_tsql."),
+						  escape_hatch_values[n].name) == 0);
 			n++;
 		}
 	}
@@ -1962,12 +1985,12 @@ check_escape_hatch_values(void)
 #endif
 
 /*
- * pltsql_antlr_parse_settings_image - append to buf the values of the session
- * settings that change the ANTLR output for the same T-SQL text, and return
- * the hash of all of buf. A parse tree built under one value must not be
- * reused under another, so a parse cache puts the hash in its key, and the
- * batch cache compares the bytes as well: one byte per flag and per escape
- * hatch, then the search_path string. The escape hatch list is fixed, so the
+ * Append to buf the values of the session settings that change the ANTLR
+ * output for the same T-SQL text, and return the hash of all of buf. A parse
+ * tree built under one value must not be reused under another, so both parse
+ * caches store these bytes with the tree and compare them exactly; the batch
+ * cache also puts the hash in its key. The bytes are one per flag and per
+ * escape hatch, then the search_path string. Both lists are fixed, so the
  * layout is the same in every backend.
  *
  * Included:
@@ -1995,12 +2018,11 @@ check_escape_hatch_values(void)
  *   its result.
  * - quote_all_identifiers changes only the quoting of names the translator
  *   writes, not what they refer to.
- * - pltsql_check_syntax (check_function_bodies in a batch) turns on checks
- *   during the parse, such as the FOR XML prefix check (error 6846). A
- *   stored routine is always compiled to run with it off, so only the batch
- *   cache adds it to its key.
- * - SET PARSEONLY is not a GUC. antlr_batch_parse_cache_enabled() bypasses
- *   the cache while it or babelfishpg_tsql.dump_restore is on.
+ * - check_function_bodies turns on checks during a batch parse, such as the
+ *   FOR XML namespace prefix check. A stored routine is always compiled with
+ *   them off, so only the batch cache adds it, in front of these bytes.
+ * - SET PARSEONLY is not a setting. The batch cache is skipped while it or
+ *   dump_restore is on.
  *
  * Add any new setting that the ANTLR translator reads here.
  */
@@ -2009,20 +2031,58 @@ pltsql_antlr_parse_settings_image(StringInfo buf)
 {
 	int			i;
 
-	appendStringInfoChar(buf, (char) pltsql_quoted_identifier);
-	appendStringInfoChar(buf, (char) pltsql_enable_tsql_information_schema);
-	appendStringInfoChar(buf, (char) enable_hint_mapping);
-	appendStringInfoChar(buf, (char) pltsql_enable_tsql_merge);
-	appendStringInfoChar(buf, (char) pltsql_enable_linked_servers);
-	appendStringInfoChar(buf, (char) pltsql_allow_antlr_to_unsupported_grammar_for_testing);
+	for (i = 0; i < lengthof(parse_flag_settings); i++)
+		appendStringInfoChar(buf, (char) *parse_flag_settings[i].value);
 
 	/* Escape hatch values are EscapeHatchOption, so each fits in a byte */
 	for (i = 0; i < lengthof(escape_hatch_values); i++)
-		appendStringInfoChar(buf, (char) *escape_hatch_values[i]);
+		appendStringInfoChar(buf, (char) *escape_hatch_values[i].value);
 
 	if (namespace_search_path)
 		appendStringInfoString(buf, namespace_search_path);
 
 	return DatumGetUInt64(hash_any_extended((const unsigned char *) buf->data,
 											buf->len, 0));
+}
+
+/*
+ * Name of setting i in the settings bytes, and its value there as text. The
+ * value is NULL when there are no bytes or they are too short, as for a
+ * routine with no cached tree. The last setting is search_path.
+ */
+const char *
+pltsql_antlr_parse_setting(const char *image, int len, int i, char **value)
+{
+	int			nflags = lengthof(parse_flag_settings);
+	int			nfixed = nflags + lengthof(escape_hatch_values);
+	const char *name;
+
+	Assert(i >= 0 && i <= nfixed);
+	*value = NULL;
+
+	if (i == nfixed)
+	{
+		if (image != NULL && len >= nfixed)
+			*value = pnstrdup(image + nfixed, len - nfixed);
+		return "search_path";
+	}
+
+	name = i < nflags ? parse_flag_settings[i].name :
+		escape_hatch_values[i - nflags].name;
+	if (image != NULL && len >= nfixed)
+	{
+		if (i < nflags)
+			*value = pstrdup(image[i] ? "on" : "off");
+		else
+			*value = pstrdup(image[i] == EH_STRICT ? "strict" :
+							 image[i] == EH_IGNORE ? "ignore" : "null");
+	}
+	return name;
+}
+
+/* Number of settings in the settings bytes, search_path included */
+int
+pltsql_antlr_parse_settings_count(void)
+{
+	return lengthof(parse_flag_settings) + lengthof(escape_hatch_values) + 1;
 }

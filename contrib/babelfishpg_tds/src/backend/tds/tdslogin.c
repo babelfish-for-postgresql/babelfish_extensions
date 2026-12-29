@@ -42,6 +42,7 @@
 #include "miscadmin.h"
 #include "replication/walsender.h"
 #include "storage/ipc.h"
+#include "utils/resowner.h"
 #include "utils/timestamp.h"
 
 #include "access/printtup.h"
@@ -1228,8 +1229,22 @@ tds_truncate_identifier_md5(char *ident, int len)
 	char		buf[NAMEDATALEN];
 	const char *errstr = NULL;
 	char	   *downcased;
+	ResourceOwner oldowner = CurrentResourceOwner;
+	bool		created_resowner = false;
 
 	Assert(len >= NAMEDATALEN);
+
+	/*
+	 * pg_md5_hash -> pg_cryptohash_create requires a valid CurrentResourceOwner
+	 * (the OpenSSL cryptohash implementation registers the context with
+	 * the resource owner). During pre-auth login processing, no transaction is
+	 * active so CurrentResourceOwner is NULL. Create a temporary one.
+	 */
+	if (CurrentResourceOwner == NULL)
+	{
+		CurrentResourceOwner = ResourceOwnerCreate(NULL, "tds_truncate_identifier_md5");
+		created_resowner = true;
+	}
 
 	downcased = downcase_identifier(ident, len, false, false);
 
@@ -1246,6 +1261,17 @@ tds_truncate_identifier_md5(char *ident, int len)
 
 	pfree(downcased);
 	memcpy(ident, buf, len + MD5_HASH_LEN + 1);
+
+	if (created_resowner)
+	{
+		ResourceOwner tmpowner = CurrentResourceOwner;
+
+		CurrentResourceOwner = oldowner;
+		ResourceOwnerRelease(tmpowner, RESOURCE_RELEASE_BEFORE_LOCKS, true, true);
+		ResourceOwnerRelease(tmpowner, RESOURCE_RELEASE_LOCKS, true, true);
+		ResourceOwnerRelease(tmpowner, RESOURCE_RELEASE_AFTER_LOCKS, true, true);
+		ResourceOwnerDelete(tmpowner);
+	}
 }
 
 #undef MD5_HASH_LEN
@@ -2334,18 +2360,16 @@ TdsSendLoginAck(Port *port)
 		 */
 		if (port->user_name != NULL && port->user_name[0] != '\0')
 		{
-			bool		login_exist;
-
 			StartTransactionCommand();
 			roleid = get_role_oid(port->user_name, false);
-			login_exist = pltsql_plugin_handler_ptr->pltsql_is_login(roleid);
-			CommitTransactionCommand();
 
 			/* Throw error if this user is not one of the type mentioned above */
-			if (!login_exist && !superuser_arg(roleid))
+			if (!pltsql_plugin_handler_ptr->pltsql_is_login(roleid) &&
+				!superuser_arg(roleid))
 				ereport(ERROR,
 						(errcode(ERRCODE_UNDEFINED_OBJECT),
 						 errmsg("\"%s\" is not a Babelfish user", port->user_name)));
+			CommitTransactionCommand();
 		}
 
 		TdsSetDbContext();

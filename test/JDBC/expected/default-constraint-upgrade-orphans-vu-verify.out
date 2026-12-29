@@ -1,14 +1,18 @@
 -- tsql
 -- only the long CHECK, PRIMARY KEY, UNIQUE and FOREIGN KEY names are left as
--- pg_constraint rows
+-- pg_constraint rows, each on its own table: the DEFAULT row of
+-- babel_6221_up_t is gone though babel_6221_up_c has a CHECK of that name
 SELECT parent_name, original_identifier_name FROM sys.babelfish_identifier_mapping
 WHERE pg_catalog_type = 2606 AND parent_name LIKE 'babel_6221_up%' ORDER BY 1, 2
 GO
 ~~START~~
 varchar#!#nvarchar
+babel_6221_up_a_very_long_table76481a629e4025e06636dae09da1e2f4#!#babel_6221_up_a_very_long_check_name_on_a_long_table_name_well_over_sixty_four_bytes
+babel_6221_up_c#!#babel_6221_up_a_very_long_default_constraint_name_well_over_sixty_four_bytes
 babel_6221_up_f#!#babel_6221_up_a_very_long_foreign_key_constraint_name_well_over_sixty_four_bytes
 babel_6221_up_k#!#babel_6221_up_a_very_long_primary_key_constraint_name_well_over_sixty_four_bytes
 babel_6221_up_k#!#babel_6221_up_a_very_long_unique_constraint_name_well_over_sixty_four_bytes
+babel_6221_up_r#!#babel_6221_up_a_very_long_check_name_on_a_renamed_table_well_over_sixty_four_bytes
 babel_6221_up_t#!#babel_6221_up_a_very_long_check_constraint_name_well_over_sixty_four_bytes
 ~~END~~
 
@@ -18,6 +22,19 @@ GO
 ~~START~~
 varchar
 babel_6221_up_a_very_long_check_constraint_name_well_over_sixty_four_bytes
+~~END~~
+
+
+SELECT OBJECT_NAME(parent_object_id), name FROM sys.check_constraints
+WHERE parent_object_id IN (OBJECT_ID('babel_6221_up_c'), OBJECT_ID('babel_6221_up_r'),
+	OBJECT_ID('babel_6221_up_a_very_long_table_name_with_a_check_constraint_well_over_sixty_four_bytes'))
+ORDER BY 1, 2
+GO
+~~START~~
+varchar#!#varchar
+babel_6221_up_a_very_long_table_name_with_a_check_constraint_well_over_sixty_four_bytes#!#babel_6221_up_a_very_long_check_name_on_a_long_table_name_well_over_sixty_four_bytes
+babel_6221_up_c#!#babel_6221_up_a_very_long_default_constraint_name_well_over_sixty_four_bytes
+babel_6221_up_r#!#babel_6221_up_a_very_long_check_name_on_a_renamed_table_well_over_sixty_four_bytes
 ~~END~~
 
 
@@ -56,7 +73,10 @@ WHERE pg_catalog_type = 2606 AND parent_name LIKE 'babel_6221_up%' ORDER BY 1, 2
 GO
 ~~START~~
 varchar#!#nvarchar
+babel_6221_up_a_very_long_table76481a629e4025e06636dae09da1e2f4#!#babel_6221_up_a_very_long_check_name_on_a_long_table_name_well_over_sixty_four_bytes
+babel_6221_up_c#!#babel_6221_up_a_very_long_default_constraint_name_well_over_sixty_four_bytes
 babel_6221_up_k#!#babel_6221_up_a_very_long_primary_key_constraint_name_well_over_sixty_four_bytes
 babel_6221_up_k#!#babel_6221_up_a_very_long_unique_constraint_name_well_over_sixty_four_bytes
+babel_6221_up_r#!#babel_6221_up_a_very_long_check_name_on_a_renamed_table_well_over_sixty_four_bytes
 ~~END~~
 

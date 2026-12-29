@@ -3221,7 +3221,7 @@ exec_stmt_grantdb(PLtsql_execstate *estate, PLtsql_stmt_grantdb *stmt)
 
 	foreach(lc, stmt->grantees)
 	{
-		char	   *grantee_name = (char *) lfirst(lc);
+		char	   *grantee_name = strVal(lfirst(lc));
 
 		if (strcmp(grantee_name, "dbo") == 0 || strcmp(grantee_name, "db_owner") == 0
 			|| strcmp(grantee_name, login) == 0)
@@ -3892,7 +3892,7 @@ exec_stmt_grantschema(PLtsql_execstate *estate, PLtsql_stmt_grantschema *stmt)
 	{
 		int i;
 		char	*rolname = NULL;
-		char	*grantee_name = (char *) lfirst(lc);
+		char	*grantee_name = strVal(lfirst(lc));
 		Oid	role_oid;
 		bool	is_public = 0 == strcmp(grantee_name, PUBLIC_ROLE_NAME);
 		if (!is_public)

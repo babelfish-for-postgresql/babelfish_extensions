@@ -358,6 +358,7 @@ sys-numbered_procedures
 sys-objects
 sys-original_login
 sys-parsename
+sys-partition-constraint-copies
 sys-partitions
 sys-partitions-dep
 sys-plan_guides
@@ -517,7 +518,8 @@ tabvar_in_function
 atatuservar
 exec_sp_in_udf
 BABEL-4217
-Test_ISNULL
+Test_ISNULL-before-18_8
+BABEL-7411
 BABEL-4270
 BABEL-4410
 BABEL-4231
@@ -718,3 +720,4 @@ alter-table-alter-column-collate
 babel_collation_latin1_general_bin_ks_ws
 uuidv7
 GROUPING_ID
+sys-year-month-day

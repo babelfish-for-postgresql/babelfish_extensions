@@ -109,7 +109,7 @@ quote_insert_exec_identifier(const char *ident)
 
 /*
  * Build a comma-separated list of quoted column identifiers from the parser's
- * List of column-name strings, for use in the temp table CREATE and the flush
+ * List of column-name String nodes, for use in the temp table CREATE and the flush
  * INSERT. Returns NULL (no explicit column list) when columns is NIL. The
  * caller is responsible for pfree'ing the returned string.
  */
@@ -130,7 +130,7 @@ build_quoted_column_list(List *columns)
 			appendStringInfoString(&cols, ", ");
 		first = false;
 		appendStringInfoString(&cols,
-							   quote_insert_exec_identifier((char *) lfirst(lc)));
+							   quote_insert_exec_identifier(strVal(lfirst(lc))));
 	}
 	return cols.data;
 }
