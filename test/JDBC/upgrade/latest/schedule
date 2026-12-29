@@ -694,6 +694,7 @@ forxml-auto
 babel_sqlvariant_coerce_type
 BABEL-5264
 BABEL-6037
+BABEL-7295
 xml_query
 fk-cascade-trigger
 exec_tvf_named_args
