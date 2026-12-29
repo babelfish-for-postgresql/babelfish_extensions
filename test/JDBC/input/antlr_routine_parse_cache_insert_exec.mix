@@ -1,0 +1,143 @@
+-- tsql
+-- The routine parse cache stores and restores procedures that use INSERT
+-- ... EXEC and GRANT or REVOKE CONNECT and GRANT ON SCHEMA. Each routine is
+-- cached at CREATE, then run from a new connection, where it is restored
+-- from the cache, and from one with the cache off. The results must match.
+CREATE LOGIN babel_rpcie_user WITH PASSWORD = '12345678';
+GO
+CREATE USER babel_rpcie_user FOR LOGIN babel_rpcie_user;
+GO
+CREATE SCHEMA babel_rpcie_s;
+GO
+SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'on', false);
+GO
+CREATE PROCEDURE dbo.babel_rpcie_get @min INT = 0 AS
+    SELECT id, name, amt
+    FROM (VALUES (1, N'a', 10.50), (2, N'b', 20.25), (3, N'c', 30.00)) s(id, name, amt)
+    WHERE id > @min ORDER BY id;
+GO
+-- temp table with a column list
+CREATE PROCEDURE dbo.babel_rpcie_temp AS
+BEGIN
+    SET NOCOUNT ON;
+    CREATE TABLE #t (id INT, name NVARCHAR(20), amt DECIMAL(10, 2));
+    INSERT INTO #t (id, name, amt) EXEC dbo.babel_rpcie_get;
+    SELECT COUNT(*) AS n, SUM(amt) AS total FROM #t;
+END
+GO
+-- table variable, no column list, procedure parameter
+CREATE PROCEDURE dbo.babel_rpcie_tv AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @t TABLE (id INT, name NVARCHAR(20), amt DECIMAL(10, 2));
+    INSERT INTO @t EXEC dbo.babel_rpcie_get @min = 1;
+    SELECT id, name, amt FROM @t ORDER BY id;
+END
+GO
+-- a subset of the columns, from a dynamic SQL string
+CREATE PROCEDURE dbo.babel_rpcie_dyn AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @t TABLE (id INT, name NVARCHAR(20), amt DECIMAL(10, 2));
+    INSERT INTO @t (amt, id) EXEC ('SELECT 20.25, 2');
+    SELECT id, name, amt FROM @t;
+END
+GO
+-- sp_executesql with a parameter
+CREATE PROCEDURE dbo.babel_rpcie_sp AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @t TABLE (id INT);
+    INSERT INTO @t EXEC sp_executesql N'SELECT v FROM (VALUES (1), (2), (3)) s(v) WHERE v >= @p', N'@p INT', @p = 2;
+    SELECT id FROM @t ORDER BY id;
+END
+GO
+-- nested INSERT ... EXEC: an error, with the cache on and off
+CREATE PROCEDURE dbo.babel_rpcie_nested AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @t TABLE (n INT, total DECIMAL(10, 2));
+    INSERT INTO @t EXEC dbo.babel_rpcie_temp;
+    SELECT n, total FROM @t;
+END
+GO
+CREATE PROCEDURE dbo.babel_rpcie_grant AS
+BEGIN
+    GRANT CONNECT TO babel_rpcie_user;
+    GRANT SELECT ON SCHEMA::babel_rpcie_s TO babel_rpcie_user;
+    SELECT 'granted' AS r;
+END
+GO
+CREATE PROCEDURE dbo.babel_rpcie_revoke AS
+BEGIN
+    REVOKE CONNECT FROM babel_rpcie_user;
+    REVOKE SELECT ON SCHEMA::babel_rpcie_s FROM babel_rpcie_user;
+    SELECT 'revoked' AS r;
+END
+GO
+-- expect writes=8, errors=0
+SELECT * FROM sys.antlr_parse_cache_stats();
+GO
+-- terminate-tsql-conn
+
+-- tsql
+SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'on', false);
+GO
+EXEC dbo.babel_rpcie_temp;
+GO
+EXEC dbo.babel_rpcie_tv;
+GO
+EXEC dbo.babel_rpcie_dyn;
+GO
+EXEC dbo.babel_rpcie_sp;
+GO
+EXEC dbo.babel_rpcie_nested;
+GO
+EXEC dbo.babel_rpcie_grant;
+GO
+EXEC dbo.babel_rpcie_revoke;
+GO
+-- every routine is restored from the cache: expect misses=0, errors=0
+SELECT * FROM sys.antlr_parse_cache_stats();
+GO
+-- terminate-tsql-conn
+
+-- tsql
+SELECT set_config('babelfishpg_tsql.enable_antlr_parse_cache', 'off', false);
+GO
+EXEC dbo.babel_rpcie_temp;
+GO
+EXEC dbo.babel_rpcie_tv;
+GO
+EXEC dbo.babel_rpcie_dyn;
+GO
+EXEC dbo.babel_rpcie_sp;
+GO
+EXEC dbo.babel_rpcie_nested;
+GO
+EXEC dbo.babel_rpcie_grant;
+GO
+EXEC dbo.babel_rpcie_revoke;
+GO
+DROP PROCEDURE dbo.babel_rpcie_revoke;
+GO
+DROP PROCEDURE dbo.babel_rpcie_grant;
+GO
+DROP PROCEDURE dbo.babel_rpcie_nested;
+GO
+DROP PROCEDURE dbo.babel_rpcie_sp;
+GO
+DROP PROCEDURE dbo.babel_rpcie_dyn;
+GO
+DROP PROCEDURE dbo.babel_rpcie_tv;
+GO
+DROP PROCEDURE dbo.babel_rpcie_temp;
+GO
+DROP PROCEDURE dbo.babel_rpcie_get;
+GO
+DROP SCHEMA babel_rpcie_s;
+GO
+DROP USER babel_rpcie_user;
+GO
+DROP LOGIN babel_rpcie_user;
+GO
