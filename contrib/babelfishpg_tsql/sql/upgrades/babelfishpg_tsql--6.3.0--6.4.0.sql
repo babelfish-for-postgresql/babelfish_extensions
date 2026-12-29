@@ -1907,6 +1907,24 @@ CREATE INDEX IF NOT EXISTS babelfish_identifier_mapping_name_idx ON sys.babelfis
 	(nspname, pg_catalog_type, original_identifier_name);
 RESET allow_system_table_mods;
 
+-- BABEL-7236: parse-affecting session settings for the routine ANTLR parse cache.
+-- Existing rows get NULL. A row without settings is a cache miss, so it is parsed again and rewritten.
+SET allow_system_table_mods = on;
+ALTER TABLE sys.babelfish_function_ext ADD COLUMN IF NOT EXISTS antlr_parse_cache_settings BYTEA DEFAULT NULL;
+RESET allow_system_table_mods;
+
+-- Session settings that change the ANTLR parse, to find why a parse cache lookup misses.
+-- With a routine OID, also the values stored with its cached parse tree.
+CREATE OR REPLACE FUNCTION sys.antlr_parse_cache_settings(
+    IN routine_oid OID DEFAULT NULL,
+    OUT setting_name TEXT,
+    OUT session_value TEXT,
+    OUT cached_value TEXT,
+    OUT is_match BOOLEAN
+) RETURNS SETOF RECORD
+AS 'babelfishpg_tsql', 'antlr_parse_cache_settings'
+LANGUAGE C VOLATILE PARALLEL RESTRICTED;
+
 -- Drops the temporary procedure used by the upgrade script.
 -- Please have this be one of the last statements executed in this upgrade script.
 DROP PROCEDURE sys.babelfish_drop_deprecated_object(varchar, varchar, varchar, varchar);

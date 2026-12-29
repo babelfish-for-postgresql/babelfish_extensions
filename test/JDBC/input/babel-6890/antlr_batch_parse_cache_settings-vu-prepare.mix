@@ -1,0 +1,13 @@
+-- tsql
+-- Objects for antlr_batch_parse_cache_settings-vu-verify: the batch parse
+-- cache key includes the session settings that change the ANTLR parse.
+CREATE TABLE dbo.babel_bpcs_t (a INT);
+GO
+CREATE INDEX babel_bpcs_t_ia ON dbo.babel_bpcs_t (a);
+GO
+CREATE SCHEMA babel_bpcs_s1;
+GO
+CREATE LOGIN babel_bpcs_user WITH PASSWORD = '12345678';
+GO
+CREATE USER babel_bpcs_user FOR LOGIN babel_bpcs_user WITH DEFAULT_SCHEMA = babel_bpcs_s1;
+GO

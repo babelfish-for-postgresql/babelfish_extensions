@@ -1,0 +1,13 @@
+-- tsql
+-- Objects for antlr_routine_parse_cache_settings-vu-verify: the routine parse
+-- cache checks the session settings and the declared types before it reuses
+-- a stored tree.
+CREATE SCHEMA babel_rpcs_s1;
+GO
+-- shadows sys.varchar for a user whose default schema is babel_rpcs_s1
+CREATE TYPE babel_rpcs_s1.varchar FROM INT;
+GO
+CREATE LOGIN babel_rpcs_user WITH PASSWORD = '12345678';
+GO
+CREATE USER babel_rpcs_user FOR LOGIN babel_rpcs_user WITH DEFAULT_SCHEMA = babel_rpcs_s1;
+GO
