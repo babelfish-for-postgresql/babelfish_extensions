@@ -508,6 +508,8 @@ The file `test/JDBC/concurrent_schedule` is for test authors. It has the format 
 
 A line without `#!#`, an unknown tag, a missing name, several names on one line or a name that is no test file stops the run with a message that names the line. The file `concurrent_groups` in the same directory (rarely needed) lists tests that must run one after the other on one runner although nothing in them says so: one chain per line, names separated by a space or TAB.
 
+Before the queue phase the run creates objects whose names start with `concurrent_poison_` (logins, a database, users, roles, schemas, tables, a session with a temp table, see `poison()` in `ConcurrentRun.java`) and drops them before the serial phase. A test that lists server or database state without filtering to its own names, and so would fail only sometimes in a concurrent run, then fails on every run: filter it to its own names, or put it under `non_concurrent`. In the queue phase a test whose output shows such a name fails even when it matches its expected file. `concurrentPoison = false` turns this off. A poison object that cannot be dropped counts as one failed test (`concurrent poison objects`), and so does a poison statement that fails (`concurrent poison incomplete`, with the number of statements), next to the other failures; neither hides any other reason the run fails. In single-db mode there is no poison database.
+
 Tests whose names start with `0_` or `1_` run first and with `z_` last, as in a serial run, with no entry in the schedule. The other settings (`concurrentWorkers`, `concurrentScheduleFile`, `concurrentPhaseTimeout`, ...) are described in `config.txt`.
 
 ## Running Tests with Single-DB Migration Mode

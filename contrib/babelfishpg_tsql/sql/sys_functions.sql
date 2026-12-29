@@ -1686,6 +1686,17 @@ $BODY$
 STRICT
 LANGUAGE SQL IMMUTABLE;
 
+-- Planner support function for sys.year, sys.month and sys.day.
+-- CREATE OR REPLACE of those functions resets SUPPORT, so repeat the ALTER after it.
+CREATE OR REPLACE FUNCTION sys.babelfish_datepart_support(internal)
+RETURNS internal
+AS 'babelfishpg_tsql', 'babelfish_datepart_support'
+LANGUAGE C STRICT;
+
+ALTER FUNCTION sys.day(ANYELEMENT) SUPPORT sys.babelfish_datepart_support;
+ALTER FUNCTION sys.month(ANYELEMENT) SUPPORT sys.babelfish_datepart_support;
+ALTER FUNCTION sys.year(ANYELEMENT) SUPPORT sys.babelfish_datepart_support;
+
 CREATE OR REPLACE FUNCTION sys.space(IN number INTEGER, OUT result SYS.VARCHAR) AS $$
 BEGIN
     IF number < 0 THEN
@@ -5195,6 +5206,12 @@ $body$
 LANGUAGE plpgsql STABLE;
 
 CREATE OR REPLACE FUNCTION sys.bbf_pivot(IN src_sql TEXT, IN cat_sql TEXT, IN agg_func TEXT)
+RETURNS setof record
+AS 'babelfishpg_tsql', 'bbf_pivot'
+LANGUAGE C STABLE;
+
+-- PIVOT whose source query refers to T-SQL variables or parameters ($1..$n)
+CREATE OR REPLACE FUNCTION sys.bbf_pivot(IN src_sql TEXT, IN cat_sql TEXT, IN agg_func TEXT, VARIADIC params "any")
 RETURNS setof record
 AS 'babelfishpg_tsql', 'bbf_pivot'
 LANGUAGE C STABLE;

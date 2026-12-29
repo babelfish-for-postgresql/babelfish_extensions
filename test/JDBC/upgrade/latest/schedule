@@ -358,6 +358,7 @@ sys-numbered_procedures
 sys-objects
 sys-original_login
 sys-parsename
+sys-partition-constraint-copies
 sys-partitions
 sys-partitions-dep
 sys-plan_guides
@@ -722,3 +723,4 @@ alter-table-alter-column-collate
 babel_collation_latin1_general_bin_ks_ws
 uuidv7
 GROUPING_ID
+sys-year-month-day
