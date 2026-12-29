@@ -286,7 +286,7 @@ static Oid default_collation_for_builtin_type(Type typ, bool handle_text);
 static char* pltsql_get_object_identity_event_trigger(ObjectAddress *addr);
 static const char *remove_db_name_in_schema(const char *schema_name, const char *object_type);
 static int32 pltsql_exprTypmod(Plan *plan, Node *expr);
-static Node* pltsql_post_transform_expr_recurse(ParseState *pstate, Node *expr);
+static Node* pltsql_post_transform_expr_recurse(ParseState *pstate, Node *raw, Node *expr);
 static Oid get_domain_typmodin(Type typ);
 static void pre_transform_openxml_columns(ParseState *pstate, RangeTableFunc *rtf);
 #ifdef USE_LIBXML
@@ -9326,7 +9326,7 @@ tsql_set_typmod_op_expr(ParseState *pstate, Node *OpExp, Node *lexpr, Node* rexp
 }
 
 static Node*
-pltsql_post_transform_expr_recurse(ParseState *pstate, Node *expr)
+pltsql_post_transform_expr_recurse(ParseState *pstate, Node *raw, Node *expr)
 {
 
 	if (sql_dialect != SQL_DIALECT_TSQL)
@@ -9369,7 +9369,13 @@ pltsql_post_transform_expr_recurse(ParseState *pstate, Node *expr)
 			}
 		case T_FuncExpr:
 			{
-				expr = tsql_set_typmod_udf_string(pstate, expr);
+				/*
+				 * Only for the call itself: a cast of the call, such as
+				 * CAST(dbo.f(x) AS varchar(max)), can also give back the
+				 * bare call, and must keep the length of the cast.
+				 */
+				if (IsA(raw, FuncCall))
+					expr = tsql_set_typmod_udf_string(pstate, expr);
 				break;
 			}
 

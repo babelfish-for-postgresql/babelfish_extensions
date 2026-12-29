@@ -234,6 +234,13 @@ SELECT c.name, t.name AS type_name, c.max_length FROM sys.columns c JOIN sys.typ
 WHERE c.object_id = OBJECT_ID('dbo.cte_result') ORDER BY c.column_id
 GO
 
+-- a cast of the call gives the length of the cast
+EXEC dbo.describe_result N'SELECT CAST(dbo.v5(v30) AS VARCHAR(MAX)) AS cmax, CAST(dbo.v5(v30) AS VARCHAR(20)) AS c20, CONVERT(VARCHAR(MAX), dbo.v5(v30)) AS vmax, CAST(dbo.n3(n30) AS NVARCHAR(MAX)) AS nmax FROM dbo.t'
+GO
+
+SELECT CAST(dbo.v5(v30) AS VARCHAR(MAX)) AS cmax FROM dbo.t ORDER BY id
+GO
+
 USE master
 GO
 
