@@ -87,7 +87,8 @@ EXEC sp_rename '[Sprnlk_ÄÖÜ].sprnlk_ut_ck', 'sprnlk_ut_ck2', 'OBJECT';
 GO
 EXEC sp_rename '[Sprnlk_ÄÖÜ].sprnlk_ut_uq', 'sprnlk_ut_uq2', 'OBJECT';
 GO
-SELECT s.name AS schema_name, o.name, o.type FROM sys.objects o JOIN sys.schemas s ON s.schema_id = o.schema_id
+-- NVARCHAR, so the non-ASCII schema name does not depend on the server code page
+SELECT CAST(s.name AS NVARCHAR(128)) AS schema_name, o.name, o.type FROM sys.objects o JOIN sys.schemas s ON s.schema_id = o.schema_id
 WHERE o.parent_object_id IN (OBJECT_ID('Sprnlk_LongMixedCase_Schema_abcdefghijklmnopqrstuvwxyz_0123456789_ABCDEFGHIJ.sprnlk_lt'), OBJECT_ID('[Sprnlk_ÄÖÜ].sprnlk_ut'))
 ORDER BY o.name;
 GO
