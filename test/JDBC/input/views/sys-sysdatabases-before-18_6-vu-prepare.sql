@@ -1,26 +1,26 @@
-CREATE DATABASE sys_sysdatabases_vu_prepare_db
+CREATE DATABASE hd9db7b_sys_sysdatabases_vu_prepare_db
 GO
 
-CREATE VIEW sys_sysdatabases_vu_prepare_view
+CREATE VIEW hd9db7b_sys_sysdatabases_vu_prepare_view
 AS
 SELECT name, cmptlevel 
 FROM sys.sysdatabases 
-WHERE name LIKE 'sys_sysdatabases_vu_prepare_db%'
+WHERE name LIKE 'hd9db7b_sys_sysdatabases_vu_prepare_db%'
 ORDER BY name
 GO
 
-CREATE PROC sys_sysdatabases_vu_prepare_proc
+CREATE PROC hd9db7b_sys_sysdatabases_vu_prepare_proc
 AS
 SELECT name, cmptlevel 
 FROM sys.sysdatabases 
-WHERE name LIKE 'sys_sysdatabases_vu_prepare_db%'
+WHERE name LIKE 'hd9db7b_sys_sysdatabases_vu_prepare_db%'
 ORDER BY name
 GO
 
-CREATE FUNCTION sys_sysdatabases_vu_prepare_func()
+CREATE FUNCTION hd9db7b_sys_sysdatabases_vu_prepare_func()
 RETURNS INT
 AS
 BEGIN
-RETURN (SELECT COUNT(*) FROM sys.sysdatabases WHERE name LIKE 'sys_sysdatabases_vu_prepare_db%')
+RETURN (SELECT COUNT(*) FROM sys.sysdatabases WHERE name LIKE 'hd9db7b_sys_sysdatabases_vu_prepare_db%')
 END
 GO

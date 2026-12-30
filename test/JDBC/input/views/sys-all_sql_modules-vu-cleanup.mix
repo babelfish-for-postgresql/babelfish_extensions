@@ -1,8 +1,8 @@
 -- tsql
-USE sys_all_sql_modules_vu_prepare_db
+USE h1962e6_sys_all_sql_modules_vu_prepare_db
 GO
 
-DROP LOGIN sys_all_sql_modules_vu_prepare_user
+DROP LOGIN h1962e6_sys_all_sql_modules_vu_prepare_user
 GO
 
 -- Cleanup
@@ -30,8 +30,8 @@ GO
 USE master
 GO
 
-DROP VIEW sys_all_sql_modules_vu_prepare_v1
+DROP VIEW h1962e6_sys_all_sql_modules_vu_prepare_v1
 GO
 
-DROP DATABASE sys_all_sql_modules_vu_prepare_db
+DROP DATABASE h1962e6_sys_all_sql_modules_vu_prepare_db
 GO

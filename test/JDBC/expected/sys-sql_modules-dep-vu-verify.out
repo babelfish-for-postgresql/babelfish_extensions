@@ -1,8 +1,8 @@
-EXEC sys_sql_modules_dep_vu_prepare_p1;
+EXEC h3ba076_sys_sql_modules_dep_vu_prepare_p1;
 GO
 ~~START~~
 bit#!#bit#!#nvarchar
-1#!#1#!#CREATE FUNCTION sys_sql_modules_dep_vu_prepare_f1() <newline>RETURNS INT<newline>AS <newline>BEGIN<newline>    RETURN 1;<newline>END<newline>
+1#!#1#!#CREATE FUNCTION h3ba076_sys_sql_modules_dep_vu_prepare_f1() <newline>RETURNS INT<newline>AS <newline>BEGIN<newline>    RETURN 1;<newline>END<newline>
 ~~END~~
 
 
@@ -14,7 +14,7 @@ bit#!#bit#!#nvarchar
 ~~END~~
 
 
-SELECT * FROM sys_sql_modules_dep_vu_prepare_f2();
+SELECT * FROM h3ba076_sys_sql_modules_dep_vu_prepare_f2();
 GO
 ~~START~~
 int
@@ -30,10 +30,10 @@ int
 ~~END~~
 
 
-SELECT * FROM sys_sql_modules_dep_vu_prepare_v1;
+SELECT * FROM h3ba076_sys_sql_modules_dep_vu_prepare_v1;
 GO
 ~~START~~
 int#!#bit#!#nvarchar
-<NULL>#!#0#!#CREATE FUNCTION sys_sql_modules_dep_vu_prepare_f1() <newline>RETURNS INT<newline>AS <newline>BEGIN<newline>    RETURN 1;<newline>END<newline>
+<NULL>#!#0#!#CREATE FUNCTION h3ba076_sys_sql_modules_dep_vu_prepare_f1() <newline>RETURNS INT<newline>AS <newline>BEGIN<newline>    RETURN 1;<newline>END<newline>
 ~~END~~
 

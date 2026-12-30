@@ -2,23 +2,23 @@ create schema isc_domains_vu_prepare_s
 go
 
 -- Create UDTS
-create type isc_domains_vu_prepare_s.char_t from char(10)
+create type isc_domains_vu_prepare_s.h9ba69e_char_t from char(10)
 go
-create type isc_domains_vu_prepare_s.nchar_t from char(9)
+create type isc_domains_vu_prepare_s.h9ba69e_nchar_t from char(9)
 go
-create type isc_domains_vu_prepare_s.varchar_t from nvarchar(8)
+create type isc_domains_vu_prepare_s.h9ba69e_varchar_t from nvarchar(8)
 go
-create type isc_domains_vu_prepare_s.nvarchar_t from nvarchar(8)
+create type isc_domains_vu_prepare_s.h9ba69e_nvarchar_t from nvarchar(8)
 go
-create type isc_domains_vu_prepare_s.text_t from text
+create type isc_domains_vu_prepare_s.h9ba69e_text_t from text
 go
-create type isc_domains_vu_prepare_s.ntext_t from ntext
+create type isc_domains_vu_prepare_s.h9ba69e_ntext_t from ntext
 go
-create type isc_domains_vu_prepare_s.varbinary_t from varbinary(10)
+create type isc_domains_vu_prepare_s.h9ba69e_varbinary_t from varbinary(10)
 go
-create type isc_domains_vu_prepare_s.binary_t from binary(8)
+create type isc_domains_vu_prepare_s.h9ba69e_binary_t from binary(8)
 go
-create type isc_domains_vu_prepare_s.image_t from image
+create type isc_domains_vu_prepare_s.h9ba69e_image_t from image
 go
 create type isc_domains_vu_prepare_s.int_t from int
 go
@@ -56,7 +56,7 @@ create type isc_domains_vu_prepare_s.nvarchar_json_t from nvarchar_json
 go
 
 -- Create table type
-CREATE TYPE isc_domains_vu_prepare_s.my_tbl_type AS TABLE(a INT)
+CREATE TYPE isc_domains_vu_prepare_s.h9ba69e_my_tbl_type AS TABLE(a INT)
 go
 
 -- Test cross db references

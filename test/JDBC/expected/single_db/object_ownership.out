@@ -1,14 +1,14 @@
 -- tsql
 /** CREATE DATABASE **/
-create database object_ownership_db;
+create database hd4f8fc_object_ownership_db;
 go
-use object_ownership_db;
+use hd4f8fc_object_ownership_db;
 go
 
 /** CREATE LOGIN, USER AND ROLE **/
-create login object_ownership_l1 with password = '123';
+create login hd4f8fc_object_ownership_l1 with password = '123';
 go
-create user object_ownership_u1 for login object_ownership_l1;
+create user object_ownership_u1 for login hd4f8fc_object_ownership_l1;
 go
 create role object_ownership_r1;
 go
@@ -101,8 +101,8 @@ go
 use master
 go
 
--- tsql user=object_ownership_l1 password=123
-use object_ownership_db;
+-- tsql user=hd4f8fc_object_ownership_l1 password=123
+use hd4f8fc_object_ownership_db;
 go
 select current_user
 go
@@ -114,57 +114,57 @@ object_ownership_u1
 
 /** CURRENT USER CAN CREATE OBJECT IN THESE SCHEMAS **/
 /** SCHEMA OWNER AND CURRENT USER ARE SAME **/
-create table object_ownership_s2.t1(a int, b int);
+create table object_ownership_s2.hd4f8fc_t1(a int, b int);
 go
-create view object_ownership_s2.v1 as select 1;
+create view object_ownership_s2.hd4f8fc_v1 as select 1;
 go
-create proc object_ownership_s2.p1 as select 2;
+create proc object_ownership_s2.hd4f8fc_p1 as select 2;
 go
-create function object_ownership_s2.f1() returns int begin declare @a int; set @a = 1; return @a; END
+create function object_ownership_s2.hd4f8fc_f1() returns int begin declare @a int; set @a = 1; return @a; END
 go
-create sequence object_ownership_s2.sq1 start with 1 increment by 1 ;
+create sequence object_ownership_s2.hd4f8fc_sq1 start with 1 increment by 1 ;
 go
-create index idx1 on object_ownership_s2.t1(a);
+create index hd4f8fc_idx1 on object_ownership_s2.hd4f8fc_t1(a);
 go
-create trigger object_ownership_s2.tr1 on object_ownership_s2.t1 after insert as select 1;
+create trigger object_ownership_s2.hd4f8fc_tr1 on object_ownership_s2.hd4f8fc_t1 after insert as select 1;
 go
 create function object_ownership_s2.tvf1() returns table as return (select '1' as col);
 go
-create function object_ownership_s2.mtvf1()
+create function object_ownership_s2.hd4f8fc_mtvf1()
 returns @result table([Id] int) AS
 begin
     insert into @result values (1) return 
 end
 go
-create type object_ownership_s2.type1 from sys.varchar(10)
+create type object_ownership_s2.hd4f8fc_type1 from sys.varchar(10)
 go
 create type object_ownership_s2.ttype1 as table (id int)
 go
 
 /** SCHEMA OWNER IS A ROLE AND CURRENT USER IS MEMBER OF THAT ROLE **/
-create table object_ownership_s3.t1(a int, b int);
+create table object_ownership_s3.hd4f8fc_t1(a int, b int);
 go
-create view object_ownership_s3.v1 as select 1;
+create view object_ownership_s3.hd4f8fc_v1 as select 1;
 go
-create proc object_ownership_s3.p1 as select 2;
+create proc object_ownership_s3.hd4f8fc_p1 as select 2;
 go
-create function object_ownership_s3.f1() returns int begin declare @a int; set @a = 1; return @a; END
+create function object_ownership_s3.hd4f8fc_f1() returns int begin declare @a int; set @a = 1; return @a; END
 go
-create sequence object_ownership_s3.sq1 start with 1 increment by 1 ;
+create sequence object_ownership_s3.hd4f8fc_sq1 start with 1 increment by 1 ;
 go
-create index idx1 on object_ownership_s3.t1(a);
+create index hd4f8fc_idx1 on object_ownership_s3.hd4f8fc_t1(a);
 go
-create trigger object_ownership_s3.tr1 on object_ownership_s3.t1 after insert as select 1;
+create trigger object_ownership_s3.hd4f8fc_tr1 on object_ownership_s3.hd4f8fc_t1 after insert as select 1;
 go
 create function object_ownership_s3.tvf1() returns table as return (select '1' as col);
 go
-create function object_ownership_s3.mtvf1()
+create function object_ownership_s3.hd4f8fc_mtvf1()
 returns @result table([Id] int) AS
 begin
     insert into @result values (1) return 
 end
 go
-create type object_ownership_s3.type1 from sys.varchar(10)
+create type object_ownership_s3.hd4f8fc_type1 from sys.varchar(10)
 go
 create type object_ownership_s3.ttype1 as table (id int)
 go
@@ -172,11 +172,11 @@ use master
 go
 
 -- tsql
-create login object_ownership_l2 with password = '123'
+create login hd4f8fc_object_ownership_l2 with password = '123'
 go
-use object_ownership_db;
+use hd4f8fc_object_ownership_db;
 go
-create user object_ownership_u2 for login object_ownership_l2;
+create user object_ownership_u2 for login hd4f8fc_object_ownership_l2;
 go
 alter role object_ownership_r1 add member object_ownership_u2;
 go
@@ -185,8 +185,8 @@ go
 use master;
 go
 
--- tsql user=object_ownership_l2 password=123
-use object_ownership_db;
+-- tsql user=hd4f8fc_object_ownership_l2 password=123
+use hd4f8fc_object_ownership_db;
 go
 select current_user;
 go
@@ -206,7 +206,7 @@ create proc object_ownership_s3.p2 as select 2;
 go
 create function object_ownership_s3.f2() returns int begin declare @a int; set @a = 1; return @a; END
 go
-create index idx1 on object_ownership_s3.t2(a);
+create index hd4f8fc_idx1 on object_ownership_s3.t2(a);
 go
 create trigger object_ownership_s3.tr2 on object_ownership_s3.t2 after insert as select 1;
 go
@@ -296,8 +296,8 @@ int
 use master
 go
 
--- tsql user=object_ownership_l1 password=123
-use object_ownership_db;
+-- tsql user=hd4f8fc_object_ownership_l1 password=123
+use hd4f8fc_object_ownership_db;
 go
 select current_user;
 go
@@ -309,34 +309,34 @@ object_ownership_u1
 
 /*** USER SHOULD HAVE ACCESS TO THESE OBJECTS ***/
 /*** SCHEMA ONWER AND CURRENT OWNER ARE SAME ***/
-select * from object_ownership_s2.t1;
+select * from object_ownership_s2.hd4f8fc_t1;
 go
 ~~START~~
 int#!#int
 ~~END~~
 
-select * from object_ownership_s2.v1;
+select * from object_ownership_s2.hd4f8fc_v1;
 go
 ~~START~~
 int
 1
 ~~END~~
 
-exec object_ownership_s2.p1;
+exec object_ownership_s2.hd4f8fc_p1;
 go
 ~~START~~
 int
 2
 ~~END~~
 
-select object_ownership_s2.f1();
+select object_ownership_s2.hd4f8fc_f1();
 go
 ~~START~~
 int
 1
 ~~END~~
 
-insert into object_ownership_s2.t1 values (2, 3);
+insert into object_ownership_s2.hd4f8fc_t1 values (2, 3);
 go
 ~~START~~
 int
@@ -345,7 +345,7 @@ int
 
 ~~ROW COUNT: 1~~
 
-select next value for object_ownership_s2.sq1;
+select next value for object_ownership_s2.hd4f8fc_sq1;
 go
 ~~START~~
 bigint
@@ -359,7 +359,7 @@ varchar
 1
 ~~END~~
 
-select * from object_ownership_s2.mtvf1();
+select * from object_ownership_s2.hd4f8fc_mtvf1();
 go
 ~~START~~
 int
@@ -376,7 +376,7 @@ use master
 go
 
 -- tsql user=object_ownership_l4 password=123
-use object_ownership_db;
+use hd4f8fc_object_ownership_db;
 go
 select current_user;
 go
@@ -430,7 +430,7 @@ use master
 go
 
 -- tsql user=object_ownership_l3 password=123
-use object_ownership_db;
+use hd4f8fc_object_ownership_db;
 go
 select current_user;
 go
@@ -488,7 +488,7 @@ use master
 go
 
 -- tsql
-use object_ownership_db;
+use hd4f8fc_object_ownership_db;
 go
 select current_user;
 go
@@ -503,7 +503,7 @@ FROM pg_class c
 JOIN pg_namespace n ON n.oid = c.relnamespace
 JOIN pg_roles r1 ON n.nspowner = r1.oid
 JOIN pg_roles r2 ON c.relowner = r2.oid
-WHERE n.nspname like 'object_ownership_%'
+WHERE (n.nspname like 'hd4f8fc_object_ownership_%' OR n.nspname like 'object_ownership_%')
 ORDER BY r2.rolname, c.relname;
 go
 ~~START~~
@@ -511,35 +511,35 @@ char#!#char#!#char
 dbo                                                              #!#sq                                                               #!#dbo                                                              
 dbo                                                              #!#t                                                                #!#dbo                                                              
 dbo                                                              #!#v                                                                #!#dbo                                                              
-object_ownership_db_object_ownership_r1                          #!#2bc43500e5a904447227cb4121181c74_partition_0                     #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#2bc43500e5a904447227cb4121181c74_partition_1                     #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#2bc43500e5a904447227cb4121181c74_partition_2                     #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#2bc43500e5a904447227cb4121181c74_partition_3                     #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#@result_mtvf                                                     #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#@result_mtvf1                                                    #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#@result_mtvf2                                                    #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#idx1t1645826a2684a0937f93b08935f31319f                           #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#idx1t2645826a2684a0937f93b08935f31319f                           #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#idxt7f9bec28bc8902d45d905788d7aa59a1                             #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#pt2                                                              #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#pt2_saleid_seq                                                   #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#sq                                                               #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#sq1                                                              #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#t                                                                #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#t1                                                               #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#t2                                                               #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#ttype                                                            #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#ttype1                                                           #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#ttype2                                                           #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#v                                                                #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#v1                                                               #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#v2                                                               #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_u1                          #!#@result_mtvf1                                                    #!#object_ownership_db_object_ownership_u1                          
-object_ownership_db_object_ownership_u1                          #!#idx1t1645826a2684a0937f93b08935f31319f                           #!#object_ownership_db_object_ownership_u1                          
-object_ownership_db_object_ownership_u1                          #!#sq1                                                              #!#object_ownership_db_object_ownership_u1                          
-object_ownership_db_object_ownership_u1                          #!#t1                                                               #!#object_ownership_db_object_ownership_u1                          
-object_ownership_db_object_ownership_u1                          #!#ttype1                                                           #!#object_ownership_db_object_ownership_u1                          
-object_ownership_db_object_ownership_u1                          #!#v1                                                               #!#object_ownership_db_object_ownership_u1                          
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#2bc43500e5a904447227cb4121181c74_partition_0                     #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#2bc43500e5a904447227cb4121181c74_partition_1                     #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#2bc43500e5a904447227cb4121181c74_partition_2                     #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#2bc43500e5a904447227cb4121181c74_partition_3                     #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#@result_hd4f8fc_mtvf1                                            #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#@result_mtvf                                                     #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#@result_mtvf2                                                    #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#hd4f8fc_idx1hd4f8fc_t1dd11d45cfa406d7d9a994b632fbba868           #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#hd4f8fc_idx1t2dd11d45cfa406d7d9a994b632fbba868                   #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#hd4f8fc_sq1                                                      #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#hd4f8fc_t1                                                       #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#hd4f8fc_v1                                                       #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#idxt7f9bec28bc8902d45d905788d7aa59a1                             #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#pt2                                                              #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#pt2_saleid_seq                                                   #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#sq                                                               #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#t                                                                #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#t2                                                               #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#ttype                                                            #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#ttype1                                                           #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#ttype2                                                           #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#v                                                                #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#v2                                                               #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_u1                  #!#@result_hd4f8fc_mtvf1                                            #!#hd4f8fc_object_ownership_db_object_ownership_u1                  
+hd4f8fc_object_ownership_db_object_ownership_u1                  #!#hd4f8fc_idx1hd4f8fc_t1dd11d45cfa406d7d9a994b632fbba868           #!#hd4f8fc_object_ownership_db_object_ownership_u1                  
+hd4f8fc_object_ownership_db_object_ownership_u1                  #!#hd4f8fc_sq1                                                      #!#hd4f8fc_object_ownership_db_object_ownership_u1                  
+hd4f8fc_object_ownership_db_object_ownership_u1                  #!#hd4f8fc_t1                                                       #!#hd4f8fc_object_ownership_db_object_ownership_u1                  
+hd4f8fc_object_ownership_db_object_ownership_u1                  #!#hd4f8fc_v1                                                       #!#hd4f8fc_object_ownership_db_object_ownership_u1                  
+hd4f8fc_object_ownership_db_object_ownership_u1                  #!#ttype1                                                           #!#hd4f8fc_object_ownership_db_object_ownership_u1                  
 ~~END~~
 
 
@@ -548,33 +548,33 @@ FROM pg_proc p
 JOIN pg_namespace n ON n.oid = p.pronamespace
 JOIN pg_roles r1 ON n.nspowner = r1.oid
 JOIN pg_roles r2 ON p.proowner = r2.oid
-WHERE n.nspname LIKE 'object_ownership_%'
+WHERE (n.nspname LIKE 'hd4f8fc_object_ownership_%' OR n.nspname LIKE 'object_ownership_%')
 ORDER BY r2.rolname, p.proname;
 go
 ~~START~~
 char#!#char#!#char
 dbo                                                              #!#f                                                                #!#dbo                                                              
 dbo                                                              #!#p                                                                #!#dbo                                                              
-object_ownership_db_object_ownership_r1                          #!#f                                                                #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#f1                                                               #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#f2                                                               #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#mtvf                                                             #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#mtvf1                                                            #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#mtvf2                                                            #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#p                                                                #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#p1                                                               #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#p2                                                               #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#tr                                                               #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#tr1                                                              #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#tr2                                                              #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#tvf                                                              #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#tvf1                                                             #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#tvf2                                                             #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_u1                          #!#f1                                                               #!#object_ownership_db_object_ownership_u1                          
-object_ownership_db_object_ownership_u1                          #!#mtvf1                                                            #!#object_ownership_db_object_ownership_u1                          
-object_ownership_db_object_ownership_u1                          #!#p1                                                               #!#object_ownership_db_object_ownership_u1                          
-object_ownership_db_object_ownership_u1                          #!#tr1                                                              #!#object_ownership_db_object_ownership_u1                          
-object_ownership_db_object_ownership_u1                          #!#tvf1                                                             #!#object_ownership_db_object_ownership_u1                          
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#f                                                                #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#f2                                                               #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#hd4f8fc_f1                                                       #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#hd4f8fc_mtvf1                                                    #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#hd4f8fc_p1                                                       #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#hd4f8fc_tr1                                                      #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#mtvf                                                             #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#mtvf2                                                            #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#p                                                                #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#p2                                                               #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#tr                                                               #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#tr2                                                              #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#tvf                                                              #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#tvf1                                                             #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#tvf2                                                             #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_u1                  #!#hd4f8fc_f1                                                       #!#hd4f8fc_object_ownership_db_object_ownership_u1                  
+hd4f8fc_object_ownership_db_object_ownership_u1                  #!#hd4f8fc_mtvf1                                                    #!#hd4f8fc_object_ownership_db_object_ownership_u1                  
+hd4f8fc_object_ownership_db_object_ownership_u1                  #!#hd4f8fc_p1                                                       #!#hd4f8fc_object_ownership_db_object_ownership_u1                  
+hd4f8fc_object_ownership_db_object_ownership_u1                  #!#hd4f8fc_tr1                                                      #!#hd4f8fc_object_ownership_db_object_ownership_u1                  
+hd4f8fc_object_ownership_db_object_ownership_u1                  #!#tvf1                                                             #!#hd4f8fc_object_ownership_db_object_ownership_u1                  
 ~~END~~
 
 
@@ -583,7 +583,7 @@ FROM pg_type t
 JOIN pg_namespace n ON n.oid = t.typnamespace
 JOIN pg_roles r1 ON n.nspowner = r1.oid
 JOIN pg_roles r2 ON t.typowner = r2.oid
-WHERE n.nspname LIKE 'object_ownership_%'
+WHERE (n.nspname LIKE 'hd4f8fc_object_ownership_%' OR n.nspname LIKE 'object_ownership_%')
 ORDER BY r2.rolname, t.typname;
 go
 ~~START~~
@@ -592,56 +592,56 @@ dbo                                                              #!#_t          
 dbo                                                              #!#_v                                                               #!#dbo                                                              
 dbo                                                              #!#t                                                                #!#dbo                                                              
 dbo                                                              #!#v                                                                #!#dbo                                                              
-object_ownership_db_object_ownership_r1                          #!#2bc43500e5a904447227cb4121181c74_partition_0                     #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#2bc43500e5a904447227cb4121181c74_partition_1                     #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#2bc43500e5a904447227cb4121181c74_partition_2                     #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#2bc43500e5a904447227cb4121181c74_partition_3                     #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#@result_mtvf                                                     #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#@result_mtvf1                                                    #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#@result_mtvf2                                                    #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#_2bc43500e5a904447227cb4121181c74_partition_0                    #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#_2bc43500e5a904447227cb4121181c74_partition_1                    #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#_2bc43500e5a904447227cb4121181c74_partition_2                    #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#_2bc43500e5a904447227cb4121181c74_partition_3                    #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#_@result_mtvf                                                    #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#_@result_mtvf1                                                   #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#_@result_mtvf2                                                   #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#_pt2                                                             #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#_t                                                               #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#_t1                                                              #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#_t2                                                              #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#_ttype                                                           #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#_ttype1                                                          #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#_ttype2                                                          #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#_type                                                            #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#_type1                                                           #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#_type2                                                           #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#_v                                                               #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#_v1                                                              #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#_v2                                                              #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#pt2                                                              #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#t                                                                #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#t1                                                               #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#t2                                                               #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#ttype                                                            #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#ttype1                                                           #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#ttype2                                                           #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#type                                                             #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#type1                                                            #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#type2                                                            #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#v                                                                #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#v1                                                               #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_r1                          #!#v2                                                               #!#object_ownership_db_object_ownership_r1                          
-object_ownership_db_object_ownership_u1                          #!#@result_mtvf1                                                    #!#object_ownership_db_object_ownership_u1                          
-object_ownership_db_object_ownership_u1                          #!#_@result_mtvf1                                                   #!#object_ownership_db_object_ownership_u1                          
-object_ownership_db_object_ownership_u1                          #!#_t1                                                              #!#object_ownership_db_object_ownership_u1                          
-object_ownership_db_object_ownership_u1                          #!#_ttype1                                                          #!#object_ownership_db_object_ownership_u1                          
-object_ownership_db_object_ownership_u1                          #!#_type1                                                           #!#object_ownership_db_object_ownership_u1                          
-object_ownership_db_object_ownership_u1                          #!#_v1                                                              #!#object_ownership_db_object_ownership_u1                          
-object_ownership_db_object_ownership_u1                          #!#t1                                                               #!#object_ownership_db_object_ownership_u1                          
-object_ownership_db_object_ownership_u1                          #!#ttype1                                                           #!#object_ownership_db_object_ownership_u1                          
-object_ownership_db_object_ownership_u1                          #!#type1                                                            #!#object_ownership_db_object_ownership_u1                          
-object_ownership_db_object_ownership_u1                          #!#v1                                                               #!#object_ownership_db_object_ownership_u1                          
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#2bc43500e5a904447227cb4121181c74_partition_0                     #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#2bc43500e5a904447227cb4121181c74_partition_1                     #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#2bc43500e5a904447227cb4121181c74_partition_2                     #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#2bc43500e5a904447227cb4121181c74_partition_3                     #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#@result_hd4f8fc_mtvf1                                            #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#@result_mtvf                                                     #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#@result_mtvf2                                                    #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#_2bc43500e5a904447227cb4121181c74_partition_0                    #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#_2bc43500e5a904447227cb4121181c74_partition_1                    #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#_2bc43500e5a904447227cb4121181c74_partition_2                    #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#_2bc43500e5a904447227cb4121181c74_partition_3                    #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#_@result_hd4f8fc_mtvf1                                           #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#_@result_mtvf                                                    #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#_@result_mtvf2                                                   #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#_hd4f8fc_t1                                                      #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#_hd4f8fc_type1                                                   #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#_hd4f8fc_v1                                                      #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#_pt2                                                             #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#_t                                                               #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#_t2                                                              #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#_ttype                                                           #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#_ttype1                                                          #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#_ttype2                                                          #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#_type                                                            #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#_type2                                                           #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#_v                                                               #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#_v2                                                              #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#hd4f8fc_t1                                                       #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#hd4f8fc_type1                                                    #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#hd4f8fc_v1                                                       #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#pt2                                                              #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#t                                                                #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#t2                                                               #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#ttype                                                            #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#ttype1                                                           #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#ttype2                                                           #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#type                                                             #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#type2                                                            #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#v                                                                #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_r1                  #!#v2                                                               #!#hd4f8fc_object_ownership_db_object_ownership_r1                  
+hd4f8fc_object_ownership_db_object_ownership_u1                  #!#@result_hd4f8fc_mtvf1                                            #!#hd4f8fc_object_ownership_db_object_ownership_u1                  
+hd4f8fc_object_ownership_db_object_ownership_u1                  #!#_@result_hd4f8fc_mtvf1                                           #!#hd4f8fc_object_ownership_db_object_ownership_u1                  
+hd4f8fc_object_ownership_db_object_ownership_u1                  #!#_hd4f8fc_t1                                                      #!#hd4f8fc_object_ownership_db_object_ownership_u1                  
+hd4f8fc_object_ownership_db_object_ownership_u1                  #!#_hd4f8fc_type1                                                   #!#hd4f8fc_object_ownership_db_object_ownership_u1                  
+hd4f8fc_object_ownership_db_object_ownership_u1                  #!#_hd4f8fc_v1                                                      #!#hd4f8fc_object_ownership_db_object_ownership_u1                  
+hd4f8fc_object_ownership_db_object_ownership_u1                  #!#_ttype1                                                          #!#hd4f8fc_object_ownership_db_object_ownership_u1                  
+hd4f8fc_object_ownership_db_object_ownership_u1                  #!#hd4f8fc_t1                                                       #!#hd4f8fc_object_ownership_db_object_ownership_u1                  
+hd4f8fc_object_ownership_db_object_ownership_u1                  #!#hd4f8fc_type1                                                    #!#hd4f8fc_object_ownership_db_object_ownership_u1                  
+hd4f8fc_object_ownership_db_object_ownership_u1                  #!#hd4f8fc_v1                                                       #!#hd4f8fc_object_ownership_db_object_ownership_u1                  
+hd4f8fc_object_ownership_db_object_ownership_u1                  #!#ttype1                                                           #!#hd4f8fc_object_ownership_db_object_ownership_u1                  
 ~~END~~
 
 
@@ -661,105 +661,105 @@ text
 ~~END~~
 
 
--- psql user=object_ownership_l1 password=123
+-- psql user=hd4f8fc_object_ownership_l1 password=123
 -- Test changing ownership to master_dbo as non-superuser
 -- ALTER .. OWNER .. should be blocked
-ALTER TABLE object_ownership_db_object_ownership_s2.t1 OWNER TO master_dbo;
+ALTER TABLE hd4f8fc_object_ownership_db_object_ownership_s2.hd4f8fc_t1 OWNER TO master_dbo;
 GO
 ~~ERROR (Code: 0)~~
 
-~~ERROR (Message: ERROR: schema "object_ownership_db_object_ownership_s2" does not exist
+~~ERROR (Message: ERROR: schema "hd4f8fc_object_ownership_db_object_ownership_s2" does not exist
     Server SQLState: 3F000)~~
 
-ALTER VIEW object_ownership_db_object_ownership_s2.v1 OWNER TO master_dbo;
+ALTER VIEW hd4f8fc_object_ownership_db_object_ownership_s2.hd4f8fc_v1 OWNER TO master_dbo;
 GO
 ~~ERROR (Code: 0)~~
 
-~~ERROR (Message: ERROR: schema "object_ownership_db_object_ownership_s2" does not exist
+~~ERROR (Message: ERROR: schema "hd4f8fc_object_ownership_db_object_ownership_s2" does not exist
     Server SQLState: 3F000)~~
 
-ALTER FUNCTION object_ownership_db_object_ownership_s2.f1 OWNER TO master_dbo;
+ALTER FUNCTION hd4f8fc_object_ownership_db_object_ownership_s2.hd4f8fc_f1 OWNER TO master_dbo;
 GO
 ~~ERROR (Code: 0)~~
 
-~~ERROR (Message: ERROR: schema "object_ownership_db_object_ownership_s2" does not exist
+~~ERROR (Message: ERROR: schema "hd4f8fc_object_ownership_db_object_ownership_s2" does not exist
     Server SQLState: 3F000)~~
 
-ALTER PROCEDURE object_ownership_db_object_ownership_s2.p1 OWNER TO master_dbo;
+ALTER PROCEDURE hd4f8fc_object_ownership_db_object_ownership_s2.hd4f8fc_p1 OWNER TO master_dbo;
 GO
 ~~ERROR (Code: 0)~~
 
-~~ERROR (Message: ERROR: schema "object_ownership_db_object_ownership_s2" does not exist
+~~ERROR (Message: ERROR: schema "hd4f8fc_object_ownership_db_object_ownership_s2" does not exist
     Server SQLState: 3F000)~~
 
-ALTER SEQUENCE object_ownership_db_object_ownership_s2.sq1 OWNER TO master_dbo;
+ALTER SEQUENCE hd4f8fc_object_ownership_db_object_ownership_s2.hd4f8fc_sq1 OWNER TO master_dbo;
 GO
 ~~ERROR (Code: 0)~~
 
-~~ERROR (Message: ERROR: schema "object_ownership_db_object_ownership_s2" does not exist
+~~ERROR (Message: ERROR: schema "hd4f8fc_object_ownership_db_object_ownership_s2" does not exist
     Server SQLState: 3F000)~~
 
-ALTER FUNCTION object_ownership_db_object_ownership_s2.tvf1 OWNER TO master_dbo;
+ALTER FUNCTION hd4f8fc_object_ownership_db_object_ownership_s2.tvf1 OWNER TO master_dbo;
 GO
 ~~ERROR (Code: 0)~~
 
-~~ERROR (Message: ERROR: schema "object_ownership_db_object_ownership_s2" does not exist
+~~ERROR (Message: ERROR: schema "hd4f8fc_object_ownership_db_object_ownership_s2" does not exist
     Server SQLState: 3F000)~~
 
-ALTER FUNCTION object_ownership_db_object_ownership_s2.mtvf1 OWNER TO master_dbo;
+ALTER FUNCTION hd4f8fc_object_ownership_db_object_ownership_s2.hd4f8fc_mtvf1 OWNER TO master_dbo;
 GO
 ~~ERROR (Code: 0)~~
 
-~~ERROR (Message: ERROR: schema "object_ownership_db_object_ownership_s2" does not exist
+~~ERROR (Message: ERROR: schema "hd4f8fc_object_ownership_db_object_ownership_s2" does not exist
     Server SQLState: 3F000)~~
 
-ALTER TYPE object_ownership_db_object_ownership_s2.type1 OWNER TO master_dbo;
+ALTER TYPE hd4f8fc_object_ownership_db_object_ownership_s2.hd4f8fc_type1 OWNER TO master_dbo;
 GO
 ~~ERROR (Code: 0)~~
 
-~~ERROR (Message: ERROR: schema "object_ownership_db_object_ownership_s2" does not exist
+~~ERROR (Message: ERROR: schema "hd4f8fc_object_ownership_db_object_ownership_s2" does not exist
     Server SQLState: 3F000)~~
 
-ALTER TYPE object_ownership_db_object_ownership_s2.ttype1 OWNER TO master_dbo;
+ALTER TYPE hd4f8fc_object_ownership_db_object_ownership_s2.ttype1 OWNER TO master_dbo;
 GO
 ~~ERROR (Code: 0)~~
 
-~~ERROR (Message: ERROR: schema "object_ownership_db_object_ownership_s2" does not exist
+~~ERROR (Message: ERROR: schema "hd4f8fc_object_ownership_db_object_ownership_s2" does not exist
     Server SQLState: 3F000)~~
 
-ALTER TABLE object_ownership_db_guest.t OWNER TO master_dbo;
+ALTER TABLE hd4f8fc_object_ownership_db_guest.t OWNER TO master_dbo;
 GO
 ~~ERROR (Code: 0)~~
 
-~~ERROR (Message: ERROR: schema "object_ownership_db_guest" does not exist
+~~ERROR (Message: ERROR: schema "hd4f8fc_object_ownership_db_guest" does not exist
     Server SQLState: 3F000)~~
 
-ALTER VIEW object_ownership_db_guest.v OWNER TO master_dbo;
+ALTER VIEW hd4f8fc_object_ownership_db_guest.v OWNER TO master_dbo;
 GO
 ~~ERROR (Code: 0)~~
 
-~~ERROR (Message: ERROR: schema "object_ownership_db_guest" does not exist
+~~ERROR (Message: ERROR: schema "hd4f8fc_object_ownership_db_guest" does not exist
     Server SQLState: 3F000)~~
 
-ALTER FUNCTION object_ownership_db_guest.f OWNER TO master_dbo;
+ALTER FUNCTION hd4f8fc_object_ownership_db_guest.f OWNER TO master_dbo;
 GO
 ~~ERROR (Code: 0)~~
 
-~~ERROR (Message: ERROR: schema "object_ownership_db_guest" does not exist
+~~ERROR (Message: ERROR: schema "hd4f8fc_object_ownership_db_guest" does not exist
     Server SQLState: 3F000)~~
 
-ALTER PROCEDURE object_ownership_db_guest.p OWNER TO master_dbo;
+ALTER PROCEDURE hd4f8fc_object_ownership_db_guest.p OWNER TO master_dbo;
 GO
 ~~ERROR (Code: 0)~~
 
-~~ERROR (Message: ERROR: schema "object_ownership_db_guest" does not exist
+~~ERROR (Message: ERROR: schema "hd4f8fc_object_ownership_db_guest" does not exist
     Server SQLState: 3F000)~~
 
-ALTER SEQUENCE object_ownership_db_guest.sq OWNER TO master_dbo;
+ALTER SEQUENCE hd4f8fc_object_ownership_db_guest.sq OWNER TO master_dbo;
 GO
 ~~ERROR (Code: 0)~~
 
-~~ERROR (Message: ERROR: schema "object_ownership_db_guest" does not exist
+~~ERROR (Message: ERROR: schema "hd4f8fc_object_ownership_db_guest" does not exist
     Server SQLState: 3F000)~~
 
 
@@ -787,27 +787,27 @@ go
 drop sequence object_ownership_s1.sq;
 go
 
-drop index idx1 on object_ownership_s2.t1;
+drop index hd4f8fc_idx1 on object_ownership_s2.hd4f8fc_t1;
 go
-drop trigger object_ownership_s2.tr1;
+drop trigger object_ownership_s2.hd4f8fc_tr1;
 go
 drop function object_ownership_s2.tvf1;
 go
-drop function object_ownership_s2.mtvf1;
+drop function object_ownership_s2.hd4f8fc_mtvf1;
 go
-drop type object_ownership_s2.type1;
+drop type object_ownership_s2.hd4f8fc_type1;
 go
 drop type object_ownership_s2.ttype1;
 go
-drop table object_ownership_s2.t1;
+drop table object_ownership_s2.hd4f8fc_t1;
 go
-drop view object_ownership_s2.v1;
+drop view object_ownership_s2.hd4f8fc_v1;
 go
-drop procedure object_ownership_s2.p1;
+drop procedure object_ownership_s2.hd4f8fc_p1;
 go
-drop function object_ownership_s2.f1
+drop function object_ownership_s2.hd4f8fc_f1
 go
-drop sequence object_ownership_s2.sq1;
+drop sequence object_ownership_s2.hd4f8fc_sq1;
 go
 
 drop index idx on object_ownership_s3.t;
@@ -833,30 +833,30 @@ go
 drop sequence object_ownership_s3.sq;
 go
 
-drop index idx1 on object_ownership_s3.t1;
+drop index hd4f8fc_idx1 on object_ownership_s3.hd4f8fc_t1;
 go
-drop trigger object_ownership_s3.tr1;
+drop trigger object_ownership_s3.hd4f8fc_tr1;
 go
 drop function object_ownership_s3.tvf1;
 go
-drop function object_ownership_s3.mtvf1;
+drop function object_ownership_s3.hd4f8fc_mtvf1;
 go
-drop type object_ownership_s3.type1;
+drop type object_ownership_s3.hd4f8fc_type1;
 go
 drop type object_ownership_s3.ttype1;
 go
-drop table object_ownership_s3.t1;
+drop table object_ownership_s3.hd4f8fc_t1;
 go
-drop view object_ownership_s3.v1;
+drop view object_ownership_s3.hd4f8fc_v1;
 go
-drop procedure object_ownership_s3.p1;
+drop procedure object_ownership_s3.hd4f8fc_p1;
 go
-drop function object_ownership_s3.f1
+drop function object_ownership_s3.hd4f8fc_f1
 go
-drop sequence object_ownership_s3.sq1;
+drop sequence object_ownership_s3.hd4f8fc_sq1;
 go
 
-drop index idx1 on object_ownership_s3.t2;
+drop index hd4f8fc_idx1 on object_ownership_s3.t2;
 go
 drop trigger object_ownership_s3.tr2;
 go
@@ -909,7 +909,7 @@ go
 -- psql
 -- Need to terminate active session before cleaning up the login
 SELECT pg_terminate_backend(pid) FROM pg_stat_get_activity(NULL)
-WHERE sys.suser_name(usesysid) = 'object_ownership_l1' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
+WHERE sys.suser_name(usesysid) = 'hd4f8fc_object_ownership_l1' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
 go
 ~~START~~
 bool
@@ -929,7 +929,7 @@ void
 
 -- Need to terminate active session before cleaning up the login
 SELECT pg_terminate_backend(pid) FROM pg_stat_get_activity(NULL)
-WHERE sys.suser_name(usesysid) = 'object_ownership_l2' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
+WHERE sys.suser_name(usesysid) = 'hd4f8fc_object_ownership_l2' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
 go
 ~~START~~
 bool
@@ -987,15 +987,15 @@ void
 -- tsql
 use master
 go
-drop login object_ownership_l1;
+drop login hd4f8fc_object_ownership_l1;
 go
-drop login object_ownership_l2;
+drop login hd4f8fc_object_ownership_l2;
 go
 drop login object_ownership_l3;
 go
 drop login object_ownership_l4;
 go
-drop database object_ownership_db
+drop database hd4f8fc_object_ownership_db
 go
 
 -- psql
@@ -1009,64 +1009,64 @@ use master;
 go
 
 -- Create test objects in master database (similar to object_ownership_s2 objects)
-create table t1(a int, b int);
+create table hd4f8fc_t1(a int, b int);
 go
-create view v1 as select 1;
+create view hd4f8fc_v1 as select 1;
 go
-create proc p1 as select 2;
+create proc hd4f8fc_p1 as select 2;
 go
-create function f1() returns int begin declare @a int; set @a = 1; return @a; END
+create function hd4f8fc_f1() returns int begin declare @a int; set @a = 1; return @a; END
 go
-create sequence sq1 start with 1 increment by 1;
+create sequence hd4f8fc_sq1 start with 1 increment by 1;
 go
-create index idx1 on t1(a);
+create index hd4f8fc_idx1 on hd4f8fc_t1(a);
 go
-create trigger tr1 on t1 after insert as select 1;
+create trigger hd4f8fc_tr1 on hd4f8fc_t1 after insert as select 1;
 go
 create function tvf1() returns table as return (select '1' as col);
 go
-create function mtvf1()
+create function hd4f8fc_mtvf1()
 returns @result table([Id] int) AS
 begin
     insert into @result values (1) return 
 end
 go
-create type type1 from sys.varchar(10);
+create type hd4f8fc_type1 from sys.varchar(10);
 go
 create type ttype1 as table (id int);
 go
 
 -- psql user=test_alter_owner_l1 password=123
 -- Test ALTER OWNER on master database objects as non-superuser
-ALTER TABLE master_dbo.t1 OWNER TO master_dbo;
+ALTER TABLE master_dbo.hd4f8fc_t1 OWNER TO master_dbo;
 GO
 ~~ERROR (Code: 0)~~
 
 ~~ERROR (Message: ERROR: ALTER .. OWNER .. is blocked in PG dialect on TSQL objects. Please set babelfishpg_tsql.enable_alter_owner_from_pg to true to enable.
     Server SQLState: 0A000)~~
 
-ALTER VIEW master_dbo.v1 OWNER TO master_dbo;
+ALTER VIEW master_dbo.hd4f8fc_v1 OWNER TO master_dbo;
 GO
 ~~ERROR (Code: 0)~~
 
 ~~ERROR (Message: ERROR: ALTER VIEW is blocked in PG dialect on TSQL view present in babelfish_view_def catalog. Please set babelfishpg_tsql.enable_create_alter_view_from_pg to true to enable.
     Server SQLState: 0A000)~~
 
-ALTER FUNCTION master_dbo.f1 OWNER TO master_dbo;
+ALTER FUNCTION master_dbo.hd4f8fc_f1 OWNER TO master_dbo;
 GO
 ~~ERROR (Code: 0)~~
 
 ~~ERROR (Message: ERROR: ALTER .. OWNER .. is blocked in PG dialect on TSQL objects. Please set babelfishpg_tsql.enable_alter_owner_from_pg to true to enable.
     Server SQLState: 0A000)~~
 
-ALTER PROCEDURE master_dbo.p1 OWNER TO master_dbo;
+ALTER PROCEDURE master_dbo.hd4f8fc_p1 OWNER TO master_dbo;
 GO
 ~~ERROR (Code: 0)~~
 
 ~~ERROR (Message: ERROR: ALTER .. OWNER .. is blocked in PG dialect on TSQL objects. Please set babelfishpg_tsql.enable_alter_owner_from_pg to true to enable.
     Server SQLState: 0A000)~~
 
-ALTER SEQUENCE master_dbo.sq1 OWNER TO master_dbo;
+ALTER SEQUENCE master_dbo.hd4f8fc_sq1 OWNER TO master_dbo;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -1080,14 +1080,14 @@ GO
 ~~ERROR (Message: ERROR: ALTER .. OWNER .. is blocked in PG dialect on TSQL objects. Please set babelfishpg_tsql.enable_alter_owner_from_pg to true to enable.
     Server SQLState: 0A000)~~
 
-ALTER FUNCTION master_dbo.mtvf1 OWNER TO master_dbo;
+ALTER FUNCTION master_dbo.hd4f8fc_mtvf1 OWNER TO master_dbo;
 GO
 ~~ERROR (Code: 0)~~
 
 ~~ERROR (Message: ERROR: ALTER .. OWNER .. is blocked in PG dialect on TSQL objects. Please set babelfishpg_tsql.enable_alter_owner_from_pg to true to enable.
     Server SQLState: 0A000)~~
 
-ALTER TYPE master_dbo.type1 OWNER TO master_dbo;
+ALTER TYPE master_dbo.hd4f8fc_type1 OWNER TO master_dbo;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -1114,27 +1114,27 @@ use master;
 go
 
 -- Drop the test objects
-drop index idx1 on t1;
+drop index hd4f8fc_idx1 on hd4f8fc_t1;
 go
-drop trigger tr1;
+drop trigger hd4f8fc_tr1;
 go
 drop function tvf1;
 go
-drop function mtvf1;
+drop function hd4f8fc_mtvf1;
 go
-drop type type1;
+drop type hd4f8fc_type1;
 go
 drop type ttype1;
 go
-drop table t1;
+drop table hd4f8fc_t1;
 go
-drop view v1;
+drop view hd4f8fc_v1;
 go
-drop procedure p1;
+drop procedure hd4f8fc_p1;
 go
-drop function f1;
+drop function hd4f8fc_f1;
 go
-drop sequence sq1;
+drop sequence hd4f8fc_sq1;
 go
 
 -- psql
@@ -1159,7 +1159,7 @@ CREATE USER partition_owner_u2 FOR LOGIN partition_owner_l2;
 GO
 
 -- Create a schema owned by partition_owner_u1
-CREATE SCHEMA test_schema AUTHORIZATION partition_owner_u1;
+CREATE SCHEMA hd4f8fc_test_schema AUTHORIZATION partition_owner_u1;
 GO
 
 -- Create partition function
@@ -1174,16 +1174,16 @@ ALL TO ([PRIMARY]);
 GO
 
 -- Create partitioned table in the user's schema
-CREATE TABLE test_schema.pt_test (
+CREATE TABLE hd4f8fc_test_schema.pt_test (
     id INT,
     value VARCHAR(50)
 ) ON ps_test(id);
 GO
 
 -- Insert test data
-INSERT INTO test_schema.pt_test VALUES (50, 'Value 50');
-INSERT INTO test_schema.pt_test VALUES (200, 'Value 200');
-INSERT INTO test_schema.pt_test VALUES (750, 'Value 750');
+INSERT INTO hd4f8fc_test_schema.pt_test VALUES (50, 'Value 50');
+INSERT INTO hd4f8fc_test_schema.pt_test VALUES (200, 'Value 200');
+INSERT INTO hd4f8fc_test_schema.pt_test VALUES (750, 'Value 750');
 GO
 ~~ROW COUNT: 1~~
 
@@ -1206,15 +1206,15 @@ pt_test
 SELECT schemaname, tablename 
 FROM pg_tables 
 WHERE tablename LIKE '%partition_%'
-  AND schemaname LIKE 'master_%test_schema'
+  AND schemaname LIKE 'master_%hd4f8fc_test_schema'
 ORDER BY tablename;
 GO
 ~~START~~
 name#!#name
-master_test_schema#!#130a1b1b4f7de7626fc5ad270e6878f1_partition_0
-master_test_schema#!#130a1b1b4f7de7626fc5ad270e6878f1_partition_1
-master_test_schema#!#130a1b1b4f7de7626fc5ad270e6878f1_partition_2
-master_test_schema#!#130a1b1b4f7de7626fc5ad270e6878f1_partition_3
+master_hd4f8fc_test_schema#!#130a1b1b4f7de7626fc5ad270e6878f1_partition_0
+master_hd4f8fc_test_schema#!#130a1b1b4f7de7626fc5ad270e6878f1_partition_1
+master_hd4f8fc_test_schema#!#130a1b1b4f7de7626fc5ad270e6878f1_partition_2
+master_hd4f8fc_test_schema#!#130a1b1b4f7de7626fc5ad270e6878f1_partition_3
 ~~END~~
 
 
@@ -1223,14 +1223,14 @@ SET babelfishpg_tsql.enable_alter_owner_from_pg = true;
 GO
 
 -- First, change the partition table owner to partition_owner_u1 (as superuser)
-ALTER TABLE master_test_schema."130a1b1b4f7de7626fc5ad270e6878f1_partition_0" OWNER TO master_partition_owner_u1;
+ALTER TABLE master_hd4f8fc_test_schema."130a1b1b4f7de7626fc5ad270e6878f1_partition_0" OWNER TO master_partition_owner_u1;
 GO
 
 -- Verify owner is now u1
 SELECT tablename, tableowner 
 FROM pg_tables 
 WHERE tablename = '130a1b1b4f7de7626fc5ad270e6878f1_partition_0'
-  AND schemaname LIKE 'master_%test_schema';
+  AND schemaname LIKE 'master_%hd4f8fc_test_schema';
 GO
 ~~START~~
 name#!#name
@@ -1243,9 +1243,9 @@ GRANT master_partition_owner_u2 TO master_partition_owner_u1;
 GO
 
 -- Grant schema privileges: u1 needs USAGE to access objects, u2 needs CREATE as the new owner
-GRANT ALL ON SCHEMA master_test_schema TO master_partition_owner_u1;
+GRANT ALL ON SCHEMA master_hd4f8fc_test_schema TO master_partition_owner_u1;
 GO
-GRANT CREATE ON SCHEMA master_test_schema TO master_partition_owner_u2;
+GRANT CREATE ON SCHEMA master_hd4f8fc_test_schema TO master_partition_owner_u2;
 GO
 
 -- Switch to partition_owner_u1 (non-superuser, table owner)
@@ -1254,14 +1254,14 @@ GO
 
 -- Test: Change owner of child partition table as non-superuser owner
 -- This tests the fix: cmd->subtype != AT_ChangeOwner allows ownership change by non-superuser owner
-ALTER TABLE master_test_schema."130a1b1b4f7de7626fc5ad270e6878f1_partition_0" OWNER TO master_partition_owner_u2;
+ALTER TABLE master_hd4f8fc_test_schema."130a1b1b4f7de7626fc5ad270e6878f1_partition_0" OWNER TO master_partition_owner_u2;
 GO
 
 -- Verify owner changed
 SELECT tablename, tableowner 
 FROM pg_tables 
 WHERE tablename = '130a1b1b4f7de7626fc5ad270e6878f1_partition_0'
-  AND schemaname LIKE 'master_%test_schema';
+  AND schemaname LIKE 'master_%hd4f8fc_test_schema';
 GO
 ~~START~~
 name#!#name
@@ -1274,9 +1274,9 @@ RESET SESSION AUTHORIZATION;
 GO
 
 -- Revoke the grants before cleanup
-REVOKE ALL ON SCHEMA master_test_schema FROM master_partition_owner_u1;
+REVOKE ALL ON SCHEMA master_hd4f8fc_test_schema FROM master_partition_owner_u1;
 GO
-REVOKE CREATE ON SCHEMA master_test_schema FROM master_partition_owner_u2;
+REVOKE CREATE ON SCHEMA master_hd4f8fc_test_schema FROM master_partition_owner_u2;
 GO
 
 SET babelfishpg_tsql.enable_alter_owner_from_pg = false;
@@ -1284,7 +1284,7 @@ GO
 
 -- tsql
 -- Verify data is still accessible
-SELECT * FROM test_schema.pt_test ORDER BY id;
+SELECT * FROM hd4f8fc_test_schema.pt_test ORDER BY id;
 GO
 ~~START~~
 int#!#varchar
@@ -1295,10 +1295,10 @@ int#!#varchar
 
 
 -- Cleanup
-DROP TABLE test_schema.pt_test;
+DROP TABLE hd4f8fc_test_schema.pt_test;
 GO
 
-DROP SCHEMA test_schema;
+DROP SCHEMA hd4f8fc_test_schema;
 GO
 
 DROP PARTITION SCHEME ps_test;

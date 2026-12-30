@@ -10,29 +10,10 @@ go
 SELECT COUNT(*) FROM sys.identity_columns WHERE object_id = object_id('sys_identity_columns');
 go
 
-CREATE DATABASE db1
+CREATE DATABASE h8cc53c_db1
 go
 
-USE db1
-go
-
--- should not be visible here
-SELECT COUNT(*) FROM sys.identity_columns WHERE object_id = object_id('sys_identity_columns');
-go
-
-USE master
-go
-
-DROP TABLE IF EXISTS sys_identity_columns
-go
-
-DROP DATABASE db1
-go
-
-CREATE DATABASE db1 COLLATE BBF_Unicode_CP1_CI_AI
-go
-
-USE db1
+USE h8cc53c_db1
 go
 
 -- should not be visible here
@@ -45,6 +26,25 @@ go
 DROP TABLE IF EXISTS sys_identity_columns
 go
 
-DROP DATABASE db1
+DROP DATABASE h8cc53c_db1
+go
+
+CREATE DATABASE h8cc53c_db1 COLLATE BBF_Unicode_CP1_CI_AI
+go
+
+USE h8cc53c_db1
+go
+
+-- should not be visible here
+SELECT COUNT(*) FROM sys.identity_columns WHERE object_id = object_id('sys_identity_columns');
+go
+
+USE master
+go
+
+DROP TABLE IF EXISTS sys_identity_columns
+go
+
+DROP DATABASE h8cc53c_db1
 go
 

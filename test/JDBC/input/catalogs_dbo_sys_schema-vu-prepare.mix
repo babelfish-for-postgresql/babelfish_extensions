@@ -1,198 +1,198 @@
 use master
 go
-create database myschematest_mydb
+create database h408a74_myschematest_mydb
 go
-create login login_myschematest_master with password = '12345678'
+create login h408a74_login_myschematest_master with password = '12345678'
 go
-create login login_myschematest_tempdb with password = '12345678'
+create login h408a74_login_myschematest_tempdb with password = '12345678'
 go
-create login login_myschematest_mydb with password = '12345678'
+create login h408a74_login_myschematest_mydb with password = '12345678'
 go
 
 use master
 go
-create table tb_myschematest_master(col_master int)
+create table h408a74_tb_myschematest_master(col_master int)
 go
-create type type_myschematest_master from int
+create type h408a74_type_myschematest_master from int
 go
-create user user_myschematest_master for login login_myschematest_master
+create user h408a74_user_myschematest_master for login h408a74_login_myschematest_master
 go
-create schema myschema
+create schema h408a74_myschema
 go
-create procedure p_myschematest
+create procedure h408a74_p_myschematest
 as
-select name from sysdatabases where name = 'myschematest_mydb' order by 1
-select name from .sysdatabases where name = 'myschematest_mydb' order by 1
-select name from ..sysdatabases where name = 'myschematest_mydb' order by 1
-select name from ...sysdatabases where name = 'myschematest_mydb' order by 1
-select name from dbo.sysdatabases where name = 'myschematest_mydb' order by 1
-select name from .dbo.sysdatabases where name = 'myschematest_mydb' order by 1
-select name from ..dbo.sysdatabases where name = 'myschematest_mydb' order by 1
-select name from master.dbo.sysdatabases where name = 'myschematest_mydb' order by 1
-select name from .master.dbo.sysdatabases where name = 'myschematest_mydb' order by 1
-select name from master.sys.sysdatabases where name = 'myschematest_mydb' order by 1
-select name from .master.sys.sysdatabases where name = 'myschematest_mydb' order by 1
-select name from master..sysdatabases where name = 'myschematest_mydb' order by 1
-select name from .master..sysdatabases where name = 'myschematest_mydb' order by 1
-select name from tempdb.dbo.sysdatabases where name = 'myschematest_mydb' order by 1
-select name from .tempdb.dbo.sysdatabases where name = 'myschematest_mydb' order by 1
-select name from tempdb.sys.sysdatabases where name = 'myschematest_mydb' order by 1
-select name from .tempdb.sys.sysdatabases where name = 'myschematest_mydb' order by 1
-select name from tempdb..sysdatabases where name = 'myschematest_mydb' order by 1
-select name from .tempdb..sysdatabases where name = 'myschematest_mydb' order by 1
-select name from myschematest_mydb.dbo.sysdatabases where name = 'myschematest_mydb' order by 1
-select name from .myschematest_mydb.dbo.sysdatabases where name = 'myschematest_mydb' order by 1
-select name from myschematest_mydb.sys.sysdatabases where name = 'myschematest_mydb' order by 1
-select name from .myschematest_mydb.sys.sysdatabases where name = 'myschematest_mydb' order by 1
-select name from myschematest_mydb..sysdatabases where name = 'myschematest_mydb' order by 1
-select name from .myschematest_mydb..sysdatabases where name = 'myschematest_mydb' order by 1
+select name from sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from .sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from ..sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from ...sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from dbo.sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from .dbo.sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from ..dbo.sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from master.dbo.sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from .master.dbo.sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from master.sys.sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from .master.sys.sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from master..sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from .master..sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from tempdb.dbo.sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from .tempdb.dbo.sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from tempdb.sys.sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from .tempdb.sys.sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from tempdb..sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from .tempdb..sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from h408a74_myschematest_mydb.dbo.sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from .h408a74_myschematest_mydb.dbo.sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from h408a74_myschematest_mydb.sys.sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from .h408a74_myschematest_mydb.sys.sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from h408a74_myschematest_mydb..sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from .h408a74_myschematest_mydb..sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
 go
-create view vw_myschematest
+create view h408a74_vw_myschematest
 as
-select name from sysdatabases where name = 'myschematest_mydb'
+select name from sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from .sysdatabases where name = 'myschematest_mydb'
+select name from .sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from ..sysdatabases where name = 'myschematest_mydb'
+select name from ..sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from ...sysdatabases where name = 'myschematest_mydb'
+select name from ...sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from dbo.sysdatabases where name = 'myschematest_mydb'
+select name from dbo.sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from .dbo.sysdatabases where name = 'myschematest_mydb'
+select name from .dbo.sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from ..dbo.sysdatabases where name = 'myschematest_mydb'
+select name from ..dbo.sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from master.dbo.sysdatabases where name = 'myschematest_mydb'
+select name from master.dbo.sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from .master.dbo.sysdatabases where name = 'myschematest_mydb'
+select name from .master.dbo.sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from master.sys.sysdatabases where name = 'myschematest_mydb'
+select name from master.sys.sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from .master.sys.sysdatabases where name = 'myschematest_mydb'
+select name from .master.sys.sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from master..sysdatabases where name = 'myschematest_mydb'
+select name from master..sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from .master..sysdatabases where name = 'myschematest_mydb'
+select name from .master..sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from tempdb.dbo.sysdatabases where name = 'myschematest_mydb'
+select name from tempdb.dbo.sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from .tempdb.dbo.sysdatabases where name = 'myschematest_mydb'
+select name from .tempdb.dbo.sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from tempdb.sys.sysdatabases where name = 'myschematest_mydb'
+select name from tempdb.sys.sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from .tempdb.sys.sysdatabases where name = 'myschematest_mydb'
+select name from .tempdb.sys.sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from tempdb..sysdatabases where name = 'myschematest_mydb'
+select name from tempdb..sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from .tempdb..sysdatabases where name = 'myschematest_mydb'
+select name from .tempdb..sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from myschematest_mydb.dbo.sysdatabases where name = 'myschematest_mydb'
+select name from h408a74_myschematest_mydb.dbo.sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from .myschematest_mydb.dbo.sysdatabases where name = 'myschematest_mydb'
+select name from .h408a74_myschematest_mydb.dbo.sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from myschematest_mydb.sys.sysdatabases where name = 'myschematest_mydb'
+select name from h408a74_myschematest_mydb.sys.sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from .myschematest_mydb.sys.sysdatabases where name = 'myschematest_mydb'
+select name from .h408a74_myschematest_mydb.sys.sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from myschematest_mydb..sysdatabases where name = 'myschematest_mydb'
+select name from h408a74_myschematest_mydb..sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from .myschematest_mydb..sysdatabases where name = 'myschematest_mydb'
+select name from .h408a74_myschematest_mydb..sysdatabases where name = 'h408a74_myschematest_mydb'
 go
 
 use tempdb
 go
-create table tb_myschematest_tempdb(col_tempdb int)
+create table h408a74_tb_myschematest_tempdb(col_tempdb int)
 go
-create type type_myschematest_tempdb from int
+create type h408a74_type_myschematest_tempdb from int
 go
-create user user_myschematest_tempdb for login login_myschematest_tempdb
+create user h408a74_user_myschematest_tempdb for login h408a74_login_myschematest_tempdb
 go
-create schema myschema
+create schema h408a74_myschema
 go
-create procedure p_myschematest
+create procedure h408a74_p_myschematest
 as
-select name from sysdatabases where name = 'myschematest_mydb' order by 1
-select name from .sysdatabases where name = 'myschematest_mydb' order by 1
-select name from ..sysdatabases where name = 'myschematest_mydb' order by 1
-select name from ...sysdatabases where name = 'myschematest_mydb' order by 1
-select name from dbo.sysdatabases where name = 'myschematest_mydb' order by 1
-select name from .dbo.sysdatabases where name = 'myschematest_mydb' order by 1
-select name from ..dbo.sysdatabases where name = 'myschematest_mydb' order by 1
-select name from master.dbo.sysdatabases where name = 'myschematest_mydb' order by 1
-select name from .master.dbo.sysdatabases where name = 'myschematest_mydb' order by 1
-select name from master.sys.sysdatabases where name = 'myschematest_mydb' order by 1
-select name from .master.sys.sysdatabases where name = 'myschematest_mydb' order by 1
-select name from master..sysdatabases where name = 'myschematest_mydb' order by 1
-select name from .master..sysdatabases where name = 'myschematest_mydb' order by 1
-select name from tempdb.dbo.sysdatabases where name = 'myschematest_mydb' order by 1
-select name from .tempdb.dbo.sysdatabases where name = 'myschematest_mydb' order by 1
-select name from tempdb.sys.sysdatabases where name = 'myschematest_mydb' order by 1
-select name from .tempdb.sys.sysdatabases where name = 'myschematest_mydb' order by 1
-select name from tempdb..sysdatabases where name = 'myschematest_mydb' order by 1
-select name from .tempdb..sysdatabases where name = 'myschematest_mydb' order by 1
-select name from myschematest_mydb.dbo.sysdatabases where name = 'myschematest_mydb' order by 1
-select name from .myschematest_mydb.dbo.sysdatabases where name = 'myschematest_mydb' order by 1
-select name from myschematest_mydb.sys.sysdatabases where name = 'myschematest_mydb' order by 1
-select name from .myschematest_mydb.sys.sysdatabases where name = 'myschematest_mydb' order by 1
-select name from myschematest_mydb..sysdatabases where name = 'myschematest_mydb' order by 1
-select name from .myschematest_mydb..sysdatabases where name = 'myschematest_mydb' order by 1
+select name from sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from .sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from ..sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from ...sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from dbo.sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from .dbo.sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from ..dbo.sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from master.dbo.sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from .master.dbo.sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from master.sys.sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from .master.sys.sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from master..sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from .master..sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from tempdb.dbo.sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from .tempdb.dbo.sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from tempdb.sys.sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from .tempdb.sys.sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from tempdb..sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from .tempdb..sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from h408a74_myschematest_mydb.dbo.sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from .h408a74_myschematest_mydb.dbo.sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from h408a74_myschematest_mydb.sys.sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from .h408a74_myschematest_mydb.sys.sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from h408a74_myschematest_mydb..sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from .h408a74_myschematest_mydb..sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
 go
-create view vw_myschematest
+create view h408a74_vw_myschematest
 as
-select name from sysdatabases where name = 'myschematest_mydb'
+select name from sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from .sysdatabases where name = 'myschematest_mydb'
+select name from .sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from ..sysdatabases where name = 'myschematest_mydb'
+select name from ..sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from ...sysdatabases where name = 'myschematest_mydb'
+select name from ...sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from dbo.sysdatabases where name = 'myschematest_mydb'
+select name from dbo.sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from .dbo.sysdatabases where name = 'myschematest_mydb'
+select name from .dbo.sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from ..dbo.sysdatabases where name = 'myschematest_mydb'
+select name from ..dbo.sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from master.dbo.sysdatabases where name = 'myschematest_mydb'
+select name from master.dbo.sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from .master.dbo.sysdatabases where name = 'myschematest_mydb'
+select name from .master.dbo.sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from master.sys.sysdatabases where name = 'myschematest_mydb'
+select name from master.sys.sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from .master.sys.sysdatabases where name = 'myschematest_mydb'
+select name from .master.sys.sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from master..sysdatabases where name = 'myschematest_mydb'
+select name from master..sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from .master..sysdatabases where name = 'myschematest_mydb'
+select name from .master..sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from tempdb.dbo.sysdatabases where name = 'myschematest_mydb'
+select name from tempdb.dbo.sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from .tempdb.dbo.sysdatabases where name = 'myschematest_mydb'
+select name from .tempdb.dbo.sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from tempdb.sys.sysdatabases where name = 'myschematest_mydb'
+select name from tempdb.sys.sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from .tempdb.sys.sysdatabases where name = 'myschematest_mydb'
+select name from .tempdb.sys.sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from tempdb..sysdatabases where name = 'myschematest_mydb'
+select name from tempdb..sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from .tempdb..sysdatabases where name = 'myschematest_mydb'
+select name from .tempdb..sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from myschematest_mydb.dbo.sysdatabases where name = 'myschematest_mydb'
+select name from h408a74_myschematest_mydb.dbo.sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from .myschematest_mydb.dbo.sysdatabases where name = 'myschematest_mydb'
+select name from .h408a74_myschematest_mydb.dbo.sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from myschematest_mydb.sys.sysdatabases where name = 'myschematest_mydb'
+select name from h408a74_myschematest_mydb.sys.sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from .myschematest_mydb.sys.sysdatabases where name = 'myschematest_mydb'
+select name from .h408a74_myschematest_mydb.sys.sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from myschematest_mydb..sysdatabases where name = 'myschematest_mydb'
+select name from h408a74_myschematest_mydb..sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from .myschematest_mydb..sysdatabases where name = 'myschematest_mydb'
+select name from .h408a74_myschematest_mydb..sysdatabases where name = 'h408a74_myschematest_mydb'
 go
 
 
-use myschematest_mydb
+use h408a74_myschematest_mydb
 go
 create table dbo.tb_myschematest_mydb(col_mydb varchar(40))
 insert dbo.tb_myschematest_mydb values ('dbo.tb_myschematest_mydb')
@@ -201,93 +201,93 @@ grant select on dbo.tb_myschematest_mydb to public
 go
 create type type_myschematest_mydb from int
 go
-create schema myschema
+create schema h408a74_myschema
 go
-create table myschema.tb_myschematest_mydb(col_myschema varchar(40))
-insert myschema.tb_myschematest_mydb values ('myschema.tb_myschematest_mydb')
+create table h408a74_myschema.tb_myschematest_mydb(col_myschema varchar(40))
+insert h408a74_myschema.tb_myschematest_mydb values ('h408a74_myschema.tb_myschematest_mydb')
 go
-grant select on myschema.tb_myschematest_mydb to public
+grant select on h408a74_myschema.tb_myschematest_mydb to public
 go
-create user user_myschematest_mydb for login login_myschematest_mydb with default_schema = myschema
+create user user_myschematest_mydb for login h408a74_login_myschematest_mydb with default_schema = h408a74_myschema
 go
-create procedure p_myschematest
+create procedure h408a74_p_myschematest
 as
-select name from sysdatabases where name = 'myschematest_mydb' order by 1
-select name from .sysdatabases where name = 'myschematest_mydb' order by 1
-select name from ..sysdatabases where name = 'myschematest_mydb' order by 1
-select name from ...sysdatabases where name = 'myschematest_mydb' order by 1
-select name from dbo.sysdatabases where name = 'myschematest_mydb' order by 1
-select name from .dbo.sysdatabases where name = 'myschematest_mydb' order by 1
-select name from ..dbo.sysdatabases where name = 'myschematest_mydb' order by 1
-select name from master.dbo.sysdatabases where name = 'myschematest_mydb' order by 1
-select name from .master.dbo.sysdatabases where name = 'myschematest_mydb' order by 1
-select name from master.sys.sysdatabases where name = 'myschematest_mydb' order by 1
-select name from .master.sys.sysdatabases where name = 'myschematest_mydb' order by 1
-select name from master..sysdatabases where name = 'myschematest_mydb' order by 1
-select name from .master..sysdatabases where name = 'myschematest_mydb' order by 1
-select name from tempdb.dbo.sysdatabases where name = 'myschematest_mydb' order by 1
-select name from .tempdb.dbo.sysdatabases where name = 'myschematest_mydb' order by 1
-select name from tempdb.sys.sysdatabases where name = 'myschematest_mydb' order by 1
-select name from .tempdb.sys.sysdatabases where name = 'myschematest_mydb' order by 1
-select name from tempdb..sysdatabases where name = 'myschematest_mydb' order by 1
-select name from .tempdb..sysdatabases where name = 'myschematest_mydb' order by 1
-select name from myschematest_mydb.dbo.sysdatabases where name = 'myschematest_mydb' order by 1
-select name from .myschematest_mydb.dbo.sysdatabases where name = 'myschematest_mydb' order by 1
-select name from myschematest_mydb.sys.sysdatabases where name = 'myschematest_mydb' order by 1
-select name from .myschematest_mydb.sys.sysdatabases where name = 'myschematest_mydb' order by 1
-select name from myschematest_mydb..sysdatabases where name = 'myschematest_mydb' order by 1
-select name from .myschematest_mydb..sysdatabases where name = 'myschematest_mydb' order by 1
+select name from sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from .sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from ..sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from ...sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from dbo.sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from .dbo.sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from ..dbo.sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from master.dbo.sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from .master.dbo.sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from master.sys.sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from .master.sys.sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from master..sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from .master..sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from tempdb.dbo.sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from .tempdb.dbo.sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from tempdb.sys.sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from .tempdb.sys.sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from tempdb..sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from .tempdb..sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from h408a74_myschematest_mydb.dbo.sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from .h408a74_myschematest_mydb.dbo.sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from h408a74_myschematest_mydb.sys.sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from .h408a74_myschematest_mydb.sys.sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from h408a74_myschematest_mydb..sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
+select name from .h408a74_myschematest_mydb..sysdatabases where name = 'h408a74_myschematest_mydb' order by 1
 go
-create view vw_myschematest
+create view h408a74_vw_myschematest
 as
-select name from sysdatabases where name = 'myschematest_mydb'
+select name from sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from .sysdatabases where name = 'myschematest_mydb'
+select name from .sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from ..sysdatabases where name = 'myschematest_mydb'
+select name from ..sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from ...sysdatabases where name = 'myschematest_mydb'
+select name from ...sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from dbo.sysdatabases where name = 'myschematest_mydb'
+select name from dbo.sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from .dbo.sysdatabases where name = 'myschematest_mydb'
+select name from .dbo.sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from ..dbo.sysdatabases where name = 'myschematest_mydb'
+select name from ..dbo.sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from master.dbo.sysdatabases where name = 'myschematest_mydb'
+select name from master.dbo.sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from .master.dbo.sysdatabases where name = 'myschematest_mydb'
+select name from .master.dbo.sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from master.sys.sysdatabases where name = 'myschematest_mydb'
+select name from master.sys.sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from .master.sys.sysdatabases where name = 'myschematest_mydb'
+select name from .master.sys.sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from master..sysdatabases where name = 'myschematest_mydb'
+select name from master..sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from .master..sysdatabases where name = 'myschematest_mydb'
+select name from .master..sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from tempdb.dbo.sysdatabases where name = 'myschematest_mydb'
+select name from tempdb.dbo.sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from .tempdb.dbo.sysdatabases where name = 'myschematest_mydb'
+select name from .tempdb.dbo.sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from tempdb.sys.sysdatabases where name = 'myschematest_mydb'
+select name from tempdb.sys.sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from .tempdb.sys.sysdatabases where name = 'myschematest_mydb'
+select name from .tempdb.sys.sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from tempdb..sysdatabases where name = 'myschematest_mydb'
+select name from tempdb..sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from .tempdb..sysdatabases where name = 'myschematest_mydb'
+select name from .tempdb..sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from myschematest_mydb.dbo.sysdatabases where name = 'myschematest_mydb'
+select name from h408a74_myschematest_mydb.dbo.sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from .myschematest_mydb.dbo.sysdatabases where name = 'myschematest_mydb'
+select name from .h408a74_myschematest_mydb.dbo.sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from myschematest_mydb.sys.sysdatabases where name = 'myschematest_mydb'
+select name from h408a74_myschematest_mydb.sys.sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from .myschematest_mydb.sys.sysdatabases where name = 'myschematest_mydb'
+select name from .h408a74_myschematest_mydb.sys.sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from myschematest_mydb..sysdatabases where name = 'myschematest_mydb'
+select name from h408a74_myschematest_mydb..sysdatabases where name = 'h408a74_myschematest_mydb'
 union
-select name from .myschematest_mydb..sysdatabases where name = 'myschematest_mydb'
+select name from .h408a74_myschematest_mydb..sysdatabases where name = 'h408a74_myschematest_mydb'
 go
 

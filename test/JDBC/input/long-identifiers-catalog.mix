@@ -43,7 +43,7 @@ AS BEGIN SELECT @Very_Long_Parameter_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty
 GO
 
 -- 7. CREATE FUNCTION with multiple long parameters
-CREATE FUNCTION babel5975_multi_param_func(
+CREATE FUNCTION hde944c_babel5975_multi_param_func(
     @Very_Long_First_Parameter_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Characters INT,
     @Very_Long_Second_Parameter_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Characters INT
 )
@@ -434,7 +434,7 @@ DROP TYPE Very_Long_Type_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Chars
 GO
 DROP PROCEDURE babel5975_param_proc;
 GO
-DROP FUNCTION babel5975_multi_param_func;
+DROP FUNCTION hde944c_babel5975_multi_param_func;
 GO
 DROP TABLE babel5975_fk_child;
 GO

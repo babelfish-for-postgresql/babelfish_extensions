@@ -1,5 +1,5 @@
 -- tsql
-DROP LOGIN PassWordUser;
+DROP LOGIN he34390_PassWordUser;
 GO
 
 -- test for drop login with upn format
@@ -59,7 +59,7 @@ GO
 
 
 -- drop login with different casing
-DROP LOGIN UserPassword;
+DROP LOGIN he34390_UserPassword;
 GO
 
 DROP LOGIN [BabeL\DupLicate];
@@ -85,7 +85,7 @@ GO
 DROP LOGIN [babel\爱];
 GO
 
-DROP DATABASE ad_db;
+DROP DATABASE he34390_ad_db;
 GO
 
 

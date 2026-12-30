@@ -1,7 +1,7 @@
-CREATE DATABASE db1;
+CREATE DATABASE haabb53_db1;
 GO
 
-USE db1
+USE haabb53_db1
 GO
 
 create table tbl_1 (a int)
@@ -19,7 +19,7 @@ exec sys.sp_tables @table_name = 'tbl_1';
 GO
 ~~START~~
 varchar#!#varchar#!#varchar#!#varchar#!#varchar
-db1#!#dbo#!#tbl_1#!#TABLE#!#<NULL>
+haabb53_db1#!#dbo#!#tbl_1#!#TABLE#!#<NULL>
 ~~END~~
 
 
@@ -60,7 +60,7 @@ master#!#dbo#!#tbl_2#!#TABLE#!#<NULL>
 ~~END~~
 
 
-USE db1
+USE haabb53_db1
 GO
 
 select count(*) from sys.sp_tables_view where TABLE_NAME = 'tbl_2';
@@ -87,13 +87,13 @@ GO
 drop table tbl_2;
 GO
 
-DROP DATABASE db1
+DROP DATABASE haabb53_db1
 GO
 
-CREATE DATABASE db1 COLLATE BBF_Unicode_CP1_CI_AI;
+CREATE DATABASE haabb53_db1 COLLATE BBF_Unicode_CP1_CI_AI;
 GO
 
-USE db1
+USE haabb53_db1
 GO
 
 create table tbl_1 (a int)
@@ -111,7 +111,7 @@ exec sys.sp_tables @table_name = 'tbl_1';
 GO
 ~~START~~
 varchar#!#varchar#!#varchar#!#varchar#!#varchar
-db1#!#dbo#!#tbl_1#!#TABLE#!#<NULL>
+haabb53_db1#!#dbo#!#tbl_1#!#TABLE#!#<NULL>
 ~~END~~
 
 
@@ -152,7 +152,7 @@ master#!#dbo#!#tbl_2#!#TABLE#!#<NULL>
 ~~END~~
 
 
-USE db1
+USE haabb53_db1
 GO
 
 select count(*) from sys.sp_tables_view where TABLE_NAME = 'tbl_2';
@@ -179,5 +179,5 @@ GO
 drop table tbl_2;
 GO
 
-DROP DATABASE db1
+DROP DATABASE haabb53_db1
 GO

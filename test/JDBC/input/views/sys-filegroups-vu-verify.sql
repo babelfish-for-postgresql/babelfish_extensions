@@ -4,11 +4,11 @@ GO
 SELECT * FROM sys.filegroups
 GO
 
-SELECT * FROM sys_filegroups_vu_prepare_view
+SELECT * FROM h80491a_sys_filegroups_vu_prepare_view
 GO
 
-EXEC sys_filegroups_vu_prepare_proc
+EXEC h80491a_sys_filegroups_vu_prepare_proc
 GO
 
-SELECT dbo.sys_filegroups_vu_prepare_func()
+SELECT dbo.h80491a_sys_filegroups_vu_prepare_func()
 GO

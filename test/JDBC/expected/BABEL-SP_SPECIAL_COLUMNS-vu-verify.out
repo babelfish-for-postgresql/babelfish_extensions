@@ -17,7 +17,7 @@ smallint#!#varchar#!#smallint#!#varchar#!#int#!#int#!#smallint#!#smallint
 ~~END~~
 
 
-exec sp_special_columns @table_name = 'babel_sp_special_columns_vu_prepare_t2', @qualifier = 'db1', @scope = 'C'
+exec sp_special_columns @table_name = 'babel_sp_special_columns_vu_prepare_t2', @qualifier = 'h908b90_db1', @scope = 'C'
 go
 ~~ERROR (Code: 33557097)~~
 

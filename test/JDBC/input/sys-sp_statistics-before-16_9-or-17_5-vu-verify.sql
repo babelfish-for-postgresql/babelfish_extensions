@@ -1,4 +1,4 @@
-use sys_sp_statistics_vu_prepare_db1
+use h6944f6_sys_sp_statistics_vu_prepare_db1
 go
 
 -- syntax error: @table_name is required
@@ -8,7 +8,7 @@ go
 exec sp_statistics @table_name = 'sys_sp_statistics_vu_prepare_t1'
 go
 
-exec sp_statistics @table_name = 'sys_sp_statistics_vu_prepare_t2', @table_qualifier = 'sys_sp_statistics_vu_prepare_db1'
+exec sp_statistics @table_name = 'sys_sp_statistics_vu_prepare_t2', @table_qualifier = 'h6944f6_sys_sp_statistics_vu_prepare_db1'
 go
 
 exec sp_statistics @table_name = 'sys_sp_statistics_vu_prepare_t3', @table_owner = 'dbo'
@@ -24,11 +24,11 @@ exec [sys].sp_statistics @table_name = 'sys_sp_statistics_vu_prepare_t5'
 go
 
 -- unnamed invocation
-exec sp_statistics 'sys_sp_statistics_vu_prepare_t1', 'dbo', 'sys_sp_statistics_vu_prepare_db1'
+exec sp_statistics 'sys_sp_statistics_vu_prepare_t1', 'dbo', 'h6944f6_sys_sp_statistics_vu_prepare_db1'
 go
 
 -- case-insensative invocation
-EXEC sp_statistics @TABLE_NAME = 'sys_sp_statistics_vu_prepare_t2', @TABLE_OWNER = 'dbo', @TABLE_QUALIFIER = 'sys_sp_statistics_vu_prepare_db1'
+EXEC sp_statistics @TABLE_NAME = 'sys_sp_statistics_vu_prepare_t2', @TABLE_OWNER = 'dbo', @TABLE_QUALIFIER = 'h6944f6_sys_sp_statistics_vu_prepare_db1'
 GO
 
 exec sp_statistics N'sys_sp_statistics_vu_prepare_t1',N'dbo',NULL,N'%',N'Y',N'Q'

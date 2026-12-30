@@ -9,10 +9,10 @@ SELECT 1
 END
 GO
 
-CREATE DATABASE db1
+CREATE DATABASE h6e1487_db1
 GO
 
-USE db1
+USE h6e1487_db1
 GO
 
 CREATE TABLE t1(a int)
@@ -106,7 +106,7 @@ GO
 DROP table master_table
 GO
 
-DROP database db1
+DROP database h6e1487_db1
 GO
 
 -- Setup
@@ -120,10 +120,10 @@ SELECT 1
 END
 GO
 
-CREATE DATABASE db1 COLLATE BBF_Unicode_CP1_CI_AI
+CREATE DATABASE h6e1487_db1 COLLATE BBF_Unicode_CP1_CI_AI
 GO
 
-USE db1
+USE h6e1487_db1
 GO
 
 CREATE TABLE t1(a int)
@@ -217,5 +217,5 @@ GO
 DROP table master_table
 GO
 
-DROP database db1
+DROP database h6e1487_db1
 GO

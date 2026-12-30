@@ -9,10 +9,10 @@ GO
 -- terminate-psql-conn
 
 -- tsql
-CREATE DATABASE ad_db;
+CREATE DATABASE he34390_ad_db;
 GO
 
-CREATE LOGIN PassWordUser with PASSWORD='123';
+CREATE LOGIN he34390_PassWordUser with PASSWORD='123';
 GO
 
 -- positive test case
@@ -20,7 +20,7 @@ CREATE LOGIN [ad\Aduser] from windows;
 GO
 
 -- test for default database
-CREATE LOGIN [ad\Aduserdb] from windows with default_database=[ad_db];
+CREATE LOGIN [ad\Aduserdb] from windows with default_database=[he34390_ad_db];
 GO
 
 -- test for default language
@@ -32,14 +32,14 @@ GO
 
 
 -- test for default database and default language
-CREATE LOGIN [ad\Aduserdblanguage] from windows with default_database=[ad_db], default_language=[German];
+CREATE LOGIN [ad\Aduserdblanguage] from windows with default_database=[he34390_ad_db], default_language=[German];
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: '[German]' is not currently supported in Babelfish. please use babelfishpg_tsql.escape_hatch_language_non_english to ignore)~~
 
 
-CREATE LOGIN [ad\AduserdbEnglish] from windows with default_database=[ad_db], default_language=[English];
+CREATE LOGIN [ad\AduserdbEnglish] from windows with default_database=[he34390_ad_db], default_language=[English];
 GO
 
 -- test for invalid options for windows
@@ -77,11 +77,11 @@ GO
 
 
 -- test for when the login_name contains invalid characters
-CREATE LOGIN [babeluser] from windows;
+CREATE LOGIN [he34390_babeluser] from windows;
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: 'babeluser' is not a valid Windows NT name. Give the complete name: <domain\username>.)~~
+~~ERROR (Message: 'he34390_babeluser' is not a valid Windows NT name. Give the complete name: <domain\username>.)~~
 
 CREATE LOGIN [babel\user\] from windows;
 GO
@@ -279,14 +279,14 @@ GO
 
 
 -- test for duplicate login
-CREATE LOGIN usErpassWord with PASSWORD = '123';
+CREATE LOGIN he34390_usErpassWord with PASSWORD = '123';
 GO
 
-CREATE LOGIN UserPassword with PASSWORD = '098'; 
+CREATE LOGIN he34390_UserPassword with PASSWORD = '098'; 
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: The Server principal 'userpassword' already exists)~~
+~~ERROR (Message: The Server principal 'he34390_userpassword' already exists)~~
 
 
 CREATE LOGIN [babel\duplicate] from windows;
@@ -302,7 +302,7 @@ GO
 CREATE LOGIN [babel\duplicatedefaultdb] from windows with default_database=[master];
 GO
 
-CREATE LOGIN [Babel\DuplicateDefaultDB] from windows with default_database=[ad_db];
+CREATE LOGIN [Babel\DuplicateDefaultDB] from windows with default_database=[he34390_ad_db];
 GO
 ~~ERROR (Code: 33557097)~~
 

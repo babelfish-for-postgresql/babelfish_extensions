@@ -1,19 +1,19 @@
 -- tsql
-use dbowner__main_db
+use hd3070f_dbowner__main_db
 go
-drop database dbowner__test_db
+drop database hd3070f_dbowner__test_db
 go
-drop user dbowner__u1
+drop user hd3070f_dbowner__u1
 go
-drop login dbowner__l1
+drop login hd3070f_dbowner__l1
 go
-drop login dbowner__l2
+drop login hd3070f_dbowner__l2
 go
-drop login dbowner__temp
+drop login hd3070f_dbowner__temp
 go
 revoke connect from guest
 go
 use master
 go
-drop database dbowner__main_db
+drop database hd3070f_dbowner__main_db
 go

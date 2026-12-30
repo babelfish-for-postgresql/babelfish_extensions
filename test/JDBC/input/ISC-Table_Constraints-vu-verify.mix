@@ -6,7 +6,7 @@ go
 select count(*) from information_schema.table_constraints where table_name in ('tbl_pk','tbl_fk');
 go
 
-use db1
+use h9983ca_db1
 go
 
 select * from information_schema.table_constraints where table_name in ('tbl_pk','tbl_fk','db1_tbl_pk','db1_tbl_fk') order by constraint_name, constraint_schema;
@@ -39,7 +39,7 @@ go
 
 -- tsql user=user_tbl_const password=123456789
 -- should return 0 since user_tbl_const doesn't have any privileges
-use db1;
+use h9983ca_db1;
 go
 
 select count(*) from information_schema.table_constraints where table_name='db1_tbl_pk';
@@ -49,7 +49,7 @@ use master;
 go
 
 -- tsql
-use db1;
+use h9983ca_db1;
 go
 
 grant select on db1_tbl_pk to user_tbl_const;
@@ -60,7 +60,7 @@ go
 
 -- tsql user=user_tbl_const password=123456789
 -- should return 3 since user_tbl_const has select privilege
-use db1;
+use h9983ca_db1;
 go
 
 select count(*) from information_schema.table_constraints where table_name='db1_tbl_pk';
@@ -70,7 +70,7 @@ use master;
 go
 
 -- tsql
-use db1;
+use h9983ca_db1;
 go
 
 revoke select on db1_tbl_pk to user_tbl_const;
@@ -84,7 +84,7 @@ go
 
 -- tsql user=user_tbl_const password=123456789
 -- should return 3 since user_tbl_const has insert privilege
-use db1;
+use h9983ca_db1;
 go
 
 select count(*) from information_schema.table_constraints where table_name='db1_tbl_pk';

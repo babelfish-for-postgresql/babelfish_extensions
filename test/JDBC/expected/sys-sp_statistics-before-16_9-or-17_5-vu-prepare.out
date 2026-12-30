@@ -1,6 +1,6 @@
-create database sys_sp_statistics_vu_prepare_db1
+create database h6944f6_sys_sp_statistics_vu_prepare_db1
 go
-use sys_sp_statistics_vu_prepare_db1
+use h6944f6_sys_sp_statistics_vu_prepare_db1
 go
 create table sys_sp_statistics_vu_prepare_t1(a int)
 go

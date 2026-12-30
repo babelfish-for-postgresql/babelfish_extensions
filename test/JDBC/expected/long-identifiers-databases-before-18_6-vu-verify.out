@@ -4,7 +4,7 @@ SELECT name FROM sys.databases WHERE name LIKE '%Very_Long_Database%VU_TVC';
 GO
 ~~START~~
 varchar
-very_long_database_name_that_exceeds_postgresql_limit_vu_tvc
+h2a89bd_very_long_database_name_that_exceeds_pg_limit_vu_tvc
 ~~END~~
 
 
@@ -12,18 +12,18 @@ SELECT orig_name FROM sys.babelfish_sysdatabases WHERE orig_name LIKE '%Very_Lon
 GO
 ~~START~~
 nvarchar
-very_long_database_name_that_exceeds_postgresql_limit_vu_tvc
+h2a89bd_very_long_database_name_that_exceeds_pg_limit_vu_tvc
 ~~END~~
 
 
-USE Very_Long_Database_Name_That_Exceeds_PostgreSQL_Limit_VU_TVC;
+USE h2a89bd_Very_Long_Database_Name_That_Exceeds_PG_Limit_VU_TVC;
 GO
 
 SELECT DB_NAME();
 GO
 ~~START~~
 nvarchar
-very_long_database_name_that_exceeds_postgresql_limit_vu_tvc
+h2a89bd_very_long_database_name_that_exceeds_pg_limit_vu_tvc
 ~~END~~
 
 

@@ -1,30 +1,30 @@
 -- Verify constraint names after upgrade
-SELECT name FROM sys.key_constraints WHERE name LIKE 'Very_Long_PK%CatVU';
+SELECT name FROM sys.key_constraints WHERE name LIKE 'hde944c_Very_Long_PK%CatVU';
 GO
 ~~START~~
 varchar
-very_long_pk_constraint_name_that_exceeds_postgresql_limit_of_sixty_three_catvu
+hde944c_very_long_pk_constraint_name_that_exceeds_postgresql_limit_of_sixty_three_catvu
 ~~END~~
 
 
-SELECT name FROM sys.key_constraints WHERE name LIKE 'Very_Long_Unique%CatVU';
+SELECT name FROM sys.key_constraints WHERE name LIKE 'hde944c_Very_Long_Unique%CatVU';
 GO
 ~~START~~
 varchar
-very_long_unique_constraint_name_that_exceeds_postgresql_limit_of_sixty_three_catvu
+hde944c_very_long_unique_constraint_name_that_exceeds_postgresql_limit_of_sixty_three_catvu
 ~~END~~
 
 
-SELECT name FROM sys.check_constraints WHERE name LIKE 'Very_Long_Check%CatVU';
+SELECT name FROM sys.check_constraints WHERE name LIKE 'hde944c_Very_Long_Check%CatVU';
 GO
 ~~START~~
 varchar
-very_long_check_constraint_name_that_exceeds_postgresql_limit_of_sixty_three_catvu
+hde944c_very_long_check_constraint_name_that_exceeds_postgresql_limit_of_sixty_three_catvu
 ~~END~~
 
 
 -- Verify sequence name after upgrade
-SELECT name FROM sys.sequences WHERE name LIKE 'Very_Long_Sequence%CatVU';
+SELECT name FROM sys.sequences WHERE name LIKE 'hde944c_Very_Long_Sequence%CatVU';
 GO
 ~~START~~
 varchar
@@ -32,11 +32,11 @@ varchar
 
 
 -- Verify type name after upgrade
-SELECT name FROM sys.types WHERE name LIKE 'Very_Long_Type%CatVU';
+SELECT name FROM sys.types WHERE name LIKE 'hde944c_Very_Long_Type%CatVU';
 GO
 ~~START~~
 varchar
-very_long_type_name_that_exceeds_postgresql_limit_of_sixty_three_characters_catvu
+hde944c_very_long_type_name_that_exceeds_postgresql_limit_of_sixty_three_characters_catvu
 ~~END~~
 
 
@@ -112,11 +112,11 @@ very_long_alter_foreign_key_constraint_name_exceeds_sixty_three_bytes_catvu
 SELECT original_identifier_name, count(*) AS row_count
 FROM sys.babelfish_identifier_mapping
 WHERE original_identifier_name IN (
-    'Very_Long_PK_Constraint_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_CatVU',
-    'Very_Long_Check_Constraint_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_CatVU',
-    'Very_Long_Unique_Constraint_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_CatVU',
-    'Very_Long_Sequence_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_CatVU',
-    'Very_Long_Type_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Characters_CatVU',
+    'hde944c_Very_Long_PK_Constraint_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_CatVU',
+    'hde944c_Very_Long_Check_Constraint_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_CatVU',
+    'hde944c_Very_Long_Unique_Constraint_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_CatVU',
+    'hde944c_Very_Long_Sequence_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_CatVU',
+    'hde944c_Very_Long_Type_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Characters_CatVU',
     '@Very_Long_Parameter_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Characters_CatVU',
     'Very_Long_Alter_Check_Constraint_Name_That_Exceeds_Sixty_Three_Bytes_CatVU',
     'Very_Long_Alter_Unique_Constraint_Name_That_Exceeds_Sixty_Three_Bytes_CatVU',
@@ -127,14 +127,14 @@ GO
 ~~START~~
 nvarchar#!#int
 @Very_Long_Parameter_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Characters_CatVU#!#1
+hde944c_Very_Long_Check_Constraint_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_CatVU#!#1
+hde944c_Very_Long_PK_Constraint_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_CatVU#!#1
+hde944c_Very_Long_Sequence_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_CatVU#!#1
+hde944c_Very_Long_Type_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Characters_CatVU#!#1
+hde944c_Very_Long_Unique_Constraint_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_CatVU#!#1
 Very_Long_Alter_Check_Constraint_Name_That_Exceeds_Sixty_Three_Bytes_CatVU#!#1
 Very_Long_Alter_Foreign_Key_Constraint_Name_Exceeds_Sixty_Three_Bytes_CatVU#!#1
 Very_Long_Alter_Unique_Constraint_Name_That_Exceeds_Sixty_Three_Bytes_CatVU#!#1
-Very_Long_Check_Constraint_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_CatVU#!#1
-Very_Long_PK_Constraint_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_CatVU#!#1
-Very_Long_Sequence_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_CatVU#!#1
-Very_Long_Type_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_Characters_CatVU#!#1
-Very_Long_Unique_Constraint_Name_That_Exceeds_PostgreSQL_Limit_Of_Sixty_Three_CatVU#!#1
 ~~END~~
 
 
@@ -417,19 +417,19 @@ very_long_procedure_name_that_exceeds_postgresql_limit_of_sixty_three_chars_catv
 
 
 -- BABEL-7225: long sequence name resolves via INFORMATION_SCHEMA.SEQUENCES after upgrade
-SELECT CAST(SEQUENCE_NAME AS sys.sysname) FROM INFORMATION_SCHEMA.SEQUENCES WHERE SEQUENCE_NAME LIKE 'Very_Long_Sequence%CatVU';
+SELECT CAST(SEQUENCE_NAME AS sys.sysname) FROM INFORMATION_SCHEMA.SEQUENCES WHERE SEQUENCE_NAME LIKE 'hde944c_Very_Long_Sequence%CatVU';
 GO
 ~~START~~
 varchar
-very_long_sequence_name_that_exceeds_postgresql_limit_of_sixty_three_catvu
+hde944c_very_long_sequence_name_that_exceeds_postgresql_limit_of_sixty_three_catvu
 ~~END~~
 
 
 -- BABEL-7225: long scalar type name resolves via INFORMATION_SCHEMA.DOMAINS after upgrade
-SELECT CAST(DOMAIN_NAME AS sys.sysname) FROM INFORMATION_SCHEMA.DOMAINS WHERE DOMAIN_NAME LIKE 'Very_Long_Type%CatVU';
+SELECT CAST(DOMAIN_NAME AS sys.sysname) FROM INFORMATION_SCHEMA.DOMAINS WHERE DOMAIN_NAME LIKE 'hde944c_Very_Long_Type%CatVU';
 GO
 ~~START~~
 varchar
-very_long_type_name_that_exceeds_postgresql_limit_of_sixty_three_characters_catvu
+hde944c_very_long_type_name_that_exceeds_postgresql_limit_of_sixty_three_characters_catvu
 ~~END~~
 

@@ -16,31 +16,31 @@ GO
 ------------------------------------------------------------------------------------------
 -- Try to create a partition function with an invalid collation with unsupported datatype
 -- Expected result: Throws an error indicating that collation is invalid
-CREATE PARTITION FUNCTION VarcharMaxPartitionFunction (VARCHAR(MAX) COLLATE invalid_collation) 
+CREATE PARTITION FUNCTION h97261b_VarcharMaxPartitionFunction (VARCHAR(MAX) COLLATE invalid_collation) 
 AS RANGE RIGHT FOR VALUES ('A', 'B', 'C', 'D');
 GO
 
-CREATE PARTITION FUNCTION NVarcharMaxPartitionFunction (NVARCHAR(MAX) COLLATE invalid_collation) 
+CREATE PARTITION FUNCTION h97261b_NVarcharMaxPartitionFunction (NVARCHAR(MAX) COLLATE invalid_collation) 
 AS RANGE RIGHT FOR VALUES (N'A', N'B', N'C', N'D');
 GO
 
-CREATE PARTITION FUNCTION VarbinaryMaxPartitionFunction (VARBINARY(MAX) COLLATE invalid_collation) 
+CREATE PARTITION FUNCTION h97261b_VarbinaryMaxPartitionFunction (VARBINARY(MAX) COLLATE invalid_collation) 
 AS RANGE RIGHT FOR VALUES (0x000, 0x800, 0x400, 0xC000);
 GO
 
-CREATE PARTITION FUNCTION TextPartitionFunction (text COLLATE invalid_collation)
+CREATE PARTITION FUNCTION h97261b_TextPartitionFunction (text COLLATE invalid_collation)
 AS RANGE RIGHT FOR VALUES ('a', 'b', 'c');
 GO
 
-CREATE PARTITION FUNCTION NTextPartitionFunction (ntext COLLATE invalid_collation)
+CREATE PARTITION FUNCTION h97261b_NTextPartitionFunction (ntext COLLATE invalid_collation)
 AS RANGE RIGHT FOR VALUES (N'a', N'b', N'c');
 GO
 
-CREATE PARTITION FUNCTION ImagePartitionFunction (image COLLATE invalid_collation)
+CREATE PARTITION FUNCTION h97261b_ImagePartitionFunction (image COLLATE invalid_collation)
 AS RANGE RIGHT FOR VALUES (0x123456, 0x789ABC, 0xDEF012);
 GO
 
-CREATE PARTITION FUNCTION XmlPartitionFunction (xml COLLATE invalid_collation)
+CREATE PARTITION FUNCTION h97261b_XmlPartitionFunction (xml COLLATE invalid_collation)
 AS RANGE RIGHT FOR VALUES ('<a>1</a>', '<b>2</b>', '<c>3</c>');
 GO
 
@@ -49,31 +49,31 @@ GO
 ------------------------------------------------------------------------------------------
 -- Try to create a partition function with an valid collation with unsupported datatype
 -- Expected result: Throws an error indicating that datatype is not supported
-CREATE PARTITION FUNCTION VarcharMaxPartitionFunction (VARCHAR(MAX) COLLATE Latin1_General_CI_AS) 
+CREATE PARTITION FUNCTION h97261b_VarcharMaxPartitionFunction (VARCHAR(MAX) COLLATE Latin1_General_CI_AS) 
 AS RANGE RIGHT FOR VALUES ('A', 'B', 'C', 'D');
 GO
 
-CREATE PARTITION FUNCTION NVarcharMaxPartitionFunction (NVARCHAR(MAX) COLLATE Latin1_General_CI_AS) 
+CREATE PARTITION FUNCTION h97261b_NVarcharMaxPartitionFunction (NVARCHAR(MAX) COLLATE Latin1_General_CI_AS) 
 AS RANGE RIGHT FOR VALUES (N'A', N'B', N'C', N'D');
 GO
 
-CREATE PARTITION FUNCTION VarbinaryMaxPartitionFunction (VARBINARY(MAX) COLLATE Latin1_General_CI_AS) 
+CREATE PARTITION FUNCTION h97261b_VarbinaryMaxPartitionFunction (VARBINARY(MAX) COLLATE Latin1_General_CI_AS) 
 AS RANGE RIGHT FOR VALUES (0x000, 0x800, 0x400, 0xC000);
 GO
 
-CREATE PARTITION FUNCTION TextPartitionFunction (text COLLATE Latin1_General_CI_AS)
+CREATE PARTITION FUNCTION h97261b_TextPartitionFunction (text COLLATE Latin1_General_CI_AS)
 AS RANGE RIGHT FOR VALUES ('a', 'b', 'c');
 GO
 
-CREATE PARTITION FUNCTION NTextPartitionFunction (ntext COLLATE Latin1_General_CI_AS)
+CREATE PARTITION FUNCTION h97261b_NTextPartitionFunction (ntext COLLATE Latin1_General_CI_AS)
 AS RANGE RIGHT FOR VALUES (N'a', N'b', N'c');
 GO
 
-CREATE PARTITION FUNCTION ImagePartitionFunction (image COLLATE Latin1_General_CI_AS)
+CREATE PARTITION FUNCTION h97261b_ImagePartitionFunction (image COLLATE Latin1_General_CI_AS)
 AS RANGE RIGHT FOR VALUES (0x123456, 0x789ABC, 0xDEF012);
 GO
 
-CREATE PARTITION FUNCTION XmlPartitionFunction (xml COLLATE Latin1_General_CI_AS)
+CREATE PARTITION FUNCTION h97261b_XmlPartitionFunction (xml COLLATE Latin1_General_CI_AS)
 AS RANGE RIGHT FOR VALUES ('<a>1</a>', '<b>2</b>', '<c>3</c>');
 GO
 

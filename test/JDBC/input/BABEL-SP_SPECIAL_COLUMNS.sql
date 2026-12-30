@@ -1,7 +1,7 @@
 -- sla 120000
-create database db1
+create database h908b90_db1
 go
-use db1
+use h908b90_db1
 go
 CREATE TYPE eyedees FROM int not NULL
 go
@@ -127,7 +127,7 @@ go
 exec sp_special_columns @table_name = 't1'
 go
 
-exec sp_special_columns @table_name = 't2', @qualifier = 'db1', @scope = 'C'
+exec sp_special_columns @table_name = 't2', @qualifier = 'h908b90_db1', @scope = 'C'
 go
 
 exec sp_special_columns @table_name = 't3', @table_owner = 'dbo', @col_type = 'R'
@@ -167,15 +167,15 @@ exec sp_special_columns @table_name = [MYTABLE2]
 go
 
 -- unnamed invocation
-exec sp_special_columns 't1', 'dbo', 'db1'
+exec sp_special_columns 't1', 'dbo', 'h908b90_db1'
 go
 
 -- case-insensitive invocation
-EXEC SP_SPECIAL_COLUMNS @TABLE_NAME = 't2', @TABLE_OWNER = 'dbo', @QUALIFIER = 'db1'
+EXEC SP_SPECIAL_COLUMNS @TABLE_NAME = 't2', @TABLE_OWNER = 'dbo', @QUALIFIER = 'h908b90_db1'
 GO
 
 -- square-delimiter invocation
-EXEC [sys].[sp_special_columns] @table_name = 't2', @table_owner = 'dbo', @qualifier = 'db1'
+EXEC [sys].[sp_special_columns] @table_name = 't2', @table_owner = 'dbo', @qualifier = 'h908b90_db1'
 GO
 
 -- Testing datatypes
@@ -419,12 +419,12 @@ DROP TABLE dbo.tidentityintbigmulti
 go
 use master
 go
-drop database db1
+drop database h908b90_db1
 go
 
-create database db1 COLLATE bbf_unicode_cp1_ci_ai;
+create database h908b90_db1 COLLATE bbf_unicode_cp1_ci_ai;
 go
-use db1
+use h908b90_db1
 go
 CREATE TYPE eyedees FROM int not NULL
 go
@@ -550,7 +550,7 @@ go
 exec sp_special_columns @table_name = 't1'
 go
 
-exec sp_special_columns @table_name = 't2', @qualifier = 'db1', @scope = 'C'
+exec sp_special_columns @table_name = 't2', @qualifier = 'h908b90_db1', @scope = 'C'
 go
 
 exec sp_special_columns @table_name = 't3', @table_owner = 'dbo', @col_type = 'R'
@@ -590,15 +590,15 @@ exec sp_special_columns @table_name = [MYTABLE2]
 go
 
 -- unnamed invocation
-exec sp_special_columns 't1', 'dbo', 'db1'
+exec sp_special_columns 't1', 'dbo', 'h908b90_db1'
 go
 
 -- case-insensitive invocation
-EXEC SP_SPECIAL_COLUMNS @TABLE_NAME = 't2', @TABLE_OWNER = 'dbo', @QUALIFIER = 'db1'
+EXEC SP_SPECIAL_COLUMNS @TABLE_NAME = 't2', @TABLE_OWNER = 'dbo', @QUALIFIER = 'h908b90_db1'
 GO
 
 -- square-delimiter invocation
-EXEC [sys].[sp_special_columns] @table_name = 't2', @table_owner = 'dbo', @qualifier = 'db1'
+EXEC [sys].[sp_special_columns] @table_name = 't2', @table_owner = 'dbo', @qualifier = 'h908b90_db1'
 GO
 
 -- Testing datatypes
@@ -842,5 +842,5 @@ DROP TABLE dbo.tidentityintbigmulti
 go
 use master
 go
-drop database db1
+drop database h908b90_db1
 go
