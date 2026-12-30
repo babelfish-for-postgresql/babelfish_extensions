@@ -771,6 +771,9 @@ public class TestQueryFile {
         } else if (inputFileName.equals("babel_output_clause_concurrency_test")) {
             BabelOutputClauseConcurrencyTest.runTest(bw, logger);
             sla = defaultSLA*1000000L * 3; /* Increase SLA for concurrency test */
+        } else if (inputFileName.equals("where_current_of_concurrency")) {
+            WhereCurrentOfConcurrencyTest.runTest(bw, logger);
+            sla = defaultSLA*1000000L * 3; /* Increase SLA for concurrency test */
         } else {
             try {
                 batch_run.batch_run_sql(connection_bbl, bw, testFilePath, logger);

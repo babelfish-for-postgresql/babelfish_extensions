@@ -1,0 +1,18 @@
+=== the other session updates the row of the cursor ===
+first session: error_number = 16934, row_count = null
+rows: (1, 11) (2, 20)
+=== the other session deletes the row of the cursor ===
+first session: error_number = 16934, row_count = null
+rows: (2, 20)
+=== the other session updates another row ===
+first session: error_number = 0, row_count = 1
+rows: (1, 100) (2, 21)
+=== the other session updates the row of the cursor, then DELETE ===
+first session: error_number = 16934, row_count = null
+rows: (1, 11) (2, 20)
+=== WHERE CURRENT OF waits for the other session's update of the row, which commits ===
+first session: error_number = 16934, row_count = null
+rows: (1, 11) (2, 20)
+=== WHERE CURRENT OF waits for the other session's update of the row, which rolls back ===
+first session: error_number = 0, row_count = 1
+rows: (1, 100) (2, 20)

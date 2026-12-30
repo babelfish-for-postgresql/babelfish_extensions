@@ -1,0 +1,2 @@
+-- UPDATE/DELETE ... WHERE CURRENT OF when another session changes the row:
+-- run by WhereCurrentOfConcurrencyTest

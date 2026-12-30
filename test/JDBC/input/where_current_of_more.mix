@@ -1,0 +1,250 @@
+-- tsql
+-- UPDATE/DELETE ... WHERE CURRENT OF: partitioned tables, column privileges,
+-- INSTEAD OF triggers, tables of the same name in two databases, sp_prepare
+-- and PreparedStatement
+
+-- partitioned table
+CREATE PARTITION FUNCTION where_current_of_more_pf (INT) AS RANGE RIGHT FOR VALUES (10);
+GO
+CREATE PARTITION SCHEME where_current_of_more_ps AS PARTITION where_current_of_more_pf ALL TO ([PRIMARY]);
+GO
+CREATE TABLE where_current_of_more_part (id INT, k INT, v INT) ON where_current_of_more_ps (k);
+INSERT INTO where_current_of_more_part VALUES (1, 1, 0), (2, 2, 0), (3, 11, 0);
+GO
+
+-- UPDATE and DELETE within one partition, in a loop over all partitions
+DECLARE @id INT;
+DECLARE c CURSOR FOR SELECT id FROM where_current_of_more_part ORDER BY id;
+OPEN c;
+FETCH c INTO @id;
+WHILE @@FETCH_STATUS = 0
+BEGIN
+	UPDATE where_current_of_more_part SET v = v + 1 WHERE CURRENT OF c;
+	UPDATE where_current_of_more_part SET v = v + 10 WHERE CURRENT OF c;
+	FETCH c INTO @id;
+END
+CLOSE c;
+DEALLOCATE c;
+SELECT * FROM where_current_of_more_part ORDER BY id;
+GO
+
+DECLARE c CURSOR FOR SELECT id FROM where_current_of_more_part WHERE id = 3;
+OPEN c;
+FETCH c;
+DELETE FROM where_current_of_more_part WHERE CURRENT OF c;
+CLOSE c;
+DEALLOCATE c;
+SELECT * FROM where_current_of_more_part ORDER BY id;
+GO
+
+-- UPDATE that moves the row to another partition
+DECLARE c CURSOR FOR SELECT id, k FROM where_current_of_more_part WHERE id = 1;
+OPEN c;
+FETCH c;
+UPDATE where_current_of_more_part SET k = 20 WHERE CURRENT OF c;
+SELECT * FROM where_current_of_more_part ORDER BY id;
+CLOSE c;
+DEALLOCATE c;
+GO
+
+-- after an UPDATE that moves the row to another partition, the cursor no
+-- longer finds the row: a second WHERE CURRENT OF fails (known limitation)
+DECLARE c CURSOR FOR SELECT id, k FROM where_current_of_more_part WHERE id = 2;
+OPEN c;
+FETCH c;
+UPDATE where_current_of_more_part SET k = 30 WHERE CURRENT OF c;
+UPDATE where_current_of_more_part SET v = 99 WHERE CURRENT OF c;
+CLOSE c;
+DEALLOCATE c;
+SELECT * FROM where_current_of_more_part ORDER BY id;
+GO
+
+DECLARE c CURSOR FOR SELECT id, k FROM where_current_of_more_part WHERE id = 2;
+OPEN c;
+FETCH c;
+UPDATE where_current_of_more_part SET k = 5 WHERE CURRENT OF c;
+DELETE FROM where_current_of_more_part WHERE CURRENT OF c;
+CLOSE c;
+DEALLOCATE c;
+SELECT * FROM where_current_of_more_part ORDER BY id;
+GO
+
+DROP TABLE where_current_of_more_part;
+GO
+DROP PARTITION SCHEME where_current_of_more_ps;
+GO
+DROP PARTITION FUNCTION where_current_of_more_pf;
+GO
+
+-- INSTEAD OF trigger: the trigger runs and the table itself is not changed
+CREATE TABLE where_current_of_more_io (id INT, v INT);
+INSERT INTO where_current_of_more_io VALUES (1, 0), (2, 0);
+CREATE TABLE where_current_of_more_io_log (op VARCHAR(10), id INT, v INT);
+GO
+CREATE TRIGGER where_current_of_more_io_upd ON where_current_of_more_io INSTEAD OF UPDATE AS
+BEGIN
+	INSERT INTO where_current_of_more_io_log SELECT 'update', id, v FROM inserted;
+END;
+GO
+CREATE TRIGGER where_current_of_more_io_del ON where_current_of_more_io INSTEAD OF DELETE AS
+BEGIN
+	INSERT INTO where_current_of_more_io_log SELECT 'delete', id, v FROM deleted;
+END;
+GO
+
+DECLARE c CURSOR FOR SELECT id FROM where_current_of_more_io ORDER BY id;
+OPEN c;
+FETCH c;
+UPDATE where_current_of_more_io SET v = 5 WHERE CURRENT OF c;
+FETCH c;
+DELETE FROM where_current_of_more_io WHERE CURRENT OF c;
+CLOSE c;
+DEALLOCATE c;
+SELECT * FROM where_current_of_more_io_log ORDER BY op, id;
+SELECT * FROM where_current_of_more_io ORDER BY id;
+GO
+
+DROP TABLE where_current_of_more_io_log;
+DROP TABLE where_current_of_more_io;
+GO
+
+-- tables of the same name in two databases: a user database and master, so
+-- that the test also runs in single-db mode
+CREATE DATABASE where_current_of_more_db1;
+GO
+USE where_current_of_more_db1;
+GO
+CREATE TABLE dbo.where_current_of_more_same (id INT, v INT);
+INSERT INTO dbo.where_current_of_more_same VALUES (1, 100), (2, 200);
+GO
+USE master;
+GO
+CREATE TABLE dbo.where_current_of_more_same (id INT, v INT);
+INSERT INTO dbo.where_current_of_more_same VALUES (1, 1), (2, 2);
+GO
+
+-- the cursor reads db1's table: the same-named table of the current database
+-- (master) is not the cursor's table, db1's is
+DECLARE c CURSOR FOR SELECT id FROM where_current_of_more_db1.dbo.where_current_of_more_same WHERE id = 1;
+OPEN c;
+FETCH c;
+UPDATE dbo.where_current_of_more_same SET v = -1 WHERE CURRENT OF c;
+GO
+
+DECLARE c CURSOR FOR SELECT id FROM where_current_of_more_db1.dbo.where_current_of_more_same WHERE id = 1;
+OPEN c;
+FETCH c;
+UPDATE where_current_of_more_db1.dbo.where_current_of_more_same SET v = v + 1 WHERE CURRENT OF c;
+CLOSE c;
+DEALLOCATE c;
+GO
+
+-- and the other way round, for a cursor on the table of the current database
+DECLARE c CURSOR FOR SELECT id FROM dbo.where_current_of_more_same WHERE id = 2;
+OPEN c;
+FETCH c;
+UPDATE where_current_of_more_db1.dbo.where_current_of_more_same SET v = -1 WHERE CURRENT OF c;
+GO
+
+DECLARE c CURSOR FOR SELECT id FROM dbo.where_current_of_more_same WHERE id = 2;
+OPEN c;
+FETCH c;
+DELETE FROM dbo.where_current_of_more_same WHERE CURRENT OF c;
+CLOSE c;
+DEALLOCATE c;
+GO
+
+SELECT * FROM where_current_of_more_db1.dbo.where_current_of_more_same ORDER BY id;
+SELECT * FROM master.dbo.where_current_of_more_same ORDER BY id;
+GO
+
+DROP TABLE master.dbo.where_current_of_more_same;
+GO
+DROP DATABASE where_current_of_more_db1;
+GO
+
+-- sp_prepare / sp_execute, and a JDBC PreparedStatement
+CREATE TABLE where_current_of_more_prep (id INT, v INT);
+INSERT INTO where_current_of_more_prep VALUES (1, 0), (2, 0);
+GO
+
+DECLARE @h INT;
+EXEC sp_prepare @h OUTPUT, N'@id INT, @nv INT', N'DECLARE c CURSOR FOR SELECT id FROM where_current_of_more_prep WHERE id = @id; OPEN c; FETCH c; UPDATE where_current_of_more_prep SET v = @nv WHERE CURRENT OF c; CLOSE c; DEALLOCATE c;';
+EXEC sp_execute @h, 1, 10;
+EXEC sp_execute @h, 2, 20;
+EXEC sp_execute @h, 1, 11;
+EXEC sp_unprepare @h;
+SELECT * FROM where_current_of_more_prep ORDER BY id;
+GO
+
+prepst#!#DECLARE c CURSOR FOR SELECT id FROM where_current_of_more_prep WHERE id = @id; OPEN c; FETCH c; UPDATE where_current_of_more_prep SET v = @nv WHERE CURRENT OF c; CLOSE c; DEALLOCATE c;#!#INT|-|id|-|2#!#INT|-|nv|-|21
+prepst#!#exec#!#INT|-|id|-|1#!#INT|-|nv|-|12
+SELECT * FROM where_current_of_more_prep ORDER BY id;
+GO
+
+DROP TABLE where_current_of_more_prep;
+GO
+
+-- a user that may select and update only some columns of the table
+CREATE LOGIN where_current_of_more_login WITH PASSWORD = '12345678';
+GO
+CREATE USER where_current_of_more_user FOR LOGIN where_current_of_more_login;
+GO
+CREATE TABLE dbo.where_current_of_more_priv (id INT, v INT, secret INT);
+INSERT INTO dbo.where_current_of_more_priv VALUES (1, 0, 42), (2, 0, 43);
+GRANT SELECT (id, v) ON dbo.where_current_of_more_priv TO where_current_of_more_user;
+GRANT UPDATE (v) ON dbo.where_current_of_more_priv TO where_current_of_more_user;
+GRANT DELETE ON dbo.where_current_of_more_priv TO where_current_of_more_user;
+GO
+
+-- tsql user=where_current_of_more_login password=12345678
+-- the user can read and update these columns without a cursor
+SELECT id, v FROM dbo.where_current_of_more_priv ORDER BY id;
+UPDATE dbo.where_current_of_more_priv SET v = 1 WHERE id = 1;
+GO
+
+-- a cursor over these columns works when no WHERE CURRENT OF uses it
+DECLARE c CURSOR FOR SELECT id, v FROM dbo.where_current_of_more_priv ORDER BY id;
+OPEN c;
+FETCH c;
+CLOSE c;
+DEALLOCATE c;
+GO
+
+-- with WHERE CURRENT OF, the cursor also reads the row identity system columns,
+-- which column privileges do not cover, so FETCH fails (known limitation)
+DECLARE c CURSOR FOR SELECT id, v FROM dbo.where_current_of_more_priv ORDER BY id;
+OPEN c;
+FETCH c;
+UPDATE dbo.where_current_of_more_priv SET v = 2 WHERE CURRENT OF c;
+FETCH c;
+DELETE FROM dbo.where_current_of_more_priv WHERE CURRENT OF c;
+CLOSE c;
+DEALLOCATE c;
+GO
+
+-- the column the user may not read stays protected
+DECLARE c CURSOR FOR SELECT id, secret FROM dbo.where_current_of_more_priv ORDER BY id;
+OPEN c;
+FETCH c;
+CLOSE c;
+DEALLOCATE c;
+GO
+
+-- tsql
+SELECT * FROM dbo.where_current_of_more_priv ORDER BY id;
+GO
+DROP TABLE dbo.where_current_of_more_priv;
+DROP USER where_current_of_more_user;
+GO
+
+-- psql
+SELECT pg_terminate_backend(pid) FROM pg_stat_get_activity(NULL)
+WHERE sys.suser_name(usesysid) = 'where_current_of_more_login' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
+GO
+SELECT pg_sleep(1);
+GO
+
+-- tsql
+DROP LOGIN where_current_of_more_login;
+GO
