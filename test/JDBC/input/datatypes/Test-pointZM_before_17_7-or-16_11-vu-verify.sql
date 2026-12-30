@@ -2,40 +2,40 @@
 -- It also includes test for HasM , HasZ, Z , M functions
 
 -- HasM, HasZ, Z, M tests
-SELECT location.HasM from  GEOSPATIALPOINTGEOMRCV_dt ORDER BY location.STX;
+SELECT location.HasM from  h07964e_GEOSPATIALPOINTGEOMRCV_dt ORDER BY location.STX;
 go
 
-SELECT location.HasM from  GEOSPATIALPOINTGEOGRCV_dt ORDER BY location.Lat;
+SELECT location.HasM from  h07964e_GEOSPATIALPOINTGEOGRCV_dt ORDER BY location.Lat;
 go
 
-SELECT location.HasZ from  GEOSPATIALPOINTGEOMRCV_dt ORDER BY location.STX;
+SELECT location.HasZ from  h07964e_GEOSPATIALPOINTGEOMRCV_dt ORDER BY location.STX;
 go
 
-SELECT location.HasZ from  GEOSPATIALPOINTGEOGRCV_dt ORDER BY location.Lat;
+SELECT location.HasZ from  h07964e_GEOSPATIALPOINTGEOGRCV_dt ORDER BY location.Lat;
 go
 
-SELECT location.M from  GEOSPATIALPOINTGEOMRCV_dt ORDER BY location.STX;
+SELECT location.M from  h07964e_GEOSPATIALPOINTGEOMRCV_dt ORDER BY location.STX;
 go
 
-SELECT location.M from  GEOSPATIALPOINTGEOGRCV_dt ORDER BY location.Lat;
+SELECT location.M from  h07964e_GEOSPATIALPOINTGEOGRCV_dt ORDER BY location.Lat;
 go
 
-SELECT location.Z from  GEOSPATIALPOINTGEOMRCV_dt ORDER BY location.STX;
+SELECT location.Z from  h07964e_GEOSPATIALPOINTGEOMRCV_dt ORDER BY location.STX;
 go
 
-SELECT location.Z from  GEOSPATIALPOINTGEOGRCV_dt ORDER BY location.Lat;
+SELECT location.Z from  h07964e_GEOSPATIALPOINTGEOGRCV_dt ORDER BY location.Lat;
 go
 
-SELECT geom.STAsText(), geog.STAsText() FROM GEOSPATIALPOINTEMPTYdt;
+SELECT geom.STAsText(), geog.STAsText() FROM h07964e_GEOSPATIALPOINTEMPTYdt;
 go
 
-SELECT geom.STAsBinary(), geog.STAsBinary() FROM GEOSPATIALPOINTEMPTYdt;
+SELECT geom.STAsBinary(), geog.STAsBinary() FROM h07964e_GEOSPATIALPOINTEMPTYdt;
 go
 
-SELECT geom.STDimension(), geog.STDimension() FROM GEOSPATIALPOINTEMPTYdt;
+SELECT geom.STDimension(), geog.STDimension() FROM h07964e_GEOSPATIALPOINTEMPTYdt;
 go
 
-SELECT geom.STIsClosed(), geog.STIsClosed() FROM GEOSPATIALPOINTEMPTYdt;
+SELECT geom.STIsClosed(), geog.STIsClosed() FROM h07964e_GEOSPATIALPOINTEMPTYdt;
 go
 
 DECLARE @point geometry;
@@ -58,59 +58,59 @@ SELECT @point1.M;
 SELECT @point1.Z;
 go
 
-SELECT [GEOSPATIALPOINTGEOM_dt].[location].[HasM] from [GEOSPATIALPOINTGEOM_dt] ORDER BY location.HasM;
+SELECT [h07964e_GEOSPATIALPOINTGEOM_dt].[location].[HasM] from [h07964e_GEOSPATIALPOINTGEOM_dt] ORDER BY location.HasM;
 GO
 
-SELECT [location].[HasM] from [GEOSPATIALPOINTGEOM_dt] ORDER BY location.HasM;
+SELECT [location].[HasM] from [h07964e_GEOSPATIALPOINTGEOM_dt] ORDER BY location.HasM;
 GO
 
-SELECT [GEOSPATIALPOINTGEOM_dt].[location].[HasZ] from [GEOSPATIALPOINTGEOM_dt] ORDER BY location.HasZ;
+SELECT [h07964e_GEOSPATIALPOINTGEOM_dt].[location].[HasZ] from [h07964e_GEOSPATIALPOINTGEOM_dt] ORDER BY location.HasZ;
 GO
 
-SELECT [location].[HasZ] from [GEOSPATIALPOINTGEOM_dt] ORDER BY location.HasZ;
+SELECT [location].[HasZ] from [h07964e_GEOSPATIALPOINTGEOM_dt] ORDER BY location.HasZ;
 GO
 
-SELECT [GEOSPATIALPOINTGEOM_dt].[location].[M] from [GEOSPATIALPOINTGEOM_dt] ORDER BY location.M;
+SELECT [h07964e_GEOSPATIALPOINTGEOM_dt].[location].[M] from [h07964e_GEOSPATIALPOINTGEOM_dt] ORDER BY location.M;
 GO
 
-SELECT [location].[M] from [GEOSPATIALPOINTGEOM_dt] ORDER BY location.M;
+SELECT [location].[M] from [h07964e_GEOSPATIALPOINTGEOM_dt] ORDER BY location.M;
 GO
 
-SELECT [GEOSPATIALPOINTGEOM_dt].[location].[Z] from [GEOSPATIALPOINTGEOM_dt] ORDER BY location.Z;
+SELECT [h07964e_GEOSPATIALPOINTGEOM_dt].[location].[Z] from [h07964e_GEOSPATIALPOINTGEOM_dt] ORDER BY location.Z;
 GO
 
-SELECT [location].[Z] from [GEOSPATIALPOINTGEOM_dt] ORDER BY location.Z;
+SELECT [location].[Z] from [h07964e_GEOSPATIALPOINTGEOM_dt] ORDER BY location.Z;
 GO
 
 -- TEST with QUOTED_IDENTIFIER ON
 SET QUOTED_IDENTIFIER ON
 GO
-SELECT [location]."HasM" from [GEOSPATIALPOINTGEOM_dt] ORDER BY location.HasM;
+SELECT [location]."HasM" from [h07964e_GEOSPATIALPOINTGEOM_dt] ORDER BY location.HasM;
 GO
 
-SELECT [location]."HasZ" from [GEOSPATIALPOINTGEOM_dt] ORDER BY location.HasZ;
+SELECT [location]."HasZ" from [h07964e_GEOSPATIALPOINTGEOM_dt] ORDER BY location.HasZ;
 GO
 
-SELECT [location]."M" from [GEOSPATIALPOINTGEOM_dt] ORDER BY location.M;
+SELECT [location]."M" from [h07964e_GEOSPATIALPOINTGEOM_dt] ORDER BY location.M;
 GO
 
-SELECT [location]."Z" from [GEOSPATIALPOINTGEOM_dt] ORDER BY location.Z;
+SELECT [location]."Z" from [h07964e_GEOSPATIALPOINTGEOM_dt] ORDER BY location.Z;
 GO
 
 SET QUOTED_IDENTIFIER OFF
 GO
 
 -- TEST with QUOTED_IDENTIFIER OFF
-SELECT [location]."HasM" from [GEOSPATIALPOINTGEOM_dt] ORDER BY location.HasM;
+SELECT [location]."HasM" from [h07964e_GEOSPATIALPOINTGEOM_dt] ORDER BY location.HasM;
 GO
 
-SELECT [location]."HasZ" from [GEOSPATIALPOINTGEOM_dt] ORDER BY location.HasZ;
+SELECT [location]."HasZ" from [h07964e_GEOSPATIALPOINTGEOM_dt] ORDER BY location.HasZ;
 GO
 
-SELECT [location]."M" from [GEOSPATIALPOINTGEOM_dt] ORDER BY location.M;
+SELECT [location]."M" from [h07964e_GEOSPATIALPOINTGEOM_dt] ORDER BY location.M;
 GO
 
-SELECT [location]."Z" from [GEOSPATIALPOINTGEOM_dt] ORDER BY location.Z;
+SELECT [location]."Z" from [h07964e_GEOSPATIALPOINTGEOM_dt] ORDER BY location.Z;
 GO
 
 -- STGeomFromText tests with different SRIDs
@@ -639,233 +639,233 @@ SELECT sys.STAsText(sys.Geography__STFlipCoordinates(geography::STGeomFromText('
 GO
 
 -- Test CAST ( Geometry/Geography As Varbinary )
-SELECT ID, geometryData FROM geometryAsVarbinary ORDER BY ID;
+SELECT ID, geometryData FROM h07964e_geometryAsVarbinary ORDER BY ID;
 GO
 
-SELECT ID, GeographyData FROM GeographyAsVarbinary ORDER BY ID;
+SELECT ID, GeographyData FROM h07964e_GeographyAsVarbinary ORDER BY ID;
 GO
 
 -- Test CAST ( Geometry/Geography As Varchar )
-SELECT ID, geometryData FROM geometryAsVarchar ORDER BY ID;
+SELECT ID, geometryData FROM h07964e_geometryAsVarchar ORDER BY ID;
 GO
 
-SELECT ID, GeographyData FROM GeographyAsVarchar ORDER BY ID;
+SELECT ID, GeographyData FROM h07964e_GeographyAsVarchar ORDER BY ID;
 GO
 
 -- Test CAST ( Geometry/Geography As Char )
-SELECT ID, geometryData FROM geometryAsChar ORDER BY ID;
+SELECT ID, geometryData FROM h07964e_geometryAsChar ORDER BY ID;
 GO
 
-SELECT ID, GeographyData FROM GeographyAsChar ORDER BY ID;
+SELECT ID, GeographyData FROM h07964e_GeographyAsChar ORDER BY ID;
 GO
 
 -- Test CAST ( Char As Varbinary )
-SELECT ID, geometryData FROM CharAsVarbinaryGeom ORDER BY ID;
+SELECT ID, geometryData FROM h07964e_CharAsVarbinaryGeom ORDER BY ID;
 GO
 
-SELECT ID, GeographyData FROM CharAsVarbinary ORDER BY ID;
+SELECT ID, GeographyData FROM h07964e_CharAsVarbinary ORDER BY ID;
 GO
 
 -- Test CAST ( Varchar As Varbinary )
-SELECT ID, geometryData FROM VarcharAsVarbinaryGeom ORDER BY ID;
+SELECT ID, geometryData FROM h07964e_VarcharAsVarbinaryGeom ORDER BY ID;
 GO
 
-SELECT ID, GeographyData FROM VarcharAsVarbinary ORDER BY ID;
+SELECT ID, GeographyData FROM h07964e_VarcharAsVarbinary ORDER BY ID;
 GO
 
 -- Test CAST ( Varbinary As Geometry/Geography )
-SELECT ID, geometryData FROM VarbinaryAsgeometry ORDER BY ID;
+SELECT ID, geometryData FROM h07964e_VarbinaryAsgeometry ORDER BY ID;
 GO
 
-SELECT ID, GeographyData FROM VarbinaryAsGeography ORDER BY ID;
+SELECT ID, GeographyData FROM h07964e_VarbinaryAsGeography ORDER BY ID;
 GO
 
 -- Test CAST ( Char As Geometry/Geography )
-SELECT ID, geometryData FROM CharAsgeometry ORDER BY ID;
+SELECT ID, geometryData FROM h07964e_CharAsgeometry ORDER BY ID;
 GO
 
-SELECT ID, GeographyData FROM CharAsGeography ORDER BY ID;
+SELECT ID, GeographyData FROM h07964e_CharAsGeography ORDER BY ID;
 GO
 
 -- Test CAST ( Varchar As Geometry/Geography )
-SELECT ID, geometryData FROM VarcharAsgeometry ORDER BY ID;
+SELECT ID, geometryData FROM h07964e_VarcharAsgeometry ORDER BY ID;
 GO
 
-SELECT ID, GeographyData FROM VarcharAsGeography ORDER BY ID;
+SELECT ID, GeographyData FROM h07964e_VarcharAsGeography ORDER BY ID;
 GO
 
 -- Test CAST ( GeoVarchar As Geometry/Geography )
-SELECT ID, geometryData FROM GeoVarcharAsgeometry ORDER BY ID;
+SELECT ID, geometryData FROM h07964e_GeoVarcharAsgeometry ORDER BY ID;
 GO
 
-SELECT ID, GeographyData FROM GeoVarcharAsGeography ORDER BY ID;
+SELECT ID, GeographyData FROM h07964e_GeoVarcharAsGeography ORDER BY ID;
 GO
 
 -- Test CAST ( Bytea As Geometry/Geography )
-SELECT ID, CAST(bytea_point AS geometry) AS geo_point FROM ByteaTogeometry;
+SELECT ID, CAST(bytea_point AS geometry) AS geo_point FROM h07964e_ByteaTogeometry;
 GO
 
-SELECT ID, CAST(bytea_point AS geography) AS geo_point FROM ByteaToGeography;
+SELECT ID, CAST(bytea_point AS geography) AS geo_point FROM h07964e_ByteaToGeography;
 GO
 
 -- Test CAST ( Geometry/Geography As  Bytea )
-SELECT ID, CAST(geo_point AS bytea ) AS bytea_point FROM geometryToBytea;
+SELECT ID, CAST(geo_point AS bytea ) AS bytea_point FROM h07964e_geometryToBytea;
 GO
 
-SELECT ID,  CAST(geo_point AS bytea  ) AS bytea_point FROM GeographyToBytea;
+SELECT ID,  CAST(geo_point AS bytea  ) AS bytea_point FROM h07964e_GeographyToBytea;
 GO
 
 -- STDimension
-SELECT * FROM DimOfGeometry;
+SELECT * FROM h07964e_DimOfGeometry;
 GO
 
-SELECT * FROM DimOfGeography;
+SELECT * FROM h07964e_DimOfGeography;
 GO
 
 -- STArea
-SELECT * FROM AreaOfGeometry;
+SELECT * FROM h07964e_AreaOfGeometry;
 GO
 
-SELECT * FROM AreaOfGeography;
+SELECT * FROM h07964e_AreaOfGeography;
 GO
 
 -- STAsText
-SELECT * FROM TextFromGeometry;
+SELECT * FROM h07964e_TextFromGeometry;
 GO
 
-SELECT * FROM TextFromGeography;
+SELECT * FROM h07964e_TextFromGeography;
 GO
 
 -- STAsBinary
-SELECT * FROM BinaryFromGeometry;
+SELECT * FROM h07964e_BinaryFromGeometry;
 GO
 
-SELECT * FROM BinaryFromGeography;
+SELECT * FROM h07964e_BinaryFromGeography;
 GO
 
 -- STX, STY, Lat, Long
-SELECT * FROM CoordsFromGeometry;
+SELECT * FROM h07964e_CoordsFromGeometry;
 GO
 
-SELECT * FROM CoordsFromGeography;
+SELECT * FROM h07964e_CoordsFromGeography;
 GO
 
 -- STSrid
-SELECT * FROM SridFromGeometry;
+SELECT * FROM h07964e_SridFromGeometry;
 GO
 
-SELECT * FROM SridFromGeography;
+SELECT * FROM h07964e_SridFromGeography;
 GO
 
 -- STIsEmpty
-SELECT * FROM EmptyGeometry;
+SELECT * FROM h07964e_EmptyGeometry;
 GO
 
-SELECT * FROM EmptyGeography;
+SELECT * FROM h07964e_EmptyGeography;
 GO
 
 -- STIsValid
-SELECT * FROM ValidGeometry;
+SELECT * FROM h07964e_ValidGeometry;
 GO
 
-SELECT * FROM ValidGeography;
+SELECT * FROM h07964e_ValidGeography;
 GO
 
 -- STIsClosed
-SELECT * FROM ClosedGeometry;
+SELECT * FROM h07964e_ClosedGeometry;
 GO
 
-SELECT * FROM ClosedGeography;
+SELECT * FROM h07964e_ClosedGeography;
 GO
 
 -- STDisjoint
-SELECT * FROM DisjointTempGeom;
+SELECT * FROM h07964e_DisjointTempGeom;
 GO
 
-SELECT * FROM DisjointTempGeog;
+SELECT * FROM h07964e_DisjointTempGeog;
 GO
 
-SELECT * FROM DisjointTempGeomsr;
+SELECT * FROM h07964e_DisjointTempGeomsr;
 GO
 
-SELECT * FROM DisjointTempGeogsr;
+SELECT * FROM h07964e_DisjointTempGeogsr;
 GO
 
 -- STDistance
-SELECT * FROM DistanceTempGeom;
+SELECT * FROM h07964e_DistanceTempGeom;
 GO
 
-SELECT * FROM DistanceTempGeog;
+SELECT * FROM h07964e_DistanceTempGeog;
 GO
 
-SELECT * FROM DistanceTempGeomsr;
+SELECT * FROM h07964e_DistanceTempGeomsr;
 GO
 
-SELECT * FROM DistanceTempGeogsr;
+SELECT * FROM h07964e_DistanceTempGeogsr;
 GO
 
 -- STIntersects
-SELECT * FROM IntersectsTempGeom;
+SELECT * FROM h07964e_IntersectsTempGeom;
 GO
 
-SELECT * FROM IntersectsTempGeog;
+SELECT * FROM h07964e_IntersectsTempGeog;
 GO
 
-SELECT * FROM IntersectsTempGeomsr;
+SELECT * FROM h07964e_IntersectsTempGeomsr;
 GO
 
-SELECT * FROM IntersectsTempGeogsr;
+SELECT * FROM h07964e_IntersectsTempGeogsr;
 GO
 
 
 -- STEquals
-SELECT * FROM EqualsTempGeom;
+SELECT * FROM h07964e_EqualsTempGeom;
 GO
 
-SELECT * FROM EqualsTempGeog;
+SELECT * FROM h07964e_EqualsTempGeog;
 GO
 
-SELECT * FROM EqualsTempGeomsr;
+SELECT * FROM h07964e_EqualsTempGeomsr;
 GO
 
-SELECT * FROM EqualsTempGeogsr;
+SELECT * FROM h07964e_EqualsTempGeogsr;
 GO
 
 -- STContains
-SELECT * FROM ContainTempGeom;
+SELECT * FROM h07964e_ContainTempGeom;
 GO
 
-SELECT * FROM ContainsTempGeog;
+SELECT * FROM h07964e_ContainsTempGeog;
 GO
 
-SELECT * FROM ContainTempGeomsr;
+SELECT * FROM h07964e_ContainTempGeomsr;
 GO
 
-SELECT * FROM ContainsTempGeogsr;
+SELECT * FROM h07964e_ContainsTempGeogsr;
 GO
 
 -- Operator = ( Equals)
-SELECT * FROM equals_opgeom;
+SELECT * FROM h07964e_equals_opgeom;
 GO
 
-SELECT * FROM equal_opgeog;
+SELECT * FROM h07964e_equal_opgeog;
 GO
 
-SELECT * FROM equals_opgeomsr;
+SELECT * FROM h07964e_equals_opgeomsr;
 GO
 
-SELECT * FROM equal_opgeogsr;
+SELECT * FROM h07964e_equal_opgeogsr;
 GO
 
 -- Operator <> ( Not Equals )
-SELECT * FROM notequal_opgeom;
+SELECT * FROM h07964e_notequal_opgeom;
 GO
 
-SELECT * FROM notequal_opgeog;
+SELECT * FROM h07964e_notequal_opgeog;
 GO
 
-SELECT * FROM notequal_opgeomsr;
+SELECT * FROM h07964e_notequal_opgeomsr;
 GO
 
-SELECT * FROM notequal_opgeogsr;
+SELECT * FROM h07964e_notequal_opgeogsr;
 GO

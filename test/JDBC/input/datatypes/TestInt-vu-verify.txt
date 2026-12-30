@@ -1,1 +1,1 @@
-SELECT * FROM INT_dt;
+SELECT * FROM hd05670_INT_dt;

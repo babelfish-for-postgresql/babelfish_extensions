@@ -888,7 +888,7 @@ SELECT @md;
 GO
 
 -- 1. Create User-Defined Data Types based on DATE
-CREATE TYPE BusinessDate FROM DATE;
+CREATE TYPE h5fc732_BusinessDate FROM DATE;
 CREATE TYPE HistoricalDate FROM DATE;
 GO
 
@@ -896,7 +896,7 @@ GO
 CREATE TABLE UDDTDateTest (
     ID INT PRIMARY KEY,
     RegularDate DATE,
-    BusinessDateCol BusinessDate,
+    BusinessDateCol h5fc732_BusinessDate,
     HistoricalDateCol HistoricalDate
 );
 GO
@@ -966,7 +966,7 @@ GO
 
 -- 9. Create a stored procedure that uses the UDDTs
 CREATE PROCEDURE TestUDDTDateProc
-    @BusinessDate BusinessDate,
+    @BusinessDate h5fc732_BusinessDate,
     @HistoricalDate HistoricalDate
 AS
 BEGIN
@@ -983,12 +983,12 @@ GO
 
 -- 10. Test implicit conversions
 DECLARE @RegularDate DATE = '2023-06-16';
-DECLARE @BusinessDate BusinessDate = @RegularDate;
+DECLARE @BusinessDate h5fc732_BusinessDate = @RegularDate;
 DECLARE @HistoricalDate HistoricalDate = '1776-07-04';
 
 SELECT 
     @RegularDate AS RegularDate,
-    @BusinessDate AS BusinessDate,
+    @BusinessDate AS h5fc732_BusinessDate,
     @HistoricalDate AS HistoricalDate;
 GO
 
@@ -4158,7 +4158,7 @@ DROP TABLE DateTimeZoneTest;
 DROP PROCEDURE InsertDateTimeZoneTest;
 DROP TABLE UDDTDateTest;
 DROP PROCEDURE TestUDDTDateProc;
-DROP TYPE BusinessDate;
+DROP TYPE h5fc732_BusinessDate;
 DROP TYPE HistoricalDate;
 DROP FUNCTION dbo.TestDateFunction;
 DROP TABLE DateImplicitConversionTest;

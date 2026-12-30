@@ -1,1 +1,1 @@
-DROP TABLE uniqueidentifier_dt;
+DROP TABLE h50a809_uniqueidentifier_dt;

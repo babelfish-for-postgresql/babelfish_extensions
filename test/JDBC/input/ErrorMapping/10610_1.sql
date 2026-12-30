@@ -1,4 +1,4 @@
-# Executing test ErrorHandling1
+# Executing test he7f937_ErrorHandling1
 CREATE TABLE t10610(
   c1 int,
   c2 int
@@ -10,7 +10,7 @@ SELECT c1, c2
 FROM t10610
 GO
 
-create procedure ErrorHandling1 as
+create procedure he7f937_ErrorHandling1 as
 begin
 CREATE INDEX i10610
 ON v10610 (c1) 
@@ -23,7 +23,7 @@ GO
 
 if @@error > 0 select cast('Compile time error' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure ErrorHandling1;
+drop procedure he7f937_ErrorHandling1;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
@@ -47,8 +47,8 @@ FROM t10610
 GO
 begin transaction
 GO
-# Executing test ErrorHandling1
-create procedure ErrorHandling1 as
+# Executing test he7f937_ErrorHandling1
+create procedure he7f937_ErrorHandling1 as
 begin
 CREATE INDEX i10610
 ON v10610 (c1) 
@@ -60,7 +60,7 @@ GO
 
 declare @err int = @@error; if (@err > 0 and @@trancount > 0) select cast('BATCH ONLY TERMINATING' as text) else if @err > 0 select cast('BATCH TERMINATING\ txn rolledback' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure ErrorHandling1;
+drop procedure he7f937_ErrorHandling1;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
@@ -89,8 +89,8 @@ FROM t10610
 GO
 begin transaction
 GO
-# Executing test ErrorHandling1
-create procedure ErrorHandling1 as
+# Executing test he7f937_ErrorHandling1
+create procedure he7f937_ErrorHandling1 as
 begin
 CREATE INDEX i10610
 ON v10610 (c1) 
@@ -102,7 +102,7 @@ GO
 
 declare @err int = @@error; if (@err > 0 and @@trancount > 0) select cast('BATCH ONLY TERMINATING' as text) else if @err > 0 select cast('BATCH TERMINATING\ txn rolledback' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure ErrorHandling1;
+drop procedure he7f937_ErrorHandling1;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
@@ -130,7 +130,7 @@ SELECT c1, c2
 FROM t10610
 GO
 
-create procedure ErrorHandling1 as
+create procedure he7f937_ErrorHandling1 as
 begin
 CREATE INDEX i10610
 ON v10610 (c1) 
@@ -143,9 +143,9 @@ GO
 
 if @@error > 0 select cast('CURRENT BATCH TERMINATING ERROR' as text);
 GO
-create procedure ErrorHandling2 as
+create procedure he7f937_ErrorHandling2 as
 begin
-exec ErrorHandling1;
+exec he7f937_ErrorHandling1;
 if @@error > 0 select cast('CURRENT BATCH TERMINATING ERROR' as text);
 end
 
@@ -153,12 +153,12 @@ GO
 
 begin transaction;
 GO
-exec ErrorHandling2;
+exec he7f937_ErrorHandling2;
 GO
 declare @err int = @@error; if (@err > 0 and @@trancount > 0) select cast('BATCH ONLY TERMINATING' as text) else if @err > 0 select cast('BATCH TERMINATING\ txn rolledback' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure ErrorHandling1;
-drop procedure ErrorHandling2;
+drop procedure he7f937_ErrorHandling1;
+drop procedure he7f937_ErrorHandling2;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
@@ -184,7 +184,7 @@ SELECT c1, c2
 FROM t10610
 GO
 
-create procedure ErrorHandling1 as
+create procedure he7f937_ErrorHandling1 as
 begin
 CREATE INDEX i10610
 ON v10610 (c1) 
@@ -197,9 +197,9 @@ GO
 
 if @@error > 0 select cast('CURRENT BATCH TERMINATING ERROR' as text);
 GO
-create procedure ErrorHandling2 as
+create procedure he7f937_ErrorHandling2 as
 begin
-exec ErrorHandling1;
+exec he7f937_ErrorHandling1;
 if @@error > 0 select cast('CURRENT BATCH TERMINATING ERROR' as text);
 end
 
@@ -207,12 +207,12 @@ GO
 
 begin transaction;
 GO
-exec ErrorHandling2;
+exec he7f937_ErrorHandling2;
 GO
 declare @err int = @@error; if (@err > 0 and @@trancount > 0) select cast('BATCH ONLY TERMINATING' as text) else if @err > 0 select cast('BATCH TERMINATING\ txn rolledback' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure ErrorHandling1;
-drop procedure ErrorHandling2;
+drop procedure he7f937_ErrorHandling1;
+drop procedure he7f937_ErrorHandling2;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
@@ -252,8 +252,8 @@ begin catch
 end catch
 
 if @@trancount > 0 rollback transaction;
-drop procedure ErrorHandling1;
-drop procedure ErrorHandling2;
+drop procedure he7f937_ErrorHandling1;
+drop procedure he7f937_ErrorHandling2;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO

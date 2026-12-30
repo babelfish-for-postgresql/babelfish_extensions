@@ -75,154 +75,154 @@ include#!#input/datatypes/TestUDD-vu-prepare.txt
 include#!#input/datatypes/TestUniqueIdentifier-vu-prepare.txt
 
 -- Run SELECTs but using OPENQUERY now
-SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM testBIGINT_dt');
+SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM h565b77_testBIGINT_dt');
 GO
 
-SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM numeric_table1');
+SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM heedbbb_numeric_table1');
 GO
 
-SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM numeric_table2');
+SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM heedbbb_numeric_table2');
 GO
 
-SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM numeric_table3');
+SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM heedbbb_numeric_table3');
 GO
 
-SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM numeric_table4');
+SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM heedbbb_numeric_table4');
 GO
 
-SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM numeric_table5');
+SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM heedbbb_numeric_table5');
 GO
 
-SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM numeric_table6');
+SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM heedbbb_numeric_table6');
 GO
 
-SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM numeric_table7');
+SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM heedbbb_numeric_table7');
 GO
 
-SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM numeric_table8');
+SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM heedbbb_numeric_table8');
 GO
 
-SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM numeric_table9');
+SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM heedbbb_numeric_table9');
 GO
 
-SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM testBIT_dt');
+SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM h2a4656_testBIT_dt');
 GO
 
-SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM SMALLINT_dt');
+SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM hf78f3d_SMALLINT_dt');
 GO
 
-SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM testdecimal_table1');
+SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM hfbef4b_testdecimal_table1');
 GO
 
-SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM testdecimal_table2');
+SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM hfbef4b_testdecimal_table2');
 GO
 
-SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM testdecimal_table3');
+SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM hfbef4b_testdecimal_table3');
 GO
 
-SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM testdecimal_table4');
+SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM hfbef4b_testdecimal_table4');
 GO
 
-SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM testdecimal_table5');
+SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM hfbef4b_testdecimal_table5');
 GO
 
-SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM testdecimal_table6');
+SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM hfbef4b_testdecimal_table6');
 GO
 
-SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM testdecimal_table7');
+SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM hfbef4b_testdecimal_table7');
 GO
 
-SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM testdecimal_table8');
+SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM hfbef4b_testdecimal_table8');
 GO
 
-SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM testdecimal_table9');
+SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM hfbef4b_testdecimal_table9');
 GO
 
-SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM smallmoney_dt');
+SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM h38d41e_smallmoney_dt');
 GO
 
-SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM INT_dt');
+SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM hd05670_INT_dt');
 GO
 
-SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM TINYINT_dt');
+SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM h7730c7_TINYINT_dt');
 GO
 
-SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM money_dt');
+SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM ha59bb0_money_dt');
 GO
 
-SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM FLOAT_dt');
+SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM h66e035_FLOAT_dt');
 GO
 
-SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM REAL_dt');
+SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM h5388c6_REAL_dt');
 GO
 
-SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM DATE_dt');
+SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM ha135b3_DATE_dt');
 GO
 
-SELECT * FROM OPENQUERY(bbf_server, 'SELECT * from TestDatetimeoffset_vu_prepare_testing');
+SELECT * FROM OPENQUERY(bbf_server, 'SELECT * from h3ab400_TestDatetimeoffset_vu_prepare_testing');
 GO
 
-SELECT * FROM OPENQUERY(bbf_server, 'SELECT * from TestDatetime2_vu_prepare_t');
+SELECT * FROM OPENQUERY(bbf_server, 'SELECT * from h2dda80_TestDatetime2_vu_prepare_t');
 GO
 
-SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM SMALLDATETIME_dt');
+SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM h10f731_SMALLDATETIME_dt');
 GO
 
-SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM TestDatetime_vu_prepare_dt');
+SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM h358e2b_TestDatetime_vu_prepare_dt');
 GO
 
-SELECT * FROM OPENQUERY(bbf_server, 'SELECT * from TestTime1');
+SELECT * FROM OPENQUERY(bbf_server, 'SELECT * from h5c5631_TestTime1');
 GO
-SELECT * FROM OPENQUERY(bbf_server, 'SELECT * from TestTime2');
+SELECT * FROM OPENQUERY(bbf_server, 'SELECT * from h5c5631_TestTime2');
 GO
-SELECT * FROM OPENQUERY(bbf_server, 'SELECT * from TestTime3');
+SELECT * FROM OPENQUERY(bbf_server, 'SELECT * from h5c5631_TestTime3');
 GO
-SELECT * FROM OPENQUERY(bbf_server, 'SELECT * from TestTime4');
+SELECT * FROM OPENQUERY(bbf_server, 'SELECT * from h5c5631_TestTime4');
 GO
-SELECT * FROM OPENQUERY(bbf_server, 'SELECT * from TestTime5');
+SELECT * FROM OPENQUERY(bbf_server, 'SELECT * from h5c5631_TestTime5');
 GO
-SELECT * FROM OPENQUERY(bbf_server, 'SELECT * from TestTime6');
+SELECT * FROM OPENQUERY(bbf_server, 'SELECT * from h5c5631_TestTime6');
 GO
-SELECT * FROM OPENQUERY(bbf_server, 'SELECT * from TestTime7');
-GO
-
-SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM testBINARY_dt1');
-GO
-SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM testBINARY_dt2');
-GO
-SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM testBINARY_dt3');
-GO
-SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM testBINARY_dt4');
+SELECT * FROM OPENQUERY(bbf_server, 'SELECT * from h5c5631_TestTime7');
 GO
 
-SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM IMAGE_dt1');
+SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM h176c74_testBINARY_dt1');
 GO
-SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM IMAGE_dt2');
+SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM h176c74_testBINARY_dt2');
 GO
-SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM IMAGE_dt3');
+SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM h176c74_testBINARY_dt3');
 GO
-
-SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM testCHAR_dt');
-GO
-
-SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM VARCHAR_dt1');
-GO
-SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM VARCHAR_dt2');
-GO
-SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM VARCHAR_dt3');
-GO
-SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM VARCHAR_dt4');
+SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM h176c74_testBINARY_dt4');
 GO
 
-SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM TEXT_dt');
+SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM hf51329_IMAGE_dt1');
+GO
+SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM hf51329_IMAGE_dt2');
+GO
+SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM hf51329_IMAGE_dt3');
 GO
 
-SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM udd_dt1');
-GO
-SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM udd_dt2');
+SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM h7d6b18_testCHAR_dt');
 GO
 
-SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM uniqueidentifier_dt');
+SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM h9a1d28_VARCHAR_dt1');
+GO
+SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM h9a1d28_VARCHAR_dt2');
+GO
+SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM h9a1d28_VARCHAR_dt3');
+GO
+SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM h9a1d28_VARCHAR_dt4');
+GO
+
+SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM h0ea2d9_TEXT_dt');
+GO
+
+SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM h397f9c_udd_dt1');
+GO
+SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM h397f9c_udd_dt2');
+GO
+
+SELECT * FROM OPENQUERY(bbf_server, 'SELECT * FROM h50a809_uniqueidentifier_dt');
 GO
 
 -- Drop all tables

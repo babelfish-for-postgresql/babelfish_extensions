@@ -1,1 +1,1 @@
-DROP TABLE testBIGINT_dt;
+DROP TABLE h565b77_testBIGINT_dt;

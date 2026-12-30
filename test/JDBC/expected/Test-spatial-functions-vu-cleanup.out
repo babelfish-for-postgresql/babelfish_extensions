@@ -30,6 +30,6 @@ DROP TABLE IF EXISTS TestSpatialFunction_SPATIALPOINTGEOM_dttemp
 
 DROP TABLE IF EXISTS TestSpatialFunction_SPATIALPOINTGEOG_dttemp
 
-DROP TABLE IF EXISTS TestSpatialFunction_YourTableTemp
+DROP TABLE IF EXISTS h8f597b_TestSpatialFunction_YourTableTemp
 
 DROP DATABASE TestSpatialFunction_DB

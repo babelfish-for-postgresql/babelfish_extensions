@@ -1,13 +1,13 @@
 -- This file contains test cases to test un-mapped runtime error against Babelfish server.
 GO
 
-CREATE SCHEMA error_mapping;
+CREATE SCHEMA h14df31_error_mapping;
 GO
 
 -- Example 1
 GO
 
-CREATE TABLE t257(c1 binary(10));
+CREATE TABLE h14df31_t257(c1 binary(10));
 GO
 DECLARE @a binary(10); 
 SET @a = CAST('21' AS char(10));
@@ -17,13 +17,13 @@ GO
 
 ~~ERROR (Message: Implicit conversion from data type char to binary is not allowed. Use the CONVERT function to run this query.)~~
 
-DROP TABLE t257;
+DROP TABLE h14df31_t257;
 GO
 
 begin transaction
 GO
 --Pre
-CREATE TABLE t257(c1 binary(10));
+CREATE TABLE h14df31_t257(c1 binary(10));
 GO
 
 DECLARE @a binary(10); 
@@ -46,11 +46,11 @@ txn is rolledback
 if (@@trancount > 0) rollback tran
 GO
 
-DROP TABLE t257;
+DROP TABLE h14df31_t257;
 GO
 ~~ERROR (Code: 3701)~~
 
-~~ERROR (Message: table "t257" does not exist)~~
+~~ERROR (Message: table "h14df31_t257" does not exist)~~
 
 
 SET XACT_ABORT ON;
@@ -59,7 +59,7 @@ GO
 begin transaction
 GO
 --Pre
-CREATE TABLE t257(c1 binary(10));
+CREATE TABLE h14df31_t257(c1 binary(10));
 GO
 
 DECLARE @a binary(10); 
@@ -82,21 +82,21 @@ txn is rolledback
 if (@@trancount > 0) rollback tran
 GO
 
-DROP TABLE t257;
+DROP TABLE h14df31_t257;
 GO
 ~~ERROR (Code: 3701)~~
 
-~~ERROR (Message: table "t257" does not exist)~~
+~~ERROR (Message: table "h14df31_t257" does not exist)~~
 
 
 SET XACT_ABORT OFF;
 GO
 
 
-CREATE TABLE t257(c1 binary(10));
+CREATE TABLE h14df31_t257(c1 binary(10));
 GO
 
-create procedure error_mapping.ErrorHandling1 as
+create procedure h14df31_error_mapping.h14df31_ErrorHandling1 as
 begin
 	begin try
 		select 1
@@ -117,7 +117,7 @@ GO
 begin transaction;
 GO
 
-exec error_mapping.ErrorHandling1;
+exec h14df31_error_mapping.h14df31_ErrorHandling1;
 GO
 ~~START~~
 int
@@ -139,7 +139,7 @@ GO
 set xact_abort ON;
 GO
 
-exec error_mapping.ErrorHandling1;
+exec h14df31_error_mapping.h14df31_ErrorHandling1;
 GO
 ~~START~~
 int
@@ -160,10 +160,10 @@ GO
 set xact_abort OFF;
 GO
 
-drop procedure error_mapping.ErrorHandling1;
+drop procedure h14df31_error_mapping.h14df31_ErrorHandling1;
 GO
 
-DROP TABLE t257;
+DROP TABLE h14df31_t257;
 GO
 
 -- Example 2
@@ -224,7 +224,7 @@ GO
 SET XACT_ABORT OFF;
 GO
 
-create procedure error_mapping.ErrorHandling1 as
+create procedure h14df31_error_mapping.h14df31_ErrorHandling1 as
 begin
 	begin try
 		select 1
@@ -243,7 +243,7 @@ GO
 begin transaction;
 GO
 
-exec error_mapping.ErrorHandling1;
+exec h14df31_error_mapping.h14df31_ErrorHandling1;
 GO
 ~~START~~
 int
@@ -267,7 +267,7 @@ GO
 begin transaction;
 GO
 
-exec error_mapping.ErrorHandling1;
+exec h14df31_error_mapping.h14df31_ErrorHandling1;
 GO
 ~~START~~
 int
@@ -288,8 +288,8 @@ GO
 set xact_abort OFF;
 GO
 
-drop procedure error_mapping.ErrorHandling1;
+drop procedure h14df31_error_mapping.h14df31_ErrorHandling1;
 GO
 
-DROP SCHEMA error_mapping;
+DROP SCHEMA h14df31_error_mapping;
 GO

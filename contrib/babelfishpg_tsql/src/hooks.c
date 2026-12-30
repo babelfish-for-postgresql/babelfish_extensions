@@ -121,6 +121,8 @@
 
 #define TDS_NUMERIC_MAX_PRECISION	38
 #define MAX_BINARY_SIZE 8000
+#define MAX_VARCHAR_SIZE 8000
+#define MAX_NVARCHAR_SIZE 4000
 
 /* Constants for UNPIVOT info list structure */
 #define UNPIVOT_TAG_INDEX           0  /* "UNPIVOT" string tag */
@@ -284,7 +286,7 @@ static Oid default_collation_for_builtin_type(Type typ, bool handle_text);
 static char* pltsql_get_object_identity_event_trigger(ObjectAddress *addr);
 static const char *remove_db_name_in_schema(const char *schema_name, const char *object_type);
 static int32 pltsql_exprTypmod(Plan *plan, Node *expr);
-static Node* pltsql_post_transform_expr_recurse(ParseState *pstate, Node *expr);
+static Node* pltsql_post_transform_expr_recurse(ParseState *pstate, Node *raw, Node *expr);
 static Oid get_domain_typmodin(Type typ);
 static void pre_transform_openxml_columns(ParseState *pstate, RangeTableFunc *rtf);
 #ifdef USE_LIBXML
@@ -320,6 +322,9 @@ static bool bbf_view_set_broken(Oid viewOid, bool mark_broken);
 static void find_all_view_references(Node *node, List **view_oids);
 static Query *create_dummy_view_query_for_broken_view(Oid viewOid);
 static bool repair_broken_view_recursive(Oid viewOid, List *visitedViews);
+
+/* see repair_broken_view_recursive and in_weak_view_definition */
+static bool repair_without_udf_length = false;
 static bool is_dummy_view(Oid viewOid);
 static bool update_bbf_view_flags(Oid viewOid, uint64 flags_to_set, uint64 flags_to_clear, bool update_validity);
 static Oid get_view_oid_from_rule(Oid ruleOid);
@@ -346,10 +351,6 @@ static ExecutorStart_hook_type prev_ExecutorStart = NULL;
 static ExecutorRun_hook_type prev_ExecutorRun = NULL;
 static ExecutorFinish_hook_type prev_ExecutorFinish = NULL;
 static ExecutorEnd_hook_type prev_ExecutorEnd = NULL;
-
-/* True while a foreign key query runs (see ri_PerformCheck) */
-static bool in_fk_query = false;
-
 static GetNewObjectId_hook_type prev_GetNewObjectId_hook = NULL;
 static GetNewTempObjectId_hook_type prev_GetNewTempObjectId_hook = NULL;
 static GetNewTempOidWithIndex_hook_type prev_GetNewTempOidWithIndex_hook = NULL;
@@ -1232,14 +1233,6 @@ pltsql_ExecFuncProc_AclCheck(Oid funcid, Expr *expr)
 			}
 			else
 			{
-				/*
-				 * A foreign key query runs as the table owner (see
-				 * ri_PerformCheck). Check a function it runs against the
-				 * login, like the tables it reads.
-				 */
-				if (in_fk_query)
-					userid = GetSessionUserId();
-
 				/* If user already has the permission then return */
 				if (object_aclcheck(ProcedureRelationId, funcid, userid, ACL_EXECUTE) == ACLCHECK_OK)
 					return ACLCHECK_OK;
@@ -1478,7 +1471,6 @@ static void
 pltsql_ExecutorStart(QueryDesc *queryDesc, int eflags)
 {
 	int			ef = pltsql_explain_only ? EXEC_FLAG_EXPLAIN_ONLY : eflags;
-	bool		save_in_fk_query = in_fk_query;
 
 	if (pltsql_explain_analyze)
 	{
@@ -1508,14 +1500,6 @@ pltsql_ExecutorStart(QueryDesc *queryDesc, int eflags)
 	if (IS_TDS_CLIENT() && queryDesc->plannedstmt != NULL && !InSecurityRestrictedOperation())
 	{
 		ListCell	*lc;
-
-		/*
-		 * A foreign key check that starts inside a foreign key query is
-		 * checked against the login, like any query there. Change a copy, so
-		 * that the login does not stay in the cached plan of that check.
-		 */
-		if (in_fk_query)
-			queryDesc->plannedstmt = copyObject(queryDesc->plannedstmt);
 
 		foreach(lc, queryDesc->plannedstmt->permInfos)
 		{
@@ -1547,31 +1531,19 @@ pltsql_ExecutorStart(QueryDesc *queryDesc, int eflags)
 					{
 						Oid relOwner = get_rel_owner(relOid);
 
-						/*
-						 * A foreign key check runs as the owner of the table
-						 * it queries (see ri_PerformCheck); checkAsUser stays
-						 * unset for that table. A query that runs inside the
-						 * foreign key query is checked as usual.
-						 */
-						bool is_fk_check = InNoForceRLSOperation() && !in_fk_query &&
-							relOwner == GetUserId();
-
 						if (OidIsValid(perminfo->checkAsUser) && !isTempNamespace(schema_id))
 						{
 							Oid loginId = get_login_for_user(perminfo->checkAsUser, nspname);
 							if (OidIsValid(loginId))
 								perminfo->checkAsUser = loginId;
 						}
-						else if (!is_fk_check)
+						else
 							perminfo->checkAsUser = GetSessionUserId();
 						if (pltsql_enable_ownership_chaining && is_valid_func_ownership_chain(perminfo, relOwner))
 						{
 							perminfo->checkAsUser = relOwner;
 						}
 					}
-					/* Inside a foreign key query, a shared schema is checked against the login too */
-					else if (nspname != NULL && in_fk_query && !OidIsValid(perminfo->checkAsUser))
-						perminfo->checkAsUser = GetSessionUserId();
 					if (nspname)
 						pfree(nspname);
 				}
@@ -1595,21 +1567,10 @@ pltsql_ExecutorStart(QueryDesc *queryDesc, int eflags)
 		replace_params_in_plan_tree(queryDesc->plannedstmt->planTree, &context);
 	}
 
-	/* Starting a query can run user code too, such as a reloaded domain CHECK */
-	if (InNoForceRLSOperation())
-		in_fk_query = true;
-	PG_TRY();
-	{
-		if (prev_ExecutorStart)
-			prev_ExecutorStart(queryDesc, ef);
-		else
-			standard_ExecutorStart(queryDesc, ef);
-	}
-	PG_FINALLY();
-	{
-		in_fk_query = save_in_fk_query;
-	}
-	PG_END_TRY();
+	if (prev_ExecutorStart)
+		prev_ExecutorStart(queryDesc, ef);
+	else
+		standard_ExecutorStart(queryDesc, ef);
 
 	if (is_explain_analyze_mode() && !queryDesc->totaltime)
 	{
@@ -1629,8 +1590,6 @@ pltsql_ExecutorStart(QueryDesc *queryDesc, int eflags)
 static void
 pltsql_ExecutorRun(QueryDesc *queryDesc, ScanDirection direction, uint64 count)
 {
-	bool		save_in_fk_query = in_fk_query;
-
 	if (pltsql_explain_only)
 	{
 		EState	   *estate;
@@ -1665,44 +1624,22 @@ pltsql_ExecutorRun(QueryDesc *queryDesc, ScanDirection direction, uint64 count)
 		 && sql_dialect == SQL_DIALECT_TSQL)
 		count = pltsql_rowcount;
 
-	if (InNoForceRLSOperation())
-		in_fk_query = true;
-	PG_TRY();
-	{
-		if (prev_ExecutorRun)
-			prev_ExecutorRun(queryDesc, direction, count);
-		else
-			standard_ExecutorRun(queryDesc, direction, count);
-	}
-	PG_FINALLY();
-	{
-		in_fk_query = save_in_fk_query;
-	}
-	PG_END_TRY();
+	if (prev_ExecutorRun)
+		prev_ExecutorRun(queryDesc, direction, count);
+	else
+		standard_ExecutorRun(queryDesc, direction, count);
 }
 
 static void
 pltsql_ExecutorFinish(QueryDesc *queryDesc)
 {
-	bool		save_in_fk_query = in_fk_query;
-
 	if (pltsql_explain_only)
 		return;
 
-	if (InNoForceRLSOperation())
-		in_fk_query = true;
-	PG_TRY();
-	{
-		if (prev_ExecutorFinish)
-			prev_ExecutorFinish(queryDesc);
-		else
-			standard_ExecutorFinish(queryDesc);
-	}
-	PG_FINALLY();
-	{
-		in_fk_query = save_in_fk_query;
-	}
-	PG_END_TRY();
+	if (prev_ExecutorFinish)
+		prev_ExecutorFinish(queryDesc);
+	else
+		standard_ExecutorFinish(queryDesc);
 }
 
 static void
@@ -5675,7 +5612,6 @@ pltsql_planner_hook(Query *parse, const char *query_string, int cursorOptions, P
 {
 	PlannedStmt *plan;
 	PLtsql_execstate *estate = NULL;
-	bool		save_in_fk_query = in_fk_query;
 
 	if (IS_TDS_CLIENT() && !InSecurityRestrictedOperation())
 		update_rte_perms_info_walker((Node *) parse, NULL);
@@ -5693,21 +5629,10 @@ pltsql_planner_hook(Query *parse, const char *query_string, int cursorOptions, P
 		Assert(estate != NULL);
 		INSTR_TIME_SET_CURRENT(estate->planning_start);
 	}
-	/* Functions the planner evaluates are not part of the foreign key query */
-	if (InNoForceRLSOperation())
-		in_fk_query = true;
-	PG_TRY();
-	{
-		if (prev_planner_hook)
-			plan = prev_planner_hook(parse, query_string, cursorOptions, boundParams);
-		else
-			plan = standard_planner(parse, query_string, cursorOptions, boundParams);
-	}
-	PG_FINALLY();
-	{
-		in_fk_query = save_in_fk_query;
-	}
-	PG_END_TRY();
+	if (prev_planner_hook)
+		plan = prev_planner_hook(parse, query_string, cursorOptions, boundParams);
+	else
+		plan = standard_planner(parse, query_string, cursorOptions, boundParams);
 	if (pltsql_explain_analyze)
 	{
 		INSTR_TIME_SET_CURRENT(estate->planning_end);
@@ -8406,6 +8331,36 @@ is_dummy_view(Oid viewOid)
 }
 
 /*
+ * Whether the columns of the view have the typmods of the target list
+ */
+static bool
+view_typmods_match(Oid viewOid, List *targetList)
+{
+	Relation	rel = relation_open(viewOid, AccessShareLock);
+	TupleDesc	desc = RelationGetDescr(rel);
+	bool		match = true;
+	int			i = 0;
+	ListCell   *lc;
+
+	foreach(lc, targetList)
+	{
+		TargetEntry *te = (TargetEntry *) lfirst(lc);
+
+		if (te->resjunk)
+			continue;
+		if (i >= desc->natts ||
+			TupleDescAttr(desc, i)->atttypmod != exprTypmod((Node *) te->expr))
+		{
+			match = false;
+			break;
+		}
+		i++;
+	}
+	relation_close(rel, AccessShareLock);
+	return match;
+}
+
+/*
  * Repair a broken view and all views it depend on
  *
  * This function repairs a view that has become broken due to underlying objects
@@ -8529,10 +8484,22 @@ repair_broken_view_recursive(Oid viewOid, List *visitedViews)
 			rawstmt->stmt_location = -1;
 			rawstmt->stmt_len = 0;
 			
-			query = parse_analyze_fixedparams(rawstmt, stmt_sql->sqlstmt->query, NULL, 0, NULL);
+			/*
+			 * A weak view has no UDF lengths (see in_weak_view_definition),
+			 * but a view created with strong binding and converted to weak
+			 * later does. The repair cannot change the typmod of a view
+			 * column, so analyze it again with the lengths in that case.
+			 */
+			repair_without_udf_length = true;
+			query = parse_analyze_fixedparams(copyObject(rawstmt), stmt_sql->sqlstmt->query, NULL, 0, NULL);
+			repair_without_udf_length = false;
+			if (query->commandType == CMD_SELECT &&
+				!view_typmods_match(viewOid, query->targetList))
+				query = parse_analyze_fixedparams(rawstmt, stmt_sql->sqlstmt->query, NULL, 0, NULL);
 		}
 		PG_FINALLY();
 		{
+			repair_without_udf_length = false;
 			set_cur_user_db_and_path(orig_db_name, true, false);
 			pfree(orig_db_name);
 		}
@@ -9157,6 +9124,114 @@ is_enr_to_sys_object_dependency(const ObjectAddress *depender, const ObjectAddre
 			is_sys_object(referenced->classId, referenced->objectId);
 }
 
+/*
+ * in_recursive_cte - whether the query being analyzed is inside a recursive
+ * CTE, at any depth
+ */
+static bool
+in_recursive_cte(ParseState *pstate)
+{
+	for (; pstate != NULL; pstate = pstate->parentParseState)
+	{
+		if (pstate->p_parent_cte && pstate->p_parent_cte->cterecursive)
+			return true;
+	}
+	return false;
+}
+
+/*
+ * in_weak_view_definition - whether the query being analyzed is the
+ * definition of a view with weak binding, on creation or repair
+ */
+static bool
+in_weak_view_definition(void)
+{
+	return repair_without_udf_length ||
+		(pltsql_current_query_is_view_definition &&
+		 pltsql_weak_view_binding && !get_is_schemabinding_view());
+}
+
+/*
+ * tsql_set_typmod_udf_string
+ *
+ * A call of a T-SQL scalar function declared RETURNS varchar(n) /
+ * nvarchar(n) has typmod -1, because PostgreSQL does not keep the typmod of
+ * a function result: clients then see varchar(max) / nvarchar(max). The
+ * declared length is stored in pg_proc.probin, so add a length coercion to
+ * it.
+ *
+ * The PL/tsql executor already casts the returned value to that length, so
+ * the coercion normally changes nothing. It is not a plain RelabelType
+ * because a view keeps the length it was created with, while CREATE OR
+ * REPLACE FUNCTION from the PostgreSQL endpoint can give the function a
+ * longer result: a value longer than the length in the TDS metadata ends the
+ * session. The coercion is an explicit cast, which truncates silently, and
+ * which lets ORDER BY and GROUP BY items match the same call in the select
+ * list.
+ */
+static Node *
+tsql_set_typmod_udf_string(ParseState *pstate, Node *expr)
+{
+	FuncExpr   *func = (FuncExpr *) expr;
+	Oid			rettype = func->funcresulttype;
+	int32		typmod;
+	int32		max_len;
+
+	if (func->funcretset || func->funcformat != COERCE_EXPLICIT_CALL)
+		return expr;
+	if (!(*common_utility_plugin_ptr->is_tsql_varchar_datatype) (rettype) &&
+		!(*common_utility_plugin_ptr->is_tsql_nvarchar_datatype) (rettype))
+		return expr;
+
+	/*
+	 * A recursive CTE needs the same typmod in its non-recursive and
+	 * recursive terms, and string built-ins such as UPPER, LEFT or SUBSTRING
+	 * return no length: a length on a call in the non-recursive term would
+	 * make such a query fail. Leave calls inside a recursive CTE as before.
+	 */
+	if (in_recursive_cte(pstate))
+		return expr;
+
+	/*
+	 * ALTER FUNCTION is allowed when a weak view uses the function, and the
+	 * view is then repaired in place, which cannot change the typmod of its
+	 * columns. A length here would break the view when the declared length
+	 * changes, or on any ALTER FUNCTION if the view was created by a version
+	 * that did not set it. Leave weak views as before.
+	 */
+	if (in_weak_view_definition())
+		return expr;
+
+	/*
+	 * Only PL/tsql functions store their result typmod in probin (as JSON);
+	 * for any other function this returns -1. varchar(max) / nvarchar(max)
+	 * give no positive length either. The typmod array holds the parameters
+	 * and then the result, so pass the number of declared parameters: a call
+	 * that omits defaulted arguments has fewer arguments here, as defaults
+	 * are only added by the planner.
+	 */
+	typmod = probin_read_ret_typmod(func->funcid, get_func_nargs(func->funcid),
+									rettype);
+	if (typmod <= VARHDRSZ)
+		return expr;
+
+	/*
+	 * A length above the T-SQL limit (8000 for varchar, 4000 for nvarchar)
+	 * cannot be sent as a fixed-length type in TDS, and the client rejects
+	 * the stream. Such a function can exist if it was created by a version
+	 * that did not check the limit, or as RETURNS nvarchar(4001), which is
+	 * still accepted. Leave it reported as varchar(max) / nvarchar(max), as
+	 * before.
+	 */
+	max_len = (*common_utility_plugin_ptr->is_tsql_nvarchar_datatype) (rettype) ?
+		MAX_NVARCHAR_SIZE : MAX_VARCHAR_SIZE;
+	if (typmod - VARHDRSZ > max_len)
+		return expr;
+
+	return coerce_to_target_type(pstate, expr, rettype, rettype, typmod,
+								 COERCION_EXPLICIT, COERCE_EXPLICIT_CAST, -1);
+}
+
 static Node*
 tsql_set_typmod_aggref(ParseState *pstate, Node *AggExp)
 {
@@ -9244,7 +9319,7 @@ tsql_set_typmod_op_expr(ParseState *pstate, Node *OpExp, Node *lexpr, Node* rexp
 }
 
 static Node*
-pltsql_post_transform_expr_recurse(ParseState *pstate, Node *expr)
+pltsql_post_transform_expr_recurse(ParseState *pstate, Node *raw, Node *expr)
 {
 
 	if (sql_dialect != SQL_DIALECT_TSQL)
@@ -9283,6 +9358,17 @@ pltsql_post_transform_expr_recurse(ParseState *pstate, Node *expr)
 		case T_Aggref:
 			{
 				expr = tsql_set_typmod_aggref(pstate, expr);
+				break;
+			}
+		case T_FuncExpr:
+			{
+				/*
+				 * Only for the call itself: a cast of the call, such as
+				 * CAST(dbo.f(x) AS varchar(max)), can also give back the
+				 * bare call, and must keep the length of the cast.
+				 */
+				if (IsA(raw, FuncCall))
+					expr = tsql_set_typmod_udf_string(pstate, expr);
 				break;
 			}
 

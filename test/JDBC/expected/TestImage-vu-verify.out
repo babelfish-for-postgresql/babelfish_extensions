@@ -1,4 +1,4 @@
-SELECT * FROM IMAGE_dt1
+SELECT * FROM hf51329_IMAGE_dt1
 ~~START~~
 image
 000004D2
@@ -10,13 +10,13 @@ FFFFFFFF
 0000000FFFFFFFFF
 ~~END~~
 
-SELECT * FROM IMAGE_dt2
+SELECT * FROM hf51329_IMAGE_dt2
 ~~START~~
 image#!#int#!#int#!#int#!#int#!#int#!#int#!#int#!#int
 <NULL>#!#1#!#2#!#3#!#4#!#5#!#6#!#7#!#8
 ~~END~~
 
-SELECT * FROM IMAGE_dt3
+SELECT * FROM hf51329_IMAGE_dt3
 ~~START~~
 image
 00003039

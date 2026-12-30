@@ -1,4 +1,4 @@
-SELECT * FROM FLOAT_dt;
+SELECT * FROM h66e035_FLOAT_dt;
 ~~START~~
 float
 0.0

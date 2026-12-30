@@ -1,1 +1,1 @@
-SELECT * FROM smallmoney_dt;
+SELECT * FROM h38d41e_smallmoney_dt;

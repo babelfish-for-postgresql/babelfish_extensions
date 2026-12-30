@@ -2,7 +2,7 @@
 CREATE TABLE t1770_1750_1(c1 int);
 GO
 
-create procedure ErrorHandling1 as
+create procedure hf72434_ErrorHandling1 as
 begin
 CREATE TABLE t1770_1750_2(
  c1 int PRIMARY KEY
@@ -15,7 +15,7 @@ GO
 
 if @@error > 0 select cast('Compile time error' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure ErrorHandling1;
+drop procedure hf72434_ErrorHandling1;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
@@ -29,7 +29,7 @@ GO
 begin transaction
 GO
 # Executing test ErrorHandling1
-create procedure ErrorHandling1 as
+create procedure hf72434_ErrorHandling1 as
 begin
 CREATE TABLE t1770_1750_2(
  c1 int PRIMARY KEY
@@ -41,7 +41,7 @@ GO
 
 declare @err int = @@error; if (@err > 0 and @@trancount > 0) select cast('BATCH ONLY TERMINATING' as text) else if @err > 0 select cast('BATCH TERMINATING\ txn rolledback' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure ErrorHandling1;
+drop procedure hf72434_ErrorHandling1;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
@@ -60,7 +60,7 @@ GO
 begin transaction
 GO
 # Executing test ErrorHandling1
-create procedure ErrorHandling1 as
+create procedure hf72434_ErrorHandling1 as
 begin
 CREATE TABLE t1770_1750_2(
  c1 int PRIMARY KEY
@@ -72,7 +72,7 @@ GO
 
 declare @err int = @@error; if (@err > 0 and @@trancount > 0) select cast('BATCH ONLY TERMINATING' as text) else if @err > 0 select cast('BATCH TERMINATING\ txn rolledback' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure ErrorHandling1;
+drop procedure hf72434_ErrorHandling1;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
@@ -89,7 +89,7 @@ GO
 CREATE TABLE t1770_1750_1(c1 int);
 GO
 
-create procedure ErrorHandling1 as
+create procedure hf72434_ErrorHandling1 as
 begin
 CREATE TABLE t1770_1750_2(
  c1 int PRIMARY KEY
@@ -102,9 +102,9 @@ GO
 
 if @@error > 0 select cast('CURRENT BATCH TERMINATING ERROR' as text);
 GO
-create procedure ErrorHandling2 as
+create procedure hf72434_ErrorHandling2 as
 begin
-exec ErrorHandling1;
+exec hf72434_ErrorHandling1;
 if @@error > 0 select cast('CURRENT BATCH TERMINATING ERROR' as text);
 end
 
@@ -112,12 +112,12 @@ GO
 
 begin transaction;
 GO
-exec ErrorHandling2;
+exec hf72434_ErrorHandling2;
 GO
 declare @err int = @@error; if (@err > 0 and @@trancount > 0) select cast('BATCH ONLY TERMINATING' as text) else if @err > 0 select cast('BATCH TERMINATING\ txn rolledback' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure ErrorHandling1;
-drop procedure ErrorHandling2;
+drop procedure hf72434_ErrorHandling1;
+drop procedure hf72434_ErrorHandling2;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
@@ -132,7 +132,7 @@ GO
 CREATE TABLE t1770_1750_1(c1 int);
 GO
 
-create procedure ErrorHandling1 as
+create procedure hf72434_ErrorHandling1 as
 begin
 CREATE TABLE t1770_1750_2(
  c1 int PRIMARY KEY
@@ -145,9 +145,9 @@ GO
 
 if @@error > 0 select cast('CURRENT BATCH TERMINATING ERROR' as text);
 GO
-create procedure ErrorHandling2 as
+create procedure hf72434_ErrorHandling2 as
 begin
-exec ErrorHandling1;
+exec hf72434_ErrorHandling1;
 if @@error > 0 select cast('CURRENT BATCH TERMINATING ERROR' as text);
 end
 
@@ -155,12 +155,12 @@ GO
 
 begin transaction;
 GO
-exec ErrorHandling2;
+exec hf72434_ErrorHandling2;
 GO
 declare @err int = @@error; if (@err > 0 and @@trancount > 0) select cast('BATCH ONLY TERMINATING' as text) else if @err > 0 select cast('BATCH TERMINATING\ txn rolledback' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure ErrorHandling1;
-drop procedure ErrorHandling2;
+drop procedure hf72434_ErrorHandling1;
+drop procedure hf72434_ErrorHandling2;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
@@ -189,8 +189,8 @@ begin catch
 end catch
 
 if @@trancount > 0 rollback transaction;
-drop procedure ErrorHandling1;
-drop procedure ErrorHandling2;
+drop procedure hf72434_ErrorHandling1;
+drop procedure hf72434_ErrorHandling2;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO

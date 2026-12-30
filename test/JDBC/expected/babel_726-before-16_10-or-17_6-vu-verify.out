@@ -71,14 +71,14 @@ EXEC sp_babelfish_configure 'babelfishpg_tsql.escape_hatch_rowversion', 'ignore'
 go
 
 -- sql_variant and datetimeoffset
-select coalesce(a1, a2) from babel_726_t1
+select coalesce(a1, a2) from hf61399_babel_726_t1
 GO
 ~~START~~
 sql_variant
 true
 ~~END~~
 
-select coalesce(a2, a1) from babel_726_t1
+select coalesce(a2, a1) from hf61399_babel_726_t1
 GO
 ~~START~~
 sql_variant
@@ -88,14 +88,14 @@ sql_variant
 
 
 -- datetimeoffset and datetime2
-select coalesce(a2, a3) from babel_726_t1
+select coalesce(a2, a3) from hf61399_babel_726_t1
 GO
 ~~START~~
 datetimeoffset
 1900-01-01 00:00:00.0000000 +00:00
 ~~END~~
 
-select coalesce(a3, a2) from babel_726_t1
+select coalesce(a3, a2) from hf61399_babel_726_t1
 GO
 ~~START~~
 datetimeoffset
@@ -104,14 +104,14 @@ datetimeoffset
 
 
 -- datetime2 and datetime
-select coalesce(a3, a4) from babel_726_t1
+select coalesce(a3, a4) from hf61399_babel_726_t1
 GO
 ~~START~~
 datetime2
 2016-10-23 12:45:37.1230000
 ~~END~~
 
-select coalesce(a4, a3) from babel_726_t1
+select coalesce(a4, a3) from hf61399_babel_726_t1
 GO
 ~~START~~
 datetime2
@@ -120,14 +120,14 @@ datetime2
 
 
 -- datetime and smalldatetime
-select coalesce(a4, a5) from babel_726_t1
+select coalesce(a4, a5) from hf61399_babel_726_t1
 GO
 ~~START~~
 datetime
 2000-02-28 23:59:59.99
 ~~END~~
 
-select coalesce(a5, a4) from babel_726_t1
+select coalesce(a5, a4) from hf61399_babel_726_t1
 GO
 ~~START~~
 datetime
@@ -136,14 +136,14 @@ datetime
 
 
 -- smalldatetime and date
-select coalesce(a5, a6) from babel_726_t1
+select coalesce(a5, a6) from hf61399_babel_726_t1
 GO
 ~~START~~
 smalldatetime
 2007-05-08 12:35:00.0
 ~~END~~
 
-select coalesce(a6, a5) from babel_726_t1
+select coalesce(a6, a5) from hf61399_babel_726_t1
 GO
 ~~START~~
 smalldatetime
@@ -152,13 +152,13 @@ smalldatetime
 
 
 -- date and time. Throws error as CASTing from time to DATE is not supported
-select coalesce(a6, a7) from babel_726_t1
+select coalesce(a6, a7) from hf61399_babel_726_t1
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: COALESCE could not convert type time without time zone to date)~~
 
-select coalesce(a7, a6) from babel_726_t1
+select coalesce(a7, a6) from hf61399_babel_726_t1
 GO
 ~~ERROR (Code: 33557097)~~
 
@@ -166,13 +166,13 @@ GO
 
 
 -- time and float. Throws error as CASTing from float to time is not supported
-select coalesce(a7, a8) from babel_726_t1
+select coalesce(a7, a8) from hf61399_babel_726_t1
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: COALESCE could not convert type double precision to time without time zone)~~
 
-select coalesce(a8, a7) from babel_726_t1
+select coalesce(a8, a7) from hf61399_babel_726_t1
 GO
 ~~ERROR (Code: 33557097)~~
 
@@ -180,14 +180,14 @@ GO
 
 
 -- float and real
-select coalesce(a8, a9) from babel_726_t1
+select coalesce(a8, a9) from hf61399_babel_726_t1
 GO
 ~~START~~
 float
 1.05
 ~~END~~
 
-select coalesce(a9, a8) from babel_726_t1
+select coalesce(a9, a8) from hf61399_babel_726_t1
 GO
 ~~START~~
 float
@@ -196,14 +196,14 @@ float
 
 
 -- real and decimal
-select coalesce(a9, a10) from babel_726_t1
+select coalesce(a9, a10) from hf61399_babel_726_t1
 GO
 ~~START~~
 numeric
 1.04999995
 ~~END~~
 
-select coalesce(a10, a9) from babel_726_t1
+select coalesce(a10, a9) from hf61399_babel_726_t1
 GO
 ~~START~~
 numeric
@@ -212,14 +212,14 @@ numeric
 
 
 -- decimal and money
-select coalesce(a10, a11) from babel_726_t1
+select coalesce(a10, a11) from hf61399_babel_726_t1
 GO
 ~~START~~
 numeric
 123.0000
 ~~END~~
 
-select coalesce(a11, a10) from babel_726_t1
+select coalesce(a11, a10) from hf61399_babel_726_t1
 GO
 ~~START~~
 numeric
@@ -228,14 +228,14 @@ numeric
 
 
 -- money and smallmoney
-select coalesce(a11, a12) from babel_726_t1
+select coalesce(a11, a12) from hf61399_babel_726_t1
 GO
 ~~START~~
 money
 10.0000
 ~~END~~
 
-select coalesce(a12, a11) from babel_726_t1
+select coalesce(a12, a11) from hf61399_babel_726_t1
 GO
 ~~START~~
 money
@@ -244,14 +244,14 @@ money
 
 
 -- smallmoney and bigint
-select coalesce(a12, a13) from babel_726_t1
+select coalesce(a12, a13) from hf61399_babel_726_t1
 GO
 ~~START~~
 smallmoney
 -10.0500
 ~~END~~
 
-select coalesce(a13, a12) from babel_726_t1
+select coalesce(a13, a12) from hf61399_babel_726_t1
 GO
 ~~START~~
 smallmoney
@@ -260,14 +260,14 @@ smallmoney
 
 
 -- bigint and int
-select coalesce(a13, a14) from babel_726_t1
+select coalesce(a13, a14) from hf61399_babel_726_t1
 GO
 ~~START~~
 bigint
 122100
 ~~END~~
 
-select coalesce(a14, a13) from babel_726_t1
+select coalesce(a14, a13) from hf61399_babel_726_t1
 GO
 ~~START~~
 bigint
@@ -276,14 +276,14 @@ bigint
 
 
 -- int and smallint
-select coalesce(a14, a15) from babel_726_t1
+select coalesce(a14, a15) from hf61399_babel_726_t1
 GO
 ~~START~~
 int
 12
 ~~END~~
 
-select coalesce(a15, a14) from babel_726_t1
+select coalesce(a15, a14) from hf61399_babel_726_t1
 GO
 ~~START~~
 int
@@ -292,14 +292,14 @@ int
 
 
 -- smallint and tinyint
-select coalesce(a15, a16) from babel_726_t1
+select coalesce(a15, a16) from hf61399_babel_726_t1
 GO
 ~~START~~
 smallint
 10
 ~~END~~
 
-select coalesce(a16, a15) from babel_726_t1
+select coalesce(a16, a15) from hf61399_babel_726_t1
 GO
 ~~START~~
 smallint
@@ -308,14 +308,14 @@ smallint
 
 
 -- tinyint and bit
-select coalesce(a16, a17) from babel_726_t1
+select coalesce(a16, a17) from hf61399_babel_726_t1
 GO
 ~~START~~
 tinyint
 8
 ~~END~~
 
-select coalesce(a17, a16) from babel_726_t1
+select coalesce(a17, a16) from hf61399_babel_726_t1
 GO
 ~~START~~
 tinyint
@@ -324,13 +324,13 @@ tinyint
 
 
 -- bit and ntext. Throws error as CASTing from ntext to bit is not supported
-select coalesce(a17, a18) from babel_726_t1
+select coalesce(a17, a18) from hf61399_babel_726_t1
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: COALESCE could not convert type ntext to "bit")~~
 
-select coalesce(a18, a17) from babel_726_t1
+select coalesce(a18, a17) from hf61399_babel_726_t1
 GO
 ~~ERROR (Code: 33557097)~~
 
@@ -338,14 +338,14 @@ GO
 
 
 -- ntext and text
-select coalesce(a18, a19) from babel_726_t1
+select coalesce(a18, a19) from hf61399_babel_726_t1
 GO
 ~~START~~
 ntext
 asdf
 ~~END~~
 
-select coalesce(a19, a18) from babel_726_t1
+select coalesce(a19, a18) from hf61399_babel_726_t1
 GO
 ~~START~~
 ntext
@@ -354,14 +354,14 @@ asdfghjk
 
 
 -- text and image.
-select coalesce(a19, a20) from babel_726_t1
+select coalesce(a19, a20) from hf61399_babel_726_t1
 GO
 ~~START~~
 text
 asdfghjk
 ~~END~~
 
-select coalesce(a20, a19) from babel_726_t1
+select coalesce(a20, a19) from hf61399_babel_726_t1
 GO
 ~~START~~
 text
@@ -370,14 +370,14 @@ text
 
 
 -- image and uniqueidentifier. 
-select coalesce(a20, a21) from babel_726_t1
+select coalesce(a20, a21) from hf61399_babel_726_t1
 GO
 ~~START~~
 image
 31323334
 ~~END~~
 
-select coalesce(a21, a20) from babel_726_t1
+select coalesce(a21, a20) from hf61399_babel_726_t1
 GO
 ~~START~~
 image
@@ -386,14 +386,14 @@ A678F151C7532C479BE11C08942342D7
 
 
 -- uniqueidentifier and nvarchar
-select coalesce(a21, a22) from babel_726_t1
+select coalesce(a21, a22) from hf61399_babel_726_t1
 GO
 ~~START~~
 uniqueidentifier
 51F178A6-53C7-472C-9BE1-1C08942342D7
 ~~END~~
 
-select coalesce(a22, a21) from babel_726_t1
+select coalesce(a22, a21) from hf61399_babel_726_t1
 GO
 ~~START~~
 uniqueidentifier
@@ -403,14 +403,14 @@ uniqueidentifier
 
 
 -- nvarchar and nchar
-select coalesce(a22, a23) from babel_726_t1
+select coalesce(a22, a23) from hf61399_babel_726_t1
 GO
 ~~START~~
 nvarchar
 asdfgh
 ~~END~~
 
-select coalesce(a23, a22) from babel_726_t1
+select coalesce(a23, a22) from hf61399_babel_726_t1
 GO
 ~~START~~
 nvarchar
@@ -419,13 +419,13 @@ a
 
 
 -- nchar and varchar
-select coalesce(a23, a24) from babel_726_t1
+select coalesce(a23, a24) from hf61399_babel_726_t1
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: The string size for the given CHAR/NCHAR data is not defined. Please use an explicit CAST or CONVERT to CHAR(n)/NCHAR(n))~~
 
-select coalesce(a24, a23) from babel_726_t1
+select coalesce(a24, a23) from hf61399_babel_726_t1
 GO
 ~~ERROR (Code: 33557097)~~
 
@@ -433,14 +433,14 @@ GO
 
 
 -- varchar and char
-select coalesce(a24, a25) from babel_726_t1
+select coalesce(a24, a25) from hf61399_babel_726_t1
 GO
 ~~START~~
 varchar
 asdfg
 ~~END~~
 
-select coalesce(a25, a24) from babel_726_t1
+select coalesce(a25, a24) from hf61399_babel_726_t1
 GO
 ~~START~~
 varchar
@@ -449,13 +449,13 @@ b
 
 
 -- char and varbinary
-select coalesce(a25, a26) from babel_726_t1
+select coalesce(a25, a26) from hf61399_babel_726_t1
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: The string size for the given CHAR/NCHAR data is not defined. Please use an explicit CAST or CONVERT to CHAR(n)/NCHAR(n))~~
 
-select coalesce(a26, a25) from babel_726_t1
+select coalesce(a26, a25) from hf61399_babel_726_t1
 GO
 ~~ERROR (Code: 33557097)~~
 
@@ -463,14 +463,14 @@ GO
 
 
 -- varbinary and binary
-select coalesce(a26, a27) from babel_726_t1
+select coalesce(a26, a27) from hf61399_babel_726_t1
 GO
 ~~START~~
 varbinary
 000004D2
 ~~END~~
 
-select coalesce(a27, a26) from babel_726_t1
+select coalesce(a27, a26) from hf61399_babel_726_t1
 GO
 ~~START~~
 varbinary
@@ -479,14 +479,14 @@ varbinary
 
 
 -- numeric and varchar
-select coalesce(a28, a24) from babel_726_t1
+select coalesce(a28, a24) from hf61399_babel_726_t1
 GO
 ~~START~~
 numeric
 235.00000000
 ~~END~~
 
-select coalesce(a24, a28) from babel_726_t1
+select coalesce(a24, a28) from hf61399_babel_726_t1
 GO
 ~~START~~
 numeric
@@ -496,14 +496,14 @@ numeric
 
 
 -- numeric and float
-select coalesce(a28, a8) from babel_726_t1
+select coalesce(a28, a8) from hf61399_babel_726_t1
 GO
 ~~START~~
 float
 235.0
 ~~END~~
 
-select coalesce(a8, a28) from babel_726_t1
+select coalesce(a8, a28) from hf61399_babel_726_t1
 GO
 ~~START~~
 float
@@ -514,7 +514,7 @@ float
 EXEC sp_babelfish_configure 'babelfishpg_tsql.escape_hatch_rowversion', 'strict';
 go
 
-select coalesce(a,b,c) from babel_726_t2
+select coalesce(a,b,c) from hf61399_babel_726_t2
 go
 ~~START~~
 float
@@ -524,12 +524,12 @@ float
 ~~END~~
 
 
-insert into babel_726_t2 values (NULL, 'abcde', 1.02)
+insert into hf61399_babel_726_t2 values (NULL, 'abcde', 1.02)
 go
 ~~ROW COUNT: 1~~
 
 
-select coalesce(a,b,c) from babel_726_t2
+select coalesce(a,b,c) from hf61399_babel_726_t2
 go
 ~~START~~
 float
@@ -550,7 +550,7 @@ int
 ~~END~~
 
 
-exec babel_726_vu_prepare_p1
+exec hf61399_babel_726_vu_prepare_p1
 go
 ~~START~~
 nvarchar
@@ -558,7 +558,7 @@ x
 ~~END~~
 
 
-select babel_726_vu_prepare_f1()
+select hf61399_babel_726_vu_prepare_f1()
 go
 ~~START~~
 nvarchar
@@ -574,7 +574,7 @@ x
 ~~END~~
 
 
-select * from babel_726_vu_prepare_v1
+select * from hf61399_babel_726_vu_prepare_v1
 go
 ~~START~~
 nvarchar
@@ -582,14 +582,14 @@ x
 ~~END~~
 
 
-select * from babel_726_vu_prepare_v2
+select * from hf61399_babel_726_vu_prepare_v2
 go
 ~~START~~
 numeric
 1.04999995
 ~~END~~
 
-exec babel_726_vu_prepare_p2
+exec hf61399_babel_726_vu_prepare_p2
 go
 ~~START~~
 numeric
@@ -597,14 +597,14 @@ numeric
 ~~END~~
 
 
-select * from babel_726_vu_prepare_v3
+select * from hf61399_babel_726_vu_prepare_v3
 go
 ~~START~~
 smallmoney
 -10.0500
 ~~END~~
 
-exec babel_726_vu_prepare_p3
+exec hf61399_babel_726_vu_prepare_p3
 go
 ~~START~~
 smallmoney
@@ -612,14 +612,14 @@ smallmoney
 ~~END~~
 
 
-select * from babel_726_vu_prepare_v4
+select * from hf61399_babel_726_vu_prepare_v4
 go
 ~~START~~
 tinyint
 8
 ~~END~~
 
-exec babel_726_vu_prepare_p4
+exec hf61399_babel_726_vu_prepare_p4
 go
 ~~START~~
 tinyint
@@ -627,14 +627,14 @@ tinyint
 ~~END~~
 
 
-select * from babel_726_vu_prepare_v5
+select * from hf61399_babel_726_vu_prepare_v5
 go
 ~~START~~
 ntext
 asdf
 ~~END~~
 
-exec babel_726_vu_prepare_p5
+exec hf61399_babel_726_vu_prepare_p5
 go
 ~~START~~
 ntext
@@ -642,14 +642,14 @@ asdf
 ~~END~~
 
 
-select * from babel_726_vu_prepare_v6
+select * from hf61399_babel_726_vu_prepare_v6
 go
 ~~START~~
 image
 31323334
 ~~END~~
 
-exec babel_726_vu_prepare_p6
+exec hf61399_babel_726_vu_prepare_p6
 go
 ~~START~~
 image
@@ -657,14 +657,14 @@ image
 ~~END~~
 
 
-select * from babel_726_vu_prepare_v7
+select * from hf61399_babel_726_vu_prepare_v7
 go
 ~~START~~
 nvarchar
 asdfgh
 ~~END~~
 
-exec babel_726_vu_prepare_p7
+exec hf61399_babel_726_vu_prepare_p7
 go
 ~~START~~
 nvarchar

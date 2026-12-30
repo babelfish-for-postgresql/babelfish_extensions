@@ -1,9 +1,9 @@
-# Executing test ErrorHandling1
+# Executing test h81e4f3_ErrorHandling1
 --Pre
-CREATE TABLE t257(c1 binary(10));
+CREATE TABLE h81e4f3_t257(c1 binary(10));
 GO
 
-create procedure ErrorHandling1 as
+create procedure h81e4f3_ErrorHandling1 as
 begin
 DECLARE @a real; SET @a = CAST(GETDATE() AS smalldatetime);
 GO
@@ -23,7 +23,7 @@ GO
 
 if @@error > 0 select cast('Compile time error' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure ErrorHandling1;
+drop procedure h81e4f3_ErrorHandling1;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
@@ -34,19 +34,19 @@ Compile time error
 
 ~~ERROR (Code: 3701)~~
 
-~~ERROR (Message: could not find a procedure named "errorhandling1")~~
+~~ERROR (Message: could not find a procedure named "h81e4f3_errorhandling1")~~
 
-DROP TABLE t257;
+DROP TABLE h81e4f3_t257;
 GO
 
 
 --Pre
-CREATE TABLE t257(c1 binary(10));
+CREATE TABLE h81e4f3_t257(c1 binary(10));
 GO
 begin transaction
 GO
-# Executing test ErrorHandling1
-create procedure ErrorHandling1 as
+# Executing test h81e4f3_ErrorHandling1
+create procedure h81e4f3_ErrorHandling1 as
 begin
 DECLARE @a real; SET @a = CAST(GETDATE() AS smalldatetime);
 GO
@@ -65,7 +65,7 @@ GO
 
 declare @err int = @@error; if (@err > 0 and @@trancount > 0) select cast('BATCH ONLY TERMINATING' as text) else if @err > 0 select cast('BATCH TERMINATING\ txn rolledback' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure ErrorHandling1;
+drop procedure h81e4f3_ErrorHandling1;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
@@ -76,11 +76,11 @@ BATCH TERMINATING\ txn rolledback
 
 ~~ERROR (Code: 3701)~~
 
-~~ERROR (Message: could not find a procedure named "errorhandling1")~~
+~~ERROR (Message: could not find a procedure named "h81e4f3_errorhandling1")~~
 
 
 GO
-DROP TABLE t257;
+DROP TABLE h81e4f3_t257;
 GO
 
 
@@ -88,12 +88,12 @@ GO
 set xact_abort ON;
 GO
 --Pre
-CREATE TABLE t257(c1 binary(10));
+CREATE TABLE h81e4f3_t257(c1 binary(10));
 GO
 begin transaction
 GO
-# Executing test ErrorHandling1
-create procedure ErrorHandling1 as
+# Executing test h81e4f3_ErrorHandling1
+create procedure h81e4f3_ErrorHandling1 as
 begin
 DECLARE @a real; SET @a = CAST(GETDATE() AS smalldatetime);
 GO
@@ -112,7 +112,7 @@ GO
 
 declare @err int = @@error; if (@err > 0 and @@trancount > 0) select cast('BATCH ONLY TERMINATING' as text) else if @err > 0 select cast('BATCH TERMINATING\ txn rolledback' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure ErrorHandling1;
+drop procedure h81e4f3_ErrorHandling1;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
@@ -123,11 +123,11 @@ BATCH TERMINATING\ txn rolledback
 
 ~~ERROR (Code: 3701)~~
 
-~~ERROR (Message: could not find a procedure named "errorhandling1")~~
+~~ERROR (Message: could not find a procedure named "h81e4f3_errorhandling1")~~
 
 
 GO
-DROP TABLE t257;
+DROP TABLE h81e4f3_t257;
 GO
 set xact_abort OFF;
 GO
@@ -135,10 +135,10 @@ GO
 # Executing test ErrorHandling10000000
 -- Next portion is for runtime error --
 --Pre
-CREATE TABLE t257(c1 binary(10));
+CREATE TABLE h81e4f3_t257(c1 binary(10));
 GO
 
-create procedure ErrorHandling1 as
+create procedure h81e4f3_ErrorHandling1 as
 begin
 DECLARE @a real; SET @a = CAST(GETDATE() AS smalldatetime);
 GO
@@ -164,25 +164,25 @@ CURRENT BATCH TERMINATING ERROR
 ~~END~~
 
 
-create procedure ErrorHandling2 as
+create procedure h81e4f3_ErrorHandling2 as
 begin
-exec ErrorHandling1;
+exec h81e4f3_ErrorHandling1;
 if @@error > 0 select cast('CURRENT BATCH TERMINATING ERROR' as text);
 end
 GO
 
 begin transaction;
 GO
-exec ErrorHandling2;
+exec h81e4f3_ErrorHandling2;
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: procedure errorhandling1() does not exist)~~
+~~ERROR (Message: procedure h81e4f3_errorhandling1() does not exist)~~
 
 declare @err int = @@error; if (@err > 0 and @@trancount > 0) select cast('BATCH ONLY TERMINATING' as text) else if @err > 0 select cast('BATCH TERMINATING\ txn rolledback' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure ErrorHandling1;
-drop procedure ErrorHandling2;
+drop procedure h81e4f3_ErrorHandling1;
+drop procedure h81e4f3_ErrorHandling2;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
@@ -193,9 +193,9 @@ BATCH TERMINATING\ txn rolledback
 
 ~~ERROR (Code: 3701)~~
 
-~~ERROR (Message: could not find a procedure named "errorhandling1")~~
+~~ERROR (Message: could not find a procedure named "h81e4f3_errorhandling1")~~
 
-DROP TABLE t257;
+DROP TABLE h81e4f3_t257;
 GO
 
 
@@ -203,10 +203,10 @@ set xact_abort ON;
 GO
 # Executing test ErrorHandling10000000
 --Pre
-CREATE TABLE t257(c1 binary(10));
+CREATE TABLE h81e4f3_t257(c1 binary(10));
 GO
 
-create procedure ErrorHandling1 as
+create procedure h81e4f3_ErrorHandling1 as
 begin
 DECLARE @a real; SET @a = CAST(GETDATE() AS smalldatetime);
 GO
@@ -232,25 +232,25 @@ CURRENT BATCH TERMINATING ERROR
 ~~END~~
 
 
-create procedure ErrorHandling2 as
+create procedure h81e4f3_ErrorHandling2 as
 begin
-exec ErrorHandling1;
+exec h81e4f3_ErrorHandling1;
 if @@error > 0 select cast('CURRENT BATCH TERMINATING ERROR' as text);
 end
 GO
 
 begin transaction;
 GO
-exec ErrorHandling2;
+exec h81e4f3_ErrorHandling2;
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: procedure errorhandling1() does not exist)~~
+~~ERROR (Message: procedure h81e4f3_errorhandling1() does not exist)~~
 
 declare @err int = @@error; if (@err > 0 and @@trancount > 0) select cast('BATCH ONLY TERMINATING' as text) else if @err > 0 select cast('BATCH TERMINATING\ txn rolledback' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure ErrorHandling1;
-drop procedure ErrorHandling2;
+drop procedure h81e4f3_ErrorHandling1;
+drop procedure h81e4f3_ErrorHandling2;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
@@ -261,9 +261,9 @@ BATCH TERMINATING\ txn rolledback
 
 ~~ERROR (Code: 3701)~~
 
-~~ERROR (Message: could not find a procedure named "errorhandling1")~~
+~~ERROR (Message: could not find a procedure named "h81e4f3_errorhandling1")~~
 
-DROP TABLE t257;
+DROP TABLE h81e4f3_t257;
 GO
 
 
@@ -274,7 +274,7 @@ GO
 # Executing test ErrorHandling10000000
 -- Error classification is done --
 --Pre
-CREATE TABLE t257(c1 binary(10));
+CREATE TABLE h81e4f3_t257(c1 binary(10));
 GO
 
 begin try
@@ -291,8 +291,8 @@ begin catch
 	select xact_state();
 end catch
 if @@trancount > 0 rollback transaction;
-drop procedure ErrorHandling1;
-drop procedure ErrorHandling2;
+drop procedure h81e4f3_ErrorHandling1;
+drop procedure h81e4f3_ErrorHandling2;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
@@ -300,7 +300,7 @@ GO
 
 ~~ERROR (Message: syntax error near 'try' at line 1 and character position 4)~~
 
-DROP TABLE t257;
+DROP TABLE h81e4f3_t257;
 GO
 
 

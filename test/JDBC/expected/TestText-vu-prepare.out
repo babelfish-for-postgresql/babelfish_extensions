@@ -1,6 +1,6 @@
-CREATE TABLE TEXT_dt (a text, b ntext)
+CREATE TABLE h0ea2d9_TEXT_dt (a text, b ntext)
 #path to file should be with respect to root of test suite
-prepst#!# INSERT INTO TEXT_dt(a, b) values(?, ?) #!#TEXT|-|a|-|utils/sample.txt#!#NTEXT|-|b|-|utils/sample.txt
+prepst#!# INSERT INTO h0ea2d9_TEXT_dt(a, b) values(?, ?) #!#TEXT|-|a|-|utils/sample.txt#!#NTEXT|-|b|-|utils/sample.txt
 ~~ROW COUNT: 1~~
 
 prepst#!#exec#!#TEXT|-|a|-|utils/blank.txt#!#NTEXT|-|b|-|utils/blank.txt

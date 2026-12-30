@@ -1,5 +1,5 @@
-CREATE TABLE testCHAR_dt (a CHAR(24), b NCHAR(24))
-prepst#!# INSERT INTO testCHAR_dt(a, b) values(?, ?) #!#CHAR|-|a|-|Dipesh#!#NCHAR|-|b|-|Dhameliya
+CREATE TABLE h7d6b18_testCHAR_dt (a CHAR(24), b NCHAR(24))
+prepst#!# INSERT INTO h7d6b18_testCHAR_dt(a, b) values(?, ?) #!#CHAR|-|a|-|Dipesh#!#NCHAR|-|b|-|Dhameliya
 ~~ROW COUNT: 1~~
 
 prepst#!#exec#!#CHAR|-|a|-| Dipesh #!#NCHAR|-|b|-| Dhameliya
@@ -17,17 +17,17 @@ prepst#!#exec#!#CHAR|-|a|-| #!#NCHAR|-|b|-|😊😋😎😍😅😆
 prepst#!#exec#!#CHAR|-|a|-|<NULL>#!#NCHAR|-|b|-|<NULL>
 ~~ROW COUNT: 1~~
 
-INSERT INTO testCHAR_dt(a,b) values('Dipesh','Dhameliya')
+INSERT INTO h7d6b18_testCHAR_dt(a,b) values('Dipesh','Dhameliya')
 ~~ROW COUNT: 1~~
 
-INSERT INTO testCHAR_dt(a,b) values(' Dipesh',' Dhameliya')
+INSERT INTO h7d6b18_testCHAR_dt(a,b) values(' Dipesh',' Dhameliya')
 ~~ROW COUNT: 1~~
 
-#INSERT INTO testCHAR_dt(a,b) values('   D',N'   🤣😃')
-INSERT INTO testCHAR_dt(a,b) values(' ',' ')
+#INSERT INTO h7d6b18_testCHAR_dt(a,b) values('   D',N'   🤣😃')
+INSERT INTO h7d6b18_testCHAR_dt(a,b) values(' ',' ')
 ~~ROW COUNT: 1~~
 
-#INSERT INTO testCHAR_dt(a,b) values(' ',N'😊😋😎😍😅😆')
-INSERT INTO testCHAR_dt(a,b) values(NULL,NULL)
+#INSERT INTO h7d6b18_testCHAR_dt(a,b) values(' ',N'😊😋😎😍😅😆')
+INSERT INTO h7d6b18_testCHAR_dt(a,b) values(NULL,NULL)
 ~~ROW COUNT: 1~~
 

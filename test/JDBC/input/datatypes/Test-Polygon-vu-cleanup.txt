@@ -1,143 +1,143 @@
 
 
-DROP TABLE  geometryAsVarcharpolygon
+DROP TABLE  h8b393f_geometryAsVarcharpolygon
 
-DROP TABLE  geographyAsVarcharpolygon
+DROP TABLE  h8b393f_geographyAsVarcharpolygon
 
-DROP TABLE  CharAsgeometrypolygon
+DROP TABLE  h8b393f_CharAsgeometrypolygon
 
-DROP TABLE  CharAsgeographypolygon
+DROP TABLE  h8b393f_CharAsgeographypolygon
 
-DROP TABLE  VarCharAsgeometrypolygon
+DROP TABLE  h8b393f_VarCharAsgeometrypolygon
 
-DROP TABLE  VarcharAsgeographypolygon
+DROP TABLE  h8b393f_VarcharAsgeographypolygon
 
-DROP TABLE  GeoVarCharAsgeometrypolygon
+DROP TABLE  h8b393f_GeoVarCharAsgeometrypolygon
 
-DROP TABLE  GeoVarcharAsgeographypolygon
+DROP TABLE  h8b393f_GeoVarcharAsgeographypolygon
 
-DROP VIEW DimOfGeometrypolygon
+DROP VIEW h8b393f_DimOfGeometrypolygon
 
-DROP VIEW AreaOfGeometrypolygon
+DROP VIEW h8b393f_AreaOfGeometrypolygon
 
-DROP VIEW TextFromGeometrypolygon
+DROP VIEW h8b393f_TextFromGeometrypolygon
 
-DROP VIEW BinaryFromGeometrypolygon
+DROP VIEW h8b393f_BinaryFromGeometrypolygon
 
-DROP VIEW SridFromGeometrypolygon
+DROP VIEW h8b393f_SridFromGeometrypolygon
 
-DROP VIEW EmptyGeometrypolygon
+DROP VIEW h8b393f_EmptyGeometrypolygon
 
-DROP VIEW ValidGeometrypolygon
+DROP VIEW h8b393f_ValidGeometrypolygon
 
-DROP VIEW ClosedGeometrypolygon
+DROP VIEW h8b393f_ClosedGeometrypolygon
 
-DROP VIEW DisjointTempGeompolygon
+DROP VIEW h8b393f_DisjointTempGeompolygon
 
-DROP VIEW DistanceTempGeompolygon
+DROP VIEW h8b393f_DistanceTempGeompolygon
 
-DROP VIEW IntersectsTempGeompolygon
+DROP VIEW h8b393f_IntersectsTempGeompolygon
 
-DROP VIEW ContainTempGeompolygon
+DROP VIEW h8b393f_ContainTempGeompolygon
 
-DROP VIEW EqualsTempGeompolygon
+DROP VIEW h8b393f_EqualsTempGeompolygon
 
-DROP VIEW equals_opgeompolygon
+DROP VIEW h8b393f_equals_opgeompolygon
 
-DROP VIEW notequal_opgeompolygon
+DROP VIEW h8b393f_notequal_opgeompolygon
 
-DROP VIEW DisjointTempGeompolysr
+DROP VIEW h8b393f_DisjointTempGeompolysr
 
-DROP VIEW DistanceTempGeompolysr
+DROP VIEW h8b393f_DistanceTempGeompolysr
 
-DROP VIEW IntersectsTempGeompolysr
+DROP VIEW h8b393f_IntersectsTempGeompolysr
 
-DROP VIEW EqualsTempGeompolysr
+DROP VIEW h8b393f_EqualsTempGeompolysr
 
-DROP VIEW ContainTempGeompolysr
+DROP VIEW h8b393f_ContainTempGeompolysr
 
-DROP VIEW equals_opgeompolysr
+DROP VIEW h8b393f_equals_opgeompolysr
 
-DROP VIEW notequal_opgeompolysr
+DROP VIEW h8b393f_notequal_opgeompolysr
 
-DROP TABLE  geometryToByteapolygon
+DROP TABLE  h8b393f_geometryToByteapolygon
 
-DROP TABLE  geometryAsVarbinarypolygon
+DROP TABLE  h8b393f_geometryAsVarbinarypolygon
 
-DROP TABLE  CharAsVarbinaryGeompolygon
+DROP TABLE  h8b393f_CharAsVarbinaryGeompolygon
 
-DROP TABLE  VarbinaryAsgeometrypolygon
+DROP TABLE  h8b393f_VarbinaryAsgeometrypolygon
 
 
-DROP VIEW DimOfgeographypolygon
+DROP VIEW h8b393f_DimOfgeographypolygon
 
-DROP VIEW AreaOfgeographypolygon
+DROP VIEW h8b393f_AreaOfgeographypolygon
 
-DROP VIEW TextFromgeographypolygon
+DROP VIEW h8b393f_TextFromgeographypolygon
 
-DROP VIEW BinaryFromgeographypolygon
+DROP VIEW h8b393f_BinaryFromgeographypolygon
 
-DROP VIEW SridFromgeographypolygon
+DROP VIEW h8b393f_SridFromgeographypolygon
 
-DROP VIEW Emptygeographypolygon
+DROP VIEW h8b393f_Emptygeographypolygon
 
-DROP VIEW Validgeographypolygon
+DROP VIEW h8b393f_Validgeographypolygon
 
-DROP VIEW Closedgeographypolygon
+DROP VIEW h8b393f_Closedgeographypolygon
 
-DROP VIEW DisjointTempGeogpolygon
+DROP VIEW h8b393f_DisjointTempGeogpolygon
 
-DROP VIEW DistanceTempGeogpolygon
+DROP VIEW h8b393f_DistanceTempGeogpolygon
 
-DROP VIEW IntersectsTempGeogpolygon
+DROP VIEW h8b393f_IntersectsTempGeogpolygon
 
-DROP VIEW ContainTempGeogpolygon
+DROP VIEW h8b393f_ContainTempGeogpolygon
 
-DROP VIEW EqualsTempGeogpolygon
+DROP VIEW h8b393f_EqualsTempGeogpolygon
 
-DROP VIEW DisjointTempGeogpolysr
+DROP VIEW h8b393f_DisjointTempGeogpolysr
 
-DROP VIEW DistanceTempGeogpolysr
+DROP VIEW h8b393f_DistanceTempGeogpolysr
 
-DROP VIEW IntersectsTempGeogpolysr
+DROP VIEW h8b393f_IntersectsTempGeogpolysr
 
-DROP VIEW EqualsTempGeogpolysr
+DROP VIEW h8b393f_EqualsTempGeogpolysr
 
-DROP VIEW ContainTempGeogpolysr
+DROP VIEW h8b393f_ContainTempGeogpolysr
 
-DROP VIEW equals_opgeogpolygon
+DROP VIEW h8b393f_equals_opgeogpolygon
 
-DROP VIEW notequal_opgeogpolygon
+DROP VIEW h8b393f_notequal_opgeogpolygon
 
-DROP VIEW equals_opgeogpolysr
+DROP VIEW h8b393f_equals_opgeogpolysr
 
-DROP VIEW notequal_opgeogpolysr
+DROP VIEW h8b393f_notequal_opgeogpolysr
 
-DROP VIEW PolygonGeogFromText
+DROP VIEW h8b393f_PolygonGeogFromText
 
-DROP VIEW PolygonGeomFromText
+DROP VIEW h8b393f_PolygonGeomFromText
 
-DROP TABLE  geographyToByteapolygon
+DROP TABLE  h8b393f_geographyToByteapolygon
 
-DROP TABLE  geographyAsVarbinarypolygon
+DROP TABLE  h8b393f_geographyAsVarbinarypolygon
 
-DROP TABLE  CharAsVarbinaryGeogpolygon
+DROP TABLE  h8b393f_CharAsVarbinaryGeogpolygon
 
-DROP TABLE  VarbinaryAsgeographypolygon
+DROP TABLE  h8b393f_VarbinaryAsgeographypolygon
 
 
-DROP TABLE geospatialpointgeom_polysr
+DROP TABLE h8b393f_geospatialpointgeom_polysr
 
-DROP TABLE GEOSPATIALPOLYGONGEOM_dt
+DROP TABLE h8b393f_GEOSPATIALPOLYGONGEOM_dt
 
-DROP TABLE GEOSPATIALPOLYGONGEOM_INVALID_dt
+DROP TABLE h8b393f_GEOSPATIALPOLYGONGEOM_INVALID_dt
 
-DROP TABLE GEOSPATIALPOLYGONGEOG_INVALID_dt
+DROP TABLE h8b393f_GEOSPATIALPOLYGONGEOG_INVALID_dt
 
-DROP TABLE geospatialpointxgeog_polysr
+DROP TABLE h8b393f_geospatialpointxgeog_polysr
 
-DROP TABLE GEOSPATIALPOLYGONGEOG_dt
+DROP TABLE h8b393f_GEOSPATIALPOLYGONGEOG_dt
 
-DROP TABLE GEOSPATIAL_POLYGEOMRCV_dt
+DROP TABLE h8b393f_GEOSPATIAL_POLYGEOMRCV_dt
 
-DROP TABLE GEOSPATIAL_POLYGEOGRCV_dt
+DROP TABLE h8b393f_GEOSPATIAL_POLYGEOGRCV_dt
