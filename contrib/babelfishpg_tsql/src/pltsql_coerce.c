@@ -3517,8 +3517,12 @@ tsql_select_common_typmod_hook(ParseState *pstate, List *exprs, Oid common_type)
 	foreach(lc, exprs)
 	{
 		Node *expr = (Node*) lfirst(lc);
-		int32 typmod = exprTypmod(expr);
 		Oid   type = exprType(expr);
+		bool  numeric_common = (common_type == NUMERICOID ||
+								getBaseType(common_type) == NUMERICOID);
+		/* A numeric result is resolved once below, so do not walk it here too. */
+		int32 typmod = (numeric_common && !skip_abs_typmod &&
+						(IsA(expr, OpExpr) || IsA(expr, FuncExpr))) ? -1 : exprTypmod(expr);
 		Oid   immediate_base_type = get_immediate_base_type_of_UDT_internal(type);
 
 		if (common_type == NUMERICOID ||

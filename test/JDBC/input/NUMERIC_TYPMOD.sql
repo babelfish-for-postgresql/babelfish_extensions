@@ -2703,6 +2703,10 @@ GO
 SELECT id, abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(amt, amt)), amt)), amt)), amt)), amt)), amt)), amt)), amt)), amt)), amt)), amt)), amt)), amt)), amt)), amt)), amt)), amt)), amt)), amt)), amt)), amt)), amt)), amt)), amt)), amt)) AS RESULT FROM babel_6812_isn ORDER BY id
 GO
 
+-- ABS in a CASE nested inside an operator 20 levels deep
+SELECT id, CASE WHEN id > 0 THEN (CASE WHEN id > 0 THEN (CASE WHEN id > 0 THEN (CASE WHEN id > 0 THEN (CASE WHEN id > 0 THEN (CASE WHEN id > 0 THEN (CASE WHEN id > 0 THEN (CASE WHEN id > 0 THEN (CASE WHEN id > 0 THEN (CASE WHEN id > 0 THEN (CASE WHEN id > 0 THEN (CASE WHEN id > 0 THEN (CASE WHEN id > 0 THEN (CASE WHEN id > 0 THEN (CASE WHEN id > 0 THEN (CASE WHEN id > 0 THEN (CASE WHEN id > 0 THEN (CASE WHEN id > 0 THEN (CASE WHEN id > 0 THEN (CASE WHEN id > 0 THEN (abs(amt)) * 1 ELSE 0 END) * 1 ELSE 0 END) * 1 ELSE 0 END) * 1 ELSE 0 END) * 1 ELSE 0 END) * 1 ELSE 0 END) * 1 ELSE 0 END) * 1 ELSE 0 END) * 1 ELSE 0 END) * 1 ELSE 0 END) * 1 ELSE 0 END) * 1 ELSE 0 END) * 1 ELSE 0 END) * 1 ELSE 0 END) * 1 ELSE 0 END) * 1 ELSE 0 END) * 1 ELSE 0 END) * 1 ELSE 0 END) * 1 ELSE 0 END) * 1 ELSE 0 END AS RESULT FROM babel_6812_isn ORDER BY id
+GO
+
 DROP TABLE babel_6812_isn
 GO
 
