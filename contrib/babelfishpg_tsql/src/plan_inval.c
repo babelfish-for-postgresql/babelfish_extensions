@@ -99,7 +99,7 @@ pltsql_force_custom_plan(CachedPlanSource *plansource)
 		!has_mismatched_set_options())
 		return false;
 
-	return query_uses_whitelisted_stable_persisted(plansource->query_list);
+	return query_references_approved_stable_column(plansource->query_list);
 }
 
 /*

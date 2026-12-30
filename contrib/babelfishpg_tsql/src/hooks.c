@@ -353,6 +353,7 @@ static ExecutorStart_hook_type prev_ExecutorStart = NULL;
 static ExecutorRun_hook_type prev_ExecutorRun = NULL;
 static ExecutorFinish_hook_type prev_ExecutorFinish = NULL;
 static ExecutorEnd_hook_type prev_ExecutorEnd = NULL;
+persisted_col_dml_hook_type prev_persisted_col_dml_hook = NULL;
 static GetNewObjectId_hook_type prev_GetNewObjectId_hook = NULL;
 static GetNewTempObjectId_hook_type prev_GetNewTempObjectId_hook = NULL;
 static GetNewTempOidWithIndex_hook_type prev_GetNewTempOidWithIndex_hook = NULL;
@@ -500,6 +501,9 @@ InstallExtendedHooks(void)
 
 	prev_ExecutorEnd = ExecutorEnd_hook;
 	ExecutorEnd_hook = pltsql_ExecutorEnd;
+
+	prev_persisted_col_dml_hook = persisted_col_dml_hook;
+	persisted_col_dml_hook = guc_check_dml_relation;
 
 	prev_GetNewObjectId_hook = GetNewObjectId_hook;
 	GetNewObjectId_hook = pltsql_GetNewObjectId;
@@ -731,6 +735,7 @@ UninstallExtendedHooks(void)
 	ExecutorRun_hook = prev_ExecutorRun;
 	ExecutorFinish_hook = prev_ExecutorFinish;
 	ExecutorEnd_hook = prev_ExecutorEnd;
+	persisted_col_dml_hook = prev_persisted_col_dml_hook;
 	GetNewObjectId_hook = prev_GetNewObjectId_hook;
 	GetNewTempObjectId_hook = prev_GetNewTempObjectId_hook;
 	GetNewTempOidWithIndex_hook = prev_GetNewTempOidWithIndex_hook;
@@ -1484,15 +1489,6 @@ static void
 pltsql_ExecutorStart(QueryDesc *queryDesc, int eflags)
 {
 	int			ef = pltsql_explain_only ? EXEC_FLAG_EXPLAIN_ONLY : eflags;
-
-	/*
-	 * Enforce the required SET options for affected computed columns when the
-	 * STABLE-function computed-column feature is enabled, including executions
-	 * that reuse a cached plan.
-	 */
-	if (pltsql_enable_stable_func_persisted &&
-		sql_dialect == SQL_DIALECT_TSQL && !babelfish_dump_restore)
-		guc_check_dml(queryDesc->plannedstmt);
 
 	if (pltsql_explain_analyze)
 	{

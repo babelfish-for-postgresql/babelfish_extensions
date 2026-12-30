@@ -140,6 +140,48 @@ GO
 INSERT INTO pcc_concat (a, b) VALUES ('New', 'Row')
 GO
 
+-- The TDS bulk-copy path uses the same affected-relation validation
+CREATE TABLE pcc_bulk_dml_source (id INT, a VARCHAR(20), b VARCHAR(20))
+GO
+CREATE TABLE pcc_bulk_dml_target (
+    id INT,
+    a VARCHAR(20),
+    b VARCHAR(20),
+    c AS (a + b) PERSISTED
+)
+GO
+INSERT INTO pcc_bulk_dml_source VALUES (1, 'A', 'B'), (2, 'X', NULL)
+GO
+SET CONCAT_NULL_YIELDS_NULL OFF
+GO
+insertbulk#!#pcc_bulk_dml_source#!#pcc_bulk_dml_target#!#3
+SELECT COUNT(*) AS rejected_bulk_rows FROM pcc_bulk_dml_target
+GO
+SET CONCAT_NULL_YIELDS_NULL ON
+GO
+insertbulk#!#pcc_bulk_dml_source#!#pcc_bulk_dml_target#!#3
+SELECT id, a, b, c FROM pcc_bulk_dml_target ORDER BY id
+GO
+DROP TABLE pcc_bulk_dml_source
+DROP TABLE pcc_bulk_dml_target
+GO
+
+-- Relation-level DML validation coverage
+CREATE TABLE pcc_dml_immutable (
+    id INT PRIMARY KEY,
+    a INT,
+    b INT,
+    c AS (a + b) PERSISTED
+)
+GO
+CREATE TABLE #pcc_dml_temp (
+    id INT PRIMARY KEY,
+    a VARCHAR(20),
+    b VARCHAR(20),
+    c AS (a + b) PERSISTED
+)
+GO
+
 -- DML SET-option validation applies only to whitelisted STABLE columns
 SET CONCAT_NULL_YIELDS_NULL OFF
 GO
@@ -149,11 +191,29 @@ UPDATE pcc_concat SET a = 'Changed' WHERE id = 1
 GO
 DELETE FROM pcc_concat WHERE id = 3
 GO
+-- Validation happens when the target relation is initialized, even if no row matches
+UPDATE pcc_concat SET a = 'NoRow' WHERE id = -1
+GO
+DELETE FROM pcc_concat WHERE id = -1
+GO
+-- Temporary affected tables use the same relation-level validation
+INSERT INTO #pcc_dml_temp VALUES (1, 'X', NULL)
+GO
+-- IMMUTABLE-only computed columns are outside this feature's DML validation
+INSERT INTO pcc_dml_immutable VALUES (1, 2, 3)
+GO
 
 -- Tables without affected computed columns remain unchanged
 INSERT INTO pcc_normal VALUES (2, 'no_stable_computed_col')
 GO
 SET CONCAT_NULL_YIELDS_NULL ON
+GO
+SELECT id, a, b, c FROM pcc_dml_immutable
+GO
+SELECT COUNT(*) AS temp_rows FROM #pcc_dml_temp
+GO
+DROP TABLE #pcc_dml_temp
+DROP TABLE pcc_dml_immutable
 GO
 
 -- SELECT re-evaluation
@@ -645,6 +705,14 @@ GO
 INSERT INTO pcc_part_concat (id, first_name, last_name) VALUES
     (5, 'Alice', 'Adams'), (15, 'Bob', NULL), (25, 'Charlie', 'Clark'),
     (35, 'David', 'Davis'), (45, 'Eve', 'Evans')
+GO
+
+-- Routed partition inserts are validated after the target partition is opened
+SET CONCAT_NULL_YIELDS_NULL OFF
+GO
+INSERT INTO pcc_part_concat (id, first_name, last_name) VALUES (55, 'Wrong', NULL)
+GO
+SET CONCAT_NULL_YIELDS_NULL ON
 GO
 
 -- SELECT with correct GUCs on partitioned table

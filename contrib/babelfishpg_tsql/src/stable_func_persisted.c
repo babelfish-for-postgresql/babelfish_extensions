@@ -17,6 +17,7 @@
 #include "catalog/heap.h"
 #include "catalog/pg_proc.h"
 #include "catalog/pg_type.h"
+#include "executor/executor.h"
 #include "nodes/makefuncs.h"
 #include "nodes/nodeFuncs.h"
 #include "catalog/namespace.h"
@@ -38,6 +39,7 @@
 
 extern bool babelfish_dump_restore;
 extern persisted_col_hook_type prev_persisted_col_hook;
+extern persisted_col_dml_hook_type prev_persisted_col_dml_hook;
 
 /* GUC variables */
 extern bool pltsql_quoted_identifier;
@@ -60,7 +62,7 @@ extern bool pltsql_numeric_roundabort;
  * 3. Add tests for accepted and rejected calls, DDL/DML with mismatched SET
  *    options, and SELECT re-evaluation under mismatched options.
  */
-static FuncEntry whitelist[] =
+static const FuncEntry whitelist[] =
 {
 	/* String concatenation */
 	{
@@ -302,7 +304,7 @@ whitelist_signature_matches(Form_pg_proc proc, const FuncEntry *entry)
 }
 
 /* Find an exact schema, function name and argument-type match. */
-static FuncEntry *
+static const FuncEntry *
 find_in_whitelist(Form_pg_proc proc)
 {
 	for (int i = 0; whitelist[i].funcname != NULL; i++)
@@ -377,20 +379,21 @@ get_mismatched_persisted_gucs(void)
 	return buf.data;
 }
 
-/*
- * Is this function safe to persist?  IMMUTABLE always is; STABLE only if
- * whitelisted and its validator agrees.  f is the call site, NULL when the
- * function came from a node with no argument list (validators then fail closed).
- */
-static bool
-funcid_is_safe(Oid funcid, FuncExpr *f, bool *is_whitelisted_stable)
+typedef enum PersistedFuncSafety
+{
+	PERSISTED_FUNC_UNSAFE,
+	PERSISTED_FUNC_IMMUTABLE,
+	PERSISTED_FUNC_STABLE
+} PersistedFuncSafety;
+
+/* Classify one function for DDL validation or runtime rewriting. */
+static PersistedFuncSafety
+get_persisted_func_safety(Oid funcid, FuncExpr *f,
+						  bool require_runtime_safe)
 {
 	HeapTuple	tup;
 	Form_pg_proc proc;
-	bool		safe = false;
-
-	if (is_whitelisted_stable != NULL)
-		*is_whitelisted_stable = false;
+	PersistedFuncSafety result = PERSISTED_FUNC_UNSAFE;
 
 	tup = SearchSysCache1(PROCOID, ObjectIdGetDatum(funcid));
 	if (!HeapTupleIsValid(tup))
@@ -400,34 +403,48 @@ funcid_is_safe(Oid funcid, FuncExpr *f, bool *is_whitelisted_stable)
 		 * parse analysis in this transaction.  Defer to PG's own immutability
 		 * check rather than vouch for a function we cannot inspect.
 		 */
-		return false;
+		return PERSISTED_FUNC_UNSAFE;
 	}
 
 	proc = (Form_pg_proc) GETSTRUCT(tup);
 
 	if (proc->provolatile == PROVOLATILE_IMMUTABLE)
-		safe = true;
+	{
+		if (!require_runtime_safe ||
+			is_namespace_sys_or_pg_catalog(proc->pronamespace))
+			result = PERSISTED_FUNC_IMMUTABLE;
+	}
 	else if (proc->provolatile == PROVOLATILE_STABLE)
 	{
-		FuncEntry  *entry = find_in_whitelist(proc);
+		const FuncEntry *entry = find_in_whitelist(proc);
 
-		if (entry != NULL)
-		{
-			safe = (entry->validate == NULL) || entry->validate(tup, f);
-			if (safe && is_whitelisted_stable != NULL)
-				*is_whitelisted_stable = true;
-		}
+		if (entry != NULL &&
+			(entry->validate == NULL || entry->validate(tup, f)))
+			result = PERSISTED_FUNC_STABLE;
 	}
 
 	ReleaseSysCache(tup);
-	return safe;
+	return result;
 }
 
-typedef struct PersistedFuncWalkContext
+/* Return true when a type belongs to a namespace trusted for runtime rewrite. */
+static bool
+type_is_in_trusted_namespace(Oid typeid)
 {
-	bool		found_unsafe;
-	bool		found_whitelisted_stable;
-} PersistedFuncWalkContext;
+	HeapTuple	tup;
+	Form_pg_type typeform;
+	bool		trusted = false;
+
+	tup = SearchSysCache1(TYPEOID, ObjectIdGetDatum(typeid));
+	if (!HeapTupleIsValid(tup))
+		return false;
+
+	typeform = (Form_pg_type) GETSTRUCT(tup);
+	trusted = is_namespace_sys_or_pg_catalog(typeform->typnamespace);
+	ReleaseSysCache(tup);
+
+	return trusted;
+}
 
 /*
  * Callback for check_functions_in_node().  Returns true to stop the scan, so
@@ -437,36 +454,45 @@ typedef struct PersistedFuncWalkContext
 static bool
 persisted_funcid_checker(Oid funcid, void *context)
 {
-	PersistedFuncWalkContext *ctx = (PersistedFuncWalkContext *) context;
-	bool		is_whitelisted_stable;
+	StableExpressionCheckContext *ctx =
+		(StableExpressionCheckContext *) context;
+	PersistedFuncSafety safety;
 
-	if (!funcid_is_safe(funcid, NULL, &is_whitelisted_stable))
-	{
-		ctx->found_unsafe = true;
+	safety = get_persisted_func_safety(funcid, NULL,
+									 ctx->require_runtime_safe);
+	if (safety == PERSISTED_FUNC_UNSAFE)
 		return true;
-	}
 
-	if (is_whitelisted_stable)
-		ctx->found_whitelisted_stable = true;
+	if (safety == PERSISTED_FUNC_STABLE)
+		ctx->found_approved_stable = true;
 
 	return false;
 }
 
 /*
- * Returns true if the expression contains a function that is unsafe to persist,
- * i.e. neither IMMUTABLE nor whitelisted.
- *
- * Operators and type I/O coercions carry a function OID too, not just FuncExpr,
- * so use check_functions_in_node() for the same node coverage PG's
- * contain_mutable_functions_walker() has.
+ * Return true when the expression is unsafe for persistence or runtime
+ * rewriting.  Operators and type I/O coercions carry function OIDs too, so
+ * use check_functions_in_node() for the same node coverage as PostgreSQL's
+ * contain_mutable_functions_walker().
  */
 static bool
-contain_non_deterministic_func_walker(Node *node, void *context)
+persisted_expression_is_unsafe_walker(Node *node, void *context)
 {
-	PersistedFuncWalkContext *ctx = (PersistedFuncWalkContext *) context;
+	StableExpressionCheckContext *ctx =
+		(StableExpressionCheckContext *) context;
 
 	if (node == NULL)
 		return false;
+
+	/*
+	 * Rewriting a stored column causes its expression to run with the
+	 * reader's privileges.  Do not substitute expressions that coerce to a
+	 * user-defined domain; domain constraints could execute owner-written
+	 * code that a plain read of the stored value would not execute.
+	 */
+	if (ctx->require_runtime_safe && IsA(node, CoerceToDomain) &&
+		!type_is_in_trusted_namespace(((CoerceToDomain *) node)->resulttype))
+		return true;
 
 	/*
 	 * FuncExpr is handled separately so that argument-sensitive whitelist
@@ -475,35 +501,32 @@ contain_non_deterministic_func_walker(Node *node, void *context)
 	 */
 	if (IsA(node, FuncExpr))
 	{
-		bool		is_whitelisted_stable;
+		PersistedFuncSafety safety;
 
-		if (!funcid_is_safe(((FuncExpr *) node)->funcid, (FuncExpr *) node,
-							&is_whitelisted_stable))
-		{
-			ctx->found_unsafe = true;
+		safety = get_persisted_func_safety(((FuncExpr *) node)->funcid,
+										(FuncExpr *) node,
+										ctx->require_runtime_safe);
+		if (safety == PERSISTED_FUNC_UNSAFE)
 			return true;
-		}
-		if (is_whitelisted_stable)
-			ctx->found_whitelisted_stable = true;
+		if (safety == PERSISTED_FUNC_STABLE)
+			ctx->found_approved_stable = true;
 	}
 	else if (check_functions_in_node(node, persisted_funcid_checker, ctx))
 		return true;
 
 	/* Stable or volatile by definition, with no function OID to inspect */
 	if (IsA(node, SQLValueFunction) || IsA(node, NextValueExpr))
-	{
-		ctx->found_unsafe = true;
 		return true;
-	}
 
-	return expression_tree_walker(node, contain_non_deterministic_func_walker, context);
+	return expression_tree_walker(node, persisted_expression_is_unsafe_walker,
+								  context);
 }
 
 /* Hook: returns NULL to skip immutability check, expr to let PG handle */
 Node *
 stable_persisted_hook(Node *expr)
 {
-	PersistedFuncWalkContext ctx = {false, false};
+	StableExpressionCheckContext ctx = {false, false};
 
 	if (expr == NULL)
 		return NULL;
@@ -524,17 +547,12 @@ stable_persisted_hook(Node *expr)
 		(!pltsql_enable_stable_func_persisted || sql_dialect != SQL_DIALECT_TSQL))
 		return expr;
 
-	/*
-	 * Check if expression only has safe functions ie Immutable or
-	 * stable(whitelisted)
-	 */
-	contain_non_deterministic_func_walker(expr, &ctx);
-
-	if (ctx.found_unsafe)
+	/* Accept only IMMUTABLE or explicitly approved STABLE functions. */
+	if (persisted_expression_is_unsafe_walker(expr, &ctx))
 		return expr;
 
 	/* Let PostgreSQL handle ordinary IMMUTABLE expressions as before. */
-	if (!ctx.found_whitelisted_stable)
+	if (!ctx.found_approved_stable)
 		return expr;
 
 	/* Enforce SET options only for DDL admitted through the STABLE whitelist. */
@@ -548,51 +566,53 @@ stable_persisted_hook(Node *expr)
 }
 
 /*
- * Return true when an expression contains at least one approved STABLE
- * function and no function that is unsafe for a PERSISTED computed column.
- * The custom-plan classifier and SELECT rewrite use the same check.
+ * Return true when an expression uses an approved STABLE function and has no
+ * unsafe function.  Runtime rewriting additionally rejects owner-defined
+ * functions and domains because it executes the expression as the reader.
  */
-bool
-expression_uses_whitelisted_stable(Node *expr)
+static bool
+is_approved_stable_expression(Node *expr, bool require_runtime_safe)
 {
-	PersistedFuncWalkContext ctx = {false, false};
+	StableExpressionCheckContext ctx = {false, require_runtime_safe};
 
 	if (expr == NULL)
 		return false;
 
-	contain_non_deterministic_func_walker(expr, &ctx);
-	return !ctx.found_unsafe && ctx.found_whitelisted_stable;
+	if (persisted_expression_is_unsafe_walker(expr, &ctx))
+		return false;
+
+	return ctx.found_approved_stable;
 }
 
-/* Track the current and parent queries while resolving nested Var references. */
-typedef struct StableColumnRefContext
-{
-	Query	   *query;
-	struct StableColumnRefContext *parent;
-} StableColumnRefContext;
-
-/* Check whether one stored generated column uses a whitelisted STABLE function. */
-static bool
-relation_attribute_uses_whitelisted_stable(Relation rel, AttrNumber attnum)
+/*
+ * Return the validated expression for one stored generated column using an
+ * approved STABLE function, or NULL when the column is not affected.
+ */
+static Node *
+get_approved_stable_column_expr(Relation rel, AttrNumber attnum,
+								bool require_runtime_safe)
 {
 	Form_pg_attribute attr;
 	Node	   *expr;
 
 	if (attnum <= 0 || attnum > RelationGetDescr(rel)->natts)
-		return false;
+		return NULL;
 
 	attr = TupleDescAttr(RelationGetDescr(rel), attnum - 1);
 	if (attr->attisdropped ||
 		attr->attgenerated != ATTRIBUTE_GENERATED_STORED)
-		return false;
+		return NULL;
 
 	expr = build_column_default(rel, attnum);
-	return expression_uses_whitelisted_stable(expr);
+	if (!is_approved_stable_expression(expr, require_runtime_safe))
+		return NULL;
+
+	return expr;
 }
 
 /* Check whether a relation has an affected computed column. */
 static bool
-relation_uses_whitelisted_stable(Relation rel)
+relation_has_approved_stable_column(Relation rel)
 {
 	TupleDesc	tupdesc = RelationGetDescr(rel);
 
@@ -600,7 +620,8 @@ relation_uses_whitelisted_stable(Relation rel)
 	{
 		Form_pg_attribute attr = TupleDescAttr(tupdesc, i);
 
-		if (relation_attribute_uses_whitelisted_stable(rel, attr->attnum))
+		if (get_approved_stable_column_expr(rel, attr->attnum,
+										false) != NULL)
 			return true;
 	}
 
@@ -618,45 +639,22 @@ guc_check_dml_error(const char *cmd)
 			 errhint("Verify that SET options are correct for use with indexed views and/or indexes on computed columns.")));
 }
 
-/* Check one DML target relation for an affected computed column. */
-static void
-check_dml_target(Oid relid, const char *cmd)
-{
-	Relation	rel;
-	bool		affected;
-
-	rel = relation_open(relid, AccessShareLock);
-	affected = relation_uses_whitelisted_stable(rel);
-	relation_close(rel, AccessShareLock);
-
-	if (affected)
-		guc_check_dml_error(cmd);
-}
-
-/* Validate the SET options used by the TDS bulk-copy execution path. */
+/* Validate an already-open DML target relation. */
 void
-guc_check_bulk_copy(Relation rel)
-{
-	if (sql_dialect != SQL_DIALECT_TSQL || babelfish_dump_restore ||
-		!has_mismatched_set_options())
-		return;
-
-	if (relation_uses_whitelisted_stable(rel))
-		guc_check_dml_error("INSERT");
-}
-
-/* Validate DML execution while the STABLE-function feature is enabled. */
-void
-guc_check_dml(PlannedStmt *pstmt)
+guc_check_dml_relation(Relation rel, CmdType operation)
 {
 	const char *cmd = NULL;
-	ListCell   *lc;
 
-	if (pstmt == NULL || pstmt->resultRelations == NIL ||
-		!has_mismatched_set_options())
+	if (prev_persisted_col_dml_hook)
+		prev_persisted_col_dml_hook(rel, operation);
+
+	if (!pltsql_enable_stable_func_persisted ||
+		sql_dialect != SQL_DIALECT_TSQL || babelfish_dump_restore ||
+		!has_mismatched_set_options() ||
+		!relation_has_approved_stable_column(rel))
 		return;
 
-	switch (pstmt->commandType)
+	switch (operation)
 	{
 		case CMD_INSERT:
 			cmd = "INSERT";
@@ -674,69 +672,63 @@ guc_check_dml(PlannedStmt *pstmt)
 			return;
 	}
 
-	foreach(lc, pstmt->resultRelations)
-	{
-		Index		rti = lfirst_int(lc);
-		RangeTblEntry *rte = rt_fetch(rti, pstmt->rtable);
-
-		if (rte->rtekind == RTE_RELATION)
-			check_dml_target(rte->relid, cmd);
-	}
+	guc_check_dml_error(cmd);
 }
 
 /*
  * Walk a cached query and identify Vars that reference PERSISTED computed
- * columns using whitelisted STABLE functions.  varlevelsup is followed through
- * the parent contexts so correlated references resolve against the query that
- * owns their range table.
+ * columns using approved STABLE functions.  The query stack resolves
+ * varlevelsup for correlated references against the query that owns their
+ * range table.
  */
 static bool
-query_uses_whitelisted_stable_walker(Node *node, void *context)
+query_references_approved_stable_column_walker(Node *node, void *context)
 {
-	StableColumnRefContext *ctx = (StableColumnRefContext *) context;
+	List	  **query_stack = (List **) context;
 
 	if (node == NULL)
 		return false;
 
 	if (IsA(node, Query))
 	{
-		StableColumnRefContext child;
+		bool		found;
 
-		child.query = (Query *) node;
-		child.parent = ctx;
-		return query_tree_walker(child.query,
-								 query_uses_whitelisted_stable_walker,
-								 &child, 0);
+		*query_stack = lcons(node, *query_stack);
+		found = query_tree_walker((Query *) node,
+								  query_references_approved_stable_column_walker,
+								  query_stack, 0);
+		*query_stack = list_delete_first(*query_stack);
+		return found;
 	}
 
 	if (IsA(node, Var))
 	{
 		Var		   *var = (Var *) node;
-		StableColumnRefContext *level = ctx;
+		Query	   *query;
 		RangeTblEntry *rte;
 		Relation	rel;
 		bool		found;
 
-		for (Index i = 0; i < var->varlevelsup && level != NULL; i++)
-			level = level->parent;
-
-		if (level == NULL || level->query == NULL ||
-			var->varno <= 0 ||
-			var->varno > list_length(level->query->rtable))
+		if (var->varlevelsup >= list_length(*query_stack))
 			return false;
 
-		rte = rt_fetch(var->varno, level->query->rtable);
+		query = (Query *) list_nth(*query_stack, var->varlevelsup);
+		if (var->varno <= 0 || var->varno > list_length(query->rtable))
+			return false;
+
+		rte = rt_fetch(var->varno, query->rtable);
 		if (rte->rtekind != RTE_RELATION)
 			return false;
 
 		rel = relation_open(rte->relid, AccessShareLock);
-		found = relation_attribute_uses_whitelisted_stable(rel, var->varattno);
+		found = get_approved_stable_column_expr(rel, var->varattno,
+										 true) != NULL;
 		relation_close(rel, AccessShareLock);
 		return found;
 	}
 
 	return expression_tree_walker(node,
-								  query_uses_whitelisted_stable_walker,
+								  query_references_approved_stable_column_walker,
 								  context);
 }
 
@@ -746,10 +738,11 @@ query_uses_whitelisted_stable_walker(Node *node, void *context)
  * plan's memory context and released when classification completes.
  */
 bool
-query_uses_whitelisted_stable_persisted(List *query_list)
+query_references_approved_stable_column(List *query_list)
 {
 	MemoryContext temp_context;
 	MemoryContext old_context;
+	List	   *query_stack = NIL;
 	ListCell   *lc;
 	bool		found = false;
 
@@ -761,8 +754,12 @@ query_uses_whitelisted_stable_persisted(List *query_list)
 	foreach(lc, query_list)
 	{
 		Query	   *query = lfirst_node(Query, lc);
+		bool		query_found;
 
-		if (query_uses_whitelisted_stable_walker((Node *) query, NULL))
+		query_found = query_references_approved_stable_column_walker(
+			(Node *) query, &query_stack);
+		Assert(query_stack == NIL);
+		if (query_found)
 		{
 			found = true;
 			break;
@@ -780,7 +777,6 @@ query_uses_whitelisted_stable_persisted(List *query_list)
  *
  * Only reached when the session's SET options differ from the ones the stored
  * value was computed under; see pltsql_rewrite_stable_persisted_columns().
- * Matches only
  * Vars at the current query level have varlevelsup zero.  For correlated
  * references inside nested queries, sublevels_up tracks the nesting depth so
  * the outer Var and every Var in its replacement keep the correct query level.
@@ -854,7 +850,7 @@ query_rewrite_helper(Node *node, void *context)
 }
 
 /*
- * Replace references to whitelisted STABLE PERSISTED computed columns with
+ * Replace references to approved STABLE PERSISTED computed columns with
  * their generation expressions.  This is invoked while building the custom
  * plan, leaving the cached generic plan unchanged.
  */
@@ -884,13 +880,10 @@ query_rewrite_persisted(PlannerInfo *root, Query *parse)
 			Node	   *expr_generated;
 			RewriteCtx	ctx;
 
-			if (attr->attisdropped || attr->attgenerated != ATTRIBUTE_GENERATED_STORED)
-				continue;
-
-			expr_generated = build_column_default(rel, attr->attnum);
+			expr_generated = get_approved_stable_column_expr(rel,
+													attr->attnum,
+													true);
 			if (expr_generated == NULL)
-				continue;
-			if (!expression_uses_whitelisted_stable(expr_generated))
 				continue;
 
 			ChangeVarNodes(expr_generated, 1, rindex, 0);

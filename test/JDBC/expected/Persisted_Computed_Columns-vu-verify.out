@@ -247,6 +247,67 @@ GO
 ~~ROW COUNT: 1~~
 
 
+-- The TDS bulk-copy path uses the same affected-relation validation
+CREATE TABLE pcc_bulk_dml_source (id INT, a VARCHAR(20), b VARCHAR(20))
+GO
+CREATE TABLE pcc_bulk_dml_target (
+    id INT,
+    a VARCHAR(20),
+    b VARCHAR(20),
+    c AS (a + b) PERSISTED
+)
+GO
+INSERT INTO pcc_bulk_dml_source VALUES (1, 'A', 'B'), (2, 'X', NULL)
+GO
+~~ROW COUNT: 2~~
+
+SET CONCAT_NULL_YIELDS_NULL OFF
+GO
+insertbulk#!#pcc_bulk_dml_source#!#pcc_bulk_dml_target#!#3
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: INSERT failed because the following SET options have incorrect settings: 'CONCAT_NULL_YIELDS_NULL')~~
+
+SELECT COUNT(*) AS rejected_bulk_rows FROM pcc_bulk_dml_target
+GO
+~~START~~
+int
+0
+~~END~~
+
+SET CONCAT_NULL_YIELDS_NULL ON
+GO
+insertbulk#!#pcc_bulk_dml_source#!#pcc_bulk_dml_target#!#3
+~~ROW COUNT: 4~~
+
+SELECT id, a, b, c FROM pcc_bulk_dml_target ORDER BY id
+GO
+~~START~~
+int#!#varchar#!#varchar#!#varchar
+1#!#A#!#B#!#AB
+2#!#X#!#<NULL>#!#<NULL>
+~~END~~
+
+DROP TABLE pcc_bulk_dml_source
+DROP TABLE pcc_bulk_dml_target
+GO
+
+-- Relation-level DML validation coverage
+CREATE TABLE pcc_dml_immutable (
+    id INT PRIMARY KEY,
+    a INT,
+    b INT,
+    c AS (a + b) PERSISTED
+)
+GO
+CREATE TABLE #pcc_dml_temp (
+    id INT PRIMARY KEY,
+    a VARCHAR(20),
+    b VARCHAR(20),
+    c AS (a + b) PERSISTED
+)
+GO
+
 -- DML SET-option validation applies only to whitelisted STABLE columns
 SET CONCAT_NULL_YIELDS_NULL OFF
 GO
@@ -268,6 +329,31 @@ GO
 
 ~~ERROR (Message: DELETE failed because the following SET options have incorrect settings: 'CONCAT_NULL_YIELDS_NULL')~~
 
+-- Validation happens when the target relation is initialized, even if no row matches
+UPDATE pcc_concat SET a = 'NoRow' WHERE id = -1
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: UPDATE failed because the following SET options have incorrect settings: 'CONCAT_NULL_YIELDS_NULL')~~
+
+DELETE FROM pcc_concat WHERE id = -1
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: DELETE failed because the following SET options have incorrect settings: 'CONCAT_NULL_YIELDS_NULL')~~
+
+-- Temporary affected tables use the same relation-level validation
+INSERT INTO #pcc_dml_temp VALUES (1, 'X', NULL)
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: INSERT failed because the following SET options have incorrect settings: 'CONCAT_NULL_YIELDS_NULL')~~
+
+-- IMMUTABLE-only computed columns are outside this feature's DML validation
+INSERT INTO pcc_dml_immutable VALUES (1, 2, 3)
+GO
+~~ROW COUNT: 1~~
+
 
 -- Tables without affected computed columns remain unchanged
 INSERT INTO pcc_normal VALUES (2, 'no_stable_computed_col')
@@ -275,6 +361,23 @@ GO
 ~~ROW COUNT: 1~~
 
 SET CONCAT_NULL_YIELDS_NULL ON
+GO
+SELECT id, a, b, c FROM pcc_dml_immutable
+GO
+~~START~~
+int#!#int#!#int#!#int
+1#!#2#!#3#!#5
+~~END~~
+
+SELECT COUNT(*) AS temp_rows FROM #pcc_dml_temp
+GO
+~~START~~
+int
+0
+~~END~~
+
+DROP TABLE #pcc_dml_temp
+DROP TABLE pcc_dml_immutable
 GO
 
 -- SELECT re-evaluation
@@ -474,7 +577,7 @@ Aggregate  (cost=17.87..17.88 rows=1 width=4)
 
 ~~START~~
 text
-Babelfish T-SQL Batch Parsing Time: 0.169 ms
+Babelfish T-SQL Batch Parsing Time: 0.153 ms
 ~~END~~
 
 SET BABELFISH_SHOWPLAN_ALL OFF
@@ -497,7 +600,7 @@ Aggregate  (cost=19.45..19.46 rows=1 width=4)
 
 ~~START~~
 text
-Babelfish T-SQL Batch Parsing Time: 0.072 ms
+Babelfish T-SQL Batch Parsing Time: 0.069 ms
 ~~END~~
 
 SET BABELFISH_SHOWPLAN_ALL OFF
@@ -555,7 +658,7 @@ Seq Scan on pcc_bulk  (cost=0.00..19.45 rows=3 width=4)
 
 ~~START~~
 text
-Babelfish T-SQL Batch Parsing Time: 0.067 ms
+Babelfish T-SQL Batch Parsing Time: 0.068 ms
 ~~END~~
 
 SET BABELFISH_SHOWPLAN_ALL OFF
@@ -1195,6 +1298,18 @@ INSERT INTO pcc_part_concat (id, first_name, last_name) VALUES
 GO
 ~~ROW COUNT: 5~~
 
+
+-- Routed partition inserts are validated after the target partition is opened
+SET CONCAT_NULL_YIELDS_NULL OFF
+GO
+INSERT INTO pcc_part_concat (id, first_name, last_name) VALUES (55, 'Wrong', NULL)
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: INSERT failed because the following SET options have incorrect settings: 'CONCAT_NULL_YIELDS_NULL')~~
+
+SET CONCAT_NULL_YIELDS_NULL ON
+GO
 
 -- SELECT with correct GUCs on partitioned table
 SELECT * FROM pcc_part_concat ORDER BY id

@@ -14,19 +14,19 @@
 #include "nodes/pathnodes.h"
 #include "utils/relcache.h"
 
+#define MAX_WHITELIST_FUNC_ARGS 5
+
 /* Extra validation for functions deterministic only for certain arguments. */
 typedef bool (*whitelist_validator) (HeapTuple procTup, FuncExpr *f);
 
-#define MAX_WHITELIST_FUNC_ARGS 5
-
-typedef struct
+typedef struct WhitelistArgType
 {
 	const char *nspname;
 	const char *typname;
 } WhitelistArgType;
 
-/* Entry for exact whitelisted function signature lookup */
-typedef struct
+/* One exact function signature approved for a PERSISTED expression. */
+typedef struct FuncEntry
 {
 	const char *funcname;
 	const char *nspname;
@@ -35,7 +35,16 @@ typedef struct
 	whitelist_validator validate;	/* NULL: nothing beyond volatility */
 } FuncEntry;
 
-typedef struct
+/* State retained while validating a generated-column expression. */
+typedef struct StableExpressionCheckContext
+{
+	bool		found_approved_stable;
+	/* Apply the stricter security rules used by SELECT-time rewriting. */
+	bool		require_runtime_safe;
+} StableExpressionCheckContext;
+
+/* State used while replacing one computed-column Var in a query tree. */
+typedef struct RewriteCtx
 {
 	PlannerInfo *root;
 	int			varno;
@@ -50,12 +59,10 @@ extern Node *stable_persisted_hook(Node *expr);
 /* GUC check functions for PERSISTED computed columns */
 extern bool has_mismatched_set_options(void);
 extern char *get_mismatched_persisted_gucs(void);
-extern void guc_check_dml(PlannedStmt *pstmt);
-extern void guc_check_bulk_copy(Relation rel);
+extern void guc_check_dml_relation(Relation rel, CmdType operation);
 
-/* Classify expressions and cached queries that need SET-sensitive rewriting */
-extern bool expression_uses_whitelisted_stable(Node *expr);
-extern bool query_uses_whitelisted_stable_persisted(List *query_list);
+/* Classify cached queries that need SET-sensitive rewriting */
+extern bool query_references_approved_stable_column(List *query_list);
 
 /* Rewrite STABLE computed-column references in SELECT when SET options differ */
 extern void query_rewrite_persisted(PlannerInfo *root, Query *parse);
