@@ -4931,10 +4931,9 @@ Not Equal
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) = CAST(0x07E30610 AS varbinary(8)) THEN 'Equal' ELSE 'Not Equal' END;
 GO
-~~START~~
-varchar
-Not Equal
-~~END~~
+~~ERROR (Code: 517)~~
+
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) = CAST('2023-06-16' AS char(10)) THEN 'Equal' ELSE 'Not Equal' END;
 GO
@@ -5008,39 +5007,39 @@ Not Equal
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) = CAST(20230616 AS decimal(8,0)) THEN 'Equal' ELSE 'Not Equal' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) = CAST(20230616 AS numeric(8,0)) THEN 'Equal' ELSE 'Not Equal' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) = CAST(20230616 AS float) THEN 'Equal' ELSE 'Not Equal' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) = CAST(20230616 AS real) THEN 'Equal' ELSE 'Not Equal' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) = CAST(20230616 AS bigint) THEN 'Equal' ELSE 'Not Equal' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) = CAST(20230616 AS int) THEN 'Equal' ELSE 'Not Equal' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) = CAST(20230 AS smallint) THEN 'Equal' ELSE 'Not Equal' END;
 GO
@@ -5060,9 +5059,9 @@ SELECT CASE WHEN CAST('2023-06-16' AS DATE) = CAST(20230616 AS money) THEN 'Equa
 GO
 ~~START~~
 varchar
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) = CAST(20230 AS smallmoney) THEN 'Equal' ELSE 'Not Equal' END;
 GO
@@ -5087,10 +5086,9 @@ Not Equal
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) = CAST(0x07E30610 AS image) THEN 'Equal' ELSE 'Not Equal' END;
 GO
-~~START~~
-varchar
-Not Equal
-~~END~~
+~~ERROR (Code: 517)~~
+
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) = CAST('2023-06-16' AS text) THEN 'Equal' ELSE 'Not Equal' END;
 GO
@@ -5130,10 +5128,9 @@ Not Equal
 
 SELECT CASE WHEN CAST(0x07E30610 AS varbinary(8)) = CAST('2023-06-16' AS DATE) THEN 'Equal' ELSE 'Not Equal' END;
 GO
-~~START~~
-varchar
-Not Equal
-~~END~~
+~~ERROR (Code: 517)~~
+
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS char(10)) = CAST('2023-06-16' AS DATE) THEN 'Equal' ELSE 'Not Equal' END;
 GO
@@ -5207,39 +5204,39 @@ Not Equal
 
 SELECT CASE WHEN CAST(20230616 AS decimal(8,0)) = CAST('2023-06-16' AS DATE) THEN 'Equal' ELSE 'Not Equal' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST(20230616 AS numeric(8,0)) = CAST('2023-06-16' AS DATE) THEN 'Equal' ELSE 'Not Equal' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST(20230616 AS float) = CAST('2023-06-16' AS DATE) THEN 'Equal' ELSE 'Not Equal' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST(20230616 AS real) = CAST('2023-06-16' AS DATE) THEN 'Equal' ELSE 'Not Equal' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST(20230616 AS bigint) = CAST('2023-06-16' AS DATE) THEN 'Equal' ELSE 'Not Equal' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST(20230616 AS int) = CAST('2023-06-16' AS DATE) THEN 'Equal' ELSE 'Not Equal' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST(20230 AS smallint) = CAST('2023-06-16' AS DATE) THEN 'Equal' ELSE 'Not Equal' END;
 GO
@@ -5259,9 +5256,9 @@ SELECT CASE WHEN CAST(20230616 AS money) = CAST('2023-06-16' AS DATE) THEN 'Equa
 GO
 ~~START~~
 varchar
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST(20230 AS smallmoney) = CAST('2023-06-16' AS DATE) THEN 'Equal' ELSE 'Not Equal' END;
 GO
@@ -5286,10 +5283,9 @@ Not Equal
 
 SELECT CASE WHEN CAST(0x07E30610 AS image) = CAST('2023-06-16' AS DATE) THEN 'Equal' ELSE 'Not Equal' END;
 GO
-~~START~~
-varchar
-Not Equal
-~~END~~
+~~ERROR (Code: 517)~~
+
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS text) = CAST('2023-06-16' AS DATE) THEN 'Equal' ELSE 'Not Equal' END;
 GO
@@ -5329,10 +5325,9 @@ Not Equal
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) <> CAST(0x07E30610 AS varbinary(8)) THEN 'Not Equal' ELSE 'Equal' END;
 GO
-~~START~~
-varchar
-Not Equal
-~~END~~
+~~ERROR (Code: 517)~~
+
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) <> CAST('2023-06-16' AS char(10)) THEN 'Not Equal' ELSE 'Equal' END;
 GO
@@ -5406,39 +5401,39 @@ Not Equal
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) <> CAST(20230616 AS decimal(8,0)) THEN 'Not Equal' ELSE 'Equal' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) <> CAST(20230616 AS numeric(8,0)) THEN 'Not Equal' ELSE 'Equal' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) <> CAST(20230616 AS float) THEN 'Not Equal' ELSE 'Equal' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) <> CAST(20230616 AS real) THEN 'Not Equal' ELSE 'Equal' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) <> CAST(20230616 AS bigint) THEN 'Not Equal' ELSE 'Equal' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) <> CAST(20230616 AS int) THEN 'Not Equal' ELSE 'Equal' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) <> CAST(20230 AS smallint) THEN 'Not Equal' ELSE 'Equal' END;
 GO
@@ -5458,9 +5453,9 @@ SELECT CASE WHEN CAST('2023-06-16' AS DATE) <> CAST(20230616 AS money) THEN 'Not
 GO
 ~~START~~
 varchar
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) <> CAST(20230 AS smallmoney) THEN 'Not Equal' ELSE 'Equal' END;
 GO
@@ -5485,10 +5480,9 @@ Not Equal
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) <> CAST(0x07E30610 AS image) THEN 'Not Equal' ELSE 'Equal' END;
 GO
-~~START~~
-varchar
-Not Equal
-~~END~~
+~~ERROR (Code: 517)~~
+
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) <> CAST('2023-06-16' AS text) THEN 'Not Equal' ELSE 'Equal' END;
 GO
@@ -5528,10 +5522,9 @@ Not Equal
 
 SELECT CASE WHEN CAST(0x07E30610 AS varbinary(8)) <> CAST('2023-06-16' AS DATE) THEN 'Not Equal' ELSE 'Equal' END;
 GO
-~~START~~
-varchar
-Not Equal
-~~END~~
+~~ERROR (Code: 517)~~
+
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS char(10)) <> CAST('2023-06-16' AS DATE) THEN 'Not Equal' ELSE 'Equal' END;
 GO
@@ -5605,39 +5598,39 @@ Not Equal
 
 SELECT CASE WHEN CAST(20230616 AS decimal(8,0)) <> CAST('2023-06-16' AS DATE) THEN 'Not Equal' ELSE 'Equal' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST(20230616 AS numeric(8,0)) <> CAST('2023-06-16' AS DATE) THEN 'Not Equal' ELSE 'Equal' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST(20230616 AS float) <> CAST('2023-06-16' AS DATE) THEN 'Not Equal' ELSE 'Equal' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST(20230616 AS real) <> CAST('2023-06-16' AS DATE) THEN 'Not Equal' ELSE 'Equal' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST(20230616 AS bigint) <> CAST('2023-06-16' AS DATE) THEN 'Not Equal' ELSE 'Equal' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST(20230616 AS int) <> CAST('2023-06-16' AS DATE) THEN 'Not Equal' ELSE 'Equal' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST(20230 AS smallint) <> CAST('2023-06-16' AS DATE) THEN 'Not Equal' ELSE 'Equal' END;
 GO
@@ -5657,9 +5650,9 @@ SELECT CASE WHEN CAST(20230616 AS money) <> CAST('2023-06-16' AS DATE) THEN 'Not
 GO
 ~~START~~
 varchar
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST(20230 AS smallmoney) <> CAST('2023-06-16' AS DATE) THEN 'Not Equal' ELSE 'Equal' END;
 GO
@@ -5684,10 +5677,9 @@ Not Equal
 
 SELECT CASE WHEN CAST(0x07E30610 AS image) <> CAST('2023-06-16' AS DATE) THEN 'Not Equal' ELSE 'Equal' END;
 GO
-~~START~~
-varchar
-Not Equal
-~~END~~
+~~ERROR (Code: 517)~~
+
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS text) <> CAST('2023-06-16' AS DATE) THEN 'Not Equal' ELSE 'Equal' END;
 GO
@@ -5727,10 +5719,9 @@ Not Less Than
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) < CAST(0x07E30610 AS varbinary(8)) THEN 'Less Than' ELSE 'Not Less Than' END;
 GO
-~~START~~
-varchar
-Not Less Than
-~~END~~
+~~ERROR (Code: 517)~~
+
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) < CAST('2023-06-16' AS char(10)) THEN 'Less Than' ELSE 'Not Less Than' END;
 GO
@@ -5804,39 +5795,39 @@ Less Than
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) < CAST(20230616 AS decimal(8,0)) THEN 'Less Than' ELSE 'Not Less Than' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) < CAST(20230616 AS numeric(8,0)) THEN 'Less Than' ELSE 'Not Less Than' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) < CAST(20230616 AS float) THEN 'Less Than' ELSE 'Not Less Than' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) < CAST(20230616 AS real) THEN 'Less Than' ELSE 'Not Less Than' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) < CAST(20230616 AS bigint) THEN 'Less Than' ELSE 'Not Less Than' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) < CAST(20230616 AS int) THEN 'Less Than' ELSE 'Not Less Than' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) < CAST(20230 AS smallint) THEN 'Less Than' ELSE 'Not Less Than' END;
 GO
@@ -5856,9 +5847,9 @@ SELECT CASE WHEN CAST('2023-06-16' AS DATE) < CAST(20230616 AS money) THEN 'Less
 GO
 ~~START~~
 varchar
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) < CAST(20230 AS smallmoney) THEN 'Less Than' ELSE 'Not Less Than' END;
 GO
@@ -5883,10 +5874,9 @@ Not Less Than
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) < CAST(0x07E30610 AS image) THEN 'Less Than' ELSE 'Not Less Than' END;
 GO
-~~START~~
-varchar
-Not Less Than
-~~END~~
+~~ERROR (Code: 517)~~
+
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) < CAST('2023-06-16' AS text) THEN 'Less Than' ELSE 'Not Less Than' END;
 GO
@@ -5926,10 +5916,9 @@ Less Than
 
 SELECT CASE WHEN CAST(0x07E30610 AS varbinary(8)) < CAST('2023-06-16' AS DATE) THEN 'Less Than' ELSE 'Not Less Than' END;
 GO
-~~START~~
-varchar
-Less Than
-~~END~~
+~~ERROR (Code: 517)~~
+
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS char(10)) < CAST('2023-06-16' AS DATE) THEN 'Less Than' ELSE 'Not Less Than' END;
 GO
@@ -6003,39 +5992,39 @@ Not Less Than
 
 SELECT CASE WHEN CAST(20230616 AS decimal(8,0)) < CAST('2023-06-16' AS DATE) THEN 'Less Than' ELSE 'Not Less Than' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST(20230616 AS numeric(8,0)) < CAST('2023-06-16' AS DATE) THEN 'Less Than' ELSE 'Not Less Than' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST(20230616 AS float) < CAST('2023-06-16' AS DATE) THEN 'Less Than' ELSE 'Not Less Than' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST(20230616 AS real) < CAST('2023-06-16' AS DATE) THEN 'Less Than' ELSE 'Not Less Than' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST(20230616 AS bigint) < CAST('2023-06-16' AS DATE) THEN 'Less Than' ELSE 'Not Less Than' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST(20230616 AS int) < CAST('2023-06-16' AS DATE) THEN 'Less Than' ELSE 'Not Less Than' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST(20230 AS smallint) < CAST('2023-06-16' AS DATE) THEN 'Less Than' ELSE 'Not Less Than' END;
 GO
@@ -6055,9 +6044,9 @@ SELECT CASE WHEN CAST(20230616 AS money) < CAST('2023-06-16' AS DATE) THEN 'Less
 GO
 ~~START~~
 varchar
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST(20230 AS smallmoney) < CAST('2023-06-16' AS DATE) THEN 'Less Than' ELSE 'Not Less Than' END;
 GO
@@ -6082,10 +6071,9 @@ Less Than
 
 SELECT CASE WHEN CAST(0x07E30610 AS image) < CAST('2023-06-16' AS DATE) THEN 'Less Than' ELSE 'Not Less Than' END;
 GO
-~~START~~
-varchar
-Less Than
-~~END~~
+~~ERROR (Code: 517)~~
+
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS text) < CAST('2023-06-16' AS DATE) THEN 'Less Than' ELSE 'Not Less Than' END;
 GO
@@ -6125,10 +6113,9 @@ Greater Than
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) <= CAST(0x07E30610 AS varbinary(8)) THEN 'Less Than or Equal' ELSE 'Greater Than' END;
 GO
-~~START~~
-varchar
-Greater Than
-~~END~~
+~~ERROR (Code: 517)~~
+
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) <= CAST('2023-06-16' AS char(10)) THEN 'Less Than or Equal' ELSE 'Greater Than' END;
 GO
@@ -6202,39 +6189,39 @@ Less Than or Equal
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) <= CAST(20230616 AS decimal(8,0)) THEN 'Less Than or Equal' ELSE 'Greater Than' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) <= CAST(20230616 AS numeric(8,0)) THEN 'Less Than or Equal' ELSE 'Greater Than' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) <= CAST(20230616 AS float) THEN 'Less Than or Equal' ELSE 'Greater Than' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) <= CAST(20230616 AS real) THEN 'Less Than or Equal' ELSE 'Greater Than' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) <= CAST(20230616 AS bigint) THEN 'Less Than or Equal' ELSE 'Greater Than' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) <= CAST(20230616 AS int) THEN 'Less Than or Equal' ELSE 'Greater Than' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) <= CAST(20230 AS smallint) THEN 'Less Than or Equal' ELSE 'Greater Than' END;
 GO
@@ -6254,9 +6241,9 @@ SELECT CASE WHEN CAST('2023-06-16' AS DATE) <= CAST(20230616 AS money) THEN 'Les
 GO
 ~~START~~
 varchar
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) <= CAST(20230 AS smallmoney) THEN 'Less Than or Equal' ELSE 'Greater Than' END;
 GO
@@ -6281,10 +6268,9 @@ Greater Than
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) <= CAST(0x07E30610 AS image) THEN 'Less Than or Equal' ELSE 'Greater Than' END;
 GO
-~~START~~
-varchar
-Greater Than
-~~END~~
+~~ERROR (Code: 517)~~
+
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) <= CAST('2023-06-16' AS text) THEN 'Less Than or Equal' ELSE 'Greater Than' END;
 GO
@@ -6324,10 +6310,9 @@ Less Than or Equal
 
 SELECT CASE WHEN CAST(0x07E30610 AS varbinary(8)) <= CAST('2023-06-16' AS DATE) THEN 'Less Than or Equal' ELSE 'Greater Than' END;
 GO
-~~START~~
-varchar
-Less Than or Equal
-~~END~~
+~~ERROR (Code: 517)~~
+
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS char(10)) <= CAST('2023-06-16' AS DATE) THEN 'Less Than or Equal' ELSE 'Greater Than' END;
 GO
@@ -6401,39 +6386,39 @@ Greater Than
 
 SELECT CASE WHEN CAST(20230616 AS decimal(8,0)) <= CAST('2023-06-16' AS DATE) THEN 'Less Than or Equal' ELSE 'Greater Than' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST(20230616 AS numeric(8,0)) <= CAST('2023-06-16' AS DATE) THEN 'Less Than or Equal' ELSE 'Greater Than' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST(20230616 AS float) <= CAST('2023-06-16' AS DATE) THEN 'Less Than or Equal' ELSE 'Greater Than' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST(20230616 AS real) <= CAST('2023-06-16' AS DATE) THEN 'Less Than or Equal' ELSE 'Greater Than' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST(20230616 AS bigint) <= CAST('2023-06-16' AS DATE) THEN 'Less Than or Equal' ELSE 'Greater Than' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST(20230616 AS int) <= CAST('2023-06-16' AS DATE) THEN 'Less Than or Equal' ELSE 'Greater Than' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST(20230 AS smallint) <= CAST('2023-06-16' AS DATE) THEN 'Less Than or Equal' ELSE 'Greater Than' END;
 GO
@@ -6453,9 +6438,9 @@ SELECT CASE WHEN CAST(20230616 AS money) <= CAST('2023-06-16' AS DATE) THEN 'Les
 GO
 ~~START~~
 varchar
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST(20230 AS smallmoney) <= CAST('2023-06-16' AS DATE) THEN 'Less Than or Equal' ELSE 'Greater Than' END;
 GO
@@ -6480,10 +6465,9 @@ Less Than or Equal
 
 SELECT CASE WHEN CAST(0x07E30610 AS image) <= CAST('2023-06-16' AS DATE) THEN 'Less Than or Equal' ELSE 'Greater Than' END;
 GO
-~~START~~
-varchar
-Less Than or Equal
-~~END~~
+~~ERROR (Code: 517)~~
+
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS text) <= CAST('2023-06-16' AS DATE) THEN 'Less Than or Equal' ELSE 'Greater Than' END;
 GO
@@ -6523,10 +6507,9 @@ Greater Than
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) > CAST(0x07E30610 AS varbinary(8)) THEN 'Greater Than' ELSE 'Not Greater Than' END;
 GO
-~~START~~
-varchar
-Greater Than
-~~END~~
+~~ERROR (Code: 517)~~
+
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) > CAST('2023-06-16' AS char(10)) THEN 'Greater Than' ELSE 'Not Greater Than' END;
 GO
@@ -6600,39 +6583,39 @@ Not Greater Than
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) > CAST(20230616 AS decimal(8,0)) THEN 'Greater Than' ELSE 'Not Greater Than' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) > CAST(20230616 AS numeric(8,0)) THEN 'Greater Than' ELSE 'Not Greater Than' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) > CAST(20230616 AS float) THEN 'Greater Than' ELSE 'Not Greater Than' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) > CAST(20230616 AS real) THEN 'Greater Than' ELSE 'Not Greater Than' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) > CAST(20230616 AS bigint) THEN 'Greater Than' ELSE 'Not Greater Than' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) > CAST(20230616 AS int) THEN 'Greater Than' ELSE 'Not Greater Than' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) > CAST(20230 AS smallint) THEN 'Greater Than' ELSE 'Not Greater Than' END;
 GO
@@ -6652,9 +6635,9 @@ SELECT CASE WHEN CAST('2023-06-16' AS DATE) > CAST(20230616 AS money) THEN 'Grea
 GO
 ~~START~~
 varchar
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) > CAST(20230 AS smallmoney) THEN 'Greater Than' ELSE 'Not Greater Than' END;
 GO
@@ -6679,10 +6662,9 @@ Greater Than
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) > CAST(0x07E30610 AS image) THEN 'Greater Than' ELSE 'Not Greater Than' END;
 GO
-~~START~~
-varchar
-Greater Than
-~~END~~
+~~ERROR (Code: 517)~~
+
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) > CAST('2023-06-16' AS text) THEN 'Greater Than' ELSE 'Not Greater Than' END;
 GO
@@ -6722,10 +6704,9 @@ Not Greater Than
 
 SELECT CASE WHEN CAST(0x07E30610 AS varbinary(8)) > CAST('2023-06-16' AS DATE) THEN 'Greater Than' ELSE 'Not Greater Than' END;
 GO
-~~START~~
-varchar
-Not Greater Than
-~~END~~
+~~ERROR (Code: 517)~~
+
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS char(10)) > CAST('2023-06-16' AS DATE) THEN 'Greater Than' ELSE 'Not Greater Than' END;
 GO
@@ -6799,39 +6780,39 @@ Greater Than
 
 SELECT CASE WHEN CAST(20230616 AS decimal(8,0)) > CAST('2023-06-16' AS DATE) THEN 'Greater Than' ELSE 'Not Greater Than' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST(20230616 AS numeric(8,0)) > CAST('2023-06-16' AS DATE) THEN 'Greater Than' ELSE 'Not Greater Than' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST(20230616 AS float) > CAST('2023-06-16' AS DATE) THEN 'Greater Than' ELSE 'Not Greater Than' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST(20230616 AS real) > CAST('2023-06-16' AS DATE) THEN 'Greater Than' ELSE 'Not Greater Than' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST(20230616 AS bigint) > CAST('2023-06-16' AS DATE) THEN 'Greater Than' ELSE 'Not Greater Than' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST(20230616 AS int) > CAST('2023-06-16' AS DATE) THEN 'Greater Than' ELSE 'Not Greater Than' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST(20230 AS smallint) > CAST('2023-06-16' AS DATE) THEN 'Greater Than' ELSE 'Not Greater Than' END;
 GO
@@ -6851,9 +6832,9 @@ SELECT CASE WHEN CAST(20230616 AS money) > CAST('2023-06-16' AS DATE) THEN 'Grea
 GO
 ~~START~~
 varchar
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST(20230 AS smallmoney) > CAST('2023-06-16' AS DATE) THEN 'Greater Than' ELSE 'Not Greater Than' END;
 GO
@@ -6878,10 +6859,9 @@ Not Greater Than
 
 SELECT CASE WHEN CAST(0x07E30610 AS image) > CAST('2023-06-16' AS DATE) THEN 'Greater Than' ELSE 'Not Greater Than' END;
 GO
-~~START~~
-varchar
-Not Greater Than
-~~END~~
+~~ERROR (Code: 517)~~
+
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS text) > CAST('2023-06-16' AS DATE) THEN 'Greater Than' ELSE 'Not Greater Than' END;
 GO
@@ -6921,10 +6901,9 @@ Greater Than or Equal
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) >= CAST(0x07E30610 AS varbinary(8)) THEN 'Greater Than or Equal' ELSE 'Less Than' END;
 GO
-~~START~~
-varchar
-Greater Than or Equal
-~~END~~
+~~ERROR (Code: 517)~~
+
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) >= CAST('2023-06-16' AS char(10)) THEN 'Greater Than or Equal' ELSE 'Less Than' END;
 GO
@@ -6998,39 +6977,39 @@ Less Than
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) >= CAST(20230616 AS decimal(8,0)) THEN 'Greater Than or Equal' ELSE 'Less Than' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) >= CAST(20230616 AS numeric(8,0)) THEN 'Greater Than or Equal' ELSE 'Less Than' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) >= CAST(20230616 AS float) THEN 'Greater Than or Equal' ELSE 'Less Than' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) >= CAST(20230616 AS real) THEN 'Greater Than or Equal' ELSE 'Less Than' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) >= CAST(20230616 AS bigint) THEN 'Greater Than or Equal' ELSE 'Less Than' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) >= CAST(20230616 AS int) THEN 'Greater Than or Equal' ELSE 'Less Than' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) >= CAST(20230 AS smallint) THEN 'Greater Than or Equal' ELSE 'Less Than' END;
 GO
@@ -7050,9 +7029,9 @@ SELECT CASE WHEN CAST('2023-06-16' AS DATE) >= CAST(20230616 AS money) THEN 'Gre
 GO
 ~~START~~
 varchar
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) >= CAST(20230 AS smallmoney) THEN 'Greater Than or Equal' ELSE 'Less Than' END;
 GO
@@ -7077,10 +7056,9 @@ Greater Than or Equal
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) >= CAST(0x07E30610 AS image) THEN 'Greater Than or Equal' ELSE 'Less Than' END;
 GO
-~~START~~
-varchar
-Greater Than or Equal
-~~END~~
+~~ERROR (Code: 517)~~
+
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS DATE) >= CAST('2023-06-16' AS text) THEN 'Greater Than or Equal' ELSE 'Less Than' END;
 GO
@@ -7120,10 +7098,9 @@ Less Than
 
 SELECT CASE WHEN CAST(0x07E30610 AS varbinary(8)) >= CAST('2023-06-16' AS DATE) THEN 'Greater Than or Equal' ELSE 'Less Than' END;
 GO
-~~START~~
-varchar
-Less Than
-~~END~~
+~~ERROR (Code: 517)~~
+
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS char(10)) >= CAST('2023-06-16' AS DATE) THEN 'Greater Than or Equal' ELSE 'Less Than' END;
 GO
@@ -7197,39 +7174,39 @@ Greater Than or Equal
 
 SELECT CASE WHEN CAST(20230616 AS decimal(8,0)) >= CAST('2023-06-16' AS DATE) THEN 'Greater Than or Equal' ELSE 'Less Than' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST(20230616 AS numeric(8,0)) >= CAST('2023-06-16' AS DATE) THEN 'Greater Than or Equal' ELSE 'Less Than' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST(20230616 AS float) >= CAST('2023-06-16' AS DATE) THEN 'Greater Than or Equal' ELSE 'Less Than' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST(20230616 AS real) >= CAST('2023-06-16' AS DATE) THEN 'Greater Than or Equal' ELSE 'Less Than' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST(20230616 AS bigint) >= CAST('2023-06-16' AS DATE) THEN 'Greater Than or Equal' ELSE 'Less Than' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST(20230616 AS int) >= CAST('2023-06-16' AS DATE) THEN 'Greater Than or Equal' ELSE 'Less Than' END;
 GO
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST(20230 AS smallint) >= CAST('2023-06-16' AS DATE) THEN 'Greater Than or Equal' ELSE 'Less Than' END;
 GO
@@ -7249,9 +7226,9 @@ SELECT CASE WHEN CAST(20230616 AS money) >= CAST('2023-06-16' AS DATE) THEN 'Gre
 GO
 ~~START~~
 varchar
-~~ERROR (Code: 33557097)~~
+~~ERROR (Code: 517)~~
 
-~~ERROR (Message: data out of range for smalldatetime)~~
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST(20230 AS smallmoney) >= CAST('2023-06-16' AS DATE) THEN 'Greater Than or Equal' ELSE 'Less Than' END;
 GO
@@ -7276,10 +7253,9 @@ Less Than
 
 SELECT CASE WHEN CAST(0x07E30610 AS image) >= CAST('2023-06-16' AS DATE) THEN 'Greater Than or Equal' ELSE 'Less Than' END;
 GO
-~~START~~
-varchar
-Less Than
-~~END~~
+~~ERROR (Code: 517)~~
+
+~~ERROR (Message: data out of range for datetime)~~
 
 SELECT CASE WHEN CAST('2023-06-16' AS text) >= CAST('2023-06-16' AS DATE) THEN 'Greater Than or Equal' ELSE 'Less Than' END;
 GO

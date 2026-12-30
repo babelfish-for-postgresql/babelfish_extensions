@@ -1,0 +1,557 @@
+-- psql
+-- statistics on a sql_variant column with both date and datetime values
+ANALYZE master_dbo.date_datetime_cmp_sv;
+GO
+
+ANALYZE master_dbo.date_datetime_cmp_t1;
+GO
+
+-- tsql
+-- compare date with datetime, both argument orders
+SELECT id,
+       CASE WHEN date_col =  datetime_col THEN 1 ELSE 0 END AS eq,
+       CASE WHEN date_col <> datetime_col THEN 1 ELSE 0 END AS ne,
+       CASE WHEN date_col <  datetime_col THEN 1 ELSE 0 END AS lt,
+       CASE WHEN date_col <= datetime_col THEN 1 ELSE 0 END AS le,
+       CASE WHEN date_col >  datetime_col THEN 1 ELSE 0 END AS gt,
+       CASE WHEN date_col >= datetime_col THEN 1 ELSE 0 END AS ge
+FROM date_datetime_cmp_t2 ORDER BY id;
+GO
+~~START~~
+int#!#int#!#int#!#int#!#int#!#int#!#int
+1#!#0#!#1#!#1#!#1#!#0#!#0
+2#!#1#!#0#!#0#!#1#!#0#!#1
+3#!#0#!#1#!#1#!#1#!#0#!#0
+4#!#1#!#0#!#0#!#1#!#0#!#1
+5#!#0#!#1#!#0#!#0#!#1#!#1
+6#!#1#!#0#!#0#!#1#!#0#!#1
+7#!#0#!#1#!#1#!#1#!#0#!#0
+8#!#0#!#0#!#0#!#0#!#0#!#0
+9#!#0#!#0#!#0#!#0#!#0#!#0
+10#!#0#!#1#!#1#!#1#!#0#!#0
+~~END~~
+
+
+SELECT id,
+       CASE WHEN datetime_col =  date_col THEN 1 ELSE 0 END AS eq,
+       CASE WHEN datetime_col <> date_col THEN 1 ELSE 0 END AS ne,
+       CASE WHEN datetime_col <  date_col THEN 1 ELSE 0 END AS lt,
+       CASE WHEN datetime_col <= date_col THEN 1 ELSE 0 END AS le,
+       CASE WHEN datetime_col >  date_col THEN 1 ELSE 0 END AS gt,
+       CASE WHEN datetime_col >= date_col THEN 1 ELSE 0 END AS ge
+FROM date_datetime_cmp_t2 ORDER BY id;
+GO
+~~START~~
+int#!#int#!#int#!#int#!#int#!#int#!#int
+1#!#0#!#1#!#0#!#0#!#1#!#1
+2#!#1#!#0#!#0#!#1#!#0#!#1
+3#!#0#!#1#!#0#!#0#!#1#!#1
+4#!#1#!#0#!#0#!#1#!#0#!#1
+5#!#0#!#1#!#1#!#1#!#0#!#0
+6#!#1#!#0#!#0#!#1#!#0#!#1
+7#!#0#!#1#!#0#!#0#!#1#!#1
+8#!#0#!#0#!#0#!#0#!#0#!#0
+9#!#0#!#0#!#0#!#0#!#0#!#0
+10#!#0#!#1#!#0#!#0#!#1#!#1
+~~END~~
+
+
+SELECT COUNT(*) AS n FROM date_datetime_cmp_t2 WHERE datetime_col > CAST('0001-01-01' AS DATE);
+GO
+~~START~~
+int
+9
+~~END~~
+
+
+SELECT COUNT(*) AS n FROM date_datetime_cmp_t2 WHERE CAST('0001-01-01' AS DATE) < datetime_col;
+GO
+~~START~~
+int
+9
+~~END~~
+
+
+-- an explicit cast of a date outside the datetime range still fails
+SELECT CAST(CAST('0001-01-01' AS DATE) AS DATETIME);
+GO
+~~START~~
+datetime
+~~ERROR (Code: 517)~~
+
+~~ERROR (Message: data out of range for datetime)~~
+
+
+-- join on date = datetime
+SELECT a.id, b.id FROM date_datetime_cmp_t2 a JOIN date_datetime_cmp_t2 b ON a.date_col = b.datetime_col ORDER BY a.id, b.id;
+GO
+~~START~~
+int#!#int
+2#!#2
+2#!#10
+3#!#2
+3#!#10
+4#!#4
+6#!#6
+7#!#6
+9#!#4
+~~END~~
+
+
+EXEC date_datetime_cmp_p1;
+GO
+~~START~~
+int
+1
+3
+7
+10
+~~END~~
+
+
+EXEC date_datetime_cmp_p2;
+GO
+~~START~~
+int
+1
+2
+3
+4
+6
+7
+10
+~~END~~
+
+
+-- sql_variant compares date with datetime
+SELECT id, CAST(SQL_VARIANT_PROPERTY(v, 'BaseType') AS VARCHAR(20)) AS base_type FROM date_datetime_cmp_sv ORDER BY v, id;
+GO
+~~START~~
+int#!#varchar
+1#!#date
+5#!#datetime
+4#!#date
+6#!#datetime
+2#!#datetime
+3#!#date
+~~END~~
+
+
+SELECT a.id, b.id,
+       CASE WHEN a.v < b.v THEN 'lt' WHEN a.v = b.v THEN 'eq' ELSE 'gt' END AS cmp
+FROM date_datetime_cmp_sv a JOIN date_datetime_cmp_sv b ON a.id < b.id ORDER BY a.id, b.id;
+GO
+~~START~~
+int#!#int#!#varchar
+1#!#2#!#lt
+1#!#3#!#lt
+1#!#4#!#lt
+1#!#5#!#lt
+1#!#6#!#lt
+2#!#3#!#lt
+2#!#4#!#gt
+2#!#5#!#gt
+2#!#6#!#gt
+3#!#4#!#gt
+3#!#5#!#gt
+3#!#6#!#gt
+4#!#5#!#gt
+4#!#6#!#eq
+5#!#6#!#lt
+~~END~~
+
+
+-- results on the indexed table
+SELECT COUNT(*) FROM date_datetime_cmp_t1 WHERE datetime_col > CAST('0001-01-01' AS DATE);
+GO
+~~START~~
+int
+1030
+~~END~~
+
+
+SELECT * FROM date_datetime_cmp_v_dt_eq;
+GO
+~~START~~
+int
+10
+~~END~~
+
+
+SELECT * FROM date_datetime_cmp_v_d_eq;
+GO
+~~START~~
+int
+10
+~~END~~
+
+
+SELECT * FROM date_datetime_cmp_v_dt_ne;
+GO
+~~START~~
+int
+1030
+~~END~~
+
+
+SELECT * FROM date_datetime_cmp_v_d_ne;
+GO
+~~START~~
+int
+1030
+~~END~~
+
+
+SELECT * FROM date_datetime_cmp_v_dt_lt;
+GO
+~~START~~
+int
+10
+~~END~~
+
+
+SELECT * FROM date_datetime_cmp_v_d_lt;
+GO
+~~START~~
+int
+1020
+~~END~~
+
+
+SELECT * FROM date_datetime_cmp_v_dt_le;
+GO
+~~START~~
+int
+10
+~~END~~
+
+
+SELECT * FROM date_datetime_cmp_v_d_le;
+GO
+~~START~~
+int
+1020
+~~END~~
+
+
+SELECT * FROM date_datetime_cmp_v_dt_gt;
+GO
+~~START~~
+int
+20
+~~END~~
+
+
+SELECT * FROM date_datetime_cmp_v_d_gt;
+GO
+~~START~~
+int
+1010
+~~END~~
+
+
+SELECT * FROM date_datetime_cmp_v_dt_ge;
+GO
+~~START~~
+int
+20
+~~END~~
+
+
+SELECT * FROM date_datetime_cmp_v_d_ge;
+GO
+~~START~~
+int
+1010
+~~END~~
+
+
+-- plans
+select set_config('max_parallel_workers_per_gather', '0', false);
+GO
+~~START~~
+text
+0
+~~END~~
+
+SELECT set_config('debug_parallel_query', '0', false);
+GO
+~~START~~
+text
+off
+~~END~~
+
+SELECT set_config('babelfishpg_tsql.explain_costs', 'off', false)
+GO
+~~START~~
+text
+off
+~~END~~
+
+SELECT set_config('enable_seqscan', 'off', false);
+GO
+~~START~~
+text
+off
+~~END~~
+
+
+SET BABELFISH_SHOWPLAN_ALL ON
+GO
+
+-- index scan, datetime column on the left
+SELECT COUNT(*) FROM date_datetime_cmp_t1 WHERE datetime_col < CAST('2023-06-14' AS DATE);
+GO
+~~START~~
+text
+Query Text: SELECT COUNT(*) FROM date_datetime_cmp_t1 WHERE datetime_col < CAST('2023-06-14' AS DATE)
+Aggregate
+  ->  Index Only Scan using date_datetime_cmp_ind1date_date11e11833ac8f95a66efc5951a8ddcf74 on date_datetime_cmp_t1
+        Index Cond: (datetime_col < '2023-06-14'::date)
+~~END~~
+
+~~START~~
+text
+Babelfish T-SQL Batch Parsing Time: 3.812 ms
+~~END~~
+
+
+SELECT COUNT(*) FROM date_datetime_cmp_t1 WHERE datetime_col <= CAST('2023-06-14' AS DATE);
+GO
+~~START~~
+text
+Query Text: SELECT COUNT(*) FROM date_datetime_cmp_t1 WHERE datetime_col <= CAST('2023-06-14' AS DATE)
+Aggregate
+  ->  Index Only Scan using date_datetime_cmp_ind1date_date11e11833ac8f95a66efc5951a8ddcf74 on date_datetime_cmp_t1
+        Index Cond: (datetime_col <= '2023-06-14'::date)
+~~END~~
+
+~~START~~
+text
+Babelfish T-SQL Batch Parsing Time: 3.633 ms
+~~END~~
+
+
+SELECT COUNT(*) FROM date_datetime_cmp_t1 WHERE datetime_col = CAST('2023-06-19' AS DATE);
+GO
+~~START~~
+text
+Query Text: SELECT COUNT(*) FROM date_datetime_cmp_t1 WHERE datetime_col = CAST('2023-06-19' AS DATE)
+Aggregate
+  ->  Index Only Scan using date_datetime_cmp_ind1date_date11e11833ac8f95a66efc5951a8ddcf74 on date_datetime_cmp_t1
+        Index Cond: (datetime_col = '2023-06-19'::date)
+~~END~~
+
+~~START~~
+text
+Babelfish T-SQL Batch Parsing Time: 1.177 ms
+~~END~~
+
+
+SELECT COUNT(*) FROM date_datetime_cmp_t1 WHERE datetime_col > CAST('2023-06-16' AS DATE);
+GO
+~~START~~
+text
+Query Text: SELECT COUNT(*) FROM date_datetime_cmp_t1 WHERE datetime_col > CAST('2023-06-16' AS DATE)
+Aggregate
+  ->  Index Only Scan using date_datetime_cmp_ind1date_date11e11833ac8f95a66efc5951a8ddcf74 on date_datetime_cmp_t1
+        Index Cond: (datetime_col > '2023-06-16'::date)
+~~END~~
+
+~~START~~
+text
+Babelfish T-SQL Batch Parsing Time: 0.232 ms
+~~END~~
+
+
+SELECT COUNT(*) FROM date_datetime_cmp_t1 WHERE datetime_col >= CAST('2023-06-16' AS DATE);
+GO
+~~START~~
+text
+Query Text: SELECT COUNT(*) FROM date_datetime_cmp_t1 WHERE datetime_col >= CAST('2023-06-16' AS DATE)
+Aggregate
+  ->  Index Only Scan using date_datetime_cmp_ind1date_date11e11833ac8f95a66efc5951a8ddcf74 on date_datetime_cmp_t1
+        Index Cond: (datetime_col >= '2023-06-16'::date)
+~~END~~
+
+~~START~~
+text
+Babelfish T-SQL Batch Parsing Time: 0.123 ms
+~~END~~
+
+
+SELECT COUNT(*) FROM date_datetime_cmp_t1 WHERE datetime_col >= CAST('2023-06-16' AS DATE) AND datetime_col <= CAST('2023-06-18' AS DATE);
+GO
+~~START~~
+text
+Query Text: SELECT COUNT(*) FROM date_datetime_cmp_t1 WHERE datetime_col >= CAST('2023-06-16' AS DATE) AND datetime_col <= CAST('2023-06-18' AS DATE)
+Aggregate
+  ->  Index Only Scan using date_datetime_cmp_ind1date_date11e11833ac8f95a66efc5951a8ddcf74 on date_datetime_cmp_t1
+        Index Cond: ((datetime_col >= '2023-06-16'::date) AND (datetime_col <= '2023-06-18'::date))
+~~END~~
+
+~~START~~
+text
+Babelfish T-SQL Batch Parsing Time: 0.236 ms
+~~END~~
+
+
+SELECT COUNT(*) FROM date_datetime_cmp_t1 WHERE datetime_col > CAST('0001-01-01' AS DATE);
+GO
+~~START~~
+text
+Query Text: SELECT COUNT(*) FROM date_datetime_cmp_t1 WHERE datetime_col > CAST('0001-01-01' AS DATE)
+Aggregate
+  ->  Index Only Scan using date_datetime_cmp_ind1date_date11e11833ac8f95a66efc5951a8ddcf74 on date_datetime_cmp_t1
+        Index Cond: (datetime_col > '0001-01-01'::date)
+~~END~~
+
+~~START~~
+text
+Babelfish T-SQL Batch Parsing Time: 0.127 ms
+~~END~~
+
+
+-- index scan, date on the left
+SELECT COUNT(*) FROM date_datetime_cmp_t1 WHERE CAST('2023-06-14' AS DATE) > datetime_col;
+GO
+~~START~~
+text
+Query Text: SELECT COUNT(*) FROM date_datetime_cmp_t1 WHERE CAST('2023-06-14' AS DATE) > datetime_col
+Aggregate
+  ->  Index Only Scan using date_datetime_cmp_ind1date_date11e11833ac8f95a66efc5951a8ddcf74 on date_datetime_cmp_t1
+        Index Cond: (datetime_col < '2023-06-14'::date)
+~~END~~
+
+~~START~~
+text
+Babelfish T-SQL Batch Parsing Time: 3.817 ms
+~~END~~
+
+
+SELECT COUNT(*) FROM date_datetime_cmp_t1 WHERE CAST('2023-06-14' AS DATE) >= datetime_col;
+GO
+~~START~~
+text
+Query Text: SELECT COUNT(*) FROM date_datetime_cmp_t1 WHERE CAST('2023-06-14' AS DATE) >= datetime_col
+Aggregate
+  ->  Index Only Scan using date_datetime_cmp_ind1date_date11e11833ac8f95a66efc5951a8ddcf74 on date_datetime_cmp_t1
+        Index Cond: (datetime_col <= '2023-06-14'::date)
+~~END~~
+
+~~START~~
+text
+Babelfish T-SQL Batch Parsing Time: 0.306 ms
+~~END~~
+
+
+SELECT COUNT(*) FROM date_datetime_cmp_t1 WHERE CAST('2023-06-19' AS DATE) = datetime_col;
+GO
+~~START~~
+text
+Query Text: SELECT COUNT(*) FROM date_datetime_cmp_t1 WHERE CAST('2023-06-19' AS DATE) = datetime_col
+Aggregate
+  ->  Index Only Scan using date_datetime_cmp_ind1date_date11e11833ac8f95a66efc5951a8ddcf74 on date_datetime_cmp_t1
+        Index Cond: (datetime_col = '2023-06-19'::date)
+~~END~~
+
+~~START~~
+text
+Babelfish T-SQL Batch Parsing Time: 0.772 ms
+~~END~~
+
+
+SELECT COUNT(*) FROM date_datetime_cmp_t1 WHERE CAST('2023-06-16' AS DATE) < datetime_col;
+GO
+~~START~~
+text
+Query Text: SELECT COUNT(*) FROM date_datetime_cmp_t1 WHERE CAST('2023-06-16' AS DATE) < datetime_col
+Aggregate
+  ->  Index Only Scan using date_datetime_cmp_ind1date_date11e11833ac8f95a66efc5951a8ddcf74 on date_datetime_cmp_t1
+        Index Cond: (datetime_col > '2023-06-16'::date)
+~~END~~
+
+~~START~~
+text
+Babelfish T-SQL Batch Parsing Time: 0.134 ms
+~~END~~
+
+
+SELECT COUNT(*) FROM date_datetime_cmp_t1 WHERE CAST('2023-06-16' AS DATE) <= datetime_col;
+GO
+~~START~~
+text
+Query Text: SELECT COUNT(*) FROM date_datetime_cmp_t1 WHERE CAST('2023-06-16' AS DATE) <= datetime_col
+Aggregate
+  ->  Index Only Scan using date_datetime_cmp_ind1date_date11e11833ac8f95a66efc5951a8ddcf74 on date_datetime_cmp_t1
+        Index Cond: (datetime_col >= '2023-06-16'::date)
+~~END~~
+
+~~START~~
+text
+Babelfish T-SQL Batch Parsing Time: 0.289 ms
+~~END~~
+
+
+SET BABELFISH_SHOWPLAN_ALL OFF
+GO
+
+SELECT set_config('enable_seqscan', 'on', false);
+GO
+~~START~~
+text
+on
+~~END~~
+
+SELECT set_config('enable_nestloop', 'off', false);
+GO
+~~START~~
+text
+off
+~~END~~
+
+
+SET BABELFISH_SHOWPLAN_ALL ON
+GO
+
+-- merge join on date = datetime
+SELECT a.id, b.id FROM date_datetime_cmp_t2 a JOIN date_datetime_cmp_t2 b ON a.date_col = b.datetime_col ORDER BY a.id, b.id;
+GO
+~~START~~
+text
+Query Text: SELECT a.id, b.id FROM date_datetime_cmp_t2 a JOIN date_datetime_cmp_t2 b ON a.date_col = b.datetime_col ORDER BY a.id, b.id
+Sort
+  Sort Key: a.id NULLS FIRST, b.id NULLS FIRST
+  ->  Merge Join
+        Merge Cond: (a.date_col = b.datetime_col)
+        ->  Sort
+              Sort Key: a.date_col
+              ->  Seq Scan on date_datetime_cmp_t2 a
+        ->  Sort
+              Sort Key: b.datetime_col
+              ->  Seq Scan on date_datetime_cmp_t2 b
+~~END~~
+
+~~START~~
+text
+Babelfish T-SQL Batch Parsing Time: 0.308 ms
+~~END~~
+
+
+SET BABELFISH_SHOWPLAN_ALL OFF
+GO
+
+SELECT set_config('enable_nestloop', 'on', false);
+GO
+~~START~~
+text
+on
+~~END~~
+
+SELECT set_config('babelfishpg_tsql.explain_costs', 'on', false)
+GO
+~~START~~
+text
+on
+~~END~~
+
