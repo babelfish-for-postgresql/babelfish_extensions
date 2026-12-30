@@ -4239,6 +4239,7 @@ pltsql_estate_setup(PLtsql_execstate *estate,
 
 	estate->readonly_func = func->fn_readonly;
 	estate->atomic = true;
+	estate->start_tran_count = NestedTranCount;
 
 	estate->exitlabel = NULL;
 

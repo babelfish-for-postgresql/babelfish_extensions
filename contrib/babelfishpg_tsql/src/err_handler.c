@@ -201,6 +201,32 @@ is_current_batch_aborting_error(int pg_error_code, uint8_t override_flag)
 	}
 }
 
+/*
+ * Errors that T-SQL raises when it compiles a batch or routine, before any of
+ * its statements run. Babelfish raises them when the statement runs, after the
+ * statements before it, so a transaction those statements started has to be
+ * rolled back; see abort_transaction().
+ */
+bool
+is_compile_time_error(int pg_error_code, uint8_t override_flag)
+{
+	if (override_flag)
+		return false;
+
+	switch (latest_error_code)
+	{
+		case SQL_ERROR_339:
+		case SQL_ERROR_8101:
+		case SQL_ERROR_8102:
+			{
+				elog(DEBUG1, "TSQL TXN is_compile_time_error %d", latest_error_code);
+				return true;
+			}
+		default:
+			return false;
+	}
+}
+
 /* Tsql errors which lead to batch abort and transaction rollback */
 bool
 is_batch_txn_aborting_error(int pg_error_code, uint8_t override_flag)

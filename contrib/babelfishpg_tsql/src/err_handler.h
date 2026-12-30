@@ -19,6 +19,7 @@ bool		is_ignorable_error(int pg_error_code, uint8_t override_flag);
 bool		get_tsql_error_code(ErrorData *edata, int *last_error);
 bool		is_current_batch_aborting_error(int pg_error_code, uint8_t override_flag);
 bool		is_batch_txn_aborting_error(int pg_error_code, uint8_t override_flag);
+bool		is_compile_time_error(int pg_error_code, uint8_t override_flag);
 bool		ignore_xact_abort_error(int pg_error_code, uint8_t override_flag);
 bool		is_txn_aborting_compilation_error(int sql_error_code);
 bool		is_xact_abort_txn_compilation_error(int sql_error_code);

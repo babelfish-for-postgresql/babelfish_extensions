@@ -1,0 +1,257 @@
+-- tsql
+-- T-SQL raises 339, 8101 and 8102 when it compiles a batch or routine, before any of its
+-- statements run. A transaction started earlier in that batch or routine therefore never
+-- starts; one started by a caller or an earlier batch stays open.
+-- MERGE needs babelfishpg_tsql.enable_tsql_merge, a superuser-only setting. It is turned
+-- on only for a login of this test, which owns its own database, so tests that run at the
+-- same time are not affected.
+CREATE DATABASE merge_identity_errors_txn_db
+go
+CREATE LOGIN merge_identity_errors_txn_login WITH PASSWORD = '12345678', DEFAULT_DATABASE = merge_identity_errors_txn_db
+go
+USE merge_identity_errors_txn_db
+go
+CREATE USER merge_identity_errors_txn_user FOR LOGIN merge_identity_errors_txn_login
+go
+ALTER ROLE db_owner ADD MEMBER merge_identity_errors_txn_user
+go
+USE master
+go
+
+-- psql
+ALTER ROLE merge_identity_errors_txn_login SET babelfishpg_tsql.enable_tsql_merge = on;
+go
+
+-- tsql user=merge_identity_errors_txn_login password=12345678 database=merge_identity_errors_txn_db
+CREATE TABLE mict_t (id INT IDENTITY PRIMARY KEY, k INT, v INT)
+go
+CREATE TABLE mict_log (k INT)
+go
+INSERT INTO mict_t (k, v) VALUES (1, 0)
+go
+~~ROW COUNT: 1~~
+
+
+-- 1. a transaction opened in the same batch is rolled back: 339, 8101, 8102
+BEGIN TRAN
+INSERT INTO mict_log VALUES (1)
+MERGE INTO mict_t AS t USING (SELECT 1 AS d) AS s ON 1 = 0
+WHEN NOT MATCHED THEN INSERT (id, k) VALUES (DEFAULT, 2);
+go
+~~ROW COUNT: 1~~
+
+~~ERROR (Code: 339)~~
+
+~~ERROR (Message: DEFAULT or NULL are not allowed as explicit identity values.)~~
+
+SELECT @@TRANCOUNT AS trancount, (SELECT COUNT(*) FROM mict_log) AS log_rows
+go
+~~START~~
+int#!#int
+0#!#0
+~~END~~
+
+BEGIN TRAN
+INSERT INTO mict_log VALUES (2)
+MERGE INTO mict_t USING (SELECT 1 AS d) AS s ON 1 = 0
+WHEN NOT MATCHED THEN INSERT VALUES (100, 1, 2);
+go
+~~ROW COUNT: 1~~
+
+~~ERROR (Code: 8101)~~
+
+~~ERROR (Message: An explicit value for the identity column in table 'mict_t' can only be specified when a column list is used and IDENTITY_INSERT is ON.)~~
+
+SELECT @@TRANCOUNT AS trancount, (SELECT COUNT(*) FROM mict_log) AS log_rows
+go
+~~START~~
+int#!#int
+0#!#0
+~~END~~
+
+BEGIN TRAN
+INSERT INTO mict_log VALUES (3)
+MERGE INTO mict_t AS t USING (SELECT 1 AS k) AS s ON t.k = s.k
+WHEN MATCHED THEN UPDATE SET id = 5;
+go
+~~ROW COUNT: 1~~
+
+~~ERROR (Code: 8102)~~
+
+~~ERROR (Message: Cannot update identity column 'id'.)~~
+
+SELECT @@TRANCOUNT AS trancount, (SELECT COUNT(*) FROM mict_log) AS log_rows
+go
+~~START~~
+int#!#int
+0#!#0
+~~END~~
+
+
+-- 2. in TRY/CATCH in the same batch: not caught, the batch ends and the transaction is
+-- rolled back
+DECLARE @e INT
+BEGIN TRAN
+INSERT INTO mict_log VALUES (4)
+BEGIN TRY
+    MERGE INTO mict_t AS t USING (SELECT 1 AS d) AS s ON 1 = 0
+    WHEN NOT MATCHED THEN INSERT (id, k) VALUES (DEFAULT, 3);
+END TRY
+BEGIN CATCH
+    SET @e = ERROR_NUMBER()
+END CATCH
+SELECT @e AS err, @@TRANCOUNT AS trancount
+go
+~~ROW COUNT: 1~~
+
+~~ERROR (Code: 339)~~
+
+~~ERROR (Message: DEFAULT or NULL are not allowed as explicit identity values.)~~
+
+SELECT @@TRANCOUNT AS trancount, (SELECT COUNT(*) FROM mict_log) AS log_rows
+go
+~~START~~
+int#!#int
+0#!#0
+~~END~~
+
+IF @@TRANCOUNT > 0 ROLLBACK
+go
+
+-- 3. a transaction a procedure opens is rolled back, and its caller goes on outside any
+-- transaction. The procedures use a table created after them, so T-SQL compiles each
+-- statement when the procedure runs.
+CREATE PROCEDURE mict_p AS
+    BEGIN TRAN
+    INSERT INTO mict_log VALUES (5)
+    MERGE INTO mict_late AS t USING (SELECT 1 AS d) AS s ON 1 = 0
+    WHEN NOT MATCHED THEN INSERT (id, k) VALUES (DEFAULT, 1);
+go
+CREATE PROCEDURE mict_p2 AS
+    MERGE INTO mict_late USING (SELECT 1 AS d) AS s ON 1 = 0
+    WHEN NOT MATCHED THEN INSERT VALUES (100, 1);
+go
+CREATE TABLE mict_late (id INT IDENTITY PRIMARY KEY, k INT)
+go
+EXEC mict_p
+go
+~~ROW COUNT: 1~~
+
+~~ERROR (Code: 339)~~
+
+~~ERROR (Message: DEFAULT or NULL are not allowed as explicit identity values.)~~
+
+SELECT @@TRANCOUNT AS trancount, (SELECT COUNT(*) FROM mict_log) AS log_rows
+go
+~~START~~
+int#!#int
+0#!#0
+~~END~~
+
+EXEC mict_p
+INSERT INTO mict_log VALUES (6)
+SELECT @@TRANCOUNT AS trancount, k FROM mict_log
+go
+~~ROW COUNT: 1~~
+
+~~ERROR (Code: 339)~~
+
+~~ERROR (Message: DEFAULT or NULL are not allowed as explicit identity values.)~~
+
+~~ROW COUNT: 1~~
+
+~~START~~
+int#!#int
+0#!#6
+~~END~~
+
+DELETE FROM mict_log
+go
+~~ROW COUNT: 1~~
+
+
+-- 4. a transaction the caller opened is kept
+BEGIN TRAN
+INSERT INTO mict_log VALUES (7)
+go
+~~ROW COUNT: 1~~
+
+MERGE INTO mict_t AS t USING (SELECT 1 AS k) AS s ON t.k = s.k
+WHEN MATCHED THEN UPDATE SET id = 5;
+go
+~~ERROR (Code: 8102)~~
+
+~~ERROR (Message: Cannot update identity column 'id'.)~~
+
+SELECT @@TRANCOUNT AS trancount, (SELECT COUNT(*) FROM mict_log) AS log_rows
+go
+~~START~~
+int#!#int
+1#!#1
+~~END~~
+
+IF @@TRANCOUNT > 0 ROLLBACK
+go
+BEGIN TRAN
+INSERT INTO mict_log VALUES (8)
+go
+~~ROW COUNT: 1~~
+
+EXEC mict_p2
+go
+~~ERROR (Code: 8101)~~
+
+~~ERROR (Message: An explicit value for the identity column in table 'mict_late' can only be specified when a column list is used and IDENTITY_INSERT is ON.)~~
+
+SELECT @@TRANCOUNT AS trancount, (SELECT COUNT(*) FROM mict_log) AS log_rows
+go
+~~START~~
+int#!#int
+1#!#1
+~~END~~
+
+IF @@TRANCOUNT > 0 ROLLBACK
+go
+
+-- 5. a statement-terminating error (544) keeps a transaction opened in the same batch
+DECLARE @tc INT
+BEGIN TRAN
+INSERT INTO mict_log VALUES (9)
+MERGE INTO mict_t AS t USING (SELECT 1 AS d) AS s ON 1 = 0
+WHEN NOT MATCHED THEN INSERT (id, k) VALUES (19, 11);
+SET @tc = @@TRANCOUNT
+SELECT @tc AS trancount, (SELECT COUNT(*) FROM mict_log) AS log_rows
+go
+~~ROW COUNT: 1~~
+
+~~ERROR (Code: 544)~~
+
+~~ERROR (Message: Cannot insert explicit value for identity column in table 'mict_t' when IDENTITY_INSERT is set to OFF.)~~
+
+~~START~~
+int#!#int
+1#!#1
+~~END~~
+
+IF @@TRANCOUNT > 0 ROLLBACK
+go
+
+-- cleanup
+DROP PROCEDURE mict_p
+go
+DROP PROCEDURE mict_p2
+go
+DROP TABLE mict_late
+go
+DROP TABLE mict_log
+go
+DROP TABLE mict_t
+go
+
+-- terminate-tsql-conn user=merge_identity_errors_txn_login password=12345678 database=merge_identity_errors_txn_db
+
+-- tsql
+DROP DATABASE merge_identity_errors_txn_db
+go
+DROP LOGIN merge_identity_errors_txn_login
+go

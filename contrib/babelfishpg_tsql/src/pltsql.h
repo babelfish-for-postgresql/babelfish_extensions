@@ -1643,6 +1643,8 @@ typedef struct PLtsql_execstate
 	bool		atomic;
 	PLtsql_impl_txn_type impl_txn_type; /* status of implicit transaction
 										 * associated */
+	uint32		start_tran_count;	/* @@TRANCOUNT when the batch or routine
+									 * started */
 
 	char	   *exitlabel;		/* the "target" label of the current EXIT or
 								 * CONTINUE stmt, if any */

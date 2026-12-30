@@ -1132,6 +1132,20 @@ ignore_catch_block_for_insert_exec(PLtsql_execstate *estate)
 			estate->cur_error->error->sqlerrcode == ERRCODE_DATATYPE_MISMATCH);
 }
 
+/*
+ * In T-SQL these errors reject the batch or routine that holds the statement
+ * before it runs, so a transaction that batch or routine started never
+ * begins. A transaction its caller or an earlier batch started stays open.
+ */
+static
+bool
+is_compile_time_error_txn(PLtsql_execstate *estate, ErrorData *edata, uint8_t override_flag)
+{
+	return is_compile_time_error(edata->sqlerrcode, override_flag) &&
+		is_error_raising_batch(estate) &&
+		estate->start_tran_count == 0 && NestedTranCount > 0;
+}
+
 /* Cases where transaction is no longer committable */
 static
 bool
@@ -1473,6 +1487,23 @@ dispatch_stmt_handle_error(PLtsql_execstate *estate,
 			HoldPinnedPortals();
 			pltsql_rollback_txn();
 			estate->tsql_trigger_flags &= ~TSQL_TRAN_STARTED;
+			MemoryContextSwitchTo(cur_ctxt);
+			RESUME_INTERRUPTS();
+		}
+
+		/*
+		 * Roll back now, not at the end of the batch, so that a caller which
+		 * goes on after this routine's error does not run in the transaction.
+		 */
+		record_error_state(estate);
+		if (IsTransactionBlockActive() &&
+			is_compile_time_error_txn(estate, edata, override_txn_behaviour(stmt)))
+		{
+			HOLD_INTERRUPTS();
+			elog(DEBUG1, "TSQL TXN TSQL semantics : Rollback transaction for compile-time error");
+			HoldPinnedPortals();
+			pltsql_rollback_txn();
+			send_env_change_token_on_txn_abort();
 			MemoryContextSwitchTo(cur_ctxt);
 			RESUME_INTERRUPTS();
 		}
