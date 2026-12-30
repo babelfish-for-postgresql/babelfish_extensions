@@ -104,6 +104,7 @@ validate_convert_to_varchar(HeapTuple procTup, FuncExpr *f)
 	Node	   *source_arg;
 	Node	   *style_arg;
 	Node	   *folded_style;
+	Node	   *style_node;
 	Node	   *style_specified_arg;
 	Const	   *style_const;
 	Const	   *style_specified_const;
@@ -151,6 +152,11 @@ validate_convert_to_varchar(HeapTuple procTup, FuncExpr *f)
 	if (style_arg == NULL)
 		return false;
 
+	style_node = strip_implicit_coercions(style_arg);
+	if (!IsA(style_node, Const))
+		return false;
+
+	/* Fold only the implicit cast around the already-verified literal. */
 	folded_style = eval_const_expressions(NULL, style_arg);
 	if (!IsA(folded_style, Const))
 		return false;
@@ -162,7 +168,7 @@ validate_convert_to_varchar(HeapTuple procTup, FuncExpr *f)
 	/* Reject out-of-range NUMERIC styles without throwing an error. */
 	style = numeric_int4_opt_error(
 								   DatumGetNumeric(DirectFunctionCall1(numeric_floor,
-																	   style_const->constvalue)),
+															   style_const->constvalue)),
 								   &conversion_error);
 	if (conversion_error)
 		return false;

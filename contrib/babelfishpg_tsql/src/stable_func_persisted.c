@@ -501,15 +501,27 @@ persisted_expression_is_unsafe_walker(Node *node, void *context)
 	 */
 	if (IsA(node, FuncExpr))
 	{
+		FuncExpr   *f = (FuncExpr *) node;
 		PersistedFuncSafety safety;
 
-		safety = get_persisted_func_safety(((FuncExpr *) node)->funcid,
-										(FuncExpr *) node,
+		/*
+		 * Validate arguments before the outer function.  An argument-sensitive
+		 * validator must not inspect or fold an unsafe argument before the
+		 * walker has rejected it.
+		 */
+		if (expression_tree_walker(node,
+								  persisted_expression_is_unsafe_walker,
+								  context))
+			return true;
+
+		safety = get_persisted_func_safety(f->funcid, f,
 										ctx->require_runtime_safe);
 		if (safety == PERSISTED_FUNC_UNSAFE)
 			return true;
 		if (safety == PERSISTED_FUNC_STABLE)
 			ctx->found_approved_stable = true;
+
+		return false;
 	}
 	else if (check_functions_in_node(node, persisted_funcid_checker, ctx))
 		return true;

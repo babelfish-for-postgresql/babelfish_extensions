@@ -47,13 +47,29 @@ CREATE TABLE pcc_bad_convert_column (
 )
 GO
 
--- Constant style expressions are accepted after folding
+-- The temporal CONVERT style must be a literal constant
 CREATE TABLE pcc_convert_const_style (
     d DATETIME,
     c AS CONVERT(VARCHAR(30), d, 20 + 1) PERSISTED
 )
 GO
-DROP TABLE pcc_convert_const_style
+
+-- A user-defined function in the style must be rejected without execution
+CREATE FUNCTION pcc_convert_style_func()
+RETURNS INT
+AS
+BEGIN
+    RETURN 101
+END
+GO
+EXEC sys.sp_babelfish_volatility 'pcc_convert_style_func', 'immutable'
+GO
+CREATE TABLE pcc_convert_function_style (
+    d DATETIME,
+    c AS CONVERT(VARCHAR(30), d, dbo.pcc_convert_style_func()) PERSISTED
+)
+GO
+DROP FUNCTION pcc_convert_style_func
 GO
 
 -- Non-temporal sources do not require an explicit style
