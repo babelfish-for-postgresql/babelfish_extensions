@@ -27,5 +27,5 @@ FROM sys.babelfish_authid_login_ext
 WHERE rolname LIKE 'sp_addrole_r%'
 GO
 
-DROP TABLE tmp_sp_addrole;
+DROP TABLE hf4d8a8_tmp_sp_addrole;
 GO

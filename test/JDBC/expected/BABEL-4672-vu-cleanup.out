@@ -4,5 +4,5 @@ GO
 DROP TABLE IF EXISTS tbl_emp_salary;
 GO
 
-DROP TABLE IF EXISTS emp_salary;
+DROP TABLE IF EXISTS h5dcc17_emp_salary;
 GO

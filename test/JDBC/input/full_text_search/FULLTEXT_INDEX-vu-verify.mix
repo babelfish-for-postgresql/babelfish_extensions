@@ -72,7 +72,7 @@ CREATE FULLTEXT INDEX ON fti_table_unsupported(a) KEY INDEX ix_unsupported_fti W
 GO
 
 -- reset the login password
-ALTER LOGIN testLogin WITH PASSWORD = 'abc';
+ALTER LOGIN h5dbc35_testLogin WITH PASSWORD = 'abc';
 GO
 
 -- disable FULLTEXT

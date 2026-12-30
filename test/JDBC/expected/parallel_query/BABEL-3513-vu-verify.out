@@ -1,8 +1,8 @@
 -- psql
-analyze master_dbo.babel_3513_t1;
+analyze master_dbo.he04f32_babel_3513_t1;
 go
 
-analyze master_dbo.babel_3513_t2;
+analyze master_dbo.he04f32_babel_3513_t2;
 go
 
 -- tsql
@@ -21,23 +21,23 @@ set babelfish_showplan_all on;
 go
 
 -- expect merge join
-exec babel_3513_proc_1;
+exec he04f32_babel_3513_proc_1;
 go
 ~~START~~
 text
-Query Text: EXEC babel_3513_proc_1
-  Query Text: SELECT/*+ mergejoin(babel_3513_t1 babel_3513_t2) leading(babel_3513_t1 babel_3513_t2)*/ babel_3513_t1.a1 FROM babel_3513_t1 inner       join babel_3513_t2 ON a1 = b2
+Query Text: EXEC he04f32_babel_3513_proc_1
+  Query Text: SELECT/*+ mergejoin(he04f32_babel_3513_t1 he04f32_babel_3513_t2) leading(he04f32_babel_3513_t1 he04f32_babel_3513_t2)*/ he04f32_babel_3513_t1.a1 FROM he04f32_babel_3513_t1 inner       join he04f32_babel_3513_t2 ON a1 = b2
   ->  Gather
         Workers Planned: 1
         Single Copy: true
         ->  Merge Join
-              Merge Cond: (babel_3513_t1.a1 = babel_3513_t2.b2)
+              Merge Cond: (he04f32_babel_3513_t1.a1 = he04f32_babel_3513_t2.b2)
               ->  Sort
-                    Sort Key: babel_3513_t1.a1
-                    ->  Seq Scan on babel_3513_t1
+                    Sort Key: he04f32_babel_3513_t1.a1
+                    ->  Seq Scan on he04f32_babel_3513_t1
               ->  Sort
-                    Sort Key: babel_3513_t2.b2
-                    ->  Seq Scan on babel_3513_t2
+                    Sort Key: he04f32_babel_3513_t2.b2
+                    ->  Seq Scan on he04f32_babel_3513_t2
 ~~END~~
 
 ~~START~~
@@ -61,23 +61,23 @@ set babelfish_showplan_all on;
 go
 
 -- expect merge join because of plan caching
-exec babel_3513_proc_1;
+exec he04f32_babel_3513_proc_1;
 go
 ~~START~~
 text
-Query Text: EXEC babel_3513_proc_1
-  Query Text: SELECT/*+ mergejoin(babel_3513_t1 babel_3513_t2) leading(babel_3513_t1 babel_3513_t2)*/ babel_3513_t1.a1 FROM babel_3513_t1 inner       join babel_3513_t2 ON a1 = b2
+Query Text: EXEC he04f32_babel_3513_proc_1
+  Query Text: SELECT/*+ mergejoin(he04f32_babel_3513_t1 he04f32_babel_3513_t2) leading(he04f32_babel_3513_t1 he04f32_babel_3513_t2)*/ he04f32_babel_3513_t1.a1 FROM he04f32_babel_3513_t1 inner       join he04f32_babel_3513_t2 ON a1 = b2
   ->  Gather
         Workers Planned: 1
         Single Copy: true
         ->  Merge Join
-              Merge Cond: (babel_3513_t1.a1 = babel_3513_t2.b2)
+              Merge Cond: (he04f32_babel_3513_t1.a1 = he04f32_babel_3513_t2.b2)
               ->  Sort
-                    Sort Key: babel_3513_t1.a1
-                    ->  Seq Scan on babel_3513_t1
+                    Sort Key: he04f32_babel_3513_t1.a1
+                    ->  Seq Scan on he04f32_babel_3513_t1
               ->  Sort
-                    Sort Key: babel_3513_t2.b2
-                    ->  Seq Scan on babel_3513_t2
+                    Sort Key: he04f32_babel_3513_t2.b2
+                    ->  Seq Scan on he04f32_babel_3513_t2
 ~~END~~
 
 ~~START~~
@@ -87,18 +87,18 @@ Babelfish T-SQL Batch Parsing Time: 0.093 ms
 
 
 -- expect nested loop join
-SELECT babel_3513_t1.a1 FROM babel_3513_t1 inner merge join babel_3513_t2 ON a1 = b2;
+SELECT he04f32_babel_3513_t1.a1 FROM he04f32_babel_3513_t1 inner merge join he04f32_babel_3513_t2 ON a1 = b2;
 go
 ~~START~~
 text
-Query Text: SELECT/*+ mergejoin(babel_3513_t1 babel_3513_t2) leading(babel_3513_t1 babel_3513_t2)*/ babel_3513_t1.a1 FROM babel_3513_t1 inner       join babel_3513_t2 ON a1 = b2
+Query Text: SELECT/*+ mergejoin(he04f32_babel_3513_t1 he04f32_babel_3513_t2) leading(he04f32_babel_3513_t1 he04f32_babel_3513_t2)*/ he04f32_babel_3513_t1.a1 FROM he04f32_babel_3513_t1 inner       join he04f32_babel_3513_t2 ON a1 = b2
 Gather
   Workers Planned: 1
   Single Copy: true
   ->  Nested Loop
-        Join Filter: (babel_3513_t1.a1 = babel_3513_t2.b2)
-        ->  Seq Scan on babel_3513_t1
-        ->  Seq Scan on babel_3513_t2
+        Join Filter: (he04f32_babel_3513_t1.a1 = he04f32_babel_3513_t2.b2)
+        ->  Seq Scan on he04f32_babel_3513_t1
+        ->  Seq Scan on he04f32_babel_3513_t2
 ~~END~~
 
 ~~START~~
@@ -111,11 +111,11 @@ set babelfish_showplan_all off;
 go
 
 -- clean up
-drop procedure babel_3513_proc_1;
+drop procedure he04f32_babel_3513_proc_1;
 go
-drop table babel_3513_t1;
+drop table he04f32_babel_3513_t1;
 go
-drop table babel_3513_t2;
+drop table he04f32_babel_3513_t2;
 go
 
 exec sp_babelfish_configure 'enable_pg_hint', 'off', 'server'

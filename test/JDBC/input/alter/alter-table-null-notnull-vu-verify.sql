@@ -42,25 +42,25 @@ GO
 
 -----------------------------------------------------------------------------------------------
 -----------------------------------------------------------------------------------------------
-SELECT simple_date, timestamp_col, precise_time FROM test_datetime;
+SELECT simple_date, timestamp_col, precise_time FROM h8bf4dd_test_datetime;
 GO
 
-ALTER TABLE test_datetime ALTER COLUMN simple_date DATETIME2 NULL;
+ALTER TABLE h8bf4dd_test_datetime ALTER COLUMN simple_date DATETIME2 NULL;
 GO
 
-ALTER TABLE test_datetime ALTER COLUMN timestamp_col DATETIME2(7) NOT NULL;
+ALTER TABLE h8bf4dd_test_datetime ALTER COLUMN timestamp_col DATETIME2(7) NOT NULL;
 GO
 
-ALTER TABLE test_datetime ALTER COLUMN precise_time TIME(7) NULL;
+ALTER TABLE h8bf4dd_test_datetime ALTER COLUMN precise_time TIME(7) NULL;
 GO
 
-INSERT INTO test_datetime VALUES (NULL, '2024-01-01 12:34:56.1234567', NULL);
+INSERT INTO h8bf4dd_test_datetime VALUES (NULL, '2024-01-01 12:34:56.1234567', NULL);
 GO
 
-INSERT INTO test_datetime VALUES ('2024-01-01 12:34:56.1234567', '2024-01-01 12:34:56.1234567', '12:34:56.1234567');
+INSERT INTO h8bf4dd_test_datetime VALUES ('2024-01-01 12:34:56.1234567', '2024-01-01 12:34:56.1234567', '12:34:56.1234567');
 GO
 
-SELECT simple_date, timestamp_col, precise_time FROM test_datetime;
+SELECT simple_date, timestamp_col, precise_time FROM h8bf4dd_test_datetime;
 GO
 
 -----------------------------------------------------------------------------------------------
@@ -105,16 +105,16 @@ GO
 ------------------------------------------------------------------------------------------------
 -- Computed Column Change
 ------------------------------------------------------------------------------------------------
-SELECT * FROM test_computed;
+SELECT * FROM h8bf4dd_test_computed;
 GO
 
-ALTER TABLE test_computed ALTER COLUMN price DECIMAL(15,4);
+ALTER TABLE h8bf4dd_test_computed ALTER COLUMN price DECIMAL(15,4);
 GO
 
-INSERT INTO test_computed (price, quantity) VALUES (10.9999, 3);
+INSERT INTO h8bf4dd_test_computed (price, quantity) VALUES (10.9999, 3);
 GO
 
-SELECT * FROM test_computed;
+SELECT * FROM h8bf4dd_test_computed;
 GO
 
 -------------------------------------------------------------------------------------------------
@@ -252,11 +252,11 @@ SELECT * FROM product_summary;
 GO
 
 --[ERROR] Attempting to alter base table column type used in view
-ALTER TABLE products ALTER COLUMN price DECIMAL(12,4) NOT NULL;
+ALTER TABLE h8bf4dd_products ALTER COLUMN price DECIMAL(12,4) NOT NULL;
 GO
 
 -- [SUCCESS] Altering to the same type but changing nullability
-ALTER TABLE products ALTER COLUMN price DECIMAL(10,2) NOT NULL;
+ALTER TABLE h8bf4dd_products ALTER COLUMN price DECIMAL(10,2) NOT NULL;
 GO
 
 SELECT * FROM product_summary;
@@ -313,17 +313,17 @@ SELECT * FROM customer_order_view;
 GO
 
 --[ERROR] Attempting to alter base table column typmod used in view
-ALTER TABLE customers ALTER COLUMN name VARCHAR(100) NOT NULL;
+ALTER TABLE h8bf4dd_customers ALTER COLUMN name VARCHAR(100) NOT NULL;
 GO
 
 --[ERROR] Attempting to alter base table column type used in view
-ALTER TABLE customer_orders ALTER COLUMN order_date DATETIME2 NULL;
+ALTER TABLE h8bf4dd_customer_orders ALTER COLUMN order_date DATETIME2 NULL;
 GO
 
-ALTER TABLE customers ALTER COLUMN name VARCHAR(50) NOT NULL;
+ALTER TABLE h8bf4dd_customers ALTER COLUMN name VARCHAR(50) NOT NULL;
 GO
 
-ALTER TABLE customer_orders ALTER COLUMN order_date DATE NOT NULL;
+ALTER TABLE h8bf4dd_customer_orders ALTER COLUMN order_date DATE NOT NULL;
 GO
 
 --[Both inserts should fail anyways as views that don't select from single table cannot be updated automatically]
@@ -333,10 +333,10 @@ GO
 INSERT INTO customer_order_view VALUES (4, 'New Customer 2', 104, '2024-01-02');
 GO
 
-INSERT INTO customers VALUES (3, 'New Customer'), (4, 'New Customer 2'); -- [Should succeed]
+INSERT INTO h8bf4dd_customers VALUES (3, 'New Customer'), (4, 'New Customer 2'); -- [Should succeed]
 GO
 
-INSERT INTO customer_orders VALUES (103, 3, NULL), (104, 4, '2024-01-02'); -- [Should fail due to NOT NULL constraint]
+INSERT INTO h8bf4dd_customer_orders VALUES (103, 3, NULL), (104, 4, '2024-01-02'); -- [Should fail due to NOT NULL constraint]
 GO
 
 SELECT * FROM customer_order_view;

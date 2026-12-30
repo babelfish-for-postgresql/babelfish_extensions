@@ -185,71 +185,71 @@ GO
 -- SECTION 8: Table data with ELEMENTS
 -- ============================================
 
-SELECT * FROM forxml_raw_elements_t1 WHERE id = 1 FOR XML RAW, ELEMENTS;
+SELECT * FROM h647372_forxml_raw_elements_t1 WHERE id = 1 FOR XML RAW, ELEMENTS;
 GO
 
-SELECT * FROM forxml_raw_elements_t1 WHERE id <= 2 FOR XML RAW, ELEMENTS;
+SELECT * FROM h647372_forxml_raw_elements_t1 WHERE id <= 2 FOR XML RAW, ELEMENTS;
 GO
 
-SELECT * FROM forxml_raw_elements_t1 FOR XML RAW, ELEMENTS;
+SELECT * FROM h647372_forxml_raw_elements_t1 FOR XML RAW, ELEMENTS;
 GO
 
-SELECT * FROM forxml_raw_elements_t1 WHERE id = 3 FOR XML RAW, ELEMENTS;
+SELECT * FROM h647372_forxml_raw_elements_t1 WHERE id = 3 FOR XML RAW, ELEMENTS;
 GO
 
-SELECT * FROM forxml_raw_elements_t1 WHERE id = 3 FOR XML RAW, ELEMENTS XSINIL;
+SELECT * FROM h647372_forxml_raw_elements_t1 WHERE id = 3 FOR XML RAW, ELEMENTS XSINIL;
 GO
 
-SELECT * FROM forxml_raw_elements_t1 WHERE id = 4 FOR XML RAW, ELEMENTS;
+SELECT * FROM h647372_forxml_raw_elements_t1 WHERE id = 4 FOR XML RAW, ELEMENTS;
 GO
 
-SELECT * FROM forxml_raw_elements_t1 WHERE id = 4 FOR XML RAW, ELEMENTS XSINIL;
+SELECT * FROM h647372_forxml_raw_elements_t1 WHERE id = 4 FOR XML RAW, ELEMENTS XSINIL;
 GO
 
-SELECT * FROM forxml_raw_elements_t1 WHERE id = 5 FOR XML RAW, ELEMENTS;
+SELECT * FROM h647372_forxml_raw_elements_t1 WHERE id = 5 FOR XML RAW, ELEMENTS;
 GO
 
-SELECT * FROM forxml_raw_elements_t1 WHERE id = 5 FOR XML RAW, ELEMENTS XSINIL;
+SELECT * FROM h647372_forxml_raw_elements_t1 WHERE id = 5 FOR XML RAW, ELEMENTS XSINIL;
 GO
 
-SELECT * FROM forxml_raw_elements_t1 FOR XML RAW('Employee'), ELEMENTS;
+SELECT * FROM h647372_forxml_raw_elements_t1 FOR XML RAW('Employee'), ELEMENTS;
 GO
 
-SELECT * FROM forxml_raw_elements_t1 FOR XML RAW('Employee'), ELEMENTS, ROOT('Employees');
+SELECT * FROM h647372_forxml_raw_elements_t1 FOR XML RAW('Employee'), ELEMENTS, ROOT('Employees');
 GO
 
-SELECT * FROM forxml_raw_elements_t1 FOR XML RAW('Employee'), ELEMENTS XSINIL, ROOT('Employees');
+SELECT * FROM h647372_forxml_raw_elements_t1 FOR XML RAW('Employee'), ELEMENTS XSINIL, ROOT('Employees');
 GO
 
-SELECT id, name FROM forxml_raw_elements_t1 FOR XML RAW, ELEMENTS;
+SELECT id, name FROM h647372_forxml_raw_elements_t1 FOR XML RAW, ELEMENTS;
 GO
 
-SELECT name, salary FROM forxml_raw_elements_t1 FOR XML RAW, ELEMENTS;
+SELECT name, salary FROM h647372_forxml_raw_elements_t1 FOR XML RAW, ELEMENTS;
 GO
 
-SELECT id, salary FROM forxml_raw_elements_t1 WHERE salary IS NOT NULL FOR XML RAW, ELEMENTS;
+SELECT id, salary FROM h647372_forxml_raw_elements_t1 WHERE salary IS NOT NULL FOR XML RAW, ELEMENTS;
 GO
 
 -- ============================================
 -- SECTION 9: Multiple data types
 -- ============================================
 
-SELECT * FROM forxml_raw_elements_t2 WHERE col1 = 1 FOR XML RAW, ELEMENTS;
+SELECT * FROM h647372_forxml_raw_elements_t2 WHERE col1 = 1 FOR XML RAW, ELEMENTS;
 GO
 
-SELECT * FROM forxml_raw_elements_t2 WHERE col1 = 2 FOR XML RAW, ELEMENTS;
+SELECT * FROM h647372_forxml_raw_elements_t2 WHERE col1 = 2 FOR XML RAW, ELEMENTS;
 GO
 
-SELECT * FROM forxml_raw_elements_t2 WHERE col1 = 2 FOR XML RAW, ELEMENTS XSINIL;
+SELECT * FROM h647372_forxml_raw_elements_t2 WHERE col1 = 2 FOR XML RAW, ELEMENTS XSINIL;
 GO
 
-SELECT col1, col3 FROM forxml_raw_elements_t2 FOR XML RAW, ELEMENTS;
+SELECT col1, col3 FROM h647372_forxml_raw_elements_t2 FOR XML RAW, ELEMENTS;
 GO
 
-SELECT col1, col4 FROM forxml_raw_elements_t2 FOR XML RAW, ELEMENTS;
+SELECT col1, col4 FROM h647372_forxml_raw_elements_t2 FOR XML RAW, ELEMENTS;
 GO
 
-SELECT col1, col5 FROM forxml_raw_elements_t2 FOR XML RAW, ELEMENTS;
+SELECT col1, col5 FROM h647372_forxml_raw_elements_t2 FOR XML RAW, ELEMENTS;
 GO
 
 SELECT 123 AS num FOR XML RAW, ELEMENTS;
@@ -286,34 +286,34 @@ GO
 -- SECTION 10: Special characters in values
 -- ============================================
 
-SELECT * FROM forxml_raw_elements_t3 WHERE id = 1 FOR XML RAW, ELEMENTS;
+SELECT * FROM h647372_forxml_raw_elements_t3 WHERE id = 1 FOR XML RAW, ELEMENTS;
 GO
 
-SELECT * FROM forxml_raw_elements_t3 WHERE id = 2 FOR XML RAW, ELEMENTS;
+SELECT * FROM h647372_forxml_raw_elements_t3 WHERE id = 2 FOR XML RAW, ELEMENTS;
 GO
 
-SELECT * FROM forxml_raw_elements_t3 WHERE id = 3 FOR XML RAW, ELEMENTS;
+SELECT * FROM h647372_forxml_raw_elements_t3 WHERE id = 3 FOR XML RAW, ELEMENTS;
 GO
 
-SELECT * FROM forxml_raw_elements_t3 WHERE id = 4 FOR XML RAW, ELEMENTS;
+SELECT * FROM h647372_forxml_raw_elements_t3 WHERE id = 4 FOR XML RAW, ELEMENTS;
 GO
 
-SELECT * FROM forxml_raw_elements_t3 WHERE id = 5 FOR XML RAW, ELEMENTS;
+SELECT * FROM h647372_forxml_raw_elements_t3 WHERE id = 5 FOR XML RAW, ELEMENTS;
 GO
 
-SELECT * FROM forxml_raw_elements_t3 WHERE id = 6 FOR XML RAW, ELEMENTS;
+SELECT * FROM h647372_forxml_raw_elements_t3 WHERE id = 6 FOR XML RAW, ELEMENTS;
 GO
 
-SELECT * FROM forxml_raw_elements_t3 WHERE id = 7 FOR XML RAW, ELEMENTS;
+SELECT * FROM h647372_forxml_raw_elements_t3 WHERE id = 7 FOR XML RAW, ELEMENTS;
 GO
 
-SELECT * FROM forxml_raw_elements_t3 WHERE id = 8 FOR XML RAW, ELEMENTS;
+SELECT * FROM h647372_forxml_raw_elements_t3 WHERE id = 8 FOR XML RAW, ELEMENTS;
 GO
 
-SELECT * FROM forxml_raw_elements_t3 FOR XML RAW, ELEMENTS;
+SELECT * FROM h647372_forxml_raw_elements_t3 FOR XML RAW, ELEMENTS;
 GO
 
-SELECT * FROM forxml_raw_elements_t3 FOR XML RAW('SpecialChars'), ELEMENTS, ROOT('Data');
+SELECT * FROM h647372_forxml_raw_elements_t3 FOR XML RAW('SpecialChars'), ELEMENTS, ROOT('Data');
 GO
 
 -- Special character values directly
@@ -330,19 +330,19 @@ GO
 -- SECTION 11: Unicode/Multibyte characters in values
 -- ============================================
 
-SELECT * FROM forxml_raw_elements_unicode FOR XML RAW, ELEMENTS;
+SELECT * FROM h647372_forxml_raw_elements_unicode FOR XML RAW, ELEMENTS;
 GO
 
-SELECT * FROM forxml_raw_elements_unicode FOR XML RAW('Record'), ELEMENTS;
+SELECT * FROM h647372_forxml_raw_elements_unicode FOR XML RAW('Record'), ELEMENTS;
 GO
 
-SELECT * FROM forxml_raw_elements_unicode FOR XML RAW, ELEMENTS, ROOT('UnicodeData');
+SELECT * FROM h647372_forxml_raw_elements_unicode FOR XML RAW, ELEMENTS, ROOT('UnicodeData');
 GO
 
-SELECT * FROM forxml_raw_elements_unicode WHERE id = 1 FOR XML RAW, ELEMENTS;
+SELECT * FROM h647372_forxml_raw_elements_unicode WHERE id = 1 FOR XML RAW, ELEMENTS;
 GO
 
-SELECT * FROM forxml_raw_elements_unicode WHERE id = 5 FOR XML RAW, ELEMENTS;
+SELECT * FROM h647372_forxml_raw_elements_unicode WHERE id = 5 FOR XML RAW, ELEMENTS;
 GO
 
 SELECT '日本語' AS name, '中文' AS value FOR XML RAW, ELEMENTS;
@@ -374,13 +374,13 @@ GO
 -- SECTION 13: Long column names (>64 characters)
 -- ============================================
 
-SELECT * FROM forxml_raw_elements_long_cols FOR XML RAW, ELEMENTS;
+SELECT * FROM h647372_forxml_raw_elements_long_cols FOR XML RAW, ELEMENTS;
 GO
 
-SELECT * FROM forxml_raw_elements_long_cols FOR XML RAW, ELEMENTS XSINIL;
+SELECT * FROM h647372_forxml_raw_elements_long_cols FOR XML RAW, ELEMENTS XSINIL;
 GO
 
-SELECT * FROM forxml_raw_elements_long_cols FOR XML RAW('LongColTest'), ELEMENTS, ROOT('Data');
+SELECT * FROM h647372_forxml_raw_elements_long_cols FOR XML RAW('LongColTest'), ELEMENTS, ROOT('Data');
 GO
 
 -- ============================================
@@ -391,7 +391,7 @@ GO
 SELECT 1 AS a WHERE 1 = 0 FOR XML RAW, ELEMENTS;
 GO
 
-SELECT * FROM forxml_raw_elements_t1 WHERE id = 999 FOR XML RAW, ELEMENTS;
+SELECT * FROM h647372_forxml_raw_elements_t1 WHERE id = 999 FOR XML RAW, ELEMENTS;
 GO
 
 SELECT 1 AS a WHERE 1 = 0 FOR XML RAW, ELEMENTS XSINIL;
@@ -458,56 +458,56 @@ GO
 -- SECTION 16: ORDER BY, GROUP BY, TOP clauses
 -- ============================================
 
-SELECT * FROM forxml_raw_elements_t1 ORDER BY id FOR XML RAW, ELEMENTS;
+SELECT * FROM h647372_forxml_raw_elements_t1 ORDER BY id FOR XML RAW, ELEMENTS;
 GO
 
-SELECT * FROM forxml_raw_elements_t1 ORDER BY name FOR XML RAW, ELEMENTS;
+SELECT * FROM h647372_forxml_raw_elements_t1 ORDER BY name FOR XML RAW, ELEMENTS;
 GO
 
-SELECT * FROM forxml_raw_elements_t1 ORDER BY salary DESC FOR XML RAW, ELEMENTS;
+SELECT * FROM h647372_forxml_raw_elements_t1 ORDER BY salary DESC FOR XML RAW, ELEMENTS;
 GO
 
-SELECT * FROM forxml_raw_elements_t1 ORDER BY id FOR XML RAW('Employee'), ELEMENTS, ROOT('Employees');
+SELECT * FROM h647372_forxml_raw_elements_t1 ORDER BY id FOR XML RAW('Employee'), ELEMENTS, ROOT('Employees');
 GO
 
-SELECT department, COUNT(*) AS cnt FROM forxml_raw_elements_t1 GROUP BY department ORDER BY department FOR XML RAW, ELEMENTS;
+SELECT department, COUNT(*) AS cnt FROM h647372_forxml_raw_elements_t1 GROUP BY department ORDER BY department FOR XML RAW, ELEMENTS;
 GO
 
-SELECT department, SUM(salary) AS total_salary FROM forxml_raw_elements_t1 GROUP BY department ORDER BY department FOR XML RAW, ELEMENTS;
+SELECT department, SUM(salary) AS total_salary FROM h647372_forxml_raw_elements_t1 GROUP BY department ORDER BY department FOR XML RAW, ELEMENTS;
 GO
 
-SELECT department, AVG(salary) AS avg_salary FROM forxml_raw_elements_t1 GROUP BY department ORDER BY department FOR XML RAW, ELEMENTS;
+SELECT department, AVG(salary) AS avg_salary FROM h647372_forxml_raw_elements_t1 GROUP BY department ORDER BY department FOR XML RAW, ELEMENTS;
 GO
 
-SELECT TOP 1 * FROM forxml_raw_elements_t1 FOR XML RAW, ELEMENTS;
+SELECT TOP 1 * FROM h647372_forxml_raw_elements_t1 FOR XML RAW, ELEMENTS;
 GO
 
-SELECT TOP 2 * FROM forxml_raw_elements_t1 ORDER BY id FOR XML RAW, ELEMENTS;
+SELECT TOP 2 * FROM h647372_forxml_raw_elements_t1 ORDER BY id FOR XML RAW, ELEMENTS;
 GO
 
-SELECT TOP 3 * FROM forxml_raw_elements_t1 ORDER BY salary DESC FOR XML RAW, ELEMENTS;
+SELECT TOP 3 * FROM h647372_forxml_raw_elements_t1 ORDER BY salary DESC FOR XML RAW, ELEMENTS;
 GO
 
 -- ============================================
 -- SECTION 17: WHERE clause variations
 -- ============================================
 
-SELECT * FROM forxml_raw_elements_t1 WHERE salary > 50000 FOR XML RAW, ELEMENTS;
+SELECT * FROM h647372_forxml_raw_elements_t1 WHERE salary > 50000 FOR XML RAW, ELEMENTS;
 GO
 
-SELECT * FROM forxml_raw_elements_t1 WHERE salary IS NULL FOR XML RAW, ELEMENTS;
+SELECT * FROM h647372_forxml_raw_elements_t1 WHERE salary IS NULL FOR XML RAW, ELEMENTS;
 GO
 
-SELECT * FROM forxml_raw_elements_t1 WHERE salary IS NULL FOR XML RAW, ELEMENTS XSINIL;
+SELECT * FROM h647372_forxml_raw_elements_t1 WHERE salary IS NULL FOR XML RAW, ELEMENTS XSINIL;
 GO
 
-SELECT * FROM forxml_raw_elements_t1 WHERE salary IS NOT NULL FOR XML RAW, ELEMENTS;
+SELECT * FROM h647372_forxml_raw_elements_t1 WHERE salary IS NOT NULL FOR XML RAW, ELEMENTS;
 GO
 
-SELECT * FROM forxml_raw_elements_t1 WHERE name LIKE 'J%' FOR XML RAW, ELEMENTS;
+SELECT * FROM h647372_forxml_raw_elements_t1 WHERE name LIKE 'J%' FOR XML RAW, ELEMENTS;
 GO
 
-SELECT * FROM forxml_raw_elements_t1 WHERE department IN ('IT', 'HR') FOR XML RAW, ELEMENTS;
+SELECT * FROM h647372_forxml_raw_elements_t1 WHERE department IN ('IT', 'HR') FOR XML RAW, ELEMENTS;
 GO
 
 -- ============================================
@@ -544,13 +544,13 @@ GO
 -- SECTION 19: Subqueries
 -- ============================================
 
-SELECT id, (SELECT name FROM forxml_raw_elements_t1 t2 WHERE t2.id = t1.id FOR XML RAW, ELEMENTS, TYPE) AS subquery_result
-FROM forxml_raw_elements_t1 t1
+SELECT id, (SELECT name FROM h647372_forxml_raw_elements_t1 t2 WHERE t2.id = t1.id FOR XML RAW, ELEMENTS, TYPE) AS subquery_result
+FROM h647372_forxml_raw_elements_t1 t1
 WHERE id <= 2;
 GO
 
-SELECT id, (SELECT name, salary FROM forxml_raw_elements_t1 t2 WHERE t2.id = t1.id FOR XML RAW, ELEMENTS, TYPE) AS emp_data
-FROM forxml_raw_elements_t1 t1
+SELECT id, (SELECT name, salary FROM h647372_forxml_raw_elements_t1 t2 WHERE t2.id = t1.id FOR XML RAW, ELEMENTS, TYPE) AS emp_data
+FROM h647372_forxml_raw_elements_t1 t1
 WHERE id = 1;
 GO
 
@@ -558,65 +558,65 @@ GO
 -- SECTION 20: Stored Procedures
 -- ============================================
 
-EXEC forxml_raw_elements_proc1;
+EXEC h647372_forxml_raw_elements_proc1;
 GO
 
-EXEC forxml_raw_elements_proc2;
+EXEC h647372_forxml_raw_elements_proc2;
 GO
 
-EXEC forxml_raw_elements_proc3;
+EXEC h647372_forxml_raw_elements_proc3;
 GO
 
-EXEC forxml_raw_elements_proc4 @empid = 1;
+EXEC h647372_forxml_raw_elements_proc4 @empid = 1;
 GO
 
-EXEC forxml_raw_elements_proc4 @empid = 3;
+EXEC h647372_forxml_raw_elements_proc4 @empid = 3;
 GO
 
-EXEC forxml_raw_elements_proc4 @empid = 999;
+EXEC h647372_forxml_raw_elements_proc4 @empid = 999;
 GO
 
-EXEC forxml_raw_elements_proc5 @empid = 3;
+EXEC h647372_forxml_raw_elements_proc5 @empid = 3;
 GO
 
-EXEC forxml_raw_elements_proc6 @dept = 'IT';
+EXEC h647372_forxml_raw_elements_proc6 @dept = 'IT';
 GO
 
-EXEC forxml_raw_elements_proc6 @dept = 'HR';
+EXEC h647372_forxml_raw_elements_proc6 @dept = 'HR';
 GO
 
 -- ============================================
 -- SECTION 21: INSERT..EXEC with procedures
 -- ============================================
 
-INSERT INTO forxml_raw_elements_results (xml_data)
-EXEC forxml_raw_elements_proc_insert;
+INSERT INTO h647372_forxml_raw_elements_results (xml_data)
+EXEC h647372_forxml_raw_elements_proc_insert;
 GO
 
-SELECT * FROM forxml_raw_elements_results;
+SELECT * FROM h647372_forxml_raw_elements_results;
 GO
 
-TRUNCATE TABLE forxml_raw_elements_results;
+TRUNCATE TABLE h647372_forxml_raw_elements_results;
 GO
 
-INSERT INTO forxml_raw_elements_results (xml_data)
-EXEC forxml_raw_elements_proc_insert2;
+INSERT INTO h647372_forxml_raw_elements_results (xml_data)
+EXEC h647372_forxml_raw_elements_proc_insert2;
 GO
 
-SELECT * FROM forxml_raw_elements_results;
+SELECT * FROM h647372_forxml_raw_elements_results;
 GO
 
-TRUNCATE TABLE forxml_raw_elements_results;
+TRUNCATE TABLE h647372_forxml_raw_elements_results;
 GO
 
-INSERT INTO forxml_raw_elements_results (xml_data)
-EXEC forxml_raw_elements_proc_insert3;
+INSERT INTO h647372_forxml_raw_elements_results (xml_data)
+EXEC h647372_forxml_raw_elements_proc_insert3;
 GO
 
-SELECT * FROM forxml_raw_elements_results;
+SELECT * FROM h647372_forxml_raw_elements_results;
 GO
 
-TRUNCATE TABLE forxml_raw_elements_results;
+TRUNCATE TABLE h647372_forxml_raw_elements_results;
 GO
 
 -- ============================================
@@ -644,12 +644,12 @@ SELECT @xml_var AS result;
 GO
 
 DECLARE @xml_var VARCHAR(MAX);
-SELECT @xml_var = (SELECT * FROM forxml_raw_elements_t1 WHERE id = 1 FOR XML RAW, ELEMENTS);
+SELECT @xml_var = (SELECT * FROM h647372_forxml_raw_elements_t1 WHERE id = 1 FOR XML RAW, ELEMENTS);
 SELECT @xml_var AS result;
 GO
 
 DECLARE @xml_var VARCHAR(MAX);
-SELECT @xml_var = (SELECT * FROM forxml_raw_elements_t1 FOR XML RAW('Employee'), ELEMENTS, ROOT('Employees'));
+SELECT @xml_var = (SELECT * FROM h647372_forxml_raw_elements_t1 FOR XML RAW('Employee'), ELEMENTS, ROOT('Employees'));
 SELECT @xml_var AS result;
 GO
 
@@ -664,12 +664,12 @@ SELECT @xml_var AS result;
 GO
 
 DECLARE @xml_var XML;
-SELECT @xml_var = (SELECT * FROM forxml_raw_elements_t1 FOR XML RAW, ELEMENTS, TYPE);
+SELECT @xml_var = (SELECT * FROM h647372_forxml_raw_elements_t1 FOR XML RAW, ELEMENTS, TYPE);
 SELECT @xml_var AS result;
 GO
 
 DECLARE @xml_var XML;
-SELECT @xml_var = (SELECT * FROM forxml_raw_elements_t1 FOR XML RAW('Employee'), ELEMENTS, ROOT('Employees'), TYPE);
+SELECT @xml_var = (SELECT * FROM h647372_forxml_raw_elements_t1 FOR XML RAW('Employee'), ELEMENTS, ROOT('Employees'), TYPE);
 SELECT @xml_var AS result;
 GO
 
@@ -677,48 +677,48 @@ GO
 -- SECTION 23: Regular Views with FOR XML
 -- ============================================
 
-SELECT * FROM forxml_raw_elements_view1 FOR XML RAW, ELEMENTS;
+SELECT * FROM h647372_forxml_raw_elements_view1 FOR XML RAW, ELEMENTS;
 GO
 
-SELECT * FROM forxml_raw_elements_view1 FOR XML RAW('Employee'), ELEMENTS, ROOT('Employees');
+SELECT * FROM h647372_forxml_raw_elements_view1 FOR XML RAW('Employee'), ELEMENTS, ROOT('Employees');
 GO
 
-SELECT * FROM forxml_raw_elements_view2 FOR XML RAW, ELEMENTS;
+SELECT * FROM h647372_forxml_raw_elements_view2 FOR XML RAW, ELEMENTS;
 GO
 
 -- ============================================
 -- SECTION 24: Dependent Views (using FOR XML RAW, ELEMENTS)
 -- ============================================
 
-SELECT * FROM forxml_raw_elements_dep_view1;
+SELECT * FROM h647372_forxml_raw_elements_dep_view1;
 GO
 
-SELECT * FROM forxml_raw_elements_dep_view2;
+SELECT * FROM h647372_forxml_raw_elements_dep_view2;
 GO
 
-SELECT * FROM forxml_raw_elements_dep_view3;
+SELECT * FROM h647372_forxml_raw_elements_dep_view3;
 GO
 
-SELECT * FROM forxml_raw_elements_dep_view4;
+SELECT * FROM h647372_forxml_raw_elements_dep_view4;
 GO
 
 -- ============================================
 -- SECTION 25: Dependent Functions (using FOR XML RAW, ELEMENTS)
 -- ============================================
 
-SELECT dbo.forxml_raw_elements_func1() AS result;
+SELECT dbo.h647372_forxml_raw_elements_func1() AS result;
 GO
 
-SELECT dbo.forxml_raw_elements_func2() AS result;
+SELECT dbo.h647372_forxml_raw_elements_func2() AS result;
 GO
 
-SELECT dbo.forxml_raw_elements_func3() AS result;
+SELECT dbo.h647372_forxml_raw_elements_func3() AS result;
 GO
 
-SELECT dbo.forxml_raw_elements_func4(1) AS result;
+SELECT dbo.h647372_forxml_raw_elements_func4(1) AS result;
 GO
 
-SELECT dbo.forxml_raw_elements_func4(3) AS result;
+SELECT dbo.h647372_forxml_raw_elements_func4(3) AS result;
 GO
 
 -- ============================================
@@ -741,122 +741,122 @@ GO
 
 -- INNER JOIN - basic
 SELECT e.emp_id, e.emp_name, d.dept_name
-FROM forxml_raw_elements_employees e
-INNER JOIN forxml_raw_elements_departments d ON e.dept_id = d.dept_id
+FROM h647372_forxml_raw_elements_employees e
+INNER JOIN h647372_forxml_raw_elements_departments d ON e.dept_id = d.dept_id
 FOR XML RAW, ELEMENTS;
 GO
 
 -- INNER JOIN with ELEMENTS XSINIL
 SELECT e.emp_id, e.emp_name, d.dept_name, d.location
-FROM forxml_raw_elements_employees e
-INNER JOIN forxml_raw_elements_departments d ON e.dept_id = d.dept_id
+FROM h647372_forxml_raw_elements_employees e
+INNER JOIN h647372_forxml_raw_elements_departments d ON e.dept_id = d.dept_id
 FOR XML RAW, ELEMENTS XSINIL;
 GO
 
 -- INNER JOIN with custom element name
 SELECT e.emp_id, e.emp_name, d.dept_name
-FROM forxml_raw_elements_employees e
-INNER JOIN forxml_raw_elements_departments d ON e.dept_id = d.dept_id
+FROM h647372_forxml_raw_elements_employees e
+INNER JOIN h647372_forxml_raw_elements_departments d ON e.dept_id = d.dept_id
 FOR XML RAW('Employee'), ELEMENTS;
 GO
 
 -- INNER JOIN with ROOT
 SELECT e.emp_id, e.emp_name, d.dept_name
-FROM forxml_raw_elements_employees e
-INNER JOIN forxml_raw_elements_departments d ON e.dept_id = d.dept_id
+FROM h647372_forxml_raw_elements_employees e
+INNER JOIN h647372_forxml_raw_elements_departments d ON e.dept_id = d.dept_id
 FOR XML RAW('Employee'), ELEMENTS, ROOT('Employees');
 GO
 
 -- LEFT JOIN - includes NULLs
 SELECT e.emp_id, e.emp_name, d.dept_name
-FROM forxml_raw_elements_employees e
-LEFT JOIN forxml_raw_elements_departments d ON e.dept_id = d.dept_id
+FROM h647372_forxml_raw_elements_employees e
+LEFT JOIN h647372_forxml_raw_elements_departments d ON e.dept_id = d.dept_id
 FOR XML RAW, ELEMENTS;
 GO
 
 -- LEFT JOIN with ELEMENTS XSINIL
 SELECT e.emp_id, e.emp_name, d.dept_name, d.location
-FROM forxml_raw_elements_employees e
-LEFT JOIN forxml_raw_elements_departments d ON e.dept_id = d.dept_id
+FROM h647372_forxml_raw_elements_employees e
+LEFT JOIN h647372_forxml_raw_elements_departments d ON e.dept_id = d.dept_id
 FOR XML RAW, ELEMENTS XSINIL;
 GO
 
 -- RIGHT JOIN
 SELECT e.emp_id, e.emp_name, d.dept_name
-FROM forxml_raw_elements_employees e
-RIGHT JOIN forxml_raw_elements_departments d ON e.dept_id = d.dept_id
+FROM h647372_forxml_raw_elements_employees e
+RIGHT JOIN h647372_forxml_raw_elements_departments d ON e.dept_id = d.dept_id
 ORDER BY d.dept_name, e.emp_id
 FOR XML RAW, ELEMENTS;
 GO
 
 -- RIGHT JOIN with ELEMENTS XSINIL
 SELECT e.emp_id, e.emp_name, d.dept_name
-FROM forxml_raw_elements_employees e
-RIGHT JOIN forxml_raw_elements_departments d ON e.dept_id = d.dept_id
+FROM h647372_forxml_raw_elements_employees e
+RIGHT JOIN h647372_forxml_raw_elements_departments d ON e.dept_id = d.dept_id
 ORDER BY d.dept_name, e.emp_id
 FOR XML RAW, ELEMENTS XSINIL;
 GO
 
 -- FULL OUTER JOIN
 SELECT e.emp_id, e.emp_name, d.dept_name
-FROM forxml_raw_elements_employees e
-FULL OUTER JOIN forxml_raw_elements_departments d ON e.dept_id = d.dept_id
+FROM h647372_forxml_raw_elements_employees e
+FULL OUTER JOIN h647372_forxml_raw_elements_departments d ON e.dept_id = d.dept_id
 FOR XML RAW, ELEMENTS;
 GO
 
 -- FULL OUTER JOIN with ELEMENTS XSINIL
 SELECT e.emp_id, e.emp_name, d.dept_name
-FROM forxml_raw_elements_employees e
-FULL OUTER JOIN forxml_raw_elements_departments d ON e.dept_id = d.dept_id
+FROM h647372_forxml_raw_elements_employees e
+FULL OUTER JOIN h647372_forxml_raw_elements_departments d ON e.dept_id = d.dept_id
 FOR XML RAW, ELEMENTS XSINIL;
 GO
 
 -- Self JOIN - employee with manager
 SELECT e.emp_id, e.emp_name, m.emp_name AS manager_name
-FROM forxml_raw_elements_employees e
-LEFT JOIN forxml_raw_elements_employees m ON e.manager_id = m.emp_id
+FROM h647372_forxml_raw_elements_employees e
+LEFT JOIN h647372_forxml_raw_elements_employees m ON e.manager_id = m.emp_id
 FOR XML RAW, ELEMENTS;
 GO
 
 -- Self JOIN with ELEMENTS XSINIL
 SELECT e.emp_id, e.emp_name, m.emp_name AS manager_name
-FROM forxml_raw_elements_employees e
-LEFT JOIN forxml_raw_elements_employees m ON e.manager_id = m.emp_id
+FROM h647372_forxml_raw_elements_employees e
+LEFT JOIN h647372_forxml_raw_elements_employees m ON e.manager_id = m.emp_id
 FOR XML RAW, ELEMENTS XSINIL;
 GO
 
 -- Multiple table JOIN (3 tables)
 SELECT e.emp_name, d.dept_name, p.project_name, ep.role
-FROM forxml_raw_elements_employees e
-INNER JOIN forxml_raw_elements_emp_projects ep ON e.emp_id = ep.emp_id
-INNER JOIN forxml_raw_elements_projects p ON ep.project_id = p.project_id
-INNER JOIN forxml_raw_elements_departments d ON e.dept_id = d.dept_id
+FROM h647372_forxml_raw_elements_employees e
+INNER JOIN h647372_forxml_raw_elements_emp_projects ep ON e.emp_id = ep.emp_id
+INNER JOIN h647372_forxml_raw_elements_projects p ON ep.project_id = p.project_id
+INNER JOIN h647372_forxml_raw_elements_departments d ON e.dept_id = d.dept_id
 FOR XML RAW, ELEMENTS;
 GO
 
 -- Multiple table JOIN with custom element and ROOT
 SELECT e.emp_name, d.dept_name, p.project_name, ep.role
-FROM forxml_raw_elements_employees e
-INNER JOIN forxml_raw_elements_emp_projects ep ON e.emp_id = ep.emp_id
-INNER JOIN forxml_raw_elements_projects p ON ep.project_id = p.project_id
-INNER JOIN forxml_raw_elements_departments d ON e.dept_id = d.dept_id
+FROM h647372_forxml_raw_elements_employees e
+INNER JOIN h647372_forxml_raw_elements_emp_projects ep ON e.emp_id = ep.emp_id
+INNER JOIN h647372_forxml_raw_elements_projects p ON ep.project_id = p.project_id
+INNER JOIN h647372_forxml_raw_elements_departments d ON e.dept_id = d.dept_id
 FOR XML RAW('Assignment'), ELEMENTS, ROOT('Assignments');
 GO
 
 -- Multiple table JOIN with NULLs and ELEMENTS XSINIL
 SELECT e.emp_name, d.dept_name, p.project_name, p.budget
-FROM forxml_raw_elements_employees e
-LEFT JOIN forxml_raw_elements_departments d ON e.dept_id = d.dept_id
-LEFT JOIN forxml_raw_elements_emp_projects ep ON e.emp_id = ep.emp_id
-LEFT JOIN forxml_raw_elements_projects p ON ep.project_id = p.project_id
+FROM h647372_forxml_raw_elements_employees e
+LEFT JOIN h647372_forxml_raw_elements_departments d ON e.dept_id = d.dept_id
+LEFT JOIN h647372_forxml_raw_elements_emp_projects ep ON e.emp_id = ep.emp_id
+LEFT JOIN h647372_forxml_raw_elements_projects p ON ep.project_id = p.project_id
 ORDER BY e.emp_name, p.project_name
 FOR XML RAW, ELEMENTS XSINIL;
 GO
 
 -- JOIN with WHERE clause
 SELECT e.emp_name, d.dept_name, e.salary
-FROM forxml_raw_elements_employees e
-INNER JOIN forxml_raw_elements_departments d ON e.dept_id = d.dept_id
+FROM h647372_forxml_raw_elements_employees e
+INNER JOIN h647372_forxml_raw_elements_departments d ON e.dept_id = d.dept_id
 WHERE e.salary > 50000
 ORDER BY e.emp_name
 FOR XML RAW, ELEMENTS;
@@ -864,16 +864,16 @@ GO
 
 -- JOIN with ORDER BY
 SELECT e.emp_name, d.dept_name, e.salary
-FROM forxml_raw_elements_employees e
-INNER JOIN forxml_raw_elements_departments d ON e.dept_id = d.dept_id
+FROM h647372_forxml_raw_elements_employees e
+INNER JOIN h647372_forxml_raw_elements_departments d ON e.dept_id = d.dept_id
 ORDER BY e.salary DESC
 FOR XML RAW, ELEMENTS;
 GO
 
 -- JOIN with GROUP BY and aggregation
 SELECT d.dept_name, COUNT(e.emp_id) AS emp_count, SUM(e.salary) AS total_salary
-FROM forxml_raw_elements_departments d
-LEFT JOIN forxml_raw_elements_employees e ON d.dept_id = e.dept_id
+FROM h647372_forxml_raw_elements_departments d
+LEFT JOIN h647372_forxml_raw_elements_employees e ON d.dept_id = e.dept_id
 GROUP BY d.dept_name
 ORDER BY d.dept_name
 FOR XML RAW, ELEMENTS;
@@ -881,8 +881,8 @@ GO
 
 -- JOIN with GROUP BY and ELEMENTS XSINIL
 SELECT d.dept_name, COUNT(e.emp_id) AS emp_count, AVG(e.salary) AS avg_salary
-FROM forxml_raw_elements_departments d
-LEFT JOIN forxml_raw_elements_employees e ON d.dept_id = e.dept_id
+FROM h647372_forxml_raw_elements_departments d
+LEFT JOIN h647372_forxml_raw_elements_employees e ON d.dept_id = e.dept_id
 GROUP BY d.dept_name
 ORDER BY d.dept_name
 FOR XML RAW, ELEMENTS XSINIL;
@@ -890,34 +890,34 @@ GO
 
 -- JOIN with TOP
 SELECT TOP 3 e.emp_name, d.dept_name, e.salary
-FROM forxml_raw_elements_employees e
-INNER JOIN forxml_raw_elements_departments d ON e.dept_id = d.dept_id
+FROM h647372_forxml_raw_elements_employees e
+INNER JOIN h647372_forxml_raw_elements_departments d ON e.dept_id = d.dept_id
 ORDER BY e.salary DESC
 FOR XML RAW, ELEMENTS;
 GO
 
 -- JOIN with DISTINCT
 SELECT DISTINCT d.dept_name, d.location
-FROM forxml_raw_elements_departments d
-INNER JOIN forxml_raw_elements_employees e ON d.dept_id = e.dept_id
+FROM h647372_forxml_raw_elements_departments d
+INNER JOIN h647372_forxml_raw_elements_employees e ON d.dept_id = e.dept_id
 ORDER BY d.dept_name
 FOR XML RAW, ELEMENTS;
 GO
 
 -- Cross JOIN (Cartesian product) - small result
 SELECT TOP 5 e.emp_name, p.project_name
-FROM forxml_raw_elements_employees e
-CROSS JOIN forxml_raw_elements_projects p
+FROM h647372_forxml_raw_elements_employees e
+CROSS JOIN h647372_forxml_raw_elements_projects p
 ORDER BY e.emp_name, p.project_name
 FOR XML RAW, ELEMENTS;
 GO
 
 -- Subquery in JOIN
 SELECT e.emp_name, e.salary, dept_avg.avg_salary
-FROM forxml_raw_elements_employees e
+FROM h647372_forxml_raw_elements_employees e
 INNER JOIN (
     SELECT dept_id, AVG(salary) AS avg_salary
-    FROM forxml_raw_elements_employees
+    FROM h647372_forxml_raw_elements_employees
     WHERE salary IS NOT NULL
     GROUP BY dept_id
 ) dept_avg ON e.dept_id = dept_avg.dept_id
@@ -932,7 +932,7 @@ GO
 -- ============================================
 
 -- RAW('') with ELEMENTS XSINIL - namespace should appear on each element
-SELECT * FROM forxml_raw_elements_t1 WHERE id = 3 FOR XML RAW(''), ELEMENTS XSINIL;
+SELECT * FROM h647372_forxml_raw_elements_t1 WHERE id = 3 FOR XML RAW(''), ELEMENTS XSINIL;
 GO
 
 -- RAW('') with ELEMENTS XSINIL - UNION ALL with NULLs

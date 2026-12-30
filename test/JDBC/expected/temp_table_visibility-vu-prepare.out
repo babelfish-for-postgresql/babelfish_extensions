@@ -8,7 +8,7 @@ AS
     end
 go
 
-CREATE VIEW enr_view AS
+CREATE VIEW he4d13f_enr_view AS
     SELECT
         CASE
             WHEN relname LIKE '#pg_toast%' AND relname LIKE '%index%' THEN '#pg_toast_#oid_masked#_index'
@@ -92,13 +92,13 @@ BEGIN
 	SELECT SUM(newcol) FROM #temptable5605						-- returns 0 as sum
 END;
 GO
-CREATE PROC p_drop AS DROP TABLE #temptable5605;
+CREATE PROC he4d13f_p_drop AS DROP TABLE #temptable5605;
 GO
 CREATE PROC p_index_create
 AS 
 BEGIN
 	CREATE INDEX idx ON #temptable5605(generate_series);
-	SELECT * FROM enr_view;
+	SELECT * FROM he4d13f_enr_view;
 END;
 GO
 

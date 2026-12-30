@@ -1,9 +1,9 @@
 -- sla 200000
 -- tsql
-CREATE TABLE fakeGoodsInfo(Description ntext)
+CREATE TABLE haabe9b_fakeGoodsInfo(Description ntext)
 GO
 
-CREATE VIEW enr_view AS
+CREATE VIEW haabe9b_enr_view AS
     SELECT
         CASE
             WHEN relname LIKE '#pg_toast%' AND relname LIKE '%index%' THEN '#pg_toast_#oid_masked#_index'
@@ -15,16 +15,16 @@ CREATE VIEW enr_view AS
 GO
 
 -- insert a untoasted value
-INSERT INTO fakeGoodsInfo(Description) VALUES (REPLICATE('A', 999));
+INSERT INTO haabe9b_fakeGoodsInfo(Description) VALUES (REPLICATE('A', 999));
 GO
 -- verify that it is untoasted
-SELECT pg_column_compression(Description), pg_column_compression(Description) FROM fakeGoodsInfo;
+SELECT pg_column_compression(Description), pg_column_compression(Description) FROM haabe9b_fakeGoodsInfo;
 GO
 
 -- insert a toastable value
-INSERT INTO fakeGoodsInfo(Description) VALUES (REPLICATE(newid(), 5000000));
+INSERT INTO haabe9b_fakeGoodsInfo(Description) VALUES (REPLICATE(newid(), 5000000));
 GO
 -- verify that it is toasted
-SELECT pg_column_compression(Description), pg_column_compression(Description) FROM fakeGoodsInfo;
+SELECT pg_column_compression(Description), pg_column_compression(Description) FROM haabe9b_fakeGoodsInfo;
 GO
 -- terminate-tsql-conn

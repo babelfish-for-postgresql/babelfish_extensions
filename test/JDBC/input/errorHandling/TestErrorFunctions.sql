@@ -285,12 +285,12 @@ commit
 go
 
 -- batch and transaction aborting
-create function f_batch_tran_abort() returns smallmoney as begin declare @i smallmoney = 1; SELECT @i = CAST('ABC' AS SMALLMONEY); return @i end
+create function h800100_f_batch_tran_abort() returns smallmoney as begin declare @i smallmoney = 1; SELECT @i = CAST('ABC' AS SMALLMONEY); return @i end
 go
 
 -- -1 should not be returned
 select 1;
-select dbo.f_batch_tran_abort();
+select dbo.h800100_f_batch_tran_abort();
 select -1;
 go
 
@@ -299,7 +299,7 @@ go
 
 -- second @@trancount should not be executed and transaction should rollback
 select @@trancount
-select dbo.f_batch_tran_abort();
+select dbo.h800100_f_batch_tran_abort();
 select @@trancount
 go
 
@@ -340,7 +340,7 @@ go
 
 BEGIN TRY
 	SELECT 'TRY';
-	select dbo.f_batch_tran_abort();
+	select dbo.h800100_f_batch_tran_abort();
 	SELECT 'TRY AFTER ERROR'
 END TRY
 BEGIN CATCH
@@ -377,5 +377,5 @@ DROP TABLE errorFuncTable
 go
 
 drop function dbo.f_with_error
-drop function dbo.f_batch_tran_abort
+drop function dbo.h800100_f_batch_tran_abort
 go

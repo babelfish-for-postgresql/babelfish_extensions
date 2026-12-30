@@ -6,19 +6,19 @@ GO
 USE master;
 GO
 
-CREATE LOGIN babel_object_id_login1 WITH PASSWORD = '12345678';
+CREATE LOGIN h385ac2_babel_object_id_login1 WITH PASSWORD = '12345678';
 GO
 
-CREATE USER babel_object_id_master_user1 FOR LOGIN babel_object_id_login1;
+CREATE USER h385ac2_babel_object_id_master_user1 FOR LOGIN h385ac2_babel_object_id_login1;
 GO
 
-CREATE LOGIN babel_object_id_login2 WITH PASSWORD = '12345678';
+CREATE LOGIN h385ac2_babel_object_id_login2 WITH PASSWORD = '12345678';
 GO
 
-CREATE USER babel_object_id_master_user2 FOR LOGIN babel_object_id_login2;
+CREATE USER h385ac2_babel_object_id_master_user2 FOR LOGIN h385ac2_babel_object_id_login2;
 GO
 
--- tsql      user=babel_object_id_login1 password=12345678
+-- tsql      user=h385ac2_babel_object_id_login1 password=12345678
 USE master
 GO
 
@@ -31,7 +31,7 @@ GO
 SELECT * FROM #temp
 GO
 
--- tsql      user=babel_object_id_login2 password=12345678
+-- tsql      user=h385ac2_babel_object_id_login2 password=12345678
 USE master
 GO
 
@@ -49,16 +49,16 @@ GO
 USE master;
 GO
 
-DROP USER babel_object_id_master_user1
+DROP USER h385ac2_babel_object_id_master_user1
 GO
 
-DROP USER babel_object_id_master_user2
+DROP USER h385ac2_babel_object_id_master_user2
 GO
 
 -- psql
 -- Need to terminate active session before cleaning up the login
 SELECT pg_terminate_backend(pid) FROM pg_stat_get_activity(NULL)
-WHERE sys.suser_name(usesysid) IN ('babel_object_id_login1', 'babel_object_id_login2')
+WHERE sys.suser_name(usesysid) IN ('h385ac2_babel_object_id_login1', 'h385ac2_babel_object_id_login2')
 AND backend_type = 'client backend' AND usesysid IS NOT NULL;
 GO
 
@@ -68,10 +68,10 @@ SELECT pg_sleep(2);
 GO
 
 -- tsql
-DROP LOGIN babel_object_id_login1;
+DROP LOGIN h385ac2_babel_object_id_login1;
 GO
 
-DROP LOGIN babel_object_id_login2;
+DROP LOGIN h385ac2_babel_object_id_login2;
 GO
 
 -- tsql
@@ -110,31 +110,31 @@ go
 DROP TABLE #temptable
 GO
 
-CREATE PROCEDURE babel_4752_p1
+CREATE PROCEDURE h385ac2_babel_4752_p1
 AS
     CREATE TABLE #temp(a INT PRIMARY KEY, b INT, c CHAR(15) DEFAULT 'babel_4752_p1') 
     insert into #temp (a, b) values (1, 2)
     select * from #temp
 GO
 
-EXEC babel_4752_p1
+EXEC h385ac2_babel_4752_p1
 GO
 
-EXEC babel_4752_p1
+EXEC h385ac2_babel_4752_p1
 GO
 
 CREATE TABLE #temp(a INT PRIMARY KEY, b INT, c CHAR(15) DEFAULT 'Foo') 
-EXEC babel_4752_p1
+EXEC h385ac2_babel_4752_p1
 go
 
-CREATE PROCEDURE babel_4752_p2
+CREATE PROCEDURE h385ac2_babel_4752_p2
 AS
     CREATE TABLE #temp(a INT PRIMARY KEY, b INT, c CHAR(15) DEFAULT 'babel_4752_p2') 
     insert into #temp (a, b) values (1, 2)
     select * from #temp
 GO
 
-EXEC babel_4752_p2
+EXEC h385ac2_babel_4752_p2
 GO
 
 CREATE LOGIN babel_object_id_login1b WITH PASSWORD = '12345678';
@@ -149,42 +149,42 @@ GO
 CREATE USER babel_object_id_master_user2b FOR LOGIN babel_object_id_login2b;
 GO
 
-GRANT EXECUTE ON babel_4752_p1 TO babel_object_id_master_user1b;
-GRANT EXECUTE ON babel_4752_p1 TO babel_object_id_master_user2b;
-GRANT EXECUTE ON babel_4752_p2 TO babel_object_id_master_user1b;
-GRANT EXECUTE ON babel_4752_p2 TO babel_object_id_master_user2b;
+GRANT EXECUTE ON h385ac2_babel_4752_p1 TO babel_object_id_master_user1b;
+GRANT EXECUTE ON h385ac2_babel_4752_p1 TO babel_object_id_master_user2b;
+GRANT EXECUTE ON h385ac2_babel_4752_p2 TO babel_object_id_master_user1b;
+GRANT EXECUTE ON h385ac2_babel_4752_p2 TO babel_object_id_master_user2b;
 GO
 
 -- tsql      user=babel_object_id_login1b password=12345678
 USE master
 GO
 
-EXEC babel_4752_p1
+EXEC h385ac2_babel_4752_p1
 GO
 
-EXEC babel_4752_p1
+EXEC h385ac2_babel_4752_p1
 GO
 
-EXEC babel_4752_p2
+EXEC h385ac2_babel_4752_p2
 GO
 
-EXEC babel_4752_p2
+EXEC h385ac2_babel_4752_p2
 GO
 
 -- tsql      user=babel_object_id_login2b password=12345678
 USE master
 GO
 
-EXEC babel_4752_p1
+EXEC h385ac2_babel_4752_p1
 GO
 
-EXEC babel_4752_p1
+EXEC h385ac2_babel_4752_p1
 GO
 
-EXEC babel_4752_p2
+EXEC h385ac2_babel_4752_p2
 GO
 
-EXEC babel_4752_p2
+EXEC h385ac2_babel_4752_p2
 GO
 
 
@@ -192,10 +192,10 @@ GO
 USE master;
 GO
 
-DROP PROCEDURE babel_4752_p1
+DROP PROCEDURE h385ac2_babel_4752_p1
 GO
 
-DROP PROCEDURE babel_4752_p2
+DROP PROCEDURE h385ac2_babel_4752_p2
 GO
 
 DROP USER babel_object_id_master_user1b

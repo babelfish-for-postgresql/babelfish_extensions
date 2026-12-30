@@ -7,19 +7,19 @@
 -- awk '{print $3;}' onek.data | sort -n | uniq
 --
 
-SELECT DISTINCT two FROM onek ORDER BY 1;
+SELECT DISTINCT two FROM h4d7636_onek ORDER BY 1;
 GO
 
 --
 -- awk '{print $5;}' onek.data | sort -n | uniq
 --
-SELECT DISTINCT ten FROM onek ORDER BY 1;
+SELECT DISTINCT ten FROM h4d7636_onek ORDER BY 1;
 GO
 
 --
 -- awk '{print $16;}' onek.data | sort -d | uniq
 --
-SELECT DISTINCT string4 FROM onek ORDER BY 1;
+SELECT DISTINCT string4 FROM h4d7636_onek ORDER BY 1;
 GO
 
 --
@@ -27,7 +27,7 @@ GO
 -- sort +0n -1 +1d -2 +2n -3
 --
 SELECT DISTINCT two, string4, ten
-   FROM onek
+   FROM h4d7636_onek
    ORDER BY two asc, string4 asc, ten asc;
 GO
 
@@ -52,11 +52,11 @@ GO
 SET BABELFISH_SHOWPLAN_ALL ON;
 GO
 
-SELECT count(*) FROM (SELECT DISTINCT two, four, two FROM tenk1) ss;
+SELECT count(*) FROM (SELECT DISTINCT two, four, two FROM h4d7636_tenk1) ss;
 GO
 
 SELECT count(*) FROM
-  (SELECT DISTINCT two, four, two FROM tenk1) ss;
+  (SELECT DISTINCT two, four, two FROM h4d7636_tenk1) ss;
 GO
 
 SET BABELFISH_SHOWPLAN_ALL OFF;
@@ -182,21 +182,21 @@ GO
 SET BABELFISH_SHOWPLAN_ALL ON;
 GO
 
-SELECT DISTINCT four FROM tenk1;
+SELECT DISTINCT four FROM h4d7636_tenk1;
 GO
 
 SET BABELFISH_SHOWPLAN_ALL OFF;
 GO
 
 -- Ensure the parallel plan produces the correct results
-SELECT DISTINCT four FROM tenk1;
+SELECT DISTINCT four FROM h4d7636_tenk1;
 GO
 
 
 -- Since Tsql function does not support specify parallel safe mode, we execute the following tests in psql
 -- psql
 -- Ensure the parallel plan produces the correct results
-SELECT DISTINCT four FROM master_dbo.tenk1;
+SELECT DISTINCT four FROM master_dbo.h4d7636_tenk1;
 GO
 
 CREATE OR REPLACE FUNCTION distinct_func(a INT) RETURNS INT AS $$
@@ -208,7 +208,7 @@ GO
 
 -- Ensure we don't do parallel distinct with a parallel unsafe function
 EXPLAIN (COSTS OFF)
-SELECT DISTINCT distinct_func(1) FROM master_dbo.tenk1;
+SELECT DISTINCT distinct_func(1) FROM master_dbo.h4d7636_tenk1;
 GO
 
 -- make the function parallel safe
@@ -221,7 +221,7 @@ GO
 
 -- Ensure we do parallel distinct now that the function is parallel safe
 EXPLAIN (COSTS OFF)
-SELECT DISTINCT distinct_func(1) FROM master_dbo.tenk1;
+SELECT DISTINCT distinct_func(1) FROM master_dbo.h4d7636_tenk1;
 GO
 
 RESET max_parallel_workers_per_gather;

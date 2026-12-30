@@ -1,36 +1,36 @@
 
 
-drop procedure forxml_vu_p_employee_select;
+drop procedure he91c4d_forxml_vu_p_employee_select;
 go
-drop procedure forxml_vu_p_employee_select2;
+drop procedure he91c4d_forxml_vu_p_employee_select2;
 go
-drop view forxml_vu_view1;
+drop view he91c4d_forxml_vu_view1;
 go
-drop view forxml_vu_view2;
+drop view he91c4d_forxml_vu_view2;
 go
-drop view forxml_vu_v_cte1;
+drop view he91c4d_forxml_vu_v_cte1;
 go
-drop view forxml_vu_v_with;
+drop view he91c4d_forxml_vu_v_with;
 go
-drop view forxml_vu_v_with_where;
+drop view he91c4d_forxml_vu_v_with_where;
 go
-drop procedure forxml_vu_p_datalength;
+drop procedure he91c4d_forxml_vu_p_datalength;
 go
-drop procedure forxml_vu_p_strvar;
+drop procedure he91c4d_forxml_vu_p_strvar;
 go
-drop table forxml_vu_t1;
+drop table he91c4d_forxml_vu_t1;
 go
-drop table forxml_vu_t2;
+drop table he91c4d_forxml_vu_t2;
 go
-drop table forxml_vu_t_employees;
+drop table he91c4d_forxml_vu_t_employees;
 go
-drop table forxml_vu_t_employees2;
+drop table he91c4d_forxml_vu_t_employees2;
 go
-drop procedure forxml_vu_p_nullval1
+drop procedure he91c4d_forxml_vu_p_nullval1
 go
-drop procedure forxml_vu_p_nullval2
+drop procedure he91c4d_forxml_vu_p_nullval2
 go
-drop procedure forxml_vu_p_nullval3
+drop procedure he91c4d_forxml_vu_p_nullval3
 go
-drop procedure forxml_vu_p_nullval4
+drop procedure he91c4d_forxml_vu_p_nullval4
 go

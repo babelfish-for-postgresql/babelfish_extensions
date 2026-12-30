@@ -448,7 +448,7 @@ bit
 ~~END~~
 
 
-SELECT XmlColumn   . exist    ('/artists/artist/@name'  ) FROM babel_5222_xml_exist_t1
+SELECT XmlColumn   . exist    ('/artists/artist/@name'  ) FROM h279be9_babel_5222_xml_exist_t1
 GO
 ~~START~~
 bit
@@ -456,7 +456,7 @@ bit
 ~~END~~
 
 
-SELECT babel_5222_xml_exist_t1 .   XmlColumn   . exist    ('/artists/artist/@name'  ) FROM babel_5222_xml_exist_t1
+SELECT h279be9_babel_5222_xml_exist_t1 .   XmlColumn   . exist    ('/artists/artist/@name'  ) FROM h279be9_babel_5222_xml_exist_t1
 GO
 ~~START~~
 bit
@@ -612,7 +612,7 @@ bit
 ~~ERROR (Message: Cannot call methods on bit.)~~
 
 
-SELECT XmlColumn.exist('/artists/artist/@name') FROM babel_5222_xml_exist_text
+SELECT XmlColumn.exist('/artists/artist/@name') FROM h279be9_babel_5222_xml_exist_text
 GO
 ~~START~~
 bit
@@ -622,7 +622,7 @@ bit
 
 
 -- UDT on type VARCHAR
-SELECT VarUDTColumn.exist('/artists/artist/@name') FROM babel_5222_xml_exist_udt
+SELECT VarUDTColumn.exist('/artists/artist/@name') FROM h279be9_babel_5222_xml_exist_udt
 GO
 ~~START~~
 bit
@@ -632,7 +632,7 @@ bit
 
 
 -- UDT on type IMAGE
-SELECT ImageUDTColumn.exist('/artists/artist/@name') FROM babel_5222_xml_exist_udt
+SELECT ImageUDTColumn.exist('/artists/artist/@name') FROM h279be9_babel_5222_xml_exist_udt
 GO
 ~~START~~
 bit
@@ -642,7 +642,7 @@ bit
 
 
 -- UDT on type XML
-SELECT XmlUDTColumn.exist('/artists/artist/@name') FROM babel_5222_xml_exist_udt
+SELECT XmlUDTColumn.exist('/artists/artist/@name') FROM h279be9_babel_5222_xml_exist_udt
 GO
 ~~START~~
 bit
@@ -677,7 +677,7 @@ GO
 
 
 -- column as input argument
-SELECT XmlColumn.exist('/artists/artist/@name') FROM babel_5222_xml_exist_t1
+SELECT XmlColumn.exist('/artists/artist/@name') FROM h279be9_babel_5222_xml_exist_t1
 GO
 ~~START~~
 bit
@@ -685,7 +685,7 @@ bit
 ~~END~~
 
 
-SELECT babel_5222_xml_exist_t1.XmlColumn.exist('/artists/artist/@name') FROM babel_5222_xml_exist_t1
+SELECT h279be9_babel_5222_xml_exist_t1.XmlColumn.exist('/artists/artist/@name') FROM h279be9_babel_5222_xml_exist_t1
 GO
 ~~START~~
 bit
@@ -693,7 +693,7 @@ bit
 ~~END~~
 
 
-SELECT dbo.babel_5222_xml_exist_t1.XmlColumn.exist('/artists/artist/@name') FROM babel_5222_xml_exist_t1
+SELECT dbo.h279be9_babel_5222_xml_exist_t1.XmlColumn.exist('/artists/artist/@name') FROM h279be9_babel_5222_xml_exist_t1
 GO
 ~~ERROR (Code: 33557097)~~
 
@@ -701,7 +701,7 @@ GO
 
 
 SELECT Id, CASE WHEN XmlColumn.exist('/Root/Child1') = 1 THEN 'The Child1 element exists' ELSE 'The Child1 element does not exist' END AS Result
-FROM babel_5222_xml_exist_t2;
+FROM h279be9_babel_5222_xml_exist_t2;
 GO
 ~~START~~
 int#!#varchar
@@ -712,7 +712,7 @@ int#!#varchar
 
 
 SELECT Id, CASE WHEN XmlColumn.exist('/Root/Child2') = 1 THEN 'The Child2 element exists' ELSE 'The Child2 element does not exist' END AS Result
-FROM babel_5222_xml_exist_t2 ORDER BY Id;
+FROM h279be9_babel_5222_xml_exist_t2 ORDER BY Id;
 GO
 ~~START~~
 int#!#varchar
@@ -752,7 +752,7 @@ bit
 
 
 -- Exist function called on function_call
-SELECT babel_5222_xml_exist_func1().exist('/artists/artist/@name')
+SELECT h279be9_babel_5222_xml_exist_func1().exist('/artists/artist/@name')
 GO
 ~~START~~
 bit
@@ -760,7 +760,7 @@ bit
 ~~END~~
 
 
-SELECT dbo.babel_5222_xml_exist_func1().exist('/artists/artist/@name')
+SELECT dbo.h279be9_babel_5222_xml_exist_func1().exist('/artists/artist/@name')
 GO
 ~~START~~
 bit
@@ -880,7 +880,7 @@ bit
 
 
 -- Dependent objects
-SELECT * FROM babel_5222_xml_exist_dep_view
+SELECT * FROM h279be9_babel_5222_xml_exist_dep_view
 GO
 ~~START~~
 bit
@@ -888,7 +888,7 @@ bit
 ~~END~~
 
 
-EXEC babel_5222_xml_exist_dep_proc
+EXEC h279be9_babel_5222_xml_exist_dep_proc
 GO
 ~~START~~
 bit
@@ -896,7 +896,7 @@ bit
 ~~END~~
 
 
-SELECT babel_5222_xml_exist_dep_func()
+SELECT h279be9_babel_5222_xml_exist_dep_func()
 GO
 ~~START~~
 bit
@@ -904,7 +904,7 @@ bit
 ~~END~~
 
 
-SELECT * FROM babel_5222_xml_exist_itvf_func()
+SELECT * FROM h279be9_babel_5222_xml_exist_itvf_func()
 GO
 ~~START~~
 bit
@@ -912,37 +912,37 @@ bit
 ~~END~~
 
 
-INSERT INTO babel_5222_xml_exist_compcol VALUES (1, '<artist name="Rohit Bhagat" />')
+INSERT INTO h279be9_babel_5222_xml_exist_compcol VALUES (1, '<artist name="Rohit Bhagat" />')
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: relation "babel_5222_xml_exist_compcol" does not exist)~~
+~~ERROR (Message: relation "h279be9_babel_5222_xml_exist_compcol" does not exist)~~
 
 
-INSERT INTO babel_5222_xml_exist_compcol VALUES (2, '<artist />')
+INSERT INTO h279be9_babel_5222_xml_exist_compcol VALUES (2, '<artist />')
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: relation "babel_5222_xml_exist_compcol" does not exist)~~
+~~ERROR (Message: relation "h279be9_babel_5222_xml_exist_compcol" does not exist)~~
 
 
-SELECT col_xml, comp_col FROM babel_5222_xml_exist_compcol ORDER BY id
+SELECT col_xml, comp_col FROM h279be9_babel_5222_xml_exist_compcol ORDER BY id
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: relation "babel_5222_xml_exist_compcol" does not exist)~~
+~~ERROR (Message: relation "h279be9_babel_5222_xml_exist_compcol" does not exist)~~
 
 
-INSERT INTO babel_5222_xml_exist_constraint VALUES ('<artist name="Rohit Bhagat" />')
+INSERT INTO h279be9_babel_5222_xml_exist_constraint VALUES ('<artist name="Rohit Bhagat" />')
 GO
 ~~ROW COUNT: 1~~
 
 
-INSERT INTO babel_5222_xml_exist_constraint VALUES ('<artist />')
+INSERT INTO h279be9_babel_5222_xml_exist_constraint VALUES ('<artist />')
 GO
 ~~ERROR (Code: 547)~~
 
-~~ERROR (Message: new row for relation "babel_5222_xml_exist_constraint" violates check constraint "chknameexist")~~
+~~ERROR (Message: new row for relation "h279be9_babel_5222_xml_exist_constraint" violates check constraint "h279be9_chknameexist")~~
 
 
 -- Testing computed columns and constraints with quoted_identifier as ON
@@ -1133,7 +1133,7 @@ sql_variant
 ~~END~~
 
 
-SELECT student FROM babel_5222_xml_exist_school_details ORDER BY id
+SELECT student FROM h279be9_babel_5222_xml_exist_school_details ORDER BY id
 GO
 ~~START~~
 xml
@@ -1145,7 +1145,7 @@ xml
 ~~END~~
 
 
-INSERT INTO babel_5222_xml_exist_school_details VALUES (6, '<student classid="2" rollid="3" studentname="StudentF" />')
+INSERT INTO h279be9_babel_5222_xml_exist_school_details VALUES (6, '<student classid="2" rollid="3" studentname="StudentF" />')
 GO
 ~~START~~
 int#!#xml
@@ -1154,7 +1154,7 @@ int#!#xml
 ~~ROW COUNT: 1~~
 
 
-INSERT INTO babel_5222_xml_exist_school_details VALUES (7, '<student rollid="4" studentname="StudentG" />')
+INSERT INTO h279be9_babel_5222_xml_exist_school_details VALUES (7, '<student rollid="4" studentname="StudentG" />')
 GO
 ~~START~~
 int#!#xml
@@ -1164,7 +1164,7 @@ int#!#xml
 ~~ROW COUNT: 1~~
 
 
-INSERT INTO babel_5222_xml_exist_school_details VALUES (8, '<student classid="2" studentname="StudentH" />')
+INSERT INTO h279be9_babel_5222_xml_exist_school_details VALUES (8, '<student classid="2" studentname="StudentH" />')
 GO
 ~~START~~
 int#!#xml
@@ -1175,7 +1175,7 @@ int#!#xml
 ~~ROW COUNT: 1~~
 
 
-INSERT INTO babel_5222_xml_exist_school_details VALUES (9, '<student classid="2" rollid="4" />')
+INSERT INTO h279be9_babel_5222_xml_exist_school_details VALUES (9, '<student classid="2" rollid="4" />')
 GO
 ~~START~~
 int#!#xml
@@ -1187,7 +1187,7 @@ int#!#xml
 ~~ROW COUNT: 1~~
 
 
-INSERT INTO babel_5222_xml_exist_school_details VALUES (10, '<student classid="2" />')
+INSERT INTO h279be9_babel_5222_xml_exist_school_details VALUES (10, '<student classid="2" />')
 GO
 ~~START~~
 int#!#xml
@@ -1200,7 +1200,7 @@ int#!#xml
 ~~ROW COUNT: 1~~
 
 
-UPDATE babel_5222_xml_exist_school_details
+UPDATE h279be9_babel_5222_xml_exist_school_details
 SET student=CAST('<student classid="1" rollid="4" studentname="StudentG" />' as XML)
 WHERE id=7
 GO
@@ -1214,7 +1214,7 @@ int#!#xml
 ~~ROW COUNT: 1~~
 
 
-DELETE FROM babel_5222_xml_exist_school_details WHERE id=10
+DELETE FROM h279be9_babel_5222_xml_exist_school_details WHERE id=10
 GO
 ~~START~~
 int#!#xml
@@ -1247,7 +1247,7 @@ bit
 ~~ERROR (Message: SELECT failed because the following SET options have incorrect settings: 'QUOTED_IDENTIFIER'. Verify that SET options are correct for XML data type methods.)~~
 
 
-SELECT XmlColumn.exist('/artists/artist/@name') FROM babel_5222_xml_exist_t1
+SELECT XmlColumn.exist('/artists/artist/@name') FROM h279be9_babel_5222_xml_exist_t1
 GO
 ~~START~~
 bit
@@ -1256,7 +1256,7 @@ bit
 ~~ERROR (Message: SELECT failed because the following SET options have incorrect settings: 'QUOTED_IDENTIFIER'. Verify that SET options are correct for XML data type methods.)~~
 
 
-SELECT babel_5222_xml_exist_t1.XmlColumn.exist('/artists/artist/@name') FROM babel_5222_xml_exist_t1
+SELECT h279be9_babel_5222_xml_exist_t1.XmlColumn.exist('/artists/artist/@name') FROM h279be9_babel_5222_xml_exist_t1
 GO
 ~~START~~
 bit

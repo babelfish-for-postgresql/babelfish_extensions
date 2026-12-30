@@ -6,8 +6,8 @@
 --
 SELECT *
    INTO TABLE sitmp1
-   FROM master_dbo.onek
-   WHERE master_dbo.onek.unique1 < 2;
+   FROM master_dbo.h4d7636_onek
+   WHERE master_dbo.h4d7636_onek.unique1 < 2;
 GO
 ~~ROW COUNT: 2~~
 
@@ -17,8 +17,8 @@ GO
 
 SELECT *
    INTO TABLE sitmp1
-   FROM master_dbo.onek2
-   WHERE master_dbo.onek2.unique1 < 2;
+   FROM master_dbo.h4d7636_onek2
+   WHERE master_dbo.h4d7636_onek2.unique1 < 2;
 GO
 ~~ROW COUNT: 2~~
 
@@ -225,7 +225,7 @@ GO
 --
 CREATE FUNCTION make_table() RETURNS VOID
 AS $$
-  CREATE TABLE created_table AS SELECT * FROM master_dbo.int8_tbl;
+  CREATE TABLE created_table AS SELECT * FROM master_dbo.h4d7636_int8_tbl;
 $$ LANGUAGE SQL;
 GO
 
@@ -253,8 +253,8 @@ int8#!#int8
 -- WITH NO DATA, but hide the outputs since they won't be stable.
 DO $$
 BEGIN
-	EXECUTE 'EXPLAIN ANALYZE SELECT * INTO TABLE easi FROM master_dbo.int8_tbl';
-	EXECUTE 'EXPLAIN ANALYZE CREATE TABLE easi2 AS SELECT * FROM master_dbo.int8_tbl WITH NO DATA';
+	EXECUTE 'EXPLAIN ANALYZE SELECT * INTO TABLE easi FROM master_dbo.h4d7636_int8_tbl';
+	EXECUTE 'EXPLAIN ANALYZE CREATE TABLE easi2 AS SELECT * FROM master_dbo.h4d7636_int8_tbl WITH NO DATA';
 END$$;
 GO
 
@@ -266,7 +266,7 @@ GO
 --
 -- Disallowed uses of SELECT ... INTO.  All should fail
 --
-DECLARE foo CURSOR FOR SELECT 1 INTO master_dbo.int4_tbl;
+DECLARE foo CURSOR FOR SELECT 1 INTO master_dbo.h4d7636_int4_tbl;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -289,19 +289,19 @@ GO
   Position: 30
     Server SQLState: 42601)~~
 
-CREATE VIEW foo AS SELECT 1 INTO master_dbo.int4_tbl;
+CREATE VIEW foo AS SELECT 1 INTO master_dbo.h4d7636_int4_tbl;
 GO
 ~~ERROR (Code: 0)~~
 
 ~~ERROR (Message: ERROR: views must not contain SELECT INTO
     Server SQLState: 0A000)~~
 
-INSERT INTO master_dbo.int4_tbl SELECT 1 INTO f;
+INSERT INTO master_dbo.h4d7636_int4_tbl SELECT 1 INTO f;
 GO
 ~~ERROR (Code: 0)~~
 
 ~~ERROR (Message: ERROR: SELECT ... INTO is not allowed here
-  Position: 47
+  Position: 55
     Server SQLState: 42601)~~
 
 

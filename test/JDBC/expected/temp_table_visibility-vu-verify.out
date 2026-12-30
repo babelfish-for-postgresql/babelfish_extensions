@@ -160,7 +160,7 @@ CREATE TABLE #sys_comprehensive (
 GO
 
 -- Verify in ENR
-SELECT * FROM enr_view;
+SELECT * FROM he4d13f_enr_view;
 GO
 ~~START~~
 text
@@ -342,7 +342,7 @@ CREATE TABLE #advanced_columns (
 GO
 
 -- Verify in ENR
-SELECT * FROM enr_view;
+SELECT * FROM he4d13f_enr_view;
 GO
 ~~START~~
 text
@@ -528,7 +528,7 @@ CREATE INDEX IX_composite ON #indexed_dml(status, int_col)
 GO
 
 -- Verify in ENR
-SELECT * FROM enr_view;
+SELECT * FROM he4d13f_enr_view;
 GO
 ~~START~~
 text

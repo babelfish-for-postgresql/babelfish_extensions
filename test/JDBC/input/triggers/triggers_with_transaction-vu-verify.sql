@@ -123,23 +123,23 @@ go
 insert into triggers_with_transaction_vu_prepare_t1 values(2, 'second');
 go
 
-create procedure triggerProc1 as
+create procedure ha11385_triggerProc1 as
 save tran sp1;
 insert into triggers_with_transaction_vu_prepare_t1 values(3, 'third');
 rollback tran sp1;
 go
 
-create procedure triggerProc2 as
+create procedure ha11385_triggerProc2 as
 begin tran;
-exec triggerProc1;
+exec ha11385_triggerProc1;
 insert into triggers_with_transaction_vu_prepare_t1 values(3, 'third');
 commit;
 go
 
-exec triggerProc2;
+exec ha11385_triggerProc2;
 go
 
-drop procedure triggerProc2;
+drop procedure ha11385_triggerProc2;
 go
 
 drop trigger triggers_with_transaction_vu_prepare_trig1
@@ -151,14 +151,14 @@ update triggers_with_transaction_vu_prepare_t2 set c1 = 6;
 select * from triggers_with_transaction_vu_prepare_t2 order by c1;
 go
 
-create procedure triggerProc2 as
+create procedure ha11385_triggerProc2 as
 begin tran;
-exec triggerProc1;
+exec ha11385_triggerProc1;
 insert into triggers_with_transaction_vu_prepare_t1 values(6, 'six');
 commit;
 go
 
-exec triggerProc2;
+exec ha11385_triggerProc2;
 go
 
 if (@@trancount>0) commit;
@@ -175,9 +175,9 @@ select * from triggers_with_transaction_vu_prepare_t2 order by c1;
 select * from inserted;
 go
 
-drop procedure triggerProc1;
+drop procedure ha11385_triggerProc1;
 go
-drop procedure triggerProc2;
+drop procedure ha11385_triggerProc2;
 go
 
 create table triggers_with_transaction_vu_prepare_tmp__1 (a int not null);
@@ -186,111 +186,111 @@ go
 insert into triggers_with_transaction_vu_prepare_tmp__1 values (1)
 go
 
-create procedure triggerProc1 as
+create procedure ha11385_triggerProc1 as
 save tran sp1;
 insert into triggers_with_transaction_vu_prepare_tmp__1 values (null);
 rollback tran sp1;
 go
 
-create procedure triggerProc2 as
+create procedure ha11385_triggerProc2 as
 begin tran;
-exec triggerProc1;
+exec ha11385_triggerProc1;
 insert into triggers_with_transaction_vu_prepare_t1 values(3, 'third');
 commit;
 go
 
-exec triggerProc2;
+exec ha11385_triggerProc2;
 go
 
 drop table triggers_with_transaction_vu_prepare_tmp__1 
 go
 
-create table triggerErrorTab(c1 int not null);
+create table ha11385_triggerErrorTab(c1 int not null);
 go
 
-create trigger triggerErr on triggerErrorTab for insert as
-insert into triggerErrorTab values(NULL);
+create trigger ha11385_triggerErr on ha11385_triggerErrorTab for insert as
+insert into ha11385_triggerErrorTab values(NULL);
 insert into invalidTab values(1);
 go
 
-insert into triggerErrorTab values(1);
+insert into ha11385_triggerErrorTab values(1);
 go
 
 
-drop procedure triggerProc1;
+drop procedure ha11385_triggerProc1;
 go
-drop procedure triggerProc2;
+drop procedure ha11385_triggerProc2;
 go
 drop trigger triggers_with_transaction_vu_prepare_trig1
 go
 
 
-create procedure triggerProc1 as
+create procedure ha11385_triggerProc1 as
 commit;
 go
 
-create procedure triggerProc2 as
-exec triggerProc1;
+create procedure ha11385_triggerProc2 as
+exec ha11385_triggerProc1;
 go
 
 create trigger triggers_with_transaction_vu_prepare_trig1 on triggers_with_transaction_vu_prepare_t1 for insert as
-exec triggerProc2;
+exec ha11385_triggerProc2;
 go
 
 insert into triggers_with_transaction_vu_prepare_t1 values(1, 'value1');
 go
 
-drop procedure triggerProc1;
+drop procedure ha11385_triggerProc1;
 go
-drop procedure triggerProc2;
+drop procedure ha11385_triggerProc2;
 go
 drop trigger triggers_with_transaction_vu_prepare_trig1
 go
 
 
-create procedure triggerProc1 as
+create procedure ha11385_triggerProc1 as
 rollback;
 go
 
-create procedure triggerProc2 as
-exec triggerProc1;
+create procedure ha11385_triggerProc2 as
+exec ha11385_triggerProc1;
 go
 
 create trigger triggers_with_transaction_vu_prepare_trig1 on triggers_with_transaction_vu_prepare_t1 after insert as
-exec triggerProc2;
+exec ha11385_triggerProc2;
 go
 
 insert into triggers_with_transaction_vu_prepare_t1 values(1, 'value2');
 go
 
-drop procedure triggerProc1;
+drop procedure ha11385_triggerProc1;
 go
-drop procedure triggerProc2;
+drop procedure ha11385_triggerProc2;
 go
 drop trigger triggers_with_transaction_vu_prepare_trig1
 go
 
 
-create procedure triggerProc1 as
+create procedure ha11385_triggerProc1 as
 rollback tran sp1;
 go
 
-create procedure triggerProc2 as
-exec triggerProc1;
+create procedure ha11385_triggerProc2 as
+exec ha11385_triggerProc1;
 go
 
 create trigger triggers_with_transaction_vu_prepare_trig1 on triggers_with_transaction_vu_prepare_t1 for insert as
 save tran sp1;
-exec triggerProc2;
+exec ha11385_triggerProc2;
 go
 
 insert into triggers_with_transaction_vu_prepare_t1 values(1, 'value3');
 go
 
 
-drop procedure triggerProc1;
+drop procedure ha11385_triggerProc1;
 go
-drop procedure triggerProc2;
+drop procedure ha11385_triggerProc2;
 go
 drop table triggers_with_transaction_vu_prepare_t1;
 go
@@ -298,7 +298,7 @@ drop table triggers_with_transaction_vu_prepare_t2;
 go
 drop table triggers_with_transaction_vu_prepare_t3;
 go
-drop table triggerErrorTab
+drop table ha11385_triggerErrorTab
 go
 
 create table triggers_with_transaction_vu_prepare_t1(c1 int, c2 varchar(30), check (c1 < 5))

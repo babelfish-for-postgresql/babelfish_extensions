@@ -29,7 +29,7 @@ INNER JOIN sys.server_principals AS members
     ON server_role_members.member_principal_id = members.principal_id
 -- a where clause which applies the NOT IN operator to remove all members added outside of this testcase
 -- (justanotherloginwithsecad) created within z_sp_helplogins
-WHERE members.name NOT IN ('justanotherloginwithsecad')
+WHERE members.name NOT IN ('hc97ccf_justanotherloginwithsecad')
 ORDER BY MemberPrincipalName;
 GO
 
@@ -47,7 +47,7 @@ RETURN (
             ON server_role_members.member_principal_id = members.principal_id
         -- a where clause which applies the NOT IN operator to remove all members added outside of this testcase
         -- (justanotherloginwithsecad) created within z_sp_helplogins
-        WHERE members.name NOT IN ('justanotherloginwithsecad')
+        WHERE members.name NOT IN ('hc97ccf_justanotherloginwithsecad')
 		order by MemberPrincipalName
     );
 GO
@@ -65,7 +65,7 @@ BEGIN
         ON server_role_members.member_principal_id = members.principal_id
     -- a where clause which applies the NOT IN operator to remove all members added outside of this testcase
     -- (justanotherloginwithsecad) created within z_sp_helplogins
-    WHERE members.name NOT IN ('justanotherloginwithsecad')
+    WHERE members.name NOT IN ('hc97ccf_justanotherloginwithsecad')
 	order by MemberPrincipalName
 END;
 GO

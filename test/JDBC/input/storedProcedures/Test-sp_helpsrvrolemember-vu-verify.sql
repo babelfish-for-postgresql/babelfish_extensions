@@ -7,7 +7,7 @@ GO
 SELECT ServerRole, MemberName, (CASE WHEN MemberSID IS NULL THEN 0 ELSE 1 END) FROM test_sp_helpsrvrolemember_tbl
 -- a where clause which applies the NOT IN operator to remove all members added outside of this testcase
 -- justanotherloginwithsecad created within z_sp_helplogins
-WHERE MemberName NOT IN ('justanotherloginwithsecad')
+WHERE MemberName NOT IN ('hc97ccf_justanotherloginwithsecad')
 GO
 
 TRUNCATE TABLE test_sp_helpsrvrolemember_tbl
@@ -81,7 +81,7 @@ GO
 SELECT ServerRole, MemberName, (CASE WHEN MemberSID IS NULL THEN 0 ELSE 1 END) FROM test_sp_helpsrvrolemember_tbl
 -- a where clause which applies the NOT IN operator to remove all members added outside of this testcase
 -- justanotherloginwithsecad created within z_sp_helplogins
-WHERE MemberName NOT IN ('justanotherloginwithsecad')
+WHERE MemberName NOT IN ('hc97ccf_justanotherloginwithsecad')
 GO
 
 EXEC sp_helpsrvrolemember 'error'

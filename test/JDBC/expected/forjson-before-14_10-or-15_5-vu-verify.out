@@ -1,5 +1,5 @@
 -- Display Table Contents
-SELECT * FROM forjson_vu_t_people
+SELECT * FROM h193cda_forjson_vu_t_people
 GO
 ~~START~~
 int#!#varchar#!#varchar#!#varchar
@@ -10,7 +10,7 @@ int#!#varchar#!#varchar#!#varchar
 ~~END~~
 
 
-SELECT * FROM forjson_vu_t_countries
+SELECT * FROM h193cda_forjson_vu_t_countries
 GO
 ~~START~~
 int#!#int#!#varchar
@@ -22,7 +22,7 @@ int#!#int#!#varchar
 ~~END~~
 
 
-SELECT * FROM forjson_vu_t_values
+SELECT * FROM h193cda_forjson_vu_t_values
 GO
 ~~START~~
 int#!#varchar
@@ -33,7 +33,7 @@ int#!#varchar
 
 
 -- FOR JSON PATH clause without nested support
-SELECT * FROM forjson_vu_v_people
+SELECT * FROM h193cda_forjson_vu_v_people
 GO
 ~~START~~
 nvarchar
@@ -41,7 +41,7 @@ nvarchar
 ~~END~~
 
 
-SELECT * FROM forjson_vu_v_countries
+SELECT * FROM h193cda_forjson_vu_v_countries
 GO
 ~~START~~
 nvarchar
@@ -50,7 +50,7 @@ nvarchar
 
 
 -- Multiple tables without nested support
-SELECT * FROM forjson_vu_v_join
+SELECT * FROM h193cda_forjson_vu_v_join
 GO
 ~~START~~
 nvarchar
@@ -59,7 +59,7 @@ nvarchar
 
 
 -- ROOT directive without specifying value
-SELECT * FROM forjson_vu_v_root
+SELECT * FROM h193cda_forjson_vu_v_root
 GO
 ~~START~~
 nvarchar
@@ -68,7 +68,7 @@ nvarchar
 
 
 -- ROOT directive with specifying ROOT value
-SELECT * FROM forjson_vu_v_root_value
+SELECT * FROM h193cda_forjson_vu_v_root_value
 GO
 ~~START~~
 nvarchar
@@ -77,7 +77,7 @@ nvarchar
 
 
 -- ROOT directive with specifying ROOT value with empty string
-SELECT * FROM forjson_vu_v_empty_root
+SELECT * FROM h193cda_forjson_vu_v_empty_root
 GO
 ~~START~~
 nvarchar
@@ -86,7 +86,7 @@ nvarchar
 
 
 -- WITHOUT_ARRAY_WRAPPERS directive
-SELECT * FROM forjson_vu_v_without_array_wrapper
+SELECT * FROM h193cda_forjson_vu_v_without_array_wrapper
 GO
 ~~START~~
 nvarchar
@@ -95,7 +95,7 @@ nvarchar
 
 
 -- INCLUDE_NULL_VALUES directive
-SELECT * FROM forjson_vu_v_include_null_values
+SELECT * FROM h193cda_forjson_vu_v_include_null_values
 GO
 ~~START~~
 nvarchar
@@ -104,7 +104,7 @@ nvarchar
 
 
 -- Multiple Directives
-SELECT * FROM forjson_vu_v_root_include_null_values
+SELECT * FROM h193cda_forjson_vu_v_root_include_null_values
 GO
 ~~START~~
 nvarchar
@@ -112,7 +112,7 @@ nvarchar
 ~~END~~
 
 
-SELECT * FROM forjson_vu_v_without_array_wrapper_include_null_values
+SELECT * FROM h193cda_forjson_vu_v_without_array_wrapper_include_null_values
 GO
 ~~START~~
 nvarchar
@@ -122,7 +122,7 @@ nvarchar
 
 
 -- Test case with parameters
-EXECUTE forjson_vu_p_params1 @id = 2
+EXECUTE h193cda_forjson_vu_p_params1 @id = 2
 GO
 ~~START~~
 nvarchar
@@ -130,7 +130,7 @@ nvarchar
 ~~END~~
 
 
-EXECUTE forjson_vu_p_params2 @id = 3
+EXECUTE h193cda_forjson_vu_p_params2 @id = 3
 GO
 ~~START~~
 nvarchar
@@ -139,7 +139,7 @@ nvarchar
 
 
 -- All null values test
-SELECT * FROM forjson_vu_v_nulls
+SELECT * FROM h193cda_forjson_vu_v_nulls
 GO
 ~~START~~
 nvarchar
@@ -148,7 +148,7 @@ nvarchar
 
 
 -- Test for all parser rules
-SELECT * FROM forjson_vu_v_order_by
+SELECT * FROM h193cda_forjson_vu_v_order_by
 GO
 ~~START~~
 nvarchar

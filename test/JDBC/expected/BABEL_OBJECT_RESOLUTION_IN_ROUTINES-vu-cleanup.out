@@ -1,19 +1,19 @@
 -- tsql
 USE babel_5448_db
 GO
-DROP PROC dbo.babel_5448_p1, babel_5448_s1.babel_5448_p1, babel_5448_user_default_schema.babel_5448_p1
+DROP PROC dbo.h5492f2_babel_5448_p1, babel_5448_s1.h5492f2_babel_5448_p1, babel_5448_user_default_schema.h5492f2_babel_5448_p1
 GO
 USE master
 GO
 DROP DATABASE babel_5448_db
 GO
 
-DROP PROC dbo.babel_5448_p, dbo.babel_5448_p1, dbo.babel_5448_p2
+DROP PROC dbo.babel_5448_p, dbo.h5492f2_babel_5448_p1, dbo.h5492f2_babel_5448_p2
 GO
-DROP PROC babel_5448_user_default_schema.babel_5448_p, babel_5448_user_default_schema.babel_5448_p1,
-          babel_5448_user_default_schema.babel_5448_p2
+DROP PROC babel_5448_user_default_schema.babel_5448_p, babel_5448_user_default_schema.h5492f2_babel_5448_p1,
+          babel_5448_user_default_schema.h5492f2_babel_5448_p2
 GO
-DROP PROC babel_5448_s1.babel_5448_p, babel_5448_s1.babel_5448_p1, babel_5448_s1.babel_5448_p2
+DROP PROC babel_5448_s1.babel_5448_p, babel_5448_s1.h5492f2_babel_5448_p1, babel_5448_s1.h5492f2_babel_5448_p2
 GO
 DROP PROC babel_5448_s1.babel_5448_p5, babel_5448_s1.babel_5448_p6, babel_5448_s1.babel_5448_p7,
           babel_5448_s1.babel_5448_p8, babel_5448_s1.babel_5448_p9, babel_5448_s1.babel_5448_p10,

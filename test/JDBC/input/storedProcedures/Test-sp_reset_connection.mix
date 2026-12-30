@@ -104,12 +104,12 @@ DROP DATABASE reset_con_db3
 GO
 
 -- Cursor reset testing
-CREATE TABLE babel_cursor_t1 (i INT, d double precision, c varchar(10), u uniqueidentifier, v sql_variant);
-INSERT INTO babel_cursor_t1 VALUES (1, 1.1, 'a', '1E984725-C51C-4BF4-9960-E1C80E27ABA0', 1);
-INSERT INTO babel_cursor_t1 VALUES (2, 22.22, 'bb', '2E984725-C51C-4BF4-9960-E1C80E27ABA0', 22.22);
-INSERT INTO babel_cursor_t1 VALUES (3, 333.333, 'cccc', '3E984725-C51C-4BF4-9960-E1C80E27ABA0', 'cccc');
-INSERT INTO babel_cursor_t1 VALUES (4, 4444.4444, 'dddddd', '4E984725-C51C-4BF4-9960-E1C80E27ABA0', cast('4E984725-C51C-4BF4-9960-E1C80E27ABA0' as uniqueidentifier));
-INSERT INTO babel_cursor_t1 VALUES (NULL, NULL, NULL, NULL, NULL);
+CREATE TABLE h4ec8ef_babel_cursor_t1 (i INT, d double precision, c varchar(10), u uniqueidentifier, v sql_variant);
+INSERT INTO h4ec8ef_babel_cursor_t1 VALUES (1, 1.1, 'a', '1E984725-C51C-4BF4-9960-E1C80E27ABA0', 1);
+INSERT INTO h4ec8ef_babel_cursor_t1 VALUES (2, 22.22, 'bb', '2E984725-C51C-4BF4-9960-E1C80E27ABA0', 22.22);
+INSERT INTO h4ec8ef_babel_cursor_t1 VALUES (3, 333.333, 'cccc', '3E984725-C51C-4BF4-9960-E1C80E27ABA0', 'cccc');
+INSERT INTO h4ec8ef_babel_cursor_t1 VALUES (4, 4444.4444, 'dddddd', '4E984725-C51C-4BF4-9960-E1C80E27ABA0', cast('4E984725-C51C-4BF4-9960-E1C80E27ABA0' as uniqueidentifier));
+INSERT INTO h4ec8ef_babel_cursor_t1 VALUES (NULL, NULL, NULL, NULL, NULL);
 GO
 
 -- check the status of the cursor
@@ -142,7 +142,7 @@ GO
 
 -- Testing with only Cursor Open
 DECLARE @cursor_handle int;
-EXEC sp_cursoropen @cursor_handle OUTPUT, 'select i, d, c, u from babel_cursor_t1', 2, 8193;
+EXEC sp_cursoropen @cursor_handle OUTPUT, 'select i, d, c, u from h4ec8ef_babel_cursor_t1', 2, 8193;
 GO
 
 -- check the status of the cursor
@@ -164,7 +164,7 @@ GO
 
 -- Testing with only Cursor Prepare
 DECLARE @stmt_handle int;
-EXEC sp_cursorprepare @stmt_handle OUTPUT, N'', 'select i, d, c, u from babel_cursor_t1', 0, 2, 1;
+EXEC sp_cursorprepare @stmt_handle OUTPUT, N'', 'select i, d, c, u from h4ec8ef_babel_cursor_t1', 0, 2, 1;
 GO
 
 -- check the status of the cursor should give 1073741825
@@ -185,7 +185,7 @@ GO
 DECLARE @stmt_handle int;
 DECLARE @cursor_handle int;
 DECLARE @cursor_handle2 int;
-EXEC sp_cursorprepare @stmt_handle OUTPUT, N'', 'select i, d, c, u from babel_cursor_t1', 0, 2, 1;
+EXEC sp_cursorprepare @stmt_handle OUTPUT, N'', 'select i, d, c, u from h4ec8ef_babel_cursor_t1', 0, 2, 1;
 EXEC sp_cursorexecute @stmt_handle, @cursor_handle OUTPUT, 2, 1;
 EXEC sp_cursorfetch @cursor_handle, 2, 0, 1;
 EXEC sp_cursorexecute @stmt_handle, @cursor_handle2 OUTPUT, 2, 1;
@@ -216,7 +216,7 @@ GO
 DECLARE @stmt_handle int;
 DECLARE @cursor_handle int;
 DECLARE @cursor_handle2 int;
-EXEC sp_cursorprepare @stmt_handle OUTPUT, N'', 'select i, d, c, u from babel_cursor_t1', 0, 2, 1;
+EXEC sp_cursorprepare @stmt_handle OUTPUT, N'', 'select i, d, c, u from h4ec8ef_babel_cursor_t1', 0, 2, 1;
 EXEC sp_cursorexecute @stmt_handle, @cursor_handle OUTPUT, 2, 1;
 EXEC sp_cursorfetch @cursor_handle, 2, 0, 1;
 EXEC sp_cursorexecute @stmt_handle, @cursor_handle2 OUTPUT, 2, 1;
@@ -246,7 +246,7 @@ SELECT sys.babelfish_pltsql_get_last_cursor_handle()
 SELECT @@cursor_rows;
 GO
 
-drop table babel_cursor_t1;
+drop table h4ec8ef_babel_cursor_t1;
 GO
 
 -- GUCs testing

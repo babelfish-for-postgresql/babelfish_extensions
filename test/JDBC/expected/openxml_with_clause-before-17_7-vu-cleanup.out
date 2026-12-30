@@ -1,44 +1,44 @@
-DROP TABLE test_openxml_table;
+DROP TABLE hd1fbdd_test_openxml_table;
 GO
 
-DROP TABLE test_openxml_table_2;
+DROP TABLE hd1fbdd_test_openxml_table_2;
 GO
 
-DROP TABLE very_long_table_name_that_exceeds_sixty_four_characters_limit_test;
+DROP TABLE hd1fbdd_very_long_table_name_that_exceeds_sixty_four_characters_limit_test;
 GO
 
-DROP TABLE test_long_columns;
+DROP TABLE hd1fbdd_test_long_columns;
 GO
 
-DROP TABLE mixed_length_names;
+DROP TABLE hd1fbdd_mixed_length_names;
 GO
 
-DROP TABLE employee_defaults;
+DROP TABLE hd1fbdd_employee_defaults;
 GO
 
-DROP TABLE person_table;
+DROP TABLE hd1fbdd_person_table;
 GO
 
-DROP TABLE regions;
+DROP TABLE hd1fbdd_regions;
 GO
 
-DROP VIEW openxml_column_patterns
-GO
-~~ERROR (Code: 3701)~~
-
-~~ERROR (Message: view "openxml_column_patterns" does not exist)~~
-
-
-DROP VIEW openxml_documents
+DROP VIEW hd1fbdd_openxml_column_patterns
 GO
 ~~ERROR (Code: 3701)~~
 
-~~ERROR (Message: view "openxml_documents" does not exist)~~
+~~ERROR (Message: view "hd1fbdd_openxml_column_patterns" does not exist)~~
 
 
-DROP FUNCTION openxml_ns_pgfn
+DROP VIEW hd1fbdd_openxml_documents
 GO
-DROP PROCEDURE openxml_ns_proc
+~~ERROR (Code: 3701)~~
+
+~~ERROR (Message: view "hd1fbdd_openxml_documents" does not exist)~~
+
+
+DROP FUNCTION hd1fbdd_openxml_ns_pgfn
 GO
-DROP TABLE openxml_ns_sink
+DROP PROCEDURE hd1fbdd_openxml_ns_proc
+GO
+DROP TABLE hd1fbdd_openxml_ns_sink
 GO

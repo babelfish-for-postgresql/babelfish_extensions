@@ -56,7 +56,7 @@ GO
 alter login sp_helplogin_loginwithusermemberofdbowner with password = '12345678'
 GO
 
-alter login justanotherloginwithsecad with password = '12345678'
+alter login hc97ccf_justanotherloginwithsecad with password = '12345678'
 GO
 
 -------- alter roles and add users and logins 
@@ -219,7 +219,7 @@ GO
 EXEC sp_helplogins 'sp_helplogins_testlogin'
 GO
 
--- tsql user=justanotherloginwithsecad password=12345678
+-- tsql user=hc97ccf_justanotherloginwithsecad password=12345678
 -- since it is a member of securityadmin, it will be able to call the proc
 -- and since it is also member of db_accessadmin in master db,
 -- it can view the users in master db

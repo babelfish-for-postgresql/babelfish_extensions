@@ -123,23 +123,23 @@ go
 insert into insteadoftriggers_with_transaction_vu_prepare_t1 values(2, 'second');
 go
 
-create procedure triggerProc1 as
+create procedure hc23018_triggerProc1 as
 save tran sp1;
 insert into insteadoftriggers_with_transaction_vu_prepare_t1 values(3, 'third');
 rollback tran sp1;
 go
 
-create procedure triggerProc2 as
+create procedure hc23018_triggerProc2 as
 begin tran;
-exec triggerProc1;
+exec hc23018_triggerProc1;
 insert into insteadoftriggers_with_transaction_vu_prepare_t1 values(3, 'third');
 commit;
 go
 
-exec triggerProc2;
+exec hc23018_triggerProc2;
 go
 
-drop procedure triggerProc2;
+drop procedure hc23018_triggerProc2;
 go
 
 drop trigger insteadoftriggers_with_transaction_vu_prepare_trig1
@@ -151,14 +151,14 @@ update insteadoftriggers_with_transaction_vu_prepare_t2 set c1 = 6;
 select * from insteadoftriggers_with_transaction_vu_prepare_t2 order by c1;
 go
 
-create procedure triggerProc2 as
+create procedure hc23018_triggerProc2 as
 begin tran;
-exec triggerProc1;
+exec hc23018_triggerProc1;
 insert into insteadoftriggers_with_transaction_vu_prepare_t1 values(6, 'six');
 commit;
 go
 
-exec triggerProc2;
+exec hc23018_triggerProc2;
 go
 
 if (@@trancount>0) commit;
@@ -175,9 +175,9 @@ select * from insteadoftriggers_with_transaction_vu_prepare_t2 order by c1;
 select * from inserted;
 go
 
-drop procedure triggerProc1;
+drop procedure hc23018_triggerProc1;
 go
-drop procedure triggerProc2;
+drop procedure hc23018_triggerProc2;
 go
 
 create table insteadoftriggers_with_transaction_vu_prepare_tmp__1 (a int not null);
@@ -186,111 +186,111 @@ go
 insert into insteadoftriggers_with_transaction_vu_prepare_tmp__1 values (1)
 go
 
-create procedure triggerProc1 as
+create procedure hc23018_triggerProc1 as
 save tran sp1;
 insert into insteadoftriggers_with_transaction_vu_prepare_tmp__1 values (null);
 rollback tran sp1;
 go
 
-create procedure triggerProc2 as
+create procedure hc23018_triggerProc2 as
 begin tran;
-exec triggerProc1;
+exec hc23018_triggerProc1;
 insert into insteadoftriggers_with_transaction_vu_prepare_t1 values(3, 'third');
 commit;
 go
 
-exec triggerProc2;
+exec hc23018_triggerProc2;
 go
 
 drop table insteadoftriggers_with_transaction_vu_prepare_tmp__1 
 go
 
-create table triggerErrorTab(c1 int not null);
+create table hc23018_triggerErrorTab(c1 int not null);
 go
 
-create trigger triggerErr on triggerErrorTab instead of insert as
-insert into triggerErrorTab values(NULL);
+create trigger hc23018_triggerErr on hc23018_triggerErrorTab instead of insert as
+insert into hc23018_triggerErrorTab values(NULL);
 insert into invalidTab values(1);
 go
 
-insert into triggerErrorTab values(1);
+insert into hc23018_triggerErrorTab values(1);
 go
 
 
-drop procedure triggerProc1;
+drop procedure hc23018_triggerProc1;
 go
-drop procedure triggerProc2;
+drop procedure hc23018_triggerProc2;
 go
 drop trigger insteadoftriggers_with_transaction_vu_prepare_trig1
 go
 
 
-create procedure triggerProc1 as
+create procedure hc23018_triggerProc1 as
 commit;
 go
 
-create procedure triggerProc2 as
-exec triggerProc1;
+create procedure hc23018_triggerProc2 as
+exec hc23018_triggerProc1;
 go
 
 create trigger insteadoftriggers_with_transaction_vu_prepare_trig1 on insteadoftriggers_with_transaction_vu_prepare_t1 instead of insert as
-exec triggerProc2;
+exec hc23018_triggerProc2;
 go
 
 insert into insteadoftriggers_with_transaction_vu_prepare_t1 values(1, 'value1');
 go
 
-drop procedure triggerProc1;
+drop procedure hc23018_triggerProc1;
 go
-drop procedure triggerProc2;
+drop procedure hc23018_triggerProc2;
 go
 drop trigger insteadoftriggers_with_transaction_vu_prepare_trig1
 go
 
 
-create procedure triggerProc1 as
+create procedure hc23018_triggerProc1 as
 rollback;
 go
 
-create procedure triggerProc2 as
-exec triggerProc1;
+create procedure hc23018_triggerProc2 as
+exec hc23018_triggerProc1;
 go
 
 create trigger insteadoftriggers_with_transaction_vu_prepare_trig1 on insteadoftriggers_with_transaction_vu_prepare_t1 instead of insert as
-exec triggerProc2;
+exec hc23018_triggerProc2;
 go
 
 insert into insteadoftriggers_with_transaction_vu_prepare_t1 values(1, 'value2');
 go
 
-drop procedure triggerProc1;
+drop procedure hc23018_triggerProc1;
 go
-drop procedure triggerProc2;
+drop procedure hc23018_triggerProc2;
 go
 drop trigger insteadoftriggers_with_transaction_vu_prepare_trig1
 go
 
 
-create procedure triggerProc1 as
+create procedure hc23018_triggerProc1 as
 rollback tran sp1;
 go
 
-create procedure triggerProc2 as
-exec triggerProc1;
+create procedure hc23018_triggerProc2 as
+exec hc23018_triggerProc1;
 go
 
 create trigger insteadoftriggers_with_transaction_vu_prepare_trig1 on insteadoftriggers_with_transaction_vu_prepare_t1 instead of insert as
 save tran sp1;
-exec triggerProc2;
+exec hc23018_triggerProc2;
 go
 
 insert into insteadoftriggers_with_transaction_vu_prepare_t1 values(1, 'value3');
 go
 
 
-drop procedure triggerProc1;
+drop procedure hc23018_triggerProc1;
 go
-drop procedure triggerProc2;
+drop procedure hc23018_triggerProc2;
 go
 drop table insteadoftriggers_with_transaction_vu_prepare_t1;
 go
@@ -298,7 +298,7 @@ drop table insteadoftriggers_with_transaction_vu_prepare_t2;
 go
 drop table insteadoftriggers_with_transaction_vu_prepare_t3;
 go
-drop table triggerErrorTab
+drop table hc23018_triggerErrorTab
 go
 
 create table insteadoftriggers_with_transaction_vu_prepare_t1(c1 int, c2 varchar(30), check (c1 < 5))
