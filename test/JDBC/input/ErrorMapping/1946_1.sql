@@ -74,12 +74,12 @@ GO
 -- simple batch end
 GO
 
-create schema error_mapping;
+create schema he0e11a_error_mapping;
 GO
 -- Next portion is to check if error is being raised during parse analysis phase
 GO
 
-create table error_mapping.temp1 (a int)
+create table he0e11a_error_mapping.he0e11a_temp1 (a int)
 GO
 
 CREATE TABLE t1946
@@ -95,9 +95,9 @@ GO
 
 CREATE INDEX ix1946 ON t1946(c1, c2, c3, c4, c5, c6, c7)
 GO
-create procedure error_mapping.ErrorHandling1 as
+create procedure he0e11a_error_mapping.he0e11a_ErrorHandling1 as
 begin
-insert into error_mapping.temp1 values(1)
+insert into he0e11a_error_mapping.he0e11a_temp1 values(1)
 INSERT INTO t1946(c2, c3, c4, c5, c6, c7)
 VALUES(
  REPLICATE('a', 500)
@@ -117,7 +117,7 @@ GO
 DROP TABLE t1946
 GO
 
-create table error_mapping.temp2 (a int)
+create table he0e11a_error_mapping.he0e11a_temp2 (a int)
 GO
 
 CREATE TABLE t1946
@@ -133,7 +133,7 @@ GO
 
 CREATE INDEX ix1946 ON t1946(c1, c2, c3, c4, c5, c6, c7)
 GO
-insert into error_mapping.temp2 values(1)
+insert into he0e11a_error_mapping.he0e11a_temp2 values(1)
 INSERT INTO t1946(c2, c3, c4, c5, c6, c7)
 VALUES(
  REPLICATE('a', 500)
@@ -155,7 +155,7 @@ GO
 -- Here we are assuming that error_mapping.ErrorHandling1 is created with no error
 GO
 
-create table error_mapping.temp3 (a int)
+create table he0e11a_error_mapping.he0e11a_temp3 (a int)
 GO
 
 CREATE TABLE t1946
@@ -171,21 +171,21 @@ GO
 
 CREATE INDEX ix1946 ON t1946(c1, c2, c3, c4, c5, c6, c7)
 GO
-insert into error_mapping.temp3 values(1)
-exec error_mapping.ErrorHandling1;
+insert into he0e11a_error_mapping.he0e11a_temp3 values(1)
+exec he0e11a_error_mapping.he0e11a_ErrorHandling1;
 GO
 
 DROP TABLE t1946
 GO
 
-if ((select count(*) from error_mapping.temp1) = 0 and (select count(*) from error_mapping.temp2) = 0 and (select count(*) from error_mapping.temp3) > 0) select cast('parse analysis phase error' as text)
+if ((select count(*) from he0e11a_error_mapping.he0e11a_temp1) = 0 and (select count(*) from he0e11a_error_mapping.he0e11a_temp2) = 0 and (select count(*) from he0e11a_error_mapping.he0e11a_temp3) > 0) select cast('parse analysis phase error' as text)
 GO
 
-drop procedure error_mapping.ErrorHandling1;
+drop procedure he0e11a_error_mapping.he0e11a_ErrorHandling1;
 GO
-drop table error_mapping.temp1;
-drop table error_mapping.temp2;
-drop table error_mapping.temp3;
+drop table he0e11a_error_mapping.he0e11a_temp1;
+drop table he0e11a_error_mapping.he0e11a_temp2;
+drop table he0e11a_error_mapping.he0e11a_temp3;
 GO
 
 -- Parse analysis phase end
@@ -208,7 +208,7 @@ GO
 CREATE INDEX ix1946 ON t1946(c1, c2, c3, c4, c5, c6, c7)
 GO
 
-create procedure error_mapping.ErrorHandling1 as
+create procedure he0e11a_error_mapping.he0e11a_ErrorHandling1 as
 begin
 INSERT INTO t1946(c2, c3, c4, c5, c6, c7)
 VALUES(
@@ -231,7 +231,7 @@ GO
 
 if @@error > 0 select cast('Compile time error' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure error_mapping.ErrorHandling1;
+drop procedure he0e11a_error_mapping.he0e11a_ErrorHandling1;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
@@ -255,7 +255,7 @@ GO
 begin transaction
 GO
 -- Executing test error_mapping.ErrorHandling1
-create procedure error_mapping.ErrorHandling1 as
+create procedure he0e11a_error_mapping.he0e11a_ErrorHandling1 as
 begin
 INSERT INTO t1946(c2, c3, c4, c5, c6, c7)
 VALUES(
@@ -277,7 +277,7 @@ GO
 
 declare @err int = @@error; if (@err > 0 and @@trancount > 0) select cast('BATCH ONLY TERMINATING' as text) else if @err > 0 select cast('BATCH TERMINATING\ txn rolledback' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure error_mapping.ErrorHandling1;
+drop procedure he0e11a_error_mapping.he0e11a_ErrorHandling1;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
@@ -306,7 +306,7 @@ GO
 begin transaction
 GO
 -- Executing test error_mapping.ErrorHandling1
-create procedure error_mapping.ErrorHandling1 as
+create procedure he0e11a_error_mapping.he0e11a_ErrorHandling1 as
 begin
 INSERT INTO t1946(c2, c3, c4, c5, c6, c7)
 VALUES(
@@ -328,7 +328,7 @@ GO
 
 declare @err int = @@error; if (@err > 0 and @@trancount > 0) select cast('BATCH ONLY TERMINATING' as text) else if @err > 0 select cast('BATCH TERMINATING\ txn rolledback' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure error_mapping.ErrorHandling1;
+drop procedure he0e11a_error_mapping.he0e11a_ErrorHandling1;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
@@ -357,7 +357,7 @@ GO
 CREATE INDEX ix1946 ON t1946(c1, c2, c3, c4, c5, c6, c7)
 GO
 
-create procedure error_mapping.ErrorHandling1 as
+create procedure he0e11a_error_mapping.he0e11a_ErrorHandling1 as
 begin
 INSERT INTO t1946(c2, c3, c4, c5, c6, c7)
 VALUES(
@@ -380,9 +380,9 @@ GO
 
 if @@error > 0 select cast('CURRENT BATCH TERMINATING ERROR' as text);
 GO
-create procedure error_mapping.ErrorHandling2 as
+create procedure he0e11a_error_mapping.he0e11a_ErrorHandling2 as
 begin
-exec error_mapping.ErrorHandling1;
+exec he0e11a_error_mapping.he0e11a_ErrorHandling1;
 if @@error > 0 select cast('CURRENT BATCH TERMINATING ERROR' as text);
 end
 
@@ -390,12 +390,12 @@ GO
 
 begin transaction;
 GO
-exec error_mapping.ErrorHandling2;
+exec he0e11a_error_mapping.he0e11a_ErrorHandling2;
 GO
 declare @err int = @@error; if (@err > 0 and @@trancount > 0) select cast('BATCH ONLY TERMINATING' as text) else if @err > 0 select cast('BATCH TERMINATING\ txn rolledback' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure error_mapping.ErrorHandling1;
-drop procedure error_mapping.ErrorHandling2;
+drop procedure he0e11a_error_mapping.he0e11a_ErrorHandling1;
+drop procedure he0e11a_error_mapping.he0e11a_ErrorHandling2;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
@@ -420,7 +420,7 @@ GO
 CREATE INDEX ix1946 ON t1946(c1, c2, c3, c4, c5, c6, c7)
 GO
 
-create procedure error_mapping.ErrorHandling1 as
+create procedure he0e11a_error_mapping.he0e11a_ErrorHandling1 as
 begin
 INSERT INTO t1946(c2, c3, c4, c5, c6, c7)
 VALUES(
@@ -443,9 +443,9 @@ GO
 
 if @@error > 0 select cast('CURRENT BATCH TERMINATING ERROR' as text);
 GO
-create procedure error_mapping.ErrorHandling2 as
+create procedure he0e11a_error_mapping.he0e11a_ErrorHandling2 as
 begin
-exec error_mapping.ErrorHandling1;
+exec he0e11a_error_mapping.he0e11a_ErrorHandling1;
 if @@error > 0 select cast('CURRENT BATCH TERMINATING ERROR' as text);
 end
 
@@ -453,12 +453,12 @@ GO
 
 begin transaction;
 GO
-exec error_mapping.ErrorHandling2;
+exec he0e11a_error_mapping.he0e11a_ErrorHandling2;
 GO
 declare @err int = @@error; if (@err > 0 and @@trancount > 0) select cast('BATCH ONLY TERMINATING' as text) else if @err > 0 select cast('BATCH TERMINATING\ txn rolledback' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure error_mapping.ErrorHandling1;
-drop procedure error_mapping.ErrorHandling2;
+drop procedure he0e11a_error_mapping.he0e11a_ErrorHandling1;
+drop procedure he0e11a_error_mapping.he0e11a_ErrorHandling2;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
@@ -508,8 +508,8 @@ begin catch
 end catch
 
 if @@trancount > 0 rollback transaction;
-drop procedure error_mapping.ErrorHandling1;
-drop procedure error_mapping.ErrorHandling2;
+drop procedure he0e11a_error_mapping.he0e11a_ErrorHandling1;
+drop procedure he0e11a_error_mapping.he0e11a_ErrorHandling2;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
@@ -519,5 +519,5 @@ GO
 
 
 GO
-drop schema error_mapping;
+drop schema he0e11a_error_mapping;
 GO

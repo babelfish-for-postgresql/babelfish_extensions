@@ -1,4 +1,4 @@
-# Executing test ErrorHandling1
+# Executing test h328612_ErrorHandling1
 CREATE TABLE t8107_1(a int identity)
 GO
 
@@ -16,7 +16,7 @@ GO
 
 
 
-create procedure ErrorHandling1 as
+create procedure h328612_ErrorHandling1 as
 begin
 SET IDENTITY_INSERT t8107_2 ON
 if @@error > 0 select cast('STATEMENT TERMINATING ERROR' as text);
@@ -26,7 +26,7 @@ GO
 
 if @@error > 0 select cast('Compile time error' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure ErrorHandling1;
+drop procedure h328612_ErrorHandling1;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
@@ -57,10 +57,10 @@ GO
 
 begin transaction
 GO
-# Executing test ErrorHandling1
+# Executing test h328612_ErrorHandling1
 
 
-create procedure ErrorHandling1 as
+create procedure h328612_ErrorHandling1 as
 begin
 SET IDENTITY_INSERT t8107_2 ON
 if @@error > 0 select cast('STATEMENT TERMINATING ERROR' as text);
@@ -69,13 +69,13 @@ GO
 
 declare @err int = @@error; if (@err > 0 and @@trancount > 0) select cast('BATCH ONLY TERMINATING' as text) else if @err > 0 select cast('BATCH TERMINATING\ txn rolledback' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure ErrorHandling1;
+drop procedure h328612_ErrorHandling1;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
 ~~ERROR (Code: 3701)~~
 
-~~ERROR (Message: Cannot drop the procedure 'ErrorHandling1', because it does not exist or you do not have permission.)~~
+~~ERROR (Message: Cannot drop the procedure 'h328612_ErrorHandling1', because it does not exist or you do not have permission.)~~
 
 
 GO
@@ -109,10 +109,10 @@ GO
 
 begin transaction
 GO
-# Executing test ErrorHandling1
+# Executing test h328612_ErrorHandling1
 
 
-create procedure ErrorHandling1 as
+create procedure h328612_ErrorHandling1 as
 begin
 SET IDENTITY_INSERT t8107_2 ON
 if @@error > 0 select cast('STATEMENT TERMINATING ERROR' as text);
@@ -121,13 +121,13 @@ GO
 
 declare @err int = @@error; if (@err > 0 and @@trancount > 0) select cast('BATCH ONLY TERMINATING' as text) else if @err > 0 select cast('BATCH TERMINATING\ txn rolledback' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure ErrorHandling1;
+drop procedure h328612_ErrorHandling1;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
 ~~ERROR (Code: 3701)~~
 
-~~ERROR (Message: Cannot drop the procedure 'ErrorHandling1', because it does not exist or you do not have permission.)~~
+~~ERROR (Message: Cannot drop the procedure 'h328612_ErrorHandling1', because it does not exist or you do not have permission.)~~
 
 
 GO
@@ -162,7 +162,7 @@ GO
 
 
 
-create procedure ErrorHandling1 as
+create procedure h328612_ErrorHandling1 as
 begin
 SET IDENTITY_INSERT t8107_2 ON
 if @@error > 0 select cast('STATEMENT TERMINATING ERROR' as text);
@@ -173,16 +173,16 @@ GO
 if @@error > 0 select cast('CURRENT BATCH TERMINATING ERROR' as text);
 GO
 
-create procedure ErrorHandling2 as
+create procedure h328612_ErrorHandling2 as
 begin
-exec ErrorHandling1;
+exec h328612_ErrorHandling1;
 if @@error > 0 select cast('CURRENT BATCH TERMINATING ERROR' as text);
 end
 GO
 
 begin transaction;
 GO
-exec ErrorHandling2;
+exec h328612_ErrorHandling2;
 GO
 ~~ERROR (Code: 8107)~~
 
@@ -190,8 +190,8 @@ GO
 
 declare @err int = @@error; if (@err > 0 and @@trancount > 0) select cast('BATCH ONLY TERMINATING' as text) else if @err > 0 select cast('BATCH TERMINATING\ txn rolledback' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure ErrorHandling1;
-drop procedure ErrorHandling2;
+drop procedure h328612_ErrorHandling1;
+drop procedure h328612_ErrorHandling2;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
@@ -231,7 +231,7 @@ GO
 
 
 
-create procedure ErrorHandling1 as
+create procedure h328612_ErrorHandling1 as
 begin
 SET IDENTITY_INSERT t8107_2 ON
 if @@error > 0 select cast('STATEMENT TERMINATING ERROR' as text);
@@ -242,16 +242,16 @@ GO
 if @@error > 0 select cast('CURRENT BATCH TERMINATING ERROR' as text);
 GO
 
-create procedure ErrorHandling2 as
+create procedure h328612_ErrorHandling2 as
 begin
-exec ErrorHandling1;
+exec h328612_ErrorHandling1;
 if @@error > 0 select cast('CURRENT BATCH TERMINATING ERROR' as text);
 end
 GO
 
 begin transaction;
 GO
-exec ErrorHandling2;
+exec h328612_ErrorHandling2;
 GO
 ~~ERROR (Code: 8107)~~
 
@@ -259,8 +259,8 @@ GO
 
 declare @err int = @@error; if (@err > 0 and @@trancount > 0) select cast('BATCH ONLY TERMINATING' as text) else if @err > 0 select cast('BATCH TERMINATING\ txn rolledback' as text);
 if @@trancount > 0 rollback transaction;
-drop procedure ErrorHandling1;
-drop procedure ErrorHandling2;
+drop procedure h328612_ErrorHandling1;
+drop procedure h328612_ErrorHandling2;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
@@ -311,8 +311,8 @@ begin catch
 	select xact_state();
 end catch
 if @@trancount > 0 rollback transaction;
-drop procedure ErrorHandling1;
-drop procedure ErrorHandling2;
+drop procedure h328612_ErrorHandling1;
+drop procedure h328612_ErrorHandling2;
 set xact_abort OFF;
 set implicit_transactions OFF;
 GO
@@ -328,11 +328,11 @@ smallint
 
 ~~ERROR (Code: 3701)~~
 
-~~ERROR (Message: Cannot drop the procedure 'ErrorHandling1', because it does not exist or you do not have permission.)~~
+~~ERROR (Message: Cannot drop the procedure 'h328612_ErrorHandling1', because it does not exist or you do not have permission.)~~
 
 ~~ERROR (Code: 3701)~~
 
-~~ERROR (Message: Cannot drop the procedure 'ErrorHandling2', because it does not exist or you do not have permission.)~~
+~~ERROR (Message: Cannot drop the procedure 'h328612_ErrorHandling2', because it does not exist or you do not have permission.)~~
 
 SET IDENTITY_INSERT t8107_1 OFF
 GO
