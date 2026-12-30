@@ -1487,10 +1487,10 @@ void
 
 
 -- tsql
-CREATE DATABASE babel_4935_db
+CREATE DATABASE ha19876_babel_4935_db
 GO
 
-USE babel_4935_db
+USE ha19876_babel_4935_db
 GO
 
 -- Login that is member sysadmin
@@ -1537,7 +1537,7 @@ sys
 ~~END~~
 
 
--- tsql user=ha19876_babel_4935_sysadmin password=123 database=babel_4935_db
+-- tsql user=ha19876_babel_4935_sysadmin password=123 database=ha19876_babel_4935_db
 -- login is member of sysadmin so should see all the users
 SELECT name FROM sys.database_principals ORDER BY name
 GO
@@ -1559,7 +1559,7 @@ sys
 ~~END~~
 
 
--- tsql user=ha19876_babel_4935_no_sysadmin1 password=123 database=babel_4935_db
+-- tsql user=ha19876_babel_4935_no_sysadmin1 password=123 database=ha19876_babel_4935_db
 -- login is not member of sysadmin so should see all the system users and only it's own user
 SELECT name FROM sys.database_principals ORDER BY name
 GO
@@ -1580,7 +1580,7 @@ sys
 ~~END~~
 
 
--- tsql user=ha19876_babel_4935_guest password=123 database=babel_4935_db
+-- tsql user=ha19876_babel_4935_guest password=123 database=ha19876_babel_4935_db
 -- login is not member of sysadmin and no user associated so should only see system users
 SELECT name FROM sys.database_principals ORDER BY name
 GO
@@ -1642,7 +1642,7 @@ void
 USE master
 GO
 
-DROP DATABASE babel_4935_db
+DROP DATABASE ha19876_babel_4935_db
 GO
 
 DROP LOGIN ha19876_babel_4935_sysadmin
