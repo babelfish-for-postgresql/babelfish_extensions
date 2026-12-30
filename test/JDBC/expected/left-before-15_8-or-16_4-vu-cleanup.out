@@ -1,80 +1,80 @@
-DROP FUNCTION babel_4489_left_itvf_func
+DROP FUNCTION h437dbd_babel_4489_left_itvf_func
 GO
 
-DROP FUNCTION babel_4489_left_dep_func
+DROP FUNCTION h437dbd_babel_4489_left_dep_func
 GO
 
-DROP PROCEDURE babel_4489_left_dep_proc
+DROP PROCEDURE h437dbd_babel_4489_left_dep_proc
 GO
 
-DROP VIEW babel_4489_left_dep_view
+DROP VIEW h437dbd_babel_4489_left_dep_view
 GO
 
-DROP TABLE babel_4489_left_UDT
+DROP TABLE h437dbd_babel_4489_left_UDT
 GO
 
-DROP VIEW babel_4489_left_dep_view_1
+DROP VIEW h437dbd_babel_4489_left_dep_view_1
 GO
 
-DROP VIEW babel_4489_left_dep_view_2
+DROP VIEW h437dbd_babel_4489_left_dep_view_2
 GO
 
-DROP VIEW babel_4489_left_dep_view_3
+DROP VIEW h437dbd_babel_4489_left_dep_view_3
 GO
 
-DROP VIEW babel_4489_left_dep_view_4
+DROP VIEW h437dbd_babel_4489_left_dep_view_4
 GO
 
-DROP VIEW babel_4489_left_dep_view_5
+DROP VIEW h437dbd_babel_4489_left_dep_view_5
 GO
 
-DROP VIEW babel_4489_left_dep_view_6
+DROP VIEW h437dbd_babel_4489_left_dep_view_6
 GO
 
-DROP VIEW babel_4489_left_dep_view_7
+DROP VIEW h437dbd_babel_4489_left_dep_view_7
 GO
 
-DROP TYPE dbo.babel_4489_left_varUDT
+DROP TYPE dbo.h437dbd_babel_4489_left_varUDT
 GO
 
-DROP TYPE dbo.babel_4489_left_imageUDT
+DROP TYPE dbo.h437dbd_babel_4489_left_imageUDT
 GO
 
-DROP TABLE babel_4489_left_text
+DROP TABLE h437dbd_babel_4489_left_text
 GO
 
-DROP TABLE babel_4489_left_image
+DROP TABLE h437dbd_babel_4489_left_image
 GO
 
-DROP TABLE babel_4489_left_arabic_ci_ai
+DROP TABLE h437dbd_babel_4489_left_arabic_ci_ai
 GO
 
-DROP TABLE babel_4489_left_arabic_cs_as
+DROP TABLE h437dbd_babel_4489_left_arabic_cs_as
 GO
 
-DROP TABLE babel_4489_left_arabic_ci_as
+DROP TABLE h437dbd_babel_4489_left_arabic_ci_as
 GO
 
-DROP TABLE babel_4489_left_chinese_prc_ci_ai
+DROP TABLE h437dbd_babel_4489_left_chinese_prc_ci_ai
 GO
 
-DROP TABLE babel_4489_left_chinese_prc_cs_as
+DROP TABLE h437dbd_babel_4489_left_chinese_prc_cs_as
 GO
 
-DROP TABLE babel_4489_left_chinese_prc_ci_as
+DROP TABLE h437dbd_babel_4489_left_chinese_prc_ci_as
 GO
 
-DROP TABLE babel_4489_left_t5
+DROP TABLE h437dbd_babel_4489_left_t5
 GO
 
-DROP TABLE babel_4489_left_t4
+DROP TABLE h437dbd_babel_4489_left_t4
 GO
 
-DROP TABLE babel_4489_left_t3
+DROP TABLE h437dbd_babel_4489_left_t3
 GO
 
-DROP TABLE babel_4489_left_t2
+DROP TABLE h437dbd_babel_4489_left_t2
 GO
 
-DROP TABLE babel_4489_left_t1
+DROP TABLE h437dbd_babel_4489_left_t1
 GO

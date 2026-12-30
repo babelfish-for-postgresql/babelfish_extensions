@@ -81,7 +81,7 @@ varchar
 
 
 -- with table column of type varchar with collation chinese_prc_ci_as
-SELECT '|' + RTRIM(a) + '|' FROM babel_4489_rtrim_chinese_prc_ci_as
+SELECT '|' + RTRIM(a) + '|' FROM h1dfccb_babel_4489_rtrim_chinese_prc_ci_as
 GO
 ~~START~~
 varchar
@@ -89,7 +89,7 @@ varchar
 ~~END~~
 
 
-SELECT '|' + RTRIM(a) COLLATE CHINESE_PRC_CI_AS + '|' FROM babel_4489_rtrim_chinese_prc_ci_as
+SELECT '|' + RTRIM(a) COLLATE CHINESE_PRC_CI_AS + '|' FROM h1dfccb_babel_4489_rtrim_chinese_prc_ci_as
 GO
 ~~START~~
 varchar
@@ -98,7 +98,7 @@ varchar
 
 
 -- with table column of type varchar with collation chinese_prc_cs_as
-SELECT '|' + RTRIM(a) + '|' FROM babel_4489_rtrim_chinese_prc_cs_as
+SELECT '|' + RTRIM(a) + '|' FROM h1dfccb_babel_4489_rtrim_chinese_prc_cs_as
 GO
 ~~START~~
 varchar
@@ -106,7 +106,7 @@ varchar
 ~~END~~
 
 
-SELECT '|' + RTRIM(a) COLLATE CHINESE_PRC_CS_AS + '|' FROM babel_4489_rtrim_chinese_prc_cs_as
+SELECT '|' + RTRIM(a) COLLATE CHINESE_PRC_CS_AS + '|' FROM h1dfccb_babel_4489_rtrim_chinese_prc_cs_as
 GO
 ~~START~~
 varchar
@@ -115,7 +115,7 @@ varchar
 
 
 -- with table column of type varchar with collation chinese_prc_ci_ai
-SELECT '|' + RTRIM(a) + '|' FROM babel_4489_rtrim_chinese_prc_ci_ai
+SELECT '|' + RTRIM(a) + '|' FROM h1dfccb_babel_4489_rtrim_chinese_prc_ci_ai
 GO
 ~~START~~
 varchar
@@ -123,7 +123,7 @@ varchar
 ~~END~~
 
 
-SELECT '|' + RTRIM(a) COLLATE CHINESE_PRC_CI_AI + '|' FROM babel_4489_rtrim_chinese_prc_ci_ai
+SELECT '|' + RTRIM(a) COLLATE CHINESE_PRC_CI_AI + '|' FROM h1dfccb_babel_4489_rtrim_chinese_prc_ci_ai
 GO
 ~~START~~
 varchar
@@ -132,7 +132,7 @@ varchar
 
 
 -- with table column of type varchar with collation arabic_prc_ci_as
-SELECT '|' + RTRIM(a) + '|' FROM babel_4489_rtrim_arabic_ci_as
+SELECT '|' + RTRIM(a) + '|' FROM h1dfccb_babel_4489_rtrim_arabic_ci_as
 GO
 ~~START~~
 varchar
@@ -140,7 +140,7 @@ varchar
 ~~END~~
 
 
-SELECT '|' + RTRIM(a) COLLATE ARABIC_CI_AS + '|' FROM babel_4489_rtrim_arabic_ci_as
+SELECT '|' + RTRIM(a) COLLATE ARABIC_CI_AS + '|' FROM h1dfccb_babel_4489_rtrim_arabic_ci_as
 GO
 ~~START~~
 varchar
@@ -149,7 +149,7 @@ varchar
 
 
 -- with table column of type varchar with collation arabic_prc_cs_as
-SELECT '|' + RTRIM(a) + '|' FROM babel_4489_rtrim_arabic_cs_as
+SELECT '|' + RTRIM(a) + '|' FROM h1dfccb_babel_4489_rtrim_arabic_cs_as
 GO
 ~~START~~
 varchar
@@ -157,7 +157,7 @@ varchar
 ~~END~~
 
 
-SELECT '|' + RTRIM(a) COLLATE ARABIC_CS_AS + '|' FROM babel_4489_rtrim_arabic_cs_as
+SELECT '|' + RTRIM(a) COLLATE ARABIC_CS_AS + '|' FROM h1dfccb_babel_4489_rtrim_arabic_cs_as
 GO
 ~~START~~
 varchar
@@ -166,7 +166,7 @@ varchar
 
 
 -- with table column of type varchar with collation arabic_prc_ci_ai
-SELECT '|' + RTRIM(a) + '|' FROM babel_4489_rtrim_arabic_ci_ai
+SELECT '|' + RTRIM(a) + '|' FROM h1dfccb_babel_4489_rtrim_arabic_ci_ai
 GO
 ~~START~~
 varchar
@@ -174,7 +174,7 @@ varchar
 ~~END~~
 
 
-SELECT '|' + RTRIM(a) COLLATE ARABIC_CI_AI + '|' FROM babel_4489_rtrim_arabic_ci_ai
+SELECT '|' + RTRIM(a) COLLATE ARABIC_CI_AI + '|' FROM h1dfccb_babel_4489_rtrim_arabic_ci_ai
 GO
 ~~START~~
 varchar
@@ -202,7 +202,7 @@ nvarchar
 
 
 -- with table column of type nchar
-SELECT '|' + RTRIM(a) + '|' FROM babel_4489_rtrim_t1 
+SELECT '|' + RTRIM(a) + '|' FROM h1dfccb_babel_4489_rtrim_t1 
 GO
 ~~START~~
 nvarchar
@@ -251,7 +251,7 @@ varchar
 
 
 -- dependent objects
-SELECT * FROM babel_4489_rtrim_dep_view
+SELECT * FROM h1dfccb_babel_4489_rtrim_dep_view
 GO
 ~~START~~
 varchar
@@ -259,7 +259,7 @@ varchar
 ~~END~~
 
 
-EXEC babel_4489_rtrim_dep_proc
+EXEC h1dfccb_babel_4489_rtrim_dep_proc
 GO
 ~~START~~
 nvarchar
@@ -267,7 +267,7 @@ nvarchar
 ~~END~~
 
 
-SELECT * FROM babel_4489_rtrim_dep_func()
+SELECT * FROM h1dfccb_babel_4489_rtrim_dep_func()
 GO
 ~~START~~
 nvarchar
@@ -275,7 +275,7 @@ nvarchar
 ~~END~~
 
 
-SELECT * FROM babel_4489_rtrim_itvf_func()
+SELECT * FROM h1dfccb_babel_4489_rtrim_itvf_func()
 GO
 ~~START~~
 varchar
@@ -283,7 +283,7 @@ varchar
 ~~END~~
 
 
-SELECT * FROM babel_4489_rtrim_dep_view_1
+SELECT * FROM h1dfccb_babel_4489_rtrim_dep_view_1
 GO
 ~~START~~
 varchar
@@ -292,7 +292,7 @@ varchar
 ~~END~~
 
 
-SELECT * FROM babel_4489_rtrim_dep_view_2
+SELECT * FROM h1dfccb_babel_4489_rtrim_dep_view_2
 GO
 ~~START~~
 varchar
@@ -300,7 +300,7 @@ varchar
 ~~END~~
 
 
-SELECT * FROM babel_4489_rtrim_dep_view_3
+SELECT * FROM h1dfccb_babel_4489_rtrim_dep_view_3
 GO
 ~~START~~
 varchar
@@ -308,7 +308,7 @@ varchar
 ~~END~~
 
 
-SELECT * FROM babel_4489_rtrim_dep_view_4
+SELECT * FROM h1dfccb_babel_4489_rtrim_dep_view_4
 GO
 ~~START~~
 varchar
@@ -316,7 +316,7 @@ varchar
 ~~END~~
 
 
-SELECT * FROM babel_4489_rtrim_dep_view_5
+SELECT * FROM h1dfccb_babel_4489_rtrim_dep_view_5
 GO
 ~~START~~
 varchar
@@ -324,7 +324,7 @@ varchar
 ~~END~~
 
 
-SELECT * FROM babel_4489_rtrim_dep_view_6
+SELECT * FROM h1dfccb_babel_4489_rtrim_dep_view_6
 GO
 ~~START~~
 varchar
@@ -332,7 +332,7 @@ varchar
 ~~END~~
 
 
-SELECT * FROM babel_4489_rtrim_dep_view_7
+SELECT * FROM h1dfccb_babel_4489_rtrim_dep_view_7
 GO
 ~~START~~
 varchar
@@ -342,7 +342,7 @@ varchar
 
 -- input type UDT
 -- -- in table babel_4489_rtrim_UDT, col 'a' has basetype image and col 'b' has basetype varchar
-SELECT RTRIM(a) FROM babel_4489_rtrim_UDT
+SELECT RTRIM(a) FROM h1dfccb_babel_4489_rtrim_UDT
 GO
 ~~START~~
 varchar
@@ -350,7 +350,7 @@ abcdef
 ~~END~~
 
 
-SELECT RTRIM(b) FROM babel_4489_rtrim_UDT
+SELECT RTRIM(b) FROM h1dfccb_babel_4489_rtrim_UDT
 GO
 ~~START~~
 varchar
@@ -522,7 +522,7 @@ varchar
 ~~END~~
 
 
-SELECT RTRIM(a) from babel_4489_rtrim_image;
+SELECT RTRIM(a) from h1dfccb_babel_4489_rtrim_image;
 GO
 ~~START~~
 varchar
@@ -531,7 +531,7 @@ varchar
 
 
 -- input datatype text
-SELECT RTRIM(a) FROM babel_4489_rtrim_text
+SELECT RTRIM(a) FROM h1dfccb_babel_4489_rtrim_text
 GO
 ~~START~~
 varchar
@@ -540,7 +540,7 @@ varchar
 
 
 -- input datatype ntext
-SELECT RTRIM(b) FROM babel_4489_rtrim_text
+SELECT RTRIM(b) FROM h1dfccb_babel_4489_rtrim_text
 GO
 ~~START~~
 nvarchar

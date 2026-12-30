@@ -1,37 +1,37 @@
-CREATE TYPE EmailAddress FROM VARCHAR(255);
+CREATE TYPE h1d8aa7_EmailAddress FROM VARCHAR(255);
 GO
 
-CREATE TYPE PhoneNumber FROM CHAR(10);
+CREATE TYPE h1d8aa7_PhoneNumber FROM CHAR(10);
 GO
 
-CREATE TYPE FullName FROM NVARCHAR(100);
+CREATE TYPE h1d8aa7_FullName FROM NVARCHAR(100);
 GO
 
-CREATE TYPE Description FROM TEXT;
+CREATE TYPE h1d8aa7_Description FROM TEXT;
 GO
 
-CREATE TYPE Unicode_Description FROM NTEXT;
+CREATE TYPE h1d8aa7_Unicode_Description FROM NTEXT;
 GO
 
-CREATE TYPE ShortCode FROM CHAR(5);
+CREATE TYPE h1d8aa7_ShortCode FROM CHAR(5);
 GO
 
-CREATE TYPE LongText FROM VARCHAR(MAX);
+CREATE TYPE h1d8aa7_LongText FROM VARCHAR(MAX);
 GO
 
-CREATE TYPE UnicodeCode FROM NCHAR(10);
+CREATE TYPE h1d8aa7_UnicodeCode FROM NCHAR(10);
 GO
 
 CREATE TABLE datalength_t5 (
     ID INT PRIMARY KEY,
-    Email EmailAddress,
-    Phone PhoneNumber,
-    Name FullName,
-    Desc1 Description,
-    Desc2 Unicode_Description,
-    Code ShortCode,
-    Details LongText,
-    UCode UnicodeCode
+    Email h1d8aa7_EmailAddress,
+    Phone h1d8aa7_PhoneNumber,
+    Name h1d8aa7_FullName,
+    Desc1 h1d8aa7_Description,
+    Desc2 h1d8aa7_Unicode_Description,
+    Code h1d8aa7_ShortCode,
+    Details h1d8aa7_LongText,
+    UCode h1d8aa7_UnicodeCode
 );
 GO
 
@@ -45,7 +45,7 @@ GO
 -- Computed Column Tests with UDTs
 CREATE TABLE datalength_t6 (
     ID INT PRIMARY KEY,
-    Code ShortCode,
+    Code h1d8aa7_ShortCode,
     CodeLength AS DATALENGTH(Code) PERSISTED
 );
 GO
@@ -63,7 +63,7 @@ CREATE TABLE datalength_t7 (
     Email VARCHAR(255),
     Code CHAR(10),
     Name NVARCHAR(100),
-    Description TEXT,
+    h1d8aa7_Description TEXT,
     UnicodeDesc NTEXT
 );
 GO
@@ -86,8 +86,8 @@ SELECT
     DATALENGTH(Code) AS Code_Size,
     Name,
     DATALENGTH(Name) AS Name_Size,
-    Description,
-    DATALENGTH(Description) AS Desc_Size,
+    h1d8aa7_Description,
+    DATALENGTH(h1d8aa7_Description) AS Desc_Size,
     UnicodeDesc,
     DATALENGTH(UnicodeDesc) AS UnicodeDesc_Size,
     DATALENGTH(Email) + DATALENGTH(Code) + DATALENGTH(Name) AS Total_Size
@@ -143,7 +143,7 @@ RETURN
         DATALENGTH(Code) AS CodeSize,
         Name,
         DATALENGTH(Name) AS NameSize,
-        DATALENGTH(Description) AS DescSize,
+        DATALENGTH(h1d8aa7_Description) AS DescSize,
         DATALENGTH(UnicodeDesc) AS UnicodeDescSize
     FROM datalength_t7
     WHERE DATALENGTH(Email) > 0 OR DATALENGTH(Name) > 0
@@ -179,7 +179,7 @@ BEGIN
         RAISERROR ('Data exceeds maximum length', 16, 1);
         RETURN;
     END
-    INSERT INTO datalength_t7 (ID, Email, Code, Name, Description, UnicodeDesc)
+    INSERT INTO datalength_t7 (ID, Email, Code, Name, h1d8aa7_Description, UnicodeDesc)
     VALUES (
         (SELECT ISNULL(MAX(ID), 0) + 1 FROM datalength_t7),
         @Email, @Code, @Name, '', N''
@@ -846,9 +846,9 @@ int#!#int#!#int#!#int
 
 
 -- 28. Maximum Length Tests with UDTs
-DECLARE @MaxEmail EmailAddress = REPLICATE('a', 255);
-DECLARE @MaxName FullName = REPLICATE(N'a', 100);
-DECLARE @MaxCode ShortCode = REPLICATE('A', 5);
+DECLARE @MaxEmail h1d8aa7_EmailAddress = REPLICATE('a', 255);
+DECLARE @MaxName h1d8aa7_FullName = REPLICATE(N'a', 100);
+DECLARE @MaxCode h1d8aa7_ShortCode = REPLICATE('A', 5);
 SELECT 
     DATALENGTH(@MaxEmail) AS MaxEmail_DataLength,
     DATALENGTH(@MaxName) AS MaxName_DataLength,
@@ -878,8 +878,8 @@ int#!#int#!#int
 
 
 -- 30. Concatenation Tests with UDTs
-DECLARE @Email1 EmailAddress = 'test';
-DECLARE @Email2 EmailAddress = '@example.com';
+DECLARE @Email1 h1d8aa7_EmailAddress = 'test';
+DECLARE @Email2 h1d8aa7_EmailAddress = '@example.com';
 SELECT DATALENGTH(@Email1 + @Email2) AS Concat_Email_DataLength;
 GO
 ~~START~~
@@ -889,7 +889,7 @@ int
 
 
 -- 31. Large Text Tests with UDTs
-DECLARE @LongDetails LongText = REPLICATE('A', 10000);
+DECLARE @LongDetails h1d8aa7_LongText = REPLICATE('A', 10000);
 SELECT DATALENGTH(@LongDetails) AS LongText_DataLength;
 GO
 ~~START~~
@@ -916,7 +916,7 @@ int#!#int#!#int
 
 
 -- 33. Function Results with UDTs
-DECLARE @Email EmailAddress = 'test@example.com';
+DECLARE @Email h1d8aa7_EmailAddress = 'test@example.com';
 SELECT 
     DATALENGTH(UPPER(@Email)) AS Upper_Email_DataLength,
     DATALENGTH(LOWER(@Email)) AS Lower_Email_DataLength,
@@ -2682,14 +2682,14 @@ DROP TABLE datalength_t5;
 DROP TABLE datalength_t6;
 GO
 
-DROP TYPE EmailAddress;
-DROP TYPE PhoneNumber;
-DROP TYPE FullName;
-DROP TYPE Description;
-DROP TYPE Unicode_Description;
-DROP TYPE ShortCode;
-DROP TYPE LongText;
-DROP TYPE UnicodeCode;
+DROP TYPE h1d8aa7_EmailAddress;
+DROP TYPE h1d8aa7_PhoneNumber;
+DROP TYPE h1d8aa7_FullName;
+DROP TYPE h1d8aa7_Description;
+DROP TYPE h1d8aa7_Unicode_Description;
+DROP TYPE h1d8aa7_ShortCode;
+DROP TYPE h1d8aa7_LongText;
+DROP TYPE h1d8aa7_UnicodeCode;
 GO
 
 DROP TRIGGER datalength_tr_ValidateDataLength;

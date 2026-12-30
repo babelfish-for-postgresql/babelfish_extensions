@@ -726,51 +726,51 @@ SELECT CONVERT(SMALLDATETIME, @TM_ICLO)
 GO
 
 -- Dependent objects
-SELECT * FROM test_conv_string_to_smalldatetime_v1
+SELECT * FROM hdead64_test_conv_string_to_smalldatetime_v1
 GO
-EXEC test_conv_string_to_smalldatetime_p1
+EXEC hdead64_test_conv_string_to_smalldatetime_p1
 GO
-SELECT test_conv_string_to_smalldatetime_f1()
-GO
-
-SELECT * FROM test_conv_string_to_smalldatetime_v2
-GO
-EXEC test_conv_string_to_smalldatetime_p2
-GO
-SELECT test_conv_string_to_smalldatetime_f2()
+SELECT hdead64_test_conv_string_to_smalldatetime_f1()
 GO
 
-SELECT * FROM test_conv_string_to_smalldatetime_v3
+SELECT * FROM hdead64_test_conv_string_to_smalldatetime_v2
 GO
-EXEC test_conv_string_to_smalldatetime_p3
+EXEC hdead64_test_conv_string_to_smalldatetime_p2
 GO
-SELECT test_conv_string_to_smalldatetime_f3()
-GO
-
-SELECT * FROM test_conv_string_to_smalldatetime_v4
-GO
-EXEC test_conv_string_to_smalldatetime_p4
-GO
-SELECT test_conv_string_to_smalldatetime_f4()
+SELECT hdead64_test_conv_string_to_smalldatetime_f2()
 GO
 
-SELECT * FROM test_conv_string_to_smalldatetime_v5
+SELECT * FROM hdead64_test_conv_string_to_smalldatetime_v3
 GO
-EXEC test_conv_string_to_smalldatetime_p5
+EXEC hdead64_test_conv_string_to_smalldatetime_p3
 GO
-SELECT test_conv_string_to_smalldatetime_f5()
-GO
-
-SELECT * FROM test_conv_string_to_smalldatetime_v6
-GO
-EXEC test_conv_string_to_smalldatetime_p6
-GO
-SELECT test_conv_string_to_smalldatetime_f6()
+SELECT hdead64_test_conv_string_to_smalldatetime_f3()
 GO
 
-SELECT * FROM test_conv_string_to_smalldatetime_v7
+SELECT * FROM hdead64_test_conv_string_to_smalldatetime_v4
 GO
-EXEC test_conv_string_to_smalldatetime_p7
+EXEC hdead64_test_conv_string_to_smalldatetime_p4
 GO
-SELECT test_conv_string_to_smalldatetime_f7()
+SELECT hdead64_test_conv_string_to_smalldatetime_f4()
+GO
+
+SELECT * FROM hdead64_test_conv_string_to_smalldatetime_v5
+GO
+EXEC hdead64_test_conv_string_to_smalldatetime_p5
+GO
+SELECT hdead64_test_conv_string_to_smalldatetime_f5()
+GO
+
+SELECT * FROM hdead64_test_conv_string_to_smalldatetime_v6
+GO
+EXEC hdead64_test_conv_string_to_smalldatetime_p6
+GO
+SELECT hdead64_test_conv_string_to_smalldatetime_f6()
+GO
+
+SELECT * FROM hdead64_test_conv_string_to_smalldatetime_v7
+GO
+EXEC hdead64_test_conv_string_to_smalldatetime_p7
+GO
+SELECT hdead64_test_conv_string_to_smalldatetime_f7()
 GO

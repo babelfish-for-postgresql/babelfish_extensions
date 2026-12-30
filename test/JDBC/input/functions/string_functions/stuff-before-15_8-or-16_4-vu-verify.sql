@@ -304,69 +304,69 @@ SELECT stuff(@inputString, 2, 25, '拉·比') COLLATE CHINESE_PRC_CI_AS
 GO
 
 -- with table column of type varchar with collation chinese_prc_ci_as
-SELECT stuff(a, 4, 2, a) FROM babel_4838_stuff_chinese_prc_ci_as
+SELECT stuff(a, 4, 2, a) FROM h518198_babel_4838_stuff_chinese_prc_ci_as
 GO
-SELECT stuff(a, 4, 2, '拉·比') FROM babel_4838_stuff_chinese_prc_ci_as
+SELECT stuff(a, 4, 2, '拉·比') FROM h518198_babel_4838_stuff_chinese_prc_ci_as
 GO
 
-SELECT stuff(a, 4, 2, a) COLLATE CHINESE_PRC_CI_AS FROM babel_4838_stuff_chinese_prc_ci_as
+SELECT stuff(a, 4, 2, a) COLLATE CHINESE_PRC_CI_AS FROM h518198_babel_4838_stuff_chinese_prc_ci_as
 GO
-SELECT stuff(a, 4, 2, '拉·比') COLLATE CHINESE_PRC_CI_AS FROM babel_4838_stuff_chinese_prc_ci_as
+SELECT stuff(a, 4, 2, '拉·比') COLLATE CHINESE_PRC_CI_AS FROM h518198_babel_4838_stuff_chinese_prc_ci_as
 GO
 
 -- with table column of type varchar with collation chinese_prc_cs_as
-SELECT stuff(a, 4, 2, a) FROM babel_4838_stuff_chinese_prc_cs_as
+SELECT stuff(a, 4, 2, a) FROM h518198_babel_4838_stuff_chinese_prc_cs_as
 GO
-SELECT stuff(a, 4, 2, '拉·比') FROM babel_4838_stuff_chinese_prc_cs_as
+SELECT stuff(a, 4, 2, '拉·比') FROM h518198_babel_4838_stuff_chinese_prc_cs_as
 GO
 
-SELECT stuff(a, 4, 2, a) COLLATE CHINESE_PRC_CS_AS FROM babel_4838_stuff_chinese_prc_cs_as
+SELECT stuff(a, 4, 2, a) COLLATE CHINESE_PRC_CS_AS FROM h518198_babel_4838_stuff_chinese_prc_cs_as
 GO
-SELECT stuff(a, 4, 2, '拉·比') COLLATE CHINESE_PRC_CS_AS FROM babel_4838_stuff_chinese_prc_cs_as
+SELECT stuff(a, 4, 2, '拉·比') COLLATE CHINESE_PRC_CS_AS FROM h518198_babel_4838_stuff_chinese_prc_cs_as
 GO
 
 -- with table column of type varchar with collation chinese_prc_ci_ai
-SELECT stuff(a, 4, 2, a) FROM babel_4838_stuff_chinese_prc_ci_ai
+SELECT stuff(a, 4, 2, a) FROM h518198_babel_4838_stuff_chinese_prc_ci_ai
 GO
-SELECT stuff(a, 4, 2, '拉·比') FROM babel_4838_stuff_chinese_prc_ci_ai
+SELECT stuff(a, 4, 2, '拉·比') FROM h518198_babel_4838_stuff_chinese_prc_ci_ai
 GO
 
-SELECT stuff(a, 4, 2, a) COLLATE CHINESE_PRC_CI_AI FROM babel_4838_stuff_chinese_prc_ci_ai
+SELECT stuff(a, 4, 2, a) COLLATE CHINESE_PRC_CI_AI FROM h518198_babel_4838_stuff_chinese_prc_ci_ai
 GO
-SELECT stuff(a, 4, 2, '拉·比') COLLATE CHINESE_PRC_CI_AI FROM babel_4838_stuff_chinese_prc_ci_ai
+SELECT stuff(a, 4, 2, '拉·比') COLLATE CHINESE_PRC_CI_AI FROM h518198_babel_4838_stuff_chinese_prc_ci_ai
 GO
 
 -- with table column of type varchar with collation arabic_prc_ci_as
-SELECT stuff(a, 4, 2, a) FROM babel_4838_stuff_arabic_ci_as
+SELECT stuff(a, 4, 2, a) FROM h518198_babel_4838_stuff_arabic_ci_as
 GO
-SELECT stuff(a, 4, 2, 'معقيال') FROM babel_4838_stuff_arabic_ci_as
+SELECT stuff(a, 4, 2, 'معقيال') FROM h518198_babel_4838_stuff_arabic_ci_as
 GO
 
-SELECT stuff(a, 4, 2, a) COLLATE ARABIC_CI_AS FROM babel_4838_stuff_arabic_ci_as
+SELECT stuff(a, 4, 2, a) COLLATE ARABIC_CI_AS FROM h518198_babel_4838_stuff_arabic_ci_as
 GO
-SELECT stuff(a, 4, 2, 'معقيال') COLLATE ARABIC_CI_AS FROM babel_4838_stuff_arabic_ci_as
+SELECT stuff(a, 4, 2, 'معقيال') COLLATE ARABIC_CI_AS FROM h518198_babel_4838_stuff_arabic_ci_as
 GO
 
 -- with table column of type varchar with collation arabic_prc_cs_as
-SELECT stuff(a, 4, 2, a) FROM babel_4838_stuff_arabic_cs_as
+SELECT stuff(a, 4, 2, a) FROM h518198_babel_4838_stuff_arabic_cs_as
 GO
-SELECT stuff(a, 4, 2, 'معقيال') FROM babel_4838_stuff_arabic_cs_as
+SELECT stuff(a, 4, 2, 'معقيال') FROM h518198_babel_4838_stuff_arabic_cs_as
 GO
 
-SELECT stuff(a, 4, 2, a) COLLATE ARABIC_CS_AS FROM babel_4838_stuff_arabic_cs_as
+SELECT stuff(a, 4, 2, a) COLLATE ARABIC_CS_AS FROM h518198_babel_4838_stuff_arabic_cs_as
 GO
-SELECT stuff(a, 4, 2, 'معقيال') COLLATE ARABIC_CS_AS FROM babel_4838_stuff_arabic_cs_as
+SELECT stuff(a, 4, 2, 'معقيال') COLLATE ARABIC_CS_AS FROM h518198_babel_4838_stuff_arabic_cs_as
 GO
 
 -- with table column of type varchar with collation arabic_prc_ci_ai
-SELECT stuff(a, 4, 2, a) FROM babel_4838_stuff_arabic_ci_ai
+SELECT stuff(a, 4, 2, a) FROM h518198_babel_4838_stuff_arabic_ci_ai
 GO
-SELECT stuff(a, 4, 2, 'معقيال') FROM babel_4838_stuff_arabic_ci_ai
+SELECT stuff(a, 4, 2, 'معقيال') FROM h518198_babel_4838_stuff_arabic_ci_ai
 GO
 
-SELECT stuff(a, 4, 2, a) COLLATE ARABIC_CI_AI FROM babel_4838_stuff_arabic_ci_ai
+SELECT stuff(a, 4, 2, a) COLLATE ARABIC_CI_AI FROM h518198_babel_4838_stuff_arabic_ci_ai
 GO
-SELECT stuff(a, 4, 2, 'معقيال') COLLATE ARABIC_CI_AI FROM babel_4838_stuff_arabic_ci_ai
+SELECT stuff(a, 4, 2, 'معقيال') COLLATE ARABIC_CI_AI FROM h518198_babel_4838_stuff_arabic_ci_ai
 GO
 
 -- input type nchar
@@ -489,7 +489,7 @@ SELECT stuff(@inputString, 2, 25, '拉·比') COLLATE CHINESE_PRC_CI_AS
 GO
 
 -- with table column of type nchar
-SELECT stuff(a, 4, 2, a) FROM babel_4838_stuff_t1 
+SELECT stuff(a, 4, 2, a) FROM h518198_babel_4838_stuff_t1 
 GO
 
 -- input type nvarchar
@@ -706,39 +706,39 @@ SELECT stuff(@inputString, 2, 15, 0x6566)
 GO
 
 -- dependent objects
-SELECT * FROM babel_4838_stuff_dep_view
+SELECT * FROM h518198_babel_4838_stuff_dep_view
 GO
 
-EXEC babel_4838_stuff_dep_proc
+EXEC h518198_babel_4838_stuff_dep_proc
 GO
 
-SELECT * FROM babel_4838_stuff_dep_func()
+SELECT * FROM h518198_babel_4838_stuff_dep_func()
 GO
 
-SELECT * FROM babel_4838_stuff_itvf_func()
+SELECT * FROM h518198_babel_4838_stuff_itvf_func()
 GO
 
-SELECT * FROM babel_4838_stuff_dep_view_1
+SELECT * FROM h518198_babel_4838_stuff_dep_view_1
 GO
 
-SELECT * FROM babel_4838_stuff_dep_view_2
+SELECT * FROM h518198_babel_4838_stuff_dep_view_2
 GO
 
-SELECT * FROM babel_4838_stuff_dep_view_3
+SELECT * FROM h518198_babel_4838_stuff_dep_view_3
 GO
 
-SELECT * FROM babel_4838_stuff_dep_view_4
+SELECT * FROM h518198_babel_4838_stuff_dep_view_4
 GO
 
-SELECT * FROM babel_4838_stuff_dep_view_5
+SELECT * FROM h518198_babel_4838_stuff_dep_view_5
 GO
 
 -- input type UDT
 -- in table babel_4838_stuff_UDT, col 'a' has basetype image and col 'b' has basetype varchar
-SELECT stuff(a, 4, 2, a) FROM babel_4838_stuff_UDT
+SELECT stuff(a, 4, 2, a) FROM h518198_babel_4838_stuff_UDT
 GO
 
-SELECT stuff(b, 4, 2, b) FROM babel_4838_stuff_UDT
+SELECT stuff(b, 4, 2, b) FROM h518198_babel_4838_stuff_UDT
 GO
 
 -- other different datatypes, should throw error
@@ -1016,33 +1016,33 @@ DECLARE @inputString uniqueidentifier = CAST ('6F9619FF-8B86-D011-B42D-00C04FC96
 SELECT stuff('abcd', 4, 1, @inputString)
 GO
 
-SELECT stuff(a, 4, 2, 'abcd') from babel_4838_stuff_image;
+SELECT stuff(a, 4, 2, 'abcd') from h518198_babel_4838_stuff_image;
 GO
-SELECT stuff('abcd', a, 2, 'abcd') from babel_4838_stuff_image;
+SELECT stuff('abcd', a, 2, 'abcd') from h518198_babel_4838_stuff_image;
 GO
-SELECT stuff('abcd', 4, a, 'abcd') from babel_4838_stuff_image;
+SELECT stuff('abcd', 4, a, 'abcd') from h518198_babel_4838_stuff_image;
 GO
-SELECT stuff('abcd', 4, 2, a) from babel_4838_stuff_image;
+SELECT stuff('abcd', 4, 2, a) from h518198_babel_4838_stuff_image;
 GO
 
 -- input datatype text
-SELECT stuff(a, 4, 2, 'abcd') FROM babel_4838_stuff_text
+SELECT stuff(a, 4, 2, 'abcd') FROM h518198_babel_4838_stuff_text
 GO
-SELECT stuff('abcd', a, 2, 'abcd') FROM babel_4838_stuff_text
+SELECT stuff('abcd', a, 2, 'abcd') FROM h518198_babel_4838_stuff_text
 GO
-SELECT stuff('abcd', 4, a, 'abcd') FROM babel_4838_stuff_text
+SELECT stuff('abcd', 4, a, 'abcd') FROM h518198_babel_4838_stuff_text
 GO
-SELECT stuff('abcd', 4, 2, a) FROM babel_4838_stuff_text
+SELECT stuff('abcd', 4, 2, a) FROM h518198_babel_4838_stuff_text
 GO
 
 -- input datatype ntext
-SELECT stuff(b, 4, 2, 'abcd') FROM babel_4838_stuff_text
+SELECT stuff(b, 4, 2, 'abcd') FROM h518198_babel_4838_stuff_text
 GO
-SELECT stuff('abcd', b, 2, 'abcd') FROM babel_4838_stuff_text
+SELECT stuff('abcd', b, 2, 'abcd') FROM h518198_babel_4838_stuff_text
 GO
-SELECT stuff('abcd', 4, b, 'abcd') FROM babel_4838_stuff_text
+SELECT stuff('abcd', 4, b, 'abcd') FROM h518198_babel_4838_stuff_text
 GO
-SELECT stuff('abcd', 4, 2, b) FROM babel_4838_stuff_text
+SELECT stuff('abcd', 4, 2, b) FROM h518198_babel_4838_stuff_text
 GO
 
 DECLARE @inputString sql_variant = CAST ('6F9619FF-8B86-D011-B42D-00C04FC964FF' AS sql_variant)

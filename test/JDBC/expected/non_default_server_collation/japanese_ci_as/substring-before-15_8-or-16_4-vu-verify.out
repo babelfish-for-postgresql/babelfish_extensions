@@ -393,7 +393,7 @@ varchar
 
 
 -- with table column of type varchar with collation chinese_prc_ci_as
-SELECT substring(a, 4, 2) FROM babel_3658_substring_chinese_prc_ci_as
+SELECT substring(a, 4, 2) FROM h62ee85_babel_3658_substring_chinese_prc_ci_as
 GO
 ~~START~~
 varchar
@@ -401,7 +401,7 @@ varchar
 ~~END~~
 
 
-SELECT substring(a, 4, 2) COLLATE CHINESE_PRC_CI_AS FROM babel_3658_substring_chinese_prc_ci_as
+SELECT substring(a, 4, 2) COLLATE CHINESE_PRC_CI_AS FROM h62ee85_babel_3658_substring_chinese_prc_ci_as
 GO
 ~~START~~
 varchar
@@ -410,7 +410,7 @@ varchar
 
 
 -- with table column of type varchar with collation chinese_prc_cs_as
-SELECT substring(a, 4, 2) FROM babel_3658_substring_chinese_prc_cs_as
+SELECT substring(a, 4, 2) FROM h62ee85_babel_3658_substring_chinese_prc_cs_as
 GO
 ~~START~~
 varchar
@@ -418,7 +418,7 @@ varchar
 ~~END~~
 
 
-SELECT substring(a, 4, 2) COLLATE CHINESE_PRC_CS_AS FROM babel_3658_substring_chinese_prc_cs_as
+SELECT substring(a, 4, 2) COLLATE CHINESE_PRC_CS_AS FROM h62ee85_babel_3658_substring_chinese_prc_cs_as
 GO
 ~~START~~
 varchar
@@ -427,7 +427,7 @@ varchar
 
 
 -- with table column of type varchar with collation chinese_prc_ci_ai
-SELECT substring(a, 4, 2) FROM babel_3658_substring_chinese_prc_ci_ai
+SELECT substring(a, 4, 2) FROM h62ee85_babel_3658_substring_chinese_prc_ci_ai
 GO
 ~~START~~
 varchar
@@ -435,7 +435,7 @@ varchar
 ~~END~~
 
 
-SELECT substring(a, 4, 2) COLLATE CHINESE_PRC_CI_AI FROM babel_3658_substring_chinese_prc_ci_ai
+SELECT substring(a, 4, 2) COLLATE CHINESE_PRC_CI_AI FROM h62ee85_babel_3658_substring_chinese_prc_ci_ai
 GO
 ~~START~~
 varchar
@@ -444,7 +444,7 @@ varchar
 
 
 -- with table column of type varchar with collation arabic_prc_ci_as
-SELECT substring(a, 4, 2) FROM babel_3658_substring_arabic_ci_as
+SELECT substring(a, 4, 2) FROM h62ee85_babel_3658_substring_arabic_ci_as
 GO
 ~~START~~
 varchar
@@ -452,7 +452,7 @@ varchar
 ~~END~~
 
 
-SELECT substring(a, 4, 2) COLLATE ARABIC_CI_AS FROM babel_3658_substring_arabic_ci_as
+SELECT substring(a, 4, 2) COLLATE ARABIC_CI_AS FROM h62ee85_babel_3658_substring_arabic_ci_as
 GO
 ~~START~~
 varchar
@@ -461,7 +461,7 @@ varchar
 
 
 -- with table column of type varchar with collation arabic_prc_cs_as
-SELECT substring(a, 4, 2) FROM babel_3658_substring_arabic_cs_as
+SELECT substring(a, 4, 2) FROM h62ee85_babel_3658_substring_arabic_cs_as
 GO
 ~~START~~
 varchar
@@ -469,7 +469,7 @@ varchar
 ~~END~~
 
 
-SELECT substring(a, 4, 2) COLLATE ARABIC_CS_AS FROM babel_3658_substring_arabic_cs_as
+SELECT substring(a, 4, 2) COLLATE ARABIC_CS_AS FROM h62ee85_babel_3658_substring_arabic_cs_as
 GO
 ~~START~~
 varchar
@@ -478,7 +478,7 @@ varchar
 
 
 -- with table column of type varchar with collation arabic_prc_ci_ai
-SELECT substring(a, 4, 2) FROM babel_3658_substring_arabic_ci_ai
+SELECT substring(a, 4, 2) FROM h62ee85_babel_3658_substring_arabic_ci_ai
 GO
 ~~START~~
 varchar
@@ -486,7 +486,7 @@ varchar
 ~~END~~
 
 
-SELECT substring(a, 4, 2) COLLATE ARABIC_CI_AI FROM babel_3658_substring_arabic_ci_ai
+SELECT substring(a, 4, 2) COLLATE ARABIC_CI_AI FROM h62ee85_babel_3658_substring_arabic_ci_ai
 GO
 ~~START~~
 varchar
@@ -550,7 +550,7 @@ nvarchar
 
 
 -- with table column of type nchar
-SELECT substring(a, 4, 2) FROM babel_3658_substring_t1 
+SELECT substring(a, 4, 2) FROM h62ee85_babel_3658_substring_t1 
 GO
 ~~START~~
 nvarchar
@@ -679,7 +679,7 @@ varbinary#!#varbinary
 
 
 -- dependent objects
-SELECT * FROM babel_3658_substring_dep_view
+SELECT * FROM h62ee85_babel_3658_substring_dep_view
 GO
 ~~START~~
 nvarchar
@@ -687,7 +687,7 @@ nvarchar
 ~~END~~
 
 
-EXEC babel_3658_substring_dep_proc
+EXEC h62ee85_babel_3658_substring_dep_proc
 GO
 ~~START~~
 nvarchar
@@ -695,7 +695,7 @@ nvarchar
 ~~END~~
 
 
-SELECT * FROM babel_3658_substring_dep_func()
+SELECT * FROM h62ee85_babel_3658_substring_dep_func()
 GO
 ~~START~~
 nvarchar
@@ -703,7 +703,7 @@ nvarchar
 ~~END~~
 
 
-SELECT * FROM babel_3658_substring_itvf_func()
+SELECT * FROM h62ee85_babel_3658_substring_itvf_func()
 GO
 ~~START~~
 nvarchar
@@ -711,7 +711,7 @@ nvarchar
 ~~END~~
 
 
-SELECT * FROM babel_3658_substring_dep_view_1
+SELECT * FROM h62ee85_babel_3658_substring_dep_view_1
 GO
 ~~START~~
 nvarchar
@@ -720,7 +720,7 @@ nvarchar
 ~~END~~
 
 
-SELECT * FROM babel_3658_substring_dep_view_2
+SELECT * FROM h62ee85_babel_3658_substring_dep_view_2
 GO
 ~~START~~
 nvarchar
@@ -728,7 +728,7 @@ nvarchar
 ~~END~~
 
 
-SELECT * FROM babel_3658_substring_dep_view_3
+SELECT * FROM h62ee85_babel_3658_substring_dep_view_3
 GO
 ~~START~~
 varchar
@@ -736,7 +736,7 @@ d
 ~~END~~
 
 
-SELECT * FROM babel_3658_substring_dep_view_4
+SELECT * FROM h62ee85_babel_3658_substring_dep_view_4
 GO
 ~~START~~
 varchar
@@ -744,7 +744,7 @@ d
 ~~END~~
 
 
-SELECT * FROM babel_3658_substring_dep_view_5
+SELECT * FROM h62ee85_babel_3658_substring_dep_view_5
 GO
 ~~START~~
 varchar
@@ -752,7 +752,7 @@ varchar
 ~~END~~
 
 
-SELECT * FROM babel_3658_substring_dep_view_6
+SELECT * FROM h62ee85_babel_3658_substring_dep_view_6
 GO
 ~~START~~
 varchar
@@ -760,7 +760,7 @@ varchar
 ~~END~~
 
 
-SELECT * FROM babel_3658_substring_dep_view_7
+SELECT * FROM h62ee85_babel_3658_substring_dep_view_7
 GO
 ~~START~~
 varchar
@@ -768,7 +768,7 @@ varchar
 ~~END~~
 
 
-SELECT * FROM babel_3658_substring_dep_view_8
+SELECT * FROM h62ee85_babel_3658_substring_dep_view_8
 GO
 ~~START~~
 varchar
@@ -778,7 +778,7 @@ varchar
 
 -- input type UDT
 -- in table babel_3658_substring_UDT, col 'a' has basetype image and col 'b' has basetype varchar
-SELECT substring(a, 4, 2) FROM babel_3658_substring_UDT
+SELECT substring(a, 4, 2) FROM h62ee85_babel_3658_substring_UDT
 GO
 ~~START~~
 varbinary
@@ -786,7 +786,7 @@ varbinary
 ~~END~~
 
 
-SELECT substring(b, 4, 2) FROM babel_3658_substring_UDT
+SELECT substring(b, 4, 2) FROM h62ee85_babel_3658_substring_UDT
 GO
 ~~START~~
 varchar
@@ -940,28 +940,28 @@ GO
 ~~ERROR (Message: Argument data type uniqueidentifier is invalid for argument 1 of substring function.)~~
 
 
-SELECT substring(a, 4, 2) from babel_3658_substring_image;
+SELECT substring(a, 4, 2) from h62ee85_babel_3658_substring_image;
 GO
 ~~START~~
 varbinary
 3631
 ~~END~~
 
-SELECT substring(a, 0, 1) from babel_3658_substring_image;
+SELECT substring(a, 0, 1) from h62ee85_babel_3658_substring_image;
 GO
 ~~START~~
 varbinary
 
 ~~END~~
 
-SELECT substring(a, 13, 1) from babel_3658_substring_image;
+SELECT substring(a, 13, 1) from h62ee85_babel_3658_substring_image;
 GO
 ~~START~~
 varbinary
 36
 ~~END~~
 
-SELECT substring(a, 2, -1) from babel_3658_substring_image;
+SELECT substring(a, 2, -1) from h62ee85_babel_3658_substring_image;
 GO
 ~~START~~
 varbinary
@@ -969,7 +969,7 @@ varbinary
 
 ~~ERROR (Message: negative substring length not allowed)~~
 
-SELECT substring(a, 2, 15) from babel_3658_substring_image;
+SELECT substring(a, 2, 15) from h62ee85_babel_3658_substring_image;
 GO
 ~~START~~
 varbinary
@@ -978,28 +978,28 @@ varbinary
 
 
 -- input datatype text
-SELECT substring(a, 4, 2) FROM babel_3658_substring_text
+SELECT substring(a, 4, 2) FROM h62ee85_babel_3658_substring_text
 GO
 ~~START~~
 varchar
 ?d
 ~~END~~
 
-SELECT substring(a, 0, 1) from babel_3658_substring_text;
+SELECT substring(a, 0, 1) from h62ee85_babel_3658_substring_text;
 GO
 ~~START~~
 varchar
 
 ~~END~~
 
-SELECT substring(a, 13, 1) from babel_3658_substring_text;
+SELECT substring(a, 13, 1) from h62ee85_babel_3658_substring_text;
 GO
 ~~START~~
 varchar
 
 ~~END~~
 
-SELECT substring(a, 2, -1) from babel_3658_substring_text;
+SELECT substring(a, 2, -1) from h62ee85_babel_3658_substring_text;
 GO
 ~~START~~
 varchar
@@ -1007,7 +1007,7 @@ varchar
 
 ~~ERROR (Message: negative substring length not allowed)~~
 
-SELECT substring(a, 2, 15) from babel_3658_substring_text;
+SELECT substring(a, 2, 15) from h62ee85_babel_3658_substring_text;
 GO
 ~~START~~
 varchar
@@ -1016,28 +1016,28 @@ bc?defghi??
 
 
 -- input datatype ntext
-SELECT substring(b, 4, 2) FROM babel_3658_substring_text
+SELECT substring(b, 4, 2) FROM h62ee85_babel_3658_substring_text
 GO
 ~~START~~
 nvarchar
 🙂d
 ~~END~~
 
-SELECT substring(b, 0, 1) from babel_3658_substring_text;
+SELECT substring(b, 0, 1) from h62ee85_babel_3658_substring_text;
 GO
 ~~START~~
 nvarchar
 
 ~~END~~
 
-SELECT substring(b, 13, 1) from babel_3658_substring_text;
+SELECT substring(b, 13, 1) from h62ee85_babel_3658_substring_text;
 GO
 ~~START~~
 nvarchar
 
 ~~END~~
 
-SELECT substring(b, 2, -1) from babel_3658_substring_text;
+SELECT substring(b, 2, -1) from h62ee85_babel_3658_substring_text;
 GO
 ~~START~~
 nvarchar
@@ -1045,7 +1045,7 @@ nvarchar
 
 ~~ERROR (Message: negative substring length not allowed)~~
 
-SELECT substring(b, 2, 15) from babel_3658_substring_text;
+SELECT substring(b, 2, 15) from h62ee85_babel_3658_substring_text;
 GO
 ~~START~~
 nvarchar

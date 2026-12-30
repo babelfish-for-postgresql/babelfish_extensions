@@ -4,7 +4,7 @@ GO
 DROP FUNCTION date_part_vu_prepare_func
 GO
 
-DROP FUNCTION ISOWeek_3101
+DROP FUNCTION h3b47dc_ISOWeek_3101
 GO
 
 DROP PROCEDURE date_part_vu_prepare_proc

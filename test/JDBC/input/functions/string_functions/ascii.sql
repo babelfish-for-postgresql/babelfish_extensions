@@ -428,7 +428,7 @@ CREATE TABLE ascii_constrained_t6 (
         CHECK (ASCII(InputString) BETWEEN 65 AND 90),
     
     -- No control characters allowed
-    CONSTRAINT CHK_NoControl 
+    CONSTRAINT h5b7f33_CHK_NoControl 
         CHECK (ASCII(InputString) >= 32)
 );
 GO

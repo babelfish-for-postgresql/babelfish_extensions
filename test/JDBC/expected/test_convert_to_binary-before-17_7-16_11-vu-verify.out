@@ -1,4 +1,4 @@
-USE TestConvertForBinary;
+USE h4bcff6_TestConvertForBinary;
 GO
 
 -- 1. String conversions

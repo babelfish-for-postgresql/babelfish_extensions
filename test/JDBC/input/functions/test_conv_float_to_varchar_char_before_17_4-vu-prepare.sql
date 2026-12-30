@@ -1,4 +1,4 @@
-CREATE TABLE float_char_t1 (
+CREATE TABLE hf03d62_float_char_t1 (
     ID INT IDENTITY(1,1),
     FloatValue FLOAT,
     Description VARCHAR(100)
@@ -6,7 +6,7 @@ CREATE TABLE float_char_t1 (
 GO
 -- Create dependent objects for testing
 -- 1. View that uses CAST
-CREATE VIEW float_char_v1
+CREATE VIEW hf03d62_float_char_v1
 AS
 SELECT
     CAST(CAST('-123.456325678543' AS FLOAT)  AS CHAR(30)) AS CastValue,
@@ -14,7 +14,7 @@ SELECT
 GO
 
 -- 2. View that uses CONVERT
-CREATE VIEW float_char_v2
+CREATE VIEW hf03d62_float_char_v2
 AS
 SELECT 
     CONVERT(CHAR(30), CAST('-123.456' as FLOAT)) AS ConvertValue,
@@ -22,7 +22,7 @@ SELECT
 GO
 
 -- 3. Function using CAST
-CREATE FUNCTION float_char_f1
+CREATE FUNCTION hf03d62_float_char_f1
 (
     @FloatInput FLOAT
 )
@@ -34,7 +34,7 @@ END;
 GO
 
 -- 4. Function using CONVERT
-CREATE FUNCTION float_char_f2
+CREATE FUNCTION hf03d62_float_char_f2
 (
     @FloatInput FLOAT
 )
@@ -45,7 +45,7 @@ BEGIN
 END;
 GO
 
-CREATE PROCEDURE float_char_p1
+CREATE PROCEDURE hf03d62_float_char_p1
     @FloatInput FLOAT
 AS
 BEGIN
@@ -56,7 +56,7 @@ END;
 GO
 
 -- Insert test data
-INSERT INTO float_char_t1 (FloatValue, Description) VALUES
+INSERT INTO hf03d62_float_char_t1 (FloatValue, Description) VALUES
     (123.456, 'Standard positive decimal'),
     (-123.456, 'Negative decimal'),
     (0.0, 'Zero value'),
@@ -72,7 +72,7 @@ INSERT INTO float_char_t1 (FloatValue, Description) VALUES
 GO
 
 
-CREATE TABLE TestResults (
+CREATE TABLE hf03d62_TestResults (
     TestID INT IDENTITY(1,1),
     TestCategory VARCHAR(50),
     TestName VARCHAR(100),
@@ -84,7 +84,7 @@ CREATE TABLE TestResults (
 GO
 
 
-CREATE TABLE float_varchar_t1 (
+CREATE TABLE hf03d62_float_varchar_t1 (
     ID INT IDENTITY(1,1),
     FloatValue FLOAT,
     Description VARCHAR(100)
@@ -92,7 +92,7 @@ CREATE TABLE float_varchar_t1 (
 GO
 -- Create dependent objects for testing
 -- 1. View that uses CAST
-CREATE VIEW float_varchar_v1
+CREATE VIEW hf03d62_float_varchar_v1
 AS
 SELECT
     CAST(CAST('-123.456325678543' AS FLOAT)  AS VARCHAR(30)) AS CastValue,
@@ -100,7 +100,7 @@ SELECT
 GO
 
 -- 2. View that uses CONVERT
-CREATE VIEW float_varchar_v2
+CREATE VIEW hf03d62_float_varchar_v2
 AS
 SELECT 
     CONVERT(VARCHAR(30), CAST('-123.456325678543' as FLOAT)) AS ConvertValue,
@@ -108,7 +108,7 @@ SELECT
 GO
 
 -- 3. Function using CAST
-CREATE FUNCTION float_varchar_f1
+CREATE FUNCTION hf03d62_float_varchar_f1
 (
     @FloatInput FLOAT
 )
@@ -120,7 +120,7 @@ END;
 GO
 
 -- 4. Function using CONVERT
-CREATE FUNCTION float_varchar_f2
+CREATE FUNCTION hf03d62_float_varchar_f2
 (
     @FloatInput FLOAT
 )
@@ -131,7 +131,7 @@ BEGIN
 END;
 GO
 
-CREATE PROCEDURE float_varchar_p1
+CREATE PROCEDURE hf03d62_float_varchar_p1
     @FloatInput FLOAT
 AS
 BEGIN
@@ -142,7 +142,7 @@ END;
 GO
 
 -- Insert test data
-INSERT INTO float_varchar_t1 (FloatValue, Description) VALUES
+INSERT INTO hf03d62_float_varchar_t1 (FloatValue, Description) VALUES
     (123.456, 'Standard positive decimal'),
     (-123.456, 'Negative decimal'),
     (0.0, 'Zero value'),
@@ -158,7 +158,7 @@ INSERT INTO float_varchar_t1 (FloatValue, Description) VALUES
 GO
 
 
-CREATE TABLE TestResults_1 (
+CREATE TABLE hf03d62_TestResults_1 (
     TestID INT IDENTITY(1,1),
     TestCategory VARCHAR(50),
     TestName VARCHAR(100),
@@ -169,14 +169,14 @@ CREATE TABLE TestResults_1 (
 );
 GO
 
-CREATE TABLE float_char_t2
+CREATE TABLE hf03d62_float_char_t2
 (
     a char(30),
     check (cast(a as float) > 0)
 )
 GO
 
-CREATE TABLE float_varchar_t2
+CREATE TABLE hf03d62_float_varchar_t2
 (
     a varchar(30),
     check (cast(a as float) > 0)

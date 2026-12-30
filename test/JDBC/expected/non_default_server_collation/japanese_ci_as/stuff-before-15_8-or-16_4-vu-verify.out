@@ -748,14 +748,14 @@ varchar
 
 
 -- with table column of type varchar with collation chinese_prc_ci_as
-SELECT stuff(a, 4, 2, a) FROM babel_4838_stuff_chinese_prc_ci_as
+SELECT stuff(a, 4, 2, a) FROM h518198_babel_4838_stuff_chinese_prc_ci_as
 GO
 ~~START~~
 varchar
 比尔·比尔·拉莫斯斯
 ~~END~~
 
-SELECT stuff(a, 4, 2, '拉·比') FROM babel_4838_stuff_chinese_prc_ci_as
+SELECT stuff(a, 4, 2, '拉·比') FROM h518198_babel_4838_stuff_chinese_prc_ci_as
 GO
 ~~START~~
 varchar
@@ -763,14 +763,14 @@ varchar
 ~~END~~
 
 
-SELECT stuff(a, 4, 2, a) COLLATE CHINESE_PRC_CI_AS FROM babel_4838_stuff_chinese_prc_ci_as
+SELECT stuff(a, 4, 2, a) COLLATE CHINESE_PRC_CI_AS FROM h518198_babel_4838_stuff_chinese_prc_ci_as
 GO
 ~~START~~
 varchar
 比尔·比尔·拉莫斯斯
 ~~END~~
 
-SELECT stuff(a, 4, 2, '拉·比') COLLATE CHINESE_PRC_CI_AS FROM babel_4838_stuff_chinese_prc_ci_as
+SELECT stuff(a, 4, 2, '拉·比') COLLATE CHINESE_PRC_CI_AS FROM h518198_babel_4838_stuff_chinese_prc_ci_as
 GO
 ~~START~~
 varchar
@@ -779,14 +779,14 @@ varchar
 
 
 -- with table column of type varchar with collation chinese_prc_cs_as
-SELECT stuff(a, 4, 2, a) FROM babel_4838_stuff_chinese_prc_cs_as
+SELECT stuff(a, 4, 2, a) FROM h518198_babel_4838_stuff_chinese_prc_cs_as
 GO
 ~~START~~
 varchar
 比尔·比尔·拉莫斯斯
 ~~END~~
 
-SELECT stuff(a, 4, 2, '拉·比') FROM babel_4838_stuff_chinese_prc_cs_as
+SELECT stuff(a, 4, 2, '拉·比') FROM h518198_babel_4838_stuff_chinese_prc_cs_as
 GO
 ~~START~~
 varchar
@@ -794,14 +794,14 @@ varchar
 ~~END~~
 
 
-SELECT stuff(a, 4, 2, a) COLLATE CHINESE_PRC_CS_AS FROM babel_4838_stuff_chinese_prc_cs_as
+SELECT stuff(a, 4, 2, a) COLLATE CHINESE_PRC_CS_AS FROM h518198_babel_4838_stuff_chinese_prc_cs_as
 GO
 ~~START~~
 varchar
 比尔·比尔·拉莫斯斯
 ~~END~~
 
-SELECT stuff(a, 4, 2, '拉·比') COLLATE CHINESE_PRC_CS_AS FROM babel_4838_stuff_chinese_prc_cs_as
+SELECT stuff(a, 4, 2, '拉·比') COLLATE CHINESE_PRC_CS_AS FROM h518198_babel_4838_stuff_chinese_prc_cs_as
 GO
 ~~START~~
 varchar
@@ -810,14 +810,14 @@ varchar
 
 
 -- with table column of type varchar with collation chinese_prc_ci_ai
-SELECT stuff(a, 4, 2, a) FROM babel_4838_stuff_chinese_prc_ci_ai
+SELECT stuff(a, 4, 2, a) FROM h518198_babel_4838_stuff_chinese_prc_ci_ai
 GO
 ~~START~~
 varchar
 比尔·比尔·拉莫斯斯
 ~~END~~
 
-SELECT stuff(a, 4, 2, '拉·比') FROM babel_4838_stuff_chinese_prc_ci_ai
+SELECT stuff(a, 4, 2, '拉·比') FROM h518198_babel_4838_stuff_chinese_prc_ci_ai
 GO
 ~~START~~
 varchar
@@ -825,14 +825,14 @@ varchar
 ~~END~~
 
 
-SELECT stuff(a, 4, 2, a) COLLATE CHINESE_PRC_CI_AI FROM babel_4838_stuff_chinese_prc_ci_ai
+SELECT stuff(a, 4, 2, a) COLLATE CHINESE_PRC_CI_AI FROM h518198_babel_4838_stuff_chinese_prc_ci_ai
 GO
 ~~START~~
 varchar
 比尔·比尔·拉莫斯斯
 ~~END~~
 
-SELECT stuff(a, 4, 2, '拉·比') COLLATE CHINESE_PRC_CI_AI FROM babel_4838_stuff_chinese_prc_ci_ai
+SELECT stuff(a, 4, 2, '拉·比') COLLATE CHINESE_PRC_CI_AI FROM h518198_babel_4838_stuff_chinese_prc_ci_ai
 GO
 ~~START~~
 varchar
@@ -841,14 +841,14 @@ varchar
 
 
 -- with table column of type varchar with collation arabic_prc_ci_as
-SELECT stuff(a, 4, 2, a) FROM babel_4838_stuff_arabic_ci_as
+SELECT stuff(a, 4, 2, a) FROM h518198_babel_4838_stuff_arabic_ci_as
 GO
 ~~START~~
 varchar
 اللالله مع المتقينمع المتقين
 ~~END~~
 
-SELECT stuff(a, 4, 2, 'معقيال') FROM babel_4838_stuff_arabic_ci_as
+SELECT stuff(a, 4, 2, 'معقيال') FROM h518198_babel_4838_stuff_arabic_ci_as
 GO
 ~~START~~
 varchar
@@ -856,14 +856,14 @@ varchar
 ~~END~~
 
 
-SELECT stuff(a, 4, 2, a) COLLATE ARABIC_CI_AS FROM babel_4838_stuff_arabic_ci_as
+SELECT stuff(a, 4, 2, a) COLLATE ARABIC_CI_AS FROM h518198_babel_4838_stuff_arabic_ci_as
 GO
 ~~START~~
 varchar
 اللالله مع المتقينمع المتقين
 ~~END~~
 
-SELECT stuff(a, 4, 2, 'معقيال') COLLATE ARABIC_CI_AS FROM babel_4838_stuff_arabic_ci_as
+SELECT stuff(a, 4, 2, 'معقيال') COLLATE ARABIC_CI_AS FROM h518198_babel_4838_stuff_arabic_ci_as
 GO
 ~~START~~
 varchar
@@ -872,14 +872,14 @@ varchar
 
 
 -- with table column of type varchar with collation arabic_prc_cs_as
-SELECT stuff(a, 4, 2, a) FROM babel_4838_stuff_arabic_cs_as
+SELECT stuff(a, 4, 2, a) FROM h518198_babel_4838_stuff_arabic_cs_as
 GO
 ~~START~~
 varchar
 اللالله مع المتقينمع المتقين
 ~~END~~
 
-SELECT stuff(a, 4, 2, 'معقيال') FROM babel_4838_stuff_arabic_cs_as
+SELECT stuff(a, 4, 2, 'معقيال') FROM h518198_babel_4838_stuff_arabic_cs_as
 GO
 ~~START~~
 varchar
@@ -887,14 +887,14 @@ varchar
 ~~END~~
 
 
-SELECT stuff(a, 4, 2, a) COLLATE ARABIC_CS_AS FROM babel_4838_stuff_arabic_cs_as
+SELECT stuff(a, 4, 2, a) COLLATE ARABIC_CS_AS FROM h518198_babel_4838_stuff_arabic_cs_as
 GO
 ~~START~~
 varchar
 اللالله مع المتقينمع المتقين
 ~~END~~
 
-SELECT stuff(a, 4, 2, 'معقيال') COLLATE ARABIC_CS_AS FROM babel_4838_stuff_arabic_cs_as
+SELECT stuff(a, 4, 2, 'معقيال') COLLATE ARABIC_CS_AS FROM h518198_babel_4838_stuff_arabic_cs_as
 GO
 ~~START~~
 varchar
@@ -903,14 +903,14 @@ varchar
 
 
 -- with table column of type varchar with collation arabic_prc_ci_ai
-SELECT stuff(a, 4, 2, a) FROM babel_4838_stuff_arabic_ci_ai
+SELECT stuff(a, 4, 2, a) FROM h518198_babel_4838_stuff_arabic_ci_ai
 GO
 ~~START~~
 varchar
 اللالله مع المتقينمع المتقين
 ~~END~~
 
-SELECT stuff(a, 4, 2, 'معقيال') FROM babel_4838_stuff_arabic_ci_ai
+SELECT stuff(a, 4, 2, 'معقيال') FROM h518198_babel_4838_stuff_arabic_ci_ai
 GO
 ~~START~~
 varchar
@@ -918,14 +918,14 @@ varchar
 ~~END~~
 
 
-SELECT stuff(a, 4, 2, a) COLLATE ARABIC_CI_AI FROM babel_4838_stuff_arabic_ci_ai
+SELECT stuff(a, 4, 2, a) COLLATE ARABIC_CI_AI FROM h518198_babel_4838_stuff_arabic_ci_ai
 GO
 ~~START~~
 varchar
 اللالله مع المتقينمع المتقين
 ~~END~~
 
-SELECT stuff(a, 4, 2, 'معقيال') COLLATE ARABIC_CI_AI FROM babel_4838_stuff_arabic_ci_ai
+SELECT stuff(a, 4, 2, 'معقيال') COLLATE ARABIC_CI_AI FROM h518198_babel_4838_stuff_arabic_ci_ai
 GO
 ~~START~~
 varchar
@@ -1218,7 +1218,7 @@ nvarchar
 
 
 -- with table column of type nchar
-SELECT stuff(a, 4, 2, a) FROM babel_4838_stuff_t1 
+SELECT stuff(a, 4, 2, a) FROM h518198_babel_4838_stuff_t1 
 GO
 ~~START~~
 nvarchar
@@ -1734,7 +1734,7 @@ varbinary
 
 
 -- dependent objects
-SELECT * FROM babel_4838_stuff_dep_view
+SELECT * FROM h518198_babel_4838_stuff_dep_view
 GO
 ~~START~~
 text
@@ -1742,7 +1742,7 @@ abcxyz??wuytgdy?efghi??
 ~~END~~
 
 
-EXEC babel_4838_stuff_dep_proc
+EXEC h518198_babel_4838_stuff_dep_proc
 GO
 ~~START~~
 nvarchar
@@ -1750,7 +1750,7 @@ abcxyz🙂🙂wuytgdy🙂efghi🙂🙂
 ~~END~~
 
 
-SELECT * FROM babel_4838_stuff_dep_func()
+SELECT * FROM h518198_babel_4838_stuff_dep_func()
 GO
 ~~START~~
 nvarchar
@@ -1758,7 +1758,7 @@ abcxyz🙂🙂wuytgdy🙂efghi🙂🙂
 ~~END~~
 
 
-SELECT * FROM babel_4838_stuff_itvf_func()
+SELECT * FROM h518198_babel_4838_stuff_itvf_func()
 GO
 ~~START~~
 text
@@ -1766,7 +1766,7 @@ abcxyz??wuytgdy?efghi??
 ~~END~~
 
 
-SELECT * FROM babel_4838_stuff_dep_view_1
+SELECT * FROM h518198_babel_4838_stuff_dep_view_1
 GO
 ~~START~~
 text
@@ -1775,7 +1775,7 @@ abcxyz??wuytgdy?efghi??
 ~~END~~
 
 
-SELECT * FROM babel_4838_stuff_dep_view_2
+SELECT * FROM h518198_babel_4838_stuff_dep_view_2
 GO
 ~~START~~
 text
@@ -1783,7 +1783,7 @@ abcxyz??wuytgdy?efghi??
 ~~END~~
 
 
-SELECT * FROM babel_4838_stuff_dep_view_3
+SELECT * FROM h518198_babel_4838_stuff_dep_view_3
 GO
 ~~START~~
 text
@@ -1791,7 +1791,7 @@ abcxyz??wuytgdy?fghi
 ~~END~~
 
 
-SELECT * FROM babel_4838_stuff_dep_view_4
+SELECT * FROM h518198_babel_4838_stuff_dep_view_4
 GO
 ~~START~~
 text
@@ -1799,7 +1799,7 @@ abcxyz??wuytgdy?fghi
 ~~END~~
 
 
-SELECT * FROM babel_4838_stuff_dep_view_5
+SELECT * FROM h518198_babel_4838_stuff_dep_view_5
 GO
 ~~ERROR (Code: 33557097)~~
 
@@ -1808,14 +1808,14 @@ GO
 
 -- input type UDT
 -- in table babel_4838_stuff_UDT, col 'a' has basetype image and col 'b' has basetype varchar
-SELECT stuff(a, 4, 2, a) FROM babel_4838_stuff_UDT
+SELECT stuff(a, 4, 2, a) FROM h518198_babel_4838_stuff_UDT
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: Argument data type image is invalid for argument 1 of stuff function.)~~
 
 
-SELECT stuff(b, 4, 2, b) FROM babel_4838_stuff_UDT
+SELECT stuff(b, 4, 2, b) FROM h518198_babel_4838_stuff_UDT
 GO
 ~~START~~
 varchar
@@ -2442,25 +2442,25 @@ GO
 ~~ERROR (Message: Argument data type uniqueidentifier is invalid for argument 4 of stuff function.)~~
 
 
-SELECT stuff(a, 4, 2, 'abcd') from babel_4838_stuff_image;
+SELECT stuff(a, 4, 2, 'abcd') from h518198_babel_4838_stuff_image;
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: Argument data type image is invalid for argument 1 of stuff function.)~~
 
-SELECT stuff('abcd', a, 2, 'abcd') from babel_4838_stuff_image;
+SELECT stuff('abcd', a, 2, 'abcd') from h518198_babel_4838_stuff_image;
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: Argument data type image is invalid for argument 2 of stuff function.)~~
 
-SELECT stuff('abcd', 4, a, 'abcd') from babel_4838_stuff_image;
+SELECT stuff('abcd', 4, a, 'abcd') from h518198_babel_4838_stuff_image;
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: Argument data type image is invalid for argument 3 of stuff function.)~~
 
-SELECT stuff('abcd', 4, 2, a) from babel_4838_stuff_image;
+SELECT stuff('abcd', 4, 2, a) from h518198_babel_4838_stuff_image;
 GO
 ~~ERROR (Code: 33557097)~~
 
@@ -2468,26 +2468,26 @@ GO
 
 
 -- input datatype text
-SELECT stuff(a, 4, 2, 'abcd') FROM babel_4838_stuff_text
+SELECT stuff(a, 4, 2, 'abcd') FROM h518198_babel_4838_stuff_text
 GO
 ~~START~~
 varchar
 abcabcdefghi??
 ~~END~~
 
-SELECT stuff('abcd', a, 2, 'abcd') FROM babel_4838_stuff_text
+SELECT stuff('abcd', a, 2, 'abcd') FROM h518198_babel_4838_stuff_text
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: Argument data type text is invalid for argument 2 of stuff function.)~~
 
-SELECT stuff('abcd', 4, a, 'abcd') FROM babel_4838_stuff_text
+SELECT stuff('abcd', 4, a, 'abcd') FROM h518198_babel_4838_stuff_text
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: Argument data type text is invalid for argument 3 of stuff function.)~~
 
-SELECT stuff('abcd', 4, 2, a) FROM babel_4838_stuff_text
+SELECT stuff('abcd', 4, 2, a) FROM h518198_babel_4838_stuff_text
 GO
 ~~START~~
 varchar
@@ -2496,26 +2496,26 @@ abcabc?defghi??
 
 
 -- input datatype ntext
-SELECT stuff(b, 4, 2, 'abcd') FROM babel_4838_stuff_text
+SELECT stuff(b, 4, 2, 'abcd') FROM h518198_babel_4838_stuff_text
 GO
 ~~START~~
 nvarchar
 abcabcdefghi🙂🙂
 ~~END~~
 
-SELECT stuff('abcd', b, 2, 'abcd') FROM babel_4838_stuff_text
+SELECT stuff('abcd', b, 2, 'abcd') FROM h518198_babel_4838_stuff_text
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: Argument data type ntext is invalid for argument 2 of stuff function.)~~
 
-SELECT stuff('abcd', 4, b, 'abcd') FROM babel_4838_stuff_text
+SELECT stuff('abcd', 4, b, 'abcd') FROM h518198_babel_4838_stuff_text
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: Argument data type ntext is invalid for argument 3 of stuff function.)~~
 
-SELECT stuff('abcd', 4, 2, b) FROM babel_4838_stuff_text
+SELECT stuff('abcd', 4, 2, b) FROM h518198_babel_4838_stuff_text
 GO
 ~~START~~
 nvarchar

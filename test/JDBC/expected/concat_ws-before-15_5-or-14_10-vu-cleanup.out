@@ -1,35 +1,35 @@
-DROP FUNCTION babel_3409_concat_ws_dep_func1
+DROP FUNCTION hdadb87_babel_3409_concat_ws_dep_func1
 GO
 
-DROP FUNCTION babel_3409_concat_ws_itvf_func1
+DROP FUNCTION hdadb87_babel_3409_concat_ws_itvf_func1
 GO
 
-DROP VIEW babel_3409_concat_ws_dep_view2
+DROP VIEW hdadb87_babel_3409_concat_ws_dep_view2
 GO
 
-DROP PROCEDURE babel_3409_concat_ws_dep_proc2
+DROP PROCEDURE hdadb87_babel_3409_concat_ws_dep_proc2
 GO
 
-DROP FUNCTION babel_3409_concat_ws_dep_func2
+DROP FUNCTION hdadb87_babel_3409_concat_ws_dep_func2
 GO
 
-DROP FUNCTION babel_3409_concat_ws_itvf_func2
+DROP FUNCTION hdadb87_babel_3409_concat_ws_itvf_func2
 GO
 
-DROP PROCEDURE babel_3409_concat_ws_dep_proc1
+DROP PROCEDURE hdadb87_babel_3409_concat_ws_dep_proc1
 GO
 
-DROP VIEW babel_3409_concat_ws_dep_view1
+DROP VIEW hdadb87_babel_3409_concat_ws_dep_view1
 GO
 
-DROP TABLE babel_3409_concat_ws_t2
+DROP TABLE hdadb87_babel_3409_concat_ws_t2
 GO
 
-DROP TABLE babel_3409_concat_ws_t1
+DROP TABLE hdadb87_babel_3409_concat_ws_t1
 GO
 
-DROP TYPE dbo.babel_3409_concat_ws_imageUDT
+DROP TYPE dbo.hdadb87_babel_3409_concat_ws_imageUDT
 GO
 
-DROP TYPE dbo.babel_3409_concat_ws_varUDT
+DROP TYPE dbo.hdadb87_babel_3409_concat_ws_varUDT
 GO

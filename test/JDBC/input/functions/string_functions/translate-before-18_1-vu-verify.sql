@@ -93,45 +93,45 @@ SELECT '|' + TRANSLATE(@inputString, @characters, @translations) COLLATE CHINESE
 GO
 
 -- with table column of type varchar with collation chinese_prc_ci_as
-SELECT '|' + TRANSLATE(a, b, c) + '|' FROM babel_4837_translate_chinese_prc_ci_as
+SELECT '|' + TRANSLATE(a, b, c) + '|' FROM hcccb9a_babel_4837_translate_chinese_prc_ci_as
 GO
 
-SELECT '|' + TRANSLATE(a, b, c) COLLATE CHINESE_PRC_CI_AS + '|' FROM babel_4837_translate_chinese_prc_ci_as
+SELECT '|' + TRANSLATE(a, b, c) COLLATE CHINESE_PRC_CI_AS + '|' FROM hcccb9a_babel_4837_translate_chinese_prc_ci_as
 GO
 
 -- with table column of type varchar with collation chinese_prc_cs_as
-SELECT '|' + TRANSLATE(a, b, c) + '|' FROM babel_4837_translate_chinese_prc_cs_as
+SELECT '|' + TRANSLATE(a, b, c) + '|' FROM hcccb9a_babel_4837_translate_chinese_prc_cs_as
 GO
 
-SELECT '|' + TRANSLATE(a, b, c) COLLATE CHINESE_PRC_CS_AS + '|' FROM babel_4837_translate_chinese_prc_cs_as
+SELECT '|' + TRANSLATE(a, b, c) COLLATE CHINESE_PRC_CS_AS + '|' FROM hcccb9a_babel_4837_translate_chinese_prc_cs_as
 GO
 
 -- with table column of type varchar with collation chinese_prc_ci_ai
-SELECT '|' + TRANSLATE(a, b, c) + '|' FROM babel_4837_translate_chinese_prc_ci_ai
+SELECT '|' + TRANSLATE(a, b, c) + '|' FROM hcccb9a_babel_4837_translate_chinese_prc_ci_ai
 GO
 
-SELECT '|' + TRANSLATE(a, b, c) COLLATE CHINESE_PRC_CI_AI + '|' FROM babel_4837_translate_chinese_prc_ci_ai
+SELECT '|' + TRANSLATE(a, b, c) COLLATE CHINESE_PRC_CI_AI + '|' FROM hcccb9a_babel_4837_translate_chinese_prc_ci_ai
 GO
 
 -- with table column of type varchar with collation arabic_prc_ci_as
-SELECT '|' + TRANSLATE(a, b, c) + '|' FROM babel_4837_translate_arabic_ci_as
+SELECT '|' + TRANSLATE(a, b, c) + '|' FROM hcccb9a_babel_4837_translate_arabic_ci_as
 GO
 
-SELECT '|' + TRANSLATE(a, b, c) COLLATE ARABIC_CI_AS + '|' FROM babel_4837_translate_arabic_ci_as
+SELECT '|' + TRANSLATE(a, b, c) COLLATE ARABIC_CI_AS + '|' FROM hcccb9a_babel_4837_translate_arabic_ci_as
 GO
 
 -- with table column of type varchar with collation arabic_prc_cs_as
-SELECT '|' + TRANSLATE(a, b, c) + '|' FROM babel_4837_translate_arabic_cs_as
+SELECT '|' + TRANSLATE(a, b, c) + '|' FROM hcccb9a_babel_4837_translate_arabic_cs_as
 GO
 
-SELECT '|' + TRANSLATE(a, b, c) COLLATE ARABIC_CS_AS + '|' FROM babel_4837_translate_arabic_cs_as
+SELECT '|' + TRANSLATE(a, b, c) COLLATE ARABIC_CS_AS + '|' FROM hcccb9a_babel_4837_translate_arabic_cs_as
 GO
 
 -- with table column of type varchar with collation arabic_prc_ci_ai
-SELECT '|' + TRANSLATE(a, b, c) + '|' FROM babel_4837_translate_arabic_ci_ai
+SELECT '|' + TRANSLATE(a, b, c) + '|' FROM hcccb9a_babel_4837_translate_arabic_ci_ai
 GO
 
-SELECT '|' + TRANSLATE(a, b, c) COLLATE ARABIC_CI_AI + '|' FROM babel_4837_translate_arabic_ci_ai
+SELECT '|' + TRANSLATE(a, b, c) COLLATE ARABIC_CI_AI + '|' FROM hcccb9a_babel_4837_translate_arabic_ci_ai
 GO
 
 -- input type nchar
@@ -164,7 +164,7 @@ SELECT '|' + TRANSLATE(@inputString, @characters, @translations) COLLATE CHINESE
 GO
 
 -- with table column of type nchar
-SELECT '|' + TRANSLATE(a, b, c) + '|' FROM babel_4837_translate_t1 
+SELECT '|' + TRANSLATE(a, b, c) + '|' FROM hcccb9a_babel_4837_translate_t1 
 GO
 
 -- input type nvarchar
@@ -205,19 +205,19 @@ SELECT '|' + TRANSLATE(@inputString, @characters, @translations) COLLATE CHINESE
 GO
 
 -- dependent objects
-SELECT * FROM babel_4837_translate_dep_view
+SELECT * FROM hcccb9a_babel_4837_translate_dep_view
 GO
 
-SELECT * FROM babel_4837_translate_dep_view1
+SELECT * FROM hcccb9a_babel_4837_translate_dep_view1
 GO
 
-EXEC babel_4837_translate_dep_proc
+EXEC hcccb9a_babel_4837_translate_dep_proc
 GO
 
-SELECT * FROM babel_4837_translate_dep_func()
+SELECT * FROM hcccb9a_babel_4837_translate_dep_func()
 GO
 
-SELECT * FROM babel_4837_translate_itvf_func()
+SELECT * FROM hcccb9a_babel_4837_translate_itvf_func()
 GO
 
 -- different datatypes of inputString and characters/translations
@@ -927,53 +927,53 @@ GO
 
 -- input type UDT
 -- in table babel_4837_translate_UDT, col 'a' has basetype image and col 'b' and 'c' have basetype varchar
-SELECT TRANSLATE(a, b, c) FROM babel_4837_translate_UDT
+SELECT TRANSLATE(a, b, c) FROM hcccb9a_babel_4837_translate_UDT
 GO
 
-SELECT TRANSLATE(b, b, c) FROM babel_4837_translate_UDT
+SELECT TRANSLATE(b, b, c) FROM hcccb9a_babel_4837_translate_UDT
 GO
 
 -- Arguments with pg datatypes
-SELECT translate(a, b, c) FROM dbo.babel_4837_translate_psql_t1
+SELECT translate(a, b, c) FROM dbo.hcccb9a_babel_4837_translate_psql_t1
 GO
 
-SELECT translate(a, b, c) FROM dbo.babel_4837_translate_psql_t2
+SELECT translate(a, b, c) FROM dbo.hcccb9a_babel_4837_translate_psql_t2
 GO
 
-SELECT translate(a, b, c) FROM dbo.babel_4837_translate_psql_t3
+SELECT translate(a, b, c) FROM dbo.hcccb9a_babel_4837_translate_psql_t3
 GO
 
-SELECT translate(a, b, c) FROM dbo.babel_4837_translate_psql_t4
+SELECT translate(a, b, c) FROM dbo.hcccb9a_babel_4837_translate_psql_t4
 GO
 
-SELECT translate(a, b, c) FROM dbo.babel_4837_translate_psql_t5
+SELECT translate(a, b, c) FROM dbo.hcccb9a_babel_4837_translate_psql_t5
 GO
 
-SELECT translate(a, b, c) FROM dbo.babel_4837_translate_psql_t6
+SELECT translate(a, b, c) FROM dbo.hcccb9a_babel_4837_translate_psql_t6
 GO
 
-SELECT translate(a, b, c) FROM dbo.babel_4837_translate_psql_t7
+SELECT translate(a, b, c) FROM dbo.hcccb9a_babel_4837_translate_psql_t7
 GO
 
-SELECT translate(a, b, c) FROM dbo.babel_4837_translate_psql_t8
+SELECT translate(a, b, c) FROM dbo.hcccb9a_babel_4837_translate_psql_t8
 GO
 
-SELECT translate(a, b, c) FROM dbo.babel_4837_translate_psql_t9
+SELECT translate(a, b, c) FROM dbo.hcccb9a_babel_4837_translate_psql_t9
 GO
 
-SELECT translate(a, b, c) FROM dbo.babel_4837_translate_psql_t10
+SELECT translate(a, b, c) FROM dbo.hcccb9a_babel_4837_translate_psql_t10
 GO
 
-SELECT translate(a, b, c) FROM dbo.babel_4837_translate_psql_t11
+SELECT translate(a, b, c) FROM dbo.hcccb9a_babel_4837_translate_psql_t11
 GO
 
-SELECT translate(a, b, c) FROM dbo.babel_4837_translate_psql_t12
+SELECT translate(a, b, c) FROM dbo.hcccb9a_babel_4837_translate_psql_t12
 GO
 
-SELECT translate(a, b, c) FROM dbo.babel_4837_translate_psql_t13
+SELECT translate(a, b, c) FROM dbo.hcccb9a_babel_4837_translate_psql_t13
 GO
 
-SELECT translate(a, b, c) FROM dbo.babel_4837_translate_psql_t14
+SELECT translate(a, b, c) FROM dbo.hcccb9a_babel_4837_translate_psql_t14
 GO
 
 -- other different datatypes
@@ -1238,38 +1238,38 @@ DECLARE @inputString UNIQUEIDENTIFIER = CAST ('6F9619FF-8B86-D011-B42D-00C04FC96
 SELECT TRANSLATE(@inputString, @inputString, @inputString)
 GO
 
-SELECT TRANSLATE(a, a, a) FROM babel_4837_translate_image;
+SELECT TRANSLATE(a, a, a) FROM hcccb9a_babel_4837_translate_image;
 GO
 
-SELECT TRANSLATE('a', a, 'a') FROM babel_4837_translate_image;
+SELECT TRANSLATE('a', a, 'a') FROM hcccb9a_babel_4837_translate_image;
 GO
 
-SELECT TRANSLATE('a', 'a', a) FROM babel_4837_translate_image;
+SELECT TRANSLATE('a', 'a', a) FROM hcccb9a_babel_4837_translate_image;
 GO
 
 DECLARE @characters VARCHAR(10) = '6F', @translations VARCHAR(10) = '5A';
-SELECT TRANSLATE(a, @characters, @translations) from babel_4837_translate_image;
+SELECT TRANSLATE(a, @characters, @translations) from hcccb9a_babel_4837_translate_image;
 GO
 
-SELECT TRANSLATE(a, b, c) FROM babel_4837_translate_text
+SELECT TRANSLATE(a, b, c) FROM hcccb9a_babel_4837_translate_text
 GO
-SELECT TRANSLATE('qw', a, 'cd') FROM babel_4837_translate_text
+SELECT TRANSLATE('qw', a, 'cd') FROM hcccb9a_babel_4837_translate_text
 GO
-SELECT TRANSLATE('qw', 'ab', a) FROM babel_4837_translate_text
+SELECT TRANSLATE('qw', 'ab', a) FROM hcccb9a_babel_4837_translate_text
 GO
-SELECT TRANSLATE(b, a, c) FROM babel_4837_translate_text
+SELECT TRANSLATE(b, a, c) FROM hcccb9a_babel_4837_translate_text
 GO
-SELECT TRANSLATE('qw', c, 'cd') FROM babel_4837_translate_text
+SELECT TRANSLATE('qw', c, 'cd') FROM hcccb9a_babel_4837_translate_text
 GO
-SELECT TRANSLATE('qw', 'ab', b) FROM babel_4837_translate_text
-GO
-
-DECLARE @characters VARCHAR(20) = 'ab?', @translations VARCHAR(10) = 'x?y';
-SELECT TRANSLATE(a, @characters, @translations) FROM babel_4837_translate_text
+SELECT TRANSLATE('qw', 'ab', b) FROM hcccb9a_babel_4837_translate_text
 GO
 
 DECLARE @characters VARCHAR(20) = 'ab?', @translations VARCHAR(10) = 'x?y';
-SELECT TRANSLATE(b, @characters, @translations) FROM babel_4837_translate_text
+SELECT TRANSLATE(a, @characters, @translations) FROM hcccb9a_babel_4837_translate_text
+GO
+
+DECLARE @characters VARCHAR(20) = 'ab?', @translations VARCHAR(10) = 'x?y';
+SELECT TRANSLATE(b, @characters, @translations) FROM hcccb9a_babel_4837_translate_text
 GO
 
 DECLARE @inputString sql_variant = CAST ('6F9619FF-8B86-D011-B42D-00C04FC964FF' AS sql_variant)

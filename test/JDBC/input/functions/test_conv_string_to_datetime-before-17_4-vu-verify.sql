@@ -1337,71 +1337,71 @@ SELECT CONVERT(DATETIME, @TM_ICLO)
 GO
 
 -- Dependent objects
-SELECT * FROM test_conv_string_to_datetime_v1
+SELECT * FROM h826cff_test_conv_string_to_datetime_v1
 GO
-EXEC test_conv_string_to_datetime_p1
+EXEC h826cff_test_conv_string_to_datetime_p1
 GO
-SELECT test_conv_string_to_datetime_f1()
-GO
-
-SELECT * FROM test_conv_string_to_datetime_v2
-GO
-EXEC test_conv_string_to_datetime_p2
-GO
-SELECT test_conv_string_to_datetime_f2()
+SELECT h826cff_test_conv_string_to_datetime_f1()
 GO
 
-SELECT * FROM test_conv_string_to_datetime_v3
+SELECT * FROM h826cff_test_conv_string_to_datetime_v2
 GO
-EXEC test_conv_string_to_datetime_p3
+EXEC h826cff_test_conv_string_to_datetime_p2
 GO
-SELECT test_conv_string_to_datetime_f3()
-GO
-
-SELECT * FROM test_conv_string_to_datetime_v4
-GO
-EXEC test_conv_string_to_datetime_p4
-GO
-SELECT test_conv_string_to_datetime_f4()
+SELECT h826cff_test_conv_string_to_datetime_f2()
 GO
 
-SELECT * FROM test_conv_string_to_datetime_v5
+SELECT * FROM h826cff_test_conv_string_to_datetime_v3
 GO
-EXEC test_conv_string_to_datetime_p5
+EXEC h826cff_test_conv_string_to_datetime_p3
 GO
-SELECT test_conv_string_to_datetime_f5()
-GO
-
-SELECT * FROM test_conv_string_to_datetime_v6
-GO
-EXEC test_conv_string_to_datetime_p6
-GO
-SELECT test_conv_string_to_datetime_f6()
+SELECT h826cff_test_conv_string_to_datetime_f3()
 GO
 
-SELECT * FROM test_conv_string_to_datetime_v7
+SELECT * FROM h826cff_test_conv_string_to_datetime_v4
 GO
-EXEC test_conv_string_to_datetime_p7
+EXEC h826cff_test_conv_string_to_datetime_p4
 GO
-SELECT test_conv_string_to_datetime_f7()
-GO
-
-SELECT * FROM test_conv_string_to_datetime_v8
-GO
-EXEC test_conv_string_to_datetime_p8
-GO
-SELECT test_conv_string_to_datetime_f8()
+SELECT h826cff_test_conv_string_to_datetime_f4()
 GO
 
-SELECT * FROM test_conv_string_to_datetime_v9
+SELECT * FROM h826cff_test_conv_string_to_datetime_v5
 GO
-EXEC test_conv_string_to_datetime_p9
+EXEC h826cff_test_conv_string_to_datetime_p5
 GO
-SELECT test_conv_string_to_datetime_f9()
-GO
-
-SELECT * FROM test_conv_string_to_datetime_v10
+SELECT h826cff_test_conv_string_to_datetime_f5()
 GO
 
-SELECT * FROM test_conv_string_to_datetime_v11
+SELECT * FROM h826cff_test_conv_string_to_datetime_v6
+GO
+EXEC h826cff_test_conv_string_to_datetime_p6
+GO
+SELECT h826cff_test_conv_string_to_datetime_f6()
+GO
+
+SELECT * FROM h826cff_test_conv_string_to_datetime_v7
+GO
+EXEC h826cff_test_conv_string_to_datetime_p7
+GO
+SELECT h826cff_test_conv_string_to_datetime_f7()
+GO
+
+SELECT * FROM h826cff_test_conv_string_to_datetime_v8
+GO
+EXEC h826cff_test_conv_string_to_datetime_p8
+GO
+SELECT h826cff_test_conv_string_to_datetime_f8()
+GO
+
+SELECT * FROM h826cff_test_conv_string_to_datetime_v9
+GO
+EXEC h826cff_test_conv_string_to_datetime_p9
+GO
+SELECT h826cff_test_conv_string_to_datetime_f9()
+GO
+
+SELECT * FROM h826cff_test_conv_string_to_datetime_v10
+GO
+
+SELECT * FROM h826cff_test_conv_string_to_datetime_v11
 GO
