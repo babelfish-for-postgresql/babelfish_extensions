@@ -1310,6 +1310,13 @@ resolve_numeric_typmod_checked(Plan *plan, Node *expr, bool *found)
 	return typmod;
 }
 
+/* The typmod of a numeric expression without the ABS rule. */
+int32
+resolve_numeric_typmod_without_abs(Plan *plan, Node *expr, bool *found)
+{
+	return resolve_typmod_skip_abs(plan, expr, NIL, found);
+}
+
 /* 
  * Look for a typmod to return from a numeric expression,
  * also for cases where we cannot compute the expression typmod return -1 and set found as false.
