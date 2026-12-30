@@ -46,10 +46,12 @@ AS
 SELECT 1/0;
 GO
 
-CREATE DATABASE h7739e8_my_babel_cross_db_vu_prepa;
+-- Views in master read from this database, and the database-level dump/restore
+-- tests restore databases in descending name order, so this name must sort after master
+CREATE DATABASE remote_h7739e8_babel_cross_db;
 GO
 
-USE h7739e8_my_babel_cross_db_vu_prepa;
+USE remote_h7739e8_babel_cross_db;
 GO
 
 CREATE TABLE dbo.babel_cross_db_vu_prepare_db1_t1 (a int);
@@ -60,7 +62,7 @@ GO
 
 CREATE PROCEDURE my_babel_cross_db_vu_prepare_db1_p1
 AS
-EXEC('USE h7739e8_my_babel_cross_db_vu_prepa');
+EXEC('USE remote_h7739e8_babel_cross_db');
 SELECT 10;
 GO
 
@@ -80,7 +82,7 @@ GO
 CREATE SCHEMA h7739e8_babel_cross_db_vu_prepare_s1 AUTHORIZATION h7739e8_babel_cross_db_vu_prepare_u1;
 GO
 
-USE h7739e8_my_babel_cross_db_vu_prepa;
+USE remote_h7739e8_babel_cross_db;
 GO
 
 CREATE USER babel_cross_db_vu_prepare_u2 FOR LOGIN h7739e8_babel_cross_db_vu_prepare_l1;
@@ -108,7 +110,7 @@ CREATE FUNCTION dbo.babel_cross_db_vu_prepare_tvf2()
 GO
 
 -- tsql user=h7739e8_babel_cross_db_vu_prepare_l1 password=12345678
-USE h7739e8_my_babel_cross_db_vu_prepa;
+USE remote_h7739e8_babel_cross_db;
 GO
 
 CREATE TABLE babel_cross_db_vu_prepare_s2.babel_cross_db_vu_prepare_t2 (id INT IDENTITY PRIMARY KEY, name VARCHAR(20));
@@ -154,27 +156,27 @@ GO
 -- View containing cross-db table and function on which login babel_cross_db_vu_prepare_l1 has privilege
 CREATE VIEW h7739e8_babel_cross_db_vu_prepare_s1.h7739e8_babel_cross_db_vu_prepare_v1 AS
     SELECT x.id,
-        h7739e8_my_babel_cross_db_vu_prepa.babel_cross_db_vu_prepare_s2.babel_cross_db_vu_prepare_f2(x.id),
-        h7739e8_my_babel_cross_db_vu_prepa.babel_cross_db_vu_prepare_s2.babel_cross_db_vu_prepare_tvf2(),
+        remote_h7739e8_babel_cross_db.babel_cross_db_vu_prepare_s2.babel_cross_db_vu_prepare_f2(x.id),
+        remote_h7739e8_babel_cross_db.babel_cross_db_vu_prepare_s2.babel_cross_db_vu_prepare_tvf2(),
         x.name AS t1_name,
         y.name AS t2_name
     FROM h7739e8_babel_cross_db_vu_prepare_s1.h7739e8_babel_cross_db_vu_prepare_t1 x INNER JOIN
-    h7739e8_my_babel_cross_db_vu_prepa.babel_cross_db_vu_prepare_s2.babel_cross_db_vu_prepare_t2 y
+    remote_h7739e8_babel_cross_db.babel_cross_db_vu_prepare_s2.babel_cross_db_vu_prepare_t2 y
     ON x.id = y.id
-    WHERE x.id = h7739e8_my_babel_cross_db_vu_prepa.babel_cross_db_vu_prepare_s2.babel_cross_db_vu_prepare_f2(x.id)
+    WHERE x.id = remote_h7739e8_babel_cross_db.babel_cross_db_vu_prepare_s2.babel_cross_db_vu_prepare_f2(x.id)
     ORDER BY x.id;
 GO
 
 -- View containing cross-db table on which login babel_cross_db_vu_prepare_l1 does not have privilege
 CREATE VIEW h7739e8_babel_cross_db_vu_prepare_s1.h7739e8_babel_cross_db_vu_prepare_v2 AS
-    SELECT * FROM h7739e8_my_babel_cross_db_vu_prepa.dbo.babel_cross_db_vu_prepare_t2
+    SELECT * FROM remote_h7739e8_babel_cross_db.dbo.babel_cross_db_vu_prepare_t2
     ORDER BY id;
 GO
 
 -- View containing cross-db function on which login babel_cross_db_vu_prepare_l1 does not have privilege
 CREATE VIEW h7739e8_babel_cross_db_vu_prepare_s1.h7739e8_babel_cross_db_vu_prepare_v3 AS
-    SELECT h7739e8_my_babel_cross_db_vu_prepa.dbo.babel_cross_db_vu_prepare_f2(id) AS id,
-    h7739e8_my_babel_cross_db_vu_prepa.dbo.babel_cross_db_vu_prepare_tvf2(), name
+    SELECT remote_h7739e8_babel_cross_db.dbo.babel_cross_db_vu_prepare_f2(id) AS id,
+    remote_h7739e8_babel_cross_db.dbo.babel_cross_db_vu_prepare_tvf2(), name
     FROM h7739e8_babel_cross_db_vu_prepare_s1.h7739e8_babel_cross_db_vu_prepare_t1
     ORDER BY id;
 GO
@@ -184,8 +186,8 @@ CREATE VIEW h7739e8_babel_cross_db_vu_prepare_s1.h7739e8_babel_cross_db_vu_prepa
     SELECT x.id,
         x.name AS t1_name,
         y.name AS t2_name
-    FROM h7739e8_my_babel_cross_db_vu_prepa.dbo.babel_cross_db_vu_prepare_t2 x INNER JOIN
-    h7739e8_my_babel_cross_db_vu_prepa.dbo.babel_cross_db_vu_prepare_t3 y
+    FROM remote_h7739e8_babel_cross_db.dbo.babel_cross_db_vu_prepare_t2 x INNER JOIN
+    remote_h7739e8_babel_cross_db.dbo.babel_cross_db_vu_prepare_t3 y
     ON x.id = y.id
     ORDER BY x.id;
 GO
@@ -194,7 +196,7 @@ GO
 CREATE PROCEDURE h7739e8_babel_cross_db_vu_prepare_s1.h7739e8_babel_cross_db_vu_prepare_p1
 AS
     SELECT * FROM master.h7739e8_babel_cross_db_vu_prepare_s1.h7739e8_babel_cross_db_vu_prepare_t1; -- SELECT from table in same database
-    SELECT * FROM h7739e8_my_babel_cross_db_vu_prepa.babel_cross_db_vu_prepare_s2.babel_cross_db_vu_prepare_t2; -- SELECT from table in different database
+    SELECT * FROM remote_h7739e8_babel_cross_db.babel_cross_db_vu_prepare_s2.babel_cross_db_vu_prepare_t2; -- SELECT from table in different database
     SELECT * FROM master.h7739e8_babel_cross_db_vu_prepare_s1.h7739e8_babel_cross_db_vu_prepare_v1; -- SELECT from a view which accesses objects from different database
 
     -- SELECT from a view which accesses objects from different database without permission
@@ -205,13 +207,13 @@ GO
 CREATE FUNCTION h7739e8_babel_cross_db_vu_prepare_s1.h7739e8_babel_cross_db_vu_prepare_f1 (@a int)
     RETURNS INT AS
     BEGIN
-        RETURN h7739e8_my_babel_cross_db_vu_prepa.babel_cross_db_vu_prepare_s2.babel_cross_db_vu_prepare_f2(@a);
+        RETURN remote_h7739e8_babel_cross_db.babel_cross_db_vu_prepare_s2.babel_cross_db_vu_prepare_f2(@a);
     END;
 GO
 
 CREATE FUNCTION h7739e8_babel_cross_db_vu_prepare_s1.h7739e8_babel_cross_db_vu_prepare_tvf1()
     RETURNS TABLE AS
-    RETURN SELECT h7739e8_my_babel_cross_db_vu_prepa.babel_cross_db_vu_prepare_s2.babel_cross_db_vu_prepare_tvf2();
+    RETURN SELECT remote_h7739e8_babel_cross_db.babel_cross_db_vu_prepare_s2.babel_cross_db_vu_prepare_tvf2();
 GO
 
 CREATE VIEW h7739e8_babel_cross_db_vu_prepare_s1.h7739e8_babel_cross_db_vu_prepare_v1_nested AS
@@ -248,7 +250,7 @@ GO
 CREATE VIEW dbo.h7739e8_babel_cross_db_vu_prepare_v1 AS
     SELECT id FROM master.dbo.h7739e8_babel_cross_db_vu_prepare_master_t1
     UNION
-    SELECT id FROM h7739e8_my_babel_cross_db_vu_prepa.babel_cross_db_vu_prepare_s2.babel_cross_db_vu_prepare_t2;
+    SELECT id FROM remote_h7739e8_babel_cross_db.babel_cross_db_vu_prepare_s2.babel_cross_db_vu_prepare_t2;
 GO
 
 USE master;
@@ -267,7 +269,7 @@ BEGIN
     FROM sys.babelfish_namespace_ext ne 
     INNER JOIN sys.babelfish_sysdatabases sd 
     ON ne.dbid = sd.dbid 
-    WHERE sd.name = 'h7739e8_my_babel_cross_db_vu_prepa'
+    WHERE sd.name = 'remote_h7739e8_babel_cross_db'
     AND ne.orig_name = 'babel_cross_db_vu_prepare_s2';
 
     EXECUTE format('SELECT COUNT(*) FROM %I.babel_cross_db_vu_prepare_t2', schema_name) INTO res;
@@ -315,12 +317,12 @@ BEGIN
 END;
 GO
 
-USE h7739e8_my_babel_cross_db_vu_prepa;
+USE remote_h7739e8_babel_cross_db;
 GO
 
 CREATE PROCEDURE dbo.h7739e8_babel_5448_p01 AS
 BEGIN
-    SELECT 'This is the incorrect database: dbname = h7739e8_my_babel_cross_db_vu_prepa';
+    SELECT 'This is the incorrect database: dbname = remote_h7739e8_babel_cross_db';
 END;
 GO
 
@@ -352,12 +354,12 @@ EXECUTE master.dbo.h7739e8_sp_test_babel_5448_1;
 END;
 GO
 
-USE h7739e8_my_babel_cross_db_vu_prepa;
+USE remote_h7739e8_babel_cross_db;
 GO
 
 CREATE PROCEDURE dbo.h7739e8_sp_test_babel_5448_1 AS
 BEGIN
-SELECT N'This is the incorrect database: h7739e8_my_babel_cross_db_vu_prepa.dbo.h7739e8_sp_test_babel_5448_1';
+SELECT N'This is the incorrect database: remote_h7739e8_babel_cross_db.dbo.h7739e8_sp_test_babel_5448_1';
 END;
 GO
 

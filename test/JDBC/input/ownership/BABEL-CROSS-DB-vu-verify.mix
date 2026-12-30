@@ -1,5 +1,5 @@
 -- tsql
-USE h7739e8_my_babel_cross_db_vu_prepa;
+USE remote_h7739e8_babel_cross_db;
 GO
 
 SELECT current_user;
@@ -31,7 +31,7 @@ GO
 SELECT * from master.dbo.h7739e8_babel_cross_db_vu_prepare_tab1;
 GO
 
-USE h7739e8_my_babel_cross_db_vu_prepa
+USE remote_h7739e8_babel_cross_db
 GO
 
 -- runtime error
@@ -112,7 +112,7 @@ GO
 CREATE USER h7739e8_babel_cross_db_vu_prepare_master_janedoe FOR LOGIN h7739e8_babel_cross_db_vu_prepare_johndoe;
 GO
 
-USE h7739e8_my_babel_cross_db_vu_prepa;
+USE remote_h7739e8_babel_cross_db;
 GO
 
 CREATE USER babel_cross_db_vu_prepare_db1_janedoe FOR LOGIN h7739e8_babel_cross_db_vu_prepare_johndoe;
@@ -125,10 +125,10 @@ GO
 SELECT current_user;
 GO
 
-SELECT * FROM h7739e8_my_babel_cross_db_vu_prepa.dbo.babel_cross_db_vu_prepare_db1_t1 ORDER BY a;
+SELECT * FROM remote_h7739e8_babel_cross_db.dbo.babel_cross_db_vu_prepare_db1_t1 ORDER BY a;
 GO
 
-USE h7739e8_my_babel_cross_db_vu_prepa;
+USE remote_h7739e8_babel_cross_db;
 GO
 
 SELECT current_user;
@@ -147,7 +147,7 @@ GO
 GRANT EXECUTE ON dbo.h7739e8_babel_cross_db_vu_prepare_master_p2 TO h7739e8_babel_cross_db_vu_prepare_master_janedoe;
 GO
 
-USE h7739e8_my_babel_cross_db_vu_prepa;
+USE remote_h7739e8_babel_cross_db;
 GO
 
 GRANT SELECT ON dbo.babel_cross_db_vu_prepare_db1_t1 TO babel_cross_db_vu_prepare_db1_janedoe;
@@ -157,7 +157,7 @@ GO
 USE master
 GO
 
-USE h7739e8_my_babel_cross_db_vu_prepa;
+USE remote_h7739e8_babel_cross_db;
 GO
 
 EXEC master.dbo.h7739e8_babel_cross_db_vu_prepare_master_p2
@@ -170,7 +170,7 @@ USE master;
 GO
 
 -- tsql
-USE h7739e8_my_babel_cross_db_vu_prepa
+USE remote_h7739e8_babel_cross_db
 GO
 
 REVOKE SELECT ON dbo.babel_cross_db_vu_prepare_db1_t1 FROM babel_cross_db_vu_prepare_db1_janedoe
@@ -210,12 +210,12 @@ GO
 USE master
 GO
 
-INSERT INTO h7739e8_my_babel_cross_db_vu_prepa.dbo.my_babel_cross_db_vu_prepare_db1_t3 (a) VALUES (10);
+INSERT INTO remote_h7739e8_babel_cross_db.dbo.my_babel_cross_db_vu_prepare_db1_t3 (a) VALUES (10);
 GO
 
 CREATE PROCEDURE h7739e8_babel_cross_db_vu_prepare_master_p4
 AS
-INSERT INTO h7739e8_my_babel_cross_db_vu_prepa.dbo.my_babel_cross_db_vu_prepare_db1_t3 VALUES (1);
+INSERT INTO remote_h7739e8_babel_cross_db.dbo.my_babel_cross_db_vu_prepare_db1_t3 VALUES (1);
 GO
 
 EXEC h7739e8_babel_cross_db_vu_prepare_master_p4;
@@ -225,20 +225,20 @@ EXEC h7739e8_babel_cross_db_vu_prepare_master_p4;
 GO
 
 INSERT INTO dbo.h7739e8_babel_cross_db_vu_prepare_master_t2 (b)
-SELECT a FROM h7739e8_my_babel_cross_db_vu_prepa.dbo.my_babel_cross_db_vu_prepare_db1_t3
+SELECT a FROM remote_h7739e8_babel_cross_db.dbo.my_babel_cross_db_vu_prepare_db1_t3
 WHERE id = 1;
 GO
 
 SELECT * FROM dbo.h7739e8_babel_cross_db_vu_prepare_master_t2 ORDER BY b;
 GO
 
-EXEC h7739e8_my_babel_cross_db_vu_prepa.dbo.my_babel_cross_db_vu_prepare_db1_p1;
+EXEC remote_h7739e8_babel_cross_db.dbo.my_babel_cross_db_vu_prepare_db1_p1;
 GO
 
 DROP PROCEDURE h7739e8_babel_cross_db_vu_prepare_master_p4
 GO
 
-USE h7739e8_my_babel_cross_db_vu_prepa
+USE remote_h7739e8_babel_cross_db
 GO
 
 USE master;
@@ -262,28 +262,28 @@ USE master;
 GO
 
 -- bare SELECT table/view from db1, which login babel_cross_db_vu_prepare_l1 has privilege, should be successful
-SELECT * FROM h7739e8_my_babel_cross_db_vu_prepa.babel_cross_db_vu_prepare_s2.babel_cross_db_vu_prepare_t2 ORDER BY id;
+SELECT * FROM remote_h7739e8_babel_cross_db.babel_cross_db_vu_prepare_s2.babel_cross_db_vu_prepare_t2 ORDER BY id;
 GO
 
-SELECT * FROM h7739e8_my_babel_cross_db_vu_prepa.babel_cross_db_vu_prepare_s2.h7739e8_babel_cross_db_vu_prepare_v2;
+SELECT * FROM remote_h7739e8_babel_cross_db.babel_cross_db_vu_prepare_s2.h7739e8_babel_cross_db_vu_prepare_v2;
 GO
 
 -- bare SELECT function from db1, which login babel_cross_db_vu_prepare_l1 has privilege, should be successful
-SELECT h7739e8_my_babel_cross_db_vu_prepa.babel_cross_db_vu_prepare_s2.babel_cross_db_vu_prepare_f2(1);
+SELECT remote_h7739e8_babel_cross_db.babel_cross_db_vu_prepare_s2.babel_cross_db_vu_prepare_f2(1);
 GO
 
-SELECT h7739e8_my_babel_cross_db_vu_prepa.babel_cross_db_vu_prepare_s2.babel_cross_db_vu_prepare_tvf2();
+SELECT remote_h7739e8_babel_cross_db.babel_cross_db_vu_prepare_s2.babel_cross_db_vu_prepare_tvf2();
 GO
 
 -- bare SELECT table from db1, which login babel_cross_db_vu_prepare_l1 does not have privilege, should throw error
-SELECT * FROM h7739e8_my_babel_cross_db_vu_prepa.dbo.babel_cross_db_vu_prepare_t2 ORDER BY id;
+SELECT * FROM remote_h7739e8_babel_cross_db.dbo.babel_cross_db_vu_prepare_t2 ORDER BY id;
 GO
 
 -- bare SELECT function from db1, which login babel_cross_db_vu_prepare_l1 does not have privilege, should throw error
-SELECT h7739e8_my_babel_cross_db_vu_prepa.dbo.babel_cross_db_vu_prepare_f2(1);
+SELECT remote_h7739e8_babel_cross_db.dbo.babel_cross_db_vu_prepare_f2(1);
 GO
 
-SELECT h7739e8_my_babel_cross_db_vu_prepa.dbo.babel_cross_db_vu_prepare_tvf2();
+SELECT remote_h7739e8_babel_cross_db.dbo.babel_cross_db_vu_prepare_tvf2();
 GO
 
 -- SELECT from a view in db1 which references objects in db1, which login babel_cross_db_vu_prepare_l1 has privilege, should be successful
@@ -318,7 +318,7 @@ SELECT * FROM h7739e8_babel_cross_db_vu_prepare_s1.h7739e8_babel_cross_db_vu_pre
 GO
 
 -- Execute procedure from db1
-EXEC h7739e8_my_babel_cross_db_vu_prepa.babel_cross_db_vu_prepare_s2.babel_cross_db_vu_prepare_p2;
+EXEC remote_h7739e8_babel_cross_db.babel_cross_db_vu_prepare_s2.babel_cross_db_vu_prepare_p2;
 GO
 
 -- Execute procedure in db1 which accesses cross database objects
@@ -329,14 +329,14 @@ EXEC h7739e8_babel_cross_db_vu_prepare_s1.h7739e8_babel_cross_db_vu_prepare_p1_n
 GO
 
 -- call procedure babel_cross_db_vu_prepare_p1 from a db1
-USE h7739e8_my_babel_cross_db_vu_prepa
+USE remote_h7739e8_babel_cross_db
 GO
 
 EXEC master.h7739e8_babel_cross_db_vu_prepare_s1.h7739e8_babel_cross_db_vu_prepare_p1;
 GO
 
 -- call procedure babel_cross_db_vu_prepare_p1_nested from a db1
-USE h7739e8_my_babel_cross_db_vu_prepa
+USE remote_h7739e8_babel_cross_db
 GO
 
 EXEC master.h7739e8_babel_cross_db_vu_prepare_s1.h7739e8_babel_cross_db_vu_prepare_p1_nested;
@@ -350,7 +350,7 @@ SELECT dbo.h7739e8_babel_cross_db_vu_prepare_pg_func();
 GO
 
 -- tsql
-USE h7739e8_my_babel_cross_db_vu_prepa
+USE remote_h7739e8_babel_cross_db
 GO
 
 SELECT * FROM master.dbo.h7739e8_babel_cross_db_vu_prepare_v1 ORDER BY id;
@@ -369,13 +369,13 @@ grant select on babel_cross_db_vu_prepare_db1_t1 to guest;
 go
 
 -- tsql user=h7739e8_babel_cross_db_vu_prepare_l2 password=12345678
-USE h7739e8_my_babel_cross_db_vu_prepa
+USE remote_h7739e8_babel_cross_db
 GO
 
 select current_user
 go
 
-select has_dbaccess('h7739e8_my_babel_cross_db_vu_prepa');
+select has_dbaccess('remote_h7739e8_babel_cross_db');
 go
 
 select * from dbo.babel_cross_db_vu_prepare_db1_t1; -- should not use guest privilege
@@ -385,7 +385,7 @@ USE master
 GO
 
 -- tsql
-USE h7739e8_my_babel_cross_db_vu_prepa
+USE remote_h7739e8_babel_cross_db
 GO
 
 revoke select on babel_cross_db_vu_prepare_db1_t1 from guest;
@@ -443,43 +443,43 @@ USE master;
 GO
 
 -- Batches having system objects
-BEGIN; SELECT DISTINCT 1 FROM h7739e8_my_babel_cross_db_vu_prepa.dbo.sysdatabases; BEGIN; SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1; END; END;
+BEGIN; SELECT DISTINCT 1 FROM remote_h7739e8_babel_cross_db.dbo.sysdatabases; BEGIN; SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1; END; END;
 GO
 
-BEGIN; SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1; BEGIN SELECT DISTINCT 1 FROM h7739e8_my_babel_cross_db_vu_prepa.dbo.sysdatabases; END; END;
+BEGIN; SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1; BEGIN SELECT DISTINCT 1 FROM remote_h7739e8_babel_cross_db.dbo.sysdatabases; END; END;
 GO
 
-BEGIN; SELECT DISTINCT 1 FROM h7739e8_my_babel_cross_db_vu_prepa.dbo.sysdatabases; END; BEGIN; SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1; END;
+BEGIN; SELECT DISTINCT 1 FROM remote_h7739e8_babel_cross_db.dbo.sysdatabases; END; BEGIN; SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1; END;
 GO
 
-BEGIN; SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1; END; BEGIN SELECT DISTINCT 1 FROM h7739e8_my_babel_cross_db_vu_prepa.dbo.sysdatabases; END;
-GO
-
-SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1;
-SELECT DISTINCT 1 FROM h7739e8_my_babel_cross_db_vu_prepa.dbo.sysdatabases;
-GO
-
-SELECT DISTINCT 1 FROM h7739e8_my_babel_cross_db_vu_prepa.dbo.sysdatabases;
-SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1;
+BEGIN; SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1; END; BEGIN SELECT DISTINCT 1 FROM remote_h7739e8_babel_cross_db.dbo.sysdatabases; END;
 GO
 
 SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1;
-SELECT DISTINCT 1 FROM h7739e8_my_babel_cross_db_vu_prepa.dbo.sysdatabases;
+SELECT DISTINCT 1 FROM remote_h7739e8_babel_cross_db.dbo.sysdatabases;
+GO
+
+SELECT DISTINCT 1 FROM remote_h7739e8_babel_cross_db.dbo.sysdatabases;
 SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1;
 GO
 
-SELECT DISTINCT 1 FROM h7739e8_my_babel_cross_db_vu_prepa.dbo.sysdatabases;
 SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1;
-SELECT DISTINCT 1 FROM h7739e8_my_babel_cross_db_vu_prepa.dbo.sysdatabases;
+SELECT DISTINCT 1 FROM remote_h7739e8_babel_cross_db.dbo.sysdatabases;
+SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1;
+GO
+
+SELECT DISTINCT 1 FROM remote_h7739e8_babel_cross_db.dbo.sysdatabases;
+SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1;
+SELECT DISTINCT 1 FROM remote_h7739e8_babel_cross_db.dbo.sysdatabases;
 GO
 
 -- batch inside transaction
 BEGIN TRAN;
 GO
 
-SELECT DISTINCT 1 FROM h7739e8_my_babel_cross_db_vu_prepa.dbo.sysdatabases;
+SELECT DISTINCT 1 FROM remote_h7739e8_babel_cross_db.dbo.sysdatabases;
 SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1;
-SELECT DISTINCT 1 FROM h7739e8_my_babel_cross_db_vu_prepa.dbo.sysdatabases;
+SELECT DISTINCT 1 FROM remote_h7739e8_babel_cross_db.dbo.sysdatabases;
 GO
 
 COMMIT;
@@ -487,141 +487,141 @@ GO
 
 -- system objects refferred via sys schema
 -- for sys.databases
-BEGIN; SELECT DISTINCT 1 FROM h7739e8_my_babel_cross_db_vu_prepa.sys.databases; BEGIN; SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1; END; END;
+BEGIN; SELECT DISTINCT 1 FROM remote_h7739e8_babel_cross_db.sys.databases; BEGIN; SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1; END; END;
 GO
 
-BEGIN; SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1; BEGIN SELECT DISTINCT 1 FROM h7739e8_my_babel_cross_db_vu_prepa.sys.databases; END; END;
+BEGIN; SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1; BEGIN SELECT DISTINCT 1 FROM remote_h7739e8_babel_cross_db.sys.databases; END; END;
 GO
 
-BEGIN; SELECT DISTINCT 1 FROM h7739e8_my_babel_cross_db_vu_prepa.sys.databases; END; BEGIN; SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1; END;
+BEGIN; SELECT DISTINCT 1 FROM remote_h7739e8_babel_cross_db.sys.databases; END; BEGIN; SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1; END;
 GO
 
-BEGIN; SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1; END; BEGIN SELECT DISTINCT 1 FROM h7739e8_my_babel_cross_db_vu_prepa.sys.databases; END;
-GO
-
-SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1;
-SELECT DISTINCT 1 FROM h7739e8_my_babel_cross_db_vu_prepa.sys.databases;
-GO
-
-SELECT DISTINCT 1 FROM h7739e8_my_babel_cross_db_vu_prepa.sys.databases;
-SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1;
+BEGIN; SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1; END; BEGIN SELECT DISTINCT 1 FROM remote_h7739e8_babel_cross_db.sys.databases; END;
 GO
 
 SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1;
-SELECT DISTINCT 1 FROM h7739e8_my_babel_cross_db_vu_prepa.sys.databases;
+SELECT DISTINCT 1 FROM remote_h7739e8_babel_cross_db.sys.databases;
+GO
+
+SELECT DISTINCT 1 FROM remote_h7739e8_babel_cross_db.sys.databases;
 SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1;
 GO
 
-SELECT DISTINCT 1 FROM h7739e8_my_babel_cross_db_vu_prepa.sys.databases;
 SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1;
-SELECT DISTINCT 1 FROM h7739e8_my_babel_cross_db_vu_prepa.sys.databases;
+SELECT DISTINCT 1 FROM remote_h7739e8_babel_cross_db.sys.databases;
+SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1;
+GO
+
+SELECT DISTINCT 1 FROM remote_h7739e8_babel_cross_db.sys.databases;
+SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1;
+SELECT DISTINCT 1 FROM remote_h7739e8_babel_cross_db.sys.databases;
 GO
 
 -- for sys.sysdatabases
-BEGIN; SELECT DISTINCT 1 FROM h7739e8_my_babel_cross_db_vu_prepa.sys.sysdatabases; BEGIN; SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1; END; END;
+BEGIN; SELECT DISTINCT 1 FROM remote_h7739e8_babel_cross_db.sys.sysdatabases; BEGIN; SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1; END; END;
 GO
 
-BEGIN; SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1; BEGIN SELECT DISTINCT 1 FROM h7739e8_my_babel_cross_db_vu_prepa.sys.sysdatabases; END; END;
+BEGIN; SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1; BEGIN SELECT DISTINCT 1 FROM remote_h7739e8_babel_cross_db.sys.sysdatabases; END; END;
 GO
 
-BEGIN; SELECT DISTINCT 1 FROM h7739e8_my_babel_cross_db_vu_prepa.sys.sysdatabases; END; BEGIN; SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1; END;
+BEGIN; SELECT DISTINCT 1 FROM remote_h7739e8_babel_cross_db.sys.sysdatabases; END; BEGIN; SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1; END;
 GO
 
-BEGIN; SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1; END; BEGIN SELECT DISTINCT 1 FROM h7739e8_my_babel_cross_db_vu_prepa.sys.sysdatabases; END;
-GO
-
-SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1;
-SELECT DISTINCT 1 FROM h7739e8_my_babel_cross_db_vu_prepa.sys.sysdatabases;
-GO
-
-SELECT DISTINCT 1 FROM h7739e8_my_babel_cross_db_vu_prepa.sys.sysdatabases;
-SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1;
+BEGIN; SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1; END; BEGIN SELECT DISTINCT 1 FROM remote_h7739e8_babel_cross_db.sys.sysdatabases; END;
 GO
 
 SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1;
-SELECT DISTINCT 1 FROM h7739e8_my_babel_cross_db_vu_prepa.sys.sysdatabases;
+SELECT DISTINCT 1 FROM remote_h7739e8_babel_cross_db.sys.sysdatabases;
+GO
+
+SELECT DISTINCT 1 FROM remote_h7739e8_babel_cross_db.sys.sysdatabases;
 SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1;
 GO
 
-SELECT DISTINCT 1 FROM h7739e8_my_babel_cross_db_vu_prepa.sys.sysdatabases;
 SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1;
-SELECT DISTINCT 1 FROM h7739e8_my_babel_cross_db_vu_prepa.sys.sysdatabases;
+SELECT DISTINCT 1 FROM remote_h7739e8_babel_cross_db.sys.sysdatabases;
+SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1;
+GO
+
+SELECT DISTINCT 1 FROM remote_h7739e8_babel_cross_db.sys.sysdatabases;
+SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1;
+SELECT DISTINCT 1 FROM remote_h7739e8_babel_cross_db.sys.sysdatabases;
 GO
 
 -- Batches having user created objects
-BEGIN; SELECT DISTINCT 1 FROM h7739e8_my_babel_cross_db_vu_prepa.dbo.babel_cross_db_vu_prepare_db1_t1; BEGIN; SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1; END; END;
+BEGIN; SELECT DISTINCT 1 FROM remote_h7739e8_babel_cross_db.dbo.babel_cross_db_vu_prepare_db1_t1; BEGIN; SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1; END; END;
 GO
 
-BEGIN; SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1; BEGIN SELECT DISTINCT 1 FROM h7739e8_my_babel_cross_db_vu_prepa.dbo.babel_cross_db_vu_prepare_db1_t1; END; END;
+BEGIN; SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1; BEGIN SELECT DISTINCT 1 FROM remote_h7739e8_babel_cross_db.dbo.babel_cross_db_vu_prepare_db1_t1; END; END;
 GO
 
-BEGIN; SELECT DISTINCT 1 FROM h7739e8_my_babel_cross_db_vu_prepa.dbo.babel_cross_db_vu_prepare_db1_t1; END; BEGIN; SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1; END;
+BEGIN; SELECT DISTINCT 1 FROM remote_h7739e8_babel_cross_db.dbo.babel_cross_db_vu_prepare_db1_t1; END; BEGIN; SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1; END;
 GO
 
-BEGIN; SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1; END; BEGIN SELECT DISTINCT 1 FROM h7739e8_my_babel_cross_db_vu_prepa.dbo.babel_cross_db_vu_prepare_db1_t1; END;
-GO
-
-SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1;
-SELECT DISTINCT 1 FROM h7739e8_my_babel_cross_db_vu_prepa.dbo.babel_cross_db_vu_prepare_db1_t1;
-GO
-
-SELECT DISTINCT 1 FROM h7739e8_my_babel_cross_db_vu_prepa.dbo.babel_cross_db_vu_prepare_db1_t1;
-SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1;
+BEGIN; SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1; END; BEGIN SELECT DISTINCT 1 FROM remote_h7739e8_babel_cross_db.dbo.babel_cross_db_vu_prepare_db1_t1; END;
 GO
 
 SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1;
-SELECT DISTINCT 1 FROM h7739e8_my_babel_cross_db_vu_prepa.dbo.babel_cross_db_vu_prepare_db1_t1;
+SELECT DISTINCT 1 FROM remote_h7739e8_babel_cross_db.dbo.babel_cross_db_vu_prepare_db1_t1;
+GO
+
+SELECT DISTINCT 1 FROM remote_h7739e8_babel_cross_db.dbo.babel_cross_db_vu_prepare_db1_t1;
 SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1;
 GO
 
-SELECT DISTINCT 1 FROM h7739e8_my_babel_cross_db_vu_prepa.dbo.babel_cross_db_vu_prepare_db1_t1;
 SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1;
-SELECT DISTINCT 1 FROM h7739e8_my_babel_cross_db_vu_prepa.dbo.babel_cross_db_vu_prepare_db1_t1;
+SELECT DISTINCT 1 FROM remote_h7739e8_babel_cross_db.dbo.babel_cross_db_vu_prepare_db1_t1;
+SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1;
+GO
+
+SELECT DISTINCT 1 FROM remote_h7739e8_babel_cross_db.dbo.babel_cross_db_vu_prepare_db1_t1;
+SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1;
+SELECT DISTINCT 1 FROM remote_h7739e8_babel_cross_db.dbo.babel_cross_db_vu_prepare_db1_t1;
 GO
 
 -- Batches having different types of DMLs
-BEGIN; INSERT INTO h7739e8_my_babel_cross_db_vu_prepa.dbo.babel_cross_db_vu_prepare_db1_t1 VALUES (1); BEGIN; SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1; END; END;
+BEGIN; INSERT INTO remote_h7739e8_babel_cross_db.dbo.babel_cross_db_vu_prepare_db1_t1 VALUES (1); BEGIN; SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1; END; END;
 GO
 
-BEGIN; SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1; BEGIN; INSERT INTO h7739e8_my_babel_cross_db_vu_prepa.dbo.babel_cross_db_vu_prepare_db1_t1 VALUES (1); END; END;
+BEGIN; SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1; BEGIN; INSERT INTO remote_h7739e8_babel_cross_db.dbo.babel_cross_db_vu_prepare_db1_t1 VALUES (1); END; END;
 GO
 
-BEGIN; UPDATE h7739e8_my_babel_cross_db_vu_prepa.dbo.babel_cross_db_vu_prepare_db1_t1 SET a = 2; BEGIN; SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1; END; END;
+BEGIN; UPDATE remote_h7739e8_babel_cross_db.dbo.babel_cross_db_vu_prepare_db1_t1 SET a = 2; BEGIN; SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1; END; END;
 GO
 
-BEGIN; SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1; BEGIN; UPDATE h7739e8_my_babel_cross_db_vu_prepa.dbo.babel_cross_db_vu_prepare_db1_t1 SET a = 2; END; END;
+BEGIN; SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1; BEGIN; UPDATE remote_h7739e8_babel_cross_db.dbo.babel_cross_db_vu_prepare_db1_t1 SET a = 2; END; END;
 GO
 
-BEGIN; DELETE FROM h7739e8_my_babel_cross_db_vu_prepa.dbo.babel_cross_db_vu_prepare_db1_t1 WHERE a = 2; BEGIN; SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1; END; END;
+BEGIN; DELETE FROM remote_h7739e8_babel_cross_db.dbo.babel_cross_db_vu_prepare_db1_t1 WHERE a = 2; BEGIN; SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1; END; END;
 GO
 
-BEGIN; SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1; BEGIN; DELETE FROM h7739e8_my_babel_cross_db_vu_prepa.dbo.babel_cross_db_vu_prepare_db1_t1 WHERE a = 2; END; END;
+BEGIN; SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1; BEGIN; DELETE FROM remote_h7739e8_babel_cross_db.dbo.babel_cross_db_vu_prepare_db1_t1 WHERE a = 2; END; END;
 GO
 
 -- Batches with subqueries
-SELECT DISTINCT (SELECT DISTINCT 1 FROM h7739e8_my_babel_cross_db_vu_prepa.dbo.babel_cross_db_vu_prepare_db1_t1 t2 WHERE t2.a = t1.a) FROM h7739e8_babel_cross_db_vu_prepare_master_t1 t1;
+SELECT DISTINCT (SELECT DISTINCT 1 FROM remote_h7739e8_babel_cross_db.dbo.babel_cross_db_vu_prepare_db1_t1 t2 WHERE t2.a = t1.a) FROM h7739e8_babel_cross_db_vu_prepare_master_t1 t1;
 SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1;
 GO
 
 SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_prepare_master_t1;
-SELECT DISTINCT (SELECT DISTINCT 1 FROM h7739e8_my_babel_cross_db_vu_prepa.dbo.babel_cross_db_vu_prepare_db1_t1 t2 WHERE t2.a = t1.a) FROM h7739e8_babel_cross_db_vu_prepare_master_t1 t1;
+SELECT DISTINCT (SELECT DISTINCT 1 FROM remote_h7739e8_babel_cross_db.dbo.babel_cross_db_vu_prepare_db1_t1 t2 WHERE t2.a = t1.a) FROM h7739e8_babel_cross_db_vu_prepare_master_t1 t1;
 GO
 
 -- Batches with DDL and DML combination
-BEGIN; SELECT DISTINCT 1 FROM h7739e8_my_babel_cross_db_vu_prepa.dbo.sysdatabases; BEGIN CREATE TABLE h7739e8_babel_cross_db_vu_verify_tempt(a int); SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_verify_tempt; END; END;
+BEGIN; SELECT DISTINCT 1 FROM remote_h7739e8_babel_cross_db.dbo.sysdatabases; BEGIN CREATE TABLE h7739e8_babel_cross_db_vu_verify_tempt(a int); SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_verify_tempt; END; END;
 GO
 
 DROP TABLE h7739e8_babel_cross_db_vu_verify_tempt;
 GO
 
-BEGIN; CREATE TABLE h7739e8_babel_cross_db_vu_verify_tempt(a int); SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_verify_tempt; BEGIN; SELECT DISTINCT 1 FROM h7739e8_my_babel_cross_db_vu_prepa.dbo.sysdatabases; END; END;
+BEGIN; CREATE TABLE h7739e8_babel_cross_db_vu_verify_tempt(a int); SELECT DISTINCT 1 FROM h7739e8_babel_cross_db_vu_verify_tempt; BEGIN; SELECT DISTINCT 1 FROM remote_h7739e8_babel_cross_db.dbo.sysdatabases; END; END;
 GO
 
 DROP TABLE h7739e8_babel_cross_db_vu_verify_tempt;
 GO
 
 -- temp table creation
-BEGIN; SELECT DISTINCT 1 FROM h7739e8_my_babel_cross_db_vu_prepa.dbo.sysdatabases; BEGIN CREATE TABLE #babel_cross_db_vu_verify_tempt(a int); SELECT DISTINCT 1 FROM #babel_cross_db_vu_verify_tempt; END; END;
+BEGIN; SELECT DISTINCT 1 FROM remote_h7739e8_babel_cross_db.dbo.sysdatabases; BEGIN CREATE TABLE #babel_cross_db_vu_verify_tempt(a int); SELECT DISTINCT 1 FROM #babel_cross_db_vu_verify_tempt; END; END;
 GO
 
 SELECT DISTINCT 1 FROM #babel_cross_db_vu_verify_tempt;
@@ -635,14 +635,14 @@ USE master;
 GO
 
 EXEC h7739e8_babel_cross_db_vu_prepare_master_p1
-SELECT * FROM h7739e8_my_babel_cross_db_vu_prepa.dbo.babel_cross_db_vu_prepare_db1_t1 ORDER BY a;
+SELECT * FROM remote_h7739e8_babel_cross_db.dbo.babel_cross_db_vu_prepare_db1_t1 ORDER BY a;
 GO
 
-EXEC h7739e8_my_babel_cross_db_vu_prepa.dbo.my_babel_cross_db_vu_prepare_db1_p1
+EXEC remote_h7739e8_babel_cross_db.dbo.my_babel_cross_db_vu_prepare_db1_p1
 SELECT * FROM h7739e8_babel_cross_db_vu_prepare_master_t1 ORDER BY id, a
 GO
 
-USE h7739e8_my_babel_cross_db_vu_prepa;
+USE remote_h7739e8_babel_cross_db;
 GO
 
 EXEC my_babel_cross_db_vu_prepare_db1_p1
@@ -650,7 +650,7 @@ SELECT * FROM master.dbo.h7739e8_babel_cross_db_vu_prepare_master_t1 ORDER BY id
 GO
 
 EXEC master.dbo.h7739e8_babel_cross_db_vu_prepare_master_p1
-SELECT * FROM h7739e8_my_babel_cross_db_vu_prepa.dbo.babel_cross_db_vu_prepare_db1_t1 ORDER BY a;
+SELECT * FROM remote_h7739e8_babel_cross_db.dbo.babel_cross_db_vu_prepare_db1_t1 ORDER BY a;
 GO
 
 -- [TESTCASE GROUP END] Batches with proc execution and DMLs
@@ -662,14 +662,14 @@ GO
 
 -- New table gets created in my_babel_cross_db_vu_prepare_db1.dbo schema
 SET NOCOUNT ON;
-SELECT 1 INTO h7739e8_new_table1 FROM h7739e8_my_babel_cross_db_vu_prepa.sys.sysdatabases;
+SELECT 1 INTO h7739e8_new_table1 FROM remote_h7739e8_babel_cross_db.sys.sysdatabases;
 SET NOCOUNT OFF;
 GO
 
 SELECT * FROM h7739e8_new_table1;
 GO
 
-USE h7739e8_my_babel_cross_db_vu_prepa;
+USE remote_h7739e8_babel_cross_db;
 GO
 
 DROP TABLE h7739e8_new_table1;
@@ -678,7 +678,7 @@ GO
 USE master;
 GO
 
-SELECT 1 INTO h7739e8_new_table2 FROM h7739e8_my_babel_cross_db_vu_prepa.dbo.babel_cross_db_vu_prepare_db1_t1;
+SELECT 1 INTO h7739e8_new_table2 FROM remote_h7739e8_babel_cross_db.dbo.babel_cross_db_vu_prepare_db1_t1;
 GO
 
 SELECT * FROM h7739e8_new_table2;
@@ -704,7 +704,7 @@ GO
 DELETE FROM h7739e8_babel_cross_db_vu_prepare_s1.h7739e8_babel_cross_db_vu_prepare_t1;
 GO
 
-USE h7739e8_my_babel_cross_db_vu_prepa;
+USE remote_h7739e8_babel_cross_db;
 GO
 
 DELETE FROM dbo.babel_cross_db_vu_prepare_db1_t1;
@@ -728,7 +728,7 @@ GO
 INSERT INTO h7739e8_babel_cross_db_vu_prepare_s1.h7739e8_babel_cross_db_vu_prepare_t1 (name) VALUES ('Alice'), ('Bob'), ('Charlie'), ('Same');
 GO
 
-USE h7739e8_my_babel_cross_db_vu_prepa;
+USE remote_h7739e8_babel_cross_db;
 GO
 
 INSERT INTO dbo.babel_cross_db_vu_prepare_db1_t1 (a) VALUES (5), (7), (8), (9);
@@ -747,12 +747,12 @@ GO
 BEGIN TRAN;
 GO
 
-INSERT INTO h7739e8_my_babel_cross_db_vu_prepa.dbo.babel_cross_db_vu_prepare_db1_t1 (a)
+INSERT INTO remote_h7739e8_babel_cross_db.dbo.babel_cross_db_vu_prepare_db1_t1 (a)
 SELECT a 
 FROM master.dbo.h7739e8_babel_cross_db_vu_prepare_master_t1;
 GO
 
-SELECT * FROM h7739e8_my_babel_cross_db_vu_prepa.dbo.babel_cross_db_vu_prepare_db1_t1 ORDER BY a;
+SELECT * FROM remote_h7739e8_babel_cross_db.dbo.babel_cross_db_vu_prepare_db1_t1 ORDER BY a;
 GO
 
 ROLLBACK;
@@ -762,20 +762,20 @@ GO
 BEGIN TRAN;
 GO
 
-UPDATE h7739e8_my_babel_cross_db_vu_prepa.dbo.babel_cross_db_vu_prepare_db1_t1
+UPDATE remote_h7739e8_babel_cross_db.dbo.babel_cross_db_vu_prepare_db1_t1
 SET a = m.a * 2
 FROM master.dbo.h7739e8_babel_cross_db_vu_prepare_master_t1 m
-WHERE h7739e8_my_babel_cross_db_vu_prepa.dbo.babel_cross_db_vu_prepare_db1_t1.a = m.a;
+WHERE remote_h7739e8_babel_cross_db.dbo.babel_cross_db_vu_prepare_db1_t1.a = m.a;
 GO
 
-SELECT * FROM h7739e8_my_babel_cross_db_vu_prepa.dbo.babel_cross_db_vu_prepare_db1_t1 ORDER BY a;
+SELECT * FROM remote_h7739e8_babel_cross_db.dbo.babel_cross_db_vu_prepare_db1_t1 ORDER BY a;
 GO
 
 ROLLBACK;
 GO
 
 -- CROSSDB INSERT WITH JOIN - Insert data into my_babel_cross_db_vu_prepare_db1 table using data from both databases
-USE h7739e8_my_babel_cross_db_vu_prepa;
+USE remote_h7739e8_babel_cross_db;
 GO
 
 BEGIN TRAN;
@@ -801,7 +801,7 @@ BEGIN TRAN;
 GO
 
 UPDATE dbo.h7739e8_babel_cross_db_vu_prepare_master_t2
-SET b = (SELECT MAX(a) FROM h7739e8_my_babel_cross_db_vu_prepa.dbo.babel_cross_db_vu_prepare_db1_t1)
+SET b = (SELECT MAX(a) FROM remote_h7739e8_babel_cross_db.dbo.babel_cross_db_vu_prepare_db1_t1)
 WHERE b IS NULL;
 GO
 
@@ -812,7 +812,7 @@ GO
 BEGIN TRAN;
 GO
 
-INSERT INTO h7739e8_my_babel_cross_db_vu_prepa.babel_cross_db_vu_prepare_s2.babel_cross_db_vu_prepare_t2 (name)
+INSERT INTO remote_h7739e8_babel_cross_db.babel_cross_db_vu_prepare_s2.babel_cross_db_vu_prepare_t2 (name)
 SELECT name
 FROM h7739e8_babel_cross_db_vu_prepare_s1.h7739e8_babel_cross_db_vu_prepare_t1;
 GO
@@ -826,7 +826,7 @@ GO
 
 UPDATE t
 SET t.name = v.t1_name
-FROM h7739e8_my_babel_cross_db_vu_prepa.babel_cross_db_vu_prepare_s2.babel_cross_db_vu_prepare_t2 t
+FROM remote_h7739e8_babel_cross_db.babel_cross_db_vu_prepare_s2.babel_cross_db_vu_prepare_t2 t
 JOIN h7739e8_babel_cross_db_vu_prepare_s1.h7739e8_babel_cross_db_vu_prepare_v1 v ON t.id = v.id;
 GO
 
@@ -846,7 +846,7 @@ GO
 DELETE FROM h7739e8_babel_cross_db_vu_prepare_s1.h7739e8_babel_cross_db_vu_prepare_t1;
 GO
 
-USE h7739e8_my_babel_cross_db_vu_prepa;
+USE remote_h7739e8_babel_cross_db;
 GO
 
 DELETE FROM dbo.babel_cross_db_vu_prepare_db1_t1;
@@ -874,7 +874,7 @@ GO
 GRANT SELECT ON h7739e8_babel_cross_db_vu_prepare_s1.h7739e8_babel_cross_db_vu_prepare_t1 TO h7739e8_babel_cross_db_vu_verify_master_usr_with_def_sch;
 GO
 
-USE h7739e8_my_babel_cross_db_vu_prepa;
+USE remote_h7739e8_babel_cross_db;
 GO
 
 CREATE USER babel_cross_db_vu_verify_db1_user_with_def_sch FOR LOGIN h7739e8_babel_cross_db_vu_verify_lgn1 WITH default_schema = babel_cross_db_vu_prepare_s2;
@@ -888,13 +888,13 @@ USE master;
 GO
 
 -- TODO: Fix BABEL-5050
-SELECT * FROM h7739e8_babel_cross_db_vu_prepare_t1; SELECT * FROM h7739e8_my_babel_cross_db_vu_prepa..babel_cross_db_vu_prepare_t2;
+SELECT * FROM h7739e8_babel_cross_db_vu_prepare_t1; SELECT * FROM remote_h7739e8_babel_cross_db..babel_cross_db_vu_prepare_t2;
 GO
 
-SELECT * FROM h7739e8_babel_cross_db_vu_prepare_t1; SELECT * FROM h7739e8_my_babel_cross_db_vu_prepa.babel_cross_db_vu_prepare_s2.babel_cross_db_vu_prepare_t2;
+SELECT * FROM h7739e8_babel_cross_db_vu_prepare_t1; SELECT * FROM remote_h7739e8_babel_cross_db.babel_cross_db_vu_prepare_s2.babel_cross_db_vu_prepare_t2;
 GO
 
-USE h7739e8_my_babel_cross_db_vu_prepa;
+USE remote_h7739e8_babel_cross_db;
 GO
 
 -- TODO: Fix BABEL-5050
@@ -908,7 +908,7 @@ GO
 
 -- cleanup for "Batches for testing default_database and default_schema setting"
 -- tsql
-USE h7739e8_my_babel_cross_db_vu_prepa;
+USE remote_h7739e8_babel_cross_db;
 GO
 
 REVOKE SELECT ON babel_cross_db_vu_prepare_s2.babel_cross_db_vu_prepare_t2 FROM babel_cross_db_vu_verify_db1_user_with_def_sch;
@@ -935,7 +935,7 @@ GO
 USE master
 GO
 
-USE h7739e8_my_babel_cross_db_vu_prepa;
+USE remote_h7739e8_babel_cross_db;
 GO
 
 EXECUTE dbo.babel_5448_p03;
@@ -953,28 +953,28 @@ GO
 USE master;
 GO
 
-SELECT * FROM h7739e8_my_babel_cross_db_vu_prepa.babel_cross_db_vu_prepare_s2.h7739e8_babel_cross_db_vu_prepare_v2 ORDER BY id;
+SELECT * FROM remote_h7739e8_babel_cross_db.babel_cross_db_vu_prepare_s2.h7739e8_babel_cross_db_vu_prepare_v2 ORDER BY id;
 GO
 
-SELECT * FROM (SELECT * FROM h7739e8_my_babel_cross_db_vu_prepa.babel_cross_db_vu_prepare_s2.h7739e8_babel_cross_db_vu_prepare_v2) AS derived ORDER BY id;
+SELECT * FROM (SELECT * FROM remote_h7739e8_babel_cross_db.babel_cross_db_vu_prepare_s2.h7739e8_babel_cross_db_vu_prepare_v2) AS derived ORDER BY id;
 GO
 
-SELECT * FROM (SELECT * FROM (SELECT * FROM h7739e8_my_babel_cross_db_vu_prepa.babel_cross_db_vu_prepare_s2.h7739e8_babel_cross_db_vu_prepare_v2) AS inner_derived) AS outer_derived ORDER BY id;
+SELECT * FROM (SELECT * FROM (SELECT * FROM remote_h7739e8_babel_cross_db.babel_cross_db_vu_prepare_s2.h7739e8_babel_cross_db_vu_prepare_v2) AS inner_derived) AS outer_derived ORDER BY id;
 GO
 
-WITH cte AS (SELECT * FROM h7739e8_my_babel_cross_db_vu_prepa.babel_cross_db_vu_prepare_s2.h7739e8_babel_cross_db_vu_prepare_v2) SELECT * FROM cte ORDER BY id;
+WITH cte AS (SELECT * FROM remote_h7739e8_babel_cross_db.babel_cross_db_vu_prepare_s2.h7739e8_babel_cross_db_vu_prepare_v2) SELECT * FROM cte ORDER BY id;
 GO
 
-WITH cte1 AS (SELECT * FROM h7739e8_my_babel_cross_db_vu_prepa.babel_cross_db_vu_prepare_s2.h7739e8_babel_cross_db_vu_prepare_v2), cte2 AS (SELECT * FROM h7739e8_my_babel_cross_db_vu_prepa.babel_cross_db_vu_prepare_s2.h7739e8_babel_cross_db_vu_prepare_v2) SELECT c1.id, c2.id as id2 FROM cte1 c1 JOIN cte2 c2 ON c1.id = c2.id ORDER BY c1.id;
+WITH cte1 AS (SELECT * FROM remote_h7739e8_babel_cross_db.babel_cross_db_vu_prepare_s2.h7739e8_babel_cross_db_vu_prepare_v2), cte2 AS (SELECT * FROM remote_h7739e8_babel_cross_db.babel_cross_db_vu_prepare_s2.h7739e8_babel_cross_db_vu_prepare_v2) SELECT c1.id, c2.id as id2 FROM cte1 c1 JOIN cte2 c2 ON c1.id = c2.id ORDER BY c1.id;
 GO
 
-SELECT d1.id, d2.id as id2 FROM h7739e8_my_babel_cross_db_vu_prepa.babel_cross_db_vu_prepare_s2.h7739e8_babel_cross_db_vu_prepare_v2 d1 JOIN h7739e8_my_babel_cross_db_vu_prepa.babel_cross_db_vu_prepare_s2.h7739e8_babel_cross_db_vu_prepare_v2 d2 ON d1.id = d2.id ORDER BY d1.id;
+SELECT d1.id, d2.id as id2 FROM remote_h7739e8_babel_cross_db.babel_cross_db_vu_prepare_s2.h7739e8_babel_cross_db_vu_prepare_v2 d1 JOIN remote_h7739e8_babel_cross_db.babel_cross_db_vu_prepare_s2.h7739e8_babel_cross_db_vu_prepare_v2 d2 ON d1.id = d2.id ORDER BY d1.id;
 GO
 
-SELECT * FROM h7739e8_my_babel_cross_db_vu_prepa.babel_cross_db_vu_prepare_s2.h7739e8_babel_cross_db_vu_prepare_v2 v1 WHERE id IN (SELECT id FROM h7739e8_my_babel_cross_db_vu_prepa.babel_cross_db_vu_prepare_s2.h7739e8_babel_cross_db_vu_prepare_v2 v2 WHERE v2.id > 1) ORDER BY id;
+SELECT * FROM remote_h7739e8_babel_cross_db.babel_cross_db_vu_prepare_s2.h7739e8_babel_cross_db_vu_prepare_v2 v1 WHERE id IN (SELECT id FROM remote_h7739e8_babel_cross_db.babel_cross_db_vu_prepare_s2.h7739e8_babel_cross_db_vu_prepare_v2 v2 WHERE v2.id > 1) ORDER BY id;
 GO
 
-SELECT id FROM h7739e8_my_babel_cross_db_vu_prepa.babel_cross_db_vu_prepare_s2.h7739e8_babel_cross_db_vu_prepare_v2 UNION SELECT id FROM h7739e8_my_babel_cross_db_vu_prepa.babel_cross_db_vu_prepare_s2.h7739e8_babel_cross_db_vu_prepare_v2 ORDER BY id;
+SELECT id FROM remote_h7739e8_babel_cross_db.babel_cross_db_vu_prepare_s2.h7739e8_babel_cross_db_vu_prepare_v2 UNION SELECT id FROM remote_h7739e8_babel_cross_db.babel_cross_db_vu_prepare_s2.h7739e8_babel_cross_db_vu_prepare_v2 ORDER BY id;
 GO
 
 -- user should not have access
@@ -982,26 +982,26 @@ GO
 USE master;
 GO
 
-SELECT * FROM h7739e8_my_babel_cross_db_vu_prepa.babel_cross_db_vu_prepare_s2.h7739e8_babel_cross_db_vu_prepare_v2 ORDER BY id;
+SELECT * FROM remote_h7739e8_babel_cross_db.babel_cross_db_vu_prepare_s2.h7739e8_babel_cross_db_vu_prepare_v2 ORDER BY id;
 GO
 
-SELECT * FROM (SELECT * FROM h7739e8_my_babel_cross_db_vu_prepa.babel_cross_db_vu_prepare_s2.h7739e8_babel_cross_db_vu_prepare_v2) AS derived ORDER BY id;
+SELECT * FROM (SELECT * FROM remote_h7739e8_babel_cross_db.babel_cross_db_vu_prepare_s2.h7739e8_babel_cross_db_vu_prepare_v2) AS derived ORDER BY id;
 GO
 
-SELECT * FROM (SELECT * FROM (SELECT * FROM h7739e8_my_babel_cross_db_vu_prepa.babel_cross_db_vu_prepare_s2.h7739e8_babel_cross_db_vu_prepare_v2) AS inner_derived) AS outer_derived ORDER BY id;
+SELECT * FROM (SELECT * FROM (SELECT * FROM remote_h7739e8_babel_cross_db.babel_cross_db_vu_prepare_s2.h7739e8_babel_cross_db_vu_prepare_v2) AS inner_derived) AS outer_derived ORDER BY id;
 GO
 
-WITH cte AS (SELECT * FROM h7739e8_my_babel_cross_db_vu_prepa.babel_cross_db_vu_prepare_s2.h7739e8_babel_cross_db_vu_prepare_v2) SELECT * FROM cte ORDER BY id;
+WITH cte AS (SELECT * FROM remote_h7739e8_babel_cross_db.babel_cross_db_vu_prepare_s2.h7739e8_babel_cross_db_vu_prepare_v2) SELECT * FROM cte ORDER BY id;
 GO
 
-WITH cte1 AS (SELECT * FROM h7739e8_my_babel_cross_db_vu_prepa.babel_cross_db_vu_prepare_s2.h7739e8_babel_cross_db_vu_prepare_v2), cte2 AS (SELECT * FROM h7739e8_my_babel_cross_db_vu_prepa.babel_cross_db_vu_prepare_s2.h7739e8_babel_cross_db_vu_prepare_v2) SELECT c1.id, c2.id as id2 FROM cte1 c1 JOIN cte2 c2 ON c1.id = c2.id ORDER BY c1.id;
+WITH cte1 AS (SELECT * FROM remote_h7739e8_babel_cross_db.babel_cross_db_vu_prepare_s2.h7739e8_babel_cross_db_vu_prepare_v2), cte2 AS (SELECT * FROM remote_h7739e8_babel_cross_db.babel_cross_db_vu_prepare_s2.h7739e8_babel_cross_db_vu_prepare_v2) SELECT c1.id, c2.id as id2 FROM cte1 c1 JOIN cte2 c2 ON c1.id = c2.id ORDER BY c1.id;
 GO
 
-SELECT d1.id, d2.id as id2 FROM h7739e8_my_babel_cross_db_vu_prepa.babel_cross_db_vu_prepare_s2.h7739e8_babel_cross_db_vu_prepare_v2 d1 JOIN h7739e8_my_babel_cross_db_vu_prepa.babel_cross_db_vu_prepare_s2.h7739e8_babel_cross_db_vu_prepare_v2 d2 ON d1.id = d2.id ORDER BY d1.id;
+SELECT d1.id, d2.id as id2 FROM remote_h7739e8_babel_cross_db.babel_cross_db_vu_prepare_s2.h7739e8_babel_cross_db_vu_prepare_v2 d1 JOIN remote_h7739e8_babel_cross_db.babel_cross_db_vu_prepare_s2.h7739e8_babel_cross_db_vu_prepare_v2 d2 ON d1.id = d2.id ORDER BY d1.id;
 GO
 
-SELECT * FROM h7739e8_my_babel_cross_db_vu_prepa.babel_cross_db_vu_prepare_s2.h7739e8_babel_cross_db_vu_prepare_v2 v1 WHERE id IN (SELECT id FROM h7739e8_my_babel_cross_db_vu_prepa.babel_cross_db_vu_prepare_s2.h7739e8_babel_cross_db_vu_prepare_v2 v2 WHERE v2.id > 1) ORDER BY id;
+SELECT * FROM remote_h7739e8_babel_cross_db.babel_cross_db_vu_prepare_s2.h7739e8_babel_cross_db_vu_prepare_v2 v1 WHERE id IN (SELECT id FROM remote_h7739e8_babel_cross_db.babel_cross_db_vu_prepare_s2.h7739e8_babel_cross_db_vu_prepare_v2 v2 WHERE v2.id > 1) ORDER BY id;
 GO
 
-SELECT id FROM h7739e8_my_babel_cross_db_vu_prepa.babel_cross_db_vu_prepare_s2.h7739e8_babel_cross_db_vu_prepare_v2 UNION SELECT id FROM h7739e8_my_babel_cross_db_vu_prepa.babel_cross_db_vu_prepare_s2.h7739e8_babel_cross_db_vu_prepare_v2 ORDER BY id;
+SELECT id FROM remote_h7739e8_babel_cross_db.babel_cross_db_vu_prepare_s2.h7739e8_babel_cross_db_vu_prepare_v2 UNION SELECT id FROM remote_h7739e8_babel_cross_db.babel_cross_db_vu_prepare_s2.h7739e8_babel_cross_db_vu_prepare_v2 ORDER BY id;
 GO

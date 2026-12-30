@@ -63,7 +63,7 @@ GO
 DROP USER h7739e8_babel_cross_db_vu_prepare_u1;
 GO
 
-USE h7739e8_my_babel_cross_db_vu_prepa
+USE remote_h7739e8_babel_cross_db
 GO
 
 DROP TABLE dbo.babel_cross_db_vu_prepare_db1_t1
@@ -120,7 +120,7 @@ GO
 DROP LOGIN h7739e8_babel_cross_db_vu_prepare_l2;
 GO
 
-DROP DATABASE h7739e8_my_babel_cross_db_vu_prepa
+DROP DATABASE remote_h7739e8_babel_cross_db
 GO
 
 DROP PROCEDURE h7739e8_babel_cross_db_vu_prepare_myschema.h7739e8_babel_cross_db_vu_prepare_proc1
