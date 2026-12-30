@@ -1,0 +1,56 @@
+-- tsql
+-- A view keeps the declared length of a scalar UDF result. Replacing the
+-- function from the PostgreSQL endpoint keeps its OID and does not touch the
+-- view, so a longer result must be truncated to the length sent in the metadata.
+CREATE FUNCTION dbo.udf_typmod_pg_n (@p NVARCHAR(30)) RETURNS NVARCHAR(3) AS BEGIN RETURN @p END
+GO
+
+CREATE FUNCTION dbo.udf_typmod_pg_v (@p VARCHAR(30)) RETURNS VARCHAR(3) AS BEGIN RETURN @p END
+GO
+
+CREATE VIEW dbo.udf_typmod_pg_view AS SELECT dbo.udf_typmod_pg_n(N'abcdefghij') AS n, dbo.udf_typmod_pg_v('abcdefghij') AS v
+GO
+
+SELECT * FROM dbo.udf_typmod_pg_view
+GO
+~~START~~
+nvarchar#!#varchar
+abc#!#abc
+~~END~~
+
+
+-- psql
+CREATE OR REPLACE FUNCTION master_dbo.udf_typmod_pg_n("@p" sys.nvarchar) RETURNS sys.nvarchar
+AS $$ BEGIN RETURN @p END $$ LANGUAGE pltsql;
+GO
+
+CREATE OR REPLACE FUNCTION master_dbo.udf_typmod_pg_v("@p" sys."varchar") RETURNS sys."varchar"
+AS $$ BEGIN RETURN @p END $$ LANGUAGE pltsql;
+GO
+
+-- tsql
+-- the view keeps its length, a direct call has none
+SELECT * FROM dbo.udf_typmod_pg_view
+GO
+~~START~~
+nvarchar#!#varchar
+abc#!#abc
+~~END~~
+
+
+SELECT dbo.udf_typmod_pg_n(N'abcdefghij') AS n, dbo.udf_typmod_pg_v('abcdefghij') AS v
+GO
+~~START~~
+nvarchar#!#varchar
+abcdefghij#!#abcdefghij
+~~END~~
+
+
+DROP VIEW dbo.udf_typmod_pg_view
+GO
+
+DROP FUNCTION dbo.udf_typmod_pg_n
+GO
+
+DROP FUNCTION dbo.udf_typmod_pg_v
+GO
