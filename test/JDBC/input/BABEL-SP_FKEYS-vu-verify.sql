@@ -76,3 +76,19 @@ go
 
 EXEC SP_FKEYS @FKTABLE_NAME = 'babel_sp_fkeys_vu_prepare_t4'
 go
+
+-- tables created after the upgrade
+create table babel_sp_fkeys_vu_verify_t1(a int, primary key(a))
+go
+
+create table babel_sp_fkeys_vu_verify_t2(a int, b int, c int, foreign key(b) references babel_sp_fkeys_vu_verify_t1(a))
+go
+
+exec sp_fkeys @pktable_name = 'babel_sp_fkeys_vu_verify_t1'
+go
+
+drop table babel_sp_fkeys_vu_verify_t2
+go
+
+drop table babel_sp_fkeys_vu_verify_t1
+go
