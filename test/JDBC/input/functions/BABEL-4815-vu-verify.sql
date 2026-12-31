@@ -1,6 +1,12 @@
 BEGIN TRANSACTION babel_4815
 GO
 
+DROP VIEW babel_4815_23
+GO
+
+create view babel_4815_23 as select * from babel_4815 where dateadd(day, -5, e ) > a;
+GO
+
 SELECT set_config('debug_parallel_query', '1', true)
 SELECT set_config('parallel_setup_cost', '0', true)
 SELECT set_config('parallel_tuple_cost', '0', true)
