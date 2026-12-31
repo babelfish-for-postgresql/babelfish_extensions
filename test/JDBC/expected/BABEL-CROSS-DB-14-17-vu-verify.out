@@ -1976,21 +1976,21 @@ EXECUTE dbo.sp_test_babel_5448_3;
 GO
 ~~START~~
 nvarchar
-This is correct: master.dbo.hcc7877_sp_test_babel_5448_1
+This is correct: master.dbo.sp_hcc7877_test_babel_5448_1
 ~~END~~
 
 ~~START~~
 nvarchar
-This is correct: master.dbo.hcc7877_sp_test_babel_5448_1
+This is correct: master.dbo.sp_hcc7877_test_babel_5448_1
 ~~END~~
 
 ~~START~~
 nvarchar
-This is correct: master.dbo.hcc7877_sp_test_babel_5448_1
+This is correct: master.dbo.sp_hcc7877_test_babel_5448_1
 ~~END~~
 
 ~~START~~
 nvarchar
-This is correct: master.dbo.hcc7877_sp_test_babel_5448_1
+This is correct: master.dbo.sp_hcc7877_test_babel_5448_1
 ~~END~~
 

@@ -337,33 +337,33 @@ GO
 USE master;
 GO
 
-CREATE PROCEDURE dbo.hcc7877_sp_test_babel_5448_1 AS
+CREATE PROCEDURE dbo.sp_hcc7877_test_babel_5448_1 AS
 BEGIN
-SELECT N'This is correct: master.dbo.hcc7877_sp_test_babel_5448_1'
+SELECT N'This is correct: master.dbo.sp_hcc7877_test_babel_5448_1'
 END;
 GO
 
-CREATE PROCEDURE dbo.hcc7877_sp_test_babel_5448_2 AS
+CREATE PROCEDURE dbo.sp_hcc7877_test_babel_5448_2 AS
 BEGIN
-EXECUTE master..hcc7877_sp_test_babel_5448_1;
-EXECUTE hcc7877_sp_test_babel_5448_1;
-EXECUTE dbo.hcc7877_sp_test_babel_5448_1;
-EXECUTE master.dbo.hcc7877_sp_test_babel_5448_1;
+EXECUTE master..sp_hcc7877_test_babel_5448_1;
+EXECUTE sp_hcc7877_test_babel_5448_1;
+EXECUTE dbo.sp_hcc7877_test_babel_5448_1;
+EXECUTE master.dbo.sp_hcc7877_test_babel_5448_1;
 END;
 GO
 
 USE hcc7877_my_babel_cross_db_vu_prepa;
 GO
 
-CREATE PROCEDURE dbo.hcc7877_sp_test_babel_5448_1 AS
+CREATE PROCEDURE dbo.sp_hcc7877_test_babel_5448_1 AS
 BEGIN
-SELECT N'This is the incorrect database: hcc7877_my_babel_cross_db_vu_prepa.dbo.hcc7877_sp_test_babel_5448_1';
+SELECT N'This is the incorrect database: hcc7877_my_babel_cross_db_vu_prepa.dbo.sp_hcc7877_test_babel_5448_1';
 END;
 GO
 
 CREATE PROCEDURE dbo.sp_test_babel_5448_3 AS
 BEGIN
-EXECUTE master.dbo.hcc7877_sp_test_babel_5448_2;
+EXECUTE master.dbo.sp_hcc7877_test_babel_5448_2;
 END;
 GO
 

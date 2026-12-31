@@ -153,5 +153,5 @@ GO
 DROP PROCEDURE hcc7877_babel_5448_p02, hcc7877_babel_5448_p01
 GO
 
-DROP PROC hcc7877_sp_test_babel_5448_1, hcc7877_sp_test_babel_5448_2
+DROP PROC sp_hcc7877_test_babel_5448_1, sp_hcc7877_test_babel_5448_2
 GO
