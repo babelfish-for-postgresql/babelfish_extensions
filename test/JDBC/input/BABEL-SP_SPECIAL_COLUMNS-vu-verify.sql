@@ -163,3 +163,19 @@ GO
 
 EXEC sp_special_columns @table_name = 'tidentityintbigmulti', @table_owner = 'dbo' , @col_type = 'R', @nullable = 'U', @ODBCVer = 3
 GO
+
+-- table created after the upgrade
+use master
+go
+
+create table babel_sp_special_columns_vu_verify_t1(a int, primary key(a))
+go
+
+exec sp_special_columns @table_name = 'babel_sp_special_columns_vu_verify_t1'
+go
+
+exec sp_column_privileges @table_name = 'babel_sp_special_columns_vu_verify_t1', @column_name = 'a'
+go
+
+drop table babel_sp_special_columns_vu_verify_t1
+go

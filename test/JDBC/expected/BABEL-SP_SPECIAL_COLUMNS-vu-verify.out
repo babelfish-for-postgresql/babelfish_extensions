@@ -491,3 +491,32 @@ smallint#!#varchar#!#smallint#!#varchar#!#int#!#int#!#smallint#!#smallint
 1#!#value_test#!#-5#!#bigint identity#!#19#!#8#!#0#!#1
 ~~END~~
 
+
+-- table created after the upgrade
+use master
+go
+
+create table babel_sp_special_columns_vu_verify_t1(a int, primary key(a))
+go
+
+exec sp_special_columns @table_name = 'babel_sp_special_columns_vu_verify_t1'
+go
+~~START~~
+smallint#!#varchar#!#smallint#!#varchar#!#int#!#int#!#smallint#!#smallint
+1#!#a#!#4#!#int#!#10#!#4#!#0#!#1
+~~END~~
+
+
+exec sp_column_privileges @table_name = 'babel_sp_special_columns_vu_verify_t1', @column_name = 'a'
+go
+~~START~~
+varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar
+master#!#dbo#!#babel_sp_special_columns_vu_verify_t1#!#a#!#dbo#!#dbo#!#INSERT#!#YES
+master#!#dbo#!#babel_sp_special_columns_vu_verify_t1#!#a#!#dbo#!#dbo#!#REFERENCES#!#YES
+master#!#dbo#!#babel_sp_special_columns_vu_verify_t1#!#a#!#dbo#!#dbo#!#SELECT#!#YES
+master#!#dbo#!#babel_sp_special_columns_vu_verify_t1#!#a#!#dbo#!#dbo#!#UPDATE#!#YES
+~~END~~
+
+
+drop table babel_sp_special_columns_vu_verify_t1
+go
