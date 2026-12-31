@@ -1,19 +1,19 @@
 -- Testing rounding behaviour when inserting into the table
-create table smalldatetime_testing ( sm smalldatetime );
-INSERT INTO smalldatetime_testing VALUES('23:40:29.998');
-INSERT INTO smalldatetime_testing VALUES('1992-05-23 23:40:29.998');
-INSERT INTO smalldatetime_testing VALUES('1992-05-23 23:40:29.998');
-INSERT INTO smalldatetime_testing VALUES('1992-05-23 23:40:29.999');
-INSERT INTO smalldatetime_testing VALUES('1992-05-23 23:40:30.000');
-INSERT INTO smalldatetime_testing VALUES('2002-05-23 23:41:29.998');
-INSERT INTO smalldatetime_testing VALUES('2002-05-23 23:41:29.999');
-INSERT INTO smalldatetime_testing VALUES('2002-05-23 23:41:30.000');
-INSERT INTO smalldatetime_testing VALUES('2000-01-01 00:00:29.998');
-INSERT INTO smalldatetime_testing VALUES('2000-01-01 00:00:29.999');
-INSERT INTO smalldatetime_testing VALUES('1999-12-31 23:59:30.000');
-INSERT INTO smalldatetime_testing VALUES('1999-12-31 23:59:29.999');
-INSERT INTO smalldatetime_testing VALUES('1999-12-31 23:59:29.998');
-select * from smalldatetime_testing;
+create table h5c5df1_smalldatetime_testing ( sm smalldatetime );
+INSERT INTO h5c5df1_smalldatetime_testing VALUES('23:40:29.998');
+INSERT INTO h5c5df1_smalldatetime_testing VALUES('1992-05-23 23:40:29.998');
+INSERT INTO h5c5df1_smalldatetime_testing VALUES('1992-05-23 23:40:29.998');
+INSERT INTO h5c5df1_smalldatetime_testing VALUES('1992-05-23 23:40:29.999');
+INSERT INTO h5c5df1_smalldatetime_testing VALUES('1992-05-23 23:40:30.000');
+INSERT INTO h5c5df1_smalldatetime_testing VALUES('2002-05-23 23:41:29.998');
+INSERT INTO h5c5df1_smalldatetime_testing VALUES('2002-05-23 23:41:29.999');
+INSERT INTO h5c5df1_smalldatetime_testing VALUES('2002-05-23 23:41:30.000');
+INSERT INTO h5c5df1_smalldatetime_testing VALUES('2000-01-01 00:00:29.998');
+INSERT INTO h5c5df1_smalldatetime_testing VALUES('2000-01-01 00:00:29.999');
+INSERT INTO h5c5df1_smalldatetime_testing VALUES('1999-12-31 23:59:30.000');
+INSERT INTO h5c5df1_smalldatetime_testing VALUES('1999-12-31 23:59:29.999');
+INSERT INTO h5c5df1_smalldatetime_testing VALUES('1999-12-31 23:59:29.998');
+select * from h5c5df1_smalldatetime_testing;
 go
 ~~ROW COUNT: 1~~
 
@@ -60,10 +60,10 @@ smalldatetime
 
 
 -- Test comparision with datetime/smalldatetime/date
-select * from smalldatetime_testing where sm >= cast('2000-01-01 00:00:59' as smalldatetime);
-select * from smalldatetime_testing where sm >= cast('1992-05-23 23:40:00' as datetime) 
+select * from h5c5df1_smalldatetime_testing where sm >= cast('2000-01-01 00:00:59' as smalldatetime);
+select * from h5c5df1_smalldatetime_testing where sm >= cast('1992-05-23 23:40:00' as datetime) 
                     and sm < cast('1992-05-23 23:41:00' as datetime);
-select * from smalldatetime_testing where sm < cast(cast('1992-05-24' as date) as smalldatetime);
+select * from h5c5df1_smalldatetime_testing where sm < cast(cast('1992-05-24' as date) as smalldatetime);
 go
 ~~START~~
 smalldatetime
@@ -295,9 +295,9 @@ smalldatetime
 
 
 -- Test smalldatetime default value
-create table t1 (a smalldatetime, b int);
-insert into t1 (b) values (1);
-select a from t1 where b = 1;
+create table h5c5df1_t1 (a smalldatetime, b int);
+insert into h5c5df1_t1 (b) values (1);
+select a from h5c5df1_t1 where b = 1;
 go
 ~~ROW COUNT: 1~~
 
@@ -378,6 +378,6 @@ May
 
 
 -- Clean up
-drop table smalldatetime_testing;
-drop table t1;
+drop table h5c5df1_smalldatetime_testing;
+drop table h5c5df1_t1;
 go

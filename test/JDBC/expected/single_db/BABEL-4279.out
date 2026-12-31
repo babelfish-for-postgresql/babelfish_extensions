@@ -369,30 +369,30 @@ GO
 DROP TABLE test_babel_4279_t1;
 GO
 
-CREATE TABLE t2(c int)
+CREATE TABLE ha0a9db_t2(c int)
 GO
 
-CREATE TABLE t1(c int)
+CREATE TABLE ha0a9db_t1(c int)
 GO
 
 -- should not crash when column followed by '\n'|'\t' etc.
-CREATE VIEW v
+CREATE VIEW ha0a9db_v
 AS
-SELECT t1.c
-FROM	dbo.t2 INNER JOIN t1  
-ON t2.c = t1.c
+SELECT ha0a9db_t1.c
+FROM	dbo.ha0a9db_t2 INNER JOIN ha0a9db_t1  
+ON ha0a9db_t2.c = ha0a9db_t1.c
 GO
 
-DROP VIEW v
+DROP VIEW ha0a9db_v
 GO
 
-DROP TABLE t2
+DROP TABLE ha0a9db_t2
 GO
 
-DROP TABLE t1
+DROP TABLE ha0a9db_t1
 GO
 
-CREATE TABLE t3(RecordEntryId bigint NOT NULL)	
+CREATE TABLE ha0a9db_t3(RecordEntryId bigint NOT NULL)	
 GO
 
 CREATE FUNCTION tvf_t3(@UserId BIGINT)
@@ -401,12 +401,12 @@ AS
 RETURN 
 (
 select	rp.RecordEntryId
-from	dbo.t3 rp
+from	dbo.ha0a9db_t3 rp
 )
 GO
 
 DROP FUNCTION tvf_t3
 GO
 
-DROP TABLE t3
+DROP TABLE ha0a9db_t3
 GO

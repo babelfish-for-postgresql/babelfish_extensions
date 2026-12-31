@@ -1,28 +1,28 @@
 -- Testing inserting into the table
-create table datetime2_testing ( dt DATETIME2 );
-INSERT INTO datetime2_testing VALUES('1753-1-1 00:00:00.000');
-INSERT INTO datetime2_testing VALUES('9999-12-31 23:59:59.998');
-INSERT INTO datetime2_testing VALUES('1992-05-23 23:40:29.999');
-INSERT INTO datetime2_testing VALUES('1992-05-23 23:40:30.000');
-INSERT INTO datetime2_testing VALUES('1999-12-31 23:59:59.998');
-INSERT INTO datetime2_testing VALUES('1999-12-31 23:59:59.999');
-INSERT INTO datetime2_testing VALUES('23:40:29.999');
-INSERT INTO datetime2_testing VALUES('23:40:30.000');
-INSERT INTO datetime2_testing VALUES('2020-03-14');
-select * from datetime2_testing;
+create table h65f6a6_datetime2_testing ( dt DATETIME2 );
+INSERT INTO h65f6a6_datetime2_testing VALUES('1753-1-1 00:00:00.000');
+INSERT INTO h65f6a6_datetime2_testing VALUES('9999-12-31 23:59:59.998');
+INSERT INTO h65f6a6_datetime2_testing VALUES('1992-05-23 23:40:29.999');
+INSERT INTO h65f6a6_datetime2_testing VALUES('1992-05-23 23:40:30.000');
+INSERT INTO h65f6a6_datetime2_testing VALUES('1999-12-31 23:59:59.998');
+INSERT INTO h65f6a6_datetime2_testing VALUES('1999-12-31 23:59:59.999');
+INSERT INTO h65f6a6_datetime2_testing VALUES('23:40:29.999');
+INSERT INTO h65f6a6_datetime2_testing VALUES('23:40:30.000');
+INSERT INTO h65f6a6_datetime2_testing VALUES('2020-03-14');
+select * from h65f6a6_datetime2_testing;
 go
 
 -- Test comparision with datetimeoffset/datetime/smalldatetime/date/time
-select * from datetime2_testing where dt > cast('2079-06-06 23:59:12.345678 -9:30' as datetimeoffset);
+select * from h65f6a6_datetime2_testing where dt > cast('2079-06-06 23:59:12.345678 -9:30' as datetimeoffset);
 go
-select * from datetime2_testing where dt >= cast('2000-01-01 00:00:59' as smalldatetime);
+select * from h65f6a6_datetime2_testing where dt >= cast('2000-01-01 00:00:59' as smalldatetime);
 go
-select * from datetime2_testing where dt >= cast('1992-05-23 23:40:00' as datetime) 
+select * from h65f6a6_datetime2_testing where dt >= cast('1992-05-23 23:40:00' as datetime) 
                     and dt < cast('1992-05-23 23:41:00' as datetime);
 go
-select * from datetime2_testing where dt < cast('1992-05-24' as date);
+select * from h65f6a6_datetime2_testing where dt < cast('1992-05-24' as date);
 go
-select * from datetime2_testing where dt < cast('12:34:56.789' as time);
+select * from h65f6a6_datetime2_testing where dt < cast('12:34:56.789' as time);
 go
 
 -- Testing rounding for different typmod
@@ -179,11 +179,11 @@ select cast('8888-12-31 23:59:59.999999' as datetime2);
 go
 
 -- Test datetime2 default value
-create table t1 (a datetime2, b int);
+create table h65f6a6_t1 (a datetime2, b int);
 go
-insert into t1 (b) values (1);
+insert into h65f6a6_t1 (b) values (1);
 go
-select a from t1 where b = 1;
+select a from h65f6a6_t1 where b = 1;
 go
 
 -- Test datetime2 as parameter for time related functions
@@ -230,7 +230,7 @@ select pg_typeof(c1) FROM (SELECT cast('2016-12-26 23:30:05' as datetime2) as C1
 go
 
 -- Clean up
-drop table datetime2_testing;
+drop table h65f6a6_datetime2_testing;
 go
-drop table t1;
+drop table h65f6a6_t1;
 go

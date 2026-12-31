@@ -16,19 +16,19 @@ GO
 ~~ROW COUNT: 5~~
 
 
-CREATE TYPE TestUDT FROM decimal(10,4);
+CREATE TYPE h0a2759_TestUDT FROM decimal(10,4);
 GO
 
-CREATE TABLE TestTypes (
+CREATE TABLE h0a2759_TestTypes (
     IntCol int,
     FloatCol float,
     SmallIntCol smallint,
     NumericCol numeric(10,5),
-    UDTCol TestUDT
+    UDTCol h0a2759_TestUDT
 );
 GO
 
-INSERT INTO TestTypes VALUES
+INSERT INTO h0a2759_TestTypes VALUES
 (100, 100.5, 10, 100.12345, 100.1234),
 (200, 200.5, 20, 200.12345, 200.1234);
 GO

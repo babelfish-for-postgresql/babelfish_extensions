@@ -2,10 +2,10 @@
 -- Tests for ISNUMERIC function
 --
 
-DROP TABLE IF EXISTS test_table
+DROP TABLE IF EXISTS h2f2fcc_test_table
 GO
 
-CREATE TABLE test_table (
+CREATE TABLE h2f2fcc_test_table (
     bigint_type bigint,
     int_type int,
     smallint_type smallint,
@@ -16,7 +16,7 @@ CREATE TABLE test_table (
     float_type float)
 GO
 
-INSERT INTO test_table (
+INSERT INTO h2f2fcc_test_table (
     bigint_type,
     int_type,
     smallint_type,
@@ -47,7 +47,7 @@ SELECT
     floor(decimal_type),
     floor(numeric_type),
     floor(float_type)
-FROM test_table
+FROM h2f2fcc_test_table
 GO
 
 -- Check correctness of return types for floor function
@@ -60,7 +60,7 @@ SELECT
     cast(pg_typeof(floor(decimal_type)) as varchar(10)),
     cast(pg_typeof(floor(numeric_type)) as varchar(10)),
     cast(pg_typeof(floor(float_type)) as varchar(10))
-FROM test_table
+FROM h2f2fcc_test_table
 GO
 
 -- Check correctness of values for ceiling function
@@ -73,7 +73,7 @@ SELECT
     ceiling(decimal_type),
     ceiling(numeric_type),
     ceiling(float_type)
-FROM test_table
+FROM h2f2fcc_test_table
 GO
 
 -- Check correctness of return types for ceiling function
@@ -86,9 +86,9 @@ SELECT
     cast(pg_typeof(ceiling(decimal_type)) as varchar(10)),
     cast(pg_typeof(ceiling(numeric_type)) as varchar(10)),
     cast(pg_typeof(ceiling(float_type)) as varchar(10))
-FROM test_table
+FROM h2f2fcc_test_table
 GO
 
 --Cleanup
-DROP TABLE test_table
+DROP TABLE h2f2fcc_test_table
 GO

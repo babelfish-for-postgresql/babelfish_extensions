@@ -19,7 +19,7 @@ GO
 CREATE VIEW test_validcurrency AS SELECT CAST('$10050.78' AS MONEY) AS Amount;
 GO
 
-CREATE VIEW test1 AS SELECT CAST('$ ' AS MONEY) AS Amount;
+CREATE VIEW hd54a2e_test1 AS SELECT CAST('$ ' AS MONEY) AS Amount;
 GO
 
 --Function
@@ -40,7 +40,7 @@ BEGIN
 END;
 GO
 
-CREATE TABLE transactions (
+CREATE TABLE hd54a2e_transactions (
     id INT,
     debit MONEY,
     credit MONEY,
@@ -51,7 +51,7 @@ CREATE TABLE transactions (
 GO
 
 --insert data with dates
-INSERT INTO transactions VALUES
+INSERT INTO hd54a2e_transactions VALUES
 (1, '$100.00', '€95.00', '$5.00', '2024-01-15', '$1500.00'),
 (2, '£75.50', '$80.00', '-$4.50', '2024-01-20', '$500.00'),
 (3, '$400.00', '$390.00', '$10.00', '2024-03-15', '$900.00');

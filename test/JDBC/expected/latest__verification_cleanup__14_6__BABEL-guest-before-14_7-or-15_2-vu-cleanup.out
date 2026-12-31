@@ -1,5 +1,5 @@
 -- tsql
-drop login babel_2571_login1
+drop login h38743b_babel_2571_login1
 go
 
 drop database babel_2571_db_guest;

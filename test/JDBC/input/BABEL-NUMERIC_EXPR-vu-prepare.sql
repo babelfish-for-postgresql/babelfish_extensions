@@ -12,19 +12,19 @@ INSERT INTO BABEL_5454_T2 (COL1_T2, COL2_T2, COL3_T2)
 VALUES ('EUR', 0.12, 1.12345678), ('GBP', 23.87, 2.12345678), ('JPY', 110.50, 3.12345678), ('CAD', 1.25, 4.12345678), ('USD', 1.00 , 5.12345678);
 GO
 
-CREATE TYPE TestUDT FROM decimal(10,4);
+CREATE TYPE h0a2759_TestUDT FROM decimal(10,4);
 GO
 
-CREATE TABLE TestTypes (
+CREATE TABLE h0a2759_TestTypes (
     IntCol int,
     FloatCol float,
     SmallIntCol smallint,
     NumericCol numeric(10,5),
-    UDTCol TestUDT
+    UDTCol h0a2759_TestUDT
 );
 GO
 
-INSERT INTO TestTypes VALUES
+INSERT INTO h0a2759_TestTypes VALUES
 (100, 100.5, 10, 100.12345, 100.1234),
 (200, 200.5, 20, 200.12345, 200.1234);
 GO

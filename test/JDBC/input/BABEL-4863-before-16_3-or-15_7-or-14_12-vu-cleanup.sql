@@ -1,8 +1,8 @@
-drop function if exists babel_4863_func
+drop function if exists hb02e81_babel_4863_func
 GO
-drop function if exists babel_4863_func1
+drop function if exists hb02e81_babel_4863_func1
 GO
-drop procedure if exists babel_4863_proc
+drop procedure if exists hb02e81_babel_4863_proc
 GO
-drop view if exists babel_4863_view
+drop view if exists hb02e81_babel_4863_view
 GO

@@ -1,121 +1,121 @@
 -- CLUSTERED INDEX / NONCLUSTERED IDNEX
-create table t1 ( a int, b int);
+create table h38e801_t1 ( a int, b int);
 GO
 
-create nonclustered index t1_idx1 on t1 (a);
+create nonclustered index t1_idx1 on h38e801_t1 (a);
 GO
 
-create clustered index t1_idx2 on t1(a);
+create clustered index t1_idx2 on h38e801_t1(a);
 GO
 
-create table t2 ( a int, b int, primary key nonclustered (a));
+create table h38e801_t2 ( a int, b int, primary key nonclustered (a));
 GO
-create table t3 ( a int, b int, primary key clustered (a));
+create table h38e801_t3 ( a int, b int, primary key clustered (a));
 GO
-create table t4 ( a int not null, b int, unique nonclustered (a));
+create table h38e801_t4 ( a int not null, b int, unique nonclustered (a));
 GO
-create table t5 ( a int not null, b int, unique clustered (a));
-GO
-
-create table t6 ( a int primary key nonclustered, b int);
-GO
-create table t7 ( a int primary key clustered, b int);
+create table h38e801_t5 ( a int not null, b int, unique clustered (a));
 GO
 
-create table t8 ( a int unique not null, b int);
+create table h38e801_t6 ( a int primary key nonclustered, b int);
 GO
-create table t9 ( a int unique not null, b int);
+create table h38e801_t7 ( a int primary key clustered, b int);
+GO
+
+create table h38e801_t8 ( a int unique not null, b int);
+GO
+create table h38e801_t9 ( a int unique not null, b int);
 GO
 
 -- CREATE INDEX ... ON <filegroup> syntax
-create index t1_idx3 on t1 (a) on [primary];
+create index t1_idx3 on h38e801_t1 (a) on [primary];
 GO
-create index t1_idx4 on t1 (a) on "default";
+create index t1_idx4 on h38e801_t1 (a) on "default";
 GO
 
 -- CREATE TABLE WITH (<table_option> [,...n]) syntax
-create table t12 (a int)
+create table h38e801_t12 (a int)
 with (system_versioning = on (history_table = aaa.bbb, data_consistency_check = off));
 GO
-create table t13 (a int)
+create table h38e801_t13 (a int)
 with (remote_data_archive = on (filter_predicate = null, migration_state = outbound));
 GO
-create table t14 (a int)
+create table h38e801_t14 (a int)
 with (data_deletion = on (filter_column = a, retention_period = 14 day));
 GO
 
 
 -- CREATE TABLE... WITH FILLFACTOR = num
-create table t15 (a int primary key with fillfactor=50);
+create table h38e801_t15 (a int primary key with fillfactor=50);
 GO
 -- ALTER TABLE... WITH FILLFACTOR = num
-create table t16 (a int not null);
+create table h38e801_t16 (a int not null);
 GO
-alter table t16 add primary key (a) with fillfactor=50;
+alter table h38e801_t16 add primary key (a) with fillfactor=50;
 GO
 
 -- check property of the index
-select indexname, indexdef from pg_indexes where tablename like 't_' order by indexname;
+select indexname, indexdef from pg_indexes where tablename like 'h38e801_t_' order by indexname;
 GO
 
 -- CREATE TABLE(..., { PRIMARY KEY | UNIQUE } ...
 --                   ON { partition_scheme | filegroup | "default" }) syntax
 --                   ^
-create table t17(a int, primary key clustered (a) on [PRIMARY]);
+create table h38e801_t17(a int, primary key clustered (a) on [PRIMARY]);
 GO
-create table t18(a int, primary key clustered (a) on [PRIMARY]);
+create table h38e801_t18(a int, primary key clustered (a) on [PRIMARY]);
 GO
-create table t19(a int not null, unique clustered (a) on [PRIMARY]);
+create table h38e801_t19(a int not null, unique clustered (a) on [PRIMARY]);
 GO
-create table t20(a int not null, unique clustered (a) on [PRIMARY]);
+create table h38e801_t20(a int not null, unique clustered (a) on [PRIMARY]);
 GO
 
 -- ALTER TABLE ... ADD [CONSTRAINT ...] DEFAULT ... FOR ...
-create table t21 (a int, b int);
+create table h38e801_t21 (a int, b int);
 GO
-alter table t21 add default 99 for a;
+alter table h38e801_t21 add default 99 for a;
 GO
-insert into t21(b) values (10);
+insert into h38e801_t21(b) values (10);
 GO
-select * from t21;
+select * from h38e801_t21;
 GO
 
-alter table t21 add constraint dflt11 default 11 for a;
+alter table h38e801_t21 add constraint dflt11 default 11 for a;
 GO
-insert into t21(b) values (20);
+insert into h38e801_t21(b) values (20);
 GO
-select * from t21;
+select * from h38e801_t21;
 GO
 
 -- Invalid default value
-alter table t21 add default 'test' for a;
+alter table h38e801_t21 add default 'test' for a;
 GO
 -- Invalid column
-alter table t21 add default 99 for c;
+alter table h38e801_t21 add default 99 for c;
 GO
 -- Invalid table
 alter table t_invalid add default 99 for a;
 GO
 
 -- ALTER TABLE ... WITH [NO]CHECK ADD CONSTRAINT ...
-insert into t21 values (1, 1);
+insert into h38e801_t21 values (1, 1);
 GO
 -- error, not fulfilling constraint chk1
-insert into t21 values (0, 1);
+insert into h38e801_t21 values (0, 1);
 GO
 -- should pass after CHECK/NOCHECK is fully supported
-insert into t21 values (1, 0);
+insert into h38e801_t21 values (1, 0);
 GO
-select * from t21;
+select * from h38e801_t21;
 GO
 
 
 -- ROWGUIDCOL syntax support
-create table t24 (a uniqueidentifier ROWGUIDCOL);
+create table h38e801_t24 (a uniqueidentifier ROWGUIDCOL);
 GO
-create table t25 (a int);
+create table h38e801_t25 (a int);
 GO
-alter table t25 add b uniqueidentifier ROWGUIDCOL;
+alter table h38e801_t25 add b uniqueidentifier ROWGUIDCOL;
 GO
 
 -- computed columns
@@ -208,47 +208,47 @@ SELECT * FROM computed_column_t1
 GO
 
 
-drop table t1;
+drop table h38e801_t1;
 GO
-drop table t2;
+drop table h38e801_t2;
 GO
-drop table t3;
+drop table h38e801_t3;
 GO
-drop table t4;
+drop table h38e801_t4;
 GO
-drop table t5;
+drop table h38e801_t5;
 GO
-drop table t6;
+drop table h38e801_t6;
 GO
-drop table t7;
+drop table h38e801_t7;
 GO
-drop table t8;
+drop table h38e801_t8;
 GO
-drop table t9;
+drop table h38e801_t9;
 GO
-drop table t12;
+drop table h38e801_t12;
 GO
-drop table t13;
+drop table h38e801_t13;
 GO
-drop table t14;
+drop table h38e801_t14;
 GO
-drop table t15;
+drop table h38e801_t15;
 GO
-drop table t16;
+drop table h38e801_t16;
 GO
-drop table t17;
+drop table h38e801_t17;
 GO
-drop table t18;
+drop table h38e801_t18;
 GO
-drop table t19;
+drop table h38e801_t19;
 GO
-drop table t20;
+drop table h38e801_t20;
 GO
-drop table t21;
+drop table h38e801_t21;
 GO
-drop table t24;
+drop table h38e801_t24;
 GO
-drop table t25;
+drop table h38e801_t25;
 GO
 drop table computed_column_t1;
 GO

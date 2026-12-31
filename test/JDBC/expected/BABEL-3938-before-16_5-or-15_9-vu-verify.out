@@ -1,4 +1,4 @@
-SELECT * FROM babel_3938_vu_prepare_view1
+SELECT * FROM h4394a9_babel_3938_vu_prepare_view1
 GO
 ~~START~~
 varchar
@@ -6,7 +6,7 @@ varchar
 ~~END~~
 
 
-SELECT * FROM babel_3938_vu_prepare_view2
+SELECT * FROM h4394a9_babel_3938_vu_prepare_view2
 GO
 ~~START~~
 varchar
@@ -14,7 +14,7 @@ varchar
 ~~END~~
 
 
-EXEC babel_3938_vu_prepare_proc1
+EXEC h4394a9_babel_3938_vu_prepare_proc1
 GO
 ~~START~~
 varchar
@@ -22,7 +22,7 @@ varchar
 ~~END~~
 
 
-EXEC babel_3938_vu_prepare_proc2
+EXEC h4394a9_babel_3938_vu_prepare_proc2
 GO
 ~~START~~
 varchar
@@ -30,7 +30,7 @@ varchar
 ~~END~~
 
 
-SELECT * FROM babel_3938_vu_prepare_func1()
+SELECT * FROM h4394a9_babel_3938_vu_prepare_func1()
 GO
 ~~START~~
 varchar
@@ -38,7 +38,7 @@ varchar
 ~~END~~
 
 
-SELECT * FROM babel_3938_vu_prepare_func2()
+SELECT * FROM h4394a9_babel_3938_vu_prepare_func2()
 GO
 ~~START~~
 varchar
@@ -46,7 +46,7 @@ varchar
 ~~END~~
 
 
-SELECT * FROM babel_3938_vu_prepare_view3
+SELECT * FROM h4394a9_babel_3938_vu_prepare_view3
 GO
 ~~START~~
 text
@@ -54,7 +54,7 @@ true
 ~~END~~
 
 
-SELECT * FROM babel_3938_vu_prepare_view4
+SELECT * FROM h4394a9_babel_3938_vu_prepare_view4
 GO
 ~~START~~
 text
@@ -62,7 +62,7 @@ true
 ~~END~~
 
 
-SELECT * FROM babel_3938_vu_prepare_view5
+SELECT * FROM h4394a9_babel_3938_vu_prepare_view5
 GO
 ~~START~~
 text
@@ -70,7 +70,7 @@ true
 ~~END~~
 
 
-SELECT * FROM babel_3938_vu_prepare_view6
+SELECT * FROM h4394a9_babel_3938_vu_prepare_view6
 GO
 ~~START~~
 text
@@ -78,7 +78,7 @@ true
 ~~END~~
 
 
-SELECT * FROM babel_3938_vu_prepare_view7
+SELECT * FROM h4394a9_babel_3938_vu_prepare_view7
 GO
 ~~START~~
 text

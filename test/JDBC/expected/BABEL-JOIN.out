@@ -1,19 +1,19 @@
-CREATE TABLE t1(
+CREATE TABLE hb7966d_t1(
 	id INT,
 	comment NVARCHAR(20)
 ) 
 go
-CREATE TABLE t2(
+CREATE TABLE hb7966d_t2(
 	id INT,
 	t1_id INT,
 	PRIMARY KEY(id ASC)
 ) 
 go
-INSERT t1 VALUES (1, 'test')	
+INSERT hb7966d_t1 VALUES (1, 'test')	
 go
 ~~ROW COUNT: 1~~
 
-select * from t1 a left join t2 b on b.t1_id = a.id 
+select * from hb7966d_t1 a left join hb7966d_t2 b on b.t1_id = a.id 
 go
 ~~START~~
 int#!#nvarchar#!#int#!#int
@@ -21,6 +21,6 @@ int#!#nvarchar#!#int#!#int
 ~~END~~
 
 
-DROP Table t1
-DROP Table t2
+DROP Table hb7966d_t1
+DROP Table hb7966d_t2
 go

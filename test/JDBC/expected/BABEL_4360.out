@@ -15,7 +15,7 @@ GO
 
 -- psql     currentSchema=master_dbo,public
 
-CREATE PROCEDURE psql_interop_proc1()
+CREATE PROCEDURE ha920c4_psql_interop_proc1()
 AS
 $$
 BEGIN
@@ -25,11 +25,11 @@ END
 $$ LANGUAGE PLPGSQL;
 GO
 
-CREATE PROCEDURE psql_interop_proc2()
+CREATE PROCEDURE ha920c4_psql_interop_proc2()
 AS
 $$
 BEGIN
-  CALL psql_interop_proc1();
+  CALL ha920c4_psql_interop_proc1();
   INSERT INTO babel_4360_t VALUES (98);
 END
 $$ LANGUAGE PLPGSQL;
@@ -37,25 +37,25 @@ GO
 
 -- tsql
 
-CREATE PROCEDURE tsql_interop_proc1
+CREATE PROCEDURE ha920c4_tsql_interop_proc1
 AS
-EXEC psql_interop_proc2;
+EXEC ha920c4_psql_interop_proc2;
 INSERT INTO babel_4360_t VALUES (97);
 GO
 
-CREATE PROCEDURE tsql_interop_proc2
+CREATE PROCEDURE ha920c4_tsql_interop_proc2
 AS
-EXEC tsql_interop_proc1;
+EXEC ha920c4_tsql_interop_proc1;
 INSERT INTO babel_4360_t VALUES (96);
 GO
 
 -- psql     currentSchema=master_dbo,public
 
-CREATE PROCEDURE psql_interop_proc3()
+CREATE PROCEDURE ha920c4_psql_interop_proc3()
 AS
 $$
 BEGIN
-  CALL tsql_interop_proc2();
+  CALL ha920c4_tsql_interop_proc2();
   INSERT INTO babel_4360_t VALUES (95);
 END
 $$ LANGUAGE PLPGSQL;
@@ -65,7 +65,7 @@ CREATE PROCEDURE psql_interop_proc4()
 AS
 $$
 BEGIN
-  CALL psql_interop_proc3();
+  CALL ha920c4_psql_interop_proc3();
   INSERT INTO babel_4360_t VALUES (94);
 END
 $$ LANGUAGE PLPGSQL;
@@ -118,7 +118,7 @@ GO
 
 -- psql     currentSchema=master_dbo,public
 -- alter procedure to throw error
-CREATE OR REPLACE PROCEDURE psql_interop_proc1()
+CREATE OR REPLACE PROCEDURE ha920c4_psql_interop_proc1()
 AS
 $$
 BEGIN
@@ -182,9 +182,9 @@ int
 DROP TABLE babel_4360_t
 GO
 
-DROP PROCEDURE IF EXISTS tsql_interop_proc5, tsql_interop_proc4, tsql_interop_proc3, tsql_interop_proc2, tsql_interop_proc1;
+DROP PROCEDURE IF EXISTS tsql_interop_proc5, tsql_interop_proc4, tsql_interop_proc3, ha920c4_tsql_interop_proc2, ha920c4_tsql_interop_proc1;
 GO
 
 -- psql     currentSchema=master_dbo,public
-DROP PROCEDURE IF EXISTS psql_interop_proc4, psql_interop_proc3, psql_interop_proc2, psql_interop_proc1;
+DROP PROCEDURE IF EXISTS psql_interop_proc4, ha920c4_psql_interop_proc3, ha920c4_psql_interop_proc2, ha920c4_psql_interop_proc1;
 GO

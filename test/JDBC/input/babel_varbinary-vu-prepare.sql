@@ -14,19 +14,19 @@ GO
 
 CREATE VIEW babel_varbinary_test_view1 AS 
 SELECT 
-    t1.maxlen_col + t1.fixedlen_col as max_fixed_addition,
-    t1.fixedlen_col + t1.fixedlen_col as fixed_fixed_addition,
-    t1.maxlen_col + t1.maxlen_col as max_max_addition
-FROM babel_varbinary_test_table1 t1
+    h6ed0d5_t1.maxlen_col + h6ed0d5_t1.fixedlen_col as max_fixed_addition,
+    h6ed0d5_t1.fixedlen_col + h6ed0d5_t1.fixedlen_col as fixed_fixed_addition,
+    h6ed0d5_t1.maxlen_col + h6ed0d5_t1.maxlen_col as max_max_addition
+FROM babel_varbinary_test_table1 h6ed0d5_t1
 ORDER BY max_fixed_addition, fixed_fixed_addition, max_max_addition;
 GO
 
 CREATE VIEW babel_varbinary_test_view2 AS 
 SELECT 
-    t1.maxlen_col + t2.fixedlen_col as max_fixed_addition,
-    t1.fixedlen_col + t2.fixedlen_col as fixed_fixed_addition,
-    t1.maxlen_col + t2.maxlen_col as max_max_addition
-FROM babel_varbinary_test_table1 t1 
+    h6ed0d5_t1.maxlen_col + t2.fixedlen_col as max_fixed_addition,
+    h6ed0d5_t1.fixedlen_col + t2.fixedlen_col as fixed_fixed_addition,
+    h6ed0d5_t1.maxlen_col + t2.maxlen_col as max_max_addition
+FROM babel_varbinary_test_table1 h6ed0d5_t1 
 CROSS JOIN babel_varbinary_test_table1 t2
 ORDER BY max_fixed_addition, fixed_fixed_addition, max_max_addition;
 GO
@@ -65,10 +65,10 @@ RETURNS TABLE
 AS
 RETURN (
     SELECT 
-        t1.maxlen_col + t1.fixedlen_col as max_fixed_addition,
-        t1.fixedlen_col + t1.fixedlen_col as fixed_fixed_addition,
-        t1.maxlen_col + t1.maxlen_col as max_max_addition
-    FROM babel_varbinary_test_table1 t1
+        h6ed0d5_t1.maxlen_col + h6ed0d5_t1.fixedlen_col as max_fixed_addition,
+        h6ed0d5_t1.fixedlen_col + h6ed0d5_t1.fixedlen_col as fixed_fixed_addition,
+        h6ed0d5_t1.maxlen_col + h6ed0d5_t1.maxlen_col as max_max_addition
+    FROM babel_varbinary_test_table1 h6ed0d5_t1
     ORDER BY max_fixed_addition, fixed_fixed_addition, max_max_addition
 );
 GO
@@ -78,10 +78,10 @@ RETURNS TABLE
 AS
 RETURN (
     SELECT 
-        t1.maxlen_col + t2.fixedlen_col as max_fixed_addition,
-        t1.fixedlen_col + t2.fixedlen_col as fixed_fixed_addition,
-        t1.maxlen_col + t2.maxlen_col as max_max_addition
-    FROM babel_varbinary_test_table1 t1 
+        h6ed0d5_t1.maxlen_col + t2.fixedlen_col as max_fixed_addition,
+        h6ed0d5_t1.fixedlen_col + t2.fixedlen_col as fixed_fixed_addition,
+        h6ed0d5_t1.maxlen_col + t2.maxlen_col as max_max_addition
+    FROM babel_varbinary_test_table1 h6ed0d5_t1 
     CROSS JOIN babel_varbinary_test_table1 t2
     ORDER BY max_fixed_addition, fixed_fixed_addition, max_max_addition
 );
@@ -152,10 +152,10 @@ CREATE PROCEDURE babel_varbinary_test_proc1
 AS
 BEGIN
     SELECT 
-        t1.maxlen_col + t1.fixedlen_col as max_fixed_addition,
-        t1.fixedlen_col + t1.fixedlen_col as fixed_fixed_addition,
-        t1.maxlen_col + t1.maxlen_col as max_max_addition
-    FROM babel_varbinary_test_table1 t1
+        h6ed0d5_t1.maxlen_col + h6ed0d5_t1.fixedlen_col as max_fixed_addition,
+        h6ed0d5_t1.fixedlen_col + h6ed0d5_t1.fixedlen_col as fixed_fixed_addition,
+        h6ed0d5_t1.maxlen_col + h6ed0d5_t1.maxlen_col as max_max_addition
+    FROM babel_varbinary_test_table1 h6ed0d5_t1
     ORDER BY max_fixed_addition, fixed_fixed_addition, max_max_addition;
 END;
 GO
@@ -164,10 +164,10 @@ CREATE PROCEDURE babel_varbinary_test_proc2
 AS
 BEGIN
     SELECT 
-        t1.maxlen_col + t2.fixedlen_col as max_fixed_addition,
-        t1.fixedlen_col + t2.fixedlen_col as fixed_fixed_addition,
-        t1.maxlen_col + t2.maxlen_col as max_max_addition
-    FROM babel_varbinary_test_table1 t1 
+        h6ed0d5_t1.maxlen_col + t2.fixedlen_col as max_fixed_addition,
+        h6ed0d5_t1.fixedlen_col + t2.fixedlen_col as fixed_fixed_addition,
+        h6ed0d5_t1.maxlen_col + t2.maxlen_col as max_max_addition
+    FROM babel_varbinary_test_table1 h6ed0d5_t1 
     CROSS JOIN babel_varbinary_test_table1 t2
     ORDER BY max_fixed_addition, fixed_fixed_addition, max_max_addition;
 END;

@@ -1,23 +1,23 @@
 --DATE standard formatting
-CREATE TABLE date_testing(d DATE);
-INSERT INTO date_testing VALUES('');
+CREATE TABLE h89ffeb_date_testing(d DATE);
+INSERT INTO h89ffeb_date_testing VALUES('');
 go
 ~~ROW COUNT: 1~~
 
-INSERT INTO date_testing VALUES('1753-1-1');
+INSERT INTO h89ffeb_date_testing VALUES('1753-1-1');
 go
 ~~ROW COUNT: 1~~
 
-INSERT INTO date_testing VALUES('9999-12-31');
+INSERT INTO h89ffeb_date_testing VALUES('9999-12-31');
 go
 ~~ROW COUNT: 1~~
 
-INSERT INTO date_testing VALUES('1992-05-23');
+INSERT INTO h89ffeb_date_testing VALUES('1992-05-23');
 go
 ~~ROW COUNT: 1~~
 
 
-select * from date_testing;
+select * from h89ffeb_date_testing;
 go
 ~~START~~
 date
@@ -27,7 +27,7 @@ date
 1992-05-23
 ~~END~~
 
-select FORMAT(d, 'd','en-us') from date_testing;
+select FORMAT(d, 'd','en-us') from h89ffeb_date_testing;
 GO
 ~~START~~
 nvarchar
@@ -37,7 +37,7 @@ nvarchar
 5/23/1992
 ~~END~~
 
-select FORMAT(d, 'D','en-us') from date_testing;
+select FORMAT(d, 'D','en-us') from h89ffeb_date_testing;
 GO
 ~~START~~
 nvarchar
@@ -47,7 +47,7 @@ Friday, December 31, 9999
 Saturday, May 23, 1992
 ~~END~~
 
-select FORMAT(d, 'f','en-us') from date_testing;
+select FORMAT(d, 'f','en-us') from h89ffeb_date_testing;
 GO
 ~~START~~
 nvarchar
@@ -57,7 +57,7 @@ Friday, December 31, 9999 12:00 AM
 Saturday, May 23, 1992 12:00 AM
 ~~END~~
 
-select FORMAT(d, 'F','en-us') from date_testing;
+select FORMAT(d, 'F','en-us') from h89ffeb_date_testing;
 GO
 ~~START~~
 nvarchar
@@ -67,7 +67,7 @@ Friday, December 31, 9999 12:00:00 AM
 Saturday, May 23, 1992 12:00:00 AM
 ~~END~~
 
-select FORMAT(d, 'g','en-us') from date_testing;
+select FORMAT(d, 'g','en-us') from h89ffeb_date_testing;
 GO
 ~~START~~
 nvarchar
@@ -77,7 +77,7 @@ nvarchar
 5/23/1992 12:00 AM
 ~~END~~
 
-select FORMAT(d, 'G','en-us') from date_testing;
+select FORMAT(d, 'G','en-us') from h89ffeb_date_testing;
 GO
 ~~START~~
 nvarchar
@@ -87,7 +87,7 @@ nvarchar
 5/23/1992 12:00:00 AM
 ~~END~~
 
-select FORMAT(d, 'R','en-us') from date_testing;
+select FORMAT(d, 'R','en-us') from h89ffeb_date_testing;
 GO
 ~~START~~
 nvarchar
@@ -97,7 +97,7 @@ Fri, 31 Dec 9999 00:00:00 GMT
 Sat, 23 May 1992 00:00:00 GMT
 ~~END~~
 
-select FORMAT(d, 'r','en-us') from date_testing;
+select FORMAT(d, 'r','en-us') from h89ffeb_date_testing;
 GO
 ~~START~~
 nvarchar
@@ -107,7 +107,7 @@ Fri, 31 Dec 9999 00:00:00 GMT
 Sat, 23 May 1992 00:00:00 GMT
 ~~END~~
 
-select FORMAT(d, 's','en-us') from date_testing;
+select FORMAT(d, 's','en-us') from h89ffeb_date_testing;
 GO
 ~~START~~
 nvarchar
@@ -117,7 +117,7 @@ nvarchar
 1992-05-23T00:00:00
 ~~END~~
 
-select FORMAT(d, 't','en-us') from date_testing;
+select FORMAT(d, 't','en-us') from h89ffeb_date_testing;
 GO
 ~~START~~
 nvarchar
@@ -127,7 +127,7 @@ nvarchar
 12:00 AM
 ~~END~~
 
-select FORMAT(d, 'T','en-us') from date_testing;
+select FORMAT(d, 'T','en-us') from h89ffeb_date_testing;
 GO
 ~~START~~
 nvarchar
@@ -137,7 +137,7 @@ nvarchar
 12:00:00 AM
 ~~END~~
 
-select FORMAT(d, 'u','en-us') from date_testing;
+select FORMAT(d, 'u','en-us') from h89ffeb_date_testing;
 GO
 ~~START~~
 nvarchar
@@ -147,7 +147,7 @@ nvarchar
 1992-05-23 00:00:00Z
 ~~END~~
 
-select FORMAT(d, 'U','en-us') from date_testing;
+select FORMAT(d, 'U','en-us') from h89ffeb_date_testing;
 GO
 ~~START~~
 nvarchar
@@ -157,7 +157,7 @@ Friday, December 31, 9999 12:00:00 AM
 Saturday, May 23, 1992 12:00:00 AM
 ~~END~~
 
-select FORMAT(d, 'Y','en-us') from date_testing;
+select FORMAT(d, 'Y','en-us') from h89ffeb_date_testing;
 GO
 ~~START~~
 nvarchar
@@ -167,7 +167,7 @@ December 9999
 May 1992
 ~~END~~
 
-select FORMAT(d, 'y','en-us') from date_testing;
+select FORMAT(d, 'y','en-us') from h89ffeb_date_testing;
 GO
 ~~START~~
 nvarchar
@@ -179,38 +179,38 @@ May 1992
 
 
 --DateTime standard formatting
-create table datetime_testing ( dt DATETIME );
+create table h89ffeb_datetime_testing ( dt DATETIME );
 go
-INSERT INTO datetime_testing VALUES('1753-1-1 00:00:00.000');
-go
-~~ROW COUNT: 1~~
-
-INSERT INTO datetime_testing VALUES('9999-12-31 23:59:59.456');
+INSERT INTO h89ffeb_datetime_testing VALUES('1753-1-1 00:00:00.000');
 go
 ~~ROW COUNT: 1~~
 
-INSERT INTO datetime_testing VALUES('1992-05-23 23:40:30.000');
+INSERT INTO h89ffeb_datetime_testing VALUES('9999-12-31 23:59:59.456');
 go
 ~~ROW COUNT: 1~~
 
-INSERT INTO datetime_testing VALUES('1999-12-31 23:59:59.123');
+INSERT INTO h89ffeb_datetime_testing VALUES('1992-05-23 23:40:30.000');
 go
 ~~ROW COUNT: 1~~
 
-INSERT INTO datetime_testing VALUES('23:40:29.456');
+INSERT INTO h89ffeb_datetime_testing VALUES('1999-12-31 23:59:59.123');
 go
 ~~ROW COUNT: 1~~
 
-INSERT INTO datetime_testing VALUES('23:40:30.000');
+INSERT INTO h89ffeb_datetime_testing VALUES('23:40:29.456');
 go
 ~~ROW COUNT: 1~~
 
-INSERT INTO datetime_testing VALUES('2020-03-14');
+INSERT INTO h89ffeb_datetime_testing VALUES('23:40:30.000');
+go
+~~ROW COUNT: 1~~
+
+INSERT INTO h89ffeb_datetime_testing VALUES('2020-03-14');
 go
 ~~ROW COUNT: 1~~
 
 
-select * from datetime_testing;
+select * from h89ffeb_datetime_testing;
 go
 ~~START~~
 datetime
@@ -223,7 +223,7 @@ datetime
 2020-03-14 00:00:00.0
 ~~END~~
 
-select FORMAT(dt, 'd','en-us') from datetime_testing;
+select FORMAT(dt, 'd','en-us') from h89ffeb_datetime_testing;
 GO
 ~~START~~
 nvarchar
@@ -236,7 +236,7 @@ nvarchar
 3/14/2020
 ~~END~~
 
-select FORMAT(dt, 'D','en-us') from datetime_testing;
+select FORMAT(dt, 'D','en-us') from h89ffeb_datetime_testing;
 GO
 ~~START~~
 nvarchar
@@ -249,7 +249,7 @@ Monday, January 1, 1900
 Saturday, March 14, 2020
 ~~END~~
 
-select FORMAT(dt, 'f','en-us') from datetime_testing;
+select FORMAT(dt, 'f','en-us') from h89ffeb_datetime_testing;
 GO
 ~~START~~
 nvarchar
@@ -262,7 +262,7 @@ Monday, January 1, 1900 11:40 PM
 Saturday, March 14, 2020 12:00 AM
 ~~END~~
 
-select FORMAT(dt, 'F','en-us') from datetime_testing;
+select FORMAT(dt, 'F','en-us') from h89ffeb_datetime_testing;
 GO
 ~~START~~
 nvarchar
@@ -275,7 +275,7 @@ Monday, January 1, 1900 11:40:30 PM
 Saturday, March 14, 2020 12:00:00 AM
 ~~END~~
 
-select FORMAT(dt, 'g','en-us') from datetime_testing;
+select FORMAT(dt, 'g','en-us') from h89ffeb_datetime_testing;
 GO
 ~~START~~
 nvarchar
@@ -288,7 +288,7 @@ nvarchar
 3/14/2020 12:00 AM
 ~~END~~
 
-select FORMAT(dt, 'G','en-us') from datetime_testing;
+select FORMAT(dt, 'G','en-us') from h89ffeb_datetime_testing;
 GO
 ~~START~~
 nvarchar
@@ -301,7 +301,7 @@ nvarchar
 3/14/2020 12:00:00 AM
 ~~END~~
 
-select FORMAT(dt, 'R','en-us') from datetime_testing;
+select FORMAT(dt, 'R','en-us') from h89ffeb_datetime_testing;
 GO
 ~~START~~
 nvarchar
@@ -314,7 +314,7 @@ Mon, 01 Jan 1900 23:40:30 GMT
 Sat, 14 Mar 2020 00:00:00 GMT
 ~~END~~
 
-select FORMAT(dt, 'r','en-us') from datetime_testing;
+select FORMAT(dt, 'r','en-us') from h89ffeb_datetime_testing;
 GO
 ~~START~~
 nvarchar
@@ -327,7 +327,7 @@ Mon, 01 Jan 1900 23:40:30 GMT
 Sat, 14 Mar 2020 00:00:00 GMT
 ~~END~~
 
-select FORMAT(dt, 's','en-us') from datetime_testing;
+select FORMAT(dt, 's','en-us') from h89ffeb_datetime_testing;
 GO
 ~~START~~
 nvarchar
@@ -340,7 +340,7 @@ nvarchar
 2020-03-14T00:00:00
 ~~END~~
 
-select FORMAT(dt, 't','en-us') from datetime_testing;
+select FORMAT(dt, 't','en-us') from h89ffeb_datetime_testing;
 GO
 ~~START~~
 nvarchar
@@ -353,7 +353,7 @@ nvarchar
 12:00 AM
 ~~END~~
 
-select FORMAT(dt, 'T','en-us') from datetime_testing;
+select FORMAT(dt, 'T','en-us') from h89ffeb_datetime_testing;
 GO
 ~~START~~
 nvarchar
@@ -366,7 +366,7 @@ nvarchar
 12:00:00 AM
 ~~END~~
 
-select FORMAT(dt, 'u','en-us') from datetime_testing;
+select FORMAT(dt, 'u','en-us') from h89ffeb_datetime_testing;
 GO
 ~~START~~
 nvarchar
@@ -379,7 +379,7 @@ nvarchar
 2020-03-14 00:00:00Z
 ~~END~~
 
-select FORMAT(dt, 'U','en-us') from datetime_testing;
+select FORMAT(dt, 'U','en-us') from h89ffeb_datetime_testing;
 GO
 ~~START~~
 nvarchar
@@ -392,7 +392,7 @@ Monday, January 1, 1900 11:40:30 PM
 Saturday, March 14, 2020 12:00:00 AM
 ~~END~~
 
-select FORMAT(dt, 'Y','en-us') from datetime_testing;
+select FORMAT(dt, 'Y','en-us') from h89ffeb_datetime_testing;
 GO
 ~~START~~
 nvarchar
@@ -405,7 +405,7 @@ January 1900
 March 2020
 ~~END~~
 
-select FORMAT(dt, 'y','en-us') from datetime_testing;
+select FORMAT(dt, 'y','en-us') from h89ffeb_datetime_testing;
 GO
 ~~START~~
 nvarchar
@@ -420,17 +420,17 @@ March 2020
 
 
 --DATETIME2 standard formatting
-create table datetime2_testing ( dt2 DATETIME2 );
-INSERT INTO datetime2_testing VALUES('0001-1-1 00:00:00');
-INSERT INTO datetime2_testing VALUES('9999-12-31 23:59:59');
-INSERT INTO datetime2_testing VALUES('1992-05-23 23:40:29');
-INSERT INTO datetime2_testing VALUES('1992-05-23 23:40:30');
-INSERT INTO datetime2_testing VALUES('1999-12-31 23:59:59');
-INSERT INTO datetime2_testing VALUES('1999-12-31 23:59:59');
-INSERT INTO datetime2_testing VALUES('23:40:29.236');
-INSERT INTO datetime2_testing VALUES('23:40:30.000');
-INSERT INTO datetime2_testing VALUES('2020-03-14');
-select * from datetime2_testing;
+create table h89ffeb_datetime2_testing ( dt2 DATETIME2 );
+INSERT INTO h89ffeb_datetime2_testing VALUES('0001-1-1 00:00:00');
+INSERT INTO h89ffeb_datetime2_testing VALUES('9999-12-31 23:59:59');
+INSERT INTO h89ffeb_datetime2_testing VALUES('1992-05-23 23:40:29');
+INSERT INTO h89ffeb_datetime2_testing VALUES('1992-05-23 23:40:30');
+INSERT INTO h89ffeb_datetime2_testing VALUES('1999-12-31 23:59:59');
+INSERT INTO h89ffeb_datetime2_testing VALUES('1999-12-31 23:59:59');
+INSERT INTO h89ffeb_datetime2_testing VALUES('23:40:29.236');
+INSERT INTO h89ffeb_datetime2_testing VALUES('23:40:30.000');
+INSERT INTO h89ffeb_datetime2_testing VALUES('2020-03-14');
+select * from h89ffeb_datetime2_testing;
 go
 ~~ROW COUNT: 1~~
 
@@ -463,7 +463,7 @@ datetime2
 2020-03-14 00:00:00.0000000
 ~~END~~
 
-select FORMAT(dt2, 'd','en-us') from datetime2_testing;
+select FORMAT(dt2, 'd','en-us') from h89ffeb_datetime2_testing;
 GO
 ~~START~~
 nvarchar
@@ -478,7 +478,7 @@ nvarchar
 3/14/2020
 ~~END~~
 
-select FORMAT(dt2, 'D','en-us') from datetime2_testing;
+select FORMAT(dt2, 'D','en-us') from h89ffeb_datetime2_testing;
 GO
 ~~START~~
 nvarchar
@@ -493,7 +493,7 @@ Monday, January 1, 1900
 Saturday, March 14, 2020
 ~~END~~
 
-select FORMAT(dt2, 'f','en-us') from datetime2_testing;
+select FORMAT(dt2, 'f','en-us') from h89ffeb_datetime2_testing;
 GO
 ~~START~~
 nvarchar
@@ -508,7 +508,7 @@ Monday, January 1, 1900 11:40 PM
 Saturday, March 14, 2020 12:00 AM
 ~~END~~
 
-select FORMAT(dt2, 'F','en-us') from datetime2_testing;
+select FORMAT(dt2, 'F','en-us') from h89ffeb_datetime2_testing;
 GO
 ~~START~~
 nvarchar
@@ -523,7 +523,7 @@ Monday, January 1, 1900 11:40:30 PM
 Saturday, March 14, 2020 12:00:00 AM
 ~~END~~
 
-select FORMAT(dt2, 'g','en-us') from datetime2_testing;
+select FORMAT(dt2, 'g','en-us') from h89ffeb_datetime2_testing;
 GO
 ~~START~~
 nvarchar
@@ -538,7 +538,7 @@ nvarchar
 3/14/2020 12:00 AM
 ~~END~~
 
-select FORMAT(dt2, 'G','en-us') from datetime2_testing;
+select FORMAT(dt2, 'G','en-us') from h89ffeb_datetime2_testing;
 GO
 ~~START~~
 nvarchar
@@ -553,7 +553,7 @@ nvarchar
 3/14/2020 12:00:00 AM
 ~~END~~
 
-select FORMAT(dt2, 'R','en-us') from datetime2_testing;
+select FORMAT(dt2, 'R','en-us') from h89ffeb_datetime2_testing;
 GO
 ~~START~~
 nvarchar
@@ -568,7 +568,7 @@ Mon, 01 Jan 1900 23:40:30 GMT
 Sat, 14 Mar 2020 00:00:00 GMT
 ~~END~~
 
-select FORMAT(dt2, 'r','en-us') from datetime2_testing;
+select FORMAT(dt2, 'r','en-us') from h89ffeb_datetime2_testing;
 GO
 ~~START~~
 nvarchar
@@ -583,7 +583,7 @@ Mon, 01 Jan 1900 23:40:30 GMT
 Sat, 14 Mar 2020 00:00:00 GMT
 ~~END~~
 
-select FORMAT(dt2, 's','en-us') from datetime2_testing;
+select FORMAT(dt2, 's','en-us') from h89ffeb_datetime2_testing;
 GO
 ~~START~~
 nvarchar
@@ -598,7 +598,7 @@ nvarchar
 2020-03-14T00:00:00
 ~~END~~
 
-select FORMAT(dt2, 't','en-us') from datetime2_testing;
+select FORMAT(dt2, 't','en-us') from h89ffeb_datetime2_testing;
 GO
 ~~START~~
 nvarchar
@@ -613,7 +613,7 @@ nvarchar
 12:00 AM
 ~~END~~
 
-select FORMAT(dt2, 'T','en-us') from datetime2_testing;
+select FORMAT(dt2, 'T','en-us') from h89ffeb_datetime2_testing;
 GO
 ~~START~~
 nvarchar
@@ -628,7 +628,7 @@ nvarchar
 12:00:00 AM
 ~~END~~
 
-select FORMAT(dt2, 'u','en-us') from datetime2_testing;
+select FORMAT(dt2, 'u','en-us') from h89ffeb_datetime2_testing;
 GO
 ~~START~~
 nvarchar
@@ -643,7 +643,7 @@ nvarchar
 2020-03-14 00:00:00Z
 ~~END~~
 
-select FORMAT(dt2, 'U','en-us') from datetime2_testing;
+select FORMAT(dt2, 'U','en-us') from h89ffeb_datetime2_testing;
 GO
 ~~START~~
 nvarchar
@@ -658,7 +658,7 @@ Monday, January 1, 1900 11:40:30 PM
 Saturday, March 14, 2020 12:00:00 AM
 ~~END~~
 
-select FORMAT(dt2, 'Y','en-us') from datetime2_testing;
+select FORMAT(dt2, 'Y','en-us') from h89ffeb_datetime2_testing;
 GO
 ~~START~~
 nvarchar
@@ -673,7 +673,7 @@ January 1900
 March 2020
 ~~END~~
 
-select FORMAT(dt2, 'y','en-us') from datetime2_testing;
+select FORMAT(dt2, 'y','en-us') from h89ffeb_datetime2_testing;
 GO
 ~~START~~
 nvarchar
@@ -690,11 +690,11 @@ March 2020
 
 
 --SMALLDATETIME standard formatting
-create table smalldatetime_testing ( sdt smalldatetime );
-INSERT INTO smalldatetime_testing VALUES('1990-05-23 23:40:29');
-INSERT INTO smalldatetime_testing VALUES('2022-12-31 23:59:59');
-INSERT INTO smalldatetime_testing VALUES('2079-06-06 22:59:59');
-select * from smalldatetime_testing;
+create table h89ffeb_smalldatetime_testing ( sdt smalldatetime );
+INSERT INTO h89ffeb_smalldatetime_testing VALUES('1990-05-23 23:40:29');
+INSERT INTO h89ffeb_smalldatetime_testing VALUES('2022-12-31 23:59:59');
+INSERT INTO h89ffeb_smalldatetime_testing VALUES('2079-06-06 22:59:59');
+select * from h89ffeb_smalldatetime_testing;
 go
 ~~ROW COUNT: 1~~
 
@@ -709,7 +709,7 @@ smalldatetime
 2079-06-06 23:00:00.0
 ~~END~~
 
-select FORMAT(sdt, 'd','en-us') from smalldatetime_testing;
+select FORMAT(sdt, 'd','en-us') from h89ffeb_smalldatetime_testing;
 GO
 ~~START~~
 nvarchar
@@ -718,7 +718,7 @@ nvarchar
 6/6/2079
 ~~END~~
 
-select FORMAT(sdt, 'D','en-us') from smalldatetime_testing;
+select FORMAT(sdt, 'D','en-us') from h89ffeb_smalldatetime_testing;
 GO
 ~~START~~
 nvarchar
@@ -727,7 +727,7 @@ Sunday, January 1, 2023
 Tuesday, June 6, 2079
 ~~END~~
 
-select FORMAT(sdt, 'f','en-us') from smalldatetime_testing;
+select FORMAT(sdt, 'f','en-us') from h89ffeb_smalldatetime_testing;
 GO
 ~~START~~
 nvarchar
@@ -736,7 +736,7 @@ Sunday, January 1, 2023 12:00 AM
 Tuesday, June 6, 2079 11:00 PM
 ~~END~~
 
-select FORMAT(sdt, 'F','en-us') from smalldatetime_testing;
+select FORMAT(sdt, 'F','en-us') from h89ffeb_smalldatetime_testing;
 GO
 ~~START~~
 nvarchar
@@ -745,7 +745,7 @@ Sunday, January 1, 2023 12:00:00 AM
 Tuesday, June 6, 2079 11:00:00 PM
 ~~END~~
 
-select FORMAT(sdt, 'g','en-us') from smalldatetime_testing;
+select FORMAT(sdt, 'g','en-us') from h89ffeb_smalldatetime_testing;
 GO
 ~~START~~
 nvarchar
@@ -754,7 +754,7 @@ nvarchar
 6/6/2079 11:00 PM
 ~~END~~
 
-select FORMAT(sdt, 'G','en-us') from smalldatetime_testing;
+select FORMAT(sdt, 'G','en-us') from h89ffeb_smalldatetime_testing;
 GO
 ~~START~~
 nvarchar
@@ -763,7 +763,7 @@ nvarchar
 6/6/2079 11:00:00 PM
 ~~END~~
 
-select FORMAT(sdt, 'R','en-us') from smalldatetime_testing;
+select FORMAT(sdt, 'R','en-us') from h89ffeb_smalldatetime_testing;
 GO
 ~~START~~
 nvarchar
@@ -772,7 +772,7 @@ Sun, 01 Jan 2023 00:00:00 GMT
 Tue, 06 Jun 2079 23:00:00 GMT
 ~~END~~
 
-select FORMAT(sdt, 'r','en-us') from smalldatetime_testing;
+select FORMAT(sdt, 'r','en-us') from h89ffeb_smalldatetime_testing;
 GO
 ~~START~~
 nvarchar
@@ -781,7 +781,7 @@ Sun, 01 Jan 2023 00:00:00 GMT
 Tue, 06 Jun 2079 23:00:00 GMT
 ~~END~~
 
-select FORMAT(sdt, 's','en-us') from smalldatetime_testing;
+select FORMAT(sdt, 's','en-us') from h89ffeb_smalldatetime_testing;
 GO
 ~~START~~
 nvarchar
@@ -790,7 +790,7 @@ nvarchar
 2079-06-06T23:00:00
 ~~END~~
 
-select FORMAT(sdt, 't','en-us') from smalldatetime_testing;
+select FORMAT(sdt, 't','en-us') from h89ffeb_smalldatetime_testing;
 GO
 ~~START~~
 nvarchar
@@ -799,7 +799,7 @@ nvarchar
 11:00 PM
 ~~END~~
 
-select FORMAT(sdt, 'T','en-us') from smalldatetime_testing;
+select FORMAT(sdt, 'T','en-us') from h89ffeb_smalldatetime_testing;
 GO
 ~~START~~
 nvarchar
@@ -808,7 +808,7 @@ nvarchar
 11:00:00 PM
 ~~END~~
 
-select FORMAT(sdt, 'u','en-us') from smalldatetime_testing;
+select FORMAT(sdt, 'u','en-us') from h89ffeb_smalldatetime_testing;
 GO
 ~~START~~
 nvarchar
@@ -817,7 +817,7 @@ nvarchar
 2079-06-06 23:00:00Z
 ~~END~~
 
-select FORMAT(sdt, 'U','en-us') from smalldatetime_testing;
+select FORMAT(sdt, 'U','en-us') from h89ffeb_smalldatetime_testing;
 GO
 ~~START~~
 nvarchar
@@ -826,7 +826,7 @@ Sunday, January 1, 2023 12:00:00 AM
 Tuesday, June 6, 2079 11:00:00 PM
 ~~END~~
 
-select FORMAT(sdt, 'Y','en-us') from smalldatetime_testing;
+select FORMAT(sdt, 'Y','en-us') from h89ffeb_smalldatetime_testing;
 GO
 ~~START~~
 nvarchar
@@ -835,7 +835,7 @@ January 2023
 June 2079
 ~~END~~
 
-select FORMAT(sdt, 'y','en-us') from smalldatetime_testing;
+select FORMAT(sdt, 'y','en-us') from h89ffeb_smalldatetime_testing;
 GO
 ~~START~~
 nvarchar
@@ -846,13 +846,13 @@ June 2079
 
 
 --TIME standard formatting
-create table time_testing ( ti TIME );
-INSERT INTO time_testing VALUES('');
-INSERT INTO time_testing VALUES('00:00:00.12345');
-INSERT INTO time_testing VALUES('3:53:59');
-INSERT INTO time_testing VALUES('15:5:45.0000');
-INSERT INTO time_testing VALUES('23:59:59.12345');
-select * from time_testing;
+create table h89ffeb_time_testing ( ti TIME );
+INSERT INTO h89ffeb_time_testing VALUES('');
+INSERT INTO h89ffeb_time_testing VALUES('00:00:00.12345');
+INSERT INTO h89ffeb_time_testing VALUES('3:53:59');
+INSERT INTO h89ffeb_time_testing VALUES('15:5:45.0000');
+INSERT INTO h89ffeb_time_testing VALUES('23:59:59.12345');
+select * from h89ffeb_time_testing;
 go
 ~~ROW COUNT: 1~~
 
@@ -873,7 +873,7 @@ time
 23:59:59.1234500
 ~~END~~
 
-select FORMAT(ti, 'c','en-us') from time_testing;
+select FORMAT(ti, 'c','en-us') from h89ffeb_time_testing;
 GO
 ~~START~~
 nvarchar
@@ -884,7 +884,7 @@ nvarchar
 23:59:59.123450
 ~~END~~
 
-select FORMAT(ti, 'd','en-us') from time_testing;
+select FORMAT(ti, 'd','en-us') from h89ffeb_time_testing;
 GO
 ~~START~~
 nvarchar
@@ -895,7 +895,7 @@ nvarchar
 <NULL>
 ~~END~~
 
-select FORMAT(ti, 'D','en-us') from time_testing;
+select FORMAT(ti, 'D','en-us') from h89ffeb_time_testing;
 GO
 ~~START~~
 nvarchar
@@ -906,7 +906,7 @@ nvarchar
 <NULL>
 ~~END~~
 
-select FORMAT(ti, 'f','en-us') from time_testing;
+select FORMAT(ti, 'f','en-us') from h89ffeb_time_testing;
 GO
 ~~START~~
 nvarchar
@@ -917,7 +917,7 @@ nvarchar
 <NULL>
 ~~END~~
 
-select FORMAT(ti, 'F','en-us') from time_testing;
+select FORMAT(ti, 'F','en-us') from h89ffeb_time_testing;
 GO
 ~~START~~
 nvarchar
@@ -928,7 +928,7 @@ nvarchar
 <NULL>
 ~~END~~
 
-select FORMAT(ti, 'g','en-us') from time_testing;
+select FORMAT(ti, 'g','en-us') from h89ffeb_time_testing;
 GO
 ~~START~~
 nvarchar
@@ -937,7 +937,7 @@ nvarchar
 
 ~~ERROR (Message: Format g is not supported currently! Please try again with another format)~~
 
-select FORMAT(ti, 'R','en-us') from time_testing;
+select FORMAT(ti, 'R','en-us') from h89ffeb_time_testing;
 GO
 ~~START~~
 nvarchar
@@ -948,7 +948,7 @@ nvarchar
 <NULL>
 ~~END~~
 
-select FORMAT(ti, 'r','en-us') from time_testing;
+select FORMAT(ti, 'r','en-us') from h89ffeb_time_testing;
 GO
 ~~START~~
 nvarchar
@@ -959,7 +959,7 @@ nvarchar
 <NULL>
 ~~END~~
 
-select FORMAT(ti, 's','en-us') from time_testing;
+select FORMAT(ti, 's','en-us') from h89ffeb_time_testing;
 GO
 ~~START~~
 nvarchar
@@ -970,18 +970,7 @@ nvarchar
 <NULL>
 ~~END~~
 
-select FORMAT(ti, 't','en-us') from time_testing;
-GO
-~~START~~
-nvarchar
-00:00:00
-00:00:00.123450
-03:53:59
-15:05:45
-23:59:59.123450
-~~END~~
-
-select FORMAT(ti, 'T','en-us') from time_testing;
+select FORMAT(ti, 't','en-us') from h89ffeb_time_testing;
 GO
 ~~START~~
 nvarchar
@@ -992,7 +981,18 @@ nvarchar
 23:59:59.123450
 ~~END~~
 
-select FORMAT(ti, 'u','en-us') from time_testing;
+select FORMAT(ti, 'T','en-us') from h89ffeb_time_testing;
+GO
+~~START~~
+nvarchar
+00:00:00
+00:00:00.123450
+03:53:59
+15:05:45
+23:59:59.123450
+~~END~~
+
+select FORMAT(ti, 'u','en-us') from h89ffeb_time_testing;
 GO
 ~~START~~
 nvarchar
@@ -1003,7 +1003,7 @@ nvarchar
 <NULL>
 ~~END~~
 
-select FORMAT(ti, 'U','en-us') from time_testing;
+select FORMAT(ti, 'U','en-us') from h89ffeb_time_testing;
 GO
 ~~START~~
 nvarchar
@@ -1014,7 +1014,7 @@ nvarchar
 <NULL>
 ~~END~~
 
-select FORMAT(ti, 'Y','en-us') from time_testing;
+select FORMAT(ti, 'Y','en-us') from h89ffeb_time_testing;
 GO
 ~~START~~
 nvarchar
@@ -1025,7 +1025,7 @@ nvarchar
 <NULL>
 ~~END~~
 
-select FORMAT(ti, 'y','en-us') from time_testing;
+select FORMAT(ti, 'y','en-us') from h89ffeb_time_testing;
 GO
 ~~START~~
 nvarchar
@@ -1038,14 +1038,14 @@ nvarchar
 
 
 -- Clean up
-drop table date_testing;
+drop table h89ffeb_date_testing;
 go
-drop table datetime_testing;
+drop table h89ffeb_datetime_testing;
 go
-drop table datetime2_testing;
+drop table h89ffeb_datetime2_testing;
 go
-drop table smalldatetime_testing;
+drop table h89ffeb_smalldatetime_testing;
 go
-drop table time_testing;
+drop table h89ffeb_time_testing;
 go
 

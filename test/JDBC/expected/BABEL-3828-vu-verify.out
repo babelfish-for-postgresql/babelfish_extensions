@@ -1,11 +1,11 @@
 -- psql
 select rolname, orig_loginname, type, default_database_name, default_language_name from sys.babelfish_authid_login_ext
-where rolname in ('aduser@BABEL','babeluser') order by rolname;
+where rolname in ('aduser@BABEL','h216c5c_babeluser') order by rolname;
 GO
 ~~START~~
 name#!#"sys"."varchar"#!#bpchar#!#"sys"."varchar"#!#"sys"."varchar"
 aduser@BABEL#!#babel\aduser#!#U#!#master#!#English
-babeluser#!#babeluser#!#S#!#master#!#English
+h216c5c_babeluser#!#h216c5c_babeluser#!#S#!#master#!#English
 ~~END~~
 
 
@@ -16,21 +16,21 @@ int8
 1
 ~~END~~
 
-select count(*) from pg_roles where rolname = 'babeluser';
+select count(*) from pg_roles where rolname = 'h216c5c_babeluser';
 GO
 ~~START~~
 int8
 1
 ~~END~~
 
-select count(*) from pg_roles where rolname = 'babel\babeluser';
+select count(*) from pg_roles where rolname = 'babel\h216c5c_babeluser';
 GO
 ~~START~~
 int8
 0
 ~~END~~
 
-select count(*) from pg_roles where rolname = 'babeluser@BABEL';
+select count(*) from pg_roles where rolname = 'h216c5c_babeluser@BABEL';
 GO
 ~~START~~
 int8

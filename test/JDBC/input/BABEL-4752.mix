@@ -2,26 +2,26 @@
 USE master;
 GO
 
-CREATE LOGIN babel_object_id_login1 WITH PASSWORD = '12345678';
+CREATE LOGIN h40ea00_babel_object_id_login1 WITH PASSWORD = '12345678';
 GO
 
-CREATE USER babel_object_id_master_user1 FOR LOGIN babel_object_id_login1;
+CREATE USER h40ea00_babel_object_id_master_user1 FOR LOGIN h40ea00_babel_object_id_login1;
 GO
 
-CREATE LOGIN babel_object_id_login2 WITH PASSWORD = '12345678';
+CREATE LOGIN h40ea00_babel_object_id_login2 WITH PASSWORD = '12345678';
 GO
 
-CREATE USER babel_object_id_master_user2 FOR LOGIN babel_object_id_login2;
+CREATE USER h40ea00_babel_object_id_master_user2 FOR LOGIN h40ea00_babel_object_id_login2;
 GO
 
--- tsql      user=babel_object_id_login1 password=12345678
+-- tsql      user=h40ea00_babel_object_id_login1 password=12345678
 USE master
 GO
 
 CREATE TABLE #temp(c1 INT PRIMARY KEY, b INT IDENTITY, c CHAR(15) DEFAULT 'Whoops!')
 GO
 
--- tsql      user=babel_object_id_login2 password=12345678
+-- tsql      user=h40ea00_babel_object_id_login2 password=12345678
 USE master
 GO
 
@@ -33,16 +33,16 @@ GO
 USE master;
 GO
 
-DROP USER babel_object_id_master_user1
+DROP USER h40ea00_babel_object_id_master_user1
 GO
 
-DROP USER babel_object_id_master_user2
+DROP USER h40ea00_babel_object_id_master_user2
 GO
 
 -- psql
 -- Need to terminate active session before cleaning up the login
 SELECT pg_terminate_backend(pid) FROM pg_stat_get_activity(NULL)
-WHERE sys.suser_name(usesysid) IN ('babel_object_id_login1', 'babel_object_id_login2')
+WHERE sys.suser_name(usesysid) IN ('h40ea00_babel_object_id_login1', 'h40ea00_babel_object_id_login2')
 AND backend_type = 'client backend' AND usesysid IS NOT NULL;
 GO
 
@@ -52,10 +52,10 @@ SELECT pg_sleep(2);
 GO
 
 -- tsql
-DROP LOGIN babel_object_id_login1;
+DROP LOGIN h40ea00_babel_object_id_login1;
 GO
 
-DROP LOGIN babel_object_id_login2;
+DROP LOGIN h40ea00_babel_object_id_login2;
 GO
 
 -- tsql
@@ -72,14 +72,14 @@ CREATE TABLE defaultTest (ID INT, ProductName varchar(20) DEFAULT 'product')
 INSERT into defaultTest (ID) VALUES (1)
 GO
 
-ALTER TABLE defaultTest ADD CONSTRAINT df_ProductName DEFAULT 'item' FOR ProductName
+ALTER TABLE defaultTest ADD CONSTRAINT h40ea00_df_ProductName DEFAULT 'item' FOR ProductName
 GO
 
 INSERT into defaultTest (ID) VALUES (2)
 GO
 
 BEGIN TRANSACTION
-ALTER TABLE defaultTest ADD CONSTRAINT df_ProductName DEFAULT 'service' FOR ProductName
+ALTER TABLE defaultTest ADD CONSTRAINT h40ea00_df_ProductName DEFAULT 'service' FOR ProductName
 INSERT into defaultTest (ID) VALUES (3)
 select * from defaultTest
 ROLLBACK
@@ -93,45 +93,45 @@ DROP TABLE defaultTest
 GO
 
 -- Test table type
-CREATE TYPE tv_table_constraint AS
+CREATE TYPE h40ea00_tv_table_constraint AS
 TABLE(a VARCHAR(15), b CHAR(15) DEFAULT 'Whoops!')
 GO
 
-DECLARE @tv1 tv_table_constraint;
+DECLARE @tv1 h40ea00_tv_table_constraint;
 INSERT INTO @tv1 (a) VALUES('1')
 
 select * from @tv1
 GO
 
-DROP TYPE tv_table_constraint
+DROP TYPE h40ea00_tv_table_constraint
 GO
 
-CREATE PROCEDURE babel_4752_p1
+CREATE PROCEDURE h40ea00_babel_4752_p1
 AS
     CREATE TABLE #temp(a INT PRIMARY KEY, b INT, c CHAR(15) DEFAULT 'Whoops!') 
     insert into #temp (a, b) values (1, 2)
     select * from #temp
 GO
 
-EXEC babel_4752_p1
+EXEC h40ea00_babel_4752_p1
 GO
 
 CREATE TABLE #temp(a INT PRIMARY KEY, b INT, c CHAR(15) DEFAULT 'Whoops!') 
-EXEC babel_4752_p1
+EXEC h40ea00_babel_4752_p1
 go
 
-CREATE PROCEDURE babel_4752_p2
+CREATE PROCEDURE h40ea00_babel_4752_p2
 AS
     CREATE TABLE #temp(a INT PRIMARY KEY, b INT, c CHAR(15) DEFAULT 'Whoops!') 
     insert into #temp (a, b) values (1, 2)
     select * from #temp
 GO
 
-EXEC babel_4752_p2
+EXEC h40ea00_babel_4752_p2
 GO
 
-DROP PROCEDURE babel_4752_p1
+DROP PROCEDURE h40ea00_babel_4752_p1
 GO
 
-DROP PROCEDURE babel_4752_p2
+DROP PROCEDURE h40ea00_babel_4752_p2
 GO

@@ -1,27 +1,27 @@
 -- Clean up
-drop table babel_datetime_vu_prepare_testing
+drop table h10f22d_babel_datetime_vu_prepare_testing
 go
-drop table babel_datetime_vu_prepare_testing_1
+drop table h10f22d_babel_datetime_vu_prepare_testing_1
 go
-drop view babel_datetime_vu_view1
+drop view h10f22d_babel_datetime_vu_view1
 go
-drop view babel_datetime_vu_view2
+drop view h10f22d_babel_datetime_vu_view2
 go
-drop procedure babel_datetime_vu_procedure
+drop procedure h10f22d_babel_datetime_vu_procedure
 go
-drop function babel_datetime_vu_function1
+drop function h10f22d_babel_datetime_vu_function1
 go
-drop view babel_datetime_varbinary_vu_view1
+drop view h10f22d_babel_datetime_varbinary_vu_view1
 go
-drop view babel_datetime_varbinary_vu_view2
+drop view h10f22d_babel_datetime_varbinary_vu_view2
 go
-drop view babel_datetime_varbinary_vu_view3
+drop view h10f22d_babel_datetime_varbinary_vu_view3
 go
-drop view babel_datetime_varbinary_vu_view4
+drop view h10f22d_babel_datetime_varbinary_vu_view4
 go
-drop procedure babel_datetime_varbinary_vu_procedure
+drop procedure h10f22d_babel_datetime_varbinary_vu_procedure
 go
-drop function babel_datetime_varbinary_vu_function1
+drop function h10f22d_babel_datetime_varbinary_vu_function1
 go
-drop table babel_datetime_varbinary_vu_prepare_testing_2
+drop table h10f22d_babel_datetime_varbinary_vu_prepare_testing_2
 go

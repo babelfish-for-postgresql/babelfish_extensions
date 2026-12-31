@@ -21,5 +21,5 @@ DROP FUNCTION babel_execute_as_caller_function_return_table_1;
 DROP FUNCTION babel_execute_as_caller_function_return_table;
 DROP FUNCTION babel_execute_as_caller_function_return_table_select;
 DROP TABLE babel_execute_as_caller_table_1;
-DROP TABLE babel_execute_as_caller_table;
+DROP TABLE hd26457_babel_execute_as_caller_table;
 GO

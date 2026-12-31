@@ -979,58 +979,58 @@ GO
 SELECT cast('2022-10-30T03:00:00' as datetime)
 GO
 
-select * from babel_4328_datetime_v1
+select * from ha8471b_babel_4328_datetime_v1
 go
 
-exec babel_4328_datetime_p1
+exec ha8471b_babel_4328_datetime_p1
 go
 
-select babel_4328_datetime_f1()
+select ha8471b_babel_4328_datetime_f1()
 go
 
-select * from babel_4328_datetime_v2
+select * from ha8471b_babel_4328_datetime_v2
 go
 
-exec babel_4328_datetime_p2
+exec ha8471b_babel_4328_datetime_p2
 go
 
-select babel_4328_datetime_f2()
+select ha8471b_babel_4328_datetime_f2()
 go
 
-select * from babel_4328_datetime_v3
+select * from ha8471b_babel_4328_datetime_v3
 go
 
-exec babel_4328_datetime_p3
+exec ha8471b_babel_4328_datetime_p3
 go
 
-select babel_4328_datetime_f3()
+select ha8471b_babel_4328_datetime_f3()
 go
 
-select * from babel_4328_datetime_v4
+select * from ha8471b_babel_4328_datetime_v4
 go
 
-exec babel_4328_datetime_p4
+exec ha8471b_babel_4328_datetime_p4
 go
 
-select babel_4328_datetime_f4()
+select ha8471b_babel_4328_datetime_f4()
 go
 
-select * from babel_4328_datetime_v5
+select * from ha8471b_babel_4328_datetime_v5
 go
 
-exec babel_4328_datetime_p5
+exec ha8471b_babel_4328_datetime_p5
 go
 
-select babel_4328_datetime_f5()
+select ha8471b_babel_4328_datetime_f5()
 go
 
-select * from babel_4328_datetime_v6
+select * from ha8471b_babel_4328_datetime_v6
 go
 
-exec babel_4328_datetime_p6
+exec ha8471b_babel_4328_datetime_p6
 go
 
-select babel_4328_datetime_f6()
+select ha8471b_babel_4328_datetime_f6()
 go
 
 SELECT cast('16 apr 2000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000' as datetime)

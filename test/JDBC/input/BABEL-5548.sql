@@ -26,43 +26,43 @@ go
 select .dbo.t5548.a from t5548;
 GO
 
-CREATE TABLE GEOSPATIALPOINTEMPTYdt (geom geometry, geog geography);
+CREATE TABLE h7d2478_GEOSPATIALPOINTEMPTYdt (geom geometry, geog geography);
 GO
 
-select .GEOSPATIALPOINTEMPTYdt.geom.STAsText() from GEOSPATIALPOINTEMPTYdt
+select .h7d2478_GEOSPATIALPOINTEMPTYdt.geom.STAsText() from h7d2478_GEOSPATIALPOINTEMPTYdt
 GO
 
-select ..geom.STAsText() from GEOSPATIALPOINTEMPTYdt
+select ..geom.STAsText() from h7d2478_GEOSPATIALPOINTEMPTYdt
 GO
 
-select dbo.GEOSPATIALPOINTEMPTYdt.geom.STAsText() from GEOSPATIALPOINTEMPTYdt
+select dbo.h7d2478_GEOSPATIALPOINTEMPTYdt.geom.STAsText() from h7d2478_GEOSPATIALPOINTEMPTYdt
 GO
 
-CREATE TABLE TestSpatialFunction_YourTableTemp ( ID INT PRIMARY KEY, PointColumn geometry ); 
+CREATE TABLE h7d2478_TestSpatialFunction_YourTableTemp ( ID INT PRIMARY KEY, PointColumn geometry ); 
 GO
 
-INSERT INTO TestSpatialFunction_YourTableTemp (ID, PointColumn) VALUES (1, geometry::Point(3.0, 4.0, 4326)), (2, geometry::Point(5.0, 6.0, 4326)), (3, geometry::Point(3.0, 4.0, 0));
+INSERT INTO h7d2478_TestSpatialFunction_YourTableTemp (ID, PointColumn) VALUES (1, geometry::Point(3.0, 4.0, 4326)), (2, geometry::Point(5.0, 6.0, 4326)), (3, geometry::Point(3.0, 4.0, 0));
 GO
 
-SELECT TestSpatialFunction_YourTableTemp.PointColumn.STSrid from TestSpatialFunction_YourTableTemp
+SELECT h7d2478_TestSpatialFunction_YourTableTemp.PointColumn.STSrid from h7d2478_TestSpatialFunction_YourTableTemp
 GO
 
-select PointColumn.STSrid from TestSpatialFunction_YourTableTemp
+select PointColumn.STSrid from h7d2478_TestSpatialFunction_YourTableTemp
 GO
 
-select .PointColumn.STSrid from TestSpatialFunction_YourTableTemp
+select .PointColumn.STSrid from h7d2478_TestSpatialFunction_YourTableTemp
 GO
 
-select .TestSpatialFunction_YourTableTemp.PointColumn.STSrid from TestSpatialFunction_YourTableTemp
+select .h7d2478_TestSpatialFunction_YourTableTemp.PointColumn.STSrid from h7d2478_TestSpatialFunction_YourTableTemp
 GO
 
-select dbo.TestSpatialFunction_YourTableTemp.PointColumn.STSrid from TestSpatialFunction_YourTableTemp
+select dbo.h7d2478_TestSpatialFunction_YourTableTemp.PointColumn.STSrid from h7d2478_TestSpatialFunction_YourTableTemp
 GO
 
-drop table TestSpatialFunction_YourTableTemp
+drop table h7d2478_TestSpatialFunction_YourTableTemp
 GO
 
-drop table GEOSPATIALPOINTEMPTYdt
+drop table h7d2478_GEOSPATIALPOINTEMPTYdt
 GO
 
 drop table t5548;

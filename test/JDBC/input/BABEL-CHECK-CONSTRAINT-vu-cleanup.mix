@@ -1,5 +1,5 @@
 -- tsql
-DROP TABLE [dbo].[alter_table_check_constraint]
+DROP TABLE [dbo].[h70cae0_alter_table_check_constraint]
 GO
 
 DROP TABLE check_constraint

@@ -1,8 +1,8 @@
 -- tsql
-CREATE LOGIN owner WITH PASSWORD = '12345678'
+CREATE LOGIN heb1f8f_owner WITH PASSWORD = '12345678'
 GO
 
-ALTER ROLE sysadmin ADD MEMBER owner
+ALTER ROLE sysadmin ADD MEMBER heb1f8f_owner
 GO
 
 CREATE DATABASE babel_extended_properties_db

@@ -13,7 +13,7 @@ GO
 
 
 -- test executing pltsql trigger in postgres dialect
-CREATE TABLE employees(
+CREATE TABLE h5b66c9_employees(
    id SERIAL PRIMARY KEY,
    first_name VARCHAR(40) NOT NULL,
    last_name VARCHAR(40) NOT NULL
@@ -28,15 +28,15 @@ CREATE TABLE employee_audits (
 GO
 
 
-INSERT INTO employees (first_name, last_name) VALUES ('A', 'B');
-INSERT INTO employees (first_name, last_name) VALUES ('C', 'D');
-SELECT * FROM employees;
+INSERT INTO h5b66c9_employees (first_name, last_name) VALUES ('A', 'B');
+INSERT INTO h5b66c9_employees (first_name, last_name) VALUES ('C', 'D');
+SELECT * FROM h5b66c9_employees;
 GO
 
-UPDATE employees SET last_name = 'E' WHERE ID = 2;
+UPDATE h5b66c9_employees SET last_name = 'E' WHERE ID = 2;
 GO
 
-SELECT * FROM employees;
+SELECT * FROM h5b66c9_employees;
 GO
 SELECT * FROM employee_audits;
 GO
@@ -44,7 +44,7 @@ GO
 -- cleanup
 drop function test_func;
 GO
-drop table employees;
+drop table h5b66c9_employees;
 GO
 drop table employee_audits;
 GO
@@ -699,29 +699,29 @@ SELECT ROUND(-150.75, 0, 1);
 GO
 
 -- test SELECT ROUND(col, )
-create table t1 (col numeric(4,2));
+create table h5b66c9_t1 (col numeric(4,2));
 GO
-insert into t1 values (64.24);
-insert into t1 values (79.65);
-insert into t1 values (NULL);
+insert into h5b66c9_t1 values (64.24);
+insert into h5b66c9_t1 values (79.65);
+insert into h5b66c9_t1 values (NULL);
 GO
-select ROUND(col, 3) from t1;
+select ROUND(col, 3) from h5b66c9_t1;
 GO
-select ROUND(col, 2) from t1;
+select ROUND(col, 2) from h5b66c9_t1;
 GO
-select ROUND(col, 1) from t1;
+select ROUND(col, 1) from h5b66c9_t1;
 GO
-select ROUND(col, 0) from t1;
+select ROUND(col, 0) from h5b66c9_t1;
 GO
-select ROUND(col, -1) from t1;
+select ROUND(col, -1) from h5b66c9_t1;
 GO
-select ROUND(col, -2) from t1;
+select ROUND(col, -2) from h5b66c9_t1;
 GO
-select ROUND(col, -3) from t1;
+select ROUND(col, -3) from h5b66c9_t1;
 GO
-select ROUND(col, 1, 1) from t1;
+select ROUND(col, 1, 1) from h5b66c9_t1;
 GO
-drop table t1;
+drop table h5b66c9_t1;
 GO
 
 -- test DAY function
@@ -779,84 +779,84 @@ select DATALENGTH(SPACE(5));
 GO
 
 -- test COUNT and COUNT_BIG aggregate function
-CREATE TABLE t2(a int, b int);
+CREATE TABLE h5b66c9_t2(a int, b int);
 GO
-INSERT INTO t2 VALUES(1, 100);
-INSERT INTO t2 VALUES(2, 200);
-INSERT INTO t2 VALUES(NULL, 300);
-INSERT INTO t2 VALUES(2, 400);
+INSERT INTO h5b66c9_t2 VALUES(1, 100);
+INSERT INTO h5b66c9_t2 VALUES(2, 200);
+INSERT INTO h5b66c9_t2 VALUES(NULL, 300);
+INSERT INTO h5b66c9_t2 VALUES(2, 400);
 GO
-CREATE TABLE t3(a varchar(255), b varchar(255),c int);
+CREATE TABLE h5b66c9_t3(a varchar(255), b varchar(255),c int);
 GO
-INSERT INTO t3 VALUES('xyz', 'a',1);
-INSERT INTO t3 VALUES('xyz', 'b',1);
-INSERT INTO t3 VALUES('abc', 'a',2);
-INSERT INTO t3 VALUES('abc', 'b',2);
-INSERT INTO t3 VALUES('efg', 'a',3);
-INSERT INTO t3 VALUES('efg', 'b',3);
-INSERT INTO t3 VALUES(NULL, NULL, 1);
+INSERT INTO h5b66c9_t3 VALUES('xyz', 'a',1);
+INSERT INTO h5b66c9_t3 VALUES('xyz', 'b',1);
+INSERT INTO h5b66c9_t3 VALUES('abc', 'a',2);
+INSERT INTO h5b66c9_t3 VALUES('abc', 'b',2);
+INSERT INTO h5b66c9_t3 VALUES('efg', 'a',3);
+INSERT INTO h5b66c9_t3 VALUES('efg', 'b',3);
+INSERT INTO h5b66c9_t3 VALUES(NULL, NULL, 1);
 GO
 
 -- Aggregation Function Syntax
 -- COUNT[_BIG] ( { [ [ ALL | DISTINCT ] expression ] | * } )
 -- should return all rows - 4
-SELECT COUNT(*) from t2;
+SELECT COUNT(*) from h5b66c9_t2;
 GO
-SELECT COUNT_BIG(*) from t2;
-GO
--- should return all rows where a is not NULL - 3
-SELECT COUNT(a) from t2;
-GO
-SELECT COUNT_BIG(a) from t2;
+SELECT COUNT_BIG(*) from h5b66c9_t2;
 GO
 -- should return all rows where a is not NULL - 3
-SELECT COUNT(ALL a) from t2;
+SELECT COUNT(a) from h5b66c9_t2;
 GO
-SELECT COUNT_BIG(ALL a) from t2;
+SELECT COUNT_BIG(a) from h5b66c9_t2;
+GO
+-- should return all rows where a is not NULL - 3
+SELECT COUNT(ALL a) from h5b66c9_t2;
+GO
+SELECT COUNT_BIG(ALL a) from h5b66c9_t2;
 GO
 -- should return all rows where a is distinct - 2
-SELECT COUNT(DISTINCT a) from t2;
+SELECT COUNT(DISTINCT a) from h5b66c9_t2;
 GO
-SELECT COUNT_BIG(DISTINCT a) from t2;
+SELECT COUNT_BIG(DISTINCT a) from h5b66c9_t2;
 GO
 
 -- Analytic Function Syntax
 -- COUNT[_BIG] ( [ ALL ]  { expression | * } ) OVER ( [ <partition_by_clause> ] )
-SELECT COUNT(*) from t3;
+SELECT COUNT(*) from h5b66c9_t3;
 GO
-SELECT a, b, COUNT(*) OVER () from t3;
+SELECT a, b, COUNT(*) OVER () from h5b66c9_t3;
 GO
 -- The result for order by is different in sql server because we have
 -- an ordering issue for null type (JIRA: BABEL-788)
-SELECT a, b, COUNT(*) OVER (ORDER BY a) from t3;
+SELECT a, b, COUNT(*) OVER (ORDER BY a) from h5b66c9_t3;
 GO
-SELECT a, b, COUNT(*) OVER (ORDER BY a DESC) from t3;
+SELECT a, b, COUNT(*) OVER (ORDER BY a DESC) from h5b66c9_t3;
 GO
-SELECT a, b, COUNT(*) OVER(PARTITION BY a) from t3;
+SELECT a, b, COUNT(*) OVER(PARTITION BY a) from h5b66c9_t3;
 GO
-SELECT a, b, COUNT(*) OVER(PARTITION BY a ORDER BY b) from t3;
+SELECT a, b, COUNT(*) OVER(PARTITION BY a ORDER BY b) from h5b66c9_t3;
 GO
-SELECT a, b, COUNT(*) OVER(PARTITION BY a ORDER BY b ROWS BETWEEN CURRENT ROW AND 1 FOLLOWING)  from t3;
+SELECT a, b, COUNT(*) OVER(PARTITION BY a ORDER BY b ROWS BETWEEN CURRENT ROW AND 1 FOLLOWING)  from h5b66c9_t3;
 GO
-SELECT COUNT_BIG(*) from t3;
+SELECT COUNT_BIG(*) from h5b66c9_t3;
 GO
-SELECT a, b, COUNT_BIG(*) OVER () from t3;
+SELECT a, b, COUNT_BIG(*) OVER () from h5b66c9_t3;
 GO
-SELECT a, b, COUNT_BIG(*) OVER (ORDER BY a) from t3;
+SELECT a, b, COUNT_BIG(*) OVER (ORDER BY a) from h5b66c9_t3;
 GO
-SELECT a, b, COUNT_BIG(*) OVER (ORDER BY a DESC) from t3;
+SELECT a, b, COUNT_BIG(*) OVER (ORDER BY a DESC) from h5b66c9_t3;
 GO
-SELECT a, b, COUNT_BIG(*) OVER(PARTITION BY a) from t3;
+SELECT a, b, COUNT_BIG(*) OVER(PARTITION BY a) from h5b66c9_t3;
 GO
-SELECT a, b, COUNT_BIG(*) OVER(PARTITION BY a ORDER BY b) from t3;
+SELECT a, b, COUNT_BIG(*) OVER(PARTITION BY a ORDER BY b) from h5b66c9_t3;
 GO
-SELECT a, b, COUNT_BIG(*) OVER(PARTITION BY a ORDER BY b ROWS BETWEEN CURRENT ROW AND 1 FOLLOWING)  from t3;
+SELECT a, b, COUNT_BIG(*) OVER(PARTITION BY a ORDER BY b ROWS BETWEEN CURRENT ROW AND 1 FOLLOWING)  from h5b66c9_t3;
 GO
 
 -- COUNT(*) takes no parameters and does not support the use of DISTINC, expect error
-DROP TABLE t2;
+DROP TABLE h5b66c9_t2;
 GO
-DROP TABLE t3;
+DROP TABLE h5b66c9_t3;
 GO
 
 -- clean up
@@ -917,13 +917,13 @@ GO
 
 
 -- test inline table-valued function with table-valued parameter
-create type tableType as table(
+create type h5b66c9_tableType as table(
 	a text not null,
 	b int primary key,
 	c int);
 GO
 
-create function itvf8 (@number int, @tableVar tableType READONLY) returns table as return (
+create function itvf8 (@number int, @tableVar h5b66c9_tableType READONLY) returns table as return (
 select n.id, n.name as first_name, sum(s.score) as total_score
 from id_name as n
 join id_score as s
@@ -934,16 +934,16 @@ order by n.id
 );
 GO
 
-create procedure itvf8_proc as
+create procedure h5b66c9_itvf8_proc as
 begin
-	declare @tableVariable tableType
+	declare @tableVariable h5b66c9_tableType
 	insert into @tableVariable values('hello1', 1, 1001)
 	insert into @tableVariable values('hello2', 2, 1002)
 	select * from itvf8(1004, @tableVariable)
 end;
 GO
 
-EXEC itvf8_proc;
+EXEC h5b66c9_itvf8_proc;
 GO
 
 -- test using parameter in projection list
@@ -966,11 +966,11 @@ drop table id_name;
 GO
 drop table id_score;
 GO
-drop procedure itvf8_proc;
+drop procedure h5b66c9_itvf8_proc;
 GO
 drop function itvf8;
 GO
-drop type tableType;
+drop type h5b66c9_tableType;
 GO
 drop function itvf9;
 GO

@@ -2,31 +2,31 @@
 
 -- deprecated escape hatch should not throw an error but print a simple message
 SELECT set_config('babelfishpg_tsql.explain_costs', 'off', false)
-CREATE TABLE babel_3571_t (id INT)
+CREATE TABLE h907f2f_babel_3571_t (id INT)
 GO
 
 EXEC sp_babelfish_configure 'escape_hatch_unique_constraint', 'ignore';
-INSERT INTO babel_3571_t VALUES (1);
+INSERT INTO h907f2f_babel_3571_t VALUES (1);
 GO
 
-CREATE PROC babel_3571_p
+CREATE PROC h907f2f_babel_3571_p
 AS
 BEGIN
     EXEC sp_babelfish_configure 'babelfishpg_tsql.escape_hatch_unique_constraint', 'ignore', 'server';
-    INSERT INTO babel_3571_t VALUES (1);
+    INSERT INTO h907f2f_babel_3571_t VALUES (1);
 END
 GO
 
-EXEC babel_3571_p
+EXEC h907f2f_babel_3571_p
 GO
 
-SELECT * FROM babel_3571_t
+SELECT * FROM h907f2f_babel_3571_t
 GO
 
-DROP PROC babel_3571_p
+DROP PROC h907f2f_babel_3571_p
 GO
 
-DROP TABLE babel_3571_t
+DROP TABLE h907f2f_babel_3571_t
 GO
 
 SELECT set_config('babelfishpg_tsql.explain_timing', 'off', false)
