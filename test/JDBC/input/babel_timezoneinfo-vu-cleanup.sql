@@ -16,8 +16,8 @@ IF OBJECT_ID('hf595c3_test_timezone_offset', 'FN') IS NOT NULL
 DROP FUNCTION hf595c3_test_timezone_offset;
 GO
 
-IF OBJECT_ID('hf595c3_sp_ValidateTimeZoneData', 'P') IS NOT NULL
-    DROP PROCEDURE hf595c3_sp_ValidateTimeZoneData;
+IF OBJECT_ID('sp_hf595c3_ValidateTimeZoneData', 'P') IS NOT NULL
+    DROP PROCEDURE sp_hf595c3_ValidateTimeZoneData;
 GO
 
 IF EXISTS (SELECT 1 FROM sys.objects WHERE name = 'hf595c3_validate_utc_offset' AND type = 'FN')

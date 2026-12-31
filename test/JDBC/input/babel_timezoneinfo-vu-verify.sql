@@ -40,9 +40,9 @@ GO
 SELECT sys.pltsql_timezone_mapping_pg_to_windows('123');
 GO
 --Test case 9: Verify the timezone existance
-EXEC hf595c3_sp_ValidateTimeZoneData 'Indian Standard Time';
+EXEC sp_hf595c3_ValidateTimeZoneData 'Indian Standard Time';
 GO
-EXEC hf595c3_sp_ValidateTimeZoneData 'UTC-02';
+EXEC sp_hf595c3_ValidateTimeZoneData 'UTC-02';
 GO
 --Test case 10: To validate the utc format                  
 SELECT dbo.hf595c3_validate_utc_offset(''); 

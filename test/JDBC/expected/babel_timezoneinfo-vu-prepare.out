@@ -64,7 +64,7 @@ BEGIN
 END;
 GO
 --Test case to validate if timezone exists
-CREATE PROCEDURE hf595c3_sp_ValidateTimeZoneData
+CREATE PROCEDURE sp_hf595c3_ValidateTimeZoneData
     @timezone NVARCHAR(128)   
 AS
 BEGIN

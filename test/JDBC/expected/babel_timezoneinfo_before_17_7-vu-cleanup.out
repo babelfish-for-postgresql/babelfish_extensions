@@ -20,8 +20,8 @@ IF OBJECT_ID('h9519b1_test_timezone_offset', 'FN') IS NOT NULL
 DROP FUNCTION h9519b1_test_timezone_offset;
 GO
 
-IF OBJECT_ID('h9519b1_sp_ValidateTimeZoneData', 'P') IS NOT NULL
-    DROP PROCEDURE h9519b1_sp_ValidateTimeZoneData;
+IF OBJECT_ID('sp_h9519b1_ValidateTimeZoneData', 'P') IS NOT NULL
+    DROP PROCEDURE sp_h9519b1_ValidateTimeZoneData;
 GO
 
 IF EXISTS (SELECT 1 FROM sys.objects WHERE name = 'h9519b1_validate_utc_offset' AND type = 'FN')

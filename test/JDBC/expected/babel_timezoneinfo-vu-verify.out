@@ -229,14 +229,14 @@ text
 ~~END~~
 
 --Test case 9: Verify the timezone existance
-EXEC hf595c3_sp_ValidateTimeZoneData 'Indian Standard Time';
+EXEC sp_hf595c3_ValidateTimeZoneData 'Indian Standard Time';
 GO
 ~~START~~
 varchar#!#nvarchar
 Invalid#!#Indian Standard Time
 ~~END~~
 
-EXEC hf595c3_sp_ValidateTimeZoneData 'UTC-02';
+EXEC sp_hf595c3_ValidateTimeZoneData 'UTC-02';
 GO
 ~~START~~
 varchar#!#nvarchar

@@ -1,49 +1,51 @@
 -- a simple test
-create table h489e59_testing1(col nvarchar(60))
+create schema h489e59_sch
+GO
+create table h489e59_sch.testing1(col nvarchar(60))
 GO
 
-create trigger h489e59_notify on h489e59_testing1 after insert
+create trigger h489e59_sch.notify on h489e59_sch.testing1 after insert
 as
 begin
   SELECT 'trigger invoked'
 end
 GO
 
-insert into h489e59_testing1 (col) select N'Muffler'
+insert into h489e59_sch.testing1 (col) select N'Muffler'
 GO
 
-drop trigger h489e59_notify
+drop trigger h489e59_sch.notify
 GO
 
 -- test drop trigger if exists
-create trigger h489e59_notify on h489e59_testing1 after insert
+create trigger h489e59_sch.notify on h489e59_sch.testing1 after insert
 as
 begin
   SELECT 'trigger invoked'
 end
 GO
 
-drop trigger if exists h489e59_notify
+drop trigger if exists h489e59_sch.notify
 GO
 
-drop trigger if exists h489e59_notify
+drop trigger if exists h489e59_sch.notify
 GO
 
 -- test comma separator
-create trigger h489e59_notify on h489e59_testing1 after insert, delete
+create trigger h489e59_sch.notify on h489e59_sch.testing1 after insert, delete
 as
 begin
   SELECT 'trigger invoked'
 end
 GO
 
-insert into h489e59_testing1 (col) select N'Apple'
+insert into h489e59_sch.testing1 (col) select N'Apple'
 GO
 
-delete from h489e59_testing1 where col = N'Apple'
+delete from h489e59_sch.testing1 where col = N'Apple'
 GO
 
-drop trigger h489e59_notify
+drop trigger h489e59_sch.notify
 GO
 
 -- test inserted and deleted transition tables
@@ -121,7 +123,7 @@ drop trigger trg_product_audit
 GO
 
 -- clean up
-drop table h489e59_testing1
+drop table h489e59_sch.testing1
 GO
 drop table product_audits
 GO
@@ -131,51 +133,51 @@ GO
 -- CARRY OUT THE SAME TESTS WITH THE FOR KEYWORD --
 
 -- a simple test
-create table h489e59_testing1(col nvarchar(60))
+create table h489e59_sch.testing1(col nvarchar(60))
 GO
 
-create trigger h489e59_notify on h489e59_testing1 for insert
+create trigger h489e59_sch.notify on h489e59_sch.testing1 for insert
 as
 begin
   SELECT 'trigger invoked'
 end
 GO
 
-insert into h489e59_testing1 (col) select N'Muffler'
+insert into h489e59_sch.testing1 (col) select N'Muffler'
 GO
 
-drop trigger h489e59_notify
+drop trigger h489e59_sch.notify
 GO
 
 -- test drop trigger if exists
-create trigger h489e59_notify on h489e59_testing1 for insert
+create trigger h489e59_sch.notify on h489e59_sch.testing1 for insert
 as
 begin
   SELECT 'trigger invoked'
 end
 GO
 
-drop trigger if exists h489e59_notify
+drop trigger if exists h489e59_sch.notify
 GO
 
-drop trigger if exists h489e59_notify
+drop trigger if exists h489e59_sch.notify
 GO
 
 -- test comma separator
-create trigger h489e59_notify on h489e59_testing1 for insert, delete
+create trigger h489e59_sch.notify on h489e59_sch.testing1 for insert, delete
 as
 begin
   SELECT 'trigger invoked'
 end
 GO
 
-insert into h489e59_testing1 (col) select N'Apple'
+insert into h489e59_sch.testing1 (col) select N'Apple'
 GO
 
-delete from h489e59_testing1 where col = N'Apple'
+delete from h489e59_sch.testing1 where col = N'Apple'
 GO
 
-drop trigger h489e59_notify
+drop trigger h489e59_sch.notify
 GO
 
 -- test inserted and deleted transition tables
@@ -254,34 +256,34 @@ GO
 
 -- Test drop trigger without table name --
 -- First, test that triggers must have unique names
-create trigger h489e59_notify on h489e59_testing1 after insert
+create trigger h489e59_sch.notify on h489e59_sch.testing1 after insert
 as
 begin
   SELECT 'trigger invoked'
 end
 GO
 
-create table h489e59_testing2(col nvarchar(60))
+create table h489e59_sch.testing2(col nvarchar(60))
 GO
 
-create trigger h489e59_notify on h489e59_testing2 after insert
+create trigger h489e59_sch.notify on h489e59_sch.testing2 after insert
 as
 begin
   SELECT 'trigger invoked'
 end
 GO
 
-drop table h489e59_testing2
+drop table h489e59_sch.testing2
 GO
 
 -- Now, test that drop trigger works without tablename
-drop trigger h489e59_notify
+drop trigger h489e59_sch.notify
 GO
 
 -- Test that drop trigger statement on non-existent trigger throws error
-drop trigger h489e59_notify
+drop trigger notify
 GO
-drop trigger if exists h489e59_notify
+drop trigger if exists h489e59_sch.notify
 GO
 
 -- Test that dropping a table with triggers defined on it succeeds
@@ -306,7 +308,7 @@ drop table h489e59_testTbl
 GO
 
 -- Test 'NOT FOR REPLICATION' syntax
-create trigger h489e59_notify on h489e59_testing1 after insert
+create trigger h489e59_sch.notify on h489e59_sch.testing1 after insert
 NOT FOR REPLICATION
 as
 begin
@@ -314,10 +316,10 @@ begin
 end
 GO
 
-insert into h489e59_testing1 (col) select N'Muffler'
+insert into h489e59_sch.testing1 (col) select N'Muffler'
 GO
 
-drop trigger h489e59_notify
+drop trigger notify
 GO
 
 -- test trigger function's schema
@@ -365,9 +367,11 @@ drop table babel_trigger_sch1.babel_trigger_t1
 GO
 drop schema babel_trigger_sch1
 GO
-drop table h489e59_testing1
+drop table h489e59_sch.testing1
 GO
 drop table product_audits
 GO
 drop table h489e59_products
+GO
+drop schema h489e59_sch
 GO

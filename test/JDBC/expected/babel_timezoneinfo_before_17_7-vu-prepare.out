@@ -80,7 +80,7 @@ BEGIN
 END;
 GO
 --Test case to validate if timezone exists
-CREATE PROCEDURE h9519b1_sp_ValidateTimeZoneData
+CREATE PROCEDURE sp_h9519b1_ValidateTimeZoneData
     @timezone NVARCHAR(128)   
 AS
 BEGIN

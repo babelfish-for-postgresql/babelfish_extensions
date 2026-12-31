@@ -73,7 +73,7 @@ insert into hf7c21a_t2 output inserted.* into hf7c21a_t3.a exec sp_multi_selects
 GO
 
 -- COMMIT with no BEGIN TRAN
-create procedure hf7c21a_sp_commit_no_begin as
+create procedure sp_hf7c21a_commit_no_begin as
 insert into hf7c21a_t1 values(3);
 commit;
 select * from hf7c21a_t1;
@@ -81,14 +81,14 @@ GO
 -- normal EXECUTE - should insert into t1
 select * from hf7c21a_t1;
 GO
-execute hf7c21a_sp_commit_no_begin;
+execute sp_hf7c21a_commit_no_begin;
 GO
 select * from hf7c21a_t1;
 GO
 -- INSERT EXECUTE - should not insert into t1 or t2
 select * from hf7c21a_t2;
 GO
-insert into hf7c21a_t2 execute hf7c21a_sp_commit_no_begin;
+insert into hf7c21a_t2 execute sp_hf7c21a_commit_no_begin;
 GO
 select * from hf7c21a_t1;
 GO
@@ -118,41 +118,41 @@ GO
 -- ROLLBACK stmt is not allowed in INSERT EXEC, whether there is BEGIN TRAN or
 -- not.
 -- ROLLBACK with no BEGIN TRAN
-create procedure hf7c21a_sp_rollback_no_begin as
+create procedure sp_hf7c21a_rollback_no_begin as
 insert into hf7c21a_t1 values(4);
 rollback;
 select * from hf7c21a_t1;
 GO
 -- normal EXECUTE - should insert into t1
-execute hf7c21a_sp_rollback_no_begin
+execute sp_hf7c21a_rollback_no_begin
 GO
 select * from hf7c21a_t1;
 GO
 -- INSERT EXECUTE - should not insert into t1 or t2
 select * from hf7c21a_t2;
 GO
-insert into hf7c21a_t2 execute hf7c21a_sp_rollback_no_begin;
+insert into hf7c21a_t2 execute sp_hf7c21a_rollback_no_begin;
 GO
 select * from hf7c21a_t1;
 GO
 select * from hf7c21a_t2;
 GO
 -- ROLLBACK with BEGIN TRAN
-create procedure hf7c21a_sp_rollback_with_begin as
+create procedure sp_hf7c21a_rollback_with_begin as
 begin tran;
 insert into hf7c21a_t1 values(4);
 rollback;
 select * from hf7c21a_t1;
 go
 -- normal EXECUTE - should insert into t1 and rollback
-execute hf7c21a_sp_rollback_with_begin
+execute sp_hf7c21a_rollback_with_begin
 GO
 select * from hf7c21a_t1;
 GO
 -- INSERT EXECUTE - should not insert into t1 or t2
 select * from hf7c21a_t2;
 GO
-insert into hf7c21a_t2 execute hf7c21a_sp_rollback_with_begin;
+insert into hf7c21a_t2 execute sp_hf7c21a_rollback_with_begin;
 GO
 select * from hf7c21a_t1;
 GO
@@ -282,13 +282,13 @@ drop procedure sp_dml_select
 go
 drop procedure sp_ddl_select
 go
-drop procedure hf7c21a_sp_commit_no_begin
+drop procedure sp_hf7c21a_commit_no_begin
 go
 drop procedure sp_commits_begin
 go
-drop procedure hf7c21a_sp_rollback_no_begin
+drop procedure sp_hf7c21a_rollback_no_begin
 go
-drop procedure hf7c21a_sp_rollback_with_begin
+drop procedure sp_hf7c21a_rollback_with_begin
 go
 drop procedure sp_select_mismatch_with_dml
 go
