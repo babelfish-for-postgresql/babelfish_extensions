@@ -1,7 +1,7 @@
 USE MASTER;
 GO
 
-CREATE TABLE [hdc188e_order] (
+CREATE TABLE [order] (
     pkorder INT IDENTITY(25001000,1) PRIMARY KEY,
     screatedby sys.varchar(255)
 );
@@ -14,7 +14,7 @@ CREATE TABLE orderitem (
 );
 GO
 
-ALTER TABLE [dbo].[OrderItem] ADD CONSTRAINT [FK_OrderItem_Order] FOREIGN KEY([fkOrder])REFERENCES [dbo].[hdc188e_Order] ([pkOrder]);
+ALTER TABLE [dbo].[OrderItem] ADD CONSTRAINT [FK_OrderItem_Order] FOREIGN KEY([fkOrder])REFERENCES [dbo].[Order] ([pkOrder]);
 GO
 
 CREATE TRIGGER [trg_i_COD] ON [dbo].[OrderItem]
@@ -57,7 +57,7 @@ DECLARE @OrderItemList TABLE
     END
 GO
 
-INSERT INTO [dbo].[hdc188e_order] (sCreatedBy) VALUES('test');
+INSERT INTO [dbo].[order] (sCreatedBy) VALUES('test');
 GO
 
 INSERT INTO [dbo].[orderItem] (fkOrder, sCreatedBy) VALUES(25001000, 'test');
