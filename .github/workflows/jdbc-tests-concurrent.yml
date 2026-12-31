@@ -5,9 +5,13 @@ on:
       - BABEL_*_DEV
       - BABEL_*_STABLE
   pull_request:
+  schedule:
+    - cron: '0 */2 * * *'  # every two hours, to collect failures of the concurrent run
 
+# Scheduled runs get their own group, so a push to the same branch cannot replace one
+# that is still waiting to start.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name == 'schedule' && 'schedule' || github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # Informational: the test step has continue-on-error, so a failing or invalid concurrent
