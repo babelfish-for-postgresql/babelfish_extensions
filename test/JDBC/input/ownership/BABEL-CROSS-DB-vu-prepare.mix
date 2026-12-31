@@ -339,33 +339,33 @@ GO
 USE master;
 GO
 
-CREATE PROCEDURE dbo.h7739e8_sp_test_babel_5448_1 AS
+CREATE PROCEDURE dbo.sp_h7739e8_test_babel_5448_1 AS
 BEGIN
-SELECT N'This is correct: master.dbo.h7739e8_sp_test_babel_5448_1'
+SELECT N'This is correct: master.dbo.sp_h7739e8_test_babel_5448_1'
 END;
 GO
 
-CREATE PROCEDURE dbo.h7739e8_sp_test_babel_5448_2 AS
+CREATE PROCEDURE dbo.sp_h7739e8_test_babel_5448_2 AS
 BEGIN
-EXECUTE master..h7739e8_sp_test_babel_5448_1;
-EXECUTE h7739e8_sp_test_babel_5448_1;
-EXECUTE dbo.h7739e8_sp_test_babel_5448_1;
-EXECUTE master.dbo.h7739e8_sp_test_babel_5448_1;
+EXECUTE master..sp_h7739e8_test_babel_5448_1;
+EXECUTE sp_h7739e8_test_babel_5448_1;
+EXECUTE dbo.sp_h7739e8_test_babel_5448_1;
+EXECUTE master.dbo.sp_h7739e8_test_babel_5448_1;
 END;
 GO
 
 USE remote_h7739e8_babel_cross_db;
 GO
 
-CREATE PROCEDURE dbo.h7739e8_sp_test_babel_5448_1 AS
+CREATE PROCEDURE dbo.sp_h7739e8_test_babel_5448_1 AS
 BEGIN
-SELECT N'This is the incorrect database: remote_h7739e8_babel_cross_db.dbo.h7739e8_sp_test_babel_5448_1';
+SELECT N'This is the incorrect database: remote_h7739e8_babel_cross_db.dbo.sp_h7739e8_test_babel_5448_1';
 END;
 GO
 
 CREATE PROCEDURE dbo.sp_test_babel_5448_3 AS
 BEGIN
-EXECUTE master.dbo.h7739e8_sp_test_babel_5448_2;
+EXECUTE master.dbo.sp_h7739e8_test_babel_5448_2;
 END;
 GO
 

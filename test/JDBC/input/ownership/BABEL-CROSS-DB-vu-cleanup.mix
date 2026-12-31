@@ -153,5 +153,5 @@ GO
 DROP PROCEDURE h7739e8_babel_5448_p02, h7739e8_babel_5448_p01
 GO
 
-DROP PROC h7739e8_sp_test_babel_5448_1, h7739e8_sp_test_babel_5448_2
+DROP PROC sp_h7739e8_test_babel_5448_1, sp_h7739e8_test_babel_5448_2
 GO

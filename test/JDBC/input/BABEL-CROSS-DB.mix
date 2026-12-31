@@ -805,7 +805,7 @@ GO
 
 CREATE PROCEDURE dbo.babel_5448_p1 AS
 BEGIN
-    SELECT 'This is the incorrect database: babel_5448_db2.dbo.h7739e8_sp_test_babel_5448_1';
+    SELECT 'This is the incorrect database: babel_5448_db2.dbo.sp_h7739e8_test_babel_5448_1';
 END;
 GO
 
@@ -825,33 +825,33 @@ GO
 USE babel_5448_db1;
 GO
 
-CREATE PROCEDURE dbo.h7739e8_sp_test_babel_5448_1 AS
+CREATE PROCEDURE dbo.sp_h7739e8_test_babel_5448_1 AS
 BEGIN
-SELECT N'This is correct: babel_5448_db1.dbo.h7739e8_sp_test_babel_5448_1'
+SELECT N'This is correct: babel_5448_db1.dbo.sp_h7739e8_test_babel_5448_1'
 END;
 GO
 
-CREATE PROCEDURE dbo.h7739e8_sp_test_babel_5448_2 AS
+CREATE PROCEDURE dbo.sp_h7739e8_test_babel_5448_2 AS
 BEGIN
-EXECUTE babel_5448_db1..h7739e8_sp_test_babel_5448_1;
-EXECUTE h7739e8_sp_test_babel_5448_1;
-EXECUTE dbo.h7739e8_sp_test_babel_5448_1;
-EXECUTE babel_5448_db1.dbo.h7739e8_sp_test_babel_5448_1;
+EXECUTE babel_5448_db1..sp_h7739e8_test_babel_5448_1;
+EXECUTE sp_h7739e8_test_babel_5448_1;
+EXECUTE dbo.sp_h7739e8_test_babel_5448_1;
+EXECUTE babel_5448_db1.dbo.sp_h7739e8_test_babel_5448_1;
 END;
 GO
 
 USE babel_5448_db2;
 GO
 
-CREATE PROCEDURE dbo.h7739e8_sp_test_babel_5448_1 AS
+CREATE PROCEDURE dbo.sp_h7739e8_test_babel_5448_1 AS
 BEGIN
-SELECT N'This is the incorrect database: babel_5448_db2.dbo.h7739e8_sp_test_babel_5448_1';
+SELECT N'This is the incorrect database: babel_5448_db2.dbo.sp_h7739e8_test_babel_5448_1';
 END;
 GO
 
 CREATE PROCEDURE dbo.sp_test_babel_5448_3 AS
 BEGIN
-EXECUTE babel_5448_db1.dbo.h7739e8_sp_test_babel_5448_2;
+EXECUTE babel_5448_db1.dbo.sp_h7739e8_test_babel_5448_2;
 END;
 GO
 
