@@ -1,47 +1,47 @@
-SELECT * from int_to_varbinary_v1
+SELECT * from hdb6ff7_int_to_varbinary_v1
 GO
 
-SELECT * from int_to_varbinary_v2
+SELECT * from hdb6ff7_int_to_varbinary_v2
 GO
 
-SELECT * from int_to_varbinary_v3
+SELECT * from hdb6ff7_int_to_varbinary_v3
 GO
 
-SELECT * from int_to_binary_v1
+SELECT * from hdb6ff7_int_to_binary_v1
 GO
 
-SELECT * from int_to_binary_v2
+SELECT * from hdb6ff7_int_to_binary_v2
 GO
 
 
-SELECT int_to_varbinary_f1()
+SELECT hdb6ff7_int_to_varbinary_f1()
 GO
 
-SELECT int_to_varbinary_f2()
+SELECT hdb6ff7_int_to_varbinary_f2()
 GO
 
-SELECT int_to_varbinary_f3()
+SELECT hdb6ff7_int_to_varbinary_f3()
 GO
 
-SELECT int_to_binary_f1()
+SELECT hdb6ff7_int_to_binary_f1()
 GO
 
-SELECT int_to_binary_f2()
+SELECT hdb6ff7_int_to_binary_f2()
 GO
 
-EXEC int_to_varbinary_p1
+EXEC hdb6ff7_int_to_varbinary_p1
 GO
 
-EXEC int_to_varbinary_p2
+EXEC hdb6ff7_int_to_varbinary_p2
 GO
 
-EXEC int_to_varbinary_p3
+EXEC hdb6ff7_int_to_varbinary_p3
 GO
 
-EXEC int_to_binary_p1
+EXEC hdb6ff7_int_to_binary_p1
 GO
 
-EXEC int_to_binary_p2
+EXEC hdb6ff7_int_to_binary_p2
 GO
 
 select convert(binary(2), 38)

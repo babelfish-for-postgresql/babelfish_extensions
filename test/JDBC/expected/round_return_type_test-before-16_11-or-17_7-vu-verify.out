@@ -1,11 +1,11 @@
 -- TEST CASE 1: Basic rounding with different data types
-INSERT INTO TestRound (numeric_data, int_data, bigint_data, decimal_data, float_data, money_data) 
+INSERT INTO hf550c7_TestRound (numeric_data, int_data, bigint_data, decimal_data, float_data, money_data) 
 VALUES (3.14159, 3, 3, 3.14159, 3.14159, 3.14);
 GO
 ~~ROW COUNT: 1~~
 
 
-SELECT * FROM TestRound;
+SELECT * FROM hf550c7_TestRound;
 GO
 ~~START~~
 numeric#!#int#!#bigint#!#numeric#!#float#!#money#!#float#!#float#!#numeric#!#numeric#!#float#!#float
@@ -83,8 +83,8 @@ GO
 
 -- TEST CASE 7: Testing the RoundFloat function
 SELECT 
-    dbo.RoundFloat(3.14159, 2) as pi_rounded,
-    dbo.RoundFloat(2.71828, 3) as e_rounded;
+    dbo.hf550c7_RoundFloat(3.14159, 2) as pi_rounded,
+    dbo.hf550c7_RoundFloat(2.71828, 3) as e_rounded;
 GO
 ~~START~~
 float#!#float
@@ -94,8 +94,8 @@ float#!#float
 
 -- TEST CASE 8: Testing the RoundDecimal function
 SELECT 
-    dbo.RoundDecimal(3.14159, 2) as pi_rounded,
-    dbo.RoundDecimal(2.71828, 3) as e_rounded;
+    dbo.hf550c7_RoundDecimal(3.14159, 2) as pi_rounded,
+    dbo.hf550c7_RoundDecimal(2.71828, 3) as e_rounded;
 GO
 ~~START~~
 numeric#!#numeric
@@ -104,7 +104,7 @@ numeric#!#numeric
 
 
 -- TEST CASE 9: Testing views
-SELECT * FROM dbo.RoundDemoView;
+SELECT * FROM dbo.hf550c7_RoundDemoView;
 GO
 ~~START~~
 float#!#numeric#!#float
@@ -112,7 +112,7 @@ float#!#numeric#!#float
 ~~END~~
 
 
-SELECT * FROM dbo.TestRoundView;
+SELECT * FROM dbo.hf550c7_TestRoundView;
 GO
 ~~START~~
 numeric#!#int#!#bigint#!#numeric#!#float#!#money#!#numeric#!#int#!#bigint#!#numeric#!#float#!#money
@@ -125,7 +125,7 @@ numeric#!#int#!#bigint#!#numeric#!#float#!#money#!#numeric#!#int#!#bigint#!#nume
 
 
 -- TEST CASE 10: Testing RoundMultipleTypes function
-SELECT * FROM dbo.RoundMultipleTypes(3.14159, 3.14159, 3, 2);
+SELECT * FROM dbo.hf550c7_RoundMultipleTypes(3.14159, 3.14159, 3, 2);
 GO
 ~~START~~
 float#!#numeric#!#float
@@ -186,7 +186,7 @@ SELECT
     round_float_2,
     round_decimal_2,
     round_int_2
-FROM TestRound;
+FROM hf550c7_TestRound;
 GO
 ~~START~~
 numeric#!#numeric#!#float#!#money#!#float#!#numeric#!#float

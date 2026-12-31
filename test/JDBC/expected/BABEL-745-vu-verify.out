@@ -1,4 +1,4 @@
-Select * from SalesData 
+Select * from h60c476_SalesData 
 ORDER BY Product, SalesAmount;
 GO
 ~~START~~
@@ -56,7 +56,7 @@ Product C#!#416.6666666666667
 
 
 SELECT STDEV(SalesAmount) AS SalesAmount
-FROM SalesData;
+FROM h60c476_SalesData;
 GO
 ~~START~~
 float
@@ -66,7 +66,7 @@ float
 
 -- This should throw an error since STDEV cannot be applied to a non-numeric data type
 SELECT STDEV(Product) AS ProductStdev
-FROM SalesData;
+FROM h60c476_SalesData;
 GO
 ~~START~~
 float
@@ -76,7 +76,7 @@ float
 
 
 SELECT VAR(SalesAmount) AS SalesAmountStdev
-FROM SalesData
+FROM h60c476_SalesData
 GROUP BY Product
 ORDER BY Product ASC;
 GO
@@ -89,7 +89,7 @@ float
 
 
 SELECT VARP(SalesAmount) AS SalesAmountStdev
-FROM SalesData
+FROM h60c476_SalesData
 GROUP BY Product
 ORDER BY Product ASC;
 GO

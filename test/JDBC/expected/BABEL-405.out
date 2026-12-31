@@ -11,14 +11,14 @@ go
 ~~ROW COUNT: 2~~
 
 
-create trigger tr1 on t_405_insert2 instead of insert
+create trigger hccb00d_tr1 on t_405_insert2 instead of insert
 as
 begin
 select * from t_405_insert1;
 end
 go
 
-create trigger tr2 on t_405_insert2 instead of insert
+create trigger hccb00d_tr2 on t_405_insert2 instead of insert
 as
 begin
 select * from t_405_insert1;
@@ -26,7 +26,7 @@ end
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: cannot create trigger "tr2" for relation "t_405_insert2" because an INSTEAD OF INSERT trigger already exists on this object.)~~
+~~ERROR (Message: cannot create trigger "hccb00d_tr2" for relation "t_405_insert2" because an INSTEAD OF INSERT trigger already exists on this object.)~~
 
 
 insert into t_405_insert2 values(2);
@@ -49,10 +49,10 @@ int
 ~~END~~
 
 
-drop trigger tr1;
+drop trigger hccb00d_tr1;
 go
 
-create trigger tr1 on t_405_insert2 instead of insert
+create trigger hccb00d_tr1 on t_405_insert2 instead of insert
 as
 begin
 end
@@ -68,7 +68,7 @@ int
 ~~END~~
 
 
-drop trigger tr1;
+drop trigger hccb00d_tr1;
 go
 
 insert into t_405_insert2 values(2);
@@ -102,14 +102,14 @@ go
 ~~ROW COUNT: 1~~
 
 
-create trigger tr1 on t_405_delete2 instead of delete
+create trigger hccb00d_tr1 on t_405_delete2 instead of delete
 as
 begin
 select * from t_405_delete1;
 end
 go
 
-create trigger tr2 on t_405_delete2 instead of insert
+create trigger hccb00d_tr2 on t_405_delete2 instead of insert
 as
 begin
 select '1';
@@ -137,10 +137,10 @@ int
 ~~END~~
 
 
-drop trigger tr1;
+drop trigger hccb00d_tr1;
 go
 
-create trigger tr1 on t_405_delete2 instead of delete
+create trigger hccb00d_tr1 on t_405_delete2 instead of delete
 as
 begin
 end
@@ -157,7 +157,7 @@ int
 ~~END~~
 
 
-drop trigger tr1;
+drop trigger hccb00d_tr1;
 go
 
 insert into t_405_delete2 values(2);
@@ -196,14 +196,14 @@ go
 ~~ROW COUNT: 1~~
 
 
-create trigger tr1 on t_405_update2 instead of update
+create trigger hccb00d_tr1 on t_405_update2 instead of update
 as
 begin
 select * from t_405_update1;
 end
 go
 
-create trigger tr2 on t_405_update2 instead of update
+create trigger hccb00d_tr2 on t_405_update2 instead of update
 as
 begin
 select 'hello';
@@ -211,7 +211,7 @@ end
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: cannot create trigger "tr2" for relation "t_405_update2" because an INSTEAD OF UPDATE trigger already exists on this object.)~~
+~~ERROR (Message: cannot create trigger "hccb00d_tr2" for relation "t_405_update2" because an INSTEAD OF UPDATE trigger already exists on this object.)~~
 
 
 update t_405_update2 set x = 2 where x=1;
@@ -235,10 +235,10 @@ int
 ~~END~~
 
   
-drop trigger tr1;
+drop trigger hccb00d_tr1;
 go
   
-create trigger tr1 on t_405_update2 instead of update
+create trigger hccb00d_tr1 on t_405_update2 instead of update
 as
 begin
 end
@@ -255,7 +255,7 @@ int
 ~~END~~
 
   
-drop trigger tr1;
+drop trigger hccb00d_tr1;
 go
 
 update t_405_update2 set x=2 where x=1;
@@ -286,7 +286,7 @@ go
 ~~ROW COUNT: 2~~
 
 
-create trigger tr1 on t_405_insert2 instead of insert
+create trigger hccb00d_tr1 on t_405_insert2 instead of insert
 as
 begin
 select * from t_405_insert1
@@ -313,7 +313,7 @@ int
 ~~ROW COUNT: 1~~
 
 
-drop trigger tr1;
+drop trigger hccb00d_tr1;
 go
 
 insert into t_405_insert2 values(3);

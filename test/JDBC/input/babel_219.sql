@@ -15,22 +15,22 @@ select cast('a' as varchar); -- varchar default to public.varchar. should fail e
 GO
 select cast('' as varchar); -- varchar default to public.varchar. should pass
 GO
-create table t1(col varchar);
-insert into t1 (col) select 'a'; -- fail
-insert into t1 (col) select ''; -- pass
-select * from t1 ORDER BY col;
+create table hbb7a5f_t1(col varchar);
+insert into hbb7a5f_t1 (col) select 'a'; -- fail
+insert into hbb7a5f_t1 (col) select ''; -- pass
+select * from hbb7a5f_t1 ORDER BY col;
 GO
 
 -- verify behavior of public.varchar is unchanged in tsql dialect
-create table t2(col varchar);
+create table hbb7a5f_t2(col varchar);
 GO
-insert into t2 (col) select 'a'; -- fail
-insert into t2 (col) select ''; -- pass
-select * from t2 ORDER BY col;
+insert into hbb7a5f_t2 (col) select 'a'; -- fail
+insert into hbb7a5f_t2 (col) select ''; -- pass
+select * from hbb7a5f_t2 ORDER BY col;
 GO
 
 -- Clean up
-drop table t1;
+drop table hbb7a5f_t1;
 GO
-drop table t2;
+drop table hbb7a5f_t2;
 GO

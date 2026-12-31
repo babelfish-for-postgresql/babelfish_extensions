@@ -1,8 +1,8 @@
-select * from orderby_vu_view_1;
+select * from h6c24d9_orderby_vu_view_1;
 GO
 
-select * from orderby_vu_view_2;
+select * from h6c24d9_orderby_vu_view_2;
 GO
 
-select * from orderby_vu_view_3;
+select * from h6c24d9_orderby_vu_view_3;
 GO

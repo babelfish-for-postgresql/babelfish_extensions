@@ -220,7 +220,7 @@ int
 
 
 -- procedure and trigger are not affected:
-create trigger tr1 on t1_exec_sp_in_udf for insert as
+create trigger ha7d726_tr1 on t1_exec_sp_in_udf for insert as
 begin
 	exec sp_executesql 'select 123 as in_trigger'
 end

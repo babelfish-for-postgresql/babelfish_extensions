@@ -48,87 +48,87 @@ CREATE TABLE try_convert_source_t1 (
 GO
 
 -- Integer Types
-CREATE TYPE udt_int FROM INT;
-CREATE TYPE udt_bigint FROM BIGINT;
-CREATE TYPE udt_smallint FROM SMALLINT;
-CREATE TYPE udt_tinyint FROM TINYINT;
-CREATE TYPE udt_bit FROM BIT;
+CREATE TYPE h3ee7ba_udt_int FROM INT;
+CREATE TYPE h3ee7ba_udt_bigint FROM BIGINT;
+CREATE TYPE h3ee7ba_udt_smallint FROM SMALLINT;
+CREATE TYPE h3ee7ba_udt_tinyint FROM TINYINT;
+CREATE TYPE h3ee7ba_udt_bit FROM BIT;
 GO
 
 -- Decimal Types
-CREATE TYPE udt_decimal FROM DECIMAL(18,2);
-CREATE TYPE udt_numeric FROM NUMERIC(18,2);
-CREATE TYPE udt_float FROM FLOAT;
-CREATE TYPE udt_real FROM REAL;
-CREATE TYPE udt_money FROM MONEY;
-CREATE TYPE udt_smallmoney FROM SMALLMONEY;
+CREATE TYPE h3ee7ba_udt_decimal FROM DECIMAL(18,2);
+CREATE TYPE h3ee7ba_udt_numeric FROM NUMERIC(18,2);
+CREATE TYPE h3ee7ba_udt_float FROM FLOAT;
+CREATE TYPE h3ee7ba_udt_real FROM REAL;
+CREATE TYPE h3ee7ba_udt_money FROM MONEY;
+CREATE TYPE h3ee7ba_udt_smallmoney FROM SMALLMONEY;
 GO
 
 -- Date/Time Types
-CREATE TYPE udt_datetime FROM DATETIME;
-CREATE TYPE udt_date FROM DATE;
-CREATE TYPE udt_time FROM TIME;
-CREATE TYPE udt_datetime2 FROM DATETIME2;
-CREATE TYPE udt_smalldatetime FROM SMALLDATETIME;
-CREATE TYPE udt_datetimeoffset FROM DATETIMEOFFSET;
+CREATE TYPE h3ee7ba_udt_datetime FROM DATETIME;
+CREATE TYPE h3ee7ba_udt_date FROM DATE;
+CREATE TYPE h3ee7ba_udt_time FROM TIME;
+CREATE TYPE h3ee7ba_udt_datetime2 FROM DATETIME2;
+CREATE TYPE h3ee7ba_udt_smalldatetime FROM SMALLDATETIME;
+CREATE TYPE h3ee7ba_udt_datetimeoffset FROM DATETIMEOFFSET;
 GO
 
 -- String Types
-CREATE TYPE udt_char FROM CHAR(10);
-CREATE TYPE udt_varchar FROM VARCHAR(50);
-CREATE TYPE udt_nchar FROM NCHAR(10);
-CREATE TYPE udt_nvarchar FROM NVARCHAR(50);
-CREATE TYPE udt_text FROM TEXT;
-CREATE TYPE udt_ntext FROM NTEXT;
+CREATE TYPE h3ee7ba_udt_char FROM CHAR(10);
+CREATE TYPE h3ee7ba_udt_varchar FROM VARCHAR(50);
+CREATE TYPE h3ee7ba_udt_nchar FROM NCHAR(10);
+CREATE TYPE h3ee7ba_udt_nvarchar FROM NVARCHAR(50);
+CREATE TYPE h3ee7ba_udt_text FROM TEXT;
+CREATE TYPE h3ee7ba_udt_ntext FROM NTEXT;
 GO
 
 -- Binary and Other Types
-CREATE TYPE udt_binary FROM BINARY(10);
-CREATE TYPE udt_varbinary FROM VARBINARY(50);
-CREATE TYPE udt_image FROM IMAGE;
-CREATE TYPE udt_uniqueidentifier FROM UNIQUEIDENTIFIER;
-CREATE TYPE udt_sqlvariant FROM SQL_VARIANT;
+CREATE TYPE h3ee7ba_udt_binary FROM BINARY(10);
+CREATE TYPE h3ee7ba_udt_varbinary FROM VARBINARY(50);
+CREATE TYPE h3ee7ba_udt_image FROM IMAGE;
+CREATE TYPE h3ee7ba_udt_uniqueidentifier FROM UNIQUEIDENTIFIER;
+CREATE TYPE h3ee7ba_udt_sqlvariant FROM SQL_VARIANT;
 GO
 
 -- Create table with UDT columns
 CREATE TABLE try_convert_source_udt_t1 (
     -- Integer Types
-    IntCol udt_int,
-    BigintCol udt_bigint,
-    SmallintCol udt_smallint,
-    TinyintCol udt_tinyint,
-    BitCol udt_bit,
+    IntCol h3ee7ba_udt_int,
+    BigintCol h3ee7ba_udt_bigint,
+    SmallintCol h3ee7ba_udt_smallint,
+    TinyintCol h3ee7ba_udt_tinyint,
+    BitCol h3ee7ba_udt_bit,
 
     -- Decimal Types
-    DecimalCol udt_decimal,
-    NumericCol udt_numeric,
-    FloatCol udt_float,
-    RealCol udt_real,
-    MoneyCol udt_money,
-    SmallmoneyCol udt_smallmoney,
+    DecimalCol h3ee7ba_udt_decimal,
+    NumericCol h3ee7ba_udt_numeric,
+    FloatCol h3ee7ba_udt_float,
+    RealCol h3ee7ba_udt_real,
+    MoneyCol h3ee7ba_udt_money,
+    SmallmoneyCol h3ee7ba_udt_smallmoney,
 
     -- Date/Time Types
-    DatetimeCol udt_datetime,
-    DateCol udt_date,
-    TimeCol udt_time,
-    Datetime2Col udt_datetime2,
-    SmalldatetimeCol udt_smalldatetime,
-    DatetimeoffsetCol udt_datetimeoffset,
+    DatetimeCol h3ee7ba_udt_datetime,
+    DateCol h3ee7ba_udt_date,
+    TimeCol h3ee7ba_udt_time,
+    Datetime2Col h3ee7ba_udt_datetime2,
+    SmalldatetimeCol h3ee7ba_udt_smalldatetime,
+    DatetimeoffsetCol h3ee7ba_udt_datetimeoffset,
 
     -- String Types
-    CharCol udt_char,
-    VarcharCol udt_varchar,
-    NcharCol udt_nchar,
-    NvarcharCol udt_nvarchar,
-    TextCol udt_text,
-    NtextCol udt_ntext,
+    CharCol h3ee7ba_udt_char,
+    VarcharCol h3ee7ba_udt_varchar,
+    NcharCol h3ee7ba_udt_nchar,
+    NvarcharCol h3ee7ba_udt_nvarchar,
+    TextCol h3ee7ba_udt_text,
+    NtextCol h3ee7ba_udt_ntext,
 
     -- Binary and Other Types
-    BinaryCol udt_binary,
-    VarbinaryCol udt_varbinary,
-    ImageCol udt_image,
-    UniqueidCol udt_uniqueidentifier,
-    SqlvariantCol udt_sqlvariant
+    BinaryCol h3ee7ba_udt_binary,
+    VarbinaryCol h3ee7ba_udt_varbinary,
+    ImageCol h3ee7ba_udt_image,
+    UniqueidCol h3ee7ba_udt_uniqueidentifier,
+    SqlvariantCol h3ee7ba_udt_sqlvariant
 );
 GO
 
@@ -2079,9 +2079,9 @@ GO
 -- Create test table with UDT columns
 CREATE TABLE try_convert_binary_source_udt (
     ID INT PRIMARY KEY,
-    BinaryCol udt_binary,
-    VarbinaryCol udt_varbinary,
-    ImageCol udt_image,
+    BinaryCol h3ee7ba_udt_binary,
+    VarbinaryCol h3ee7ba_udt_varbinary,
+    ImageCol h3ee7ba_udt_image,
     Description VARCHAR(100)
 );
 GO
@@ -2842,34 +2842,34 @@ GO
 DROP TABLE try_convert_source_udt_t1;
 GO
 
-DROP TYPE udt_int;
-DROP TYPE udt_bigint;
-DROP TYPE udt_smallint;
-DROP TYPE udt_tinyint;
-DROP TYPE udt_bit;
-DROP TYPE udt_decimal;
-DROP TYPE udt_numeric;
-DROP TYPE udt_float;
-DROP TYPE udt_real;
-DROP TYPE udt_money;
-DROP TYPE udt_smallmoney;
-DROP TYPE udt_datetime;
-DROP TYPE udt_date;
-DROP TYPE udt_time;
-DROP TYPE udt_datetime2;
-DROP TYPE udt_smalldatetime;
-DROP TYPE udt_datetimeoffset;
-DROP TYPE udt_char;
-DROP TYPE udt_varchar;
-DROP TYPE udt_nchar;
-DROP TYPE udt_nvarchar;
-DROP TYPE udt_text;
-DROP TYPE udt_ntext;
-DROP TYPE udt_binary;
-DROP TYPE udt_varbinary;
-DROP TYPE udt_image;
-DROP TYPE udt_uniqueidentifier;
-DROP TYPE udt_sqlvariant;
+DROP TYPE h3ee7ba_udt_int;
+DROP TYPE h3ee7ba_udt_bigint;
+DROP TYPE h3ee7ba_udt_smallint;
+DROP TYPE h3ee7ba_udt_tinyint;
+DROP TYPE h3ee7ba_udt_bit;
+DROP TYPE h3ee7ba_udt_decimal;
+DROP TYPE h3ee7ba_udt_numeric;
+DROP TYPE h3ee7ba_udt_float;
+DROP TYPE h3ee7ba_udt_real;
+DROP TYPE h3ee7ba_udt_money;
+DROP TYPE h3ee7ba_udt_smallmoney;
+DROP TYPE h3ee7ba_udt_datetime;
+DROP TYPE h3ee7ba_udt_date;
+DROP TYPE h3ee7ba_udt_time;
+DROP TYPE h3ee7ba_udt_datetime2;
+DROP TYPE h3ee7ba_udt_smalldatetime;
+DROP TYPE h3ee7ba_udt_datetimeoffset;
+DROP TYPE h3ee7ba_udt_char;
+DROP TYPE h3ee7ba_udt_varchar;
+DROP TYPE h3ee7ba_udt_nchar;
+DROP TYPE h3ee7ba_udt_nvarchar;
+DROP TYPE h3ee7ba_udt_text;
+DROP TYPE h3ee7ba_udt_ntext;
+DROP TYPE h3ee7ba_udt_binary;
+DROP TYPE h3ee7ba_udt_varbinary;
+DROP TYPE h3ee7ba_udt_image;
+DROP TYPE h3ee7ba_udt_uniqueidentifier;
+DROP TYPE h3ee7ba_udt_sqlvariant;
 GO
 
 DROP TABLE try_convert_source_t1;

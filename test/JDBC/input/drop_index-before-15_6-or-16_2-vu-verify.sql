@@ -1,6 +1,6 @@
 use master
 go
-execute p1_drop_index
+execute haa54ea_p1_drop_index
 go
-execute p2_drop_index
+execute haa54ea_p2_drop_index
 go

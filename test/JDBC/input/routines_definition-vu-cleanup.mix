@@ -5,7 +5,7 @@ WHERE sys.suser_name(usesysid) = 'routines_vu_extra_login' AND backend_type = 'c
 go
 
 -- tsql
-use db_routines_vu_prepare;
+use hb2fb26_db_routines_vu_prepare;
 go
 
 -- BABEL-7328: objects created for the BABEL-7328 tests
@@ -96,5 +96,5 @@ go
 use master;
 go
 
-drop database db_routines_vu_prepare;
+drop database hb2fb26_db_routines_vu_prepare;
 go

@@ -1,63 +1,54 @@
 -- unquoted field successfull queries
-select field1 from (select field1 from select_strip_parens_t1) a;
+select field1 from (select field1 from h5f9ed5_select_strip_parens_t1) a;
 go
 ~~START~~
 int
 41
 ~~END~~
 
-select field1 from (select field1 from select_strip_parens_v1) a;
+select field1 from (select field1 from h5f9ed5_select_strip_parens_v1) a;
 go
 ~~START~~
 int
 41
 ~~END~~
 
-select field1 from (select (field1) from select_strip_parens_t1) a;
+select field1 from (select (field1) from h5f9ed5_select_strip_parens_t1) a;
 go
 ~~START~~
 int
 41
 ~~END~~
 
-select field1 from (select (field1) from select_strip_parens_v1) a;
+select field1 from (select (field1) from h5f9ed5_select_strip_parens_v1) a;
 go
 ~~START~~
 int
 41
 ~~END~~
 
-select field1 from (select ((field1)) from select_strip_parens_t1) a;
+select field1 from (select ((field1)) from h5f9ed5_select_strip_parens_t1) a;
 go
 ~~START~~
 int
 41
 ~~END~~
 
-select field1 from (select ((field1)) from select_strip_parens_v1) a;
+select field1 from (select ((field1)) from h5f9ed5_select_strip_parens_v1) a;
 go
 ~~START~~
 int
 41
 ~~END~~
 
-select field1 from (select (  ( field1 )  ) from select_strip_parens_t1) a;
+select field1 from (select (  ( field1 )  ) from h5f9ed5_select_strip_parens_t1) a;
 go
 ~~START~~
 int
 41
 ~~END~~
 
-select field1 from (select (  ( field1 )  ) from select_strip_parens_v1) a;
-go
-~~START~~
-int
-41
-~~END~~
-
-select field1 from (select (
-  ( field1 )
-) from select_strip_parens_t1) a;
+select field1 from (select (  ( field1 )  ) from h5f9ed5_select_strip_parens_v1) a;
 go
 ~~START~~
 int
@@ -66,7 +57,16 @@ int
 
 select field1 from (select (
   ( field1 )
-) from select_strip_parens_v1) a;
+) from h5f9ed5_select_strip_parens_t1) a;
+go
+~~START~~
+int
+41
+~~END~~
+
+select field1 from (select (
+  ( field1 )
+) from h5f9ed5_select_strip_parens_v1) a;
 go
 ~~START~~
 int
@@ -75,7 +75,7 @@ int
 
 select field1 from (select (
   ( "field1" )
-) from select_strip_parens_t1) a;
+) from h5f9ed5_select_strip_parens_t1) a;
 go
 ~~START~~
 int
@@ -84,7 +84,7 @@ int
 
 select field1 from (select (
   ( "field1" )
-) from select_strip_parens_v1) a;
+) from h5f9ed5_select_strip_parens_v1) a;
 go
 ~~START~~
 int
@@ -93,7 +93,7 @@ int
 
 select field1 from (select (
   ( [field1] )
-) from select_strip_parens_t1) a;
+) from h5f9ed5_select_strip_parens_t1) a;
 go
 ~~START~~
 int
@@ -102,7 +102,7 @@ int
 
 select field1 from (select (
   ( [field1] )
-) from select_strip_parens_v1) a;
+) from h5f9ed5_select_strip_parens_v1) a;
 go
 ~~START~~
 int
@@ -111,33 +111,25 @@ int
 
 
 -- unquoted field failed queries
-select field1 from (select " field1" from select_strip_parens_t1) a;
+select field1 from (select " field1" from h5f9ed5_select_strip_parens_t1) a;
 go
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: column " field1" does not exist)~~
 
-select field1 from (select " field1" from select_strip_parens_v1) a;
+select field1 from (select " field1" from h5f9ed5_select_strip_parens_v1) a;
 go
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: column " field1" does not exist)~~
 
-select field1 from (select [ field1] from select_strip_parens_t1) a;
+select field1 from (select [ field1] from h5f9ed5_select_strip_parens_t1) a;
 go
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: column " field1" does not exist)~~
 
-select field1 from (select [ field1] from select_strip_parens_v1) a;
-go
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: column " field1" does not exist)~~
-
-select field1 from (select (
-  ( " field1" )
-) from select_strip_parens_t1) a;
+select field1 from (select [ field1] from h5f9ed5_select_strip_parens_v1) a;
 go
 ~~ERROR (Code: 33557097)~~
 
@@ -145,7 +137,15 @@ go
 
 select field1 from (select (
   ( " field1" )
-) from select_strip_parens_v1) a;
+) from h5f9ed5_select_strip_parens_t1) a;
+go
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: column " field1" does not exist)~~
+
+select field1 from (select (
+  ( " field1" )
+) from h5f9ed5_select_strip_parens_v1) a;
 go
 ~~ERROR (Code: 33557097)~~
 
@@ -153,7 +153,7 @@ go
 
 select field1 from (select (
   ( [ field1] )
-) from select_strip_parens_t1) a;
+) from h5f9ed5_select_strip_parens_t1) a;
 go
 ~~ERROR (Code: 33557097)~~
 
@@ -161,7 +161,7 @@ go
 
 select field1 from (select (
   ( [ field1] )
-) from select_strip_parens_v1) a;
+) from h5f9ed5_select_strip_parens_v1) a;
 go
 ~~ERROR (Code: 33557097)~~
 
@@ -169,81 +169,70 @@ go
 
 
 -- quoted fields successfull queries
-select " field2  ", [  field3 ] from (select " field2  ", [  field3 ] from select_strip_parens_t1) a;
+select " field2  ", [  field3 ] from (select " field2  ", [  field3 ] from h5f9ed5_select_strip_parens_t1) a;
 go
 ~~START~~
 int#!#int
 42#!#43
 ~~END~~
 
-select " field2  ", [  field3 ] from (select " field2  ", [  field3 ] from select_strip_parens_v1) a;
+select " field2  ", [  field3 ] from (select " field2  ", [  field3 ] from h5f9ed5_select_strip_parens_v1) a;
 go
 ~~START~~
 int#!#int
 42#!#43
 ~~END~~
 
-select [ field2  ], [  field3 ] from (select " field2  ", [  field3 ] from select_strip_parens_t1) a;
+select [ field2  ], [  field3 ] from (select " field2  ", [  field3 ] from h5f9ed5_select_strip_parens_t1) a;
 go
 ~~START~~
 int#!#int
 42#!#43
 ~~END~~
 
-select " field2  ", "  field3 " from (select " field2  ", [  field3 ] from select_strip_parens_v1) a;
+select " field2  ", "  field3 " from (select " field2  ", [  field3 ] from h5f9ed5_select_strip_parens_v1) a;
 go
 ~~START~~
 int#!#int
 42#!#43
 ~~END~~
 
-select " field2  ", [  field3 ] from (select (" field2  "), ([  field3 ]) from select_strip_parens_t1) a;
+select " field2  ", [  field3 ] from (select (" field2  "), ([  field3 ]) from h5f9ed5_select_strip_parens_t1) a;
 go
 ~~START~~
 int#!#int
 42#!#43
 ~~END~~
 
-select " field2  ", [  field3 ] from (select (" field2  "), ([  field3 ]) from select_strip_parens_v1) a;
+select " field2  ", [  field3 ] from (select (" field2  "), ([  field3 ]) from h5f9ed5_select_strip_parens_v1) a;
 go
 ~~START~~
 int#!#int
 42#!#43
 ~~END~~
 
-select " field2  ", [  field3 ] from (select ((" field2  ")), (([  field3 ])) from select_strip_parens_t1) a;
+select " field2  ", [  field3 ] from (select ((" field2  ")), (([  field3 ])) from h5f9ed5_select_strip_parens_t1) a;
 go
 ~~START~~
 int#!#int
 42#!#43
 ~~END~~
 
-select " field2  ", [  field3 ] from (select ((" field2  ")), (([  field3 ])) from select_strip_parens_v1) a;
+select " field2  ", [  field3 ] from (select ((" field2  ")), (([  field3 ])) from h5f9ed5_select_strip_parens_v1) a;
 go
 ~~START~~
 int#!#int
 42#!#43
 ~~END~~
 
-select " field2  ", [  field3 ] from (select ( ( " field2  " ) ), ( ( [  field3 ] ) ) from select_strip_parens_t1) a;
+select " field2  ", [  field3 ] from (select ( ( " field2  " ) ), ( ( [  field3 ] ) ) from h5f9ed5_select_strip_parens_t1) a;
 go
 ~~START~~
 int#!#int
 42#!#43
 ~~END~~
 
-select " field2  ", [  field3 ] from (select ( ( " field2  " ) ), ( ( [  field3 ] ) ) from select_strip_parens_v1) a;
-go
-~~START~~
-int#!#int
-42#!#43
-~~END~~
-
-select " field2  ", [  field3 ] from (select (
-  ( " field2  " )
-), (
-  ( [  field3 ] )
-) from select_strip_parens_t1) a;
+select " field2  ", [  field3 ] from (select ( ( " field2  " ) ), ( ( [  field3 ] ) ) from h5f9ed5_select_strip_parens_v1) a;
 go
 ~~START~~
 int#!#int
@@ -254,7 +243,18 @@ select " field2  ", [  field3 ] from (select (
   ( " field2  " )
 ), (
   ( [  field3 ] )
-) from select_strip_parens_v1) a;
+) from h5f9ed5_select_strip_parens_t1) a;
+go
+~~START~~
+int#!#int
+42#!#43
+~~END~~
+
+select " field2  ", [  field3 ] from (select (
+  ( " field2  " )
+), (
+  ( [  field3 ] )
+) from h5f9ed5_select_strip_parens_v1) a;
 go
 ~~START~~
 int#!#int
@@ -263,13 +263,13 @@ int#!#int
 
 
 -- quoted fields failed queries
-select "  field2 " from (select " field2  ", [  field3 ] from select_strip_parens_t1) a;
+select "  field2 " from (select " field2  ", [  field3 ] from h5f9ed5_select_strip_parens_t1) a;
 go
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: column "  field2 " does not exist)~~
 
-select [ field3  ] from (select " field2  ", [  field3 ] from select_strip_parens_v1) a;
+select [ field3  ] from (select " field2  ", [  field3 ] from h5f9ed5_select_strip_parens_v1) a;
 go
 ~~ERROR (Code: 33557097)~~
 

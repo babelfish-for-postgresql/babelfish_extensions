@@ -231,7 +231,7 @@ GO
 INSERT INTO babel_6119_test2 values(NULL);
 GO
 
-CREATE PROCEDURE dbo.test_proc 
+CREATE PROCEDURE dbo.h8f1df0_test_proc 
 AS BEGIN 
 DECLARE @p nvarchar(20), @q tinyint; 
 DECLARE @r nvarchar(30);
@@ -247,7 +247,7 @@ FROM
 END;  
 GO
 
-CREATE PROCEDURE dbo.test_proc1
+CREATE PROCEDURE dbo.h8f1df0_test_proc1
 AS BEGIN 
 DECLARE @p nvarchar(20), @q tinyint; 
 DECLARE @r nvarchar(30);
@@ -303,10 +303,10 @@ SELECT len(@p), len(@r);
 GO
 
 -- execute procedures
-EXEC dbo.test_proc 
+EXEC dbo.h8f1df0_test_proc 
 GO
 
-EXEC dbo.test_proc1
+EXEC dbo.h8f1df0_test_proc1
 GO
 
 -- comprehsive test with all datatypes
@@ -541,8 +541,8 @@ GO
 
 
 -- Cleanup
-DROP PROCEDURE dbo.test_proc 
-DROP PROCEDURE dbo.test_proc1
+DROP PROCEDURE dbo.h8f1df0_test_proc 
+DROP PROCEDURE dbo.h8f1df0_test_proc1
 DROP TABLE babel_6119_test1
 DROP TABLE babel_6119_test2
 DROP TABLE babel_6119_t1

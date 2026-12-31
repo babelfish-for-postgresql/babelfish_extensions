@@ -1,5 +1,5 @@
 -- drop table/view/function/procedure
-drop table test_log
+drop table hcb4141_test_log
 go
 
 drop view BABEL_730_LOG_VIEW
@@ -8,22 +8,22 @@ go
 drop view BABEL_730_BBF_LOG_VIEW
 go
 
-drop function TestLogFunction
+drop function hcb4141_TestLogFunction
 go
 
-drop function TestLog10Function
+drop function hcb4141_TestLog10Function
 go
 
-drop function TestLogFunctionWithBase
+drop function hcb4141_TestLogFunctionWithBase
 go
 
-drop procedure TestLogProcedure
+drop procedure hcb4141_TestLogProcedure
 go
 
-drop procedure TestLog10Procedure
+drop procedure hcb4141_TestLog10Procedure
 go
 
-drop procedure TestLogProcedureWithBase
+drop procedure hcb4141_TestLogProcedureWithBase
 go
 
 drop function TestBBF_LogFunction

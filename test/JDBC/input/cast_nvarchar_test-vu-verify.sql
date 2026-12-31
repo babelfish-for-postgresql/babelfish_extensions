@@ -1,5 +1,5 @@
 -- TEST CASE 1: creating a table and then calling hashbytes for nvarchar and varchar input
-insert into TestHash values('value1', 'value1');
+insert into h3c6c7b_TestHash values('value1', 'value1');
 GO
 
 SELECT DATALENGTH( nvarchar_data) as nvarchar_data_datalength
@@ -7,7 +7,7 @@ SELECT DATALENGTH( nvarchar_data) as nvarchar_data_datalength
         , DATALENGTH( varchar_data) as varchar_data_btyes_datalength
         , LEN( varchar_data) AS varchar_data_len
         , * 
-from TestHash;
+from h3c6c7b_TestHash;
 GO
 -- TEST CASE 2: Casting nvarchar and varchar with different algorithms using Hashbytes
 SELECT hashbytes( 'sha1', 'test string' ) as vary_string, hashbytes( 'sha1', N'test string' ) as unicode_string
@@ -110,21 +110,21 @@ DECLARE @a varbinary(10); SET @a = CAST(N'21' AS nvarchar(10)); SELECT @a
 GO
 
 -- Test Case 16: Casting with UDT on nvarchar -> varbinary, UDT on varbinary to nvarchar, UDT on nvarchar to UDT on varbinary
-create type user_defined_nvarchar from nvarchar(50);
-select cast(cast(N'test string' as user_defined_nvarchar) as varbinary)
+create type h3c6c7b_user_defined_nvarchar from nvarchar(50);
+select cast(cast(N'test string' as h3c6c7b_user_defined_nvarchar) as varbinary)
 GO
 
-create type user_defined_varbinary from varbinary(50);
-select cast(cast(0x7400650073007400200073007400720069006E006700 as user_defined_varbinary) as nvarchar)
+create type h3c6c7b_user_defined_varbinary from varbinary(50);
+select cast(cast(0x7400650073007400200073007400720069006E006700 as h3c6c7b_user_defined_varbinary) as nvarchar)
 GO
 
-select cast(cast(N'test string' as user_defined_nvarchar) as user_defined_varbinary)
+select cast(cast(N'test string' as h3c6c7b_user_defined_nvarchar) as h3c6c7b_user_defined_varbinary)
 go
 -- Test Case 17: NVARCHAR-> BINARY
 select cast(N'test string' as binary)
 GO
 -- Test Case 18: NVARCHAR-> User Defined varbinary
-select cast(N'test string' as user_defined_varbinary)
+select cast(N'test string' as h3c6c7b_user_defined_varbinary)
 GO
 
 --Test 19: Hashbytes testing for user defined hashbytes
@@ -192,7 +192,7 @@ go
 -- Test CastNVarcharToVarbinary function
 DECLARE @TestString NVARCHAR(100) = N'Test String';
 DECLARE @BinaryResult VARBINARY(MAX);
-SET @BinaryResult = dbo.CastNVarcharToVarbinary(@TestString);
+SET @BinaryResult = dbo.h3c6c7b_CastNVarcharToVarbinary(@TestString);
 select cast (@BinaryResult as nvarchar)
 GO
 
@@ -200,7 +200,7 @@ GO
 
 DECLARE @TestBinary VARBINARY(100) = 0x54657374537472696E67; -- 'Test String' in ASCII
 DECLARE @StringResult NVARCHAR(MAX);
-SET @StringResult = dbo.CastVarbinaryToNVarchar(@TestBinary);
+SET @StringResult = dbo.h3c6c7b_CastVarbinaryToNVarchar(@TestBinary);
 select cast (@StringResult as nvarchar)
 GO
 
@@ -220,7 +220,7 @@ DECLARE @ViewResult TABLE (
 );
 
 INSERT INTO @ViewResult
-SELECT * FROM dbo.CastDemoView;
+SELECT * FROM dbo.h3c6c7b_CastDemoView;
 go
 
 SELECT * FROM dbo.CastDemoView1;
@@ -239,10 +239,10 @@ DECLARE @TestVarchar VARCHAR(10) = 'Test';
 DECLARE @TestNVarchar NVARCHAR(10) = N'Test';
 DECLARE @TestVarbinary VARBINARY(10) = 0x54657374; -- 'Test' in ASCII
 
-SELECT * FROM dbo.HashMultipleTypes(@TestVarchar, @TestNVarchar, @TestVarbinary);
+SELECT * FROM dbo.h3c6c7b_HashMultipleTypes(@TestVarchar, @TestNVarchar, @TestVarbinary);
 GO
 -- Test the HashDemoView
-SELECT * FROM dbo.HashDemoView;
+SELECT * FROM dbo.h3c6c7b_HashDemoView;
 GO
 
 --TEST CASE 23: BINARY TO NVARCHAR

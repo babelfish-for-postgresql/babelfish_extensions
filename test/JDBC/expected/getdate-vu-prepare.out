@@ -1,4 +1,4 @@
-Create procedure sysdatetime_dep_proc
+Create procedure hbb3a76_sysdatetime_dep_proc
 AS 
     WITH
         Pass0 as (select sys.sysdatetime() as C union all select sys.sysdatetime()), --2 rows
@@ -12,7 +12,7 @@ AS
     WHERE min_getdate = sys.sysdatetime()
 GO
 
-Create procedure sysdatetimeoffset_dep_proc
+Create procedure hbb3a76_sysdatetimeoffset_dep_proc
 AS 
     WITH
     Pass0 as (select sys.sysdatetimeoffset() as C union all select sys.sysdatetimeoffset()), --2 rows
@@ -26,7 +26,7 @@ AS
     WHERE min_getdate = sys.sysdatetimeoffset()
 GO
 
-Create procedure sysutcdatetime_dep_proc
+Create procedure hbb3a76_sysutcdatetime_dep_proc
 AS 
     WITH
     Pass0 as (select sys.sysutcdatetime() as C union all select sys.sysutcdatetime()), --2 rows
@@ -40,7 +40,7 @@ AS
     WHERE min_getdate = sysutcdatetime()
 GO
 
-Create procedure getdate_dep_proc 
+Create procedure hbb3a76_getdate_dep_proc 
 AS 
     WITH
     Pass0 as (select sys.getdate() as C union all select sys.getdate()), --2 rows
@@ -54,7 +54,7 @@ AS
     WHERE min_getdate = sys.getdate()
 GO
 
-Create procedure getutcdate_dep_proc
+Create procedure hbb3a76_getutcdate_dep_proc
 AS
     WITH
     Pass0 as (select sys.getutcdate() as C union all select sys.getutcdate()), --2 rows
@@ -68,7 +68,7 @@ AS
     WHERE min_getdate = sys.getutcdate()
 GO
 
-Create view sysdatetime_dep_view
+Create view hbb3a76_sysdatetime_dep_view
 AS 
     WITH
         Pass0 as (select sys.sysdatetime() as C union all select sys.sysdatetime()), --2 rows
@@ -82,7 +82,7 @@ AS
     WHERE min_getdate = sys.sysdatetime()
 GO
 
-Create view sysdatetimeoffset_dep_view
+Create view hbb3a76_sysdatetimeoffset_dep_view
 AS 
     WITH
     Pass0 as (select sys.sysdatetimeoffset() as C union all select sys.sysdatetimeoffset()), --2 rows
@@ -96,7 +96,7 @@ AS
     WHERE min_getdate = sys.sysdatetimeoffset()
 GO
 
-Create view sysutcdatetime_dep_view
+Create view hbb3a76_sysutcdatetime_dep_view
 AS 
     WITH
     Pass0 as (select sys.sysutcdatetime() as C union all select sys.sysutcdatetime()), --2 rows
@@ -110,7 +110,7 @@ AS
     WHERE min_getdate = sysutcdatetime()
 GO
 
-Create view getdate_dep_view
+Create view hbb3a76_getdate_dep_view
 AS
     WITH
     Pass0 as (select sys.getdate() as C union all select sys.getdate()), --2 rows
@@ -124,7 +124,7 @@ AS
     WHERE min_getdate = sys.getdate()
 GO
 
-Create view getutcdate_dep_view
+Create view hbb3a76_getutcdate_dep_view
 AS
     WITH
     Pass0 as (select sys.getutcdate() as C union all select sys.getutcdate()), --2 rows

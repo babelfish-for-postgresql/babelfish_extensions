@@ -5,17 +5,17 @@ SELECT CAST(42 AS numeric(38,0)) = 42
 GO
 
 
-CREATE TABLE babel_820_test_table1(test_id INT IDENTITY, test_col1 INT)
+CREATE TABLE h90c7d2_babel_820_test_table1(test_id INT IDENTITY, test_col1 INT)
 GO
 
-INSERT INTO babel_820_test_table1 (test_col1) VALUES (10), (20), (30)
-GO
-
-
-SELECT test_col1 FROM babel_820_test_table1 WHERE test_id = @@IDENTITY
+INSERT INTO h90c7d2_babel_820_test_table1 (test_col1) VALUES (10), (20), (30)
 GO
 
 
-DROP TABLE babel_820_test_table1
+SELECT test_col1 FROM h90c7d2_babel_820_test_table1 WHERE test_id = @@IDENTITY
+GO
+
+
+DROP TABLE h90c7d2_babel_820_test_table1
 GO
 

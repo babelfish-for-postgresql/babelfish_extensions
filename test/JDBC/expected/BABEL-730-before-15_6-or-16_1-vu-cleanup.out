@@ -1,21 +1,21 @@
 -- drop table/view/function/procedure
-drop table test_log
+drop table h64934c_test_log
 go
 
-drop function TestLogFunction
+drop function h64934c_TestLogFunction
 go
 
-drop function TestLog10Function
+drop function h64934c_TestLog10Function
 go
 
-drop function TestLogFunctionWithBase
+drop function h64934c_TestLogFunctionWithBase
 go
 
-drop procedure TestLogProcedure
+drop procedure h64934c_TestLogProcedure
 go
 
-drop procedure TestLog10Procedure
+drop procedure h64934c_TestLog10Procedure
 go
 
-drop procedure TestLogProcedureWithBase
+drop procedure h64934c_TestLogProcedureWithBase
 go

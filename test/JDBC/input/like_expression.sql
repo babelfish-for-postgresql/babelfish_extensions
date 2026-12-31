@@ -1,99 +1,99 @@
-create table t ( a varchar(30))
+create table h8844a7_t ( a varchar(30))
 GO
 
-insert into t values ('abc'),('bbc'),('cbc'),('=bc'),('Abc'),('a[bc'),('a]bc');
+insert into h8844a7_t values ('abc'),('bbc'),('cbc'),('=bc'),('Abc'),('a[bc'),('a]bc');
 GO
 
-select * from t where a like '[%' -- suppose not having any result
+select * from h8844a7_t where a like '[%' -- suppose not having any result
 GO
 
-select * from t where a like '[c-a]bc'
+select * from h8844a7_t where a like '[c-a]bc'
 GO
 
-select * from t where a like '[<->]bc'
+select * from h8844a7_t where a like '[<->]bc'
 GO
 
-select * from t where a like '[0-a]bc';
+select * from h8844a7_t where a like '[0-a]bc';
 GO
 
-select * from t where a like '[abc]bc';
+select * from h8844a7_t where a like '[abc]bc';
 GO
 
-select * from t where a like '[a-c]bc';
+select * from h8844a7_t where a like '[a-c]bc';
 GO
 
-select * from t where a like '[abc]_c';
+select * from h8844a7_t where a like '[abc]_c';
 GO
 
-select * from t where a like '[a]%c';
+select * from h8844a7_t where a like '[a]%c';
 GO
 
-select * from t where a like '%[abc]c';
+select * from h8844a7_t where a like '%[abc]c';
 GO
 
-select * from t where a like '[%]bc';
+select * from h8844a7_t where a like '[%]bc';
 GO
 
-select * from t where a like '[_]bc';
+select * from h8844a7_t where a like '[_]bc';
 GO
 
-select * from t where a like 'a[bc]c';
+select * from h8844a7_t where a like 'a[bc]c';
 GO
 
-select * from t where a like '[a-z][a-z]c';
+select * from h8844a7_t where a like '[a-z][a-z]c';
 GO
 
-select * from t where a like '[^ a][a-z]c';
+select * from h8844a7_t where a like '[^ a][a-z]c';
 GO
 
-select * from t where a like '[^ a-b][a-z]c';
+select * from h8844a7_t where a like '[^ a-b][a-z]c';
 GO
 
-select * from t where a like '%bc';
+select * from h8844a7_t where a like '%bc';
 GO
 
-select * from t where a like '[0-9a-f][0-9a-f][0-9a-f]';
+select * from h8844a7_t where a like '[0-9a-f][0-9a-f][0-9a-f]';
 GO
 
-insert into t values (']bc')
+insert into h8844a7_t values (']bc')
 GO
 
-insert into t values ('[bc')
+insert into h8844a7_t values ('[bc')
 GO
 
-select * from t where a like ('[]]bc');
+select * from h8844a7_t where a like ('[]]bc');
 GO
 
-select * from t where a like ('[[]bc');
+select * from h8844a7_t where a like ('[[]bc');
 GO
 
-select * from t where a like ']bc';
+select * from h8844a7_t where a like ']bc';
 GO
 
-insert into t values ('11.22');
+insert into h8844a7_t values ('11.22');
 GO
 
-select * from t where a like '[0-9][0-9].[0-9][0-9]'
+select * from h8844a7_t where a like '[0-9][0-9].[0-9][0-9]'
 GO
 
-create table t2 ( b varchar(30) collate BBF_Unicode_General_CS_AS)
+create table h8844a7_t2 ( b varchar(30) collate BBF_Unicode_General_CS_AS)
 GO
 
-insert into t2 values ('[abc]bc'),('[abc]_c'),('[]]bc'),('[[]bc'),('%[abc]c'),('[^ a-b][a-z]c'),('[0-9][0-9].[0-9][0-9]'),('[<->]bc')
+insert into h8844a7_t2 values ('[abc]bc'),('[abc]_c'),('[]]bc'),('[[]bc'),('%[abc]c'),('[^ a-b][a-z]c'),('[0-9][0-9].[0-9][0-9]'),('[<->]bc')
 GO
 
-select * from t2 join t on a like b;
+select * from h8844a7_t2 join h8844a7_t on a like b;
 GO
 
-drop table t2;
+drop table h8844a7_t2;
 GO
 
-drop table t;
+drop table h8844a7_t;
 GO
 
-DROP TABLE IF EXISTS t1
+DROP TABLE IF EXISTS h8844a7_t1
 GO
-CREATE TABLE t1 
+CREATE TABLE h8844a7_t1 
 (
  c1 int IDENTITY(1, 1)
 ,string varchar(20) null
@@ -101,7 +101,7 @@ CREATE TABLE t1
 ,esc    varchar(2) null
 )
 go
-insert t1 values
+insert h8844a7_t1 values
 (null,null,null),
 ('ABCD', 'AB[C]D', 'X'),
 ('ABCD', 'ABcD', null), 
@@ -109,13 +109,13 @@ insert t1 values
 ('AB[C]D', 'ABZ[C]D', 'z')
 go
 -- returns 2,3,4 , babel return 2,4 BABEL-4271
-select c1 from t1 where string like patt escape esc 
+select c1 from h8844a7_t1 where string like patt escape esc 
 and c1 > 1 order by c1
 go
 
-DROP TABLE IF EXISTS t1
+DROP TABLE IF EXISTS h8844a7_t1
 GO
-CREATE TABLE t1
+CREATE TABLE h8844a7_t1
 (
  c1 int IDENTITY(1, 1)
 ,string varchar(50) 
@@ -124,7 +124,7 @@ GO
 
 --Note: we rely on identity value being generated sequentially 
 --from 1 in same order as the values in INSERT
-INSERT INTO t1 (string) 
+INSERT INTO h8844a7_t1 (string) 
 VALUES
  ('451201-7825')
 ,('451201x7825')
@@ -156,104 +156,104 @@ VALUES
 ,('My[valid]String')
 
 --Swedish person-nummer(nnnnnn-nnnn); should return rows 1
-SELECT * FROM t1 WHERE string LIKE '[0-9][0-9][0-9][0-9][0-9][0-9]-[0-9][0-9][0-9][0-9]' 
+SELECT * FROM h8844a7_t1 WHERE string LIKE '[0-9][0-9][0-9][0-9][0-9][0-9]-[0-9][0-9][0-9][0-9]' 
 go
 
 --As above, using REPLICATE; should return rows 1
-SELECT * FROM t1 WHERE string LIKE REPLICATE('[0-9]', 6) + '-' + REPLICATE('[0-9]', 4)
+SELECT * FROM h8844a7_t1 WHERE string LIKE REPLICATE('[0-9]', 6) + '-' + REPLICATE('[0-9]', 4)
 go
 
 --First 6 characters are numbers, using REPLICATE; should return rows 1 and 2
-SELECT * FROM t1 WHERE SUBSTRING(string, 1, 6) LIKE REPLICATE('[0-9]', 6)
+SELECT * FROM h8844a7_t1 WHERE SUBSTRING(string, 1, 6) LIKE REPLICATE('[0-9]', 6)
 go
 
 --Enumeration, all Karlsson with C or K, one or two s should return rows: 5, 12, 14
-SELECT * FROM t1 WHERE string LIKE '[CK]arlson' OR string LIKE '[CK]arlsson'
+SELECT * FROM h8844a7_t1 WHERE string LIKE '[CK]arlson' OR string LIKE '[CK]arlsson'
 go
 
 --Negative enumeration, all Karlson except those with C or K; should return rows: 16
-SELECT * FROM t1 WHERE string LIKE '[^CK]arlson'
+SELECT * FROM h8844a7_t1 WHERE string LIKE '[^CK]arlson'
 go
 
 --Starts in range A-F; should return rows 3-10
-SELECT * FROM t1 WHERE string LIKE '[A-F]%' ORDER BY c1
+SELECT * FROM h8844a7_t1 WHERE string LIKE '[A-F]%' ORDER BY c1
 go
 
 --Two ranges, A-B and E-G; should return rows 3-4, 7-11
-SELECT * FROM t1 WHERE string LIKE '[A-BE-G]%' ORDER BY c1
+SELECT * FROM h8844a7_t1 WHERE string LIKE '[A-BE-G]%' ORDER BY c1
 go
 
 --Starts in range A-C and also starting with E and G; should return rows 3, 4, 5, 7, 11
-SELECT * FROM t1 WHERE string LIKE '[A-CEG]%' ORDER BY c1
+SELECT * FROM h8844a7_t1 WHERE string LIKE '[A-CEG]%' ORDER BY c1
 go
 
 --All Donalds starting with M, exclude following c; should return rows 18
-SELECT * FROM t1 WHERE string LIKE 'M[^c]%Donalds' ORDER BY c1
+SELECT * FROM h8844a7_t1 WHERE string LIKE 'M[^c]%Donalds' ORDER BY c1
 go
 
 --15% off using ESCAPE; should return rows 19
-SELECT * FROM t1 WHERE string LIKE '15/% %' ESCAPE '/' ORDER BY c1
+SELECT * FROM h8844a7_t1 WHERE string LIKE '15/% %' ESCAPE '/' ORDER BY c1
 go
 
 --15% off using a different ESCAPE character; should return rows 19
-SELECT * FROM t1 WHERE string LIKE '15!% %' ESCAPE '!' ORDER BY c1
+SELECT * FROM h8844a7_t1 WHERE string LIKE '15!% %' ESCAPE '!' ORDER BY c1
 go
 
 --15% off using square brackets; should return rows 19
-SELECT * FROM t1 WHERE string LIKE '15[%] %'  ORDER BY c1
+SELECT * FROM h8844a7_t1 WHERE string LIKE '15[%] %'  ORDER BY c1
 go
 
 --15 % off ; should return rows 21
-SELECT * FROM t1 WHERE string LIKE '15 /%___' ESCAPE '/' ORDER BY c1
+SELECT * FROM h8844a7_t1 WHERE string LIKE '15 /%___' ESCAPE '/' ORDER BY c1
 go
 
 --Searching for the escape character itself; should return rows 23
-SELECT * FROM t1 WHERE string LIKE '15 [%] //off' ESCAPE '/' ORDER BY c1
+SELECT * FROM h8844a7_t1 WHERE string LIKE '15 [%] //off' ESCAPE '/' ORDER BY c1
 go
 
 --Contains [; should return rows 24, 26, 27, 28
-SELECT * FROM t1 WHERE string LIKE '%[[]%'  ORDER BY c1
+SELECT * FROM h8844a7_t1 WHERE string LIKE '%[[]%'  ORDER BY c1
 go
 
 --Contains ]; should return rows 25, 26, 27, 28
-SELECT * FROM t1 WHERE string LIKE '%]%'  ORDER BY c1
+SELECT * FROM h8844a7_t1 WHERE string LIKE '%]%'  ORDER BY c1
 go
 
 --As above, but allow "ö", should return same as above, except row 11 (Göransson)
-SELECT * FROM t1 WHERE string LIKE '%[^a-zA-Z0-9öÖ]%' ORDER BY c1
+SELECT * FROM h8844a7_t1 WHERE string LIKE '%[^a-zA-Z0-9öÖ]%' ORDER BY c1
 go
 
 --Negate above, and exclude the numbers, i.e. "only clean letters". Should return 3-9, 11-18
-SELECT * FROM t1 WHERE string NOT LIKE '%[^a-zA-ZåÅäÄöÖ]%' ORDER BY c1
+SELECT * FROM h8844a7_t1 WHERE string NOT LIKE '%[^a-zA-ZåÅäÄöÖ]%' ORDER BY c1
 go
 
 --As above, but also allow for dot ".". Should return 3-18
-SELECT * FROM t1 WHERE string  NOT LIKE '%[^a-zA-ZåÅäÄöÖ.]%' ORDER BY c1
+SELECT * FROM h8844a7_t1 WHERE string  NOT LIKE '%[^a-zA-ZåÅäÄöÖ.]%' ORDER BY c1
 go
 
 --As above, but also allow for "[". Should return 3-18, 24
-SELECT * FROM t1 WHERE string  NOT LIKE '%[^a-zA-ZåÅäÄöÖ.[?[]%' ESCAPE '?' ORDER BY c1
+SELECT * FROM h8844a7_t1 WHERE string  NOT LIKE '%[^a-zA-ZåÅäÄöÖ.[?[]%' ESCAPE '?' ORDER BY c1
 go
 
 
 --- test case with LIKE in a CHECK constraint  -----------------
-DROP TABLE IF EXISTS t1
+DROP TABLE IF EXISTS h8844a7_t1
 GO
-CREATE TABLE t1
+CREATE TABLE h8844a7_t1
 (
  c1 int PRIMARY KEY
 ,pnr char(11) CHECK (pnr LIKE '[0-9][0-9][0-9][0-9][0-9][0-9]-[0-9][0-9][0-9][0-9]')
 )
 GO
 --Verify it does its job
-INSERT INTO t1 (c1, pnr) VALUES(1, '451201-7825') --Should be OK
+INSERT INTO h8844a7_t1 (c1, pnr) VALUES(1, '451201-7825') --Should be OK
 GO
-INSERT INTO t1 (c1, pnr) VALUES(1, '451d01-7825') --Should fail
+INSERT INTO h8844a7_t1 (c1, pnr) VALUES(1, '451d01-7825') --Should fail
 GO
-INSERT INTO t1 (c1, pnr) VALUES(1, '451201w7825') --Should fail
+INSERT INTO h8844a7_t1 (c1, pnr) VALUES(1, '451201w7825') --Should fail
 GO
 
-drop table t1;
+drop table h8844a7_t1;
 GO
 
 DROP TABLE IF EXISTS IP_address
@@ -614,17 +614,17 @@ go
 select 1 where 'ABCD' LIKE 'AB[C]D' ESCAPE 'xy'  -- raise error
 go
 
-create table tt ( a bytea);
+create table h8844a7_tt ( a bytea);
 go
 
-insert into tt values (0xdaa)
+insert into h8844a7_tt values (0xdaa)
 GO
 
-select * from tt where a like 'da[%]';
+select * from h8844a7_tt where a like 'da[%]';
 GO
 
-select * from tt where a not like 'da[%]';
+select * from h8844a7_tt where a not like 'da[%]';
 go
 
-drop table tt;
+drop table h8844a7_tt;
 GO

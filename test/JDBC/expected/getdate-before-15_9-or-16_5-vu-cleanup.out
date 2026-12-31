@@ -1,29 +1,29 @@
-DROP PROCEDURE sysdatetime_dep_proc
+DROP PROCEDURE h2d25e0_sysdatetime_dep_proc
 go
 
-DROP PROCEDURE sysdatetimeoffset_dep_proc
+DROP PROCEDURE h2d25e0_sysdatetimeoffset_dep_proc
 go
 
-DROP PROCEDURE sysutcdatetime_dep_proc
+DROP PROCEDURE h2d25e0_sysutcdatetime_dep_proc
 go
 
-DROP PROCEDURE getdate_dep_proc
+DROP PROCEDURE h2d25e0_getdate_dep_proc
 go
 
-DROP PROCEDURE getutcdate_dep_proc
+DROP PROCEDURE h2d25e0_getutcdate_dep_proc
 go
 
-DROP VIEW sysdatetime_dep_view
+DROP VIEW h2d25e0_sysdatetime_dep_view
 go
 
-DROP VIEW sysdatetimeoffset_dep_view
+DROP VIEW h2d25e0_sysdatetimeoffset_dep_view
 go
 
-DROP VIEW sysutcdatetime_dep_view
+DROP VIEW h2d25e0_sysutcdatetime_dep_view
 go
 
-DROP VIEW getdate_dep_view
+DROP VIEW h2d25e0_getdate_dep_view
 go
 
-DROP VIEW getutcdate_dep_view
+DROP VIEW h2d25e0_getutcdate_dep_view
 go

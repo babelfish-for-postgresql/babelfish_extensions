@@ -1,16 +1,16 @@
 -- single_db_mode_expected
 -- tsql
 --aborts the transaction when database is not found
-use db1;
+use hc8eee0_db1;
 go
 
-create database db1;
+create database hc8eee0_db1;
 go
 
-create database db2;
+create database hc8eee0_db2;
 go
 
-create database db3;
+create database hc8eee0_db3;
 go
 
 -- should be master
@@ -18,67 +18,67 @@ select db_name();
 go
 
 -- should not change the session to db1 after exec
-exec('use db1 select db_name()'); select db_name();
+exec('use hc8eee0_db1 select db_name()'); select db_name();
 go
 
 -- should change the context to db1
-use db1; select db_name();
+use hc8eee0_db1; select db_name();
 go
 
-use db2; create table t1(a int); use master;
+use hc8eee0_db2; create table t1(a int); use master;
 go
 
 -- handle the catch scenario, the error should abort the batch and
 -- database would be reset to master 
-EXECUTE('USE db1; EXECUTE(''USE db2 create table t1(a int)''); SELECT db_name();'); select db_name()
+EXECUTE('USE hc8eee0_db1; EXECUTE(''USE hc8eee0_db2 create table t1(a int)''); SELECT db_name();'); select db_name()
 go
 
 select db_name()
 go
 
-use db2; drop table t1; use master;
+use hc8eee0_db2; drop table t1; use master;
 go
 
 -- nested execute; should not change the database context
-execute('USE db2; EXECUTE(''USE db1 SELECT db_name()''); SELECT db_name();'); select db_name();
+execute('USE hc8eee0_db2; EXECUTE(''USE hc8eee0_db1 SELECT db_name()''); SELECT db_name();'); select db_name();
 go
 
-use db2;
+use hc8eee0_db2;
 go
 
-create procedure use_db as begin EXECUTE('USE db3 SELECT db_name()') end
+create procedure use_db as begin EXECUTE('USE hc8eee0_db3 SELECT db_name()') end
 go
 
 use master
 go
 
 -- nested execute with procedure
-EXECUTE('USE db1; EXECUTE(''USE db2; exec use_db; SELECT db_name();''); SELECT db_name();') select db_name();
+EXECUTE('USE hc8eee0_db1; EXECUTE(''USE hc8eee0_db2; exec use_db; SELECT db_name();''); SELECT db_name();') select db_name();
 go
 
 -- nested execute with runtime error
-EXECUTE('USE db1; EXECUTE(''USE db2 SELECT 1/0''); SELECT db_name();'); select db_name();
+EXECUTE('USE hc8eee0_db1; EXECUTE(''USE hc8eee0_db2 SELECT 1/0''); SELECT db_name();'); select db_name();
 go
 
-use db2; drop procedure use_db; use master;
+use hc8eee0_db2; drop procedure use_db; use master;
 go
 
-drop database db1;
+drop database hc8eee0_db1;
 go
 
-drop database db2;
+drop database hc8eee0_db2;
 go
 
-drop database db3;
+drop database hc8eee0_db3;
 go
 -- Using Collation BBF_Unicode_CP1_CI_AI
-create database db1 collate BBF_Unicode_CP1_CI_AI;
+create database hc8eee0_db1 collate BBF_Unicode_CP1_CI_AI;
 go
 
-create database db2;
+create database hc8eee0_db2;
 go
 
-create database db3;
+create database hc8eee0_db3;
 go
 
 -- should be master
@@ -86,57 +86,57 @@ select db_name();
 go
 
 -- should not change the session to db1 after exec
-exec('use db1 select db_name()'); select db_name();
+exec('use hc8eee0_db1 select db_name()'); select db_name();
 go
 
 -- should change the context to db1
-use db1; select db_name();
+use hc8eee0_db1; select db_name();
 go
 
-use db2; create table t1(a int); use master;
+use hc8eee0_db2; create table t1(a int); use master;
 go
 
 -- handle the catch scenario, the error should abort the batch and
 -- database would be reset to master 
-EXECUTE('USE db1; EXECUTE(''USE db2 create table t1(a int)''); SELECT db_name();'); select db_name()
+EXECUTE('USE hc8eee0_db1; EXECUTE(''USE hc8eee0_db2 create table t1(a int)''); SELECT db_name();'); select db_name()
 go
 
 select db_name()
 go
 
-use db2; drop table t1; use master;
+use hc8eee0_db2; drop table t1; use master;
 go
 
 -- nested execute; should not change the database context
-execute('USE db2; EXECUTE(''USE db1 SELECT db_name()''); SELECT db_name();'); select db_name();
+execute('USE hc8eee0_db2; EXECUTE(''USE hc8eee0_db1 SELECT db_name()''); SELECT db_name();'); select db_name();
 go
 
-use db2;
+use hc8eee0_db2;
 go
 
-create procedure use_db as begin EXECUTE('USE db3 SELECT db_name()') end
+create procedure use_db as begin EXECUTE('USE hc8eee0_db3 SELECT db_name()') end
 go
 
 use master
 go
 
 -- nested execute with procedure
-EXECUTE('USE db1; EXECUTE(''USE db2; exec use_db; SELECT db_name();''); SELECT db_name();') select db_name();
+EXECUTE('USE hc8eee0_db1; EXECUTE(''USE hc8eee0_db2; exec use_db; SELECT db_name();''); SELECT db_name();') select db_name();
 go
 
 -- nested execute with runtime error
-EXECUTE('USE db1; EXECUTE(''USE db2 SELECT 1/0''); SELECT db_name();'); select db_name();
+EXECUTE('USE hc8eee0_db1; EXECUTE(''USE hc8eee0_db2 SELECT 1/0''); SELECT db_name();'); select db_name();
 go
 
-use db2; drop procedure use_db; use master;
+use hc8eee0_db2; drop procedure use_db; use master;
 go
 
-drop database db1;
+drop database hc8eee0_db1;
 go
 
-drop database db2;
+drop database hc8eee0_db2;
 go
 
-drop database db3;
+drop database hc8eee0_db3;
 go
 

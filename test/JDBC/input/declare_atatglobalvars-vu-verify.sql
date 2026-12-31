@@ -150,14 +150,14 @@ return
 end
 go
 
-create trigger tr1 on t1_declare_atatglobalvars for insert
+create trigger h1fdd58_tr1 on t1_declare_atatglobalvars for insert
 as
 begin
 declare @@procid int
 end
 go
 
-create trigger tr1 on t1_declare_atatglobalvars for insert
+create trigger h1fdd58_tr1 on t1_declare_atatglobalvars for insert
 as
 begin
 declare @@myvar int, @@procid int, @@myvar2 int

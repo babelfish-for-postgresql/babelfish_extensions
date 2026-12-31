@@ -33,7 +33,7 @@ GO
 
 -- Test with table aliases
 SELECT t.ID, [dbo].[TestInlineOn](t.ID) AS Result
-FROM TestTable t ORDER BY t.ID
+FROM h3f4ec3_TestTable t ORDER BY t.ID
 GO
 
 -- Boundary testing

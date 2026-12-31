@@ -312,12 +312,12 @@ Go
 ~~ERROR (Message: Conversion failed when converting date and/or time from character string.)~~
 
 
-DROP TABLE IF EXISTS tem
+DROP TABLE IF EXISTS h9e1040_tem
 GO
-Create table tem(a datetimeoffset)
-insert into tem (a) values(todatetimeoffset('2000-04-22 12:23:51.766890',120))
-Select * from tem
-Select todatetimeoffset(a,234) from tem
+Create table h9e1040_tem(a datetimeoffset)
+insert into h9e1040_tem (a) values(todatetimeoffset('2000-04-22 12:23:51.766890',120))
+Select * from h9e1040_tem
+Select todatetimeoffset(a,234) from h9e1040_tem
 GO
 ~~ROW COUNT: 1~~
 
@@ -601,5 +601,5 @@ GO
 ~~ERROR (Message: Conversion failed when converting date and/or time from character string.)~~
 
 
-drop table tem
+drop table h9e1040_tem
 GO

@@ -1,50 +1,50 @@
-DROP PROCEDURE test_identity_vu_prepare_p1
+DROP PROCEDURE h3acea5_test_identity_vu_prepare_p1
 GO
 
-DROP FUNCTION test_identity_vu_prepare_func1
+DROP FUNCTION h3acea5_test_identity_vu_prepare_func1
 GO
 
-DROP TRIGGER test_indentity_vu_prepare_trig1
+DROP TRIGGER h3acea5_test_indentity_vu_prepare_trig1
 GO
 
-DROP FUNCTION test_identity_vu_prepare_func2
+DROP FUNCTION h3acea5_test_identity_vu_prepare_func2
 GO
 
-DROP FUNCTION test_identity_vu_prepare_func3
+DROP FUNCTION h3acea5_test_identity_vu_prepare_func3
 GO
 
-DROP FUNCTION test_identity_vu_prepare_func4
+DROP FUNCTION h3acea5_test_identity_vu_prepare_func4
 GO
 
-DROP PROCEDURE test_identity_vu_prepare_p2
+DROP PROCEDURE h3acea5_test_identity_vu_prepare_p2
 GO
 
-DROP PROCEDURE test_identity_vu_prepare_p3
+DROP PROCEDURE h3acea5_test_identity_vu_prepare_p3
 GO
 
-DROP PROCEDURE test_identity_vu_prepare_p4
+DROP PROCEDURE h3acea5_test_identity_vu_prepare_p4
 GO
 
-DROP PROCEDURE test_identity_vu_prepare_p5
+DROP PROCEDURE h3acea5_test_identity_vu_prepare_p5
 GO
 
-DROP VIEW scope_identity_view
+DROP VIEW h3acea5_scope_identity_view
 GO
 
-DROP TABLE test_identity_vu_prepare_t1
+DROP TABLE h3acea5_test_identity_vu_prepare_t1
 GO
 
-DROP TABLE test_identity_vu_prepare_t2
+DROP TABLE h3acea5_test_identity_vu_prepare_t2
 GO
 
-DROP TABLE test_identity_vu_prepare_t3
+DROP TABLE h3acea5_test_identity_vu_prepare_t3
 GO
 
-DROP TABLE test_identity_vu_prepare_t4
+DROP TABLE h3acea5_test_identity_vu_prepare_t4
 GO
 
-DROP TABLE test_identity_vu_prepare_t5
+DROP TABLE h3acea5_test_identity_vu_prepare_t5
 GO
 
-DROP TABLE test_identity_vu_prepare_t6
+DROP TABLE h3acea5_test_identity_vu_prepare_t6
 GO

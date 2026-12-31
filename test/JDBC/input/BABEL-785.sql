@@ -2,25 +2,25 @@
 select sessionproperty('ANSI_NULLS');
 go
 
-create table testTbl(fname varchar(10));
-insert into testTbl values (null), ('Jenny');
-select * from testTbl
+create table h94f7b2_testTbl(fname varchar(10));
+insert into h94f7b2_testTbl values (null), ('Jenny');
+select * from h94f7b2_testTbl
 go
 
-select * from testTbl where fname=null;
+select * from h94f7b2_testTbl where fname=null;
 go
 
-select * from testTbl where fname<>null;
+select * from h94f7b2_testTbl where fname<>null;
 go
 
-drop table testTbl;
+drop table h94f7b2_testTbl;
 go
 
 -- Verify correct value of ANSI_PADDING
 select sessionproperty('ANSI_PADDING');
 go
 
-create table testTbl (
+create table h94f7b2_testTbl (
     is_char_null char(10) null,
     is_char_notnull char(10) not null,
     is_varchar_null varchar(10) null,
@@ -28,7 +28,7 @@ create table testTbl (
 );
 go
 
-insert into testTbl values
+insert into h94f7b2_testTbl values
     ('aaa','aaa','aaa','aaa'),
     ('aaa  ','aaa  ','aaa  ','aaa  ');
 go
@@ -37,7 +37,7 @@ select datalength(is_char_null) as is_char_null_len,
     datalength(is_char_notnull) as is_char_notnull_len,
     datalength(is_varchar_null) as is_varchar_null_len,
     datalength(is_varchar_notnull) as is_varchar_notnull_len
-from testTbl;
+from h94f7b2_testTbl;
 go
 
 SELECT
@@ -45,23 +45,23 @@ SELECT
     is_char_notnull+'|' as is_char_notnull,
     is_varchar_null+'|' as is_varchar_null,
     is_varchar_notnull+'|' as is_varchar_notnull
-from testTbl;
+from h94f7b2_testTbl;
 go
 
-drop table testTbl;
+drop table h94f7b2_testTbl;
 go
 
 -- Verify correct value of ANSI_WARNINGS
 select sessionproperty('ANSI_WARNINGS');
 go
 
-create table testTbl(fname varchar(10));
+create table h94f7b2_testTbl(fname varchar(10));
 go
 
-insert into testTbl values (null), ('Jenny Matthews');
+insert into h94f7b2_testTbl values (null), ('Jenny Matthews');
 go
 
-drop table testTbl;
+drop table h94f7b2_testTbl;
 go
 
 -- Verify correct value of ARITHABORT
@@ -88,16 +88,16 @@ go
 select sessionproperty('NUMERIC_ROUNDABORT');
 go
 
-create table testTbl(size int)
+create table h94f7b2_testTbl(size int)
 go
 
-insert into testTbl values (707072), (1024000);
+insert into h94f7b2_testTbl values (707072), (1024000);
 go
 
-select (100 / SUM((((size) * 8.00) / 1024))) from testTbl as T;
+select (100 / SUM((((size) * 8.00) / 1024))) from h94f7b2_testTbl as T;
 go
 
-drop table testTbl;
+drop table h94f7b2_testTbl;
 go
 
 -- Verify correct value of QUOTED_IDENTIFIER

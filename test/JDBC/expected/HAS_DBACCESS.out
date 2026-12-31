@@ -14,17 +14,9 @@ int
 ~~END~~
 
 
-CREATE DATABASE TestDb;
+CREATE DATABASE h0406a6_TestDb;
 GO
-SELECT HAS_DBACCESS('TestDb');
-GO
-~~START~~
-int
-1
-~~END~~
-
-
-SELECT HAS_DBACCESS('TestDb   ');
+SELECT HAS_DBACCESS('h0406a6_TestDb');
 GO
 ~~START~~
 int
@@ -32,7 +24,15 @@ int
 ~~END~~
 
 
-SELECT HAS_DBACCESS('   TestDb');
+SELECT HAS_DBACCESS('h0406a6_TestDb   ');
+GO
+~~START~~
+int
+1
+~~END~~
+
+
+SELECT HAS_DBACCESS('   h0406a6_TestDb');
 GO
 ~~START~~
 int
@@ -40,9 +40,9 @@ int
 ~~END~~
 
 
-DROP DATABASE TestDb;
+DROP DATABASE h0406a6_TestDb;
 GO
-SELECT HAS_DBACCESS('TestDb');
+SELECT HAS_DBACCESS('h0406a6_TestDb');
 GO
 ~~START~~
 int
@@ -58,17 +58,9 @@ int
 ~~END~~
 
 -- With COLLATION BBF_Unicode_CP1_CI_AI 
-CREATE DATABASE TestDb COLLATE BBF_Unicode_CP1_CI_AI;
+CREATE DATABASE h0406a6_TestDb COLLATE BBF_Unicode_CP1_CI_AI;
 GO
-SELECT HAS_DBACCESS('TestDb');
-GO
-~~START~~
-int
-1
-~~END~~
-
-
-SELECT HAS_DBACCESS('TestDb   ');
+SELECT HAS_DBACCESS('h0406a6_TestDb');
 GO
 ~~START~~
 int
@@ -76,7 +68,15 @@ int
 ~~END~~
 
 
-SELECT HAS_DBACCESS('   TestDb');
+SELECT HAS_DBACCESS('h0406a6_TestDb   ');
+GO
+~~START~~
+int
+1
+~~END~~
+
+
+SELECT HAS_DBACCESS('   h0406a6_TestDb');
 GO
 ~~START~~
 int
@@ -84,9 +84,9 @@ int
 ~~END~~
 
 
-DROP DATABASE TestDb;
+DROP DATABASE h0406a6_TestDb;
 GO
-SELECT HAS_DBACCESS('TestDb');
+SELECT HAS_DBACCESS('h0406a6_TestDb');
 GO
 ~~START~~
 int

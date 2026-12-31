@@ -3,14 +3,14 @@
 select SPECIFIC_CATALOG, SPECIFIC_SCHEMA, SPECIFIC_NAME, ROUTINE_CATALOG, ROUTINE_SCHEMA, ROUTINE_NAME, ROUTINE_DEFINITION from information_schema.routines where SPECIFIC_NAME LIKE 'xp_%' ORDER BY ROUTINE_NAME;
 go
 
-use db_routines_vu_prepare;
+use hb2fb26_db_routines_vu_prepare;
 go
 
 select SPECIFIC_CATALOG, SPECIFIC_SCHEMA, SPECIFIC_NAME, ROUTINE_CATALOG, ROUTINE_SCHEMA, ROUTINE_NAME, ROUTINE_TYPE, DATA_TYPE, CHARACTER_MAXIMUM_LENGTH, CHARACTER_OCTET_LENGTH, COLLATION_NAME, CHARACTER_SET_NAME, NUMERIC_PRECISION, NUMERIC_PRECISION_RADIX, NUMERIC_SCALE, DATETIME_PRECISION, ROUTINE_BODY, ROUTINE_DEFINITION, IS_DETERMINISTIC, SQL_DATA_ACCESS, IS_NULL_CALL, SCHEMA_LEVEL_ROUTINE, MAX_DYNAMIC_RESULT_SETS, IS_USER_DEFINED_CAST, IS_IMPLICITLY_INVOCABLE from information_schema.routines where SPECIFIC_NAME LIKE 'routines_vu_prepare%' ORDER BY ROUTINE_NAME;
 go
 
 -- Test cross DB reference to ISC view routines
-select ROUTINE_NAME from db_routines_vu_prepare.information_schema.routines ORDER BY ROUTINE_NAME;
+select ROUTINE_NAME from hb2fb26_db_routines_vu_prepare.information_schema.routines ORDER BY ROUTINE_NAME;
 go
 
 use master;
@@ -20,11 +20,11 @@ select SPECIFIC_CATALOG, SPECIFIC_SCHEMA, SPECIFIC_NAME, ROUTINE_CATALOG, ROUTIN
 go
 
 -- Verify cross DB reference to ISC view routines
-select ROUTINE_NAME from db_routines_vu_prepare.information_schema.routines ORDER BY ROUTINE_NAME;
+select ROUTINE_NAME from hb2fb26_db_routines_vu_prepare.information_schema.routines ORDER BY ROUTINE_NAME;
 go
 
 -- tsql
-use db_routines_vu_prepare;
+use hb2fb26_db_routines_vu_prepare;
 go
 
 -- Every kind of routine is listed with its ROUTINE_TYPE
@@ -87,11 +87,11 @@ go
 
 -- A user sees only the routines it can execute
 -- tsql user=routines_vu_extra_login password=12345678
-select ROUTINE_NAME from db_routines_vu_prepare.information_schema.routines where ROUTINE_SCHEMA = 'routines_vu_extra_sc3' ORDER BY ROUTINE_NAME;
+select ROUTINE_NAME from hb2fb26_db_routines_vu_prepare.information_schema.routines where ROUTINE_SCHEMA = 'routines_vu_extra_sc3' ORDER BY ROUTINE_NAME;
 go
 
 -- tsql
-use db_routines_vu_prepare;
+use hb2fb26_db_routines_vu_prepare;
 go
 
 -- The owner sees both
@@ -106,7 +106,7 @@ SELECT pg_get_viewdef('information_schema_tsql.routines'::regclass) LIKE '%all_o
 go
 
 -- tsql
-use db_routines_vu_prepare;
+use hb2fb26_db_routines_vu_prepare;
 go
 
 -- BABEL-7328: user routines are listed, triggers are not; shipped names in a user schema are listed
@@ -160,14 +160,14 @@ go
 
 -- psql
 -- sys.is_current_db_namespace() follows psql_logical_babelfish_db_name
-SET psql_logical_babelfish_db_name = 'db_routines_vu_prepare';
+SET psql_logical_babelfish_db_name = 'hb2fb26_db_routines_vu_prepare';
 go
 
 SELECT d.name AS db, e.orig_name AS schema_name, sys.is_current_db_namespace(n.oid) AS in_current_db
 FROM sys.babelfish_namespace_ext e
 JOIN pg_namespace n ON n.nspname = e.nspname
 JOIN sys.babelfish_sysdatabases d ON d.dbid = e.dbid
-WHERE d.name IN ('db_routines_vu_prepare', 'master') AND e.orig_name IN ('dbo', 'routines_vu_extra_sc1')
+WHERE d.name IN ('hb2fb26_db_routines_vu_prepare', 'master') AND e.orig_name IN ('dbo', 'routines_vu_extra_sc1')
 ORDER BY 1, 2;
 go
 

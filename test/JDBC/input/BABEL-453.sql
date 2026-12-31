@@ -37,17 +37,17 @@ insert into t453_dp values (@a);
 go
 
 -- reported case
-CREATE PROCEDURE p453(@val real) AS
+CREATE PROCEDURE h347920_p453(@val real) AS
 BEGIN
   DECLARE @BinaryVariable sys.varbinary(4) = @val
   PRINT @BinaryVariable
   PRINT cast(@BinaryVariable as real)
 END
 GO
-EXEC p453 1.1;
+EXEC h347920_p453 1.1;
 GO
 
-DROP PROCEDURE p453;
+DROP PROCEDURE h347920_p453;
 DROP TABLE t453_real;
 DROP TABLE t453_dp;
 GO

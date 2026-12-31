@@ -1,14 +1,14 @@
-CREATE TABLE t1 (a int, b int, c varchar(50));
-INSERT INTO t1 VALUES (1, 10, 'first');
+CREATE TABLE h51f23c_t1 (a int, b int, c varchar(50));
+INSERT INTO h51f23c_t1 VALUES (1, 10, 'first');
 ~~ROW COUNT: 1~~
 
-INSERT INTO t1 VALUES (2, 20, 'second');
+INSERT INTO h51f23c_t1 VALUES (2, 20, 'second');
 ~~ROW COUNT: 1~~
 
-INSERT INTO t1 VALUES (3, 30, 'third');
+INSERT INTO h51f23c_t1 VALUES (3, 30, 'third');
 ~~ROW COUNT: 1~~
 
-INSERT INTO t1 VALUES (4, 40, 'fourth');
+INSERT INTO h51f23c_t1 VALUES (4, 40, 'fourth');
 ~~ROW COUNT: 1~~
 
 SELECT set_config('plan_cache_mode', 'force_generic_plan', false);
@@ -19,7 +19,7 @@ force_generic_plan
 
 
 -- select with parameter in targetlist and WHERE
-prepst#!#select a, b, ? as param_value from t1 where a < 3#!#int|-|a|-|5
+prepst#!#select a, b, ? as param_value from h51f23c_t1 where a < 3#!#int|-|a|-|5
 ~~START~~
 int#!#int#!#int
 1#!#10#!#5
@@ -28,7 +28,7 @@ int#!#int#!#int
 
 
 -- select with parameter in WHERE
-prepst#!#select * from t1 where a = ?#!#int|-|a|-|2
+prepst#!#select * from h51f23c_t1 where a = ?#!#int|-|a|-|2
 ~~START~~
 int#!#int#!#varchar
 2#!#20#!#second
@@ -36,7 +36,7 @@ int#!#int#!#varchar
 
 
 -- update with parameter in WHERE and select
-prepst#!#update t1 set b = 5942 where a = ?; select * from t1 where a = ?#!#int|-|filter|-|1#!#int|-|filter|-|1
+prepst#!#update h51f23c_t1 set b = 5942 where a = ?; select * from h51f23c_t1 where a = ?#!#int|-|filter|-|1#!#int|-|filter|-|1
 ~~ROW COUNT: 1~~
 
 ~~START~~
@@ -44,17 +44,17 @@ int#!#int#!#varchar
 1#!#5942#!#first
 ~~END~~
 
-TRUNCATE TABLE t1;
-INSERT INTO t1 VALUES (1, 10, 'first');
+TRUNCATE TABLE h51f23c_t1;
+INSERT INTO h51f23c_t1 VALUES (1, 10, 'first');
 ~~ROW COUNT: 1~~
 
-INSERT INTO t1 VALUES (2, 20, 'second');
+INSERT INTO h51f23c_t1 VALUES (2, 20, 'second');
 ~~ROW COUNT: 1~~
 
-INSERT INTO t1 VALUES (3, 30, 'third');
+INSERT INTO h51f23c_t1 VALUES (3, 30, 'third');
 ~~ROW COUNT: 1~~
 
-INSERT INTO t1 VALUES (4, 40, 'fourth');
+INSERT INTO h51f23c_t1 VALUES (4, 40, 'fourth');
 ~~ROW COUNT: 1~~
 
 
@@ -73,7 +73,7 @@ int
 
 
 -- update with two parameters (three param uses total)
-prepst#!#update t1 set b = ? where a = ?; select * from t1 where a = ?#!#int|-|updateval|-|100#!#int|-|filter|-|1#!#int|-|filter|-|1
+prepst#!#update h51f23c_t1 set b = ? where a = ?; select * from h51f23c_t1 where a = ?#!#int|-|updateval|-|100#!#int|-|filter|-|1#!#int|-|filter|-|1
 ~~ROW COUNT: 1~~
 
 ~~START~~
@@ -81,22 +81,22 @@ int#!#int#!#varchar
 1#!#100#!#first
 ~~END~~
 
-TRUNCATE TABLE t1;
-INSERT INTO t1 VALUES (1, 10, 'first');
+TRUNCATE TABLE h51f23c_t1;
+INSERT INTO h51f23c_t1 VALUES (1, 10, 'first');
 ~~ROW COUNT: 1~~
 
-INSERT INTO t1 VALUES (2, 20, 'second');
+INSERT INTO h51f23c_t1 VALUES (2, 20, 'second');
 ~~ROW COUNT: 1~~
 
-INSERT INTO t1 VALUES (3, 30, 'third');
+INSERT INTO h51f23c_t1 VALUES (3, 30, 'third');
 ~~ROW COUNT: 1~~
 
-INSERT INTO t1 VALUES (4, 40, 'fourth');
+INSERT INTO h51f23c_t1 VALUES (4, 40, 'fourth');
 ~~ROW COUNT: 1~~
 
 
 -- update with same parameter in SET and WHERE (three uses)
-prepst#!#update t1 set b = ? where a = ?; select * from t1 where a = ?#!#int|-|filter|-|1#!#int|-|filter|-|1#!#int|-|filter|-|1
+prepst#!#update h51f23c_t1 set b = ? where a = ?; select * from h51f23c_t1 where a = ?#!#int|-|filter|-|1#!#int|-|filter|-|1#!#int|-|filter|-|1
 ~~ROW COUNT: 1~~
 
 ~~START~~
@@ -104,22 +104,22 @@ int#!#int#!#varchar
 1#!#1#!#first
 ~~END~~
 
-TRUNCATE TABLE t1;
-INSERT INTO t1 VALUES (1, 10, 'first');
+TRUNCATE TABLE h51f23c_t1;
+INSERT INTO h51f23c_t1 VALUES (1, 10, 'first');
 ~~ROW COUNT: 1~~
 
-INSERT INTO t1 VALUES (2, 20, 'second');
+INSERT INTO h51f23c_t1 VALUES (2, 20, 'second');
 ~~ROW COUNT: 1~~
 
-INSERT INTO t1 VALUES (3, 30, 'third');
+INSERT INTO h51f23c_t1 VALUES (3, 30, 'third');
 ~~ROW COUNT: 1~~
 
-INSERT INTO t1 VALUES (4, 40, 'fourth');
+INSERT INTO h51f23c_t1 VALUES (4, 40, 'fourth');
 ~~ROW COUNT: 1~~
 
 
 -- TOP with parameter
-prepst#!#select top (?) * from t1 order by a#!#int|-|a|-|2
+prepst#!#select top (?) * from h51f23c_t1 order by a#!#int|-|a|-|2
 ~~START~~
 int#!#int#!#varchar
 1#!#10#!#first
@@ -128,7 +128,7 @@ int#!#int#!#varchar
 
 
 -- TOP with NULL parameter
-prepst#!#select top (?) * from t1#!#int|-|topnull|-|<NULL>
+prepst#!#select top (?) * from h51f23c_t1#!#int|-|topnull|-|<NULL>
 ~~START~~
 int#!#int#!#varchar
 ~~ERROR (Code: 33557097)~~
@@ -137,7 +137,7 @@ int#!#int#!#varchar
 
 
 -- TOP with subquery returning NULL
-prepst#!#select top (select NULL) * from t1 order by a
+prepst#!#select top (select NULL) * from h51f23c_t1 order by a
 ~~START~~
 int#!#int#!#varchar
 ~~ERROR (Code: 33557097)~~
@@ -146,19 +146,19 @@ int#!#int#!#varchar
 
 
 -- variable assignment in targetlist with OUTPUT parameter
-prepst#!#select ? = b from t1 where a = ?#!#int|-|i|-|2#!#int|-|result|-|<NULL>
+prepst#!#select ? = b from h51f23c_t1 where a = ?#!#int|-|i|-|2#!#int|-|result|-|<NULL>
 
 -- variable assignment with parameter in expression and WHERE (i used twice)
-prepst#!#select ? = b + ? from t1 where a = ?#!#int|-|i|-|2#!#int|-|i|-|2#!#int|-|result|-|<NULL>
+prepst#!#select ? = b + ? from h51f23c_t1 where a = ?#!#int|-|i|-|2#!#int|-|i|-|2#!#int|-|result|-|<NULL>
 
 -- multiple variable assignments with OUTPUT parameters
-prepst#!#select ? = a, ? = b from t1 where a = ?#!#int|-|param|-|2#!#int|-|var1|-|<NULL>#!#int|-|var2|-|<NULL>
+prepst#!#select ? = a, ? = b from h51f23c_t1 where a = ?#!#int|-|param|-|2#!#int|-|var1|-|<NULL>#!#int|-|var2|-|<NULL>
 
 -- aggregate with variable assignment
-prepst#!#select ? = sum(b) from t1 where a > ?#!#int|-|threshold|-|2#!#int|-|result|-|<NULL>
+prepst#!#select ? = sum(b) from h51f23c_t1 where a > ?#!#int|-|threshold|-|2#!#int|-|result|-|<NULL>
 
 -- GROUP BY HAVING with parameter
-prepst#!#select a, sum(b) as total from t1 group by a having sum(b) > ? order by a#!#int|-|havingval|-|15
+prepst#!#select a, sum(b) as total from h51f23c_t1 group by a having sum(b) > ? order by a#!#int|-|havingval|-|15
 ~~START~~
 int#!#int
 2#!#20
@@ -168,7 +168,7 @@ int#!#int
 
 
 -- CASE expression with parameter
-prepst#!#select a, case when a > ? then 'high' else 'low' end as category from t1#!#int|-|threshold|-|2
+prepst#!#select a, case when a > ? then 'high' else 'low' end as category from h51f23c_t1#!#int|-|threshold|-|2
 ~~START~~
 int#!#varchar
 1#!#low
@@ -179,10 +179,10 @@ int#!#varchar
 
 
 -- CASE with variable assignment and OUTPUT
-prepst#!#select ? = case when a > ? then 'high' else 'low' end from t1 where a = ?#!#int|-|threshold|-|2#!#int|-|at|-|3#!#varchar(10)|-|result|-|<NULL>
+prepst#!#select ? = case when a > ? then 'high' else 'low' end from h51f23c_t1 where a = ?#!#int|-|threshold|-|2#!#int|-|at|-|3#!#varchar(10)|-|result|-|<NULL>
 
 -- subquery with parameter
-prepst#!#select a, (select ? * b) as doubled_b from t1 where a < 3#!#int|-|multiplier|-|2
+prepst#!#select a, (select ? * b) as doubled_b from h51f23c_t1 where a < 3#!#int|-|multiplier|-|2
 ~~START~~
 int#!#int
 1#!#20
@@ -191,7 +191,7 @@ int#!#int
 
 
 -- nested subquery with parameter
-prepst#!#select a, (select b + (select ?)) as nested_calc from t1 where a < 3#!#int|-|val|-|10
+prepst#!#select a, (select b + (select ?)) as nested_calc from h51f23c_t1 where a < 3#!#int|-|val|-|10
 ~~START~~
 int#!#int
 1#!#20
@@ -200,7 +200,7 @@ int#!#int
 
 
 -- subquery in WHERE with parameter
-prepst#!#select * from t1 where b > (select max(b) from t1 where a < ?)#!#int|-|val|-|2
+prepst#!#select * from h51f23c_t1 where b > (select max(b) from h51f23c_t1 where a < ?)#!#int|-|val|-|2
 ~~START~~
 int#!#int#!#varchar
 2#!#20#!#second
@@ -210,7 +210,7 @@ int#!#int#!#varchar
 
 
 -- correlated subquery with parameter
-prepst#!#select a, (select count(*) from t1 t_inner where t_inner.b > t_outer.b + ?) as count_greater from t1 t_outer#!#int|-|offset|-|10
+prepst#!#select a, (select count(*) from h51f23c_t1 t_inner where t_inner.b > t_outer.b + ?) as count_greater from h51f23c_t1 t_outer#!#int|-|offset|-|10
 ~~START~~
 int#!#int
 1#!#2
@@ -221,14 +221,14 @@ int#!#int
 
 
 -- NULL parameter
-prepst#!#select * from t1 where a = ?#!#int|-|nullparam|-|<NULL>
+prepst#!#select * from h51f23c_t1 where a = ?#!#int|-|nullparam|-|<NULL>
 ~~START~~
 int#!#int#!#varchar
 ~~END~~
 
 
 -- CTE with parameter
-prepst#!#with cte as (select * from t1 where a > ?) select * from cte#!#int|-|ctefilter|-|2
+prepst#!#with cte as (select * from h51f23c_t1 where a > ?) select * from cte#!#int|-|ctefilter|-|2
 ~~START~~
 int#!#int#!#varchar
 3#!#30#!#third
@@ -237,7 +237,7 @@ int#!#int#!#varchar
 
 
 -- multiple CTEs with parameters
-prepst#!#with cte1 as (select * from t1 where a > ?), cte2 as (select * from cte1 where a <= ?) select * from cte2#!#int|-|filter1|-|1#!#int|-|filter2|-|3
+prepst#!#with cte1 as (select * from h51f23c_t1 where a > ?), cte2 as (select * from cte1 where a <= ?) select * from cte2#!#int|-|filter1|-|1#!#int|-|filter2|-|3
 ~~START~~
 int#!#int#!#varchar
 2#!#20#!#second
@@ -246,7 +246,7 @@ int#!#int#!#varchar
 
 
 -- window function with parameter
-prepst#!#select a, b, row_number() over (order by case when a > ? then a else b end) as rn from t1#!#int|-|partitionval|-|2
+prepst#!#select a, b, row_number() over (order by case when a > ? then a else b end) as rn from h51f23c_t1#!#int|-|partitionval|-|2
 ~~START~~
 int#!#int#!#bigint
 3#!#30#!#1
@@ -257,39 +257,39 @@ int#!#int#!#bigint
 
 
 -- UPDATE with variable assignment
-prepst#!#update t1 set b = b + 5, ? = b where a = ?#!#int|-|filter|-|2#!#int|-|captured|-|<NULL>
-TRUNCATE TABLE t1;
-INSERT INTO t1 VALUES (1, 10, 'first');
+prepst#!#update h51f23c_t1 set b = b + 5, ? = b where a = ?#!#int|-|filter|-|2#!#int|-|captured|-|<NULL>
+TRUNCATE TABLE h51f23c_t1;
+INSERT INTO h51f23c_t1 VALUES (1, 10, 'first');
 ~~ROW COUNT: 1~~
 
-INSERT INTO t1 VALUES (2, 20, 'second');
+INSERT INTO h51f23c_t1 VALUES (2, 20, 'second');
 ~~ROW COUNT: 1~~
 
-INSERT INTO t1 VALUES (3, 30, 'third');
+INSERT INTO h51f23c_t1 VALUES (3, 30, 'third');
 ~~ROW COUNT: 1~~
 
-INSERT INTO t1 VALUES (4, 40, 'fourth');
+INSERT INTO h51f23c_t1 VALUES (4, 40, 'fourth');
 ~~ROW COUNT: 1~~
 
 
 -- UPDATE with multiple variable assignments (filter, increment, captured1 used twice, captured2)
-prepst#!#update t1 set b = b + ?, ? = a, ? = ? + b where a = ?#!#int|-|filter|-|2#!#int|-|increment|-|5#!#int|-|captured1|-|<NULL>#!#int|-|captured1|-|<NULL>#!#int|-|captured2|-|<NULL>
-TRUNCATE TABLE t1;
-INSERT INTO t1 VALUES (1, 10, 'first');
+prepst#!#update h51f23c_t1 set b = b + ?, ? = a, ? = ? + b where a = ?#!#int|-|filter|-|2#!#int|-|increment|-|5#!#int|-|captured1|-|<NULL>#!#int|-|captured1|-|<NULL>#!#int|-|captured2|-|<NULL>
+TRUNCATE TABLE h51f23c_t1;
+INSERT INTO h51f23c_t1 VALUES (1, 10, 'first');
 ~~ROW COUNT: 1~~
 
-INSERT INTO t1 VALUES (2, 20, 'second');
+INSERT INTO h51f23c_t1 VALUES (2, 20, 'second');
 ~~ROW COUNT: 1~~
 
-INSERT INTO t1 VALUES (3, 30, 'third');
+INSERT INTO h51f23c_t1 VALUES (3, 30, 'third');
 ~~ROW COUNT: 1~~
 
-INSERT INTO t1 VALUES (4, 40, 'fourth');
+INSERT INTO h51f23c_t1 VALUES (4, 40, 'fourth');
 ~~ROW COUNT: 1~~
 
 
 -- UPDATE with subquery
-prepst#!#update t1 set b = (select ? * 10) where a = 1; select * from t1 where a = 1#!#int|-|multiplier|-|2
+prepst#!#update h51f23c_t1 set b = (select ? * 10) where a = 1; select * from h51f23c_t1 where a = 1#!#int|-|multiplier|-|2
 ~~ROW COUNT: 1~~
 
 ~~START~~
@@ -297,17 +297,17 @@ int#!#int#!#varchar
 1#!#20#!#first
 ~~END~~
 
-TRUNCATE TABLE t1;
-INSERT INTO t1 VALUES (1, 10, 'first');
+TRUNCATE TABLE h51f23c_t1;
+INSERT INTO h51f23c_t1 VALUES (1, 10, 'first');
 ~~ROW COUNT: 1~~
 
-INSERT INTO t1 VALUES (2, 20, 'second');
+INSERT INTO h51f23c_t1 VALUES (2, 20, 'second');
 ~~ROW COUNT: 1~~
 
-INSERT INTO t1 VALUES (3, 30, 'third');
+INSERT INTO h51f23c_t1 VALUES (3, 30, 'third');
 ~~ROW COUNT: 1~~
 
-INSERT INTO t1 VALUES (4, 40, 'fourth');
+INSERT INTO h51f23c_t1 VALUES (4, 40, 'fourth');
 ~~ROW COUNT: 1~~
 
 
@@ -335,7 +335,7 @@ int#!#int
 
 
 -- OFFSET FETCH with parameters
-prepst#!#select * from t1 order by a offset ? rows fetch next ? rows only#!#int|-|offsetval|-|1#!#int|-|fetchval|-|2
+prepst#!#select * from h51f23c_t1 order by a offset ? rows fetch next ? rows only#!#int|-|offsetval|-|1#!#int|-|fetchval|-|2
 ~~START~~
 int#!#int#!#varchar
 2#!#20#!#second
@@ -344,7 +344,7 @@ int#!#int#!#varchar
 
 
 -- OFFSET FETCH with NULL fetch
-prepst#!#select * from t1 order by a offset ? rows fetch next ? rows only#!#int|-|offsetval|-|1#!#int|-|fetchval|-|<NULL>
+prepst#!#select * from h51f23c_t1 order by a offset ? rows fetch next ? rows only#!#int|-|offsetval|-|1#!#int|-|fetchval|-|<NULL>
 ~~START~~
 int#!#int#!#varchar
 ~~ERROR (Code: 33557097)~~
@@ -352,4 +352,4 @@ int#!#int#!#varchar
 ~~ERROR (Message: A TOP or FETCH clause contains an invalid value.)~~
 
 
-DROP TABLE t1;
+DROP TABLE h51f23c_t1;
