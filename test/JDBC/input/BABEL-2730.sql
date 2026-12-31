@@ -2446,11 +2446,11 @@ create table t2730(XACT_ABORT int);
 drop table t2730;
 go
 -- xmax and xmin are system columns. use different test cases
-create table hdafc3f_xmax(c2730 int);
-drop table hdafc3f_xmax;
+create table xmax(c2730 int);
+drop table xmax;
 go
-create table hdafc3f_xmin(c2730 int);
-drop table hdafc3f_xmin;
+create table xmin(c2730 int);
+drop table xmin;
 go
 create table t2730(XML int);
 drop table t2730;

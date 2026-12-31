@@ -5,17 +5,17 @@ go
 create procedure sp_trancount as
 select @@trancount;
 GO
-create procedure h7bc307_sp_commit_no_begin as
+create procedure sp_h7bc307_commit_no_begin as
 insert into h7bc307_t1 values(3);
 commit;
 select * from h7bc307_t1;
 GO
-create procedure h7bc307_sp_rollback_no_begin as
+create procedure sp_h7bc307_rollback_no_begin as
 insert into h7bc307_t1 values(4);
 rollback;
 select * from h7bc307_t1;
 GO
-create procedure h7bc307_sp_rollback_with_begin as
+create procedure sp_h7bc307_rollback_with_begin as
 begin tran;
 insert into h7bc307_t1 values(4);
 rollback;
@@ -37,13 +37,13 @@ go
 
 -- zero level - normal EXEC should succeed with warning for no BEGIN TRAN on the
 -- COMMIT
-exec h7bc307_sp_commit_no_begin;
+exec sp_h7bc307_commit_no_begin;
 go
 -- zero level - INSERT-EXEC should fail with error message about the COMMIT
 -- inside INSERT-EXEC must have a BEGIN TRAN
 delete h7bc307_t1;
 go
-insert into h7bc307_t2 exec h7bc307_sp_commit_no_begin;
+insert into h7bc307_t2 exec sp_h7bc307_commit_no_begin;
 go
 select count(*) from h7bc307_t1;
 select count(*) from h7bc307_t2;
@@ -54,7 +54,7 @@ begin tran;
 go
 select @@trancount;
 go
-insert into h7bc307_t2 execute h7bc307_sp_commit_no_begin;
+insert into h7bc307_t2 execute sp_h7bc307_commit_no_begin;
 go
 select @@trancount;
 go
@@ -67,7 +67,7 @@ begin tran;
 go
 select @@trancount;
 go
-insert into h7bc307_t2 execute h7bc307_sp_commit_no_begin;
+insert into h7bc307_t2 execute sp_h7bc307_commit_no_begin;
 go
 select count(*) from h7bc307_t1;
 select count(*) from h7bc307_t2;
@@ -79,7 +79,7 @@ begin tran;
 go
 select @@trancount;
 go
-execute h7bc307_sp_commit_no_begin;
+execute sp_h7bc307_commit_no_begin;
 go
 select count(*) from h7bc307_t1;
 select count(*) from h7bc307_t2;
@@ -95,7 +95,7 @@ begin tran;
 go
 select @@trancount;
 go
-insert into h7bc307_t2 execute h7bc307_sp_commit_no_begin;
+insert into h7bc307_t2 execute sp_h7bc307_commit_no_begin;
 go
 select count(*) from h7bc307_t1;
 select count(*) from h7bc307_t2;
@@ -111,7 +111,7 @@ begin tran;
 go
 select @@trancount;
 go
-insert into h7bc307_t2 exec h7bc307_sp_rollback_no_begin;
+insert into h7bc307_t2 exec sp_h7bc307_rollback_no_begin;
 go
 select @@trancount;
 go
@@ -120,7 +120,7 @@ begin tran;
 go
 select @@trancount;
 go
-insert into h7bc307_t2 exec h7bc307_sp_rollback_with_begin;
+insert into h7bc307_t2 exec sp_h7bc307_rollback_with_begin;
 go
 select @@trancount;
 go
@@ -132,9 +132,9 @@ drop table h7bc307_t2;
 go
 drop procedure sp_trancount;
 go
-drop procedure h7bc307_sp_commit_no_begin;
+drop procedure sp_h7bc307_commit_no_begin;
 go
-drop procedure h7bc307_sp_rollback_no_begin;
+drop procedure sp_h7bc307_rollback_no_begin;
 go
-drop procedure h7bc307_sp_rollback_with_begin;
+drop procedure sp_h7bc307_rollback_with_begin;
 go
