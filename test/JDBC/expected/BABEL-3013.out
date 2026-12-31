@@ -1,16 +1,16 @@
-CREATE DATABASE db1
+CREATE DATABASE h9db035_db1
 GO
-USE db1
+USE h9db035_db1
 GO
-CREATE LOGIN johndoe with password='Babel123'
+CREATE LOGIN h9db035_johndoe with password='Babel123'
 GO
-CREATE USER johndoe
+CREATE USER h9db035_johndoe
 GO
 CREATE TABLE t(a int, b int)
 GO
 
 -- Grant select and check table
-GRANT SELECT(a) on t to johndoe
+GRANT SELECT(a) on t to h9db035_johndoe
 GO
 
 -- test sp_column_privileges
@@ -18,15 +18,15 @@ EXEC sp_column_privileges 't'
 GO
 ~~START~~
 varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar
-db1#!#dbo#!#t#!#a#!#dbo#!#dbo#!#INSERT#!#YES
-db1#!#dbo#!#t#!#a#!#dbo#!#dbo#!#REFERENCES#!#YES
-db1#!#dbo#!#t#!#a#!#dbo#!#dbo#!#SELECT#!#YES
-db1#!#dbo#!#t#!#a#!#dbo#!#johndoe#!#SELECT#!#NO
-db1#!#dbo#!#t#!#a#!#dbo#!#dbo#!#UPDATE#!#YES
-db1#!#dbo#!#t#!#b#!#dbo#!#dbo#!#INSERT#!#YES
-db1#!#dbo#!#t#!#b#!#dbo#!#dbo#!#REFERENCES#!#YES
-db1#!#dbo#!#t#!#b#!#dbo#!#dbo#!#SELECT#!#YES
-db1#!#dbo#!#t#!#b#!#dbo#!#dbo#!#UPDATE#!#YES
+h9db035_db1#!#dbo#!#t#!#a#!#dbo#!#dbo#!#INSERT#!#YES
+h9db035_db1#!#dbo#!#t#!#a#!#dbo#!#dbo#!#REFERENCES#!#YES
+h9db035_db1#!#dbo#!#t#!#a#!#dbo#!#dbo#!#SELECT#!#YES
+h9db035_db1#!#dbo#!#t#!#a#!#dbo#!#h9db035_johndoe#!#SELECT#!#NO
+h9db035_db1#!#dbo#!#t#!#a#!#dbo#!#dbo#!#UPDATE#!#YES
+h9db035_db1#!#dbo#!#t#!#b#!#dbo#!#dbo#!#INSERT#!#YES
+h9db035_db1#!#dbo#!#t#!#b#!#dbo#!#dbo#!#REFERENCES#!#YES
+h9db035_db1#!#dbo#!#t#!#b#!#dbo#!#dbo#!#SELECT#!#YES
+h9db035_db1#!#dbo#!#t#!#b#!#dbo#!#dbo#!#UPDATE#!#YES
 ~~END~~
 
 -- test sp_table_privileges
@@ -34,12 +34,12 @@ EXEC sp_table_privileges 't'
 GO
 ~~START~~
 varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar
-db1#!#dbo#!#t#!#dbo#!#dbo#!#DELETE#!#YES
-db1#!#dbo#!#t#!#dbo#!#dbo#!#INSERT#!#YES
-db1#!#dbo#!#t#!#dbo#!#dbo#!#REFERENCES#!#YES
-db1#!#dbo#!#t#!#dbo#!#dbo#!#SELECT#!#YES
-db1#!#dbo#!#t#!#dbo#!#johndoe#!#SELECT#!#NO
-db1#!#dbo#!#t#!#dbo#!#dbo#!#UPDATE#!#YES
+h9db035_db1#!#dbo#!#t#!#dbo#!#dbo#!#DELETE#!#YES
+h9db035_db1#!#dbo#!#t#!#dbo#!#dbo#!#INSERT#!#YES
+h9db035_db1#!#dbo#!#t#!#dbo#!#dbo#!#REFERENCES#!#YES
+h9db035_db1#!#dbo#!#t#!#dbo#!#dbo#!#SELECT#!#YES
+h9db035_db1#!#dbo#!#t#!#dbo#!#h9db035_johndoe#!#SELECT#!#NO
+h9db035_db1#!#dbo#!#t#!#dbo#!#dbo#!#UPDATE#!#YES
 ~~END~~
 
 
@@ -48,25 +48,25 @@ DROP TABLE t
 GO
 USE master
 GO
-DROP DATABASE db1
+DROP DATABASE h9db035_db1
 GO
-DROP LOGIN johndoe
+DROP LOGIN h9db035_johndoe
 GO
 
 -- Tests for db level collation
-CREATE DATABASE db1 COLLATE BBF_Unicode_CP1_CI_AI
+CREATE DATABASE h9db035_db1 COLLATE BBF_Unicode_CP1_CI_AI
 GO
-USE db1
+USE h9db035_db1
 GO
-CREATE LOGIN johndoe with password='Babel123'
+CREATE LOGIN h9db035_johndoe with password='Babel123'
 GO
-CREATE USER johndoe
+CREATE USER h9db035_johndoe
 GO
 CREATE TABLE t(a int, b int)
 GO
 
 -- Grant select and check table
-GRANT SELECT(a) on t to johndoe
+GRANT SELECT(a) on t to h9db035_johndoe
 GO
 
 -- test sp_column_privileges
@@ -74,15 +74,15 @@ EXEC sp_column_privileges 't'
 GO
 ~~START~~
 varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar
-db1#!#dbo#!#t#!#a#!#dbo#!#dbo#!#INSERT#!#YES
-db1#!#dbo#!#t#!#a#!#dbo#!#dbo#!#REFERENCES#!#YES
-db1#!#dbo#!#t#!#a#!#dbo#!#dbo#!#SELECT#!#YES
-db1#!#dbo#!#t#!#a#!#dbo#!#johndoe#!#SELECT#!#NO
-db1#!#dbo#!#t#!#a#!#dbo#!#dbo#!#UPDATE#!#YES
-db1#!#dbo#!#t#!#b#!#dbo#!#dbo#!#INSERT#!#YES
-db1#!#dbo#!#t#!#b#!#dbo#!#dbo#!#REFERENCES#!#YES
-db1#!#dbo#!#t#!#b#!#dbo#!#dbo#!#SELECT#!#YES
-db1#!#dbo#!#t#!#b#!#dbo#!#dbo#!#UPDATE#!#YES
+h9db035_db1#!#dbo#!#t#!#a#!#dbo#!#dbo#!#INSERT#!#YES
+h9db035_db1#!#dbo#!#t#!#a#!#dbo#!#dbo#!#REFERENCES#!#YES
+h9db035_db1#!#dbo#!#t#!#a#!#dbo#!#dbo#!#SELECT#!#YES
+h9db035_db1#!#dbo#!#t#!#a#!#dbo#!#h9db035_johndoe#!#SELECT#!#NO
+h9db035_db1#!#dbo#!#t#!#a#!#dbo#!#dbo#!#UPDATE#!#YES
+h9db035_db1#!#dbo#!#t#!#b#!#dbo#!#dbo#!#INSERT#!#YES
+h9db035_db1#!#dbo#!#t#!#b#!#dbo#!#dbo#!#REFERENCES#!#YES
+h9db035_db1#!#dbo#!#t#!#b#!#dbo#!#dbo#!#SELECT#!#YES
+h9db035_db1#!#dbo#!#t#!#b#!#dbo#!#dbo#!#UPDATE#!#YES
 ~~END~~
 
 -- test sp_table_privileges
@@ -90,12 +90,12 @@ EXEC sp_table_privileges 't'
 GO
 ~~START~~
 varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar
-db1#!#dbo#!#t#!#dbo#!#dbo#!#DELETE#!#YES
-db1#!#dbo#!#t#!#dbo#!#dbo#!#INSERT#!#YES
-db1#!#dbo#!#t#!#dbo#!#dbo#!#REFERENCES#!#YES
-db1#!#dbo#!#t#!#dbo#!#dbo#!#SELECT#!#YES
-db1#!#dbo#!#t#!#dbo#!#johndoe#!#SELECT#!#NO
-db1#!#dbo#!#t#!#dbo#!#dbo#!#UPDATE#!#YES
+h9db035_db1#!#dbo#!#t#!#dbo#!#dbo#!#DELETE#!#YES
+h9db035_db1#!#dbo#!#t#!#dbo#!#dbo#!#INSERT#!#YES
+h9db035_db1#!#dbo#!#t#!#dbo#!#dbo#!#REFERENCES#!#YES
+h9db035_db1#!#dbo#!#t#!#dbo#!#dbo#!#SELECT#!#YES
+h9db035_db1#!#dbo#!#t#!#dbo#!#h9db035_johndoe#!#SELECT#!#NO
+h9db035_db1#!#dbo#!#t#!#dbo#!#dbo#!#UPDATE#!#YES
 ~~END~~
 
 
@@ -104,7 +104,7 @@ DROP TABLE t
 GO
 USE master
 GO
-DROP DATABASE db1
+DROP DATABASE h9db035_db1
 GO
-DROP LOGIN johndoe
+DROP LOGIN h9db035_johndoe
 GO

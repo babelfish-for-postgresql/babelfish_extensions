@@ -1,63 +1,63 @@
 USE master;
 GO
 
-CREATE SCHEMA test
+CREATE SCHEMA h6bee26_test
 GO
 
-CREATE TABLE t (a int)
+CREATE TABLE h6bee26_t (a int)
 GO
 
-CREATE PROCEDURE foo AS SELECT 1
+CREATE PROCEDURE h6bee26_foo AS SELECT 1
 GO
 
-CREATE PROCEDURE test.bar AS SELECT 2
+CREATE PROCEDURE h6bee26_test.h6bee26_bar AS SELECT 2
 GO
 
-SELECT * FROM t
+SELECT * FROM h6bee26_t
 GO
 
-SELECT * FROM ..t
+SELECT * FROM ..h6bee26_t
 GO
 
-SELECT * FROM master..t
+SELECT * FROM master..h6bee26_t
 GO
 
-SELECT * FROM .fake_schema.t
+SELECT * FROM .fake_schema.h6bee26_t
 GO
 
-EXEC test.bar
+EXEC h6bee26_test.h6bee26_bar
 GO
 
-EXEC .test.bar
+EXEC .h6bee26_test.h6bee26_bar
 GO
 
-EXEC master..bar
+EXEC master..h6bee26_bar
 GO
 
-EXEC ..bar
+EXEC ..h6bee26_bar
 GO
 
-EXEC foo
+EXEC h6bee26_foo
 GO
 
-EXEC ..foo
+EXEC ..h6bee26_foo
 GO
 
-EXEC master..foo
+EXEC master..h6bee26_foo
 GO
 
-EXEC .schema.foo
+EXEC .schema.h6bee26_foo
 GO
 
-DROP TABLE t
+DROP TABLE h6bee26_t
 GO
 
-DROP PROCEDURE foo
+DROP PROCEDURE h6bee26_foo
 GO
 
-DROP PROCEDURE test.bar
+DROP PROCEDURE h6bee26_test.h6bee26_bar
 GO
 
-DROP SCHEMA test
+DROP SCHEMA h6bee26_test
 GO
 

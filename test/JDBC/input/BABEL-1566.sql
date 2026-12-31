@@ -45,87 +45,87 @@ select CHECKSUM('123', '456');
 go
 
 -- Test CHECKSUM works on table column
-create table t1 (a int, b varchar(10));
-insert into t1 values (12345, 'abcd');
-insert into t1 values (12345, 'abcd');
-insert into t1 values (23456, 'bcd');
+create table h89c648_t1 (a int, b varchar(10));
+insert into h89c648_t1 values (12345, 'abcd');
+insert into h89c648_t1 values (12345, 'abcd');
+insert into h89c648_t1 values (23456, 'bcd');
 go
 
-select CHECKSUM(a), CHECKSUM(b) from t1;
+select CHECKSUM(a), CHECKSUM(b) from h89c648_t1;
 go
 
-select CHECKSUM(a, b) from t1;
+select CHECKSUM(a, b) from h89c648_t1;
 go
 
-select CHECKSUM(*) from t1;
+select CHECKSUM(*) from h89c648_t1;
 go
 
-alter table t1 drop column a;
+alter table h89c648_t1 drop column a;
 go
 
-select checksum(b) from t1;
+select checksum(b) from h89c648_t1;
 go
 
-select checksum(*) from t1;
+select checksum(*) from h89c648_t1;
 go
 
 -- Test checksum on table with null input and empty string
-create table t2 (a varchar(10), b int);
+create table h89c648_t2 (a varchar(10), b int);
 go
 
-insert into t2 values ('', 1);
+insert into h89c648_t2 values ('', 1);
 go
 
-insert into t2 values (null, 2);
+insert into h89c648_t2 values (null, 2);
 go
 
-insert into t2 values ('empty', 3);
+insert into h89c648_t2 values ('empty', 3);
 go
 
-select checksum(*) from t2;
+select checksum(*) from h89c648_t2;
 go
 
 -- clean up
-drop table t1;
+drop table h89c648_t1;
 go
 
-drop table t2;
+drop table h89c648_t2;
 go
 
 set quoted_identifier off;
 go
 
-create table t1(a int)
+create table h89c648_t1(a int)
 go
 
-insert into t1 values(1)
+insert into h89c648_t1 values(1)
 go
 
-select checksum(user_type_id) from sys.columns where object_id=OBJECT_ID('t1')
+select checksum(user_type_id) from sys.columns where object_id=OBJECT_ID('h89c648_t1')
 go
 
-drop table t1;
+drop table h89c648_t1;
 go
 
-create table dates(a date, b time, c datetimeoffset, d datetime2, e datetime, f smalldatetime)
+create table h89c648_dates(a date, b time, c datetimeoffset, d datetime2, e datetime, f smalldatetime)
 go
 
-select checksum(*) from dates;
+select checksum(*) from h89c648_dates;
 go
 
-drop table dates;
+drop table h89c648_dates;
 go
 
 EXEC sp_babelfish_configure 'babelfishpg_tsql.escape_hatch_rowversion', 'ignore';
 go
 
-create table t1(a binary, b bit, c timestamp, d bytea, e sql_variant, f varbinary)
+create table h89c648_t1(a binary, b bit, c timestamp, d bytea, e sql_variant, f varbinary)
 go
 
-select checksum(*) from t1;
+select checksum(*) from h89c648_t1;
 go
 
-drop table t1;
+drop table h89c648_t1;
 go
 
 select cast(cast(1 as rowversion) as text);

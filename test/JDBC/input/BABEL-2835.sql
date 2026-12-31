@@ -1,31 +1,31 @@
 select cast(databasepropertyex('master','collation') as varchar(50))
 go
-create database mydb
+create database hc32ea1_mydb
 go
-use mydb
+use hc32ea1_mydb
 go
 SELECT DB_NAME()
 go
-SELECT DATABASEPROPERTYEX('mydb', 'Collation')
+SELECT DATABASEPROPERTYEX('hc32ea1_mydb', 'Collation')
 go
 SELECT CONVERT(VARCHAR(100), DATABASEPROPERTYEX(DB_NAME(), 'Collation'))
 go
 use master
 go
-drop database mydb
+drop database hc32ea1_mydb
 go
 
-create database mydb COLLATE BBF_Unicode_CP1_CI_AI
+create database hc32ea1_mydb COLLATE BBF_Unicode_CP1_CI_AI
 go
-use mydb
+use hc32ea1_mydb
 go
 SELECT DB_NAME()
 go
-SELECT DATABASEPROPERTYEX('mydb', 'Collation')
+SELECT DATABASEPROPERTYEX('hc32ea1_mydb', 'Collation')
 go
 SELECT CONVERT(VARCHAR(100), DATABASEPROPERTYEX(DB_NAME(), 'Collation'))
 go
 use master
 go
-drop database mydb
+drop database hc32ea1_mydb
 go

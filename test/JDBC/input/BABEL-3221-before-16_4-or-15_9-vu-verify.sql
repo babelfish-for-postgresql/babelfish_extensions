@@ -1,17 +1,17 @@
-SELECT * FROM babel_3221_view;
+SELECT * FROM h4296e9_babel_3221_view;
 go
 
-SELECT * FROM babel_3221_view_2;
+SELECT * FROM h4296e9_babel_3221_view_2;
 go
 
-DROP VIEW babel_3221_view;
+DROP VIEW h4296e9_babel_3221_view;
 go
 
-DROP VIEW babel_3221_view_2;
+DROP VIEW h4296e9_babel_3221_view_2;
 go
 
-DROP TABLE babel_3221_table_1;
+DROP TABLE h4296e9_babel_3221_table_1;
 go
 
-DROP TABLE babel_3221_table_2;
+DROP TABLE h4296e9_babel_3221_table_2;
 go

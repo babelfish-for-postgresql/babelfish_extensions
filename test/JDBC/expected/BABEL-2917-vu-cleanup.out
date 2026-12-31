@@ -1,16 +1,16 @@
-drop index ix3 on babel_2917_vu_prepare_t1
+drop index h375e41_ix3 on babel_2917_vu_prepare_t1
 go
 
 drop table babel_2917_vu_prepare_t1
 go
 
-drop index ix1 on babel_2917_vu_prepare_t2
+drop index h375e41_ix1 on babel_2917_vu_prepare_t2
 go
 
-drop index ix2 on babel_2917_vu_prepare_t2
+drop index h375e41_ix2 on babel_2917_vu_prepare_t2
 go
 
-drop index ix3 on babel_2917_vu_prepare_t2
+drop index h375e41_ix3 on babel_2917_vu_prepare_t2
 go
 
 drop table babel_2917_vu_prepare_t2

@@ -1,14 +1,14 @@
 EXEC sp_babelfish_configure 'babelfishpg_tsql.escape_hatch_session_settings', 'strict';
 GO
 
-DROP TABLE if EXISTS t1;
-CREATE TABLE t1 (c1 int);
-INSERT INTO t1 values (1);
-INSERT INTO t1 values (2);
-INSERT INTO t1 values (NULL);
+DROP TABLE if EXISTS h2dc796_t1;
+CREATE TABLE h2dc796_t1 (c1 int);
+INSERT INTO h2dc796_t1 values (1);
+INSERT INTO h2dc796_t1 values (2);
+INSERT INTO h2dc796_t1 values (NULL);
 GO
 
-SELECT * FROM t1;
+SELECT * FROM h2dc796_t1;
 SELECT @@rowcount;
 GO
 
@@ -16,7 +16,7 @@ SET ROWCOUNT 0;
 SELECT @@rowcount;
 GO
 
-SELECT * FROM t1;
+SELECT * FROM h2dc796_t1;
 SELECT @@rowcount;
 GO
 
@@ -30,7 +30,7 @@ SELECT @@rowcount;
 GO
 
 -- clean up
-DROP TABLE t1;
+DROP TABLE h2dc796_t1;
 GO
 
 -- reset to default

@@ -1,16 +1,16 @@
-create schema error_mapping;
+create schema h1035ee_error_mapping;
 GO
 
-CREATE TABLE t3616(id int);
+CREATE TABLE h1035ee_t3616(id int);
 GO
-CREATE TRIGGER t3616Trigger
-ON              t3616
+CREATE TRIGGER h1035ee_t3616Trigger
+ON              h1035ee_t3616
 AFTER           INSERT  
 AS
 BEGIN
     BEGIN TRY
         BEGIN TRAN
-        INSERT INTO t3616 VALUES (2)
+        INSERT INTO h1035ee_t3616 VALUES (2)
         COMMIT TRAN
     END TRY
     BEGIN CATCH
@@ -18,9 +18,9 @@ BEGIN
 END
 GO
 
-create procedure error_mapping.ErrorHandling1 as
+create procedure h1035ee_error_mapping.h1035ee_ErrorHandling1 as
 begin
-INSERT INTO t3616 values (1)
+INSERT INTO h1035ee_t3616 values (1)
 if @@error > 0 select cast('STATEMENT TERMINATING ERROR' as text);
 end
 GO
@@ -28,10 +28,10 @@ GO
 SET NOCOUNT ON
 GO
 
-exec error_mapping.ErrorHandling1;
+exec h1035ee_error_mapping.h1035ee_ErrorHandling1;
 GO
 
-select * from t3616;
+select * from h1035ee_t3616;
 GO
 ~~START~~
 int
@@ -40,11 +40,11 @@ int
 ~~END~~
 
 
-drop table t3616;
+drop table h1035ee_t3616;
 GO
 
-drop procedure error_mapping.ErrorHandling1;
+drop procedure h1035ee_error_mapping.h1035ee_ErrorHandling1;
 GO
 
-drop schema error_mapping;
+drop schema h1035ee_error_mapping;
 GO

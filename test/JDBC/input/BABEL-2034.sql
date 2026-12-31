@@ -1,11 +1,11 @@
-CREATE TABLE EasDateTime (EasDateTime pg_catalog.timestamp, LastUpdDateTime pg_catalog.timestamp, LastCompressionMaxDate pg_catalog.timestamp, CompressionRate real);
+CREATE TABLE h2c810f_EasDateTime (EasDateTime pg_catalog.timestamp, LastUpdDateTime pg_catalog.timestamp, LastCompressionMaxDate pg_catalog.timestamp, CompressionRate real);
 GO
 
 -- Test ITVF - column references such as "easdatetime" in the query collides
 -- with the column names of the returned rows - should not throw error
 CREATE FUNCTION CalculateEasDateTime (  @InputDate DATETIME = NULL ) RETURNS TABLE AS  RETURN (
 WITH
-RawValues  AS (SELECT EasDateTime,  LastUpdDateTime,  LastCompressionMaxDate,  ISNULL(CompressionRate, 1.0) AS compressionrate,  ISNULL(NULL, CURRENT_TIMESTAMP) AS currdatetime  FROM EasDateTime),
+RawValues  AS (SELECT EasDateTime,  LastUpdDateTime,  LastCompressionMaxDate,  ISNULL(CompressionRate, 1.0) AS compressionrate,  ISNULL(NULL, CURRENT_TIMESTAMP) AS currdatetime  FROM h2c810f_EasDateTime),
 
 RawValues2  AS (SELECT ISNULL(EasDateTime, currdatetime) AS easdatetime,  ISNULL(LastUpdDateTime, currdatetime) AS lastupddatetime,  LastCompressionMaxDate,  currdatetime,  compressionrate  FROM RawValues),
 
@@ -23,7 +23,7 @@ GO
 -- Test MSTVF - the return parameter @tableVar should be added to the namespace
 -- so that it can prevent duplicate parameter/variable names
 -- Correct case - no duplicate
-create function mstvf(@i int) returns @tableVar table
+create function h2c810f_mstvf(@i int) returns @tableVar table
 (
 	a text not null,
 	b int primary key,
@@ -36,7 +36,7 @@ begin
 	return;
 end;
 GO
-select * from mstvf(1);
+select * from h2c810f_mstvf(1);
 GO
 
 -- Duplicate parameter name - should throw error
@@ -73,7 +73,7 @@ GO
 -- cleanup
 DROP FUNCTION CalculateEasDateTime;
 GO
-DROP TABLE EasDateTime;
+DROP TABLE h2c810f_EasDateTime;
 GO
-drop function mstvf;
+drop function h2c810f_mstvf;
 go

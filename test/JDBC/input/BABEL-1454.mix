@@ -5,17 +5,17 @@ SELECT pg_reload_conf();
 GO
 
 -- tsql
-CREATE DATABASE db1;
+CREATE DATABASE h07ef85_db1;
 GO
 
-USE db1;
+USE h07ef85_db1;
 GO
 
 -- Create Basic Table
 CREATE SCHEMA babel1454;
 GO
 
-SELECT nspname FROM pg_namespace WHERE nspname = 'db1_babel1454';
+SELECT nspname FROM pg_namespace WHERE nspname = 'h07ef85_db1_babel1454';
 GO
 
 CREATE TABLE babel1454.t1 ( a int, b int ); 
@@ -24,78 +24,78 @@ GO
 
 -- Test Insert
 
-INSERT INTO db1.babel1454.t1 VALUES ( 1, 2);
+INSERT INTO h07ef85_db1.babel1454.t1 VALUES ( 1, 2);
 GO
 
 INSERT INTO babel1454.t1 VALUES (2, 3);
 GO
 
-INSERT INTO babel1454.t1 SELECT a + 10, b + 10 from db1.babel1454.t1;
+INSERT INTO babel1454.t1 SELECT a + 10, b + 10 from h07ef85_db1.babel1454.t1;
 GO
 
-SELECT * FROM db1.babel1454.t1 ORDER BY 1,2;
+SELECT * FROM h07ef85_db1.babel1454.t1 ORDER BY 1,2;
 GO
 
 -- Test Delete
-DELETE FROM db1.babel1454.t1 where babel1454.t1.b = 2;
+DELETE FROM h07ef85_db1.babel1454.t1 where babel1454.t1.b = 2;
 GO
 
-DELETE FROM babel1454.t1 where db1.babel1454.t1.a = 2;
+DELETE FROM babel1454.t1 where h07ef85_db1.babel1454.t1.a = 2;
 GO
 
-SELECT * FROM db1.babel1454.t1 ORDER BY 1,2;
+SELECT * FROM h07ef85_db1.babel1454.t1 ORDER BY 1,2;
 GO
 
 -- Test Update
-UPDATE babel1454.t1 SET a = babel1454.t1.a - 10, b = b - 10 WHERE db1.babel1454.t1.b = 12;
+UPDATE babel1454.t1 SET a = babel1454.t1.a - 10, b = b - 10 WHERE h07ef85_db1.babel1454.t1.b = 12;
 GO
 
-UPDATE babel1454.t1 SET a = db1.babel1454.t1.a - 10, b = db1.babel1454.t1.b - 10 WHERE babel1454.t1.b = 13;
+UPDATE babel1454.t1 SET a = h07ef85_db1.babel1454.t1.a - 10, b = h07ef85_db1.babel1454.t1.b - 10 WHERE babel1454.t1.b = 13;
 GO
 
-SELECT * FROM db1.babel1454.t1 ORDER BY 1,2;
+SELECT * FROM h07ef85_db1.babel1454.t1 ORDER BY 1,2;
 GO
 
 -- Test Select
-SELECT db1.babel1454.t1.a , babel1454.t1.b FROM babel1454.t1 ORDER BY babel1454.t1.a, db1.babel1454.t1.b;
+SELECT h07ef85_db1.babel1454.t1.a , babel1454.t1.b FROM babel1454.t1 ORDER BY babel1454.t1.a, h07ef85_db1.babel1454.t1.b;
 GO
 
 WITH cte as (
-SELECT db1.babel1454.t1.a , babel1454.t1.b FROM babel1454.t1 ORDER BY babel1454.t1.a, db1.babel1454.t1.b
+SELECT h07ef85_db1.babel1454.t1.a , babel1454.t1.b FROM babel1454.t1 ORDER BY babel1454.t1.a, h07ef85_db1.babel1454.t1.b
 )
 SELECT * FROM cte;
 GO
 
-SELECT distinct(db1.babel1454.t1.a)  FROM babel1454.t1 ORDER BY 1;
+SELECT distinct(h07ef85_db1.babel1454.t1.a)  FROM babel1454.t1 ORDER BY 1;
 GO
 
-SELECT sum(db1.babel1454.t1.a)  FROM babel1454.t1 GROUP BY babel1454.t1.b ORDER BY 1;
+SELECT sum(h07ef85_db1.babel1454.t1.a)  FROM babel1454.t1 GROUP BY babel1454.t1.b ORDER BY 1;
 GO
 
-SELECT COUNT(*) FROM db1.babel1454.t1 inner join babel1454.t1 as t2 on db1.babel1454.t1.a = t2.a;
+SELECT COUNT(*) FROM h07ef85_db1.babel1454.t1 inner join babel1454.t1 as t2 on h07ef85_db1.babel1454.t1.a = t2.a;
 GO
 
 -- Alter table stmt
-ALTER TABLE db1.babel1454.t1 ADD c int;
+ALTER TABLE h07ef85_db1.babel1454.t1 ADD c int;
 GO
 
 ALTER TABLE babel1454.t1 ADD d int;
 GO
 
 -- CRANT  (error message will tell if mapping is correct )
-GRANT ALL ON db1.babel1454.t2 TO PUBLIC;
+GRANT ALL ON h07ef85_db1.babel1454.t2 TO PUBLIC;
 GO
 
 GRANT ALL ON babel1454.t2 TO PUBLIC;
 GO
 
-GRANT ALL ON db1.babel1454.foo TO PUBLIC;
+GRANT ALL ON h07ef85_db1.babel1454.foo TO PUBLIC;
 GO
 
 GRANT ALL ON babel1454.foo TO PUBLIC;
 GO
 
-GRANT ALL ON db1.babel1454.foo TO PUBLIC;
+GRANT ALL ON h07ef85_db1.babel1454.foo TO PUBLIC;
 GO
 
 GRANT ALL ON babel1454.foo TO PUBLIC;
@@ -104,20 +104,20 @@ GO
 GRANT ALL ON dummy_schema TO PUBLIC;
 GO
 
-GRANT ALL ON db1.dummy_schema TO PUBLIC;
+GRANT ALL ON h07ef85_db1.dummy_schema TO PUBLIC;
 GO
 
 GRANT ALL ON babel1454.dummy_type TO PUBLIC;
 GO
 
-GRANT ALL ON db1.babel1454.dummy_type TO PUBLIC;
+GRANT ALL ON h07ef85_db1.babel1454.dummy_type TO PUBLIC;
 GO
 
 --GRANT ALL ON ALL TABLES IN SCHEMA dummy_schema TO DUMMY;
 --GO
 
 -- DROP stmt
-DROP TABLE db1.dummy_schema.t2;
+DROP TABLE h07ef85_db1.dummy_schema.t2;
 GO
 
 DROP TABLE dummy_schema.t2;
@@ -127,7 +127,7 @@ DROP SCHEMA dummy_schema;
 GO
 
 -- Trigger
-CREATE TRIGGER tri on db1.babel1454.t1 AFTER INSERT 
+CREATE TRIGGER tri on h07ef85_db1.babel1454.t1 AFTER INSERT 
 AS BEGIN
 END;
 GO
@@ -144,17 +144,17 @@ DROP TRIGGER babel1454.tri2;
 GO
 
 -- Truncate
-TRUNCATE TABLE db1.babel1454.t1;
+TRUNCATE TABLE h07ef85_db1.babel1454.t1;
 GO
 
 TRUNCATE TABLE babel1454.t1;
 GO
 
 -- Index
-CREATE INDEX babel1454_t1_i1 ON db1.babel1454.t1 ( a , b );
+CREATE INDEX babel1454_t1_i1 ON h07ef85_db1.babel1454.t1 ( a , b );
 GO
 
-CREATE INDEX babel1454_t1_i2 ON db1.babel1454.t1 ( a );
+CREATE INDEX babel1454_t1_i2 ON h07ef85_db1.babel1454.t1 ( a );
 GO
 
 -- Create Function
@@ -200,7 +200,7 @@ GO
 --GO
 
 -- Create View
-CREATE VIEW babel1454.v1 AS SELECT db1.babel1454.t1.b from babel1454.t1;
+CREATE VIEW babel1454.v1 AS SELECT h07ef85_db1.babel1454.t1.b from babel1454.t1;
 GO
 
 DROP VIEW babel1454.v1;
@@ -251,7 +251,7 @@ GO
 EXEC dummy.foo
 GO
 
-EXEC db1.dummy.foo
+EXEC h07ef85_db1.dummy.foo
 GO
 
 --- Cleanup
@@ -263,7 +263,7 @@ GO
 USE MASTER;
 GO
 
-DROP DATABASE db1;
+DROP DATABASE h07ef85_db1;
 GO
 
 -- psql

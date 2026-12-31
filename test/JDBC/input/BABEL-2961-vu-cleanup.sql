@@ -15,8 +15,8 @@ IF OBJECT_ID('dbo.CallNonExistentProc', 'P') IS NOT NULL
     DROP PROCEDURE dbo.CallNonExistentProc
 GO
 
-IF OBJECT_ID('dbo.TestTable', 'U') IS NOT NULL
-    DROP TABLE dbo.TestTable
+IF OBJECT_ID('dbo.hc8dd0e_TestTable', 'U') IS NOT NULL
+    DROP TABLE dbo.hc8dd0e_TestTable
 GO
 
 IF OBJECT_ID('dbo.NonExistentTable', 'U') IS NOT NULL

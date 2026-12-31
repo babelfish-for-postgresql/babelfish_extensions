@@ -1,26 +1,26 @@
 use master
 go
 
-create schema [Babelfish];
+create schema [h5146ee_Babelfish];
 go
 
-create type [Babelfish].[temp_type] from int;
+create type [h5146ee_Babelfish].[temp_type] from int;
 go
 
-declare @tint [Babelfish].[temp_type];
+declare @tint [h5146ee_Babelfish].[temp_type];
 set @tint = 3;
 print 'Value of variable is: ' + cast(@tint as varchar(5));
 go
 
-create type [Babelfish].[EmployeesType] as TABLE (first_name NVARCHAR(10), last_name NVARCHAR(10), emp_sal money);
+create type [h5146ee_Babelfish].[EmployeesType] as TABLE (first_name NVARCHAR(10), last_name NVARCHAR(10), emp_sal money);
 go
 
-declare @emps [Babelfish].[EmployeesType];
+declare @emps [h5146ee_Babelfish].[EmployeesType];
 go
 
-drop type [Babelfish].[temp_type];
+drop type [h5146ee_Babelfish].[temp_type];
 go
-drop type [Babelfish].[EmployeesType];
+drop type [h5146ee_Babelfish].[EmployeesType];
 go
-drop schema [Babelfish];
+drop schema [h5146ee_Babelfish];
 go

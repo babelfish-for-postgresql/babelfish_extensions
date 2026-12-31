@@ -11,28 +11,28 @@ SELECT 'user: '+ @usr
 SELECT 'current_user: '+ @cur_usr
 GO
 
-CREATE TABLE dbo.t1
+CREATE TABLE dbo.h85b329_t1
 (id INT IDENTITY(100, 1) NOT NULL,
  description VARCHAR(30) NOT NULL,
  usr VARCHAR(30) NOT NULL DEFAULT USER,
  cur_usr VARCHAR(30) NOT NULL DEFAULT CURRENT_USER);
 GO
 
-INSERT INTO dbo.t1 (description) VALUES ('Orange');
-INSERT INTO dbo.t1 (description) VALUES ('Blue');
-INSERT INTO dbo.t1 (description, usr) VALUES ('Green', 'Bob');
-INSERT INTO dbo.t1 (description, cur_usr) VALUES ('Purple', 'Alice');
-INSERT INTO dbo.t1 (description, usr, cur_usr) VALUES ('Red', 'Mike', 'Dave');
+INSERT INTO dbo.h85b329_t1 (description) VALUES ('Orange');
+INSERT INTO dbo.h85b329_t1 (description) VALUES ('Blue');
+INSERT INTO dbo.h85b329_t1 (description, usr) VALUES ('Green', 'Bob');
+INSERT INTO dbo.h85b329_t1 (description, cur_usr) VALUES ('Purple', 'Alice');
+INSERT INTO dbo.h85b329_t1 (description, usr, cur_usr) VALUES ('Red', 'Mike', 'Dave');
 GO
 
-SELECT * FROM dbo.t1 ORDER BY id;  
+SELECT * FROM dbo.h85b329_t1 ORDER BY id;  
 GO
 
-DROP TABLE dbo.t1;
+DROP TABLE dbo.h85b329_t1;
 GO
 
 -- Test properties after USE
-CREATE DATABASE db1;
+CREATE DATABASE h85b329_db1;
 GO
 
 SELECT current_setting('role');
@@ -44,7 +44,7 @@ GO
 SELECT user_name();
 GO
 
-USE db1;
+USE h85b329_db1;
 GO
 
 SELECT current_setting('role');
@@ -57,7 +57,7 @@ SELECT user_name();
 GO
 
 -- Error: Test DROP
-DROP DATABASE db1;
+DROP DATABASE h85b329_db1;
 GO
 
 SELECT current_setting('role');
@@ -82,7 +82,7 @@ GO
 SELECT user_name();
 GO
 
-DROP DATABASE db1;
+DROP DATABASE h85b329_db1;
 GO
 
 SELECT current_setting('role');
@@ -95,7 +95,7 @@ SELECT user_name();
 GO
 
 -- Test CREATE
-CREATE DATABASE db1;
+CREATE DATABASE h85b329_db1;
 GO
 
 SELECT current_setting('role');
@@ -108,12 +108,12 @@ SELECT user_name();
 GO
 
 -- Clean up
-DROP DATABASE db1;
+DROP DATABASE h85b329_db1;
 GO
 
 -- Tests for db level collation
 -- Test properties after USE
-CREATE DATABASE db1 COLLATE BBF_Unicode_CP1_CI_AI;
+CREATE DATABASE h85b329_db1 COLLATE BBF_Unicode_CP1_CI_AI;
 GO
 
 SELECT current_setting('role');
@@ -125,7 +125,7 @@ GO
 SELECT user_name();
 GO
 
-USE db1;
+USE h85b329_db1;
 GO
 
 SELECT current_setting('role');
@@ -138,7 +138,7 @@ SELECT user_name();
 GO
 
 -- Error: Test DROP
-DROP DATABASE db1;
+DROP DATABASE h85b329_db1;
 GO
 
 SELECT current_setting('role');
@@ -163,7 +163,7 @@ GO
 SELECT user_name();
 GO
 
-DROP DATABASE db1;
+DROP DATABASE h85b329_db1;
 GO
 
 SELECT current_setting('role');
@@ -176,7 +176,7 @@ SELECT user_name();
 GO
 
 -- Test CREATE
-CREATE DATABASE db1 COLLATE BBF_Unicode_CP1_CI_AI;
+CREATE DATABASE h85b329_db1 COLLATE BBF_Unicode_CP1_CI_AI;
 GO
 
 SELECT current_setting('role');
@@ -189,5 +189,5 @@ SELECT user_name();
 GO
 
 -- Clean up
-DROP DATABASE db1;
+DROP DATABASE h85b329_db1;
 GO

@@ -1,16 +1,16 @@
-create type tableType as table (i int, j int);
+create type h03db86_tableType as table (i int, j int);
 go
 
 -- ROLLBACK should get unsupported error message
-create proc p1 as
+create proc h03db86_p1 as
 begin
-	declare @tv tableType;
+	declare @tv h03db86_tableType;
 	begin tran insert @tv values (1,2);
 	rollback;
 	select * from @tv
 end
 go
-exec p1
+exec h03db86_p1
 go
 
 -- ROLLBACK should get unsupported error message
@@ -23,7 +23,7 @@ select count(*) from @t
 print 'after select'
 go
 
-declare @tv1 tableType;
+declare @tv1 h03db86_tableType;
 begin transaction
 insert @tv1 values (1,2), (2,1);
 select * from @tv1;
@@ -35,7 +35,7 @@ select * from @tv1;
 go
 
 -- ROLLBACK should get unsupported error message
-declare @tv2 tableType;
+declare @tv2 h03db86_tableType;
 begin transaction
 insert @tv2 values (3,4), (4,3);
 select * from @tv2;
@@ -44,7 +44,7 @@ select * from @tv2;
 go
 
 -- cleanup
-drop type tableType;
+drop type h03db86_tableType;
 go
-drop proc p1;
+drop proc h03db86_p1;
 go
