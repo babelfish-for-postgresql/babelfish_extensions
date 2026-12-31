@@ -36,7 +36,7 @@ int
 
 -- A login's default_database_name must expose the original long database name
 -- after upgrade, in both sys.sql_logins and sys.server_principals.
-SELECT default_database_name FROM sys.sql_logins WHERE name = 'long_default_db_login_vu_tvc';
+SELECT default_database_name FROM sys.sql_logins WHERE name = 'h6641c5_long_default_db_login_vu_tvc';
 GO
 ~~START~~
 varchar
@@ -44,7 +44,7 @@ h6641c5_very_long_database_name_that_exceeds_pg_limit_vu_tvc
 ~~END~~
 
 
-SELECT default_database_name FROM sys.server_principals WHERE name = 'long_default_db_login_vu_tvc';
+SELECT default_database_name FROM sys.server_principals WHERE name = 'h6641c5_long_default_db_login_vu_tvc';
 GO
 ~~START~~
 varchar

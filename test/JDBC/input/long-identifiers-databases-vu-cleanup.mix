@@ -5,7 +5,7 @@ GO
 -- tsql
 USE master;
 GO
-DROP LOGIN long_default_db_login_vu_tvc;
+DROP LOGIN h6641c5_long_default_db_login_vu_tvc;
 GO
 DROP DATABASE h6641c5_Very_Long_Database_Name_That_Exceeds_PG_Limit_VU_TVC;
 GO

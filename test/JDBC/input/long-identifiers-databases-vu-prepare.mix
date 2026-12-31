@@ -5,7 +5,7 @@ GO
 
 -- A login whose DEFAULT_DATABASE is the long-named database; after upgrade its
 -- default_database_name must still resolve to the original name.
-CREATE LOGIN long_default_db_login_vu_tvc WITH PASSWORD = '12345678', DEFAULT_DATABASE = h6641c5_Very_Long_Database_Name_That_Exceeds_PG_Limit_VU_TVC;
+CREATE LOGIN h6641c5_long_default_db_login_vu_tvc WITH PASSWORD = '12345678', DEFAULT_DATABASE = h6641c5_Very_Long_Database_Name_That_Exceeds_PG_Limit_VU_TVC;
 GO
 
 -- Create a sequence in the long-named database. information_schema_tsql.sequences
