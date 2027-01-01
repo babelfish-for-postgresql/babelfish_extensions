@@ -1,6 +1,12 @@
 BEGIN TRANSACTION babel_4517
 GO
 
+DROP VIEW view_4517_datetime
+GO
+
+create view view_4517_datetime as select * from babel_4517 where datetime_col <= cast('2023-08-31' as date) and datetime_col >= cast('2023-08-31' as date);
+GO
+
 SELECT set_config('babelfishpg_tsql.explain_costs', 'off', true)
 GO
 

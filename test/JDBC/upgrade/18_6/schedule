@@ -611,6 +611,7 @@ cast_nvarchar_test
 datareader_datawriter
 db_owner
 smalldatetime_date_cmp
+date_datetime_cmp
 BABEL-2961
 BABEL-5031
 BABEL-USER-GRANT

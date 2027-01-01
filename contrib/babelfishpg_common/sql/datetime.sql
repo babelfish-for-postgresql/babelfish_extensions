@@ -303,6 +303,230 @@ DEFAULT FOR TYPE sys.DATETIME USING hash AS
     OPERATOR    1   =  (sys.DATETIME, sys.DATETIME),
     FUNCTION    1   datetime_hash(sys.DATETIME);
 
+-- datetime vs pg_catalog.date
+CREATE FUNCTION sys.datetime_eq_date(sys.DATETIME, pg_catalog.date)
+RETURNS bool
+AS 'timestamp_eq_date'
+LANGUAGE internal IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE FUNCTION sys.datetime_ne_date(sys.DATETIME, pg_catalog.date)
+RETURNS bool
+AS 'timestamp_ne_date'
+LANGUAGE internal IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE FUNCTION sys.datetime_lt_date(sys.DATETIME, pg_catalog.date)
+RETURNS bool
+AS 'timestamp_lt_date'
+LANGUAGE internal IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE FUNCTION sys.datetime_le_date(sys.DATETIME, pg_catalog.date)
+RETURNS bool
+AS 'timestamp_le_date'
+LANGUAGE internal IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE FUNCTION sys.datetime_gt_date(sys.DATETIME, pg_catalog.date)
+RETURNS bool
+AS 'timestamp_gt_date'
+LANGUAGE internal IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE FUNCTION sys.datetime_ge_date(sys.DATETIME, pg_catalog.date)
+RETURNS bool
+AS 'timestamp_ge_date'
+LANGUAGE internal IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OPERATOR sys.= (
+    LEFTARG    = sys.DATETIME,
+    RIGHTARG   = pg_catalog.date,
+    COMMUTATOR = OPERATOR(sys.=),
+    NEGATOR    = OPERATOR(sys.<>),
+    PROCEDURE  = sys.datetime_eq_date,
+    RESTRICT   = eqsel,
+    JOIN       = eqjoinsel,
+    MERGES
+);
+
+CREATE OPERATOR sys.<> (
+    LEFTARG    = sys.DATETIME,
+    RIGHTARG   = pg_catalog.date,
+    NEGATOR    = OPERATOR(sys.=),
+    COMMUTATOR = OPERATOR(sys.<>),
+    PROCEDURE  = sys.datetime_ne_date,
+    RESTRICT   = neqsel,
+    JOIN       = neqjoinsel
+);
+
+CREATE OPERATOR sys.< (
+    LEFTARG    = sys.DATETIME,
+    RIGHTARG   = pg_catalog.date,
+    NEGATOR    = OPERATOR(sys.>=),
+    COMMUTATOR = OPERATOR(sys.>),
+    PROCEDURE  = sys.datetime_lt_date,
+    RESTRICT   = scalarltsel,
+    JOIN       = scalarltjoinsel
+);
+
+CREATE OPERATOR sys.<= (
+    LEFTARG    = sys.DATETIME,
+    RIGHTARG   = pg_catalog.date,
+    NEGATOR    = OPERATOR(sys.>),
+    COMMUTATOR = OPERATOR(sys.>=),
+    PROCEDURE  = sys.datetime_le_date,
+    RESTRICT   = scalarlesel,
+    JOIN       = scalarlejoinsel
+);
+
+CREATE OPERATOR sys.> (
+    LEFTARG    = sys.DATETIME,
+    RIGHTARG   = pg_catalog.date,
+    NEGATOR    = OPERATOR(sys.<=),
+    COMMUTATOR = OPERATOR(sys.<),
+    PROCEDURE  = sys.datetime_gt_date,
+    RESTRICT   = scalargtsel,
+    JOIN       = scalargtjoinsel
+);
+
+CREATE OPERATOR sys.>= (
+    LEFTARG    = sys.DATETIME,
+    RIGHTARG   = pg_catalog.date,
+    NEGATOR    = OPERATOR(sys.<),
+    COMMUTATOR = OPERATOR(sys.<=),
+    PROCEDURE  = sys.datetime_ge_date,
+    RESTRICT   = scalargesel,
+    JOIN       = scalargejoinsel
+);
+
+-- pg_catalog.date vs datetime
+CREATE FUNCTION sys.date_eq_datetime(pg_catalog.date, sys.DATETIME)
+RETURNS bool
+AS 'date_eq_timestamp'
+LANGUAGE internal IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE FUNCTION sys.date_ne_datetime(pg_catalog.date, sys.DATETIME)
+RETURNS bool
+AS 'date_ne_timestamp'
+LANGUAGE internal IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE FUNCTION sys.date_lt_datetime(pg_catalog.date, sys.DATETIME)
+RETURNS bool
+AS 'date_lt_timestamp'
+LANGUAGE internal IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE FUNCTION sys.date_le_datetime(pg_catalog.date, sys.DATETIME)
+RETURNS bool
+AS 'date_le_timestamp'
+LANGUAGE internal IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE FUNCTION sys.date_gt_datetime(pg_catalog.date, sys.DATETIME)
+RETURNS bool
+AS 'date_gt_timestamp'
+LANGUAGE internal IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE FUNCTION sys.date_ge_datetime(pg_catalog.date, sys.DATETIME)
+RETURNS bool
+AS 'date_ge_timestamp'
+LANGUAGE internal IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OPERATOR sys.= (
+    LEFTARG    = pg_catalog.date,
+    RIGHTARG   = sys.DATETIME,
+    COMMUTATOR = OPERATOR(sys.=),
+    NEGATOR    = OPERATOR(sys.<>),
+    PROCEDURE  = sys.date_eq_datetime,
+    RESTRICT   = eqsel,
+    JOIN       = eqjoinsel,
+    MERGES
+);
+
+CREATE OPERATOR sys.<> (
+    LEFTARG    = pg_catalog.date,
+    RIGHTARG   = sys.DATETIME,
+    NEGATOR    = OPERATOR(sys.=),
+    COMMUTATOR = OPERATOR(sys.<>),
+    PROCEDURE  = sys.date_ne_datetime,
+    RESTRICT   = neqsel,
+    JOIN       = neqjoinsel
+);
+
+CREATE OPERATOR sys.< (
+    LEFTARG    = pg_catalog.date,
+    RIGHTARG   = sys.DATETIME,
+    NEGATOR    = OPERATOR(sys.>=),
+    COMMUTATOR = OPERATOR(sys.>),
+    PROCEDURE  = sys.date_lt_datetime,
+    RESTRICT   = scalarltsel,
+    JOIN       = scalarltjoinsel
+);
+
+CREATE OPERATOR sys.<= (
+    LEFTARG    = pg_catalog.date,
+    RIGHTARG   = sys.DATETIME,
+    NEGATOR    = OPERATOR(sys.>),
+    COMMUTATOR = OPERATOR(sys.>=),
+    PROCEDURE  = sys.date_le_datetime,
+    RESTRICT   = scalarlesel,
+    JOIN       = scalarlejoinsel
+);
+
+CREATE OPERATOR sys.> (
+    LEFTARG    = pg_catalog.date,
+    RIGHTARG   = sys.DATETIME,
+    NEGATOR    = OPERATOR(sys.<=),
+    COMMUTATOR = OPERATOR(sys.<),
+    PROCEDURE  = sys.date_gt_datetime,
+    RESTRICT   = scalargtsel,
+    JOIN       = scalargtjoinsel
+);
+
+CREATE OPERATOR sys.>= (
+    LEFTARG    = pg_catalog.date,
+    RIGHTARG   = sys.DATETIME,
+    NEGATOR    = OPERATOR(sys.<),
+    COMMUTATOR = OPERATOR(sys.<=),
+    PROCEDURE  = sys.date_ge_datetime,
+    RESTRICT   = scalargesel,
+    JOIN       = scalargejoinsel
+);
+
+CREATE FUNCTION sys.datetime_date_cmp(sys.DATETIME, pg_catalog.date)
+RETURNS INT4
+AS 'timestamp_cmp_date'
+LANGUAGE internal IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE FUNCTION sys.date_datetime_cmp(pg_catalog.date, sys.DATETIME)
+RETURNS INT4
+AS 'date_cmp_timestamp'
+LANGUAGE internal IMMUTABLE STRICT PARALLEL SAFE;
+
+-- Add the datetime vs date operators to the datetime btree family, so an
+-- index on a datetime column can be used for these comparisons
+CREATE OPERATOR CLASS sys.datetime_date_ops
+FOR TYPE sys.DATETIME USING btree FAMILY sys.datetime_ops AS
+    OPERATOR    1   sys.<  (sys.DATETIME, pg_catalog.date),
+    OPERATOR    2   sys.<= (sys.DATETIME, pg_catalog.date),
+    OPERATOR    3   sys.=  (sys.DATETIME, pg_catalog.date),
+    OPERATOR    4   sys.>= (sys.DATETIME, pg_catalog.date),
+    OPERATOR    5   sys.>  (sys.DATETIME, pg_catalog.date),
+    FUNCTION    1   sys.datetime_date_cmp(sys.DATETIME, pg_catalog.date);
+
+CREATE OPERATOR CLASS sys.date_datetime_ops
+FOR TYPE sys.DATETIME USING btree FAMILY sys.datetime_ops AS
+    OPERATOR    1   sys.<  (pg_catalog.date, sys.DATETIME),
+    OPERATOR    2   sys.<= (pg_catalog.date, sys.DATETIME),
+    OPERATOR    3   sys.=  (pg_catalog.date, sys.DATETIME),
+    OPERATOR    4   sys.>= (pg_catalog.date, sys.DATETIME),
+    OPERATOR    5   sys.>  (pg_catalog.date, sys.DATETIME),
+    FUNCTION    1   sys.date_datetime_cmp(pg_catalog.date, sys.DATETIME);
+
+-- A merge join on datetime = date needs the date vs date operators in the same
+-- family, as in pg_catalog.datetime_ops
+ALTER OPERATOR FAMILY sys.datetime_ops USING btree ADD
+    OPERATOR    1   pg_catalog.<  (pg_catalog.date, pg_catalog.date),
+    OPERATOR    2   pg_catalog.<= (pg_catalog.date, pg_catalog.date),
+    OPERATOR    3   pg_catalog.=  (pg_catalog.date, pg_catalog.date),
+    OPERATOR    4   pg_catalog.>= (pg_catalog.date, pg_catalog.date),
+    OPERATOR    5   pg_catalog.>  (pg_catalog.date, pg_catalog.date),
+    FUNCTION    1   (pg_catalog.date, pg_catalog.date) pg_catalog.date_cmp(pg_catalog.date, pg_catalog.date);
+
 -- cast TO datetime
 CREATE OR REPLACE FUNCTION sys.timestamp2datetime(TIMESTAMP)
 RETURNS DATETIME
