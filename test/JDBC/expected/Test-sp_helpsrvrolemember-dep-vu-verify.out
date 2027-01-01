@@ -1,7 +1,5 @@
 EXEC test_sp_helpsrvrolemember_proc
 GO
-~~ROW COUNT: 1~~
-
 ~~START~~
 varchar#!#varchar#!#int
 sysadmin#!#jdbc_user#!#1
@@ -11,11 +9,11 @@ sysadmin#!#jdbc_user#!#1
 -- INSERT EXEC is not allowed inside a function, so capture sp_helpsrvrolemember
 -- output into a table variable directly in the batch instead.
 DECLARE @tmp_sp_helpsrvrolemember TABLE(ServerRole sys.SYSNAME, MemberName sys.SYSNAME, MemberSID sys.VARBINARY(85));
+SET NOCOUNT ON;
 INSERT INTO @tmp_sp_helpsrvrolemember (ServerRole, MemberName, MemberSID) EXEC sp_helpsrvrolemember;
-SELECT COUNT(*) FROM @tmp_sp_helpsrvrolemember;
+SET NOCOUNT OFF;
+SELECT COUNT(*) FROM @tmp_sp_helpsrvrolemember WHERE MemberName = 'jdbc_user' OR MemberName LIKE 'test_sp_helpsrvrolemember%';
 GO
-~~ROW COUNT: 1~~
-
 ~~START~~
 int
 1
@@ -23,11 +21,11 @@ int
 
 
 DECLARE @tmp_sp_helpsrvrolemember TABLE(ServerRole sys.SYSNAME, MemberName sys.SYSNAME, MemberSID sys.VARBINARY(85));
+SET NOCOUNT ON;
 INSERT INTO @tmp_sp_helpsrvrolemember (ServerRole, MemberName, MemberSID) EXEC sp_helpsrvrolemember;
-SELECT COUNT(*) FROM @tmp_sp_helpsrvrolemember;
+SET NOCOUNT OFF;
+SELECT COUNT(*) FROM @tmp_sp_helpsrvrolemember WHERE MemberName = 'jdbc_user' OR MemberName LIKE 'test_sp_helpsrvrolemember%';
 GO
-~~ROW COUNT: 1~~
-
 ~~START~~
 int
 1
@@ -39,8 +37,6 @@ GO
 
 EXEC test_sp_helpsrvrolemember_proc 'sysadmin'
 GO
-~~ROW COUNT: 2~~
-
 ~~START~~
 varchar#!#varchar#!#int
 sysadmin#!#jdbc_user#!#1
@@ -49,11 +45,11 @@ sysadmin#!#test_sp_helpsrvrolemember_login#!#1
 
 
 DECLARE @tmp_sp_helpsrvrolemember TABLE(ServerRole sys.SYSNAME, MemberName sys.SYSNAME, MemberSID sys.VARBINARY(85));
+SET NOCOUNT ON;
 INSERT INTO @tmp_sp_helpsrvrolemember (ServerRole, MemberName, MemberSID) EXEC sp_helpsrvrolemember;
-SELECT COUNT(*) FROM @tmp_sp_helpsrvrolemember;
+SET NOCOUNT OFF;
+SELECT COUNT(*) FROM @tmp_sp_helpsrvrolemember WHERE MemberName = 'jdbc_user' OR MemberName LIKE 'test_sp_helpsrvrolemember%';
 GO
-~~ROW COUNT: 2~~
-
 ~~START~~
 int
 2
@@ -61,11 +57,11 @@ int
 
 
 DECLARE @tmp_sp_helpsrvrolemember TABLE(ServerRole sys.SYSNAME, MemberName sys.SYSNAME, MemberSID sys.VARBINARY(85));
+SET NOCOUNT ON;
 INSERT INTO @tmp_sp_helpsrvrolemember (ServerRole, MemberName, MemberSID) EXEC sp_helpsrvrolemember;
-SELECT COUNT(*) FROM @tmp_sp_helpsrvrolemember;
+SET NOCOUNT OFF;
+SELECT COUNT(*) FROM @tmp_sp_helpsrvrolemember WHERE MemberName = 'jdbc_user' OR MemberName LIKE 'test_sp_helpsrvrolemember%';
 GO
-~~ROW COUNT: 2~~
-
 ~~START~~
 int
 2
@@ -77,8 +73,6 @@ GO
 
 EXEC test_sp_helpsrvrolemember_proc 'sysadmin'
 GO
-~~ROW COUNT: 1~~
-
 ~~START~~
 varchar#!#varchar#!#int
 sysadmin#!#jdbc_user#!#1
@@ -86,11 +80,11 @@ sysadmin#!#jdbc_user#!#1
 
 
 DECLARE @tmp_sp_helpsrvrolemember TABLE(ServerRole sys.SYSNAME, MemberName sys.SYSNAME, MemberSID sys.VARBINARY(85));
+SET NOCOUNT ON;
 INSERT INTO @tmp_sp_helpsrvrolemember (ServerRole, MemberName, MemberSID) EXEC sp_helpsrvrolemember;
-SELECT COUNT(*) FROM @tmp_sp_helpsrvrolemember;
+SET NOCOUNT OFF;
+SELECT COUNT(*) FROM @tmp_sp_helpsrvrolemember WHERE MemberName = 'jdbc_user' OR MemberName LIKE 'test_sp_helpsrvrolemember%';
 GO
-~~ROW COUNT: 1~~
-
 ~~START~~
 int
 1
@@ -98,11 +92,11 @@ int
 
 
 DECLARE @tmp_sp_helpsrvrolemember TABLE(ServerRole sys.SYSNAME, MemberName sys.SYSNAME, MemberSID sys.VARBINARY(85));
+SET NOCOUNT ON;
 INSERT INTO @tmp_sp_helpsrvrolemember (ServerRole, MemberName, MemberSID) EXEC sp_helpsrvrolemember;
-SELECT COUNT(*) FROM @tmp_sp_helpsrvrolemember;
+SET NOCOUNT OFF;
+SELECT COUNT(*) FROM @tmp_sp_helpsrvrolemember WHERE MemberName = 'jdbc_user' OR MemberName LIKE 'test_sp_helpsrvrolemember%';
 GO
-~~ROW COUNT: 1~~
-
 ~~START~~
 int
 1

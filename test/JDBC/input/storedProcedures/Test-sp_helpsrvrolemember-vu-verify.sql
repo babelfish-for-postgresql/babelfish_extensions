@@ -5,9 +5,9 @@ INSERT INTO test_sp_helpsrvrolemember_tbl (ServerRole, MemberName, MemberSID) EX
 GO
 
 SELECT ServerRole, MemberName, (CASE WHEN MemberSID IS NULL THEN 0 ELSE 1 END) FROM test_sp_helpsrvrolemember_tbl
--- a where clause which applies the NOT IN operator to remove all members added outside of this testcase
--- justanotherloginwithsecad created within z_sp_helplogins
-WHERE MemberName NOT IN ('hc97ccf_justanotherloginwithsecad')
+-- a where clause which keeps only jdbc_user and the members added by this testcase
+-- the logins of other tests are not listed
+WHERE MemberName = 'jdbc_user' OR MemberName LIKE 'test_sp_helpsrvrolemember%'
 GO
 
 TRUNCATE TABLE test_sp_helpsrvrolemember_tbl
@@ -20,6 +20,7 @@ INSERT INTO test_sp_helpsrvrolemember_tbl (ServerRole, MemberName, MemberSID) EX
 GO
 
 SELECT ServerRole, MemberName, (CASE WHEN MemberSID IS NULL THEN 0 ELSE 1 END) FROM test_sp_helpsrvrolemember_tbl
+WHERE MemberName = 'jdbc_user' OR MemberName LIKE 'test_sp_helpsrvrolemember%'
 GO
 
 TRUNCATE TABLE test_sp_helpsrvrolemember_tbl
@@ -32,6 +33,7 @@ INSERT INTO test_sp_helpsrvrolemember_tbl (ServerRole, MemberName, MemberSID) EX
 GO
 
 SELECT ServerRole, MemberName, (CASE WHEN MemberSID IS NULL THEN 0 ELSE 1 END) FROM test_sp_helpsrvrolemember_tbl
+WHERE MemberName = 'jdbc_user' OR MemberName LIKE 'test_sp_helpsrvrolemember%'
 GO
 
 TRUNCATE TABLE test_sp_helpsrvrolemember_tbl
@@ -45,6 +47,7 @@ INSERT INTO test_sp_helpsrvrolemember_tbl (ServerRole, MemberName, MemberSID) EX
 GO
 
 SELECT ServerRole, MemberName, (CASE WHEN MemberSID IS NULL THEN 0 ELSE 1 END) FROM test_sp_helpsrvrolemember_tbl
+WHERE MemberName = 'jdbc_user' OR MemberName LIKE 'test_sp_helpsrvrolemember%'
 GO
 
 TRUNCATE TABLE test_sp_helpsrvrolemember_tbl
@@ -58,6 +61,7 @@ INSERT INTO test_sp_helpsrvrolemember_tbl (ServerRole, MemberName, MemberSID) EX
 GO
 
 SELECT ServerRole, MemberName, (CASE WHEN MemberSID IS NULL THEN 0 ELSE 1 END) FROM test_sp_helpsrvrolemember_tbl
+WHERE MemberName = 'jdbc_user' OR MemberName LIKE 'test_sp_helpsrvrolemember%'
 GO
 
 TRUNCATE TABLE test_sp_helpsrvrolemember_tbl
@@ -79,9 +83,9 @@ INSERT INTO test_sp_helpsrvrolemember_tbl (ServerRole, MemberName, MemberSID) EX
 GO
 
 SELECT ServerRole, MemberName, (CASE WHEN MemberSID IS NULL THEN 0 ELSE 1 END) FROM test_sp_helpsrvrolemember_tbl
--- a where clause which applies the NOT IN operator to remove all members added outside of this testcase
--- justanotherloginwithsecad created within z_sp_helplogins
-WHERE MemberName NOT IN ('hc97ccf_justanotherloginwithsecad')
+-- a where clause which keeps only jdbc_user and the members added by this testcase
+-- the logins of other tests are not listed
+WHERE MemberName = 'jdbc_user' OR MemberName LIKE 'test_sp_helpsrvrolemember%'
 GO
 
 EXEC sp_helpsrvrolemember 'error'
