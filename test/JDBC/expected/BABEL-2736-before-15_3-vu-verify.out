@@ -1,169 +1,157 @@
 -- Test view v1 (style 0)
-SELECT * FROM BABEL_BINARY_vu_prepare_v1
+SELECT * FROM h750b8f_BABEL_BINARY_vu_prepare_v1
 GO
 ~~START~~
 binary
 30393034443030303334
 ~~END~~
 
-DROP VIEW BABEL_BINARY_vu_prepare_v1
+DROP VIEW h750b8f_BABEL_BINARY_vu_prepare_v1
 GO
 
 -- Test procedure p1 (style 0)
-EXEC BABEL_BINARY_vu_prepare_p1
+EXEC h750b8f_BABEL_BINARY_vu_prepare_p1
 GO
 ~~START~~
 binary
 30393034443030303334
 ~~END~~
 
-DROP PROCEDURE BABEL_BINARY_vu_prepare_p1
+DROP PROCEDURE h750b8f_BABEL_BINARY_vu_prepare_p1
 GO
 
 -- Test function f1 (style 0)
-SELECT dbo.BABEL_BINARY_vu_prepare_f1()
+SELECT dbo.h750b8f_BABEL_BINARY_vu_prepare_f1()
 GO
 ~~START~~
 varbinary
 30393034443030303334
 ~~END~~
 
-DROP FUNCTION BABEL_BINARY_vu_prepare_f1
+DROP FUNCTION h750b8f_BABEL_BINARY_vu_prepare_f1
 GO
 
 -- Test view v2 (style 1)
-SELECT * FROM BABEL_BINARY_vu_prepare_v2
+SELECT * FROM h750b8f_BABEL_BINARY_vu_prepare_v2
 GO
 ~~START~~
 binary
 30783039303444303030
 ~~END~~
 
-DROP VIEW BABEL_BINARY_vu_prepare_v2
+DROP VIEW h750b8f_BABEL_BINARY_vu_prepare_v2
 GO
 
 -- Test procedure p2 (style 1)
-EXEC BABEL_BINARY_vu_prepare_p2
+EXEC h750b8f_BABEL_BINARY_vu_prepare_p2
 GO
 ~~START~~
 binary
 0904D000340000000000
 ~~END~~
 
-DROP PROCEDURE BABEL_BINARY_vu_prepare_p2
+DROP PROCEDURE h750b8f_BABEL_BINARY_vu_prepare_p2
 GO
 
 -- Test function f2 (style 1)
-SELECT dbo.BABEL_BINARY_vu_prepare_f2()
+SELECT dbo.h750b8f_BABEL_BINARY_vu_prepare_f2()
 GO
 ~~START~~
 varbinary
 0904D000340000000000
 ~~END~~
 
-DROP FUNCTION BABEL_BINARY_vu_prepare_f2
+DROP FUNCTION h750b8f_BABEL_BINARY_vu_prepare_f2
 GO
 
 -- Test view v3 (style 2)
-SELECT * FROM BABEL_BINARY_vu_prepare_v3
+SELECT * FROM h750b8f_BABEL_BINARY_vu_prepare_v3
 GO
 ~~START~~
 binary
 30393034443030303334
 ~~END~~
 
-DROP VIEW BABEL_BINARY_vu_prepare_v3
+DROP VIEW h750b8f_BABEL_BINARY_vu_prepare_v3
 GO
 
 -- Test procedure p3 (style 2)
-EXEC BABEL_BINARY_vu_prepare_p3
+EXEC h750b8f_BABEL_BINARY_vu_prepare_p3
 GO
 ~~START~~
 binary
 0904D000340000000000
 ~~END~~
 
-DROP PROCEDURE BABEL_BINARY_vu_prepare_p3
+DROP PROCEDURE h750b8f_BABEL_BINARY_vu_prepare_p3
 GO
 
 -- Test function f3 (style 2)
-SELECT dbo.BABEL_BINARY_vu_prepare_f3()
+SELECT dbo.h750b8f_BABEL_BINARY_vu_prepare_f3()
 GO
 ~~START~~
 varbinary
 0904D000340000000000
 ~~END~~
 
-DROP FUNCTION BABEL_BINARY_vu_prepare_f3
+DROP FUNCTION h750b8f_BABEL_BINARY_vu_prepare_f3
 GO
 
 -- Test view v4 (VARBINARY)
-SELECT * FROM BABEL_BINARY_vu_prepare_v4
+SELECT * FROM h750b8f_BABEL_BINARY_vu_prepare_v4
 GO
 ~~START~~
 varbinary
 30393034443030303334
 ~~END~~
 
-DROP VIEW BABEL_BINARY_vu_prepare_v4
+DROP VIEW h750b8f_BABEL_BINARY_vu_prepare_v4
 GO
 
 -- Test procedure p4 (VARBINARY)
-EXEC BABEL_BINARY_vu_prepare_p4
+EXEC h750b8f_BABEL_BINARY_vu_prepare_p4
 GO
 ~~START~~
 varbinary
 30393034443030303334
 ~~END~~
 
-DROP PROCEDURE BABEL_BINARY_vu_prepare_p4
+DROP PROCEDURE h750b8f_BABEL_BINARY_vu_prepare_p4
 GO
 
 -- Test function f4 (VARBINARY)
-SELECT dbo.BABEL_BINARY_vu_prepare_f4()
+SELECT dbo.h750b8f_BABEL_BINARY_vu_prepare_f4()
 GO
 ~~START~~
 varbinary
 30393034443030303334
 ~~END~~
 
-DROP FUNCTION BABEL_BINARY_vu_prepare_f4
+DROP FUNCTION h750b8f_BABEL_BINARY_vu_prepare_f4
 GO
 
 -- Test procedure p5 (invalid style - should cause an error)
-EXEC BABEL_BINARY_vu_prepare_p5
+EXEC h750b8f_BABEL_BINARY_vu_prepare_p5
 GO
 ~~ERROR (Code: 9809)~~
 
 ~~ERROR (Message: The style 3 is not supported for conversions from varchar to binary.)~~
 
-DROP PROCEDURE BABEL_BINARY_vu_prepare_p5
+DROP PROCEDURE h750b8f_BABEL_BINARY_vu_prepare_p5
 GO
 
 -- Test function f5 (NULL input)
-SELECT dbo.BABEL_BINARY_vu_prepare_f5()
+SELECT dbo.h750b8f_BABEL_BINARY_vu_prepare_f5()
 GO
 ~~START~~
 varbinary
 <NULL>
 ~~END~~
 
-DROP FUNCTION BABEL_BINARY_vu_prepare_f5
+DROP FUNCTION h750b8f_BABEL_BINARY_vu_prepare_f5
 GO
 
-SELECT * FROM BABEL_BINARY_vu_prepare_v5
-GO
-~~START~~
-binary
-3078313233
-3078373837
-3078313233
-~~END~~
-
-DROP VIEW BABEL_BINARY_vu_prepare_v5
-GO
-
-SELECT * FROM BABEL_BINARY_vu_prepare_v6
+SELECT * FROM h750b8f_BABEL_BINARY_vu_prepare_v5
 GO
 ~~START~~
 binary
@@ -172,10 +160,22 @@ binary
 3078313233
 ~~END~~
 
-DROP VIEW BABEL_BINARY_vu_prepare_v6
+DROP VIEW h750b8f_BABEL_BINARY_vu_prepare_v5
 GO
 
-SELECT * FROM BABEL_BINARY_vu_prepare_v7
+SELECT * FROM h750b8f_BABEL_BINARY_vu_prepare_v6
+GO
+~~START~~
+binary
+3078313233
+3078373837
+3078313233
+~~END~~
+
+DROP VIEW h750b8f_BABEL_BINARY_vu_prepare_v6
+GO
+
+SELECT * FROM h750b8f_BABEL_BINARY_vu_prepare_v7
 GO
 ~~START~~
 binary
@@ -184,22 +184,10 @@ binary
 3132333400
 ~~END~~
 
-DROP VIEW BABEL_BINARY_vu_prepare_v7
+DROP VIEW h750b8f_BABEL_BINARY_vu_prepare_v7
 GO
 
-SELECT * FROM BABEL_BINARY_vu_prepare_v8_try
-GO
-~~START~~
-binary
-30
-30
-30
-~~END~~
-
-DROP VIEW BABEL_BINARY_vu_prepare_v8_try
-GO
-
-SELECT * FROM BABEL_BINARY_vu_prepare_v9_try
+SELECT * FROM h750b8f_BABEL_BINARY_vu_prepare_v8_try
 GO
 ~~START~~
 binary
@@ -208,10 +196,22 @@ binary
 30
 ~~END~~
 
-DROP VIEW BABEL_BINARY_vu_prepare_v9_try
+DROP VIEW h750b8f_BABEL_BINARY_vu_prepare_v8_try
 GO
 
-SELECT * FROM BABEL_BINARY_vu_prepare_v10_try
+SELECT * FROM h750b8f_BABEL_BINARY_vu_prepare_v9_try
+GO
+~~START~~
+binary
+30
+30
+30
+~~END~~
+
+DROP VIEW h750b8f_BABEL_BINARY_vu_prepare_v9_try
+GO
+
+SELECT * FROM h750b8f_BABEL_BINARY_vu_prepare_v10_try
 GO
 ~~START~~
 binary
@@ -220,22 +220,10 @@ binary
 31
 ~~END~~
 
-DROP VIEW BABEL_BINARY_vu_prepare_v10_try
+DROP VIEW h750b8f_BABEL_BINARY_vu_prepare_v10_try
 GO
 
-SELECT * FROM BABEL_BINARY_vu_prepare_v11
-GO
-~~START~~
-binary
-3078313233
-3078373837
-3078313233
-~~END~~
-
-DROP VIEW BABEL_BINARY_vu_prepare_v11
-GO
-
-SELECT * FROM BABEL_BINARY_vu_prepare_v12
+SELECT * FROM h750b8f_BABEL_BINARY_vu_prepare_v11
 GO
 ~~START~~
 binary
@@ -244,10 +232,10 @@ binary
 3078313233
 ~~END~~
 
-DROP VIEW BABEL_BINARY_vu_prepare_v12
+DROP VIEW h750b8f_BABEL_BINARY_vu_prepare_v11
 GO
 
-SELECT * FROM BABEL_BINARY_vu_prepare_v13
+SELECT * FROM h750b8f_BABEL_BINARY_vu_prepare_v12
 GO
 ~~START~~
 binary
@@ -256,10 +244,22 @@ binary
 3078313233
 ~~END~~
 
-DROP VIEW BABEL_BINARY_vu_prepare_v13
+DROP VIEW h750b8f_BABEL_BINARY_vu_prepare_v12
 GO
 
-SELECT * FROM BABEL_BINARY_vu_prepare_v14_try
+SELECT * FROM h750b8f_BABEL_BINARY_vu_prepare_v13
+GO
+~~START~~
+binary
+3078313233
+3078373837
+3078313233
+~~END~~
+
+DROP VIEW h750b8f_BABEL_BINARY_vu_prepare_v13
+GO
+
+SELECT * FROM h750b8f_BABEL_BINARY_vu_prepare_v14_try
 GO
 ~~START~~
 binary
@@ -268,22 +268,10 @@ binary
 30
 ~~END~~
 
-DROP VIEW BABEL_BINARY_vu_prepare_v14_try
+DROP VIEW h750b8f_BABEL_BINARY_vu_prepare_v14_try
 GO
 
-SELECT * FROM BABEL_BINARY_vu_prepare_v15_try
-GO
-~~START~~
-binary
-30
-30
-30
-~~END~~
-
-DROP VIEW BABEL_BINARY_vu_prepare_v15_try
-GO
-
-SELECT * FROM BABEL_BINARY_vu_prepare_v16_try
+SELECT * FROM h750b8f_BABEL_BINARY_vu_prepare_v15_try
 GO
 ~~START~~
 binary
@@ -292,60 +280,72 @@ binary
 30
 ~~END~~
 
-DROP VIEW BABEL_BINARY_vu_prepare_v16_try
+DROP VIEW h750b8f_BABEL_BINARY_vu_prepare_v15_try
 GO
 
-EXEC BABEL_BINARY_vu_prepare_p6
+SELECT * FROM h750b8f_BABEL_BINARY_vu_prepare_v16_try
+GO
+~~START~~
+binary
+30
+30
+30
+~~END~~
+
+DROP VIEW h750b8f_BABEL_BINARY_vu_prepare_v16_try
+GO
+
+EXEC h750b8f_BABEL_BINARY_vu_prepare_p6
 GO
 ~~START~~
 binary
 1234ABCD00
 ~~END~~
 
-DROP PROCEDURE BABEL_BINARY_vu_prepare_p6
+DROP PROCEDURE h750b8f_BABEL_BINARY_vu_prepare_p6
 GO
 
-EXEC BABEL_BINARY_vu_prepare_p7
+EXEC h750b8f_BABEL_BINARY_vu_prepare_p7
 GO
 ~~START~~
 binary
 3100320033
 ~~END~~
 
-DROP PROCEDURE BABEL_BINARY_vu_prepare_p7
+DROP PROCEDURE h750b8f_BABEL_BINARY_vu_prepare_p7
 GO
 
-EXEC BABEL_BINARY_vu_prepare_p8
-GO
-~~START~~
-binary
-1234ABCD00
-~~END~~
-
-DROP PROCEDURE BABEL_BINARY_vu_prepare_p8
-GO
-
-EXEC BABEL_BINARY_vu_prepare_p9
+EXEC h750b8f_BABEL_BINARY_vu_prepare_p8
 GO
 ~~START~~
 binary
 1234ABCD00
 ~~END~~
 
-DROP PROCEDURE BABEL_BINARY_vu_prepare_p9
+DROP PROCEDURE h750b8f_BABEL_BINARY_vu_prepare_p8
 GO
 
-EXEC BABEL_BINARY_vu_prepare_p10
+EXEC h750b8f_BABEL_BINARY_vu_prepare_p9
+GO
+~~START~~
+binary
+1234ABCD00
+~~END~~
+
+DROP PROCEDURE h750b8f_BABEL_BINARY_vu_prepare_p9
+GO
+
+EXEC h750b8f_BABEL_BINARY_vu_prepare_p10
 GO
 ~~START~~
 binary#!#binary
 1234ABCD00#!#5678EF0000
 ~~END~~
 
-DROP PROCEDURE BABEL_BINARY_vu_prepare_p10
+DROP PROCEDURE h750b8f_BABEL_BINARY_vu_prepare_p10
 GO
 
-SELECT * FROM BABEL_BINARY_vu_prepare_v17
+SELECT * FROM h750b8f_BABEL_BINARY_vu_prepare_v17
 GO
 ~~START~~
 binary
@@ -353,10 +353,10 @@ binary
 0000003039
 ~~END~~
 
-DROP VIEW BABEL_BINARY_vu_prepare_v17
+DROP VIEW h750b8f_BABEL_BINARY_vu_prepare_v17
 GO
 
-SELECT * FROM BABEL_BINARY_vu_prepare_v18
+SELECT * FROM h750b8f_BABEL_BINARY_vu_prepare_v18
 GO
 ~~START~~
 binary
@@ -365,22 +365,10 @@ binary
 41
 ~~END~~
 
-DROP VIEW BABEL_BINARY_vu_prepare_v18
+DROP VIEW h750b8f_BABEL_BINARY_vu_prepare_v18
 GO
 
-SELECT * FROM BABEL_BINARY_vu_prepare_v19
-GO
-~~START~~
-binary
-30
-00
-30
-~~END~~
-
-DROP VIEW BABEL_BINARY_vu_prepare_v19
-GO
-
-SELECT * FROM BABEL_BINARY_vu_prepare_v20
+SELECT * FROM h750b8f_BABEL_BINARY_vu_prepare_v19
 GO
 ~~START~~
 binary
@@ -389,10 +377,22 @@ binary
 30
 ~~END~~
 
-DROP VIEW BABEL_BINARY_vu_prepare_v20
+DROP VIEW h750b8f_BABEL_BINARY_vu_prepare_v19
 GO
 
-SELECT * FROM BABEL_BINARY_vu_prepare_v21
+SELECT * FROM h750b8f_BABEL_BINARY_vu_prepare_v20
+GO
+~~START~~
+binary
+30
+00
+30
+~~END~~
+
+DROP VIEW h750b8f_BABEL_BINARY_vu_prepare_v20
+GO
+
+SELECT * FROM h750b8f_BABEL_BINARY_vu_prepare_v21
 GO
 ~~START~~
 binary
@@ -400,10 +400,10 @@ binary
 3136380000
 ~~END~~
 
-DROP VIEW BABEL_BINARY_vu_prepare_v21
+DROP VIEW h750b8f_BABEL_BINARY_vu_prepare_v21
 GO
 
-SELECT * FROM BABEL_BINARY_vu_prepare_v22
+SELECT * FROM h750b8f_BABEL_BINARY_vu_prepare_v22
 GO
 ~~START~~
 binary
@@ -411,10 +411,10 @@ binary
 31
 ~~END~~
 
-DROP VIEW BABEL_BINARY_vu_prepare_v22
+DROP VIEW h750b8f_BABEL_BINARY_vu_prepare_v22
 GO
 
-SELECT * FROM BABEL_BINARY_vu_prepare_v23
+SELECT * FROM h750b8f_BABEL_BINARY_vu_prepare_v23
 GO
 ~~START~~
 binary
@@ -423,10 +423,10 @@ binary
 4142000000
 ~~END~~
 
-DROP VIEW BABEL_BINARY_vu_prepare_v23
+DROP VIEW h750b8f_BABEL_BINARY_vu_prepare_v23
 GO
 
-SELECT * FROM BABEL_BINARY_vu_prepare_v24
+SELECT * FROM h750b8f_BABEL_BINARY_vu_prepare_v24
 GO
 ~~START~~
 binary
@@ -435,10 +435,10 @@ binary
 
 ~~ERROR (Message: cannot cast type varbinary to "binary".)~~
 
-DROP VIEW BABEL_BINARY_vu_prepare_v24
+DROP VIEW h750b8f_BABEL_BINARY_vu_prepare_v24
 GO
 
-SELECT * FROM BABEL_BINARY_vu_prepare_v26
+SELECT * FROM h750b8f_BABEL_BINARY_vu_prepare_v26
 GO
 ~~START~~
 binary
@@ -447,21 +447,21 @@ binary
 
 ~~ERROR (Message: cannot cast type "decimal" to "binary".)~~
 
-DROP VIEW BABEL_BINARY_vu_prepare_v26
+DROP VIEW h750b8f_BABEL_BINARY_vu_prepare_v26
 GO
 
-EXEC BABEL_BINARY_vu_prepare_p11
+EXEC h750b8f_BABEL_BINARY_vu_prepare_p11
 GO
 ~~START~~
 binary#!#binary#!#binary
 <NULL>#!#<NULL>#!#<NULL>
 ~~END~~
 
-DROP PROCEDURE BABEL_BINARY_vu_prepare_p11
+DROP PROCEDURE h750b8f_BABEL_BINARY_vu_prepare_p11
 GO
 
-SELECT dbo.BABEL_BINARY_vu_prepare_f7()
-DROP FUNCTION BABEL_BINARY_vu_prepare_f7
+SELECT dbo.h750b8f_BABEL_BINARY_vu_prepare_f7()
+DROP FUNCTION h750b8f_BABEL_BINARY_vu_prepare_f7
 GO
 ~~START~~
 varbinary
@@ -470,8 +470,8 @@ varbinary
 ~~ERROR (Message: cannot cast type numeric to "binary")~~
 
 
-SELECT dbo.BABEL_BINARY_vu_prepare_f8()
-DROP FUNCTION BABEL_BINARY_vu_prepare_f8
+SELECT dbo.h750b8f_BABEL_BINARY_vu_prepare_f8()
+DROP FUNCTION h750b8f_BABEL_BINARY_vu_prepare_f8
 GO
 ~~START~~
 varbinary
@@ -479,28 +479,28 @@ varbinary
 ~~END~~
 
 
-SELECT * FROM BABEL_BINARY_vu_prepare_v27
+SELECT * FROM h750b8f_BABEL_BINARY_vu_prepare_v27
 GO
 ~~START~~
 binary#!#binary#!#binary
 3078313233#!#3078313233#!#3132333400
 ~~END~~
 
-DROP VIEW BABEL_BINARY_vu_prepare_v27
+DROP VIEW h750b8f_BABEL_BINARY_vu_prepare_v27
 GO
 
-SELECT * FROM BABEL_BINARY_vu_prepare_v28
+SELECT * FROM h750b8f_BABEL_BINARY_vu_prepare_v28
 GO
 ~~START~~
 binary#!#binary#!#binary
 30#!#30#!#31
 ~~END~~
 
-DROP VIEW BABEL_BINARY_vu_prepare_v28
+DROP VIEW h750b8f_BABEL_BINARY_vu_prepare_v28
 GO
 
-SELECT dbo.BABEL_BINARY_vu_prepare_f9()
-DROP FUNCTION BABEL_BINARY_vu_prepare_f9
+SELECT dbo.h750b8f_BABEL_BINARY_vu_prepare_f9()
+DROP FUNCTION h750b8f_BABEL_BINARY_vu_prepare_f9
 GO
 ~~START~~
 varbinary
@@ -509,8 +509,8 @@ varbinary
 ~~ERROR (Message: Error converting data type varchar to binary.)~~
 
 
-SELECT dbo.BABEL_BINARY_vu_prepare_f10()
-DROP FUNCTION BABEL_BINARY_vu_prepare_f10
+SELECT dbo.h750b8f_BABEL_BINARY_vu_prepare_f10()
+DROP FUNCTION h750b8f_BABEL_BINARY_vu_prepare_f10
 GO
 ~~START~~
 varbinary
@@ -518,17 +518,17 @@ varbinary
 ~~END~~
 
 
-SELECT * FROM BABEL_BINARY_vu_prepare_v29
+SELECT * FROM h750b8f_BABEL_BINARY_vu_prepare_v29
 GO
 ~~START~~
 binary#!#binary#!#binary#!#binary
 0000003039#!#323032332D#!#48656C6C6F#!#1234ABCD00
 ~~END~~
 
-DROP VIEW BABEL_BINARY_vu_prepare_v29
+DROP VIEW h750b8f_BABEL_BINARY_vu_prepare_v29
 GO
 
-SELECT * FROM BABEL_BINARY_vu_prepare_v30
+SELECT * FROM h750b8f_BABEL_BINARY_vu_prepare_v30
 GO
 ~~START~~
 binary#!#binary#!#binary#!#binary
@@ -536,35 +536,10 @@ binary#!#binary#!#binary#!#binary
 
 ~~ERROR (Message: cannot cast type varbinary to "binary".)~~
 
-DROP VIEW BABEL_BINARY_vu_prepare_v30
+DROP VIEW h750b8f_BABEL_BINARY_vu_prepare_v30
 GO
 
-SELECT * FROM BABEL_BINARY_test_table_compcol
-GO
-~~START~~
-varchar#!#varbinary
-0x1234ABCD#!#30783132333441424344
-0x787980#!#3078373837393830
-0x1234#!#307831323334
-~~END~~
-
-DROP TABLE BABEL_BINARY_test_table_compcol
-GO
-
-SELECT * FROM BABEL_BINARY_test_table_compcol1
-GO
-~~ERROR (Code: 33557097)~~
-
-~~ERROR (Message: relation "babel_binary_test_table_compcol1" does not exist)~~
-
-DROP TABLE BABEL_BINARY_test_table_compcol1
-GO
-~~ERROR (Code: 3701)~~
-
-~~ERROR (Message: table "babel_binary_test_table_compcol1" does not exist)~~
-
-
-SELECT * FROM BABEL_BINARY_test_table_compcol2
+SELECT * FROM h750b8f_BABEL_BINARY_test_table_compcol
 GO
 ~~START~~
 varchar#!#varbinary
@@ -573,20 +548,45 @@ varchar#!#varbinary
 0x1234#!#307831323334
 ~~END~~
 
-DROP TABLE BABEL_BINARY_test_table_compcol2
+DROP TABLE h750b8f_BABEL_BINARY_test_table_compcol
 GO
 
-SELECT * FROM BABEL_BINARY_test_table_compcol3
+SELECT * FROM h750b8f_BABEL_BINARY_test_table_compcol1
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: relation "babel_binary_test_table_compcol3" does not exist)~~
+~~ERROR (Message: relation "h750b8f_babel_binary_test_table_compcol1" does not exist)~~
 
-DROP TABLE BABEL_BINARY_test_table_compcol3
+DROP TABLE h750b8f_BABEL_BINARY_test_table_compcol1
 GO
 ~~ERROR (Code: 3701)~~
 
-~~ERROR (Message: table "babel_binary_test_table_compcol3" does not exist)~~
+~~ERROR (Message: table "h750b8f_babel_binary_test_table_compcol1" does not exist)~~
+
+
+SELECT * FROM h750b8f_BABEL_BINARY_test_table_compcol2
+GO
+~~START~~
+varchar#!#varbinary
+0x1234ABCD#!#30783132333441424344
+0x787980#!#3078373837393830
+0x1234#!#307831323334
+~~END~~
+
+DROP TABLE h750b8f_BABEL_BINARY_test_table_compcol2
+GO
+
+SELECT * FROM h750b8f_BABEL_BINARY_test_table_compcol3
+GO
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: relation "h750b8f_babel_binary_test_table_compcol3" does not exist)~~
+
+DROP TABLE h750b8f_BABEL_BINARY_test_table_compcol3
+GO
+~~ERROR (Code: 3701)~~
+
+~~ERROR (Message: table "h750b8f_babel_binary_test_table_compcol3" does not exist)~~
 
 
 

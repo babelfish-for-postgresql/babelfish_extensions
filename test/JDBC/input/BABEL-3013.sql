@@ -1,16 +1,16 @@
-CREATE DATABASE db1
+CREATE DATABASE h9db035_db1
 GO
-USE db1
+USE h9db035_db1
 GO
-CREATE LOGIN johndoe with password='Babel123'
+CREATE LOGIN h9db035_johndoe with password='Babel123'
 GO
-CREATE USER johndoe
+CREATE USER h9db035_johndoe
 GO
 CREATE TABLE t(a int, b int)
 GO
 
 -- Grant select and check table
-GRANT SELECT(a) on t to johndoe
+GRANT SELECT(a) on t to h9db035_johndoe
 GO
 
 -- test sp_column_privileges
@@ -25,25 +25,25 @@ DROP TABLE t
 GO
 USE master
 GO
-DROP DATABASE db1
+DROP DATABASE h9db035_db1
 GO
-DROP LOGIN johndoe
+DROP LOGIN h9db035_johndoe
 GO
 
 -- Tests for db level collation
-CREATE DATABASE db1 COLLATE BBF_Unicode_CP1_CI_AI
+CREATE DATABASE h9db035_db1 COLLATE BBF_Unicode_CP1_CI_AI
 GO
-USE db1
+USE h9db035_db1
 GO
-CREATE LOGIN johndoe with password='Babel123'
+CREATE LOGIN h9db035_johndoe with password='Babel123'
 GO
-CREATE USER johndoe
+CREATE USER h9db035_johndoe
 GO
 CREATE TABLE t(a int, b int)
 GO
 
 -- Grant select and check table
-GRANT SELECT(a) on t to johndoe
+GRANT SELECT(a) on t to h9db035_johndoe
 GO
 
 -- test sp_column_privileges
@@ -58,7 +58,7 @@ DROP TABLE t
 GO
 USE master
 GO
-DROP DATABASE db1
+DROP DATABASE h9db035_db1
 GO
-DROP LOGIN johndoe
+DROP LOGIN h9db035_johndoe
 GO

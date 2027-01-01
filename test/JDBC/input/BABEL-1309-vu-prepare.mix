@@ -1,13 +1,13 @@
 -- tsql
-create login user1 with password = 'abc';
+create login h734d1a_user1 with password = 'abc';
 go
 
-create database db1;
+create database h734d1a_db1;
 go
 
-use db1;
+use h734d1a_db1;
 go
 
-create user user1 for login user1;
+create user h734d1a_user1 for login h734d1a_user1;
 go
 

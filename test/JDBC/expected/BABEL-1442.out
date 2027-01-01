@@ -1,30 +1,30 @@
 -- Test syntax without escape hatches
-CREATE LOGIN r1 WITH PASSWORD = 'abc' MUST_CHANGE, CHECK_EXPIRATION = ON;
+CREATE LOGIN h99ad56_r1 WITH PASSWORD = 'abc' MUST_CHANGE, CHECK_EXPIRATION = ON;
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: 'MUST_CHANGE' is not currently supported in Babelfish. please use babelfishpg_tsql.escape_hatch_login_password_must_change to ignore)~~
 
 
-CREATE LOGIN r2 WITH PASSWORD = '123', CREDENTIAL = cred1;
+CREATE LOGIN h99ad56_r2 WITH PASSWORD = '123', CREDENTIAL = cred1;
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: 'CREDENTIAL' is not currently supported in Babelfish. please use babelfishpg_tsql.escape_hatch_login_misc_options to ignore)~~
 
 
-CREATE LOGIN r3 FROM CERTIFICATE cert1;
+CREATE LOGIN h99ad56_r3 FROM CERTIFICATE cert1;
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: 'CERTIFICATE' is not currently supported in Babelfish. please use babelfishpg_tsql.escape_hatch_login_misc_options to ignore)~~
 
 
-CREATE LOGIN r4 FROM WINDOWS;
+CREATE LOGIN h99ad56_r4 FROM WINDOWS;
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: 'r4' is not a valid Windows NT name. Give the complete name: <domain\username>.)~~
+~~ERROR (Message: 'h99ad56_r4' is not a valid Windows NT name. Give the complete name: <domain\username>.)~~
 
 
 CREATE LOGIN r5 WITH PASSWORD = 'xyz', SID = 0x123ABC;
@@ -87,35 +87,35 @@ GO
 
 
 -- Test ALTER LOGIN syntax without escape hatches
-ALTER LOGIN r1 WITH PASSWORD = '123' OLD_PASSWORD = 'abc';
+ALTER LOGIN h99ad56_r1 WITH PASSWORD = '123' OLD_PASSWORD = 'abc';
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: 'OLD_PASSWORD' is not currently supported in Babelfish. please use babelfishpg_tsql.escape_hatch_login_old_password to ignore)~~
 
 
-ALTER LOGIN r1 WITH PASSWORD = 0xABC123 HASHED MUST_CHANGE UNLOCK;
+ALTER LOGIN h99ad56_r1 WITH PASSWORD = 0xABC123 HASHED MUST_CHANGE UNLOCK;
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: 'hashed password' is not currently supported in Babelfish. please use babelfishpg_tsql.escape_hatch_login_hashed_password to ignore)~~
 
 
-ALTER LOGIN r1 WITH PASSWORD = '123' MUST_CHANGE;
+ALTER LOGIN h99ad56_r1 WITH PASSWORD = '123' MUST_CHANGE;
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: 'MUST_CHANGE' is not currently supported in Babelfish. please use babelfishpg_tsql.escape_hatch_login_password_must_change to ignore)~~
 
 
-ALTER LOGIN r1 WITH PASSWORD = '123' UNLOCK;
+ALTER LOGIN h99ad56_r1 WITH PASSWORD = '123' UNLOCK;
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: 'UNLOCK' is not currently supported in Babelfish. please use babelfishpg_tsql.escape_hatch_login_password_unlock to ignore)~~
 
 
-ALTER LOGIN r1 WITH DEFAULT_LANGUAGE = english,
+ALTER LOGIN h99ad56_r1 WITH DEFAULT_LANGUAGE = english,
 NAME = r5,
 CHECK_POLICY = ON,
 CHECK_EXPIRATION = ON,
@@ -126,7 +126,7 @@ GO
 ~~ERROR (Message: 'NAME' is not currently supported in Babelfish. please use babelfishpg_tsql.escape_hatch_login_misc_options to ignore)~~
 
 
-ALTER LOGIN r1 WITH DEFAULT_LANGUAGE = english,
+ALTER LOGIN h99ad56_r1 WITH DEFAULT_LANGUAGE = english,
 CHECK_POLICY = ON,
 CHECK_EXPIRATION = ON,
 NO CREDENTIAL;
@@ -136,7 +136,7 @@ GO
 ~~ERROR (Message: 'CHECK_POLICY' is not currently supported in Babelfish. please use babelfishpg_tsql.escape_hatch_login_misc_options to ignore)~~
 
 
-ALTER LOGIN r1 WITH DEFAULT_LANGUAGE = english,
+ALTER LOGIN h99ad56_r1 WITH DEFAULT_LANGUAGE = english,
 CHECK_EXPIRATION = ON,
 NO CREDENTIAL;
 GO
@@ -145,7 +145,7 @@ GO
 ~~ERROR (Message: 'CHECK_EXPIRATION' is not currently supported in Babelfish. please use babelfishpg_tsql.escape_hatch_login_misc_options to ignore)~~
 
 
-ALTER LOGIN r1 WITH DEFAULT_LANGUAGE = english,
+ALTER LOGIN h99ad56_r1 WITH DEFAULT_LANGUAGE = english,
 NO CREDENTIAL;
 GO
 ~~ERROR (Code: 33557097)~~
@@ -153,7 +153,7 @@ GO
 ~~ERROR (Message: 'CREDENTIAL' is not currently supported in Babelfish. please use babelfishpg_tsql.escape_hatch_login_misc_options to ignore)~~
 
 
-ALTER LOGIN r2 WITH PASSWORD = 'abc',
+ALTER LOGIN h99ad56_r2 WITH PASSWORD = 'abc',
 CREDENTIAL = cred1;
 GO
 ~~ERROR (Code: 33557097)~~
@@ -161,14 +161,14 @@ GO
 ~~ERROR (Message: 'CREDENTIAL' is not currently supported in Babelfish. please use babelfishpg_tsql.escape_hatch_login_misc_options to ignore)~~
 
 
-ALTER LOGIN r3 ADD CREDENTIAL cred2;
+ALTER LOGIN h99ad56_r3 ADD CREDENTIAL cred2;
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: 'CREDENTIAL' is not currently supported in Babelfish. please use babelfishpg_tsql.escape_hatch_login_misc_options to ignore)~~
 
 
-ALTER LOGIN r3 DROP CREDENTIAL cred2;
+ALTER LOGIN h99ad56_r3 DROP CREDENTIAL cred2;
 GO
 ~~ERROR (Code: 33557097)~~
 
@@ -212,10 +212,10 @@ ignore
 ~~END~~
 
 
-CREATE LOGIN r1 WITH PASSWORD = 'abc' MUST_CHANGE, CHECK_EXPIRATION = ON;
+CREATE LOGIN h99ad56_r1 WITH PASSWORD = 'abc' MUST_CHANGE, CHECK_EXPIRATION = ON;
 GO
 
-SELECT default_database_name FROM sys.server_principals WHERE name = 'r1';
+SELECT default_database_name FROM sys.server_principals WHERE name = 'h99ad56_r1';
 GO
 ~~START~~
 varchar
@@ -223,7 +223,7 @@ master
 ~~END~~
 
 
-SELECT sys.babelfish_get_login_default_db('r1');
+SELECT sys.babelfish_get_login_default_db('h99ad56_r1');
 GO
 ~~START~~
 text
@@ -231,17 +231,17 @@ master
 ~~END~~
 
 
-CREATE LOGIN r2 WITH PASSWORD = '123', CREDENTIAL = cred1;
+CREATE LOGIN h99ad56_r2 WITH PASSWORD = '123', CREDENTIAL = cred1;
 GO
 
-CREATE LOGIN r3 FROM CERTIFICATE cert1;
+CREATE LOGIN h99ad56_r3 FROM CERTIFICATE cert1;
 GO
 
-CREATE LOGIN r4 FROM WINDOWS;
+CREATE LOGIN h99ad56_r4 FROM WINDOWS;
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: 'r4' is not a valid Windows NT name. Give the complete name: <domain\username>.)~~
+~~ERROR (Message: 'h99ad56_r4' is not a valid Windows NT name. Give the complete name: <domain\username>.)~~
 
 
 CREATE LOGIN r5 WITH PASSWORD = 'xyz', SID = 0x123ABC;
@@ -296,25 +296,25 @@ CREATE LOGIN r11 WITH PASSWORD = N'abc' MUST_CHANGE, CHECK_EXPIRATION = ON;
 GO
 
 -- Test ALTER syntax
-ALTER LOGIN r1 ENABLE;
+ALTER LOGIN h99ad56_r1 ENABLE;
 GO
 
-ALTER LOGIN r1 DISABLE;
+ALTER LOGIN h99ad56_r1 DISABLE;
 GO
 
-ALTER LOGIN r1 WITH PASSWORD = '123';
+ALTER LOGIN h99ad56_r1 WITH PASSWORD = '123';
 GO
 
-ALTER LOGIN r1 WITH PASSWORD = '123' OLD_PASSWORD = 'abc';
+ALTER LOGIN h99ad56_r1 WITH PASSWORD = '123' OLD_PASSWORD = 'abc';
 GO
 
-ALTER LOGIN r1 WITH PASSWORD = 0xABC123 HASHED MUST_CHANGE UNLOCK;
+ALTER LOGIN h99ad56_r1 WITH PASSWORD = 0xABC123 HASHED MUST_CHANGE UNLOCK;
 GO
 
-ALTER LOGIN r1 WITH DEFAULT_DATABASE = tempdb;
+ALTER LOGIN h99ad56_r1 WITH DEFAULT_DATABASE = tempdb;
 GO
 
-SELECT default_database_name FROM sys.server_principals WHERE name = 'r1';
+SELECT default_database_name FROM sys.server_principals WHERE name = 'h99ad56_r1';
 GO
 ~~START~~
 varchar
@@ -322,7 +322,7 @@ tempdb
 ~~END~~
 
 
-SELECT sys.babelfish_get_login_default_db('r1');
+SELECT sys.babelfish_get_login_default_db('h99ad56_r1');
 GO
 ~~START~~
 text
@@ -330,14 +330,14 @@ tempdb
 ~~END~~
 
 
-ALTER LOGIN r1 WITH DEFAULT_LANGUAGE = english,
+ALTER LOGIN h99ad56_r1 WITH DEFAULT_LANGUAGE = english,
 NAME = r10,
 CHECK_POLICY = ON,
 CHECK_EXPIRATION = ON,
 NO CREDENTIAL;
 GO
 
-ALTER LOGIN r2 WITH PASSWORD = 'abc' UNLOCK,
+ALTER LOGIN h99ad56_r2 WITH PASSWORD = 'abc' UNLOCK,
 DEFAULT_LANGUAGE = english,
 NAME = r10,
 CHECK_POLICY = ON,
@@ -345,10 +345,10 @@ CHECK_EXPIRATION = ON,
 CREDENTIAL = cred1;
 GO
 
-ALTER LOGIN r3 ADD CREDENTIAL cred2;
+ALTER LOGIN h99ad56_r3 ADD CREDENTIAL cred2;
 GO
 
-ALTER LOGIN r3 DROP CREDENTIAL cred2;
+ALTER LOGIN h99ad56_r3 DROP CREDENTIAL cred2;
 GO
 
 ALTER LOGIN r10 WITH PASSWORD = N'123';
@@ -402,7 +402,7 @@ GO
 ~~ERROR (Message: The database 'zzz' does not exist. Supply a valid database name. To see available databases, use sys.databases.)~~
 
 
-ALTER LOGIN r1 WITH DEFAULT_DATABASE = zzz;
+ALTER LOGIN h99ad56_r1 WITH DEFAULT_DATABASE = zzz;
 GO
 ~~ERROR (Code: 33557097)~~
 
@@ -410,17 +410,17 @@ GO
 
 
 -- Clean up
-DROP LOGIN r1;
+DROP LOGIN h99ad56_r1;
 GO
-DROP LOGIN r2;
+DROP LOGIN h99ad56_r2;
 GO
-DROP LOGIN r3;
+DROP LOGIN h99ad56_r3;
 GO
-DROP LOGIN r4;
+DROP LOGIN h99ad56_r4;
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: Cannot drop the login 'r4', because it does not exist or you do not have permission.)~~
+~~ERROR (Message: Cannot drop the login 'h99ad56_r4', because it does not exist or you do not have permission.)~~
 
 DROP LOGIN r5;
 GO
@@ -441,7 +441,7 @@ GO
 DROP LOGIN r11;
 GO
 
-SELECT sys.babelfish_get_login_default_db('r1');
+SELECT sys.babelfish_get_login_default_db('h99ad56_r1');
 GO
 ~~START~~
 text

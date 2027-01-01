@@ -1,11 +1,11 @@
 USE master
 GO
 
-create table [dbo].[t23]([id] int, [a] money, [b] datetime)
+create table [dbo].[h11adc5_t23]([id] int, [a] money, [b] datetime)
 go
 
 exec sp_describe_undeclared_parameters
-N'INSERT INTO [dbo].[t23]([id],[a],[b]) values (@P1,@P2,@P3)'
+N'INSERT INTO [dbo].[h11adc5_t23]([id],[a],[b]) values (@P1,@P2,@P3)'
 go
 ~~START~~
 int#!#varchar#!#int#!#nvarchar#!#smallint#!#tinyint#!#tinyint#!#int#!#varchar#!#varchar#!#varchar#!#nvarchar#!#int#!#varchar#!#varchar#!#varchar#!#bit#!#bit#!#bit#!#bit#!#bit#!#varchar#!#int#!#int
@@ -16,5 +16,5 @@ int#!#varchar#!#int#!#nvarchar#!#smallint#!#tinyint#!#tinyint#!#int#!#varchar#!#
 
 
 -- cleanup
-drop table [dbo].[t23];
+drop table [dbo].[h11adc5_t23];
 go

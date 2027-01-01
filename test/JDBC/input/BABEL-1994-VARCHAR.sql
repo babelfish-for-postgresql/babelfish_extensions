@@ -1,30 +1,30 @@
-drop table if exists person;
+drop table if exists ha7b47a_person;
 go
-create table person(
+create table ha7b47a_person(
     name_vcnn varchar(10) not null primary key,
     name_vcn varchar(10) null
 );
 go
 
-insert into person values ('smith', 'smith');
+insert into ha7b47a_person values ('smith', 'smith');
 go
-insert into person values ('jones  ', 'jones  ');
+insert into ha7b47a_person values ('jones  ', 'jones  ');
 go
-insert into person values ('jones ', 'jones  ');
-go
-
-select count(*) from person where name_vcnn = 'smith  ';
-go
-select count(*) from person where name_vcn = 'smith    ';
-go
-select count(*) from person where name_vcnn = 'jones   ';
-go
-select count(*) from person where name_vcn = 'jones   ';
-go
-select count(*) from person where name_vcn = 'jones    ';
+insert into ha7b47a_person values ('jones ', 'jones  ');
 go
 
-drop table person;
+select count(*) from ha7b47a_person where name_vcnn = 'smith  ';
+go
+select count(*) from ha7b47a_person where name_vcn = 'smith    ';
+go
+select count(*) from ha7b47a_person where name_vcnn = 'jones   ';
+go
+select count(*) from ha7b47a_person where name_vcn = 'jones   ';
+go
+select count(*) from ha7b47a_person where name_vcn = 'jones    ';
+go
+
+drop table ha7b47a_person;
 go
 
 -- Cast from VARCHAR

@@ -73,10 +73,10 @@ GRANT SELECT,UPDATE,INSERT,DELETE ON dbo.babel_3326_Employees TO babel_3326_non_
 GO
 
 -- creating another table in different schema with same table name
-CREATE SCHEMA db
+CREATE SCHEMA hee7569_db
 GO
 
-CREATE TABLE db.babel_3326_Employees(
+CREATE TABLE hee7569_db.babel_3326_Employees(
     EmployeeID      INT IDENTITY(1,1) PRIMARY KEY,
     EmployeeName    VARCHAR(50) NOT NULL,
     EmployeeAddress VARCHAR(50) NOT NULL,
@@ -84,7 +84,7 @@ CREATE TABLE db.babel_3326_Employees(
 )
 GO
  
-INSERT INTO db.babel_3326_Employees
+INSERT INTO hee7569_db.babel_3326_Employees
 (
     EmployeeName,
     EmployeeAddress,
@@ -109,10 +109,10 @@ VALUES
 )
 GO
 
-CREATE TRIGGER [db].[TR_ins_안녕하세요_babel_3326_Employees] ON [db].[babel_3326_Employees]
+CREATE TRIGGER [hee7569_db].[TR_ins_안녕하세요_babel_3326_Employees] ON [hee7569_db].[babel_3326_Employees]
 FOR INSERT
 AS
-    SELECT 'Trigger db.TR_ins Invoked'
+    SELECT 'Trigger hee7569_db.TR_ins Invoked'
 GO
 
 create table babel_3326_t1 (a varchar)

@@ -1,55 +1,55 @@
-drop table if exists person;
+drop table if exists ha7b47a_person;
 go
-create table person(
+create table ha7b47a_person(
     name_vcnn varchar(10) not null primary key,
     name_vcn varchar(10) null
 );
 go
 
-insert into person values ('smith', 'smith');
+insert into ha7b47a_person values ('smith', 'smith');
 go
 ~~ROW COUNT: 1~~
 
-insert into person values ('jones  ', 'jones  ');
+insert into ha7b47a_person values ('jones  ', 'jones  ');
 go
 ~~ROW COUNT: 1~~
 
-insert into person values ('jones ', 'jones  ');
+insert into ha7b47a_person values ('jones ', 'jones  ');
 go
 ~~ERROR (Code: 2627)~~
 
-~~ERROR (Message: duplicate key value violates unique constraint "person_pkey")~~
+~~ERROR (Message: duplicate key value violates unique constraint "ha7b47a_person_pkey")~~
 
 
-select count(*) from person where name_vcnn = 'smith  ';
+select count(*) from ha7b47a_person where name_vcnn = 'smith  ';
 go
 ~~START~~
 int
 1
 ~~END~~
 
-select count(*) from person where name_vcn = 'smith    ';
+select count(*) from ha7b47a_person where name_vcn = 'smith    ';
 go
 ~~START~~
 int
 1
 ~~END~~
 
-select count(*) from person where name_vcnn = 'jones   ';
+select count(*) from ha7b47a_person where name_vcnn = 'jones   ';
 go
 ~~START~~
 int
 1
 ~~END~~
 
-select count(*) from person where name_vcn = 'jones   ';
+select count(*) from ha7b47a_person where name_vcn = 'jones   ';
 go
 ~~START~~
 int
 1
 ~~END~~
 
-select count(*) from person where name_vcn = 'jones    ';
+select count(*) from ha7b47a_person where name_vcn = 'jones    ';
 go
 ~~START~~
 int
@@ -57,7 +57,7 @@ int
 ~~END~~
 
 
-drop table person;
+drop table ha7b47a_person;
 go
 
 -- Cast from VARCHAR

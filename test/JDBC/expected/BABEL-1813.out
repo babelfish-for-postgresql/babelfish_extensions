@@ -28,7 +28,7 @@ insert into t1813(collation,binary) values (3, 0x04);
 go
 ~~ROW COUNT: 1~~
 
-create unique index i1813 on t1813(collation);
+create unique index h6ed8ca_i1813 on t1813(collation);
 go
 insert into t1813(collation,binary) values (4, 0x05);
 insert into t1813(collation,binary) values (4, 0x05);
@@ -37,7 +37,7 @@ go
 
 ~~ERROR (Code: 2627)~~
 
-~~ERROR (Message: duplicate key value violates unique constraint "i1813t18132835522bc8db62c2e7873fbd5c7ec927")~~
+~~ERROR (Message: duplicate key value violates unique constraint "h6ed8ca_i1813t1813cc06b09cf17f4637a107ad47382251d5")~~
 
 select abs(-collation)*2 c, binary from t1813;
 go

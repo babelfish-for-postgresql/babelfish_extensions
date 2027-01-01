@@ -2,26 +2,26 @@
 SELECT session_user, current_user, db_name();
 GO
 
-CREATE LOGIN r1 WITH PASSWORD = '123';
+CREATE LOGIN haf0690_r1 WITH PASSWORD = '123';
 GO
 
--- tsql user=r1 password=123
+-- tsql user=haf0690_r1 password=123
 SELECT session_user, current_user, db_name();
 GO
 
-ALTER LOGIN r1 WITH PASSWORD = 'abc';
+ALTER LOGIN haf0690_r1 WITH PASSWORD = 'abc';
 GO
 
 SELECT session_user, current_user, db_name();
 GO
 
-ALTER LOGIN r1 WITH PASSWORD = '123abc' OLD_PASSWORD = 'abc';
+ALTER LOGIN haf0690_r1 WITH PASSWORD = '123abc' OLD_PASSWORD = 'abc';
 GO
 
 SELECT set_config('babelfishpg_tsql.escape_hatch_login_old_password', 'ignore', 'false')
 GO
 
-ALTER LOGIN r1 WITH PASSWORD = '123abc' OLD_PASSWORD = 'abc';
+ALTER LOGIN haf0690_r1 WITH PASSWORD = '123abc' OLD_PASSWORD = 'abc';
 GO
 
 SELECT set_config('babelfishpg_tsql.escape_hatch_login_old_password', 'strict', 'false')
@@ -31,19 +31,19 @@ SELECT session_user, current_user, db_name();
 GO
 
 -- tsql
-ALTER LOGIN r1 WITH PASSWORD = 'abc';
+ALTER LOGIN haf0690_r1 WITH PASSWORD = 'abc';
 GO
 
 -- psql
 
 -- Need to terminate active session before cleaning up the login
 SELECT pg_terminate_backend(pid) FROM pg_stat_get_activity(NULL) 
-WHERE sys.suser_name(usesysid) = 'r1' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
+WHERE sys.suser_name(usesysid) = 'haf0690_r1' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
 GO
 -- Wait to sync with another session
 SELECT pg_sleep(1);
 GO
 
 -- tsql
-DROP LOGIN r1;
+DROP LOGIN haf0690_r1;
 GO

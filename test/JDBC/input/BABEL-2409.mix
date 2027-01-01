@@ -3,31 +3,31 @@ USE master
 go
 
 -- tsql
-CREATE SCHEMA abc;
+CREATE SCHEMA hd02c73_abc;
 GO
 
 -- psql
-DROP SCHEMA master_abc;
+DROP SCHEMA master_hd02c73_abc;
 GO
 
 -- psql
-ALTER SCHEMA master_abc RENAME TO abc;
+ALTER SCHEMA master_hd02c73_abc RENAME TO hd02c73_abc;
 GO
 
 -- psql
-CREATE SCHEMA master_xyz;
+CREATE SCHEMA master_hd02c73_xyz;
 GO
-ALTER SCHEMA master_xyz OWNER TO master_dbo;
+ALTER SCHEMA master_hd02c73_xyz OWNER TO master_dbo;
 GO
 
 -- tsql
-DROP SCHEMA xyz;
+DROP SCHEMA hd02c73_xyz;
 GO
 
 -- psql
-DROP SCHEMA master_xyz;
+DROP SCHEMA master_hd02c73_xyz;
 GO
 
 -- tsql
-DROP SCHEMA abc;
+DROP SCHEMA hd02c73_abc;
 GO

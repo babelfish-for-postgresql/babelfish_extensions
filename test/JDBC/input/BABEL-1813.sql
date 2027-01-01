@@ -14,7 +14,7 @@ alter table t1813 add binary binary; -- column "binary" whose type is binary
 go
 insert into t1813(collation,binary) values (3, 0x04);
 go
-create unique index i1813 on t1813(collation);
+create unique index h6ed8ca_i1813 on t1813(collation);
 go
 insert into t1813(collation,binary) values (4, 0x05);
 insert into t1813(collation,binary) values (4, 0x05);

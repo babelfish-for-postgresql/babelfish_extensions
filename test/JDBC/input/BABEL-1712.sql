@@ -2,9 +2,9 @@
 --Under Single-DB mode
 USE master;
 GO
-CREATE DATABASE db1;
+CREATE DATABASE h930725_db1;
 GO
-USE db1;
+USE h930725_db1;
 GO
 CREATE schema test;
 GO
@@ -24,17 +24,17 @@ GO
 SELECT * FROM dbo.t1; -- error expected, querying master.dbo.t1
 GO
 -- search path
-USE db1;
+USE h930725_db1;
 GO
 CREATE TABLE test.t1 ( a int, b int, c int);
 GO
 INSERT INTO test.t1 VALUES (1,2,3);
 GO
-SELECT * FROM t1; -- selecting 2 column db1.dbo.t1
+SELECT * FROM t1; -- selecting 2 column h930725_db1.dbo.t1
 GO
-SELECT * FROM test.t1; -- selecting 3 column db1.test.t1
+SELECT * FROM test.t1; -- selecting 3 column h930725_db1.test.t1
 GO
 USE MASTER;
 GO
-DROP DATABASE db1;
+DROP DATABASE h930725_db1;
 GO

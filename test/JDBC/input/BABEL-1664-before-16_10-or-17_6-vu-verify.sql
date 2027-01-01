@@ -313,7 +313,7 @@ GO
 -- Default DATEFORMAT and LANGUAGE
 SELECT CAST(dt AS VARCHAR(50)) AS dt_varchar, 
        CAST(sdt AS VARCHAR(50)) AS sdt_varchar 
-FROM babel_1664_vu_prepare_t1;
+FROM h519129_babel_1664_vu_prepare_t1;
 GO
 
 SET DATEFORMAT mdy;
@@ -321,7 +321,7 @@ GO
 -- DATEFORMAT mdy
 SELECT CAST(dt AS VARCHAR(50)) AS dt_varchar, 
        CAST(sdt AS VARCHAR(50)) AS sdt_varchar 
-FROM babel_1664_vu_prepare_t1;
+FROM h519129_babel_1664_vu_prepare_t1;
 GO
 
 SET DATEFORMAT dmy;
@@ -329,7 +329,7 @@ GO
 -- DATEFORMAT dmy
 SELECT CAST(dt AS VARCHAR(50)) AS dt_varchar, 
        CAST(sdt AS VARCHAR(50)) AS sdt_varchar 
-FROM babel_1664_vu_prepare_t1;
+FROM h519129_babel_1664_vu_prepare_t1;
 GO
 
 SET DATEFORMAT ymd;
@@ -337,7 +337,7 @@ GO
 -- DATEFORMAT ymd
 SELECT CAST(dt AS VARCHAR(50)) AS dt_varchar, 
        CAST(sdt AS VARCHAR(50)) AS sdt_varchar 
-FROM babel_1664_vu_prepare_t1;
+FROM h519129_babel_1664_vu_prepare_t1;
 GO
 
 SET DATEFORMAT ydm;
@@ -345,7 +345,7 @@ GO
 -- DATEFORMAT ydm
 SELECT CAST(dt AS VARCHAR(50)) AS dt_varchar, 
        CAST(sdt AS VARCHAR(50)) AS sdt_varchar 
-FROM babel_1664_vu_prepare_t1;
+FROM h519129_babel_1664_vu_prepare_t1;
 GO
 
 SET DATEFORMAT myd;
@@ -353,7 +353,7 @@ GO
 -- DATEFORMAT myd
 SELECT CAST(dt AS VARCHAR(50)) AS dt_varchar, 
        CAST(sdt AS VARCHAR(50)) AS sdt_varchar 
-FROM babel_1664_vu_prepare_t1;
+FROM h519129_babel_1664_vu_prepare_t1;
 GO
 
 SET DATEFORMAT dym;
@@ -361,7 +361,7 @@ GO
 -- DATEFORMAT dym
 SELECT CAST(dt AS VARCHAR(50)) AS dt_varchar, 
        CAST(sdt AS VARCHAR(50)) AS sdt_varchar 
-FROM babel_1664_vu_prepare_t1;
+FROM h519129_babel_1664_vu_prepare_t1;
 GO
 
 SET LANGUAGE us_english;
@@ -369,7 +369,7 @@ GO
 -- LANGUAGE us_english
 SELECT CAST(dt AS VARCHAR(50)) AS dt_varchar, 
        CAST(sdt AS VARCHAR(50)) AS sdt_varchar 
-FROM babel_1664_vu_prepare_t1;
+FROM h519129_babel_1664_vu_prepare_t1;
 GO
 
 SET LANGUAGE Deutsch;
@@ -377,7 +377,7 @@ GO
 -- LANGUAGE Deutsch
 SELECT CAST(dt AS VARCHAR(50)) AS dt_varchar, 
        CAST(sdt AS VARCHAR(50)) AS sdt_varchar 
-FROM babel_1664_vu_prepare_t1;
+FROM h519129_babel_1664_vu_prepare_t1;
 GO
 
 SET LANGUAGE Français;
@@ -385,7 +385,7 @@ GO
 -- LANGUAGE Français
 SELECT CAST(dt AS VARCHAR(50)) AS dt_varchar, 
        CAST(sdt AS VARCHAR(50)) AS sdt_varchar 
-FROM babel_1664_vu_prepare_t1;
+FROM h519129_babel_1664_vu_prepare_t1;
 GO
 
 SET LANGUAGE Español;
@@ -393,7 +393,7 @@ GO
 -- LANGUAGE Español
 SELECT CAST(dt AS VARCHAR(50)) AS dt_varchar, 
        CAST(sdt AS VARCHAR(50)) AS sdt_varchar 
-FROM babel_1664_vu_prepare_t1;
+FROM h519129_babel_1664_vu_prepare_t1;
 GO
 
 SET LANGUAGE Deutsch;
@@ -402,7 +402,7 @@ GO
 -- LANGUAGE Deutsch + DATEFORMAT dmy
 SELECT CAST(dt AS VARCHAR(50)) AS dt_varchar, 
        CAST(sdt AS VARCHAR(50)) AS sdt_varchar 
-FROM babel_1664_vu_prepare_t1;
+FROM h519129_babel_1664_vu_prepare_t1;
 GO
 
 SET LANGUAGE Français;
@@ -411,7 +411,7 @@ GO
 -- LANGUAGE Français + DATEFORMAT ymd
 SELECT CAST(dt AS VARCHAR(50)) AS dt_varchar, 
        CAST(sdt AS VARCHAR(50)) AS sdt_varchar 
-FROM babel_1664_vu_prepare_t1;
+FROM h519129_babel_1664_vu_prepare_t1;
 GO
 
 SET LANGUAGE SLOVENČINA;
@@ -419,7 +419,7 @@ GO
 -- LANGUAGE SLOVENČINA
 SELECT CAST(dt AS VARCHAR(50)) AS dt_varchar, 
        CAST(sdt AS VARCHAR(50)) AS sdt_varchar 
-FROM babel_1664_vu_prepare_t1;
+FROM h519129_babel_1664_vu_prepare_t1;
 GO
 
 -- Reset to default

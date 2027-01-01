@@ -1,14 +1,14 @@
-CREATE TABLE test(c1 int)
+CREATE TABLE ha23205_test(c1 int)
 go
 CREATE VIEW vt
 AS
-SELECT * FROM test
+SELECT * FROM ha23205_test
 go
 
 -- Below should fail
 CREATE TABLE #t(c1 int)
 go
-CREATE VIEW v
+CREATE VIEW ha23205_v
 AS
 SELECT * FROM #t
 go
@@ -17,7 +17,7 @@ go
 DROP VIEW vt
 go
 
-DROP TABLE test
+DROP TABLE ha23205_test
 go
 
 DROP TABLE #t
