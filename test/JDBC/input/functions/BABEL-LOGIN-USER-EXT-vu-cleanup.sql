@@ -1,5 +1,5 @@
-DROP USER WinstonChurchill;
+DROP USER ha19876_WinstonChurchill;
 GO
 
-DROP LOGIN WinstonChurchill;
+DROP LOGIN ha19876_WinstonChurchill;
 GO

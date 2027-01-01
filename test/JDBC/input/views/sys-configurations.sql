@@ -22,14 +22,14 @@ GO
 select * from dbo.SySCuRConFIgS;
 go
 
-CREATE DATABASE DB1;
+CREATE DATABASE ha60e69_DB1;
 GO
 
 -- In case of cross-db, syscurconfigs should also exist in dbo schema
-SELECT * FROM db1.sys.SySCuRConFIgS;
+SELECT * FROM ha60e69_db1.sys.SySCuRConFIgS;
 GO
 
-SELECT * FROM db1.dbo.SySCuRConFIgS;
+SELECT * FROM ha60e69_db1.dbo.SySCuRConFIgS;
 GO
 
 SELECT * FROM sys.sysconfigures;
@@ -40,10 +40,10 @@ select * from dbo.SySConFIGuReS;
 go
 
 -- In case of cross-db, sysconfigures should also exist in dbo schema
-SELECT * FROM db1.sys.SySConFIGuReS;
+SELECT * FROM ha60e69_db1.sys.SySConFIGuReS;
 GO
 
-SELECT * FROM db1.dbo.SySConFIGuReS;
+SELECT * FROM ha60e69_db1.dbo.SySConFIGuReS;
 GO
 
 SELECT * FROM sys.babelfish_configurations;
@@ -71,17 +71,17 @@ go
 select count(*) from DbO.SySConFIGuReS x inner join [DbO].SySCuRConFIgS y on x.value=y.value;
 go
 
-DROP DATABASE DB1;
+DROP DATABASE ha60e69_DB1;
 GO
 
-CREATE DATABASE DB1 COLLATE BBF_Unicode_CP1_CI_AI;
+CREATE DATABASE ha60e69_DB1 COLLATE BBF_Unicode_CP1_CI_AI;
 GO
 
 -- In case of cross-db, syscurconfigs should also exist in dbo schema
-SELECT * FROM db1.sys.SySCuRConFIgS;
+SELECT * FROM ha60e69_db1.sys.SySCuRConFIgS;
 GO
 
-SELECT * FROM db1.dbo.SySCuRConFIgS;
+SELECT * FROM ha60e69_db1.dbo.SySCuRConFIgS;
 GO
 
 SELECT * FROM sys.sysconfigures;
@@ -92,10 +92,10 @@ select * from dbo.SySConFIGuReS;
 go
 
 -- In case of cross-db, sysconfigures should also exist in dbo schema
-SELECT * FROM db1.sys.SySConFIGuReS;
+SELECT * FROM ha60e69_db1.sys.SySConFIGuReS;
 GO
 
-SELECT * FROM db1.dbo.SySConFIGuReS;
+SELECT * FROM ha60e69_db1.dbo.SySConFIGuReS;
 GO
 
 SELECT * FROM sys.babelfish_configurations;
@@ -123,5 +123,5 @@ go
 select count(*) from DbO.SySConFIGuReS x inner join [DbO].SySCuRConFIgS y on x.value=y.value;
 go
 
-DROP DATABASE DB1;
+DROP DATABASE ha60e69_DB1;
 GO

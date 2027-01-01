@@ -268,14 +268,14 @@ go
 
 -- Check unprivileged login should not have access
 -- permission denied
-EXEC sp_addlinkedsrvlogin 'Accounts', 'False'
+EXEC sp_addlinkedsrvlogin 'h61dc17_Accounts', 'False'
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: User does not have permission to perform this action.)~~
 
 
-EXEC sp_droplinkedsrvlogin 'Accounts', NULL
+EXEC sp_droplinkedsrvlogin 'h61dc17_Accounts', NULL
 GO
 ~~ERROR (Code: 33557097)~~
 
@@ -429,14 +429,14 @@ regrole#!#regrole
 
 -- tsql
 -- Add localhost as linked server
-EXEC sp_addlinkedserver  @server = N'server_4229', @srvproduct=N'', @provider=N'SQLNCLI', @datasrc=N'localhost', @catalog=N'master'
+EXEC sp_addlinkedserver  @server = N'h61dc17_server_4229', @srvproduct=N'', @provider=N'SQLNCLI', @datasrc=N'localhost', @catalog=N'master'
 GO
 
-EXEC sp_addlinkedserver  'Accounts'
+EXEC sp_addlinkedserver  'h61dc17_Accounts'
 GO
 
 -- Add jdbc_user as linked server login
-EXEC sp_addlinkedsrvlogin @rmtsrvname = 'server_4229', @useself = 'FALSE', @rmtuser = 'jdbc_user', @rmtpassword = '12345678'
+EXEC sp_addlinkedsrvlogin @rmtsrvname = 'h61dc17_server_4229', @useself = 'FALSE', @rmtuser = 'jdbc_user', @rmtpassword = '12345678'
 GO
 
 drop database securityadmin_db1
@@ -445,10 +445,10 @@ go
 -- terminate-tsql-conn
 
 -- tsql user=securityadmin_login1 password=123
-EXEC sp_addlinkedsrvlogin 'Accounts', 'False'
+EXEC sp_addlinkedsrvlogin 'h61dc17_Accounts', 'False'
 GO
 
-EXEC sp_droplinkedsrvlogin 'Accounts', NULL
+EXEC sp_droplinkedsrvlogin 'h61dc17_Accounts', NULL
 GO
 
 -- inside procedure
@@ -691,7 +691,7 @@ go
 create user no_securityadmin_user1 for login no_securityadmin_login1
 go
 
-create role dummy_role
+create role h61dc17_dummy_role
 go
 
 drop database securityadmin_db1
@@ -701,11 +701,11 @@ go
 
 -- tsql user=securityadmin_login1 password=123
 -- should error out
-Alter server role securityadmin add member dummy_role
+Alter server role securityadmin add member h61dc17_dummy_role
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: role "dummy_role" does not exist)~~
+~~ERROR (Message: role "h61dc17_dummy_role" does not exist)~~
 
 
 -- create database permission denied
@@ -719,7 +719,7 @@ go
 -- terminate-tsql-conn user=securityadmin_login1 password=123
 
 -- tsql
-drop role dummy_role
+drop role h61dc17_dummy_role
 go
 
 create database securityadmin_db1
@@ -744,7 +744,7 @@ go
 
 -- tsql user=securityadmin_login1 password=123
 -- alter database permission denied
-alter database securityadmin_db1 modify name = rename_db_database1;
+alter database securityadmin_db1 modify name = h61dc17_rename_db_database1;
 go
 ~~ERROR (Code: 33557097)~~
 
@@ -810,63 +810,63 @@ go
 ~~ERROR (Message: User does not have permission to perform this action.)~~
 
 
-create schema perm_denied_scm
+create schema h61dc17_perm_denied_scm
 go
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: permission denied for database babelfish_db)~~
 
 
-create view perm_denied_v1 as select 1;
+create view h61dc17_perm_denied_v1 as select 1;
 go
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: permission denied for schema master_dbo)~~
 
 
-create table perm_denied_tb1 (a int);
+create table h61dc17_perm_denied_tb1 (a int);
 go
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: permission denied for schema master_dbo)~~
 
 
-select 1 into perm_denied_tb2;
+select 1 into h61dc17_perm_denied_tb2;
 go
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: permission denied for schema master_dbo)~~
 
 
-create function perm_denied_func1() returns int as begin return 1 end;
+create function h61dc17_perm_denied_func1() returns int as begin return 1 end;
 go
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: permission denied for schema master_dbo)~~
 
 
-create procedure perm_denied_proc1 as begin select 1; end
+create procedure h61dc17_perm_denied_proc1 as begin select 1; end
 go
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: permission denied for schema master_dbo)~~
 
 
-create type perm_denied_typ1 from int;
+create type h61dc17_perm_denied_typ1 from int;
 go
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: permission denied for schema master_dbo)~~
 
 
-create index perm_denied_index1 on securityadmin_tb1(a);
+create index h61dc17_perm_denied_index1 on securityadmin_tb1(a);
 go
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: must be owner of table securityadmin_tb1)~~
 
 
-CREATE FUNCTION perm_denied_func1() RETURNS TABLE AS RETURN ( SELECT 1 AS Value);
+CREATE FUNCTION h61dc17_perm_denied_func1() RETURNS TABLE AS RETURN ( SELECT 1 AS Value);
 go
 ~~ERROR (Code: 33557097)~~
 
@@ -1646,10 +1646,10 @@ GO
 
 
 -- tsql
-EXEC sp_dropserver 'server_4229', 'droplogins'
+EXEC sp_dropserver 'h61dc17_server_4229', 'droplogins'
 GO
 
-EXEC sp_dropserver 'Accounts', 'droplogins'
+EXEC sp_dropserver 'h61dc17_Accounts', 'droplogins'
 GO
 
 -- terminate-tsql-conn

@@ -6,7 +6,7 @@ GO
 SELECT orig_name FROM sys.babelfish_sysdatabases WHERE orig_name LIKE '%Very_Long_Database%VU_TVC';
 GO
 
-USE Very_Long_Database_Name_That_Exceeds_PostgreSQL_Limit_VU_TVC;
+USE h2a89bd_Very_Long_Database_Name_That_Exceeds_PG_Limit_VU_TVC;
 GO
 
 SELECT DB_NAME();

@@ -110,26 +110,26 @@ GO
 REVOKE EXECUTE ON babel_4768_s1.babel_4768_f2_new FROM babel_4768_u1
 GO
 
-REVOKE SELECT ON babel_4768_schema_longer_than_64_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.t1 FROM babel_4768_u1
+REVOKE SELECT ON babel_4768_schema_longer_than_64_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.hf6bed4_t1 FROM babel_4768_u1
 go
 
 
-REVOKE SELECT ON babel_4768_s2.t1 FROM babel_4768_u1
+REVOKE SELECT ON babel_4768_s2.hf6bed4_t1 FROM babel_4768_u1
 go
 
-REVOKE SELECT ON babel_4768_s2.v1 FROM babel_4768_u1
+REVOKE SELECT ON babel_4768_s2.hf6bed4_v1 FROM babel_4768_u1
 go
 
-REVOKE EXECUTE ON babel_4768_s2.p1 FROM babel_4768_u1
+REVOKE EXECUTE ON babel_4768_s2.hf6bed4_p1 FROM babel_4768_u1
 go
 
-REVOKE SELECT ON babel_4768ログイαιώνια.t1 FROM babel_4768_u1
+REVOKE SELECT ON babel_4768ログイαιώνια.hf6bed4_t1 FROM babel_4768_u1
 go
 
-REVOKE SELECT ON "babel_4768 😎$chem@ #123 🌍rder".t1 FROM babel_4768_u1
+REVOKE SELECT ON "babel_4768 😎$chem@ #123 🌍rder".hf6bed4_t1 FROM babel_4768_u1
 go
 
-REVOKE SELECT ON [babel_4768유니코드스키마👻].t1 FROM babel_4768_u1
+REVOKE SELECT ON [babel_4768유니코드스키마👻].hf6bed4_t1 FROM babel_4768_u1
 go
 
 -- psql

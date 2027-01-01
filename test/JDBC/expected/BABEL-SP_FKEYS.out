@@ -1,15 +1,15 @@
 
-create database db1
+create database h52a695_db1
 go
-use db1
+use h52a695_db1
 go
 create table t1(a int, primary key(a))
 go
 create table t2(a int, b int, c int, foreign key(b) references t1(a))
 go
-create table t3(a int, b int, c int, primary key(c, b))
+create table h52a695_t3(a int, b int, c int, primary key(c, b))
 go
-create table t4(d int, e int, foreign key(d, e) references t3(c, b))
+create table h52a695_t4(d int, e int, foreign key(d, e) references h52a695_t3(c, b))
 go
 create table MyTable5(cOlUmN_a int, CoLuMn_b int, primary key(cOlUmN_a , CoLuMn_b))
 go
@@ -38,7 +38,7 @@ exec sp_fkeys @pktable_name = 't1'
 go
 ~~START~~
 varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#smallint#!#smallint#!#smallint#!#varchar#!#varchar#!#smallint
-db1#!#dbo#!#t1#!#a#!#db1#!#dbo#!#t2#!#b#!#1#!#1#!#1#!#t2_b_fkey#!#t1_pkey#!#7
+h52a695_db1#!#dbo#!#t1#!#a#!#h52a695_db1#!#dbo#!#t2#!#b#!#1#!#1#!#1#!#t2_b_fkey#!#t1_pkey#!#7
 ~~END~~
 
 
@@ -46,54 +46,54 @@ exec sys.sp_fkeys @pktable_name = 't1'
 go
 ~~START~~
 varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#smallint#!#smallint#!#smallint#!#varchar#!#varchar#!#smallint
-db1#!#dbo#!#t1#!#a#!#db1#!#dbo#!#t2#!#b#!#1#!#1#!#1#!#t2_b_fkey#!#t1_pkey#!#7
+h52a695_db1#!#dbo#!#t1#!#a#!#h52a695_db1#!#dbo#!#t2#!#b#!#1#!#1#!#1#!#t2_b_fkey#!#t1_pkey#!#7
 ~~END~~
 
 
-exec sp_fkeys @fktable_name = 't2', @pktable_qualifier = 'db1'
+exec sp_fkeys @fktable_name = 't2', @pktable_qualifier = 'h52a695_db1'
 go
 ~~START~~
 varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#smallint#!#smallint#!#smallint#!#varchar#!#varchar#!#smallint
-db1#!#dbo#!#t1#!#a#!#db1#!#dbo#!#t2#!#b#!#1#!#1#!#1#!#t2_b_fkey#!#t1_pkey#!#7
+h52a695_db1#!#dbo#!#t1#!#a#!#h52a695_db1#!#dbo#!#t2#!#b#!#1#!#1#!#1#!#t2_b_fkey#!#t1_pkey#!#7
 ~~END~~
 
 
-exec sp_fkeys @pktable_name = 't3', @pktable_owner = 'dbo'
+exec sp_fkeys @pktable_name = 'h52a695_t3', @pktable_owner = 'dbo'
 go
 ~~START~~
 varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#smallint#!#smallint#!#smallint#!#varchar#!#varchar#!#smallint
-db1#!#dbo#!#t3#!#c#!#db1#!#dbo#!#t4#!#d#!#1#!#1#!#1#!#t4_d_e_fkey#!#t3_pkey#!#7
-db1#!#dbo#!#t3#!#b#!#db1#!#dbo#!#t4#!#e#!#2#!#1#!#1#!#t4_d_e_fkey#!#t3_pkey#!#7
+h52a695_db1#!#dbo#!#h52a695_t3#!#c#!#h52a695_db1#!#dbo#!#h52a695_t4#!#d#!#1#!#1#!#1#!#h52a695_t4_d_e_fkey#!#h52a695_t3_pkey#!#7
+h52a695_db1#!#dbo#!#h52a695_t3#!#b#!#h52a695_db1#!#dbo#!#h52a695_t4#!#e#!#2#!#1#!#1#!#h52a695_t4_d_e_fkey#!#h52a695_t3_pkey#!#7
 ~~END~~
 
 
 -- case-insensitive invocation
-EXEC SP_FKEYS @FKTABLE_NAME = 't4', @PKTABLE_NAME = 't3', @PKTABLE_OWNER = 'dbo', @FKTABLE_QUALIFIER = 'db1'
+EXEC SP_FKEYS @FKTABLE_NAME = 'h52a695_t4', @PKTABLE_NAME = 'h52a695_t3', @PKTABLE_OWNER = 'dbo', @FKTABLE_QUALIFIER = 'h52a695_db1'
 GO
 ~~START~~
 varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#smallint#!#smallint#!#smallint#!#varchar#!#varchar#!#smallint
-db1#!#dbo#!#t3#!#c#!#db1#!#dbo#!#t4#!#d#!#1#!#1#!#1#!#t4_d_e_fkey#!#t3_pkey#!#7
-db1#!#dbo#!#t3#!#b#!#db1#!#dbo#!#t4#!#e#!#2#!#1#!#1#!#t4_d_e_fkey#!#t3_pkey#!#7
+h52a695_db1#!#dbo#!#h52a695_t3#!#c#!#h52a695_db1#!#dbo#!#h52a695_t4#!#d#!#1#!#1#!#1#!#h52a695_t4_d_e_fkey#!#h52a695_t3_pkey#!#7
+h52a695_db1#!#dbo#!#h52a695_t3#!#b#!#h52a695_db1#!#dbo#!#h52a695_t4#!#e#!#2#!#1#!#1#!#h52a695_t4_d_e_fkey#!#h52a695_t3_pkey#!#7
 ~~END~~
 
 
 -- case-insensitive parameter calls
-exec sp_fkeys @fktable_name = 'T4', @pktable_name = 'T3', @pktable_owner = 'dbo', @fktable_qualifier = 'db1'
+exec sp_fkeys @fktable_name = 'h52a695_T4', @pktable_name = 'h52a695_T3', @pktable_owner = 'dbo', @fktable_qualifier = 'h52a695_db1'
 go
 ~~START~~
 varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#smallint#!#smallint#!#smallint#!#varchar#!#varchar#!#smallint
-db1#!#dbo#!#t3#!#c#!#db1#!#dbo#!#t4#!#d#!#1#!#1#!#1#!#t4_d_e_fkey#!#t3_pkey#!#7
-db1#!#dbo#!#t3#!#b#!#db1#!#dbo#!#t4#!#e#!#2#!#1#!#1#!#t4_d_e_fkey#!#t3_pkey#!#7
+h52a695_db1#!#dbo#!#h52a695_t3#!#c#!#h52a695_db1#!#dbo#!#h52a695_t4#!#d#!#1#!#1#!#1#!#h52a695_t4_d_e_fkey#!#h52a695_t3_pkey#!#7
+h52a695_db1#!#dbo#!#h52a695_t3#!#b#!#h52a695_db1#!#dbo#!#h52a695_t4#!#e#!#2#!#1#!#1#!#h52a695_t4_d_e_fkey#!#h52a695_t3_pkey#!#7
 ~~END~~
 
 
 -- [] delimiter invocation
-EXEC [sys].[sp_fkeys] @FKTABLE_NAME = 't4', @PKTABLE_NAME = 't3', @PKTABLE_OWNER = 'dbo', @FKTABLE_QUALIFIER = 'db1'
+EXEC [sys].[sp_fkeys] @FKTABLE_NAME = 'h52a695_t4', @PKTABLE_NAME = 'h52a695_t3', @PKTABLE_OWNER = 'dbo', @FKTABLE_QUALIFIER = 'h52a695_db1'
 GO
 ~~START~~
 varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#smallint#!#smallint#!#smallint#!#varchar#!#varchar#!#smallint
-db1#!#dbo#!#t3#!#c#!#db1#!#dbo#!#t4#!#d#!#1#!#1#!#1#!#t4_d_e_fkey#!#t3_pkey#!#7
-db1#!#dbo#!#t3#!#b#!#db1#!#dbo#!#t4#!#e#!#2#!#1#!#1#!#t4_d_e_fkey#!#t3_pkey#!#7
+h52a695_db1#!#dbo#!#h52a695_t3#!#c#!#h52a695_db1#!#dbo#!#h52a695_t4#!#d#!#1#!#1#!#1#!#h52a695_t4_d_e_fkey#!#h52a695_t3_pkey#!#7
+h52a695_db1#!#dbo#!#h52a695_t3#!#b#!#h52a695_db1#!#dbo#!#h52a695_t4#!#e#!#2#!#1#!#1#!#h52a695_t4_d_e_fkey#!#h52a695_t3_pkey#!#7
 ~~END~~
 
 
@@ -102,10 +102,10 @@ exec sp_fkeys @pktable_name = 'mytable5'
 go
 ~~START~~
 varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#smallint#!#smallint#!#smallint#!#varchar#!#varchar#!#smallint
-db1#!#dbo#!#mytable5#!#cOlUmN_a#!#db1#!#dbo#!#mytable6#!#cOlUmN_c#!#1#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
-db1#!#dbo#!#mytable5#!#CoLuMn_b#!#db1#!#dbo#!#mytable6#!#CoLuMn_d#!#2#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
-db1#!#dbo#!#mytable5#!#cOlUmN_a#!#db1#!#dbo#!#mytable7#!#MyColumn_a#!#1#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
-db1#!#dbo#!#mytable5#!#CoLuMn_b#!#db1#!#dbo#!#mytable7#!#MyColumn_b#!#2#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#cOlUmN_a#!#h52a695_db1#!#dbo#!#mytable6#!#cOlUmN_c#!#1#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#CoLuMn_b#!#h52a695_db1#!#dbo#!#mytable6#!#CoLuMn_d#!#2#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#cOlUmN_a#!#h52a695_db1#!#dbo#!#mytable7#!#MyColumn_a#!#1#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#CoLuMn_b#!#h52a695_db1#!#dbo#!#mytable7#!#MyColumn_b#!#2#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
 ~~END~~
 
 
@@ -113,10 +113,10 @@ exec sp_fkeys @pktable_name = 'MYTABLE5'
 go
 ~~START~~
 varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#smallint#!#smallint#!#smallint#!#varchar#!#varchar#!#smallint
-db1#!#dbo#!#mytable5#!#cOlUmN_a#!#db1#!#dbo#!#mytable6#!#cOlUmN_c#!#1#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
-db1#!#dbo#!#mytable5#!#CoLuMn_b#!#db1#!#dbo#!#mytable6#!#CoLuMn_d#!#2#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
-db1#!#dbo#!#mytable5#!#cOlUmN_a#!#db1#!#dbo#!#mytable7#!#MyColumn_a#!#1#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
-db1#!#dbo#!#mytable5#!#CoLuMn_b#!#db1#!#dbo#!#mytable7#!#MyColumn_b#!#2#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#cOlUmN_a#!#h52a695_db1#!#dbo#!#mytable6#!#cOlUmN_c#!#1#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#CoLuMn_b#!#h52a695_db1#!#dbo#!#mytable6#!#CoLuMn_d#!#2#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#cOlUmN_a#!#h52a695_db1#!#dbo#!#mytable7#!#MyColumn_a#!#1#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#CoLuMn_b#!#h52a695_db1#!#dbo#!#mytable7#!#MyColumn_b#!#2#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
 ~~END~~
 
 
@@ -124,8 +124,8 @@ exec sp_fkeys @fktable_name = 'mytable6'
 go
 ~~START~~
 varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#smallint#!#smallint#!#smallint#!#varchar#!#varchar#!#smallint
-db1#!#dbo#!#mytable5#!#cOlUmN_a#!#db1#!#dbo#!#mytable6#!#cOlUmN_c#!#1#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
-db1#!#dbo#!#mytable5#!#CoLuMn_b#!#db1#!#dbo#!#mytable6#!#CoLuMn_d#!#2#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#cOlUmN_a#!#h52a695_db1#!#dbo#!#mytable6#!#cOlUmN_c#!#1#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#CoLuMn_b#!#h52a695_db1#!#dbo#!#mytable6#!#CoLuMn_d#!#2#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
 ~~END~~
 
 
@@ -133,8 +133,8 @@ exec sp_fkeys @fktable_name = 'MYTABLE6'
 go
 ~~START~~
 varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#smallint#!#smallint#!#smallint#!#varchar#!#varchar#!#smallint
-db1#!#dbo#!#mytable5#!#cOlUmN_a#!#db1#!#dbo#!#mytable6#!#cOlUmN_c#!#1#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
-db1#!#dbo#!#mytable5#!#CoLuMn_b#!#db1#!#dbo#!#mytable6#!#CoLuMn_d#!#2#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#cOlUmN_a#!#h52a695_db1#!#dbo#!#mytable6#!#cOlUmN_c#!#1#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#CoLuMn_b#!#h52a695_db1#!#dbo#!#mytable6#!#CoLuMn_d#!#2#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
 ~~END~~
 
 
@@ -142,8 +142,8 @@ exec sp_fkeys @fktable_name = 'mytable7'
 go
 ~~START~~
 varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#smallint#!#smallint#!#smallint#!#varchar#!#varchar#!#smallint
-db1#!#dbo#!#mytable5#!#cOlUmN_a#!#db1#!#dbo#!#mytable7#!#MyColumn_a#!#1#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
-db1#!#dbo#!#mytable5#!#CoLuMn_b#!#db1#!#dbo#!#mytable7#!#MyColumn_b#!#2#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#cOlUmN_a#!#h52a695_db1#!#dbo#!#mytable7#!#MyColumn_a#!#1#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#CoLuMn_b#!#h52a695_db1#!#dbo#!#mytable7#!#MyColumn_b#!#2#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
 ~~END~~
 
 
@@ -151,8 +151,8 @@ exec sp_fkeys @fktable_name = 'MYTABLE7'
 go
 ~~START~~
 varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#smallint#!#smallint#!#smallint#!#varchar#!#varchar#!#smallint
-db1#!#dbo#!#mytable5#!#cOlUmN_a#!#db1#!#dbo#!#mytable7#!#MyColumn_a#!#1#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
-db1#!#dbo#!#mytable5#!#CoLuMn_b#!#db1#!#dbo#!#mytable7#!#MyColumn_b#!#2#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#cOlUmN_a#!#h52a695_db1#!#dbo#!#mytable7#!#MyColumn_a#!#1#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#CoLuMn_b#!#h52a695_db1#!#dbo#!#mytable7#!#MyColumn_b#!#2#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
 ~~END~~
 
 -- Delimiter table tests
@@ -160,10 +160,10 @@ exec sp_fkeys @pktable_name = [mytable5]
 go
 ~~START~~
 varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#smallint#!#smallint#!#smallint#!#varchar#!#varchar#!#smallint
-db1#!#dbo#!#mytable5#!#cOlUmN_a#!#db1#!#dbo#!#mytable6#!#cOlUmN_c#!#1#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
-db1#!#dbo#!#mytable5#!#CoLuMn_b#!#db1#!#dbo#!#mytable6#!#CoLuMn_d#!#2#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
-db1#!#dbo#!#mytable5#!#cOlUmN_a#!#db1#!#dbo#!#mytable7#!#MyColumn_a#!#1#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
-db1#!#dbo#!#mytable5#!#CoLuMn_b#!#db1#!#dbo#!#mytable7#!#MyColumn_b#!#2#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#cOlUmN_a#!#h52a695_db1#!#dbo#!#mytable6#!#cOlUmN_c#!#1#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#CoLuMn_b#!#h52a695_db1#!#dbo#!#mytable6#!#CoLuMn_d#!#2#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#cOlUmN_a#!#h52a695_db1#!#dbo#!#mytable7#!#MyColumn_a#!#1#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#CoLuMn_b#!#h52a695_db1#!#dbo#!#mytable7#!#MyColumn_b#!#2#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
 ~~END~~
 
 
@@ -171,10 +171,10 @@ exec sp_fkeys @pktable_name = [MYTABLE5]
 go
 ~~START~~
 varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#smallint#!#smallint#!#smallint#!#varchar#!#varchar#!#smallint
-db1#!#dbo#!#mytable5#!#cOlUmN_a#!#db1#!#dbo#!#mytable6#!#cOlUmN_c#!#1#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
-db1#!#dbo#!#mytable5#!#CoLuMn_b#!#db1#!#dbo#!#mytable6#!#CoLuMn_d#!#2#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
-db1#!#dbo#!#mytable5#!#cOlUmN_a#!#db1#!#dbo#!#mytable7#!#MyColumn_a#!#1#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
-db1#!#dbo#!#mytable5#!#CoLuMn_b#!#db1#!#dbo#!#mytable7#!#MyColumn_b#!#2#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#cOlUmN_a#!#h52a695_db1#!#dbo#!#mytable6#!#cOlUmN_c#!#1#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#CoLuMn_b#!#h52a695_db1#!#dbo#!#mytable6#!#CoLuMn_d#!#2#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#cOlUmN_a#!#h52a695_db1#!#dbo#!#mytable7#!#MyColumn_a#!#1#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#CoLuMn_b#!#h52a695_db1#!#dbo#!#mytable7#!#MyColumn_b#!#2#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
 ~~END~~
 
 
@@ -182,8 +182,8 @@ exec sp_fkeys @fktable_name = [mytable6]
 go
 ~~START~~
 varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#smallint#!#smallint#!#smallint#!#varchar#!#varchar#!#smallint
-db1#!#dbo#!#mytable5#!#cOlUmN_a#!#db1#!#dbo#!#mytable6#!#cOlUmN_c#!#1#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
-db1#!#dbo#!#mytable5#!#CoLuMn_b#!#db1#!#dbo#!#mytable6#!#CoLuMn_d#!#2#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#cOlUmN_a#!#h52a695_db1#!#dbo#!#mytable6#!#cOlUmN_c#!#1#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#CoLuMn_b#!#h52a695_db1#!#dbo#!#mytable6#!#CoLuMn_d#!#2#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
 ~~END~~
 
 
@@ -191,8 +191,8 @@ exec sp_fkeys @fktable_name = [MYTABLE6]
 go
 ~~START~~
 varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#smallint#!#smallint#!#smallint#!#varchar#!#varchar#!#smallint
-db1#!#dbo#!#mytable5#!#cOlUmN_a#!#db1#!#dbo#!#mytable6#!#cOlUmN_c#!#1#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
-db1#!#dbo#!#mytable5#!#CoLuMn_b#!#db1#!#dbo#!#mytable6#!#CoLuMn_d#!#2#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#cOlUmN_a#!#h52a695_db1#!#dbo#!#mytable6#!#cOlUmN_c#!#1#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#CoLuMn_b#!#h52a695_db1#!#dbo#!#mytable6#!#CoLuMn_d#!#2#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
 ~~END~~
 
 
@@ -200,8 +200,8 @@ exec sp_fkeys @fktable_name = [mytable7]
 go
 ~~START~~
 varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#smallint#!#smallint#!#smallint#!#varchar#!#varchar#!#smallint
-db1#!#dbo#!#mytable5#!#cOlUmN_a#!#db1#!#dbo#!#mytable7#!#MyColumn_a#!#1#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
-db1#!#dbo#!#mytable5#!#CoLuMn_b#!#db1#!#dbo#!#mytable7#!#MyColumn_b#!#2#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#cOlUmN_a#!#h52a695_db1#!#dbo#!#mytable7#!#MyColumn_a#!#1#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#CoLuMn_b#!#h52a695_db1#!#dbo#!#mytable7#!#MyColumn_b#!#2#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
 ~~END~~
 
 
@@ -209,34 +209,34 @@ exec sp_fkeys @fktable_name = [MYTABLE7]
 go
 ~~START~~
 varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#smallint#!#smallint#!#smallint#!#varchar#!#varchar#!#smallint
-db1#!#dbo#!#mytable5#!#cOlUmN_a#!#db1#!#dbo#!#mytable7#!#MyColumn_a#!#1#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
-db1#!#dbo#!#mytable5#!#CoLuMn_b#!#db1#!#dbo#!#mytable7#!#MyColumn_b#!#2#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#cOlUmN_a#!#h52a695_db1#!#dbo#!#mytable7#!#MyColumn_a#!#1#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#CoLuMn_b#!#h52a695_db1#!#dbo#!#mytable7#!#MyColumn_b#!#2#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
 ~~END~~
 
 
 -- ensure that only tables from the same database are retrieved
 use master
 go
-create table t3(a int, b int, c int, primary key(c, b))
+create table h52a695_t3(a int, b int, c int, primary key(c, b))
 go
-create table t4(d int, e int, foreign key(d, e) references t3(c, b))
+create table h52a695_t4(d int, e int, foreign key(d, e) references h52a695_t3(c, b))
 go
-EXEC SP_FKEYS @FKTABLE_NAME = 't4'
+EXEC SP_FKEYS @FKTABLE_NAME = 'h52a695_t4'
 go
 ~~START~~
 varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#smallint#!#smallint#!#smallint#!#varchar#!#varchar#!#smallint
-master#!#dbo#!#t3#!#c#!#master#!#dbo#!#t4#!#d#!#1#!#1#!#1#!#t4_d_e_fkey#!#t3_pkey#!#7
-master#!#dbo#!#t3#!#b#!#master#!#dbo#!#t4#!#e#!#2#!#1#!#1#!#t4_d_e_fkey#!#t3_pkey#!#7
+master#!#dbo#!#h52a695_t3#!#c#!#master#!#dbo#!#h52a695_t4#!#d#!#1#!#1#!#1#!#h52a695_t4_d_e_fkey#!#h52a695_t3_pkey#!#7
+master#!#dbo#!#h52a695_t3#!#b#!#master#!#dbo#!#h52a695_t4#!#e#!#2#!#1#!#1#!#h52a695_t4_d_e_fkey#!#h52a695_t3_pkey#!#7
 ~~END~~
 
 
-use db1
+use h52a695_db1
 go
 drop table t2
 go
 drop table t1
 go
-drop table t4
+drop table h52a695_t4
 go
 drop table [MyTable7]
 go
@@ -244,29 +244,29 @@ drop table MyTable6
 go
 drop table MyTable5
 go
-drop table t3
+drop table h52a695_t3
 go
 use master
 go
-drop table t4
+drop table h52a695_t4
 go
-drop table t3
+drop table h52a695_t3
 go
-drop database db1
+drop database h52a695_db1
 go
 
 
-create database db1 COLLATE bbf_unicode_cp1_ci_ai;
+create database h52a695_db1 COLLATE bbf_unicode_cp1_ci_ai;
 go
-use db1
+use h52a695_db1
 go
 create table t1(a int, primary key(a))
 go
 create table t2(a int, b int, c int, foreign key(b) references t1(a))
 go
-create table t3(a int, b int, c int, primary key(c, b))
+create table h52a695_t3(a int, b int, c int, primary key(c, b))
 go
-create table t4(d int, e int, foreign key(d, e) references t3(c, b))
+create table h52a695_t4(d int, e int, foreign key(d, e) references h52a695_t3(c, b))
 go
 create table MyTable5(cOlUmN_a int, CoLuMn_b int, primary key(cOlUmN_a , CoLuMn_b))
 go
@@ -295,7 +295,7 @@ exec sp_fkeys @pktable_name = 't1'
 go
 ~~START~~
 varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#smallint#!#smallint#!#smallint#!#varchar#!#varchar#!#smallint
-db1#!#dbo#!#t1#!#a#!#db1#!#dbo#!#t2#!#b#!#1#!#1#!#1#!#t2_b_fkey#!#t1_pkey#!#7
+h52a695_db1#!#dbo#!#t1#!#a#!#h52a695_db1#!#dbo#!#t2#!#b#!#1#!#1#!#1#!#t2_b_fkey#!#t1_pkey#!#7
 ~~END~~
 
 
@@ -303,54 +303,54 @@ exec sys.sp_fkeys @pktable_name = 't1'
 go
 ~~START~~
 varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#smallint#!#smallint#!#smallint#!#varchar#!#varchar#!#smallint
-db1#!#dbo#!#t1#!#a#!#db1#!#dbo#!#t2#!#b#!#1#!#1#!#1#!#t2_b_fkey#!#t1_pkey#!#7
+h52a695_db1#!#dbo#!#t1#!#a#!#h52a695_db1#!#dbo#!#t2#!#b#!#1#!#1#!#1#!#t2_b_fkey#!#t1_pkey#!#7
 ~~END~~
 
 
-exec sp_fkeys @fktable_name = 't2', @pktable_qualifier = 'db1'
+exec sp_fkeys @fktable_name = 't2', @pktable_qualifier = 'h52a695_db1'
 go
 ~~START~~
 varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#smallint#!#smallint#!#smallint#!#varchar#!#varchar#!#smallint
-db1#!#dbo#!#t1#!#a#!#db1#!#dbo#!#t2#!#b#!#1#!#1#!#1#!#t2_b_fkey#!#t1_pkey#!#7
+h52a695_db1#!#dbo#!#t1#!#a#!#h52a695_db1#!#dbo#!#t2#!#b#!#1#!#1#!#1#!#t2_b_fkey#!#t1_pkey#!#7
 ~~END~~
 
 
-exec sp_fkeys @pktable_name = 't3', @pktable_owner = 'dbo'
+exec sp_fkeys @pktable_name = 'h52a695_t3', @pktable_owner = 'dbo'
 go
 ~~START~~
 varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#smallint#!#smallint#!#smallint#!#varchar#!#varchar#!#smallint
-db1#!#dbo#!#t3#!#c#!#db1#!#dbo#!#t4#!#d#!#1#!#1#!#1#!#t4_d_e_fkey#!#t3_pkey#!#7
-db1#!#dbo#!#t3#!#b#!#db1#!#dbo#!#t4#!#e#!#2#!#1#!#1#!#t4_d_e_fkey#!#t3_pkey#!#7
+h52a695_db1#!#dbo#!#h52a695_t3#!#c#!#h52a695_db1#!#dbo#!#h52a695_t4#!#d#!#1#!#1#!#1#!#h52a695_t4_d_e_fkey#!#h52a695_t3_pkey#!#7
+h52a695_db1#!#dbo#!#h52a695_t3#!#b#!#h52a695_db1#!#dbo#!#h52a695_t4#!#e#!#2#!#1#!#1#!#h52a695_t4_d_e_fkey#!#h52a695_t3_pkey#!#7
 ~~END~~
 
 
 -- case-insensitive invocation
-EXEC SP_FKEYS @FKTABLE_NAME = 't4', @PKTABLE_NAME = 't3', @PKTABLE_OWNER = 'dbo', @FKTABLE_QUALIFIER = 'db1'
+EXEC SP_FKEYS @FKTABLE_NAME = 'h52a695_t4', @PKTABLE_NAME = 'h52a695_t3', @PKTABLE_OWNER = 'dbo', @FKTABLE_QUALIFIER = 'h52a695_db1'
 GO
 ~~START~~
 varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#smallint#!#smallint#!#smallint#!#varchar#!#varchar#!#smallint
-db1#!#dbo#!#t3#!#c#!#db1#!#dbo#!#t4#!#d#!#1#!#1#!#1#!#t4_d_e_fkey#!#t3_pkey#!#7
-db1#!#dbo#!#t3#!#b#!#db1#!#dbo#!#t4#!#e#!#2#!#1#!#1#!#t4_d_e_fkey#!#t3_pkey#!#7
+h52a695_db1#!#dbo#!#h52a695_t3#!#c#!#h52a695_db1#!#dbo#!#h52a695_t4#!#d#!#1#!#1#!#1#!#h52a695_t4_d_e_fkey#!#h52a695_t3_pkey#!#7
+h52a695_db1#!#dbo#!#h52a695_t3#!#b#!#h52a695_db1#!#dbo#!#h52a695_t4#!#e#!#2#!#1#!#1#!#h52a695_t4_d_e_fkey#!#h52a695_t3_pkey#!#7
 ~~END~~
 
 
 -- case-insensitive parameter calls
-exec sp_fkeys @fktable_name = 'T4', @pktable_name = 'T3', @pktable_owner = 'dbo', @fktable_qualifier = 'db1'
+exec sp_fkeys @fktable_name = 'h52a695_T4', @pktable_name = 'h52a695_T3', @pktable_owner = 'dbo', @fktable_qualifier = 'h52a695_db1'
 go
 ~~START~~
 varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#smallint#!#smallint#!#smallint#!#varchar#!#varchar#!#smallint
-db1#!#dbo#!#t3#!#c#!#db1#!#dbo#!#t4#!#d#!#1#!#1#!#1#!#t4_d_e_fkey#!#t3_pkey#!#7
-db1#!#dbo#!#t3#!#b#!#db1#!#dbo#!#t4#!#e#!#2#!#1#!#1#!#t4_d_e_fkey#!#t3_pkey#!#7
+h52a695_db1#!#dbo#!#h52a695_t3#!#c#!#h52a695_db1#!#dbo#!#h52a695_t4#!#d#!#1#!#1#!#1#!#h52a695_t4_d_e_fkey#!#h52a695_t3_pkey#!#7
+h52a695_db1#!#dbo#!#h52a695_t3#!#b#!#h52a695_db1#!#dbo#!#h52a695_t4#!#e#!#2#!#1#!#1#!#h52a695_t4_d_e_fkey#!#h52a695_t3_pkey#!#7
 ~~END~~
 
 
 -- [] delimiter invocation
-EXEC [sys].[sp_fkeys] @FKTABLE_NAME = 't4', @PKTABLE_NAME = 't3', @PKTABLE_OWNER = 'dbo', @FKTABLE_QUALIFIER = 'db1'
+EXEC [sys].[sp_fkeys] @FKTABLE_NAME = 'h52a695_t4', @PKTABLE_NAME = 'h52a695_t3', @PKTABLE_OWNER = 'dbo', @FKTABLE_QUALIFIER = 'h52a695_db1'
 GO
 ~~START~~
 varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#smallint#!#smallint#!#smallint#!#varchar#!#varchar#!#smallint
-db1#!#dbo#!#t3#!#c#!#db1#!#dbo#!#t4#!#d#!#1#!#1#!#1#!#t4_d_e_fkey#!#t3_pkey#!#7
-db1#!#dbo#!#t3#!#b#!#db1#!#dbo#!#t4#!#e#!#2#!#1#!#1#!#t4_d_e_fkey#!#t3_pkey#!#7
+h52a695_db1#!#dbo#!#h52a695_t3#!#c#!#h52a695_db1#!#dbo#!#h52a695_t4#!#d#!#1#!#1#!#1#!#h52a695_t4_d_e_fkey#!#h52a695_t3_pkey#!#7
+h52a695_db1#!#dbo#!#h52a695_t3#!#b#!#h52a695_db1#!#dbo#!#h52a695_t4#!#e#!#2#!#1#!#1#!#h52a695_t4_d_e_fkey#!#h52a695_t3_pkey#!#7
 ~~END~~
 
 
@@ -359,10 +359,10 @@ exec sp_fkeys @pktable_name = 'mytable5'
 go
 ~~START~~
 varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#smallint#!#smallint#!#smallint#!#varchar#!#varchar#!#smallint
-db1#!#dbo#!#mytable5#!#cOlUmN_a#!#db1#!#dbo#!#mytable6#!#cOlUmN_c#!#1#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
-db1#!#dbo#!#mytable5#!#CoLuMn_b#!#db1#!#dbo#!#mytable6#!#CoLuMn_d#!#2#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
-db1#!#dbo#!#mytable5#!#cOlUmN_a#!#db1#!#dbo#!#mytable7#!#MyColumn_a#!#1#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
-db1#!#dbo#!#mytable5#!#CoLuMn_b#!#db1#!#dbo#!#mytable7#!#MyColumn_b#!#2#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#cOlUmN_a#!#h52a695_db1#!#dbo#!#mytable6#!#cOlUmN_c#!#1#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#CoLuMn_b#!#h52a695_db1#!#dbo#!#mytable6#!#CoLuMn_d#!#2#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#cOlUmN_a#!#h52a695_db1#!#dbo#!#mytable7#!#MyColumn_a#!#1#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#CoLuMn_b#!#h52a695_db1#!#dbo#!#mytable7#!#MyColumn_b#!#2#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
 ~~END~~
 
 
@@ -370,10 +370,10 @@ exec sp_fkeys @pktable_name = 'MYTABLE5'
 go
 ~~START~~
 varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#smallint#!#smallint#!#smallint#!#varchar#!#varchar#!#smallint
-db1#!#dbo#!#mytable5#!#cOlUmN_a#!#db1#!#dbo#!#mytable6#!#cOlUmN_c#!#1#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
-db1#!#dbo#!#mytable5#!#CoLuMn_b#!#db1#!#dbo#!#mytable6#!#CoLuMn_d#!#2#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
-db1#!#dbo#!#mytable5#!#cOlUmN_a#!#db1#!#dbo#!#mytable7#!#MyColumn_a#!#1#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
-db1#!#dbo#!#mytable5#!#CoLuMn_b#!#db1#!#dbo#!#mytable7#!#MyColumn_b#!#2#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#cOlUmN_a#!#h52a695_db1#!#dbo#!#mytable6#!#cOlUmN_c#!#1#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#CoLuMn_b#!#h52a695_db1#!#dbo#!#mytable6#!#CoLuMn_d#!#2#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#cOlUmN_a#!#h52a695_db1#!#dbo#!#mytable7#!#MyColumn_a#!#1#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#CoLuMn_b#!#h52a695_db1#!#dbo#!#mytable7#!#MyColumn_b#!#2#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
 ~~END~~
 
 
@@ -381,8 +381,8 @@ exec sp_fkeys @fktable_name = 'mytable6'
 go
 ~~START~~
 varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#smallint#!#smallint#!#smallint#!#varchar#!#varchar#!#smallint
-db1#!#dbo#!#mytable5#!#cOlUmN_a#!#db1#!#dbo#!#mytable6#!#cOlUmN_c#!#1#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
-db1#!#dbo#!#mytable5#!#CoLuMn_b#!#db1#!#dbo#!#mytable6#!#CoLuMn_d#!#2#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#cOlUmN_a#!#h52a695_db1#!#dbo#!#mytable6#!#cOlUmN_c#!#1#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#CoLuMn_b#!#h52a695_db1#!#dbo#!#mytable6#!#CoLuMn_d#!#2#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
 ~~END~~
 
 
@@ -390,8 +390,8 @@ exec sp_fkeys @fktable_name = 'MYTABLE6'
 go
 ~~START~~
 varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#smallint#!#smallint#!#smallint#!#varchar#!#varchar#!#smallint
-db1#!#dbo#!#mytable5#!#cOlUmN_a#!#db1#!#dbo#!#mytable6#!#cOlUmN_c#!#1#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
-db1#!#dbo#!#mytable5#!#CoLuMn_b#!#db1#!#dbo#!#mytable6#!#CoLuMn_d#!#2#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#cOlUmN_a#!#h52a695_db1#!#dbo#!#mytable6#!#cOlUmN_c#!#1#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#CoLuMn_b#!#h52a695_db1#!#dbo#!#mytable6#!#CoLuMn_d#!#2#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
 ~~END~~
 
 
@@ -399,8 +399,8 @@ exec sp_fkeys @fktable_name = 'mytable7'
 go
 ~~START~~
 varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#smallint#!#smallint#!#smallint#!#varchar#!#varchar#!#smallint
-db1#!#dbo#!#mytable5#!#cOlUmN_a#!#db1#!#dbo#!#mytable7#!#MyColumn_a#!#1#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
-db1#!#dbo#!#mytable5#!#CoLuMn_b#!#db1#!#dbo#!#mytable7#!#MyColumn_b#!#2#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#cOlUmN_a#!#h52a695_db1#!#dbo#!#mytable7#!#MyColumn_a#!#1#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#CoLuMn_b#!#h52a695_db1#!#dbo#!#mytable7#!#MyColumn_b#!#2#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
 ~~END~~
 
 
@@ -408,8 +408,8 @@ exec sp_fkeys @fktable_name = 'MYTABLE7'
 go
 ~~START~~
 varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#smallint#!#smallint#!#smallint#!#varchar#!#varchar#!#smallint
-db1#!#dbo#!#mytable5#!#cOlUmN_a#!#db1#!#dbo#!#mytable7#!#MyColumn_a#!#1#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
-db1#!#dbo#!#mytable5#!#CoLuMn_b#!#db1#!#dbo#!#mytable7#!#MyColumn_b#!#2#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#cOlUmN_a#!#h52a695_db1#!#dbo#!#mytable7#!#MyColumn_a#!#1#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#CoLuMn_b#!#h52a695_db1#!#dbo#!#mytable7#!#MyColumn_b#!#2#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
 ~~END~~
 
 -- Delimiter table tests
@@ -417,10 +417,10 @@ exec sp_fkeys @pktable_name = [mytable5]
 go
 ~~START~~
 varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#smallint#!#smallint#!#smallint#!#varchar#!#varchar#!#smallint
-db1#!#dbo#!#mytable5#!#cOlUmN_a#!#db1#!#dbo#!#mytable6#!#cOlUmN_c#!#1#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
-db1#!#dbo#!#mytable5#!#CoLuMn_b#!#db1#!#dbo#!#mytable6#!#CoLuMn_d#!#2#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
-db1#!#dbo#!#mytable5#!#cOlUmN_a#!#db1#!#dbo#!#mytable7#!#MyColumn_a#!#1#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
-db1#!#dbo#!#mytable5#!#CoLuMn_b#!#db1#!#dbo#!#mytable7#!#MyColumn_b#!#2#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#cOlUmN_a#!#h52a695_db1#!#dbo#!#mytable6#!#cOlUmN_c#!#1#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#CoLuMn_b#!#h52a695_db1#!#dbo#!#mytable6#!#CoLuMn_d#!#2#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#cOlUmN_a#!#h52a695_db1#!#dbo#!#mytable7#!#MyColumn_a#!#1#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#CoLuMn_b#!#h52a695_db1#!#dbo#!#mytable7#!#MyColumn_b#!#2#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
 ~~END~~
 
 
@@ -428,10 +428,10 @@ exec sp_fkeys @pktable_name = [MYTABLE5]
 go
 ~~START~~
 varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#smallint#!#smallint#!#smallint#!#varchar#!#varchar#!#smallint
-db1#!#dbo#!#mytable5#!#cOlUmN_a#!#db1#!#dbo#!#mytable6#!#cOlUmN_c#!#1#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
-db1#!#dbo#!#mytable5#!#CoLuMn_b#!#db1#!#dbo#!#mytable6#!#CoLuMn_d#!#2#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
-db1#!#dbo#!#mytable5#!#cOlUmN_a#!#db1#!#dbo#!#mytable7#!#MyColumn_a#!#1#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
-db1#!#dbo#!#mytable5#!#CoLuMn_b#!#db1#!#dbo#!#mytable7#!#MyColumn_b#!#2#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#cOlUmN_a#!#h52a695_db1#!#dbo#!#mytable6#!#cOlUmN_c#!#1#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#CoLuMn_b#!#h52a695_db1#!#dbo#!#mytable6#!#CoLuMn_d#!#2#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#cOlUmN_a#!#h52a695_db1#!#dbo#!#mytable7#!#MyColumn_a#!#1#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#CoLuMn_b#!#h52a695_db1#!#dbo#!#mytable7#!#MyColumn_b#!#2#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
 ~~END~~
 
 
@@ -439,8 +439,8 @@ exec sp_fkeys @fktable_name = [mytable6]
 go
 ~~START~~
 varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#smallint#!#smallint#!#smallint#!#varchar#!#varchar#!#smallint
-db1#!#dbo#!#mytable5#!#cOlUmN_a#!#db1#!#dbo#!#mytable6#!#cOlUmN_c#!#1#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
-db1#!#dbo#!#mytable5#!#CoLuMn_b#!#db1#!#dbo#!#mytable6#!#CoLuMn_d#!#2#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#cOlUmN_a#!#h52a695_db1#!#dbo#!#mytable6#!#cOlUmN_c#!#1#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#CoLuMn_b#!#h52a695_db1#!#dbo#!#mytable6#!#CoLuMn_d#!#2#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
 ~~END~~
 
 
@@ -448,8 +448,8 @@ exec sp_fkeys @fktable_name = [MYTABLE6]
 go
 ~~START~~
 varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#smallint#!#smallint#!#smallint#!#varchar#!#varchar#!#smallint
-db1#!#dbo#!#mytable5#!#cOlUmN_a#!#db1#!#dbo#!#mytable6#!#cOlUmN_c#!#1#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
-db1#!#dbo#!#mytable5#!#CoLuMn_b#!#db1#!#dbo#!#mytable6#!#CoLuMn_d#!#2#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#cOlUmN_a#!#h52a695_db1#!#dbo#!#mytable6#!#cOlUmN_c#!#1#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#CoLuMn_b#!#h52a695_db1#!#dbo#!#mytable6#!#CoLuMn_d#!#2#!#1#!#1#!#mytable6_column_c_column_d_fkey#!#mytable5_pkey#!#7
 ~~END~~
 
 
@@ -457,8 +457,8 @@ exec sp_fkeys @fktable_name = [mytable7]
 go
 ~~START~~
 varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#smallint#!#smallint#!#smallint#!#varchar#!#varchar#!#smallint
-db1#!#dbo#!#mytable5#!#cOlUmN_a#!#db1#!#dbo#!#mytable7#!#MyColumn_a#!#1#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
-db1#!#dbo#!#mytable5#!#CoLuMn_b#!#db1#!#dbo#!#mytable7#!#MyColumn_b#!#2#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#cOlUmN_a#!#h52a695_db1#!#dbo#!#mytable7#!#MyColumn_a#!#1#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#CoLuMn_b#!#h52a695_db1#!#dbo#!#mytable7#!#MyColumn_b#!#2#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
 ~~END~~
 
 
@@ -466,34 +466,34 @@ exec sp_fkeys @fktable_name = [MYTABLE7]
 go
 ~~START~~
 varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#smallint#!#smallint#!#smallint#!#varchar#!#varchar#!#smallint
-db1#!#dbo#!#mytable5#!#cOlUmN_a#!#db1#!#dbo#!#mytable7#!#MyColumn_a#!#1#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
-db1#!#dbo#!#mytable5#!#CoLuMn_b#!#db1#!#dbo#!#mytable7#!#MyColumn_b#!#2#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#cOlUmN_a#!#h52a695_db1#!#dbo#!#mytable7#!#MyColumn_a#!#1#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
+h52a695_db1#!#dbo#!#mytable5#!#CoLuMn_b#!#h52a695_db1#!#dbo#!#mytable7#!#MyColumn_b#!#2#!#1#!#1#!#mytable7_mycolumn_a_mycolumn_b_fkey#!#mytable5_pkey#!#7
 ~~END~~
 
 
 -- ensure that only tables from the same database are retrieved
 use master
 go
-create table t3(a int, b int, c int, primary key(c, b))
+create table h52a695_t3(a int, b int, c int, primary key(c, b))
 go
-create table t4(d int, e int, foreign key(d, e) references t3(c, b))
+create table h52a695_t4(d int, e int, foreign key(d, e) references h52a695_t3(c, b))
 go
-EXEC SP_FKEYS @FKTABLE_NAME = 't4'
+EXEC SP_FKEYS @FKTABLE_NAME = 'h52a695_t4'
 go
 ~~START~~
 varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#varchar#!#smallint#!#smallint#!#smallint#!#varchar#!#varchar#!#smallint
-master#!#dbo#!#t3#!#c#!#master#!#dbo#!#t4#!#d#!#1#!#1#!#1#!#t4_d_e_fkey#!#t3_pkey#!#7
-master#!#dbo#!#t3#!#b#!#master#!#dbo#!#t4#!#e#!#2#!#1#!#1#!#t4_d_e_fkey#!#t3_pkey#!#7
+master#!#dbo#!#h52a695_t3#!#c#!#master#!#dbo#!#h52a695_t4#!#d#!#1#!#1#!#1#!#h52a695_t4_d_e_fkey#!#h52a695_t3_pkey#!#7
+master#!#dbo#!#h52a695_t3#!#b#!#master#!#dbo#!#h52a695_t4#!#e#!#2#!#1#!#1#!#h52a695_t4_d_e_fkey#!#h52a695_t3_pkey#!#7
 ~~END~~
 
 
-use db1
+use h52a695_db1
 go
 drop table t2
 go
 drop table t1
 go
-drop table t4
+drop table h52a695_t4
 go
 drop table [MyTable7]
 go
@@ -501,13 +501,13 @@ drop table MyTable6
 go
 drop table MyTable5
 go
-drop table t3
+drop table h52a695_t3
 go
 use master
 go
-drop table t4
+drop table h52a695_t4
 go
-drop table t3
+drop table h52a695_t3
 go
-drop database db1
+drop database h52a695_db1
 go

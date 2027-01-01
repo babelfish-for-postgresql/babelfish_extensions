@@ -1,6 +1,6 @@
 -- tsql
 -- Cleanup
-use db1;
+use h9983ca_db1;
 go
 
 drop table db1_tbl_fk;
@@ -12,7 +12,7 @@ go
 use master;
 go
 
-drop database db1;
+drop database h9983ca_db1;
 go
 
 drop table tbl_fk;
@@ -21,13 +21,13 @@ go
 drop table tbl_pk;
 go
 
-drop table sch1.tbl_fk;
+drop table h9983ca_sch1.tbl_fk;
 go
 
-drop table sch1.tbl_pk;
+drop table h9983ca_sch1.tbl_pk;
 go
 
-drop schema sch1;
+drop schema h9983ca_sch1;
 go
 
 drop login user_tbl_const;

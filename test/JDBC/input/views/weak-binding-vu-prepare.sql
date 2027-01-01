@@ -2,7 +2,7 @@
 CREATE SCHEMA view_test;
 GO
 
-CREATE TABLE view_test.base_table1 (
+CREATE TABLE view_test.ha72f7b_base_table1 (
     id INT,
     name VARCHAR(50)
 );
@@ -20,7 +20,7 @@ CREATE TABLE view_test.base_table3 (
 );
 GO
 
-INSERT INTO view_test.base_table1 VALUES 
+INSERT INTO view_test.ha72f7b_base_table1 VALUES 
     (1, 'Test1'),
     (2, 'Test2'),
     (3, 'Test3');
@@ -33,7 +33,7 @@ INSERT INTO view_test.base_table2 VALUES
 GO
 
 CREATE VIEW view_test.strong_view1 AS 
-    SELECT id, name FROM view_test.base_table1;
+    SELECT id, name FROM view_test.ha72f7b_base_table1;
 GO
 
 CREATE VIEW view_test.strong_view2 AS 
@@ -67,7 +67,7 @@ GO
 
 /* Script from customer */
 
-CREATE TABLE customer (
+CREATE TABLE ha72f7b_customer (
     customer_id INT IDENTITY(1,1) PRIMARY KEY,
     customer_name TEXT NOT NULL
 );
@@ -86,7 +86,7 @@ GO
 CREATE VIEW vw_fnc_check AS
 SELECT customer_id,
        fnc_dependancy_check(customer_name, 'Code', 'Desc') AS code_desc
-FROM customer;
+FROM ha72f7b_customer;
 GO
 
 DROP FUNCTION fnc_dependancy_check;
@@ -94,20 +94,20 @@ GO
 
 CREATE TABLE test_ord (
     order_id INT PRIMARY KEY,
-    customer_id INT REFERENCES customer(customer_id),
+    customer_id INT REFERENCES ha72f7b_customer(customer_id),
     order_date DATE NOT NULL
 );
 GO
 
-CREATE VIEW test_view AS
+CREATE VIEW ha72f7b_test_view AS
 SELECT c.customer_id, c.customer_name, o.order_id, o.order_date
-FROM customer c
+FROM ha72f7b_customer c
 JOIN test_ord o ON c.customer_id = o.customer_id
 GO
 
 CREATE VIEW dependent_view AS
-SELECT customer_id, customer_name FROM test_view;
+SELECT customer_id, customer_name FROM ha72f7b_test_view;
 GO
 
-DROP VIEW test_view;
+DROP VIEW ha72f7b_test_view;
 GO

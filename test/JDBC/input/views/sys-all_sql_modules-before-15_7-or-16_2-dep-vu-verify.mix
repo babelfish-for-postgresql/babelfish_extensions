@@ -1,9 +1,9 @@
 -- sla 90000
-EXEC sys_all_sql_modules_dep_vu_prepare_p1;
+EXEC h26b63f_sys_all_sql_modules_dep_vu_prepare_p1;
 GO
 
-SELECT * FROM sys_all_sql_modules_dep_vu_prepare_f2();
+SELECT * FROM h26b63f_sys_all_sql_modules_dep_vu_prepare_f2();
 GO
 
-SELECT * FROM sys_all_sql_modules_dep_vu_prepare_v1;
+SELECT * FROM h26b63f_sys_all_sql_modules_dep_vu_prepare_v1;
 GO

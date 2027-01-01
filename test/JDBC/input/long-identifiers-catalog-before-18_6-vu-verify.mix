@@ -1,19 +1,19 @@
 -- Verify constraint names after upgrade
-SELECT name FROM sys.key_constraints WHERE name LIKE 'Very_Long_PK%CatVU';
+SELECT name FROM sys.key_constraints WHERE name LIKE 'h52bb64_Very_Long_PK%CatVU';
 GO
 
-SELECT name FROM sys.key_constraints WHERE name LIKE 'Very_Long_Unique%CatVU';
+SELECT name FROM sys.key_constraints WHERE name LIKE 'h52bb64_Very_Long_Unique%CatVU';
 GO
 
-SELECT name FROM sys.check_constraints WHERE name LIKE 'Very_Long_Check%CatVU';
+SELECT name FROM sys.check_constraints WHERE name LIKE 'h52bb64_Very_Long_Check%CatVU';
 GO
 
 -- Verify sequence name after upgrade
-SELECT name FROM sys.sequences WHERE name LIKE 'Very_Long_Sequence%CatVU';
+SELECT name FROM sys.sequences WHERE name LIKE 'h52bb64_Very_Long_Sequence%CatVU';
 GO
 
 -- Verify type name after upgrade
-SELECT name FROM sys.types WHERE name LIKE 'Very_Long_Type%CatVU';
+SELECT name FROM sys.types WHERE name LIKE 'h52bb64_Very_Long_Type%CatVU';
 GO
 
 -- Verify parameter name after upgrade

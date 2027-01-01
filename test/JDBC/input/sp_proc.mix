@@ -14,10 +14,10 @@ go
 exec master..sp_hello
 go
 
-create database db1
+create database hbe9cbf_db1
 go
 
-use db1
+use hbe9cbf_db1
 go
 
 exec master.dbo.sp_hello
@@ -100,23 +100,23 @@ use master
 go
 create table sometableinmaster(somecolumn INT)
 go
-use db1
+use hbe9cbf_db1
 go
 create schema s1
 go
 
 -- should resolve to db1.dbo.sp_hello
-exec db1.dbo.sp_hello
+exec hbe9cbf_db1.dbo.sp_hello
 go
-exec db1..sp_hello
+exec hbe9cbf_db1..sp_hello
 go
 
 -- should throw an error
-exec db1.sys.sp_hello
+exec hbe9cbf_db1.sys.sp_hello
 go
 
 -- should thorw an error
-exec db1.s1.sp_hello
+exec hbe9cbf_db1.s1.sp_hello
 go
 
 drop proc sp_hello;
@@ -124,15 +124,15 @@ go
 
 -- should resolve to master.dbo.sp_hello since proc does not exists in db1
 -- special behaviour for sp_ procs
-exec db1.dbo.sp_hello
+exec hbe9cbf_db1.dbo.sp_hello
 go
-exec db1..sp_hello
+exec hbe9cbf_db1..sp_hello
 go
 
 -- should resolve to sys sp_tables
-exec db1.dbo.sp_tables
+exec hbe9cbf_db1.dbo.sp_tables
 go
-exec db1..sp_tables
+exec hbe9cbf_db1..sp_tables
 go
 -- procedure should be executed as if current db was master
 exec master..sp_tables @table_name = N'sometableinmaster'
@@ -143,14 +143,14 @@ go
 use master
 go
 
-drop database db1
+drop database hbe9cbf_db1
 go
 
 -- Using Collation BBF_Unicode_CP1_CI_AI
-create database db1 collate BBF_Unicode_CP1_CI_AI
+create database hbe9cbf_db1 collate BBF_Unicode_CP1_CI_AI
 go
 
-use db1
+use hbe9cbf_db1
 go
 
 exec master.dbo.sp_hello
@@ -240,7 +240,7 @@ go
 drop proc sp_hello
 go
 
-use db1
+use hbe9cbf_db1
 go
 create schema s1
 go
@@ -257,23 +257,23 @@ go
 alter role db_owner add member non_default_schema_login
 go
 
--- tsql user=non_default_schema_login password=12345678 database=db1
+-- tsql user=non_default_schema_login password=12345678 database=hbe9cbf_db1
 select schema_name(), db_name()
 go
 -- should resolve to s1.sp_user_proc
 exec sp_user_proc
-exec db1..sp_user_proc
+exec hbe9cbf_db1..sp_user_proc
 go
 -- should resolve to dbo.sp_user_proc
 exec dbo.sp_user_proc
-exec db1.dbo.sp_user_proc
+exec hbe9cbf_db1.dbo.sp_user_proc
 go
--- terminate-tsql-conn user=non_default_schema_login password=12345678 database=db1
+-- terminate-tsql-conn user=non_default_schema_login password=12345678 database=hbe9cbf_db1
 
 -- tsql
 use master
 go
 drop login non_default_schema_login
 go
-drop database db1
+drop database hbe9cbf_db1
 go

@@ -17,58 +17,10 @@ GO
 DROP TABLE IF EXISTS sys_index_columns
 GO
 
-CREATE DATABASE db1;
+CREATE DATABASE h8fc69c_db1;
 GO
 
-USE db1
-GO
-
-CREATE TABLE rand_name1(rand_col1 int DEFAULT 1);
-GO
-
-CREATE INDEX idx_rand_name1 ON rand_name1(rand_col1);
-GO
-
-SELECT count(*) FROM  sys.index_columns idx JOIN sys.tables tab ON idx.object_id = tab.object_id WHERE tab.name = 'rand_name1';
-GO
-
-USE master;
-GO
-
-SELECT count(*) FROM  sys.index_columns idx JOIN sys.tables tab ON idx.object_id = tab.object_id WHERE tab.name = 'rand_name1';
-GO
-
-CREATE TABLE rand_name2(rand_col2 int DEFAULT 1);
-GO
-
-CREATE INDEX idx_rand_name2 ON rand_name2(rand_col2);
-GO
-
-SELECT count(*) FROM  sys.index_columns idx JOIN sys.tables tab ON idx.object_id = tab.object_id WHERE tab.name = 'rand_name2';
-GO
-
-USE db1
-GO
-
-SELECT count(*) FROM  sys.index_columns idx JOIN sys.tables tab ON idx.object_id = tab.object_id WHERE tab.name = 'rand_name2';
-GO
-
-DROP TABLE rand_name1;
-GO
-
-USE master
-GO
-
-DROP TABLE rand_name2;
-GO
-
-DROP DATABASE db1;
-GO
-
-CREATE DATABASE db1 COLLATE BBF_Unicode_CP1_CI_AI;
-GO
-
-USE db1
+USE h8fc69c_db1
 GO
 
 CREATE TABLE rand_name1(rand_col1 int DEFAULT 1);
@@ -86,19 +38,19 @@ GO
 SELECT count(*) FROM  sys.index_columns idx JOIN sys.tables tab ON idx.object_id = tab.object_id WHERE tab.name = 'rand_name1';
 GO
 
-CREATE TABLE rand_name2(rand_col2 int DEFAULT 1);
+CREATE TABLE h8fc69c_rand_name2(rand_col2 int DEFAULT 1);
 GO
 
-CREATE INDEX idx_rand_name2 ON rand_name2(rand_col2);
+CREATE INDEX idx_rand_name2 ON h8fc69c_rand_name2(rand_col2);
 GO
 
-SELECT count(*) FROM  sys.index_columns idx JOIN sys.tables tab ON idx.object_id = tab.object_id WHERE tab.name = 'rand_name2';
+SELECT count(*) FROM  sys.index_columns idx JOIN sys.tables tab ON idx.object_id = tab.object_id WHERE tab.name = 'h8fc69c_rand_name2';
 GO
 
-USE db1
+USE h8fc69c_db1
 GO
 
-SELECT count(*) FROM  sys.index_columns idx JOIN sys.tables tab ON idx.object_id = tab.object_id WHERE tab.name = 'rand_name2';
+SELECT count(*) FROM  sys.index_columns idx JOIN sys.tables tab ON idx.object_id = tab.object_id WHERE tab.name = 'h8fc69c_rand_name2';
 GO
 
 DROP TABLE rand_name1;
@@ -107,8 +59,56 @@ GO
 USE master
 GO
 
-DROP TABLE rand_name2;
+DROP TABLE h8fc69c_rand_name2;
 GO
 
-DROP DATABASE db1;
+DROP DATABASE h8fc69c_db1;
+GO
+
+CREATE DATABASE h8fc69c_db1 COLLATE BBF_Unicode_CP1_CI_AI;
+GO
+
+USE h8fc69c_db1
+GO
+
+CREATE TABLE rand_name1(rand_col1 int DEFAULT 1);
+GO
+
+CREATE INDEX idx_rand_name1 ON rand_name1(rand_col1);
+GO
+
+SELECT count(*) FROM  sys.index_columns idx JOIN sys.tables tab ON idx.object_id = tab.object_id WHERE tab.name = 'rand_name1';
+GO
+
+USE master;
+GO
+
+SELECT count(*) FROM  sys.index_columns idx JOIN sys.tables tab ON idx.object_id = tab.object_id WHERE tab.name = 'rand_name1';
+GO
+
+CREATE TABLE h8fc69c_rand_name2(rand_col2 int DEFAULT 1);
+GO
+
+CREATE INDEX idx_rand_name2 ON h8fc69c_rand_name2(rand_col2);
+GO
+
+SELECT count(*) FROM  sys.index_columns idx JOIN sys.tables tab ON idx.object_id = tab.object_id WHERE tab.name = 'h8fc69c_rand_name2';
+GO
+
+USE h8fc69c_db1
+GO
+
+SELECT count(*) FROM  sys.index_columns idx JOIN sys.tables tab ON idx.object_id = tab.object_id WHERE tab.name = 'h8fc69c_rand_name2';
+GO
+
+DROP TABLE rand_name1;
+GO
+
+USE master
+GO
+
+DROP TABLE h8fc69c_rand_name2;
+GO
+
+DROP DATABASE h8fc69c_db1;
 GO

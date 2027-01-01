@@ -2,14 +2,14 @@
 SET QUOTED_IDENTIFIER ON;
 go
 
-select * from information_schema.tables WHERE TABLE_NAME in ('nums', 'dates', 'var', 'CUSTOM.[CustomTable') ORDER BY TABLE_NAME
+select * from information_schema.tables WHERE TABLE_NAME in ('hd29a8b_nums', 'hd29a8b_dates', 'hd29a8b_var', 'CUSTOM.[CustomTable') ORDER BY TABLE_NAME
 go
 ~~START~~
 nvarchar#!#nvarchar#!#varchar#!#varchar
 master#!#CUSTOM\schema#!#CUSTOM.[CustomTable#!#BASE TABLE
-master#!#dbo#!#dates#!#BASE TABLE
-master#!#dbo#!#nums#!#BASE TABLE
-master#!#dbo#!#var#!#BASE TABLE
+master#!#dbo#!#hd29a8b_dates#!#BASE TABLE
+master#!#dbo#!#hd29a8b_nums#!#BASE TABLE
+master#!#dbo#!#hd29a8b_var#!#BASE TABLE
 ~~END~~
 
 
@@ -18,25 +18,25 @@ drop schema [CUSTOM\schema];
 go
 
 -- Testing generic columns for columns schema
-select TABLE_CATALOG, TABLE_SCHEMA, TABLE_NAME, COLUMN_NAME, ORDINAL_POSITION, COLUMN_DEFAULT, IS_NULLABLE, DATA_TYPE, DOMAIN_CATALOG, DOMAIN_SCHEMA, DOMAIN_NAME from information_schema.columns where table_name in ('nums') ORDER BY DATA_TYPE
+select TABLE_CATALOG, TABLE_SCHEMA, TABLE_NAME, COLUMN_NAME, ORDINAL_POSITION, COLUMN_DEFAULT, IS_NULLABLE, DATA_TYPE, DOMAIN_CATALOG, DOMAIN_SCHEMA, DOMAIN_NAME from information_schema.columns where table_name in ('hd29a8b_nums') ORDER BY DATA_TYPE
 go
 ~~START~~
 nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#int#!#nvarchar#!#varchar#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar
-master#!#dbo#!#nums#!#d#!#4#!#<NULL>#!#YES#!#bigint#!#<NULL>#!#<NULL>#!#<NULL>
-master#!#dbo#!#nums#!#e#!#5#!#<NULL>#!#YES#!#bit#!#<NULL>#!#<NULL>#!#<NULL>
-master#!#dbo#!#nums#!#f#!#6#!#<NULL>#!#YES#!#float#!#<NULL>#!#<NULL>#!#<NULL>
-master#!#dbo#!#nums#!#a#!#1#!#<NULL>#!#YES#!#int#!#<NULL>#!#<NULL>#!#<NULL>
-master#!#dbo#!#nums#!#i#!#9#!#<NULL>#!#YES#!#money#!#<NULL>#!#<NULL>#!#<NULL>
-master#!#dbo#!#nums#!#h#!#8#!#<NULL>#!#YES#!#numeric#!#<NULL>#!#<NULL>#!#<NULL>
-master#!#dbo#!#nums#!#g#!#7#!#<NULL>#!#YES#!#real#!#<NULL>#!#<NULL>#!#<NULL>
-master#!#dbo#!#nums#!#b#!#2#!#<NULL>#!#YES#!#smallint#!#<NULL>#!#<NULL>#!#<NULL>
-master#!#dbo#!#nums#!#j#!#10#!#<NULL>#!#YES#!#smallmoney#!#<NULL>#!#<NULL>#!#<NULL>
-master#!#dbo#!#nums#!#c#!#3#!#<NULL>#!#YES#!#tinyint#!#<NULL>#!#<NULL>#!#<NULL>
+master#!#dbo#!#hd29a8b_nums#!#d#!#4#!#<NULL>#!#YES#!#bigint#!#<NULL>#!#<NULL>#!#<NULL>
+master#!#dbo#!#hd29a8b_nums#!#e#!#5#!#<NULL>#!#YES#!#bit#!#<NULL>#!#<NULL>#!#<NULL>
+master#!#dbo#!#hd29a8b_nums#!#f#!#6#!#<NULL>#!#YES#!#float#!#<NULL>#!#<NULL>#!#<NULL>
+master#!#dbo#!#hd29a8b_nums#!#a#!#1#!#<NULL>#!#YES#!#int#!#<NULL>#!#<NULL>#!#<NULL>
+master#!#dbo#!#hd29a8b_nums#!#i#!#9#!#<NULL>#!#YES#!#money#!#<NULL>#!#<NULL>#!#<NULL>
+master#!#dbo#!#hd29a8b_nums#!#h#!#8#!#<NULL>#!#YES#!#numeric#!#<NULL>#!#<NULL>#!#<NULL>
+master#!#dbo#!#hd29a8b_nums#!#g#!#7#!#<NULL>#!#YES#!#real#!#<NULL>#!#<NULL>#!#<NULL>
+master#!#dbo#!#hd29a8b_nums#!#b#!#2#!#<NULL>#!#YES#!#smallint#!#<NULL>#!#<NULL>#!#<NULL>
+master#!#dbo#!#hd29a8b_nums#!#j#!#10#!#<NULL>#!#YES#!#smallmoney#!#<NULL>#!#<NULL>#!#<NULL>
+master#!#dbo#!#hd29a8b_nums#!#c#!#3#!#<NULL>#!#YES#!#tinyint#!#<NULL>#!#<NULL>#!#<NULL>
 ~~END~~
 
 
 -- Testing with most of the datatypes for columns schema
-select DATA_TYPE, CHARACTER_MAXIMUM_LENGTH, CHARACTER_OCTET_LENGTH, NUMERIC_PRECISION, NUMERIC_PRECISION_RADIX, NUMERIC_SCALE, DATETIME_PRECISION, CHARACTER_SET_CATALOG, CHARACTER_SET_NAME, collation_catalog, collation_schema, collation_name from information_schema.columns where table_name in ('var') ORDER BY DATA_TYPE
+select DATA_TYPE, CHARACTER_MAXIMUM_LENGTH, CHARACTER_OCTET_LENGTH, NUMERIC_PRECISION, NUMERIC_PRECISION_RADIX, NUMERIC_SCALE, DATETIME_PRECISION, CHARACTER_SET_CATALOG, CHARACTER_SET_NAME, collation_catalog, collation_schema, collation_name from information_schema.columns where table_name in ('hd29a8b_var') ORDER BY DATA_TYPE
 go
 ~~START~~
 nvarchar#!#int#!#int#!#tinyint#!#smallint#!#int#!#smallint#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar
@@ -53,7 +53,7 @@ xml#!#-1#!#-1#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<
 ~~END~~
 
 
-select DATA_TYPE, CHARACTER_MAXIMUM_LENGTH, CHARACTER_OCTET_LENGTH, NUMERIC_PRECISION, NUMERIC_PRECISION_RADIX, NUMERIC_SCALE, DATETIME_PRECISION, CHARACTER_SET_CATALOG, CHARACTER_SET_NAME, collation_catalog, collation_schema, collation_name from information_schema.columns where table_name in ('dates') ORDER BY DATA_TYPE
+select DATA_TYPE, CHARACTER_MAXIMUM_LENGTH, CHARACTER_OCTET_LENGTH, NUMERIC_PRECISION, NUMERIC_PRECISION_RADIX, NUMERIC_SCALE, DATETIME_PRECISION, CHARACTER_SET_CATALOG, CHARACTER_SET_NAME, collation_catalog, collation_schema, collation_name from information_schema.columns where table_name in ('hd29a8b_dates') ORDER BY DATA_TYPE
 go
 ~~START~~
 nvarchar#!#int#!#int#!#tinyint#!#smallint#!#int#!#smallint#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar
@@ -66,7 +66,7 @@ time#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#5#!#<NULL>#!#<NULL>#!#<NULL>
 ~~END~~
 
 
-select DATA_TYPE, CHARACTER_MAXIMUM_LENGTH, CHARACTER_OCTET_LENGTH, NUMERIC_PRECISION, NUMERIC_PRECISION_RADIX, NUMERIC_SCALE, DATETIME_PRECISION, CHARACTER_SET_CATALOG, CHARACTER_SET_NAME, collation_catalog, collation_schema, collation_name from information_schema.columns where table_name in ('nums') ORDER BY DATA_TYPE
+select DATA_TYPE, CHARACTER_MAXIMUM_LENGTH, CHARACTER_OCTET_LENGTH, NUMERIC_PRECISION, NUMERIC_PRECISION_RADIX, NUMERIC_SCALE, DATETIME_PRECISION, CHARACTER_SET_CATALOG, CHARACTER_SET_NAME, collation_catalog, collation_schema, collation_name from information_schema.columns where table_name in ('hd29a8b_nums') ORDER BY DATA_TYPE
 go
 ~~START~~
 nvarchar#!#int#!#int#!#tinyint#!#smallint#!#int#!#smallint#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar

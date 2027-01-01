@@ -4,7 +4,7 @@ SELECT r.rolname AS parent_role
 FROM pg_auth_members m
 JOIN pg_roles r ON (m.roleid = r.oid)
 JOIN pg_roles mr ON (m.member = mr.oid)
-WHERE mr.rolname = 'dbowner__main_db_dbowner__u1_bbfobj'
+WHERE mr.rolname = 'ha90e4b_dbowner__main_db_dbowner__u1_bbfobj'
 ORDER BY r.rolname;
 go
 ~~START~~
@@ -16,14 +16,14 @@ SELECT r.rolname AS parent_role
 FROM pg_auth_members m
 JOIN pg_roles r ON (m.roleid = r.oid)
 JOIN pg_roles mr ON (m.member = mr.oid)
-WHERE mr.rolname = 'dbowner__main_db_dbowner__u1'
+WHERE mr.rolname = 'ha90e4b_dbowner__main_db_dbowner__u1'
 ORDER BY r.rolname;
 go
 ~~START~~
 name
-dbowner__main_db_db_owner
-dbowner__main_db_dbo
-dbowner__main_db_dbowner__u1_bbfobj
+ha90e4b_dbowner__main_db_db_owner
+ha90e4b_dbowner__main_db_dbo
+ha90e4b_dbowner__main_db_dbowner__u1_bbfobj
 ~~END~~
 
 
@@ -31,21 +31,21 @@ SELECT r.rolname AS parent_role
 FROM pg_auth_members m
 JOIN pg_roles r ON (m.roleid = r.oid)
 JOIN pg_roles mr ON (m.member = mr.oid)
-WHERE mr.rolname = 'dbowner__main_db_db_owner'
+WHERE mr.rolname = 'ha90e4b_dbowner__main_db_db_owner'
 ORDER BY r.rolname;
 go
 ~~START~~
 name
-dbowner__main_db_db_accessadmin
-dbowner__main_db_db_datareader
-dbowner__main_db_db_datawriter
-dbowner__main_db_db_ddladmin
-dbowner__main_db_db_securityadmin
-dbowner__main_db_dbowner__r1
-dbowner__main_db_dbowner__r2
-dbowner__main_db_dbowner__u1_bbfobj
-dbowner__main_db_dbowner__u2
-dbowner__main_db_guest
+ha90e4b_dbowner__main_db_db_accessadmin
+ha90e4b_dbowner__main_db_db_datareader
+ha90e4b_dbowner__main_db_db_datawriter
+ha90e4b_dbowner__main_db_db_ddladmin
+ha90e4b_dbowner__main_db_db_securityadmin
+ha90e4b_dbowner__main_db_dbowner__r1
+ha90e4b_dbowner__main_db_dbowner__r2
+ha90e4b_dbowner__main_db_dbowner__u1_bbfobj
+ha90e4b_dbowner__main_db_dbowner__u2
+ha90e4b_dbowner__main_db_guest
 ~~END~~
 
 
@@ -53,41 +53,41 @@ SELECT r.rolname AS parent_role
 FROM pg_auth_members m
 JOIN pg_roles r ON (m.roleid = r.oid)
 JOIN pg_roles mr ON (m.member = mr.oid)
-WHERE mr.rolname = 'dbowner__main_db_dbo'
+WHERE mr.rolname = 'ha90e4b_dbowner__main_db_dbo'
 ORDER BY r.rolname;
 go
 ~~START~~
 name
-dbowner__main_db_db_owner
+ha90e4b_dbowner__main_db_db_owner
 ~~END~~
 
 
 -- tsql
-alter login dbowner__l1 with password = '123'
+alter login ha90e4b_dbowner__l1 with password = '123'
 go
-alter login dbowner__l2 with password = '123'
+alter login ha90e4b_dbowner__l2 with password = '123'
 go
-alter login dbowner__temp with password = '123'
+alter login ha90e4b_dbowner__temp with password = '123'
 go
 
 -- Testing for name clash
-create login dbowner__main_db_dbowner__u1_bbfobj with password = '123'
+create login ha90e4b_dbowner__main_db_dbowner__u1_bbfobj with password = '123'
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: Cannot create database principal "dbowner__main_db_dbowner__u1_bbfobj" as there already exists a Babelfish internal role with the same name)~~
+~~ERROR (Message: Cannot create database principal "ha90e4b_dbowner__main_db_dbowner__u1_bbfobj" as there already exists a Babelfish internal role with the same name)~~
 
-use dbowner__main_db
+use ha90e4b_dbowner__main_db
 go
-create login dbowner__nameclash with password = '123'
+create login ha90e4b_dbowner__nameclash with password = '123'
 go
-create user dbowner__u1_bbfobj for login dbowner__nameclash
+create user dbowner__u1_bbfobj for login ha90e4b_dbowner__nameclash
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: Cannot create database principal "dbowner__main_db_dbowner__u1_bbfobj" as there already exists a Babelfish internal role with the same name)~~
+~~ERROR (Message: Cannot create database principal "ha90e4b_dbowner__main_db_dbowner__u1_bbfobj" as there already exists a Babelfish internal role with the same name)~~
 
-drop login dbowner__nameclash
+drop login ha90e4b_dbowner__nameclash
 go
 use master
 go
@@ -106,9 +106,9 @@ go
 ~~ERROR (Message: role "master_a_very_invalid_username" does not exist)~~
 
 
--- tsql user=dbowner__l1 password=123
+-- tsql user=ha90e4b_dbowner__l1 password=123
 -- CASE 0: Should not be able to manipulate server level objects
-use dbowner__main_db
+use ha90e4b_dbowner__main_db
 go
 select is_member('db_owner')
 go
@@ -117,35 +117,35 @@ int
 1
 ~~END~~
 
-create database dbowner_try_db_create
+create database ha90e4b_dbowner_try_db_create
 go
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: permission denied to create database)~~
 
-create login dbowner_try_login_create with password = '123'
+create login ha90e4b_dbowner_try_login_create with password = '123'
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: Current login dbowner__l1 does not have permission to create new login)~~
+~~ERROR (Message: Current login ha90e4b_dbowner__l1 does not have permission to create new login)~~
 
-drop login dbowner__l1
+drop login ha90e4b_dbowner__l1
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: Cannot drop the login 'dbowner__l1', because it does not exist or you do not have permission.)~~
+~~ERROR (Message: Cannot drop the login 'ha90e4b_dbowner__l1', because it does not exist or you do not have permission.)~~
 
-drop login dbowner__l2
+drop login ha90e4b_dbowner__l2
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: Cannot drop the login 'dbowner__l2', because it does not exist or you do not have permission.)~~
+~~ERROR (Message: Cannot drop the login 'ha90e4b_dbowner__l2', because it does not exist or you do not have permission.)~~
 
-alter server role sysadmin add member dbowner__temp
+alter server role sysadmin add member ha90e4b_dbowner__temp
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: Current login dbowner__l1 does not have permission to alter server role)~~
+~~ERROR (Message: Current login ha90e4b_dbowner__l1 does not have permission to alter server role)~~
 
 
 -- CASE 1: Able to access all objects in its own database
@@ -352,15 +352,15 @@ go
 SELECT proname,
        proowner::regrole
 FROM pg_proc
-WHERE pronamespace::regnamespace::text = 'dbowner__main_db_dbo'
+WHERE pronamespace::regnamespace::text = 'ha90e4b_dbowner__main_db_dbo'
 AND proname LIKE 'dbowner__%'
 ORDER BY proname;
 GO
 ~~START~~
 name#!#regrole
-dbowner__f0_renamed#!#dbowner__main_db_dbo
-dbowner__p0_renamed#!#dbowner__main_db_dbo
-dbowner__trg0_renamed#!#dbowner__main_db_dbo
+dbowner__f0_renamed#!#ha90e4b_dbowner__main_db_dbo
+dbowner__p0_renamed#!#ha90e4b_dbowner__main_db_dbo
+dbowner__trg0_renamed#!#ha90e4b_dbowner__main_db_dbo
 ~~END~~
 
 
@@ -380,21 +380,21 @@ SELECT
     pg_catalog.pg_get_userbyid(c.relowner) AS owner
 FROM pg_catalog.pg_class c
 LEFT JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
-WHERE n.nspname = 'dbowner__main_db_dbo'
+WHERE n.nspname = 'ha90e4b_dbowner__main_db_dbo'
 AND c.relname LIKE 'dbowner__%'
 AND c.relkind IN ('r', 'v', 'm', 'i', 'S', 's', 'f')
 ORDER BY n.nspname, c.relkind, c.relname;
 GO
 ~~START~~
 name#!#name#!#text#!#name
-dbowner__main_db_dbo#!#dbowner__seq0_renamed#!#sequence#!#dbowner__main_db_dbo
-dbowner__main_db_dbo#!#dbowner__idx0dbowner__t0_renamedb568acfc1f3cd461939df16bc358e5e#!#index#!#dbowner__main_db_dbo
-dbowner__main_db_dbo#!#dbowner__t0_renamed#!#table#!#dbowner__main_db_dbo
-dbowner__main_db_dbo#!#dbowner__v0_renamed#!#view#!#dbowner__main_db_dbo
+ha90e4b_dbowner__main_db_dbo#!#dbowner__seq0_renamed#!#sequence#!#ha90e4b_dbowner__main_db_dbo
+ha90e4b_dbowner__main_db_dbo#!#dbowner__idx0dbowner__t0_renamedb568acfc1f3cd461939df16bc358e5e#!#index#!#ha90e4b_dbowner__main_db_dbo
+ha90e4b_dbowner__main_db_dbo#!#dbowner__t0_renamed#!#table#!#ha90e4b_dbowner__main_db_dbo
+ha90e4b_dbowner__main_db_dbo#!#dbowner__v0_renamed#!#view#!#ha90e4b_dbowner__main_db_dbo
 ~~END~~
 
 
--- tsql user=dbowner__l1 password=123
+-- tsql user=ha90e4b_dbowner__l1 password=123
 exec sp_rename 'dbo.dbowner__t0_renamed', 'dbowner__t0', 'object'
 go
 exec sp_rename 'dbo.dbowner__t0.x_renamed', 'x', 'column'
@@ -449,17 +449,17 @@ go
 SELECT proname,
        proowner::regrole
 FROM pg_proc
-WHERE pronamespace::regnamespace::text = 'dbowner__main_db_dbowner__s1'
-OR pronamespace::regnamespace::text = 'dbowner__main_db_dbowner__s3'
+WHERE pronamespace::regnamespace::text = 'ha90e4b_dbowner__main_db_dbowner__s1'
+OR pronamespace::regnamespace::text = 'ha90e4b_dbowner__main_db_dbowner__s3'
 ORDER BY proname;
 GO
 ~~START~~
 name#!#regrole
-dbowner__f1_renamed#!#dbowner__main_db_dbowner__u1_bbfobj
-dbowner__f3_renamed#!#dbowner__main_db_dbowner__u1_bbfobj
-dbowner__p1_renamed#!#dbowner__main_db_dbowner__u1_bbfobj
-dbowner__p3_renamed#!#dbowner__main_db_dbowner__u1_bbfobj
-dbowner__trg1_renamed#!#dbowner__main_db_dbowner__u1_bbfobj
+dbowner__f1_renamed#!#ha90e4b_dbowner__main_db_dbowner__u1_bbfobj
+dbowner__f3_renamed#!#ha90e4b_dbowner__main_db_dbowner__u1_bbfobj
+dbowner__p1_renamed#!#ha90e4b_dbowner__main_db_dbowner__u1_bbfobj
+dbowner__p3_renamed#!#ha90e4b_dbowner__main_db_dbowner__u1_bbfobj
+dbowner__trg1_renamed#!#ha90e4b_dbowner__main_db_dbowner__u1_bbfobj
 ~~END~~
 
 
@@ -479,24 +479,24 @@ SELECT
     pg_catalog.pg_get_userbyid(c.relowner) AS owner
 FROM pg_catalog.pg_class c
 LEFT JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
-WHERE (n.nspname = 'dbowner__main_db_dbowner__s1' OR n.nspname = 'dbowner__main_db_dbowner__s3')
+WHERE (n.nspname = 'ha90e4b_dbowner__main_db_dbowner__s1' OR n.nspname = 'ha90e4b_dbowner__main_db_dbowner__s3')
 AND c.relkind IN ('r', 'v', 'm', 'i', 'S', 's', 'f')
 ORDER BY n.nspname, c.relkind, c.relname;
 GO
 ~~START~~
 name#!#name#!#text#!#name
-dbowner__main_db_dbowner__s1#!#dbowner__seq1_renamed#!#sequence#!#dbowner__main_db_dbowner__u1_bbfobj
-dbowner__main_db_dbowner__s1#!#dbowner__idx1dbowner__t1_rename201f1e94f908c7f8ec372fb904752258#!#index#!#dbowner__main_db_dbowner__u1_bbfobj
-dbowner__main_db_dbowner__s1#!#dbowner__t11#!#table#!#dbowner__main_db_dbowner__u1_bbfobj
-dbowner__main_db_dbowner__s1#!#dbowner__t1_renamed#!#table#!#dbowner__main_db_dbowner__u1_bbfobj
-dbowner__main_db_dbowner__s1#!#dbowner__v1_renamed#!#view#!#dbowner__main_db_dbowner__u1_bbfobj
-dbowner__main_db_dbowner__s3#!#dbowner__seq3_renamed#!#sequence#!#dbowner__main_db_dbowner__u1_bbfobj
-dbowner__main_db_dbowner__s3#!#dbowner__t3_renamed#!#table#!#dbowner__main_db_dbowner__u1_bbfobj
-dbowner__main_db_dbowner__s3#!#dbowner__v3_renamed#!#view#!#dbowner__main_db_dbowner__u1_bbfobj
+ha90e4b_dbowner__main_db_dbowner__s1#!#dbowner__seq1_renamed#!#sequence#!#ha90e4b_dbowner__main_db_dbowner__u1_bbfobj
+ha90e4b_dbowner__main_db_dbowner__s1#!#dbowner__idx1dbowner__t1_rename201f1e94f908c7f8ec372fb904752258#!#index#!#ha90e4b_dbowner__main_db_dbowner__u1_bbfobj
+ha90e4b_dbowner__main_db_dbowner__s1#!#dbowner__t11#!#table#!#ha90e4b_dbowner__main_db_dbowner__u1_bbfobj
+ha90e4b_dbowner__main_db_dbowner__s1#!#dbowner__t1_renamed#!#table#!#ha90e4b_dbowner__main_db_dbowner__u1_bbfobj
+ha90e4b_dbowner__main_db_dbowner__s1#!#dbowner__v1_renamed#!#view#!#ha90e4b_dbowner__main_db_dbowner__u1_bbfobj
+ha90e4b_dbowner__main_db_dbowner__s3#!#dbowner__seq3_renamed#!#sequence#!#ha90e4b_dbowner__main_db_dbowner__u1_bbfobj
+ha90e4b_dbowner__main_db_dbowner__s3#!#dbowner__t3_renamed#!#table#!#ha90e4b_dbowner__main_db_dbowner__u1_bbfobj
+ha90e4b_dbowner__main_db_dbowner__s3#!#dbowner__v3_renamed#!#view#!#ha90e4b_dbowner__main_db_dbowner__u1_bbfobj
 ~~END~~
 
 
--- tsql user=dbowner__l1 password=123
+-- tsql user=ha90e4b_dbowner__l1 password=123
 exec sp_rename 'dbowner__s1.dbowner__t1_renamed', 'dbowner__t1', 'object'
 go
 exec sp_rename 'dbowner__s1.dbowner__t1.a_renamed', 'a', 'column'
@@ -549,14 +549,14 @@ go
 SELECT proname,
        proowner::regrole
 FROM pg_proc
-WHERE pronamespace::regnamespace::text = 'dbowner__main_db_dbowner__s2'
+WHERE pronamespace::regnamespace::text = 'ha90e4b_dbowner__main_db_dbowner__s2'
 ORDER BY proname;
 GO
 ~~START~~
 name#!#regrole
-dbowner__f2_renamed#!#dbowner__main_db_dbowner__u2
-dbowner__p2_renamed#!#dbowner__main_db_dbowner__u2
-dbowner__trg2#!#dbowner__main_db_dbowner__u2
+dbowner__f2_renamed#!#ha90e4b_dbowner__main_db_dbowner__u2
+dbowner__p2_renamed#!#ha90e4b_dbowner__main_db_dbowner__u2
+dbowner__trg2#!#ha90e4b_dbowner__main_db_dbowner__u2
 ~~END~~
 
 
@@ -576,20 +576,20 @@ SELECT
     pg_catalog.pg_get_userbyid(c.relowner) AS owner
 FROM pg_catalog.pg_class c
 LEFT JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
-WHERE n.nspname = 'dbowner__main_db_dbowner__s2'
+WHERE n.nspname = 'ha90e4b_dbowner__main_db_dbowner__s2'
 AND c.relkind IN ('r', 'v', 'm', 'i', 'S', 's', 'f')
 ORDER BY n.nspname, c.relkind, c.relname;
 GO
 ~~START~~
 name#!#name#!#text#!#name
-dbowner__main_db_dbowner__s2#!#dbowner__seq2_renamed#!#sequence#!#dbowner__main_db_dbowner__u2
-dbowner__main_db_dbowner__s2#!#dbowner__idx2dbowner__t2_rename125921e4886005da5e6305bfa288d0e1#!#index#!#dbowner__main_db_dbowner__u2
-dbowner__main_db_dbowner__s2#!#dbowner__t2_renamed#!#table#!#dbowner__main_db_dbowner__u2
-dbowner__main_db_dbowner__s2#!#dbowner__v2_renamed#!#view#!#dbowner__main_db_dbowner__u2
+ha90e4b_dbowner__main_db_dbowner__s2#!#dbowner__seq2_renamed#!#sequence#!#ha90e4b_dbowner__main_db_dbowner__u2
+ha90e4b_dbowner__main_db_dbowner__s2#!#dbowner__idx2dbowner__t2_rename125921e4886005da5e6305bfa288d0e1#!#index#!#ha90e4b_dbowner__main_db_dbowner__u2
+ha90e4b_dbowner__main_db_dbowner__s2#!#dbowner__t2_renamed#!#table#!#ha90e4b_dbowner__main_db_dbowner__u2
+ha90e4b_dbowner__main_db_dbowner__s2#!#dbowner__v2_renamed#!#view#!#ha90e4b_dbowner__main_db_dbowner__u2
 ~~END~~
 
 
--- tsql user=dbowner__l1 password=123
+-- tsql user=ha90e4b_dbowner__l1 password=123
 exec sp_rename 'dbowner__s2.dbowner__t2_renamed', 'dbowner__t2', 'object'
 go
 exec sp_rename 'dbowner__s2.dbowner__t2.a_renamed', 'a', 'column'
@@ -629,24 +629,24 @@ go
 
 -- psql
 select schema_name, object_name, permission, grantee, grantor from sys.babelfish_schema_permissions
-where grantee IN ('dbowner__main_db_guest', 'dbowner__main_db_dbowner__u1', 'dbowner__main_db_dbowner__u2') order by permission;
+where grantee IN ('ha90e4b_dbowner__main_db_guest', 'ha90e4b_dbowner__main_db_dbowner__u1', 'ha90e4b_dbowner__main_db_dbowner__u2') order by permission;
 GO
 ~~START~~
 "sys"."varchar"#!#"sys"."varchar"#!#int4#!#"sys"."varchar"#!#"sys"."varchar"
-dbowner__s1#!#dbowner__t1#!#1#!#dbowner__main_db_dbowner__u2#!#<NULL>
-dbowner__s2#!#ALL#!#1#!#dbowner__main_db_guest#!#<NULL>
-dbowner__s1#!#ALL#!#2#!#dbowner__main_db_dbowner__u2#!#<NULL>
-dbo#!#dbowner__t0#!#2#!#dbowner__main_db_dbowner__u2#!#<NULL>
-dbowner__s3#!#ALL#!#4#!#dbowner__main_db_dbowner__u2#!#<NULL>
-dbowner__s2#!#dbowner__t2#!#4#!#dbowner__main_db_dbowner__u1#!#<NULL>
-dbowner__s3#!#dbowner__t3#!#8#!#dbowner__main_db_dbowner__u2#!#<NULL>
-dbo#!#ALL#!#8#!#dbowner__main_db_dbowner__u2#!#<NULL>
-dbowner__s3#!#dbowner__p3#!#128#!#dbowner__main_db_dbowner__u1#!#<NULL>
-dbowner__s1#!#dbowner__f1#!#128#!#dbowner__main_db_dbowner__u1#!#<NULL>
+dbowner__s1#!#dbowner__t1#!#1#!#ha90e4b_dbowner__main_db_dbowner__u2#!#<NULL>
+dbowner__s2#!#ALL#!#1#!#ha90e4b_dbowner__main_db_guest#!#<NULL>
+dbowner__s1#!#ALL#!#2#!#ha90e4b_dbowner__main_db_dbowner__u2#!#<NULL>
+dbo#!#dbowner__t0#!#2#!#ha90e4b_dbowner__main_db_dbowner__u2#!#<NULL>
+dbowner__s3#!#ALL#!#4#!#ha90e4b_dbowner__main_db_dbowner__u2#!#<NULL>
+dbowner__s2#!#dbowner__t2#!#4#!#ha90e4b_dbowner__main_db_dbowner__u1#!#<NULL>
+dbowner__s3#!#dbowner__t3#!#8#!#ha90e4b_dbowner__main_db_dbowner__u2#!#<NULL>
+dbo#!#ALL#!#8#!#ha90e4b_dbowner__main_db_dbowner__u2#!#<NULL>
+dbowner__s3#!#dbowner__p3#!#128#!#ha90e4b_dbowner__main_db_dbowner__u1#!#<NULL>
+dbowner__s1#!#dbowner__f1#!#128#!#ha90e4b_dbowner__main_db_dbowner__u1#!#<NULL>
 ~~END~~
 
 
--- tsql user=dbowner__l1 password=123
+-- tsql user=ha90e4b_dbowner__l1 password=123
 revoke select on schema::dbowner__s1 to dbowner__u2
 go
 revoke insert on schema::dbowner__s2 to guest
@@ -670,7 +670,7 @@ go
 
 -- tsql
 -- Adding a member to db_owner role should not affect other user's privileges
-use dbowner__main_db
+use ha90e4b_dbowner__main_db
 go
 alter role db_owner drop member dbowner__u1
 go
@@ -702,9 +702,9 @@ dbowner__u1#!#db_owner
 DROP TABLE #db_owner_roles;
 go
 
--- tsql user=dbowner__l2 password=123
+-- tsql user=ha90e4b_dbowner__l2 password=123
 -- GRANT on dbowner__u2 should allow it to still access objects in schema
-use dbowner__main_db
+use ha90e4b_dbowner__main_db
 go
 select * from dbowner__s0.dbowner__t00
 go
@@ -735,78 +735,78 @@ go
 
 -- psql
 select schema_name, object_name, permission, grantee, grantor from sys.babelfish_schema_permissions
-where grantee IN ('dbowner__main_db_guest', 'dbowner__main_db_dbowner__u1', 'dbowner__main_db_dbowner__u2') order by permission;
+where grantee IN ('ha90e4b_dbowner__main_db_guest', 'ha90e4b_dbowner__main_db_dbowner__u1', 'ha90e4b_dbowner__main_db_dbowner__u2') order by permission;
 GO
 ~~START~~
 "sys"."varchar"#!#"sys"."varchar"#!#int4#!#"sys"."varchar"#!#"sys"."varchar"
 ~~END~~
 
 
--- tsql user=dbowner__l1 password=123
+-- tsql user=ha90e4b_dbowner__l1 password=123
 -- CASE 4: Able to ALTER ANY USER
-select rolname, login_name, default_schema_name, default_language_name from babelfish_authid_user_ext where rolname in ('dbowner__main_db_dbowner__u1', 'dbowner__main_db_new_dbowner__u2') order by rolname
+select rolname, login_name, default_schema_name, default_language_name from babelfish_authid_user_ext where rolname in ('ha90e4b_dbowner__main_db_dbowner__u1', 'ha90e4b_dbowner__main_db_new_dbowner__u2') order by rolname
 go
 ~~START~~
 varchar#!#varchar#!#nvarchar#!#nvarchar
-dbowner__main_db_dbowner__u1#!#dbowner__l1#!#dbo#!#English
+ha90e4b_dbowner__main_db_dbowner__u1#!#ha90e4b_dbowner__l1#!#dbo#!#English
 ~~END~~
 
 alter user dbowner__u1 with default_schema = dbowner__s1
 go
 alter user dbowner__u2 with default_schema = dbo
 go
-alter user dbowner__u2 with login = dbowner__temp
+alter user dbowner__u2 with login = ha90e4b_dbowner__temp
 go
 alter user dbowner__u2 with name = new_dbowner__u2
 go
-select rolname, login_name, default_schema_name, default_language_name from babelfish_authid_user_ext where rolname in ('dbowner__main_db_dbowner__u1', 'dbowner__main_db_new_dbowner__u2') order by rolname
+select rolname, login_name, default_schema_name, default_language_name from babelfish_authid_user_ext where rolname in ('ha90e4b_dbowner__main_db_dbowner__u1', 'ha90e4b_dbowner__main_db_new_dbowner__u2') order by rolname
 go
 ~~START~~
 varchar#!#varchar#!#nvarchar#!#nvarchar
-dbowner__main_db_dbowner__u1#!#dbowner__l1#!#dbowner__s1#!#English
-dbowner__main_db_new_dbowner__u2#!#dbowner__temp#!#dbo#!#English
+ha90e4b_dbowner__main_db_dbowner__u1#!#ha90e4b_dbowner__l1#!#dbowner__s1#!#English
+ha90e4b_dbowner__main_db_new_dbowner__u2#!#ha90e4b_dbowner__temp#!#dbo#!#English
 ~~END~~
 
 select sys.user_name(), sys.suser_name(), is_member('db_owner')
 go
 ~~START~~
 nvarchar#!#nvarchar#!#int
-dbowner__u1#!#dbowner__l1#!#1
+dbowner__u1#!#ha90e4b_dbowner__l1#!#1
 ~~END~~
 
 alter user new_dbowner__u2 with default_schema = dbo
 go
-alter user new_dbowner__u2 with login = dbowner__l2
+alter user new_dbowner__u2 with login = ha90e4b_dbowner__l2
 go
 alter user new_dbowner__u2 with name = dbowner__u2
 go
-alter user dbowner__u1 with login = dbowner__temp
+alter user dbowner__u1 with login = ha90e4b_dbowner__temp
 go
 select sys.user_name(), sys.suser_name(), is_member('db_owner')
 go
 ~~START~~
 nvarchar#!#nvarchar#!#int
-guest#!#dbowner__l1#!#0
+guest#!#ha90e4b_dbowner__l1#!#0
 ~~END~~
 
-select rolname, login_name, default_schema_name, default_language_name from babelfish_authid_user_ext where rolname in ('dbowner__main_db_dbowner__u1', 'dbowner__main_db_new_dbowner__u2') order by rolname
+select rolname, login_name, default_schema_name, default_language_name from babelfish_authid_user_ext where rolname in ('ha90e4b_dbowner__main_db_dbowner__u1', 'ha90e4b_dbowner__main_db_new_dbowner__u2') order by rolname
 go
 ~~START~~
 varchar#!#varchar#!#nvarchar#!#nvarchar
-dbowner__main_db_dbowner__u1#!#dbowner__temp#!#dbowner__s1#!#English
+ha90e4b_dbowner__main_db_dbowner__u1#!#ha90e4b_dbowner__temp#!#dbowner__s1#!#English
 ~~END~~
 
-alter user dbowner__u1 with login = dbowner__l1
+alter user dbowner__u1 with login = ha90e4b_dbowner__l1
 go
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: Current user does not have privileges to change login)~~
 
-select rolname, login_name, default_schema_name, default_language_name from babelfish_authid_user_ext where rolname in ('dbowner__main_db_dbowner__u1', 'dbowner__main_db_new_dbowner__u2') order by rolname
+select rolname, login_name, default_schema_name, default_language_name from babelfish_authid_user_ext where rolname in ('ha90e4b_dbowner__main_db_dbowner__u1', 'ha90e4b_dbowner__main_db_new_dbowner__u2') order by rolname
 go
 ~~START~~
 varchar#!#varchar#!#nvarchar#!#nvarchar
-dbowner__main_db_dbowner__u1#!#dbowner__temp#!#dbowner__s1#!#English
+ha90e4b_dbowner__main_db_dbowner__u1#!#ha90e4b_dbowner__temp#!#dbowner__s1#!#English
 ~~END~~
 
 select name from sys.database_principals order by name
@@ -828,7 +828,7 @@ sys
 
 
 -- tsql
-use dbowner__main_db
+use ha90e4b_dbowner__main_db
 go
 exec sp_droprolemember 'db_owner', 'dbowner__u1'
 go
@@ -842,7 +842,7 @@ exec sp_addrolemember 'db_owner', 'dbowner__u1'
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: Internal role "dbowner__main_db_dbowner__u1_bbfobj" could not be created because a role already exists with the same name)~~
+~~ERROR (Message: Internal role "ha90e4b_dbowner__main_db_dbowner__u1_bbfobj" could not be created because a role already exists with the same name)~~
 
 drop role dbowner__u1_bbfobj
 go
@@ -851,13 +851,13 @@ exec sp_addrolemember 'db_owner', 'dbowner__u1' -- adding again should not throw
 go
 exec sp_addrolemember 'db_owner', 'dbowner__u1' -- adding again should not throw error
 go
-alter user dbowner__u1 with login = dbowner__l1
+alter user dbowner__u1 with login = ha90e4b_dbowner__l1
 go
 
--- terminate-tsql-conn user=dbowner__l1 password=123
+-- terminate-tsql-conn user=ha90e4b_dbowner__l1 password=123
 
--- tsql user=dbowner__l1 password=123
-use dbowner__main_db
+-- tsql user=ha90e4b_dbowner__l1 password=123
+use ha90e4b_dbowner__main_db
 go
 select sys.user_name(), is_member('db_owner')
 go
@@ -866,11 +866,11 @@ nvarchar#!#int
 dbowner__u1#!#1
 ~~END~~
 
-select rolname, login_name, default_schema_name, default_language_name from babelfish_authid_user_ext where rolname in ('dbowner__main_db_dbowner__u1', 'dbowner__main_db_new_dbowner__u2') order by rolname
+select rolname, login_name, default_schema_name, default_language_name from babelfish_authid_user_ext where rolname in ('ha90e4b_dbowner__main_db_dbowner__u1', 'ha90e4b_dbowner__main_db_new_dbowner__u2') order by rolname
 go
 ~~START~~
 varchar#!#varchar#!#nvarchar#!#nvarchar
-dbowner__main_db_dbowner__u1#!#dbowner__l1#!#dbowner__s1#!#English
+ha90e4b_dbowner__main_db_dbowner__u1#!#ha90e4b_dbowner__l1#!#dbowner__s1#!#English
 ~~END~~
 
 select name from sys.database_principals order by name
@@ -895,8 +895,8 @@ sys
 ~~END~~
 
 
--- tsql user=dbowner__l2 password=123
-use dbowner__main_db
+-- tsql user=ha90e4b_dbowner__l2 password=123
+use ha90e4b_dbowner__main_db
 go
 select is_member('db_owner')
 go
@@ -1069,17 +1069,17 @@ sys
 SELECT proname,
        proowner::regrole
 FROM pg_proc
-WHERE pronamespace::regnamespace::text = 'dbowner__main_db_dbowner__s1'
-OR pronamespace::regnamespace::text = 'dbowner__main_db_dbowner__s3'
+WHERE pronamespace::regnamespace::text = 'ha90e4b_dbowner__main_db_dbowner__s1'
+OR pronamespace::regnamespace::text = 'ha90e4b_dbowner__main_db_dbowner__s3'
 ORDER BY proname;
 GO
 ~~START~~
 name#!#regrole
-dbowner__f1#!#dbowner__main_db_dbowner__u1_bbfobj
-dbowner__f3#!#dbowner__main_db_dbowner__u1_bbfobj
-dbowner__p1#!#dbowner__main_db_dbowner__u1_bbfobj
-dbowner__p3#!#dbowner__main_db_dbowner__u1_bbfobj
-dbowner__trg1#!#dbowner__main_db_dbowner__u1_bbfobj
+dbowner__f1#!#ha90e4b_dbowner__main_db_dbowner__u1_bbfobj
+dbowner__f3#!#ha90e4b_dbowner__main_db_dbowner__u1_bbfobj
+dbowner__p1#!#ha90e4b_dbowner__main_db_dbowner__u1_bbfobj
+dbowner__p3#!#ha90e4b_dbowner__main_db_dbowner__u1_bbfobj
+dbowner__trg1#!#ha90e4b_dbowner__main_db_dbowner__u1_bbfobj
 ~~END~~
 
 
@@ -1099,20 +1099,20 @@ SELECT
     pg_catalog.pg_get_userbyid(c.relowner) AS owner
 FROM pg_catalog.pg_class c
 LEFT JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
-WHERE (n.nspname = 'dbowner__main_db_dbowner__s1' OR n.nspname = 'dbowner__main_db_dbowner__s3')
+WHERE (n.nspname = 'ha90e4b_dbowner__main_db_dbowner__s1' OR n.nspname = 'ha90e4b_dbowner__main_db_dbowner__s3')
 AND c.relkind IN ('r', 'v', 'm', 'i', 'S', 's', 'f')
 ORDER BY n.nspname, c.relkind, c.relname;
 GO
 ~~START~~
 name#!#name#!#text#!#name
-dbowner__main_db_dbowner__s1#!#dbowner__seq1#!#sequence#!#dbowner__main_db_dbowner__u1_bbfobj
-dbowner__main_db_dbowner__s1#!#dbowner__idx1dbowner__t1051d92a6c0688536803636483cfc1e78#!#index#!#dbowner__main_db_dbowner__u1_bbfobj
-dbowner__main_db_dbowner__s1#!#dbowner__t1#!#table#!#dbowner__main_db_dbowner__u1_bbfobj
-dbowner__main_db_dbowner__s1#!#dbowner__t11#!#table#!#dbowner__main_db_dbowner__u1_bbfobj
-dbowner__main_db_dbowner__s1#!#dbowner__v1#!#view#!#dbowner__main_db_dbowner__u1_bbfobj
-dbowner__main_db_dbowner__s3#!#dbowner__seq3#!#sequence#!#dbowner__main_db_dbowner__u1_bbfobj
-dbowner__main_db_dbowner__s3#!#dbowner__t3#!#table#!#dbowner__main_db_dbowner__u1_bbfobj
-dbowner__main_db_dbowner__s3#!#dbowner__v3#!#view#!#dbowner__main_db_dbowner__u1_bbfobj
+ha90e4b_dbowner__main_db_dbowner__s1#!#dbowner__seq1#!#sequence#!#ha90e4b_dbowner__main_db_dbowner__u1_bbfobj
+ha90e4b_dbowner__main_db_dbowner__s1#!#dbowner__idx1dbowner__t1051d92a6c0688536803636483cfc1e78#!#index#!#ha90e4b_dbowner__main_db_dbowner__u1_bbfobj
+ha90e4b_dbowner__main_db_dbowner__s1#!#dbowner__t1#!#table#!#ha90e4b_dbowner__main_db_dbowner__u1_bbfobj
+ha90e4b_dbowner__main_db_dbowner__s1#!#dbowner__t11#!#table#!#ha90e4b_dbowner__main_db_dbowner__u1_bbfobj
+ha90e4b_dbowner__main_db_dbowner__s1#!#dbowner__v1#!#view#!#ha90e4b_dbowner__main_db_dbowner__u1_bbfobj
+ha90e4b_dbowner__main_db_dbowner__s3#!#dbowner__seq3#!#sequence#!#ha90e4b_dbowner__main_db_dbowner__u1_bbfobj
+ha90e4b_dbowner__main_db_dbowner__s3#!#dbowner__t3#!#table#!#ha90e4b_dbowner__main_db_dbowner__u1_bbfobj
+ha90e4b_dbowner__main_db_dbowner__s3#!#dbowner__v3#!#view#!#ha90e4b_dbowner__main_db_dbowner__u1_bbfobj
 ~~END~~
 
 
@@ -1127,15 +1127,15 @@ JOIN
 ON
     ns.nspowner = r.oid
 WHERE
-    ns.nspname IN ('dbowner__main_db_dbowner__s1', 'dbowner__main_db_dbowner__s3', 'dbowner__main_db_dbowner__sch_u2', 'dbowner__main_db_dbowner__sch_db_owner')
+    ns.nspname IN ('ha90e4b_dbowner__main_db_dbowner__s1', 'ha90e4b_dbowner__main_db_dbowner__s3', 'ha90e4b_dbowner__main_db_dbowner__sch_u2', 'ha90e4b_dbowner__main_db_dbowner__sch_db_owner')
 ORDER BY ns.nspname;
 GO
 ~~START~~
 name#!#name
-dbowner__main_db_dbowner__u1_bbfobj#!#dbowner__main_db_dbowner__s1
-dbowner__main_db_dbowner__u1_bbfobj#!#dbowner__main_db_dbowner__s3
-dbowner__main_db_db_owner#!#dbowner__main_db_dbowner__sch_db_owner
-dbowner__main_db_dbowner__u2#!#dbowner__main_db_dbowner__sch_u2
+ha90e4b_dbowner__main_db_dbowner__u1_bbfobj#!#ha90e4b_dbowner__main_db_dbowner__s1
+ha90e4b_dbowner__main_db_dbowner__u1_bbfobj#!#ha90e4b_dbowner__main_db_dbowner__s3
+ha90e4b_dbowner__main_db_db_owner#!#ha90e4b_dbowner__main_db_dbowner__sch_db_owner
+ha90e4b_dbowner__main_db_dbowner__u2#!#ha90e4b_dbowner__main_db_dbowner__sch_u2
 ~~END~~
 
 
@@ -1305,12 +1305,12 @@ JOIN
 ON
     ns.nspowner = r.oid
 WHERE
-    ns.nspname = 'dbowner__main_db_dbowner__sch_u1'
+    ns.nspname = 'ha90e4b_dbowner__main_db_dbowner__sch_u1'
 ORDER BY ns.nspname;
 GO
 ~~START~~
 varchar#!#varchar
-dbowner__main_db_dbowner__u1_bbfobj#!#dbowner__main_db_dbowner__sch_u1
+ha90e4b_dbowner__main_db_dbowner__u1_bbfobj#!#ha90e4b_dbowner__main_db_dbowner__sch_u1
 ~~END~~
 
 
@@ -1342,7 +1342,7 @@ go
 
 -- psql
 -- Before anything, let's check if internal role linking/delinking got reverted as expected
-SELECT rolname FROM pg_roles WHERE rolname = 'dbowner__main_db_dbowner__u1_bbfobj'; -- "_bbfobj" role should not exist
+SELECT rolname FROM pg_roles WHERE rolname = 'ha90e4b_dbowner__main_db_dbowner__u1_bbfobj'; -- "_bbfobj" role should not exist
 go
 ~~START~~
 name
@@ -1354,7 +1354,7 @@ SELECT r.rolname AS parent_role
 FROM pg_auth_members m
 JOIN pg_roles r ON (m.roleid = r.oid)
 JOIN pg_roles mr ON (m.member = mr.oid)
-WHERE mr.rolname = 'dbowner__main_db_dbowner__u1'
+WHERE mr.rolname = 'ha90e4b_dbowner__main_db_dbowner__u1'
 ORDER BY r.rolname;
 go
 ~~START~~
@@ -1366,21 +1366,21 @@ SELECT r.rolname AS parent_role
 FROM pg_auth_members m
 JOIN pg_roles r ON (m.roleid = r.oid)
 JOIN pg_roles mr ON (m.member = mr.oid)
-WHERE mr.rolname = 'dbowner__main_db_db_owner'
+WHERE mr.rolname = 'ha90e4b_dbowner__main_db_db_owner'
 ORDER BY r.rolname;
 go
 ~~START~~
 name
-dbowner__main_db_db_accessadmin
-dbowner__main_db_db_datareader
-dbowner__main_db_db_datawriter
-dbowner__main_db_db_ddladmin
-dbowner__main_db_db_securityadmin
-dbowner__main_db_dbowner__r1
-dbowner__main_db_dbowner__r2
-dbowner__main_db_dbowner__u1
-dbowner__main_db_dbowner__u2
-dbowner__main_db_guest
+ha90e4b_dbowner__main_db_db_accessadmin
+ha90e4b_dbowner__main_db_db_datareader
+ha90e4b_dbowner__main_db_db_datawriter
+ha90e4b_dbowner__main_db_db_ddladmin
+ha90e4b_dbowner__main_db_db_securityadmin
+ha90e4b_dbowner__main_db_dbowner__r1
+ha90e4b_dbowner__main_db_dbowner__r2
+ha90e4b_dbowner__main_db_dbowner__u1
+ha90e4b_dbowner__main_db_dbowner__u2
+ha90e4b_dbowner__main_db_guest
 ~~END~~
 
 
@@ -1388,16 +1388,16 @@ SELECT r.rolname AS parent_role
 FROM pg_auth_members m
 JOIN pg_roles r ON (m.roleid = r.oid)
 JOIN pg_roles mr ON (m.member = mr.oid)
-WHERE mr.rolname = 'dbowner__main_db_dbo'
+WHERE mr.rolname = 'ha90e4b_dbowner__main_db_dbo'
 ORDER BY r.rolname;
 go
 ~~START~~
 name
-dbowner__main_db_db_owner
+ha90e4b_dbowner__main_db_db_owner
 ~~END~~
 
 
--- tsql user=dbowner__l1 password=123
+-- tsql user=ha90e4b_dbowner__l1 password=123
 select is_member('db_owner')
 go
 ~~START~~
@@ -1558,13 +1558,13 @@ alter function dbo.dbowner__f0() returns int as begin return 1345 end
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for schema dbowner__main_db_dbo)~~
+~~ERROR (Message: permission denied for schema ha90e4b_dbowner__main_db_dbo)~~
 
 alter procedure dbo.dbowner__p0 as select 2345
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for schema dbowner__main_db_dbo)~~
+~~ERROR (Message: permission denied for schema ha90e4b_dbowner__main_db_dbo)~~
 
 create role dbowner__r3
 go
@@ -1578,7 +1578,7 @@ go
 
 ~~ERROR (Message: User does not have permission to perform this action.)~~
 
-create user dbowner__temp for login dbowner__temp
+create user ha90e4b_dbowner__temp for login ha90e4b_dbowner__temp
 go
 ~~ERROR (Code: 33557097)~~
 
@@ -1588,7 +1588,7 @@ alter role dbowner__r1 add member dbowner__u2
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: Current login dbowner__l1 does not have permission to alter role dbowner__main_db_dbowner__r1)~~
+~~ERROR (Message: Current login ha90e4b_dbowner__l1 does not have permission to alter role ha90e4b_dbowner__main_db_dbowner__r1)~~
 
 drop user dbowner__u2
 go
@@ -1614,17 +1614,17 @@ go
 SELECT proname,
        proowner::regrole
 FROM pg_proc
-WHERE pronamespace::regnamespace::text = 'dbowner__main_db_dbowner__s1'
-OR pronamespace::regnamespace::text = 'dbowner__main_db_dbowner__s3'
+WHERE pronamespace::regnamespace::text = 'ha90e4b_dbowner__main_db_dbowner__s1'
+OR pronamespace::regnamespace::text = 'ha90e4b_dbowner__main_db_dbowner__s3'
 ORDER BY proname;
 GO
 ~~START~~
 name#!#regrole
-dbowner__f1#!#dbowner__main_db_dbowner__u1
-dbowner__f3#!#dbowner__main_db_dbowner__u1
-dbowner__p1#!#dbowner__main_db_dbowner__u1
-dbowner__p3#!#dbowner__main_db_dbowner__u1
-dbowner__trg1#!#dbowner__main_db_dbowner__u1
+dbowner__f1#!#ha90e4b_dbowner__main_db_dbowner__u1
+dbowner__f3#!#ha90e4b_dbowner__main_db_dbowner__u1
+dbowner__p1#!#ha90e4b_dbowner__main_db_dbowner__u1
+dbowner__p3#!#ha90e4b_dbowner__main_db_dbowner__u1
+dbowner__trg1#!#ha90e4b_dbowner__main_db_dbowner__u1
 ~~END~~
 
 
@@ -1644,20 +1644,20 @@ SELECT
     pg_catalog.pg_get_userbyid(c.relowner) AS owner
 FROM pg_catalog.pg_class c
 LEFT JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
-WHERE (n.nspname = 'dbowner__main_db_dbowner__s1' OR n.nspname = 'dbowner__main_db_dbowner__s3')
+WHERE (n.nspname = 'ha90e4b_dbowner__main_db_dbowner__s1' OR n.nspname = 'ha90e4b_dbowner__main_db_dbowner__s3')
 AND c.relkind IN ('r', 'v', 'm', 'i', 'S', 's', 'f')
 ORDER BY n.nspname, c.relkind, c.relname;
 GO
 ~~START~~
 name#!#name#!#text#!#name
-dbowner__main_db_dbowner__s1#!#dbowner__seq1#!#sequence#!#dbowner__main_db_dbowner__u1
-dbowner__main_db_dbowner__s1#!#dbowner__idx1dbowner__t1051d92a6c0688536803636483cfc1e78#!#index#!#dbowner__main_db_dbowner__u1
-dbowner__main_db_dbowner__s1#!#dbowner__t1#!#table#!#dbowner__main_db_dbowner__u1
-dbowner__main_db_dbowner__s1#!#dbowner__t11#!#table#!#dbowner__main_db_dbowner__u1
-dbowner__main_db_dbowner__s1#!#dbowner__v1#!#view#!#dbowner__main_db_dbowner__u1
-dbowner__main_db_dbowner__s3#!#dbowner__seq3#!#sequence#!#dbowner__main_db_dbowner__u1
-dbowner__main_db_dbowner__s3#!#dbowner__t3#!#table#!#dbowner__main_db_dbowner__u1
-dbowner__main_db_dbowner__s3#!#dbowner__v3#!#view#!#dbowner__main_db_dbowner__u1
+ha90e4b_dbowner__main_db_dbowner__s1#!#dbowner__seq1#!#sequence#!#ha90e4b_dbowner__main_db_dbowner__u1
+ha90e4b_dbowner__main_db_dbowner__s1#!#dbowner__idx1dbowner__t1051d92a6c0688536803636483cfc1e78#!#index#!#ha90e4b_dbowner__main_db_dbowner__u1
+ha90e4b_dbowner__main_db_dbowner__s1#!#dbowner__t1#!#table#!#ha90e4b_dbowner__main_db_dbowner__u1
+ha90e4b_dbowner__main_db_dbowner__s1#!#dbowner__t11#!#table#!#ha90e4b_dbowner__main_db_dbowner__u1
+ha90e4b_dbowner__main_db_dbowner__s1#!#dbowner__v1#!#view#!#ha90e4b_dbowner__main_db_dbowner__u1
+ha90e4b_dbowner__main_db_dbowner__s3#!#dbowner__seq3#!#sequence#!#ha90e4b_dbowner__main_db_dbowner__u1
+ha90e4b_dbowner__main_db_dbowner__s3#!#dbowner__t3#!#table#!#ha90e4b_dbowner__main_db_dbowner__u1
+ha90e4b_dbowner__main_db_dbowner__s3#!#dbowner__v3#!#view#!#ha90e4b_dbowner__main_db_dbowner__u1
 ~~END~~
 
 
@@ -1672,16 +1672,16 @@ JOIN
 ON
     ns.nspowner = r.oid
 WHERE
-    ns.nspname IN ('dbowner__main_db_dbowner__s1', 'dbowner__main_db_dbowner__s3', 'dbowner__main_db_dbowner__sch_u1', 'dbowner__main_db_dbowner__sch_u2', 'dbowner__main_db_dbowner__sch_db_owner')
+    ns.nspname IN ('ha90e4b_dbowner__main_db_dbowner__s1', 'ha90e4b_dbowner__main_db_dbowner__s3', 'ha90e4b_dbowner__main_db_dbowner__sch_u1', 'ha90e4b_dbowner__main_db_dbowner__sch_u2', 'ha90e4b_dbowner__main_db_dbowner__sch_db_owner')
 ORDER BY ns.nspname;
 GO
 ~~START~~
 name#!#name
-dbowner__main_db_dbowner__u1#!#dbowner__main_db_dbowner__s1
-dbowner__main_db_dbowner__u1#!#dbowner__main_db_dbowner__s3
-dbowner__main_db_db_owner#!#dbowner__main_db_dbowner__sch_db_owner
-dbowner__main_db_dbowner__u1#!#dbowner__main_db_dbowner__sch_u1
-dbowner__main_db_dbowner__u2#!#dbowner__main_db_dbowner__sch_u2
+ha90e4b_dbowner__main_db_dbowner__u1#!#ha90e4b_dbowner__main_db_dbowner__s1
+ha90e4b_dbowner__main_db_dbowner__u1#!#ha90e4b_dbowner__main_db_dbowner__s3
+ha90e4b_dbowner__main_db_db_owner#!#ha90e4b_dbowner__main_db_dbowner__sch_db_owner
+ha90e4b_dbowner__main_db_dbowner__u1#!#ha90e4b_dbowner__main_db_dbowner__sch_u1
+ha90e4b_dbowner__main_db_dbowner__u2#!#ha90e4b_dbowner__main_db_dbowner__sch_u2
 ~~END~~
 
 
@@ -1692,7 +1692,7 @@ go
 -- psql
 -- Need to terminate active session before cleaning up the login
 SELECT pg_terminate_backend(pid) FROM pg_stat_get_activity(NULL) 
-WHERE sys.suser_name(usesysid) = 'dbowner__l2' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
+WHERE sys.suser_name(usesysid) = 'ha90e4b_dbowner__l2' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
 GO
 ~~START~~
 bool
@@ -1708,7 +1708,7 @@ void
 ~~END~~
 
 
--- tsql user=dbowner__l1 password=123
+-- tsql user=ha90e4b_dbowner__l1 password=123
 select is_member('db_owner')
 go
 ~~START~~
@@ -1722,17 +1722,17 @@ create role dbowner__r3
 go
 create role dbowner__r4
 go
-create user dbowner__temp for login dbowner__temp
+create user ha90e4b_dbowner__temp for login ha90e4b_dbowner__temp
 go
-alter role dbowner__r1 add member dbowner__temp
+alter role dbowner__r1 add member ha90e4b_dbowner__temp
 go
-alter role dbowner__r3 add member dbowner__temp
+alter role dbowner__r3 add member ha90e4b_dbowner__temp
 go
 alter role dbowner__r3 add member dbowner__r1
 go
 alter role dbowner__r4 add member dbowner__r2
 go
-drop user dbowner__temp
+drop user ha90e4b_dbowner__temp
 go
 drop role dbowner__r1
 go
@@ -1832,7 +1832,7 @@ go
 alter role db_owner drop member dbowner__u1
 go
 
--- tsql user=dbowner__l1 password=123
+-- tsql user=ha90e4b_dbowner__l1 password=123
 select is_member('db_owner')
 go
 ~~START~~
@@ -1843,18 +1843,18 @@ int
 
 -- tsql
 -- CASE 7: Check if db_owner can drop the database
-create database dbowner__test_db
+create database ha90e4b_dbowner__test_db
 go
-use dbowner__test_db
+use ha90e4b_dbowner__test_db
 go
-create user dbowner__test_db_dbowner__u1 for login dbowner__l1
+create user dbowner__test_db_dbowner__u1 for login ha90e4b_dbowner__l1
 go
 alter role db_owner add member dbowner__test_db_dbowner__u1
 go
-use dbowner__main_db
+use ha90e4b_dbowner__main_db
 go
 
--- tsql user=dbowner__l1 password=123
+-- tsql user=ha90e4b_dbowner__l1 password=123
 select sys.user_name()
 go
 ~~START~~
@@ -1869,23 +1869,23 @@ int
 0
 ~~END~~
 
-drop database dbowner__test_db
+drop database ha90e4b_dbowner__test_db
 go
 
 -- tsql
 -- CASE 8: Check if there can be multiple db_owners
-create database dbowner__test_db
+create database ha90e4b_dbowner__test_db
 go
-use dbowner__test_db
+use ha90e4b_dbowner__test_db
 go
-create user dbowner__test_db_dbowner__u1 for login dbowner__l1
+create user dbowner__test_db_dbowner__u1 for login ha90e4b_dbowner__l1
 go
 alter role db_owner add member dbowner__test_db_dbowner__u1
 go
 
--- tsql user=dbowner__l1 password=123
+-- tsql user=ha90e4b_dbowner__l1 password=123
 -- CASE 9: Should be able to add other users to db_owner role as a member of db_owner
-use dbowner__test_db
+use ha90e4b_dbowner__test_db
 go
 select is_member('db_owner')
 go
@@ -1894,7 +1894,7 @@ int
 1
 ~~END~~
 
-create user dbowner__test_db_dbowner__u2 for login dbowner__l2
+create user dbowner__test_db_dbowner__u2 for login ha90e4b_dbowner__l2
 go
 alter role db_owner add member dbowner__test_db_dbowner__u2
 go
@@ -1921,7 +1921,7 @@ go
 -- psql
 -- Need to terminate active session before cleaning up the login
 SELECT pg_terminate_backend(pid) FROM pg_stat_get_activity(NULL) 
-WHERE sys.suser_name(usesysid) = 'dbowner__l1' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
+WHERE sys.suser_name(usesysid) = 'ha90e4b_dbowner__l1' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
 GO
 ~~START~~
 bool
@@ -1940,64 +1940,64 @@ void
 
 -- psql
 -- Check if dropping user, also drops the linked "_bbfobj" role
-select rolname from pg_authid where rolname like 'dbowner__test_db_%' order by rolname;
+select rolname from pg_authid where rolname like 'ha90e4b_dbowner__test_db_%' order by rolname;
 go
 ~~START~~
 name
-dbowner__test_db_db_accessadmin
-dbowner__test_db_db_datareader
-dbowner__test_db_db_datawriter
-dbowner__test_db_db_ddladmin
-dbowner__test_db_db_owner
-dbowner__test_db_db_securityadmin
-dbowner__test_db_dbo
-dbowner__test_db_dbowner__test_db_dbowner__u1
-dbowner__test_db_dbowner__test_db_dbowner__u1_bbfobj
-dbowner__test_db_dbowner__test_db_dbowner__u2
-dbowner__test_db_dbowner__test_db_dbowner__u2_bbfobj
-dbowner__test_db_guest
+ha90e4b_dbowner__test_db_db_accessadmin
+ha90e4b_dbowner__test_db_db_datareader
+ha90e4b_dbowner__test_db_db_datawriter
+ha90e4b_dbowner__test_db_db_ddladmin
+ha90e4b_dbowner__test_db_db_owner
+ha90e4b_dbowner__test_db_db_securityadmin
+ha90e4b_dbowner__test_db_dbo
+ha90e4b_dbowner__test_db_dbowner__test_db_dbowner__u1
+ha90e4b_dbowner__test_db_dbowner__test_db_dbowner__u1_bbfobj
+ha90e4b_dbowner__test_db_dbowner__test_db_dbowner__u2
+ha90e4b_dbowner__test_db_dbowner__test_db_dbowner__u2_bbfobj
+ha90e4b_dbowner__test_db_guest
 ~~END~~
 
 
 -- tsql
-use dbowner__test_db
+use ha90e4b_dbowner__test_db
 go
 drop user dbowner__test_db_dbowner__u1
 go
 drop user dbowner__test_db_dbowner__u2
 go
-use dbowner__main_db
+use ha90e4b_dbowner__main_db
 go
 
 -- psql
-select rolname from pg_authid where rolname like 'dbowner__test_db_%' order by rolname;
+select rolname from pg_authid where rolname like 'ha90e4b_dbowner__test_db_%' order by rolname;
 go
 ~~START~~
 name
-dbowner__test_db_db_accessadmin
-dbowner__test_db_db_datareader
-dbowner__test_db_db_datawriter
-dbowner__test_db_db_ddladmin
-dbowner__test_db_db_owner
-dbowner__test_db_db_securityadmin
-dbowner__test_db_dbo
-dbowner__test_db_guest
+ha90e4b_dbowner__test_db_db_accessadmin
+ha90e4b_dbowner__test_db_db_datareader
+ha90e4b_dbowner__test_db_db_datawriter
+ha90e4b_dbowner__test_db_db_ddladmin
+ha90e4b_dbowner__test_db_db_owner
+ha90e4b_dbowner__test_db_db_securityadmin
+ha90e4b_dbowner__test_db_dbo
+ha90e4b_dbowner__test_db_guest
 ~~END~~
 
 
 -- tsql
 -- CASE 11: Check if long database names and long user names work with db_owner role
-create database dbowner_averyveryveryveryveryveryveryveryveryveryverylongdatabasename -- 70 characters
+create database ha90e4b_dbowner_averyveryveryveryveryveryveryveryverylongdatabasename -- 70 characters
 go
-use dbowner_averyveryveryveryveryveryveryveryveryveryverylongdatabasename
+use ha90e4b_dbowner_averyveryveryveryveryveryveryveryverylongdatabasename
 go
-create user dbowner_averyveryveryveryveryveryveryveryveryveryverylongusername for login dbowner__temp -- 66 characters
+create user dbowner_averyveryveryveryveryveryveryveryveryveryverylongusername for login ha90e4b_dbowner__temp -- 66 characters
 go
 alter role db_owner add member dbowner_averyveryveryveryveryveryveryveryveryveryverylongusername
 go
 
--- tsql user=dbowner__temp password=123
-use dbowner_averyveryveryveryveryveryveryveryveryveryverylongdatabasename
+-- tsql user=ha90e4b_dbowner__temp password=123
+use ha90e4b_dbowner_averyveryveryveryveryveryveryveryverylongdatabasename
 go
 select is_member('db_owner')
 go
@@ -2061,7 +2061,7 @@ drop user dbowner_averyveryveryveryveryveryveryveryveryveryverylongusername
 go
 use master
 go
-drop database dbowner_averyveryveryveryveryveryveryveryveryveryverylongdatabasename
+drop database ha90e4b_dbowner_averyveryveryveryveryveryveryveryverylongdatabasename
 go
 
 -- Check for windows login

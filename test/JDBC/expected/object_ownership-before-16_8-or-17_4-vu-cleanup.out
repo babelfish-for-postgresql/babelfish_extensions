@@ -1,5 +1,5 @@
 /** DROP NEW OBJECTS **/
-use object_ownership_db;
+use h1cdcb5_object_ownership_db;
 go
 
 /** DROP OLD OBJECTS **/
@@ -104,14 +104,14 @@ drop role object_ownership_r1
 go
 drop user object_ownership_u1
 go
-drop login object_ownership_l1;
+drop login h1cdcb5_object_ownership_l1;
 go
 drop user object_ownership_u2
 go
-drop login object_ownership_l2;
+drop login h1cdcb5_object_ownership_l2;
 go
 
 use master
 go
-drop database object_ownership_db
+drop database h1cdcb5_object_ownership_db
 go

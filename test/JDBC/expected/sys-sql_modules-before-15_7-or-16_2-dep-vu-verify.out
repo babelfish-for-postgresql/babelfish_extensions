@@ -1,4 +1,4 @@
-EXEC sys_sql_modules_dep_vu_prepare_p1;
+EXEC hff0839_sys_sql_modules_dep_vu_prepare_p1;
 GO
 ~~START~~
 bit#!#bit
@@ -6,7 +6,7 @@ bit#!#bit
 ~~END~~
 
 
-SELECT * FROM sys_sql_modules_dep_vu_prepare_f2();
+SELECT * FROM hff0839_sys_sql_modules_dep_vu_prepare_f2();
 GO
 ~~START~~
 int
@@ -14,7 +14,7 @@ int
 ~~END~~
 
 
-SELECT * FROM sys_sql_modules_dep_vu_prepare_v1;
+SELECT * FROM hff0839_sys_sql_modules_dep_vu_prepare_v1;
 GO
 ~~START~~
 int#!#bit

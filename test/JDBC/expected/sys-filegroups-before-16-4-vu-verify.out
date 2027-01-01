@@ -9,7 +9,7 @@ PRIMARY#!#1#!#FG#!#ROWS_FILEGROUP#!#1#!#0#!#<NULL>#!#0#!#0#!#0
 ~~END~~
 
 
-SELECT * FROM sys_filegroups_vu_prepare_view
+SELECT * FROM h6ba800_sys_filegroups_vu_prepare_view
 GO
 ~~START~~
 varchar#!#int#!#char#!#nvarchar#!#bit#!#bit#!#uniqueidentifier#!#int#!#bit#!#bit
@@ -17,7 +17,7 @@ PRIMARY#!#1#!#FG#!#ROWS_FILEGROUP#!#1#!#0#!#<NULL>#!#0#!#0#!#0
 ~~END~~
 
 
-EXEC sys_filegroups_vu_prepare_proc
+EXEC h6ba800_sys_filegroups_vu_prepare_proc
 GO
 ~~START~~
 nvarchar#!#int#!#char#!#nvarchar#!#bit#!#bit#!#uniqueidentifier#!#int#!#bit#!#bit
@@ -25,7 +25,7 @@ PRIMARY#!#1#!#FG#!#ROWS_FILEGROUP#!#1#!#0#!#<NULL>#!#0#!#0#!#0
 ~~END~~
 
 
-SELECT dbo.sys_filegroups_vu_prepare_func()
+SELECT dbo.h6ba800_sys_filegroups_vu_prepare_func()
 GO
 ~~START~~
 int

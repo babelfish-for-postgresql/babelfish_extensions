@@ -1,7 +1,7 @@
-CREATE DATABASE db1;
+CREATE DATABASE hf70323_db1;
 GO
 
-USE db1;
+USE hf70323_db1;
 GO
 
 create table fk_1 (a int, primary key (a));
@@ -37,37 +37,37 @@ GO
 select count(*) from sys.all_objects where type='F' and parent_object_id = object_id('fk_2');
 GO
 
-create table fk_3 (a int, primary key (a));
+create table hf70323_fk_3 (a int, primary key (a));
 GO
 
-create table fk_4 (a int, b int, primary key (a), foreign key (b) references fk_3(a));
+create table hf70323_fk_4 (a int, b int, primary key (a), foreign key (b) references hf70323_fk_3(a));
 GO
 
-select count(*) from sys.key_constraints where parent_object_id = object_id('fk_3') and type = 'PK';
+select count(*) from sys.key_constraints where parent_object_id = object_id('hf70323_fk_3') and type = 'PK';
 GO
 
-select count(*) from sys.foreign_keys where parent_object_id = object_id('fk_4');
+select count(*) from sys.foreign_keys where parent_object_id = object_id('hf70323_fk_4');
 GO
 
-select count(*) from sys.objects where type='F' and parent_object_id = object_id('fk_4');
+select count(*) from sys.objects where type='F' and parent_object_id = object_id('hf70323_fk_4');
 GO
 
-select count(*) from sys.all_objects where type='F' and parent_object_id = object_id('fk_4');
+select count(*) from sys.all_objects where type='F' and parent_object_id = object_id('hf70323_fk_4');
 GO
 
-USE db1;
+USE hf70323_db1;
 GO
 
-select count(*) from sys.key_constraints where parent_object_id = object_id('fk_3') and type = 'PK';
+select count(*) from sys.key_constraints where parent_object_id = object_id('hf70323_fk_3') and type = 'PK';
 GO
 
-select count(*) from sys.foreign_keys where parent_object_id = object_id('fk_4');
+select count(*) from sys.foreign_keys where parent_object_id = object_id('hf70323_fk_4');
 GO
 
-select count(*) from sys.objects where type='F' and parent_object_id = object_id('fk_4');
+select count(*) from sys.objects where type='F' and parent_object_id = object_id('hf70323_fk_4');
 GO
 
-select count(*) from sys.all_objects where type='F' and parent_object_id = object_id('fk_4');
+select count(*) from sys.all_objects where type='F' and parent_object_id = object_id('hf70323_fk_4');
 GO
 
 drop table fk_2;
@@ -150,19 +150,19 @@ GO
 USE master;
 GO
 
-drop table fk_4;
+drop table hf70323_fk_4;
 GO
 
-drop table fk_3;
+drop table hf70323_fk_3;
 GO
 
-DROP DATABASE db1
+DROP DATABASE hf70323_db1
 GO
 
-CREATE DATABASE db1 COLLATE BBF_Unicode_CP1_CI_AI;
+CREATE DATABASE hf70323_db1 COLLATE BBF_Unicode_CP1_CI_AI;
 GO
 
-USE db1;
+USE hf70323_db1;
 GO
 
 create table fk_1 (a int, primary key (a));
@@ -198,37 +198,37 @@ GO
 select count(*) from sys.all_objects where type='F' and parent_object_id = object_id('fk_2');
 GO
 
-create table fk_3 (a int, primary key (a));
+create table hf70323_fk_3 (a int, primary key (a));
 GO
 
-create table fk_4 (a int, b int, primary key (a), foreign key (b) references fk_3(a));
+create table hf70323_fk_4 (a int, b int, primary key (a), foreign key (b) references hf70323_fk_3(a));
 GO
 
-select count(*) from sys.key_constraints where parent_object_id = object_id('fk_3') and type = 'PK';
+select count(*) from sys.key_constraints where parent_object_id = object_id('hf70323_fk_3') and type = 'PK';
 GO
 
-select count(*) from sys.foreign_keys where parent_object_id = object_id('fk_4');
+select count(*) from sys.foreign_keys where parent_object_id = object_id('hf70323_fk_4');
 GO
 
-select count(*) from sys.objects where type='F' and parent_object_id = object_id('fk_4');
+select count(*) from sys.objects where type='F' and parent_object_id = object_id('hf70323_fk_4');
 GO
 
-select count(*) from sys.all_objects where type='F' and parent_object_id = object_id('fk_4');
+select count(*) from sys.all_objects where type='F' and parent_object_id = object_id('hf70323_fk_4');
 GO
 
-USE db1;
+USE hf70323_db1;
 GO
 
-select count(*) from sys.key_constraints where parent_object_id = object_id('fk_3') and type = 'PK';
+select count(*) from sys.key_constraints where parent_object_id = object_id('hf70323_fk_3') and type = 'PK';
 GO
 
-select count(*) from sys.foreign_keys where parent_object_id = object_id('fk_4');
+select count(*) from sys.foreign_keys where parent_object_id = object_id('hf70323_fk_4');
 GO
 
-select count(*) from sys.objects where type='F' and parent_object_id = object_id('fk_4');
+select count(*) from sys.objects where type='F' and parent_object_id = object_id('hf70323_fk_4');
 GO
 
-select count(*) from sys.all_objects where type='F' and parent_object_id = object_id('fk_4');
+select count(*) from sys.all_objects where type='F' and parent_object_id = object_id('hf70323_fk_4');
 GO
 
 drop table fk_2;
@@ -311,12 +311,12 @@ GO
 USE master;
 GO
 
-drop table fk_4;
+drop table hf70323_fk_4;
 GO
 
-drop table fk_3;
+drop table hf70323_fk_3;
 GO
 
-DROP DATABASE db1
+DROP DATABASE hf70323_db1
 GO
 

@@ -1,14 +1,14 @@
 --tsql
-exec sys_table_types_dep_vu_prepare_p1
+exec h05f6b0_sys_table_types_dep_vu_prepare_p1
 GO
 
-select * from sys_table_types_dep_vu_prepare_f1()
+select * from h05f6b0_sys_table_types_dep_vu_prepare_f1()
 GO
 
-select * from sys_table_types_dep_vu_prepare_v1
+select * from h05f6b0_sys_table_types_dep_vu_prepare_v1
 GO
 
-exec sys_table_types_dep_vu_prepare_p2
+exec h05f6b0_sys_table_types_dep_vu_prepare_p2
 GO
 
 select * from sys_table_types_dep_vu_prepare_v2

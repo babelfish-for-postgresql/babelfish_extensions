@@ -1,8 +1,8 @@
 -- sla 20000
-create database db1;
+create database h374324_db1;
 go
 
-use db1;
+use h374324_db1;
 go
 
 -- create helper function to get datatype name given oid
@@ -98,19 +98,19 @@ go
 SELECT COUNT(*) FROM dbo.SySCOluMNs where name = '@thirdparam';
 go
 
-SELECT COUNT(*) FROM db1.sys.SySCOluMNs where name = '@firstparam' or name = '@secondparam' or name = 'col_a' or name = 'col_b' or name = 'col_c'
+SELECT COUNT(*) FROM h374324_db1.sys.SySCOluMNs where name = '@firstparam' or name = '@secondparam' or name = 'col_a' or name = 'col_b' or name = 'col_c'
 go
 
 -- In case of cross-db, syscolumns should also exist in dbo schema
 -- Cross-DB system view query is not currently supported in Babelfish.
-SELECT COUNT(*) FROM db1.DbO.SySCOluMNs where name = '@firstparam' or name = '@secondparam' or name = 'col_a' or name = 'col_b' or name = 'col_c'
+SELECT COUNT(*) FROM h374324_db1.DbO.SySCOluMNs where name = '@firstparam' or name = '@secondparam' or name = 'col_a' or name = 'col_b' or name = 'col_c'
 go
 
 -- should not be visible here
-SELECT COUNT(*) FROM db1.sys.SySCOluMNs where name = '@thirdparam';
+SELECT COUNT(*) FROM h374324_db1.sys.SySCOluMNs where name = '@thirdparam';
 GO
 
-SELECT COUNT(*) FROM db1.dbo.SySCOluMNs where name = '@thirdparam';
+SELECT COUNT(*) FROM h374324_db1.dbo.SySCOluMNs where name = '@thirdparam';
 GO
 
 -- should not be visible here
@@ -120,7 +120,7 @@ go
 SELECT COUNT(*) FROM dbo.syscolumns where name = '@firstparam' or name = '@secondparam' or name = 'col_a' or name = 'col_b' or name = 'col_c'
 go
 
-use db1;
+use h374324_db1;
 go
 
 SELECT COUNT(*) FROM sys.syscolumns where name = '@firstparam' or name = '@secondparam' or name = 'col_a' or name = 'col_b' or name = 'col_c'
@@ -148,16 +148,16 @@ GO
 use master;
 go
 
-drop database db1;
+drop database h374324_db1;
 go
 
 DROP PROCEDURE syscolumns_demo_proc3
 go
 
-create database db1 COLLATE BBF_Unicode_CP1_CI_AI;
+create database h374324_db1 COLLATE BBF_Unicode_CP1_CI_AI;
 go
 
-use db1;
+use h374324_db1;
 go
 
 -- create helper function to get datatype name given oid
@@ -253,19 +253,19 @@ go
 SELECT COUNT(*) FROM dbo.SySCOluMNs where name = '@thirdparam';
 go
 
-SELECT COUNT(*) FROM db1.sys.SySCOluMNs where name = '@firstparam' or name = '@secondparam' or name = 'col_a' or name = 'col_b' or name = 'col_c'
+SELECT COUNT(*) FROM h374324_db1.sys.SySCOluMNs where name = '@firstparam' or name = '@secondparam' or name = 'col_a' or name = 'col_b' or name = 'col_c'
 go
 
 -- In case of cross-db, syscolumns should also exist in dbo schema
 -- Cross-DB system view query is not currently supported in Babelfish.
-SELECT COUNT(*) FROM db1.DbO.SySCOluMNs where name = '@firstparam' or name = '@secondparam' or name = 'col_a' or name = 'col_b' or name = 'col_c'
+SELECT COUNT(*) FROM h374324_db1.DbO.SySCOluMNs where name = '@firstparam' or name = '@secondparam' or name = 'col_a' or name = 'col_b' or name = 'col_c'
 go
 
 -- should not be visible here
-SELECT COUNT(*) FROM db1.sys.SySCOluMNs where name = '@thirdparam';
+SELECT COUNT(*) FROM h374324_db1.sys.SySCOluMNs where name = '@thirdparam';
 GO
 
-SELECT COUNT(*) FROM db1.dbo.SySCOluMNs where name = '@thirdparam';
+SELECT COUNT(*) FROM h374324_db1.dbo.SySCOluMNs where name = '@thirdparam';
 GO
 
 -- should not be visible here
@@ -275,7 +275,7 @@ go
 SELECT COUNT(*) FROM dbo.syscolumns where name = '@firstparam' or name = '@secondparam' or name = 'col_a' or name = 'col_b' or name = 'col_c'
 go
 
-use db1;
+use h374324_db1;
 go
 
 SELECT COUNT(*) FROM sys.syscolumns where name = '@firstparam' or name = '@secondparam' or name = 'col_a' or name = 'col_b' or name = 'col_c'
@@ -303,7 +303,7 @@ GO
 use master;
 go
 
-drop database db1;
+drop database h374324_db1;
 go
 
 DROP PROCEDURE syscolumns_demo_proc3
@@ -311,25 +311,25 @@ go
 
 -- Tests for sys.columns catalog view
 -- Test precision and scale for all numeric datatypes
-create table t1(a int, b float, c bigint, d numeric, e smallint, f tinyint, g decimal, h money, i smallmoney);
+create table h374324_t1(a int, b float, c bigint, d numeric, e smallint, f tinyint, g decimal, h money, i smallmoney);
 go
-select name, column_id, precision, scale from sys.columns where object_id=OBJECT_ID('t1') order by name;
+select name, column_id, precision, scale from sys.columns where object_id=OBJECT_ID('h374324_t1') order by name;
 go
 
 -- Test identity and computed columns
-create table t2(a int, b int IDENTITY(1,1), c as a * b);
+create table h374324_t2(a int, b int IDENTITY(1,1), c as a * b);
 go
-select name, column_id, is_identity, is_computed from sys.columns where object_id=OBJECT_ID('t2') order by name;
+select name, column_id, is_identity, is_computed from sys.columns where object_id=OBJECT_ID('h374324_t2') order by name;
 go
 
 -- Test ansi padded columns
-create table t3(a char(10), b nchar(10), c binary(10));
+create table h374324_t3(a char(10), b nchar(10), c binary(10));
 go
-select name, column_id, is_ansi_padded from sys.columns where object_id=OBJECT_ID('t3') order by name;
+select name, column_id, is_ansi_padded from sys.columns where object_id=OBJECT_ID('h374324_t3') order by name;
 go
 
 -- Test collation name
-create table t4(
+create table h374324_t4(
         c1 char(10) COLLATE SQL_LATIN1_GENERAL_CP1_CI_AI,
         c2 char(10) COLLATE SQL_LATIN1_GENERAL_CP1_CI_AS,
         c3 char(10) COLLATE SQL_LATIN1_GENERAL_CP1_CS_AI,
@@ -337,14 +337,14 @@ create table t4(
         c5 char(10) COLLATE SQL_LATIN1_GENERAL_CP1250_CI_AS
 );
 go
-select name, column_id, collation_name from sys.columns where object_id=OBJECT_ID('t4') order by name;
+select name, column_id, collation_name from sys.columns where object_id=OBJECT_ID('h374324_t4') order by name;
 go
 
 -- Cleanup
-drop table t1;
-drop table t2;
-drop table t3;
-drop table t4;
+drop table h374324_t1;
+drop table h374324_t2;
+drop table h374324_t3;
+drop table h374324_t4;
 go
 
 EXEC sp_babelfish_configure 'babelfishpg_tsql.escape_hatch_rowversion', 'ignore';
@@ -393,48 +393,48 @@ GO
 EXEC sp_babelfish_configure 'babelfishpg_tsql.escape_hatch_rowversion', 'strict';
 go
 
-CREATE TABLE t1(c1 datetime2(0)
+CREATE TABLE h374324_t1(c1 datetime2(0)
                 , c2 datetime2(7)
                 , c3 datetimeoffset(0)
                 , c4 datetimeoffset(7)
                 , c5 time(0)
                 , c6 time(7))
 
-select name,max_length,precision,scale from sys.columns where object_id = OBJECT_ID('t1') order by name;
+select name,max_length,precision,scale from sys.columns where object_id = OBJECT_ID('h374324_t1') order by name;
 GO
 
-drop table t1;
+drop table h374324_t1;
 GO
 
-CREATE TYPE type1 FROM INT NOT NULL
+CREATE TYPE h374324_type1 FROM INT NOT NULL
 GO
-CREATE TABLE t1( c1 type1, c2 int)
-GO
-
-select count(*) from sys.columns where object_id = OBJECT_ID('t1') and system_type_id <> user_type_id
+CREATE TABLE h374324_t1( c1 h374324_type1, c2 int)
 GO
 
-select object_name(system_type_id), object_name(user_type_id) from sys.columns where object_id = OBJECT_ID('t1') order by object_name(user_type_id);
+select count(*) from sys.columns where object_id = OBJECT_ID('h374324_t1') and system_type_id <> user_type_id
 GO
 
-drop table t1;
+select object_name(system_type_id), object_name(user_type_id) from sys.columns where object_id = OBJECT_ID('h374324_t1') order by object_name(user_type_id);
 GO
 
-drop type type1
+drop table h374324_t1;
 GO
 
-create type varchar_max from varchar(max)
+drop type h374324_type1
+GO
+
+create type h374324_varchar_max from varchar(max)
 create type nvarchar_max from nvarchar(max)
-create type varbinary_max from varbinary(max)
+create type h374324_varbinary_max from varbinary(max)
 GO
 
-create table babel_2947 (a varchar_max
+create table babel_2947 (a h374324_varchar_max
                         , b varchar(max)
                         , c varchar(10)
                         , d nvarchar_max
                         , e nvarchar(max)
                         , f nvarchar(10)
-                        , g varbinary_max
+                        , g h374324_varbinary_max
                         , h varbinary(max)
                         , i varbinary(10))
 GO
@@ -445,9 +445,9 @@ GO
 drop table babel_2947
 GO
 
-drop type varchar_max 
+drop type h374324_varchar_max 
 drop type nvarchar_max 
-drop type varbinary_max 
+drop type h374324_varbinary_max 
 GO
 
 create table babel_2947 (a varchar(max)

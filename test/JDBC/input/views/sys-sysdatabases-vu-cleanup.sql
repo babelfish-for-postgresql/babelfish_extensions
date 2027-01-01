@@ -1,11 +1,11 @@
-DROP DATABASE sys_sysdatabases_vu_prepare_db
+DROP DATABASE he726d9_sys_sysdatabases_vu_prepare_db
 GO
 
-DROP VIEW sys_sysdatabases_vu_prepare_view
+DROP VIEW he726d9_sys_sysdatabases_vu_prepare_view
 GO
 
-DROP PROC sys_sysdatabases_vu_prepare_proc
+DROP PROC he726d9_sys_sysdatabases_vu_prepare_proc
 GO
 
-DROP FUNCTION sys_sysdatabases_vu_prepare_func
+DROP FUNCTION he726d9_sys_sysdatabases_vu_prepare_func
 GO
