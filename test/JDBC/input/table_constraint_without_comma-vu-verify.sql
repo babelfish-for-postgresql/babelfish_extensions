@@ -77,23 +77,23 @@ SELECT * FROM f9_tvf_nocomma(1)
 go
 
 -- stored procedures
-EXECUTE p1_tv_nocomma
+EXECUTE hc796d8_p1_tv_nocomma
 go
-EXECUTE p2_tv_nocomma
+EXECUTE hc796d8_p2_tv_nocomma
 go
-EXECUTE p3_tv_nocomma
+EXECUTE hc796d8_p3_tv_nocomma
 go
-EXECUTE p4_tv_nocomma
+EXECUTE hc796d8_p4_tv_nocomma
 go
-EXECUTE p5_tv_nocomma
+EXECUTE hc796d8_p5_tv_nocomma
 go
-EXECUTE p6_tv_nocomma
+EXECUTE hc796d8_p6_tv_nocomma
 go
-EXECUTE p7_tv_nocomma
+EXECUTE hc796d8_p7_tv_nocomma
 go
-EXECUTE p8_tv_nocomma
+EXECUTE hc796d8_p8_tv_nocomma
 go
-EXECUTE p9_tv_nocomma
+EXECUTE hc796d8_p9_tv_nocomma
 go
 
 -- regular tables and #tmp tables already worked correctly before the fix:

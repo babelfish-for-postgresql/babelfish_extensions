@@ -1,59 +1,59 @@
-CREATE TABLE employeeData( ID INT IDENTITY (1,1) PRIMARY KEY,Emp_First_name VARCHAR (50));
+CREATE TABLE haa0d63_employeeData( ID INT IDENTITY (1,1) PRIMARY KEY,Emp_First_name VARCHAR (50));
 GO
 
-insert into employeeData values ('a'),('b'),('c'),('d');
+insert into haa0d63_employeeData values ('a'),('b'),('c'),('d');
 GO
 
-CREATE TRIGGER updEmployeeData  ON employeeData  INSTEAD OF INSERT AS  
+CREATE TRIGGER haa0d63_updEmployeeData  ON haa0d63_employeeData  INSTEAD OF INSERT AS  
 BEGIN  
    BEGIN TRAN;
-    update employeeData set Emp_First_name = 'dddd';
+    update haa0d63_employeeData set Emp_First_name = 'dddd';
    Rollback tran;
 END
 GO
 
-insert into employeeData values ('e')
+insert into haa0d63_employeeData values ('e')
 GO
 
-select * from employeeData
+select * from haa0d63_employeeData
 GO
 
-drop trigger updEmployeeData;
+drop trigger haa0d63_updEmployeeData;
 GO
 
-CREATE TRIGGER updEmployeeData  ON employeeData  INSTEAD OF UPDATE AS  
+CREATE TRIGGER haa0d63_updEmployeeData  ON haa0d63_employeeData  INSTEAD OF UPDATE AS  
 BEGIN  
    BEGIN TRAN;
-    insert into employeeData values ('e')
+    insert into haa0d63_employeeData values ('e')
    Rollback tran;
 END
 GO
 
-update employeeData set Emp_First_name = 'dddd';
+update haa0d63_employeeData set Emp_First_name = 'dddd';
 GO
 
-select * from employeeData
+select * from haa0d63_employeeData
 GO
 
-drop trigger updEmployeeData;
+drop trigger haa0d63_updEmployeeData;
 GO
 
-CREATE TRIGGER updEmployeeData  ON employeeData  INSTEAD OF DELETE AS  
+CREATE TRIGGER haa0d63_updEmployeeData  ON haa0d63_employeeData  INSTEAD OF DELETE AS  
 BEGIN  
    BEGIN TRAN;
-    update employeeData set Emp_First_name = 'dddd';
+    update haa0d63_employeeData set Emp_First_name = 'dddd';
    Rollback tran;
 END
 GO
 
-delete from employeeData where Emp_First_name = 'a';
+delete from haa0d63_employeeData where Emp_First_name = 'a';
 GO
 
-select * from employeeData
+select * from haa0d63_employeeData
 GO
 
-drop trigger updEmployeeData;
+drop trigger haa0d63_updEmployeeData;
 GO
 
-drop table employeeData
+drop table haa0d63_employeeData
 GO

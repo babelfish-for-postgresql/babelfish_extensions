@@ -126,13 +126,13 @@ GO
 Select switchoffset('0',0x23)
 Go
 
-DROP TABLE IF EXISTS tem
+DROP TABLE IF EXISTS hf1cdc2_tem
 GO
-Create table tem(a datetimeoffset)
-insert into tem (a) values(switchoffset('2000-04-22 12:23:51.766890',120))
-Select * from tem
-Select switchoffset(a,'+14:00') from tem;
-DROP TABLE IF EXISTS tem
+Create table hf1cdc2_tem(a datetimeoffset)
+insert into hf1cdc2_tem (a) values(switchoffset('2000-04-22 12:23:51.766890',120))
+Select * from hf1cdc2_tem
+Select switchoffset(a,'+14:00') from hf1cdc2_tem;
+DROP TABLE IF EXISTS hf1cdc2_tem
 GO
 
 Select switchoffset('2030-05-06 13:59:29.998 ' ,'-08:00') + make_interval(1,0,3);

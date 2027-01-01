@@ -5471,7 +5471,7 @@ GO
 ~~START~~
 text
 Query Text: select c1 from test_like_for_AI_prepare_index where c1 LIKE 'jones'
-Index Only Scan using c1_idxtest_like_for_ai_prepare_38f8448780355a5f23c35e9a9184c6b2 on test_like_for_ai_prepare_index  (cost=0.13..12.26 rows=1 width=6)
+Index Only Scan using hec2ff7_c1_idxtest_like_for_ai_6886f0d5477b264c6ca0a287dc08101c on test_like_for_ai_prepare_index  (cost=0.13..12.26 rows=1 width=6)
   Filter: (((remove_accents_internal((c1)::text))::text ~~* 'jones'::text COLLATE bbf_unicode_cp1_cs_as) AND (remove_accents_internal((c1)::text) = 'jones'::nvarchar COLLATE bbf_unicode_cp1_ci_ai))
 ~~END~~
 
@@ -5486,7 +5486,7 @@ GO
 ~~START~~
 text
 Query Text: select c1 from test_like_for_AI_prepare_index where c1 LIKE 'Jon%'
-Index Only Scan using c1_idxtest_like_for_ai_prepare_38f8448780355a5f23c35e9a9184c6b2 on test_like_for_ai_prepare_index  (cost=0.13..12.28 rows=1 width=6)
+Index Only Scan using hec2ff7_c1_idxtest_like_for_ai_6886f0d5477b264c6ca0a287dc08101c on test_like_for_ai_prepare_index  (cost=0.13..12.28 rows=1 width=6)
   Filter: (((remove_accents_internal((c1)::text))::text ~~* 'Jon%'::text COLLATE bbf_unicode_cp1_cs_as) AND (remove_accents_internal((c1)::text) >= 'Jon'::nvarchar COLLATE bbf_unicode_cp1_ci_ai) AND (remove_accents_internal((c1)::text) < 'Jon?'::nvarchar COLLATE bbf_unicode_cp1_ci_ai))
 ~~END~~
 
@@ -5501,7 +5501,7 @@ GO
 ~~START~~
 text
 Query Text: select c1 from test_like_for_AI_prepare_index where c1 LIKE 'jone_'
-Index Only Scan using c1_idxtest_like_for_ai_prepare_38f8448780355a5f23c35e9a9184c6b2 on test_like_for_ai_prepare_index  (cost=0.13..12.28 rows=1 width=6)
+Index Only Scan using hec2ff7_c1_idxtest_like_for_ai_6886f0d5477b264c6ca0a287dc08101c on test_like_for_ai_prepare_index  (cost=0.13..12.28 rows=1 width=6)
   Filter: (((remove_accents_internal((c1)::text))::text ~~* 'jone_'::text COLLATE bbf_unicode_cp1_cs_as) AND (remove_accents_internal((c1)::text) >= 'jone'::nvarchar COLLATE bbf_unicode_cp1_ci_ai) AND (remove_accents_internal((c1)::text) < 'jone?'::nvarchar COLLATE bbf_unicode_cp1_ci_ai))
 ~~END~~
 
@@ -5516,7 +5516,7 @@ GO
 ~~START~~
 text
 Query Text: select c1 from test_like_for_AI_prepare_index where c1 LIKE '_one_'
-Index Only Scan using c1_idxtest_like_for_ai_prepare_38f8448780355a5f23c35e9a9184c6b2 on test_like_for_ai_prepare_index  (cost=0.13..12.23 rows=1 width=6)
+Index Only Scan using hec2ff7_c1_idxtest_like_for_ai_6886f0d5477b264c6ca0a287dc08101c on test_like_for_ai_prepare_index  (cost=0.13..12.23 rows=1 width=6)
   Filter: ((remove_accents_internal((c1)::text))::text ~~* '_one_'::text COLLATE bbf_unicode_cp1_cs_as)
 ~~END~~
 
@@ -5531,7 +5531,7 @@ GO
 ~~START~~
 text
 Query Text: select c1 from test_like_for_AI_prepare_index where c1 LIKE '%on%s'
-Index Only Scan using c1_idxtest_like_for_ai_prepare_38f8448780355a5f23c35e9a9184c6b2 on test_like_for_ai_prepare_index  (cost=0.13..12.23 rows=1 width=6)
+Index Only Scan using hec2ff7_c1_idxtest_like_for_ai_6886f0d5477b264c6ca0a287dc08101c on test_like_for_ai_prepare_index  (cost=0.13..12.23 rows=1 width=6)
   Filter: ((remove_accents_internal((c1)::text))::text ~~* '%on%s'::text COLLATE bbf_unicode_cp1_cs_as)
 ~~END~~
 

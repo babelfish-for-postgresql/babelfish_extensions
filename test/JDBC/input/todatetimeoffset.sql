@@ -128,12 +128,12 @@ GO
 Select todatetimeoffset('0',0x23)
 Go
 
-DROP TABLE IF EXISTS tem
+DROP TABLE IF EXISTS h9e1040_tem
 GO
-Create table tem(a datetimeoffset)
-insert into tem (a) values(todatetimeoffset('2000-04-22 12:23:51.766890',120))
-Select * from tem
-Select todatetimeoffset(a,234) from tem
+Create table h9e1040_tem(a datetimeoffset)
+insert into h9e1040_tem (a) values(todatetimeoffset('2000-04-22 12:23:51.766890',120))
+Select * from h9e1040_tem
+Select todatetimeoffset(a,234) from h9e1040_tem
 GO
 
 Select todatetimeoffset('2030-05-06 13:59:29.998 ' ,'-08:00') + make_interval(1,0,3);
@@ -241,5 +241,5 @@ GO
 Select todatetimeoffset('10000-12-31 23:12:00.123 +00:00',743)
 GO
 
-drop table tem
+drop table h9e1040_tem
 GO

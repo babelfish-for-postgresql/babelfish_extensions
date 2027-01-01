@@ -1,4 +1,4 @@
-use pivot_test;
+use heaae59_pivot_test;
 GO
 
 drop trigger pivot_trigger
@@ -49,6 +49,6 @@ GO
 use master;
 GO
 
-drop database pivot_test;
+drop database heaae59_pivot_test;
 GO
 

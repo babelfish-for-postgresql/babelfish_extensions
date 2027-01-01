@@ -7,9 +7,9 @@ sql_variant
 ~~END~~
 
 
-create table testTbl(fname varchar(10));
-insert into testTbl values (null), ('Jenny');
-select * from testTbl
+create table h94f7b2_testTbl(fname varchar(10));
+insert into h94f7b2_testTbl values (null), ('Jenny');
+select * from h94f7b2_testTbl
 go
 ~~ROW COUNT: 2~~
 
@@ -20,21 +20,21 @@ Jenny
 ~~END~~
 
 
-select * from testTbl where fname=null;
+select * from h94f7b2_testTbl where fname=null;
 go
 ~~START~~
 varchar
 ~~END~~
 
 
-select * from testTbl where fname<>null;
+select * from h94f7b2_testTbl where fname<>null;
 go
 ~~START~~
 varchar
 ~~END~~
 
 
-drop table testTbl;
+drop table h94f7b2_testTbl;
 go
 
 -- Verify correct value of ANSI_PADDING
@@ -46,7 +46,7 @@ sql_variant
 ~~END~~
 
 
-create table testTbl (
+create table h94f7b2_testTbl (
     is_char_null char(10) null,
     is_char_notnull char(10) not null,
     is_varchar_null varchar(10) null,
@@ -54,7 +54,7 @@ create table testTbl (
 );
 go
 
-insert into testTbl values
+insert into h94f7b2_testTbl values
     ('aaa','aaa','aaa','aaa'),
     ('aaa  ','aaa  ','aaa  ','aaa  ');
 go
@@ -65,7 +65,7 @@ select datalength(is_char_null) as is_char_null_len,
     datalength(is_char_notnull) as is_char_notnull_len,
     datalength(is_varchar_null) as is_varchar_null_len,
     datalength(is_varchar_notnull) as is_varchar_notnull_len
-from testTbl;
+from h94f7b2_testTbl;
 go
 ~~START~~
 int#!#int#!#int#!#int
@@ -79,7 +79,7 @@ SELECT
     is_char_notnull+'|' as is_char_notnull,
     is_varchar_null+'|' as is_varchar_null,
     is_varchar_notnull+'|' as is_varchar_notnull
-from testTbl;
+from h94f7b2_testTbl;
 go
 ~~START~~
 varchar#!#varchar#!#varchar#!#varchar
@@ -88,7 +88,7 @@ aaa       |#!#aaa       |#!#aaa  |#!#aaa  |
 ~~END~~
 
 
-drop table testTbl;
+drop table h94f7b2_testTbl;
 go
 
 -- Verify correct value of ANSI_WARNINGS
@@ -100,17 +100,17 @@ sql_variant
 ~~END~~
 
 
-create table testTbl(fname varchar(10));
+create table h94f7b2_testTbl(fname varchar(10));
 go
 
-insert into testTbl values (null), ('Jenny Matthews');
+insert into h94f7b2_testTbl values (null), ('Jenny Matthews');
 go
 ~~ERROR (Code: 8152)~~
 
 ~~ERROR (Message: value too long for type character varying(10))~~
 
 
-drop table testTbl;
+drop table h94f7b2_testTbl;
 go
 
 -- Verify correct value of ARITHABORT
@@ -171,15 +171,15 @@ sql_variant
 ~~END~~
 
 
-create table testTbl(size int)
+create table h94f7b2_testTbl(size int)
 go
 
-insert into testTbl values (707072), (1024000);
+insert into h94f7b2_testTbl values (707072), (1024000);
 go
 ~~ROW COUNT: 2~~
 
 
-select (100 / SUM((((size) * 8.00) / 1024))) from testTbl as T;
+select (100 / SUM((((size) * 8.00) / 1024))) from h94f7b2_testTbl as T;
 go
 ~~START~~
 numeric
@@ -187,7 +187,7 @@ numeric
 ~~END~~
 
 
-drop table testTbl;
+drop table h94f7b2_testTbl;
 go
 
 -- Verify correct value of QUOTED_IDENTIFIER

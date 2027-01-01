@@ -1,4 +1,4 @@
-CREATE TABLE TestMoneyTable (
+CREATE TABLE h20e9af_TestMoneyTable (
     ID INT IDENTITY(1,1) PRIMARY KEY,
     Amount MONEY,
     Description NVARCHAR(100)
@@ -6,7 +6,7 @@ CREATE TABLE TestMoneyTable (
 GO
 
 -- Insert test data
-INSERT INTO TestMoneyTable (Amount, Description) VALUES 
+INSERT INTO h20e9af_TestMoneyTable (Amount, Description) VALUES 
 (100.50, 'Item 1'),
 (200.75, 'Item 2'),
 (150.25, 'Item 3'),
@@ -17,7 +17,7 @@ GO
 ~~ROW COUNT: 6~~
 
 
-CREATE PROCEDURE get_column_info_p1
+CREATE PROCEDURE h20e9af_get_column_info_p1
     @table_name text
 AS
 BEGIN
@@ -36,40 +36,40 @@ GO
 
 -- Test Case 1: MAX aggregation
 SELECT MAX(Amount) AS MaxAmount
-INTO ResultTable1
-FROM TestMoneyTable;
+INTO h20e9af_ResultTable1
+FROM h20e9af_TestMoneyTable;
 GO
 ~~ROW COUNT: 1~~
 
 
 -- Test Case 2: MIN aggregation
 SELECT MIN(Amount) AS MinAmount
-INTO ResultTable2
-FROM TestMoneyTable;
+INTO h20e9af_ResultTable2
+FROM h20e9af_TestMoneyTable;
 GO
 ~~ROW COUNT: 1~~
 
 
 -- Test Case 3: AVG aggregation
 SELECT AVG(Amount) AS AvgAmount
-INTO ResultTable3
-FROM TestMoneyTable;
+INTO h20e9af_ResultTable3
+FROM h20e9af_TestMoneyTable;
 GO
 ~~ROW COUNT: 1~~
 
 
 -- Test Case 4: SUM aggregation
 SELECT SUM(Amount) AS TotalAmount
-INTO ResultTable4
-FROM TestMoneyTable;
+INTO h20e9af_ResultTable4
+FROM h20e9af_TestMoneyTable;
 GO
 ~~ROW COUNT: 1~~
 
 
 -- Test Case 5: COUNT aggregation (should remain as INT)
 SELECT COUNT(Amount) AS CountAmount
-INTO ResultTable5
-FROM TestMoneyTable;
+INTO h20e9af_ResultTable5
+FROM h20e9af_TestMoneyTable;
 GO
 ~~ROW COUNT: 1~~
 
@@ -81,8 +81,8 @@ SELECT
     AVG(Amount) AS AvgAmount,
     SUM(Amount) AS TotalAmount,
     COUNT(Amount) AS CountAmount
-INTO ResultTable6
-FROM TestMoneyTable;
+INTO h20e9af_ResultTable6
+FROM h20e9af_TestMoneyTable;
 GO
 ~~ROW COUNT: 1~~
 
@@ -91,8 +91,8 @@ GO
 SELECT 
     Description,
     MAX(Amount) AS MaxAmount
-INTO ResultTable7
-FROM TestMoneyTable
+INTO h20e9af_ResultTable7
+FROM h20e9af_TestMoneyTable
 GROUP BY Description;
 GO
 ~~ROW COUNT: 6~~
@@ -100,10 +100,10 @@ GO
 
 -- Test Case 8: Aggregation with subquery
 SELECT MaxAmount
-INTO ResultTable8
+INTO h20e9af_ResultTable8
 FROM (
     SELECT MAX(Amount) AS MaxAmount
-    FROM TestMoneyTable
+    FROM h20e9af_TestMoneyTable
 ) AS Subquery;
 GO
 ~~ROW COUNT: 1~~
@@ -113,8 +113,8 @@ GO
 SELECT 
     Description,
     MAX(Amount) AS MaxAmount
-INTO ResultTable9
-FROM TestMoneyTable
+INTO h20e9af_ResultTable9
+FROM h20e9af_TestMoneyTable
 GROUP BY Description
 HAVING MAX(Amount) > 200;
 GO
@@ -124,28 +124,28 @@ GO
 -- Test Case 10: Aggregation with calculated MONEY column
 SELECT 
     MAX(Amount * 2) AS DoubleMaxAmount
-INTO ResultTable10
-FROM TestMoneyTable;
+INTO h20e9af_ResultTable10
+FROM h20e9af_TestMoneyTable;
 GO
 ~~ROW COUNT: 1~~
 
 
 -- Negative Test Case: Empty table
-CREATE TABLE EmptyMoneyTable (Amount MONEY);
+CREATE TABLE h20e9af_EmptyMoneyTable (Amount MONEY);
 GO
 
 SELECT MAX(Amount) AS MaxAmount
-INTO ResultTableEmpty
-FROM EmptyMoneyTable;
+INTO h20e9af_ResultTableEmpty
+FROM h20e9af_EmptyMoneyTable;
 GO
 ~~ROW COUNT: 1~~
 
 
 -- Edge Test Case: Extreme values
-CREATE TABLE ExtremeMoneyTable (Amount MONEY);
+CREATE TABLE h20e9af_ExtremeMoneyTable (Amount MONEY);
 GO
 
-INSERT INTO ExtremeMoneyTable VALUES 
+INSERT INTO h20e9af_ExtremeMoneyTable VALUES 
 (922337203685477.5807),  -- Maximum positive value for MONEY
 (-922337203685477.5808); -- Minimum negative value for MONEY
 GO
@@ -153,17 +153,17 @@ GO
 
 
 SELECT MAX(Amount) AS MaxAmount, MIN(Amount) AS MinAmount
-INTO ResultTableExtreme
-FROM ExtremeMoneyTable;
+INTO h20e9af_ResultTableExtreme
+FROM h20e9af_ExtremeMoneyTable;
 GO
 ~~ROW COUNT: 1~~
 
 
 -- Arbitrary Test Case: Mixing NULL and non-NULL values
-CREATE TABLE MixedNullMoneyTable (Amount MONEY);
+CREATE TABLE h20e9af_MixedNullMoneyTable (Amount MONEY);
 GO
 
-INSERT INTO MixedNullMoneyTable VALUES 
+INSERT INTO h20e9af_MixedNullMoneyTable VALUES 
 (100.00), (NULL), (200.00), (NULL), (300.00);
 GO
 ~~ROW COUNT: 5~~
@@ -174,25 +174,25 @@ SELECT
     SUM(Amount) AS TotalAmount,
     COUNT(Amount) AS CountNonNull,
     COUNT(*) AS CountAll
-INTO ResultTableMixedNull
-FROM MixedNullMoneyTable;
+INTO h20e9af_ResultTableMixedNull
+FROM h20e9af_MixedNullMoneyTable;
 GO
 ~~ROW COUNT: 1~~
 
 
 -- Edge Test Case: Aggregating calculated values that exceed MONEY range
-CREATE TABLE OverflowMoneyTable (Amount MONEY);
+CREATE TABLE h20e9af_OverflowMoneyTable (Amount MONEY);
 GO
 
-INSERT INTO OverflowMoneyTable VALUES 
+INSERT INTO h20e9af_OverflowMoneyTable VALUES 
 (922337203685477), (922337203685477);
 GO
 ~~ROW COUNT: 2~~
 
 
 SELECT SUM(Amount) AS TotalAmount
-INTO ResultTableOverflow
-FROM OverflowMoneyTable;
+INTO h20e9af_ResultTableOverflow
+FROM h20e9af_OverflowMoneyTable;
 GO
 ~~ERROR (Code: 33557097)~~
 
@@ -200,116 +200,116 @@ GO
 
 
 -- Negative Test Case: Trying to aggregate non-MONEY column as MONEY
-CREATE TABLE NonMoneyTable (Amount VARCHAR(20));
+CREATE TABLE h20e9af_NonMoneyTable (Amount VARCHAR(20));
 GO
 
-INSERT INTO NonMoneyTable VALUES ('100.00'), ('200.00');
+INSERT INTO h20e9af_NonMoneyTable VALUES ('100.00'), ('200.00');
 GO
 ~~ROW COUNT: 2~~
 
 
 SELECT SUM(CAST(Amount AS MONEY)) AS TotalAmount
-INTO ResultTableNonMoney
-FROM NonMoneyTable;
+INTO h20e9af_ResultTableNonMoney
+FROM h20e9af_NonMoneyTable;
 GO
 ~~ROW COUNT: 1~~
 
 
 -- Check Constraint Test
-CREATE TABLE CheckConstraintMoneyTable (
+CREATE TABLE h20e9af_CheckConstraintMoneyTable (
     ID INT PRIMARY KEY,
     Amount MONEY CHECK (Amount > 0 AND Amount < 1000)
 );
 GO
 
-INSERT INTO CheckConstraintMoneyTable VALUES (1, 100.00), (2, 200.00), (3, 300.00);
+INSERT INTO h20e9af_CheckConstraintMoneyTable VALUES (1, 100.00), (2, 200.00), (3, 300.00);
 GO
 ~~ROW COUNT: 3~~
 
 
 SELECT MAX(Amount) AS MaxCheckAmount
-INTO ResultTableCheck
-FROM CheckConstraintMoneyTable;
+INTO h20e9af_ResultTableCheck
+FROM h20e9af_CheckConstraintMoneyTable;
 GO
 ~~ROW COUNT: 1~~
 
 
 -- Complex Dependent Objects Test
-CREATE VIEW MoneyView AS SELECT MAX(Amount) as Amount FROM TestMoneyTable;
+CREATE VIEW h20e9af_MoneyView AS SELECT MAX(Amount) as Amount FROM h20e9af_TestMoneyTable;
 GO
 
-CREATE FUNCTION GetTotalMoney()
+CREATE FUNCTION h20e9af_GetTotalMoney()
 RETURNS MONEY
 AS
 BEGIN
     DECLARE @Total MONEY;
-    SELECT @Total = SUM(Amount) FROM TestMoneyTable;
+    SELECT @Total = SUM(Amount) FROM h20e9af_TestMoneyTable;
     RETURN @Total;
 END;
 GO
 
-CREATE PROCEDURE InsertMoney
+CREATE PROCEDURE h20e9af_InsertMoney
     @Amount MONEY
 AS
 BEGIN
-    INSERT INTO TestMoneyTable (Amount, Description) VALUES (@Amount, 'From Procedure');
+    INSERT INTO h20e9af_TestMoneyTable (Amount, Description) VALUES (@Amount, 'From Procedure');
 END;
 GO
 
-EXEC InsertMoney 400.00;
+EXEC h20e9af_InsertMoney 400.00;
 GO
 ~~ROW COUNT: 1~~
 
 
 SELECT MAX(Amount) AS MaxViewAmount
-INTO ResultTableView
-FROM MoneyView;
+INTO h20e9af_ResultTableView
+FROM h20e9af_MoneyView;
 GO
 ~~ROW COUNT: 1~~
 
 
-SELECT GetTotalMoney() AS TotalFunctionAmount
-INTO ResultTableFunction;
+SELECT h20e9af_GetTotalMoney() AS TotalFunctionAmount
+INTO h20e9af_ResultTableFunction;
 GO
 ~~ROW COUNT: 1~~
 
 
 -- Indexed View Test
-CREATE TABLE IndexedViewBaseTable (
+CREATE TABLE h20e9af_IndexedViewBaseTable (
     ID INT PRIMARY KEY,
     Amount MONEY
 );
 GO
 
-INSERT INTO IndexedViewBaseTable VALUES (1, 100.00), (2, 200.00), (3, 300.00);
+INSERT INTO h20e9af_IndexedViewBaseTable VALUES (1, 100.00), (2, 200.00), (3, 300.00);
 GO
 ~~ROW COUNT: 3~~
 
 
-CREATE VIEW IndexedMoneyView
+CREATE VIEW h20e9af_IndexedMoneyView
 WITH SCHEMABINDING
 AS
 SELECT ID, Amount, COUNT_BIG(*) AS Count
-FROM IndexedViewBaseTable
+FROM h20e9af_IndexedViewBaseTable
 GROUP BY ID, Amount;
 GO
 
 SELECT MAX(Amount) AS MaxIndexedViewAmount
-INTO ResultTableIndexedView
-FROM IndexedMoneyView;
+INTO h20e9af_ResultTableIndexedView
+FROM h20e9af_IndexedMoneyView;
 GO
 ~~ROW COUNT: 1~~
 
 
 -- Currency Symbol Test Cases
-CREATE TABLE CurrencyMoneyTable (
+CREATE TABLE h20e9af_CurrencyMoneyTable (
     ID INT IDENTITY(1,1),
     Amount MONEY
 );
 GO
 
 -- Insert values with different currency symbols
-INSERT INTO CurrencyMoneyTable (Amount) VALUES
+INSERT INTO h20e9af_CurrencyMoneyTable (Amount) VALUES
 ('$100.50'),
 ('£200.75'),
 ('€150.25'),
@@ -324,22 +324,22 @@ GO
 
 -- Test different aggregations with currency symbols
 SELECT MAX(Amount) AS MaxAmount
-INTO ResultTableCurrency1
-FROM CurrencyMoneyTable;
+INTO h20e9af_ResultTableCurrency1
+FROM h20e9af_CurrencyMoneyTable;
 GO
 ~~ROW COUNT: 1~~
 
 
 SELECT MIN(Amount) AS MinAmount
-INTO ResultTableCurrency2
-FROM CurrencyMoneyTable;
+INTO h20e9af_ResultTableCurrency2
+FROM h20e9af_CurrencyMoneyTable;
 GO
 ~~ROW COUNT: 1~~
 
 
 SELECT SUM(Amount) AS TotalAmount
-INTO ResultTableCurrency3
-FROM CurrencyMoneyTable;
+INTO h20e9af_ResultTableCurrency3
+FROM h20e9af_CurrencyMoneyTable;
 GO
 ~~ROW COUNT: 1~~
 
@@ -350,8 +350,8 @@ SELECT
     MIN(Amount) AS MinAmount,
     AVG(Amount) AS AvgAmount,
     SUM(Amount) * 1.1 AS TotalWithMarkup
-INTO ResultTableCurrency4
-FROM CurrencyMoneyTable;
+INTO h20e9af_ResultTableCurrency4
+FROM h20e9af_CurrencyMoneyTable;
 GO
 ~~ROW COUNT: 1~~
 

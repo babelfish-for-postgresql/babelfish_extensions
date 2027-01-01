@@ -1,8 +1,8 @@
 -- Drop views
-DROP VIEW sales.sales_analysis_view;
+DROP VIEW h7e39d2_sales.sales_analysis_view;
 GO
 
-DROP VIEW sales.quarterly_view;
+DROP VIEW h7e39d2_sales.quarterly_view;
 GO
 
 -- Drop tables
@@ -34,7 +34,7 @@ DROP TABLE datetime_types;
 GO
 DROP TABLE mixed_types;
 GO
-DROP TABLE sales.quarterly_data;
+DROP TABLE h7e39d2_sales.quarterly_data;
 GO
 DROP TABLE SalesHierarchy;
 GO
@@ -70,5 +70,5 @@ GO
 -- Drop user-defined types
 
 -- Drop schema
-DROP SCHEMA sales;
+DROP SCHEMA h7e39d2_sales;
 GO

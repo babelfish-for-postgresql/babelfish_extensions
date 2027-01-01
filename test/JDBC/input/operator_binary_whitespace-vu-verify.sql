@@ -29,7 +29,7 @@ declare @v int = 10&+2 set @v = @v|-9 select @v
 go
 select * from v1_bitop
 go
-execute p1_bitop
+execute hd71d41_p1_bitop
 go
 print 99&+2 
 go
@@ -78,7 +78,7 @@ declare @v int = 2 set @v = ~@v select @v
 go
 select * from v1_bitop_not
 go
-execute p1_bitop_not 
+execute hd71d41_p1_bitop_not 
 go
 print ~+10
 go
@@ -96,7 +96,7 @@ declare @v int select 99%@v
 go
 select * from v1_modulo_op
 go
-exec p1_modulo_op
+exec hd71d41_p1_modulo_op
 go
 declare @v int =10%+3 select @v
 go

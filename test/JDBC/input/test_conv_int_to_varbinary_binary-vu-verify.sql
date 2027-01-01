@@ -1,47 +1,47 @@
-SELECT * from int_to_varbinary_v1
+SELECT * from h43b5e1_int_to_varbinary_v1
 GO
 
-SELECT * from int_to_varbinary_v2
+SELECT * from h43b5e1_int_to_varbinary_v2
 GO
 
-SELECT * from int_to_varbinary_v3
+SELECT * from h43b5e1_int_to_varbinary_v3
 GO
 
-SELECT * from int_to_binary_v1
+SELECT * from h43b5e1_int_to_binary_v1
 GO
 
-SELECT * from int_to_binary_v2
+SELECT * from h43b5e1_int_to_binary_v2
 GO
 
 
-SELECT int_to_varbinary_f1()
+SELECT h43b5e1_int_to_varbinary_f1()
 GO
 
-SELECT int_to_varbinary_f2()
+SELECT h43b5e1_int_to_varbinary_f2()
 GO
 
-SELECT int_to_varbinary_f3()
+SELECT h43b5e1_int_to_varbinary_f3()
 GO
 
-SELECT int_to_binary_f1()
+SELECT h43b5e1_int_to_binary_f1()
 GO
 
-SELECT int_to_binary_f2()
+SELECT h43b5e1_int_to_binary_f2()
 GO
 
-EXEC int_to_varbinary_p1
+EXEC h43b5e1_int_to_varbinary_p1
 GO
 
-EXEC int_to_varbinary_p2
+EXEC h43b5e1_int_to_varbinary_p2
 GO
 
-EXEC int_to_varbinary_p3
+EXEC h43b5e1_int_to_varbinary_p3
 GO
 
-EXEC int_to_binary_p1
+EXEC h43b5e1_int_to_binary_p1
 GO
 
-EXEC int_to_binary_p2
+EXEC h43b5e1_int_to_binary_p2
 GO
 
 select convert(binary(2), 38)

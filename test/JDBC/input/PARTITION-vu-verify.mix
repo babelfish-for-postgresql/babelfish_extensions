@@ -8,76 +8,76 @@ GO
 --------------------------------------------------
 --- CREATE PARTITION FUNCTION/SCHEME/TABLE using procedure
 --------------------------------------------------
-EXEC PartitionProcedureCreatePartitionFunction
+EXEC h7013ba_PartitionProcedureCreatePartitionFunction
 GO
 
-EXEC PartitionProcedureCreatePartitionScheme
+EXEC h7013ba_PartitionProcedureCreatePartitionScheme
 GO
 
-EXEC PartitionProcedureCreatePartitionTable
+EXEC h7013ba_PartitionProcedureCreatePartitionTable
 GO
 
-EXEC PartitionProcedureCreatePartitionFunctionSchemeAndTable
+EXEC h7013ba_PartitionProcedureCreatePartitionFunctionSchemeAndTable
 GO
 
 --------------------------------------------------
 --- CREATE PARTITION FUNCTION/SCHEME/TABLE inside Function
 --------------------------------------------------
-CREATE FUNCTION TestFunctionCreatePartitionFunction()
+CREATE FUNCTION h7013ba_TestFunctionCreatePartitionFunction()
 RETURNS INT
 AS
 BEGIN
-    CREATE PARTITION FUNCTION TestPartitionFunction (int)
+    CREATE PARTITION FUNCTION h7013ba_TestPartitionFunction (int)
     AS RANGE RIGHT FOR VALUES (500, 1000, 10000);
     RETURN 1;
 END;
 GO
 
-CREATE FUNCTION TestFunctionDropPartitionFunction()
+CREATE FUNCTION h7013ba_TestFunctionDropPartitionFunction()
 RETURNS INT
 AS
 BEGIN
-    DROP PARTITION FUNCTION IntPartitionFunction;
+    DROP PARTITION FUNCTION h7013ba_IntPartitionFunction;
     RETURN 1;
 END;
 GO
 
-CREATE FUNCTION TestFunctionCreatePartitionScheme()
+CREATE FUNCTION h7013ba_TestFunctionCreatePartitionScheme()
 RETURNS INT
 AS
 BEGIN
-    CREATE PARTITION SCHEME TestPartitionScheme AS
-    PARTITION IntPartitionFunction
+    CREATE PARTITION SCHEME h7013ba_TestPartitionScheme AS
+    PARTITION h7013ba_IntPartitionFunction
     ALL TO ([PRIMARY]);
     RETURN 1;
 END;
 GO
 
-CREATE FUNCTION TestFunctionDropPartitionScheme()
+CREATE FUNCTION h7013ba_TestFunctionDropPartitionScheme()
 RETURNS INT
 AS
 BEGIN
-    DROP PARTITION SCHEME IntPartitionScheme;
+    DROP PARTITION SCHEME h7013ba_IntPartitionScheme;
     RETURN 1;
 END;
 GO
 
-CREATE FUNCTION TestFunctionCreatePartitionTable()
+CREATE FUNCTION h7013ba_TestFunctionCreatePartitionTable()
 RETURNS INT
 AS
 BEGIN
-    CREATE TABLE TestPartitionTable (
+    CREATE TABLE h7013ba_TestPartitionTable (
     Id INT,
     Value sys.varchar(20)
-    ) ON IntPartitionScheme(Id);
+    ) ON h7013ba_IntPartitionScheme(Id);
 END;
 GO
 
-CREATE FUNCTION TestFunctionDropPartitionTable()
+CREATE FUNCTION h7013ba_TestFunctionDropPartitionTable()
 RETURNS INT
 AS
 BEGIN
-    DROP TABLE partition_vu_prepare_int_table;
+    DROP TABLE h7013ba_partition_vu_prepare_int_table;
     RETURN 1;
 END;
 GO
@@ -86,11 +86,11 @@ GO
 --- CREATE PARTITION FUNCTION/SCHEME using 2-part name
 ---------------------------------------------------------
 
-CREATE PARTITION FUNCTION [TestDb].[TwoPartParitionFunction](DATE)
+CREATE PARTITION FUNCTION [TestDb].[h7013ba_TwoPartParitionFunction](DATE)
 AS RANGE RIGHT FOR VALUES ('20230101', '20230201', '20230301', '20230401');
 GO
 
-CREATE PARTITION SCHEME [TestDb].[TwoPartParitionScheme]
+CREATE PARTITION SCHEME [TestDb].[h7013ba_TwoPartParitionScheme]
 AS PARTITION [TestDb].[TwoPartPF]
 TO ([PRIMARY], [PRIMARY], [PRIMARY], [PRIMARY]);
 GO
@@ -98,43 +98,43 @@ GO
 --------------------------------------------------
 --- Unsupported Datatypes for Partition Function 
 --------------------------------------------------
-CREATE PARTITION FUNCTION VarcharMaxPartitionFunction (VARCHAR(MAX)) 
+CREATE PARTITION FUNCTION h7013ba_VarcharMaxPartitionFunction (VARCHAR(MAX)) 
 AS RANGE RIGHT FOR VALUES ('A', 'B', 'C', 'D');
 GO
 
-CREATE PARTITION FUNCTION NVarcharMaxPartitionFunction (NVARCHAR(MAX)) 
+CREATE PARTITION FUNCTION h7013ba_NVarcharMaxPartitionFunction (NVARCHAR(MAX)) 
 AS RANGE RIGHT FOR VALUES (N'A', N'B', N'C', N'D');
 GO
 
-CREATE PARTITION FUNCTION VarbinaryMaxPartitionFunction (VARBINARY(MAX)) 
+CREATE PARTITION FUNCTION h7013ba_VarbinaryMaxPartitionFunction (VARBINARY(MAX)) 
 AS RANGE RIGHT FOR VALUES (0x000, 0x800, 0x400, 0xC000);
 GO
 
-CREATE PARTITION FUNCTION BinaryMaxPartitionFunction (BINARY(MAX))
+CREATE PARTITION FUNCTION h7013ba_BinaryMaxPartitionFunction (BINARY(MAX))
 AS RANGE RIGHT FOR VALUES (0x000, 0x800, 0x400, 0xC000);
 GO
 
-CREATE PARTITION FUNCTION TextPartitionFunction (text)
+CREATE PARTITION FUNCTION h7013ba_TextPartitionFunction (text)
 AS RANGE RIGHT FOR VALUES ('a', 'b', 'c');
 GO
 
-CREATE PARTITION FUNCTION NTextPartitionFunction (ntext)
+CREATE PARTITION FUNCTION h7013ba_NTextPartitionFunction (ntext)
 AS RANGE RIGHT FOR VALUES (N'a', N'b', N'c');
 GO
 
-CREATE PARTITION FUNCTION ImagePartitionFunction (image)
+CREATE PARTITION FUNCTION h7013ba_ImagePartitionFunction (image)
 AS RANGE RIGHT FOR VALUES (0x123456, 0x789ABC, 0xDEF012);
 GO
 
-CREATE PARTITION FUNCTION XmlPartitionFunction (xml)
+CREATE PARTITION FUNCTION h7013ba_XmlPartitionFunction (xml)
 AS RANGE RIGHT FOR VALUES ('<a>1</a>', '<b>2</b>', '<c>3</c>');
 GO
 
-CREATE PARTITION FUNCTION GeometryPartitionFunction (GEOMETRY)
+CREATE PARTITION FUNCTION h7013ba_GeometryPartitionFunction (GEOMETRY)
 AS RANGE RIGHT FOR VALUES (GEOMETRY::STGeomFromText('POINT(1 1)', 0));
 go
 
-CREATE PARTITION FUNCTION GeometryPartitionFunction (GEOGRAPHY)
+CREATE PARTITION FUNCTION h7013ba_GeometryPartitionFunction (GEOGRAPHY)
 AS RANGE RIGHT FOR VALUES (GEOMETRY::STGeomFromText('POINT(1 1)', 0));
 GO
 
@@ -142,11 +142,11 @@ GO
 SELECT SET_CONFIG('babelfishpg_tsql.escape_hatch_rowversion', 'ignore', 'false')
 go
 
-CREATE PARTITION FUNCTION RowVersionPartitionFunction (ROWVERSION)
+CREATE PARTITION FUNCTION h7013ba_RowVersionPartitionFunction (ROWVERSION)
 AS RANGE RIGHT FOR VALUES (0x0000000000000000, 0x0000000000000001, 0x0000000000000002);
 go
 
-CREATE PARTITION FUNCTION TimestampPartitionFunction (TIMESTAMP)
+CREATE PARTITION FUNCTION h7013ba_TimestampPartitionFunction (TIMESTAMP)
 AS RANGE RIGHT FOR VALUES (0x0000000000000000, 0x0000000000000001, 0x0000000000000002);
 go
 
@@ -155,84 +155,84 @@ SELECT SET_CONFIG('babelfishpg_tsql.escape_hatch_rowversion', 'strict', 'true')
 go
 
 -- user defined type
-CREATE TYPE PartitionUserDefinedType FROM VARCHAR(10);
+CREATE TYPE h7013ba_PartitionUserDefinedType FROM VARCHAR(10);
 GO
 
-CREATE PARTITION FUNCTION UdtPartitionFunction (PartitionUserDefinedType)
+CREATE PARTITION FUNCTION h7013ba_UdtPartitionFunction (h7013ba_PartitionUserDefinedType)
 AS RANGE RIGHT FOR VALUES ('a', 'b', 'c');
 GO
 
-DROP type PartitionUserDefinedType
+DROP type h7013ba_PartitionUserDefinedType
 GO
 
 ------------------------------------------------------------------------------
 --- Duplicate range values for all supported datatypes in Partition Function 
 ------------------------------------------------------------------------------
-CREATE PARTITION FUNCTION IntPartitionFunctionContainsDuplicateValue (int) 
+CREATE PARTITION FUNCTION h7013ba_IntPartitionFunctionContainsDuplicateValue (int) 
 AS RANGE RIGHT FOR VALUES (0, 100, 1000, 100);
 GO
 
-CREATE PARTITION FUNCTION BigIntPartitionFunctionContainsDuplicateValue (bigint)
+CREATE PARTITION FUNCTION h7013ba_BigIntPartitionFunctionContainsDuplicateValue (bigint)
 AS RANGE RIGHT FOR VALUES (0, 500, 100, 500, 1000);
 GO
 
-CREATE PARTITION FUNCTION SmallIntPartitionFunctionContainsDuplicateValue (smallint) 
+CREATE PARTITION FUNCTION h7013ba_SmallIntPartitionFunctionContainsDuplicateValue (smallint) 
 AS RANGE RIGHT FOR VALUES (32767, 10, -32768, 0, 10);
 GO
 
-CREATE PARTITION FUNCTION TinyIntPartitionFunctionContainsDuplicateValue (tinyint)
+CREATE PARTITION FUNCTION h7013ba_TinyIntPartitionFunctionContainsDuplicateValue (tinyint)
 AS RANGE RIGHT FOR VALUES (0, 255, 128, 255);
 GO
 
-CREATE PARTITION FUNCTION DecimalPartitionFunctionContainsDuplicateValue (decimal(10, 5))
+CREATE PARTITION FUNCTION h7013ba_DecimalPartitionFunctionContainsDuplicateValue (decimal(10, 5))
 AS RANGE RIGHT FOR VALUES (0.0, 300.0, 200.0, 100.0, 300.0);
 GO
 
-CREATE PARTITION FUNCTION NumericPartitionFunctionContainsDuplicateValue (numeric(5, 2))
+CREATE PARTITION FUNCTION h7013ba_NumericPartitionFunctionContainsDuplicateValue (numeric(5, 2))
 AS RANGE RIGHT FOR VALUES (0.0, 30.0, 10.0, 20.0, 30.0);
 GO
 
-CREATE PARTITION FUNCTION DatePartitionFunctionContainsDuplicateValue (date) 
+CREATE PARTITION FUNCTION h7013ba_DatePartitionFunctionContainsDuplicateValue (date) 
 AS RANGE RIGHT FOR VALUES ('2022-07-01', '2022-01-01','2023-01-01','2022-01-01');
 GO
 
-CREATE PARTITION FUNCTION DateTimePartitionFunctionContainsDuplicateValue (datetime)
+CREATE PARTITION FUNCTION h7013ba_DateTimePartitionFunctionContainsDuplicateValue (datetime)
 AS RANGE RIGHT FOR VALUES ('2022-01-01', '2022-07-01 00:00:00', '2019-01-01 00:00:00', '2022-01-01');
 GO
 
-CREATE PARTITION FUNCTION DateTime2PartitionFunctionContainsDuplicateValue (datetime2(3))
+CREATE PARTITION FUNCTION h7013ba_DateTime2PartitionFunctionContainsDuplicateValue (datetime2(3))
 AS RANGE RIGHT FOR VALUES ('2022-01-01 00:00:00.000', '2022-07-01 00:00:00.000', '2019-01-01 00:00:00.000', '2022-07-01 00:00:00.000');
 GO
 
-CREATE PARTITION FUNCTION SmallDateTimePartitionFunctionContainsDuplicateValue (smalldatetime)
+CREATE PARTITION FUNCTION h7013ba_SmallDateTimePartitionFunctionContainsDuplicateValue (smalldatetime)
 AS RANGE RIGHT FOR VALUES ('2022-01-01', '2022-07-01', '2019-01-01', '2022-07-01');
 GO
 
-CREATE PARTITION FUNCTION CharPartitionFunctionContainsDuplicateValue (char(5))
+CREATE PARTITION FUNCTION h7013ba_CharPartitionFunctionContainsDuplicateValue (char(5))
 AS RANGE RIGHT FOR VALUES ('A', 'F', 'K', 'P', 'U', 'Z', 'D', 'K');
 GO
 
-CREATE PARTITION FUNCTION VarCharPartitionFunctionContainsDuplicateValue (varchar(10))
+CREATE PARTITION FUNCTION h7013ba_VarCharPartitionFunctionContainsDuplicateValue (varchar(10))
 AS RANGE RIGHT FOR VALUES ('Apple', 'Banana', 'Mango', 'Cherry', 'Date', 'Banana');
 GO
 
-CREATE PARTITION FUNCTION NVarCharPartitionFunctionContainsDuplicateValue (nvarchar(10))
+CREATE PARTITION FUNCTION h7013ba_NVarCharPartitionFunctionContainsDuplicateValue (nvarchar(10))
 AS RANGE RIGHT FOR VALUES (N'Apple', N'Banana', N'Mango', N'Cherry', N'Date', N'Banana');
 GO
 
-CREATE PARTITION FUNCTION NCharPartitionFunctionContainsDuplicateValue (nchar(5))
+CREATE PARTITION FUNCTION h7013ba_NCharPartitionFunctionContainsDuplicateValue (nchar(5))
 AS RANGE RIGHT FOR VALUES (N'A', N'F', N'K', N'P', N'U', N'Z', N'B',  N'K');
 GO
 
-CREATE PARTITION FUNCTION BinaryPartitionFunctionContainsDuplicateValue (binary(4))
+CREATE PARTITION FUNCTION h7013ba_BinaryPartitionFunctionContainsDuplicateValue (binary(4))
 AS RANGE RIGHT FOR VALUES (0x000, 0x800, 0x400, 0xC000, 0x800);
 GO
 
-CREATE PARTITION FUNCTION VarBinaryPartitionFunctionContainsDuplicateValue (varbinary(8))
+CREATE PARTITION FUNCTION h7013ba_VarBinaryPartitionFunctionContainsDuplicateValue (varbinary(8))
 AS RANGE RIGHT FOR VALUES (0x0000000000000000, 0x8000000000000000, 0x4000000000000000, 0xC000000000000000, 0x8000000000000000);
 GO
 
-CREATE PARTITION FUNCTION UniqueIdentifierPartitionFunctionContainsDuplicateValue (uniqueidentifier)
+CREATE PARTITION FUNCTION h7013ba_UniqueIdentifierPartitionFunctionContainsDuplicateValue (uniqueidentifier)
 AS RANGE RIGHT FOR VALUES ('00000000-0000-0000-0000-000000000000', '6F9619FF-8B86-D011-B42D-00C04FC964FF', 'FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFFFFFF', '6F9619FF-8B86-D011-B42D-00C04FC964FF');
 GO
 
@@ -240,12 +240,12 @@ GO
 --- Unsupported Options with Partition Function 
 --------------------------------------------------
 -- LEFT option is not supported in Babelfish
-CREATE PARTITION FUNCTION PartitionFunctionWithLeft (int)
+CREATE PARTITION FUNCTION h7013ba_PartitionFunctionWithLeft (int)
 AS RANGE LEFT FOR VALUES (10, 1000, 10000);
 GO
 
 -- sql_variant is not yet supported in Babelfish
-CREATE PARTITION FUNCTION SqlVariantPartitionFunction (sql_variant)
+CREATE PARTITION FUNCTION h7013ba_SqlVariantPartitionFunction (sql_variant)
 AS RANGE RIGHT
 FOR VALUES (
     CAST('abc' AS char(5)),
@@ -257,38 +257,38 @@ FOR VALUES (
 go
 
 -- by default it is LEFT and it should throw error
-CREATE PARTITION FUNCTION PartitionFunctionWithLeft (int)
+CREATE PARTITION FUNCTION h7013ba_PartitionFunctionWithLeft (int)
 AS RANGE FOR VALUES (10, 1000, 10000);
 GO
 
 -- NULL value is not supported in range values
-CREATE PARTITION FUNCTION PartitionFunctionWithNULL (int)
+CREATE PARTITION FUNCTION h7013ba_PartitionFunctionWithNULL (int)
 AS RANGE RIGHT FOR VALUES (10, 1000, NULL);
 GO
 
-CREATE PARTITION FUNCTION PartitionFunctionWithNULL (int)
+CREATE PARTITION FUNCTION h7013ba_PartitionFunctionWithNULL (int)
 AS RANGE RIGHT FOR VALUES (10, 1000, NULL, NULL);
 GO
 
 --------------------------------------------------
 --- Duplicate Create of Partition Function/Scheme
 --------------------------------------------------
-CREATE PARTITION FUNCTION IntPartitionFunction (int)
+CREATE PARTITION FUNCTION h7013ba_IntPartitionFunction (int)
 AS RANGE RIGHT FOR VALUES (500, 1000, 10000);
 GO
 
 -- duplicate partition function with invalid args
-CREATE PARTITION FUNCTION IntPartitionFunction (int)
+CREATE PARTITION FUNCTION h7013ba_IntPartitionFunction (int)
 AS RANGE RIGHT FOR VALUES ('xyz', CONVERT(DATETIME, '2023-05-01'), 0x789ABC);
 GO
 
-CREATE PARTITION SCHEME IntPartitionScheme AS
-PARTITION IntPartitionFunction 
+CREATE PARTITION SCHEME h7013ba_IntPartitionScheme AS
+PARTITION h7013ba_IntPartitionFunction 
 ALL TO ([PRIMARY]);
 GO
 
 -- duplicate partition scheme with invalid Partition function
-CREATE PARTITION SCHEME IntPartitionScheme AS
+CREATE PARTITION SCHEME h7013ba_IntPartitionScheme AS
 PARTITION PartitionFunctionDoesNotExists 
 ALL TO ([PRIMARY]);
 GO
@@ -305,7 +305,7 @@ GO
 -----------------------------------------------------------------------------------
 --- Create of Partition Scheme when provided partition function doesn't exists
 -----------------------------------------------------------------------------------
-CREATE PARTITION SCHEME TestPartitionScheme AS
+CREATE PARTITION SCHEME h7013ba_TestPartitionScheme AS
 PARTITION PartitionFunctionDoesNotExists
 ALL TO ([PRIMARY]);
 GO
@@ -313,13 +313,13 @@ GO
 -----------------------------------------------------------------------------------
 --- Drop of of Partition Function when there is dependent Partition Scheme
 -----------------------------------------------------------------------------------
-DROP PARTITION FUNCTION IntPartitionFunction
+DROP PARTITION FUNCTION h7013ba_IntPartitionFunction
 GO
 
 -----------------------------------------------------------------------------------
 --- Drop of of Partition Scheme when there is dependent Table on it
 -----------------------------------------------------------------------------------
-DROP PARTITION SCHEME IntPartitionScheme
+DROP PARTITION SCHEME h7013ba_IntPartitionScheme
 GO
 
 
@@ -328,12 +328,12 @@ GO
 -----------------------------------------------
 
 -- by default user filegroup will be treated as PRIMARY filegroup
-CREATE PARTITION SCHEME TestPartitionScheme AS
-PARTITION IntPartitionFunction
+CREATE PARTITION SCHEME h7013ba_TestPartitionScheme AS
+PARTITION h7013ba_IntPartitionFunction
 ALL TO (user_filegroup);
 GO
 
-DROP PARTITION SCHEME TestPartitionScheme
+DROP PARTITION SCHEME h7013ba_TestPartitionScheme
 GO
 
 -- User can configure the "escape_hatch_storage_options" to STRICT to disallow user filegroups
@@ -341,8 +341,8 @@ SELECT SET_CONFIG('babelfishpg_tsql.escape_hatch_storage_options', 'strict', 'fa
 GO
 
 -- should throw error
-CREATE PARTITION SCHEME TestPartitionScheme AS
-PARTITION IntPartitionFunction
+CREATE PARTITION SCHEME h7013ba_TestPartitionScheme AS
+PARTITION h7013ba_IntPartitionFunction
 ALL TO (user_filegroup);
 GO
 
@@ -351,14 +351,14 @@ SELECT SET_CONFIG('babelfishpg_tsql.escape_hatch_storage_options', 'ignore', 'fa
 GO
 
 -- when more than one filegroup are specified with ALL option
-CREATE PARTITION SCHEME TestPartitionScheme AS
-PARTITION IntPartitionFunction
+CREATE PARTITION SCHEME h7013ba_TestPartitionScheme AS
+PARTITION h7013ba_IntPartitionFunction
 ALL TO ([PRIMARY], [PRIMARY], [PRIMARY]);
 GO
 
 -- when partition function generates more partition than specified filegroups
-CREATE PARTITION SCHEME TestPartitionScheme AS
-PARTITION IntPartitionFunction
+CREATE PARTITION SCHEME h7013ba_TestPartitionScheme AS
+PARTITION h7013ba_IntPartitionFunction
 TO ([PRIMARY], [PRIMARY], [PRIMARY]);
 GO
 
@@ -366,106 +366,106 @@ GO
 --- Metadata Related Tests
 ---------------------------------
 
-SELECT * FROM GetPartitionFunctionMetadataView
+SELECT * FROM h7013ba_GetPartitionFunctionMetadataView
 GO
 
-SELECT * FROM GetRangeMetadataView
+SELECT * FROM h7013ba_GetRangeMetadataView
 GO
 
-SELECT * FROM GetRangeMetadataVarBinaryFunctionView
+SELECT * FROM h7013ba_GetRangeMetadataVarBinaryFunctionView
 GO
 
-SELECT * FROM GetParameterMetadataView
+SELECT * FROM h7013ba_GetParameterMetadataView
 GO
 
-SELECT * FROM GetPartitionSchemesMetadataView
+SELECT * FROM h7013ba_GetPartitionSchemesMetadataView
 GO
 
-SELECT * FROM PartitionFunctionContainsDuplicateName()
+SELECT * FROM h7013ba_PartitionFunctionContainsDuplicateName()
 GO
 
-SELECT * FROM PartitionFunctionContainsDuplicateIDs()
+SELECT * FROM h7013ba_PartitionFunctionContainsDuplicateIDs()
 GO
 
-SELECT * FROM PartitionSchemeContainsDuplicateName()
+SELECT * FROM h7013ba_PartitionSchemeContainsDuplicateName()
 GO
 
-SELECT * FROM PartitionSchemeContainsDuplicateIDs()
+SELECT * FROM h7013ba_PartitionSchemeContainsDuplicateIDs()
 GO
 
-sp_rename 'dbo.partition_vu_prepare_normal_table.partition_vu_prepare_normal_index', 'partition_vu_prepare_normal_index_new', 'INDEX';
+sp_rename 'dbo.h7013ba_partition_vu_prepare_normal_table.h7013ba_partition_vu_prepare_normal_index', 'h7013ba_partition_vu_prepare_normal_index_new', 'INDEX';
 GO
 
-sp_rename 'dbo.partition_vu_prepare_int_table.partition_vu_prepare_int_index', 'partition_vu_prepare_int_index_new', 'INDEX';
+sp_rename 'dbo.h7013ba_partition_vu_prepare_int_table.h7013ba_partition_vu_prepare_int_index', 'h7013ba_partition_vu_prepare_int_index_new', 'INDEX';
 GO
 
-sp_rename 'partition_vu_prepare_bigint_table.partition_vu_prepare_bigint_index', 'partition_vu_prepare_bigint_index_new', 'INDEX';
+sp_rename 'h7013ba_partition_vu_prepare_bigint_table.h7013ba_partition_vu_prepare_bigint_index', 'h7013ba_partition_vu_prepare_bigint_index_new', 'INDEX';
 GO
 
-sp_rename 'partition_vu_prepare_smallint_table.partition_vu_prepare_smallint_index', 'partition_vu_prepare_smallint_index_new', 'INDEX';
+sp_rename 'h7013ba_partition_vu_prepare_smallint_table.h7013ba_partition_vu_prepare_smallint_index', 'h7013ba_partition_vu_prepare_smallint_index_new', 'INDEX';
 GO
 
-sp_rename 'partition_vu_prepare_tinyint_table.partition_vu_prepare_tinyint_index', 'partition_vu_prepare_tinyint_index_new', 'INDEX';
+sp_rename 'h7013ba_partition_vu_prepare_tinyint_table.h7013ba_partition_vu_prepare_tinyint_index', 'h7013ba_partition_vu_prepare_tinyint_index_new', 'INDEX';
 GO
 
-sp_rename 'partition_vu_prepare_decimal_table.partition_vu_prepare_decimal_index', 'partition_vu_prepare_decimal_index_new', 'INDEX';
+sp_rename 'h7013ba_partition_vu_prepare_decimal_table.h7013ba_partition_vu_prepare_decimal_index', 'h7013ba_partition_vu_prepare_decimal_index_new', 'INDEX';
 GO
 
-sp_rename 'partition_vu_prepare_numeric_table.partition_vu_prepare_numeric_index', 'partition_vu_prepare_numeric_index_new', 'INDEX';
+sp_rename 'h7013ba_partition_vu_prepare_numeric_table.h7013ba_partition_vu_prepare_numeric_index', 'h7013ba_partition_vu_prepare_numeric_index_new', 'INDEX';
 GO
 
-sp_rename 'partition_vu_prepare_money_table.partition_vu_prepare_money_index', 'partition_vu_prepare_money_index_new', 'INDEX';
+sp_rename 'h7013ba_partition_vu_prepare_money_table.h7013ba_partition_vu_prepare_money_index', 'h7013ba_partition_vu_prepare_money_index_new', 'INDEX';
 GO
 
-sp_rename 'partition_vu_prepare_smallmoney_table.partition_vu_prepare_smallmoney_index', 'partition_vu_prepare_smallmoney_index_new', 'INDEX';
+sp_rename 'h7013ba_partition_vu_prepare_smallmoney_table.h7013ba_partition_vu_prepare_smallmoney_index', 'h7013ba_partition_vu_prepare_smallmoney_index_new', 'INDEX';
 GO
 
-sp_rename 'partition_vu_prepare_date_table.partition_vu_prepare_date_index', 'partition_vu_prepare_date_index_new', 'INDEX';
+sp_rename 'h7013ba_partition_vu_prepare_date_table.h7013ba_partition_vu_prepare_date_index', 'h7013ba_partition_vu_prepare_date_index_new', 'INDEX';
 GO
 
-sp_rename 'partition_vu_prepare_datetime_table.partition_vu_prepare_datetime_index', 'partition_vu_prepare_datetime_index_new', 'INDEX';
+sp_rename 'h7013ba_partition_vu_prepare_datetime_table.h7013ba_partition_vu_prepare_datetime_index', 'h7013ba_partition_vu_prepare_datetime_index_new', 'INDEX';
 GO
 
-sp_rename 'partition_vu_prepare_datetime2_table.partition_vu_prepare_datetime2_index', 'partition_vu_prepare_datetime2_index_new', 'INDEX';
+sp_rename 'h7013ba_partition_vu_prepare_datetime2_table.h7013ba_partition_vu_prepare_datetime2_index', 'h7013ba_partition_vu_prepare_datetime2_index_new', 'INDEX';
 GO
 
-sp_rename 'partition_vu_prepare_smalldatetime_table.partition_vu_prepare_smalldatetime_index', 'partition_vu_prepare_smalldatetime_index_new', 'INDEX';
+sp_rename 'h7013ba_partition_vu_prepare_smalldatetime_table.h7013ba_partition_vu_prepare_smalldatetime_index', 'h7013ba_partition_vu_prepare_smalldatetime_index_new', 'INDEX';
 GO
 
-sp_rename 'partition_vu_prepare_char_table.partition_vu_prepare_char_index', 'partition_vu_prepare_char_index_new', 'INDEX';
+sp_rename 'h7013ba_partition_vu_prepare_char_table.h7013ba_partition_vu_prepare_char_index', 'h7013ba_partition_vu_prepare_char_index_new', 'INDEX';
 GO
 
-sp_rename 'partition_vu_prepare_varchar_table.partition_vu_prepare_varchar_index', 'partition_vu_prepare_varchar_index_new', 'INDEX';
+sp_rename 'h7013ba_partition_vu_prepare_varchar_table.h7013ba_partition_vu_prepare_varchar_index', 'h7013ba_partition_vu_prepare_varchar_index_new', 'INDEX';
 GO
 
-sp_rename 'partition_vu_prepare_nvarchar_table.partition_vu_prepare_nvarchar_index', 'partition_vu_prepare_nvarchar_index_new', 'INDEX';
+sp_rename 'h7013ba_partition_vu_prepare_nvarchar_table.h7013ba_partition_vu_prepare_nvarchar_index', 'h7013ba_partition_vu_prepare_nvarchar_index_new', 'INDEX';
 GO
 
-sp_rename 'partition_vu_prepare_nchar_table.partition_vu_prepare_nchar_index', 'partition_vu_prepare_nchar_index_new', 'INDEX';
+sp_rename 'h7013ba_partition_vu_prepare_nchar_table.h7013ba_partition_vu_prepare_nchar_index', 'h7013ba_partition_vu_prepare_nchar_index_new', 'INDEX';
 GO
 
-sp_rename 'partition_vu_prepare_binary_table.partition_vu_prepare_binary_index', 'partition_vu_prepare_binary_index_new', 'INDEX';
+sp_rename 'h7013ba_partition_vu_prepare_binary_table.h7013ba_partition_vu_prepare_binary_index', 'h7013ba_partition_vu_prepare_binary_index_new', 'INDEX';
 GO
 
-sp_rename 'partition_vu_prepare_varbinary_table.partition_vu_prepare_varbinary_index', 'partition_vu_prepare_varbinary_index_new', 'INDEX';
+sp_rename 'h7013ba_partition_vu_prepare_varbinary_table.h7013ba_partition_vu_prepare_varbinary_index', 'h7013ba_partition_vu_prepare_varbinary_index_new', 'INDEX';
 GO
 
-sp_rename 'partition_vu_prepare_uniqueidentifier_table.partition_vu_prepare_uniqueidentifier_index', 'partition_vu_prepare_uniqueidentifier_index_new', 'INDEX';
+sp_rename 'h7013ba_partition_vu_prepare_uniqueidentifier_table.h7013ba_partition_vu_prepare_uniqueidentifier_index', 'h7013ba_partition_vu_prepare_uniqueidentifier_index_new', 'INDEX';
 GO
 
-SELECT * FROM GetPartitionSchemeOrFilegroupForTableOrIndex
+SELECT * FROM h7013ba_GetPartitionSchemeOrFilegroupForTableOrIndex
 GO
 
-SELECT * FROM GetFileGroupMappingOfPartitionScheme
+SELECT * FROM h7013ba_GetFileGroupMappingOfPartitionScheme
 GO
 
-SELECT * FROM GetPartitionedTablePartitioningColumn
+SELECT * FROM h7013ba_GetPartitionedTablePartitioningColumn
 GO
 
-SELECT * FROM GetPartitionedIndexPartitioningColumn
+SELECT * FROM h7013ba_GetPartitionedIndexPartitioningColumn
 GO
 
-SELECT * FROM GetSysPartitionsMetadata
+SELECT * FROM h7013ba_GetSysPartitionsMetadata
 GO
 
 --------------------------------------------------
@@ -474,7 +474,7 @@ GO
 -- create with max allowed limit
 DECLARE @partition_count INT = 14998;
 DECLARE @partition_interval INT = 1000;
-DECLARE @partition_function_definition VARCHAR(MAX) = 'CREATE PARTITION FUNCTION PartitionFunctionWith14999Arg (int) AS RANGE RIGHT FOR VALUES (';
+DECLARE @partition_function_definition VARCHAR(MAX) = 'CREATE PARTITION FUNCTION h7013ba_PartitionFunctionWith14999Arg (int) AS RANGE RIGHT FOR VALUES (';
 
 -- Build the partition function definition
 
@@ -493,16 +493,16 @@ SET @partition_function_definition = @partition_function_definition + CAST((@i *
 EXEC (@partition_function_definition)
 GO
 
-SELECT fanout FROM sys.partition_functions WHERE name = 'PartitionFunctionWith14999Arg'
+SELECT fanout FROM sys.partition_functions WHERE name = 'h7013ba_PartitionFunctionWith14999Arg'
 GO
 
-DROP PARTITION FUNCTION PartitionFunctionWith14999Arg
+DROP PARTITION FUNCTION h7013ba_PartitionFunctionWith14999Arg
 GO
 
 -- create when arg > max allowed limit should throw error
 DECLARE @partition_count INT = 14999;
 DECLARE @partition_interval INT = 1000;
-DECLARE @partition_function_definition VARCHAR(MAX) = 'CREATE PARTITION FUNCTION PartitionFunctionWith15000Arg (int) AS RANGE RIGHT FOR VALUES (';
+DECLARE @partition_function_definition VARCHAR(MAX) = 'CREATE PARTITION FUNCTION h7013ba_PartitionFunctionWith15000Arg (int) AS RANGE RIGHT FOR VALUES (';
 
 -- Build the partition function definition
 
@@ -525,11 +525,11 @@ GO
 --------------------------------------------------
 --- Test Partition Function/Scheme Name Limit 
 --------------------------------------------------
-CREATE PARTITION FUNCTION PartitionFunctionNameGreaterThan128abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz (bigint)
+CREATE PARTITION FUNCTION h7013ba_PartitionFunctionNameGreaterThan128abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz (bigint)
 AS RANGE RIGHT FOR VALUES (0, 10000, 100, 1000);
 GO
 
-CREATE PARTITION SCHEME PartitionSchemeNameGreaterThan128abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz AS
+CREATE PARTITION SCHEME h7013ba_PartitionSchemeNameGreaterThan128abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz AS
 PARTITION PartitionFunctionDoesNotExists 
 ALL TO ([PRIMARY]);
 GO
@@ -538,20 +538,20 @@ GO
 --------------------------------------------------
 --- TO test Permission
 --------------------------------------------------
-USE PartitionDb;
+USE h7013ba_PartitionDb;
 GO
 
-CREATE LOGIN partition_l1 WITH PASSWORD = '12345678';
+CREATE LOGIN h7013ba_partition_l1 WITH PASSWORD = '12345678';
 GO
 
-CREATE USER partition_u1 FOR LOGIN partition_l1;
+CREATE USER partition_u1 FOR LOGIN h7013ba_partition_l1;
 GO
 
 USE master;
 GO
 
--- tsql     user=partition_l1 password=12345678
-USE PartitionDb;
+-- tsql     user=h7013ba_partition_l1 password=12345678
+USE h7013ba_PartitionDb;
 GO
 
 SELECT CURRENT_USER
@@ -563,19 +563,19 @@ GO
 --- only db owner and logins which are member of sysadmin
 --- are allowed to create/drop partition function and scheme
 ------------------------------------------------------------
-CREATE PARTITION FUNCTION TestPartitionFunction (int)
+CREATE PARTITION FUNCTION h7013ba_TestPartitionFunction (int)
 AS RANGE RIGHT FOR VALUES (500, 1000, 10000);
 Go
 
-CREATE PARTITION SCHEME TestPartitionScheme AS
+CREATE PARTITION SCHEME h7013ba_TestPartitionScheme AS
 PARTITION PartitionFunctionDoesNotExists
 ALL TO ([PRIMARY]);
 GO
 
-DROP PARTITION FUNCTION IntPartitionFunction
+DROP PARTITION FUNCTION h7013ba_IntPartitionFunction
 go
 
-DROP PARTITION SCHEME IntPartitionScheme
+DROP PARTITION SCHEME h7013ba_IntPartitionScheme
 go
 
 ------------------------------------------
@@ -603,12 +603,12 @@ go
 --- all user can use the metadata of the partition scheme 
 --- to create table if they permission to create table
 ------------------------------------------------------------
--- tsql database=partitiondb
+-- tsql database=h7013ba_partitiondb
 -- add user as a member of db_ddladmin, so that it gets create permission
 ALTER ROLE db_ddladmin ADD MEMBER partition_u1
 GO
 
--- tsql     user=partition_l1 password=12345678 database=partitiondb
+-- tsql     user=h7013ba_partition_l1 password=12345678 database=h7013ba_partitiondb
 SELECT CURRENT_USER
 GO
 
@@ -618,51 +618,51 @@ CREATE TABLE PartitionDb_TestPartitionTable (
 ) ON PartitionDb_PartitionScheme(Id);
 GO
 
--- tsql database=partitiondb
+-- tsql database=h7013ba_partitiondb
 -- remove user from member of db_ddladmin
 ALTER ROLE db_ddladmin DROP MEMBER partition_u1
 GO
 
--- terminate-tsql-conn user=partition_l1 password=12345678 database=partitiondb
--- terminate-tsql-conn database=partitiondb
+-- terminate-tsql-conn user=h7013ba_partition_l1 password=12345678 database=h7013ba_partitiondb
+-- terminate-tsql-conn database=h7013ba_partitiondb
 
 -----------------------------------------------------------------------------------
 --- DB owner should be able to create/drop partition function and scheme
 ----------------------------------------------------------------------------------
 -- make the user a DB owner
 -- tsql
-USE PartitionDb;
+USE h7013ba_PartitionDb;
 GO
 
 DROP USER partition_u1;
 GO
 
-execute sp_changedbowner 'partition_l1'
+execute sp_changedbowner 'h7013ba_partition_l1'
 GO
 
--- tsql     user=partition_l1 password=12345678
-USE PartitionDb;
+-- tsql     user=h7013ba_partition_l1 password=12345678
+USE h7013ba_PartitionDb;
 GO
 
 SELECT CURRENT_USER
 GO
 --  CREATE/DROP should work now
-CREATE PARTITION FUNCTION TestPartitionFunction (int)
+CREATE PARTITION FUNCTION h7013ba_TestPartitionFunction (int)
 AS RANGE RIGHT FOR VALUES (500, 1000, 10000);
 Go
 
-CREATE PARTITION SCHEME TestPartitionScheme AS
-PARTITION TestPartitionFunction
+CREATE PARTITION SCHEME h7013ba_TestPartitionScheme AS
+PARTITION h7013ba_TestPartitionFunction
 ALL TO ([PRIMARY]);
 GO
 
-DROP PARTITION SCHEME TestPartitionScheme
+DROP PARTITION SCHEME h7013ba_TestPartitionScheme
 go
 
-DROP PARTITION FUNCTION TestPartitionFunction
+DROP PARTITION FUNCTION h7013ba_TestPartitionFunction
 go
 
--- terminate-tsql-conn user=partition_l1 password=12345678
+-- terminate-tsql-conn user=h7013ba_partition_l1 password=12345678
 
 -- tsql
 USE master
@@ -671,55 +671,55 @@ GO
 ------------------------------------------------------------------------------------------------------------
 --- Test error during Implicit Conversion of range values in Partition Function for each datatypes
 ------------------------------------------------------------------------------------------------------------
-CREATE PARTITION FUNCTION NewIntPartitionFunction (int)
+CREATE PARTITION FUNCTION h7013ba_NewIntPartitionFunction (int)
 AS RANGE RIGHT FOR VALUES (500, 1000, cast('xyz' as varchar));
 
 -- having duplicates also, but first it should try to convert and fail
-CREATE PARTITION FUNCTION NewBigIntPartitionFunction (bigint)
+CREATE PARTITION FUNCTION h7013ba_NewBigIntPartitionFunction (bigint)
 AS RANGE RIGHT FOR VALUES (1000,  1000, 1000, cast('xyz' as varchar), 1000, 1000);
 GO
 
-CREATE PARTITION FUNCTION NewSmallIntPartitionFunction (smallint) 
+CREATE PARTITION FUNCTION h7013ba_NewSmallIntPartitionFunction (smallint) 
 AS RANGE RIGHT FOR VALUES ('xyz', 32767, -32768);
 GO
 
-CREATE PARTITION FUNCTION NewTinyIntPartitionFunction (tinyint)
+CREATE PARTITION FUNCTION h7013ba_NewTinyIntPartitionFunction (tinyint)
 AS RANGE RIGHT FOR VALUES (0, 255, cast('xyz' as varchar));
 GO
 
-CREATE PARTITION FUNCTION NewDecimalPartitionFunction (decimal(10, 5))
+CREATE PARTITION FUNCTION h7013ba_NewDecimalPartitionFunction (decimal(10, 5))
 AS RANGE RIGHT FOR VALUES (0.0, 300.0, 200.0, 'xyz');
 GO
 
-CREATE PARTITION FUNCTION NewNumericPartitionFunction (numeric(5, 2))
+CREATE PARTITION FUNCTION h7013ba_NewNumericPartitionFunction (numeric(5, 2))
 AS RANGE RIGHT FOR VALUES (0.0, 30.0, 10.0, 'xyz');
 GO
 
-CREATE PARTITION FUNCTION NewDatePartitionFunction (date) 
+CREATE PARTITION FUNCTION h7013ba_NewDatePartitionFunction (date) 
 AS RANGE RIGHT FOR VALUES ('2022-07-01', '2022-01-01','xyz');
 GO
 
-CREATE PARTITION FUNCTION NewDateTimePartitionFunction (datetime)
+CREATE PARTITION FUNCTION h7013ba_NewDateTimePartitionFunction (datetime)
 AS RANGE RIGHT FOR VALUES ('2022-01-01', '2022-07-01 00:00:00', 'xyz');
 GO
 
-CREATE PARTITION FUNCTION NewDateTime2PartitionFunction (datetime2(3))
+CREATE PARTITION FUNCTION h7013ba_NewDateTime2PartitionFunction (datetime2(3))
 AS RANGE RIGHT FOR VALUES ('2022-01-01 00:00:00.000', '2022-07-01 00:00:00.000', 'xyz');
 GO
 
-CREATE PARTITION FUNCTION NewSmallDateTimePartitionFunction (smalldatetime)
+CREATE PARTITION FUNCTION h7013ba_NewSmallDateTimePartitionFunction (smalldatetime)
 AS RANGE RIGHT FOR VALUES ('2022-01-01', '2022-07-01', cast(0x123 as binary(4)));
 GO
 
-CREATE PARTITION FUNCTION NewBinaryPartitionFunction (binary(4))
+CREATE PARTITION FUNCTION h7013ba_NewBinaryPartitionFunction (binary(4))
 AS RANGE RIGHT FOR VALUES (0x000, 0x800, 0x400, 'xyz');
 GO
 
-CREATE PARTITION FUNCTION NewVarBinaryPartitionFunction (varbinary(8))
+CREATE PARTITION FUNCTION h7013ba_NewVarBinaryPartitionFunction (varbinary(8))
 AS RANGE RIGHT FOR VALUES (0x0000000000000000, 0x8000000000000000, 0x4000000000000000, 'xyz');
 GO
 
-CREATE PARTITION FUNCTION NewUniqueIdentifierPartitionFunction (uniqueidentifier)
+CREATE PARTITION FUNCTION h7013ba_NewUniqueIdentifierPartitionFunction (uniqueidentifier)
 AS RANGE RIGHT FOR VALUES ('00000000-0000-0000-0000-000000000000', 'FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFFFFFF', 123);
 GO
 
@@ -727,108 +727,108 @@ GO
 --------------------------------------------------
 --- DROP PARTITION FUNCTION/SCHEME/TABLE using procedure
 --------------------------------------------------
-EXEC PartitionProcedureDropPartitionTable
+EXEC h7013ba_PartitionProcedureDropPartitionTable
 GO
 
-EXEC PartitionProcedureDropPartitionScheme
+EXEC h7013ba_PartitionProcedureDropPartitionScheme
 GO
 
-EXEC PartitionProcedureDropPartitionFunction
+EXEC h7013ba_PartitionProcedureDropPartitionFunction
 GO
 
-EXEC PartitionProcedureDropPartitionFunctionSchemeAndTable
+EXEC h7013ba_PartitionProcedureDropPartitionFunctionSchemeAndTable
 GO
 
 ---------------------------------------------------------------------------
 --- PARTITIONED TABLES test
 ---------------------------------------------------------------------------
 
-SELECT * FROM GetPartitionedTableListFromSysTablesView
+SELECT * FROM h7013ba_GetPartitionedTableListFromSysTablesView
 GO
 
 ---------------------------------------------------------------------------
 --- PARTITIONED INDEX test
 ---------------------------------------------------------------------------
-SELECT * FROM GetPartitionedIndexListFromSysIndexesView
+SELECT * FROM h7013ba_GetPartitionedIndexListFromSysIndexesView
 GO
 
 
 ----------------------------------------------------------------------------------------------
 --- System views should list only metadata of Partitioned table(not of the partitions)
 ----------------------------------------------------------------------------------------------
-SELECT count(*) from sys.tables where name = 'partition_vu_prepare_int_table'
+SELECT count(*) from sys.tables where name = 'h7013ba_partition_vu_prepare_int_table'
 GO
 
-SELECT count(*) from sys.all_columns where object_id = OBJECT_ID('partition_vu_prepare_int_table')
+SELECT count(*) from sys.all_columns where object_id = OBJECT_ID('h7013ba_partition_vu_prepare_int_table')
 GO
 
-SELECT count(*) from sys.columns where object_id = OBJECT_ID('partition_vu_prepare_int_table')
+SELECT count(*) from sys.columns where object_id = OBJECT_ID('h7013ba_partition_vu_prepare_int_table')
 GO
 
-SELECT count(*) from sys.indexes where object_id = OBJECT_ID('partition_vu_prepare_int_table')
+SELECT count(*) from sys.indexes where object_id = OBJECT_ID('h7013ba_partition_vu_prepare_int_table')
 GO
 
-SELECT count(*) from sys.index_columns where object_id = OBJECT_ID('partition_vu_prepare_int_table')
+SELECT count(*) from sys.index_columns where object_id = OBJECT_ID('h7013ba_partition_vu_prepare_int_table')
 GO
 
-SELECT count(*) from sys.all_objects where name = 'partition_vu_prepare_int_table'
+SELECT count(*) from sys.all_objects where name = 'h7013ba_partition_vu_prepare_int_table'
 GO
 
-SELECT count(*) from sys.sp_tables_view where TABLE_NAME = 'partition_vu_prepare_int_table'
+SELECT count(*) from sys.sp_tables_view where TABLE_NAME = 'h7013ba_partition_vu_prepare_int_table'
 GO
 
-SELECT count(*) from information_schema.columns where TABLE_NAME = 'partition_vu_prepare_int_table'
+SELECT count(*) from information_schema.columns where TABLE_NAME = 'h7013ba_partition_vu_prepare_int_table'
 GO
 
-SELECT count(*) from information_schema.tables where TABLE_NAME = 'partition_vu_prepare_int_table'
+SELECT count(*) from information_schema.tables where TABLE_NAME = 'h7013ba_partition_vu_prepare_int_table'
 GO
 
-SELECT count(*) from information_schema.table_constraints where TABLE_NAME = 'partition_vu_prepare_int_table'
+SELECT count(*) from information_schema.table_constraints where TABLE_NAME = 'h7013ba_partition_vu_prepare_int_table'
 GO
 
-SELECT count(*) from information_schema.CONSTRAINT_COLUMN_USAGE where TABLE_NAME = 'partition_vu_prepare_int_table'
+SELECT count(*) from information_schema.CONSTRAINT_COLUMN_USAGE where TABLE_NAME = 'h7013ba_partition_vu_prepare_int_table'
 GO
 
-SELECT count(*) from information_schema.key_column_usage where TABLE_NAME = 'partition_vu_prepare_int_table'
+SELECT count(*) from information_schema.key_column_usage where TABLE_NAME = 'h7013ba_partition_vu_prepare_int_table'
 GO
 
 ---------------------------------------------------------
 --- System views should not list metadata of Partitions
 ---------------------------------------------------------
-SELECT count(*) from sys.tables where name = '363863941f079adaa9aa733200e57c9f_partition_0'
+SELECT count(*) from sys.tables where name = 'dbab86ce47369e6914a24abaa3315154_partition_0'
 GO
 
-SELECT count(*) from sys.all_columns where object_id = OBJECT_ID('363863941f079adaa9aa733200e57c9f_partition_0')
+SELECT count(*) from sys.all_columns where object_id = OBJECT_ID('dbab86ce47369e6914a24abaa3315154_partition_0')
 GO
 
-SELECT count(*) from sys.columns where object_id = OBJECT_ID('363863941f079adaa9aa733200e57c9f_partition_0')
+SELECT count(*) from sys.columns where object_id = OBJECT_ID('dbab86ce47369e6914a24abaa3315154_partition_0')
 GO
 
-SELECT count(*) from sys.indexes where object_id = OBJECT_ID('363863941f079adaa9aa733200e57c9f_partition_0')
+SELECT count(*) from sys.indexes where object_id = OBJECT_ID('dbab86ce47369e6914a24abaa3315154_partition_0')
 GO
 
-SELECT count(*) from sys.index_columns where object_id = OBJECT_ID('363863941f079adaa9aa733200e57c9f_partition_0')
+SELECT count(*) from sys.index_columns where object_id = OBJECT_ID('dbab86ce47369e6914a24abaa3315154_partition_0')
 GO
 
-SELECT count(*) from sys.all_objects where name = '363863941f079adaa9aa733200e57c9f_partition_0'
+SELECT count(*) from sys.all_objects where name = 'dbab86ce47369e6914a24abaa3315154_partition_0'
 GO
 
-SELECT count(*) from sys.sp_tables_view where TABLE_NAME = '363863941f079adaa9aa733200e57c9f_partition_0'
+SELECT count(*) from sys.sp_tables_view where TABLE_NAME = 'dbab86ce47369e6914a24abaa3315154_partition_0'
 GO
 
-SELECT count(*) from information_schema.columns where TABLE_NAME = '363863941f079adaa9aa733200e57c9f_partition_0'
+SELECT count(*) from information_schema.columns where TABLE_NAME = 'dbab86ce47369e6914a24abaa3315154_partition_0'
 GO
 
-SELECT count(*) from information_schema.tables where TABLE_NAME = '363863941f079adaa9aa733200e57c9f_partition_0'
+SELECT count(*) from information_schema.tables where TABLE_NAME = 'dbab86ce47369e6914a24abaa3315154_partition_0'
 GO
 
-SELECT count(*) from information_schema.table_constraints where TABLE_NAME = '363863941f079adaa9aa733200e57c9f_partition_0'
+SELECT count(*) from information_schema.table_constraints where TABLE_NAME = 'dbab86ce47369e6914a24abaa3315154_partition_0'
 GO
 
-SELECT count(*) from information_schema.CONSTRAINT_COLUMN_USAGE where TABLE_NAME = '363863941f079adaa9aa733200e57c9f_partition_0'
+SELECT count(*) from information_schema.CONSTRAINT_COLUMN_USAGE where TABLE_NAME = 'dbab86ce47369e6914a24abaa3315154_partition_0'
 GO
 
-SELECT count(*) from information_schema.key_column_usage where TABLE_NAME = '363863941f079adaa9aa733200e57c9f_partition_0'
+SELECT count(*) from information_schema.key_column_usage where TABLE_NAME = 'dbab86ce47369e6914a24abaa3315154_partition_0'
 GO
 
 
@@ -837,25 +837,25 @@ GO
 ---------------------------------------------------------------------------
 
 -- psql
-ANALYZE master_dbo.partition_vu_prepare_int_table;
-ANALYZE master_dbo.partition_vu_prepare_bigint_table;
-ANALYZE master_dbo.partition_vu_prepare_smallint_table;
-ANALYZE master_dbo.partition_vu_prepare_tinyint_table;
-ANALYZE master_dbo.partition_vu_prepare_decimal_table;
-ANALYZE master_dbo.partition_vu_prepare_numeric_table;
-ANALYZE master_dbo.partition_vu_prepare_money_table;
-ANALYZE master_dbo.partition_vu_prepare_smallmoney_table;
-ANALYZE master_dbo.partition_vu_prepare_date_table;
-ANALYZE master_dbo.partition_vu_prepare_datetime_table;
-ANALYZE master_dbo.partition_vu_prepare_datetime2_table;
-ANALYZE master_dbo.partition_vu_prepare_smalldatetime_table;
-ANALYZE master_dbo.partition_vu_prepare_char_table;
-ANALYZE master_dbo.partition_vu_prepare_varchar_table;
-ANALYZE master_dbo.partition_vu_prepare_nvarchar_table;
-ANALYZE master_dbo.partition_vu_prepare_nchar_table;
-ANALYZE master_dbo.partition_vu_prepare_binary_table;
-ANALYZE master_dbo.partition_vu_prepare_varbinary_table;
-ANALYZE master_dbo.partition_vu_prepare_uniqueidentifier_table;
+ANALYZE master_dbo.h7013ba_partition_vu_prepare_int_table;
+ANALYZE master_dbo.h7013ba_partition_vu_prepare_bigint_table;
+ANALYZE master_dbo.h7013ba_partition_vu_prepare_smallint_table;
+ANALYZE master_dbo.h7013ba_partition_vu_prepare_tinyint_table;
+ANALYZE master_dbo.h7013ba_partition_vu_prepare_decimal_table;
+ANALYZE master_dbo.h7013ba_partition_vu_prepare_numeric_table;
+ANALYZE master_dbo.h7013ba_partition_vu_prepare_money_table;
+ANALYZE master_dbo.h7013ba_partition_vu_prepare_smallmoney_table;
+ANALYZE master_dbo.h7013ba_partition_vu_prepare_date_table;
+ANALYZE master_dbo.h7013ba_partition_vu_prepare_datetime_table;
+ANALYZE master_dbo.h7013ba_partition_vu_prepare_datetime2_table;
+ANALYZE master_dbo.h7013ba_partition_vu_prepare_smalldatetime_table;
+ANALYZE master_dbo.h7013ba_partition_vu_prepare_char_table;
+ANALYZE master_dbo.h7013ba_partition_vu_prepare_varchar_table;
+ANALYZE master_dbo.h7013ba_partition_vu_prepare_nvarchar_table;
+ANALYZE master_dbo.h7013ba_partition_vu_prepare_nchar_table;
+ANALYZE master_dbo.h7013ba_partition_vu_prepare_binary_table;
+ANALYZE master_dbo.h7013ba_partition_vu_prepare_varbinary_table;
+ANALYZE master_dbo.h7013ba_partition_vu_prepare_uniqueidentifier_table;
 GO
 
 -- tsql
@@ -869,61 +869,61 @@ GO
 --- Query plan of select on partitioned tables
 ---------------------------------------------------------------------------
 
-SELECT * FROM partition_vu_prepare_int_table;
+SELECT * FROM h7013ba_partition_vu_prepare_int_table;
 GO
 
-SELECT * FROM partition_vu_prepare_bigint_table;
+SELECT * FROM h7013ba_partition_vu_prepare_bigint_table;
 GO
 
-SELECT * FROM partition_vu_prepare_smallint_table;
+SELECT * FROM h7013ba_partition_vu_prepare_smallint_table;
 GO
 
-SELECT * FROM partition_vu_prepare_tinyint_table;
+SELECT * FROM h7013ba_partition_vu_prepare_tinyint_table;
 GO
 
-SELECT * FROM partition_vu_prepare_decimal_table;
+SELECT * FROM h7013ba_partition_vu_prepare_decimal_table;
 GO
 
-SELECT * FROM partition_vu_prepare_numeric_table;
+SELECT * FROM h7013ba_partition_vu_prepare_numeric_table;
 GO
 
-SELECT * FROM partition_vu_prepare_money_table;
+SELECT * FROM h7013ba_partition_vu_prepare_money_table;
 GO
 
-SELECT * FROM partition_vu_prepare_smallmoney_table;
+SELECT * FROM h7013ba_partition_vu_prepare_smallmoney_table;
 GO
 
-SELECT * FROM partition_vu_prepare_date_table;
+SELECT * FROM h7013ba_partition_vu_prepare_date_table;
 GO
 
-SELECT * FROM partition_vu_prepare_datetime_table;
+SELECT * FROM h7013ba_partition_vu_prepare_datetime_table;
 GO
 
-SELECT * FROM partition_vu_prepare_datetime2_table;
+SELECT * FROM h7013ba_partition_vu_prepare_datetime2_table;
 GO
 
-SELECT * FROM partition_vu_prepare_smalldatetime_table;
+SELECT * FROM h7013ba_partition_vu_prepare_smalldatetime_table;
 GO
 
-SELECT * FROM partition_vu_prepare_char_table;
+SELECT * FROM h7013ba_partition_vu_prepare_char_table;
 GO
 
-SELECT * FROM partition_vu_prepare_varchar_table;
+SELECT * FROM h7013ba_partition_vu_prepare_varchar_table;
 GO
 
-SELECT * FROM partition_vu_prepare_nvarchar_table;
+SELECT * FROM h7013ba_partition_vu_prepare_nvarchar_table;
 GO
 
-SELECT * FROM partition_vu_prepare_nchar_table;
+SELECT * FROM h7013ba_partition_vu_prepare_nchar_table;
 GO
 
-SELECT * FROM partition_vu_prepare_binary_table;
+SELECT * FROM h7013ba_partition_vu_prepare_binary_table;
 GO
 
-SELECT * FROM partition_vu_prepare_varbinary_table;
+SELECT * FROM h7013ba_partition_vu_prepare_varbinary_table;
 GO
 
-SELECT * FROM partition_vu_prepare_uniqueidentifier_table;
+SELECT * FROM h7013ba_partition_vu_prepare_uniqueidentifier_table;
 GO
 
 -----------------------------------------------------------------------------------------
@@ -940,61 +940,61 @@ SET BABELFISH_SHOWPLAN_ALL ON
 GO
 
 
-SELECT * FROM partition_vu_prepare_int_table WHERE Id >= 0 AND Id < 500;
+SELECT * FROM h7013ba_partition_vu_prepare_int_table WHERE Id >= 0 AND Id < 500;
 GO
 
-SELECT * FROM partition_vu_prepare_bigint_table WHERE Id >= 0 AND Id < 100;
+SELECT * FROM h7013ba_partition_vu_prepare_bigint_table WHERE Id >= 0 AND Id < 100;
 GO
 
-SELECT * FROM partition_vu_prepare_smallint_table WHERE Id >= -32768 AND Id < 0;
+SELECT * FROM h7013ba_partition_vu_prepare_smallint_table WHERE Id >= -32768 AND Id < 0;
 GO
 
-SELECT * FROM partition_vu_prepare_tinyint_table WHERE Id >= 0 AND Id < 128;
+SELECT * FROM h7013ba_partition_vu_prepare_tinyint_table WHERE Id >= 0 AND Id < 128;
 GO
 
-SELECT * FROM partition_vu_prepare_decimal_table WHERE Id >= 0.0 AND Id < 100.0;
+SELECT * FROM h7013ba_partition_vu_prepare_decimal_table WHERE Id >= 0.0 AND Id < 100.0;
 GO
 
-SELECT * FROM partition_vu_prepare_numeric_table WHERE Id >= 0.0 AND Id < 10.0;
+SELECT * FROM h7013ba_partition_vu_prepare_numeric_table WHERE Id >= 0.0 AND Id < 10.0;
 GO
 
-SELECT * FROM partition_vu_prepare_money_table WHERE Id >= 2.56789 AND Id < 3.56789;
+SELECT * FROM h7013ba_partition_vu_prepare_money_table WHERE Id >= 2.56789 AND Id < 3.56789;
 GO
 
-SELECT * FROM partition_vu_prepare_smallmoney_table WHERE Id >= 2.56789 AND Id < 3.56789;
+SELECT * FROM h7013ba_partition_vu_prepare_smallmoney_table WHERE Id >= 2.56789 AND Id < 3.56789;
 GO
 
-SELECT * FROM partition_vu_prepare_date_table WHERE Id >= '2022-01-01' AND Id < '2022-07-01';
+SELECT * FROM h7013ba_partition_vu_prepare_date_table WHERE Id >= '2022-01-01' AND Id < '2022-07-01';
 GO
 
-SELECT * FROM partition_vu_prepare_datetime_table WHERE Id >= '2019-01-01' AND Id < '2022-01-01';
+SELECT * FROM h7013ba_partition_vu_prepare_datetime_table WHERE Id >= '2019-01-01' AND Id < '2022-01-01';
 GO
 
-SELECT * FROM partition_vu_prepare_datetime2_table WHERE Id >= '2019-01-01' AND Id < '2022-01-01';
+SELECT * FROM h7013ba_partition_vu_prepare_datetime2_table WHERE Id >= '2019-01-01' AND Id < '2022-01-01';
 GO
 
-SELECT * FROM partition_vu_prepare_smalldatetime_table WHERE Id >= '2019-01-01' AND Id < '2022-01-01';
+SELECT * FROM h7013ba_partition_vu_prepare_smalldatetime_table WHERE Id >= '2019-01-01' AND Id < '2022-01-01';
 GO
 
-SELECT * FROM partition_vu_prepare_char_table WHERE Id >= 'A' AND Id < 'B';
+SELECT * FROM h7013ba_partition_vu_prepare_char_table WHERE Id >= 'A' AND Id < 'B';
 GO
 
-SELECT * FROM partition_vu_prepare_varchar_table WHERE Id >= 'Apple' AND Id < 'Banana';
+SELECT * FROM h7013ba_partition_vu_prepare_varchar_table WHERE Id >= 'Apple' AND Id < 'Banana';
 GO
 
-SELECT * FROM partition_vu_prepare_nvarchar_table WHERE Id >= N'Apple' AND Id < N'Banana';
+SELECT * FROM h7013ba_partition_vu_prepare_nvarchar_table WHERE Id >= N'Apple' AND Id < N'Banana';
 GO
 
-SELECT * FROM partition_vu_prepare_nchar_table WHERE Id >= N'A' AND Id < N'B';
+SELECT * FROM h7013ba_partition_vu_prepare_nchar_table WHERE Id >= N'A' AND Id < N'B';
 GO
 
-SELECT * FROM partition_vu_prepare_binary_table WHERE Id >= 0x0000 AND Id < 0x0400;
+SELECT * FROM h7013ba_partition_vu_prepare_binary_table WHERE Id >= 0x0000 AND Id < 0x0400;
 GO
 
-SELECT * FROM partition_vu_prepare_varbinary_table WHERE Id >= 0x0000000000000000 AND Id < 0x4000000000000000;
+SELECT * FROM h7013ba_partition_vu_prepare_varbinary_table WHERE Id >= 0x0000000000000000 AND Id < 0x4000000000000000;
 GO
 
-SELECT * FROM partition_vu_prepare_uniqueidentifier_table WHERE Id >= '00000000-0000-0000-0000-000000000000' AND Id < '6F9619FF-8B86-D011-B42D-00C04FC964FF';
+SELECT * FROM h7013ba_partition_vu_prepare_uniqueidentifier_table WHERE Id >= '00000000-0000-0000-0000-000000000000' AND Id < '6F9619FF-8B86-D011-B42D-00C04FC964FF';
 GO
 
 SET BABELFISH_SHOWPLAN_ALL OFF
@@ -1017,66 +1017,66 @@ SET ROLE master_dbo;
 GO
 
 -- Attempt to create new partition with random values
-CREATE TABLE NonExistentTable PARTITION OF master_dbo.partition_vu_prepare_int_table
+CREATE TABLE h7013ba_NonExistentTable PARTITION OF master_dbo.h7013ba_partition_vu_prepare_int_table
 FOR VALUES FROM (0) TO (500);
 GO
 
 -- Attempt to create new partition with DEFAULT
-CREATE TABLE NonExistentTable PARTITION OF master_dbo.partition_vu_prepare_int_table
+CREATE TABLE h7013ba_NonExistentTable PARTITION OF master_dbo.h7013ba_partition_vu_prepare_int_table
 DEFAULT
 GO
 
 -- Attempt to drop partition of babelfish partitioned table from psql endpoint
-DROP TABLE master_dbo."363863941f079adaa9aa733200e57c9f_partition_0";
+DROP TABLE master_dbo."dbab86ce47369e6914a24abaa3315154_partition_0";
 GO
 
 
 -- Attempt to detach
 -- explicit schema name specified
-ALTER TABLE master_dbo.partition_vu_prepare_int_table 
-DETACH PARTITION master_dbo."363863941f079adaa9aa733200e57c9f_partition_0";
+ALTER TABLE master_dbo.h7013ba_partition_vu_prepare_int_table 
+DETACH PARTITION master_dbo."dbab86ce47369e6914a24abaa3315154_partition_0";
 GO
 
 -- using search_path
 SET search_path = public, master_dbo;
-ALTER TABLE master_dbo.partition_vu_prepare_int_table 
-DETACH PARTITION master_dbo."363863941f079adaa9aa733200e57c9f_partition_0";
+ALTER TABLE master_dbo.h7013ba_partition_vu_prepare_int_table 
+DETACH PARTITION master_dbo."dbab86ce47369e6914a24abaa3315154_partition_0";
 RESET search_path;
 GO
 
 -- Attempt to detach using CONCURRENTLY option
-ALTER TABLE master_dbo.partition_vu_prepare_int_table 
-DETACH PARTITION master_dbo."363863941f079adaa9aa733200e57c9f_partition_0"
+ALTER TABLE master_dbo.h7013ba_partition_vu_prepare_int_table 
+DETACH PARTITION master_dbo."dbab86ce47369e6914a24abaa3315154_partition_0"
 CONCURRENTLY;
 GO
 
 -- Attempt to detach using FINALIZE option
-ALTER TABLE master_dbo.partition_vu_prepare_int_table 
-DETACH PARTITION master_dbo."363863941f079adaa9aa733200e57c9f_partition_0"
+ALTER TABLE master_dbo.h7013ba_partition_vu_prepare_int_table 
+DETACH PARTITION master_dbo."dbab86ce47369e6914a24abaa3315154_partition_0"
 FINALIZE;
 GO
 
 -- Attempt to attach with Default value
-ALTER TABLE master_dbo.partition_vu_prepare_int_table 
-ATTACH PARTITION NonExistentTable DEFAULT;
+ALTER TABLE master_dbo.h7013ba_partition_vu_prepare_int_table 
+ATTACH PARTITION h7013ba_NonExistentTable DEFAULT;
 GO
 
 -- Attempt to attach with random value
-ALTER TABLE master_dbo.partition_vu_prepare_int_table 
-ATTACH PARTITION NonExistentTable FOR VALUES FROM (10) TO (20);
+ALTER TABLE master_dbo.h7013ba_partition_vu_prepare_int_table 
+ATTACH PARTITION h7013ba_NonExistentTable FOR VALUES FROM (10) TO (20);
 GO
 
 -- user should not be allowed to modify partition 
 -- of babelfish partitioned table neither from psql nor tsql endpoint
 
 -- explicit schema name specified
-ALTER TABLE master_dbo."363863941f079adaa9aa733200e57c9f_partition_0" 
+ALTER TABLE master_dbo."dbab86ce47369e6914a24abaa3315154_partition_0" 
 ADD CONSTRAINT xyz CHECK ( id > 10 and id < 20);
 GO
 
 -- using search_path
 SET search_path = public, master_dbo;
-ALTER TABLE "363863941f079adaa9aa733200e57c9f_partition_0"
+ALTER TABLE "dbab86ce47369e6914a24abaa3315154_partition_0"
 ADD CONSTRAINT xyz CHECK ( id > 10 and id < 20);
 RESET search_path;
 GO
@@ -1088,7 +1088,7 @@ GO
 SET babelfishpg_tsql.sql_dialect = "tsql";
 GO
 
-ALTER TABLE master_dbo.partition_vu_prepare_int_table SET (autovacuum_enabled = false);
+ALTER TABLE master_dbo.h7013ba_partition_vu_prepare_int_table SET (autovacuum_enabled = false);
 GO
 
 RESET babelfishpg_tsql.sql_dialect;
@@ -1096,26 +1096,26 @@ GO
 
 
 -- tsql
-ALTER TABLE [363863941f079adaa9aa733200e57c9f_partition_0]
+ALTER TABLE [dbab86ce47369e6914a24abaa3315154_partition_0]
 ADD new_col int
 GO
 
 
-ALTER TABLE [363863941f079adaa9aa733200e57c9f_partition_0]
+ALTER TABLE [dbab86ce47369e6914a24abaa3315154_partition_0]
 ADD CONSTRAINT xyz DEFAULT 10 FOR id;
 GO
 
 -- with explicity schema name
-ALTER TABLE dbo.[363863941f079adaa9aa733200e57c9f_partition_0]
+ALTER TABLE dbo.[dbab86ce47369e6914a24abaa3315154_partition_0]
 ADD new_col int
 GO
 
-ALTER TABLE dbo.[363863941f079adaa9aa733200e57c9f_partition_0]
+ALTER TABLE dbo.[dbab86ce47369e6914a24abaa3315154_partition_0]
 ADD CONSTRAINT xyz DEFAULT 10 FOR id;
 GO
 
 -- Attempt to drop partition of babelfish partitioned table from tsql endpoint
-DROP TABLE [363863941f079adaa9aa733200e57c9f_partition_0]
+DROP TABLE [dbab86ce47369e6914a24abaa3315154_partition_0]
 GO
 
 --------------------------------------------------------------------
@@ -1125,43 +1125,43 @@ GO
 -- Attempt to rename partition of babelfish partitioned table from psql endpoint
 -- psql
 -- explicit schema name specified
-ALTER TABLE master_dbo."363863941f079adaa9aa733200e57c9f_partition_0" 
+ALTER TABLE master_dbo."dbab86ce47369e6914a24abaa3315154_partition_0" 
 RENAME TO xyz
 GO
 
 -- using search_path
 SET search_path = public, master_dbo;
-ALTER TABLE "363863941f079adaa9aa733200e57c9f_partition_1"
-RENAME TO xyz1
+ALTER TABLE "dbab86ce47369e6914a24abaa3315154_partition_1"
+RENAME TO h7013ba_xyz1
 GO
 
 -- Attempt to rename partition of babelfish partitioned table from tsql endpoint
 -- NOTE: object not found error because sp_rename lookup in sys.objects which 
 -- will not list child objects
 -- tsql
-EXEC sp_rename '363863941f079adaa9aa733200e57c9f_partition_2', 'xyz2', 'OBJECT'
+EXEC sp_rename 'dbab86ce47369e6914a24abaa3315154_partition_2', 'xyz2', 'OBJECT'
 GO
 --------------------------------------------------------------------
 
 --- Unsupported Option with CREATE TABLE with PARTITION SCHEME
 --------------------------------------------------------------------
 -- Computed column as partitioning column is not yet supported in babelfish
-CREATE TABLE TestPartitionedTable
+CREATE TABLE h7013ba_TestPartitionedTable
 (
     id INT,
     value INT,
     computed_col AS id + value
 )
-ON IntPartitionScheme(computed_col);
+ON h7013ba_IntPartitionScheme(computed_col);
 GO
 
-CREATE TABLE TestPartitionedTable
+CREATE TABLE h7013ba_TestPartitionedTable
 (
     id INT,
     value INT,
     computed_col AS id + value PERSISTED
 )
-ON IntPartitionScheme(computed_col);
+ON h7013ba_IntPartitionScheme(computed_col);
 GO
 
 -- temporary table
@@ -1170,7 +1170,7 @@ CREATE TABLE #TestPartitionedTable
     id INT,
     value INT
 )
-ON IntPartitionScheme(id);
+ON h7013ba_IntPartitionScheme(id);
 GO
 
 ---------------------------------------------------------------
@@ -1178,16 +1178,16 @@ GO
 ---------------------------------------------------------------
 
 -- Attempt to create with multiple columns as partitioning scheme
-CREATE TABLE TestPartitionedTable
+CREATE TABLE h7013ba_TestPartitionedTable
 (
     id INT,
     value INT
 )
-ON IntPartitionScheme(id, value);
+ON h7013ba_IntPartitionScheme(id, value);
 GO
 
 -- Attempt to create with a partition scheme that doesn't exist and column that doesn't exist in the table
-CREATE TABLE TestPartitionedTable
+CREATE TABLE h7013ba_TestPartitionedTable
 (
     id INT,
     value INT
@@ -1196,7 +1196,7 @@ ON NonExistentPartitionScheme(NonExistentColumn);
 GO
 
 -- Attempt to create with a partition scheme that doesn't exist
-CREATE TABLE TestPartitionedTable
+CREATE TABLE h7013ba_TestPartitionedTable
 (
     id INT,
     value INT
@@ -1205,289 +1205,289 @@ ON NonExistentPartitionScheme(id);
 GO
 
 -- Attempt to use two part name with partition scheme
-CREATE TABLE TestPartitionedTable
+CREATE TABLE h7013ba_TestPartitionedTable
 (
     id INT,
     value INT
 )
-ON master.IntPartitionScheme(id);
+ON master.h7013ba_IntPartitionScheme(id);
 GO
 
 -- Attempt to create with a unique constraint on a non-partition column
-CREATE TABLE TestPartitionedTable
+CREATE TABLE h7013ba_TestPartitionedTable
 (
     Id INT,
     PartitionColumn INT,
     Col1 INT UNIQUE
 )
-ON IntPartitionScheme(PartitionColumn);
+ON h7013ba_IntPartitionScheme(PartitionColumn);
 GO
 
 -- Attempt to create with a primary key constraint on a non-partition column
-CREATE TABLE TestPartitionedTable
+CREATE TABLE h7013ba_TestPartitionedTable
 (
     Id INT,
     PartitionColumn INT,
     Col1 INT PRIMARY KEY
 )
-ON IntPartitionScheme(PartitionColumn);
+ON h7013ba_IntPartitionScheme(PartitionColumn);
 GO
 
 ---------------------------------------------------------------
 --- Negative Scenarios for CREATE TABLE with PARTITION SCHEME
 --- Attempt to create with an incompatible partition column data type
 ---------------------------------------------------------------
-CREATE TABLE TestPartitionedTable1
+CREATE TABLE h7013ba_TestPartitionedTable1
 (
     Id INT,
     PartitionColumn DECIMAL(10, 2)
 )
-ON IntPartitionScheme(PartitionColumn);
+ON h7013ba_IntPartitionScheme(PartitionColumn);
 GO
 
-CREATE TABLE TestPartitionedTable2
+CREATE TABLE h7013ba_TestPartitionedTable2
 (
     Id INT,
     PartitionColumn DATETIME
 )
-ON DatePartitionScheme(PartitionColumn);
+ON h7013ba_DatePartitionScheme(PartitionColumn);
 GO
 
-CREATE TABLE TestPartitionedTable3
+CREATE TABLE h7013ba_TestPartitionedTable3
 (
     Id INT,
     PartitionColumn VARCHAR(10)
 )
-ON CharPartitionScheme(PartitionColumn);
+ON h7013ba_CharPartitionScheme(PartitionColumn);
 GO
 
-CREATE TABLE TestPartitionedTable4
+CREATE TABLE h7013ba_TestPartitionedTable4
 (
     Id INT,
     PartitionColumn VARBINARY(10)
 )
-ON BinaryPartitionScheme(PartitionColumn);
+ON h7013ba_BinaryPartitionScheme(PartitionColumn);
 GO
 
-CREATE TABLE TestPartitionedTable5
+CREATE TABLE h7013ba_TestPartitionedTable5
 (
     Id INT,
     PartitionColumn SMALLINT
 )
-ON BigIntPartitionScheme(PartitionColumn);
+ON h7013ba_BigIntPartitionScheme(PartitionColumn);
 GO
 
-CREATE TABLE TestPartitionedTable6
+CREATE TABLE h7013ba_TestPartitionedTable6
 (
     Id INT,
     PartitionColumn DECIMAL(10, 2)
 )
-ON SmallIntPartitionScheme(PartitionColumn);
+ON h7013ba_SmallIntPartitionScheme(PartitionColumn);
 GO
 
-CREATE TABLE TestPartitionedTable7
+CREATE TABLE h7013ba_TestPartitionedTable7
 (
     Id INT,
     PartitionColumn DECIMAL(10, 5)
 )
-ON TinyIntPartitionScheme(PartitionColumn);
+ON h7013ba_TinyIntPartitionScheme(PartitionColumn);
 GO
 
-CREATE TABLE TestPartitionedTable8
+CREATE TABLE h7013ba_TestPartitionedTable8
 (
     Id INT,
     PartitionColumn BIGINT
 )
-ON DecimalPartitionScheme(PartitionColumn);
+ON h7013ba_DecimalPartitionScheme(PartitionColumn);
 GO
 
-CREATE TABLE TestPartitionedTable9
+CREATE TABLE h7013ba_TestPartitionedTable9
 (
     Id INT,
     PartitionColumn MONEY
 )
-ON NumericPartitionScheme(PartitionColumn);
+ON h7013ba_NumericPartitionScheme(PartitionColumn);
 GO
 
-CREATE TABLE TestPartitionedTable10
+CREATE TABLE h7013ba_TestPartitionedTable10
 (
     Id INT,
     PartitionColumn INT
 )
-ON MoneyPartitionScheme(PartitionColumn);
+ON h7013ba_MoneyPartitionScheme(PartitionColumn);
 GO
 
-CREATE TABLE TestPartitionedTable11
+CREATE TABLE h7013ba_TestPartitionedTable11
 (
     Id INT,
     PartitionColumn DATETIME
 )
-ON SmallMoneyPartitionScheme(PartitionColumn);
+ON h7013ba_SmallMoneyPartitionScheme(PartitionColumn);
 GO
 
-CREATE TABLE TestPartitionedTable12
+CREATE TABLE h7013ba_TestPartitionedTable12
 (
     Id INT,
     PartitionColumn DATETIME2(3)
 )
-ON DateTimePartitionScheme(PartitionColumn);
+ON h7013ba_DateTimePartitionScheme(PartitionColumn);
 GO
 
-CREATE TABLE TestPartitionedTable13
+CREATE TABLE h7013ba_TestPartitionedTable13
 (
     Id INT,
     PartitionColumn SMALLDATETIME
 )
-ON DateTime2PartitionScheme(PartitionColumn);
+ON h7013ba_DateTime2PartitionScheme(PartitionColumn);
 GO
 
-CREATE TABLE TestPartitionedTable14
+CREATE TABLE h7013ba_TestPartitionedTable14
 (
     Id INT,
     PartitionColumn NVARCHAR(10)
 )
-ON SmallDateTimePartitionScheme(PartitionColumn);
+ON h7013ba_SmallDateTimePartitionScheme(PartitionColumn);
 GO
 
-CREATE TABLE TestPartitionedTable15
+CREATE TABLE h7013ba_TestPartitionedTable15
 (
     Id INT,
     PartitionColumn INT
 )
-ON NVarCharPartitionScheme(PartitionColumn);
+ON h7013ba_NVarCharPartitionScheme(PartitionColumn);
 GO
 
-CREATE TABLE TestPartitionedTable16
+CREATE TABLE h7013ba_TestPartitionedTable16
 (
     Id INT,
     PartitionColumn NCHAR(5)
 )
-ON VarCharPartitionScheme(PartitionColumn);
+ON h7013ba_VarCharPartitionScheme(PartitionColumn);
 GO
 
-CREATE TABLE TestPartitionedTable17
+CREATE TABLE h7013ba_TestPartitionedTable17
 (
     Id INT,
     PartitionColumn INT
 )
-ON NCharPartitionScheme(PartitionColumn);
+ON h7013ba_NCharPartitionScheme(PartitionColumn);
 GO
 
 -- using user defined type
-CREATE TYPE PartitionUserDefinedType FROM SMALLINT;
+CREATE TYPE h7013ba_PartitionUserDefinedType FROM SMALLINT;
 GO
 
-CREATE TABLE TestPartitionedTable18
+CREATE TABLE h7013ba_TestPartitionedTable18
 (
     Id INT,
-    PartitionColumn PartitionUserDefinedType
+    PartitionColumn h7013ba_PartitionUserDefinedType
 )
-ON BigIntPartitionScheme(PartitionColumn);
+ON h7013ba_BigIntPartitionScheme(PartitionColumn);
 GO
 
-DROP TYPE PartitionUserDefinedType
+DROP TYPE h7013ba_PartitionUserDefinedType
 GO
 
 ---------------------------------------------------------------
 --- Negative Scenarios for CREATE Index with PARTITION SCHEME
 ---------------------------------------------------------------
-CREATE TABLE TestPartitionedTable (
+CREATE TABLE h7013ba_TestPartitionedTable (
     PartitionColumn INT,
     NonPartitionColumn INT
-) ON IntPartitionScheme(PartitionColumn);
+) ON h7013ba_IntPartitionScheme(PartitionColumn);
 GO
 
-CREATE TABLE TestNonPartitionedTable (
+CREATE TABLE h7013ba_TestNonPartitionedTable (
     a INT,
     b INT
 )
 GO
 
-CREATE INDEX TestPartitionIndex
-ON TestPartitionedTable(NonExistentColumn1)
+CREATE INDEX h7013ba_TestPartitionIndex
+ON h7013ba_TestPartitionedTable(NonExistentColumn1)
 ON NonExistentPartitionScheme (NonExistentColumn2);
 GO
 
-CREATE INDEX TestPartitionIndex
-ON TestPartitionedTable(NonPartitionColumn)
+CREATE INDEX h7013ba_TestPartitionIndex
+ON h7013ba_TestPartitionedTable(NonPartitionColumn)
 ON NonExistentPartitionScheme (NonExistentColumn2);
 GO
 
-CREATE INDEX TestPartitionIndex
-ON TestPartitionedTable(NonPartitionColumn)
+CREATE INDEX h7013ba_TestPartitionIndex
+ON h7013ba_TestPartitionedTable(NonPartitionColumn)
 ON NonExistentPartitionScheme (NonPartitionColumn);
 GO
 
 -- scheme is different from the partition scheme used in the table
-CREATE INDEX TestPartitionIndex
-ON TestPartitionedTable(NonPartitionColumn)
-ON BigIntPartitionScheme (NonPartitionColumn);
+CREATE INDEX h7013ba_TestPartitionIndex
+ON h7013ba_TestPartitionedTable(NonPartitionColumn)
+ON h7013ba_BigIntPartitionScheme (NonPartitionColumn);
 GO
 
 -- column specified with partition scheme is different
 -- from the partition column used in the table
-CREATE INDEX TestPartitionIndex
-ON TestPartitionedTable(NonPartitionColumn)
-ON IntPartitionScheme (NonPartitionColumn);
+CREATE INDEX h7013ba_TestPartitionIndex
+ON h7013ba_TestPartitionedTable(NonPartitionColumn)
+ON h7013ba_IntPartitionScheme (NonPartitionColumn);
 GO
 
 -- should work
-CREATE INDEX TestPartitionIndex
-ON TestPartitionedTable(NonPartitionColumn)
-ON IntPartitionScheme (PartitionColumn);
+CREATE INDEX h7013ba_TestPartitionIndex
+ON h7013ba_TestPartitionedTable(NonPartitionColumn)
+ON h7013ba_IntPartitionScheme (PartitionColumn);
 GO
 
-DROP INDEX TestPartitionIndex ON TestPartitionedTable
+DROP INDEX h7013ba_TestPartitionIndex ON h7013ba_TestPartitionedTable
 GO
 
 -- usage of partition scheme on non-partitioned table (should fail)
-CREATE INDEX TestPartitionIndex
-ON TestNonPartitionedTable(a)
-ON IntPartitionScheme (a);
+CREATE INDEX h7013ba_TestPartitionIndex
+ON h7013ba_TestNonPartitionedTable(a)
+ON h7013ba_IntPartitionScheme (a);
 GO
 
 
-DROP TABLE TestPartitionedTable
+DROP TABLE h7013ba_TestPartitionedTable
 GO
 
-DROP TABLE TestNonPartitionedTable
+DROP TABLE h7013ba_TestNonPartitionedTable
 GO
 -------------------------------------------------------------------------------------------
 --- Rename Operation on Partitioned Tables should update name in babelfish_partition_depend
 --- and it should also update the name of all the partitions
 -------------------------------------------------------------------------------------------
 -- psql
-SELECT sys.db_name(dbid) as db_name, partition_scheme_name, schema_name, table_name FROM sys.babelfish_partition_depend where table_name = 'partition_vu_prepare_int_table';
+SELECT sys.db_name(dbid) as db_name, partition_scheme_name, schema_name, table_name FROM sys.babelfish_partition_depend where table_name = 'h7013ba_partition_vu_prepare_int_table';
 GO
 
-SELECT inhrelid::regclass as partition_name from pg_inherits where inhparent = (select oid from pg_class where relname = 'partition_vu_prepare_int_table')::regclass;
+SELECT inhrelid::regclass as partition_name from pg_inherits where inhparent = (select oid from pg_class where relname = 'h7013ba_partition_vu_prepare_int_table')::regclass;
 GO
 
 -- tsql
 -- trigger rename from TSQL endpoint
-EXEC sp_rename 'partition_vu_prepare_int_table', 'partition_vu_prepare_int_table_renamed', 'OBJECT'
+EXEC sp_rename 'h7013ba_partition_vu_prepare_int_table', 'h7013ba_partition_vu_prepare_int_table_renamed', 'OBJECT'
 GO
 
 -- psql
-SELECT sys.db_name(dbid) as db_name, partition_scheme_name, schema_name, table_name FROM sys.babelfish_partition_depend where table_name = 'partition_vu_prepare_int_table_renamed';
+SELECT sys.db_name(dbid) as db_name, partition_scheme_name, schema_name, table_name FROM sys.babelfish_partition_depend where table_name = 'h7013ba_partition_vu_prepare_int_table_renamed';
 GO
 
-SELECT inhrelid::regclass as partition_name from pg_inherits where inhparent = (select oid from pg_class where relname = 'partition_vu_prepare_int_table_renamed')::regclass;
+SELECT inhrelid::regclass as partition_name from pg_inherits where inhparent = (select oid from pg_class where relname = 'h7013ba_partition_vu_prepare_int_table_renamed')::regclass;
 GO
 
 -- trigger rename from PSQL endpoint
-ALTER TABLE master_dbo.partition_vu_prepare_int_table_renamed RENAME TO partition_vu_prepare_int_table;
+ALTER TABLE master_dbo.h7013ba_partition_vu_prepare_int_table_renamed RENAME TO h7013ba_partition_vu_prepare_int_table;
 GO
 
 -- we should get orginal here 
-SELECT sys.db_name(dbid) as db_name, partition_scheme_name, schema_name, table_name FROM sys.babelfish_partition_depend where table_name = 'partition_vu_prepare_int_table';
+SELECT sys.db_name(dbid) as db_name, partition_scheme_name, schema_name, table_name FROM sys.babelfish_partition_depend where table_name = 'h7013ba_partition_vu_prepare_int_table';
 GO
 
-SELECT inhrelid::regclass as partition_name from pg_inherits where inhparent = (select oid from pg_class where relname = 'partition_vu_prepare_int_table')::regclass;
+SELECT inhrelid::regclass as partition_name from pg_inherits where inhparent = (select oid from pg_class where relname = 'h7013ba_partition_vu_prepare_int_table')::regclass;
 GO
 
 -- rename back from PSQL endpoint
-ALTER TABLE master_dbo.partition_vu_prepare_int_table RENAME TO partition_vu_prepare_int_table_renamed;
+ALTER TABLE master_dbo.h7013ba_partition_vu_prepare_int_table RENAME TO h7013ba_partition_vu_prepare_int_table_renamed;
 GO
 
 -- tsql
@@ -1499,7 +1499,7 @@ GO
 -- name and re-mangles the index under T-SQL dialect so it stays consistent with
 -- the table (letting the DROP INDEX in vu-cleanup resolve it later).
 -- trigger rename from TSQL endpoint
-EXEC sp_rename 'partition_vu_prepare_int_table_renamed', 'partition_vu_prepare_int_table', 'OBJECT'
+EXEC sp_rename 'h7013ba_partition_vu_prepare_int_table_renamed', 'h7013ba_partition_vu_prepare_int_table', 'OBJECT'
 GO
 
 ----------------------------------------------------------
@@ -1508,160 +1508,160 @@ GO
 SET QUOTED_IDENTIFIER ON;
 GO
 
-SELECT $PARTITION."IntPartitionFunction" (100)
+SELECT $PARTITION."h7013ba_IntPartitionFunction" (100)
 GO
 
-SELECT $PARTITION."PARTITION_FUNCTION 😎$@ #123 🌍rder  "(100)
+SELECT $PARTITION."h7013ba_PARTITION_FUNCTION 😎$@ #123 🌍rder  "(100)
 GO
 
-SELECT "master".$PARTITION."PARTITION_FUNCTION 😎$@ #123 🌍rder  "(100)
+SELECT "master".$PARTITION."h7013ba_PARTITION_FUNCTION 😎$@ #123 🌍rder  "(100)
 GO
 
 SET QUOTED_IDENTIFIER OFF;
 GO
 
 
-SELECT $PARTITION.[PARTITION_FUNCTION  유니코드스키마👻  ] (100)
+SELECT $PARTITION.[h7013ba_PARTITION_FUNCTION  유니코드스키마👻  ] (100)
 GO
 
-SELECT [master].$PARTITION.[PARTITION_FUNCTION  유니코드스키마👻  ] (100)
+SELECT [master].$PARTITION.[h7013ba_PARTITION_FUNCTION  유니코드스키마👻  ] (100)
 GO
 
-SELECT $PARTITION.[IntPartitionFunction] (100)
+SELECT $PARTITION.[h7013ba_IntPartitionFunction] (100)
 GO
 
-SELECT [master].$PARTITION.[IntPartitionFunction] (100)
+SELECT [master].$PARTITION.[h7013ba_IntPartitionFunction] (100)
 GO
 
-SELECT $PARTITION.PARTITION_FUNCTIONログインαιώνια (100)
+SELECT $PARTITION.h7013ba_PARTITION_FUNCTIONログインαιώνια (100)
 GO
 
-SELECT master.$PARTITION.PARTITION_FUNCTIONログインαιώνια (100)
+SELECT master.$PARTITION.h7013ba_PARTITION_FUNCTIONログインαιώνια (100)
 GO
 
 ------------------------------------------
 --- DOLLAR PARTITION FUNCTION Negative test
 ------------------------------------------
 -- explicit NULL value test
-SELECT $PARTITION.IntPartitionFunction(NULL)
+SELECT $PARTITION.h7013ba_IntPartitionFunction(NULL)
 GO
 
-SELECT master.$PARTITION.IntPartitionFunction(NULL)
+SELECT master.$PARTITION.h7013ba_IntPartitionFunction(NULL)
 GO
 
 -- variable as NULL value
 declare @var int = NULL
-SELECT $PARTITION.IntPartitionFunction(@var)
+SELECT $PARTITION.h7013ba_IntPartitionFunction(@var)
 GO
 
 -- non-existent database
-SELECT NonExistentDatabase.$PARTITION.IntPartitionFunction(10)
+SELECT NonExistentDatabase.$PARTITION.h7013ba_IntPartitionFunction(10)
 GO
 
 -- error during implicit Conversion of values to partition function parameter type
-SELECT $PARTITION.IntPartitionFunction('xyz')
+SELECT $PARTITION.h7013ba_IntPartitionFunction('xyz')
 GO
 
 -- using query 
-SELECT $PARTITION.IntPartitionFunction(Id) AS PartitionNumber, Id
-FROM partition_vu_prepare_varchar_table
+SELECT $PARTITION.h7013ba_IntPartitionFunction(Id) AS PartitionNumber, Id
+FROM h7013ba_partition_vu_prepare_varchar_table
 ORDER BY PartitionNumber, Id;
 GO
 ---------------------------------------------------------------------
 --- Test for all the Supported Datatypes for Dollar Partition Function
 ---------------------------------------------------------------------
-SELECT $PARTITION.IntPartitionFunction(Id) AS PartitionNumber, Id
-FROM partition_vu_prepare_int_table
+SELECT $PARTITION.h7013ba_IntPartitionFunction(Id) AS PartitionNumber, Id
+FROM h7013ba_partition_vu_prepare_int_table
 ORDER BY PartitionNumber, Id;
 GO
 
-SELECT $PARTITION.BigIntPartitionFunction(Id) AS PartitionNumber, Id
-FROM partition_vu_prepare_bigint_table
+SELECT $PARTITION.h7013ba_BigIntPartitionFunction(Id) AS PartitionNumber, Id
+FROM h7013ba_partition_vu_prepare_bigint_table
 ORDER BY PartitionNumber, Id;
 GO
 
-SELECT $PARTITION.SmallIntPartitionFunction(Id) AS PartitionNumber, Id
-FROM partition_vu_prepare_smallint_table
+SELECT $PARTITION.h7013ba_SmallIntPartitionFunction(Id) AS PartitionNumber, Id
+FROM h7013ba_partition_vu_prepare_smallint_table
 ORDER BY PartitionNumber, Id;
 GO
 
-SELECT $PARTITION.TinyIntPartitionFunction(Id) AS PartitionNumber, Id
-FROM partition_vu_prepare_tinyint_table
+SELECT $PARTITION.h7013ba_TinyIntPartitionFunction(Id) AS PartitionNumber, Id
+FROM h7013ba_partition_vu_prepare_tinyint_table
 ORDER BY PartitionNumber, Id;
 GO
 
-SELECT $PARTITION.DecimalPartitionFunction(Id) AS PartitionNumber, Id
-FROM partition_vu_prepare_decimal_table
+SELECT $PARTITION.h7013ba_DecimalPartitionFunction(Id) AS PartitionNumber, Id
+FROM h7013ba_partition_vu_prepare_decimal_table
 ORDER BY PartitionNumber, Id;
 GO
 
-SELECT $PARTITION.NumericPartitionFunction(Id) AS PartitionNumber, Id
-FROM partition_vu_prepare_numeric_table
+SELECT $PARTITION.h7013ba_NumericPartitionFunction(Id) AS PartitionNumber, Id
+FROM h7013ba_partition_vu_prepare_numeric_table
 ORDER BY PartitionNumber, Id;
 GO
 
-SELECT $PARTITION.MoneyPartitionFunction(Id) AS PartitionNumber, Id
-FROM partition_vu_prepare_money_table
+SELECT $PARTITION.h7013ba_MoneyPartitionFunction(Id) AS PartitionNumber, Id
+FROM h7013ba_partition_vu_prepare_money_table
 ORDER BY PartitionNumber, Id;
 GO
 
-SELECT $PARTITION.SmallMoneyPartitionFunction(Id) AS PartitionNumber, Id
-FROM partition_vu_prepare_smallmoney_table
+SELECT $PARTITION.h7013ba_SmallMoneyPartitionFunction(Id) AS PartitionNumber, Id
+FROM h7013ba_partition_vu_prepare_smallmoney_table
 ORDER BY PartitionNumber, Id;
 GO
 
-SELECT $PARTITION.DatePartitionFunction(Id) AS PartitionNumber, Id
-FROM partition_vu_prepare_date_table
+SELECT $PARTITION.h7013ba_DatePartitionFunction(Id) AS PartitionNumber, Id
+FROM h7013ba_partition_vu_prepare_date_table
 ORDER BY PartitionNumber, Id;
 GO
 
-SELECT $PARTITION.DateTimePartitionFunction(Id) AS PartitionNumber, Id
-FROM partition_vu_prepare_datetime_table
+SELECT $PARTITION.h7013ba_DateTimePartitionFunction(Id) AS PartitionNumber, Id
+FROM h7013ba_partition_vu_prepare_datetime_table
 ORDER BY PartitionNumber, Id;
 GO
 
-SELECT $PARTITION.DateTime2PartitionFunction(Id) AS PartitionNumber, Id
-FROM partition_vu_prepare_datetime2_table
+SELECT $PARTITION.h7013ba_DateTime2PartitionFunction(Id) AS PartitionNumber, Id
+FROM h7013ba_partition_vu_prepare_datetime2_table
 ORDER BY PartitionNumber, Id;
 GO
 
-SELECT $PARTITION.SmallDateTimePartitionFunction(Id) AS PartitionNumber, Id
-FROM partition_vu_prepare_smalldatetime_table
+SELECT $PARTITION.h7013ba_SmallDateTimePartitionFunction(Id) AS PartitionNumber, Id
+FROM h7013ba_partition_vu_prepare_smalldatetime_table
 ORDER BY PartitionNumber, Id;
 GO
 
-SELECT $PARTITION.CharPartitionFunction(Id) AS PartitionNumber, Id
-FROM partition_vu_prepare_char_table
+SELECT $PARTITION.h7013ba_CharPartitionFunction(Id) AS PartitionNumber, Id
+FROM h7013ba_partition_vu_prepare_char_table
 ORDER BY PartitionNumber, Id;
 GO
 
-SELECT $PARTITION.VarCharPartitionFunction(Id) AS PartitionNumber, Id
-FROM partition_vu_prepare_varchar_table
+SELECT $PARTITION.h7013ba_VarCharPartitionFunction(Id) AS PartitionNumber, Id
+FROM h7013ba_partition_vu_prepare_varchar_table
 ORDER BY PartitionNumber, Id;
 GO
 
-SELECT $PARTITION.NVarCharPartitionFunction(Id) AS PartitionNumber, Id
-FROM partition_vu_prepare_nvarchar_table
+SELECT $PARTITION.h7013ba_NVarCharPartitionFunction(Id) AS PartitionNumber, Id
+FROM h7013ba_partition_vu_prepare_nvarchar_table
 ORDER BY PartitionNumber, Id;
 GO
 
-SELECT $PARTITION.NCharPartitionFunction(Id) AS PartitionNumber, Id
-FROM partition_vu_prepare_nchar_table
+SELECT $PARTITION.h7013ba_NCharPartitionFunction(Id) AS PartitionNumber, Id
+FROM h7013ba_partition_vu_prepare_nchar_table
 ORDER BY PartitionNumber, Id;
 GO
 
-SELECT $PARTITION.BinaryPartitionFunction(Id) AS PartitionNumber, Id
-FROM partition_vu_prepare_binary_table
+SELECT $PARTITION.h7013ba_BinaryPartitionFunction(Id) AS PartitionNumber, Id
+FROM h7013ba_partition_vu_prepare_binary_table
 ORDER BY PartitionNumber, Id;
 GO
 
-SELECT $PARTITION.VarBinaryPartitionFunction(Id) AS PartitionNumber, Id
-FROM partition_vu_prepare_varbinary_table
+SELECT $PARTITION.h7013ba_VarBinaryPartitionFunction(Id) AS PartitionNumber, Id
+FROM h7013ba_partition_vu_prepare_varbinary_table
 ORDER BY PartitionNumber, Id;
 GO
 
-SELECT $PARTITION.UniqueIdentifierPartitionFunction(Id) AS PartitionNumber, Id
-FROM partition_vu_prepare_uniqueidentifier_table
+SELECT $PARTITION.h7013ba_UniqueIdentifierPartitionFunction(Id) AS PartitionNumber, Id
+FROM h7013ba_partition_vu_prepare_uniqueidentifier_table
 ORDER BY PartitionNumber, Id;
 GO
 
@@ -1669,65 +1669,65 @@ GO
 --- DOLLAR PARTITION FUNCTION Dependency test
 ----------------------------------------------
 -- non-null test
-SELECT * FROM DollarPartitionFunctionView
+SELECT * FROM h7013ba_DollarPartitionFunctionView
 GO
 
-EXEC DollarPartitionFunctionProc
+EXEC h7013ba_DollarPartitionFunctionProc
 GO
 
-SELECT * FROM DollarPartitionFunctionFunc()
+SELECT * FROM h7013ba_DollarPartitionFunctionFunc()
 GO
 
 -- null test
-SELECT * FROM DollarPartitionFunctionNullView
+SELECT * FROM h7013ba_DollarPartitionFunctionNullView
 GO
 
-EXEC DollarPartitionFunctionNullProc
+EXEC h7013ba_DollarPartitionFunctionNullProc
 GO
 
-SELECT * FROM DollarPartitionFunctionNullFunc()
+SELECT * FROM h7013ba_DollarPartitionFunctionNullFunc()
 GO
 
-SELECT * FROM SysSearchPartitionDepView
+SELECT * FROM h7013ba_SysSearchPartitionDepView
 GO
 
-SELECT * FROM SysSearchPartitionNULLDepView
+SELECT * FROM h7013ba_SysSearchPartitionNULLDepView
 GO
 ------------------------------------------------------
 --- DOLLAR PARTITION FUNCTION Cross Database test
 ------------------------------------------------------
 -- in current database with explicity lookup
-SELECT master.$PARTITION.[IntPartitionFunction] (100)
+SELECT master.$PARTITION.[h7013ba_IntPartitionFunction] (100)
 GO
 
 -- use different database
-USE PartitionDb;
+USE h7013ba_PartitionDb;
 GO
 
 SELECT CURRENT_USER
 GO
 
-SELECT master.$PARTITION.[IntPartitionFunction] (100)
+SELECT master.$PARTITION.[h7013ba_IntPartitionFunction] (100)
 GO
 
 -- test using guest login
-CREATE LOGIN partition_l2 WITH PASSWORD = '12345678';
+CREATE LOGIN h7013ba_partition_l2 WITH PASSWORD = '12345678';
 GO
 
-CREATE USER partition_u2 FOR LOGIN partition_l2;
+CREATE USER partition_u2 FOR LOGIN h7013ba_partition_l2;
 GO
 
--- tsql  user=partition_l2 password=12345678 database=partitiondb
+-- tsql  user=h7013ba_partition_l2 password=12345678 database=h7013ba_partitiondb
 SELECT CURRENT_USER
 GO
 
-SELECT master.$PARTITION.[IntPartitionFunction] (100)
+SELECT master.$PARTITION.[h7013ba_IntPartitionFunction] (100)
 GO
 
--- terminate-tsql-conn user=partition_l2 password=12345678 database=partitiondb
+-- terminate-tsql-conn user=h7013ba_partition_l2 password=12345678 database=h7013ba_partitiondb
 
 -- tsql
-USE PartitionDb;
+USE h7013ba_PartitionDb;
 GO
 
 DROP USER partition_u2
@@ -1736,7 +1736,7 @@ GO
 ---------------------------------------------------------------
 --- Test Collation of Partition Functions after upgrade
 ---------------------------------------------------------------
-USE PartitionDb
+USE h7013ba_PartitionDb
 Go
 
 -- Test 1: Create tables with the compatible collation i.e. database default (should work)
@@ -1818,29 +1818,29 @@ SELECT
     MIN(t.float_val) as min_float_val,
     MAX(t.float_val) as max_float_val,
     COUNT(*) as row_count
-FROM partition_float_real_partitioned_test t
-JOIN sys.partitions p ON p.object_id = OBJECT_ID('partition_float_real_partitioned_test')
+FROM h7013ba_partition_float_real_partitioned_test t
+JOIN sys.partitions p ON p.object_id = OBJECT_ID('h7013ba_partition_float_real_partitioned_test')
     AND p.index_id <= 1
-WHERE p.partition_number = $PARTITION.partition_float_real_range_partition_func(t.float_val)
+WHERE p.partition_number = $PARTITION.h7013ba_partition_float_real_range_partition_func(t.float_val)
 GROUP BY p.partition_number, p.rows
 ORDER BY p.partition_number;
 GO
 
 
 -- Create partitioned table with computed columns
-CREATE TABLE partition_float_real_partitioned_computed_test (
+CREATE TABLE h7013ba_partition_float_real_partitioned_computed_test (
     id INT IDENTITY(1,1),
     float_val FLOAT,
     real_val REAL,
     computed_val AS (float_val * real_val),
     description VARCHAR(100)
-) ON partition_float_real_range_partition_scheme(float_val);
+) ON h7013ba_partition_float_real_range_partition_scheme(float_val);
 GO
 
 -- Insert test data
-INSERT INTO partition_float_real_partitioned_computed_test (float_val, real_val, description)
+INSERT INTO h7013ba_partition_float_real_partitioned_computed_test (float_val, real_val, description)
 SELECT float_val, real_val, description
-FROM partition_float_real_partitioned_test;
+FROM h7013ba_partition_float_real_partitioned_test;
 GO
 
 -- Query to show data in each partition for table created with computed column
@@ -1858,10 +1858,10 @@ SELECT
     MIN(t.float_val) as min_float_val,
     MAX(t.float_val) as max_float_val,
     COUNT(*) as row_count
-FROM partition_float_real_partitioned_computed_test t
-JOIN sys.partitions p ON p.object_id = OBJECT_ID('partition_float_real_partitioned_computed_test')
+FROM h7013ba_partition_float_real_partitioned_computed_test t
+JOIN sys.partitions p ON p.object_id = OBJECT_ID('h7013ba_partition_float_real_partitioned_computed_test')
     AND p.index_id <= 1
-WHERE p.partition_number = $PARTITION.partition_float_real_range_partition_func(t.float_val)
+WHERE p.partition_number = $PARTITION.h7013ba_partition_float_real_range_partition_func(t.float_val)
 GROUP BY p.partition_number, p.rows
 ORDER BY p.partition_number;
 GO
@@ -1871,20 +1871,20 @@ SELECT
     'Base table' as table_name,
     p.partition_number,
     COUNT(*) as row_count
-FROM partition_float_real_partitioned_test t
-JOIN sys.partitions p ON p.object_id = OBJECT_ID('partition_float_real_partitioned_test')
+FROM h7013ba_partition_float_real_partitioned_test t
+JOIN sys.partitions p ON p.object_id = OBJECT_ID('h7013ba_partition_float_real_partitioned_test')
     AND p.index_id <= 1
-WHERE p.partition_number = $PARTITION.partition_float_real_range_partition_func(t.float_val)
+WHERE p.partition_number = $PARTITION.h7013ba_partition_float_real_range_partition_func(t.float_val)
 GROUP BY p.partition_number
 UNION ALL
 SELECT 
     'Computed table' as table_name,
     p.partition_number,
     COUNT(*) as row_count
-FROM partition_float_real_partitioned_computed_test t
-JOIN sys.partitions p ON p.object_id = OBJECT_ID('partition_float_real_partitioned_computed_test')
+FROM h7013ba_partition_float_real_partitioned_computed_test t
+JOIN sys.partitions p ON p.object_id = OBJECT_ID('h7013ba_partition_float_real_partitioned_computed_test')
     AND p.index_id <= 1
-WHERE p.partition_number = $PARTITION.partition_float_real_range_partition_func(t.float_val)
+WHERE p.partition_number = $PARTITION.h7013ba_partition_float_real_range_partition_func(t.float_val)
 GROUP BY p.partition_number
 ORDER BY table_name, partition_number;
 GO

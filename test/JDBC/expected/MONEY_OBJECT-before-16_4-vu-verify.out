@@ -1,5 +1,5 @@
 -- testing UDT
-SELECT CAST(678.90 AS babel_5512_upgrade_type1) + CAST(123.45 AS NUMERIC(5,2))AS result;
+SELECT CAST(678.90 AS hd98fdc_babel_5512_upgrade_type1) + CAST(123.45 AS NUMERIC(5,2))AS result;
 GO
 ~~START~~
 numeric
@@ -7,15 +7,15 @@ numeric
 ~~END~~
 
 
-create table babel_5512_upgrade_t5 (smallmoney_udt_col babel_5512_upgrade_type1)
+create table hd98fdc_babel_5512_upgrade_t5 (smallmoney_udt_col hd98fdc_babel_5512_upgrade_type1)
 GO
 
-Insert into babel_5512_upgrade_t5 values (678.90)
+Insert into hd98fdc_babel_5512_upgrade_t5 values (678.90)
 GO
 ~~ROW COUNT: 1~~
 
 
-select smallmoney_udt_col + CAST(123.45 AS NUMERIC(5,2))AS result from babel_5512_upgrade_t5;
+select smallmoney_udt_col + CAST(123.45 AS NUMERIC(5,2))AS result from hd98fdc_babel_5512_upgrade_t5;
 GO
 ~~START~~
 numeric
@@ -23,7 +23,7 @@ numeric
 ~~END~~
 
 
-select a16 + CAST(123.45 AS NUMERIC(5,2))AS result from babel_5512_upgrade_t2;
+select a16 + CAST(123.45 AS NUMERIC(5,2))AS result from hd98fdc_babel_5512_upgrade_t2;
 GO
 ~~START~~
 numeric
@@ -35,166 +35,166 @@ numeric
 -- procedure/function
 --------------------
 -- Functions
-SELECT proname, probin FROM pg_proc WHERE proname = 'babel_5512_upgrade_f1';
+SELECT proname, probin FROM pg_proc WHERE proname = 'hd98fdc_babel_5512_upgrade_f1';
 GO
 ~~START~~
 varchar#!#text
-babel_5512_upgrade_f1#!#{"version_num": "1", "typmod_array": ["1245192"], "original_probin": ""}
+hd98fdc_babel_5512_upgrade_f1#!#{"version_num": "1", "typmod_array": ["1245192"], "original_probin": ""}
 ~~END~~
 
-SELECT proname, probin FROM pg_proc WHERE proname = 'babel_5512_upgrade_f2';
+SELECT proname, probin FROM pg_proc WHERE proname = 'hd98fdc_babel_5512_upgrade_f2';
 GO
 ~~START~~
 varchar#!#text
-babel_5512_upgrade_f2#!#{"version_num": "1", "typmod_array": ["1245192", "1"], "original_probin": ""}
+hd98fdc_babel_5512_upgrade_f2#!#{"version_num": "1", "typmod_array": ["1245192", "1"], "original_probin": ""}
 ~~END~~
 
-SELECT proname, probin FROM pg_proc WHERE proname = 'babel_5512_upgrade_f3';
+SELECT proname, probin FROM pg_proc WHERE proname = 'hd98fdc_babel_5512_upgrade_f3';
 GO
 ~~START~~
 varchar#!#text
-babel_5512_upgrade_f3#!#{"version_num": "1", "typmod_array": ["1245192", "1245192"], "original_probin": ""}
+hd98fdc_babel_5512_upgrade_f3#!#{"version_num": "1", "typmod_array": ["1245192", "1245192"], "original_probin": ""}
 ~~END~~
 
-SELECT proname, probin FROM pg_proc WHERE proname = 'babel_5512_upgrade_f4';
+SELECT proname, probin FROM pg_proc WHERE proname = 'hd98fdc_babel_5512_upgrade_f4';
 GO
 ~~START~~
 varchar#!#text
-babel_5512_upgrade_f4#!#{"version_num": "1", "typmod_array": ["1245192", "655368"], "original_probin": ""}
+hd98fdc_babel_5512_upgrade_f4#!#{"version_num": "1", "typmod_array": ["1245192", "655368"], "original_probin": ""}
 ~~END~~
 
-SELECT proname, probin FROM pg_proc WHERE proname = 'babel_5512_upgrade_f5';
+SELECT proname, probin FROM pg_proc WHERE proname = 'hd98fdc_babel_5512_upgrade_f5';
 GO
 ~~START~~
 varchar#!#text
-babel_5512_upgrade_f5#!#{"version_num": "1", "typmod_array": ["655368", "1245192"], "original_probin": ""}
+hd98fdc_babel_5512_upgrade_f5#!#{"version_num": "1", "typmod_array": ["655368", "1245192"], "original_probin": ""}
 ~~END~~
 
-SELECT proname, probin FROM pg_proc WHERE proname = 'babel_5512_upgrade_f6';
+SELECT proname, probin FROM pg_proc WHERE proname = 'hd98fdc_babel_5512_upgrade_f6';
 GO
 ~~START~~
 varchar#!#text
-babel_5512_upgrade_f6#!#{"version_num": "1", "typmod_array": ["1245192", "1245192"], "original_probin": ""}
+hd98fdc_babel_5512_upgrade_f6#!#{"version_num": "1", "typmod_array": ["1245192", "1245192"], "original_probin": ""}
 ~~END~~
 
-SELECT proname, probin FROM pg_proc WHERE proname = 'babel_5512_upgrade_f7';
+SELECT proname, probin FROM pg_proc WHERE proname = 'hd98fdc_babel_5512_upgrade_f7';
 GO
 ~~START~~
 varchar#!#text
-babel_5512_upgrade_f7#!#{"version_num": "1", "typmod_array": ["-1", "10", "1245192", "-1", "100"], "original_probin": ""}
+hd98fdc_babel_5512_upgrade_f7#!#{"version_num": "1", "typmod_array": ["-1", "10", "1245192", "-1", "100"], "original_probin": ""}
 ~~END~~
 
-SELECT proname, probin FROM pg_proc WHERE proname = 'babel_5512_upgrade_f8';
+SELECT proname, probin FROM pg_proc WHERE proname = 'hd98fdc_babel_5512_upgrade_f8';
 GO
 ~~START~~
 varchar#!#text
-babel_5512_upgrade_f8#!#{"version_num": "1", "typmod_array": ["-1", "-1", "-1", "-1"], "original_probin": ""}
+hd98fdc_babel_5512_upgrade_f8#!#{"version_num": "1", "typmod_array": ["-1", "-1", "-1", "-1"], "original_probin": ""}
 ~~END~~
 
 -- ITVF, MSTVF
-SELECT proname, probin FROM pg_proc WHERE proname = 'babel_5512_upgrade_itvf1';
+SELECT proname, probin FROM pg_proc WHERE proname = 'hd98fdc_babel_5512_upgrade_itvf1';
 GO
 ~~START~~
 varchar#!#text
-babel_5512_upgrade_itvf1#!#{"version_num": "1", "typmod_array": ["-1"], "original_probin": ""}
+hd98fdc_babel_5512_upgrade_itvf1#!#{"version_num": "1", "typmod_array": ["-1"], "original_probin": ""}
 ~~END~~
 
-SELECT proname, probin FROM pg_proc WHERE proname = 'babel_5512_upgrade_itvf2';
+SELECT proname, probin FROM pg_proc WHERE proname = 'hd98fdc_babel_5512_upgrade_itvf2';
 GO
 ~~START~~
 varchar#!#text
-babel_5512_upgrade_itvf2#!#{"version_num": "1", "typmod_array": ["-1"], "original_probin": ""}
+hd98fdc_babel_5512_upgrade_itvf2#!#{"version_num": "1", "typmod_array": ["-1"], "original_probin": ""}
 ~~END~~
 
-SELECT proname, probin FROM pg_proc WHERE proname = 'babel_5512_upgrade_mstvf1';
+SELECT proname, probin FROM pg_proc WHERE proname = 'hd98fdc_babel_5512_upgrade_mstvf1';
 GO
 ~~START~~
 varchar#!#text
-babel_5512_upgrade_mstvf1#!#{"version_num": "1", "typmod_array": ["-1", "-1"], "original_probin": ""}
+hd98fdc_babel_5512_upgrade_mstvf1#!#{"version_num": "1", "typmod_array": ["-1", "-1"], "original_probin": ""}
 ~~END~~
 
-SELECT proname, probin FROM pg_proc WHERE proname = 'babel_5512_upgrade_mstvf2';
+SELECT proname, probin FROM pg_proc WHERE proname = 'hd98fdc_babel_5512_upgrade_mstvf2';
 GO
 ~~START~~
 varchar#!#text
-babel_5512_upgrade_mstvf2#!#{"version_num": "1", "typmod_array": ["-1", "-1", "-1"], "original_probin": ""}
+hd98fdc_babel_5512_upgrade_mstvf2#!#{"version_num": "1", "typmod_array": ["-1", "-1", "-1"], "original_probin": ""}
 ~~END~~
 
 
 -- Procedures
-SELECT proname, probin FROM pg_proc WHERE proname = 'babel_5512_upgrade_p1';
+SELECT proname, probin FROM pg_proc WHERE proname = 'hd98fdc_babel_5512_upgrade_p1';
 GO
 ~~START~~
 varchar#!#text
-babel_5512_upgrade_p1#!#{"version_num": "1", "typmod_array": ["1245192"], "original_probin": ""}
+hd98fdc_babel_5512_upgrade_p1#!#{"version_num": "1", "typmod_array": ["1245192"], "original_probin": ""}
 ~~END~~
 
-SELECT proname, probin FROM pg_proc WHERE proname = 'babel_5512_upgrade_p2';
+SELECT proname, probin FROM pg_proc WHERE proname = 'hd98fdc_babel_5512_upgrade_p2';
 GO
 ~~START~~
 varchar#!#text
-babel_5512_upgrade_p2#!#{"version_num": "1", "typmod_array": ["1245192", "1245192", "1245192", "1245192", "655368"], "original_probin": ""}
+hd98fdc_babel_5512_upgrade_p2#!#{"version_num": "1", "typmod_array": ["1245192", "1245192", "1245192", "1245192", "655368"], "original_probin": ""}
 ~~END~~
 
-SELECT proname, probin FROM pg_proc WHERE proname = 'babel_5512_upgrade_p3';
+SELECT proname, probin FROM pg_proc WHERE proname = 'hd98fdc_babel_5512_upgrade_p3';
 GO
 ~~START~~
 varchar#!#text
-babel_5512_upgrade_p3#!#{"version_num": "1", "typmod_array": ["1245192", "1245192"], "original_probin": ""}
+hd98fdc_babel_5512_upgrade_p3#!#{"version_num": "1", "typmod_array": ["1245192", "1245192"], "original_probin": ""}
 ~~END~~
 
-SELECT proname, probin FROM pg_proc WHERE proname = 'babel_5512_upgrade_p4';
+SELECT proname, probin FROM pg_proc WHERE proname = 'hd98fdc_babel_5512_upgrade_p4';
 GO
 ~~START~~
 varchar#!#text
-babel_5512_upgrade_p4#!#{"version_num": "1", "typmod_array": ["1245192", "1245192"], "original_probin": ""}
+hd98fdc_babel_5512_upgrade_p4#!#{"version_num": "1", "typmod_array": ["1245192", "1245192"], "original_probin": ""}
 ~~END~~
 
-SELECT proname, probin FROM pg_proc WHERE proname = 'babel_5512_upgrade_p5';
+SELECT proname, probin FROM pg_proc WHERE proname = 'hd98fdc_babel_5512_upgrade_p5';
 GO
 ~~START~~
 varchar#!#text
-babel_5512_upgrade_p5#!#{"version_num": "1", "typmod_array": ["1245192", "1245192", "1245192"], "original_probin": ""}
+hd98fdc_babel_5512_upgrade_p5#!#{"version_num": "1", "typmod_array": ["1245192", "1245192", "1245192"], "original_probin": ""}
 ~~END~~
 
-SELECT proname, probin FROM pg_proc WHERE proname = 'babel_5512_upgrade_p6';
+SELECT proname, probin FROM pg_proc WHERE proname = 'hd98fdc_babel_5512_upgrade_p6';
 GO
 ~~START~~
 varchar#!#text
-babel_5512_upgrade_p6#!#{"version_num": "1", "typmod_array": ["1245192", "1245192", "1245192"], "original_probin": ""}
+hd98fdc_babel_5512_upgrade_p6#!#{"version_num": "1", "typmod_array": ["1245192", "1245192", "1245192"], "original_probin": ""}
 ~~END~~
 
-SELECT proname, probin FROM pg_proc WHERE proname = 'babel_5512_upgrade_p7';
+SELECT proname, probin FROM pg_proc WHERE proname = 'hd98fdc_babel_5512_upgrade_p7';
 GO
 ~~START~~
 varchar#!#text
-babel_5512_upgrade_p7#!#{"version_num": "1", "typmod_array": [], "original_probin": ""}
+hd98fdc_babel_5512_upgrade_p7#!#{"version_num": "1", "typmod_array": [], "original_probin": ""}
 ~~END~~
 
-SELECT proname, probin FROM pg_proc WHERE proname = 'babel_5512_upgrade_p8';
+SELECT proname, probin FROM pg_proc WHERE proname = 'hd98fdc_babel_5512_upgrade_p8';
 GO
 ~~START~~
 varchar#!#text
-babel_5512_upgrade_p8#!#{"version_num": "1", "typmod_array": ["-1", "10", "655368", "-1"], "original_probin": ""}
+hd98fdc_babel_5512_upgrade_p8#!#{"version_num": "1", "typmod_array": ["-1", "10", "655368", "-1"], "original_probin": ""}
 ~~END~~
 
-SELECT proname, probin FROM pg_proc WHERE proname = 'babel_5512_upgrade_p9';
+SELECT proname, probin FROM pg_proc WHERE proname = 'hd98fdc_babel_5512_upgrade_p9';
 GO
 ~~START~~
 varchar#!#text
-babel_5512_upgrade_p9#!#{"version_num": "1", "typmod_array": ["-1", "10", "-1", "-1"], "original_probin": ""}
+hd98fdc_babel_5512_upgrade_p9#!#{"version_num": "1", "typmod_array": ["-1", "10", "-1", "-1"], "original_probin": ""}
 ~~END~~
 
 
 -- To execute the procedure
-EXEC babel_5512_upgrade_p10;
+EXEC hd98fdc_babel_5512_upgrade_p10;
 GO
 ~~START~~
 numeric
 802.3500
 ~~END~~
 
-EXEC babel_5512_upgrade_p11;
+EXEC hd98fdc_babel_5512_upgrade_p11;
 GO
 ~~START~~
 numeric
@@ -203,14 +203,14 @@ numeric
 
 
 -- To execute the function
-SELECT babel_5512_upgrade_f9();
+SELECT hd98fdc_babel_5512_upgrade_f9();
 GO
 ~~START~~
 money
 802.3500
 ~~END~~
 
-SELECT babel_5512_upgrade_f10();
+SELECT hd98fdc_babel_5512_upgrade_f10();
 GO
 ~~START~~
 money
@@ -223,7 +223,7 @@ money
 -- table/views etc.
 ------------------------
 -- see p&s
-EXEC babel_5512_get_column_info_p10 'babel_5512_upgrade_t1'
+EXEC hd98fdc_babel_5512_get_column_info_p10 'hd98fdc_babel_5512_upgrade_t1'
 GO
 ~~START~~
 varchar#!#varchar#!#smallint#!#tinyint#!#tinyint
@@ -232,16 +232,16 @@ a11#!#money#!#8#!#19#!#4
 a12#!#smallmoney#!#4#!#10#!#4
 ~~END~~
 
-EXEC babel_5512_get_column_info_p10 'babel_5512_upgrade_t2'
+EXEC hd98fdc_babel_5512_get_column_info_p10 'hd98fdc_babel_5512_upgrade_t2'
 GO
 ~~START~~
 varchar#!#varchar#!#smallint#!#tinyint#!#tinyint
 a15#!#decimal#!#9#!#18#!#0
-a16#!#babel_5512_upgrade_type1#!#4#!#10#!#4
-a17#!#babel_5512_upgrade_type2#!#8#!#19#!#4
+a16#!#hd98fdc_babel_5512_upgrade_type1#!#4#!#10#!#4
+a17#!#hd98fdc_babel_5512_upgrade_type2#!#8#!#19#!#4
 ~~END~~
 
-EXEC babel_5512_get_column_info_p10 'babel_5512_upgrade_t3'
+EXEC hd98fdc_babel_5512_get_column_info_p10 'hd98fdc_babel_5512_upgrade_t3'
 GO
 ~~START~~
 varchar#!#varchar#!#smallint#!#tinyint#!#tinyint
@@ -250,7 +250,7 @@ babel_5512_small1#!#smallmoney#!#4#!#10#!#4
 id#!#int#!#4#!#10#!#0
 ~~END~~
 
-EXEC babel_5512_get_column_info_p10 'babel_5512_upgrade_t9'
+EXEC hd98fdc_babel_5512_get_column_info_p10 'hd98fdc_babel_5512_upgrade_t9'
 GO
 ~~START~~
 varchar#!#varchar#!#smallint#!#tinyint#!#tinyint
@@ -259,7 +259,7 @@ col_smallmoney#!#smallmoney#!#4#!#10#!#4
 group_id#!#int#!#4#!#10#!#0
 ~~END~~
 
-EXEC babel_5512_get_column_info_p10 'babel_5512_upgrade_t10'
+EXEC hd98fdc_babel_5512_get_column_info_p10 'hd98fdc_babel_5512_upgrade_t10'
 GO
 ~~START~~
 varchar#!#varchar#!#smallint#!#tinyint#!#tinyint
@@ -268,7 +268,7 @@ money_col#!#money#!#8#!#19#!#4
 small_col#!#smallmoney#!#4#!#10#!#4
 ~~END~~
 
-EXEC babel_5512_get_column_info_p10 'babel_5512_upgrade_t11'
+EXEC hd98fdc_babel_5512_get_column_info_p10 'hd98fdc_babel_5512_upgrade_t11'
 GO
 ~~START~~
 varchar#!#varchar#!#smallint#!#tinyint#!#tinyint
@@ -278,7 +278,7 @@ order_amt#!#money#!#8#!#19#!#4
 order_id#!#int#!#4#!#10#!#0
 ~~END~~
 
-EXEC babel_5512_get_column_info_p10 '@customerswithorders_babel_5512_upgrade_mstvf1'
+EXEC hd98fdc_babel_5512_get_column_info_p10 '@customerswithorders_hd98fdc_babel_5512_upgrade_mstvf1'
 GO
 ~~START~~
 varchar#!#varchar#!#smallint#!#tinyint#!#tinyint
@@ -289,7 +289,7 @@ orderid#!#int#!#4#!#10#!#0
 small_col#!#smallmoney#!#4#!#10#!#4
 ~~END~~
 
-EXEC babel_5512_get_column_info_p10 '@tablevar_babel_5512_upgrade_mstvf2'
+EXEC hd98fdc_babel_5512_get_column_info_p10 '@tablevar_hd98fdc_babel_5512_upgrade_mstvf2'
 GO
 ~~START~~
 varchar#!#varchar#!#smallint#!#tinyint#!#tinyint
@@ -299,7 +299,7 @@ c#!#smallmoney#!#4#!#10#!#4
 ~~END~~
 
 
-select * from babel_5512_upgrade_t1
+select * from hd98fdc_babel_5512_upgrade_t1
 GO
 ~~START~~
 numeric#!#money#!#smallmoney
@@ -309,7 +309,7 @@ numeric#!#money#!#smallmoney
 ~~END~~
 
 
-select coalesce(a10, a11) from babel_5512_upgrade_t1
+select coalesce(a10, a11) from hd98fdc_babel_5512_upgrade_t1
 GO
 ~~START~~
 numeric
@@ -319,7 +319,7 @@ numeric
 ~~END~~
 
 
-select coalesce(a15, a16) from babel_5512_upgrade_t2
+select coalesce(a15, a16) from hd98fdc_babel_5512_upgrade_t2
 GO
 ~~START~~
 numeric
@@ -327,7 +327,7 @@ numeric
 ~~END~~
 
 
-SELECT * FROM babel_5512_upgrade_v1;
+SELECT * FROM hd98fdc_babel_5512_upgrade_v1;
 GO
 ~~START~~
 smallmoney
@@ -335,7 +335,7 @@ smallmoney
 ~~END~~
 
 
-SELECT * FROM babel_5512_upgrade_v2;
+SELECT * FROM hd98fdc_babel_5512_upgrade_v2;
 GO
 ~~START~~
 smallmoney
@@ -343,35 +343,35 @@ smallmoney
 ~~END~~
 
 
-SELECT * FROM babel_5512_upgrade_v3;
+SELECT * FROM hd98fdc_babel_5512_upgrade_v3;
 GO
 ~~START~~
 smallmoney
 6.4300
 ~~END~~
 
-SELECT * FROM babel_5512_upgrade_v6;
+SELECT * FROM hd98fdc_babel_5512_upgrade_v6;
 GO
 ~~START~~
 numeric#!#smallmoney#!#money
 679#!#678.9000#!#678.9000
 ~~END~~
 
-SELECT * FROM babel_5512_upgrade_v7;
+SELECT * FROM hd98fdc_babel_5512_upgrade_v7;
 GO
 ~~START~~
 money
 12.8600
 ~~END~~
 
-SELECT * FROM babel_5512_upgrade_v8;
+SELECT * FROM hd98fdc_babel_5512_upgrade_v8;
 GO
 ~~START~~
 money
 1357.8000
 ~~END~~
 
-SELECT * FROM babel_5512_upgrade_v9;
+SELECT * FROM hd98fdc_babel_5512_upgrade_v9;
 GO
 ~~START~~
 smallmoney

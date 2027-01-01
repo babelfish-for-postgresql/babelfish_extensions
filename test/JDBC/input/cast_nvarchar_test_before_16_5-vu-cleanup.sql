@@ -1,19 +1,19 @@
-DROP TABLE IF EXISTS TestHash;
+DROP TABLE IF EXISTS h84cc87_TestHash;
 GO
-DROP type user_defined_varbinary;
+DROP type h84cc87_user_defined_varbinary;
 GO
-DROP type user_defined_nvarchar;
+DROP type h84cc87_user_defined_nvarchar;
 GO
-DROP VIEW IF EXISTS dbo.CastDemoView;
+DROP VIEW IF EXISTS dbo.h84cc87_CastDemoView;
 GO
-DROP FUNCTION IF EXISTS dbo.CastNVarcharToVarbinary;
+DROP FUNCTION IF EXISTS dbo.h84cc87_CastNVarcharToVarbinary;
 GO
-DROP FUNCTION IF EXISTS dbo.CastVarbinaryToNVarchar;
+DROP FUNCTION IF EXISTS dbo.h84cc87_CastVarbinaryToNVarchar;
 GO
-DROP FUNCTION IF EXISTS dbo.HashMultipleTypes;
+DROP FUNCTION IF EXISTS dbo.h84cc87_HashMultipleTypes;
 GO
 DROP PROCEDURE IF EXISTS dbo.PrintHashResults;
 GO
-DROP VIEW IF EXISTS dbo.HashDemoView;
+DROP VIEW IF EXISTS dbo.h84cc87_HashDemoView;
 GO
 

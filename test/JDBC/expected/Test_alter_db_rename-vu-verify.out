@@ -1,129 +1,129 @@
 -- tsql
 -- sanity checks for metadata stored in babelfish catalog
-select owner, name from sys.babelfish_sysdatabases where name = 'rename_db_database1' order by name;
-select nspname, orig_name from sys.babelfish_namespace_ext where nspname LIKE 'rename_db_database%' order by nspname;
-select rolname, login_name, orig_username, database_name from sys.babelfish_authid_user_ext where rolname LIKE 'rename_db_database%' order by rolname;
-select rolname, default_database_name from sys.babelfish_authid_login_ext where default_database_name LIKE 'rename_db_database%' order by rolname;
+select owner, name from sys.babelfish_sysdatabases where name = 'h43fba3_rename_db_database1' order by name;
+select nspname, orig_name from sys.babelfish_namespace_ext where nspname LIKE 'h43fba3_rename_db_database%' order by nspname;
+select rolname, login_name, orig_username, database_name from sys.babelfish_authid_user_ext where rolname LIKE 'h43fba3_rename_db_database%' order by rolname;
+select rolname, default_database_name from sys.babelfish_authid_login_ext where default_database_name LIKE 'h43fba3_rename_db_database%' order by rolname;
 go
 ~~START~~
 varchar#!#text
-jdbc_user#!#rename_db_database1
+jdbc_user#!#h43fba3_rename_db_database1
 ~~END~~
 
 ~~START~~
 varchar#!#nvarchar
-rename_db_database1_dbo#!#dbo
-rename_db_database1_guest#!#guest
-rename_db_database1_rename_db_schema1#!#rename_db_schema1
+h43fba3_rename_db_database1_dbo#!#dbo
+h43fba3_rename_db_database1_guest#!#guest
+h43fba3_rename_db_database1_rename_db_schema1#!#rename_db_schema1
 ~~END~~
 
 ~~START~~
 varchar#!#varchar#!#nvarchar#!#nvarchar
-rename_db_database1_db_accessadmin#!##!#db_accessadmin#!#rename_db_database1
-rename_db_database1_db_datareader#!##!#db_datareader#!#rename_db_database1
-rename_db_database1_db_datawriter#!##!#db_datawriter#!#rename_db_database1
-rename_db_database1_db_ddladmin#!##!#db_ddladmin#!#rename_db_database1
-rename_db_database1_db_owner#!##!#db_owner#!#rename_db_database1
-rename_db_database1_db_securityadmin#!##!#db_securityadmin#!#rename_db_database1
-rename_db_database1_dbo#!##!#dbo#!#rename_db_database1
-rename_db_database1_guest#!##!#guest#!#rename_db_database1
-rename_db_database1_rename_db_login2#!#rename_db_login2#!#rename_db_login2#!#rename_db_database1
-rename_db_database1_rename_db_role1#!##!#rename_db_role1#!#rename_db_database1
+h43fba3_rename_db_database1_db_accessadmin#!##!#db_accessadmin#!#h43fba3_rename_db_database1
+h43fba3_rename_db_database1_db_datareader#!##!#db_datareader#!#h43fba3_rename_db_database1
+h43fba3_rename_db_database1_db_datawriter#!##!#db_datawriter#!#h43fba3_rename_db_database1
+h43fba3_rename_db_database1_db_ddladmin#!##!#db_ddladmin#!#h43fba3_rename_db_database1
+h43fba3_rename_db_database1_db_owner#!##!#db_owner#!#h43fba3_rename_db_database1
+h43fba3_rename_db_database1_db_securityadmin#!##!#db_securityadmin#!#h43fba3_rename_db_database1
+h43fba3_rename_db_database1_dbo#!##!#dbo#!#h43fba3_rename_db_database1
+h43fba3_rename_db_database1_guest#!##!#guest#!#h43fba3_rename_db_database1
+h43fba3_rename_db_database1_rename_db_login2#!#rename_db_login2#!#rename_db_login2#!#h43fba3_rename_db_database1
+h43fba3_rename_db_database1_rename_db_role1#!##!#rename_db_role1#!#h43fba3_rename_db_database1
 ~~END~~
 
 ~~START~~
 varchar#!#nvarchar
-rename_db_login1#!#rename_db_database1
+h43fba3_rename_db_login1#!#h43fba3_rename_db_database1
 ~~END~~
 
 
 -- sanity check
-use rename_db_database1;
+use h43fba3_rename_db_database1;
 go
 -- Renaming the current database is also allowed
-alter database rename_db_database1 modify name = rename_db_database2;
+alter database h43fba3_rename_db_database1 modify name = h43fba3_rename_db_database2;
 go
 select db_name()
 go
 ~~START~~
 nvarchar
-rename_db_database2
+h43fba3_rename_db_database2
 ~~END~~
 
-use rename_db_database1;
+use h43fba3_rename_db_database1;
 go
 ~~ERROR (Code: 911)~~
 
-~~ERROR (Message: database "rename_db_database1" does not exist)~~
+~~ERROR (Message: database "h43fba3_rename_db_database1" does not exist)~~
 
-use rename_db_database2;
+use h43fba3_rename_db_database2;
 go
-alter database rename_db_database2 modify name = rename_db_database1;
+alter database h43fba3_rename_db_database2 modify name = h43fba3_rename_db_database1;
 go
 
 use master
 go
-alter database rename_db_database1 modify name = rename_db_database2;
+alter database h43fba3_rename_db_database1 modify name = h43fba3_rename_db_database2;
 go
 -- should return updated rows
-select owner, name from sys.babelfish_sysdatabases where name LIKE 'rename_db_database%' order by name;
-select nspname, orig_name from sys.babelfish_namespace_ext where nspname LIKE 'rename_db_database%' order by nspname;
-select rolname, login_name, orig_username, database_name from sys.babelfish_authid_user_ext where rolname LIKE 'rename_db_database%' order by rolname;
-select rolname, default_database_name from sys.babelfish_authid_login_ext where default_database_name LIKE 'rename_db_database%' order by rolname;
+select owner, name from sys.babelfish_sysdatabases where name LIKE 'h43fba3_rename_db_database%' order by name;
+select nspname, orig_name from sys.babelfish_namespace_ext where nspname LIKE 'h43fba3_rename_db_database%' order by nspname;
+select rolname, login_name, orig_username, database_name from sys.babelfish_authid_user_ext where rolname LIKE 'h43fba3_rename_db_database%' order by rolname;
+select rolname, default_database_name from sys.babelfish_authid_login_ext where default_database_name LIKE 'h43fba3_rename_db_database%' order by rolname;
 go
 ~~START~~
 varchar#!#text
-jdbc_user#!#rename_db_database2
+jdbc_user#!#h43fba3_rename_db_database2
 ~~END~~
 
 ~~START~~
 varchar#!#nvarchar
-rename_db_database2_dbo#!#dbo
-rename_db_database2_guest#!#guest
-rename_db_database2_rename_db_schema1#!#rename_db_schema1
+h43fba3_rename_db_database2_dbo#!#dbo
+h43fba3_rename_db_database2_guest#!#guest
+h43fba3_rename_db_database2_rename_db_schema1#!#rename_db_schema1
 ~~END~~
 
 ~~START~~
 varchar#!#varchar#!#nvarchar#!#nvarchar
-rename_db_database2_db_accessadmin#!##!#db_accessadmin#!#rename_db_database2
-rename_db_database2_db_datareader#!##!#db_datareader#!#rename_db_database2
-rename_db_database2_db_datawriter#!##!#db_datawriter#!#rename_db_database2
-rename_db_database2_db_ddladmin#!##!#db_ddladmin#!#rename_db_database2
-rename_db_database2_db_owner#!##!#db_owner#!#rename_db_database2
-rename_db_database2_db_securityadmin#!##!#db_securityadmin#!#rename_db_database2
-rename_db_database2_dbo#!##!#dbo#!#rename_db_database2
-rename_db_database2_guest#!##!#guest#!#rename_db_database2
-rename_db_database2_rename_db_login2#!#rename_db_login2#!#rename_db_login2#!#rename_db_database2
-rename_db_database2_rename_db_role1#!##!#rename_db_role1#!#rename_db_database2
+h43fba3_rename_db_database2_db_accessadmin#!##!#db_accessadmin#!#h43fba3_rename_db_database2
+h43fba3_rename_db_database2_db_datareader#!##!#db_datareader#!#h43fba3_rename_db_database2
+h43fba3_rename_db_database2_db_datawriter#!##!#db_datawriter#!#h43fba3_rename_db_database2
+h43fba3_rename_db_database2_db_ddladmin#!##!#db_ddladmin#!#h43fba3_rename_db_database2
+h43fba3_rename_db_database2_db_owner#!##!#db_owner#!#h43fba3_rename_db_database2
+h43fba3_rename_db_database2_db_securityadmin#!##!#db_securityadmin#!#h43fba3_rename_db_database2
+h43fba3_rename_db_database2_dbo#!##!#dbo#!#h43fba3_rename_db_database2
+h43fba3_rename_db_database2_guest#!##!#guest#!#h43fba3_rename_db_database2
+h43fba3_rename_db_database2_rename_db_login2#!#rename_db_login2#!#rename_db_login2#!#h43fba3_rename_db_database2
+h43fba3_rename_db_database2_rename_db_role1#!##!#rename_db_role1#!#h43fba3_rename_db_database2
 ~~END~~
 
 ~~START~~
 varchar#!#nvarchar
-rename_db_login1#!#rename_db_database2
+h43fba3_rename_db_login1#!#h43fba3_rename_db_database2
 ~~END~~
 
 
 -- sanity check to use db
-use rename_db_database1;
+use h43fba3_rename_db_database1;
 go
 ~~ERROR (Code: 911)~~
 
-~~ERROR (Message: database "rename_db_database1" does not exist)~~
+~~ERROR (Message: database "h43fba3_rename_db_database1" does not exist)~~
 
-use rename_db_database2;
+use h43fba3_rename_db_database2;
 go
 
 use master
 go
 
 -- rollback changes
-alter database rename_db_database2 modify name = rename_db_database1
+alter database h43fba3_rename_db_database2 modify name = h43fba3_rename_db_database1
 go
 
 -- Alter database inside transaction is not allowed
 Begin Transaction;
 go
-alter database db1 modify name = db2
+alter database db1 modify name = h43fba3_db2
 go
 ~~ERROR (Code: 574)~~
 
@@ -141,13 +141,13 @@ commit
 go
 
 -- Alter inside a function/procedure should fail
-create function f1() returns int Begin alter database db1 modify name = db2 END
+create function h43fba3_f1() returns int Begin alter database db1 modify name = h43fba3_db2 END
 go
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: An ALTER database statement is not allowed in a procedure, function or trigger.)~~
 
-create procedure p1 as alter database db1 modify name = db2
+create procedure h43fba3_p1 as alter database db1 modify name = h43fba3_db2
 go
 ~~ERROR (Code: 33557097)~~
 
@@ -155,19 +155,19 @@ go
 
 
 -- Renaming system databases is prohibited
-alter database master modify name = rename_db_database1;
+alter database master modify name = h43fba3_rename_db_database1;
 go
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: Cannot change the name of the system database master.)~~
 
-alter database tempdb modify name = rename_db_database1;
+alter database tempdb modify name = h43fba3_rename_db_database1;
 go
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: Cannot change the name of the system database tempdb.)~~
 
-alter database msdb modify name = rename_db_database1;
+alter database msdb modify name = h43fba3_rename_db_database1;
 go
 ~~ERROR (Code: 33557097)~~
 
@@ -226,55 +226,55 @@ go
 use master
 go
 
--- tsql user=rename_db_login1 password=1234
-use rename_db_database1
+-- tsql user=h43fba3_rename_db_login1 password=1234
+use h43fba3_rename_db_database1
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: The server principal "rename_db_login1" is not able to access the database "rename_db_database1" under the current security context)~~
+~~ERROR (Message: The server principal "h43fba3_rename_db_login1" is not able to access the database "h43fba3_rename_db_database1" under the current security context)~~
 
 -- user that does not have access to db, cannot modify name
-alter database rename_db_database1 modify name = rename_db_database2;
+alter database h43fba3_rename_db_database1 modify name = h43fba3_rename_db_database2;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: User does not have permission to rename the database 'rename_db_database1', the database does not exist, or the database is not in a state that allows access checks.)~~
+~~ERROR (Message: User does not have permission to rename the database 'h43fba3_rename_db_database1', the database does not exist, or the database is not in a state that allows access checks.)~~
 
 
 -- tsql
 -- give rename_db_login1 permission to the db
-alter server role sysadmin add member rename_db_login1
+alter server role sysadmin add member h43fba3_rename_db_login1
 go
 
--- tsql user=rename_db_login1 password=1234
+-- tsql user=h43fba3_rename_db_login1 password=1234
 -- should work now
-alter database rename_db_database1 modify name = rename_db_database2;
+alter database h43fba3_rename_db_database1 modify name = h43fba3_rename_db_database2;
 go
 -- connect to the database to test concurrencies
-use rename_db_database2
+use h43fba3_rename_db_database2
 go
 
 -- tsql
 -- should throw error since there is an active session using rename_db_database2
-alter database rename_db_database2 modify name = rename_db_database1;
+alter database h43fba3_rename_db_database2 modify name = h43fba3_rename_db_database1;
 go
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: The database could not be exclusively locked to perform the operation.)~~
 
 
--- tsql user=rename_db_login1 password=1234
+-- tsql user=h43fba3_rename_db_login1 password=1234
 -- now disconnect from that database in the 2nd connection and test alter again
 select db_name()
 go
 ~~START~~
 nvarchar
-rename_db_database2
+h43fba3_rename_db_database2
 ~~END~~
 
 use master
 go
 
 -- tsql
-alter database rename_db_database2 modify name = rename_db_database1;
+alter database h43fba3_rename_db_database2 modify name = h43fba3_rename_db_database1;
 go

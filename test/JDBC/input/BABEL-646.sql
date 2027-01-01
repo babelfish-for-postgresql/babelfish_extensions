@@ -1,77 +1,77 @@
-create table t1 ( a int )
+create table h683ddd_t1 ( a int )
 GO
 
-create procedure my_proc as
+create procedure h683ddd_my_proc as
 PRINT 'OK'
 GO
 
-create procedure test_proc1 as
-execute my_proc
-execute [my_proc]
+create procedure h683ddd_test_proc1 as
+execute h683ddd_my_proc
+execute [h683ddd_my_proc]
 GO
 
-create procedure test_proc2 as
-execute my_proc
-execute [my_proc]
+create procedure h683ddd_test_proc2 as
+execute h683ddd_my_proc
+execute [h683ddd_my_proc]
 GO
 
-create procedure test_proc3 as
-execute my_proc
-execute [my_proc]
+create procedure h683ddd_test_proc3 as
+execute h683ddd_my_proc
+execute [h683ddd_my_proc]
 select 123
 GO
 
-create procedure test_proc4 as
-execute my_proc
-execute [my_proc]
-insert into t1 values (1)
+create procedure h683ddd_test_proc4 as
+execute h683ddd_my_proc
+execute [h683ddd_my_proc]
+insert into h683ddd_t1 values (1)
 GO
 
-create procedure test_proc5 as
-execute my_proc
-execute [my_proc]
-update t1 set a = 2
+create procedure h683ddd_test_proc5 as
+execute h683ddd_my_proc
+execute [h683ddd_my_proc]
+update h683ddd_t1 set a = 2
 GO
 
-EXEC test_proc1;
+EXEC h683ddd_test_proc1;
 GO
 
-EXEC test_proc2;
+EXEC h683ddd_test_proc2;
 GO
 
-EXEC test_proc3;
+EXEC h683ddd_test_proc3;
 GO
 
-EXEC test_proc4;
+EXEC h683ddd_test_proc4;
 GO
 
-select * from t1;
+select * from h683ddd_t1;
 GO
 
-EXEC test_proc5;
+EXEC h683ddd_test_proc5;
 GO
 
-select * from t1;
+select * from h683ddd_t1;
 GO
 
-drop procedure test_proc1
+drop procedure h683ddd_test_proc1
 GO
 
-drop procedure test_proc2
+drop procedure h683ddd_test_proc2
 GO
 
-drop procedure test_proc3
+drop procedure h683ddd_test_proc3
 GO
 
-drop procedure test_proc4
+drop procedure h683ddd_test_proc4
 GO
 
-drop procedure test_proc5
+drop procedure h683ddd_test_proc5
 GO
 
-drop procedure my_proc
+drop procedure h683ddd_my_proc
 GO
 
-drop table t1
+drop table h683ddd_t1
 GO
 

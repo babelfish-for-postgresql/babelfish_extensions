@@ -6,24 +6,24 @@ nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar
 ~~END~~
 
 
-use db_routines_vu_prepare;
+use hb2fb26_db_routines_vu_prepare;
 go
 
 select SPECIFIC_CATALOG, SPECIFIC_SCHEMA, SPECIFIC_NAME, ROUTINE_CATALOG, ROUTINE_SCHEMA, ROUTINE_NAME, ROUTINE_TYPE, DATA_TYPE, CHARACTER_MAXIMUM_LENGTH, CHARACTER_OCTET_LENGTH, COLLATION_NAME, CHARACTER_SET_NAME, NUMERIC_PRECISION, NUMERIC_PRECISION_RADIX, NUMERIC_SCALE, DATETIME_PRECISION, ROUTINE_BODY, ROUTINE_DEFINITION, IS_DETERMINISTIC, SQL_DATA_ACCESS, IS_NULL_CALL, SCHEMA_LEVEL_ROUTINE, MAX_DYNAMIC_RESULT_SETS, IS_USER_DEFINED_CAST, IS_IMPLICITLY_INVOCABLE from information_schema.routines where SPECIFIC_NAME LIKE 'routines_vu_prepare%' ORDER BY ROUTINE_NAME;
 go
 ~~START~~
 nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#int#!#int#!#nvarchar#!#nvarchar#!#smallint#!#smallint#!#smallint#!#smallint#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#smallint#!#nvarchar#!#nvarchar
-db_routines_vu_prepare#!#dbo#!#routines_vu_prepare_fc1#!#db_routines_vu_prepare#!#dbo#!#routines_vu_prepare_fc1#!#FUNCTION#!#nvarchar#!#1#!#2#!#japanese_ci_as#!#UNICODE#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#SQL#!#create function routines_vu_prepare_fc1(@fc1_a nvarchar) RETURNS nvarchar AS BEGIN return @fc1_a END;<newline>#!#NO#!#READS#!#NO#!#YES#!#0#!#NO#!#NO
-db_routines_vu_prepare#!#routines_vu_prepare_sc1#!#routines_vu_prepare_test_dec#!#db_routines_vu_prepare#!#routines_vu_prepare_sc1#!#routines_vu_prepare_test_dec#!#FUNCTION#!#decimal#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#10#!#10#!#2#!#<NULL>#!#SQL#!#CREATE FUNCTION routines_vu_prepare_sc1.routines_vu_prepare_test_dec(<newline>    @test_dec_a INT,<newline>    @test_dec_b DEC(10,2),<newline>    @test_dec_c DEC(4,2)<newline>)<newline>RETURNS DEC(10,2)<newline>AS<newline>BEGIN<newline>    RETURN @test_dec_a * @test_dec_b * (1 - @test_dec_c);<newline>END;<newline>#!#NO#!#READS#!#NO#!#YES#!#0#!#NO#!#NO
-db_routines_vu_prepare#!#dbo#!#routines_vu_prepare_test_func_itvf#!#db_routines_vu_prepare#!#dbo#!#routines_vu_prepare_test_func_itvf#!#FUNCTION#!#int#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#10#!#10#!#0#!#<NULL>#!#SQL#!#-- Inline Table valued Function<newline>CREATE FUNCTION routines_vu_prepare_test_func_itvf ()<newline>RETURNS table<newline>AS<newline>RETURN (SELECT 42 AS VALUE)<newline>#!#NO#!#READS#!#NO#!#YES#!#0#!#NO#!#NO
-db_routines_vu_prepare#!#dbo#!#routines_vu_prepare_test_func_opt#!#db_routines_vu_prepare#!#dbo#!#routines_vu_prepare_test_func_opt#!#FUNCTION#!#int#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#10#!#10#!#0#!#<NULL>#!#SQL#!#CREATE FUNCTION routines_vu_prepare_test_func_opt (@test_func_opt_a varchar(10))<newline>RETURNS INT<newline> WITH RETURNS NULL ON NULL INPUT<newline>AS<newline>BEGIN<newline>        RETURN 2;<newline>END;<newline>#!#NO#!#READS#!#YES#!#YES#!#0#!#NO#!#NO
-db_routines_vu_prepare#!#dbo#!#routines_vu_prepare_test_func_tvf#!#db_routines_vu_prepare#!#dbo#!#routines_vu_prepare_test_func_tvf#!#FUNCTION#!#table#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#SQL#!#-- Multi statement Table valued Function<newline>CREATE FUNCTION routines_vu_prepare_test_func_tvf ()<newline>RETURNS @testFuncTvf table (tvf int PRIMARY KEY)<newline>AS<newline>BEGIN<newline>INSERT INTO @testFuncTvf VALUES (1)<newline>RETURN<newline>END;<newline>#!#NO#!#READS#!#NO#!#YES#!#0#!#NO#!#NO
-db_routines_vu_prepare#!#dbo#!#routines_vu_prepare_test_nvar#!#db_routines_vu_prepare#!#dbo#!#routines_vu_prepare_test_nvar#!#PROCEDURE#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#SQL#!#create procedure routines_vu_prepare_test_nvar(@test_nvar_a nvarchar , @test_nvar_b int = 8)<newline>AS<newline>BEGIN<newline>        SELECT @test_nvar_b=8;<newline>END<newline>#!#NO#!#MODIFIES#!#<NULL>#!#YES#!#-1#!#NO#!#NO
+hb2fb26_db_routines_vu_prepare#!#dbo#!#routines_vu_prepare_fc1#!#hb2fb26_db_routines_vu_prepare#!#dbo#!#routines_vu_prepare_fc1#!#FUNCTION#!#nvarchar#!#1#!#2#!#japanese_ci_as#!#UNICODE#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#SQL#!#create function routines_vu_prepare_fc1(@fc1_a nvarchar) RETURNS nvarchar AS BEGIN return @fc1_a END;<newline>#!#NO#!#READS#!#NO#!#YES#!#0#!#NO#!#NO
+hb2fb26_db_routines_vu_prepare#!#routines_vu_prepare_sc1#!#routines_vu_prepare_test_dec#!#hb2fb26_db_routines_vu_prepare#!#routines_vu_prepare_sc1#!#routines_vu_prepare_test_dec#!#FUNCTION#!#decimal#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#10#!#10#!#2#!#<NULL>#!#SQL#!#CREATE FUNCTION routines_vu_prepare_sc1.routines_vu_prepare_test_dec(<newline>    @test_dec_a INT,<newline>    @test_dec_b DEC(10,2),<newline>    @test_dec_c DEC(4,2)<newline>)<newline>RETURNS DEC(10,2)<newline>AS<newline>BEGIN<newline>    RETURN @test_dec_a * @test_dec_b * (1 - @test_dec_c);<newline>END;<newline>#!#NO#!#READS#!#NO#!#YES#!#0#!#NO#!#NO
+hb2fb26_db_routines_vu_prepare#!#dbo#!#routines_vu_prepare_test_func_itvf#!#hb2fb26_db_routines_vu_prepare#!#dbo#!#routines_vu_prepare_test_func_itvf#!#FUNCTION#!#int#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#10#!#10#!#0#!#<NULL>#!#SQL#!#-- Inline Table valued Function<newline>CREATE FUNCTION routines_vu_prepare_test_func_itvf ()<newline>RETURNS table<newline>AS<newline>RETURN (SELECT 42 AS VALUE)<newline>#!#NO#!#READS#!#NO#!#YES#!#0#!#NO#!#NO
+hb2fb26_db_routines_vu_prepare#!#dbo#!#routines_vu_prepare_test_func_opt#!#hb2fb26_db_routines_vu_prepare#!#dbo#!#routines_vu_prepare_test_func_opt#!#FUNCTION#!#int#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#10#!#10#!#0#!#<NULL>#!#SQL#!#CREATE FUNCTION routines_vu_prepare_test_func_opt (@test_func_opt_a varchar(10))<newline>RETURNS INT<newline> WITH RETURNS NULL ON NULL INPUT<newline>AS<newline>BEGIN<newline>        RETURN 2;<newline>END;<newline>#!#NO#!#READS#!#YES#!#YES#!#0#!#NO#!#NO
+hb2fb26_db_routines_vu_prepare#!#dbo#!#routines_vu_prepare_test_func_tvf#!#hb2fb26_db_routines_vu_prepare#!#dbo#!#routines_vu_prepare_test_func_tvf#!#FUNCTION#!#table#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#SQL#!#-- Multi statement Table valued Function<newline>CREATE FUNCTION routines_vu_prepare_test_func_tvf ()<newline>RETURNS @testFuncTvf table (tvf int PRIMARY KEY)<newline>AS<newline>BEGIN<newline>INSERT INTO @testFuncTvf VALUES (1)<newline>RETURN<newline>END;<newline>#!#NO#!#READS#!#NO#!#YES#!#0#!#NO#!#NO
+hb2fb26_db_routines_vu_prepare#!#dbo#!#routines_vu_prepare_test_nvar#!#hb2fb26_db_routines_vu_prepare#!#dbo#!#routines_vu_prepare_test_nvar#!#PROCEDURE#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#SQL#!#create procedure routines_vu_prepare_test_nvar(@test_nvar_a nvarchar , @test_nvar_b int = 8)<newline>AS<newline>BEGIN<newline>        SELECT @test_nvar_b=8;<newline>END<newline>#!#NO#!#MODIFIES#!#<NULL>#!#YES#!#-1#!#NO#!#NO
 ~~END~~
 
 
 -- Test cross DB reference to ISC view routines
-select ROUTINE_NAME from db_routines_vu_prepare.information_schema.routines ORDER BY ROUTINE_NAME;
+select ROUTINE_NAME from hb2fb26_db_routines_vu_prepare.information_schema.routines ORDER BY ROUTINE_NAME;
 go
 ~~START~~
 nvarchar
@@ -58,7 +58,7 @@ nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#nvarchar#!#nva
 
 
 -- Verify cross DB reference to ISC view routines
-select ROUTINE_NAME from db_routines_vu_prepare.information_schema.routines ORDER BY ROUTINE_NAME;
+select ROUTINE_NAME from hb2fb26_db_routines_vu_prepare.information_schema.routines ORDER BY ROUTINE_NAME;
 go
 ~~START~~
 nvarchar
@@ -83,7 +83,7 @@ xp_qv
 
 
 -- tsql
-use db_routines_vu_prepare;
+use hb2fb26_db_routines_vu_prepare;
 go
 
 -- Every kind of routine is listed with its ROUTINE_TYPE
@@ -200,7 +200,7 @@ go
 
 -- tsql user=routines_vu_extra_login password=12345678
 -- A user sees only the routines it can execute
-select ROUTINE_NAME from db_routines_vu_prepare.information_schema.routines where ROUTINE_SCHEMA = 'routines_vu_extra_sc3' ORDER BY ROUTINE_NAME;
+select ROUTINE_NAME from hb2fb26_db_routines_vu_prepare.information_schema.routines where ROUTINE_SCHEMA = 'routines_vu_extra_sc3' ORDER BY ROUTINE_NAME;
 go
 ~~START~~
 nvarchar
@@ -209,7 +209,7 @@ routines_vu_extra_exec
 
 
 -- tsql
-use db_routines_vu_prepare;
+use hb2fb26_db_routines_vu_prepare;
 go
 
 -- The owner sees both
@@ -235,7 +235,7 @@ f#!#t
 
 
 -- tsql
-use db_routines_vu_prepare;
+use hb2fb26_db_routines_vu_prepare;
 go
 
 -- BABEL-7328: user routines are listed, triggers are not; shipped names in a user schema are listed
@@ -338,20 +338,20 @@ int
 
 -- psql
 -- sys.is_current_db_namespace() follows psql_logical_babelfish_db_name
-SET psql_logical_babelfish_db_name = 'db_routines_vu_prepare';
+SET psql_logical_babelfish_db_name = 'hb2fb26_db_routines_vu_prepare';
 go
 
 SELECT d.name AS db, e.orig_name AS schema_name, sys.is_current_db_namespace(n.oid) AS in_current_db
 FROM sys.babelfish_namespace_ext e
 JOIN pg_namespace n ON n.nspname = e.nspname
 JOIN sys.babelfish_sysdatabases d ON d.dbid = e.dbid
-WHERE d.name IN ('db_routines_vu_prepare', 'master') AND e.orig_name IN ('dbo', 'routines_vu_extra_sc1')
+WHERE d.name IN ('hb2fb26_db_routines_vu_prepare', 'master') AND e.orig_name IN ('dbo', 'routines_vu_extra_sc1')
 ORDER BY 1, 2;
 go
 ~~START~~
 text#!#"sys"."varchar"#!#bool
-db_routines_vu_prepare#!#dbo#!#t
-db_routines_vu_prepare#!#routines_vu_extra_sc1#!#t
+hb2fb26_db_routines_vu_prepare#!#dbo#!#t
+hb2fb26_db_routines_vu_prepare#!#routines_vu_extra_sc1#!#t
 master#!#dbo#!#f
 ~~END~~
 
@@ -372,8 +372,8 @@ WHERE "ROUTINE_SCHEMA" = 'routines_vu_extra_sc3' ORDER BY "ROUTINE_NAME";
 go
 ~~START~~
 "sys"."varchar"#!#"sys"."varchar"#!#"sys"."varchar"#!#"sys"."varchar"
-db_routines_vu_prepare#!#routines_vu_extra_sc3#!#routines_vu_extra_exec#!#PROCEDURE
-db_routines_vu_prepare#!#routines_vu_extra_sc3#!#routines_vu_extra_noexec#!#PROCEDURE
+hb2fb26_db_routines_vu_prepare#!#routines_vu_extra_sc3#!#routines_vu_extra_exec#!#PROCEDURE
+hb2fb26_db_routines_vu_prepare#!#routines_vu_extra_sc3#!#routines_vu_extra_noexec#!#PROCEDURE
 ~~END~~
 
 

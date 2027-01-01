@@ -1,31 +1,31 @@
-exec sysdatetime_dep_proc
+exec hbb3a76_sysdatetime_dep_proc
 go
 
-exec sysdatetimeoffset_dep_proc
+exec hbb3a76_sysdatetimeoffset_dep_proc
 go
 
-exec sysutcdatetime_dep_proc
+exec hbb3a76_sysutcdatetime_dep_proc
 go
 
-exec getdate_dep_proc
+exec hbb3a76_getdate_dep_proc
 go
 
-exec getutcdate_dep_proc
+exec hbb3a76_getutcdate_dep_proc
 go
 
-Select * from sysdatetime_dep_view
+Select * from hbb3a76_sysdatetime_dep_view
 go
 
-select * from sysdatetimeoffset_dep_view
+select * from hbb3a76_sysdatetimeoffset_dep_view
 go
 
-select * from sysutcdatetime_dep_view
+select * from hbb3a76_sysutcdatetime_dep_view
 go
 
-select * from getdate_dep_view
+select * from hbb3a76_getdate_dep_view
 go
 
-select * from getutcdate_dep_view
+select * from hbb3a76_getutcdate_dep_view
 go
 
 -- all the tests have datetime difference spillover correction to avoid flakiness.

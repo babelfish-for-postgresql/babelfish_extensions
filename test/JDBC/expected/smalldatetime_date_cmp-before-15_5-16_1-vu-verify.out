@@ -1,5 +1,5 @@
 -- psql
-ANALYZE master_dbo.smalldate_date_cmp_t1;
+ANALYZE master_dbo.hcbd5c0_smalldate_date_cmp_t1;
 GO
 
 -- tsql
@@ -29,13 +29,13 @@ SET BABELFISH_SHOWPLAN_ALL ON
 GO
 
 -- seq scan
-SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE smalldatetime_col <> CAST('2023-06-13' AS DATE);
+SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col <> CAST('2023-06-13' AS DATE);
 GO
 ~~START~~
 text
-Query Text: SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE smalldatetime_col <> CAST('2023-06-13' AS DATE)
+Query Text: SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col <> CAST('2023-06-13' AS DATE)
 Aggregate
-  ->  Seq Scan on smalldate_date_cmp_t1
+  ->  Seq Scan on hcbd5c0_smalldate_date_cmp_t1
         Filter: (smalldatetime_col <> '2023-06-13'::date)
 ~~END~~
 
@@ -45,13 +45,13 @@ Babelfish T-SQL Batch Parsing Time: 119.123 ms
 ~~END~~
 
 
-SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE smalldatetime_col <> CAST('2023-06-15' AS DATE);
+SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col <> CAST('2023-06-15' AS DATE);
 GO
 ~~START~~
 text
-Query Text: SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE smalldatetime_col <> CAST('2023-06-15' AS DATE)
+Query Text: SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col <> CAST('2023-06-15' AS DATE)
 Aggregate
-  ->  Seq Scan on smalldate_date_cmp_t1
+  ->  Seq Scan on hcbd5c0_smalldate_date_cmp_t1
         Filter: (smalldatetime_col <> '2023-06-15'::date)
 ~~END~~
 
@@ -61,13 +61,13 @@ Babelfish T-SQL Batch Parsing Time: 0.171 ms
 ~~END~~
 
 
-SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE smalldatetime_col <> CAST('2023-06-17' AS DATE);
+SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col <> CAST('2023-06-17' AS DATE);
 GO
 ~~START~~
 text
-Query Text: SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE smalldatetime_col <> CAST('2023-06-17' AS DATE)
+Query Text: SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col <> CAST('2023-06-17' AS DATE)
 Aggregate
-  ->  Seq Scan on smalldate_date_cmp_t1
+  ->  Seq Scan on hcbd5c0_smalldate_date_cmp_t1
         Filter: (smalldatetime_col <> '2023-06-17'::date)
 ~~END~~
 
@@ -77,13 +77,13 @@ Babelfish T-SQL Batch Parsing Time: 0.128 ms
 ~~END~~
 
 
-SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE CAST('2023-06-13' AS DATE) <> smalldatetime_col;
+SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE CAST('2023-06-13' AS DATE) <> smalldatetime_col;
 GO
 ~~START~~
 text
-Query Text: SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE CAST('2023-06-13' AS DATE) <> smalldatetime_col
+Query Text: SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE CAST('2023-06-13' AS DATE) <> smalldatetime_col
 Aggregate
-  ->  Seq Scan on smalldate_date_cmp_t1
+  ->  Seq Scan on hcbd5c0_smalldate_date_cmp_t1
         Filter: ('2023-06-13'::date <> smalldatetime_col)
 ~~END~~
 
@@ -93,13 +93,13 @@ Babelfish T-SQL Batch Parsing Time: 6.861 ms
 ~~END~~
 
 
-SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE CAST('2023-06-15' AS DATE) <> smalldatetime_col;
+SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE CAST('2023-06-15' AS DATE) <> smalldatetime_col;
 GO
 ~~START~~
 text
-Query Text: SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE CAST('2023-06-15' AS DATE) <> smalldatetime_col
+Query Text: SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE CAST('2023-06-15' AS DATE) <> smalldatetime_col
 Aggregate
-  ->  Seq Scan on smalldate_date_cmp_t1
+  ->  Seq Scan on hcbd5c0_smalldate_date_cmp_t1
         Filter: ('2023-06-15'::date <> smalldatetime_col)
 ~~END~~
 
@@ -109,13 +109,13 @@ Babelfish T-SQL Batch Parsing Time: 0.130 ms
 ~~END~~
 
 
-SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE CAST('2023-06-17' AS DATE) <> smalldatetime_col;
+SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE CAST('2023-06-17' AS DATE) <> smalldatetime_col;
 GO
 ~~START~~
 text
-Query Text: SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE CAST('2023-06-17' AS DATE) <> smalldatetime_col
+Query Text: SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE CAST('2023-06-17' AS DATE) <> smalldatetime_col
 Aggregate
-  ->  Seq Scan on smalldate_date_cmp_t1
+  ->  Seq Scan on hcbd5c0_smalldate_date_cmp_t1
         Filter: ('2023-06-17'::date <> smalldatetime_col)
 ~~END~~
 
@@ -138,13 +138,13 @@ SET BABELFISH_SHOWPLAN_ALL ON
 GO
 
 -- index scan
-SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE smalldatetime_col < CAST('2023-06-14' AS DATE);
+SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col < CAST('2023-06-14' AS DATE);
 GO
 ~~START~~
 text
-Query Text: SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE smalldatetime_col < CAST('2023-06-14' AS DATE)
+Query Text: SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col < CAST('2023-06-14' AS DATE)
 Aggregate
-  ->  Index Only Scan using smalldate_date_cmp_ind1smalldat671b849847ebd8ff45b7a2a5182502b2 on smalldate_date_cmp_t1
+  ->  Index Only Scan using hcbd5c0_smalldate_date_cmp_ind13cc32645f285494d14163d2e58fcd906 on hcbd5c0_smalldate_date_cmp_t1
         Index Cond: (smalldatetime_col < '2023-06-14'::date)
 ~~END~~
 
@@ -154,13 +154,13 @@ Babelfish T-SQL Batch Parsing Time: 2.847 ms
 ~~END~~
 
 
-SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE smalldatetime_col <= CAST('2023-06-14' AS DATE);
+SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col <= CAST('2023-06-14' AS DATE);
 GO
 ~~START~~
 text
-Query Text: SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE smalldatetime_col <= CAST('2023-06-14' AS DATE)
+Query Text: SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col <= CAST('2023-06-14' AS DATE)
 Aggregate
-  ->  Index Only Scan using smalldate_date_cmp_ind1smalldat671b849847ebd8ff45b7a2a5182502b2 on smalldate_date_cmp_t1
+  ->  Index Only Scan using hcbd5c0_smalldate_date_cmp_ind13cc32645f285494d14163d2e58fcd906 on hcbd5c0_smalldate_date_cmp_t1
         Index Cond: (smalldatetime_col <= '2023-06-14'::date)
 ~~END~~
 
@@ -170,13 +170,13 @@ Babelfish T-SQL Batch Parsing Time: 0.646 ms
 ~~END~~
 
 
-SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE smalldatetime_col <= CAST('2023-06-18' AS DATE) AND smalldatetime_col >= CAST('2023-06-16' AS DATE);
+SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col <= CAST('2023-06-18' AS DATE) AND smalldatetime_col >= CAST('2023-06-16' AS DATE);
 GO
 ~~START~~
 text
-Query Text: SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE smalldatetime_col <= CAST('2023-06-18' AS DATE) AND smalldatetime_col >= CAST('2023-06-16' AS DATE)
+Query Text: SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col <= CAST('2023-06-18' AS DATE) AND smalldatetime_col >= CAST('2023-06-16' AS DATE)
 Aggregate
-  ->  Index Only Scan using smalldate_date_cmp_ind1smalldat671b849847ebd8ff45b7a2a5182502b2 on smalldate_date_cmp_t1
+  ->  Index Only Scan using hcbd5c0_smalldate_date_cmp_ind13cc32645f285494d14163d2e58fcd906 on hcbd5c0_smalldate_date_cmp_t1
         Index Cond: ((smalldatetime_col <= '2023-06-18'::date) AND (smalldatetime_col >= '2023-06-16'::date))
 ~~END~~
 
@@ -186,13 +186,13 @@ Babelfish T-SQL Batch Parsing Time: 0.768 ms
 ~~END~~
 
 
-SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE smalldatetime_col = CAST('2023-06-17' AS DATE);
+SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col = CAST('2023-06-17' AS DATE);
 GO
 ~~START~~
 text
-Query Text: SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE smalldatetime_col = CAST('2023-06-17' AS DATE)
+Query Text: SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col = CAST('2023-06-17' AS DATE)
 Aggregate
-  ->  Index Only Scan using smalldate_date_cmp_ind1smalldat671b849847ebd8ff45b7a2a5182502b2 on smalldate_date_cmp_t1
+  ->  Index Only Scan using hcbd5c0_smalldate_date_cmp_ind13cc32645f285494d14163d2e58fcd906 on hcbd5c0_smalldate_date_cmp_t1
         Index Cond: (smalldatetime_col = '2023-06-17'::date)
 ~~END~~
 
@@ -202,13 +202,13 @@ Babelfish T-SQL Batch Parsing Time: 0.690 ms
 ~~END~~
 
 
-SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE smalldatetime_col > CAST('2023-06-16' AS DATE);
+SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col > CAST('2023-06-16' AS DATE);
 GO
 ~~START~~
 text
-Query Text: SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE smalldatetime_col > CAST('2023-06-16' AS DATE)
+Query Text: SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col > CAST('2023-06-16' AS DATE)
 Aggregate
-  ->  Index Only Scan using smalldate_date_cmp_ind1smalldat671b849847ebd8ff45b7a2a5182502b2 on smalldate_date_cmp_t1
+  ->  Index Only Scan using hcbd5c0_smalldate_date_cmp_ind13cc32645f285494d14163d2e58fcd906 on hcbd5c0_smalldate_date_cmp_t1
         Index Cond: (smalldatetime_col > '2023-06-16'::date)
 ~~END~~
 
@@ -218,13 +218,13 @@ Babelfish T-SQL Batch Parsing Time: 3.133 ms
 ~~END~~
 
 
-SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE smalldatetime_col >= CAST('2023-06-16' AS DATE);
+SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col >= CAST('2023-06-16' AS DATE);
 GO
 ~~START~~
 text
-Query Text: SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE smalldatetime_col >= CAST('2023-06-16' AS DATE)
+Query Text: SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col >= CAST('2023-06-16' AS DATE)
 Aggregate
-  ->  Index Only Scan using smalldate_date_cmp_ind1smalldat671b849847ebd8ff45b7a2a5182502b2 on smalldate_date_cmp_t1
+  ->  Index Only Scan using hcbd5c0_smalldate_date_cmp_ind13cc32645f285494d14163d2e58fcd906 on hcbd5c0_smalldate_date_cmp_t1
         Index Cond: (smalldatetime_col >= '2023-06-16'::date)
 ~~END~~
 
@@ -234,13 +234,13 @@ Babelfish T-SQL Batch Parsing Time: 0.436 ms
 ~~END~~
 
 
-SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE smalldatetime_col BETWEEN CAST('2023-06-16' AS DATE) AND CAST('2023-06-18' AS DATE);
+SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col BETWEEN CAST('2023-06-16' AS DATE) AND CAST('2023-06-18' AS DATE);
 GO
 ~~START~~
 text
-Query Text: SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE smalldatetime_col BETWEEN CAST('2023-06-16' AS DATE) AND CAST('2023-06-18' AS DATE)
+Query Text: SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col BETWEEN CAST('2023-06-16' AS DATE) AND CAST('2023-06-18' AS DATE)
 Aggregate
-  ->  Index Only Scan using smalldate_date_cmp_ind1smalldat671b849847ebd8ff45b7a2a5182502b2 on smalldate_date_cmp_t1
+  ->  Index Only Scan using hcbd5c0_smalldate_date_cmp_ind13cc32645f285494d14163d2e58fcd906 on hcbd5c0_smalldate_date_cmp_t1
         Index Cond: ((smalldatetime_col >= '2023-06-16'::date) AND (smalldatetime_col <= '2023-06-18'::date))
 ~~END~~
 
@@ -250,13 +250,13 @@ Babelfish T-SQL Batch Parsing Time: 4.305 ms
 ~~END~~
 
 
-SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE smalldatetime_col IS NULL
+SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col IS NULL
 GO
 ~~START~~
 text
-Query Text: SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE smalldatetime_col IS NULL
+Query Text: SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col IS NULL
 Aggregate
-  ->  Index Only Scan using smalldate_date_cmp_ind1smalldat671b849847ebd8ff45b7a2a5182502b2 on smalldate_date_cmp_t1
+  ->  Index Only Scan using hcbd5c0_smalldate_date_cmp_ind13cc32645f285494d14163d2e58fcd906 on hcbd5c0_smalldate_date_cmp_t1
         Index Cond: (smalldatetime_col IS NULL)
 ~~END~~
 
@@ -266,13 +266,13 @@ Babelfish T-SQL Batch Parsing Time: 2.910 ms
 ~~END~~
 
 
-SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE CAST('2023-06-14' AS DATE) > smalldatetime_col;
+SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE CAST('2023-06-14' AS DATE) > smalldatetime_col;
 GO
 ~~START~~
 text
-Query Text: SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE CAST('2023-06-14' AS DATE) > smalldatetime_col
+Query Text: SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE CAST('2023-06-14' AS DATE) > smalldatetime_col
 Aggregate
-  ->  Index Only Scan using smalldate_date_cmp_ind1smalldat671b849847ebd8ff45b7a2a5182502b2 on smalldate_date_cmp_t1
+  ->  Index Only Scan using hcbd5c0_smalldate_date_cmp_ind13cc32645f285494d14163d2e58fcd906 on hcbd5c0_smalldate_date_cmp_t1
         Index Cond: (smalldatetime_col < '2023-06-14'::date)
 ~~END~~
 
@@ -282,13 +282,13 @@ Babelfish T-SQL Batch Parsing Time: 3.227 ms
 ~~END~~
 
 
-SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE CAST('2023-06-14' AS DATE) >= smalldatetime_col;
+SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE CAST('2023-06-14' AS DATE) >= smalldatetime_col;
 GO
 ~~START~~
 text
-Query Text: SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE CAST('2023-06-14' AS DATE) >= smalldatetime_col
+Query Text: SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE CAST('2023-06-14' AS DATE) >= smalldatetime_col
 Aggregate
-  ->  Index Only Scan using smalldate_date_cmp_ind1smalldat671b849847ebd8ff45b7a2a5182502b2 on smalldate_date_cmp_t1
+  ->  Index Only Scan using hcbd5c0_smalldate_date_cmp_ind13cc32645f285494d14163d2e58fcd906 on hcbd5c0_smalldate_date_cmp_t1
         Index Cond: (smalldatetime_col <= '2023-06-14'::date)
 ~~END~~
 
@@ -298,13 +298,13 @@ Babelfish T-SQL Batch Parsing Time: 0.119 ms
 ~~END~~
 
 
-SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE CAST('2023-06-16' AS DATE) <= smalldatetime_col AND CAST('2023-06-18' AS DATE) >= smalldatetime_col;
+SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE CAST('2023-06-16' AS DATE) <= smalldatetime_col AND CAST('2023-06-18' AS DATE) >= smalldatetime_col;
 GO
 ~~START~~
 text
-Query Text: SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE CAST('2023-06-16' AS DATE) <= smalldatetime_col AND CAST('2023-06-18' AS DATE) >= smalldatetime_col
+Query Text: SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE CAST('2023-06-16' AS DATE) <= smalldatetime_col AND CAST('2023-06-18' AS DATE) >= smalldatetime_col
 Aggregate
-  ->  Index Only Scan using smalldate_date_cmp_ind1smalldat671b849847ebd8ff45b7a2a5182502b2 on smalldate_date_cmp_t1
+  ->  Index Only Scan using hcbd5c0_smalldate_date_cmp_ind13cc32645f285494d14163d2e58fcd906 on hcbd5c0_smalldate_date_cmp_t1
         Index Cond: ((smalldatetime_col >= '2023-06-16'::date) AND (smalldatetime_col <= '2023-06-18'::date))
 ~~END~~
 
@@ -314,13 +314,13 @@ Babelfish T-SQL Batch Parsing Time: 0.211 ms
 ~~END~~
 
 
-SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE CAST('2023-06-17' AS DATE) = smalldatetime_col;
+SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE CAST('2023-06-17' AS DATE) = smalldatetime_col;
 GO
 ~~START~~
 text
-Query Text: SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE CAST('2023-06-17' AS DATE) = smalldatetime_col
+Query Text: SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE CAST('2023-06-17' AS DATE) = smalldatetime_col
 Aggregate
-  ->  Index Only Scan using smalldate_date_cmp_ind1smalldat671b849847ebd8ff45b7a2a5182502b2 on smalldate_date_cmp_t1
+  ->  Index Only Scan using hcbd5c0_smalldate_date_cmp_ind13cc32645f285494d14163d2e58fcd906 on hcbd5c0_smalldate_date_cmp_t1
         Index Cond: (smalldatetime_col = '2023-06-17'::date)
 ~~END~~
 
@@ -330,13 +330,13 @@ Babelfish T-SQL Batch Parsing Time: 0.587 ms
 ~~END~~
 
 
-SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE CAST('2023-06-16' AS DATE) < smalldatetime_col;
+SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE CAST('2023-06-16' AS DATE) < smalldatetime_col;
 GO
 ~~START~~
 text
-Query Text: SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE CAST('2023-06-16' AS DATE) < smalldatetime_col
+Query Text: SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE CAST('2023-06-16' AS DATE) < smalldatetime_col
 Aggregate
-  ->  Index Only Scan using smalldate_date_cmp_ind1smalldat671b849847ebd8ff45b7a2a5182502b2 on smalldate_date_cmp_t1
+  ->  Index Only Scan using hcbd5c0_smalldate_date_cmp_ind13cc32645f285494d14163d2e58fcd906 on hcbd5c0_smalldate_date_cmp_t1
         Index Cond: (smalldatetime_col > '2023-06-16'::date)
 ~~END~~
 
@@ -346,13 +346,13 @@ Babelfish T-SQL Batch Parsing Time: 2.709 ms
 ~~END~~
 
 
-SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE CAST('2023-06-16' AS DATE) <= smalldatetime_col;
+SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE CAST('2023-06-16' AS DATE) <= smalldatetime_col;
 GO
 ~~START~~
 text
-Query Text: SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE CAST('2023-06-16' AS DATE) <= smalldatetime_col
+Query Text: SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE CAST('2023-06-16' AS DATE) <= smalldatetime_col
 Aggregate
-  ->  Index Only Scan using smalldate_date_cmp_ind1smalldat671b849847ebd8ff45b7a2a5182502b2 on smalldate_date_cmp_t1
+  ->  Index Only Scan using hcbd5c0_smalldate_date_cmp_ind13cc32645f285494d14163d2e58fcd906 on hcbd5c0_smalldate_date_cmp_t1
         Index Cond: (smalldatetime_col >= '2023-06-16'::date)
 ~~END~~
 
@@ -362,13 +362,13 @@ Babelfish T-SQL Batch Parsing Time: 0.117 ms
 ~~END~~
 
 
-SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE smalldatetime_col BETWEEN CAST('2023-06-16' AS DATE) AND CAST('2023-06-18' AS DATE);
+SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col BETWEEN CAST('2023-06-16' AS DATE) AND CAST('2023-06-18' AS DATE);
 GO
 ~~START~~
 text
-Query Text: SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE smalldatetime_col BETWEEN CAST('2023-06-16' AS DATE) AND CAST('2023-06-18' AS DATE)
+Query Text: SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col BETWEEN CAST('2023-06-16' AS DATE) AND CAST('2023-06-18' AS DATE)
 Aggregate
-  ->  Index Only Scan using smalldate_date_cmp_ind1smalldat671b849847ebd8ff45b7a2a5182502b2 on smalldate_date_cmp_t1
+  ->  Index Only Scan using hcbd5c0_smalldate_date_cmp_ind13cc32645f285494d14163d2e58fcd906 on hcbd5c0_smalldate_date_cmp_t1
         Index Cond: ((smalldatetime_col >= '2023-06-16'::date) AND (smalldatetime_col <= '2023-06-18'::date))
 ~~END~~
 
@@ -378,13 +378,13 @@ Babelfish T-SQL Batch Parsing Time: 0.131 ms
 ~~END~~
 
 
-SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE smalldatetime_col IS NULL
+SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col IS NULL
 GO
 ~~START~~
 text
-Query Text: SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE smalldatetime_col IS NULL
+Query Text: SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col IS NULL
 Aggregate
-  ->  Index Only Scan using smalldate_date_cmp_ind1smalldat671b849847ebd8ff45b7a2a5182502b2 on smalldate_date_cmp_t1
+  ->  Index Only Scan using hcbd5c0_smalldate_date_cmp_ind13cc32645f285494d14163d2e58fcd906 on hcbd5c0_smalldate_date_cmp_t1
         Index Cond: (smalldatetime_col IS NULL)
 ~~END~~
 
@@ -395,14 +395,14 @@ Babelfish T-SQL Batch Parsing Time: 0.087 ms
 
 
 -- ORDER BY clause 
-SELECT smalldatetime_col FROM smalldate_date_cmp_t1 WHERE smalldatetime_col < CAST('2023-06-14' AS DATE) ORDER BY smalldatetime_col;
+SELECT smalldatetime_col FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col < CAST('2023-06-14' AS DATE) ORDER BY smalldatetime_col;
 GO
 ~~START~~
 text
-Query Text: SELECT smalldatetime_col FROM smalldate_date_cmp_t1 WHERE smalldatetime_col < CAST('2023-06-14' AS DATE) ORDER BY smalldatetime_col
+Query Text: SELECT smalldatetime_col FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col < CAST('2023-06-14' AS DATE) ORDER BY smalldatetime_col
 Sort
   Sort Key: smalldatetime_col NULLS FIRST
-  ->  Index Only Scan using smalldate_date_cmp_ind1smalldat671b849847ebd8ff45b7a2a5182502b2 on smalldate_date_cmp_t1
+  ->  Index Only Scan using hcbd5c0_smalldate_date_cmp_ind13cc32645f285494d14163d2e58fcd906 on hcbd5c0_smalldate_date_cmp_t1
         Index Cond: (smalldatetime_col < '2023-06-14'::date)
 ~~END~~
 
@@ -412,14 +412,14 @@ Babelfish T-SQL Batch Parsing Time: 6.989 ms
 ~~END~~
 
 
-SELECT smalldatetime_col FROM smalldate_date_cmp_t1 WHERE smalldatetime_col <= CAST('2023-06-14' AS DATE) ORDER BY smalldatetime_col;
+SELECT smalldatetime_col FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col <= CAST('2023-06-14' AS DATE) ORDER BY smalldatetime_col;
 GO
 ~~START~~
 text
-Query Text: SELECT smalldatetime_col FROM smalldate_date_cmp_t1 WHERE smalldatetime_col <= CAST('2023-06-14' AS DATE) ORDER BY smalldatetime_col
+Query Text: SELECT smalldatetime_col FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col <= CAST('2023-06-14' AS DATE) ORDER BY smalldatetime_col
 Sort
   Sort Key: smalldatetime_col NULLS FIRST
-  ->  Index Only Scan using smalldate_date_cmp_ind1smalldat671b849847ebd8ff45b7a2a5182502b2 on smalldate_date_cmp_t1
+  ->  Index Only Scan using hcbd5c0_smalldate_date_cmp_ind13cc32645f285494d14163d2e58fcd906 on hcbd5c0_smalldate_date_cmp_t1
         Index Cond: (smalldatetime_col <= '2023-06-14'::date)
 ~~END~~
 
@@ -429,14 +429,14 @@ Babelfish T-SQL Batch Parsing Time: 0.128 ms
 ~~END~~
 
 
-SELECT smalldatetime_col FROM smalldate_date_cmp_t1 WHERE smalldatetime_col <= CAST('2023-06-18' AS DATE) AND smalldatetime_col >= CAST('2023-06-16' AS DATE) ORDER BY smalldatetime_col;
+SELECT smalldatetime_col FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col <= CAST('2023-06-18' AS DATE) AND smalldatetime_col >= CAST('2023-06-16' AS DATE) ORDER BY smalldatetime_col;
 GO
 ~~START~~
 text
-Query Text: SELECT smalldatetime_col FROM smalldate_date_cmp_t1 WHERE smalldatetime_col <= CAST('2023-06-18' AS DATE) AND smalldatetime_col >= CAST('2023-06-16' AS DATE) ORDER BY smalldatetime_col
+Query Text: SELECT smalldatetime_col FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col <= CAST('2023-06-18' AS DATE) AND smalldatetime_col >= CAST('2023-06-16' AS DATE) ORDER BY smalldatetime_col
 Sort
   Sort Key: smalldatetime_col NULLS FIRST
-  ->  Index Only Scan using smalldate_date_cmp_ind1smalldat671b849847ebd8ff45b7a2a5182502b2 on smalldate_date_cmp_t1
+  ->  Index Only Scan using hcbd5c0_smalldate_date_cmp_ind13cc32645f285494d14163d2e58fcd906 on hcbd5c0_smalldate_date_cmp_t1
         Index Cond: ((smalldatetime_col <= '2023-06-18'::date) AND (smalldatetime_col >= '2023-06-16'::date))
 ~~END~~
 
@@ -446,12 +446,12 @@ Babelfish T-SQL Batch Parsing Time: 0.156 ms
 ~~END~~
 
 
-SELECT smalldatetime_col FROM smalldate_date_cmp_t1 WHERE smalldatetime_col = CAST('2023-06-17' AS DATE) ORDER BY smalldatetime_col;
+SELECT smalldatetime_col FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col = CAST('2023-06-17' AS DATE) ORDER BY smalldatetime_col;
 GO
 ~~START~~
 text
-Query Text: SELECT smalldatetime_col FROM smalldate_date_cmp_t1 WHERE smalldatetime_col = CAST('2023-06-17' AS DATE) ORDER BY smalldatetime_col
-Index Only Scan using smalldate_date_cmp_ind1smalldat671b849847ebd8ff45b7a2a5182502b2 on smalldate_date_cmp_t1
+Query Text: SELECT smalldatetime_col FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col = CAST('2023-06-17' AS DATE) ORDER BY smalldatetime_col
+Index Only Scan using hcbd5c0_smalldate_date_cmp_ind13cc32645f285494d14163d2e58fcd906 on hcbd5c0_smalldate_date_cmp_t1
   Index Cond: (smalldatetime_col = '2023-06-17'::date)
 ~~END~~
 
@@ -461,14 +461,14 @@ Babelfish T-SQL Batch Parsing Time: 0.122 ms
 ~~END~~
 
 
-SELECT smalldatetime_col FROM smalldate_date_cmp_t1 WHERE smalldatetime_col > CAST('2023-06-16' AS DATE) ORDER BY smalldatetime_col;
+SELECT smalldatetime_col FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col > CAST('2023-06-16' AS DATE) ORDER BY smalldatetime_col;
 GO
 ~~START~~
 text
-Query Text: SELECT smalldatetime_col FROM smalldate_date_cmp_t1 WHERE smalldatetime_col > CAST('2023-06-16' AS DATE) ORDER BY smalldatetime_col
+Query Text: SELECT smalldatetime_col FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col > CAST('2023-06-16' AS DATE) ORDER BY smalldatetime_col
 Sort
   Sort Key: smalldatetime_col NULLS FIRST
-  ->  Index Only Scan using smalldate_date_cmp_ind1smalldat671b849847ebd8ff45b7a2a5182502b2 on smalldate_date_cmp_t1
+  ->  Index Only Scan using hcbd5c0_smalldate_date_cmp_ind13cc32645f285494d14163d2e58fcd906 on hcbd5c0_smalldate_date_cmp_t1
         Index Cond: (smalldatetime_col > '2023-06-16'::date)
 ~~END~~
 
@@ -478,14 +478,14 @@ Babelfish T-SQL Batch Parsing Time: 0.119 ms
 ~~END~~
 
 
-SELECT smalldatetime_col FROM smalldate_date_cmp_t1 WHERE smalldatetime_col >= CAST('2023-06-16' AS DATE) ORDER BY smalldatetime_col;
+SELECT smalldatetime_col FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col >= CAST('2023-06-16' AS DATE) ORDER BY smalldatetime_col;
 GO
 ~~START~~
 text
-Query Text: SELECT smalldatetime_col FROM smalldate_date_cmp_t1 WHERE smalldatetime_col >= CAST('2023-06-16' AS DATE) ORDER BY smalldatetime_col
+Query Text: SELECT smalldatetime_col FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col >= CAST('2023-06-16' AS DATE) ORDER BY smalldatetime_col
 Sort
   Sort Key: smalldatetime_col NULLS FIRST
-  ->  Index Only Scan using smalldate_date_cmp_ind1smalldat671b849847ebd8ff45b7a2a5182502b2 on smalldate_date_cmp_t1
+  ->  Index Only Scan using hcbd5c0_smalldate_date_cmp_ind13cc32645f285494d14163d2e58fcd906 on hcbd5c0_smalldate_date_cmp_t1
         Index Cond: (smalldatetime_col >= '2023-06-16'::date)
 ~~END~~
 
@@ -495,14 +495,14 @@ Babelfish T-SQL Batch Parsing Time: 0.119 ms
 ~~END~~
 
 
-SELECT smalldatetime_col FROM smalldate_date_cmp_t1 WHERE smalldatetime_col BETWEEN CAST('2023-06-16' AS DATE) AND CAST('2023-06-18' AS DATE) ORDER BY smalldatetime_col;
+SELECT smalldatetime_col FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col BETWEEN CAST('2023-06-16' AS DATE) AND CAST('2023-06-18' AS DATE) ORDER BY smalldatetime_col;
 GO
 ~~START~~
 text
-Query Text: SELECT smalldatetime_col FROM smalldate_date_cmp_t1 WHERE smalldatetime_col BETWEEN CAST('2023-06-16' AS DATE) AND CAST('2023-06-18' AS DATE) ORDER BY smalldatetime_col
+Query Text: SELECT smalldatetime_col FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col BETWEEN CAST('2023-06-16' AS DATE) AND CAST('2023-06-18' AS DATE) ORDER BY smalldatetime_col
 Sort
   Sort Key: smalldatetime_col NULLS FIRST
-  ->  Index Only Scan using smalldate_date_cmp_ind1smalldat671b849847ebd8ff45b7a2a5182502b2 on smalldate_date_cmp_t1
+  ->  Index Only Scan using hcbd5c0_smalldate_date_cmp_ind13cc32645f285494d14163d2e58fcd906 on hcbd5c0_smalldate_date_cmp_t1
         Index Cond: ((smalldatetime_col >= '2023-06-16'::date) AND (smalldatetime_col <= '2023-06-18'::date))
 ~~END~~
 
@@ -513,17 +513,17 @@ Babelfish T-SQL Batch Parsing Time: 0.137 ms
 
 
 -- testing with joins
-SELECT s1.smalldatetime_col FROM smalldate_date_cmp_t1 s1 JOIN smalldate_date_cmp_t1 s2 ON s1.smalldatetime_col < s2.smalldatetime_col
+SELECT s1.smalldatetime_col FROM hcbd5c0_smalldate_date_cmp_t1 s1 JOIN hcbd5c0_smalldate_date_cmp_t1 s2 ON s1.smalldatetime_col < s2.smalldatetime_col
 GO
 ~~START~~
 text
-Query Text: SELECT s1.smalldatetime_col FROM smalldate_date_cmp_t1 s1 JOIN smalldate_date_cmp_t1 s2 ON s1.smalldatetime_col < s2.smalldatetime_col
+Query Text: SELECT s1.smalldatetime_col FROM hcbd5c0_smalldate_date_cmp_t1 s1 JOIN hcbd5c0_smalldate_date_cmp_t1 s2 ON s1.smalldatetime_col < s2.smalldatetime_col
 Nested Loop
-  ->  Index Only Scan using smalldate_date_cmp_ind1smalldat671b849847ebd8ff45b7a2a5182502b2 on smalldate_date_cmp_t1 s1
+  ->  Index Only Scan using hcbd5c0_smalldate_date_cmp_ind13cc32645f285494d14163d2e58fcd906 on hcbd5c0_smalldate_date_cmp_t1 s1
   ->  Memoize
         Cache Key: s1.smalldatetime_col
         Cache Mode: binary
-        ->  Index Only Scan using smalldate_date_cmp_ind1smalldat671b849847ebd8ff45b7a2a5182502b2 on smalldate_date_cmp_t1 s2
+        ->  Index Only Scan using hcbd5c0_smalldate_date_cmp_ind13cc32645f285494d14163d2e58fcd906 on hcbd5c0_smalldate_date_cmp_t1 s2
               Index Cond: (smalldatetime_col > s1.smalldatetime_col)
 ~~END~~
 
@@ -533,17 +533,17 @@ Babelfish T-SQL Batch Parsing Time: 28.982 ms
 ~~END~~
 
 
-SELECT s1.smalldatetime_col FROM smalldate_date_cmp_t1 s1 JOIN smalldate_date_cmp_t1 s2 ON s1.smalldatetime_col > s2.smalldatetime_col;
+SELECT s1.smalldatetime_col FROM hcbd5c0_smalldate_date_cmp_t1 s1 JOIN hcbd5c0_smalldate_date_cmp_t1 s2 ON s1.smalldatetime_col > s2.smalldatetime_col;
 GO
 ~~START~~
 text
-Query Text: SELECT s1.smalldatetime_col FROM smalldate_date_cmp_t1 s1 JOIN smalldate_date_cmp_t1 s2 ON s1.smalldatetime_col > s2.smalldatetime_col
+Query Text: SELECT s1.smalldatetime_col FROM hcbd5c0_smalldate_date_cmp_t1 s1 JOIN hcbd5c0_smalldate_date_cmp_t1 s2 ON s1.smalldatetime_col > s2.smalldatetime_col
 Nested Loop
-  ->  Index Only Scan using smalldate_date_cmp_ind1smalldat671b849847ebd8ff45b7a2a5182502b2 on smalldate_date_cmp_t1 s1
+  ->  Index Only Scan using hcbd5c0_smalldate_date_cmp_ind13cc32645f285494d14163d2e58fcd906 on hcbd5c0_smalldate_date_cmp_t1 s1
   ->  Memoize
         Cache Key: s1.smalldatetime_col
         Cache Mode: binary
-        ->  Index Only Scan using smalldate_date_cmp_ind1smalldat671b849847ebd8ff45b7a2a5182502b2 on smalldate_date_cmp_t1 s2
+        ->  Index Only Scan using hcbd5c0_smalldate_date_cmp_ind13cc32645f285494d14163d2e58fcd906 on hcbd5c0_smalldate_date_cmp_t1 s2
               Index Cond: (smalldatetime_col < s1.smalldatetime_col)
 ~~END~~
 
@@ -553,17 +553,17 @@ Babelfish T-SQL Batch Parsing Time: 0.446 ms
 ~~END~~
 
 
-SELECT s1.smalldatetime_col FROM smalldate_date_cmp_t1 s1 JOIN smalldate_date_cmp_t1 s2 ON s1.smalldatetime_col <= s2.smalldatetime_col
+SELECT s1.smalldatetime_col FROM hcbd5c0_smalldate_date_cmp_t1 s1 JOIN hcbd5c0_smalldate_date_cmp_t1 s2 ON s1.smalldatetime_col <= s2.smalldatetime_col
 GO
 ~~START~~
 text
-Query Text: SELECT s1.smalldatetime_col FROM smalldate_date_cmp_t1 s1 JOIN smalldate_date_cmp_t1 s2 ON s1.smalldatetime_col <= s2.smalldatetime_col
+Query Text: SELECT s1.smalldatetime_col FROM hcbd5c0_smalldate_date_cmp_t1 s1 JOIN hcbd5c0_smalldate_date_cmp_t1 s2 ON s1.smalldatetime_col <= s2.smalldatetime_col
 Nested Loop
-  ->  Index Only Scan using smalldate_date_cmp_ind1smalldat671b849847ebd8ff45b7a2a5182502b2 on smalldate_date_cmp_t1 s1
+  ->  Index Only Scan using hcbd5c0_smalldate_date_cmp_ind13cc32645f285494d14163d2e58fcd906 on hcbd5c0_smalldate_date_cmp_t1 s1
   ->  Memoize
         Cache Key: s1.smalldatetime_col
         Cache Mode: binary
-        ->  Index Only Scan using smalldate_date_cmp_ind1smalldat671b849847ebd8ff45b7a2a5182502b2 on smalldate_date_cmp_t1 s2
+        ->  Index Only Scan using hcbd5c0_smalldate_date_cmp_ind13cc32645f285494d14163d2e58fcd906 on hcbd5c0_smalldate_date_cmp_t1 s2
               Index Cond: (smalldatetime_col >= s1.smalldatetime_col)
 ~~END~~
 
@@ -573,17 +573,17 @@ Babelfish T-SQL Batch Parsing Time: 0.124 ms
 ~~END~~
 
 
-SELECT s1.smalldatetime_col FROM smalldate_date_cmp_t1 s1 JOIN smalldate_date_cmp_t1 s2 ON s1.smalldatetime_col >= s2.smalldatetime_col;
+SELECT s1.smalldatetime_col FROM hcbd5c0_smalldate_date_cmp_t1 s1 JOIN hcbd5c0_smalldate_date_cmp_t1 s2 ON s1.smalldatetime_col >= s2.smalldatetime_col;
 GO
 ~~START~~
 text
-Query Text: SELECT s1.smalldatetime_col FROM smalldate_date_cmp_t1 s1 JOIN smalldate_date_cmp_t1 s2 ON s1.smalldatetime_col >= s2.smalldatetime_col
+Query Text: SELECT s1.smalldatetime_col FROM hcbd5c0_smalldate_date_cmp_t1 s1 JOIN hcbd5c0_smalldate_date_cmp_t1 s2 ON s1.smalldatetime_col >= s2.smalldatetime_col
 Nested Loop
-  ->  Index Only Scan using smalldate_date_cmp_ind1smalldat671b849847ebd8ff45b7a2a5182502b2 on smalldate_date_cmp_t1 s1
+  ->  Index Only Scan using hcbd5c0_smalldate_date_cmp_ind13cc32645f285494d14163d2e58fcd906 on hcbd5c0_smalldate_date_cmp_t1 s1
   ->  Memoize
         Cache Key: s1.smalldatetime_col
         Cache Mode: binary
-        ->  Index Only Scan using smalldate_date_cmp_ind1smalldat671b849847ebd8ff45b7a2a5182502b2 on smalldate_date_cmp_t1 s2
+        ->  Index Only Scan using hcbd5c0_smalldate_date_cmp_ind13cc32645f285494d14163d2e58fcd906 on hcbd5c0_smalldate_date_cmp_t1 s2
               Index Cond: (smalldatetime_col <= s1.smalldatetime_col)
 ~~END~~
 
@@ -593,17 +593,17 @@ Babelfish T-SQL Batch Parsing Time: 0.122 ms
 ~~END~~
 
 
-SELECT s1.smalldatetime_col FROM smalldate_date_cmp_t1 s1 JOIN smalldate_date_cmp_t1 s2 ON s1.smalldatetime_col = s2.smalldatetime_col
+SELECT s1.smalldatetime_col FROM hcbd5c0_smalldate_date_cmp_t1 s1 JOIN hcbd5c0_smalldate_date_cmp_t1 s2 ON s1.smalldatetime_col = s2.smalldatetime_col
 GO
 ~~START~~
 text
-Query Text: SELECT s1.smalldatetime_col FROM smalldate_date_cmp_t1 s1 JOIN smalldate_date_cmp_t1 s2 ON s1.smalldatetime_col = s2.smalldatetime_col
+Query Text: SELECT s1.smalldatetime_col FROM hcbd5c0_smalldate_date_cmp_t1 s1 JOIN hcbd5c0_smalldate_date_cmp_t1 s2 ON s1.smalldatetime_col = s2.smalldatetime_col
 Nested Loop
-  ->  Index Only Scan using smalldate_date_cmp_ind1smalldat671b849847ebd8ff45b7a2a5182502b2 on smalldate_date_cmp_t1 s1
+  ->  Index Only Scan using hcbd5c0_smalldate_date_cmp_ind13cc32645f285494d14163d2e58fcd906 on hcbd5c0_smalldate_date_cmp_t1 s1
   ->  Memoize
         Cache Key: s1.smalldatetime_col
         Cache Mode: binary
-        ->  Index Only Scan using smalldate_date_cmp_ind1smalldat671b849847ebd8ff45b7a2a5182502b2 on smalldate_date_cmp_t1 s2
+        ->  Index Only Scan using hcbd5c0_smalldate_date_cmp_ind13cc32645f285494d14163d2e58fcd906 on hcbd5c0_smalldate_date_cmp_t1 s2
               Index Cond: (smalldatetime_col = s1.smalldatetime_col)
 ~~END~~
 
@@ -625,14 +625,14 @@ on
 SET BABELFISH_SHOWPLAN_ALL ON
 GO
 
-EXEC test_smalldatetime_date_p1;
+EXEC hcbd5c0_test_smalldatetime_date_p1;
 GO
 ~~START~~
 text
-Query Text: EXEC test_smalldatetime_date_p1
-  Query Text: SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE smalldatetime_col <> CAST('2023-06-13' AS DATE)
+Query Text: EXEC hcbd5c0_test_smalldatetime_date_p1
+  Query Text: SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col <> CAST('2023-06-13' AS DATE)
   ->  Aggregate
-        ->  Seq Scan on smalldate_date_cmp_t1
+        ->  Seq Scan on hcbd5c0_smalldate_date_cmp_t1
               Filter: (smalldatetime_col <> '2023-06-13'::date)
 ~~END~~
 
@@ -642,14 +642,14 @@ Babelfish T-SQL Batch Parsing Time: 0.136 ms
 ~~END~~
 
 
-EXEC test_smalldatetime_date_p2;
+EXEC hcbd5c0_test_smalldatetime_date_p2;
 GO
 ~~START~~
 text
-Query Text: EXEC test_smalldatetime_date_p2
-  Query Text: SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE smalldatetime_col <> CAST('2023-06-15' AS DATE)
+Query Text: EXEC hcbd5c0_test_smalldatetime_date_p2
+  Query Text: SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col <> CAST('2023-06-15' AS DATE)
   ->  Aggregate
-        ->  Seq Scan on smalldate_date_cmp_t1
+        ->  Seq Scan on hcbd5c0_smalldate_date_cmp_t1
               Filter: (smalldatetime_col <> '2023-06-15'::date)
 ~~END~~
 
@@ -659,14 +659,14 @@ Babelfish T-SQL Batch Parsing Time: 0.116 ms
 ~~END~~
 
 
-EXEC test_smalldatetime_date_p3;
+EXEC hcbd5c0_test_smalldatetime_date_p3;
 GO
 ~~START~~
 text
-Query Text: EXEC test_smalldatetime_date_p3
-  Query Text: SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE smalldatetime_col <> CAST('2023-06-17' AS DATE)
+Query Text: EXEC hcbd5c0_test_smalldatetime_date_p3
+  Query Text: SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col <> CAST('2023-06-17' AS DATE)
   ->  Aggregate
-        ->  Seq Scan on smalldate_date_cmp_t1
+        ->  Seq Scan on hcbd5c0_smalldate_date_cmp_t1
               Filter: (smalldatetime_col <> '2023-06-17'::date)
 ~~END~~
 
@@ -676,14 +676,14 @@ Babelfish T-SQL Batch Parsing Time: 0.111 ms
 ~~END~~
 
 
-EXEC test_smalldatetime_date_p4;
+EXEC hcbd5c0_test_smalldatetime_date_p4;
 GO
 ~~START~~
 text
-Query Text: EXEC test_smalldatetime_date_p4
-  Query Text: SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE CAST('2023-06-13' AS DATE) <> smalldatetime_col
+Query Text: EXEC hcbd5c0_test_smalldatetime_date_p4
+  Query Text: SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE CAST('2023-06-13' AS DATE) <> smalldatetime_col
   ->  Aggregate
-        ->  Seq Scan on smalldate_date_cmp_t1
+        ->  Seq Scan on hcbd5c0_smalldate_date_cmp_t1
               Filter: ('2023-06-13'::date <> smalldatetime_col)
 ~~END~~
 
@@ -693,14 +693,14 @@ Babelfish T-SQL Batch Parsing Time: 0.116 ms
 ~~END~~
 
 
-EXEC test_smalldatetime_date_p5;
+EXEC hcbd5c0_test_smalldatetime_date_p5;
 GO
 ~~START~~
 text
-Query Text: EXEC test_smalldatetime_date_p5
-  Query Text: SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE CAST('2023-06-15' AS DATE) <> smalldatetime_col
+Query Text: EXEC hcbd5c0_test_smalldatetime_date_p5
+  Query Text: SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE CAST('2023-06-15' AS DATE) <> smalldatetime_col
   ->  Aggregate
-        ->  Seq Scan on smalldate_date_cmp_t1
+        ->  Seq Scan on hcbd5c0_smalldate_date_cmp_t1
               Filter: ('2023-06-15'::date <> smalldatetime_col)
 ~~END~~
 
@@ -710,14 +710,14 @@ Babelfish T-SQL Batch Parsing Time: 0.113 ms
 ~~END~~
 
 
-EXEC test_smalldatetime_date_p6;
+EXEC hcbd5c0_test_smalldatetime_date_p6;
 GO
 ~~START~~
 text
-Query Text: EXEC test_smalldatetime_date_p6
-  Query Text: SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE CAST('2023-06-17' AS DATE) <> smalldatetime_col
+Query Text: EXEC hcbd5c0_test_smalldatetime_date_p6
+  Query Text: SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE CAST('2023-06-17' AS DATE) <> smalldatetime_col
   ->  Aggregate
-        ->  Seq Scan on smalldate_date_cmp_t1
+        ->  Seq Scan on hcbd5c0_smalldate_date_cmp_t1
               Filter: ('2023-06-17'::date <> smalldatetime_col)
 ~~END~~
 
@@ -739,14 +739,14 @@ off
 SET BABELFISH_SHOWPLAN_ALL ON
 GO
 
-EXEC test_smalldatetime_date_p7;
+EXEC hcbd5c0_test_smalldatetime_date_p7;
 GO
 ~~START~~
 text
-Query Text: EXEC test_smalldatetime_date_p7
-  Query Text: SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE smalldatetime_col < CAST('2023-06-14' AS DATE)
+Query Text: EXEC hcbd5c0_test_smalldatetime_date_p7
+  Query Text: SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col < CAST('2023-06-14' AS DATE)
   ->  Aggregate
-        ->  Index Only Scan using smalldate_date_cmp_ind1smalldat671b849847ebd8ff45b7a2a5182502b2 on smalldate_date_cmp_t1
+        ->  Index Only Scan using hcbd5c0_smalldate_date_cmp_ind13cc32645f285494d14163d2e58fcd906 on hcbd5c0_smalldate_date_cmp_t1
               Index Cond: (smalldatetime_col < '2023-06-14'::date)
 ~~END~~
 
@@ -756,14 +756,14 @@ Babelfish T-SQL Batch Parsing Time: 0.114 ms
 ~~END~~
 
 
-EXEC test_smalldatetime_date_p8;
+EXEC hcbd5c0_test_smalldatetime_date_p8;
 GO
 ~~START~~
 text
-Query Text: EXEC test_smalldatetime_date_p8
-  Query Text: SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE smalldatetime_col <= CAST('2023-06-14' AS DATE)
+Query Text: EXEC hcbd5c0_test_smalldatetime_date_p8
+  Query Text: SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col <= CAST('2023-06-14' AS DATE)
   ->  Aggregate
-        ->  Index Only Scan using smalldate_date_cmp_ind1smalldat671b849847ebd8ff45b7a2a5182502b2 on smalldate_date_cmp_t1
+        ->  Index Only Scan using hcbd5c0_smalldate_date_cmp_ind13cc32645f285494d14163d2e58fcd906 on hcbd5c0_smalldate_date_cmp_t1
               Index Cond: (smalldatetime_col <= '2023-06-14'::date)
 ~~END~~
 
@@ -773,14 +773,14 @@ Babelfish T-SQL Batch Parsing Time: 0.112 ms
 ~~END~~
 
 
-EXEC test_smalldatetime_date_p9;
+EXEC hcbd5c0_test_smalldatetime_date_p9;
 GO
 ~~START~~
 text
-Query Text: EXEC test_smalldatetime_date_p9
-  Query Text: SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE smalldatetime_col <= CAST('2023-06-18' AS DATE) AND smalldatetime_col >= CAST('2023-06-16' AS DATE)
+Query Text: EXEC hcbd5c0_test_smalldatetime_date_p9
+  Query Text: SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col <= CAST('2023-06-18' AS DATE) AND smalldatetime_col >= CAST('2023-06-16' AS DATE)
   ->  Aggregate
-        ->  Index Only Scan using smalldate_date_cmp_ind1smalldat671b849847ebd8ff45b7a2a5182502b2 on smalldate_date_cmp_t1
+        ->  Index Only Scan using hcbd5c0_smalldate_date_cmp_ind13cc32645f285494d14163d2e58fcd906 on hcbd5c0_smalldate_date_cmp_t1
               Index Cond: ((smalldatetime_col <= '2023-06-18'::date) AND (smalldatetime_col >= '2023-06-16'::date))
 ~~END~~
 
@@ -790,14 +790,14 @@ Babelfish T-SQL Batch Parsing Time: 0.147 ms
 ~~END~~
 
 
-EXEC test_smalldatetime_date_p10;
+EXEC hcbd5c0_test_smalldatetime_date_p10;
 GO
 ~~START~~
 text
-Query Text: EXEC test_smalldatetime_date_p10
-  Query Text: SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE smalldatetime_col = CAST('2023-06-17' AS DATE)
+Query Text: EXEC hcbd5c0_test_smalldatetime_date_p10
+  Query Text: SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col = CAST('2023-06-17' AS DATE)
   ->  Aggregate
-        ->  Index Only Scan using smalldate_date_cmp_ind1smalldat671b849847ebd8ff45b7a2a5182502b2 on smalldate_date_cmp_t1
+        ->  Index Only Scan using hcbd5c0_smalldate_date_cmp_ind13cc32645f285494d14163d2e58fcd906 on hcbd5c0_smalldate_date_cmp_t1
               Index Cond: (smalldatetime_col = '2023-06-17'::date)
 ~~END~~
 
@@ -807,14 +807,14 @@ Babelfish T-SQL Batch Parsing Time: 0.111 ms
 ~~END~~
 
 
-EXEC test_smalldatetime_date_p11;
+EXEC hcbd5c0_test_smalldatetime_date_p11;
 GO
 ~~START~~
 text
-Query Text: EXEC test_smalldatetime_date_p11
-  Query Text: SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE smalldatetime_col > CAST('2023-06-16' AS DATE)
+Query Text: EXEC hcbd5c0_test_smalldatetime_date_p11
+  Query Text: SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col > CAST('2023-06-16' AS DATE)
   ->  Aggregate
-        ->  Index Only Scan using smalldate_date_cmp_ind1smalldat671b849847ebd8ff45b7a2a5182502b2 on smalldate_date_cmp_t1
+        ->  Index Only Scan using hcbd5c0_smalldate_date_cmp_ind13cc32645f285494d14163d2e58fcd906 on hcbd5c0_smalldate_date_cmp_t1
               Index Cond: (smalldatetime_col > '2023-06-16'::date)
 ~~END~~
 
@@ -824,14 +824,14 @@ Babelfish T-SQL Batch Parsing Time: 0.138 ms
 ~~END~~
 
 
-EXEC test_smalldatetime_date_p12;
+EXEC hcbd5c0_test_smalldatetime_date_p12;
 GO
 ~~START~~
 text
-Query Text: EXEC test_smalldatetime_date_p12
-  Query Text: SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE smalldatetime_col >= CAST('2023-06-16' AS DATE)
+Query Text: EXEC hcbd5c0_test_smalldatetime_date_p12
+  Query Text: SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col >= CAST('2023-06-16' AS DATE)
   ->  Aggregate
-        ->  Index Only Scan using smalldate_date_cmp_ind1smalldat671b849847ebd8ff45b7a2a5182502b2 on smalldate_date_cmp_t1
+        ->  Index Only Scan using hcbd5c0_smalldate_date_cmp_ind13cc32645f285494d14163d2e58fcd906 on hcbd5c0_smalldate_date_cmp_t1
               Index Cond: (smalldatetime_col >= '2023-06-16'::date)
 ~~END~~
 
@@ -841,14 +841,14 @@ Babelfish T-SQL Batch Parsing Time: 0.110 ms
 ~~END~~
 
 
-EXEC test_smalldatetime_date_p13;
+EXEC hcbd5c0_test_smalldatetime_date_p13;
 GO
 ~~START~~
 text
-Query Text: EXEC test_smalldatetime_date_p13
-  Query Text: SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE smalldatetime_col BETWEEN CAST('2023-06-16' AS DATE) AND CAST('2023-06-18' AS DATE)
+Query Text: EXEC hcbd5c0_test_smalldatetime_date_p13
+  Query Text: SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col BETWEEN CAST('2023-06-16' AS DATE) AND CAST('2023-06-18' AS DATE)
   ->  Aggregate
-        ->  Index Only Scan using smalldate_date_cmp_ind1smalldat671b849847ebd8ff45b7a2a5182502b2 on smalldate_date_cmp_t1
+        ->  Index Only Scan using hcbd5c0_smalldate_date_cmp_ind13cc32645f285494d14163d2e58fcd906 on hcbd5c0_smalldate_date_cmp_t1
               Index Cond: ((smalldatetime_col >= '2023-06-16'::date) AND (smalldatetime_col <= '2023-06-18'::date))
 ~~END~~
 
@@ -858,14 +858,14 @@ Babelfish T-SQL Batch Parsing Time: 0.131 ms
 ~~END~~
 
 
-EXEC test_smalldatetime_date_p14;
+EXEC hcbd5c0_test_smalldatetime_date_p14;
 GO
 ~~START~~
 text
-Query Text: EXEC test_smalldatetime_date_p14
-  Query Text: SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE smalldatetime_col IS NULL
+Query Text: EXEC hcbd5c0_test_smalldatetime_date_p14
+  Query Text: SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col IS NULL
   ->  Aggregate
-        ->  Index Only Scan using smalldate_date_cmp_ind1smalldat671b849847ebd8ff45b7a2a5182502b2 on smalldate_date_cmp_t1
+        ->  Index Only Scan using hcbd5c0_smalldate_date_cmp_ind13cc32645f285494d14163d2e58fcd906 on hcbd5c0_smalldate_date_cmp_t1
               Index Cond: (smalldatetime_col IS NULL)
 ~~END~~
 
@@ -875,14 +875,14 @@ Babelfish T-SQL Batch Parsing Time: 0.089 ms
 ~~END~~
 
 
-EXEC test_smalldatetime_date_p15;
+EXEC hcbd5c0_test_smalldatetime_date_p15;
 GO
 ~~START~~
 text
-Query Text: EXEC test_smalldatetime_date_p15
-  Query Text: SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE CAST('2023-06-14' AS DATE) > smalldatetime_col
+Query Text: EXEC hcbd5c0_test_smalldatetime_date_p15
+  Query Text: SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE CAST('2023-06-14' AS DATE) > smalldatetime_col
   ->  Aggregate
-        ->  Index Only Scan using smalldate_date_cmp_ind1smalldat671b849847ebd8ff45b7a2a5182502b2 on smalldate_date_cmp_t1
+        ->  Index Only Scan using hcbd5c0_smalldate_date_cmp_ind13cc32645f285494d14163d2e58fcd906 on hcbd5c0_smalldate_date_cmp_t1
               Index Cond: (smalldatetime_col < '2023-06-14'::date)
 ~~END~~
 
@@ -892,14 +892,14 @@ Babelfish T-SQL Batch Parsing Time: 0.112 ms
 ~~END~~
 
 
-EXEC test_smalldatetime_date_p16;
+EXEC hcbd5c0_test_smalldatetime_date_p16;
 GO
 ~~START~~
 text
-Query Text: EXEC test_smalldatetime_date_p16
-  Query Text: SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE CAST('2023-06-14' AS DATE) >= smalldatetime_col
+Query Text: EXEC hcbd5c0_test_smalldatetime_date_p16
+  Query Text: SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE CAST('2023-06-14' AS DATE) >= smalldatetime_col
   ->  Aggregate
-        ->  Index Only Scan using smalldate_date_cmp_ind1smalldat671b849847ebd8ff45b7a2a5182502b2 on smalldate_date_cmp_t1
+        ->  Index Only Scan using hcbd5c0_smalldate_date_cmp_ind13cc32645f285494d14163d2e58fcd906 on hcbd5c0_smalldate_date_cmp_t1
               Index Cond: (smalldatetime_col <= '2023-06-14'::date)
 ~~END~~
 
@@ -909,14 +909,14 @@ Babelfish T-SQL Batch Parsing Time: 0.111 ms
 ~~END~~
 
 
-EXEC test_smalldatetime_date_p17;
+EXEC hcbd5c0_test_smalldatetime_date_p17;
 GO
 ~~START~~
 text
-Query Text: EXEC test_smalldatetime_date_p17
-  Query Text: SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE CAST('2023-06-16' AS DATE) <= smalldatetime_col AND CAST('2023-06-18' AS DATE) >= smalldatetime_col
+Query Text: EXEC hcbd5c0_test_smalldatetime_date_p17
+  Query Text: SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE CAST('2023-06-16' AS DATE) <= smalldatetime_col AND CAST('2023-06-18' AS DATE) >= smalldatetime_col
   ->  Aggregate
-        ->  Index Only Scan using smalldate_date_cmp_ind1smalldat671b849847ebd8ff45b7a2a5182502b2 on smalldate_date_cmp_t1
+        ->  Index Only Scan using hcbd5c0_smalldate_date_cmp_ind13cc32645f285494d14163d2e58fcd906 on hcbd5c0_smalldate_date_cmp_t1
               Index Cond: ((smalldatetime_col >= '2023-06-16'::date) AND (smalldatetime_col <= '2023-06-18'::date))
 ~~END~~
 
@@ -926,14 +926,14 @@ Babelfish T-SQL Batch Parsing Time: 0.146 ms
 ~~END~~
 
 
-EXEC test_smalldatetime_date_p18;
+EXEC hcbd5c0_test_smalldatetime_date_p18;
 GO
 ~~START~~
 text
-Query Text: EXEC test_smalldatetime_date_p18
-  Query Text: SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE CAST('2023-06-17' AS DATE) = smalldatetime_col
+Query Text: EXEC hcbd5c0_test_smalldatetime_date_p18
+  Query Text: SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE CAST('2023-06-17' AS DATE) = smalldatetime_col
   ->  Aggregate
-        ->  Index Only Scan using smalldate_date_cmp_ind1smalldat671b849847ebd8ff45b7a2a5182502b2 on smalldate_date_cmp_t1
+        ->  Index Only Scan using hcbd5c0_smalldate_date_cmp_ind13cc32645f285494d14163d2e58fcd906 on hcbd5c0_smalldate_date_cmp_t1
               Index Cond: (smalldatetime_col = '2023-06-17'::date)
 ~~END~~
 
@@ -943,14 +943,14 @@ Babelfish T-SQL Batch Parsing Time: 0.111 ms
 ~~END~~
 
 
-EXEC test_smalldatetime_date_p19;
+EXEC hcbd5c0_test_smalldatetime_date_p19;
 GO
 ~~START~~
 text
-Query Text: EXEC test_smalldatetime_date_p19
-  Query Text: SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE CAST('2023-06-16' AS DATE) < smalldatetime_col
+Query Text: EXEC hcbd5c0_test_smalldatetime_date_p19
+  Query Text: SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE CAST('2023-06-16' AS DATE) < smalldatetime_col
   ->  Aggregate
-        ->  Index Only Scan using smalldate_date_cmp_ind1smalldat671b849847ebd8ff45b7a2a5182502b2 on smalldate_date_cmp_t1
+        ->  Index Only Scan using hcbd5c0_smalldate_date_cmp_ind13cc32645f285494d14163d2e58fcd906 on hcbd5c0_smalldate_date_cmp_t1
               Index Cond: (smalldatetime_col > '2023-06-16'::date)
 ~~END~~
 
@@ -960,14 +960,14 @@ Babelfish T-SQL Batch Parsing Time: 0.110 ms
 ~~END~~
 
 
-EXEC test_smalldatetime_date_p20;
+EXEC hcbd5c0_test_smalldatetime_date_p20;
 GO
 ~~START~~
 text
-Query Text: EXEC test_smalldatetime_date_p20
-  Query Text: SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE CAST('2023-06-16' AS DATE) <= smalldatetime_col
+Query Text: EXEC hcbd5c0_test_smalldatetime_date_p20
+  Query Text: SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE CAST('2023-06-16' AS DATE) <= smalldatetime_col
   ->  Aggregate
-        ->  Index Only Scan using smalldate_date_cmp_ind1smalldat671b849847ebd8ff45b7a2a5182502b2 on smalldate_date_cmp_t1
+        ->  Index Only Scan using hcbd5c0_smalldate_date_cmp_ind13cc32645f285494d14163d2e58fcd906 on hcbd5c0_smalldate_date_cmp_t1
               Index Cond: (smalldatetime_col >= '2023-06-16'::date)
 ~~END~~
 
@@ -989,13 +989,13 @@ on
 SET BABELFISH_SHOWPLAN_ALL ON
 GO
 
-SELECT * FROM test_smalldatetime_date_v1;
+SELECT * FROM hcbd5c0_test_smalldatetime_date_v1;
 GO
 ~~START~~
 text
-Query Text: SELECT * FROM test_smalldatetime_date_v1
+Query Text: SELECT * FROM hcbd5c0_test_smalldatetime_date_v1
 Aggregate
-  ->  Seq Scan on smalldate_date_cmp_t1
+  ->  Seq Scan on hcbd5c0_smalldate_date_cmp_t1
         Filter: (smalldatetime_col <> '2023-06-13'::date)
 ~~END~~
 
@@ -1005,13 +1005,13 @@ Babelfish T-SQL Batch Parsing Time: 0.460 ms
 ~~END~~
 
 
-SELECT * FROM test_smalldatetime_date_v2;
+SELECT * FROM hcbd5c0_test_smalldatetime_date_v2;
 GO
 ~~START~~
 text
-Query Text: SELECT * FROM test_smalldatetime_date_v2
+Query Text: SELECT * FROM hcbd5c0_test_smalldatetime_date_v2
 Aggregate
-  ->  Seq Scan on smalldate_date_cmp_t1
+  ->  Seq Scan on hcbd5c0_smalldate_date_cmp_t1
         Filter: (smalldatetime_col <> '2023-06-15'::date)
 ~~END~~
 
@@ -1021,13 +1021,13 @@ Babelfish T-SQL Batch Parsing Time: 0.057 ms
 ~~END~~
 
 
-SELECT * FROM test_smalldatetime_date_v3;
+SELECT * FROM hcbd5c0_test_smalldatetime_date_v3;
 GO
 ~~START~~
 text
-Query Text: SELECT * FROM test_smalldatetime_date_v3
+Query Text: SELECT * FROM hcbd5c0_test_smalldatetime_date_v3
 Aggregate
-  ->  Seq Scan on smalldate_date_cmp_t1
+  ->  Seq Scan on hcbd5c0_smalldate_date_cmp_t1
         Filter: (smalldatetime_col <> '2023-06-17'::date)
 ~~END~~
 
@@ -1037,13 +1037,13 @@ Babelfish T-SQL Batch Parsing Time: 0.055 ms
 ~~END~~
 
 
-SELECT * FROM test_smalldatetime_date_v4;
+SELECT * FROM hcbd5c0_test_smalldatetime_date_v4;
 GO
 ~~START~~
 text
-Query Text: SELECT * FROM test_smalldatetime_date_v4
+Query Text: SELECT * FROM hcbd5c0_test_smalldatetime_date_v4
 Aggregate
-  ->  Seq Scan on smalldate_date_cmp_t1
+  ->  Seq Scan on hcbd5c0_smalldate_date_cmp_t1
         Filter: ('2023-06-13'::date <> smalldatetime_col)
 ~~END~~
 
@@ -1053,13 +1053,13 @@ Babelfish T-SQL Batch Parsing Time: 0.056 ms
 ~~END~~
 
 
-SELECT * FROM test_smalldatetime_date_v5;
+SELECT * FROM hcbd5c0_test_smalldatetime_date_v5;
 GO
 ~~START~~
 text
-Query Text: SELECT * FROM test_smalldatetime_date_v5
+Query Text: SELECT * FROM hcbd5c0_test_smalldatetime_date_v5
 Aggregate
-  ->  Seq Scan on smalldate_date_cmp_t1
+  ->  Seq Scan on hcbd5c0_smalldate_date_cmp_t1
         Filter: ('2023-06-15'::date <> smalldatetime_col)
 ~~END~~
 
@@ -1069,13 +1069,13 @@ Babelfish T-SQL Batch Parsing Time: 0.078 ms
 ~~END~~
 
 
-SELECT * FROM test_smalldatetime_date_v6;
+SELECT * FROM hcbd5c0_test_smalldatetime_date_v6;
 GO
 ~~START~~
 text
-Query Text: SELECT * FROM test_smalldatetime_date_v6
+Query Text: SELECT * FROM hcbd5c0_test_smalldatetime_date_v6
 Aggregate
-  ->  Seq Scan on smalldate_date_cmp_t1
+  ->  Seq Scan on hcbd5c0_smalldate_date_cmp_t1
         Filter: ('2023-06-17'::date <> smalldatetime_col)
 ~~END~~
 
@@ -1097,13 +1097,13 @@ off
 SET BABELFISH_SHOWPLAN_ALL ON
 GO
 
-SELECT * FROM test_smalldatetime_date_v7;
+SELECT * FROM hcbd5c0_test_smalldatetime_date_v7;
 GO
 ~~START~~
 text
-Query Text: SELECT * FROM test_smalldatetime_date_v7
+Query Text: SELECT * FROM hcbd5c0_test_smalldatetime_date_v7
 Aggregate
-  ->  Index Only Scan using smalldate_date_cmp_ind1smalldat671b849847ebd8ff45b7a2a5182502b2 on smalldate_date_cmp_t1
+  ->  Index Only Scan using hcbd5c0_smalldate_date_cmp_ind13cc32645f285494d14163d2e58fcd906 on hcbd5c0_smalldate_date_cmp_t1
         Index Cond: (smalldatetime_col < '2023-06-14'::date)
 ~~END~~
 
@@ -1113,13 +1113,13 @@ Babelfish T-SQL Batch Parsing Time: 0.053 ms
 ~~END~~
 
 
-SELECT * FROM test_smalldatetime_date_v8;
+SELECT * FROM hcbd5c0_test_smalldatetime_date_v8;
 GO
 ~~START~~
 text
-Query Text: SELECT * FROM test_smalldatetime_date_v8
+Query Text: SELECT * FROM hcbd5c0_test_smalldatetime_date_v8
 Aggregate
-  ->  Index Only Scan using smalldate_date_cmp_ind1smalldat671b849847ebd8ff45b7a2a5182502b2 on smalldate_date_cmp_t1
+  ->  Index Only Scan using hcbd5c0_smalldate_date_cmp_ind13cc32645f285494d14163d2e58fcd906 on hcbd5c0_smalldate_date_cmp_t1
         Index Cond: (smalldatetime_col <= '2023-06-14'::date)
 ~~END~~
 
@@ -1129,13 +1129,13 @@ Babelfish T-SQL Batch Parsing Time: 0.056 ms
 ~~END~~
 
 
-SELECT * FROM test_smalldatetime_date_v9;
+SELECT * FROM hcbd5c0_test_smalldatetime_date_v9;
 GO
 ~~START~~
 text
-Query Text: SELECT * FROM test_smalldatetime_date_v9
+Query Text: SELECT * FROM hcbd5c0_test_smalldatetime_date_v9
 Aggregate
-  ->  Index Only Scan using smalldate_date_cmp_ind1smalldat671b849847ebd8ff45b7a2a5182502b2 on smalldate_date_cmp_t1
+  ->  Index Only Scan using hcbd5c0_smalldate_date_cmp_ind13cc32645f285494d14163d2e58fcd906 on hcbd5c0_smalldate_date_cmp_t1
         Index Cond: ((smalldatetime_col <= '2023-06-18'::date) AND (smalldatetime_col >= '2023-06-16'::date))
 ~~END~~
 
@@ -1145,13 +1145,13 @@ Babelfish T-SQL Batch Parsing Time: 0.055 ms
 ~~END~~
 
 
-SELECT * FROM test_smalldatetime_date_v10;
+SELECT * FROM hcbd5c0_test_smalldatetime_date_v10;
 GO
 ~~START~~
 text
-Query Text: SELECT * FROM test_smalldatetime_date_v10
+Query Text: SELECT * FROM hcbd5c0_test_smalldatetime_date_v10
 Aggregate
-  ->  Index Only Scan using smalldate_date_cmp_ind1smalldat671b849847ebd8ff45b7a2a5182502b2 on smalldate_date_cmp_t1
+  ->  Index Only Scan using hcbd5c0_smalldate_date_cmp_ind13cc32645f285494d14163d2e58fcd906 on hcbd5c0_smalldate_date_cmp_t1
         Index Cond: (smalldatetime_col = '2023-06-17'::date)
 ~~END~~
 
@@ -1161,13 +1161,13 @@ Babelfish T-SQL Batch Parsing Time: 0.055 ms
 ~~END~~
 
 
-SELECT * FROM test_smalldatetime_date_v11;
+SELECT * FROM hcbd5c0_test_smalldatetime_date_v11;
 GO
 ~~START~~
 text
-Query Text: SELECT * FROM test_smalldatetime_date_v11
+Query Text: SELECT * FROM hcbd5c0_test_smalldatetime_date_v11
 Aggregate
-  ->  Index Only Scan using smalldate_date_cmp_ind1smalldat671b849847ebd8ff45b7a2a5182502b2 on smalldate_date_cmp_t1
+  ->  Index Only Scan using hcbd5c0_smalldate_date_cmp_ind13cc32645f285494d14163d2e58fcd906 on hcbd5c0_smalldate_date_cmp_t1
         Index Cond: (smalldatetime_col > '2023-06-16'::date)
 ~~END~~
 
@@ -1177,13 +1177,13 @@ Babelfish T-SQL Batch Parsing Time: 0.054 ms
 ~~END~~
 
 
-SELECT * FROM test_smalldatetime_date_v12;
+SELECT * FROM hcbd5c0_test_smalldatetime_date_v12;
 GO
 ~~START~~
 text
-Query Text: SELECT * FROM test_smalldatetime_date_v12
+Query Text: SELECT * FROM hcbd5c0_test_smalldatetime_date_v12
 Aggregate
-  ->  Index Only Scan using smalldate_date_cmp_ind1smalldat671b849847ebd8ff45b7a2a5182502b2 on smalldate_date_cmp_t1
+  ->  Index Only Scan using hcbd5c0_smalldate_date_cmp_ind13cc32645f285494d14163d2e58fcd906 on hcbd5c0_smalldate_date_cmp_t1
         Index Cond: (smalldatetime_col >= '2023-06-16'::date)
 ~~END~~
 
@@ -1193,13 +1193,13 @@ Babelfish T-SQL Batch Parsing Time: 0.054 ms
 ~~END~~
 
 
-SELECT * FROM test_smalldatetime_date_v13;
+SELECT * FROM hcbd5c0_test_smalldatetime_date_v13;
 GO
 ~~START~~
 text
-Query Text: SELECT * FROM test_smalldatetime_date_v13
+Query Text: SELECT * FROM hcbd5c0_test_smalldatetime_date_v13
 Aggregate
-  ->  Index Only Scan using smalldate_date_cmp_ind1smalldat671b849847ebd8ff45b7a2a5182502b2 on smalldate_date_cmp_t1
+  ->  Index Only Scan using hcbd5c0_smalldate_date_cmp_ind13cc32645f285494d14163d2e58fcd906 on hcbd5c0_smalldate_date_cmp_t1
         Index Cond: ((smalldatetime_col >= '2023-06-16'::date) AND (smalldatetime_col <= '2023-06-18'::date))
 ~~END~~
 
@@ -1209,13 +1209,13 @@ Babelfish T-SQL Batch Parsing Time: 0.076 ms
 ~~END~~
 
 
-SELECT * FROM test_smalldatetime_date_v14;
+SELECT * FROM hcbd5c0_test_smalldatetime_date_v14;
 GO
 ~~START~~
 text
-Query Text: SELECT * FROM test_smalldatetime_date_v14
+Query Text: SELECT * FROM hcbd5c0_test_smalldatetime_date_v14
 Aggregate
-  ->  Index Only Scan using smalldate_date_cmp_ind1smalldat671b849847ebd8ff45b7a2a5182502b2 on smalldate_date_cmp_t1
+  ->  Index Only Scan using hcbd5c0_smalldate_date_cmp_ind13cc32645f285494d14163d2e58fcd906 on hcbd5c0_smalldate_date_cmp_t1
         Index Cond: (smalldatetime_col IS NULL)
 ~~END~~
 
@@ -1225,13 +1225,13 @@ Babelfish T-SQL Batch Parsing Time: 0.055 ms
 ~~END~~
 
 
-SELECT * FROM test_smalldatetime_date_v15;
+SELECT * FROM hcbd5c0_test_smalldatetime_date_v15;
 GO
 ~~START~~
 text
-Query Text: SELECT * FROM test_smalldatetime_date_v15
+Query Text: SELECT * FROM hcbd5c0_test_smalldatetime_date_v15
 Aggregate
-  ->  Index Only Scan using smalldate_date_cmp_ind1smalldat671b849847ebd8ff45b7a2a5182502b2 on smalldate_date_cmp_t1
+  ->  Index Only Scan using hcbd5c0_smalldate_date_cmp_ind13cc32645f285494d14163d2e58fcd906 on hcbd5c0_smalldate_date_cmp_t1
         Index Cond: (smalldatetime_col < '2023-06-14'::date)
 ~~END~~
 
@@ -1241,13 +1241,13 @@ Babelfish T-SQL Batch Parsing Time: 0.054 ms
 ~~END~~
 
 
-SELECT * FROM test_smalldatetime_date_v16;
+SELECT * FROM hcbd5c0_test_smalldatetime_date_v16;
 GO
 ~~START~~
 text
-Query Text: SELECT * FROM test_smalldatetime_date_v16
+Query Text: SELECT * FROM hcbd5c0_test_smalldatetime_date_v16
 Aggregate
-  ->  Index Only Scan using smalldate_date_cmp_ind1smalldat671b849847ebd8ff45b7a2a5182502b2 on smalldate_date_cmp_t1
+  ->  Index Only Scan using hcbd5c0_smalldate_date_cmp_ind13cc32645f285494d14163d2e58fcd906 on hcbd5c0_smalldate_date_cmp_t1
         Index Cond: (smalldatetime_col <= '2023-06-14'::date)
 ~~END~~
 
@@ -1257,13 +1257,13 @@ Babelfish T-SQL Batch Parsing Time: 0.055 ms
 ~~END~~
 
 
-SELECT * FROM test_smalldatetime_date_v17;
+SELECT * FROM hcbd5c0_test_smalldatetime_date_v17;
 GO
 ~~START~~
 text
-Query Text: SELECT * FROM test_smalldatetime_date_v17
+Query Text: SELECT * FROM hcbd5c0_test_smalldatetime_date_v17
 Aggregate
-  ->  Index Only Scan using smalldate_date_cmp_ind1smalldat671b849847ebd8ff45b7a2a5182502b2 on smalldate_date_cmp_t1
+  ->  Index Only Scan using hcbd5c0_smalldate_date_cmp_ind13cc32645f285494d14163d2e58fcd906 on hcbd5c0_smalldate_date_cmp_t1
         Index Cond: ((smalldatetime_col >= '2023-06-16'::date) AND (smalldatetime_col <= '2023-06-18'::date))
 ~~END~~
 
@@ -1273,13 +1273,13 @@ Babelfish T-SQL Batch Parsing Time: 0.054 ms
 ~~END~~
 
 
-SELECT * FROM test_smalldatetime_date_v18;
+SELECT * FROM hcbd5c0_test_smalldatetime_date_v18;
 GO
 ~~START~~
 text
-Query Text: SELECT * FROM test_smalldatetime_date_v18
+Query Text: SELECT * FROM hcbd5c0_test_smalldatetime_date_v18
 Aggregate
-  ->  Index Only Scan using smalldate_date_cmp_ind1smalldat671b849847ebd8ff45b7a2a5182502b2 on smalldate_date_cmp_t1
+  ->  Index Only Scan using hcbd5c0_smalldate_date_cmp_ind13cc32645f285494d14163d2e58fcd906 on hcbd5c0_smalldate_date_cmp_t1
         Index Cond: (smalldatetime_col = '2023-06-17'::date)
 ~~END~~
 
@@ -1289,13 +1289,13 @@ Babelfish T-SQL Batch Parsing Time: 0.055 ms
 ~~END~~
 
 
-SELECT * FROM test_smalldatetime_date_v19;
+SELECT * FROM hcbd5c0_test_smalldatetime_date_v19;
 GO
 ~~START~~
 text
-Query Text: SELECT * FROM test_smalldatetime_date_v19
+Query Text: SELECT * FROM hcbd5c0_test_smalldatetime_date_v19
 Aggregate
-  ->  Index Only Scan using smalldate_date_cmp_ind1smalldat671b849847ebd8ff45b7a2a5182502b2 on smalldate_date_cmp_t1
+  ->  Index Only Scan using hcbd5c0_smalldate_date_cmp_ind13cc32645f285494d14163d2e58fcd906 on hcbd5c0_smalldate_date_cmp_t1
         Index Cond: (smalldatetime_col > '2023-06-16'::date)
 ~~END~~
 
@@ -1305,13 +1305,13 @@ Babelfish T-SQL Batch Parsing Time: 0.055 ms
 ~~END~~
 
 
-SELECT * FROM test_smalldatetime_date_v20;
+SELECT * FROM hcbd5c0_test_smalldatetime_date_v20;
 GO
 ~~START~~
 text
-Query Text: SELECT * FROM test_smalldatetime_date_v20
+Query Text: SELECT * FROM hcbd5c0_test_smalldatetime_date_v20
 Aggregate
-  ->  Index Only Scan using smalldate_date_cmp_ind1smalldat671b849847ebd8ff45b7a2a5182502b2 on smalldate_date_cmp_t1
+  ->  Index Only Scan using hcbd5c0_smalldate_date_cmp_ind13cc32645f285494d14163d2e58fcd906 on hcbd5c0_smalldate_date_cmp_t1
         Index Cond: (smalldatetime_col >= '2023-06-16'::date)
 ~~END~~
 
@@ -1332,7 +1332,7 @@ on
 
 
 -- seq scan
-SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE smalldatetime_col <> CAST('2023-06-13' AS DATE);
+SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col <> CAST('2023-06-13' AS DATE);
 GO
 ~~START~~
 int
@@ -1340,7 +1340,7 @@ int
 ~~END~~
 
 
-SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE smalldatetime_col <> CAST('2023-06-15' AS DATE);
+SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col <> CAST('2023-06-15' AS DATE);
 GO
 ~~START~~
 int
@@ -1348,7 +1348,7 @@ int
 ~~END~~
 
 
-SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE smalldatetime_col <> CAST('2023-06-17' AS DATE);
+SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col <> CAST('2023-06-17' AS DATE);
 GO
 ~~START~~
 int
@@ -1356,7 +1356,7 @@ int
 ~~END~~
 
 
-SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE CAST('2023-06-13' AS DATE) <> smalldatetime_col;
+SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE CAST('2023-06-13' AS DATE) <> smalldatetime_col;
 GO
 ~~START~~
 int
@@ -1364,7 +1364,7 @@ int
 ~~END~~
 
 
-SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE CAST('2023-06-15' AS DATE) <> smalldatetime_col;
+SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE CAST('2023-06-15' AS DATE) <> smalldatetime_col;
 GO
 ~~START~~
 int
@@ -1372,7 +1372,7 @@ int
 ~~END~~
 
 
-SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE CAST('2023-06-17' AS DATE) <> smalldatetime_col;
+SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE CAST('2023-06-17' AS DATE) <> smalldatetime_col;
 GO
 ~~START~~
 int
@@ -1381,7 +1381,7 @@ int
 
 
 -- index scan
-SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE smalldatetime_col < CAST('2023-06-14' AS DATE);
+SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col < CAST('2023-06-14' AS DATE);
 GO
 ~~START~~
 int
@@ -1389,7 +1389,7 @@ int
 ~~END~~
 
 
-SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE smalldatetime_col <= CAST('2023-06-14' AS DATE);
+SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col <= CAST('2023-06-14' AS DATE);
 GO
 ~~START~~
 int
@@ -1397,7 +1397,7 @@ int
 ~~END~~
 
 
-SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE smalldatetime_col <= CAST('2023-06-18' AS DATE) AND smalldatetime_col >= CAST('2023-06-16' AS DATE);
+SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col <= CAST('2023-06-18' AS DATE) AND smalldatetime_col >= CAST('2023-06-16' AS DATE);
 GO
 ~~START~~
 int
@@ -1405,7 +1405,7 @@ int
 ~~END~~
 
 
-SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE smalldatetime_col = CAST('2023-06-17' AS DATE);
+SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col = CAST('2023-06-17' AS DATE);
 GO
 ~~START~~
 int
@@ -1413,7 +1413,7 @@ int
 ~~END~~
 
 
-SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE smalldatetime_col > CAST('2023-06-16' AS DATE);
+SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col > CAST('2023-06-16' AS DATE);
 GO
 ~~START~~
 int
@@ -1421,7 +1421,7 @@ int
 ~~END~~
 
 
-SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE smalldatetime_col >= CAST('2023-06-16' AS DATE);
+SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col >= CAST('2023-06-16' AS DATE);
 GO
 ~~START~~
 int
@@ -1429,7 +1429,7 @@ int
 ~~END~~
 
 
-SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE smalldatetime_col BETWEEN CAST('2023-06-16' AS DATE) AND CAST('2023-06-18' AS DATE);
+SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col BETWEEN CAST('2023-06-16' AS DATE) AND CAST('2023-06-18' AS DATE);
 GO
 ~~START~~
 int
@@ -1437,7 +1437,7 @@ int
 ~~END~~
 
 
-SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE smalldatetime_col IS NULL
+SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col IS NULL
 GO
 ~~START~~
 int
@@ -1445,7 +1445,7 @@ int
 ~~END~~
 
 
-SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE CAST('2023-06-14' AS DATE) > smalldatetime_col;
+SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE CAST('2023-06-14' AS DATE) > smalldatetime_col;
 GO
 ~~START~~
 int
@@ -1453,7 +1453,7 @@ int
 ~~END~~
 
 
-SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE CAST('2023-06-14' AS DATE) >= smalldatetime_col;
+SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE CAST('2023-06-14' AS DATE) >= smalldatetime_col;
 GO
 ~~START~~
 int
@@ -1461,7 +1461,7 @@ int
 ~~END~~
 
 
-SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE CAST('2023-06-16' AS DATE) <= smalldatetime_col AND CAST('2023-06-18' AS DATE) >= smalldatetime_col;
+SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE CAST('2023-06-16' AS DATE) <= smalldatetime_col AND CAST('2023-06-18' AS DATE) >= smalldatetime_col;
 GO
 ~~START~~
 int
@@ -1469,7 +1469,7 @@ int
 ~~END~~
 
 
-SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE CAST('2023-06-17' AS DATE) = smalldatetime_col;
+SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE CAST('2023-06-17' AS DATE) = smalldatetime_col;
 GO
 ~~START~~
 int
@@ -1477,7 +1477,7 @@ int
 ~~END~~
 
 
-SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE CAST('2023-06-16' AS DATE) < smalldatetime_col;
+SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE CAST('2023-06-16' AS DATE) < smalldatetime_col;
 GO
 ~~START~~
 int
@@ -1485,7 +1485,7 @@ int
 ~~END~~
 
 
-SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE CAST('2023-06-16' AS DATE) <= smalldatetime_col;
+SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE CAST('2023-06-16' AS DATE) <= smalldatetime_col;
 GO
 ~~START~~
 int
@@ -1493,7 +1493,7 @@ int
 ~~END~~
 
 
-SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE smalldatetime_col BETWEEN CAST('2023-06-16' AS DATE) AND CAST('2023-06-18' AS DATE);
+SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col BETWEEN CAST('2023-06-16' AS DATE) AND CAST('2023-06-18' AS DATE);
 GO
 ~~START~~
 int
@@ -1501,7 +1501,7 @@ int
 ~~END~~
 
 
-SELECT COUNT(*) FROM smalldate_date_cmp_t1 WHERE smalldatetime_col IS NULL
+SELECT COUNT(*) FROM hcbd5c0_smalldate_date_cmp_t1 WHERE smalldatetime_col IS NULL
 GO
 ~~START~~
 int
@@ -1509,7 +1509,7 @@ int
 ~~END~~
 
 
-EXEC test_smalldatetime_date_p1;
+EXEC hcbd5c0_test_smalldatetime_date_p1;
 GO
 ~~START~~
 int
@@ -1517,7 +1517,7 @@ int
 ~~END~~
 
 
-EXEC test_smalldatetime_date_p2;
+EXEC hcbd5c0_test_smalldatetime_date_p2;
 GO
 ~~START~~
 int
@@ -1525,7 +1525,7 @@ int
 ~~END~~
 
 
-EXEC test_smalldatetime_date_p3;
+EXEC hcbd5c0_test_smalldatetime_date_p3;
 GO
 ~~START~~
 int
@@ -1533,7 +1533,7 @@ int
 ~~END~~
 
 
-EXEC test_smalldatetime_date_p4;
+EXEC hcbd5c0_test_smalldatetime_date_p4;
 GO
 ~~START~~
 int
@@ -1541,7 +1541,7 @@ int
 ~~END~~
 
 
-EXEC test_smalldatetime_date_p5;
+EXEC hcbd5c0_test_smalldatetime_date_p5;
 GO
 ~~START~~
 int
@@ -1549,7 +1549,7 @@ int
 ~~END~~
 
 
-EXEC test_smalldatetime_date_p6;
+EXEC hcbd5c0_test_smalldatetime_date_p6;
 GO
 ~~START~~
 int
@@ -1557,7 +1557,7 @@ int
 ~~END~~
 
 
-EXEC test_smalldatetime_date_p7;
+EXEC hcbd5c0_test_smalldatetime_date_p7;
 GO
 ~~START~~
 int
@@ -1565,7 +1565,7 @@ int
 ~~END~~
 
 
-EXEC test_smalldatetime_date_p8;
+EXEC hcbd5c0_test_smalldatetime_date_p8;
 GO
 ~~START~~
 int
@@ -1573,7 +1573,7 @@ int
 ~~END~~
 
 
-EXEC test_smalldatetime_date_p9;
+EXEC hcbd5c0_test_smalldatetime_date_p9;
 GO
 ~~START~~
 int
@@ -1581,7 +1581,7 @@ int
 ~~END~~
 
 
-EXEC test_smalldatetime_date_p10;
+EXEC hcbd5c0_test_smalldatetime_date_p10;
 GO
 ~~START~~
 int
@@ -1589,7 +1589,7 @@ int
 ~~END~~
 
 
-EXEC test_smalldatetime_date_p11;
+EXEC hcbd5c0_test_smalldatetime_date_p11;
 GO
 ~~START~~
 int
@@ -1597,7 +1597,7 @@ int
 ~~END~~
 
 
-EXEC test_smalldatetime_date_p12;
+EXEC hcbd5c0_test_smalldatetime_date_p12;
 GO
 ~~START~~
 int
@@ -1605,7 +1605,7 @@ int
 ~~END~~
 
 
-EXEC test_smalldatetime_date_p13;
+EXEC hcbd5c0_test_smalldatetime_date_p13;
 GO
 ~~START~~
 int
@@ -1613,7 +1613,7 @@ int
 ~~END~~
 
 
-EXEC test_smalldatetime_date_p14;
+EXEC hcbd5c0_test_smalldatetime_date_p14;
 GO
 ~~START~~
 int
@@ -1621,7 +1621,7 @@ int
 ~~END~~
 
 
-EXEC test_smalldatetime_date_p15;
+EXEC hcbd5c0_test_smalldatetime_date_p15;
 GO
 ~~START~~
 int
@@ -1629,7 +1629,7 @@ int
 ~~END~~
 
 
-EXEC test_smalldatetime_date_p16;
+EXEC hcbd5c0_test_smalldatetime_date_p16;
 GO
 ~~START~~
 int
@@ -1637,7 +1637,7 @@ int
 ~~END~~
 
 
-EXEC test_smalldatetime_date_p17;
+EXEC hcbd5c0_test_smalldatetime_date_p17;
 GO
 ~~START~~
 int
@@ -1645,7 +1645,7 @@ int
 ~~END~~
 
 
-EXEC test_smalldatetime_date_p18;
+EXEC hcbd5c0_test_smalldatetime_date_p18;
 GO
 ~~START~~
 int
@@ -1653,7 +1653,7 @@ int
 ~~END~~
 
 
-EXEC test_smalldatetime_date_p19;
+EXEC hcbd5c0_test_smalldatetime_date_p19;
 GO
 ~~START~~
 int
@@ -1661,7 +1661,7 @@ int
 ~~END~~
 
 
-EXEC test_smalldatetime_date_p20;
+EXEC hcbd5c0_test_smalldatetime_date_p20;
 GO
 ~~START~~
 int
@@ -1669,7 +1669,7 @@ int
 ~~END~~
 
 
-SELECT * FROM test_smalldatetime_date_v1;
+SELECT * FROM hcbd5c0_test_smalldatetime_date_v1;
 GO
 ~~START~~
 int
@@ -1677,7 +1677,7 @@ int
 ~~END~~
 
 
-SELECT * FROM test_smalldatetime_date_v2;
+SELECT * FROM hcbd5c0_test_smalldatetime_date_v2;
 GO
 ~~START~~
 int
@@ -1685,7 +1685,7 @@ int
 ~~END~~
 
 
-SELECT * FROM test_smalldatetime_date_v3;
+SELECT * FROM hcbd5c0_test_smalldatetime_date_v3;
 GO
 ~~START~~
 int
@@ -1693,7 +1693,7 @@ int
 ~~END~~
 
 
-SELECT * FROM test_smalldatetime_date_v4;
+SELECT * FROM hcbd5c0_test_smalldatetime_date_v4;
 GO
 ~~START~~
 int
@@ -1701,7 +1701,7 @@ int
 ~~END~~
 
 
-SELECT * FROM test_smalldatetime_date_v5;
+SELECT * FROM hcbd5c0_test_smalldatetime_date_v5;
 GO
 ~~START~~
 int
@@ -1709,7 +1709,7 @@ int
 ~~END~~
 
 
-SELECT * FROM test_smalldatetime_date_v6;
+SELECT * FROM hcbd5c0_test_smalldatetime_date_v6;
 GO
 ~~START~~
 int
@@ -1717,7 +1717,7 @@ int
 ~~END~~
 
 
-SELECT * FROM test_smalldatetime_date_v7;
+SELECT * FROM hcbd5c0_test_smalldatetime_date_v7;
 GO
 ~~START~~
 int
@@ -1725,7 +1725,7 @@ int
 ~~END~~
 
 
-SELECT * FROM test_smalldatetime_date_v8;
+SELECT * FROM hcbd5c0_test_smalldatetime_date_v8;
 GO
 ~~START~~
 int
@@ -1733,7 +1733,7 @@ int
 ~~END~~
 
 
-SELECT * FROM test_smalldatetime_date_v9;
+SELECT * FROM hcbd5c0_test_smalldatetime_date_v9;
 GO
 ~~START~~
 int
@@ -1741,7 +1741,7 @@ int
 ~~END~~
 
 
-SELECT * FROM test_smalldatetime_date_v10;
+SELECT * FROM hcbd5c0_test_smalldatetime_date_v10;
 GO
 ~~START~~
 int
@@ -1749,7 +1749,7 @@ int
 ~~END~~
 
 
-SELECT * FROM test_smalldatetime_date_v11;
+SELECT * FROM hcbd5c0_test_smalldatetime_date_v11;
 GO
 ~~START~~
 int
@@ -1757,7 +1757,7 @@ int
 ~~END~~
 
 
-SELECT * FROM test_smalldatetime_date_v12;
+SELECT * FROM hcbd5c0_test_smalldatetime_date_v12;
 GO
 ~~START~~
 int
@@ -1765,7 +1765,7 @@ int
 ~~END~~
 
 
-SELECT * FROM test_smalldatetime_date_v13;
+SELECT * FROM hcbd5c0_test_smalldatetime_date_v13;
 GO
 ~~START~~
 int
@@ -1773,7 +1773,7 @@ int
 ~~END~~
 
 
-SELECT * FROM test_smalldatetime_date_v14;
+SELECT * FROM hcbd5c0_test_smalldatetime_date_v14;
 GO
 ~~START~~
 int
@@ -1781,7 +1781,7 @@ int
 ~~END~~
 
 
-SELECT * FROM test_smalldatetime_date_v15;
+SELECT * FROM hcbd5c0_test_smalldatetime_date_v15;
 GO
 ~~START~~
 int
@@ -1789,7 +1789,7 @@ int
 ~~END~~
 
 
-SELECT * FROM test_smalldatetime_date_v16;
+SELECT * FROM hcbd5c0_test_smalldatetime_date_v16;
 GO
 ~~START~~
 int
@@ -1797,7 +1797,7 @@ int
 ~~END~~
 
 
-SELECT * FROM test_smalldatetime_date_v17;
+SELECT * FROM hcbd5c0_test_smalldatetime_date_v17;
 GO
 ~~START~~
 int
@@ -1805,7 +1805,7 @@ int
 ~~END~~
 
 
-SELECT * FROM test_smalldatetime_date_v18;
+SELECT * FROM hcbd5c0_test_smalldatetime_date_v18;
 GO
 ~~START~~
 int
@@ -1813,7 +1813,7 @@ int
 ~~END~~
 
 
-SELECT * FROM test_smalldatetime_date_v19;
+SELECT * FROM hcbd5c0_test_smalldatetime_date_v19;
 GO
 ~~START~~
 int
@@ -1821,7 +1821,7 @@ int
 ~~END~~
 
 
-SELECT * FROM test_smalldatetime_date_v20;
+SELECT * FROM hcbd5c0_test_smalldatetime_date_v20;
 GO
 ~~START~~
 int
@@ -1839,7 +1839,7 @@ on
 
 -- psql
 -- tests for index on date column
-ANALYZE master_dbo.date_smalldatetime_cmp_t1;
+ANALYZE master_dbo.hcbd5c0_date_smalldatetime_cmp_t1;
 GO
 
 -- tsql
@@ -1868,13 +1868,13 @@ off
 SET BABELFISH_SHOWPLAN_ALL ON
 GO
 
-SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE date_col <> CAST('2023-06-13' AS SMALLDATETIME);
+SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE date_col <> CAST('2023-06-13' AS SMALLDATETIME);
 GO
 ~~START~~
 text
-Query Text: SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE date_col <> CAST('2023-06-13' AS SMALLDATETIME)
+Query Text: SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE date_col <> CAST('2023-06-13' AS SMALLDATETIME)
 Aggregate
-  ->  Seq Scan on date_smalldatetime_cmp_t1
+  ->  Seq Scan on hcbd5c0_date_smalldatetime_cmp_t1
         Filter: (date_col <> '2023-06-13 00:00:00'::smalldatetime(0) without time zone)
 ~~END~~
 
@@ -1884,13 +1884,13 @@ Babelfish T-SQL Batch Parsing Time: 0.391 ms
 ~~END~~
 
 
-SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE date_col <> CAST('2023-06-15' AS SMALLDATETIME);
+SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE date_col <> CAST('2023-06-15' AS SMALLDATETIME);
 GO
 ~~START~~
 text
-Query Text: SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE date_col <> CAST('2023-06-15' AS SMALLDATETIME)
+Query Text: SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE date_col <> CAST('2023-06-15' AS SMALLDATETIME)
 Aggregate
-  ->  Seq Scan on date_smalldatetime_cmp_t1
+  ->  Seq Scan on hcbd5c0_date_smalldatetime_cmp_t1
         Filter: (date_col <> '2023-06-15 00:00:00'::smalldatetime(0) without time zone)
 ~~END~~
 
@@ -1900,13 +1900,13 @@ Babelfish T-SQL Batch Parsing Time: 0.147 ms
 ~~END~~
 
 
-SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE date_col <> CAST('2023-06-17' AS SMALLDATETIME);
+SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE date_col <> CAST('2023-06-17' AS SMALLDATETIME);
 GO
 ~~START~~
 text
-Query Text: SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE date_col <> CAST('2023-06-17' AS SMALLDATETIME)
+Query Text: SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE date_col <> CAST('2023-06-17' AS SMALLDATETIME)
 Aggregate
-  ->  Seq Scan on date_smalldatetime_cmp_t1
+  ->  Seq Scan on hcbd5c0_date_smalldatetime_cmp_t1
         Filter: (date_col <> '2023-06-17 00:00:00'::smalldatetime(0) without time zone)
 ~~END~~
 
@@ -1916,13 +1916,13 @@ Babelfish T-SQL Batch Parsing Time: 0.126 ms
 ~~END~~
 
 
-SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE CAST('2023-06-13' AS SMALLDATETIME) <> date_col;
+SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE CAST('2023-06-13' AS SMALLDATETIME) <> date_col;
 GO
 ~~START~~
 text
-Query Text: SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE CAST('2023-06-13' AS SMALLDATETIME) <> date_col
+Query Text: SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE CAST('2023-06-13' AS SMALLDATETIME) <> date_col
 Aggregate
-  ->  Seq Scan on date_smalldatetime_cmp_t1
+  ->  Seq Scan on hcbd5c0_date_smalldatetime_cmp_t1
         Filter: ('2023-06-13 00:00:00'::smalldatetime(0) without time zone <> date_col)
 ~~END~~
 
@@ -1932,13 +1932,13 @@ Babelfish T-SQL Batch Parsing Time: 0.130 ms
 ~~END~~
 
 
-SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE CAST('2023-06-15' AS SMALLDATETIME) <> date_col;
+SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE CAST('2023-06-15' AS SMALLDATETIME) <> date_col;
 GO
 ~~START~~
 text
-Query Text: SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE CAST('2023-06-15' AS SMALLDATETIME) <> date_col
+Query Text: SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE CAST('2023-06-15' AS SMALLDATETIME) <> date_col
 Aggregate
-  ->  Seq Scan on date_smalldatetime_cmp_t1
+  ->  Seq Scan on hcbd5c0_date_smalldatetime_cmp_t1
         Filter: ('2023-06-15 00:00:00'::smalldatetime(0) without time zone <> date_col)
 ~~END~~
 
@@ -1948,13 +1948,13 @@ Babelfish T-SQL Batch Parsing Time: 0.121 ms
 ~~END~~
 
 
-SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE CAST('2023-06-17' AS SMALLDATETIME) <> date_col;
+SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE CAST('2023-06-17' AS SMALLDATETIME) <> date_col;
 GO
 ~~START~~
 text
-Query Text: SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE CAST('2023-06-17' AS SMALLDATETIME) <> date_col
+Query Text: SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE CAST('2023-06-17' AS SMALLDATETIME) <> date_col
 Aggregate
-  ->  Seq Scan on date_smalldatetime_cmp_t1
+  ->  Seq Scan on hcbd5c0_date_smalldatetime_cmp_t1
         Filter: ('2023-06-17 00:00:00'::smalldatetime(0) without time zone <> date_col)
 ~~END~~
 
@@ -1964,13 +1964,13 @@ Babelfish T-SQL Batch Parsing Time: 0.119 ms
 ~~END~~
 
 
-SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE date_col < CAST('2023-06-14' AS SMALLDATETIME);
+SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE date_col < CAST('2023-06-14' AS SMALLDATETIME);
 GO
 ~~START~~
 text
-Query Text: SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE date_col < CAST('2023-06-14' AS SMALLDATETIME)
+Query Text: SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE date_col < CAST('2023-06-14' AS SMALLDATETIME)
 Aggregate
-  ->  Seq Scan on date_smalldatetime_cmp_t1
+  ->  Seq Scan on hcbd5c0_date_smalldatetime_cmp_t1
         Filter: (date_col < '2023-06-14 00:00:00'::smalldatetime(0) without time zone)
 ~~END~~
 
@@ -1980,13 +1980,13 @@ Babelfish T-SQL Batch Parsing Time: 0.119 ms
 ~~END~~
 
 
-SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE date_col <= CAST('2023-06-14' AS SMALLDATETIME);
+SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE date_col <= CAST('2023-06-14' AS SMALLDATETIME);
 GO
 ~~START~~
 text
-Query Text: SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE date_col <= CAST('2023-06-14' AS SMALLDATETIME)
+Query Text: SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE date_col <= CAST('2023-06-14' AS SMALLDATETIME)
 Aggregate
-  ->  Seq Scan on date_smalldatetime_cmp_t1
+  ->  Seq Scan on hcbd5c0_date_smalldatetime_cmp_t1
         Filter: (date_col <= '2023-06-14 00:00:00'::smalldatetime(0) without time zone)
 ~~END~~
 
@@ -1996,13 +1996,13 @@ Babelfish T-SQL Batch Parsing Time: 0.166 ms
 ~~END~~
 
 
-SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE date_col <= CAST('2023-06-18' AS SMALLDATETIME) AND date_col >= CAST('2023-06-16' AS SMALLDATETIME);
+SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE date_col <= CAST('2023-06-18' AS SMALLDATETIME) AND date_col >= CAST('2023-06-16' AS SMALLDATETIME);
 GO
 ~~START~~
 text
-Query Text: SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE date_col <= CAST('2023-06-18' AS SMALLDATETIME) AND date_col >= CAST('2023-06-16' AS SMALLDATETIME)
+Query Text: SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE date_col <= CAST('2023-06-18' AS SMALLDATETIME) AND date_col >= CAST('2023-06-16' AS SMALLDATETIME)
 Aggregate
-  ->  Seq Scan on date_smalldatetime_cmp_t1
+  ->  Seq Scan on hcbd5c0_date_smalldatetime_cmp_t1
         Filter: ((date_col <= '2023-06-18 00:00:00'::smalldatetime(0) without time zone) AND (date_col >= '2023-06-16 00:00:00'::smalldatetime(0) without time zone))
 ~~END~~
 
@@ -2012,13 +2012,13 @@ Babelfish T-SQL Batch Parsing Time: 0.239 ms
 ~~END~~
 
 
-SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE date_col = CAST('2023-06-17' AS SMALLDATETIME);
+SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE date_col = CAST('2023-06-17' AS SMALLDATETIME);
 GO
 ~~START~~
 text
-Query Text: SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE date_col = CAST('2023-06-17' AS SMALLDATETIME)
+Query Text: SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE date_col = CAST('2023-06-17' AS SMALLDATETIME)
 Aggregate
-  ->  Seq Scan on date_smalldatetime_cmp_t1
+  ->  Seq Scan on hcbd5c0_date_smalldatetime_cmp_t1
         Filter: (date_col = '2023-06-17 00:00:00'::smalldatetime(0) without time zone)
 ~~END~~
 
@@ -2028,13 +2028,13 @@ Babelfish T-SQL Batch Parsing Time: 0.125 ms
 ~~END~~
 
 
-SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE date_col > CAST('2023-06-16' AS SMALLDATETIME);
+SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE date_col > CAST('2023-06-16' AS SMALLDATETIME);
 GO
 ~~START~~
 text
-Query Text: SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE date_col > CAST('2023-06-16' AS SMALLDATETIME)
+Query Text: SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE date_col > CAST('2023-06-16' AS SMALLDATETIME)
 Aggregate
-  ->  Seq Scan on date_smalldatetime_cmp_t1
+  ->  Seq Scan on hcbd5c0_date_smalldatetime_cmp_t1
         Filter: (date_col > '2023-06-16 00:00:00'::smalldatetime(0) without time zone)
 ~~END~~
 
@@ -2044,13 +2044,13 @@ Babelfish T-SQL Batch Parsing Time: 0.120 ms
 ~~END~~
 
 
-SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE date_col >= CAST('2023-06-16' AS SMALLDATETIME);
+SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE date_col >= CAST('2023-06-16' AS SMALLDATETIME);
 GO
 ~~START~~
 text
-Query Text: SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE date_col >= CAST('2023-06-16' AS SMALLDATETIME)
+Query Text: SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE date_col >= CAST('2023-06-16' AS SMALLDATETIME)
 Aggregate
-  ->  Seq Scan on date_smalldatetime_cmp_t1
+  ->  Seq Scan on hcbd5c0_date_smalldatetime_cmp_t1
         Filter: (date_col >= '2023-06-16 00:00:00'::smalldatetime(0) without time zone)
 ~~END~~
 
@@ -2060,13 +2060,13 @@ Babelfish T-SQL Batch Parsing Time: 0.119 ms
 ~~END~~
 
 
-SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE date_col BETWEEN CAST('2023-06-16' AS SMALLDATETIME) AND CAST('2023-06-18' AS SMALLDATETIME);
+SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE date_col BETWEEN CAST('2023-06-16' AS SMALLDATETIME) AND CAST('2023-06-18' AS SMALLDATETIME);
 GO
 ~~START~~
 text
-Query Text: SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE date_col BETWEEN CAST('2023-06-16' AS SMALLDATETIME) AND CAST('2023-06-18' AS SMALLDATETIME)
+Query Text: SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE date_col BETWEEN CAST('2023-06-16' AS SMALLDATETIME) AND CAST('2023-06-18' AS SMALLDATETIME)
 Aggregate
-  ->  Seq Scan on date_smalldatetime_cmp_t1
+  ->  Seq Scan on hcbd5c0_date_smalldatetime_cmp_t1
         Filter: ((date_col >= '2023-06-16 00:00:00'::smalldatetime(0) without time zone) AND (date_col <= '2023-06-18 00:00:00'::smalldatetime(0) without time zone))
 ~~END~~
 
@@ -2076,13 +2076,13 @@ Babelfish T-SQL Batch Parsing Time: 0.169 ms
 ~~END~~
 
 
-SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE CAST('2023-06-14' AS SMALLDATETIME) > date_col;
+SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE CAST('2023-06-14' AS SMALLDATETIME) > date_col;
 GO
 ~~START~~
 text
-Query Text: SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE CAST('2023-06-14' AS SMALLDATETIME) > date_col
+Query Text: SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE CAST('2023-06-14' AS SMALLDATETIME) > date_col
 Aggregate
-  ->  Seq Scan on date_smalldatetime_cmp_t1
+  ->  Seq Scan on hcbd5c0_date_smalldatetime_cmp_t1
         Filter: ('2023-06-14 00:00:00'::smalldatetime(0) without time zone > date_col)
 ~~END~~
 
@@ -2092,13 +2092,13 @@ Babelfish T-SQL Batch Parsing Time: 0.118 ms
 ~~END~~
 
 
-SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE CAST('2023-06-14' AS SMALLDATETIME) >= date_col;
+SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE CAST('2023-06-14' AS SMALLDATETIME) >= date_col;
 GO
 ~~START~~
 text
-Query Text: SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE CAST('2023-06-14' AS SMALLDATETIME) >= date_col
+Query Text: SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE CAST('2023-06-14' AS SMALLDATETIME) >= date_col
 Aggregate
-  ->  Seq Scan on date_smalldatetime_cmp_t1
+  ->  Seq Scan on hcbd5c0_date_smalldatetime_cmp_t1
         Filter: ('2023-06-14 00:00:00'::smalldatetime(0) without time zone >= date_col)
 ~~END~~
 
@@ -2108,13 +2108,13 @@ Babelfish T-SQL Batch Parsing Time: 0.139 ms
 ~~END~~
 
 
-SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE CAST('2023-06-16' AS SMALLDATETIME) <= date_col AND CAST('2023-06-18' AS SMALLDATETIME) >= date_col;
+SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE CAST('2023-06-16' AS SMALLDATETIME) <= date_col AND CAST('2023-06-18' AS SMALLDATETIME) >= date_col;
 GO
 ~~START~~
 text
-Query Text: SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE CAST('2023-06-16' AS SMALLDATETIME) <= date_col AND CAST('2023-06-18' AS SMALLDATETIME) >= date_col
+Query Text: SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE CAST('2023-06-16' AS SMALLDATETIME) <= date_col AND CAST('2023-06-18' AS SMALLDATETIME) >= date_col
 Aggregate
-  ->  Seq Scan on date_smalldatetime_cmp_t1
+  ->  Seq Scan on hcbd5c0_date_smalldatetime_cmp_t1
         Filter: (('2023-06-16 00:00:00'::smalldatetime(0) without time zone <= date_col) AND ('2023-06-18 00:00:00'::smalldatetime(0) without time zone >= date_col))
 ~~END~~
 
@@ -2124,13 +2124,13 @@ Babelfish T-SQL Batch Parsing Time: 0.154 ms
 ~~END~~
 
 
-SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE CAST('2023-06-17' AS SMALLDATETIME) = date_col;
+SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE CAST('2023-06-17' AS SMALLDATETIME) = date_col;
 GO
 ~~START~~
 text
-Query Text: SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE CAST('2023-06-17' AS SMALLDATETIME) = date_col
+Query Text: SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE CAST('2023-06-17' AS SMALLDATETIME) = date_col
 Aggregate
-  ->  Seq Scan on date_smalldatetime_cmp_t1
+  ->  Seq Scan on hcbd5c0_date_smalldatetime_cmp_t1
         Filter: ('2023-06-17 00:00:00'::smalldatetime(0) without time zone = date_col)
 ~~END~~
 
@@ -2140,13 +2140,13 @@ Babelfish T-SQL Batch Parsing Time: 0.115 ms
 ~~END~~
 
 
-SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE CAST('2023-06-16' AS SMALLDATETIME) < date_col;
+SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE CAST('2023-06-16' AS SMALLDATETIME) < date_col;
 GO
 ~~START~~
 text
-Query Text: SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE CAST('2023-06-16' AS SMALLDATETIME) < date_col
+Query Text: SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE CAST('2023-06-16' AS SMALLDATETIME) < date_col
 Aggregate
-  ->  Seq Scan on date_smalldatetime_cmp_t1
+  ->  Seq Scan on hcbd5c0_date_smalldatetime_cmp_t1
         Filter: ('2023-06-16 00:00:00'::smalldatetime(0) without time zone < date_col)
 ~~END~~
 
@@ -2156,13 +2156,13 @@ Babelfish T-SQL Batch Parsing Time: 0.114 ms
 ~~END~~
 
 
-SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE CAST('2023-06-16' AS SMALLDATETIME) <= date_col;
+SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE CAST('2023-06-16' AS SMALLDATETIME) <= date_col;
 GO
 ~~START~~
 text
-Query Text: SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE CAST('2023-06-16' AS SMALLDATETIME) <= date_col
+Query Text: SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE CAST('2023-06-16' AS SMALLDATETIME) <= date_col
 Aggregate
-  ->  Seq Scan on date_smalldatetime_cmp_t1
+  ->  Seq Scan on hcbd5c0_date_smalldatetime_cmp_t1
         Filter: ('2023-06-16 00:00:00'::smalldatetime(0) without time zone <= date_col)
 ~~END~~
 
@@ -2172,13 +2172,13 @@ Babelfish T-SQL Batch Parsing Time: 0.176 ms
 ~~END~~
 
 
-SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE date_col BETWEEN CAST('2023-06-16' AS SMALLDATETIME) AND CAST('2023-06-18' AS SMALLDATETIME);
+SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE date_col BETWEEN CAST('2023-06-16' AS SMALLDATETIME) AND CAST('2023-06-18' AS SMALLDATETIME);
 GO
 ~~START~~
 text
-Query Text: SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE date_col BETWEEN CAST('2023-06-16' AS SMALLDATETIME) AND CAST('2023-06-18' AS SMALLDATETIME)
+Query Text: SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE date_col BETWEEN CAST('2023-06-16' AS SMALLDATETIME) AND CAST('2023-06-18' AS SMALLDATETIME)
 Aggregate
-  ->  Seq Scan on date_smalldatetime_cmp_t1
+  ->  Seq Scan on hcbd5c0_date_smalldatetime_cmp_t1
         Filter: ((date_col >= '2023-06-16 00:00:00'::smalldatetime(0) without time zone) AND (date_col <= '2023-06-18 00:00:00'::smalldatetime(0) without time zone))
 ~~END~~
 
@@ -2188,14 +2188,14 @@ Babelfish T-SQL Batch Parsing Time: 0.233 ms
 ~~END~~
 
 
-EXEC test_date_smalldatetime_p1;
+EXEC hcbd5c0_test_date_smalldatetime_p1;
 GO
 ~~START~~
 text
-Query Text: EXEC test_date_smalldatetime_p1
-  Query Text: SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE date_col <> CAST('2023-06-13' AS SMALLDATETIME)
+Query Text: EXEC hcbd5c0_test_date_smalldatetime_p1
+  Query Text: SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE date_col <> CAST('2023-06-13' AS SMALLDATETIME)
   ->  Aggregate
-        ->  Seq Scan on date_smalldatetime_cmp_t1
+        ->  Seq Scan on hcbd5c0_date_smalldatetime_cmp_t1
               Filter: (date_col <> '2023-06-13 00:00:00'::smalldatetime(0) without time zone)
 ~~END~~
 
@@ -2205,14 +2205,14 @@ Babelfish T-SQL Batch Parsing Time: 0.123 ms
 ~~END~~
 
 
-EXEC test_date_smalldatetime_p2;
+EXEC hcbd5c0_test_date_smalldatetime_p2;
 GO
 ~~START~~
 text
-Query Text: EXEC test_date_smalldatetime_p2
-  Query Text: SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE date_col <> CAST('2023-06-15' AS SMALLDATETIME)
+Query Text: EXEC hcbd5c0_test_date_smalldatetime_p2
+  Query Text: SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE date_col <> CAST('2023-06-15' AS SMALLDATETIME)
   ->  Aggregate
-        ->  Seq Scan on date_smalldatetime_cmp_t1
+        ->  Seq Scan on hcbd5c0_date_smalldatetime_cmp_t1
               Filter: (date_col <> '2023-06-15 00:00:00'::smalldatetime(0) without time zone)
 ~~END~~
 
@@ -2222,14 +2222,14 @@ Babelfish T-SQL Batch Parsing Time: 0.115 ms
 ~~END~~
 
 
-EXEC test_date_smalldatetime_p3;
+EXEC hcbd5c0_test_date_smalldatetime_p3;
 GO
 ~~START~~
 text
-Query Text: EXEC test_date_smalldatetime_p3
-  Query Text: SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE date_col <> CAST('2023-06-17' AS SMALLDATETIME)
+Query Text: EXEC hcbd5c0_test_date_smalldatetime_p3
+  Query Text: SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE date_col <> CAST('2023-06-17' AS SMALLDATETIME)
   ->  Aggregate
-        ->  Seq Scan on date_smalldatetime_cmp_t1
+        ->  Seq Scan on hcbd5c0_date_smalldatetime_cmp_t1
               Filter: (date_col <> '2023-06-17 00:00:00'::smalldatetime(0) without time zone)
 ~~END~~
 
@@ -2239,14 +2239,14 @@ Babelfish T-SQL Batch Parsing Time: 0.115 ms
 ~~END~~
 
 
-EXEC test_date_smalldatetime_p4;
+EXEC hcbd5c0_test_date_smalldatetime_p4;
 GO
 ~~START~~
 text
-Query Text: EXEC test_date_smalldatetime_p4
-  Query Text: SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE CAST('2023-06-13' AS SMALLDATETIME) <> date_col
+Query Text: EXEC hcbd5c0_test_date_smalldatetime_p4
+  Query Text: SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE CAST('2023-06-13' AS SMALLDATETIME) <> date_col
   ->  Aggregate
-        ->  Seq Scan on date_smalldatetime_cmp_t1
+        ->  Seq Scan on hcbd5c0_date_smalldatetime_cmp_t1
               Filter: ('2023-06-13 00:00:00'::smalldatetime(0) without time zone <> date_col)
 ~~END~~
 
@@ -2256,14 +2256,14 @@ Babelfish T-SQL Batch Parsing Time: 0.116 ms
 ~~END~~
 
 
-EXEC test_date_smalldatetime_p5;
+EXEC hcbd5c0_test_date_smalldatetime_p5;
 GO
 ~~START~~
 text
-Query Text: EXEC test_date_smalldatetime_p5
-  Query Text: SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE CAST('2023-06-15' AS SMALLDATETIME) <> date_col
+Query Text: EXEC hcbd5c0_test_date_smalldatetime_p5
+  Query Text: SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE CAST('2023-06-15' AS SMALLDATETIME) <> date_col
   ->  Aggregate
-        ->  Seq Scan on date_smalldatetime_cmp_t1
+        ->  Seq Scan on hcbd5c0_date_smalldatetime_cmp_t1
               Filter: ('2023-06-15 00:00:00'::smalldatetime(0) without time zone <> date_col)
 ~~END~~
 
@@ -2273,14 +2273,14 @@ Babelfish T-SQL Batch Parsing Time: 0.113 ms
 ~~END~~
 
 
-EXEC test_date_smalldatetime_p6;
+EXEC hcbd5c0_test_date_smalldatetime_p6;
 GO
 ~~START~~
 text
-Query Text: EXEC test_date_smalldatetime_p6
-  Query Text: SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE CAST('2023-06-17' AS SMALLDATETIME) <> date_col
+Query Text: EXEC hcbd5c0_test_date_smalldatetime_p6
+  Query Text: SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE CAST('2023-06-17' AS SMALLDATETIME) <> date_col
   ->  Aggregate
-        ->  Seq Scan on date_smalldatetime_cmp_t1
+        ->  Seq Scan on hcbd5c0_date_smalldatetime_cmp_t1
               Filter: ('2023-06-17 00:00:00'::smalldatetime(0) without time zone <> date_col)
 ~~END~~
 
@@ -2290,14 +2290,14 @@ Babelfish T-SQL Batch Parsing Time: 0.113 ms
 ~~END~~
 
 
-EXEC test_date_smalldatetime_p7;
+EXEC hcbd5c0_test_date_smalldatetime_p7;
 GO
 ~~START~~
 text
-Query Text: EXEC test_date_smalldatetime_p7
-  Query Text: SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE date_col < CAST('2023-06-14' AS SMALLDATETIME)
+Query Text: EXEC hcbd5c0_test_date_smalldatetime_p7
+  Query Text: SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE date_col < CAST('2023-06-14' AS SMALLDATETIME)
   ->  Aggregate
-        ->  Seq Scan on date_smalldatetime_cmp_t1
+        ->  Seq Scan on hcbd5c0_date_smalldatetime_cmp_t1
               Filter: (date_col < '2023-06-14 00:00:00'::smalldatetime(0) without time zone)
 ~~END~~
 
@@ -2307,14 +2307,14 @@ Babelfish T-SQL Batch Parsing Time: 0.114 ms
 ~~END~~
 
 
-EXEC test_date_smalldatetime_p8;
+EXEC hcbd5c0_test_date_smalldatetime_p8;
 GO
 ~~START~~
 text
-Query Text: EXEC test_date_smalldatetime_p8
-  Query Text: SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE date_col <= CAST('2023-06-14' AS SMALLDATETIME)
+Query Text: EXEC hcbd5c0_test_date_smalldatetime_p8
+  Query Text: SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE date_col <= CAST('2023-06-14' AS SMALLDATETIME)
   ->  Aggregate
-        ->  Seq Scan on date_smalldatetime_cmp_t1
+        ->  Seq Scan on hcbd5c0_date_smalldatetime_cmp_t1
               Filter: (date_col <= '2023-06-14 00:00:00'::smalldatetime(0) without time zone)
 ~~END~~
 
@@ -2324,14 +2324,14 @@ Babelfish T-SQL Batch Parsing Time: 0.140 ms
 ~~END~~
 
 
-EXEC test_date_smalldatetime_p9;
+EXEC hcbd5c0_test_date_smalldatetime_p9;
 GO
 ~~START~~
 text
-Query Text: EXEC test_date_smalldatetime_p9
-  Query Text: SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE date_col <= CAST('2023-06-18' AS SMALLDATETIME) AND date_col >= CAST('2023-06-16' AS SMALLDATETIME)
+Query Text: EXEC hcbd5c0_test_date_smalldatetime_p9
+  Query Text: SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE date_col <= CAST('2023-06-18' AS SMALLDATETIME) AND date_col >= CAST('2023-06-16' AS SMALLDATETIME)
   ->  Aggregate
-        ->  Seq Scan on date_smalldatetime_cmp_t1
+        ->  Seq Scan on hcbd5c0_date_smalldatetime_cmp_t1
               Filter: ((date_col <= '2023-06-18 00:00:00'::smalldatetime(0) without time zone) AND (date_col >= '2023-06-16 00:00:00'::smalldatetime(0) without time zone))
 ~~END~~
 
@@ -2341,14 +2341,14 @@ Babelfish T-SQL Batch Parsing Time: 0.148 ms
 ~~END~~
 
 
-EXEC test_date_smalldatetime_p10;
+EXEC hcbd5c0_test_date_smalldatetime_p10;
 GO
 ~~START~~
 text
-Query Text: EXEC test_date_smalldatetime_p10
-  Query Text: SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE date_col = CAST('2023-06-17' AS SMALLDATETIME)
+Query Text: EXEC hcbd5c0_test_date_smalldatetime_p10
+  Query Text: SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE date_col = CAST('2023-06-17' AS SMALLDATETIME)
   ->  Aggregate
-        ->  Seq Scan on date_smalldatetime_cmp_t1
+        ->  Seq Scan on hcbd5c0_date_smalldatetime_cmp_t1
               Filter: (date_col = '2023-06-17 00:00:00'::smalldatetime(0) without time zone)
 ~~END~~
 
@@ -2358,14 +2358,14 @@ Babelfish T-SQL Batch Parsing Time: 0.113 ms
 ~~END~~
 
 
-EXEC test_date_smalldatetime_p11;
+EXEC hcbd5c0_test_date_smalldatetime_p11;
 GO
 ~~START~~
 text
-Query Text: EXEC test_date_smalldatetime_p11
-  Query Text: SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE date_col > CAST('2023-06-16' AS SMALLDATETIME)
+Query Text: EXEC hcbd5c0_test_date_smalldatetime_p11
+  Query Text: SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE date_col > CAST('2023-06-16' AS SMALLDATETIME)
   ->  Aggregate
-        ->  Seq Scan on date_smalldatetime_cmp_t1
+        ->  Seq Scan on hcbd5c0_date_smalldatetime_cmp_t1
               Filter: (date_col > '2023-06-16 00:00:00'::smalldatetime(0) without time zone)
 ~~END~~
 
@@ -2375,14 +2375,14 @@ Babelfish T-SQL Batch Parsing Time: 0.112 ms
 ~~END~~
 
 
-EXEC test_date_smalldatetime_p12;
+EXEC hcbd5c0_test_date_smalldatetime_p12;
 GO
 ~~START~~
 text
-Query Text: EXEC test_date_smalldatetime_p12
-  Query Text: SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE date_col >= CAST('2023-06-16' AS SMALLDATETIME)
+Query Text: EXEC hcbd5c0_test_date_smalldatetime_p12
+  Query Text: SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE date_col >= CAST('2023-06-16' AS SMALLDATETIME)
   ->  Aggregate
-        ->  Seq Scan on date_smalldatetime_cmp_t1
+        ->  Seq Scan on hcbd5c0_date_smalldatetime_cmp_t1
               Filter: (date_col >= '2023-06-16 00:00:00'::smalldatetime(0) without time zone)
 ~~END~~
 
@@ -2392,14 +2392,14 @@ Babelfish T-SQL Batch Parsing Time: 0.135 ms
 ~~END~~
 
 
-EXEC test_date_smalldatetime_p13;
+EXEC hcbd5c0_test_date_smalldatetime_p13;
 GO
 ~~START~~
 text
-Query Text: EXEC test_date_smalldatetime_p13
-  Query Text: SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE date_col BETWEEN CAST('2023-06-16' AS SMALLDATETIME) AND CAST('2023-06-18' AS SMALLDATETIME)
+Query Text: EXEC hcbd5c0_test_date_smalldatetime_p13
+  Query Text: SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE date_col BETWEEN CAST('2023-06-16' AS SMALLDATETIME) AND CAST('2023-06-18' AS SMALLDATETIME)
   ->  Aggregate
-        ->  Seq Scan on date_smalldatetime_cmp_t1
+        ->  Seq Scan on hcbd5c0_date_smalldatetime_cmp_t1
               Filter: ((date_col >= '2023-06-16 00:00:00'::smalldatetime(0) without time zone) AND (date_col <= '2023-06-18 00:00:00'::smalldatetime(0) without time zone))
 ~~END~~
 
@@ -2409,14 +2409,14 @@ Babelfish T-SQL Batch Parsing Time: 0.133 ms
 ~~END~~
 
 
-EXEC test_date_smalldatetime_p15;
+EXEC hcbd5c0_test_date_smalldatetime_p15;
 GO
 ~~START~~
 text
-Query Text: EXEC test_date_smalldatetime_p15
-  Query Text: SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE CAST('2023-06-14' AS SMALLDATETIME) > date_col
+Query Text: EXEC hcbd5c0_test_date_smalldatetime_p15
+  Query Text: SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE CAST('2023-06-14' AS SMALLDATETIME) > date_col
   ->  Aggregate
-        ->  Seq Scan on date_smalldatetime_cmp_t1
+        ->  Seq Scan on hcbd5c0_date_smalldatetime_cmp_t1
               Filter: ('2023-06-14 00:00:00'::smalldatetime(0) without time zone > date_col)
 ~~END~~
 
@@ -2426,14 +2426,14 @@ Babelfish T-SQL Batch Parsing Time: 0.111 ms
 ~~END~~
 
 
-EXEC test_date_smalldatetime_p16;
+EXEC hcbd5c0_test_date_smalldatetime_p16;
 GO
 ~~START~~
 text
-Query Text: EXEC test_date_smalldatetime_p16
-  Query Text: SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE CAST('2023-06-14' AS SMALLDATETIME) >= date_col
+Query Text: EXEC hcbd5c0_test_date_smalldatetime_p16
+  Query Text: SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE CAST('2023-06-14' AS SMALLDATETIME) >= date_col
   ->  Aggregate
-        ->  Seq Scan on date_smalldatetime_cmp_t1
+        ->  Seq Scan on hcbd5c0_date_smalldatetime_cmp_t1
               Filter: ('2023-06-14 00:00:00'::smalldatetime(0) without time zone >= date_col)
 ~~END~~
 
@@ -2443,14 +2443,14 @@ Babelfish T-SQL Batch Parsing Time: 0.113 ms
 ~~END~~
 
 
-EXEC test_date_smalldatetime_p17;
+EXEC hcbd5c0_test_date_smalldatetime_p17;
 GO
 ~~START~~
 text
-Query Text: EXEC test_date_smalldatetime_p17
-  Query Text: SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE CAST('2023-06-16' AS SMALLDATETIME) <= date_col AND CAST('2023-06-18' AS SMALLDATETIME) >= date_col
+Query Text: EXEC hcbd5c0_test_date_smalldatetime_p17
+  Query Text: SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE CAST('2023-06-16' AS SMALLDATETIME) <= date_col AND CAST('2023-06-18' AS SMALLDATETIME) >= date_col
   ->  Aggregate
-        ->  Seq Scan on date_smalldatetime_cmp_t1
+        ->  Seq Scan on hcbd5c0_date_smalldatetime_cmp_t1
               Filter: (('2023-06-16 00:00:00'::smalldatetime(0) without time zone <= date_col) AND ('2023-06-18 00:00:00'::smalldatetime(0) without time zone >= date_col))
 ~~END~~
 
@@ -2460,14 +2460,14 @@ Babelfish T-SQL Batch Parsing Time: 0.145 ms
 ~~END~~
 
 
-EXEC test_date_smalldatetime_p18;
+EXEC hcbd5c0_test_date_smalldatetime_p18;
 GO
 ~~START~~
 text
-Query Text: EXEC test_date_smalldatetime_p18
-  Query Text: SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE CAST('2023-06-17' AS SMALLDATETIME) = date_col
+Query Text: EXEC hcbd5c0_test_date_smalldatetime_p18
+  Query Text: SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE CAST('2023-06-17' AS SMALLDATETIME) = date_col
   ->  Aggregate
-        ->  Seq Scan on date_smalldatetime_cmp_t1
+        ->  Seq Scan on hcbd5c0_date_smalldatetime_cmp_t1
               Filter: ('2023-06-17 00:00:00'::smalldatetime(0) without time zone = date_col)
 ~~END~~
 
@@ -2477,14 +2477,14 @@ Babelfish T-SQL Batch Parsing Time: 0.110 ms
 ~~END~~
 
 
-EXEC test_date_smalldatetime_p19;
+EXEC hcbd5c0_test_date_smalldatetime_p19;
 GO
 ~~START~~
 text
-Query Text: EXEC test_date_smalldatetime_p19
-  Query Text: SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE CAST('2023-06-16' AS SMALLDATETIME) < date_col
+Query Text: EXEC hcbd5c0_test_date_smalldatetime_p19
+  Query Text: SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE CAST('2023-06-16' AS SMALLDATETIME) < date_col
   ->  Aggregate
-        ->  Seq Scan on date_smalldatetime_cmp_t1
+        ->  Seq Scan on hcbd5c0_date_smalldatetime_cmp_t1
               Filter: ('2023-06-16 00:00:00'::smalldatetime(0) without time zone < date_col)
 ~~END~~
 
@@ -2494,14 +2494,14 @@ Babelfish T-SQL Batch Parsing Time: 0.110 ms
 ~~END~~
 
 
-EXEC test_date_smalldatetime_p20;
+EXEC hcbd5c0_test_date_smalldatetime_p20;
 GO
 ~~START~~
 text
-Query Text: EXEC test_date_smalldatetime_p20
-  Query Text: SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE CAST('2023-06-16' AS SMALLDATETIME) <= date_col
+Query Text: EXEC hcbd5c0_test_date_smalldatetime_p20
+  Query Text: SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE CAST('2023-06-16' AS SMALLDATETIME) <= date_col
   ->  Aggregate
-        ->  Seq Scan on date_smalldatetime_cmp_t1
+        ->  Seq Scan on hcbd5c0_date_smalldatetime_cmp_t1
               Filter: ('2023-06-16 00:00:00'::smalldatetime(0) without time zone <= date_col)
 ~~END~~
 
@@ -2511,13 +2511,13 @@ Babelfish T-SQL Batch Parsing Time: 0.139 ms
 ~~END~~
 
 
-SELECT * FROM test_date_smalldatetime_v1;
+SELECT * FROM hcbd5c0_test_date_smalldatetime_v1;
 GO
 ~~START~~
 text
-Query Text: SELECT * FROM test_date_smalldatetime_v1
+Query Text: SELECT * FROM hcbd5c0_test_date_smalldatetime_v1
 Aggregate
-  ->  Seq Scan on date_smalldatetime_cmp_t1
+  ->  Seq Scan on hcbd5c0_date_smalldatetime_cmp_t1
         Filter: (date_col <> '2023-06-13 00:00:00'::smalldatetime(0) without time zone)
 ~~END~~
 
@@ -2527,13 +2527,13 @@ Babelfish T-SQL Batch Parsing Time: 0.057 ms
 ~~END~~
 
 
-SELECT * FROM test_date_smalldatetime_v2;
+SELECT * FROM hcbd5c0_test_date_smalldatetime_v2;
 GO
 ~~START~~
 text
-Query Text: SELECT * FROM test_date_smalldatetime_v2
+Query Text: SELECT * FROM hcbd5c0_test_date_smalldatetime_v2
 Aggregate
-  ->  Seq Scan on date_smalldatetime_cmp_t1
+  ->  Seq Scan on hcbd5c0_date_smalldatetime_cmp_t1
         Filter: (date_col <> '2023-06-15 00:00:00'::smalldatetime(0) without time zone)
 ~~END~~
 
@@ -2543,13 +2543,13 @@ Babelfish T-SQL Batch Parsing Time: 0.056 ms
 ~~END~~
 
 
-SELECT * FROM test_date_smalldatetime_v3;
+SELECT * FROM hcbd5c0_test_date_smalldatetime_v3;
 GO
 ~~START~~
 text
-Query Text: SELECT * FROM test_date_smalldatetime_v3
+Query Text: SELECT * FROM hcbd5c0_test_date_smalldatetime_v3
 Aggregate
-  ->  Seq Scan on date_smalldatetime_cmp_t1
+  ->  Seq Scan on hcbd5c0_date_smalldatetime_cmp_t1
         Filter: (date_col <> '2023-06-17 00:00:00'::smalldatetime(0) without time zone)
 ~~END~~
 
@@ -2559,13 +2559,13 @@ Babelfish T-SQL Batch Parsing Time: 0.055 ms
 ~~END~~
 
 
-SELECT * FROM test_date_smalldatetime_v4;
+SELECT * FROM hcbd5c0_test_date_smalldatetime_v4;
 GO
 ~~START~~
 text
-Query Text: SELECT * FROM test_date_smalldatetime_v4
+Query Text: SELECT * FROM hcbd5c0_test_date_smalldatetime_v4
 Aggregate
-  ->  Seq Scan on date_smalldatetime_cmp_t1
+  ->  Seq Scan on hcbd5c0_date_smalldatetime_cmp_t1
         Filter: ('2023-06-13 00:00:00'::smalldatetime(0) without time zone <> date_col)
 ~~END~~
 
@@ -2575,13 +2575,13 @@ Babelfish T-SQL Batch Parsing Time: 0.055 ms
 ~~END~~
 
 
-SELECT * FROM test_date_smalldatetime_v5;
+SELECT * FROM hcbd5c0_test_date_smalldatetime_v5;
 GO
 ~~START~~
 text
-Query Text: SELECT * FROM test_date_smalldatetime_v5
+Query Text: SELECT * FROM hcbd5c0_test_date_smalldatetime_v5
 Aggregate
-  ->  Seq Scan on date_smalldatetime_cmp_t1
+  ->  Seq Scan on hcbd5c0_date_smalldatetime_cmp_t1
         Filter: ('2023-06-15 00:00:00'::smalldatetime(0) without time zone <> date_col)
 ~~END~~
 
@@ -2591,13 +2591,13 @@ Babelfish T-SQL Batch Parsing Time: 0.054 ms
 ~~END~~
 
 
-SELECT * FROM test_date_smalldatetime_v6;
+SELECT * FROM hcbd5c0_test_date_smalldatetime_v6;
 GO
 ~~START~~
 text
-Query Text: SELECT * FROM test_date_smalldatetime_v6
+Query Text: SELECT * FROM hcbd5c0_test_date_smalldatetime_v6
 Aggregate
-  ->  Seq Scan on date_smalldatetime_cmp_t1
+  ->  Seq Scan on hcbd5c0_date_smalldatetime_cmp_t1
         Filter: ('2023-06-17 00:00:00'::smalldatetime(0) without time zone <> date_col)
 ~~END~~
 
@@ -2607,13 +2607,13 @@ Babelfish T-SQL Batch Parsing Time: 0.055 ms
 ~~END~~
 
 
-SELECT * FROM test_date_smalldatetime_v7;
+SELECT * FROM hcbd5c0_test_date_smalldatetime_v7;
 GO
 ~~START~~
 text
-Query Text: SELECT * FROM test_date_smalldatetime_v7
+Query Text: SELECT * FROM hcbd5c0_test_date_smalldatetime_v7
 Aggregate
-  ->  Seq Scan on date_smalldatetime_cmp_t1
+  ->  Seq Scan on hcbd5c0_date_smalldatetime_cmp_t1
         Filter: (date_col < '2023-06-14 00:00:00'::smalldatetime(0) without time zone)
 ~~END~~
 
@@ -2623,13 +2623,13 @@ Babelfish T-SQL Batch Parsing Time: 0.054 ms
 ~~END~~
 
 
-SELECT * FROM test_date_smalldatetime_v8;
+SELECT * FROM hcbd5c0_test_date_smalldatetime_v8;
 GO
 ~~START~~
 text
-Query Text: SELECT * FROM test_date_smalldatetime_v8
+Query Text: SELECT * FROM hcbd5c0_test_date_smalldatetime_v8
 Aggregate
-  ->  Seq Scan on date_smalldatetime_cmp_t1
+  ->  Seq Scan on hcbd5c0_date_smalldatetime_cmp_t1
         Filter: (date_col <= '2023-06-14 00:00:00'::smalldatetime(0) without time zone)
 ~~END~~
 
@@ -2639,13 +2639,13 @@ Babelfish T-SQL Batch Parsing Time: 0.055 ms
 ~~END~~
 
 
-SELECT * FROM test_date_smalldatetime_v9;
+SELECT * FROM hcbd5c0_test_date_smalldatetime_v9;
 GO
 ~~START~~
 text
-Query Text: SELECT * FROM test_date_smalldatetime_v9
+Query Text: SELECT * FROM hcbd5c0_test_date_smalldatetime_v9
 Aggregate
-  ->  Seq Scan on date_smalldatetime_cmp_t1
+  ->  Seq Scan on hcbd5c0_date_smalldatetime_cmp_t1
         Filter: ((date_col <= '2023-06-18 00:00:00'::smalldatetime(0) without time zone) AND (date_col >= '2023-06-16 00:00:00'::smalldatetime(0) without time zone))
 ~~END~~
 
@@ -2655,13 +2655,13 @@ Babelfish T-SQL Batch Parsing Time: 0.055 ms
 ~~END~~
 
 
-SELECT * FROM test_date_smalldatetime_v10;
+SELECT * FROM hcbd5c0_test_date_smalldatetime_v10;
 GO
 ~~START~~
 text
-Query Text: SELECT * FROM test_date_smalldatetime_v10
+Query Text: SELECT * FROM hcbd5c0_test_date_smalldatetime_v10
 Aggregate
-  ->  Seq Scan on date_smalldatetime_cmp_t1
+  ->  Seq Scan on hcbd5c0_date_smalldatetime_cmp_t1
         Filter: (date_col = '2023-06-17 00:00:00'::smalldatetime(0) without time zone)
 ~~END~~
 
@@ -2671,13 +2671,13 @@ Babelfish T-SQL Batch Parsing Time: 0.054 ms
 ~~END~~
 
 
-SELECT * FROM test_date_smalldatetime_v11;
+SELECT * FROM hcbd5c0_test_date_smalldatetime_v11;
 GO
 ~~START~~
 text
-Query Text: SELECT * FROM test_date_smalldatetime_v11
+Query Text: SELECT * FROM hcbd5c0_test_date_smalldatetime_v11
 Aggregate
-  ->  Seq Scan on date_smalldatetime_cmp_t1
+  ->  Seq Scan on hcbd5c0_date_smalldatetime_cmp_t1
         Filter: (date_col > '2023-06-16 00:00:00'::smalldatetime(0) without time zone)
 ~~END~~
 
@@ -2687,13 +2687,13 @@ Babelfish T-SQL Batch Parsing Time: 0.055 ms
 ~~END~~
 
 
-SELECT * FROM test_date_smalldatetime_v12;
+SELECT * FROM hcbd5c0_test_date_smalldatetime_v12;
 GO
 ~~START~~
 text
-Query Text: SELECT * FROM test_date_smalldatetime_v12
+Query Text: SELECT * FROM hcbd5c0_test_date_smalldatetime_v12
 Aggregate
-  ->  Seq Scan on date_smalldatetime_cmp_t1
+  ->  Seq Scan on hcbd5c0_date_smalldatetime_cmp_t1
         Filter: (date_col >= '2023-06-16 00:00:00'::smalldatetime(0) without time zone)
 ~~END~~
 
@@ -2703,13 +2703,13 @@ Babelfish T-SQL Batch Parsing Time: 0.054 ms
 ~~END~~
 
 
-SELECT * FROM test_date_smalldatetime_v13;
+SELECT * FROM hcbd5c0_test_date_smalldatetime_v13;
 GO
 ~~START~~
 text
-Query Text: SELECT * FROM test_date_smalldatetime_v13
+Query Text: SELECT * FROM hcbd5c0_test_date_smalldatetime_v13
 Aggregate
-  ->  Seq Scan on date_smalldatetime_cmp_t1
+  ->  Seq Scan on hcbd5c0_date_smalldatetime_cmp_t1
         Filter: ((date_col >= '2023-06-16 00:00:00'::smalldatetime(0) without time zone) AND (date_col <= '2023-06-18 00:00:00'::smalldatetime(0) without time zone))
 ~~END~~
 
@@ -2719,13 +2719,13 @@ Babelfish T-SQL Batch Parsing Time: 0.055 ms
 ~~END~~
 
 
-SELECT * FROM test_date_smalldatetime_v15;
+SELECT * FROM hcbd5c0_test_date_smalldatetime_v15;
 GO
 ~~START~~
 text
-Query Text: SELECT * FROM test_date_smalldatetime_v15
+Query Text: SELECT * FROM hcbd5c0_test_date_smalldatetime_v15
 Aggregate
-  ->  Seq Scan on date_smalldatetime_cmp_t1
+  ->  Seq Scan on hcbd5c0_date_smalldatetime_cmp_t1
         Filter: ('2023-06-14 00:00:00'::smalldatetime(0) without time zone > date_col)
 ~~END~~
 
@@ -2735,13 +2735,13 @@ Babelfish T-SQL Batch Parsing Time: 0.077 ms
 ~~END~~
 
 
-SELECT * FROM test_date_smalldatetime_v16;
+SELECT * FROM hcbd5c0_test_date_smalldatetime_v16;
 GO
 ~~START~~
 text
-Query Text: SELECT * FROM test_date_smalldatetime_v16
+Query Text: SELECT * FROM hcbd5c0_test_date_smalldatetime_v16
 Aggregate
-  ->  Seq Scan on date_smalldatetime_cmp_t1
+  ->  Seq Scan on hcbd5c0_date_smalldatetime_cmp_t1
         Filter: ('2023-06-14 00:00:00'::smalldatetime(0) without time zone >= date_col)
 ~~END~~
 
@@ -2751,13 +2751,13 @@ Babelfish T-SQL Batch Parsing Time: 0.055 ms
 ~~END~~
 
 
-SELECT * FROM test_date_smalldatetime_v17;
+SELECT * FROM hcbd5c0_test_date_smalldatetime_v17;
 GO
 ~~START~~
 text
-Query Text: SELECT * FROM test_date_smalldatetime_v17
+Query Text: SELECT * FROM hcbd5c0_test_date_smalldatetime_v17
 Aggregate
-  ->  Seq Scan on date_smalldatetime_cmp_t1
+  ->  Seq Scan on hcbd5c0_date_smalldatetime_cmp_t1
         Filter: (('2023-06-16 00:00:00'::smalldatetime(0) without time zone <= date_col) AND ('2023-06-18 00:00:00'::smalldatetime(0) without time zone >= date_col))
 ~~END~~
 
@@ -2767,13 +2767,13 @@ Babelfish T-SQL Batch Parsing Time: 0.055 ms
 ~~END~~
 
 
-SELECT * FROM test_date_smalldatetime_v18;
+SELECT * FROM hcbd5c0_test_date_smalldatetime_v18;
 GO
 ~~START~~
 text
-Query Text: SELECT * FROM test_date_smalldatetime_v18
+Query Text: SELECT * FROM hcbd5c0_test_date_smalldatetime_v18
 Aggregate
-  ->  Seq Scan on date_smalldatetime_cmp_t1
+  ->  Seq Scan on hcbd5c0_date_smalldatetime_cmp_t1
         Filter: ('2023-06-17 00:00:00'::smalldatetime(0) without time zone = date_col)
 ~~END~~
 
@@ -2783,13 +2783,13 @@ Babelfish T-SQL Batch Parsing Time: 0.054 ms
 ~~END~~
 
 
-SELECT * FROM test_date_smalldatetime_v19;
+SELECT * FROM hcbd5c0_test_date_smalldatetime_v19;
 GO
 ~~START~~
 text
-Query Text: SELECT * FROM test_date_smalldatetime_v19
+Query Text: SELECT * FROM hcbd5c0_test_date_smalldatetime_v19
 Aggregate
-  ->  Seq Scan on date_smalldatetime_cmp_t1
+  ->  Seq Scan on hcbd5c0_date_smalldatetime_cmp_t1
         Filter: ('2023-06-16 00:00:00'::smalldatetime(0) without time zone < date_col)
 ~~END~~
 
@@ -2799,13 +2799,13 @@ Babelfish T-SQL Batch Parsing Time: 0.055 ms
 ~~END~~
 
 
-SELECT * FROM test_date_smalldatetime_v20;
+SELECT * FROM hcbd5c0_test_date_smalldatetime_v20;
 GO
 ~~START~~
 text
-Query Text: SELECT * FROM test_date_smalldatetime_v20
+Query Text: SELECT * FROM hcbd5c0_test_date_smalldatetime_v20
 Aggregate
-  ->  Seq Scan on date_smalldatetime_cmp_t1
+  ->  Seq Scan on hcbd5c0_date_smalldatetime_cmp_t1
         Filter: ('2023-06-16 00:00:00'::smalldatetime(0) without time zone <= date_col)
 ~~END~~
 
@@ -2818,7 +2818,7 @@ Babelfish T-SQL Batch Parsing Time: 0.054 ms
 SET BABELFISH_SHOWPLAN_ALL OFF
 GO
 
-SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE date_col <> CAST('2023-06-13' AS SMALLDATETIME);
+SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE date_col <> CAST('2023-06-13' AS SMALLDATETIME);
 GO
 ~~START~~
 int
@@ -2826,7 +2826,7 @@ int
 ~~END~~
 
 
-SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE date_col <> CAST('2023-06-15' AS SMALLDATETIME);
+SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE date_col <> CAST('2023-06-15' AS SMALLDATETIME);
 GO
 ~~START~~
 int
@@ -2834,7 +2834,7 @@ int
 ~~END~~
 
 
-SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE date_col <> CAST('2023-06-17' AS SMALLDATETIME);
+SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE date_col <> CAST('2023-06-17' AS SMALLDATETIME);
 GO
 ~~START~~
 int
@@ -2842,7 +2842,7 @@ int
 ~~END~~
 
 
-SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE CAST('2023-06-13' AS SMALLDATETIME) <> date_col;
+SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE CAST('2023-06-13' AS SMALLDATETIME) <> date_col;
 GO
 ~~START~~
 int
@@ -2850,7 +2850,7 @@ int
 ~~END~~
 
 
-SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE CAST('2023-06-15' AS SMALLDATETIME) <> date_col;
+SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE CAST('2023-06-15' AS SMALLDATETIME) <> date_col;
 GO
 ~~START~~
 int
@@ -2858,7 +2858,7 @@ int
 ~~END~~
 
 
-SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE CAST('2023-06-17' AS SMALLDATETIME) <> date_col;
+SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE CAST('2023-06-17' AS SMALLDATETIME) <> date_col;
 GO
 ~~START~~
 int
@@ -2866,7 +2866,7 @@ int
 ~~END~~
 
 
-SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE date_col < CAST('2023-06-14' AS SMALLDATETIME);
+SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE date_col < CAST('2023-06-14' AS SMALLDATETIME);
 GO
 ~~START~~
 int
@@ -2874,7 +2874,7 @@ int
 ~~END~~
 
 
-SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE date_col <= CAST('2023-06-14' AS SMALLDATETIME);
+SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE date_col <= CAST('2023-06-14' AS SMALLDATETIME);
 GO
 ~~START~~
 int
@@ -2882,7 +2882,7 @@ int
 ~~END~~
 
 
-SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE date_col <= CAST('2023-06-18' AS SMALLDATETIME) AND date_col >= CAST('2023-06-16' AS SMALLDATETIME);
+SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE date_col <= CAST('2023-06-18' AS SMALLDATETIME) AND date_col >= CAST('2023-06-16' AS SMALLDATETIME);
 GO
 ~~START~~
 int
@@ -2890,7 +2890,7 @@ int
 ~~END~~
 
 
-SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE date_col = CAST('2023-06-17' AS SMALLDATETIME);
+SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE date_col = CAST('2023-06-17' AS SMALLDATETIME);
 GO
 ~~START~~
 int
@@ -2898,7 +2898,7 @@ int
 ~~END~~
 
 
-SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE date_col > CAST('2023-06-16' AS SMALLDATETIME);
+SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE date_col > CAST('2023-06-16' AS SMALLDATETIME);
 GO
 ~~START~~
 int
@@ -2906,7 +2906,7 @@ int
 ~~END~~
 
 
-SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE date_col >= CAST('2023-06-16' AS SMALLDATETIME);
+SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE date_col >= CAST('2023-06-16' AS SMALLDATETIME);
 GO
 ~~START~~
 int
@@ -2914,7 +2914,7 @@ int
 ~~END~~
 
 
-SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE date_col BETWEEN CAST('2023-06-16' AS SMALLDATETIME) AND CAST('2023-06-18' AS SMALLDATETIME);
+SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE date_col BETWEEN CAST('2023-06-16' AS SMALLDATETIME) AND CAST('2023-06-18' AS SMALLDATETIME);
 GO
 ~~START~~
 int
@@ -2922,7 +2922,7 @@ int
 ~~END~~
 
 
-SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE CAST('2023-06-14' AS SMALLDATETIME) > date_col;
+SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE CAST('2023-06-14' AS SMALLDATETIME) > date_col;
 GO
 ~~START~~
 int
@@ -2930,7 +2930,7 @@ int
 ~~END~~
 
 
-SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE CAST('2023-06-14' AS SMALLDATETIME) >= date_col;
+SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE CAST('2023-06-14' AS SMALLDATETIME) >= date_col;
 GO
 ~~START~~
 int
@@ -2938,7 +2938,7 @@ int
 ~~END~~
 
 
-SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE CAST('2023-06-16' AS SMALLDATETIME) <= date_col AND CAST('2023-06-18' AS SMALLDATETIME) >= date_col;
+SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE CAST('2023-06-16' AS SMALLDATETIME) <= date_col AND CAST('2023-06-18' AS SMALLDATETIME) >= date_col;
 GO
 ~~START~~
 int
@@ -2946,7 +2946,7 @@ int
 ~~END~~
 
 
-SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE CAST('2023-06-17' AS SMALLDATETIME) = date_col;
+SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE CAST('2023-06-17' AS SMALLDATETIME) = date_col;
 GO
 ~~START~~
 int
@@ -2954,7 +2954,7 @@ int
 ~~END~~
 
 
-SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE CAST('2023-06-16' AS SMALLDATETIME) < date_col;
+SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE CAST('2023-06-16' AS SMALLDATETIME) < date_col;
 GO
 ~~START~~
 int
@@ -2962,7 +2962,7 @@ int
 ~~END~~
 
 
-SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE CAST('2023-06-16' AS SMALLDATETIME) <= date_col;
+SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE CAST('2023-06-16' AS SMALLDATETIME) <= date_col;
 GO
 ~~START~~
 int
@@ -2970,7 +2970,7 @@ int
 ~~END~~
 
 
-SELECT COUNT(*) FROM date_smalldatetime_cmp_t1 WHERE date_col BETWEEN CAST('2023-06-16' AS SMALLDATETIME) AND CAST('2023-06-18' AS SMALLDATETIME);
+SELECT COUNT(*) FROM hcbd5c0_date_smalldatetime_cmp_t1 WHERE date_col BETWEEN CAST('2023-06-16' AS SMALLDATETIME) AND CAST('2023-06-18' AS SMALLDATETIME);
 GO
 ~~START~~
 int
@@ -2978,7 +2978,7 @@ int
 ~~END~~
 
 
-EXEC test_date_smalldatetime_p1;
+EXEC hcbd5c0_test_date_smalldatetime_p1;
 GO
 ~~START~~
 int
@@ -2986,7 +2986,7 @@ int
 ~~END~~
 
 
-EXEC test_date_smalldatetime_p2;
+EXEC hcbd5c0_test_date_smalldatetime_p2;
 GO
 ~~START~~
 int
@@ -2994,7 +2994,7 @@ int
 ~~END~~
 
 
-EXEC test_date_smalldatetime_p3;
+EXEC hcbd5c0_test_date_smalldatetime_p3;
 GO
 ~~START~~
 int
@@ -3002,7 +3002,7 @@ int
 ~~END~~
 
 
-EXEC test_date_smalldatetime_p4;
+EXEC hcbd5c0_test_date_smalldatetime_p4;
 GO
 ~~START~~
 int
@@ -3010,7 +3010,7 @@ int
 ~~END~~
 
 
-EXEC test_date_smalldatetime_p5;
+EXEC hcbd5c0_test_date_smalldatetime_p5;
 GO
 ~~START~~
 int
@@ -3018,7 +3018,7 @@ int
 ~~END~~
 
 
-EXEC test_date_smalldatetime_p6;
+EXEC hcbd5c0_test_date_smalldatetime_p6;
 GO
 ~~START~~
 int
@@ -3026,7 +3026,7 @@ int
 ~~END~~
 
 
-EXEC test_date_smalldatetime_p7;
+EXEC hcbd5c0_test_date_smalldatetime_p7;
 GO
 ~~START~~
 int
@@ -3034,7 +3034,7 @@ int
 ~~END~~
 
 
-EXEC test_date_smalldatetime_p8;
+EXEC hcbd5c0_test_date_smalldatetime_p8;
 GO
 ~~START~~
 int
@@ -3042,7 +3042,7 @@ int
 ~~END~~
 
 
-EXEC test_date_smalldatetime_p9;
+EXEC hcbd5c0_test_date_smalldatetime_p9;
 GO
 ~~START~~
 int
@@ -3050,7 +3050,7 @@ int
 ~~END~~
 
 
-EXEC test_date_smalldatetime_p10;
+EXEC hcbd5c0_test_date_smalldatetime_p10;
 GO
 ~~START~~
 int
@@ -3058,7 +3058,7 @@ int
 ~~END~~
 
 
-EXEC test_date_smalldatetime_p11;
+EXEC hcbd5c0_test_date_smalldatetime_p11;
 GO
 ~~START~~
 int
@@ -3066,7 +3066,7 @@ int
 ~~END~~
 
 
-EXEC test_date_smalldatetime_p12;
+EXEC hcbd5c0_test_date_smalldatetime_p12;
 GO
 ~~START~~
 int
@@ -3074,7 +3074,7 @@ int
 ~~END~~
 
 
-EXEC test_date_smalldatetime_p13;
+EXEC hcbd5c0_test_date_smalldatetime_p13;
 GO
 ~~START~~
 int
@@ -3082,7 +3082,7 @@ int
 ~~END~~
 
 
-EXEC test_date_smalldatetime_p15;
+EXEC hcbd5c0_test_date_smalldatetime_p15;
 GO
 ~~START~~
 int
@@ -3090,7 +3090,7 @@ int
 ~~END~~
 
 
-EXEC test_date_smalldatetime_p16;
+EXEC hcbd5c0_test_date_smalldatetime_p16;
 GO
 ~~START~~
 int
@@ -3098,7 +3098,7 @@ int
 ~~END~~
 
 
-EXEC test_date_smalldatetime_p17;
+EXEC hcbd5c0_test_date_smalldatetime_p17;
 GO
 ~~START~~
 int
@@ -3106,7 +3106,7 @@ int
 ~~END~~
 
 
-EXEC test_date_smalldatetime_p18;
+EXEC hcbd5c0_test_date_smalldatetime_p18;
 GO
 ~~START~~
 int
@@ -3114,7 +3114,7 @@ int
 ~~END~~
 
 
-EXEC test_date_smalldatetime_p19;
+EXEC hcbd5c0_test_date_smalldatetime_p19;
 GO
 ~~START~~
 int
@@ -3122,7 +3122,7 @@ int
 ~~END~~
 
 
-EXEC test_date_smalldatetime_p20;
+EXEC hcbd5c0_test_date_smalldatetime_p20;
 GO
 ~~START~~
 int
@@ -3130,7 +3130,7 @@ int
 ~~END~~
 
 
-SELECT * FROM test_date_smalldatetime_v1;
+SELECT * FROM hcbd5c0_test_date_smalldatetime_v1;
 GO
 ~~START~~
 int
@@ -3138,7 +3138,7 @@ int
 ~~END~~
 
 
-SELECT * FROM test_date_smalldatetime_v2;
+SELECT * FROM hcbd5c0_test_date_smalldatetime_v2;
 GO
 ~~START~~
 int
@@ -3146,7 +3146,7 @@ int
 ~~END~~
 
 
-SELECT * FROM test_date_smalldatetime_v3;
+SELECT * FROM hcbd5c0_test_date_smalldatetime_v3;
 GO
 ~~START~~
 int
@@ -3154,7 +3154,7 @@ int
 ~~END~~
 
 
-SELECT * FROM test_date_smalldatetime_v4;
+SELECT * FROM hcbd5c0_test_date_smalldatetime_v4;
 GO
 ~~START~~
 int
@@ -3162,7 +3162,7 @@ int
 ~~END~~
 
 
-SELECT * FROM test_date_smalldatetime_v5;
+SELECT * FROM hcbd5c0_test_date_smalldatetime_v5;
 GO
 ~~START~~
 int
@@ -3170,7 +3170,7 @@ int
 ~~END~~
 
 
-SELECT * FROM test_date_smalldatetime_v6;
+SELECT * FROM hcbd5c0_test_date_smalldatetime_v6;
 GO
 ~~START~~
 int
@@ -3178,7 +3178,7 @@ int
 ~~END~~
 
 
-SELECT * FROM test_date_smalldatetime_v7;
+SELECT * FROM hcbd5c0_test_date_smalldatetime_v7;
 GO
 ~~START~~
 int
@@ -3186,7 +3186,7 @@ int
 ~~END~~
 
 
-SELECT * FROM test_date_smalldatetime_v8;
+SELECT * FROM hcbd5c0_test_date_smalldatetime_v8;
 GO
 ~~START~~
 int
@@ -3194,7 +3194,7 @@ int
 ~~END~~
 
 
-SELECT * FROM test_date_smalldatetime_v9;
+SELECT * FROM hcbd5c0_test_date_smalldatetime_v9;
 GO
 ~~START~~
 int
@@ -3202,7 +3202,7 @@ int
 ~~END~~
 
 
-SELECT * FROM test_date_smalldatetime_v10;
+SELECT * FROM hcbd5c0_test_date_smalldatetime_v10;
 GO
 ~~START~~
 int
@@ -3210,7 +3210,7 @@ int
 ~~END~~
 
 
-SELECT * FROM test_date_smalldatetime_v11;
+SELECT * FROM hcbd5c0_test_date_smalldatetime_v11;
 GO
 ~~START~~
 int
@@ -3218,7 +3218,7 @@ int
 ~~END~~
 
 
-SELECT * FROM test_date_smalldatetime_v12;
+SELECT * FROM hcbd5c0_test_date_smalldatetime_v12;
 GO
 ~~START~~
 int
@@ -3226,7 +3226,7 @@ int
 ~~END~~
 
 
-SELECT * FROM test_date_smalldatetime_v13;
+SELECT * FROM hcbd5c0_test_date_smalldatetime_v13;
 GO
 ~~START~~
 int
@@ -3234,7 +3234,7 @@ int
 ~~END~~
 
 
-SELECT * FROM test_date_smalldatetime_v15;
+SELECT * FROM hcbd5c0_test_date_smalldatetime_v15;
 GO
 ~~START~~
 int
@@ -3242,7 +3242,7 @@ int
 ~~END~~
 
 
-SELECT * FROM test_date_smalldatetime_v16;
+SELECT * FROM hcbd5c0_test_date_smalldatetime_v16;
 GO
 ~~START~~
 int
@@ -3250,7 +3250,7 @@ int
 ~~END~~
 
 
-SELECT * FROM test_date_smalldatetime_v17;
+SELECT * FROM hcbd5c0_test_date_smalldatetime_v17;
 GO
 ~~START~~
 int
@@ -3258,7 +3258,7 @@ int
 ~~END~~
 
 
-SELECT * FROM test_date_smalldatetime_v18;
+SELECT * FROM hcbd5c0_test_date_smalldatetime_v18;
 GO
 ~~START~~
 int
@@ -3266,7 +3266,7 @@ int
 ~~END~~
 
 
-SELECT * FROM test_date_smalldatetime_v19;
+SELECT * FROM hcbd5c0_test_date_smalldatetime_v19;
 GO
 ~~START~~
 int
@@ -3274,7 +3274,7 @@ int
 ~~END~~
 
 
-SELECT * FROM test_date_smalldatetime_v20;
+SELECT * FROM hcbd5c0_test_date_smalldatetime_v20;
 GO
 ~~START~~
 int

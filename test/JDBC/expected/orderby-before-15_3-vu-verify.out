@@ -1,4 +1,4 @@
-select * from orderby_vu_view_1;
+select * from hc4d268_orderby_vu_view_1;
 GO
 ~~START~~
 int
@@ -8,7 +8,7 @@ int
 ~~END~~
 
 
-select * from orderby_vu_view_2;
+select * from hc4d268_orderby_vu_view_2;
 GO
 ~~START~~
 int
@@ -18,7 +18,7 @@ int
 ~~END~~
 
 
-select * from orderby_vu_view_3;
+select * from hc4d268_orderby_vu_view_3;
 GO
 ~~START~~
 int

@@ -17,14 +17,14 @@ SELECT DATENAME(TZOFFSET, CAST('2025-06-03 14:30:15 -01:59' AS DATETIMEOFFSET));
 GO
 
 -- Test table insertion
-INSERT INTO datename_tzoffset_test_cases (date_value, offset_value)
+INSERT INTO h747364_datename_tzoffset_test_cases (date_value, offset_value)
 VALUES 
 ('2025-06-03 14:30:15 +01:30', DATENAME(TZOFFSET, '2025-06-03 14:30:15 +01:30')),
 ('2025-06-03 14:30:15 -05:00', DATENAME(TZOFFSET, '2025-06-03 14:30:15 -05:00')),
 ('2016-12-26 23:30:05.523456+08:00', DATENAME(TZOFFSET, '2016-12-26 23:30:05.523456+08:00')),
 ('2016-12-26 23:30:05.523456+8', DATENAME(TZOFFSET, CAST('2016-12-26 23:30:05.523456+8' AS DATETIMEOFFSET)));
 GO
-SELECT * FROM datename_tzoffset_test_cases;
+SELECT * FROM h747364_datename_tzoffset_test_cases;
 GO
 
 -- Test with other functions
@@ -39,7 +39,7 @@ SELECT DATENAME(TZOFFSET, @datestring);
 GO
 
 -- Test non-offset input values with view
-SELECT * FROM datename_tzoffset_no_offset_tests_view;
+SELECT * FROM h747364_datename_tzoffset_no_offset_tests_view;
 GO
 
 -- Boundary values
@@ -62,14 +62,14 @@ GO
 
 
 -- Checking stability of DATENAME for varying configs: 
-SELECT * FROM datename_stability_test 
+SELECT * FROM h747364_datename_stability_test 
 ORDER BY config_type, config_value;
 GO
 
 -- Check for any variations in results for same inputs under different settings
 -- Expected: DATENAME with DATEFIRST setting
 SELECT config_type, test_date, datepart, COUNT(DISTINCT result) as distinct_results
-FROM datename_stability_test
+FROM h747364_datename_stability_test
 GROUP BY config_type, test_date, datepart
 HAVING COUNT(DISTINCT result) > 1;
 GO

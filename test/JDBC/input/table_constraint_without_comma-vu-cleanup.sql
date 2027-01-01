@@ -16,23 +16,23 @@ DROP FUNCTION f8_tvf_nocomma
 go
 DROP FUNCTION f9_tvf_nocomma
 go
-DROP PROCEDURE p1_tv_nocomma
+DROP PROCEDURE hc796d8_p1_tv_nocomma
 go
-DROP PROCEDURE p2_tv_nocomma
+DROP PROCEDURE hc796d8_p2_tv_nocomma
 go
-DROP PROCEDURE p3_tv_nocomma
+DROP PROCEDURE hc796d8_p3_tv_nocomma
 go
-DROP PROCEDURE p4_tv_nocomma
+DROP PROCEDURE hc796d8_p4_tv_nocomma
 go
-DROP PROCEDURE p5_tv_nocomma
+DROP PROCEDURE hc796d8_p5_tv_nocomma
 go
-DROP PROCEDURE p6_tv_nocomma
+DROP PROCEDURE hc796d8_p6_tv_nocomma
 go
-DROP PROCEDURE p7_tv_nocomma
+DROP PROCEDURE hc796d8_p7_tv_nocomma
 go
-DROP PROCEDURE p8_tv_nocomma
+DROP PROCEDURE hc796d8_p8_tv_nocomma
 go
-DROP PROCEDURE p9_tv_nocomma
+DROP PROCEDURE hc796d8_p9_tv_nocomma
 go
 DROP TABLE t1_tvf_nocomma
 go
