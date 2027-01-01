@@ -439,6 +439,7 @@ Test-sp_helprolemember-dep
 Test-sp_helpsrvrolemember
 Test-sp_helpuser
 Test-sp_rename
+Test-sp_rename-constraints
 Test-sp_rename-dep
 Test-sp_set_session_context
 Test-sp_set_session_context-dep
