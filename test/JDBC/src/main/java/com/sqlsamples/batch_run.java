@@ -394,15 +394,34 @@ public class batch_run {
             logger.error("IO Exception: " + ioe.getMessage(), ioe);
         } finally {
             // also on an unchecked exception, so a queue runner does not leak connections;
-            // a close error is reported, not thrown, except UnitAbort after a server crash
+            // a close error is reported, not thrown, except HandleException.CrashAbort after a server crash:
+            // every close runs, and the crash is thrown after the last one
+            HandleException.CrashAbort crash = null;
             // close existing statements if any
-            jdbcStatement.closeStatements(bw, logger);
-            jdbcPreparedStatement.closePreparedStatements(bw, logger);
-            jdbcCallableStatement.closeCallableStatements(bw, logger);
+            try {
+                jdbcStatement.closeStatements(bw, logger);
+            } catch (HandleException.CrashAbort a) {
+                crash = a;
+            }
+            try {
+                jdbcPreparedStatement.closePreparedStatements(bw, logger);
+            } catch (HandleException.CrashAbort a) {
+                if (crash == null) crash = a;
+            }
+            try {
+                jdbcCallableStatement.closeCallableStatements(bw, logger);
+            } catch (HandleException.CrashAbort a) {
+                if (crash == null) crash = a;
+            }
 
             // close connection used for cross dialect queries
-            if (jdbcCrossDialect != null)
-                jdbcCrossDialect.closeConnections(bw, logger);
+            try {
+                if (jdbcCrossDialect != null)
+                    jdbcCrossDialect.closeConnections(bw, logger);
+            } catch (HandleException.CrashAbort a) {
+                if (crash == null) crash = a;
+            }
+            if (crash != null) throw crash;
         }
     }
 }

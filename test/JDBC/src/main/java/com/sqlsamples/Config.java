@@ -64,6 +64,10 @@ public class Config {
     static int concurrentPhaseTimeout = intOrMinus1(properties.getProperty("concurrentPhaseTimeout", "240"));
     static boolean concurrentPoison = Boolean.parseBoolean(properties.getProperty("concurrentPoison", "true"));
 
+    // seconds the runner waits for the server to accept connections again after a crash (see HandleException);
+    // a malformed or negative value is reported when a run starts, 0 means not to wait
+    static int crashRecoveryTimeout = intOrMinus1(properties.getProperty("crashRecoveryTimeout", "120"));
+
     static int intOrMinus1(String v) {
         try {
             return Integer.parseInt(v.trim());

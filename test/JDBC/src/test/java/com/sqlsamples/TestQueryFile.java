@@ -48,6 +48,7 @@ public class TestQueryFile {
     
     String inputFileName;
     static Connection connection_bbl;  // connection object for Babel instance
+    static String lastFile = null;     // the file that was recorded last, for a crash between two files (HandleException)
     
     public static void createTestFilesListUtil(String directory, String testToRun) {
         File dir = new File(directory);
@@ -285,7 +286,11 @@ public class TestQueryFile {
 
         String logFile = testRunDir + timestamp;
         configureLogger(logFile, logger);
-        if (ConcurrentRun.isChild()) ConcurrentRun.exitWithParent();
+        if (ConcurrentRun.isChild()) {
+            ConcurrentRun.exitWithParent();
+            HandleException.crashEventsFile = testRunDir + ConcurrentRun.CHILD_CRASHES;
+        }
+        if (!ConcurrentRun.active()) HandleException.crashInit();   // the epoch this run starts in, see HandleException
 
         String URL = properties.getProperty("URL");
         String tsql_port = properties.getProperty("tsql_port");
@@ -379,6 +384,8 @@ public class TestQueryFile {
     // write summary log after all tests have been executed
     @AfterAll
     public static void logSummary() {
+        // a crash that came between two files is not seen by any error: compare the server's epoch with the last one known
+        if (concurrentPass == null && !ConcurrentRun.active()) HandleException.crashLateCheck();
         int passed = 0;
         int failed = 0;
         int maxlen = 0;
@@ -409,6 +416,7 @@ public class TestQueryFile {
             Long exec_time = slaMap.get(i).getValue().get(0);
             Long sla_val = slaMap.get(i).getValue().get(1);
             int testsPassed = 0, totalTests = 0;
+            String crashNote = HandleException.fileCrashed(testMethodName) ? " SERVER CRASH" : "";   // failed because the server crashed, not by a diff
 
             if(status){
                 //extra spaces for right side padding
@@ -417,12 +425,12 @@ public class TestQueryFile {
             }
             else if(exec_time <= sla_val){
                 //extra spaces for right side padding
-                summaryLogger.info(testMethodName + ":" + " ".repeat(maxlen + 2 - (testMethodName.length()+1)) + "Failed! (" + exec_time + "/" + sla_val + "ms OK)" + testStats);
+                summaryLogger.info(testMethodName + ":" + " ".repeat(maxlen + 2 - (testMethodName.length()+1)) + "Failed! (" + exec_time + "/" + sla_val + "ms OK)" + crashNote + testStats);
                 failed++;
             }
             else{
                 //extra spaces for right side padding
-                summaryLogger.info(testMethodName + ":" + " ".repeat(maxlen + 2 - (testMethodName.length()+1)) + "Failed! (" + exec_time + "/" + sla_val + "ms TIME OUT)" + testStats);
+                summaryLogger.info(testMethodName + ":" + " ".repeat(maxlen + 2 - (testMethodName.length()+1)) + "Failed! (" + exec_time + "/" + sla_val + "ms TIME OUT)" + crashNote + testStats);
                 failed++;
             }
         }
@@ -432,6 +440,7 @@ public class TestQueryFile {
         summaryLogger.info("TESTS PASSED:\t" + passed);
         summaryLogger.info("TESTS FAILED:\t" + failed);
         summaryLogger.info("###########################################################################");
+        for (String l : HandleException.crashSummary()) summaryLogger.info(l);
         
         if (performanceTest) {
             performanceSummary(exec_times);
@@ -455,6 +464,12 @@ public class TestQueryFile {
             }
             System.out.println("############################## DIFF ENDS HERE ##############################");
         }
+
+        // a crash fails the run even when every file that ran after it passed; a concurrent run's parent
+        // reports it with the result of the run (ConcurrentRun.problems), and a runner's parent reads it from its events
+        String crash = HandleException.crashProblem();
+        if (crash != null && !ConcurrentRun.isChild() && concurrentPass == null)
+            throw new AssertionError(crash);
     }
 
     // generates performance report which has mean, median, mode of query execution times
@@ -602,6 +617,7 @@ public class TestQueryFile {
     // run's child also appends it to its results file at once, so that the results of
     // the files it finished survive when the JVM is killed.
     static void record(String file, boolean pass, long execMs, long slaMs) {
+        lastFile = file;
         summaryMap.add(new AbstractMap.SimpleEntry<>(file, pass));
         slaMap.add(new AbstractMap.SimpleEntry<>(file, new ArrayList<>(Arrays.asList(execMs, slaMs))));
         if (ConcurrentRun.isChild()) ConcurrentRun.writeResult(testRunDir, file, pass, execMs, slaMs);
@@ -633,6 +649,7 @@ public class TestQueryFile {
         for (File d : concurrent.diffs())
             Files.write(diffFile.toPath(), Files.readAllBytes(d.toPath()), StandardOpenOption.APPEND);
         concurrentProblems = concurrent.problems();
+        HandleException.crashAddAll(concurrent.crashes);
         return Stream.concat(concurrentPass.keySet().stream(), Stream.of(CONCURRENT_CHECK)).map(Arguments::of);
     }
 
@@ -684,8 +701,8 @@ public class TestQueryFile {
                         summaryLogger.error(file + " FAILED: " + t);
                         record(file, false, 0L, defaultSLA);
                     }
-                    // the server crashed: the rest of the unit cannot run
-                    if (t instanceof ConcurrentQueue.UnitAbort) break;
+                    // the server did not come back: the rest of the unit cannot run
+                    if (HandleException.isCrashInvalid()) break;
                 } finally {
                     sla = 0L;
                     // every file gets a fresh session
@@ -726,6 +743,86 @@ public class TestQueryFile {
             return;
         }
 
+        // the server did not come back after a crash: the run is invalid and no file can run
+        if (HandleException.isCrashInvalid() && !testsToIgnore.contains(inputFileName)) {
+            if (!inputFileName.startsWith("cmd#!#")) HandleException.crashSkipped();
+            Assumptions.assumeTrue(false, HandleException.crashInvalidReason());
+        }
+
+        HandleException.CrashAbort crash = runGuarded(inputFileName);
+        if (crash != null && crash.rerun) {
+            // the file lost the connection of the file before on its first statement: that file met the crash,
+            // and this one starts again on a new connection
+            failRecorded(crash.file, crash.getMessage());
+            crash = runGuarded(inputFileName);
+        }
+        if (crash != null) failCrashed(inputFileName, crash);
+    }
+
+    // Runs one test file. Returns the crash the file met, if any, whether its CrashAbort reached here or was
+    // swallowed on the way (HandleException). A connection that was lost, by a crash or not, is not used again.
+    private HandleException.CrashAbort runGuarded(String inputFileName) throws Throwable {
+        HandleException.CrashAbort crash = null;
+        try {
+            runTestFile(inputFileName);
+        } catch (HandleException.CrashAbort a) {
+            crash = a;
+        } catch (Exception e) {
+            // a lost connection raised where no error handler sees it
+            crash = HandleException.confirmCrash(e);
+            if (crash == null) throw e;
+        } finally {
+            if (HandleException.connectionLost()) dropConnection();
+        }
+        HandleException.CrashAbort pending = HandleException.crashFileEnd();
+        return crash != null ? crash : pending;
+    }
+
+    private static void dropConnection() {
+        try {
+            if (connection_bbl != null) connection_bbl.close();
+        } catch (SQLException e) {
+            // dead anyway
+        }
+        connection_bbl = null;
+    }
+
+    // Marks a file that already has a result as failed by a crash (the crash came after its last statement).
+    static void failRecorded(String file, String reason) {
+        String msg = file + " FAILED! " + reason;
+        summaryLogger.error(msg);
+        writeDiff(msg);
+        for (int i = summaryMap.size() - 1; i >= 0; i--) {
+            if (summaryMap.get(i).getKey().equals(file)) {
+                summaryMap.set(i, new AbstractMap.SimpleEntry<>(file, false));
+                return;
+            }
+        }
+        record(file, false, 0L, defaultSLA);
+    }
+
+    private static void writeDiff(String msg) {
+        try {
+            Files.write(diffFile.toPath(), (msg + "\n").getBytes(), StandardOpenOption.APPEND);
+        } catch (IOException e) {
+            summaryLogger.warn("cannot write the crash to the diff file: " + e.getMessage());
+        }
+    }
+
+    // The server crashed while this file ran (see HandleException; the crash is recorded already). The file fails
+    // and is not run again, since it may have created objects. Its connection is gone: the next file opens a new one.
+    static void failCrashed(String file, HandleException.CrashAbort a) throws HandleException.CrashFailed {
+        dropConnection();
+        String msg = file + " FAILED! " + a.getMessage();
+        summaryLogger.error(msg);
+        writeDiff(msg);
+        record(file, false, curr_exec_time/1000000L, sla == 0L ? defaultSLA : sla/1000000L);
+        sla = 0L;
+        throw new HandleException.CrashFailed(msg);
+    }
+
+    // runs one test file or command of the schedule
+    private void runTestFile(String inputFileName) throws Throwable {
         // if it is a command and not a fileName
         if (inputFileName.startsWith("cmd#!#")) {
             execCommand(inputFileName);
@@ -735,8 +832,12 @@ public class TestQueryFile {
             return;
         } else {
             selectDriver();
+            curr_exec_time = 0L;
+            // the two files below open their own connections; the others start on the one of the file before, if it is open
+            boolean ownConnections = inputFileName.equals("temp_table_jdbc") || inputFileName.equals("babel_output_clause_concurrency_test");
+            HandleException.crashFileStart(inputFileName, lastFile, connection_bbl != null && !ownConnections);
             if (connection_bbl == null)
-                connection_bbl = DriverManager.getConnection(connectionString);
+                connection_bbl = HandleException.crashConnect(connectionString);
         }
 
         summaryLogger.info("RUNNING " + inputFileName);
@@ -760,25 +861,28 @@ public class TestQueryFile {
         File outputFile = new File(outputFilesDirectoryPath + outputFileName + ".out");
 
         // generate buffer reader associated with the file
-        FileWriter fw = new FileWriter(outputFile);
-        BufferedWriter bw = new BufferedWriter(fw);
-        curr_exec_time = 0L;
+        BufferedWriter bw = new BufferedWriter(new FileWriter(outputFile));
         checkParallelQueryExpected = false;
         checkSingleDbModeExpected = false;
-        if (inputFileName.equals("temp_table_jdbc")) {
-            JDBCTempTable.runTest(bw, logger);
-            sla = defaultSLA*1000000L * 2; /* Increase SLA to avoid flakiness */
-        } else if (inputFileName.equals("babel_output_clause_concurrency_test")) {
-            BabelOutputClauseConcurrencyTest.runTest(bw, logger);
-            sla = defaultSLA*1000000L * 3; /* Increase SLA for concurrency test */
-        } else {
-            try {
-                batch_run.batch_run_sql(connection_bbl, bw, testFilePath, logger);
-            } finally {
-                DdlLock.endOfFile(logger);
+        try {
+            if (inputFileName.equals("temp_table_jdbc")) {
+                JDBCTempTable.runTest(bw, logger);
+                sla = defaultSLA*1000000L * 2; /* Increase SLA to avoid flakiness */
+            } else if (inputFileName.equals("babel_output_clause_concurrency_test")) {
+                BabelOutputClauseConcurrencyTest.runTest(bw, logger);
+                sla = defaultSLA*1000000L * 3; /* Increase SLA for concurrency test */
+            } else {
+                try {
+                    batch_run.batch_run_sql(connection_bbl, bw, testFilePath, logger);
+                } finally {
+                    DdlLock.endOfFile(logger);
+                }
             }
+        } finally {
+            bw.close();
         }
-        bw.close();
+        // a crash that a catch on the way swallowed still fails the file
+        HandleException.crashRethrow();
         if(sla == 0){
             sla = defaultSLA*1000000L;
         }

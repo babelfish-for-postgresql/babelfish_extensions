@@ -18,7 +18,6 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -40,8 +39,8 @@ import static java.nio.file.StandardOpenOption.CREATE;
  * With concurrentPoison (default) poison() creates objects with the prefix concurrent_poison_
  * before the queue phase and unpoison() drops them after it, before the serial phase.
  * Every phase runs in a child JVM, the static ones too: the runner keeps its run
- * state in static fields and an 08S01 error calls System.exit, so a child keeps
- * that away from the merged results here, for about one JVM start per phase.
+ * state in static fields, so a child keeps that away from the merged results here,
+ * for about one JVM start per phase.
  *
  * A child is this JVM again: same java binary, class path, config file and every
  * resolved config value (as environment variables), so isParallelQueryMode and
@@ -56,9 +55,12 @@ import static java.nio.file.StandardOpenOption.CREATE;
  * Health: the engine is checked over JDBC (select 1) before the first phase, after
  * each phase and every 5 s while queue children run (not in the one-JVM phases: a
  * serial test that reads server-wide state such as pg_stat_statements would see the
- * check's statement). After 3 connection failures in a row the children are killed,
- * later phases are skipped and the run is marked invalid. pg_postmaster_start_time()
- * is read before the first phase and after each one: a restart marks the run invalid.
+ * check's statement). When the engine has not answered for crashRecoveryTimeout
+ * seconds the children are killed, later phases are skipped and the run is marked
+ * invalid. A shorter outage is a server crash: each child fails the file it was
+ * running and goes on once the server is back (HandleException), and the run fails.
+ * pg_postmaster_start_time() is read before the first phase and after each one: a
+ * restart of the postmaster (not a crash reset) marks the run invalid.
  * A phase that runs longer than concurrentPhaseTimeout minutes is stopped (thread
  * dumps of its JVMs in their directories) and marks the run invalid.
  * Children are killed when this JVM ends (shutdown hook) and end themselves when
@@ -94,10 +96,12 @@ final class ConcurrentRun {
         }
     }
 
-    // files in a child's run directory: its summary, diff, console result blocks, and
-    // a line "file, pass, exec ms, SLA ms" per file it ran
+    // files in a child's run directory: its summary, diff, console result blocks,
+    // a line "file, pass, exec ms, SLA ms" per file it ran, and a line "epoch, file, time, reason"
+    // per server crash it met (see HandleException)
     static final String CHILD_SUMMARY = "runner_summary", CHILD_DIFF = "runner.diff",
-            CHILD_CONSOLE_SUMMARY = "console_summary.log", CHILD_RESULTS = "runner_results.tsv";
+            CHILD_CONSOLE_SUMMARY = "console_summary.log", CHILD_RESULTS = "runner_results.tsv",
+            CHILD_CRASHES = "runner_crashes.tsv";
 
     /*
      * Keeps a child's result blocks off this console, so its only SUMMARY/TOTAL block is the
@@ -152,6 +156,9 @@ final class ConcurrentRun {
 
     final List<Result> results = new ArrayList<>();
     final List<String> missing = new ArrayList<>();
+    final List<HandleException.CrashEvent> lateCrashes = new ArrayList<>();   // crashes that no runner met
+    final List<HandleException.CrashEvent> crashes = new ArrayList<>();   // the server crashes the children met, see HandleException
+    String epoch;   // the server's epoch (HandleException) at the start and after each phase, null when it cannot be read
     final List<Child> children = new ArrayList<>();
     String invalid = null;
     volatile List<String> poisonLeftover = Collections.emptyList();   // what unpoison() could not remove
@@ -161,7 +168,7 @@ final class ConcurrentRun {
     final Logger log;
     final List<Child> live = Collections.synchronizedList(new ArrayList<>());
     volatile boolean down = false;
-    final AtomicInteger failsInRow = new AtomicInteger();
+    volatile long failingSince = 0L;   // epoch ms of the first failed check of the current run of failures, 0 = none
     volatile String lastError = null;
     volatile String phase = null;
     boolean poisoned = false;
@@ -225,6 +232,7 @@ final class ConcurrentRun {
             throw new IllegalArgumentException("concurrentWorkers must be an integer >= 1: '" + properties.getProperty("concurrentWorkers") + "'");
         if (concurrentPhaseTimeout < 0)
             throw new IllegalArgumentException("concurrentPhaseTimeout must be an integer >= 0: '" + properties.getProperty("concurrentPhaseTimeout") + "'");
+        HandleException.crashCheckConfig();
         dir.mkdirs();
         // a relative schedule file is taken in testFileRoot; a relative groups file in the schedule file's directory
         File schedule = new File(concurrentScheduleFile);
@@ -285,6 +293,7 @@ final class ConcurrentRun {
         }
         if (isParallelQueryMode) parallelQueryWarning();
         String started = startTime();
+        epoch = epoch();
         if (started == null) log.warn("Concurrent run: cannot read pg_postmaster_start_time(); an engine restart is not detected");
         Thread health = new Thread(this::healthLoop, "concurrent-health");
         health.setDaemon(true);
@@ -312,21 +321,30 @@ final class ConcurrentRun {
 
     /* Why the run is invalid after a phase, or null. */
     String afterPhase(String ph, List<Child> cs, String started) throws InterruptedException {
+        // the runners gave up on the server (they waited as long as the parent would): no second wait
+        File stop = new File(dir, "Q.stop");
+        if (ph.equals("queue") && stop.isFile())
+            return "queue stopped after a lost server connection: " + String.join(" | ", lines(stop));
         // the engine must still be up after the phase: its results are only valid then
-        if (down || !pingWithRetry()) {
+        if (down || !waitForEngine()) {
             down = true;
             return "engine down in phase " + ph + ": " + lastError;
         }
         String now = started == null ? null : startTime();
         if (now != null && !now.equals(started))
             return "engine restarted in phase " + ph + " (pg_postmaster_start_time " + started + " -> " + now + ")";
+        // a crash no runner met, for example between two phases, still fails the run
+        String e = epoch();
+        Set<String> met = crashEpochs();
+        if (e != null && epoch != null && !e.equals(epoch) && !met.contains(e) && !met.contains("")) {
+            lateCrashes.add(new HandleException.CrashEvent(e, null, System.currentTimeMillis(), "server crash in phase " + ph + " that no runner met (the server's epoch changed)"));
+            log.error("Concurrent run: the server crashed in phase " + ph + " and no runner met it");
+        }
+        if (e != null) epoch = e;
         for (Child c : cs) {
             if (c.rc != 0 && c.rc != 1) return "runner JVM " + c.name + " died (exit code " + c.rc + ")";
         }
         if (ph.equals("queue")) {
-            File stop = new File(dir, "Q.stop");
-            // as a serial run stops at a server crash
-            if (stop.isFile()) return "queue stopped after a lost server connection: " + String.join(" | ", lines(stop));
             String bad = claimCheck();
             if (bad != null) return "queue claim check failed: " + bad;
         }
@@ -483,17 +501,17 @@ final class ConcurrentRun {
         if (t.isAlive()) {
             lastError = "no answer to select 1 in 30 s";
         } else if (err[0] == null) {
-            failsInRow.set(0);
+            failingSince = 0L;
             return true;
         } else if (!connectionFailure(err[0])) {
             // e.g. too many connections or a changed login: the engine answers
             log.warn("Concurrent run: engine check error, not counted as down: " + err[0]);
-            failsInRow.set(0);
+            failingSince = 0L;
             return true;
         } else {
             lastError = err[0].toString();
         }
-        failsInRow.incrementAndGet();
+        if (failingSince == 0L) failingSince = System.currentTimeMillis();
         return false;
     }
 
@@ -525,6 +543,26 @@ final class ConcurrentRun {
         }
     }
 
+    /* The server's epoch (see HandleException), or null if it cannot be read. */
+    String epoch() {
+        try {
+            return pgScalar("select backend_start::text from pg_stat_activity where backend_type = 'checkpointer'");
+        } catch (SQLException ex) {
+            return null;
+        }
+    }
+
+    /* The epochs of the crashes the children met so far. */
+    Set<String> crashEpochs() {
+        Set<String> out = new HashSet<>();
+        for (Child c : children)
+            for (String l : lines(new File(c.dir, CHILD_CRASHES))) {
+                HandleException.CrashEvent ev = HandleException.crashParse(l);
+                if (ev != null) out.add(ev.epoch);
+            }
+        return out;
+    }
+
     /* pg_postmaster_start_time(), or null if it cannot be read */
     String startTime() {
         try {
@@ -533,6 +571,22 @@ final class ConcurrentRun {
             log.warn("Concurrent run: cannot read pg_postmaster_start_time(): " + e);
             return null;
         }
+    }
+
+    /*
+     * The engine answers, or comes back within the time the runners wait (HandleException.crashWaitForServer, counted
+     * from the first failed check), so that the parent does not start a second wait.
+     */
+    boolean waitForEngine() throws InterruptedException {
+        if (ping()) return true;
+        HandleException.CrashRecovery r = HandleException.crashWaitForServer(failingSince);
+        if (r.interrupted) throw new InterruptedException();
+        if (!r.up) {
+            lastError = r.why + "; last error: " + r.lastError;
+            return false;
+        }
+        failingSince = 0L;
+        return true;
     }
 
     boolean pingWithRetry() throws InterruptedException {
@@ -551,9 +605,10 @@ final class ConcurrentRun {
                 return;
             }
             if (live.isEmpty() || !"queue".equals(phase)) continue;
-            if (!ping() && failsInRow.get() >= 3) {
+            // a crash is no reason to stop: the runners wait for the server to recover (HandleException)
+            if (!ping() && System.currentTimeMillis() - failingSince >= crashRecoveryTimeout * 1000L) {
                 down = true;
-                log.error("Concurrent run: engine down (3 failed checks: " + lastError + "), stopping the runner JVMs");
+                log.error("Concurrent run: engine down (no answer for " + crashRecoveryTimeout + " s: " + lastError + "), stopping the runner JVMs");
                 killAll();
             }
         }
@@ -950,8 +1005,13 @@ final class ConcurrentRun {
 
     /* Merge the children's results in plan order; a planned file without one fails. */
     void collect() {
+        crashes.addAll(lateCrashes);
         Map<String, Deque<Result>> got = new HashMap<>();
         for (Child c : children) {
+            for (String l : lines(new File(c.dir, CHILD_CRASHES))) {
+                HandleException.CrashEvent ev = HandleException.crashParse(l);
+                if (ev != null) crashes.add(ev);
+            }
             for (String l : lines(new File(c.dir, CHILD_RESULTS))) {
                 String[] f = l.split("\t", -1);
                 if (f.length != 4) continue;   // a line cut by a killed JVM
@@ -1031,6 +1091,8 @@ final class ConcurrentRun {
         List<String> out = new ArrayList<>();
         if (invalid != null) out.add("INVALID: " + invalid);
         if (!missing.isEmpty()) out.add(missing.size() + " planned file(s) have no result");
+        // the files that ran into the crash fail by themselves; this also covers a crash with no file running
+        if (!crashes.isEmpty()) out.add(HandleException.crashGroups(crashes).size() + " server crash(es), see SERVER CRASHES in the summary");
         return out;
     }
 }

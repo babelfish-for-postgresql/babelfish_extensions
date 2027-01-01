@@ -158,6 +158,13 @@ public class CompareResults {
                     updateCount = stmt.getUpdateCount();
                 } catch (SQLException e) {
                     handleSQLExceptionWithFile(e, bw, logger);
+                    // a lost connection or a closed statement fails every call, so retrying would never end
+                    if (HandleException.isConnectionLoss(e)) return;
+                    try {
+                        if (stmt.isClosed()) return;
+                    } catch (SQLException ce) {
+                        return;
+                    }
                 }
                 resultsProcessed++;
             } while (exceptionOccurred);
