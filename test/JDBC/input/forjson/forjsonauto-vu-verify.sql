@@ -1,110 +1,110 @@
-SELECT * FROM forjson_vu_v_1
+SELECT * FROM ha5ea60_forjson_vu_v_1
 GO
 
-SELECT * FROM forjson_vu_v_2
+SELECT * FROM ha5ea60_forjson_vu_v_2
 GO
 
-SELECT * FROM forjson_vu_v_3
+SELECT * FROM ha5ea60_forjson_vu_v_3
 GO
 
-SELECT * FROM forjson_vu_v_4
+SELECT * FROM ha5ea60_forjson_vu_v_4
 GO
 
-SELECT * FROM forjson_vu_v_5
+SELECT * FROM ha5ea60_forjson_vu_v_5
 GO
 
-SELECT * FROM forjson_vu_v_6
+SELECT * FROM ha5ea60_forjson_vu_v_6
 GO
 
-SELECT * FROM forjson_vu_v_7
+SELECT * FROM ha5ea60_forjson_vu_v_7
 GO
 
-SELECT * FROM forjson_vu_v_8
+SELECT * FROM ha5ea60_forjson_vu_v_8
 GO
 
-SELECT * FROM forjson_vu_v_9
+SELECT * FROM ha5ea60_forjson_vu_v_9
 GO
 
-SELECT * FROM forjson_vu_v_10
+SELECT * FROM ha5ea60_forjson_vu_v_10
 GO
 
-SELECT * FROM forjson_vu_v_11
+SELECT * FROM ha5ea60_forjson_vu_v_11
 GO
 
-SELECT * FROM forjson_vu_v_12
+SELECT * FROM ha5ea60_forjson_vu_v_12
 GO
 
-SELECT * FROM forjson_vu_v_13
+SELECT * FROM ha5ea60_forjson_vu_v_13
 GO
 
-SELECT * FROM forjson_vu_v_14
+SELECT * FROM ha5ea60_forjson_vu_v_14
 GO
 
-EXECUTE forjson_vu_p_1
+EXECUTE ha5ea60_forjson_vu_p_1
 GO
 
-EXECUTE forjson_vu_p_2
+EXECUTE ha5ea60_forjson_vu_p_2
 GO
 
-EXECUTE forjson_vu_p_3
+EXECUTE ha5ea60_forjson_vu_p_3
 GO
 
-EXECUTE forjson_vu_p_4
+EXECUTE ha5ea60_forjson_vu_p_4
 GO
 
-EXECUTE forjson_vu_p_5
+EXECUTE ha5ea60_forjson_vu_p_5
 GO
 
-EXECUTE forjson_vu_p_6
+EXECUTE ha5ea60_forjson_vu_p_6
 GO
 
-EXECUTE forjson_vu_p_7
+EXECUTE ha5ea60_forjson_vu_p_7
 GO
 
-EXECUTE forjson_vu_p_8
+EXECUTE ha5ea60_forjson_vu_p_8
 GO
 
-EXECUTE forjson_vu_p_9
+EXECUTE ha5ea60_forjson_vu_p_9
 GO
 
-EXECUTE forjson_vu_p_10
+EXECUTE ha5ea60_forjson_vu_p_10
 GO
 
-EXECUTE forjson_vu_p_11
+EXECUTE ha5ea60_forjson_vu_p_11
 GO
 
-EXECUTE forjson_vu_p_12
+EXECUTE ha5ea60_forjson_vu_p_12
 GO
 
-EXECUTE forjson_vu_p_13
+EXECUTE ha5ea60_forjson_vu_p_13
 GO
 
-EXECUTE forjson_vu_p_14
+EXECUTE ha5ea60_forjson_vu_p_14
 GO
 
-EXECUTE forjson_vu_p_15
+EXECUTE ha5ea60_forjson_vu_p_15
 GO
 
 SELECT forjson_vu_f_2()
 GO
 
-INSERT INTO forjson_auto_vu_t_users VALUES (1, 'e', 'o', 'testemail3')
+INSERT INTO ha5ea60_forjson_auto_vu_t_users VALUES (1, 'e', 'o', 'testemail3')
 go
 
 /* BABEL-5910 - Crash inside strcmp(), under buildJsonEntry() */
 
 -- Should fail gracefully with proper error message rather than crash
-SELECT 1+2 , firstname as [NULL] FROM forjson_auto_vu_t_users FOR JSON AUTO;
+SELECT 1+2 , firstname as [NULL] FROM ha5ea60_forjson_auto_vu_t_users FOR JSON AUTO;
 GO
 
 select 1+2 as 'a' for json auto;
 GO
 
-select NULL as [NULL] from forjson_auto_vu_t_users for json auto;
+select NULL as [NULL] from ha5ea60_forjson_auto_vu_t_users for json auto;
 GO
 
 -- empty result set
-SELECT * FROM forjson_auto_vu_t_users WHERE 1=0 FOR JSON AUTO;
+SELECT * FROM ha5ea60_forjson_auto_vu_t_users WHERE 1=0 FOR JSON AUTO;
 GO
 
 -- NULL testing
@@ -126,13 +126,13 @@ GO
 
 -- long alias name test check
 SELECT id as "ThisIsAnExtremelyLongColumnNameThatExceedsTheNormalLimitForColumnNamesInMostDatabaseSystemsIncludingPostgreSQL.id"
-FROM forjson_auto_vu_t_users
+FROM ha5ea60_forjson_auto_vu_t_users
 FOR JSON AUTO;
 GO
 
 -- greater than 128, should error out
 SELECT id as "ThisIsAnExtremelyLongColumnNameThatExceedsTheNormalLimitForColumnNamesInMostDatabaseSystemsIncludingPostgreSQLAndShouldTriggerOurHashKeyTruncationWarningWithoutCrashing.id"
-FROM forjson_auto_vu_t_users
+FROM ha5ea60_forjson_auto_vu_t_users
 FOR JSON AUTO;
 GO
 

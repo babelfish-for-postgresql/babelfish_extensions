@@ -1,5 +1,5 @@
 -- tsql
-CREATE PROCEDURE tsql_interop_proc1
+CREATE PROCEDURE h08ffde_tsql_interop_proc1
 AS
 SELECT CAST('$1.0909' AS money);
 EXEC [public].pg_interop_proc2;
@@ -11,7 +11,7 @@ CREATE PROCEDURE pg_interop_proc1()
 AS
 $$
 BEGIN
-    CALL master_dbo.tsql_interop_proc1();
+    CALL master_dbo.h08ffde_tsql_interop_proc1();
 END
 $$ LANGUAGE PLPGSQL;
 GO
@@ -42,8 +42,8 @@ GO
 ~~ERROR (Code: 0)~~
 
 ~~ERROR (Message: ERROR: invalid transaction command
-  Where: PL/tsql function master_dbo.tsql_interop_proc1() line 3 at SQL statement
-SQL statement "CALL master_dbo.tsql_interop_proc1()"
+  Where: PL/tsql function master_dbo.h08ffde_tsql_interop_proc1() line 3 at SQL statement
+SQL statement "CALL master_dbo.h08ffde_tsql_interop_proc1()"
 PL/pgSQL function pg_interop_proc1() line 3 at CALL
     Server SQLState: 2D000)~~
 
@@ -53,11 +53,11 @@ DROP PROCEDURE pg_interop_proc2
 GO
 
 -- tsql
-DROP PROCEDURE tsql_interop_proc1
+DROP PROCEDURE h08ffde_tsql_interop_proc1
 GO
 
 -- tsql
-CREATE PROCEDURE tsql_interop_proc1
+CREATE PROCEDURE h08ffde_tsql_interop_proc1
 AS
 EXEC [public].pg_interop_proc1;
 GO
@@ -66,35 +66,35 @@ CREATE PROCEDURE pg_interop_proc1()
 AS
 $$
 BEGIN
-    CALL master_dbo.tsql_interop_proc2();
+    CALL master_dbo.h08ffde_tsql_interop_proc2();
 END
 $$ LANGUAGE PLPGSQL;
 GO
 -- tsql
-CREATE PROCEDURE tsql_interop_proc2
+CREATE PROCEDURE h08ffde_tsql_interop_proc2
 AS
 SELECT 1/0;
 GO
 
 -- tsql
-EXEC tsql_interop_proc1
+EXEC h08ffde_tsql_interop_proc1
 GO
 ~~ERROR (Code: 8134)~~
 
 ~~ERROR (Message: division by zero)~~
 
 -- psql
-CALL master_dbo.tsql_interop_proc1()
+CALL master_dbo.h08ffde_tsql_interop_proc1()
 GO
 ~~ERROR (Code: 0)~~
 
 ~~ERROR (Message: ERROR: division by zero
   Where: SQL statement "SELECT 1/0"
-PL/tsql function master_dbo.tsql_interop_proc2() line 1 at SQL statement
-SQL statement "CALL master_dbo.tsql_interop_proc2()"
+PL/tsql function master_dbo.h08ffde_tsql_interop_proc2() line 1 at SQL statement
+SQL statement "CALL master_dbo.h08ffde_tsql_interop_proc2()"
 PL/pgSQL function pg_interop_proc1() line 3 at CALL
 SQL statement "EXEC [public].pg_interop_proc1"
-PL/tsql function master_dbo.tsql_interop_proc1() line 1 at EXEC
+PL/tsql function master_dbo.h08ffde_tsql_interop_proc1() line 1 at EXEC
     Server SQLState: 22012)~~
 
 
@@ -177,9 +177,9 @@ DROP PROCEDURE pg_interop_proc1
 GO
 
 -- tsql
-DROP PROCEDURE tsql_interop_proc1
+DROP PROCEDURE h08ffde_tsql_interop_proc1
 GO
-DROP PROCEDURE tsql_interop_proc2
+DROP PROCEDURE h08ffde_tsql_interop_proc2
 GO
 DROP PROCEDURE tsql_interop_proc_sp_exec
 GO

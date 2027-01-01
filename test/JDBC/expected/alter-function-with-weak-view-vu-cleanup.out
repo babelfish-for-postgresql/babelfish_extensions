@@ -12,13 +12,13 @@ DROP VIEW IF EXISTS dbo.category_analytics
 GO
 DROP VIEW IF EXISTS dbo.order_details_extended
 GO
-DROP VIEW IF EXISTS dbo.high_value_orders
+DROP VIEW IF EXISTS dbo.h7aa210_high_value_orders
 GO
 DROP VIEW IF EXISTS dbo.category_summaries
 GO
 DROP FUNCTION IF EXISTS dbo.calculate_tax
 GO
-DROP FUNCTION IF EXISTS dbo.calculate_discount
+DROP FUNCTION IF EXISTS dbo.h7aa210_calculate_discount
 GO
 DROP FUNCTION IF EXISTS dbo.calculate_base_price
 GO
@@ -36,5 +36,5 @@ DROP FUNCTION IF EXISTS dbo.get_orders_by_amount
 GO
 DROP FUNCTION IF EXISTS dbo.get_order_summary
 GO
-DROP TABLE IF EXISTS orders
+DROP TABLE IF EXISTS h7aa210_orders
 GO

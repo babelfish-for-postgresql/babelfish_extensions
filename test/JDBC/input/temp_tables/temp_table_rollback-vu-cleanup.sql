@@ -1,4 +1,4 @@
-DROP VIEW enr_view
+DROP VIEW h6da299_enr_view
 GO
 
 DROP TYPE temp_table_type
@@ -7,7 +7,7 @@ GO
 DROP PROCEDURE test_rollback_in_proc
 GO
 
-DROP PROCEDURE implicit_rollback_in_proc
+DROP PROCEDURE h6da299_implicit_rollback_in_proc
 GO
 
 DROP PROCEDURE tv_base_rollback
@@ -38,16 +38,16 @@ DROP PROCEDURE test_alter_index_truncate_cache_fix
 GO
 
 
-DROP PROC p_drop
+DROP PROC h6da299_p_drop
 GO
 
 DROP PROC p_drop_multi
 GO
 
-DROP PROC p_outer
+DROP PROC h6da299_p_outer
 GO
 
-DROP PROC p_inner
+DROP PROC h6da299_p_inner
 GO
 
 DROP PROC p_trans_drop

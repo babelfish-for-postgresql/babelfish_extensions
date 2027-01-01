@@ -18,15 +18,15 @@ DROP TABLE IF EXISTS pk_middle
 
 #Test case 4: Multi-Table LEFT JOIN (3 tables, no FK constraint)
 DROP TABLE IF EXISTS order_items
-DROP TABLE IF EXISTS orders
-DROP TABLE IF EXISTS customers
-CREATE TABLE customers (customer_id INT PRIMARY KEY, customer_name VARCHAR(100) NOT NULL, city VARCHAR(50))
-CREATE TABLE orders (order_id INT PRIMARY KEY, customer_id INT NOT NULL, order_date DATETIME NOT NULL, status VARCHAR(20))
+DROP TABLE IF EXISTS hc98e80_orders
+DROP TABLE IF EXISTS hc98e80_customers
+CREATE TABLE hc98e80_customers (customer_id INT PRIMARY KEY, customer_name VARCHAR(100) NOT NULL, city VARCHAR(50))
+CREATE TABLE hc98e80_orders (order_id INT PRIMARY KEY, customer_id INT NOT NULL, order_date DATETIME NOT NULL, status VARCHAR(20))
 CREATE TABLE order_items (item_id INT PRIMARY KEY, order_id INT NOT NULL, product_name VARCHAR(100), quantity INT)
-fillschema_test#!#SELECT * FROM customers c LEFT JOIN orders o ON c.customer_id = o.customer_id LEFT JOIN order_items oi ON o.order_id = oi.order_id
+fillschema_test#!#SELECT * FROM hc98e80_customers c LEFT JOIN hc98e80_orders o ON c.customer_id = o.customer_id LEFT JOIN order_items oi ON o.order_id = oi.order_id
 DROP TABLE IF EXISTS order_items
-DROP TABLE IF EXISTS orders
-DROP TABLE IF EXISTS customers
+DROP TABLE IF EXISTS hc98e80_orders
+DROP TABLE IF EXISTS hc98e80_customers
 
 #Test case 5: UNIQUE Nullable Column
 DROP TABLE IF EXISTS rule2b_unique_null

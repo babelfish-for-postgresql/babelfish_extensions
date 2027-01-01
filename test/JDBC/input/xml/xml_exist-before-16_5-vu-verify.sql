@@ -207,10 +207,10 @@ DECLARE @xml XML = '<artists> <artist name="John Doe"/> <artist name="Edward Poe
 SELECT @xml  .  exist  ('/artists/artist/@name'  )
 GO
 
-SELECT XmlColumn   . exist    ('/artists/artist/@name'  ) FROM babel_5222_xml_exist_t1
+SELECT XmlColumn   . exist    ('/artists/artist/@name'  ) FROM h0bc2b3_babel_5222_xml_exist_t1
 GO
 
-SELECT babel_5222_xml_exist_t1 .   XmlColumn   . exist    ('/artists/artist/@name'  ) FROM babel_5222_xml_exist_t1
+SELECT h0bc2b3_babel_5222_xml_exist_t1 .   XmlColumn   . exist    ('/artists/artist/@name'  ) FROM h0bc2b3_babel_5222_xml_exist_t1
 GO
 
 -- Tests with different case
@@ -280,19 +280,19 @@ DECLARE @xml BIT = 1
 SELECT @xml.exist('/artists/artist/@name')
 GO
 
-SELECT XmlColumn.exist('/artists/artist/@name') FROM babel_5222_xml_exist_text
+SELECT XmlColumn.exist('/artists/artist/@name') FROM h0bc2b3_babel_5222_xml_exist_text
 GO
 
 -- UDT on type VARCHAR
-SELECT VarUDTColumn.exist('/artists/artist/@name') FROM babel_5222_xml_exist_udt
+SELECT VarUDTColumn.exist('/artists/artist/@name') FROM h0bc2b3_babel_5222_xml_exist_udt
 GO
 
 -- UDT on type IMAGE
-SELECT ImageUDTColumn.exist('/artists/artist/@name') FROM babel_5222_xml_exist_udt
+SELECT ImageUDTColumn.exist('/artists/artist/@name') FROM h0bc2b3_babel_5222_xml_exist_udt
 GO
 
 -- UDT on type XML
-SELECT XmlUDTColumn.exist('/artists/artist/@name') FROM babel_5222_xml_exist_udt
+SELECT XmlUDTColumn.exist('/artists/artist/@name') FROM h0bc2b3_babel_5222_xml_exist_udt
 GO
 
 -- NULL values
@@ -309,21 +309,21 @@ SELECT @xml.exist(NULL)
 GO
 
 -- column as input argument
-SELECT XmlColumn.exist('/artists/artist/@name') FROM babel_5222_xml_exist_t1
+SELECT XmlColumn.exist('/artists/artist/@name') FROM h0bc2b3_babel_5222_xml_exist_t1
 GO
 
-SELECT babel_5222_xml_exist_t1.XmlColumn.exist('/artists/artist/@name') FROM babel_5222_xml_exist_t1
+SELECT h0bc2b3_babel_5222_xml_exist_t1.XmlColumn.exist('/artists/artist/@name') FROM h0bc2b3_babel_5222_xml_exist_t1
 GO
 
-SELECT dbo.babel_5222_xml_exist_t1.XmlColumn.exist('/artists/artist/@name') FROM babel_5222_xml_exist_t1
+SELECT dbo.h0bc2b3_babel_5222_xml_exist_t1.XmlColumn.exist('/artists/artist/@name') FROM h0bc2b3_babel_5222_xml_exist_t1
 GO
 
 SELECT Id, CASE WHEN XmlColumn.exist('/Root/Child1') = 1 THEN 'The Child1 element exists' ELSE 'The Child1 element does not exist' END AS Result
-FROM babel_5222_xml_exist_t2;
+FROM h0bc2b3_babel_5222_xml_exist_t2;
 GO
 
 SELECT Id, CASE WHEN XmlColumn.exist('/Root/Child2') = 1 THEN 'The Child2 element exists' ELSE 'The Child2 element does not exist' END AS Result
-FROM babel_5222_xml_exist_t2 ORDER BY Id;
+FROM h0bc2b3_babel_5222_xml_exist_t2 ORDER BY Id;
 GO
 
 -- Exist function called on SUBQUERY
@@ -341,10 +341,10 @@ SELECT (CAST('<artists> <artist name="John Doe"/> <artist name="Edward Poe"/> <a
 GO
 
 -- Exist function called on function_call
-SELECT babel_5222_xml_exist_func1().exist('/artists/artist/@name')
+SELECT h0bc2b3_babel_5222_xml_exist_func1().exist('/artists/artist/@name')
 GO
 
-SELECT dbo.babel_5222_xml_exist_func1().exist('/artists/artist/@name')
+SELECT dbo.h0bc2b3_babel_5222_xml_exist_func1().exist('/artists/artist/@name')
 GO
 
 -- Exist function called on spatial function -- this will throw error, only to test nested rewrites
@@ -402,57 +402,57 @@ SELECT @xml.query('/artists').exist('/artists/artist/@name')
 GO
 
 -- Dependent objects
-SELECT * FROM babel_5222_xml_exist_dep_view
+SELECT * FROM h0bc2b3_babel_5222_xml_exist_dep_view
 GO
 
-EXEC babel_5222_xml_exist_dep_proc
+EXEC h0bc2b3_babel_5222_xml_exist_dep_proc
 GO
 
-SELECT babel_5222_xml_exist_dep_func()
+SELECT h0bc2b3_babel_5222_xml_exist_dep_func()
 GO
 
-SELECT * FROM babel_5222_xml_exist_itvf_func()
+SELECT * FROM h0bc2b3_babel_5222_xml_exist_itvf_func()
 GO
 
-INSERT INTO babel_5222_xml_exist_compcol VALUES (1, '<artist name="Rohit Bhagat" />')
+INSERT INTO h0bc2b3_babel_5222_xml_exist_compcol VALUES (1, '<artist name="Rohit Bhagat" />')
 GO
 
-INSERT INTO babel_5222_xml_exist_compcol VALUES (2, '<artist />')
+INSERT INTO h0bc2b3_babel_5222_xml_exist_compcol VALUES (2, '<artist />')
 GO
 
-SELECT col_xml, comp_col FROM babel_5222_xml_exist_compcol ORDER BY id
+SELECT col_xml, comp_col FROM h0bc2b3_babel_5222_xml_exist_compcol ORDER BY id
 GO
 
-INSERT INTO babel_5222_xml_exist_constraint VALUES ('<artist name="Rohit Bhagat" />')
+INSERT INTO h0bc2b3_babel_5222_xml_exist_constraint VALUES ('<artist name="Rohit Bhagat" />')
 GO
 
-INSERT INTO babel_5222_xml_exist_constraint VALUES ('<artist />')
+INSERT INTO h0bc2b3_babel_5222_xml_exist_constraint VALUES ('<artist />')
 GO
 
-SELECT student FROM babel_5222_xml_exist_school_details ORDER BY id
+SELECT student FROM h0bc2b3_babel_5222_xml_exist_school_details ORDER BY id
 GO
 
-INSERT INTO babel_5222_xml_exist_school_details VALUES (6, '<student classid="2" rollid="3" studentname="StudentF" />')
+INSERT INTO h0bc2b3_babel_5222_xml_exist_school_details VALUES (6, '<student classid="2" rollid="3" studentname="StudentF" />')
 GO
 
-INSERT INTO babel_5222_xml_exist_school_details VALUES (7, '<student rollid="4" studentname="StudentG" />')
+INSERT INTO h0bc2b3_babel_5222_xml_exist_school_details VALUES (7, '<student rollid="4" studentname="StudentG" />')
 GO
 
-INSERT INTO babel_5222_xml_exist_school_details VALUES (8, '<student classid="2" studentname="StudentH" />')
+INSERT INTO h0bc2b3_babel_5222_xml_exist_school_details VALUES (8, '<student classid="2" studentname="StudentH" />')
 GO
 
-INSERT INTO babel_5222_xml_exist_school_details VALUES (9, '<student classid="2" rollid="4" />')
+INSERT INTO h0bc2b3_babel_5222_xml_exist_school_details VALUES (9, '<student classid="2" rollid="4" />')
 GO
 
-INSERT INTO babel_5222_xml_exist_school_details VALUES (10, '<student classid="2" />')
+INSERT INTO h0bc2b3_babel_5222_xml_exist_school_details VALUES (10, '<student classid="2" />')
 GO
 
-UPDATE babel_5222_xml_exist_school_details
+UPDATE h0bc2b3_babel_5222_xml_exist_school_details
 SET student=CAST('<student classid="1" rollid="4" studentname="StudentG" />' as XML)
 WHERE id=7
 GO
 
-DELETE FROM babel_5222_xml_exist_school_details WHERE id=10
+DELETE FROM h0bc2b3_babel_5222_xml_exist_school_details WHERE id=10
 GO
 
 -- Tests when Quoted Identifier is OFF
@@ -466,10 +466,10 @@ DECLARE @xml XML = '<artists> <artist name="John Doe"/> <artist name="Edward Poe
 SELECT @xml.exist('/artists/artist/@name')
 GO
 
-SELECT XmlColumn.exist('/artists/artist/@name') FROM babel_5222_xml_exist_t1
+SELECT XmlColumn.exist('/artists/artist/@name') FROM h0bc2b3_babel_5222_xml_exist_t1
 GO
 
-SELECT babel_5222_xml_exist_t1.XmlColumn.exist('/artists/artist/@name') FROM babel_5222_xml_exist_t1
+SELECT h0bc2b3_babel_5222_xml_exist_t1.XmlColumn.exist('/artists/artist/@name') FROM h0bc2b3_babel_5222_xml_exist_t1
 GO
 
 SET QUOTED_IDENTIFIER ON

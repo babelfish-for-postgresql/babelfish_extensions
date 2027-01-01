@@ -9,18 +9,18 @@ CREATE VIEW dbo.order_discount_summary AS
 SELECT 
     order_id,
     total_amount,
-    dbo.calculate_discount(total_amount) AS discount_amount
+    dbo.h7aa210_calculate_discount(total_amount) AS discount_amount
 FROM 
-    orders
+    h7aa210_orders
 GO
 
 CREATE VIEW dbo.order_final_price AS
 SELECT 
     order_id,
     total_amount,
-    total_amount - dbo.calculate_discount(total_amount) AS final_price
+    total_amount - dbo.h7aa210_calculate_discount(total_amount) AS final_price
 FROM 
-    orders
+    h7aa210_orders
 GO
 
 CREATE VIEW dbo.order_pricing_details AS
@@ -31,7 +31,7 @@ SELECT
     dbo.calculate_tax(total_amount) AS tax_amount,
     dbo.calculate_final_price(total_amount) AS final_price
 FROM 
-    orders
+    h7aa210_orders
 GO
 
 CREATE VIEW dbo.order_regional_summary AS
@@ -41,7 +41,7 @@ SELECT
     'NY' as region_code,
     dbo.calculate_regional_tax(o.total_amount, 'NY') AS tax_amount
 FROM 
-    orders o
+    h7aa210_orders o
 GO
 
 CREATE VIEW dbo.category_analytics AS
@@ -51,7 +51,7 @@ SELECT
     SUM(total_amount) as total_sales,
     dbo.get_category_average(category) as category_average
 FROM 
-    orders
+    h7aa210_orders
 GROUP BY 
     category
 ORDER BY 
@@ -76,11 +76,11 @@ SELECT
         END
     ) as safe_discount
 FROM 
-    orders
+    h7aa210_orders
 GO
 
 -- Create views using TVFs
-CREATE VIEW dbo.high_value_orders AS
+CREATE VIEW dbo.h7aa210_high_value_orders AS
 SELECT * FROM dbo.get_orders_by_amount(500)
 GO
 
@@ -112,7 +112,7 @@ SELECT
     dbo.calculate_tax(total_amount) AS tax_amount,
     total_amount + dbo.calculate_tax(total_amount) AS total_with_tax
 FROM 
-    orders;
+    h7aa210_orders;
 GO
 
 SELECT * FROM dbo.order_summary;
@@ -143,7 +143,7 @@ SELECT * FROM dbo.order_final_price
 GO
 
 -- Alter function to change body
-ALTER FUNCTION dbo.calculate_discount(@amount DECIMAL(18,2))
+ALTER FUNCTION dbo.h7aa210_calculate_discount(@amount DECIMAL(18,2))
 RETURNS DECIMAL(18,2)
 AS
 BEGIN
@@ -213,7 +213,7 @@ AS
 BEGIN
     DECLARE @avg_amount DECIMAL(18,2)
     SELECT @avg_amount = AVG(total_amount * 1.1) -- Add 10% to average
-    FROM orders
+    FROM h7aa210_orders
     WHERE category = @category
     RETURN ISNULL(@avg_amount, 0)
 END
@@ -269,7 +269,7 @@ GO
 ------------------------------------------------------------------------------
 
 -- Test Inline TVF
-SELECT * FROM dbo.high_value_orders
+SELECT * FROM dbo.h7aa210_high_value_orders
 GO
 
 -- Alter Inline TVF
@@ -289,15 +289,15 @@ RETURN
             ELSE 'Medium'
         END as value_category -- Added new column
     FROM 
-        orders
+        h7aa210_orders
     WHERE 
         total_amount >= @min_amount
 )
 GO
 
-SELECT * FROM dbo.high_value_orders
+SELECT * FROM dbo.h7aa210_high_value_orders
 GO
-SELECT * FROM dbo.high_value_orders -- Should now include value_category
+SELECT * FROM dbo.h7aa210_high_value_orders -- Should now include value_category
 GO
 
 -- Test Multi-Statement TVF
@@ -324,7 +324,7 @@ BEGIN
         AVG(total_amount) as avg_amount,
         MAX(total_amount) as max_amount -- Added new column
     FROM 
-        orders
+        h7aa210_orders
     WHERE 
         category = @category
     GROUP BY 

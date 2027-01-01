@@ -1,19 +1,19 @@
 #1 CREATE TABLE with primary and unique keyword
-CREATE TABLE tmp(a int PRIMARY KEY, b int UNIQUE);
-INSERT INTO tmp(a,b) values(1,1);
+CREATE TABLE heded0e_tmp(a int PRIMARY KEY, b int UNIQUE);
+INSERT INTO heded0e_tmp(a,b) values(1,1);
 ~~ROW COUNT: 1~~
 
-INSERT INTO tmp(a,b) values(2,2);
+INSERT INTO heded0e_tmp(a,b) values(2,2);
 ~~ROW COUNT: 1~~
 
-SELECT * FROM tmp;
+SELECT * FROM heded0e_tmp;
 ~~START~~
 int#!#int
 1#!#1
 2#!#2
 ~~END~~
 
-DROP TABLE tmp;
+DROP TABLE heded0e_tmp;
 
 #2 2 table with foreign key relation
 #CREATE TABLE tmp1(b int PRIMARY KEY);
@@ -36,41 +36,41 @@ DROP TABLE tmp;
 #DROP TABLE tmp1;
 
 #4 CREATE TABLE with NOT NULL column
-CREATE TABLE tmp(a int PRIMARY KEY,b int NOT NULL);
-INSERT INTO tmp(a,b) values(1,1);
+CREATE TABLE heded0e_tmp(a int PRIMARY KEY,b int NOT NULL);
+INSERT INTO heded0e_tmp(a,b) values(1,1);
 ~~ROW COUNT: 1~~
 
-INSERT INTO tmp(a,b) values(2,1);
+INSERT INTO heded0e_tmp(a,b) values(2,1);
 ~~ROW COUNT: 1~~
 
-#INSERT INTO tmp(a,b) values(2,NULL);
-SELECT * FROM tmp;
+#INSERT INTO heded0e_tmp(a,b) values(2,NULL);
+SELECT * FROM heded0e_tmp;
 ~~START~~
 int#!#int
 1#!#1
 2#!#1
 ~~END~~
 
-DROP TABLE tmp;
+DROP TABLE heded0e_tmp;
 
 #5 INSERTION and DELETION
-CREATE TABLE tmp(a int PRIMARY KEY);
-INSERT INTO tmp(a) VALUES(1);
+CREATE TABLE heded0e_tmp(a int PRIMARY KEY);
+INSERT INTO heded0e_tmp(a) VALUES(1);
 ~~ROW COUNT: 1~~
 
-INSERT INTO tmp(a) VALUES(2);
+INSERT INTO heded0e_tmp(a) VALUES(2);
 ~~ROW COUNT: 1~~
 
-INSERT INTO tmp(a) VALUES(3);
+INSERT INTO heded0e_tmp(a) VALUES(3);
 ~~ROW COUNT: 1~~
 
-INSERT INTO tmp(a) VALUES(4);
+INSERT INTO heded0e_tmp(a) VALUES(4);
 ~~ROW COUNT: 1~~
 
-INSERT INTO tmp(a) VALUES(5);
+INSERT INTO heded0e_tmp(a) VALUES(5);
 ~~ROW COUNT: 1~~
 
-SELECT * FROM tmp;
+SELECT * FROM heded0e_tmp;
 ~~START~~
 int
 1
@@ -80,71 +80,71 @@ int
 5
 ~~END~~
 
-DELETE FROM tmp WHERE a>2;
+DELETE FROM heded0e_tmp WHERE a>2;
 ~~ROW COUNT: 3~~
 
-SELECT * FROM tmp;
+SELECT * FROM heded0e_tmp;
 ~~START~~
 int
 1
 2
 ~~END~~
 
-DROP TABLE tmp;
+DROP TABLE heded0e_tmp;
 
 #6 IS NOT NULL condition in WHERE clause
-CREATE TABLE tmp(a int PRIMARY KEY,b int);
-INSERT INTO tmp(a,b) values(1,1);
+CREATE TABLE heded0e_tmp(a int PRIMARY KEY,b int);
+INSERT INTO heded0e_tmp(a,b) values(1,1);
 ~~ROW COUNT: 1~~
 
-INSERT INTO tmp(a,b) values(2,1);
+INSERT INTO heded0e_tmp(a,b) values(2,1);
 ~~ROW COUNT: 1~~
 
-INSERT INTO tmp(a,b) values(3,NULL);
+INSERT INTO heded0e_tmp(a,b) values(3,NULL);
 ~~ROW COUNT: 1~~
 
-INSERT INTO tmp(a,b) values(4,NULL);
+INSERT INTO heded0e_tmp(a,b) values(4,NULL);
 ~~ROW COUNT: 1~~
 
-SELECT * FROM tmp WHERE b IS NOT NULL;
+SELECT * FROM heded0e_tmp WHERE b IS NOT NULL;
 ~~START~~
 int#!#int
 1#!#1
 2#!#1
 ~~END~~
 
-DROP TABLE tmp;
+DROP TABLE heded0e_tmp;
 
 #7 Add new column using ALTER TABLE
-CREATE TABLE tmp(a int PRIMARY KEY);
-INSERT INTO tmp(a) VALUES(1);
+CREATE TABLE heded0e_tmp(a int PRIMARY KEY);
+INSERT INTO heded0e_tmp(a) VALUES(1);
 ~~ROW COUNT: 1~~
 
-INSERT INTO tmp(a) VALUES(2);
+INSERT INTO heded0e_tmp(a) VALUES(2);
 ~~ROW COUNT: 1~~
 
-SELECT * FROM tmp;
+SELECT * FROM heded0e_tmp;
 ~~START~~
 int
 1
 2
 ~~END~~
 
-ALTER TABLE tmp ADD b VARCHAR(20) NULL;
-SELECT * FROM tmp;
+ALTER TABLE heded0e_tmp ADD b VARCHAR(20) NULL;
+SELECT * FROM heded0e_tmp;
 ~~START~~
 int#!#varchar
 1#!#<NULL>
 2#!#<NULL>
 ~~END~~
 
-INSERT INTO tmp(a,b) VALUES(4,'Dipesh');
+INSERT INTO heded0e_tmp(a,b) VALUES(4,'Dipesh');
 ~~ROW COUNT: 1~~
 
-INSERT INTO tmp(a,b) VALUES(5,' Dipesh');
+INSERT INTO heded0e_tmp(a,b) VALUES(5,' Dipesh');
 ~~ROW COUNT: 1~~
 
-SELECT * FROM tmp;
+SELECT * FROM heded0e_tmp;
 ~~START~~
 int#!#varchar
 1#!#<NULL>
@@ -153,38 +153,38 @@ int#!#varchar
 5#!# Dipesh
 ~~END~~
 
-DROP TABLE tmp;
+DROP TABLE heded0e_tmp;
 
 #8 Repeated #8 with default value for newly added col
-CREATE TABLE tmp(a int PRIMARY KEY);
-INSERT INTO tmp(a) VALUES(1);
+CREATE TABLE heded0e_tmp(a int PRIMARY KEY);
+INSERT INTO heded0e_tmp(a) VALUES(1);
 ~~ROW COUNT: 1~~
 
-INSERT INTO tmp(a) VALUES(2);
+INSERT INTO heded0e_tmp(a) VALUES(2);
 ~~ROW COUNT: 1~~
 
-SELECT * FROM tmp;
+SELECT * FROM heded0e_tmp;
 ~~START~~
 int
 1
 2
 ~~END~~
 
-ALTER TABLE tmp ADD b VARCHAR(20) DEFAULT 'Dipesj';
-SELECT * FROM tmp;
+ALTER TABLE heded0e_tmp ADD b VARCHAR(20) DEFAULT 'Dipesj';
+SELECT * FROM heded0e_tmp;
 ~~START~~
 int#!#varchar
 1#!#Dipesj
 2#!#Dipesj
 ~~END~~
 
-INSERT INTO tmp(a,b) VALUES(4,'Dipesh');
+INSERT INTO heded0e_tmp(a,b) VALUES(4,'Dipesh');
 ~~ROW COUNT: 1~~
 
-INSERT INTO tmp(a,b) VALUES(5,' Dipesh');
+INSERT INTO heded0e_tmp(a,b) VALUES(5,' Dipesh');
 ~~ROW COUNT: 1~~
 
-SELECT * FROM tmp;
+SELECT * FROM heded0e_tmp;
 ~~START~~
 int#!#varchar
 1#!#Dipesj
@@ -193,38 +193,38 @@ int#!#varchar
 5#!# Dipesh
 ~~END~~
 
-DROP TABLE tmp;
+DROP TABLE heded0e_tmp;
 
 #9 Change datatype of existing column using ALTER TABLE
-CREATE TABLE tmp(a int PRIMARY KEY,b int);
-INSERT INTO tmp(a,b) VALUES(1,1);
+CREATE TABLE heded0e_tmp(a int PRIMARY KEY,b int);
+INSERT INTO heded0e_tmp(a,b) VALUES(1,1);
 ~~ROW COUNT: 1~~
 
-INSERT INTO tmp(a,b) VALUES(2,2);
+INSERT INTO heded0e_tmp(a,b) VALUES(2,2);
 ~~ROW COUNT: 1~~
 
-SELECT * FROM tmp;
+SELECT * FROM heded0e_tmp;
 ~~START~~
 int#!#int
 1#!#1
 2#!#2
 ~~END~~
 
-ALTER TABLE tmp ALTER COLUMN b VARCHAR(10);
-SELECT * FROM tmp;
+ALTER TABLE heded0e_tmp ALTER COLUMN b VARCHAR(10);
+SELECT * FROM heded0e_tmp;
 ~~START~~
 int#!#varchar
 1#!#1
 2#!#2
 ~~END~~
 
-INSERT INTO tmp(a,b) VALUES(4,'Dipesh');
+INSERT INTO heded0e_tmp(a,b) VALUES(4,'Dipesh');
 ~~ROW COUNT: 1~~
 
-INSERT INTO tmp(a,b) VALUES(5,' Dipesh');
+INSERT INTO heded0e_tmp(a,b) VALUES(5,' Dipesh');
 ~~ROW COUNT: 1~~
 
-SELECT * FROM tmp;
+SELECT * FROM heded0e_tmp;
 ~~START~~
 int#!#varchar
 1#!#1
@@ -233,26 +233,26 @@ int#!#varchar
 5#!# Dipesh
 ~~END~~
 
-DROP TABLE tmp;
+DROP TABLE heded0e_tmp;
 
 #10 UPDATE TABLE with fancy condition
-CREATE TABLE tmp(a int PRIMARY KEY,b int);
-INSERT INTO tmp(a,b) VALUES(1,1);
+CREATE TABLE heded0e_tmp(a int PRIMARY KEY,b int);
+INSERT INTO heded0e_tmp(a,b) VALUES(1,1);
 ~~ROW COUNT: 1~~
 
-INSERT INTO tmp(a,b) VALUES(2,2);
+INSERT INTO heded0e_tmp(a,b) VALUES(2,2);
 ~~ROW COUNT: 1~~
 
-INSERT INTO tmp(a,b) VALUES(3,3);
+INSERT INTO heded0e_tmp(a,b) VALUES(3,3);
 ~~ROW COUNT: 1~~
 
-INSERT INTO tmp(a,b) VALUES(4,4);
+INSERT INTO heded0e_tmp(a,b) VALUES(4,4);
 ~~ROW COUNT: 1~~
 
-INSERT INTO tmp(a,b) VALUES(5,5);
+INSERT INTO heded0e_tmp(a,b) VALUES(5,5);
 ~~ROW COUNT: 1~~
 
-SELECT * FROM tmp;
+SELECT * FROM heded0e_tmp;
 ~~START~~
 int#!#int
 1#!#1
@@ -262,10 +262,10 @@ int#!#int
 5#!#5
 ~~END~~
 
-UPDATE tmp SET b=b+1 WHERE b>2;
+UPDATE heded0e_tmp SET b=b+1 WHERE b>2;
 ~~ROW COUNT: 3~~
 
-SELECT * FROM tmp;
+SELECT * FROM heded0e_tmp;
 ~~START~~
 int#!#int
 1#!#1
@@ -275,26 +275,26 @@ int#!#int
 5#!#6
 ~~END~~
 
-DROP TABLE tmp;
+DROP TABLE heded0e_tmp;
 
 #11 DROP some column using ALTER TABLE
-CREATE TABLE tmp(a int PRIMARY KEY,b int);
-INSERT INTO tmp(a,b) VALUES(1,1);
+CREATE TABLE heded0e_tmp(a int PRIMARY KEY,b int);
+INSERT INTO heded0e_tmp(a,b) VALUES(1,1);
 ~~ROW COUNT: 1~~
 
-INSERT INTO tmp(a,b) VALUES(2,2);
+INSERT INTO heded0e_tmp(a,b) VALUES(2,2);
 ~~ROW COUNT: 1~~
 
-INSERT INTO tmp(a,b) VALUES(3,3);
+INSERT INTO heded0e_tmp(a,b) VALUES(3,3);
 ~~ROW COUNT: 1~~
 
-INSERT INTO tmp(a,b) VALUES(4,4);
+INSERT INTO heded0e_tmp(a,b) VALUES(4,4);
 ~~ROW COUNT: 1~~
 
-INSERT INTO tmp(a,b) VALUES(5,5);
+INSERT INTO heded0e_tmp(a,b) VALUES(5,5);
 ~~ROW COUNT: 1~~
 
-SELECT * FROM tmp;
+SELECT * FROM heded0e_tmp;
 ~~START~~
 int#!#int
 1#!#1
@@ -304,29 +304,29 @@ int#!#int
 5#!#5
 ~~END~~
 
-#ALTER TABLE tmp DROP COLUMN b;
-#INSERT INTO tmp(a) values (6);
-#SELECT * FROM tmp;
-DROP TABLE tmp;
+#ALTER TABLE heded0e_tmp DROP COLUMN b;
+#INSERT INTO heded0e_tmp(a) values (6);
+#SELECT * FROM heded0e_tmp;
+DROP TABLE heded0e_tmp;
 
 #12 CREATE TABLE with fancy constraint
-CREATE TABLE tmp(a int PRIMARY KEY CHECK (a>10),b int);
-INSERT INTO tmp(a,b) VALUES(11,1);
+CREATE TABLE heded0e_tmp(a int PRIMARY KEY CHECK (a>10),b int);
+INSERT INTO heded0e_tmp(a,b) VALUES(11,1);
 ~~ROW COUNT: 1~~
 
-INSERT INTO tmp(a,b) VALUES(12,2);
+INSERT INTO heded0e_tmp(a,b) VALUES(12,2);
 ~~ROW COUNT: 1~~
 
-INSERT INTO tmp(a,b) VALUES(13,3);
+INSERT INTO heded0e_tmp(a,b) VALUES(13,3);
 ~~ROW COUNT: 1~~
 
-INSERT INTO tmp(a,b) VALUES(14,4);
+INSERT INTO heded0e_tmp(a,b) VALUES(14,4);
 ~~ROW COUNT: 1~~
 
-INSERT INTO tmp(a,b) VALUES(15,5);
+INSERT INTO heded0e_tmp(a,b) VALUES(15,5);
 ~~ROW COUNT: 1~~
 
-SELECT * FROM tmp;
+SELECT * FROM heded0e_tmp;
 ~~START~~
 int#!#int
 11#!#1
@@ -336,9 +336,9 @@ int#!#int
 15#!#5
 ~~END~~
 
-DROP TABLE tmp;
+DROP TABLE heded0e_tmp;
 
-#CREATE PROCEDURE tmp AS
+#CREATE PROCEDURE heded0e_tmp AS
 #BEGIN
 #    CREATE TABLE dip(a int PRIMARY KEY CHECK (a>10),b int);
 #    INSERT INTO dip(a,b) VALUES(11,1);
@@ -351,27 +351,27 @@ DROP TABLE tmp;
 #END;
 
 #13 invoke simple stored procedure using EXECUTE
-EXECUTE tmp;
+EXECUTE heded0e_tmp;
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: procedure tmp() does not exist)~~
+~~ERROR (Message: procedure heded0e_tmp() does not exist)~~
 
 
 #14 invoke simple stored procedure using EXEC
-EXEC tmp;
+EXEC heded0e_tmp;
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: procedure tmp() does not exist)~~
+~~ERROR (Message: procedure heded0e_tmp() does not exist)~~
 
 
-#DROP PROCEDURE tmp;
+#DROP PROCEDURE heded0e_tmp;
 
 #15 UPDATE rows in existing table
-CREATE TABLE tmp(a int PRIMARY KEY,b int);
-INSERT INTO tmp(a,b) VALUES(1,1),(2,2),(3,3),(4,4),(5,5);
+CREATE TABLE heded0e_tmp(a int PRIMARY KEY,b int);
+INSERT INTO heded0e_tmp(a,b) VALUES(1,1),(2,2),(3,3),(4,4),(5,5);
 ~~ROW COUNT: 5~~
 
-SELECT * FROM tmp;
+SELECT * FROM heded0e_tmp;
 ~~START~~
 int#!#int
 1#!#1
@@ -381,10 +381,10 @@ int#!#int
 5#!#5
 ~~END~~
 
-UPDATE tmp SET b=b*2+1 WHERE (a>2);
+UPDATE heded0e_tmp SET b=b*2+1 WHERE (a>2);
 ~~ROW COUNT: 3~~
 
-SELECT * FROM tmp;
+SELECT * FROM heded0e_tmp;
 ~~START~~
 int#!#int
 1#!#1
@@ -394,14 +394,14 @@ int#!#int
 5#!#11
 ~~END~~
 
-DROP TABLE tmp;
+DROP TABLE heded0e_tmp;
 
 #16 TRUNCATE table
-CREATE TABLE tmp(a int PRIMARY KEY,b int);
-INSERT INTO tmp(a,b) VALUES(1,1),(2,2),(3,3),(4,4),(5,5);
+CREATE TABLE heded0e_tmp(a int PRIMARY KEY,b int);
+INSERT INTO heded0e_tmp(a,b) VALUES(1,1),(2,2),(3,3),(4,4),(5,5);
 ~~ROW COUNT: 5~~
 
-SELECT * FROM tmp;
+SELECT * FROM heded0e_tmp;
 ~~START~~
 int#!#int
 1#!#1
@@ -411,82 +411,82 @@ int#!#int
 5#!#5
 ~~END~~
 
-TRUNCATE TABLE tmp;
-SELECT * FROM tmp;
+TRUNCATE TABLE heded0e_tmp;
+SELECT * FROM heded0e_tmp;
 ~~START~~
 int#!#int
 ~~END~~
 
-DROP TABLE tmp;
+DROP TABLE heded0e_tmp;
 
-CREATE TABLE temp1 (i INT,j INT,t TEXT);
+CREATE TABLE heded0e_temp1 (i INT,j INT,t TEXT);
 
-CREATE TABLE temp2 ( i INT,k INT);
+CREATE TABLE heded0e_temp2 ( i INT,k INT);
 
-INSERT INTO temp1 VALUES (1, 4, 'one');
+INSERT INTO heded0e_temp1 VALUES (1, 4, 'one');
 ~~ROW COUNT: 1~~
 
-INSERT INTO temp1 VALUES (2, 3, 'two');
+INSERT INTO heded0e_temp1 VALUES (2, 3, 'two');
 ~~ROW COUNT: 1~~
 
-INSERT INTO temp1 VALUES (3, 2, 'three');
+INSERT INTO heded0e_temp1 VALUES (3, 2, 'three');
 ~~ROW COUNT: 1~~
 
-INSERT INTO temp1 VALUES (4, 1, 'four');
+INSERT INTO heded0e_temp1 VALUES (4, 1, 'four');
 ~~ROW COUNT: 1~~
 
-INSERT INTO temp1 VALUES (5, 0, 'five');
+INSERT INTO heded0e_temp1 VALUES (5, 0, 'five');
 ~~ROW COUNT: 1~~
 
-INSERT INTO temp1 VALUES (6, 6, 'six');
+INSERT INTO heded0e_temp1 VALUES (6, 6, 'six');
 ~~ROW COUNT: 1~~
 
-INSERT INTO temp1 VALUES (7, 7, 'seven');
+INSERT INTO heded0e_temp1 VALUES (7, 7, 'seven');
 ~~ROW COUNT: 1~~
 
-INSERT INTO temp1 VALUES (8, 8, 'eight');
+INSERT INTO heded0e_temp1 VALUES (8, 8, 'eight');
 ~~ROW COUNT: 1~~
 
-INSERT INTO temp1 VALUES (0, NULL, 'zero');
+INSERT INTO heded0e_temp1 VALUES (0, NULL, 'zero');
 ~~ROW COUNT: 1~~
 
-INSERT INTO temp1 VALUES (NULL, NULL, NULL);
+INSERT INTO heded0e_temp1 VALUES (NULL, NULL, NULL);
 ~~ROW COUNT: 1~~
 
-INSERT INTO temp1 VALUES (NULL, 0, 'zero');
+INSERT INTO heded0e_temp1 VALUES (NULL, 0, 'zero');
 ~~ROW COUNT: 1~~
 
 
-INSERT INTO temp2 VALUES (1, -1);
+INSERT INTO heded0e_temp2 VALUES (1, -1);
 ~~ROW COUNT: 1~~
 
-INSERT INTO temp2 VALUES (2, 2);
+INSERT INTO heded0e_temp2 VALUES (2, 2);
 ~~ROW COUNT: 1~~
 
-INSERT INTO temp2 VALUES (3, -3);
+INSERT INTO heded0e_temp2 VALUES (3, -3);
 ~~ROW COUNT: 1~~
 
-INSERT INTO temp2 VALUES (2, 4);
+INSERT INTO heded0e_temp2 VALUES (2, 4);
 ~~ROW COUNT: 1~~
 
-INSERT INTO temp2 VALUES (5, -5);
+INSERT INTO heded0e_temp2 VALUES (5, -5);
 ~~ROW COUNT: 1~~
 
-INSERT INTO temp2 VALUES (5, -5);
+INSERT INTO heded0e_temp2 VALUES (5, -5);
 ~~ROW COUNT: 1~~
 
-INSERT INTO temp2 VALUES (0, NULL);
+INSERT INTO heded0e_temp2 VALUES (0, NULL);
 ~~ROW COUNT: 1~~
 
-INSERT INTO temp2 VALUES (NULL, NULL);
+INSERT INTO heded0e_temp2 VALUES (NULL, NULL);
 ~~ROW COUNT: 1~~
 
-INSERT INTO temp2 VALUES (NULL, 0);
+INSERT INTO heded0e_temp2 VALUES (NULL, 0);
 ~~ROW COUNT: 1~~
 
 
 #17 CROSS JOIN
-SELECT * FROM temp1 CROSS JOIN temp2;
+SELECT * FROM heded0e_temp1 CROSS JOIN heded0e_temp2;
 ~~START~~
 int#!#int#!#text#!#int#!#int
 1#!#4#!#one#!#1#!#-1
@@ -592,7 +592,7 @@ int#!#int#!#text#!#int#!#int
 
 
 #18 INNER JOIN
-SELECT temp1.i, temp1.j, temp1.t, temp2.k FROM temp1 INNER JOIN temp2 ON temp1.i=temp2.i ORDER BY temp1.i;
+SELECT heded0e_temp1.i, heded0e_temp1.j, heded0e_temp1.t, heded0e_temp2.k FROM heded0e_temp1 INNER JOIN heded0e_temp2 ON heded0e_temp1.i=heded0e_temp2.i ORDER BY heded0e_temp1.i;
 ~~START~~
 int#!#int#!#text#!#int
 0#!#<NULL>#!#zero#!#<NULL>
@@ -604,7 +604,7 @@ int#!#int#!#text#!#int
 5#!#0#!#five#!#-5
 ~~END~~
 
-SELECT temp1.i, temp1.j, temp1.t, temp2.k FROM temp1 JOIN temp2 ON temp1.i=temp2.i ORDER BY temp1.i;
+SELECT heded0e_temp1.i, heded0e_temp1.j, heded0e_temp1.t, heded0e_temp2.k FROM heded0e_temp1 JOIN heded0e_temp2 ON heded0e_temp1.i=heded0e_temp2.i ORDER BY heded0e_temp1.i;
 ~~START~~
 int#!#int#!#text#!#int
 0#!#<NULL>#!#zero#!#<NULL>
@@ -618,7 +618,7 @@ int#!#int#!#text#!#int
 
 
 #19 LEFT JOIN
-SELECT * FROM temp1 LEFT OUTER JOIN temp2 ON temp1.i=temp2.k ORDER BY temp1.i;
+SELECT * FROM heded0e_temp1 LEFT OUTER JOIN heded0e_temp2 ON heded0e_temp1.i=heded0e_temp2.k ORDER BY heded0e_temp1.i;
 ~~START~~
 int#!#int#!#text#!#int#!#int
 <NULL>#!#0#!#zero#!#<NULL>#!#<NULL>
@@ -636,7 +636,7 @@ int#!#int#!#text#!#int#!#int
 
 
 #20 RIGHT JOIN
-SELECT * FROM temp1 RIGHT OUTER JOIN temp2 ON temp1.i=temp2.i ORDER BY temp1.i, temp2.k;
+SELECT * FROM heded0e_temp1 RIGHT OUTER JOIN heded0e_temp2 ON heded0e_temp1.i=heded0e_temp2.i ORDER BY heded0e_temp1.i, heded0e_temp2.k;
 ~~START~~
 int#!#int#!#text#!#int#!#int
 <NULL>#!#<NULL>#!#<NULL>#!#<NULL>#!#<NULL>
@@ -652,7 +652,7 @@ int#!#int#!#text#!#int#!#int
 
 
 #21 FULL OUTER JOIN
-SELECT * FROM temp1,temp2;
+SELECT * FROM heded0e_temp1,heded0e_temp2;
 ~~START~~
 int#!#int#!#text#!#int#!#int
 1#!#4#!#one#!#1#!#-1
@@ -757,27 +757,27 @@ int#!#int#!#text#!#int#!#int
 ~~END~~
 
 
-DROP TABLE temp1;
-DROP TABLE temp2;
+DROP TABLE heded0e_temp1;
+DROP TABLE heded0e_temp2;
 
 #22 dropping all columns
-CREATE TABLE tmp(a int PRIMARY KEY,b int);
-INSERT INTO tmp(a,b) VALUES(1,1);
+CREATE TABLE heded0e_tmp(a int PRIMARY KEY,b int);
+INSERT INTO heded0e_tmp(a,b) VALUES(1,1);
 ~~ROW COUNT: 1~~
 
-INSERT INTO tmp(a,b) VALUES(2,2);
+INSERT INTO heded0e_tmp(a,b) VALUES(2,2);
 ~~ROW COUNT: 1~~
 
-INSERT INTO tmp(a,b) VALUES(3,3);
+INSERT INTO heded0e_tmp(a,b) VALUES(3,3);
 ~~ROW COUNT: 1~~
 
-INSERT INTO tmp(a,b) VALUES(4,4);
+INSERT INTO heded0e_tmp(a,b) VALUES(4,4);
 ~~ROW COUNT: 1~~
 
-INSERT INTO tmp(a,b) VALUES(5,5);
+INSERT INTO heded0e_tmp(a,b) VALUES(5,5);
 ~~ROW COUNT: 1~~
 
-SELECT * FROM tmp;
+SELECT * FROM heded0e_tmp;
 ~~START~~
 int#!#int
 1#!#1
@@ -787,29 +787,29 @@ int#!#int
 5#!#5
 ~~END~~
 
-#ALTER TABLE tmp DROP COLUMN b;
-#ALTER TABLE tmp DROP COLUMN a;
-#SELECT * FROM tmp;
-DROP TABLE tmp;
+#ALTER TABLE heded0e_tmp DROP COLUMN b;
+#ALTER TABLE heded0e_tmp DROP COLUMN a;
+#SELECT * FROM heded0e_tmp;
+DROP TABLE heded0e_tmp;
 
 #23
-CREATE TABLE DATE_dt (a DATE);
-INSERT INTO DATE_dt(a) values('2000-12-13');
+CREATE TABLE heded0e_DATE_dt (a DATE);
+INSERT INTO heded0e_DATE_dt(a) values('2000-12-13');
 ~~ROW COUNT: 1~~
 
-INSERT INTO DATE_dt(a) values('1900-02-28');
+INSERT INTO heded0e_DATE_dt(a) values('1900-02-28');
 ~~ROW COUNT: 1~~
 
-INSERT INTO DATE_dt(a) values('0001-01-01');
+INSERT INTO heded0e_DATE_dt(a) values('0001-01-01');
 ~~ROW COUNT: 1~~
 
-INSERT INTO DATE_dt(a) values('9999-12-31');
+INSERT INTO heded0e_DATE_dt(a) values('9999-12-31');
 ~~ROW COUNT: 1~~
 
-INSERT INTO DATE_dt(a) values(NULL);
+INSERT INTO heded0e_DATE_dt(a) values(NULL);
 ~~ROW COUNT: 1~~
 
-SELECT * FROM DATE_dt;
+SELECT * FROM heded0e_DATE_dt;
 ~~START~~
 date
 2000-12-13
@@ -819,12 +819,12 @@ date
 <NULL>
 ~~END~~
 
-ALTER TABLE DATE_dt ALTER COLUMN a DATETIME;
+ALTER TABLE heded0e_DATE_dt ALTER COLUMN a DATETIME;
 ~~ERROR (Code: 517)~~
 
 ~~ERROR (Message: data out of range for datetime)~~
 
-SELECT * FROM DATE_dt;
+SELECT * FROM heded0e_DATE_dt;
 ~~START~~
 date
 2000-12-13
@@ -834,4 +834,4 @@ date
 <NULL>
 ~~END~~
 
-DROP TABLE DATE_dt;
+DROP TABLE heded0e_DATE_dt;

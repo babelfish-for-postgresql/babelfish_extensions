@@ -129,50 +129,50 @@ EXEC SP_UNPREPARE @handle
 GO
 
 --- Prepare DML statement
-CREATE TABLE t1 (a int, b int); 
+CREATE TABLE h77cc4c_t1 (a int, b int); 
 GO
 
 DECLARE @handle int;
 DECLARE @batch VARCHAR(500);
 DECLARE @paramdef VARCHAR(500);
 SET @batch = '
-INSERT INTO t1 VALUES (@v1, @v2)
-INSERT INTO t1 VALUES (@v3, @v4)
+INSERT INTO h77cc4c_t1 VALUES (@v1, @v2)
+INSERT INTO h77cc4c_t1 VALUES (@v3, @v4)
 '
 SET @paramdef = '@v1 int, @v2 int, @v3 int, @v4 int'
 EXEC SP_PREPARE @handle OUT, @paramdef, @batch
 EXEC SP_EXECUTE @handle, 1, 2, 2, 3
 EXEC SP_EXECUTE @handle, 3, 4, 4, 5
-SELECT * FROM t1 ORDER BY 1, 2;
+SELECT * FROM h77cc4c_t1 ORDER BY 1, 2;
 GO
 
 DECLARE @handle int;
 DECLARE @batch VARCHAR(500);
 DECLARE @paramdef VARCHAR(500);
 SET @batch = '
-UPDATE t1 SET a = a * 10, b = b *10 where a = @var1;
-UPDATE t1 SET a = a * 10, b = b *10 where a = @var2;
+UPDATE h77cc4c_t1 SET a = a * 10, b = b *10 where a = @var1;
+UPDATE h77cc4c_t1 SET a = a * 10, b = b *10 where a = @var2;
 '
 SET @paramdef = '@var1 int, @var2 int'
 EXEC SP_PREPARE @handle OUT, @paramdef, @batch
 EXEC SP_EXECUTE @handle, 1, 2
 EXEC SP_EXECUTE @handle, 3, 4
-SELECT * FROM t1 ORDER BY 1, 2;
+SELECT * FROM h77cc4c_t1 ORDER BY 1, 2;
 
 EXEC SP_UNPREPARE @handle
-DROP TABLE t1;
+DROP TABLE h77cc4c_t1;
 GO
 
 --- Transaction with SP_EXECUTE
-CREATE TABLE t1 (a int, b int); 
+CREATE TABLE h77cc4c_t1 (a int, b int); 
 GO
 
 DECLARE @handle int;
 DECLARE @batch VARCHAR(500);
 DECLARE @paramdef VARCHAR(500);
 SET @batch = '
-INSERT INTO t1 VALUES (@v1, @v2);
-INSERT INTO t1 VALUES (@v3, @v4);
+INSERT INTO h77cc4c_t1 VALUES (@v1, @v2);
+INSERT INTO h77cc4c_t1 VALUES (@v3, @v4);
 '
 SET @paramdef = '@v1 int, @v2 int, @v3 int, @v4 int'
 
@@ -180,24 +180,24 @@ EXEC SP_PREPARE @handle OUT, @paramdef, @batch
 
 BEGIN TRANSACTION;
 EXEC SP_EXECUTE @handle, 1, 2, 2, 3
-SELECT * FROM t1 ORDER BY 1, 2;
+SELECT * FROM h77cc4c_t1 ORDER BY 1, 2;
 COMMIT;
-SELECT * FROM t1 ORDER BY 1, 2;
+SELECT * FROM h77cc4c_t1 ORDER BY 1, 2;
 
 BEGIN TRANSACTION;
 EXEC SP_EXECUTE @handle, 3, 4, 4, 5
-SELECT * FROM t1 ORDER BY 1, 2;
+SELECT * FROM h77cc4c_t1 ORDER BY 1, 2;
 ROLLBACK;
-SELECT * FROM t1 ORDER BY 1, 2;
+SELECT * FROM h77cc4c_t1 ORDER BY 1, 2;
 
 EXEC SP_UNPREPARE @handle
 GO
 
-DROP TABLE t1;
+DROP TABLE h77cc4c_t1;
 GO
 
 --- PREPARE Batch with Transaction 
-CREATE TABLE t1 (a int, b int); 
+CREATE TABLE h77cc4c_t1 (a int, b int); 
 GO
 
 DECLARE @handle int;
@@ -205,9 +205,9 @@ DECLARE @batch VARCHAR(500);
 DECLARE @paramdef VARCHAR(500);
 SET @batch = '
 BEGIN TRANSACTION
-INSERT INTO t1 VALUES (@v1, @v2);
-INSERT INTO t1 VALUES (@v3, @v4);
-SELECT * FROM t1 ORDER BY 1, 2;
+INSERT INTO h77cc4c_t1 VALUES (@v1, @v2);
+INSERT INTO h77cc4c_t1 VALUES (@v3, @v4);
+SELECT * FROM h77cc4c_t1 ORDER BY 1, 2;
 IF (@v1 = 10)
   	COMMIT;
 ELSE
@@ -216,18 +216,18 @@ ELSE
 SET @paramdef = '@v1 int, @v2 int, @v3 int, @v4 int'
 EXEC SP_PREPARE @handle OUT, @paramdef, @batch
 EXEC SP_EXECUTE @handle, 10, 20, 30, 40
-SELECT * FROM t1 ORDER BY 1, 2;
+SELECT * FROM h77cc4c_t1 ORDER BY 1, 2;
 EXEC SP_EXECUTE @handle, 50, 60, 70, 80
-SELECT * FROM t1 ORDER BY 1, 2;
+SELECT * FROM h77cc4c_t1 ORDER BY 1, 2;
 
 EXEC SP_UNPREPARE @handle
 GO
 
-DROP TABLE t1;
+DROP TABLE h77cc4c_t1;
 GO
 
 -- Test Save Point
-CREATE TABLE t1 ( a int, b int);
+CREATE TABLE h77cc4c_t1 ( a int, b int);
 GO
 
 DECLARE @handle int;
@@ -235,17 +235,17 @@ DECLARE @batch VARCHAR(500);
 SET @batch = '
 DECLARE @handle int;
 BEGIN TRANSACTION;
-INSERT INTO t1 VALUES (1, 2);
+INSERT INTO h77cc4c_t1 VALUES (1, 2);
 SAVE TRANSACTION my_savept;
 EXEC SP_PREPEXEC @handle OUT, NULL, 
-''INSERT INTO t1 VALUES (3, 4);
-  SELECT * FROM t1 ORDER BY 1, 2;
+''INSERT INTO h77cc4c_t1 VALUES (3, 4);
+  SELECT * FROM h77cc4c_t1 ORDER BY 1, 2;
   ROLLBACK TRANSACTION my_savept;
-  SELECT * FROM t1 ORDER BY 1, 2;
+  SELECT * FROM h77cc4c_t1 ORDER BY 1, 2;
 '';
-SELECT * FROM t1 ORDER BY 1, 2;
+SELECT * FROM h77cc4c_t1 ORDER BY 1, 2;
 ROLLBACK;
-SELECT * FROM t1 ORDER BY 1, 2;
+SELECT * FROM h77cc4c_t1 ORDER BY 1, 2;
 EXEC SP_UNPREPARE @handle;
 '
 EXEC SP_PREPARE @handle OUT, NULL, @batch;
@@ -254,65 +254,65 @@ EXEC SP_EXECUTE @handle;
 EXEC SP_UNPREPARE @handle;
 GO
 
-DROP TABLE t1;
+DROP TABLE h77cc4c_t1;
 GO
 
 --- Test string type
-CREATE TABLE t1 ( a VARCHAR(10), b VARCHAR(10));
+CREATE TABLE h77cc4c_t1 ( a VARCHAR(10), b VARCHAR(10));
 GO
 
 DECLARE @handle int;
-EXEC SP_PREPEXEC @handle OUT, '@v1 VARCHAR(10), @v2 VARCHAR(10)', 'INSERT INTO t1 VALUES (@v1,@v2)', 'abc', 'efg'
+EXEC SP_PREPEXEC @handle OUT, '@v1 VARCHAR(10), @v2 VARCHAR(10)', 'INSERT INTO h77cc4c_t1 VALUES (@v1,@v2)', 'abc', 'efg'
 EXEC SP_EXECUTE @handle, 'lmn', 'opq'
 EXEC SP_UNPREPARE @handle
-SELECT * FROM t1 ORDER BY 1, 2;
+SELECT * FROM h77cc4c_t1 ORDER BY 1, 2;
 GO
 
-DROP TABLE t1;
+DROP TABLE h77cc4c_t1;
 GO
 
 -- Test transaction begins outside the batch and commited/rollbacked inside the batch
-CREATE TABLE t1 (a INT);
+CREATE TABLE h77cc4c_t1 (a INT);
 GO
 
 BEGIN TRAN;
 GO
 DECLARE @handle INT;
 DECLARE @batch VARCHAR(500);
-SET @batch = 'insert into t1 values(1); commit; begin tran;'
+SET @batch = 'insert into h77cc4c_t1 values(1); commit; begin tran;'
 EXEC sp_prepare @handle OUT, NULL, @batch
 EXEC sp_execute @handle
 EXEC sp_execute @handle
 EXEC SP_UNPREPARE @handle;
 COMMIT;
-SELECT COUNT(*) FROM t1;
+SELECT COUNT(*) FROM h77cc4c_t1;
 GO
 
 BEGIN TRAN;
 GO
 DECLARE @handle INT;
 DECLARE @batch VARCHAR(500);
-SET @batch = 'insert into t1 values(1); rollback tran; begin tran;'
+SET @batch = 'insert into h77cc4c_t1 values(1); rollback tran; begin tran;'
 EXEC sp_prepare @handle OUT, NULL, @batch
 EXEC sp_execute @handle
 EXEC sp_execute @handle
 EXEC SP_UNPREPARE @handle;
 COMMIT;
-SELECT COUNT(*) FROM t1;
+SELECT COUNT(*) FROM h77cc4c_t1;
 GO
 
-DROP TABLE t1;
+DROP TABLE h77cc4c_t1;
 GO
 
 -- prepare time error 1
 DECLARE @handle int;
-EXEC SP_PREPARE @handle OUT, NULL, 'SELECT * FROM t1'
+EXEC SP_PREPARE @handle OUT, NULL, 'SELECT * FROM h77cc4c_t1'
 SELECT (case when @handle IS NOT NULL then 'true' else 'false' end) as 'Prepared'
 GO
 
 -- prepare time error 1-2
 DECLARE @handle int;
-EXEC SP_PREPARE @handle OUT, NULL, 'DECLARE @var int; SELECT * FROM t1 WHERE c = @var'
+EXEC SP_PREPARE @handle OUT, NULL, 'DECLARE @var int; SELECT * FROM h77cc4c_t1 WHERE c = @var'
 SELECT (case when @handle IS NOT NULL then 'true' else 'false' end) as 'Prepared'
 GO
 
@@ -330,7 +330,7 @@ GO
 
 -- runtime error 1
 DECLARE @handle int;
-EXEC SP_PREPARE @handle OUT, NULL, 'SELECT * FROM t1; SELECT * FROM t1;'
+EXEC SP_PREPARE @handle OUT, NULL, 'SELECT * FROM h77cc4c_t1; SELECT * FROM h77cc4c_t1;'
 SELECT (case when @handle IS NOT NULL then 'true' else 'false' end) as 'Prepared'
 EXEC SP_EXECUTE @handle
 GO
@@ -344,14 +344,14 @@ GO
 
 -- runtime error 3
 DECLARE @handle int;
-EXEC SP_PREPARE @handle OUT, NULL, 'IF (1=1) SELECT * FROM t1;'
+EXEC SP_PREPARE @handle OUT, NULL, 'IF (1=1) SELECT * FROM h77cc4c_t1;'
 SELECT (case when @handle IS NOT NULL then 'true' else 'false' end) as 'Prepared'
 EXEC SP_EXECUTE @handle
 GO
 
 -- runtime error 4
 DECLARE @handle int;
-EXEC SP_PREPARE @handle OUT, NULL, 'DECLARE @var int; SET @var = 1; select * from t1 where c = @var'
+EXEC SP_PREPARE @handle OUT, NULL, 'DECLARE @var int; SET @var = 1; select * from h77cc4c_t1 where c = @var'
 SELECT (case when @handle IS NOT NULL then 'true' else 'false' end) as 'Prepared'
 EXEC SP_EXECUTE @handle
 GO
@@ -440,14 +440,14 @@ DROP Table sp_prepare_table
 GO
 
 -- testing with Schema.User_Defined_Types
-Create schema udt_schema
+Create schema h77cc4c_udt_schema
 GO
-create type udt_schema.int_udt from int
+create type h77cc4c_udt_schema.h77cc4c_int_udt from int
 GO
 
-CREATE PROCEDURE udt_schema.udt_proc
+CREATE PROCEDURE h77cc4c_udt_schema.udt_proc
 (
-    @TypeId udt_schema.int_udt,
+    @TypeId h77cc4c_udt_schema.h77cc4c_int_udt,
 	@createdBy VARCHAR(100)
 )
 AS
@@ -466,22 +466,22 @@ BEGIN
 END
 GO
 
-declare @p0 udt_schema.int_udt
+declare @p0 h77cc4c_udt_schema.h77cc4c_int_udt
 set @p0 = 1
-exec sp_executesql N'EXEC udt_schema.udt_proc @TypeId = @P0, @CreatedBy = @p1',
-N'@P0 udt_schema.int_udt, @P1 VARCHAR(100)',
+exec sp_executesql N'EXEC h77cc4c_udt_schema.udt_proc @TypeId = @P0, @CreatedBy = @p1',
+N'@P0 h77cc4c_udt_schema.h77cc4c_int_udt, @P1 VARCHAR(100)',
 @p0=@p0,@p1=N'abc@xyz1.com'
 GO
 
 -- testing with Table varaibles
-CREATE TYPE udt_schema.tvp_type AS TABLE (TypeId bigINT, createdBy VARCHAR(100))
+CREATE TYPE h77cc4c_udt_schema.tvp_type AS TABLE (TypeId bigINT, createdBy VARCHAR(100))
 GO
 
-CREATE PROCEDURE udt_schema.tvp_proc
+CREATE PROCEDURE h77cc4c_udt_schema.h77cc4c_tvp_proc
 (
     @TypeId BIGINT,
 	@createdBy VARCHAR(100),
-	@TVPTypeData udt_schema.tvp_type READONLY -- tvp with schema.type_name
+	@TVPTypeData h77cc4c_udt_schema.tvp_type READONLY -- tvp with schema.type_name
 )
 AS
 BEGIN 
@@ -499,21 +499,21 @@ BEGIN
 END
 GO
 
-declare @p2 udt_schema.tvp_type
+declare @p2 h77cc4c_udt_schema.tvp_type
 insert into @p2 values(307,N'abc@xyz.com ')
 
-exec sp_executesql N'EXEC udt_schema.tvp_proc @TypeId = @P0, @CreatedBy = @p1, @TVPTypeData = @P2',
-N'@P0 bigint, @P1 VARCHAR(100), @P2 [udt_schema].[tvp_type] READONLY',
+exec sp_executesql N'EXEC h77cc4c_udt_schema.h77cc4c_tvp_proc @TypeId = @P0, @CreatedBy = @p1, @TVPTypeData = @P2',
+N'@P0 bigint, @P1 VARCHAR(100), @P2 [h77cc4c_udt_schema].[tvp_type] READONLY',
 8,N'abc@xyz1.com ', @P2=@p2
 GO
 
 
 
-DROP PROCEDURE udt_schema.udt_proc;
-DROP PROCEDURE udt_schema.tvp_proc;
-DROP TYPE udt_schema.tvp_type;
-DROP TYPE udt_schema.int_udt;
-DROP SCHEMA udt_schema;
+DROP PROCEDURE h77cc4c_udt_schema.udt_proc;
+DROP PROCEDURE h77cc4c_udt_schema.h77cc4c_tvp_proc;
+DROP TYPE h77cc4c_udt_schema.tvp_type;
+DROP TYPE h77cc4c_udt_schema.h77cc4c_int_udt;
+DROP SCHEMA h77cc4c_udt_schema;
 GO
 
 
@@ -550,10 +550,10 @@ Drop table tblEmployees
 GO
 
 --- SP_PREPARE with named args
-CREATE TABLE handle (h int);
+CREATE TABLE h77cc4c_handle (h int);
 DECLARE @handle int;
 EXEC SP_PREPARE @handle out, N'@a int, @b int', N'select @a, @b';
-INSERT INTO handle VALUES (@handle);
+INSERT INTO h77cc4c_handle VALUES (@handle);
 EXEC SP_EXECUTE @handle, 1, 2;
 EXEC SP_EXECUTE @handle, @a = 1, @b = 2;
 EXEC SP_EXECUTE @handle, @b = 2, @a = 1;
@@ -563,7 +563,7 @@ GO
 
 -- reuse handle
 DECLARE @handle int;
-SELECT @handle = h FROM handle;
+SELECT @handle = h FROM h77cc4c_handle;
 EXEC SP_EXECUTE @handle, 1, 2;
 EXEC SP_EXECUTE @handle, @a = 1, @b = 2;
 EXEC SP_EXECUTE @handle, @b = 2, @a = 1;
@@ -573,10 +573,10 @@ EXEC SP_UNPREPARE @handle;
 GO
 
 --- SP_PREPARE with named args (reverse param order)
-DELETE FROM handle;
+DELETE FROM h77cc4c_handle;
 DECLARE @handle int;
 EXEC SP_PREPARE @handle out, N'@b int, @a int', N'select @a, @b';
-INSERT INTO handle VALUES (@handle);
+INSERT INTO h77cc4c_handle VALUES (@handle);
 EXEC SP_EXECUTE @handle, 2, 1;
 EXEC SP_EXECUTE @handle, @a = 1, @b = 2;
 EXEC SP_EXECUTE @handle, @b = 2, @a = 1;
@@ -586,7 +586,7 @@ GO
 
 -- reuse handle
 DECLARE @handle int;
-SELECT @handle = h FROM handle;
+SELECT @handle = h FROM h77cc4c_handle;
 EXEC SP_EXECUTE @handle, 2, 1;
 EXEC SP_EXECUTE @handle, @a = 1, @b = 2;
 EXEC SP_EXECUTE @handle, @b = 2, @a = 1;
@@ -625,10 +625,10 @@ EXEC SP_UNPREPARE @handle;
 GO
 
 --- SP_PREPEXEC with named args
-DELETE FROM handle;
+DELETE FROM h77cc4c_handle;
 DECLARE @handle int;
 EXEC SP_PREPEXEC @handle out, N'@a int, @b int', N'select @a, @b', 1, 2;
-INSERT INTO handle VALUES (@handle);
+INSERT INTO h77cc4c_handle VALUES (@handle);
 EXEC SP_EXECUTE @handle, 1, 2;
 EXEC SP_EXECUTE @handle, @a = 1, @b = 2;
 EXEC SP_EXECUTE @handle, @b = 2, @a = 1;
@@ -638,7 +638,7 @@ GO
 
 -- reuse handle
 DECLARE @handle int;
-SELECT @handle = h FROM handle;
+SELECT @handle = h FROM h77cc4c_handle;
 EXEC SP_EXECUTE @handle, 1, 2;
 EXEC SP_EXECUTE @handle, @a = 1, @b = 2;
 EXEC SP_EXECUTE @handle, @b = 2, @a = 1;
@@ -648,10 +648,10 @@ EXEC SP_UNPREPARE @handle;
 GO
 
 --- SP_PREPEXEC with named args (reverse param order)
-DELETE FROM handle;
+DELETE FROM h77cc4c_handle;
 DECLARE @handle int;
 EXEC SP_PREPEXEC @handle out, N'@b int, @a int', N'select @a, @b', 2, 1;
-INSERT INTO handle VALUES (@handle);
+INSERT INTO h77cc4c_handle VALUES (@handle);
 EXEC SP_EXECUTE @handle, 2, 1;
 EXEC SP_EXECUTE @handle, @a = 1, @b = 2;
 EXEC SP_EXECUTE @handle, @b = 2, @a = 1;
@@ -661,7 +661,7 @@ GO
 
 -- reuse handle
 DECLARE @handle int;
-SELECT @handle = h FROM handle;
+SELECT @handle = h FROM h77cc4c_handle;
 EXEC SP_EXECUTE @handle, 2, 1;
 EXEC SP_EXECUTE @handle, @a = 1, @b = 2;
 EXEC SP_EXECUTE @handle, @b = 2, @a = 1;
@@ -698,5 +698,5 @@ SELECT @out_val;
 EXEC SP_UNPREPARE @handle;
 GO
 
-DROP TABLE handle;
+DROP TABLE h77cc4c_handle;
 GO

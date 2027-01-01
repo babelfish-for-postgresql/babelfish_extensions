@@ -1,18 +1,18 @@
-DROP PROCEDURE alter_proc_p1
+DROP PROCEDURE h472ea8_alter_proc_p1
 GO
 
-DROP PROCEDURE alter_proc_p2
+DROP PROCEDURE h472ea8_alter_proc_p2
 GO
 
-DROP PROCEDURE alter_proc_p3
+DROP PROCEDURE h472ea8_alter_proc_p3
 GO
 
-DROP PROCEDURE alter_proc_p4
+DROP PROCEDURE h472ea8_alter_proc_p4
 GO
 
-DROP PROCEDURE alter_proc_p5
+DROP PROCEDURE h472ea8_alter_proc_p5
 GO
 
-DROP TABLE alter_proc_users
-DROP TABLE alter_proc_orders
+DROP TABLE h472ea8_alter_proc_users
+DROP TABLE h472ea8_alter_proc_orders
 GO

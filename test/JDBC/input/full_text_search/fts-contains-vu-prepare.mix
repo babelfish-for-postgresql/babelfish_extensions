@@ -3111,16 +3111,16 @@ go
 create schema new_schema_fts_t
 go
 
-create table new_schema_fts_t.test(id int not null, name text)
+create table new_schema_fts_t.hd6ea7b_test(id int not null, name text)
 go
 
-create unique index test_idx on new_schema_fts_t.test(id);
+create unique index test_idx on new_schema_fts_t.hd6ea7b_test(id);
 go
 
-insert into new_schema_fts_t.test values(1, 'one two three');
+insert into new_schema_fts_t.hd6ea7b_test values(1, 'one two three');
 go
 
-create fulltext index on new_schema_fts_t.test(name) key index test_idx;
+create fulltext index on new_schema_fts_t.hd6ea7b_test(name) key index test_idx;
 go
 
 
@@ -3133,16 +3133,16 @@ go
 create schema new_schema_fts
 go
 
-create table new_schema_fts.test(id int not null, name text)
+create table new_schema_fts.hd6ea7b_test(id int not null, name text)
 go
 
-create unique index test_idx on new_schema_fts.test(id);
+create unique index test_idx on new_schema_fts.hd6ea7b_test(id);
 go
 
-insert into new_schema_fts.test values(1, 'one two three');
+insert into new_schema_fts.hd6ea7b_test values(1, 'one two three');
 go
 
-create fulltext index on new_schema_fts.test(name) key index test_idx;
+create fulltext index on new_schema_fts.hd6ea7b_test(name) key index test_idx;
 go
 
 -- Create table with more than 32 text based columns

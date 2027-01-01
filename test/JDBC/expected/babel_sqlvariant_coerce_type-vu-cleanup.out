@@ -1,14 +1,14 @@
-DROP TYPE babel_sqlvariant_udt_sv;
+DROP TYPE h11fb68_babel_sqlvariant_udt_sv;
 GO
 
-DROP TYPE babel_sqlvariant_udt_int;
+DROP TYPE h11fb68_babel_sqlvariant_udt_int;
 GO
 
-DROP VIEW babel_case_sqlvariant_v2;
+DROP VIEW h11fb68_babel_case_sqlvariant_v2;
 GO
 
-DROP VIEW babel_case_sqlvariant_v1;
+DROP VIEW h11fb68_babel_case_sqlvariant_v1;
 GO
 
-DROP TABLE babel_case_sqlvariant_t1;
+DROP TABLE h11fb68_babel_case_sqlvariant_t1;
 GO

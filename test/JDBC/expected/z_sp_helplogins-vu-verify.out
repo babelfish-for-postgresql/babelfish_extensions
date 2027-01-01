@@ -56,7 +56,7 @@ GO
 alter login sp_helplogin_loginwithusermemberofdbowner with password = '12345678'
 GO
 
-alter login justanotherloginwithsecad with password = '12345678'
+alter login hc97ccf_justanotherloginwithsecad with password = '12345678'
 GO
 
 -------- alter roles and add users and logins 
@@ -116,9 +116,9 @@ GO
 ~~START~~
 varchar#!#varchar#!#varchar#!#char#!#char
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa#!#master#!#English#!#yes  #!#no     
+hc97ccf_justanotherloginwithsecad#!#master#!#English#!#yes  #!#no     
 helplogins\win#!#master#!#English#!#yes  #!#no     
 jdbc_user#!#master#!#English#!#yes  #!#no     
-justanotherloginwithsecad#!#master#!#English#!#yes  #!#no     
 sp_help@logins$with%sp*chars#!#master#!#English#!#yes  #!#no     
 sp_helplogin_loginownerofdb#!#master#!#English#!#yes  #!#no     
 sp_helplogin_loginwithdifferentdefaultdb#!#sp_helplogins_db3#!#English#!#no   #!#no     
@@ -136,6 +136,8 @@ testloginwithsysadmin#!#master#!#English#!#no   #!#no
 ~~START~~
 varchar#!#varchar#!#varchar#!#char
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa#!#master#!#bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb#!#User    
+hc97ccf_justanotherloginwithsecad#!#master#!#db_accessadmin#!#MemberOf
+hc97ccf_justanotherloginwithsecad#!#master#!#u_justanotherloginwithsecad#!#User    
 helplogins\win#!#master#!#sp_helplogins_vu_windows_user#!#User    
 jdbc_user#!#master#!#db_owner#!#MemberOf
 jdbc_user#!#master#!#dbo#!#User    
@@ -145,8 +147,6 @@ jdbc_user#!#sp_helplogins_db1#!#db_owner#!#MemberOf
 jdbc_user#!#sp_helplogins_db1#!#dbo#!#User    
 jdbc_user#!#tempdb#!#db_owner#!#MemberOf
 jdbc_user#!#tempdb#!#dbo#!#User    
-justanotherloginwithsecad#!#master#!#db_accessadmin#!#MemberOf
-justanotherloginwithsecad#!#master#!#u_justanotherloginwithsecad#!#User    
 sp_help@logins$with%sp*chars#!#master#!#userof@sp$chars*logins#!#User    
 sp_help@logins$with%sp*chars#!#sp_helplogins_db2#!#db_owner#!#MemberOf
 sp_help@logins$with%sp*chars#!#sp_helplogins_db2#!#dbo#!#User    
@@ -188,9 +188,9 @@ GO
 ~~START~~
 varchar#!#varchar#!#varchar#!#char#!#char
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa#!#master#!#English#!#yes  #!#no     
+hc97ccf_justanotherloginwithsecad#!#master#!#English#!#yes  #!#no     
 helplogins\win#!#master#!#English#!#yes  #!#no     
 jdbc_user#!#master#!#English#!#yes  #!#no     
-justanotherloginwithsecad#!#master#!#English#!#yes  #!#no     
 sp_help@logins$with%sp*chars#!#master#!#English#!#yes  #!#no     
 sp_helplogin_loginownerofdb#!#master#!#English#!#yes  #!#no     
 sp_helplogin_loginwithdifferentdefaultdb#!#sp_helplogins_db3#!#English#!#no   #!#no     
@@ -286,9 +286,9 @@ GO
 ~~START~~
 varchar#!#varchar#!#varchar#!#char#!#char
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa#!#master#!#English#!#yes  #!#no     
+hc97ccf_justanotherloginwithsecad#!#master#!#English#!#yes  #!#no     
 helplogins\win#!#master#!#English#!#yes  #!#no     
 jdbc_user#!#master#!#English#!#yes  #!#no     
-justanotherloginwithsecad#!#master#!#English#!#yes  #!#no     
 sp_help@logins$with%sp*chars#!#master#!#English#!#yes  #!#no     
 sp_helplogin_loginownerofdb#!#master#!#English#!#yes  #!#no     
 sp_helplogin_loginwithdifferentdefaultdb#!#sp_helplogins_db3#!#English#!#no   #!#no     
@@ -332,9 +332,9 @@ GO
 ~~START~~
 varchar#!#varchar#!#varchar#!#char#!#char
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa#!#master#!#English#!#yes  #!#no     
+hc97ccf_justanotherloginwithsecad#!#master#!#English#!#yes  #!#no     
 helplogins\win#!#master#!#English#!#yes  #!#no     
 jdbc_user#!#master#!#English#!#yes  #!#no     
-justanotherloginwithsecad#!#master#!#English#!#yes  #!#no     
 sp_help@logins$with%sp*chars#!#master#!#English#!#yes  #!#no     
 sp_helplogin_loginownerofdb#!#master#!#English#!#yes  #!#no     
 sp_helplogin_loginwithdifferentdefaultdb#!#sp_helplogins_db3#!#English#!#no   #!#no     
@@ -352,6 +352,8 @@ testloginwithsysadmin#!#master#!#English#!#no   #!#no
 ~~START~~
 varchar#!#varchar#!#varchar#!#char
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa#!#master#!#bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb#!#User    
+hc97ccf_justanotherloginwithsecad#!#master#!#db_accessadmin#!#MemberOf
+hc97ccf_justanotherloginwithsecad#!#master#!#u_justanotherloginwithsecad#!#User    
 helplogins\win#!#master#!#sp_helplogins_vu_windows_user#!#User    
 jdbc_user#!#master#!#db_owner#!#MemberOf
 jdbc_user#!#master#!#dbo#!#User    
@@ -361,8 +363,6 @@ jdbc_user#!#sp_helplogins_db1#!#db_owner#!#MemberOf
 jdbc_user#!#sp_helplogins_db1#!#dbo#!#User    
 jdbc_user#!#tempdb#!#db_owner#!#MemberOf
 jdbc_user#!#tempdb#!#dbo#!#User    
-justanotherloginwithsecad#!#master#!#db_accessadmin#!#MemberOf
-justanotherloginwithsecad#!#master#!#u_justanotherloginwithsecad#!#User    
 sp_help@logins$with%sp*chars#!#master#!#userof@sp$chars*logins#!#User    
 sp_help@logins$with%sp*chars#!#sp_helplogins_db2#!#db_owner#!#MemberOf
 sp_help@logins$with%sp*chars#!#sp_helplogins_db2#!#dbo#!#User    
@@ -395,9 +395,9 @@ GO
 ~~START~~
 varchar#!#varchar#!#varchar#!#char#!#char
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa#!#master#!#English#!#yes  #!#no     
+hc97ccf_justanotherloginwithsecad#!#master#!#English#!#yes  #!#no     
 helplogins\win#!#master#!#English#!#yes  #!#no     
 jdbc_user#!#master#!#English#!#yes  #!#no     
-justanotherloginwithsecad#!#master#!#English#!#yes  #!#no     
 sp_help@logins$with%sp*chars#!#master#!#English#!#yes  #!#no     
 sp_helplogin_loginownerofdb#!#master#!#English#!#yes  #!#no     
 sp_helplogin_loginwithdifferentdefaultdb#!#sp_helplogins_db3#!#English#!#no   #!#no     
@@ -415,6 +415,8 @@ testloginwithsysadmin#!#master#!#English#!#no   #!#no
 ~~START~~
 varchar#!#varchar#!#varchar#!#char
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa#!#master#!#bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb#!#User    
+hc97ccf_justanotherloginwithsecad#!#master#!#db_accessadmin#!#MemberOf
+hc97ccf_justanotherloginwithsecad#!#master#!#u_justanotherloginwithsecad#!#User    
 helplogins\win#!#master#!#sp_helplogins_vu_windows_user#!#User    
 jdbc_user#!#master#!#db_owner#!#MemberOf
 jdbc_user#!#master#!#dbo#!#User    
@@ -422,8 +424,6 @@ jdbc_user#!#msdb#!#db_owner#!#MemberOf
 jdbc_user#!#msdb#!#dbo#!#User    
 jdbc_user#!#tempdb#!#db_owner#!#MemberOf
 jdbc_user#!#tempdb#!#dbo#!#User    
-justanotherloginwithsecad#!#master#!#db_accessadmin#!#MemberOf
-justanotherloginwithsecad#!#master#!#u_justanotherloginwithsecad#!#User    
 sp_help@logins$with%sp*chars#!#master#!#userof@sp$chars*logins#!#User    
 sp_helplogin_loginwithusermemberofdbowner#!#master#!#db_owner#!#MemberOf
 sp_helplogin_loginwithusermemberofdbowner#!#master#!#u_sp_helplogin_loginwithusermemberofdbowner#!#User    
@@ -569,9 +569,9 @@ GO
 ~~START~~
 varchar#!#varchar#!#varchar#!#char#!#char
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa#!#master#!#English#!#yes  #!#no     
+hc97ccf_justanotherloginwithsecad#!#master#!#English#!#yes  #!#no     
 helplogins\win#!#master#!#English#!#yes  #!#no     
 jdbc_user#!#master#!#English#!#yes  #!#no     
-justanotherloginwithsecad#!#master#!#English#!#yes  #!#no     
 sp_help@logins$with%sp*chars#!#master#!#English#!#yes  #!#no     
 sp_helplogin_loginownerofdb#!#master#!#English#!#yes  #!#no     
 sp_helplogin_loginwithdifferentdefaultdb#!#sp_helplogins_db3#!#English#!#no   #!#no     
@@ -589,6 +589,8 @@ testloginwithsysadmin#!#master#!#English#!#no   #!#no
 ~~START~~
 varchar#!#varchar#!#varchar#!#char
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa#!#master#!#bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb#!#User    
+hc97ccf_justanotherloginwithsecad#!#master#!#db_accessadmin#!#MemberOf
+hc97ccf_justanotherloginwithsecad#!#master#!#u_justanotherloginwithsecad#!#User    
 helplogins\win#!#master#!#sp_helplogins_vu_windows_user#!#User    
 jdbc_user#!#master#!#db_owner#!#MemberOf
 jdbc_user#!#master#!#dbo#!#User    
@@ -596,8 +598,6 @@ jdbc_user#!#msdb#!#db_owner#!#MemberOf
 jdbc_user#!#msdb#!#dbo#!#User    
 jdbc_user#!#tempdb#!#db_owner#!#MemberOf
 jdbc_user#!#tempdb#!#dbo#!#User    
-justanotherloginwithsecad#!#master#!#db_accessadmin#!#MemberOf
-justanotherloginwithsecad#!#master#!#u_justanotherloginwithsecad#!#User    
 sp_help@logins$with%sp*chars#!#master#!#userof@sp$chars*logins#!#User    
 sp_helplogin_loginwithusermemberofdbowner#!#master#!#db_owner#!#MemberOf
 sp_helplogin_loginwithusermemberofdbowner#!#master#!#u_sp_helplogin_loginwithusermemberofdbowner#!#User    
@@ -644,7 +644,7 @@ sp_helplogins_testlogin#!#master#!#userof_sp_helplogins_testlogin#!#User
 ~~END~~
 
 
--- tsql user=justanotherloginwithsecad password=12345678
+-- tsql user=hc97ccf_justanotherloginwithsecad password=12345678
 -- since it is a member of securityadmin, it will be able to call the proc
 -- and since it is also member of db_accessadmin in master db,
 -- it can view the users in master db
@@ -654,9 +654,9 @@ GO
 ~~START~~
 varchar#!#varchar#!#varchar#!#char#!#char
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa#!#master#!#English#!#yes  #!#no     
+hc97ccf_justanotherloginwithsecad#!#master#!#English#!#yes  #!#no     
 helplogins\win#!#master#!#English#!#yes  #!#no     
 jdbc_user#!#master#!#English#!#yes  #!#no     
-justanotherloginwithsecad#!#master#!#English#!#yes  #!#no     
 sp_help@logins$with%sp*chars#!#master#!#English#!#yes  #!#no     
 sp_helplogin_loginownerofdb#!#master#!#English#!#yes  #!#no     
 sp_helplogin_loginwithdifferentdefaultdb#!#sp_helplogins_db3#!#English#!#no   #!#no     
@@ -674,6 +674,8 @@ testloginwithsysadmin#!#master#!#English#!#no   #!#no
 ~~START~~
 varchar#!#varchar#!#varchar#!#char
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa#!#master#!#bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb#!#User    
+hc97ccf_justanotherloginwithsecad#!#master#!#db_accessadmin#!#MemberOf
+hc97ccf_justanotherloginwithsecad#!#master#!#u_justanotherloginwithsecad#!#User    
 helplogins\win#!#master#!#sp_helplogins_vu_windows_user#!#User    
 jdbc_user#!#master#!#db_owner#!#MemberOf
 jdbc_user#!#master#!#dbo#!#User    
@@ -681,8 +683,6 @@ jdbc_user#!#msdb#!#db_owner#!#MemberOf
 jdbc_user#!#msdb#!#dbo#!#User    
 jdbc_user#!#tempdb#!#db_owner#!#MemberOf
 jdbc_user#!#tempdb#!#dbo#!#User    
-justanotherloginwithsecad#!#master#!#db_accessadmin#!#MemberOf
-justanotherloginwithsecad#!#master#!#u_justanotherloginwithsecad#!#User    
 sp_help@logins$with%sp*chars#!#master#!#userof@sp$chars*logins#!#User    
 sp_helplogin_loginwithusermemberofdbowner#!#master#!#db_owner#!#MemberOf
 sp_helplogin_loginwithusermemberofdbowner#!#master#!#u_sp_helplogin_loginwithusermemberofdbowner#!#User    

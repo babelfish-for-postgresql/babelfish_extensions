@@ -5,12 +5,12 @@
 -------------------------------
 BEGIN TRAN
 CREATE TABLE #temp_table_rollback_t1(a int identity primary key, b int)
-select * from enr_view
+select * from h6da299_enr_view
 ROLLBACK
 GO
 
 -- Should be empty
-select * from enr_view
+select * from h6da299_enr_view
 GO
 
 -- Should not exist
@@ -63,7 +63,7 @@ ROLLBACK
 go
 
 -- Should still exist
-select * from enr_view
+select * from h6da299_enr_view
 GO
 
 -- Should show results
@@ -123,7 +123,7 @@ ROLLBACK
 GO
 
 -- Tables are still visible and usable
-select * from enr_view
+select * from h6da299_enr_view
 GO
 
 INSERT INTO #temp_table_rollback_t1 values (1, 'b')
@@ -149,7 +149,7 @@ BEGIN TRAN
     ROLLBACK
 GO
 
-SELECT * FROM enr_view
+SELECT * FROM h6da299_enr_view
 go
 
 CREATE TABLE #t1(a int, b int)
@@ -222,7 +222,7 @@ DROP TABLE #temp_table_rollback_t2
 COMMIT
 GO
 
-SELECT * FROM enr_view;
+SELECT * FROM h6da299_enr_view;
 GO
 
 ---------------------------------------------------------------------------
@@ -324,7 +324,7 @@ GO
 SELECT * FROM #temp_table_rollback_t5
 GO
 
-SELECT * FROM enr_view
+SELECT * FROM h6da299_enr_view
 GO
 
 -- Drop index in transaction
@@ -401,7 +401,7 @@ GO
 DROP TABLE #temp_table_rollback_t5
 GO
 
-SELECT * FROM enr_view
+SELECT * FROM h6da299_enr_view
 GO
 
 -- DELETE, TRUNCATE
@@ -446,8 +446,8 @@ GO
 
 BEGIN TRANSACTION
     CREATE TABLE #outer_tab1(a int)
-    SELECT * FROM enr_view
-    exec implicit_rollback_in_proc
+    SELECT * FROM h6da299_enr_view
+    exec h6da299_implicit_rollback_in_proc
     select * from #outer_tab1
 ROLLBACK
 GO
@@ -496,7 +496,7 @@ GO
 
 -- Everything should be rolled back due to error
 -- Nothing from the proc should be here either
-SELECT * FROM enr_view
+SELECT * FROM h6da299_enr_view
 GO
 
 ---------------------------------------------------------------------------
@@ -510,61 +510,61 @@ BEGIN TRAN
 ROLLBACK
 GO
 
-SELECT * FROM enr_view
+SELECT * FROM h6da299_enr_view
 GO
 
 -- Mixed insert rollback
 DECLARE @tv TABLE (a1 int)
-CREATE TABLE perm_table(a2 int)
+CREATE TABLE h6da299_perm_table(a2 int)
 CREATE TABLE #temp_table(a3 int)
 CREATE TABLE #temp_table_nonenr(a3 temp_table_type)
 BEGIN TRAN
     INSERT INTO @tv VALUES (1)
-    INSERT INTO perm_table VALUES(2)
+    INSERT INTO h6da299_perm_table VALUES(2)
     INSERT INTO #temp_table VALUES(3)
     INSERT INTO #temp_table_nonenr VALUES (4)
     SELECT * FROM @tv
-    SELECT * FROM perm_table
+    SELECT * FROM h6da299_perm_table
     SELECT * FROM #temp_table
     SELECT * FROM #temp_table_nonenr
 ROLLBACK
 -- Unaffected by rollback
 SELECT * FROM @tv
 -- Correctly rolled back
-SELECT * FROM perm_table
+SELECT * FROM h6da299_perm_table
 -- Correctly rolled back
 SELECT * FROM #temp_table
 SELECT * FROM #temp_table_nonenr
-SELECT * FROM enr_view
+SELECT * FROM h6da299_enr_view
 GO
 
-SELECT * FROM enr_view
+SELECT * FROM h6da299_enr_view
 DROP TABLE #temp_table
 DROP TABLE #temp_table_nonenr
-DROP TABLE perm_table
+DROP TABLE h6da299_perm_table
 GO
 
 -- Mixed drop rollback
 CREATE TABLE #temp_table(a int)
-CREATE TABLE perm_table(a int)
+CREATE TABLE h6da299_perm_table(a int)
 CREATE TABLE #temp_table_nonenr(a3 temp_table_type)
 GO
 
 BEGIN TRAN
     DECLARE @tv TABLE(a int)
-    SELECT * FROM enr_view
+    SELECT * FROM h6da299_enr_view
     DROP TABLE #temp_table
-    DROP TABLE perm_table
+    DROP TABLE h6da299_perm_table
     DROP TABLE #temp_table_nonenr
-    SELECT * FROM enr_view
+    SELECT * FROM h6da299_enr_view
 ROLLBACK
 GO
 
-SELECT * FROM enr_view
+SELECT * FROM h6da299_enr_view
 GO
 
 DROP TABLE #temp_table
-DROP TABLE perm_table
+DROP TABLE h6da299_perm_table
 DROP TABLE #temp_table_nonenr
 GO
 
@@ -679,7 +679,7 @@ CREATE TABLE #t2(a int)
 INSERT INTO #t1 VALUES (1)
 ROLLBACK
 
-SELECT * FROM enr_view
+SELECT * FROM h6da299_enr_view
 GO
 
 ----------------------------
@@ -1443,7 +1443,7 @@ GO
 SELECT * FROM #t_alter_idx
 GO
 
-SELECT * FROM enr_view ORDER BY relname
+SELECT * FROM h6da299_enr_view ORDER BY relname
 GO
 
 -- TRUNCATE after index creation should work
@@ -1456,7 +1456,7 @@ GO
 DROP TABLE #t_alter_idx
 GO
 
-SELECT * FROM enr_view ORDER BY relname
+SELECT * FROM h6da299_enr_view ORDER BY relname
 GO
 
 ---------------------------------------------------------------------------
@@ -1481,7 +1481,7 @@ GO
 SELECT * FROM #t_alter_idx_rollback
 GO
 
-SELECT * FROM enr_view ORDER BY relname
+SELECT * FROM h6da299_enr_view ORDER BY relname
 GO
 
 -- Operations should work after rollback
@@ -1517,7 +1517,7 @@ GO
 SELECT * FROM #t_multi_alter ORDER BY a
 GO
 
-SELECT * FROM enr_view ORDER BY relname
+SELECT * FROM h6da299_enr_view ORDER BY relname
 GO
 
 -- TRUNCATE should work with all the indexes
@@ -1562,7 +1562,7 @@ GO
 SELECT * FROM #t_xact_abort
 GO
 
-SELECT * FROM enr_view ORDER BY relname
+SELECT * FROM h6da299_enr_view ORDER BY relname
 GO
 
 SET XACT_ABORT OFF
@@ -1600,7 +1600,7 @@ GO
 SELECT * FROM #t_nested_alter ORDER BY x
 GO
 
-SELECT * FROM enr_view ORDER BY relname
+SELECT * FROM h6da299_enr_view ORDER BY relname
 GO
 
 TRUNCATE TABLE #t_nested_alter
@@ -1657,13 +1657,13 @@ GO
 SELECT * FROM #t_cycle
 GO
 
-SELECT * FROM enr_view ORDER BY relname
+SELECT * FROM h6da299_enr_view ORDER BY relname
 GO
 
 DROP TABLE #t_cycle
 GO
 
-SELECT * FROM enr_view ORDER BY relname
+SELECT * FROM h6da299_enr_view ORDER BY relname
 GO
 
 ---------------------------------------------------------------------------
@@ -1699,7 +1699,7 @@ GO
 DROP TABLE #t_collation
 GO
 
-SELECT * FROM enr_view ORDER BY relname
+SELECT * FROM h6da299_enr_view ORDER BY relname
 GO
 
 
@@ -1709,7 +1709,7 @@ GO
 EXEC test_alter_index_truncate_cache_fix
 GO
 
-SELECT * FROM enr_view ORDER BY relname
+SELECT * FROM h6da299_enr_view ORDER BY relname
 GO
 
 ---------------------------------------------------------------------------
@@ -1720,7 +1720,7 @@ GO
 CREATE TABLE #test(a int) 
 GO
 
-EXEC p_drop
+EXEC h6da299_p_drop
 GO
 
 CREATE TABLE #test(a int)         -- should not crash
@@ -1750,7 +1750,7 @@ CREATE TABLE #nested_test(val int)
 INSERT INTO #nested_test VALUES (100)
 GO
 
-EXEC p_outer
+EXEC h6da299_p_outer
 GO
 
 CREATE TABLE #nested_test(val int, descr varchar(20)) 

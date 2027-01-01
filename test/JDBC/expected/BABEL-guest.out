@@ -10,7 +10,7 @@ GO
 CREATE TABLE babel_2571_table1(a int, b int)
 GO
 
-CREATE LOGIN babel_2571_login1 WITH password='12345678'
+CREATE LOGIN h9ee867_babel_2571_login1 WITH password='12345678'
 GO
 
 CREATE DATABASE babel_2571_db1
@@ -63,7 +63,7 @@ tempdb_guest
 ~~END~~
 
 
--- tsql         user=babel_2571_login1 password=12345678
+-- tsql         user=h9ee867_babel_2571_login1 password=12345678
 -- Login as guest to show default schema is guest
 SELECT schema_name()
 GO
@@ -215,7 +215,7 @@ tempdb_guest
 ~~END~~
 
 
--- tsql         user=babel_2571_login1 password=12345678
+-- tsql         user=h9ee867_babel_2571_login1 password=12345678
 -- Login as guest to show default schema is guest
 SELECT schema_name()
 GO
@@ -289,7 +289,7 @@ GO
 -- psql
 -- Need to terminate active session before cleaning up the login
 SELECT pg_terminate_backend(pid) FROM pg_stat_get_activity(NULL)
-WHERE sys.suser_name(usesysid) = 'babel_2571_login1'
+WHERE sys.suser_name(usesysid) = 'h9ee867_babel_2571_login1'
 AND backend_type = 'client backend' AND usesysid IS NOT NULL;
 GO
 ~~START~~
@@ -312,5 +312,5 @@ void
 DROP DATABASE babel_2571_db1
 GO
 
-DROP LOGIN babel_2571_login1
+DROP LOGIN h9ee867_babel_2571_login1
 GO

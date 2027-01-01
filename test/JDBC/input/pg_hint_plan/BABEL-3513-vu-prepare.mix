@@ -1,19 +1,19 @@
 -- parallel_query_expected
 -- tsql
-CREATE TABLE babel_3513_t1(a1 int PRIMARY KEY, b1 int, c1 int)
+CREATE TABLE he04f32_babel_3513_t1(a1 int PRIMARY KEY, b1 int, c1 int)
 GO
 
-CREATE TABLE babel_3513_t2(a2 int PRIMARY KEY, b2 int, c2 int)
+CREATE TABLE he04f32_babel_3513_t2(a2 int PRIMARY KEY, b2 int, c2 int)
 GO
 
-CREATE PROCEDURE babel_3513_proc_1 AS SELECT babel_3513_t1.a1 FROM babel_3513_t1 inner merge join babel_3513_t2 ON a1 = b2
+CREATE PROCEDURE he04f32_babel_3513_proc_1 AS SELECT he04f32_babel_3513_t1.a1 FROM he04f32_babel_3513_t1 inner merge join he04f32_babel_3513_t2 ON a1 = b2
 GO
 
 -- psql
-analyze master_dbo.babel_3513_t1;
+analyze master_dbo.he04f32_babel_3513_t1;
 go
 
-analyze master_dbo.babel_3513_t2;
+analyze master_dbo.he04f32_babel_3513_t2;
 go
 
 -- tsql
@@ -24,7 +24,7 @@ set babelfish_showplan_all on;
 go
 
 -- expect nested loop join
-exec babel_3513_proc_1;
+exec he04f32_babel_3513_proc_1;
 
 go
 set babelfish_showplan_all off;
@@ -37,11 +37,11 @@ set babelfish_showplan_all on;
 go
 
 -- expect nested loop join because of plan caching
-exec babel_3513_proc_1;
+exec he04f32_babel_3513_proc_1;
 go
 
 -- expect merge join
-SELECT babel_3513_t1.a1 FROM babel_3513_t1 inner merge join babel_3513_t2 ON a1 = b2;
+SELECT he04f32_babel_3513_t1.a1 FROM he04f32_babel_3513_t1 inner merge join he04f32_babel_3513_t2 ON a1 = b2;
 go
 
 set babelfish_showplan_all off;

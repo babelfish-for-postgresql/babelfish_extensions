@@ -41,10 +41,10 @@ select * from psql_view2;
 GO
 
 -- ALTER VIEW OWNER
-CREATE ROLE test_role;
+CREATE ROLE h3d8278_test_role;
 GO
 
-ALTER VIEW psql_view2 OWNER TO test_role;
+ALTER VIEW psql_view2 OWNER TO h3d8278_test_role;
 GO
 
 SELECT pg_get_userbyid(relowner) AS view_owner
@@ -65,7 +65,7 @@ DROP VIEW IF EXISTS psql_test_schema.psql_view2;
 GO
 DROP SCHEMA IF EXISTS psql_test_schema;
 GO
-DROP ROLE IF EXISTS test_role;
+DROP ROLE IF EXISTS h3d8278_test_role;
 GO
 DROP TABLE IF EXISTS psql_test_table1;
 GO

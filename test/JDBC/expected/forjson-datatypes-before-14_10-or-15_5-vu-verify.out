@@ -1,6 +1,6 @@
 -- DIFFERENT CASES TO CHECK DATATYPES
 -- Exact Numerics
-SELECT * FROM forjson_datatypes_vu_v_numerics
+SELECT * FROM hb4db53_forjson_datatypes_vu_v_numerics
 GO
 ~~START~~
 nvarchar
@@ -8,7 +8,7 @@ nvarchar
 ~~END~~
 
 
-SELECT * FROM forjson_datatypes_vu_v_bit
+SELECT * FROM hb4db53_forjson_datatypes_vu_v_bit
 GO
 ~~START~~
 nvarchar
@@ -16,7 +16,7 @@ nvarchar
 ~~END~~
 
 
-SELECT * FROM forjson_datatypes_vu_v_money
+SELECT * FROM hb4db53_forjson_datatypes_vu_v_money
 GO
 ~~START~~
 nvarchar
@@ -24,7 +24,7 @@ nvarchar
 ~~END~~
 
 
-SELECT * FROM forjson_datatypes_vu_v_smallmoney
+SELECT * FROM hb4db53_forjson_datatypes_vu_v_smallmoney
 GO
 ~~START~~
 nvarchar
@@ -33,7 +33,7 @@ nvarchar
 
 
 -- Approximate numerics
-SELECT * FROM forjson_datatypes_vu_v_approx_numerics
+SELECT * FROM hb4db53_forjson_datatypes_vu_v_approx_numerics
 GO
 ~~START~~
 nvarchar
@@ -42,7 +42,7 @@ nvarchar
 
 
 -- Date and time
-SELECT * FROM forjson_datatypes_vu_v_time_date
+SELECT * FROM hb4db53_forjson_datatypes_vu_v_time_date
 GO
 ~~START~~
 nvarchar
@@ -50,7 +50,7 @@ nvarchar
 ~~END~~
 
 
-SELECT * FROM forjson_datatypes_vu_v_smalldatetime
+SELECT * FROM hb4db53_forjson_datatypes_vu_v_smalldatetime
 GO
 ~~START~~
 nvarchar
@@ -58,7 +58,7 @@ nvarchar
 ~~END~~
 
 
-SELECT * FROM forjson_datatypes_vu_v_datetime
+SELECT * FROM hb4db53_forjson_datatypes_vu_v_datetime
 GO
 ~~START~~
 nvarchar
@@ -66,7 +66,7 @@ nvarchar
 ~~END~~
 
 
-SELECT * FROM forjson_datatypes_vu_v_datetime2
+SELECT * FROM hb4db53_forjson_datatypes_vu_v_datetime2
 GO
 ~~START~~
 nvarchar
@@ -74,7 +74,7 @@ nvarchar
 ~~END~~
 
 
-SELECT * FROM forjson_datatypes_vu_v_datetimeoffset
+SELECT * FROM hb4db53_forjson_datatypes_vu_v_datetimeoffset
 GO
 ~~START~~
 nvarchar
@@ -83,7 +83,7 @@ nvarchar
 
 
 -- Character strings
-SELECT * FROM forjson_datatypes_vu_v_strings
+SELECT * FROM hb4db53_forjson_datatypes_vu_v_strings
 GO
 ~~START~~
 nvarchar
@@ -92,7 +92,7 @@ nvarchar
 
 
 -- Unicode character strings
-SELECT * FROM forjson_datatypes_vu_v_unicode_strings
+SELECT * FROM hb4db53_forjson_datatypes_vu_v_unicode_strings
 GO
 ~~START~~
 nvarchar
@@ -102,7 +102,7 @@ nvarchar
 
 
 -- NULL datetime and datetimeoffset
-SELECT * FROM forjson_datatypes_vu_v_nulldatetime
+SELECT * FROM hb4db53_forjson_datatypes_vu_v_nulldatetime
 GO
 ~~START~~
 nvarchar
@@ -110,7 +110,7 @@ nvarchar
 ~~END~~
 
 
-SELECT * FROM forjson_datatypes_vu_v_nullsmalldatetime
+SELECT * FROM hb4db53_forjson_datatypes_vu_v_nullsmalldatetime
 GO
 ~~START~~
 nvarchar
@@ -118,7 +118,7 @@ nvarchar
 ~~END~~
 
 
-SELECT * FROM forjson_datatypes_vu_v_nulldatetime2
+SELECT * FROM hb4db53_forjson_datatypes_vu_v_nulldatetime2
 GO
 ~~START~~
 nvarchar
@@ -126,7 +126,7 @@ nvarchar
 ~~END~~
 
 
-SELECT * FROM forjson_datatypes_vu_v_nulldatetimeoffset
+SELECT * FROM hb4db53_forjson_datatypes_vu_v_nulldatetimeoffset
 GO
 ~~START~~
 nvarchar

@@ -10,10 +10,10 @@ GO
 DROP TABLE IF EXISTS #tmpgoodsinfo;
 GO
 
-SELECT Description INTO #tmpgoodsinfo FROM dbo.fakeGoodsInfo;
+SELECT Description INTO #tmpgoodsinfo FROM dbo.h0bd5b8_fakeGoodsInfo;
 GO
 
-SELECT * FROM enr_view;
+SELECT * FROM h0bd5b8_enr_view;
 GO
 
 SELECT COUNT(REPLACE(Description, '55', '44')) FROM #tmpgoodsinfo;
@@ -32,10 +32,10 @@ GO
 DROP TABLE IF EXISTS #tmpgoodsinfo;
 GO
 
-SELECT Description INTO #tmpgoodsinfo FROM dbo.fakeGoodsInfo;
+SELECT Description INTO #tmpgoodsinfo FROM dbo.h0bd5b8_fakeGoodsInfo;
 GO
 
-SELECT * FROM enr_view;
+SELECT * FROM h0bd5b8_enr_view;
 GO
 
 SELECT COUNT(REPLACE(Description, '55', '44')) FROM #tmpgoodsinfo;

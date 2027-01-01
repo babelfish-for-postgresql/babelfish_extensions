@@ -11,10 +11,10 @@
 -- GO
 -- \set regresslib :libdir '/regress' :dlsuffix
 -- GO
-CREATE TABLE CHAR_TBL(f1 char(4));
+CREATE TABLE h4d7636_CHAR_TBL(f1 char(4));
 GO
 
-INSERT INTO CHAR_TBL (f1) VALUES
+INSERT INTO h4d7636_CHAR_TBL (f1) VALUES
   ('a'),
   ('ab'),
   ('abcd'),
@@ -24,14 +24,14 @@ GO
 
 
 -- psql     
-VACUUM master_dbo.CHAR_TBL;
+VACUUM master_dbo.h4d7636_CHAR_TBL;
 GO
 
 -- tsql
-CREATE TABLE FLOAT8_TBL(f1 float);
+CREATE TABLE h4d7636_FLOAT8_TBL(f1 float);
 GO
 
-INSERT INTO FLOAT8_TBL(f1) VALUES
+INSERT INTO h4d7636_FLOAT8_TBL(f1) VALUES
   ('0.0'),
   ('-34.84'),
   ('-1004.30'),
@@ -42,14 +42,14 @@ GO
 
 
 -- psql     
-VACUUM master_dbo.FLOAT8_TBL;
+VACUUM master_dbo.h4d7636_FLOAT8_TBL;
 GO
 
 -- tsql
-CREATE TABLE INT2_TBL(f1 int2);
+CREATE TABLE h4d7636_INT2_TBL(f1 int2);
 GO
 
-INSERT INTO INT2_TBL(f1) VALUES
+INSERT INTO h4d7636_INT2_TBL(f1) VALUES
   ('0   '),
   ('  1234 '),
   ('    -1234'),
@@ -60,14 +60,14 @@ GO
 
 
 -- psql
-VACUUM master_dbo.INT2_TBL;
+VACUUM master_dbo.h4d7636_INT2_TBL;
 GO
 
 -- tsql
-CREATE TABLE INT4_TBL(f1 int);
+CREATE TABLE h4d7636_INT4_TBL(f1 int);
 GO
 
-INSERT INTO INT4_TBL(f1) VALUES
+INSERT INTO h4d7636_INT4_TBL(f1) VALUES
   ('   0  '),
   ('123456     '),
   ('    -123456'),
@@ -78,14 +78,14 @@ GO
 
 
 -- psql
-VACUUM master_dbo.INT4_TBL;
+VACUUM master_dbo.h4d7636_INT4_TBL;
 GO
 
 -- tsql
-CREATE TABLE INT8_TBL(q1 bigint, q2 bigint);
+CREATE TABLE h4d7636_INT8_TBL(q1 bigint, q2 bigint);
 GO
 
-INSERT INTO INT8_TBL VALUES
+INSERT INTO h4d7636_INT8_TBL VALUES
   ('  123   ','  456'),
   ('123   ','4567890123456789'),
   ('4567890123456789','123'),
@@ -96,14 +96,14 @@ GO
 
 
 -- psql     
-VACUUM master_dbo.INT8_TBL;
+VACUUM master_dbo.h4d7636_INT8_TBL;
 GO
 
 -- tsql
-CREATE TABLE POINT_TBL(f1 point);
+CREATE TABLE h4d7636_POINT_TBL(f1 point);
 GO
 
-INSERT INTO POINT_TBL(f1) VALUES
+INSERT INTO h4d7636_POINT_TBL(f1) VALUES
   ('(0.0,0.0)'),
   ('(-10.0,0.0)'),
   ('(-3.0,4.0)'),
@@ -119,10 +119,10 @@ GO
 
 
 -- We intentionally don't vacuum point_tbl here; geometry depends on that
-CREATE TABLE TEXT_TBL (f1 varchar(max));
+CREATE TABLE h4d7636_TEXT_TBL (f1 varchar(max));
 GO
 
-INSERT INTO TEXT_TBL VALUES
+INSERT INTO h4d7636_TEXT_TBL VALUES
   ('doh!'),
   ('hi de ho neighbor');
 GO
@@ -130,15 +130,15 @@ GO
 
 
 -- psql     
-VACUUM master_dbo.TEXT_TBL;
+VACUUM master_dbo.h4d7636_TEXT_TBL;
 GO
 
 -- tsql
-CREATE TABLE VARCHAR_TBL(f1 varchar(4));
+CREATE TABLE h4d7636_VARCHAR_TBL(f1 varchar(4));
 GO
 
 
-INSERT INTO VARCHAR_TBL (f1) VALUES
+INSERT INTO h4d7636_VARCHAR_TBL (f1) VALUES
   ('a'),
   ('ab'),
   ('abcd'),
@@ -148,11 +148,11 @@ GO
 
 
 -- psql     
-VACUUM master_dbo.VARCHAR_TBL;
+VACUUM master_dbo.h4d7636_VARCHAR_TBL;
 GO
 
 -- tsql
-CREATE TABLE onek (
+CREATE TABLE h4d7636_onek (
 	unique1		int,
 	unique2		int,
 	two			int,
@@ -178,16 +178,16 @@ GO
 -----copy onek table from /data/onek.data-----
 \getenv pg_src PG_SRC
 \set filename :pg_src '/src/test/regress/data/onek.data'
-COPY master_dbo.onek FROM :'filename';
+COPY master_dbo.h4d7636_onek FROM :'filename';
 COPY 1000
 ----- done -----
 
 -- psql
-VACUUM ANALYZE master_dbo.onek;
+VACUUM ANALYZE master_dbo.h4d7636_onek;
 GO
 
 -- tsql
-CREATE TABLE onek2 (
+CREATE TABLE h4d7636_onek2 (
 	unique1		int,
 	unique2		int,
 	two			int,
@@ -207,17 +207,17 @@ CREATE TABLE onek2 (
 );
 GO
 
-insert into onek2 select * from onek;
+insert into h4d7636_onek2 select * from h4d7636_onek;
 GO
 ~~ROW COUNT: 1000~~
 
 
 -- psql     
-VACUUM ANALYZE master_dbo.onek2;
+VACUUM ANALYZE master_dbo.h4d7636_onek2;
 GO
 
 -- tsql
-CREATE TABLE tenk1 (
+CREATE TABLE h4d7636_tenk1 (
 	unique1		int,
 	unique2		int,
 	two			int,
@@ -243,16 +243,16 @@ GO
 -----copy tenk1 table from /data/tenk.data-----
 \getenv pg_src PG_SRC
 \set filename :pg_src '/src/test/regress/data/tenk.data'
-COPY master_dbo.tenk1 FROM :'filename';
+COPY master_dbo.h4d7636_tenk1 FROM :'filename';
 COPY 10000
 ----- done -----
 
 -- psql
-VACUUM ANALYZE master_dbo.tenk1;
+VACUUM ANALYZE master_dbo.h4d7636_tenk1;
 GO
 
 -- tsql
-CREATE TABLE tenk2 (
+CREATE TABLE h4d7636_tenk2 (
 	unique1		int,
 	unique2		int,
 	two			int,
@@ -272,17 +272,17 @@ CREATE TABLE tenk2 (
 );
 GO
 
-insert into tenk2 select * from tenk1;
+insert into h4d7636_tenk2 select * from h4d7636_tenk1;
 GO
 ~~ROW COUNT: 10000~~
 
 
 -- psql     
-VACUUM ANALYZE master_dbo.tenk2;
+VACUUM ANALYZE master_dbo.h4d7636_tenk2;
 GO
 
 -- tsql
-CREATE TABLE person (
+CREATE TABLE h4d7636_person (
 	name 		varchar(max),
 	age			int,
 	location 	point
@@ -295,16 +295,16 @@ GO
 -----copy person table from /data/person.data-----
 \getenv pg_src PG_SRC
 \set filename :pg_src '/src/test/regress/data/person.data'
-COPY master_dbo.person FROM :'filename';
+COPY master_dbo.h4d7636_person FROM :'filename';
 COPY 50
 ----- done -----
 
 -- psql
-VACUUM ANALYZE master_dbo.person;
+VACUUM ANALYZE master_dbo.h4d7636_person;
 GO
 
 -- tsql
-CREATE TABLE emp (
+CREATE TABLE h4d7636_emp (
     name 		varchar(max),
 	age			int,
 	location 	point,
@@ -319,16 +319,16 @@ GO
 -----copy emp table from /data/emp.data-----
 \getenv pg_src PG_SRC
 \set filename :pg_src '/src/test/regress/data/emp.data'
-COPY master_dbo.emp FROM :'filename';
+COPY master_dbo.h4d7636_emp FROM :'filename';
 COPY 3
 ----- done -----
 
 -- psql
-VACUUM ANALYZE master_dbo.emp;
+VACUUM ANALYZE master_dbo.h4d7636_emp;
 GO
 
 -- tsql
-CREATE TABLE student (
+CREATE TABLE h4d7636_student (
     name 		varchar(max),
 	age			int,
 	location 	point,
@@ -342,17 +342,17 @@ GO
 -----copy student table from /data/student.data-----
 \getenv pg_src PG_SRC
 \set filename :pg_src '/src/test/regress/data/student.data'
-COPY master_dbo.student FROM :'filename';
+COPY master_dbo.h4d7636_student FROM :'filename';
 COPY 2
 ----- done -----
 
 -- psql
-VACUUM ANALYZE master_dbo.student;
+VACUUM ANALYZE master_dbo.h4d7636_student;
 GO
 
 -- tsql
 
-CREATE TABLE stud_emp (
+CREATE TABLE h4d7636_stud_emp (
     name 		varchar(max),
 	age			int,
 	location 	point,
@@ -369,16 +369,16 @@ GO
 -----copy stud_emp table from /data/stud_emp.data-----
 \getenv pg_src PG_SRC
 \set filename :pg_src '/src/test/regress/data/stud_emp.data'
-COPY master_dbo.stud_emp FROM :'filename';
+COPY master_dbo.h4d7636_stud_emp FROM :'filename';
 COPY 3
 ----- done -----
 
 -- psql
-VACUUM ANALYZE master_dbo.stud_emp;
+VACUUM ANALYZE master_dbo.h4d7636_stud_emp;
 GO
 
 -- tsql
-CREATE TABLE aggtest (
+CREATE TABLE h4d7636_aggtest (
 	a 			int,
 	b			float
 );
@@ -390,16 +390,16 @@ GO
 -----copy aggtest table from /data/agg.data-----
 \getenv pg_src PG_SRC
 \set filename :pg_src '/src/test/regress/data/agg.data'
-COPY master_dbo.aggtest FROM :'filename';
+COPY master_dbo.h4d7636_aggtest FROM :'filename';
 COPY 4
 ----- done -----
 
 -- psql
-VACUUM ANALYZE master_dbo.aggtest;
+VACUUM ANALYZE master_dbo.h4d7636_aggtest;
 GO
 
 -- tsql
-CREATE TABLE road (
+CREATE TABLE h4d7636_road (
 	name		varchar(max),
 	thepath 	path
 );
@@ -411,12 +411,12 @@ GO
 -----copy road table from /data/streets.data-----
 \getenv pg_src PG_SRC
 \set filename :pg_src '/src/test/regress/data/streets.data'
-COPY master_dbo.road FROM :'filename';
+COPY master_dbo.h4d7636_road FROM :'filename';
 COPY 5124
 ----- done -----
 
 -- psql
-VACUUM ANALYZE master_dbo.road;
+VACUUM ANALYZE master_dbo.h4d7636_road;
 GO
 
 

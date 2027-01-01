@@ -3544,7 +3544,7 @@ go
 ~~ERROR (Message: column "txt" does not exist.)~~
 
 
-select * from new_schema_fts_t.test t where contains(t.name, 'one');
+select * from new_schema_fts_t.hd6ea7b_test t where contains(t.name, 'one');
 go
 ~~START~~
 int#!#text
@@ -3552,21 +3552,21 @@ int#!#text
 ~~END~~
 
 
-select * from new_schema_fts_t.test t where contains(new_schema_fts_t.t.name, 'one');
+select * from new_schema_fts_t.hd6ea7b_test t where contains(new_schema_fts_t.t.name, 'one');
 go
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: invalid reference to FROM-clause entry for table "t")~~
 
 
-select * from new_schema_fts_t.test t where contains(new_schema_fts_t.test.name, 'one');
+select * from new_schema_fts_t.hd6ea7b_test t where contains(new_schema_fts_t.hd6ea7b_test.name, 'one');
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: invalid reference to FROM-clause entry for table "test")~~
+~~ERROR (Message: invalid reference to FROM-clause entry for table "hd6ea7b_test")~~
 
 
-select * from new_schema_fts_t.test where contains(name, 'one');
+select * from new_schema_fts_t.hd6ea7b_test where contains(name, 'one');
 go
 ~~START~~
 int#!#text
@@ -3577,7 +3577,7 @@ int#!#text
 use fts_test_db;
 go
 
-select * from fts_test_db.new_schema_fts.test t where contains(t.name, 'one');
+select * from fts_test_db.new_schema_fts.hd6ea7b_test t where contains(t.name, 'one');
 go
 ~~START~~
 int#!#text
@@ -3585,14 +3585,14 @@ int#!#text
 ~~END~~
 
 
-select * from fts_test_db.new_schema_fts.test t where contains(fts_test_db.new_schema_fts.t.name, 'one');
+select * from fts_test_db.new_schema_fts.hd6ea7b_test t where contains(fts_test_db.new_schema_fts.t.name, 'one');
 go
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: missing FROM-clause entry for table "new_schema_fts")~~
 
 
-select * from fts_test_db.new_schema_fts.test where contains(name, 'one');
+select * from fts_test_db.new_schema_fts.hd6ea7b_test where contains(name, 'one');
 go
 ~~START~~
 int#!#text
@@ -3600,7 +3600,7 @@ int#!#text
 ~~END~~
 
 
-select * from fts_test_db.new_schema_fts.test where contains(fts_test_db.new_schema_fts.test.name, 'one');
+select * from fts_test_db.new_schema_fts.hd6ea7b_test where contains(fts_test_db.new_schema_fts.hd6ea7b_test.name, 'one');
 go
 ~~ERROR (Code: 33557097)~~
 

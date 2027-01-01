@@ -1,63 +1,63 @@
-DROP TABLE babel_5222_xml_exist_udt
+DROP TABLE h0bc2b3_babel_5222_xml_exist_udt
 GO
 
-DROP TYPE dbo.babel_5222_xml_exist_xmlUDT
+DROP TYPE dbo.h0bc2b3_babel_5222_xml_exist_xmlUDT
 GO
 
-DROP TYPE dbo.babel_5222_xml_exist_varcharUDT
+DROP TYPE dbo.h0bc2b3_babel_5222_xml_exist_varcharUDT
 GO
 
-DROP TYPE dbo.babel_5222_xml_exist_imageUDT
+DROP TYPE dbo.h0bc2b3_babel_5222_xml_exist_imageUDT
 GO
 
-DROP VIEW babel_5222_xml_exist_dep_view
-GO
-~~ERROR (Code: 3701)~~
-
-~~ERROR (Message: view "babel_5222_xml_exist_dep_view" does not exist)~~
-
-
-DROP PROCEDURE babel_5222_xml_exist_dep_proc
-GO
-
-DROP FUNCTION dbo.babel_5222_xml_exist_func1
-GO
-
-DROP FUNCTION babel_5222_xml_exist_dep_func
-GO
-
-DROP FUNCTION babel_5222_xml_exist_itvf_func
+DROP VIEW h0bc2b3_babel_5222_xml_exist_dep_view
 GO
 ~~ERROR (Code: 3701)~~
 
-~~ERROR (Message: could not find a function named "babel_5222_xml_exist_itvf_func")~~
+~~ERROR (Message: view "h0bc2b3_babel_5222_xml_exist_dep_view" does not exist)~~
 
 
-DROP TABLE babel_5222_xml_exist_compcol
+DROP PROCEDURE h0bc2b3_babel_5222_xml_exist_dep_proc
+GO
+
+DROP FUNCTION dbo.h0bc2b3_babel_5222_xml_exist_func1
+GO
+
+DROP FUNCTION h0bc2b3_babel_5222_xml_exist_dep_func
+GO
+
+DROP FUNCTION h0bc2b3_babel_5222_xml_exist_itvf_func
 GO
 ~~ERROR (Code: 3701)~~
 
-~~ERROR (Message: table "babel_5222_xml_exist_compcol" does not exist)~~
+~~ERROR (Message: could not find a function named "h0bc2b3_babel_5222_xml_exist_itvf_func")~~
 
 
-DROP TABLE babel_5222_xml_exist_constraint
+DROP TABLE h0bc2b3_babel_5222_xml_exist_compcol
 GO
 ~~ERROR (Code: 3701)~~
 
-~~ERROR (Message: table "babel_5222_xml_exist_constraint" does not exist)~~
+~~ERROR (Message: table "h0bc2b3_babel_5222_xml_exist_compcol" does not exist)~~
 
 
-DROP TRIGGER  babel_5222_xml_exist_tr_parital_student_entry
+DROP TABLE h0bc2b3_babel_5222_xml_exist_constraint
+GO
+~~ERROR (Code: 3701)~~
+
+~~ERROR (Message: table "h0bc2b3_babel_5222_xml_exist_constraint" does not exist)~~
+
+
+DROP TRIGGER  h0bc2b3_babel_5222_xml_exist_tr_parital_student_entry
 GO
 
-DROP TABLE babel_5222_xml_exist_school_details
+DROP TABLE h0bc2b3_babel_5222_xml_exist_school_details
 GO
 
-DROP TABLE babel_5222_xml_exist_t1
+DROP TABLE h0bc2b3_babel_5222_xml_exist_t1
 GO
 
-DROP TABLE babel_5222_xml_exist_t2
+DROP TABLE h0bc2b3_babel_5222_xml_exist_t2
 GO
 
-DROP TABLE babel_5222_xml_exist_text
+DROP TABLE h0bc2b3_babel_5222_xml_exist_text
 GO

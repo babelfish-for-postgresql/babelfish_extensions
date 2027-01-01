@@ -1,16 +1,16 @@
-create table babel_3300 (a varchar(5) collate database_default, b char(5) collate database_default);
+create table h5aef8d_babel_3300 (a varchar(5) collate database_default, b char(5) collate database_default);
 GO
 
-insert into babel_3300 values ('abcd', 'abcd');
+insert into h5aef8d_babel_3300 values ('abcd', 'abcd');
 GO
 
-insert into babel_3300 values ('abcdef', 'abcdef');
+insert into h5aef8d_babel_3300 values ('abcdef', 'abcdef');
 GO
 
-select * from babel_3300;
+select * from h5aef8d_babel_3300;
 GO
 
-drop table babel_3300;
+drop table h5aef8d_babel_3300;
 GO
 
 SELECT CAST( N'Name' AS NVARCHAR(10) ) collate catalog_default as name;

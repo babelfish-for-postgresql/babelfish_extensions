@@ -86,7 +86,7 @@ xml
 -- 1.8 Query against table column
 WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
 SELECT id, data.query('/root/ns1:item')
-FROM xmlns_methods_t1 WHERE id IN (1, 2)
+FROM hab1f71_xmlns_methods_t1 WHERE id IN (1, 2)
 ORDER BY id;
 GO
 ~~START~~
@@ -278,7 +278,7 @@ int#!#int
 -- 4.1 .query on column
 WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
 SELECT id, data.query('/root/ns1:item')
-FROM xmlns_methods_t1 WHERE id = 1;
+FROM hab1f71_xmlns_methods_t1 WHERE id = 1;
 GO
 ~~START~~
 int#!#xml
@@ -289,7 +289,7 @@ int#!#xml
 -- 4.2 .value on column
 WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
 SELECT id, data.value('(/root/ns1:item)[1]', 'varchar(50)')
-FROM xmlns_methods_t1 WHERE id IN (1, 5);
+FROM hab1f71_xmlns_methods_t1 WHERE id IN (1, 5);
 GO
 ~~START~~
 int#!#varchar
@@ -301,7 +301,7 @@ int#!#varchar
 -- 4.3 .exist on column
 WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
 SELECT id, data.exist('/root/ns1:item')
-FROM xmlns_methods_t1 WHERE id <= 5
+FROM hab1f71_xmlns_methods_t1 WHERE id <= 5
 ORDER BY id;
 GO
 ~~START~~
@@ -317,7 +317,7 @@ int#!#bit
 -- 4.4 .query on view
 WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
 SELECT id, data.query('/root/ns1:item')
-FROM xmlns_methods_view1 WHERE id = 1;
+FROM hab1f71_xmlns_methods_view1 WHERE id = 1;
 GO
 ~~START~~
 int#!#xml
@@ -354,7 +354,7 @@ val
 -- 5.3 Predicate using prefixed attribute
 WITH XMLNAMESPACES('http://example.com/products' AS p)
 SELECT data.query('/catalog/p:book[@p:id="2"]/p:title')
-FROM xmlns_methods_t2 WHERE id = 1;
+FROM hab1f71_xmlns_methods_t2 WHERE id = 1;
 GO
 ~~START~~
 xml
@@ -365,7 +365,7 @@ xml
 -- 5.4 Numeric predicate on prefixed element
 WITH XMLNAMESPACES('http://example.com/products' AS p)
 SELECT data.query('/catalog/p:book[p:price>30]/p:title')
-FROM xmlns_methods_t2 WHERE id = 1;
+FROM hab1f71_xmlns_methods_t2 WHERE id = 1;
 GO
 ~~START~~
 xml
@@ -376,7 +376,7 @@ xml
 -- 5.5 Wildcard with prefix on table column
 WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
 SELECT data.query('/root/ns1:*')
-FROM xmlns_methods_t1 WHERE id = 1;
+FROM hab1f71_xmlns_methods_t1 WHERE id = 1;
 GO
 ~~START~~
 xml
@@ -403,7 +403,7 @@ xml
 -- ============================================
 -- 6.1 Query NULL row (with namespaces)
 WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
-SELECT data.query('/root/ns1:item') FROM xmlns_methods_t1 WHERE id = 4;
+SELECT data.query('/root/ns1:item') FROM hab1f71_xmlns_methods_t1 WHERE id = 4;
 GO
 ~~START~~
 xml
@@ -413,7 +413,7 @@ xml
 
 -- 6.2 Value on NULL row (with namespaces)
 WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
-SELECT data.value('(/root/ns1:item)[1]', 'varchar(50)') FROM xmlns_methods_t1 WHERE id = 4;
+SELECT data.value('(/root/ns1:item)[1]', 'varchar(50)') FROM hab1f71_xmlns_methods_t1 WHERE id = 4;
 GO
 ~~START~~
 varchar
@@ -423,7 +423,7 @@ varchar
 
 -- 6.3 Exist on NULL row (with namespaces)
 WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
-SELECT data.exist('/root/ns1:item') FROM xmlns_methods_t1 WHERE id = 4;
+SELECT data.exist('/root/ns1:item') FROM hab1f71_xmlns_methods_t1 WHERE id = 4;
 GO
 ~~START~~
 bit
@@ -524,7 +524,7 @@ bit
 -- ============================================
 -- 9.1 .exist() in WHERE
 WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
-SELECT id FROM xmlns_methods_t1 WHERE data.exist('/root/ns1:item') = 1
+SELECT id FROM hab1f71_xmlns_methods_t1 WHERE data.exist('/root/ns1:item') = 1
 ORDER BY id;
 GO
 ~~START~~
@@ -536,7 +536,7 @@ int
 
 -- 9.2 .value() in WHERE
 WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
-SELECT id FROM xmlns_methods_t1 WHERE data.value('(/root/ns1:item)[1]', 'varchar(50)') = 'val1'
+SELECT id FROM hab1f71_xmlns_methods_t1 WHERE data.value('(/root/ns1:item)[1]', 'varchar(50)') = 'val1'
 ORDER BY id;
 GO
 ~~START~~
@@ -553,7 +553,7 @@ int
 WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
 SELECT id,
        CASE WHEN data.exist('/root/ns1:item') = 1 THEN 'has-item' ELSE 'no-item' END AS Tag
-FROM xmlns_methods_t1 WHERE id <= 3
+FROM hab1f71_xmlns_methods_t1 WHERE id <= 3
 ORDER BY id;
 GO
 ~~START~~
@@ -571,7 +571,7 @@ int#!#varchar
 -- 11.1 JOIN on .value() result
 WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
 SELECT t1.id, t1.data.value('(/root/ns1:item)[1]', 'varchar(50)') AS V
-FROM xmlns_methods_t1 t1 JOIN xmlns_methods_view1 v ON t1.id = v.id
+FROM hab1f71_xmlns_methods_t1 t1 JOIN hab1f71_xmlns_methods_view1 v ON t1.id = v.id
 WHERE t1.id IN (1, 5)
 ORDER BY t1.id;
 GO
@@ -589,7 +589,7 @@ int#!#varchar
 -- 12.1 ORDER BY .value()
 WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
 SELECT id, data.value('(/root/ns1:item)[1]', 'varchar(50)') AS V
-FROM xmlns_methods_t1 WHERE id IN (1, 5)
+FROM hab1f71_xmlns_methods_t1 WHERE id IN (1, 5)
 ORDER BY data.value('(/root/ns1:item)[1]', 'varchar(50)');
 GO
 ~~START~~
@@ -602,7 +602,7 @@ int#!#varchar
 -- 12.2 TOP with .query()
 WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
 SELECT TOP 1 id, data.query('/root/ns1:item')
-FROM xmlns_methods_t1 WHERE id <= 5
+FROM hab1f71_xmlns_methods_t1 WHERE id <= 5
 ORDER BY id;
 GO
 ~~START~~
@@ -618,7 +618,7 @@ int#!#xml
 -- 13.1 .query() on view
 WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
 SELECT id, data.query('/root/ns1:item')
-FROM xmlns_methods_view1 WHERE id <= 2 ORDER BY id;
+FROM hab1f71_xmlns_methods_view1 WHERE id <= 2 ORDER BY id;
 GO
 ~~START~~
 int#!#xml
@@ -629,7 +629,7 @@ int#!#xml
 
 -- 13.2 .exist() in WHERE on view
 WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
-SELECT id FROM xmlns_methods_view1
+SELECT id FROM hab1f71_xmlns_methods_view1
 WHERE data.exist('/root/ns1:item') = 1 ORDER BY id;
 GO
 ~~START~~
@@ -646,7 +646,7 @@ int
 -- 14.1 .query() ignores comments outside target
 WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
 SELECT data.query('/root/ns1:item')
-FROM xmlns_methods_comments WHERE id = 1;
+FROM hab1f71_xmlns_methods_comments WHERE id = 1;
 GO
 ~~START~~
 xml
@@ -657,7 +657,7 @@ xml
 -- 14.2 .value() with inline comment in value
 WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
 SELECT data.value('(/root/ns1:item)[1]', 'varchar(50)')
-FROM xmlns_methods_comments WHERE id = 2;
+FROM hab1f71_xmlns_methods_comments WHERE id = 2;
 GO
 ~~START~~
 varchar
@@ -734,7 +734,7 @@ b
 -- ============================================
 -- 16.1 Attribute predicate with numeric comparison
 WITH XMLNAMESPACES('http://example.com/products' AS p)
-SELECT data.query('/order/p:item[@p:price>20]') FROM xmlns_methods_orders WHERE id = 1;
+SELECT data.query('/order/p:item[@p:price>20]') FROM hab1f71_xmlns_methods_orders WHERE id = 1;
 GO
 ~~START~~
 xml
@@ -744,7 +744,7 @@ xml
 
 -- 16.2 Multiple prefixed attribute predicates
 WITH XMLNAMESPACES('http://example.com/products' AS p)
-SELECT data.query('/order/p:item[@p:price>20 and @p:price<40]') FROM xmlns_methods_orders WHERE id = 1;
+SELECT data.query('/order/p:item[@p:price>20 and @p:price<40]') FROM hab1f71_xmlns_methods_orders WHERE id = 1;
 GO
 ~~START~~
 xml
@@ -754,7 +754,7 @@ xml
 
 -- 16.3 Empty XML root with .query() prefix path
 WITH XMLNAMESPACES('http://example.com/products' AS p)
-SELECT data.query('/order/p:item') FROM xmlns_methods_orders WHERE id = 3;
+SELECT data.query('/order/p:item') FROM hab1f71_xmlns_methods_orders WHERE id = 3;
 GO
 ~~START~~
 xml
@@ -938,7 +938,7 @@ int#!#varchar
 -- 20.6 .nodes() on a table column
 WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
 SELECT src.id, n.c.value('.', 'varchar(20)') AS v
-FROM xmlns_methods_t1 src CROSS APPLY src.data.nodes('/root/ns1:item') AS n(c)
+FROM hab1f71_xmlns_methods_t1 src CROSS APPLY src.data.nodes('/root/ns1:item') AS n(c)
 WHERE src.id IN (1, 5)
 ORDER BY src.id, v;
 GO
@@ -952,7 +952,7 @@ int#!#varchar
 -- 20.7 Count shredded rows per document (GROUP BY on the outer table)
 WITH XMLNAMESPACES('http://example.com/ns1' AS ns1)
 SELECT src.id, COUNT(*) AS cnt
-FROM xmlns_methods_t1 src CROSS APPLY src.data.nodes('/root/ns1:item') AS n(c)
+FROM hab1f71_xmlns_methods_t1 src CROSS APPLY src.data.nodes('/root/ns1:item') AS n(c)
 GROUP BY src.id
 ORDER BY src.id;
 GO
@@ -1325,12 +1325,12 @@ bit
 -- step, so the path goes in front of it once. The table is created here
 -- rather than in the prepare file and is used again by SECTION 27.
 -- ============================================
-CREATE TABLE xmlns_methods_nsdata (id INT, data XML);
+CREATE TABLE hab1f71_xmlns_methods_nsdata (id INT, data XML);
 GO
-INSERT INTO xmlns_methods_nsdata VALUES (1, '<root xmlns:ns="http://example.com/ns1"><ns:child>Hello</ns:child><ns:child>World</ns:child></root>');
-INSERT INTO xmlns_methods_nsdata VALUES (3, '<e:employees xmlns:e="urn:emp"><e:emp e:id="1"><e:name>Alice</e:name></e:emp></e:employees>');
-INSERT INTO xmlns_methods_nsdata VALUES (4, '<e:employees xmlns:e="urn:emp"><e:x>X1</e:x><e:emp e:id="1" plain="p1"><e:name>Alice</e:name><e:info><e:sub>S1</e:sub></e:info></e:emp><e:emp e:id="2" plain="p2"><e:name>Bob</e:name><e:info><e:sub>S2</e:sub></e:info></e:emp></e:employees>');
-INSERT INTO xmlns_methods_nsdata VALUES (5, '<employees><x>X1</x><emp id="1"><name>Alice</name><info><sub>S1</sub></info></emp><emp id="2"><name>Bob</name><info><sub>S2</sub></info></emp></employees>');
+INSERT INTO hab1f71_xmlns_methods_nsdata VALUES (1, '<root xmlns:ns="http://example.com/ns1"><ns:child>Hello</ns:child><ns:child>World</ns:child></root>');
+INSERT INTO hab1f71_xmlns_methods_nsdata VALUES (3, '<e:employees xmlns:e="urn:emp"><e:emp e:id="1"><e:name>Alice</e:name></e:emp></e:employees>');
+INSERT INTO hab1f71_xmlns_methods_nsdata VALUES (4, '<e:employees xmlns:e="urn:emp"><e:x>X1</e:x><e:emp e:id="1" plain="p1"><e:name>Alice</e:name><e:info><e:sub>S1</e:sub></e:info></e:emp><e:emp e:id="2" plain="p2"><e:name>Bob</e:name><e:info><e:sub>S2</e:sub></e:info></e:emp></e:employees>');
+INSERT INTO hab1f71_xmlns_methods_nsdata VALUES (5, '<employees><x>X1</x><emp id="1"><name>Alice</name><info><sub>S1</sub></info></emp><emp id="2"><name>Bob</name><info><sub>S2</sub></info></emp></employees>');
 GO
 ~~ROW COUNT: 1~~
 
@@ -1343,7 +1343,7 @@ GO
 -- 26.1 Relative prefixed element and attribute with all four methods
 ;WITH XMLNAMESPACES('urn:emp' AS e)
 SELECT n.c.value('(e:name)[1]', 'VARCHAR(50)') AS v_name, n.c.value('@e:id', 'INT') AS v_id, n.c.exist('e:name') AS ex, n.c.query('e:name') AS q
-FROM xmlns_methods_nsdata t CROSS APPLY t.data.nodes('/e:employees/e:emp') AS n(c) WHERE t.id = 3;
+FROM hab1f71_xmlns_methods_nsdata t CROSS APPLY t.data.nodes('/e:employees/e:emp') AS n(c) WHERE t.id = 3;
 GO
 ~~START~~
 varchar#!#int#!#bit#!#xml
@@ -1352,7 +1352,7 @@ Alice#!#1#!#1#!#<e:name xmlns:e="urn:emp">Alice</e:name>
 
 -- 26.2 Prefixed wildcard e:*
 ;WITH XMLNAMESPACES('urn:emp' AS e)
-SELECT n.c.value('count(e:*)', 'INT') FROM xmlns_methods_nsdata t CROSS APPLY t.data.nodes('/e:employees/e:emp') AS n(c) WHERE t.id = 4 ORDER BY 1;
+SELECT n.c.value('count(e:*)', 'INT') FROM hab1f71_xmlns_methods_nsdata t CROSS APPLY t.data.nodes('/e:employees/e:emp') AS n(c) WHERE t.id = 4 ORDER BY 1;
 GO
 ~~START~~
 int
@@ -1361,7 +1361,7 @@ int
 ~~END~~
 
 ;WITH XMLNAMESPACES('urn:emp' AS e)
-SELECT n.c.value('local-name((e:*)[1])', 'VARCHAR(20)') FROM xmlns_methods_nsdata t CROSS APPLY t.data.nodes('/e:employees/e:emp') AS n(c) WHERE t.id = 4 ORDER BY 1;
+SELECT n.c.value('local-name((e:*)[1])', 'VARCHAR(20)') FROM hab1f71_xmlns_methods_nsdata t CROSS APPLY t.data.nodes('/e:employees/e:emp') AS n(c) WHERE t.id = 4 ORDER BY 1;
 GO
 ~~START~~
 varchar
@@ -1372,7 +1372,7 @@ name
 -- 26.3 Prefixed attribute wildcard @e:*: only the e:id attribute is counted
 -- (T-SQL 1)
 ;WITH XMLNAMESPACES('urn:emp' AS e)
-SELECT n.c.value('count(@e:*)', 'INT') FROM xmlns_methods_nsdata t CROSS APPLY t.data.nodes('/e:employees/e:emp') AS n(c) WHERE t.id = 4 ORDER BY 1;
+SELECT n.c.value('count(@e:*)', 'INT') FROM hab1f71_xmlns_methods_nsdata t CROSS APPLY t.data.nodes('/e:employees/e:emp') AS n(c) WHERE t.id = 4 ORDER BY 1;
 GO
 ~~START~~
 int
@@ -1382,7 +1382,7 @@ int
 
 -- 26.4 child:: axis with a prefixed name
 ;WITH XMLNAMESPACES('urn:emp' AS e)
-SELECT n.c.value('(child::e:name)[1]', 'VARCHAR(20)') FROM xmlns_methods_nsdata t CROSS APPLY t.data.nodes('/e:employees/e:emp') AS n(c) WHERE t.id = 4 ORDER BY 1;
+SELECT n.c.value('(child::e:name)[1]', 'VARCHAR(20)') FROM hab1f71_xmlns_methods_nsdata t CROSS APPLY t.data.nodes('/e:employees/e:emp') AS n(c) WHERE t.id = 4 ORDER BY 1;
 GO
 ~~START~~
 varchar
@@ -1392,7 +1392,7 @@ Bob
 
 -- 26.5 ./e:name
 ;WITH XMLNAMESPACES('urn:emp' AS e)
-SELECT n.c.value('(./e:name)[1]', 'VARCHAR(20)') FROM xmlns_methods_nsdata t CROSS APPLY t.data.nodes('/e:employees/e:emp') AS n(c) WHERE t.id = 4 ORDER BY 1;
+SELECT n.c.value('(./e:name)[1]', 'VARCHAR(20)') FROM hab1f71_xmlns_methods_nsdata t CROSS APPLY t.data.nodes('/e:employees/e:emp') AS n(c) WHERE t.id = 4 ORDER BY 1;
 GO
 ~~START~~
 varchar
@@ -1402,7 +1402,7 @@ Bob
 
 -- 26.6 ../e:x
 ;WITH XMLNAMESPACES('urn:emp' AS e)
-SELECT n.c.value('(../e:x)[1]', 'VARCHAR(20)') FROM xmlns_methods_nsdata t CROSS APPLY t.data.nodes('/e:employees/e:emp') AS n(c) WHERE t.id = 4 ORDER BY 1;
+SELECT n.c.value('(../e:x)[1]', 'VARCHAR(20)') FROM hab1f71_xmlns_methods_nsdata t CROSS APPLY t.data.nodes('/e:employees/e:emp') AS n(c) WHERE t.id = 4 ORDER BY 1;
 GO
 ~~START~~
 varchar
@@ -1412,7 +1412,7 @@ X1
 
 -- 26.7 Two prefixed steps, e:info/e:sub
 ;WITH XMLNAMESPACES('urn:emp' AS e)
-SELECT n.c.value('(e:info/e:sub)[1]', 'VARCHAR(20)') FROM xmlns_methods_nsdata t CROSS APPLY t.data.nodes('/e:employees/e:emp') AS n(c) WHERE t.id = 4 ORDER BY 1;
+SELECT n.c.value('(e:info/e:sub)[1]', 'VARCHAR(20)') FROM hab1f71_xmlns_methods_nsdata t CROSS APPLY t.data.nodes('/e:employees/e:emp') AS n(c) WHERE t.id = 4 ORDER BY 1;
 GO
 ~~START~~
 varchar
@@ -1423,7 +1423,7 @@ S2
 -- 26.8 Prefixed step with a prefixed attribute predicate
 ;WITH XMLNAMESPACES('urn:emp' AS e)
 SELECT n.c.value('(e:emp[@e:id="1"]/e:name)[1]', 'VARCHAR(20)') AS id1, n.c.value('(e:emp[@e:id="2"]/e:name)[1]', 'VARCHAR(20)') AS id2
-FROM xmlns_methods_nsdata t CROSS APPLY t.data.nodes('/e:employees') AS n(c) WHERE t.id = 4;
+FROM hab1f71_xmlns_methods_nsdata t CROSS APPLY t.data.nodes('/e:employees') AS n(c) WHERE t.id = 4;
 GO
 ~~START~~
 varchar#!#varchar
@@ -1432,7 +1432,7 @@ Alice#!#Bob
 
 -- 26.9 A colon inside a string literal is left alone
 ;WITH XMLNAMESPACES('urn:emp' AS e)
-SELECT n.c.value('concat("x:y", (e:name)[1])', 'VARCHAR(20)') FROM xmlns_methods_nsdata t CROSS APPLY t.data.nodes('/e:employees/e:emp') AS n(c) WHERE t.id = 4 ORDER BY 1;
+SELECT n.c.value('concat("x:y", (e:name)[1])', 'VARCHAR(20)') FROM hab1f71_xmlns_methods_nsdata t CROSS APPLY t.data.nodes('/e:employees/e:emp') AS n(c) WHERE t.id = 4 ORDER BY 1;
 GO
 ~~START~~
 varchar
@@ -1441,7 +1441,7 @@ x:yBob
 ~~END~~
 
 ;WITH XMLNAMESPACES('urn:emp' AS e)
-SELECT n.c.exist('e:name[. != "a:b"]') FROM xmlns_methods_nsdata t CROSS APPLY t.data.nodes('/e:employees/e:emp') AS n(c) WHERE t.id = 4 ORDER BY 1;
+SELECT n.c.exist('e:name[. != "a:b"]') FROM hab1f71_xmlns_methods_nsdata t CROSS APPLY t.data.nodes('/e:employees/e:emp') AS n(c) WHERE t.id = 4 ORDER BY 1;
 GO
 ~~START~~
 bit
@@ -1451,7 +1451,7 @@ bit
 
 -- 26.10 Nested .nodes() with a relative prefixed path
 ;WITH XMLNAMESPACES('urn:emp' AS e)
-SELECT m.d.value('.', 'VARCHAR(20)') FROM xmlns_methods_nsdata t CROSS APPLY t.data.nodes('/e:employees/e:emp') AS n(c) CROSS APPLY n.c.nodes('e:info/e:sub') AS m(d) WHERE t.id = 4 ORDER BY 1;
+SELECT m.d.value('.', 'VARCHAR(20)') FROM hab1f71_xmlns_methods_nsdata t CROSS APPLY t.data.nodes('/e:employees/e:emp') AS n(c) CROSS APPLY n.c.nodes('e:info/e:sub') AS m(d) WHERE t.id = 4 ORDER BY 1;
 GO
 ~~START~~
 varchar
@@ -1461,7 +1461,7 @@ S2
 
 -- 26.11 local-name(.) and an unprefixed attribute on a prefixed element
 ;WITH XMLNAMESPACES('urn:emp' AS e)
-SELECT n.c.value('local-name(.)', 'VARCHAR(20)') AS ln, n.c.value('@plain', 'VARCHAR(20)') AS plain FROM xmlns_methods_nsdata t CROSS APPLY t.data.nodes('/e:employees/e:emp') AS n(c) WHERE t.id = 4 ORDER BY 2;
+SELECT n.c.value('local-name(.)', 'VARCHAR(20)') AS ln, n.c.value('@plain', 'VARCHAR(20)') AS plain FROM hab1f71_xmlns_methods_nsdata t CROSS APPLY t.data.nodes('/e:employees/e:emp') AS n(c) WHERE t.id = 4 ORDER BY 2;
 GO
 ~~START~~
 varchar#!#varchar
@@ -1471,7 +1471,7 @@ emp#!#p2
 
 -- 26.12 .query() of a relative prefixed path, one fragment per row
 ;WITH XMLNAMESPACES('urn:emp' AS e)
-SELECT n.c.query('e:info') FROM xmlns_methods_nsdata t CROSS APPLY t.data.nodes('/e:employees/e:emp') AS n(c) WHERE t.id = 4;
+SELECT n.c.query('e:info') FROM hab1f71_xmlns_methods_nsdata t CROSS APPLY t.data.nodes('/e:employees/e:emp') AS n(c) WHERE t.id = 4;
 GO
 ~~START~~
 xml
@@ -1482,7 +1482,7 @@ xml
 -- 26.13 Absolute prefixed element and attribute under a .nodes() context
 ;WITH XMLNAMESPACES('urn:emp' AS e)
 SELECT n.c.value('(/e:employees/e:emp/e:name)[1]', 'VARCHAR(50)') AS abs_elem, n.c.value('(/e:employees/e:emp/@e:id)[1]', 'INT') AS abs_attr
-FROM xmlns_methods_nsdata t CROSS APPLY t.data.nodes('/e:employees/e:emp') AS n(c) WHERE t.id = 3;
+FROM hab1f71_xmlns_methods_nsdata t CROSS APPLY t.data.nodes('/e:employees/e:emp') AS n(c) WHERE t.id = 3;
 GO
 ~~START~~
 varchar#!#int
@@ -1491,7 +1491,7 @@ Alice#!#1
 
 -- 26.14 A .nodes() context selected by position rather than by name
 ;WITH XMLNAMESPACES('urn:emp' AS e)
-SELECT n.c.value('(e:name)[1]', 'VARCHAR(20)') FROM xmlns_methods_nsdata t CROSS APPLY t.data.nodes('/*/*[2]') AS n(c) WHERE t.id = 4;
+SELECT n.c.value('(e:name)[1]', 'VARCHAR(20)') FROM hab1f71_xmlns_methods_nsdata t CROSS APPLY t.data.nodes('/*/*[2]') AS n(c) WHERE t.id = 4;
 GO
 ~~START~~
 varchar
@@ -1500,7 +1500,7 @@ Alice
 
 -- 26.15 descendant:: and self:: axes with prefixed names
 ;WITH XMLNAMESPACES('urn:emp' AS e)
-SELECT n.c.value('(descendant::e:sub)[1]', 'VARCHAR(20)') AS d, n.c.exist('self::e:emp') AS s FROM xmlns_methods_nsdata t CROSS APPLY t.data.nodes('/e:employees/e:emp') AS n(c) WHERE t.id = 4 ORDER BY 1;
+SELECT n.c.value('(descendant::e:sub)[1]', 'VARCHAR(20)') AS d, n.c.exist('self::e:emp') AS s FROM hab1f71_xmlns_methods_nsdata t CROSS APPLY t.data.nodes('/e:employees/e:emp') AS n(c) WHERE t.id = 4 ORDER BY 1;
 GO
 ~~START~~
 varchar#!#bit
@@ -1510,7 +1510,7 @@ S2#!#1
 
 -- 26.16 No clause: unprefixed axis steps and unprefixed relative paths
 SELECT n.c.value('(child::name)[1]', 'VARCHAR(20)') AS c, n.c.value('(descendant::sub)[1]', 'VARCHAR(20)') AS d, n.c.exist('self::emp') AS s
-FROM xmlns_methods_nsdata t CROSS APPLY t.data.nodes('/employees/emp') AS n(c) WHERE t.id = 5 ORDER BY 1;
+FROM hab1f71_xmlns_methods_nsdata t CROSS APPLY t.data.nodes('/employees/emp') AS n(c) WHERE t.id = 5 ORDER BY 1;
 GO
 ~~START~~
 varchar#!#varchar#!#bit
@@ -1519,7 +1519,7 @@ Bob#!#S2#!#1
 ~~END~~
 
 SELECT n.c.value('(./name)[1]', 'VARCHAR(20)') AS dot, n.c.value('(../x)[1]', 'VARCHAR(20)') AS up, n.c.value('(info/sub)[1]', 'VARCHAR(20)') AS two_steps
-FROM xmlns_methods_nsdata t CROSS APPLY t.data.nodes('/employees/emp') AS n(c) WHERE t.id = 5 ORDER BY 1;
+FROM hab1f71_xmlns_methods_nsdata t CROSS APPLY t.data.nodes('/employees/emp') AS n(c) WHERE t.id = 5 ORDER BY 1;
 GO
 ~~START~~
 varchar#!#varchar#!#varchar
@@ -1527,7 +1527,7 @@ Alice#!#X1#!#S1
 Bob#!#X1#!#S2
 ~~END~~
 
-SELECT n.c.value('(emp[@id="2"]/name)[1]', 'VARCHAR(20)') FROM xmlns_methods_nsdata t CROSS APPLY t.data.nodes('/employees') AS n(c) WHERE t.id = 5;
+SELECT n.c.value('(emp[@id="2"]/name)[1]', 'VARCHAR(20)') FROM hab1f71_xmlns_methods_nsdata t CROSS APPLY t.data.nodes('/employees') AS n(c) WHERE t.id = 5;
 GO
 ~~START~~
 varchar
@@ -1544,13 +1544,13 @@ Bob
 -- 27.1 .query() in a procedure body. T-SQL labels the result with the clause
 -- prefix (x:child), Babelfish keeps the document's prefix (ns:child); the two
 -- are namespace-equivalent and the same as outside a procedure (BABEL-7268).
-CREATE PROCEDURE xmlns_methods_nsproc_query AS
+CREATE PROCEDURE hab1f71_xmlns_methods_nsproc_query AS
 BEGIN
     ;WITH XMLNAMESPACES('http://example.com/ns1' AS x)
-    SELECT data.query('/root/x:child') FROM xmlns_methods_nsdata WHERE id = 1;
+    SELECT data.query('/root/x:child') FROM hab1f71_xmlns_methods_nsdata WHERE id = 1;
 END;
 GO
-EXEC xmlns_methods_nsproc_query;
+EXEC hab1f71_xmlns_methods_nsproc_query;
 GO
 ~~START~~
 xml
@@ -1558,13 +1558,13 @@ xml
 ~~END~~
 
 -- 27.2 .value()
-CREATE PROCEDURE xmlns_methods_nsproc_value AS
+CREATE PROCEDURE hab1f71_xmlns_methods_nsproc_value AS
 BEGIN
     ;WITH XMLNAMESPACES('http://example.com/ns1' AS x)
-    SELECT data.value('(/root/x:child)[2]', 'VARCHAR(20)') FROM xmlns_methods_nsdata WHERE id = 1;
+    SELECT data.value('(/root/x:child)[2]', 'VARCHAR(20)') FROM hab1f71_xmlns_methods_nsdata WHERE id = 1;
 END;
 GO
-EXEC xmlns_methods_nsproc_value;
+EXEC hab1f71_xmlns_methods_nsproc_value;
 GO
 ~~START~~
 varchar
@@ -1572,13 +1572,13 @@ World
 ~~END~~
 
 -- 27.3 .exist()
-CREATE PROCEDURE xmlns_methods_nsproc_exist AS
+CREATE PROCEDURE hab1f71_xmlns_methods_nsproc_exist AS
 BEGIN
     ;WITH XMLNAMESPACES('http://example.com/ns1' AS x)
-    SELECT data.exist('/root/x:child') FROM xmlns_methods_nsdata WHERE id = 1;
+    SELECT data.exist('/root/x:child') FROM hab1f71_xmlns_methods_nsdata WHERE id = 1;
 END;
 GO
-EXEC xmlns_methods_nsproc_exist;
+EXEC hab1f71_xmlns_methods_nsproc_exist;
 GO
 ~~START~~
 bit
@@ -1586,13 +1586,13 @@ bit
 ~~END~~
 
 -- 27.4 .nodes() with .value()
-CREATE PROCEDURE xmlns_methods_nsproc_nodes AS
+CREATE PROCEDURE hab1f71_xmlns_methods_nsproc_nodes AS
 BEGIN
     ;WITH XMLNAMESPACES('http://example.com/ns1' AS x)
-    SELECT n.c.value('.', 'VARCHAR(20)') FROM xmlns_methods_nsdata t CROSS APPLY t.data.nodes('/root/x:child') AS n(c) WHERE t.id = 1 ORDER BY 1;
+    SELECT n.c.value('.', 'VARCHAR(20)') FROM hab1f71_xmlns_methods_nsdata t CROSS APPLY t.data.nodes('/root/x:child') AS n(c) WHERE t.id = 1 ORDER BY 1;
 END;
 GO
-EXEC xmlns_methods_nsproc_nodes;
+EXEC hab1f71_xmlns_methods_nsproc_nodes;
 GO
 ~~START~~
 varchar
@@ -1601,13 +1601,13 @@ World
 ~~END~~
 
 -- 27.5 table.column.method()
-CREATE PROCEDURE xmlns_methods_nsproc_tblcol AS
+CREATE PROCEDURE hab1f71_xmlns_methods_nsproc_tblcol AS
 BEGIN
     ;WITH XMLNAMESPACES('http://example.com/ns1' AS x)
-    SELECT t.data.value('(/root/x:child)[1]', 'VARCHAR(20)') FROM xmlns_methods_nsdata AS t WHERE t.id = 1;
+    SELECT t.data.value('(/root/x:child)[1]', 'VARCHAR(20)') FROM hab1f71_xmlns_methods_nsdata AS t WHERE t.id = 1;
 END;
 GO
-EXEC xmlns_methods_nsproc_tblcol;
+EXEC hab1f71_xmlns_methods_nsproc_tblcol;
 GO
 ~~START~~
 varchar
@@ -1615,14 +1615,14 @@ Hello
 ~~END~~
 
 -- 27.6 @variable.method()
-CREATE PROCEDURE xmlns_methods_nsproc_var AS
+CREATE PROCEDURE hab1f71_xmlns_methods_nsproc_var AS
 BEGIN
     DECLARE @x XML = '<root xmlns:ns="http://example.com/ns1"><ns:child>Hello</ns:child></root>';
     ;WITH XMLNAMESPACES('http://example.com/ns1' AS x)
     SELECT @x.value('(/root/x:child)[1]', 'VARCHAR(20)');
 END;
 GO
-EXEC xmlns_methods_nsproc_var;
+EXEC hab1f71_xmlns_methods_nsproc_var;
 GO
 ~~START~~
 varchar
@@ -1630,19 +1630,19 @@ Hello
 ~~END~~
 
 -- 27.7 Nested IF and BEGIN...END
-CREATE PROCEDURE xmlns_methods_nsproc_nested AS
+CREATE PROCEDURE hab1f71_xmlns_methods_nsproc_nested AS
 BEGIN
     IF 1 = 1
     BEGIN
         IF 2 = 2
         BEGIN
             ;WITH XMLNAMESPACES('http://example.com/ns1' AS x)
-            SELECT data.exist('/root/x:child') FROM xmlns_methods_nsdata WHERE id = 1;
+            SELECT data.exist('/root/x:child') FROM hab1f71_xmlns_methods_nsdata WHERE id = 1;
         END
     END
 END;
 GO
-EXEC xmlns_methods_nsproc_nested;
+EXEC hab1f71_xmlns_methods_nsproc_nested;
 GO
 ~~START~~
 bit
@@ -1650,14 +1650,14 @@ bit
 ~~END~~
 
 -- 27.8 A later statement with no clause and an unprefixed path
-CREATE PROCEDURE xmlns_methods_nsproc_leak1 AS
+CREATE PROCEDURE hab1f71_xmlns_methods_nsproc_leak1 AS
 BEGIN
     ;WITH XMLNAMESPACES('http://example.com/ns1' AS x)
-    SELECT data.exist('/root/x:child') AS with_clause FROM xmlns_methods_nsdata WHERE id = 1;
-    SELECT data.exist('/root/*') AS no_clause FROM xmlns_methods_nsdata WHERE id = 1;
+    SELECT data.exist('/root/x:child') AS with_clause FROM hab1f71_xmlns_methods_nsdata WHERE id = 1;
+    SELECT data.exist('/root/*') AS no_clause FROM hab1f71_xmlns_methods_nsdata WHERE id = 1;
 END;
 GO
-EXEC xmlns_methods_nsproc_leak1;
+EXEC hab1f71_xmlns_methods_nsproc_leak1;
 GO
 ~~START~~
 bit
@@ -1673,18 +1673,18 @@ bit
 -- CREATE is rejected (T-SQL 2229). T-SQL names the method after the table and
 -- column it is called on ([xmlns_methods_nsdata.data.exist()]); Babelfish
 -- gives only the method name, as in all its XQuery messages.
-CREATE PROCEDURE xmlns_methods_nsproc_leak2 AS
+CREATE PROCEDURE hab1f71_xmlns_methods_nsproc_leak2 AS
 BEGIN
     ;WITH XMLNAMESPACES('http://example.com/ns1' AS x)
-    SELECT data.exist('/root/x:child') AS with_clause FROM xmlns_methods_nsdata WHERE id = 1;
-    SELECT data.exist('/root/x:child') AS no_clause_prefixed FROM xmlns_methods_nsdata WHERE id = 1;
+    SELECT data.exist('/root/x:child') AS with_clause FROM hab1f71_xmlns_methods_nsdata WHERE id = 1;
+    SELECT data.exist('/root/x:child') AS no_clause_prefixed FROM hab1f71_xmlns_methods_nsdata WHERE id = 1;
 END;
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: XQuery [exist()]: The name "x" does not denote a namespace.)~~
 
-SELECT COUNT(*) FROM sys.objects WHERE name = 'xmlns_methods_nsproc_leak2';
+SELECT COUNT(*) FROM sys.objects WHERE name = 'hab1f71_xmlns_methods_nsproc_leak2';
 GO
 ~~START~~
 int
@@ -1692,15 +1692,15 @@ int
 ~~END~~
 
 -- 27.10 Two statements bind x to different URIs
-CREATE PROCEDURE xmlns_methods_nsproc_rebind AS
+CREATE PROCEDURE hab1f71_xmlns_methods_nsproc_rebind AS
 BEGIN
     ;WITH XMLNAMESPACES('http://example.com/ns1' AS x)
-    SELECT data.exist('/root/x:child') AS ns1_match FROM xmlns_methods_nsdata WHERE id = 1;
+    SELECT data.exist('/root/x:child') AS ns1_match FROM hab1f71_xmlns_methods_nsdata WHERE id = 1;
     ;WITH XMLNAMESPACES('urn:other' AS x)
-    SELECT data.exist('/root/x:child') AS other_match FROM xmlns_methods_nsdata WHERE id = 1;
+    SELECT data.exist('/root/x:child') AS other_match FROM hab1f71_xmlns_methods_nsdata WHERE id = 1;
 END;
 GO
-EXEC xmlns_methods_nsproc_rebind;
+EXEC hab1f71_xmlns_methods_nsproc_rebind;
 GO
 ~~START~~
 bit
@@ -1713,15 +1713,15 @@ bit
 ~~END~~
 
 -- 27.11 Scalar function body
-CREATE FUNCTION xmlns_methods_nsfn_scalar() RETURNS VARCHAR(20) AS
+CREATE FUNCTION hab1f71_xmlns_methods_nsfn_scalar() RETURNS VARCHAR(20) AS
 BEGIN
     DECLARE @r VARCHAR(20);
     ;WITH XMLNAMESPACES('http://example.com/ns1' AS x)
-    SELECT @r = data.value('(/root/x:child)[1]', 'VARCHAR(20)') FROM xmlns_methods_nsdata WHERE id = 1;
+    SELECT @r = data.value('(/root/x:child)[1]', 'VARCHAR(20)') FROM hab1f71_xmlns_methods_nsdata WHERE id = 1;
     RETURN @r;
 END;
 GO
-SELECT dbo.xmlns_methods_nsfn_scalar();
+SELECT dbo.hab1f71_xmlns_methods_nsfn_scalar();
 GO
 ~~START~~
 varchar
@@ -1729,14 +1729,14 @@ Hello
 ~~END~~
 
 -- 27.12 Multi-statement table function body
-CREATE FUNCTION xmlns_methods_nsfn_mstvf() RETURNS @t TABLE (v VARCHAR(20)) AS
+CREATE FUNCTION hab1f71_xmlns_methods_nsfn_mstvf() RETURNS @t TABLE (v VARCHAR(20)) AS
 BEGIN
     ;WITH XMLNAMESPACES('http://example.com/ns1' AS x)
-    INSERT INTO @t SELECT data.value('(/root/x:child)[2]', 'VARCHAR(20)') FROM xmlns_methods_nsdata WHERE id = 1;
+    INSERT INTO @t SELECT data.value('(/root/x:child)[2]', 'VARCHAR(20)') FROM hab1f71_xmlns_methods_nsdata WHERE id = 1;
     RETURN;
 END;
 GO
-SELECT * FROM dbo.xmlns_methods_nsfn_mstvf();
+SELECT * FROM dbo.hab1f71_xmlns_methods_nsfn_mstvf();
 GO
 ~~START~~
 varchar
@@ -1744,13 +1744,13 @@ World
 ~~END~~
 
 -- 27.13 Inline table function body
-CREATE FUNCTION xmlns_methods_nsfn_itvf() RETURNS TABLE AS
+CREATE FUNCTION hab1f71_xmlns_methods_nsfn_itvf() RETURNS TABLE AS
 RETURN (
     WITH XMLNAMESPACES('http://example.com/ns1' AS x)
-    SELECT data.value('(/root/x:child)[1]', 'VARCHAR(20)') AS v FROM xmlns_methods_nsdata WHERE id = 1
+    SELECT data.value('(/root/x:child)[1]', 'VARCHAR(20)') AS v FROM hab1f71_xmlns_methods_nsdata WHERE id = 1
 );
 GO
-SELECT * FROM dbo.xmlns_methods_nsfn_itvf();
+SELECT * FROM dbo.hab1f71_xmlns_methods_nsfn_itvf();
 GO
 ~~START~~
 varchar
@@ -1758,23 +1758,23 @@ Hello
 ~~END~~
 
 -- 27.14 Trigger body
-CREATE TABLE xmlns_methods_nstrig_t (id INT);
+CREATE TABLE hab1f71_xmlns_methods_nstrig_t (id INT);
 GO
-CREATE TABLE xmlns_methods_nstrig_log (v VARCHAR(20));
+CREATE TABLE hab1f71_xmlns_methods_nstrig_log (v VARCHAR(20));
 GO
-CREATE TRIGGER xmlns_methods_nstrig ON xmlns_methods_nstrig_t AFTER INSERT AS
+CREATE TRIGGER hab1f71_xmlns_methods_nstrig ON hab1f71_xmlns_methods_nstrig_t AFTER INSERT AS
 BEGIN
     ;WITH XMLNAMESPACES('http://example.com/ns1' AS x)
-    INSERT INTO xmlns_methods_nstrig_log SELECT data.value('(/root/x:child)[1]', 'VARCHAR(20)') FROM xmlns_methods_nsdata WHERE id = 1;
+    INSERT INTO hab1f71_xmlns_methods_nstrig_log SELECT data.value('(/root/x:child)[1]', 'VARCHAR(20)') FROM hab1f71_xmlns_methods_nsdata WHERE id = 1;
 END;
 GO
-INSERT INTO xmlns_methods_nstrig_t VALUES (1);
+INSERT INTO hab1f71_xmlns_methods_nstrig_t VALUES (1);
 GO
 ~~ROW COUNT: 1~~
 
 ~~ROW COUNT: 1~~
 
-SELECT v FROM xmlns_methods_nstrig_log;
+SELECT v FROM hab1f71_xmlns_methods_nstrig_log;
 GO
 ~~START~~
 varchar
@@ -1782,13 +1782,13 @@ Hello
 ~~END~~
 
 -- 27.15 ALTER PROCEDURE rebinds x to a URI the document does not use
-ALTER PROCEDURE xmlns_methods_nsproc_exist AS
+ALTER PROCEDURE hab1f71_xmlns_methods_nsproc_exist AS
 BEGIN
     ;WITH XMLNAMESPACES('urn:other' AS x)
-    SELECT data.exist('/root/x:child') FROM xmlns_methods_nsdata WHERE id = 1;
+    SELECT data.exist('/root/x:child') FROM hab1f71_xmlns_methods_nsdata WHERE id = 1;
 END;
 GO
-EXEC xmlns_methods_nsproc_exist;
+EXEC hab1f71_xmlns_methods_nsproc_exist;
 GO
 ~~START~~
 bit
@@ -1796,14 +1796,14 @@ bit
 ~~END~~
 
 -- 27.16 The call is inside a CTE of the clause
-CREATE PROCEDURE xmlns_methods_nsproc_cte AS
+CREATE PROCEDURE hab1f71_xmlns_methods_nsproc_cte AS
 BEGIN
     ;WITH XMLNAMESPACES('http://example.com/ns1' AS x),
-         c AS (SELECT data.value('(/root/x:child)[1]', 'VARCHAR(20)') AS v FROM xmlns_methods_nsdata WHERE id = 1)
+         c AS (SELECT data.value('(/root/x:child)[1]', 'VARCHAR(20)') AS v FROM hab1f71_xmlns_methods_nsdata WHERE id = 1)
     SELECT v FROM c;
 END;
 GO
-EXEC xmlns_methods_nsproc_cte;
+EXEC hab1f71_xmlns_methods_nsproc_cte;
 GO
 ~~START~~
 varchar
@@ -1813,68 +1813,68 @@ Hello
 -- 27.17 A bad clause in a routine body rejects the CREATE (T-SQL 6874,
 -- reported as 33557097), and the next CREATE is not disturbed by anything the
 -- failed one left behind
-CREATE PROCEDURE xmlns_methods_nsproc_bad AS
+CREATE PROCEDURE hab1f71_xmlns_methods_nsproc_bad AS
 BEGIN
     ;WITH XMLNAMESPACES('   ' AS x)
-    SELECT data.exist('/root/x:child') FROM xmlns_methods_nsdata WHERE id = 1;
+    SELECT data.exist('/root/x:child') FROM hab1f71_xmlns_methods_nsdata WHERE id = 1;
 END;
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: Empty URI is not allowed in WITH XMLNAMESPACES clause.)~~
 
-DROP PROCEDURE IF EXISTS xmlns_methods_nsproc_bad;
+DROP PROCEDURE IF EXISTS hab1f71_xmlns_methods_nsproc_bad;
 GO
-CREATE PROCEDURE xmlns_methods_nsproc_after AS
+CREATE PROCEDURE hab1f71_xmlns_methods_nsproc_after AS
 BEGIN
     ;WITH XMLNAMESPACES('http://example.com/ns1' AS x)
-    SELECT data.exist('/root/x:child') FROM xmlns_methods_nsdata WHERE id = 1;
+    SELECT data.exist('/root/x:child') FROM hab1f71_xmlns_methods_nsdata WHERE id = 1;
 END;
 GO
-EXEC xmlns_methods_nsproc_after;
+EXEC hab1f71_xmlns_methods_nsproc_after;
 GO
 ~~START~~
 bit
 1
 ~~END~~
 
-DROP PROCEDURE xmlns_methods_nsproc_query;
+DROP PROCEDURE hab1f71_xmlns_methods_nsproc_query;
 GO
-DROP PROCEDURE xmlns_methods_nsproc_value;
+DROP PROCEDURE hab1f71_xmlns_methods_nsproc_value;
 GO
-DROP PROCEDURE xmlns_methods_nsproc_exist;
+DROP PROCEDURE hab1f71_xmlns_methods_nsproc_exist;
 GO
-DROP PROCEDURE xmlns_methods_nsproc_nodes;
+DROP PROCEDURE hab1f71_xmlns_methods_nsproc_nodes;
 GO
-DROP PROCEDURE xmlns_methods_nsproc_tblcol;
+DROP PROCEDURE hab1f71_xmlns_methods_nsproc_tblcol;
 GO
-DROP PROCEDURE xmlns_methods_nsproc_var;
+DROP PROCEDURE hab1f71_xmlns_methods_nsproc_var;
 GO
-DROP PROCEDURE xmlns_methods_nsproc_nested;
+DROP PROCEDURE hab1f71_xmlns_methods_nsproc_nested;
 GO
-DROP PROCEDURE xmlns_methods_nsproc_leak1;
+DROP PROCEDURE hab1f71_xmlns_methods_nsproc_leak1;
 GO
-DROP PROCEDURE IF EXISTS xmlns_methods_nsproc_leak2;
+DROP PROCEDURE IF EXISTS hab1f71_xmlns_methods_nsproc_leak2;
 GO
-DROP PROCEDURE xmlns_methods_nsproc_rebind;
+DROP PROCEDURE hab1f71_xmlns_methods_nsproc_rebind;
 GO
-DROP PROCEDURE xmlns_methods_nsproc_cte;
+DROP PROCEDURE hab1f71_xmlns_methods_nsproc_cte;
 GO
-DROP PROCEDURE xmlns_methods_nsproc_after;
+DROP PROCEDURE hab1f71_xmlns_methods_nsproc_after;
 GO
-DROP FUNCTION xmlns_methods_nsfn_scalar;
+DROP FUNCTION hab1f71_xmlns_methods_nsfn_scalar;
 GO
-DROP FUNCTION xmlns_methods_nsfn_mstvf;
+DROP FUNCTION hab1f71_xmlns_methods_nsfn_mstvf;
 GO
-DROP FUNCTION xmlns_methods_nsfn_itvf;
+DROP FUNCTION hab1f71_xmlns_methods_nsfn_itvf;
 GO
-DROP TRIGGER xmlns_methods_nstrig;
+DROP TRIGGER hab1f71_xmlns_methods_nstrig;
 GO
-DROP TABLE xmlns_methods_nstrig_t;
+DROP TABLE hab1f71_xmlns_methods_nstrig_t;
 GO
-DROP TABLE xmlns_methods_nstrig_log;
+DROP TABLE hab1f71_xmlns_methods_nstrig_log;
 GO
-DROP TABLE xmlns_methods_nsdata;
+DROP TABLE hab1f71_xmlns_methods_nsdata;
 GO
 -- ============================================
 -- SECTION 28: Wildcards and subtraction under .nodes()
@@ -2297,23 +2297,23 @@ int
 -- Each failure below is raised while the statement is being rewritten. The
 -- next batch-level CREATE gets only its own bindings and rewrites.
 -- ============================================
-CREATE TABLE xmlns_methods_nsstale (id INT, d XML);
+CREATE TABLE hab1f71_xmlns_methods_nsstale (id INT, d XML);
 GO
-INSERT INTO xmlns_methods_nsstale VALUES (1, '<p:a xmlns:p="urn:stale">1</p:a>');
+INSERT INTO hab1f71_xmlns_methods_nsstale VALUES (1, '<p:a xmlns:p="urn:stale">1</p:a>');
 GO
 ~~ROW COUNT: 1~~
 
 -- 31.1 An XML method in GROUP BY under a clause that binds p to urn:stale
 -- (T-SQL: XML methods are not allowed in a GROUP BY clause.)
 WITH XMLNAMESPACES('urn:stale' AS p)
-SELECT COUNT(*) AS c FROM xmlns_methods_nsstale t GROUP BY t.d.value('(/p:a)[1]', 'INT');
+SELECT COUNT(*) AS c FROM hab1f71_xmlns_methods_nsstale t GROUP BY t.d.value('(/p:a)[1]', 'INT');
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: XML methods are not allowed in a GROUP BY clause.)~~
 
 -- 31.2 A function whose own clause binds p to urn:good (T-SQL 6)
-CREATE FUNCTION xmlns_methods_nsfn_stale() RETURNS INT AS
+CREATE FUNCTION hab1f71_xmlns_methods_nsfn_stale() RETURNS INT AS
 BEGIN
     DECLARE @x XML = '<p:a xmlns:p="urn:good">6</p:a>';
     DECLARE @r INT;
@@ -2322,7 +2322,7 @@ BEGIN
     RETURN @r;
 END
 GO
-SELECT dbo.xmlns_methods_nsfn_stale() AS v;
+SELECT dbo.hab1f71_xmlns_methods_nsfn_stale() AS v;
 GO
 ~~START~~
 int
@@ -2338,9 +2338,9 @@ GO
 
 ~~ERROR (Message: The value function requires 2 argument(s).)~~
 
-CREATE VIEW xmlns_methods_nsv_stale AS SELECT CAST('<a>9</a>' AS XML).value('(/a)[1]', 'INT') AS v;
+CREATE VIEW hab1f71_xmlns_methods_nsv_stale AS SELECT CAST('<a>9</a>' AS XML).value('(/a)[1]', 'INT') AS v;
 GO
-SELECT v FROM xmlns_methods_nsv_stale;
+SELECT v FROM hab1f71_xmlns_methods_nsv_stale;
 GO
 ~~START~~
 int
@@ -2355,9 +2355,9 @@ GO
 
 ~~ERROR (Message: The value function requires 2 argument(s).)~~
 
-CREATE PROCEDURE xmlns_methods_nsproc_stale AS SELECT CAST('<a>9</a>' AS XML).value('(/a)[1]', 'INT') AS v;
+CREATE PROCEDURE hab1f71_xmlns_methods_nsproc_stale AS SELECT CAST('<a>9</a>' AS XML).value('(/a)[1]', 'INT') AS v;
 GO
-EXEC xmlns_methods_nsproc_stale;
+EXEC hab1f71_xmlns_methods_nsproc_stale;
 GO
 ~~START~~
 int
@@ -2367,13 +2367,13 @@ int
 -- 31.5 The GROUP BY failure, then a procedure with no clause that uses p:
 -- (T-SQL 2229 at CREATE, so the procedure does not exist: 0)
 WITH XMLNAMESPACES('urn:stale' AS p)
-SELECT COUNT(*) AS c FROM xmlns_methods_nsstale t GROUP BY t.d.value('(/p:a)[1]', 'INT');
+SELECT COUNT(*) AS c FROM hab1f71_xmlns_methods_nsstale t GROUP BY t.d.value('(/p:a)[1]', 'INT');
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: XML methods are not allowed in a GROUP BY clause.)~~
 
-CREATE PROCEDURE xmlns_methods_nsproc_stale2 AS
+CREATE PROCEDURE hab1f71_xmlns_methods_nsproc_stale2 AS
 BEGIN
     DECLARE @x XML = '<p:a xmlns:p="urn:stale">7</p:a>';
     SELECT @x.value('(/p:a)[1]', 'INT') AS v;
@@ -2383,7 +2383,7 @@ GO
 
 ~~ERROR (Message: XQuery [value()]: The name "p" does not denote a namespace.)~~
 
-SELECT COUNT(*) FROM sys.objects WHERE name = 'xmlns_methods_nsproc_stale2';
+SELECT COUNT(*) FROM sys.objects WHERE name = 'hab1f71_xmlns_methods_nsproc_stale2';
 GO
 ~~START~~
 int
@@ -2392,7 +2392,7 @@ int
 
 -- 31.6 Routines compiled while a statement with a clause runs keep their
 -- own bindings, and so does the statement (T-SQL 1|3 and 2, then 1, 4, 2)
-CREATE FUNCTION xmlns_methods_nsfn_nested() RETURNS INT AS
+CREATE FUNCTION hab1f71_xmlns_methods_nsfn_nested() RETURNS INT AS
 BEGIN
     DECLARE @y XML = '<q:a xmlns:q="urn:inner">3</q:a>';
     DECLARE @r INT;
@@ -2401,7 +2401,7 @@ BEGIN
 END
 GO
 DECLARE @x XML = '<p:a xmlns:p="urn:outer">1</p:a>';
-WITH XMLNAMESPACES('urn:outer' AS p) SELECT @x.value('(/p:a)[1]', 'INT') AS v, dbo.xmlns_methods_nsfn_nested() AS f;
+WITH XMLNAMESPACES('urn:outer' AS p) SELECT @x.value('(/p:a)[1]', 'INT') AS v, dbo.hab1f71_xmlns_methods_nsfn_nested() AS f;
 WITH XMLNAMESPACES('urn:outer' AS p) SELECT @x.value('(/p:a)[1]', 'INT') + 1 AS v2;
 GO
 ~~START~~
@@ -2414,7 +2414,7 @@ int
 2
 ~~END~~
 
-CREATE PROCEDURE xmlns_methods_nsproc_dyn AS
+CREATE PROCEDURE hab1f71_xmlns_methods_nsproc_dyn AS
 BEGIN
     DECLARE @x XML = '<p:a xmlns:p="urn:outer">1</p:a>';
     WITH XMLNAMESPACES('urn:outer' AS p) SELECT @x.value('(/p:a)[1]', 'INT') AS v;
@@ -2422,7 +2422,7 @@ BEGIN
     WITH XMLNAMESPACES('urn:outer' AS p) SELECT @x.value('(/p:a)[1]', 'INT') + 1 AS v2;
 END
 GO
-EXEC xmlns_methods_nsproc_dyn;
+EXEC hab1f71_xmlns_methods_nsproc_dyn;
 GO
 ~~START~~
 int
@@ -2439,13 +2439,13 @@ int
 2
 ~~END~~
 
-DROP PROCEDURE IF EXISTS xmlns_methods_nsproc_dyn;
-DROP FUNCTION IF EXISTS xmlns_methods_nsfn_nested;
-DROP PROCEDURE IF EXISTS xmlns_methods_nsproc_stale2;
-DROP PROCEDURE IF EXISTS xmlns_methods_nsproc_stale;
-DROP VIEW IF EXISTS xmlns_methods_nsv_stale;
-DROP FUNCTION IF EXISTS xmlns_methods_nsfn_stale;
-DROP TABLE IF EXISTS xmlns_methods_nsstale;
+DROP PROCEDURE IF EXISTS hab1f71_xmlns_methods_nsproc_dyn;
+DROP FUNCTION IF EXISTS hab1f71_xmlns_methods_nsfn_nested;
+DROP PROCEDURE IF EXISTS hab1f71_xmlns_methods_nsproc_stale2;
+DROP PROCEDURE IF EXISTS hab1f71_xmlns_methods_nsproc_stale;
+DROP VIEW IF EXISTS hab1f71_xmlns_methods_nsv_stale;
+DROP FUNCTION IF EXISTS hab1f71_xmlns_methods_nsfn_stale;
+DROP TABLE IF EXISTS hab1f71_xmlns_methods_nsstale;
 GO
 -- ============================================
 -- SECTION 32: Characters XML does not allow in a namespace URI, XML methods
@@ -2485,14 +2485,14 @@ GO
 ~~ERROR (Message: URI 'urn:ab' used in WITH XMLNAMESPACES is invalid. ''(0x0001) is the first character at fault.)~~
 
 -- 32.5 In a procedure body the CREATE is rejected (T-SQL 6875)
-DECLARE @s NVARCHAR(MAX) = N'CREATE PROCEDURE xmlns_methods_nsproc_ctl AS BEGIN DECLARE @x XML = ''<a/>''; WITH XMLNAMESPACES(''urn:a' + NCHAR(1) + N'b'' AS p) SELECT @x.exist(''/p:a'') AS ex; END';
+DECLARE @s NVARCHAR(MAX) = N'CREATE PROCEDURE hab1f71_xmlns_methods_nsproc_ctl AS BEGIN DECLARE @x XML = ''<a/>''; WITH XMLNAMESPACES(''urn:a' + NCHAR(1) + N'b'' AS p) SELECT @x.exist(''/p:a'') AS ex; END';
 EXEC(@s);
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: URI 'urn:ab' used in WITH XMLNAMESPACES is invalid. ''(0x0001) is the first character at fault.)~~
 
-DROP PROCEDURE IF EXISTS xmlns_methods_nsproc_ctl;
+DROP PROCEDURE IF EXISTS hab1f71_xmlns_methods_nsproc_ctl;
 GO
 -- ============================================
 -- SECTION 33: URIs that look like SQL are data
@@ -2553,7 +2553,7 @@ int
 ~~END~~
 
 -- 33.4 Both URIs in a procedure body (T-SQL 0|NULL, 0|NULL, 1)
-CREATE PROCEDURE xmlns_methods_nspay_p AS
+CREATE PROCEDURE hab1f71_xmlns_methods_nspay_p AS
 BEGIN
     DECLARE @x XML = '<a/>';
     WITH XMLNAMESPACES('a'')||pg_sleep(10)||(''b' AS p)
@@ -2563,7 +2563,7 @@ BEGIN
 END
 GO
 DECLARE @t0 DATETIME2 = SYSDATETIME();
-EXEC xmlns_methods_nspay_p;
+EXEC hab1f71_xmlns_methods_nspay_p;
 SELECT CASE WHEN DATEDIFF(MILLISECOND, @t0, SYSDATETIME()) < 5000 THEN 1 ELSE 0 END AS no_delay;
 GO
 ~~START~~
@@ -2582,7 +2582,7 @@ int
 ~~END~~
 
 -- 33.5 Scalar function body (T-SQL 0, 1)
-CREATE FUNCTION xmlns_methods_nspay_f() RETURNS INT AS
+CREATE FUNCTION hab1f71_xmlns_methods_nspay_f() RETURNS INT AS
 BEGIN
     DECLARE @x XML = '<a/>';
     DECLARE @r INT;
@@ -2592,7 +2592,7 @@ BEGIN
 END
 GO
 DECLARE @t0 DATETIME2 = SYSDATETIME();
-SELECT dbo.xmlns_methods_nspay_f() AS ex;
+SELECT dbo.hab1f71_xmlns_methods_nspay_f() AS ex;
 SELECT CASE WHEN DATEDIFF(MILLISECOND, @t0, SYSDATETIME()) < 5000 THEN 1 ELSE 0 END AS no_delay;
 GO
 ~~START~~
@@ -2605,8 +2605,8 @@ int
 1
 ~~END~~
 
-DROP PROCEDURE IF EXISTS xmlns_methods_nspay_p;
-DROP FUNCTION IF EXISTS xmlns_methods_nspay_f;
+DROP PROCEDURE IF EXISTS hab1f71_xmlns_methods_nspay_p;
+DROP FUNCTION IF EXISTS hab1f71_xmlns_methods_nspay_f;
 GO
 -- ============================================
 -- SECTION 34: Axis steps, operator-named prefixes, and the empty prefix in
@@ -2712,7 +2712,7 @@ D#!#A#!#O#!#M
 
 -- 34.10 AS [] with .exist() in a procedure body rejects the CREATE
 -- (T-SQL 1038, 6877; Babelfish reports the 1038 text as 33557097)
-CREATE PROCEDURE xmlns_methods_nsproc_e1 AS
+CREATE PROCEDURE hab1f71_xmlns_methods_nsproc_e1 AS
 BEGIN
     DECLARE @x XML = '<a/>';
     WITH XMLNAMESPACES('urn:x' AS [])
@@ -2723,12 +2723,12 @@ GO
 
 ~~ERROR (Message: An object or column name is missing or empty. For SELECT INTO statements, verify each column has a name. For other statements, look for empty alias names. Aliases defined as "" or [] are not allowed. Change the alias to a valid name.)~~
 
-DROP PROCEDURE IF EXISTS xmlns_methods_nsproc_e1;
+DROP PROCEDURE IF EXISTS hab1f71_xmlns_methods_nsproc_e1;
 GO
 -- 34.11 AS "" with .value() in a procedure body (T-SQL 1038, 6877)
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE PROCEDURE xmlns_methods_nsproc_e2 AS
+CREATE PROCEDURE hab1f71_xmlns_methods_nsproc_e2 AS
 BEGIN
     DECLARE @x XML = '<a>1</a>';
     WITH XMLNAMESPACES('urn:x' AS "")
@@ -2739,10 +2739,10 @@ GO
 
 ~~ERROR (Message: An object or column name is missing or empty. For SELECT INTO statements, verify each column has a name. For other statements, look for empty alias names. Aliases defined as "" or [] are not allowed. Change the alias to a valid name.)~~
 
-DROP PROCEDURE IF EXISTS xmlns_methods_nsproc_e2;
+DROP PROCEDURE IF EXISTS hab1f71_xmlns_methods_nsproc_e2;
 GO
 -- 34.12 AS [] with .value() in a function body (T-SQL 1038, 6877)
-CREATE FUNCTION xmlns_methods_nsfn_e1() RETURNS INT AS
+CREATE FUNCTION hab1f71_xmlns_methods_nsfn_e1() RETURNS INT AS
 BEGIN
     DECLARE @x XML = '<a>1</a>';
     DECLARE @r INT;
@@ -2755,10 +2755,10 @@ GO
 
 ~~ERROR (Message: An object or column name is missing or empty. For SELECT INTO statements, verify each column has a name. For other statements, look for empty alias names. Aliases defined as "" or [] are not allowed. Change the alias to a valid name.)~~
 
-DROP FUNCTION IF EXISTS xmlns_methods_nsfn_e1;
+DROP FUNCTION IF EXISTS hab1f71_xmlns_methods_nsfn_e1;
 GO
 -- 34.13 AS [] with .nodes() in a procedure body (T-SQL 1038, 6877)
-CREATE PROCEDURE xmlns_methods_nsproc_e3 AS
+CREATE PROCEDURE hab1f71_xmlns_methods_nsproc_e3 AS
 BEGIN
     DECLARE @x XML = '<a/>';
     WITH XMLNAMESPACES('urn:x' AS [])
@@ -2769,17 +2769,17 @@ GO
 
 ~~ERROR (Message: An object or column name is missing or empty. For SELECT INTO statements, verify each column has a name. For other statements, look for empty alias names. Aliases defined as "" or [] are not allowed. Change the alias to a valid name.)~~
 
-DROP PROCEDURE IF EXISTS xmlns_methods_nsproc_e3;
+DROP PROCEDURE IF EXISTS hab1f71_xmlns_methods_nsproc_e3;
 GO
 -- ============================================
 -- SECTION 35: WITH XMLNAMESPACES in a view, XML methods
 -- ============================================
 -- 35.1 Statement form, .value() (T-SQL 5)
-CREATE VIEW xmlns_methods_nsv1 AS
+CREATE VIEW hab1f71_xmlns_methods_nsv1 AS
 WITH XMLNAMESPACES('urn:x' AS p)
 SELECT CAST('<p:a xmlns:p="urn:x">5</p:a>' AS XML).value('(/p:a)[1]', 'INT') AS v;
 GO
-SELECT v FROM xmlns_methods_nsv1;
+SELECT v FROM hab1f71_xmlns_methods_nsv1;
 GO
 ~~START~~
 int
@@ -2787,11 +2787,11 @@ int
 ~~END~~
 
 -- 35.2 Clause and a CTE, .exist() in WHERE (T-SQL 5)
-CREATE VIEW xmlns_methods_nsv2 AS
+CREATE VIEW hab1f71_xmlns_methods_nsv2 AS
 WITH XMLNAMESPACES('urn:x' AS p), c AS (SELECT CAST('<p:a xmlns:p="urn:x">5</p:a>' AS XML) AS d)
 SELECT d.value('(/p:a)[1]', 'INT') AS v FROM c WHERE d.exist('/p:a') = 1;
 GO
-SELECT v FROM xmlns_methods_nsv2;
+SELECT v FROM hab1f71_xmlns_methods_nsv2;
 GO
 ~~START~~
 int
@@ -2799,13 +2799,13 @@ int
 ~~END~~
 
 -- 35.3 .nodes() with a relative prefixed path (T-SQL 1, 2)
-CREATE VIEW xmlns_methods_nsv3 AS
+CREATE VIEW hab1f71_xmlns_methods_nsv3 AS
 WITH XMLNAMESPACES('urn:x' AS p)
 SELECT n.c.value('(p:b)[1]', 'INT') AS v
 FROM (SELECT CAST('<r xmlns:p="urn:x"><p:a><p:b>1</p:b></p:a><p:a><p:b>2</p:b></p:a></r>' AS XML) AS d) AS t
 CROSS APPLY t.d.nodes('/r/p:a') AS n(c);
 GO
-SELECT v FROM xmlns_methods_nsv3 ORDER BY v;
+SELECT v FROM hab1f71_xmlns_methods_nsv3 ORDER BY v;
 GO
 ~~START~~
 int
@@ -2814,13 +2814,13 @@ int
 ~~END~~
 
 -- 35.4 ALTER VIEW adds the clause (T-SQL 7)
-CREATE VIEW xmlns_methods_alterv AS SELECT 1 AS v;
+CREATE VIEW hab1f71_xmlns_methods_alterv AS SELECT 1 AS v;
 GO
-ALTER VIEW xmlns_methods_alterv AS
+ALTER VIEW hab1f71_xmlns_methods_alterv AS
 WITH XMLNAMESPACES('urn:x' AS p)
 SELECT CAST('<p:a xmlns:p="urn:x">7</p:a>' AS XML).value('(/p:a)[1]', 'INT') AS v;
 GO
-SELECT v FROM xmlns_methods_alterv;
+SELECT v FROM hab1f71_xmlns_methods_alterv;
 GO
 ~~START~~
 int
@@ -2828,11 +2828,11 @@ int
 ~~END~~
 
 -- 35.5 CREATE OR ALTER VIEW (T-SQL 8)
-CREATE OR ALTER VIEW xmlns_methods_nsv5 AS
+CREATE OR ALTER VIEW hab1f71_xmlns_methods_nsv5 AS
 WITH XMLNAMESPACES('urn:x' AS p)
 SELECT CAST('<p:a xmlns:p="urn:x">8</p:a>' AS XML).value('(/p:a)[1]', 'INT') AS v;
 GO
-SELECT v FROM xmlns_methods_nsv5;
+SELECT v FROM hab1f71_xmlns_methods_nsv5;
 GO
 ~~START~~
 int
@@ -2840,11 +2840,11 @@ int
 ~~END~~
 
 -- 35.6 A clause with no XML use (T-SQL 11)
-CREATE VIEW xmlns_methods_nsv6 AS
+CREATE VIEW hab1f71_xmlns_methods_nsv6 AS
 WITH XMLNAMESPACES('urn:x' AS p)
 SELECT 11 AS v;
 GO
-SELECT v FROM xmlns_methods_nsv6;
+SELECT v FROM hab1f71_xmlns_methods_nsv6;
 GO
 ~~START~~
 int
@@ -2852,34 +2852,34 @@ int
 ~~END~~
 
 -- 35.7 A whitespace-only URI rejects the CREATE (T-SQL 6874)
-CREATE VIEW xmlns_methods_nsv7 AS WITH XMLNAMESPACES('   ' AS p) SELECT 1 AS v;
+CREATE VIEW hab1f71_xmlns_methods_nsv7 AS WITH XMLNAMESPACES('   ' AS p) SELECT 1 AS v;
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: Empty URI is not allowed in WITH XMLNAMESPACES clause.)~~
 
 -- 35.8 A view with no clause that uses x: (T-SQL 2229 at CREATE)
-CREATE VIEW xmlns_methods_nsv8 AS SELECT CAST('<x:a xmlns:x="urn:x">1</x:a>' AS XML).value('(/x:a)[1]', 'INT') AS v;
+CREATE VIEW hab1f71_xmlns_methods_nsv8 AS SELECT CAST('<x:a xmlns:x="urn:x">1</x:a>' AS XML).value('(/x:a)[1]', 'INT') AS v;
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: XQuery [value()]: The name "x" does not denote a namespace.)~~
 
-SELECT COUNT(*) FROM sys.objects WHERE name IN ('xmlns_methods_nsv7', 'xmlns_methods_nsv8');
+SELECT COUNT(*) FROM sys.objects WHERE name IN ('hab1f71_xmlns_methods_nsv7', 'hab1f71_xmlns_methods_nsv8');
 GO
 ~~START~~
 int
 0
 ~~END~~
 
-DROP VIEW IF EXISTS xmlns_methods_nsv1;
-DROP VIEW IF EXISTS xmlns_methods_nsv2;
-DROP VIEW IF EXISTS xmlns_methods_nsv3;
-DROP VIEW IF EXISTS xmlns_methods_alterv;
-DROP VIEW IF EXISTS xmlns_methods_nsv5;
-DROP VIEW IF EXISTS xmlns_methods_nsv6;
-DROP VIEW IF EXISTS xmlns_methods_nsv7;
-DROP VIEW IF EXISTS xmlns_methods_nsv8;
+DROP VIEW IF EXISTS hab1f71_xmlns_methods_nsv1;
+DROP VIEW IF EXISTS hab1f71_xmlns_methods_nsv2;
+DROP VIEW IF EXISTS hab1f71_xmlns_methods_nsv3;
+DROP VIEW IF EXISTS hab1f71_xmlns_methods_alterv;
+DROP VIEW IF EXISTS hab1f71_xmlns_methods_nsv5;
+DROP VIEW IF EXISTS hab1f71_xmlns_methods_nsv6;
+DROP VIEW IF EXISTS hab1f71_xmlns_methods_nsv7;
+DROP VIEW IF EXISTS hab1f71_xmlns_methods_nsv8;
 GO
 -- ============================================
 -- SECTION 36: Undeclared and predefined prefixes
@@ -2982,13 +2982,13 @@ varchar#!#bit
 zz:a#!#1
 ~~END~~
 
-CREATE PROCEDURE xmlns_methods_nsproc_lit AS
+CREATE PROCEDURE hab1f71_xmlns_methods_nsproc_lit AS
 BEGIN
     DECLARE @x XML = '<a b="zz:x"/>';
     SELECT @x.value('concat("zz:a", "")', 'VARCHAR(10)') AS s, @x.exist('/a[@b="zz:x"]') AS ex;
 END
 GO
-EXEC xmlns_methods_nsproc_lit;
+EXEC hab1f71_xmlns_methods_nsproc_lit;
 GO
 ~~START~~
 varchar#!#bit
@@ -3101,7 +3101,7 @@ GO
 
 ~~ERROR (Message: The argument 1 of the XML data type method "value" must be a string literal.)~~
 
-CREATE PROCEDURE xmlns_methods_nsproc_var2 AS
+CREATE PROCEDURE hab1f71_xmlns_methods_nsproc_var2 AS
 BEGIN
     DECLARE @x XML = '<a>1</a>'; DECLARE @p NVARCHAR(100) = N'(/a)[1]';
     SELECT @x.value(@p, 'INT') AS v;
@@ -3111,7 +3111,7 @@ GO
 
 ~~ERROR (Message: The argument 1 of the XML data type method "value" must be a string literal.)~~
 
-DROP PROCEDURE IF EXISTS xmlns_methods_nsproc_var2;
+DROP PROCEDURE IF EXISTS hab1f71_xmlns_methods_nsproc_var2;
 GO
 -- 36.12 fn: and xs: functions and sql:variable() raise no 2229. T-SQL returns
 -- 1, 5 and 5. Babelfish raises "could not create XPath object": XPath 1.0
@@ -3169,7 +3169,7 @@ GO
 -- 36.15 The CREATE is rejected: a procedure with the clause on statement 1
 -- only, a procedure and a function with no clause (T-SQL 2229 for each, so
 -- none of them exists: 0)
-CREATE PROCEDURE xmlns_methods_nsproc_u1 AS
+CREATE PROCEDURE hab1f71_xmlns_methods_nsproc_u1 AS
 BEGIN
     DECLARE @x XML = '<x:a xmlns:x="urn:x">1</x:a>';
     WITH XMLNAMESPACES('urn:x' AS x) SELECT @x.value('(/x:a)[1]', 'INT') AS v1;
@@ -3180,7 +3180,7 @@ GO
 
 ~~ERROR (Message: XQuery [value()]: The name "x" does not denote a namespace.)~~
 
-CREATE PROCEDURE xmlns_methods_nsproc_u2 AS
+CREATE PROCEDURE hab1f71_xmlns_methods_nsproc_u2 AS
 BEGIN
     DECLARE @x XML = '<x:a xmlns:x="urn:x">1</x:a>';
     SELECT @x.exist('/x:a') AS ex;
@@ -3190,7 +3190,7 @@ GO
 
 ~~ERROR (Message: XQuery [exist()]: The name "x" does not denote a namespace.)~~
 
-CREATE FUNCTION xmlns_methods_nsfn_u1() RETURNS INT AS
+CREATE FUNCTION hab1f71_xmlns_methods_nsfn_u1() RETURNS INT AS
 BEGIN
     DECLARE @x XML = '<x:a xmlns:x="urn:x">1</x:a>';
     RETURN @x.value('(/x:a)[1]', 'INT');
@@ -3200,25 +3200,25 @@ GO
 
 ~~ERROR (Message: XQuery [value()]: The name "x" does not denote a namespace.)~~
 
-SELECT COUNT(*) FROM sys.objects WHERE name IN ('xmlns_methods_nsproc_u1', 'xmlns_methods_nsproc_u2', 'xmlns_methods_nsfn_u1');
+SELECT COUNT(*) FROM sys.objects WHERE name IN ('hab1f71_xmlns_methods_nsproc_u1', 'hab1f71_xmlns_methods_nsproc_u2', 'hab1f71_xmlns_methods_nsfn_u1');
 GO
 ~~START~~
 int
 0
 ~~END~~
 
-DROP PROCEDURE IF EXISTS xmlns_methods_nsproc_u1;
-DROP PROCEDURE IF EXISTS xmlns_methods_nsproc_u2;
-DROP FUNCTION IF EXISTS xmlns_methods_nsfn_u1;
+DROP PROCEDURE IF EXISTS hab1f71_xmlns_methods_nsproc_u1;
+DROP PROCEDURE IF EXISTS hab1f71_xmlns_methods_nsproc_u2;
+DROP FUNCTION IF EXISTS hab1f71_xmlns_methods_nsfn_u1;
 GO
 -- 36.16 A procedure that uses only predefined prefixes (T-SQL 0|0)
-CREATE PROCEDURE xmlns_methods_nsproc_pre AS
+CREATE PROCEDURE hab1f71_xmlns_methods_nsproc_pre AS
 BEGIN
     DECLARE @x XML = '<a/>';
     SELECT @x.exist('/xs:zz') AS e1, @x.exist('/xsi:zz') AS e2;
 END
 GO
-EXEC xmlns_methods_nsproc_pre;
+EXEC hab1f71_xmlns_methods_nsproc_pre;
 GO
 ~~START~~
 bit#!#bit
@@ -3251,13 +3251,13 @@ int
 6
 ~~END~~
 
-CREATE PROCEDURE xmlns_methods_nsproc_cte2 AS
+CREATE PROCEDURE hab1f71_xmlns_methods_nsproc_cte2 AS
 BEGIN
     DECLARE @x XML = '<x:a xmlns:x="urn:x">5</x:a>';
     WITH XMLNAMESPACES('urn:x' AS x), c AS (SELECT @x.value('(/x:a)[1]', 'INT') AS v) SELECT v FROM c;
 END
 GO
-EXEC xmlns_methods_nsproc_cte2;
+EXEC hab1f71_xmlns_methods_nsproc_cte2;
 GO
 ~~START~~
 int
@@ -3291,9 +3291,9 @@ GO
 
 ~~ERROR (Message: XQuery [exist()]: The name "sqltypes" does not denote a namespace.)~~
 
-DROP PROCEDURE IF EXISTS xmlns_methods_nsproc_lit;
-DROP PROCEDURE IF EXISTS xmlns_methods_nsproc_pre;
-DROP PROCEDURE IF EXISTS xmlns_methods_nsproc_cte2;
+DROP PROCEDURE IF EXISTS hab1f71_xmlns_methods_nsproc_lit;
+DROP PROCEDURE IF EXISTS hab1f71_xmlns_methods_nsproc_pre;
+DROP PROCEDURE IF EXISTS hab1f71_xmlns_methods_nsproc_cte2;
 GO
 -- ============================================
 -- SECTION 37: XQuery-only constructs are not supported
@@ -3437,20 +3437,20 @@ xml
 
 -- 37.6 In a procedure body the CREATE succeeds and EXEC raises the error
 -- (T-SQL 1, then 7)
-CREATE PROCEDURE xmlns_methods_xq_proc AS
+CREATE PROCEDURE hab1f71_xmlns_methods_xq_proc AS
 BEGIN
     DECLARE @x XML = '<r xmlns:e="urn:emp"><e:a>7</e:a></r>';
     SELECT @x.value('declare namespace e="urn:emp"; (/r/e:a)[1]', 'INT') AS v;
 END
 GO
-SELECT COUNT(*) FROM sys.procedures WHERE name = 'xmlns_methods_xq_proc';
+SELECT COUNT(*) FROM sys.procedures WHERE name = 'hab1f71_xmlns_methods_xq_proc';
 GO
 ~~START~~
 int
 1
 ~~END~~
 
-EXEC xmlns_methods_xq_proc;
+EXEC hab1f71_xmlns_methods_xq_proc;
 GO
 ~~START~~
 int
@@ -3458,11 +3458,11 @@ int
 
 ~~ERROR (Message: invalid XPath expression)~~
 
-DROP PROCEDURE IF EXISTS xmlns_methods_xq_proc;
+DROP PROCEDURE IF EXISTS hab1f71_xmlns_methods_xq_proc;
 GO
 -- 37.7 FLWOR is not supported either, but an undeclared prefix in a path in
 -- it still rejects the CREATE (T-SQL 2229, then 0)
-CREATE PROCEDURE xmlns_methods_nsproc_k4 AS
+CREATE PROCEDURE hab1f71_xmlns_methods_nsproc_k4 AS
 BEGIN
     DECLARE @x XML = '<a><b/></a>';
     SELECT @x.query('for $i in /a return $i/zz:b') AS r;
@@ -3472,14 +3472,14 @@ GO
 
 ~~ERROR (Message: XQuery [query()]: The name "zz" does not denote a namespace.)~~
 
-SELECT COUNT(*) FROM sys.procedures WHERE name = 'xmlns_methods_nsproc_k4';
+SELECT COUNT(*) FROM sys.procedures WHERE name = 'hab1f71_xmlns_methods_nsproc_k4';
 GO
 ~~START~~
 int
 0
 ~~END~~
 
-DROP PROCEDURE IF EXISTS xmlns_methods_nsproc_k4;
+DROP PROCEDURE IF EXISTS hab1f71_xmlns_methods_nsproc_k4;
 GO
 -- ============================================
 -- SECTION 38: an attribute wildcard whose URI holds both quote kinds
@@ -3643,7 +3643,7 @@ ok
 
 -- 41.3 In a procedure body (T-SQL ok, 1, <p:n xmlns:p="urn:p">ok</p:n>, then
 -- ok)
-CREATE PROCEDURE xmlns_methods_text_type_proc AS
+CREATE PROCEDURE hab1f71_xmlns_methods_text_type_proc AS
 BEGIN
     DECLARE @x XML = '<r xmlns:p="urn:p"><p:n>ok</p:n></r>';
     WITH XMLNAMESPACES('urn:p' AS p)
@@ -3653,7 +3653,7 @@ BEGIN
     SELECT t.c.value('.', 'VARCHAR(10)') AS v FROM @x.nodes('/r/p:n') AS t(c);
 END;
 GO
-EXEC xmlns_methods_text_type_proc;
+EXEC hab1f71_xmlns_methods_text_type_proc;
 GO
 ~~START~~
 varchar#!#bit#!#xml
@@ -3665,7 +3665,7 @@ varchar
 ok
 ~~END~~
 
-DROP PROCEDURE xmlns_methods_text_type_proc;
+DROP PROCEDURE hab1f71_xmlns_methods_text_type_proc;
 GO
 DROP TYPE _text;
 GO
@@ -3798,7 +3798,7 @@ bit#!#bit#!#bit#!#bit#!#bit#!#bit#!#int#!#nvarchar#!#int
 ~~END~~
 
 -- 44.2 The same in a procedure (T-SQL 0 0 0 0 0 0 0 [] 0)
-CREATE PROCEDURE xmlns_methods_predef_proc AS
+CREATE PROCEDURE hab1f71_xmlns_methods_predef_proc AS
 DECLARE @x XML = '<r/>';
 SELECT @x.exist('/r/xml:a') AS e_xml,
        @x.exist('/r/xs:a') AS e_xs,
@@ -3820,14 +3820,14 @@ SELECT @x.exist('/r/xml:a') AS e_xml,
        (SELECT COUNT(*) FROM @x.nodes('/r/xdt:a') AS t(c)) +
        (SELECT COUNT(*) FROM @x.nodes('/r/sql:a') AS t(c)) AS n;
 GO
-EXEC xmlns_methods_predef_proc;
+EXEC hab1f71_xmlns_methods_predef_proc;
 GO
 ~~START~~
 bit#!#bit#!#bit#!#bit#!#bit#!#bit#!#int#!#nvarchar#!#int
 0#!#0#!#0#!#0#!#0#!#0#!#0#!#[]#!#0
 ~~END~~
 
-DROP PROCEDURE xmlns_methods_predef_proc;
+DROP PROCEDURE hab1f71_xmlns_methods_predef_proc;
 GO
 -- ============================================
 -- SECTION 45: Prepared statements and API cursors
@@ -3836,35 +3836,35 @@ GO
 -- T-SQL also sends the row status column and empty metadata result sets
 -- from the API cursor procedures; Babelfish sends the fetched rows only.
 -- ============================================
-CREATE TABLE xmlns_methods_prep_t (id INT PRIMARY KEY, x XML);
-INSERT INTO xmlns_methods_prep_t VALUES
+CREATE TABLE hab1f71_xmlns_methods_prep_t (id INT PRIMARY KEY, x XML);
+INSERT INTO hab1f71_xmlns_methods_prep_t VALUES
     (1, '<a:r xmlns:a="urn:a" v="7"><a:c v="1"/><a:c v="2"/></a:r>'),
     (2, '<a:r xmlns:a="urn:a" v="8"><a:c v="3"/></a:r>');
 GO
 ~~ROW COUNT: 2~~
 
-CREATE PROCEDURE xmlns_methods_prep_p @i INT AS
-    WITH XMLNAMESPACES('urn:a' AS p) SELECT x.value('(/p:r/p:c)[1]/@v', 'int') AS v FROM xmlns_methods_prep_t WHERE id = @i;
+CREATE PROCEDURE hab1f71_xmlns_methods_prep_p @i INT AS
+    WITH XMLNAMESPACES('urn:a' AS p) SELECT x.value('(/p:r/p:c)[1]/@v', 'int') AS v FROM hab1f71_xmlns_methods_prep_t WHERE id = @i;
 GO
-CREATE FUNCTION xmlns_methods_prep_f (@x XML) RETURNS INT AS
+CREATE FUNCTION hab1f71_xmlns_methods_prep_f (@x XML) RETURNS INT AS
 BEGIN
     DECLARE @r INT;
     WITH XMLNAMESPACES('urn:a' AS f) SELECT @r = @x.value('(/f:r/@v)[1]', 'int');
     RETURN @r;
 END;
 GO
-CREATE VIEW xmlns_methods_prep_v AS
+CREATE VIEW hab1f71_xmlns_methods_prep_v AS
     WITH XMLNAMESPACES('urn:a' AS v)
-    SELECT id, x.value('(/v:r/@v)[1]', 'int') AS v FROM xmlns_methods_prep_t;
+    SELECT id, x.value('(/v:r/@v)[1]', 'int') AS v FROM hab1f71_xmlns_methods_prep_t;
 GO
 -- 45.1 sp_prepare, sp_execute twice, statements with no clause and with
 -- another clause, then sp_execute again (T-SQL 7, 8, 0, 0, 7)
 DECLARE @h INT;
-EXEC sp_prepare @h OUTPUT, N'@i INT', N'WITH XMLNAMESPACES(''urn:a'' AS a) SELECT x.value(''(/a:r/@v)[1]'', ''int'') AS v FROM xmlns_methods_prep_t WHERE id = @i';
+EXEC sp_prepare @h OUTPUT, N'@i INT', N'WITH XMLNAMESPACES(''urn:a'' AS a) SELECT x.value(''(/a:r/@v)[1]'', ''int'') AS v FROM hab1f71_xmlns_methods_prep_t WHERE id = @i';
 EXEC sp_execute @h, 1;
 EXEC sp_execute @h, 2;
 SELECT CAST('<r/>' AS XML).exist('/r') - 1 AS z;
-WITH XMLNAMESPACES('urn:z' AS a) SELECT x.exist('/a:r') AS e FROM xmlns_methods_prep_t WHERE id = 1;
+WITH XMLNAMESPACES('urn:z' AS a) SELECT x.exist('/a:r') AS e FROM hab1f71_xmlns_methods_prep_t WHERE id = 1;
 EXEC sp_execute @h, 1;
 EXEC sp_unprepare @h;
 GO
@@ -3900,7 +3900,7 @@ int
 -- 45.2 sp_prepexec, then sp_execute, with query() and exist(). T-SQL
 -- returns <a:c xmlns:a="urn:a" v="2"/> 1, then <a:c xmlns:a="urn:a" v="3"/> 0
 DECLARE @h INT;
-EXEC sp_prepexec @h OUTPUT, N'@i INT', N'WITH XMLNAMESPACES(''urn:a'' AS a) SELECT x.query(''/a:r/a:c[last()]'') AS q, x.exist(''/a:r/a:c[@v = "2"]'') AS e FROM xmlns_methods_prep_t WHERE id = @i', 1;
+EXEC sp_prepexec @h OUTPUT, N'@i INT', N'WITH XMLNAMESPACES(''urn:a'' AS a) SELECT x.query(''/a:r/a:c[last()]'') AS q, x.exist(''/a:r/a:c[@v = "2"]'') AS e FROM hab1f71_xmlns_methods_prep_t WHERE id = @i', 1;
 EXEC sp_execute @h, 2;
 EXEC sp_unprepare @h;
 GO
@@ -3916,7 +3916,7 @@ xml#!#bit
 
 -- 45.3 Nested nodes() through sp_prepare (T-SQL 1, 2, then 3)
 DECLARE @h INT;
-EXEC sp_prepare @h OUTPUT, N'@i INT', N'WITH XMLNAMESPACES(''urn:a'' AS a) SELECT c.n.value(''@v'', ''int'') AS v FROM xmlns_methods_prep_t CROSS APPLY x.nodes(''/a:r'') AS r(n) CROSS APPLY r.n.nodes(''a:c'') AS c(n) WHERE id = @i ORDER BY 1';
+EXEC sp_prepare @h OUTPUT, N'@i INT', N'WITH XMLNAMESPACES(''urn:a'' AS a) SELECT c.n.value(''@v'', ''int'') AS v FROM hab1f71_xmlns_methods_prep_t CROSS APPLY x.nodes(''/a:r'') AS r(n) CROSS APPLY r.n.nodes(''a:c'') AS c(n) WHERE id = @i ORDER BY 1';
 EXEC sp_execute @h, 1;
 EXEC sp_execute @h, 2;
 EXEC sp_unprepare @h;
@@ -3938,7 +3938,7 @@ int
 
 -- 45.4 sp_cursoropen with value() (T-SQL 7)
 DECLARE @c INT, @s INT = 8, @o INT = 1, @r INT;
-EXEC sp_cursoropen @c OUTPUT, N'WITH XMLNAMESPACES(''urn:a'' AS a) SELECT x.value(''(/a:r/@v)[1]'', ''int'') AS v FROM xmlns_methods_prep_t WHERE id = 1', @s OUTPUT, @o OUTPUT, @r OUTPUT;
+EXEC sp_cursoropen @c OUTPUT, N'WITH XMLNAMESPACES(''urn:a'' AS a) SELECT x.value(''(/a:r/@v)[1]'', ''int'') AS v FROM hab1f71_xmlns_methods_prep_t WHERE id = 1', @s OUTPUT, @o OUTPUT, @r OUTPUT;
 EXEC sp_cursorfetch @c, 2, 0, 5;
 EXEC sp_cursorclose @c;
 GO
@@ -3951,11 +3951,11 @@ int
 -- with another clause, with query() (T-SQL <a:c xmlns:a="urn:a" v="2"/>
 -- twice)
 DECLARE @p INT, @c INT, @op INT = 1, @s INT = 8, @o INT = 1, @r INT;
-EXEC sp_cursorprepare @p OUTPUT, NULL, N'WITH XMLNAMESPACES(''urn:a'' AS a) SELECT x.query(''/a:r/a:c[last()]'') AS q FROM xmlns_methods_prep_t WHERE id = 1', @op OUTPUT, @s OUTPUT, @o OUTPUT;
+EXEC sp_cursorprepare @p OUTPUT, NULL, N'WITH XMLNAMESPACES(''urn:a'' AS a) SELECT x.query(''/a:r/a:c[last()]'') AS q FROM hab1f71_xmlns_methods_prep_t WHERE id = 1', @op OUTPUT, @s OUTPUT, @o OUTPUT;
 EXEC sp_cursorexecute @p, @c OUTPUT, @s OUTPUT, @o OUTPUT, @r OUTPUT;
 EXEC sp_cursorfetch @c, 2, 0, 5;
 EXEC sp_cursorclose @c;
-WITH XMLNAMESPACES('urn:z' AS a) SELECT x.exist('/a:r') AS e FROM xmlns_methods_prep_t WHERE id = 1;
+WITH XMLNAMESPACES('urn:z' AS a) SELECT x.exist('/a:r') AS e FROM hab1f71_xmlns_methods_prep_t WHERE id = 1;
 EXEC sp_cursorexecute @p, @c OUTPUT, @s OUTPUT, @o OUTPUT, @r OUTPUT;
 EXEC sp_cursorfetch @c, 2, 0, 5;
 EXEC sp_cursorclose @c;
@@ -3978,7 +3978,7 @@ xml
 
 -- 45.6 sp_cursorprepexec with nested nodes() (T-SQL 1 and 2)
 DECLARE @p INT, @c INT, @s INT = 8, @o INT = 1, @r INT;
-EXEC sp_cursorprepexec @p OUTPUT, @c OUTPUT, NULL, N'WITH XMLNAMESPACES(''urn:a'' AS a) SELECT c.n.value(''@v'', ''int'') AS v FROM xmlns_methods_prep_t CROSS APPLY x.nodes(''/a:r'') AS r(n) CROSS APPLY r.n.nodes(''a:c'') AS c(n) WHERE id = 1', @s OUTPUT, @o OUTPUT, @r OUTPUT;
+EXEC sp_cursorprepexec @p OUTPUT, @c OUTPUT, NULL, N'WITH XMLNAMESPACES(''urn:a'' AS a) SELECT c.n.value(''@v'', ''int'') AS v FROM hab1f71_xmlns_methods_prep_t CROSS APPLY x.nodes(''/a:r'') AS r(n) CROSS APPLY r.n.nodes(''a:c'') AS c(n) WHERE id = 1', @s OUTPUT, @o OUTPUT, @r OUTPUT;
 EXEC sp_cursorfetch @c, 2, 0, 5;
 EXEC sp_cursorclose @c;
 EXEC sp_cursorunprepare @p;
@@ -3991,7 +3991,7 @@ int
 
 -- 45.7 DECLARE CURSOR with exist() (T-SQL 1)
 DECLARE xmlns_methods_prep_c CURSOR FOR
-    WITH XMLNAMESPACES('urn:a' AS a) SELECT x.exist('/a:r/a:c[@v = "2"]') AS e FROM xmlns_methods_prep_t WHERE id = 1;
+    WITH XMLNAMESPACES('urn:a' AS a) SELECT x.exist('/a:r/a:c[@v = "2"]') AS e FROM hab1f71_xmlns_methods_prep_t WHERE id = 1;
 OPEN xmlns_methods_prep_c;
 FETCH NEXT FROM xmlns_methods_prep_c;
 CLOSE xmlns_methods_prep_c;
@@ -4093,10 +4093,10 @@ GO
 -- a procedure, a function and a view with clauses of their own (T-SQL 1,
 -- 7 and 8, then rows 1 7 and 2 8 from the cursor)
 DECLARE @h1 INT, @h2 INT, @p INT, @c INT, @s INT = 8, @o INT = 1, @r INT;
-EXEC sp_prepare @h1 OUTPUT, N'@i INT', N'EXEC xmlns_methods_prep_p @i';
+EXEC sp_prepare @h1 OUTPUT, N'@i INT', N'EXEC hab1f71_xmlns_methods_prep_p @i';
 EXEC sp_execute @h1, 1;
-EXEC sp_prepexec @h2 OUTPUT, NULL, N'WITH XMLNAMESPACES(''urn:outer'' AS f) SELECT dbo.xmlns_methods_prep_f(x) AS v FROM xmlns_methods_prep_t ORDER BY id';
-EXEC sp_cursorprepexec @p OUTPUT, @c OUTPUT, NULL, N'WITH XMLNAMESPACES(''urn:outer'' AS v) SELECT id, v FROM xmlns_methods_prep_v', @s OUTPUT, @o OUTPUT, @r OUTPUT;
+EXEC sp_prepexec @h2 OUTPUT, NULL, N'WITH XMLNAMESPACES(''urn:outer'' AS f) SELECT dbo.hab1f71_xmlns_methods_prep_f(x) AS v FROM hab1f71_xmlns_methods_prep_t ORDER BY id';
+EXEC sp_cursorprepexec @p OUTPUT, @c OUTPUT, NULL, N'WITH XMLNAMESPACES(''urn:outer'' AS v) SELECT id, v FROM hab1f71_xmlns_methods_prep_v', @s OUTPUT, @o OUTPUT, @r OUTPUT;
 EXEC sp_cursorfetch @c, 2, 0, 5;
 EXEC sp_cursorclose @c;
 EXEC sp_cursorunprepare @p;
@@ -4122,7 +4122,7 @@ int#!#int
 
 -- 45.11 After sp_unprepare the prefix is unbound again (T-SQL 2229)
 DECLARE @h INT;
-EXEC sp_prepexec @h OUTPUT, NULL, N'WITH XMLNAMESPACES(''urn:a'' AS a) SELECT x.value(''(/a:r/@v)[1]'', ''int'') AS v FROM xmlns_methods_prep_t WHERE id = 1';
+EXEC sp_prepexec @h OUTPUT, NULL, N'WITH XMLNAMESPACES(''urn:a'' AS a) SELECT x.value(''(/a:r/@v)[1]'', ''int'') AS v FROM hab1f71_xmlns_methods_prep_t WHERE id = 1';
 EXEC sp_unprepare @h;
 GO
 ~~START~~
@@ -4136,11 +4136,11 @@ GO
 
 ~~ERROR (Message: XQuery [value()]: The name "a" does not denote a namespace.)~~
 
-DROP VIEW xmlns_methods_prep_v;
+DROP VIEW hab1f71_xmlns_methods_prep_v;
 GO
-DROP FUNCTION xmlns_methods_prep_f;
+DROP FUNCTION hab1f71_xmlns_methods_prep_f;
 GO
-DROP PROCEDURE xmlns_methods_prep_p;
+DROP PROCEDURE hab1f71_xmlns_methods_prep_p;
 GO
-DROP TABLE xmlns_methods_prep_t;
+DROP TABLE hab1f71_xmlns_methods_prep_t;
 GO

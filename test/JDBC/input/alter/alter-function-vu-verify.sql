@@ -84,7 +84,7 @@ GO
 ALTER function alter_func_f2(@param2 varchar(10)) returns varchar(10) begin return @param2 end
 go
 
-INSERT INTO alter_func_users VALUES (3, 'newuser', 'lastname', 'testemail3')
+INSERT INTO h76fe69_alter_func_users VALUES (3, 'newuser', 'lastname', 'testemail3')
 go
 
 COMMIT
@@ -93,7 +93,7 @@ GO
 select alter_func_f2('test')
 go
 
-select * from alter_func_users
+select * from h76fe69_alter_func_users
 go
 
 -- Confirm information schema is correctly updated with "CREATE FUNC [new definition]" 
@@ -108,7 +108,7 @@ GO
 alter function alter_func_f2() returns int begin return 2 end
 go
 
-INSERT INTO alter_func_users VALUES (4, 'newest_user', 'lastname3', 'testemail4')
+INSERT INTO h76fe69_alter_func_users VALUES (4, 'newest_user', 'lastname3', 'testemail4')
 go
 
 ROLLBACK
@@ -119,7 +119,7 @@ select alter_func_f2()
 go
 
 -- Expect only 3 rows
-select * from alter_func_users
+select * from h76fe69_alter_func_users
 go
 
 -- Test Case 8: Expect error from altering function to select from
@@ -127,7 +127,7 @@ go
 alter function alter_func_f2() returns TABLE 
 as 
     return (
-        select address from alter_func_users
+        select address from h76fe69_alter_func_users
     )
 go
 
@@ -171,7 +171,7 @@ go
 -- Add column and update condition
 alter function alter_func_f5()
 returns @result TABLE([Id] int, [email] varchar(50), [Status] varchar(50)) as begin
-insert into @result select Id, email, NULL from alter_func_users
+insert into @result select Id, email, NULL from h76fe69_alter_func_users
 update @result set Status =
     case when Id = 1 then 'Owner'
     else 'Normal'
@@ -188,7 +188,7 @@ go
 create function alter_func_prep_schema1.alter_func_f5() 
 returns @result TABLE([Id] int, [email] varchar(50), [Status] varchar(50)) as 
 begin 
-insert into @result select Id, email, NULL from alter_func_users update @result set Status = case when Id = 1 then 'Owner' else 'Normal' end 
+insert into @result select Id, email, NULL from h76fe69_alter_func_users update @result set Status = case when Id = 1 then 'Owner' else 'Normal' end 
 return 
 end
 go
@@ -220,7 +220,7 @@ go
 --               select statements are not allowed in functions not returning a table
 alter function alter_func_f3(@param1 int) returns int 
 begin 
-    select * from alter_func_users
+    select * from h76fe69_alter_func_users
     return @param1
 end
 go

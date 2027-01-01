@@ -26,9 +26,9 @@ INNER JOIN sys.server_principals AS roles
     ON server_role_members.role_principal_id = roles.principal_id
 INNER JOIN sys.server_principals AS members 
     ON server_role_members.member_principal_id = members.principal_id
--- a where clause which applies the NOT IN operator to remove all members added outside of this testcase
--- (justanotherloginwithsecad) created within z_sp_helplogins
-WHERE members.name NOT IN ('justanotherloginwithsecad')
+-- a where clause which keeps only jdbc_user and the members added by this testcase
+-- (the logins of other tests are not listed)
+WHERE members.name = 'jdbc_user' OR members.name LIKE 'sys_server_role_members_vu_prepare%'
 ORDER BY MemberPrincipalName;
 GO
 
@@ -44,9 +44,9 @@ RETURN (
             ON server_role_members.role_principal_id = roles.principal_id
         INNER JOIN sys.server_principals AS members
             ON server_role_members.member_principal_id = members.principal_id
-        -- a where clause which applies the NOT IN operator to remove all members added outside of this testcase
-        -- (justanotherloginwithsecad) created within z_sp_helplogins
-        WHERE members.name NOT IN ('justanotherloginwithsecad')
+        -- a where clause which keeps only jdbc_user and the members added by this testcase
+        -- (the logins of other tests are not listed)
+        WHERE members.name = 'jdbc_user' OR members.name LIKE 'sys_server_role_members_vu_prepare%'
 		order by MemberPrincipalName
     );
 GO
@@ -62,9 +62,9 @@ BEGIN
         ON server_role_members.role_principal_id = roles.principal_id
     INNER JOIN sys.server_principals AS members
         ON server_role_members.member_principal_id = members.principal_id
-    -- a where clause which applies the NOT IN operator to remove all members added outside of this testcase
-    -- (justanotherloginwithsecad) created within z_sp_helplogins
-    WHERE members.name NOT IN ('justanotherloginwithsecad')
+    -- a where clause which keeps only jdbc_user and the members added by this testcase
+    -- (the logins of other tests are not listed)
+    WHERE members.name = 'jdbc_user' OR members.name LIKE 'sys_server_role_members_vu_prepare%'
 	order by MemberPrincipalName
 END;
 GO

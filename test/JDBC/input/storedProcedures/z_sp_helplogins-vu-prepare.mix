@@ -72,8 +72,8 @@ create user u_sp_helplogin_loginwithusermemberofdbowner for login sp_helplogin_l
 GO
 
 -- creating a user which is a member of securityadmin and db_accessadmin
-create login justanotherloginwithsecad with password = '12345678';
-alter server role securityadmin add member justanotherloginwithsecad;
-create user u_justanotherloginwithsecad for login justanotherloginwithsecad;
+create login hc97ccf_justanotherloginwithsecad with password = '12345678';
+alter server role securityadmin add member hc97ccf_justanotherloginwithsecad;
+create user u_justanotherloginwithsecad for login hc97ccf_justanotherloginwithsecad;
 alter role db_accessadmin add member u_justanotherloginwithsecad;
 GO

@@ -68,7 +68,7 @@ GO
 SET XACT_ABORT OFF;
 GO
 
-CREATE VIEW enr_view AS
+CREATE VIEW h6da299_enr_view AS
     SELECT
         CASE
             WHEN relname LIKE '#pg_toast%' AND relname LIKE '%index%' THEN '#pg_toast_#oid_masked#_index'
@@ -79,14 +79,14 @@ CREATE VIEW enr_view AS
 	ORDER BY relname
 GO
 
-CREATE PROCEDURE test_nested_rollback_in_proc AS
+CREATE PROCEDURE h6da299_test_nested_rollback_in_proc AS
 BEGIN
     CREATE TABLE #t1_proc1(a int)
     INSERT INTO #t1_proc1 values (6)
     BEGIN TRAN;
         ALTER TABLE #t1_proc1 ADD b varchar(50)
 		-- Shows all the ENRs created
-		SELECT * FROM enr_view;
+		SELECT * FROM h6da299_enr_view;
         TRUNCATE TABLE #t1_proc1
         INSERT INTO #t1_proc1 VALUES (1, 'two')
         -- Should just be (1, 'two')
@@ -107,7 +107,7 @@ BEGIN
 				-- (1,2,3,4,5)
 				SELECT * FROM #t1_proc1
 				-- Shows all the ENRs created
-				SELECT * FROM enr_view;
+				SELECT * FROM h6da299_enr_view;
         ROLLBACK TRAN s1
 
         -- Should just be (1, 'two')
@@ -126,7 +126,7 @@ BEGIN
 END
 GO
 
-CREATE PROCEDURE implicit_rollback_in_proc AS 
+CREATE PROCEDURE h6da299_implicit_rollback_in_proc AS 
 BEGIN
     BEGIN TRAN
         SAVE TRAN S1
@@ -166,20 +166,20 @@ BEGIN
         
         -- Execute first procedure
         BEGIN TRY
-            EXEC test_nested_rollback_in_proc;
+            EXEC h6da299_test_nested_rollback_in_proc;
         END TRY
         BEGIN CATCH
             SET @error_message = ERROR_MESSAGE();
-            PRINT 'ERROR in test_nested_rollback_in_proc: ' + @error_message;
+            PRINT 'ERROR in h6da299_test_nested_rollback_in_proc: ' + @error_message;
         END CATCH
         
         -- Execute second procedure
         BEGIN TRY
-            EXEC implicit_rollback_in_proc;
+            EXEC h6da299_implicit_rollback_in_proc;
         END TRY
         BEGIN CATCH
             SET @error_message = ERROR_MESSAGE();
-            PRINT 'ERROR in implicit_rollback_in_proc: ' + @error_message;
+            PRINT 'ERROR in h6da299_implicit_rollback_in_proc: ' + @error_message;
         END CATCH
         
         SET @counter = @counter + 1;
@@ -225,17 +225,17 @@ GO
 DROP TABLE #temptable;
 GO
 
-DROP PROCEDURE execute_rollback_tests, implicit_rollback_in_proc, test_nested_rollback_in_proc;
+DROP PROCEDURE execute_rollback_tests, h6da299_implicit_rollback_in_proc, h6da299_test_nested_rollback_in_proc;
 GO
 
 CREATE TABLE #t_with_ident(a INT IDENTITY(1,5) PRIMARY KEY);
 GO
-SELECT * FROM enr_view;
+SELECT * FROM h6da299_enr_view;
 GO
 DROP TABLE #t_with_ident;
 GO
-SELECT * FROM enr_view;
+SELECT * FROM h6da299_enr_view;
 GO
 
-DROP VIEW enr_view;
+DROP VIEW h6da299_enr_view;
 GO

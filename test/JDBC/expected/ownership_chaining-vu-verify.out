@@ -200,7 +200,7 @@ select * from v3014_4_1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t3014_1)~~
+~~ERROR (Message: permission denied for table h360ac5_t3014_1)~~
 
 
 -- CASE 4.2: View in sch3014_b referencing table in dbo schema (failure: cross-owner direct reference)
@@ -208,7 +208,7 @@ select * from sch3014_b.v3014_4_2;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t3014_1)~~
+~~ERROR (Message: permission denied for table h360ac5_t3014_1)~~
 
 
 -- CASE 4.3: View in dbo schema referencing view in sch3014_b (failure: cross-owner view reference)
@@ -314,7 +314,7 @@ select * from db3014.dbo.v3014_6_2;
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t3014_1)~~
+~~ERROR (Message: permission denied for table h360ac5_t3014_1)~~
 
 
 -- CASE 6.3: View with subquery referencing cross-database table (failure: cross-db in subquery)
@@ -631,7 +631,7 @@ select * from v3014_1_1;
 go
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: permission denied for table t3014_1)~~
+~~ERROR (Message: permission denied for table h360ac5_t3014_1)~~
 
 SELECT * FROM v3014_9_1;
 GO

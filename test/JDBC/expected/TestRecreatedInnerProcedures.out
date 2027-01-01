@@ -1,13 +1,13 @@
 -- tsql
 -- Re-created inner procedures in T-SQL
-drop table if exists t1;
+drop table if exists hb61599_t1;
 go
 drop procedure if exists tsql_outer_proc;
 go
 drop procedure if exists tsql_inner_proc;
 go
 
-create table t1 (a1 int);
+create table hb61599_t1 (a1 int);
 go
 create procedure tsql_outer_proc
 as
@@ -16,14 +16,14 @@ go
 
 create procedure tsql_inner_proc
 as
-insert into t1 values (1);
+insert into hb61599_t1 values (1);
 go
 
 exec tsql_outer_proc;
 go
 ~~ROW COUNT: 1~~
 
-select * from t1;
+select * from hb61599_t1;
 go
 ~~START~~
 int
@@ -36,14 +36,14 @@ go
 
 create procedure tsql_inner_proc
 as
-insert into t1 values (1);
+insert into hb61599_t1 values (1);
 go
 
 exec tsql_outer_proc;
 go
 ~~ROW COUNT: 1~~
 
-select * from t1;
+select * from hb61599_t1;
 go
 ~~START~~
 int
@@ -52,7 +52,7 @@ int
 ~~END~~
 
 
-drop table if exists t1;
+drop table if exists hb61599_t1;
 go
 drop procedure if exists tsql_outer_proc;
 go
@@ -65,10 +65,10 @@ drop procedure if exists tsql_inner_proc;
 go
 drop procedure if exists psql_outer_proc;
 go
-drop table if exists t1;
+drop table if exists hb61599_t1;
 go
 
-create table t1 (a1 int);
+create table hb61599_t1 (a1 int);
 go
 
 -- psql     currentSchema=master_dbo,public
@@ -86,14 +86,14 @@ go
 -- tsql
 create procedure tsql_inner_proc
 as
-insert into t1 values (1);
+insert into hb61599_t1 values (1);
 go
 
 exec psql_outer_proc;
 go
 ~~ROW COUNT: 1~~
 
-select * from t1;
+select * from hb61599_t1;
 go
 ~~START~~
 int
@@ -105,14 +105,14 @@ drop procedure tsql_inner_proc;
 go
 create procedure tsql_inner_proc
 as
-insert into t1 values (1);
+insert into hb61599_t1 values (1);
 go
 
 exec psql_outer_proc;
 go
 ~~ROW COUNT: 1~~
 
-select * from t1;
+select * from hb61599_t1;
 go
 ~~START~~
 int
@@ -121,7 +121,7 @@ int
 ~~END~~
 
 
-drop table if exists t1;
+drop table if exists hb61599_t1;
 go
 drop procedure if exists tsql_outer_proc;
 go
@@ -130,11 +130,11 @@ go
 
 -- psql     currentSchema=master_dbo,public
 -- Re-created inner procedures in psql
-drop table if exists t1;
+drop table if exists hb61599_t1;
 go
 ~~WARNING (Code: 0)~~
 
-~~WARNING (Message: table "t1" does not exist, skipping  Server SQLState: 00000)~~
+~~WARNING (Message: table "hb61599_t1" does not exist, skipping  Server SQLState: 00000)~~
 
 drop procedure if exists psql_outer_proc();
 go
@@ -145,7 +145,7 @@ go
 ~~WARNING (Message: procedure psql_inner_proc() does not exist, skipping  Server SQLState: 00000)~~
 
 
-create table t1 (a1 int);
+create table hb61599_t1 (a1 int);
 go
 create procedure psql_outer_proc()
 as
@@ -162,14 +162,14 @@ create procedure psql_inner_proc()
 as
 $$
 begin
-    insert into t1 values (1);
+    insert into hb61599_t1 values (1);
 end;
 $$ LANGUAGE PLPGSQL;
 go
 
 call psql_outer_proc();
 go
-select * from t1;
+select * from hb61599_t1;
 go
 ~~START~~
 int4
@@ -183,14 +183,14 @@ create procedure psql_inner_proc()
 as
 $$
 begin
-    insert into t1 values (1);
+    insert into hb61599_t1 values (1);
 end;
 $$ LANGUAGE PLPGSQL;
 go
 
 call psql_outer_proc();
 go
-select * from t1;
+select * from hb61599_t1;
 go
 ~~START~~
 int4
@@ -199,7 +199,7 @@ int4
 ~~END~~
 
 
-drop table if exists t1;
+drop table if exists hb61599_t1;
 go
 drop procedure if exists psql_outer_proc();
 go

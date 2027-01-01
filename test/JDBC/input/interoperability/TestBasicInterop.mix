@@ -1,5 +1,5 @@
 -- tsql
-CREATE PROCEDURE tsql_interop_proc1
+CREATE PROCEDURE h08ffde_tsql_interop_proc1
 AS
 SELECT CAST('$1.0909' AS money);
 EXEC [public].pg_interop_proc2;
@@ -11,7 +11,7 @@ CREATE PROCEDURE pg_interop_proc1()
 AS
 $$
 BEGIN
-    CALL master_dbo.tsql_interop_proc1();
+    CALL master_dbo.h08ffde_tsql_interop_proc1();
 END
 $$ LANGUAGE PLPGSQL;
 GO
@@ -36,11 +36,11 @@ DROP PROCEDURE pg_interop_proc2
 GO
 
 -- tsql
-DROP PROCEDURE tsql_interop_proc1
+DROP PROCEDURE h08ffde_tsql_interop_proc1
 GO
 
 -- tsql
-CREATE PROCEDURE tsql_interop_proc1
+CREATE PROCEDURE h08ffde_tsql_interop_proc1
 AS
 EXEC [public].pg_interop_proc1;
 GO
@@ -49,21 +49,21 @@ CREATE PROCEDURE pg_interop_proc1()
 AS
 $$
 BEGIN
-    CALL master_dbo.tsql_interop_proc2();
+    CALL master_dbo.h08ffde_tsql_interop_proc2();
 END
 $$ LANGUAGE PLPGSQL;
 GO
 -- tsql
-CREATE PROCEDURE tsql_interop_proc2
+CREATE PROCEDURE h08ffde_tsql_interop_proc2
 AS
 SELECT 1/0;
 GO
 
 -- tsql
-EXEC tsql_interop_proc1
+EXEC h08ffde_tsql_interop_proc1
 GO
 -- psql
-CALL master_dbo.tsql_interop_proc1()
+CALL master_dbo.h08ffde_tsql_interop_proc1()
 GO
 
 -- tsql
@@ -117,9 +117,9 @@ DROP PROCEDURE pg_interop_proc1
 GO
 
 -- tsql
-DROP PROCEDURE tsql_interop_proc1
+DROP PROCEDURE h08ffde_tsql_interop_proc1
 GO
-DROP PROCEDURE tsql_interop_proc2
+DROP PROCEDURE h08ffde_tsql_interop_proc2
 GO
 DROP PROCEDURE tsql_interop_proc_sp_exec
 GO
