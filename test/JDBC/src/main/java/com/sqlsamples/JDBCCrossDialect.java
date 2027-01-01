@@ -118,7 +118,7 @@ public class JDBCCrossDialect {
         } catch (ClassNotFoundException e) {
             logger.error("Class Not Found Exception: " + e.getMessage(), e);
         } catch (SQLException se) {
-            handleSQLExceptionWithFile(se, bw, logger);
+            handleSQLExceptionWithFile(se, bw, logger, true);
         }
 
         resetConnectionAttributes();
@@ -157,7 +157,7 @@ public class JDBCCrossDialect {
         } catch (ClassNotFoundException e) {
             logger.error("Class Not Found Exception: " + e.getMessage(), e);
         } catch (SQLException se) {
-            handleSQLExceptionWithFile(se, bw, logger);
+            handleSQLExceptionWithFile(se, bw, logger, true);
         }
 
         resetConnectionAttributes();
@@ -168,6 +168,7 @@ public class JDBCCrossDialect {
     void closeConnectionsUtil (HashMap<String, Connection> connectionMap, BufferedWriter bw, Logger logger) {
         boolean needSkipFirst = (majorVersion > 16) || (majorVersion == 16 && minorVersion >= 6) ? true : false;
 
+        HandleException.CrashAbort crash = null;
         for (Connection connection : connectionMap.values()) {
             if (needSkipFirst && connection == sharedConnection)
                 continue;
@@ -175,14 +176,26 @@ public class JDBCCrossDialect {
             try {
                 connection.close();
             } catch (SQLException e) {
-                handleSQLExceptionWithFile(e, bw, logger);
+                // a server crash does not leave the other connections open
+                try {
+                    handleSQLExceptionWithFile(e, bw, logger);
+                } catch (HandleException.CrashAbort a) {
+                    if (crash == null) crash = a;
+                }
             }
         }
+        if (crash != null) throw crash;
     }
 
     void closeConnections (BufferedWriter bw, Logger logger) {
-        closeConnectionsUtil(tsqlConnectionMap, bw, logger);
+        HandleException.CrashAbort crash = null;
+        try {
+            closeConnectionsUtil(tsqlConnectionMap, bw, logger);
+        } catch (HandleException.CrashAbort a) {
+            crash = a;
+        }
         closeConnectionsUtil(psqlConnectionMap, bw, logger);
+        if (crash != null) throw crash;
     }
 
     void terminateTsqlConnection (String strLine, BufferedWriter bw, Logger logger) {

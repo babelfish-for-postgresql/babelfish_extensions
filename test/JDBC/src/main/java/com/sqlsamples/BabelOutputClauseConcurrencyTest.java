@@ -45,6 +45,9 @@ public class BabelOutputClauseConcurrencyTest {
                 bw.newLine();
             }
         } catch (Exception e) {
+            // a server crash ends the file as one, it is not output; a failed connection attempt is looked at whatever it says
+            HandleException.CrashAbort crash = HandleException.crashDecide(e, true, true);
+            if (crash != null) throw crash;
             try {
                 bw.write(e.getMessage());
                 bw.newLine();

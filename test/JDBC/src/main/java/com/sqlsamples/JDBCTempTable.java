@@ -37,6 +37,9 @@ public class JDBCTempTable {
             concurrency_test(bw);
             test_trigger_on_temp_table(bw, logger);
         } catch (Exception e) {
+            // a server crash ends the file as one, it is not output; a failed connection attempt is looked at whatever it says
+            HandleException.CrashAbort crash = HandleException.crashDecide(e, true, true);
+            if (crash != null) throw crash;
             try {
                 bw.write(e.getMessage());
             } catch (IOException ioe) {

@@ -87,3 +87,13 @@ concurrentPhaseTimeout = 240
 # every run instead of sometimes, also when its output shows a poison name and matches the
 # expected file (see poison() in ConcurrentRun.java)
 concurrentPoison = true
+
+########################################## SERVER CRASH ############################################
+
+# seconds to wait for the server to accept connections again after a crash (the postmaster restarts
+# it when restart_after_crash is on). The file that met the crash fails and is not run again, the run
+# goes on with the next file and fails at the end. The wait ends after 15 s when nothing listens on
+# the PostgreSQL port (the postmaster is gone); while that port answers that the server is starting
+# up or recovering (SQLState 57P03), it lasts this long. When the server does not come back in time,
+# the run stops and is invalid. 0 = do not wait. An environment variable or -D overrides it.
+crashRecoveryTimeout = 120

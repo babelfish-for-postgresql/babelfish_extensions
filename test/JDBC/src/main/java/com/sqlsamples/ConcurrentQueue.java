@@ -30,17 +30,11 @@ import static java.nio.file.StandardOpenOption.WRITE;
  * unit a line "unit<TAB>start_ms<TAB>end_ms<TAB>pass|fail" goes to Q.log.<pid>,
  * where unit is the line's first entry.
  *
- * After a server crash (08S01) a runner writes Q.stop and no JVM claims another
- * unit, as a serial run stops the whole run (System.exit).
+ * After a server crash the runners go on (see HandleException). Only when the server
+ * does not come back does a runner write Q.stop, after which no JVM claims another
+ * unit.
  */
 final class ConcurrentQueue {
-
-    /* Thrown instead of System.exit in queue mode: fails one unit, the JVM goes on. */
-    static final class UnitAbort extends RuntimeException {
-        UnitAbort(String msg) {
-            super(msg);
-        }
-    }
 
     private static final String path = Config.setting("CONCURRENT_QUEUE");
     private static List<String> lines = null;
@@ -91,7 +85,7 @@ final class ConcurrentQueue {
         }
     }
 
-    /* Stop the queue for every JVM (server crash); the reason goes to Q.stop. */
+    /* Stop the queue for every JVM (the server did not come back after a crash); the reason goes to Q.stop. */
     static void stop(String why) {
         append(path + ".stop", ProcessHandle.current().pid() + "\t" + why + "\n");
     }
