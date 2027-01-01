@@ -839,6 +839,9 @@ ignore#!#long-identifiers-trigger-func-proc-before-18_6-vu-cleanup
 ignore#!#long-identifiers-objects-before-18_6-vu-prepare
 ignore#!#long-identifiers-objects-before-18_6-vu-verify
 ignore#!#long-identifiers-objects-before-18_6-vu-cleanup
+ignore#!#abs_return_type_test-before-16_17-or-17_13-or-18_8-vu-prepare
+ignore#!#abs_return_type_test-before-16_17-or-17_13-or-18_8-vu-verify
+ignore#!#abs_return_type_test-before-16_17-or-17_13-or-18_8-vu-cleanup
 ignore#!#sys-sp_statistics-before-16_9-or-17_5-vu-prepare
 ignore#!#sys-sp_statistics-before-16_9-or-17_5-vu-verify
 ignore#!#sys-sp_statistics-before-16_9-or-17_5-vu-cleanup

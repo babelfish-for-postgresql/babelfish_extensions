@@ -1,0 +1,94 @@
+SELECT abs_a, abs_mul, abs_add FROM abs_typmod_v1 ORDER BY b
+GO
+~~START~~
+numeric#!#numeric#!#numeric
+1.2000#!#7.2000000#!#7.2000
+10.1234#!#102.4791782#!#20.2464
+4.0000#!#64.0000000#!#20.0000
+<NULL>#!#<NULL>#!#<NULL>
+~~END~~
+
+
+SELECT abs_case FROM abs_typmod_v2 ORDER BY b
+GO
+~~START~~
+numeric
+1.2000
+10.1234
+4.0000
+<NULL>
+~~END~~
+
+
+SELECT abs_sum FROM abs_typmod_v3
+GO
+~~START~~
+numeric
+15.3234
+~~END~~
+
+
+EXEC abs_typmod_p1
+GO
+~~START~~
+numeric
+1.2000
+10.1234
+4.0000
+<NULL>
+~~END~~
+
+
+EXEC abs_typmod_p2
+GO
+~~START~~
+numeric
+15.3234
+~~END~~
+
+
+SELECT dbo.abs_typmod_f1()
+GO
+~~START~~
+numeric
+15.3234
+~~END~~
+
+
+SELECT c_int, c_arith, c_floor, c_isnull, c_coalesce FROM abs_typmod_v4 ORDER BY id
+GO
+~~START~~
+numeric#!#numeric#!#numeric#!#int#!#numeric
+5.00000000#!#0E-8#!#0E-8#!#5#!#10.12340
+1.23450000#!#1234567890124.23450000#!#1.23450000#!#2000000#!#1.23450
+~~END~~
+
+
+SELECT name, precision, scale FROM sys.columns WHERE object_id = object_id('abs_typmod_v4') AND name LIKE 'c[_]%' ORDER BY name
+GO
+~~START~~
+varchar#!#tinyint#!#tinyint
+c_arith#!#38#!#8
+c_coalesce#!#38#!#38
+c_floor#!#38#!#38
+c_int#!#38#!#38
+c_isnull#!#10#!#0
+~~END~~
+
+
+SELECT v FROM abs_typmod_cc ORDER BY id
+GO
+~~START~~
+numeric
+5.00000000
+1.23450000
+~~END~~
+
+
+SELECT name, precision, scale FROM sys.columns WHERE object_id = object_id('abs_typmod_cc') AND name = 'v'
+GO
+~~START~~
+varchar#!#tinyint#!#tinyint
+v#!#38#!#38
+~~END~~
+

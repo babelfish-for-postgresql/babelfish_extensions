@@ -32,5 +32,8 @@ non_concurrent#!#default-constraint-names-switch
 # sys.default_constraints
 non_concurrent#!#sp_rename_constraint_permissions
 non_concurrent#!#sp_rename_long_key_names
+# Catalog-view race: sys.columns checks privileges by name, so a column another
+# unit drops at the same moment fails the read
+non_concurrent#!#abs_return_type_test-vu-verify
 
 # Tests that run last

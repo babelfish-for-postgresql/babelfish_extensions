@@ -111,6 +111,12 @@ static Node* tsql_resolve_unknwon_literal_hook(ParseState *pstate, Node *expr, O
 int		tds_default_numeric_precision = 38;
 int		tds_default_numeric_scale = 8;
 
+/* While set, ABS has no typmod of its own; typmods resolve without the ABS rule. */
+static bool skip_abs_typmod = false;
+
+/* Set when a common typmod is resolved without the ABS rule. */
+static bool common_typmod_fell_back = false;
+
 static Oid tsql_fixeddecimal_numeric_oid = InvalidOid;
 static Oid tsql_numeric_fixeddecimal_oid = InvalidOid;
 static Oid tsql_bit_numeric_oid = InvalidOid;
@@ -1261,6 +1267,56 @@ is_namespace_sys_or_pg_catalog(Oid nspoid)
 	return false;
 }
 
+/*
+ * Resolve without the ABS rule: the common typmod of exprs if given,
+ * else the typmod of expr.
+ */
+static int32
+resolve_typmod_skip_abs(Plan *plan, Node *expr, List *exprs, bool *found)
+{
+	volatile int32 typmod = -1;
+	bool		   saved = skip_abs_typmod;
+
+	skip_abs_typmod = true;
+	PG_TRY();
+	{
+		if (exprs != NIL)
+			typmod = tsql_select_common_typmod_hook(NULL, exprs, NUMERICOID);
+		else
+			typmod = resolve_numeric_typmod_from_exp(plan, expr, found);
+	}
+	PG_FINALLY();
+	{
+		skip_abs_typmod = saved;
+	}
+	PG_END_TRY();
+	return typmod;
+}
+
+/*
+ * The typmod of a numeric expression for its result type. If a part of it
+ * cannot be resolved, resolve it without the ABS rule.
+ */
+int32
+resolve_numeric_typmod_checked(Plan *plan, Node *expr, bool *found)
+{
+	bool		found_typmod;
+	int32		typmod = resolve_numeric_typmod_from_exp(plan, expr, &found_typmod);
+
+	if (!found_typmod && !skip_abs_typmod)
+		typmod = resolve_typmod_skip_abs(plan, expr, NIL, &found_typmod);
+	if (found != NULL)
+		*found = found_typmod;
+	return typmod;
+}
+
+/* The typmod of a numeric expression without the ABS rule. */
+int32
+resolve_numeric_typmod_without_abs(Plan *plan, Node *expr, bool *found)
+{
+	return resolve_typmod_skip_abs(plan, expr, NIL, found);
+}
+
 /* 
  * Look for a typmod to return from a numeric expression,
  * also for cases where we cannot compute the expression typmod return -1 and set found as false.
@@ -1268,6 +1324,9 @@ is_namespace_sys_or_pg_catalog(Oid nspoid)
 int32
 resolve_numeric_typmod_from_exp(Plan *plan, Node *expr, bool *found)
 {
+	check_stack_depth();
+	CHECK_FOR_INTERRUPTS();
+
 	/*
 	 * Set found value as true by default, if we are unable to 
 	 * find the expression typmod found will be set to false.
@@ -1680,7 +1739,7 @@ resolve_numeric_typmod_from_exp(Plan *plan, Node *expr, bool *found)
 				FuncExpr	*func = (FuncExpr *) expr;
 				Oid		func_oid = InvalidOid;
 				int		rettypmod = -1;
-				bool		found_typmod;
+				bool		found_typmod = false;
 				Node		*arg = NULL;
 				/* Be smart about length-coercion functions... */
 				if (exprIsLengthCoercion(expr, &rettypmod))
@@ -1737,12 +1796,39 @@ resolve_numeric_typmod_from_exp(Plan *plan, Node *expr, bool *found)
 					if (funcName &&
 						is_namespace_sys_or_pg_catalog(func_namespace_oid))
 					{
-						if ((strlen(funcName) == 5 && (strncmp(funcName, "round", 5) == 0)))
+						/*
+						 * ROUND and ABS return the precision and scale of
+						 * their first argument. ABS is matched by the OID of
+						 * pg_catalog.abs(numeric), so a rename cannot break it.
+						 */
+						if ((strlen(funcName) == 5 && (strncmp(funcName, "round", 5) == 0)) ||
+							(func_oid == F_ABS_NUMERIC && !skip_abs_typmod))
 						{
 							if (list_length(func->args) >= 1)
 							{
 								arg = linitial(func->args);
+								/* ISNULL takes the typmod of its first argument. */
+								if (func_oid == F_ABS_NUMERIC && IsA(arg, CoalesceExpr) &&
+									((CoalesceExpr *) arg)->tsql_is_null)
+								{
+									List	   *iargs = ((CoalesceExpr *) arg)->args;
+
+									arg = linitial(iargs);
+									if (IsA(arg, Const) && ((Const *) arg)->constisnull &&
+										list_length(iargs) == 2)
+										arg = lsecond(iargs);
+								}
 								rettypmod = resolve_numeric_typmod_from_exp(plan, arg, &found_typmod);
+								if (func_oid == F_ABS_NUMERIC)
+								{
+									/* More than 38 digits: unknown. */
+									if (rettypmod >= (int32) VARHDRSZ &&
+										((rettypmod - VARHDRSZ) >> 16) > TDS_MAX_NUM_PRECISION)
+									{
+										rettypmod = -1;
+										found_typmod = false;
+									}
+								}
 							}
 							if (!found_typmod)
 							{
@@ -1798,7 +1884,7 @@ resolve_numeric_typmod_from_exp(Plan *plan, Node *expr, bool *found)
 				ListCell	*lc;
 				Node		*arg;
 				int32		arg_typmod;
-				uint8_t		precision,
+				int32		precision,
 						max_integral_precision = 0,
 						scale,
 						max_scale = 0;
@@ -1830,6 +1916,12 @@ resolve_numeric_typmod_from_exp(Plan *plan, Node *expr, bool *found)
 					max_scale = Max(scale, max_scale);
 					max_integral_precision = Max(precision - scale, max_integral_precision);
 				}
+				/* More than 38 digits: unknown. */
+				if (max_integral_precision + max_scale > TDS_MAX_NUM_PRECISION && !skip_abs_typmod)
+				{
+					if (found != NULL) *found = false;
+					return -1;
+				}
 				return (((max_integral_precision + max_scale) << 16) | max_scale) + VARHDRSZ;
 			}
 		case T_CaseExpr:
@@ -1850,12 +1942,33 @@ resolve_numeric_typmod_from_exp(Plan *plan, Node *expr, bool *found)
 				{
 					casewhen = lfirst(lc);
 					casewhen_result = (Node *) casewhen->result;
+					/* Use the result as written, not the cast to the CASE typmod. */
+					if (!skip_abs_typmod && IsA(casewhen_result, FuncExpr) &&
+						((FuncExpr *) casewhen_result)->funcformat == COERCE_IMPLICIT_CAST &&
+						exprIsLengthCoercion(casewhen_result, NULL))
+						casewhen_result = linitial(((FuncExpr *) casewhen_result)->args);
 					resultexprs = lappend(resultexprs, casewhen_result);
 				}
 
 				/* Add the default result to the list of results */
-				resultexprs = lappend(resultexprs, (Node *) case_expr->defresult);
-				return tsql_select_common_typmod_hook(NULL, resultexprs, NUMERICOID);
+				casewhen_result = (Node *) case_expr->defresult;
+				if (!skip_abs_typmod && casewhen_result && IsA(casewhen_result, FuncExpr) &&
+					((FuncExpr *) casewhen_result)->funcformat == COERCE_IMPLICIT_CAST &&
+					exprIsLengthCoercion(casewhen_result, NULL))
+					casewhen_result = linitial(((FuncExpr *) casewhen_result)->args);
+				resultexprs = lappend(resultexprs, casewhen_result);
+				{
+					bool		saved = common_typmod_fell_back;
+					int32		typmod;
+
+					common_typmod_fell_back = false;
+					typmod = tsql_select_common_typmod_hook(NULL, resultexprs, NUMERICOID);
+					/* An unknown or guessed result is not found. */
+					if ((typmod == -1 || common_typmod_fell_back) && !skip_abs_typmod && found != NULL)
+						*found = false;
+					common_typmod_fell_back = saved;
+					return typmod;
+				}
 			}
 		case T_Aggref:
 			{
@@ -3411,8 +3524,12 @@ tsql_select_common_typmod_hook(ParseState *pstate, List *exprs, Oid common_type)
 	foreach(lc, exprs)
 	{
 		Node *expr = (Node*) lfirst(lc);
-		int32 typmod = exprTypmod(expr);
 		Oid   type = exprType(expr);
+		bool  numeric_common = (common_type == NUMERICOID ||
+								getBaseType(common_type) == NUMERICOID);
+		/* A numeric result is resolved once below, so do not walk it here too. */
+		int32 typmod = (numeric_common && !skip_abs_typmod &&
+						(IsA(expr, OpExpr) || IsA(expr, FuncExpr))) ? -1 : exprTypmod(expr);
 		Oid   immediate_base_type = get_immediate_base_type_of_UDT_internal(type);
 
 		if (common_type == NUMERICOID ||
@@ -3435,8 +3552,23 @@ tsql_select_common_typmod_hook(ParseState *pstate, List *exprs, Oid common_type)
 			}
 			else
 			{
-				if (typmod == -1)
-					typmod = resolve_numeric_typmod_from_exp(NULL, expr, NULL);
+				if (typmod == -1 || !skip_abs_typmod)
+				{
+					bool		found_typmod;
+					int32		resolved = resolve_numeric_typmod_from_exp(NULL, expr, &found_typmod);
+
+					if (typmod == -1)
+						typmod = resolved;
+					/* A result is not known: resolve the list without the ABS rule. */
+					if ((typmod == -1 || !found_typmod) && !skip_abs_typmod &&
+						is_tsql_exact_numeric_type(type) &&
+						!(IsA(expr, Const) && ((Const *) expr)->constisnull))
+					{
+						if (is_numeric_datatype(type))
+							common_typmod_fell_back = true;
+						return resolve_typmod_skip_abs(NULL, NULL, exprs, NULL);
+					}
+				}
 				if (typmod == -1 || !is_tsql_exact_numeric_type(type))
 					continue;
 

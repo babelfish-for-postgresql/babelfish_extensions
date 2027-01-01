@@ -278,6 +278,9 @@ static bool is_bbf_db_ddladmin_operation(Oid namespaceId);
  *****************************************/
 static PlannedStmt *pltsql_planner_hook(Query *parse, const char *query_string, int cursorOptions, ParamListInfo boundParams);
 
+/* Nesting depth of pltsql_planner_hook. */
+static int planner_depth = 0;
+
 /*****************************************
  * 			parser Hook
  *****************************************/
@@ -5629,10 +5632,19 @@ pltsql_planner_hook(Query *parse, const char *query_string, int cursorOptions, P
 		Assert(estate != NULL);
 		INSTR_TIME_SET_CURRENT(estate->planning_start);
 	}
-	if (prev_planner_hook)
-		plan = prev_planner_hook(parse, query_string, cursorOptions, boundParams);
-	else
-		plan = standard_planner(parse, query_string, cursorOptions, boundParams);
+	planner_depth++;
+	PG_TRY();
+	{
+		if (prev_planner_hook)
+			plan = prev_planner_hook(parse, query_string, cursorOptions, boundParams);
+		else
+			plan = standard_planner(parse, query_string, cursorOptions, boundParams);
+	}
+	PG_FINALLY();
+	{
+		planner_depth--;
+	}
+	PG_END_TRY();
 	if (pltsql_explain_analyze)
 	{
 		INSTR_TIME_SET_CURRENT(estate->planning_end);
@@ -7654,7 +7666,14 @@ pltsql_exprTypmod(Plan *plan, Node *expr)
 		 * use get_numeric_typmod_from_exp function to get the typmod
  		 * from the expression node, when the expression type is numeric.
 		 */ 
-		result_typmod = resolve_numeric_typmod_from_exp(plan, expr, &found_typmod);
+		/*
+		 * The planner decides with the typmod it is given, for example to
+		 * drop a cast; give it the typmod without the ABS rule.
+		 */
+		if (!plan && planner_depth > 0)
+			result_typmod = resolve_numeric_typmod_without_abs(plan, expr, &found_typmod);
+		else
+			result_typmod = resolve_numeric_typmod_checked(plan, expr, &found_typmod);
 		if (!plan && !found_typmod)
 			return -1;
 	}

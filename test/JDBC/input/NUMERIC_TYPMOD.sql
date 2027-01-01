@@ -2366,3 +2366,440 @@ GO
 
 DROP TABLE IF EXISTS #Smr_3c004f142d4d4e1b8754530db0a35a07_ParamCnt
 GO
+
+-- BABEL-6812: ABS takes the precision and scale of its numeric argument, so a
+-- CASE that mixes ABS with an exact numeric result keeps the scale of ABS.
+
+-- Reproducer from the ticket
+SELECT sum(case when 1=1 then 1.9000 else 0 end) AS RESULT
+GO
+
+SELECT sum(case when 1=1 then abs(1.9000) else 0 end) AS RESULT
+GO
+
+SELECT sum(case when 1=1 then abs(1.9000) else cast(0 as numeric(38, 4)) end) AS RESULT
+GO
+
+SELECT sum(case when 1=1 then abs(1.9000) else abs(0.0) end) AS RESULT
+GO
+
+-- ABS in either branch
+SELECT case when 1=1 then abs(1.9000) else 0 end AS RESULT
+GO
+
+SELECT case when 1=0 then 0 else abs(1.9000) end AS RESULT
+GO
+
+-- Negative input
+SELECT case when 1=1 then abs(-1.9000) else 0 end AS RESULT
+GO
+
+-- ABS keeps the argument's precision and scale
+SELECT abs(cast(1.9 as decimal(2,1))) AS RESULT
+GO
+
+SELECT abs(cast(123.45 as decimal(5,2))) AS RESULT
+GO
+
+SELECT abs(cast(1.5 as decimal(16,9))) AS RESULT
+GO
+
+SELECT abs(cast(1.5 as decimal(38,10))) AS RESULT
+GO
+
+-- Nested ABS
+SELECT case when 1=1 then abs(abs(-1.9000)) else 0 end AS RESULT
+GO
+
+-- ABS over a table column (T_Var)
+CREATE TABLE babel_6812_t(a numeric(10,4), b int)
+GO
+
+INSERT INTO babel_6812_t VALUES (1.9000, 0), (-2.5000, 1)
+GO
+
+SELECT case when b = 0 then abs(a) else 0 end AS RESULT FROM babel_6812_t ORDER BY b
+GO
+
+SELECT sum(case when 1=1 then abs(a) else 0 end) AS RESULT FROM babel_6812_t
+GO
+
+-- Same expression through a view (resolved from a plan)
+CREATE VIEW babel_6812_v AS
+SELECT case when 1=1 then abs(a) else 0 end AS c1 FROM babel_6812_t
+GO
+
+SELECT c1 FROM babel_6812_v ORDER BY c1
+GO
+
+-- NULL input
+SELECT case when 1=1 then abs(cast(NULL as numeric(10,4))) else 0 end AS RESULT
+GO
+
+-- Integer, money and float overloads keep their existing handling
+SELECT case when 1=1 then abs(cast(-5 as int)) else 0 end AS RESULT
+GO
+
+SELECT case when 1=1 then abs(cast(-5.25 as money)) else 0 end AS RESULT
+GO
+
+SELECT case when 1=1 then abs(cast(-1.9 as float)) else 0 end AS RESULT
+GO
+
+-- ABS over a local variable (T_Param)
+DECLARE @d decimal(10,4) = -1.9
+SELECT case when 1=1 then abs(@d) else 0 end AS RESULT
+GO
+
+-- ABS in COALESCE, ISNULL and NULLIF
+SELECT coalesce(abs(a), 0) AS RESULT FROM babel_6812_t ORDER BY b
+GO
+
+SELECT isnull(abs(a), 0) AS RESULT FROM babel_6812_t ORDER BY b
+GO
+
+SELECT nullif(abs(a), 0) AS RESULT FROM babel_6812_t ORDER BY b
+GO
+
+-- ABS in a UNION ALL branch
+SELECT abs(1.9000) AS RESULT UNION ALL SELECT 0 ORDER BY RESULT
+GO
+
+-- Combining the branches needs more than 38 digits, so the scale is reduced
+SELECT case when 1=1 then abs(cast(-0.5 as decimal(38,38))) else 1 end AS RESULT
+GO
+
+-- ABS over an arithmetic expression (T_OpExpr)
+SELECT case when 1=1 then abs(a * 2.5) else 0 end AS RESULT FROM babel_6812_t ORDER BY b
+GO
+
+SELECT case when 1=1 then abs(-a) else 0 end AS RESULT FROM babel_6812_t ORDER BY b
+GO
+
+-- Arithmetic on ABS results
+CREATE TABLE babel_6812_ops(x numeric(10,4), y numeric(6,2), k int)
+GO
+
+INSERT INTO babel_6812_ops VALUES (-1.9000, 2.50, 1), (3.1234, -0.75, 2)
+GO
+
+SELECT abs(x) + abs(y) AS RESULT FROM babel_6812_ops ORDER BY k
+GO
+
+SELECT abs(x) - abs(y) AS RESULT FROM babel_6812_ops ORDER BY k
+GO
+
+SELECT abs(x) * abs(y) AS RESULT FROM babel_6812_ops ORDER BY k
+GO
+
+SELECT abs(x) / abs(y) AS RESULT FROM babel_6812_ops ORDER BY k
+GO
+
+SELECT abs(x) % abs(y) AS RESULT FROM babel_6812_ops ORDER BY k
+GO
+
+SELECT abs(x) * 2 AS RESULT FROM babel_6812_ops ORDER BY k
+GO
+
+SELECT abs(x) + 1.5 AS RESULT FROM babel_6812_ops ORDER BY k
+GO
+
+SELECT -abs(x) AS RESULT FROM babel_6812_ops ORDER BY k
+GO
+
+SELECT abs(abs(x) - abs(y)) AS RESULT FROM babel_6812_ops ORDER BY k
+GO
+
+SELECT case when 1=1 then abs(x) * abs(y) else 0 end AS RESULT FROM babel_6812_ops ORDER BY k
+GO
+
+SELECT case when 1=1 then abs(x) + abs(y) else 0 end AS RESULT FROM babel_6812_ops ORDER BY k
+GO
+
+SELECT sum(abs(x) * abs(y)) AS RESULT FROM babel_6812_ops
+GO
+
+DROP TABLE babel_6812_ops
+GO
+
+-- ABS with a branch whose typmod cannot be resolved
+-- Resolved without the ABS rule, so the output differs from T-SQL
+SELECT case when 1=0 then abs(cast(1.5 as decimal(2,1))) else floor(cast(123.7 as decimal(19,5))) end AS RESULT
+GO
+
+SELECT case when 1=0 then abs(cast(1.5 as decimal(2,1))) else ceiling(cast(123.7 as decimal(19,5))) end AS RESULT
+GO
+
+SELECT case when 1=0 then abs(cast(1.5 as decimal(2,1))) else power(cast(123.7 as decimal(19,5)), 1) end AS RESULT
+GO
+
+-- Same with a column condition, so the CASE is not folded
+-- Resolved without the ABS rule, so the output differs from T-SQL
+CREATE TABLE babel_6812_unres(id int, s decimal(2,1), d decimal(19,5))
+GO
+
+INSERT INTO babel_6812_unres VALUES (1, 1.5, 123.7), (-1, 1.5, 123.7)
+GO
+
+SELECT case when id < 0 then abs(s) else floor(d) end AS RESULT FROM babel_6812_unres ORDER BY id DESC
+GO
+
+SELECT case when id < 0 then abs(s) else ceiling(d) end AS RESULT FROM babel_6812_unres ORDER BY id DESC
+GO
+
+SELECT case when id < 0 then abs(s) else power(d, 1) end AS RESULT FROM babel_6812_unres ORDER BY id DESC
+GO
+
+-- A resolved branch with scale 12 keeps its digits next to an unresolved one
+SELECT case when id > 0 then cast(1.123456789012 as decimal(20,12)) else floor(d) end AS RESULT FROM babel_6812_unres ORDER BY id DESC
+GO
+
+SELECT cast(1.123456789012 as decimal(20,12)) AS RESULT UNION ALL SELECT floor(d) FROM babel_6812_unres WHERE id = 1 ORDER BY RESULT
+GO
+
+DROP TABLE babel_6812_unres
+GO
+
+-- COALESCE and ISNULL of ABS where the combined typmod needs more than 38 digits
+-- Resolved without the ABS rule, so the output differs from T-SQL
+CREATE TABLE babel_6812_big(c decimal(19,5))
+GO
+
+INSERT INTO babel_6812_big VALUES (-12345678901234.56789)
+GO
+
+SELECT coalesce(abs(c), cast(0 as numeric(38,4))) AS RESULT FROM babel_6812_big
+GO
+
+SELECT isnull(abs(c), cast(0 as numeric(38,4))) AS RESULT FROM babel_6812_big
+GO
+
+SELECT coalesce(abs(c), cast(0 as numeric(38,1))) AS RESULT FROM babel_6812_big
+GO
+
+DROP TABLE babel_6812_big
+GO
+
+-- ABS over a declared variable
+DECLARE @p decimal(10,3) = -1.234
+SELECT case when 1=1 then abs(@p) else 0 end AS RESULT
+GO
+
+DECLARE @p decimal(5,2) = -1.50
+SELECT case when 1=1 then abs(@p) else 0 end AS RESULT
+GO
+
+DECLARE @p decimal(19,5) = -12345678901234.12345
+SELECT case when 1=1 then abs(@p) else 0 end AS RESULT
+GO
+
+-- ABS over a division in a simple CASE, with decimal(19,5) columns
+CREATE TABLE babel_6812_comm(id int, amount decimal(19,5), base decimal(19,5))
+GO
+
+INSERT INTO babel_6812_comm VALUES (1, 3.75, 100), (2, -18.2, 40), (3, 456.78901, 20), (4, 7, 0)
+GO
+
+SELECT id, case c.base when 0 then 0 else abs(c.amount / c.base * 100) end AS pct FROM babel_6812_comm c ORDER BY id
+GO
+
+DROP TABLE babel_6812_comm
+GO
+
+-- ABS inside arithmetic with a bigint column in a CASE
+CREATE TABLE babel_6812_arith(id int, qty bigint, rate decimal(6,4), r2 decimal(19,5))
+GO
+
+INSERT INTO babel_6812_arith VALUES (1, -1234567890123, -1.2345, 1.5), (2, -1234567890123, -1.2345, 1.5), (3, 11, 1.9, 1.5), (4, 11, 1.9, 1.5)
+GO
+
+INSERT INTO babel_6812_arith (id) VALUES (5)
+GO
+
+-- Resolved without the ABS rule, so the output differs from T-SQL
+SELECT id, CASE WHEN id % 2 = 1 THEN abs(rate) - qty ELSE 0 END AS RESULT FROM babel_6812_arith ORDER BY id
+GO
+
+SELECT id, CASE WHEN id % 2 = 1 THEN abs(rate) ELSE CAST(5 AS bigint) END AS RESULT FROM babel_6812_arith ORDER BY id
+GO
+
+-- Resolved without the ABS rule, so the output differs from T-SQL
+SELECT id, CASE WHEN id % 2 = 1 THEN rate - qty ELSE abs(rate) - abs(r2) END AS RESULT FROM babel_6812_arith ORDER BY id
+GO
+
+SELECT id, isnull(r2, abs(rate) - qty) AS RESULT FROM babel_6812_arith ORDER BY id
+GO
+
+DROP TABLE babel_6812_arith
+GO
+
+-- ABS inside arithmetic in a COALESCE with a decimal(38,0) argument. The value
+-- is exact, but the output drops the last digit instead of rounding (T-SQL ...999).
+CREATE TABLE babel_6812_wide(rate decimal(6,4), qty bigint, big decimal(38,0))
+GO
+
+INSERT INTO babel_6812_wide VALUES (-1.2345, 9000000000000000000, 1)
+GO
+
+SELECT abs(rate) - qty AS RESULT FROM babel_6812_wide
+GO
+
+SELECT coalesce(abs(rate) - qty, big) AS RESULT FROM babel_6812_wide
+GO
+
+DROP TABLE babel_6812_wide
+GO
+
+-- A CASE with an integer result from a window function resolves without the
+-- ABS rule
+-- Resolved without the ABS rule, so the output differs from T-SQL
+CREATE TABLE babel_6812_rn(id int, s decimal(2,1))
+GO
+
+INSERT INTO babel_6812_rn VALUES (1, 1.5), (2, 1.5), (3, 1.5), (4, 1.5), (5, 1.5), (6, 1.5), (7, 1.5), (8, 1.5), (9, 1.5), (10, 1.5), (11, 1.5)
+GO
+
+SELECT id, CASE WHEN id < 0 THEN s ELSE ROW_NUMBER() OVER (ORDER BY id) END AS RESULT FROM babel_6812_rn ORDER BY id
+GO
+
+SELECT id, CASE WHEN id < 0 THEN abs(s) ELSE ROW_NUMBER() OVER (ORDER BY id) END AS RESULT FROM babel_6812_rn ORDER BY id
+GO
+
+DROP TABLE babel_6812_rn
+GO
+
+-- ABS over ISNULL takes the type of the first ISNULL argument
+CREATE TABLE babel_6812_isn(id int, amt decimal(19,5), tiny decimal(38,38), w decimal(20,12), big decimal(38,0), sm decimal(5,2), qty bigint)
+GO
+
+INSERT INTO babel_6812_isn VALUES (1, 1.5, 0.12345678901234567890123456789012345678, -12345678.123456789012, 1, -123.45, 9000000000000000000), (-1, NULL, NULL, NULL, NULL, -1.5, 11)
+GO
+
+SELECT id, abs(isnull(1.5, amt)) AS RESULT FROM babel_6812_isn ORDER BY id
+GO
+
+SELECT id, abs(isnull(NULL, amt)) AS RESULT FROM babel_6812_isn ORDER BY id
+GO
+
+SELECT id, abs(isnull(sm, amt)) AS RESULT FROM babel_6812_isn ORDER BY id
+GO
+
+-- Resolved without the ABS rule, so the output differs from T-SQL
+SELECT id, CASE WHEN id > 0 THEN abs(isnull(sm, amt)) ELSE qty END AS RESULT FROM babel_6812_isn ORDER BY id
+GO
+
+-- ABS over a COALESCE or ISNULL wider than 38 digits keeps no typmod
+-- Resolved without the ABS rule, so the output differs from T-SQL
+SELECT id, abs(coalesce(round(w, 2), big)) AS RESULT FROM babel_6812_isn ORDER BY id
+GO
+
+SELECT id, abs(isnull(coalesce(tiny, sm), -qty)) AS RESULT FROM babel_6812_isn ORDER BY id
+GO
+
+SELECT id, CASE WHEN id > 0 THEN floor(1.5) ELSE abs(isnull(1.5, tiny)) END AS RESULT FROM babel_6812_isn ORDER BY id
+GO
+
+-- ABS over ISNULL nested 25 levels deep
+SELECT id, abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(abs(isnull(amt, amt)), amt)), amt)), amt)), amt)), amt)), amt)), amt)), amt)), amt)), amt)), amt)), amt)), amt)), amt)), amt)), amt)), amt)), amt)), amt)), amt)), amt)), amt)), amt)), amt)) AS RESULT FROM babel_6812_isn ORDER BY id
+GO
+
+-- ABS in a CASE nested inside an operator 20 levels deep
+SELECT id, CASE WHEN id > 0 THEN (CASE WHEN id > 0 THEN (CASE WHEN id > 0 THEN (CASE WHEN id > 0 THEN (CASE WHEN id > 0 THEN (CASE WHEN id > 0 THEN (CASE WHEN id > 0 THEN (CASE WHEN id > 0 THEN (CASE WHEN id > 0 THEN (CASE WHEN id > 0 THEN (CASE WHEN id > 0 THEN (CASE WHEN id > 0 THEN (CASE WHEN id > 0 THEN (CASE WHEN id > 0 THEN (CASE WHEN id > 0 THEN (CASE WHEN id > 0 THEN (CASE WHEN id > 0 THEN (CASE WHEN id > 0 THEN (CASE WHEN id > 0 THEN (CASE WHEN id > 0 THEN (abs(amt)) * 1 ELSE 0 END) * 1 ELSE 0 END) * 1 ELSE 0 END) * 1 ELSE 0 END) * 1 ELSE 0 END) * 1 ELSE 0 END) * 1 ELSE 0 END) * 1 ELSE 0 END) * 1 ELSE 0 END) * 1 ELSE 0 END) * 1 ELSE 0 END) * 1 ELSE 0 END) * 1 ELSE 0 END) * 1 ELSE 0 END) * 1 ELSE 0 END) * 1 ELSE 0 END) * 1 ELSE 0 END) * 1 ELSE 0 END) * 1 ELSE 0 END) * 1 ELSE 0 END AS RESULT FROM babel_6812_isn ORDER BY id
+GO
+
+DROP TABLE babel_6812_isn
+GO
+
+-- An inner IIF or CASE of integers next to a decimal
+CREATE TABLE babel_6812_nint(id int, d decimal(30,25), si smallint)
+GO
+
+INSERT INTO babel_6812_nint VALUES (1, 1.1234567890123456789012345, 7), (2, 1.5, 7), (3, 1.5, 7)
+GO
+
+SELECT id, IIF(id = 1, d, IIF(id = 2, 12345678901, si)) AS RESULT FROM babel_6812_nint ORDER BY id
+GO
+
+SELECT id, CASE WHEN id = 1 THEN d ELSE CASE WHEN id = 2 THEN 12345678901 ELSE si END END AS RESULT FROM babel_6812_nint ORDER BY id
+GO
+
+SELECT 1 AS o, id, d AS v FROM babel_6812_nint UNION ALL SELECT 2, id, IIF(id = 2, 12345678901, si) FROM babel_6812_nint ORDER BY o, id
+GO
+
+SELECT id, CASE WHEN id = 1 THEN abs(d) ELSE CASE WHEN id = 2 THEN 12345678901 ELSE si END END AS RESULT FROM babel_6812_nint ORDER BY id
+GO
+
+DROP TABLE babel_6812_nint
+GO
+
+-- A nested CASE with SIGN, which has no typmod, next to ABS resolves without
+-- the ABS rule
+-- Resolved without the ABS rule, so the output differs from T-SQL
+CREATE TABLE babel_6812_sgn(k int, wide decimal(38,30), mid decimal(19,5), small decimal(6,4))
+GO
+
+INSERT INTO babel_6812_sgn VALUES (1, 9.999999999999999999999999999999, -12345678901234.56789, -1.2345), (2, 9.999999999999999999999999999999, -12345678901234.56789, -1.2345), (-1, 9.999999999999999999999999999999, -12345678901234.56789, -1.2345)
+GO
+
+SELECT k, CASE WHEN k > 0 THEN abs(wide) ELSE CASE WHEN k > 1 THEN sign(mid) ELSE small END END AS RESULT FROM babel_6812_sgn ORDER BY k
+GO
+
+-- Without SIGN the same CASE takes the ABS typmod
+SELECT k, CASE WHEN k > 0 THEN abs(wide) ELSE CASE WHEN k > 1 THEN mid ELSE small END END AS RESULT FROM babel_6812_sgn ORDER BY k
+GO
+
+DROP TABLE babel_6812_sgn
+GO
+
+-- A CASE with ABS next to arithmetic over a COALESCE wider than 38 digits
+-- Resolved without the ABS rule, so the output differs from T-SQL
+CREATE TABLE babel_6812_cwide(id int, rate decimal(6,4), big decimal(38,0), frac decimal(38,30))
+GO
+
+INSERT INTO babel_6812_cwide VALUES (1, -1.2345, 12345678901234567890, 1.5), (-1, -1.2345, 12345678901234567890, 1.5)
+GO
+
+SELECT id, CASE WHEN id > 0 THEN abs(rate) ELSE coalesce(big, frac) * 1 END AS RESULT FROM babel_6812_cwide ORDER BY id
+GO
+
+SELECT id, CASE WHEN id > 0 THEN rate ELSE coalesce(big, frac) * 1 END AS RESULT FROM babel_6812_cwide ORDER BY id
+GO
+
+DROP TABLE babel_6812_cwide
+GO
+
+-- decimal(38,38) with a bit in UNION ALL: T-SQL also raises an overflow error
+CREATE TABLE babel_6812_frac(id int, f decimal(38,38), flag bit)
+GO
+
+INSERT INTO babel_6812_frac VALUES (1, 0.12345678901234567890123456789012345678, 1)
+GO
+
+SELECT v FROM (SELECT f AS v FROM babel_6812_frac UNION ALL SELECT flag FROM babel_6812_frac) x
+GO
+
+DROP TABLE babel_6812_frac
+GO
+
+SELECT abs(cast(-3.75 as decimal(19,5))) AS RESULT UNION ALL SELECT 0 ORDER BY RESULT
+GO
+
+SELECT case when 1=1 then abs(cast(-98765432109876.54321 as decimal(19,5))) else 0 end AS RESULT
+GO
+
+-- ROUND shares the same check and must be unaffected
+SELECT case when 1=1 then round(1.9000, 4) else 0 end AS RESULT
+GO
+
+-- BABEL-5678 behaviour must be unchanged
+SELECT CASE WHEN 1 = 0 THEN 0.0001 ELSE 123 END AS RESULT
+GO
+
+SELECT CASE WHEN 1 = 0 THEN abs(0.0001) ELSE 123 END AS RESULT
+GO
+
+DROP VIEW babel_6812_v
+GO
+
+DROP TABLE babel_6812_t
+GO
