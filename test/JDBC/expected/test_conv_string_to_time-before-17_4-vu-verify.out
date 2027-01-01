@@ -2146,21 +2146,21 @@ time
 
 
 -- Dependent objects
-SELECT * FROM test_conv_string_to_time_v1
+SELECT * FROM hf9e608_test_conv_string_to_time_v1
 GO
 ~~START~~
 time
 13:01:59.0000000
 ~~END~~
 
-EXEC test_conv_string_to_time_p1
+EXEC hf9e608_test_conv_string_to_time_p1
 GO
 ~~START~~
 time
 13:01:59.0000000
 ~~END~~
 
-SELECT test_conv_string_to_time_f1()
+SELECT hf9e608_test_conv_string_to_time_f1()
 GO
 ~~START~~
 time
@@ -2168,21 +2168,21 @@ time
 ~~END~~
 
 
-SELECT * FROM test_conv_string_to_time_v2
+SELECT * FROM hf9e608_test_conv_string_to_time_v2
 GO
 ~~START~~
 time
 00:00:00.0000000
 ~~END~~
 
-EXEC test_conv_string_to_time_p2
+EXEC hf9e608_test_conv_string_to_time_p2
 GO
 ~~START~~
 time
 00:00:00.0000000
 ~~END~~
 
-SELECT test_conv_string_to_time_f2()
+SELECT hf9e608_test_conv_string_to_time_f2()
 GO
 ~~START~~
 time
@@ -2190,21 +2190,21 @@ time
 ~~END~~
 
 
-SELECT * FROM test_conv_string_to_time_v3
+SELECT * FROM hf9e608_test_conv_string_to_time_v3
 GO
 ~~START~~
 time
 01:01:01.0000000
 ~~END~~
 
-EXEC test_conv_string_to_time_p3
+EXEC hf9e608_test_conv_string_to_time_p3
 GO
 ~~START~~
 time
 01:01:01.0000000
 ~~END~~
 
-SELECT test_conv_string_to_time_f3()
+SELECT hf9e608_test_conv_string_to_time_f3()
 GO
 ~~START~~
 time
@@ -2212,43 +2212,21 @@ time
 ~~END~~
 
 
-SELECT * FROM test_conv_string_to_time_v4
+SELECT * FROM hf9e608_test_conv_string_to_time_v4
 GO
 ~~START~~
 time
 13:01:59.0000000
 ~~END~~
 
-EXEC test_conv_string_to_time_p4
+EXEC hf9e608_test_conv_string_to_time_p4
 GO
 ~~START~~
 time
 13:01:59.0000000
 ~~END~~
 
-SELECT test_conv_string_to_time_f4()
-GO
-~~START~~
-time
-13:01:59.0000000
-~~END~~
-
-
-SELECT * FROM test_conv_string_to_time_v5
-GO
-~~START~~
-time
-13:01:59.0000000
-~~END~~
-
-EXEC test_conv_string_to_time_p5
-GO
-~~START~~
-time
-13:01:59.0000000
-~~END~~
-
-SELECT test_conv_string_to_time_f5()
+SELECT hf9e608_test_conv_string_to_time_f4()
 GO
 ~~START~~
 time
@@ -2256,43 +2234,21 @@ time
 ~~END~~
 
 
-SELECT * FROM test_conv_string_to_time_v6
+SELECT * FROM hf9e608_test_conv_string_to_time_v5
 GO
 ~~START~~
 time
 13:01:59.0000000
 ~~END~~
 
-EXEC test_conv_string_to_time_p6
+EXEC hf9e608_test_conv_string_to_time_p5
 GO
 ~~START~~
 time
 13:01:59.0000000
 ~~END~~
 
-SELECT test_conv_string_to_time_f6()
-GO
-~~START~~
-time
-13:01:59.0000000
-~~END~~
-
-
-SELECT * FROM test_conv_string_to_time_v7
-GO
-~~START~~
-time
-13:01:59.0000000
-~~END~~
-
-EXEC test_conv_string_to_time_p7
-GO
-~~START~~
-time
-13:01:59.0000000
-~~END~~
-
-SELECT test_conv_string_to_time_f7()
+SELECT hf9e608_test_conv_string_to_time_f5()
 GO
 ~~START~~
 time
@@ -2300,7 +2256,51 @@ time
 ~~END~~
 
 
-SELECT * FROM test_conv_string_to_time_v8
+SELECT * FROM hf9e608_test_conv_string_to_time_v6
+GO
+~~START~~
+time
+13:01:59.0000000
+~~END~~
+
+EXEC hf9e608_test_conv_string_to_time_p6
+GO
+~~START~~
+time
+13:01:59.0000000
+~~END~~
+
+SELECT hf9e608_test_conv_string_to_time_f6()
+GO
+~~START~~
+time
+13:01:59.0000000
+~~END~~
+
+
+SELECT * FROM hf9e608_test_conv_string_to_time_v7
+GO
+~~START~~
+time
+13:01:59.0000000
+~~END~~
+
+EXEC hf9e608_test_conv_string_to_time_p7
+GO
+~~START~~
+time
+13:01:59.0000000
+~~END~~
+
+SELECT hf9e608_test_conv_string_to_time_f7()
+GO
+~~START~~
+time
+13:01:59.0000000
+~~END~~
+
+
+SELECT * FROM hf9e608_test_conv_string_to_time_v8
 GO
 ~~START~~
 time
@@ -2308,13 +2308,13 @@ time
 
 ~~ERROR (Message: cannot cast type integer to time without time zone)~~
 
-EXEC test_conv_string_to_time_p8
+EXEC hf9e608_test_conv_string_to_time_p8
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: Explicit conversion from data type integer to time is not allowed.)~~
 
-SELECT test_conv_string_to_time_f8()
+SELECT hf9e608_test_conv_string_to_time_f8()
 GO
 ~~START~~
 time
@@ -2323,21 +2323,21 @@ time
 ~~ERROR (Message: Explicit conversion from data type integer to time is not allowed.)~~
 
 
-SELECT * FROM test_conv_string_to_time_v9
+SELECT * FROM hf9e608_test_conv_string_to_time_v9
 GO
 ~~START~~
 time
 13:01:59.0000000
 ~~END~~
 
-EXEC test_conv_string_to_time_p9
+EXEC hf9e608_test_conv_string_to_time_p9
 GO
 ~~START~~
 time
 13:01:59.0000000
 ~~END~~
 
-SELECT test_conv_string_to_time_f9()
+SELECT hf9e608_test_conv_string_to_time_f9()
 GO
 ~~START~~
 time
@@ -2345,7 +2345,7 @@ time
 ~~END~~
 
 
-SELECT * FROM test_conv_string_to_time_v10
+SELECT * FROM hf9e608_test_conv_string_to_time_v10
 GO
 ~~START~~
 time
@@ -2354,7 +2354,7 @@ time
 ~~ERROR (Message: Conversion failed when converting time from character string.)~~
 
 
-SELECT * FROM test_conv_string_to_time_v11
+SELECT * FROM hf9e608_test_conv_string_to_time_v11
 GO
 ~~START~~
 time
@@ -2362,7 +2362,7 @@ time
 ~~END~~
 
 
-SELECT * FROM test_conv_string_to_time_v12
+SELECT * FROM hf9e608_test_conv_string_to_time_v12
 GO
 ~~START~~
 time

@@ -1,13 +1,13 @@
-CREATE TYPE dbo.babel_3409_concat_ws_imageUDT FROM image;
+CREATE TYPE dbo.hdadb87_babel_3409_concat_ws_imageUDT FROM image;
 GO
 
-CREATE TYPE dbo.babel_3409_concat_ws_varUDT FROM varchar(50);
+CREATE TYPE dbo.hdadb87_babel_3409_concat_ws_varUDT FROM varchar(50);
 GO
 
 -- Test with different datatypes supported & non-supported for arguments
 -- Supported: char, varchar, nchar, nvarchar, int, bigint, smallint, tinyint, numeric, float, real, bit, decimal, smallmoney, money, datetime, datetime2, binary, varbinary, date, time, datetimeoffset, smalldatetime, image, text, ntext
 -- Unsupported: geometry, geography, sql_variant, xml
-CREATE TABLE babel_3409_concat_ws_t1(
+CREATE TABLE hdadb87_babel_3409_concat_ws_t1(
     id int,
     col_char char(20),
     col_varchar varchar(50),
@@ -37,13 +37,13 @@ CREATE TABLE babel_3409_concat_ws_t1(
     col_ntext ntext,
     col_sql_variant sql_variant,
     col_xml xml,
-    col_varUDT dbo.babel_3409_concat_ws_varUDT,
-    col_imageUDT dbo.babel_3409_concat_ws_imageUDT
+    col_varUDT dbo.hdadb87_babel_3409_concat_ws_varUDT,
+    col_imageUDT dbo.hdadb87_babel_3409_concat_ws_imageUDT
 )
 GO
 
 
-INSERT INTO babel_3409_concat_ws_t1 VALUES(
+INSERT INTO hdadb87_babel_3409_concat_ws_t1 VALUES(
     1,
     N'abc',
     N'abc',
@@ -375,7 +375,7 @@ INSERT INTO babel_3409_concat_ws_t1 VALUES(
 )
 GO
 
-CREATE TABLE babel_3409_concat_ws_t2(
+CREATE TABLE hdadb87_babel_3409_concat_ws_t2(
     id int,
     col1_cias varchar(50) collate chinese_prc_ci_as,
     col1_ciai varchar(50) collate chinese_prc_ci_ai,
@@ -386,7 +386,7 @@ CREATE TABLE babel_3409_concat_ws_t2(
 )
 GO
 
-INSERT INTO babel_3409_concat_ws_t2 VALUES
+INSERT INTO hdadb87_babel_3409_concat_ws_t2 VALUES
 (
     1,
     N'比尔·拉',
@@ -416,46 +416,46 @@ INSERT INTO babel_3409_concat_ws_t2 VALUES
 )
 GO
 
-CREATE VIEW babel_3409_concat_ws_dep_view1 AS
-    SELECT CONCAT_WS('-', col_varchar, col_int, col_varbinary, col_text) AS concatenated_column FROM babel_3409_concat_ws_t1
+CREATE VIEW hdadb87_babel_3409_concat_ws_dep_view1 AS
+    SELECT CONCAT_WS('-', col_varchar, col_int, col_varbinary, col_text) AS concatenated_column FROM hdadb87_babel_3409_concat_ws_t1
 GO
 
-CREATE PROCEDURE babel_3409_concat_ws_dep_proc1 AS
-    SELECT CONCAT_WS('-', col_varchar, col_int, col_varbinary, col_text) FROM babel_3409_concat_ws_t1 ORDER BY id
+CREATE PROCEDURE hdadb87_babel_3409_concat_ws_dep_proc1 AS
+    SELECT CONCAT_WS('-', col_varchar, col_int, col_varbinary, col_text) FROM hdadb87_babel_3409_concat_ws_t1 ORDER BY id
 GO
 
-CREATE FUNCTION babel_3409_concat_ws_dep_func1()
+CREATE FUNCTION hdadb87_babel_3409_concat_ws_dep_func1()
 RETURNS NVARCHAR(50)
 AS
 BEGIN
-RETURN (SELECT TOP 1 CONCAT_WS('-', col_varchar, col_char, col_varbinary, col_text) FROM babel_3409_concat_ws_t1 ORDER BY id)
+RETURN (SELECT TOP 1 CONCAT_WS('-', col_varchar, col_char, col_varbinary, col_text) FROM hdadb87_babel_3409_concat_ws_t1 ORDER BY id)
 END
 GO
 
-CREATE FUNCTION babel_3409_concat_ws_itvf_func1()
+CREATE FUNCTION hdadb87_babel_3409_concat_ws_itvf_func1()
 RETURNS TABLE
 AS
-RETURN (SELECT TOP 1 CONCAT_WS('-', col_nvarchar, col_nchar, col_int, col_bigint, col_smallint, col_tinyint, col_numeric, col_float, col_real, col_bit) AS concatenated_column FROM babel_3409_concat_ws_t1 ORDER BY id)
+RETURN (SELECT TOP 1 CONCAT_WS('-', col_nvarchar, col_nchar, col_int, col_bigint, col_smallint, col_tinyint, col_numeric, col_float, col_real, col_bit) AS concatenated_column FROM hdadb87_babel_3409_concat_ws_t1 ORDER BY id)
 GO
 
-CREATE VIEW babel_3409_concat_ws_dep_view2 AS
-    SELECT CONCAT_WS(N'-', col_nvarchar, col_nchar, col_varchar, col_decimal, col_smallmoney, col_smalldatetime) AS concatenated_column FROM babel_3409_concat_ws_t1
+CREATE VIEW hdadb87_babel_3409_concat_ws_dep_view2 AS
+    SELECT CONCAT_WS(N'-', col_nvarchar, col_nchar, col_varchar, col_decimal, col_smallmoney, col_smalldatetime) AS concatenated_column FROM hdadb87_babel_3409_concat_ws_t1
 GO
 
-CREATE PROCEDURE babel_3409_concat_ws_dep_proc2 AS
-    SELECT CONCAT_WS(N'-', col_nvarchar, col_money, col_datetime, col_datetime2, col_binary, col_date, col_time, col_datetimeoffset) FROM babel_3409_concat_ws_t1 ORDER BY id
+CREATE PROCEDURE hdadb87_babel_3409_concat_ws_dep_proc2 AS
+    SELECT CONCAT_WS(N'-', col_nvarchar, col_money, col_datetime, col_datetime2, col_binary, col_date, col_time, col_datetimeoffset) FROM hdadb87_babel_3409_concat_ws_t1 ORDER BY id
 GO
 
-CREATE FUNCTION babel_3409_concat_ws_dep_func2()
+CREATE FUNCTION hdadb87_babel_3409_concat_ws_dep_func2()
 RETURNS NVARCHAR(50)
 AS
 BEGIN
-RETURN (SELECT TOP 1 CONCAT_WS(N'-', col_nvarchar, col_varbinary, col_text, col_ntext) FROM babel_3409_concat_ws_t1 ORDER BY id)
+RETURN (SELECT TOP 1 CONCAT_WS(N'-', col_nvarchar, col_varbinary, col_text, col_ntext) FROM hdadb87_babel_3409_concat_ws_t1 ORDER BY id)
 END
 GO
 
-CREATE FUNCTION babel_3409_concat_ws_itvf_func2()
+CREATE FUNCTION hdadb87_babel_3409_concat_ws_itvf_func2()
 RETURNS TABLE
 AS
-RETURN (SELECT TOP 1 CONCAT_WS(N'-', col_nvarchar, col_varchar, col_char, col_nchar) AS concatenated_column FROM babel_3409_concat_ws_t1 ORDER BY id)
+RETURN (SELECT TOP 1 CONCAT_WS(N'-', col_nvarchar, col_varchar, col_char, col_nchar) AS concatenated_column FROM hdadb87_babel_3409_concat_ws_t1 ORDER BY id)
 GO

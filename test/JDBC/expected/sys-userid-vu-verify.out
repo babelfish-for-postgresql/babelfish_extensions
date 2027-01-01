@@ -111,11 +111,11 @@ guest
 ~~END~~
 
 
-SELECT user_name(DATABASE_PRINCIPAL_ID('testuser'));
+SELECT user_name(DATABASE_PRINCIPAL_ID('ha5c63d_testuser'));
 GO
 ~~START~~
 nvarchar
-testuser
+ha5c63d_testuser
 ~~END~~
 
 

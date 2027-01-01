@@ -198,45 +198,45 @@ SELECT substring(@inputString, 2, 15) COLLATE CHINESE_PRC_CI_AS
 GO
 
 -- with table column of type varchar with collation chinese_prc_ci_as
-SELECT substring(a, 4, 2) FROM babel_3658_substring_chinese_prc_ci_as
+SELECT substring(a, 4, 2) FROM he83aed_babel_3658_substring_chinese_prc_ci_as
 GO
 
-SELECT substring(a, 4, 2) COLLATE CHINESE_PRC_CI_AS FROM babel_3658_substring_chinese_prc_ci_as
+SELECT substring(a, 4, 2) COLLATE CHINESE_PRC_CI_AS FROM he83aed_babel_3658_substring_chinese_prc_ci_as
 GO
 
 -- with table column of type varchar with collation chinese_prc_cs_as
-SELECT substring(a, 4, 2) FROM babel_3658_substring_chinese_prc_cs_as
+SELECT substring(a, 4, 2) FROM he83aed_babel_3658_substring_chinese_prc_cs_as
 GO
 
-SELECT substring(a, 4, 2) COLLATE CHINESE_PRC_CS_AS FROM babel_3658_substring_chinese_prc_cs_as
+SELECT substring(a, 4, 2) COLLATE CHINESE_PRC_CS_AS FROM he83aed_babel_3658_substring_chinese_prc_cs_as
 GO
 
 -- with table column of type varchar with collation chinese_prc_ci_ai
-SELECT substring(a, 4, 2) FROM babel_3658_substring_chinese_prc_ci_ai
+SELECT substring(a, 4, 2) FROM he83aed_babel_3658_substring_chinese_prc_ci_ai
 GO
 
-SELECT substring(a, 4, 2) COLLATE CHINESE_PRC_CI_AI FROM babel_3658_substring_chinese_prc_ci_ai
+SELECT substring(a, 4, 2) COLLATE CHINESE_PRC_CI_AI FROM he83aed_babel_3658_substring_chinese_prc_ci_ai
 GO
 
 -- with table column of type varchar with collation arabic_prc_ci_as
-SELECT substring(a, 4, 2) FROM babel_3658_substring_arabic_ci_as
+SELECT substring(a, 4, 2) FROM he83aed_babel_3658_substring_arabic_ci_as
 GO
 
-SELECT substring(a, 4, 2) COLLATE ARABIC_CI_AS FROM babel_3658_substring_arabic_ci_as
+SELECT substring(a, 4, 2) COLLATE ARABIC_CI_AS FROM he83aed_babel_3658_substring_arabic_ci_as
 GO
 
 -- with table column of type varchar with collation arabic_prc_cs_as
-SELECT substring(a, 4, 2) FROM babel_3658_substring_arabic_cs_as
+SELECT substring(a, 4, 2) FROM he83aed_babel_3658_substring_arabic_cs_as
 GO
 
-SELECT substring(a, 4, 2) COLLATE ARABIC_CS_AS FROM babel_3658_substring_arabic_cs_as
+SELECT substring(a, 4, 2) COLLATE ARABIC_CS_AS FROM he83aed_babel_3658_substring_arabic_cs_as
 GO
 
 -- with table column of type varchar with collation arabic_prc_ci_ai
-SELECT substring(a, 4, 2) FROM babel_3658_substring_arabic_ci_ai
+SELECT substring(a, 4, 2) FROM he83aed_babel_3658_substring_arabic_ci_ai
 GO
 
-SELECT substring(a, 4, 2) COLLATE ARABIC_CI_AI FROM babel_3658_substring_arabic_ci_ai
+SELECT substring(a, 4, 2) COLLATE ARABIC_CI_AI FROM he83aed_babel_3658_substring_arabic_ci_ai
 GO
 
 -- input type nchar
@@ -273,7 +273,7 @@ SELECT substring(@inputString, 2, 15)
 GO
 
 -- with table column of type nchar
-SELECT substring(a, 4, 2) FROM babel_3658_substring_t1 
+SELECT substring(a, 4, 2) FROM he83aed_babel_3658_substring_t1 
 GO
 
 -- input type nvarchar
@@ -347,48 +347,48 @@ SELECT substring(0x0a0b0c, 1,2), substring(0x0a0b0c,2,1)
 GO
 
 -- dependent objects
-SELECT * FROM babel_3658_substring_dep_view
+SELECT * FROM he83aed_babel_3658_substring_dep_view
 GO
 
-EXEC babel_3658_substring_dep_proc
+EXEC he83aed_babel_3658_substring_dep_proc
 GO
 
-SELECT * FROM babel_3658_substring_dep_func()
+SELECT * FROM he83aed_babel_3658_substring_dep_func()
 GO
 
-SELECT * FROM babel_3658_substring_itvf_func()
+SELECT * FROM he83aed_babel_3658_substring_itvf_func()
 GO
 
-SELECT * FROM babel_3658_substring_dep_view_1
+SELECT * FROM he83aed_babel_3658_substring_dep_view_1
 GO
 
-SELECT * FROM babel_3658_substring_dep_view_2
+SELECT * FROM he83aed_babel_3658_substring_dep_view_2
 GO
 
-SELECT * FROM babel_3658_substring_dep_view_3
+SELECT * FROM he83aed_babel_3658_substring_dep_view_3
 GO
 
-SELECT * FROM babel_3658_substring_dep_view_4
+SELECT * FROM he83aed_babel_3658_substring_dep_view_4
 GO
 
-SELECT * FROM babel_3658_substring_dep_view_5
+SELECT * FROM he83aed_babel_3658_substring_dep_view_5
 GO
 
-SELECT * FROM babel_3658_substring_dep_view_6
+SELECT * FROM he83aed_babel_3658_substring_dep_view_6
 GO
 
-SELECT * FROM babel_3658_substring_dep_view_7
+SELECT * FROM he83aed_babel_3658_substring_dep_view_7
 GO
 
-SELECT * FROM babel_3658_substring_dep_view_8
+SELECT * FROM he83aed_babel_3658_substring_dep_view_8
 GO
 
 -- input type UDT
 -- in table babel_3658_substring_UDT, col 'a' has basetype image and col 'b' has basetype varchar
-SELECT substring(a, 4, 2) FROM babel_3658_substring_UDT
+SELECT substring(a, 4, 2) FROM he83aed_babel_3658_substring_UDT
 GO
 
-SELECT substring(b, 4, 2) FROM babel_3658_substring_UDT
+SELECT substring(b, 4, 2) FROM he83aed_babel_3658_substring_UDT
 GO
 
 -- Arguments with pg datatypes
@@ -512,39 +512,39 @@ DECLARE @inputString uniqueidentifier = CAST ('6F9619FF-8B86-D011-B42D-00C04FC96
 SELECT substring(@inputString, 4, 1)
 GO
 
-SELECT substring(a, 4, 2) from babel_3658_substring_image;
+SELECT substring(a, 4, 2) from he83aed_babel_3658_substring_image;
 GO
-SELECT substring(a, 0, 1) from babel_3658_substring_image;
+SELECT substring(a, 0, 1) from he83aed_babel_3658_substring_image;
 GO
-SELECT substring(a, 13, 1) from babel_3658_substring_image;
+SELECT substring(a, 13, 1) from he83aed_babel_3658_substring_image;
 GO
-SELECT substring(a, 2, -1) from babel_3658_substring_image;
+SELECT substring(a, 2, -1) from he83aed_babel_3658_substring_image;
 GO
-SELECT substring(a, 2, 15) from babel_3658_substring_image;
+SELECT substring(a, 2, 15) from he83aed_babel_3658_substring_image;
 GO
 
 -- input datatype text
-SELECT substring(a, 4, 2) FROM babel_3658_substring_text
+SELECT substring(a, 4, 2) FROM he83aed_babel_3658_substring_text
 GO
-SELECT substring(a, 0, 1) from babel_3658_substring_text;
+SELECT substring(a, 0, 1) from he83aed_babel_3658_substring_text;
 GO
-SELECT substring(a, 13, 1) from babel_3658_substring_text;
+SELECT substring(a, 13, 1) from he83aed_babel_3658_substring_text;
 GO
-SELECT substring(a, 2, -1) from babel_3658_substring_text;
+SELECT substring(a, 2, -1) from he83aed_babel_3658_substring_text;
 GO
-SELECT substring(a, 2, 15) from babel_3658_substring_text;
+SELECT substring(a, 2, 15) from he83aed_babel_3658_substring_text;
 GO
 
 -- input datatype ntext
-SELECT substring(b, 4, 2) FROM babel_3658_substring_text
+SELECT substring(b, 4, 2) FROM he83aed_babel_3658_substring_text
 GO
-SELECT substring(b, 0, 1) from babel_3658_substring_text;
+SELECT substring(b, 0, 1) from he83aed_babel_3658_substring_text;
 GO
-SELECT substring(b, 13, 1) from babel_3658_substring_text;
+SELECT substring(b, 13, 1) from he83aed_babel_3658_substring_text;
 GO
-SELECT substring(b, 2, -1) from babel_3658_substring_text;
+SELECT substring(b, 2, -1) from he83aed_babel_3658_substring_text;
 GO
-SELECT substring(b, 2, 15) from babel_3658_substring_text;
+SELECT substring(b, 2, 15) from he83aed_babel_3658_substring_text;
 GO
 
 DECLARE @inputString sql_variant = CAST ('6F9619FF-8B86-D011-B42D-00C04FC964FF' AS sql_variant)

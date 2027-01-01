@@ -1,4 +1,4 @@
-SELECT * FROM cast_text_to_varbinary_1;
+SELECT * FROM he91667_cast_text_to_varbinary_1;
 GO
 ~~START~~
 varbinary
@@ -6,7 +6,7 @@ varbinary
 2D3132332E343536333235363738353433
 ~~END~~
 
-SELECT * FROM conv_text_to_varbinary_1;
+SELECT * FROM he91667_conv_text_to_varbinary_1;
 GO
 ~~START~~
 varbinary
@@ -14,7 +14,7 @@ varbinary
 2D3132332E343536333235363738353433
 ~~END~~
 
-SELECT * FROM cast_text_to_varbinary_2;
+SELECT * FROM he91667_cast_text_to_varbinary_2;
 GO
 ~~START~~
 varbinary
@@ -22,7 +22,7 @@ varbinary
 3DD80EDE420069006C0061006C002000440045004E0030015A004C00300120005400FC0072006B00
 ~~END~~
 
-SELECT * FROM conv_text_to_varbinary_2;
+SELECT * FROM he91667_conv_text_to_varbinary_2;
 GO
 ~~START~~
 varbinary
@@ -31,7 +31,7 @@ varbinary
 ~~END~~
 
 
-SELECT * FROM cast_text_to_binary_1;
+SELECT * FROM he91667_cast_text_to_binary_1;
 GO
 ~~START~~
 binary
@@ -39,7 +39,7 @@ binary
 2D3132332E3435363332353637383534330000000000000000000000000000000000000000000000
 ~~END~~
 
-SELECT * FROM conv_text_to_binary_1;
+SELECT * FROM he91667_conv_text_to_binary_1;
 GO
 ~~START~~
 binary
@@ -47,7 +47,7 @@ binary
 2D3132332E3435363332353637383534330000000000000000000000000000000000000000000000
 ~~END~~
 
-SELECT * FROM cast_text_to_binary_2;
+SELECT * FROM he91667_cast_text_to_binary_2;
 GO
 ~~START~~
 binary
@@ -55,7 +55,7 @@ binary
 3DD80EDE420069006C0061006C002000440045004E0030015A004C00300120005400FC0072006B00
 ~~END~~
 
-SELECT * FROM conv_text_to_binary_2;
+SELECT * FROM he91667_conv_text_to_binary_2;
 GO
 ~~START~~
 binary
@@ -64,7 +64,7 @@ binary
 ~~END~~
 
 
-EXEC p_text_to_varbinary_reg;
+EXEC he91667_p_text_to_varbinary_reg;
 GO
 ~~START~~
 varbinary
@@ -78,7 +78,7 @@ varbinary
 2D3132332E343536333235363738353433
 ~~END~~
 
-EXEC p_text_to_varbinary_uni;
+EXEC he91667_p_text_to_varbinary_uni;
 GO
 ~~START~~
 varbinary
@@ -92,7 +92,7 @@ varbinary
 3DD80EDE420069006C0061006C002000440045004E0030015A004C00300120005400FC0072006B00
 ~~END~~
 
-EXEC p_text_to_binary_reg;
+EXEC he91667_p_text_to_binary_reg;
 GO
 ~~START~~
 binary
@@ -106,7 +106,7 @@ binary
 2D3132332E3435363332353637383534330000000000000000000000000000000000000000000000
 ~~END~~
 
-EXEC p_text_to_binary_uni;
+EXEC he91667_p_text_to_binary_uni;
 GO
 ~~START~~
 binary
@@ -121,27 +121,27 @@ binary
 ~~END~~
 
 
-SELECT * FROM f_text_to_varbinary_reg();
-GO
-~~START~~
-varbinary
-2D3132332E343536333235363738353433
-2D3132332E343536333235363738353433
-2D3132332E343536333235363738353433
-2D3132332E343536333235363738353433
-~~END~~
-
-SELECT * FROM f_text_to_varbinary_uni();
+SELECT * FROM he91667_f_text_to_varbinary_reg();
 GO
 ~~START~~
 varbinary
+2D3132332E343536333235363738353433
+2D3132332E343536333235363738353433
+2D3132332E343536333235363738353433
+2D3132332E343536333235363738353433
+~~END~~
+
+SELECT * FROM he91667_f_text_to_varbinary_uni();
+GO
+~~START~~
+varbinary
 3DD80EDE420069006C0061006C002000440045004E0030015A004C00300120005400FC0072006B00
 3DD80EDE420069006C0061006C002000440045004E0030015A004C00300120005400FC0072006B00
 3DD80EDE420069006C0061006C002000440045004E0030015A004C00300120005400FC0072006B00
 3DD80EDE420069006C0061006C002000440045004E0030015A004C00300120005400FC0072006B00
 ~~END~~
 
-SELECT * FROM f_text_to_binary_reg();
+SELECT * FROM he91667_f_text_to_binary_reg();
 GO
 ~~START~~
 binary
@@ -151,7 +151,7 @@ binary
 2D3132332E3435363332353637383534330000000000000000000000000000000000000000000000
 ~~END~~
 
-SELECT * FROM f_text_to_binary_uni();
+SELECT * FROM he91667_f_text_to_binary_uni();
 GO
 ~~START~~
 binary
@@ -162,7 +162,7 @@ binary
 ~~END~~
 
 
-SELECT * FROM cast_text_to_varbinary_hw_1;
+SELECT * FROM he91667_cast_text_to_varbinary_hw_1;
 GO
 ~~START~~
 varbinary
@@ -170,7 +170,7 @@ varbinary
 48656C6C6F20576F726C6421
 ~~END~~
 
-SELECT * FROM conv_text_to_varbinary_hw_1;
+SELECT * FROM he91667_conv_text_to_varbinary_hw_1;
 GO
 ~~START~~
 varbinary
@@ -178,7 +178,7 @@ varbinary
 48656C6C6F20576F726C6421
 ~~END~~
 
-SELECT * FROM cast_text_to_varbinary_hw_2;
+SELECT * FROM he91667_cast_text_to_varbinary_hw_2;
 GO
 ~~START~~
 varbinary
@@ -186,7 +186,7 @@ varbinary
 480065006C006C006F00200057006F0072006C0064002100
 ~~END~~
 
-SELECT * FROM conv_text_to_varbinary_hw_2;
+SELECT * FROM he91667_conv_text_to_varbinary_hw_2;
 GO
 ~~START~~
 varbinary
@@ -194,7 +194,7 @@ varbinary
 480065006C006C006F00200057006F0072006C0064002100
 ~~END~~
 
-SELECT * FROM cast_text_to_binary_hw_1;
+SELECT * FROM he91667_cast_text_to_binary_hw_1;
 GO
 ~~START~~
 binary
@@ -202,7 +202,7 @@ binary
 48656C6C6F20576F726C642100000000000000000000000000000000000000000000000000000000
 ~~END~~
 
-SELECT * FROM conv_text_to_binary_hw_1;
+SELECT * FROM he91667_conv_text_to_binary_hw_1;
 GO
 ~~START~~
 binary
@@ -210,7 +210,7 @@ binary
 48656C6C6F20576F726C642100000000000000000000000000000000000000000000000000000000
 ~~END~~
 
-SELECT * FROM cast_text_to_binary_hw_2;
+SELECT * FROM he91667_cast_text_to_binary_hw_2;
 GO
 ~~START~~
 binary
@@ -218,7 +218,7 @@ binary
 480065006C006C006F00200057006F0072006C006400210000000000000000000000000000000000
 ~~END~~
 
-SELECT * FROM conv_text_to_binary_hw_2;
+SELECT * FROM he91667_conv_text_to_binary_hw_2;
 GO
 ~~START~~
 binary
@@ -227,7 +227,7 @@ binary
 ~~END~~
 
 
-EXEC p_text_to_varbinary_reg_hw;
+EXEC he91667_p_text_to_varbinary_reg_hw;
 GO
 ~~START~~
 varbinary
@@ -241,7 +241,7 @@ varbinary
 48656C6C6F20576F726C6421
 ~~END~~
 
-EXEC p_text_to_varbinary_uni_hw;
+EXEC he91667_p_text_to_varbinary_uni_hw;
 GO
 ~~START~~
 varbinary
@@ -255,7 +255,7 @@ varbinary
 480065006C006C006F00200057006F0072006C0064002100
 ~~END~~
 
-EXEC p_text_to_binary_reg_hw;
+EXEC he91667_p_text_to_binary_reg_hw;
 GO
 ~~START~~
 binary
@@ -269,7 +269,7 @@ binary
 48656C6C6F20576F726C642100000000000000000000000000000000000000000000000000000000
 ~~END~~
 
-EXEC p_text_to_binary_uni_hw;
+EXEC he91667_p_text_to_binary_uni_hw;
 GO
 ~~START~~
 binary
@@ -284,7 +284,7 @@ binary
 ~~END~~
 
 
-SELECT * FROM f_text_to_varbinary_reg_hw();
+SELECT * FROM he91667_f_text_to_varbinary_reg_hw();
 GO
 ~~START~~
 varbinary
@@ -294,7 +294,7 @@ varbinary
 48656C6C6F20576F726C6421
 ~~END~~
 
-SELECT * FROM f_text_to_varbinary_uni_hw();
+SELECT * FROM he91667_f_text_to_varbinary_uni_hw();
 GO
 ~~START~~
 varbinary
@@ -304,7 +304,7 @@ varbinary
 480065006C006C006F00200057006F0072006C0064002100
 ~~END~~
 
-SELECT * FROM f_text_to_binary_reg_hw();
+SELECT * FROM he91667_f_text_to_binary_reg_hw();
 GO
 ~~START~~
 binary
@@ -314,7 +314,7 @@ binary
 48656C6C6F20576F726C642100000000000000000000000000000000000000000000000000000000
 ~~END~~
 
-SELECT * FROM f_text_to_binary_uni_hw();
+SELECT * FROM he91667_f_text_to_binary_uni_hw();
 GO
 ~~START~~
 binary

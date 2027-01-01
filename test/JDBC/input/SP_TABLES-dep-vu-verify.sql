@@ -28,7 +28,7 @@ DELETE FROM babel_5010_temp_table;
 GO
 
 INSERT INTO babel_5010_temp_table EXEC [sys].sp_tables @table_name = '', @table_owner = '', @table_qualifier = '%     ', @table_type = NULL, @fUsePattern = 1;
-SELECT * FROM babel_5010_temp_table WHERE TABLE_QUALIFIER IN ('master', 'tempdb', 'msdb', 'babel_5010_vu_prepare_db1');
+SELECT * FROM babel_5010_temp_table WHERE TABLE_QUALIFIER IN ('master', 'tempdb', 'msdb', 'babel_5010_vu_prepare_db1') ORDER BY TABLE_QUALIFIER;
 DELETE FROM babel_5010_temp_table;
 GO
 

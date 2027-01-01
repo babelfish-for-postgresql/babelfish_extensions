@@ -49,12 +49,12 @@ DROP TABLE len_t1;
 GO
 
 -- Drop User-Defined Types (after dropping all dependent objects)
-DROP TYPE EmailAddress;
-DROP TYPE PhoneNumber;
-DROP TYPE FullName;
-DROP TYPE Description;
-DROP TYPE Unicode_Description;
-DROP TYPE ShortCode;
-DROP TYPE LongText;
-DROP TYPE UnicodeCode;
+DROP TYPE hf5a8e9_EmailAddress;
+DROP TYPE hf5a8e9_PhoneNumber;
+DROP TYPE hf5a8e9_FullName;
+DROP TYPE hf5a8e9_Description;
+DROP TYPE hf5a8e9_Unicode_Description;
+DROP TYPE hf5a8e9_ShortCode;
+DROP TYPE hf5a8e9_LongText;
+DROP TYPE hf5a8e9_UnicodeCode;
 GO

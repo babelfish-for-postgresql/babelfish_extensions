@@ -167,7 +167,7 @@ text
 ~~END~~
 
 
-SELECT TYPE_NAME(TYPE_ID('"ab.d"."my.type"'));
+SELECT TYPE_NAME(TYPE_ID('"h88ff10_ab.d"."my.type"'));
 GO
 ~~START~~
 nvarchar
@@ -175,7 +175,7 @@ my.type
 ~~END~~
 
 
-SELECT TYPE_NAME(TYPE_ID('"ab.d".[my.type]'));
+SELECT TYPE_NAME(TYPE_ID('"h88ff10_ab.d".[my.type]'));
 GO
 ~~START~~
 nvarchar
@@ -183,7 +183,7 @@ my.type
 ~~END~~
 
 
-SELECT TYPE_NAME(TYPE_ID('[ab.d].[my.type]'));
+SELECT TYPE_NAME(TYPE_ID('[h88ff10_ab.d].[my.type]'));
 GO
 ~~START~~
 nvarchar
@@ -191,7 +191,7 @@ my.type
 ~~END~~
 
 
-SELECT TYPE_NAME(TYPE_ID('[ab.d]."my.type"'));
+SELECT TYPE_NAME(TYPE_ID('[h88ff10_ab.d]."my.type"'));
 GO
 ~~START~~
 nvarchar
@@ -199,7 +199,7 @@ my.type
 ~~END~~
 
 
-SELECT TYPE_NAME(TYPE_ID('"ab.d".type'));
+SELECT TYPE_NAME(TYPE_ID('"h88ff10_ab.d".type'));
 GO
 ~~START~~
 nvarchar
@@ -207,7 +207,7 @@ type
 ~~END~~
 
 
-SELECT TYPE_NAME(TYPE_ID('[ab.d].type'));
+SELECT TYPE_NAME(TYPE_ID('[h88ff10_ab.d].type'));
 GO
 ~~START~~
 nvarchar
@@ -215,7 +215,7 @@ type
 ~~END~~
 
 
-SELECT TYPE_NAME(TYPE_ID('ab."my.type"'));
+SELECT TYPE_NAME(TYPE_ID('h88ff10_ab."my.type"'));
 GO
 ~~START~~
 nvarchar
@@ -223,7 +223,7 @@ my.type
 ~~END~~
 
 
-SELECT TYPE_NAME(TYPE_ID('ab.[my.type]'));
+SELECT TYPE_NAME(TYPE_ID('h88ff10_ab.[my.type]'));
 GO
 ~~START~~
 nvarchar
@@ -231,7 +231,7 @@ my.type
 ~~END~~
 
 
-SELECT TYPE_NAME(TYPE_ID('ab.type'));
+SELECT TYPE_NAME(TYPE_ID('h88ff10_ab.type'));
 GO
 ~~START~~
 nvarchar
@@ -247,27 +247,27 @@ my.type
 ~~END~~
 
 
-SELECT TYPE_NAME(TYPE_ID('abCDE'));
+SELECT TYPE_NAME(TYPE_ID('h88ff10_abCDE'));
 GO
 ~~START~~
 nvarchar
-abcde
+h88ff10_abcde
 ~~END~~
 
 
-SELECT TYPE_NAME(TYPE_ID('abcde'));
+SELECT TYPE_NAME(TYPE_ID('h88ff10_abcde'));
 GO
 ~~START~~
 nvarchar
-abcde
+h88ff10_abcde
 ~~END~~
 
 
-SELECT TYPE_NAME(TYPE_ID('ABCDE'));
+SELECT TYPE_NAME(TYPE_ID('h88ff10_ABCDE'));
 GO
 ~~START~~
 nvarchar
-abcde
+h88ff10_abcde
 ~~END~~
 
 

@@ -1,45 +1,45 @@
 -- VARBINARY (regular)
-CREATE VIEW cast_text_to_varbinary_1 AS
+CREATE VIEW he91667_cast_text_to_varbinary_1 AS
 SELECT CAST('-123.456325678543' AS VARBINARY(40))
 UNION ALL SELECT TRY_CAST('-123.456325678543' AS VARBINARY(40));
 GO
-CREATE VIEW conv_text_to_varbinary_1 AS
+CREATE VIEW he91667_conv_text_to_varbinary_1 AS
 SELECT CONVERT(VARBINARY(40), '-123.456325678543')
 UNION ALL SELECT TRY_CONVERT(VARBINARY(40), '-123.456325678543');
 GO
 
 -- VARBINARY (Unicode)
-CREATE VIEW cast_text_to_varbinary_2 AS
+CREATE VIEW he91667_cast_text_to_varbinary_2 AS
 SELECT CAST(N'😎Bilal DENİZLİ Türkiye' AS VARBINARY(40))
 UNION ALL SELECT TRY_CAST(N'😎Bilal DENİZLİ Türkiye' AS VARBINARY(40));
 GO
-CREATE VIEW conv_text_to_varbinary_2 AS
+CREATE VIEW he91667_conv_text_to_varbinary_2 AS
 SELECT CONVERT(VARBINARY(40), N'😎Bilal DENİZLİ Türkiye')
 UNION ALL SELECT TRY_CONVERT(VARBINARY(40), N'😎Bilal DENİZLİ Türkiye');
 GO
 
 -- BINARY (regular)
-CREATE VIEW cast_text_to_binary_1 AS
+CREATE VIEW he91667_cast_text_to_binary_1 AS
 SELECT CAST('-123.456325678543' AS BINARY(40))
 UNION ALL SELECT TRY_CAST('-123.456325678543' AS BINARY(40));
 GO
-CREATE VIEW conv_text_to_binary_1 AS
+CREATE VIEW he91667_conv_text_to_binary_1 AS
 SELECT CONVERT(BINARY(40), '-123.456325678543')
 UNION ALL SELECT TRY_CONVERT(BINARY(40), '-123.456325678543');
 GO
 
 -- BINARY (Unicode)
-CREATE VIEW cast_text_to_binary_2 AS
+CREATE VIEW he91667_cast_text_to_binary_2 AS
 SELECT CAST(N'😎Bilal DENİZLİ Türkiye' AS BINARY(40))
 UNION ALL SELECT TRY_CAST(N'😎Bilal DENİZLİ Türkiye' AS BINARY(40));
 GO
-CREATE VIEW conv_text_to_binary_2 AS
+CREATE VIEW he91667_conv_text_to_binary_2 AS
 SELECT CONVERT(BINARY(40), N'😎Bilal DENİZLİ Türkiye')
 UNION ALL SELECT TRY_CONVERT(BINARY(40), N'😎Bilal DENİZLİ Türkiye');
 GO
 
 -- VARBINARY
-CREATE PROCEDURE p_text_to_varbinary_reg
+CREATE PROCEDURE he91667_p_text_to_varbinary_reg
 AS
 BEGIN
   SELECT CAST('-123.456325678543' AS VARBINARY(40)) AS val
@@ -50,7 +50,7 @@ BEGIN
 END;
 GO
 
-CREATE PROCEDURE p_text_to_varbinary_uni
+CREATE PROCEDURE he91667_p_text_to_varbinary_uni
 AS
 BEGIN
   SELECT CAST(N'😎Bilal DENİZLİ Türkiye' AS VARBINARY(40)) AS val
@@ -62,7 +62,7 @@ END;
 GO
 
 -- BINARY
-CREATE PROCEDURE p_text_to_binary_reg
+CREATE PROCEDURE he91667_p_text_to_binary_reg
 AS
 BEGIN
   SELECT CAST('-123.456325678543' AS BINARY(40)) AS val
@@ -73,7 +73,7 @@ BEGIN
 END;
 GO
 
-CREATE PROCEDURE p_text_to_binary_uni
+CREATE PROCEDURE he91667_p_text_to_binary_uni
 AS
 BEGIN
   SELECT CAST(N'😎Bilal DENİZLİ Türkiye' AS BINARY(40)) AS val
@@ -86,7 +86,7 @@ GO
 
 -- VARBINARY
 GO
-CREATE FUNCTION f_text_to_varbinary_reg()
+CREATE FUNCTION he91667_f_text_to_varbinary_reg()
 RETURNS @t TABLE (val VARBINARY(40))
 AS
 BEGIN
@@ -99,7 +99,7 @@ END;
 GO
 
 GO
-CREATE FUNCTION f_text_to_varbinary_uni()
+CREATE FUNCTION he91667_f_text_to_varbinary_uni()
 RETURNS @t TABLE (val VARBINARY(40))
 AS
 BEGIN
@@ -113,7 +113,7 @@ GO
 
 -- BINARY
 GO
-CREATE FUNCTION f_text_to_binary_reg()
+CREATE FUNCTION he91667_f_text_to_binary_reg()
 RETURNS @t TABLE (val BINARY(40))
 AS
 BEGIN
@@ -126,7 +126,7 @@ END;
 GO
 
 GO
-CREATE FUNCTION f_text_to_binary_uni()
+CREATE FUNCTION he91667_f_text_to_binary_uni()
 RETURNS @t TABLE (val BINARY(40))
 AS
 BEGIN
@@ -139,47 +139,47 @@ END;
 GO
 
 -- VARBINARY (regular)
-CREATE VIEW cast_text_to_varbinary_hw_1 AS
+CREATE VIEW he91667_cast_text_to_varbinary_hw_1 AS
 SELECT CAST('Hello World!' AS VARBINARY(40))
 UNION ALL SELECT TRY_CAST('Hello World!' AS VARBINARY(40));
 GO
-CREATE VIEW conv_text_to_varbinary_hw_1 AS
+CREATE VIEW he91667_conv_text_to_varbinary_hw_1 AS
 SELECT CONVERT(VARBINARY(40), 'Hello World!')
 UNION ALL SELECT TRY_CONVERT(VARBINARY(40), 'Hello World!');
 GO
 
 -- VARBINARY (Unicode)
-CREATE VIEW cast_text_to_varbinary_hw_2 AS
+CREATE VIEW he91667_cast_text_to_varbinary_hw_2 AS
 SELECT CAST(N'Hello World!' AS VARBINARY(40))
 UNION ALL SELECT TRY_CAST(N'Hello World!' AS VARBINARY(40));
 GO
-CREATE VIEW conv_text_to_varbinary_hw_2 AS
+CREATE VIEW he91667_conv_text_to_varbinary_hw_2 AS
 SELECT CONVERT(VARBINARY(40), N'Hello World!')
 UNION ALL SELECT TRY_CONVERT(VARBINARY(40), N'Hello World!');
 GO
 
 -- BINARY (regular)
-CREATE VIEW cast_text_to_binary_hw_1 AS
+CREATE VIEW he91667_cast_text_to_binary_hw_1 AS
 SELECT CAST('Hello World!' AS BINARY(40))
 UNION ALL SELECT TRY_CAST('Hello World!' AS BINARY(40));
 GO
-CREATE VIEW conv_text_to_binary_hw_1 AS
+CREATE VIEW he91667_conv_text_to_binary_hw_1 AS
 SELECT CONVERT(BINARY(40), 'Hello World!')
 UNION ALL SELECT TRY_CONVERT(BINARY(40), 'Hello World!');
 GO
 
 -- BINARY (Unicode)
-CREATE VIEW cast_text_to_binary_hw_2 AS
+CREATE VIEW he91667_cast_text_to_binary_hw_2 AS
 SELECT CAST(N'Hello World!' AS BINARY(40))
 UNION ALL SELECT TRY_CAST(N'Hello World!' AS BINARY(40));
 GO
-CREATE VIEW conv_text_to_binary_hw_2 AS
+CREATE VIEW he91667_conv_text_to_binary_hw_2 AS
 SELECT CONVERT(BINARY(40), N'Hello World!')
 UNION ALL SELECT TRY_CONVERT(BINARY(40), N'Hello World!');
 GO
 
 -- VARBINARY
-CREATE PROCEDURE p_text_to_varbinary_reg_hw
+CREATE PROCEDURE he91667_p_text_to_varbinary_reg_hw
 AS
 BEGIN
   SELECT CAST('Hello World!' AS VARBINARY(40)) AS val
@@ -190,7 +190,7 @@ BEGIN
 END;
 GO
 
-CREATE PROCEDURE p_text_to_varbinary_uni_hw
+CREATE PROCEDURE he91667_p_text_to_varbinary_uni_hw
 AS
 BEGIN
   SELECT CAST(N'Hello World!' AS VARBINARY(40)) AS val
@@ -202,7 +202,7 @@ END;
 GO
 
 -- BINARY
-CREATE PROCEDURE p_text_to_binary_reg_hw
+CREATE PROCEDURE he91667_p_text_to_binary_reg_hw
 AS
 BEGIN
   SELECT CAST('Hello World!' AS BINARY(40)) AS val
@@ -213,7 +213,7 @@ BEGIN
 END;
 GO
 
-CREATE PROCEDURE p_text_to_binary_uni_hw
+CREATE PROCEDURE he91667_p_text_to_binary_uni_hw
 AS
 BEGIN
   SELECT CAST(N'Hello World!' AS BINARY(40)) AS val
@@ -225,7 +225,7 @@ END;
 GO
 
 -- VARBINARY
-CREATE FUNCTION dbo.f_text_to_varbinary_reg_hw()
+CREATE FUNCTION dbo.he91667_f_text_to_varbinary_reg_hw()
 RETURNS @t TABLE (val VARBINARY(40))
 AS
 BEGIN
@@ -237,7 +237,7 @@ BEGIN
 END;
 GO
 
-CREATE FUNCTION dbo.f_text_to_varbinary_uni_hw()
+CREATE FUNCTION dbo.he91667_f_text_to_varbinary_uni_hw()
 RETURNS @t TABLE (val VARBINARY(40))
 AS
 BEGIN
@@ -250,7 +250,7 @@ END;
 GO
 
 -- BINARY
-CREATE FUNCTION dbo.f_text_to_binary_reg_hw()
+CREATE FUNCTION dbo.he91667_f_text_to_binary_reg_hw()
 RETURNS @t TABLE (val BINARY(40))
 AS
 BEGIN
@@ -262,7 +262,7 @@ BEGIN
 END;
 GO
 
-CREATE FUNCTION dbo.f_text_to_binary_uni_hw()
+CREATE FUNCTION dbo.he91667_f_text_to_binary_uni_hw()
 RETURNS @t TABLE (val BINARY(40))
 AS
 BEGIN

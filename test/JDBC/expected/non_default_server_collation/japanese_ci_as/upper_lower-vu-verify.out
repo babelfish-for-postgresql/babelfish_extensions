@@ -610,21 +610,21 @@ point(1 2)
 ~~END~~
 
 
-Select UPPER(a), LOWER(a) from upper_lower_text
+Select UPPER(a), LOWER(a) from h1f0a73_upper_lower_text
 GO
 ~~START~~
 varchar#!#varchar
 6F9619FF-8B86-D011-B42D-00C04FC964FF#!#6f9619ff-8b86-d011-b42d-00c04fc964ff
 ~~END~~
 
-Select UPPER(a), LOWER(a) from upper_lower_ntext
+Select UPPER(a), LOWER(a) from h1f0a73_upper_lower_ntext
 GO
 ~~START~~
 nvarchar#!#nvarchar
 6F9619FF-8B86-D011-B42D-00C04FC964FF#!#6f9619ff-8b86-d011-b42d-00c04fc964ff
 ~~END~~
 
-Select UPPER(a), LOWER(a) from upper_lower_image
+Select UPPER(a), LOWER(a) from h1f0a73_upper_lower_image
 GO
 ~~START~~
 varchar#!#varchar
@@ -677,7 +677,7 @@ varchar
 ~~END~~
 
 
-SELECT upper(a), lower(b), lower(c), upper(d) from upper_lower_dt;
+SELECT upper(a), lower(b), lower(c), upper(d) from h1f0a73_upper_lower_dt;
 GO
 ~~START~~
 varchar#!#nvarchar#!#varchar#!#nvarchar
@@ -691,20 +691,20 @@ A#!#a#!#a                   #!#A
 比??拉#!#比尔·拉#!#比??拉              #!#比尔·拉                    
 ~~END~~
 
-SELECT * from upper_lower_dt where UPPER(a) = N'Anikait';
+SELECT * from h1f0a73_upper_lower_dt where UPPER(a) = N'Anikait';
 GO
 ~~START~~
 varchar#!#nvarchar#!#char#!#nchar
 Anikait #!#Agrawal #!#Anikait             #!#Agrawal                 
 ~~END~~
 
-SELECT * from upper_lower_dt where LOWER(c) = N'比尔·拉';
+SELECT * from h1f0a73_upper_lower_dt where LOWER(c) = N'比尔·拉';
 GO
 ~~START~~
 varchar#!#nvarchar#!#char#!#nchar
 ~~END~~
 
-SELECT * from upper_lower_dt where LOWER(d) = N'比尔·拉';
+SELECT * from h1f0a73_upper_lower_dt where LOWER(d) = N'比尔·拉';
 GO
 ~~START~~
 varchar#!#nvarchar#!#char#!#nchar
@@ -712,63 +712,63 @@ varchar#!#nvarchar#!#char#!#nchar
 ~~END~~
 
 
-SELECT * from dep_view_upper
+SELECT * from h1f0a73_dep_view_upper
 GO
 ~~START~~
 varchar#!#nvarchar#!#varchar#!#nvarchar
 ANIKAIT #!#AGRAWAL #!#ANIKAIT             #!#AGRAWAL                 
 ~~END~~
 
-SELECT upper(col), lower(col) FROM tab_arabic_ci_ai;
+SELECT upper(col), lower(col) FROM h1f0a73_tab_arabic_ci_ai;
 GO
 ~~START~~
 varchar#!#varchar
 لقد#!#لقد
 ~~END~~
 
-SELECT upper(col), lower(col) FROM tab_arabic_ci_as;
+SELECT upper(col), lower(col) FROM h1f0a73_tab_arabic_ci_as;
 GO
 ~~START~~
 varchar#!#varchar
 لقد#!#لقد
 ~~END~~
 
-SELECT upper(col), lower(col) FROM tab_arabic_cs_as;
+SELECT upper(col), lower(col) FROM h1f0a73_tab_arabic_cs_as;
 GO
 ~~START~~
 varchar#!#varchar
 لقد#!#لقد
 ~~END~~
 
-SELECT upper(col), lower(col) FROM tab_chinese_ci_ai;
+SELECT upper(col), lower(col) FROM h1f0a73_tab_chinese_ci_ai;
 GO
 ~~START~~
 varchar#!#varchar
 比尔·拉#!#比尔·拉
 ~~END~~
 
-SELECT upper(col), lower(col) FROM tab_chinese_ci_as;
+SELECT upper(col), lower(col) FROM h1f0a73_tab_chinese_ci_as;
 GO
 ~~START~~
 varchar#!#varchar
 比尔·拉#!#比尔·拉
 ~~END~~
 
-SELECT upper(col), lower(col) FROM tab_chinese_cs_as;
+SELECT upper(col), lower(col) FROM h1f0a73_tab_chinese_cs_as;
 GO
 ~~START~~
 varchar#!#varchar
 比尔·拉#!#比尔·拉
 ~~END~~
 
-EXEC dep_proc_upper
+EXEC h1f0a73_dep_proc_upper
 GO
 ~~START~~
 varchar#!#nvarchar#!#varchar#!#nvarchar
 ANIKAIT #!#AGRAWAL #!#ANIKAIT             #!#AGRAWAL                 
 ~~END~~
 
-select dbo.dep_func_upper()
+select dbo.h1f0a73_dep_func_upper()
 GO
 ~~START~~
 varchar
@@ -776,56 +776,56 @@ ANIKAIT
 ~~END~~
 
 
-SELECT * from dep_view_lower
+SELECT * from h1f0a73_dep_view_lower
 GO
 ~~START~~
 varchar#!#nvarchar#!#varchar#!#nvarchar
 anikait #!#agrawal #!#anikait             #!#agrawal                 
 ~~END~~
 
-EXEC dep_proc_lower
+EXEC h1f0a73_dep_proc_lower
 GO
 ~~START~~
 varchar#!#nvarchar#!#varchar#!#nvarchar
 anikait #!#agrawal #!#anikait             #!#agrawal                 
 ~~END~~
 
-SELECT * from dep_view_upper_lower
+SELECT * from h1f0a73_dep_view_upper_lower
 GO
 ~~START~~
 varchar#!#varchar
 6F9619FF-8B86-D011-B42D-00C04FC964FF#!#6f9619ff-8b86-d011-b42d-00c04fc964ff
 ~~END~~
 
-EXEC dep_proc_upper_lower
+EXEC h1f0a73_dep_proc_upper_lower
 GO
 ~~START~~
 varchar#!#varchar
 6F9619FF-8B86-D011-B42D-00C04FC964FF#!#6f9619ff-8b86-d011-b42d-00c04fc964ff
 ~~END~~
 
-SELECT * from dep_view_upper_lower1
+SELECT * from h1f0a73_dep_view_upper_lower1
 GO
 ~~START~~
 nvarchar#!#nvarchar
 6F9619FF-8B86-D011-B42D-00C04FC964FF#!#6f9619ff-8b86-d011-b42d-00c04fc964ff
 ~~END~~
 
-EXEC dep_proc_upper_lower1
+EXEC h1f0a73_dep_proc_upper_lower1
 GO
 ~~START~~
 nvarchar#!#nvarchar
 6F9619FF-8B86-D011-B42D-00C04FC964FF#!#6f9619ff-8b86-d011-b42d-00c04fc964ff
 ~~END~~
 
-select dbo.dep_func_lower()
+select dbo.h1f0a73_dep_func_lower()
 GO
 ~~START~~
 varchar
 anikait 
 ~~END~~
 
-select dbo.tvp_func_upper_lower()
+select dbo.h1f0a73_tvp_func_upper_lower()
 GO
 ~~START~~
 varchar
@@ -839,14 +839,14 @@ varchar
 (比??拉,比??拉)
 ~~END~~
 
-SELECT * from dep_view_lower1
+SELECT * from h1f0a73_dep_view_lower1
 GO
 ~~START~~
 varchar
 adjnfjh
 ~~END~~
 
-declare @b dbo.MyUDT = CAST('scsdc' AS dbo.MyUDT)
+declare @b dbo.h1f0a73_MyUDT = CAST('scsdc' AS dbo.h1f0a73_MyUDT)
 select upper(@b)
 GO
 ~~START~~

@@ -610,21 +610,21 @@ point(1 2)
 ~~END~~
 
 
-Select UPPER(a), LOWER(a) from upper_lower_text
+Select UPPER(a), LOWER(a) from h5c755b_upper_lower_text
 GO
 ~~START~~
 varchar#!#varchar
 6F9619FF-8B86-D011-B42D-00C04FC964FF#!#6f9619ff-8b86-d011-b42d-00c04fc964ff
 ~~END~~
 
-Select UPPER(a), LOWER(a) from upper_lower_ntext
+Select UPPER(a), LOWER(a) from h5c755b_upper_lower_ntext
 GO
 ~~START~~
 nvarchar#!#nvarchar
 6F9619FF-8B86-D011-B42D-00C04FC964FF#!#6f9619ff-8b86-d011-b42d-00c04fc964ff
 ~~END~~
 
-Select UPPER(a), LOWER(a) from upper_lower_image
+Select UPPER(a), LOWER(a) from h5c755b_upper_lower_image
 GO
 ~~START~~
 varchar#!#varchar
@@ -677,76 +677,76 @@ varchar
 ~~END~~
 
 
-SELECT * from upper_lower_dt where UPPER(a) = N'Anikait';
+SELECT * from h5c755b_upper_lower_dt where UPPER(a) = N'Anikait';
 GO
 ~~START~~
 varchar#!#nvarchar#!#char#!#nchar
 Anikait #!#Agrawal #!#Anikait             #!#Agrawal                 
 ~~END~~
 
-SELECT * from upper_lower_dt where LOWER(c) = N'比尔·拉拉';
+SELECT * from h5c755b_upper_lower_dt where LOWER(c) = N'比尔·拉拉';
 GO
 ~~START~~
 varchar#!#nvarchar#!#char#!#nchar
 ~~END~~
 
 
-SELECT * from dep_view_upper
+SELECT * from h5c755b_dep_view_upper
 GO
 ~~START~~
 text#!#text#!#text#!#text
 ~~END~~
 
-SELECT upper(col), lower(col) FROM tab_arabic_ci_ai;
+SELECT upper(col), lower(col) FROM h5c755b_tab_arabic_ci_ai;
 GO
 ~~START~~
 varchar#!#varchar
 لقد#!#لقد
 ~~END~~
 
-SELECT upper(col), lower(col) FROM tab_arabic_ci_as;
+SELECT upper(col), lower(col) FROM h5c755b_tab_arabic_ci_as;
 GO
 ~~START~~
 varchar#!#varchar
 لقد#!#لقد
 ~~END~~
 
-SELECT upper(col), lower(col) FROM tab_arabic_cs_as;
+SELECT upper(col), lower(col) FROM h5c755b_tab_arabic_cs_as;
 GO
 ~~START~~
 varchar#!#varchar
 لقد#!#لقد
 ~~END~~
 
-SELECT upper(col), lower(col) FROM tab_chinese_ci_ai;
+SELECT upper(col), lower(col) FROM h5c755b_tab_chinese_ci_ai;
 GO
 ~~START~~
 varchar#!#varchar
 比尔·拉#!#比尔·拉
 ~~END~~
 
-SELECT upper(col), lower(col) FROM tab_chinese_ci_as;
+SELECT upper(col), lower(col) FROM h5c755b_tab_chinese_ci_as;
 GO
 ~~START~~
 varchar#!#varchar
 比尔·拉#!#比尔·拉
 ~~END~~
 
-SELECT upper(col), lower(col) FROM tab_chinese_cs_as;
+SELECT upper(col), lower(col) FROM h5c755b_tab_chinese_cs_as;
 GO
 ~~START~~
 varchar#!#varchar
 比尔·拉#!#比尔·拉
 ~~END~~
 
-EXEC dep_proc_upper
+EXEC h5c755b_dep_proc_upper
 GO
 ~~START~~
 varchar#!#nvarchar#!#varchar#!#nvarchar
 ANIKAIT #!#AGRAWAL #!#ANIKAIT             #!#AGRAWAL                 
 ~~END~~
 
-select dbo.dep_func_upper()
+select dbo.h5c755b_dep_func_upper()
 GO
 ~~START~~
 varchar
@@ -754,55 +754,55 @@ ANIKAIT
 ~~END~~
 
 
-SELECT * from dep_view_lower
+SELECT * from h5c755b_dep_view_lower
 GO
 ~~START~~
 text#!#text#!#text#!#text
 ~~END~~
 
-EXEC dep_proc_lower
+EXEC h5c755b_dep_proc_lower
 GO
 ~~START~~
 varchar#!#nvarchar#!#varchar#!#nvarchar
 anikait #!#agrawal #!#anikait             #!#agrawal                 
 ~~END~~
 
-SELECT * from dep_view_upper_lower
+SELECT * from h5c755b_dep_view_upper_lower
 GO
 ~~START~~
 text#!#text
 6F9619FF-8B86-D011-B42D-00C04FC964FF#!#6f9619ff-8b86-d011-b42d-00c04fc964ff
 ~~END~~
 
-EXEC dep_proc_upper_lower
+EXEC h5c755b_dep_proc_upper_lower
 GO
 ~~START~~
 varchar#!#varchar
 6F9619FF-8B86-D011-B42D-00C04FC964FF#!#6f9619ff-8b86-d011-b42d-00c04fc964ff
 ~~END~~
 
-SELECT * from dep_view_upper_lower1
+SELECT * from h5c755b_dep_view_upper_lower1
 GO
 ~~START~~
 text#!#text
 6F9619FF-8B86-D011-B42D-00C04FC964FF#!#6f9619ff-8b86-d011-b42d-00c04fc964ff
 ~~END~~
 
-EXEC dep_proc_upper_lower1
+EXEC h5c755b_dep_proc_upper_lower1
 GO
 ~~START~~
 nvarchar#!#nvarchar
 6F9619FF-8B86-D011-B42D-00C04FC964FF#!#6f9619ff-8b86-d011-b42d-00c04fc964ff
 ~~END~~
 
-select dbo.dep_func_lower()
+select dbo.h5c755b_dep_func_lower()
 GO
 ~~START~~
 varchar
 anikait 
 ~~END~~
 
-select dbo.tvp_func_upper_lower()
+select dbo.h5c755b_tvp_func_upper_lower()
 GO
 ~~START~~
 varchar
@@ -816,14 +816,14 @@ varchar
 (??·?,??·?)
 ~~END~~
 
-SELECT * from dep_view_lower1
+SELECT * from h5c755b_dep_view_lower1
 GO
 ~~START~~
 text
 adjnfjh
 ~~END~~
 
-declare @b dbo.MyUDT = CAST('scsdc' AS dbo.MyUDT)
+declare @b dbo.h5c755b_MyUDT = CAST('scsdc' AS dbo.h5c755b_MyUDT)
 select upper(@b)
 GO
 ~~START~~

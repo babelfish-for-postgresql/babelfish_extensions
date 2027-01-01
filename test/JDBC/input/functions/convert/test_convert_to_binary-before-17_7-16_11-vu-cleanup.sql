@@ -1,4 +1,4 @@
-USE TestConvertForBinary;
+USE h4bcff6_TestConvertForBinary;
 GO
 
 -- Drop triggers
@@ -43,5 +43,5 @@ GO
 USE master;
 GO
 
-DROP DATABASE IF EXISTS TestConvertForBinary;
+DROP DATABASE IF EXISTS h4bcff6_TestConvertForBinary;
 GO

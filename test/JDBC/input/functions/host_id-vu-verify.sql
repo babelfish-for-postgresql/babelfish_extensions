@@ -1,7 +1,7 @@
-SELECT * FROM host_id_4272_v1
+SELECT * FROM h8396f1_host_id_4272_v1
 go
 
-EXEC host_id_4272_p1
+EXEC h8396f1_host_id_4272_p1
 go
 
 SELECT ISNUMERIC(HOST_ID())

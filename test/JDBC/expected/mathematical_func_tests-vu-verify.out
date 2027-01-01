@@ -519,7 +519,7 @@ float
 
 
 -- Tables
-SELECT SQRT(numeric_val) FROM BABEL_5672_sqrt_exact_numeric_table WHERE id != 8;
+SELECT SQRT(numeric_val) FROM h5887cc_BABEL_5672_sqrt_exact_numeric_table WHERE id != 8;
 GO
 ~~START~~
 float
@@ -532,7 +532,7 @@ float
 3.5
 ~~END~~
 
-SELECT SQRT(numeric_val) FROM BABEL_5672_sqrt_exact_numeric_table WHERE id = 8;
+SELECT SQRT(numeric_val) FROM h5887cc_BABEL_5672_sqrt_exact_numeric_table WHERE id = 8;
 GO
 ~~START~~
 float
@@ -541,7 +541,7 @@ float
 ~~ERROR (Message: cannot take square root of a negative number)~~
 
 
-SELECT SQRT(decimal_val) FROM BABEL_5672_sqrt_exact_numeric_table WHERE id != 8;
+SELECT SQRT(decimal_val) FROM h5887cc_BABEL_5672_sqrt_exact_numeric_table WHERE id != 8;
 GO
 ~~START~~
 float
@@ -554,7 +554,7 @@ float
 3.5
 ~~END~~
 
-SELECT SQRT(decimal_val) FROM BABEL_5672_sqrt_exact_numeric_table WHERE id = 8;
+SELECT SQRT(decimal_val) FROM h5887cc_BABEL_5672_sqrt_exact_numeric_table WHERE id = 8;
 GO
 ~~START~~
 float
@@ -563,7 +563,7 @@ float
 ~~ERROR (Message: cannot take square root of a negative number)~~
 
 
-SELECT SQRT(bigint_val) FROM BABEL_5672_sqrt_exact_numeric_table WHERE id != 8;
+SELECT SQRT(bigint_val) FROM h5887cc_BABEL_5672_sqrt_exact_numeric_table WHERE id != 8;
 GO
 ~~START~~
 float
@@ -576,7 +576,7 @@ float
 <NULL>
 ~~END~~
 
-SELECT SQRT(bigint_val) FROM BABEL_5672_sqrt_exact_numeric_table WHERE id = 8;
+SELECT SQRT(bigint_val) FROM h5887cc_BABEL_5672_sqrt_exact_numeric_table WHERE id = 8;
 GO
 ~~START~~
 float
@@ -585,7 +585,7 @@ float
 ~~ERROR (Message: cannot take square root of a negative number)~~
 
 
-SELECT SQRT(int_val) FROM BABEL_5672_sqrt_exact_numeric_table WHERE id != 8;
+SELECT SQRT(int_val) FROM h5887cc_BABEL_5672_sqrt_exact_numeric_table WHERE id != 8;
 GO
 ~~START~~
 float
@@ -598,7 +598,7 @@ float
 <NULL>
 ~~END~~
 
-SELECT SQRT(int_val) FROM BABEL_5672_sqrt_exact_numeric_table WHERE id = 8;
+SELECT SQRT(int_val) FROM h5887cc_BABEL_5672_sqrt_exact_numeric_table WHERE id = 8;
 GO
 ~~START~~
 float
@@ -607,7 +607,7 @@ float
 ~~ERROR (Message: cannot take square root of a negative number)~~
 
 
-SELECT SQRT(smallint_val) FROM BABEL_5672_sqrt_exact_numeric_table WHERE id != 8;
+SELECT SQRT(smallint_val) FROM h5887cc_BABEL_5672_sqrt_exact_numeric_table WHERE id != 8;
 GO
 ~~START~~
 float
@@ -620,7 +620,7 @@ float
 <NULL>
 ~~END~~
 
-SELECT SQRT(smallint_val) FROM BABEL_5672_sqrt_exact_numeric_table WHERE id = 8;
+SELECT SQRT(smallint_val) FROM h5887cc_BABEL_5672_sqrt_exact_numeric_table WHERE id = 8;
 GO
 ~~START~~
 float
@@ -629,7 +629,7 @@ float
 ~~ERROR (Message: cannot take square root of a negative number)~~
 
 
-SELECT SQRT(tinyint_val) FROM BABEL_5672_sqrt_exact_numeric_table WHERE id != 8;
+SELECT SQRT(tinyint_val) FROM h5887cc_BABEL_5672_sqrt_exact_numeric_table WHERE id != 8;
 GO
 ~~START~~
 float
@@ -642,7 +642,7 @@ float
 <NULL>
 ~~END~~
 
-SELECT SQRT(tinyint_val) FROM BABEL_5672_sqrt_exact_numeric_table WHERE id = 8;
+SELECT SQRT(tinyint_val) FROM h5887cc_BABEL_5672_sqrt_exact_numeric_table WHERE id = 8;
 GO
 ~~START~~
 float
@@ -650,7 +650,7 @@ float
 ~~END~~
 
 
-SELECT SQRT(money_val) FROM BABEL_5672_sqrt_exact_numeric_table WHERE id != 8;
+SELECT SQRT(money_val) FROM h5887cc_BABEL_5672_sqrt_exact_numeric_table WHERE id != 8;
 GO
 ~~START~~
 float
@@ -663,7 +663,7 @@ float
 3.5
 ~~END~~
 
-SELECT SQRT(money_val) FROM BABEL_5672_sqrt_exact_numeric_table WHERE id = 8;
+SELECT SQRT(money_val) FROM h5887cc_BABEL_5672_sqrt_exact_numeric_table WHERE id = 8;
 GO
 ~~START~~
 float
@@ -672,7 +672,7 @@ float
 ~~ERROR (Message: cannot take square root of a negative number)~~
 
 
-SELECT SQRT(smallmoney_val) FROM BABEL_5672_sqrt_exact_numeric_table WHERE id != 8;
+SELECT SQRT(smallmoney_val) FROM h5887cc_BABEL_5672_sqrt_exact_numeric_table WHERE id != 8;
 GO
 ~~START~~
 float
@@ -685,7 +685,7 @@ float
 3.5
 ~~END~~
 
-SELECT SQRT(smallmoney_val) FROM BABEL_5672_sqrt_exact_numeric_table WHERE id = 8;
+SELECT SQRT(smallmoney_val) FROM h5887cc_BABEL_5672_sqrt_exact_numeric_table WHERE id = 8;
 GO
 ~~START~~
 float
@@ -694,7 +694,7 @@ float
 ~~ERROR (Message: cannot take square root of a negative number)~~
 
 
-SELECT SQRT(bit_val) FROM BABEL_5672_sqrt_exact_numeric_table WHERE id != 8;
+SELECT SQRT(bit_val) FROM h5887cc_BABEL_5672_sqrt_exact_numeric_table WHERE id != 8;
 GO
 ~~START~~
 float
@@ -707,7 +707,7 @@ float
 <NULL>
 ~~END~~
 
-SELECT SQRT(bit_val) FROM BABEL_5672_sqrt_exact_numeric_table WHERE id = 8;
+SELECT SQRT(bit_val) FROM h5887cc_BABEL_5672_sqrt_exact_numeric_table WHERE id = 8;
 GO
 ~~START~~
 float
@@ -715,7 +715,7 @@ float
 ~~END~~
 
 
-SELECT SQRT(float_val) FROM BABEL_5672_sqrt_approximate_numeric_table WHERE id != 8;
+SELECT SQRT(float_val) FROM h5887cc_BABEL_5672_sqrt_approximate_numeric_table WHERE id != 8;
 GO
 ~~START~~
 float
@@ -729,7 +729,7 @@ float
 1.4916668528863942E-154
 ~~END~~
 
-SELECT SQRT(float_val) FROM BABEL_5672_sqrt_approximate_numeric_table WHERE id = 8;
+SELECT SQRT(float_val) FROM h5887cc_BABEL_5672_sqrt_approximate_numeric_table WHERE id = 8;
 GO
 ~~START~~
 float
@@ -738,7 +738,7 @@ float
 ~~ERROR (Message: cannot take square root of a negative number)~~
 
 
-SELECT SQRT(real_val) FROM BABEL_5672_sqrt_approximate_numeric_table WHERE id != 8;
+SELECT SQRT(real_val) FROM h5887cc_BABEL_5672_sqrt_approximate_numeric_table WHERE id != 8;
 GO
 ~~START~~
 float
@@ -752,7 +752,7 @@ float
 1.0842001691556076E-19
 ~~END~~
 
-SELECT SQRT(real_val) FROM BABEL_5672_sqrt_approximate_numeric_table WHERE id = 8;
+SELECT SQRT(real_val) FROM h5887cc_BABEL_5672_sqrt_approximate_numeric_table WHERE id = 8;
 GO
 ~~START~~
 float
@@ -761,7 +761,7 @@ float
 ~~ERROR (Message: cannot take square root of a negative number)~~
 
 
-SELECT SQRT(char_val) FROM BABEL_5672_sqrt_char_table WHERE id != 4;
+SELECT SQRT(char_val) FROM h5887cc_BABEL_5672_sqrt_char_table WHERE id != 4;
 GO
 ~~START~~
 float
@@ -773,7 +773,7 @@ float
 
 ~~ERROR (Message: "1.79E+309" is out of range for type double precision)~~
 
-SELECT SQRT(char_val) FROM BABEL_5672_sqrt_char_table WHERE id = 4;
+SELECT SQRT(char_val) FROM h5887cc_BABEL_5672_sqrt_char_table WHERE id = 4;
 GO
 ~~START~~
 float
@@ -782,7 +782,7 @@ float
 ~~ERROR (Message: invalid input syntax for type double precision: "ABC       ")~~
 
 
-SELECT SQRT(varchar_val) FROM BABEL_5672_sqrt_char_table WHERE id != 4;
+SELECT SQRT(varchar_val) FROM h5887cc_BABEL_5672_sqrt_char_table WHERE id != 4;
 GO
 ~~START~~
 float
@@ -794,7 +794,7 @@ float
 
 ~~ERROR (Message: "1.79E+309" is out of range for type double precision)~~
 
-SELECT SQRT(varchar_val) FROM BABEL_5672_sqrt_char_table WHERE id = 4;
+SELECT SQRT(varchar_val) FROM h5887cc_BABEL_5672_sqrt_char_table WHERE id = 4;
 GO
 ~~START~~
 float
@@ -803,7 +803,7 @@ float
 ~~ERROR (Message: invalid input syntax for type double precision: "ABC")~~
 
 
-SELECT SQRT(nchar_val) FROM BABEL_5672_sqrt_unicode_table WHERE id != 4;
+SELECT SQRT(nchar_val) FROM h5887cc_BABEL_5672_sqrt_unicode_table WHERE id != 4;
 GO
 ~~START~~
 float
@@ -815,7 +815,7 @@ float
 
 ~~ERROR (Message: "1.79E+309" is out of range for type double precision)~~
 
-SELECT SQRT(nchar_val) FROM BABEL_5672_sqrt_unicode_table WHERE id = 4;
+SELECT SQRT(nchar_val) FROM h5887cc_BABEL_5672_sqrt_unicode_table WHERE id = 4;
 GO
 ~~START~~
 float
@@ -824,7 +824,7 @@ float
 ~~ERROR (Message: invalid input syntax for type double precision: "ABC       ")~~
 
 
-SELECT SQRT(nvarchar_val) FROM BABEL_5672_sqrt_unicode_table WHERE id != 4;
+SELECT SQRT(nvarchar_val) FROM h5887cc_BABEL_5672_sqrt_unicode_table WHERE id != 4;
 GO
 ~~START~~
 float
@@ -836,7 +836,7 @@ float
 
 ~~ERROR (Message: "1.79E+309" is out of range for type double precision)~~
 
-SELECT SQRT(nvarchar_val) FROM BABEL_5672_sqrt_unicode_table WHERE id = 4;
+SELECT SQRT(nvarchar_val) FROM h5887cc_BABEL_5672_sqrt_unicode_table WHERE id = 4;
 GO
 ~~START~~
 float
@@ -846,130 +846,130 @@ float
 
 
 -- Views
-SELECT * FROM BABEL_5672_sqrt_numeric;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_numeric;
 GO
 ~~START~~
 float
 12.0
 ~~END~~
 
-SELECT * FROM BABEL_5672_sqrt_numeric_zero;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_numeric_zero;
 GO
 ~~START~~
 float
 0.0
 ~~END~~
 
-SELECT * FROM BABEL_5672_sqrt_numeric_negative;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_numeric_negative;
 GO
 ~~ERROR (Code: 3623)~~
 
 ~~ERROR (Message: cannot take square root of a negative number)~~
 
-SELECT * FROM BABEL_5672_sqrt_numeric_null;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_numeric_null;
 GO
 ~~START~~
 float
 <NULL>
 ~~END~~
 
-SELECT * FROM BABEL_5672_sqrt_numeric_max;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_numeric_max;
 GO
 ~~START~~
 float
 1.0E19
 ~~END~~
 
-SELECT * FROM BABEL_5672_sqrt_numeric_min;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_numeric_min;
 GO
 ~~START~~
 float
 3.1622776601683796E-19
 ~~END~~
 
-SELECT * FROM BABEL_5672_sqrt_numeric_overflow1;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_numeric_overflow1;
 GO
 ~~START~~
 float
 1.0E19
 ~~END~~
 
-SELECT * FROM BABEL_5672_sqrt_numeric_overflow2;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_numeric_overflow2;
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: numeric field overflow)~~
 
 
-SELECT * FROM BABEL_5672_sqrt_decimal;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_decimal;
 GO
 ~~START~~
 float
 12.0
 ~~END~~
 
-SELECT * FROM BABEL_5672_sqrt_decimal_zero;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_decimal_zero;
 GO
 ~~START~~
 float
 0.0
 ~~END~~
 
-SELECT * FROM BABEL_5672_sqrt_decimal_negative;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_decimal_negative;
 GO
 ~~ERROR (Code: 3623)~~
 
 ~~ERROR (Message: cannot take square root of a negative number)~~
 
-SELECT * FROM BABEL_5672_sqrt_decimal_null;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_decimal_null;
 GO
 ~~START~~
 float
 <NULL>
 ~~END~~
 
-SELECT * FROM BABEL_5672_sqrt_decimal_max;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_decimal_max;
 GO
 ~~START~~
 float
 1.0E19
 ~~END~~
 
-SELECT * FROM BABEL_5672_sqrt_decimal_min;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_decimal_min;
 GO
 ~~START~~
 float
 3.1622776601683796E-19
 ~~END~~
 
-SELECT * FROM BABEL_5672_sqrt_decimal_overflow1;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_decimal_overflow1;
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: numeric field overflow)~~
 
-SELECT * FROM BABEL_5672_sqrt_decimal_overflow2;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_decimal_overflow2;
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: numeric field overflow)~~
 
 
-SELECT * FROM BABEL_5672_sqrt_bit;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_bit;
 GO
 ~~START~~
 float
 1.0
 ~~END~~
 
-SELECT * FROM BABEL_5672_sqrt_bit_zero;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_bit_zero;
 GO
 ~~START~~
 float
 0.0
 ~~END~~
 
-SELECT * FROM BABEL_5672_sqrt_bit_null;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_bit_null;
 GO
 ~~START~~
 float
@@ -977,47 +977,47 @@ float
 ~~END~~
 
 
-SELECT * FROM BABEL_5672_sqrt_int;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_int;
 GO
 ~~START~~
 float
 12.0
 ~~END~~
 
-SELECT * FROM BABEL_5672_sqrt_int_zero;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_int_zero;
 GO
 ~~START~~
 float
 0.0
 ~~END~~
 
-SELECT * FROM BABEL_5672_sqrt_int_negative;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_int_negative;
 GO
 ~~ERROR (Code: 3623)~~
 
 ~~ERROR (Message: cannot take square root of a negative number)~~
 
-SELECT * FROM BABEL_5672_sqrt_int_null;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_int_null;
 GO
 ~~START~~
 float
 <NULL>
 ~~END~~
 
-SELECT * FROM BABEL_5672_sqrt_int_max;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_int_max;
 GO
 ~~START~~
 float
 46340.950001051984
 ~~END~~
 
-SELECT * FROM BABEL_5672_sqrt_int_min;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_int_min;
 GO
 ~~ERROR (Code: 3623)~~
 
 ~~ERROR (Message: cannot take square root of a negative number)~~
 
-SELECT * FROM BABEL_5672_sqrt_int_overflow;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_int_overflow;
 GO
 ~~START~~
 float
@@ -1025,47 +1025,47 @@ float
 ~~END~~
 
 
-SELECT * FROM BABEL_5672_sqrt_bigint;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_bigint;
 GO
 ~~START~~
 float
 12.0
 ~~END~~
 
-SELECT * FROM BABEL_5672_sqrt_bigint_zero;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_bigint_zero;
 GO
 ~~START~~
 float
 0.0
 ~~END~~
 
-SELECT * FROM BABEL_5672_sqrt_bigint_negative;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_bigint_negative;
 GO
 ~~ERROR (Code: 3623)~~
 
 ~~ERROR (Message: cannot take square root of a negative number)~~
 
-SELECT * FROM BABEL_5672_sqrt_bigint_null;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_bigint_null;
 GO
 ~~START~~
 float
 <NULL>
 ~~END~~
 
-SELECT * FROM BABEL_5672_sqrt_bigint_max;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_bigint_max;
 GO
 ~~START~~
 float
 3.03700049997605E9
 ~~END~~
 
-SELECT * FROM BABEL_5672_sqrt_bigint_min;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_bigint_min;
 GO
 ~~ERROR (Code: 3623)~~
 
 ~~ERROR (Message: cannot take square root of a negative number)~~
 
-SELECT * FROM BABEL_5672_sqrt_bigint_overflow;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_bigint_overflow;
 GO
 ~~START~~
 float
@@ -1073,47 +1073,47 @@ float
 ~~END~~
 
 
-SELECT * FROM BABEL_5672_sqrt_smallint;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_smallint;
 GO
 ~~START~~
 float
 12.0
 ~~END~~
 
-SELECT * FROM BABEL_5672_sqrt_smallint_zero;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_smallint_zero;
 GO
 ~~START~~
 float
 0.0
 ~~END~~
 
-SELECT * FROM BABEL_5672_sqrt_smallint_negative;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_smallint_negative;
 GO
 ~~ERROR (Code: 3623)~~
 
 ~~ERROR (Message: cannot take square root of a negative number)~~
 
-SELECT * FROM BABEL_5672_sqrt_smallint_null;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_smallint_null;
 GO
 ~~START~~
 float
 <NULL>
 ~~END~~
 
-SELECT * FROM BABEL_5672_sqrt_smallint_max;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_smallint_max;
 GO
 ~~START~~
 float
 181.01657382681842
 ~~END~~
 
-SELECT * FROM BABEL_5672_sqrt_smallint_min;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_smallint_min;
 GO
 ~~ERROR (Code: 3623)~~
 
 ~~ERROR (Message: cannot take square root of a negative number)~~
 
-SELECT * FROM BABEL_5672_sqrt_smallint_overflow;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_smallint_overflow;
 GO
 ~~START~~
 float
@@ -1121,42 +1121,42 @@ float
 ~~END~~
 
 
-SELECT * FROM BABEL_5672_sqrt_tinyint;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_tinyint;
 GO
 ~~START~~
 float
 12.0
 ~~END~~
 
-SELECT * FROM BABEL_5672_sqrt_tinyint_zero;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_tinyint_zero;
 GO
 ~~START~~
 float
 0.0
 ~~END~~
 
-SELECT * FROM BABEL_5672_sqrt_tinyint_null;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_tinyint_null;
 GO
 ~~START~~
 float
 <NULL>
 ~~END~~
 
-SELECT * FROM BABEL_5672_sqrt_tinyint_max;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_tinyint_max;
 GO
 ~~START~~
 float
 15.968719422671311
 ~~END~~
 
-SELECT * FROM BABEL_5672_sqrt_tinyint_min;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_tinyint_min;
 GO
 ~~START~~
 float
 0.0
 ~~END~~
 
-SELECT * FROM BABEL_5672_sqrt_tinyint_overflow;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_tinyint_overflow;
 GO
 ~~START~~
 float
@@ -1164,54 +1164,54 @@ float
 ~~END~~
 
 
-SELECT * FROM BABEL_5672_sqrt_float;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_float;
 GO
 ~~START~~
 float
 12.0
 ~~END~~
 
-SELECT * FROM BABEL_5672_sqrt_float_zero;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_float_zero;
 GO
 ~~START~~
 float
 0.0
 ~~END~~
 
-SELECT * FROM BABEL_5672_sqrt_float_negative;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_float_negative;
 GO
 ~~ERROR (Code: 3623)~~
 
 ~~ERROR (Message: cannot take square root of a negative number)~~
 
-SELECT * FROM BABEL_5672_sqrt_float_null;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_float_null;
 GO
 ~~START~~
 float
 <NULL>
 ~~END~~
 
-SELECT * FROM BABEL_5672_sqrt_float_max;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_float_max;
 GO
 ~~START~~
 float
 1.3379088160259651E154
 ~~END~~
 
-SELECT * FROM BABEL_5672_sqrt_float_min;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_float_min;
 GO
 ~~START~~
 float
 1.493318452306808E-154
 ~~END~~
 
-SELECT * FROM BABEL_5672_sqrt_float_overflow;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_float_overflow;
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: "1790000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000" is out of range for type double precision)~~
 
-SELECT * FROM BABEL_5672_sqrt_float_underflow;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_float_underflow;
 GO
 ~~START~~
 float
@@ -1219,55 +1219,55 @@ float
 ~~END~~
 
 
-SELECT * FROM BABEL_5672_sqrt_real;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_real;
 GO
 ~~START~~
 float
 12.0
 ~~END~~
 
-SELECT * FROM BABEL_5672_sqrt_real_zero;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_real_zero;
 GO
 ~~START~~
 float
 0.0
 ~~END~~
 
-SELECT * FROM BABEL_5672_sqrt_real_negative;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_real_negative;
 GO
 ~~ERROR (Code: 3623)~~
 
 ~~ERROR (Message: cannot take square root of a negative number)~~
 
-SELECT * FROM BABEL_5672_sqrt_real_null;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_real_null;
 GO
 ~~START~~
 float
 <NULL>
 ~~END~~
 
-SELECT * FROM BABEL_5672_sqrt_real_max;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_real_max;
 GO
 ~~START~~
 float
 1.8439088914585774E19
 ~~END~~
 
-SELECT * FROM BABEL_5672_sqrt_real_min;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_real_min;
 GO
 ~~START~~
 float
 1.0862780491200215E-19
 ~~END~~
 
-SELECT * FROM BABEL_5672_sqrt_real_overflow;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_real_overflow;
 GO
 ~~START~~
 float
 1.846618531261939E19
 ~~END~~
 
-SELECT * FROM BABEL_5672_sqrt_real_underflow;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_real_underflow;
 GO
 ~~START~~
 float
@@ -1275,21 +1275,21 @@ float
 ~~END~~
 
 
-SELECT * FROM BABEL_5672_sqrt_money;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_money;
 GO
 ~~START~~
 float
 12.0
 ~~END~~
 
-SELECT * FROM BABEL_5672_sqrt_money_zero;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_money_zero;
 GO
 ~~START~~
 float
 0.0
 ~~END~~
 
-SELECT * FROM BABEL_5672_sqrt_money_negative;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_money_negative;
 GO
 ~~START~~
 float
@@ -1297,21 +1297,21 @@ float
 
 ~~ERROR (Message: cannot take square root of a negative number)~~
 
-SELECT * FROM BABEL_5672_sqrt_money_null;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_money_null;
 GO
 ~~START~~
 float
 <NULL>
 ~~END~~
 
-SELECT * FROM BABEL_5672_sqrt_money_max;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_money_max;
 GO
 ~~START~~
 float
 3.0370004999760497E7
 ~~END~~
 
-SELECT * FROM BABEL_5672_sqrt_money_min;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_money_min;
 GO
 ~~START~~
 float
@@ -1319,28 +1319,28 @@ float
 
 ~~ERROR (Message: cannot take square root of a negative number)~~
 
-SELECT * FROM BABEL_5672_sqrt_money_overflow;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_money_overflow;
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: value "922337203685477.5808" is out of range for type fixeddecimal)~~
 
 
-SELECT * FROM BABEL_5672_sqrt_smallmoney;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_smallmoney;
 GO
 ~~START~~
 float
 12.0
 ~~END~~
 
-SELECT * FROM BABEL_5672_sqrt_smallmoney_zero;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_smallmoney_zero;
 GO
 ~~START~~
 float
 0.0
 ~~END~~
 
-SELECT * FROM BABEL_5672_sqrt_smallmoney_negative;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_smallmoney_negative;
 GO
 ~~START~~
 float
@@ -1348,21 +1348,21 @@ float
 
 ~~ERROR (Message: cannot take square root of a negative number)~~
 
-SELECT * FROM BABEL_5672_sqrt_smallmoney_null;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_smallmoney_null;
 GO
 ~~START~~
 float
 <NULL>
 ~~END~~
 
-SELECT * FROM BABEL_5672_sqrt_smallmoney_max;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_smallmoney_max;
 GO
 ~~START~~
 float
 463.4095000105199
 ~~END~~
 
-SELECT * FROM BABEL_5672_sqrt_smallmoney_min;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_smallmoney_min;
 GO
 ~~START~~
 float
@@ -1370,7 +1370,7 @@ float
 
 ~~ERROR (Message: cannot take square root of a negative number)~~
 
-SELECT * FROM BABEL_5672_sqrt_smallmoney_overflow;
+SELECT * FROM h5887cc_BABEL_5672_sqrt_smallmoney_overflow;
 GO
 ~~START~~
 float
@@ -1380,21 +1380,21 @@ float
 
 
 -- Functions
-SELECT BABEL_5672_sqrt_test_numeric();
+SELECT h5887cc_BABEL_5672_sqrt_test_numeric();
 GO
 ~~START~~
 float
 3.5
 ~~END~~
 
-SELECT BABEL_5672_sqrt_test_numeric_zero();
+SELECT h5887cc_BABEL_5672_sqrt_test_numeric_zero();
 GO
 ~~START~~
 float
 0.0
 ~~END~~
 
-SELECT BABEL_5672_sqrt_test_numeric_negative();
+SELECT h5887cc_BABEL_5672_sqrt_test_numeric_negative();
 GO
 ~~START~~
 float
@@ -1402,14 +1402,14 @@ float
 
 ~~ERROR (Message: cannot take square root of a negative number)~~
 
-SELECT BABEL_5672_sqrt_test_numeric_null();
+SELECT h5887cc_BABEL_5672_sqrt_test_numeric_null();
 GO
 ~~START~~
 float
 <NULL>
 ~~END~~
 
-SELECT BABEL_5672_sqrt_test_numeric_overflow();
+SELECT h5887cc_BABEL_5672_sqrt_test_numeric_overflow();
 GO
 ~~START~~
 float
@@ -1418,21 +1418,21 @@ float
 ~~ERROR (Message: numeric field overflow)~~
 
 
-SELECT BABEL_5672_sqrt_test_decimal();
+SELECT h5887cc_BABEL_5672_sqrt_test_decimal();
 GO
 ~~START~~
 float
 3.5
 ~~END~~
 
-SELECT BABEL_5672_sqrt_test_decimal_zero();
+SELECT h5887cc_BABEL_5672_sqrt_test_decimal_zero();
 GO
 ~~START~~
 float
 0.0
 ~~END~~
 
-SELECT BABEL_5672_sqrt_test_decimal_negative();
+SELECT h5887cc_BABEL_5672_sqrt_test_decimal_negative();
 GO
 ~~START~~
 float
@@ -1440,14 +1440,14 @@ float
 
 ~~ERROR (Message: cannot take square root of a negative number)~~
 
-SELECT BABEL_5672_sqrt_test_decimal_null();
+SELECT h5887cc_BABEL_5672_sqrt_test_decimal_null();
 GO
 ~~START~~
 float
 <NULL>
 ~~END~~
 
-SELECT BABEL_5672_sqrt_test_decimal_overflow();
+SELECT h5887cc_BABEL_5672_sqrt_test_decimal_overflow();
 GO
 ~~START~~
 float
@@ -1456,21 +1456,21 @@ float
 ~~ERROR (Message: numeric field overflow)~~
 
 
-SELECT BABEL_5672_sqrt_test_bit();
+SELECT h5887cc_BABEL_5672_sqrt_test_bit();
 GO
 ~~START~~
 float
 1.0
 ~~END~~
 
-SELECT BABEL_5672_sqrt_test_bit_zero();
+SELECT h5887cc_BABEL_5672_sqrt_test_bit_zero();
 GO
 ~~START~~
 float
 0.0
 ~~END~~
 
-SELECT BABEL_5672_sqrt_test_bit_null();
+SELECT h5887cc_BABEL_5672_sqrt_test_bit_null();
 GO
 ~~START~~
 float
@@ -1479,89 +1479,89 @@ float
 
 
 -- Procedures
-EXEC BABEL_5672_sqrt_test_numeric_proc;
+EXEC h5887cc_BABEL_5672_sqrt_test_numeric_proc;
 GO
 ~~START~~
 float
 3.5
 ~~END~~
 
-EXEC BABEL_5672_sqrt_test_numeric_zero_proc;
+EXEC h5887cc_BABEL_5672_sqrt_test_numeric_zero_proc;
 GO
 ~~START~~
 float
 0.0
 ~~END~~
 
-EXEC BABEL_5672_sqrt_test_numeric_negative_proc;
+EXEC h5887cc_BABEL_5672_sqrt_test_numeric_negative_proc;
 GO
 ~~ERROR (Code: 3623)~~
 
 ~~ERROR (Message: cannot take square root of a negative number)~~
 
-EXEC BABEL_5672_sqrt_test_numeric_null_proc;
+EXEC h5887cc_BABEL_5672_sqrt_test_numeric_null_proc;
 GO
 ~~START~~
 float
 <NULL>
 ~~END~~
 
-EXEC BABEL_5672_sqrt_test_numeric_overflow_proc;
+EXEC h5887cc_BABEL_5672_sqrt_test_numeric_overflow_proc;
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: numeric field overflow)~~
 
 
-EXEC BABEL_5672_sqrt_test_decimal_proc;
+EXEC h5887cc_BABEL_5672_sqrt_test_decimal_proc;
 GO
 ~~START~~
 float
 3.5
 ~~END~~
 
-EXEC BABEL_5672_sqrt_test_decimal_zero_proc;
+EXEC h5887cc_BABEL_5672_sqrt_test_decimal_zero_proc;
 GO
 ~~START~~
 float
 0.0
 ~~END~~
 
-EXEC BABEL_5672_sqrt_test_decimal_negative_proc;
+EXEC h5887cc_BABEL_5672_sqrt_test_decimal_negative_proc;
 GO
 ~~ERROR (Code: 3623)~~
 
 ~~ERROR (Message: cannot take square root of a negative number)~~
 
-EXEC BABEL_5672_sqrt_test_decimal_null_proc;
+EXEC h5887cc_BABEL_5672_sqrt_test_decimal_null_proc;
 GO
 ~~START~~
 float
 <NULL>
 ~~END~~
 
-EXEC BABEL_5672_sqrt_test_decimal_overflow_proc;
+EXEC h5887cc_BABEL_5672_sqrt_test_decimal_overflow_proc;
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: numeric field overflow)~~
 
 
-EXEC BABEL_5672_sqrt_test_bit_proc;
+EXEC h5887cc_BABEL_5672_sqrt_test_bit_proc;
 GO
 ~~START~~
 float
 1.0
 ~~END~~
 
-EXEC BABEL_5672_sqrt_test_bit_zero_proc;
+EXEC h5887cc_BABEL_5672_sqrt_test_bit_zero_proc;
 GO
 ~~START~~
 float
 0.0
 ~~END~~
 
-EXEC BABEL_5672_sqrt_test_bit_null_proc;
+EXEC h5887cc_BABEL_5672_sqrt_test_bit_null_proc;
 GO
 ~~START~~
 float

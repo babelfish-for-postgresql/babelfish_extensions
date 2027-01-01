@@ -188,11 +188,11 @@ SELECT UPPER(CAST (@myid AS VARCHAR))
 SELECT LOWER(CAST (@myid AS VARCHAR))
 GO
 
-Select UPPER(a), LOWER(a) from upper_lower_text
+Select UPPER(a), LOWER(a) from h1f0a73_upper_lower_text
 GO
-Select UPPER(a), LOWER(a) from upper_lower_ntext
+Select UPPER(a), LOWER(a) from h1f0a73_upper_lower_ntext
 GO
-Select UPPER(a), LOWER(a) from upper_lower_image
+Select UPPER(a), LOWER(a) from h1f0a73_upper_lower_image
 GO
 
 declare @string1 nvarchar(30) = N'比尔·拉';
@@ -210,53 +210,53 @@ select UPPER(@string1)
 select LOWER(@string1)
 GO
 
-SELECT upper(a), lower(b), lower(c), upper(d) from upper_lower_dt;
+SELECT upper(a), lower(b), lower(c), upper(d) from h1f0a73_upper_lower_dt;
 GO
-SELECT * from upper_lower_dt where UPPER(a) = N'Anikait';
+SELECT * from h1f0a73_upper_lower_dt where UPPER(a) = N'Anikait';
 GO
-SELECT * from upper_lower_dt where LOWER(c) = N'比尔·拉';
+SELECT * from h1f0a73_upper_lower_dt where LOWER(c) = N'比尔·拉';
 GO
-SELECT * from upper_lower_dt where LOWER(d) = N'比尔·拉';
-GO
-
-SELECT * from dep_view_upper
-GO
-SELECT upper(col), lower(col) FROM tab_arabic_ci_ai;
-GO
-SELECT upper(col), lower(col) FROM tab_arabic_ci_as;
-GO
-SELECT upper(col), lower(col) FROM tab_arabic_cs_as;
-GO
-SELECT upper(col), lower(col) FROM tab_chinese_ci_ai;
-GO
-SELECT upper(col), lower(col) FROM tab_chinese_ci_as;
-GO
-SELECT upper(col), lower(col) FROM tab_chinese_cs_as;
-GO
-EXEC dep_proc_upper
-GO
-select dbo.dep_func_upper()
+SELECT * from h1f0a73_upper_lower_dt where LOWER(d) = N'比尔·拉';
 GO
 
-SELECT * from dep_view_lower
+SELECT * from h1f0a73_dep_view_upper
 GO
-EXEC dep_proc_lower
+SELECT upper(col), lower(col) FROM h1f0a73_tab_arabic_ci_ai;
 GO
-SELECT * from dep_view_upper_lower
+SELECT upper(col), lower(col) FROM h1f0a73_tab_arabic_ci_as;
 GO
-EXEC dep_proc_upper_lower
+SELECT upper(col), lower(col) FROM h1f0a73_tab_arabic_cs_as;
 GO
-SELECT * from dep_view_upper_lower1
+SELECT upper(col), lower(col) FROM h1f0a73_tab_chinese_ci_ai;
 GO
-EXEC dep_proc_upper_lower1
+SELECT upper(col), lower(col) FROM h1f0a73_tab_chinese_ci_as;
 GO
-select dbo.dep_func_lower()
+SELECT upper(col), lower(col) FROM h1f0a73_tab_chinese_cs_as;
 GO
-select dbo.tvp_func_upper_lower()
+EXEC h1f0a73_dep_proc_upper
 GO
-SELECT * from dep_view_lower1
+select dbo.h1f0a73_dep_func_upper()
 GO
-declare @b dbo.MyUDT = CAST('scsdc' AS dbo.MyUDT)
+
+SELECT * from h1f0a73_dep_view_lower
+GO
+EXEC h1f0a73_dep_proc_lower
+GO
+SELECT * from h1f0a73_dep_view_upper_lower
+GO
+EXEC h1f0a73_dep_proc_upper_lower
+GO
+SELECT * from h1f0a73_dep_view_upper_lower1
+GO
+EXEC h1f0a73_dep_proc_upper_lower1
+GO
+select dbo.h1f0a73_dep_func_lower()
+GO
+select dbo.h1f0a73_tvp_func_upper_lower()
+GO
+SELECT * from h1f0a73_dep_view_lower1
+GO
+declare @b dbo.h1f0a73_MyUDT = CAST('scsdc' AS dbo.h1f0a73_MyUDT)
 select upper(@b)
 GO
 

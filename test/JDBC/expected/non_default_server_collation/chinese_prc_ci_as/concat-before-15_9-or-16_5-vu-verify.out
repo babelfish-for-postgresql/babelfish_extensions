@@ -445,7 +445,7 @@ ab??def比尔0101000020E6100000000000000000F03F0000000000000040i0101000020E61000
 ~~END~~
 
 
-SELECT CONCAT(col_varchar, col_varchar) from babel_3409_concat_t1 ORDER BY id
+SELECT CONCAT(col_varchar, col_varchar) from hedc6d4_babel_3409_concat_t1 ORDER BY id
 GO
 ~~START~~
 varchar
@@ -462,7 +462,7 @@ AgrawalAgrawal
 ~~END~~
 
 
-SELECT CONCAT(col_varchar, col_nchar) from babel_3409_concat_t1 ORDER BY id
+SELECT CONCAT(col_varchar, col_nchar) from hedc6d4_babel_3409_concat_t1 ORDER BY id
 GO
 ~~START~~
 nvarchar
@@ -479,7 +479,7 @@ AgrawalAgrawal
 ~~END~~
 
 
-SELECT CONCAT(col_varchar, col_nvarchar) from babel_3409_concat_t1 ORDER BY id
+SELECT CONCAT(col_varchar, col_nvarchar) from hedc6d4_babel_3409_concat_t1 ORDER BY id
 GO
 ~~START~~
 nvarchar
@@ -496,7 +496,7 @@ AgrawalAgrawal
 ~~END~~
 
 
-SELECT CONCAT(col_varchar, col_int) from babel_3409_concat_t1 ORDER BY id
+SELECT CONCAT(col_varchar, col_int) from hedc6d4_babel_3409_concat_t1 ORDER BY id
 GO
 ~~START~~
 varchar
@@ -513,7 +513,7 @@ Agrawal18
 ~~END~~
 
 
-SELECT CONCAT(col_varchar, col_bigint) from babel_3409_concat_t1 ORDER BY id
+SELECT CONCAT(col_varchar, col_bigint) from hedc6d4_babel_3409_concat_t1 ORDER BY id
 GO
 ~~START~~
 varchar
@@ -530,7 +530,7 @@ Agrawal18
 ~~END~~
 
 
-SELECT CONCAT(col_varchar, col_smallint) from babel_3409_concat_t1 ORDER BY id
+SELECT CONCAT(col_varchar, col_smallint) from hedc6d4_babel_3409_concat_t1 ORDER BY id
 GO
 ~~START~~
 varchar
@@ -547,7 +547,7 @@ Agrawal18
 ~~END~~
 
 
-SELECT CONCAT(col_varchar, col_tinyint) from babel_3409_concat_t1 ORDER BY id
+SELECT CONCAT(col_varchar, col_tinyint) from hedc6d4_babel_3409_concat_t1 ORDER BY id
 GO
 ~~START~~
 varchar
@@ -564,7 +564,7 @@ Agrawal18
 ~~END~~
 
 
-SELECT CONCAT(col_varchar, col_numeric) from babel_3409_concat_t1 ORDER BY id
+SELECT CONCAT(col_varchar, col_numeric) from hedc6d4_babel_3409_concat_t1 ORDER BY id
 GO
 ~~START~~
 varchar
@@ -581,7 +581,7 @@ Agrawal18
 ~~END~~
 
 
-SELECT CONCAT(col_varchar, col_float) from babel_3409_concat_t1 ORDER BY id
+SELECT CONCAT(col_varchar, col_float) from hedc6d4_babel_3409_concat_t1 ORDER BY id
 GO
 ~~START~~
 varchar
@@ -598,7 +598,7 @@ Agrawal18.1
 ~~END~~
 
 
-SELECT CONCAT(col_varchar, col_real) from babel_3409_concat_t1 ORDER BY id
+SELECT CONCAT(col_varchar, col_real) from hedc6d4_babel_3409_concat_t1 ORDER BY id
 GO
 ~~START~~
 varchar
@@ -615,7 +615,7 @@ Agrawal18.1
 ~~END~~
 
 
-SELECT CONCAT(col_varchar, col_bit) from babel_3409_concat_t1 ORDER BY id
+SELECT CONCAT(col_varchar, col_bit) from hedc6d4_babel_3409_concat_t1 ORDER BY id
 GO
 ~~START~~
 varchar
@@ -632,7 +632,7 @@ Agrawal0
 ~~END~~
 
 
-SELECT CONCAT(col_varchar, col_decimal) from babel_3409_concat_t1 ORDER BY id
+SELECT CONCAT(col_varchar, col_decimal) from hedc6d4_babel_3409_concat_t1 ORDER BY id
 GO
 ~~START~~
 varchar
@@ -649,7 +649,7 @@ Agrawal18
 ~~END~~
 
 
-SELECT CONCAT(col_varchar, col_smallmoney) from babel_3409_concat_t1 ORDER BY id
+SELECT CONCAT(col_varchar, col_smallmoney) from hedc6d4_babel_3409_concat_t1 ORDER BY id
 GO
 ~~START~~
 varchar
@@ -666,7 +666,7 @@ Agrawal18.00
 ~~END~~
 
 
-SELECT CONCAT(col_varchar, col_money) from babel_3409_concat_t1 ORDER BY id
+SELECT CONCAT(col_varchar, col_money) from hedc6d4_babel_3409_concat_t1 ORDER BY id
 GO
 ~~START~~
 varchar
@@ -683,7 +683,7 @@ Agrawal18.00
 ~~END~~
 
 
-SELECT CONCAT(col_varchar, col_datetime) from babel_3409_concat_t1 ORDER BY id
+SELECT CONCAT(col_varchar, col_datetime) from hedc6d4_babel_3409_concat_t1 ORDER BY id
 GO
 ~~START~~
 varchar
@@ -700,7 +700,7 @@ AgrawalDec 18 2000 12:43PM
 ~~END~~
 
 
-SELECT CONCAT(col_varchar, col_datetime2) from babel_3409_concat_t1 ORDER BY id
+SELECT CONCAT(col_varchar, col_datetime2) from hedc6d4_babel_3409_concat_t1 ORDER BY id
 GO
 ~~START~~
 varchar
@@ -717,7 +717,7 @@ Agrawal2000-12-18 12:43:10
 ~~END~~
 
 
-SELECT CONCAT(col_varchar, col_binary) from babel_3409_concat_t1 ORDER BY id
+SELECT CONCAT(col_varchar, col_binary) from hedc6d4_babel_3409_concat_t1 ORDER BY id
 GO
 ~~START~~
 varchar
@@ -734,7 +734,7 @@ Agrawalrs
 ~~END~~
 
 
-SELECT CONCAT(col_varchar, col_varbinary) from babel_3409_concat_t1 ORDER BY id
+SELECT CONCAT(col_varchar, col_varbinary) from hedc6d4_babel_3409_concat_t1 ORDER BY id
 GO
 ~~START~~
 varchar
@@ -751,7 +751,7 @@ Agrawalrs
 ~~END~~
 
 
-SELECT CONCAT(col_varchar, col_date) from babel_3409_concat_t1 ORDER BY id
+SELECT CONCAT(col_varchar, col_date) from hedc6d4_babel_3409_concat_t1 ORDER BY id
 GO
 ~~START~~
 varchar
@@ -768,7 +768,7 @@ Agrawal2000-12-18
 ~~END~~
 
 
-SELECT CONCAT(col_varchar, col_time) from babel_3409_concat_t1 ORDER BY id
+SELECT CONCAT(col_varchar, col_time) from hedc6d4_babel_3409_concat_t1 ORDER BY id
 GO
 ~~START~~
 varchar
@@ -785,7 +785,7 @@ Agrawal12:43:10
 ~~END~~
 
 
-SELECT CONCAT(col_varchar, col_datetimeoffset) from babel_3409_concat_t1 ORDER BY id
+SELECT CONCAT(col_varchar, col_datetimeoffset) from hedc6d4_babel_3409_concat_t1 ORDER BY id
 GO
 ~~START~~
 varchar
@@ -802,7 +802,7 @@ Agrawal2000-12-18 12:43:10.1234 +10:00
 ~~END~~
 
 
-SELECT CONCAT(col_varchar, col_smalldatetime) from babel_3409_concat_t1 ORDER BY id
+SELECT CONCAT(col_varchar, col_smalldatetime) from hedc6d4_babel_3409_concat_t1 ORDER BY id
 GO
 ~~START~~
 varchar
@@ -819,7 +819,7 @@ AgrawalDec 18 2000 12:43PM
 ~~END~~
 
 
-SELECT CONCAT(col_varchar, col_text) from babel_3409_concat_t1 ORDER BY id
+SELECT CONCAT(col_varchar, col_text) from hedc6d4_babel_3409_concat_t1 ORDER BY id
 GO
 ~~START~~
 varchar
@@ -836,7 +836,7 @@ AgrawalAgrawal
 ~~END~~
 
 
-SELECT CONCAT(col_varchar, col_ntext) from babel_3409_concat_t1 ORDER BY id
+SELECT CONCAT(col_varchar, col_ntext) from hedc6d4_babel_3409_concat_t1 ORDER BY id
 GO
 ~~START~~
 nvarchar
@@ -853,7 +853,7 @@ AgrawalAgrawal
 ~~END~~
 
 
-SELECT CONCAT(col_varchar, col_sql_variant) from babel_3409_concat_t1 ORDER BY id
+SELECT CONCAT(col_varchar, col_sql_variant) from hedc6d4_babel_3409_concat_t1 ORDER BY id
 GO
 ~~START~~
 text
@@ -870,7 +870,7 @@ AgrawalAgrawal
 ~~END~~
 
 
-SELECT CONCAT(col_varchar, col_xml) from babel_3409_concat_t1 ORDER BY id
+SELECT CONCAT(col_varchar, col_xml) from hedc6d4_babel_3409_concat_t1 ORDER BY id
 GO
 ~~START~~
 text
@@ -887,7 +887,7 @@ Agrawal<body><orange/></body>
 ~~END~~
 
 
-SELECT CONCAT(col_varchar, col_varUDT) from babel_3409_concat_t1 ORDER BY id
+SELECT CONCAT(col_varchar, col_varUDT) from hedc6d4_babel_3409_concat_t1 ORDER BY id
 GO
 ~~START~~
 varchar
@@ -904,7 +904,7 @@ AgrawalAgrawal
 ~~END~~
 
 
-SELECT CONCAT(col_varchar, col_imageUDT) from babel_3409_concat_t1 ORDER BY id
+SELECT CONCAT(col_varchar, col_imageUDT) from hedc6d4_babel_3409_concat_t1 ORDER BY id
 GO
 ~~START~~
 varchar
@@ -921,7 +921,7 @@ Agrawalrs
 ~~END~~
 
 
-SELECT CONCAT(col_nvarchar, col_varchar) from babel_3409_concat_t1 ORDER BY id
+SELECT CONCAT(col_nvarchar, col_varchar) from hedc6d4_babel_3409_concat_t1 ORDER BY id
 GO
 ~~START~~
 nvarchar
@@ -938,7 +938,7 @@ AgrawalAgrawal
 ~~END~~
 
 
-SELECT CONCAT(col_nvarchar, col_nchar) from babel_3409_concat_t1 ORDER BY id
+SELECT CONCAT(col_nvarchar, col_nchar) from hedc6d4_babel_3409_concat_t1 ORDER BY id
 GO
 ~~START~~
 nvarchar
@@ -955,7 +955,7 @@ AgrawalAgrawal
 ~~END~~
 
 
-SELECT CONCAT(col_nvarchar, col_nvarchar) from babel_3409_concat_t1 ORDER BY id
+SELECT CONCAT(col_nvarchar, col_nvarchar) from hedc6d4_babel_3409_concat_t1 ORDER BY id
 GO
 ~~START~~
 nvarchar
@@ -972,7 +972,7 @@ AgrawalAgrawal
 ~~END~~
 
 
-SELECT CONCAT(col_nvarchar, col_int) from babel_3409_concat_t1 ORDER BY id
+SELECT CONCAT(col_nvarchar, col_int) from hedc6d4_babel_3409_concat_t1 ORDER BY id
 GO
 ~~START~~
 nvarchar
@@ -989,7 +989,7 @@ Agrawal18
 ~~END~~
 
 
-SELECT CONCAT(col_nvarchar, col_bigint) from babel_3409_concat_t1 ORDER BY id
+SELECT CONCAT(col_nvarchar, col_bigint) from hedc6d4_babel_3409_concat_t1 ORDER BY id
 GO
 ~~START~~
 nvarchar
@@ -1006,7 +1006,7 @@ Agrawal18
 ~~END~~
 
 
-SELECT CONCAT(col_nvarchar, col_smallint) from babel_3409_concat_t1 ORDER BY id
+SELECT CONCAT(col_nvarchar, col_smallint) from hedc6d4_babel_3409_concat_t1 ORDER BY id
 GO
 ~~START~~
 nvarchar
@@ -1023,7 +1023,7 @@ Agrawal18
 ~~END~~
 
 
-SELECT CONCAT(col_nvarchar, col_tinyint) from babel_3409_concat_t1 ORDER BY id
+SELECT CONCAT(col_nvarchar, col_tinyint) from hedc6d4_babel_3409_concat_t1 ORDER BY id
 GO
 ~~START~~
 nvarchar
@@ -1040,7 +1040,7 @@ Agrawal18
 ~~END~~
 
 
-SELECT CONCAT(col_nvarchar, col_numeric) from babel_3409_concat_t1 ORDER BY id
+SELECT CONCAT(col_nvarchar, col_numeric) from hedc6d4_babel_3409_concat_t1 ORDER BY id
 GO
 ~~START~~
 nvarchar
@@ -1057,7 +1057,7 @@ Agrawal18
 ~~END~~
 
 
-SELECT CONCAT(col_nvarchar, col_float) from babel_3409_concat_t1 ORDER BY id
+SELECT CONCAT(col_nvarchar, col_float) from hedc6d4_babel_3409_concat_t1 ORDER BY id
 GO
 ~~START~~
 nvarchar
@@ -1074,7 +1074,7 @@ Agrawal18.1
 ~~END~~
 
 
-SELECT CONCAT(col_nvarchar, col_real) from babel_3409_concat_t1 ORDER BY id
+SELECT CONCAT(col_nvarchar, col_real) from hedc6d4_babel_3409_concat_t1 ORDER BY id
 GO
 ~~START~~
 nvarchar
@@ -1091,7 +1091,7 @@ Agrawal18.1
 ~~END~~
 
 
-SELECT CONCAT(col_nvarchar, col_bit) from babel_3409_concat_t1 ORDER BY id
+SELECT CONCAT(col_nvarchar, col_bit) from hedc6d4_babel_3409_concat_t1 ORDER BY id
 GO
 ~~START~~
 nvarchar
@@ -1108,7 +1108,7 @@ Agrawal0
 ~~END~~
 
 
-SELECT CONCAT(col_nvarchar, col_decimal) from babel_3409_concat_t1 ORDER BY id
+SELECT CONCAT(col_nvarchar, col_decimal) from hedc6d4_babel_3409_concat_t1 ORDER BY id
 GO
 ~~START~~
 nvarchar
@@ -1125,7 +1125,7 @@ Agrawal18
 ~~END~~
 
 
-SELECT CONCAT(col_nvarchar, col_smallmoney) from babel_3409_concat_t1 ORDER BY id
+SELECT CONCAT(col_nvarchar, col_smallmoney) from hedc6d4_babel_3409_concat_t1 ORDER BY id
 GO
 ~~START~~
 nvarchar
@@ -1142,7 +1142,7 @@ Agrawal18.00
 ~~END~~
 
 
-SELECT CONCAT(col_nvarchar, col_money) from babel_3409_concat_t1 ORDER BY id
+SELECT CONCAT(col_nvarchar, col_money) from hedc6d4_babel_3409_concat_t1 ORDER BY id
 GO
 ~~START~~
 nvarchar
@@ -1159,7 +1159,7 @@ Agrawal18.00
 ~~END~~
 
 
-SELECT CONCAT(col_nvarchar, col_datetime) from babel_3409_concat_t1 ORDER BY id
+SELECT CONCAT(col_nvarchar, col_datetime) from hedc6d4_babel_3409_concat_t1 ORDER BY id
 GO
 ~~START~~
 nvarchar
@@ -1176,7 +1176,7 @@ AgrawalDec 18 2000 12:43PM
 ~~END~~
 
 
-SELECT CONCAT(col_nvarchar, col_datetime2) from babel_3409_concat_t1 ORDER BY id
+SELECT CONCAT(col_nvarchar, col_datetime2) from hedc6d4_babel_3409_concat_t1 ORDER BY id
 GO
 ~~START~~
 nvarchar
@@ -1193,7 +1193,7 @@ Agrawal2000-12-18 12:43:10
 ~~END~~
 
 
-SELECT CONCAT(col_nvarchar, col_binary) from babel_3409_concat_t1 ORDER BY id
+SELECT CONCAT(col_nvarchar, col_binary) from hedc6d4_babel_3409_concat_t1 ORDER BY id
 GO
 ~~START~~
 nvarchar
@@ -1210,7 +1210,7 @@ Agrawal獲
 ~~END~~
 
 
-SELECT CONCAT(col_nvarchar, col_varbinary) from babel_3409_concat_t1 ORDER BY id
+SELECT CONCAT(col_nvarchar, col_varbinary) from hedc6d4_babel_3409_concat_t1 ORDER BY id
 GO
 ~~START~~
 nvarchar
@@ -1227,7 +1227,7 @@ Agrawal獲
 ~~END~~
 
 
-SELECT CONCAT(col_nvarchar, col_date) from babel_3409_concat_t1 ORDER BY id
+SELECT CONCAT(col_nvarchar, col_date) from hedc6d4_babel_3409_concat_t1 ORDER BY id
 GO
 ~~START~~
 nvarchar
@@ -1244,7 +1244,7 @@ Agrawal2000-12-18
 ~~END~~
 
 
-SELECT CONCAT(col_nvarchar, col_time) from babel_3409_concat_t1 ORDER BY id
+SELECT CONCAT(col_nvarchar, col_time) from hedc6d4_babel_3409_concat_t1 ORDER BY id
 GO
 ~~START~~
 nvarchar
@@ -1261,7 +1261,7 @@ Agrawal12:43:10
 ~~END~~
 
 
-SELECT CONCAT(col_nvarchar, col_datetimeoffset) from babel_3409_concat_t1 ORDER BY id
+SELECT CONCAT(col_nvarchar, col_datetimeoffset) from hedc6d4_babel_3409_concat_t1 ORDER BY id
 GO
 ~~START~~
 nvarchar
@@ -1278,7 +1278,7 @@ Agrawal2000-12-18 12:43:10.1234 +10:00
 ~~END~~
 
 
-SELECT CONCAT(col_nvarchar, col_smalldatetime) from babel_3409_concat_t1 ORDER BY id
+SELECT CONCAT(col_nvarchar, col_smalldatetime) from hedc6d4_babel_3409_concat_t1 ORDER BY id
 GO
 ~~START~~
 nvarchar
@@ -1295,7 +1295,7 @@ AgrawalDec 18 2000 12:43PM
 ~~END~~
 
 
-SELECT CONCAT(col_nvarchar, col_text) from babel_3409_concat_t1 ORDER BY id
+SELECT CONCAT(col_nvarchar, col_text) from hedc6d4_babel_3409_concat_t1 ORDER BY id
 GO
 ~~START~~
 nvarchar
@@ -1312,7 +1312,7 @@ AgrawalAgrawal
 ~~END~~
 
 
-SELECT CONCAT(col_nvarchar, col_ntext) from babel_3409_concat_t1 ORDER BY id
+SELECT CONCAT(col_nvarchar, col_ntext) from hedc6d4_babel_3409_concat_t1 ORDER BY id
 GO
 ~~START~~
 nvarchar
@@ -1329,7 +1329,7 @@ AgrawalAgrawal
 ~~END~~
 
 
-SELECT CONCAT(col_nvarchar, col_sql_variant) from babel_3409_concat_t1 ORDER BY id
+SELECT CONCAT(col_nvarchar, col_sql_variant) from hedc6d4_babel_3409_concat_t1 ORDER BY id
 GO
 ~~START~~
 text
@@ -1346,7 +1346,7 @@ AgrawalAgrawal
 ~~END~~
 
 
-SELECT CONCAT(col_nvarchar, col_xml) from babel_3409_concat_t1 ORDER BY id
+SELECT CONCAT(col_nvarchar, col_xml) from hedc6d4_babel_3409_concat_t1 ORDER BY id
 GO
 ~~START~~
 text
@@ -1363,7 +1363,7 @@ Agrawal<body><orange/></body>
 ~~END~~
 
 
-SELECT CONCAT(col_nvarchar, col_varUDT) from babel_3409_concat_t1 ORDER BY id
+SELECT CONCAT(col_nvarchar, col_varUDT) from hedc6d4_babel_3409_concat_t1 ORDER BY id
 GO
 ~~START~~
 nvarchar
@@ -1380,7 +1380,7 @@ AgrawalAgrawal
 ~~END~~
 
 
-SELECT CONCAT(col_nvarchar, col_imageUDT) from babel_3409_concat_t1 ORDER BY id
+SELECT CONCAT(col_nvarchar, col_imageUDT) from hedc6d4_babel_3409_concat_t1 ORDER BY id
 GO
 ~~START~~
 nvarchar
@@ -1398,7 +1398,7 @@ Agrawalrs
 
 
 -- with table column of type varchar with collation chinese_prc_ci_as
-SELECT CONCAT(col1_cias, '-', col1_cias) FROM babel_3409_concat_t2 ORDER BY id
+SELECT CONCAT(col1_cias, '-', col1_cias) FROM hedc6d4_babel_3409_concat_t2 ORDER BY id
 GO
 ~~START~~
 varchar
@@ -1409,7 +1409,7 @@ varchar
 
 
 -- with table column of type varchar with collation chinese_prc_cs_as
-SELECT CONCAT(col1_csas, '-', col1_csas) FROM babel_3409_concat_t2 ORDER BY id
+SELECT CONCAT(col1_csas, '-', col1_csas) FROM hedc6d4_babel_3409_concat_t2 ORDER BY id
 GO
 ~~START~~
 varchar
@@ -1420,7 +1420,7 @@ varchar
 
 
 -- with table column of type varchar with collation chinese_prc_ci_ai
-SELECT CONCAT(col1_ciai, '-', col1_ciai) FROM babel_3409_concat_t2 ORDER BY id
+SELECT CONCAT(col1_ciai, '-', col1_ciai) FROM hedc6d4_babel_3409_concat_t2 ORDER BY id
 GO
 ~~START~~
 varchar
@@ -1431,7 +1431,7 @@ varchar
 
 
 -- with table column of type varchar with collation arabic_prc_ci_as
-SELECT CONCAT(col2_cias, '-', col2_cias) FROM babel_3409_concat_t2 ORDER BY id
+SELECT CONCAT(col2_cias, '-', col2_cias) FROM hedc6d4_babel_3409_concat_t2 ORDER BY id
 GO
 ~~START~~
 varchar
@@ -1442,7 +1442,7 @@ varchar
 
 
 -- with table column of type varchar with collation arabic_prc_cs_as
-SELECT CONCAT(col2_csas, '-', col2_csas) FROM babel_3409_concat_t2 ORDER BY id
+SELECT CONCAT(col2_csas, '-', col2_csas) FROM hedc6d4_babel_3409_concat_t2 ORDER BY id
 GO
 ~~START~~
 varchar
@@ -1453,7 +1453,7 @@ varchar
 
 
 -- with table column of type varchar with collation arabic_prc_ci_ai
-SELECT CONCAT(col2_ciai, '-', col2_ciai) FROM babel_3409_concat_t2 ORDER BY id
+SELECT CONCAT(col2_ciai, '-', col2_ciai) FROM hedc6d4_babel_3409_concat_t2 ORDER BY id
 GO
 ~~START~~
 varchar
@@ -1464,7 +1464,7 @@ varchar
 
 
 -- dependent objects
-SELECT * FROM babel_3409_concat_dep_view1
+SELECT * FROM hedc6d4_babel_3409_concat_dep_view1
 GO
 ~~START~~
 text
@@ -1481,7 +1481,7 @@ Agrawal180x7273Agrawal
 ~~END~~
 
 
-EXEC babel_3409_concat_dep_proc1
+EXEC hedc6d4_babel_3409_concat_dep_proc1
 GO
 ~~START~~
 varchar
@@ -1498,7 +1498,7 @@ Agrawal18rsAgrawal
 ~~END~~
 
 
-SELECT babel_3409_concat_dep_func1()
+SELECT hedc6d4_babel_3409_concat_dep_func1()
 GO
 ~~START~~
 nvarchar
@@ -1506,7 +1506,7 @@ abcabc                 ababc
 ~~END~~
 
 
-SELECT babel_3409_concat_itvf_func1()
+SELECT hedc6d4_babel_3409_concat_itvf_func1()
 GO
 ~~START~~
 text
@@ -1514,7 +1514,7 @@ abcabc                 121212121212.112.11
 ~~END~~
 
 
-SELECT * FROM babel_3409_concat_dep_view2
+SELECT * FROM hedc6d4_babel_3409_concat_dep_view2
 GO
 ~~START~~
 text
@@ -1531,7 +1531,7 @@ AgrawalAgrawal             Agrawal1818.00002000-12-18 12:43:00
 ~~END~~
 
 
-EXEC babel_3409_concat_dep_proc2
+EXEC hedc6d4_babel_3409_concat_dep_proc2
 GO
 ~~START~~
 nvarchar
@@ -1548,7 +1548,7 @@ Agrawal18.00Dec 18 2000 12:43PM2000-12-18 12:43:10獲2000-12-1812:43:102000-12-1
 ~~END~~
 
 
-SELECT babel_3409_concat_dep_func2()
+SELECT hedc6d4_babel_3409_concat_dep_func2()
 GO
 ~~START~~
 nvarchar
@@ -1556,7 +1556,7 @@ abc扡abcabc
 ~~END~~
 
 
-SELECT babel_3409_concat_itvf_func2()
+SELECT hedc6d4_babel_3409_concat_itvf_func2()
 GO
 ~~START~~
 text
@@ -1566,7 +1566,7 @@ abcabcabc                 abc
 
 -- Testing implicit cast from time to varchar
 DECLARE @a time = '12:30:00';
-EXEC babel_3409_cast_time_to_varchar_proc @a
+EXEC hedc6d4_babel_3409_cast_time_to_varchar_proc @a
 GO
 ~~START~~
 varchar
@@ -1575,7 +1575,7 @@ varchar
 
 
 DECLARE @a time = '12:30:00';
-SELECT babel_3409_cast_time_to_varchar_func(@a)
+SELECT hedc6d4_babel_3409_cast_time_to_varchar_func(@a)
 GO
 ~~START~~
 varchar
@@ -1584,7 +1584,7 @@ varchar
 
 
 DECLARE @a time = '12:30:00';
-EXEC babel_3409_cast_time_to_nvarchar_proc @a
+EXEC hedc6d4_babel_3409_cast_time_to_nvarchar_proc @a
 GO
 ~~START~~
 nvarchar
@@ -1593,7 +1593,7 @@ nvarchar
 
 
 DECLARE @a time = '12:30:00';
-SELECT babel_3409_cast_time_to_nvarchar_func(@a)
+SELECT hedc6d4_babel_3409_cast_time_to_nvarchar_func(@a)
 GO
 ~~START~~
 nvarchar
@@ -1603,7 +1603,7 @@ nvarchar
 
 -- Testing implicit cast from date to varchar
 DECLARE @a date = '12/12/12';
-EXEC babel_3409_cast_date_to_varchar_proc @a
+EXEC hedc6d4_babel_3409_cast_date_to_varchar_proc @a
 GO
 ~~START~~
 varchar
@@ -1612,7 +1612,7 @@ varchar
 
 
 DECLARE @a date = '12/12/12';
-SELECT babel_3409_cast_date_to_varchar_func(@a)
+SELECT hedc6d4_babel_3409_cast_date_to_varchar_func(@a)
 GO
 ~~START~~
 varchar
@@ -1621,7 +1621,7 @@ varchar
 
 
 DECLARE @a date = '12/12/12';
-EXEC babel_3409_cast_date_to_nvarchar_proc @a
+EXEC hedc6d4_babel_3409_cast_date_to_nvarchar_proc @a
 GO
 ~~START~~
 nvarchar
@@ -1630,7 +1630,7 @@ nvarchar
 
 
 DECLARE @a date = '12/12/12';
-SELECT babel_3409_cast_date_to_nvarchar_func(@a)
+SELECT hedc6d4_babel_3409_cast_date_to_nvarchar_func(@a)
 GO
 ~~START~~
 nvarchar
@@ -1640,7 +1640,7 @@ nvarchar
 
 -- Testing implicit cast from datetimeoffset to varchar
 DECLARE @a datetimeoffset = '12:30:00';
-EXEC babel_3409_cast_datetimeoffset_to_varchar_proc @a
+EXEC hedc6d4_babel_3409_cast_datetimeoffset_to_varchar_proc @a
 GO
 ~~START~~
 varchar
@@ -1649,7 +1649,7 @@ varchar
 
 
 DECLARE @a datetimeoffset = '12:30:00';
-SELECT babel_3409_cast_datetimeoffset_to_varchar_func(@a)
+SELECT hedc6d4_babel_3409_cast_datetimeoffset_to_varchar_func(@a)
 GO
 ~~START~~
 varchar
@@ -1658,7 +1658,7 @@ varchar
 
 
 DECLARE @a datetimeoffset = '12:30:00';
-EXEC babel_3409_cast_datetimeoffset_to_nvarchar_proc @a
+EXEC hedc6d4_babel_3409_cast_datetimeoffset_to_nvarchar_proc @a
 GO
 ~~START~~
 nvarchar
@@ -1667,7 +1667,7 @@ nvarchar
 
 
 DECLARE @a datetimeoffset = '12:30:00';
-SELECT babel_3409_cast_datetimeoffset_to_nvarchar_func(@a)
+SELECT hedc6d4_babel_3409_cast_datetimeoffset_to_nvarchar_func(@a)
 GO
 ~~START~~
 nvarchar
@@ -1677,7 +1677,7 @@ nvarchar
 
 -- psql
 -- all of the following queries should use PG_CATALOG.CONCAT function
-SELECT CONCAT(col_text, '-', col_varchar) FROM master_dbo.babel_3409_concat_t1 ORDER BY id;
+SELECT CONCAT(col_text, '-', col_varchar) FROM master_dbo.hedc6d4_babel_3409_concat_t1 ORDER BY id;
 GO
 ~~START~~
 text
@@ -1694,7 +1694,7 @@ Agrawal-Agrawal
 ~~END~~
 
 
-SELECT CONCAT(col_ntext, '-', col_varchar) FROM master_dbo.babel_3409_concat_t1 ORDER BY id;
+SELECT CONCAT(col_ntext, '-', col_varchar) FROM master_dbo.hedc6d4_babel_3409_concat_t1 ORDER BY id;
 GO
 ~~START~~
 text
@@ -1711,7 +1711,7 @@ Agrawal-Agrawal
 ~~END~~
 
 
-SELECT CONCAT(col_nchar, '-', col_varchar) FROM master_dbo.babel_3409_concat_t1 ORDER BY id;
+SELECT CONCAT(col_nchar, '-', col_varchar) FROM master_dbo.hedc6d4_babel_3409_concat_t1 ORDER BY id;
 GO
 ~~START~~
 text
@@ -1728,7 +1728,7 @@ Agrawal             -Agrawal
 ~~END~~
 
 
-SELECT CONCAT(col_varchar, '-', col_varchar) FROM master_dbo.babel_3409_concat_t1 ORDER BY id;
+SELECT CONCAT(col_varchar, '-', col_varchar) FROM master_dbo.hedc6d4_babel_3409_concat_t1 ORDER BY id;
 GO
 ~~START~~
 text
@@ -1745,7 +1745,7 @@ Agrawal-Agrawal
 ~~END~~
 
 
-SELECT CONCAT(col_varchar, cast('-' as sys.varchar), col_nvarchar) FROM master_dbo.babel_3409_concat_t1 ORDER BY id;
+SELECT CONCAT(col_varchar, cast('-' as sys.varchar), col_nvarchar) FROM master_dbo.hedc6d4_babel_3409_concat_t1 ORDER BY id;
 GO
 ~~START~~
 text
@@ -1762,7 +1762,7 @@ Agrawal-Agrawal
 ~~END~~
 
 
-SELECT CONCAT(col_nvarchar, '-', col_nvarchar) FROM master_dbo.babel_3409_concat_t1 ORDER BY id;
+SELECT CONCAT(col_nvarchar, '-', col_nvarchar) FROM master_dbo.hedc6d4_babel_3409_concat_t1 ORDER BY id;
 GO
 ~~START~~
 text
@@ -1779,7 +1779,7 @@ Agrawal-Agrawal
 ~~END~~
 
 
-SELECT CONCAT(col_nvarchar, cast('-' as sys.varchar), col_nvarchar) FROM master_dbo.babel_3409_concat_t1 ORDER BY id;
+SELECT CONCAT(col_nvarchar, cast('-' as sys.varchar), col_nvarchar) FROM master_dbo.hedc6d4_babel_3409_concat_t1 ORDER BY id;
 GO
 ~~START~~
 text
@@ -1796,7 +1796,7 @@ Agrawal-Agrawal
 ~~END~~
 
 
-SELECT CONCAT(col_varbinary, '-', col_nvarchar) FROM master_dbo.babel_3409_concat_t1 ORDER BY id;
+SELECT CONCAT(col_varbinary, '-', col_nvarchar) FROM master_dbo.hedc6d4_babel_3409_concat_t1 ORDER BY id;
 GO
 ~~START~~
 text

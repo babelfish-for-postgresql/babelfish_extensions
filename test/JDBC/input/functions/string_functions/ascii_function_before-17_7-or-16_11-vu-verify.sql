@@ -1,5 +1,5 @@
 -- 1. Test binary, varbinary, char, varchar combinations
-UPDATE ascii_function_binary_test
+UPDATE h28e933_ascii_function_binary_test
 SET CharASCII = ASCII(CharCol),
     VarcharASCII = ASCII(VarcharCol),
     BinaryASCII = ASCII(BinaryCol),
@@ -12,11 +12,11 @@ SET CharASCII = ASCII(CharCol),
         ELSE 'Fail' 
     END;
 
-SELECT * FROM ascii_function_binary_test ORDER BY ID;
+SELECT * FROM h28e933_ascii_function_binary_test ORDER BY ID;
 GO
 
 -- 2. Test empty strings
-UPDATE ascii_function_empty_test
+UPDATE h28e933_ascii_function_empty_test
 SET CharASCII = ASCII(CharCol),
     VarcharASCII = ASCII(VarcharCol),
     IsNull = CASE 
@@ -24,7 +24,7 @@ SET CharASCII = ASCII(CharCol),
         ELSE 0 
     END;
 
-SELECT * FROM ascii_function_empty_test ORDER BY ID;
+SELECT * FROM h28e933_ascii_function_empty_test ORDER BY ID;
 GO
 
 -- 3. Test CHAR(n) range
@@ -33,7 +33,7 @@ SELECT
     CharValue,
     ASCII(CHAR(CharValue)) AS ComputedASCII,
     Description
-FROM ascii_function_char_range
+FROM h28e933_ascii_function_char_range
 ORDER BY CharValue;
 GO
 
@@ -44,7 +44,7 @@ SELECT
     ASCII(CAST(InputValue AS VARCHAR(50))) AS CastToVarchar,
     ASCII(CAST(InputValue AS NCHAR(10))) AS CastToNChar,
     ASCII(CAST(InputValue AS NVARCHAR(50))) AS CastToNVarchar
-FROM ascii_function_conversion_test;
+FROM h28e933_ascii_function_conversion_test;
 GO
 
 -- 5. Test negative numbers
@@ -52,7 +52,7 @@ SELECT
     NegativeNum,
     ASCII(NegativeNum) AS ASCIIValue,
     Description
-FROM ascii_function_negative_test;
+FROM h28e933_ascii_function_negative_test;
 GO
 
 -- Test money types 
@@ -61,7 +61,7 @@ SELECT
     ASCII(CAST(MoneyValue AS VARCHAR)) AS MoneyASCII,
     ASCII(CAST(SmallMoneyValue AS VARCHAR)) AS SmallMoneyASCII,
     Description
-FROM ascii_function_special_types;
+FROM h28e933_ascii_function_special_types;
 GO
 
 -- Test NULL handling for different types
@@ -124,7 +124,7 @@ SELECT ASCII(CAST(CAST(1234.56 AS MONEY) AS VARCHAR)) AS Standard,
 GO
 
 -- Test NULL in combinations
-SELECT * FROM ascii_function_null_types
+SELECT * FROM h28e933_ascii_function_null_types
 WHERE ID = 1;
 GO
 
@@ -138,26 +138,26 @@ SELECT ASCII(CHAR(0)) AS ASCIIofChar0;
 GO
 
 -- 7. Test Functions
-SELECT * FROM ascii_function_analyze_pattern('Hello123!@#');
-SELECT * FROM ascii_function_analyze_pattern('ABC   123');
+SELECT * FROM h28e933_ascii_function_analyze_pattern('Hello123!@#');
+SELECT * FROM h28e933_ascii_function_analyze_pattern('ABC   123');
 GO
 
-SELECT * FROM ascii_function_compare_types('A', 'A', 0x41, 0x41);
-SELECT * FROM ascii_function_compare_types('1', '1', 0x31, 0x31);
+SELECT * FROM h28e933_ascii_function_compare_types('A', 'A', 0x41, 0x41);
+SELECT * FROM h28e933_ascii_function_compare_types('1', '1', 0x31, 0x31);
 GO
 
 -- 8. Test Procedures
-EXEC ascii_function_analyze_string 'Hello123!@#';
-EXEC ascii_function_analyze_string 'ABC   123';
+EXEC h28e933_ascii_function_analyze_string 'Hello123!@#';
+EXEC h28e933_ascii_function_analyze_string 'ABC   123';
 GO
 
-EXEC ascii_function_validate_conversion '65', 'CHAR';
-EXEC ascii_function_validate_conversion 'A', 'NCHAR';
-EXEC ascii_function_validate_conversion '123', 'VARCHAR';
+EXEC h28e933_ascii_function_validate_conversion '65', 'CHAR';
+EXEC h28e933_ascii_function_validate_conversion 'A', 'NCHAR';
+EXEC h28e933_ascii_function_validate_conversion '123', 'VARCHAR';
 GO
 
 -- 9. Test Views
-SELECT * FROM ascii_function_v_empty_analysis;
+SELECT * FROM h28e933_ascii_function_v_empty_analysis;
 GO
 
 -- 10. Additional Edge Cases
@@ -299,17 +299,17 @@ SELECT ASCII(CAST(@inputString AS VARCHAR(50)));
 GO
 
 -- Test IMAGE type
-SELECT ASCII(a) AS image_ascii FROM ascii_function_image;
+SELECT ASCII(a) AS image_ascii FROM h28e933_ascii_function_image;
 GO
 
 -- Test TEXT and NTEXT types
 SELECT ASCII(a) AS text_ascii, ASCII(b) AS ntext_ascii 
-FROM ascii_function_text;
+FROM h28e933_ascii_function_text;
 GO
 
 -- Test VARBINARY(MAX) and TEXT types with various data
 SELECT ID, ASCII(a) AS varbinary_ascii 
-FROM ascii_function_test_image 
+FROM h28e933_ascii_function_test_image 
 ORDER BY ID;
 GO
 
@@ -317,7 +317,7 @@ SELECT
     ID,
     ASCII(a) AS text_ascii,
     ASCII(b) AS ntext_ascii
-FROM ascii_function_test_text;
+FROM h28e933_ascii_function_test_text;
 GO
 
 -- Test NULL and empty string handling
@@ -339,7 +339,7 @@ SELECT
     ASCII(text_col) as text_ascii,
     ASCII(ntext_col) as ntext_ascii,
     ASCII(varbinary_col) as varbinary_ascii
-FROM ascii_function_UDT_test;
+FROM h28e933_ascii_function_UDT_test;
 GO
 
 -- Test ASCII with numeric UDTs
@@ -353,7 +353,7 @@ SELECT
     ASCII(CAST(numeric_col AS VARCHAR)) as numeric_ascii,
     ASCII(CAST(float_col AS VARCHAR)) as float_ascii,
     ASCII(CAST(real_col AS VARCHAR)) as real_ascii
-FROM ascii_function_UDT_test;
+FROM h28e933_ascii_function_UDT_test;
 GO
 
 -- Test ASCII with datetime UDTs
@@ -365,7 +365,7 @@ SELECT
     ASCII(CAST(time_col AS VARCHAR)) as time_ascii,
     ASCII(CAST(datetime2_col AS VARCHAR)) as datetime2_ascii,
     ASCII(CAST(datetimeoffset_col AS VARCHAR)) as datetimeoffset_ascii
-FROM ascii_function_UDT_test;
+FROM h28e933_ascii_function_UDT_test;
 GO
 
 -- Test ASCII with money
@@ -373,56 +373,56 @@ SELECT
     ID,
     ASCII(CAST(money_col AS VARCHAR)) as money_ascii,
     ASCII(CAST(smallmoney_col AS VARCHAR)) as smallmoney_ascii
-FROM ascii_function_UDT_test;
+FROM h28e933_ascii_function_UDT_test;
 GO
 
-SELECT ASCII(CAST('A' AS dbo.ascii_function_charUDT)) AS char_udt,
-       ASCII(CAST(123 AS dbo.ascii_function_intUDT)) AS int_udt,
-       ASCII(CAST(0x41 AS dbo.ascii_function_binaryUDT)) AS binary_udt;
+SELECT ASCII(CAST('A' AS dbo.h28e933_ascii_function_charUDT)) AS char_udt,
+       ASCII(CAST(123 AS dbo.h28e933_ascii_function_intUDT)) AS int_udt,
+       ASCII(CAST(0x41 AS dbo.h28e933_ascii_function_binaryUDT)) AS binary_udt;
 GO
 
 SELECT 'Testing NULL with UDTs' AS TestType;
-SELECT ASCII(CAST(NULL AS dbo.ascii_function_charUDT)) AS null_char_udt,
-       ASCII(CAST(NULL AS dbo.ascii_function_binaryUDT)) AS null_binary_udt;
+SELECT ASCII(CAST(NULL AS dbo.h28e933_ascii_function_charUDT)) AS null_char_udt,
+       ASCII(CAST(NULL AS dbo.h28e933_ascii_function_binaryUDT)) AS null_binary_udt;
 GO
 
 -- Test ASCII with special types
-SELECT ASCII(a) as image_ascii FROM ascii_function_image;
+SELECT ASCII(a) as image_ascii FROM h28e933_ascii_function_image;
 GO
 
-SELECT ASCII(a) as text_ascii, ASCII(b) as ntext_ascii FROM ascii_function_text;
+SELECT ASCII(a) as text_ascii, ASCII(b) as ntext_ascii FROM h28e933_ascii_function_text;
 GO
 
 -- Test ASCII with NULL values
 SELECT 
-    ASCII(CAST(NULL as dbo.ascii_function_charUDT)) as null_char,
-    ASCII(CAST(NULL as dbo.ascii_function_varcharUDT)) as null_varchar,
-    ASCII(CAST(NULL as dbo.ascii_function_ncharUDT)) as null_nchar,
-    ASCII(CAST(NULL as dbo.ascii_function_nvarcharUDT)) as null_nvarchar;
+    ASCII(CAST(NULL as dbo.h28e933_ascii_function_charUDT)) as null_char,
+    ASCII(CAST(NULL as dbo.h28e933_ascii_function_varcharUDT)) as null_varchar,
+    ASCII(CAST(NULL as dbo.h28e933_ascii_function_ncharUDT)) as null_nchar,
+    ASCII(CAST(NULL as dbo.h28e933_ascii_function_nvarcharUDT)) as null_nvarchar;
 GO
 
 -- Test ASCII with empty strings
 SELECT 
-    ASCII(CAST('' as dbo.ascii_function_charUDT)) as empty_char,
-    ASCII(CAST('' as dbo.ascii_function_varcharUDT)) as empty_varchar,
-    ASCII(CAST(N'' as dbo.ascii_function_ncharUDT)) as empty_nchar,
-    ASCII(CAST(N'' as dbo.ascii_function_nvarcharUDT)) as empty_nvarchar;
+    ASCII(CAST('' as dbo.h28e933_ascii_function_charUDT)) as empty_char,
+    ASCII(CAST('' as dbo.h28e933_ascii_function_varcharUDT)) as empty_varchar,
+    ASCII(CAST(N'' as dbo.h28e933_ascii_function_ncharUDT)) as empty_nchar,
+    ASCII(CAST(N'' as dbo.h28e933_ascii_function_nvarcharUDT)) as empty_nvarchar;
 GO
 
 SELECT ASCII(CAST(0x AS VARBINARY)) AS empty_varbinary,
        ASCII(CAST(0x AS BINARY(1))) AS empty_binary;
 GO
 
-SELECT ASCII(CAST('A' as dbo.ascii_function_charUDT)) as char_udt_direct;
+SELECT ASCII(CAST('A' as dbo.h28e933_ascii_function_charUDT)) as char_udt_direct;
 GO
 
-SELECT ASCII(CAST(123 as dbo.ascii_function_intUDT)) as int_udt_direct;
+SELECT ASCII(CAST(123 as dbo.h28e933_ascii_function_intUDT)) as int_udt_direct;
 GO
 
-SELECT ASCII(CAST(CAST('123' AS dbo.ascii_function_intUDT) AS VARCHAR)) as int_udt_to_varchar;
+SELECT ASCII(CAST(CAST('123' AS dbo.h28e933_ascii_function_intUDT) AS VARCHAR)) as int_udt_to_varchar;
 GO
 
-SELECT ASCII(CAST(0x20 as dbo.ascii_function_binaryUDT)) as binary_udt_direct;
+SELECT ASCII(CAST(0x20 as dbo.h28e933_ascii_function_binaryUDT)) as binary_udt_direct;
 GO
 
 SELECT ASCII(CAST('0X20' as TEXT)) as text_ascii;
@@ -434,7 +434,7 @@ SELECT ASCII(col) AS text_variable_ascii FROM @temp;
 GO
 
 --dependent test for ascii(text) function
-EXEC ascii_function_text_validator 'A', 65;
-EXEC ascii_function_text_validator 'B', 66;
-EXEC ascii_function_text_validator '', 0;
+EXEC h28e933_ascii_function_text_validator 'A', 65;
+EXEC h28e933_ascii_function_text_validator 'B', 66;
+EXEC h28e933_ascii_function_text_validator '', 0;
 GO

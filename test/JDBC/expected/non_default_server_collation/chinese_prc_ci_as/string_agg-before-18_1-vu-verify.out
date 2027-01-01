@@ -1,6 +1,6 @@
 -- tsql
 -- input type char
-SELECT STRING_AGG(col_char, NULL) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_char, NULL) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 varchar
@@ -11,7 +11,7 @@ Rohit               Bhagat
 ~~END~~
 
 
-SELECT STRING_AGG(col_char, '-') FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_char, '-') FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 varchar
@@ -23,7 +23,7 @@ Rohit               -Bhagat
 
 
 DECLARE @sep CHAR(1) = '-'
-SELECT STRING_AGG(col_char, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_char, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 varchar
@@ -35,7 +35,7 @@ Rohit               -Bhagat
 
 
 DECLARE @sep VARCHAR(10) = '-'
-SELECT STRING_AGG(col_char, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_char, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 varchar
@@ -47,7 +47,7 @@ Rohit               -Bhagat
 
 
 DECLARE @sep NCHAR(1) = '-'
-SELECT STRING_AGG(col_char, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_char, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 varchar
@@ -59,7 +59,7 @@ Rohit               -Bhagat
 
 
 DECLARE @sep NVARCHAR(10) = '-'
-SELECT STRING_AGG(col_char, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_char, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 varchar
@@ -71,7 +71,7 @@ Rohit               -Bhagat
 
 
 DECLARE @sep CHAR(5) = N'🫥'
-SELECT STRING_AGG(col_char, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_char, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 varchar
@@ -83,7 +83,7 @@ Rohit               ?    Bhagat
 
 
 DECLARE @sep VARCHAR(10) = N'🫥'
-SELECT STRING_AGG(col_char, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_char, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 varchar
@@ -95,7 +95,7 @@ Rohit               ?Bhagat
 
 
 DECLARE @sep NCHAR(5) = N'🫥'
-SELECT STRING_AGG(col_char, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_char, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 varchar
@@ -107,7 +107,7 @@ Rohit               ?    Bhagat
 
 
 DECLARE @sep NVARCHAR(10) = N'🫥'
-SELECT STRING_AGG(col_char, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_char, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 varchar
@@ -119,7 +119,7 @@ Rohit               ?Bhagat
 
 
 DECLARE @sep CHAR(5) = N'尸'
-SELECT STRING_AGG(col_char, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_char, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 varchar
@@ -131,7 +131,7 @@ Rohit               尸   Bhagat
 
 
 DECLARE @sep VARCHAR(10) = N'尸'
-SELECT STRING_AGG(col_char, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_char, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 varchar
@@ -143,7 +143,7 @@ Rohit               尸Bhagat
 
 
 DECLARE @sep NCHAR(5) = N'尸'
-SELECT STRING_AGG(col_char, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_char, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 varchar
@@ -155,7 +155,7 @@ Rohit               尸    Bhagat
 
 
 DECLARE @sep NVARCHAR(10) = N'尸'
-SELECT STRING_AGG(col_char, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_char, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 varchar
@@ -167,7 +167,7 @@ Rohit               尸Bhagat
 
 
 -- input type varchar
-SELECT STRING_AGG(col_varchar, NULL) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_varchar, NULL) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 varchar
@@ -178,7 +178,7 @@ RohitBhagat
 ~~END~~
 
 
-SELECT STRING_AGG(col_varchar, '-') FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_varchar, '-') FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 varchar
@@ -190,7 +190,7 @@ Rohit-Bhagat
 
 
 DECLARE @sep CHAR(1) = '-'
-SELECT STRING_AGG(col_varchar, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_varchar, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 varchar
@@ -202,7 +202,7 @@ Rohit-Bhagat
 
 
 DECLARE @sep VARCHAR(10) = '-'
-SELECT STRING_AGG(col_varchar, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_varchar, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 varchar
@@ -214,7 +214,7 @@ Rohit-Bhagat
 
 
 DECLARE @sep NCHAR(1) = '-'
-SELECT STRING_AGG(col_varchar, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_varchar, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 varchar
@@ -226,7 +226,7 @@ Rohit-Bhagat
 
 
 DECLARE @sep NVARCHAR(10) = '-'
-SELECT STRING_AGG(col_varchar, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_varchar, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 varchar
@@ -238,7 +238,7 @@ Rohit-Bhagat
 
 
 DECLARE @sep CHAR(5) = N'🫥'
-SELECT STRING_AGG(col_varchar, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_varchar, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 varchar
@@ -250,7 +250,7 @@ Rohit?    Bhagat
 
 
 DECLARE @sep VARCHAR(10) = N'🫥'
-SELECT STRING_AGG(col_varchar, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_varchar, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 varchar
@@ -262,7 +262,7 @@ Rohit?Bhagat
 
 
 DECLARE @sep NCHAR(5) = N'🫥'
-SELECT STRING_AGG(col_varchar, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_varchar, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 varchar
@@ -274,7 +274,7 @@ Rohit?    Bhagat
 
 
 DECLARE @sep NVARCHAR(10) = N'🫥'
-SELECT STRING_AGG(col_varchar, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_varchar, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 varchar
@@ -286,7 +286,7 @@ Rohit?Bhagat
 
 
 DECLARE @sep CHAR(5) = N'尸'
-SELECT STRING_AGG(col_varchar, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_varchar, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 varchar
@@ -298,7 +298,7 @@ Rohit尸   Bhagat
 
 
 DECLARE @sep VARCHAR(10) = N'尸'
-SELECT STRING_AGG(col_varchar, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_varchar, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 varchar
@@ -310,7 +310,7 @@ Rohit尸Bhagat
 
 
 DECLARE @sep NCHAR(5) = N'尸'
-SELECT STRING_AGG(col_varchar, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_varchar, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 varchar
@@ -322,7 +322,7 @@ Rohit尸    Bhagat
 
 
 DECLARE @sep NVARCHAR(10) = N'尸'
-SELECT STRING_AGG(col_varchar, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_varchar, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 varchar
@@ -334,7 +334,7 @@ Rohit尸Bhagat
 
 
 -- with table column of type varchar with collation chinese_prc_ci_as
-SELECT STRING_AGG(col1_cias, '-') FROM babel_5156_string_agg_t2 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col1_cias, '-') FROM hc43646_babel_5156_string_agg_t2 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 varchar
@@ -343,7 +343,7 @@ varchar
 
 
 -- with table column of type varchar with collation chinese_prc_cs_as
-SELECT STRING_AGG(col1_csas, '-') FROM babel_5156_string_agg_t2 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col1_csas, '-') FROM hc43646_babel_5156_string_agg_t2 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 varchar
@@ -352,7 +352,7 @@ varchar
 
 
 -- with table column of type varchar with collation chinese_prc_ci_ai
-SELECT STRING_AGG(col1_ciai, '-') FROM babel_5156_string_agg_t2 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col1_ciai, '-') FROM hc43646_babel_5156_string_agg_t2 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 varchar
@@ -361,7 +361,7 @@ varchar
 
 
 -- with table column of type varchar with collation arabic_prc_ci_as
-SELECT STRING_AGG(col2_cias, '-') FROM babel_5156_string_agg_t2 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col2_cias, '-') FROM hc43646_babel_5156_string_agg_t2 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 varchar
@@ -370,7 +370,7 @@ varchar
 
 
 -- with table column of type varchar with collation arabic_prc_cs_as
-SELECT STRING_AGG(col2_csas, '-') FROM babel_5156_string_agg_t2 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col2_csas, '-') FROM hc43646_babel_5156_string_agg_t2 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 varchar
@@ -379,7 +379,7 @@ varchar
 
 
 -- with table column of type varchar with collation arabic_prc_ci_ai
-SELECT STRING_AGG(col2_ciai, '-') FROM babel_5156_string_agg_t2 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col2_ciai, '-') FROM hc43646_babel_5156_string_agg_t2 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 varchar
@@ -388,7 +388,7 @@ varchar
 
 
 -- input type nchar
-SELECT STRING_AGG(col_nchar, NULL) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_nchar, NULL) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -399,7 +399,7 @@ Rohit               Bhagat
 ~~END~~
 
 
-SELECT STRING_AGG(col_nchar, '-') FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_nchar, '-') FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -411,7 +411,7 @@ Rohit               -Bhagat
 
 
 DECLARE @sep CHAR(1) = '-'
-SELECT STRING_AGG(col_nchar, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_nchar, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -423,7 +423,7 @@ Rohit               -Bhagat
 
 
 DECLARE @sep VARCHAR(10) = '-'
-SELECT STRING_AGG(col_nchar, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_nchar, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -435,7 +435,7 @@ Rohit               -Bhagat
 
 
 DECLARE @sep NCHAR(1) = '-'
-SELECT STRING_AGG(col_nchar, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_nchar, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -447,7 +447,7 @@ Rohit               -Bhagat
 
 
 DECLARE @sep NVARCHAR(10) = '-'
-SELECT STRING_AGG(col_nchar, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_nchar, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -459,7 +459,7 @@ Rohit               -Bhagat
 
 
 DECLARE @sep CHAR(5) = N'🫥'
-SELECT STRING_AGG(col_nchar, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_nchar, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -471,7 +471,7 @@ Rohit               ?    Bhagat
 
 
 DECLARE @sep VARCHAR(10) = N'🫥'
-SELECT STRING_AGG(col_nchar, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_nchar, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -483,7 +483,7 @@ Rohit               🫥Bhagat
 
 
 DECLARE @sep NCHAR(5) = N'🫥'
-SELECT STRING_AGG(col_nchar, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_nchar, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -495,7 +495,7 @@ Rohit               🫥    Bhagat
 
 
 DECLARE @sep NVARCHAR(10) = N'🫥'
-SELECT STRING_AGG(col_nchar, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_nchar, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -507,7 +507,7 @@ Rohit               🫥Bhagat
 
 
 DECLARE @sep CHAR(5) = N'尸'
-SELECT STRING_AGG(col_nchar, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_nchar, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -519,7 +519,7 @@ Rohit               尸   Bhagat
 
 
 DECLARE @sep VARCHAR(10) = N'尸'
-SELECT STRING_AGG(col_nchar, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_nchar, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -531,7 +531,7 @@ Rohit               尸Bhagat
 
 
 DECLARE @sep NCHAR(5) = N'尸'
-SELECT STRING_AGG(col_nchar, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_nchar, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -543,7 +543,7 @@ Rohit               尸    Bhagat
 
 
 DECLARE @sep NVARCHAR(10) = N'尸'
-SELECT STRING_AGG(col_nchar, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_nchar, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -555,7 +555,7 @@ Rohit               尸Bhagat
 
 
 -- input type nvarchar
-SELECT STRING_AGG(col_nvarchar, NULL) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_nvarchar, NULL) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -566,7 +566,7 @@ RohitBhagat
 ~~END~~
 
 
-SELECT STRING_AGG(col_nvarchar, '-') FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_nvarchar, '-') FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -578,7 +578,7 @@ Rohit-Bhagat
 
 
 DECLARE @sep CHAR(1) = '-'
-SELECT STRING_AGG(col_nvarchar, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_nvarchar, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -590,7 +590,7 @@ Rohit-Bhagat
 
 
 DECLARE @sep VARCHAR(10) = '-'
-SELECT STRING_AGG(col_nvarchar, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_nvarchar, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -602,7 +602,7 @@ Rohit-Bhagat
 
 
 DECLARE @sep NCHAR(1) = '-'
-SELECT STRING_AGG(col_nvarchar, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_nvarchar, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -614,7 +614,7 @@ Rohit-Bhagat
 
 
 DECLARE @sep NVARCHAR(10) = '-'
-SELECT STRING_AGG(col_nvarchar, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_nvarchar, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -626,7 +626,7 @@ Rohit-Bhagat
 
 
 DECLARE @sep CHAR(5) = N'🫥'
-SELECT STRING_AGG(col_nvarchar, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_nvarchar, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -638,7 +638,7 @@ Rohit?    Bhagat
 
 
 DECLARE @sep VARCHAR(10) = N'🫥'
-SELECT STRING_AGG(col_nvarchar, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_nvarchar, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -650,7 +650,7 @@ Rohit🫥Bhagat
 
 
 DECLARE @sep NCHAR(5) = N'🫥'
-SELECT STRING_AGG(col_nvarchar, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_nvarchar, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -662,7 +662,7 @@ Rohit🫥    Bhagat
 
 
 DECLARE @sep NVARCHAR(10) = N'🫥'
-SELECT STRING_AGG(col_nvarchar, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_nvarchar, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -674,7 +674,7 @@ Rohit🫥Bhagat
 
 
 DECLARE @sep CHAR(5) = N'尸'
-SELECT STRING_AGG(col_nvarchar, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_nvarchar, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -686,7 +686,7 @@ Rohit尸   Bhagat
 
 
 DECLARE @sep VARCHAR(10) = N'尸'
-SELECT STRING_AGG(col_nvarchar, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_nvarchar, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -698,7 +698,7 @@ Rohit尸Bhagat
 
 
 DECLARE @sep NCHAR(5) = N'尸'
-SELECT STRING_AGG(col_nvarchar, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_nvarchar, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -710,7 +710,7 @@ Rohit尸    Bhagat
 
 
 DECLARE @sep NVARCHAR(10) = N'尸'
-SELECT STRING_AGG(col_nvarchar, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_nvarchar, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -722,7 +722,7 @@ Rohit尸Bhagat
 
 
 -- dependent objects
-SELECT * FROM babel_5156_string_agg_dep_view1
+SELECT * FROM hc43646_babel_5156_string_agg_dep_view1
 GO
 ~~START~~
 varchar
@@ -733,7 +733,7 @@ Rohit-Bhagat
 ~~END~~
 
 
-EXEC babel_5156_string_agg_dep_proc1
+EXEC hc43646_babel_5156_string_agg_dep_proc1
 GO
 ~~START~~
 varchar
@@ -744,7 +744,7 @@ Rohit-Bhagat
 ~~END~~
 
 
-SELECT babel_5156_string_agg_dep_func1()
+SELECT hc43646_babel_5156_string_agg_dep_func1()
 GO
 ~~START~~
 nvarchar
@@ -752,18 +752,7 @@ abc-🙂defghi-🙂🙂
 ~~END~~
 
 
-SELECT babel_5156_string_agg_itvf_func1()
-GO
-~~START~~
-nvarchar
-abc-🙂defghi-🙂🙂
-比尔·拉-莫斯
-<NULL>
-Rohit-Bhagat
-~~END~~
-
-
-SELECT * FROM babel_5156_string_agg_dep_view2
+SELECT hc43646_babel_5156_string_agg_itvf_func1()
 GO
 ~~START~~
 nvarchar
@@ -774,7 +763,7 @@ Rohit-Bhagat
 ~~END~~
 
 
-EXEC babel_5156_string_agg_dep_proc2
+SELECT * FROM hc43646_babel_5156_string_agg_dep_view2
 GO
 ~~START~~
 nvarchar
@@ -785,7 +774,18 @@ Rohit-Bhagat
 ~~END~~
 
 
-SELECT babel_5156_string_agg_dep_func2()
+EXEC hc43646_babel_5156_string_agg_dep_proc2
+GO
+~~START~~
+nvarchar
+abc-🙂defghi-🙂🙂
+比尔·拉-莫斯
+<NULL>
+Rohit-Bhagat
+~~END~~
+
+
+SELECT hc43646_babel_5156_string_agg_dep_func2()
 GO
 ~~START~~
 nvarchar
@@ -793,7 +793,7 @@ abc-🙂defghi-🙂🙂
 ~~END~~
 
 
-SELECT babel_5156_string_agg_itvf_func2()
+SELECT hc43646_babel_5156_string_agg_itvf_func2()
 GO
 ~~START~~
 nvarchar
@@ -805,7 +805,7 @@ Rohit-Bhagat
 
 
 -- computed columns (Not allowed, should throw error)
-CREATE TABLE babel_5156_string_agg_compcol(col_varchar varchar(100), comp_col as string_agg(col_varchar, ','))
+CREATE TABLE hc43646_babel_5156_string_agg_compcol(col_varchar varchar(100), comp_col as string_agg(col_varchar, ','))
 GO
 ~~ERROR (Code: 33557097)~~
 
@@ -813,7 +813,7 @@ GO
 
 
 -- check constraints (Not allowed, should throw error)
-CREATE TABLE babel_5156_string_agg_constraint(col_varchar varchar(100), constraint chkCombinedLen check(len(string_agg(col_varchar, ',')) < 10))
+CREATE TABLE hc43646_babel_5156_string_agg_constraint(col_varchar varchar(100), constraint chkCombinedLen check(len(string_agg(col_varchar, ',')) < 10))
 GO
 ~~ERROR (Code: 33557097)~~
 
@@ -821,7 +821,7 @@ GO
 
 
 -- input type UDT
-SELECT STRING_AGG(col_varUDT, '-') FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_varUDT, '-') FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 varchar
@@ -832,7 +832,7 @@ Rohit-Bhagat
 ~~END~~
 
 
-SELECT STRING_AGG(col_imageUDT, '-') FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_imageUDT, '-') FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -844,98 +844,98 @@ Rohit-Bhagat
 
 
 -- Arguments with pg datatypes
-SELECT STRING_AGG(col_char, '-') FROM dbo.babel_5186_string_agg_psql_t GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_char, '-') FROM dbo.hc43646_babel_5186_string_agg_psql_t GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 varchar
 ~~END~~
 
 
-SELECT STRING_AGG(col_bpchar, '-') FROM dbo.babel_5186_string_agg_psql_t GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_bpchar, '-') FROM dbo.hc43646_babel_5186_string_agg_psql_t GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 varchar
 ~~END~~
 
 
-SELECT STRING_AGG(col_character, '-') FROM dbo.babel_5186_string_agg_psql_t GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_character, '-') FROM dbo.hc43646_babel_5186_string_agg_psql_t GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 varchar
 ~~END~~
 
 
-SELECT STRING_AGG(col_varchar, '-') FROM dbo.babel_5186_string_agg_psql_t GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_varchar, '-') FROM dbo.hc43646_babel_5186_string_agg_psql_t GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
 ~~END~~
 
 
-SELECT STRING_AGG(col_char_varying, '-') FROM dbo.babel_5186_string_agg_psql_t GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_char_varying, '-') FROM dbo.hc43646_babel_5186_string_agg_psql_t GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
 ~~END~~
 
 
-SELECT STRING_AGG(col_int, '-') FROM dbo.babel_5186_string_agg_psql_t GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_int, '-') FROM dbo.hc43646_babel_5186_string_agg_psql_t GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
 ~~END~~
 
 
-SELECT STRING_AGG(col_bigint, '-') FROM dbo.babel_5186_string_agg_psql_t GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_bigint, '-') FROM dbo.hc43646_babel_5186_string_agg_psql_t GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
 ~~END~~
 
 
-SELECT STRING_AGG(col_money, '-') FROM dbo.babel_5186_string_agg_psql_t GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_money, '-') FROM dbo.hc43646_babel_5186_string_agg_psql_t GROUP BY group_id ORDER BY group_id
 GO
 ~~ERROR (Code: 206)~~
 
 ~~ERROR (Message: The function string_agg is found but cannot be used. Possibly due to datatype mismatch and implicit casting is not allowed.)~~
 
 
-SELECT STRING_AGG(col_bytea, '-') FROM dbo.babel_5186_string_agg_psql_t GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_bytea, '-') FROM dbo.hc43646_babel_5186_string_agg_psql_t GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 varbinary
 ~~END~~
 
 
-SELECT STRING_AGG(col_timestamp, '-') FROM dbo.babel_5186_string_agg_psql_t GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_timestamp, '-') FROM dbo.hc43646_babel_5186_string_agg_psql_t GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 varchar
 ~~END~~
 
 
-SELECT STRING_AGG(col_date, '-') FROM dbo.babel_5186_string_agg_psql_t GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_date, '-') FROM dbo.hc43646_babel_5186_string_agg_psql_t GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
 ~~END~~
 
 
-SELECT STRING_AGG(col_boolean, '-') FROM dbo.babel_5186_string_agg_psql_t GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_boolean, '-') FROM dbo.hc43646_babel_5186_string_agg_psql_t GROUP BY group_id ORDER BY group_id
 GO
 ~~ERROR (Code: 206)~~
 
 ~~ERROR (Message: The function string_agg is found but cannot be used. Possibly due to datatype mismatch and implicit casting is not allowed.)~~
 
 
-SELECT STRING_AGG(col_bit, '-') FROM dbo.babel_5186_string_agg_psql_t GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_bit, '-') FROM dbo.hc43646_babel_5186_string_agg_psql_t GROUP BY group_id ORDER BY group_id
 GO
 ~~ERROR (Code: 206)~~
 
 ~~ERROR (Message: The function string_agg is found but cannot be used. Possibly due to datatype mismatch and implicit casting is not allowed.)~~
 
 
-SELECT STRING_AGG(col_bit_varying, '-') FROM dbo.babel_5186_string_agg_psql_t GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_bit_varying, '-') FROM dbo.hc43646_babel_5186_string_agg_psql_t GROUP BY group_id ORDER BY group_id
 GO
 ~~ERROR (Code: 206)~~
 
@@ -943,7 +943,7 @@ GO
 
 
 -- other different datatypes
-SELECT STRING_AGG(col_int, '-') FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_int, '-') FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -955,7 +955,7 @@ nvarchar
 
 
 DECLARE @sep int = 0
-SELECT STRING_AGG(col_int, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_int, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -967,7 +967,7 @@ nvarchar
 
 
 
-SELECT STRING_AGG(col_bigint, '-') FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_bigint, '-') FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -979,7 +979,7 @@ nvarchar
 
 
 DECLARE @sep bigint = 0
-SELECT STRING_AGG(col_bigint, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_bigint, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -991,7 +991,7 @@ nvarchar
 
 
 
-SELECT STRING_AGG(col_smallint, '-') FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_smallint, '-') FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -1003,7 +1003,7 @@ nvarchar
 
 
 DECLARE @sep smallint = 0
-SELECT STRING_AGG(col_smallint, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_smallint, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -1015,7 +1015,7 @@ nvarchar
 
 
 
-SELECT STRING_AGG(col_tinyint, '-') FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_tinyint, '-') FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -1027,7 +1027,7 @@ nvarchar
 
 
 DECLARE @sep tinyint = 0
-SELECT STRING_AGG(col_tinyint, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_tinyint, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -1039,7 +1039,7 @@ nvarchar
 
 
 
-SELECT STRING_AGG(col_numeric, '-') FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_numeric, '-') FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -1051,7 +1051,7 @@ nvarchar
 
 
 DECLARE @sep numeric = 0.0
-SELECT STRING_AGG(col_numeric, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_numeric, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -1063,7 +1063,7 @@ nvarchar
 
 
 
-SELECT STRING_AGG(col_float, '-') FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_float, '-') FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -1075,7 +1075,7 @@ nvarchar
 
 
 DECLARE @sep float = 0.0
-SELECT STRING_AGG(col_float, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_float, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -1087,7 +1087,7 @@ nvarchar
 
 
 
-SELECT STRING_AGG(col_real, '-') FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_real, '-') FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -1099,7 +1099,7 @@ nvarchar
 
 
 DECLARE @sep real = 0.0
-SELECT STRING_AGG(col_real, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_real, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -1111,7 +1111,7 @@ nvarchar
 
 
 
-SELECT STRING_AGG(col_bit, '-') FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_bit, '-') FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -1123,7 +1123,7 @@ nvarchar
 
 
 DECLARE @sep bit = 0
-SELECT STRING_AGG(col_bit, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_bit, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -1135,7 +1135,7 @@ nvarchar
 
 
 
-SELECT STRING_AGG(col_decimal, '-') FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_decimal, '-') FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -1147,7 +1147,7 @@ nvarchar
 
 
 DECLARE @sep decimal = 0
-SELECT STRING_AGG(col_decimal, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_decimal, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -1159,7 +1159,7 @@ nvarchar
 
 
 
-SELECT STRING_AGG(col_money, '-') FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_money, '-') FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -1171,7 +1171,7 @@ nvarchar
 
 
 DECLARE @sep money = 0
-SELECT STRING_AGG(col_money, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_money, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -1183,7 +1183,7 @@ nvarchar
 
 
 
-SELECT STRING_AGG(col_smallmoney, '-') FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_smallmoney, '-') FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -1195,7 +1195,7 @@ nvarchar
 
 
 DECLARE @sep smallmoney = 0
-SELECT STRING_AGG(col_smallmoney, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_smallmoney, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -1207,7 +1207,7 @@ nvarchar
 
 
 
-SELECT STRING_AGG(col_datetime, '-') FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_datetime, '-') FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -1218,7 +1218,7 @@ Dec 17 2000 12:43PM-Dec 18 2000 12:43PM
 ~~END~~
 
 
-SELECT STRING_AGG(col_datetime2, '-') FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_datetime2, '-') FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -1230,7 +1230,7 @@ nvarchar
 
 
 
-SELECT STRING_AGG(col_binary, '-') FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_binary, '-') FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -1242,7 +1242,7 @@ nvarchar
 
 
 DECLARE @sep binary(1) = 0x2D
-SELECT STRING_AGG(col_binary, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_binary, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -1254,7 +1254,7 @@ nvarchar
 
 
 
-SELECT STRING_AGG(col_varbinary, '-') FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_varbinary, '-') FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -1266,7 +1266,7 @@ nvarchar
 
 
 DECLARE @sep varbinary(10) = 0x2D
-SELECT STRING_AGG(col_varbinary, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_varbinary, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -1278,7 +1278,7 @@ nvarchar
 
 
 
-SELECT STRING_AGG(col_date, '-') FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_date, '-') FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -1289,7 +1289,7 @@ nvarchar
 ~~END~~
 
 
-SELECT STRING_AGG(col_time, '-') FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_time, '-') FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -1300,7 +1300,7 @@ nvarchar
 ~~END~~
 
 
-SELECT STRING_AGG(col_datetimeoffset, '-') FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_datetimeoffset, '-') FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -1311,7 +1311,7 @@ nvarchar
 ~~END~~
 
 
-SELECT STRING_AGG(col_smalldatetime, '-') FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_smalldatetime, '-') FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -1323,7 +1323,7 @@ Dec 17 2000 12:43PM-Dec 18 2000 12:43PM
 
 
 
-SELECT STRING_AGG(col_image, '-') FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_image, '-') FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -1335,7 +1335,7 @@ Rohit-Bhagat
 
 
 DECLARE @sep image = CAST('-' as image)
-SELECT STRING_AGG(col_image, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_image, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~ERROR (Code: 33557097)~~
 
@@ -1343,7 +1343,7 @@ GO
 
 
 -- input datatype text
-SELECT STRING_AGG(col_text, '-') FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_text, '-') FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 varchar
@@ -1355,7 +1355,7 @@ Rohit-Bhagat
 
 
 -- input datatype ntext
-SELECT STRING_AGG(col_ntext, '-') FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_ntext, '-') FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -1367,7 +1367,7 @@ Rohit-Bhagat
 
 
 
-SELECT STRING_AGG(col_sql_variant, '-') FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_sql_variant, '-') FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 varchar
@@ -1379,7 +1379,7 @@ Rohit-Bhagat
 
 
 DECLARE @sep sql_variant = CAST('-' as sql_variant)
-SELECT STRING_AGG(col_sql_variant, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_sql_variant, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 varchar
@@ -1391,7 +1391,7 @@ Rohit-Bhagat
 
 
 
-SELECT STRING_AGG(col_xml, '-') FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_xml, '-') FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~ERROR (Code: 206)~~
 
@@ -1399,7 +1399,7 @@ GO
 
 
 DECLARE @sep xml = CAST('-' as xml)
-SELECT STRING_AGG(col_xml, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_xml, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~ERROR (Code: 206)~~
 
@@ -1407,7 +1407,7 @@ GO
 
 
 
-SELECT STRING_AGG(col_geometry, '-') FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_geometry, '-') FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~ERROR (Code: 206)~~
 
@@ -1415,7 +1415,7 @@ GO
 
 
 DECLARE @sep geometry = geometry::STGeomFromText('POINT (1 2)', 0);
-SELECT STRING_AGG(col_geometry, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_geometry, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~ERROR (Code: 206)~~
 
@@ -1423,7 +1423,7 @@ GO
 
 
 
-SELECT STRING_AGG(col_geography, '-') FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_geography, '-') FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~ERROR (Code: 206)~~
 
@@ -1431,7 +1431,7 @@ GO
 
 
 DECLARE @sep geography = geography::STGeomFromText('POINT(-122.34900 47.65100)', 4326);
-SELECT STRING_AGG(col_geography, @sep) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_geography, @sep) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~ERROR (Code: 206)~~
 
@@ -1441,7 +1441,7 @@ GO
 
 -- Testing implicit cast from bit to varchar
 DECLARE @a bit = 1;
-EXEC babel_5156_cast_bit_to_varchar_proc @a
+EXEC hc43646_babel_5156_cast_bit_to_varchar_proc @a
 GO
 ~~START~~
 varchar
@@ -1450,7 +1450,7 @@ varchar
 
 
 DECLARE @a bit = 1;
-SELECT babel_5156_cast_bit_to_varchar_func(@a)
+SELECT hc43646_babel_5156_cast_bit_to_varchar_func(@a)
 GO
 ~~START~~
 varchar
@@ -1459,7 +1459,7 @@ varchar
 
 
 DECLARE @a bit = 1;
-EXEC babel_5156_cast_bit_to_nvarchar_proc @a
+EXEC hc43646_babel_5156_cast_bit_to_nvarchar_proc @a
 GO
 ~~START~~
 nvarchar
@@ -1468,7 +1468,7 @@ nvarchar
 
 
 DECLARE @a bit = 1;
-SELECT babel_5156_cast_bit_to_nvarchar_func(@a)
+SELECT hc43646_babel_5156_cast_bit_to_nvarchar_func(@a)
 GO
 ~~START~~
 nvarchar
@@ -1477,7 +1477,7 @@ nvarchar
 
 
 -- Tests for STRING_AGG function with WITHIN GROUP
-SELECT STRING_AGG(col_char, '-') WITHIN GROUP (order by id) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_char, '-') WITHIN GROUP (order by id) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 varchar
@@ -1488,7 +1488,7 @@ Rohit               -Bhagat
 ~~END~~
 
 
-SELECT STRING_AGG(col_nchar, '-') WITHIN GROUP (order by id) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_nchar, '-') WITHIN GROUP (order by id) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -1499,7 +1499,7 @@ Rohit               -Bhagat
 ~~END~~
 
 
-SELECT STRING_AGG(col_varchar, '-') WITHIN GROUP (order by id) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_varchar, '-') WITHIN GROUP (order by id) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 varchar
@@ -1510,7 +1510,7 @@ Rohit-Bhagat
 ~~END~~
 
 
-SELECT STRING_AGG(col_nvarchar, '-') WITHIN GROUP (order by id) FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+SELECT STRING_AGG(col_nvarchar, '-') WITHIN GROUP (order by id) FROM hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 ~~START~~
 nvarchar
@@ -1524,7 +1524,7 @@ Rohit-Bhagat
 
 -- psql
 -- all of the following queries should use PG_CATALOG.string_agg function
-SELECT STRING_AGG(col_text, '-') FROM master_dbo.babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id;
+SELECT STRING_AGG(col_text, '-') FROM master_dbo.hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id;
 GO
 ~~START~~
 text
@@ -1535,7 +1535,7 @@ Rohit-Bhagat
 ~~END~~
 
 
-SELECT STRING_AGG(col_ntext, '-') FROM master_dbo.babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id;
+SELECT STRING_AGG(col_ntext, '-') FROM master_dbo.hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id;
 GO
 ~~START~~
 text
@@ -1546,7 +1546,7 @@ Rohit-Bhagat
 ~~END~~
 
 
-SELECT STRING_AGG(col_char, '-') FROM master_dbo.babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id;
+SELECT STRING_AGG(col_char, '-') FROM master_dbo.hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id;
 GO
 ~~START~~
 text
@@ -1557,7 +1557,7 @@ Rohit               -Bhagat
 ~~END~~
 
 
-SELECT STRING_AGG(col_nchar, '-') FROM master_dbo.babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id;
+SELECT STRING_AGG(col_nchar, '-') FROM master_dbo.hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id;
 GO
 ~~START~~
 text
@@ -1568,7 +1568,7 @@ Rohit               -Bhagat
 ~~END~~
 
 
-SELECT STRING_AGG(col_varchar, '-') FROM master_dbo.babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id;
+SELECT STRING_AGG(col_varchar, '-') FROM master_dbo.hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id;
 GO
 ~~START~~
 text
@@ -1579,7 +1579,7 @@ Rohit-Bhagat
 ~~END~~
 
 
-SELECT STRING_AGG(col_varchar, cast('-' as sys.varchar)) FROM master_dbo.babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id;
+SELECT STRING_AGG(col_varchar, cast('-' as sys.varchar)) FROM master_dbo.hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id;
 GO
 ~~START~~
 text
@@ -1590,7 +1590,7 @@ Rohit-Bhagat
 ~~END~~
 
 
-SELECT STRING_AGG(col_nvarchar, '-') FROM master_dbo.babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id;
+SELECT STRING_AGG(col_nvarchar, '-') FROM master_dbo.hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id;
 GO
 ~~START~~
 text
@@ -1601,7 +1601,7 @@ Rohit-Bhagat
 ~~END~~
 
 
-SELECT STRING_AGG(col_nvarchar, cast('-' as sys.varchar)) FROM master_dbo.babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id;
+SELECT STRING_AGG(col_nvarchar, cast('-' as sys.varchar)) FROM master_dbo.hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id;
 GO
 ~~START~~
 text
@@ -1612,7 +1612,7 @@ Rohit-Bhagat
 ~~END~~
 
 
-SELECT STRING_AGG(col_binary, '-') FROM master_dbo.babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id;
+SELECT STRING_AGG(col_binary, '-') FROM master_dbo.hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id;
 GO
 ~~ERROR (Code: 0)~~
 
@@ -1622,7 +1622,7 @@ GO
     Server SQLState: 42883)~~
 
 
-SELECT STRING_AGG(col_varbinary, '-') FROM master_dbo.babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id;
+SELECT STRING_AGG(col_varbinary, '-') FROM master_dbo.hc43646_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id;
 GO
 ~~ERROR (Code: 0)~~
 

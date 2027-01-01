@@ -1,4 +1,4 @@
-DROP TABLE IF EXISTS Sales;
+DROP TABLE IF EXISTS h9aa405_Sales;
 GO
 
 DROP TABLE IF EXISTS agg_testing_table;
@@ -397,7 +397,7 @@ DROP TABLE IF EXISTS agg_testing_table1;
 GO
 
 -- Additional test cases
-CREATE TABLE Sales (
+CREATE TABLE h9aa405_Sales (
     SaleID INT IDENTITY(1,1) PRIMARY KEY,
     ProductID INT,
     Quantity INT,
@@ -405,13 +405,13 @@ CREATE TABLE Sales (
 );
 GO
 
-INSERT INTO Sales (ProductID, Quantity, Price) VALUES (1, 10, 25.99);
+INSERT INTO h9aa405_Sales (ProductID, Quantity, Price) VALUES (1, 10, 25.99);
 GO
 
-INSERT INTO Sales (ProductID, Quantity, Price) VALUES (2, 5, 49.99);
+INSERT INTO h9aa405_Sales (ProductID, Quantity, Price) VALUES (2, 5, 49.99);
 GO
 
-INSERT INTO Sales (ProductID, Quantity, Price) VALUES (3, 8, 15.50);
+INSERT INTO h9aa405_Sales (ProductID, Quantity, Price) VALUES (3, 8, 15.50);
 GO
 
 -- 1. Basic counts comparison
@@ -421,7 +421,7 @@ SELECT
     COUNT(1) as TotalRowsOne,
     COUNT_BIG(*) as TotalRowsBigStar,
     COUNT_BIG(1) as TotalRowsBigOne
-FROM Sales
+FROM h9aa405_Sales
 GROUP BY ProductID
 ORDER BY ProductID DESC;
 GO
@@ -439,7 +439,7 @@ SELECT
     COUNT_BIG(*) * 5.00 as BigCountStarMultiply5,
     COUNT_BIG(*) - 2.00 as BigCountStarMinus2,
     COUNT_BIG(*) / 3.00 as BigCountStarDivide3
-FROM Sales
+FROM h9aa405_Sales
 GROUP BY ProductID
 ORDER BY ProductID DESC;
 GO
@@ -454,7 +454,7 @@ SELECT
     COUNT(CASE WHEN Price > 100.00 THEN 1 END) as HighPriceCountOne,
     COUNT_BIG(CASE WHEN Quantity > 10.00 THEN '*' END) as HighQuantityBigCountStar,
     COUNT_BIG(CASE WHEN Quantity > 10.00 THEN 1 END) as HighQuantityBigCountOne
-FROM Sales
+FROM h9aa405_Sales
 GROUP BY ProductID
 ORDER BY ProductID DESC;
 GO
@@ -468,7 +468,7 @@ SELECT
     COUNT_BIG(1) as SalesBigCountOne,
     COUNT(*) * AVG(Price) as WeightedAvgPriceStar,
     COUNT(1) * AVG(Price) as WeightedAvgPriceOne
-FROM Sales
+FROM h9aa405_Sales
 GROUP BY ProductID
 ORDER BY ProductID DESC;
 GO
@@ -486,7 +486,7 @@ SELECT
     COUNT(1) * AVG(Price) as CountOneTimesAvg,
     COUNT_BIG(*) * SUM(Quantity) as BigCountStarTimesSum,
     COUNT_BIG(1) * SUM(Quantity) as BigCountOneTimesSum
-FROM Sales
+FROM h9aa405_Sales
 GROUP BY ProductID
 ORDER BY ProductID DESC;
 GO
@@ -502,7 +502,7 @@ SELECT
         WHEN COUNT(*) = COUNT(1) AND COUNT(*) = COUNT_BIG(*) AND COUNT(*) = COUNT_BIG(1) THEN 'All Equal'
         ELSE 'Different'
     END as ComparisonResult
-FROM Sales
+FROM h9aa405_Sales
 GROUP BY ProductID
 ORDER BY ProductID DESC;
 GO
@@ -520,7 +520,7 @@ SELECT
     (SUM(Quantity) * AVG(Price)) / NULLIF(COUNT(1), 0) as PerTransactionRevenueOne,
     (COUNT_BIG(*) * SUM(Price)) / NULLIF(SUM(Quantity), 0) as PricePerUnitStar,
     (COUNT_BIG(1) * SUM(Price)) / NULLIF(SUM(Quantity), 0) as PricePerUnitOne
-FROM Sales
+FROM h9aa405_Sales
 GROUP BY ProductID
 HAVING COUNT(*) > 3
 ORDER BY ProductID DESC;
@@ -534,7 +534,7 @@ SELECT
     COUNT(1) * @temp as CountOneTimesTemp,
     COUNT_BIG(*) * @temp as BigCountStarTimesTemp,
     COUNT_BIG(1) * @temp as BigCountOneTimesTemp
-FROM Sales
+FROM h9aa405_Sales
 GROUP BY ProductID
 ORDER BY ProductID DESC;
 GO
@@ -547,7 +547,7 @@ SELECT
     COUNT(1) - @temp as CountMinusTemp,
     COUNT_BIG(*) * @temp as BigCountMultiplyTemp,
     COUNT_BIG(1) / @temp as BigCountDivideTemp
-FROM Sales
+FROM h9aa405_Sales
 GROUP BY ProductID
 ORDER BY ProductID DESC;
 GO
@@ -558,7 +558,7 @@ SELECT
     ProductID,
     COUNT(CASE WHEN Price > @temp * 100.0000 THEN 1 END) as HighPriceCount,
     COUNT_BIG(CASE WHEN Quantity > @temp * 5.0000 THEN 1 END) as HighQuantityCount
-FROM Sales
+FROM h9aa405_Sales
 GROUP BY ProductID
 ORDER BY ProductID DESC;
 GO
@@ -569,7 +569,7 @@ SELECT
     ProductID,
     CAST(COUNT(*) * @temp as NUMERIC(18,6)) as WeightedCountStar,
     CAST(COUNT(1) / @temp as NUMERIC(18,6)) as AdjustedCountOne
-FROM Sales
+FROM h9aa405_Sales
 GROUP BY ProductID
 ORDER BY ProductID DESC;
 GO
@@ -580,7 +580,7 @@ SELECT
     ProductID,
     COUNT(*) * (@temp + 1.00) as ComplexCounagg_testing_table,
     COUNT(1) * (@temp * 2.00) as ComplexCount2
-FROM Sales
+FROM h9aa405_Sales
 GROUP BY ProductID
 ORDER BY ProductID DESC;
 GO
@@ -592,7 +592,7 @@ SELECT
     COUNT(*) * @temp as WeightedCount,
     SUM(Quantity) / @temp as AdjustedSum,
     AVG(Price) * @temp as WeightedAvg
-FROM Sales
+FROM h9aa405_Sales
 GROUP BY ProductID
 ORDER BY ProductID DESC;
 GO
@@ -602,7 +602,7 @@ DECLARE @temp NUMERIC(10,3) = -2.567;
 SELECT 
     ProductID,
     COUNT(1) / @temp as NegativeAdjustedCount
-FROM Sales
+FROM h9aa405_Sales
 GROUP BY ProductID
 ORDER BY ProductID DESC;
 GO
@@ -613,7 +613,7 @@ SELECT
     ProductID,
     CAST(COUNT(*) * @temp as NUMERIC(20,8)) as PreciseWeightedCount,
     CAST(COUNT_BIG(1) / @temp as NUMERIC(20,8)) as PreciseAdjustedCount
-FROM Sales
+FROM h9aa405_Sales
 GROUP BY ProductID
 ORDER BY ProductID DESC;
 GO
@@ -624,7 +624,7 @@ SELECT
     ProductID,
     COUNT(*) * @temp as LargeWeightedCount,
     COUNT_BIG(1) / @temp as SmallAdjustedCount
-FROM Sales
+FROM h9aa405_Sales
 GROUP BY ProductID
 ORDER BY ProductID DESC;
 GO
@@ -635,7 +635,7 @@ SELECT
     ProductID,
     COUNT(*) * @temp as SimpleWeightedCount,
     COUNT_BIG(1) / @temp as SimpleDividedCount
-FROM Sales
+FROM h9aa405_Sales
 GROUP BY ProductID
 ORDER BY ProductID DESC;
 GO
@@ -646,7 +646,7 @@ SELECT
     ProductID,
     CAST(COUNT(*) * @temp as NUMERIC(12,4)) as MixedWeightedCount,
     CAST(SUM(Quantity) / @temp as NUMERIC(12,4)) as MixedAdjustedSum
-FROM Sales
+FROM h9aa405_Sales
 GROUP BY ProductID
 ORDER BY ProductID DESC;
 GO
@@ -657,7 +657,7 @@ SELECT
     ProductID,
     COUNT(*) * @temp as PercentageCount,
     COUNT_BIG(1) / @temp as InversePercentageCount
-FROM Sales
+FROM h9aa405_Sales
 GROUP BY ProductID
 ORDER BY ProductID DESC;
 GO
@@ -668,7 +668,7 @@ SELECT
     ProductID,
     CAST(COUNT(*) * @temp as NUMERIC(38,10)) as MaxPrecisionCount,
     CAST(COUNT_BIG(1) / @temp as NUMERIC(38,10)) as MaxPrecisionAdjustedCount
-FROM Sales
+FROM h9aa405_Sales
 GROUP BY ProductID
 ORDER BY ProductID DESC;
 GO
@@ -678,7 +678,7 @@ DECLARE @num_factor NUMERIC(10,4) = 1.2345;
 SELECT 
     ProductID,
     (CAST(COUNT(*) * @num_factor as NUMERIC(15,4))) * 1.00 as NumericWeightedCount
-FROM Sales
+FROM h9aa405_Sales
 GROUP BY ProductID
 ORDER BY ProductID DESC;
 GO
@@ -689,7 +689,7 @@ DECLARE @base_count INT = 1000;
 SELECT 
     ProductID,
     (COUNT(*) * @percentage_factor) * 1.00 as PercentageCount
-FROM Sales
+FROM h9aa405_Sales
 GROUP BY ProductID
 ORDER BY ProductID DESC;
 GO
@@ -701,7 +701,7 @@ SELECT
     ProductID,
     (COUNT(CASE WHEN Price > @threshold THEN 1 END)) * 1.00 as HighPriceCount,
     (AVG(CASE WHEN Price < @threshold THEN CAST(Price as SMALLMONEY) END)) * 1.00 as AvgLowPrice
-FROM Sales
+FROM h9aa405_Sales
 GROUP BY ProductID
 ORDER BY ProductID DESC;
 GO
@@ -713,12 +713,12 @@ SELECT
     (CAST(SUM(CASE WHEN Price > 100 THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*), 0) as NUMERIC(10,2))) * 1.00 as HighPricePercentage,
     (CAST(AVG(Quantity) / AVG(Price) * @ratio_factor as DECIMAL(10,4))) * 1.00 as QuantityPriceRatio,
     (CAST(COUNT(*) * @ratio_factor * AVG(CAST(Price as MONEY)) as MONEY)) * 1.00 as WeightedTotalValue
-FROM Sales
+FROM h9aa405_Sales
 GROUP BY ProductID
 ORDER BY ProductID DESC;
 GO
 
-DROP TABLE IF EXISTS Sales;
+DROP TABLE IF EXISTS h9aa405_Sales;
 GO
 
 DROP TABLE IF EXISTS agg_testing_table;

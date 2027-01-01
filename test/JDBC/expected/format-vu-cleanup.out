@@ -1,45 +1,45 @@
-drop table real_testing2;
+drop table h1ddcb9_real_testing2;
 GO
-drop table float_testing2;
-GO
-	 
-drop table smallint_testing;
+drop table h1ddcb9_float_testing2;
 GO
 	 
-drop table tinyint_testing;
+drop table h1ddcb9_smallint_testing;
 GO
 	 
-drop table int_testing;
+drop table h1ddcb9_tinyint_testing;
+GO
+	 
+drop table h1ddcb9_int_testing;
 GO
 
-drop table bigint_testing;
+drop table h1ddcb9_bigint_testing;
 GO
 
-drop table decimal_testing;
+drop table h1ddcb9_decimal_testing;
 GO
 
-drop table numeric_testing;
+drop table h1ddcb9_numeric_testing;
 GO
  
-drop table real_testing;
+drop table h1ddcb9_real_testing;
 GO
 	 
-drop table float_testing;
+drop table h1ddcb9_float_testing;
 GO
 	 
-drop table smallmoney_testing;
+drop table h1ddcb9_smallmoney_testing;
 GO
 
-drop table money_testing;
+drop table h1ddcb9_money_testing;
 GO
 
-drop table date_testing;
+drop table h1ddcb9_date_testing;
 go
-drop table datetime_testing;
+drop table h1ddcb9_datetime_testing;
 go
-drop table datetime2_testing;
+drop table h1ddcb9_datetime2_testing;
 go
-drop table smalldatetime_testing;
+drop table h1ddcb9_smalldatetime_testing;
 go
-drop table time_testing;
+drop table h1ddcb9_time_testing;
 go

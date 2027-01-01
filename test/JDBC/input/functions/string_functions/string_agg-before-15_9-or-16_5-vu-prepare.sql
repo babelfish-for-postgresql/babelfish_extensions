@@ -1,13 +1,13 @@
-CREATE TYPE dbo.babel_5156_string_agg_imageUDT FROM image;
+CREATE TYPE dbo.hedf164_babel_5156_string_agg_imageUDT FROM image;
 GO
 
-CREATE TYPE dbo.babel_5156_string_agg_varUDT FROM varchar(50);
+CREATE TYPE dbo.hedf164_babel_5156_string_agg_varUDT FROM varchar(50);
 GO
 
 -- Test with different datatypes supported & non-supported for arguments
 -- Supported: char, varchar, nchar, nvarchar, int, bigint, smallint, tinyint, numeric, float, real, bit, decimal, smallmoney, money, datetime, datetime2
 -- Unsupported: binary, varbinary, date, time, datetimeoffset, smalldatetime, image, text, ntext, sql_variant, xml
-CREATE TABLE babel_5156_string_agg_t1(
+CREATE TABLE hedf164_babel_5156_string_agg_t1(
     id int,
     col_char char(20),
     col_varchar varchar(50),
@@ -37,14 +37,14 @@ CREATE TABLE babel_5156_string_agg_t1(
     col_ntext ntext,
     col_sql_variant sql_variant,
     col_xml xml,
-    col_varUDT dbo.babel_5156_string_agg_varUDT,
-    col_imageUDT dbo.babel_5156_string_agg_imageUDT,
+    col_varUDT dbo.hedf164_babel_5156_string_agg_varUDT,
+    col_imageUDT dbo.hedf164_babel_5156_string_agg_imageUDT,
     group_id int 
 )
 GO
 
 
-INSERT INTO babel_5156_string_agg_t1 VALUES(
+INSERT INTO hedf164_babel_5156_string_agg_t1 VALUES(
     1,
     N'abc',
     N'abc',
@@ -74,8 +74,8 @@ INSERT INTO babel_5156_string_agg_t1 VALUES(
     N'abc',
     CAST(N'abc' AS SQL_VARIANT),
     CAST ('<body><apple/></body>' AS xml),
-    CAST(N'abc' AS dbo.babel_5156_string_agg_varUDT),
-    CAST(N'abc' AS dbo.babel_5156_string_agg_imageUDT),
+    CAST(N'abc' AS dbo.hedf164_babel_5156_string_agg_varUDT),
+    CAST(N'abc' AS dbo.hedf164_babel_5156_string_agg_imageUDT),
     1
 ),
 (
@@ -108,8 +108,8 @@ INSERT INTO babel_5156_string_agg_t1 VALUES(
     N'🙂defghi',
     CAST(N'🙂defghi' AS SQL_VARIANT),
     CAST ('<body><banana/></body>' AS xml),
-    CAST(N'🙂defghi' AS dbo.babel_5156_string_agg_varUDT),
-    CAST(N'🙂defghi' AS dbo.babel_5156_string_agg_imageUDT),
+    CAST(N'🙂defghi' AS dbo.hedf164_babel_5156_string_agg_varUDT),
+    CAST(N'🙂defghi' AS dbo.hedf164_babel_5156_string_agg_imageUDT),
     1
 ),
 (
@@ -142,8 +142,8 @@ INSERT INTO babel_5156_string_agg_t1 VALUES(
     N'🙂🙂',
     CAST(N'🙂🙂' AS SQL_VARIANT),
     CAST ('<body><chikoo/></body>' AS xml),
-    CAST(N'🙂🙂' AS dbo.babel_5156_string_agg_varUDT),
-    CAST(N'🙂🙂' AS dbo.babel_5156_string_agg_imageUDT),
+    CAST(N'🙂🙂' AS dbo.hedf164_babel_5156_string_agg_varUDT),
+    CAST(N'🙂🙂' AS dbo.hedf164_babel_5156_string_agg_imageUDT),
     1
 ),
 (
@@ -176,8 +176,8 @@ INSERT INTO babel_5156_string_agg_t1 VALUES(
     N'比尔·拉',
     CAST(N'比尔·拉' AS SQL_VARIANT),
     CAST ('<body><dragonfruit/></body>' AS xml),
-    CAST(N'比尔·拉' AS dbo.babel_5156_string_agg_varUDT),
-    CAST(N'比尔·拉' AS dbo.babel_5156_string_agg_imageUDT),
+    CAST(N'比尔·拉' AS dbo.hedf164_babel_5156_string_agg_varUDT),
+    CAST(N'比尔·拉' AS dbo.hedf164_babel_5156_string_agg_imageUDT),
     2
 ),
 (
@@ -210,8 +210,8 @@ INSERT INTO babel_5156_string_agg_t1 VALUES(
     N'莫斯',
     CAST(N'莫斯' AS SQL_VARIANT),
     CAST ('<body><mango/></body>' AS xml),
-    CAST(N'莫斯' AS dbo.babel_5156_string_agg_varUDT),
-    CAST(N'莫斯' AS dbo.babel_5156_string_agg_imageUDT),
+    CAST(N'莫斯' AS dbo.hedf164_babel_5156_string_agg_varUDT),
+    CAST(N'莫斯' AS dbo.hedf164_babel_5156_string_agg_imageUDT),
     2
 ),
 (
@@ -244,8 +244,8 @@ INSERT INTO babel_5156_string_agg_t1 VALUES(
     NULL,
     NULL,
     NULL,
-    CAST(NULL AS dbo.babel_5156_string_agg_varUDT),
-    CAST(NULL AS dbo.babel_5156_string_agg_imageUDT),
+    CAST(NULL AS dbo.hedf164_babel_5156_string_agg_varUDT),
+    CAST(NULL AS dbo.hedf164_babel_5156_string_agg_imageUDT),
     3
 ),
 (
@@ -278,8 +278,8 @@ INSERT INTO babel_5156_string_agg_t1 VALUES(
     NULL,
     NULL,
     NULL,
-    CAST(NULL AS dbo.babel_5156_string_agg_varUDT),
-    CAST(NULL AS dbo.babel_5156_string_agg_imageUDT),
+    CAST(NULL AS dbo.hedf164_babel_5156_string_agg_varUDT),
+    CAST(NULL AS dbo.hedf164_babel_5156_string_agg_imageUDT),
     3
 ),
 (
@@ -312,8 +312,8 @@ INSERT INTO babel_5156_string_agg_t1 VALUES(
     N'Rohit',
     CAST(N'Rohit' AS SQL_VARIANT),
     CAST ('<body><papaya/></body>' AS xml),
-    CAST('Rohit' AS dbo.babel_5156_string_agg_varUDT),
-    CAST('Rohit' AS dbo.babel_5156_string_agg_imageUDT),
+    CAST('Rohit' AS dbo.hedf164_babel_5156_string_agg_varUDT),
+    CAST('Rohit' AS dbo.hedf164_babel_5156_string_agg_imageUDT),
     4
 ),
 (
@@ -346,8 +346,8 @@ INSERT INTO babel_5156_string_agg_t1 VALUES(
     NULL,
     NULL,
     NULL,
-    CAST(NULL AS dbo.babel_5156_string_agg_varUDT),
-    CAST(NULL AS dbo.babel_5156_string_agg_imageUDT),
+    CAST(NULL AS dbo.hedf164_babel_5156_string_agg_varUDT),
+    CAST(NULL AS dbo.hedf164_babel_5156_string_agg_imageUDT),
     4
 ),
 (
@@ -380,13 +380,13 @@ INSERT INTO babel_5156_string_agg_t1 VALUES(
     N'Bhagat',
     CAST(N'Bhagat' AS SQL_VARIANT),
     CAST ('<body><orange/></body>' AS xml),
-    CAST('Bhagat' AS dbo.babel_5156_string_agg_varUDT),
-    CAST('Bhagat' AS dbo.babel_5156_string_agg_imageUDT),
+    CAST('Bhagat' AS dbo.hedf164_babel_5156_string_agg_varUDT),
+    CAST('Bhagat' AS dbo.hedf164_babel_5156_string_agg_imageUDT),
     4
 )
 GO
 
-CREATE TABLE babel_5156_string_agg_t2(
+CREATE TABLE hedf164_babel_5156_string_agg_t2(
     id int,
     col1_cias varchar(50) collate chinese_prc_ci_as,
     col1_ciai varchar(50) collate chinese_prc_ci_ai,
@@ -398,7 +398,7 @@ CREATE TABLE babel_5156_string_agg_t2(
 )
 GO
 
-INSERT INTO babel_5156_string_agg_t2 VALUES
+INSERT INTO hedf164_babel_5156_string_agg_t2 VALUES
 (
     1,
     N'比尔·拉',
@@ -431,55 +431,55 @@ INSERT INTO babel_5156_string_agg_t2 VALUES
 )
 GO
 
-CREATE VIEW babel_5156_string_agg_dep_view1 AS
-    SELECT STRING_AGG(col_varchar, '-') FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+CREATE VIEW hedf164_babel_5156_string_agg_dep_view1 AS
+    SELECT STRING_AGG(col_varchar, '-') FROM hedf164_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 
-CREATE PROCEDURE babel_5156_string_agg_dep_proc1 AS
-    SELECT STRING_AGG(col_varchar, '-') FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+CREATE PROCEDURE hedf164_babel_5156_string_agg_dep_proc1 AS
+    SELECT STRING_AGG(col_varchar, '-') FROM hedf164_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 
-CREATE FUNCTION babel_5156_string_agg_dep_func1()
+CREATE FUNCTION hedf164_babel_5156_string_agg_dep_func1()
 RETURNS NVARCHAR(50)
 AS
 BEGIN
-RETURN (SELECT TOP 1 STRING_AGG(col_varchar, '-') FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id)
+RETURN (SELECT TOP 1 STRING_AGG(col_varchar, '-') FROM hedf164_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id)
 END
 GO
 
-CREATE FUNCTION babel_5156_string_agg_itvf_func1()
+CREATE FUNCTION hedf164_babel_5156_string_agg_itvf_func1()
 RETURNS TABLE
 AS
-RETURN (SELECT STRING_AGG(col_nvarchar, '-') FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id)
+RETURN (SELECT STRING_AGG(col_nvarchar, '-') FROM hedf164_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id)
 GO
 
-CREATE VIEW babel_5156_string_agg_dep_view2 AS
-    SELECT STRING_AGG(col_nvarchar, '-') FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+CREATE VIEW hedf164_babel_5156_string_agg_dep_view2 AS
+    SELECT STRING_AGG(col_nvarchar, '-') FROM hedf164_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 
-CREATE PROCEDURE babel_5156_string_agg_dep_proc2 AS
-    SELECT STRING_AGG(col_nvarchar, '-') FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
+CREATE PROCEDURE hedf164_babel_5156_string_agg_dep_proc2 AS
+    SELECT STRING_AGG(col_nvarchar, '-') FROM hedf164_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id
 GO
 
-CREATE FUNCTION babel_5156_string_agg_dep_func2()
+CREATE FUNCTION hedf164_babel_5156_string_agg_dep_func2()
 RETURNS NVARCHAR(50)
 AS
 BEGIN
-RETURN (SELECT TOP 1 STRING_AGG(col_nvarchar, '-') FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id)
+RETURN (SELECT TOP 1 STRING_AGG(col_nvarchar, '-') FROM hedf164_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id)
 END
 GO
 
-CREATE FUNCTION babel_5156_string_agg_itvf_func2()
+CREATE FUNCTION hedf164_babel_5156_string_agg_itvf_func2()
 RETURNS TABLE
 AS
-RETURN (SELECT STRING_AGG(col_nvarchar, '-') FROM babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id)
+RETURN (SELECT STRING_AGG(col_nvarchar, '-') FROM hedf164_babel_5156_string_agg_t1 GROUP BY group_id ORDER BY group_id)
 GO
 
-CREATE PROCEDURE babel_5156_cast_bit_to_varchar_proc @a VARCHAR(100) AS
+CREATE PROCEDURE hedf164_babel_5156_cast_bit_to_varchar_proc @a VARCHAR(100) AS
     SELECT @a;
 GO
 
-CREATE FUNCTION babel_5156_cast_bit_to_varchar_func(@a VARCHAR(100))
+CREATE FUNCTION hedf164_babel_5156_cast_bit_to_varchar_func(@a VARCHAR(100))
 RETURNS VARCHAR(100)
 AS
 BEGIN
@@ -487,11 +487,11 @@ RETURN @a;
 END
 GO
 
-CREATE PROCEDURE babel_5156_cast_bit_to_nvarchar_proc @a NVARCHAR(100) AS
+CREATE PROCEDURE hedf164_babel_5156_cast_bit_to_nvarchar_proc @a NVARCHAR(100) AS
     SELECT @a;
 GO
 
-CREATE FUNCTION babel_5156_cast_bit_to_nvarchar_func(@a NVARCHAR(100))
+CREATE FUNCTION hedf164_babel_5156_cast_bit_to_nvarchar_func(@a NVARCHAR(100))
 RETURNS NVARCHAR(100)
 AS
 BEGIN

@@ -1,48 +1,48 @@
-DROP VIEW test_conv_string_to_smalldatetime_v1
+DROP VIEW hdead64_test_conv_string_to_smalldatetime_v1
 GO
-DROP PROCEDURE test_conv_string_to_smalldatetime_p1
+DROP PROCEDURE hdead64_test_conv_string_to_smalldatetime_p1
 GO
-DROP FUNCTION test_conv_string_to_smalldatetime_f1()
-GO
-
-DROP VIEW test_conv_string_to_smalldatetime_v2
-GO
-DROP PROCEDURE test_conv_string_to_smalldatetime_p2
-GO
-DROP FUNCTION test_conv_string_to_smalldatetime_f2()
+DROP FUNCTION hdead64_test_conv_string_to_smalldatetime_f1()
 GO
 
-DROP VIEW test_conv_string_to_smalldatetime_v3
+DROP VIEW hdead64_test_conv_string_to_smalldatetime_v2
 GO
-DROP PROCEDURE test_conv_string_to_smalldatetime_p3
+DROP PROCEDURE hdead64_test_conv_string_to_smalldatetime_p2
 GO
-DROP FUNCTION test_conv_string_to_smalldatetime_f3()
-GO
-
-DROP VIEW test_conv_string_to_smalldatetime_v4
-GO
-DROP PROCEDURE test_conv_string_to_smalldatetime_p4
-GO
-DROP FUNCTION test_conv_string_to_smalldatetime_f4()
+DROP FUNCTION hdead64_test_conv_string_to_smalldatetime_f2()
 GO
 
-DROP VIEW test_conv_string_to_smalldatetime_v5
+DROP VIEW hdead64_test_conv_string_to_smalldatetime_v3
 GO
-DROP PROCEDURE test_conv_string_to_smalldatetime_p5
+DROP PROCEDURE hdead64_test_conv_string_to_smalldatetime_p3
 GO
-DROP FUNCTION test_conv_string_to_smalldatetime_f5()
-GO
-
-DROP VIEW test_conv_string_to_smalldatetime_v6
-GO
-DROP PROCEDURE test_conv_string_to_smalldatetime_p6
-GO
-DROP FUNCTION test_conv_string_to_smalldatetime_f6()
+DROP FUNCTION hdead64_test_conv_string_to_smalldatetime_f3()
 GO
 
-DROP VIEW test_conv_string_to_smalldatetime_v7
+DROP VIEW hdead64_test_conv_string_to_smalldatetime_v4
 GO
-DROP PROCEDURE test_conv_string_to_smalldatetime_p7
+DROP PROCEDURE hdead64_test_conv_string_to_smalldatetime_p4
 GO
-DROP FUNCTION test_conv_string_to_smalldatetime_f7()
+DROP FUNCTION hdead64_test_conv_string_to_smalldatetime_f4()
+GO
+
+DROP VIEW hdead64_test_conv_string_to_smalldatetime_v5
+GO
+DROP PROCEDURE hdead64_test_conv_string_to_smalldatetime_p5
+GO
+DROP FUNCTION hdead64_test_conv_string_to_smalldatetime_f5()
+GO
+
+DROP VIEW hdead64_test_conv_string_to_smalldatetime_v6
+GO
+DROP PROCEDURE hdead64_test_conv_string_to_smalldatetime_p6
+GO
+DROP FUNCTION hdead64_test_conv_string_to_smalldatetime_f6()
+GO
+
+DROP VIEW hdead64_test_conv_string_to_smalldatetime_v7
+GO
+DROP PROCEDURE hdead64_test_conv_string_to_smalldatetime_p7
+GO
+DROP FUNCTION hdead64_test_conv_string_to_smalldatetime_f7()
 GO

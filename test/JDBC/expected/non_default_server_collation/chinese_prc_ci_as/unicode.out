@@ -629,7 +629,7 @@ CREATE TABLE unicode_constrained_t6 (
         CHECK (UNICODE(CharValue) <= 127),
     
     -- No control characters
-    CONSTRAINT CHK_NoControl 
+    CONSTRAINT h8ab3b1_CHK_NoControl 
         CHECK (UNICODE(CharValue) >= 32)
 );
 GO

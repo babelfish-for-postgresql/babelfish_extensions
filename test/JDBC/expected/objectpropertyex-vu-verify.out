@@ -1,45 +1,45 @@
 -- tsql
 -- Create logins and users for permission testing
-CREATE LOGIN objectpropertyex_test_login WITH PASSWORD = '12345678';
+CREATE LOGIN h2e72ab_objectpropertyex_test_login WITH PASSWORD = '12345678';
 GO
-CREATE USER objectpropertyex_test_user FOR LOGIN objectpropertyex_test_login;
+CREATE USER h2e72ab_objectpropertyex_test_user FOR LOGIN h2e72ab_objectpropertyex_test_login;
 GO
-CREATE LOGIN objectpropertyex_perm_login WITH PASSWORD = '12345678';
+CREATE LOGIN h2e72ab_objectpropertyex_perm_login WITH PASSWORD = '12345678';
 GO
-CREATE USER objectpropertyex_perm_user FOR LOGIN objectpropertyex_perm_login;
+CREATE USER h2e72ab_objectpropertyex_perm_user FOR LOGIN h2e72ab_objectpropertyex_perm_login;
 GO
 
 -- Grant permissions for ACL tests
-GRANT INSERT ON objectpropertyex_basetype_table TO objectpropertyex_test_user;
+GRANT INSERT ON h2e72ab_objectpropertyex_basetype_table TO h2e72ab_objectpropertyex_test_user;
 GO
-GRANT UPDATE ON objectpropertyex_specialinput_table TO objectpropertyex_test_user;
+GRANT UPDATE ON h2e72ab_objectpropertyex_specialinput_table TO h2e72ab_objectpropertyex_test_user;
 GO
-GRANT DELETE ON objectpropertyex_trigger_table TO objectpropertyex_test_user;
+GRANT DELETE ON h2e72ab_objectpropertyex_trigger_table TO h2e72ab_objectpropertyex_test_user;
 GO
-GRANT REFERENCES ON objectpropertyex_noindex_table TO objectpropertyex_test_user;
+GRANT REFERENCES ON h2e72ab_objectpropertyex_noindex_table TO h2e72ab_objectpropertyex_test_user;
 GO
-GRANT SELECT ON objectpropertyex_oid_helper TO objectpropertyex_perm_user;
+GRANT SELECT ON h2e72ab_objectpropertyex_oid_helper TO h2e72ab_objectpropertyex_perm_user;
 GO
-GRANT SELECT ON objectpropertyex_oid_helper TO objectpropertyex_test_user;
+GRANT SELECT ON h2e72ab_objectpropertyex_oid_helper TO h2e72ab_objectpropertyex_test_user;
 GO
 
 -- Populate OID helper table (done in verify so OIDs are fresh after dump/restore)
-INSERT INTO objectpropertyex_oid_helper VALUES
-('basetype_table', OBJECT_ID('objectpropertyex_basetype_table')),
-('specialinput_table', OBJECT_ID('objectpropertyex_specialinput_table')),
-('trigger_table', OBJECT_ID('objectpropertyex_trigger_table')),
-('noindex_table', OBJECT_ID('objectpropertyex_noindex_table')),
-('basetype_view', OBJECT_ID('objectpropertyex_basetype_view')),
-('perm_table', OBJECT_ID('objectpropertyex_perm_table'))
+INSERT INTO h2e72ab_objectpropertyex_oid_helper VALUES
+('basetype_table', OBJECT_ID('h2e72ab_objectpropertyex_basetype_table')),
+('specialinput_table', OBJECT_ID('h2e72ab_objectpropertyex_specialinput_table')),
+('trigger_table', OBJECT_ID('h2e72ab_objectpropertyex_trigger_table')),
+('noindex_table', OBJECT_ID('h2e72ab_objectpropertyex_noindex_table')),
+('basetype_view', OBJECT_ID('h2e72ab_objectpropertyex_basetype_view')),
+('perm_table', OBJECT_ID('h2e72ab_objectpropertyex_perm_table'))
 GO
 ~~ROW COUNT: 6~~
 
 
 -- psql
 -- Store OIDs that require psql (trigger OID + cross-DB table OID)
-INSERT INTO master_dbo.objectpropertyex_oid_helper VALUES
-('perm_trigger', (SELECT oid FROM pg_trigger WHERE tgname = 'objectpropertyex_perm_trigger')),
-('otherdb_table', (SELECT oid FROM pg_class WHERE relname = 'objectpropertyex_otherdb_table'));
+INSERT INTO master_dbo.h2e72ab_objectpropertyex_oid_helper VALUES
+('perm_trigger', (SELECT oid FROM pg_trigger WHERE tgname = 'h2e72ab_objectpropertyex_perm_trigger')),
+('otherdb_table', (SELECT oid FROM pg_class WHERE relname = 'h2e72ab_objectpropertyex_otherdb_table'));
 GO
 ~~ROW COUNT: 2~~
 
@@ -48,7 +48,7 @@ GO
 
 -- Check for correct case
 SELECT CASE
-    WHEN OBJECTPROPERTY(OBJECT_ID('objectpropertyex_ownerid_schema.objectpropertyex_ownerid_table'), 'OwnerId')  = (SELECT principal_id 
+    WHEN OBJECTPROPERTY(OBJECT_ID('h2e72ab_objectpropertyex_ownerid_schema.h2e72ab_objectpropertyex_ownerid_table'), 'OwnerId')  = (SELECT principal_id 
             FROM sys.database_principals
             WHERE name = CURRENT_USER)
         Then 'SUCCESS'
@@ -75,7 +75,7 @@ int
 
 -- =============== BaseType ===============
 -- Tests valid cases
-SELECT OBJECTPROPERTYEX(OBJECT_ID('objectpropertyex_basetype_table'), 'BaseType')
+SELECT OBJECTPROPERTYEX(OBJECT_ID('h2e72ab_objectpropertyex_basetype_table'), 'BaseType')
 GO
 ~~START~~
 sql_variant
@@ -84,7 +84,7 @@ U
 
 
 -- Table type
-SELECT OBJECTPROPERTYEX(OBJECT_ID('objectpropertyex_basetype_tt'), 'BaseType')
+SELECT OBJECTPROPERTYEX(OBJECT_ID('h2e72ab_objectpropertyex_basetype_tt'), 'BaseType')
 GO
 ~~START~~
 sql_variant
@@ -92,7 +92,7 @@ TT
 ~~END~~
 
 
-SELECT OBJECTPROPERTYEX(OBJECT_ID('objectpropertyex_basetype_view'), 'BaseType')
+SELECT OBJECTPROPERTYEX(OBJECT_ID('h2e72ab_objectpropertyex_basetype_view'), 'BaseType')
 GO
 ~~START~~
 sql_variant
@@ -100,7 +100,7 @@ V
 ~~END~~
 
 
-SELECT OBJECTPROPERTYEX(OBJECT_ID('objectpropertyex_basetype_function'), 'BaseType')
+SELECT OBJECTPROPERTYEX(OBJECT_ID('h2e72ab_objectpropertyex_basetype_function'), 'BaseType')
 GO
 ~~START~~
 sql_variant
@@ -108,7 +108,7 @@ FN
 ~~END~~
 
 
-SELECT OBJECTPROPERTYEX(OBJECT_ID('objectpropertyex_basetype_proc'), 'BaseType')
+SELECT OBJECTPROPERTYEX(OBJECT_ID('h2e72ab_objectpropertyex_basetype_proc'), 'BaseType')
 GO
 ~~START~~
 sql_variant
@@ -128,7 +128,7 @@ sql_variant
 
 -- =============== Special Input Cases ===============
 -- Tests special input cases
-SELECT OBJECTPROPERTYEX(OBJECT_ID('objectpropertyex_specialinput_table'), 'BASETYPE')
+SELECT OBJECTPROPERTYEX(OBJECT_ID('h2e72ab_objectpropertyex_specialinput_table'), 'BASETYPE')
 GO
 ~~START~~
 sql_variant
@@ -136,7 +136,7 @@ U
 ~~END~~
 
 
-SELECT OBJECTPROPERTYEX(OBJECT_ID('objectpropertyex_specialinput_table'), 'basetype')
+SELECT OBJECTPROPERTYEX(OBJECT_ID('h2e72ab_objectpropertyex_specialinput_table'), 'basetype')
 GO
 ~~START~~
 sql_variant
@@ -144,7 +144,7 @@ U
 ~~END~~
 
 
-SELECT OBJECTPROPERTYEX(OBJECT_ID('objectpropertyex_specialinput_table'), 'BASETYPE       ')
+SELECT OBJECTPROPERTYEX(OBJECT_ID('h2e72ab_objectpropertyex_specialinput_table'), 'BASETYPE       ')
 GO
 ~~START~~
 sql_variant
@@ -162,7 +162,7 @@ sql_variant
 ~~END~~
 
 
-SELECT OBJECTPROPERTYEX(OBJECT_ID('objectpropertyex_basetype_table'), NULL)
+SELECT OBJECTPROPERTYEX(OBJECT_ID('h2e72ab_objectpropertyex_basetype_table'), NULL)
 GO
 ~~START~~
 sql_variant
@@ -182,7 +182,7 @@ sql_variant
 -- =============== BaseType - additional object types ===============
 -- Trigger
 SELECT OBJECTPROPERTYEX(
-    (SELECT object_id FROM sys.triggers WHERE name = 'objectpropertyex_test_trigger'),
+    (SELECT object_id FROM sys.triggers WHERE name = 'h2e72ab_objectpropertyex_test_trigger'),
     'BaseType')
 GO
 ~~START~~
@@ -193,7 +193,7 @@ TR
 
 -- Primary key constraint
 SELECT OBJECTPROPERTYEX(
-    (SELECT object_id FROM sys.key_constraints WHERE name = 'objectpropertyex_pk'),
+    (SELECT object_id FROM sys.key_constraints WHERE name = 'h2e72ab_objectpropertyex_pk'),
     'BaseType')
 GO
 ~~START~~
@@ -204,7 +204,7 @@ PK
 
 -- Foreign key constraint
 SELECT OBJECTPROPERTYEX(
-    (SELECT object_id FROM sys.foreign_keys WHERE name = 'objectpropertyex_fk'),
+    (SELECT object_id FROM sys.foreign_keys WHERE name = 'h2e72ab_objectpropertyex_fk'),
     'BaseType')
 GO
 ~~START~~
@@ -215,7 +215,7 @@ F
 
 -- Check constraint
 SELECT OBJECTPROPERTYEX(
-    (SELECT object_id FROM sys.check_constraints WHERE name LIKE '%objectpropertyex_constraint_table%' AND parent_column_id = (SELECT column_id FROM sys.columns WHERE name = 'c' AND object_id = OBJECT_ID('objectpropertyex_constraint_table'))),
+    (SELECT object_id FROM sys.check_constraints WHERE name LIKE '%h2e72ab_objectpropertyex_constraint_table%' AND parent_column_id = (SELECT column_id FROM sys.columns WHERE name = 'c' AND object_id = OBJECT_ID('h2e72ab_objectpropertyex_constraint_table'))),
     'BaseType')
 GO
 ~~START~~
@@ -226,7 +226,7 @@ C
 
 -- Default constraint
 SELECT OBJECTPROPERTYEX(
-    (SELECT object_id FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('objectpropertyex_constraint_table') AND parent_column_id = (SELECT column_id FROM sys.columns WHERE name = 'b' AND object_id = OBJECT_ID('objectpropertyex_constraint_table'))),
+    (SELECT object_id FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('h2e72ab_objectpropertyex_constraint_table') AND parent_column_id = (SELECT column_id FROM sys.columns WHERE name = 'b' AND object_id = OBJECT_ID('h2e72ab_objectpropertyex_constraint_table'))),
     'BaseType')
 GO
 ~~START~~
@@ -236,7 +236,7 @@ D
 
 
 -- Sequence
-SELECT OBJECTPROPERTYEX(OBJECT_ID('objectpropertyex_test_seq'), 'BaseType')
+SELECT OBJECTPROPERTYEX(OBJECT_ID('h2e72ab_objectpropertyex_test_seq'), 'BaseType')
 GO
 ~~START~~
 sql_variant
@@ -245,7 +245,7 @@ SO
 
 
 -- Inline table-valued function
-SELECT OBJECTPROPERTYEX(OBJECT_ID('objectpropertyex_itvf'), 'BaseType')
+SELECT OBJECTPROPERTYEX(OBJECT_ID('h2e72ab_objectpropertyex_itvf'), 'BaseType')
 GO
 ~~START~~
 sql_variant
@@ -254,7 +254,7 @@ IF
 
 
 -- Multi-statement table-valued function
-SELECT OBJECTPROPERTYEX(OBJECT_ID('objectpropertyex_tvf'), 'BaseType')
+SELECT OBJECTPROPERTYEX(OBJECT_ID('h2e72ab_objectpropertyex_tvf'), 'BaseType')
 GO
 ~~START~~
 sql_variant
@@ -265,7 +265,7 @@ TF
 
 -- =============== IsSchemaBound ===============
 -- Schema-bound function should return 0 (hardcoded for non-view objects)
-SELECT OBJECTPROPERTYEX(OBJECT_ID('objectpropertyex_schemabound_fn'), 'IsSchemaBound')
+SELECT OBJECTPROPERTYEX(OBJECT_ID('h2e72ab_objectpropertyex_schemabound_fn'), 'IsSchemaBound')
 GO
 ~~START~~
 sql_variant
@@ -274,7 +274,7 @@ sql_variant
 
 
 -- Non-schema-bound function should return 0
-SELECT OBJECTPROPERTYEX(OBJECT_ID('objectpropertyex_noschemabound_fn'), 'IsSchemaBound')
+SELECT OBJECTPROPERTYEX(OBJECT_ID('h2e72ab_objectpropertyex_noschemabound_fn'), 'IsSchemaBound')
 GO
 ~~START~~
 sql_variant
@@ -283,7 +283,7 @@ sql_variant
 
 
 -- View created with default weak_view_binding=false (strong-bound): returns 1
-SELECT OBJECTPROPERTYEX(OBJECT_ID('objectpropertyex_basetype_view'), 'IsSchemaBound')
+SELECT OBJECTPROPERTYEX(OBJECT_ID('h2e72ab_objectpropertyex_basetype_view'), 'IsSchemaBound')
 GO
 ~~START~~
 sql_variant
@@ -292,7 +292,7 @@ sql_variant
 
 
 -- View created with SCHEMABINDING: returns 1
-SELECT OBJECTPROPERTYEX(OBJECT_ID('objectpropertyex_schemabound_view'), 'IsSchemaBound')
+SELECT OBJECTPROPERTYEX(OBJECT_ID('h2e72ab_objectpropertyex_schemabound_view'), 'IsSchemaBound')
 GO
 ~~START~~
 sql_variant
@@ -301,7 +301,7 @@ sql_variant
 
 
 -- Table - IsSchemaBound not applicable, should return NULL
-SELECT OBJECTPROPERTYEX(OBJECT_ID('objectpropertyex_basetype_table'), 'IsSchemaBound')
+SELECT OBJECTPROPERTYEX(OBJECT_ID('h2e72ab_objectpropertyex_basetype_table'), 'IsSchemaBound')
 GO
 ~~START~~
 sql_variant
@@ -310,7 +310,7 @@ sql_variant
 
 
 -- Stored procedure
-SELECT OBJECTPROPERTYEX(OBJECT_ID('objectpropertyex_basetype_proc'), 'IsSchemaBound')
+SELECT OBJECTPROPERTYEX(OBJECT_ID('h2e72ab_objectpropertyex_basetype_proc'), 'IsSchemaBound')
 GO
 ~~START~~
 sql_variant
@@ -321,7 +321,7 @@ sql_variant
 
 -- =============== IsIndexed ===============
 -- Table with index
-SELECT OBJECTPROPERTYEX(OBJECT_ID('objectpropertyex_indexed_table'), 'IsIndexed')
+SELECT OBJECTPROPERTYEX(OBJECT_ID('h2e72ab_objectpropertyex_indexed_table'), 'IsIndexed')
 GO
 ~~START~~
 sql_variant
@@ -330,7 +330,7 @@ sql_variant
 
 
 -- Table without index
-SELECT OBJECTPROPERTYEX(OBJECT_ID('objectpropertyex_noindex_table'), 'IsIndexed')
+SELECT OBJECTPROPERTYEX(OBJECT_ID('h2e72ab_objectpropertyex_noindex_table'), 'IsIndexed')
 GO
 ~~START~~
 sql_variant
@@ -339,7 +339,7 @@ sql_variant
 
 
 -- Non-table object - should return 0
-SELECT OBJECTPROPERTYEX(OBJECT_ID('objectpropertyex_basetype_view'), 'IsIndexed')
+SELECT OBJECTPROPERTYEX(OBJECT_ID('h2e72ab_objectpropertyex_basetype_view'), 'IsIndexed')
 GO
 ~~START~~
 sql_variant
@@ -351,7 +351,7 @@ sql_variant
 -- =============== IsDefaultCnst ===============
 -- Default constraint
 SELECT OBJECTPROPERTYEX(
-    (SELECT object_id FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('objectpropertyex_default_table')),
+    (SELECT object_id FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID('h2e72ab_objectpropertyex_default_table')),
     'IsDefaultCnst')
 GO
 ~~START~~
@@ -361,7 +361,7 @@ sql_variant
 
 
 -- Non-default object
-SELECT OBJECTPROPERTYEX(OBJECT_ID('objectpropertyex_basetype_table'), 'IsDefaultCnst')
+SELECT OBJECTPROPERTYEX(OBJECT_ID('h2e72ab_objectpropertyex_basetype_table'), 'IsDefaultCnst')
 GO
 ~~START~~
 sql_variant
@@ -372,7 +372,7 @@ sql_variant
 
 -- =============== IsMSShipped ===============
 -- User-created table should not be MS shipped
-SELECT OBJECTPROPERTYEX(OBJECT_ID('objectpropertyex_notshipped_table'), 'IsMSShipped')
+SELECT OBJECTPROPERTYEX(OBJECT_ID('h2e72ab_objectpropertyex_notshipped_table'), 'IsMSShipped')
 GO
 ~~START~~
 sql_variant
@@ -392,7 +392,7 @@ sql_variant
 
 -- =============== Type-checking properties ===============
 -- IsTable
-SELECT OBJECTPROPERTYEX(OBJECT_ID('objectpropertyex_basetype_table'), 'IsTable')
+SELECT OBJECTPROPERTYEX(OBJECT_ID('h2e72ab_objectpropertyex_basetype_table'), 'IsTable')
 GO
 ~~START~~
 sql_variant
@@ -400,7 +400,7 @@ sql_variant
 ~~END~~
 
 
-SELECT OBJECTPROPERTYEX(OBJECT_ID('objectpropertyex_basetype_view'), 'IsTable')
+SELECT OBJECTPROPERTYEX(OBJECT_ID('h2e72ab_objectpropertyex_basetype_view'), 'IsTable')
 GO
 ~~START~~
 sql_variant
@@ -409,7 +409,7 @@ sql_variant
 
 
 -- IsView
-SELECT OBJECTPROPERTYEX(OBJECT_ID('objectpropertyex_basetype_view'), 'IsView')
+SELECT OBJECTPROPERTYEX(OBJECT_ID('h2e72ab_objectpropertyex_basetype_view'), 'IsView')
 GO
 ~~START~~
 sql_variant
@@ -417,7 +417,7 @@ sql_variant
 ~~END~~
 
 
-SELECT OBJECTPROPERTYEX(OBJECT_ID('objectpropertyex_basetype_table'), 'IsView')
+SELECT OBJECTPROPERTYEX(OBJECT_ID('h2e72ab_objectpropertyex_basetype_table'), 'IsView')
 GO
 ~~START~~
 sql_variant
@@ -426,7 +426,7 @@ sql_variant
 
 
 -- IsUserTable
-SELECT OBJECTPROPERTYEX(OBJECT_ID('objectpropertyex_basetype_table'), 'IsUserTable')
+SELECT OBJECTPROPERTYEX(OBJECT_ID('h2e72ab_objectpropertyex_basetype_table'), 'IsUserTable')
 GO
 ~~START~~
 sql_variant
@@ -434,7 +434,7 @@ sql_variant
 ~~END~~
 
 
-SELECT OBJECTPROPERTYEX(OBJECT_ID('objectpropertyex_basetype_view'), 'IsUserTable')
+SELECT OBJECTPROPERTYEX(OBJECT_ID('h2e72ab_objectpropertyex_basetype_view'), 'IsUserTable')
 GO
 ~~START~~
 sql_variant
@@ -443,7 +443,7 @@ sql_variant
 
 
 -- IsProcedure
-SELECT OBJECTPROPERTYEX(OBJECT_ID('objectpropertyex_basetype_proc'), 'IsProcedure')
+SELECT OBJECTPROPERTYEX(OBJECT_ID('h2e72ab_objectpropertyex_basetype_proc'), 'IsProcedure')
 GO
 ~~START~~
 sql_variant
@@ -451,7 +451,7 @@ sql_variant
 ~~END~~
 
 
-SELECT OBJECTPROPERTYEX(OBJECT_ID('objectpropertyex_basetype_table'), 'IsProcedure')
+SELECT OBJECTPROPERTYEX(OBJECT_ID('h2e72ab_objectpropertyex_basetype_table'), 'IsProcedure')
 GO
 ~~START~~
 sql_variant
@@ -460,7 +460,7 @@ sql_variant
 
 
 -- IsScalarFunction
-SELECT OBJECTPROPERTYEX(OBJECT_ID('objectpropertyex_basetype_function'), 'IsScalarFunction')
+SELECT OBJECTPROPERTYEX(OBJECT_ID('h2e72ab_objectpropertyex_basetype_function'), 'IsScalarFunction')
 GO
 ~~START~~
 sql_variant
@@ -468,7 +468,7 @@ sql_variant
 ~~END~~
 
 
-SELECT OBJECTPROPERTYEX(OBJECT_ID('objectpropertyex_basetype_proc'), 'IsScalarFunction')
+SELECT OBJECTPROPERTYEX(OBJECT_ID('h2e72ab_objectpropertyex_basetype_proc'), 'IsScalarFunction')
 GO
 ~~START~~
 sql_variant
@@ -477,7 +477,7 @@ sql_variant
 
 
 -- IsTableFunction
-SELECT OBJECTPROPERTYEX(OBJECT_ID('objectpropertyex_tvf'), 'IsTableFunction')
+SELECT OBJECTPROPERTYEX(OBJECT_ID('h2e72ab_objectpropertyex_tvf'), 'IsTableFunction')
 GO
 ~~START~~
 sql_variant
@@ -485,7 +485,7 @@ sql_variant
 ~~END~~
 
 
-SELECT OBJECTPROPERTYEX(OBJECT_ID('objectpropertyex_basetype_table'), 'IsTableFunction')
+SELECT OBJECTPROPERTYEX(OBJECT_ID('h2e72ab_objectpropertyex_basetype_table'), 'IsTableFunction')
 GO
 ~~START~~
 sql_variant
@@ -494,7 +494,7 @@ sql_variant
 
 
 -- IsInlineFunction
-SELECT OBJECTPROPERTYEX(OBJECT_ID('objectpropertyex_itvf'), 'IsInlineFunction')
+SELECT OBJECTPROPERTYEX(OBJECT_ID('h2e72ab_objectpropertyex_itvf'), 'IsInlineFunction')
 GO
 ~~START~~
 sql_variant
@@ -502,7 +502,7 @@ sql_variant
 ~~END~~
 
 
-SELECT OBJECTPROPERTYEX(OBJECT_ID('objectpropertyex_tvf'), 'IsInlineFunction')
+SELECT OBJECTPROPERTYEX(OBJECT_ID('h2e72ab_objectpropertyex_tvf'), 'IsInlineFunction')
 GO
 ~~START~~
 sql_variant
@@ -512,7 +512,7 @@ sql_variant
 
 -- IsPrimaryKey
 SELECT OBJECTPROPERTYEX(
-    (SELECT object_id FROM sys.key_constraints WHERE name = 'objectpropertyex_pk'),
+    (SELECT object_id FROM sys.key_constraints WHERE name = 'h2e72ab_objectpropertyex_pk'),
     'IsPrimaryKey')
 GO
 ~~START~~
@@ -521,7 +521,7 @@ sql_variant
 ~~END~~
 
 
-SELECT OBJECTPROPERTYEX(OBJECT_ID('objectpropertyex_basetype_table'), 'IsPrimaryKey')
+SELECT OBJECTPROPERTYEX(OBJECT_ID('h2e72ab_objectpropertyex_basetype_table'), 'IsPrimaryKey')
 GO
 ~~START~~
 sql_variant
@@ -532,7 +532,7 @@ sql_variant
 
 -- =============== ExecIsQuotedIdentOn / ExecIsAnsiNullsOn ===============
 -- These return 1 for applicable objects (procs, functions, views, triggers)
-SELECT OBJECTPROPERTYEX(OBJECT_ID('objectpropertyex_basetype_proc'), 'ExecIsQuotedIdentOn')
+SELECT OBJECTPROPERTYEX(OBJECT_ID('h2e72ab_objectpropertyex_basetype_proc'), 'ExecIsQuotedIdentOn')
 GO
 ~~START~~
 sql_variant
@@ -540,7 +540,7 @@ sql_variant
 ~~END~~
 
 
-SELECT OBJECTPROPERTYEX(OBJECT_ID('objectpropertyex_basetype_function'), 'ExecIsAnsiNullsOn')
+SELECT OBJECTPROPERTYEX(OBJECT_ID('h2e72ab_objectpropertyex_basetype_function'), 'ExecIsAnsiNullsOn')
 GO
 ~~START~~
 sql_variant
@@ -549,7 +549,7 @@ sql_variant
 
 
 -- Not applicable to tables - should return NULL
-SELECT OBJECTPROPERTYEX(OBJECT_ID('objectpropertyex_basetype_table'), 'ExecIsQuotedIdentOn')
+SELECT OBJECTPROPERTYEX(OBJECT_ID('h2e72ab_objectpropertyex_basetype_table'), 'ExecIsQuotedIdentOn')
 GO
 ~~START~~
 sql_variant
@@ -557,7 +557,7 @@ sql_variant
 ~~END~~
 
 
-SELECT OBJECTPROPERTYEX(OBJECT_ID('objectpropertyex_basetype_table'), 'ExecIsAnsiNullsOn')
+SELECT OBJECTPROPERTYEX(OBJECT_ID('h2e72ab_objectpropertyex_basetype_table'), 'ExecIsAnsiNullsOn')
 GO
 ~~START~~
 sql_variant
@@ -568,11 +568,11 @@ sql_variant
 
 -- =============== Cross-database scoping ===============
 -- Object from another database should return NULL in current database context
-USE objectpropertyex_otherdb
+USE h2e72ab_objectpropertyex_otherdb
 GO
 
 -- Object from default database should not be visible here
-SELECT OBJECTPROPERTYEX(OBJECT_ID('objectpropertyex_basetype_table'), 'BaseType')
+SELECT OBJECTPROPERTYEX(OBJECT_ID('h2e72ab_objectpropertyex_basetype_table'), 'BaseType')
 GO
 ~~START~~
 sql_variant
@@ -595,7 +595,7 @@ sql_variant
 
 
 -- =============== Unknown property name ===============
-SELECT OBJECTPROPERTYEX(OBJECT_ID('objectpropertyex_basetype_table'), 'NonExistentProperty')
+SELECT OBJECTPROPERTYEX(OBJECT_ID('h2e72ab_objectpropertyex_basetype_table'), 'NonExistentProperty')
 GO
 ~~START~~
 sql_variant
@@ -606,7 +606,7 @@ sql_variant
 
 -- =============== IsTrigger ===============
 SELECT OBJECTPROPERTYEX(
-    (SELECT object_id FROM sys.triggers WHERE name = 'objectpropertyex_test_trigger'),
+    (SELECT object_id FROM sys.triggers WHERE name = 'h2e72ab_objectpropertyex_test_trigger'),
     'IsTrigger')
 GO
 ~~START~~
@@ -615,7 +615,7 @@ sql_variant
 ~~END~~
 
 
-SELECT OBJECTPROPERTYEX(OBJECT_ID('objectpropertyex_basetype_table'), 'IsTrigger')
+SELECT OBJECTPROPERTYEX(OBJECT_ID('h2e72ab_objectpropertyex_basetype_table'), 'IsTrigger')
 GO
 ~~START~~
 sql_variant
@@ -624,10 +624,10 @@ sql_variant
 
 
 
--- tsql user=objectpropertyex_test_login password=12345678
+-- tsql user=h2e72ab_objectpropertyex_test_login password=12345678
 -- =============== ACL tests ===============
 -- User with INSERT only should see BaseType (matches SQL Server behavior)
-SELECT OBJECTPROPERTYEX((SELECT oid_val FROM objectpropertyex_oid_helper WHERE name='basetype_table'), 'BaseType') AS basetype_insert_only;
+SELECT OBJECTPROPERTYEX((SELECT oid_val FROM h2e72ab_objectpropertyex_oid_helper WHERE name='basetype_table'), 'BaseType') AS basetype_insert_only;
 GO
 ~~START~~
 sql_variant
@@ -636,7 +636,7 @@ U
 
 
 -- User with UPDATE only should see BaseType
-SELECT OBJECTPROPERTYEX((SELECT oid_val FROM objectpropertyex_oid_helper WHERE name='specialinput_table'), 'BaseType') AS basetype_update_only;
+SELECT OBJECTPROPERTYEX((SELECT oid_val FROM h2e72ab_objectpropertyex_oid_helper WHERE name='specialinput_table'), 'BaseType') AS basetype_update_only;
 GO
 ~~START~~
 sql_variant
@@ -645,7 +645,7 @@ U
 
 
 -- User with DELETE only should see BaseType
-SELECT OBJECTPROPERTYEX((SELECT oid_val FROM objectpropertyex_oid_helper WHERE name='trigger_table'), 'BaseType') AS basetype_delete_only;
+SELECT OBJECTPROPERTYEX((SELECT oid_val FROM h2e72ab_objectpropertyex_oid_helper WHERE name='trigger_table'), 'BaseType') AS basetype_delete_only;
 GO
 ~~START~~
 sql_variant
@@ -654,7 +654,7 @@ U
 
 
 -- User with REFERENCES only should see BaseType
-SELECT OBJECTPROPERTYEX((SELECT oid_val FROM objectpropertyex_oid_helper WHERE name='noindex_table'), 'BaseType') AS basetype_references_only;
+SELECT OBJECTPROPERTYEX((SELECT oid_val FROM h2e72ab_objectpropertyex_oid_helper WHERE name='noindex_table'), 'BaseType') AS basetype_references_only;
 GO
 ~~START~~
 sql_variant
@@ -663,7 +663,7 @@ U
 
 
 -- User with no permission on this object should get NULL
-SELECT OBJECTPROPERTYEX((SELECT oid_val FROM objectpropertyex_oid_helper WHERE name='basetype_view'), 'BaseType') AS basetype_no_perm;
+SELECT OBJECTPROPERTYEX((SELECT oid_val FROM h2e72ab_objectpropertyex_oid_helper WHERE name='basetype_view'), 'BaseType') AS basetype_no_perm;
 GO
 ~~START~~
 sql_variant
@@ -671,10 +671,10 @@ sql_variant
 ~~END~~
 
 
--- tsql user=objectpropertyex_perm_login password=12345678
+-- tsql user=h2e72ab_objectpropertyex_perm_login password=12345678
 -- =============== Permission edge cases ===============
 -- No permissions: should return NULL
-SELECT OBJECTPROPERTYEX((SELECT oid_val FROM objectpropertyex_oid_helper WHERE name='perm_table'), 'BaseType')
+SELECT OBJECTPROPERTYEX((SELECT oid_val FROM h2e72ab_objectpropertyex_oid_helper WHERE name='perm_table'), 'BaseType')
 GO
 ~~START~~
 sql_variant
@@ -683,7 +683,7 @@ sql_variant
 
 
 -- No permissions on parent table: trigger should return NULL
-SELECT OBJECTPROPERTYEX((SELECT oid_val FROM objectpropertyex_oid_helper WHERE name='perm_trigger'), 'BaseType')
+SELECT OBJECTPROPERTYEX((SELECT oid_val FROM h2e72ab_objectpropertyex_oid_helper WHERE name='perm_trigger'), 'BaseType')
 GO
 ~~START~~
 sql_variant
@@ -693,26 +693,11 @@ sql_variant
 
 -- tsql
 -- Grant only SELECT
-GRANT SELECT ON objectpropertyex_perm_table TO objectpropertyex_perm_user
+GRANT SELECT ON h2e72ab_objectpropertyex_perm_table TO h2e72ab_objectpropertyex_perm_user
 GO
 
--- tsql user=objectpropertyex_perm_login password=12345678
-SELECT OBJECTPROPERTYEX((SELECT oid_val FROM objectpropertyex_oid_helper WHERE name='perm_table'), 'BaseType')
-GO
-~~START~~
-sql_variant
-U 
-~~END~~
-
-
--- tsql
-REVOKE SELECT ON objectpropertyex_perm_table FROM objectpropertyex_perm_user
-GO
-GRANT INSERT ON objectpropertyex_perm_table TO objectpropertyex_perm_user
-GO
-
--- tsql user=objectpropertyex_perm_login password=12345678
-SELECT OBJECTPROPERTYEX((SELECT oid_val FROM objectpropertyex_oid_helper WHERE name='perm_table'), 'BaseType')
+-- tsql user=h2e72ab_objectpropertyex_perm_login password=12345678
+SELECT OBJECTPROPERTYEX((SELECT oid_val FROM h2e72ab_objectpropertyex_oid_helper WHERE name='perm_table'), 'BaseType')
 GO
 ~~START~~
 sql_variant
@@ -721,13 +706,13 @@ U
 
 
 -- tsql
-REVOKE INSERT ON objectpropertyex_perm_table FROM objectpropertyex_perm_user
+REVOKE SELECT ON h2e72ab_objectpropertyex_perm_table FROM h2e72ab_objectpropertyex_perm_user
 GO
-GRANT UPDATE ON objectpropertyex_perm_table TO objectpropertyex_perm_user
+GRANT INSERT ON h2e72ab_objectpropertyex_perm_table TO h2e72ab_objectpropertyex_perm_user
 GO
 
--- tsql user=objectpropertyex_perm_login password=12345678
-SELECT OBJECTPROPERTYEX((SELECT oid_val FROM objectpropertyex_oid_helper WHERE name='perm_table'), 'BaseType')
+-- tsql user=h2e72ab_objectpropertyex_perm_login password=12345678
+SELECT OBJECTPROPERTYEX((SELECT oid_val FROM h2e72ab_objectpropertyex_oid_helper WHERE name='perm_table'), 'BaseType')
 GO
 ~~START~~
 sql_variant
@@ -736,13 +721,13 @@ U
 
 
 -- tsql
-REVOKE UPDATE ON objectpropertyex_perm_table FROM objectpropertyex_perm_user
+REVOKE INSERT ON h2e72ab_objectpropertyex_perm_table FROM h2e72ab_objectpropertyex_perm_user
 GO
-GRANT DELETE ON objectpropertyex_perm_table TO objectpropertyex_perm_user
+GRANT UPDATE ON h2e72ab_objectpropertyex_perm_table TO h2e72ab_objectpropertyex_perm_user
 GO
 
--- tsql user=objectpropertyex_perm_login password=12345678
-SELECT OBJECTPROPERTYEX((SELECT oid_val FROM objectpropertyex_oid_helper WHERE name='perm_table'), 'BaseType')
+-- tsql user=h2e72ab_objectpropertyex_perm_login password=12345678
+SELECT OBJECTPROPERTYEX((SELECT oid_val FROM h2e72ab_objectpropertyex_oid_helper WHERE name='perm_table'), 'BaseType')
 GO
 ~~START~~
 sql_variant
@@ -751,14 +736,29 @@ U
 
 
 -- tsql
-REVOKE DELETE ON objectpropertyex_perm_table FROM objectpropertyex_perm_user
+REVOKE UPDATE ON h2e72ab_objectpropertyex_perm_table FROM h2e72ab_objectpropertyex_perm_user
 GO
-GRANT REFERENCES ON objectpropertyex_perm_table TO objectpropertyex_perm_user
+GRANT DELETE ON h2e72ab_objectpropertyex_perm_table TO h2e72ab_objectpropertyex_perm_user
 GO
 
--- tsql user=objectpropertyex_perm_login password=12345678
+-- tsql user=h2e72ab_objectpropertyex_perm_login password=12345678
+SELECT OBJECTPROPERTYEX((SELECT oid_val FROM h2e72ab_objectpropertyex_oid_helper WHERE name='perm_table'), 'BaseType')
+GO
+~~START~~
+sql_variant
+U 
+~~END~~
+
+
+-- tsql
+REVOKE DELETE ON h2e72ab_objectpropertyex_perm_table FROM h2e72ab_objectpropertyex_perm_user
+GO
+GRANT REFERENCES ON h2e72ab_objectpropertyex_perm_table TO h2e72ab_objectpropertyex_perm_user
+GO
+
+-- tsql user=h2e72ab_objectpropertyex_perm_login password=12345678
 -- REFERENCES only: table visible
-SELECT OBJECTPROPERTYEX((SELECT oid_val FROM objectpropertyex_oid_helper WHERE name='perm_table'), 'BaseType')
+SELECT OBJECTPROPERTYEX((SELECT oid_val FROM h2e72ab_objectpropertyex_oid_helper WHERE name='perm_table'), 'BaseType')
 GO
 ~~START~~
 sql_variant
@@ -767,7 +767,7 @@ U
 
 
 -- REFERENCES on parent: trigger visible
-SELECT OBJECTPROPERTYEX((SELECT oid_val FROM objectpropertyex_oid_helper WHERE name='perm_trigger'), 'BaseType')
+SELECT OBJECTPROPERTYEX((SELECT oid_val FROM h2e72ab_objectpropertyex_oid_helper WHERE name='perm_trigger'), 'BaseType')
 GO
 ~~START~~
 sql_variant
@@ -776,12 +776,12 @@ TR
 
 
 -- tsql
-REVOKE REFERENCES ON objectpropertyex_perm_table FROM objectpropertyex_perm_user
+REVOKE REFERENCES ON h2e72ab_objectpropertyex_perm_table FROM h2e72ab_objectpropertyex_perm_user
 GO
 
--- tsql user=objectpropertyex_perm_login password=12345678
+-- tsql user=h2e72ab_objectpropertyex_perm_login password=12345678
 -- No permissions again: should return NULL
-SELECT OBJECTPROPERTYEX((SELECT oid_val FROM objectpropertyex_oid_helper WHERE name='perm_table'), 'BaseType')
+SELECT OBJECTPROPERTYEX((SELECT oid_val FROM h2e72ab_objectpropertyex_oid_helper WHERE name='perm_table'), 'BaseType')
 GO
 ~~START~~
 sql_variant
@@ -811,7 +811,7 @@ V
 
 
 -- Object in another database should NOT be visible from master
-SELECT OBJECTPROPERTYEX((SELECT oid_val FROM objectpropertyex_oid_helper WHERE name='otherdb_table'), 'BaseType') AS other_db_hidden
+SELECT OBJECTPROPERTYEX((SELECT oid_val FROM h2e72ab_objectpropertyex_oid_helper WHERE name='otherdb_table'), 'BaseType') AS other_db_hidden
 GO
 ~~START~~
 sql_variant
