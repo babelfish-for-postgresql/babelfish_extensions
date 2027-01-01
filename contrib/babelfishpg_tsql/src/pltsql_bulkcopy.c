@@ -37,7 +37,9 @@
 #include "utils/lsyscache.h"
 #include "utils/rel.h"
 #include "utils/rls.h"
+#include "guc.h"
 #include "pltsql.h"
+#include "stable_func_persisted.h"
 
 /*
  * No more than this many tuples per CopyMultiInsertBuffer
@@ -104,6 +106,9 @@ BulkCopy(BulkCopyStmt *stmt, uint64 *processed)
 			stmt->cstate = BeginBulkCopy(rel, attnums);
 		else
 			stmt->cstate->rel = rel;
+
+		/* Bulk copy has no PlannedStmt, so validate its target explicitly. */
+		guc_check_dml_relation(rel, CMD_INSERT);
 
 		*processed = ExecuteBulkCopy(stmt->cstate, stmt->nrow, stmt->ncol, stmt->Values, stmt->Nulls);
 		stmt->rows_processed += *processed;

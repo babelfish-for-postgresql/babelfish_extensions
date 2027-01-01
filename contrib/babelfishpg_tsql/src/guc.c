@@ -87,6 +87,7 @@ bool		pltsql_enable_alter_owner_from_pg = false;
 bool		pltsql_enable_rename_from_pg = false;
 bool		pltsql_enable_antlr_parse_cache = false;
 bool		pltsql_validate_antlr_parse_cache = false;
+bool		pltsql_enable_stable_func_persisted = false;
 
 static const struct config_enum_entry explain_format_options[] = {
 	{"text", EXPLAIN_FORMAT_TEXT, false},
@@ -484,6 +485,7 @@ assign_ansi_defaults(bool newval, void *extra)
 	}
 	else if (newval)
 	{
+		/* These are set directly below, bypassing their own assign hooks */
 		pltsql_ansi_nulls = true;
 		/* Call the assign hook function for ANSI_NULLS as well */
 		assign_transform_null_equals(true, NULL);
@@ -510,6 +512,7 @@ assign_ansi_defaults(bool newval, void *extra)
 	 */
 	else
 	{
+		/* These are set directly below, bypassing their own assign hooks */
 		pltsql_ansi_nulls = false;
 		/* Call the assign hook function for ANSI_NULLS as well */
 		assign_transform_null_equals(false, NULL);
@@ -1394,6 +1397,20 @@ define_custom_variables(void)
 							 PGC_SUSET,
 							 GUC_NOT_IN_SAMPLE | GUC_NO_RESET_ALL | GUC_SUPERUSER_ONLY,
 							 NULL, NULL, NULL);
+
+	/*
+	 * GUC to allow whitelisted STABLE functions in PERSISTED computed-column
+	 * DDL.  Runtime SELECT re-evaluation is relation-driven and cannot be
+	 * disabled by changing this session setting.
+	 */
+	DefineCustomBoolVariable("babelfishpg_tsql.enable_stable_functions_in_computed_columns",
+							 gettext_noop("Allows whitelisted STABLE functions in PERSISTED computed-column DDL"),
+							 NULL,
+							 &pltsql_enable_stable_func_persisted,
+							 false,
+							 PGC_USERSET,
+							 GUC_NOT_IN_SAMPLE | GUC_DISALLOW_IN_FILE | GUC_DISALLOW_IN_AUTO_FILE,
+							 NULL, NULL, NULL);
 }
 
 int			escape_hatch_storage_options = EH_IGNORE;
@@ -1844,7 +1861,6 @@ define_escape_hatch_variables(void)
 							 PGC_USERSET,
 							 GUC_NOT_IN_SAMPLE | GUC_DISALLOW_IN_FILE | GUC_DISALLOW_IN_AUTO_FILE,
 							 NULL, NULL, NULL);
-
 #ifdef USE_ASSERT_CHECKING
 	check_escape_hatch_values();
 #endif

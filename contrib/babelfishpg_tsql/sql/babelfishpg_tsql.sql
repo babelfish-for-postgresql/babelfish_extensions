@@ -4150,7 +4150,7 @@ BEGIN
    	LEFT OUTER JOIN sys.all_parameters AS p 
 	ON (v.column_name = p.name OR (v.column_name = '@RETURN_VALUE' AND p.parameter_id = 0))
 	AND p.object_id = object_id(PG_CATALOG.CONCAT(@procedure_schema, '.', @procedure_name))
-	-- alias types are described by their base type (a CURSOR parameter's is int). sysname is
+	-- alias types use their base type (a CURSOR parameter uses int). sysname is
 	-- described as nvarchar(128), as in SQL Server, because sys.types lists it as a base type.
 	CROSS APPLY (SELECT CAST(CASE WHEN TYPE_NAME(p.system_type_id) = 'sysname' THEN 'nvarchar'
 		ELSE COALESCE(TYPE_NAME(p.system_type_id), v.type_name) END AS sys.sysname)) AS bt(type_name)

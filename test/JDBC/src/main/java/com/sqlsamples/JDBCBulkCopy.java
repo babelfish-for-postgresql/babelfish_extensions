@@ -15,7 +15,8 @@ import static com.sqlsamples.HandleException.handleSQLExceptionWithFile;
 
 public class JDBCBulkCopy {
 
-    void executeInsertBulk(Connection con_bbl, String destinationTable, String sourceTable, Logger logger, BufferedWriter bw)
+    void executeInsertBulk(Connection con_bbl, String destinationTable, String sourceTable,
+                           int mappedColumnCount, Logger logger, BufferedWriter bw)
     {
         ResultSet rsSourceData = null;
         Statement stmt_sql = null;
@@ -30,6 +31,9 @@ public class JDBCBulkCopy {
         try {
             SQLServerBulkCopy bulkCopy = new SQLServerBulkCopy(con_bbl);
             bulkCopy.setDestinationTableName(destinationTable);
+            for (int column = 1; column <= mappedColumnCount; column++) {
+                bulkCopy.addColumnMapping(column, column);
+            }
             bulkCopy.writeToServer(rsSourceData);
 
             /* To fetch the rowcount we have added this implicit query. */

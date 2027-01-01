@@ -233,7 +233,9 @@ public class batch_run {
                     String[] result = strLine.split("#!#");
                     String sourceTable = result[1];
                     String destinationTable = result[2];
-                    jdbcBulkCopy.executeInsertBulk(con_bbl, destinationTable, sourceTable, logger, bw);
+                    int mappedColumnCount = result.length > 3 ? Integer.parseInt(result[3]) : 0;
+                    jdbcBulkCopy.executeInsertBulk(con_bbl, destinationTable, sourceTable,
+                            mappedColumnCount, logger, bw);
                 } else if (strLine.startsWith("dbmeta")) {
                     bw.write(strLine);
                     bw.newLine();

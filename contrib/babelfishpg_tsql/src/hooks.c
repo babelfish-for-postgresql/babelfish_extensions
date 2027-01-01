@@ -112,6 +112,7 @@
 #include "table_variable_mvcc.h"
 #include "bbf_parallel_query.h"
 #include "extendedproperty.h"
+#include "stable_func_persisted.h"
 
 #ifdef USE_LIBXML
 #include <libxml/tree.h>
@@ -277,6 +278,7 @@ static bool is_bbf_db_ddladmin_operation(Oid namespaceId);
  * 			Planner Hook
  *****************************************/
 static PlannedStmt *pltsql_planner_hook(Query *parse, const char *query_string, int cursorOptions, ParamListInfo boundParams);
+static Query *pltsql_rewrite_stable_persisted_columns(PlannerInfo *root, Query *query);
 
 /*****************************************
  * 			parser Hook
@@ -351,6 +353,7 @@ static ExecutorStart_hook_type prev_ExecutorStart = NULL;
 static ExecutorRun_hook_type prev_ExecutorRun = NULL;
 static ExecutorFinish_hook_type prev_ExecutorFinish = NULL;
 static ExecutorEnd_hook_type prev_ExecutorEnd = NULL;
+persisted_col_dml_hook_type prev_persisted_col_dml_hook = NULL;
 static GetNewObjectId_hook_type prev_GetNewObjectId_hook = NULL;
 static GetNewTempObjectId_hook_type prev_GetNewTempObjectId_hook = NULL;
 static GetNewTempOidWithIndex_hook_type prev_GetNewTempOidWithIndex_hook = NULL;
@@ -373,6 +376,7 @@ static print_pltsql_function_arguments_hook_type prev_print_pltsql_function_argu
 static pltsql_substitute_simple_column_names_hook_type prev_pltsql_substitute_simple_column_names_hook = NULL;
 static planner_hook_type prev_planner_hook = NULL;
 static transform_check_constraint_expr_hook_type prev_transform_check_constraint_expr_hook = NULL;
+persisted_col_hook_type prev_persisted_col_hook = NULL;
 static validate_var_datatype_scale_hook_type prev_validate_var_datatype_scale_hook = NULL;
 static modify_RangeTblFunction_tupdesc_hook_type prev_modify_RangeTblFunction_tupdesc_hook = NULL;
 static fill_missing_values_in_copyfrom_hook_type prev_fill_missing_values_in_copyfrom_hook = NULL;
@@ -402,6 +406,7 @@ static bbf_execute_grantstmt_as_dbsecadmin_hook_type prev_bbf_execute_grantstmt_
 static bbf_check_member_has_direct_priv_to_grant_role_hook_type prev_bbf_check_member_has_direct_priv_to_grant_role_hook = NULL;
 static validateCachedPlanSearchPath_hook_type prev_validateCachedPlanSearchPath_hook = NULL;
 static pre_QueryRewrite_hook_type prev_pre_QueryRewrite_hook = NULL;
+static persisted_col_rewrite_hook_type prev_persisted_col_rewrite_hook = NULL;
 ExecInitParallelPlan_hook_type prev_ExecInitParallelPlan_hook = NULL;
 ParallelQueryMain_hook_type prev_ParallelQueryMain_hook = NULL;
 #ifdef USE_LIBXML
@@ -497,6 +502,9 @@ InstallExtendedHooks(void)
 	prev_ExecutorEnd = ExecutorEnd_hook;
 	ExecutorEnd_hook = pltsql_ExecutorEnd;
 
+	prev_persisted_col_dml_hook = persisted_col_dml_hook;
+	persisted_col_dml_hook = guc_check_dml_relation;
+
 	prev_GetNewObjectId_hook = GetNewObjectId_hook;
 	GetNewObjectId_hook = pltsql_GetNewObjectId;
 
@@ -567,6 +575,10 @@ InstallExtendedHooks(void)
 	planner_hook = pltsql_planner_hook;
 	prev_transform_check_constraint_expr_hook = transform_check_constraint_expr_hook;
 	transform_check_constraint_expr_hook = transform_like_in_add_constraint;
+
+	/* Hook for computed column expressions */
+	prev_persisted_col_hook = persisted_col_hook;
+	persisted_col_hook = stable_persisted_hook;
 
 	prev_validate_var_datatype_scale_hook = validate_var_datatype_scale_hook;
 	validate_var_datatype_scale_hook = pltsql_validate_var_datatype_scale;
@@ -684,6 +696,9 @@ InstallExtendedHooks(void)
 	prev_pre_QueryRewrite_hook = pre_QueryRewrite_hook;
 	pre_QueryRewrite_hook = repair_broken_views;
 
+	prev_persisted_col_rewrite_hook = persisted_col_rewrite_hook;
+	persisted_col_rewrite_hook = pltsql_rewrite_stable_persisted_columns;
+
 	walk_view_rule_hook = mark_nodes_inside_view;
 
 	handle_target_view_hook = tsql_handle_target_view_hook;
@@ -720,6 +735,7 @@ UninstallExtendedHooks(void)
 	ExecutorRun_hook = prev_ExecutorRun;
 	ExecutorFinish_hook = prev_ExecutorFinish;
 	ExecutorEnd_hook = prev_ExecutorEnd;
+	persisted_col_dml_hook = prev_persisted_col_dml_hook;
 	GetNewObjectId_hook = prev_GetNewObjectId_hook;
 	GetNewTempObjectId_hook = prev_GetNewTempObjectId_hook;
 	GetNewTempOidWithIndex_hook = prev_GetNewTempOidWithIndex_hook;
@@ -741,6 +757,7 @@ UninstallExtendedHooks(void)
 	pltsql_substitute_simple_column_names_hook = prev_pltsql_substitute_simple_column_names_hook;
 	planner_hook = prev_planner_hook;
 	transform_check_constraint_expr_hook = prev_transform_check_constraint_expr_hook;
+	persisted_col_hook = prev_persisted_col_hook;
 	validate_var_datatype_scale_hook = prev_validate_var_datatype_scale_hook;
 	modify_RangeTblFunction_tupdesc_hook = prev_modify_RangeTblFunction_tupdesc_hook;
 	fill_missing_values_in_copyfrom_hook = prev_fill_missing_values_in_copyfrom_hook;
@@ -771,6 +788,7 @@ UninstallExtendedHooks(void)
 	bbf_check_member_has_direct_priv_to_grant_role_hook = prev_bbf_check_member_has_direct_priv_to_grant_role_hook;
 	validateCachedPlanSearchPath_hook = prev_validateCachedPlanSearchPath_hook;
 	pre_QueryRewrite_hook = prev_pre_QueryRewrite_hook;
+	persisted_col_rewrite_hook = prev_persisted_col_rewrite_hook;
 	#ifdef USE_LIBXML
 	openxml_set_namespaces_hook = prev_openxml_set_namespaces_hook;
 	#endif
@@ -5607,6 +5625,22 @@ update_rte_perms_info_walker(Node *node, void *context)
 	return expression_tree_walker(node, update_rte_perms_info_walker, NULL);
 }
 
+/*
+ * Re-evaluate PERSISTED computed columns that use whitelisted STABLE
+ * functions when the current T-SQL SET options differ from the required
+ * values.  This engine hook is dedicated to the Babelfish rewrite and does
+ * not define ordering or composition semantics with another callback.
+ */
+static Query *
+pltsql_rewrite_stable_persisted_columns(PlannerInfo *root, Query *query)
+{
+	if (sql_dialect == SQL_DIALECT_TSQL &&
+		has_mismatched_set_options())
+		query_rewrite_persisted(root, query);
+
+	return query;
+}
+
 static PlannedStmt *
 pltsql_planner_hook(Query *parse, const char *query_string, int cursorOptions, ParamListInfo boundParams)
 {
@@ -5622,7 +5656,6 @@ pltsql_planner_hook(Query *parse, const char *query_string, int cursorOptions, P
 	 */
 	if (sql_dialect == SQL_DIALECT_TSQL)
 		check_xmlnodes_column_usage(parse, NULL);
-
 	if (pltsql_explain_analyze)
 	{
 		estate = get_current_tsql_estate();
