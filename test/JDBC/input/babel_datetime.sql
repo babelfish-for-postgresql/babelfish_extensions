@@ -1,42 +1,42 @@
 -- Test datetime default value
-create table t1 (a datetime, b int)
+create table h10f22d_t1 (a datetime, b int)
 go
-insert into t1 (b) values (1)
+insert into h10f22d_t1 (b) values (1)
 go
-select a from t1 where b = 1
+select a from h10f22d_t1 where b = 1
 go
 
 -- Testing inserting into the table
-create table datetime_testing ( dt DATETIME )
+create table h10f22d_datetime_testing ( dt DATETIME )
 go
-INSERT INTO datetime_testing VALUES('1753-1-1 00:00:00.000')
+INSERT INTO h10f22d_datetime_testing VALUES('1753-1-1 00:00:00.000')
 go
-INSERT INTO datetime_testing VALUES('9999-12-31 23:59:59.998')
+INSERT INTO h10f22d_datetime_testing VALUES('9999-12-31 23:59:59.998')
 go
-INSERT INTO datetime_testing VALUES('1992-05-23 23:40:29.999')
+INSERT INTO h10f22d_datetime_testing VALUES('1992-05-23 23:40:29.999')
 go
-INSERT INTO datetime_testing VALUES('1992-05-23 23:40:30.000')
+INSERT INTO h10f22d_datetime_testing VALUES('1992-05-23 23:40:30.000')
 go
-INSERT INTO datetime_testing VALUES('1999-12-31 23:59:59.998')
+INSERT INTO h10f22d_datetime_testing VALUES('1999-12-31 23:59:59.998')
 go
-INSERT INTO datetime_testing VALUES('1999-12-31 23:59:59.999')
+INSERT INTO h10f22d_datetime_testing VALUES('1999-12-31 23:59:59.999')
 go
-INSERT INTO datetime_testing VALUES('23:40:29.999')
+INSERT INTO h10f22d_datetime_testing VALUES('23:40:29.999')
 go
-INSERT INTO datetime_testing VALUES('23:40:30.000')
+INSERT INTO h10f22d_datetime_testing VALUES('23:40:30.000')
 go
-INSERT INTO datetime_testing VALUES('2020-03-14')
+INSERT INTO h10f22d_datetime_testing VALUES('2020-03-14')
 go
-select * from datetime_testing
+select * from h10f22d_datetime_testing
 go
 
 -- Test comparision with datetime/smalldatetime/date
-select * from datetime_testing where dt >= smalldatetime('2000-01-01 00:00:59')
+select * from h10f22d_datetime_testing where dt >= smalldatetime('2000-01-01 00:00:59')
 go
-select * from datetime_testing where dt >= datetime('1992-05-23 23:40:00') 
+select * from h10f22d_datetime_testing where dt >= datetime('1992-05-23 23:40:00') 
                     and dt < datetime('1992-05-23 23:41:00')
 go
-select * from datetime_testing where dt < date('1992-05-24')
+select * from h10f22d_datetime_testing where dt < date('1992-05-24')
 go
 
 -- Test rounding (datetime rounds milliseconds to 0.000, 0.003, 0.007)
@@ -170,7 +170,7 @@ select pg_typeof(c1) FROM (SELECT '2016-12-26 23:30:05'::datetime as C1 UNION SE
 go
 
 -- Clean up
-drop table datetime_testing
+drop table h10f22d_datetime_testing
 go
-drop table t1
+drop table h10f22d_t1
 go

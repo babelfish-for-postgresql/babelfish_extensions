@@ -1,5 +1,5 @@
 -- tsql
-USE object_definition_db;
+USE hf677ba_object_definition_db;
 GO
 
 DROP PROC object_definition_proc;
@@ -38,11 +38,11 @@ GO
 USE master;
 GO
 
-DROP USER object_definition_master_user1
+DROP USER hf677ba_object_definition_master_user1
 GO
 
-DROP LOGIN object_definition_login1;
+DROP LOGIN hf677ba_object_definition_login1;
 GO
 
-DROP DATABASE object_definition_db;
+DROP DATABASE hf677ba_object_definition_db;
 GO

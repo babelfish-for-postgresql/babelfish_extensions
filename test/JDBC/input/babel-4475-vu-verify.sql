@@ -1,49 +1,49 @@
-select * from babel_4475_v1
+select * from h661c99_babel_4475_v1
 go
 
-select babel_4475_f1()
+select h661c99_babel_4475_f1()
 go
 
-exec babel_4475_p1
+exec h661c99_babel_4475_p1
 go
 
-select * from babel_4475_v2
+select * from h661c99_babel_4475_v2
 go
 
-select babel_4475_f2()
+select h661c99_babel_4475_f2()
 go
 
-exec babel_4475_p2
+exec h661c99_babel_4475_p2
 go
 
 EXEC sp_babelfish_configure 'babelfishpg_tsql.escape_hatch_rowversion', 'ignore';
 go
 
-select * from babel_4475_v3
+select * from h661c99_babel_4475_v3
 go
 
-exec babel_4475_p3
+exec h661c99_babel_4475_p3
 go
 
-select * from babel_4475_v4
+select * from h661c99_babel_4475_v4
 go
 
-exec babel_4475_p4
+exec h661c99_babel_4475_p4
 go
 
 EXEC sp_babelfish_configure 'babelfishpg_tsql.escape_hatch_rowversion', 'strict';
 go
 
-select definition from sys.sql_modules where object_id = object_id('babel_4475_v1')
+select definition from sys.sql_modules where object_id = object_id('h661c99_babel_4475_v1')
 go
 
-select definition from sys.sql_modules where object_id = object_id('babel_4475_v2')
+select definition from sys.sql_modules where object_id = object_id('h661c99_babel_4475_v2')
 go
 
-select definition from sys.sql_modules where object_id = object_id('babel_4475_v3')
+select definition from sys.sql_modules where object_id = object_id('h661c99_babel_4475_v3')
 go
 
-select definition from sys.sql_modules where object_id = object_id('babel_4475_v4')
+select definition from sys.sql_modules where object_id = object_id('h661c99_babel_4475_v4')
 go
 
 -- tests for validating typmod and maxlen

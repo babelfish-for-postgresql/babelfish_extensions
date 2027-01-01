@@ -1,27 +1,27 @@
-create table test1 (c1 VARCHAR(32))
+create table h1bcb56_test1 (c1 VARCHAR(32))
 GO
 
-insert test1 values ('This is a test.')
-GO
-~~ROW COUNT: 1~~
-
-
-insert test1 values ('This is test 2.')
+insert h1bcb56_test1 values ('This is a test.')
 GO
 ~~ROW COUNT: 1~~
 
 
-insert test1 values (' ')
+insert h1bcb56_test1 values ('This is test 2.')
 GO
 ~~ROW COUNT: 1~~
 
 
-insert test1 values ('')
+insert h1bcb56_test1 values (' ')
 GO
 ~~ROW COUNT: 1~~
 
 
-select hashbytes('md2', c1) from test1
+insert h1bcb56_test1 values ('')
+GO
+~~ROW COUNT: 1~~
+
+
+select hashbytes('md2', c1) from h1bcb56_test1
 GO
 ~~START~~
 varbinary
@@ -32,7 +32,7 @@ varbinary
 ~~END~~
 
 
-select hashbytes('md4', c1) from test1
+select hashbytes('md4', c1) from h1bcb56_test1
 GO
 ~~START~~
 varbinary
@@ -43,7 +43,7 @@ varbinary
 ~~END~~
 
 
-select hashbytes('md5', c1) from test1
+select hashbytes('md5', c1) from h1bcb56_test1
 GO
 ~~START~~
 varbinary
@@ -54,7 +54,7 @@ D41D8CD98F00B204E9800998ECF8427E
 ~~END~~
 
 
-select hashbytes('sha', c1) from test1
+select hashbytes('sha', c1) from h1bcb56_test1
 GO
 ~~START~~
 varbinary
@@ -65,7 +65,7 @@ DA39A3EE5E6B4B0D3255BFEF95601890AFD80709
 ~~END~~
 
 
-select hashbytes('sha1', c1) from test1
+select hashbytes('sha1', c1) from h1bcb56_test1
 GO
 ~~START~~
 varbinary
@@ -76,7 +76,7 @@ DA39A3EE5E6B4B0D3255BFEF95601890AFD80709
 ~~END~~
 
 
-select hashbytes('sha2_256', c1) from test1
+select hashbytes('sha2_256', c1) from h1bcb56_test1
 GO
 ~~START~~
 varbinary
@@ -87,7 +87,7 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855
 ~~END~~
 
 
-select hashbytes('sha2_512', c1) from test1
+select hashbytes('sha2_512', c1) from h1bcb56_test1
 GO
 ~~START~~
 varbinary
@@ -98,7 +98,7 @@ CF83E1357EEFB8BDF1542850D66D8007D620E4050B5715DC83F4A921D36CE9CE47D0D13C5D85F2B0
 ~~END~~
 
 
-select hashbytes('fake', c1) from test1
+select hashbytes('fake', c1) from h1bcb56_test1
 GO
 ~~START~~
 varbinary
@@ -111,32 +111,32 @@ varbinary
 
 
 
-create table test2 (c1 VARBINARY(32))
+create table h1bcb56_test2 (c1 VARBINARY(32))
 GO
 
-insert test2 values ('1234567890')
+insert h1bcb56_test2 values ('1234567890')
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: cannot coerce string literal to varbinary datatype)~~
 
 
-insert test2 values (1234567890)
+insert h1bcb56_test2 values (1234567890)
 GO
 ~~ROW COUNT: 1~~
 
 
-insert test2 values (0)
+insert h1bcb56_test2 values (0)
 GO
 ~~ROW COUNT: 1~~
 
 
-insert test2 values (1)
+insert h1bcb56_test2 values (1)
 GO
 ~~ROW COUNT: 1~~
 
 
-select hashbytes('md2', c1) from test2
+select hashbytes('md2', c1) from h1bcb56_test2
 GO
 ~~START~~
 varbinary
@@ -146,7 +146,7 @@ varbinary
 ~~END~~
 
 
-select hashbytes('md4', c1) from test2
+select hashbytes('md4', c1) from h1bcb56_test2
 GO
 ~~START~~
 varbinary
@@ -156,7 +156,7 @@ varbinary
 ~~END~~
 
 
-select hashbytes('md5', c1) from test2
+select hashbytes('md5', c1) from h1bcb56_test2
 GO
 ~~START~~
 varbinary
@@ -166,7 +166,7 @@ F1450306517624A57EAFBBF8ED995985
 ~~END~~
 
 
-select hashbytes('sha', c1) from test2
+select hashbytes('sha', c1) from h1bcb56_test2
 GO
 ~~START~~
 varbinary
@@ -176,7 +176,7 @@ varbinary
 ~~END~~
 
 
-select hashbytes('sha1', c1) from test2
+select hashbytes('sha1', c1) from h1bcb56_test2
 GO
 ~~START~~
 varbinary
@@ -186,7 +186,7 @@ varbinary
 ~~END~~
 
 
-select hashbytes('sha2_256', c1) from test2
+select hashbytes('sha2_256', c1) from h1bcb56_test2
 GO
 ~~START~~
 varbinary
@@ -196,7 +196,7 @@ B40711A88C7039756FB8A73827EABE2C0FE5A0346CA7E0A104ADC0FC764F528D
 ~~END~~
 
 
-select hashbytes('sha2_512', c1) from test2
+select hashbytes('sha2_512', c1) from h1bcb56_test2
 GO
 ~~START~~
 varbinary
@@ -206,7 +206,7 @@ EC2D57691D9B2D40182AC565032054B7D784BA96B18BCB5BE0BB4E70E3FB041EFF582C8AF66EE502
 ~~END~~
 
 
-select hashbytes('fake', c1) from test2
+select hashbytes('fake', c1) from h1bcb56_test2
 GO
 ~~START~~
 varbinary
@@ -217,9 +217,9 @@ varbinary
 
 
 
-drop table test1
+drop table h1bcb56_test1
 GO
 
-drop table test2
+drop table h1bcb56_test2
 GO
 

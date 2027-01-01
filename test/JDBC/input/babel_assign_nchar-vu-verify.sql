@@ -723,8 +723,8 @@ SELECT @nchar_test1, @nchar_test2
 GO
 
 -- Test Cases for NVARCHAR_TYPE
-DECLARE @nvarchar_test1 nvarchar_type = N'  abc🙂defghi🙂🙂    '
-DECLARE @nvarchar_test2 nvarchar_type = N'🎌こんにちは🌸世界🗾'
+DECLARE @nvarchar_test1 h1ccf7a_nvarchar_type = N'  abc🙂defghi🙂🙂    '
+DECLARE @nvarchar_test2 h1ccf7a_nvarchar_type = N'🎌こんにちは🌸世界🗾'
 SELECT @nvarchar_test1, @nvarchar_test2
 GO
 
@@ -735,34 +735,34 @@ SELECT @char_test1, @char_test2
 GO
 
 -- Test Cases for VARCHAR_TYPE
-DECLARE @varchar_test1 varchar_type = '  abc🙂defghi🙂🙂    '
-DECLARE @varchar_test2 varchar_type = 'Testing VARCHAR ✌🏻  '
+DECLARE @varchar_test1 h1ccf7a_varchar_type = '  abc🙂defghi🙂🙂    '
+DECLARE @varchar_test2 h1ccf7a_varchar_type = 'Testing VARCHAR ✌🏻  '
 SELECT @varchar_test1, @varchar_test2
 GO
 
 -- Testing with Special Characters
 DECLARE @nchar_special nchar_type = N'Special©®™€£¥'
-DECLARE @nvarchar_special nvarchar_type = N'Special©®™€£¥'
+DECLARE @nvarchar_special h1ccf7a_nvarchar_type = N'Special©®™€£¥'
 DECLARE @char_special char_type = 'Special©®™€£¥'
-DECLARE @varchar_special varchar_type = 'Special©®™€£¥'
+DECLARE @varchar_special h1ccf7a_varchar_type = 'Special©®™€£¥'
 
 SELECT @nchar_special, @nvarchar_special, @char_special, @varchar_special
 GO
 
 -- Testing with NULL values
 DECLARE @nchar_null nchar_type = NULL
-DECLARE @nvarchar_null nvarchar_type = NULL
+DECLARE @nvarchar_null h1ccf7a_nvarchar_type = NULL
 DECLARE @char_null char_type = NULL
-DECLARE @varchar_null varchar_type = NULL
+DECLARE @varchar_null h1ccf7a_varchar_type = NULL
 
 SELECT @nchar_null, @nvarchar_null, @char_null, @varchar_null
 GO
 
 -- Testing with Empty Strings
 DECLARE @nchar_empty nchar_type = N'';
-DECLARE @nvarchar_empty nvarchar_type = N'';
+DECLARE @nvarchar_empty h1ccf7a_nvarchar_type = N'';
 DECLARE @char_empty char_type = '';
-DECLARE @varchar_empty varchar_type = '';
+DECLARE @varchar_empty h1ccf7a_varchar_type = '';
 
 SELECT @nchar_empty AS 'NCHAR_Empty', LEN(@nchar_empty) AS 'Length1';
 SELECT @nvarchar_empty AS 'NVARCHAR_Empty', LEN(@nvarchar_empty) AS 'Length2';
@@ -777,24 +777,24 @@ SELECT
     -- Original Value
     @sourceString AS 'Original (NCHAR_type)',
     -- Convert to other Unicode types
-    CAST(@sourceString AS nvarchar_type) AS 'To NVARCHAR_type',
+    CAST(@sourceString AS h1ccf7a_nvarchar_type) AS 'To h1ccf7a_NVARCHAR_type',
     -- Convert to non-Unicode types
     CAST(@sourceString AS char_type) AS 'To CHAR_type',
-    CAST(@sourceString AS varchar_type) AS 'To VARCHAR_type',
+    CAST(@sourceString AS h1ccf7a_varchar_type) AS 'To h1ccf7a_VARCHAR_type',
     -- Convert to binary types
     CAST(@sourceString AS binary_type) AS 'To BINARY_type',
     CAST(@sourceString AS varbinary_type) AS 'To VARBINARY_type',
     -- Convert back from binary to string types
     CAST(CAST(@sourceString AS binary_type) AS nchar_type) AS 'BINARY back to NCHAR_type',
-    CAST(CAST(@sourceString AS varbinary_type) AS nvarchar_type) AS 'VARBINARY back to NVARCHAR_type',
+    CAST(CAST(@sourceString AS varbinary_type) AS h1ccf7a_nvarchar_type) AS 'VARBINARY back to h1ccf7a_NVARCHAR_type',
     -- Length comparisons
     LEN(@sourceString) AS 'Original Length'
 GO
 
 
 -- Test: Basic SET and SELECT operations
-DECLARE @varchar_var varchar_type;
-DECLARE @nvarchar_var nvarchar_type;
+DECLARE @varchar_var h1ccf7a_varchar_type;
+DECLARE @nvarchar_var h1ccf7a_nvarchar_type;
 DECLARE @char_var char_type;
 DECLARE @nchar_var nchar_type;
 

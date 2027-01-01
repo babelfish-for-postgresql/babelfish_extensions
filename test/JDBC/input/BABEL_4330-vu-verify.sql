@@ -1,25 +1,25 @@
-SELECT replace(a, 'a', 'c') FROM babel_4330_vu_prepare_t1;
+SELECT replace(a, 'a', 'c') FROM hc96be6_babel_4330_vu_prepare_t1;
 go
 
-SELECT * FROM babel_4330_vu_prepare_v1;
+SELECT * FROM hc96be6_babel_4330_vu_prepare_v1;
 go
 
 
-SELECT * FROM babel_4330_vu_prepare_f1();
+SELECT * FROM hc96be6_babel_4330_vu_prepare_f1();
 go
 
-EXEC babel_4330_vu_prepare_p1;
+EXEC hc96be6_babel_4330_vu_prepare_p1;
 GO
 
 
-DROP PROCEDURE babel_4330_vu_prepare_p1;
+DROP PROCEDURE hc96be6_babel_4330_vu_prepare_p1;
 GO
 
-DROP FUNCTION babel_4330_vu_prepare_f1;
+DROP FUNCTION hc96be6_babel_4330_vu_prepare_f1;
 GO
 
-DROP VIEW babel_4330_vu_prepare_v1;
+DROP VIEW hc96be6_babel_4330_vu_prepare_v1;
 GO
 
-DROP TABLE babel_4330_vu_prepare_t1;
+DROP TABLE hc96be6_babel_4330_vu_prepare_t1;
 GO

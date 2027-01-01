@@ -58,39 +58,39 @@ GO
 ~~ERROR (Message: syntax error near '.' at line 1 and character position 17)~~
 
 
-CREATE TABLE GEOSPATIALPOINTEMPTYdt (geom geometry, geog geography);
+CREATE TABLE h7d2478_GEOSPATIALPOINTEMPTYdt (geom geometry, geog geography);
 GO
 
-select .GEOSPATIALPOINTEMPTYdt.geom.STAsText() from GEOSPATIALPOINTEMPTYdt
-GO
-~~START~~
-nvarchar
-~~END~~
-
-
-select ..geom.STAsText() from GEOSPATIALPOINTEMPTYdt
+select .h7d2478_GEOSPATIALPOINTEMPTYdt.geom.STAsText() from h7d2478_GEOSPATIALPOINTEMPTYdt
 GO
 ~~START~~
 nvarchar
 ~~END~~
 
 
-select dbo.GEOSPATIALPOINTEMPTYdt.geom.STAsText() from GEOSPATIALPOINTEMPTYdt
+select ..geom.STAsText() from h7d2478_GEOSPATIALPOINTEMPTYdt
+GO
+~~START~~
+nvarchar
+~~END~~
+
+
+select dbo.h7d2478_GEOSPATIALPOINTEMPTYdt.geom.STAsText() from h7d2478_GEOSPATIALPOINTEMPTYdt
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: Remote procedure/function reference with 4-part object name is not currently supported in Babelfish)~~
 
 
-CREATE TABLE TestSpatialFunction_YourTableTemp ( ID INT PRIMARY KEY, PointColumn geometry ); 
+CREATE TABLE h7d2478_TestSpatialFunction_YourTableTemp ( ID INT PRIMARY KEY, PointColumn geometry ); 
 GO
 
-INSERT INTO TestSpatialFunction_YourTableTemp (ID, PointColumn) VALUES (1, geometry::Point(3.0, 4.0, 4326)), (2, geometry::Point(5.0, 6.0, 4326)), (3, geometry::Point(3.0, 4.0, 0));
+INSERT INTO h7d2478_TestSpatialFunction_YourTableTemp (ID, PointColumn) VALUES (1, geometry::Point(3.0, 4.0, 4326)), (2, geometry::Point(5.0, 6.0, 4326)), (3, geometry::Point(3.0, 4.0, 0));
 GO
 ~~ROW COUNT: 3~~
 
 
-SELECT TestSpatialFunction_YourTableTemp.PointColumn.STSrid from TestSpatialFunction_YourTableTemp
+SELECT h7d2478_TestSpatialFunction_YourTableTemp.PointColumn.STSrid from h7d2478_TestSpatialFunction_YourTableTemp
 GO
 ~~START~~
 int
@@ -100,7 +100,7 @@ int
 ~~END~~
 
 
-select PointColumn.STSrid from TestSpatialFunction_YourTableTemp
+select PointColumn.STSrid from h7d2478_TestSpatialFunction_YourTableTemp
 GO
 ~~START~~
 int
@@ -110,31 +110,31 @@ int
 ~~END~~
 
 
-select .PointColumn.STSrid from TestSpatialFunction_YourTableTemp
+select .PointColumn.STSrid from h7d2478_TestSpatialFunction_YourTableTemp
 GO
 ~~ERROR (Code: 33557097)~~
 
 ~~ERROR (Message: missing FROM-clause entry for table "pointcolumn")~~
 
 
-select .TestSpatialFunction_YourTableTemp.PointColumn.STSrid from TestSpatialFunction_YourTableTemp
+select .h7d2478_TestSpatialFunction_YourTableTemp.PointColumn.STSrid from h7d2478_TestSpatialFunction_YourTableTemp
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: syntax error near '.' at line 1 and character position 53)~~
+~~ERROR (Message: syntax error near '.' at line 1 and character position 61)~~
 
 
-select dbo.TestSpatialFunction_YourTableTemp.PointColumn.STSrid from TestSpatialFunction_YourTableTemp
+select dbo.h7d2478_TestSpatialFunction_YourTableTemp.PointColumn.STSrid from h7d2478_TestSpatialFunction_YourTableTemp
 GO
 ~~ERROR (Code: 33557097)~~
 
-~~ERROR (Message: The multi-part identifier "dbo.TestSpatialFunction_YourTableTemp.PointColumn.STSrid" could not be bound.)~~
+~~ERROR (Message: The multi-part identifier "dbo.h7d2478_TestSpatialFunction_YourTableTemp.PointColumn.STSrid" could not be bound.)~~
 
 
-drop table TestSpatialFunction_YourTableTemp
+drop table h7d2478_TestSpatialFunction_YourTableTemp
 GO
 
-drop table GEOSPATIALPOINTEMPTYdt
+drop table h7d2478_GEOSPATIALPOINTEMPTYdt
 GO
 
 drop table t5548;

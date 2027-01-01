@@ -103,10 +103,10 @@ GO
 
 
 -- Triggers
-CREATE TABLE tb(i INT);
+CREATE TABLE h608fcb_tb(i INT);
 GO
 
-CREATE TRIGGER t ON tb
+CREATE TRIGGER t ON h608fcb_tb
 FOR INSERT AS BEGIN
     USE db;
 	INSERT INTo t VALUES(1);
@@ -117,7 +117,7 @@ GO
 ~~ERROR (Message: a USE database statement is not allowed in a procedure, function or trigger.)~~
 
 
-CREATE TRIGGER t ON tb
+CREATE TRIGGER t ON h608fcb_tb
 AFTER DELETE AS
     DECLARE @cnt INT = 0
 	WHILE @cnt < @total
@@ -137,7 +137,7 @@ GO
 ~~ERROR (Message: a USE database statement is not allowed in a procedure, function or trigger.)~~
 
 
-DROP TABLE tb;
+DROP TABLE h608fcb_tb;
 GO
 
 -- Functions

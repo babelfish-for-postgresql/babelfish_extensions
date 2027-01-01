@@ -14,10 +14,10 @@ GO
 
 -- tsql
 -- test for ensuring proper login name for password based login works properly
-CREATE LOGIN babeluser with password='123';
+CREATE LOGIN h216c5c_babeluser with password='123';
 GO
 
 -- tsql
 -- test for ensuring that '\' is not allowed for password based login
-CREATE LOGIN [babel\babeluser] with password='123';
+CREATE LOGIN [babel\h216c5c_babeluser] with password='123';
 GO

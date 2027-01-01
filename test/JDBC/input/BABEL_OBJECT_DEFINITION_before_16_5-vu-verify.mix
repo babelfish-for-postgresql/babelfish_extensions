@@ -11,7 +11,7 @@ GO
 SELECT OBJECT_DEFINITION(OBJECT_ID('object_definition_t1'))
 GO
 
-USE object_definition_db;
+USE hf677ba_object_definition_db;
 GO
 
 -- Should return NULL
@@ -55,12 +55,12 @@ SELECT * FROM object_definition_v2;
 GO
 
 -- reset the login password
-ALTER LOGIN object_definition_login1 WITH PASSWORD = '12345678';
+ALTER LOGIN hf677ba_object_definition_login1 WITH PASSWORD = '12345678';
 GO
 
 -- Test dependency of user's permission on object
--- tsql      user=object_definition_login1 password=12345678
-USE object_definition_db;
+-- tsql      user=hf677ba_object_definition_login1 password=12345678
+USE hf677ba_object_definition_db;
 GO
 
 SELECT current_user;
@@ -83,8 +83,8 @@ GRANT SELECT ON object_definition_sch.object_definition_v1 TO object_definition_
 GO
 
 -- Test dependency of user's permission on object
--- tsql      user=object_definition_login1 password=12345678
-USE object_definition_db;
+-- tsql      user=hf677ba_object_definition_login1 password=12345678
+USE hf677ba_object_definition_db;
 GO
 
 SELECT OBJECT_DEFINITION(OBJECT_ID('object_definition_tvf'))
@@ -98,5 +98,5 @@ GO
 USE master;
 GO
 
-SELECT OBJECT_DEFINITION(OBJECT_ID('object_definition_db.dbo.object_definition_proc'))
+SELECT OBJECT_DEFINITION(OBJECT_ID('hf677ba_object_definition_db.dbo.object_definition_proc'))
 GO

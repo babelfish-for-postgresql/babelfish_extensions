@@ -1,23 +1,23 @@
 -- table type is only supported in tsql dialect
-CREATE TYPE tableType AS table(
+CREATE TYPE hf6eee2_tableType AS table(
 	a text not null,
 	b int primary key,
 	c int);
 
 -- a table with the same name is created
-select * from tableType;
+select * from hf6eee2_tableType;
 GO
 
 -- dropping the table should fail, as it depends on the table type
-DROP TABLE tableType;
+DROP TABLE hf6eee2_tableType;
 GO
 
 -- dropping the table type should drop the table as well
-DROP TYPE tableType;
+DROP TYPE hf6eee2_tableType;
 GO
 
 
-CREATE TYPE tableType AS table(
+CREATE TYPE hf6eee2_tableType AS table(
 	a text not null,
 	b int primary key,
 	c int);
@@ -27,7 +27,7 @@ GO
 create procedure table_var_procedure as
 begin
 	declare @a int;
-	declare @b tableType;
+	declare @b hf6eee2_tableType;
 	insert into @b values('hello', 4, 100);
 	select count(*) from @b;
 end;
@@ -74,16 +74,16 @@ GO
 create procedure dup_var_name_procedure as
 begin
 	declare @a int;
-	declare @a tableType;
+	declare @a hf6eee2_tableType;
 end;
 GO
 
 -- test declaring a variable whose name is already used as table name - should work
-create table test_table (d int);
+create table hf6eee2_test_table (d int);
 GO
 create procedure dup_var_name_procedure as
 begin
-	declare @test_table tableType;
+	declare @test_table hf6eee2_tableType;
 	insert into @test_table values('hello1', 1, 100);
 	select * from @test_table;
 end;
@@ -92,18 +92,18 @@ EXEC dup_var_name_procedure;
 GO
 drop procedure dup_var_name_procedure;
 GO
-drop table test_table;
+drop table hf6eee2_test_table;
 GO
 
 -- test assigning to table variables, should not be allowed
-create table test_table(a int, b int);
+create table hf6eee2_test_table(a int, b int);
 GO
-insert into test_table values(1, 10);
+insert into hf6eee2_test_table values(1, 10);
 GO
 create procedure assign_proc as
 begin
 	declare @tableVar table (a int, b int);
-	set @tableVar = test_table;
+	set @tableVar = hf6eee2_test_table;
 end;
 GO
 
@@ -113,7 +113,7 @@ create procedure join_proc1 as
 begin
 	declare @tableVar table (a int, b int, c int);
 	insert into @tableVar values(1, 2, 3);
-	select * from test_table t inner join @tableVar tv on t.a = tv.a;
+	select * from hf6eee2_test_table t inner join @tableVar tv on t.a = tv.a;
 end;
 GO
 EXEC join_proc1;
@@ -125,7 +125,7 @@ create procedure join_proc2 as
 begin
 	declare @tableVar table (a int, b int, c int);
 	insert into @tableVar values(1, 2, 3);
-	select * from @tableVar tv inner join test_table t on tv.a = t.a;
+	select * from @tableVar tv inner join hf6eee2_test_table t on tv.a = t.a;
 end;
 GO
 EXEC join_proc2;
@@ -213,7 +213,7 @@ begin
     set @counter = 1;
     while (@counter < 6)
     begin
-		declare @a tableType;
+		declare @a hf6eee2_tableType;
 		insert into @a values('hello', @counter, 100);
 		select @curr = count(*) from @a; -- @curr in each loop should be 1,2,3,4,5
 		select @result = @result + @curr;
@@ -230,9 +230,9 @@ GO
 -- test using table variables in CTE, both in with clause and in main query
 create procedure cte_proc as
 begin
-	declare @tablevar1 tableType;
+	declare @tablevar1 hf6eee2_tableType;
 	insert into @tablevar1 values('hello1', 1, 100);
-	declare @tablevar2 tableType;
+	declare @tablevar2 hf6eee2_tableType;
 	insert into @tablevar2 values('hello1', 1, 100);
 	insert into @tablevar2 values('hello2', 2, 200);
 	WITH t1 (a) AS (SELECT a FROM @tablevar1) SELECT * FROM @tablevar2 t2 JOIN t1 ON t2.a = t1.a;
@@ -259,9 +259,9 @@ GO
 -- test select from multiple table variables
 create procedure select_multi_tablevars as
 begin
-	declare @tablevar1 tableType;
+	declare @tablevar1 hf6eee2_tableType;
 	insert into @tablevar1 values('hello1', 1, 100);
-	declare @tablevar2 tableType;
+	declare @tablevar2 hf6eee2_tableType;
 	insert into @tablevar2 values('hello1', 1, 100);
 	insert into @tablevar2 values('hello2', 2, 200);
 	select * from @tablevar1, @tablevar2;
@@ -275,9 +275,9 @@ GO
 -- test select from table and table variable
 create procedure select_table_tablevar as
 begin
-	declare @tablevar tableType;
+	declare @tablevar hf6eee2_tableType;
 	insert into @tablevar values('hello1', 1, 100);
-	select * from test_table, @tablevar;
+	select * from hf6eee2_test_table, @tablevar;
 end;
 GO
 EXEC select_table_tablevar
@@ -287,7 +287,7 @@ GO
 
 -- test table-valued parameters
 -- if no READONLY behind table-valued param: report error
-create function error_func(@tableVar tableType) returns int as
+create function error_func(@tableVar hf6eee2_tableType) returns int as
 begin
 	return 1;
 end
@@ -299,7 +299,7 @@ begin
 end
 GO
 -- correct syntax
-create function tvp_func(@tableVar tableType READONLY) returns int as
+create function tvp_func(@tableVar hf6eee2_tableType READONLY) returns int as
 begin
 	declare @result int;
 	select @result = count(*) from @tableVar;
@@ -308,23 +308,23 @@ end
 GO
 -- test passing in a table variable whose type is different from what the function wants
 -- TODO: BABEL-899: error message should be "Operand type clash: table is incompatible with tableType"
-create procedure tvp_proc as
+create procedure hf6eee2_tvp_proc as
 begin
-	declare @tableVar tableType;
+	declare @tableVar hf6eee2_tableType;
 	insert into @tablevar values('hello1', 1, 100);
 	select tvp_func(@tableVar);
 end;
 GO
-EXEC tvp_proc
+EXEC hf6eee2_tvp_proc
 GO
-DROP PROCEDURE tvp_proc;
+DROP PROCEDURE hf6eee2_tvp_proc;
 GO
 DROP FUNCTION tvp_func;
 GO
 -- test multiple table-valued parameters
 CREATE TYPE tableType1 AS table(d int, e int);
 GO
-create function multi_tvp_func(@tableVar tableType READONLY,
+create function multi_tvp_func(@tableVar hf6eee2_tableType READONLY,
 							   @tableVar1 tableType1 READONLY) returns int as
 begin
 	declare @result int;
@@ -334,7 +334,7 @@ end
 GO
 create procedure multi_tvp_proc as
 begin
-	declare @v1 tableType;
+	declare @v1 hf6eee2_tableType;
 	declare @v2 tableType1;
 	insert into @v1 values('hello1', 1, 100);
 	insert into @v2 values(1, 100);
@@ -352,7 +352,7 @@ DROP TYPE tableType1;
 GO
 
 -- test multi-statement table-valued functions
-create function mstvf(@i int) returns @tableVar table
+create function hf6eee2_mstvf(@i int) returns @tableVar table
 (
 	a text not null,
 	b int primary key,
@@ -364,9 +364,9 @@ begin
 	insert into @tableVar values('hello2', 2, 200);
 end;
 GO
-select * from mstvf(1);
+select * from hf6eee2_mstvf(1);
 GO
-DROP FUNCTION mstvf;
+DROP FUNCTION hf6eee2_mstvf;
 GO
 -- test mstvf whose return table has only one column
 create function mstvf_one_col(@i int) returns @tableVar table
@@ -408,9 +408,9 @@ begin
 	RETURN;
 end;
 GO
-create schema test_schema;
+create schema hf6eee2_test_schema;
 GO
-create function test_schema.mstvf_schema(@i int) returns @resultTable table
+create function hf6eee2_test_schema.mstvf_schema(@i int) returns @resultTable table
 (
 	name1 varchar(128) not null
 )
@@ -422,13 +422,13 @@ end;
 GO
 select * from mstvf_schema(1);
 GO
-select * from test_schema.mstvf_schema(1);
+select * from hf6eee2_test_schema.mstvf_schema(1);
 GO
 drop function mstvf_schema;
 GO
-drop function test_schema.mstvf_schema;
+drop function hf6eee2_test_schema.mstvf_schema;
 GO
-drop schema test_schema;
+drop schema hf6eee2_test_schema;
 GO
 -- test mstvf with constraints in result table
 create function mstvf_constraints(@i int) returns @resultTable table
@@ -450,7 +450,7 @@ drop function mstvf_constraints;
 GO
 
 -- cleanup
-DROP TYPE tableType;
+DROP TYPE hf6eee2_tableType;
 GO
-DROP TABLE test_table;
+DROP TABLE hf6eee2_test_table;
 GO

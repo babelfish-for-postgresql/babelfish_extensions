@@ -246,7 +246,7 @@ go
 SELECT * FROM test_validcurrency;
 GO
 
-SELECT * FROM test1;
+SELECT * FROM hd54a2e_test1;
 GO
 
 --Function
@@ -263,7 +263,7 @@ SELECT
         WHEN balance < '$0' THEN 'Negative'
         ELSE 'Zero'
     END AS balance_status
-FROM transactions;
+FROM hd54a2e_transactions;
 GO
 
 -- Function to convert smallmoney to money

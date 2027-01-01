@@ -1,18 +1,18 @@
 -- Test datetime default value
-select a from babel_datetime_vu_prepare_testing_1 where b = 1
+select a from h3b5466_babel_datetime_vu_prepare_testing_1 where b = 1
 go
 
 -- Testing inserting into the table
-select * from babel_datetime_vu_prepare_testing
+select * from h3b5466_babel_datetime_vu_prepare_testing
 go
 
 -- Test comparision with datetime/smalldatetime/date
-select * from babel_datetime_vu_prepare_testing where dt >= smalldatetime('2000-01-01 00:00:59')
+select * from h3b5466_babel_datetime_vu_prepare_testing where dt >= smalldatetime('2000-01-01 00:00:59')
 go
-select * from babel_datetime_vu_prepare_testing where dt >= datetime('1992-05-23 23:40:00') 
+select * from h3b5466_babel_datetime_vu_prepare_testing where dt >= datetime('1992-05-23 23:40:00') 
                     and dt < datetime('1992-05-23 23:41:00')
 go
-select * from babel_datetime_vu_prepare_testing where dt < date('1992-05-24')
+select * from h3b5466_babel_datetime_vu_prepare_testing where dt < date('1992-05-24')
 go
 
 -- Test rounding (datetime rounds milliseconds to 0.000, 0.003, 0.007)
@@ -418,19 +418,19 @@ GO
 SELECT CAST(CAST(0x00008EE600C5C100 AS VARBINARY(0)) AS DateTime);
 GO
 
-SELECT * from babel_datetime_vu_view1;
+SELECT * from h3b5466_babel_datetime_vu_view1;
 GO
 
-SELECT * from babel_datetime_vu_view2;
+SELECT * from h3b5466_babel_datetime_vu_view2;
 GO
 
 SELECT CONVERT(DateTime, cast(0x0 as binary));
 GO
 
-EXEC babel_datetime_vu_procedure
+EXEC h3b5466_babel_datetime_vu_procedure
 GO
 
-SELECT babel_datetime_vu_function1(0x0000B02200EF28C1)
+SELECT h3b5466_babel_datetime_vu_function1(0x0000B02200EF28C1)
 GO
 
 -- Test Datetime to Varbinary conversion using CAST
@@ -707,25 +707,25 @@ GO
 select convert(varbinary, cast('2023-12-31 23:59:59.999' as datetime))
 GO
 
-SELECT * from babel_datetime_varbinary_vu_view1;
+SELECT * from h3b5466_babel_datetime_varbinary_vu_view1;
 GO
 
-SELECT * from babel_datetime_varbinary_vu_view2;
+SELECT * from h3b5466_babel_datetime_varbinary_vu_view2;
 GO
 
-SELECT * from babel_datetime_varbinary_vu_view3;
+SELECT * from h3b5466_babel_datetime_varbinary_vu_view3;
 GO
 
-SELECT * from babel_datetime_varbinary_vu_view4;
+SELECT * from h3b5466_babel_datetime_varbinary_vu_view4;
 GO
 
-EXEC babel_datetime_varbinary_vu_procedure
+EXEC h3b5466_babel_datetime_varbinary_vu_procedure
 GO
 
-SELECT babel_datetime_varbinary_vu_function1(cast('2023-06-15 14:30:45.123' as datetime))
+SELECT h3b5466_babel_datetime_varbinary_vu_function1(cast('2023-06-15 14:30:45.123' as datetime))
 GO
 
-SELECT * from babel_datetime_varbinary_vu_prepare_testing_2
+SELECT * from h3b5466_babel_datetime_varbinary_vu_prepare_testing_2
 GO
 
 -- Testing using typmod

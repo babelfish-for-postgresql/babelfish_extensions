@@ -1,16 +1,16 @@
-create table t1 (a int)
+create table hffed4c_t1 (a int)
 go
 
 -- For now, will always return empty result set because sys.extended_properties 
 -- is always empty before the support of sp_[add/drop/update]extendedproperty (BABEL-280)
-select * FROM fn_listextendedproperty('COLUMN', 'schema', N'dbo', 'table', N't1', 'column', N'a');
+select * FROM fn_listextendedproperty('COLUMN', 'schema', N'dbo', 'table', N'hffed4c_t1', 'column', N'a');
 go
 ~~START~~
 varchar#!#varchar#!#varchar#!#sql_variant
 ~~END~~
 
 
-select * FROM fn_listextendedproperty(NULL, 'schema', N'dbo', 'table', N't1', NULL, NULL);
+select * FROM fn_listextendedproperty(NULL, 'schema', N'dbo', 'table', N'hffed4c_t1', NULL, NULL);
 go
 ~~START~~
 varchar#!#varchar#!#varchar#!#sql_variant
@@ -25,5 +25,5 @@ varchar#!#varchar#!#varchar#!#varchar#!#smallint#!#varchar#!#int#!#int#!#smallin
 ~~END~~
 
 
-drop table t1
+drop table hffed4c_t1
 go

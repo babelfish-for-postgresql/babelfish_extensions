@@ -76,14 +76,14 @@ go
 drop table [%%#%@$^$姓氏すず🤬🤯🫣🤗🫡🤔🫢🤭き,😀 鈴木##]
 go
 
-create table t1 (
+create table h81b148_t1 (
     col1 int
 );
 go
 
 -- Initialize Trigger
 create trigger [%%#%@$^$姓氏すず🤬🤯🫣🤗🫡🤔🫢🤭き,😀 鈴木##]
-on t1
+on h81b148_t1
 for
 insert
 as
@@ -93,7 +93,7 @@ go
 
 -- Expect error for duplicate trigger
 create trigger [%%#%@$^$姓氏すず🤬🤯🫣🤗🫡🤔🫢🤭き,😀 鈴木##]
-on t1
+on h81b148_t1
 for
 insert
 as
@@ -105,7 +105,7 @@ go
 drop trigger [%%#%@$^$姓氏すず🤬🤯🫣🤗🫡🤔🫢🤭き,😀 鈴木##]
 go
 
-drop table t1
+drop table h81b148_t1
 go
 
 -- database name with multi byte characters

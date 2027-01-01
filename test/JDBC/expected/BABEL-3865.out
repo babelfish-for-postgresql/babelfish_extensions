@@ -24,37 +24,37 @@ CREATE TABLE #temp_2(
 GO
 
 /* Test user-created datatypes */
-CREATE TYPE typa FROM int
+CREATE TYPE hf92b95_typa FROM int
 GO
 
-CREATE TYPE typb FROM nvarchar(100)
+CREATE TYPE hf92b95_typb FROM nvarchar(100)
 GO
 
 CREATE TABLE #temp_3(
-	a typa,
-	b typb
+	a hf92b95_typa,
+	b hf92b95_typb
 )
 GO
 
-DROP TYPE typb
+DROP TYPE hf92b95_typb
 GO
 ~~ERROR (Code: 3732)~~
 
-~~ERROR (Message: cannot drop type typb because other objects depend on it)~~
+~~ERROR (Message: cannot drop type hf92b95_typb because other objects depend on it)~~
 
 
-DROP TYPE typa
+DROP TYPE hf92b95_typa
 GO
 ~~ERROR (Code: 3732)~~
 
-~~ERROR (Message: cannot drop type typa because other objects depend on it)~~
+~~ERROR (Message: cannot drop type hf92b95_typa because other objects depend on it)~~
 
 
 DROP TABLE #temp_3
-DROP TYPE typb
+DROP TYPE hf92b95_typb
 GO
 
-DROP TYPE typa
+DROP TYPE hf92b95_typa
 GO
 
 /* Test computed columns */

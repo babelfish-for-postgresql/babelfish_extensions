@@ -1,17 +1,17 @@
 -- tsql
-CREATE LOGIN r1 WITH PASSWORD = 'abc';
+CREATE LOGIN h62e9f0_r1 WITH PASSWORD = 'abc';
 GO
 
-CREATE LOGIN johndoe WITH PASSWORD = 'abc';
+CREATE LOGIN h62e9f0_johndoe WITH PASSWORD = 'abc';
 GO
 
-CREATE DATABASE db1;
+CREATE DATABASE h62e9f0_db1;
 GO
 
-USE db1;
+USE h62e9f0_db1;
 GO
 
-CREATE USER r1;
+CREATE USER h62e9f0_r1;
 GO
 
 CREATE TABLE tb1 (a int);
@@ -22,10 +22,10 @@ GO
 ~~ROW COUNT: 1~~
 
 
-GRANT SELECT ON tb1 TO r1;
+GRANT SELECT ON tb1 TO h62e9f0_r1;
 GO
 
-CREATE USER janedoe FOR LOGIN johndoe;
+CREATE USER janedoe FOR LOGIN h62e9f0_johndoe;
 GO
 
 CREATE SCHEMA janedoe_schema;
@@ -79,15 +79,15 @@ USE master;
 GO
 
 
--- tsql user=r1 password=abc
-USE db1;
+-- tsql user=h62e9f0_r1 password=abc
+USE h62e9f0_db1;
 GO
 
 SELECT db_name();
 GO
 ~~START~~
 nvarchar
-db1
+h62e9f0_db1
 ~~END~~
 
 
@@ -95,7 +95,7 @@ SELECT user_name();
 GO
 ~~START~~
 nvarchar
-r1
+h62e9f0_r1
 ~~END~~
 
 
@@ -118,8 +118,8 @@ int
 USE master;
 GO
 
--- tsql user=johndoe password=abc
-USE db1;
+-- tsql user=h62e9f0_johndoe password=abc
+USE h62e9f0_db1;
 GO
 
 SELECT schema_name();
@@ -153,7 +153,7 @@ USE master;
 GO
 
 -- tsql
-USE db1;
+USE h62e9f0_db1;
 GO
 
 DROP TABLE tb1;
@@ -168,13 +168,13 @@ GO
 USE master;
 go
 
-DROP DATABASE db1;
+DROP DATABASE h62e9f0_db1;
 GO
 
 -- psql
 -- Need to terminate active session before cleaning up the login
 SELECT pg_terminate_backend(pid) FROM pg_stat_get_activity(NULL) 
-WHERE sys.suser_name(usesysid) = 'r1' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
+WHERE sys.suser_name(usesysid) = 'h62e9f0_r1' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
 GO
 ~~START~~
 bool
@@ -191,14 +191,14 @@ void
 
 
 -- tsql
-DROP LOGIN r1;
+DROP LOGIN h62e9f0_r1;
 GO
 
 -- psql
 
 -- Need to terminate active session before cleaning up the login
 SELECT pg_terminate_backend(pid) FROM pg_stat_get_activity(NULL) 
-WHERE sys.suser_name(usesysid) = 'johndoe' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
+WHERE sys.suser_name(usesysid) = 'h62e9f0_johndoe' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
 GO
 ~~START~~
 bool
@@ -215,23 +215,23 @@ void
 
 
 -- tsql
-DROP LOGIN johndoe;
+DROP LOGIN h62e9f0_johndoe;
 GO
 
 -- tsql
-CREATE LOGIN r2 WITH PASSWORD = 'abc';
+CREATE LOGIN h62e9f0_r2 WITH PASSWORD = 'abc';
 GO
 
 CREATE LOGIN johndoe2 WITH PASSWORD = 'abc';
 GO
 
-CREATE DATABASE db1 COLLATE bbf_unicode_cp1_ci_ai;
+CREATE DATABASE h62e9f0_db1 COLLATE bbf_unicode_cp1_ci_ai;
 GO
 
-USE db1;
+USE h62e9f0_db1;
 GO
 
-CREATE USER r2;
+CREATE USER h62e9f0_r2;
 GO
 
 CREATE TABLE tb1 (a int);
@@ -242,7 +242,7 @@ GO
 ~~ROW COUNT: 1~~
 
 
-GRANT SELECT ON tb1 TO r2;
+GRANT SELECT ON tb1 TO h62e9f0_r2;
 GO
 
 CREATE USER janedoe FOR LOGIN johndoe2;
@@ -299,15 +299,15 @@ USE master;
 GO
 
 
--- tsql user=r2 password=abc
-USE db1;
+-- tsql user=h62e9f0_r2 password=abc
+USE h62e9f0_db1;
 GO
 
 SELECT db_name();
 GO
 ~~START~~
 nvarchar
-db1
+h62e9f0_db1
 ~~END~~
 
 
@@ -315,7 +315,7 @@ SELECT user_name();
 GO
 ~~START~~
 nvarchar
-r2
+h62e9f0_r2
 ~~END~~
 
 
@@ -339,7 +339,7 @@ USE master;
 GO
 
 -- tsql user=johndoe2 password=abc
-USE db1;
+USE h62e9f0_db1;
 GO
 
 SELECT schema_name();
@@ -373,7 +373,7 @@ USE master;
 GO
 
 -- tsql
-USE db1;
+USE h62e9f0_db1;
 GO
 
 DROP TABLE tb1;
@@ -388,13 +388,13 @@ GO
 USE master;
 go
 
-DROP DATABASE db1;
+DROP DATABASE h62e9f0_db1;
 GO
 
 -- psql
 -- Need to terminate active session before cleaning up the login
 SELECT pg_terminate_backend(pid) FROM pg_stat_get_activity(NULL) 
-WHERE sys.suser_name(usesysid) = 'r2' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
+WHERE sys.suser_name(usesysid) = 'h62e9f0_r2' AND backend_type = 'client backend' AND usesysid IS NOT NULL;
 GO
 ~~START~~
 bool
@@ -411,7 +411,7 @@ void
 
 
 -- tsql
-DROP LOGIN r2;
+DROP LOGIN h62e9f0_r2;
 GO
 
 -- psql
