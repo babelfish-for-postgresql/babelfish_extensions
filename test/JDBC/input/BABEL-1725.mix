@@ -1,0 +1,101 @@
+# Statement.cancel() and setQueryTimeout() stop a running query when
+# babelfishpg_tds.tds_attention_check_interval is set. After every cancel the
+# same connection must keep working. Only a superuser can change the setting,
+# so it is set over psql for a login of this test and applies to its new
+# sessions.
+-- tsql
+CREATE LOGIN babel_1725_login WITH PASSWORD = '12345678'
+GO
+
+-- psql
+ALTER ROLE babel_1725_login SET babelfishpg_tds.tds_attention_check_interval = 1000;
+GO
+
+-- tsql user=babel_1725_login password=12345678
+SELECT current_setting('babelfishpg_tds.tds_attention_check_interval')
+GO
+
+CREATE TABLE #t1725 (a int)
+GO
+
+cancel#!#stmt#!#500#!#exec pg_sleep 30
+SELECT 1
+GO
+
+cancel#!#prep#!#500#!#exec pg_sleep 30
+SELECT 2
+GO
+
+cancel#!#stmt#!#500#!#DECLARE @i bigint = 0, @x int; WHILE @i < 2000000000 BEGIN SELECT @x = count(*) FROM (VALUES (1)) v(a); SET @i += 1 END
+SELECT 3
+GO
+
+querytimeout#!#stmt#!#1#!#exec pg_sleep 30
+SELECT 4
+GO
+
+querytimeout#!#prep#!#1#!#exec pg_sleep 30
+SELECT 5
+GO
+
+# two cancels in a row, then a normal batch and an RPC
+cancel#!#stmt#!#500#!#exec pg_sleep 30
+cancel#!#stmt#!#500#!#exec pg_sleep 30
+SELECT 6
+GO
+
+prepst#!#SELECT @a + 1#!#int|-|a|-|6
+
+# a cancel inside a transaction rolls it back, and CATCH does not run
+BEGIN TRAN; INSERT INTO #t1725 VALUES (1)
+GO
+
+cancel#!#stmt#!#500#!#exec pg_sleep 30
+SELECT @@TRANCOUNT, count(*) FROM #t1725
+GO
+
+cancel#!#stmt#!#500#!#BEGIN TRY exec pg_sleep 30 END TRY BEGIN CATCH INSERT INTO #t1725 VALUES (99) END CATCH; INSERT INTO #t1725 VALUES (98)
+SELECT count(*) FROM #t1725
+GO
+
+# after a cancel, a new transaction commits and its rows stay
+BEGIN TRAN; INSERT INTO #t1725 VALUES (2); COMMIT
+GO
+
+SELECT @@TRANCOUNT, count(*) FROM #t1725
+GO
+
+# a query that ends before the interval is not affected
+cancel#!#stmt#!#5000#!#SELECT 7
+
+DROP TABLE #t1725
+GO
+
+# when 0, the query runs to the end, on a new connection that reads the role setting
+-- terminate-tsql-conn user=babel_1725_login password=12345678
+
+-- psql
+ALTER ROLE babel_1725_login SET babelfishpg_tds.tds_attention_check_interval = 0;
+GO
+
+-- tsql user=babel_1725_login password=12345678
+SELECT current_setting('babelfishpg_tds.tds_attention_check_interval')
+GO
+
+cancel#!#stmt#!#500#!#exec pg_sleep 5
+SELECT 8
+GO
+
+querytimeout#!#prep#!#1#!#exec pg_sleep 5
+SELECT 9
+GO
+
+-- terminate-tsql-conn user=babel_1725_login password=12345678
+
+-- psql
+ALTER ROLE babel_1725_login RESET babelfishpg_tds.tds_attention_check_interval;
+GO
+
+-- tsql
+DROP LOGIN babel_1725_login
+GO

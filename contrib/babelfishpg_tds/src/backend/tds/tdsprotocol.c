@@ -442,6 +442,7 @@ ProcessTDSRequest(TDSRequest request)
 		MemoryContextSwitchTo(MessageContext);
 		pltsql_plugin_handler_ptr->stmt_needs_logging = false;
 
+		TdsAttentionStart(request->reqType);
 		switch (request->reqType)
 		{
 			case TDS_REQUEST_SP_NUMBER:
@@ -477,6 +478,7 @@ ProcessTDSRequest(TDSRequest request)
 
 		/* Disabling statement timeout after processing. */
 		disable_statement_timeout();
+		TdsAttentionEnd();
 
 		CommitTransactionCommand();
 		MemoryContextSwitchTo(MessageContext);
@@ -488,6 +490,7 @@ ProcessTDSRequest(TDSRequest request)
 		int			command_type = TDS_CMD_UNKNOWN;
 
 		disable_statement_timeout();
+		TdsAttentionEnd();
 		CommitTransactionCommand();
 		MemoryContextSwitchTo(MessageContext);
 

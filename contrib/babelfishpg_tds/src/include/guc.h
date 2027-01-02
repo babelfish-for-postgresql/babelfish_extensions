@@ -23,6 +23,7 @@ extern char *product_version;
 extern int	pe_unix_socket_permissions;
 extern char *pe_unix_socket_group;
 extern bool tds_ssl_encrypt;
+extern int	tds_attention_check_interval;
 extern int	tds_default_numeric_precision;
 extern int	tds_default_numeric_scale;
 extern int32_t tds_default_protocol_version;

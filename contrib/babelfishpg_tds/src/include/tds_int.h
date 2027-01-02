@@ -263,7 +263,8 @@ extern ProcessUtility_hook_type next_ProcessUtility;
 extern void TdsSetMessageType(uint8_t msgType);
 extern void TdsCommInit(uint32_t bufferSize,
 						TdsSecureSocketApi secure_read,
-						TdsSecureSocketApi secure_write);
+						TdsSecureSocketApi secure_write,
+						TdsSecureSocketApi secure_peek);
 extern void TdsSetMessageType(uint8_t msgType);
 extern void TdsCommReset(void);
 extern void TdsCommShutdown(void);
@@ -294,6 +295,10 @@ extern int	TdsPutUInt16LE(uint16_t value);
 extern int	TdsPutUInt64LE(uint64_t value);
 extern int	TdsPutDate(uint32_t value);
 extern bool TdsGetRecvPacketEomStatus(void);
+extern void TdsAttentionStart(int reqType);
+extern void TdsAttentionEnd(void);
+extern void TdsAttentionInit(void);
+extern void TdsAttentionFini(void);
 
 /* Functions in backend/tds/tdslogin.c */
 extern void TdsSetBufferSize(uint32_t newSize);

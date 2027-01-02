@@ -17,6 +17,9 @@
 #include "postgres.h"
 
 #include "libpq/libpq.h"
+#include "storage/latch.h"
+#include "tcop/tcopprot.h"
+#include "utils/timeout.h"
 
 #include "miscadmin.h"			/* for MyProcPort */
 #include "access/xact.h"		/* for IsTransactionOrTransactionBlock() */
@@ -29,9 +32,41 @@
 #include "src/include/tds_debug.h"
 #include "src/include/tds_int.h"
 #include "src/include/faultinjection.h"
+#include "src/include/tds_request.h"
 
 /* Globals */
 MemoryContext TdsMemoryContext = NULL;
+
+/*
+ * Attention check while a request runs, see the comment above
+ * TdsAttnTimeoutHandler().
+ */
+
+/*
+ * Timeout id from RegisterTimeout().  MAX_TIMEOUTS until the first request
+ * that is checked registers it.
+ */
+static TimeoutId TdsAttnTimeoutId = MAX_TIMEOUTS;
+
+/* Values of TdsAttnState */
+typedef enum TdsAttnStateType
+{
+	TDS_ATTN_IDLE,				/* nothing to do: no request is checked, or the
+								 * timer is armed and has not fired yet */
+	TDS_ATTN_PEEK,				/* the timer fired; the interrupt hook must
+								 * peek at the client's next byte */
+	TDS_ATTN_CANCEL				/* an attention was seen and we set
+								 * QueryCancelPending */
+} TdsAttnStateType;
+
+/*
+ * Written by the timeout handler (IDLE -> PEEK) as well as by normal code, so
+ * it is volatile sig_atomic_t.  The timer is one-shot, so while the state is
+ * PEEK or CANCEL the handler cannot run and normal code owns the state.
+ */
+static volatile sig_atomic_t TdsAttnState = TDS_ATTN_IDLE;
+
+static bbf_process_interrupts_hook_type prev_bbf_process_interrupts_hook = NULL;
 
 
 static uint32_t TdsBufferSize;
@@ -51,12 +86,16 @@ static int	TdsLeftInPacket;
 
 static TdsSecureSocketApi tds_secure_read;
 static TdsSecureSocketApi tds_secure_write;
+static TdsSecureSocketApi tds_secure_peek;
 
 
 /* Internal functions */
 static void SocketSetNonblocking(bool nonblocking);
 static int	InternalFlush(bool);
 static void TdsConsumedBytes(int bytes);
+static int	TdsAttnPeek(unsigned char *b);
+static void TdsAttnTimeoutHandler(void);
+static void TdsAttnInterruptHook(void);
 
 /* --------------------------------
  *	GetAvailableBufferSize - returns the available buffer size
@@ -460,10 +499,12 @@ InternalFlush(bool lastPacket)
 void
 TdsCommInit(uint32_t bufferSize,
 			TdsSecureSocketApi secure_read,
-			TdsSecureSocketApi secure_write)
+			TdsSecureSocketApi secure_write,
+			TdsSecureSocketApi secure_peek)
 {
 	tds_secure_read = secure_read;
 	tds_secure_write = secure_write;
+	tds_secure_peek = secure_peek;
 	TdsDoProcessHeader = true;
 
 	/*
@@ -1057,4 +1098,206 @@ bool
 TdsGetRecvPacketEomStatus(void)
 {
 	return TdsRecvPacketStatus & TDS_PACKET_HEADER_STATUS_EOM;
+}
+
+/*
+ * Client attention while a request runs
+ * (babelfishpg_tds.tds_attention_check_interval)
+ *
+ * Without this, the backend reads the socket only between requests, so a
+ * client attention is seen only after the running request ends.
+ *
+ * TdsAttentionStart() arms a one-shot timer for the interval.  When it fires,
+ * TdsAttnTimeoutHandler() only sets the state to PEEK, because no socket work
+ * is safe in a signal handler.  At the next CHECK_FOR_INTERRUPTS(),
+ * TdsAttnInterruptHook() peeks at the client's next byte without consuming
+ * it:
+ *
+ *	- nothing has arrived: arm the timer again;
+ *	- an attention: set QueryCancelPending, so the query stops through the
+ *	  normal cancel path;
+ *	- anything else: a request the client queued behind this one, so stop
+ *	  checking for the rest of this request.
+ *
+ * The peek never changes the receive buffer or reads from the stream, so the
+ * attention or the queued request is read later by the normal reader, as
+ * without this check.  The timeout framework arms no system timer for a
+ * request that ends before the interval, so a short request pays only the
+ * timeout bookkeeping.
+ */
+static void
+TdsAttnTimeoutHandler(void)
+{
+	/* The timer is armed only in IDLE; anything else is a stale fire */
+	if (TdsAttnState != TDS_ATTN_IDLE)
+		return;
+	TdsAttnState = TDS_ATTN_PEEK;
+	InterruptPending = true;
+	SetLatch(MyLatch);
+}
+
+/*
+ * TdsAttnPeek - the client's next byte, without consuming it
+ *
+ * Bytes already in the receive buffer come first, then the socket.  Returns
+ * 1 with *b set, 0 when nothing has arrived yet, or EOF when the client is
+ * gone.  tds_secure_peek never waits.
+ */
+static int
+TdsAttnPeek(unsigned char *b)
+{
+	ssize_t		n;
+
+	if (TdsRecvStart < TdsRecvEnd)
+	{
+		*b = (unsigned char) TdsRecvBuffer[TdsRecvStart];
+		return 1;
+	}
+
+	n = tds_secure_peek(MyProcPort, b, 1);
+
+	if (n > 0)
+		return 1;
+	if (n < 0 && (errno == EWOULDBLOCK || errno == EAGAIN || errno == EINTR))
+		return 0;
+	return EOF;
+}
+
+/*
+ * TdsAttnInterruptHook - bbf_process_interrupts_hook, called from
+ * ProcessInterrupts() after its holdoff check
+ *
+ * Does nothing unless the state is PEEK, so with the check off it costs one
+ * test.  It then peeks at the client's next byte and decides what the
+ * running request does next.
+ */
+static void
+TdsAttnInterruptHook(void)
+{
+	int			save_errno;
+	int			r;
+	unsigned char b;
+
+	if (prev_bbf_process_interrupts_hook)
+		prev_bbf_process_interrupts_hook();
+
+	if (TdsAttnState != TDS_ATTN_PEEK)
+		return;
+
+	/* Each branch below either re-arms the timer, cancels, or stops here */
+	TdsAttnState = TDS_ATTN_IDLE;
+
+	/*
+	 * A pending die ends the backend anyway, and it can arrive while a TLS
+	 * write is blocked, when peeking on the same connection is not safe.
+	 */
+	if (ProcDiePending)
+		return;
+
+	/* Our caller may still need errno */
+	save_errno = errno;
+	r = TdsAttnPeek(&b);
+	errno = save_errno;
+
+	if (r == EOF)
+	{
+		/* The client is gone: let ProcessInterrupts end the backend */
+		ClientConnectionLost = true;
+		InterruptPending = true;
+		return;
+	}
+
+	if (r == 0)
+	{
+		/* Nothing has arrived: check again after the interval */
+		if (tds_attention_check_interval > 0)
+			enable_timeout_after(TdsAttnTimeoutId, tds_attention_check_interval);
+		return;
+	}
+
+	/*
+	 * Any byte other than an attention starts a request the client queued
+	 * behind this one: stop checking, it runs next as usual.  A cancel that
+	 * is already pending is not ours, so leave it alone.
+	 */
+	if (b != TDS_ATTENTION || QueryCancelPending)
+		return;
+
+	/*
+	 * An attention: cancel the query through the normal cancel path.  The
+	 * attention itself stays unread, and the existing attention handler reads
+	 * and answers it after the request ends.
+	 */
+	TdsAttnState = TDS_ATTN_CANCEL;
+	QueryCancelPending = true;
+	InterruptPending = true;
+}
+
+/* TdsAttentionInit - install the interrupt hook once, from _PG_init */
+void
+TdsAttentionInit(void)
+{
+	prev_bbf_process_interrupts_hook = bbf_process_interrupts_hook;
+	bbf_process_interrupts_hook = TdsAttnInterruptHook;
+}
+
+/* TdsAttentionFini - restore the previous interrupt hook, from _PG_fini */
+void
+TdsAttentionFini(void)
+{
+	bbf_process_interrupts_hook = prev_bbf_process_interrupts_hook;
+}
+
+/*
+ * TdsAttentionStart - start checking for an attention while a request runs
+ *
+ * Called from ProcessTDSRequest() with the whole request read.  If the client
+ * already sent the next packet, the first peek finds it in the receive
+ * buffer, so it needs no special case here.
+ */
+void
+TdsAttentionStart(int reqType)
+{
+	/* The check is off */
+	if (tds_attention_check_interval <= 0)
+		return;
+
+	/* Bulk load reads more client data while it runs */
+	if (reqType == TDS_REQUEST_BULK_LOAD)
+		return;
+
+	/* An attention request has nothing to cancel */
+	if (reqType == TDS_REQUEST_ATTN)
+		return;
+
+	/* The peek must start at a packet header, not inside a packet */
+	if (TdsLeftInPacket != 0 || !TdsDoProcessHeader)
+		return;
+
+	/* Register the timeout on the first request this backend checks */
+	if (TdsAttnTimeoutId == MAX_TIMEOUTS)
+		TdsAttnTimeoutId = RegisterTimeout(USER_TIMEOUT, TdsAttnTimeoutHandler);
+
+	enable_timeout_after(TdsAttnTimeoutId, tds_attention_check_interval);
+}
+
+/*
+ * TdsAttentionEnd - stop checking; safe when nothing is being checked
+ *
+ * Called from ProcessTDSRequest() next to disable_statement_timeout(), both
+ * after the request and in its error handler.  A cancel we set that has not
+ * fired yet is dropped; the next fetch reads the attention and answers it.
+ */
+void
+TdsAttentionEnd(void)
+{
+	if (TdsAttnTimeoutId == MAX_TIMEOUTS)
+		return;					/* never armed in this backend */
+
+	/* Disarm first, so the handler cannot set PEEK after the reset below */
+	if (get_timeout_active(TdsAttnTimeoutId))
+		disable_timeout(TdsAttnTimeoutId, false);
+	if (TdsAttnState == TDS_ATTN_CANCEL)
+		QueryCancelPending = false;
+	TdsAttnState = TDS_ATTN_IDLE;
 }
