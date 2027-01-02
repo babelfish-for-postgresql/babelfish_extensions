@@ -923,6 +923,10 @@ pltsql_pre_parse_analyze(ParseState *pstate, RawStmt *parseTree)
 	if (enable_schema_mapping())
 		rewrite_object_refs(parseTree->stmt);
 
+	/* MERGE checks and source numbering for T-SQL identity columns */
+	if (sql_dialect == SQL_DIALECT_TSQL && IsA(parseTree->stmt, MergeStmt))
+		pltsql_merge_identity_pre_parse((MergeStmt *) parseTree->stmt);
+
 	switch (parseTree->stmt->type)
 	{
 		case T_CreateStmt:
@@ -1853,7 +1857,6 @@ pltsql_post_parse_analyze(ParseState *pstate, Query *query, JumbleState *jstate)
 
 			if (rel_oid == tsql_identity_insert.rel_oid)
 			{
-				ColumnRef  *n;
 				ResTarget  *rt;
 				ReturningClause	*returningClause = NULL;
 
@@ -1864,15 +1867,7 @@ pltsql_post_parse_analyze(ParseState *pstate, Query *query, JumbleState *jstate)
 
 				query->override = OVERRIDING_SYSTEM_VALUE;
 
-				n = makeNode(ColumnRef);
-				n->fields = list_make1(makeNode(A_Star));
-				n->location = query->stmt_location;
-
-				rt = makeNode(ResTarget);
-				rt->name = NULL;
-				rt->indirection = NIL;
-				rt->val = (Node *) n;
-				rt->location = query->stmt_location;
+				rt = pltsql_make_returning_star(query->stmt_location);
 
 				returningClause = makeNode(ReturningClause);
 				returningClause->exprs = list_make1(rt);
@@ -1892,6 +1887,8 @@ pltsql_post_parse_analyze(ParseState *pstate, Query *query, JumbleState *jstate)
 			}
 		}
 	}
+	else if (query->commandType == CMD_MERGE)
+		pltsql_merge_identity_post_parse(pstate, query);
 	else if (query->commandType == CMD_SELECT)
 	{
 		if (pltsql_current_query_is_view_definition)

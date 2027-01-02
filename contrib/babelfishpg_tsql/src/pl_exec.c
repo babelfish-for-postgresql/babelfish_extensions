@@ -4805,6 +4805,7 @@ exec_stmt_execsql(PLtsql_execstate *estate,
 			case SPI_OK_UPDATE:
 			case SPI_OK_DELETE:
 			case SPI_OK_MERGE:
+			case SPI_OK_MERGE_RETURNING:
 			case SPI_OK_INSERT_RETURNING:
 			case SPI_OK_UPDATE_RETURNING:
 			case SPI_OK_DELETE_RETURNING:
@@ -5427,6 +5428,7 @@ pltsql_update_identity_insert_sequence(PLtsql_expr *expr)
 	{
 		ListCell   *lc;
 		bool		is_called = false;
+		bool		is_merge = false;
 
 		/*
 		 * If present, get the current relation Oid that corresponds to
@@ -5437,7 +5439,9 @@ pltsql_update_identity_insert_sequence(PLtsql_expr *expr)
 			CachedPlanSource *plansource = (CachedPlanSource *) lfirst(lc);
 			ListCell   *lc_rel;
 
-			if (plansource->commandTag && plansource->commandTag == CMDTAG_INSERT)
+			if (plansource->commandTag &&
+				(plansource->commandTag == CMDTAG_INSERT ||
+				 plansource->commandTag == CMDTAG_MERGE))
 			{
 				foreach(lc_rel, plansource->relationOids)
 				{
@@ -5446,6 +5450,7 @@ pltsql_update_identity_insert_sequence(PLtsql_expr *expr)
 					if (cur_rel == tsql_identity_insert.rel_oid)
 					{
 						is_called = true;
+						is_merge = (plansource->commandTag == CMDTAG_MERGE);
 						break;
 					}
 				}
@@ -5541,10 +5546,14 @@ pltsql_update_identity_insert_sequence(PLtsql_expr *expr)
 			{
 				TupleDesc	tupdesc_ret = tuptable->tupdesc;
 
-				/* Obtain the user identity column */
+				/*
+				 * Obtain the user identity column.  Look it up in the
+				 * returned rows, which leave out dropped columns, not in the
+				 * relation.
+				 */
 				for (attnum = 0; attnum < tupdesc_ret->natts; attnum++)
 				{
-					Form_pg_attribute attr = TupleDescAttr(tupdesc, attnum);
+					Form_pg_attribute attr = TupleDescAttr(tupdesc_ret, attnum);
 
 					/* Find by name since other attributes not defined */
 					if (strcmp(NameStr(attr->attname), id_attname) == 0)
@@ -5554,13 +5563,43 @@ pltsql_update_identity_insert_sequence(PLtsql_expr *expr)
 						int64		last_identity;
 						int64		min_identity = LONG_MAX;
 						int64		max_identity = LONG_MIN;
+						uint64		n_inserted = 0;
+						int			source_row_attno = 0;
+						int64		last_source_row = 0;
+						int64		scope_identity = 0;
 						ListCell   *seq_lc;
 						List	   *seq_options;
+
+						/*
+						 * A MERGE returns the source row number, if its
+						 * source was numbered, just before merge_action().
+						 */
+						if (is_merge && tupdesc_ret->natts >= 2 &&
+							strcmp(NameStr(TupleDescAttr(tupdesc_ret, tupdesc_ret->natts - 2)->attname),
+								   pltsql_merge_source_row_column()) == 0)
+							source_row_attno = tupdesc_ret->natts - 1;
 
 						for (tup_idx = 0; tup_idx < n_processed; tup_idx++)
 						{
 							bool		isnull;
 							HeapTuple	tuple = tuptable->vals[tup_idx];
+
+							/*
+							 * MERGE also returns the rows it updated or
+							 * deleted; merge_action(), the last column, says
+							 * which ones it inserted.
+							 */
+							if (is_merge)
+							{
+								char	   *action = SPI_getvalue(tuple, tupdesc_ret, tupdesc_ret->natts);
+								bool		inserted = (action != NULL && strcmp(action, "INSERT") == 0);
+
+								if (action != NULL)
+									pfree(action);
+								if (!inserted)
+									continue;
+							}
+							n_inserted++;
 
 							last_identity = DatumGetInt64(SPI_getbinval(tuple,
 																		tupdesc_ret,
@@ -5569,11 +5608,37 @@ pltsql_update_identity_insert_sequence(PLtsql_expr *expr)
 
 							Assert(!isnull);
 
+							/*
+							 * SCOPE_IDENTITY() is the value of the last row
+							 * inserted: for a MERGE whose source rows are
+							 * numbered, the last source row, not the last row
+							 * of the join.
+							 */
+							if (is_merge && source_row_attno > 0)
+							{
+								bool		row_isnull;
+								int64		source_row = DatumGetInt64(SPI_getbinval(tuple, tupdesc_ret,
+																					 source_row_attno,
+																					 &row_isnull));
+
+								if (!row_isnull && source_row > last_source_row)
+								{
+									last_source_row = source_row;
+									scope_identity = last_identity;
+								}
+							}
+							else
+								scope_identity = last_identity;
+
 							if (last_identity < min_identity)
 								min_identity = last_identity;
 							if (last_identity > max_identity)
 								max_identity = last_identity;
 						}
+
+						/* No rows inserted: leave the seed */
+						if (n_inserted == 0)
+							break;
 
 						/*
 						 * We also need to reset the seed.  If the increment
@@ -5631,7 +5696,7 @@ pltsql_update_identity_insert_sequence(PLtsql_expr *expr)
 						PG_END_TRY();
 
 						/* update last used identity if setval is successful */
-						pltsql_update_last_identity(seqid, last_identity);
+						pltsql_update_last_identity(seqid, scope_identity);
 
 						/* more than one identity column isn't allowed */
 						break;
@@ -5708,6 +5773,7 @@ exec_stmt_dynexecute(PLtsql_execstate *estate,
 		case SPI_OK_UPDATE:
 		case SPI_OK_DELETE:
 		case SPI_OK_MERGE:
+		case SPI_OK_MERGE_RETURNING:
 		case SPI_OK_INSERT_RETURNING:
 		case SPI_OK_UPDATE_RETURNING:
 		case SPI_OK_DELETE_RETURNING:
