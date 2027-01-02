@@ -1643,6 +1643,8 @@ typedef struct PLtsql_execstate
 	bool		atomic;
 	PLtsql_impl_txn_type impl_txn_type; /* status of implicit transaction
 										 * associated */
+	uint32		start_tran_count;	/* @@TRANCOUNT when the batch or routine
+									 * started */
 
 	char	   *exitlabel;		/* the "target" label of the current EXIT or
 								 * CONTINUE stmt, if any */
@@ -2642,6 +2644,15 @@ extern void pltsql_nextval_identity(Oid seqid, int64 val);
 extern void pltsql_resetcache_identity(void);
 extern int64 pltsql_setval_identity(Oid seqid, int64 val, int64 last_val);
 extern int64 last_scope_identity_value(void);
+extern const char *pltsql_merge_source_row_column(void);
+extern ResTarget *pltsql_make_returning_star(int location);
+extern void pltsql_merge_identity_pre_parse(MergeStmt *stmt);
+extern void pltsql_merge_identity_post_parse(ParseState *pstate, Query *query);
+extern int	pltsql_check_insert_identity_without_column_list(Relation rel, int nvalues, const char *name);
+extern char *pltsql_identity_target_name(RangeVar *relation);
+extern void pltsql_check_identity_insert_value(Node *expr, bool identity_insert_on, const char *rel_name);
+extern void pltsql_check_identity_column_update(List *targetList, TupleDesc tupdesc);
+extern void pltsql_number_merge_source_rows(MergeStmt *stmt);
 extern Oid	get_table_identity(Oid tableOid);
 extern void reseed_identity_post_select_into(Oid relid);
 

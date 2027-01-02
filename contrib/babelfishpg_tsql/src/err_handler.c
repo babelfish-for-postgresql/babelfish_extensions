@@ -110,9 +110,13 @@ is_ignorable_error(int pg_error_code, uint8_t override_flag)
 		case SQL_ERROR_512:
 		case SQL_ERROR_515:
 		case SQL_ERROR_306:
+		case SQL_ERROR_339:
 		case SQL_ERROR_477:
+		case SQL_ERROR_8101:
+		case SQL_ERROR_8102:
 		case SQL_ERROR_16915:
 		case SQL_ERROR_1801:
+		case SQL_ERROR_544:
 		case SQL_ERROR_545:
 		case SQL_ERROR_550:
 		case SQL_ERROR_3914:
@@ -182,11 +186,40 @@ is_current_batch_aborting_error(int pg_error_code, uint8_t override_flag)
 	switch (latest_error_code)
 	{
 		case SQL_ERROR_306:
+		case SQL_ERROR_339:
 		case SQL_ERROR_477:
+		case SQL_ERROR_8101:
+		case SQL_ERROR_8102:
 		case SQL_ERROR_1752:
 		case SQL_ERROR_10793:
 			{
 				elog(DEBUG1, "TSQL TXN is_current_batch_aborting_error %d", latest_error_code);
+				return true;
+			}
+		default:
+			return false;
+	}
+}
+
+/*
+ * Errors that T-SQL raises when it compiles a batch or routine, before any of
+ * its statements run. Babelfish raises them when the statement runs, after the
+ * statements before it, so a transaction those statements started has to be
+ * rolled back; see abort_transaction().
+ */
+bool
+is_compile_time_error(int pg_error_code, uint8_t override_flag)
+{
+	if (override_flag)
+		return false;
+
+	switch (latest_error_code)
+	{
+		case SQL_ERROR_339:
+		case SQL_ERROR_8101:
+		case SQL_ERROR_8102:
+			{
+				elog(DEBUG1, "TSQL TXN is_compile_time_error %d", latest_error_code);
 				return true;
 			}
 		default:

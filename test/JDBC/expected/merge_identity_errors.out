@@ -1,0 +1,875 @@
+-- tsql
+-- MERGE into a table with a T-SQL IDENTITY column:
+--   545: SET IDENTITY_INSERT ON and an INSERT action without the identity column
+--   544: an INSERT action gives an identity value while IDENTITY_INSERT is not ON
+--   339: an INSERT action gives DEFAULT or NULL as the identity value
+--   8101: an INSERT action without a column list gives an identity value
+--   8102: an UPDATE action sets the identity column
+-- and the identity seed, SCOPE_IDENTITY() and @@IDENTITY after a MERGE with IDENTITY_INSERT ON.
+-- 544 and 545 end only the statement. T-SQL raises 339, 8101 and 8102 when it compiles the
+-- batch, so they end the batch.
+-- MERGE needs babelfishpg_tsql.enable_tsql_merge, a superuser-only setting. It is turned
+-- on only for a login of this test, which owns its own database, so tests that run at the
+-- same time are not affected.
+CREATE DATABASE merge_identity_errors_db
+go
+CREATE LOGIN merge_identity_errors_login WITH PASSWORD = '12345678', DEFAULT_DATABASE = merge_identity_errors_db
+go
+USE merge_identity_errors_db
+go
+CREATE USER merge_identity_errors_user FOR LOGIN merge_identity_errors_login
+go
+ALTER ROLE db_owner ADD MEMBER merge_identity_errors_user
+go
+USE master
+go
+CREATE LOGIN merge_identity_errors_cp_login WITH PASSWORD = '12345678', DEFAULT_DATABASE = merge_identity_errors_db
+go
+USE merge_identity_errors_db
+go
+CREATE USER merge_identity_errors_cp_user FOR LOGIN merge_identity_errors_cp_login
+go
+USE master
+go
+
+-- psql
+ALTER ROLE merge_identity_errors_login SET babelfishpg_tsql.enable_tsql_merge = on;
+go
+ALTER ROLE merge_identity_errors_cp_login SET babelfishpg_tsql.enable_tsql_merge = on;
+go
+
+-- tsql user=merge_identity_errors_login password=12345678 database=merge_identity_errors_db
+CREATE TABLE mie_t (id INT IDENTITY PRIMARY KEY, k INT, v INT)
+go
+CREATE TABLE mie_o (id INT IDENTITY PRIMARY KEY, k INT)
+go
+CREATE TABLE mie_log (k INT)
+go
+CREATE TABLE mie_src (id INT, k INT)
+go
+INSERT INTO mie_t (k, v) VALUES (1, 0), (2, 0)
+go
+~~ROW COUNT: 2~~
+
+INSERT INTO mie_src VALUES (340, 34), (360, 36), (350, 35)
+go
+~~ROW COUNT: 3~~
+
+
+-- 545 and the identity values, with IDENTITY_INSERT ON
+SET IDENTITY_INSERT mie_t ON
+go
+
+-- 1. one row: SCOPE_IDENTITY(), @@IDENTITY and IDENT_CURRENT() follow it
+MERGE INTO mie_t AS t USING (SELECT 500 AS id, 50 AS k) AS s ON t.k = s.k
+WHEN NOT MATCHED THEN INSERT (id, k, v) VALUES (s.id, s.k, 0);
+SELECT SCOPE_IDENTITY() AS scope_id, @@IDENTITY AS at_identity, IDENT_CURRENT('mie_t') AS ident_current
+go
+~~ROW COUNT: 1~~
+
+~~START~~
+numeric#!#numeric#!#numeric
+500#!#500#!#500
+~~END~~
+
+
+-- 2. several rows: SCOPE_IDENTITY() is the last source row inserted, and the seed the highest id
+MERGE INTO mie_t AS t USING (VALUES (540, 54), (560, 56)) AS s(id, k) ON t.k = s.k
+WHEN NOT MATCHED THEN INSERT (id, k, v) VALUES (s.id, s.k, 0);
+SELECT SCOPE_IDENTITY() AS scope_id, @@IDENTITY AS at_identity, IDENT_CURRENT('mie_t') AS ident_current
+go
+~~ROW COUNT: 2~~
+
+~~START~~
+numeric#!#numeric#!#numeric
+560#!#560#!#560
+~~END~~
+
+MERGE INTO mie_t AS t USING (VALUES (590, 59), (570, 57)) AS s(id, k) ON t.k = s.k
+WHEN NOT MATCHED THEN INSERT (id, k, v) VALUES (s.id, s.k, 0);
+SELECT SCOPE_IDENTITY() AS scope_id, @@IDENTITY AS at_identity, IDENT_CURRENT('mie_t') AS ident_current
+go
+~~ROW COUNT: 2~~
+
+~~START~~
+numeric#!#numeric#!#numeric
+570#!#570#!#590
+~~END~~
+
+-- a table source has no row order, so only the seed is checked
+MERGE INTO mie_t AS t USING mie_src AS s ON t.k = s.k
+WHEN NOT MATCHED THEN INSERT (id, k, v) VALUES (s.id, s.k, 0);
+SELECT IDENT_CURRENT('mie_t') AS ident_current
+go
+~~ROW COUNT: 3~~
+
+~~START~~
+numeric
+590
+~~END~~
+
+
+-- 3. one row updated and two inserted, and a lower id that does not move the seed back
+MERGE INTO mie_t AS t USING (VALUES (0, 1), (450, 45), (440, 44)) AS s(id, k) ON t.k = s.k
+WHEN MATCHED THEN UPDATE SET v = 1
+WHEN NOT MATCHED THEN INSERT (id, k, v) VALUES (s.id, s.k, 0);
+SELECT SCOPE_IDENTITY() AS scope_id, IDENT_CURRENT('mie_t') AS ident_current
+go
+~~ROW COUNT: 3~~
+
+~~START~~
+numeric#!#numeric
+440#!#590
+~~END~~
+
+
+-- 4. a MERGE that inserts nothing leaves the seed and SCOPE_IDENTITY() as they are
+MERGE INTO mie_t AS t USING (SELECT 900 AS id, 1 AS k) AS s ON t.k = s.k
+WHEN MATCHED THEN UPDATE SET v = 2
+WHEN NOT MATCHED THEN INSERT (id, k, v) VALUES (s.id, s.k, 0);
+SELECT SCOPE_IDENTITY() AS scope_id, IDENT_CURRENT('mie_t') AS ident_current
+go
+~~ROW COUNT: 1~~
+
+~~START~~
+numeric#!#numeric
+440#!#590
+~~END~~
+
+
+-- 5. no identity column, or DEFAULT VALUES: error 545, the transaction is kept
+BEGIN TRAN
+go
+MERGE INTO mie_t AS t USING (SELECT 8 AS k) AS s ON t.k = s.k
+WHEN NOT MATCHED THEN INSERT (k, v) VALUES (s.k, 0);
+go
+~~ERROR (Code: 545)~~
+
+~~ERROR (Message: Explicit value must be specified for identity column in table 'mie_t' when IDENTITY_INSERT is set to ON)~~
+
+MERGE INTO mie_t AS t USING (SELECT 9 AS k) AS s ON t.k = s.k
+WHEN NOT MATCHED THEN INSERT DEFAULT VALUES;
+go
+~~ERROR (Code: 545)~~
+
+~~ERROR (Message: Explicit value must be specified for identity column in table 'mie_t' when IDENTITY_INSERT is set to ON)~~
+
+SELECT @@TRANCOUNT AS trancount
+go
+~~START~~
+int
+1
+~~END~~
+
+IF @@TRANCOUNT > 0 ROLLBACK
+go
+
+-- 6. run-time errors: a NULL from the source (515), a duplicate id (2627)
+MERGE INTO mie_t AS t USING (SELECT CAST(NULL AS INT) AS id, 10 AS k) AS s ON t.k = s.k
+WHEN NOT MATCHED THEN INSERT (id, k, v) VALUES (s.id, s.k, 0);
+go
+~~ERROR (Code: 515)~~
+
+~~ERROR (Message: null value in column "id" of relation "mie_t" violates not-null constraint)~~
+
+MERGE INTO mie_t AS t USING (SELECT 500 AS id, 11 AS k) AS s ON t.k = s.k
+WHEN NOT MATCHED THEN INSERT (id, k, v) VALUES (s.id, s.k, 0);
+go
+~~ERROR (Code: 2627)~~
+
+~~ERROR (Message: duplicate key value violates unique constraint "mie_t_pkey")~~
+
+
+-- 7. in a procedure and in dynamic SQL; after IDENTITY_INSERT OFF the same procedure gives 544
+CREATE PROCEDURE mie_p AS
+    MERGE INTO mie_t AS t USING (SELECT 800 AS id, 80 AS k) AS s ON t.k = s.k
+    WHEN NOT MATCHED THEN INSERT (id, k, v) VALUES (s.id, s.k, 0);
+go
+EXEC mie_p
+SELECT @@IDENTITY AS at_identity, IDENT_CURRENT('mie_t') AS ident_current
+go
+~~ROW COUNT: 1~~
+
+~~START~~
+numeric#!#numeric
+800#!#800
+~~END~~
+
+EXEC ('MERGE INTO mie_t AS t USING (SELECT 750 AS id, 75 AS k) AS s ON t.k = s.k
+WHEN NOT MATCHED THEN INSERT (id, k, v) VALUES (s.id, s.k, 0);')
+go
+~~ROW COUNT: 1~~
+
+SET IDENTITY_INSERT mie_t OFF
+go
+DELETE FROM mie_t WHERE k = 80
+go
+~~ROW COUNT: 1~~
+
+EXEC mie_p
+go
+~~ERROR (Code: 544)~~
+
+~~ERROR (Message: Cannot insert explicit value for identity column in table 'mie_t' when IDENTITY_INSERT is set to OFF.)~~
+
+DROP PROCEDURE mie_p
+go
+INSERT INTO mie_t (k, v) VALUES (90, 0)
+SELECT SCOPE_IDENTITY() AS scope_id
+go
+~~ROW COUNT: 1~~
+
+~~START~~
+numeric
+801
+~~END~~
+
+
+-- 8. a dropped column before the identity column, with an aliased and an unaliased source
+CREATE TABLE mie_dc (a INT, k INT, id INT IDENTITY PRIMARY KEY)
+go
+ALTER TABLE mie_dc DROP COLUMN a
+go
+SET IDENTITY_INSERT mie_dc ON
+go
+MERGE INTO mie_dc AS t USING (VALUES (300, 1)) AS s(id, k) ON t.k = s.k
+WHEN NOT MATCHED THEN INSERT (id, k) VALUES (s.id, s.k);
+SELECT SCOPE_IDENTITY() AS scope_id, IDENT_CURRENT('mie_dc') AS ident_current
+go
+~~ROW COUNT: 1~~
+
+~~START~~
+numeric#!#numeric
+300#!#300
+~~END~~
+
+MERGE INTO mie_dc USING mie_src ON mie_dc.k = mie_src.k
+WHEN NOT MATCHED THEN INSERT (id, k) VALUES (mie_src.id + 1000, mie_src.k);
+SELECT IDENT_CURRENT('mie_dc') AS ident_current
+go
+~~ROW COUNT: 3~~
+
+~~START~~
+numeric
+1360
+~~END~~
+
+SET IDENTITY_INSERT mie_dc OFF
+go
+INSERT INTO mie_dc (k) VALUES (99)
+SELECT id, k FROM mie_dc ORDER BY id
+go
+~~ROW COUNT: 1~~
+
+~~START~~
+int#!#int
+300#!#1
+1340#!#34
+1350#!#35
+1360#!#36
+1361#!#99
+~~END~~
+
+DROP TABLE mie_dc
+go
+
+-- 9. a table source is numbered through the columns the MERGE uses: a name only in the
+-- source, a mixed-case name, a column in a subquery, a view, and a CTE named like a table
+CREATE TABLE mie_es (id INT, k INT, MixedCase INT, x INT)
+go
+INSERT INTO mie_es VALUES (40, 81, 5, 9), (60, 82, 6, 9)
+go
+~~ROW COUNT: 2~~
+
+CREATE VIEW mie_ev AS SELECT id, k FROM mie_es
+go
+MERGE INTO mie_t AS t USING mie_es AS s ON t.k = s.k
+WHEN NOT MATCHED THEN INSERT (id, k, v) VALUES (s.id + 1000, s.k, x + s.MIXEDCASE);
+SELECT SCOPE_IDENTITY() AS scope_id
+go
+~~ERROR (Code: 544)~~
+
+~~ERROR (Message: Cannot insert explicit value for identity column in table 'mie_t' when IDENTITY_INSERT is set to OFF.)~~
+
+~~START~~
+numeric
+<NULL>
+~~END~~
+
+MERGE INTO mie_t AS t USING mie_es AS s ON t.k = s.k
+WHEN MATCHED THEN UPDATE SET v = (SELECT COUNT(*) FROM mie_o WHERE mie_o.k = s.k)
+WHEN NOT MATCHED THEN INSERT (id, k, v) VALUES (s.id, s.k, 0);
+MERGE INTO mie_t AS t USING mie_ev AS s ON t.k = s.k + 10
+WHEN NOT MATCHED THEN INSERT (id, k, v) VALUES (s.id + 1100, s.k + 10, 0);
+SELECT SCOPE_IDENTITY() AS scope_id
+go
+~~ERROR (Code: 544)~~
+
+~~ERROR (Message: Cannot insert explicit value for identity column in table 'mie_t' when IDENTITY_INSERT is set to OFF.)~~
+
+~~ERROR (Code: 544)~~
+
+~~ERROR (Message: Cannot insert explicit value for identity column in table 'mie_t' when IDENTITY_INSERT is set to OFF.)~~
+
+~~START~~
+numeric
+<NULL>
+~~END~~
+
+WITH mie_o AS (SELECT 1250 AS id, 95 AS k UNION ALL SELECT 1260, 96)
+MERGE INTO mie_t AS t USING mie_o AS s ON t.k = s.k
+WHEN NOT MATCHED THEN INSERT (id, k, v) VALUES (s.id, s.k, 0);
+SELECT SCOPE_IDENTITY() AS scope_id
+go
+~~ERROR (Code: 544)~~
+
+~~ERROR (Message: Cannot insert explicit value for identity column in table 'mie_t' when IDENTITY_INSERT is set to OFF.)~~
+
+~~START~~
+numeric
+<NULL>
+~~END~~
+
+MERGE INTO mie_t AS t USING mie_es AS s ON t.k = s.k
+WHEN NOT MATCHED THEN INSERT (id, k, v) VALUES (s.nope, s.k, 0);
+go
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: column s.nope does not exist)~~
+
+DROP VIEW mie_ev
+go
+DROP TABLE mie_es
+go
+
+-- 10. negative increment: the seed moves to the lowest id
+CREATE TABLE mie_n (id INT IDENTITY(100, -1) PRIMARY KEY, k INT)
+go
+SET IDENTITY_INSERT mie_n ON
+go
+MERGE INTO mie_n AS t USING (VALUES (50, 1), (80, 2)) AS s(id, k) ON t.k = s.k
+WHEN NOT MATCHED THEN INSERT (id, k) VALUES (s.id, s.k);
+SELECT SCOPE_IDENTITY() AS scope_id
+go
+~~ROW COUNT: 2~~
+
+~~START~~
+numeric
+80
+~~END~~
+
+SET IDENTITY_INSERT mie_n OFF
+go
+INSERT INTO mie_n (k) VALUES (3)
+go
+~~ROW COUNT: 1~~
+
+SELECT id, k FROM mie_n ORDER BY id
+go
+~~START~~
+int#!#int
+49#!#3
+50#!#1
+80#!#2
+~~END~~
+
+DROP TABLE mie_n
+go
+
+-- 544: an identity value while IDENTITY_INSERT is OFF, or ON for another table only
+MERGE INTO mie_t AS t USING (SELECT 1 AS d) AS s ON 1 = 0
+WHEN NOT MATCHED THEN INSERT (id, k) VALUES (10, 2);
+go
+~~ERROR (Code: 544)~~
+
+~~ERROR (Message: Cannot insert explicit value for identity column in table 'mie_t' when IDENTITY_INSERT is set to OFF.)~~
+
+SET IDENTITY_INSERT mie_o ON
+go
+MERGE INTO mie_t AS t USING (SELECT 14 AS id, 6 AS k) AS s ON t.k = s.k
+WHEN NOT MATCHED THEN INSERT (id, k) VALUES (s.id, s.k);
+go
+~~ERROR (Code: 544)~~
+
+~~ERROR (Message: Cannot insert explicit value for identity column in table 'mie_t' when IDENTITY_INSERT is set to OFF.)~~
+
+SET IDENTITY_INSERT mie_o OFF
+go
+-- the statement ends, the next one in the batch runs
+MERGE INTO mie_t AS t USING (SELECT 1 AS d) AS s ON 1 = 0
+WHEN NOT MATCHED THEN INSERT (id, k) VALUES (17, 9);
+INSERT INTO mie_log VALUES (544)
+go
+~~ERROR (Code: 544)~~
+
+~~ERROR (Message: Cannot insert explicit value for identity column in table 'mie_t' when IDENTITY_INSERT is set to OFF.)~~
+
+~~ROW COUNT: 1~~
+
+-- TRY/CATCH inside a transaction: caught, the transaction stays committable
+DECLARE @e INT, @x INT
+BEGIN TRAN
+BEGIN TRY
+    MERGE INTO mie_t AS t USING (SELECT 1 AS d) AS s ON 1 = 0
+    WHEN NOT MATCHED THEN INSERT (id, k) VALUES (20, 12);
+END TRY
+BEGIN CATCH
+    SELECT @e = ERROR_NUMBER(), @x = XACT_STATE()
+END CATCH
+SELECT @e AS err, @x AS xact_state, @@TRANCOUNT AS trancount
+IF @@TRANCOUNT > 0 ROLLBACK
+go
+~~START~~
+int#!#int#!#int
+544#!#1#!#1
+~~END~~
+
+-- XACT_ABORT ON rolls the transaction back
+SET XACT_ABORT ON
+go
+BEGIN TRAN
+INSERT INTO mie_log VALUES (5440)
+go
+~~ROW COUNT: 1~~
+
+MERGE INTO mie_t AS t USING (SELECT 1 AS d) AS s ON 1 = 0
+WHEN NOT MATCHED THEN INSERT (id, k) VALUES (22, 14);
+go
+~~ERROR (Code: 544)~~
+
+~~ERROR (Message: Cannot insert explicit value for identity column in table 'mie_t' when IDENTITY_INSERT is set to OFF.)~~
+
+SELECT @@TRANCOUNT AS trancount
+go
+~~START~~
+int
+0
+~~END~~
+
+SET XACT_ABORT OFF
+go
+
+-- 339: DEFAULT or NULL as the identity value, with IDENTITY_INSERT OFF and ON
+MERGE INTO mie_t AS t USING (SELECT 6 AS k) AS s ON t.k = s.k
+WHEN NOT MATCHED THEN INSERT (id, k) VALUES (DEFAULT, s.k);
+go
+~~ERROR (Code: 339)~~
+
+~~ERROR (Message: DEFAULT or NULL are not allowed as explicit identity values.)~~
+
+MERGE INTO mie_t AS t USING (SELECT 1 AS d) AS s ON 1 = 0
+WHEN NOT MATCHED THEN INSERT (id, k) VALUES (NULL, 5);
+go
+~~ERROR (Code: 339)~~
+
+~~ERROR (Message: DEFAULT or NULL are not allowed as explicit identity values.)~~
+
+SET IDENTITY_INSERT mie_t ON
+go
+MERGE INTO mie_t AS t USING (SELECT 14 AS k) AS s ON t.k = s.k
+WHEN NOT MATCHED THEN INSERT (id, k) VALUES (DEFAULT, s.k);
+go
+~~ERROR (Code: 339)~~
+
+~~ERROR (Message: DEFAULT or NULL are not allowed as explicit identity values.)~~
+
+MERGE INTO mie_t AS t USING (SELECT 1 AS d) AS s ON 1 = 0
+WHEN NOT MATCHED THEN INSERT (id, k) VALUES (CAST(NULL AS INT), 13);
+go
+~~ERROR (Code: 339)~~
+
+~~ERROR (Message: DEFAULT or NULL are not allowed as explicit identity values.)~~
+
+SET IDENTITY_INSERT mie_t OFF
+go
+-- the batch ends: the next statement does not run
+MERGE INTO mie_t AS t USING (SELECT 1 AS d) AS s ON 1 = 0
+WHEN NOT MATCHED THEN INSERT (id, k) VALUES (DEFAULT, 17);
+INSERT INTO mie_log VALUES (339)
+go
+~~ERROR (Code: 339)~~
+
+~~ERROR (Message: DEFAULT or NULL are not allowed as explicit identity values.)~~
+
+-- a transaction opened before the batch is kept
+BEGIN TRAN
+go
+MERGE INTO mie_t AS t USING (SELECT 1 AS d) AS s ON 1 = 0
+WHEN NOT MATCHED THEN INSERT (id, k) VALUES (DEFAULT, 18);
+go
+~~ERROR (Code: 339)~~
+
+~~ERROR (Message: DEFAULT or NULL are not allowed as explicit identity values.)~~
+
+SELECT @@TRANCOUNT AS trancount
+go
+~~START~~
+int
+1
+~~END~~
+
+IF @@TRANCOUNT > 0 ROLLBACK
+go
+
+-- 8101: no column list and one value more than the columns; the message names the target
+-- as written, or its alias
+CREATE SCHEMA mie_s
+go
+CREATE TABLE mie_s.mie_t (id INT IDENTITY PRIMARY KEY, k INT, v INT)
+go
+MERGE INTO mie_t USING (SELECT 1 AS d) AS s ON 1 = 0
+WHEN NOT MATCHED THEN INSERT VALUES (100, 1, 2);
+go
+~~ERROR (Code: 8101)~~
+
+~~ERROR (Message: An explicit value for the identity column in table 'mie_t' can only be specified when a column list is used and IDENTITY_INSERT is ON.)~~
+
+MERGE INTO dbo.mie_t USING (SELECT 1 AS d) AS s ON 1 = 0
+WHEN NOT MATCHED THEN INSERT VALUES (100, 1, 2);
+go
+~~ERROR (Code: 8101)~~
+
+~~ERROR (Message: An explicit value for the identity column in table 'dbo.mie_t' can only be specified when a column list is used and IDENTITY_INSERT is ON.)~~
+
+MERGE INTO mie_s.mie_t USING (SELECT 1 AS d) AS s ON 1 = 0
+WHEN NOT MATCHED THEN INSERT VALUES (100, 1, 2);
+go
+~~ERROR (Code: 8101)~~
+
+~~ERROR (Message: An explicit value for the identity column in table 'mie_s.mie_t' can only be specified when a column list is used and IDENTITY_INSERT is ON.)~~
+
+MERGE INTO mie_t AS t USING (SELECT 1 AS k) AS s ON t.k = s.k
+WHEN NOT MATCHED THEN INSERT VALUES (100, s.k, 2, 3);
+go
+~~ERROR (Code: 8101)~~
+
+~~ERROR (Message: An explicit value for the identity column in table 't' can only be specified when a column list is used and IDENTITY_INSERT is ON.)~~
+
+DROP TABLE mie_s.mie_t
+go
+DROP SCHEMA mie_s
+go
+SET IDENTITY_INSERT mie_t ON
+go
+MERGE INTO mie_t AS t USING (SELECT 1 AS k) AS s ON t.k = s.k
+WHEN NOT MATCHED THEN INSERT VALUES (100, s.k, 2);
+go
+~~ERROR (Code: 8101)~~
+
+~~ERROR (Message: An explicit value for the identity column in table 't' can only be specified when a column list is used and IDENTITY_INSERT is ON.)~~
+
+SET IDENTITY_INSERT mie_t OFF
+go
+-- the right number of values inserts; too few values is rejected
+MERGE INTO mie_t AS t USING (SELECT 3 AS k) AS s ON t.k = s.k
+WHEN NOT MATCHED THEN INSERT VALUES (s.k, 4);
+go
+~~ROW COUNT: 1~~
+
+MERGE INTO mie_t AS t USING (SELECT 6 AS k) AS s ON t.k = s.k
+WHEN NOT MATCHED THEN INSERT VALUES (s.k);
+go
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: Number of given values does not match target table definition)~~
+
+-- dropped and computed columns are not counted
+CREATE TABLE mie_d (a INT, id INT IDENTITY PRIMARY KEY, k INT, c AS k * 2)
+go
+ALTER TABLE mie_d DROP COLUMN a
+go
+MERGE INTO mie_d AS t USING (SELECT 7 AS k) AS s ON t.k = s.k
+WHEN NOT MATCHED THEN INSERT VALUES (100, s.k);
+go
+~~ERROR (Code: 8101)~~
+
+~~ERROR (Message: An explicit value for the identity column in table 't' can only be specified when a column list is used and IDENTITY_INSERT is ON.)~~
+
+MERGE INTO mie_d AS t USING (SELECT 6 AS k) AS s ON t.k = s.k
+WHEN NOT MATCHED THEN INSERT VALUES (s.k);
+go
+~~ROW COUNT: 1~~
+
+SELECT id, k, c FROM mie_d ORDER BY id
+go
+~~START~~
+int#!#int#!#int
+1#!#6#!#12
+~~END~~
+
+DROP TABLE mie_d
+go
+-- a partitioned table
+CREATE PARTITION FUNCTION mie_pf (INT) AS RANGE RIGHT FOR VALUES (10)
+go
+CREATE PARTITION SCHEME mie_ps AS PARTITION mie_pf ALL TO ([PRIMARY])
+go
+CREATE TABLE mie_pt (id INT IDENTITY, k INT, v INT) ON mie_ps (k)
+go
+MERGE INTO mie_pt AS t USING (SELECT 5 AS k) AS s ON t.k = s.k
+WHEN NOT MATCHED THEN INSERT VALUES (100, s.k, 1);
+go
+~~ERROR (Code: 8101)~~
+
+~~ERROR (Message: An explicit value for the identity column in table 't' can only be specified when a column list is used and IDENTITY_INSERT is ON.)~~
+
+MERGE INTO mie_pt AS t USING (SELECT 5 AS k) AS s ON t.k = s.k
+WHEN NOT MATCHED THEN INSERT VALUES (s.k);
+go
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: Number of given values does not match target table definition)~~
+
+MERGE INTO mie_pt AS t USING (SELECT 15 AS k) AS s ON t.k = s.k
+WHEN NOT MATCHED THEN INSERT VALUES (s.k, 1);
+go
+~~ROW COUNT: 1~~
+
+SELECT id, k, v FROM mie_pt ORDER BY k
+go
+~~START~~
+int#!#int#!#int
+1#!#15#!#1
+~~END~~
+
+DROP TABLE mie_pt
+go
+DROP PARTITION SCHEME mie_ps
+go
+DROP PARTITION FUNCTION mie_pf
+go
+-- the batch ends: the next statement does not run
+MERGE INTO mie_t USING (SELECT 1 AS d) AS s ON 1 = 0
+WHEN NOT MATCHED THEN INSERT VALUES (100, 1, 2);
+INSERT INTO mie_log VALUES (8101)
+go
+~~ERROR (Code: 8101)~~
+
+~~ERROR (Message: An explicit value for the identity column in table 'mie_t' can only be specified when a column list is used and IDENTITY_INSERT is ON.)~~
+
+
+-- 8102: an UPDATE action sets the identity column, also to DEFAULT or to itself
+MERGE INTO mie_t AS t USING (SELECT 1 AS k) AS s ON t.k = s.k
+WHEN MATCHED THEN UPDATE SET id = 5;
+go
+~~ERROR (Code: 8102)~~
+
+~~ERROR (Message: Cannot update identity column 'id'.)~~
+
+MERGE INTO mie_t AS t USING (SELECT 1 AS k) AS s ON t.k = s.k
+WHEN MATCHED THEN UPDATE SET id = DEFAULT;
+go
+~~ERROR (Code: 8102)~~
+
+~~ERROR (Message: Cannot update identity column 'id'.)~~
+
+MERGE INTO mie_t AS t USING (SELECT 2 AS k) AS s ON t.k = s.k
+WHEN MATCHED THEN UPDATE SET k = 3, id = t.id;
+go
+~~ERROR (Code: 8102)~~
+
+~~ERROR (Message: Cannot update identity column 'id'.)~~
+
+SET IDENTITY_INSERT mie_t ON
+go
+MERGE INTO mie_t AS t USING (SELECT 1 AS k) AS s ON t.k = s.k
+WHEN MATCHED THEN UPDATE SET id = 7;
+go
+~~ERROR (Code: 8102)~~
+
+~~ERROR (Message: Cannot update identity column 'id'.)~~
+
+SET IDENTITY_INSERT mie_t OFF
+go
+-- the batch ends: the next statement does not run
+MERGE INTO mie_t AS t USING (SELECT 1 AS k) AS s ON t.k = s.k
+WHEN MATCHED THEN UPDATE SET id = 5;
+INSERT INTO mie_log VALUES (8102)
+go
+~~ERROR (Code: 8102)~~
+
+~~ERROR (Message: Cannot update identity column 'id'.)~~
+
+-- control: other columns can be updated
+MERGE INTO mie_t AS t USING (SELECT 2 AS k) AS s ON t.k = s.k
+WHEN MATCHED THEN UPDATE SET v = 20;
+go
+~~ROW COUNT: 1~~
+
+
+-- 339, 8101 and 8102 from a procedure called in TRY/CATCH are caught. The procedures use
+-- a table created after them, so T-SQL compiles each statement when the procedure runs.
+CREATE PROCEDURE mie_p339 AS
+    MERGE INTO mie_late AS t USING (SELECT 1 AS d) AS s ON 1 = 0
+    WHEN NOT MATCHED THEN INSERT (id, k) VALUES (DEFAULT, 1);
+go
+CREATE PROCEDURE mie_p8101 AS
+    MERGE INTO mie_late USING (SELECT 1 AS d) AS s ON 1 = 0
+    WHEN NOT MATCHED THEN INSERT VALUES (100, 1);
+go
+CREATE PROCEDURE mie_p8102 AS
+    MERGE INTO mie_late AS t USING (SELECT 1 AS d) AS s ON 1 = 1
+    WHEN MATCHED THEN UPDATE SET id = 5;
+go
+CREATE TABLE mie_late (id INT IDENTITY PRIMARY KEY, k INT)
+go
+BEGIN TRY
+    EXEC mie_p339
+END TRY
+BEGIN CATCH
+    INSERT INTO mie_log VALUES (ERROR_NUMBER())
+END CATCH
+go
+~~ROW COUNT: 1~~
+
+BEGIN TRY
+    EXEC mie_p8101
+END TRY
+BEGIN CATCH
+    INSERT INTO mie_log VALUES (ERROR_NUMBER())
+END CATCH
+go
+~~ROW COUNT: 1~~
+
+BEGIN TRY
+    EXEC mie_p8102
+END TRY
+BEGIN CATCH
+    INSERT INTO mie_log VALUES (ERROR_NUMBER())
+END CATCH
+go
+~~ROW COUNT: 1~~
+
+DROP PROCEDURE mie_p339
+go
+DROP PROCEDURE mie_p8101
+go
+DROP PROCEDURE mie_p8102
+go
+
+SELECT k FROM mie_log ORDER BY k
+go
+~~START~~
+int
+339
+544
+8101
+8102
+~~END~~
+
+SELECT id, k, v FROM mie_t ORDER BY id
+go
+~~START~~
+int#!#int#!#int
+1#!#1#!#2
+2#!#2#!#20
+340#!#34#!#0
+350#!#35#!#0
+360#!#36#!#0
+440#!#44#!#0
+450#!#45#!#0
+500#!#50#!#0
+540#!#54#!#0
+560#!#56#!#0
+570#!#57#!#0
+590#!#59#!#0
+750#!#75#!#0
+801#!#90#!#0
+802#!#3#!#4
+~~END~~
+
+
+-- the second login may read only some columns of the source
+CREATE TABLE mie_cs (id INT, k INT, secret INT)
+go
+INSERT INTO mie_cs VALUES (40, 1, 7), (60, 2, 7)
+go
+~~ROW COUNT: 2~~
+
+GRANT SELECT ON mie_cs (id, k) TO merge_identity_errors_cp_user
+go
+CREATE SCHEMA mie_cp AUTHORIZATION merge_identity_errors_cp_user
+go
+
+-- cleanup
+DROP TABLE mie_late
+go
+DROP TABLE mie_src
+go
+DROP TABLE mie_log
+go
+DROP TABLE mie_o
+go
+DROP TABLE mie_t
+go
+
+-- terminate-tsql-conn user=merge_identity_errors_login password=12345678 database=merge_identity_errors_db
+
+-- tsql user=merge_identity_errors_cp_login password=12345678 database=merge_identity_errors_db
+-- The MERGE needs SELECT only on the source columns it uses, with IDENTITY_INSERT ON as well
+CREATE TABLE mie_cp.mie_ct (id INT IDENTITY PRIMARY KEY, k INT)
+go
+SET IDENTITY_INSERT mie_cp.mie_ct ON
+go
+MERGE INTO mie_cp.mie_ct AS t USING dbo.mie_cs AS s ON t.k = s.k
+WHEN NOT MATCHED THEN INSERT (id, k) VALUES (s.id, s.k);
+SELECT SCOPE_IDENTITY() AS scope_id
+go
+~~ROW COUNT: 2~~
+
+~~START~~
+numeric
+60
+~~END~~
+
+MERGE INTO mie_cp.mie_ct AS t USING (SELECT id + 100 AS id, k + 10 AS k FROM dbo.mie_cs) AS s ON t.k = s.k
+WHEN NOT MATCHED THEN INSERT (id, k) VALUES (s.id, s.k);
+SELECT SCOPE_IDENTITY() AS scope_id
+go
+~~ROW COUNT: 2~~
+
+~~START~~
+numeric
+160
+~~END~~
+
+-- a column it may not read is still denied
+MERGE INTO mie_cp.mie_ct AS t USING dbo.mie_cs AS s ON t.k = s.k + 20
+WHEN NOT MATCHED THEN INSERT (id, k) VALUES (s.secret + 200, s.k + 20);
+go
+~~ERROR (Code: 33557097)~~
+
+~~ERROR (Message: permission denied for table mie_cs)~~
+
+SET IDENTITY_INSERT mie_cp.mie_ct OFF
+go
+SELECT id, k FROM mie_cp.mie_ct ORDER BY id
+go
+~~START~~
+int#!#int
+40#!#1
+60#!#2
+140#!#11
+160#!#12
+~~END~~
+
+DROP TABLE mie_cp.mie_ct
+go
+
+-- terminate-tsql-conn user=merge_identity_errors_cp_login password=12345678 database=merge_identity_errors_db
+
+-- tsql
+USE merge_identity_errors_db
+go
+DROP SCHEMA mie_cp
+go
+DROP TABLE mie_cs
+go
+USE master
+go
+DROP DATABASE merge_identity_errors_db
+go
+DROP LOGIN merge_identity_errors_cp_login
+go
+DROP LOGIN merge_identity_errors_login
+go
